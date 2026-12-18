@@ -2,12 +2,11 @@
 
 ## Completed
 1. **Snell Library (`snell-library`)** — Ground-floor interior + Door/Enter mechanic
-   - `src/world/interiors/snell-library.js`, `src/world/interiors/registry.js`, `src/world/interiors/kit.js`
-   - `src/ui/doors.js`, `src/ui/laneB.js`, single `[LANE B]` hook in `src/main.js`
 2. **Curry Student Center (`curry-student-center`)** — Ground-floor interior
-   - `src/world/interiors/curry-student-center.js`
-   - Includes West double-height glass pavilion lounge, NW canopy entrance & Info Desk, Curry Food Court (Starbucks, Curry Market, Kitchen & Grill + dining tables), NEU Bookstore front, AfterHOURS lounge & stage, walkable central stair to 2F mezzanine.
+3. **ISEC Atrium (`isec`)** — 6-story atrium interior
+   - `src/world/interiors/isec.js`
+   - Features 26.5 m soaring atrium with 3 skylights, curved SW drum glazing, warm wood-slat upper balconies (floors 2–5), walkable monumental switchback stair to 2F overlook, Caffé Strega espresso bar, and ISEC Auditorium wood wall.
    - Verified `node tools/build.mjs` succeeds cleanly.
 
 ## Next step
-- Build (3) ISEC atrium interior (`src/world/interiors/isec.js`).
+- Build (4) EXP atrium interior (`src/world/interiors/exp.js`).
