@@ -19,7 +19,7 @@ Write questions above your own notes with a line 'REQUEST:'; write 'READY FOR RE
 
 # Circulation zone notes (`zone_circulation.py`, prefix `VC_`)
 
-Status: **WORK IN PROGRESS** (r1 built, walk test passes, shots pending)
+Status: **READY FOR REVIEW** (r1, integrated shared build 2026-12-18 18:58)
 
 ## Requests / questions to the lead (newest first)
 REQUEST: 1. **Quad: sofa at the top of `sw_steps`.** `COL_Q_sofa_95` (1.05..1.85) sits at u ~4.5-5.2, v ~6 = right at the
@@ -72,3 +72,24 @@ Counts (integrated build 2026-12-18): **5.8k visible tris** (budget 12k), 45 vis
 `.agent/curry-student-center-circulation/vc_walktest.py <blend> <repo>` replays `walkable.heightAt` + `colliders.resolve` +
 the player update (4.2 and 9 m/s, dt 1/60) over every helper of the exported .blend: up and down every flight from 1 m before
 the foot to 0.8 m past the head, plus a 2 s sideways push from mid-flight toward each side.
+
+**Result on the integrated shared build (all 6 zones, 18:58), with no colliders ignored: 58 / 58 pass.** Every flight
+(pit_stair, curved_stair, entry_stair, sw_steps, s_steps, court_steps, wa_quad_s, wa_quad_n, wa_tier_steps, wa_stair)
+goes up and down at 4.2 and 9 m/s, with 0 airborne frames and a largest per-frame drop of <= 0.2 m (normal step-down).
+The end heights equal the neighbouring floor walkables (0.0 pit / 0.15 sill / 0.6 court + WA mid / 1.05 upper /
+4.3 mezzanine) exactly. That includes the entrance steps up to 1.05 and the pit stair + curved stair down into the pit.
+Sideways pushes from mid-flight stay on the flight at every guarded side (pit, entry, sw, s, court, wa_quad,
+wa_stair, curved out/in). The quad sofa and addition old-wall blockers from requests 1-2 are fixed in this build.
+
+## Shots (960x540, `.agent/curry-student-center-circulation/`, build `.../build`)
+- `a_wa_stair.png`: brief view (a), WA glass stair from the middle tier (u -1.8, v 26, eye 2.3, yaw 28).
+- `a2_wa_stair_side.png`: photo-matching side view from the Quad edge (u 1.6, v 25.5, eye 2.65, looking -u/+v).
+  Compare: `research/raw/interiors/curry-student-center/compare-circulation-wa-stair.png` (photo | side | head-on). Matches:
+  single straight flight to the mezzanine, frameless glass both sides, round rails on stand-offs, deep steel stringers,
+  red pier beside it, green-lit treads. Differs: the green is more saturated than the photo's mint glow (palette, item 6).
+- `b_pit_stair.png`: view (b) from the pit: dark treads, steel nosings, glass balustrades, rail returns at the foot.
+- `c_entry_stair.png`: view (c) as briefed (blocked by the curved balustrade, item 5). `c2_entry_stair.png` is from the hall.
+- `d_curved_stair.png` (pit, looking +v), `e_elevator.png` (glazed shaft, door + call panel, cab), `f_sw_steps.png`,
+  `h_court_steps.png`, `i_wa_quad_s.png`.
+
+READY FOR REVIEW
