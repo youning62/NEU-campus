@@ -41,3 +41,5 @@ None yet — run `fetch_mapillary.py --building w181031025 --slug st-stephen-97-
 Note: first-pass references were fetched per building into `research/buildings/st-stephen-97/`, `st-stephen-109/`, `st-stephen-115/`, `st-stephen-tower/` (w181031028) — use them, and keep all your own outputs in `research/buildings/st-stephen-97-115/`.
 
 Ref hint (north lead): the default fetch found few/no images here because the facades are short rowhouse fronts. Use `fetch_mapillary.py --building <id> --slug st-stephen-97-115 --per 4 --min-len 4 --max-dist 120 --max-oblique 75 --no-los`, and also look at neighbouring buildings' reference folders under `research/buildings/` (the same panoramas often show your facade). The 2026-11 panorama sequences along St. Stephen St, Gainsborough St and Huntington Ave are the best sources.
+
+> **BLENDER SWITCH (2026-12-18):** model in Blender. See the "BLENDER SWITCH" section of _common.md. Source: assets/blender/north/st-stephen-97-115.blend (create it if missing).

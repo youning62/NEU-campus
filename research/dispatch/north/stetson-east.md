@@ -55,3 +55,5 @@ Re-run with `--per 4` (+ relaxed flags for facades without images).
 - `research/buildings/stetson-east/spec.md` (+ facade JSONs) written before modelling.
 - `research/buildings/stetson-east/compare-*.png` (≥ 1 per public facade/shop group, ≥ 2 total, + compare-aerial.png).
 - Final report: built items, compare paths, draw calls / tris, sources, open issues, kit requests.
+
+> **BLENDER SWITCH (2026-12-18):** model in Blender. See the "BLENDER SWITCH" section of _common.md. Source: assets/blender/north/stetson-east.blend (create it if missing).

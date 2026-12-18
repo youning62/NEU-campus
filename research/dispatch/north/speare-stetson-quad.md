@@ -58,3 +58,11 @@ drive (see research/buildings/stetson-east/compare-f4-eatery-court.png — the d
 You may replace that piece: if you do, coordinate with main so stetson-east trims its drive at the boundary
 line (straight line across the Stetson East wing ends). Do not draw a second drive on top of it; match its
 width, curb and asphalt colour where the two meet.
+
+> **BLENDER SWITCH (2026-12-18):** model in Blender. See the "BLENDER SWITCH" section of _common.md. Source: assets/blender/north/speare-stetson-quad.blend (create it if missing).
+
+## Before any Blender edit (main ruling 2026-12-18)
+The current assets/blender/north/speare-stetson-quad.blend predates the lead's sign-atlas fix (new Signs(512,256)). A GLB
+does NOT keep JS sign canvases; it embeds whatever textures were exported. So before you edit, re-import the quad by following
+BLENDER_SWITCH.md steps 1–3 (build → export-glb → glb2blend, with the old .blend moved aside). Then check that the info board's map
+cell is not clipped.

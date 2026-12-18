@@ -46,3 +46,5 @@ None yet — run `fetch_mapillary.py --building w244539337 --slug huntington-gai
 - Final report: built items, compare paths, draw calls / tris, sources, open issues, kit requests.
 
 Ref hint (north lead): the default fetch found few/no images here because the facades are short rowhouse fronts. Use `fetch_mapillary.py --building <id> --slug huntington-gainsborough-corner --per 4 --min-len 4 --max-dist 120 --max-oblique 75 --no-los`, and also look at neighbouring buildings' reference folders under `research/buildings/` (the same panoramas often show your facade). The 2026-11 panorama sequences along St. Stephen St, Gainsborough St and Huntington Ave are the best sources.
+
+> **BLENDER SWITCH (2026-12-18):** model in Blender. See the "BLENDER SWITCH" section of _common.md. Source: assets/blender/north/huntington-gainsborough-corner.blend (create it if missing).

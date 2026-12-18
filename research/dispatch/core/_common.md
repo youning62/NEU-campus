@@ -1,5 +1,13 @@
 ## Common rules for every `core` building agent (read fully)
 
+> **2026-12-18: BLENDER SWITCH (overrides any JS-geometry instructions below).** All geometry is modelled in Blender:
+> `assets/blender/core/<slug>.blend` → `assets/glb/core/<slug>.glb`, headless bpy scripts only (never the live
+> Blender on port 9876). Read `research/dispatch/BLENDER_SWITCH.md` and `.claude/skills/blender-model/SKILL.md`. The JS module
+> keeps only meta, `replaces`, colliders, walkable surfaces, labels, doors and night hooks. The kit window types and colours
+> (WIN/PAL) remain the colour/pattern reference; recreate them as Principled BSDF materials (`glass…` / `glassLit…`).
+> The reference pipeline, budgets (≤12 draw calls, ≤60k tris; ≈1 material = 1 draw call) and compare deliverables are unchanged.
+
+
 You are a dedicated per-building agent in the 1:1-fidelity rebuild of Northeastern University's Boston campus
 (three.js game in `/home/user/neu-campus`). Region `core` = NEU academic core (Krentzman Quad, Ell/Richards/Hayden/
 Churchill/Dodge, Curry, Snell, Egan, science quad...). Region lead = "core lead"; your results are reviewed by it.

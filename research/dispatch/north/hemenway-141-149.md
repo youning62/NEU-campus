@@ -38,3 +38,5 @@ None yet — run `fetch_mapillary.py --building w1373698598 --slug hemenway-141-
 - `research/buildings/hemenway-141-149/spec.md` (+ facade JSONs) written before modelling.
 - `research/buildings/hemenway-141-149/compare-*.png` (≥ 1 per public facade/shop group, ≥ 2 total, + compare-aerial.png).
 - Final report: built items, compare paths, draw calls / tris, sources, open issues, kit requests.
+
+> **BLENDER SWITCH (2026-12-18):** model in Blender. See the "BLENDER SWITCH" section of _common.md. Source: assets/blender/north/hemenway-141-149.blend (create it if missing).

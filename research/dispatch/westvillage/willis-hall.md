@@ -1,5 +1,7 @@
 # Brief: Willis Hall — `willis-hall` (region westvillage)
 
+> **2026-12-18: all geometry is now built in Blender** (`assets/blender/westvillage/<slug>.blend` → `assets/glb/westvillage/<slug>.glb`); see the BLENDER SWITCH section at the top of `_common.md`. Any JS geometry instructions below now describe *what* to model, not how.
+
 **Read `research/dispatch/westvillage/_common.md` first** (rules, pipeline, kit, budgets, acceptance) — this brief only adds the building specifics.
 
 - **Module file (you own):** `src/world/b/westvillage/willis-hall.js` (+ optional `src/world/b/westvillage/_willis-hall/…`), research folder `research/buildings/willis-hall/`.

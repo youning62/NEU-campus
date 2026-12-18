@@ -65,3 +65,5 @@ research/buildings/huntington-gainsborough-corner/spec.md. Use them; do not cut 
   sb-huntington-303-315.
 - Symphony Market and the Gainsborough-side shops are claimed by sb-gainsborough-corner.
 Do not claim the same POI from both blocks.
+
+> **BLENDER SWITCH (2026-12-18):** model in Blender. See the "BLENDER SWITCH" section of _common.md. Source: assets/blender/shopblocks/sb-huntington-303-315.blend (create it if missing).

@@ -49,3 +49,5 @@ Re-run with `--per 4` (+ relaxed flags for facades without images).
 
 ## Coordination note (north lead)
 Row standards from accepted neighbours (331/335/337/327): bracketed sheet-metal cornice profile (frieze 16.75–17.55 m, paired scroll brackets ~1.05 m, lip 0.82 m, +0.35 m crown over swell bays) unless your photos clearly show a different cornice — then match the photos and make heights meet at party walls; light wells/courts = dark gravel (#3d3b38), never lawn; check which neighbour already floors a shared court; through-window AC units where photographed; storefront shells only (signs/awnings belong to `sb-huntington-303-315`).
+
+> **BLENDER SWITCH (2026-12-18):** model in Blender. See the "BLENDER SWITCH" section of _common.md. Source: assets/blender/north/313-315-huntington.blend (create it if missing).

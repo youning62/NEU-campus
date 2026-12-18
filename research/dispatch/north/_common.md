@@ -118,3 +118,23 @@ You may check footpath layout, stairs, ramps and planting beds against the NEU A
 https://experience.arcgis.com/experience/b24181de18b74d20a369865de2a44ef3/page/Boston-Campus?views=Layers
 It is a reference only. Do not embed its imagery or tiles. Photos and the ortho take priority if they disagree.
 Do not run git; main pushes. Never edit src/world/interiors/** or src/ui/** (lane B).
+
+## BLENDER SWITCH (2026-12-18). This overrides any "build geometry in JS" step above.
+Read research/dispatch/BLENDER_SWITCH.md and .claude/skills/blender-model/SKILL.md before you start.
+- Geometry is modelled in Blender only. Sources:
+  - buildings and the quad: assets/blender/north/<slug>.blend
+  - shop blocks: assets/blender/shopblocks/<slug>.blend
+  If your slug has no .blend yet, build your JS stub, import it (glb2blend.py), or model from scratch at real-world
+  coordinates (X east, Y north = -game z, Z up, metres). Never move the origin.
+- Edit headless: `blender -b <file>.blend --python .agent/<slug>/<script>.py`, and save. Never use the live Blender
+  on port 9876.
+- Export: `blender -b <file>.blend --python tools/blender/blend2glb.py -- assets/glb/north/<slug>.glb` (shop blocks go to
+  assets/glb/shopblocks/). Keep each GLB at about 3 MB or less.
+- The JS module still owns `meta`, `replaces`, `claimsPois`, `hidesAreas`/`hidesRoads`, colliders, labels, doors and walkable
+  surfaces. Keep colliders matching the Blender walls. Leave the old JS geometry as the ?noglb fallback and stop editing it.
+- North kit vocabulary in Blender: use real cut openings with reveals (Boolean or inset), Array modifiers for bays, and real
+  cornice profiles. Name glass materials `glass…` (it dims at night) or `glassLit…` (warm glow at night); name night-only lights `lamp…`.
+  The row standards above are unchanged: frieze/cornice heights, dark gravel #3d3b38 light wells, white 1/1 sashes.
+- Budget, compares (tools/shot.mjs; check `--q=noglb=1` against the GLB) and acceptance are unchanged.
+  Report the GLB size as well as calls/tris.
+- Do not run git. Main pushes.

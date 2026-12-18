@@ -127,7 +127,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | speare-stetson-quad | north | a33c9b3f3a29c08ef | ACCEPTED |
 - sb-huntington-303-315 brief note: centre shop at 303-307 is 'sprout' (Nov 2026); Huntington Wine & Spirits is #301 in corner bldg.
 | huntington-gainsborough-corner | north | a60d95e2456754381 | ACCEPTED |
-| snell-engineering-center | core | a7dd7b01dfc5a8693 | r1 fix (glass, precast tone) |
+| snell-engineering-center | core | a7dd7b01dfc5a8693 | ACCEPTED r2 |
 | louis-prang-row | fenway | a89ec615c37aa5a56 | ACCEPTED (r2) |
 | st-cyprians-church | columbus | a29c62388832fa857 | running |
 | dana-research-center | core | a651c7389ce8120ee | ACCEPTED (r2) |
@@ -166,3 +166,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | fenway-center | north | a7dd2c963ce9e0153 | running |
 | wit-beatty | fenway | ae7ff2c52b1a3efd8 | running |
 - 2026-12-18 16:00Z: ALL agents resumed with the Blender switch (research/dispatch/BLENDER_SWITCH.md).
+- QUEUED fenway (dispatch when load allows, <~25 running): wit-annex, wit-ira-allen, wit-tansey, ward-st-headworks (briefs have Blender notes).
+- NOTE speare-stetson-quad: .blend predates the sign-atlas fix (JS canvas). Re-import (BLENDER_SWITCH steps 1-3) before the first Blender edit. POLISH rotc-335: areaway railing at the basement doors (Blender).
+- NOTE cabot: JS door already at u≈15.7 (dr0 14.75 / dr1 16.65); the Blender annex door must match. westvillage nits fixable per material when touched: Knowles strip glass, F lawn glass, Marino/C/H dark glass.
+- QUEUED east: huntington-263-289-north seam fix (Blender shopblocks/huntington-263-289-north.blend): Huntington-front parapet to 9.4 m plus Cohen cream band #ece6d6 (7.75-9.4) over the last 2 NE bays; roof deck stays 8.5 m; compare-seam. symphony-hall unchanged.

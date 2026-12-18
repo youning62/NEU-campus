@@ -1,5 +1,17 @@
 ## Common rules for every `westvillage` building / site / shop-block agent (read fully)
 
+## BLENDER SWITCH (2026-12-18) — overrides anything below about writing geometry in JS
+- Read `research/dispatch/BLENDER_SWITCH.md` and `.claude/skills/blender-model/SKILL.md` first.
+- **Geometry lives in `assets/blender/westvillage/<slug>.blend`**, exported to `assets/glb/westvillage/<slug>.glb` (blend2glb.py). Edit headless only (`blender -b <blend> --python .agent/<slug>/edit.py`, save inside the script); never use the live Blender on :9876.
+- If no .blend exists yet: model from scratch in Blender at real-world coords (X east, Y north = -game z, Z up), or build a quick JS massing and import it via export-glb.mjs + glb2blend.py.
+- The JS module `src/world/b/westvillage/<slug>.js` still owns `meta`, `replaces`, `hidesRoads`/`hidesAreas`, colliders, labels, POIs and doors. Keep colliders in step with the Blender walls. The `_kit` below is now only for JS-side helpers and the fallback (`?noglb`); do not grow JS geometry.
+- Materials: Principled BSDF and reuse the region palette below. Name new glass `glass…` (dims at night) or `glassLit…` (glows); lamps `lamp…`. **Dark glass:** set your own base colour/roughness per material; there is no longer a forced 0.32 day emissive, so dark curtain walls can be truly dark.
+- Real modelling: Array modifiers for bays, Bevel, Solidify, boolean openings with reveals, profiled cornices and mullions, Archimesh for doors/stairs. GLB ≤ ~3 MB, textures ≤ 2048 px, reuse materials. Budgets are unchanged (≤12 draw calls ≈ ≤12 materials after merge, ≤60k tris).
+- Compares are unchanged: `tools/shot.mjs` at 960×540, day and night, against Mapillary/Commons refs. Report as before.
+- Interiors (src/world/interiors, assets/blender/interiors) and src/ui are owned by another lane; never edit them. If a lane-B interior exists for your building, put your exterior door where its `doors[].out` trigger is.
+- Do not run git; main pushes.
+
+
 You are a dedicated agent in the 1:1-fidelity rebuild of Northeastern University's Boston campus (three.js game in
 `/home/user/neu-campus`). Region `westvillage` = everything west of Forsyth St and south of Huntington Ave down to
 Ruggles St / Parker St (West Village A–H, Willis, Leon St halls, Behrakis/Ryder/Shillman, School of Law, Marino,
