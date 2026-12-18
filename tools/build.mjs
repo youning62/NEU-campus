@@ -30,7 +30,7 @@ const stubPlugin = {
     });
   },
 };
-await esbuild.build({ entryPoints: ['src/main.js'], bundle: true, outfile: `${out}/game.js`, format: 'iife', minify: single, sourcemap: !single, loader: { '.json': 'json' }, logLevel: 'warning', plugins: [stubPlugin] });
+await esbuild.build({ entryPoints: ['src/main.js'], bundle: true, outfile: `${out}/game.js`, format: 'iife', minify: single, sourcemap: !single, loader: { '.json': 'json', '.glb': 'binary' }, logLevel: 'warning', plugins: [stubPlugin] });
 fs.copyFileSync('src/style.css', `${out}/style.css`);
 const html = fs.readFileSync('index.html', 'utf8');
 fs.writeFileSync(`${out}/dev.html`, html.replace('src/style.css', 'style.css').replace('dist/game.js', 'game.js'));
