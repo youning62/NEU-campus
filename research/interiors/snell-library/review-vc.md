@@ -22,3 +22,8 @@ Elevator fronts sit on the floor zones' core faces (`F2_elev`, `F4_elev`), emerg
 - **(c) LL: out of scope for this round.** The assignment's first priority is the public floors F1–F4 ("ground floor first"). LL (stacks, Archives &
   Special Collections) is a public floor, so it is the next Snell round: an LL zone brief + a VC flight F1 → LL in the same shaft. Until then the F1
   landing has no down flight (the shaft floor is closed), which is correct for a building whose lower level is not modelled.
+
+## r2 (2026-12-18): **ACCEPT**
+Fix 1 is done: `.agent/snell-library-vc/r2_plaques.png` shows the stair-door plaque reading "STAIR 1" plus the floor number 1, 2, 3 and 4 on F1–F4. Each plaque is
+readable from the corridor and sits beside the door frame at the same height on every floor. VC is accepted. Open, out of scope this round: the Lower Level flight
+(next Snell round) and the F4 void, which stays closed (decision (a) above).
