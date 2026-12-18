@@ -1,6 +1,22 @@
 # Zone F4 notes (Snell Library 4th floor): F4 specialist
 
-## STATUS: READY FOR REVIEW (r2), answering `review-f4.md`
+## STATUS: READY FOR REVIEW (r3), answering `review-f4.md` r2 (ring NOT YET)
+- **Ring moved**: `plan_f4.json` `ring_lights[0].c` (430,225) -> **(425,210)** plan px = world (109.24,181.09) -> **(110.58,182.36)**: 1.75 m to the
+  camera's right and 0.6 m forward (world +1.35 x, +1.27 z). The teal band, baffle cut-out and FU's `ring`-tagged lounge follow it.
+- **Compare camera** moved by the same vector: FU r2 cam `104.83,13.40,182.00,298,-12,50` -> **`106.18,13.40,183.27,298,-12,50`**.
+  Re-shot `research/raw/interiors/snell-library/compare-f4-floor1-ring.png` and `compare-fu-f4-ring.png`. FU's accepted arrangement holds:
+  the full run reports `[fu] F4 ... dropped {} nudged 0`.
+- **Why not the full 3 m**: (430,208) (2 m right) and (435,208) made FU nudge 1 item. A 3 m move to the right puts the ring disc (r 4.6) through the
+  sawtooth wall, because the ring centre would be 4.0 m from the wall.
+- **The "window wall within ~10 m at 20–35° left" criterion cannot be met at heading 298 for ANY ring position.** An exhaustive 2D search
+  (ring moved ±30 m on a 1 m grid, camera kept at FU's offset, ring clear of pods and walls) found 0 solutions for headings 280–315.
+  Facing ENE, the window wall on the left is the NE/NW side of the floor, 46–53 m away. The nearby windows (sawtooth) are on the RIGHT, as in the
+  game shot. The criterion is met with the current ring at heading ~180–190 (window wall 9–10 m away at 20–35° left), but then the camera no longer
+  looks along FU's lounge as in the photo. Scripts: `.agent/snell-library-f4/ringcheck.py`, `ringsearch.py`.
+- The white volume at the left edge of the game half is ~2–4 m from the camera. F4 pods are ≥ 8.8 m away on every ray from 20° to 42° left, so
+  that volume is FU furniture (the grey high-back pods), not an F4 partition.
+
+## r2 (kept for history)
 - **Fix 1, ring compare**: re-shot `research/raw/interiors/snell-library/compare-f4-floor1-ring.png` from FU's accepted r2 camera `104.83,13.40,182.00,298,-12,50`.
   Matching: the ring disc + LED ring cut by the top edge of the frame, the slat baffles around it, the teal band curving through the lounge, FU's banquette/tables
   in the same arrangement, the blue-grey carpet, white walls with punched windows behind. Still different: the white solid at the left edge is the side
