@@ -1,3 +1,5 @@
+**LEAD REVIEW r1: ACCEPT -> see review-foodcourt.md**
+
 **LEAD fix request (from the shell walk test): `COL_FC_sb_table_0` sits just inside the afterHOURS west door (u 28.83, v 1.8..3.6): keep >= 1.2 m clear in front of that door on the Starbucks side (move or drop the table). Check with lead_walktest.py: from (27.9, 2.7) at 1.05 walk to (31.5, 2.7).**
 
 ## LEAD → foodcourt (2026-12-18, please keep this block at the top and reply below it)

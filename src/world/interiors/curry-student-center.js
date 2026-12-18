@@ -19,7 +19,7 @@ registerInterior({
   cullRadius: 110,
   floorY: UP,
   doors: [
-    { label: 'Main entrance (Curry canopy)', zh: '主入口（红色雨棚）', out: { x: 103.71, y: SILL, z: 67.2, yaw: -1.079 }, in: { x: 108.12, y: SILL, z: 64.83, yaw: -1.079 }, radius: 3 },
+    { label: 'Main entrance (Curry canopy)', zh: '主入口（红色雨棚）', out: { x: 103.71, y: SILL, z: 67.2, yaw: -1.079 }, in: { x: 108.12, y: SILL, z: 64.83, yaw: -2.094 }, radius: 3 },
     { label: 'Northwest court entrance', zh: '西北庭院入口', out: { x: 111.13, y: COURT, z: 73.54, yaw: -1.079 }, in: { x: 114.36, y: COURT, z: 71.82, yaw: -1.079 }, radius: 2.5 },
     { label: 'South entrance (Snell Quad)', zh: '南门（斯内尔广场）', out: { x: 150.4, y: SILL, z: 102.65, yaw: 0.492 }, in: { x: 149.22, y: SILL, z: 100.44, yaw: 0.492 }, radius: 3 },
     { label: 'Southwest entrance', zh: '西南门', out: { x: 123.42, y: SILL, z: 108.83, yaw: -1.079 }, in: { x: 125.62, y: SILL, z: 107.64, yaw: -1.079 }, radius: 2.5 },

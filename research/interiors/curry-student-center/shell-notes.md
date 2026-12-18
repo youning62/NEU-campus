@@ -1,3 +1,5 @@
+**LEAD REVIEW r2: ACCEPT -> see review-shell.md (r2 section)**
+
 **shell r2: READY FOR REVIEW (r2)**: fixes 1-5 of review-shell.md done, see "shell r2" below.
 
 **LEAD REVIEW r1: FIX LIST -> see review-shell.md**

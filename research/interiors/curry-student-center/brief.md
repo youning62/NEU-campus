@@ -3,9 +3,7 @@
 Lead: Curry lead (research, georeference, review). Modelling: 6 zone specialists (spawned by the lane-B coordinator).
 Scope: the **entrance level** of the main block (Indoor Quad upper level + pit + atrium, north lounge, canopy entry hall,
 south strip, food court wing, Starbucks/afterHOURS, the Market, Crossroads corridor) and the **West Addition** (tiers +
-mezzanine). Status: **r2: official plans fitted, plan.json re-traced, zone briefs final; 6 specialists building (2026-12-18). Lane A removed the
-internal colliders: one walk-through interior (Quad ↔ West Addition over `west_edge`, canopy entry ↔ Quad). First full export: 80.9k tris,
-20 materials, 4.45 MB GLB (over budget). Fixed in the main script: UVs stripped, single-user visible objects baked + joined into one multi-material mesh `CSC_visual` (linked duplicates stay instanced), helpers share one unit cube (bbox folded into the matrix; AABBs verified identical): full export 2.61 MB, 79.6k tris, 19 materials.**
+mezzanine). Status: **r2 COMPLETE (2026-12-18): all 6 zones ACCEPTED (shell r2, quad r2, atrium r1, foodcourt r1, addition r3, circulation r1). Final full export: 79.3k visible tris, 19 materials (20 keys), helpers COL 387 / WALK 107 / STAIR 16, GLB 2.61 MB (UVs stripped, single-user meshes joined, helpers = unit cubes; the .blend keeps un-joined objects). Full build with the exterior (`--only=ground,buildings,curry-student-center`) passes, no page errors; lead walk test 10/10 (all 5 doors, WA chain, guards). Open lane-A items: requests.md #10 (rendered brick on u = 0 and u = 4.8), #13 (opaque WA curtain glass, FYI).**
 
 ## 1. Sources
 | # | Source | Used for | Status / licence |
@@ -98,15 +96,20 @@ Colours (materials.py, 20 keys): carpet #7b7976 with red #b5121b and dark #4f4c4
 | 2026-12-18 | atrium r1 | up / pe / ovC + 3 compares; all acceptance items met | **ACCEPT** (review-atrium.md) |
 | 2026-12-18 | quad r1 | overlay-test (furniture on QP); handedness: keep QP; sofa at sw_steps head, counter_u 21.3, real walk test | FIX LIST (4) |
 | 2026-12-18 | shell r1.1 | overlay-test; Starbucks W wall 0.7 m off QP, floating fragments in east_y38, walk test from in-points | FIX LIST (5) |
+| 2026-12-18 | addition r2 | shots + compare (a2_photo kept); lead walk test 9/10 (WA chain OK by a detour); tables block the tier-steps -> wa_stair aisle | FIX LIST (2) |
+| 2026-12-18 | circulation r1 | 58/58 own walk test + lead door routes; WA stair compare matches; c2 viewpoint accepted; `brick` key -> `accent_mint` | **ACCEPT** (review-circulation.md) |
+| 2026-12-18 | shell r2 | 5 fixes verified; fly0-2 perimeter re-shoot; walk test 28/31 (3 failures = quad sofas, FC table) | **ACCEPT** (review-shell.md) |
+| 2026-12-18 | quad r2 | stair run-out rule, counter_u 21.3, walk test 22/22, lead SW route OK, re-shoots | **ACCEPT** (review-quad.md) |
+| 2026-12-18 | addition r3 | aisle 1.18 m + 1.24 m stair-foot clearance; lead walk test 10/10 | **ACCEPT** (review-addition.md) |
+| 2026-12-18 | foodcourt r1 | stall centres/fronts per brief, 3 compares, afterHOURS door clear, lead walk test 10/10, build 9 s | **ACCEPT** (review-foodcourt.md) |
 
 ## 8. Requests / blockers
-- Lane A, research/interiors/requests.md: #2 (internal colliders) DONE by lane A 2026-12-18; #10 hide the still-rendered brick on
+- Lane A, research/interiors/requests.md: #2 (internal colliders) DONE by lane A 2026-12-18; #13 (FYI) WA curtain glass opaque from outside; #10 hide the still-rendered brick on
   u = 0 (y 0..7.4) and u = 4.8 / v = 49 (y 0..10.0); #9 FYI items:
   NW court enclosed in the official plans/OSM/BPDA, WA doors on the end faces, QP south glass line at v ≈ 4.6.
 - Wikimedia Commons API: HTTP 429 for this session (shared IP).
 - Blocked hosts (not needed now): curry.sites.northeastern.edu, studentlife.northeastern.edu.
 
 ## 9. Next step
-Specialists build the 6 zones; the lead answers `<zone>-notes.md` requests, runs the overlay for each zone, and writes
-`review-<zone>.md`. Then integrate (all zones built together), walk test every door, check budgets (≤ 150k tris, ≤ 20
-materials, < 3 MB).
+Coordinator integration check, then hand Curry to lane A for #10 / #13. Optional polish left in the reviews: atrium
+balustrade posts, circulation `wa_stair` treads to `accent_mint`, foodcourt Starbucks wood coffer island.

@@ -1,3 +1,5 @@
+**LEAD REVIEW r3: ACCEPT -> see review-addition.md (r3 section)**
+
 **LEAD REVIEW r2: FIX LIST -> see review-addition.md**
 
 ## LEAD → addition (2026-12-18, please keep this block at the top and reply below it)

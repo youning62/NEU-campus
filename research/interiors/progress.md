@@ -5,7 +5,7 @@ Coordinator: lane-B Claude Code session (branch `lane-b/interiors`).
 | slug | lead | status | next step |
 |---|---|---|---|
 | snell-library | Snell lead | **ACCEPTED**: F1 (lobby, Hub, Event Space 160, wings), F2, F3, F4, stair 1 F1-F4 + elevators, furniture F2-F4; 121k tris, GLB 2.2 MB; coordinator integration check OK (`integration-*.png`) | ready for lane A merge; next round: Lower Level |
-| curry-student-center | Curry lead (r2 session) | r1: shell first pass, zone briefs drafted; official venue packets now reachable | fit official plans → final zone briefs → coordinator starts specialists |
+| curry-student-center | Curry lead + 6 specialists | **ACCEPTED** (shell r2, quad r2, atrium r1, foodcourt r1, addition r3, circulation r1; 79.3k tris, 19 materials, GLB 2.61 MB; walk test 10/10; integration check passed) | lane A: requests #10, #13 |
 | ell-hall | Ell lead | **ACCEPTED (r2)**: lobby, Blackman foyer, corridors + 2 stair cores, materials/fixtures; 3 entrance doors; coordinator integration check OK (`research/interiors/ell-hall/integration-*.png`) | ready for lane A merge; open lane-A requests #4 (exterior shadows) and #11 (duplicate husky) |
 
 ## Run log
@@ -29,3 +29,4 @@ Coordinator: lane-B Claude Code session (branch `lane-b/interiors`).
   with origin/main (main now has a .glb binary loader). Host bpb-us-e1.wpmucdn.com allowed (NEU venue packets).
 - 2026-12-18: **Ell Hall ACCEPTED** (all 4 zones). Snell F2/F3/VC/FU r1 delivered, awaiting lead review. Curry 6 specialists running.
 - 2026-12-18: **Snell Library ACCEPTED** (6 zones). Curry: atrium, circulation, shell accepted; quad/addition fixes, foodcourt in progress.
+- 2026-12-18: **Curry Student Center ACCEPTED** (6 zones). Integration: 5 doors, main + south entrances checked against the exterior; main-door arrival yaw turned to face the entry stair. All three lane-B buildings ready for lane A.
