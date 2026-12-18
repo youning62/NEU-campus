@@ -8,6 +8,9 @@ import { MODULES as LEGACY_MODULES } from './world/index.js';
 import { ENTRIES as BUILDING_ENTRIES } from './world/b/_registry.js';
 import { ENTRIES as SHOPBLOCK_ENTRIES } from './world/shopblocks/_registry.js';
 import { initLaneB } from './ui/laneB.js'; // [LANE B]
+import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
+import { GLB } from './world/b/_glb.js';
+import { addGLB } from './world/lib/glb.js';
 
 const loading = document.getElementById('loading');
 const bar = document.getElementById('loading-bar');
@@ -84,11 +87,43 @@ async function start() {
     bar.style.width = `${(i / MODULES.length) * 100}%`;
     if (!quiet || i % 8 === 0) await tick();
     const t0 = performance.now();
+    const before = new Set(ctx.scene.children); // tag what each module adds (used by tools/export-glb.mjs)
     try { await mod.build(mctx); }
     catch (e) { console.error(`[module ${name}]`, e); }
+    for (const o of ctx.scene.children) if (!before.has(o) && !o.userData.module) o.userData.module = name;
+    // Blender pipeline: if assets/glb/... exists for this module, its meshes replace the JS-built ones
+    // (colliders, labels, doors and POIs from build() stay). ?noglb shows the JS version for comparison.
+    if (GLB[name] && !new URLSearchParams(location.search).has('noglb')) {
+      for (const o of ctx.scene.children.filter((c) => c.userData.module === name)) {
+        ctx.scene.remove(o); // no dispose: kit geometries/materials are shared between modules
+      }
+      try { const root = await addGLB(ctx, GLB[name]); root.userData.module = name; root.userData.glb = true; }
+      catch (e) { console.error(`[glb ${name}]`, e); }
+    }
     const dt = performance.now() - t0;
     if (!quiet || dt > 150) console.log(`[module ${name}] ${dt.toFixed(0)} ms`);
   }
+
+  // Blender pipeline hooks (tools/export-glb.mjs): list modules and export one module's objects as GLB (base64)
+  window.__moduleNames = () => [...new Set(ctx.scene.children.map((o) => o.userData.module).filter(Boolean))];
+  window.__exportGLB = (name) => new Promise((res, rej) => {
+    const objs = ctx.scene.children.filter((o) => o.userData.module === name);
+    if (!objs.length) return res(null);
+    // day/night emissive of every material, sampled once for the whole scene (time.set is slow: env map rebuild)
+    if (!window.__nightSampled) {
+      window.__nightSampled = true;
+      const all = new Set(); ctx.scene.traverse((m) => { if (m.material) [].concat(m.material).forEach((x) => all.add(x)); });
+      const snap = () => new Map([...all].filter((m) => m.emissive).map((m) => [m, ['#' + m.emissive.getHexString(), +m.emissiveIntensity.toFixed(3)]]));
+      const h0 = ctx.time.hours;
+      ctx.time.set(12); const d = snap(), dn = ctx.time.night; ctx.time.set(23.5); const n = snap(), nn = ctx.time.night; ctx.time.set(h0);
+      for (const [m, dv] of d) { const nv = n.get(m); if (dv[0] !== nv[0] || dv[1] !== nv[1]) m.userData.neuNight = JSON.stringify({ day: dv, night: nv, t0: dn, t1: nn }); } // a JSON string survives Blender custom props intact
+    }
+    new GLTFExporter().parse(objs, (buf) => {
+      const u8 = new Uint8Array(buf); let s = '';
+      for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+      res(btoa(s));
+    }, rej, { binary: true, onlyVisible: false, maxTextureSize: 2048 });
+  });
   // NEU named buildings become teleport targets (after modules so they can override)
   for (const l of ctx.labels.list) if (l.neu && l.teleport === null) {
     l.teleport = undefined; l.teleport = true;

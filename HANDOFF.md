@@ -26,12 +26,24 @@ have to match reality, checked against reference photos with side-by-side compar
 | `research/streets.md`, `research/streets/` | Street facts and MBTA data |
 | `research/ATTRIBUTION.md` | Every external source used. **Append to it whenever you use one** |
 | `.claude/skills/photo-to-model/` | The 2D→3D skill: fetch_mapillary.py, fetch_refs.py, aerial.py, compare.py, groundplan.py, bpda_info.py |
-| `tools/` | build.mjs, shot.mjs (screenshots), check-overlaps.py |
+| `tools/` | build.mjs, shot.mjs (screenshots), check-overlaps.py, export-glb.mjs (game → GLB) |
+| `assets/blender/<region>/<slug>.blend` | **Blender source of truth for geometry** (from 2026-12-18) |
+| `assets/glb/<region>/<slug>.glb` | Game geometry exported from the .blend; swaps in for the module's JS meshes automatically |
+| `tools/blender/` | setup.sh, start-blender-mcp.sh, glb2blend.py, blend2glb.py, bmcp.py |
+| `.claude/skills/blender-model/` | **The Blender workflow, required for every modelling change** |
+| `.mcp.json` | Registers the Blender MCP server (telemetry off) |
 
 Not in git (re-create locally): `node_modules/` (`npm ci`), `dist/` (build), `.agent/` (scratch),
 `research/raw/` (BPDA DXF/zip, re-downloadable from the BPDA 3D data portal),
 `research/buildings/*/mapillary|refs/` (re-fetch with the skill scripts), and all Esri/aerial
 imagery (reference only, not redistributable).
+
+## 2b. Blender workflow (all 3D modelling, from 2026-12-18)
+All modelling and geometry changes are done in **Blender**, not by hand-writing coordinates in JS.
+Read `.claude/skills/blender-model/SKILL.md`. In short: `bash tools/blender/setup.sh` once; edit
+`assets/blender/<region>/<slug>.blend` (headless bpy scripts for parallel agents, or Blender MCP for
+interactive work); export with `tools/blender/blend2glb.py` to `assets/glb/<region>/<slug>.glb`; build;
+compare. The JS module keeps colliders, labels, doors and POIs only.
 
 ## 3. Build and check
 ```
