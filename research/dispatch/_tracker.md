@@ -157,8 +157,8 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | lake-hall | westvillage | adaff8ce4c5e0181b | running |
 - LATER: sign-only addition on ROTC-335/337 stretch (black '...ngton ... shop' panel + vertical realty sign), per north lead.
 | sb-huntington-303-315 | north | a8b4339be4293d123 | running |
-| gainsborough-50-58 | north | a5d2795ed5e149d1b | REVIEW (north) |
-| sb-gainsborough-corner | north | aad9fedcb3b8187ef | REVIEW (north) |
+| gainsborough-50-58 | north | a5d2795ed5e149d1b | ACCEPTED (Blender; polish: rear-yard lawn hidesAreas) |
+| sb-gainsborough-corner | north | aad9fedcb3b8187ef | ACCEPTED (Blender; reshoot two-saints/realty with context next touch) |
 - LATER east: South End rows queued last (st-botolph-east-row, albemarle-blackwood, wellington-st, claremont-park). Cumberland St 17-31, Greenwich Park 20-40, Columbus Ave 537-569 stay legacy for now; revisit after all queues are done.
 | forsyth-building | core | a8cb8e960975f0064 | running |
 - POLISH dana-research-center: canopy fascia thicker (~0.5-0.6 m box); SW slot glass ~1.3 m wide.
