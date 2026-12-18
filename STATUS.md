@@ -11,4 +11,4 @@ PUSHED_BY: lane A (main Claude Code session)
 Resuming all region agents after weekly limit reset (04:00 UTC 2026-12-18).
 
 ## Lane B
-Not started yet — begin with research/dispatch/LANES.md lane B item (1) Snell Library interior.
+Done: (1) Snell Library ground-floor interior + door/enter mechanic (`[E]` enter/exit, proximity culling). Next: (2) Curry Student Center interior.
