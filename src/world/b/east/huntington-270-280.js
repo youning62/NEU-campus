@@ -23,25 +23,26 @@ export const meta = {
 export const replaces = ['w29650810'];
 
 // ---- measured layout (front frame: u from the NE end a=(280.5,-223.3) toward the alley, d outward; OSM line = bay fronts)
-const GF = 6.45;          // top of ground-storey cornice = base of floor 1
-const FH = 3.1;           // upper floor pitch
+const M0 = 1.9;           // NE wall of the main block (the 264 bay fills u -1.42..M0)
+const GF = 6.6;           // top of ground-storey cornice = base of floor 1
+const FH = 3.15;           // upper floor pitch
 const SILL = 0.65, WIN_H = 1.8;
-const ROOF = 25.0, CORN0 = 24.9, CORN1 = 25.6, PAR = 26.2;
+const ROOF = 25.3, CORN0 = 25.2, CORN1 = 25.9, PAR = 26.5;
 const WALL_D = -0.8;      // main upper wall plane (bays project to d = 0)
 const GS_D = -0.3;        // ground-storey storefront plane
 const BAYS = [[6.4, 10.8], [16.0, 20.4], [25.6, 30.0], [35.2, 39.6]];
-const FLATS = [[1.2, 6.4, [3, 5]], [10.8, 16.0, [2, 4]], [20.4, 25.6, [2, 4]], [30.0, 35.2, [3, 5]], [39.6, 41.04, null]];
-const PIERS = [[1.2, 2.6], [4.6, 5.1], [6.6, 7.2], [11.5, 12.0], [16.3, 16.9], [20.8, 21.4], [25.5, 26.1], [30.3, 30.9], [35.1, 35.7], [40.1, 41.04]];
+const FLATS = [[M0, 6.4, [3, 5]], [10.8, 16.0, [2, 4]], [20.4, 25.6, [2, 4]], [30.0, 35.2, [3, 5]], [39.6, 41.04, null]];
+const PIERS = [[M0, 2.9], [4.9, 5.4], [6.8, 7.3], [11.5, 12.0], [16.3, 16.9], [20.8, 21.4], [25.5, 26.1], [30.3, 30.9], [35.1, 35.7], [40.1, 41.04]];
 const yb = (k) => GF + (k - 1) * FH; // base of floor k (1..6)
 
 export async function build(ctx) {
   const K = eastKit(ctx);
   const B = K.builder();
-  const BRICK = K.mat('brick', '#cfc3a8');      // buff brick (shaded refs #848071–#8b8777, sunlit 2020 ref lighter)
-  const TRIM = K.mat('limestone', '#e2ddcf');   // cream stone / cast stone trim, ground-storey piers
+  const BRICK = K.mat('brick', '#d6c6a4');      // buff brick (shaded refs #848071–#8b8777, sunlit 2020 ref lighter)
+  const TRIM = K.mat('limestone', '#ddd6c4');   // cream stone / cast stone trim, ground-storey piers
   const ROOFM = K.mat('plain', '#d6d4cc');      // light membrane roof
   if (!K.M.glass264) {
-    const g = K.tex.glazing(2641, { tint: [62, 112, 176], mull: '#d8dcdf', mw: 1.3, mh: 1.85, lit: 0.6, warm: true });
+    const g = K.tex.glazing(2641, { tint: [104, 146, 200], mull: '#d8dcdf', mw: 1.3, mh: 1.85, lit: 0.6, warm: true });
     K.addMaterial('glass264', new THREE.MeshStandardMaterial({ map: g.map, emissive: 0xffffff, emissiveMap: g.emissive, emissiveIntensity: 0, roughness: 0.08, metalness: 0.45 }), { night: 0.7, shadow: false });
   }
   const P = {
@@ -124,11 +125,11 @@ export async function build(ctx) {
   }
 
   // ------------------------------------------------------------------ ground storey (storefront plane d = GS_D)
-  const G = FR(1.2, GS_D, FL, GS_D); // u here = front u - 1.2
-  const g = (u) => u - 1.2;
+  const G = FR(M0, GS_D, FL, GS_D); // u here = front u - M0
+  const g = (u) => u - M0;
   // ground cornice (continuous, front + return on the alley side)
-  B.boxE(TRIM, E, 1.2, FL, 5.2, 5.6, WALL_D, -0.15, { ends: true });
-  B.boxE(TRIM, E, 1.2, FL, 5.6, 5.95, WALL_D, 0.05, { ends: true });
+  B.boxE(TRIM, E, M0, FL, 5.2, 5.6, WALL_D, -0.15, { ends: true });
+  B.boxE(TRIM, E, M0, FL, 5.6, 5.95, WALL_D, 0.05, { ends: true });
   B.boxE(TRIM, E, 1.15, FL + 0.05, 5.95, GF, WALL_D, 0.12, { ends: true });
   // piers with plinth + console capital
   for (const [a, b] of PIERS) {
@@ -146,37 +147,60 @@ export async function build(ctx) {
   const rail = (a, b, y, sw = P.black, h = 0.08) => K.pbox(B, sw, G, g(a), g(b), y - h / 2, y + h / 2, -0.2, -0.1, { ends: false });
   const door = (a, b, y1, sw = P.black) => { K.pbox(B, sw, G, g(a), g(b), 0.15, y1, -0.2, -0.12, { ends: false }); };
 
-  // U1 (2.6–4.6): arched residential entry in a stone panel
+  // U1 (2.9–4.9): arched residential entry (black iron grille gate) in a stone panel
   {
-    const hole = { u0: g(2.95), u1: g(4.3), y0: 0, y1: 4.0, arch: true, glass: 'shopGlass', cell: -1 };
-    holedWall(B, TRIM, G, 0, 0, 4.25, [hole], { reveal: 0.55, revealMat: TRIM, u0: g(2.6), u1: g(4.6) });
-    K.pbox(B, P.black, G, g(3.15), g(4.1), 0.15, 2.5, -0.5, -0.45, { ends: false });     // door in the recess
-    band(2.6, 4.6, P.white, 4.25, 5.2);
+    const hole = { u0: g(3.05), u1: g(4.75), y0: 0, y1: 4.4, arch: true, glass: 'shopGlass', cell: -1 };
+    holedWall(B, TRIM, G, 0, 0, 5.2, [hole], { reveal: 0.35, revealMat: TRIM, u0: g(2.9), u1: g(4.9) });
+    const yr = 4.4 - 0.85;
+    K.pbox(B, P.black, G, g(3.05), g(4.75), 0.15, 0.3, -0.33, -0.28, { ends: false });
+    K.pbox(B, P.black, G, g(3.05), g(4.75), yr - 0.05, yr + 0.05, -0.33, -0.28, { ends: false });
+    for (let u = 3.15; u < 4.7; u += 0.14) K.pbox(B, P.black, G, g(u) - 0.015, g(u) + 0.015, 0.15, yr + Math.sqrt(Math.max(0, 0.85 ** 2 - (u - 3.9) ** 2)) - 0.02, -0.32, -0.29, { top: false, bottom: false });
   }
-  // U2 (5.1–6.6) and U3 (7.2–11.5): black-awning shops (lettering illegible in the refs -> plain awnings, white logo)
-  for (const [a, b, dr] of [[5.1, 6.6, 0.5], [7.2, 11.5, 1.2]]) {
+  // U2 (5.1–6.6) property office and U3 (7.2–11.5) Fenway Realty: black steep awnings (x264/x_u3 re-projections)
+  for (const [a, b, dr] of [[5.4, 6.8, 0.5], [7.3, 11.5, 1.2]]) {
     glassRun(a, b, 0.55, 4.25); rail(a, b, 0.55); rail(a, b, 3.35); mull(a + 0.04, 0.15, 4.25); mull(b - 0.04, 0.15, 4.25);
     door(b - 0.12 - dr, b - 0.12, 2.5, P.dark);
     K.pbox(B, P.black, G, g(a), g(b), 0.15, 0.55, -0.12, -0.04, { ends: false });
     band(a, b, P.awnBlack);
-    awning(K, B, G, g(a) + 0.03, g(b) - 0.03, { y: 3.85, h: 1.1, depth: 1.0, color: '#202224', valance: 0.3 });
+    awning(K, B, G, g(a) + 0.03, g(b) - 0.03, { y: 3.3, h: 1.85, depth: 0.85, color: '#1d1e20', valance: 0.28 });
   }
   {
-    const logo = K.sign('', { h: 96, w: 96, draw: (c, x, y, w, h) => { c.strokeStyle = '#f2f2ee'; c.lineWidth = 7; c.beginPath(); c.arc(x + w / 2, y + h / 2, h * 0.36, 0, Math.PI * 2); c.stroke(); c.fillStyle = '#f2f2ee'; c.beginPath(); c.arc(x + w / 2, y + h / 2, h * 0.14, 0, Math.PI * 2); c.fill(); } });
-    slantQuad(B, 'signGlow', G, logo, g(9.35), 0.34, 0.62, 4.15, 4.95, 1.0);
+    const prop = K.sign('Sales Rentals Property Management 617-267-0860', { h: 300, w: 260, draw: (c, x, y, w, h) => {
+      c.fillStyle = '#f4f2ec'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = '30px Georgia, serif'; ['Sales', 'Rentals', 'Property', 'Management'].forEach((t, i) => c.fillText(t, x + w / 2, y + 40 + i * 46));
+      c.font = 'bold 34px Helvetica, Arial, sans-serif'; c.fillText('617-267-0860', x + w / 2, y + h - 36);
+    } });
+    slantQuad(B, 'sign', G, prop, g(6.1), 1.3, 1.5, 3.3 + 0.28, 5.15, 0.85);
+    const fen = K.sign('FENWAY REALTY', { h: 200, w: 520, draw: (c, x, y, w, h) => {
+      c.fillStyle = '#c8c86a'; c.beginPath(); c.arc(x + w / 2, y + 52, 40, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#1d1e20'; c.font = 'bold 34px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('FR', x + w / 2, y + 54);
+      c.fillStyle = '#f4f2ec'; c.font = 'bold 50px Georgia, serif'; c.fillText('FENWAY REALTY', x + w / 2, y + 140);
+    } });
+    slantQuad(B, 'sign', G, fen, g(9.35), 3.2, 1.25, 3.3 + 0.28, 5.15, 0.85);
+    const web = K.sign('fenwayrealty.com', { font: '44px Helvetica, Arial, sans-serif', fg: '#f4f2ec', h: 64, pad: 8 });
+    K.signAt(B, web, G, g(9.35), 3.34, 0.2, 0.87, false);
+    // low black iron fence in front of the two shops
+    const fd = 1.25, f0 = 5.3, f1 = 11.6;
+    K.pbox(B, P.black, G, g(f0), g(f1), 0.95, 1.0, fd - 0.02, fd + 0.02, {});
+    K.pbox(B, P.black, G, g(f0), g(f1), 0.3, 0.34, fd - 0.015, fd + 0.015, {});
+    for (let u = f0; u <= f1 + 1e-6; u += 0.16) K.pbox(B, P.black, G, g(u) - 0.012, g(u) + 0.012, 0.15, 0.95, fd - 0.012, fd + 0.012, { top: false, bottom: false });
+    for (const u of [f0, 6.9, f1]) K.pbox(B, P.black, G, g(u) - 0.035, g(u) + 0.035, 0.15, 1.08, fd - 0.035, fd + 0.035, {});
   }
   // U4 (12.0–16.3): vacant unit, dark sign band, display window + door at the right
   glassRun(12.0, 16.3, 0.6, 4.25); rail(12.0, 16.3, 0.6); rail(12.0, 16.3, 3.45); mull(12.04, 0.15, 4.25); mull(14.9, 0.6, 4.25); mull(16.26, 0.15, 4.25);
   door(15.0, 16.2, 3.45, P.dark); K.pbox(B, P.black, G, g(12.0), g(15.0), 0.15, 0.6, -0.12, -0.04, { ends: false });
   band(12.0, 16.3, P.dark, 4.0, 5.2);
   // U5–U9 Chase (navy panelled bulkheads with gold trim, black frames, blue awnings)
-  const chase = K.sign('CHASE', { h: 96, w: 420, draw: drawChase });
+  const chase = K.sign('CHASE', { h: 96, w: 360, draw: drawChase });
   const chaseUnits = [[16.9, 20.8, true, false], [21.4, 25.5, false, false], [26.1, 30.3, false, false], [30.9, 35.1, true, true], [35.7, 40.1, false, false]];
   for (const [a, b, txt, ent] of chaseUnits) {
     const c = (a + b) / 2;
     glassRun(a, b, 0.85, 4.25);
     K.pbox(B, P.navy, G, g(a), g(b), 0.15, 0.85, -0.12, -0.04, { ends: false });
-    for (const [p0, p1] of splitPanels(a, b, ent ? [c - 0.95, c + 0.95] : null)) K.pbox(B, P.gold, G, g(p0) + 0.08, g(p1) - 0.08, 0.27, 0.73, -0.04, -0.03, { ends: false, top: false, bottom: false });
+    for (const [p0, p1] of splitPanels(a, b, ent ? [c - 0.95, c + 0.95] : null)) {
+      K.pbox(B, P.gold, G, g(p0) + 0.1, g(p1) - 0.1, 0.27, 0.73, -0.04, -0.035, { ends: false, top: false, bottom: false });
+      K.pbox(B, P.navy, G, g(p0) + 0.13, g(p1) - 0.13, 0.3, 0.7, -0.035, -0.03, { ends: false, top: false, bottom: false });
+    }
     rail(a, b, 0.85); rail(a, b, 3.4, P.black, 0.1); mull(a + 0.04, 0.15, 4.25); mull(b - 0.04, 0.15, 4.25);
     if (ent) {
       for (const u of [c - 0.95, c, c + 0.95]) mull(u, 0.15, 3.4, P.black, 0.09);
@@ -189,8 +213,8 @@ export async function build(ctx) {
       mull(c, 0.85, 3.4, P.black, 0.07);
     }
     band(a, b, P.dark, 4.25, 5.2);
-    awning(K, B, G, g(a) + 0.04, g(b) - 0.04, { y: 3.95, h: 1.05, depth: 1.15, color: '#0d50b4', valance: 0.26 });
-    if (txt) slantQuad(B, 'signGlow', G, chase, g(c), 2.5, 0.48, 3.95 + 0.26, 5.0, 1.15);
+    awning(K, B, G, g(a) + 0.04, g(b) - 0.04, { y: 3.75, h: 1.4, depth: 0.95, color: '#1456c4', valance: 0.28 });
+    if (txt) slantQuad(B, 'signGlow', G, chase, g(c), 2.9, 0.75, 3.75 + 0.28, 5.15, 0.95);
     // wall sconces on the piers either side
     for (const u of [a - 0.3, b + 0.3]) { K.pbox(B, P.sconce, G, g(u) - 0.08, g(u) + 0.08, 2.6, 3.05, 0.25, 0.37, {}, 'paintGlow'); }
   }
@@ -229,8 +253,8 @@ export async function build(ctx) {
     K.pbox(B, P.dark, Gs, 1.2, 4.1, 4.25, 5.2, -0.02, 0.04, { ends: false });
     B.boxE(TRIM, Gs, 4.1, 4.6, 0, 5.2, 0, 0.25, {});
     B.boxE(TRIM, Gs, 0.0, 1.2, 0, 5.2, -0.3, 0.0, { ends: false });
-    awning(K, B, Gs, 1.25, 4.05, { y: 3.95, h: 1.05, depth: 1.1, color: '#0d50b4', valance: 0.26 });
-    slantQuad(B, 'signGlow', Gs, chase, 2.65, 2.2, 0.42, 3.95 + 0.26, 5.0, 1.1);
+    awning(K, B, Gs, 1.25, 4.05, { y: 3.75, h: 1.4, depth: 0.95, color: '#1456c4', valance: 0.28 });
+    slantQuad(B, 'signGlow', Gs, chase, 2.65, 2.4, 0.7, 3.75 + 0.28, 5.15, 0.95);
     B.boxE(TRIM, Gs, 0.0, 4.6, 5.2, 5.6, -0.3, -0.15 + 0.15);
     B.boxE(TRIM, Gs, 0.0, 4.65, 5.6, 5.95, -0.3, 0.05);
     B.boxE(TRIM, Gs, 0.0, 4.7, 5.95, GF, -0.3, 0.12);
@@ -251,35 +275,35 @@ export async function build(ctx) {
     holedWall(B, BRICK, NE1, 0, 0, PAR, holes, { reveal: 0.12, revealMat: BRICK });
     B.boxE(TRIM, NE1, 0, NE1.L, PAR - 0.1, PAR + 0.14, -0.3, 0.06);
   }
-  const STEP = edgeFrame(W(0, -6.0), W(1.2, -6.0));        // short return above the bay roof (faces NW)
-  B.quad(BRICK, P3(STEP, 0, 14.4), P3(STEP, STEP.L, 14.4), P3(STEP, STEP.L, PAR), P3(STEP, 0, PAR), [0, 14.4], [1.2, 14.4], [1.2, PAR], [0, PAR], [STEP.nx, 0, STEP.nz]);
-  const NE2 = edgeFrame(W(1.2, -6.0), W(1.2, WALL_D));       // NE wall of the main block above the bay (faces NE)
-  B.quad(BRICK, P3(NE2, 0, 14.4), P3(NE2, NE2.L, 14.4), P3(NE2, NE2.L, PAR), P3(NE2, 0, PAR), [0, 14.4], [NE2.L, 14.4], [NE2.L, PAR], [0, PAR], [NE2.nx, 0, NE2.nz]);
+  const STEP = edgeFrame(W(0, -6.0), W(M0, -6.0));        // short return above the bay roof (faces NW)
+  B.quad(BRICK, P3(STEP, 0, 11.7), P3(STEP, STEP.L, 11.7), P3(STEP, STEP.L, PAR), P3(STEP, 0, PAR), [0, 11.7], [M0, 11.7], [M0, PAR], [0, PAR], [STEP.nx, 0, STEP.nz]);
+  const NE2 = edgeFrame(W(M0, -6.0), W(M0, WALL_D));       // NE wall of the main block above the bay (faces NE)
+  B.quad(BRICK, P3(NE2, 0, 11.7), P3(NE2, NE2.L, 11.7), P3(NE2, NE2.L, PAR), P3(NE2, 0, PAR), [0, 11.7], [NE2.L, 11.7], [NE2.L, PAR], [0, PAR], [NE2.nx, 0, NE2.nz]);
   B.boxE(TRIM, NE2, 0, NE2.L, PAR - 0.1, PAR + 0.14, -0.3, 0.06);
   B.boxE(TRIM, NE2, NE2.L - 0.6, NE2.L, CORN0, CORN1, 0, 0.3);
 
   // ------------------------------------------------------------------ "264" entrance bay (theatre passage), butts the theatre west wall
   {
-    const UA = -1.42, UB = 1.2, DF = -0.5, H264 = 14.4;   // u -1.42 = theatre west wall line (front at 1.2 m behind our line)
+    const UA = -1.42, UB = M0, DF = -0.5, H264 = 11.8;   // u -1.42 = theatre west wall line (front at 1.2 m behind our line)
     const F = FR(UA, DF, UB, DF);
     const L = F.L;
     // stone front with the passage opening
-    const pass = { u0: 0.45, u1: 2.45, y0: 0, y1: 4.3, glass: 'shopGlass', cell: -1 };
+    const pass = { u0: 0.82, u1: 2.92, y0: 0, y1: 4.5, glass: 'shopGlass', cell: -1 };
     holedWall(B, TRIM, F, 0, 0, 5.0, [pass], { reveal: 1.8, revealMat: TRIM });
     K.pbox(B, P.dark, F, pass.u0, pass.u1, 0.15, pass.y1, -1.85, -1.79, { ends: false });           // dark passage back
     K.pbox(B, P.soffit, F, pass.u0, pass.u1, pass.y1 - 0.02, pass.y1, -1.8, 0, { ends: false }, 'paintGlow'); // lit ceiling
     B.boxE(TRIM, F, 0, L, 0, 0.5, 0, 0.06, { ends: true });
-    K.pbox(B, P.plaque, F, 0.08, 0.4, 2.6, 2.95, 0, 0.03, {});
+    K.pbox(B, P.plaque, F, 0.25, 0.57, 2.6, 2.95, 0, 0.03, {});
     const n264 = K.sign('264', { font: 'bold 64px Helvetica, Arial, sans-serif', fg: '#f4f2ea', h: 80, pad: 6 });
-    K.signAt(B, n264, F, 0.24, 2.65, 0.24, 0.035, true);
+    K.signAt(B, n264, F, 0.41, 2.65, 0.24, 0.035, true);
     // stone surround + projecting blue glazed box
-    B.boxE(TRIM, F, 0, L, 5.0, 5.3, 0, 0.12);
-    B.boxE(TRIM, F, 0, L, 12.6, H264, 0, 0.02, { bottom: false });
-    B.boxE(TRIM, F, 0, L, H264 - 0.2, H264, 0, 0.12);
+    K.pbox(B, K.paint('#c8342c'), F, 0.29, 0.53, 3.15, 3.45, 0, 0.03, {});                    // red no-parking plate
+    B.boxE(TRIM, F, 0, L, 5.0, 5.35, 0, 0.14);
+    K.pbox(B, P.white, F, 0, L, 5.35, H264, -0.02, 0.0, { bottom: false });                    // white metal panel surround
     const gq = (Fr, u0, u1, y0, y1, d) => B.quad('glass264', P3(Fr, u0, y0, d), P3(Fr, u1, y0, d), P3(Fr, u1, y1, d), P3(Fr, u0, y1, d), [u0 / 5.2, y0 / 7.4], [u1 / 5.2, y0 / 7.4], [u1 / 5.2, y1 / 7.4], [u0 / 5.2, y1 / 7.4], [Fr.nx, 0, Fr.nz]);
-    const gd = 0.42, g0 = 0.12, g1 = L - 0.05, y0 = 5.3, y1 = 12.6;
+    const gd = 0.25, g0 = 0.22, g1 = L - 0.32, y0 = 6.2, y1 = 11.2;
     gq(F, g0, g1, y0, y1, gd);
-    const side = edgeFrame(W(UB - 0.05, DF + gd), W(UB - 0.05, DF)); // SW cheek of the glass box
+    const side = edgeFrame(W(UB - 0.32, DF + gd), W(UB - 0.32, DF)); // SW cheek of the glass box
     gq(side, 0, gd, y0, y1, 0);
     for (const [a, b] of [[g0 - 0.08, g0], [g1, g1 + 0.06]]) K.pbox(B, P.white, F, a, b, y0, y1, 0, gd + 0.03, {});
     K.pbox(B, P.white, F, g0 - 0.08, g1 + 0.06, y1, y1 + 0.1, 0, gd + 0.03, {});
@@ -289,7 +313,7 @@ export async function build(ctx) {
   }
 
   // ------------------------------------------------------------------ roof: membrane, RTUs, tan penthouse, NE mechanical cluster
-  const roofPoly = [W(1.2, WALL_D - 0.05), W(FL, WALL_D - 0.05), W(FL, -DEPTH), W(0, -DEPTH), W(0, -6.0), W(1.2, -6.0)];
+  const roofPoly = [W(M0, WALL_D - 0.05), W(FL, WALL_D - 0.05), W(FL, -DEPTH), W(0, -DEPTH), W(0, -6.0), W(M0, -6.0)];
   B.flat(ROOFM, roofPoly, ROOF);
   // parapet inner faces (cheap: front only, others read as coping)
   {
@@ -315,8 +339,8 @@ export async function build(ctx) {
   K.flush(B, 'huntington-270-280', { maxDraws: 12, maxTris: 60000 });
 
   // ------------------------------------------------------------------ colliders, label
-  K.collide([W(1.2, GS_D), W(FL, GS_D), W(FL, -DEPTH), W(0, -DEPTH), W(0, -6), W(1.2, -6)], 0, PAR);
-  K.collide([W(-1.42, -0.5), W(1.2, -0.5), W(1.2, -6), W(-1.42, -6)], 0, 14.4);
+  K.collide([W(M0, GS_D), W(FL, GS_D), W(FL, -DEPTH), W(0, -DEPTH), W(0, -6), W(M0, -6)], 0, PAR);
+  K.collide([W(-1.42, -0.5), W(M0, -0.5), W(M0, -6), W(-1.42, -6)], 0, 11.8);
   for (const [a, b] of PIERS) K.collide([W(a, GS_D), W(b, GS_D), W(b, 0), W(a, 0)], 0, 5.2);
   const [tx, tz] = W(33.0, 9.0), [ex, ez] = W(33.0, 0);
   const [lx, lz] = W(20.5, -9.5);
@@ -341,9 +365,9 @@ function slantQuad(B, mat, E, rect, u, w, h, y0, y1, depth) {
 function drawChase(g, x, y, w, h) {
   g.save();
   g.fillStyle = '#ffffff'; g.textBaseline = 'middle'; g.textAlign = 'left';
-  g.font = 'bold 74px Helvetica, Arial, sans-serif';
-  g.fillText('CHASE', x + 12, y + h / 2 + 3);
-  const tw = g.measureText('CHASE').width, cx = x + 12 + tw + 52, cy = y + h / 2, R = 34;
+  g.font = 'bold 78px Helvetica, Arial, sans-serif';
+  g.fillText('CHASE', x + 6, y + h / 2 + 3);
+  const tw = g.measureText('CHASE').width, cx = x + 6 + tw + 44, cy = y + h / 2, R = 33;
   g.beginPath();
   for (let i = 0; i < 8; i++) { const a = Math.PI / 8 + i * Math.PI / 4; g.lineTo(cx + R * Math.cos(a), cy + R * Math.sin(a)); }
   g.closePath(); g.fill();

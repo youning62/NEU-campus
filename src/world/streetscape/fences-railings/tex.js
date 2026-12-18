@@ -114,11 +114,28 @@ export function atlasTexture() {
     g.fillRect(0, 0, px(0.05, T), RH); g.fillRect(W - px(0.05, T), 0, px(0.05, T), RH);
   });
 
+  // hand-built mip chain with coverage-preserving alpha: plain box filtering would fade 2-px bars below the alpha test
+  // and make fences vanish at 10+ m. Each level is half the previous one, alpha boosted where any bar survives.
+  const mips = [c];
+  let prev = c, size = W;
+  while (size > 1) {
+    size >>= 1;
+    const m = document.createElement('canvas'); m.width = m.height = size;
+    const mg = m.getContext('2d'); mg.imageSmoothingEnabled = true; mg.imageSmoothingQuality = 'high';
+    mg.drawImage(prev, 0, 0, size, size);
+    if (size >= 4) {
+      const id = mg.getImageData(0, 0, size, size), d = id.data;
+      for (let i = 3; i < d.length; i += 4) { const a = d[i]; if (a > 18) d[i] = Math.min(255, a * 1.9); }
+      mg.putImageData(id, 0, 0);
+    }
+    mips.push(m); prev = m;
+  }
   const t = new THREE.CanvasTexture(c);
+  t.mipmaps = mips;
   t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping;
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
-  t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = false; t.minFilter = THREE.LinearMipmapLinearFilter;
   return t;
 }
 

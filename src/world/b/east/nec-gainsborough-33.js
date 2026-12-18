@@ -119,12 +119,11 @@ export async function build(ctx) {
   // grey SE panel wall (shaded #7c857c) -> #c4c1b4, granite piers #8a6f66
   const BR = K.mat('brick', '#c6b494');
   const PC = K.mat('precast', '#d8cfb6');
-  const GP = K.mat('concrete', '#c4c1b4');
   const RIB = 'ng33Rib', SHOP = 'shopGlass';
   const pGran = K.paint('#857770'), pCop = K.paint('#b9bbb7'), pRoof = K.paint('#4d4c49'), pRoof2 = K.paint('#5d5c58');
   const pUnit = K.paint('#b4b6b2'), pIron = K.paint('#1f2122'), pAlu = K.paint('#c8cbc7'), pSoff = K.paint('#b9ad93');
   const pDark = K.paint('#2c2f31'), pDoor = K.paint('#3b3f42'), pSteel = K.paint('#3f4447'), pPed = K.paint('#5a5d5f');
-  const pAC = K.paint('#e2e2dc'), pGroove = K.paint('#a59c86'), pLight = K.paint('#d9d9d4');
+  const pGP = K.paint('#c4c1b4'), pAC = K.paint('#e2e2dc'), pGroove = K.paint('#a59c86'), pLight = K.paint('#d9d9d4');
 
   const osm = K.osm('w29617064');
   const ring = (osm ? osm.p : FALLBACK).map((p) => [p[0], p[1]]);
@@ -137,6 +136,7 @@ export async function build(ctx) {
   const N = (E) => [E.nx, 0, E.nz];
   const wq = (m, E, u0, u1, y0, y1, d = 0, uv = null) => B.quad(m, P3(E, u0, y0, d), P3(E, u1, y0, d), P3(E, u1, y1, d), P3(E, u0, y1, d),
     uv ? uv[0] : [u0, y0], uv ? uv[1] : [u1, y0], uv ? uv[2] : [u1, y1], uv ? uv[3] : [u0, y1], N(E));
+  const pq0 = (sw, E, u0, u1, y0, y1) => K.pq(B, sw, P3(E, u0, y0, 0), P3(E, u1, y0, 0), P3(E, u1, y1, 0), P3(E, u0, y1, 0), N(E));
   const gq = (E, u0, u1, y0, y1, d) => wq(SHOP, E, u0, u1, y0, y1, d, [[u0 / 3, y0 / 3], [u1 / 3, y0 / 3], [u1 / 3, y1 / 3], [u0 / 3, y1 / 3]]);
   const lineX = (p, d1, q, d2) => { // intersection of lines p + s d1 and q + t d2
     const den = d1[0] * d2[1] - d1[1] * d2[0]; const s = ((q[0] - p[0]) * d2[1] - (q[1] - p[1]) * d2[0]) / den;
@@ -255,11 +255,11 @@ export async function build(ctx) {
     box(BR, E0, uB0, uB1, 0, PAR, -0.02, 0.0, { ends: false, bottom: false });
     box(PC, E0, uB0, uB1, PAR - 0.05, PAR + 0.05, -0.02, 0.05);
     // grey panel wall
-    wq(GP, E0, uB1, W, 0, 2.5, 0); wq(GP, E0, uB1, W, 3.9, PAR, 0);
-    wq(GP, E0, uB1, uB1 + 0.5, 2.5, 3.9, 0); wq(GP, E0, W - 0.5, W, 2.5, 3.9, 0);
+    pq0(pGP, E0, uB1, W, 0, 2.5); pq0(pGP, E0, uB1, W, 3.9, PAR);
+    pq0(pGP, E0, uB1, uB1 + 0.5, 2.5, 3.9); pq0(pGP, E0, W - 0.5, W, 2.5, 3.9);
     gq(E0, uB1 + 0.5, W - 0.5, 2.5, 3.9, -0.12);
     for (let m = uB1 + 0.5 + 1.4; m < W - 0.6; m += 1.4) pbox(pAlu, E0, m - 0.04, m + 0.04, 2.5, 3.9, -0.12, -0.06);
-    box(GP, E0, uB1, W, 4.4, 4.75, 0, 0.12);
+    pbox(pGP, E0, uB1, W, 4.4, 4.75, 0, 0.12);
     pbox(pCop, E0, uB1, W, PAR - 0.05, PAR + 0.05, -0.02, 0.05);
     pbox(pIron, E0, 11.0, 12.4, 0, 2.3, 0.01, 0.04);  // door
   }
@@ -295,12 +295,8 @@ export async function build(ctx) {
   }
   // Huntington face: banner (2026) + light bar
   {
-    // private texture: the shared east sign atlas wraps to y = 0 when full and other modules overwrote the banner
-    if (!K.M.ng33Banner) {
-      const t = canvasTexture(1024, 472, (g, w, h) => bannerDraw(g, 0, 0, w, h), { mipmaps: true });
-      K.addMaterial('ng33Banner', new THREE.MeshStandardMaterial({ map: t, roughness: 0.7 }), { shadow: false });
-    }
-    wq('ng33Banner', E2, 1.6, 13.2, 5.1, 10.3, 0.05, [[0, 0], [1, 0], [1, 1], [0, 1]]);
+    const rect = K.sign('ng33-banner', { w: 1024, h: 472, pad: 0, draw: bannerDraw });
+    K.signAt(B, rect, E2, (1.6 + 13.2) / 2, 5.1, 5.2, 0.05); // 11.3 x 5.2 m (aspect 1024/472)
     box(PC, E2, 1.55, 13.25, 5.05, 5.1, 0, 0.06); // bottom rail
     pbox(pCop, E2, 1.6, 13.2, 10.45, 10.6, 0.02, 0.3);
     for (const u of [2.3, 7.4, 12.5]) pbox(pCop, E2, u, u + 0.06, 10.45, 10.6, 0, 0.3);
@@ -315,7 +311,7 @@ export async function build(ctx) {
     wq(BR, edgeFrame(at(E4, u1, -0.12), at(E4, u1, 0)), 0, 0.12, y0, y1, 0);
   }
   // ground floor: recessed walls (undercroft at the corner), granite piers
-  const dH = -3.0, dGs = -2.8;
+  const dH = -9.0, dGs = -2.8;   // Huntington: gated passage 9 m deep at the corner (u 10.6 -> Gainsborough)
   const Rh = at(E2, 10.6, -0.25), Rh2 = at(E2, 10.6, dH);
   const Q = lineX(at(E2, 0, dH), [E2.tx, E2.tz], at(E3, 0, dGs), [E3.tx, E3.tz]);
   const Q2 = lineX(at(E3, 0, dGs), [E3.tx, E3.tz], at(E4, 0, dGs), [E4.tx, E4.tz]);
@@ -330,12 +326,22 @@ export async function build(ctx) {
       wq(BR, E, 0, E.L, 0, LB_G, 0);
     }
     // glazing + doors on the recessed walls
-    const Eg = edgeFrame(Q, Q2);
-    gq(Eg, 1.6, 5.4, G + 0.2, LB_G - 0.3, 0.03); pbox(pAlu, Eg, 3.45, 3.55, G + 0.2, LB_G - 0.3, 0.03, 0.07);
-    gq(Eg, 7.2, 9.4, G, 3.0, 0.03); pbox(pAlu, Eg, 8.25, 8.35, G, 3.0, 0.03, 0.07);           // library entrance doors
+    const Eg = edgeFrame(Q, Q2), gL = Eg.L;
+    gq(Eg, 0.6, gL - 3.4, G + 0.2, LB_G - 0.3, 0.03); pbox(pAlu, Eg, (gL - 2.8) / 2 - 0.05, (gL - 2.8) / 2 + 0.05, G + 0.2, LB_G - 0.3, 0.03, 0.07);
+    gq(Eg, gL - 2.6, gL - 0.6, G, 3.0, 0.03); pbox(pAlu, Eg, gL - 1.65, gL - 1.55, G, 3.0, 0.03, 0.07);           // library entrance doors
+    // passage (Huntington, u 10.6..corner): 3.5 m clear under a precast header, darker ceiling, lit door at the back,
+    // iron gate 3 m in
     const Eh = edgeFrame(Rh2, Q);
-    gq(Eh, 0.8, Eh.L - 0.6, G + 0.2, 3.0, 0.03);
-    pbox(pIron, edgeFrame(at(E2, 10.6, -0.25), at(E2, 16.06, -0.25)), 0.4, 3.2, 0, 2.6, -2.6, -2.55); // passage gate
+    gq(Eh, 0.5, Eh.L - 0.4, G, 2.9, 0.03); pbox(pDoor, Eh, 0.4, Eh.L - 0.3, 2.9, 3.1, 0.03, 0.08);
+    box(PC, E2, 10.6, E2.L, 3.5, LB_G, -0.5, -0.05, { ends: false });
+    const pCeil = K.paint('#6a655c');
+    flatPaint(pCeil, [at(E2, 10.6, -0.5), at(E2, 13.4, -0.5), at(E2, 13.4, dH), Rh2], 3.5, true);
+    { const Ev = edgeFrame(at(E2, 13.4, dH), at(E2, 13.4, -0.5)); wq(BR, Ev, 0, Ev.L, 3.5, LB_G, 0); }   // header return
+    const Eq = edgeFrame(at(E2, 10.6, -3.2), at(E2, 16.06, -3.2));
+    for (let u = 0.1; u < Eq.L - 0.1; u += 0.14) pbox(pIron, Eq, u, u + 0.03, G, 3.0, -0.02, 0.02, { top: false, bottom: false });
+    for (const y of [0.35, 1.6, 2.95]) pbox(pIron, Eq, 0, Eq.L, y, y + 0.06, -0.03, 0.03);
+    for (const u of [0, 2.7, Eq.L - 0.08]) pbox(pIron, Eq, u, u + 0.08, G, 3.05, -0.04, 0.04);
+    K.collide(quadP(Eq, 0, Eq.L, -0.05, 0.05), 0, 3.0);
     // soffit of the undercroft
     flatPaint(pSoff, [at(E2, 10.6, 0), D, E1p, F, Fp, Q2, Q, Rh2], LB_G - 0.02, true);
     // piers

@@ -99,3 +99,10 @@ Shots in .agent/region-north/int/: row-west.png (331/327/337), row-east.png (313
 - Perf (whole-view counts in these shots): 125–157 draw calls, 1.07–1.18M tris.
 - Watch: a streetscape tree canopy shows above the 309-311 one-storey front roof (row-east.png). The tree is probably inside the footprint, so 309-311 should claim/hide it, or streetscape should cull it.
 - Corner building still legacy (agent running).
+
+### Integration check 2026-12-18 (whole Huntington row 303–337 + corner built)
+Shots: .agent/region-north/int/row-east2.png, aerial-row2.png, quad-check.png. The build is clean: 90 building modules, 4 shop blocks.
+- Every join between the corner, 303-307, 309-311, 313-315 and 319 is clean, with no gaps and no z-fighting. The 313-315 r2 court reads correctly from above (dark gravel), and so do the 309-311 slot and the 303-307 wells. No lawn in any court.
+- North module counts all stay within budget: max 9 calls each; the largest is speare-stetson-quad at 37.3k tris.
+- Kit/lead fix: speare-stetson-quad overflowed its sign atlas (512x128 vs the 160 px map cell), so its info-board map was clipped. I enlarged it to new Signs(512,256), one line, and verified the warning is gone. The kit warning now prints the atlas size and the needed height.
+- Still open: the sidewalk in front of the 309–319 shop strips is very narrow, and a street tree touches the 309-311 strip roof edge (streetscape). sb-huntington-303-315 is still a WIP stub (836 tris).

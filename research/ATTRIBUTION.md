@@ -2463,3 +2463,22 @@
 - Mapillary image 932976497275750 (2017-10-10) — https://www.mapillary.com/app/?pKey=932976497275750 — CC-BY-SA 4.0, Mapillary contributors — ref for forsyth-building facade 3
 - Mapillary image 807208443526847 (2017-10-13) — https://www.mapillary.com/app/?pKey=807208443526847 — CC-BY-SA 4.0, Mapillary contributors — ref for forsyth-building facade 3
 - Mapillary image 638988683632380 (2017-10-03) — https://www.mapillary.com/app/?pKey=638988683632380 — CC-BY-SA 4.0, Mapillary contributors — ref for forsyth-building facade 3
+- cabot-center: BPDA 3D Smart Model BOS-3IVZN-TXRQJ-7G2NV and BPDA 2023 orthophoto (PDDL, public domain) — massing, roof levels, aerial compare; Esri World Imagery — reference only (roof vents), not embedded.
+
+## streetscape/greenery
+- City of Boston, BPRD Trees (street/park tree inventory), Analyze Boston, PDDL — https://data.boston.gov/dataset/bprd-trees (FeatureServer BPRD_Trees/0). Positions, species, DBH: research/streets/greenery/bprd_trees.json -> src/world/streetscape/greenery/data.js.
+- BPDA 2023 orthophoto (PDDL) — tree position checks, Ruggles lawn/drive/plaza tracing, top-down compares.
+- Mapillary image 1503467935026186 (2026-11), 1138977538691982 (2026-10), Columbus Ave — CC-BY-SA 4.0, Mapillary contributors — street-level compare.
+- Mapillary image 1607109350718071 (2026-11), 2679279649034795 (2017-10), Gainsborough St — CC-BY-SA 4.0, Mapillary contributors — street-level compare.
+- Mapillary image 503223060820901 (2017-10), Fenway — CC-BY-SA 4.0, Mapillary contributors — reference.
+
+## streetscape/signals-signs
+- City of Boston, Traffic Signals, Analyze Boston, PDDL: research/streets/boston_open/traffic_signals.json (55 records, 51 unique positions) -> src/world/streetscape/signals-signs/data.js (SIGNALS), via research/streets/signals-signs/gen_data.py.
+- Mapillary map-feature detections (traffic signs, CC-BY-SA 4.0), graph.mapillary.com/map_features, last seen >= 2018, clustered 7 m -> data.js (SIGNS), positions/kinds only (no imagery embedded). Fetcher: research/streets/signals-signs/fetch_mly_features.py.
+- OpenStreetMap contributors (ODbL), API 0.6 node tags highway=traffic_signals/stop and crossing=traffic_signals: used to verify signal and stop locations and to relocate "Columbus Ave. & Melnea Cass Blvd." to (121,376).
+- Mapillary images (CC-BY-SA 4.0) used as references and for compare images: 2253974261834011, 2708429382931344, 1412397690680107, 1692119242578934 (Huntington/Opera Pl); 1815990089453071, 1745689467178342, 2222870241965987, 1174601941657862 (Huntington/Forsyth); 1496417729032615, 2388670811945675, 1087457771007182, 4573951366151722 (Huntington/Gainsborough); 1150978054094879, 2146450875978440, 1673986590899654, 1424050433248247 (Columbus/Melnea Cass); 2342935742944315, 1128168210003486 (Huntington/Mass Ave). Files: research/streets/signals-signs/mly/.
+- BPDA 2023 ortho (PDDL) and Esri World Imagery (reference only, not embedded) crops for pole positions.
+- Mapillary image 2373057116500490 (2025-10-29) — https://www.mapillary.com/app/?pKey=2373057116500490 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-beatty facade 1
+- Mapillary image 5559232160967715 (2026-11-23) — https://www.mapillary.com/app/?pKey=5559232160967715 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-beatty facade 1
+- Mapillary image 152559280085353 (2017-10-10) — https://www.mapillary.com/app/?pKey=152559280085353 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-beatty facade 7
+- Mapillary image 1637306059791667 (2017-10-03) — https://www.mapillary.com/app/?pKey=1637306059791667 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-beatty facade 7

@@ -28,7 +28,7 @@ function gooseArm(m, seg) {
   }
   return pts[pts.length - 1];
 }
-export function gooseNear() {
+export function gooseNear(brackets = false) {
   const m = new Mesher();
   // fluted cast base
   m.cyl(0.24, 0.26, 0.3, BLACK, { y: -0.15 }, 12);
@@ -51,7 +51,7 @@ export function gooseNear() {
   m.lathe([[0.0, 6.88], [0.06, 6.86], [0.2, 6.68], [0.27, 6.58], [0.28, 6.54], [0.0, 6.54]], BLACK, { z: ez }, 10);
   m.cyl(0.2, 0.2, 0.04, BLACK2, { y: 6.5, z: ez }, 10);
   // banner brackets (two arms each side, perpendicular to the street)
-  for (const s of [1, -1]) for (const y of [3.75, 5.55]) m.box(0.03, 0.03, 0.95, BLACK, { y, z: s * 0.5 });
+  if (brackets) for (const s of [1, -1]) for (const y of [3.75, 5.55]) m.box(0.03, 0.03, 0.95, BLACK, { y, z: s * 0.5 });
   return m.geometry();
 }
 export function gooseGlowNear() {

@@ -24,8 +24,8 @@ export const meta = {
 export const replaces = ['w29572600'];
 
 // ---------------------------------------------------------------- measured constants (spec.md)
-const BRICK = '#c4bfb2';    // light buff-grey brick (shade reads #5a666a; sunlit estimate)
-const ANNEX = '#bcb7ac';    // annex: plain light grey-beige masonry
+const BRICK = '#ddd7c9';    // pale cream/buff block (renders ~#d3cdbf with the kit's limestone joint map)
+const ANNEX = '#e4e2dc';    // white-painted masonry: Forsyth base, SE wall, annex
 const TRIM = '#cfc9bb';     // sill ledge / coping
 const GLASS = '#435d74';    // reflective glazing (sky reflections; interior visible)
 const BRONZE = '#7d6c58';   // bronze/brown steel window frames (sunlit #857664)
@@ -42,14 +42,13 @@ const ANNEXP = [A_NW, [-11.7, 22.0], A_N, A_E, A_S, S, E];
 export async function build(ctx) {
   const K = getKit(ctx), B = K.builder('cabot-center');
   const kit = new Kit(ctx, { seed: 'cabot-center' });
-  const brickB = kit.bucket('wall', BRICK, 'brick');
+  const brickB = kit.bucket('wall', BRICK, 'limestone');
   const annexB = kit.bucket('wall', ANNEX, 'stucco');
   const trimB = kit.bucket('trim', TRIM, 'limestone');
   const glassB = kit.bucket('glassLit', GLASS);   // one big lit hall: every pane glows at night
   const frameB = kit.bucket('frame', BRONZE);
   K.mat('cabotRoof', { color: '#d9d9d5', rough: 0.92 });   // white membrane (aerials)
-  K.mat('cabotAnnexRoof', { color: '#55585a', rough: 0.95 }); // dark annex roof
-  K.mat('cabotFascia', { color: '#55595c', rough: 0.6, metal: 0.3 });
+    K.mat('cabotFascia', { color: '#55595c', rough: 0.6, metal: 0.3 });
   const R = rng(1954);
 
   /** glazed band on facade frame F: glass recessed 0.08, bronze grid (verticals every MOD, transoms every ROW) */
@@ -75,10 +74,10 @@ export async function build(ctx) {
   const wall = (F, bk, u0, u1, y0, y1) => kit.quad(F, bk, 'n', u0, u1, y0, y1, 0, 0);
 
   // ============================================================== hall facades
-  // NW — Huntington Ave (a = N corner, b = W corner): brick base 0-4.3 with photo collage wrap, glazing 4.3-11
+  // NW — Huntington Ave (a = N corner, b = W corner): cream block base 0-4.8, photo collage wrap 0-3.3, glazing 4.8-eave
   const fNW = kit.frame(N, W);
-  wall(fNW, brickB, 0, fNW.len, 0, 4.3);
-  glassBand(fNW, 0, fNW.len, 4.3, EAVE);
+  wall(fNW, brickB, 0, fNW.len, 0, 4.8);
+  glassBand(fNW, 0, fNW.len, 4.8, EAVE);
   // NE — quad side (a = E, b = N): annex covers u 0..12.33 below 7.8; dark graphic wrap at the north corner
   const fNE = kit.frame(E, N), uAn = Math.hypot(A_NW[0] - E[0], A_NW[1] - E[1]);
   wall(fNE, brickB, uAn, fNE.len, 0, 3.3);
@@ -86,57 +85,94 @@ export async function build(ctx) {
   glassBand(fNE, 0, uAn, ANNEX_H + 0.12, EAVE);
   // SW — Forsyth St (a = W, b = S): base 0-3.3 then glazing; Barletta's 4.8 m front block abuts from u 26.8 on
   const fSW = kit.frame(W, S), uBar = Math.hypot(-75.2 - W[0], 42.8 - W[1]);
-  wall(fSW, brickB, 0, uBar, 0, 3.3);
-  wall(fSW, brickB, uBar, fSW.len, 4.8, 5.0);
-  glassBand(fSW, 0, uBar, 3.3, EAVE);
-  glassBand(fSW, uBar, fSW.len, 5.0, EAVE);
-  // SE — above the annex strip roof (faces Barletta 2-3 m away; no photo -> plain brick)
+  // white-painted solid base 0-4.8 (lead review r1, f0_0), bronze glazing above to the eave
+  wall(fSW, annexB, 0, uBar, 0, 4.8);
+  glassBand(fSW, 0, fSW.len, 4.8, EAVE);
+  // generator boxes on the Forsyth side (f0_0): one in front of Cabot, two in front of Barletta's front block
+  {
+    const gen = (x, z, rot) => {
+      const F = kit.frame([x - Math.cos(rot) * 1.1, z + Math.sin(rot) * 1.1], [x + Math.cos(rot) * 1.1, z - Math.sin(rot) * 1.1]);
+      kit.fbox(F, annexB, 0, 2.2, 0.15, 2.5, -0.8, 0.8, 'nslrud');
+      kit.fbox(F, frameB, 0.3, 1.9, 1.9, 2.3, 0.8, 0.82, 'n');   // louvre strip
+      ctx.colliders.addBox(x, z, 2.2, 1.6, rot, 0, 2.5);
+    };
+    const rot = Math.atan2(fSW.n[0], fSW.n[1]);
+    const g1 = fSW.L(21.0, 0, 2.6); gen(g1[0], g1[2], rot);
+    const bt = [0.464, 0.886], bn = [-0.886, 0.464];
+    for (const s of [3.0, 6.0]) gen(-88.4 + bt[0] * s + bn[0] * 2.6, 49.9 + bt[1] * s + bn[1] * 2.6, Math.atan2(bn[0], bn[1]));
+  }
+  // SE — above the annex strip roof (faces Barletta 2-3 m away; no photo -> white-painted like the rear walls)
   const fSE = kit.frame(S, E);
-  wall(fSE, brickB, 0, fSE.len, ANNEX_H, EAVE);
+  wall(fSE, annexB, 0, fSE.len, ANNEX_H, EAVE);
 
-  // ---- photo-collage wrap on the Huntington base (procedural stand-in, 0.3-2.8 m)
-  const muralTex = canvasTexture(1024, 256, (g, w, h) => {
-    const pal = ['#c8102e', '#141414', '#f1f1ef', '#2b5fae', '#e7c64a', '#6f8199', '#d7d4cf', '#8c1d2b', '#3d6e4f'];
+  // ---- one canvas (1024²) = one material: top half = photo-collage wrap (Huntington, tiles every 18 m),
+  //      bottom half = speckled granite/terrazzo panel with the EXPERIENCE sign (NE corner, 12.8 x 3.0 m)
+  const muralTex = canvasTexture(1024, 1024, (g, w, h) => {
     const Rm = rng(77);
-    g.fillStyle = '#e9e7e2'; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 140; i++) {
-      const x = Rm() * w, y = Rm() * h - 40, bw = 20 + Rm() * 80, bh = 50 + Rm() * 200;
-      g.fillStyle = pal[Math.floor(Rm() * pal.length)]; g.fillRect(x, y, bw, bh);
-      if (Rm() < 0.45) { // photo-like block: gradient + silhouette
-        const gr = g.createLinearGradient(x, y, x, y + bh); gr.addColorStop(0, 'rgba(255,255,255,0.25)'); gr.addColorStop(1, 'rgba(0,0,0,0.35)');
-        g.fillStyle = gr; g.fillRect(x, y, bw, bh);
-        g.fillStyle = Rm() < 0.5 ? '#c8102e' : '#1c1c1c';
-        const cx = x + bw * (0.3 + Rm() * 0.4); g.beginPath(); g.arc(cx, y + bh * 0.3, bw * 0.08, 0, 7); g.fill();
-        g.fillRect(cx - bw * 0.1, y + bh * 0.38, bw * 0.2, bh * 0.45);
+    // --- collage (rows 0..511): photo-like, muted blues / whites / greys, a few reds
+    const pal = ['#5b6f8a', '#7f93ab', '#3f5470', '#d9dbdc', '#eeeeec', '#9aa1a8', '#6b6f73', '#2e3640', '#b8c3cf', '#a3313b'];
+    g.fillStyle = '#c9cdd1'; g.fillRect(0, 0, w, 512);
+    for (let i = 0; i < 190; i++) {
+      const x = Rm() * w, y = Rm() * 512 - 60, bw = 30 + Rm() * 110, bh = 80 + Rm() * 260;
+      const c = Rm() < 0.08 ? '#a3313b' : pal[Math.floor(Rm() * (pal.length - 1))];
+      g.fillStyle = c; g.fillRect(x, y, bw, bh);
+      const gr = g.createLinearGradient(x, y, x + bw * 0.3, y + bh);          // photographic shading
+      gr.addColorStop(0, 'rgba(255,255,255,0.22)'); gr.addColorStop(1, 'rgba(0,0,0,0.30)');
+      g.fillStyle = gr; g.fillRect(x, y, bw, bh);
+      if (Rm() < 0.5) { // people / athletes silhouettes
+        g.fillStyle = Rm() < 0.15 ? '#9c2f38' : (Rm() < 0.5 ? '#2a2f36' : '#e8e6e1');
+        const cx = x + bw * (0.3 + Rm() * 0.4); g.beginPath(); g.arc(cx, y + bh * 0.28, bw * 0.09, 0, 7); g.fill();
+        g.fillRect(cx - bw * 0.12, y + bh * 0.36, bw * 0.24, bh * 0.5);
       }
+      if (Rm() < 0.12) { g.fillStyle = 'rgba(255,255,255,0.75)'; g.fillRect(x + 4, y + bh * 0.8, bw * 0.6, 8); }  // caption strip
     }
-    g.fillStyle = '#ffffff'; g.font = 'bold 34px Helvetica, Arial, sans-serif';
-    g.fillText('Northeastern', 40, 230); g.fillText('HUSKIES', 600, 70);
-    g.fillStyle = '#c8102e'; g.fillText('GO NU', 380, 150);
+    g.fillStyle = 'rgba(255,255,255,0.9)'; g.font = 'bold 44px Helvetica, Arial, sans-serif';
+    g.fillText('Northeastern', 30, 470); g.fillText('HUSKIES', 640, 120);
+    // --- terrazzo panel (rows 512..1023) in metric units: 80 px/m across (12.8 m), 170.67 px/m up (3.0 m)
+    g.fillStyle = '#4a4a4a'; g.fillRect(0, 512, w, 512);
+    for (let i = 0; i < 26000; i++) {
+      const v = Rm(), c = v < 0.45 ? '#1c1c1c' : v < 0.8 ? '#8a8a88' : '#e2e1dc';
+      g.fillStyle = c; const r = 0.6 + Rm() * 1.8; g.fillRect(Rm() * w, 512 + Rm() * 512, r, r);
+    }
+    g.save(); g.setTransform(80, 0, 0, 170.67, 0, 512);  // metres, y down from panel top
+    // sloped dark swoosh + dots (graphic on the wrap, f3_0)
+    g.fillStyle = 'rgba(20,20,22,0.85)'; g.beginPath(); g.moveTo(0, 0.25); g.lineTo(8.6, 0.25); g.lineTo(11.0, 3.0); g.lineTo(0, 3.0); g.fill();
+    g.fillStyle = '#e8e6e0'; for (const [x, y] of [[2.2, 0.6], [3.9, 0.9], [6.1, 0.5], [2.9, 2.5], [6.6, 2.6], [1.2, 1.7]]) { g.beginPath(); g.arc(x, y, 0.06, 0, 7); g.fill(); }
+    // EXPERIENCE sign: ~40 % of the panel width (5.1 m), red panel, white-outlined letters
+    const sx = 8.45, sw = 5.1, sy = 0.75, sh = 0.78;
+    g.fillStyle = '#d23a2f'; g.fillRect(sx - sw / 2, sy, sw, sh);
+    g.restore(); g.save(); g.setTransform(80, 0, 0, 170.67, 0, 512);
+    g.scale(1, 80 / 170.67);   // isotropic units for text (1 unit = 1 m horizontally)
+    const ty = (sy + sh * 0.5) * 170.67 / 80;
+    g.font = 'bold 0.62px "Courier New", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineWidth = 0.045; g.strokeStyle = '#ffffff'; g.fillStyle = '#e65a4c';
+    g.fillText('EXPERIENCE', sx, ty, sw * 0.94); g.strokeText('EXPERIENCE', sx, ty, sw * 0.94);
+    g.font = '0.2px Helvetica, Arial, sans-serif'; g.fillStyle = '#ffffff'; g.textAlign = 'left';
+    g.fillText('powered by Northeastern', sx - sw / 2 + 0.1, (sy + sh + 0.22) * 170.67 / 80);
+    g.restore();
   }, { repeat: null });
   muralTex.wrapS = THREE.RepeatWrapping;
   const muralMat = new THREE.MeshStandardMaterial({ map: muralTex, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2 });
   {
-    const u0 = 1.2, u1 = fNW.len - 1.2, y0 = 0.3, y1 = 2.8, off = 0.02;
-    const p0 = fNW.L(u0, 0, off), p1 = fNW.L(u1, 0, off);
+    const pos = [], nor = [], uv = [];
+    const quadOn = (F, u0, u1, y0, y1, off, ua, ub, va, vb) => {
+      const p0 = F.L(u0, 0, off), p1 = F.L(u1, 0, off), nn = [F.n[0], 0, F.n[1]];
+      pos.push(p0[0], y0, p0[2], p1[0], y0, p1[2], p1[0], y1, p1[2], p0[0], y0, p0[2], p1[0], y1, p1[2], p0[0], y1, p0[2]);
+      for (let k = 0; k < 6; k++) nor.push(...nn);
+      uv.push(ua, va, ub, va, ub, vb, ua, va, ub, vb, ua, vb);
+    };
+    // Huntington collage: ground to 3.3 m (v 0.503..1), u in metres / 18
+    const u0 = 0.6, u1 = fNW.len - 0.6;
+    quadOn(fNW, u0, u1, 0.05, 3.3, 0.02, 0, (u1 - u0) / 18, 0.503, 1.0);
+    // NE corner terrazzo panel with sign (v 0..0.497, u 0..0.999 — no repeat)
+    quadOn(fNE, fNE.len - 13.0, fNE.len - 0.2, 0.2, 3.2, 0.03, 0.001, 0.999, 0.0, 0.497);
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute([p0[0], y0, p0[2], p1[0], y0, p1[2], p1[0], y1, p1[2], p0[0], y0, p0[2], p1[0], y1, p1[2], p0[0], y1, p0[2]], 3));
-    const nn = [fNW.n[0], 0, fNW.n[1]];
-    g.setAttribute('normal', new THREE.Float32BufferAttribute([...nn, ...nn, ...nn, ...nn, ...nn, ...nn], 3));
-    const ua = 0, ub = (u1 - u0) / 18;   // texture covers 18 m
-    g.setAttribute('uv', new THREE.Float32BufferAttribute([ua, 0, ub, 0, ub, 1, ua, 0, ub, 1, ua, 1], 2));
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     const m = new THREE.Mesh(g, muralMat); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix();
+    m.name = 'cabot-center:wraps';
     ctx.scene.add(m);
-  }
-  // ---- dark graphic wrap + EXPERIENCE sign at the north end of the NE face
-  {
-    const u0 = fNE.len - 13, u1 = fNE.len - 0.2, rot = Math.atan2(fNE.n[0], fNE.n[1]);
-    const c = fNE.L((u0 + u1) / 2, 0, 0.03);
-    B.box(u1 - u0, 3.0, 0.04, c[0], 0.2, c[2], rot, 'cabotFascia');
-    const s = fNE.L(fNE.len - 4.6, 0, 0.07);
-    B.sign('EXPERIENCE', { x: s[0], z: s[2], y: 1.75, h: 0.62, rotY: rot, style: { color: '#ffffff', bg: '#d8312b', font: 'bold 40px "Courier New", monospace' } });
-    const s2 = fNE.L(fNE.len - 5.6, 0, 0.07);
-    B.sign('powered by Northeastern', { x: s2[0], z: s2[2], y: 1.4, h: 0.26, rotY: rot, style: 'white' });
   }
 
   // ============================================================== gable roof with dark overhanging edge
@@ -179,7 +215,7 @@ export async function build(ctx) {
     kit.quad(F, annexB, 'l', r1, r1 + 0.001, 0, h1, -d, 0);
     kit.quad(F, annexB, 'd', r0, r1, h1, h1 + 0.001, -d, 0);
     kit.quad(F, glassB, 'n', r0, r1, 0, h1, -d, -d);
-    const dr0 = r0 + 1.0, dr1 = dr0 + 1.9;   // glass double door
+    const dr0 = 14.75, dr1 = 16.65;   // glass double door, centred u 15.7 = in front of the interior's 'Quad Annex Entrance' trigger (-16.0, 21.8)
     kit.fbox(F, annexB, r0, dr0, 0, h0, -d, -d + 0.02, 'nu');
     kit.fbox(F, annexB, dr1, r1, 0, h0, -d, -d + 0.02, 'nu');
     for (const u of [r0, dr0, dr0 + 0.95, dr1, ...Array.from({ length: 4 }, (_, k) => dr1 + ((r1 - dr1) * (k + 1)) / 4)]) kit.fbox(F, frameB, u - 0.04, u + 0.04, 0, h1, -d, -d + 0.05, 'nlr');
@@ -194,7 +230,7 @@ export async function build(ctx) {
     wall(F2, annexB, 0, F2.len, 0, ANNEX_H);
     kit.fbox(F2, trimB, 0, F2.len + 0.05, ANNEX_H, ANNEX_H + 0.12, -0.3, 0.05, 'nud');
     // party face along Barletta: only the part above Barletta's own walls is never seen -> skip
-    B.flat(ANNEXP, ANNEX_H, 'cabotAnnexRoof');
+    B.flat(ANNEXP, ANNEX_H, 'cabotFascia');   // dark annex roof (shares the fascia grey)
     B.roofUnits([[-6.0, 25.5, 2.2, 1.6, 1.1, 0.52], [-1.5, 28.0, 1.2, 1.2, 0.8, 0.52], [-11.0, 31.0, 1.4, 1.0, 0.7, 0.52],
       [-30.0, 51.5, 1.2, 0.9, 0.6, 0.52]], ANNEX_H, 'mech');
     ctx.colliders.addPolygon(ANNEXP, 0, ANNEX_H);
@@ -202,6 +238,7 @@ export async function build(ctx) {
 
   const km = kit.flush();
   const r = B.flush();
+  for (const m of r.meshes) if (m.name.endsWith(':cabotFascia')) m.castShadow = false;   // thin edge: no stray shadow line
   let tris_ = r.tris + 2;
   for (const m of km) tris_ += m.geometry.attributes.position.count / 3;
   K.label({

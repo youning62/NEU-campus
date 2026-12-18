@@ -125,7 +125,7 @@ export async function build(ctx) {
   const wallFor = (cfg) => (SEN.has(cfg.name) ? 'spePanelSE' : 'spePanel');
   const TRIM = K.mat('plain', '#e8e4da');
   const CONC = K.mat('concrete', '#a29d93');
-  const TERRA = K.mat('limestone', '#dfc7ae');
+  const TERRA = K.mat('limestone', '#d8bca4');
   const FLUTE = K.paint('#a8937c'), REVEAL = K.paint('#8f7f6e');
   const BRICK = K.mat('brick', '#8e5546');
   const MULL = K.paint('#2c2d2f'), RAIL = K.paint('#35373a'), ALU = K.paint('#b9bbb8'), DOOR = K.paint('#2a2b2c');
@@ -330,28 +330,36 @@ export async function build(ctx) {
   {
     const E = byName.massNW;
     if (E) {
-      const D = 5.7, Lx = E.L + 0.0, nS = 5, run = 0.4, rise = (TERR - 0.15) / nS;
-      const terr = [P3(E, 0, 0, 0), P3(E, Lx, 0, 0), P3(E, Lx, 0, D), P3(E, 0, 0, D)].map(([x, , z]) => [x, z]);
+      // inner terrace strip at storefront level, outer strip = long stepped walk running ALONG the facade, descending
+      // from the jog (SE, terrace level) to the NW end at sidewalk level (as in f4_1 / f4_2)
+      const Lx = E.L, D1 = 3.4, D2 = 5.7, nS = 5, rise = (TERR - 0.15) / nS;
+      const ub = Lx - 0.6, ua = 0.4, tl = (ub - ua) / nS;
+      const flatP = (u0, u1, d0, d1) => [P3(E, u0, 0, d0), P3(E, u1, 0, d0), P3(E, u1, 0, d1), P3(E, u0, 0, d1)].map(([x, , z]) => [x, z]);
+      const terr = flatP(0, Lx, 0, D1);
       B.flat(CONC, terr, TERR);
-      const sa = 2.2, sb = Lx - 1.2;
-      B.boxE(CONC, E, -0.3, 0, 0, TERR + 0.35, 0, D + nS * run, {});                 // NW end wall
-      B.boxE(CONC, E, -0.3, sa, 0, TERR + 0.35, D - 0.3, D, {});
-      railing(E, 0.0, sa - 0.15, D - 0.15, TERR + 0.35);
-      for (let s = 0; s < nS; s++) B.boxE(CONC, E, sa, sb, 0, TERR - s * rise, D - 0.02 + s * run, D + (s + 1) * run, { bottom: false });
-      B.boxE(CONC, E, sb, Lx, 0, TERR, D, D + nS * run, { bottom: false });
-      for (const u of [sa + 0.15, (sa + sb) / 2, sb - 0.15]) {
-        K.pbox(B, RAIL, E, u - 0.025, u + 0.025, TERR + 0.9, TERR + 0.95, D, D + nS * run - 0.1);
-        for (const dd of [D + 0.05, D + nS * run - 0.15]) K.pbox(B, RAIL, E, u - 0.025, u + 0.025, 0.15, TERR + 0.95, dd - 0.025, dd + 0.025, { top: false });
+      B.boxE(CONC, E, -0.3, 0, 0, TERR + 0.35, 0, D1, {});                       // NW end wall of the terrace
+      B.boxE(CONC, E, ub, Lx + 0.02, 0, TERR, D1, D2, { bottom: false });       // top landing at the jog
+      for (let k = 0; k < nS; k++) {                                            // treads, high (SE) -> low (NW)
+        const u1 = ub - k * tl, u0 = u1 - tl, y = TERR - (k + 1) * rise;
+        if (y > 0.16) B.boxE(CONC, E, u0, u1 + 0.02, 0, y, D1, D2, { bottom: false });
       }
-      // side wall of the plinth along the jog terrace edge is the lobby face; walk surfaces:
+      // terrace edge wall + railing between the terrace and the stepped walk (where the drop is > 0.3 m)
+      const uR = ub - 2 * tl;
+      B.boxE(CONC, E, 0, uR, 0, TERR + 0.1, D1 - 0.25, D1, {});
+      railing(E, 0.1, uR - 0.1, D1 - 0.12, TERR + 0.1);
+      // low wall + railing along the street edge of the upper flights, handrail along the treads
+      B.boxE(CONC, E, ub - 3 * tl, Lx, 0, TERR + 0.25, D2 - 0.25, D2, {});
+      railing(E, ub - 3 * tl + 0.1, Lx - 0.1, D2 - 0.12, TERR + 0.25);
+      for (let k = 0; k < nS; k++) { const u1 = ub - k * tl, u0 = u1 - tl, y = TERR - (k + 1) * rise; K.pbox(B, RAIL, E, u0, u1, Math.max(0.15, y) + 0.9, Math.max(0.15, y) + 0.95, D1 + 1.15, D1 + 1.2); for (const u of [u0 + 0.1]) K.pbox(B, RAIL, E, u - 0.025, u + 0.025, Math.max(0.15, y), Math.max(0.15, y) + 0.95, D1 + 1.15, D1 + 1.2, { top: false }); }
       ctx.walkable.addFlat(terr, TERR);
-      const stairPoly = [P3(E, sa, 0, D), P3(E, sb, 0, D), P3(E, sb, 0, D + nS * run), P3(E, sa, 0, D + nS * run)].map(([x, , z]) => [x, z]);
-      ctx.walkable.addFn(stairPoly, (x, z) => {
-        const d = (x - E.ax) * E.nx + (z - E.az) * E.nz - D;
-        return Math.max(0.15, TERR - Math.max(0, Math.floor(d / run)) * rise);
+      ctx.walkable.addFlat(flatP(ub, Lx, D1, D2), TERR);
+      ctx.walkable.addFn(flatP(ua, ub, D1, D2), (x, z) => {
+        const u = (x - E.ax) * E.tx + (z - E.az) * E.tz;
+        const k = Math.floor((ub - u) / tl);
+        return Math.max(0.15, TERR - (k + 1) * rise);
       });
-      const c = P3(E, sa / 2 - 0.15, 0, D - 0.15);
-      ctx.colliders.addBox(c[0], c[2], sa + 0.3, 0.3, Math.atan2(E.nx, E.nz), 0, TERR + 1.4);
+      const c = P3(E, uR / 2, 0, D1 - 0.12);
+      ctx.colliders.addBox(c[0], c[2], uR, 0.25, Math.atan2(E.nx, E.nz), 0, TERR + 1.2);
     }
     const C = byName.massSE;
     if (C) {
@@ -423,13 +431,22 @@ export async function build(ctx) {
     }
     for (let k = 0; k < 5; k++) {
       const u = bw * (k + 0.5);
-      // balconette with balusters under floor-2 windows
-      B.boxE(TERRA, E, u - 1.05, u + 1.05, 5.25, 5.4, 0, 0.32, {});
-      B.boxE(TERRA, E, u - 1.05, u + 1.05, 5.8, 5.9, 0, 0.32, {});
-      for (let b = u - 0.95; b <= u + 0.96; b += 0.19) B.cyl(TERRA, P3(E, b, 0, 0.18)[0], P3(E, b, 0, 0.18)[2], 5.4, 5.8, 0.05, 0.05, 5, false);
-      if (k === 0 || k === 4) { // bracketed hood over the floor-3 window
-        B.boxE(TERRA, E, u - 1.1, u + 1.1, 11.2, 11.45, 0, 0.42, {});
-        for (const s of [-1, 1]) B.boxE(TERRA, E, u + s * 1.0 - 0.1, u + s * 1.0 + 0.1, 10.6, 11.2, 0, 0.3, {});
+      // stone balustrade balconette under each floor-2 window
+      B.boxE(TERRA, E, u - 1.1, u + 1.1, 5.2, 5.4, 0, 0.5, {});
+      K.pbox(B, REVEAL, E, u - 1.0, u + 1.0, 5.4, 5.86, 0, 0.02, { top: false, bottom: false, ends: false });
+      for (let b = u - 0.95; b <= u + 0.96; b += 0.17) { B.boxE(TERRA, E, b - 0.045, b + 0.045, 5.4, 5.86, 0.3, 0.42, { top: false, bottom: false }); B.boxE(TERRA, E, b - 0.06, b + 0.06, 5.55, 5.7, 0.28, 0.44, { top: false, bottom: false }); }
+      for (const e of [-1, 1]) B.boxE(TERRA, E, u + e * 1.0 - 0.1, u + e * 1.0 + 0.1, 5.4, 5.86, 0, 0.46, { top: false, bottom: false });
+      B.boxE(TERRA, E, u - 1.15, u + 1.15, 5.86, 6.02, 0, 0.52, {});
+      if (k === 0 || k === 4) { // console-bracketed hoods (cornices) over the floor-3 and floor-4 windows
+        for (const hy of [10.95 + 0.24, 13.8 + 0.24]) {
+          B.boxE(TERRA, E, u - 1.0, u + 1.0, hy, hy + 0.22, 0, 0.18, {});                // frieze
+          B.boxE(TERRA, E, u - 1.2, u + 1.2, hy + 0.22, hy + 0.42, 0, 0.55, {});         // cornice slab
+          K.pbox(B, REVEAL, E, u - 1.15, u + 1.15, hy + 0.215, hy + 0.22, 0.18, 0.53, { top: false, ends: false }); // shadow line
+          for (const e of [-1, 1]) {
+            B.boxE(TERRA, E, u + e * 1.08 - 0.1, u + e * 1.08 + 0.1, hy - 0.55, hy + 0.22, 0, 0.22, {});
+            B.boxE(TERRA, E, u + e * 1.08 - 0.1, u + e * 1.08 + 0.1, hy - 0.05, hy + 0.22, 0.22, 0.45, { }); // console scroll
+          }
+        }
       }
       // recessed spandrel panels between window rows
       for (const [y0, y1] of [[8.35, 8.75], [11.4, 11.85]]) B.boxE(TERRA, E, u - 0.8, u + 0.8, y0, y1, 0, 0.03, { bottom: false });
@@ -463,19 +480,23 @@ export async function build(ctx) {
       B.quad(TERRA, P3(E, a, yt, -0.35), P3(E, b, yt, -0.35), P3(E, b, yt, 0), P3(E, a, yt, 0), [0, 0], [1, 0], [1, 1], [0, 1], [0, -1, 0]);
       for (const u of [a, b]) B.quad(TERRA, P3(E, u, 0.15, -0.35), P3(E, u, 0.15, 0), P3(E, u, yt, 0), P3(E, u, yt, -0.35), [0, 0], [0.35, 0], [0.35, yt], [0, yt], u === a ? [E.tx, 0, E.tz] : [-E.tx, 0, -E.tz]);
     }
-    // door bay
+    // door bay: small pedimented entrance surround between the two shops
     const dc = 2.5 * bw, a = 2 * bw + 0.3, b = 3 * bw - 0.3;
-    holedWall(B, TERRA, E, 0, 0.15, G, [{ u0: dc - 0.95, u1: dc + 0.95, y0: 0.15, y1: 3.4, glass: SHOP, cell: -1 }], { reveal: 0.5, revealMat: TERRA, u0: a, u1: b });
-    K.pbox(B, DOOR, E, dc - 0.9, dc + 0.9, 0.15, 2.5, -0.5, -0.45, { bottom: false });
-    B.quad(SHOP, P3(E, dc - 0.8, 0.2, -0.44), P3(E, dc + 0.8, 0.2, -0.44), P3(E, dc + 0.8, 2.4, -0.44), P3(E, dc - 0.8, 2.4, -0.44), [0, 0], [1, 0], [1, 1], [0, 1], [E.nx, 0, E.nz]);
-    for (const s of [-1, 1]) B.boxE(TERRA, E, dc + s * 1.25 - 0.17, dc + s * 1.25 + 0.17, 0.15, 3.9, 0, 0.22, {});
-    B.boxE(TERRA, E, dc - 1.55, dc + 1.55, 3.9, 4.25, 0, 0.32, {});
-    { // triangular pediment
-      const p0 = P3(E, dc - 1.6, 4.25, 0.3), p1 = P3(E, dc + 1.6, 4.25, 0.3), p2 = P3(E, dc, 5.05, 0.3);
-      B.tri(TERRA, p0, p1, p2, [0, 0], [3.2, 0], [1.6, 0.8], [E.nx, 0, E.nz]);
-      const q0 = P3(E, dc - 1.6, 4.25, 0), q1 = P3(E, dc + 1.6, 4.25, 0), q2 = P3(E, dc, 5.05, 0);
-      B.quad(TERRA, q0, q2, p2, p0, [0, 0], [1, 0], [1, 1], [0, 1], [-E.tz * 0 - 0.45 * E.tx, 0.9, -0.45 * E.tz]);
+    holedWall(B, TERRA, E, 0, 0.15, G, [{ u0: dc - 0.85, u1: dc + 0.85, y0: 0.15, y1: 3.0, glass: SHOP, cell: -1 }], { reveal: 0.45, revealMat: TERRA, u0: a, u1: b });
+    K.pbox(B, DOOR, E, dc - 0.85, dc + 0.85, 0.15, 2.45, -0.45, -0.4, { bottom: false });
+    B.quad(SHOP, P3(E, dc - 0.75, 0.2, -0.39), P3(E, dc + 0.75, 0.2, -0.39), P3(E, dc + 0.75, 2.38, -0.39), P3(E, dc - 0.75, 2.38, -0.39), [0, 0], [1, 0], [1, 1], [0, 1], [E.nx, 0, E.nz]);
+    B.quad(SHOP, P3(E, dc - 0.85, 2.5, -0.4), P3(E, dc + 0.85, 2.5, -0.4), P3(E, dc + 0.85, 2.95, -0.4), P3(E, dc - 0.85, 2.95, -0.4), [0, 0], [1, 0], [1, 1], [0, 1], [E.nx, 0, E.nz]); // transom
+    for (const e of [-1, 1]) { B.boxE(TERRA, E, dc + e * 1.08 - 0.17, dc + e * 1.08 + 0.17, 0.15, 3.25, 0, 0.3, {}); B.boxE(TERRA, E, dc + e * 1.08 - 0.22, dc + e * 1.08 + 0.22, 0.15, 0.55, 0, 0.34, {}); }
+    B.boxE(TERRA, E, dc - 1.4, dc + 1.4, 3.25, 3.6, 0, 0.42, {});                     // entablature
+    { // triangular pediment with raking cornice and recessed tympanum
+      const yb = 3.6, yt = 4.35, hw = 1.5, dF = 0.42;
+      const p0 = P3(E, dc - hw, yb, dF), p1 = P3(E, dc + hw, yb, dF), p2 = P3(E, dc, yt, dF);
+      B.tri(TERRA, p0, p1, p2, [0, 0], [2 * hw, 0], [hw, yt - yb], [E.nx, 0, E.nz]);
+      const q0 = P3(E, dc - hw, yb, 0), q1 = P3(E, dc + hw, yb, 0), q2 = P3(E, dc, yt, 0);
+      B.quad(TERRA, q0, q2, p2, p0, [0, 0], [1, 0], [1, 1], [0, 1], [-0.45 * E.tx, 0.9, -0.45 * E.tz]);
       B.quad(TERRA, q2, q1, p1, p2, [0, 0], [1, 0], [1, 1], [0, 1], [0.45 * E.tx, 0.9, 0.45 * E.tz]);
+      const ti = 0.22, t0 = P3(E, dc - hw + ti * 2.2, yb + ti * 0.5, dF + 0.005), t1 = P3(E, dc + hw - ti * 2.2, yb + ti * 0.5, dF + 0.005), t2 = P3(E, dc, yt - ti * 1.1, dF + 0.005);
+      K.pq(B, FLUTE, t0, t1, t2, t2, [E.nx, 0, E.nz]);
     }
     // ground cornice band (storefront head) and transom zone
     B.boxE(TERRA, E, -0.05, Lx + 0.05, G - 0.45, G, 0, 0.3, {});

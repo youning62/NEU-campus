@@ -54,7 +54,11 @@ export function buildCorridor(G) {
       if (q.dist > 32) continue;
       const along = Math.abs(q.d) - q.dist; // ~0 when perpendicular foot is interior
       if (Math.abs(along) > 0.5) continue;
-      mn = Math.min(mn, q.d); mx = Math.max(mx, q.d);
+      // side relative to the reference track R (q.d's sign depends on each OSM way's direction: NEC ways that run
+      // opposite to R were counted on the wrong side -> cut ~18 m too wide on the Snell side near the ISEC bridge)
+      const f = P.at(q.s);
+      const o = (f.x - a.x) * a.nx + (f.z - a.z) * a.nz;
+      mn = Math.min(mn, o); mx = Math.max(mx, o);
     }
     S.push(s); dl.push(mx + 3.0); dr.push(mn - 3.0);
   }
@@ -83,7 +87,6 @@ export function buildCorridor(G) {
       B.add('wall', box(0.6, 7, 0.3, a.x + a.nx * o, FLOOR + 3.5, a.z + a.nz * o, yawOf(a.dx, a.dz)));
     }
     G.caps.push(L.map((p, i) => p).concat(Rr.slice().reverse()));
-    if (G.ctx.debugCut !== false) console.log('[greenline-cut] ' + JSON.stringify(poly.map((p) => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10])));
     // transverse portal/headwalls at the ends that enter covered sections
     for (const [s, sgn] of [[s0, -1], [s1, 1]]) {
       const i = sgn < 0 ? idx[0] : idx[idx.length - 1];
@@ -125,7 +128,7 @@ export function buildCorridor(G) {
   for (const [s0, s1] of openRanges) for (let s = s0 + 20; s < s1 - 10; s += 60) {
     const a = R.at(s);
     let mn = Infinity, mx = -Infinity;
-    for (const P of nec) { const q = P.project(a.x, a.z); if (q.dist < 32 && Math.abs(Math.abs(q.d) - q.dist) < 0.5) { mn = Math.min(mn, q.d); mx = Math.max(mx, q.d); } }
+    for (const P of nec) { const q = P.project(a.x, a.z); if (q.dist < 32 && Math.abs(Math.abs(q.d) - q.dist) < 0.5) { const f = P.at(q.s), o = (f.x - a.x) * a.nx + (f.z - a.z) * a.nz; mn = Math.min(mn, o); mx = Math.max(mx, o); } }
     if (mn === Infinity) continue;
     const yaw = yawOf(a.dx, a.dz), top = RAILY + 7.6;
     const p1 = [a.x + a.nx * (mn - 2.4), a.z + a.nz * (mn - 2.4)], p2 = [a.x + a.nx * (mx + 2.4), a.z + a.nz * (mx + 2.4)];

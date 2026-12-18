@@ -396,7 +396,14 @@ export async function build(ctx) {
     const cx = (EMP.A[0] + EMP.C[0]) / 2, cz = (EMP.A[1] + EMP.C[1]) / 2, er = Math.atan2(-(EMP.B[1] - EMP.A[1]), EMP.B[0] - EMP.A[0]);
     K.box(7.0, 3.8, 4.2, cx + 1.5, ROOFY, cz + 2.0, er, GR);
     K.box(7.3, 0.15, 4.5, cx + 1.5, ROOFY + 3.8, cz + 2.0, er, WH);
-    for (const [dx, dz] of [[-6, -6], [-4, -8], [-2, -10], [6, 6]]) K.box(1.1, 1.0, 1.1, cx + dx, ROOFY, cz + dz, er, MD);
+    // condensing-unit grid on the south half of the roof (ortho: ~6 x 4 units NW of the penthouse)
+    {
+      const tA = [FSWe.t[0], FSWe.t[1]], tC = [FSE.t[0], FSE.t[1]];
+      for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) {
+        const a = (i - 2.5) * 1.9, c = (j - 1.5) * 2.2;
+        K.box(1.0, 0.9, 1.0, 219.5 + tA[0] * a + tC[0] * c, ROOFY - 0.2, 381.5 + tA[1] * a + tC[1] * c, er, MD);
+      }
+    }
     // signage (photo: REALTY | EMPIRE INSURANCE over the canopy, phone number on the canopy fascia)
     const rotSE = Math.atan2(FSE.n[0], FSE.n[1]);
     const put = (F, s, y, w, txt, h, style) => { const p = F.P(s, y, w); S.add(txt, { x: p[0], y: p[1], z: p[2], rotY: Math.atan2(F.n[0], F.n[1]), h, style }); };

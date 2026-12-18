@@ -31,3 +31,69 @@ Mapillary images: CC-BY-SA 4.0, Mapillary contributors (ids in file names; see r
 ## Notes (hand-written)
 
 _TODO: architect/year/floors/materials, per-facade bay rhythm, windows, bands, entrances, signage, roof equipment, landscape._
+
+### Identity
+70 Forsyth Street (BPDA lot 360–402 Huntington Ave). Commons description: "Forsyth Hall, a converted historic parking
+garage". Early-20th-c. two-storey commercial/garage block; today University Health & Counseling Services (signs).
+Free-standing: World Series Way (service) N, Forsyth St W, service drive S (Latinx Center / Dana), service road E (Churchill).
+
+### Sources actually used (look at them before changing anything)
+- **Commons `File:Forsyth Building, Northeastern University.jpg`** (Edward Orde, 2020-03-26, CC BY-SA 4.0) — W facade
+  (Forsyth St) near-frontal from the Greenleaf St corner: THE reference for facade 3 (pilasters, bays, entablature, signs).
+  (Its {{Location}} (−159,156) is wrong; the photo is taken from ≈(−82,150), same minute as the Dockser Hall photo.)
+- **Commons `File:Churchill Plaza, Northeastern University.jpg`** (Edward Orde) — background shows the E facade (facade 1).
+- Mapillary 1938768017091305 (f3_0, 2026-11 pano, frontal W facade 39 m), 638988683632380 (f3_4, NW corner from N),
+  807208443526847 (f3_3), 4277297075654235 (f0_1, S end + S wall from Forsyth St S), 2101352040515715 (f2_0, NW corner and
+  N facade from Forsyth St N), 1688078486312962 (f2_0 pass 2, distant N).
+- BPDA BOS-DD3U8-7LK2A-0AJJO (roof 9.5 m over 2725 m², units 11.5–12.76 m); BPDA 2023 ortho; Esri (roof, reference only).
+
+### Massing / heights (photo-measured, scaled by bay pitch and BPDA)
+- OSM footprint kept (matches ortho). BPDA LOD1.5 gives a flat 9.5 m everywhere; the photos show three parapet levels:
+  - NW "low section" (first 7.4 m of the W facade + first ~16 m of the N facade from the NW corner): top **9.1 m**
+    (Commons ratio low/high = 0.885; OSM says 8.7).
+  - W facade raised classical section (7.4 m → S corner): parapet top **10.3 m** (cornice 8.95–9.2 m).
+  - All other parapets (plain garage walls N-east, S, E): **9.6 m** (≈ BPDA 9.5). Roof membrane at 8.9 m.
+- Roof units from BPDA + Esri: long white unit (−36..−30.5, 113..121.5) h 11.8; NE stair/elevator box (−16..−10,
+  109.5..117) h 12.7; central J-shaped mechanical (−30..−27, 134..146) h 12.6; SE units (−10.5..−2.5, 150.5..155.5) h 11.7;
+  small units (−47,152), (−46,156); low curb outlining the central roof rectangle (Esri); brick chimney ≈(−48.5,121.8) to
+  ≈12.3 m (seen in f2_0 above the N parapet).
+
+### Colours (sampled; overcast/shade medians, then lightened for render darkening — verify on rendered pixels)
+- Painted brick + cast stone, warm light grey-beige: overcast #a29c90 (f0_1), sunlit cream #e8dccb (f3_4),
+  dusk #8e8177 (Commons). Model: wall brick paint #d2c7b8, cast stone trim #d8cfc1.
+- Plinth (dark grey painted base) #4f4b47. Window frames dark bronze/black #2c2c2a. NE corner quoin strip on N face: darker brick.
+
+### Facade 3 — W, Forsyth St (az 250, 36.3 m; s from NW corner = left seen from outside)
+Two storeys. Ground at sidewalk +0.15.
+| part | s (m) | notes |
+|---|---|---|
+| corner pier | 0–0.7 | plain painted, small flood light |
+| low section, 2 window groups | 0.7–7.0 | 2F: two 3-light windows 2.95 m wide (0.7–3.65, 4.15–7.0), y 5.3–7.4; GF: storefront 0.7–3.3, door with fanlight hood 3.35–4.55 (h 2.6 + fanlight), storefront 4.6–7.0, glass y 0.3–3.65, upper ~1/3 dark panels; red sign "University Health & Counseling Services" at s≈5.0, y≈1.7 |
+| pilaster P1 | 7.0–7.85 | acroterion on parapet |
+| bay A (entrance) | 7.85–11.2 | 2F 3-light 8.05–11.0; GF recessed glass door 8.2–9.6 + narrow 2-light window 9.9–11.0; black sign "Forsyth Building" (white text, red N) at s 8.9, y 4.3 |
+| P2 | 11.2–12.05 | shell ornament on parapet |
+| bays B–F | pitch 4.94: pilasters centred 11.62, 16.56, 21.5, 26.44, 31.38 (0.85 wide, 0.12 proud) | 2F 3-light (3 sashes, each upper+lower) 3.6 m wide y 5.5–7.85; GF storefront 3.6 m, glass y 1.05–2.75 (4 lights, AC units) + dark panel row 2.75–3.8; diamond relief in spandrel 3.8–5.5; B has vertical ornamental panels flanking the 2F window |
+| P5 (D/E) | 26.0–26.9 | acroterion |
+| S corner pier | 35.4–36.3 | raised parapet ends in a corner block |
+- Entablature: frieze 7.85–8.85 with square rosette blocks over every pilaster; pilaster capitals with 3 rosettes;
+  dentil course 8.85–8.95; cornice 8.95–9.2 projecting ~0.35; parapet with panel joints to 10.3, metal coping; shell
+  ornaments over P2–P4 and P6. Low section: thin entablature 8.1–8.5, plain parapet to 9.1.
+- Plinth: dark painted base 0–0.5 m on pilasters and under storefronts.
+
+### Facade 2 — N, World Series Way (az 330, 55.85 m; s from E end, NW corner at s 55.85)
+From f2_0 (oblique) + f3_4: the low-section treatment wraps the NW corner for ≈16 m (s 40–55.85): dark brick corner
+strip, two big 4-light windows upstairs (≈3.0 m) + one narrow, storefronts below, the same thin entablature, top 9.1 m.
+East of that (s 0–40): plain painted garage wall to 9.6 m with punched 2F windows (≈1.6–2.0 m, dark frames), small GF
+windows, an entrance under a red fabric awning reached by a short stair with pipe railings at s≈26 (≈30 m from the NW
+corner), chimney behind.
+
+### Facade 1 — E, service road / Churchill (az 70, 57.1 m) — Commons Churchill Plaza background only
+Painted wall; 2F long ribbon groups of multi-pane industrial steel sash with spandrel band; GF mostly blank with one
+large steel-sash window group, a door with steel stair + rail, a louvre. Bay rhythm assumed (≈4.9 m like facade 3).
+
+### Facade 0 — S, service drive (az 172, 56.2 m) — f0_1 shows only the W 10 m
+Plain painted wall, no openings in the W part, white downpipe near the SW corner, plain parapet ~9.6 m. East part
+assumed: a few punched windows, service door + roll-up door (garage use). Low accuracy (no imagery).
+
+### Assumed / unverified
+- E and S facade rhythm, N facade east part details (oblique only), exact parapet heights (±0.4 m), chimney position.

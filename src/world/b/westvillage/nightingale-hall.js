@@ -29,9 +29,9 @@ export const meta = {
 export const replaces = ['w88149479'];
 
 // ------------------------------------------------------------------ palette (sampled, white-balanced on the cast stone)
-const BRICK = '#7d5144';     // red-brown brick (f8_0 sun #4b3934 raw, f4_2 overcast #5f4f48, f7_3 WB-corrected #67493f)
+const BRICK = '#704a40';     // red-brown brick (f8_0 sun #4b3934 raw, f4_2 overcast #5f4f48, f7_3 WB-corrected #67493f)
 const MORTAR = '#9a8f86';
-const STONE = '#c9c1b1';     // cast-stone quoins / water table / sills / coping (f7_3 WB ref)
+const STONE = '#c4b9a5';     // cast-stone quoins / water table / sills / coping (f7_3 WB ref)
 const ROOF = '#4d4e4f';      // dark membrane (Esri / BPDA ortho)
 const AWNING = '#a7424d';    // faded red awning (f4_0)
 const FRAME = '#4a3e36';     // dark bronze window frames
@@ -60,9 +60,9 @@ export async function build(ctx) {
 
   // ---- window cells (shared region atlas)
   const win = (w, h, mv, mh, shade) => K.cell({ cw: w, ch: h, wall: BRICK, tex: 'plain', openings: [{ r: [0, 0, w, h], glass: GLASS,
-    frame: FRAME, frameW: 0.07, mv, mh, blinds: 0.35, ...(shade ? { spandrel: { color: SHADE, v0: h * (1 - shade), v1: h } } : {}) }] });
+    frame: FRAME, frameW: 0.07, mv, mh, blinds: 0, ...(shade ? { spandrel: { color: SHADE, v0: h * (1 - shade), v1: h } } : {}) }] });
   const C = {
-    arc: win(2.0, WH, 1, [0.42], 0.16),
+    arc: win(2.2, WH, 1, [0.42], 0.16),
     wide: win(2.8, WH, 2, [0.42], 0.3),
     pav: win(1.7, WH, 1, [0.42], 0.3),
     reg: win(1.4, WH, 0, [0.45], 0.16),
@@ -101,6 +101,11 @@ export async function build(ctx) {
   };
   // B.box(w,h,d,x,y0,z,rot,k) wrapper at edge position
   const boxAt = (e, u, off, w, h, d, y0, k) => { const q = K.at(e, u, off); B.box(w, h, d, q[0], y0, q[1], e.angle, k); };
+  // solid head soffit + sill plate inside a punched opening (the kit's horizontal reveal quads can face away)
+  const plug = (e, u, w, d, yHead, ySill) => {
+    boxAt(e, u, -d / 2, w, 0.03, d, yHead, 'ngBrick');
+    if (ySill != null) boxAt(e, u, -d / 2, w, 0.03, d, ySill - 0.03, 'ngBrick');
+  };
 
   /** One bay (chord edge e, full length) over all rows. o: {w (window width), cell, key (keystones), base (basement
    *  window width or 0), arch rise, door: {rows: n merged bottom rows, w, h, cell, arch}} */
@@ -112,6 +117,7 @@ export async function build(ctx) {
       const res = B.punched(e, { u0: 0, u1: bw, y0: 0, y1, cols: 1, rows: 1, wall: 'ngBrick', depth: 0.3,
         win: { w: d.w, h: d.h, sill: 0, cell: d.cell } });
       if (d.arch) archFill(e, mid - d.w / 2, mid + d.w / 2, d.h, d.arch);
+      plug(e, mid, d.w, 0.3, d.h);
       r0 = d.rows; void res;
     }
     for (let r = r0; r < ROWS.length; r++) {
@@ -121,18 +127,20 @@ export async function build(ctx) {
         B.punched(e, { u0: 0, u1: bw, y0, y1, cols: 1, rows: 1, wall: 'ngBrick', depth: 0.22, win: { w: o.base, h: 1.0, sill: 0.28, cell: C.base },
           sill: { k: 'ngStone', h: 0.08, out: 0.05, ext: 0.05 } });
         archFill(e, mid - o.base / 2, mid + o.base / 2, 1.28, 0.16);
+        plug(e, mid, o.base, 0.22, 1.28, 0.28);
         continue;
       }
       const h = r === 1 ? WH1 : WH, s = SILL;
       B.punched(e, { u0: 0, u1: bw, y0, y1, cols: 1, rows: 1, wall: 'ngBrick', depth: 0.25, win: { w: o.w, h, sill: s, cell: o.cell },
         sill: { k: 'ngStone', h: 0.1, out: 0.07, ext: 0.08 } });
       archFill(e, mid - o.w / 2, mid + o.w / 2, y0 + s + h, o.arch ?? Math.min(0.3, o.w * 0.11));
+      plug(e, mid, o.w, 0.25, y0 + s + h, y0 + s);
       if (o.key) boxAt(e, mid, 0.05, 0.42, 0.5, 0.1, y0 + s + h - 0.14, 'ngStone');
     }
     brickWall(e, 0, bw, ROOF_Y, PAR);                        // parapet
   };
   /** toothed cast-stone quoin strip centred at s on run R (outward hint out), from y0 to y1 */
-  const quoin = (R, s, out, y0 = 2.0, y1 = PAR, wide = 0.8, narrow = 0.5) => {
+  const quoin = (R, s, out, y0 = 2.0, y1 = PAR, wide = 0.62, narrow = 0.4) => {
     const c = R.at(s), e = E(R.at(Math.max(0, s - 0.6)), R.at(Math.min(R.len, s + 0.6)), out);
     const u = Math.hypot(c[0] - e.a[0], c[1] - e.a[1]);
     const n = Math.round((y1 - y0) / 0.42), bh = (y1 - y0) / n;
@@ -144,7 +152,7 @@ export async function build(ctx) {
     for (const [e, sideStart] of [[eA, eA.a], [eB, eB.a]]) {
       const atStart = Math.hypot(sideStart[0] - c[0], sideStart[1] - c[1]) < 0.05;
       for (let i = 0; i < n; i++) {
-        const w = (i % 2 ? 0.45 : 0.75);
+        const w = (i % 2 ? 0.4 : 0.66);
         const u = atStart ? w / 2 : e.len - w / 2;
         boxAt(e, u, 0.035, w, bh - 0.025, 0.07, y0 + i * bh, 'ngStone');
       }
@@ -170,7 +178,7 @@ export async function build(ctx) {
   for (let i = 0; i < NREG; i++) {
     const s0 = PV.end + i * BW, s1 = s0 + BW, e = chord(s0, s1);
     arcBays.push(e);
-    const o = { w: 2.0, cell: C.arc, base: 1.6 };
+    const o = { w: 2.2, cell: C.arc, base: 1.7 };
     if (i === 2) o.door = { rows: 2, w: 2.2, h: 3.0, cell: C.door };                      // portal entrance
     if (i === 9) o.door = { rows: 2, w: 1.4, h: 3.4, cell: C.dark, arch: 0.3 };            // dark arched doorway
     if (i === 11) o.door = { rows: 2, w: 1.5, h: 2.7, cell: C.door };                       // awning entrance
@@ -235,7 +243,7 @@ export async function build(ctx) {
   // ================================================================= inferred facades (no usable photos)
   // S (toward Shillman): 6 bays like the arc; courtyard S + W faces: regular narrow bays; party wall with Lake Hall.
   { const e0 = E(SE, SW, [0, 1]), n = 6, bw = e0.len / n;
-    for (let i = 0; i < n; i++) bay(E(K.at(e0, i * bw), K.at(e0, (i + 1) * bw), [0, 1]), { w: 2.0, cell: C.arc, base: 1.6 }); }
+    for (let i = 0; i < n; i++) bay(E(K.at(e0, i * bw), K.at(e0, (i + 1) * bw), [0, 1]), { w: 2.2, cell: C.arc, base: 1.7 }); }
   { const e0 = E(SW, IN, [-1, 0]), n = 11, bw = e0.len / n;
     for (let i = 0; i < n; i++) bay(E(K.at(e0, i * bw), K.at(e0, (i + 1) * bw), [-1, 0]), { w: 1.4, cell: C.reg, base: 1.2 }); }
   { const e0 = E(IN, W1, [0, 1]), n = 6, bw = e0.len / n;

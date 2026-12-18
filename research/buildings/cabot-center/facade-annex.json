@@ -1,0 +1,8 @@
+{
+  "facade": "Annex, north face (OSM facade 3; a = (-2.3,16.7), b = (-18.4,25.9)), 18.5 m, h 7.8; east face (OSM facade 2) 13.1 m plain",
+  "wall": {"color": "#bcb7ac", "material": "stucco"},
+  "band": {"y": 3.0, "h": 0.12, "color": "#cfc9bb"},
+  "coping": {"y": 7.8, "h": 0.12},
+  "ribbon": {"x0": 9.5, "x1": 17.9, "y0": 0.45, "y1": 2.7, "recess": 0.12, "frame": "#7d6c58", "glass": "#435d74"},
+  "entrances": [{"x": 11.45, "w": 1.9, "h": 2.7, "type": "double", "lamp": true}]
+}

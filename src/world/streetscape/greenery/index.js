@@ -101,6 +101,14 @@ export async function build(ctx, S) {
       // a tree crowded right against a low building stays below its roof line + 1 m
       if (w.dist < 2.5 && w.b.h && w.b.h < H) H = Math.max(3.2, Math.min(H, w.b.h + 1));
     }
+    // crowns also stay clear of every siteKeepOut polygon (e.g. 309-311 Huntington's shop-strip extension, which is not a
+    // footprint): sample the crown rim (+0.3 m margin) and shrink the crown until clear; drop the tree if even 1 m fails
+    const rimHit = (r) => { for (let k = 0; k < 12; k++) { const t = k / 12 * Math.PI * 2; if (S.inKeepOut(x + Math.cos(t) * r, z + Math.sin(t) * r)) return true; } return false; };
+    if (rimHit(D / 2 + 0.3) || rimHit(D / 4)) {
+      let r = D / 2; while (r > 1.0 && (rimHit(r + 0.3) || rimHit(r / 2))) r -= 0.4;
+      if (r <= 1.0 && (rimHit(1.3) || rimHit(0.5))) { stats.keepOut++; return false; }
+      H = Math.max(3.2, H * (0.65 + 0.35 * (2 * r) / D)); D = 2 * r; stats.clamped++;
+    }
     const A = ARCH[a];
     const c = new THREE.Color(COLS[colIdx] ?? COLS[4]);
     const j = 0.9 + rand() * 0.2; c.multiplyScalar(j); c.g *= 0.97 + rand() * 0.06;

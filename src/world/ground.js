@@ -146,6 +146,7 @@ export async function build(ctx) {
     sidewalk: std({ map: brick.map, bumpMap: brick.bump, bumpScale: 0.6, color: 0xffffff, roughness: 0.9 }),
     curb: std({ map: granite, color: 0xffffff, roughness: 0.75 }),
     curbTop: std({ map: granite, color: 0xf0f0f0, roughness: 0.75 }, -2),
+    sidewalkConc: std({ map: conc.map, bumpMap: conc.bump, bumpScale: 0.5, color: 0xf4f2ee }),
     path: std({ map: conc.map, bumpMap: conc.bump, bumpScale: 0.6, color: 0xffffff }),
     plaza: std({ map: plazaT.map, bumpMap: plazaT.bump, bumpScale: 0.6, color: 0xffffff }),
     pitch: std({ map: TX.turfTexture(), color: 0xffffff, roughness: 0.9 }),
@@ -161,6 +162,7 @@ export async function build(ctx) {
   macroize(M.parking, macro, 50, 0.1, true);
   macroize(M.sidewalk, macro, 40, 0.1, false);
   macroize(M.path, macro, 40, 0.08, false);
+  macroize(M.sidewalkConc, macro, 40, 0.07, false);
   macroize(M.plaza, macro, 40, 0.08, false);
   macroize(M.pitch, macro, 60, 0.06, false);
   macroize(M.white, macro, 30, 0.1, false);
@@ -205,6 +207,8 @@ export async function build(ctx) {
   layer('path', plan.path, Y.path, M.path);
   layer('plaza', plan.plaza, Y.path, M.plaza);
   layer('sidewalk', plan.sidewalk, Y.sidewalk, M.sidewalk);
+  // rebuilt streets with light concrete sidewalks (Forsyth St, Columbus Ave by ISEC/EXP): see plan.js CONC
+  layer('sidewalk-conc', plan.sidewalkConc || [], Y.sidewalk, M.sidewalkConc);
   // markings: road paint + parking stalls at mark height, pitch lines just above turf
   if (!GMark.disablesLegacy.includes('white')) {
     const b = new GeoBuf();

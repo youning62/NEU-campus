@@ -88,7 +88,7 @@ DONE 17:20Z: greenline/corridor.js skips legacy Ruggles hall+busway canopy when 
 | ymca | east | a14a42fb5fce02edb | ACCEPTED (r2) |
 | the-lyra | east | a76d36029475e3f2d | ACCEPTED (r2) |
 | smfa | fenway | a0b8dc52cbcfd0cbd | ACCEPTED |
-| davenport-a | columbus | acdb9edb212480ee9 | running |
+| davenport-a | columbus | acdb9edb212480ee9 | r1 fix (Columbus bow, base, floors) |
 | davenport-b | columbus | a90ba5cfeeff7a75d | ACCEPTED (r2) |
 TODO east: 271 Huntington roof 8.5 m (BPDA) vs Cohen Wing parapet 9.4 m at seam; photo shows no step -> east lead to resolve.
 DONE 17:30Z: streetscape honors ctx.siteKeepOut (park trees, open-campus trees, path furniture); legacy campusCore buildSite + Krentzman/Centennial labels disabled (ctx.legacyCoreSite to re-enable).
@@ -101,7 +101,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | columbus-780 | columbus | a2c157e696c167f69 | ACCEPTED |
 - POLISH later lightview: white floor bands thinner (~0.35 m); SW face of low block brick tone may be lighter/buff in sun.
 | 303-307-huntington | north | aad4bf74f6294314a | ACCEPTED |
-| west-village-g | westvillage | aa970a25906ee84bf | running |
+| west-village-g | westvillage | aa970a25906ee84bf | ACCEPTED |
 - NOTE: launch sb-huntington-317-331 once 319-huntington lands (north lead).
 - POLISH later edwards-rodgers: portal frontispieces slightly heavy/tall.
 | gardner-museum | fenway | af519913a6112a6e2 | running |
@@ -131,7 +131,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | louis-prang-row | fenway | a89ec615c37aa5a56 | ACCEPTED (r2) |
 | st-cyprians-church | columbus | a29c62388832fa857 | running |
 | dana-research-center | core | a651c7389ce8120ee | ACCEPTED (r2) |
-| cabot-center | westvillage | a19d238bc1a8ecd41 | running |
+| cabot-center | westvillage | a19d238bc1a8ecd41 | r1 fix (auto-accept) |
 - POLISH fens-gatehouses: GH1 barred windows ~30-40% too small (wider, heavy lintels right under eaves); rubble slightly warmer orange-brown.
 - POLISH annunciation-cathedral: corner tower stages read slightly low from NW oblique. Tip: raise AT1 (18.2 m) in tower block; already 21.6 m vs BPDA 20.1–20.9, so prefer leaving.
 | hastings-hall | east | aa996c526a896bd05 | running |
@@ -162,3 +162,6 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - LATER east: South End rows queued last (st-botolph-east-row, albemarle-blackwood, wellington-st, claremont-park). Cumberland St 17-31, Greenwich Park 20-40, Columbus Ave 537-569 stay legacy for now; revisit after all queues are done.
 | forsyth-building | core | a8cb8e960975f0064 | running |
 - POLISH dana-research-center: canopy fascia thicker (~0.5-0.6 m box); SW slot glass ~1.3 m wide.
+| 407-huntington | westvillage | a1969bbf5fb0064aa | running |
+| fenway-center | north | a7dd2c963ce9e0153 | running |
+| wit-beatty | fenway | ae7ff2c52b1a3efd8 | running |

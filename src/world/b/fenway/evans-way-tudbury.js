@@ -449,12 +449,12 @@ export async function build(ctx) {
   // (yellow-green false cypress + blue-grey spreading juniper + dark yews) and a curbed hedge bed at the wall foot.
   {
     const GR = 'ewGreen';
-    // path line from the f12 photo: from the Huntington corner sidewalk straight at the middle of the SW end wall,
+    // path line from the f12 photo: from the Huntington corner sidewalk toward the back corner of the SW end wall,
     // then a short leg along the wall to the Evans Way sidewalk (the OSM footway further east is not built here)
-    const P0 = [167.0, 24.4], P1 = [147.6, 6.0];
+    const P0 = [168.2, 26.2], P1 = [146.5, 11.6];
     const PL = Math.hypot(P1[0] - P0[0], P1[1] - P0[1]), pu = [(P1[0] - P0[0]) / PL, (P1[1] - P0[1]) / PL], pp = [-pu[1], pu[0]];
     const PT = (t, o) => [P0[0] + pu[0] * t + pp[0] * o, P0[1] + pu[1] * t + pp[1] * o];   // path-local -> (s,b); +o = Evans Way side
-    const walk = [[168.4, 26.6], P0, P1, [147.0, -6.8]];
+    const walk = [[169.0, 27.6], P0, P1, [146.7, -6.8]];
     for (let i = 0; i < walk.length - 1; i++) {
       const [a, b] = [walk[i], walk[i + 1]], d = Math.hypot(b[0] - a[0], b[1] - a[1]), q = [-(b[1] - a[1]) / d * 1.2, (b[0] - a[0]) / d * 1.2];
       const ex = i > 0 ? 1.2 : 0, e = [(b[0] - a[0]) / d * ex, (b[1] - a[1]) / d * ex];
@@ -474,10 +474,10 @@ export async function build(ctx) {
       for (const t of tr) { const [a, b, c] = t.map((k) => pts[k]); B.tri(GR, [a.x, y, a.y], [b.x, y, b.y], [c.x, y, c.y], uv, uv, uv, [0, 1, 0]); }
     };
     const bed = (sbPoly) => { B.band('ewStone', W(sbPoly), 0, 0.2, 0.2); mulch(sbPoly, 0.13); ctx.colliders.addPolygon(W(sbPoly), 0, 0.2); };
-    const bedA = bedTO(2.2, 23.5, 1.6, 6.4, 1.8), bedB = bedTO(1.8, 22.5, -9.0, -1.6, 2.2);
-    const bedC = [[143.25, -1.2], [145.6, -1.2], [145.6, 11.6], [143.25, 11.6]];
+    const bedA = bedTO(0.8, 20.5, 1.6, 6.0, 1.8), bedB = bedTO(1.0, 21.0, -10.0, -1.6, 2.4);
+    const bedC = [[143.25, -1.2], [145.0, -1.2], [145.0, 10.0], [143.25, 10.0]];
     bed(bedA); bed(bedB); bed(bedC);
-    // smooth rounded shrub: lumpy ellipsoid, 20 segments x 8 rings, smooth normals, foliage strip UVs
+    // smooth rounded shrub: lumpy ellipsoid, 20 segments x 8 rings, smooth normals, foliage strip UVs (mirrored 2x round)
     const shrub = (sb, r, h, strip, seed) => {
       const [cx, cz] = L(sb[0], sb[1]), SEG = 20, RG = 8, f0 = -0.32 * Math.PI, sf0 = Math.sin(f0);
       const ph = seed * 1.7, ring = [];
@@ -487,7 +487,7 @@ export async function build(ctx) {
           const a = (i / SEG) * Math.PI * 2, lump = 1 + 0.06 * Math.sin(3 * a + ph) + 0.04 * Math.sin(5 * a + ph * 2.3);
           const rr = r * Math.cos(f) * lump, y = 0.1 + h * (Math.sin(f) - sf0) / (1 - sf0);
           const n = [Math.cos(f) * Math.cos(a) / r, Math.sin(f) / h * 0.9, Math.cos(f) * Math.sin(a) / r], nl = Math.hypot(...n);
-          row.push({ p: [cx + Math.cos(a) * rr, y, cz + Math.sin(a) * rr], n: n.map((v) => v / nl), t: [strip[0] + (strip[1] - strip[0]) * (i / SEG), 0.05 + 0.9 * (j / RG)] });
+          row.push({ p: [cx + Math.cos(a) * rr, y, cz + Math.sin(a) * rr], n: n.map((v) => v / nl), t: [strip[0] + (strip[1] - strip[0]) * (1 - Math.abs(((i * 4 / SEG) % 2) - 1)), 0.05 + 0.9 * (j / RG)] });
         }
         ring.push(row);
       }
@@ -498,16 +498,16 @@ export async function build(ctx) {
       }
     };
     const S = [
-      // bed A (left in f12, Evans Way side): big yellow-green false cypress near the corner, yews, a juniper
-      [PT(6.0, 4.0), 2.2, 2.4, GREEN.yel], [PT(10.6, 4.6), 1.3, 1.8, GREEN.dk], [PT(14.8, 4.0), 1.8, 2.0, GREEN.yel],
-      [PT(19.0, 3.8), 1.9, 0.9, GREEN.jun], [PT(22.0, 4.6), 1.1, 1.3, GREEN.dk], [PT(3.4, 4.6), 1.0, 1.1, GREEN.dk],
+      // bed A (left in f12, Evans Way side): big yellow-green false cypress by the corner, yews, a juniper
+      [PT(4.4, 3.9), 2.2, 2.4, GREEN.yel], [PT(8.8, 4.4), 1.3, 1.8, GREEN.dk], [PT(12.6, 3.8), 1.8, 2.0, GREEN.yel],
+      [PT(16.4, 3.8), 1.8, 0.9, GREEN.jun], [PT(19.2, 4.2), 1.0, 1.3, GREEN.dk], [PT(1.9, 4.4), 0.9, 1.0, GREEN.dk],
       // bed B (right in f12, Huntington side): broad low blue-grey junipers, yews behind
-      [PT(5.0, -4.6), 2.6, 1.2, GREEN.jun], [PT(9.4, -5.6), 2.8, 1.3, GREEN.jun], [PT(13.6, -4.4), 2.3, 1.1, GREEN.jun],
-      [PT(17.6, -5.8), 1.5, 2.0, GREEN.dk], [PT(20.4, -3.6), 1.1, 1.3, GREEN.dk], [PT(13.8, -7.6), 1.2, 1.6, GREEN.dk],
-      [PT(3.6, -7.6), 1.3, 1.5, GREEN.yel],
+      [PT(4.6, -4.4), 2.6, 1.2, GREEN.jun], [PT(8.0, -7.2), 2.6, 1.25, GREEN.jun], [PT(11.6, -4.2), 2.4, 1.15, GREEN.jun],
+      [PT(15.6, -6.6), 2.2, 1.1, GREEN.jun], [PT(18.4, -3.6), 1.2, 1.6, GREEN.dk], [PT(19.0, -8.0), 1.3, 1.8, GREEN.dk],
+      [PT(3.4, -8.2), 1.3, 1.5, GREEN.yel], [PT(12.4, -8.4), 1.1, 1.4, GREEN.dk],
     ];
     S.forEach(([sb, r, h, st], k) => shrub(sb, r, h, st, k + 1));
-    for (let b = 0.2; b < 11; b += 1.6) shrub([144.45, b], 0.85, 1.35 + 0.15 * Math.sin(b), GREEN.dk, b * 3);
+    for (let b = 0.2; b < 10; b += 1.6) shrub([144.15, b], 0.85, 1.35 + 0.15 * Math.sin(b), GREEN.dk, b * 3);
   }
 
   B.groups.delete('fenway|_skip');

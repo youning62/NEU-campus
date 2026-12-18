@@ -26,8 +26,8 @@ export const RUNS = [
   // ---- Columbus Ave NW side: Carter Playground perimeter, black picket ~1.5 m behind the SW Corridor path
   { id: 'columbus-carter', type: 'picket', h: 1.5, along: { road: 'Columbus Avenue', a: [300, 212], b: [452, 76], side: 'NW', off: 7.5 }, src: 'mapillary:1661990822088407' },
   // ---- Columbus Ave SE side at Ruggles St: construction site (2026-11): jersey barriers + green screen, then black scrim fence
-  { id: 'columbus-site-jersey', type: 'jersey', h: 2.3, col: '#4d6b3c', p: [[117.5, 398.5], [98.5, 418.5]], src: 'mapillary:1497062898994845' },
-  { id: 'columbus-site-scrim', type: 'screen', h: 2.3, col: '#1e2120', p: [[98.5, 418.5], [62, 455]], src: 'mapillary:1497062898994845' },
+  { id: 'columbus-site-jersey', type: 'jersey', h: 2.3, col: '#4d6b3c', along: { road: 'Columbus Avenue', a: [104, 396], b: [119, 379], side: 'SE' }, src: 'mapillary:1497062898994845' },
+  { id: 'columbus-site-scrim', type: 'screen', h: 2.3, col: '#1e2120', along: { road: 'Columbus Avenue', a: [74, 429], b: [103.5, 396.5], side: 'SE' }, src: 'mapillary:1497062898994845' },
   // ---- OSM: Fenway parking-lot divider (chain-link) and Fens garden fences
   { id: 'osm-lot-fenway', type: 'chain', h: 1.8, osm: [0, -236], t: 'fence', src: 'osm+ortho' },
   { id: 'osm-fens-a', type: 'picket', h: 1.2, osm: [-185, -505], t: 'fence', src: 'osm+ortho' },

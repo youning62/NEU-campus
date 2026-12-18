@@ -4,12 +4,15 @@
 // Massing: BPDA BOS-UP52D-YQ981-PQ5AC (eaves 19.5–20 m) + BOS-QMVG7-AMJYQ-0RIY4 (CyberCity: roof 21–21.5, a 2-storey
 // 8.2 m wing on Benton St that opens the courtyard to the SW, a 24 m mechanical penthouse on the Columbus wing and
 // ~22 m rooftop units). Facades from Mapillary refs (research/buildings/davenport-a/spec.md):
-//   ground floor: buff cast-stone plinth, charcoal brick with paired windows, deep buff cast-stone belt course;
+//   ground floor: buff cast-stone plinth, grey-brown brick with paired windows (side streets; Columbus front from the
+//   N corner to the entrance bay is buff cast stone with dark storefront frames), deep buff cast-stone belt course;
 //   floors 2–6: red brick, white-framed double-hung windows with buff sills; buff cornice + low parapet;
 //   corner pavilions (N, W and E street corners) projecting 0.3 m, triple windows between buff spandrel bands;
-//   Columbus Ave: a curved buff bow (floors 3–5, 4 ribbon windows per floor) over a buff two-storey entrance bay
+//   Columbus Ave: a curved red-brick bow (floors 3–5, buff sill/head bands, 4 groups of paired white double-hung
+//   windows per floor, buff cornice) over a buff two-storey entrance bay
 //   with a glazed lobby, thin metal canopy and the main door.
-// Draw calls: red brick, charcoal brick, buff trim, buff wall, glass, lit glass, frames, roof, penthouse = 9.
+// Draw calls: red brick, grey-brown brick, buff trim, buff wall, glass, lit glass, white frames, dark frames, roof,
+// penthouse = 10.
 import { Kit } from '../../lib/facadeKit.js';
 import { label, signedArea, THREE } from './_kit/index.js';
 
@@ -32,6 +35,7 @@ const C = {
   char: '#8f8077',      // grey-brown ground-floor brick (#7a706a sunlit; lead palette, shared with davenport-b)
   buff: '#cbb995',      // buff cast stone (bands, cornice, sills, plinth)
   frame: '#dedcd4',     // white window frames, canopy
+  dark: '#3e4144',      // dark storefront frames of the Columbus ground storey (= davenport-b 'dark')
   glass: '#5e7387',     // private key (unique colour -> own material; day emissive toned down after flush)
   roof: '#5c5e60',
   ph: '#a8aaa7',        // penthouse metal panels / rooftop units
@@ -74,7 +78,9 @@ const pavBands = [];
 for (let f = 0; f < 5; f++) { pavBands.push({ y: f * FH + 0.3, h: 0.5, depth: 0.05 }, { y: f * FH + 2.45, h: 0.26, depth: 0.05 }); }
 const pavUpper = (len) => ({ wall: brickWall, trim, floor_heights: [FH, FH, FH, FH, FH], bays: bays(len, 1, Math.min(len, 3.2)),
   window: { ...WIN_UP, w: 2.65, mullions: { v: 2, h: 1 }, sill_depth: 0 }, bands: pavBands, lit: 0.45 });
-const pavGround = (len) => ({ wall: charWall, trim, floor_heights: [G], bays: bays(len, 1, Math.min(len, 3.2)), window: { ...WIN_G, w: 2.65, mullions: { v: 2, h: 1 } }, lit: 0.5 });
+const pavGround = (len, gw = charWall) => ({ wall: gw, trim, floor_heights: [G], bays: bays(len, 1, Math.min(len, 3.2)), window: { ...WIN_G, w: 2.65, mullions: { v: 2, h: 1 }, frame: gw === charWall ? C.frame : C.dark, sill: 0.6 }, lit: 0.5 });
+// Columbus Ave ground storey (photo exception, f2_0 / f2_2 / f2_3): buff cast-stone base with dark storefront windows
+const buffGround = (len, n, extra = {}) => ground(len, n, { wall: buffWall, window: { ...WIN_G, sill: 0.6, frame: C.dark, mullions: { v: 1, h: 0 } }, ...extra });
 
 export async function build(ctx) {
   const kit = new Kit(ctx, { seed: 'davenport-a' });
@@ -132,15 +138,15 @@ export async function build(ctx) {
   const e0 = edgeOf(S, E), e1 = edgeOf(E, N), e2 = edgeOf(N, W), e3 = edgeOf(W, S);
   const cE = cornerOffset(e0, e1, E), cN = cornerOffset(e1, e2, N), cW = cornerOffset(e2, e3, W);
   // pavilion at the END of edge e (corner X, offset corner c) and at the START of edge e
-  function pavEnd(e, c) {
+  function pavEnd(e, c, gw = charWall) {
     const p0 = lerp2(e.a, e.b, (e.L - PAV) / e.L), p1 = off(p0, e.n, PAVD);
-    run(p0, p1, [{ g: ground(PAVD, 0, { window: { type: 'none' } }), u: upper(PAVD, 0, { window: { type: 'none' } }) }], { par: PAR });
-    run(p1, c, [{ g: pavGround(dist(p1, c)), u: pavUpper(dist(p1, c)) }]);
+    run(p0, p1, [{ g: ground(PAVD, 0, { wall: gw, window: { type: 'none' } }), u: upper(PAVD, 0, { window: { type: 'none' } }) }], { par: PAR });
+    run(p1, c, [{ g: pavGround(dist(p1, c), gw), u: pavUpper(dist(p1, c)) }]);
   }
-  function pavStart(e, c) {
+  function pavStart(e, c, gw = charWall) {
     const p0 = lerp2(e.a, e.b, PAV / e.L), p1 = off(p0, e.n, PAVD);
-    run(c, p1, [{ g: pavGround(dist(p1, c)), u: pavUpper(dist(p1, c)) }]);
-    run(p1, p0, [{ g: ground(PAVD, 0, { window: { type: 'none' } }), u: upper(PAVD, 0, { window: { type: 'none' } }) }]);
+    run(c, p1, [{ g: pavGround(dist(p1, c), gw), u: pavUpper(dist(p1, c)) }]);
+    run(p1, p0, [{ g: ground(PAVD, 0, { wall: gw, window: { type: 'none' } }), u: upper(PAVD, 0, { window: { type: 'none' } }) }]);
   }
   const along = (e, u) => lerp2(e.a, e.b, u / e.L);
 
@@ -165,9 +171,9 @@ export async function build(ctx) {
   // f2 (NW, Columbus Ave, main front): pavilion N | 2 bays | entrance bay + bow | 4 bays | pavilion W
   let door = null;
   {
-    pavStart(e2, cN);
+    pavStart(e2, cN, buffWall);
     const u0 = PAV, uB0 = 12.2, uB1 = 24.0, u1 = e2.L - PAV;
-    run(along(e2, u0), along(e2, uB0), [{ g: ground(uB0 - u0, 2), u: upper(uB0 - u0, 2) }]);
+    run(along(e2, u0), along(e2, uB0), [{ g: buffGround(uB0 - u0, 2), u: upper(uB0 - u0, 2) }]);
     run(along(e2, uB1), along(e2, u1), [{ g: ground(u1 - uB1, 4, { entrances: [{ x: 1.7, w: 1.0, h: 2.3, type: 'opening', recess: 0.08 }, { x: 5.0, w: 1.0, h: 2.3, type: 'opening', recess: 0.08 }] }), u: upper(u1 - uB1, 4) }]);
     // white service doors (f2_0: two white doors right of the lobby)
     {
@@ -178,7 +184,7 @@ export async function build(ctx) {
     const a = along(e2, uB0), b = along(e2, uB1), BL = uB1 - uB0;
     const DX = 5.6, DW = 2.6, DR = 1.2;  // main door: centre (from bay start), width, recess
     kit.facade(a, b, { wall: buffWall, trim, floor_heights: [G], bays: { count: 4, width: 2.75, first_edge_x: 0.4 },
-      window: { w: 2.45, sill: 0.5, head: 3.0, type: 'punched', recess: 0.1, frame: C.frame, glass: C.glass, mullions: { v: 1, h: 0 }, sill_depth: 0 },
+      window: { w: 2.45, sill: 0.5, head: 3.0, type: 'punched', recess: 0.1, frame: C.dark, glass: C.glass, mullions: { v: 1, h: 0 }, sill_depth: 0 },
       entrances: [{ x: DX, w: DW, h: 3.0, type: 'opening', recess: DR }], lit: 0.9 }, { y0: 0, y1: G });
     const BOW0 = 6.45;
     kit.facade(a, b, { wall: buffWall, trim, floor_heights: [BOW0 - G], bays: { count: 4, width: 2.75, first_edge_x: 0.4 },
@@ -258,15 +264,26 @@ export async function build(ctx) {
     };
     // corbel at the bottom, soffit, cap at the top
     ledge(y0, y0 + 0.5, 0.12);
-    strip(bk.trim, y0 + 0.5, y0 + 0.8, 0);
+    strip(bk.brick, y0 + 0.5, y0 + 0.8, 0);
     flat(bk.trim, y0, -1);
+    // floors 3-5: red brick like the wall, buff cast-stone sill + head bands, 4 groups of paired white double-hung
+    // windows per floor between brick piers (lead review of f2_0)
     const floors = [7.25, 7.25 + FH, 7.25 + 2 * FH];
+    strip(bk.brick, y0 + 0.8, floors[0], 0);
+    const fbar = (tA, tB, ya, yb, dw = -0.08) => {  // white frame bar following the arc between angles tA..tB
+      const n = Math.max(1, Math.ceil(((tB - tA) * R) / 0.8));
+      for (let k = 0; k < n; k++) {
+        const qa = P(tA + ((tB - tA) * k) / n, dw), qb = P(tA + ((tB - tA) * (k + 1)) / n, dw), Nq = nrm(tA + ((tB - tA) * (k + 0.5)) / n);
+        bk.frame.tri(W3(qa, ya), W3(qb, ya), W3(qb, yb), Nq, [0, 0], [1, 0], [1, 1]); bk.frame.tri(W3(qa, ya), W3(qb, yb), W3(qa, yb), Nq, [0, 0], [1, 1], [0, 1]);
+      }
+    };
     for (const fy of floors) {
-      const s0 = fy + 0.6, s1 = fy + 2.6;
-      if (fy !== floors[0]) ledge(fy - 0.05, fy + 0.2, 0.1);
-      strip(bk.trim, Math.max(y0 + 0.8, fy), s0, 0);
-      strip(bk.trim, s1, fy + FH, 0);
-      // glass recessed 0.12, reveals top/bottom
+      const s0 = fy + 0.8, s1 = fy + 2.45;
+      strip(bk.brick, fy, s0 - 0.28, 0);
+      ledge(s0 - 0.28, s0, 0.07);                 // buff sill band
+      ledge(s1, s1 + 0.3, 0.06);                  // buff head band
+      strip(bk.brick, s1 + 0.3, fy + FH, 0);
+      // glass recessed 0.12 + reveals (brick) top/bottom
       for (let k = 0; k < NS; k++) {
         const ta = -th0 + (2 * th0 * k) / NS, tb = -th0 + (2 * th0 * (k + 1)) / NS, tm = (ta + tb) / 2;
         const g = (k * 7 + Math.round(fy)) % 3 === 0 ? bk.lit : bk.glass;
@@ -274,33 +291,28 @@ export async function build(ctx) {
         g.tri(W3(pa, s0), W3(pb, s0), W3(pb, s1), N, [0, 0], [1, 0], [1, 1]); g.tri(W3(pa, s0), W3(pb, s1), W3(pa, s1), N, [0, 0], [1, 1], [0, 1]);
         for (const [y, up] of [[s0, 1], [s1, -1]]) {
           const a0 = W3(P(ta, 0), y), b0 = W3(P(tb, 0), y), a1 = W3(P(ta, -0.12), y), b1 = W3(P(tb, -0.12), y);
-          bk.trim.tri(a0, b0, b1, [0, up, 0], [0, 0], [1, 0], [1, 1]); bk.trim.tri(a0, b1, a1, [0, up, 0], [0, 0], [1, 1], [0, 1]);
+          bk.brick.tri(a0, b0, b1, [0, up, 0], [0, 0], [1, 0], [1, 1]); bk.brick.tri(a0, b1, a1, [0, up, 0], [0, 0], [1, 1], [0, 1]);
         }
       }
-      // buff piers between the 4 units (0.3 m) and thin white mullions / transom inside each unit
+      // brick piers (0.6 m inside, 0.35 m at the ends) with reveals; white frames: perimeter, centre mullion, meeting rail
       for (let j = 0; j <= units; j++) {
-        const th = -th0 + (2 * th0 * j) / units, wPier = j === 0 || j === units ? 0.25 : 0.3;
-        const dth = wPier / 2 / R, ta = th - dth, tb = th + dth;
+        const th = -th0 + (2 * th0 * j) / units, wP = j === 0 || j === units ? 0.35 : 0.6;
+        const dth = wP / 2 / R, ta = j === 0 ? th : th - dth, tb = j === units ? th : th + dth;
         const pa = P(ta, 0), pb = P(tb, 0), pa1 = P(ta, -0.12), pb1 = P(tb, -0.12);
         const N = nrm(th);
-        bk.trim.tri(W3(pa, s0), W3(pb, s0), W3(pb, s1), N, [0, 0], [1, 0], [1, 1]); bk.trim.tri(W3(pa, s0), W3(pb, s1), W3(pa, s1), N, [0, 0], [1, 1], [0, 1]);
+        bk.brick.tri(W3(pa, s0), W3(pb, s0), W3(pb, s1), N, [0, 0], [1, 0], [1, 1]); bk.brick.tri(W3(pa, s0), W3(pb, s1), W3(pa, s1), N, [0, 0], [1, 1], [0, 1]);
         for (const [q0, q1] of [[pa, pa1], [pb1, pb]]) {
           const Nn = [W3(q1, 0)[0] - W3(q0, 0)[0], 0, W3(q1, 0)[2] - W3(q0, 0)[2]];
-          bk.trim.tri(W3(q0, s0), W3(q1, s0), W3(q1, s1), [Nn[2], 0, -Nn[0]], [0, 0], [1, 0], [1, 1]);
-          bk.trim.tri(W3(q0, s0), W3(q1, s1), W3(q0, s1), [Nn[2], 0, -Nn[0]], [0, 0], [1, 1], [0, 1]);
+          bk.brick.tri(W3(q0, s0), W3(q1, s0), W3(q1, s1), [Nn[2], 0, -Nn[0]], [0, 0], [1, 0], [1, 1]);
+          bk.brick.tri(W3(q0, s0), W3(q1, s1), W3(q0, s1), [Nn[2], 0, -Nn[0]], [0, 0], [1, 1], [0, 1]);
         }
         if (j < units) {
-          // one vertical mullion mid-unit, one transom at 1/3 height
-          const tm = th + th0 / units, dm = 0.03 / R;
-          const m0 = P(tm - dm, -0.09), m1 = P(tm + dm, -0.09), Nm = nrm(tm);
-          bk.frame.tri(W3(m0, s0), W3(m1, s0), W3(m1, s1), Nm, [0, 0], [1, 0], [1, 1]); bk.frame.tri(W3(m0, s0), W3(m1, s1), W3(m0, s1), Nm, [0, 0], [1, 1], [0, 1]);
-          const ty = s0 + 0.65;
-          const tA = th + dth, tB = th + (2 * th0) / units - dth;
-          for (let k = 0; k < 4; k++) {
-            const qa = P(tA + ((tB - tA) * k) / 4, -0.09), qb = P(tA + ((tB - tA) * (k + 1)) / 4, -0.09), Nq = nrm(tA + ((tB - tA) * (k + 0.5)) / 4);
-            bk.frame.tri(W3(qa, ty - 0.03), W3(qb, ty - 0.03), W3(qb, ty + 0.03), Nq, [0, 0], [1, 0], [1, 1]);
-            bk.frame.tri(W3(qa, ty - 0.03), W3(qb, ty + 0.03), W3(qa, ty + 0.03), Nq, [0, 0], [1, 1], [0, 1]);
-          }
+          const tA = th + (j === 0 ? 0.35 : 0.3) / R, tB = th + (2 * th0) / units - (j === units - 1 ? 0.35 : 0.3) / R, tm = (tA + tB) / 2;
+          const fw = 0.06 / R;
+          fbar(tA, tB, s0, s0 + 0.07); fbar(tA, tB, s1 - 0.07, s1);                    // sill / head
+          fbar(tA, tB, s0 + 0.74, s0 + 0.8);                                         // meeting rails
+          fbar(tA, tA + fw, s0, s1); fbar(tB - fw, tB, s0, s1);                      // jambs
+          fbar(tm - fw * 0.8, tm + fw * 0.8, s0, s1);                                // centre mullion (2 sashes)
         }
       }
     }

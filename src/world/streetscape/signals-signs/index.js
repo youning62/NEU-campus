@@ -34,7 +34,7 @@ export async function build(ctx, S) {
   const cellOf = (x, z) => { const k = Math.floor(x / CELL) + ',' + Math.floor(z / CELL); let c = cells.get(k); if (!c) cells.set(k, (c = { x: (Math.floor(x / CELL) + 0.5) * CELL, z: (Math.floor(z / CELL) + 0.5) * CELL, main: new Buf(atlas), lens: new Buf(atlas) })); return c; };
 
   const valid = (x, z, r = 0.35) => geo.roadClear(x, z, { service: false }) > 0.45 && geo.roadClear(x, z, { onlyService: true }) > 0.2 && !geo.inBuilding(x, z, 0.4)
-    && geo.railClear(x, z) > 2.6 && !S.inKeepOut(x, z) && geo.free(x, z, r);
+    && geo.railClear(x, z) > 5 && !S.inKeepOut(x, z) && geo.free(x, z, r);
   const stats = { junctions: 0, poles: 0, mast: 0, heads: 0, ped: 0, signs: 0, blades: 0, overhead: 0, skipped: [] };
 
   // ================================================================== traffic signals
@@ -126,7 +126,7 @@ export async function build(ctx, S) {
         const s = side < 0 ? best.l - lc : lc - best.l;
         if (s < 1.0 || s > 14.5) continue;
         const hx = best.p.x + arm.dx * s, hz = best.p.z + arm.dz * s;
-        if (geo.railClear(hx, hz) < 1.2) continue;
+        if (geo.railClear(hx, hz) < 4) continue;
         arm.heads.push(s);
       }
       if (!arm.heads.length) { // short approach: at least one head on a short arm
@@ -305,7 +305,7 @@ export async function build(ctx, S) {
       if (spot) break;
       const bx = s.ax + ux * (along + da), bz = s.az + uz * (along + da);
       const px = bx + nX * sd * (edge + k), pz = bz + nZ * sd * (edge + k);
-      if (geo.roadClear(px, pz, { service: false }) > 0.3 && !geo.inBuilding(px, pz, 0.3) && geo.railClear(px, pz) > 2.6 && !S.inKeepOut(px, pz) && geo.footClear(px, pz, ['crossing'], 4) > 0.2) spot = [px, pz];
+      if (geo.roadClear(px, pz, { service: false }) > 0.3 && !geo.inBuilding(px, pz, 0.3) && geo.railClear(px, pz) > 5 && !S.inKeepOut(px, pz) && geo.footClear(px, pz, ['crossing'], 4) > 0.2) spot = [px, pz];
     }
     if (!spot) return;
     // travel direction of the traffic the sign is meant for

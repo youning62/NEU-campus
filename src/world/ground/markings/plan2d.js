@@ -40,6 +40,15 @@ function frameAt(pl, s) {
   }
   return null;
 }
+/** solid line split into <= step pieces (dashes() with a ~0 gap can stall on float rounding) */
+function chunks(pl, step) {
+  const out = [];
+  for (let k = 1; k < pl.length; k++) {
+    const a = pl[k - 1], b = pl[k], n = Math.max(1, Math.ceil(dist2(a, b) / step));
+    for (let j = 0; j < n; j++) out.push([[a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n], [a[0] + (b[0] - a[0]) * (j + 1) / n, a[1] + (b[1] - a[1]) * (j + 1) / n]]);
+  }
+  return out;
+}
 const plLen = (pl) => pl.reduce((s, p, k) => (k ? s + dist2(p, pl[k - 1]) : 0), 0);
 
 /** local -> world: origin p, forward f (travel direction), right r = (-f.z, f.x) */
@@ -85,7 +94,8 @@ function arrow(out, p, f) {
 // blocks), else parking lane 0-2.5 m + bus/bike lane 2.5-6.0 m with red blocks.
 const huntZone = (x) => (x < -330 ? 'mfa' : x > -75 && x < 57 ? 'station' : x > 225 ? 'east' : 'park');
 
-export function planMarkings(data, plan) {
+export function planMarkings(data, plan, log = () => {}) {
+  const T0 = Date.now();
   const roads = plan.roads;
   const out = { white: [], yellow: [], red: [], green: [], pads: [] };
   const crossZones = [];
@@ -204,11 +214,16 @@ export function planMarkings(data, plan) {
       out.pads.push({ q: rect(0.25, 0.86, hw), kind: 'pad', red: hunt });
     }
   }
+  log(`crossings ${hits.length} ${Date.now() - T0} ms`);
   const zoneGrid = new BoxGrid(100);
   for (const z of crossZones) zoneGrid.add(pathsBBox(z.paths), z);
 
   // ---------------------------------------------------------------- lane lines per road
   roads.forEach((rd, i) => {
+    const tr = Date.now();
+    try { laneRoad(rd, i); } finally { if (Date.now() - tr > 300) log(`slow road ${rd.name} ${Date.now() - tr} ms`); }
+  });
+  function laneRoad(rd, i) {
     if (rd.t === 'service' || rd.t === 'living_street' || rd.cw < 6) return;
     const len = plLen(rd.pts);
     if (len < 8) return;
@@ -216,7 +231,7 @@ export function planMarkings(data, plan) {
     const n = rd.pts.length;
     const line = (offs, w, list, dash = null, keep = null) => {
       const pl = varOffsetLine(rd.pts, Array.isArray(offs) ? offs : rd.pts.map(() => offs));
-      const pieces = dash ? dashes(pl, dash[0], dash[1], dash[2] || 0) : dashes(pl, 4, 1e-4);
+      const pieces = dash ? dashes(pl, dash[0], dash[1], dash[2] || 0) : chunks(pl, 4);
       for (const [p0, p1] of pieces) {
         if (keep && !keep([(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2])) continue;
         list.push(segQuad(p0, p1, w));
@@ -319,7 +334,7 @@ export function planMarkings(data, plan) {
       const o0 = side > 0 ? rd.right + 0.7 : -rd.left - 0.7, o1 = side > 0 ? rd.right + 2.7 : -rd.left - 2.7;
       out.green.push(...opEx('inter', [P(varRibbonSide(rd.pts, o0, o1))], swPaths(rd.bb)).ex);
     }
-  });
+  }
   function varRibbonSide(pts, o0, o1) {
     const A = varOffsetLine(pts, pts.map(() => o0)), Bq = varOffsetLine(pts, pts.map(() => o1));
     return A.concat(Bq.reverse());
@@ -330,6 +345,7 @@ export function planMarkings(data, plan) {
     return r;
   }
 
+  log(`lanes ${Date.now() - T0} ms`);
   // Speare Place mouth (north lead, compare-speare-place-entry.png): yellow hatched no-parking box on the asphalt,
   // north side of the road end at (-87.2,-106.6)
   {
@@ -381,6 +397,19 @@ export function planMarkings(data, plan) {
     if (Bk.C.length) out.white.push(...opEx('inter', union(split(Bk.C)), own).ex);
     if (Bk.RC.length) out.red.push(...opEx('inter', union(split(Bk.RC)), own).ex);
   }
+  // drop collinear vertices (chunked solid lines -> long quads) to save triangles
+  const clean = (r) => {
+    if (r.length <= 4) return r;
+    const o = [];
+    for (let k = 0; k < r.length; k++) {
+      const a = o.length ? o[o.length - 1] : r[r.length - 1], b = r[k], c = r[(k + 1) % r.length];
+      const cr = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+      const L = dist2(a, c) || 1;
+      if (Math.abs(cr) / L > 0.004) o.push(b);
+    }
+    return o.length >= 3 ? o : r;
+  };
+  for (const k of ['white', 'yellow', 'red', 'green']) out[k] = out[k].map((e) => ({ outer: clean(e.outer), holes: e.holes.map(clean) }));
   out.stats = { crossings: hits.length, pads: out.pads.length };
   return out;
 }

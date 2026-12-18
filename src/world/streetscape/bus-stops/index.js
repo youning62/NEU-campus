@@ -90,14 +90,14 @@ function makeAtlas(signs, strips) {
     const x0 = ADS.x + k * ADS.w, y0 = ADS.y, w = ADS.w, h = ADS.h;
     const gr = g.createLinearGradient(0, y0, 0, y0 + h); gr.addColorStop(0, top); gr.addColorStop(1, bot);
     g.fillStyle = gr; g.fillRect(x0, y0, w, h);
-    g.fillStyle = 'rgba(255,255,255,0.85)'; g.beginPath(); g.arc(x0 + w * 0.5, y0 + h * 0.4, w * 0.28, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(230,225,215,0.45)'; g.beginPath(); g.arc(x0 + w * 0.5, y0 + h * 0.4, w * 0.28, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#fff'; g.font = 'bold 20px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(title, x0 + w / 2, y0 + h * 0.78);
     g.fillStyle = 'rgba(255,255,255,0.7)'; g.fillRect(x0 + 20, y0 + h * 0.86, w - 40, 6);
     ge.fillStyle = '#d8d8d0'; ge.fillRect(x0, y0, w, h);
     ge.globalAlpha = 0.6; ge.drawImage(c, x0, y0, w, h, x0, y0, w, h); ge.globalAlpha = 1;
   };
-  ad(0, '#1d5f8c', '#0d2033', 'BOSTON');
-  ad(1, '#c8102e', '#5a0714', 'HUSKIES');
+  ad(0, '#2a4658', '#0b141c', 'BOSTON');
+  ad(1, '#5e1a24', '#1c080b', 'HUSKIES');
   { // route map panel
     const x0 = ADS.x + 2 * ADS.w, y0 = ADS.y, w = ADS.w, h = ADS.h;
     g.fillStyle = '#eef0ec'; g.fillRect(x0, y0, w, h);
@@ -180,7 +180,8 @@ export async function build(ctx, S) {
       if (!bestAny || d < bestAny.d) bestAny = { s, d };
       if (on && s.r.name === on && (!best || d < best.d)) best = { s, d };
     }
-    if (best && (!bestAny || best.d < bestAny.d + 8)) return best.s;
+    // the stop's own street must exist in the game data (else e.g. Washington St SL stops would snap to side streets)
+    if (on) return best && best.d < 22 ? best.s : null;
     return bestAny && bestAny.d < 22 ? bestAny.s : null;
   };
   const okPt = (x, z, { cross = 1.0, wall = 0.25, road = 0.15, r = 0.3 } = {}) => {
@@ -200,16 +201,17 @@ export async function build(ctx, S) {
     if (!signIdx.has(key)) { if (signs.length >= TCOLS * TROWS) return 0; signIdx.set(key, signs.length); signs.push({ id: st.id, name: shortName(st.n), routes: st.r }); }
     return signIdx.get(key);
   };
-  const placed = [];
+  const placed = [], dbg = [];
 
   for (const st of STOPS) {
     const ref = st.hint || [st.x, st.z];
     const s0 = near(ref[0], ref[1], st.on);
-    if (!s0) { stats.skipped.push(st.id + ':nocurb'); continue; }
+    if (!s0) { stats.skipped.push(st.id + ':nostreet'); continue; }
     const { nx, nz } = s0; let { ux, uz } = s0;
     // project the stop onto the curb line of that sample
     const t0 = (ref[0] - s0.ex) * ux + (ref[1] - s0.ez) * uz;
     const tc = Math.max(-2, Math.min(2, t0));
+    if (Math.abs(t0) > 10) { stats.skipped.push(st.id + ':farcurb'); continue; }
     const ex = s0.ex + ux * tc, ez = s0.ez + uz * tc;
     // upstream direction (traffic arrives from here): local +x of the shelter = (nz, -nx)
     const upx = nz, upz = -nx;
@@ -258,11 +260,11 @@ export async function build(ctx, S) {
     }
 
     // ---------------- pole sign: upstream of a shelter, else at the stop point; 0.5 m from the curb
-    const base = shelterT ? shelterT.t + (L / 2) * sc + 1.3 : 0;
+    const base = shelterT ? shelterT.t - (L / 2) * sc - 1.0 : 0; // sign marks the head of the stop (downstream)
     let pt = null;
-    for (const dt of [0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1, 3, -3, 4, -4, 5, -5, 6.5, -6.5, 8, -8]) {
+    for (const dt of shelterT ? [0, -0.7, -1.4, -2.1, -3, -4, -5, 0.4, -6.5, -8] : [0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1, 3, -3, 4, -4, 5, -5, 6.5, -6.5, 8, -8]) {
       const [x, z] = at(base + dt, 0.5);
-      if (okPt(x, z, { cross: 0.8, wall: 0.3, road: 0.2, r: 0.25 }) && placed.every((p) => Math.hypot(p[0] - x, p[1] - z) > 1.2)) { pt = [x, z]; break; }
+      if (okPt(x, z, { cross: 0.4, wall: 0.3, road: 0.2, r: 0.25 }) && placed.every((p) => Math.hypot(p[0] - x, p[1] - z) > 1.2)) { pt = [x, z]; dbg.push(`${st.id}:${(base + dt - t0 + tc).toFixed(1)}/${s0.r.name || s0.r.t}`); break; }
     }
     if (!pt) { stats.skipped.push(st.id + ':pole'); if (!shelterT) continue; }
     stats.stops++;
@@ -306,5 +308,6 @@ export async function build(ctx, S) {
     ctx.scene.add(mesh);
     ctx.time?.onChange?.((t) => { mat.emissiveIntensity = (t.night || 0) * 1.3; });
   }
+  console.log(`[bus-stops-dbg] pole shift along curb (m) / road: ${dbg.join(' ')}`);
   console.log(`[bus-stops] stops ${stats.stops}/${STOPS.length}, shelters ${stats.shelters}, SL canopies ${stats.sl}, poles ${stats.poles}, skipped ${stats.skipped.join(' ') || '-'}`);
 }

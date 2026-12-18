@@ -1,0 +1,7 @@
+{
+  "facade": "SW, Forsyth St (OSM facade 0; a = W (-88.4,19.5), b = S (-63.37,63.65)), 50.75 m; Barletta's 4.8 m front block abuts from x = 26.8",
+  "wall": {"color": "#c4bfb2", "material": "brick"},
+  "base_brick": {"y0": 0, "y1": 3.3, "x1": 26.8},
+  "window": {"type": "curtain", "y0": 3.3, "y1": 11.4, "y0_behind_barletta": 5.0, "glass": "#435d74", "frame": "#7d6c58", "module_w": 1.93, "row_h": 1.34},
+  "gable": {"eave": 11.4, "ridge": 12.9, "infill": "#55595c"}
+}

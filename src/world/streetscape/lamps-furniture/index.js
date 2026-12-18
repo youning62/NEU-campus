@@ -53,6 +53,7 @@ export async function build(ctx, S) {
   })) {
     ['N', 'M', 'F'].forEach((s, i) => { G(furn, k + s, fns[i]); G(glow, k + 'G' + s, fns[i + 3]); });
   }
+  G(furn, 'gooseBN', () => M.gooseNear(true)); // banner poles: with banner brackets
   const LAMP_INFO = { goose: M.GOOSE, acorn: { arm: 0, lightY: M.ACORN.lightY }, cobra: M.COBRA, led: M.LED };
   const R_LN = 60, R_LM = 230, R_LF = 700;
   const lampBands = (k) => [[k + 'N', R_LN], [k + 'M', R_LM], [k + 'F', R_LF]];
@@ -85,7 +86,7 @@ export async function build(ctx, S) {
     return COBRA;
   }
   function addLamp(kind, x, y, z, ry, opts = {}) {
-    furn.add(x, y, z, ry, lampBands(kind));
+    furn.add(x, y, z, ry, opts.banner ? [['gooseBN', R_LN], ['gooseM', R_LM], ['gooseF', R_LF]] : lampBands(kind));
     glow.add(x, y, z, ry, glowBands(kind));
     const L = LAMP_INFO[kind];
     S.addLampHead(x + Math.sin(ry) * L.arm, y + L.lightY + (kind === COBRA || kind === LED ? 0.2 : 0), z + Math.cos(ry) * L.arm, kind === COBRA || kind === LED ? 1 : 0);
@@ -170,6 +171,14 @@ export async function build(ctx, S) {
       }
     });
   }
+  for (const c of S.sideSamples) {
+    if (c.r.t === 'service' && !c.r.name) continue;
+    const lx = c.ex - c.nx * 0.6, lz = c.ez - c.nz * 0.6;
+    if (S.lampGrid.near(lx, lz, 24) || !inCampus(lx, lz)) continue;
+    if (geo.junctionDist(lx, lz).d < 2 || S.crossClear(lx, lz) < 1.5) continue;
+    if (!S.okProp(lx, lz, 0.6, { road: 0.3, wall: 1.0, cross: 0 })) continue;
+    addLamp(lampKind(lx, lz, c.r, false) === LED ? LED : ACORN, lx, yAt(lx, lz), lz, Math.atan2(c.nx, c.nz));
+  }
   G(furn, 'bench', M.bench); G(furn, 'benchF', M.benchFar);
 
   // ================================================================== bins, hydrants, meters (real positions)
@@ -243,7 +252,7 @@ export async function build(ctx, S) {
       const key = c.r; const l = last.get(key);
       if (l && Math.hypot(l[0] - hx, l[1] - hz) < 24) continue;
       if (banned(hx, hz, 0.8) || S.crossClear(hx, hz) < 2 || geo.junctionDist(hx, hz).d < 4 || !geo.free(hx, hz, 0.6)) continue;
-      furn.add(hx, SW_Y, hz, Math.atan2(c.ux, c.uz) + Math.PI / 2, [['hitch', 40], ['hitchF', 90]]);
+      furn.add(hx, SW_Y, hz, Math.atan2(c.ux, c.uz), [['hitch', 40], ['hitchF', 90]]);
       geo.occupy(hx, hz, 0.6); S.circ(hx, hz, 0.06, 1); last.set(key, [hx, hz]); stats.hitch++;
     }
   }
@@ -251,8 +260,11 @@ export async function build(ctx, S) {
   // ================================================================== Bluebikes (GBFS: position + capacity)
   G(furn, 'bbB', () => M.bbDock(true)); G(furn, 'bbE', () => M.bbDock(false)); G(furn, 'bbBF', () => M.bbDockFar(true)); G(furn, 'bbEF', () => M.bbDockFar(false));
   G(furn, 'bbK', M.bbKiosk); G(furn, 'bbKF', M.bbKioskFar);
+  // Mapillary-verified dock rows where the GBFS point sits on the carriageway: [x, z, forceSidewalk]
+  const BB_FIX = { 'Ruggles T Stop - Columbus Ave at Melnea Cass Blvd': [95.6, 391.6, true] }; // pano 1497062898994845
   for (const [nm, xd, zd, cap, hasK] of D.BLUEBIKES) {
-    const x = dm(xd), z = dm(zd);
+    const fix = BB_FIX[nm];
+    const x = fix ? fix[0] : dm(xd), z = fix ? fix[1] : dm(zd);
     if (Math.hypot(x, z) > 1200) continue;
     // nearest curb sample => row along the curb
     let best = null, bd = 30;
@@ -260,7 +272,7 @@ export async function build(ctx, S) {
     let ux, uz, nx, nz, cx, cz, y;
     if (best) {
       ux = best.ux; uz = best.uz; nx = best.nx; nz = best.nz; // n = toward road
-      const inRoad = geo.roadClear(x, z) < 0 || best.sw < 3.2;
+      const inRoad = fix?.[2] ? false : best.sw < 3.2;
       const off = inRoad ? -1.25 : 1.05;                       // + into the sidewalk, - into the parking lane
       const along = (x - best.ex) * ux + (z - best.ez) * uz;
       cx = best.ex + ux * along - nx * off; cz = best.ez + uz * along - nz * off; y = inRoad ? 0.02 : SW_Y;

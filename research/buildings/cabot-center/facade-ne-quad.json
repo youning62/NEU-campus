@@ -1,0 +1,11 @@
+{
+  "facade": "NE, quad side (OSM facade 4 + continuation over the annex; a = E (-12.33,36.63), b = N (-38.2,-9.1)), 52.5 m",
+  "wall": {"color": "#c4bfb2", "material": "brick"},
+  "base_brick": {"y0": 0, "y1": 3.3, "x0": 12.33},
+  "annex_below": {"x0": 0, "x1": 12.33, "y1": 7.8},
+  "window": {"type": "curtain", "y0": 3.3, "y1": 11.4, "over_annex_y0": 7.92, "glass": "#435d74", "frame": "#7d6c58", "module_w": 1.93, "row_h": 1.34},
+  "wrap": {"color": "#55595c", "x0": 39.5, "x1": 52.3, "y0": 0.2, "y1": 3.2},
+  "signs": [{"text": "EXPERIENCE", "x": 47.9, "y": 1.75, "h": 0.62, "color": "#ffffff", "bg": "#d8312b"},
+            {"text": "powered by Northeastern", "x": 46.9, "y": 1.4, "h": 0.26, "color": "#ffffff"}],
+  "gable": {"eave": 11.4, "ridge": 12.9, "infill": "#55595c"}
+}

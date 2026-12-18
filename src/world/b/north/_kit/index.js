@@ -68,7 +68,7 @@ export class Signs {
   /** custom drawing into a w x h px cell: fn(g, x, y) */
   draw(w, h, fn) {
     if (this.x + w > this.W) { this.x = 0; this.y += this.row + 2; this.row = 0; }
-    if (this.y + h > this.H) console.warn('[north kit] sign atlas full');
+    if (this.y + h > this.H) console.warn(`[north kit] sign atlas full (${this.W}x${this.H}, need y ${this.y + h}) - enlarge new Signs(w,h)`);
     const x = this.x, y = this.y;
     fn(this.g, x, y);
     this.x += w + 2; this.row = Math.max(this.row, h);

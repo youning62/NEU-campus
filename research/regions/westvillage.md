@@ -17,7 +17,7 @@ Agents are spawned by main (region leads have no Agent tool); queue order = tabl
 | 6 | `west-village-c` | West Village C | w29621703 | 18 mapillary | 60k | ACCEPTED (r2, auto) — private stripe #b26a50/#934f3d 0.45 m, glass #34495a; 11 calls, 18.1k tris |
 | 7 | `west-village-e` | West Village E | w29611936 | 12 mapillary | 60k | ACCEPTED (r2) — compare-f1 x2, f2 x2, f3, aerial, night-se; 11 calls, 11.1k tris; SE corner windows missing (minor) |
 | 8 | `west-village-f` | West Village F | w240326472 | 22 mapillary | 60k | ACCEPTED (r1) — compare-f2-lawn, f5-leon-ne, aerial, night; 8 calls, 10.0k tris; minor: lawn glass pale, windows regularised |
-| 9 | `west-village-g` | West Village G | w87905237 | 34 mapillary | 60k | running |
+| 9 | `west-village-g` | West Village G | w87905237 | 34 mapillary | 60k | ACCEPTED (r1) — compare-f13-368772954575007, f11, f5, f13-291248599329170, aerial, night; 8 calls, 19.1k tris; private salmon #cf987c (not wvBand); nit: coursing faint |
 | 10 | `west-village-garage` | West Village Parking Garage | w181031026 | 5 mapillary | 60k | brief ready |
 | 11 | `willis-hall` | Willis Hall | w29860318 | 5 mapillary | 60k | ACCEPTED (r2) — compare-f2, compare-f1, compare-aerial; 9 calls, 9.4k tris |
 | 12 | `behrakis-center` | Behrakis Health Sciences Center | w240326471 | 13 mapillary | 60k | ACCEPTED (r2) — compare-f2,f3,f4,f5, aerial, night-commons; 12 calls, 9.6k tris |
@@ -33,7 +33,7 @@ Agents are spawned by main (region leads have no Agent tool); queue order = tabl
 | 22 | `cargill-hall` | Cargill Hall | w181027878 | 6 mapillary | 60k | brief ready |
 | 23 | `kariotis-hall` | Kariotis Hall | w181027881 | 5 mapillary | 60k | brief ready |
 | 24 | `dockser-hall` | Dockser Hall (School of Law) | w181027879 | 9 mapillary | 60k | brief ready |
-| 25 | `cabot-center` | Cabot Physical Education Center | w29572600 | 15 mapillary | 60k | running |
+| 25 | `cabot-center` | Cabot Physical Education Center | w29572600 | 15 mapillary | 60k | FIX r1 (collage height/cream base, speckled NE panel, white rear wall+clerestory, door to match interior trigger, stray eave line) → auto-accept; 12 calls, 1.5k tris |
 | 26 | `barletta-natatorium` | Barletta Natatorium | w181029628 | 9 mapillary | 60k | brief ready |
 | 27 | `407-huntington` | 407 Huntington Avenue | w29615859 | 20 mapillary | 60k | brief ready |
 | 28 | `rubenstein-hall` | Rubenstein Hall | r64073 | 26 mapillary | 60k | brief ready |
@@ -76,3 +76,5 @@ Agents are spawned by main (region leads have no Agent tool); queue order = tabl
 - west-village-f r1 accepted: buff cast stone #cbbd9f (not salmon), massing/aerial match. Minor open: lawn glass too pale, stagger regularised.
 - west-village-c r1 reviewed (f6, f0, f5, quad-commons, aerial): massing/curve/tower good. C is red-brown banded brick, darker than A N/S wvBand salmon → keep private material. Fix list sent; auto-accept on fix.
 - 2026-12-18: knowles-center r2 + west-village-c r2 auto-accepted; A North switched to wvBand/wvSiding. Running: G, Cabot, Shillman, Ryder, Nightingale, Lake.
+- cabot-center r1 reviewed (f5_1, f5_3, f3_0, f0_0, aerial): steel+glass hall on cream base, massing good. Fix list sent; interior door trigger at (-16.0,21.8) vs exterior door at ~(-12.3,22.4) → move exterior door. Auto-accept on fix.
+- west-village-g r1 accepted (keeps private #cf987c, slightly more orange than wvBand). Nit: coursing faint.

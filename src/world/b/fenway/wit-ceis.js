@@ -162,7 +162,7 @@ export async function build(ctx) {
     }
     // name on the ground-floor glass of the Parker St box, near the entrance (2 lines, light letters)
     const E4 = EF([47.0, VJ], [47.0, VN]);
-    { const [u0, v0, u1, v1] = SIGN.name, w = 5.6, h = 0.62, x = 0.8, y = 3.25, d = 0.11;
+    { const [u0, v0, u1, v1] = SIGN.name, w = 5.6, h = 0.62, x = 0.8, y = 3.25, d = 0.3;
       B.quad('ceisSign', P3(E4, x, y, d), P3(E4, x + w, y, d), P3(E4, x + w, y + h, d), P3(E4, x, y + h, d), [u0, v0], [u1, v0], [u1, v1], [u0, v1], nrm(E4)); }
     // red / pale Wentworth banners standing just inside the glass (both ends of the Parker St storefront)
     const banner = (E, u, k) => { const [a, b, c, d] = SIGN[k], y0 = 0.2, y1 = 3.0, dd = -0.35;

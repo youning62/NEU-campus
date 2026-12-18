@@ -39,10 +39,10 @@ class Buf {
     const c00 = P(-1, -1, y0), c10 = P(1, -1, y0), c11 = P(1, 1, y0), c01 = P(-1, 1, y0);
     const t00 = P(-1, -1, y1), t10 = P(1, -1, y1), t11 = P(1, 1, y1), t01 = P(-1, 1, y1);
     this.quad(t00, t01, t11, t10, col); // top
-    this.quad(c00, c10, t10, t00, col); // side -b
-    this.quad(c11, c01, t01, t11, col); // side +b
-    this.quad(c01, c00, t00, t01, col); // end -a
-    this.quad(c10, c11, t11, t10, col); // end +a
+    this.quad(c10, c00, t00, t10, col); // side -b
+    this.quad(c01, c11, t11, t01, col); // side +b
+    this.quad(c00, c01, t01, t00, col); // end -a
+    this.quad(c11, c10, t10, t11, col); // end +a
     if (bottom) this.quad(c00, c01, c11, c10, col);
   }
   /** sweep a closed-bottom profile [[across, y], ...] (left to right) along segment p->q */
@@ -138,7 +138,15 @@ export async function build(ctx, S) {
       const perp = Math.abs((s.ex - ax) * abz - (s.ez - az) * abx) / Math.sqrt(L2);
       if (perp > 30) continue;
       const back = s.sw + (o.off ?? 0.25);
-      pts.push({ t, x: s.ex + ox * back, z: s.ez + oz * back });
+      let x = s.ex + ox * back, z = s.ez + oz * back;
+      // keep >= 0.6 m off a building face that the game's sidewalk runs into (pull toward the road, max 2.5 m)
+      const w = ctx.footprints.nearestWall(x, z, 3);
+      if (w) {
+        const sd = ctx.footprints.at(x, z) ? -w.dist : w.dist;
+        const shift = 0.6 - sd;
+        if (shift > 0) { if (shift > 2.5) continue; x -= ox * shift; z -= oz * shift; }
+      }
+      pts.push({ t, x, z });
     }
     pts.sort((p, q) => p.t - q.t);
     const out = [];

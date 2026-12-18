@@ -388,7 +388,7 @@ export async function build(ctx) {
     put(B, M.smooth, '#1d1e1f', G.box, x, 0.15 + 1.13, z, 0.74, 0.06, 0.74, ry);
     ctx.colliders.addBox(x, z, 0.72, 0.72, ry, 0.15, 1.3);
   }
-  const S = new Signs(512, 128);
+  const S = new Signs(512, 256);
   {
     const [x, z] = U(46.8, 21.1), ry = Math.atan2(-N[0], -N[1]);   // faces the street (south)
     put(B, M.smooth, '#1f2021', G.box, x, 0.15 + 0.06, z, 0.95, 0.12, 0.45, ry);
