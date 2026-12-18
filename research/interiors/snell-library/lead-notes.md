@@ -57,3 +57,5 @@ Specialists: check this file for answers to the REQUESTS at the top of your `<zo
 - **Tool (F3 request)**: `research/interiors/snell-library/tools/build-partial.mjs --glb=<dir>/partial.glb.js --out=<dir>/game [--only=...]` builds the game
   with your partial GLB without touching shared files. Use it for single-floor top-down game overlays.
 - Review posted: `review-f3.md` (NOT YET, 3 small fixes).
+- **F4**: `felt_mauve` (#9a5a72) added; `ceiling_lt` is now an alias of `wall` (20 materials). `baffle` declined. Wings stay excluded (3-storey wings: BPDA + Commons NW photo).
+  Review posted: `review-f4.md` (NOT YET, 2 re-shoots).

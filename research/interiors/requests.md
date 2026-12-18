@@ -79,3 +79,8 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
 12. (FYI, lane A) A full build (no `--only`) of lane-b/interiors (main merged at 2026-12-18) prints page errors from lane-A
     modules: `[campusSouth] ISEC/EXP TypeError: Cannot read properties of undefined (reading 'p')` and `[module campusNorth]`
     (same message). Lane-B builds with `--only=ground,buildings,<slug>` are clean. Reported by the Snell, Ell and Curry leads.
+
+4. (snell-library, lane A, optional verification, low priority) **F4 window size.** NEU photo `2023_10_4th-Floor-3` (library.northeastern.edu, reference only)
+   shows 4th-floor punched windows of about 1.3 × 1.3 m with the sill ≈ 0.9 m above the floor. The exterior's F4 row is 1.05 × 1.3 m at 14.8–16.1 (sill 1.4 m
+   above F4 at 13.4). The photo's facade is not identified, so please check against your facade references; no change is requested unless they agree.
+   Wing heights (BPDA 14.9–16.0) are confirmed by the Commons NW-facade photo (3-storey wing), so the interior does NOT request taller wings. Snell lead, 2026-12-18.

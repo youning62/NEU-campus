@@ -28,6 +28,7 @@ PALETTE = {
     'fab_teal':     ('#3f8d9b', 0.9, 0, None, 1.0),
     'sign':         ('#0e6b7f', 0.6, 0, '#0e6b7f', 1.0),  # NU Library teal wayfinding (same teal as the official maps)
     'steel':        ('#a9abae', 0.35, 0.6, None, 1.0),  # brushed steel: elevator doors, rails (VC request)
+    'felt_mauve':   ('#9a5a72', 0.95, 0, None, 1.0),  # pink/mauve felt back walls of the F4 group-study pods (photo Group-Study-Room-1)
     'plant':        ('#4d7a3c', 0.9, 0, None, 1.0),   # planter foliage (every 4th-floor photo); FU request
     'black':        ('#1d1e20', 0.6, 0.2, None, 1.0),  # screens, steel
 }
@@ -36,6 +37,7 @@ PALETTE = {
 ALIAS = {
     'wall_accent': 'fab_yellow',   # #d99a3a vs #e3a92e: indistinguishable in game light
     'black': 'frame',              # #1d1e20 vs #3b3e42: screens/steel read the same as dark frames
+    'ceiling_lt': 'wall',          # #d9d8d3 vs #e4e2dc: F1 acoustic ceiling reads the same as white walls
     'steel': 'fab_grey',           # #a9abae vs #aeb0b2: brushed steel reads as the same light grey under flat shading
 }
 
