@@ -61,3 +61,4 @@ compare-f3_0 (NE corner + annex), compare-f0_0 (Forsyth; legacy generic Barletta
   (400 KB). Objects: base_block_cream, walls_white_painted, trim_sills_coping, glazing, frames_bronze,
   wraps_collage_terrazzo, fascia_gables_annexroof, roof_hall, lamp_annex_door, roof_vents_units. The wraps
   texture is a packed 1024² JPEG.
+- Post-acceptance nit (2026-12-18): Huntington glass made more sky-reflective in Blender (glassLit day emissive #a7bed2 @ 0.42, roughness 0.12); compare-f5_3 re-shot. The collage is unchanged.

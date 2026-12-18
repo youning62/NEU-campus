@@ -116,7 +116,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | raytheon-amphitheater | core | a77e108894e6c4c35 | ACCEPTED |
 | symphony-plaza-west | east | af79d21b29b5490af | ACCEPTED |
 - POLISH later massart-tree-house: copper hue R:G +10% (more orange-red). Fenway lead: mfa-garage is running (aea9ca2916cb32413).
-| evans-way-tudbury | fenway | ae4a21edf16cbd863 | r1 fix (brick, garden) |
+| evans-way-tudbury | fenway | ae4a21edf16cbd863 | ACCEPTED r3 (Blender) |
 - core lead changed core _kit glass atlas (mix of reflections/dark interiors/blinds) 2026-12-17; affects all core buildings.
 - POLISH later isec: NE face still reads dark slate in shade vs light warm grey (#a9a6a0-ish) in f7 sun; blue ribbons too saturated (target ~#3c5f8a). f7b compare is a rooftop oblique, not the street pose.
 | west-village-f | westvillage | a38e892db35a62cdc | ACCEPTED |
@@ -131,7 +131,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | louis-prang-row | fenway | a89ec615c37aa5a56 | ACCEPTED (r2) |
 | st-cyprians-church | columbus | a29c62388832fa857 | running |
 | dana-research-center | core | a651c7389ce8120ee | ACCEPTED (r2) |
-| cabot-center | westvillage | a19d238bc1a8ecd41 | r1 fix (auto-accept) |
+| cabot-center | westvillage | a19d238bc1a8ecd41 | ACCEPTED (Blender) |
 - POLISH fens-gatehouses: GH1 barred windows ~30-40% too small (wider, heavy lintels right under eaves); rubble slightly warmer orange-brown.
 - POLISH annunciation-cathedral: corner tower stages read slightly low from NW oblique. Tip: raise AT1 (18.2 m) in tower block; already 21.6 m vs BPDA 20.1–20.9, so prefer leaving.
 | hastings-hall | east | aa996c526a896bd05 | running |
@@ -143,8 +143,8 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | ss-fences-railings | streetscape | afee7216fe6978169 | running |
 | ss-bus-stops | streetscape | ac1c6a96062cd20c9 | running |
 - streetscape lead: a2db5f8de06dab8e8
-| shillman-hall | westvillage | a932872040a5689ec | running |
-| huntington-270-280 | east | a409ad02144809205 | running |
+| shillman-hall | westvillage | a932872040a5689ec | ACCEPTED (Blender) |
+| huntington-270-280 | east | a409ad02144809205 | ACCEPTED (Blender) |
 | columbus-cunard-rowhouses | columbus | a7687fea1707a753a | running |
 | ryder-hall | westvillage | abae4051ba76f8a41 | running |
 | wit-ceis | fenway | aed5f2fdfbf5ac799 | running |
@@ -174,3 +174,4 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - DONE 2026-12-18 laneB requests: ell-hall vestibule removed (outline colliders, 3 door gaps open); snell-library party walls hidden and not colliders (upper parts kept); curry main|West Addition (u=0, v 10.6..41) and main|E1 colliders removed. .blends re-imported.
 - streetscape/POI TODO: red 'Northeastern University / Renaissance Park' pylon at the Tremont/Melnea corner (freestanding).
 - 20:58Z: 35 agents hit the 5h limit (~19:xx); all resumed after the 20:00Z reset; shot queue cleared.
+- TODO tools: .claude/skills/photo-to-model compare.py --slug shoots 1280x720; should be 960x540.

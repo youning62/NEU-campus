@@ -102,3 +102,5 @@ all others 0 → agents must relax `--max-dist/--max-oblique/--no-los` and use C
 - 2026-12-18 husky-statue r3: FIX (Blender) — continuous ruff behind jaw, gold only nose+muzzle ridge, broad ears set wide, wedge head with stop, keel chest + separate forelegs + tail, warmer bronze. Needs compare-husky-front/3q.
 - 2026-12-18 site-core item 5 (Egan corten stair): not yet delivered; re-requested in Blender (site-core-paths.blend).
 - 2026-12-18 NOTE: from now all geometry edits are in Blender (assets/blender/core/<slug>.blend), per research/dispatch/BLENDER_SWITCH.md.
+- 2026-12-18 husky-statue r4: FIX — ruff is a lion-mane disc (must hug neck ≤1.2× skull), head sunk/round (neck, wedge skull, projecting muzzle), paws not gold, slimmer separated forelegs; use local NGN refs in .agent only.
+- 2026-12-18 site-core item 5 (Egan stair surroundings; stair itself owned by columbus isec-bridge per main): FIX — larger rounded sett landing per ortho, drop lawn rects, extend garden south, re-shoot from photo pose. Noted to main: isec-bridge corten parapet renders as jagged shards.

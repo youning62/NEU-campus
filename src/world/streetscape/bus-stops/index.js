@@ -348,7 +348,7 @@ export async function build(ctx, S) {
   }
   if (parts.length) {
     const { map, emissiveMap } = makeAtlas(signs, strips);
-    const mat = new THREE.MeshStandardMaterial({ map, emissiveMap, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.55, metalness: 0.1, side: THREE.DoubleSide });
+    const mat = new THREE.MeshStandardMaterial({ name: 'busStopAtlas', map, emissiveMap, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.55, metalness: 0.1, side: THREE.DoubleSide });
     const g = mergeGeometries(parts.map((p) => { p = p.index ? p.toNonIndexed() : p; for (const k of Object.keys(p.attributes)) if (!['position', 'normal', 'uv'].includes(k)) p.deleteAttribute(k); return p; }));
     g.computeBoundingSphere();
     const mesh = new THREE.Mesh(g, mat); mesh.name = 'busStopSigns'; mesh.castShadow = false; mesh.receiveShadow = true;

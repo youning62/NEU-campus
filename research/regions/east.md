@@ -24,7 +24,7 @@ Status legend: `brief` = brief written, `queued` = sent to main, `running`, `rev
 | 4 | `nec-gainsborough-33` | building | `src/world/b/east/nec-gainsborough-33.js` | w29617064 |  | running | |
 | 5 | `nec-slpc` | building | `src/world/b/east/nec-slpc.js` | w818553218, w29870891 | BOS-8UAMS-10E6L-50H7T, BOS-GIZC8-X4G7X-Q151C | brief | |
 | 6 | `huntington-avenue-theatre` | building | `src/world/b/east/huntington-avenue-theatre.js` | w181035324, w181035325 | BOS-9RAC9-G86RH-OPXNE | DONE | |
-| 7 | `huntington-270-280` | building | `src/world/b/east/huntington-270-280.js` | w29650810 | BOS-IDM03-DZM1P-74XMW, BOS-V8FPV-7UK12-DFA55 | running | |
+| 7 | `huntington-270-280` | building | `src/world/b/east/huntington-270-280.js` | w29650810 | BOS-IDM03-DZM1P-74XMW, BOS-V8FPV-7UK12-DFA55 | DONE | |
 | 8 | `the-lyra` | building | `src/world/b/east/the-lyra.js` | w1390810270, w181035326 | BOS-B2VAJ-0TN5C-PRK2A, BOS-QM5JA-P2R60-VVOG7 | DONE | |
 | 9 | `symphony-plaza-west` | building | `src/world/b/east/symphony-plaza-west.js` | w181035322 | BOS-JN1C8-ZUUQQ-OLSTM | DONE | |
 | 9b | `mass-ave-352-374` | building | `src/world/b/east/mass-ave-352-374.js` | w212126722, r15662655, r15662656, r15662657 | BOS-1M27T-N7S6M-O9031, BOS-JLYTM-D5FA1-TGB3U | brief | |
@@ -124,3 +124,4 @@ gainsborough-garage, matthews-arena-site, st-botolph-east-row, albemarle-blackwo
 - Integration (13 modules incl. hastings-hall 9/13.8k, huntington-270-280 10/13.2k): clean, no sign-atlas warnings.
 - 271/Cohen seam DECIDED: fix huntington-263-289-north (raise the Huntington-front parapet to 9.4 m + Cohen cream band 7.75–9.4 at the NE end; roof deck stays 8.5 m per BPDA). Sent to main to launch.
 - symphony-plaza-east r2 (Blender GLB 1.53 MB): fix (wing too dark in GLB, possible sRGB issue flagged to main; pediment relief; add w181035479 to SPE replaces — removed from station-headhouses brief).
+- huntington-270-280 r1 ACCEPTED (Blender GLB 1.1 MB, 10/13.6k). Storefronts (Chase, Fenway Realty, property office) modelled in-building. NEC33 agent asked to check the legacy red-brick box at the alley.

@@ -28,7 +28,7 @@ Status legend: brief ready · dispatched · review · done (compare images revie
 | 11 | mfa-garage | MFA Garage (20 Museum Rd) | w29863834 | BOS-C61Z8-9BNT3-BPZIW | 23.4 | **done** (r1 accepted; 10 draws / 10.0k; nit: brick slightly red/dark) |
 | 12 | smfa | SMFA at Tufts, 230 The Fenway (+ Van Alan Clark library) | w29650850 | BOS-MLCJS-3WZ0V-XP0M2 | 19.0 | **done** r1 (11 calls, 15.5k) |
 | 13 | gardner-museum | Isabella Stewart Gardner Museum (palace + Piano wing) | w29650851 | BOS-G4BFZ-…, BOS-IAPA9-…, BOS-1SRE1-…, BOS-5EXLX-… | 26.0 | dispatched |
-| 14 | evans-way-tudbury | MassArt Evans Way / Tudbury residence | w29614453 | BOS-AK5EP-QBLTA-65THE | 23.7 | review → fix #1 sent (brick tone, Huntington-end garden); r1 = 12 draws / 26.4k; owner = Wentworth |
+| 14 | evans-way-tudbury | MassArt Evans Way / Tudbury residence | w29614453 | BOS-AK5EP-QBLTA-65THE | 23.7 | **done** r3 (Blender GLB 1.04 MB, 12 objects, 39.6k); owner = Wentworth |
 | 15 | louis-prang-row | 64 Louis Prang St, 7 Vancouver St, dorm w29650869 | w29616550, w29947325, w29650869 | BOS-DC0JW-…, BOS-D9Y8C-… | 14–17 | **done** r2 (7 calls, 35.4k) |
 
 ## Priority C — Wentworth south of Huntington (Parker / Ward / Ruggles side)
@@ -82,3 +82,4 @@ See `PALETTE` in `src/world/b/fenway/_kit/index.js`.
 - engine-37 accepted r1 (10 calls, 5.1k). Nits: cast stone slightly white; 3rd door text inferred; apron sidewalk lip → streetscape.
 - 2026-12-18: Blender switch. Geometry source is now assets/blender/fenway/<slug>.blend → assets/glb/fenway/<slug>.glb. Briefs and _common.md updated. Resumed: evans-way-tudbury (r1 fixes), gardner-museum, wit-ceis, wit-beatty.
 - evans-way-tudbury r2 (Blender GLB 1.09 MB, 39.6k): fix #2 sent. Brick still red/light; juniper teal too light; black mulch. Garden layout OK.
+- evans-way-tudbury accepted r3. Nits: shaded M darker than ref (game shade light); M cream trim strong; flat foliage; light curbs; no street trees.

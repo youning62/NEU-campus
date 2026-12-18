@@ -35,7 +35,7 @@ west wing (x −110…−102, z 247.5–262.4) with an L-shaped unit. Three roun
 
 ## Blender work (2026-12-18)
 The building was imported from the JS build. The box/cylinder colonnade was replaced by profiled precast columns (a lathe profile with
-plinth, torus base, echinus capital and a Bevel modifier), as linked duplicates (`shillman_colonnade`). Objects were renamed `shillman_*`.
+plinth, torus base, echinus capital and a Bevel modifier), modelled once and placed as linked duplicates, then joined into one object, `shillman_colonnade`, to keep it to one draw call. Objects were renamed `shillman_*`. GLB: 11 mesh objects / 10 materials, 18.7k tris, 434 KB.
 
 ## Open / unverified
 The yard faces have no photos (inferred). The pane rows are an estimate from Commons 03/05. Column count per bay was not verified (trees). Dunkin' signage is left to `westvillage-campus-shops`.

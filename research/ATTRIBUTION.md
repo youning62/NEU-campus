@@ -2568,3 +2568,8 @@ Research references only (nothing embedded in the game):
 - Mapillary image 796116287702419 (2017) — https://www.mapillary.com/app/?pKey=796116287702419 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses Cunard St fronts
 - Mapillary image 458620638757276 (2017) — https://www.mapillary.com/app/?pKey=458620638757276 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses Cunard St fronts
 - Mapillary image 867737067290802 (2017) — https://www.mapillary.com/app/?pKey=867737067290802 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses Cunard St fronts
+- wit-beatty (Beatty Hall, Wentworth): Wikimedia Commons "File:Drone Photos Fall 2023-42.jpg" by Redsox82, CC BY-SA 4.0 — reference for the north (quad) facade and Flanagan Campus Center pavilion
+- wit-beatty: Wikimedia Commons "File:Wentworth's Quad.jpg" by Meagan Bronson, CC BY-SA 4.0 — reference (north facade NE corner, pavilion lettering)
+- wit-beatty: Wikimedia Commons "File:Wentworth Institute's Quad.jpg" by Martina10, CC BY-SA 4.0 — reference (context)
+- wit-beatty: Wikimedia Commons "File:Wentworth's Douglas D. Schumann Library & Learning Commons.jpg" by Martina10, CC BY-SA 4.0 — reference (interior/fenestration)
+- wit-beatty: BPDA 3D Smart Model BOS-UP94R-DJUUZ-PMGUP (PDDL) — massing, heights, rooftop units

@@ -60,3 +60,4 @@ shaded panos (#5e4445). Cream from sunlit SW panos (near white) toned down.
 roof_mech_units, glazing, glazing_lit); NW low-wing awning replaced by the real flat slanted awning with a blue fascia (f1 refs).
 Export `assets/glb/columbus/renaissance-park.glb`. JS keeps colliders, label and the `?noglb` fallback.
 Compare poses (GPS-corrected): f3 `110.3,2.3,517.6,35.3,19`, f1 `60.5,2.3,436.3,218.5,25`, f2 `34.4,2.3,500.7,304.2,19.4`, f0 (phone) stored pose.
+**Brick polish (accepted build):** brick colour baked into the brick texture in the .blend (albedo #cd7560 for the bricks, light mortar #d2ccc2, colour factor white), so the sunlit render reads about #ab7264 against the #b07262 target. Material renamed `wall|#b07262|brick`.
