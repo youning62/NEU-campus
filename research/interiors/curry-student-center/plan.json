@@ -1,41 +1,114 @@
 {
- "_doc": "Curry Student Center ground floor, traced in PLAN coordinates = the exterior module's local frame (u east-north-east along the south facade from the SW corner, v north-north-west), metres. georef.py maps (u,v) -> world. Every entry has 'src' (where the number comes from) and 'conf' (verified | exterior | osm | venue-text | photo | provisional). PROVISIONAL entries are placeholders until the official venue packets (Indoor_Quad_Packet.pdf etc., blocked host bpb-us-e1.wpmucdn.com) are traced; zone scripts must read geometry from here, never hard-code it, so the lead can move things by editing this file only.",
- "version": 1,
+ "_doc": "Curry Student Center interior plan r2, PLAN coordinates (u ENE along the south facade from the SW corner, v NNW), metres. Traced from the official event-venue packets (see research/interiors/curry-student-center/trace.py, brief.md section 2); regenerate with python3 -I research/interiors/curry-student-center/trace.py. Rects are [u0, u1, v0, v1]. conf: plan (traced from QP/WP) | exterior | osm | photo | inferred (lead decision, no direct source) | provisional.",
+ "version": 2,
+ "fit": {
+  "QP": {
+   "params_a_b_tx_ty": [
+    -0.000444,
+    -0.049528,
+    38.081029,
+    59.356386
+   ],
+   "px_per_m": 20.19,
+   "rot_deg": -90.51,
+   "residuals_m": [
+    0.6,
+    0.45,
+    0.32,
+    0.5,
+    0.24,
+    0.49
+   ],
+   "rms_m": 0.45
+  },
+  "WP": {
+   "params_a_b_tx_ty": [
+    0.000433,
+    -0.027477,
+    33.480849,
+    57.101358
+   ],
+   "px_per_m": 36.39,
+   "rot_deg": -89.1,
+   "residuals_m": [
+    0.06,
+    0.34,
+    0.3,
+    0.23
+   ],
+   "rms_m": 0.26
+  }
+ },
  "levels": {
   "grade": {
    "y": 0.0,
-   "src": "ARCHITECTURE.md ground",
+   "src": "game ground",
    "conf": "verified"
   },
   "sill": {
    "y": 0.15,
-   "src": "exterior G (door thresholds S, SW, W addition, NW canopy)",
+   "src": "exterior door thresholds (canopy, SW, S, West Addition)",
+   "conf": "exterior"
+  },
+  "court": {
+   "y": 0.6,
+   "src": "exterior NW court landing L1",
    "conf": "exterior"
   },
   "upper": {
-   "y": 0.6,
-   "src": "exterior NW court landing L1 = G + 0.45; Indoor Quad 'Upper Level' (venue text)",
-   "conf": "provisional"
+   "y": 1.05,
+   "src": "QP: Quad upper level = entrance level; canopy entry (sill) -> 6-tread wide stair up; pit stair 7-8 risers down. Engine floor >= 0 forces pit 0.0, so upper = 7 x 0.15",
+   "conf": "plan"
   },
   "pit": {
    "y": 0.0,
-   "src": "Indoor Quad 'Pit' (venue text); depth provisional (engine walkable floor cannot go below y=0)",
-   "conf": "provisional"
+   "src": "QP: pit floor (straight stair 8 treads, bleachers); engine walkable cannot go below 0",
+   "conf": "plan"
+  },
+  "wa_low": {
+   "y": 0.15,
+   "src": "WP bottom tier = exterior glass sill",
+   "conf": "plan"
+  },
+  "wa_mid": {
+   "y": 0.6,
+   "src": "WP middle tier, 3 risers above the bottom tier",
+   "conf": "plan"
   },
   "ceiling": {
-   "y": 4.0,
-   "src": "exterior ground-floor windows 1.0-3.3, 2nd-floor windows 5.0-7.4",
+   "y": 4.2,
+   "src": "flat ceilings outside the atrium (exterior 2nd-floor windows 5.0-7.4 -> floor 2 ~4.6)",
    "conf": "exterior"
   },
   "floor1": {
    "y": 4.3,
-   "src": "exterior W addition slab band 3.6-4.3 (mezzanine)",
+   "src": "WA mezzanine = exterior slab band top 4.3",
    "conf": "exterior"
   },
   "wa_ceiling": {
    "y": 7.0,
-   "src": "exterior W addition upper glass top 6.8, deck 7.4",
+   "src": "exterior WA upper glass top 6.8, deck 7.4",
    "conf": "exterior"
+  },
+  "f2": {
+   "y": 4.6,
+   "src": "atrium balcony level 2 (Ballroom floor)",
+   "conf": "provisional"
+  },
+  "f3": {
+   "y": 8.6,
+   "src": "atrium balcony level 3 (exterior window strips 9.0-15.6, spandrel 12.3)",
+   "conf": "provisional"
+  },
+  "f4": {
+   "y": 12.5,
+   "src": "atrium balcony level 4",
+   "conf": "provisional"
+  },
+  "skylight": {
+   "y": 16.6,
+   "src": "atrium skylight under the central high roof (main roof 16.7, high box 21.0)",
+   "conf": "provisional"
   }
  },
  "shell": {
@@ -171,13 +244,13 @@
     57.1
    ]
   ],
-  "walk_rects_doc": "plan rects [u0,u1,v0,v1] tiling the inset main outline at level upper (WALK_ helpers must be rectangles: the runtime uses oriented bboxes)"
+  "walk_rects_doc": "rects tiling the inset main outline (zone shell cuts the pit, atrium void, entry hall, vestibules out of them)"
  },
  "doors": [
   {
    "id": "south",
    "label": "South entrance (Snell Quad)",
-   "zh": "\u5357\u95e8\uff08\u65af\u5185\u5c14\u5e7f\u573a\uff09",
+   "zh": "南门（斯内尔广场）",
    "u": 25.4,
    "v": 0.0,
    "n": [
@@ -193,7 +266,7 @@
   {
    "id": "southwest",
    "label": "Southwest entrance",
-   "zh": "\u897f\u5357\u95e8",
+   "zh": "西南门",
    "u": 0.0,
    "v": 6.0,
    "n": [
@@ -209,7 +282,7 @@
   {
    "id": "west_addition",
    "label": "West Addition entrance",
-   "zh": "\u897f\u7ffc\u5165\u53e3",
+   "zh": "西翼入口",
    "u": -11.5,
    "v": 27.6,
    "n": [
@@ -220,12 +293,13 @@
    "h": 2.4,
    "y": 0.15,
    "src": "exterior glassWall door s = 13.4 from N end (v 41 - 13.4)",
-   "conf": "exterior"
+   "conf": "exterior",
+   "note": "WP shows the West Addition doors on the bump END faces (u ~ -8.4 at v 41 and v 16.6), not in the west face; the exterior has one door pair in the west face at v 27.6 (kept, request to lane A)"
   },
   {
    "id": "nw_court",
    "label": "Northwest court entrance",
-   "zh": "\u897f\u5317\u5ead\u9662\u5165\u53e3",
+   "zh": "西北庭院入口",
    "u": 5.84,
    "v": 42.9,
    "n": [
@@ -242,7 +316,7 @@
   {
    "id": "nw_canopy",
    "label": "Main entrance (Curry canopy)",
-   "zh": "\u4e3b\u5165\u53e3\uff08\u7ea2\u8272\u96e8\u68da\uff09",
+   "zh": "主入口（红色雨棚）",
    "u": 2.3,
    "v": 52.0,
    "n": [
@@ -259,24 +333,182 @@
  ],
  "rooms": [
   {
-   "id": "lobby_s",
-   "name": "South lobby / corridor",
+   "id": "pit",
+   "name": "Indoor Quad pit (lower floor)",
    "rect": [
-    0.3,
-    30.0,
-    0.3,
-    9.0
+    16.05,
+    29.08,
+    10.62,
+    38.98
    ],
-   "floor": "upper",
-   "src": "connects S and SW doors (exterior)",
-   "conf": "provisional"
+   "poly": [
+    [
+     29.08,
+     38.98
+    ],
+    [
+     28.83,
+     10.5
+    ],
+    [
+     18.28,
+     10.6
+    ],
+    [
+     18.36,
+     19.41
+    ],
+    [
+     16.13,
+     19.43
+    ],
+    [
+     16.3,
+     39.09
+    ]
+   ],
+   "floor": "pit",
+   "src": "QP pit walls x413/988, y178; pit edge where the bleachers start y436 (dotted); 25 fair tables",
+   "conf": "plan"
   },
   {
-   "id": "starbucks",
-   "name": "Starbucks",
+   "id": "bleachers",
+   "name": "Pit bleachers (wooden tiered seating)",
    "rect": [
-    30.0,
-    44.0,
+    12.51,
+    16.3,
+    19.46,
+    39.09
+   ],
+   "floor": "pit",
+   "top": "upper",
+   "rise_dir": [
+    -1,
+    0
+   ],
+   "src": "QP dotted tier lines y436..509 between the pit floor and the upper-level rail; photos neu_m041v018x, curry-sabo (wood, ~5-6 tiers)",
+   "conf": "plan"
+  },
+  {
+   "id": "kiosk",
+   "name": "TV kiosk block (2-screen console facing the pit)",
+   "rect": [
+    13.82,
+    18.36,
+    10.64,
+    19.41
+   ],
+   "floor": "upper",
+   "src": "QP solid edge y391 + dotted inner rectangles; photo neu_m041v018x (wood console, 2 screens, at the foot of the bleachers)",
+   "conf": "plan"
+  },
+  {
+   "id": "atrium",
+   "name": "Atrium void over the pit (skylit, balconies on floors 2-4)",
+   "rect": [
+    11.64,
+    29.08,
+    10.66,
+    38.98
+   ],
+   "floor": "pit",
+   "top": "skylight",
+   "src": "packet text \"high ceiling with natural light\"; photos curry-sabo + neu_m041v018x; BPDA central high box u 9.5-37.8",
+   "conf": "plan"
+  },
+  {
+   "id": "quad",
+   "name": "Indoor Quad upper level (west strip = West Addition top tier)",
+   "rect": [
+    0.3,
+    12.6,
+    0.3,
+    40.7
+   ],
+   "floor": "upper",
+   "src": "QP area between the old west wall (y757) and the pit-edge rail (y525); 21 four-tops + 10 window tables",
+   "conf": "plan"
+  },
+  {
+   "id": "lounge_n",
+   "name": "North lounge (red couches) above the canopy entry",
+   "rect": [
+    7.3,
+    26.6,
+    39.3,
+    57.1
+   ],
+   "floor": "upper",
+   "src": "QP x45..413, y227..610 (red sofas, dark seats); curved balustrade toward the entry hall",
+   "conf": "plan"
+  },
+  {
+   "id": "corridor_e",
+   "name": "Corridor to the east wing (2 double doors at its end)",
+   "rect": [
+    26.67,
+    35.59,
+    40.74,
+    46.75
+   ],
+   "floor": "upper",
+   "src": "QP top-left protrusion with 2 double doors at y48",
+   "conf": "plan"
+  },
+  {
+   "id": "lobby_s",
+   "name": "South strip (between the pit and the south facade)",
+   "rect": [
+    0.3,
+    29.3,
+    0.3,
+    10.5
+   ],
+   "floor": "upper",
+   "src": "QP x988..1207, y190..757 (red couches, booth); QP glazed line at v~4.6 vs exterior facade v 0 (exterior kept)",
+   "conf": "plan"
+  },
+  {
+   "id": "entry_hall",
+   "name": "Canopy entry hall (at the door sill)",
+   "rect": [
+    2.6,
+    9.6,
+    48.6,
+    56.9
+   ],
+   "floor": "sill",
+   "src": "QP recess x75..178, y610..730 behind the canopy door + wide stair; shifted/clipped to the exterior (court u 0-7, v 41-46 is outside)",
+   "conf": "plan"
+  },
+  {
+   "id": "foodcourt",
+   "name": "Food court (counters face east, kitchens back onto the pit wall)",
+   "rect": [
+    29.6,
+    50.1,
+    10.5,
+    46.2
+   ],
+   "floor": "upper",
+   "front_u": 35.2,
+   "facing": [
+    1,
+    0
+   ],
+   "kitchen_u": [
+    29.6,
+    35.2
+   ],
+   "src": "INFERRED: QP shows a solid pit east wall (u 29.3) with TVs, a door at its S end and a corridor to the E wing at its N end; counters/kitchens are outside the venue drawings. OSM vendor v-order kept; OSM u (18-23) falls inside the pit and is rejected. Photos 011 (corridor along counters), 015 (seating, big windows = east facade)",
+   "conf": "inferred"
+  },
+  {
+   "id": "starbucks_afterhours",
+   "name": "Starbucks + afterHOURS (one room)",
+   "rect": [
+    29.6,
+    50.1,
     0.3,
     10.5
    ],
@@ -285,108 +517,68 @@
     38.1,
     7.1
    ],
-   "src": "OSM POI Starbucks (360 Huntington)",
+   "src": "OSM POI Starbucks; Afterhours packet: \"Afterhours shares the room with Starbucks\", ground floor, 276 clear floor; photo afterHOURS.jpg (curved wood counter, ramp)",
    "conf": "osm"
   },
   {
-   "id": "quad",
-   "name": "Indoor Quad (upper level seating)",
+   "id": "market",
+   "name": "the Market",
    "rect": [
-    0.3,
-    19.0,
-    9.0,
-    40.7
+    36.5,
+    44.0,
+    46.4,
+    52.5
    ],
    "floor": "upper",
-   "src": "venue text: Upper Level 140 seats + Pit 90 seats; west of the OSM vendor row",
-   "conf": "provisional"
-  },
-  {
-   "id": "pit",
-   "name": "Indoor Quad pit",
-   "rect": [
-    4.0,
-    15.5,
-    15.0,
-    35.0
+   "poi": [
+    18.1,
+    48.4
    ],
-   "floor": "pit",
-   "src": "venue text 'Pit' (90 existing seats, 3 wall TVs)",
-   "conf": "provisional"
-  },
-  {
-   "id": "foodcourt",
-   "name": "Food court counters + kitchens",
-   "rect": [
-    19.0,
-    26.5,
-    12.0,
-    52.0
-   ],
-   "floor": "upper",
-   "front_u": 19.0,
-   "facing": [
-    -1,
-    0
-   ],
-   "src": "OSM vendor nodes at u 18.1-22.7, v 16.2-48.4",
-   "conf": "osm"
-  },
-  {
-   "id": "lobby_n",
-   "name": "North lobby (NW entrances, main stair)",
-   "rect": [
-    7.3,
-    19.0,
-    40.7,
-    57.1
-   ],
-   "floor": "upper",
-   "src": "behind NW court + canopy entrances (exterior)",
-   "conf": "provisional"
+   "src": "OSM POI (v 48.4); placed east of the corridor, toward the Crossroads exit",
+   "conf": "inferred"
   },
   {
    "id": "crossroads",
    "name": "Campus Crossroads corridor (to Ell Hall / bookstore)",
    "rect": [
-    26.5,
+    30.5,
     36.5,
-    46.0,
-    57.6
+    46.4,
+    57.4
    ],
    "floor": "upper",
-   "src": "venue text 'Campus Crossroads, ground floor by Bookstore'; OSM indoor footway (34.3,52.8)->(34.2,59.1)",
+   "src": "OSM indoor footway (34.3,52.8)->(34.2,59.1); venue text",
    "conf": "osm"
-  },
-  {
-   "id": "afterhours",
-   "name": "afterHOURS (closed, sign only)",
-   "rect": [
-    30.0,
-    50.1,
-    12.0,
-    30.0
-   ],
-   "floor": "upper",
-   "src": "venue text: afterHOURS is on the ground floor, clear room 276; position provisional",
-   "conf": "provisional"
   },
   {
    "id": "boh",
    "name": "Back of house (closed)",
    "rect": [
-    26.5,
+    44.0,
     50.1,
-    30.0,
-    46.2
+    46.4,
+    57.1
    ],
    "floor": "upper",
-   "src": "remaining east block, loading annex east",
-   "conf": "provisional"
+   "src": "remaining NE block",
+   "conf": "inferred"
   },
   {
-   "id": "wa_ground",
-   "name": "West Addition ground floor",
+   "id": "wa_low",
+   "name": "West Addition bottom tier (glass bump)",
+   "rect": [
+    -11.2,
+    -3.6,
+    16.9,
+    40.7
+   ],
+   "floor": "wa_low",
+   "src": "WP bump x560..1445, tier edge double line y1330..1355 -> u -3.3..-3.9; 25'x80' (packet)",
+   "conf": "plan"
+  },
+  {
+   "id": "wa_mid",
+   "name": "West Addition middle tier",
    "poly": [
     [
      -4.1,
@@ -401,36 +593,782 @@
      40.7
     ],
     [
+     -3.6,
+     40.7
+    ],
+    [
+     -3.6,
+     16.9
+    ],
+    [
+     -4.1,
+     16.9
+    ]
+   ],
+   "floor": "wa_mid",
+   "src": "WP middle tier; bounded at the old wall u 0 by the exterior collider (WP puts its east wall at u 2.9-4.7: 2.7 m QP/WP disagreement)",
+   "conf": "plan"
+  },
+  {
+   "id": "wa_mezz",
+   "name": "West Addition mezzanine (loft)",
+   "poly": [
+    [
      -11.2,
+     16.9
+    ],
+    [
+     -3.0,
+     16.9
+    ],
+    [
+     -3.0,
+     38.4
+    ],
+    [
+     -0.3,
+     38.4
+    ],
+    [
+     -0.3,
      40.7
     ],
     [
      -11.2,
-     16.9
-    ],
-    [
-     -4.2,
-     16.9
+     40.7
     ]
    ],
-   "floor": "sill",
-   "src": "exterior PAVP inset 0.3",
-   "conf": "exterior"
+   "floor": "floor1",
+   "src": "WM 65'x40' loft; slab = exterior slab band 3.6-4.3 (all bump faces); open edge u -3.0 with glass balustrade (photo West_Addition_Curry.png)",
+   "conf": "plan"
+  }
+ ],
+ "edges": [
+  {
+   "id": "pit_wall_n",
+   "a": [
+    29.08,
+    38.98
+   ],
+   "b": [
+    21.5,
+    39.05
+   ],
+   "kind": "wall",
+   "h_from": "pit",
+   "h_to": "ceiling",
+   "src": "QP",
+   "conf": "plan"
   },
   {
-   "id": "wa_mezz",
-   "name": "West Addition mezzanine",
+   "id": "pit_wall_e",
+   "a": [
+    29.08,
+    38.98
+   ],
+   "b": [
+    28.83,
+    10.5
+   ],
+   "kind": "wall",
+   "h_from": "pit",
+   "h_to": "ceiling",
+   "note": "east wall of the pit, 3 TVs, door at its south end (tv_v, door_v)",
+   "tv_v": [
+    33.19,
+    27.49,
+    21.69
+   ],
+   "door_v": 11.44,
+   "src": "QP (TV rectangles on the wall; packet: 3 TVs, wall plates below them)",
+   "conf": "plan"
+  },
+  {
+   "id": "pit_wall_s",
+   "a": [
+    28.83,
+    10.5
+   ],
+   "b": [
+    13.82,
+    10.64
+   ],
+   "kind": "wall",
+   "h_from": "pit",
+   "h_to": "ceiling",
+   "src": "QP",
+   "conf": "plan"
+  },
+  {
+   "id": "pit_rail",
+   "a": [
+    12.3,
+    40.52
+   ],
+   "b": [
+    12.04,
+    10.65
+   ],
+   "kind": "rail_counter",
+   "gap_v": [
+    27.31,
+    29.64
+   ],
+   "note": "upper-level edge: counter rail with bar stools facing the pit, opening at the straight stair",
+   "src": "QP double line y509..525 + stools",
+   "conf": "plan"
+  },
+  {
+   "id": "curved_balustrade",
+   "pts": [
+    [
+     7.29,
+     55.67
+    ],
+    [
+     7.07,
+     53.69
+    ],
+    [
+     7.4,
+     51.71
+    ],
+    [
+     8.28,
+     49.72
+    ],
+    [
+     8.91,
+     48.32
+    ]
+   ],
+   "kind": "balustrade",
+   "note": "curved solid balustrade/bench between the north lounge (upper) and the entry hall (sill); 0.8 m wide",
+   "src": "QP",
+   "conf": "plan"
+  }
+ ],
+ "stairs": [
+  {
+   "id": "pit_stair",
    "rect": [
-    -5.0,
-    -0.3,
+    12.58,
+    16.22,
+    27.54,
+    29.83
+   ],
+   "rise_dir": [
+    -1,
+    0
+   ],
+   "y0": "pit",
+   "y1": "upper",
+   "treads": 7,
+   "src": "QP straight stair, 8 tread lines",
+   "conf": "plan"
+  },
+  {
+   "id": "curved_stair",
+   "rect": [
+    18.35,
+    21.52,
+    35.11,
+    40.29
+   ],
+   "rise_dir": [
+    0,
+    1
+   ],
+   "y0": "pit",
+   "y1": "upper",
+   "curved": true,
+   "src": "QP curved stair at the pit NW corner (~10 treads, drawn as an arc)",
+   "conf": "plan"
+  },
+  {
+   "id": "entry_stair",
+   "rect": [
+    7.3,
+    9.6,
+    46.3,
+    48.6
+   ],
+   "rise_dir": [
+    0,
+    -1
+   ],
+   "y0": "sill",
+   "y1": "upper",
+   "width_plan": 6.2,
+   "src": "QP wide stair (3 lanes, 2 handrails) x178..225, y603..727 between the canopy entry and the Quad strip; narrowed and moved into u >= 7.3 because the exterior keeps u 0-7, v 41-46 as an open court",
+   "conf": "plan"
+  },
+  {
+   "id": "sw_steps",
+   "rect": [
+    1.6,
+    4.4,
+    4.5,
+    7.5
+   ],
+   "rise_dir": [
+    1,
+    0
+   ],
+   "y0": "sill",
+   "y1": "upper",
+   "src": "exterior SW door at sill (landing u 0.3-1.6 at sill, in-point there); QP draws no stair here",
+   "conf": "inferred"
+  },
+  {
+   "id": "s_steps",
+   "rect": [
+    23.9,
+    26.9,
+    1.6,
+    4.6
+   ],
+   "rise_dir": [
+    0,
+    1
+   ],
+   "y0": "sill",
+   "y1": "upper",
+   "src": "exterior S door at sill",
+   "conf": "inferred"
+  },
+  {
+   "id": "court_steps",
+   "rect": [
+    8.6,
+    9.65,
+    41.4,
+    44.4
+   ],
+   "rise_dir": [
+    1,
+    0
+   ],
+   "y0": "court",
+   "y1": "upper",
+   "src": "exterior NW court landing 0.6",
+   "conf": "inferred"
+  },
+  {
+   "id": "wa_tier_steps",
+   "rect": [
+    -3.9,
+    -3.3,
     16.9,
     40.7
    ],
-   "floor": "floor1",
-   "src": "venue text 'first floor and Mezzanine', Mezz lecture 120 (~113 m2); exterior slab band 3.6-4.3",
+   "rise_dir": [
+    1,
+    0
+   ],
+   "y0": "wa_low",
+   "y1": "wa_mid",
+   "src": "WP tier edge double line",
+   "conf": "plan"
+  },
+  {
+   "id": "wa_stair",
+   "rect": [
+    -2.6,
+    -1.0,
+    29.0,
+    38.4
+   ],
+   "rise_dir": [
+    0,
+    1
+   ],
+   "y0": "wa_mid",
+   "y1": "floor1",
+   "src": "photo West_Addition_Curry.png (glass stair, green-lit glass treads, to the mezzanine); WM shows the stairs at its N end",
+   "conf": "photo"
+  }
+ ],
+ "elevators": [
+  {
+   "id": "elev_atrium",
+   "rect": [
+    13.98,
+    17.0,
+    12.17,
+    16.95
+   ],
+   "glass": true,
+   "src": "QP dotted (glass) box inside the kiosk block; photo neu_m041v018x glass elevator; BPDA penthouse u 12.5-17.4",
    "conf": "provisional"
   }
  ],
+ "furniture": {
+  "pit_tables_4top": [
+   [
+    26.5,
+    38.31
+   ],
+   [
+    26.47,
+    35.34
+   ],
+   [
+    26.45,
+    32.47
+   ],
+   [
+    26.42,
+    29.54
+   ],
+   [
+    26.4,
+    26.57
+   ],
+   [
+    26.37,
+    23.6
+   ],
+   [
+    26.34,
+    20.63
+   ],
+   [
+    26.32,
+    17.71
+   ],
+   [
+    24.27,
+    38.33
+   ],
+   [
+    24.24,
+    35.36
+   ],
+   [
+    24.22,
+    32.49
+   ],
+   [
+    24.19,
+    29.56
+   ],
+   [
+    24.17,
+    26.59
+   ],
+   [
+    24.14,
+    23.62
+   ],
+   [
+    24.11,
+    20.65
+   ],
+   [
+    24.09,
+    17.73
+   ],
+   [
+    28.68,
+    38.29
+   ],
+   [
+    28.65,
+    35.32
+   ],
+   [
+    28.63,
+    32.45
+   ],
+   [
+    28.6,
+    29.52
+   ],
+   [
+    28.57,
+    26.55
+   ],
+   [
+    28.55,
+    23.58
+   ],
+   [
+    28.52,
+    20.61
+   ],
+   [
+    28.49,
+    17.69
+   ],
+   [
+    21.91,
+    34.24
+   ],
+   [
+    21.87,
+    30.48
+   ],
+   [
+    21.85,
+    27.65
+   ],
+   [
+    22.0,
+    22.2
+   ],
+   [
+    21.97,
+    18.98
+   ],
+   [
+    27.87,
+    14.62
+   ],
+   [
+    25.64,
+    14.64
+   ],
+   [
+    23.32,
+    14.51
+   ]
+  ],
+  "upper_tables_4top": [
+   [
+    9.25,
+    36.68
+   ],
+   [
+    9.22,
+    33.21
+   ],
+   [
+    9.19,
+    29.8
+   ],
+   [
+    9.16,
+    26.53
+   ],
+   [
+    9.13,
+    23.56
+   ],
+   [
+    9.1,
+    20.49
+   ],
+   [
+    9.08,
+    17.56
+   ],
+   [
+    6.97,
+    36.7
+   ],
+   [
+    6.94,
+    33.23
+   ],
+   [
+    6.91,
+    29.82
+   ],
+   [
+    6.88,
+    26.55
+   ],
+   [
+    6.85,
+    23.58
+   ],
+   [
+    6.83,
+    20.51
+   ],
+   [
+    6.8,
+    17.58
+   ],
+   [
+    4.79,
+    36.72
+   ],
+   [
+    4.76,
+    33.25
+   ],
+   [
+    4.73,
+    29.84
+   ],
+   [
+    4.7,
+    26.57
+   ],
+   [
+    4.67,
+    23.6
+   ],
+   [
+    4.65,
+    20.53
+   ],
+   [
+    4.62,
+    17.6
+   ]
+  ],
+  "window_tables_2top": [
+   [
+    1.01,
+    45.47
+   ],
+   [
+    0.98,
+    42.5
+   ],
+   [
+    0.94,
+    38.04
+   ],
+   [
+    0.91,
+    34.92
+   ],
+   [
+    0.87,
+    30.27
+   ],
+   [
+    0.84,
+    27.15
+   ],
+   [
+    0.8,
+    22.24
+   ],
+   [
+    0.77,
+    19.62
+   ],
+   [
+    0.74,
+    15.66
+   ]
+  ],
+  "red_sofa_groups": [
+   [
+    23.54,
+    26.92,
+    39.18,
+    40.78
+   ],
+   [
+    23.25,
+    26.65,
+    7.38,
+    10.42
+   ],
+   [
+    4.68,
+    7.93,
+    8.14,
+    11.09
+   ],
+   [
+    4.65,
+    7.89,
+    4.87,
+    6.73
+   ],
+   [
+    17.55,
+    19.61,
+    50.87,
+    54.32
+   ],
+   [
+    17.52,
+    20.91,
+    47.9,
+    49.8
+   ],
+   [
+    12.5,
+    14.51,
+    50.92,
+    54.37
+   ],
+   [
+    12.47,
+    15.95,
+    47.95,
+    49.85
+   ],
+   [
+    8.32,
+    10.9,
+    54.77,
+    55.64
+   ]
+  ],
+  "dark_seat_rows": [
+   [
+    13.37,
+    20.81,
+    54.72,
+    55.55
+   ],
+   [
+    21.16,
+    22.04,
+    50.84,
+    54.3
+   ],
+   [
+    12.65,
+    13.62,
+    50.92,
+    54.37
+   ],
+   [
+    7.77,
+    9.06,
+    48.33,
+    54.42
+   ]
+  ],
+  "booth_room": [
+   4.96,
+   8.46,
+   11.76,
+   15.19
+  ],
+  "columns_sq": [
+   [
+    28.01,
+    40.77
+   ],
+   [
+    22.91,
+    40.82
+   ],
+   [
+    27.72,
+    8.68
+   ],
+   [
+    22.62,
+    8.72
+   ],
+   [
+    21.35,
+    55.3
+   ],
+   [
+    21.28,
+    47.67
+   ],
+   [
+    21.22,
+    39.97
+   ],
+   [
+    21.15,
+    32.39
+   ],
+   [
+    21.08,
+    24.81
+   ],
+   [
+    21.01,
+    17.16
+   ],
+   [
+    11.45,
+    55.38
+   ],
+   [
+    11.38,
+    47.76
+   ],
+   [
+    11.31,
+    40.06
+   ],
+   [
+    11.24,
+    32.48
+   ],
+   [
+    11.17,
+    24.9
+   ],
+   [
+    11.11,
+    17.25
+   ],
+   [
+    11.04,
+    9.67
+   ],
+   [
+    8.42,
+    10.83
+   ],
+   [
+    8.37,
+    5.21
+   ],
+   [
+    4.21,
+    10.87
+   ],
+   [
+    4.19,
+    5.25
+   ],
+   [
+    1.45,
+    47.85
+   ],
+   [
+    1.38,
+    40.14
+   ],
+   [
+    1.31,
+    32.57
+   ],
+   [
+    1.24,
+    24.99
+   ],
+   [
+    1.17,
+    17.34
+   ]
+  ],
+  "columns_doc": "0.85 m square columns (25 ft bay along v = 7.6 m). In the atrium they rise as white columns (photos); elsewhere red cladding piers (photo 011).",
+  "wa_columns_mid": [
+   [
+    -3.0,
+    18.0
+   ],
+   [
+    -3.0,
+    25.5
+   ],
+   [
+    -3.0,
+    33.0
+   ]
+  ],
+  "wa_columns_doc": "WP \"three columns mid-house\" (mic inputs on them); placed on the tier edge at the 25 ft grid"
+ },
  "vendors": [
   {
    "name": "Chaat House",
@@ -475,54 +1413,5 @@
    "conf": "osm"
   }
  ],
- "vendor_notes": "NEU news 2026-01-30 also shows 'Choolaah Indian BBQ' as a current Curry vendor (position unknown; may have replaced Chaat House at v 16.2). Stall boundaries = midpoints between neighbouring OSM nodes.",
- "stairs": [
-  {
-   "id": "main_stair",
-   "rect": [
-    9.0,
-    12.0,
-    48.0,
-    56.8
-   ],
-   "rise_dir": [
-    0,
-    1
-   ],
-   "y0": "upper",
-   "y1": "floor1",
-   "src": "placeholder near the NW entrances",
-   "conf": "provisional"
-  },
-  {
-   "id": "wa_stair",
-   "rect": [
-    -5.0,
-    -3.2,
-    33.0,
-    40.4
-   ],
-   "rise_dir": [
-    0,
-    1
-   ],
-   "y0": "sill",
-   "y1": "floor1",
-   "src": "placeholder: mezzanine needs a stair",
-   "conf": "provisional"
-  }
- ],
- "elevators": [
-  {
-   "id": "elev_n",
-   "rect": [
-    13.0,
-    16.0,
-    54.0,
-    57.1
-   ],
-   "src": "placeholder",
-   "conf": "provisional"
-  }
- ]
+ "vendor_notes": "Stall order and v from OSM POIs (v 16.2..40.6); counters on u = foodcourt.front_u facing +u. NEU News 2026-01-30 shows Choolaah Indian BBQ (use it for the first stall, OSM still says Chaat House) and Kigo Kitchen next to Popeyes (\"LOUISIANA\" sign). The Market is a separate shop (rooms.market)."
 }

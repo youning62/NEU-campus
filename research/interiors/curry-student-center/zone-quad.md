@@ -1,44 +1,55 @@
-# Zone brief: Indoor Quad pit, atrium and vertical circulation (`zone_quad.py`, prefix `Q_`)
+# Zone brief: Indoor Quad pit, bleachers, kiosk and Quad furniture (`zone_quad.py`, prefix `Q_`)
 
 Read `zone-common.md` first. Owned file: `assets/blender/interiors/curry-student-center/zone_quad.py` (create it).
-Scratch: `.agent/curry-student-center-quad/`, `$SCRATCH/curry-quad/`.
+Notes/questions: `quad-notes.md`. Scratch: `.agent/curry-student-center-quad/`.
 
-## Facts (sources)
-- Venue text (eventvenues.sites.northeastern.edu, "CSC Indoor Quad"): **Pit** existing seating 90 (theater 100);
-  **Upper Level** existing seating 140. Fair layout: 25 tables in the Pit, 27 on the Upper Level. **3 flat-screen TVs
-  mounted in the Pit**. So the Indoor Quad is a sunken seating pit surrounded by an upper seating level next to the
-  food court.
-- Pit depth isn't known yet. Provisional: pit floor y 0.0 (`G.Y('pit')`), upper level 0.6 (`G.Y('upper')`), so 4
-  risers of 0.15 m. The engine can't go below y = 0. If the plan shows a deeper pit, the lead will raise `upper`.
-- The pit rectangle is `room('pit')` (provisional u 4.0..15.5, v 15.0..35.0); the Quad upper level is `room('quad')`.
-- Main stair `stair('main_stair')` and elevator `PLAN['elevators']` are provisional placeholders near the NW entrances.
-  Level `floor1` = 4.3.
+## Geometry source
+Official QP plan (`plans/img/Indoor_Quad_Packet-000.png` existing set-up, `-001` lecture, `-002` expo), traced into
+plan.json by the lead (fit RMS 0.45 m). Packet text: pit ~40'x78', pit 90 existing seats, 25 fair tables in the pit and
+27 on the upper level, **3 flat-screen TVs mounted in the pit** (wall plates beneath them). Photos: `img/neu_m041v018x.jpg`
+(bleachers, kiosk, carpet, white columns), `img/curry-sabo-...jpg` (atrium view down onto bleachers + red sofas).
 
 ## Scope
-1. **Pit**: floor slab `M['floor_dark']` at y 0.0 (WALK_ not needed at 0). Retaining edge faces down from 0.6 to 0.0
-   on all 4 sides. Wide seating steps or stairs on at least two long sides (STAIR_ ramps under them so walking works,
-   risers 0.15 m, treads 0.35 m) plus a ramp (1:12) on one short side. Railing (`M['dark_metal']`, 1.05 m) along
-   the edge where there are no steps, with COL_ there.
-2. **Pit furniture**: 90 seats ≈ 22 four-top tables, or booths along one side (provisional, as instanced copies: build one
-   table + 4 chairs and duplicate with linked mesh data to keep the file small). 3 wall-mounted TVs
-   (`M['screen']`) on the pit's walls or retaining wall.
-3. **Upper-level seating** in `room('quad')` minus the pit: ~35 tables (140 seats), mixed 2-tops and 4-tops, aisles
-   ≥ 1.5 m kept free in front of the food-court counters (u 17.5..19.0 is the queue zone, keep it clear).
-4. **Main stair** (`main_stair`) from upper (0.6) to floor1 (4.3): 2 flights with a landing, or 1 straight flight
-   (provisional). STAIR_ helper per flight. Landing WALK_. Glass or metal balustrade. The stair must end at a short
-   WALK_ landing at 4.3 with a closed door / wall ("Floor 1 · 一层"), since floor 1 isn't modelled. Add a ceiling
-   opening around the stairwell. Coordinate with zone shell: tell the lead the opening rectangle so the shell's ceiling
-   gets a hole.
-5. **Elevators** (`elevators`): 2 stainless doors (`M['steel']`) in a wall with a call-button panel. Visual only, COL_.
-6. Optional atrium/void (lead decision when the plan arrives): leave a function parameter `VOID = None`. Default: no void.
+1. **Pit floor** `room('pit').poly` at `pit` 0.0: `M['carpet']` with stripes (2). Pit floor is at 0, no WALK_ needed.
+2. **Carpet stripes** (photos: long thin red `M['neu_red']` and dark `M['floor_dark']` bars, 0.25-0.6 m wide, 3-8 m long,
+   running along v, scattered) on the pit floor and the upper-level carpet of `quad`, `lounge_n`, `lobby_s`: flat decals
+   0.005 above the floor; 15-25 bars in total, merged.
+3. **Pit walls** from `edges`: `pit_wall_n`, `pit_wall_e`, `pit_wall_s`, from the pit floor 0.0 up to `f2` 4.6 (the atrium
+   zone continues above 4.6; the shell's flat ceiling stops at the atrium rect).
+   `M['wall_paint']` with a 1.2 m wood wainscot `M['wood_light']`. `pit_wall_e`: **3 TVs** (`M['screen']`, 65", 1.45 × 0.82 m,
+   bottom at 1.8) at `tv_v`, a door gap at `door_v` (1.8 m wide, to the food court). COL_ on all.
+4. **Bleachers** `room('bleachers')` (u 12.5..16.3, v 19.5..39.1): 7 wooden tiers from the pit floor (u 16.3) up to the
+   upper level (u 12.5), each 0.15 high and ~0.54 deep (step-up is automatic, so the tiers are walkable: one STAIR_ ramp
+   over the whole block rising along -u, or per-tier WALK_). `M['wood_light']`, some tiers with red cushions
+   (`M['neu_red']`, photo). Cut out `stair('pit_stair')` (circulation builds it) and leave the curved stair's foot free.
+5. **TV kiosk block** `room('kiosk')` (u 13.8..18.4, v 10.6..19.4): a raised block at the upper level (WALK_ at 1.05)
+   whose pit-facing edge (u ~18.4) carries the **2-screen wood console** from the photo: `M['wood_light']` box ~3.2 m
+   long, 1.1 m high, two inclined screens `M['screen']`. Its front face drops to the pit floor (`M['wood_light']`), COL_.
+   The glass elevator inside the block is zone circulation's; leave its rect `elevators[0].rect` free.
+6. **Pit rail counter** `edge('pit_rail')`: the upper-level edge along u ~12.2, a 1.07 m high counter rail
+   (`M['wood_light']` top 0.35 deep, `M['dark_metal']` posts, glass `M['glass']` infill below), gap at `gap_v` (pit stair),
+   bar stools (circles in QP) every 0.6 m on the upper side. QP draws it along the **whole** edge v 10.6..40.5 (also behind
+   the top bleacher tier), open only at `gap_v`, so the bleachers are reached from the pit or the pit stair. COL_ along it
+   with the gap.
+7. **Curved balustrade** `edge('curved_balustrade').pts` (between the north lounge and the entry hall): solid curved
+   parapet 0.25 thick, 1.1 m above the lounge floor, from the hall floor 0.15 up (face toward the hall), `M['trim_white']`
+   cap + `M['wall_paint']` face, with an upholstered bench on the lounge side (QP: dark seats along it). COL_ segments.
+8. **Furniture** (instanced, linked duplicates): `F('pit_tables_4top')` (32 four-tops in the pit),
+   `F('upper_tables_4top')` (21), `F('window_tables_2top')` (9, along the old west wall), `F('red_sofa_groups')` (red
+   modular sofas `M['neu_red']`, rects), `F('dark_seat_rows')` (dark upholstered seats `M['chair']`), the curved bench
+   seats, `F('booth_room')` (small enclosed booth: 1.2 m solid + glass above, `M['wood']`). Tables: 0.75 m, light top
+   (`M['trim_white']` or `M['wood_light']`), `M['dark_metal']` base; chairs `M['chair']` (photo: grey/black shells).
+   Lounge + red sofas also as in the curry-sabo photo (red sofa blocks).
+9. Nothing above y 4.6 inside the atrium rect (atrium zone).
 
 ## Budget
-<= 40k tris (most of it furniture, so use linked duplicates). Materials from M.
+<= 35k tris (furniture as linked duplicates; keep chairs ~150 tris).
 
 ## Acceptance
-- Walk test: from the south `in` point you can walk into the pit and back out by steps/ramp, and up the main stair
-  to the landing. No falling through, and no invisible walls in the aisles.
-- Shots: (a) overview from the Quad upper level SE corner (u 18, v 10, eye 2.3) looking at yaw 28-60 deg into the pit;
-  (b) from inside the pit looking -u toward the West Addition glass; (c) the main stair from lobby_n.
-- Layout matches plan.json (pit rect, seats count ±10 %). It gets updated when the official Indoor_Quad_Packet setup
-  diagrams arrive (they show the real table layout).
+- Walk test: from the south strip walk down the bleachers into the pit and back up; walk onto the kiosk block at 1.05; the
+  rail blocks the drop except at the pit stair; no invisible walls in aisles.
+- Shots (eye = floor + 1.7): (a) `neu_m041v018x.jpg` viewpoint: from the upper level near the NW corner of the atrium,
+  ~(u 9, v 41, eye 2.75), yaw ~ 150-170 (toward -u/-v... find the best match), pitch -20, looking down across bleachers
+  + kiosk → raw compare `compare-quad-bleachers.png`; (b) from the pit floor (u 22, v 25, eye 1.7) looking at the east
+  wall TVs (yaw 298); (c) north lounge from (u 12, v 45) yaw 28.
+- Layout within ±0.3 m of plan.json (lead's overlay). Seats: pit ≈ 90-130, upper ≈ 140 (±15 %).

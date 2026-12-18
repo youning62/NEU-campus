@@ -1,0 +1,42 @@
+# Zone brief: atrium above the Indoor Quad (`zone_atrium.py`, prefix `A_`)
+
+Read `zone-common.md` first. Owned file: `assets/blender/interiors/curry-student-center/zone_atrium.py` (create it).
+Notes/questions: `atrium-notes.md`. Scratch: `.agent/curry-student-center-atrium/`.
+
+## Geometry source
+- Void footprint: `room('atrium').rect` (u 11.6..29.1, v 10.7..39.0) = the QP pit opening incl. bleachers and rail.
+- Heights: exterior/BPDA central high box u 9.5..37.8, v 5.8..54.7 (roof 21.0, main roof 16.7). Levels in plan.json
+  (`f2` 4.6, `f3` 8.6, `f4` 12.5, `skylight` 16.6; provisional, from the exterior window bands).
+- Photos (the only evidence for everything above the ground floor): `img/curry-sabo-1024x683-1-e1711591088715.jpg`
+  (from a high balcony: white square columns rising through the void, balcony slab edges with white fascias and glass
+  rails, a glazed classroom box on an upper floor, bright skylight, hanging wire sculpture, red cladding bands at a soffit),
+  `img/neu_m041v018x.jpg` (two balcony levels above the pit, glass rails with steel handrail, glazed elevator tower with
+  white mullions, white columns, red accent lines).
+
+## Scope (visual only, nothing above the ground floor is walkable)
+1. **Balconies** at f2, f3, f4 around the void on all 4 sides: slab edge exactly on the void rect (0.35 m thick, fascia
+   `M['trim_white']`, soffit `M['ceiling']`), balcony floor depth 3.0 m from the void edge (then a back wall
+   `M['wall_paint']` with a few door/glazing openings so it doesn't read as a box), frameless glass balustrade 1.07 m
+   (`M['glass']`) with a `M['steel']` top rail. On the east side (u 29.1) the f2 level is the Ballroom floor: blank wall
+   with 2-3 glazed openings. Downlights in each balcony soffit (`M['light']`).
+2. **White columns**: every `F('columns_sq')` point inside the atrium rect expanded by 1.0 m: 0.85 × 0.85 m, from the pit
+   floor (0.0) or upper floor (1.05, whichever the point stands on) to the skylight, `M['trim_white']`, a thin red reveal
+   ring (`M['neu_red']`) at each balcony level (photo). COL_ for the part at the player's level (0..3 m).
+3. **Ground-floor soffit edge**: where the shell's flat ceiling (4.2) meets the void, a fascia from 4.2 up to f2 4.6 + slab.
+4. **Skylight** at `skylight` 16.6 over the void: grid of `M['dark_metal']` mullions (~1.5 m) with `M['glass']` panes
+   tinted bright (use `M['light']` panes at very low count if the glass reads dark; ask the lead), deep white edge beams.
+5. **Hanging sculpture** (curry-sabo photo, centre of the void at ~10-14 m): a light wire form, few tris (thin
+   `M['steel']` rods / rings), optional.
+6. **Elevator tower above the kiosk**: the glazed shaft of `elevators[0].rect` continuing from 4.6 to f4 + 3 m (white
+   mullions `M['trim_white']` + `M['glass']`) — the cab and ground-floor part are zone circulation's.
+
+## Budget
+<= 20k tris.
+
+## Acceptance
+- From the pit floor looking up (u 20, v 25, eye 1.7, pitch +60) the void reads as a skylit 4-storey atrium: no gaps at
+  corners, no z-fighting with the shell's ceiling edge or the exterior roof, nothing pokes through the exterior roof
+  (16.7) except inside the high box footprint.
+- Compare with `img/curry-sabo-...jpg` from a viewpoint above the SW part of the upper level looking NE down into the void
+  (approx u 8, v 12, y 10.5, yaw ~ 340-0, pitch -40, fov 70; match it) → raw compare `compare-atrium-overview.png`.
+- Compare the upper part of `img/neu_m041v018x.jpg` (balcony levels + elevator) from the quad brief's shot (a).
