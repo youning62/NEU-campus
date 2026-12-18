@@ -150,7 +150,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | wit-ceis | fenway | aed5f2fdfbf5ac799 | running |
 - TOOL: compare-aerial game half often rotated/scaled vs ortho (319, 313-315). Curry agent got it right by shooting top-down over aerial.py rect and resizing — fix compare tool or document in SKILL.md.
 - TOOL: compare.py --slug renders 1280x720 (violates 960x540 rule); agents use --ref/--game.
-| nightingale-hall | westvillage | a129ea07594cbc827 | REVIEW (westvillage) |
+| nightingale-hall | westvillage | a129ea07594cbc827 | ACCEPTED (Blender; optional glass/brick/brackets) |
 - POLISH west-village-f: lawn-face glass too pale/blue (~#2a3742), windows staggered not regular.
 | mugar-life-sciences | core | abae0942ad5398049 | running |
 | sb-huntington-317-331 | north | af5e6a8e26ba484d8 | ACCEPTED |

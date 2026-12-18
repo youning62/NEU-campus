@@ -23,7 +23,7 @@ Agents are spawned by main (region leads have no Agent tool); queue order = tabl
 | 12 | `behrakis-center` | Behrakis Health Sciences Center | w240326471 | 13 mapillary | 60k | ACCEPTED (r2) — compare-f2,f3,f4,f5, aerial, night-commons; 12 calls, 9.6k tris |
 | 13 | `ryder-hall` | Ryder Hall | w240326474 | 11 mapillary | 60k | ACCEPTED (r1, Blender GLB) — compare-north-commons, f1-north-nw, f2-west-leon, f2-sw-door, f3-south-sw, aerial, night-north; 10 calls, 52.3k tris; material follow-ups: light pyramid glass, brick recheck |
 | 14 | `shillman-hall` | Shillman Hall | w29574944 | 10 mapillary | 60k | ACCEPTED (r1, Blender GLB) — compare-arc-commons03, sw-tower-commons01, f1-29372103415746208, aerial, night; 11 calls, 18.7k tris; optional: darker glass/brick |
-| 15 | `nightingale-hall` | Nightingale Hall | w88149479 | 15 mapillary | 60k | running |
+| 15 | `nightingale-hall` | Nightingale Hall | w88149479 | 15 mapillary | 60k | ACCEPTED (r1, Blender GLB) — compare-forsyth-arc-s, ne-pavilion, f6-entrance, f4-awning, aerial, night-forsyth; 8 calls, 23.2k tris; optional: lighter glass, brick recheck, thin banners |
 | 16 | `lake-hall` | Lake Hall | w88149480 | 6 mapillary | 60k | running |
 | 17 | `holmes-hall` | Holmes Hall | w88149478 | 4 mapillary | 60k | brief ready |
 | 18 | `meserve-hall` | Meserve Hall | w29650860 | 5 mapillary | 60k | brief ready |
@@ -82,3 +82,4 @@ Agents are spawned by main (region leads have no Agent tool); queue order = tabl
 - cabot-center r2 (Blender) accepted; clerestory request dropped (f0_0 white wall = Barletta block in front). Door 2.7 m from interior trigger (r=4) OK.
 - shillman-hall r1 (Blender) accepted; optional material tweak (glass ~#3b5670, brick ~#7d3a2c).
 - ryder-hall r1 (Blender) accepted; material-only: pyramid glass light ~#b9c9d2, brick recheck after colour-space fix (~#94553f).
+- nightingale-hall r1 (Blender) accepted. Flagged to lake-hall: jagged brick patches on neighbour in compare-f4-awning.

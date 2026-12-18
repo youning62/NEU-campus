@@ -23,7 +23,7 @@ A raised basement with low segmental windows at the sidewalk, then 5 storeys.
 ## Facades
 | facade | length | bays | photos | notes |
 |---|---|---|---|---|
-| East arc (Forsyth) | 55.6 m | pavilion 8.45 m + 13 × 3.63 m (2.2 m windows) | f4_0, f4_1, f4_2, f5_*, f6_0, f6_1, f7_0, f7_1 | entrances in bays 2, 9 and 11 (see below) |
+| East arc (Forsyth) | 55.6 m | pavilion 8.45 m + 13 × 3.63 m (2.2 m windows) | f4_0, f4_1, f4_2, f5_*, f6_0, f6_1, f7_0, f7_1 | entrances in bays 2, 10 and 12 (see below) |
 | NE pavilion | 8.45 m + 9.65 m | Forsyth side: corner quoin, 1 wide 2.8 m window, quoin, 1 window 1.7 m, quoin. Greenleaf side: corner quoin, 2 windows 1.7 m, quoin, 1 window, quoin | f7_2, f7_3, f8_0, f8_2 | toothed buff cast-stone quoin strips; cast-stone water table 1.5–2.0 m; keystones over the single windows and the wide window; stone plaques in the parapet |
 | North (Greenleaf) | 28.2 m | pavilion + 7 × 2.66 m (1.4 m windows) | f8_0, f8_2, f8_1, f7_3 | joins Lake Hall at the bend (Lake reads the same height in f8_0) |
 | South (to Shillman) | 22.9 m | 6 × 3.82 m | **none usable** (f3_0 oblique, f3_2 far, hidden by trees) | inferred with the same system as the arc |
@@ -34,9 +34,9 @@ A raised basement with low segmental windows at the sidewalk, then 5 storeys.
 - **Bay 2 of the arc** (f6_0): a white/grey metal box portal, 2.95 × 3.35 m, projecting 1.1 m, around a glazed door.
   - Above it, right of centre, a dark charcoal panel reads "Nightingale Hall" (white text, with NEU logo and a subtitle).
   - A lamp is fitted in the portal soffit.
-- **Bay 9**: a dark recessed arched doorway (f4_1).
-- **Bay 11** (f4_0, f4_1, f4_2), on the straight run near the SE corner:
-  - a red quarter-barrel awning (#a7424d), 2.0 m wide, projecting 1.0 m, over a door;
+- **Bay 10**: a dark recessed arched doorway (f4_1).
+- **Bay 12** (f4_0, f4_1, f4_2), the bay at the SE corner (no bay between the corner and the awning):
+  - a red quarter-barrel awning (#a7424d), about 2.3 m wide, 1.5 m tall and projecting 0.95 m, with its top at about 4.6 m, over a door;
   - two dark vertical banners on brackets flank it. They read "Northeastern University College of Professional Studies"; the banner text is not modelled.
 
 ## Colours
@@ -67,3 +67,7 @@ Sampled from the raw frames and white-balanced on the cast stone.
   - Re-oriented 907 faces whose winding opposed their exported normals. These were the reveal soffits and sills, which showed as white "crescents" over every window.
   - Merged duplicate vertices (GLB went from 1.2 MB to 0.52 MB).
   - Flat shading; meaningful object names; a Solidify modifier on the awning fabric.
+  - Moved the awning entrance to the SE-corner bay and the arched doorway to bay 10 (compare-f4-awning showed one bay too far
+    north). Done in Blender by swapping the bottom two rows of bays 11 and 12 and of bays 9 and 10, using exact chord-to-chord
+    rigid maps (`edit3.py`). The awning was enlarged to match f4_0.
+  - The JS fallback (`?noglb`) still has the old bay indices (11 and 9), because JS geometry is frozen.
