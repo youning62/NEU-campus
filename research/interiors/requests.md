@@ -68,3 +68,10 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
    With the exterior loaded, direct sun still lands on the interior floor and walls of the Ell lobby/corridors (diagonal bright bands
    at the top of the corridor walls, sun patches on the floor: `.agent/ell-hall-corridors/int_mw.png`). The shell/roof doesn't seem
    to cast shadows onto the interior. Please check that the exterior meshes (roof, walls) have `castShadow = true` in the GLB path. Ell lead, 2026-12-18.
+
+11. (ell-hall, lane A `src/world/b/core/husky-statue.js` + any baked GLB copy) **Duplicate King Husky in the Ell lobby.**
+    The lane-B Ell interior (`assets/blender/interiors/ell-hall/zone_lobby.py`) now models the statue on its plinth at the
+    plan position (lobby v 4.82, in front of the Blackman steps), fitted to the NGN lobby photo. The exterior module
+    `husky-statue.js` still places its own statue at T_IN = 7.5 m inside the north doors, so two dogs show inside the lobby.
+    Request: retire `husky-statue.js` (or stop it from building geometry and keep only its label/teleport), and remove it
+    from any baked GLB. Coordinator, 2026-12-18.
