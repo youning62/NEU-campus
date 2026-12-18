@@ -25,6 +25,11 @@ middle tier below the bulkhead.
 
 # West Addition (zone `addition`, prefix WA_) - specialist notes
 
+Status: **READY FOR REVIEW** (r2: old brick wall replaced by the bulkhead; LEAD fixes 1 + 2 done: no COL on the u = 0
+line below 4.2 any more, so wa_quad_s / wa_quad_n are open; `WALK_WA_mezz_strip` ends at u -0.3).
+REQUEST 4 (lane A, FYI): from outside (shot c) the exterior curtain glass is opaque, so the interior doesn't read through it
+and the mullion alignment can't be seen from outside. The positions use the exterior module's arithmetic.
+
 File: `assets/blender/interiors/curry-student-center/zone_addition.py`. Everything read from plan.json (rooms wa_low,
 wa_mid, wa_mezz, shell.addition_outline, edge west_edge, stairs wa_tier_steps / wa_stair, door west_addition,
 furniture wa_columns_mid). Level heights via G.Y.
@@ -69,3 +74,23 @@ furniture wa_columns_mid). Level heights via G.Y.
 
 ### LEAD (global, export)
 The main script now joins single-user visible objects into one mesh at export and turns helpers into unit cubes (see zone-common "Export compaction"). Full GLB 2.61 MB (< 3 MB). Keep repeated furniture as linked duplicates; ask before adding > 5k tris.
+- Full main-script run (r2): addition 126 objects, 47 s (all zones: 79.6k tris, 19 materials, GLB 2.60 MB). Build OK,
+  no page errors. Most of the 47 s is bpy.ops primitive_cube_add in a full scene; the joins only deselect what's selected now.
+
+## Shots (`.agent/curry-student-center-addition/`, 960x540)
+- `a_stair.png`: brief viewpoint (u -1.5, v 18, eye 2.3, yaw 25): mezz edge with glass rail, 3 red piers, glass stair at
+  the far end, tables, screen + podium on the left. Exterior brick on u = 0 fills the right side (REQUEST 3).
+- `a2_photo.png`: my estimate of the photo viewpoint (u 1.5, v 27, eye 2.75, yaw 100, pitch 10): red piers, mezz
+  balustrade across the frame, stair rising to the right, west glass + plaza beyond, red/white round tables. Matches the
+  photo's layout; differences: real piers look wider (~1.1 m vs 0.85), the photo's fascia is grey steel, carpet darker.
+- `b_mezz_west.png`: mezzanine looking -u: long tables, mullions on the 1.2 m module, exterior granite columns outside,
+  no z-fighting.
+- `c_ext_door.png`: exterior at the door; glass opaque (REQUEST 4).
+- Compare (NEU photo, raw only): `research/raw/interiors/curry-student-center/compare-addition-stair.png`
+  (photo | a2_photo | a_stair).
+
+## Walk test (by construction + helper check)
+In-point (u -10.3, v 27.6) is on `WALK_WA_low` 0.15, clear of furniture and the screen; bottom tier -> tier steps
+(circulation, 0.15 -> 0.6) -> `WALK_WA_mid_*` 0.6 -> `wa_stair` (v 29 -> 38.4) -> `WALK_WA_mezz_strip`/main 4.3. The
+balustrade COL (4.3..5.47) runs along every open mezz edge; piers COL full height. Middle tier -> Quad strip via
+wa_quad_s / wa_quad_n (no COL on that line below 4.2).
