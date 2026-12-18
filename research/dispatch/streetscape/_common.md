@@ -125,3 +125,46 @@ The lead replies `accept <slug>` or `fix <slug>: …`.
   - `research/streets/greenery/bprd_trees.json` (BPRD street tree inventory, fetched by greenery, with species and DBH)
   
   The Sidewalk Inventory GeoJSON (material, width) is blocked by the proxy (S3 redirect). Its CSV has no geometry.
+
+## Addendum 2026-12-18 (2): Blender switch (read research/dispatch/BLENDER_SWITCH.md and .claude/skills/blender-model/SKILL.md)
+- **Prop geometry is modelled in Blender, once per prop type**: `assets/blender/props/<name>.blend` →
+  `assets/glb/props/<name>.glb`. Export with
+  `blender -b assets/blender/props/<name>.blend --python tools/blender/blend2glb.py -- assets/glb/props/<name>.glb`.
+  - Edit headless only: bpy scripts live in `.agent/<slug>/`, run with `blender -b … --python`, and must call
+    `bpy.ops.wm.save_mainfile()`.
+  - Never use the live Blender on :9876.
+  - Do real modelling: lathe/screw profiles for cast lamp posts, Bevel, Solidify, Array. Use real dimensions from your
+    references.
+- **Placement stays data-driven in JS**, from OSM, Boston open data, the NEU points, MBTA, BPRD, the groundplan or ortho
+  traces, in your owned folder. Procedural surfaces derived from data (road paint, swept rails along the track
+  centreline, fence runs along OSM barrier lines) may stay in JS. Hand-typed geometry coordinate lists may not: one-off
+  site geometry such as platforms or shelters at fixed spots is modelled in Blender at real-world coordinates
+  (X east, Y north = −game z, Z up).
+- **Shared loader** (lead-owned, read-only): `src/world/streetscape/propGLB.js`
+  ```js
+  import lampGlb from '../../../../assets/glb/props/lamp-boston-pendant.glb';   // Uint8Array (esbuild binary loader)
+  import { loadProp, placeProp } from '../propGLB.js';
+  const P = await loadProp(ctx, lampGlb);                 // cached; node transforms baked; merged per material
+  placeProp(ctx, S, P, items, { name: 'lamp', rMax: 250, farMax: 900 });   // items [{x,y,z,ry,s?,col?}] → Banded LOD
+  ```
+  Blender conventions:
+  - Model at the origin, base at Z = 0, front facing −Y (in game ry = 0 then faces +z/south).
+  - Objects named `LOD1…` are the far model, used between rMax and farMax. Objects named `COLLIDER…` are skipped;
+    colliders stay in JS.
+  - Each material is one draw call per band, so keep props to 1–3 materials.
+  - Lamp glass/bulbs are a material named `lamp…` (glows at night). Still call `S.addLampHead` for the halo and point light.
+- **Prop name prefixes per slug** (own only yours):
+
+  | slug | prefixes |
+  |---|---|
+  | lamps-furniture | `lamp- bench- bin- rack- bluebike- bollard- hydrant- meter- bluelight- newsbox- ubox- repair- compost-` |
+  | signals-signs | `signal- sign-` |
+  | bus-stops | `busshelter- busstop-` |
+  | fences-railings | `fence- railing- wall-` |
+  | greenline-track | `gl-` (catenary pole, guard-rail bay, platform pieces, shelters, LRT signals) |
+  | greenery | `tree- grate- planter- hedge-` |
+  | roads-markings | `curbramp- tactile-` (paint stays procedural in ground/markings) |
+- Old JS prop code stays in place as the `?noglb` fallback where practical, but don't extend it.
+- Budgets, the compare standard (reference | game | blend, same pose, ≥ 3 street-level plus 1 top-down) and the review
+  loop are unchanged. Keep each prop GLB ≤ ~300 KB (props are instanced; keep the near model ≤ ~3k triangles and the
+  LOD1 model ≤ ~300).

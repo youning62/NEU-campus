@@ -18,9 +18,16 @@ You are the dedicated agent for exactly ONE item of the NEU Boston campus 1:1 re
      Use it for non-rectilinear parts (curves, fins, louvers, canopies, garages) and labels/signs.
    Do NOT edit either kit; if you need a kit change, say so in your report.
 4. Region inventory: `/home/user/neu-campus/research/regions/columbus.md`.
+5. **BLENDER (mandatory since 2026-12-18):** `research/dispatch/BLENDER_SWITCH.md` and `.claude/skills/blender-model/SKILL.md`.
+   ALL geometry is modelled headless in Blender: `assets/blender/columbus/roxse-homes.blend` (create it if missing, real-world
+   coords X = east, Y = north = −game z, Z = up) → export `assets/glb/columbus/roxse-homes.glb` with `tools/blender/blend2glb.py`.
+   The JS module (`src/world/…/roxse-homes.js`) keeps only meta, `replaces`/`claimsPois`/`hidesRoads`, colliders, walkables,
+   labels, doors/night hooks. Where this brief says "model in your module", read "model in the .blend". Never use the live
+   Blender on port 9876. Keep bpy scripts in `.agent/roxse-homes/`. GLB ≲ 3 MB; ≤ 10 materials (= draw calls).
 
 ## You own (create/edit only these)
 - `src/world/b/columbus/roxse-homes.js` (+ optional private helpers in `src/world/b/columbus/_roxse-homes/`)
+- `assets/blender/columbus/roxse-homes.blend`, `assets/glb/columbus/roxse-homes.glb`
 - `research/buildings/roxse-homes/**` (references, spec, compare images)
 - you may append lines for your sources to `research/ATTRIBUTION.md` (append only; never rewrite others' lines)
 

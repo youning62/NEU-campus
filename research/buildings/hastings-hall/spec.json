@@ -1,0 +1,108 @@
+{
+ "source": "see spec.md",
+ "front": {
+  "frame": "YMCA u/d",
+  "u0": 58.0,
+  "u1": 79.6,
+  "axes_k": [
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "pitch": 2.85,
+  "centre_u": 39.8,
+  "entrance": {
+   "u": 69.725,
+   "w_surround": 3.7,
+   "opening": [
+    2.0,
+    3.85
+   ],
+   "steps": 5,
+   "landing": 1.0,
+   "text": "320"
+  },
+  "floors": {
+   "base": 1.75,
+   "gf": [
+    2.0,
+    5.2
+   ],
+   "f2": [
+    6.25,
+    8.6
+   ],
+   "belt": [
+    9.35,
+    9.9
+   ],
+   "upper_floor_h": 3.25,
+   "upper_win": [
+    1.45,
+    2.2
+   ],
+   "frieze": [
+    25.9,
+    26.5
+   ],
+   "cornice": [
+    26.5,
+    27.65,
+    1.05
+   ],
+   "cresting": 28.4
+  },
+  "wall": {
+   "material": "brick",
+   "color": "#c0ad8f"
+  },
+  "trim": {
+   "color": "#cdc1aa"
+  },
+  "frames": "#232c27"
+ },
+ "west": {
+  "material": "brick",
+  "color": "#c0ad8f",
+  "axes": 20,
+  "pitch": 2.95,
+  "first": 3.4,
+  "win_w": 1.2,
+  "cornice_return_m": 14
+ },
+ "south": {
+  "material": "brick",
+  "color": "#a35f44",
+  "axes": 7,
+  "pitch": 2.88,
+  "first": 1.9,
+  "win": [
+   1.0,
+   2.3
+  ],
+  "ground_open": [
+   0.7,
+   4.5
+  ],
+  "cornice_y": 26.75
+ },
+ "roof": {
+  "y": 27.6,
+  "color": "#cfcdc6",
+  "lightwell": {
+   "u": [
+    58,
+    63.4
+   ],
+   "d": [
+    -23,
+    -14
+   ],
+   "y": 21.4
+  },
+  "stair_tower": 35.5
+ }
+}

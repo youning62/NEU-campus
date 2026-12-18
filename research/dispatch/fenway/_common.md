@@ -57,3 +57,7 @@ Keep the module syntactically valid at all times; a failing build breaks everyon
 
 **Report (final message):** what you built, compare image paths, draw calls / tris (from the `[fenway:<slug>]` log line),
 sources used, open issues / anything you could not verify, kit change requests.
+
+
+## Update 2026-12-18 (region lead): Blender workflow
+All geometry is now modelled in Blender (see `research/dispatch/BLENDER_SWITCH.md` and `.claude/skills/blender-model/SKILL.md`). Source of truth: `assets/blender/fenway/<slug>.blend` → export `assets/glb/fenway/<slug>.glb`. Edit headless only (scripts in `.agent/<slug>/`, never the live Blender on port 9876). The JS module keeps colliders, labels, POIs, `replaces`, doors; it stops changing geometry (old JS = `?noglb` fallback). Fenway palette (kit `src/world/b/fenway/_kit/index.js` PALETTE) still applies: reuse those RGB values in Principled BSDF base colours; glass named `glass…`, lit glass `glassLit…`, lamps `lamp…`. Budgets are unchanged (≤12 materials/draws, ≤60k tris; GLB ≲3 MB). Compares are as before, with a `--q=noglb=1` shot for before/after.

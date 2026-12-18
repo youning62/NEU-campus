@@ -1,0 +1,43 @@
+{
+ "facade": "towers (E z229-239, SW x-105..-98)",
+ "wall": {
+  "color": "#8a4a3e",
+  "material": "brick"
+ },
+ "height": 20.5,
+ "proud": 0.6,
+ "base": {
+  "h": 0.9,
+  "color": "#d2d3cf"
+ },
+ "bands": [
+  {
+   "y": 4.7,
+   "h": 0.45
+  },
+  {
+   "y": 9.4,
+   "h": 0.25
+  },
+  {
+   "y": 13.6,
+   "h": 0.25
+  }
+ ],
+ "window": {
+  "type": "none"
+ },
+ "signs": [
+  {
+   "text": "ROBERT J. SHILLMAN HALL",
+   "y": 11.4,
+   "cap_h": 0.3,
+   "color": "#3b3530"
+  }
+ ],
+ "seal": {
+  "d": 2.6,
+  "y": 17.0,
+  "color": "#8a6f5c"
+ }
+}

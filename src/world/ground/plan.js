@@ -16,6 +16,7 @@ const GRASS_K = new Set(['landuse=grass', 'leisure=park', 'leisure=garden', 'lan
 const PLAZA_K = new Set(['highway=pedestrian', 'leisure=common', 'man_made=courtyard', 'leisure=outdoor_seating', 'landuse=traffic_island', 'man_made=bridge']);
 
 const isOneway = (r) => r.oneway === 'yes' || r.oneway === '-1' || r.oneway === 'reversible' || r.t === 'motorway' || r.t === 'motorway_link';
+const P0 = (q) => orient(toPath(q), true);
 const dist2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const median = (arr) => { const s = arr.slice().sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
 
@@ -38,6 +39,12 @@ const WIDTH_FIX = [
   { name: 'Burke Street', near: [296.4, 242.7], left: 3.8, right: 3.2 },
   { name: 'Benton Street', near: [380.5, 269], left: 3.5, right: 3.5 },
 ];
+// Engine 37 (Huntington Ave at Wentworth): flush asphalt driveway apron (curb cut) across the sidewalk in front of the
+// apparatus bays, concrete sidewalk either side (fenway lead relay). Frame: front wall A_FE -> A_FW, n = toward the road.
+const E37 = { o: [-563.7, 277.2], t: [-0.8755, 0.4832], n: [-0.4832, -0.8755] };
+const e37 = (u0, u1, d0, d1) => [[u0, d0], [u1, d0], [u1, d1], [u0, d1]].map(([u, d]) => [E37.o[0] + E37.t[0] * u + E37.n[0] * d, E37.o[1] + E37.t[1] * u + E37.n[1] * d]);
+const DRIVE_CUTS = [e37(0.15, 14.35, -0.3, 9)];
+const CONC_POLYS = [e37(-14, 30, -0.5, 9)];
 const profAt = (prof, x) => {
   if (x <= prof[0][0]) return prof[0][1];
   for (let k = 1; k < prof.length; k++) if (x <= prof[k][0]) { const [x0, a] = prof[k - 1], [x1, b] = prof[k]; return a + (b - a) * (x - x0) / (x1 - x0); }
@@ -313,6 +320,9 @@ export function planGround(data, { log = () => {} } = {}) {
     if (!c || !rd.pts.every(c.test)) continue;
     add('conc', [orient(toPath(ribbonPoly(rd.pts, rd.left + rd.swL + 1.5, rd.right + rd.swR + 1.5, 'round', 'round')), true)]);
   }
+
+  for (const poly of CONC_POLYS) add('conc', [P0(poly)]);
+  for (const poly of DRIVE_CUTS) { const ps = [P0(poly)]; roadPolys.push({ paths: ps, bb: pathsBBox(ps), i: -1 }); }
 
   // index everything
   const LAYERS = { roads: roadPolys, sidewalks: swPolys, wide: widePolys, junctions: junctionDiscs, ...items };

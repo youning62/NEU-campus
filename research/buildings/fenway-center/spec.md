@@ -1,0 +1,75 @@
+# Fenway Center (77 St. Stephen St), spec
+
+Former church, now NEU's Fenway Center event venue. Gothic Revival, buff/yellow brick with brownstone trim and a grey slate roof.
+It is a Latin cross: the long nave runs NW to SE, the transept crosses at s 22.0 to 33.4, and the SE gable front faces St. Stephen St.
+The long NE side faces the lawn at the St. Stephen / Gainsborough corner (iron fence). The SW side faces the parking lot.
+
+## Sources
+- BPDA BOS-E3034-G31ML-BFHCR (LOD 1.5): roof levels 6.0 to 7.5 m (aisle pent roofs), 13.5 to 14.0 m (eaves), max 19.17 m (ridge).
+- Mapillary (CC-BY-SA): 1607109350718071, 1622136152392912, 1142769168297951, 1718297856697655 (2026-11, overcast);
+  781484252756431, 221461879372952, 380402936579281, 948532222352406, 162192895751995 (2019-12, sunlit, with scaffolding);
+  2679279649034795, 228842205603632, 203372834707033, 916079232490201, 4003470273075333 (2017).
+- BPDA 2023 ortho (aerial.jpg), Esri (aerial_esri.jpg, reference only).
+- OSM w212126995 (main) and w212127008 (detached annex at the W corner).
+
+## Local frame
+Origin O = game (134.1, -239.0), which is the E corner of the SE front.
+s runs along the nave toward NW, t = (-0.736, -0.677) game xz. n points outward on the NE side, (0.677, -0.736).
+In Blender I use m = -n (toward SW), so (s, m, z) is right-handed: Blender X/Y = (134.1, 239.0) + s(-0.736, 0.677) + m(-0.677, -0.736).
+OSM in (s, n): SE front s=0 (n 0 to -10). SW porch jog s=1.9 (n -10 to -14.4). SW aisle wall n=-14.4. SW transept end n=-16.7 (s 22 to 34.2).
+NE wall n=0 (n=-0.24 on the NW arm). NE transept end n=+5.8 (s 22 to 33.4). NW gable s=43.6 (n -0.3 to -11.8).
+W-corner wing: s 34.2 to 42.3, n -11.8 to -21.6. Chimney: s 34.2 to 35.9, n -16.8 to -18.0.
+
+## Massing (heights from BPDA; the photos agree: belt / eave / ridge proportions in f5 give 6.3 / 13.8 / 19.2)
+| part | extent (s, m=-n) | heights |
+|---|---|---|
+| nave (clerestory) | s 1.9 to 43.6, m 0.9 to 10.4 | eave 13.8, ridge 19.17 at m 5.65 (about 48 deg) |
+| NE aisle (shallow) | s 1.9 to 22 and 33.4 to 43.6, m 0 to 0.9 | wall 6.4, pent roof 6.4 to 7.4 |
+| SW aisle | s 1.9 to 22, m 10.4 to 14.4 | wall 6.4, pent roof 6.0 to 7.4 |
+| transept | s 22 to 33.4, m -5.8 to 16.7 | eave 13.8, ridge 19.17 |
+| narthex | s 0 to 1.9, m 0 to 10 | crenellated parapet 6.4; gabled porch m 5.5 to 10, apex 8.6 |
+| NE porch (by transept) | s 18.6 to 22, m -0.4 to 0 | crenellated, 7.6 |
+| NW arm SW lower | s 33.4 to 43.6, m 10.4 to 11.8 | 6.4 |
+| W wing | s 34.2 to 42.3, m 11.8 to 21.5 | wall 5.0, low hipped roof to 6.5 |
+| chimney | s 34.25 to 35.85, m 16.8 to 18.0 | 18.3 |
+| annex (w212127008) | separate, about 5 x 5 m | wall 4.2, hipped roof to 6.0 |
+
+## Facades
+**SE front (St. Stephen St, public).** The gable wall is at s=1.9. A large pointed window, 4.8 m wide: sill 7.0, springing 10.6, apex 14.0.
+It has 5 lights with white mullions, transoms about every 1.1 m, and a brownstone hood mould. Stepped brick corner piers (0.9 m).
+A brownstone coping runs up the rakes, with a cross finial at the apex (about 20.2 m).
+The one-storey narthex in front has a crenellated parapet (merlons about 0.5 m) and a brownstone belt.
+Its gabled porch (SW part) has a crenellated raking parapet and a pointed doorway: 1.8 m wide, springing 2.6, apex 3.6, red doors (2017 photo; dark brown in 2026), lantern.
+A small two-light window (n about -2.5, 3.0 to 4.2 m) is right of the porch. A red fire-alarm post stands in front (street furniture, not modelled).
+
+**NE side (corner lawn, public).** 5 bays of 4.02 m from s=1.9.
+- Clerestory: pointed 2-light windows 1.5 wide, sill 8.4, springing 11.6, apex 12.8, with brownstone hood moulds.
+- Thin brick pilaster strips sit at the bay lines. A brownstone corbel table runs under the eave (13.2 to 13.8).
+- Aisle: brownstone belt at 6.4 under a dark metal pent roof.
+- Bay 1 is a pointed door: 1.7 wide, springing 2.9, apex 3.9, cream tympanum, lantern, dark brown double doors.
+- Bays 2 to 5 have pointed windows 1.4 wide, sill 2.2, springing 3.6, apex 4.5, with hood moulds and sills.
+- Plinth: brownstone 0.6.
+- The crenellated porch (pointed door) is at the transept corner.
+
+**NE transept gable (public, faces Gainsborough St).** A big pointed window 4.4 wide: sill 7.2, springing 12.6, apex 15.6, with a hood mould.
+The aisle belt continues across. Corner piers.
+
+**NW arm NE side.** 2 clerestory bays. A black fire escape (s 34 to 38). At ground: a small door and a pair of windows in brownstone frames.
+
+**SW side (parking lot).** The same 5 clerestory bays and 5 aisle windows (no door).
+The SW transept gable has a round rose window (3.2 m dia, centre 11.3 m) and a pointed window below (1.4 x 4.4).
+The tall brick chimney is at its W corner. The W wing is a low brick block with a door.
+
+**NW gable.** Rear, mostly hidden: a plain gable with a 2-light pointed window and the brownstone coping.
+
+## Colours (k-means of the reference pixels)
+- Brick: overcast 2026 #916f54 / #8c7059; sunlit 2019 #dabc88. Base colour #c39a6c, checked against the render.
+- Brownstone trim (belts, hoods, corbels, coping): #5a3e2e. Pent roofs and flashing: #3d3a36.
+- Slate roof: #7e7c80 to #837976 (overcast). Base colour #6e6d70.
+- Window frames and mullions: off-white #e6e2d6. Glass: grey-blue, lit warm at night (event venue).
+- Doors: dark brown #3a2618 (NE). Narthex porch door: red #8c2a22.
+- Tympana: cream #e4d6a6.
+
+## Notes
+- Fire-alarm post, fence, lawn, lamps and trees are street/site furniture and not modelled here.
+- The BPDA model is offset about 2 m NE of OSM. I used OSM/ortho for the footprint and BPDA only for heights.

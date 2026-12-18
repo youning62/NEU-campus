@@ -6,7 +6,28 @@
 import * as THREE from 'three';
 import { SIGNALS, SIGNS } from './data.js';
 import { buildAtlas } from './atlas.js';
-import { Buf, PARTS, mat } from './buf.js';
+import { Buf, PARTS, mat, propParts } from './buf.js';
+import { loadProp } from '../propGLB.js';
+// Blender source: assets/blender/props/signals-signs.blend (one object per part) -> assets/glb/props/sig-<part>.glb
+import g_aps from '../../../../assets/glb/props/sig-aps.glb';
+import g_arm from '../../../../assets/glb/props/sig-arm.glb';
+import g_bladeCap from '../../../../assets/glb/props/sig-bladeCap.glb';
+import g_blank from '../../../../assets/glb/props/sig-blank.glb';
+import g_blank2 from '../../../../assets/glb/props/sig-blank2.glb';
+import g_bracket from '../../../../assets/glb/props/sig-bracket.glb';
+import g_cabinet from '../../../../assets/glb/props/sig-cabinet.glb';
+import g_face from '../../../../assets/glb/props/sig-face.glb';
+import g_hanger from '../../../../assets/glb/props/sig-hanger.glb';
+import g_head1 from '../../../../assets/glb/props/sig-head1.glb';
+import g_head3 from '../../../../assets/glb/props/sig-head3.glb';
+import g_head3b from '../../../../assets/glb/props/sig-head3b.glb';
+import g_lens from '../../../../assets/glb/props/sig-lens.glb';
+import g_mastPole from '../../../../assets/glb/props/sig-mastPole.glb';
+import g_pedHead from '../../../../assets/glb/props/sig-pedHead.glb';
+import g_pedPost from '../../../../assets/glb/props/sig-pedPost.glb';
+import g_rod from '../../../../assets/glb/props/sig-rod.glb';
+import g_signPost from '../../../../assets/glb/props/sig-signPost.glb';
+const PROP_GLB = { aps: g_aps, arm: g_arm, bladeCap: g_bladeCap, blank: g_blank, blank2: g_blank2, bracket: g_bracket, cabinet: g_cabinet, face: g_face, hanger: g_hanger, head1: g_head1, head3: g_head3, head3b: g_head3b, lens: g_lens, mastPole: g_mastPole, pedHead: g_pedHead, pedPost: g_pedPost, rod: g_rod, signPost: g_signPost };
 
 export const name = 'signals-signs';
 export const disables = ['signals', 'nameSigns', 'stopSigns'];
@@ -30,6 +51,11 @@ export async function build(ctx, S) {
   const names = [...nameSet].sort((a, b) => campusD(a) - campusD(b));
   function campusD(n) { let m = 1e9; for (const r of geo.vehRoads) if (r.name === n) for (const [x, z] of r.p) m = Math.min(m, Math.hypot(x, z - 60)); return m; }
   const atlas = buildAtlas(names);
+  // hardware geometry: Blender props (assets/blender/props/signals-signs.blend -> GLB); ?noglb = JS primitive fallback
+  let GP = null;
+  const noglb = typeof location !== 'undefined' && /[?&]noglb/.test(location.search);
+  if (!noglb) try { GP = {}; for (const [k, bytes] of Object.entries(PROP_GLB)) GP[k] = propParts(await loadProp(ctx, bytes)); } catch (e) { console.warn('[signals-signs] props GLB failed, using primitives', e); GP = null; }
+  const K = kit(GP, atlas);
   const cells = new Map();
   const cellOf = (x, z) => { const k = Math.floor(x / CELL) + ',' + Math.floor(z / CELL); let c = cells.get(k); if (!c) cells.set(k, (c = { x: (Math.floor(x / CELL) + 0.5) * CELL, z: (Math.floor(z / CELL) + 0.5) * CELL, main: new Buf(atlas), lens: new Buf(atlas) })); return c; };
 
@@ -168,43 +194,39 @@ export async function build(ctx, S) {
         geo.occupy(p.x, p.z, p.mast ? 1.0 : 0.6); S.circ(p.x, p.z, p.mast ? 0.2 : 0.1, p.mast ? 7 : 3.5);
         if (p.mast) {
           stats.mast++;
-          b.cyl(PARTS.cyl8, p.x, y0 - 0.1, p.z, 0.24, 0.55, POLE);
-          b.cyl(PARTS.cylT, p.x, y0 + 0.45, p.z, 0.16, 6.8, POLE);
-          b.cyl(PARTS.cyl8, p.x, y0 + 7.25, p.z, 0.13, 0.08, POLE);
+          K.mastPole(b, p.x, y0 - 0.1, p.z);
           for (const a of p.arms) {
             const ay = y0 + 6.25, rise = 0.045;
-            b.seg(PARTS.cylT, [p.x, ay, p.z], [p.x + a.dx * a.len, ay + a.len * rise, p.z + a.dz * a.len], 0.1, POLE);
-            b.seg(PARTS.cyl8, [p.x, ay + 0.75, p.z], [p.x + a.dx * a.len * 0.45, ay + a.len * 0.45 * rise + 0.02, p.z + a.dz * a.len * 0.45], 0.022, POLE);
+            K.arm(b, [p.x, ay, p.z], [p.x + a.dx * a.len, ay + a.len * rise, p.z + a.dz * a.len]);
+            K.rod(b, [p.x, ay + 0.75, p.z], [p.x + a.dx * a.len * 0.45, ay + a.len * 0.45 * rise + 0.02, p.z + a.dz * a.len * 0.45]);
             for (const s of a.heads) {
               const hx = p.x + a.dx * s, hz = p.z + a.dz * s, hy = ay + s * rise;
-              b.box(hx, hy - 0.12, hz, 0.06, 0.24, 0.06, 0, POLE);
-              head3(b, l, hx, hy - 0.83, hz, a.ry, a.green ? 'g' : 'r', true);
+              K.hanger(b, hx, hy - 0.12, hz);
+              K.head3(b, l, hx, hy - 0.83, hz, a.ry, a.green ? 'g' : 'r', true);
               stats.heads++;
             }
             if (a.name) {
               const nx = p.x + a.dx * a.name.s, nz = p.z + a.dz * a.name.s, ny = ay + a.name.s * rise - 0.4;
-              b.signPlate(nx, ny, nz, a.ry, a.name.w, 0.42, atlas.blade(a.name.n), 0.05);
+              K.plate(b, nx, ny, nz, a.ry, a.name.w, 0.42, atlas.blade(a.name.n), 'single');
               stats.overhead++;
             }
           }
           if (p.beacon) {
             const { dx, dz, len } = p.beacon, ay = y0 + 6.25;
-            b.seg(PARTS.cylT, [p.x, ay, p.z], [p.x + dx * len, ay + 0.3, p.z + dz * len], 0.1, POLE);
+            K.arm(b, [p.x, ay, p.z], [p.x + dx * len, ay + 0.3, p.z + dz * len]);
             const hx = p.x + dx * len, hz = p.z + dz * len;
-            b.box(hx, ay + 0.1, hz, 0.06, 0.3, 0.06, 0, POLE);
-            for (let k = 0; k < 4; k++) head1(b, l, hx, ay - 0.35, hz, k * Math.PI / 2 + Math.atan2(dx, dz));
+            K.hanger(b, hx, ay + 0.1, hz);
+            for (let k = 0; k < 4; k++) K.head1(b, l, hx, ay - 0.35, hz, k * Math.PI / 2 + Math.atan2(dx, dz));
             stats.heads += 4;
           }
         } else {
-          b.cyl(PARTS.cyl8, p.x, y0 - 0.1, p.z, 0.15, 0.4, POLE);
-          b.cyl(PARTS.cyl8, p.x, y0 + 0.3, p.z, 0.07, p.top ? 3.1 : 2.9, POLE);
-          b.cyl(PARTS.cyl8, p.x, y0 + (p.top ? 3.4 : 3.2), p.z, 0.085, 0.05, POLE);
-          if (p.top) { head3(b, l, p.x, y0 + 3.45 + 0.58, p.z, p.top.ry, p.top.green ? 'g' : 'r', false); b.box(p.x, y0 + 3.43, p.z, 0.12, 0.06, 0.12, 0, POLE); stats.heads++; }
+          K.pedPost(b, p.x, y0 - 0.1, p.z, p.top ? 3.55 : 3.3);
+          if (p.top) { K.head3(b, l, p.x, y0 + 3.45 + 0.58, p.z, p.top.ry, p.top.green ? 'g' : 'r', false); stats.heads++; }
         }
         const rP = p.mast ? 0.15 : 0.08;
         for (const h of p.heads) { // side-mounted head at ~3.3 m
           const hx = p.x + h.fx * (rP + 0.16), hz = p.z + h.fz * (rP + 0.16);
-          head3(b, l, hx, y0 + 3.35, hz, h.ry, h.green ? 'g' : 'r', false); stats.heads++;
+          K.head3(b, l, hx, y0 + 3.35, hz, h.ry, h.green ? 'g' : 'r', false); stats.heads++;
         }
         // ped heads (one per crosswalk end, de-duplicated by direction)
         const done = [];
@@ -213,14 +235,13 @@ export async function build(ctx, S) {
           const ry = Math.atan2(pd.fx, pd.fz);
           const hx = p.x + pd.fx * (rP + 0.2), hz = p.z + pd.fz * (rP + 0.2);
           const walk = !flashing && isGreen(pd.fx, pd.fz);
-          b.box(p.x + pd.fx * (rP + 0.05), y0 + 2.75, p.z + pd.fz * (rP + 0.05), 0.08, 0.08, 0.12, ry, POLE);
-          pedHead(b, l, hx, y0 + 2.75, hz, ry, flashing ? 'pedDW' : walk ? 'pedW' : 'pedDWb'); stats.ped++;
+          K.bracket(b, p.x + pd.fx * (rP + 0.05), y0 + 2.75, p.z + pd.fz * (rP + 0.05), ry);
+          K.pedHead(b, l, hx, y0 + 2.75, hz, ry, flashing ? 'pedDW' : walk ? 'pedW' : 'pedDWb'); stats.ped++;
           // APS push button + R10-3 plate on the pole, facing the waiting pedestrian (outward)
           const bry = Math.atan2(pd.wx, pd.wz);
           const bx = p.x + pd.wx * (rP + 0.04), bz = p.z + pd.wz * (rP + 0.04);
-          b.box(bx, y0 + 1.05, bz, 0.12, 0.2, 0.07, bry, 0x34373a);
-          b.disc(bx + pd.wx * 0.037, y0 + 1.02, bz + pd.wz * 0.037, bry, 0.03, 0xc8c8c0);
-          b.signPlate(bx + pd.wx * 0.01, y0 + 1.42, bz + pd.wz * 0.01, bry, 0.23, 0.3, atlas.rect('pushbtn'), 0.01, true);
+          K.aps(b, bx, y0 + 1.05, bz, bry);
+          K.plate(b, bx + pd.wx * 0.01, y0 + 1.42, bz + pd.wz * 0.01, bry, 0.23, 0.3, atlas.rect('pushbtn'), 'face');
         }
         if (!cabDone && p.mast) { // controller cabinet behind one mast pole
           const ox = p.x - cx, oz = p.z - cz, L = Math.hypot(ox, oz) || 1;
@@ -228,9 +249,7 @@ export async function build(ctx, S) {
             const x = p.x + ox / L * k, z = p.z + oz / L * k;
             if (valid(x, z, 0.8)) {
               const ry = Math.atan2(cx - x, cz - z);
-              b.box(x, y0 + 0.05, z, 1.15, 0.1, 0.75, ry, 0xa9a69e);
-              b.box(x, y0 + 0.85, z, 0.95, 1.5, 0.6, ry, CAB);
-              b.box(x, y0 + 1.63, z, 1.0, 0.06, 0.66, ry, CAB);
+              K.cabinet(b, x, y0, z, ry);
               geo.occupy(x, z, 1.0); S.boxC(x, z, 1.0, 0.65, ry, 1.6); cabDone = true; break;
             }
           }
@@ -259,32 +278,6 @@ export async function build(ctx, S) {
     }
     return best;
   }
-  function head3(b, l, x, y, z, ry, state, border) {
-    const c = Math.cos(ry), s = Math.sin(ry);
-    const L = (dx, dy, dz) => [x + c * dx + s * dz, y + dy, z - s * dx + c * dz];
-    b.box(x, y, z, 0.36, 1.06, 0.24, ry, SIGC);
-    const bp = L(0, 0, -0.125);
-    if (border) b.box(bp[0], bp[1], bp[2], 0.62, 1.3, 0.02, ry, YEL);
-    const bq = L(0, 0, -0.118); b.box(bq[0], bq[1], bq[2], border ? 0.55 : 0.58, border ? 1.23 : 1.26, 0.022, ry, 0x111111);
-    ['r', 'y', 'g'].forEach((k, i) => {
-      const dy = 0.34 - i * 0.34;
-      const v = L(0, dy, 0.12); b.visor(v[0], v[1], v[2], ry, 0.165, 0.24, SIGC);
-      const d = L(0, dy, 0.122); l.disc(d[0], d[1], d[2], ry, 0.145, state === k ? ON[k] : OFF[k]);
-    });
-  }
-  function head1(b, l, x, y, z, ry) {
-    const c = Math.cos(ry), s = Math.sin(ry);
-    b.box(x + s * 0.12, y, z + c * 0.12, 0.36, 0.38, 0.24, ry, YEL);
-    const v = [x + s * 0.24, y, z + c * 0.24]; b.visor(v[0], v[1], v[2], ry, 0.165, 0.22, SIGC);
-    l.disc(x + s * 0.242, y, z + c * 0.242, ry, 0.145, ON.r);
-  }
-  function pedHead(b, l, x, y, z, ry, kind) {
-    const c = Math.cos(ry), s = Math.sin(ry);
-    b.box(x, y, z, 0.47, 0.43, 0.2, ry, SIGC);
-    b.box(x + s * 0.11, y + 0.215, z + c * 0.11, 0.48, 0.02, 0.22, ry, SIGC);
-    l.plate(x + s * 0.102, y, z + c * 0.102, ry, 0.42, 0.37, atlas.rect(kind));
-  }
-
   // ================================================================== street signs from Mapillary detections
   const placed = []; // {x,z,c,face:[ry...], plates:[{kind,ry,w,h}], pole}
   const nearSigPole = (x, z, r) => { let b = null, bd = r; for (const p of sigPoles) { const d = Math.hypot(p.x - x, p.z - z); if (d < bd) { bd = d; b = p; } } return b; };
@@ -370,12 +363,12 @@ export async function build(ctx, S) {
       }
       if (!best) continue;
       const c = cellOf(best[0], best[1]);
-      c.main.cyl(PARTS.cyl8, best[0], Y - 0.1, best[1], 0.035, 3.45, GALV);
+      K.signPost(c.main, best[0], Y - 0.1, best[1], 3.45);
       [[A, 3.12], [B, 2.9]].forEach(([n, y]) => {
         if (!atlas.has(n.name)) return;
         const ry = Math.atan2(-n.uz, n.ux) ; // plate long axis along the street: plate normal ⟂ street
-        c.main.signPlate(best[0] + n.ux * 0.5, Y + y, best[1] + n.uz * 0.5, ry, 0.95, 0.18, atlas.blade(n.name), 0.0, false, true);
-        c.main.box(best[0], Y + y, best[1], 0.06, 0.05, 0.06, 0, GALV);
+        K.plate(c.main, best[0] + n.ux * 0.5, Y + y, best[1] + n.uz * 0.5, ry, 0.95, 0.18, atlas.blade(n.name), 'double');
+        K.bladeCap(c.main, best[0], Y + y, best[1]);
         stats.blades++;
       });
       geo.occupy(best[0], best[1], 0.5); S.circ(best[0], best[1], 0.05, 3.4);
@@ -399,11 +392,11 @@ export async function build(ctx, S) {
         const [w] = atlas.size(pl.kind);
         const off = g.one ? 0.012 : p.sig ? (p.sig.mast ? 0.19 : 0.11) : 0.04;
         const fx = Math.sin(pl.ry), fz = Math.cos(pl.ry);
-        b.signPlate(p.x + fx * off, Y + yc, p.z + fz * off, pl.ry, w, h, atlas.rect(pl.kind), 0, g.one, false);
+        K.plate(b, p.x + fx * off, Y + yc, p.z + fz * off, pl.ry, w, h, atlas.rect(pl.kind), g.one ? 'face' : 'single');
         stats.signs++;
       }
     }
-    if (!p.sig) b.cyl(PARTS.cyl8, p.x, Y - 0.1, p.z, 0.03, top + 0.15, GALV);
+    if (!p.sig) K.signPost(b, p.x, Y - 0.1, p.z, top + 0.25);
   }
 
   // ================================================================== meshes (rebuilt from cells around the player)
@@ -439,4 +432,53 @@ function circleHits(a, b, cx, cz, R) {
   const s = Math.sqrt(D), out = [];
   for (const t of [(-B - s) / (2 * A), (-B + s) / (2 * A)]) if (t >= 0 && t <= 1) out.push(t);
   return out;
+}
+
+// ---------------------------------------------------------------- hardware kit: Blender parts, or JS primitives (?noglb)
+function kit(GP, atlas) {
+  const LZ = (x, y, z, ry, dx, dy, dz) => { const c = Math.cos(ry), s = Math.sin(ry); return [x + c * dx + s * dz, y + dy, z - s * dx + c * dz]; };
+  const lensState = (state, k) => (state === k ? ON[k] : OFF[k]);
+  if (GP) {
+    const P = GP;
+    return {
+      mastPole: (b, x, y, z) => b.part(P.mastPole, x, y, z, 0),
+      arm: (b, p0, p1) => b.partSeg(P.arm, p0, p1),
+      rod: (b, p0, p1) => b.partSeg(P.rod, p0, p1),
+      hanger: (b, x, y, z) => b.part(P.hanger, x, y, z, 0),
+      bracket: (b, x, y, z, ry) => b.part(P.bracket, x, y, z, ry),
+      pedPost: (b, x, y, z, h) => b.part(P.pedPost, x, y, z, 0, [1, h / 3.3, 1]),
+      signPost: (b, x, y, z, h) => b.partSeg(P.signPost, [x, y, z], [x, y + h, z]),
+      bladeCap: (b, x, y, z) => b.part(P.bladeCap, x, y, z, 0),
+      aps: (b, x, y, z, ry) => b.part(P.aps, x, y, z, ry),
+      cabinet: (b, x, y, z, ry) => b.part(P.cabinet, x, y, z, ry),
+      plate: (b, x, y, z, ry, w, h, uv, kind) => b.part(kind === 'double' ? P.blank2 : kind === 'face' ? P.face : P.blank, x, y, z, ry, [w, h, 1], { uv }),
+      head3(b, l, x, y, z, ry, state, border) {
+        b.part(border ? P.head3b : P.head3, x, y, z, ry);
+        ['r', 'y', 'g'].forEach((k, i) => { const d = LZ(x, y, z, ry, 0, 0.34 - i * 0.34, 0.124); l.part(P.lens, d[0], d[1], d[2], ry, [0.145, 0.145, 1], { col: lensState(state, k) }); });
+      },
+      head1(b, l, x, y, z, ry) { const c = LZ(x, y, z, ry, 0, 0, 0.12); b.part(P.head1, c[0], c[1], c[2], ry); const d = LZ(x, y, z, ry, 0, 0, 0.245); l.part(P.lens, d[0], d[1], d[2], ry, [0.145, 0.145, 1], { col: ON.r }); },
+      pedHead(b, l, x, y, z, ry, kind) { b.part(P.pedHead, x, y, z, ry); const d = LZ(x, y, z, ry, 0, 0, 0.102); l.part(P.face, d[0], d[1], d[2], ry, [0.42, 0.37, 1], { uv: atlas.rect(kind) }); },
+    };
+  }
+  return {
+    mastPole(b, x, y, z) { b.cyl(PARTS.cyl8, x, y, z, 0.24, 0.55, POLE); b.cyl(PARTS.cylT, x, y + 0.55, z, 0.16, 6.8, POLE); b.cyl(PARTS.cyl8, x, y + 7.35, z, 0.13, 0.08, POLE); },
+    arm: (b, p0, p1) => b.seg(PARTS.cylT, p0, p1, 0.1, POLE),
+    rod: (b, p0, p1) => b.seg(PARTS.cyl8, p0, p1, 0.022, POLE),
+    hanger: (b, x, y, z) => b.box(x, y, z, 0.06, 0.24, 0.06, 0, POLE),
+    bracket: (b, x, y, z, ry) => b.box(x, y, z, 0.08, 0.08, 0.12, ry, POLE),
+    pedPost(b, x, y, z, h) { b.cyl(PARTS.cyl8, x, y, z, 0.15, 0.4, POLE); b.cyl(PARTS.cyl8, x, y + 0.4, z, 0.07, h - 0.45, POLE); b.cyl(PARTS.cyl8, x, y + h - 0.05, z, 0.085, 0.05, POLE); },
+    signPost: (b, x, y, z, h) => b.cyl(PARTS.cyl8, x, y, z, 0.03, h, GALV),
+    bladeCap: (b, x, y, z) => b.box(x, y, z, 0.06, 0.05, 0.06, 0, GALV),
+    aps(b, x, y, z, ry) { b.box(x, y, z, 0.12, 0.2, 0.07, ry, 0x34373a); b.disc(x + Math.sin(ry) * 0.037, y - 0.03, z + Math.cos(ry) * 0.037, ry, 0.03, 0xc8c8c0); },
+    cabinet(b, x, y, z, ry) { b.box(x, y + 0.05, z, 1.15, 0.1, 0.75, ry, 0xa9a69e); b.box(x, y + 0.85, z, 0.95, 1.5, 0.6, ry, CAB); b.box(x, y + 1.63, z, 1.0, 0.06, 0.66, ry, CAB); },
+    plate: (b, x, y, z, ry, w, h, uv, kind) => b.signPlate(x, y, z, ry, w, h, uv, kind === 'single' ? 0.01 : 0, kind === 'face', kind === 'double'),
+    head3(b, l, x, y, z, ry, state, border) {
+      b.box(x, y, z, 0.36, 1.06, 0.24, ry, SIGC);
+      const bp = LZ(x, y, z, ry, 0, 0, -0.125); if (border) b.box(bp[0], bp[1], bp[2], 0.62, 1.3, 0.02, ry, YEL);
+      const bq = LZ(x, y, z, ry, 0, 0, -0.118); b.box(bq[0], bq[1], bq[2], border ? 0.55 : 0.58, border ? 1.23 : 1.26, 0.022, ry, 0x111111);
+      ['r', 'y', 'g'].forEach((k, i) => { const dy = 0.34 - i * 0.34; const v = LZ(x, y, z, ry, 0, dy, 0.12); b.visor(v[0], v[1], v[2], ry, 0.165, 0.24, SIGC); const d = LZ(x, y, z, ry, 0, dy, 0.122); l.disc(d[0], d[1], d[2], ry, 0.145, lensState(state, k)); });
+    },
+    head1(b, l, x, y, z, ry) { const c = LZ(x, y, z, ry, 0, 0, 0.12); b.box(c[0], c[1], c[2], 0.36, 0.38, 0.24, ry, YEL); const v = LZ(x, y, z, ry, 0, 0, 0.24); b.visor(v[0], v[1], v[2], ry, 0.165, 0.22, SIGC); const d = LZ(x, y, z, ry, 0, 0, 0.242); l.disc(d[0], d[1], d[2], ry, 0.145, ON.r); },
+    pedHead(b, l, x, y, z, ry, kind) { b.box(x, y, z, 0.47, 0.43, 0.2, ry, SIGC); const t = LZ(x, y, z, ry, 0, 0.215, 0.11); b.box(t[0], t[1], t[2], 0.48, 0.02, 0.22, ry, SIGC); const d = LZ(x, y, z, ry, 0, 0, 0.102); l.plate(d[0], d[1], d[2], ry, 0.42, 0.37, atlas.rect(kind)); },
+  };
 }

@@ -1,0 +1,113 @@
+{
+ "facade": "east arc (Forsyth St), OSM facades 4-7 as one arc from the NE corner to the SE corner",
+ "length_m": 55.6,
+ "wall": {
+  "color": "#704a40",
+  "material": "brick",
+  "brick": {
+   "bond": "running"
+  }
+ },
+ "trim": {
+  "color": "#c4b9a5"
+ },
+ "floor_heights": [
+  1.5,
+  3.7,
+  3.5,
+  3.5,
+  3.5,
+  3.5
+ ],
+ "floors": 6,
+ "note_floors": "raised basement (segmental windows at sidewalk) + 5 storeys; roof deck 19.2, parapet 20.15, coping 20.3",
+ "bays": {
+  "pavilion_m": 8.45,
+  "count": 13,
+  "width": 3.63
+ },
+ "window": {
+  "w": 2.2,
+  "sill": 0.7,
+  "head": 3.1,
+  "type": "punched",
+  "head_shape": "segmental arch (rise ~0.11 w)",
+  "recess": 0.25,
+  "frame": "#4a3e36",
+  "glass": "#5f717c",
+  "mullions": {
+   "v": 1,
+   "h": 1
+  },
+  "sill_material": "cast stone"
+ },
+ "floor_overrides": {
+  "0": {
+   "window": {
+    "w": 1.7600000000000002,
+    "sill": 0.28,
+    "head": 1.28
+   }
+  },
+  "1": {
+   "window": {
+    "head": 3.3
+   }
+  }
+ },
+ "bands": [
+  {
+   "y": 16.28,
+   "h": 0.12,
+   "depth": 0.05,
+   "what": "sill course under top storey"
+  },
+  {
+   "y": 19.2,
+   "h": 0.22,
+   "depth": 0.05,
+   "what": "belt over top-storey heads"
+  }
+ ],
+ "parapet": {
+  "h": 0.95,
+  "coping": true
+ },
+ "notes": "Pavilion part (s 0-8.45 from NE corner): corner quoin | 1 wide window 2.8 m (keystones) | quoin | 1 window 1.7 m (keystones) | quoin; cast-stone water table 1.5-2.0 m on the pavilion only. Regular bays 0-12 from the pavilion end.",
+ "entrances": [
+  {
+   "bay": 2,
+   "w": 2.2,
+   "h": 3.0,
+   "type": "door",
+   "canopy": {
+    "type": "white/grey metal box portal",
+    "depth": 1.1
+   },
+   "sign": {
+    "text": "Nightingale Hall",
+    "style": "dark charcoal panel, white letters, NEU logo"
+   }
+  },
+  {
+   "bay": 9,
+   "w": 1.4,
+   "h": 3.4,
+   "type": "door",
+   "note": "dark recessed arched doorway"
+  },
+  {
+   "bay": 11,
+   "w": 1.5,
+   "h": 2.7,
+   "type": "door",
+   "canopy": {
+    "type": "red quarter-barrel awning",
+    "color": "#a7424d",
+    "w": 2.0,
+    "depth": 1.0
+   },
+   "note": "two dark vertical banners (Northeastern University College of Professional Studies) flank it"
+  }
+ ]
+}

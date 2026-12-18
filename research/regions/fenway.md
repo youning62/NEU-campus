@@ -80,3 +80,5 @@ See `PALETTE` in `src/world/b/fenway/_kit/index.js`.
 - louis-prang-row fix #1: arched stone-surround entries at 66/68 Louis Prang, aligned under bays; optional legible relieving arches at 7 Vancouver.
 - louis-prang-row accepted r2 (7 calls, 35.4k). Nits: entry surrounds slightly bright; glass lighter than ref (by rule).
 - engine-37 accepted r1 (10 calls, 5.1k). Nits: cast stone slightly white; 3rd door text inferred; apron sidewalk lip → streetscape.
+- 2026-12-18: Blender switch. Geometry source is now assets/blender/fenway/<slug>.blend → assets/glb/fenway/<slug>.glb. Briefs and _common.md updated. Resumed: evans-way-tudbury (r1 fixes), gardner-museum, wit-ceis, wit-beatty.
+- evans-way-tudbury r2 (Blender GLB 1.09 MB, 39.6k): fix #2 sent. Brick still red/light; juniper teal too light; black mulch. Garden layout OK.

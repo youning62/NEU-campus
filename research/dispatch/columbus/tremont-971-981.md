@@ -18,9 +18,16 @@ You are the dedicated agent for exactly ONE item of the NEU Boston campus 1:1 re
      Use it for non-rectilinear parts (curves, fins, louvers, canopies, garages) and labels/signs.
    Do NOT edit either kit; if you need a kit change, say so in your report.
 4. Region inventory: `/home/user/neu-campus/research/regions/columbus.md`.
+5. **BLENDER (mandatory since 2026-12-18):** `research/dispatch/BLENDER_SWITCH.md` and `.claude/skills/blender-model/SKILL.md`.
+   ALL geometry is modelled headless in Blender: `assets/blender/shopblocks/tremont-971-981.blend` (create it if missing, real-world
+   coords X = east, Y = north = −game z, Z = up) → export `assets/glb/shopblocks/tremont-971-981.glb` with `tools/blender/blend2glb.py`.
+   The JS module (`src/world/…/tremont-971-981.js`) keeps only meta, `replaces`/`claimsPois`/`hidesRoads`, colliders, walkables,
+   labels, doors/night hooks. Where this brief says "model in your module", read "model in the .blend". Never use the live
+   Blender on port 9876. Keep bpy scripts in `.agent/tremont-971-981/`. GLB ≲ 3 MB; ≤ 12 materials (= draw calls).
 
 ## You own (create/edit only these)
 - `src/world/shopblocks/tremont-971-981.js` (+ optional private helpers in `src/world/shopblocks/_tremont-971-981/`)
+- `assets/blender/shopblocks/tremont-971-981.blend`, `assets/glb/shopblocks/tremont-971-981.glb`
 - `research/buildings/tremont-971-981/**` (references, spec, compare images)
 - you may append lines for your sources to `research/ATTRIBUTION.md` (append only; never rewrite others' lines)
 

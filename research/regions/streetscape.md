@@ -61,3 +61,24 @@ Mismatches:
 - Progress check: sub-agents had barely started when the usage limit hit. lamps-furniture has a partial module
   (banners/data/models/pool, not yet wired: `disables` empty), and greenery has the tree inventory. The other 5 have no
   code yet. The briefs got addenda (_common, lamps-furniture, signals-signs).
+
+## 2026-12-18: Blender switch
+- All prop geometry now goes through Blender: `assets/blender/props/<name>.blend` → `assets/glb/props/<name>.glb`, with
+  data-driven placement in JS.
+- Lead added a shared loader, `src/world/streetscape/propGLB.js`: `loadProp` (cached; de-quantises meshopt attributes,
+  bakes node transforms, merges per material, splits `LOD1…` far models, skips `COLLIDER…`) and `placeProp` (Banded
+  instancing with LOD bands, registered in S.updaters). Node test with a Blender-made GLB passed (Z-up → y-up, near/far
+  split, instancing).
+- _common addendum (2): Blender rules, prop name prefixes per slug, conventions (origin, base Z=0, front −Y), prop size
+  limits.
+- Queued relays added to the briefs. roads-markings: YMCA/313-315 sidewalks, the quad wedge at (−89.3,−110.5) plus
+  yellow hatching, Burke/Benton widths, Engine 37 apron. greenery: BPRD trees clear of the shop strips.
+  signals-signs (55 intersections) and lamps-furniture (streetlights + NEU points) were already in their addenda.
+- Pre-switch JS compares exist (bus-stops, signals-signs, greenery and others); reviewing when main forwards them.
+- Preliminary look at the pre-switch compares (formal review when main forwards them):
+  - signals-signs `compare-hunt-opera.png`: mast arms, heads, ped heads and banners read well.
+  - bus-stops `compare-opera-pl.png`: the shelter reads as a bare frame plus an ad board, sited ~10 m too far SW. The
+    reference has a full glass shelter (roof, back and side panels) right at the near end. Probably a fix item for the
+    Blender shelter.
+  - Shared: kerbside red bike lane, chevrons and bike symbols still missing (roads-markings). The outbound reservation
+    edge at Opera Pl shows platform pickets where the reference shows the curb wall plus guard rail (greenline-track).

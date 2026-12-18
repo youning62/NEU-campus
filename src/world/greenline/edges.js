@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { Path, resample, offsetPts, sweep, strip } from './common.js';
 import { RT } from './track.js';
 import { pointInPoly } from '../../core/util.js';
+import { bayItems, GUARD_H, PICKET_H } from './props.js';
 
 export const WALL_TOP = 0.62;
 const EDGE = 2.65;       // reservation edge offset from the track centre (matches the slab in track.js)
@@ -36,6 +37,7 @@ function post(r, y0, h, x, z) {
  * Round posts every 2.4 m, rectangular top rail and a lighter mid rail.
  */
 export function guardRail(G, line, yBase, { h = 0.42 } = {}) {
+  if (G.glb) { G.items.guard.push(...bayItems(line, yBase, h / GUARD_H)); return; }
   const { B } = G;
   const pts = resample(line, 2);
   const P = new Path(pts);
@@ -51,6 +53,7 @@ export function guardRail(G, line, yBase, { h = 0.42 } = {}) {
 
 /** black picket fence along `line`, from yBase(s) to yBase(s)+h */
 export function picketFence(G, line, yBase, h = 1.15) {
+  if (G.glb) { G.items.picket.push(...bayItems(line, yBase, h / PICKET_H)); return; }
   const { B } = G;
   const pts = resample(line, 2);
   const P = new Path(pts);

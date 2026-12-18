@@ -13,6 +13,7 @@ import { buildTrains } from './greenline/trains.js';
 import { buildHeadhouses } from './greenline/headhouses.js';
 import { buildCorridor } from './greenline/corridor.js';
 import { buildEdges } from './greenline/edges.js';
+import { useGLB, loadGreenlineProps, placeGreenlineProps } from './greenline/props.js';
 import { canvasTexture, flatGeometry } from '../core/util.js';
 
 export const replaces = ['w29803203', 'r20296998', 'w29600101'];
@@ -72,7 +73,7 @@ const REMAP = {
   rail: ['vc', 0x6f645a], ties: ['vc', 0x4a3c30], pole: ['vc', 0x3b3f3c], insul: ['vc', 0x8a5a3a], steel: ['vc', 0xb9bec2],
   steelDark: ['vc', 0x2c3230], roof: ['vc', 0x4a4f53], mbtaGreen: ['vc', 0x00843d], mbtaOrange: ['vc', 0xed8b00],
   black: ['vc', 0x050505], fvm: ['vc', 0x9aa0a4], darkGlass: ['vc', 0x223038], guard: ['vc', 0x181a19],
-  curb: ['cvc', 0xa9a7a2], concrete: ['cvc', 0xd4d0c8], platformEdge: ['cvc', 0xc4c0b8], wall: ['cvc', 0xbfbab0],
+  panel: ['cvc', 0x8e8c88], curb: ['cvc', 0xa9a7a2], concrete: ['cvc', 0xd4d0c8], platformEdge: ['cvc', 0xc4c0b8], wall: ['cvc', 0xbfbab0],
 };
 
 function makeMaterials() {
@@ -129,7 +130,10 @@ export async function build(ctx) {
   ctx.scene.add(group);
   const { M, T } = makeMaterials();
   const B = new Batch(REMAP);
-  const G = { ctx, B, BT: B, M, T, caps: [], wires: [], stationPlatforms: [], resRuns: [], _fenced: new Set(), group };
+  const G = { ctx, B, BT: B, M, T, caps: [], wires: [], stationPlatforms: [], resRuns: [], _fenced: new Set(), group,
+    glb: useGLB(), props: null, items: { pole: [], shelter: [], guard: [], picket: [] } };
+  // Blender props (catenary poles, shelters, guard rail / picket bays, Type 8 LRV); ?noglb -> legacy JS geometry
+  if (G.glb) { try { G.props = await loadGreenlineProps(ctx); } catch (e) { console.error('[greenline] props', e); G.glb = false; } }
 
   const net = analyseNetwork(ctx);
   G.net = net;
@@ -142,6 +146,7 @@ export async function build(ctx) {
 
   Batch.stats = [];
   B.flush(group, M, { renderOrder: -2 });
+  if (G.glb) { try { placeGreenlineProps(G); } catch (e) { console.error('[greenline] place props', e); } }
   console.log('[greenline-dbg] ' + Batch.stats.join(' '));
   Batch.stats = null;
 

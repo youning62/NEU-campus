@@ -1,0 +1,140 @@
+{
+ "wall": {
+  "color": "#8e604e",
+  "material": "brick"
+ },
+ "trim": {
+  "color": "#cbc2b0"
+ },
+ "base": {
+  "h": 0.85,
+  "color": "#cbc2b0",
+  "depth": 0.06
+ },
+ "floor_heights": [
+  4.6,
+  4.1,
+  4.1,
+  4.1
+ ],
+ "window": {
+  "type": "punched",
+  "recess": 0.16,
+  "frame": "#e6e6e0",
+  "glass": "#28323a",
+  "sill": 0.55,
+  "head": 3.2,
+  "lintel": {
+   "h": 0.48,
+   "ext": 0.2,
+   "depth": 0.1
+  }
+ },
+ "floor_overrides": {
+  "0": {
+   "window": {
+    "sill": 1.0,
+    "head": 3.6
+   }
+  }
+ },
+ "window_types": {
+  "W": {
+   "w": 3.3,
+   "mullions": {
+    "v": 3,
+    "h": 2
+   },
+   "centre_mullion": 0.18,
+   "bay": 4.3
+  },
+  "N": {
+   "w": 1.5,
+   "mullions": {
+    "v": 1,
+    "h": 2
+   },
+   "bay": 2.3
+  },
+  "M": {
+   "w": 2.0,
+   "mullions": {
+    "v": 2,
+    "h": 2
+   }
+  }
+ },
+ "parapet": {
+  "coping": true
+ },
+ "a": [
+  -152.3,
+  332.8
+ ],
+ "b": [
+  -156.8,
+  372.9
+ ],
+ "len": 40.35,
+ "runs": [
+  {
+   "u": [
+    0,
+    21.5
+   ],
+   "floors": 3,
+   "seq": [
+    0.9,
+    "N",
+    "N",
+    "W",
+    "W",
+    "W",
+    "N"
+   ]
+  },
+  {
+   "u": [
+    21.5,
+    35.1
+   ],
+   "floors": 4,
+   "seq": [
+    0.35,
+    "W",
+    "W",
+    "W"
+   ]
+  },
+  {
+   "u": [
+    35.1,
+    40.35
+   ],
+   "tower": true,
+   "proj": 0.5,
+   "h": 20.4,
+   "seq": [
+    "N per upper floor"
+   ]
+  }
+ ],
+ "entrances": [
+  {
+   "x": 37.4,
+   "w": 1.7,
+   "h": 2.9,
+   "type": "door",
+   "door": "#6e4f33",
+   "surround": "cast stone + hood",
+   "plaque": "RYDER HALL (assumed)"
+  }
+ ],
+ "refs": [
+  "f2_0_4693180977567359",
+  "f2_2_240080797877600",
+  "xW1_1879821776505056",
+  "xW2_1154890030266851",
+  "xSW_2822982841429296"
+ ]
+}

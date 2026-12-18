@@ -47,3 +47,5 @@ None yet — run `fetch_mapillary.py --building <osm id of the host building> --
   research/buildings/331-huntington/spec.md). Identify those shops from current Mapillary images and sign them.
   If they have no OSM POI, add signs only (no claims) and list the names in your report.
 - Use the existing blank sign bands and shell openings. Do not cut new openings and do not change building modules.
+
+> **BLENDER SWITCH (2026-12-18):** model in Blender. See the "BLENDER SWITCH" section of _common.md. Source: assets/blender/shopblocks/sb-huntington-317-331.blend (create it if missing).

@@ -1,7 +1,7 @@
 // MBTA bus stops (MBTA v3 API, route_type 3, fetched 2026-12-17; research/streets/mbta_bus_stops.json), game coords.
 // Ruggles busway stops (17861-17871) are excluded: they belong to the ruggles-station module.
 // sh: 1 = standard glass shelter, 2 = Silver Line station canopy (both decided per stop from Mapillary 2026 panos +
-// BPDA 2023 ortho, see research/streets/bus-stops/notes.md); absent = pole sign only. hint = side/position override.
+// BPDA 2023 ortho, see research/streets/bus-stops/notes.md); absent = pole sign only. hint = side/position override; pos = shelter roof centre traced on the BPDA 2023 ortho.
 export const STOPS = [
   {"id":"1399","n":"Belvidere St @ Huntington Ave","on":"Belvidere Street","x":537.8,"z":-677.5,"r":["55","57"]},
   {"id":"11390","n":"Dalton St @ Belvidere St","on":"Dalton Street","x":358.8,"z":-756.4,"r":["55","57"]},
@@ -13,7 +13,7 @@ export const STOPS = [
   {"id":"60","n":"Washington St @ Lenox St","on":"Washington Street","x":843.3,"z":538.5,"r":["SL4","SL5","15"],"sh":2},
   {"id":"89","n":"Massachusetts Ave @ St Botolph St","on":"Massachusetts Avenue","x":417.9,"z":-278.6,"r":["1"]},
   {"id":"82","n":"Massachusetts Ave @ Huntington Ave","on":"Massachusetts Avenue","x":400.1,"z":-270.1,"r":["1"]},
-  {"id":"188","n":"Massachusetts Ave @ Massachusetts Ave Station","on":"Massachusetts Avenue","x":502.6,"z":-197.0,"r":["1"],"sh":1,"hint":[509.6,-204.5]},
+  {"id":"188","n":"Massachusetts Ave @ Massachusetts Ave Station","on":"Massachusetts Avenue","x":502.6,"z":-197.0,"r":["1"],"sh":1,"hint":[509.6,-204.5],"pos":[509.8,-203.6]},
   {"id":"187","n":"Massachusetts Ave @ Massachusetts Ave Station","on":"Massachusetts Avenue","x":483.2,"z":-195.1,"r":["1"]},
   {"id":"1253","n":"Tremont St @ Douglas Pk","on":"Tremont Street","x":511.8,"z":199.8,"r":["43"],"sh":1},
   {"id":"11228","n":"Tremont St @ Lenox St","on":"Tremont Street","x":507.0,"z":224.6,"r":["43"],"sh":1},
@@ -41,13 +41,13 @@ export const STOPS = [
   {"id":"1322","n":"Tremont St @ Sewall St","on":"Tremont Street","x":-709.2,"z":888.4,"r":["66"]},
   {"id":"1323","n":"Tremont St @ Columbus Ave","on":"Tremont Street","x":-504.6,"z":926.3,"r":["66"]},
   {"id":"1258","n":"Tremont St @ Roxbury Crossing Station","on":"Columbus Avenue","x":-463.3,"z":945.0,"r":["22"]},
-  {"id":"51317","n":"Huntington Ave @ Ruggles St","on":"Huntington Avenue","x":-491.4,"z":232.5,"r":["39"],"sh":1},
+  {"id":"51317","n":"Huntington Ave @ Ruggles St","on":"Huntington Avenue","x":-491.4,"z":232.5,"r":["39"],"sh":1,"pos":[-482.4,233.4]},
   {"id":"71391","n":"Huntington Ave @ Louis Prang St","on":"Huntington Avenue","x":-563.3,"z":235.6,"r":["28","39","65","85"]},
   {"id":"11148","n":"Malcolm X Blvd @ Madison Park HS","on":"Malcolm X Blvd","x":-158.0,"z":947.3,"r":["15","23","28","44","45","66"]},
   {"id":"1785","n":"Ruggles St @ Annunciation Rd","on":"Ruggles Street","x":-293.9,"z":361.6,"r":["8","9","19","22","28","47","65","85"]},
   {"id":"1257","n":"Tremont St @ Prentiss St","on":"Tremont Street","x":-282.9,"z":764.8,"r":["22"]},
   {"id":"1224","n":"Tremont St opp Prentiss St","on":"Tremont Street","x":-258.6,"z":789.7,"r":["15","23","28","44","45"]},
-  {"id":"1798","n":"Ruggles St @ Parker St","on":"Ruggles Street","x":-332.0,"z":323.3,"r":["8","19","28","47","65","85"],"sh":1},
+  {"id":"1798","n":"Ruggles St @ Parker St","on":"Ruggles Street","x":-332.0,"z":323.3,"r":["8","19","28","47","65","85"],"sh":1,"pos":[-334.7,325.1]},
   {"id":"61391","n":"Huntington Ave @ Forsyth Way","on":"Huntington Avenue","x":-244.2,"z":64.7,"r":["9","39"]},
   {"id":"71317","n":"Huntington Ave @ Parker St","on":"Huntington Avenue","x":-250.8,"z":110.3,"r":["39"]},
   {"id":"91","n":"Massachusetts Ave @ Clearway St","on":"Massachusetts Avenue","x":202.5,"z":-615.7,"r":["1"],"sh":1},
@@ -58,7 +58,7 @@ export const STOPS = [
   {"id":"11592","n":"Ruggles St @ Cabot St","on":"Ruggles Street","x":166.8,"z":661.0,"r":["8","19","47"]},
   {"id":"11593","n":"Ruggles St opp Kerr Way","on":"Ruggles Street","x":262.0,"z":736.3,"r":["8","19","47"]},
   {"id":"1226","n":"Tremont St @ Whittier St","on":"Tremont Street","x":17.1,"z":582.9,"r":["8","19","43","47"],"sh":1},
-  {"id":"41391","n":"Huntington Ave @ Opera Pl","on":"Huntington Avenue","x":-13.7,"z":-62.0,"r":["9","39"],"sh":1},
+  {"id":"41391","n":"Huntington Ave @ Opera Pl","on":"Huntington Avenue","x":-13.7,"z":-62.0,"r":["9","39"],"sh":1,"pos":[-15.5,-63.0]},
   {"id":"81317","n":"360 Huntington Ave","on":"Huntington Avenue","x":24.8,"z":-40.1,"r":["39"],"sh":1},
   {"id":"1922","n":"Ipswich St @ Boylston St","on":"Ipswich Street","x":-521.1,"z":-624.3,"r":["55"]},
   {"id":"1925","n":"Kilmarnock St @ Queensberry St","on":"Kilmarnock Street","x":-830.0,"z":-280.3,"r":["55"]},

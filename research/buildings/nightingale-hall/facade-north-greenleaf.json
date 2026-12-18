@@ -1,0 +1,77 @@
+{
+ "facade": "north (Greenleaf St), OSM facade 8",
+ "length_m": 28.24,
+ "wall": {
+  "color": "#704a40",
+  "material": "brick",
+  "brick": {
+   "bond": "running"
+  }
+ },
+ "trim": {
+  "color": "#c4b9a5"
+ },
+ "floor_heights": [
+  1.5,
+  3.7,
+  3.5,
+  3.5,
+  3.5,
+  3.5
+ ],
+ "floors": 6,
+ "note_floors": "raised basement (segmental windows at sidewalk) + 5 storeys; roof deck 19.2, parapet 20.15, coping 20.3",
+ "bays": {
+  "pavilion_m": 9.65,
+  "count": 7,
+  "width": 2.66
+ },
+ "window": {
+  "w": 1.4,
+  "sill": 0.7,
+  "head": 3.1,
+  "type": "punched",
+  "head_shape": "segmental arch (rise ~0.11 w)",
+  "recess": 0.25,
+  "frame": "#4a3e36",
+  "glass": "#5f717c",
+  "mullions": {
+   "v": 1,
+   "h": 1
+  },
+  "sill_material": "cast stone"
+ },
+ "floor_overrides": {
+  "0": {
+   "window": {
+    "w": 1.1199999999999999,
+    "sill": 0.28,
+    "head": 1.28
+   }
+  },
+  "1": {
+   "window": {
+    "head": 3.3
+   }
+  }
+ },
+ "bands": [
+  {
+   "y": 16.28,
+   "h": 0.12,
+   "depth": 0.05,
+   "what": "sill course under top storey"
+  },
+  {
+   "y": 19.2,
+   "h": 0.22,
+   "depth": 0.05,
+   "what": "belt over top-storey heads"
+  }
+ ],
+ "parapet": {
+  "h": 0.95,
+  "coping": true
+ },
+ "notes": "Pavilion: corner quoin | 2 windows 1.7 m | quoin | 1 window 1.7 m (keystones) | quoin, water table; then 7 regular narrow bays up to Lake Hall."
+}

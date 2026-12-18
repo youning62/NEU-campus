@@ -177,7 +177,7 @@ export function buildTracks(G, net) {
         if (!net.inCrossing(a.x, a.z) || inRamp(a.x, a.z)) continue;
         let e = s; while (e < P.length) { const b = P.at(e); if (!net.inCrossing(b.x, b.z)) break; e += 0.75; }
         const sub = P.sub(Math.max(0, s - 0.4), Math.min(P.length, e + 0.4));
-        B.add('panel', strip(sub, 1.4, -1.4, 0.045));
+        B.add('panel', strip(sub, 1.4, -1.4, 0.05));
         s = e;
       }
     }
@@ -377,6 +377,10 @@ function buildCatenary(G, net) {
         B.add('pole', box(0.22, topY - 1.15, 0.22, x, 1.15 + (topY - 1.15) / 2, z, yaw));
       }
       B.add('pole', beam([a.x + a.nx * 4.85, topY, a.z + a.nz * 4.85], [a.x - a.nx * 4.85, topY, a.z - a.nz * 4.85], 0.18, 0.25));
+    } else if (G.glb) {
+      // Blender gl-catenary-pole (twin cantilevers modelled for tracks at +-1.85 m; scaled to the real half spacing)
+      const half = tracks.reduce((a, t) => a + t.d, 0) / tracks.length;
+      G.items.pole.push({ x: a.x, y: ground, z: a.z, ry: yaw, s: [1, 1, Math.max(0.8, Math.min(1.4, half / 1.85))] });
     } else {
       // centre pole with two cantilever arms (MBTA reservation style)
       B.add('pole', cyl(0.13, topY - ground + 0.3, a.x, ground, a.z, 10, 0.1));

@@ -2507,3 +2507,83 @@
 - NEU News 2026-01-30 "Switching to reusable containers at Curry Student Center" (Alyssa Stone) and 2024-08-06 "Through the glass":
   **reference only** (food court colours and fixtures).
 - BPDA 3D Smart Model (PDDL) and OpenStreetMap (ODbL): atrium/penthouse heights, vendor/Starbucks POIs, indoor footways.
+- Mapillary image 3541051942729799 (2026-11-23) — https://www.mapillary.com/app/?pKey=3541051942729799 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-beatty facade 0
+- Mapillary image 4415362405381615 (2026-11-04) — https://www.mapillary.com/app/?pKey=4415362405381615 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-beatty facade 0
+- Mapillary image 2025965861419157 (2026-11-23) — https://www.mapillary.com/app/?pKey=2025965861419157 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-beatty facade 0
+- Mapillary image 1493236831927687 (2025-10-29) — https://www.mapillary.com/app/?pKey=1493236831927687 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-beatty facade 0
+- Mapillary image 1697443217130436 (2017-10-10) — https://www.mapillary.com/app/?pKey=1697443217130436 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-beatty facade 0
+- Mapillary image 1859988705004770 (2026-11-23) — https://www.mapillary.com/app/?pKey=1859988705004770 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-beatty facade 1
+- Mapillary image 2154499185437236 (2026-11-04) — https://www.mapillary.com/app/?pKey=2154499185437236 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-beatty facade 1
+- Mapillary image 1344165417109135 (2025-10-29) — https://www.mapillary.com/app/?pKey=1344165417109135 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-beatty facade 1
+- Mapillary image 131324242363286 (2019-12-23) — https://www.mapillary.com/app/?pKey=131324242363286 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-beatty facade 5
+- Mapillary image 471464360794731 (2017-10-06) — https://www.mapillary.com/app/?pKey=471464360794731 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-beatty facade 7
+- Mapillary image 513274059702386 (2017-10-04) — https://www.mapillary.com/app/?pKey=513274059702386 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-beatty facade 7
+- Mapillary image 221461879372952 (2019-12-08) — https://www.mapillary.com/app/?pKey=221461879372952 — CC-BY-SA 4.0, Mapillary contributors — ref for fenway-center facade 0
+- Mapillary image 1742526655919898 (2017-10-10) — https://www.mapillary.com/app/?pKey=1742526655919898 — CC-BY-SA 4.0, Mapillary contributors — ref for fenway-center facade 0
+- Mapillary image 380402936579281 (2019-12-08) — https://www.mapillary.com/app/?pKey=380402936579281 — CC-BY-SA 4.0, Mapillary contributors — ref for fenway-center facade 1
+- Mapillary image 655184555882098 (2021-05-14) — https://www.mapillary.com/app/?pKey=655184555882098 — CC-BY-SA 4.0, Mapillary contributors — ref for 407-huntington facade 0
+- Mapillary image 1007065722455954 (2026-11-22) — https://www.mapillary.com/app/?pKey=1007065722455954 — CC-BY-SA 4.0, Mapillary contributors — ref for 407-huntington facade 0
+- Mapillary image 530539168322681 (2021-04-26) — https://www.mapillary.com/app/?pKey=530539168322681 — CC-BY-SA 4.0, Mapillary contributors — ref for 407-huntington facade 0
+- Mapillary image 3973352102751733 (2017-10-12) — https://www.mapillary.com/app/?pKey=3973352102751733 — CC-BY-SA 4.0, Mapillary contributors — ref for 407-huntington facade 0
+- Mapillary image 1148722747753653 (2026-11-23) — https://www.mapillary.com/app/?pKey=1148722747753653 — CC-BY-SA 4.0, Mapillary contributors — ref for 407-huntington facade 1
+- Mapillary image 822061025078583 (2020-01-22) — https://www.mapillary.com/app/?pKey=822061025078583 — CC-BY-SA 4.0, Mapillary contributors — ref for 407-huntington facade 1
+- Mapillary image 585258612866755 (2017-10-10) — https://www.mapillary.com/app/?pKey=585258612866755 — CC-BY-SA 4.0, Mapillary contributors — ref for 407-huntington facade 1
+- Mapillary image 375716797202829 (2017-10-05) — https://www.mapillary.com/app/?pKey=375716797202829 — CC-BY-SA 4.0, Mapillary contributors — ref for 407-huntington facade 1
+- Mapillary image 587891317748895 (2025-11-13) — https://www.mapillary.com/app/?pKey=587891317748895 — CC-BY-SA 4.0, Mapillary contributors — ref for 407-huntington facade 1
+- Mapillary image 217838419803570 (2017-10-06) — https://www.mapillary.com/app/?pKey=217838419803570 — CC-BY-SA 4.0, Mapillary contributors — ref for 407-huntington facade 5
+- Mapillary image 1102130330278149 (2017-10-06) — https://www.mapillary.com/app/?pKey=1102130330278149 — CC-BY-SA 4.0, Mapillary contributors — ref for 407-huntington facade 5
+- Mapillary image 3586022411623526 (2021-05-08) — https://www.mapillary.com/app/?pKey=3586022411623526 — CC-BY-SA 4.0, Mapillary contributors — ref for 407-huntington facade 6
+- Mapillary image 754024271955549 (2017-10-04) — https://www.mapillary.com/app/?pKey=754024271955549 — CC-BY-SA 4.0, Mapillary contributors — ref for 407-huntington facade 6
+- Mapillary image 2248234622389303 (2026-11-18) — https://www.mapillary.com/app/?pKey=2248234622389303 — CC-BY-SA 4.0, Mapillary contributors — ref for 407-huntington facade 7
+- Mapillary image 160924432628860 (2017-10-11) — https://www.mapillary.com/app/?pKey=160924432628860 — CC-BY-SA 4.0, Mapillary contributors — ref for 407-huntington facade 7
+- Mapillary image 401444055861077 (2024-03-21) — https://www.mapillary.com/app/?pKey=401444055861077 — CC-BY-SA 4.0, Mapillary contributors — ref for 407-huntington facade 7
+- Mapillary image 1155968205421875 (2024-04-11) — https://www.mapillary.com/app/?pKey=1155968205421875 — CC-BY-SA 4.0, Mapillary contributors — ref for 407-huntington facade 7
+- Mapillary image 203372834707033 (2017-10-10) — https://www.mapillary.com/app/?pKey=203372834707033 — CC-BY-SA 4.0, Mapillary contributors — ref for fenway-center facade 0
+- Mapillary image 162192895751995 (2019-12-08) — https://www.mapillary.com/app/?pKey=162192895751995 — CC-BY-SA 4.0, Mapillary contributors — ref for fenway-center facade 1
+- Mapillary image 584365962477605 (2017-10-09) — https://www.mapillary.com/app/?pKey=584365962477605 — CC-BY-SA 4.0, Mapillary contributors — ref for fenway-center facade 1
+- Mapillary image 948532222352406 (2019-12-08) — https://www.mapillary.com/app/?pKey=948532222352406 — CC-BY-SA 4.0, Mapillary contributors — ref for fenway-center facade 6
+- Mapillary image 4003470273075333 (2017-10-03) — https://www.mapillary.com/app/?pKey=4003470273075333 — CC-BY-SA 4.0, Mapillary contributors — ref for fenway-center facade 6
+
+## streetscape/roads-markings
+Research references only (nothing embedded in the game):
+- BPDA 2023 orthophoto and BPDA groundplan (PDDL) — curb lines, crosswalk / red-lane positions (straightened strips in .agent/roads-markings/).
+- Mapillary (CC-BY-SA 4.0, Mapillary contributors): 1711545483733730 and 1884943652370795 (Huntington Ave at the YMCA, 2026-11),
+  2065304974172980, 1852050965802859 and 957581208328703 (313-315 Huntington Ave), plus the streetscape-lead images
+  1529475639240601, 1733165185487518, 1148047130948716 and 1123071553670904 — https://www.mapillary.com/app/?pKey=<id>
+- Esri World Imagery (reference only, never embedded): YMCA frontage crop.
+- Mapillary image 1217269238691616 — https://www.mapillary.com/app/?pKey=1217269238691616 — CC-BY-SA 4.0, Mapillary contributors — ref for hastings-hall (St Botolph end / west return / seam compare)
+- Mapillary image 257970805971532 — https://www.mapillary.com/app/?pKey=257970805971532 — CC-BY-SA 4.0, Mapillary contributors — ref for hastings-hall (St Botolph end / west return / seam compare)
+- Mapillary image 1918362399582444 — https://www.mapillary.com/app/?pKey=1918362399582444 — CC-BY-SA 4.0, Mapillary contributors — ref for hastings-hall (St Botolph end / west return / seam compare)
+- fenway-center: BPDA 3D model BOS-E3034-G31ML-BFHCR and BPDA 2023 orthophoto (PDDL, public domain) for heights/footprint; Esri World Imagery used as visual reference only (not embedded). Geometry modelled in Blender (assets/blender/north/fenway-center.blend); procedural brick/slate textures generated in-script (no photo crops embedded).
+- nightingale-hall: BPDA 3D massing BOS-ZXZ8N-35VYJ-S0ZB8 / BOS-Y4TEM-ARX42-108SE and BPDA 2023 orthophoto (PDDL); Esri World Imagery crop used as roof reference only (not shipped).
+- forsyth-building: Wikimedia Commons "File:Forsyth Building, Northeastern University.jpg" and "File:Churchill Plaza, Northeastern University.jpg" by Edward Orde, CC BY-SA 4.0 (reference only, not embedded); Mapillary 638988683632380, 2101352040515715, 1688078486312962 (CC-BY-SA 4.0, Mapillary contributors) plus the ids listed above; BPDA 3D model BOS-DD3U8-7LK2A-0AJJO and BPDA 2023 orthophoto (PDDL); Esri World Imagery roof reference only (not shipped). Geometry modelled in Blender (assets/blender/core/forsyth-building.blend), procedural painted-brick texture generated in-script.
+- Mapillary image 2098489824135797 (2026-11-23) — https://www.mapillary.com/app/?pKey=2098489824135797 — CC-BY-SA 4.0, Mapillary contributors — ref for shillman-hall curved facade
+- Mapillary image 1687340876124427 (2026-11-23) — https://www.mapillary.com/app/?pKey=1687340876124427 — CC-BY-SA 4.0, Mapillary contributors — ref for shillman-hall curved facade
+- Mapillary image 1876768356678756 (2026-11-23) — https://www.mapillary.com/app/?pKey=1876768356678756 — CC-BY-SA 4.0, Mapillary contributors — ref for shillman-hall curved facade
+- Mapillary image 1024375277378832 (2026-11-23) — https://www.mapillary.com/app/?pKey=1024375277378832 — CC-BY-SA 4.0, Mapillary contributors — ref for shillman-hall curved facade
+- Mapillary image 1438893677916920 (2026-11-23) — https://www.mapillary.com/app/?pKey=1438893677916920 — CC-BY-SA 4.0, Mapillary contributors — ref for shillman-hall curved facade
+- Mapillary image 2075749956718059 (2026-11-23) — https://www.mapillary.com/app/?pKey=2075749956718059 — CC-BY-SA 4.0, Mapillary contributors — ref for shillman-hall curved facade
+- Mapillary image 1895603718756648 (2026-11-23) — https://www.mapillary.com/app/?pKey=1895603718756648 — CC-BY-SA 4.0, Mapillary contributors — ref for shillman-hall curved facade
+- Wikimedia Commons File:Shillman Hall 02, Northeastern University.jpg — https://commons.wikimedia.org/wiki/File%3AShillman_Hall_02%2C_Northeastern_University.jpg — CC BY-SA 2.5, myself (User:Piotrus) — ref for shillman-hall
+- Wikimedia Commons File:Shillman Hall 03, Northeastern University.jpg — https://commons.wikimedia.org/wiki/File%3AShillman_Hall_03%2C_Northeastern_University.jpg — CC BY-SA 2.5, myself (User:Piotrus) — ref for shillman-hall
+- Wikimedia Commons File:Shillman Hall 04, Northeastern University.jpg — https://commons.wikimedia.org/wiki/File%3AShillman_Hall_04%2C_Northeastern_University.jpg — CC BY-SA 2.5, myself (User:Piotrus) — ref for shillman-hall
+- Wikimedia Commons File:Shillman Hall 2007.jpg — https://commons.wikimedia.org/wiki/File%3AShillman_Hall_2007.jpg — CC BY-SA 3.0, J82554l (talk) — ref for shillman-hall
+- Wikimedia Commons File:Shillman Hall 2008.jpg — https://commons.wikimedia.org/wiki/File%3AShillman_Hall_2008.jpg — Public domain, unknown author — ref for shillman-hall
+- Wikimedia Commons File:Shillman Hall, Northeastern University.jpg — https://commons.wikimedia.org/wiki/File%3AShillman_Hall%2C_Northeastern_University.jpg — CC BY-SA 2.5, myself (User:Piotrus) — ref for shillman-hall
+- Wikimedia Commons "File:Ryder Hall, Northeastern University.jpg" (2008-08) — https://commons.wikimedia.org/wiki/File:Ryder_Hall,_Northeastern_University.jpg — User:Piotrus, CC BY-SA 2.5 — reference for ryder-hall north facade / portico (compare-north-commons.png)
+- Wikimedia Commons "File:Stairs from Ruggles Street to Ryder Hall walkway, June 2026.jpg" — https://commons.wikimedia.org/wiki/File:Stairs_from_Ruggles_Street_to_Ryder_Hall_walkway,_June_2026.jpg — Pi.1415926535, CC BY-SA 4.0 — context reference for ryder-hall (south side)
+- BPDA 3D massing BOS-DOSNT-53AJ0-5F1NK + BPDA 2023 orthophoto (PDDL) — ryder-hall massing/roof; Esri World Imagery — ryder-hall roof equipment (reference only)
+- Mapillary 2195335518025965 (2026-11-23) — https://www.mapillary.com/app/?pKey=2195335518025965 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner
+- Mapillary 1865021128009725 (2026-11-22) — https://www.mapillary.com/app/?pKey=1865021128009725 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner
+- Mapillary 218855719780454 (2021-04-10) — https://www.mapillary.com/app/?pKey=218855719780454 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner
+- Mapillary 312932950402689 (2021-04-10) — https://www.mapillary.com/app/?pKey=312932950402689 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner
+- Mapillary 187620189893617 (2021-04-10) — https://www.mapillary.com/app/?pKey=187620189893617 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner
+- Mapillary 314933193537949 (2021-04-10) — https://www.mapillary.com/app/?pKey=314933193537949 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner
+- Mapillary 292320539043015 (2021-04-10) — https://www.mapillary.com/app/?pKey=292320539043015 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner
+- Mapillary 178406660858891 (2021-04-10) — https://www.mapillary.com/app/?pKey=178406660858891 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner
+- Mapillary 327966375386310 (2021-04-10) — https://www.mapillary.com/app/?pKey=327966375386310 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner
+- Mapillary 762312227980002 (2021-04-10) — https://www.mapillary.com/app/?pKey=762312227980002 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner
+- Mapillary 516823729462199 (2021-04-10) — https://www.mapillary.com/app/?pKey=516823729462199 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner
+- Mapillary 169449551780598 (2021-04-10) — https://www.mapillary.com/app/?pKey=169449551780598 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner
+- wit-ceis: "Drone Photos Fall 2023-42.jpg" — Redsox82, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Drone_Photos_Fall_2023-42.jpg (west facade / roof reference, research/buildings/wit-ceis/compare-west-drone.png)
+- wit-ceis: Mapillary images 2225327374736637, 1967512017355126, 1494242128521177, 1687283988467731, 252412101289983 — CC-BY-SA 4.0, Mapillary contributors — facades 3/4/5 refs

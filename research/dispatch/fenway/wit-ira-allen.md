@@ -79,3 +79,7 @@ Keep the module syntactically valid at all times; a failing build breaks everyon
 sources used, open issues / anything you could not verify, kit change requests.
 
 **Update (region lead):** the photo-to-model SKILL.md is now published — follow its workflow (facade rectification → facade-spec JSON → `src/world/lib/facadeKit.js`). Lessons from accepted fenway buildings: match *rendered* colour against the photo (sunlit and shaded), avoid near-black glass (use sky-reflective glass), keep stone trim subtle unless the photo shows otherwise, use ≥16-segment rounded forms for shrubs/globes/columns, and always regenerate every compare after each change (stale compares get rejected).
+
+
+## Update 2026-12-18 (region lead): Blender
+Model this building in Blender: `assets/blender/fenway/wit-ira-allen.blend` (does not exist yet: model from scratch at real-world coords (X east, Y north = −game z, Z up, metres) or build the JS then import with glb2blend.py). Export to `assets/glb/fenway/wit-ira-allen.glb`. Follow `_common.md` → "Blender workflow" and `BLENDER_SWITCH.md`. A minimal JS module `src/world/b/fenway/wit-ira-allen.js` is still required for `meta`, `replaces`, colliders and labels; put no geometry in JS.

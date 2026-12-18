@@ -43,13 +43,9 @@ export async function build(ctx) {
   nightLit(lampMat, 2.2, 0.05);
   const lamp = K.reg(lampMat, { shadow: false });
   const doorGlass = K.reg(new THREE.MeshStandardMaterial({ name: 'ell-hall-door-glass', color: '#1c2226', transparent: true, opacity: 0.42, roughness: 0.04, metalness: 0.6, depthWrite: false }), { shadow: false });
-  // lobby finish (light plaster/limestone): slightly self-lit so the vestibule reads through the glass by day, brighter at night
-  const lobbyMat = new THREE.MeshStandardMaterial({ name: 'ell-hall-lobby', color: '#e6e0d2', emissive: '#fff1d8', emissiveIntensity: 0.3, roughness: 0.8 });
-  nightLit(lobbyMat, 0.45, 0.3);
-  const lobby = K.reg(lobbyMat, { shadow: false });
 
   // ------------------------------------------------------------------ main block
-  const m = K.mass(POLY, { y0: 0, y1: TOP, wall: brick, collide: false });   // collider with the lobby notch: vestibule()
+  const m = K.mass(POLY, { y0: 0, y1: TOP, wall: brick, collide: false });   // edge colliders with the door gaps: vestibule()
   const iN = m.edgeNear(87.85, -8.7), iW = m.edgeNear(72.0, 11.7), iE = m.edgeNear(113.05, -10.45), iS = m.edgeNear(97, 10);
   const FN = m.F[iN];
   const MID = FN.L / 2;                       // 23.22
@@ -153,7 +149,7 @@ export async function build(ctx) {
   flag(K, FN, MID + 0.4, -9.0, 30.35);
 
   // ------------------------------------------------------------------ colliders, label, finish
-  vestibule(ctx, K, m, FN, MID, cK, { stone, dark, lobby, lamp, rust });
+  vestibule(ctx, K, m, FN, MID, cK);
   K.collide();
   const tv = FN.P(MID, 0, 36);
   K.label({ name: 'Ell Hall', zh: '埃尔楼', teleport: { x: tv[0], z: tv[2], yaw: 208.3 } });
@@ -244,63 +240,19 @@ function flag(K, F, s, d, yTop) {
 }
 
 /**
- * Entrance vestibule behind the three centre doors (King Husky statue stands here at ~(91.4,-2.1), d = -7.5 in the
- * front frame): 12 m wide (s = MID +- 6), 10 m deep, floor at TER, ceiling 6.4 m with downlights, back wall with steps
- * and doors up toward Blackman Auditorium. Building collider = footprint with a notch for the vestibule; the front
- * wall between the doors stays solid.
+ * Entrance colliders. The placeholder vestibule (lobby floor, ceiling, walls, panelling, back steps and doors) was
+ * removed on 2026-12-18 at lane B's request (research/interiors/requests.md): the real lobby, its corridors and the
+ * Blackman foyer are modelled in place by src/world/interiors/ell-hall.js, which brings its own floor (y 1.76),
+ * walkables and colliders. Here: the building outline as edge colliders, with only the three entrance-door gaps open.
  */
-function vestibule(ctx, K, m, F, MID, cK, { stone, dark, lobby, lamp, rust }) {
-  const S0 = MID - 6, S1 = MID + 6, DB = -10, DF = -0.32, YC = 6.4, W = 1.7, DH = 3.2;
-  const lb = K.bk(lobby), IN = [-F.N[0], 0, -F.N[2]], TT = F.T, TN = [-F.T[0], 0, -F.T[2]];
-  const q = (bk, a, b, c, d, n) => bk.quad(a, b, c, d, n);
-  // floor, ceiling
-  K.slab(lobby, [P(F, S0, DF), P(F, S1, DF), P(F, S1, DB), P(F, S0, DB)], TER);   // warm wood-tone/terrazzo floor
-  K.slab(lobby, [P(F, S0, DF), P(F, S1, DF), P(F, S1, DB), P(F, S0, DB)], YC, { down: true });
-  // side walls (facing inward) and back wall (facing the doors)
-  q(lb, F.P(S0, TER, DF), F.P(S0, TER, DB), F.P(S0, YC, DB), F.P(S0, YC, DF), TT);
-  q(lb, F.P(S1, TER, DF), F.P(S1, TER, DB), F.P(S1, YC, DB), F.P(S1, YC, DF), TN);
-  q(lb, F.P(S0, TER, DB), F.P(S1, TER, DB), F.P(S1, YC, DB), F.P(S0, YC, DB), F.N);
-  // inner face of the front wall with the three door holes
-  const xs = [S0]; for (const k of [4, 5, 6]) xs.push(cK(k) - W / 2 - 0.06, cK(k) + W / 2 + 0.06); xs.push(S1);
-  for (let i = 0; i < xs.length; i += 2) q(lb, F.P(xs[i], TER, DF), F.P(xs[i + 1], TER, DF), F.P(xs[i + 1], YC, DF), F.P(xs[i], YC, DF), IN);
-  for (let i = 1; i < xs.length - 1; i += 2) q(lb, F.P(xs[i], TER + DH + 0.06, DF), F.P(xs[i + 1], TER + DH + 0.06, DF), F.P(xs[i + 1], YC, DF), F.P(xs[i], YC, DF), IN);
-  // back: 5 steps up to a landing, three dark double doors (toward Blackman), with a lit transom band
-  const RISE = 0.16, RUN = 0.3;
-  for (let j = 1; j <= 5; j++) frameBox(K.bk(stone), F, MID - 3.5, MID + 3.5, TER, TER + j * RISE, DB, DB + 1.8 - (j - 1) * RUN, { bottom: false, back: false });
-  const yL = TER + 5 * RISE;
-  // mahogany panelling on the back wall (full width, to 4.9 m) and wainscot on the side walls; dark marble base band
-  K.box(rust, F, S0, S1, yL, TER + 4.9, DB, DB + 0.06);
-  K.box(rust, F, S0, MID - 3.5, TER, yL, DB, DB + 0.06); K.box(rust, F, MID + 3.5, S1, TER, yL, DB, DB + 0.06);
-  for (const [sa, sb] of [[S0, S0 + 0.05], [S1 - 0.05, S1]]) K.box(rust, F, sa, sb, TER, TER + 3.0, DB, DF);
-  K.box(dark, F, MID - 3.6, MID + 3.6, TER, TER + 0.12, DB + 1.8, DB + 1.84);
-  for (const sx of [MID - 6, MID + 3.5]) K.box(dark, F, sx, sx + 2.5, TER, TER + 0.2, DB, DB + 0.08);
-  for (const o of [-2.2, 0, 2.2]) {
-    K.glass(F, MID + o - 0.8, MID + o + 0.8, yL, yL + 2.6, DB + 0.07, 'doorBronze2', false);
-    K.box(lamp, F, MID + o - 0.8, MID + o + 0.8, yL + 0.05, yL + 0.4, DB + 0.07, DB + 0.09);          // brass kick plates
-    K.box(lamp, F, MID + o - 0.75, MID + o + 0.75, yL + 1.0, yL + 1.04, DB + 0.09, DB + 0.13);         // brass push rails
-  }
-  for (const o of [-1.1, 1.1]) {
-    const sx = MID + o, pa = F.P(sx, 0, DB + 0.3), pb = F.P(sx, 0, DB + 2.0);
-    const bk = K.bk(lamp), g = new THREE.CylinderGeometry(0.025, 0.025, 1.0, 6), g2 = g.clone();
-    g.translate(pa[0], yL + 0.5, pa[2]); g2.translate(pb[0], TER + 0.5, pb[2]); bk.add(g); bk.add(g2);
-    bk.add(bar(F, sx, DB + 0.3, yL + 1.0, DB + 2.0, TER + 1.0, 0.05));
-  }
-  ctx.walkable.addFn([P(F, MID - 3.5, DB), P(F, MID + 3.5, DB), P(F, MID + 3.5, DB + 1.8), P(F, MID - 3.5, DB + 1.8)], (x, z) => {
-    const d = (x - F.a[0]) * F.n[0] + (z - F.a[1]) * F.n[1];
-    return TER + Math.min(5, Math.max(1, Math.ceil((DB + 1.8 - d) / RUN))) * RISE;
-  });
-  // downlights: 3 x 3 grid
-  for (const s of [MID - 4, MID, MID + 4]) for (const d of [-2.5, -5.5, -8.0]) K.box(lamp, F, s - 0.18, s + 0.18, YC - 0.03, YC, d - 0.18, d + 0.18);
-  ctx.walkable.addFlat([P(F, S0, 0.05), P(F, S1, 0.05), P(F, S1, DB), P(F, S0, DB)], TER);
-  // colliders: footprint with the vestibule notch (edges only), plus the front-wall piers between the doors
-  const poly = m.poly, iN = m.F.indexOf(F), a = poly[iN], b = poly[(iN + 1) % poly.length];
-  const ring = [];
-  for (let i = 0; i < poly.length; i++) {
-    const pt = poly[(iN + 1 + i) % poly.length]; ring.push(pt);
-  }
-  // ring starts at b (end of front edge) and ends at a (start of front edge); insert the notch between a and b
-  ring.push(P(F, S0, 0), P(F, S0, DB), P(F, S1, DB), P(F, S1, 0));
-  void a; void b;
-  ctx.colliders.addPolygon(ring, 0, TOP);
-  for (let i = 0; i < xs.length; i += 2) ctx.colliders.addPolygon([P(F, xs[i], 0.02), P(F, xs[i + 1], 0.02), P(F, xs[i + 1], DF), P(F, xs[i], DF)], 0, TOP);
+function vestibule(ctx, K, m, F, MID, cK) {
+  const W = 1.7;
+  const xs = []; for (const k of [4, 5, 6]) xs.push(cK(k) - W / 2 - 0.06, cK(k) + W / 2 + 0.06);
+  const poly = m.poly, iN = m.F.indexOf(F), n = poly.length;
+  // every edge except the front one, as one open polyline from the end of the front edge round to its start
+  const ring = []; for (let i = 0; i <= n - 1; i++) ring.push(poly[(iN + 1 + i) % n]);
+  ctx.colliders.addPolyline(ring, 0, TOP);
+  // front edge (s = 0..L from its start) with the three door gaps
+  const cuts = [0, ...xs, F.L];
+  for (let i = 0; i < cuts.length; i += 2) ctx.colliders.addPolyline([P(F, cuts[i], 0), P(F, cuts[i + 1], 0)], 0, TOP);
 }

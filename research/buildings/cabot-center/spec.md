@@ -41,3 +41,23 @@ compare-f3_0 (NE corner + annex), compare-f0_0 (Forsyth; legacy generic Barletta
 - Entrances not verified (none visible on Huntington/Forsyth); the annex door is the only one modelled.
 - NE base between the wrap and the annex is hidden by trees in every photo (modelled as brick).
 - At night every pane glows (one lit hall material) — looks uniform.
+
+## Review r1 fixes (2026-12-18) and the move to Blender
+- Huntington base: photo-collage wrap from the ground to 3.3 m, pale cream block #d3cdbf from 3.3 to 4.8 m, glazing
+  from 4.8 m. The collage is muted: blue, white and grey, with a few reds. The Blender pass blurred it slightly
+  and added grain.
+- NE corner: speckled granite/terrazzo panel (#4a4a4a, black and white speckle) keeping a narrow dark graphic wedge.
+  EXPERIENCE is a red panel about 5.1 m wide (about 40 % of the panel) with white-outlined lettering, plus
+  "powered by Northeastern".
+- Forsyth (SW) face: solid white-painted wall #e4e2dc from 0 to 4.8 m, then bronze glazing to the eave. The SE wall
+  and the annex walls are white-painted too. Three white generator boxes (with JS colliders) stand on the Forsyth
+  side. Note: in f0_0 the "4.8 m white wall + ~3 m clerestory" is mostly Barletta's 4.8 m front block in front of
+  Cabot. Cabot's own glazing visibly runs from about 3.5 m to the eave on the first 25 m, so I kept glazing from
+  4.8 m to the eave rather than a 3 m band.
+- Annex north door: glass double door centred u = 15.7 from A_N (u 14.75 to 16.65), world about (-15.9, 24.5).
+  It faces the interior's 'Quad Annex Entrance' trigger at (-16.0, 21.8).
+- Draw calls 12 -> 10: annex roof merged into the fascia grey; the sign and the terrazzo panel moved into the wrap texture.
+- Geometry source is now `assets/blender/westvillage/cabot-center.blend` -> `assets/glb/westvillage/cabot-center.glb`
+  (400 KB). Objects: base_block_cream, walls_white_painted, trim_sills_coping, glazing, frames_bronze,
+  wraps_collage_terrazzo, fascia_gables_annexroof, roof_hall, lamp_annex_door, roof_vents_units. The wraps
+  texture is a packed 1024² JPEG.

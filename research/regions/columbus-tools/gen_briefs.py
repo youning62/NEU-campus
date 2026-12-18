@@ -24,9 +24,16 @@ You are the dedicated agent for exactly ONE item of the NEU Boston campus 1:1 re
      Use it for non-rectilinear parts (curves, fins, louvers, canopies, garages) and labels/signs.
    Do NOT edit either kit; if you need a kit change, say so in your report.
 4. Region inventory: `/home/user/neu-campus/research/regions/columbus.md`.
+5. **BLENDER (mandatory since 2026-12-18):** `research/dispatch/BLENDER_SWITCH.md` and `.claude/skills/blender-model/SKILL.md`.
+   ALL geometry is modelled headless in Blender: `assets/blender/{adir}/{slug}.blend` (create it if missing, real-world
+   coords X = east, Y = north = −game z, Z = up) → export `assets/glb/{adir}/{slug}.glb` with `tools/blender/blend2glb.py`.
+   The JS module (`src/world/…/{slug}.js`) keeps only meta, `replaces`/`claimsPois`/`hidesRoads`, colliders, walkables,
+   labels, doors/night hooks. Where this brief says "model in your module", read "model in the .blend". Never use the live
+   Blender on port 9876. Keep bpy scripts in `.agent/{slug}/`. GLB ≲ 3 MB; ≤ {dc} materials (= draw calls).
 
 ## You own (create/edit only these)
 {owns}
+- `assets/blender/{adir}/{slug}.blend`, `assets/glb/{adir}/{slug}.glb`
 - `research/buildings/{slug}/**` (references, spec, compare images)
 - you may append lines for your sources to `research/ATTRIBUTION.md` (append only; never rewrite others' lines)
 
@@ -96,7 +103,8 @@ Files written; per-facade summary of what was modelled; compare image paths; dra
 ITEMS = []
 def item(slug, title, owns, body, mly, bpda_q, bpda_id, only=None, dc=12, tris='60k', ncmp=3, commons='', mly_note=''):
     ITEMS.append(dict(slug=slug, title=title, owns=owns, item=body, mly=mly, bpda_q=bpda_q, bpda_id=bpda_id, only=only or slug,
-                      dc=dc, tris=tris, ncmp=ncmp, commons=commons, mly_note=mly_note))
+                      dc=dc, tris=tris, ncmp=ncmp, commons=commons, mly_note=mly_note,
+                      adir='shopblocks' if 'src/world/shopblocks/' in owns else 'columbus'))
 
 B = lambda slug: f'- `src/world/b/columbus/{slug}.js` (+ optional private helpers in `src/world/b/columbus/_{slug}/`)'
 S = lambda slug: f'- `src/world/shopblocks/{slug}.js` (+ optional private helpers in `src/world/shopblocks/_{slug}/`)'

@@ -130,9 +130,23 @@ export const ORANGE = {
 };
 
 // ---------------------------------------------------------------- fleet (instanced)
+/** car parts from a Blender prop (loadProp result): glass* / lamp* / sign* materials -> parts, the rest -> body
+ *  (material base colours baked to vertex colours so the whole body stays one instanced draw) */
+function carFromProp(P) {
+  const body = [], glass = [], lights = [], signs = [];
+  for (const { geo, mat } of P.near) {
+    const n = mat.name || '', g = geo.clone(), hex = '#' + mat.color.getHexString();
+    if (/^glass/i.test(n)) glass.push(g);
+    else if (/^lamp/i.test(n)) lights.push(colored(g, hex));
+    else if (/^sign/i.test(n)) signs.push(g);
+    else body.push(colored(g, hex));
+  }
+  return { body: mergeKeep(body), glass: mergeKeep(glass), lights: mergeKeep(lights), signs: mergeKeep(signs) };
+}
+
 class Fleet {
-  constructor(parent, spec, destRows, perRow) {
-    const geo = carGeometry(spec);
+  constructor(parent, spec, destRows, perRow, prop = null) {
+    const geo = prop ? carFromProp(prop) : carGeometry(spec);
     this.spec = spec;
     const n = perRow * destRows.length;
     this.n = n;
@@ -167,8 +181,9 @@ class Fleet {
     this.signMeshes[r].setMatrixAt(i % this.perRow, m);
   }
   commit() {
-    for (const im of this.meshes) im.instanceMatrix.needsUpdate = true;
-    for (const im of this.signMeshes) im.instanceMatrix.needsUpdate = true;
+    // fleets with no car within 700 m of the player are hidden (instanced meshes are not frustum culled)
+    for (const im of this.meshes) { im.instanceMatrix.needsUpdate = true; im.visible = this.near !== false; }
+    for (const im of this.signMeshes) { im.instanceMatrix.needsUpdate = true; im.visible = this.near !== false; }
   }
   setNight(n) {
     this.glassMat.emissiveIntensity = 0.55 * n;
@@ -223,7 +238,7 @@ function timeAt(trip, s) {
 // ---------------------------------------------------------------- main
 export function buildTrains(G, net, stops, corridor) {
   const parent = G.group;
-  const green = new Fleet(parent, TYPE8, ['E  Medford/Tufts', 'E  Heath Street'], 4);
+  const green = new Fleet(parent, TYPE8, ['E  Medford/Tufts', 'E  Heath Street'], 4, G.glb && G.props ? G.props.lrv : null);
   const fleets = [green];
   const routes = [];
   const CAR = TYPE8.L + 0.7;
@@ -283,8 +298,11 @@ export function buildTrains(G, net, stops, corridor) {
     m.makeBasis(X, Y, Z);
     m.setPosition((a.x + b.x) / 2, (ya + yb) / 2, (a.z + b.z) / 2);
     fleet.setMatrix(idx, m);
+    const pp = G.ctx.player?.pos;
+    if (!pp || Math.hypot(pp.x - (a.x + b.x) / 2, pp.z - (a.z + b.z) / 2) < 700) fleet.near = true;
   }
   function update(dt, el) {
+    for (const f of fleets) f.near = false;
     for (const r of routes) {
       const cars = r.cars || 2;
       const carLen = r.carLen || CAR;

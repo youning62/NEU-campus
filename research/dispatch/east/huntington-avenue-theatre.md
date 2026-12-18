@@ -26,6 +26,18 @@ BPDA BOS-9RAC9-G86RH-OPXNE ('252-264 Huntington Avenue'). w181035325 (behind/nex
 
 Label: `K.label({ name: 'Huntington Avenue Theatre', zh: '亨廷顿大道剧院', poly, x, z, teleport: { x, z, yaw } })` with the teleport on the sidewalk facing the main entrance.
 
+## BLENDER SWITCH (2026-12-18): this overrides any rule below that says to model geometry in JS or the kit
+Read `research/dispatch/BLENDER_SWITCH.md` and `.claude/skills/blender-model/SKILL.md` first.
+- **Geometry source = `assets/blender/east/huntington-avenue-theatre.blend`** (create it if missing). Model at real-world coordinates: X = east, Y = north (= −game z), Z = up, metres. Edit **headless only**, with bpy scripts kept in `.agent/huntington-avenue-theatre/`: `blender -b assets/blender/east/huntington-avenue-theatre.blend --python .agent/huntington-avenue-theatre/edit.py`, ending with `bpy.ops.wm.save_mainfile()`. **Never** use the live Blender on :9876 (it is main's).
+- **New building:** create the .blend from scratch in bpy. Alternatively, write a minimal JS module (replaces, label and colliders only), build, then import with `tools/export-glb.mjs` + `tools/blender/glb2blend.py` as BLENDER_SWITCH.md describes, and model from there. Start from `assets/blender/campus.blend` (it links all buildings) to see neighbours. The BPDA massing from `bpda_info.py <id> --obj` can be imported as a reference mesh; put it in a hidden collection.
+- **Export:** `blender -b assets/blender/east/huntington-avenue-theatre.blend --python tools/blender/blend2glb.py -- assets/glb/east/huntington-avenue-theatre.glb`. Then `node tools/build.mjs …` picks it up and the GLB replaces the JS meshes.
+- **Do real modelling:** Array modifiers for window bays; Bevel; Solidify; booleans for openings with real reveal depth; real profiles for cornices and mullions. Use Archimesh for doors, windows and stairs, and Perspective Match to match a camera to the reference photos.
+- **Materials:** Principled BSDF only. Glass named `glass…` dims at night; `glassLit…` gives a warm night glow; night-only lights are named `lamp…`. Reuse materials, and put lettering and signs as image textures ≤ 2048 px (one shared sign texture per building).
+- **Size:** GLB ≲ 3 MB. Draw-call budget = number of materials in the GLB: keep the same per-item call budget as below. The triangle budget is unchanged.
+- **JS module still owns:** `meta`, `replaces`, `claimsPois`, `hidesRoads`, colliders (kept in step with Blender walls and entrances), labels and doors. Do not hand-write geometry coordinates in JS. Shop blocks: storefront overlays also go in Blender (`assets/blender/shopblocks/huntington-avenue-theatre.blend` → `assets/glb/shopblocks/huntington-avenue-theatre.glb`, if the build supports it; otherwise ask the east lead).
+- **Unchanged:** the photo-to-model research pipeline (`bpda_info`, `fetch_mapillary`, `aerial`, `rectify`, `measure` → spec), compare images (`compare.py`, 960×540, minimal `--only`) and the acceptance standard. The `_kit` JS parts are now reference only (proportions and colours in `_kit/index.js` PALETTE).
+- **Commit:** none; main pushes. Only touch your own .blend, .glb, JS and research files.
+
 ---
 ## Common rules for every `east` building / shop-block agent (read fully)
 

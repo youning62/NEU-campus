@@ -24,7 +24,7 @@ mat.js, example.js). Briefs: `research/dispatch/core/` (`_common.md` + one per s
 | dodge-hall | Dodge Hall (道奇楼) | w29944923, w694291731, w694291732 | BOS-5QQUX-O80ZQ-QG14I 23.15 | (117,−56) | ACCEPTED round 2 (11 calls, 6.6k tris) |
 | curry-student-center | Curry Student Center (柯里学生活动中心) | w88150271 | BOS-O6UAA… (shared) | (131,78) | agent running |
 | snell-library | Snell Library (斯内尔图书馆) | w29566437 | BOS-VISND-88KMX-YAPUJ 28.75 | (103,159) | ACCEPTED round 2 (9 calls, 10.9k tris) |
-| snell-engineering-center | Snell Engineering Center (斯内尔工程中心) | w88147650 | BOS-SOXGL-OGXZ7-W8RWJ 25.56 (shared w/ Dana) | (25,171) | agent running |
+| snell-engineering-center | Snell Engineering Center (斯内尔工程中心) | w88147650 | BOS-SOXGL-OGXZ7-W8RWJ 25.56 (shared w/ Dana) | (25,171) | ACCEPTED r2 (10/2.6k) |
 | mugar-life-sciences | Mugar Life Sciences Building (穆加尔生命科学楼) | w29618478 | BOS-3JEA2-ZMSRP-M6ZAF 23.38 | (161,−10) | dispatched 2026-12-17 |
 | dana-research-center | Dana Research Center (达纳研究中心) | w29948394 | BOS-SOXGL… (shared) | (−13,194) | ACCEPTED r2 (11/2.1k) |
 | egan-research-center | Egan Research Center (伊根研究中心) | w88147649 | BOS-VGVSI-F9V8E-FM5VY 25.44 (shared w/ Raytheon) | (50,207) | ACCEPTED r2 (9/10.0k) |
@@ -98,3 +98,7 @@ all others 0 → agents must relax `--max-dist/--max-oblique/--no-los` and use C
 - 2026-12-18 site-core brief item 5 added: Egan N-corner corten stair + sunken garden (main: core-site owns it).
 - 2026-12-18 egan-research-center r2: ACCEPTED (9 calls, 10.0k tris; shared navy glass; OSM drum radius kept).
 - 2026-12-18 dana-research-center r2: ACCEPTED (11 calls, 2.1k tris). POLISH: thicker canopy fascia (~0.5 m), slot glass ~1.3 m.
+- 2026-12-18 snell-engineering-center r2: ACCEPTED (10 calls, 2.6k tris). Dana seam checked by lead in region build: clean 19.2/18.5 step.
+- 2026-12-18 husky-statue r3: FIX (Blender) — continuous ruff behind jaw, gold only nose+muzzle ridge, broad ears set wide, wedge head with stop, keel chest + separate forelegs + tail, warmer bronze. Needs compare-husky-front/3q.
+- 2026-12-18 site-core item 5 (Egan corten stair): not yet delivered; re-requested in Blender (site-core-paths.blend).
+- 2026-12-18 NOTE: from now all geometry edits are in Blender (assets/blender/core/<slug>.blend), per research/dispatch/BLENDER_SWITCH.md.

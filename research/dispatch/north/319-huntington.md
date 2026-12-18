@@ -43,3 +43,5 @@ Re-run with `--per 4` (+ relaxed flags for facades without images).
 
 ## Coordination note (north lead)
 The light court shared with 327 Huntington (between 319 and 327) is already floored by `327-huntington` (dark gravel #3d3b38, y≈ roof-well floor). Do NOT add another floor plane there — only model 319's own walls facing that court. Match 327/331 row standards: bracketed cornice profile (frieze 16.75–17.55 m, paired brackets ~1.05 m, lip 0.82 m, +0.35 m crown over swell bays), cornice heights equal at party walls; light wells = dark gravel, never lawn; white 1/1 sashes with AC units where photographed; storefront shells only (signs/awnings belong to `sb-huntington-317-331`).
+
+> **BLENDER SWITCH (2026-12-18):** model in Blender. See the "BLENDER SWITCH" section of _common.md. Source: assets/blender/north/319-huntington.blend (create it if missing).

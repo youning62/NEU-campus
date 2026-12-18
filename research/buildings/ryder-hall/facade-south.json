@@ -1,0 +1,113 @@
+{
+ "wall": {
+  "color": "#8e604e",
+  "material": "brick"
+ },
+ "trim": {
+  "color": "#cbc2b0"
+ },
+ "base": {
+  "h": 0.85,
+  "color": "#cbc2b0",
+  "depth": 0.06
+ },
+ "floor_heights": [
+  4.6,
+  4.1,
+  4.1,
+  4.1
+ ],
+ "window": {
+  "type": "punched",
+  "recess": 0.16,
+  "frame": "#e6e6e0",
+  "glass": "#28323a",
+  "sill": 0.55,
+  "head": 3.2,
+  "lintel": {
+   "h": 0.48,
+   "ext": 0.2,
+   "depth": 0.1
+  }
+ },
+ "floor_overrides": {
+  "0": {
+   "window": {
+    "sill": 1.0,
+    "head": 3.6
+   }
+  }
+ },
+ "window_types": {
+  "W": {
+   "w": 3.3,
+   "mullions": {
+    "v": 3,
+    "h": 2
+   },
+   "centre_mullion": 0.18,
+   "bay": 4.3
+  },
+  "N": {
+   "w": 1.5,
+   "mullions": {
+    "v": 1,
+    "h": 2
+   },
+   "bay": 2.3
+  },
+  "M": {
+   "w": 2.0,
+   "mullions": {
+    "v": 2,
+    "h": 2
+   }
+  }
+ },
+ "parapet": 17.5,
+ "a": [
+  -156.8,
+  372.9
+ ],
+ "b": [
+  -82.8,
+  381.1
+ ],
+ "len": 74.45,
+ "floors": 4,
+ "top": 16.9,
+ "runs": [
+  {
+   "u": [
+    -0.5,
+    7.7
+   ],
+   "tower": true,
+   "h": 20.4,
+   "seq": [
+    "N centred"
+   ]
+  },
+  {
+   "u": [
+    7.7,
+    74.45
+   ],
+   "seq": [
+    0.8,
+    "D(8.15: 2xW)",
+    "D(8.15: 2xW)",
+    "D(8.15: 2xW)",
+    "D(8.15: 2xW)",
+    "D(8.15: 2xW)",
+    "D(8.15: 2xW)",
+    "D(8.15: 2xW)",
+    "D(8.15: 2xW)"
+   ]
+  }
+ ],
+ "refs": [
+  "xS1_963453779952842",
+  "f2_1_666961689571267"
+ ]
+}

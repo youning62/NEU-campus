@@ -6,6 +6,55 @@
 import * as THREE from 'three';
 import { RUNS, OSM_SKIP } from './runs.js';
 import { atlasTexture, rowV, ROW, TILE } from './tex.js';
+import { loadProp, placeProp } from '../propGLB.js';
+import gPicket from '../../../../assets/glb/props/fence-picket.glb';
+import gPicketPost from '../../../../assets/glb/props/fence-picket-post.glb';
+import gIron from '../../../../assets/glb/props/fence-iron.glb';
+import gIronPost from '../../../../assets/glb/props/fence-iron-post.glb';
+import gChain from '../../../../assets/glb/props/fence-chainlink.glb';
+import gChainPost from '../../../../assets/glb/props/fence-chainlink-post.glb';
+import gScreen from '../../../../assets/glb/props/fence-screen.glb';
+import gMural from '../../../../assets/glb/props/fence-mural.glb';
+import gParapet from '../../../../assets/glb/props/railing-parapet.glb';
+import gPier from '../../../../assets/glb/props/railing-parapet-pier.glb';
+import gJerseyScreen from '../../../../assets/glb/props/wall-jersey-screen.glb';
+import gPostChain from '../../../../assets/glb/props/wall-granite-postchain.glb';
+import gPipe from '../../../../assets/glb/props/railing-pipe.glb';
+import gPipePost from '../../../../assets/glb/props/railing-pipe-post.glb';
+import gWall from '../../../../assets/glb/props/wall-low.glb';
+
+// Blender segment types (assets/blender/props/*.blend): bay length L / nominal height H as modelled; JS stretches each
+// bay to fit the polyline (X) and the run height (Y). rMax = near-model range; LOD1 (alpha card) out to FAR.
+const FAR = 700;
+const KIT = {
+  picket: { bay: gPicket, post: gPicketPost, L: 2.4, H: 1.2, rMax: 70 },
+  iron: { bay: gIron, post: gIronPost, L: 1.8, H: 0.95, rMax: 55 },
+  chain: { bay: gChain, post: gChainPost, L: 3.0, H: 1.8, rMax: 90 },
+  screen: { bay: gScreen, post: gChainPost, L: 3.0, H: 1.8, rMax: 120, tint: true },
+  mural: { bay: gMural, L: 4.8, H: 2.45, rMax: 450 },
+  parapet: { bay: gParapet, pier: gPier, pierEvery: 10, L: 2.5, H: 1.35, rMax: 90 },
+  jersey: { bay: gJerseyScreen, L: 3.0, H: 2.3, rMax: 300, fixedH: true, tint: true },
+  postchain: { bay: gPostChain, post: gPostChain, L: 2.5, H: 0.7, rMax: 150 },
+  rail: { bay: gPipe, post: gPipePost, L: 1.5, H: 1.07, rMax: 120 },
+  wall: { bay: gWall, L: 2.0, H: 1.0, rMax: 400 },
+};
+
+/** coverage-preserving mip chain for alpha-tested cards (box-filtered mips fade 2-px bars below the alpha test) */
+function coverageMips(tex) {
+  const im = tex.image; if (!im || tex.userData.covMips) return;
+  try {
+    let w = im.width, h = im.height; const mips = [];
+    let prev = document.createElement('canvas'); prev.width = w; prev.height = h; prev.getContext('2d').drawImage(im, 0, 0); mips.push(prev);
+    while (w > 1 || h > 1) {
+      w = Math.max(1, w >> 1); h = Math.max(1, h >> 1);
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+      g.drawImage(prev, 0, 0, w, h);
+      if (w >= 4 && h >= 2) { const id = g.getImageData(0, 0, w, h), d = id.data; for (let i = 3; i < d.length; i += 4) if (d[i] > 18) d[i] = Math.min(255, d[i] * 1.9); g.putImageData(id, 0, 0); }
+      mips.push(c); prev = c;
+    }
+    tex.image = mips[0]; tex.mipmaps = mips; tex.generateMipmaps = false; tex.userData.covMips = true; tex.needsUpdate = true;
+  } catch (e) { /* keep default mips */ }
+}
 
 export const name = 'fences-railings';
 export const disables = [];
@@ -110,6 +159,32 @@ export async function build(ctx, S) {
   const C = (h) => new THREE.Color(h);
   const stats = { runs: 0, pieces: 0, m: 0, dropped: 0 };
   const pieceLog = [];
+  const useGLB = !(typeof location !== 'undefined' && /[?&]noglb\b/.test(location.search));
+  const kitItems = new Map(); // glb bytes -> items
+  const put = (bytes, it) => { if (!kitItems.has(bytes)) kitItems.set(bytes, []); kitItems.get(bytes).push(it); };
+  const TINT = (h) => new THREE.Color(h);
+  /** Blender segments along one piece: bays stretched to fit every polyline segment, posts at the free end */
+  function emitGLB(pts, run, base) {
+    const K = KIT[run.type];
+    const sy = K.fixedH ? 1 : run.h / K.H;
+    const col = K.tint ? TINT(run.col || (run.type === 'jersey' ? '#4d6b3c' : '#202322')) : null;
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); if (L < 0.05) continue;
+      const ux = dx / L, uz = dz / L, ry = Math.atan2(-uz, ux);
+      const n = Math.max(1, Math.round(L / K.L)), l = L / n;
+      for (let k = 0; k < n; k++) {
+        const it = { x: a[0] + ux * l * k, y: base, z: a[1] + uz * l * k, ry, s: [l / K.L, sy, 1] };
+        if (col) it.col = col;
+        put(K.bay, it);
+      }
+    }
+    const end = (p, q) => { const dx = p[0] - q[0], dz = p[1] - q[1]; return { x: p[0], y: base, z: p[1], ry: Math.atan2(-dz, dx), s: [1, sy, 1] }; };
+    if (K.post) put(K.post, end(pts[pts.length - 1], pts[pts.length - 2]));
+    if (K.pier) {
+      const L = plen(pts), n = Math.max(1, Math.round(L / K.pierEvery));
+      for (const p of resample(pts, L / n)) put(K.pier, { x: p.x, y: base, z: p.z, ry: Math.atan2(-p.uz, p.ux), s: [1, sy, 1] });
+    }
+  }
 
   // --------------------------------------------------------------------- run -> centre polyline
   function osmLine(pt, t) {
@@ -146,11 +221,16 @@ export async function build(ctx, S) {
         const shift = 0.6 - sd;
         if (shift > 0) { if (shift > 2.5) continue; x -= ox * shift; z -= oz * shift; }
       }
-      pts.push({ t, x, z });
+      pts.push({ t, x, z, ox, oz });
     }
     pts.sort((p, q) => p.t - q.t);
     const out = [];
     for (const p of pts) { const l = out[out.length - 1]; if (l && Math.hypot(p.x - l[0], p.z - l[1]) < 1.5) continue; out.push([p.x, p.z]); }
+    if (out.length >= 2) {
+      const dx = out[out.length - 1][0] - out[0][0], dz = out[out.length - 1][1] - out[0][1];
+      const ox = pts.reduce((a, p) => a + p.ox, 0), oz = pts.reduce((a, p) => a + p.oz, 0);
+      if (-dz * -ox + dx * -oz < 0) out.reverse();   // right-hand normal (-dz, dx) must point to the road (-o)
+    }
     return simplify(out, 0.12);
   }
 
@@ -223,6 +303,7 @@ export async function build(ctx, S) {
   function emit(pts, run) {
     const base = run.along ? S.SW_Y - 0.02 : -0.02; // stand on the sidewalk for street runs, on grade otherwise
     const h = run.h, st = STYLE[run.type];
+    if (useGLB && KIT[run.type]) { emitGLB(pts, run, base); ctx.colliders.addPolyline(pts, 0, base + Math.max(h, 0.6)); for (const p of resample(pts, 1.5)) geo.occupy(p.x, p.z, 0.35); return; }
     switch (run.type) {
       case 'picket': case 'iron': case 'chain': case 'screen': case 'mesh': case 'mural': {
         const col = run.col || st.col;
@@ -293,6 +374,22 @@ export async function build(ctx, S) {
     } catch (e) { console.error(`[streetscape/fences-railings] run ${run.id}`, e); }
   }
 
+  if (useGLB) {
+    let nb = 0;
+    for (const [bytes, items] of kitItems) {
+      const K = Object.values(KIT).find((k) => k.bay === bytes || k.post === bytes || k.pier === bytes);
+      try {
+        const P = await loadProp(ctx, bytes);
+        for (const e of [...P.near, ...P.far]) if (e.mat.map && (e.mat.alphaTest > 0 || e.mat.transparent)) {
+          e.mat.transparent = false; e.mat.alphaTest = 0.4; e.mat.side = THREE.DoubleSide; coverageMips(e.mat.map);
+        }
+        const isBay = K && K.bay === bytes;
+        placeProp(ctx, S, P, items, { name: 'fence', rMax: isBay ? K.rMax : Math.min(K ? K.rMax : 80, 90), farMax: isBay ? FAR : 0 });
+        nb += items.length;
+      } catch (e) { console.error('[streetscape/fences-railings] prop', e); }
+    }
+    pieceLog.unshift(`glb items ${nb}`);
+  }
   if (F.p.length) {
     const m = new THREE.Mesh(F.geometry(), fenceMat);
     m.name = 'fences-infill'; m.castShadow = true; m.receiveShadow = true;

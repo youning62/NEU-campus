@@ -69,3 +69,14 @@ and ≤ 80k triangles for the whole map's markings. Don't increase the ground bu
 - The Green Line reservation surface belongs to greenline-track. Crossings of the tracks (yellow) can be painted by you
   if greenline-track leaves the road surface at y 0.02 there. Agree via the lead.
 - The Ruggles stale construction area is greenery's job (via `ground/greenery.js`), not yours.
+
+## Addendum 2026-12-18: queued relays from the regions
+1. YMCA (w29865786) and **313–315 Huntington** (north): the sidewalk in front is too narrow or missing. Make it real width
+   per the ortho.
+2. **Quad wedge trim at (−89.3,−110.5)** plus the **yellow hatching** there (painted island / no-drive area): match the ortho.
+3. **Burke St / Benton St widths** (Columbus side): the carriageway and sidewalk widths are wrong. Measure them on the ortho
+   and groundplan `Sidewalk`/`road_poly`.
+4. **Engine 37 apron** (Huntington @ Engine #37, ≈ (−580,264)): the concrete fire-station apron/driveway in front of the
+   bays, flush and full width, not asphalt road or brick sidewalk.
+
+Each item gets a top-down compare vs the ortho.

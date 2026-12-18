@@ -106,3 +106,9 @@ Shots: .agent/region-north/int/row-east2.png, aerial-row2.png, quad-check.png. T
 - North module counts all stay within budget: max 9 calls each; the largest is speare-stetson-quad at 37.3k tris.
 - Kit/lead fix: speare-stetson-quad overflowed its sign atlas (512x128 vs the 160 px map cell), so its info-board map was clipped. I enlarged it to new Signs(512,256), one line, and verified the warning is gone. The kit warning now prints the atlas size and the needed height.
 - Still open: the sidewalk in front of the 309–319 shop strips is very narrow, and a street tree touches the 309-311 strip roof edge (streetscape). sb-huntington-303-315 is still a WIP stub (836 tris).
+
+### 2026-12-18: Blender switch
+All north geometry now lives in assets/blender/north/<slug>.blend (shop blocks: assets/blender/shopblocks/). The _common.md
+"BLENDER SWITCH" section was added and every brief has a pointer line. Fix lists now target the .blend files. rotc-335 had
+no open review (ACCEPTED r2). Open question to main: does the GLB swap keep the JS sign-canvas materials (affects the
+quad info-board fix)? ANSWER: no. The quad has no GLB yet; re-import before the first Blender edit (noted in its brief).

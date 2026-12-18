@@ -15,6 +15,7 @@ import * as M from './models.js';
 import { Pool } from './pool.js';
 import { bannerMesh } from './banners.js';
 import * as D from './data.js';
+import { propGeometries } from './propgeo.js';
 
 export const name = 'lamps-furniture';
 export const disables = ['streetLamps', 'osmLamps', 'pathLamps', 'benches', 'bins', 'pathBins', 'racks', 'bluebikes', 'bollards',
@@ -43,21 +44,23 @@ export async function build(ctx, S) {
   glowMat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;', 'vec3 totalEmissiveRadiance = emissive * vColor;'); };
   glowMat.customProgramCacheKey = () => 'lf-glow';
   const glow = new Pool(ctx.scene, glowMat, { name: 'lf-glow', castShadow: false, multiDraw });
-  const G = (pool, key, fn) => pool.geom(key, fn());
-  // register geometries
+  // geometry: Blender prop GLBs (assets/glb/props, see propgeo.js); models.js only as the ?noglb / load-failure fallback
+  const noglb = typeof location !== 'undefined' && /[?&]noglb/.test(location.search);
+  const PG = noglb ? { furn: new Map(), glow: new Map(), tris: {} } : await propGeometries(ctx);
+  const G = (pool, key, fn) => pool.geom(key, (pool === glow ? PG.glow : PG.furn).get(key) || fn());
   for (const [k, fns] of Object.entries({
-    goose: [M.gooseNear, M.gooseMid, M.gooseFar, M.gooseGlowNear, M.gooseGlowMid, M.gooseGlowFar],
-    acorn: [M.acornNear, M.acornMid, M.acornFar, M.acornGlowNear, M.acornGlowMid, M.acornGlowFar],
-    cobra: [M.cobraNear, M.cobraMid, M.cobraFar, M.cobraGlowNear, M.cobraGlowMid, M.cobraGlowMid],
-    led: [M.ledNear, M.ledMid, M.ledFar, M.ledGlowNear, M.ledGlowMid, M.ledGlowMid],
+    goose: [M.gooseNear, M.gooseFar, M.gooseGlowNear, M.gooseGlowFar],
+    acorn: [M.acornNear, M.acornFar, M.acornGlowNear, M.acornGlowFar],
+    cobra: [M.cobraNear, M.cobraFar, M.cobraGlowNear, M.cobraGlowMid],
+    led: [M.ledNear, M.ledFar, M.ledGlowNear, M.ledGlowMid],
   })) {
-    ['N', 'M', 'F'].forEach((s, i) => { G(furn, k + s, fns[i]); G(glow, k + 'G' + s, fns[i + 3]); });
+    ['N', 'F'].forEach((s, i) => { G(furn, k + s, fns[i]); G(glow, k + 'G' + s, fns[i + 2]); });
   }
   G(furn, 'gooseBN', () => M.gooseNear(true)); // banner poles: with banner brackets
   const LAMP_INFO = { goose: M.GOOSE, acorn: { arm: 0, lightY: M.ACORN.lightY }, cobra: M.COBRA, led: M.LED };
-  const R_LN = 60, R_LM = 230, R_LF = 700;
-  const lampBands = (k) => [[k + 'N', R_LN], [k + 'M', R_LM], [k + 'F', R_LF]];
-  const glowBands = (k) => [[k + 'GN', R_LN], [k + 'GM', R_LM], [k + 'GF', R_LF]];
+  const R_LN = 90, R_LF = 700;
+  const lampBands = (k) => [[k + 'N', R_LN], [k + 'F', R_LF]];
+  const glowBands = (k) => [[k + 'GN', R_LN], [k + 'GF', R_LF]];
 
   const stats = { goose: 0, acorn: 0, cobra: 0, led: 0, banner: 0, hydrant: 0, meter: 0, kiosk: 0, belly: 0, bench: 0, rack: 0, hitch: 0,
     bbStations: 0, bbDocks: 0, phone: 0, repair: 0, compost: 0, bollard: 0, news: 0, ubox: 0, skipped: 0 };
@@ -86,7 +89,7 @@ export async function build(ctx, S) {
     return COBRA;
   }
   function addLamp(kind, x, y, z, ry, opts = {}) {
-    furn.add(x, y, z, ry, opts.banner ? [['gooseBN', R_LN], ['gooseM', R_LM], ['gooseF', R_LF]] : lampBands(kind));
+    furn.add(x, y, z, ry, opts.banner ? [['gooseBN', R_LN], ['gooseF', R_LF]] : lampBands(kind));
     glow.add(x, y, z, ry, glowBands(kind));
     const L = LAMP_INFO[kind];
     S.addLampHead(x + Math.sin(ry) * L.arm, y + L.lightY + (kind === COBRA || kind === LED ? 0.2 : 0), z + Math.cos(ry) * L.arm, kind === COBRA || kind === LED ? 1 : 0);
@@ -99,7 +102,7 @@ export async function build(ctx, S) {
     }
   }
   const tryLamp = (x, z, src) => {
-    if (S.lampGrid.near(x, z, src === 'city' ? 2.5 : 15)) return false;
+    if (S.lampGrid.near(x, z, src === 'city' ? 7.5 : 15)) return false; // survey duplicates; Boston poles are >= ~15 m apart
     if (!S.keepByDist(x, z, 0.6)) return false;
     if (banned(x, z, 0.3)) return false;
     const rl = geo.railClear(x, z);
@@ -208,11 +211,11 @@ export async function build(ctx, S) {
     furn.add(c.x, yAt(c.x, c.z), c.z, c.ry, [[i % 6 < 4 ? 'hydS' : 'hydR', 45], ['hydF', 110]]);
     geo.occupy(c.x, c.z, 0.5); S.circ(c.x, c.z, 0.2, 1); S.hydGrid.add(c.x, c.z); stats.hydrant++;
   }
-  G(furn, 'meter', M.meter); G(furn, 'meterF', M.meterFar); G(furn, 'kiosk', M.kiosk);
+  G(furn, 'meter', M.meter); G(furn, 'meterF', M.meterFar); G(furn, 'kiosk', M.kiosk); G(furn, 'kioskF', M.meterFar);
   for (const [arr, kind] of [[D.METERS, 'meter'], [D.KIOSKS, 'kiosk']]) for (let i = 0; i < arr.length; i += 2) {
     const c = curbSnap(dm(arr[i]), dm(arr[i + 1]), kind === 'meter' ? 0.45 : 0.7, 3.5);
     if (!c || c.far || banned(c.x, c.z, 0.4) || geo.railClear(c.x, c.z) < 2.5 || !geo.free(c.x, c.z, 0.25)) continue;
-    furn.add(c.x, SW_Y, c.z, c.ry + Math.PI, kind === 'meter' ? [['meter', 40], ['meterF', 90]] : [['kiosk', 50], ['meterF', 110]]);
+    furn.add(c.x, SW_Y, c.z, c.ry + Math.PI, kind === 'meter' ? [['meter', 40], ['meterF', 90]] : [['kiosk', 50], ['kioskF', 110]]);
     geo.occupy(c.x, c.z, 0.3); S.circ(c.x, c.z, kind === 'meter' ? 0.08 : 0.3, 1.5); S.meterGrid.add(c.x, c.z); stats[kind]++;
   }
 
@@ -377,6 +380,6 @@ export async function build(ctx, S) {
   const bm = bannerMesh(banners); if (bm) ctx.scene.add(bm);
   S.updaters.push({ update: (px, pz) => { furn.update(px, pz); glow.update(px, pz); } });
   ctx.time.onChange((t) => { glowMat.emissiveIntensity = THREE.MathUtils.smoothstep(t.night, 0.25, 0.85) * 3.2; });
-  console.log(`[lamps-furniture] multiDraw ${multiDraw}, items furn ${furn.count} glow ${glow.count}, ` +
+  console.log(`[lamps-furniture] glb ${PG.furn.size}+${PG.glow.size} geoms, near tris ${['gooseN', 'gooseBN', 'acornN', 'cobraN', 'ledN', 'bench', 'belly', 'bbB'].map((k) => k + ':' + (PG.tris[k] | 0)).join(' ')}, far ${['gooseF', 'acornF', 'cobraF', 'ledF'].map((k) => k + ':' + (PG.tris[k] | 0)).join(' ')}; multiDraw ${multiDraw}, items furn ${furn.count} glow ${glow.count}, ` +
     Object.entries(stats).map(([k, v]) => `${k} ${v}`).join(', ') + `, ${(performance.now() - t0).toFixed(0)} ms`);
 }
