@@ -28,7 +28,7 @@ Status legend: `brief` = brief written, `queued` = sent to main, `running`, `rev
 | 8 | `the-lyra` | building | `src/world/b/east/the-lyra.js` | w1390810270, w181035326 | BOS-B2VAJ-0TN5C-PRK2A, BOS-QM5JA-P2R60-VVOG7 | DONE | |
 | 9 | `symphony-plaza-west` | building | `src/world/b/east/symphony-plaza-west.js` | w181035322 | BOS-JN1C8-ZUUQQ-OLSTM | DONE | |
 | 9b | `mass-ave-352-374` | building | `src/world/b/east/mass-ave-352-374.js` | w212126722, r15662655, r15662656, r15662657 | BOS-1M27T-N7S6M-O9031, BOS-JLYTM-D5FA1-TGB3U | brief | |
-| 10 | `symphony-plaza-east` | building | `src/world/b/east/symphony-plaza-east.js` | w29719420, w181036055 | BOS-KF7XE-KNW0Z-117WB, BOS-LSZY3-E642P-16VVO | running | |
+| 10 | `symphony-plaza-east` | building | `src/world/b/east/symphony-plaza-east.js` | w29719420, w181036055 | BOS-KF7XE-KNW0Z-117WB, BOS-LSZY3-E642P-16VVO | DONE | |
 | 11 | `east-village` | building | `src/world/b/east/east-village.js` | w485216231, w694623408, w694623409, w694623410, w694623411 | BOS-CWR9H-W8FN1-BJQSM, BOS-WL0TT-K7KFZ-BQVWQ | fix (round 1) | research/buildings/east-village/compare-{stbotolph,entry,tower,aerial}.png |
 | 12 | `ymca` | building | `src/world/b/east/ymca.js` | w29865786 | BOS-B8RS9-8GY8J-DONID, BOS-MGQHL-C0JII-DIPF1, BOS-WL0TT-K7KFZ-BQVWQ | DONE | |
 | 13 | `hastings-hall` | building | `src/world/b/east/hastings-hall.js` | w668276987 | BOS-B8RS9-8GY8J-DONID | running (fills the empty west 21.6 m of the YMCA front) | |
@@ -128,3 +128,4 @@ gainsborough-garage, matthews-arena-site, st-botolph-east-row, albemarle-blackwo
 - nec-gainsborough-33 r2 ACCEPTED (Blender, 6/2.3k, 399 KB). Red box at alley = 270-280 rear, no action.
 - 2026-12-18 GLB darkening = colour space, fixed in main's loader (glb.js restore()). SPE r2 fix amended (no colour retune; revert any compensation). Briefs: keep material names, no compensation.
 - hastings-hall r1 (Blender, 11 meshes/18.5k, 0.43 MB): fix (z-fighting shards at St Botolph base, re-pose St Botolph compare, 320 entrance surround/transom/rails; colour after colour-space revert). Front continuity with YMCA excellent; entrance at u 69.7 accepted.
+- symphony-plaza-east r3 ACCEPTED (12/21.3k, 1.53 MB). symphony-plaza-east-shops cleared to launch.

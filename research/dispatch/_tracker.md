@@ -121,7 +121,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - POLISH later isec: NE face still reads dark slate in shade vs light warm grey (#a9a6a0-ish) in f7 sun; blue ribbons too saturated (target ~#3c5f8a). f7b compare is a rooftop oblique, not the street pose.
 | west-village-f | westvillage | a38e892db35a62cdc | ACCEPTED |
 | knowles-center | westvillage | a7bed22bde363568b | ACCEPTED (r2) |
-| symphony-plaza-east | east | a140d33464e6b9fbe | r1 fix (colours, wing details, stair) |
+| symphony-plaza-east | east | a140d33464e6b9fbe | ACCEPTED (Blender r3) |
 | nec-gainsborough-33 | east | a2b90e889af746798 | ACCEPTED r2 (Blender) |
 | tremont-west-1013-1055 | columbus | a34b966fcf1fbb2a9 | ACCEPTED |
 | speare-stetson-quad | north | a33c9b3f3a29c08ef | ACCEPTED |
