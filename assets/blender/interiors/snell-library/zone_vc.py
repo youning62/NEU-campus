@@ -129,7 +129,7 @@ def build(bk, G, M):
         a, b = fr(DOOR[1] + 0.25, n1), fr(DOOR[1] + 0.75, n1)
         frect(K.uid('VC_sg_'), m_sign, DOOR[1] + 0.2, DOOR[1] + 0.8, n1, n1 + 0.02, y + 1.35, y + 1.85)
         _text(K.uid('VC_sgt_'), m_white, 'STAIR 1', a, b, y + 1.68, 0.1, off=0.03)
-        _text(K.uid('VC_sgt_'), m_white, '1', a, b, y + 1.4, 0.24, off=0.03)
+        _text(K.uid('VC_sgt_'), m_white, f[1], a, b, y + 1.4, 0.24, off=0.03)
         lvl = f[1]
         a2, b2 = fr(DOOR[1] + 2.35, in1), fr(DOOR[1] + 1.45, in1)     # along -U -> faces -n (into the shaft)
         frect(K.uid('VC_sg_'), m_sign, DOOR[1] + 1.4, DOOR[1] + 2.4, in1 - 0.02, in1, y + 1.4, y + 2.2)

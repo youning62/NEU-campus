@@ -1,3 +1,7 @@
+# **READY FOR REVIEW (r2)** — fix 1 of review-vc.md done: the outside stair-1 plaque now reads "STAIR 1" + the floor number (1–4) on every floor
+(the number was hard-coded "1" and the r1 F2 shot predated the text fix). Re-shot: `.agent/snell-library-vc/F{2,3,4}_dooro.png` (sheet `r2_plaques.png`).
+Full main-script run done after the fix (6 zones, VC 4,997 tris). Lead decisions noted: F4 void closed, one shaft accepted, LL next round.
+
 # Zone VC notes (vertical circulation) — Snell Library
 
 ## REQUESTS
