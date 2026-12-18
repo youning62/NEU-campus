@@ -59,3 +59,5 @@ Game build (`--only=ground,buildings,snell-library`) is clean.
   Every wall, glass pane, solid and column has COL_. shot.mjs teleports with fly mode above y=3, so it can't test gravity.
 - The column grid is assumed. Rooms 202/203/211/GIS are empty apart from walls (no photos). The restroom and core interiors are solid.
 - The double-height voids over the F1 vestibules (behind the traced W/NW edges) are closed pockets with an F2 floor, not open voids. Opening them needs F1 (lead) to agree.
+
+> LEAD NOTICE 2026-12-18 (3rd): the EXTERIOR CHANGED (party walls between masses removed, lane A); partial runs (SNELL_ZONES) now write to .agent/snell-library-<zones>/ only; kit.walk_tiles fixed for holes; carpet key floor_carpet_blue. Read lead-notes.md "3rd round".

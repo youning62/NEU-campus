@@ -16,9 +16,9 @@ registerInterior({
   floorY: T,
   doors: [
     // NW plaza main entrance (centre door pair, u = 6.8 m along the entrance recess; glass at 5.2 m depth).
-    // `in` is 10 m deep = just inside the official map's inner "Library Entrance" doors (8.8 m), in the lobby.
+    // `in` is 6.6 m deep: in the vestibule between the exterior glass (5.2 m) and the inner "Library Entrance" doors (8.8 m).
     { label: 'Snell Library (main entrance)', zh: '斯内尔图书馆 正门', radius: 3,
-      out: { x: 79.26, y: T, z: 133.51, yaw: 0.532 }, in: { x: 82.71, y: T, z: 139.37, yaw: -2.61 } },
+      out: { x: 79.26, y: T, z: 133.51, yaw: 0.532 }, in: { x: 80.99, y: T, z: 136.44, yaw: -2.61 } },
     // west main entrance (bronze doors under "SNELL LIBRARY"): the official map's "Library Classroom Entrance"
     { label: 'Snell Library (west entrance, classrooms)', zh: '斯内尔图书馆 西门（教室）', radius: 3,
       out: { x: 76.85, y: T, z: 171.16, yaw: 2.108 }, in: { x: 79.97, y: T, z: 171.32, yaw: -1.034 } },

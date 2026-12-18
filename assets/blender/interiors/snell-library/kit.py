@@ -76,31 +76,55 @@ def slab(name, mat, poly, y0, y1):
     if len(pts) > 2 and pts[0] == pts[-1]: pts = pts[:-1]
     return bk.prism(name, mat, pts, y0, y1)
 
-def walk_tiles(prefix, shp, y, U, N, step=1.5):
-    """Cover a shapely polygon with WALK_ rectangles aligned to the building frame (U, N). Top face at y."""
+def walk_tiles(prefix, shp, y, U, N, step=1.5, du=1.0):
+    """Cover a shapely polygon (holes allowed, e.g. envelope - G.holes(f)) with WALK_ rectangles aligned to the building
+    frame (U, N). Top face at y. Each strip (width `step` along N) is cut along U at every vertex of the shape and at least
+    every `du` metres; each cell becomes its bounding rectangle, and neighbouring cells with the same N-extent are merged.
+    So frame-aligned holes (stair shafts) are left exactly open, and slanted edges overshoot by at most ~du * slope."""
     from shapely.geometry import box as sbox
     from shapely import affinity
     import math as m
     ang = m.degrees(m.atan2(U[1], U[0]))
-    # rotate polygon into frame coords (u along U, n along N)
-    loc = affinity.rotate(shp, -ang, origin=(0, 0))
+    loc = affinity.rotate(shp, -ang, origin=(0, 0))          # frame coords: x = u along U, y = n along N
     minx, miny, maxx, maxy = loc.bounds
+    def verts(g):
+        for gg in getattr(g, 'geoms', [g]):
+            if gg.geom_type != 'Polygon': continue
+            for ring in [gg.exterior, *gg.interiors]:
+                for p in ring.coords: yield p[0]
+    r = m.atan2(-U[1], U[0])
     k = 0
     yv = miny
     while yv < maxy - 1e-6:
         y2 = min(maxy, yv + step)
         strip = loc.intersection(sbox(minx - 1, yv, maxx + 1, y2))
-        geoms = getattr(strip, 'geoms', [strip])
-        for g in geoms:
-            if g.is_empty or g.area < 0.05: continue
-            gx0, gy0, gx1, gy1 = g.bounds
-            # rectangle in frame coords -> world centre
-            cu, cn = (gx0 + gx1) / 2, (gy0 + gy1) / 2
+        if strip.is_empty: yv = y2; continue
+        sx0, _, sx1, _ = strip.bounds
+        cuts = sorted(set([round(x, 4) for x in verts(strip)] + [sx0 + i * du for i in range(int((sx1 - sx0) / du) + 1)] + [sx1]))
+        def emit(rr):
+            nonlocal k
+            u0, u1, n0, n1 = rr
+            if (u1 - u0) * (n1 - n0) < 0.02: return
+            cu, cn = (u0 + u1) / 2, (n0 + n1) / 2
             cx = U[0] * cu + N[0] * cn; cz = U[1] * cu + N[1] * cn
-            r = m.atan2(-U[1], U[0])
-            lu, ln = gx1 - gx0, gy1 - gy0
-            box(f'WALK_{prefix}{k:03d}', None, cx - lu / 2, cx + lu / 2, y - 0.1, y, cz - ln / 2, cz + ln / 2, rot_y=r)
+            box(f'WALK_{prefix}{k:03d}', None, cx - (u1 - u0) / 2, cx + (u1 - u0) / 2, y - 0.1, y, cz - (n1 - n0) / 2, cz + (n1 - n0) / 2, rot_y=r)
             k += 1
+        runs = {}    # (n0, n1) rounded -> [u0, u1, n0, n1] still open
+        for a, b in zip(cuts, cuts[1:]):
+            if b - a < 1e-3: continue
+            cell = strip.intersection(sbox(a, yv - 1, b, y2 + 1))
+            nxt = {}
+            for g in getattr(cell, 'geoms', [cell]):
+                if g.is_empty or g.area < 0.005 or g.geom_type != 'Polygon': continue
+                gx0, gy0, gx1, gy1 = g.bounds
+                key = (round(gy0, 2), round(gy1, 2))
+                if key in runs and abs(runs[key][1] - gx0) < 1e-3:
+                    rr = runs.pop(key); rr[1] = gx1; nxt[key] = rr
+                else:
+                    nxt[key] = [gx0, gx1, gy0, gy1]
+            for rr in runs.values(): emit(rr)
+            runs = nxt
+        for rr in runs.values(): emit(rr)
         yv = y2
     return k
 
@@ -134,11 +158,12 @@ def cyl(name, material, x, z, r0, r1, y0, y1, seg=16):
     if material is not None: me.materials.append(material)
     return o
 
-def text(name, material, s, a, b, y, size, off=0.0, depth=0.02):
+def text(name, material, s, a, b, y, size, off=0.0, depth=0.02, res=2):
     """Flat text on the vertical plane of segment a->b (reads left->right from the side the left normal points to),
-    baseline at height y, centred on the segment, shifted `off` along the left normal."""
+    baseline at height y, centred on the segment, shifted `off` along the left normal. res = curve resolution (default 2, low-poly)."""
     import bpy, math
     cu = bpy.data.curves.new(name, 'FONT'); cu.body = s; cu.size = size; cu.extrude = depth / 2; cu.align_x = 'CENTER'
+    cu.resolution_u = res   # curve resolution: 2 keeps a glyph at ~30-60 tris (Blender default 12 = ~300 tris)
     o = bpy.data.objects.new(name, cu); bpy.context.collection.objects.link(o)
     dx, dz = b[0] - a[0], b[1] - a[1]; L = math.hypot(dx, dz); ux, uz = dx / L, dz / L; nx, nz = -uz, ux
     cx, cz = (a[0] + b[0]) / 2 + nx * off, (a[1] + b[1]) / 2 + nz * off
@@ -154,3 +179,31 @@ def text(name, material, s, a, b, y, size, off=0.0, depth=0.02):
     bpy.data.objects.remove(o)
     o2.name = name
     return o2
+
+def _no_holes(shp):
+    """Split a shapely (Multi)Polygon into hole-free polygons (cut through every hole's centroid, alternating axes)."""
+    from shapely.geometry import LineString, Polygon
+    from shapely.ops import split
+    out, todo = [], [(g, 0) for g in getattr(shp, 'geoms', [shp]) if g.geom_type == 'Polygon']
+    while todo:
+        g, depth = todo.pop()
+        if g.is_empty or g.area < 0.01: continue
+        if not g.interiors or depth > 12:
+            out.append(g); continue
+        c = Polygon(g.interiors[0]).centroid
+        x0, z0, x1, z1 = g.bounds
+        cut = LineString([(c.x, z0 - 1), (c.x, z1 + 1)]) if depth % 2 == 0 else LineString([(x0 - 1, c.y), (x1 + 1, c.y)])
+        for p in split(g, cut).geoms:
+            if p.geom_type == 'Polygon': todo.append((p, depth + 1))
+    return out
+
+def slab_shape(prefix, mat, shp, y0, y1, min_area=0.05):
+    """Visible horizontal slab from ANY shapely geometry: Polygon/MultiPolygon, holes allowed (e.g. env - G.holes(f)).
+    Use it for floors and ceilings that must leave the stair/void openings free. Returns the number of pieces."""
+    from shapely.geometry.polygon import orient
+    n = 0
+    for g in _no_holes(shp.buffer(0)):
+        if g.area < min_area: continue
+        g = orient(g.simplify(0.01), 1)
+        slab(uid(prefix), mat, list(g.exterior.coords), y0, y1); n += 1
+    return n

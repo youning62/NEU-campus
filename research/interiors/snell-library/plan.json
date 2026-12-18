@@ -383,9 +383,10 @@
        ],
        [
         635,
-        128
+        146
        ]
-      ]
+      ],
+      "note": "r3: door gap py 146-160 at the corridor end (map)"
      },
      {
       "id": "r123_bot",
@@ -444,13 +445,14 @@
       "pts": [
        [
         633,
-        160
+        170
        ],
        [
         633,
         247
        ]
-      ]
+      ],
+      "note": "r3: door gap py 160-170 at the corridor end (map)"
      },
      {
       "id": "r117_chamfer",
@@ -1144,12 +1146,12 @@
       "id": "stair1",
       "poly": [
        [
-        475,
-        455
+        468,
+        500
        ],
        [
         518,
-        455
+        500
        ],
        [
         518,
@@ -1158,17 +1160,9 @@
        [
         468,
         530
-       ],
-       [
-        468,
-        495
-       ],
-       [
-        475,
-        495
        ]
       ],
-      "label": "Main Stairwell 1"
+      "label": "Main Stairwell 1: block behind the cafe only; the shaft itself (plan px ~471-513 x 451-500) is zone VC (plan_vc.json)"
      },
      {
       "id": "shaft_SW",

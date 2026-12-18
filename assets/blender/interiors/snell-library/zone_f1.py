@@ -26,7 +26,8 @@ def build(bk, G, M):
         if g.area > 0.5: K.slab(f'F1_floor_s{i}', M.get('floor_stone'), list(orient(g, 1).exterior.coords), y0 - G.SLAB, y0 + 0.004)
     K.walk_tiles('F1_', env.difference(unary_union(G.holes(F)) if G.holes(F) else Polygon()), y0, U, N)
     if not os.environ.get('SNELL_NOCEIL'):   # diagnostic top-down builds hide ceilings
-        K.slab('F1_ceiling', M.get('ceiling_lt'), list(env.exterior.coords), yc, yc + 0.12)
+        hl = unary_union(G.holes(F) + G.holes('F2')) if (G.holes(F) or G.holes('F2')) else Polygon()
+        K.slab_shape('F1_ceiling_', M.get('ceiling_lt'), env.difference(hl), yc, yc + 0.12)   # open over stair 1 (VC)
 
     # ---------------- perimeter: exterior shell inside face, with windows / recess glazing ----------------
     c = list(env.exterior.coords)
@@ -92,7 +93,7 @@ def build(bk, G, M):
         K.seg_box(K.uid('F1_dsign_'), M.get('sign'), K.along(a, b, L / 2 - 1.1), K.along(a, b, L / 2 + 1.1), y0 + 2.75, y0 + 3.15, 0.02, off=-0.09)
 
     # ---------------- ceiling lights: linear LED strips on a 3 m grid (building frame), skip over solids ----------------
-    solids = unary_union([Polygon(P(s['poly'])).buffer(0.5) for s in tr['solids']])
+    solids = unary_union([Polygon(P(s["poly"])).buffer(0.5) for s in tr["solids"]] + [h.buffer(0.3) for h in G.holes(F)])   # r3: no lights/tables in the stair-1 shaft
     inner = env.buffer(-0.8)
     import numpy as np
     us = [p[0] * U[0] + p[1] * U[1] for p in env.exterior.coords]
@@ -124,7 +125,7 @@ def build(bk, G, M):
     s = 0.3
     while s < L - 0.2:
         if not (s_gap0 - 0.3 < s < s_gap1 + 0.3):
-            K.seg_box(K.uid('F1_gate_'), M.get('frame'), K.along(ga, gb, s - 0.1), K.along(ga, gb, s + 0.1), y0, y0 + 1.0, 0.9, col=True)
+            K.seg_box(K.uid('F1_gate_'), M.get('steel'), K.along(ga, gb, s - 0.1), K.along(ga, gb, s + 0.1), y0, y0 + 1.0, 0.9, col=True)
             K.seg_box(K.uid('F1_gatet_'), M.get('light'), K.along(ga, gb, s - 0.1), K.along(ga, gb, s + 0.1), y0 + 1.0, y0 + 1.03, 0.9)
             K.seg_box(K.uid('F1_gatg_'), M.get('glass'), K.along(ga, gb, s + 0.1), K.along(ga, gb, s + 0.55), y0 + 0.4, y0 + 1.1, 0.02)
         s += 0.75
@@ -144,6 +145,36 @@ def build(bk, G, M):
         q = G.w(F, p); box_rot(bk, 'F1_prn_', M.get('desk_white'), q[0], q[1], 0.9, 0.7, y0, y0 + 1.15, ROT, col=True)
     # The Hub (NEU photo "Student-in-Hub"): light maple panelled wall on the 107 side with "The Hub" letters, built-in
     # new-books shelving below, round white tables on conical maple bases, orange lounge seating.
+    import random
+    rng = random.Random(7)
+    SPINE = ['desk_white', 'desk_white', 'wall', 'black', 'black', 'fab_orange', 'frame', 'fab_teal', 'fab_yellow', 'wood', 'sign', 'core']
+    _sp = {}
+    def spine(mk, a, b, sg, s0, s1, h0, h1, dep):
+        """front + top quad of one book spine; s along a->b, dep = front-face distance from the wall line (toward sg side)"""
+        L_ = math.hypot(b[0] - a[0], b[1] - a[1]); tx, tz = (b[0] - a[0]) / L_, (b[1] - a[1]) / L_; nx, nz = -tz * sg, tx * sg
+        P_ = lambda s_, o_, y_: (a[0] + tx * s_ + nx * o_, -(a[1] + tz * s_ + nz * o_), y_)
+        V, Fc = _sp.setdefault(mk, ([], []))
+        i = len(V)
+        V += [P_(s0, dep, h0), P_(s1, dep, h0), P_(s1, dep, h1), P_(s0, dep, h1), P_(s0, dep - 0.2, h1), P_(s1, dep - 0.2, h1)]
+        Fc += [(i, i + 1, i + 2, i + 3) if sg < 0 else (i + 3, i + 2, i + 1, i), (i + 3, i + 2, i + 5, i + 4) if sg < 0 else (i + 4, i + 5, i + 2, i + 3)]
+    def flush_spines():
+        import bpy
+        for mk, (V, Fc) in _sp.items():
+            me = bpy.data.meshes.new('F1_books_' + mk); me.from_pydata(V, [], Fc); me.update()
+            me.materials.append(M.get(mk))
+            o = bpy.data.objects.new('F1_books_' + mk, me); bpy.context.collection.objects.link(o)
+    def chair(mk, x, z, rot):
+        """tub lounge chair (photo): seat block + light-grey shell, back toward the wall (-d), facing +d"""
+        box_rot_l(mk, x, z, 0.0, 0.0, 0.72, 0.66, y0, y0 + 0.42, rot)
+        box_rot_l('fab_grey', x, z, 0.0, -0.27, 0.76, 0.14, y0 + 0.2, y0 + 0.84, rot)
+        for sx in (-0.32, 0.32):
+            box_rot_l('fab_grey', x, z, sx, -0.02, 0.12, 0.62, y0 + 0.2, y0 + 0.66, rot)
+    def box_rot_l(mk, x, z, ou, od, lu, ld, ya, yb, rot):
+        """box in a local frame rotated by rot (local +X = wall direction, local d = wall normal into the room)"""
+        ca, sa = math.cos(rot), math.sin(rot)
+        tx_, tz_ = ca, -sa; nx_, nz_ = wn[0], wn[1]
+        cx_, cz_ = x + tx_ * ou + nx_ * od, z + tz_ * ou + nz_ * od
+        K.box(K.uid('F1_tub_'), M.get(mk), cx_ - lu / 2, cx_ + lu / 2, ya, yb, cz_ - ld / 2, cz_ + ld / 2, rot_y=rot)
     hb = P(fu['hub_display']['pts'])
     hubc = G.w(F, tr['rooms']['The Hub'])
     for a, b in zip(hb, hb[1:]):
@@ -166,31 +197,50 @@ def build(bk, G, M):
             K.seg_box(K.uid('F1_hubfo_'), M.get(['black', 'fab_orange', 'desk_white', 'fab_teal'][j // 2 % 4]), K.along(a, b, sj - 0.12), K.along(a, b, sj + 0.12), y0 + 2.26, y0 + 2.56, 0.03, off=sg * 0.2)
         for k, h0 in enumerate([0.95, 1.38, 1.81]):     # three book shelves above a solid maple base (photo)
             K.seg_box(K.uid('F1_hubshf_'), M.get('wood_lt'), K.along(a, b, 0.2), K.along(a, b, L - 0.2), y0 + h0, y0 + h0 + 0.03, 0.36, off=sg * 0.28)
-            for j in range(nd):          # one colour run per bay, varied heights
-                s0 = 0.2 + (L - 0.4) * j / nd + 0.04; s1 = 0.2 + (L - 0.4) * (j + 1) / nd - 0.04
-                hh = 0.24 + 0.06 * ((j * 7 + k * 3) % 3)
-                K.seg_box(K.uid('F1_hubbk_'), M.get(cols[(j * 5 + k * 2) % len(cols)]), K.along(a, b, s0), K.along(a, b, s1), y0 + h0 + 0.03, y0 + h0 + 0.03 + hh, 0.22, off=sg * 0.24)
+            for j in range(nd):          # r3: individual spines (front + top quads only), varied width/height/colour/depth
+                s0 = 0.2 + (L - 0.4) * j / nd + 0.03; s1 = 0.2 + (L - 0.4) * (j + 1) / nd - 0.03
+                s = s0 + rng.uniform(0, 0.06)
+                while s < s1 - 0.03:
+                    wd = min(s1 - s, rng.choice([0.025, 0.03, 0.035, 0.04, 0.05, 0.06]))
+                    if rng.random() < 0.06: s += wd; continue          # occasional gap
+                    hh = rng.uniform(0.20, 0.29) if rng.random() > 0.15 else rng.uniform(0.15, 0.2)
+                    spine(rng.choice(SPINE), a, b, sg, s, s + wd - 0.004, y0 + h0 + 0.03, y0 + h0 + 0.03 + hh, 0.36 - rng.uniform(0, 0.035))
+                    s += wd
         K.seg_box(K.uid('F1_hubbase_'), M.get('wood_lt'), K.along(a, b, 0.2), K.along(a, b, L - 0.2), y0, y0 + 0.95, 0.36, off=sg * 0.28)
         K.seg_box(K.uid('F1_hubshf_'), M.get('wood_lt'), K.along(a, b, 0.2), K.along(a, b, L - 0.2), y0 + 2.22, y0 + 2.25, 0.36, off=sg * 0.28)
         if hb.index(b) == 1:   # one "The Hub" sign, on the 107 wall (photo)
             if sg > 0: K.text(K.uid('F1_hubtxt_'), M.get('core'), 'The Hub', a, b, y0 + 2.6, 0.5, off=0.13)
             else: K.text(K.uid('F1_hubtxt_'), M.get('core'), 'The Hub', b, a, y0 + 2.6, 0.5, off=0.13)
-    for (px, py) in [(400, 372), (425, 378), (395, 398), (420, 402), (372, 392)]:
-        x, z = G.w(F, (px, py))
-        K.cyl(K.uid('F1_hubtb_'), M.get('wood_lt'), x, z, 0.36, 0.2, y0, y0 + 0.68, 14)
-        K.cyl(K.uid('F1_hubtt_'), M.get('desk_white'), x, z, 0.38, 0.46, y0 + 0.68, y0 + 0.76, 18)
-        # light-grey tub chair behind the table (toward the shelves) + navy ottoman beside
-        cxx, czz = x - G.N[0] * -0.85, z - G.N[1] * -0.85
-        K.cyl(K.uid('F1_tub_'), M.get('desk_white'), cxx, czz, 0.38, 0.42, y0, y0 + 0.75, 12)
-        K.cyl(K.uid('F1_ott_'), M.get('core'), x + G.U[0] * 0.8, z + G.U[1] * 0.8, 0.3, 0.3, y0, y0 + 0.42, 10)
-        K.box('COL_' + K.uid('F1_hubtc_'), None, x - 0.35, x + 0.35, y0, y0 + 0.76, z - 0.35, z + 0.35)
-    a, b = G.poly(F, [(352, 382), (352, 425)])
-    K.seg_box(K.uid('F1_sofa_'), M.get('fab_orange'), a, b, y0, y0 + 0.45, 0.85, col=True)
-    K.seg_box(K.uid('F1_sofab_'), M.get('fab_orange'), a, b, y0 + 0.45, y0 + 0.8, 0.2, off=0.33)
+    flush_spines()
+
+    # Hub lounge (r3, laid out from the "Student-in-Hub" photo in the frame of the 107 shelf wall: s = metres along the wall
+    # from its W end, d = metres out from it): two staggered rows of round dish tables (0.9 m white top, conical maple base),
+    # each with a tub chair on the wall side (navy/orange seat block + light-grey shell back), an orange bench sofa at the
+    # W end running toward the wall, and a round slate column beyond the wall end.
+    wa, wb = hb[0], hb[1]
+    WL = math.hypot(wb[0] - wa[0], wb[1] - wa[1]); wt = ((wb[0] - wa[0]) / WL, (wb[1] - wa[1]) / WL)
+    wn = (-wt[1], wt[0])
+    if (hubc[0] - wa[0]) * wn[0] + (hubc[1] - wa[1]) * wn[1] < 0: wn = (-wn[0], -wn[1])
+    HW = lambda s_, d_: (wa[0] + wt[0] * s_ + wn[0] * d_, wa[1] + wt[1] * s_ + wn[1] * d_)
+    wrot = math.atan2(-wt[1], wt[0])
+    seats = ['core', 'core', 'fab_orange', 'core', 'core', 'core', 'fab_orange']
+    for i, (s_, d_) in enumerate([(1.3, 3.0), (2.9, 3.0), (4.5, 3.0), (6.1, 3.0), (2.1, 4.9), (3.7, 4.9), (5.3, 4.9)]):
+        x, z = HW(s_, d_)
+        K.cyl(K.uid('F1_hubtb_'), M.get('wood_lt'), x, z, 0.30, 0.16, y0, y0 + 0.64, 14)
+        K.cyl(K.uid('F1_hubtt_'), M.get('desk_white'), x, z, 0.40, 0.45, y0 + 0.64, y0 + 0.70, 20)
+        K.box('COL_' + K.uid('F1_hubtc_'), None, x - 0.3, x + 0.3, y0, y0 + 0.7, z - 0.3, z + 0.3)
+        cx, cz = HW(s_ + 0.15, d_ - 0.9)
+        chair(seats[i], cx, cz, wrot)
+    a, b = HW(-0.45, 8.0), HW(-0.45, 4.6)          # orange bench sofa (photo foreground, left)
+    K.seg_box(K.uid('F1_sofa_'), M.get('fab_orange'), a, b, y0, y0 + 0.45, 0.8, col=True)
+    K.seg_box(K.uid('F1_sofab_'), M.get('fab_orange'), a, b, y0 + 0.45, y0 + 0.82, 0.18, off=-0.31)
+    cx, cz = HW(-2.8, 2.2)                          # round slate column (photo left; structural grid otherwise unknown)
+    K.cyl(K.uid('F1_col_'), M.get('core'), cx, cz, 0.3, 0.3, y0, yc, 16)
+    K.box('COL_' + K.uid('F1_colc_'), None, cx - 0.3, cx + 0.3, y0, yc, cz - 0.3, cz + 0.3)
 
     # tables: open study area (4-seat tables), classrooms (rows facing the board), event space (none: flexible room)
     rnd = 0
-    def tables(poly_px, w, d, su, sn, margin, mat_top):
+    def tables(poly_px, w, d, su, sn, margin, mat_top, sides=(-1, 1)):
         nonlocal rnd
         shp = Polygon(P(poly_px)).buffer(-margin)
         if shp.is_empty: return
@@ -201,9 +251,10 @@ def build(bk, G, M):
                 x, z = U[0] * u + N[0] * nn, U[1] * u + N[1] * nn
                 if not shp.contains(Point(x, z)) or solids.contains(Point(x, z)): continue
                 box_rot(bk, 'F1_tab_', mat_top, x, z, w, d, y0 + 0.72, y0 + 0.76, ROT)
-                box_rot(bk, 'F1_tleg_', M.get('frame'), x, z, w * 0.8, 0.06, y0, y0 + 0.72, ROT)
-                # chairs (simple seat + back blocks) on both long sides
-                for sg in (-1, 1):
+                for lu in (-w / 2 + 0.06, w / 2 - 0.06):     # r3: two end legs instead of a modesty panel
+                    box_rot(bk, 'F1_tleg_', M.get('frame'), x + U[0] * lu, z + U[1] * lu, 0.05, d * 0.8, y0, y0 + 0.72, ROT)
+                # chairs (seat + back) on the given long sides (sg = +-1 along N); sg side = chair sits there, faces the table
+                for sg in sides:
                     for k in range(max(1, int(w // 0.8))):
                         off_u = (k + 0.5) * w / max(1, int(w // 0.8)) - w / 2
                         cx = x + U[0] * off_u + N[0] * sg * (d / 2 + 0.3); cz = z + U[1] * off_u + N[1] * sg * (d / 2 + 0.3)
@@ -212,13 +263,21 @@ def build(bk, G, M):
                         bx, bz = cx + N[0] * sg * 0.2, cz + N[1] * sg * 0.2
                         box_rot(bk, 'F1_chb_', col, bx, bz, 0.45, 0.05, y0 + 0.47, y0 + 0.85, ROT)
     tables(tr['open_study'], 1.6, 0.9, 3.6, 3.2, 1.6, M.get('wood'))
-    for k, poly in tr['classrooms'].items():
-        tables(poly, 1.8, 0.6, 2.6, 1.9, 1.1, M.get('desk_white'))
-    # classroom whiteboards on the corridor-side wall? (unknown) -> board on the NNW-facing wall of each classroom
+    # classrooms (r3): whiteboard on the inside face of the room's first traced wall (the plan-top wall, no door on the map), all
+    # desks in rows facing it (chairs on the side away from the board). Board = white panel in a dark frame with a marker tray.
     for k, poly in tr['classrooms'].items():
         q = P(poly); a, b = q[0], q[1]
         L = math.hypot(b[0] - a[0], b[1] - a[1])
-        if L > 3: K.seg_box(K.uid('F1_board_'), M.get('desk_white'), K.along(a, b, L * 0.2), K.along(a, b, L * 0.8), y0 + 0.9, y0 + 2.2, 0.03, off=-0.1)
+        cen = Polygon(q).centroid
+        nx, nz = -(b[1] - a[1]) / L, (b[0] - a[0]) / L
+        sgn = 1 if (cen.x - a[0]) * nx + (cen.y - a[1]) * nz > 0 else -1
+        bside = 1 if ((a[0] + b[0]) / 2 - cen.x) * N[0] + ((a[1] + b[1]) / 2 - cen.y) * N[1] > 0 else -1
+        tables(poly, 1.8, 0.6, 2.6, 1.9, 1.1, M.get('desk_white'), sides=(-bside,))
+        if L > 3:
+            bw = min(4.8, L * 0.6); s0, s1 = L / 2 - bw / 2, L / 2 + bw / 2
+            K.seg_box(K.uid('F1_boardf_'), M.get('frame'), K.along(a, b, s0 - 0.04), K.along(a, b, s1 + 0.04), y0 + 0.86, y0 + 2.24, 0.02, off=sgn * 0.085)
+            K.seg_box(K.uid('F1_board_'), M.get('desk_white'), K.along(a, b, s0), K.along(a, b, s1), y0 + 0.9, y0 + 2.2, 0.02, off=sgn * 0.1)
+            K.seg_box(K.uid('F1_boardt_'), M.get('frame'), K.along(a, b, s0), K.along(a, b, s1), y0 + 0.86, y0 + 0.9, 0.08, off=sgn * 0.12)
 
     # room-number / wayfinding signs at classroom doors (teal plaques) are skipped: positions not on the map
 

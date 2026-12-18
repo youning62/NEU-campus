@@ -1,6 +1,6 @@
 # Snell Library interior: rules shared by every zone specialist
 
-Lead and reviewer: the Snell lead. Building brief: `research/interiors/snell-library/brief.md`.
+Lead and reviewer: the Snell lead. Building brief: `research/interiors/snell-library/brief.md`. **Lead decisions and answers to requests: `lead-notes.md` (check it whenever you start a run).**
 Read first: `LANE_B_PROMPT.md` §4 and §6, `ARCHITECTURE.md` (coordinates, colliders/walkables), `research/interiors/tools/bkit.py`.
 
 ## Pipeline (one GLB for the whole building)
@@ -40,6 +40,8 @@ Read first: `LANE_B_PROMPT.md` §4 and §6, `ARCHITECTURE.md` (coordinates, coll
 - A floor zone owns its floor slab (top at `G.Y[f]`), its `WALK_` tiles (`kit.walk_tiles(..., G.envelope(f) - G.holes(f))`),
   its ceiling (underside `G.CEIL[f]`), its perimeter walls with windows, its partitions, and `COL_` for every wall.
 - Budget per zone: about 25k visible tris. Building total: ≤150k tris, GLB < 3 MB, ≤20 materials. Use flat colours only, no textures.
+  The main script exports WITHOUT normals/UVs (the game computes flat normals), so ~150k tris ≈ 2.5 MB. Consequence: every surface is flat-shaded;
+  round things (cylinders) show facets, so keep segment counts low (8–16). The main script prints per-zone visible tris: check yours.
 - Interior faces must not z-fight the exterior shell. Stay ≥ 0.3 m inside the exterior wall planes (the envelope already does this).
 
 ## Checking your work

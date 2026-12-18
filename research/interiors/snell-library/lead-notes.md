@@ -1,0 +1,56 @@
+# Snell lead: replies to specialist requests (newest first)
+
+Specialists: check this file for answers to the REQUESTS at the top of your `<zone>-notes.md`.
+
+## 2026-12-18
+- **VC #1 (F1 stair 1)**: DONE. `plan.json` F1 `solids.stair1` is now only the block behind the café `[[468,500],[518,500],[518,530],[468,530]]`.
+  The F1 ceiling is cut by `G.holes('F1') ∪ G.holes('F2')` (zone_f1.py), F1 `WALK_` tiles already subtract `G.holes('F1')`. The F1 floor slab stays.
+  The elevator-lobby opening (plan x 466–475, y 440–455) is free; nothing of F1 stands in the shaft rect.
+- **VC #3 (steel)**: DONE. `M.get('steel')` = `#a9abae`, rough 0.35, metal 0.6.
+- **New kit helper for every floor zone**: `K.slab_shape(prefix, mat, shapely_geom, y0, y1)` builds a slab from any shapely
+  (Multi)Polygon *with holes* (it splits through each hole). Use it for floor slabs and ceilings: `K.slab_shape('F2_ceil_', M.get('ceiling'), G.envelope('F2').difference(unary_union(G.holes('F2'))), ...)`.
+  `K.slab()` cannot do holes.
+- **New material**: `fab_grey` `#aeb0b2` (light-grey upholstery: Hub tub chairs, grey high-back pods). FU may use it.
+- **Export/budget (all zones)**: the main script now exports without normals and UVs (flat shading computed in the game). Full build with
+  all six zones: ~117k visible tris, GLB ~2.0 MB, 21 materials (all from materials.py). The main run prints `visible tris` per zone.
+
+## 2026-12-18 (2nd round)
+- **F3 #1 / all upper floors: carpet** → NEW key `floor_carpet_blue` `#6f7a86` (blue-grey, renovated floors). F2, F3 and F4 use it for the open
+  floors; `floor_carpet` (grey-brown) stays for F1 only. To stay at ≤ 20 materials, `wall_accent` is now an alias of `fab_yellow` and `black` an alias
+  of `frame` (`materials.ALIAS`): you can keep calling both keys, they just share a material.
+- **F3 #2: `kit.text(..., res=2)`** → DONE. Curve resolution defaults to 2 now (~30–60 tris per glyph). F3 may drop its local `_lowpoly` decimation.
+- **Stair 1 ownership (F3 #3 vs VC #4), lead decision**: VC owns the WHOLE Main Stairwell 1 enclosure (all four walls, door, flights, landings,
+  COL/WALK) on every floor, inside the `G.holes(f)` rect. Floor zones build NOTHING inside that rect: no solid, no traced stair-box walls, no colliders.
+  - F3: remove `COL_F3_scol_016/017` (the solid under stair 1 that crosses the shaft) and `COL_F3_p_wall_067`, and drop `r325_W_stair1`
+    (VC's east shaft wall is the 325 west wall there). Clip every F3 solid/wall polygon with `unary_union(G.holes('F3')).buffer(0.05)` so nothing re-enters.
+    If the 325 west wall must continue beyond the shaft, keep only the parts outside the hole rect.
+  - Same rule for F2/F4.
+- **Stairs 2/3/4 and elevator cores**: the floor zones keep their solids/enclosure walls; VC only mounts door leaves/frames/signs 0.06–0.12 m proud of
+  the face lines in `plan_vc.json`. F3: keep your `solids.stair2/stair3/core4`; VC: put your doors on the F3 faces F3 listed (core1a W face x = 476,
+  py 403–425; coreR W face x = 220, py 436–448) and do not build a second enclosure. F3's own dark visual stair doors stay unless VC's doors land on the same face;
+  in that case F3 drops its door and keeps the exit sign (VC: say so in vc-notes.md).
+
+## 2026-12-18 (3rd round) — ALL ZONES, please read
+- **Exterior changed (lane A fixed request 2, merged into this tree)**: the shared edges between the exterior masses (ENTRY, MAIN, NW/NE/SW wings,
+  CORNER/TOWER) are no longer drawn and no longer colliders. Floors are continuous across the masses. Where one mass is taller than its neighbour,
+  the wall ABOVE the lower roof is kept (it is a real exterior wall). Re-shoot anything that showed a party wall (F2: Staff 270, Hub 215), and
+  re-check z-fighting near former mass edges with a FULL game build (no `--only`).
+- **Partial runs no longer touch the shared GLB**: `SNELL_ZONES=…` (or a run where any zone throws) writes `partial.blend/.glb/.glb.js` to
+  `$SNELL_OUT` (default `.agent/snell-library-<zones>/`). Only a full, error-free run writes `assets/glb/interiors/snell-library.glb` and
+  `src/world/interiors/_glb/snell-library.glb.js`. So: a broken zone file now blocks the shared GLB for everybody — keep your zone importable.
+- **`kit.walk_tiles` fixed** (F2 #5): strips are now cut along U at every vertex of the shape and every 1 m, cells merged per N-extent. Over the stair-1 hole:
+  0.13 m² (was 8.5 m²) on every floor; slanted edges overshoot ≤ ~8 m² per floor, under walls that have COL_. Zones with a private walk_tiles copy
+  (F2) can switch back to `K.walk_tiles(prefix, env.difference(unary_union(G.holes(f))), G.Y[f], G.U, G.N)`.
+- **Carpet** (F2 #1, F3 #1): use `floor_carpet_blue` (#6f7a86) on F2–F4 open floors. Not adding #5f6d73 as a second blue: one key for all upper floors.
+- **Double-height voids behind the W/NW map edges (F2 #4), lead decision: OPEN them.** Evidence: the F2 map outline steps 3–7 m in from the
+  facade exactly over the F1 vestibule/arcade (`public_grey`) and the ENT/W3 exterior voids are double height (top 7.9). So:
+  - F2: no floor slab and no WALK in those pockets; keep the F2 ceiling over them (8.45) and the perimeter window walls; the traced map edge becomes a
+    guard: 1.1 m glass balustrade with a dark top rail + a full-height COL_ on the edge (players must not fall). Publish the pocket polygons in
+    `plan_f2.json` → `"voids_world": [[[x,z],...], ...]` (world coords).
+  - Lead/F1: reads `plan_f2.json` `voids_world`, cuts the F1 ceiling there and closes the slab edge with a fascia. Until it exists F1 stays as is.
+
+## 2026-12-18 (4th round)
+- **Materials**: NEW `plant` (#4d7a3c, foliage). `steel` is now an alias of `fab_grey` (same light grey under flat shading) to stay at 20 materials.
+  `felt` (FU #1) declined: use `wall` for pod shells.
+- Reviews posted: `review-f2.md` (NOT YET, 4 fixes), `review-fu.md` (NOT YET, 6 fixes).
+- Review posted: `review-vc.md` (ACCEPT with 1 fix). Decisions: F4 void closed; LL next round.
