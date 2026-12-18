@@ -134,7 +134,7 @@ F1 room list (from the map; all modelled):
 |---|---|---|---|
 | F1 | lead | r3 done | Hub compare ACCEPT; layout ACCEPT; lobby/gates and classroom views ACCEPT vs map; stair 1 opened for VC |
 | F2 | F2 specialist | r1 | NOT YET: `review-f2.md` (carpet, open the W/NW voids, corridor window head, WALK in stair-2 solid) |
-| F3 | F3 specialist | r1 | NOT YET, 3 small fixes: `review-f3.md` (closest-photo compare, game top-down via build-partial.mjs, DSG 371 empty) |
+| F3 | F3 specialist | r2 | **ACCEPT** (`review-f3.md`) |
 | F4 | F4 specialist | in progress | not yet reviewed |
 | VC | VC specialist | r2 | **ACCEPT** (`review-vc.md`). Decisions: F4 void stays closed (no map evidence), one shaft rect accepted, LL next round |
 | FU | FU specialist | r1 | NOT YET: `review-fu.md` (photo viewpoints, F4-5 banquette, F4-3 window lounge, pod nesting, planters, ring tables) |

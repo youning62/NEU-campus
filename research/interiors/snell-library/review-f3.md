@@ -32,3 +32,14 @@ VC's face lines. 18.4k tris, existing materials, `floor_carpet_blue`.
 - **Game build from a partial GLB: DONE.** New lead tool `research/interiors/snell-library/tools/build-partial.mjs` (same bundle and `--only` stubs as
   tools/build.mjs, plus a redirect of `_glb/snell-library.glb.js` to `--glb=`). It never touches shared files, and it was tested with an F1-only partial.
 - `r325_W_lobby`: accepted (VC FYI only).
+
+## r2 (2026-12-18): **ACCEPT**
+1. Compare: done. `compare-f3-open.png` (raw) puts the closest open-floor photo (`4th-Floor-1`) beside an F3 eye-level shot. The shared finishes match:
+   dark exposed ceiling, white linear lights, white walls with punched windows, and the blue-grey carpet tone. The listed differences (slat baffles, ring
+   light, rug zone, round columns, plants and soft seating) belong to the newer 4th-floor fit-out or to FU, so they are not F3 defects. Accepted as the closest
+   available evidence: no F3 photo exists.
+2. Game top-down: done. `f3-topdown.png` is game-only, so it can be committed. The raw overlays `overlay-F3-game-*.png` were made with `build-partial.mjs`.
+   The lead checked `overlay-F3-game-all.png`: every partition, the CDS 360 ring, 320A–D and the cores lie on the warped map lines in the real game render.
+   Building it with `--only=ground` to avoid the exterior roof is the right call.
+3. DSG 371: done. It has 8 staff workstations clear of the walls, and it is documented as an open service area.
+Totals: 19.2k tris (budget 25k). The building has 120.5k tris and a 2.2 MB GLB.
