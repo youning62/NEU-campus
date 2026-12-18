@@ -4,9 +4,9 @@ Coordinator: lane-B Claude Code session (branch `lane-b/interiors`).
 
 | slug | lead | status | next step |
 |---|---|---|---|
-| snell-library | Snell lead | RESTART (old r0 deleted per user: positions wrong) | Fetch official NEU library floor maps (library.northeastern.edu) → georeference to `src/world/b/core/snell-library.js` footprint/entrances → photo list → Blender model → compares |
-| curry-student-center | Curry lead | RESTART (old r0 deleted per user: positions wrong) | Fetch Curry Student Center floor maps (northeastern.edu) → georeference → photos → Blender → compares |
-| ell-hall | Ell lead | RESTART (old r0 deleted per user: positions wrong) | Fetch Ell Hall / Blackman Auditorium plans → georeference → photos → Blender → compares |
+| snell-library | Snell lead (r2 session) | r1: 5 official floor maps traced + georef (~0.6 m rms), F1 modelled; specialists F2/F3/F4/VC/FU running | F1 r3 fixes; review specialist zones; lane-A request 2 (party walls) |
+| curry-student-center | Curry lead (r2 session) | r1: shell first pass, zone briefs drafted; official venue packets now reachable | fit official plans → final zone briefs → coordinator starts specialists |
+| ell-hall | Ell lead (r2 session) | r1: lobby first pass; Blackman packet host now allowed | trace official plan → final zone briefs → coordinator starts specialists; lane-A request (placeholder vestibule) |
 
 ## Run log
 - 2026-12-18 run 1: restored the lane-B mechanics on the branch (`src/ui/*`, `src/world/interiors/{registry,kit}.js`,
@@ -24,3 +24,6 @@ Coordinator: lane-B Claude Code session (branch `lane-b/interiors`).
   brief) + review; specialist modelling sub-agents per floor/zone (shell per floor, vertical circulation, furniture/
   food court, materials/lighting/signage). Layout: `assets/blender/interiors/<slug>/{georef,materials,zone_*}.py`,
   composed by `assets/blender/interiors/<slug>.py`. Snell scope widened to all public floors.
+- 2026-12-18 run 2: container restart interrupted the first leads; their work (plans, georef, F1/shell/lobby, zone briefs)
+  was committed (r1). Leads cannot spawn agents, so the coordinator spawns specialists from the zone briefs. Branch merged
+  with origin/main (main now has a .glb binary loader). Host bpb-us-e1.wpmucdn.com allowed (NEU venue packets).
