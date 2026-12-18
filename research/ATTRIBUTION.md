@@ -2495,3 +2495,15 @@
 - Wikimedia Commons, File:Blackman Auditorium, Northeastern University, Boston, MA..jpg, DethWench, CC BY-SA 3.0: palette reference
   (auditorium hall).
 - Northeastern Event Venues pages (eventvenues.sites.northeastern.edu): Blackman capacity and levels; Ell Hall floor 2 spaces (facts only).
+
+### Curry Student Center interior (lane B, reference only)
+- Northeastern University Event Venues, official venue packets (eventvenues.sites.northeastern.edu/files/…): Indoor_Quad_Packet.pdf
+  (2026/02), West_Addition_Packet.pdf (2026/04), Afterhours_Packet.pdf (2024/10), 2nd_Floor_Suites_Packet.pdf, Ballroom_Packet.pdf,
+  Ballroom-CSC_Layouts.pdf, Indoor_Quad_Packet-no-setup-diagrams.pdf, Curry_General_Cost_Packet…pdf. © Northeastern University:
+  **reference only**. Set-up diagrams traced into plan coordinates (research/interiors/curry-student-center/trace.py → plan.json);
+  the PDFs/images are kept git-ignored under research/raw/, never committed or embedded. Facts (capacities, dimensions) cited in brief.md.
+- Event Venues page photos (West_Addition_Curry, neu_m041v018x, curry-sabo, afterHOURS, neu_87221, CSC_Entrance_1), © Northeastern
+  University: **reference only** (layout, colours, materials of the West Addition, Indoor Quad pit/atrium, Starbucks/afterHOURS).
+- NEU News 2026-01-30 "Switching to reusable containers at Curry Student Center" (Alyssa Stone) and 2024-08-06 "Through the glass":
+  **reference only** (food court colours and fixtures).
+- BPDA 3D Smart Model (PDDL) and OpenStreetMap (ODbL): atrium/penthouse heights, vendor/Starbucks POIs, indoor footways.
