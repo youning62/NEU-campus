@@ -112,7 +112,8 @@ F1 room list (from the map; all modelled):
    so a box needs 8 shared vertices instead of 24 split ones. All six zones: ~117k visible tris, GLB ~2.0 MB (was 7.1 MB with normals/UVs).
 
 ## 6. Files
-- Plan data: `research/interiors/snell-library/plan.json` (control points LL–F4, F1 trace). Tools: `research/interiors/snell-library/tools/{overlay,sbs}.py`.
+- Plan data: `research/interiors/snell-library/plan.json` (control points LL–F4, F1 trace). Tools: `research/interiors/snell-library/tools/{overlay,sbs}.py`,
+  `tools/build-partial.mjs` (game build that embeds a partial GLB from a `SNELL_ZONES` run, for single-floor game top-downs).
 - Blender: `assets/blender/interiors/snell-library.py` (main), `assets/blender/interiors/snell-library/{georef,kit,materials,zone_f1}.py`,
   output `assets/blender/interiors/snell-library.blend`, `assets/glb/interiors/snell-library.glb`, `src/world/interiors/_glb/snell-library.glb.js`.
 - Runtime: `src/world/interiors/snell-library.js`.
@@ -133,9 +134,9 @@ F1 room list (from the map; all modelled):
 |---|---|---|---|
 | F1 | lead | r3 done | Hub compare ACCEPT; layout ACCEPT; lobby/gates and classroom views ACCEPT vs map; stair 1 opened for VC |
 | F2 | F2 specialist | r1 | NOT YET: `review-f2.md` (carpet, open the W/NW voids, corridor window head, WALK in stair-2 solid) |
-| F3 | F3 specialist | in progress | not yet reviewed (stair-1 overlap with VC arbitrated in lead-notes.md) |
+| F3 | F3 specialist | r1 | NOT YET, 3 small fixes: `review-f3.md` (closest-photo compare, game top-down via build-partial.mjs, DSG 371 empty) |
 | F4 | F4 specialist | in progress | not yet reviewed |
-| VC | VC specialist | r1 | ACCEPT with 1 fix (blank stair plaque on F2–F4): `review-vc.md`. Decisions: F4 void stays closed (no map evidence), one shaft rect accepted, LL next round |
+| VC | VC specialist | r2 | **ACCEPT** (`review-vc.md`). Decisions: F4 void stays closed (no map evidence), one shaft rect accepted, LL next round |
 | FU | FU specialist | r1 | NOT YET: `review-fu.md` (photo viewpoints, F4-5 banquette, F4-3 window lounge, pod nesting, planters, ring tables) |
 
 Building totals (full run 2026-12-18): ~120k visible tris, 19 materials in use (palette 20 + 3 aliases), GLB 2.1 MB.

@@ -54,3 +54,6 @@ Specialists: check this file for answers to the REQUESTS at the top of your `<zo
   `felt` (FU #1) declined: use `wall` for pod shells.
 - Reviews posted: `review-f2.md` (NOT YET, 4 fixes), `review-fu.md` (NOT YET, 6 fixes).
 - Review posted: `review-vc.md` (ACCEPT with 1 fix). Decisions: F4 void closed; LL next round.
+- **Tool (F3 request)**: `research/interiors/snell-library/tools/build-partial.mjs --glb=<dir>/partial.glb.js --out=<dir>/game [--only=...]` builds the game
+  with your partial GLB without touching shared files. Use it for single-floor top-down game overlays.
+- Review posted: `review-f3.md` (NOT YET, 3 small fixes).
