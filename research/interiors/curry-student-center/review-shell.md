@@ -38,3 +38,19 @@ Then write READY FOR REVIEW (r2) at the top of shell-notes.md.
 Lead walk test (2026-12-18, `.agent/curry-student-center-lead/lead_walktest.py`, full .blend): canopy -> entry_stair ->
 lounge, NW court -> court_steps, south -> s_steps all pass; SW fails only because of quad's sofa (review-quad fix 1).
 Fix 3 is therefore reduced to: run the script, add a "walk into each landing side wall" check per door, paste the lines.
+
+---
+# Review r2 (2026-12-18) — **ACCEPT**
+
+All 5 fixes verified:
+1. Starbucks west partition now on the `pit_wall_e` line (u 28.83): matches QP within ~0.15 m; `sb_west2.png` OK.
+2. Floating fragments: camera artefact explained (shot.mjs y > 3 = fly mode, feet height, eye above the 4.2 ceiling). The
+   replacement perimeter flies (`fly0/1/2.png`, eye 2.73, pitch 0 / +25) show continuous walls, no z-fighting, no gaps,
+   nothing above the ceiling. Accepted.
+3. Walk test: 28/31, every shell check passes (hall, landings, perimeter walls, Starbucks wall, corridor doors, upper-floor
+   sweep 2105/2105 at 1.05). The 3 failures are other zones' furniture: quad sofas `Q_sofa_94/95` at the `sw_steps` head
+   (review-quad fix 1), and foodcourt `COL_FC_sb_table_0` inside the afterHOURS west door (relayed to foodcourt). The route
+   "south strip -> afterHOURS door" as written crosses the sunk `s_steps` (start it from u 27.9, v 6 instead).
+4. Crossroads plate dropped. 5. Re-shoots done.
+
+The sunlit band at the top of the far walls (exterior doesn't shadow the interior) is an engine/lane-A matter, not shell.

@@ -1,3 +1,5 @@
+**LEAD (r2 note): shell walk test confirms the SW dead end at u 5.25: BOTH `Q_sofa_94` and `Q_sofa_95` must move (>= 1.2 m from the sw_steps head, and keep >= 1.0 m between them and `COL_G_pier_10`). Done = route "sw -> sw_steps -> strip" in lead_walktest.py passes to (6.4, 7.5).**
+
 **LEAD REVIEW r1: FIX LIST -> see review-quad.md**
 
 # Zone quad (prefix `Q_`): specialist notes
