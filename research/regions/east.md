@@ -120,3 +120,7 @@ gainsborough-garage, matthews-arena-site, st-botolph-east-row, albemarle-blackwo
 - 2026-12-18: main: Cumberland 17–31, Greenwich Park 20–40, Columbus 537–569 stay legacy (LATER in main tracker).
 - symphony-plaza-east r1 (11/20.3k): minor fix (SE slab warm beige vs white NW slab; 234–238 Huntington: warmer terracotta, balconettes, end-bay hoods, entrance pediment; NW stair orientation). w181036055 = separate early-1900s bldg built in SPE module.
 - nec-gainsborough-33 r1 (7/2.0k): minor fix (Huntington ground passage opening + gate; banner back onto shared sign atlas, atlas wrap was already fixed 12-17).
+- 2026-12-18 BLENDER SWITCH: all geometry in assets/blender/east/<slug>.blend (shop blocks assets/blender/shopblocks/); BLENDER SWITCH block prepended to all 40 briefs + _common.md. Resumed r1 fixes now apply to .blend.
+- Integration (13 modules incl. hastings-hall 9/13.8k, huntington-270-280 10/13.2k): clean, no sign-atlas warnings.
+- 271/Cohen seam DECIDED: fix huntington-263-289-north (raise the Huntington-front parapet to 9.4 m + Cohen cream band 7.75–9.4 at the NE end; roof deck stays 8.5 m per BPDA). Sent to main to launch.
+- symphony-plaza-east r2 (Blender GLB 1.53 MB): fix (wing too dark in GLB, possible sRGB issue flagged to main; pediment relief; add w181035479 to SPE replaces — removed from station-headhouses brief).

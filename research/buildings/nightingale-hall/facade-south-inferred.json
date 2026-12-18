@@ -1,0 +1,76 @@
+{
+ "facade": "south (to Shillman), OSM facade 3 - INFERRED, no usable photo",
+ "length_m": 22.94,
+ "wall": {
+  "color": "#704a40",
+  "material": "brick",
+  "brick": {
+   "bond": "running"
+  }
+ },
+ "trim": {
+  "color": "#c4b9a5"
+ },
+ "floor_heights": [
+  1.5,
+  3.7,
+  3.5,
+  3.5,
+  3.5,
+  3.5
+ ],
+ "floors": 6,
+ "note_floors": "raised basement (segmental windows at sidewalk) + 5 storeys; roof deck 19.2, parapet 20.15, coping 20.3",
+ "bays": {
+  "count": 6,
+  "width": 3.82
+ },
+ "window": {
+  "w": 2.2,
+  "sill": 0.7,
+  "head": 3.1,
+  "type": "punched",
+  "head_shape": "segmental arch (rise ~0.11 w)",
+  "recess": 0.25,
+  "frame": "#4a3e36",
+  "glass": "#5f717c",
+  "mullions": {
+   "v": 1,
+   "h": 1
+  },
+  "sill_material": "cast stone"
+ },
+ "floor_overrides": {
+  "0": {
+   "window": {
+    "w": 1.7600000000000002,
+    "sill": 0.28,
+    "head": 1.28
+   }
+  },
+  "1": {
+   "window": {
+    "head": 3.3
+   }
+  }
+ },
+ "bands": [
+  {
+   "y": 16.28,
+   "h": 0.12,
+   "depth": 0.05,
+   "what": "sill course under top storey"
+  },
+  {
+   "y": 19.2,
+   "h": 0.22,
+   "depth": 0.05,
+   "what": "belt over top-storey heads"
+  }
+ ],
+ "parapet": {
+  "h": 0.95,
+  "coping": true
+ },
+ "notes": "Not visible in any reference (trees/oblique); same system as the arc."
+}

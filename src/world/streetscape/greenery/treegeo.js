@@ -174,17 +174,24 @@ function atlasTexture() {
     }
   }, { srgb: true });
 }
+// species tint (instanceColor) only on foliage: foliage vertex colours are neutral grey, bark is brown (r > b)
 const tintVertex = (sh) => {
-  sh.vertexShader = sh.vertexShader.replace('#include <common>', 'attribute float leaf;\n#include <common>')
-    .replace('#include <color_vertex>', `
-#if defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR )
+  sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', `
+#if defined( USE_COLOR_ALPHA )
+  vColor = vec4( 1.0 );
+#elif defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR )
   vColor = vec3( 1.0 );
 #endif
 #ifdef USE_COLOR
   vColor *= color;
 #endif
 #ifdef USE_INSTANCING_COLOR
-  vColor.xyz *= mix( vec3( 1.0 ), instanceColor.xyz, leaf );
+  #ifdef USE_COLOR
+    float leafMask = 1.0 - step( 0.03, color.r - color.b );
+  #else
+    float leafMask = 1.0;
+  #endif
+  vColor.xyz *= mix( vec3( 1.0 ), instanceColor.xyz, leafMask );
 #endif`);
 };
 export function treeMaterial() {

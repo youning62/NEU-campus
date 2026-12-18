@@ -35,4 +35,56 @@ Mapillary images: CC-BY-SA 4.0, Mapillary contributors (ids in file names; see r
 
 ## Notes (hand-written)
 
-_TODO: architect/year/floors/materials, per-facade bay rhythm, windows, bands, entrances, signage, roof equipment, landscape._
+**Beatty Hall, Wentworth Institute of Technology, 103 Ward St** (Brutalist, c. 1970s; renovated c. 2016 with the
+Douglas D. Schumann Library & Learning Commons inside and the William H. Flanagan Campus Center pavilion on the quad).
+Model: Blender (`assets/blender/fenway/wit-beatty.blend`, generator `.agent/wit-beatty/bl/build.py`) -> `assets/glb/fenway/wit-beatty.glb`;
+JS module `src/world/b/fenway/wit-beatty.js` = replaces/colliders/label only.
+
+### Massing (BPDA BOS-UP94R-DJUUZ-PMGUP, LOD 1.5, CyberCity3D)
+| part | footprint (game x,z) | top (m) |
+|---|---|---|
+| main block | OSM ring minus wings (17 pts, 46 x 34 m, rotated ~27 deg) | roof 18.9, parapet 19.9 |
+| north pavilion (Flanagan Campus Center, glass) | strip (-524.2,437.3)-(-493.1,452.9), 3.6 m deep | 6.9 |
+| south wing (glass, 1 storey) | (-540.1,484.3),(-545.5,494.9),(-522.1,506.9),(-517.2,497.3) | 6.7 |
+| SE stair tower | rect (-513.6,481.6),(-506.5,485.2),(-508.5,489.2),(-515.6,485.6) | 22.35 |
+| SW stair tower | rect (-541.0,478.8),(-545.2,476.6),(-548.8,483.6),(-544.6,485.8) | 22.15 |
+| NW stair tower | OSM jog (-540.8,444.4),(-543.9,442.9),(-541.7,438.4),(-538.4,439.9) | 19.9 |
+| elevator overrun (W roof) | (-540.4,463.3) 3.2 x 5.6 m | 22.17 |
+| central raised roof | (-520.1,483.3),(-512.4,468.2),(-535.0,456.6),(-542.7,471.7) | 20.05 |
+| AHU / duct bar (E-W) | (-534.0,456.2)..(-514.2,464.0), 2.2 m deep | 22.5-23.1 |
+| other rooftop units | BPDA boxes 20.9-23.4 m (+ vent peak 25.1) | |
+
+### Floors
+5 storeys: ground 4.6 m, upper 3.6 m (floor lines 0, 4.6, 8.2, 11.8, 15.4; roof 18.9-19.0). Derived from the 2023 drone
+photo (4 window bands above the 6.9 m pavilion roof, band pitch = (19.0-6.9)/~3.4) and BPDA roof height.
+
+### Facades
+- **North (quad, 45.5 m, az 27)** - Commons drone 2023 + quad 2015: 4 bays between projecting concrete piers, solid end
+  piers (white concrete tower at the E end). Floors 2-5: continuous ribbon windows (sill F+1.0, head F+3.35) recessed
+  0.32 m behind projecting smooth concrete spandrel bands (1.25 m), dark-grey frames, mullions ~1.45 m + transom.
+  Ground: glass Flanagan Campus Center pavilion over the E 35 m (silver mullions 1.55 m, transoms 0.5/2.7/4.6, white
+  fascia 6.0-6.9, double doors near the E end with "BEATTY HALL" lettering), roof terrace with glass railing (W 2/3).
+  W 11 m of the ground floor: glazing in the concrete wall.
+- **East (CEIS walk, 27.4 m, az 117)** - Mapillary 2225327374736637, 2063700004328083, 2373057116500490, 5559232160967715 (oblique):
+  lower 2 floors recessed, dark window band under a projecting ledge at 8.2 m; upper 3 floors solid concrete,
+  0.3 m proud, with tall narrow slot windows (singles and pairs); darker plinth. SE stair tower with one slot per floor.
+- **South (Ward St, above the glass wing)** - Mapillary 152559280085353, 1637306059791667, 229880428938402 (2017/2019):
+  ribbon windows + spandrel bands (2 bays) above a 1-storey glass wing with dark-grey mullions and a grey metal-panel
+  fascia; SE/SW stair towers solid with slot windows.
+- **West (service yard / parking, 33.9 m)** - no clear reference (Mapillary 2913857142200336, 2017, far oblique):
+  ribbons on floors 2-5 in 3 bays, ground floor solid with a glazed entrance; NW/SW towers solid with slots. UNVERIFIED detail.
+
+### Colours (rendered-target, sampled)
+- concrete (smooth/precast, warm light grey): sunlit ~#d6d6c6 (f7_2 morning), shade ~#8a8680 (f1 panos) -> albedo #bdb7aa
+- plinth concrete #a49e92; window frames dark grey #3b3f43; pavilion mullions/fascia silver-white #c4c8ca
+- glass: sky-reflective blue-grey (#6f8592 base), not black; south wing glass slightly green
+- roof membrane light grey #a3a3a0 (aerial: very light); rooftop units #b3b5b4
+
+### Signage
+"BEATTY HALL / The William H. Flanagan Campus Center" white lettering on the pavilion glass by the N doors (2015 photo).
+Dunkin' (POI inside, NW part): no exterior signage visible in any reference -> not modelled.
+
+### Sources
+BPDA BOS-UP94R-DJUUZ-PMGUP; BPDA 2023 ortho + Esri (reference only); Mapillary (CC-BY-SA 4.0) ids above;
+Commons (CC-BY-SA 4.0): File:Drone Photos Fall 2023-42.jpg (Redsox82), File:Wentworth's Quad.jpg (Meagan Bronson),
+File:Wentworth Institute's Quad.jpg (Martina10), File:Wentworth's Douglas D. Schumann Library & Learning Commons.jpg (Martina10, interior).

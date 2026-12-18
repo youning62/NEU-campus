@@ -25,7 +25,7 @@ export const meta = {
     'bpda:BOS-LSZY3-E642P-16VVO', 'bpda:BOS-KF7XE-KNW0Z-117WB',
   ],
 };
-export const replaces = ['w29719420', 'w181036055'];
+export const replaces = ['w29719420', 'w181036055', 'w181035479'];
 
 // ---- measured layout (metres above street grade y = 0; see spec.md) ----
 const TERR = 0.75;         // terrace / ground-storey floor level on Mass Ave

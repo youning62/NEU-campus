@@ -71,3 +71,10 @@ Target ≤ 16 draw calls and ≤ 350k triangles in any street view. Grates and p
 - West Village courtyards: westvillage-landscape. Krentzman/Centennial: core site-*. Speare quad: speare-stetson-quad.
 - Round-1 `src/world/campusSouth/landscape.js` also adds trees in West Village. Report any doubling to the lead.
 - Leave road surfaces and sidewalk material to roads-markings.
+
+## Addendum 2026-12-18
+- Keep BPRD trees clear of the **shop strips**: shop-block storefront zones along Huntington, Mass Ave, Gainsborough and
+  Columbus. No trunk within ~1.5 m of a shopfront facade or entrance (`ctx.footprints.nearestWall` distance) and no
+  canopy through awnings. If a BPRD tree really stands there, keep it and shrink the canopy. Report conflicts to the lead.
+- Trees are modelled in Blender per species (`tree-<species>.blend`, near + `LOD1` far models), then placed from
+  `bprd_trees.json` with size from DBH. See _common addendum (2).

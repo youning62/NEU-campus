@@ -8,6 +8,9 @@ import * as GMark from './ground/markings/index.js';
 import * as GGreen from './ground/greenery.js';
 
 export const replaces = [];
+// ?nomk=1: legacy paint instead of ground/markings (A/B perf checks)
+const NOMK = typeof location !== 'undefined' && /[?&]nomk=1/.test(location.search);
+const legacyOff = NOMK ? [] : GMark.disablesLegacy;
 
 // layer heights (see ARCHITECTURE.md)
 const Y = {
@@ -210,14 +213,14 @@ export async function build(ctx) {
   // rebuilt streets with light concrete sidewalks (Forsyth St, Columbus Ave by ISEC/EXP): see plan.js CONC
   layer('sidewalk-conc', plan.sidewalkConc || [], Y.sidewalk, M.sidewalkConc);
   // markings: road paint + parking stalls at mark height, pitch lines just above turf
-  if (!GMark.disablesLegacy.includes('white')) {
+  if (!legacyOff.includes('white')) {
     const b = new GeoBuf();
     for (const ex of plan.white) b.flat(ex, Y.mark);
     for (const ex of plan.pitchLines) b.flat(ex, Y.pitch + 0.012);
     const g = b.geometry();
     if (g) { const m = new THREE.Mesh(g, M.white); m.receiveShadow = true; m.name = 'ground-white'; m.matrixAutoUpdate = false; m.updateMatrix(); scene.add(m); }
   }
-  if (!GMark.disablesLegacy.includes('yellow')) layer('yellow', plan.yellow, Y.mark, M.yellow);
+  if (!legacyOff.includes('yellow')) layer('yellow', plan.yellow, Y.mark, M.yellow);
 
   // ---------------------------------------------------------------- curbs
   {
@@ -271,7 +274,7 @@ export async function build(ctx) {
   }
 
   // sub-modules (streetscape lead wiring): road markings / curb ramps, then greenery overlays
-  try { await GMark.build(ctx, plan, M, Y); } catch (e) { console.error('[ground/markings]', e); }
+  if (!NOMK) try { await GMark.build(ctx, plan, M, Y); } catch (e) { console.error('[ground/markings]', e); }
   try { await GGreen.build(ctx, plan, M, Y); } catch (e) { console.error('[ground/greenery]', e); }
 
   // expose curb geometry for other modules (street lamps, trees, parked cars...): per road centerline + curb offsets

@@ -1,0 +1,411 @@
+{
+ "_doc": "407 Huntington Ave facade spec. u = metres from facade end a (left seen from outside), edges as in mapillary.json facades (footprintEdges order). Consumed by .agent/407-huntington/build_blend.py (Blender generator). Heights in metres above grade.",
+ "levels": {
+  "basement_win": [
+   0.35,
+   1.0
+  ],
+  "ground_floor": 1.3,
+  "string_course": [
+   4.95,
+   5.25
+  ],
+  "floors": [
+   5.25,
+   8.15,
+   11.05,
+   13.95
+  ],
+  "top_sill_course": [
+   13.85,
+   14.05
+  ],
+  "frieze": [
+   16.35,
+   16.95
+  ],
+  "wall_top": 16.95,
+  "cornice": [
+   16.95,
+   17.3,
+   0.38
+  ],
+  "parapet": [
+   17.3,
+   17.55
+  ],
+  "roof": 17.3,
+  "ground_win": {
+   "sill": 2.0,
+   "h": 2.25,
+   "w": 1.05
+  },
+  "upper_win": {
+   "sill": 0.8,
+   "h": 1.65,
+   "w": 1.0
+  }
+ },
+ "colours": {
+  "brick_buff": "#c4b292",
+  "limestone": "#cdc3ab",
+  "frieze_red": "#a8705a",
+  "trim": "#d6cdb7",
+  "frame": "#2e2b28",
+  "glass": "#3b4650",
+  "roof": "#8a8a87",
+  "mech": "#9a9d9f",
+  "canopy": "#b0182c",
+  "wood": "#7a4a30"
+ },
+ "towers": [
+  {
+   "corner": "S (f7/f0)",
+   "at": [
+    -209.1,
+    43.4
+   ],
+   "r": 2.4,
+   "bulge": 0.8,
+   "top": 18.7,
+   "cap": "parapet"
+  },
+  {
+   "corner": "NE (f0/f1)",
+   "at": [
+    -169.2,
+    22.3
+   ],
+   "r": 2.3,
+   "bulge": 0.8,
+   "top": 18.4,
+   "cap": "dome",
+   "cap_top": 19.6
+  },
+  {
+   "corner": "NW (f5/f6)",
+   "at": [
+    -209.4,
+    1.8
+   ],
+   "r": 2.4,
+   "bulge": 0.8,
+   "top": 18.7,
+   "cap": "parapet"
+  },
+  {
+   "corner": "SW (f6/f7)",
+   "at": [
+    -226.2,
+    35.2
+   ],
+   "r": 1.8,
+   "bulge": 0.5,
+   "top": 17.55,
+   "cap": "none"
+  }
+ ],
+ "facades": {
+  "0": {
+   "name": "Huntington Ave (main)",
+   "street": true,
+   "frieze": [
+    0,
+    11.4
+   ],
+   "bays": [
+    [
+     11.4,
+     14.8
+    ],
+    [
+     21.75,
+     24.95
+    ],
+    [
+     33.6,
+     36.6
+    ]
+   ],
+   "windows": [
+    3.9,
+    5.3,
+    6.7,
+    8.1,
+    9.5,
+    10.7,
+    15.6,
+    17.2,
+    18.8,
+    20.4,
+    26.0,
+    27.7,
+    29.3,
+    32.3,
+    37.9,
+    39.6
+   ],
+   "entrances": [
+    {
+     "u": 7.4,
+     "w": 1.4,
+     "h": 2.7,
+     "type": "door"
+    },
+    {
+     "u": 30.75,
+     "w": 1.5,
+     "h": 2.7,
+     "type": "hood"
+    }
+   ]
+  },
+  "1": {
+   "name": "NE end (side street)",
+   "street": true,
+   "frieze": null,
+   "bays": [],
+   "windows": [
+    7.4,
+    9.3,
+    11.2,
+    13.1,
+    15.0,
+    16.9,
+    18.8,
+    20.7,
+    22.6
+   ],
+   "entrances": [
+    {
+     "u": 5.6,
+     "w": 1.6,
+     "h": 2.6,
+     "type": "canopy"
+    }
+   ],
+   "fire_escape": [
+    12.4,
+    15.8
+   ]
+  },
+  "2": {
+   "name": "court (east wing)",
+   "street": false,
+   "windows_every": 2.4
+  },
+  "3": {
+   "name": "light well",
+   "street": false,
+   "windows_every": 2.4
+  },
+  "4": {
+   "name": "court (west wing)",
+   "street": false,
+   "windows_every": 2.4
+  },
+  "5": {
+   "name": "N end of west wing",
+   "street": true,
+   "frieze": [
+    0,
+    14.5
+   ],
+   "bays": [],
+   "windows": [
+    1.6,
+    3.6,
+    5.6,
+    7.6,
+    9.6
+   ],
+   "fire_escape": [
+    4.4,
+    6.8
+   ]
+  },
+  "6": {
+   "name": "west street (Fencourt side)",
+   "street": true,
+   "frieze": [
+    0,
+    37.4
+   ],
+   "bays": [
+    [
+     19.2,
+     22.9
+    ],
+    [
+     23.9,
+     27.4
+    ]
+   ],
+   "windows": [
+    4.4,
+    6.75,
+    8.55,
+    13.1,
+    14.7,
+    16.25,
+    18.0,
+    28.6,
+    30.2,
+    31.8,
+    33.4
+   ],
+   "paired": [
+    11.05
+   ],
+   "entrances": [
+    {
+     "u": 11.05,
+     "w": 1.8,
+     "h": 2.9,
+     "type": "pediment"
+    }
+   ]
+  },
+  "7": {
+   "name": "SW corner face (park side)",
+   "street": true,
+   "frieze": [
+    0,
+    19.0
+   ],
+   "bays": [],
+   "windows": [
+    3.6,
+    5.2,
+    6.9,
+    12.3,
+    13.9,
+    15.4
+   ],
+   "paired": [
+    9.6
+   ],
+   "entrances": [
+    {
+     "u": 9.6,
+     "w": 1.9,
+     "h": 3.2,
+     "type": "arch"
+    }
+   ]
+  }
+ },
+ "roof_units": [
+  {
+   "name": "elevator penthouse",
+   "poly": [
+    [
+     -210.5,
+     35.2
+    ],
+    [
+     -208.8,
+     31.9
+    ],
+    [
+     -204.5,
+     34.1
+    ],
+    [
+     -206.1,
+     37.4
+    ]
+   ],
+   "top": 24.5
+  },
+  {
+   "name": "stair/mech bulkhead",
+   "poly": [
+    [
+     -221.9,
+     31.5
+    ],
+    [
+     -220.4,
+     28.0
+    ],
+    [
+     -211.6,
+     32.1
+    ],
+    [
+     -213.1,
+     35.5
+    ]
+   ],
+   "top": 21.5
+  },
+  {
+   "name": "pyramid skylight",
+   "poly": [
+    [
+     -210.6,
+     19.8
+    ],
+    [
+     -208.7,
+     15.7
+    ],
+    [
+     -205.8,
+     17.0
+    ],
+    [
+     -207.6,
+     21.1
+    ]
+   ],
+   "top": 20.1,
+   "pyramid_top": 21.7
+  },
+  {
+   "name": "east wing unit A",
+   "poly": [
+    [
+     -193.4,
+     25.9
+    ],
+    [
+     -191.4,
+     20.9
+    ],
+    [
+     -188.6,
+     22.1
+    ],
+    [
+     -190.6,
+     27.0
+    ]
+   ],
+   "top": 20.4
+  },
+  {
+   "name": "east wing unit B",
+   "poly": [
+    [
+     -186.1,
+     24.3
+    ],
+    [
+     -185.7,
+     23.4
+    ],
+    [
+     -181.3,
+     25.3
+    ],
+    [
+     -181.7,
+     26.2
+    ]
+   ],
+   "top": 20.0
+  }
+ ]
+}

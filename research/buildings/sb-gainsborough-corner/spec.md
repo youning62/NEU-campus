@@ -96,4 +96,32 @@ well under 10k tris. Night: the atlas emissive rises with t.night. The LED/listi
 letters dim and boards medium.
 
 ## Notes (hand-written, after modelling)
-(filled in after the build)
+- **Pavement changed from the plan above.** The 2026 imagery shows the G5 sign only from 35 m+ and at a steep angle.
+  The 2017 close-up `141200047991745` shows a dark board (#1d1c1a) with cream condensed "PAVEMENT" and a stacked
+  "COFFEE / HOUSE" beside a tulip logo disc. It also shows six globe lamps on arms below the board and a round cream
+  blade with the tulip. So the board is built dark (u 23.75–30.05, y 3.74–4.38, w 0.07–0.15). The globes sit at
+  w 0.42, y 3.38 and the blade at u 23.25. The bright patch in the 2026 photo is the window glow, not a white board.
+- **Row positions:** placed on the delivered gainsborough-50-58 house frames, annex front and chamfer (re-checked
+  against its module), not on a generic OSM line. All row awnings are ≤ 0.6 m deep.
+  - 50: unidentified plain black shed.
+  - 52: Two Saints shed u 2.3–4.65.
+  - 54 and 56: nothing (Kang's Corner is closed; its POI is claimed, with no label).
+  - 58: realty listings, LED sign and "58".
+- **Blender pipeline (after the project switch).** Source: `assets/blender/shopblocks/sb-gainsborough-corner.blend`.
+  Re-runnable script: `.agent/sb-gainsborough-corner/model.py`.
+  - The atlas sign/decal mesh is kept from the JS export.
+  - Awnings are rebuilt as real fabric (Solidify + Bevel) with tube frames: head rail, front rail, arms, struts.
+  - The corner box awning is a beveled prism.
+  - Pavement board, metal cap, globes with arms/collars, and blade bracket are modelled.
+  - Lease banner backing has standoffs.
+  - Everything is joined per material into 5 objects: `signs_atlas`, `awnings_fabric`, `frames_metal`,
+    `boards_dark`, `globes_lamp`. The `lampGlobe` material keeps `neuNight`.
+  - GLB: `assets/glb/shopblocks/sb-gainsborough-corner.glb`, about 237 KB.
+  - The JS geometry stays as the `?noglb` fallback (4 calls / 1140 tris). The JS still owns labels, claimsPois and
+    the night hook.
+- **Deviations:**
+  - No script font is available, so awning script is italic bold DejaVu Serif.
+  - Pavement lettering is approximated from 2017.
+  - The LED sign digits are illegible in every frame, so they are left blurred.
+  - 50–56 have no close 2023+ coverage (Gainsborough has only 2026 pano frames from the two intersections). The 50
+    awning has no legible text and is left plain.

@@ -64,6 +64,18 @@ export class Buf {
     if (doubleFace) this.plate(x - fx * o, y, z - fz * o, ry + Math.PI, w, h, uv);
     else if (!noBack) this.plate(x - fx * o, y, z - fz * o, ry + Math.PI, w, h, uv, 0x8f9397);
   }
+  /** add a Blender part: x,y,z position, ry yaw, s = [sx,sy,sz]; uv rect for 'face' subparts, col for 'lens' */
+  part(subs, x, y, z, ry, s = [1, 1, 1], { uv = null, col = 0xffffff } = {}) {
+    const m = this._m(x, y, z, ry, s[0], s[1], s[2]);
+    for (const sp of subs) this._add(sp, m, sp.role === 'lens' ? col : sp.role === 'face' ? 0xffffff : sp.col, sp.role === 'face' ? uv : null);
+  }
+  /** Blender part stretched along y between p0 and p1 (unit-length parts: arm, rod, post) */
+  partSeg(subs, p0, p1) {
+    _d.set(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]); const L = _d.length(); if (L < 1e-4) return;
+    _q.setFromUnitVectors(_up, _d.multiplyScalar(1 / L));
+    const m = _m.compose(_v.set(p0[0], p0[1], p0[2]), _q, _s.set(1, L, 1)).clone();
+    for (const sp of subs) this._add(sp, m, sp.col, null);
+  }
   finish() { this.P = new Float32Array(this.P); this.N = new Float32Array(this.N); this.U = new Float32Array(this.U); this.C = new Float32Array(this.C); }
   static merge(bufs) {
     const n = bufs.reduce((s, b) => s + b.count, 0);
@@ -76,6 +88,20 @@ export class Buf {
     g.computeBoundingSphere();
     return g;
   }
+}
+
+/** convert a shared-loader prop ({near:[{geo,mat}]}, streetscape/propGLB.js loadProp) into Buf sub-parts:
+ *  [{p,n,u,role:'solid'|'face'|'lens',col}] — material 'signface' = atlas-mapped face, 'lens' = recoloured lens. */
+export function propParts(P) {
+  return P.near.map(({ geo, mat: m }) => {
+    let g = geo.index ? geo.toNonIndexed() : geo.clone();
+    if (!g.attributes.normal) g.computeVertexNormals();
+    const n = g.attributes.position.count;
+    const u = g.attributes.uv ? Float32Array.from(g.attributes.uv.array) : new Float32Array(n * 2);
+    for (let i = 1; i < u.length; i += 2) u[i] = 1 - u[i]; // glTF v-down -> atlas v-up
+    const nm = (m.name || '').toLowerCase();
+    return { p: g.attributes.position.array, n: g.attributes.normal.array, u, role: nm.startsWith('signface') ? 'face' : nm.startsWith('lens') ? 'lens' : 'solid', col: m.color.clone() };
+  });
 }
 
 export function mat(tex) {

@@ -54,3 +54,9 @@ which returns onto the NW face (blue-glass column) and forms the re-entrant notc
 the NE lot in 2020–21 (f0_4/f0_5); the lot is now a construction site, so it is not modelled.
 **Colours:** panoramas over-expose the sunlit brick (salmon #e3b093) — brick chosen between sunlit phone shots (#a78284) and
 shaded panos (#5e4445). Cream from sunlit SW panos (near white) toned down.
+
+**Blender (2026-12-18):** source `assets/blender/columbus/renaissance-park.blend` (imported from the JS model), objects renamed
+(facade_brick, facade_precast, trim_bands_spandrels, granite_base_louvres_canopies, window_frames_mullions, awnings_blue,
+roof_mech_units, glazing, glazing_lit); NW low-wing awning replaced by the real flat slanted awning with a blue fascia (f1 refs).
+Export `assets/glb/columbus/renaissance-park.glb`. JS keeps colliders, label and the `?noglb` fallback.
+Compare poses (GPS-corrected): f3 `110.3,2.3,517.6,35.3,19`, f1 `60.5,2.3,436.3,218.5,25`, f2 `34.4,2.3,500.7,304.2,19.4`, f0 (phone) stored pose.

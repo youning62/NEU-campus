@@ -58,7 +58,7 @@ const L2W = (p, f) => (x, y) => [p[0] + -f[1] * x + f[0] * y, p[1] + f[0] * x + 
 function lettering(out, p, f, lines, h = 2.4, w = 0.75, st = 0.16) {
   const W = L2W(p, f), gap = 0.25, lineGap = 1.4;
   lines.forEach((txt, li) => {
-    const y0 = (lines.length - 1 - li) * (h + lineGap) - ((lines.length - 1) * (h + lineGap)) / 2 - h / 2;
+    const y0 = li * (h + lineGap) - ((lines.length - 1) * (h + lineGap)) / 2 - h / 2;
     const tw = txt.length * w + (txt.length - 1) * gap;
     [...txt].forEach((ch, ci) => {
       const x0 = -tw / 2 + ci * (w + gap);
@@ -82,6 +82,13 @@ function bike(out, p, f) {
   seg([-0.2, 0.42], [0.16, 0.42]); seg([-0.14, -0.3], [0.14, -0.3]);
 }
 
+/** bike symbol followed by two chevrons ahead (Huntington bike lanes, Mapillary 1711545483733730) */
+function bikeChev(out, p, f) {
+  bike(out, p, f);
+  const W = L2W(p, f);
+  for (const y of [1.6, 2.5]) { out.push(segQuad(W(-0.55, y), W(0, y + 0.55), 0.15)); out.push(segQuad(W(0, y + 0.55), W(0.55, y), 0.15)); }
+}
+
 /** straight arrow (travel direction), 4.5 m */
 function arrow(out, p, f) {
   const W = L2W(p, f);
@@ -92,12 +99,24 @@ function arrow(out, p, f) {
 // ---------------------------------------------------------------- Huntington Ave profile (BPDA 2023 ortho strips)
 // zones by x: station (Northeastern stop, no parking: bus/bike lane 0-4.9 m from curb), mfa (x < -330: dashed red
 // blocks), else parking lane 0-2.5 m + bus/bike lane 2.5-6.0 m with red blocks.
+// red bus/bike blocks measured on the BPDA 2023 ortho: centre (any point on the lane), length along the road
+const HUNT_RED = [
+  { c: [0, -64], len: 18 }, { c: [-51, -48], len: 20 }, { c: [-12.6, -29.4], len: 15 }, { c: [37.8, -57.5], len: 13 },
+  { c: [112.4, -118.9], len: 17 }, { c: [64.7, -93.6], len: 17 }, { c: [116, -101], len: 10 },
+  { c: [-487, 228], len: 18 }, { c: [-440, 202], len: 18 },
+];
+// OSM crossings that sit off the painted crosswalk in the 2023 ortho: near = OSM hit point, to = ortho centre
+const CROSS_FIX = [
+  { near: [13.4, -67.2], to: [20.4, -72] }, // Huntington outbound at Forsyth St / Opera Pl (red stamped crosswalk)
+];
+// paint is generated within FAR m of the campus focus (the map reaches ~1.4 km; beyond that it is sub-pixel anyway)
+const FOCUS = [0, 150], FAR = 950;
 const huntZone = (x) => (x < -330 ? 'mfa' : x > -75 && x < 57 ? 'station' : x > 225 ? 'east' : 'park');
 
 export function planMarkings(data, plan, log = () => {}) {
   const T0 = Date.now();
   const roads = plan.roads;
-  const out = { white: [], yellow: [], red: [], green: [], pads: [] };
+  const out = { white: [], yellow: [], red: [], redLane: [], green: [], pads: [] };
   const crossZones = [];
     const hits = [];
   const crossByRoad = new Map();
@@ -146,17 +165,24 @@ export function planMarkings(data, plan, log = () => {}) {
       for (const { i, k: sk } of cand) {
         const rd = roads[i];
         if ((rd.t === 'service' && rd.W < 6) || rd.t === 'living_street') continue;
+        if (Math.hypot(a[0] - FOCUS[0], a[1] - FOCUS[1]) > FAR + 100) continue;
         const h = segInter(a, b, rd.pts[sk - 1], rd.pts[sk]);
         if (!h) continue;
         const list = crossByRoad.get(i) || [];
         if (list.some((q) => dist2(q, h.p) < 5)) continue;
         list.push(h.p); crossByRoad.set(i, list);
+        const fx = CROSS_FIX.find((f) => dist2(f.near, h.p) < 3);
+        if (fx) { // slide along the road to the ortho position
+          const A = rd.pts[sk - 1], Bp = rd.pts[sk], L = dist2(A, Bp), ux = (Bp[0] - A[0]) / L, uz = (Bp[1] - A[1]) / L;
+          const d = (fx.to[0] - h.p[0]) * ux + (fx.to[1] - h.p[1]) * uz;
+          h.p = [h.p[0] + ux * d, h.p[1] + uz * d];
+        }
         hits.push({ rd, i, k: sk, p: h.p, cd: [(b[0] - a[0]) / dist2(a, b), (b[1] - a[1]) / dist2(a, b)] });
       }
     }
   }
   const perRoad = new Map(); // road index -> {W:[],Y:[],R:[]} raw quads, clipped to its own ribbon later
-  const bucket = (i) => { let b = perRoad.get(i); if (!b) perRoad.set(i, (b = { W: [], Y: [], R: [], X: [], C: [], RC: [] })); return b; };
+  const bucket = (i) => { let b = perRoad.get(i); if (!b) perRoad.set(i, (b = { W: [], Y: [], R: [], X: [], C: [], RC: [], RL: [] })); return b; };
   for (const h of hits) {
     const { rd, p: [cx, cz] } = h;
     const a = rd.pts[h.k - 1], b = rd.pts[h.k];
@@ -225,6 +251,7 @@ export function planMarkings(data, plan, log = () => {}) {
   });
   function laneRoad(rd, i) {
     if (rd.t === 'service' || rd.t === 'living_street' || rd.cw < 6) return;
+    if (!rd.pts.some((p) => Math.hypot(p[0] - FOCUS[0], p[1] - FOCUS[1]) < FAR)) return; // triangle budget: campus +- ~1 km
     const len = plLen(rd.pts);
     if (len < 8) return;
     const B = bucket(i);
@@ -248,31 +275,67 @@ export function planMarkings(data, plan, log = () => {}) {
       const fdir = s > 0 ? 1 : -1;
       line(at(2.5), 0.12, B.W, null, (p) => ['park', 'mfa'].includes(zn(p)));
       line(at(6.0), 0.12, B.W, [3, 3], (p) => ['park', 'mfa'].includes(zn(p)));
-      line(at(4.9), 0.15, B.W, null, (p) => zn(p) === 'station');
+      line(at(4.9), 0.15, B.W, [3, 3], (p) => zn(p) === 'station');
       if (rd.cw > 11) line(at(6.0 + 3.4), 0.12, B.W, [3, 9], (p) => zn(p) === 'east');
-      // red paint + lettering + bike symbols along the bus/bike lane
+      // red paint: solid blocks at the real positions (bus stops, ortho 2023) with lettering; MFA outbound = dashed
+      // red blocks 4.5 m / 9 m with bike symbols in the gaps (ortho a-hunt-mfa); bike symbols every ~60 m elsewhere
       const mid = (z) => (z === 'station' ? [0.3, 4.6] : [2.65, 5.85]);
-      const ctrPl = (d) => varOffsetLine(rd.pts, at(d));
-      const plS = ctrPl(2.45), plP = ctrPl(4.25);
-      for (let sAl = 18; sAl < len - 18; sAl += 2) {
-        const fr = frameAt(rd.pts, sAl); const z = zn(fr.p);
-        if (z === 'east') continue;
+      const plS = varOffsetLine(rd.pts, at(2.45)), plP = varOffsetLine(rd.pts, at(4.25));
+      const outbound = rd.pts[rd.pts.length - 1][0] < rd.pts[0][0];
+      const block = (sAl, blockLen, z, letters) => {
         const [d0, d1] = mid(z);
         const pl = z === 'station' ? plS : plP;
-        const blockLen = z === 'mfa' ? 6 : 14, period = z === 'mfa' ? 12 : 80;
-        const ph = ((sAl % period) + period) % period;
-        if (ph >= 2) continue; // one decision per 2 m step at block starts
-        const a0 = frameAt(pl, sAl), a1 = frameAt(pl, Math.min(len - 1, sAl + blockLen));
-        if (!a0 || !a1) continue;
-        const f = [a1.p[0] - a0.p[0], a1.p[1] - a0.p[1]], fl = Math.hypot(f[0], f[1]); if (fl < 1) continue;
+        const a0 = frameAt(pl, sAl - blockLen / 2), a1 = frameAt(pl, sAl + blockLen / 2);
+        if (!a0 || !a1) return;
+        const f = [a1.p[0] - a0.p[0], a1.p[1] - a0.p[1]], fl = Math.hypot(f[0], f[1]); if (fl < 1) return;
         const fu = [f[0] / fl, f[1] / fl];
         const c = [(a0.p[0] + a1.p[0]) / 2, (a0.p[1] + a1.p[1]) / 2];
         B.R.push(orientedRect(c[0], c[1], fu[0], fu[1], fl / 2, (d1 - d0) / 2));
-        const tf = [fu[0] * fdir, fu[1] * fdir];
-        if (z !== 'mfa') {
-          lettering(B.X, c, tf, z === 'station' ? ['BIKE', 'ONLY'] : ['BUS', 'ONLY'], 2.0, 0.7, 0.15);
-          const bfr = frameAt(pl, sAl + period / 2);
-          if (bfr && zn(bfr.p) === z) bike(B.X, bfr.p, [bfr.u[0] * fdir, bfr.u[1] * fdir]);
+        if (letters) lettering(B.X, c, [fu[0] * fdir, fu[1] * fdir], letters, 2.0, 0.7, 0.15);
+      };
+      // project explicit blocks onto this carriageway
+      const sOf = (c) => {
+        let best = null, acc = 0;
+        for (let k = 1; k < rd.pts.length; k++) {
+          const a = rd.pts[k - 1], b = rd.pts[k], L = dist2(a, b); if (L < 1e-6) continue;
+          const t = Math.max(0, Math.min(1, ((c[0] - a[0]) * (b[0] - a[0]) + (c[1] - a[1]) * (b[1] - a[1])) / (L * L)));
+          const q = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+          const side = ((c[0] - q[0]) * -(b[1] - a[1]) + (c[1] - q[1]) * (b[0] - a[0])) / L; // right positive
+          const d = dist2(c, q);
+          if (!best || d < best.d) best = { d, s: acc + t * L, side };
+          acc += L;
+        }
+        return best;
+      };
+      {
+        const plA = { station: varOffsetLine(rd.pts, at(0.25)), park: varOffsetLine(rd.pts, at(2.6)) };
+        const plB = { station: varOffsetLine(rd.pts, at(4.82)), park: varOffsetLine(rd.pts, at(5.92)) };
+        for (const z of ['station']) {
+          const A = plA[z], Bq = plB[z];
+          for (let k = 1; k < A.length; k++) {
+            const m = Math.max(1, Math.ceil(dist2(rd.pts[k - 1], rd.pts[k]) / 4));
+            const lerp = (P0, P1, t) => [P0[0] + (P1[0] - P0[0]) * t, P0[1] + (P1[1] - P0[1]) * t];
+            for (let j = 0; j < m; j++) {
+              const a0 = lerp(A[k - 1], A[k], j / m), a1 = lerp(A[k - 1], A[k], (j + 1) / m);
+              if (zn(a0) !== z) continue;
+              B.RL.push([a0, a1, lerp(Bq[k - 1], Bq[k], (j + 1) / m), lerp(Bq[k - 1], Bq[k], j / m)]);
+            }
+          }
+        }
+      }
+      for (const bl of HUNT_RED) {
+        const r = sOf(bl.c);
+        if (!r || r.d > 8 || Math.sign(r.side) !== s || r.s < 3 || r.s > len - 3) continue;
+        const z = zn(bl.c);
+        block(r.s, bl.len, z, z === 'station' ? ['BIKE', 'ONLY'] : ['BUS', 'ONLY']);
+      }
+      for (let sAl = 10; sAl < len - 10; sAl += 4.5) {
+        const fr = frameAt(rd.pts, sAl), z = zn(fr.p);
+        if (z === 'mfa' && outbound) {
+          if (Math.round(sAl / 4.5) % 2 === 0) block(sAl, 4.5, z, null);
+          else if (Math.round(sAl / 4.5) % 4 === 1) { const b2 = frameAt(plP, sAl); if (b2) bikeChev(B.X, b2.p, [b2.u[0] * fdir, b2.u[1] * fdir]); }
+        } else if (z !== 'east' && Math.round(sAl / 4.5) % 14 === 7 && !HUNT_RED.some((bl) => dist2(bl.c, fr.p) < bl.len / 2 + 14)) {
+          const b2 = frameAt(z === 'station' ? plS : plP, sAl); if (b2) bikeChev(B.X, b2.p, [b2.u[0] * fdir, b2.u[1] * fdir]);
         }
       }
     } else if (rd.dual) {
@@ -367,6 +430,15 @@ export function planMarkings(data, plan, log = () => {}) {
     }
   }
 
+  // "DON'T BLOCK THE BOX" X boxes on Huntington in front of Engine 37 (2023 ortho), white, clipped to the asphalt
+  for (const box of [[[-587.2, 274], [-571.2, 265.2], [-568, 271.2], [-584, 279.6]], [[-595.2, 257.6], [-580, 250], [-576.8, 253.2], [-593.6, 262.4]]]) {
+    const rd = roads.find((r) => r.name === 'Huntington Avenue' && r.pts.some((p) => dist2(p, box[0]) < 25));
+    if (!rd) continue;
+    const Bk = bucket(roads.indexOf(rd));
+    for (let k = 0; k < 4; k++) Bk.C.push(segQuad(box[k], box[(k + 1) % 4], 0.2));
+    Bk.C.push(segQuad(box[0], box[2], 0.2), segQuad(box[1], box[3], 0.2));
+  }
+
   // ---------------------------------------------------------------- clip per road: own ribbon minus crossing roads / zones
   for (const [i, Bk] of perRoad) {
     const rd = roads[i];
@@ -394,6 +466,7 @@ export function planMarkings(data, plan, log = () => {}) {
     }
     if (Bk.Y.length) out.yellow.push(...opEx('inter', diff(union(split(Bk.Y)), rd.name === 'Speare Place' ? [] : zmask), own).ex);
     if (Bk.R.length) out.red.push(...opEx('inter', diff(union(split(Bk.R)), zmask), own).ex);
+    if (Bk.RL.length) out.redLane.push(...opEx('inter', diff(union(split(Bk.RL)), [...zmask, ...split(Bk.R)]), own).ex);
     if (Bk.C.length) out.white.push(...opEx('inter', union(split(Bk.C)), own).ex);
     if (Bk.RC.length) out.red.push(...opEx('inter', union(split(Bk.RC)), own).ex);
   }
@@ -409,7 +482,7 @@ export function planMarkings(data, plan, log = () => {}) {
     }
     return o.length >= 3 ? o : r;
   };
-  for (const k of ['white', 'yellow', 'red', 'green']) out[k] = out[k].map((e) => ({ outer: clean(e.outer), holes: e.holes.map(clean) }));
+  for (const k of ['white', 'yellow', 'red', 'redLane', 'green']) out[k] = out[k].map((e) => ({ outer: clean(e.outer), holes: e.holes.map(clean) }));
   out.stats = { crossings: hits.length, pads: out.pads.length };
   return out;
 }

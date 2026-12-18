@@ -103,8 +103,7 @@ function buildPlatform(G, net, P, s0, s1, width, d) {
     B.add('concrete', sweep(dense, [[-o + 0.28, PT], [-o + 0.28, H], [-o - 0.02, H], [-o - 0.02, 0]]));
     guardRail(G, RP.pts, () => H, { h: 0.3 });
   } else {
-    guardRail(G, RP.pts, yRP);
-    picketFence(G, offsetPts(dense, e1 - side * 0.6), yRP, 1.25);
+    guardRail(G, RP.pts, yRP);   // lead review 2026-12-18: wall + guard rail only, no platform pickets
   }
   ctx.colliders.addPolyline(RP.pts, 0.0, 2);
   // track-side short end railings near ramps are not needed (open to crosswalk)
@@ -153,10 +152,13 @@ function buildPlatform(G, net, P, s0, s1, width, d) {
     const key = d.label;
     if (!G._fenced.has(key)) {
       G._fenced.add(key);
-      B.add('picket', sweep(fencePts, [[0, RT], [0, RT + 1.15]]));
-      const FP = new Path(fencePts);
-      for (let s = 0; s <= FP.length; s += 2.4) { const a = FP.at(s); B.add('steelDark', box(0.05, 1.2, 0.05, a.x, RT + 0.6, a.z)); }
-      B.add('steelDark', sweep(fencePts, [[0.025, RT + 1.12], [0.025, RT + 1.17], [-0.025, RT + 1.17], [-0.025, RT + 1.12]]));
+      if (G.glb) picketFence(G, fencePts, () => RT, 1.15);   // Blender gl-picket-bay instances
+      else {
+        B.add('picket', sweep(fencePts, [[0, RT], [0, RT + 1.15]]));
+        const FP = new Path(fencePts);
+        for (let s = 0; s <= FP.length; s += 2.4) { const a = FP.at(s); B.add('steelDark', box(0.05, 1.2, 0.05, a.x, RT + 0.6, a.z)); }
+        B.add('steelDark', sweep(fencePts, [[0.025, RT + 1.12], [0.025, RT + 1.17], [-0.025, RT + 1.17], [-0.025, RT + 1.12]]));
+      }
       ctx.colliders.addPolyline(fencePts, 0, 2);
     }
   }
@@ -192,6 +194,18 @@ export function shelter(G, f, z0, width, row, len = 7.2, baseY = PT) {
   const zf = Math.max(z0 + 0.9, zb - 2.2); // front post line
   const H = 2.75;
   const add = (k, g) => B.add(k, L(g, f));
+  if (G.glb) {
+    // Blender gl-shelter (front faces -Y = local +z): turned to face the track, depth squeezed on narrow platforms
+    // so the roof stops 0.3 m behind the platform edge (z0).
+    const sz = Math.min(1, (zb - z0 - 0.3) / 2.89);
+    G.items.shelter.push({ x: f.x + Math.sin(f.yaw) * zb, y: baseY, z: f.z + Math.cos(f.yaw) * zb, ry: f.yaw + Math.PI, s: [len / 7.2, 1, sz] });
+    const fz = zb - sz * 2.89 - 0.035;
+    for (const g of signGeom2(Math.min(3.6, len * 0.55), 0.42, row)) { g.translate(0, baseY + H + 0.04, fz - 0.005); add('signs', g); }
+    const d = tDisc(0.32); d.rotateY(Math.PI); d.translate(len / 2 - 0.6, baseY + H + 0.62, fz + 0.04);
+    add('tlogo', d);
+    add('steel', box(0.05, 0.3, 0.05, len / 2 - 0.6, baseY + H + 0.3, fz + 0.08));
+    return;
+  }
   for (const x of [-len / 2 + 0.2, len / 2 - 0.2]) {
     add('steel', box(0.1, H, 0.1, x, baseY + H / 2, zb));
     add('steel', box(0.1, H - 0.1, 0.1, x, baseY + (H - 0.1) / 2, zf));

@@ -1,0 +1,191 @@
+{
+ "front_huntington": {
+  "wall": {
+   "color": "#d6c6a4",
+   "material": "brick"
+  },
+  "trim": {
+   "color": "#ddd6c4"
+  },
+  "ground_h": 6.6,
+  "floor_h": 3.15,
+  "floors": 7,
+  "bays": {
+   "canted": [
+    [
+     6.4,
+     10.8
+    ],
+    [
+     16.0,
+     20.4
+    ],
+    [
+     25.6,
+     30.0
+    ],
+    [
+     35.2,
+     39.6
+    ]
+   ],
+   "projection": 0.8,
+   "flat_triples": [
+    [
+     1.9,
+     6.4
+    ],
+    [
+     10.8,
+     16.0
+    ],
+    [
+     20.4,
+     25.6
+    ],
+    [
+     30.0,
+     35.2
+    ]
+   ]
+  },
+  "window": {
+   "type": "punched",
+   "sill": 0.65,
+   "h": 1.8,
+   "w_front": 1.04,
+   "w_side": 0.56,
+   "w_triple_unit": 1.1,
+   "frame": "#ecebe6"
+  },
+  "bands": [
+   {
+    "y": 5.2,
+    "h": 1.4,
+    "note": "ground cornice"
+   },
+   {
+    "y": 22.15,
+    "h": 0.32
+   }
+  ],
+  "cornice": {
+   "y": 25.2,
+   "h": 0.7,
+   "depth": 0.68,
+   "modillions": 0.55
+  },
+  "parapet": {
+   "top": 26.5,
+   "gables_top": 28.0
+  },
+  "balconettes": {
+   "outer_sections_floors": [
+    3,
+    5
+   ],
+   "inner_sections_floors": [
+    2,
+    4
+   ]
+  },
+  "entrances": [
+   {
+    "x": 3.9,
+    "type": "arch",
+    "w": 1.7,
+    "h": 4.4
+   },
+   {
+    "x": 33.0,
+    "type": "double",
+    "sign": "270-280"
+   }
+  ],
+  "storefronts": [
+   {
+    "u": [
+     5.4,
+     6.8
+    ],
+    "name": "Sales Rentals Property Management 617-267-0860",
+    "awning": "#1d1e20"
+   },
+   {
+    "u": [
+     7.3,
+     11.5
+    ],
+    "name": "Fenway Realty",
+    "awning": "#1d1e20"
+   },
+   {
+    "u": [
+     12.0,
+     16.3
+    ],
+    "name": "vacant"
+   },
+   {
+    "u": [
+     16.9,
+     40.1
+    ],
+    "name": "Chase",
+    "awning": "#1456c4",
+    "bulkhead": "#2c3c50"
+   }
+  ],
+  "bay_264": {
+   "u": [
+    -1.42,
+    1.9
+   ],
+   "h": 11.8,
+   "passage": {
+    "w": 2.1,
+    "h": 4.5
+   },
+   "glass": {
+    "y": [
+     6.2,
+     11.2
+    ],
+    "tint": "#6892c8"
+   }
+  }
+ },
+ "side_alley": {
+  "windows_u": [
+   1.3,
+   7.2,
+   9.6,
+   12.0,
+   13.05,
+   16.4
+  ],
+  "cornice_return": 4.6,
+  "corner_storefront": [
+   0.3,
+   4.6
+  ]
+ },
+ "roof": {
+  "y": 25.3,
+  "color": "#d6d4cc",
+  "penthouse": {
+   "u": 17.4,
+   "d": -13.6,
+   "w": 8.0,
+   "dd": 4.4,
+   "top": 28.85,
+   "color": "#c9b48e"
+  },
+  "stair_penthouse": {
+   "u": 3.4,
+   "d": -13.0,
+   "top": 29.2
+  },
+  "rtus": 14
+ }
+}

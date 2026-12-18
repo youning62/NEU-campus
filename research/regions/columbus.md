@@ -29,7 +29,7 @@ Status legend: `brief` = brief written, `queued` = sent to main, `running`, `rev
 | davenport-a | Davenport Commons A | r63926, w29624725 | BOS-QMVG7-AMJYQ-0RIY4, BOS-UP52D-YQ981-PQ5AC | – | fix (round 1: Columbus bow brick+bands, buff base on Columbus, floor count) |
 | davenport-b | Davenport Commons B | w29714352 | BOS-0MYHM-DMLNL-LNSSB (20/24 m) | – | **done** (10 calls, ~15.5k tris) |
 | columbus-780 | 780 Columbus Ave | r15644103 | BOS-EI3Z3-FU70B-3SPNU (shared w/ Cunard rowhouses) | – | **done** (9 calls, ~8.8k tris; polish: lighter verdigris copper) |
-| renaissance-park | Renaissance Park (1135 Tremont) | w29554005 | BOS-AXDQP-WRO9T-9JIXD (36/41 m) | – | running |
+| renaissance-park | Renaissance Park (1135 Tremont) | w29554005 | BOS-AXDQP-WRO9T-9JIXD (36/41 m) | – | accepted r1 (9 calls, 13.9k tris) |
 | columbus-716 | 716 Columbus Ave | w29650867 | BOS-HM1OW-OWA0P-0O05O (25 m) | NEU ResMail | fix (round 1: window size/colour, Benton face grid) — 10 calls / 31k tris |
 | ruggles-station | Ruggles Station headhouse + busway | w29803203, r20296998 | BOS-FACTE-YMDA6-9VYSX | Dunkin', Ruggles Pizza & Cafe, BoA ATMs ×2 | **done** (11 calls, ~15k tris; polish: mural portrait 2× larger) |
 
@@ -91,3 +91,5 @@ capacity allows.
 - davenport-b ACCEPTED (round 2). Davenport A told to adopt base #8f8077 / bays #c49a8c.
 - columbus-716 → fix (windows wider/teal/dark frames, Benton grid). tremont-west-1013-1055 ACCEPTED. Narrow Burke/Benton roads → streetscape (main).
 - davenport-a → fix (bow as brick w/ buff bands + white windows; buff cast-stone base on Columbus face; recount floors on f2).
+- 2026-12-18: Blender switch — queued briefs (tremont-971-981, tremont-east-980-1012 [assets/*/shopblocks/], tremont-985-995, roxse-homes) regenerated with the Blender workflow section.
+- 2026-12-18: renaissance-park r1 ACCEPTED (Blender GLB, 9 calls, 13.9k tris). Polish (material only, no re-review): brick to salmon ~#b07262, SW ground floor glazing fine. Freestanding red NEU sign → streetscape/POI owner.

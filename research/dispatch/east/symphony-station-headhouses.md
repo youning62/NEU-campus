@@ -18,9 +18,9 @@ Five small 4 m OSM structures around the Mass Ave x Huntington intersection = MB
   W of Mass Ave, between Symphony Plaza West and the Lyra rowhouses) is the **Symphony station accessibility construction site**:
   chain-link/plywood fence with green or orange screening, "STATION CLOSED / GATE 8" signs, orange barrels/cones, a site trailer or
   equipment as seen in refs (see research/buildings/symphony-plaza-west/compare-huntington.png left half). No building.
-- Also check **`w181035479`** (≈(392,-339), h 12 est, NO BPDA faces) at the Huntington/Mass Ave SE corner. If photos show no building
-  there (likely a headhouse/canopy or nothing), include it in your replaces and model what is actually there.
-- Update replaces to: `["w849066327", "w849066328", "w849066330", "w849066331", "w849066332", "w181035323", "w181035479"]` (drop w181035479 if it is a real building belonging to SPE; say so in the report).
+- `w181035479` (≈(392,-339), legacy red-brick mansard box; photos show open plaza + construction) is now hidden by `symphony-plaza-east`
+  (in its replaces). Do NOT replace it; but DO model any station construction fencing / headhouse work visible on that plaza in 2026.
+- Update replaces to: `["w849066327", "w849066328", "w849066330", "w849066331", "w849066332", "w181035323"]`.
 
 ## Required compare images (`research/buildings/symphony-station-headhouses/`)
 - compare-entrance

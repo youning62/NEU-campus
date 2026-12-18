@@ -93,3 +93,10 @@ roof scale), compare-night.png / game-night.png. Perf: 11 draw calls, 20.3k tris
 **Neighbour issue.** Legacy OSM w181035479 (no name, est. 12 m, at 387-401 / -326..-345, between the tower's NW end and
 Huntington Ave) renders as a red-brick mansard block; all photos (wf0_0, wf1_2, f4_1) show an open plaza / Symphony
 station area and a construction site there. Not owned by any brief.
+
+**r1 review / Blender (2026-12-18).** SE slab panels #d2bfb0 (NW slab stays #dcd6ca), wing terracotta #d8bca4, stone
+balustrade balconettes on all floor-2 windows, console-bracketed hoods on the end bays at floors 3 and 4, NW-slab stepped
+walk running along the facade (JS r1, carried into the .blend import). In Blender (assets/blender/east/symphony-plaza-east.blend,
+script .agent/symphony-plaza-east/edit_r2.py): old door surround removed and replaced by a modelled pedimented entrance
+(object wing_entrance_surround: plinths, pilasters, capitals, entablature, raking-cornice pediment, recessed tympanum, bevel);
+objects renamed. GLB assets/glb/east/symphony-plaza-east.glb (1.53 MB). Compares re-shot with the GLB.

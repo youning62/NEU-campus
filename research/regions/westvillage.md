@@ -35,7 +35,7 @@ Agents are spawned by main (region leads have no Agent tool); queue order = tabl
 | 24 | `dockser-hall` | Dockser Hall (School of Law) | w181027879 | 9 mapillary | 60k | brief ready |
 | 25 | `cabot-center` | Cabot Physical Education Center | w29572600 | 15 mapillary | 60k | FIX r1 (collage height/cream base, speckled NE panel, white rear wall+clerestory, door to match interior trigger, stray eave line) → auto-accept; 12 calls, 1.5k tris |
 | 26 | `barletta-natatorium` | Barletta Natatorium | w181029628 | 9 mapillary | 60k | brief ready |
-| 27 | `407-huntington` | 407 Huntington Avenue | w29615859 | 20 mapillary | 60k | brief ready |
+| 27 | `407-huntington` | 407 Huntington Avenue | w29615859 | 20 mapillary | 60k | running (Blender) |
 | 28 | `rubenstein-hall` | Rubenstein Hall | r64073 | 26 mapillary | 60k | brief ready |
 | 29 | `burstein-hall` | Burstein Hall | w29742597 | 6 mapillary | 60k | brief ready |
 | 30 | `westvillage-landscape` | WV Quadrangle, courtyards, pitch, garage roof garden, lawns | – | aerial | 80k | brief ready |
@@ -78,3 +78,4 @@ Agents are spawned by main (region leads have no Agent tool); queue order = tabl
 - 2026-12-18: knowles-center r2 + west-village-c r2 auto-accepted; A North switched to wvBand/wvSiding. Running: G, Cabot, Shillman, Ryder, Nightingale, Lake.
 - cabot-center r1 reviewed (f5_1, f5_3, f3_0, f0_0, aerial): steel+glass hall on cream base, massing good. Fix list sent; interior door trigger at (-16.0,21.8) vs exterior door at ~(-12.3,22.4) → move exterior door. Auto-accept on fix.
 - west-village-g r1 accepted (keeps private #cf987c, slightly more orange than wvBand). Nit: coursing faint.
+- 2026-12-18: BLENDER SWITCH — all geometry now in assets/blender/westvillage/<slug>.blend → assets/glb/westvillage/. _common.md + all briefs updated. Resumed: cabot (fixes + door u≈15.7), shillman, ryder, nightingale, lake, 407-huntington.

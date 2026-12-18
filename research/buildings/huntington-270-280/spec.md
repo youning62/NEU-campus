@@ -33,4 +33,49 @@ Mapillary images: CC-BY-SA 4.0, Mapillary contributors (ids in file names; see r
 
 ## Notes (hand-written)
 
-_TODO: architect/year/floors/materials, per-facade bay rhythm, windows, bands, entrances, signage, roof equipment, landscape._
+**Identity:** 270–280 Huntington Ave, a 7-storey buff-brick apartment house (c. 1900s). The ground floor holds Chase bank (5 bays plus the alley corner), Fenway Realty, a property-management office, a vacant unit and an arched residential entry. The "264" bay at the NE end is the Huntington Theatre's entrance passage. No shop-block agent claims these storefronts, so I modelled them in full.
+
+**Sources:**
+- Mapillary 2026-11 panos: f2_0/f2_1 (frontal, 31 m), f2_2/f2_3 (storefront close-up), f1_0, f3_0/f3_1.
+- Mapillary 1903682523946736, re-projected toward the 264 bay (`mapillary/x264_*.jpg`); its signage is readable.
+- Perspective photos: 2020 f2_4 (sunlit front, true colours) and 2021 f3_2 (alley side wall, SW corner).
+- BPDA massing BOS-IDM03 (roof 24.5–25, penthouses 28.5–29.5) and BOS-V8FPV (264 bay, about 14.5).
+- BPDA 2023 ortho and Esri aerial for the roof.
+
+**Front (Huntington, faces NNW, 41.04 m).** Rectified from f2_0 (`mapillary/f2_0_manual_rect.jpg`, 25 px/m). u runs from the NE end.
+- **264 bay:** u −1.42…1.9. It extends 1.42 m past OSM to butt the theatre's west wall.
+  - Stone ground storey: pier with a "264" plate and a red plate, a 2.1 × 4.5 m lit passage, cornice at 5.35 m.
+  - Above: a white metal panel surround up to 11.8 m holding a blue glazed box at 6.2–11.2 m.
+- **Ground storey:** 0–6.6 m, cream stone piers, cornice 5.2–6.6 m. Units by u:
+  - Arched entry with an iron grille gate: 2.9–4.9.
+  - "Sales / Rentals / Property Management / 617-267-0860", black awning: 5.4–6.8.
+  - FENWAY REALTY (fenwayrealty.com), black awning: 7.3–11.5. A low iron fence stands in front of these two shops.
+  - Vacant unit: 12–16.3.
+  - Chase: 16.9–40.1, blue awnings. CHASE lettering on the 16.9 and 30.9 awnings; main entrance "270-280" at u ≈ 33. Bulkheads are navy panels with gold trim.
+- **Upper floors:** 6 floors at 3.15 m. Windows are sill +0.65, 1.8 m tall, white 1/1 sash.
+  - Four canted bays, 4.4 m wide, projecting 0.8 m, at u 6.4–10.8, 16.0–20.4, 25.6–30.0 and 35.2–39.6. Each bay face has one window (front 1.04 m, sides 0.56 m).
+  - Flat sections hold triple windows with stone mullions and lintels.
+  - Stone balconettes on consoles: floors 3 and 5 in the outer sections, floors 2 and 4 in the inner sections.
+  - String course under floor 6.
+  - Profiled crown cornice with modillions at 25.2–25.9 m, modelled in Blender, following the bays.
+  - Parapet to 26.5 m. Stepped gables with cartouche and urn finial (to 28 m) over each bay.
+- **Colours:** shaded refs read brick #848071–#8b8777 and trim slightly lighter. Lifted with the sunlit 2020 ref to warm light buff, about #d6c6a4 tinted (#cdb78e base factor), trim #ddd6c4.
+
+**Alley side (SW, 19.4 m):** brick with window columns at 1.3, 7.2, 9.6, a pair at 12.0/13.05, and 16.4 m.
+- The cornice and top string course return 4.6 m.
+- The Chase corner unit wraps 0–4.6 m, with an awning and CHASE lettering. Further back is a service door.
+
+**Rear (SE) and NE walls:** hidden by the theatre and its service wing. Plain brick with punched windows (assumed).
+
+**Roof:** light membrane #d6d4cc at 25.3 m.
+- Tan penthouse, 8 × 4.4 m, to 28.85 m, at u 17.4 / d −13.6.
+- Tan stair penthouse to 29.2 m at the NE end.
+- Darker mechanical cluster on a platform at the NE end.
+- 14 small RTUs in rows, plus 3 flue stacks.
+
+**Uncertain:**
+- Exact floor heights: ±0.2 m (rect scale ±4 %).
+- Bay projection depth: 0.8 m, from BPDA bumps.
+- Rear wall windows.
+- Roof unit positions: Esri leans, so they are approximate.
+- 264 bay depth behind the front: 6 m assumed.

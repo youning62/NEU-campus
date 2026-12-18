@@ -90,8 +90,10 @@ export async function build(ctx, plan, M, Y) {
   for (const ex of plan.white || []) white.flat(ex, yW);          // parking stalls
   for (const ex of plan.pitchLines || []) white.flat(ex, Y.pitch + 0.012);
   for (const ex of mk.yellow) yellow.flat(ex, yW);
-  const RED = srgb('#9a3b32'), RED_X = srgb('#8e3a30'), GREEN = srgb('#3f8a4a');
+  const RED = srgb('#933a31'), RED_X = srgb('#8e3a30'), GREEN = srgb('#3f8a4a');
   for (const ex of mk.red) paint.flat(ex, Y.mark - 0.002, RED);
+  const RED_W = srgb('#7e443c');
+  for (const ex of mk.redLane) paint.flat(ex, Y.mark - 0.002, RED_W);
   for (const ex of mk.green) paint.flat(ex, Y.sidewalk + 0.004, GREEN);
   const PAD_Y = srgb('#d9a21f'), PAD_R = srgb('#8c3a2c'), APRON = srgb('#ffffff');
   for (const p of mk.pads) {

@@ -6,6 +6,7 @@
 // name, white body, red accessibility band) on a black pole at the curb; stops whose references show one also get a
 // Boston street-furniture shelter (light-grey steel posts, dark flat roof, glass back + downstream end, lit ad panel at
 // the upstream end, steel bench, name strip on the roof fascia), open to the curb.
+// Geometry comes from the Blender props (GLB); the procedural JS kit below is only the ?noglb fallback.
 // Draw calls: shelter frame (instanced, S.furnMat) + glass (instanced) + one merged atlas mesh (poles, sign faces,
 // ad/map panels, name strips) = 3.
 import * as THREE from 'three';
@@ -13,6 +14,10 @@ import { Mesher } from '../mesher.js';
 import { Banded } from '../inst.js';
 import { mergeGeometries } from '../../../core/util.js';
 import { STOPS } from './stops.js';
+import { loadProp, placeProp } from '../propGLB.js';
+// Blender sources: assets/blender/props/busshelter-mbta.blend, busstop-mbta-sign.blend (BLENDER_SWITCH.md)
+import shelterGlb from '../../../../assets/glb/props/busshelter-mbta.glb';
+import signGlb from '../../../../assets/glb/props/busstop-mbta-sign.glb';
 
 export const name = 'bus-stops';
 export const disables = [];
@@ -165,10 +170,67 @@ function shelterGlass() {
   return mergeGeometries(gs.map((g) => g.toNonIndexed()));
 }
 
+// ------------------------------------------------------------------ prop kit (local frame: +x upstream, +z toward road)
+const FACE_MATS = ['adFace', 'mapFace', 'nameStrip', 'signFace'];
+const SOLID_SW = { poleBlack: 0, signEdge: 2 };
+/** planar quads -> uv 0..1 per quad (u left->right seen from the normal side, v up); gltfpack drops untextured uvs */
+function uv01(g) {
+  g = g.index ? g.toNonIndexed() : g.clone();
+  const p = g.attributes.position, n = g.attributes.normal, arr = new Float32Array(p.count * 2);
+  for (let q = 0; q < p.count; q += 6) {
+    const e = Math.min(p.count, q + 6), nx = n.getX(q), nz = n.getZ(q), rx = nz, rz = -nx;
+    let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9;
+    for (let i = q; i < e; i++) { const u = p.getX(i) * rx + p.getZ(i) * rz, v = p.getY(i); u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+    for (let i = q; i < e; i++) { arr[i * 2] = (p.getX(i) * rx + p.getZ(i) * rz - u0) / (u1 - u0 || 1); arr[i * 2 + 1] = (p.getY(i) - v0) / (v1 - v0 || 1); }
+  }
+  g.setAttribute('uv', new THREE.BufferAttribute(arr, 2));
+  return g;
+}
+/** shared loader (streetscape/propGLB.js): frame + glass stay instanced props; textured faces and the sign pole
+ *  feed the per-stop atlas mesh. */
+async function glbKit(ctx) {
+  const Ps = await loadProp(ctx, shelterGlb), Pp = await loadProp(ctx, signGlb);
+  const faces = { adFace: [], mapFace: [], nameStrip: [], signFace: [] };
+  const inst = [];
+  for (const e of Ps.near) { const m = e.mat.name || ''; if (FACE_MATS.includes(m)) faces[m].push(uv01(e.geo)); else inst.push(e); }
+  for (const e of inst) if (/^glass/i.test(e.mat.name)) { e.mat.side = THREE.DoubleSide; e.mat.transparent = true; e.mat.depthWrite = false; }
+  const signSolid = [];
+  for (const e of Pp.near) { const m = e.mat.name || ''; if (m === 'signFace') faces.signFace.push(uv01(e.geo)); else signSolid.push(solid(e.geo.clone(), SOLID_SW[m] ?? 0)); }
+  return { prop: { near: inst, far: Ps.far }, faces, signSolid };
+}
+/** ?noglb fallback: the original procedural kit (frozen; edit the .blend files instead) */
+function jsKit() {
+  const u01 = [0, 0, 1, 1], zf = (BACK + FRONT) / 2 + 0.05 + (D + 0.25) / 2 + 0.03;
+  const pw = 0.32, ph = 0.8, cy = 2.05 + ph / 2, cz = pw / 2 + 0.045;
+  const gm = new THREE.MeshStandardMaterial({ color: 0xb8c8cc, roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false });
+  return {
+    prop: { near: [{ geo: shelterFrame(), mat: null }, { geo: shelterGlass(), mat: gm }], far: [] },
+    faces: {
+      adFace: [quad(L / 2 - 0.135, 1.155, -0.07, 1.1, 1.75, 0, 1, u01), quad(L / 2 + 0.035, 1.155, -0.07, 1.1, 1.75, 0, -1, u01)],
+      mapFace: [quad(0.9, 1.45, BACK + 0.03, 0.8, 1.0, 1, 0, u01)],
+      nameStrip: [quad(0, H - 0.06, zf, L + 0.3, 0.13, 1, 0, u01)],
+      signFace: [quad(0.012, cy, cz, pw, ph, 0, -1, u01), quad(-0.012, cy, cz, pw, ph, 0, 1, u01)],
+    },
+    signSolid: [solid(new THREE.CylinderGeometry(0.035, 0.04, 3.05, 6).translate(0, 1.525, 0), 0),
+      solid(new THREE.BoxGeometry(0.02, ph + 0.01, pw + 0.01).translate(0, cy, cz), 2)],
+  };
+}
+/** clone a kit geometry into world space; uv remapped from 0..1 into an atlas rect [u0,v0,u1,v1] */
+function toWorld(g, M, rect) {
+  const c = g.clone().applyMatrix4(M);
+  if (rect) { const a = c.attributes.uv; for (let i = 0; i < a.count; i++) a.setXY(i, rect[0] + a.getX(i) * (rect[2] - rect[0]), rect[1] + a.getY(i) * (rect[3] - rect[1])); }
+  return c;
+}
+
 /** @param ctx world ctx (legacy-filtered data) @param S shared streetscape services (see streetscape.js "S = {")*/
 export async function build(ctx, S) {
   const { geo, sideSamples, SW_Y } = S;
   const stats = { stops: 0, shelters: 0, sl: 0, poles: 0, skipped: [] };
+  let kit, src = 'glb';
+  try { if (typeof location !== 'undefined' && /[?&]noglb/.test(location.search)) throw new Error('noglb'); kit = await glbKit(ctx); }
+  catch (e) { if (e.message !== 'noglb') console.warn('[bus-stops] GLB kit failed, JS fallback', e); kit = jsKit(); src = 'js'; }
+  const _q = new THREE.Quaternion(), _y = new THREE.Vector3(0, 1, 0);
+  const mtx = (x, z, a, sc = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, SW_Y, z), _q.setFromAxisAngle(_y, a), new THREE.Vector3(sc, sc, sc));
 
   // ---------------- curb snapping
   const near = (x, z, on) => {
@@ -193,7 +255,7 @@ export async function build(ctx, S) {
     return geo.free(x, z, r);
   };
 
-  const frames = [], glass = [], parts = [];
+  const frames = [], parts = [];
   const signs = [], strips = [];
   const signIdx = new Map();
   const signTile = (st) => {
@@ -220,11 +282,14 @@ export async function build(ctx, S) {
     let shelterT = null, kind = st.sh || 0;
     const sc = kind === 2 ? 1.5 : 1;
     if (kind) {
-      const off = CURB_GAP + 0.83 * sc;   // curb edge -> shelter origin (roof front edge at local z 0.83)
-      for (const dt of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 8, -8, 10, -10]) {
+      let off = CURB_GAP + 0.83 * sc;   // curb edge -> shelter origin (roof front edge at local z 0.83)
+      const cands = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 8, -8, 10, -10].map((dt) => [dt, off]);
+      // st.pos = roof centre measured on the 2023 ortho: try it first (keeps real set-back from the curb)
+      if (st.pos) { const px = st.pos[0] - ex, pz = st.pos[1] - ez; cands.unshift([px * upx + pz * upz, Math.max(off, -(px * nx + pz * nz) + 0.0)]); }
+      for (const [dt, of] of cands) {
         const pts = [];
-        for (const lx of [-L / 2 * sc, 0, L / 2 * sc]) for (const lz of [BACK * sc - 0.1, FRONT * sc + 0.25]) pts.push(at(dt + lx, off - lz));
-        if (pts.every(([x, z], i) => okPt(x, z, { cross: 1.2, wall: i % 2 === 0 ? 0.1 : 0.3, r: 0.2 }))) { shelterT = dt; break; }
+        for (const lx of [-L / 2 * sc, 0, L / 2 * sc]) for (const lz of [BACK * sc - 0.1, FRONT * sc + 0.25]) pts.push(at(dt + lx, of - lz));
+        if (pts.every(([x, z], i) => okPt(x, z, { cross: 1.2, wall: i % 2 === 0 ? 0.1 : 0.3, r: 0.2 }))) { shelterT = dt; off = of; break; }
       }
       if (shelterT === null) { stats.skipped.push(st.id + ':shelter'); kind = 0; }
       else {
@@ -232,27 +297,22 @@ export async function build(ctx, S) {
         // three: rotation.y = a maps local (0,0,1) -> (sin a, 0, cos a); open side (+z) faces the road (nx, nz)
         const a = Math.atan2(nx, nz);
         const item = { x: cx, y: SW_Y, z: cz, ry: a, s: sc };
-        frames.push(item); glass.push(item);
+        frames.push(item);
         // occupy footprint, colliders (back wall, downstream glass end, ad panel)
         for (const lx of [-1.6, -0.5, 0.5, 1.6]) { const [ox, oz] = at(shelterT + lx * sc, off + 0.1); geo.occupy(ox, oz, 1.0 * sc); }
         const toW = (lx, lz) => [cx + (Math.cos(a) * lx + Math.sin(a) * lz) * sc, cz + (-Math.sin(a) * lx + Math.cos(a) * lz) * sc];
         { const [bx, bz] = toW(0, BACK); S.boxC(bx, bz, L * sc, 0.12, a, H * sc); }
         { const [bx, bz] = toW(-L / 2 + 0.05, (BACK + FRONT - 0.6) / 2); S.boxC(bx, bz, 0.12, (FRONT - BACK - 0.6) * sc, a, H * sc); }
         { const [bx, bz] = toW(L / 2 - 0.05, -0.07); S.boxC(bx, bz, 0.2 * sc, 1.25 * sc, a, H * sc); }
-        // textured parts (world space): ad poster on both faces of the end box, map on the inner back glass, name strip
-        const ax = Math.cos(a), az = -Math.sin(a);      // local +x in world
-        const fx = Math.sin(a), fz = Math.cos(a);       // local +z in world (toward road)
-        const P = (lx, ly, lz) => { const [wx, wz] = toW(lx, lz); return [wx, SW_Y + ly * sc, wz]; };
+        // textured faces from the kit: ad posters (both faces of the end box), route map, name strip
+        const M = mtx(cx, cz, a, sc);
         const adK = (Number(st.id) || 0) % 2;
         const adUV = rectUV(ADS.x + adK * ADS.w + 2, ADS.y + 2, ADS.w - 4, ADS.h - 4);
-        { const [x, y, z] = P(L / 2 - 0.05 - 0.085, 1.155, -0.07); parts.push(quad(x, y, z, 1.1 * sc, 1.75 * sc, fx, fz, adUV)); }   // faces -x (inside)
-        { const [x, y, z] = P(L / 2 - 0.05 + 0.085, 1.155, -0.07); parts.push(quad(x, y, z, 1.1 * sc, 1.75 * sc, -fx, -fz, adUV)); } // faces +x (upstream)
-        { const [x, y, z] = P(0.9, 1.45, BACK + 0.03); parts.push(quad(x, y, z, 0.8 * sc, 1.0 * sc, ax, az, rectUV(ADS.x + 2 * ADS.w, ADS.y, ADS.w, ADS.h))); }
+        for (const g of kit.faces.adFace) parts.push(toWorld(g, M, adUV));
+        for (const g of kit.faces.mapFace) parts.push(toWorld(g, M, rectUV(ADS.x + 2 * ADS.w, ADS.y, ADS.w, ADS.h)));
         if (strips.length < STRIP.n) {
           const k = strips.length; strips.push(shortName(st.n));
-          const zf = (BACK + FRONT) / 2 + 0.05 + (D + 0.25) / 2 + 0.03;
-          const [x, y, z] = P(0, H - 0.06, zf);
-          parts.push(quad(x, y, z, (L + 0.3) * sc, 0.13 * sc, ax, az, rectUV(STRIP.x, STRIP.y + k * STRIP.h, STRIP.w, STRIP.h)));
+          for (const g of kit.faces.nameStrip) parts.push(toWorld(g, M, rectUV(STRIP.x, STRIP.y + k * STRIP.h, STRIP.w, STRIP.h)));
         }
         shelterT = { t: shelterT };
         if (kind === 2) stats.sl++; else stats.shelters++;
@@ -271,33 +331,20 @@ export async function build(ctx, S) {
     if (pt) {
       const [x, z] = pt; placed.push(pt);
       geo.occupy(x, z, 0.5); S.circ(x, z, 0.08, 3);
-      const pole = new THREE.CylinderGeometry(0.035, 0.04, 3.05, 6, 1, false); pole.translate(x, SW_Y + 1.525, z);
-      parts.push(solid(pole, 0));
-      const cap = new THREE.SphereGeometry(0.045, 6, 3, 0, Math.PI * 2, 0, Math.PI / 2); cap.translate(x, SW_Y + 3.05, z);
-      parts.push(solid(cap, 0));
-      // sign panel: faces along the street (normal ±up), sticks out toward the road from the pole
+      // pole + blade from the kit; blade sticks out toward the road, faces toward traffic
+      const M = mtx(x, z, Math.atan2(nx, nz));
       const k = signTile(st), tx = (k % TCOLS) * TW, ty = Math.floor(k / TCOLS) * TH;
       const uv = rectUV(tx + 0.5, ty + 0.5, TW - 1, TH - 1);
-      const pw = 0.32, ph = 0.8, cy = SW_Y + 2.05 + ph / 2;
-      const cx = x + nx * (pw / 2 + 0.045), cz = z + nz * (pw / 2 + 0.045);
-      // front face toward approaching traffic (normal = up = (upx,upz)); quad's normal = (-az, ax) for axis (ax,az)
-      // normal (upx,upz) => axis = (upz, -upx)
-      parts.push(quad(cx + upx * 0.012, cy, cz + upz * 0.012, pw, ph, upz, -upx, uv));
-      parts.push(quad(cx - upx * 0.012, cy, cz - upz * 0.012, pw, ph, -upz, upx, uv));
-      const edge = new THREE.BoxGeometry(pw + 0.01, ph + 0.01, 0.02);
-      edge.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(upz, 0, -upx), new THREE.Vector3(0, 1, 0), new THREE.Vector3(upx, 0, upz)).setPosition(cx, cy, cz));
-      parts.push(solid(edge, 2));
-      for (const yy of [cy - ph / 2 + 0.08, cy + ph / 2 - 0.08]) { const br = new THREE.BoxGeometry(0.05, 0.04, 0.05); br.translate(x + nx * 0.04, yy, z + nz * 0.04); parts.push(solid(br, 2)); }
+      for (const g of kit.signSolid) parts.push(toWorld(g, M));
+      for (const g of kit.faces.signFace) parts.push(toWorld(g, M, uv));
       stats.poles++;
     }
   }
 
   // ---------------- meshes
   if (frames.length) {
-    const fr = new Banded(ctx.scene, shelterFrame(), S.furnMat, frames, { rMax: 900, castShadow: true, name: 'busShelterFrame' });
-    const gm = new THREE.MeshStandardMaterial({ color: 0xb8c8cc, roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false });
-    const gl = new Banded(ctx.scene, shelterGlass(), gm, glass, { rMax: 600, name: 'busShelterGlass' });
-    S.updaters.push(fr, gl);
+    for (const e of kit.prop.near) if (!e.mat) e.mat = S.furnMat;
+    placeProp(ctx, S, kit.prop, frames, { name: 'busShelter', rMax: 250, farMax: 900 });
   }
   if (parts.length) {
     const { map, emissiveMap } = makeAtlas(signs, strips);
@@ -309,5 +356,5 @@ export async function build(ctx, S) {
     ctx.time?.onChange?.((t) => { mat.emissiveIntensity = (t.night || 0) * 1.3; });
   }
   console.log(`[bus-stops-dbg] pole shift along curb (m) / road: ${dbg.join(' ')}`);
-  console.log(`[bus-stops] stops ${stats.stops}/${STOPS.length}, shelters ${stats.shelters}, SL canopies ${stats.sl}, poles ${stats.poles}, skipped ${stats.skipped.join(' ') || '-'}`);
+  console.log(`[bus-stops] kit ${src}; stops ${stats.stops}/${STOPS.length}, shelters ${stats.shelters}, SL canopies ${stats.sl}, poles ${stats.poles}, skipped ${stats.skipped.join(' ') || '-'}`);
 }

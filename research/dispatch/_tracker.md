@@ -110,7 +110,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - POLISH later wentworth-quad: lamp posts olive-bronze not black; ground-floor windows by entrance slightly small.
 | egan-research-center | core | a40424e76928ce725 | ACCEPTED (r2) |
 | huntington-avenue-theatre | east | ab2f1fe518c824708 | ACCEPTED (r2) |
-| renaissance-park | columbus | a3e7aa0d2dc34c09c | running |
+| renaissance-park | columbus | a3e7aa0d2dc34c09c | ACCEPTED r1 (polish: brick #b07262) |
 | mfa-garage | fenway | aea9ca2916cb32413 | ACCEPTED (nit: brick lighter/less red) |
 | columbus-716 | columbus | a1ea3e1323a63a233 | r1 fix (windows, colours, Benton) |
 | raytheon-amphitheater | core | a77e108894e6c4c35 | ACCEPTED |
@@ -172,3 +172,4 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - QUEUED east: huntington-263-289-north seam fix (Blender shopblocks/huntington-263-289-north.blend): Huntington-front parapet to 9.4 m plus Cohen cream band #ece6d6 (7.75-9.4) over the last 2 NE bays; roof deck stays 8.5 m; compare-seam. symphony-hall unchanged.
 - POLISH isec: skylight tint, NE panel tone (Blender). QUEUED columbus: tremont-985-995, roxse-homes, shopblocks tremont-971-981, tremont-east-980-1012 (Blender briefs ready).
 - DONE 2026-12-18 laneB requests: ell-hall vestibule removed (outline colliders, 3 door gaps open); snell-library party walls hidden and not colliders (upper parts kept); curry main|West Addition (u=0, v 10.6..41) and main|E1 colliders removed. .blends re-imported.
+- streetscape/POI TODO: red 'Northeastern University / Renaissance Park' pylon at the Tremont/Melnea corner (freestanding).

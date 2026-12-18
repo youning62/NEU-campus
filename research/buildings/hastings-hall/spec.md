@@ -33,3 +33,35 @@ Mapillary images: CC-BY-SA 4.0, Mapillary contributors (ids in file names; see r
 ## Notes (hand-written)
 
 _TODO: architect/year/floors/materials, per-facade bay rhythm, windows, bands, entrances, signage, roof equipment, landscape._
+
+### Hastings Hall — measured spec (hastings-hall agent, 2026-12-18)
+- **Footprint:** OSM w668276987, corners front-E (135.5,-102.0), front-W (116.3,-92.1), rear-W (147.1,-38.6), rear-E (165.8,-48.4).
+  In the YMCA frame (origin = YMCA NE corner (187.0,-128.7), u west along Huntington, d outward): front u = 58.0..79.6,
+  rear u = 55.8..76.9 at d = -61.6 (the wing is rotated ~2.5 deg). East side: party wall with the YMCA front bar (d 0..-14),
+  above the YMCA's 6.2 m strip (d -14..-39), exposed from d -39.1 to St Botolph St.
+- **Huntington front (21.6 m) = continuation of the YMCA** (ymca spec): axes k = 7..12 at u = 59.75..74.0 (2.85 m),
+  same floor lines, balconettes on all 6 axes, ornament panels, belt 9.35-9.9, frieze 25.9-26.5, cornice 26.5-27.65
+  (1.05 m), antefixes to 28.4. Dentils/modillions/antefixes keep the YMCA phase across the seam (u = 58).
+  Verified on f1_0/f1_1 (2026-11 panos, frontal) and f1_2/f1_3 (close): 6 upper axes, ground windows at k = 7, 8, 9, 12;
+  **entrance between k = 10 and 11 (u = 69.7, 9.9 m from the west corner — not 6-7 m as the brief guessed)**;
+  blank brick 5.6 m from the last axis to the corner. AC units in the k = 8/9 ground windows.
+- **Entrance "320":** limestone surround 3.7 m wide, jambs 0.85 m, lintel 4.85-5.55, capped cornice to 5.95 (just under
+  the balconettes); opening 2.0 x 3.85 m recessed 0.5 m; 5 steps (0.17 m) to a 1.0 m landing, iron pipe handrails;
+  dark panelled double doors with glazed upper halves, glazed transom with gilt "320"; bronze plaque left; two wall lanterns.
+- **West face (alley, 5 m to Dodge Hall):** buff brick (Esri), 20 axes at 2.95 m from 3.4 m, windows 1.2 wide on floors 2-7,
+  ground windows beyond the front bar. Full YMCA cornice + water table + belt return 14 m (f2_3 / f7_4 views), then
+  brick parapet with stone band and coping.
+- **St Botolph end:** orange-red brick (#a35f44, sunlit 2019 Mapillary 1217269238691616 / 481010269770947), 7 storeys,
+  7 axes at 2.88 m; narrow windows 1.0 x 2.3 with limestone lintels (0.38 m) and sills; tall ground openings
+  0.7-4.5 m with lintels; entrance on axis 3 with 3 steps + ramp from the west; stone band + corona at 26.75 m,
+  corner consoles, parapet with coping. Exposed east face south of the YMCA: same treatment.
+- **Roof:** white membrane (Esri), 27.6 m; light well at the NE above 21.4 m (BPDA, u 58..63.4, d -14..-23);
+  stair tower at the SE corner to 35.5 m (BPDA); chimney 29.5 m (BPDA); 3 RTUs (Esri).
+- **Colours:** as ymca.js: brick #b6a285 lifted to #c0ad8f (front shade samples #6a5a4a-#7e7064), limestone #cdc1aa,
+  frames #232c27 (ymcaWin atlas); red brick #a35f44; doors #2a241e; iron #1c1f1e.
+- **Uncertain:** colour of the west face beyond the front bar (Esri only; modelled buff), where the buff/red change
+  happens (modelled at the SW corner), floor heights of the red-brick end (assumed equal to the front), the
+  interior court walls (red brick assumed), plaque text (not legible; blank bronze plaque).
+- **Blender (2026-12-18):** assets/blender/east/hastings-hall.blend -> assets/glb/east/hastings-hall.glb. Pass 1 modelled
+  the entrance doors (panelled, glazed, pulls), pipe handrails, lanterns, plaque. Detail maps re-encoded linear->sRGB
+  (the JS kit maps are linear; glTF textures are sRGB, otherwise the GLB renders darker than the JS YMCA).
