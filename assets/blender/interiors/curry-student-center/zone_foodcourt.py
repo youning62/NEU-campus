@@ -34,11 +34,39 @@ def build(bk, G, M):
     V_S = ins                                                      # south wall face (0.5)
     n_text = [0]
 
+    # Fast boxes: same result as bkit.box / G.ubox / G.useg (object at the box centre, rotation about the vertical, local
+    # axis-aligned verts, so COL_/WALK_ oriented bboxes read the same), but built from mesh data instead of bpy.ops:
+    # bpy.ops cost ~0.07 s per call once the other zones have filled the scene (profiled: 65 s for this zone).
+    coll = bpy.context.collection
+    CUBE_F = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+
+    def wbox(name, mat, cx, cz, cy, w, d, h, rot):
+        me = bpy.data.meshes.new(name)
+        me.from_pydata([(sx * w / 2, sy * d / 2, sz * h / 2) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)], [], CUBE_F)
+        me.update()
+        if mat is not None: me.materials.append(mat)
+        o = bpy.data.objects.new(name, me); coll.objects.link(o)
+        o.location = (cx, -cz, cy); o.rotation_euler = (0, 0, rot)
+        return o
+
+    def ubox(name, mat, u0, u1, y0, y1, v0, v1):
+        u0, u1 = min(u0, u1), max(u0, u1); v0, v1 = min(v0, v1), max(v0, v1)
+        cx, cz = G.W((u0 + u1) / 2, (v0 + v1) / 2)
+        return wbox(name, mat, cx, cz, (y0 + y1) / 2, u1 - u0, v1 - v0, y1 - y0, G.ROT)
+
+    def useg(name, mat, a, b, t, y0, y1, side=1):
+        (u0, v0), (u1, v1) = a, b
+        du, dv = u1 - u0, v1 - v0; L = math.hypot(du, dv)
+        ex, ev = du / L, dv / L; nu, nv = -ev * side, ex * side
+        cx, cz = G.W((u0 + u1) / 2 + nu * t / 2, (v0 + v1) / 2 + nv * t / 2)
+        dx = ex * G.TU[0] + ev * G.NV[0]; dz = ex * G.TU[1] + ev * G.NV[1]
+        return wbox(name, mat, cx, cz, (y0 + y1) / 2, L, t, y1 - y0, math.atan2(-dz, dx))
+
     def box(name, key, u0, u1, y0, y1, v0, v1):
-        return G.ubox(name, M[key] if key else None, u0, u1, y0, y1, v0, v1)
+        return ubox(name, M[key] if key else None, u0, u1, y0, y1, v0, v1)
 
     def col(name, u0, u1, y0, y1, v0, v1):
-        return G.ubox('COL_' + name, None, u0, u1, y0, y1, v0, v1)
+        return ubox('COL_' + name, None, u0, u1, y0, y1, v0, v1)
 
     def text(name, body, u, v, yc, facing, avail_w, avail_h, sizes=(0.45, 0.4, 0.35, 0.3), rot=0.0):
         """G.utext fitted into avail_w x avail_h (tries sizes, then a 2-line split), vertically centred on yc,
@@ -92,6 +120,10 @@ def build(bk, G, M):
         return o
 
     def join(objs, name):
+        """no-op: the main script joins single-user visible objects at export (zone-common 'Export compaction')"""
+        return objs
+
+    def join_ops(objs, name):
         objs = [o for o in objs if o is not None]
         if len(objs) == 1:
             objs[0].name = name; return objs[0]
@@ -178,7 +210,7 @@ def build(bk, G, M):
         out = {}
         for key in dict.fromkeys(p[0] for p in parts):
             objs = [box(f'{prefix}_{key}_{n}', key, *p[1:]) for n, p in enumerate(parts) if p[0] == key]
-            o = join(objs, f'{prefix}_{key}')
+            o = join_ops(objs, f'{prefix}_{key}')
             bpy.context.scene.cursor.location = (ox, -oz, 0.0)
             bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
             bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
@@ -210,8 +242,8 @@ def build(bk, G, M):
     for dv in (-0.45, 0.45):
         hi += [('chair', -0.75, -0.43, FL + 0.72, FL + 0.76, dv - 0.16, dv + 0.16), ('dark_metal', -0.62, -0.56, FL, FL + 0.72, dv - 0.03, dv + 0.03)]
     T4 = template('FC_tpl_t4', t4); T2 = template('FC_tpl_t2', t2); TH = template('FC_tpl_hi', hi)
-    su0 = FU + 2.6                    # seating starts 2.6 m east of the counter fronts (serving corridor + queue)
-    cols_u = [su0 + 0.9 + k * 2.6 for k in range(int((U_E - 1.6 - su0) / 2.6))]
+    su0 = FU + 3.0                    # seating starts 3.0 m east of the counter fronts (serving corridor + queue)
+    cols_u = [su0 + 0.9 + k * 2.5 for k in range(int((U_E - 1.6 - su0) / 2.5))]
     rows_v = [fc['rect'][2] + 1.6 + k * 2.5 for k in range(int((fc['rect'][3] - fc['rect'][2] - 2.0) / 2.5) + 1)]
     win_v = [11.6, 16.8, 22.0]        # east facade windows in this room (zone-shell.md 4)
     nt = 0
@@ -226,7 +258,7 @@ def build(bk, G, M):
         place(TH, f'FC_hitable_{j}', hu, v)
     # bins at two piers (photos 011/014/015): black trash, compost (green band), Re:Dish (white)
     bins = []
-    for k in (2, 4):
+    for k in (2, 5):                  # piers clear of the queue lines (stalls 0, 3, 4)
         a, b = piers[k]
         bu = pu1 + 0.05
         for j, (key, dv) in enumerate((('dark_metal', -0.85), ('trim_white', 0.0), ('trim_white', 0.65))):
@@ -242,8 +274,8 @@ def build(bk, G, M):
 
     # queue stanchions in front of 3 stalls: posts + belts parallel to the counter (photo 011 background)
     qs, qb = [], []
-    qu = FU + 1.6
-    for i in (0, 1, 2):
+    qu = FU + 1.25
+    for i in (0, 3, 4):
         _, v0, v1 = stalls[i]
         ps = [v0 + 0.9 + j * (v1 - v0 - 1.8) / 3 for j in range(4)]
         for j, pv in enumerate(ps):
@@ -296,7 +328,7 @@ def build(bk, G, M):
     su0_, su1_, sv0_, sv1_ = sb['rect']
     ru0, ru1, rv0, rv1 = su0_ + 0.05, U_E, V_S, sv1_ - 0.1
     # dark ceiling + dark wall panels (sign_bg) around the shell's windows; a few downlights under the dark ceiling
-    box('FC_sb_ceiling', 'sign_bg', ru0, ru1, CL - 0.08, CL - 0.05, rv0, rv1)
+    box('FC_sb_ceiling', 'sign_bg', ru0 - 0.15, ru1, CL - 0.08, CL - 0.05, rv0, rv1)
     lights = []
     for lu in [ru0 + 2.0 + 3.0 * k for k in range(int((ru1 - ru0 - 2.0) / 3.0) + 1)]:
         for lv in (rv0 + 2.5, rv1 - 2.5):
@@ -317,6 +349,12 @@ def build(bk, G, M):
             pan.append(mk_box(f'FC_sb_pan_{along}s{c:.0f}', c - W2, c + W2, FL, SILL - 0.05))
     panels('s', ru0, ru1, s_win, lambda n, a, b, y0, y1: box(n, 'sign_bg', a, b, y0, y1, rv0, rv0 + 0.03))
     panels('e', rv0, rv1, e_win, lambda n, a, b, y0, y1: box(n, 'sign_bg', ru1 - 0.03, ru1, y0, y1, a, b))
+    # west side (lead reply 2): shell glazed screen + door on SB_W, solid from ~v 4.6 north; darken the solid part and the
+    # header above the openings (shell head FL + 2.6), never the glass
+    sbw = (G.room('lobby_s')['rect'][1] + su0_) / 2 - 0.05 + 0.1
+    w_solid = rv0 + 4.12                     # end of the shell's glazed/door run (s 0.15..4.1 from its south face)
+    pan.append(box('FC_sb_pan_w_solid', 'sign_bg', sbw, sbw + 0.03, FL, CL - 0.08, w_solid, rv1))
+    pan.append(box('FC_sb_pan_w_head', 'sign_bg', sbw, sbw + 0.03, FL + 2.65, CL - 0.08, rv0, w_solid))
     join(pan, 'FC_sb_panels')
 
     # Starbucks curved counter near the POI (photo: curved wood-slat front, dark top), opening toward the back bar
@@ -327,12 +365,12 @@ def build(bk, G, M):
     for k in range(N):
         t0, t1 = a0 + (a1 - a0) * k / N, a0 + (a1 - a0) * (k + 1) / N
         A = (cc[0] + R * math.cos(t0), cc[1] + R * math.sin(t0)); B = (cc[0] + R * math.cos(t1), cc[1] + R * math.sin(t1))
-        segs.append(G.useg(f'FC_sb_counter_{k}', M['wood'], A, B, 0.6, FL, FL + 1.0))
-        G.useg(f'COL_FC_sb_counter_{k}', None, A, B, 0.6, FL, FL + 1.1)
+        segs.append(useg(f'FC_sb_counter_{k}', M['wood'], A, B, 0.6, FL, FL + 1.0))
+        useg(f'COL_FC_sb_counter_{k}', None, A, B, 0.6, FL, FL + 1.1)
         A2 = (cc[0] + (R + 0.04) * math.cos(t0), cc[1] + (R + 0.04) * math.sin(t0)); B2 = (cc[0] + (R + 0.04) * math.cos(t1), cc[1] + (R + 0.04) * math.sin(t1))
-        tops.append(G.useg(f'FC_sb_counter_{k}_top', M['sign_bg'], A2, B2, 0.7, FL + 1.0, FL + 1.05))
+        tops.append(useg(f'FC_sb_counter_{k}_top', M['sign_bg'], A2, B2, 0.7, FL + 1.0, FL + 1.05))
         # toe-kick band (dark) at the base of the slatted front
-        slats.append(G.useg(f'FC_sb_counter_{k}_kick', M['chair'], A2, B2, 0.05, FL, FL + 0.12))
+        slats.append(useg(f'FC_sb_counter_{k}_kick', M['chair'], A2, B2, 0.05, FL, FL + 0.12))
     join(segs, 'FC_sb_counter'); join(tops, 'FC_sb_counter_top'); join(slats, 'FC_sb_counter_kick')
     # back bar on the south wall with espresso machines + pastry case on the counter
     bb0, bb1 = cc[0] - R + 0.3, cc[0] + R - 0.3
@@ -387,7 +425,8 @@ def build(bk, G, M):
         bq.append(box(f'FC_sb_cube_{k}', 'chair', qu_ - 0.45, qu_ + 0.45, FL, FL + 0.45, qv_ - 0.25, qv_ + 0.25))
     join(bq, 'FC_sb_banquettes')
     # cafe tables: small 2-tops in the room west of the counter (template copies)
-    for k, (tu, tv) in enumerate(((ru0 + 1.5, rv0 + 2.2), (ru0 + 1.5, rv0 + 4.8), (ru0 + 3.6, rv0 + 3.5), (ru0 + 1.5, rv0 + 7.3),
+    # west door (shell, v ~1.8..3.6): keep >= 1.2 m clear inside it (lead walk test)
+    for k, (tu, tv) in enumerate(((ru0 + 1.5, rv0 + 5.0), (ru0 + 1.5, rv0 + 7.6), (ru0 + 3.9, rv0 + 6.3), (ru0 + 4.0, rv0 + 3.2),
                                   (cc[0] + 1.0, rv1 - 1.6), (cc[0] + 3.4, rv1 - 1.6))):
         place(T2, f'FC_sb_table_{k}', tu, tv)
     for tpl in (T4, T2, TH):            # template originals sit at plan (0,0): drop them (copies keep the mesh data)
@@ -396,7 +435,7 @@ def build(bk, G, M):
     st0, sv0s, sv1s = ru1 - 3.4, rv0 + 1.2, rv1 - 1.2
     SY = FL + 0.45
     box('FC_ah_stage', 'sign_bg', st0, ru1 - 0.03, FL, SY, sv0s, sv1s)
-    G.ubox('WALK_FC_ah_stage', None, st0, ru1 - 0.03, SY - 0.1, SY, sv0s, sv1s)
+    ubox('WALK_FC_ah_stage', None, st0, ru1 - 0.03, SY - 0.1, SY, sv0s, sv1s)
     box('FC_ah_stage_led', 'light', st0 - 0.01, st0, SY - 0.06, SY - 0.02, sv0s, sv1s)
     ec = e_win[0] if e_win else (rv0 + rv1) / 2
     text('FC_ah_neon', 'afterHOURS', ru1 - 0.08, ec - 0.4, HEAD + 0.38, (-1, 0), 3.0, 0.55, sizes=(0.5, 0.45, 0.4))
@@ -424,12 +463,4 @@ def build(bk, G, M):
     box('FC_ce_sign', 'sign_bg', eu - 0.04, eu, 3.25, 3.95, ce['rect'][2] + 0.8, ce['rect'][3] - 0.8)
     text('FC_ce_sign_text', 'Food Court \u00b7 afterHOURS', eu - 0.045, (ce['rect'][2] + ce['rect'][3]) / 2, 3.6, (-1, 0),
          ce['rect'][3] - ce['rect'][2] - 2.0, 0.6, sizes=(0.4, 0.35, 0.3))
-    # merge: one object per (area, material) for everything not instanced (smaller GLB JSON, fewer draw items)
-    groups = {}
-    for o in list(bpy.data.objects):
-        if o.type != 'MESH' or not o.name.startswith('FC_') or o.data.users > 1 or not o.data.materials: continue
-        area = o.name.split('_')[1] if o.name.split('_')[1] in ('sb', 'ah', 'mk', 'cr', 'ce') else 'fc'
-        groups.setdefault((area, o.data.materials[0].name), []).append(o)
-    for (area, mname), objs in groups.items():
-        join(objs, f'FC_{area}_{mname.replace("csc_", "")}')
     print(f'[foodcourt] stalls {[(n, round(a, 2), round(b, 2), round((a + b) / 2, 2)) for n, a, b in stalls]}, tables {nt}, texts {n_text[0]}')
