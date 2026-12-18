@@ -28,3 +28,14 @@ Fix list:
    (as `FOYER_ceiling_cap`).
 6. Re-shoot the compare WITH the exterior (no `--q=noglb`) after fixes 1–5, and update `lobby-integration.png` (the side doors no
    longer show the lane-A vestibule). Colour and lighting gaps are the materials specialist's (review-materials.md).
+
+---
+## r2 review (lead): **ACCEPT**
+Checked: `lobby-notes.md` r2, `research/raw/interiors/ell-hall/compare-lobby-2.png` (+ `-blend`) and `compare-lobby-husky.png`, both shot WITH the exterior.
+1. Thresholds: kept, and no duplicates. Walk with the exterior: W/E entrances 1.75 → 1.76 → steps → 2.585 with no drop. The centre path is stopped only by the plinth. OK.
+2. Snout: now a narrow bronze wedge, with brass on the nose tip only. Its direction (to the dog's right) matches photo003. OK.
+3. Base slab: 0.05 m, bronze, the size of the plinth top. OK.
+4. Haunches and paws: they no longer read as spheres; the long thigh ovals give the photo's side silhouette. The dog is 2.4k tris. OK.
+5. Ceiling cap: added, and there is no sunlit band at hours 14 with the exterior. OK.
+6. Re-shoot: done with the exterior. Geometry (steps, door bays, rails, piers, plinth) still lies on the photo.
+Not held against the zone: the colour and brightness gap (materials review) and the second husky at v ≈ 7.5, which comes from lane A's `husky-statue.js` (requests.md #11).

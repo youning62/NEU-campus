@@ -6,7 +6,7 @@ Coordinator: lane-B Claude Code session (branch `lane-b/interiors`).
 |---|---|---|---|
 | snell-library | Snell lead (r2 session) | r1: 5 official floor maps traced + georef (~0.6 m rms), F1 modelled; specialists F2/F3/F4/VC/FU running | F1 r3 fixes; review specialist zones; lane-A request 2 (party walls) |
 | curry-student-center | Curry lead (r2 session) | r1: shell first pass, zone briefs drafted; official venue packets now reachable | fit official plans → final zone briefs → coordinator starts specialists |
-| ell-hall | Ell lead (r2 session) | r1: lobby first pass; Blackman packet host now allowed | trace official plan → final zone briefs → coordinator starts specialists; lane-A request (placeholder vestibule) |
+| ell-hall | Ell lead | **ACCEPTED (r2)**: lobby, Blackman foyer, corridors + 2 stair cores, materials/fixtures; 3 entrance doors; coordinator integration check OK (`research/interiors/ell-hall/integration-*.png`) | ready for lane A merge; open lane-A requests #4 (exterior shadows) and #11 (duplicate husky) |
 
 ## Run log
 - 2026-12-18 run 1: restored the lane-B mechanics on the branch (`src/ui/*`, `src/world/interiors/{registry,kit}.js`,
@@ -27,3 +27,4 @@ Coordinator: lane-B Claude Code session (branch `lane-b/interiors`).
 - 2026-12-18 run 2: container restart interrupted the first leads; their work (plans, georef, F1/shell/lobby, zone briefs)
   was committed (r1). Leads cannot spawn agents, so the coordinator spawns specialists from the zone briefs. Branch merged
   with origin/main (main now has a .glb binary loader). Host bpb-us-e1.wpmucdn.com allowed (NEU venue packets).
+- 2026-12-18: **Ell Hall ACCEPTED** (all 4 zones). Snell F2/F3/VC/FU r1 delivered, awaiting lead review. Curry 6 specialists running.

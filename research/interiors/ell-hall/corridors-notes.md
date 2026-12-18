@@ -3,6 +3,7 @@
 **Status: READY FOR REVIEW (r1, 2026-12-18)**
 
 ## Requests
+> **Lead (17:50) - EXTERIOR CHANGED:** lane A removed the placeholder vestibule (floor, ceiling, walls, panelling, back steps, doors) and re-exported `assets/glb/core/ell-hall.glb`; the building collider is now the plain outline with gaps at the 3 entrance doors. From now on, shoot compares/acceptance shots WITH the exterior: `node tools/build.mjs --out=.agent/ell-hall-<zone> --only=ground,buildings,ell-hall,blackman-auditorium` and shots WITHOUT `--q=noglb` (keep noglb only for top-down geometry checks).
 > **Lead (17:35):** verdict ACCEPT, see `review-corridors.md`.
 1. plan.json: nothing new needed. The facade constants (PITCH 3.85, strip 2.70, `cK(k) = L/2 + (k-5)·PITCH`) sit as named
    constants at the top of `zone_corridors.py` with `# src: ext ell-hall.js`. Move them to plan.json (`facade.strip_pitch`, `facade.strip_w`) if you want them shared.

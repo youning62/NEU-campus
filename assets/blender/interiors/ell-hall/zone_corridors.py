@@ -136,6 +136,9 @@ def build(bk, G, M):
         G.pslab(f'CORRIDORS_{cid}_floor', M['corridor_floor'], z['poly'], F); n_tris[0] += 12
         if not noceil: G.pslab(f'CORRIDORS_{cid}_ceiling', M['ceiling'], [(lo, cv0 - T), (hi, cv0 - T), (hi, cv1 + T), (lo, cv1 + T)],
                 YC, t=-0.05); n_tris[0] += 12
+        # hidden shadow cap 0.6 m above the ceiling, overhanging the walls (lead fix, review-corridors.md: the ceiling slab's
+        # back face let the sun light a band along the top of sun-facing walls and patches on the floor; same as FOYER_ceiling_cap)
+        if not noceil: G.pbox(f'CORRIDORS_{cid}_ceiling_cap', M['ceiling'], lo, hi, YC + 0.6, YC + 0.9, cv0 - T - 0.2, cv1 + T + 0.2); n_tris[0] += 12
         # side walls N (v cv0-T..cv0) and S (v cv1..cv1+T) with the room doors
         my = [d for d in doors if d[0].startswith(cid) and d[1] in 'NS']
         for side, n0, n1, face in (('N', cv0 - T, cv0, cv0), ('S', cv1, cv1 + T, cv1)):
@@ -158,6 +161,7 @@ def build(bk, G, M):
         G.pslab(f'CORRIDORS_core{cid}_floor', M['corridor_floor'], [(su0 + T, sv0 + T), (su1 - T, sv0 + T),
                 (su1 - T, sv1 - T), (su0 + T, sv1 - T)], F); n_tris[0] += 12
         if not noceil: G.pslab(f'CORRIDORS_core{cid}_ceiling', M['ceiling'], c, YC, t=-0.05); n_tris[0] += 12
+        if not noceil: G.pbox(f'CORRIDORS_core{cid}_ceiling_cap', M['ceiling'], su0, su1, YC + 0.6, YC + 0.9, sv0 - 0.2, sv1 + 0.2); n_tris[0] += 12
         mu, mv = (su0 + su1) / 2, (sv0 + sv1) / 2
         box(f'CORRIDORS_core{cid}_light', M['downlight'], mu - 0.3, mu + 0.3, YC - 0.02, YC, mv - 0.6, mv + 0.6)
         # N/S core walls full length, outer wall (towards the facade end) full; corridor-side wall with the double door

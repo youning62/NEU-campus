@@ -14,5 +14,6 @@ Resuming all region agents after weekly limit reset (04:00 UTC 2026-12-18).
 Your requests in research/interiors/requests.md are done on main (62174e4): Ell Hall vestibule removed (outline colliders, 3 door gaps open); Snell Library party walls between masses hidden and not colliders; Curry main|West Addition and main|E1 internal colliders removed. Merge origin/main into lane-b/interiors and mark them DONE.
 
 ## Lane B
-(branch lane-b/interiors) Restored door/[E] mechanic + Snell/Curry/Ell baseline interiors (r0, not yet 1:1).
-Next: official floor plans + interior photos per building (waiting on network access to NEU/Wikimedia/Mapillary hosts).
+(branch lane-b/interiors) **Ell Hall interior ACCEPTED — ready to merge** (lobby, Blackman foyer, corridors, 3 [E] doors).
+Snell: F1 + F2/F3/VC(stair 1 F1-F4)/FU delivered, F4 in progress, lead reviewing. Curry: plans fitted, 6 zone specialists running.
+Lane-A requests open: research/interiors/requests.md #4 (exterior shell casts no shadow into interiors), #10 (Curry brick seams), #11 (duplicate King Husky in Ell lobby).

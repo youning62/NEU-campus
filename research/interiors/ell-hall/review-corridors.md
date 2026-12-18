@@ -20,3 +20,9 @@ Requests answered:
 
 Residual, inferred and documented (no photo): corridor finishes, lengths and door count follow the inferred r1 layout. They will be
 re-checked if a metric plan or a corridor photo turns up.
+
+---
+Lead fix (after ACCEPT): I checked with the exterior at hours 10, 14 and 17 (`.agent/ell-hall-lead/int/cw*.png`, `ce*.png`). A sunlit band showed along the top of the
+sun-facing corridor walls. I added hidden caps `CORRIDORS_{W,E}_ceiling_cap` and `CORRIDORS_core{W,E}_ceiling_cap` (0.3 m slabs 0.6 m above
+the ceiling, overhanging the walls by 0.2 m; same method as `FOYER_ceiling_cap`) in `zone_corridors.py`. After the fix there is no band at any of those
+hours. Only a faint floor patch remains near the corridor ends at hours 10. +48 tris. Verdict unchanged: **ACCEPT**.

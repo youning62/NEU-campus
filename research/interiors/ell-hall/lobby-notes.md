@@ -1,7 +1,7 @@
 # Ell Hall lobby: specialist notes (lobby specialist)
 
 ## Requests
-> **Lead:** verdict FIX, see `review-lobby.md` (item 1 is blocking: threshold walkable).
+> **Lead:** r2 verdict ACCEPT (see `review-lobby.md`).
 > **Lead (17:50) - EXTERIOR CHANGED:** lane A removed the placeholder vestibule (floor, ceiling, walls, panelling, back steps, doors) and re-exported `assets/glb/core/ell-hall.glb`; the building collider is now the plain outline with gaps at the 3 entrance doors. From now on, shoot compares/acceptance shots WITH the exterior: `node tools/build.mjs --out=.agent/ell-hall-<zone> --only=ground,buildings,ell-hall,blackman-auditorium` and shots WITHOUT `--q=noglb` (keep noglb only for top-down geometry checks).
 > **Lead (17:50) - BLOCKING integration fix, lobby:** walk test with the exterior (`.agent/ell-hall-lead/int/walk.mjs`) drops the player to y 0 at the entrance threshold: the terrace walkable ends at the facade plane (v 0) and `WALK_LOBBY_floor` starts at v 0.1 (v0 - 0.3), with nothing in between now that the vestibule floor is gone. Extend the lobby floor walkable to v -0.3 (overlap the terrace by 0.3 m, same height FL) at least across the 3 door openings (u e ± 0.85), and run the walk test again. Also: all 3 entrances are now registered doors in ell-hall.js.
 > **Lead answers (17:25):** 1 ACCEPTED: plan.json statue now `v 4.6, plinth [0.70, 0.70, 0.50]` (I checked the plinth
