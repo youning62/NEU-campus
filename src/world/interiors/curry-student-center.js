@@ -1,1 +1,30 @@
-// Lane B interior: curry-student-center — STUB. Owned by the curry-student-center lead. Will load the Blender GLB via loadInteriorGLB.
+// Lane B interior: Curry Student Center (柯里学生中心), ground floor + Indoor Quad / food court level.
+// Geometry: Blender generator assets/blender/interiors/curry-student-center.py (plan in research/interiors/curry-student-center/plan.json,
+// georeferenced to src/world/b/core/curry-student-center.js), exported GLB embedded as base64.
+// Door coordinates come from georef.door_world() (python3 -I assets/blender/interiors/curry-student-center/georef.py).
+import { registerInterior } from './registry.js';
+import { loadInteriorGLB } from './glb.js';
+import b64 from './_glb/curry-student-center.glb.js';
+
+const UP = 0.6;    // plan.json levels.upper (ground-floor upper level)
+const SILL = 0.15; // exterior door threshold
+
+registerInterior({
+  id: 'curry-student-center',
+  name: 'Curry Student Center',
+  zh: '柯里学生中心',
+  center: [135.7, 76.1],
+  cullRadius: 110,
+  floorY: UP,
+  doors: [
+    { label: 'Main entrance (Curry canopy)', zh: '主入口（红色雨棚）', out: { x: 103.71, y: SILL, z: 67.2, yaw: -1.079 }, in: { x: 108.12, y: UP, z: 64.83, yaw: -1.079 }, radius: 3 },
+    { label: 'Northwest court entrance', zh: '西北庭院入口', out: { x: 111.13, y: UP, z: 73.54, yaw: -1.079 }, in: { x: 114.36, y: UP, z: 71.82, yaw: -1.079 }, radius: 2.5 },
+    { label: 'South entrance (Snell Quad)', zh: '南门（斯内尔广场）', out: { x: 150.4, y: SILL, z: 102.65, yaw: 0.492 }, in: { x: 149.22, y: UP, z: 100.44, yaw: 0.492 }, radius: 3 },
+    { label: 'Southwest entrance', zh: '西南门', out: { x: 123.42, y: SILL, z: 108.83, yaw: -1.079 }, in: { x: 125.62, y: UP, z: 107.64, yaw: -1.079 }, radius: 2.5 },
+    { label: 'West Addition entrance', zh: '西翼入口', out: { x: 103.08, y: SILL, z: 95.22, yaw: -1.079 }, in: { x: 105.28, y: SILL, z: 94.04, yaw: -1.079 }, radius: 3 },
+  ],
+  async build(ctx, group) {
+    const r = await loadInteriorGLB(ctx, group, b64);
+    group.userData.stats = r;
+  },
+});

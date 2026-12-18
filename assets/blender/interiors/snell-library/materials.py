@@ -1,0 +1,33 @@
+"""Snell Library interior palette. Owner: materials/lighting specialist (initial values by the Snell lead).
+Other zones get materials ONLY through M.get(key) and request new keys from the lead.
+Colours sampled from NEU Library photos (reference only, see research/interiors/snell-library/brief.md §3), rounded.
+Budget: whole building <= ~20 materials. Flat colours, no textures.
+"""
+import bkit as bk
+
+PALETTE = {
+    # key           hex        rough metal emissive  alpha
+    'floor_carpet': ('#8a857b', 0.95, 0, None, 1.0),   # grey loop carpet (F1 Hub photo); F4 uses the same key
+    'floor_stone':  ('#b9b3a8', 0.55, 0, None, 1.0),   # entrance vestibule / lobby terrazzo-like stone
+    'wall':         ('#e4e2dc', 0.85, 0, None, 1.0),   # painted gypsum, warm white
+    'wall_accent':  ('#d99a3a', 0.8, 0, None, 1.0),    # mustard/amber accent walls (Hub, 4th floor renovation)
+    'ceiling':      ('#2e3034', 0.9, 0, None, 1.0),    # exposed, dark-painted deck + services (renovated floors)
+    'ceiling_lt':   ('#d9d8d3', 0.9, 0, None, 1.0),    # acoustic tile ceiling (classrooms, staff)
+    'wood':         ('#b98a57', 0.6, 0, None, 1.0),    # wood slat baffles, shelving ends, desk tops
+    'wood_lt':      ('#d8b78a', 0.6, 0, None, 1.0),    # light maple panelling + shelving (The Hub, F1), conical table bases
+    'frame':        ('#3b3e42', 0.5, 0.4, None, 1.0),  # dark mullions, door frames, gate posts
+    'glass':        ('#9fb8c4', 0.1, 0, None, 0.35),   # interior glazing (study rooms, vestibule)
+    'window':       ('#cfe0ea', 0.2, 0, '#a9c3d6', 1.0),  # exterior window panes seen from inside (bright daylight)
+    'light':        ('#ffffff', 0.5, 0, '#fff4e0', 1.0),  # light fixtures (emissive)
+    'core':         ('#5f636b', 0.7, 0, None, 1.0),    # slate-grey columns / cores (Hub + 4th-floor photos)
+    'desk_white':   ('#efefec', 0.5, 0, None, 1.0),    # service desks, counters
+    'fab_yellow':   ('#e3a92e', 0.9, 0, None, 1.0),    # upholstery
+    'fab_orange':   ('#de7a3c', 0.9, 0, None, 1.0),
+    'fab_teal':     ('#3f8d9b', 0.9, 0, None, 1.0),
+    'sign':         ('#0e6b7f', 0.6, 0, '#0e6b7f', 1.0),  # NU Library teal wayfinding (same teal as the official maps)
+    'black':        ('#1d1e20', 0.6, 0.2, None, 1.0),  # screens, steel
+}
+
+def get(key):
+    hx, rough, metal, em, alpha = PALETTE[key]
+    return bk.mat('snell_' + key, hx, rough=rough, metal=metal, emissive=em, alpha=alpha)

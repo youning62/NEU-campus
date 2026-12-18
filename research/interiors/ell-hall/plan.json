@@ -1,0 +1,264 @@
+{
+ "_doc": "Ell Hall interior plan, level 2 (main entrance level). PLAN FRAME: u (m) along the north front from the NW exterior corner toward the NE corner, v (m) from the outer face of the north front inward (south). y = world height (m). Georeferenced to world by assets/blender/interiors/ell-hall/georef.py (similarity fit to the OSM footprint corners). STATUS: INFERRED, not traced. No official floor plan could be obtained yet (see brief.md, Sources). Every element carries 'src': ext = matched to the exterior module src/world/b/core/ell-hall.js; photo003 = NGN photo 040122_MM_Ell_Hall_Husky_003 (reference only); bpda = BPDA massing; inferred = layout assumption to be replaced when the plan arrives.",
+ "status": "inferred-r0",
+ "footprint": {
+  "L": 46.44,
+  "D": 20.9,
+  "src": "ext/osm w88150272"
+ },
+ "levels": {
+  "grade": 0.15,
+  "L2": 1.75,
+  "L2_src": "ext: entrance terrace TER = G + 1.6",
+  "foyer": 2.575,
+  "foyer_src": "photo003: 5 risers x 0.165 above L2 (lobby landing level)",
+  "lobby_ceiling": 6.4,
+  "lobby_ceiling_src": "ext: entrance-bay panel top 6.6 / vestibule ceiling 6.4 (inferred)",
+  "corridor_ceiling": 5.4,
+  "corridor_ceiling_src": "inferred: ~2.85 m above the foyer level",
+  "foyer_ceiling": 5.4,
+  "foyer_ceiling_src": "inferred"
+ },
+ "walls": {
+  "exterior_inner_offset": 0.4,
+  "partition": 0.2,
+  "src": "ext doors at d 0.30; interior faces kept >= 0.40 inside the facade plane (no z-fighting)"
+ },
+ "entrances": [
+  {
+   "id": "N1",
+   "u": 19.37,
+   "w": 1.7,
+   "h": 3.2,
+   "src": "ext cK(6): s 27.07 from NE -> u = 46.44 - s"
+  },
+  {
+   "id": "N2",
+   "u": 23.22,
+   "w": 1.7,
+   "h": 3.2,
+   "src": "ext cK(5), centre door, '346' transom"
+  },
+  {
+   "id": "N3",
+   "u": 27.07,
+   "w": 1.7,
+   "h": 3.2,
+   "src": "ext cK(4)"
+  }
+ ],
+ "zones": {
+  "lobby": {
+   "poly": [
+    [
+     17.37,
+     0.4
+    ],
+    [
+     29.07,
+     0.4
+    ],
+    [
+     29.07,
+     10.0
+    ],
+    [
+     17.37,
+     10.0
+    ]
+   ],
+   "floor": "L2",
+   "ceiling": "lobby_ceiling",
+   "side_openings": [],
+   "statue": {
+    "u": 23.22,
+    "v": 6.2,
+    "plinth": [
+     0.95,
+     0.95,
+     1.05
+    ],
+    "faces": "north (toward the entrance)",
+    "src": "photo003 (statue centred on the middle Blackman door); ext puts it at d 7.5"
+   },
+   "src": "width = the 3 entrance bays (ext strips k 4..6, u 17.37..29.07); depth to the Blackman steps (ext DB = 10); photo003 shows the steps running past both image edges (> 8.3 m wide at the door wall)",
+   "side_openings_src": "none: no evidence of lobby side openings; the E-W circulation runs behind the Blackman doors (see corridor_w/e)"
+  },
+  "blackman_steps": {
+   "u0": 17.37,
+   "u1": 29.07,
+   "v_top": 10.0,
+   "risers": 5,
+   "rise": 0.165,
+   "tread": 0.33,
+   "landing": 0.6,
+   "rails_u": [
+    21.48,
+    24.96
+   ],
+   "src": "photo003: 5 risers (the first one dark green-black marble, 24 px), 4 treads + landing, full lobby width; nosing shadow rows 501/460/422/386/353 px; brass rails at centre -1.74/+1.74 m (px 370/915) on the outer half of each pier"
+  },
+  "blackman_doors": {
+   "wall_v": 10.0,
+   "wall_t": 0.3,
+   "pairs_u": [
+    20.22,
+    23.22,
+    26.22
+   ],
+   "pair_w": 2.0,
+   "door_h": 2.45,
+   "src": "photo003 (NGN, Nikon D5 42 mm): scale from a standard 0.91 m door leaf = 155 px at the door wall -> pair 2.0 m (310 px), pier 1.0 m (150 px), pitch 3.0 m (465 px); kick plates 45 px = 0.29 m; push bar 1.15 m; pier vent slots 1.72/1.88 m; door height > 2.2 m (cut off), 2.45 assumed. The statue is centred on the middle pair, so the middle pair is on the lobby axis u 23.22.",
+   "pier_w": 1.0,
+   "kick_plate_h": 0.29,
+   "push_bar_y": 1.15,
+   "pull_y": [
+    1.0,
+    1.27
+   ],
+   "pier_vents_y": [
+    1.72,
+    1.88
+   ]
+  },
+  "foyer": {
+   "poly": [
+    [
+     13.0,
+     10.3
+    ],
+    [
+     33.44,
+     10.3
+    ],
+    [
+     33.44,
+     20.5
+    ],
+    [
+     13.0,
+     20.5
+    ]
+   ],
+   "floor": "foyer",
+   "ceiling": "foyer_ceiling",
+   "auditorium_doors_v": 20.5,
+   "auditorium_door_pairs_u": [
+    16.0,
+    20.6,
+    25.84,
+    30.44
+   ],
+   "src": "inferred: Blackman orchestra foyer behind the doors, inside Ell up to its south wall (party wall with Blackman, BPDA link v 20.9..26.4 not used yet)",
+   "side_openings": [
+    {
+     "side": "W",
+     "v0": 13.0,
+     "v1": 15.6
+    },
+    {
+     "side": "E",
+     "v0": 13.0,
+     "v1": 15.6
+    }
+   ]
+  },
+  "corridor_w": {
+   "poly": [
+    [
+     4.2,
+     13.0
+    ],
+    [
+     13.0,
+     13.0
+    ],
+    [
+     13.0,
+     15.6
+    ],
+    [
+     4.2,
+     15.6
+    ]
+   ],
+   "floor": "foyer",
+   "ceiling": "corridor_ceiling",
+   "end": "stair W",
+   "src": "OSM evidence: the NEU tunnel footway (layer -1) runs E-W through Ell at v 14.1 (u 4.0) .. 14.5 (u 45.7) and turns south at u 4.0 and u 45.6 -> structural/circulation spine at v ~14.3 with cores at both ends; level-2 corridor assumed above it (centre v 14.3, 2.6 m wide), at the foyer/landing level, opening off the foyer sides"
+  },
+  "corridor_e": {
+   "poly": [
+    [
+     33.44,
+     13.0
+    ],
+    [
+     42.24,
+     13.0
+    ],
+    [
+     42.24,
+     15.6
+    ],
+    [
+     33.44,
+     15.6
+    ]
+   ],
+   "floor": "foyer",
+   "ceiling": "corridor_ceiling",
+   "end": "stair E",
+   "src": "OSM evidence: the NEU tunnel footway (layer -1) runs E-W through Ell at v 14.1 (u 4.0) .. 14.5 (u 45.7) and turns south at u 4.0 and u 45.6 -> structural/circulation spine at v ~14.3 with cores at both ends; level-2 corridor assumed above it (centre v 14.3, 2.6 m wide), at the foyer/landing level, opening off the foyer sides"
+  },
+  "stair_w": {
+   "poly": [
+    [
+     0.4,
+     10.0
+    ],
+    [
+     4.2,
+     10.0
+    ],
+    [
+     4.2,
+     18.5
+    ],
+    [
+     0.4,
+     18.5
+    ]
+   ],
+   "src": "inferred: core at the west end where the OSM tunnel turns south (u 4.0, v 14.1)"
+  },
+  "stair_e": {
+   "poly": [
+    [
+     42.24,
+     10.0
+    ],
+    [
+     46.04,
+     10.0
+    ],
+    [
+     46.04,
+     18.5
+    ],
+    [
+     42.24,
+     18.5
+    ]
+   ],
+   "src": "inferred: core at the east end where the OSM tunnel turns south (u 45.6, v 14.5..19.8)"
+  }
+ },
+ "photo_viewpoints": {
+  "photo003": {
+   "status": "unsolved",
+   "exif": "Nikon D5, 42 mm, full frame -> hfov 46.4 deg on the 3:2 frame (if uncropped)",
+   "note": "verticals are parallel (pitch ~0 or corrected); the 1400x932 NGN frame may be cropped. Lobby specialist: solve the viewpoint by matching the step/door edges in the game shot."
+  }
+ }
+}

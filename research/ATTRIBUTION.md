@@ -2482,3 +2482,16 @@
 - Mapillary image 5559232160967715 (2026-11-23) — https://www.mapillary.com/app/?pKey=5559232160967715 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-beatty facade 1
 - Mapillary image 152559280085353 (2017-10-10) — https://www.mapillary.com/app/?pKey=152559280085353 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-beatty facade 7
 - Mapillary image 1637306059791667 (2017-10-03) — https://www.mapillary.com/app/?pKey=1637306059791667 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-beatty facade 7
+
+## interiors/curry-student-center (lane B)
+- OpenStreetMap contributors (ODbL), via src/data/osm.json: food-court vendor POIs (Chaat House, Popeyes, Kigo Kitchen, Burger 373, Tu Taco, Sweet Tomatoes Pizza, the Market, Starbucks) and indoor footways — vendor row positions in research/interiors/curry-student-center/plan.json.
+- Northeastern University Event Venues, https://eventvenues.sites.northeastern.edu/multi-use-event-spaces/ and /performance-spaces/ — venue facts (Indoor Quad pit + upper level, West Addition first floor + mezzanine, afterHOURS ground floor). Text facts only; venue packets (PDF) reference only, not committed.
+- NEU News, "Switching to reusable containers at Curry Student Center" (2026-01-30, photos Alyssa Stone/Northeastern University) and "Through the glass" (2024-08-06) — interior reference photos for colours/materials, REFERENCE ONLY (not committed, not embedded).
+
+## Lane B: Ell Hall interior (research/interiors/ell-hall/)
+- Northeastern Global News, "The legend of the Husky statue" (2022-04-01), photos by Matthew Modoono / Northeastern University
+  (040122_MM_Ell_Hall_Husky_003.jpg, _009.jpg): **reference only** (dimensions and colours of the lobby, steps, Blackman doors
+  and King Husky); not committed, not embedded.
+- Wikimedia Commons, File:Blackman Auditorium, Northeastern University, Boston, MA..jpg, DethWench, CC BY-SA 3.0: palette reference
+  (auditorium hall).
+- Northeastern Event Venues pages (eventvenues.sites.northeastern.edu): Blackman capacity and levels; Ell Hall floor 2 spaces (facts only).

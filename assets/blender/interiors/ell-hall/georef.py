@@ -1,0 +1,142 @@
+"""Ell Hall interior georeference (owned by the Ell Hall lead).
+
+Plan frame (research/interiors/ell-hall/plan.json): u along the north front from the NW exterior corner toward the NE
+corner, v inward (south) from the outer face of the north front, metres. World: x east, z south, y up (game coords).
+
+The OSM footprint of w88150272 (the polygon the exterior module src/world/b/core/ell-hall.js uses) is not a perfect
+rectangle (front 46.44 m, rear 46.85 m, sides 20.93 / 20.80 m). T() is therefore the BILINEAR map of the plan rectangle
+[0,L]x[0,D] onto the 4 OSM corners: exact (0 residual) on every exterior edge, so the interior front wall and doors sit
+exactly on the exterior's front face frame. A least-squares similarity fit (offset, rotation, scale) is also computed
+and reported as the diagnostic "how rectangular is the footprint" (residual 0.31 m rms / 0.40 m max). Run this file directly to print
+the transform and the residuals:  python3 -I assets/blender/interiors/ell-hall/georef.py
+"""
+import json, math, pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parents[4]
+PLAN = json.loads((ROOT / 'research/interiors/ell-hall/plan.json').read_text())
+L, D = PLAN['footprint']['L'], PLAN['footprint']['D']
+
+# control points: plan (u, v) -> world (x, z). OSM corners + the OSM front-edge vertex (87.7,-8.7) projected on the front.
+CONTROL = [
+    ((0.0, 0.0), (67.4, 2.3)),      # NW
+    ((L, 0.0), (108.3, -19.7)),     # NE
+    ((L, D), (117.8, -1.2)),        # SE
+    ((0.0, D), (76.6, 21.1)),       # SW
+]
+
+def _fit(pairs):
+    # complex least squares: w = a * p + b  (a = s e^{i th}), with p = u + i v mapped to x + i z
+    n = len(pairs)
+    pm = sum(complex(*p) for p, _ in pairs) / n
+    wm = sum(complex(*w) for _, w in pairs) / n
+    num = sum((complex(*w) - wm) * (complex(*p) - pm).conjugate() for p, w in pairs)
+    den = sum(abs(complex(*p) - pm) ** 2 for p, _ in pairs)
+    a = num / den
+    return a, wm - a * pm
+
+A, B = _fit(CONTROL)
+SCALE = abs(A)
+THETA = math.atan2(A.imag, A.real)          # angle of the +u axis in the (x, z) plane
+ROT_Y = -THETA                               # game/bkit rot_y: local +X maps to world (cos r, -sin r)
+
+_NW, _NE, _SE, _SW = (w for _, w in CONTROL)
+
+def T(u, v):
+    """plan (u, v) -> world (x, z), bilinear onto the OSM corners (exact on the exterior edges)"""
+    s, t = u / L, v / D
+    x = (1 - s) * (1 - t) * _NW[0] + s * (1 - t) * _NE[0] + s * t * _SE[0] + (1 - s) * t * _SW[0]
+    z = (1 - s) * (1 - t) * _NW[1] + s * (1 - t) * _NE[1] + s * t * _SE[1] + (1 - s) * t * _SW[1]
+    return (x, z)
+
+def T_sim(u, v):
+    w = A * complex(u, v) + B
+    return (w.real, w.imag)
+
+def rot_at(u, v):
+    """local rot_y (game/bkit convention) of the plan +u axis at (u, v)"""
+    x0, z0 = T(u - 0.5, v); x1, z1 = T(u + 0.5, v)
+    return -math.atan2(z1 - z0, x1 - x0)
+
+def scale_at(u, v):
+    x0, z0 = T(u - 0.5, v); x1, z1 = T(u + 0.5, v); x2, z2 = T(u, v - 0.5); x3, z3 = T(u, v + 0.5)
+    return math.hypot(x1 - x0, z1 - z0), math.hypot(x3 - x2, z3 - z2)
+
+def residuals(fn=None):
+    fn = fn or T_sim
+    out = []
+    for p, w in CONTROL:
+        x, z = fn(*p)
+        out.append(math.hypot(x - w[0], z - w[1]))
+    return out
+
+LV = PLAN['levels']
+def level(name):
+    return LV[name] if isinstance(name, str) else name
+
+def yaw_deg_inward(u=23.22, v=1.0):
+    """screenshot yaw (deg; 0 = north/-z, 90 = west/-x) looking along +v (into the building from the front)"""
+    x0, z0 = T(u, v); x1, z1 = T(u, v + 1)
+    dx, dz = x1 - x0, z1 - z0
+    return math.degrees(math.atan2(-dx, -dz)) % 360
+
+# ---------------------------------------------------------------- plan-frame modelling helpers (wrap bkit)
+# Zone scripts call these with PLAN coordinates; bkit receives WORLD coordinates (see research/interiors/tools/bkit.py).
+bk = None          # set by assets/blender/interiors/ell-hall.py: G.bk = bkit module
+
+def pbox(name, material, u0, u1, y0, y1, v0, v1):
+    """box spanning plan [u0,u1] x [v0,v1], world height [y0,y1]; oriented with the local plan axes"""
+    uc, vc = (u0 + u1) / 2, (v0 + v1) / 2
+    su, sv = scale_at(uc, vc)
+    w, d = abs(u1 - u0) * su, abs(v1 - v0) * sv
+    x, z = T(uc, vc)
+    return bk.box(name, material, x - w / 2, x + w / 2, y0, y1, z - d / 2, z + d / 2, rot_y=rot_at(uc, vc))
+
+def pprism(name, material, poly_uv, y0, y1):
+    """vertical prism from a plan polygon [(u,v),...]"""
+    return bk.prism(name, material, [T(u, v) for u, v in poly_uv], y0, y1)
+
+def pslab(name, material, poly_uv, y, t=0.02):
+    """thin horizontal slab with its TOP at y (floors) -- use a negative t for a slab hanging down from y (ceilings)"""
+    return pprism(name, material, poly_uv, y - t, y) if t > 0 else pprism(name, material, poly_uv, y, y - t)
+
+def pstair(name, u0, u1, v0, v1, y0, y1, up='+v'):
+    """invisible STAIR_ ramp (walkable) rising from y0 to y1 in plan direction up ('+v','-v','+u','-u').
+    bkit/glb.js: the ramp rises along the object's local +X, so the box is built with its local X along the rise."""
+    uc, vc = (u0 + u1) / 2, (v0 + v1) / 2
+    su, sv = scale_at(uc, vc)
+    lu, lv = abs(u1 - u0) * su, abs(v1 - v0) * sv
+    x, z = T(uc, vc)
+    r = rot_at(uc, vc)
+    rise_len, across = (lv, lu) if up in ('+v', '-v') else (lu, lv)
+    extra = {'+u': 0.0, '-u': math.pi, '+v': -math.pi / 2, '-v': math.pi / 2}[up]
+    o = bk.box(name if name.startswith('STAIR_') else 'STAIR_' + name, None,
+               x - rise_len / 2, x + rise_len / 2, y0, y1, z - across / 2, z + across / 2, rot_y=r + extra)
+    return o
+
+def pwalk(name, u0, u1, v0, v1, y):
+    """invisible WALK_ slab (top at y)"""
+    return pbox(name if name.startswith('WALK_') else 'WALK_' + name, None, u0, u1, y - 0.1, y, v0, v1)
+
+def pcol(name, u0, u1, v0, v1, y0, y1):
+    """invisible COL_ collider box"""
+    return pbox(name if name.startswith('COL_') else 'COL_' + name, None, u0, u1, y0, y1, v0, v1)
+
+def door_pose(u, v, y, facing='+v'):
+    """{x,y,z,yaw} for registry doors; yaw in radians, game convention (0 = facing north/-z, +pi/2 = west)"""
+    x, z = T(u, v)
+    x1, z1 = T(u, v + (1 if facing == '+v' else -1))
+    dx, dz = x1 - x, z1 - z
+    return {'x': round(x, 2), 'y': round(y, 2), 'z': round(z, 2), 'yaw': round(math.atan2(-dx, -dz) % (2 * math.pi), 3)}
+
+if __name__ == '__main__':
+    print('bilinear T residuals m:', ', '.join(f'{e:.3f}' for e in residuals(T)))
+    r = residuals()
+    print('similarity diagnostic:')
+    print(f'scale {SCALE:.5f}  rotation(+u axis, from +x toward +z) {math.degrees(THETA):.3f} deg  rot_y {ROT_Y:.5f} rad')
+    print(f'offset (plan origin in world) x {B.real:.3f} z {B.imag:.3f}')
+    print('residuals m:', ', '.join(f'{e:.3f}' for e in r), f' rms {math.sqrt(sum(e*e for e in r)/len(r)):.3f}  max {max(r):.3f}')
+    print('inward screenshot yaw deg', round(yaw_deg_inward(), 2))
+    for e in PLAN['entrances']:
+        x, z = T(e['u'], 0.3)
+        print('entrance', e['id'], 'door plane world', round(x, 2), round(z, 2))
+    print('door out (centre)', door_pose(23.22, -2.0, 1.75, '-v'), ' in', door_pose(23.22, 1.6, 1.75, '+v'))

@@ -1,0 +1,528 @@
+{
+ "_doc": "Curry Student Center ground floor, traced in PLAN coordinates = the exterior module's local frame (u east-north-east along the south facade from the SW corner, v north-north-west), metres. georef.py maps (u,v) -> world. Every entry has 'src' (where the number comes from) and 'conf' (verified | exterior | osm | venue-text | photo | provisional). PROVISIONAL entries are placeholders until the official venue packets (Indoor_Quad_Packet.pdf etc., blocked host bpb-us-e1.wpmucdn.com) are traced; zone scripts must read geometry from here, never hard-code it, so the lead can move things by editing this file only.",
+ "version": 1,
+ "levels": {
+  "grade": {
+   "y": 0.0,
+   "src": "ARCHITECTURE.md ground",
+   "conf": "verified"
+  },
+  "sill": {
+   "y": 0.15,
+   "src": "exterior G (door thresholds S, SW, W addition, NW canopy)",
+   "conf": "exterior"
+  },
+  "upper": {
+   "y": 0.6,
+   "src": "exterior NW court landing L1 = G + 0.45; Indoor Quad 'Upper Level' (venue text)",
+   "conf": "provisional"
+  },
+  "pit": {
+   "y": 0.0,
+   "src": "Indoor Quad 'Pit' (venue text); depth provisional (engine walkable floor cannot go below y=0)",
+   "conf": "provisional"
+  },
+  "ceiling": {
+   "y": 4.0,
+   "src": "exterior ground-floor windows 1.0-3.3, 2nd-floor windows 5.0-7.4",
+   "conf": "exterior"
+  },
+  "floor1": {
+   "y": 4.3,
+   "src": "exterior W addition slab band 3.6-4.3 (mezzanine)",
+   "conf": "exterior"
+  },
+  "wa_ceiling": {
+   "y": 7.0,
+   "src": "exterior W addition upper glass top 6.8, deck 7.4",
+   "conf": "exterior"
+  }
+ },
+ "shell": {
+  "main_outline": {
+   "poly": [
+    [
+     0,
+     0
+    ],
+    [
+     50.4,
+     0
+    ],
+    [
+     50.4,
+     46.5
+    ],
+    [
+     48.9,
+     46.5
+    ],
+    [
+     48.9,
+     58.1
+    ],
+    [
+     4.8,
+     57.45
+    ],
+    [
+     4.8,
+     49
+    ],
+    [
+     2.3,
+     49
+    ],
+    [
+     2.3,
+     46
+    ],
+    [
+     7.0,
+     46
+    ],
+    [
+     7.0,
+     41
+    ],
+    [
+     0,
+     41
+    ]
+   ],
+   "src": "exterior MAIN polygon (north edge = OSM party wall)",
+   "conf": "exterior"
+  },
+  "canopy_block": {
+   "poly": [
+    [
+     2.3,
+     49
+    ],
+    [
+     4.8,
+     49
+    ],
+    [
+     4.8,
+     57.45
+    ],
+    [
+     2.3,
+     57.4
+    ]
+   ],
+   "src": "exterior E1",
+   "conf": "exterior"
+  },
+  "addition_outline": {
+   "poly": [
+    [
+     -4.4,
+     10.6
+    ],
+    [
+     0,
+     10.6
+    ],
+    [
+     0,
+     41
+    ],
+    [
+     -11.5,
+     41
+    ],
+    [
+     -11.5,
+     16.6
+    ],
+    [
+     -4.5,
+     16.6
+    ]
+   ],
+   "src": "exterior PAVP",
+   "conf": "exterior"
+  },
+  "inset": {
+   "d": 0.3,
+   "src": "interior wall face 0.3 m inside the exterior outline (no z-fighting, player radius 0.35)",
+   "conf": "verified"
+  },
+  "wall_t": 0.2,
+  "walk_rects": [
+   [
+    0.3,
+    50.1,
+    0.3,
+    40.7
+   ],
+   [
+    7.3,
+    50.1,
+    40.7,
+    46.2
+   ],
+   [
+    5.1,
+    48.6,
+    46.2,
+    57.1
+   ]
+  ],
+  "walk_rects_doc": "plan rects [u0,u1,v0,v1] tiling the inset main outline at level upper (WALK_ helpers must be rectangles: the runtime uses oriented bboxes)"
+ },
+ "doors": [
+  {
+   "id": "south",
+   "label": "South entrance (Snell Quad)",
+   "zh": "\u5357\u95e8\uff08\u65af\u5185\u5c14\u5e7f\u573a\uff09",
+   "u": 25.4,
+   "v": 0.0,
+   "n": [
+    0,
+    -1
+   ],
+   "w": 2.0,
+   "h": 2.6,
+   "y": 0.15,
+   "src": "exterior iS door s = L/2 + 0.2",
+   "conf": "exterior"
+  },
+  {
+   "id": "southwest",
+   "label": "Southwest entrance",
+   "zh": "\u897f\u5357\u95e8",
+   "u": 0.0,
+   "v": 6.0,
+   "n": [
+    -1,
+    0
+   ],
+   "w": 2.0,
+   "h": 2.6,
+   "y": 0.15,
+   "src": "exterior iSW door + OSM steps (-4.2,0.4)->(0,6)",
+   "conf": "exterior"
+  },
+  {
+   "id": "west_addition",
+   "label": "West Addition entrance",
+   "zh": "\u897f\u7ffc\u5165\u53e3",
+   "u": -11.5,
+   "v": 27.6,
+   "n": [
+    -1,
+    0
+   ],
+   "w": 2.4,
+   "h": 2.4,
+   "y": 0.15,
+   "src": "exterior glassWall door s = 13.4 from N end (v 41 - 13.4)",
+   "conf": "exterior"
+  },
+  {
+   "id": "nw_court",
+   "label": "Northwest court entrance",
+   "zh": "\u897f\u5317\u5ead\u9662\u5165\u53e3",
+   "u": 5.84,
+   "v": 42.9,
+   "n": [
+    -1,
+    0
+   ],
+   "w": 1.8,
+   "h": 2.3,
+   "y": 0.6,
+   "inner_u": 7.0,
+   "src": "exterior entrance box v 41.3-44.5, glass door at D-0.24, landing L1 0.6",
+   "conf": "exterior"
+  },
+  {
+   "id": "nw_canopy",
+   "label": "Main entrance (Curry canopy)",
+   "zh": "\u4e3b\u5165\u53e3\uff08\u7ea2\u8272\u96e8\u68da\uff09",
+   "u": 2.3,
+   "v": 52.0,
+   "n": [
+    -1,
+    0
+   ],
+   "w": 3.4,
+   "h": 3.2,
+   "y": 0.15,
+   "inner_u": 4.8,
+   "src": "exterior E1 door 3.4 x 3.2 centred v 52.0",
+   "conf": "exterior"
+  }
+ ],
+ "rooms": [
+  {
+   "id": "lobby_s",
+   "name": "South lobby / corridor",
+   "rect": [
+    0.3,
+    30.0,
+    0.3,
+    9.0
+   ],
+   "floor": "upper",
+   "src": "connects S and SW doors (exterior)",
+   "conf": "provisional"
+  },
+  {
+   "id": "starbucks",
+   "name": "Starbucks",
+   "rect": [
+    30.0,
+    44.0,
+    0.3,
+    10.5
+   ],
+   "floor": "upper",
+   "poi": [
+    38.1,
+    7.1
+   ],
+   "src": "OSM POI Starbucks (360 Huntington)",
+   "conf": "osm"
+  },
+  {
+   "id": "quad",
+   "name": "Indoor Quad (upper level seating)",
+   "rect": [
+    0.3,
+    19.0,
+    9.0,
+    40.7
+   ],
+   "floor": "upper",
+   "src": "venue text: Upper Level 140 seats + Pit 90 seats; west of the OSM vendor row",
+   "conf": "provisional"
+  },
+  {
+   "id": "pit",
+   "name": "Indoor Quad pit",
+   "rect": [
+    4.0,
+    15.5,
+    15.0,
+    35.0
+   ],
+   "floor": "pit",
+   "src": "venue text 'Pit' (90 existing seats, 3 wall TVs)",
+   "conf": "provisional"
+  },
+  {
+   "id": "foodcourt",
+   "name": "Food court counters + kitchens",
+   "rect": [
+    19.0,
+    26.5,
+    12.0,
+    52.0
+   ],
+   "floor": "upper",
+   "front_u": 19.0,
+   "facing": [
+    -1,
+    0
+   ],
+   "src": "OSM vendor nodes at u 18.1-22.7, v 16.2-48.4",
+   "conf": "osm"
+  },
+  {
+   "id": "lobby_n",
+   "name": "North lobby (NW entrances, main stair)",
+   "rect": [
+    7.3,
+    19.0,
+    40.7,
+    57.1
+   ],
+   "floor": "upper",
+   "src": "behind NW court + canopy entrances (exterior)",
+   "conf": "provisional"
+  },
+  {
+   "id": "crossroads",
+   "name": "Campus Crossroads corridor (to Ell Hall / bookstore)",
+   "rect": [
+    26.5,
+    36.5,
+    46.0,
+    57.6
+   ],
+   "floor": "upper",
+   "src": "venue text 'Campus Crossroads, ground floor by Bookstore'; OSM indoor footway (34.3,52.8)->(34.2,59.1)",
+   "conf": "osm"
+  },
+  {
+   "id": "afterhours",
+   "name": "afterHOURS (closed, sign only)",
+   "rect": [
+    30.0,
+    50.1,
+    12.0,
+    30.0
+   ],
+   "floor": "upper",
+   "src": "venue text: afterHOURS is on the ground floor, clear room 276; position provisional",
+   "conf": "provisional"
+  },
+  {
+   "id": "boh",
+   "name": "Back of house (closed)",
+   "rect": [
+    26.5,
+    50.1,
+    30.0,
+    46.2
+   ],
+   "floor": "upper",
+   "src": "remaining east block, loading annex east",
+   "conf": "provisional"
+  },
+  {
+   "id": "wa_ground",
+   "name": "West Addition ground floor",
+   "poly": [
+    [
+     -4.1,
+     10.9
+    ],
+    [
+     -0.3,
+     10.9
+    ],
+    [
+     -0.3,
+     40.7
+    ],
+    [
+     -11.2,
+     40.7
+    ],
+    [
+     -11.2,
+     16.9
+    ],
+    [
+     -4.2,
+     16.9
+    ]
+   ],
+   "floor": "sill",
+   "src": "exterior PAVP inset 0.3",
+   "conf": "exterior"
+  },
+  {
+   "id": "wa_mezz",
+   "name": "West Addition mezzanine",
+   "rect": [
+    -5.0,
+    -0.3,
+    16.9,
+    40.7
+   ],
+   "floor": "floor1",
+   "src": "venue text 'first floor and Mezzanine', Mezz lecture 120 (~113 m2); exterior slab band 3.6-4.3",
+   "conf": "provisional"
+  }
+ ],
+ "vendors": [
+  {
+   "name": "Chaat House",
+   "v": 16.2,
+   "src": "OSM POI",
+   "conf": "osm"
+  },
+  {
+   "name": "Popeyes",
+   "v": 21.6,
+   "src": "OSM POI",
+   "conf": "osm"
+  },
+  {
+   "name": "Kigo Kitchen",
+   "v": 25.7,
+   "src": "OSM POI + NEU news 2026-01-30 photo",
+   "conf": "osm"
+  },
+  {
+   "name": "Burger 373",
+   "v": 30.8,
+   "src": "OSM POI",
+   "conf": "osm"
+  },
+  {
+   "name": "Tu Taco",
+   "v": 35.4,
+   "src": "OSM POI",
+   "conf": "osm"
+  },
+  {
+   "name": "Sweet Tomatoes Pizza",
+   "v": 40.6,
+   "src": "OSM POI",
+   "conf": "osm"
+  },
+  {
+   "name": "the Market",
+   "v": 48.4,
+   "src": "OSM POI",
+   "conf": "osm"
+  }
+ ],
+ "vendor_notes": "NEU news 2026-01-30 also shows 'Choolaah Indian BBQ' as a current Curry vendor (position unknown; may have replaced Chaat House at v 16.2). Stall boundaries = midpoints between neighbouring OSM nodes.",
+ "stairs": [
+  {
+   "id": "main_stair",
+   "rect": [
+    9.0,
+    12.0,
+    48.0,
+    56.8
+   ],
+   "rise_dir": [
+    0,
+    1
+   ],
+   "y0": "upper",
+   "y1": "floor1",
+   "src": "placeholder near the NW entrances",
+   "conf": "provisional"
+  },
+  {
+   "id": "wa_stair",
+   "rect": [
+    -5.0,
+    -3.2,
+    33.0,
+    40.4
+   ],
+   "rise_dir": [
+    0,
+    1
+   ],
+   "y0": "sill",
+   "y1": "floor1",
+   "src": "placeholder: mezzanine needs a stair",
+   "conf": "provisional"
+  }
+ ],
+ "elevators": [
+  {
+   "id": "elev_n",
+   "rect": [
+    13.0,
+    16.0,
+    54.0,
+    57.1
+   ],
+   "src": "placeholder",
+   "conf": "provisional"
+  }
+ ]
+}
