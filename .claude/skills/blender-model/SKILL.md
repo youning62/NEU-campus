@@ -36,7 +36,10 @@ tools/blender/start-blender-mcp.sh      # interactive Blender (GUI on Xvfb :99) 
    Only one agent may use the live Blender at a time: claim it in STATUS.md.
 
 ## Loop for one building
-1. Get the .blend: if missing, create it from the current game:
+1. Get the .blend: **every existing building already has one** (`assets/blender/<region>/<slug>.blend`,
+   imported 2026-12-18; `assets/blender/campus.blend` links them all for context). Until a building's
+   GLB exists, the game still shows its JS meshes; your first Blender export switches it over.
+   For a new building, or to re-import after a JS change, create it from the current game:
    `node tools/build.mjs --out=.agent/export && node tools/export-glb.mjs --dir=.agent/export --out=.agent/glb --only=<slug>`
    then `blender -b --python tools/blender/glb2blend.py -- .agent/glb/b/<region>/<slug>.glb assets/blender/<region>/<slug>.blend`.
 2. Model in Blender (bpy): real dimensions from plans and photos; use modifiers (Array for window bays,
