@@ -30,3 +30,7 @@ bleachers, kiosk block and rail match plan.json; seats (pit 116, upper 137 + 7) 
    yours disappeared or changed material) and update the compare panel caption per the handedness decision.
 
 Then write READY FOR REVIEW (r2) at the top of quad-notes.md.
+
+Lead walk test (2026-12-18, `.agent/curry-student-center-lead/lead_walktest.py`, full .blend): route
+"sw -> sw_steps -> strip" FAILS: stuck at (5.25, 6.00) on the upper level = the sofa of fix 1. Canopy, NW court and south
+routes pass. You can use this script for fix 3 (add your own routes at the end).

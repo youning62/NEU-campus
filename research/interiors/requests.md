@@ -84,3 +84,9 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
    shows 4th-floor punched windows of about 1.3 × 1.3 m with the sill ≈ 0.9 m above the floor. The exterior's F4 row is 1.05 × 1.3 m at 14.8–16.1 (sill 1.4 m
    above F4 at 13.4). The photo's facade is not identified, so please check against your facade references; no change is requested unless they agree.
    Wing heights (BPDA 14.9–16.0) are confirmed by the Commons NW-facade photo (3-storey wing), so the interior does NOT request taller wings. Snell lead, 2026-12-18.
+
+13. (curry-student-center, lane A `src/world/b/core/curry-student-center.js`, FYI / low priority) **West Addition curtain
+    glass is opaque.** From outside at the West Addition door (plan u -15, v 27.6, looking +u) the exterior glass renders
+    as an opaque blue panel, so the lane-B West Addition interior (mullions on the exterior module, tables, red piers) is
+    not visible through it. If the exterior uses an opaque "glass" material here, a semi-transparent or reflective-dim
+    version would let the interior read through. No change is needed for gameplay. Curry lead, 2026-12-18.

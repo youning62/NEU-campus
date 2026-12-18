@@ -34,3 +34,7 @@ door_canopy); open west edge reads well (westedge.png); 8.9k tris, 15 objects; s
    GLB; confirm nothing changed). The exterior brick at u = 4.8 in `hall2` is requests.md #10 (lane A), not yours.
 
 Then write READY FOR REVIEW (r2) at the top of shell-notes.md.
+
+Lead walk test (2026-12-18, `.agent/curry-student-center-lead/lead_walktest.py`, full .blend): canopy -> entry_stair ->
+lounge, NW court -> court_steps, south -> s_steps all pass; SW fails only because of quad's sofa (review-quad fix 1).
+Fix 3 is therefore reduced to: run the script, add a "walk into each landing side wall" check per door, paste the lines.
