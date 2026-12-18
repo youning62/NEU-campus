@@ -9,7 +9,7 @@
 
 | richards-hall | core | aec49f856d5e95e43 | ACCEPTED (r2) |
 | exp | columbus | a05c458e2ee1add51 | ACCEPTED (r3) |
-| isec-bridge | columbus | ae77d63ab6b94b3b8 | stair-head polish r2 (core fix list: own screen mat, rect cut grid, deep coping, night) |
+| isec-bridge | columbus | ae77d63ab6b94b3b8 | ACCEPTED (stair-head r2, 9 calls) |
 | ruggles-station | columbus | aa4bc751daba1c3d3 | ACCEPTED (r2) |
 | ell-hall | core | ac3a66e99d46dae41 | ACCEPTED (r4, lobby vestibule) |
 | hayden-hall | core | a42295bed86046e99 | ACCEPTED (facades unverified) |
