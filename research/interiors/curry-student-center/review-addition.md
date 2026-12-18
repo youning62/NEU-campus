@@ -33,3 +33,12 @@ tables, west glass). Lead walk test, all OK: WA in-point -> bottom tier -> tier 
    lines; re-shoot `a2_photo` after the change.
 
 Then write READY FOR REVIEW (r3) at the top of addition-notes.md.
+
+---
+# Review r3 (2026-12-18) — **ACCEPT**
+
+Fixes verified on the full .blend of 20:44:
+1. Middle tier: 3 shorter tables at u -1.4..-0.2 leave a 1.18 m aisle (v 17..29) and 1.24 m in front of the `wa_stair`
+   foot. Lead walk test (straight aisle route `(-2.9, 23.3) -> (-1.8, 23.3) -> (-1.8, 28.6) -> (-1.8, 39.0)`): reaches the
+   mezzanine at 4.30, OK. Whole lead test 10/10 (west_edge probe moved to the table gap v 22.0: stopped at u -0.05, OK).
+2. Your walk test copy (`walktest_r3.txt`) 10/11; the one failure is the retired detour lane, by design. a2_photo re-shot.
