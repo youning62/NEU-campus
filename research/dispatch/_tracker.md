@@ -134,7 +134,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | cabot-center | westvillage | a19d238bc1a8ecd41 | ACCEPTED (Blender) |
 - POLISH fens-gatehouses: GH1 barred windows ~30-40% too small (wider, heavy lintels right under eaves); rubble slightly warmer orange-brown.
 - POLISH annunciation-cathedral: corner tower stages read slightly low from NW oblique. Tip: raise AT1 (18.2 m) in tower block; already 21.6 m vs BPDA 20.1–20.9, so prefer leaving.
-| hastings-hall | east | aa996c526a896bd05 | REVIEW (east) + neuMapSRGB/revert re-encode |
+| hastings-hall | east | aa996c526a896bd05 | r2 fix (zfight StBotolph, re-pose, 320 surround+rails, colour revert) |
 | ss-roads-markings | streetscape | a98c9b6b24b49d458 | running |
 | ss-greenery | streetscape | ad80b33ee8e8fd4a2 | running |
 | ss-signals-signs | streetscape | a437545989fd07bcf | running |
@@ -143,10 +143,10 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | ss-fences-railings | streetscape | afee7216fe6978169 | running |
 | ss-bus-stops | streetscape | ac1c6a96062cd20c9 | running |
 - streetscape lead: a2db5f8de06dab8e8
-| shillman-hall | westvillage | a932872040a5689ec | ACCEPTED (Blender) |
+| shillman-hall | westvillage | a932872040a5689ec | ACCEPTED (Blender; glass+brick tweak done) |
 | huntington-270-280 | east | a409ad02144809205 | ACCEPTED (Blender) |
-| columbus-cunard-rowhouses | columbus | a7687fea1707a753a | running |
-| ryder-hall | westvillage | abae4051ba76f8a41 | running |
+| columbus-cunard-rowhouses | columbus | a7687fea1707a753a | REVIEW (columbus; 41-37 height call) |
+| ryder-hall | westvillage | abae4051ba76f8a41 | ACCEPTED (Blender; mat follow-up: pyramid glass, brick recheck) |
 | wit-ceis | fenway | aed5f2fdfbf5ac799 | running |
 - TOOL: compare-aerial game half often rotated/scaled vs ortho (319, 313-315). Curry agent got it right by shooting top-down over aerial.py rect and resizing — fix compare tool or document in SKILL.md.
 - TOOL: compare.py --slug renders 1280x720 (violates 960x540 rule); agents use --ref/--game.
