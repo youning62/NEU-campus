@@ -2645,3 +2645,6 @@ Research references only (nothing embedded in the game):
 - Mapillary image 713316124598878 (2025-10-29) — https://www.mapillary.com/app/?pKey=713316124598878 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-annex facade 3
 - Mapillary image 1813308019710918 (2026-11-04) — https://www.mapillary.com/app/?pKey=1813308019710918 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-annex facade 3
 - Mapillary image 1342904217385888 (2025-10-29) — https://www.mapillary.com/app/?pKey=1342904217385888 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-annex facade 4
+- Mapillary image 217563749738047 (2017-10-12) — https://www.mapillary.com/app/?pKey=217563749738047 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-985-995/relaxed facade 1
+- Mapillary image 2002216151152944 (2026-11-11) — https://www.mapillary.com/app/?pKey=2002216151152944 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-985-995/relaxed facade 2
+- Mapillary image 1847596898751127 (2017-10-05) — https://www.mapillary.com/app/?pKey=1847596898751127 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-985-995/relaxed facade 4

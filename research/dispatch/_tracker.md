@@ -129,7 +129,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | huntington-gainsborough-corner | north | a60d95e2456754381 | ACCEPTED |
 | snell-engineering-center | core | a7dd7b01dfc5a8693 | ACCEPTED r2 |
 | louis-prang-row | fenway | a89ec615c37aa5a56 | ACCEPTED (r2) |
-| st-cyprians-church | columbus | a29c62388832fa857 | REVIEW (columbus) |
+| st-cyprians-church | columbus | a29c62388832fa857 | ACCEPTED (Blender r1) |
 | dana-research-center | core | a651c7389ce8120ee | ACCEPTED (r2) |
 | cabot-center | westvillage | a19d238bc1a8ecd41 | ACCEPTED (Blender) |
 - POLISH fens-gatehouses: GH1 barred windows ~30-40% too small (wider, heavy lintels right under eaves); rubble slightly warmer orange-brown.
