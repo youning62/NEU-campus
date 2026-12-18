@@ -264,7 +264,20 @@ export async function build(ctx) {
   }
 
   // ---------------------------------------------------------------- colliders, label, finish
-  K.collide();
+  // Colliders on outer edges only (lane B request, research/interiors/requests.md): the main block is open to the
+  // West Addition along u = 0, v 10.6..41 (one hall with the Indoor Quad) and to the canopy entrance block E1
+  // (u = 4.8 and its v = 49 seam), so those shared edges get no collider. Hidden edges are shared edges too.
+  {
+    const skip = new Set([m.edgeNear(...W(4.8, 53)), m.edgeNear(...W(3.5, 49))]), iWest = m.edgeNear(...W(0, 30));
+    for (const ms of K.masses) {
+      if (ms.collide === false) continue;
+      ms.F.forEach((F, i) => {
+        if (ms.hide.has(i) || (ms === m && skip.has(i))) return;
+        if (ms === m && i === iWest) { ctx.colliders.addPolyline([W(0, 0), W(0, 10.6)], ms.y0, ms.y1); return; }
+        ctx.colliders.addPolyline([F.a, F.b], ms.y0, ms.y1);
+      });
+    }
+  }
   K.label({ name: 'Curry Student Center', zh: '柯里学生活动中心', teleport: { x: 90.5, z: 95.5, yaw: 298 } });
   K.finish();
 }

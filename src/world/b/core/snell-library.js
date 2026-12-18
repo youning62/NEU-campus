@@ -382,11 +382,34 @@ export async function build(ctx) {
     field(137.0, 147.5, 7, 15, yMain);     // main roof, NE
   }
 
-  // colliders: masses (+ columns/steps registered above)
+  // Party walls between masses (lane B request, research/interiors/requests.md): an edge that coincides with an edge of
+  // another mass is internal, so it is neither drawn nor a collider and the ground floor runs across mass boundaries.
+  // Where the mass is taller than its neighbour, the part of that wall above the neighbour's roof stays as exterior wall.
+  const shared = new Map();   // mass -> Map(edge index -> neighbour height)
+  for (const A of masses) for (let i = 0; i < A.poly.length; i++) {
+    const a = A.poly[i], b = A.poly[(i + 1) % A.poly.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const t = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], off = (q) => Math.abs((q[0] - a[0]) * t[1] - (q[1] - a[1]) * t[0]);
+    for (const B of masses) if (B !== A) for (let j = 0; j < B.poly.length; j++) {
+      const c = B.poly[j], d = B.poly[(j + 1) % B.poly.length];
+      if (off(c) > 0.3 || off(d) > 0.3) continue;
+      const sc = (c[0] - a[0]) * t[0] + (c[1] - a[1]) * t[1], sd = (d[0] - a[0]) * t[0] + (d[1] - a[1]) * t[1];
+      if (Math.min(L, Math.max(sc, sd)) - Math.max(0, Math.min(sc, sd)) < L - 0.5) continue;   // only whole-edge party walls
+      if (!shared.has(A)) shared.set(A, new Map());
+      shared.get(A).set(i, Math.max(shared.get(A).get(i) || 0, B.y1));
+    }
+  }
+  const preBk = K.bk(pre);
+  for (const [A, edges] of shared) for (const [i, hB] of edges) {
+    A.hideEdges(i);
+    if (A.y1 > hB + 0.05) { const F = A.F[i]; preBk.quad(F.P(0, hB, 0), F.P(F.L, hB, 0), F.P(F.L, A.y1, 0), F.P(0, A.y1, 0), F.N, [[0, hB], [F.L, hB], [F.L, A.y1], [0, A.y1]]); }
+  }
+  const isShared = (m, i) => shared.has(m) && shared.get(m).has(i);
+
+  // colliders: masses (+ columns/steps registered above), outer edges only
   for (const m of masses) {
     const mc = cuts.filter((c) => c.m === m);
-    if (!mc.length) { ctx.colliders.addPolygon(m.poly, 0, m.y1); continue; }
     m.F.forEach((F, i) => {
+      if (isShared(m, i)) return;
       const c = mc.find((q) => q.i === i), p = (s, d = 0) => { const q = F.P(s, 0, d); return [q[0], q[2]]; };
       if (!c) { ctx.colliders.addPolyline([F.a, F.b], 0, m.y1); return; }
       ctx.colliders.addPolyline([F.a, p(c.a)], 0, m.y1);
