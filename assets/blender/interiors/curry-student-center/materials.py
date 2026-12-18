@@ -14,7 +14,7 @@ PALETTE = {
     'wood_light':   ('#d6b896', 0.6, 0.0, None, 1.0, 'pale maple of the pit bleachers + TV kiosk console (venue photos curry-sabo #e2cab4, neu_m041 #cfac8a)'),
     'wall_paint':   ('#e6e2da', 0.85, 0.0, None, 1.0, 'off-white walls (photo 011 right, kitchens)'),
     'ceiling':      ('#dcd6cb', 0.9, 0.0, None, 1.0, 'warm white ceiling / soffits (photo 011 top right)'),
-    'brick':        ('#cccbc6', 0.85, 0.0, None, 1.0, 'light grey 1965 brick, exterior module (old exterior wall now inside, u = 0)'),
+    'accent_mint':  ('#9fe3c0', 0.3, 0.0, '#5fbf95', 1.0, 'lit glass-stair tread edges, WA glass stair (photo West_Addition_Curry); replaces the unused brick key'),
     'neu_red':      ('#b5121b', 0.5, 0.0, None, 1.0, 'red column / pier cladding (photo 011, 015); NEU red #c8102e under warm light'),
     'trim_white':   ('#f2f2ef', 0.4, 0.0, None, 1.0, 'white reveal strips on the red cladding (photo 011); white atrium columns + balcony fascias (curry-sabo, neu_m041 #d8d6d2)'),
     'counter_top':  ('#c9c7c2', 0.35, 0.0, None, 1.0, 'light grey stone counter (photo 005)'),
