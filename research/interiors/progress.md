@@ -2,10 +2,12 @@
 
 ## Completed
 1. **Snell Library (`snell-library`)** — Ground-floor interior + Door/Enter mechanic
-   - Built `src/world/interiors/registry.js`, `src/world/interiors/kit.js`, `src/world/interiors/snell-library.js`
-   - Built `src/ui/doors.js` and `src/ui/laneB.js` (single `[LANE B]` hook in `src/main.js`)
-   - Ground floor (`y = 1.1`) includes NW & West vestibules, Husky Card turnstiles, Security Desk, Argo Tea café, Help & Info Desk, 3D Printing & Digital Media Commons, walkable Grand Staircase to 2F landing, study tables/chairs, bookshelves, structural columns, and proximity culling (`cullRadius: 115`).
+   - `src/world/interiors/snell-library.js`, `src/world/interiors/registry.js`, `src/world/interiors/kit.js`
+   - `src/ui/doors.js`, `src/ui/laneB.js`, single `[LANE B]` hook in `src/main.js`
+2. **Curry Student Center (`curry-student-center`)** — Ground-floor interior
+   - `src/world/interiors/curry-student-center.js`
+   - Includes West double-height glass pavilion lounge, NW canopy entrance & Info Desk, Curry Food Court (Starbucks, Curry Market, Kitchen & Grill + dining tables), NEU Bookstore front, AfterHOURS lounge & stage, walkable central stair to 2F mezzanine.
    - Verified `node tools/build.mjs` succeeds cleanly.
 
 ## Next step
-- Build (2) Curry Student Center ground-floor interior (`src/world/interiors/curry-student-center.js`).
+- Build (3) ISEC atrium interior (`src/world/interiors/isec.js`).

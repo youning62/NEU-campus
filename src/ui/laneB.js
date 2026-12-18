@@ -6,6 +6,7 @@ import { initDoors } from './doors.js';
 
 // Register building interiors (in LANES.md priority order)
 import '../world/interiors/snell-library.js';
+import '../world/interiors/curry-student-center.js';
 
 export async function initLaneB(ctx, player, hud) {
   ctx.laneB = { currentInterior: null, groups: new Map() };
