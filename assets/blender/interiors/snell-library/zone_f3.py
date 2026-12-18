@@ -161,6 +161,22 @@ def build(bk, G, M):
             if not inner.contains(pt) or blocked.contains(pt): continue
             _box_rot('F3_lt_', M.get('light'), x, z, 0.12, 2.2, yc - 0.04, yc, ROT)
 
+    # ---------------- DSG 371 (Digital Scholarship Group staff/project room): 8 staff workstations ----------------
+    # two rows of four desks (1.6 x 0.75 m, white top, dark legs), a monitor on each desk, a grey task chair; COL_ on each desk
+    for px in (40, 62):
+        for py in (300, 328, 356, 384):
+            x, z = W((px, py))
+            _box_rot('F3_dsgd_', M.get('desk_white'), x, z, 1.6, 0.75, y0 + 0.72, y0 + 0.75, ROT, col=True)
+            for du in (-0.72, 0.72):
+                _box_rot('F3_dsgl_', M.get('frame'), x + U[0] * du, z + U[1] * du, 0.05, 0.7, y0, y0 + 0.72, ROT)
+            mx, mz = x + N[0] * -0.22, z + N[1] * -0.22
+            _box_rot('F3_dsgm_', M.get('black'), mx, mz, 0.6, 0.03, y0 + 0.9, y0 + 1.25, ROT)
+            _box_rot('F3_dsgm_', M.get('frame'), mx, mz, 0.06, 0.06, y0 + 0.75, y0 + 0.9, ROT)
+            cx, cz = x + N[0] * 0.65, z + N[1] * 0.65
+            _box_rot('F3_dsgc_', M.get('fab_grey'), cx, cz, 0.5, 0.5, y0 + 0.42, y0 + 0.5, ROT)
+            _box_rot('F3_dsgc_', M.get('fab_grey'), cx + N[0] * 0.23, cz + N[1] * 0.23, 0.5, 0.06, y0 + 0.5, y0 + 1.0, ROT)
+            _box_rot('F3_dsgc_', M.get('frame'), cx, cz, 0.06, 0.06, y0, y0 + 0.42, ROT)
+
     # ---------------- wayfinding: "Centers for Digital Scholarship" on the corridor face of the 367/368 wall ----------------
     a, b = W((265, 415)), W((167, 415)); tgt = W((216, 425))
     if (-(b[1] - a[1])) * (tgt[0] - a[0]) + (b[0] - a[0]) * (tgt[1] - a[1]) < 0: a, b = b, a
