@@ -19,11 +19,11 @@ Dispatch: main lead spawns agents from briefs (one at a time per region); north 
 | 6 | `331-huntington` | building | 331 Huntington Ave | 亨廷顿大道331号 | w88160449 | BOS-0E3V2-DPLAX-2TIH0 | ACCEPTED r2 (7 calls, 14.9k tris) |
 | 7 | `327-huntington` | building | 327 Huntington Ave | 亨廷顿大道327号 | w88160453 | BOS-0E3V2-DPLAX-2TIH0 | ACCEPTED r2 (7 calls, 19.3k tris) |
 | 8 | `319-huntington` | building | 319 Huntington Ave | 亨廷顿大道319号 | w88160451 | BOS-0E3V2-DPLAX-2TIH0 | ACCEPTED (r1, 8 calls / 21.4k tris) |
-| 9 | `313-315-huntington` | building | 313–315 Huntington Ave | 亨廷顿大道313-315号 | w181033007 | BOS-0E3V2-DPLAX-2TIH0 | ACCEPTED (r1, 6 calls / 10.6k tris) |
-| 10 | `309-311-huntington` | building | 309A–311 Huntington Ave | 亨廷顿大道309-311号 | w181033006 | BOS-0E3V2-DPLAX-2TIH0 | running (dispatched by main) |
+| 9 | `313-315-huntington` | building | 313–315 Huntington Ave | 亨廷顿大道313-315号 | w181033007 | BOS-0E3V2-DPLAX-2TIH0 | fix r2 (drop BOWS[2], court back to OSM) |
+| 10 | `309-311-huntington` | building | 309A–311 Huntington Ave | 亨廷顿大道309-311号 | w181033006 | BOS-0E3V2-DPLAX-2TIH0 | ACCEPTED (r1, 7 calls / 9.0k tris) |
 | 11 | `303-307-huntington` | building | 303–307 Huntington Ave | 亨廷顿大道303-307号 | w88160452 | BOS-0E3V2-DPLAX-2TIH0 | ACCEPTED (r1, 7 calls / 11.6k tris) |
-| 12 | `huntington-gainsborough-corner` | building | Huntington Ave / Gainsborough St corner block | 亨廷顿大道与盖恩斯伯勒街转角楼 | w244539337, w88160866, w244539327, w244539311, w244539333, w244539302, w244539334 | BOS-AJWK7-9H35Q-PV3CY | running (dispatched by main) |
-| 13 | `gainsborough-50-58` | building | 50–58 Gainsborough St | 盖恩斯伯勒街50-58号 | r15661298, r15661299, r15661300, r15661301 | BOS-4ETQ3-8982E-K95O3 | brief ready |
+| 12 | `huntington-gainsborough-corner` | building | Huntington Ave / Gainsborough St corner block | 亨廷顿大道与盖恩斯伯勒街转角楼 | w244539337, w88160866, w244539327, w244539311, w244539333, w244539302, w244539334 | BOS-AJWK7-9H35Q-PV3CY | ACCEPTED (r1, 5 calls / 11.1k tris) |
+| 13 | `gainsborough-50-58` | building | 50–58 Gainsborough St | 盖恩斯伯勒街50-58号 | r15661298, r15661299, r15661300, r15661301 | BOS-4ETQ3-8982E-K95O3 | launch requested |
 | 14 | `levine-hall` | building | Levine Hall and Saint Stephen Street Complex | 莱文楼及圣斯蒂芬街宿舍 | w29575663 | BOS-958PW-9E0B1-ED5Y7 | brief ready |
 | 15 | `st-stephen-97-115` | building | 97–115 St. Stephen St (NEU residence halls) | 圣斯蒂芬街97-115号宿舍 | w181031025, w181031027, w181031028, w181031029 | BOS-W3JZM-QIGPB-GXZ9Z | brief ready |
 | 16 | `st-stephen-87` | building | 87 St. Stephen St | 圣斯蒂芬街87号 | w29575923 | BOS-K01YZ-3SACP-F5PSP | brief ready |
@@ -55,14 +55,17 @@ Dispatch: main lead spawns agents from briefs (one at a time per region); north 
 | 42 | `hemenway-114-128` | building | 114–128 Hemenway St (east side) | 海明威街114-128号 | r9668011, r9668010, r9668012, r9668013, r9668014, r9668015, r9668009 | BOS-WPF6U-FJISE-PX4TT | DROPPED — east (symphony-rd-south / gainsborough-north-side) |
 | 43 | `fenway-80-84` | building | 80–84 The Fenway | 芬威大道80-84号 | r9668885, r9668886 | BOS-O13B8-QC8IB-JTCH8 | brief ready |
 | 44 | `fenway-60-74` | building | 60–74 The Fenway | 芬威大道60-74号 | r9668873, r9668874, r9668875, r9668876 | BOS-3K9UP-4DNTN-PHFEW | brief ready |
-| 48 | `speare-stetson-quad` | site | Speare–Stetson quad & Speare Place | 斯皮尔-斯泰森庭院 | (areas/footways; hidesAreas/hidesRoads) | – | running (dispatched by main; replaces stetson-east 21 m drive piece) |
+| 48 | `speare-stetson-quad` | site | Speare–Stetson quad & Speare Place | 斯皮尔-斯泰森庭院 | (areas/footways; hidesAreas/hidesRoads) | – | ACCEPTED (r1, 8 calls / 37.3k tris) |
 | 45 | `sb-huntington-317-331` | shop block | Huntington Ave 317–331 (north side) shops | 亨廷顿大道317-331号商铺 |  POIs: Mamacitas, Wings Over Boston (Shawarma -> sb-303-315) |  | ACCEPTED (r1, 2 calls / 3.4k tris) |
-| 46 | `sb-huntington-303-315` | shop block | Huntington Ave 303–315 (north side) shops | 亨廷顿大道303-315号商铺 |  POIs: Poke Station, Amelia's Taqueria, Boston House of Pizza, Sal's Barber Shop, Huntington Wine & Spirits, Symphony Cleaners |  | brief ready |
-| 47 | `sb-gainsborough-corner` | shop block | Huntington/Gainsborough corner & Gainsborough St 50–58 shops | 亨廷顿/盖恩斯伯勒街转角商铺 |  POIs: Symphony Market, Pavement Coffeehouse, Kang's Corner, Our House East |  | brief ready |
+| 46 | `sb-huntington-303-315` | shop block | Huntington Ave 303–315 (north side) shops | 亨廷顿大道303-315号商铺 |  POIs: Poke Station, Amelia's Taqueria, Boston House of Pizza, Sal's Barber Shop, Huntington Wine & Spirits, Symphony Cleaners |  | launch requested |
+| 47 | `sb-gainsborough-corner` | shop block | Huntington/Gainsborough corner & Gainsborough St 50–58 shops | 亨廷顿/盖恩斯伯勒街转角商铺 |  POIs: Symphony Market, Pavement Coffeehouse, Kang's Corner, Our House East |  | launch requested |
 
 ## Review log
 - 327-huntington r2: ACCEPTED. Row standards appended to 319/313-315/309-311/303-307 briefs (cornice profile, gravel wells, shared-court ownership).
 - stetson-west r2: ACCEPTED.
+- speare-stetson-quad r1 (8 calls, 37.3k tris): ACCEPTED. Compass rose paved over by 2026, so plain asphalt (no inlay). Drive joins stetson-east exactly. E wall moved 1–2 m to clear the Speare stair. Routed to streetscape: trim the legacy ground brick wedge at (-89.3,-110.5) and add yellow hatch markings at the Speare Place mouth.
+- huntington-gainsborough-corner r1 (5 calls, 11.1k tris): ACCEPTED. One Victorian Gothic block, turret at the W end, 3 gable pavilions plus dormers; eave 13.5 / ridge 17.3 from photos (blend aligns; BPDA ~15 is mid-mansard). Tenant coordinates in spec.md go to sb-gainsborough-corner / sb-303-315.
+- 309-311-huntington r1 (7 calls, 9.0k tris): ACCEPTED. Rulings: (1) 313-315 reopened. Twin = 313 (W bow + flat) + 311 (E bow); drop 313-315 BOWS[2], court back to the OSM position, shop strip unchanged. (2) EXT stays 2.0 m on both (BPDA + ortho; the 1 m street impression comes from the 1.0 m bows).
 - sb-huntington-317-331 r1 (2 calls, 3.4k tris): ACCEPTED — Mamacitas (teal dome awning + skull, shed awnings, patio fence/planters/red umbrellas) on 327 A/B; Wings Over Boston lightbox canopy on 327 C/D; TEA-DO (no OSM POI, signs only) on 331 bays; labels moved; 319 clean. Later/optional: '…ngton … shop' panel + vertical realty sign on 335/337 seen in TEA-DO ref (no shop block owns it).
 - 313-315-huntington r1 (6 calls, 10.6k tris): ACCEPTED — two orange-buff 5-storey houses behind open light court (gravel, owned here, shifted 1.7 m W per photo/ortho), 315 swell bow, 313 round end towers, corbelled brick frieze + panelled parapet (coping 18.2 m), 1-storey shop strip projecting 2.0 m continuous with 309-311. Shop A Boston Shawarma / '313' door / Shop B Poké Station -> sb-303-315 brief. Aerial compare framing off again (rotated/scaled) -> relied on integration aerial. Sidewalk width = streetscape.
 - 319-huntington r1 (8 calls, 21.4k tris): ACCEPTED — NO shops (residential half-basement + stoop); 5 storeys buff brick on cream rusticated base, 4 canted bays w/ 331 cornice matched to 327, iron balconies, '319' fanlight, 7-step stoop; W court floored by 327, E court gravel. Aerial compare was oblique -> verify courts in integration. POI moves: Boston Shawarma -> sb-huntington-303-315 (313-315 one-storey front); Mamacitas/Wings in 327 basement.

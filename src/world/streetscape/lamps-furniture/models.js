@@ -411,3 +411,105 @@ export function utilityBoxFar() {
   m.boxB(0.9, 1.5, 0.5, 0x6f7a6c, { y: -0.12 });
   return m.geometry();
 }
+
+// ------------------------------------------------------------------ NEU campus-map point props (2026-12-18)
+/** 3D wave rack segment (galvanised serpentine, ~9 spaces, 2.4 m along local x) */
+export const WAVE_LEN = 2.4;
+export function waveRack(far = false) {
+  const m = new Mesher();
+  if (far) { m.boxB(WAVE_LEN, 0.9, 0.06, GALV, { y: -0.15 }); return m.geometry(); }
+  const n = 5;
+  for (let i = 0; i < n; i++) {
+    const x = -WAVE_LEN / 2 + 0.24 + i * ((WAVE_LEN - 0.48) / (n - 1));
+    m.torus(0.24, 0.024, Math.PI, GALV, { x, y: 0.63, rz: i % 2 ? Math.PI : 0, ...(i % 2 ? { y: 0.17 } : {}) }, 4, 8);
+    m.cyl(0.024, 0.024, 0.8, GALV, { x: x - 0.24, y: -0.15 }, 4, true);
+  }
+  m.cyl(0.024, 0.024, 0.8, GALV, { x: WAVE_LEN / 2 - 0.0, y: -0.15 }, 4, true);
+  return m.geometry();
+}
+/** grid / comb rack (low galvanised frame with vertical bars), 2.4 m */
+export function gridRack(far = false) {
+  const m = new Mesher();
+  if (far) { m.boxB(2.4, 0.5, 0.4, GALV, { y: -0.05 }); return m.geometry(); }
+  for (const z of [-0.2, 0.2]) m.box(2.4, 0.04, 0.04, GALV, { y: 0.05, z });
+  m.box(2.4, 0.04, 0.04, GALV, { y: 0.45 });
+  for (let i = 0; i < 11; i++) m.box(0.025, 0.42, 0.025, GALV, { x: -1.2 + 0.12 + i * 0.216, y: 0.25 });
+  for (const x of [-1.2, 1.2]) m.box(0.04, 0.45, 0.44, GALV, { x, y: 0.25 });
+  return m.geometry();
+}
+/** single U (hoop) for U-rack rows */
+export function uHoop() {
+  const m = new Mesher();
+  m.torus(0.3, 0.025, Math.PI, GALV, { y: 0.62 }, 4, 8);
+  m.cyl(0.025, 0.025, 0.77, GALV, { x: -0.3, y: -0.15 }, 4, true);
+  m.cyl(0.025, 0.025, 0.77, GALV, { x: 0.3, y: -0.15 }, 4, true);
+  return m.geometry();
+}
+export function uHoopFar() {
+  const m = new Mesher();
+  m.boxB(0.65, 0.92, 0.05, GALV, { y: -0.15 });
+  return m.geometry();
+}
+/** blue-light emergency phone tower: slim black column, red-white "EMERGENCY" band, call box, blue beacon on top (~2.9 m) */
+export function phoneTower() {
+  const m = new Mesher();
+  m.boxB(0.42, 0.12, 0.42, 0x9a9c9a, { y: -0.12 });
+  m.boxB(0.3, 2.55, 0.3, 0x1d1f21, { y: 0 });
+  m.box(0.31, 0.32, 0.31, 0xe8e8e8, { y: 2.2 });          // white "EMERGENCY" band
+  m.box(0.312, 0.08, 0.312, 0xc8102e, { y: 2.2 });
+  m.box(0.22, 0.36, 0.04, 0x8a9096, { y: 1.35, z: 0.165 }); // call box face plate
+  m.box(0.08, 0.08, 0.02, 0xd02020, { y: 1.42, z: 0.19 });  // call button
+  m.cyl(0.17, 0.17, 0.05, 0x1d1f21, { y: 2.55 }, 8);
+  m.cyl(0.04, 0.12, 0.05, 0x1d1f21, { y: 2.88 }, 8);
+  return m.geometry();
+}
+export function phoneTowerFar() {
+  const m = new Mesher();
+  m.boxB(0.3, 2.6, 0.3, 0x1d1f21, { y: -0.12 });
+  m.box(0.31, 0.3, 0.31, 0xe8e8e8, { y: 2.2 });
+  return m.geometry();
+}
+export const BLUE_LIGHT = 0x2a6dff;
+export function phoneTowerGlow() {
+  const m = new Mesher();
+  m.cyl(0.12, 0.12, 0.28, BLUE_LIGHT, { y: 2.6 }, 8);
+  return m.geometry();
+}
+export function phoneTowerGlowFar() {
+  const m = new Mesher();
+  m.boxB(0.24, 0.3, 0.24, BLUE_LIGHT, { y: 2.6 });
+  return m.geometry();
+}
+/** wall-mounted emergency phone: call box on the wall with a blue lamp above; back of the box at local z = 0 */
+export function phoneWall() {
+  const m = new Mesher();
+  m.boxB(0.3, 0.5, 0.12, 0xd8d8d0, { y: 1.15, z: 0.06 });
+  m.box(0.2, 0.3, 0.02, 0x8a9096, { y: 1.42, z: 0.13 });
+  m.box(0.08, 0.08, 0.02, 0xd02020, { y: 1.3, z: 0.14 });
+  return m.geometry();
+}
+export function phoneWallGlow() {
+  const m = new Mesher();
+  m.cyl(0.08, 0.08, 0.16, BLUE_LIGHT, { y: 1.72, z: 0.08 }, 8);
+  return m.geometry();
+}
+/** bike repair station (Dero Fixit style): stand with hanger arms, tethered tools, pump beside */
+export function repairStation() {
+  const m = new Mesher();
+  m.boxB(0.5, 0.1, 0.35, 0x9a9c9a, { y: -0.12, x: 0.15 });
+  m.boxB(0.12, 1.25, 0.16, 0x2f6d3a, { y: -0.05 });
+  m.boxB(0.3, 0.6, 0.06, 0x2f6d3a, { y: 0.75, z: 0.1 });
+  for (const s of [-1, 1]) m.box(0.03, 0.03, 0.32, 0x8d9296, { x: s * 0.07, y: 1.25, z: 0.16 });
+  for (let i = 0; i < 4; i++) m.box(0.015, 0.25, 0.015, 0x888888, { x: -0.1 + i * 0.065, y: 0.55, z: 0.14 });
+  m.cyl(0.05, 0.05, 0.85, 0x2f6d3a, { x: 0.38, y: -0.05 }, 6);
+  m.box(0.12, 0.12, 0.05, 0xcccccc, { x: 0.38, y: 0.75, z: 0.04 });
+  return m.geometry();
+}
+/** Boston curbside compost bin (Project Oscar style): green bin with white lid, ~1.25 m */
+export function compostBin() {
+  const m = new Mesher();
+  m.boxB(0.9, 1.1, 0.8, 0x2e7d32, { y: -0.12 });
+  m.boxB(0.94, 0.12, 0.84, 0xeeeeee, { y: 0.98 });
+  m.box(0.5, 0.25, 0.02, 0xffffff, { y: 0.6, z: 0.41 });
+  return m.geometry();
+}

@@ -35,3 +35,24 @@ Mapillary images: CC-BY-SA 4.0, Mapillary contributors (ids in file names; see r
 ## Notes (hand-written)
 
 _TODO: architect/year/floors/materials, per-facade bay rhythm, windows, bands, entrances, signage, roof equipment, landscape._
+
+### Identification (from Mapillary, 2017-2026)
+Wentworth Institute of Technology residences. Door awnings read "66 LOUIS PRANG / WENTWORTH", "68 LOUIS PRANG / WENTWORTH", "7 VANCOUVER / Wentworth", "9 VANCOUVER / Wentworth".
+
+**w29616550 (BPDA "64 Louis Prang St")** = five attached houses. Frame: u from the Vancouver corner (-603.5,198.9) westwards along Louis Prang, d outward (north).
+| house | u (m) | storeys | brick | front |
+|---|---|---|---|---|
+| H1 corner | 0-6.85 | 3 + raised basement, top 11.0 | #8e5646, white painted base to 2.45 m | half-canted corner bay (chamfer 0→1.45, front 1.45-3.95, 1 window each), arched door u 5.65 |
+| H2 | 6.85-13.7 | 3 | maroon paint #7b3a3c, white base | arched door 8.05 (paired with H1), canted bay 9.1-13.7 (front 2.5 m) |
+| H3 | 13.7-20.05 | 3 | #91583f | door 15.0, canted bay 16.35-20.05 |
+| H4 "66" | 20.05-26.6 | 3 | #9c5a46 | canted bay 20.05-23.75, arched door 25.3 |
+| H5 "68" | 26.6-33.66 | 4 + basement, top 14.3 + parapet 0.35 (BPDA 14.5-15) | dark brown #6c4c43, tan keystones | arched door 27.95, canted bay with corner chamfer to the alley |
+Floors H1-H4: basement 0-1.0 (granite), F1 sill 1.75 / head 3.9, F2 5.1 / 7.25, F3 8.5 / 10.1, cream frieze 10.25-10.5, dark bracketed cornice 10.6-11.25. Segmental heads with cream keystone and dotted blocks on F1-F2 (photo crop of 935261423709948).
+H1 Vancouver face 16.7 m (rectified from 1454701486127861, `rect_h1_vancouver.jpg`): 5 bays at 2.12 m from the south end, blank north 7 m; white base; wooden rear porches on the south wall.
+H5 alley side 18.4 m: 7 bays, white base with arched basement windows, fire escape over the two southern bays. BPDA bulkhead 16.5 m.
+
+**w29947325, 7 Vancouver (BPDA 12.5-13 m, max 14.4)**: 7.1 m front, 2 bays (window bay x 1.9 from the south end, entrance bay 5.05). Rusticated limestone storey to 4.4 m, grey painted basement, stone pilasters + entablature, balconette, round brick arches over the tall 2nd-floor windows, frieze, heavy dark cornice with modillions at 12.0-12.85. North side has 5 bays, south side 4 bays.
+
+**w29650869 (dormitory, no BPDA model; height from photos, about 11 m)**: frame u from the south end (-636.5,266.4) north along Vancouver, d outward (east). Layout checked by projecting u ticks into 1292159006389997 / 1420094563614617: S1 flat 0-4.0 (door 2.2, red arched surround, 1-storey storefront 3.2-7.6 projecting 2.6 m), bows 4.0-8.15 and 8.15-12.3, flat pair 12.3-19.6 (doors 14.85 red / 17.05 dark, shared stoop), bows 19.6-23.8 and 23.8-28.0, flat pair 28.0-35.9 (doors 30.9 red / 33.0 white, stoop, fire-escape balconies), N1 bow 35.9-39.8 (white painted basement). Bows: sag 1.1 m, 3 windows per floor. Brick #a4705a, painted lintels/sills #e3d9c2, white sash windows, corbelled brick cornice + dentils + dark cap at 10.0-11.0, light membrane roofs (BPDA ortho).
+
+Compares: compare-louis-prang-front.png, compare-vancouver-corner.png, compare-vancouver-row.png, compare-7-vancouver.png, compare-aerial.png; night.png. Budget: 7 draws / 35.0k tris.

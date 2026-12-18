@@ -52,7 +52,7 @@ Local frame: s = metres along the OSM front line from the Louis Prang corner A0=
 
 | block | s range | height (BPDA) | facade (Evans Way) |
 |---|---|---|---|
-| N "Evans Way" hall | 0–31.8 (+NE wing to b 18.2) | 18.6 (rear wing part 13.3); elevator tower 23.7 at s 25.8–31 b 2.3–8.4; bulkhead 21.6 | red brick, banded base storey (0–3.4) + 2 stone belt courses (3.4, 6.4), 6 storeys, 1/1 windows singles + pairs; arched stone entrance s 24.6 |
+| N "Evans Way" hall | 0–31.8 (+NE wing to b 18.2) | 18.6 incl. NE wing (BPDA says 13.3 for the wing's rear part, but Mapillary f3_1/f6_1 show it full height with a set-back top storey, modelled at s 1–11.5, b 6.9–14.2, 21.6 m); elevator tower 23.7 at s 25.8–31 b 2.3–8.4 | red brick, banded base storey (0–3.4) + 2 stone belt courses (3.4, 6.4), 6 storeys, 1/1 windows singles + pairs; arched stone entrance s 24.6 |
 | M bay-front apartments | 31.8–63.5 (+rear wing to b 24.5, s 31.8–60.8) | 18.8; barrel skylight 21.0 | orange-red brick, cream cast-stone lintels/sills, white painted basement (0–2.4), 7 levels (basement + 6), 4 canted bays (s 35.5, 45.5, 50.3, 60.3), 2 pedimented entrances (s 40.5, 55.3), F1 entablature, modest cornice |
 | A | 63.5–100.5 | 17.0–17.3 | buff brick; rusticated limestone raised ground floor (0–5.0); central 2-column porch (s 82.7) with balcony; pedimented doors s 70.5 / 94.9; 3 upper floors, pairs flanking the centre; frieze + modillion cornice |
 | B | 100.5–143.1 (+rear wings) | 15.8 (wing s126–139: 15.0) | buff brick; tall ground floor + 3 floors, 18 columns (~2.3 m), stone belt 4.6, cornice 14.3; doors s 111.7 / 135.0 with arched stair windows above |
@@ -72,3 +72,5 @@ buff ~#aa9e88, dark common brick #68403a, stone/paint #c4beb0.
 
 Open: M bays are bowed/curved in places in reality (modelled as canted 3-sided bays); exact window counts on rear faces
 are generic (not visible from public ways except the Huntington end).
+
+Compares: compare-f7-*.png (Evans Way: overview, N, M, A, B), compare-f6-louis-prang, compare-f9-sw-end, compare-f12-huntington, compare-aerial.png, night.png, overview-game.png.

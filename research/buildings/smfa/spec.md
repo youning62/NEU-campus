@@ -51,7 +51,7 @@ a along Museum Rd toward the MFA garage (0.850, 0.527), d toward Louis Prang St 
 - The NW pavilion's 20 m face (facade 6) is the Fenway front: red door, arched windows, frieze. The MFA garage (not this module) is ~9 m east of facade 4; its brick stair tower with the slate pyramid is NOT part of the SMFA.
 
 ### Heights (BPDA, m above grade)
-NW pavilion attic 13.3, copper hip ridge 15.3 · SE pavilion attic 14.3, ridge 17.3 (BPDA 16–19) · arcade parapet 10.65, arcade roof 9.6 with skylights ·
+NW pavilion attic 13.3, copper hip ridge 15.3 · SE pavilion attic 14.3, ridge 17.3 (BPDA 16–19) · arcade parapet 11.5 (raised from BPDA 9.6–10 after the Museum Rd photo compare), arcade roof 10.2 with skylights ·
 studio block behind the arcade 13.2 (+ units to 16.8, two silver stacks to ~21) · connector walls 6.0, copper gable ridge 14.0 · Louis Prang wing 13.0,
 roof terrace 11.8, studio copper gable ridge 17.0 (a 5.5).
 

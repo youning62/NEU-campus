@@ -2356,3 +2356,6 @@
   (research/raw/neu_arcgis/). Basemap (Esri Community Map) not used.
 - City of Boston, Analyze Boston (data.boston.gov), ODC PDDL: "Streetlight Locations" -> research/streets/boston_open/streetlights.json,
   "Traffic Signals" -> research/streets/boston_open/traffic_signals.json (clipped to the map extent, converted to game coords).
+- Wikimedia Commons "File:Boston - buildings 48.JPG" (User:Piotrus, 2008) — CC BY-SA 2.5 — https://commons.wikimedia.org/wiki/File:Boston_-_buildings_48.JPG — reference only for nec-gainsborough-33 (Huntington face of the low block)
+- Wikimedia Commons "File:NEC's Student Life and Performance Center (SLPC), 2017.jpg" (Andrew Hurlbut/New England Conservatory) — CC BY-SA 4.0 — reference only (context) for nec-gainsborough-33
+- louis-prang-row (src/world/b/fenway/louis-prang-row.js): Mapillary contributors, CC-BY-SA 4.0, images 2320198828831481, 1632866527810301, 935261423709948, 780256772630806, 1512254814102105, 1136361479140893, 1824670428843669, 1174478531803985, 461251091624929, 1667772294812756, 1420094563614617, 1454701486127861, 1041450871688481, 1870630054084997, 2119359175385155, 1292159006389997, 1737391861436766, 1022308684221127, 28862203253476476 (used as modelling references only, not embedded). BPDA 3D massing + 2023 ortho (PDDL). Esri World Imagery reference only.

@@ -2,7 +2,8 @@
 // light court, over a continuous one-storey shop front projecting ~2 m onto the sidewalk — round-2 1:1 module.
 // Spec: research/buildings/313-315-huntington/spec.md. Massing: BPDA BOS-0E3V2-DPLAX-2TIH0 (shop strip + court floor 5.0,
 // main roof 19 m in BPDA; parapet set to 18.2 from photo proportions so it meets 319's 18.0/18.35 at the party wall).
-// 315 (west): one broad swell bow, 3 windows/floor. 313 (east): two round towers + flat middle, 6 windows/floor.
+// 315 (west): one broad swell bow, 3 windows/floor. 313 (east): WEST half of the 313/311 twin — round bow + flat middle
+// (the twin's east bow is 311, in 309-311's lot); light court at the OSM position.
 // Roofline: corbelled brick frieze + panelled parapet + stone coping (NOT the 327–337 bracketed cornice — photos).
 // Storefront SHELLS only; signs/awnings/POIs belong to shop block sb-huntington-303-315.
 import { M, PAL, Frame, Batch, edgesOf, wallWithOpenings as wallW, windowAt, doorAt, glass, lamp,
@@ -22,12 +23,15 @@ const C = {
   frame: PAL.winFrameWhite, bulk: '#9a948a', iron: PAL.black,
 };
 const A = [119.9, -131.3], BE = [138.9, -141.7];          // front line: 319 party corner -> 309-311 party corner
-const C1 = 6.4, C2 = 9.6, CD = 18.3;                       // light court u range + depth (see spec: shifted 1.7 m W of OSM)
+const C1 = 8.14, C2 = 12.26;                               // light court mouth u range = OSM vertices (127.1,-135.1)/(130.6,-137.3) snapped to the front line
+const CB1 = [118.5, -151.4], CB2 = [122.2, -153.4];      // OSM court back corners
 const EXT = 2.0, SHOP = 4.85;                              // shop extension depth / top
-const SILLS = [5.6, 8.7, 11.8, 14.9], WW = 0.85, WH = 1.5;
+const SILLS = [5.5, 8.6, 11.7, 14.75], WW = 0.85, WH = 1.65;   // = 311 (twin half in 309-311): heads 16.4
 const COR = 16.6, PAR = 17.3, TOP = 18.0, COP = 18.2, DECK = 17.95;
-const BOWS = [[0.3, 6.1, 0.9, 7, [1, 3, 5]], [9.75, 13.55, 1.0, 6, [1, 4]], [17.85, 21.55, 1.0, 6, [1, 4]]];   // u0,u1,sagitta,facets,window facets
-const FLAT_WIN = [14.75, 16.65];
+// u0,u1,sagitta,facets,window facets. 315: one broad swell bow. 313: WEST bow of the 313/311 twin (its east bow is in
+// 309-311's lot) + flat middle continuing into 311.
+const BOWS = [[0.35, 7.75, 0.9, 7, [1, 3, 5]], [12.41, 16.21, 1.0, 6, [1, 4]]];
+const FLAT_WIN = [17.95, 20.45];
 const acAt = (k, y) => ((k * 7 + Math.round(y * 3)) % 4) === 0;
 
 // arc (swell bow) in frame coords from u0 to u1 with sagitta s, n facets -> [[u,w]...]
@@ -72,10 +76,10 @@ export async function build(ctx) {
   const B = new Batch();
   const F = new Frame(A, BE), L = F.len;
   const poly = [F.xz(C2), BE, [125.2, -166.0], [106.5, -156.8], [107.3, -155.4], [110.6, -149.0], [115.7, -139.4], A,
-    F.xz(C1), F.xz(C1, -CD), F.xz(C2, -CD)];
+    F.xz(C1), CB1, CB2];
 
   // ------------------------------------------------------------------ upper front (two houses)
-  const fronts = [[0, C1, [BOWS[0]], []], [C2, L, [BOWS[1], BOWS[2]], FLAT_WIN]];
+  const fronts = [[0, C1, [BOWS[0]], []], [C2, L, [BOWS[1]], FLAT_WIN]];
   let kSeed = 0;
   for (const [u0, u1, bows, flatWins] of fronts) {
     const line = [[u0, 0]];                       // frame polyline (u,w) of this house front for the roofline strips
@@ -173,7 +177,7 @@ export async function build(ctx) {
   // ------------------------------------------------------------------ court, party walls, rear
   const E = edgesOf(poly);
   const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.3;
-  const court = [F.xz(C1), F.xz(C1, -CD), F.xz(C2, -CD), F.xz(C2)];
+  const court = [F.xz(C1), CB1, CB2, F.xz(C2)];
   const partyStarts = [BE, [106.5, -156.8], [107.3, -155.4], [110.6, -149.0], [115.7, -139.4]];
   const rearA = [125.2, -166.0];
   for (const Fe of E) {
@@ -235,7 +239,7 @@ export async function build(ctx) {
     roofBox(B, x, z, DECK + 3.0, 3.2, 3.6, 0.15, { rot, mat: M.metal, color: '#5d5f60' });
     roofBox(B, x, z, DECK + 3.15, 2.2, 3.0, 0.45, { rot, mat: M.metal, color: '#5d5f60' });
   }
-  for (const [u, w] of [[3.5, -6], [15.5, -6], [12.0, -12], [18.5, -14]]) { const [x, z] = F.xz(u, w); roofBox(B, x, z, DECK, 0.9, 0.9, 0.8, { rot, color: '#8f8b84' }); }
+  for (const [u, w] of [[3.5, -6], [15.5, -6], [15.0, -12], [18.5, -14]]) { const [x, z] = F.xz(u, w); roofBox(B, x, z, DECK, 0.9, 0.9, 0.8, { rot, color: '#8f8b84' }); }
 
   collide(ctx, poly, COP);
   for (const bw of BOWS) collide(ctx, arc(bw[0], bw[1], bw[2], bw[3]).map(([a, w]) => F.xz(a, w)), COP, 4.85);

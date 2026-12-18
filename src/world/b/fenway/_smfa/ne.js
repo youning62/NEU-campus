@@ -12,7 +12,7 @@ import { AT } from './mats.js';
 
 const BR = 'smfaBrick', ST = 'smfaStone', CR = 'smfaCream', GL = 'smfaGlass', CU = 'smfaCopper', RF = 'smfaRoof', DK = 'dark', SG = 'smfaSign';
 
-export const NE = { a0: 0, a1: 58.47, d1: 19.8, pw: 9, proj: 0.35, arcTop: 10.65, arcRoof: 9.6, arcBack: 9.5, rearTop: 13.2, nArch: 13 };
+export const NE = { a0: 0, a1: 58.47, d1: 19.8, pw: 9, proj: 0.35, arcTop: 11.5, arcRoof: 10.2, arcBack: 9.5, rearTop: 13.2, nArch: 13 };
 const Y = { base: 0.85, belt0: 5.0, belt1: 5.35, frz0: 10.85, cor0: 11.2, cor1: 11.75 };
 
 /** decorated openings on a face; returns holes for the brick wall and draws the trim */

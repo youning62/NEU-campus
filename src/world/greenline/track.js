@@ -124,6 +124,12 @@ export function analyseNetwork(ctx) {
   return net;
 }
 
+/** sleeper bed: sweep with ballast shoulders, UV u = along (m), v = across (m); texture T.trackbed. y = tie top. */
+export function trackbed(pts, y, yFn = null, lift = 0) {
+  const t = y + lift, b = y - 0.08 + lift;
+  return sweep(pts, [[1.65, b], [1.3, t], [-1.3, t], [-1.65, b]], { yFn });
+}
+
 /** split polyline into runs where pred(x,z) is false (returns arrays of points) */
 function runsOutside(pts, pred, step = 0.75) {
   const P = new Path(pts), runs = [];
@@ -153,15 +159,16 @@ export function buildTracks(G, net) {
   for (const r of net.surface) {
     const isMain = r.name === 'Green Line (E)' || r.service === 'siding';
     const pts = resample(r.p, 2);
-    // ------------- reservation slab (granite curbs + grass top), interrupted at crossings and the ramp
+    // ------------- reservation slab (ballast top + plain curb faces), interrupted at crossings and the ramp.
+    // The road-side edge treatment (concrete wall + guard rail / low curb / grass verge + picket fence) is added by
+    // buildEdges() once the platforms are known (greenline/edges.js).
     if (isMain) {
       const runs = runsOutside(pts, (x, z) => net.inCrossing(x, z) || inRamp(x, z));
       for (const run of runs) {
         B.add('curb', sweep(run, [[2.65, 0], [2.65, RT]]));
         B.add('curb', sweep(run, [[-2.65, RT], [-2.65, 0]]));
-        B.add('grass', strip(run, 2.65, -2.65, RT));
-        // ballast shoulder
-        B.add('ballast', worldUVs(sweep(run, [[1.65, RT], [1.35, RT + 0.05], [-1.35, RT + 0.05], [-1.65, RT]])));
+        B.add('ballast', strip(run, 2.65, -2.65, RT));
+        G.resRuns.push(run);
       }
       // concrete crossing panels
       const P = new Path(pts);
@@ -174,24 +181,13 @@ export function buildTracks(G, net) {
         s = e;
       }
     }
-    // ------------- rails + ties following dips / ramp
-    const yAt = (s, i, pp) => net.railY(pp[i][0], pp[i][1]) - RAIL;
+    // ------------- rails + textured sleeper bed following dips / ramp (sleepers are painted: was 120k tris of boxes)
+    const p4 = resample(r.p, 4);
+    const yFn = (s, i) => net.railY(p4[i][0], p4[i][1]) - RAIL;
     for (const side of [-0.7175, 0.7175]) {
-      const rp = pts;
-      const yFn = (s, i) => yAt(s, i, rp);
-      B.add('rail', sweep(rp, [[side + 0.04, RAIL - 0.13], [side + 0.04, RAIL], [side - 0.04, RAIL], [side - 0.04, RAIL - 0.13]], { yFn }));
+      B.add('rail', sweep(p4, [[side + 0.04, RAIL - 0.13], [side + 0.04, RAIL], [side - 0.035, RAIL], [side - 0.035, RAIL - 0.13]], { yFn }));
     }
-    const P = new Path(pts);
-    for (let s = 0.3; s < P.length; s += 0.68) {
-      const a = P.at(s);
-      if (net.inCrossing(a.x, a.z)) continue;
-      const y = net.railY(a.x, a.z) - 0.13 - 0.04;
-      const g = new THREE.BoxGeometry(0.24, 0.08, 2.5);
-      g.rotateY(yawOf(a.dx, a.dz));
-      g.translate(a.x, y, a.z);
-      // pitch along ramp: skip (small)
-      B.add('ties', g);
-    }
+    B.add('trackbed', trackbed(p4, RAIL - 0.12, yFn, isMain ? 0 : 0.006));
     if (inRamp(pts[pts.length - 1][0], pts[pts.length - 1][1])) tunnelPts.push(pts);
   }
 

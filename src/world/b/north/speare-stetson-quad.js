@@ -278,7 +278,7 @@ export async function build(ctx) {
   fill(B, M.roof, ASPH_SW, swN, 0.15); sides(B, M.roof, ASPH_SW, swN, 0, 0.15);
   curb(B, UL([[-1.5, 19.0], [21.5, 19.1], [23.4, 19.6], [24.5, 21.3]]), { y0: 0, h: 0.16, t: 0.2 });
   const swNE = UL([[30.4, 21.4], [31.6, 19.8], [40, 19.5], [55.5, 19.25], [55.5, 22.0], [31.0, 22.0]]);
-  fill(B, M.brick, BRICK, swNE, 0.15); sides(B, M.brick, BRICK, swNE, 0, 0.15);
+  fill(B, M.roof, ASPH_SW, swNE, 0.15); sides(B, M.roof, ASPH_SW, swNE, 0, 0.15);   // asphalt pad (c_east)
   curb(B, UL([[30.4, 21.4], [31.6, 19.8], [40, 19.5], [55.5, 19.25]]), { y0: 0, h: 0.16, t: 0.2 });
   // brick plaza at the east path end with two granite block benches (e2_ne)
   const pzE = UL([[55.5, 19.25], [60, 19.2], [61.0, 19.15], [61.2, 24.5], [55.5, 24.5]]);

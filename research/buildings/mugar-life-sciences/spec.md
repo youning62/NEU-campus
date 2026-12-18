@@ -40,3 +40,50 @@ Mapillary images: CC-BY-SA 4.0, Mapillary contributors (ids in file names; see r
 ## Notes (hand-written)
 
 _TODO: architect/year/floors/materials, per-facade bay rhythm, windows, bands, entrances, signage, roof equipment, landscape._
+
+### Round-2 measured spec (building agent, 2026-12-18)
+
+**References actually showing Mugar** (all Mapillary 2019-12-08, perspective, from the Forsyth St service lane east of the
+building; CC-BY-SA 4.0). The relaxed fetch (`--no-los --max-dist 140 --max-oblique 80 --since 2014 --per 4 --keep-old`)
+returned 32 images; the 2026-11 panoramas from Huntington Ave (f4–f9, f11 files, f6_0_29107360478921067) show the YMCA,
+Dodge Hall and East Village — Mugar is hidden behind them. The file prefixes of the 2019 images are the fetcher's facade
+guesses; what each really shows:
+| image | really shows |
+|---|---|
+| 770402320513456 (`f3_0_770…`) | **near-frontal** view of the north end of the NE face (f3) + oblique north face (f4); Cullinane on the left, East Village right. Used to measure strip/pier widths and heights. |
+| 3930253160384717 (`f6_0_3930…`) | f3 north corner, close: strips, louvres, stone band, basement windows, corner pier; f4 receding |
+| 1217269238691616 (`f7_0_…`) | f3 north corner + f4 face (narrow strips, service door near the courtyard end) |
+| 470993570675797 (`f1_0_…`) | whole f3 face from its north end looking south (strip count ≈ 12) |
+| 301354304901571 (`f3_0_3013…`) | middle/north of f3, sunlit: colours, louvre pattern, ground-floor windows, brown panels, railing |
+| 742586306424112 (robinson-hall/mapillary/`f1_0_…`) | south end of f3: last strips, south corner, ground-floor door + plaque, at-grade windows |
+Commons: `Category:Northeastern University` and `Category:Buildings of Northeastern University` (all subcategories and files
+listed) contain **no Mugar photo** (same finding as robinson-hall's exhaustive search). Aerials: BPDA 2023 ortho, Esri (ref only).
+
+**Massing (BPDA BOS-3JEA2-ZMSRP-M6ZAF, LOD 1.5).** U plan open to the NNW (courtyard with trees between the NE and NW wings).
+Roof tops: NE wing 18.8, NW wing north 18.3, south bar 19.2–19.8 → modelled as one mass, coping **19.3 m** (photo: 2.0 m
+of brick above the strip heads). Rooftop boxes > 20.4 m taken from the BPDA top faces (penthouse/mech blocks 20.9–23.2 m,
+the 22.5 m long block on the NW wing, 21.8 m block on the NE wing, 23.2 m units on the south bar). Photo (770402320513456):
+two tall silver exhaust stacks and a dark mech box behind the north end, pipe guard rail along the roof edge, light mast.
+A 7.5 m BPDA sliver on the south face at x ≈ 179–185 → entrance canopy/portal (unverified).
+
+**Wall system (measured on 770402320513456, near-frontal, scale from the 19.5 m corner height ≈ 50 px/m in the 1.6× crop).**
+- Brick: light buff-grey, running bond. Sunlit samples #c9bcae / #d1c2b5 (warm low sun), shade #a49e99 → **#c4bbaf**,
+  mortar #d6d0c6 (slightly lighter than Robinson's #cfc4aa; same family, Mugar reads greyer in every photo).
+- Continuous **cast-stone band** at the strip sills, ≈0.25 m, weathered tan, sample (shade) #817768 → sunlit **#b3a891**.
+- **Vertical window strips** ("continuous strips" in the brief = confirmed): recessed ≈0.18 m, dark brown steel frames
+  (#403d3a), **2 lights wide**, ≈21–22 pane rows of ≈0.69 m from the band (≈2.4 m above the sunken north grade, ≈3.6 m
+  at the south end; modelled 2.9 m) to 2.0 m below the coping (17.3 m). Some rows are dark-brown **louvre panels**
+  (lab exhausts), recurring every ≈6 rows (≈4.1 m = lab floor height); top louvres often 2 rows high. Window AC units
+  (not modelled).
+- NE face f3 (45.1 m, photo): **12 wide strips**, strip 2.22 m, pier 1.23 m (pitch 3.45), corner piers 2.46 m
+  (measured strip 2.26 / pier 1.27 / corner 2.46).
+- N face f4 (21.4 m, photo, oblique): **6 narrow strips** ≈1.2 m (1 light wide) at ≈3.0 m pitch; dark service door near
+  the courtyard end.
+- Ground storey (below the band): brown-framed 2-light windows under the strips (≈1.6 × 1.5 m; at the north end they sit
+  in basement wells), some bays with flush brown metal panels, small grey louvre grilles just under the band, granite /
+  concrete plinth. Door with sidelight + small dark plaque under the 2nd strip from the south end of f3 (text unreadable).
+- Coping: dark grey metal coping/fascia ≈0.3 m (#41484d sample).
+
+**Facades without photos (inferred, UNVERIFIED):** f0 (S, 40 m, Science Quad), f9 (W, 42 m, Blackman service yard),
+courtyard faces f5/f6/f7, short ends f1/f2/f8/f10/f11. Modelled with the same strip system: long faces = wide strips at
+3.45 m pitch centred with ≥2 m corner piers; ends < 13 m = narrow strips. Entrance portal on f0 at the BPDA 7.5 m sliver.

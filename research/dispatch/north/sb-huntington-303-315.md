@@ -56,3 +56,12 @@ Positions are u along the front, from the west end of the 313-315 strip:
 - "313" door, u 8.75–9.75: keep it clear
 - Shop B, u 9.95–21.45: Poké Station
 The exact frame is in research/buildings/313-315-huntington/spec.md. Put signs on the existing band. Do not cut new openings.
+
+## Update from huntington-gainsborough-corner (accepted)
+The corner is one Victorian Gothic block. Its turret is at the WEST end beside 303-307, with Sal's in the one-storey
+infill between them. Storefront shell positions and tenant coordinates are in
+research/buildings/huntington-gainsborough-corner/spec.md. Use them; do not cut new openings.
+- Huntington Wine & Spirits (#301, inside the corner block) and Sal's Barber Shop (infill) are claimed by
+  sb-huntington-303-315.
+- Symphony Market and the Gainsborough-side shops are claimed by sb-gainsborough-corner.
+Do not claim the same POI from both blocks.

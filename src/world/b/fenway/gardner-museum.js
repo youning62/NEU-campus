@@ -349,8 +349,6 @@ export async function build(ctx) {
       for (let u = 0; u <= E.L + 0.01; u += 1.7) { const y = E === GH.n ? yhi + (ylo - yhi) * (u / E.L) : ylo + (yhi - ylo) * (u / E.L); B.boxE('white', E, u - 0.04, u + 0.04, 0, y, 0, 0.06, { bottom: false }); }
     }
     flat('roof', g.sp + 0.1, g.t0 + 0.1, g.s1 - 0.1, g.t1 - 0.1, 0.06);
-    // planting beds inside (read through the glass)
-    for (let t = g.t0 + 2; t < g.t1 - 1; t += 2.6) { const [x, z] = W(g.sp + 2.5 + (R() * 3), t); B.cyl('gCopper', x, z, 0, 0.9 + R() * 0.9, 0.7 + R() * 0.3, 0.35, 8, true); }
   }
 
   K.flush(B, 'gardner-museum', { maxDraws: 12, maxTris: 100000 });

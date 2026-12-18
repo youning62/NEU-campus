@@ -1,0 +1,22 @@
+{
+  "building": "w29617064",
+  "note": "Measured from Mapillary 2026-11 panoramas + 2017-2021 photos + Commons 2008. Heights in m above road (y=0). a = left end seen from outside (OSM facade order, see mapillary/mapillary.json facade list of the 2nd run).",
+  "materials": {"brick": "#c6b494 (sunlit sample #d4bf91)", "precast": "#d8cfb6 (sunlit #efe5ba)", "grey_panel": "#c4c1b4", "granite_piers": "#857770", "aluminium": "#c8cbc7", "coping": "#b9bbb7"},
+  "slab": {
+    "storeys": 8, "ground_h": 4.2, "floor_h": 2.9, "ribbon_floors": 7, "roof": 24.5, "parapet": 25.2, "nw_core_top": 27.8, "nw_core_len": 4.2,
+    "gainsborough_facade_7": {"length": 39.62, "core": [0, 4.2], "nw_pier": [4.2, 5.4], "ribbon": [5.4, 38.42], "se_pier": [38.42, 39.62],
+      "window": {"type": "ribbon", "module_w": 1.19, "glass_recess": 0.55, "band_h": 0.35, "band_proj": 0.12, "frame": "#d4d8d3", "lower_pane": "blue, 27%"},
+      "ground": {"wall": "brick, recessed 0.3", "bistro_glazing": [5.8, 14.6], "windows": [[17.0, 18.4], [21.4, 22.8], [25.8, 27.2], [30.2, 31.6]], "service_door": [33.6, 35.2]}},
+    "se_end_facade_0": {"length": 15.22, "precast_return": [0, 3.3], "brick_pier_full_height": [3.3, 8.6], "grey_panel": [8.6, 15.22], "ground_window_band_y": [2.5, 3.9], "band_y": [4.4, 4.75]},
+    "nw_end_facade_6": {"notch_lobby_glazing_y": [0.15, 7.2], "window_stack": "above the connector, at the joint"},
+    "rear_facade_1": "no imagery; ribbon assumed"
+  },
+  "low_block": {
+    "storeys": 2, "ground_h": 4.0, "coping_top": 11.6,
+    "huntington_facade_2": {"length": 16.06, "ground_wall": [0, 10.6], "corner_recess": [10.6, 16.06], "granite_pier": [14.5, 15.1], "banner_2026": {"u": [1.6, 13.2], "y": [5.1, 10.3], "text": "New England Conservatory / the future of music. made here."}},
+    "gainsborough_facade_3": {"length": 15.35, "upper": "blank brick", "ground": "recessed 2.8 m, granite piers at u 5.6, 10.6, 14.7, glazing + library doors"},
+    "notch_facade_4": {"length": 8.99, "window_grid": {"cols": 5, "rows": 4, "u": [0.9, 8.09], "y": [4.6, 11.0]}},
+    "screen_wall": {"h": 3.0, "gate_u": [2.2, 5.2]}
+  },
+  "site": {"scroll_sculpture": "stone pedestal 1.3x1.0x1.1 + ~4 m steel scroll, in front of facade 0 at u 3.4, 2 m out"}
+}

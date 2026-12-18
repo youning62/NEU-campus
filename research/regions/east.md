@@ -25,7 +25,7 @@ Status legend: `brief` = brief written, `queued` = sent to main, `running`, `rev
 | 5 | `nec-slpc` | building | `src/world/b/east/nec-slpc.js` | w818553218, w29870891 | BOS-8UAMS-10E6L-50H7T, BOS-GIZC8-X4G7X-Q151C | brief | |
 | 6 | `huntington-avenue-theatre` | building | `src/world/b/east/huntington-avenue-theatre.js` | w181035324, w181035325 | BOS-9RAC9-G86RH-OPXNE | DONE | |
 | 7 | `huntington-270-280` | building | `src/world/b/east/huntington-270-280.js` | w29650810 | BOS-IDM03-DZM1P-74XMW, BOS-V8FPV-7UK12-DFA55 | running | |
-| 8 | `the-lyra` | building | `src/world/b/east/the-lyra.js` | w1390810270, w181035326 | BOS-B2VAJ-0TN5C-PRK2A, BOS-QM5JA-P2R60-VVOG7 | running | |
+| 8 | `the-lyra` | building | `src/world/b/east/the-lyra.js` | w1390810270, w181035326 | BOS-B2VAJ-0TN5C-PRK2A, BOS-QM5JA-P2R60-VVOG7 | DONE | |
 | 9 | `symphony-plaza-west` | building | `src/world/b/east/symphony-plaza-west.js` | w181035322 | BOS-JN1C8-ZUUQQ-OLSTM | running | |
 | 10 | `symphony-plaza-east` | building | `src/world/b/east/symphony-plaza-east.js` | w29719420, w181036055 | BOS-KF7XE-KNW0Z-117WB, BOS-LSZY3-E642P-16VVO | running | |
 | 11 | `east-village` | building | `src/world/b/east/east-village.js` | w485216231, w694623408, w694623409, w694623410, w694623411 | BOS-CWR9H-W8FN1-BJQSM, BOS-WL0TT-K7KFZ-BQVWQ | fix (round 1) | research/buildings/east-village/compare-{stbotolph,entry,tower,aerial}.png |
@@ -109,3 +109,4 @@ gainsborough-garage, matthews-arena-site.
 - 2026-12-17: huntington-270-280 launched.
 - 2026-12-18: restart; no git (main auto-pushes); interiors/UI lanes (src/world/interiors, src/ui) off-limits.
 - ymca r2 ACCEPTED (10/17.9k).
+- the-lyra r2 ACCEPTED (12/8.4k).

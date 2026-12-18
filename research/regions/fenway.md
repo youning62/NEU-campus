@@ -25,10 +25,10 @@ Status legend: brief ready · dispatched · review · done (compare images revie
 ## Priority B — Fenway / Evans Way / Museum Rd
 | # | slug | name | OSM ids | BPDA | h | status |
 |---|------|------|---------|------|---|--------|
-| 11 | mfa-garage | MFA Garage (20 Museum Rd) | w29863834 | BOS-C61Z8-9BNT3-BPZIW | 23.4 | dispatched |
+| 11 | mfa-garage | MFA Garage (20 Museum Rd) | w29863834 | BOS-C61Z8-9BNT3-BPZIW | 23.4 | **done** (r1 accepted; 10 draws / 10.0k; nit: brick slightly red/dark) |
 | 12 | smfa | SMFA at Tufts, 230 The Fenway (+ Van Alan Clark library) | w29650850 | BOS-MLCJS-3WZ0V-XP0M2 | 19.0 | dispatched |
 | 13 | gardner-museum | Isabella Stewart Gardner Museum (palace + Piano wing) | w29650851 | BOS-G4BFZ-…, BOS-IAPA9-…, BOS-1SRE1-…, BOS-5EXLX-… | 26.0 | dispatched |
-| 14 | evans-way-tudbury | MassArt Evans Way / Tudbury residence | w29614453 | BOS-AK5EP-QBLTA-65THE | 23.7 | dispatched |
+| 14 | evans-way-tudbury | MassArt Evans Way / Tudbury residence | w29614453 | BOS-AK5EP-QBLTA-65THE | 23.7 | review → fix #1 sent (brick tone, Huntington-end garden); r1 = 12 draws / 26.4k; owner = Wentworth |
 | 15 | louis-prang-row | 64 Louis Prang St, 7 Vancouver St, dorm w29650869 | w29616550, w29947325, w29650869 | BOS-DC0JW-…, BOS-D9Y8C-… | 14–17 | dispatched |
 
 ## Priority C — Wentworth south of Huntington (Parker / Ward / Ruggles side)
@@ -74,3 +74,5 @@ See `PALETTE` in `src/world/b/fenway/_kit/index.js`.
 - annunciation-cathedral r1 reviewed (style corrected to Cram neoclassical) → minor fix.
 - fens-gatehouses r2 accepted.
 - annunciation-cathedral r2 accepted.
+- mfa-garage r1 accepted.
+- evans-way-tudbury r1 reviewed → fix.

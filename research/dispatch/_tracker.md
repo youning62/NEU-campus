@@ -86,7 +86,7 @@ DONE 17:20Z: greenline/corridor.js skips legacy Ruggles hall+busway canopy when 
 | robinson-hall | core | a76ba5a99615969ea | ACCEPTED (r2, NW/NE unverified) |
 | renaissance-garage | columbus | a5084be3db16ac7c6 | ACCEPTED |
 | ymca | east | a14a42fb5fce02edb | ACCEPTED (r2) |
-| the-lyra | east | a76d36029475e3f2d | r1 minor fix |
+| the-lyra | east | a76d36029475e3f2d | ACCEPTED (r2) |
 | smfa | fenway | a0b8dc52cbcfd0cbd | running |
 | davenport-a | columbus | acdb9edb212480ee9 | running |
 | davenport-b | columbus | a90ba5cfeeff7a75d | ACCEPTED (r2) |
@@ -95,8 +95,8 @@ DONE 17:30Z: streetscape honors ctx.siteKeepOut (park trees, open-campus trees, 
 | 319-huntington | north | a3e204f756868ed70 | ACCEPTED |
 NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | west-village-c | westvillage | aa591a38b7be264b6 | r1 fix (auto-accept) |
-| 313-315-huntington | north | a46a3532b9532c8b9 | ACCEPTED |
-| 309-311-huntington | north | af9e2144dfa9ec4c5 | running |
+| 313-315-huntington | north | a46a3532b9532c8b9 | reopened: bow/court fix (r2) |
+| 309-311-huntington | north | af9e2144dfa9ec4c5 | ACCEPTED |
 | west-village-e | westvillage | a1e18adbb65cc6fa1 | ACCEPTED (r2, auto) |
 | columbus-780 | columbus | a2c157e696c167f69 | ACCEPTED |
 - POLISH later lightview: white floor bands thinner (~0.35 m); SW face of low block brick tone may be lighter/buff in sun.
@@ -111,12 +111,12 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | egan-research-center | core | a40424e76928ce725 | running |
 | huntington-avenue-theatre | east | ab2f1fe518c824708 | ACCEPTED (r2) |
 | renaissance-park | columbus | a3e7aa0d2dc34c09c | running |
-| mfa-garage | fenway | aea9ca2916cb32413 | running |
+| mfa-garage | fenway | aea9ca2916cb32413 | ACCEPTED (nit: brick lighter/less red) |
 | columbus-716 | columbus | a1ea3e1323a63a233 | running |
 | raytheon-amphitheater | core | a77e108894e6c4c35 | ACCEPTED |
 | symphony-plaza-west | east | af79d21b29b5490af | running |
 - POLISH later massart-tree-house: copper hue R:G +10% (more orange-red). Fenway lead: mfa-garage is running (aea9ca2916cb32413).
-| evans-way-tudbury | fenway | ae4a21edf16cbd863 | running |
+| evans-way-tudbury | fenway | ae4a21edf16cbd863 | r1 fix (brick, garden) |
 - core lead changed core _kit glass atlas (mix of reflections/dark interiors/blinds) 2026-12-17; affects all core buildings.
 - POLISH later isec: NE face still reads dark slate in shade vs light warm grey (#a9a6a0-ish) in f7 sun; blue ribbons too saturated (target ~#3c5f8a). f7b compare is a rooftop oblique, not the street pose.
 | west-village-f | westvillage | a38e892db35a62cdc | ACCEPTED |
@@ -124,9 +124,9 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | symphony-plaza-east | east | a140d33464e6b9fbe | running |
 | nec-gainsborough-33 | east | a2b90e889af746798 | running |
 | tremont-west-1013-1055 | columbus | a34b966fcf1fbb2a9 | running |
-| speare-stetson-quad | north | a33c9b3f3a29c08ef | running |
+| speare-stetson-quad | north | a33c9b3f3a29c08ef | ACCEPTED |
 - sb-huntington-303-315 brief note: centre shop at 303-307 is 'sprout' (Nov 2026); Huntington Wine & Spirits is #301 in corner bldg.
-| huntington-gainsborough-corner | north | a60d95e2456754381 | running |
+| huntington-gainsborough-corner | north | a60d95e2456754381 | ACCEPTED |
 | snell-engineering-center | core | a7dd7b01dfc5a8693 | running |
 | louis-prang-row | fenway | a89ec615c37aa5a56 | running |
 | st-cyprians-church | columbus | a29c62388832fa857 | running |
@@ -156,3 +156,6 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | sb-huntington-317-331 | north | af5e6a8e26ba484d8 | ACCEPTED |
 | lake-hall | westvillage | adaff8ce4c5e0181b | running |
 - LATER: sign-only addition on ROTC-335/337 stretch (black '...ngton ... shop' panel + vertical realty sign), per north lead.
+| sb-huntington-303-315 | north | a8b4339be4293d123 | running |
+| gainsborough-50-58 | north | a5d2795ed5e149d1b | running |
+| sb-gainsborough-corner | north | aad9fedcb3b8187ef | running |

@@ -2,7 +2,7 @@
 // Ruggles Station (concourse hall over the tracks + arched glass busway canopy), Mass Ave station headhouse.
 import * as THREE from 'three';
 import { Path, resample, offsetPts, sweep, worldUVs, box, cyl, beam, yawOf } from './common.js';
-import { chain } from './track.js';
+import { chain, trackbed } from './track.js';
 import { signGeom2, tDisc, totem } from './stations.js';
 import { flatGeometry, prism, centroid } from '../../core/util.js';
 
@@ -13,13 +13,7 @@ function trackGeom(B, pts, y, third) {
   for (const side of [-0.7175, 0.7175]) B.add('rail', sweep(pts, [[side + 0.04, y - 0.15], [side + 0.04, y], [side - 0.04, y], [side - 0.04, y - 0.15]]));
   if (third) B.add('ties', sweep(pts, [[-1.45, y - 0.2], [-1.45, y - 0.02], [-1.75, y - 0.02], [-1.75, y - 0.2]]));
   B.add('ballast', worldUVs(sweep(pts, [[1.7, FLOOR], [1.4, y - 0.18], [-1.4, y - 0.18], [-1.7, FLOOR]])));
-  const P = new Path(pts);
-  for (let s = 0.3; s < P.length; s += 0.7) {
-    const a = P.at(s);
-    const g = new THREE.BoxGeometry(0.24, 0.08, 2.5);
-    g.rotateY(yawOf(a.dx, a.dz)); g.translate(a.x, y - 0.19, a.z);
-    B.add('ties', g);
-  }
+  B.add('trackbed', trackbed(pts, y - 0.12));   // painted sleepers (were ~60k tris of boxes)
 }
 
 function pca(points) {

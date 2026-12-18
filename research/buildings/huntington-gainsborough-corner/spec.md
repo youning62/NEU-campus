@@ -78,3 +78,11 @@ Mapillary (CC-BY-SA 4.0): 984148434769728 (frontal Huntington), 2975889342794079
 2669494853479187 (corner), 1676524920529986 (corner, sunlit), 29153178864351092 and 1868124007515304 (Gainsborough),
 1419854493673500 and 1110117195342532 (Sal's / turret), 1736575904707384 (Wine & Spirits "301"), 1464430795016136 (pavilion
 arch close-up). Aerial: BPDA ortho `aerial.jpg`, Esri `aerial_esri.jpg` (reference only). Massing `bpda.png`.
+
+## Notes (hand-written, after modelling)
+- Built: 5 draw calls, 11.1k tris (log `[b/north/huntington-gainsborough-corner]`).
+- Compares: compare-f3-984148434769728, compare-f4-2975889342794079, compare-f5-2669494853479187, compare-f6-29153178864351092,
+  compare-f1-1110117195342532, compare-aerial, night-corner.png.
+- Known deviations: eave 13.5 m from the photos, against BPDA 15.0; the rear and court facades are guessed (never photographed);
+  upper-floor glass uses the shared atlas (some panes show blinds); there are no awnings or signs (shop-block scope);
+  the Gainsborough storefront spans and the tenants of G3/G4 are approximate.

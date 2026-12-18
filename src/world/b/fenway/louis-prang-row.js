@@ -605,7 +605,7 @@ export async function build(ctx) {
       if (e.len < 0.5) continue;
       fac(e.a, e.b, rearSpec(C.REAR, [DT.base, 3.3, 2.9, 2.9], DT.base), 0, DT.top - 0.3);
     }
-    flatPoly(THREE, roofB, DRING, DT.top - 0.28);
+    flatPoly(THREE, plain('#a9a7a1'), DRING, DT.top - 0.28);   // light membrane roofs (BPDA 2023 ortho)
     // chimneys / roof hatches on the house party walls
     const rotD = Math.atan2(DVT[1], DVT[0]);
     for (const u of [4.0, 12.3, 19.6, 28.0, 35.9]) { const p = DV(u, -1.5); roofBox(p[0], p[1], 0.6, 1.2, DT.top - 0.3, 12.2, rotD, C.DORM, 'brick'); }

@@ -184,8 +184,13 @@ export const yawOf = (dx, dz) => Math.atan2(-dz, dx);
 // ---------------------------------------------------------------- batching
 /** Collects geometries per material key and merges them into one mesh each. */
 export class Batch {
-  constructor() { this.groups = new Map(); }
-  add(key, g) { if (!g) return; let a = this.groups.get(key); if (!a) this.groups.set(key, (a = [])); a.push(g); }
+  constructor(remap = null) { this.groups = new Map(); this.remap = remap; }
+  /** remap: {key: [targetKey, hexColour]} -> plain-colour keys are vertex-coloured into one shared material (fewer draws) */
+  add(key, g) {
+    if (!g) return;
+    const rm = this.remap && this.remap[key];
+    if (rm) { g = colored(g, rm[1]); key = rm[0]; }
+    let a = this.groups.get(key); if (!a) this.groups.set(key, (a = [])); a.push(g); }
   flush(parent, mats, { renderOrder = 0 } = {}) {
     const meshes = [];
     for (const [key, list] of this.groups) {
@@ -195,7 +200,7 @@ export class Batch {
         g = g.index ? g.toNonIndexed() : g;
         if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
         if (!g.attributes.normal) g.computeVertexNormals();
-        for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
+        for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(k)) g.deleteAttribute(k);
         return g;
       });
       const merged = geoms.length === 1 ? geoms[0] : mergeGeometries(geoms);
@@ -272,7 +277,17 @@ export function makeTextures() {
       g.fillRect(x * 64 + (y % 2) * 32 + 1.5, y * 16 + 1.5, 61, 13);
     }
   }, { repeat: [0.5, 0.5] });
-  return { ballast, grass, concrete, pavers, tactile, tunnel, brick };
+  // track bed: ballast with sleepers. u = along track (one sleeper pitch 0.68 m), v = across the trackbed profile (3.32 m)
+  const trackbed = canvasTexture(64, 256, (g, w, h) => {
+    const r = R(17);
+    noiseFill(g, w, h, '#77716a', ['#5f5a55', '#8f8a84', '#a19b93', '#6b6560', '#4f4a46', '#958576'], 900, 2.4, r);
+    const y0 = (0.41 / 3.32) * h, y1 = (2.91 / 3.32) * h, tw = (0.24 / 0.68) * w;
+    g.fillStyle = '#3b332c'; g.fillRect(0, y0, tw, y1 - y0);
+    g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(tw, y0, 3, y1 - y0);
+    g.fillStyle = 'rgba(120,105,90,0.35)'; for (let i = 0; i < 40; i++) g.fillRect(r() * tw, y0 + r() * (y1 - y0), 1 + r() * 3, 1);
+    g.fillStyle = '#2a2622'; for (const v of [0.94, 2.38]) g.fillRect(0, (v / 3.32) * h - 3, tw, 6);   // tie plates under the rails
+  }, { repeat: [1 / 0.68, 1 / 3.32] });
+  return { ballast, grass, concrete, pavers, tactile, tunnel, brick, trackbed };
 }
 
 /** MBTA "T" roundel: white disc, black ring, black T. */

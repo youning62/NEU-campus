@@ -86,12 +86,13 @@ export async function build(ctx) {
   const P = (a, b) => [N[0] + u[0] * a + v[0] * b, N[1] + u[1] * a + v[1] * b];
   const rect = (a0, a1, b0, b1) => [P(a0, b0), P(a1, b0), P(a1, b1), P(a0, b1)];
   const ph = K.mass(rect(7, 33, 3, 24), { y0: ROOF, y1: 21.7, wall: red, collide: false });
-  ph.roof({ parapet: 0.3, mat: K.roofMat('#3c3d3e'), coping: { mat: red, h: 0.08, d: 0.04 } });
+  const phRoof = K.roofMat('#3c3d3e');
+  ph.roof({ parapet: 0.3, mat: phRoof, coping: { mat: red, h: 0.08, d: 0.04 } });
   // row of louvers along the penthouse walls (seen on the NW side)
   const iph = ph.edgeNear(...P(20, 3));
   for (let k = 0; k < 7; k++) { const s = 2 + k * 3.6; ph.opening(iph, s, s + 1.3, ROOF + 0.6, ROOF + 1.2, { type: 'louver', depth: 0.06 }); }
-  K.prism(red, rect(33, 35.5, 8, 16), ROOF, 21.7);
-  K.prism(mech, rect(26, 31, 5, 16), 21.4, 24.2);                         // tall mechanical box
+  K.prism(red, rect(33, 35.5, 8, 16), ROOF, 21.7, { topMat: phRoof });
+  K.prism(mech, rect(26, 31, 5, 16), 21.4, 24.2, { topMat: phRoof });                        // tall mechanical box
   for (const b of [7, 13, 21]) K.prism(mech, rect(2.4, 4.8, b - 1.2, b + 1.2), ROOF, ROOF + 1.8);   // rooftop units near N end
   for (const [a, b] of [[12, 8], [17, 8], [12, 19], [17, 19], [22, 19]]) { const p = P(a, b); K.cyl(mech, p[0], p[1], 0.55, 21.7, 0.9, 10); }
 

@@ -73,3 +73,16 @@ Coping set to 18.2 (meets 319's 18.0–18.35 and 309-311's 18.2 at the party wal
 ### Party walls
 The west party wall also faces 319's own small light-court notches (319 floors them with gravel); modelled as plain
 brick there (no photos of those walls).
+
+## Revision (north lead fix, after 309-311 was accepted)
+309-311's photos/module prove the eastern house is the WEST half of a twin with 311: 313 = west round bow + flat middle,
+311 (in 309-311's lot) = the twin's east bow. My earlier 3rd bow (u 17.85–21.55) and the 1.7 m court shift are removed:
+- Light court back at the OSM vertices: mouth u 8.14–12.26 (front vertices snapped 0.12 m onto the front line), back
+  corners (118.5,-151.4) / (122.2,-153.4). This supersedes the "Footprint deviation" section above.
+- 315: swell bow widened to u 0.35–7.75 (sagitta 0.9, 3 windows) — fills its 8.14 m OSM front as in the photos.
+- 313: bow u 12.41–16.21 (chord 3.8, sag 1.0, windows on facets 1/4), flat middle u 16.21–21.66 with windows at
+  17.95 / 20.45, continuing into 311's flat part.
+- Front sills (all front windows) = 311: 5.5 / 8.6 / 11.7 / 14.75, h 1.65 → heads 16.4; crown unchanged
+  (corbels 16.6, coping 18.2 = 311).
+- Shop strip openings and EXT = 2.0 unchanged. The residential "313" door (u 8.75–9.75) and its cartouche now stand in
+  front of the court mouth (8.14–12.26), i.e. still lead into the court passage — no move needed.

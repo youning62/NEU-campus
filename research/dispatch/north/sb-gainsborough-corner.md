@@ -37,3 +37,12 @@ None yet — run `fetch_mapillary.py --building <osm id of the host building> --
 - `research/buildings/sb-gainsborough-corner/spec.md` (+ facade JSONs) written before modelling.
 - `research/buildings/sb-gainsborough-corner/compare-*.png` (≥ 1 per public facade/shop group, ≥ 2 total).
 - Final report: built items, compare paths, draw calls / tris, sources, open issues, kit requests.
+
+## Update from huntington-gainsborough-corner (accepted)
+The corner is one Victorian Gothic block. Its turret is at the WEST end beside 303-307, with Sal's in the one-storey
+infill between them. Storefront shell positions and tenant coordinates are in
+research/buildings/huntington-gainsborough-corner/spec.md. Use them; do not cut new openings.
+- Huntington Wine & Spirits (#301, inside the corner block) and Sal's Barber Shop (infill) are claimed by
+  sb-huntington-303-315.
+- Symphony Market and the Gainsborough-side shops are claimed by sb-gainsborough-corner.
+Do not claim the same POI from both blocks.

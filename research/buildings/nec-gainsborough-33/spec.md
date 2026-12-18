@@ -28,4 +28,9 @@ Mapillary images: CC-BY-SA 4.0, Mapillary contributors (ids in file names; see r
 
 ## Notes (hand-written)
 
-_TODO: architect/year/floors/materials, per-facade bay rhythm, windows, bands, entrances, signage, roof equipment, landscape._
+- **Brief correction:** not red brick. Mid-century buff brick + light precast (photos 2008-2026). Building still stands (2026-11 panoramas).
+- **Two parts:** (1) low 2-storey corner block (facades 2,3,4): blank brick upper box (4.0-11.6 m) cantilevered over a recessed ground floor on granite piers; 2026 banner "the future of music. made here." on the Huntington face (2008: cast letters NEW ENGLAND CONSERVATORY OF MUSIC); 5x4 aluminium window grid on the notch face; brick screen wall + iron gate across the notch. (2) residence slab: 8 storeys = brick ground floor (4.2) + 7 ribbon floors x 2.9 m, roof 24.5, parapet 25.2; NW stair/elevator core to ~27.8 with smooth precast end walls, window stack, 2-storey glazed lobby in the notch; SE end = precast L-return + full-height buff brick pier + grey panel wall.
+- **Heights:** OSM 30.3 m rejected: 7 ribbon floors counted on f0_0 (2019) and f5_0 (2026); pano photogrammetry gives 24-27 m. No BPDA model.
+- **Colours** (sunlit): brick #d4bf91 -> modelled #c6b494; precast #efe5ba -> #d8cfb6; grey panel #c4c1b4; piers #857770.
+- **Uncertain:** rear (alley) facade not visible in any image (ribbon assumed); connector behind the notch (height = low block assumed); ground-floor openings of the slab only partly visible (trees, oblique); signage at entrances not legible.
+- Specs: spec.json. Compares: compare-*.png.
