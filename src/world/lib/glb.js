@@ -79,6 +79,8 @@ export async function addGLB(ctx, bytes, { parent = ctx.scene, shadows = true, j
     let glassy = false;
     for (const m of mats) {
       restore(THREE, m, o.geometry, jsMats);
+      // decals/signs (alpha blend or mask) lose the JS polygonOffset in glTF: pull them toward the camera
+      if ((m.transparent || m.alphaTest > 0) && !m.polygonOffset) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; }
       if (prep(THREE, m)) live.add(m);
       glassy = glassy || !!m.userData.dayEmissive || m.transparent || m.opacity < 1 || /glass/i.test(m.name);
     }

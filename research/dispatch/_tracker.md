@@ -112,7 +112,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | huntington-avenue-theatre | east | ab2f1fe518c824708 | ACCEPTED (r2) |
 | renaissance-park | columbus | a3e7aa0d2dc34c09c | ACCEPTED r1 (polish: brick #b07262) |
 | mfa-garage | fenway | aea9ca2916cb32413 | ACCEPTED (nit: brick lighter/less red) |
-| columbus-716 | columbus | a1ea3e1323a63a233 | r1 fix (windows, colours, Benton) |
+| columbus-716 | columbus | a1ea3e1323a63a233 | r1 done; adding neuMapSRGB then review |
 | raytheon-amphitheater | core | a77e108894e6c4c35 | ACCEPTED |
 | symphony-plaza-west | east | af79d21b29b5490af | ACCEPTED |
 - POLISH later massart-tree-house: copper hue R:G +10% (more orange-red). Fenway lead: mfa-garage is running (aea9ca2916cb32413).
@@ -129,7 +129,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | huntington-gainsborough-corner | north | a60d95e2456754381 | ACCEPTED |
 | snell-engineering-center | core | a7dd7b01dfc5a8693 | ACCEPTED r2 |
 | louis-prang-row | fenway | a89ec615c37aa5a56 | ACCEPTED (r2) |
-| st-cyprians-church | columbus | a29c62388832fa857 | running |
+| st-cyprians-church | columbus | a29c62388832fa857 | REVIEW (columbus) |
 | dana-research-center | core | a651c7389ce8120ee | ACCEPTED (r2) |
 | cabot-center | westvillage | a19d238bc1a8ecd41 | ACCEPTED (Blender) |
 - POLISH fens-gatehouses: GH1 barred windows ~30-40% too small (wider, heavy lintels right under eaves); rubble slightly warmer orange-brown.
@@ -163,7 +163,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | forsyth-building | core | a8cb8e960975f0064 | running |
 - POLISH dana-research-center: canopy fascia thicker (~0.5-0.6 m box); SW slot glass ~1.3 m wide.
 | 407-huntington | westvillage | a1969bbf5fb0064aa | running |
-| fenway-center | north | a7dd2c963ce9e0153 | REVIEW (north) |
+| fenway-center | north | a7dd2c963ce9e0153 | r2 fix (fence+beds, re-pose se-front, narthex) |
 | wit-beatty | fenway | ae7ff2c52b1a3efd8 | running |
 - 2026-12-18 16:00Z: ALL agents resumed with the Blender switch (research/dispatch/BLENDER_SWITCH.md).
 - QUEUED fenway (dispatch when load allows, <~25 running): wit-annex, wit-ira-allen, wit-tansey, ward-st-headworks (briefs have Blender notes).
