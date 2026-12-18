@@ -53,3 +53,13 @@
 
 
 Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and the West Addition (rendered, not a collider). Ask lane A to remove it if the interior needs the opening.
+10. (curry-student-center, lane A `src/world/b/core/curry-student-center.js`) **Hide the rendered brick walls on the two shared
+    edges, below the neighbouring roofs** (thanks for the collider fix in #2). Both are MAIN polygon edges that are still drawn
+    full height (0..17.3) and now cut through walkable interior:
+    (a) **MAIN edge u = 0, v 10.6..41** (world W(0,10.6) = (122.39,104.16) → W(0,41) = (108.03,77.36)), main | West Addition:
+        hide it for **y 0..7.4** (WA terrace deck); keep it above 7.4 (it is the main block's west wall seen over the terrace,
+        with the tall windows). Interior: the Quad strip (1.05) opens onto the WA middle tier (0.6) along this line.
+    (b) **MAIN edges u = 4.8, v 49..57.45** (W(4.8,49) = (108.48,68.05) → W(4.8,57.45) = (104.49,60.60), MAIN's edge
+        `m.edgeNear(...W(4.8, 53))`) **and v = 49, u 2.3..4.8** (`m.edgeNear(...W(3.5, 49))`), main | canopy block E1: hide both
+        for **y 0..10.0** (E1's roof); keep above 10.0. Interior: the canopy entry hall (sill 0.15) spans u 2.6..9.6, v 46.3..56.9.
+    The interior supplies its own faces on these lines. Curry lead, 2026-12-18.
