@@ -25,6 +25,8 @@ player must not step off the side of a flight onto a lower floor except at its f
 3. `entry_stair` (sill 0.15 → upper 1.05, -v): wide flight with 2 intermediate handrails when wide enough (QP), treads
    `M['floor_tile']`.
 4. `sw_steps` (+u), `s_steps` (+v), `court_steps` (court 0.6 → 1.05, +u): short flights, `M['floor_tile']`, handrails.
+5b. `wa_quad_s` and `wa_quad_n` (wa_mid 0.6 → upper 1.05, +u, at the gaps of `edge('west_edge')`): 3 risers,
+   `M['carpet']` treads, handrails both sides, they are the walk-through between the West Addition and the Indoor Quad.
 5. `wa_tier_steps` (wa_low 0.15 → wa_mid 0.6, +u, full length of the tier edge): 3 carpeted risers (`M['carpet']`),
    with 2 handrail posts every ~6 m.
 6. `wa_stair` (wa_mid 0.6 → floor1 4.3, +v): the photo's **glass stair**: glass treads (`M['glass']` with a thin

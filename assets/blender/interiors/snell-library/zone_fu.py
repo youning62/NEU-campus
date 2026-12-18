@@ -54,6 +54,10 @@ def table(top, w, d, chairs_per_side, chair_mat, leg='black', h=0.75):
             p += task_chair(chair_mat, x, side * (d / 2 + 0.28), 0, -side)
     return p
 
+def pedestal():
+    """round column + base disc under a table top at 0.72 m"""
+    return [C('frame', 0, 0, 0.06, 0.02, 0.72, 6), C('frame', 0, 0, 0.3, 0, 0.02, 8)]
+
 def proto(k, fl, it):
     """-> (parts, colliders[(x0,x1,y0,y1,z0,z1)])"""
     top = 'frame' if fl == 'F4' else 'wood'          # F4 photos: dark grey table tops; F2/F3 unknown -> wood
@@ -67,10 +71,26 @@ def proto(k, fl, it):
         return p, [(-0.9, 0.9, 0, 0.75, -0.3, 0.3)]
     if k == 'GT':      # group-study room table 1.4 x 0.8, one chair each long side
         return table('desk_white', 1.4, 0.8, 1, 'black'), []
-    if k == 'TB':      # dark table facing a banquette seat (photo 4th-Floor-1): chairs only on the +z side
-        p = [B('frame', -0.7, 0.7, 0.72, 0.75, -0.4, 0.4), B('black', -0.04, 0.04, 0, 0.72, -0.25, 0.25)]
+    if k == 'TB':      # photo 4th-Floor-1: dark table (top at 0.75 m) on a round column + base disc, against a banquette seat (-z);
+        # orange task chairs on the free long side and at both ends
+        p = [B('frame', -0.7, 0.7, 0.72, 0.75, -0.4, 0.4)] + pedestal()
         p += task_chair('fab_orange', -0.35, 0.68, 0, -1) + task_chair('fab_orange', 0.35, 0.68, 0, -1)
+        p += task_chair('fab_orange', -0.98, 0, 1, 0) + task_chair('fab_orange', 0.98, 0, -1, 0)
         return p, []
+    if k == 'TL':      # photo 4th-Floor-5: dark table on a column base, two round-backed lounge chairs (+z) facing it
+        p = [B('frame', -0.6, 0.6, 0.72, 0.75, -0.35, 0.35)] + pedestal()
+        p += tub_chair('fab_grey', -0.4, 0.9, 0, -1) + tub_chair('fab_teal', 0.4, 0.9, 0, -1)
+        return p, []
+    if k == 'RTL':     # photo 4th-Floor-3: round dark table on a column + 4 low lounge chairs (fab_orange ~ the photo's magenta)
+        p = [C('frame', 0, 0, 0.5, 0.71, 0.74)] + pedestal()
+        for fx, fz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            p += tub_chair('fab_orange', -fx * 0.85, -fz * 0.85, fx, fz)
+        return p, []
+    if k == 'ST':      # small round side table between the high-back chairs (photo 4th-Floor-3)
+        return [C('frame', 0, 0, 0.22, 0.52, 0.55, 8), C('frame', 0, 0, 0.03, 0, 0.52, 4), C('frame', 0, 0, 0.16, 0, 0.02, 6)], []
+    if k == 'PLT':     # planter: dark pot + three stacked foliage drums to ~1.45 m (every 4th-floor photo)
+        return [C('core', 0, 0, 0.25, 0, 0.5, 8), C('plant', 0.03, 0, 0.36, 0.5, 0.9, 6), C('plant', -0.03, 0.03, 0.27, 0.9, 1.2, 6),
+                C('plant', 0, -0.02, 0.13, 1.2, 1.45, 5)], []
     if k == 'DSK':     # individual study room desk (F4 pods): desk + chair facing the back wall (-z)
         p = [B('wood_lt', -0.6, 0.6, 0.72, 0.75, -0.55, 0.05), B('core', -0.6, -0.56, 0, 0.72, -0.55, 0.05), B('core', 0.56, 0.6, 0, 0.72, -0.55, 0.05)]
         return p + task_chair('black', 0, 0.35, 0, -1), []
@@ -85,7 +105,7 @@ def proto(k, fl, it):
         ang = [math.radians(-110 + 220 * i / n) for i in range(n + 1)]
         pts = [(Rr * math.sin(a), -Rr * math.cos(a)) for a in ang]
         p = [R(sh, pts[i], pts[i + 1], 0.06, 0, H) for i in range(n)]
-        p += [B('core', -0.5, 0.5, 0, 0.45, -0.7, -0.3), B('core', -0.45, 0.45, 0.45, 0.85, -0.74, -0.64),
+        p += [B('core', -0.5, 0.5, 0, 0.45, -0.7, -0.3), B(it.get('cush', 'core'), -0.45, 0.45, 0.45, 0.85, -0.74, -0.64),
               B('wood_lt', -0.4, 0.4, 0.72, 0.75, 0.0, 0.4), B('black', -0.04, 0.04, 0, 0.72, 0.16, 0.24)]
         return p, [(-0.9, 0.9, 0, H, -0.9, -0.2)]
     if k == 'CAR':     # carrel: desk against a privacy panel at -z, side panel, chair at +z
@@ -172,17 +192,27 @@ def build(bk, G, M):
         tree = STRtree(oth) if oth else None
         kept, drop, moved = {}, {}, 0
 
+        snap_env = usable(G, fl).buffer(-0.12)
+
         def test(k, it, off, region):
             parts, cols = proto(k, fl, it)
             (cx, cz), du, dn = _frame(G, fl, it['p'], it['a'])
             cx, cz = cx + off[0] * du[0] + off[1] * dn[0], cz + off[0] * du[1] + off[1] * dn[1]
-            W = lambda lx, lz: (cx + lx * du[0] + lz * dn[0], cz + lx * du[1] + lz * dn[1])
             xs = [v for pt in parts if pt[0] == 'b' for v in (pt[2], pt[3])] + [pt[2] + q * pt[4] for pt in parts if pt[0] == 'c' for q in (-1, 1)] \
                 + [c[0] for pt in parts if pt[0] == 'q' for c in pt[2]]
             zs = [v for pt in parts if pt[0] == 'b' for v in (pt[6], pt[7])] + [pt[3] + q * pt[4] for pt in parts if pt[0] == 'c' for q in (-1, 1)] \
                 + [c[1] for pt in parts if pt[0] == 'q' for c in pt[2]]
-            fp = Polygon([W(min(xs), min(zs)), W(max(xs), min(zs)), W(max(xs), max(zs)), W(min(xs), max(zs))])
-            if not env.contains(fp): return 'envelope', None
+            def foot(cx, cz):
+                return Polygon([(cx + lx * du[0] + lz * dn[0], cz + lx * du[1] + lz * dn[1]) for lx, lz in
+                                [(min(xs), min(zs)), (max(xs), min(zs)), (max(xs), max(zs)), (min(xs), max(zs))]])
+            if it.get('snap'):     # facade furniture: slide along local -z until the back is 0.12 m off the wall (facade window walls)
+                d = 0.0
+                while not snap_env.contains(foot(cx - d * dn[0], cz - d * dn[1])) and d > -4: d -= 0.05   # start inside
+                while snap_env.contains(foot(cx - (d + 0.05) * dn[0], cz - (d + 0.05) * dn[1])) and d < 6: d += 0.05
+                cx, cz = cx - d * dn[0], cz - d * dn[1]
+            W = lambda lx, lz: (cx + lx * du[0] + lz * dn[0], cz + lx * du[1] + lz * dn[1])
+            fp = foot(cx, cz)
+            if not (snap_env if it.get('snap') else env).contains(fp): return 'envelope', None
             if region is not None and not region.contains(fp): return 'room', None
             if holes is not None and holes.intersects(fp.buffer(0.1)): return 'hole', None
             if tree is not None:
@@ -231,7 +261,7 @@ def build(bk, G, M):
             return [p[0] + rc[0] - ref[0], p[1] + rc[1] - ref[1]] if (ref and rc) else p
         for it in fd['items']:
             it = dict(it); it['p'] = shift(it['p'], it.get('ring'))
-            place(it)
+            place(it, nudge=not it.get('snap'))
         for bq in fd.get('banq', []):      # banquette polylines -> segments (no nudging: they follow walls)
             pts = [shift(q, bq.get('ring')) for q in bq['pts']]
             for a_, b_ in zip(pts, pts[1:]):

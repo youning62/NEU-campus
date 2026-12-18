@@ -585,11 +585,11 @@
      10.9
     ],
     [
-     -0.3,
+     0.3,
      10.9
     ],
     [
-     -0.3,
+     0.3,
      40.7
     ],
     [
@@ -606,7 +606,7 @@
     ]
    ],
    "floor": "wa_mid",
-   "src": "WP middle tier; bounded at the old wall u 0 by the exterior collider (WP puts its east wall at u 2.9-4.7: 2.7 m QP/WP disagreement)",
+   "src": "WP middle tier; open to the Quad strip (top tier) along u 0.3 since lane A removed the u = 0 collider (WP puts the tier edge at u 2.9-4.7: 2.7 m QP/WP disagreement, QP wins)",
    "conf": "plan"
   },
   {
@@ -716,6 +716,38 @@
    ],
    "note": "upper-level edge: counter rail with bar stools facing the pit, opening at the straight stair",
    "src": "QP double line y509..525 + stools",
+   "conf": "plan"
+  },
+  {
+   "id": "west_edge",
+   "a": [
+    0.3,
+    10.9
+   ],
+   "b": [
+    0.3,
+    40.7
+   ],
+   "kind": "tier_edge",
+   "h_from": "wa_mid",
+   "h_to": "upper",
+   "gap_v": [
+    [
+     11.2,
+     13.2
+    ],
+    [
+     38.2,
+     40.5
+    ]
+   ],
+   "piers_v": [
+    17.34,
+    24.99,
+    32.57
+   ],
+   "note": "old 1965 west wall line, now OPEN between the Quad strip (top tier, 1.05) and the WA middle tier (0.6): 0.45 m step face + 1.07 m glass rail on the upper side, open at gap_v where stairs wa_quad_s/wa_quad_n climb; the exterior still renders its brick wall on u = 0 (requests.md #10 asks lane A to hide it for y 0..7.4)",
+   "src": "WP tier lines + dash-dot accessible route at the N end; QP window tables along it",
    "conf": "plan"
   },
   {
@@ -869,6 +901,40 @@
    "y0": "wa_low",
    "y1": "wa_mid",
    "src": "WP tier edge double line",
+   "conf": "plan"
+  },
+  {
+   "id": "wa_quad_s",
+   "rect": [
+    -0.9,
+    0.3,
+    11.2,
+    13.2
+   ],
+   "rise_dir": [
+    1,
+    0
+   ],
+   "y0": "wa_mid",
+   "y1": "upper",
+   "src": "walk-through WA middle tier -> Quad strip (S end)",
+   "conf": "inferred"
+  },
+  {
+   "id": "wa_quad_n",
+   "rect": [
+    -0.9,
+    0.3,
+    38.2,
+    40.5
+   ],
+   "rise_dir": [
+    1,
+    0
+   ],
+   "y0": "wa_mid",
+   "y1": "upper",
+   "src": "WP dash-dot accessible route at the N end",
    "conf": "plan"
   },
   {

@@ -35,10 +35,12 @@ outline, doors and windows. Where QP and the exterior disagree, **the exterior w
    facade 1.8 m windows at s + 1.3 for strips k = 0,2,...,16 except 8 (s = L/2 + (k - 8.5)*2.6, L = 50.4), sill
    max(1.0, floor + 0.05), head 3.3; east facade 1.8 m windows at v = 6.4, 11.6, 16.8, 22.0. Deep reveals + sill board.
    No interior glass (the exterior has it). No z-fighting with the exterior (keep >= 0.25 m inside).
-5. **Old west wall, main side** (u 0.3, v 10.9..40.7; the addition zone builds its other face at u -0.3): `M['brick']`,
-   with 4 glazed openings between the column piers (columns `F('columns_sq')` at u ~1.3: openings v 11.2..16.6,
-   17.9..24.4, 25.6..32.0, 33.2..39.6), sill y 1.8 (QP: window tables along it), head 3.9, `M['glass']` pane + dark
-   frame. COL_ along the whole wall.
+5. **Open west edge** `edge('west_edge')` (u 0.3, v 10.9..40.7; **changed 2026-12-18: the old wall is now OPEN**, lane A
+   removed the collider): the upper floor (1.05) ends at u 0.3 with a 0.45 m step face down to the WA middle tier (0.6,
+   floor is zone addition's), `M['wood_light']` or `M['wall_paint']`; on top a 1.07 m frameless glass rail (`M['glass']`
+   + `M['steel']` top rail) with COL_, **open at `gap_v`** where circulation's `wa_quad_s`/`wa_quad_n` climb. The window
+   tables stay along the rail (quad). Above the main ceiling 4.2 the addition zone builds the bulkhead up to 7.0.
+   The canopy entry hall likewise runs straight through u 4.8 (no wall there).
 6. **Partitions** (0.15 thick, `M['wall_paint']`, COL_ on all, door leaves `M['dark_metal']` frames + sign plates via
    `G.utext`): `corridor_e` side walls (v 40.74 and v 46.75, u 29.3..35.6) with the 2 double doors at u 35.6 (QP);
    `starbucks_afterhours` north wall v 10.5 (u 29.6..50.1) as a glazed shop front (`M['glass']` above 1.0 m) with an

@@ -37,7 +37,11 @@ FOOT = {
     'PRN': (0.9, 0.7, 0.1),      # printer
     'LNG': (0.9, 0.9, 0.2),      # high-back lounge chair, faces +y
     'GT': (1.4, 1.6, 0.15),
-    'TB': (1.4, 1.4, 0.2),       # dark table 1.4 x 0.8 with 2 chairs on its +y side (other side: banquette seat)      # small group-room table 1.4 x 0.8 with 2 chairs (one per long side)
+    'TB': (2.2, 1.6, 0.2),
+    'TL': (1.4, 1.75, 0.1),      # photo 4th-Floor-5: dark table on a column base + 2 round-backed lounge chairs on its +y side
+    'RTL': (2.4, 2.4, 0.2),      # photo 4th-Floor-3: round dark table + 4 low lounge chairs
+    'ST': (0.5, 0.5, 0.05),      # small round side table
+    'PLT': (0.6, 0.6, 0.05),     # planter       # dark table 1.4 x 0.8 with 2 chairs on its +y side (other side: banquette seat)      # small group-room table 1.4 x 0.8 with 2 chairs (one per long side)
 }
 
 # ---------------- zones (plan px). kind, poly, spacing along local x/y (m), angle ----------------
@@ -80,12 +84,11 @@ ZONES = {
  'F4': [
   # NE strip between the NE-wing party wall (map x ~80; the wing itself is outside F4's usable area) and pods 457/455
   dict(k='RT4', poly=[(84, 292), (128, 292), (128, 438), (84, 438)], su=4.6, sn=4.4),
-  # between pods 457-454, 464-461 and the free-standing solid
-  dict(k='T4', poly=[(186, 236), (296, 236), (296, 326), (186, 326)], su=5.2, sn=4.6),
+  # (the band between pods 457-454, 464-461 and the solid holds the S-pattern pods below, in front of the sawtooth windows)
   # north open floor east of the ring-light lounge, below the sawtooth (long tables, photo 4th-Floor-5 background)
   dict(k='T6', poly=[(462, 140), (504, 140), (504, 196), (462, 196)], su=5.4, sn=4.6, a=90),
-  # pods between 465 and the core (photo Students-Studying-3)
-  dict(k='POD', poly=[(410, 306), (496, 306), (496, 470), (410, 470)], su=2.6, sn=5.5),
+  # open floor between 465 and the core
+  dict(k='T4', poly=[(410, 306), (496, 306), (496, 470), (410, 470)], su=5.2, sn=4.6),
   # central band between 470-468 and 474-471
   dict(k='T6', poly=[(300, 504), (500, 504), (500, 556), (300, 556)], su=5.4, sn=4.6),
   # south-east open floor (left of 423/422), in front of the NW-facade banquette
@@ -114,20 +117,30 @@ EXPLICIT = {
   dict(k='BOOTH', p=(575, 372), a=-90), dict(k='BOOTH', p=(591, 372), a=-90),      # Noise-cancelling booth icon (573,390)
   # photo 4th-Floor-1 lounge under the big ring light (plan_f4.json ring_lights c=(430,225)): dark tables with orange
   # chairs on both sides of the yellow/orange back-to-back banquette, orange tub-chair round tables around it
-  dict(k='TB', p=(430, 207), a=180, ring=(430, 225)), dict(k='TB', p=(430, 243), a=0, ring=(430, 225)),
-  dict(k='RT4', p=(400, 218), a=0, ring=(430, 225)), dict(k='RT4', p=(462, 236), a=0, ring=(430, 225)),
-  # photo 4th-Floor-3: sage high-back chairs + round table with tub chairs by the east windows (right of the core)
-  dict(k='RT4', p=(592, 430), a=0), dict(k='RT4', p=(592, 500), a=0),
-  dict(k='LNG', p=(608, 405), a=90), dict(k='LNG', p=(608, 455), a=90), dict(k='LNG', p=(608, 475), a=90), dict(k='LNG', p=(608, 525), a=90),
-  dict(k='LNG', p=(608, 545), a=90),
+  dict(k='TB', p=(430, 214), a=180, ring=(430, 225)), dict(k='TB', p=(430, 236), a=0, ring=(430, 225)),
+  dict(k='RT4', p=(402, 246), a=0, ring=(430, 225)), dict(k='RT4', p=(460, 204), a=0, ring=(430, 225)),
+  dict(k='PLT', p=(401, 188), a=0, ring=(430, 225)), dict(k='PLT', p=(455, 188), a=0, ring=(430, 225)),
+  # photo 4th-Floor-3: grey high-back chairs AGAINST the east window wall (snap: zone_fu slides them back to the wall, <= 0.4 m),
+  # small round side tables between them, a round dark table with 4 low orange lounge chairs in front
+  dict(k='LNG', p=(640, 425), a=90, snap=1), dict(k='ST', p=(644, 440), a=90, snap=1), dict(k='LNG', p=(640, 455), a=90, snap=1),
+  dict(k='ST', p=(644, 470), a=90, snap=1), dict(k='LNG', p=(640, 485), a=90, snap=1), dict(k='RTL', p=(624, 455), a=90, nomap=1),
+  dict(k='LNG', p=(640, 530), a=90, snap=1), dict(k='ST', p=(644, 545), a=90, snap=1), dict(k='LNG', p=(640, 560), a=90, snap=1),
+  dict(k='RTL', p=(624, 545), a=90, nomap=1), dict(k='PLT', p=(644, 508), a=90, snap=1), dict(k='PLT', p=(644, 580), a=90, snap=1),
+  # photo 4th-Floor-5: dark table on a column base with two round-backed lounge chairs, window side of the free-standing banquette
+  dict(k='TL', p=(490, 712), a=0), dict(k='PLT', p=(506, 720), a=180, snap=1), dict(k='PLT', p=(436, 720), a=180, snap=1),
+  # more planters along the F4 windows (every 4th-floor photo has them)
+  dict(k='PLT', p=(250, 222), a=0, snap=1), dict(k='PLT', p=(318, 200), a=0, snap=1), dict(k='PLT', p=(380, 176), a=0, snap=1),
+  dict(k='PLT', p=(644, 360), a=90, snap=1), dict(k='PLT', p=(545, 720), a=180, snap=1),
  ],
 }
 
 # banquettes: polylines (plan px), seat on the left side of the direction of travel unless flip; colours cycle
 BANQ = {
  'F4': [
-  # long multicolour banquette along the NW-facade windows of the main block (photo 4th-Floor-5), seat facing the room
-  dict(pts=[(426, 702), (500, 702)], seg=1.6, cols=['fab_orange', 'fab_teal', 'fab_yellow'], back=1.05, flip=True),
+  # photo 4th-Floor-5: free-standing back-to-back multicolour banquette parallel to the NW-facade windows of the main block
+  # (window wall at map y ~728; centre line ~3 m in front of it), with a short return at the near (east) end -> L
+  dict(pts=[(440, 703), (505, 703)], seg=1.6, cols=['fab_orange', 'fab_teal', 'fab_yellow'], back=0.9, double=True),
+  dict(pts=[(510, 714), (510, 694)], seg=1.2, cols=['fab_teal', 'fab_orange'], back=0.9, flip=True),
   # photo 4th-Floor-1: yellow/orange back-to-back banquette under the ring light, teal banquette behind it
   dict(pts=[(418, 225), (442, 225)], seg=1.4, cols=['fab_yellow', 'fab_orange'], back=1.2, double=True, ring=(430, 225)),
   dict(pts=[(408, 188), (448, 188)], seg=1.5, cols=['fab_teal'], back=1.1, ring=(430, 225)),
@@ -137,6 +150,12 @@ BANQ = {
  ],
  'F2': [],
  'F3': [],
+}
+# photo Students-Studying-3: pods in rows in front of windows, alternating open side within a row (S-chain), the second row
+# offset by half a pod so the openings of the two rows face each other in pairs. rows: (x0, y, n, first angle)
+POD_ROWS = {
+ 'F4': dict(pitch=1.95, rows=[(202, 262, 5, 0), (210, 282, 5, 180)]),
+ 'F2': None, 'F3': None,
 }
 LOUNGE_ROWS = {
  'F4': [],
@@ -213,6 +232,24 @@ def main():
         env = usable(fl).buffer(-0.25)
         s = scale(fl)
         items, rej = [], []
+        occ = []          # footprints (plan px polygons) of explicit items / banquettes / pod rows: grid fills avoid them
+        from shapely.geometry import LineString
+        for bq in BANQ.get(fl, []):
+            occ.append(LineString(bq['pts']).buffer(0.75 / s if bq.get('double') else 0.4 / s, cap_style=2))
+        for e in EXPLICIT[fl]:
+            occ.append(Polygon(foot_px(fl, e['k'], e['p'], e['a'])))
+        pr = POD_ROWS.get(fl)
+        if pr:
+            for (x0_, y_, n_, a0) in pr['rows']:
+                for i in range(n_):
+                    a_ = a0 if i % 2 == 0 else (a0 + 180) % 360
+                    p = (x0_ + i * pr['pitch'] / s, y_)
+                    fp = foot_px(fl, 'POD', p, a_, clear=False)
+                    ok = free(blocked, foot_px(fl, 'POD', p, a_)) and in_env(fl, fp, env)
+                    (items if ok else rej).append(dict(k='POD', p=[round(p[0], 1), round(p[1], 1)], a=a_, cush='fab_teal'))
+                    occ.append(Polygon(fp))
+        from shapely.ops import unary_union as _uu
+        occ = _uu(occ) if occ else None
         for z in ZONES[fl]:
             k, a = z['k'], z.get('a', 0)
             zp = Polygon(z['poly'])
@@ -232,12 +269,15 @@ def main():
                     p = (ox + (i + 0.5) * gx, oy + (j + 0.5) * gy)
                     fp = foot_px(fl, k, p, a, clear=False)
                     if not zp.contains(Polygon(fp)): continue
+                    if occ is not None and occ.intersects(Polygon(foot_px(fl, k, p, a))): continue
                     ok = free(blocked, foot_px(fl, k, p, a)) and in_env(fl, fp, env)
                     (items if ok else rej).append(dict(k=k, p=[round(p[0], 1), round(p[1], 1)], a=a))
         for e in EXPLICIT[fl]:
             fp = foot_px(fl, e['k'], e['p'], e['a'], clear=False)
-            ok = free(blocked, foot_px(fl, e['k'], e['p'], e['a'])) and in_env(fl, fp, env)
-            (items if ok else rej).append(dict(k=e['k'], p=list(e['p']), a=e['a'], **({'ring': list(e['ring'])} if 'ring' in e else {})))
+            # snap/nomap items stand on the facade, where the schematic map's outline is up to ~3 m off the real shell:
+            # they are validated in world space by zone_fu (usable area + colliders) instead of against the map pixels
+            ok = e.get('snap') or ((e.get('nomap') or free(blocked, foot_px(fl, e['k'], e['p'], e['a']))) and in_env(fl, fp, env))
+            (items if ok else rej).append(dict(k=e['k'], p=list(e['p']), a=e['a'], **{x: e[x] for x in ('ring', 'snap') if x in e}))
             if not ok: print(f'  {fl} explicit {e} REJECTED')
         lounges = []
         for r in LOUNGE_ROWS.get(fl, []):

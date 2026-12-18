@@ -77,10 +77,17 @@ def build(bk, G, M):
   its local +X). Never use `uprism` for helpers.
 - Materials: only `M[...]` (all 20 keys are in materials.py). Budget for the whole GLB: <= 20 materials, <= 150k tris,
   < 3 MB. Your share is in your brief. Merge-friendly: few big objects; linked duplicates for repeated furniture.
+- Export compaction (lead, main script): after all zones build, visible single-user objects are baked and JOINED into
+  one mesh `CSC_visual`; linked duplicates (`bk` instances / shared mesh data) stay separate, so prefer linked duplicates
+  for repeated furniture. Helper names are kept (each helper becomes a scaled unit cube of its bbox). Object names of
+  visible parts therefore do not survive in the GLB/.blend: inspect your zone with `--out` + your own scratch if needed.
+  Full export is now ~2.6 MB of the 3 MB budget: do not add more than ~5k tris per zone without asking.
 - Engine facts: the player has a 0.35 m radius, steps up <= 0.55 m automatically. Walkable height = the highest WALK/STAIR
-  surface under the feet, never below y = 0. The exterior adds colliders along every exterior outline edge, **including the
-  internal edges** u = 0 (main | West Addition) and u = 4.8 (main | canopy block) (request #2 to lane A, open). So each part
-  has its own door; don't rely on walking between them.
+  surface under the feet, never below y = 0. The exterior collides on its OUTER edges only: **lane A removed the internal
+  colliders** u = 0 (main | West Addition) and u = 4.8 / v = 49 (main | canopy block) on 2026-12-18. So the building is
+  **one walk-through interior**: canopy entry hall → Quad; Quad strip → WA middle tier (`edge('west_edge')`, stairs
+  `wa_quad_s`/`wa_quad_n`). The exterior still RENDERS its brick on those two lines (requests.md #10 asks lane A to hide it
+  below the WA deck 7.4 / E1 roof 10.0); until then you may see that brick from inside: don't model around it, report it.
 - Ownership of shared boundaries: the zone that owns the *floor* of a room owns its WALK_ helpers; the zone that owns a
   stair owns its STAIR_ and landing WALK_; shell cuts its floor/walkables around `pit`, `atrium`, `entry_hall` and every
   `stairs[]` rect (circulation fills them).

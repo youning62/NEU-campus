@@ -28,9 +28,12 @@ def build(bk, G, M):
     HDR = y0 + 2.2                               # door head height
 
     # ---------------- floor, walkable, ceiling ----------------
-    K.slab_shape('F2_floor_', M.get('floor_carpet'), usable, y0 - G.SLAB, y0)
-    walk_tiles(usable, hl, y0, U, N)           # like K.walk_tiles, but strips break at the hole edges (no WALK over stair 1)
-    if not os.environ.get('SNELL_NOCEIL'):       # diagnostic top-down builds hide ceilings
+    vo = unary_union(voids(G, tr)) if voids(G, tr) else Polygon()     # open double-height voids behind the W/NW map edges
+    sol = unary_union([Polygon(P(sd['poly'])).buffer(0) for sd in tr['solids']])
+    floor = usable.difference(vo).buffer(0)
+    K.slab_shape('F2_floor_', M.get('floor_carpet_blue'), floor, y0 - G.SLAB, y0)
+    K.walk_tiles('F2_', floor.difference(sol).buffer(0), y0, U, N)
+    if not os.environ.get('SNELL_NOCEIL'):       # diagnostic top-down builds hide ceilings (the ceiling stays over the voids)
         K.slab_shape('F2_ceil_', M.get('ceiling'), usable, yc, yc + 0.12)
 
     # ---------------- perimeter: exterior shell inside face, windows / recess glass curtain ----------------
@@ -38,13 +41,21 @@ def build(bk, G, M):
     for a, b in zip(c, c[1:]):
         L = math.hypot(b[0] - a[0], b[1] - a[1])
         if L < 0.05: continue
-        if G.recess_glass_for_edge(a, b, F):   # back of the double-height entrance recess: full-height glass curtain
-            K.seg_box(K.uid('F2_rg_'), M.get('window'), a, b, y0, yc, 0.04, off=-0.12)
+        rk = G.recess_glass_for_edge(a, b, F)
+        if rk:   # back of the double-height entrance recess: glass curtain up to the exterior F2 glass head (7.35)
+            # The exterior's head beam over its F2 glass (7.35-7.9, from upDep to the F1 glass depth) reaches up to ~1.9 m past this
+            # line into the room: wrap it in a white bulkhead from the glass head to the ceiling (no exterior surface visible inside).
+            # (W1 is a plain recess, glazed to the soffit at its own depth: no head beam, full-height curtain.)
+            GH = 7.3 if rk in ('ENT', 'W3') else yc
+            K.seg_box(K.uid('F2_rg_'), M.get('window'), a, b, y0, GH, 0.04, off=-0.12)
+            if GH < yc:
+                bd = G.ANCH[rk]['dep'] - {'ENT': 3.0, 'W3': 2.8}[rk] - G.INSET + 0.25
+                K.seg_box(K.uid('F2_bulk_'), M.get('wall'), a, b, GH, yc, bd, off=bd / 2 - 0.14)
             n = max(1, round(L / 1.5))
             for k in range(n + 1):
                 s = L * k / n
-                K.seg_box(K.uid('F2_mul_'), M.get('frame'), K.along(a, b, max(0, s - 0.04)), K.along(a, b, min(L, s + 0.04)), y0, yc, 0.12, off=-0.12)
-            K.seg_box(K.uid('F2_tr_'), M.get('frame'), a, b, y0 + 2.7, y0 + 2.8, 0.12, off=-0.12)
+                K.seg_box(K.uid('F2_mul_'), M.get('frame'), K.along(a, b, max(0, s - 0.04)), K.along(a, b, min(L, s + 0.04)), y0, GH, 0.12, off=-0.12)
+            K.seg_box(K.uid('F2_tr_'), M.get('frame'), a, b, GH - 0.06, GH, 0.12, off=-0.12)
             K.seg_box(K.uid('F2_sill_'), M.get('frame'), a, b, y0, y0 + 0.1, 0.14, off=-0.12)
             K.seg_box(K.uid('F2_rgcol_'), None, a, b, y0 - 0.2, yc, 0.2, col=True, off=-0.12)
         else:
@@ -101,6 +112,19 @@ def build(bk, G, M):
             gp = gaps_on(pa, pb)
             K.wall('F2_p_', M.get('wall'), [pa, pb], y0, yc, t=T, gaps=[(0, s0, s1) for s0, s1, _ in gp])
             for s0, s1, d in gp: door_frame(d, pa, pb, s0, s1, T)
+    # ---------------- guards at the double-height voids: 1.1 m glass balustrade, dark top rail + posts, full-height COL_ ----------------
+    for gd in tr.get('guards', []):
+        for pa, pb in pieces(P(gd['pts'])):
+            L = math.hypot(pb[0] - pa[0], pb[1] - pa[1])
+            K.seg_box(K.uid('F2_gd_'), M.get('glass'), pa, pb, y0 + 0.05, y0 + 1.05, 0.02)
+            K.seg_box(K.uid('F2_gdr_'), M.get('frame'), pa, pb, y0 + 1.05, y0 + 1.1, 0.07)
+            K.seg_box(K.uid('F2_gdb_'), M.get('frame'), pa, pb, y0 - 0.25, y0 + 0.05, 0.12)     # slab edge / base shoe
+            n = max(1, round(L / 1.5))
+            for k in range(n + 1):
+                sm = L * k / n
+                K.seg_box(K.uid('F2_gdp_'), M.get('frame'), K.along(pa, pb, max(0, sm - 0.025)), K.along(pa, pb, min(L, sm + 0.025)), y0, y0 + 1.05, 0.05)
+            K.seg_box(K.uid('F2_gdc_'), None, pa, pb, y0, yc, 0.2, col=True)
+
     # doors with no wall under them (plan gap between two wall ends): header + jambs only
     for d in doors:
         if d['id'] not in built_doors and d.get('kind') != 'glass':
@@ -161,7 +185,7 @@ def build(bk, G, M):
 
     # ---------------- columns (assumed ~9 m grid, see plan_f2.json) ----------------
     r = tr['columns']['d'] / 2
-    walls_union = unary_union([LineString(P(wd['pts'])) for wd in tr['walls'] + tr['glass']]).buffer(0.4)
+    walls_union = unary_union([LineString(P(wd['pts'])) for wd in tr['walls'] + tr['glass'] + tr.get('guards', [])]).buffer(0.4)
     blocked = unary_union([s for s in solid_shp.values() if not s.is_empty] + [walls_union]).buffer(0)
     ncol = 0
     for p in tr['columns']['pts']:
@@ -255,32 +279,17 @@ def box_rot(prefix, mat, x, z, lu, ln, y0, y1, rot, col=False):
     return o
 
 
-def walk_tiles(shp, hole_list, y, U, N, step=1.5):
-    """WALK_F2_ rectangles in the building frame covering shp. Strip breaks include every hole's n-extent, so no tile
-    bounding box reaches over a slab hole (kit.walk_tiles uses strip-piece bounds, which overshoot partially covered holes)."""
-    from shapely.geometry import box as sbox
-    from shapely import affinity
-    ang = math.degrees(math.atan2(U[1], U[0]))
-    loc = affinity.rotate(shp, -ang, origin=(0, 0))
-    minx, miny, maxx, maxy = loc.bounds
-    br = set()
-    v = miny
-    while v < maxy: br.add(round(v, 4)); v += step
-    br.add(maxy)
-    for h in hole_list:
-        hb = affinity.rotate(h, -ang, origin=(0, 0)).bounds
-        br.update([hb[1] + 0.01, hb[3] - 0.01])      # just inside the hole: the in-between strips split into separate pieces
-    br = sorted(b for b in br if miny - 1e-6 <= b <= maxy + 1e-6)
-    r = math.atan2(-U[1], U[0]); k = 0
-    for ya, yb in zip(br, br[1:]):
-        if yb - ya < 0.05: continue
-        strip = loc.intersection(sbox(minx - 1, ya, maxx + 1, yb))
-        for g in getattr(strip, 'geoms', [strip]):
-            if g.is_empty or g.area < 0.05: continue
-            gx0, gy0, gx1, gy1 = g.bounds
-            cu, cn = (gx0 + gx1) / 2, (gy0 + gy1) / 2
-            cx = U[0] * cu + N[0] * cn; cz = U[1] * cu + N[1] * cn
-            lu, ln = gx1 - gx0, gy1 - gy0
-            K.box(f'WALK_F2_{k:03d}', None, cx - lu / 2, cx + lu / 2, y - 0.1, y, cz - ln / 2, cz + ln / 2, rot_y=r)
-            k += 1
-    return k
+
+def voids(G, tr):
+    """Open double-height voids (world shapely polygons): the parts of the usable F2 area cut off by the traced guard lines
+    (map edges over the F1 W arcade / NW vestibule) and the solids, i.e. every piece except the main floor."""
+    env = G.envelope(F); hl = G.holes(F)
+    usable = env.difference(unary_union(hl)) if hl else env
+    edges = tr.get('guards', []) + [w for w in tr['walls'] if w['id'] == 'w216_S']   # 216's south wall closes the pocket behind it
+    cut = unary_union([LineString(G.poly(F, g['pts'])) for g in edges] +
+                      [Polygon(G.poly(F, sd['poly'])).buffer(0).exterior for sd in tr['solids']])
+    sol = unary_union([Polygon(G.poly(F, sd['poly'])).buffer(0) for sd in tr['solids']])
+    parts = [g for g in getattr(usable.difference(sol).difference(cut.buffer(0.35)), 'geoms', []) if g.area > 1.0]
+    if not parts: return []
+    main = max(parts, key=lambda g: g.area)
+    return [g.buffer(0.35, join_style=2).intersection(env).difference(sol) for g in parts if g is not main]

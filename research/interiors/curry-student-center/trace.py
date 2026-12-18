@@ -141,8 +141,9 @@ def build():
         dict(id='boh', name='Back of house (closed)', rect=[44.0, 50.1, 46.4, 57.1], floor='upper', src='remaining NE block', conf='inferred'),
         dict(id='wa_low', name='West Addition bottom tier (glass bump)', rect=[-11.2, -3.6, 16.9, 40.7], floor='wa_low',
              src='WP bump x560..1445, tier edge double line y1330..1355 -> u -3.3..-3.9; 25\'x80\' (packet)', conf='plan'),
-        dict(id='wa_mid', name='West Addition middle tier', poly=[[-4.1, 10.9], [-0.3, 10.9], [-0.3, 40.7], [-3.6, 40.7], [-3.6, 16.9], [-4.1, 16.9]],
-             floor='wa_mid', src='WP middle tier; bounded at the old wall u 0 by the exterior collider (WP puts its east wall at u 2.9-4.7: 2.7 m QP/WP disagreement)', conf='plan'),
+        dict(id='wa_mid', name='West Addition middle tier', poly=[[-4.1, 10.9], [0.3, 10.9], [0.3, 40.7], [-3.6, 40.7], [-3.6, 16.9], [-4.1, 16.9]],
+             floor='wa_mid', src='WP middle tier; open to the Quad strip (top tier) along u 0.3 since lane A removed the u = 0 collider '
+                 '(WP puts the tier edge at u 2.9-4.7: 2.7 m QP/WP disagreement, QP wins)', conf='plan'),
         dict(id='wa_mezz', name='West Addition mezzanine (loft)', poly=[[-11.2, 16.9], [-3.0, 16.9], [-3.0, 38.4], [-0.3, 38.4], [-0.3, 40.7], [-11.2, 40.7]],
              floor='floor1', src='WM 65\'x40\' loft; slab = exterior slab band 3.6-4.3 (all bump faces); open edge u -3.0 with glass balustrade (photo West_Addition_Curry.png)', conf='plan'),
     ]
@@ -157,6 +158,12 @@ def build():
         dict(id='pit_wall_s', a=P('QP', 988, 178), b=P('QP', 988, 481), kind='wall', h_from='pit', h_to='ceiling', src='QP', conf='plan'),
         dict(id='pit_rail', a=P('QP', 385, 517), b=P('QP', 988, 517), kind='rail_counter', gap_v=rnd([T['QP'](647, 0)[1], T['QP'](600, 0)[1]]),
              note='upper-level edge: counter rail with bar stools facing the pit, opening at the straight stair', src='QP double line y509..525 + stools', conf='plan'),
+        dict(id='west_edge', a=[0.3, 10.9], b=[0.3, 40.7], kind='tier_edge', h_from='wa_mid', h_to='upper',
+             gap_v=[[11.2, 13.2], [38.2, 40.5]], piers_v=[17.34, 24.99, 32.57],
+             note='old 1965 west wall line, now OPEN between the Quad strip (top tier, 1.05) and the WA middle tier (0.6): 0.45 m step face '
+                  '+ 1.07 m glass rail on the upper side, open at gap_v where stairs wa_quad_s/wa_quad_n climb; the exterior still renders '
+                  'its brick wall on u = 0 (requests.md #10 asks lane A to hide it for y 0..7.4)',
+             src='WP tier lines + dash-dot accessible route at the N end; QP window tables along it', conf='plan'),
         dict(id='curved_balustrade', pts=[P('QP', 80, 621), P('QP', 120, 625), P('QP', 160, 618), P('QP', 200, 600), P('QP', 228, 587)], kind='balustrade',
              note='curved solid balustrade/bench between the north lounge (upper) and the entry hall (sill); 0.8 m wide', src='QP', conf='plan'),
     ]
@@ -174,6 +181,8 @@ def build():
         dict(id='s_steps', rect=[23.9, 26.9, 1.6, 4.6], rise_dir=[0, 1], y0='sill', y1='upper', src='exterior S door at sill', conf='inferred'),
         dict(id='court_steps', rect=[8.6, 9.65, 41.4, 44.4], rise_dir=[1, 0], y0='court', y1='upper', src='exterior NW court landing 0.6', conf='inferred'),
         dict(id='wa_tier_steps', rect=[-3.9, -3.3, 16.9, 40.7], rise_dir=[1, 0], y0='wa_low', y1='wa_mid', src='WP tier edge double line', conf='plan'),
+        dict(id='wa_quad_s', rect=[-0.9, 0.3, 11.2, 13.2], rise_dir=[1, 0], y0='wa_mid', y1='upper', src='walk-through WA middle tier -> Quad strip (S end)', conf='inferred'),
+        dict(id='wa_quad_n', rect=[-0.9, 0.3, 38.2, 40.5], rise_dir=[1, 0], y0='wa_mid', y1='upper', src='WP dash-dot accessible route at the N end', conf='plan'),
         dict(id='wa_stair', rect=[-2.6, -1.0, 29.0, 38.4], rise_dir=[0, 1], y0='wa_mid', y1='floor1',
              src='photo West_Addition_Curry.png (glass stair, green-lit glass treads, to the mezzanine); WM shows the stairs at its N end', conf='photo'),
     ]

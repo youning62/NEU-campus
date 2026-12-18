@@ -30,6 +30,46 @@ def stats():
                 if m: names.add(m.name)
     return tris, sorted(names), n
 
+HELPER = ('COL_', 'WALK_', 'STAIR_')
+
+def compact():
+    """GLB size budget (< 3 MB): ~1900 nodes cost ~1 MB of glTF JSON alone. The runtime (src/world/interiors/glb.js)
+    merges visible meshes per material and reads helpers only through their geometry bbox x matrixWorld, so:
+    (1) every visible single-user object is baked (modifiers, transform) and joined into ONE multi-material mesh
+    'CSC_visual' (linked duplicates stay separate nodes sharing one mesh: cheaper than baking them);
+    (2) every helper keeps its name but gets one shared unit-cube mesh, its bbox folded into the object matrix."""
+    from mathutils import Matrix, Vector
+    dg = bpy.context.evaluated_depsgraph_get()
+    vis = [o for o in bpy.data.objects if o.type in ('MESH', 'CURVE', 'FONT', 'SURFACE', 'META') and not o.name.startswith(HELPER)
+           and not (o.type == 'MESH' and o.data.users > 1 and not o.modifiers)]   # linked duplicates stay instanced
+    baked = []
+    for o in vis:
+        me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=False, depsgraph=dg)
+        if not me.polygons:
+            bpy.data.meshes.remove(me); continue
+        for i, slot in enumerate(o.material_slots):          # object-linked slots -> mesh slots
+            if slot.link == 'OBJECT' and i < len(me.materials): me.materials[i] = slot.material
+        me.transform(o.matrix_world)
+        n = bpy.data.objects.new('CSC_part', me); bpy.context.collection.objects.link(n); baked.append(n)
+    for o in vis: bpy.data.objects.remove(o, do_unlink=True)
+    if baked:
+        bpy.ops.object.select_all(action='DESELECT')
+        for n in baked: n.select_set(True)
+        bpy.context.view_layer.objects.active = baked[0]
+        bpy.ops.object.join()
+        j = bpy.context.view_layer.objects.active; j.name = j.data.name = 'CSC_visual'
+    cube = bpy.data.meshes.new('CSC_unit_cube')
+    cube.from_pydata([(x, y, z) for x in (-.5, .5) for y in (-.5, .5) for z in (-.5, .5)], [],
+                     [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)])
+    for o in [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith(HELPER)]:
+        vs = [v.co for v in o.data.vertices]
+        if not vs: continue
+        lo = Vector([min(v[i] for v in vs) for i in range(3)]); hi = Vector([max(v[i] for v in vs) for i in range(3)])
+        size = [max(hi[i] - lo[i], 1e-3) for i in range(3)]
+        mw = o.matrix_world @ Matrix.Translation((lo + hi) / 2) @ Matrix.Diagonal((*size, 1.0))
+        o.parent = None; o.data = cube; o.matrix_world = mw
+    for me in [m for m in bpy.data.meshes if m.users == 0]: bpy.data.meshes.remove(me)
+
 def main(argv):
     out = next((a.split('=', 1)[1] for a in argv if a.startswith('--out=')), None)
     want = [a for a in argv if not a.startswith('--')] or ZONES
@@ -47,6 +87,11 @@ def main(argv):
     for o in bpy.data.objects:
         if o.type == 'MESH' and o.name.startswith(('COL_', 'WALK_', 'STAIR_')):
             o.data.materials.clear()
+    compact()
+    # no textures in this interior: drop UV maps so the exporter writes no TEXCOORD (~25 % smaller GLB, budget < 3 MB)
+    for me in bpy.data.meshes:
+        while me.uv_layers:
+            me.uv_layers.remove(me.uv_layers[0])
     tris, mats, n = stats()
     print(f'[stats] visible tris {tris}, materials {len(mats)}, helpers {n}')
     if out:

@@ -26,8 +26,10 @@ Notes/questions: `addition-notes.md`. Scratch: `.agent/curry-student-center-addi
 2. **Glass walls, inside**: interior mullions only (`M['dark_metal']`, 0.05 × 0.12 m, ~1.2 m pitch matching the exterior
    modules), sill/head trims, the slab-band soffit + edge at 3.6-4.3 along the glass. **No second glass plane.** Keep
    everything >= 0.25 m inside the outline. COL_ along the glass lines (0.3 inside) with a gap at the door.
-3. **Old west wall, addition side** (u -0.3, v 10.9..40.7): `M['brick']` with the same 4 glazed openings as zone shell
-   (v 11.2..16.6, 17.9..24.4, 25.6..32.0, 33.2..39.6; sill: 1.8 world, head 3.9), so both faces match. COL_.
+3. **Open east side (changed 2026-12-18)**: lane A removed the u = 0 collider, so the middle tier now runs to u 0.3
+   (`room('wa_mid').poly`) and opens onto the Quad strip over `edge('west_edge')` (shell builds the step face + glass rail,
+   circulation the steps `wa_quad_s`/`wa_quad_n`). You build only the **bulkhead** on u ≈ 0 from the main ceiling 4.2 up to
+   the WA ceiling 7.0 (`M['wall_paint']`, soffit `M['ceiling']`), with the 3 red piers' tops meeting it. No brick wall.
 4. **Mezzanine** `room('wa_mezz')`: slab 4.0..4.3 (soffit `M['ceiling']`, edge fascia `M['trim_white']`), floor
    `M['carpet']`, WALK_ rects at 4.3; frameless glass balustrade (`M['glass']` + `M['steel']` top rail 1.07 m) along the
    open edge (u -3.0 from v 16.9 to 38.4, and v 38.4 from u -3.0 to -0.3 except where the stair lands); COL_ on it; ~12

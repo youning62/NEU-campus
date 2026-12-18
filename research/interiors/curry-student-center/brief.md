@@ -3,7 +3,9 @@
 Lead: Curry lead (research, georeference, review). Modelling: 6 zone specialists (spawned by the lane-B coordinator).
 Scope: the **entrance level** of the main block (Indoor Quad upper level + pit + atrium, north lounge, canopy entry hall,
 south strip, food court wing, Starbucks/afterHOURS, the Market, Crossroads corridor) and the **West Addition** (tiers +
-mezzanine). Status: **r2: official plans fitted, plan.json re-traced, zone briefs final (2026-12-18). Specialists may start.**
+mezzanine). Status: **r2: official plans fitted, plan.json re-traced, zone briefs final; 6 specialists building (2026-12-18). Lane A removed the
+internal colliders: one walk-through interior (Quad ↔ West Addition over `west_edge`, canopy entry ↔ Quad). First full export: 80.9k tris,
+20 materials, 4.45 MB GLB (over budget). Fixed in the main script: UVs stripped, single-user visible objects baked + joined into one multi-material mesh `CSC_visual` (linked duplicates stay instanced), helpers share one unit cube (bbox folded into the matrix; AABBs verified identical): full export 2.61 MB, 79.6k tris, 19 materials.**
 
 ## 1. Sources
 | # | Source | Used for | Status / licence |
@@ -95,7 +97,8 @@ Colours (materials.py, 20 keys): carpet #7b7976 with red #b5121b and dark #4f4c4
 | 2026-12-18 | shell (lead starter) | overlay-r2-shell-starter.png: perimeter follows the exterior inset (OK); no holes for atrium/stairs/entry hall, no partitions, single floor level, old west wall plain: all expected from the specialist | n/a (starter) |
 
 ## 8. Requests / blockers
-- Lane A, research/interiors/requests.md: #2 (internal colliders u = 0 and u = 4.8) still open; new Curry FYI items:
+- Lane A, research/interiors/requests.md: #2 (internal colliders) DONE by lane A 2026-12-18; #10 hide the still-rendered brick on
+  u = 0 (y 0..7.4) and u = 4.8 / v = 49 (y 0..10.0); #9 FYI items:
   NW court enclosed in the official plans/OSM/BPDA, WA doors on the end faces, QP south glass line at v ≈ 4.6.
 - Wikimedia Commons API: HTTP 429 for this session (shared IP).
 - Blocked hosts (not needed now): curry.sites.northeastern.edu, studentlife.northeastern.edu.

@@ -17,3 +17,4 @@ research/buildings/*/extra/
 # secrets never go in the repo
 .env
 *.key
+*.blend1

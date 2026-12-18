@@ -32,7 +32,7 @@ def build(bk, G, M):
     noceil = bool(os.environ.get('SNELL_F4_NOCEIL'))
 
     m_wall, m_core, m_glass, m_frame = M.get('wall'), M.get('core'), M.get('glass'), M.get('frame')
-    m_carpet = _mat(M, 'carpet_f4', 'floor_carpet')        # blue-grey loop carpet (photos 4th-Floor-1/3)
+    m_carpet = _mat(M, 'floor_carpet_blue', 'floor_carpet')   # blue-grey loop carpet (photos 4th-Floor-1/3)
     m_felt = _mat(M, 'felt_mauve', 'wall')           # pod back wall: mauve felt (Group-Study-Room-1)
     m_baffle = _mat(M, 'baffle', 'core')                    # grey-brown felt slat baffles
 
@@ -46,13 +46,10 @@ def build(bk, G, M):
     floor_area = env.difference(holes).buffer(0)
 
     # ---------------- floor slab, walkables, ceiling ----------------
-    for i, g in enumerate(getattr(floor_area, 'geoms', [floor_area])):
-        if g.area > 0.5: _slab_poly(f'F4_floor{i}', m_carpet, g, y0 - G.SLAB, y0)
+    K.slab_shape('F4_floor_', m_carpet, floor_area, y0 - G.SLAB, y0)
     K.walk_tiles('F4_', floor_area, y0, U, N)
     if not noceil:
-        ceil = env.difference(holes.buffer(0.05)).buffer(0)
-        for i, g in enumerate(getattr(ceil, 'geoms', [ceil])):
-            if g.area > 0.5: _slab_poly(f'F4_ceiling{i}', M.get('ceiling'), g, yc, yc + 0.12)
+        K.slab_shape('F4_ceiling_', M.get('ceiling'), env.difference(holes.buffer(0.05)).buffer(0), yc, yc + 0.12)
 
     # ---------------- perimeter: exterior shell inside face with the F4 windows (14.8-16.1, slots, clerestory) ----------------
     c = list(env.exterior.coords)
@@ -68,7 +65,7 @@ def build(bk, G, M):
         if math.hypot(b[0] - a[0], b[1] - a[1]) > 0.3:
             K.seg_box(K.uid('F4_base_'), m_frame, a, b, y0, y0 + 0.1, 0.02, off=0.011)
 
-    inner = env.buffer(-0.05)
+    inner = env.buffer(-0.05).difference(holes.buffer(0.05))   # nothing of F4 enters the stair-1 shaft (VC owns it)
 
     def clip_line(a, b, ext=(0, 0)):
         """Extend a->b by up to 1 m at flagged ends, clip to the usable area. Returns list of (a, b) pieces."""
@@ -93,9 +90,10 @@ def build(bk, G, M):
     # ---------------- solid cores / shafts ----------------
     solids = []
     for s in tr['solids']:
-        shp = orient(Polygon(P(s['poly'])).buffer(0).intersection(inner), 1)
+        shp = Polygon(P(s['poly'])).buffer(0).intersection(inner)
+        if shp.geom_type != 'Polygon': shp = max(getattr(shp, 'geoms', []), key=lambda g: g.area, default=Polygon())
         if shp.is_empty or shp.area < 0.2: continue
-        solids.append(shp)
+        shp = orient(shp, 1); solids.append(shp)
         mat = m_core if s['mat'] == 'core' else m_wall
         _slab_poly(f"F4_solid_{s['id']}", mat, shp, y0, yc)
         cc = list(shp.exterior.coords)
@@ -135,7 +133,7 @@ def build(bk, G, M):
                 for d in r['doors']:
                     q = G.w(F, d)
                     s = ((q[0] - a[0]) * (b[0] - a[0]) + (q[1] - a[1]) * (b[1] - a[1])) / L
-                    s = min(max(s, 0.6), L - 0.6); gaps.append((s - 0.475, s + 0.475))
+                    s = min(max(s, 0.65), L - 0.65); gaps.append((s - 0.55, s + 0.55))   # 1.1 m: player radius 0.35 needs > 0.7 m
                 _glass(M, a, b, y0, top, gaps, col=True)
             else:
                 mat = m_felt if i == r.get('back') else m_wall
@@ -144,7 +142,16 @@ def build(bk, G, M):
                     cx, cz = sum(p[0] for p in pts) / n, sum(p[1] for p in pts) / n
                     nx, nz = -(b[1] - a[1]) / L, (b[0] - a[0]) / L
                     sg = 1 if (cx - a[0]) * nx + (cz - a[1]) * nz > 0 else -1
-                    K.seg_box(K.uid('F4_tv_'), M.get('black'), K.along(a, b, L / 2 - 0.7), K.along(a, b, L / 2 + 0.7), y0 + 1.1, y0 + 1.9, 0.05, off=sg * 0.09)
+                    cuts = [0.0, L]   # one TV per room: split the back wall where the dividers meet it
+                    for (dp, dq) in r.get('dividers', []):
+                        for e in P([dp, dq]):
+                            se = ((e[0] - a[0]) * (b[0] - a[0]) + (e[1] - a[1]) * (b[1] - a[1])) / L
+                            if 0.3 < se < L - 0.3 and abs((e[0] - a[0]) * nx + (e[1] - a[1]) * nz) < 0.5: cuts.append(se)
+                    cuts.sort()
+                    for s0, s1 in zip(cuts, cuts[1:]):
+                        if s1 - s0 < 2.0: continue
+                        m = (s0 + s1) / 2
+                        K.seg_box(K.uid('F4_tv_'), M.get('black'), K.along(a, b, m - 0.7), K.along(a, b, m + 0.7), y0 + 1.1, y0 + 1.9, 0.05, off=sg * 0.09)
         for (p, q) in r.get('dividers', []):
             K.wall('F4_pd_', m_felt, P([p, q]), y0, top, t=0.1)
         if not noceil:   # pod lid + one light panel inside
@@ -168,6 +175,15 @@ def build(bk, G, M):
     area = env.buffer(-0.25).difference(blocked)
     rings = unary_union([Point(G.w(F, rl['c'])).buffer(rl['r_m'] + 0.65) for rl in tr.get('ring_lights', [])]) if tr.get('ring_lights') else Polygon()
     area = area.difference(rings)
+    # baffles only over the lounge zone of photo 4th-Floor-1 (radius ~14 m around the ring); photos 4th-Floor-5 / -3 show the bare
+    # black deck with linear fixtures elsewhere
+    if tr.get('ring_lights'):
+        area = area.intersection(unary_union([Point(G.w(F, rl['c'])).buffer(14.0) for rl in tr['ring_lights']]))
+    # white perimeter bulkhead (photos 4th-Floor-3/-5): 0.6 m deep, 16.9 m up to the deck, not over clerestory windows
+    for a, b in zip(c, c[1:]):
+        if math.hypot(b[0] - a[0], b[1] - a[1]) < 0.3: continue
+        if any(wy1 > 16.95 for (_, _, _, wy1) in G.windows_for_edge(a, b, y0, yc)): continue
+        K.seg_box(K.uid('F4_soffit_'), m_wall, a, b, 16.9, yc, 0.6, off=0.3)
     ns = [p[0] * N[0] + p[1] * N[1] for p in env.exterior.coords]
     us = [p[0] * U[0] + p[1] * U[1] for p in env.exterior.coords]
     nn = min(ns) + 0.3
