@@ -26,7 +26,7 @@ Status legend: `brief` = brief written, `queued` = sent to main, `running`, `rev
 | renaissance-garage | Renaissance Parking Garage | w301680529 | BOS-PIYDC-YP7J2-0MC2Q (30/38 m) | – | **done** (9 calls, ~7.3k tris; glass polish done) |
 | international-village | International Village | w181005838, w485216232, w485216234, w694277702, w694277703, w694277894 | BOS-DRAGL-54J4G-US4FV (72 m) | Cafe Crossing | **done** (11 calls, ~17k tris; polish: f3 white corner box mostly solid) |
 | lightview | Lightview | w665636671, w694282103, w694282102, w830162726 | BOS-WYTYL-PXUAN-ZLU71 (77/80 m) | – | **done** (11 calls, ~25.6k tris) |
-| davenport-a | Davenport Commons A | r63926, w29624725 | BOS-QMVG7-AMJYQ-0RIY4, BOS-UP52D-YQ981-PQ5AC | – | fix (round 1: Columbus bow brick+bands, buff base on Columbus, floor count) |
+| davenport-a | Davenport Commons A | r63926, w29624725 | BOS-QMVG7-AMJYQ-0RIY4, BOS-UP52D-YQ981-PQ5AC | – | accepted r2 (~10 calls, ~28k tris) |
 | davenport-b | Davenport Commons B | w29714352 | BOS-0MYHM-DMLNL-LNSSB (20/24 m) | – | **done** (10 calls, ~15.5k tris) |
 | columbus-780 | 780 Columbus Ave | r15644103 | BOS-EI3Z3-FU70B-3SPNU (shared w/ Cunard rowhouses) | – | **done** (9 calls, ~8.8k tris; polish: lighter verdigris copper) |
 | renaissance-park | Renaissance Park (1135 Tremont) | w29554005 | BOS-AXDQP-WRO9T-9JIXD (36/41 m) | – | accepted r1 (9 calls, 13.9k tris) |
@@ -95,3 +95,4 @@ capacity allows.
 - 2026-12-18: renaissance-park r1 ACCEPTED (Blender GLB, 9 calls, 13.9k tris). Polish (material only, no re-review): brick to salmon ~#b07262, SW ground floor glazing fine. Freestanding red NEU sign → streetscape/POI owner.
 - 2026-12-18: columbus-cunard-rowhouses r1 ACCEPTED (Blender GLB, 6 calls, 44.6k tris). Height decision: 41–37 Cunard stay at BPDA 11.6–11.8 m (4 storeys, photos agree); the 17–17.5 m note applied to 35–31 (16.7 m OK). Lead's earlier note was over-broad.
 - 2026-12-18: st-cyprians-church r1 ACCEPTED (Blender GLB, 12 calls, 56k tris). No tower confirmed (4-side Mapillary + BPDA 12.1 m). Neighbours (Empire, 22/24, hall, w1157241769) OK.
+- 2026-12-18: davenport-a r2 ACCEPTED (Blender). Floor count confirmed 5 upper + ground (my '6 upper?' was wrong). Brightness to be judged on post-neuMapSRGB re-shoot only if visibly off.

@@ -88,7 +88,7 @@ DONE 17:20Z: greenline/corridor.js skips legacy Ruggles hall+busway canopy when 
 | ymca | east | a14a42fb5fce02edb | ACCEPTED (r2) |
 | the-lyra | east | a76d36029475e3f2d | ACCEPTED (r2) |
 | smfa | fenway | a0b8dc52cbcfd0cbd | ACCEPTED |
-| davenport-a | columbus | acdb9edb212480ee9 | r1 fix (Columbus bow, base, floors) |
+| davenport-a | columbus | acdb9edb212480ee9 | ACCEPTED (Blender r2; neuMapSRGB reshoot pending) |
 | davenport-b | columbus | a90ba5cfeeff7a75d | ACCEPTED (r2) |
 TODO east: 271 Huntington roof 8.5 m (BPDA) vs Cohen Wing parapet 9.4 m at seam; photo shows no step -> east lead to resolve.
 DONE 17:30Z: streetscape honors ctx.siteKeepOut (park trees, open-campus trees, path furniture); legacy campusCore buildSite + Krentzman/Centennial labels disabled (ctx.legacyCoreSite to re-enable).
