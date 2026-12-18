@@ -1,3 +1,5 @@
+**shell r2: READY FOR REVIEW (r2)**: fixes 1-5 of review-shell.md done, see "shell r2" below.
+
 **LEAD REVIEW r1: FIX LIST -> see review-shell.md**
 
 ## LEAD → shell (2026-12-18, please keep this block at the top and reply below it)
@@ -75,3 +77,74 @@ inside open areas; west edge open at both stair gaps.
 
 ### LEAD (global, export)
 The main script now joins single-user visible objects into one mesh at export and turns helpers into unit cubes (see zone-common "Export compaction"). Full GLB 2.61 MB (< 3 MB). Keep repeated furniture as linked duplicates; ask before adding > 5k tris.
+
+## shell r2 (2026-12-18), reply to review-shell.md r1.1
+1. **Starbucks west partition** now continues `edge('pit_wall_e')` (u = its south end, 28.83), same split: solid v 4.6..10.4,
+   glazed v 0.65..1.8 + 3.6..4.6, open door v 1.8..3.6. The wood floor starts at that line. The Starbucks N shop front starts
+   at the same u. afterHOURS gains 0.57 m, so the counter clearance only gets bigger (foodcourt's layout is unchanged).
+2. **"Floating fragments" in east_y38 / south_y2 were a camera artefact, not geometry.** `?cam=` with y > 3 switches the
+   player to fly mode and y is the FEET (src/main.js:137-140, player.js EYE 1.68), so "y 3.8" put the eye at 5.5 m, above
+   the 4.2 ceiling: the view looked down on the sunlit top of the ceiling slab, and the exterior walls are back-face culled
+   from inside, so only its window frames showed (the T-shapes). Below y 3 the player stands on the floor (eye = floor +
+   1.68 = 2.73 on the upper level), so an eye at 2.0 or 3.8 can't be placed with shot.mjs inside. Replacement perimeter
+   flies: eye 2.73, pitch 0 and +25 (upper band 3.3-4.2), 2 frames per side, looking along the wall:
+   `.agent/curry-student-center-shell/perS1, perS2, perE1, perE2, perN1, perN2, perW1, perW2` (+ `...u` pitched up),
+   contact sheets `fly0.png` (S, E) and `fly1.png` (N, W). Result: **no z-fighting, no gaps, nothing above the ceiling,
+   walls continuous from floor to ceiling on all four sides**; reveal liners sit at 0.19..0.5 m inside the outline, only on
+   the 12 ground-floor windows + the court slot. FYI: a sunlit band at the top of the far wall in perE/perN = direct sun
+   inside (same issue as requests.md #4 for Ell, the exterior doesn't shadow the interior), not shell geometry.
+3. **Walk test** (lead_walktest.py routes + shell extras, on the integrated .blend; script copy in the shell scratch):
+```
+canopy -> entry_stair -> lounge        end (  8.44, 45.25) y  1.05 want 1.05  y[0.15,1.05] max frame drop 0.00 air frames  0 t  1.9s  OK
+nw_court -> court_steps -> quad        end ( 10.54, 42.90) y  1.05 want 1.05  y[0.60,1.05] max frame drop 0.00 air frames  0 t  0.8s  OK
+south -> s_steps -> strip              end ( 25.40,  6.97) y  1.05 want 1.05  y[0.15,1.05] max frame drop 0.00 air frames  0 t  1.4s  OK
+sw -> sw_steps -> strip                end (  5.25,  6.00) y  1.05 want 1.05  y[0.15,1.05] max frame drop 0.00 air frames  0 t 20.0s  FAIL
+wa in -> bottom tier -> mid tier       end ( -2.95, 22.99) y  0.60 want 0.60  y[0.15,0.60] max frame drop 0.00 air frames  0 t  2.2s  OK
+wa mid -> wa_stair -> mezz             end ( -1.80, 38.98) y  4.30 want 4.30  y[0.60,4.30] max frame drop 0.00 air frames  0 t  5.0s  OK
+wa mid -> wa_quad_s -> quad strip      end (  1.96, 12.20) y  1.05 want 1.05  y[0.60,1.05] max frame drop 0.00 air frames  0 t  0.9s  OK
+wa mid -> wa_quad_n -> quad strip      end (  1.96, 39.30) y  1.05 want 1.05  y[0.60,1.05] max frame drop 0.00 air frames  0 t  0.9s  OK
+mezz balustrade: end u -3.47 y 4.30 blocked OK
+west_edge rail (no gap): end u -1.05 y 0.60 blocked OK
+canopy hall: north wall                end (  6.06, 56.62) y 0.15 stopped OK
+canopy hall: curved edge (inward 5 m)  end (  6.90, 51.74) y 0.15 stopped OK
+canopy hall: south pocket wall         end (  4.38, 46.85) y 0.15 stopped OK
+court landing: side v-                 end (  8.02, 41.75) y 0.60 stopped OK
+court landing: side v+                 end (  8.02, 44.05) y 0.60 stopped OK
+south landing: side u-                 end ( 24.25,  1.20) y 0.15 stopped OK
+south landing: side u+                 end ( 26.55,  1.20) y 0.15 stopped OK
+sw landing: side v-                    end (  1.20,  4.85) y 0.15 stopped OK
+sw landing: side v+                    end (  1.20,  7.15) y 0.15 stopped OK
+south: 5 m inward                      end ( 25.40,  6.13) y  1.05 want 1.05  y[0.15,1.05] max frame drop 0.00 air frames  0 t  1.3s  OK
+sw: 5 m inward                         end (  5.25,  6.00) y  1.05 want 1.05  y[0.15,1.05] max frame drop 0.00 air frames  0 t 20.0s  FAIL
+court: 5 m inward                      end ( 13.13, 42.90) y  1.05 want 1.05  y[0.60,1.05] max frame drop 0.00 air frames  0 t  1.3s  OK
+upper: south wall                      end ( 15.00,  0.85) y 1.05 stopped OK
+upper: east wall                       end ( 45.73, 19.81) y 1.05 stopped OK
+upper: north wall (lounge)             end ( 15.00, 54.37) y 1.05 stopped OK
+upper: court wall v 40.7               end (  4.00, 40.15) y 1.05 stopped OK
+afterHOURS: Starbucks west wall        end ( 28.40,  7.00) y 1.05 stopped OK
+south strip -> afterHOURS door -> food court end ( 26.43,  2.50) y  0.42 want 1.05  y[0.42,1.05] max frame drop 0.28 air frames 13 t 20.0s  FAIL
+corridor_e -> food court doors         end ( 36.94, 42.50) y  1.05 want 1.05  y[1.05,1.05] max frame drop 0.00 air frames  0 t  2.3s  OK
+corridor_e -> Crossroads               end ( 33.50, 49.94) y  1.05 want 1.05  y[1.05,1.05] max frame drop 0.00 air frames  0 t  2.7s  OK
+upper floor sweep: 2105 points, 0 not at 1.05: []
+SUMMARY 28 / 31 passed; ['sw -> sw_steps -> strip', 'sw: 5 m inward', 'south strip -> afterHOURS door -> food court']
+re-run of the 2 non-shell failures with routes around the furniture:
+sw -> sw_steps -> strip (around quad sofa) end (  4.80,  7.79) y  1.05 want 1.05  y[0.15,1.05] max frame drop 0.00 air frames  0 t 20.0s  FAIL
+south strip -> afterHOURS door -> food court end ( 30.38,  2.70) y  1.05 want 1.05  y[1.05,1.05] max frame drop 0.00 air frames  0 t 20.0s  FAIL
+COL at sw blocker: ['COL_G_pier_10', 'COL_Q_sofa_94', 'COL_Q_sofa_95', 'COL_VC_sw_steps_L', 'COL_VC_sw_steps_R']
+SUMMARY 0 / 2 ['sw -> sw_steps -> strip (around quad sofa)', 'south strip -> afterHOURS door -> food court']
+```
+   Shell checks all pass: hall walls / curved edge / pocket wall, court / S / SW landing sides, 5 m inward from the S and court
+   in-points, perimeter walls, Starbucks west wall, corridor → food-court doors, corridor → Crossroads, upper-floor sweep
+   (2105 points, all 1.05). **Failures, none from shell geometry:**
+   - REQUEST 7 (quad + circulation): **the SW entrance is a dead end at the top of sw_steps.** The player stops at u 5.25
+     (sw→sw_steps→strip and "sw: 5 m inward"; the lead's own route fails the same way). `Q_sofa_94/95` (red_sofa_groups[3],
+     moved to u 5.6..7.89, v 4.87..6.73) block +u, and `COL_VC_sw_steps_L` (the stair's v 7.5 side guard, reaching past
+     u 4.4) blocks the way north at u 4.8. Remedy: quad moves that sofa group clear of u 4.4..6.2, or circulation stops its
+     side COL at the stair's top edge u 4.4.
+   - afterHOURS route: blocked by `COL_FC_sb_table_0` at (30.4, 2.7), a café table just inside the door. You can walk
+     around it, so it isn't a shell issue. FYI to foodcourt: keep ~1.2 m clear in front of the west door (u 28.9..30.5,
+     v 1.8..3.6).
+4. Crossroads plate removed (only foodcourt's "Crossroads · Bookstore" sign remains, see corridor.png).
+5. Re-shot from the integrated build (main-script full run: shell 7.9k tris, GLB 2.60 MB): `door_canopy.png`,
+   `hall2.png`, `corridor.png`, `sb_west2.png` (new west door of afterHOURS), sheet `fly2.png`. Nothing else changed.
+   The exterior brick at u 4.8 still shows in hall2 (requests.md #10, lane A).
