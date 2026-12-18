@@ -11,4 +11,4 @@ PUSHED_BY: lane A (main Claude Code session)
 Resuming all region agents after weekly limit reset (04:00 UTC 2026-12-18).
 
 ## Lane B
-Done: All 8 Lane B milestones! Interiors (Snell Library, Curry, ISEC, EXP, Ell Hall, Ruggles, Cabot, Marino) + Visitor Experience UI (door `[E]` enter/exit, info plaques `[I]`, guided tour `[G]`, mobile touch bar, perf HUD `[P]` & adaptive LOD).
+Not started yet — begin with research/dispatch/LANES.md lane B item (1) Snell Library interior.
