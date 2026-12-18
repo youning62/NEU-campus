@@ -34,3 +34,15 @@ and the photos. The lead checked `overlay-F4.png`: every pod sits on the warped 
 ## For lane A (optional verification, not blocking)
 The `4th-Floor-3` photo shows larger F4 windows (≈1.3 × 1.3 m, sill ≈0.9 m above the floor) than the exterior's F4 row (1.05 × 1.3 m, sill 1.4 m above F4).
 The facade in that photo is not identified, so the lead logs it as a question in `research/interiors/requests.md` rather than a change request.
+
+## r2 (2026-12-18): **NOT YET: 1 fix (ring position)**. The pod item is ACCEPTED.
+- **Pod compare (r1 fix 2): ACCEPT.** `felt_mauve` is on the inside face of the back wall behind the TV only, and the exteriors/dividers are `wall`, as in Group-Study-Room-1.
+  The camera looks at the back wall square-on, while the photo looks along the glass front. That is a viewpoint difference, not a geometry one, so it is accepted.
+- **Ring compare (r1 fix 1): ring, baffles, teal band and the FU lounge now line up, but the left third of the frame does not match.** The game shows the
+  side wall of pod 422/423 where the photo shows the window wall with the teal banquette and planters. The ring position (plan 430,225) is a guess, so the
+  photo is the better evidence. Lead decision: **move the ring.**
+  1. Shift `plan_f4.json` `ring_lights[0].c` so that, from the photo camera, the view to the left (≈ 20–35° left of the heading) passes clear of every pod and
+     reaches the window wall at ≤ ~10 m. Start with ~3 m along the camera's right vector (≈ east, away from 422/423), shift the camera by the same offset,
+     and iterate on the shot. FU's lounge items are tagged `ring` and follow automatically (FU re-checks colliders). Keep the teal band and baffles centred on the ring.
+  2. Re-shoot `compare-f4-floor1-ring.png` from the shifted camera, and check FU's ring compare (`compare-fu-f4-ring.png`) once more with the same camera, so that FU's
+     accepted state still holds. Note the new ring position and camera in f4-notes.md.

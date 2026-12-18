@@ -135,7 +135,7 @@ F1 room list (from the map; all modelled):
 | F1 | lead | r3 done | Hub compare ACCEPT; layout ACCEPT; lobby/gates and classroom views ACCEPT vs map; stair 1 opened for VC |
 | F2 | F2 specialist | r1 | NOT YET: `review-f2.md` (carpet, open the W/NW voids, corridor window head, WALK in stair-2 solid) |
 | F3 | F3 specialist | r2 | **ACCEPT** (`review-f3.md`) |
-| F4 | F4 specialist | r1 | NOT YET, 2 re-shoots: `review-f4.md` (ring compare viewpoint, pod compare with `felt_mauve`). Wings excluded: they are 3 storeys (BPDA + Commons NW photo) |
+| F4 | F4 specialist | r2 | NOT YET, 1 fix: `review-f4.md` (move the guessed ring so the photo-1 view to the windows is clear of pod 422/423; pod compare ACCEPTED). Wings excluded: they are 3 storeys (BPDA + Commons NW photo) |
 | VC | VC specialist | r2 | **ACCEPT** (`review-vc.md`). Decisions: F4 void stays closed (no map evidence), one shaft rect accepted, LL next round |
 | FU | FU specialist | r2 | **ACCEPT** (`review-fu.md`) |
 
