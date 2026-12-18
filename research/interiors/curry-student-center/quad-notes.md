@@ -27,26 +27,29 @@ joined mesh will do.
    entry_stair, court_steps). Move / drop pieces that break it.
 
 ## r2 changes (review-quad.md fixes 1-4)
-1. **Stair run-outs.** New rule in code: every `stairs[]` rect gets 1.2 m foot/head run-out rects; every furniture piece is
-   checked (tables nudged <= 0.6 m or dropped, chairs/stools/side tables dropped, sofa/ottoman/booth rects slid across the run
-   <= 2.5 m, else clipped). Moved/dropped this build (`[quad] moved:` lines of the main log):
-   - red_sofa_groups[3] (u 4.65..7.89, v 4.87..6.73) -> v 2.64..4.50 (slid south out of the sw_steps head band; was COL_Q_sofa_95)
+1. **Stair run-outs.** Rule in code: every `stairs[]` rect gets 1.2 m foot/head run-out bands. Tables/chairs/stools use the
+   straight band (tables nudged <= 0.6 m, else dropped; chairs/stools in it dropped); sofas, ottomans, booth and side tables
+   use the band widened by 1.2 m to each side (diagonal clearance) and are slid across the run (<= 3.5 m, landing >= 1 m from
+   any pier) or else clipped. Moved/dropped in this build (`[quad] moved:` lines of the main log):
+   - red_sofa_groups[3] = `Q_sofa_95` (u 4.65..7.89, v 4.87..6.73) -> v 1.44..3.30 (1.2 m south of the sw_steps head band;
+     1.49 m from `COL_G_pier_10`)
+   - red_sofa_groups[2] = `Q_sofa_94` (v 8.14..11.09) -> v 8.70..11.09 (1.2 m north of the band; 2.5 m from pier_10;
+     now back-to-back rows, depth 2.39)
    - pit table (21.91, 34.24) -> (22.01, 34.24) (curved_stair foot)
    - window 2-top (0.94, 38.04) -> (0.94, 37.84), its north chair dropped (wa_quad_n head)
-   - side tables dropped: (22.95, 8.88) and (11.20, 55.20) (inside a column), none others.
-   Known residue: the pit_rail run north of the gap starts at v 29.64 while pit_stair ends at 29.83 (plan gap_v), so 0.19 m of
-   rail sits in the stair-head band; left as traced.
+   - side tables dropped: (22.95, 8.88) and (11.20, 55.20) (inside a column).
+   Known residue: pit_rail's north run starts at gap_v 29.64 while pit_stair ends at 29.83, so 0.19 m of rail is in the
+   stair-head band (plan value, left as traced). Shot `.agent/curry-student-center-quad/r2_g.png`: SW stair head, clear.
 2. **counter_u** read from plan.json (`ws['counter_u']` = 21.3): solid S wall u 21.3..28.83, counter rail west of it.
-3. **Walk test** (real, on the full main-script build 2026-12-18, `assets/blender/interiors/curry-student-center.blend`):
+3. **Walk test** (real, on the final full main-script build 2026-12-18, `assets/blender/interiors/curry-student-center.blend`):
    `.agent/curry-student-center-quad/quad_walktest.py` (copy of circulation's engine replica + quad routes), output
    `.agent/curry-student-center-quad/walktest.txt`: **22 / 22 passed** at 4.2 and 9.0 m/s: SW door -> sw_steps -> south strip
    (1.05) OK; south strip -> kiosk top (1.05) OK; south strip -> bleacher top OK; bleacher top -> pit floor (0.00) OK;
    pit -> bleachers -> top OK; pit -> pit_stair -> through gap_v (1.05) OK; north lounge -> entry_stair foot (0.15) OK;
    guards blocked OK: rail (v 22, v 34), kiosk front both ways, bleacher N guard, S counter, pit S wall, curved balustrade.
-   Lead's `lead_walktest.py` on the same build: `sw -> sw_steps -> strip` now **OK**; 9/10, the only failure is
-   `wa mid -> wa_stair -> mezz` (West Addition / circulation, not quad).
+   Lead's `lead_walktest.py` on the same build: **10 / 10 passed** (`sw -> sw_steps -> strip` ends at (6.40, 7.48) y 1.05 OK).
 4. **Re-shot** from that full build (GLB 2.61 MB): `.agent/curry-student-center-quad/r2_a6.png` (compare view),
-   `r2_c.png` (north lounge), `r2_b.png` (pit TVs), `r2_f.png` (west strip + rail stools). Nothing of the zone missing or
+   `r2_c.png` (north lounge), `r2_b.png` (pit TVs), `r2_f.png` (west strip + rail stools), `r2_g.png` (SW stair head). Nothing of the zone missing or
    re-materialled after compaction. Compare panel `research/raw/.../compare-quad-bleachers.png` re-made with r2_a6 and the
    caption "Layout follows QP; photo arrangement is mirrored (older layout or flipped image)".
 
@@ -106,9 +109,9 @@ joined mesh will do.
 - 20 carpet stripes (red + dark, 0.25-0.6 × 3-8 m along v), seeded random, on pit / quad / lounge_n / lobby_s, clear of holes.
 
 ## Counts
-- Seats: pit 116 (32 tables; wall-, column- and stair-foot chairs dropped); upper level 102 table seats + 35 rail stools = 137 (+7 at the S counter); lounge benches/ottomans
+- Seats: pit 116 (32 tables; wall-, column- and stair-foot chairs dropped); upper level 101 table seats + 35 rail stools = 137 (+7 at the S counter); lounge benches/ottomans
   31; sofa seats 63.
-- Zone-only build: 22.4k visible tris (budget 35k), 12 materials, 110 COL_, 21 WALK_.
+- Zone-only build: 22.3k visible tris (budget 35k), 12 materials, 110 COL_, 21 WALK_.
 
 ### LEAD (global, export)
 The main script now joins single-user visible objects into one mesh at export and turns helpers into unit cubes (see zone-common "Export compaction"). Full GLB 2.61 MB (< 3 MB). Keep repeated furniture as linked duplicates; ask before adding > 5k tris.
