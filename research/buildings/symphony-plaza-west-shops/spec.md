@@ -38,6 +38,17 @@ about one third of the wing). Second pier u 14.30–14.60.
 - Commons Symphony-station headhouse photos (Pi.1415926535, CC BY-SA) were checked: the ground storey is not visible, so they are not used.
 - Fresha listing (to confirm Ruby Nails is open; text only).
 
+## Blender (2026-12-18 switch)
+- Source `assets/blender/shopblocks/symphony-plaza-west-shops.blend`, generated headless by a bpy script
+  (`.agent/spws/model.py`, not in the repo): fascia boards and piers are bevelled boxes, the lettering is extruded text
+  meshes (DejaVu Sans Bold for "caffè bene", Liberation Sans Bold Italic for the "Nails" neon tube, with a bevel), the
+  door frames are jamb/head/stile/push-bar parts, the AC louvres use an Array modifier, the A-board uses Solidify.
+  Night: `lamp…` materials (letters, neon, LED border, pendant strips), `glassDoor` glass. Metre box-projected UVs on
+  every mesh (meshes without a uv attribute caused a three.js shader error: `uv4294967295`).
+- Export `assets/glb/shopblocks/symphony-plaza-west-shops.glb` (~190 KB). The JS module keeps the labels and the A-board
+  collider; its geometry code stays as the `?noglb` fallback.
+- Old JS-import .blend backed up to `.agent/spws/old-from-js.blend`.
+
 ## Uncertain
 - Ruby Nails lettering text/style (illegible): modelled as window vinyl + neon only.
 - Exact door positions (±0.5 m), exact pier positions (±0.4 m): taken from low-resolution panoramas.

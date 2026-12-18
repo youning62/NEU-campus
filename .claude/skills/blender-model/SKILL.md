@@ -59,3 +59,9 @@ tools/blender/start-blender-mcp.sh      # interactive Blender (GUI on Xvfb :99) 
 - Keep each GLB small: reuse materials, instance repeated parts (linked duplicates), textures ≤ 2048 px.
 - Telemetry and online asset add-ons (PolyHaven, Sketchfab, Hyper3D) stay **off**.
 - Don't commit reference imagery; Google imagery is banned entirely.
+
+## Known pitfalls (2026-12-18)
+- A mesh whose materials have no image texture may be exported without TEXCOORD_0. three then fails to compile with `uv4294967295` if anything expects UVs. Keep a UV map on every mesh, or bake the colours into a colour attribute.
+- `glass…`-named materials get their day tint from the plain base colour, not from vertex colours. Give them a real base colour.
+- Kit maps are linear data. The loader restores this by stamp, by name or by `Material_<i>`. If you rename a material that uses a kit map, set the custom property `neuMapLinear = 1`. If you re-encode the map to sRGB in Blender, set `neuMapSRGB = 1` instead.
+- Decals and signs with alpha get polygonOffset in the loader. Still keep them 2–5 cm off the wall.

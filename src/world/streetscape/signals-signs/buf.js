@@ -98,7 +98,9 @@ export function propParts(P) {
     if (!g.attributes.normal) g.computeVertexNormals();
     const n = g.attributes.position.count;
     const u = g.attributes.uv ? Float32Array.from(g.attributes.uv.array) : new Float32Array(n * 2);
-    for (let i = 1; i < u.length; i += 2) u[i] = 1 - u[i]; // glTF v-down -> atlas v-up
+    // gltfpack quantises UVs and compensates with KHR_texture_transform (three puts it in map.repeat/offset)
+    const rp = m.map ? m.map.repeat : { x: 1, y: 1 }, of = m.map ? m.map.offset : { x: 0, y: 0 };
+    for (let i = 0; i < u.length; i += 2) { u[i] = u[i] * rp.x + of.x; u[i + 1] = 1 - (u[i + 1] * rp.y + of.y); } // glTF v-down -> atlas v-up
     const nm = (m.name || '').toLowerCase();
     return { p: g.attributes.position.array, n: g.attributes.normal.array, u, role: nm.startsWith('signface') ? 'face' : nm.startsWith('lens') ? 'lens' : 'solid', col: m.color.clone() };
   });

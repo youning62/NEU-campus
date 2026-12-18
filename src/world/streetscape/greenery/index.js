@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { Banded } from '../inst.js';
 import { rng, hashStr } from '../../../core/util.js';
 import { TREES, PITS } from './data.js';
+import { ORTHO_TREES } from './ortho.js';
 import OSM_FULL from '../../../data/osm.json'; // same module main.js imports (deduped): unfiltered POIs incl. shop-block claims
 import { loadProp, placeProp } from '../propGLB.js';
 import gHoneylocust from '../../../../assets/glb/props/tree-honeylocust.glb';
@@ -73,7 +74,7 @@ export async function build(ctx, S) {
   const shopGrid = new Map();
   for (const p of OSM_FULL.pois || ctx.data.pois || []) if (SHOP_RE.test(p.kind || '')) { const k = Math.floor(p.x / 10) * 100003 + Math.floor(p.z / 10); (shopGrid.get(k) || shopGrid.set(k, []).get(k)).push(p); }
   const shopNear = (x, z) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const p of shopGrid.get((Math.floor(x / 10) + i) * 100003 + Math.floor(z / 10) + j) || []) if ((p.x - x) ** 2 + (p.z - z) ** 2 < 100) return true; return false; };
-  const stats = { shop: 0, shopMoved: 0, bprd: 0, osm: 0, fill: 0, keepOut: 0, building: 0, road: 0, clamped: 0, pits: 0 };
+  const stats = { shop: 0, shopMoved: 0, bprd: 0, ortho: 0, osm: 0, fill: 0, keepOut: 0, building: 0, road: 0, clamped: 0, pits: 0 };
   const onPark = (x, z) => geo.areasAt(x, z).some((a) => PARK_K.has(a.k));
   const inCS = (x, z) => CS_REGIONS.some(([a, b, c, d]) => x > a && x < b && z > c && z < d);
   const near = new Map(); // 4 m hash of placed trunks (dedupe OSM vs BPRD)
@@ -151,6 +152,7 @@ export async function build(ctx, S) {
 
   // ---------------------------------------------------------------- 1. BPRD inventory (real positions + species)
   for (let i = 0; i < TREES.length; i += 5) add(TREES[i] / 10, TREES[i + 1] / 10, TREES[i + 2], TREES[i + 3], TREES[i + 4], 'bprd');
+  for (const [x, z, a, c, d] of ORTHO_TREES) add(x, z, a, c, d, 'ortho');
   for (let i = 0; i < PITS.length; i += 2) {
     const x = PITS[i] / 10, z = PITS[i + 1] / 10;
     if (nearTree(x, z, 2)) continue;
@@ -207,7 +209,17 @@ export async function build(ctx, S) {
     try {
       const P = await loadProp(ctx, bytes);
       if (P.near.length !== 1 || !P.near[0].geo.attributes.color && m === mat) return null;
-      return { near: [{ geo: P.near[0].geo, mat: m }], far: P.far.slice(0, 1).map((f) => ({ geo: f.geo, mat: m })) };
+      // gltfpack quantises texcoords and stores the remap as KHR_texture_transform on the GLB material's map: bake it
+      // into the uv attribute before the material is swapped for the shared one (whose atlas has no transform)
+      const fix = ({ geo, mat: gm }) => {
+        const uv = geo.attributes.uv, t = gm && gm.map;
+        if (uv && t && !geo.userData.uvBaked) {
+          for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * t.repeat.x + t.offset.x, uv.getY(k) * t.repeat.y + t.offset.y);
+          uv.needsUpdate = true; geo.userData.uvBaked = true;
+        }
+        return { geo, mat: m };
+      };
+      return { near: [fix(P.near[0])], far: P.far.slice(0, 1).map(fix) };
     } catch (e) { console.error('[greenery] glb', e); return null; }
   };
   let nGlb = 0;
@@ -225,5 +237,5 @@ export async function build(ctx, S) {
     if (P) placeProp(ctx, S, P, items, { name, rMax: 160, castShadow: false });
     else reg(new Banded(ctx.scene, fb(), pitMat, items, { rMax: 160, name }));
   }
-  console.log(`[greenery] trees ${all.length} [blender glb species ${nGlb}/7] (bprd ${stats.bprd}, osm ${stats.osm}, fill ${stats.fill}) per-arch ${lists.map((l) => l.length).join('/')}, grates ${grates.length}, pits ${pits.length} (empty ${stats.pits}); rejected keepOut ${stats.keepOut} building ${stats.building} road ${stats.road}; crowns clamped ${stats.clamped}; shopfront moved ${stats.shopMoved} dropped ${stats.shop}`);
+  console.log(`[greenery] trees ${all.length} [blender glb species ${nGlb}/7] (bprd ${stats.bprd}, ortho ${stats.ortho}, osm ${stats.osm}, fill ${stats.fill}) per-arch ${lists.map((l) => l.length).join('/')}, grates ${grates.length}, pits ${pits.length} (empty ${stats.pits}); rejected keepOut ${stats.keepOut} building ${stats.building} road ${stats.road}; crowns clamped ${stats.clamped}; shopfront moved ${stats.shopMoved} dropped ${stats.shop}`);
 }
