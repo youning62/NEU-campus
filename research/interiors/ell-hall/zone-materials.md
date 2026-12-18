@@ -3,6 +3,14 @@ Owner: materials specialist. Files: `assets/blender/interiors/ell-hall/materials
 `assets/blender/interiors/ell-hall/zone_fixtures.py` (light fixtures, plaques, wayfinding, EXIT signs, the
 "BLACKMAN AUDITORIUM" lettering if evidence exists). Reviewer: Ell Hall lead.
 
+## Status (r1, lead)
+`sign_red` was renamed to **`sign_exit` (green)**: green EXIT signs are documented in the hall (Commons DethWench photo). No
+zone used the old name. The palette count is 15 of 16. Owned files: `materials.py`, `zone_fixtures.py`, scratch
+`.agent/ell-hall-materials/`. Fixture owner list (avoid double placement): lobby downlights stay in zone_lobby until you
+deliver `FIXTURES_lobby_light_*` (then the lead removes the r0 ones); foyer/corridor EXIT signs: you place them
+(`FIXTURES_exit_*`) above the foyer's 4 south door pairs and both corridor end doors (positions in plan.json and the
+zone briefs); room-number plaques next to the corridor doors (read the door u list from zone_corridors once delivered).
+
 ## What
 1. Calibrate the palette in `materials.py` (r0 by the lead). photo003 is strongly warm-graded: derive a white-balance
    correction from a neutral reference (e.g. the steps' grey-veined marble, the white light panels seen through the doors).
@@ -17,7 +25,7 @@ Owner: materials specialist. Files: `assets/blender/interiors/ell-hall/materials
 ## Photos
 photo003 (NGN, reference only), photo009, dethwench (Commons CC BY-SA 3.0, auditorium hall: EXIT signs, seat red, wood).
 
-## Acceptance
+## Acceptance (lead review, written to review-materials.md)
 1. A palette table (sample → corrected hex) appended to this file, and the compare of the lobby (photo003 viewpoint, raw dir)
    showing that floor, steps, mahogany, brass and plinth read like the photo.
 2. ≤ 16 materials in the GLB; emissive only on lights and signs.
@@ -39,17 +47,22 @@ photo003 (NGN, reference only), photo009, dethwench (Commons CC BY-SA 3.0, audit
 - Build (any zone set, for testing): `python3 -I assets/blender/interiors/ell-hall.py lobby <yourzone>`. The lead re-runs the
   full build before delivery. **Exports are serialised:** the script writes the shared .blend/.glb/.glb.js, so wait for any
   other running export and run it only for a quick check.
-  Game: `node tools/build.mjs --out=.agent/ell-hall-<zone> --only=ground` (interior only, no exterior: best for geometry)
+  Game: `node tools/build.mjs --out=.agent/ell-hall-<zone> --only=ground` + shots with **`--q=noglb`** (interior only: lane A's
+  baked exterior GLB `assets/glb/core/ell-hall.glb` is NOT stubbed by --only, only `?noglb` removes it; best for geometry)
   and `--only=ground,buildings,ell-hall` (integration with the exterior; the lane-A placeholder vestibule still overlaps the lobby).
-  Shots: `node tools/shot.mjs .agent/ell-hall-<zone>/x.png "x,y,z,yawDeg,pitchDeg,fov" 14 960 540 --dir=.agent/ell-hall-<zone>`
-  (camera y = floor + 1.6; yawDeg 0 = north, 90 = west, 180 = south, 270 = east; looking +v (south into the building) =
+  Shots: `node tools/shot.mjs .agent/ell-hall-<zone>/x.png "x,y,z,yawDeg,pitchDeg,fov" 14 960 540 --dir=.agent/ell-hall-<zone> --q=noglb`
+  (camera y = FEET height = the floor top, the game adds the 1.68 m eye; y > 3 switches to fly mode; yawDeg 0 = north, 90 = west, 180 = south, 270 = east; looking +v (south into the building) =
   yaw ≈ 206.6). World position of a plan point: `python3 -I -c "import sys; sys.path.insert(0,'assets/blender/interiors/ell-hall'); import georef as G; print(G.T(u, v))"`.
   The shared browser semaphore allows at most 4 browsers. Use only `tools/shot.mjs`.
 - Deliver: compare PNGs `research/interiors/ell-hall/compare-<zone>-<n>.png` (photo | game, 960×540 each, side by side,
   via PIL or `.claude/skills/photo-to-model/scripts/compare.py`) ONLY when the photo is openly licensed (Commons CC/PD).
   For NGN/© photos, write the compare to `research/raw/interiors/ell-hall/compare-<zone>-<n>.png` (git-ignored) and describe
-  it. Also one top-down shot of your zone (`pitch -89`, high y), plus a short report: what matches and what doesn't, tris,
+  it. Also one top-down shot of your zone (`pitch -90`, high y; overlay helper: `python3 -I .agent/ell-hall-lead/overlay.py
+  <shot.png> <out.png> x y z fov pitch` draws plan.json on it), plus a short report: what matches and what doesn't, tris,
   materials used.
-- Never: edit files outside your zone file and your scratch dir `.agent/ell-hall-<zone>/`; any git write command
+- Report/requests: keep `research/interiors/ell-hall/<zone>-notes.md` (yours): put open requests to the lead at the TOP
+  under `## Requests` (one numbered line each), then your report. The lead answers there and writes the verdict to
+  `review-<zone>.md` (ACCEPT or a numbered fix list).
+- Never: edit files outside your zone file, your `<zone>-notes.md` and your scratch dir `.agent/ell-hall-<zone>/`; any git write command
   (add/commit/checkout/stash/reset/push); Google imagery/APIs. Downloads go only under `research/raw/interiors/ell-hall/`.
   Use a descriptive User-Agent (`neu-campus-research/1.0`) and back off on HTTP 429.

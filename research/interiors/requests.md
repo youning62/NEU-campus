@@ -63,3 +63,8 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
         `m.edgeNear(...W(4.8, 53))`) **and v = 49, u 2.3..4.8** (`m.edgeNear(...W(3.5, 49))`), main | canopy block E1: hide both
         for **y 0..10.0** (E1's roof); keep above 10.0. Interior: the canopy entry hall (sill 0.15) spans u 2.6..9.6, v 46.3..56.9.
     The interior supplies its own faces on these lines. Curry lead, 2026-12-18.
+
+4. (ell-hall, lane A `src/world/b/core/ell-hall.js` / baked `assets/glb/core/ell-hall.glb`, optional) **Sun reaches the interior.**
+   With the exterior loaded, direct sun still lands on the interior floor and walls of the Ell lobby/corridors (diagonal bright bands
+   at the top of the corridor walls, sun patches on the floor: `.agent/ell-hall-corridors/int_mw.png`). The shell/roof doesn't seem
+   to cast shadows onto the interior. Please check that the exterior meshes (roof, walls) have `castShadow = true` in the GLB path. Ell lead, 2026-12-18.

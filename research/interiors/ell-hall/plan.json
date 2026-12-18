@@ -1,6 +1,6 @@
 {
- "_doc": "Ell Hall interior plan, level 2 (main entrance level). PLAN FRAME: u (m) along the north front from the NW exterior corner toward the NE corner, v (m) from the outer face of the north front inward (south). y = world height (m). Georeferenced to world by assets/blender/interiors/ell-hall/georef.py (similarity fit to the OSM footprint corners). STATUS: INFERRED, not traced. No official floor plan could be obtained yet (see brief.md, Sources). Every element carries 'src': ext = matched to the exterior module src/world/b/core/ell-hall.js; photo003 = NGN photo 040122_MM_Ell_Hall_Husky_003 (reference only); bpda = BPDA massing; inferred = layout assumption to be replaced when the plan arrives.",
- "status": "inferred-r0",
+ "_doc": "Ell Hall interior plan, level 2 (main entrance level). PLAN FRAME: u (m) along the north front from the NW exterior corner toward the NE corner, v (m) from the outer face of the north front inward (south). y = world height (m). Georeferenced to world by assets/blender/interiors/ell-hall/georef.py (similarity fit to the OSM footprint corners). STATUS r1: the only official plan (Blackman Venue Information Packet, 10.21.24, p12-13) is a schematic of the auditorium/stage, NOT to scale and NOT showing Ell's lobby, foyer or corridors; it constrains the layout topologically (auditorium south of Ell, stage at the south end, gallery hallway west, costume shop east). Lobby = exterior + photo003; foyer/corridors = inferred, constrained by the BPDA Blackman block (centred on the lobby axis) and the OSM tunnel spine (see brief.md section 1-2). Every element carries 'src': ext = matched to the exterior module src/world/b/core/ell-hall.js; photo003 = NGN photo 040122_MM_Ell_Hall_Husky_003 (reference only); bpda = BPDA massing (via src/world/b/core/blackman-auditorium.js); packet = Blackman V.I.P. packet (reference only, research/raw/interiors/ell-hall/Blackman_Packet.pdf); inferred = layout assumption to be replaced when the plan arrives.",
+ "status": "inferred-r1 (packet-constrained, lobby from exterior + photo003)",
  "footprint": {
   "L": 46.44,
   "D": 20.9,
@@ -72,14 +72,15 @@
    "side_openings": [],
    "statue": {
     "u": 23.22,
-    "v": 6.2,
+    "v": 4.82,
     "plinth": [
-     0.95,
-     0.95,
-     1.05
+     0.78,
+     0.78,
+     0.57
     ],
     "faces": "north (toward the entrance)",
-    "src": "photo003 (statue centred on the middle Blackman door); ext puts it at d 7.5"
+    "src": "photo003 viewpoint solve with eye fixed at L2+1.68 (lobby specialist r1 req 5, lead-accepted): plinth front face v 4.43, 0.78 wide x 0.57 tall (pixel aspect 212/290 = 0.73 checked by the lead), dog ~1.40 m above the base slab (510 px vs plinth 290 px); centred on the middle Blackman door pair",
+    "dog_h": 1.4
    },
    "src": "width = the 3 entrance bays (ext strips k 4..6, u 17.37..29.07); depth to the Blackman steps (ext DB = 10); photo003 shows the steps running past both image edges (> 8.3 m wide at the door wall)",
    "side_openings_src": "none: no evidence of lobby side openings; the E-W circulation runs behind the Blackman doors (see corridor_w/e)"
@@ -93,10 +94,12 @@
    "tread": 0.33,
    "landing": 0.6,
    "rails_u": [
-    21.48,
-    24.96
+    21.72,
+    24.72
    ],
-   "src": "photo003: 5 risers (the first one dark green-black marble, 24 px), 4 treads + landing, full lobby width; nosing shadow rows 501/460/422/386/353 px; brass rails at centre -1.74/+1.74 m (px 370/915) on the outer half of each pier"
+   "src": "photo003: 5 risers (the first one dark green-black marble, 24 px), 4 treads + landing, full lobby width; nosing shadow rows 501/460/422/386/353 px; brass rails at centre -1.74/+1.74 m (px 370/915) on the outer half of each pier",
+   "rails_src": "photo003: posts on tread 1 and tread 4 back-project to u 21.74 / 24.71 -> on the pier centres 23.22 -+ 1.5 (lobby specialist r1, accepted)",
+   "base_band": "first riser only (dark green-black marble); no flush floor strip (photo003 rows 528+ are already the light floor)"
   },
   "blackman_doors": {
    "wall_v": 10.0,
@@ -124,19 +127,19 @@
   "foyer": {
    "poly": [
     [
-     13.0,
+     11.1,
      10.3
     ],
     [
-     33.44,
+     35.34,
      10.3
     ],
     [
-     33.44,
+     35.34,
      20.5
     ],
     [
-     13.0,
+     11.1,
      20.5
     ]
    ],
@@ -144,12 +147,12 @@
    "ceiling": "foyer_ceiling",
    "auditorium_doors_v": 20.5,
    "auditorium_door_pairs_u": [
-    16.0,
-    20.6,
-    25.84,
-    30.44
+    13.0,
+    18.1,
+    28.34,
+    33.44
    ],
-   "src": "inferred: Blackman orchestra foyer behind the doors, inside Ell up to its south wall (party wall with Blackman, BPDA link v 20.9..26.4 not used yet)",
+   "src": "packet: 'Blackman inner lobby' directly behind the Ell lobby doors (egress text). Width: inner faces of the BPDA auditorium block walls (u 10.58/35.66 outer, ~0.4 m walls) made symmetric about the lobby axis 23.22 -> u 11.1..35.34. Depth inside Ell up to its south wall (v 20.5); the inner lobby continues into the Blackman link (out of scope): the south wall doors stand in for it. Door pairs on the seating-chart aisles: centre section ~17 seats x 0.53 m -> aisles at 23.22 +- 5.12, wall aisles at +- 10.22 (inferred).",
    "side_openings": [
     {
      "side": "W",
@@ -161,7 +164,8 @@
      "v0": 13.0,
      "v1": 15.6
     }
-   ]
+   ],
+   "side_openings_src": "inferred: OSM NEU tunnel spine (layer -1) at v ~14.3"
   },
   "corridor_w": {
    "poly": [
@@ -170,11 +174,11 @@
      13.0
     ],
     [
-     13.0,
+     11.1,
      13.0
     ],
     [
-     13.0,
+     11.1,
      15.6
     ],
     [
@@ -185,12 +189,12 @@
    "floor": "foyer",
    "ceiling": "corridor_ceiling",
    "end": "stair W",
-   "src": "OSM evidence: the NEU tunnel footway (layer -1) runs E-W through Ell at v 14.1 (u 4.0) .. 14.5 (u 45.7) and turns south at u 4.0 and u 45.6 -> structural/circulation spine at v ~14.3 with cores at both ends; level-2 corridor assumed above it (centre v 14.3, 2.6 m wide), at the foyer/landing level, opening off the foyer sides"
+   "src": "OSM evidence: the NEU tunnel footway (layer -1) runs E-W through Ell at v 14.1 (u 4.0) .. 14.5 (u 45.7) and turns south at u 4.0 and u 45.6 -> structural/circulation spine at v ~14.3 with cores at both ends; level-2 corridor assumed above it (centre v 14.3, 2.6 m wide), at the foyer/landing level, opening off the foyer sides. r1: ends trimmed to the new foyer sides (u 11.1 / 35.34). Packet: the Gallery hallway / Ell Concourse is on Blackman's WEST side at the stage (low) end, i.e. below the orchestra rear/foyer level -> the W stair core is the assumed link down to it (OSM tunnel turns south at u 4.0 = Blackman west wing, Ell u 3.15..10.58)."
   },
   "corridor_e": {
    "poly": [
     [
-     33.44,
+     35.34,
      13.0
     ],
     [
@@ -202,14 +206,14 @@
      15.6
     ],
     [
-     33.44,
+     35.34,
      15.6
     ]
    ],
    "floor": "foyer",
    "ceiling": "corridor_ceiling",
    "end": "stair E",
-   "src": "OSM evidence: the NEU tunnel footway (layer -1) runs E-W through Ell at v 14.1 (u 4.0) .. 14.5 (u 45.7) and turns south at u 4.0 and u 45.6 -> structural/circulation spine at v ~14.3 with cores at both ends; level-2 corridor assumed above it (centre v 14.3, 2.6 m wide), at the foyer/landing level, opening off the foyer sides"
+   "src": "OSM evidence: the NEU tunnel footway (layer -1) runs E-W through Ell at v 14.1 (u 4.0) .. 14.5 (u 45.7) and turns south at u 4.0 and u 45.6 -> structural/circulation spine at v ~14.3 with cores at both ends; level-2 corridor assumed above it (centre v 14.3, 2.6 m wide), at the foyer/landing level, opening off the foyer sides. r1: ends trimmed to the new foyer sides (u 11.1 / 35.34). Packet: the Gallery hallway / Ell Concourse is on Blackman's WEST side at the stage (low) end, i.e. below the orchestra rear/foyer level -> the W stair core is the assumed link down to it (OSM tunnel turns south at u 4.0 = Blackman west wing, Ell u 3.15..10.58)."
   },
   "stair_w": {
    "poly": [
@@ -230,7 +234,7 @@
      18.5
     ]
    ],
-   "src": "inferred: core at the west end where the OSM tunnel turns south (u 4.0, v 14.1)"
+   "src": "inferred: core at the west end where the OSM tunnel turns south (u 4.0, v 14.1); r1: also the assumed way down to the Ell Concourse / Gallery hallway (packet p12, west side, lower level)"
   },
   "stair_e": {
    "poly": [
@@ -256,9 +260,89 @@
  },
  "photo_viewpoints": {
   "photo003": {
-   "status": "unsolved",
-   "exif": "Nikon D5, 42 mm, full frame -> hfov 46.4 deg on the 3:2 frame (if uncropped)",
-   "note": "verticals are parallel (pitch ~0 or corrected); the 1400x932 NGN frame may be cropped. Lobby specialist: solve the viewpoint by matching the step/door edges in the game shot."
+   "status": "solved r1 (lobby specialist)",
+   "u": 23.22,
+   "v": 0.4,
+   "eye_above_L2": 1.68,
+   "yaw": 206.6,
+   "hfov": 46.5,
+   "horizon_row_852": 209,
+   "game_pitch_deg": -8.3,
+   "vfov_960x540": 27.2,
+   "photo_crop_rows": [
+    66,
+    786
+   ],
+   "rms_px": 3.5,
+   "note": "hfov = EXIF 42 mm on the uncropped D5 frame; verticals corrected in post (vertical shift emulated by pitch + crop)"
   }
+ },
+ "sources": {
+  "packet": "https://eventvenues.sites.northeastern.edu/files/2024/10/Blackman_Packet.pdf (-> bpb-us-e1.wpmucdn.com), 13 p.; p11 seating chart, p12 stage/auditorium schematic, p13 stage detail. Reference only.",
+  "packet_scale_check": "NOT to scale: labelled electrics offsets 1'7\"/5'/10'/17'4\" from the cyc give 118/69/75 px per m on the 2923 px image -> no metric tracing possible",
+  "packet_facts": [
+   "Blackman Auditorium is 'in Ell Hall' (342 Huntington Ave); 953 seats: 614 orchestra, 335 balcony",
+   "'Ell Hall Lobby and Blackman's inner lobby are main egress points' -> two distinct spaces: lobby (Husky) + inner lobby (our foyer) behind the mahogany doors",
+   "'Registration tables ... only in the Blackman inner lobby'; 'Ell Concourse near Gallery 360' (load-in double doors 83.5in x 63.75in = 2.12 x 1.62 m)",
+   "p12 orientation (stage left of sheet = south, Curry side; freight elevator to backstage from Curry ground floor): sheet top = west: 'To GALLERY HALLWAY', 'WHEELCHAIR ACCESS', 'To CAVE'; sheet bottom = east: 'To COSTUME SHOP', 'To DRESSING ROOMS', 'WHEELCHAIR RAMP'",
+   "stage edge to stage back wall 30'10\" (9.40 m); edge of stage to first row 12'5\" (3.78 m); 22 orchestra rows A-V with a cross aisle after M -> auditorium ~36 m from stage back wall to rear wall"
+  ]
+ },
+ "blackman_block": {
+  "u": [
+   10.58,
+   35.66
+  ],
+  "auditorium_axis_u": 23.12,
+  "src": "bpda via blackman-auditorium.js: main auditorium block u 7.5..32.8 in Blackman's frame, whose v=0 edge is snapped onto Ell's south face; mapped to Ell plan u along the south face (georef.blackman_u). Axis 23.12 vs lobby axis 23.22 (0.10 m): the auditorium is centred on the lobby/Husky axis.",
+  "rear_wall_v_est": 31.0,
+  "rear_wall_v_src": "estimate only (+-2.5 m): block south end ~Ell v 69.8, backstage corridor ~3 m, auditorium ~36 m (packet dims + 22 rows at ~0.91 m) -> the inner lobby continues south of Ell's south wall (Blackman link block, out of scope)"
+ },
+ "control_points": {
+  "_doc": "plan (u,v) -> world (x,z) control points used by georef.T (bilinear on the 4 OSM corners) and checks. The packet schematic has no point that can be identified with Ell's exterior, so there is no packet->footprint transform.",
+  "footprint_corners": [
+   [
+    [
+     0,
+     0
+    ],
+    [
+     67.4,
+     2.3
+    ]
+   ],
+   [
+    [
+     46.44,
+     0
+    ],
+    [
+     108.3,
+     -19.7
+    ]
+   ],
+   [
+    [
+     46.44,
+     20.9
+    ],
+    [
+     117.8,
+     -1.2
+    ]
+   ],
+   [
+    [
+     0,
+     20.9
+    ],
+    [
+     76.6,
+     21.1
+    ]
+   ]
+  ],
+  "entrance_doors": "N1/N2/N3 at u 19.37/23.22/27.07, v 0.3 == exterior FN.P(s, d=-0.3) (georef prints both)",
+  "axis_check": "Blackman auditorium axis (BPDA) u 23.12 vs lobby axis 23.22 (photo003: statue centred on the middle Blackman doors)"
  }
 }

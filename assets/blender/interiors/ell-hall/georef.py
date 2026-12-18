@@ -7,7 +7,10 @@ The OSM footprint of w88150272 (the polygon the exterior module src/world/b/core
 rectangle (front 46.44 m, rear 46.85 m, sides 20.93 / 20.80 m). T() is therefore the BILINEAR map of the plan rectangle
 [0,L]x[0,D] onto the 4 OSM corners: exact (0 residual) on every exterior edge, so the interior front wall and doors sit
 exactly on the exterior's front face frame. A least-squares similarity fit (offset, rotation, scale) is also computed
-and reported as the diagnostic "how rectangular is the footprint" (residual 0.31 m rms / 0.40 m max). Run this file directly to print
+and reported as the diagnostic "how rectangular is the footprint" (residual 0.31 m rms / 0.40 m max). r1 adds independent
+checks: the 3 entrances against the exterior's perpendicular front frame (entrance_residuals) and the Blackman auditorium
+block mapped onto Ell's south face (blackman_u). The official Blackman packet plan is a schematic (not to scale, no Ell
+spaces), so it gives no metric control points; see brief.md. Run this file directly to print
 the transform and the residuals:  python3 -I assets/blender/interiors/ell-hall/georef.py
 """
 import json, math, pathlib
@@ -128,6 +131,37 @@ def door_pose(u, v, y, facing='+v'):
     dx, dz = x1 - x, z1 - z
     return {'x': round(x, 2), 'y': round(y, 2), 'z': round(z, 2), 'yaw': round(math.atan2(-dx, -dz) % (2 * math.pi), 3)}
 
+# ---------------------------------------------------------------- independent checks (r1)
+def ext_front_point(s_from_ne, d_in):
+    """the exterior module's FN.P(s, d=-d_in): s along the front from the NE corner, d_in metres inward (perpendicular)"""
+    (nwx, nwz), (nex, nez) = _NW, _NE
+    lx, lz = nwx - nex, nwz - nez
+    ln = math.hypot(lx, lz); tx, tz = lx / ln, lz / ln
+    nx, nz = -tz, tx                       # left normal of NE->NW = inward (south) for this footprint
+    if (nx * (_SE[0] - _NE[0]) + nz * (_SE[1] - _NE[1])) < 0: nx, nz = -nx, -nz
+    return (nex + tx * s_from_ne + nx * d_in, nez + tz * s_from_ne + nz * d_in)
+
+def entrance_residuals(d_in=0.3):
+    out = []
+    for e in PLAN['entrances']:
+        a = T(e['u'], d_in); b = ext_front_point(L - e['u'], d_in)
+        out.append((e['id'], math.hypot(a[0] - b[0], a[1] - b[1])))
+    return out
+
+# Blackman Auditorium (lane-A module blackman-auditorium.js): footprint frame whose v=0 edge is snapped onto Ell's south
+# face, u from its NW corner, UW = 40.4. blackman_u(bu) -> Ell plan u of the point bu on the shared south face.
+_BL_NW, _BL_NE, _BL_UW = (79.4, 19.6), (115.0, 0.5), 40.4
+def _snap_south(p):
+    (ex, ez), (wx, wz) = _SE, _SW
+    tx, tz = wx - ex, wz - ez; l2 = tx * tx + tz * tz
+    t = ((p[0] - ex) * tx + (p[1] - ez) * tz) / l2
+    return (ex + tx * t, ez + tz * t)
+
+def blackman_u(bu):
+    a, b = _snap_south(_BL_NW), _snap_south(_BL_NE)
+    q = (a[0] + (b[0] - a[0]) * bu / _BL_UW, a[1] + (b[1] - a[1]) * bu / _BL_UW)
+    return math.dist(_SW, q) / math.dist(_SW, _SE) * L
+
 if __name__ == '__main__':
     print('bilinear T residuals m:', ', '.join(f'{e:.3f}' for e in residuals(T)))
     r = residuals()
@@ -139,4 +173,7 @@ if __name__ == '__main__':
     for e in PLAN['entrances']:
         x, z = T(e['u'], 0.3)
         print('entrance', e['id'], 'door plane world', round(x, 2), round(z, 2))
+    print('entrance residual vs exterior FN.P(s, d=-0.3) m:', ', '.join(f'{i} {e:.3f}' for i, e in entrance_residuals()))
+    mu0, mu1 = blackman_u(7.5), blackman_u(32.8)
+    print(f'Blackman auditorium block (BPDA u 7.5..32.8) -> Ell u {mu0:.2f}..{mu1:.2f}, axis {(mu0 + mu1) / 2:.2f} (lobby axis 23.22)')
     print('door out (centre)', door_pose(23.22, -2.0, 1.75, '-v'), ' in', door_pose(23.22, 1.6, 1.75, '+v'))
