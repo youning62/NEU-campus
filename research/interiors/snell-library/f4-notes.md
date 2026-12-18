@@ -1,16 +1,25 @@
 # Zone F4 notes (Snell Library 4th floor): F4 specialist
 
-## REQUESTS to the lead (open)
+## STATUS: READY FOR REVIEW (r2), answering `review-f4.md`
+- **Fix 1, ring compare**: re-shot `research/raw/interiors/snell-library/compare-f4-floor1-ring.png` from FU's accepted r2 camera `104.83,13.40,182.00,298,-12,50`.
+  Matching: the ring disc + LED ring cut by the top edge of the frame, the slat baffles around it, the teal band curving through the lounge, FU's banquette/tables
+  in the same arrangement, the blue-grey carpet, white walls with punched windows behind. Still different: the white solid at the left edge is the side
+  of pod 423/422 (its traced map position). In the photo that side shows the teal banquette and windows, so either the photo is taken more to the east or
+  the ring position (a guess, plan 430,225) is ~2–3 m off. Also: no columns, and the ring has a flat glowing cap instead of the mirror dome.
+- **Fix 2, pod compare**: re-shot `compare-f4-pod.png` (pod 467). `felt_mauve` is now a 2 cm lining on the INSIDE face of the back wall only, behind the TV.
+  Side walls, dividers, the glass front and the pod exteriors stay `wall` (in r1 the whole back wall was one material, so the felt also showed
+  outside). The TV sits 0.1 m proud of the wall, in front of the felt. One TV per room.
+- Wings exclusion is kept as accepted. `baffle` is dropped (`core` stays). Full main-script run is clean (F4 18.3k tris, FULL GLB 2228 KiB), the build is clean, and the shots have no page errors.
+
+## REQUESTS to the lead (r1; answered in review-f4.md)
 1. **Wings vs the F4 map (decision needed, see §2).** The F4 map covers the NE, NW and SW wings, but the exterior wings top out at 16.0 / 15.8 / 15.6 m.
    Their roof decks are at 15.1 / 14.9 / 14.7, only 1.3–1.7 m above the F4 floor (13.4). The brief's cap ("≤ 0.5 m below parapet − 0.9") would give
    ceilings of 14.6 / 14.4 / 14.2, which is 0.8–1.2 m of headroom and not a room. So F4 **excludes the wings**. The usable area is `G.envelope('F4')` minus
    (wings ⊕ INSET), with a solid perimeter wall on the MAIN party lines. This loses: the NE-wing strip (plan x 17–80, ≈7 m of open floor), the NW-wing strip
    (plan y ≈680–733, x 152–420, open floor), and the east ≈⅓ of Silent Study 490 (plan x 683–754). Either the exterior wings are too low (lane A) or
    the map is schematic there. If lane A raises the wings to MAIN height, change one line in `zone_f4.py` (`wings = ...`) and everything else follows.
-2. **Material `felt_mauve`** (e.g. `#9a5a72`) for the pod back walls (photo Group-Study-Room-1: pink/mauve felt). You declined `felt` for FU, so the pods
-   use `wall` now. The code picks the key up automatically if it ever exists (`_mat()`).
-3. **Material `baffle`** (grey-brown felt slats, ≈ `#4f4a47`). The baffles use `core` (#5f636b) now, which reads a bit light and blue. It's picked up automatically too.
-   Low priority, because both requests are against the 20-material cap.
+2. ~~`felt_mauve`~~: DONE by the lead (r2 uses it).
+3. ~~`baffle`~~: declined, `core` kept.
 4. Structural columns: photo 4th-Floor-1 shows square slate columns, but no map shows the grid, so none are modelled. If you get a grid, F4 can add them.
 
 ## 1. What is modelled (`assets/blender/interiors/snell-library/zone_f4.py`, trace in `plan_f4.json`, plan px → `G.w('F4')`)

@@ -136,8 +136,12 @@ def build(bk, G, M):
                     s = min(max(s, 0.65), L - 0.65); gaps.append((s - 0.55, s + 0.55))   # 1.1 m: player radius 0.35 needs > 0.7 m
                 _glass(M, a, b, y0, top, gaps, col=True)
             else:
-                mat = m_felt if i == r.get('back') else m_wall
-                K.wall('F4_pw_', mat, [a, b], y0, top, t=0.12)
+                K.wall('F4_pw_', m_wall, [a, b], y0, top, t=0.12)
+                if i == r.get('back'):   # mauve felt lining on the INSIDE face of the back wall only (photo Group-Study-Room-1)
+                    cx0, cz0 = sum(p[0] for p in pts) / n, sum(p[1] for p in pts) / n
+                    nx0, nz0 = -(b[1] - a[1]) / L, (b[0] - a[0]) / L
+                    sg0 = 1 if (cx0 - a[0]) * nx0 + (cz0 - a[1]) * nz0 > 0 else -1
+                    K.seg_box(K.uid('F4_felt_'), m_felt, K.along(a, b, 0.07), K.along(a, b, L - 0.07), y0 + 0.02, top - 0.05, 0.02, off=sg0 * 0.07)
                 if i == r.get('back') and not r.get('booth') and L > 2.2:   # wall TV (photo Group-Study-Room-1)
                     cx, cz = sum(p[0] for p in pts) / n, sum(p[1] for p in pts) / n
                     nx, nz = -(b[1] - a[1]) / L, (b[0] - a[0]) / L
@@ -151,9 +155,9 @@ def build(bk, G, M):
                     for s0, s1 in zip(cuts, cuts[1:]):
                         if s1 - s0 < 2.0: continue
                         m = (s0 + s1) / 2
-                        K.seg_box(K.uid('F4_tv_'), M.get('black'), K.along(a, b, m - 0.7), K.along(a, b, m + 0.7), y0 + 1.1, y0 + 1.9, 0.05, off=sg * 0.09)
+                        K.seg_box(K.uid('F4_tv_'), M.get('black'), K.along(a, b, m - 0.7), K.along(a, b, m + 0.7), y0 + 1.1, y0 + 1.9, 0.05, off=sg * 0.1)
         for (p, q) in r.get('dividers', []):
-            K.wall('F4_pd_', m_felt, P([p, q]), y0, top, t=0.1)
+            K.wall('F4_pd_', m_wall, P([p, q]), y0, top, t=0.1)
         if not noceil:   # pod lid + one light panel inside
             _slab_poly(K.uid('F4_podlid_'), M.get('ceiling_lt'), shp, top, top + 0.08)
             cx, cz = shp.centroid.x, shp.centroid.y
