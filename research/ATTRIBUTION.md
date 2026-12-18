@@ -2562,3 +2562,4 @@ Research references only (nothing embedded in the game):
 - Mapillary 169449551780598 (2021-04-10) — https://www.mapillary.com/app/?pKey=169449551780598 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner
 - wit-ceis: "Drone Photos Fall 2023-42.jpg" — Redsox82, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Drone_Photos_Fall_2023-42.jpg (west facade / roof reference, research/buildings/wit-ceis/compare-west-drone.png)
 - wit-ceis: Mapillary images 2225327374736637, 1967512017355126, 1494242128521177, 1687283988467731, 252412101289983 — CC-BY-SA 4.0, Mapillary contributors — facades 3/4/5 refs
+- huntington-270-280: Mapillary 1903682523946736 (CC-BY-SA 4.0, Mapillary contributors), re-projected toward the 264 bay as research/buildings/huntington-270-280/mapillary/x264_1903682523946736.jpg; Esri World Imagery aerial (reference only); BPDA BOS-IDM03-DZM1P-74XMW, BOS-V8FPV-7UK12-DFA55 (PDDL).

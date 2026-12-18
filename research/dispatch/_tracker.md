@@ -173,3 +173,4 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - POLISH isec: skylight tint, NE panel tone (Blender). QUEUED columbus: tremont-985-995, roxse-homes, shopblocks tremont-971-981, tremont-east-980-1012 (Blender briefs ready).
 - DONE 2026-12-18 laneB requests: ell-hall vestibule removed (outline colliders, 3 door gaps open); snell-library party walls hidden and not colliders (upper parts kept); curry main|West Addition (u=0, v 10.6..41) and main|E1 colliders removed. .blends re-imported.
 - streetscape/POI TODO: red 'Northeastern University / Renaissance Park' pylon at the Tremont/Melnea corner (freestanding).
+- 20:58Z: 35 agents hit the 5h limit (~19:xx); all resumed after the 20:00Z reset; shot queue cleared.
