@@ -20,3 +20,7 @@ Coordinator: lane-B Claude Code session (branch `lane-b/interiors`).
   `research/interiors/tools/glb2js.py` → `src/world/interiors/_glb/<slug>.glb.js` → `src/world/interiors/glb.js`
   (`loadInteriorGLB`, merges per material, COL_/WALK_/STAIR_ helpers). Verified with a test cube at a known world position.
   Network: personal environment "NEU-campus" now allows NEU, Wikimedia, Mapillary hosts.
+- 2026-12-18 run 1 (cont.): team restructured per the user. Each building lead = research (plans, photos, georef,
+  brief) + review; specialist modelling sub-agents per floor/zone (shell per floor, vertical circulation, furniture/
+  food court, materials/lighting/signage). Layout: `assets/blender/interiors/<slug>/{georef,materials,zone_*}.py`,
+  composed by `assets/blender/interiors/<slug>.py`. Snell scope widened to all public floors.
