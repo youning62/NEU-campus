@@ -8,10 +8,8 @@ import { initTour } from './tour.js';
 import { initMobileControls } from './mobile.js';
 import { initPerfBudget } from './perf.js';
 
-// Register building interiors (in LANES.md priority order)
-import '../world/interiors/snell-library.js';
-import '../world/interiors/curry-student-center.js';
-import '../world/interiors/ell-hall.js';
+// Register building interiors (one import per accepted/in-progress interior module):
+// import '../world/interiors/<slug>.js';
 
 export async function initLaneB(ctx, player, hud) {
   ctx.laneB = { currentInterior: null, groups: new Map() };
