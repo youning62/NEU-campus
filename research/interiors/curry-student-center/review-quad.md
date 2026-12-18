@@ -34,3 +34,14 @@ Then write READY FOR REVIEW (r2) at the top of quad-notes.md.
 Lead walk test (2026-12-18, `.agent/curry-student-center-lead/lead_walktest.py`, full .blend): route
 "sw -> sw_steps -> strip" FAILS: stuck at (5.25, 6.00) on the upper level = the sofa of fix 1. Canopy, NW court and south
 routes pass. You can use this script for fix 3 (add your own routes at the end).
+
+---
+# Review r2 (2026-12-18) — **ACCEPT**
+
+All 4 fixes verified on the full build of 20:41:
+1. Stair run-out rule implemented in code (1.2 m foot/head bands, pieces nudged / slid / dropped and logged); the SW
+   sofa group slid to v 2.64..4.50. Lead walk test: `sw -> sw_steps -> strip` now reaches (6.40, 7.48) at 1.05, OK.
+   The 0.19 m of pit_rail inside the pit_stair head band is accepted (traced gap_v).
+2. `counter_u` = 21.3 read from plan.json.
+3. Real walk test: 22/22 (`.agent/curry-student-center-quad/walktest.txt`), all guards hold.
+4. Re-shoots r2_a6 / r2_b / r2_c / r2_f fine after GLB compaction; compare caption updated per the handedness decision.

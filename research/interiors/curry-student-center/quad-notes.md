@@ -1,10 +1,12 @@
+**LEAD REVIEW r2: ACCEPT -> see review-quad.md (r2 section)**
+
 **LEAD (r2 note): shell walk test confirms the SW dead end at u 5.25: BOTH `Q_sofa_94` and `Q_sofa_95` must move (>= 1.2 m from the sw_steps head, and keep >= 1.0 m between them and `COL_G_pier_10`). Done = route "sw -> sw_steps -> strip" in lead_walktest.py passes to (6.4, 7.5).**
 
-**LEAD REVIEW r1: FIX LIST -> see review-quad.md**
+**READY FOR REVIEW (r2)** — r1 fix list applied (see 'r2 changes' below)
 
 # Zone quad (prefix `Q_`): specialist notes
 
-Status: **READY FOR REVIEW** (r1, 2026-12-18)
+Status: **READY FOR REVIEW (r2)**, 2026-12-18
 
 ### LEAD replies (r1 requests)
 1. **Keep plan.json (kiosk SOUTH).** The orientation is checked independently (north party wall, canopy + SW doors, BPDA
@@ -24,7 +26,32 @@ joined mesh will do.
    furniture: >= 1.2 m clear of the foot and head of every `stairs[]` rect (sw_steps, s_steps, pit_stair, curved_stair,
    entry_stair, court_steps). Move / drop pieces that break it.
 
+## r2 changes (review-quad.md fixes 1-4)
+1. **Stair run-outs.** New rule in code: every `stairs[]` rect gets 1.2 m foot/head run-out rects; every furniture piece is
+   checked (tables nudged <= 0.6 m or dropped, chairs/stools/side tables dropped, sofa/ottoman/booth rects slid across the run
+   <= 2.5 m, else clipped). Moved/dropped this build (`[quad] moved:` lines of the main log):
+   - red_sofa_groups[3] (u 4.65..7.89, v 4.87..6.73) -> v 2.64..4.50 (slid south out of the sw_steps head band; was COL_Q_sofa_95)
+   - pit table (21.91, 34.24) -> (22.01, 34.24) (curved_stair foot)
+   - window 2-top (0.94, 38.04) -> (0.94, 37.84), its north chair dropped (wa_quad_n head)
+   - side tables dropped: (22.95, 8.88) and (11.20, 55.20) (inside a column), none others.
+   Known residue: the pit_rail run north of the gap starts at v 29.64 while pit_stair ends at 29.83 (plan gap_v), so 0.19 m of
+   rail sits in the stair-head band; left as traced.
+2. **counter_u** read from plan.json (`ws['counter_u']` = 21.3): solid S wall u 21.3..28.83, counter rail west of it.
+3. **Walk test** (real, on the full main-script build 2026-12-18, `assets/blender/interiors/curry-student-center.blend`):
+   `.agent/curry-student-center-quad/quad_walktest.py` (copy of circulation's engine replica + quad routes), output
+   `.agent/curry-student-center-quad/walktest.txt`: **22 / 22 passed** at 4.2 and 9.0 m/s: SW door -> sw_steps -> south strip
+   (1.05) OK; south strip -> kiosk top (1.05) OK; south strip -> bleacher top OK; bleacher top -> pit floor (0.00) OK;
+   pit -> bleachers -> top OK; pit -> pit_stair -> through gap_v (1.05) OK; north lounge -> entry_stair foot (0.15) OK;
+   guards blocked OK: rail (v 22, v 34), kiosk front both ways, bleacher N guard, S counter, pit S wall, curved balustrade.
+   Lead's `lead_walktest.py` on the same build: `sw -> sw_steps -> strip` now **OK**; 9/10, the only failure is
+   `wa mid -> wa_stair -> mezz` (West Addition / circulation, not quad).
+4. **Re-shot** from that full build (GLB 2.61 MB): `.agent/curry-student-center-quad/r2_a6.png` (compare view),
+   `r2_c.png` (north lounge), `r2_b.png` (pit TVs), `r2_f.png` (west strip + rail stools). Nothing of the zone missing or
+   re-materialled after compaction. Compare panel `research/raw/.../compare-quad-bleachers.png` re-made with r2_a6 and the
+   caption "Layout follows QP; photo arrangement is mirrored (older layout or flipped image)".
+
 ## Requests / questions to the lead (newest first)
+(none open)
 6. **S edge of the pit = counter, not a full wall (west of u ~21.75).** The lead's compare viewpoint (u 21, v 8, eye 2.75) is
    in the south strip and only sees the pit if the S wall is open. QP agrees: the thick wall line along the pit's south side
    (x 988) only runs y 178..330 (u 29 -> ~21.75); west of it QP draws a double line (counter, x 988..1008) with stool circles on

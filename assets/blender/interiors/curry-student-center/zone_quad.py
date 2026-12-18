@@ -376,14 +376,37 @@ def build(bk, G, M):
     zones = []
     for st in P['stairs']:
         u0, u1, v0, v1 = st['rect']; eu, ev = st['rise_dir']
-        if ev == 0: zones += [(u0 - RUN, u0, v0, v1, st['id']), (u1, u1 + RUN, v0, v1, st['id'])]
-        else: zones += [(u0, u1, v0 - RUN, v0, st['id']), (u0, u1, v1, v1 + RUN, st['id'])]
+        # run-out bands, widened by RUN to each side (diagonal clearance at the stair corners, lead r2 note)
+        if ev == 0: zones += [(u0 - RUN, u0, v0 - RUN, v1 + RUN, st['id']), (u1, u1 + RUN, v0 - RUN, v1 + RUN, st['id'])]
+        else: zones += [(u0 - RUN, u1 + RUN, v0 - RUN, v0, st['id']), (u0 - RUN, u1 + RUN, v1, v1 + RUN, st['id'])]
+    # tables / chairs / stools only need the straight run-out band (narrow); sofas, ottomans, booth use the widened one
+    zones_n = []
+    for st in P['stairs']:
+        u0, u1, v0, v1 = st['rect']; eu, ev = st['rise_dir']
+        if ev == 0: zones_n += [(u0 - RUN, u0, v0, v1, st['id']), (u1, u1 + RUN, v0, v1, st['id'])]
+        else: zones_n += [(u0, u1, v0 - RUN, v0, st['id']), (u0, u1, v1, v1 + RUN, st['id'])]
     moved = []
     def hits(r):
+        return [z[4] for z in zones_n if rects_overlap(r, z)]
+    def hits_w(r):
         return [z[4] for z in zones if rects_overlap(r, z)]
     def clear_rect(r, label):
         """Clip (or shift) a furniture rect out of every stair run-out; logs what changed."""
         r0 = tuple(r); r = list(r)
+        # first choice: slide the piece sideways (across the stair's run) until the whole run-out band is free, <= 3.5 m, >= 1 m from piers
+        zs = [z for z in zones if rects_overlap(r, z)]
+        if zs:
+            z = zs[0]; st = G.stair(z[4]); across_v = st['rise_dir'][1] == 0
+            lo, hi = (z[2], z[3]) if across_v else (z[0], z[1])
+            a0, a1 = (r[2], r[3]) if across_v else (r[0], r[1])
+            for d in sorted((lo - a1, hi - a0), key=abs):
+                c = list(r)
+                if across_v: c[2] += d; c[3] += d
+                else: c[0] += d; c[1] += d
+                if abs(d) <= 3.5 and not any(rects_overlap(c, zz) for zz in zones) \
+                        and not any(rects_overlap(c, (cb[0] - 1.0, cb[1] + 1.0, cb[2] - 1.0, cb[3] + 1.0)) for cb in col_boxes) \
+                        and not any(rects_overlap(c, o) for o in P['furniture']['red_sofa_groups'] if list(o) != list(r0)):
+                    r = c; break
         for _ in range(4):
             zs = [z for z in zones if rects_overlap(r, z)]
             if not zs: break
@@ -397,7 +420,7 @@ def build(bk, G, M):
                 if abs(du) <= abs(dv): r[0] += du; r[1] += du
                 else: r[2] += dv; r[3] += dv
         if tuple(r) != r0:
-            moved.append(f'{label} {tuple(round(x, 2) for x in r0)} -> {tuple(round(x, 2) for x in r)} (clear of {hits(r0)})')
+            moved.append(f'{label} {tuple(round(x, 2) for x in r0)} -> {tuple(round(x, 2) for x in r)} (clear of {hits_w(r0)})')
         return tuple(r)
 
     seats = {'pit': 0, 'upper': 0, 'stools': 0, 'lounge': 0, 'soft': 0}
@@ -508,7 +531,7 @@ def build(bk, G, M):
                 for a0, a1 in ((v0, v0 + 0.15), (v1 - 0.15, v1)): m.box(u0, u1, a0, a1, UP + 0.42, UP + 0.62)
         return n
     def side_table(u, v):
-        if hits((u - 0.22, u + 0.22, v - 0.22, v + 0.22)) or any(in_rect((u, v), cb, 0.22) for cb in col_boxes):
+        if hits_w((u - 0.22, u + 0.22, v - 0.22, v + 0.22)) or any(in_rect((u, v), cb, 0.22) for cb in col_boxes):
             moved.append(f'side table at ({u:.2f},{v:.2f}) dropped'); return
         mb['wood_light'].box(u - 0.22, u + 0.22, v - 0.22, v + 0.22, UP, UP + 0.45)
     for k, r in enumerate(P['furniture']['red_sofa_groups']):
