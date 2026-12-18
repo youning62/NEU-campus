@@ -355,6 +355,5 @@ export async function build(ctx, S) {
     ctx.scene.add(mesh);
     ctx.time?.onChange?.((t) => { mat.emissiveIntensity = (t.night || 0) * 1.3; });
   }
-  console.log(`[bus-stops-dbg] pole shift along curb (m) / road: ${dbg.join(' ')}`);
   console.log(`[bus-stops] kit ${src}; stops ${stats.stops}/${STOPS.length}, shelters ${stats.shelters}, SL canopies ${stats.sl}, poles ${stats.poles}, skipped ${stats.skipped.join(' ') || '-'}`);
 }

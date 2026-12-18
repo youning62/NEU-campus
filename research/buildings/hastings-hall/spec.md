@@ -64,4 +64,5 @@ _TODO: architect/year/floors/materials, per-facade bay rhythm, windows, bands, e
   interior court walls (red brick assumed), plaque text (not legible; blank bronze plaque).
 - **Blender (2026-12-18):** assets/blender/east/hastings-hall.blend -> assets/glb/east/hastings-hall.glb. Pass 1 modelled
   the entrance doors (panelled, glazed, pulls), pipe handrails, lanterns, plaque. Detail maps re-encoded linear->sRGB
-  (the JS kit maps are linear; glTF textures are sRGB, otherwise the GLB renders darker than the JS YMCA).
+  (the JS kit maps are linear; glTF textures are sRGB, otherwise the GLB renders darker than the JS YMCA). Pass 3: flat shading,
+  shared east sign atlas cropped to the used region (GLB 1.1 MB -> 0.43 MB). Pass 4: parts merged by material -> 11 meshes, 18.5k tris.

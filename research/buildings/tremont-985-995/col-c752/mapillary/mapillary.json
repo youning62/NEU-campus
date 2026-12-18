@@ -1,0 +1,122 @@
+{
+ "building": "w405512918",
+ "name": null,
+ "facades": [
+  {
+   "i": 0,
+   "a": [
+    276.0,
+    285.0
+   ],
+   "b": [
+    266.4,
+    272.1
+   ],
+   "len": 16.08,
+   "nx": 0.8022,
+   "nz": -0.597,
+   "az": 53.3
+  },
+  {
+   "i": 1,
+   "a": [
+    260.5,
+    276.5
+   ],
+   "b": [
+    270.1,
+    289.4
+   ],
+   "len": 16.08,
+   "nx": -0.8022,
+   "nz": 0.597,
+   "az": 233.3
+  }
+ ],
+ "images": [
+  {
+   "id": "1109981375144626",
+   "facade": 0,
+   "file": "f0_0_1109981375144626.jpg",
+   "captured": "2026-10-29",
+   "is_pano": true,
+   "x": 261.87,
+   "z": 246.88,
+   "cam_y": 2.3,
+   "dist": 33.0,
+   "frontal_deg": 69.8,
+   "compass": 155.5,
+   "sequence": "sES8jxfhu5CZkQc3DLwzKa",
+   "license": "CC-BY-SA 4.0, Mapillary contributors",
+   "url": "https://www.mapillary.com/app/?pKey=1109981375144626",
+   "yaw": 196.4,
+   "pitch": 5.4,
+   "vfov": 70.0,
+   "hfov": 102.4,
+   "shot": "261.87,2.3,246.88,196.4,5.4"
+  },
+  {
+   "id": "1401443315404809",
+   "facade": 0,
+   "file": "f0_1_1401443315404809.jpg",
+   "captured": "2026-11-11",
+   "is_pano": true,
+   "x": 261.79,
+   "z": 247.22,
+   "cam_y": 2.3,
+   "dist": 32.7,
+   "frontal_deg": 70.1,
+   "compass": 143.1,
+   "sequence": "ZJtkDrv6HGcN4uqLFnaW2R",
+   "license": "CC-BY-SA 4.0, Mapillary contributors",
+   "url": "https://www.mapillary.com/app/?pKey=1401443315404809",
+   "yaw": 196.7,
+   "pitch": 5.4,
+   "vfov": 70.0,
+   "hfov": 102.4,
+   "shot": "261.79,2.3,247.22,196.7,5.4"
+  },
+  {
+   "id": "1038977469208250",
+   "facade": 1,
+   "file": "f1_0_1038977469208250.jpg",
+   "captured": "2026-11-11",
+   "is_pano": true,
+   "x": 231.82,
+   "z": 272.5,
+   "cam_y": 2.3,
+   "dist": 35.1,
+   "frontal_deg": 54.0,
+   "compass": 142.1,
+   "sequence": "ZJtkDrv6HGcN4uqLFnaW2R",
+   "license": "CC-BY-SA 4.0, Mapillary contributors",
+   "url": "https://www.mapillary.com/app/?pKey=1038977469208250",
+   "yaw": 252.7,
+   "pitch": 5.1,
+   "vfov": 70.0,
+   "hfov": 102.4,
+   "shot": "231.82,2.3,272.5,252.7,5.1"
+  },
+  {
+   "id": "4752248721670961",
+   "facade": 1,
+   "file": "f1_1_4752248721670961.jpg",
+   "captured": "2026-10-29",
+   "is_pano": true,
+   "x": 233.76,
+   "z": 270.98,
+   "cam_y": 2.3,
+   "dist": 33.7,
+   "frontal_deg": 57.4,
+   "compass": 153.0,
+   "sequence": "sES8jxfhu5CZkQc3DLwzKa",
+   "license": "CC-BY-SA 4.0, Mapillary contributors",
+   "url": "https://www.mapillary.com/app/?pKey=4752248721670961",
+   "yaw": 249.2,
+   "pitch": 5.2,
+   "vfov": 70.0,
+   "hfov": 102.4,
+   "shot": "233.76,2.3,270.98,249.2,5.2"
+  }
+ ]
+}

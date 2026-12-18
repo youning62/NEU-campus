@@ -1,0 +1,110 @@
+{
+ "building": "w29739508",
+ "name": null,
+ "facades": [
+  {
+   "i": 0,
+   "a": [
+    289.7,
+    274.8
+   ],
+   "b": [
+    280.1,
+    261.9
+   ],
+   "len": 16.08,
+   "nx": 0.8022,
+   "nz": -0.597,
+   "az": 53.3
+  },
+  {
+   "i": 1,
+   "a": [
+    280.1,
+    261.9
+   ],
+   "b": [
+    272.3,
+    267.7
+   ],
+   "len": 9.72,
+   "nx": -0.5967,
+   "nz": -0.8025,
+   "az": 323.4
+  },
+  {
+   "i": 2,
+   "a": [
+    272.3,
+    267.7
+   ],
+   "b": [
+    281.9,
+    280.6
+   ],
+   "len": 16.08,
+   "nx": -0.8022,
+   "nz": 0.597,
+   "az": 233.3
+  },
+  {
+   "i": 3,
+   "a": [
+    281.9,
+    280.6
+   ],
+   "b": [
+    289.7,
+    274.8
+   ],
+   "len": 9.72,
+   "nx": 0.5967,
+   "nz": 0.8025,
+   "az": 143.4
+  }
+ ],
+ "images": [
+  {
+   "id": "1401443315404809",
+   "facade": 1,
+   "file": "f1_0_1401443315404809.jpg",
+   "captured": "2026-11-11",
+   "is_pano": true,
+   "x": 261.79,
+   "z": 247.22,
+   "cam_y": 2.3,
+   "dist": 22.7,
+   "frontal_deg": 2.7,
+   "compass": 143.1,
+   "sequence": "ZJtkDrv6HGcN4uqLFnaW2R",
+   "license": "CC-BY-SA 4.0, Mapillary contributors",
+   "url": "https://www.mapillary.com/app/?pKey=1401443315404809",
+   "yaw": 219.3,
+   "pitch": 7.8,
+   "vfov": 70.0,
+   "hfov": 102.4,
+   "shot": "261.79,2.3,247.22,219.3,7.8"
+  },
+  {
+   "id": "1109981375144626",
+   "facade": 1,
+   "file": "f1_1_1109981375144626.jpg",
+   "captured": "2026-10-29",
+   "is_pano": true,
+   "x": 261.87,
+   "z": 246.88,
+   "cam_y": 2.3,
+   "dist": 22.9,
+   "frontal_deg": 2.0,
+   "compass": 155.5,
+   "sequence": "sES8jxfhu5CZkQc3DLwzKa",
+   "license": "CC-BY-SA 4.0, Mapillary contributors",
+   "url": "https://www.mapillary.com/app/?pKey=1109981375144626",
+   "yaw": 218.7,
+   "pitch": 7.7,
+   "vfov": 70.0,
+   "hfov": 102.4,
+   "shot": "261.87,2.3,246.88,218.7,7.7"
+  }
+ ]
+}

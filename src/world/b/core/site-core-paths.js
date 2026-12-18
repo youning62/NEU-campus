@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { Kit } from './_kit/index.js';
 import { canvasTexture } from '../../../core/util.js';
 import DATA from './_site/data.js';
+import EGAN from './_site/egan-plan.json';
 import { MAT, slab, curb, bench, lamp, bollard, shrub, ellipse, walkRibbon, keepOut } from './_site/lib.js';
 
 export const meta = {
@@ -100,19 +101,16 @@ export async function build(ctx) {
     ctx.labels.add({ name: 'Sculpture Park', zh: '雕塑公园', poly: L, kind: 'area', priority: 1 });
   }
   // ------------------------------------------------------------- Egan N-corner / ISEC grand-stair foot (item 5)
-  // Geometry is Blender-only (assets/blender/core/site-core-paths.blend, objects egan_*): sett landing, garden bed,
-  // young trees, curved precast benches. The stair + Cor-Ten parapet + rails are isec-bridge.js. Logic only here.
+  // Geometry is Blender-only (assets/blender/core/site-core-paths.blend, objects egan_*): sett landing, sloped garden
+  // bed with groundcover, staked young trees, stainless pipe rail, curved precast benches. Plan (OSM-derived):
+  // _site/egan-plan.json. The stair + Cor-Ten parapet + rails are isec-bridge.js. Logic only here.
   {
-    const F = [64.8, 175.5], U = [0.2203, 0.9755], E = [0.9755, -0.2203];
-    const P = (a, l) => [F[0] + U[0] * a + E[0] * l, F[1] + U[1] * a + E[1] * l];
-    const GARDEN = [[75.74, 182.26], [76.2, 181.73], [72.69, 175.33], [69.52, 175.97], [69.07, 176.4], [70.45, 182.84], [71.11, 183.3]];
-    ctx.walkable.addFlat(GARDEN, 0.45);                                              // planted mound inside a 0.3 m curb
-    for (const [x, z] of [[72.2, 176.49], [70.64, 179.1], [72.85, 181.17], [71.01, 182.1]]) ctx.colliders.addCircle(x, z, 0.12, 0, 4, 8);
-    for (const [c, y0] of [[[[-5.6, 2.9], [-4.2, 3.4], [-2.6, 3.0]], 0.065], [[[2.6, 4.6], [3.8, 5.6], [5.4, 5.3]], 0.42]]) {
-      const pts = c.map(([a, l]) => P(a, l));
-      ctx.colliders.addPolyline(pts, y0, y0 + 0.45);
-    }
-    keepOut(ctx, [GARDEN, [P(-6.5, -3.9), P(-6.5, 3.9), P(0, 3.9), P(0, -3.9)]]);
+    const G = EGAN.garden;
+    ctx.colliders.addPolyline(EGAN.rail, 0, 1.0);                                  // stainless pipe rail
+    ctx.walkable.addFlat(G, 0.6);                                                  // sloped bed (0.3-0.9) behind the rail
+    for (const [x, z] of EGAN.trees) ctx.colliders.addCircle(x, z, 0.12, 0, 5, 8);
+    for (const b of EGAN.benches) ctx.colliders.addPolyline(b, 0.065, 0.5);
+    keepOut(ctx, [G, EGAN.land]);
   }
   keepOut(ctx, [DATA.sq.lawn, DATA.sp.lawn, ellipse(HP[0], HP[1], HP_R + 2, HP_R + 2, 0, 24)]);
   void bollard;

@@ -2684,3 +2684,5 @@ Research references only (nothing embedded in the game):
 - Mapillary image 1445584311103745 (2026-11-18) — https://www.mapillary.com/app/?pKey=1445584311103745 — CC-BY-SA 4.0, Mapillary contributors — ref for symphony-plaza-east-shops facade 1
 - Mapillary image 1132182072888031 (2026-11-18) — https://www.mapillary.com/app/?pKey=1132182072888031 — CC-BY-SA 4.0, Mapillary contributors — ref for symphony-plaza-east-shops facade 1
 - Mapillary image 1242629119916240 (2023-03-24) — https://www.mapillary.com/app/?pKey=1242629119916240 — CC-BY-SA 4.0, Mapillary contributors — ref for symphony-plaza-east-shops facade 2
+- Mapillary image 3331556707037098 (2026-11-23) — https://www.mapillary.com/app/?pKey=3331556707037098 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-971-981 facade 2
+- Mapillary image 880253375864870 (2017-10-10) — https://www.mapillary.com/app/?pKey=880253375864870 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-971-981 facade 3

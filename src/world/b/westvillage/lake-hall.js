@@ -344,12 +344,23 @@ export async function build(ctx) {
     B.roofUnits([[-124.0, 170.5, 1.6, 1.2, 1.0, 0.4], [-110.0, 172.0, 1.2, 1.2, 0.8, 0.4], [-133.0, 198.0, 1.4, 1.0, 0.9, 0], [-123.0, 188.0, 1.0, 1.0, 0.7, 0]], ROOF, 'mech');
   }
   ctx.colliders.addPolygon(fp.p, 0, PARAPET);
+  // Blender model (assets/blender/westvillage/lake-hall.blend): the NW corner is a 4.6 m chamfered entrance bay that
+  // stands slightly outside the OSM arc -> wedge collider + walkable entrance steps (3 x 0.2 m) in front of the "43" door.
+  {
+    const FN = [-135.68, 151.75], FW = [-139.60, 154.14];
+    ctx.colliders.addPolygon([[-134.2, 152.4], FN, FW, [-139.7, 155.8], [-137.6, 154.6]], 0, PARAPET);
+    const tx = (FW[0] - FN[0]) / 4.6, tz = (FW[1] - FN[1]) / 4.6, nx = -tz, nz = tx, um = 2.3;
+    const P = (u, o) => [FN[0] + tx * u + nx * o, FN[1] + tz * u + nz * o];
+    ctx.walkable.addFn([P(um - 1, 0), P(um + 1, 0), P(um + 1, 0.9), P(um - 1, 0.9)], (x, z) => {
+      const o = (x - FN[0]) * nx + (z - FN[1]) * nz; return 0.15 + 0.2 * Math.min(3, Math.max(1, Math.ceil((0.9 - o) / 0.3)));
+    });
+  }
 
   // ---------------------------------------------------------------- flush
   const wm = addMerged(ctx.scene, [W.geo()], atlas.mat, { name: 'lake:windows', castShadow: false, receiveShadow: true });
   ctx.time.onChange((t) => { atlas.mat.emissiveIntensity = 0.0 + 1.1 * t.night; });
   const r = B.flush();
   const tris = r.tris + (wm ? wm.geometry.attributes.position.count / 3 : 0);
-  K.label({ name: 'Lake Hall', zh: '莱克楼', poly: fp.p, teleport: { x: -84.0, z: 141.0, yaw: 118 } });
+  K.label({ name: 'Lake Hall', zh: '莱克楼', poly: fp.p, teleport: { x: -147.0, z: 141.0, yaw: 218 } });
   console.log('[b/westvillage/lake-hall]', 'draw calls', r.drawCalls + (wm ? 1 : 0), '(B', r.drawCalls, '+ windows 1)', 'tris', Math.round(tris), entr ? '' : '');
 }
