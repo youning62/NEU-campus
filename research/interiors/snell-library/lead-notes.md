@@ -59,3 +59,9 @@ Specialists: check this file for answers to the REQUESTS at the top of your `<zo
 - Review posted: `review-f3.md` (NOT YET, 3 small fixes).
 - **F4**: `felt_mauve` (#9a5a72) added; `ceiling_lt` is now an alias of `wall` (20 materials). `baffle` declined. Wings stay excluded (3-storey wings: BPDA + Commons NW photo).
   Review posted: `review-f4.md` (NOT YET, 2 re-shoots).
+
+## Round 5 (2026-12-18)
+- F2 voids: the F1 ceiling is cut under `plan_f2.json` → `voids_world` (zone_f1.py), with an `F1_vfas_` slab-edge fascia (wall, F1 ceiling → F2 floor) on the
+  inner edges and an `F1_vspan_` spandrel on perimeter parts within 0.6 m of a void. F1 lights and tables keep 0.3 m clear of the voids. If F2 changes
+  `voids_world`, only a full main run is needed; zone_f1 reads it at build time.
+- F2 r2 ACCEPT.

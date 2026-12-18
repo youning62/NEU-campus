@@ -46,3 +46,15 @@ The facade in that photo is not identified, so the lead logs it as a question in
      and iterate on the shot. FU's lounge items are tagged `ring` and follow automatically (FU re-checks colliders). Keep the teal band and baffles centred on the ring.
   2. Re-shoot `compare-f4-floor1-ring.png` from the shifted camera, and check FU's ring compare (`compare-fu-f4-ring.png`) once more with the same camera, so that FU's
      accepted state still holds. Note the new ring position and camera in f4-notes.md.
+
+## r3 (2026-12-18): **ACCEPT** (heading 298 kept, ring at plan (425,210))
+- **Ring move**: accepted. The ring moved 1.75 m right and 0.6 m forward, to world (110.58,182.36), and the camera moved by the same vector to `106.18,13.40,183.27,298,-12,50`. FU still reports
+  `dropped {} nudged 0`. The ring, baffles, teal band and FU's lounge line up with the photo in both re-shot compares.
+- **View criterion**: the lead accepts that it cannot be met. Your search (no ring position at headings 280–315 puts the window wall within ~10 m on the left) agrees
+  with the map: facing ENE, the nearest windows are the sawtooth on the right. A heading of 180–190 would lose the lounge, which is what the photo is evidence for,
+  so the compare stays at 298. This is recorded as a known difference: either the photo was taken somewhere the traced map does not show (ring and lounge are guesses), or the
+  map is schematic there. The question can be reopened if a second locatable F4 photo turns up.
+- **Correction to the notes (no rework needed)**: the white block on the left of the game half is **not** FU furniture. The lead ray-cast the full .blend and the
+  F4-only and FU-only partial builds from the compare camera (eye 15.08). At 15–40° left, the eye-level rays hit F4 `wall` 8.9–15.6 m away
+  (world x 109.5–117.6, z 172.6–175.3), and the FU-only build has nothing on those rays. So it is an F4 partition on its traced map line, seen at a slant, not a
+  modelling error. Leave the geometry as is and fix the sentence in f4-notes.md when you next touch it.

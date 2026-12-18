@@ -29,3 +29,17 @@ and one visual defect. Fix them, re-run the FULL main script, re-shoot, and mark
 ## Not required (accepted as is)
 - Round columns on an assumed ~9 m grid (no F2 photo; the F1 Hub photo shows round slate columns). Keep `plan_f2.json` → `columns` as the source for FU.
 - Staff workstations in 270/260/212 (staff-only rooms outside FU's scope).
+
+## r2 (2026-12-18): ACCEPT
+
+All four r1 fixes are done.
+1. **Carpet**: pass. The F2 slab uses `floor_carpet_blue`.
+2. **Voids**: pass. There are 3 voids (NW notch 73.9 m², W strip 156.2 m², pocket behind 216 11.7 m²). Each has no F2 slab and no WALK, a 1.1 m glass guard with a frame rail and posts, and a full-height COL_ on the edge line.
+   The voids are published in `plan_f2.json` → `voids_world`. The lead has cut the F1 ceiling under them (zone_f1.py: `F1_vfas_` slab-edge fascia
+   on the inner edges, `F1_vspan_` spandrel on the perimeter, no F1 lights within 0.3 m of a void). Geometry check on the full .blend: inside the voids,
+   the only horizontal faces at F1 ceiling height (4.3–5.1 m) are invisible COL_ boxes and the tops of perimeter piers, window heads and your shell faces
+   that run down to 4.35. There is no F1 ceiling or light left in the voids. Shots: F1 looking up into the W strip (`f1-void-up.png`, committed, game only) shows the
+   double-height window wall, the spandrel, the F2 ceiling and the guard. The NW notch looks the same from the vestibule.
+3. **Precast band at the W corridor windows**: pass. `corr.png` re-shot, and no exterior surface is visible from inside.
+4. **WALK in the stair-2 solid**: pass. You now use `K.walk_tiles`, and solids are subtracted.
+Budget: full run clean, 20 materials, GLB 2233 KiB (all zones), `--only` build clean.

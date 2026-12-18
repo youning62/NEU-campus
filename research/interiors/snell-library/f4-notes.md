@@ -93,3 +93,4 @@ Shot viewpoints (`?cam=` feet y): ring `104.0,13.35,175.2,236,14,66`; windows `6
 - The ring-light position (plan 430,225) is a guess from the photos (lounge by the SSE windows). The map has no ceiling data. Only one ring is modelled
   (the photos `Lower-Level-Staff-Meeting` and `Students-Studying-*` may show a second one).
 - The upper-block skylight (BPDA ridge, above 20 m) does not reach F4: MAIN's roof is at 19.5 and F4's deck at 17.6, so there is no light well without evidence.
+- LEAD NOTICE 2026-12-18: r3 ACCEPTED (review-f4.md r3). Heading 298 is kept; the white block on the left is an F4 partition at 9–16 m (ray-cast), not FU furniture. Please fix that sentence in your notes; no geometry change.

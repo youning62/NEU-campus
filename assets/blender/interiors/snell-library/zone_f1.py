@@ -125,6 +125,7 @@ def build(bk, G, M):
     # ---------------- ceiling lights: linear LED strips on a 3 m grid (building frame), skip over solids ----------------
     solids = unary_union([Polygon(P(s["poly"])).buffer(0.5) for s in tr["solids"]] + [h.buffer(0.3) for h in G.holes(F)] + [voids.buffer(0.3)])   # r3: no lights/tables in the stair-1 shaft or under F2 voids
     inner = env.buffer(-0.8)
+    lt_open = unary_union([h for h in G.holes(F)] + [voids]).buffer(0.2)   # the whole 2.2 m strip (not just its centre) stays clear of shaft/voids
     import numpy as np
     us = [p[0] * U[0] + p[1] * U[1] for p in env.exterior.coords]
     ns = [p[0] * N[0] + p[1] * N[1] for p in env.exterior.coords]
@@ -133,7 +134,7 @@ def build(bk, G, M):
             x, z = U[0] * u + N[0] * nn, U[1] * u + N[1] * nn
             from shapely.geometry import Point
             pt = Point(x, z)
-            if not inner.contains(pt) or solids.contains(pt): continue
+            if not inner.contains(pt) or solids.contains(pt) or lt_open.intersects(pt.buffer(1.15)): continue
             box_rot(bk, 'F1_lt_', M.get('light'), x, z, 0.12, 2.2, yc - 0.04, yc, ROT)
 
     # ---------------- furniture & fittings (plan positions) ----------------

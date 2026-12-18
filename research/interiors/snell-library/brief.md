@@ -1,7 +1,7 @@
 # Snell Library interior: building brief (lead: Snell lead, lane B)
 
-Status 2026-12-18 (lead resume): **F1 r3 done** (Hub compare matched, lobby/gates and classroom views, stair 1 opened for VC).
-F2/F3/F4/VC/FU specialists are working from `zone-*.md`; status per zone in §8. Lead answers to specialist requests: `lead-notes.md`.
+Status 2026-12-18: **ACCEPTED, all six zones (F1, F2, F3, F4, VC, FU) for this round.** Final full export + build done (§8). Next round: Lower Level (§7).
+Verdicts per zone are in `review-<zone>.md`; status per zone in §8. Lead answers to specialist requests: `lead-notes.md`.
 This brief is the source of truth for plans, georeference, photos and review verdicts.
 
 ## 1. Sources
@@ -84,7 +84,7 @@ F1 room list (from the map; all modelled):
 ## 4. Compares and verdicts
 | compare | verdict |
 |---|---|
-| `research/raw/interiors/snell-library/compare-f1-hub.png` (NEU photo, not committable; game half also in `f1-hub-game.png`) | **r3: ACCEPT.** r2 fix list done: (1) camera at the photo's viewpoint (seated 1.1 m eye, ~6.5 m from the 107 shelf wall, looking at it 10° right of square, W end of the wall at frame left); (2) individual book spines (front+top quads, seeded widths 2.5–6 cm, 12 colours, varied heights/depths, ~5 % gaps); (3) round slate column beyond the W end of the wall (from the photo; the structural grid is still unknown); (4) Hub lounge relaid in the wall frame: 7 dish tables (0.9 m white top, conical maple base, 0.70 m) in two staggered rows, each with a tub chair (navy/orange seat block + light-grey `fab_grey` shell) on the wall side, orange bench sofa at the W end running toward the wall. Remaining, accepted as limits: the photo's warm light/white balance, the felt texture of the chairs and the carpet pattern (flat colours by design). |
+| `research/raw/interiors/snell-library/compare-f1-hub.png` (NEU photo, not committable; game half also in `f1-hub-game.png`) | **r3: ACCEPT.** r2 fix list done: (1) camera at the photo's viewpoint (standing eye ~1.7 m: shot.mjs drops the player to the floor, so the photo's seated eye is ~0.6 m lower; ~6.5 m from the 107 shelf wall, looking at it 10° right of square, W end of the wall at frame left); (2) individual book spines (front+top quads, seeded widths 2.5–6 cm, 12 colours, varied heights/depths, ~5 % gaps); (3) round slate column beyond the W end of the wall (from the photo; the structural grid is still unknown); (4) Hub lounge relaid in the wall frame: 7 dish tables (0.9 m white top, conical maple base, 0.70 m) in two staggered rows, each with a tub chair (navy/orange seat block + light-grey `fab_grey` shell) on the wall side, orange bench sofa at the W end running toward the wall. Remaining, accepted as limits: the photo's warm light/white balance, the felt texture of the chairs and the carpet pattern (flat colours by design). |
 | `research/raw/interiors/snell-library/overlay-F1.png` (top-down + official map overlay, raw) and `research/interiors/snell-library/topdown-f1.png` (game only) | **ACCEPT for layout** (r2). r3 changed only the stair-1 block (now the VC shaft). The map's own outline sits within ~1 m of the exterior footprint. |
 | `f1-lobby-gates.png` (game only: lobby from the Help Desk side toward the Access Point gates and the inner Library Entrance doors) | **ACCEPT vs the map** (no photo): gates on the map's dashed line with the Access Point gap, steel pedestals + glass flaps, inner doors on the map's door line, stone lobby floor. |
 | `f1-classroom-107.png` (game only) | **ACCEPT vs the map** (no photo): room closed, door gaps on the corridor wall as on the map; r3 fixes: desks in rows facing a framed whiteboard on the room's inside face (r2 put the board on the neighbouring room's side and chairs on both sides), two end legs per desk. |
@@ -120,12 +120,12 @@ F1 room list (from the map; all modelled):
 - Zone briefs: `zone-common.md`, `zone-f2.md`, `zone-f3.md`, `zone-f4.md`, `zone-vc.md`, `zone-fu.md`.
 
 ## 7. Next step
-1. Specialists: F2 and FU have fix lists (`review-f2.md`, `review-fu.md`); F3, F4 and VC are reviewed when their notes say READY FOR REVIEW.
-2. Lead: when F2 publishes `plan_f2.json` → `voids_world`, open the F1 ceiling under the W/NW double-height voids and add a slab-edge fascia (zone_f1.py).
+1. Round done: every zone is ACCEPT, and the final full export (121,042 tris, 20 materials, GLB 2230 KiB) and the `--only=ground,buildings,snell-library` build are clean. The F1 reachability BFS from the NW vestibule reaches all 8 targets. Known differences that were accepted: the F4 ring compare (heading 298) cannot show the photo's left window wall, because the traced map puts an F4 partition 9–16 m to the left (`review-f4.md` r3), and the ring position is still a guess.
+2. Lead: done. The F1 ceiling is open under F2 `voids_world` with `F1_vfas_` fascia + `F1_vspan_` spandrel, and there are no F1 lights within 0.3 m (checked against the .blend geometry; `f1-void-up.png`).
 3. Lead r4 option: transparent interior window panes (see §5.1, last point).
-5. Next Snell round: Lower Level (stacks, Archives & Special Collections; plan `plan-Lower-Level.png` is georeferenced) as a new zone + VC flight F1 → LL.
+4. Next Snell round: Lower Level (stacks, Archives & Special Collections; plan `plan-Lower-Level.png` is georeferenced) as a new zone + VC flight F1 → LL.
    F4 void of photo 4th-Floor-2: stays closed until a map or a locatable photo shows it.
-4. Commons: re-checked 2026-12-18 (category `Snell Library` is empty; searches "Snell Library Northeastern/interior/study/Boston inside",
+5. Commons: re-checked 2026-12-18 (category `Snell Library` is empty; searches "Snell Library Northeastern/interior/study/Boston inside",
    "Northeastern University (Boston) library interior/reading room" return only exteriors or unrelated files). No openly licensed interior photo
    exists, so no compare can be committed. Repeat only if new uploads are expected.
 
@@ -133,10 +133,10 @@ F1 room list (from the map; all modelled):
 | zone | owner | status | verdict |
 |---|---|---|---|
 | F1 | lead | r3 done | Hub compare ACCEPT; layout ACCEPT; lobby/gates and classroom views ACCEPT vs map; stair 1 opened for VC |
-| F2 | F2 specialist | r1 | NOT YET: `review-f2.md` (carpet, open the W/NW voids, corridor window head, WALK in stair-2 solid) |
+| F2 | F2 specialist | r2 | **ACCEPT** (`review-f2.md` r2). F1 ceiling opened under `voids_world` with fascia + spandrel (`f1-void-up.png`) |
 | F3 | F3 specialist | r2 | **ACCEPT** (`review-f3.md`) |
-| F4 | F4 specialist | r2 | NOT YET, 1 fix: `review-f4.md` (move the guessed ring so the photo-1 view to the windows is clear of pod 422/423; pod compare ACCEPTED). Wings excluded: they are 3 storeys (BPDA + Commons NW photo) |
+| F4 | F4 specialist | r3 | **ACCEPT** (`review-f4.md` r3). Ring at plan (425,210); compare cam `106.18,13.40,183.27,298,-12,50`; left-window mismatch accepted (map vs photo). Wings excluded: they are 3 storeys (BPDA + Commons NW photo) |
 | VC | VC specialist | r2 | **ACCEPT** (`review-vc.md`). Decisions: F4 void stays closed (no map evidence), one shaft rect accepted, LL next round |
 | FU | FU specialist | r2 | **ACCEPT** (`review-fu.md`) |
 
-Building totals (full run 2026-12-18, all six zones): ~121k visible tris, 20 materials (`materials.ALIAS` merges 4 near-duplicate keys), GLB 2.2 MB.
+Building totals (final full run 2026-12-18, all six zones): 121,042 visible tris, 20 materials (`materials.ALIAS` merges 4 near-duplicate keys), 1109 colliders, 1140 walkables, GLB 2230 KiB.
