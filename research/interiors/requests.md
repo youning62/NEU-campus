@@ -75,3 +75,7 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
     `husky-statue.js` still places its own statue at T_IN = 7.5 m inside the north doors, so two dogs show inside the lobby.
     Request: retire `husky-statue.js` (or stop it from building geometry and keep only its label/teleport), and remove it
     from any baked GLB. Coordinator, 2026-12-18.
+
+12. (FYI, lane A) A full build (no `--only`) of lane-b/interiors (main merged at 2026-12-18) prints page errors from lane-A
+    modules: `[campusSouth] ISEC/EXP TypeError: Cannot read properties of undefined (reading 'p')` and `[module campusNorth]`
+    (same message). Lane-B builds with `--only=ground,buildings,<slug>` are clean. Reported by the Snell, Ell and Curry leads.
