@@ -1,15 +1,32 @@
 # Zone FU (furniture F2-F4): notes
 
-## REQUESTS (to the Snell lead / other zones)
-1. **Lead, material (optional):** the high-back study pods in the NEU photos (`Students-Studying-3`, `Student-Studying-3`) are a warm
-   off-white felt (about `#d6cfc3`), not grey. I used `wall` (#e4e2dc) for the pod shells, which is closer than `fab_grey`.
-   A `felt` key around `#d6cfc3` would separate them from the walls. `fab_grey` is used for the F4 high-back lounge chairs (photo 4th-Floor-3).
-2. **F4:** the ring-light position (`plan_f4.json` `ring_lights[0].c`) is marked as a guess. The photo-4th-Floor-1 lounge (yellow/orange
-   back-to-back banquette, teal banquette, dark tables, orange tub-chair tables) is laid out around it and **follows it automatically**
-   (items tagged `ring` in `plan_fu.json`). If you move the ring, nothing to do on my side.
-3. **VC:** if you ever publish the F4 void from photo 4th-Floor-2, FU drops anything over `G.holes()` automatically. Tell me, and I will put the curved
-   teal banquette + round table + planter from that photo next to it.
-4. **F2/F3:** FU already reads `plan_f2.json` `columns` (keeps 0.6 m clear, F2 table grid snapped to the column bays). If F3 gets columns, publish them the same way.
+**Status: READY FOR REVIEW (r2), 2026-12-18.** Every r1 fix in `review-fu.md` is done (details below). The full main run is clean.
+
+## REQUESTS
+None open. `felt` was declined (pod shells stay `wall`), `plant` is in use, and the F4 void stays closed.
+
+## r2 changes (review-fu.md fix list)
+1. **Compares re-shot from the photos' viewpoints.** `?cam=` y is the feet height (F4 floor 13.4), so the eye is ~1.6 m. All four are 960×540.
+   | compare (raw, NEU photo) | camera `x,y,z,yaw,pitch,fov` |
+   |---|---|
+   | `compare-fu-f4-ring.png` (4th-Floor-1) | `104.83,13.40,182.00,298,-12,50`: 2.6 m off the east end of the yellow/orange banquette |
+   | `compare-fu-f4-banquette.png` (4th-Floor-5) | `74.09,13.40,138.44,330,-18,55`: room side of the near (L) end, looking along the banquette toward the windows |
+   | `compare-fu-f4-pods.png` (Students-Studying-3) | `124.04,13.40,159.14,208,-10,55`: ~3.5 m in front of the pod rows, sawtooth windows behind them |
+   | `compare-fu-f4-east.png` (4th-Floor-3) | `78.42,13.40,167.11,118,-10,50`: 2 m behind the round table, facing the east windows |
+2. **4th-Floor-5 banquette** is now free-standing and back-to-back (0.9 m backs), ~3 m in front of the NW-facade windows of the main block, with a
+   short return at the east (near) end, making an L. On the window side: a dark table on a column base plus two round-backed lounge chairs
+   (`fab_grey`, `fab_teal`) facing it, and planters at both ends by the windows.
+3. **4th-Floor-3 window lounge.** The grey high-back chairs (`LNG`, backs capped at 1.3 m) and the small round side tables are `snap` items: `zone_fu` slides them
+   back until they are 0.12 m from the usable-area edge. That puts them at the window wall, clear of its collider, because the map outline there is ~3 m off the real shell.
+   In front: two round dark tables on column bases, each with 4 low `fab_orange` lounge chairs, plus planters at the window.
+4. **Pods**: 2 rows × 5 in front of the sawtooth windows (they replaced the tables there; the old pod area now holds tables). The open side
+   alternates within a row (S-chain), and row 2 is offset half a pod with the opposite pattern, so the openings face each other across the rows. Back cushions are `fab_teal`.
+5. **Planters** (`plant` foliage, 3 stacked drums to 1.45 m on a Ø0.5 × 0.5 m `core` pot, ~60 tris): 2 by the ring-lounge teal banquette, 2 at the
+   window lounge, 2 by the 4th-Floor-5 banquette, 5 more along the F4 windows (sawtooth, east and NW facades). 11 in all, no colliders.
+6. **Ring-lounge tables**: dark top at 0.72–0.75 m on a round column (`frame`, Ø0.12) with a Ø0.6 base disc. Each table stands against a seat of the
+   back-to-back banquette and has 4 orange task chairs (2 on the free side, 1 at each end). The dark shape in the r1 compare was this table seen from
+   3.1 m up (the r1 shots used y = floor + 1.6 as the feet height). It was never a floor slab.
+- Generator: explicit items, banquettes and pod rows now reserve their footprints, so the grid fills cannot overlap them.
 
 ## What is built (`assets/blender/interiors/snell-library/zone_fu.py`)
 Pipeline: `research/interiors/snell-library/fu-layout.py` (generator) → `plan_fu.json` (plan px) → `zone_fu.py` (geometry).
@@ -35,10 +52,11 @@ Pipeline: `research/interiors/snell-library/fu-layout.py` (generator) → `plan_
 | F3 | 9 six-seat tables | Centers for Digital Scholarship 360 (inside the ring of rooms) | map |
 | F3 | 13 back-to-back carrel pairs; 6 carrels | Graduate Silent Study 320; Quiet Study 321 | map (silent/quiet study) |
 | F3 | 2 enclosed booths | between stair 3 and 320 | map booth icon (553,113) |
-| F4 | ring lounge: yellow/orange back-to-back banquette, teal banquette, 2 dark tables with orange chairs, 2 round tables with orange tub chairs | under the ring light | photo 4th-Floor-1 |
-| F4 | multicolour banquette (orange/teal/yellow segments) | along the NW-facade windows of the main block (map y≈702, x 426-500) | photo 4th-Floor-5 |
-| F4 | 5 grey high-back lounge chairs + 2 round tables | east windows, right of the core | photo 4th-Floor-3 |
-| F4 | 9 pods (3 × 3) | between pod 465 and the core | photo Students-Studying-3 |
+| F4 | ring lounge: yellow/orange back-to-back banquette, teal banquette, 2 dark pedestal tables with 4 orange chairs each, 2 round tables with orange tub chairs, 2 planters | under the ring light | photo 4th-Floor-1 |
+| F4 | free-standing back-to-back multicolour banquette with an L return, dark table + 2 lounge chairs on the window side, 2 planters | ~3 m in front of the NW-facade windows (map y≈703, x 440-510) | photo 4th-Floor-5 |
+| F4 | 5 grey high-back chairs + 3 side tables against the east windows, 2 round dark tables with 4 low orange lounge chairs each, 2 planters | east windows, right of the core | photo 4th-Floor-3 |
+| F4 | 10 pods in S-pattern rows | in front of the sawtooth windows, between pods 457 and 464 | photo Students-Studying-3 |
+| F4 | 5 planters | along the F4 windows | every 4th-floor photo |
 | F4 | 10 four-seat + 6 six-seat dark tables, 11 more round tables, 2 teal banquettes facing each other | the rest of the open floor | photos 4th-Floor-1/-5 (dark tops, orange/black chairs) |
 | F4 | 7 carrel pairs + 1 long table | Silent Study 490 (only the part outside the SW wing) | map |
 | F4 | 10 pod tables + 11 pod desks | inside F4's glass pods | map icons (group vs individual study) |
@@ -47,24 +65,24 @@ Pipeline: `research/interiors/snell-library/fu-layout.py` (generator) → `plan_
 No book stacks: the maps page puts print collections only on LL and the F1 Hub. No service desks: the F2-F4 maps show no service-point icons.
 
 ## Budget
-- Visible tris (last full run): F2 6.5k, F3 7.5k, F4 8.7k = **22.7k** (budget 35k). One mesh per material (12 materials, all existing keys).
+- Visible tris (last full run, r2): F2 6.5k, F3 7.5k, F4 10.0k = **24.0k** (budget 35k). One mesh per material (14 keys incl. `plant`; `black` is an alias of `frame`).
   Boxes have no bottom face; round tables are 8-sided.
-- Colliders: 168 (tables ≥ 1.5 m, carrel pairs, pods, booths, printers, banquettes). No colliders on chairs.
+- Colliders: 170 (tables ≥ 1.5 m, carrel pairs, pods, booths, printers, banquettes). No colliders on chairs.
 - GLB impact: an FU-only export measured 287 KiB at 16.1k tris (no normals/UVs). At 22.7k tris that is **≈ 0.4 MB** of the 2.16 MB full GLB.
   The full building is 121k tris and 20 materials.
 
 ## Shots / compares (scratch `.agent/snell-library-fu/`)
 - `f4ring.png`, `f4win.png`, `f4east.png`, `f4pods.png`, `f2open.png`, `f2pods.png`, `f3open.png`, `f3cds.png`. No page errors.
 - `top-F2/F3/F4.png`: world top-down of the FU footprints over every other zone's colliders (grey). Made from `FU_DUMP=<json>` + `dumpplot.py`.
-- NEU-photo compares (reference only, not committable): `research/raw/interiors/snell-library/compare-fu-f4-{ring,banquette,pods,east}.png`.
+- NEU-photo compares (reference only, not committable): `research/raw/interiors/snell-library/compare-fu-f4-{ring,banquette,pods,east}.png`
+  (r2, game halves `.agent/snell-library-fu/c_{ring,banq,pods,east}.png`).
 
-## Self-review (honest)
-- Good: the F4 ring lounge reads like photo 4th-Floor-1 (colours, back-to-back banquette, teal ring carpet from F4). The pods have the curved
-  high-back silhouette of the photos. Nothing intersects any wall/column/pod collider, and everything stands on `G.Y[floor]`.
-- Weak:
-  - F2/F3 layouts are plausible fills of the map's white areas, not verified furniture positions. There are no F2/F3 photos, so table types and
-    colours (wood tops, black chairs) are assumptions.
-  - Chairs are 3-box blocks. Tub chairs and lounge chairs are blocky. There are no plants/planters (no green material), although they show in every F4 photo.
-  - Pods are a single row/grid. The photo shows S-shaped pods nesting back to back. The photo-5 banquette has a patterned fabric; I used coloured segments.
-  - The F4 east-window lounge chairs are about 2 m off the window wall (map clearance); in the photo they stand against it.
-  - In the photo, the F4 multicolour banquette runs parallel to the window wall but free-standing. Mine is against the wall.
+## Self-review (r2, honest)
+- **Good:**
+  - All four F4 compares now share the photo's viewpoint and key arrangement: banquette in an L with its table and chairs on the window side; high-back chairs at the windows with side tables and a round table in front; the S-row of pods with windows behind; the ring lounge with pedestal tables.
+  - Nothing intersects any wall, column or pod collider, and nothing floats.
+- **Weak:**
+  - Everything is boxy. The photo pods are smooth S-curves joined back to back; mine are separate 7-facet shells.
+  - The 4th-Floor-5 fabric is plain coloured segments, not the pattern. Plants are 3 drums, not palms.
+  - F2/F3 layouts are still plausible fills of the map's open areas: there are no photos for those floors.
+  - The ring light position is the F4 zone's guess; the lounge follows it.
