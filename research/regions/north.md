@@ -57,11 +57,12 @@ Dispatch: main lead spawns agents from briefs (one at a time per region); north 
 | 44 | `fenway-60-74` | building | 60–74 The Fenway | 芬威大道60-74号 | r9668873, r9668874, r9668875, r9668876 | BOS-3K9UP-4DNTN-PHFEW | brief ready |
 | 48 | `speare-stetson-quad` | site | Speare–Stetson quad & Speare Place | 斯皮尔-斯泰森庭院 | (areas/footways; hidesAreas/hidesRoads) | – | ACCEPTED (r1, 8 calls / 37.3k tris) |
 | 45 | `sb-huntington-317-331` | shop block | Huntington Ave 317–331 (north side) shops | 亨廷顿大道317-331号商铺 |  POIs: Mamacitas, Wings Over Boston (Shawarma -> sb-303-315) |  | ACCEPTED (r1, 2 calls / 3.4k tris) |
-| 46 | `sb-huntington-303-315` | shop block | Huntington Ave 303–315 (north side) shops | 亨廷顿大道303-315号商铺 |  POIs: Poke Station, Amelia's Taqueria, Boston House of Pizza, Sal's Barber Shop, Huntington Wine & Spirits, Symphony Cleaners |  | launch requested |
+| 46 | `sb-huntington-303-315` | shop block | Huntington Ave 303–315 (north side) shops | 亨廷顿大道303-315号商铺 |  POIs: Poke Station, Amelia's Taqueria, Boston House of Pizza, Sal's Barber Shop, Huntington Wine & Spirits, Symphony Cleaners |  | ACCEPTED (r1 Blender, 8 calls / 23.8k tris, 409 KB) |
 | 47 | `sb-gainsborough-corner` | shop block | Huntington/Gainsborough corner & Gainsborough St 50–58 shops | 亨廷顿/盖恩斯伯勒街转角商铺 |  POIs: Symphony Market, Pavement Coffeehouse, Kang's Corner, Our House East |  | ACCEPTED (r1 Blender, 5 calls, 237 KB) |
 ## Review log
 - 327-huntington r2: ACCEPTED. Row standards appended to 319/313-315/309-311/303-307 briefs (cornice profile, gravel wells, shared-court ownership).
 - stetson-west r2: ACCEPTED.
+- sb-huntington-303-315 r1 (Blender; 8 calls, 23.8k tris, 409 KB): ACCEPTED. 315 Boston Shawarma, 313 Poké Station, 311 Boston Vape & Smoke, 309 Amelia's Cluck & Smash, 303-307 sprout + gyro·scope, PIZZA door (Boston House of Pizza label moved), Sal's, 301 Huntington Wine & Spirits (label kept despite SYMPHONY COMING SOON posters), A4 panini. Symphony Cleaners closed (claim only).
 - gainsborough-50-58 r1 (Blender; 8 calls, 8.7k tris, 1.68 MB): ACCEPTED. Baked brick g58_brick (from before main's olive fix) kept. Polish: legacy lawn in the NW rear yard -> hidesAreas if inside the lot.
 - sb-gainsborough-corner r1 (Blender; 5 calls, 237 KB): ACCEPTED. Symphony Market wraps the corner, plus Pavement, Two Saints (52), realty (58), plain awning (50); Kang's Corner closed (claim kept, no sign). Re-shoot two-saints-row / realty-58 in full scene when the block is next touched.
 - 313-315-huntington r2 (6 calls, 10.1k tris): ACCEPTED. BOWS[2] dropped; court at exact OSM vertices (mouth u 8.14–12.26); 313 bow u 12.41–16.21 with flat middle into 311 (heads 16.4); 315 bow widened to u 0.35–7.75; shop strip unchanged. f0/f4 match.

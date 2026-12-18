@@ -100,3 +100,18 @@ Region kit `Batch` with M.smooth (awning canvas, sign boxes), M.metal (frames, g
 private sign atlas material. The atlas is 1024×512 colour + emissive canvas, all text code-drawn, no images. Target 4 draw calls,
 < 10k tris. Signs lit at night via the atlas emissive canvas; awnings unlit. Labels with zh and a teleport 9 m out per shop.
 Small colliders for A-frames.
+
+## As built (Blender, 2026-12-18)
+- Source `assets/blender/shopblocks/sb-huntington-303-315.blend`, generated headlessly by `build_blend.py` (copy kept here; run
+  `blender -b <blend> --python build_blend.py`). Collection `parts` (excluded from export) holds the 46 editable parts, named per
+  shop. The export object `sb-huntington-303-315` joins them by material, with modifiers applied. GLB:
+  `assets/glb/shopblocks/sb-huntington-303-315.glb` (409 KB).
+- Real geometry: bevelled sign cabinets with retainer frames; awnings with fabric thickness, valances, side flaps, tubular
+  wall/drip bars, rafters and brackets; curved gooseneck tubes with cone shades and lit discs; a window AC with an Array of
+  louvres; a barber pole with helical bands and a globe; 3D neon text and tubes (OPEN ×3, BREAKFAST, AMELIA'S WAY); 3D A4
+  valance lettering; a planter with rim, soil and foliage clumps; A-frames with board thickness and hinge cap; a NOW LEASING board.
+  Printed faces (sign art, awning slopes/valances, posters, tile) use the code-drawn 1024×512 atlas (packed in the .blend).
+- 8 materials (= draw calls): paint (vertex colour), metal, atlas (neuNight), lampWarm, lampNeonRed/Green/Blue, letterBlue.
+  23.8k tris.
+- A4 valance reads "Fresh Panini · Gelato · Waffles" (2208182953435838). The JS fallback still says "Fresh Panini".
+- JS module: claims, labels and A-frame colliders. Its old geometry stays as the `?noglb` fallback.

@@ -156,7 +156,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | sb-huntington-317-331 | north | af5e6a8e26ba484d8 | ACCEPTED |
 | lake-hall | westvillage | adaff8ce4c5e0181b | running |
 - LATER: sign-only addition on ROTC-335/337 stretch (black '...ngton ... shop' panel + vertical realty sign), per north lead.
-| sb-huntington-303-315 | north | a8b4339be4293d123 | running |
+| sb-huntington-303-315 | north | a8b4339be4293d123 | ACCEPTED (Blender) |
 | gainsborough-50-58 | north | a5d2795ed5e149d1b | ACCEPTED (Blender; polish: rear-yard lawn hidesAreas) |
 | sb-gainsborough-corner | north | aad9fedcb3b8187ef | ACCEPTED (Blender; reshoot two-saints/realty with context next touch) |
 - LATER east: South End rows queued last (st-botolph-east-row, albemarle-blackwood, wellington-st, claremont-park). Cumberland St 17-31, Greenwich Park 20-40, Columbus Ave 537-569 stay legacy for now; revisit after all queues are done.
@@ -177,3 +177,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - TODO tools: .claude/skills/photo-to-model compare.py --slug shoots 1280x720; should be 960x540.
 - 2026-12-18 GLB colour-space fix (glb.js restore()): linear kit maps + north brick shader patch restored by stamp/name/Material_<i>. Agents: keep material names, never compensate colours in Blender; maps re-encoded to sRGB in Blender need custom prop neuMapSRGB=1.
 - Kit TODO (from gainsborough-50-58): profiled-cornice part (north kit); glb2blend option to split objects into named parts.
+| wit-annex | fenway | ae004e0bcff0454eb | running |
+| wit-ira-allen | fenway | a55e05d7d355ee025 | running |
+| tremont-985-995 | columbus | ae1b0d2fe6138412e | running |
+| roxse-homes | columbus | a5383e6c46ae8c7fe | running |
