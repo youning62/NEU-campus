@@ -1,0 +1,86 @@
+{
+ "about": "Snell Library F2 trace in plan pixels of research/raw/interiors/snell-library/plan-2nd-Floor.png (909x771, official NEU map, reference only). Transform with georef G.poly('F2', pts). Perimeter is NOT traced: it follows G.envelope('F2'). Wall polylines are continuous; 'doors' cut openings into any wall/glass segment they lie on (and get a header). Polylines may run past the envelope: zone_f2.py clips them to it. The map's west outline (x=580/547/562, py 302-679) and the NW-notch line (py 613) lie 3-7 m inside the exterior shell (they are the edge of the double-height W arcade / NW vestibule voids): they are traced as partitions, the strip behind them is a closed pocket. Stair 1 (VC owns it, plan_vc.json stair1_shaft_plan_px.F2) is not traced; stair 2/3/4, elevators, restrooms and shafts are solids.",
+ "walls": [
+  {"id": "w212_W", "pts": [[269, 160], [269, 215], [281, 215], [281, 206], [338, 206], [338, 236], [341, 236], [341, 300]], "note": "Staff 212 | Recording Studios, then Rec | 211"},
+  {"id": "w212_E", "pts": [[389, 120], [389, 224]]},
+  {"id": "w212_S", "pts": [[378, 222], [367, 255], [341, 255]], "note": "angled wall + top of 211"},
+  {"id": "w211_E", "pts": [[367, 255], [367, 292], [341, 300]]},
+  {"id": "wrec_S", "pts": [[282, 296], [282, 302], [341, 301]]},
+  {"id": "wrec_W", "pts": [[202, 200], [202, 302]], "note": "Staff 270 | Recording Studios"},
+  {"id": "w203_202", "pts": [[202, 289], [268, 289], [268, 302]]},
+  {"id": "w203_div", "pts": [[235, 289], [235, 302]]},
+  {"id": "w203_S", "pts": [[196, 302], [268, 302]]},
+  {"id": "w270_E", "pts": [[196, 302], [196, 316], [205, 316], [205, 415], [139, 415], [139, 372], [205, 372]], "note": "Staff 270 east wall + GIS Lab 269A box"},
+  {"id": "w270_S", "pts": [[196, 415], [196, 427], [203, 427]]},
+  {"id": "wcorr4", "pts": [[220, 450], [220, 468], [230, 468], [230, 482], [220, 482], [220, 520], [202, 520], [202, 513]], "note": "corridor to stair 4 / restrooms | Staff 260"},
+  {"id": "w260_N", "pts": [[240, 425], [263, 425], [263, 422], [361, 422], [387, 520]], "note": "Staff 260 north + Quiet Study 255 north and angled east wall"},
+  {"id": "w260_E", "pts": [[307, 422], [307, 700]]},
+  {"id": "w255_S", "pts": [[307, 520], [328, 520], [335, 490], [379, 490]]},
+  {"id": "w257_256", "pts": [[358, 490], [358, 520]]},
+  {"id": "w256_S", "pts": [[339, 520], [377, 520]]},
+  {"id": "w232", "pts": [[473, 292], [473, 255], [517, 255], [517, 292]], "note": "Staff Area 232 (bottom face = core solid)"},
+  {"id": "w220_221", "pts": [[472, 519], [472, 543], [519, 543], [519, 519]]},
+  {"id": "w220_div", "pts": [[496, 519], [496, 543]]},
+  {"id": "wst3_corr", "pts": [[514, 155], [514, 176]]},
+  {"id": "w215A_215", "pts": [[529, 155], [578, 155], [578, 240]], "note": "215A bottom + 215 west wall"},
+  {"id": "w216_N", "pts": [[537, 252], [537, 240], [632, 244]], "note": "216 | 215 (215's south wall east of x=632 is the perimeter)"},
+  {"id": "w216_S", "pts": [[537, 268], [537, 303], [604, 303], [604, 315]]},
+  {"id": "wW_pocketA", "pts": [[580, 303], [580, 338]], "note": "map west outline below 216 (pocket behind it)"},
+  {"id": "wW_pocketB", "pts": [[592, 423], [580, 423], [580, 491], [547, 491], [547, 622], [562, 622], [562, 679]], "note": "map west outline, 3-7 m inside the shell (W3 entrance / arcade double height)"},
+  {"id": "wNW_notch", "pts": [[400, 658], [393, 658], [393, 613], [512, 613], [512, 700]], "note": "map NW notch over the double-height NW entrance vestibule (envelope void is only 3 m deep)"}
+ ],
+ "glass": [
+  {"id": "g252", "pts": [[329, 368], [292, 368], [280, 400], [340, 400], [329, 368]], "room": "252"},
+  {"id": "g251", "pts": [[329, 368], [366, 346], [390, 372], [340, 400]], "room": "251"}
+ ],
+ "doors": [
+  {"id": "212", "a": [378, 223], "b": [389, 224], "room": "Staff Area 212", "header": false},
+  {"id": "211", "a": [367, 280], "b": [367, 290], "room": "211"},
+  {"id": "rec", "a": [268, 302], "b": [282, 302], "room": "Recording Studios"},
+  {"id": "203", "a": [220, 302], "b": [230, 302], "room": "203"},
+  {"id": "202", "a": [240, 302], "b": [248, 302], "room": "202"},
+  {"id": "270", "a": [205, 328], "b": [205, 338], "room": "Staff Area 270", "note": "assumed: the map shows no gap"},
+  {"id": "269A", "a": [205, 396], "b": [205, 406], "room": "GIS Lab 269A", "note": "assumed: the map shows no gap"},
+  {"id": "260", "a": [220, 494], "b": [220, 504], "room": "Staff Area 260", "note": "assumed: the map shows no gap"},
+  {"id": "255", "a": [328, 422], "b": [341, 422], "room": "Quiet Study 255"},
+  {"id": "257", "a": [328, 520], "b": [339, 520], "room": "257"},
+  {"id": "256", "a": [377, 520], "b": [387, 520], "room": "256"},
+  {"id": "232", "a": [473, 266], "b": [473, 276], "room": "Staff Area 232", "note": "assumed"},
+  {"id": "221", "a": [480, 543], "b": [488, 543], "room": "221", "note": "assumed"},
+  {"id": "220", "a": [504, 543], "b": [512, 543], "room": "220", "note": "assumed"},
+  {"id": "215", "a": [578, 198], "b": [578, 212], "room": "Research & Teaching Hub 215"},
+  {"id": "216", "a": [537, 252], "b": [537, 268], "room": "Library Instruction Room 216"},
+  {"id": "252a", "a": [292, 368], "b": [305, 368], "room": "252", "kind": "glass"},
+  {"id": "252b", "a": [280, 400], "b": [293, 400], "room": "252", "kind": "glass"},
+  {"id": "251a", "a": [351, 355], "b": [359, 350], "room": "251", "kind": "glass"},
+  {"id": "251b", "a": [384, 375], "b": [374, 381], "room": "251", "kind": "glass"}
+ ],
+ "solids": [
+  {"id": "core4", "poly": [[135, 427], [202, 427], [202, 513], [135, 513]], "note": "stair 4 + two restrooms (NE core)"},
+  {"id": "elev4", "poly": [[220, 425], [240, 425], [240, 450], [220, 450]], "note": "elevator by stair 4 (VC door on x=220)"},
+  {"id": "shaft_rec", "poly": [[218, 316], [255, 316], [255, 333], [243, 333], [243, 363], [218, 363]], "note": "hatched shaft"},
+  {"id": "core1", "poly": [[473, 292], [517, 292], [517, 402], [473, 402]], "note": "main core: rooms, restrooms, hatched shaft"},
+  {"id": "elev1", "poly": [[465, 402], [526, 402], [526, 430], [465, 430]], "note": "main elevators (VC doors on py 430)"},
+  {"id": "stair1_annex", "poly": [[466, 485], [527, 485], [527, 511], [519, 511], [519, 519], [472, 519], [472, 511], [466, 511]], "note": "closed box around the foot of stair 1; G.holes is subtracted"},
+  {"id": "stair3", "poly": [[514, 91], [538, 91], [538, 155], [514, 155]]},
+  {"id": "stair2", "poly": [[518, 679], [562, 679], [562, 742], [546, 757], [533, 757], [518, 742]]}
+ ],
+ "solid_doors": [
+  {"solid": "core4", "a": [202, 450], "b": [202, 460], "kind": "wc"},
+  {"solid": "core4", "a": [202, 497], "b": [202, 507], "kind": "wc"},
+  {"solid": "core1", "a": [517, 380], "b": [517, 390], "kind": "wc", "note": "assumed (restroom icon at 500,385)"},
+  {"solid": "core1", "a": [473, 310], "b": [473, 318], "kind": "staff", "note": "assumed"}
+ ],
+ "rooms": {
+  "Staff Area 270": [75, 330], "GIS Lab 269A": [172, 395], "Recording Studios": [270, 255], "203": [218, 296], "202": [251, 296],
+  "Staff Area 212": [330, 188], "211": [355, 278], "252": [308, 384], "251": [358, 375], "Quiet Study 255": [338, 470],
+  "257": [345, 510], "256": [368, 510], "Staff Area 260": [220, 590], "Staff Area 232": [495, 273], "221": [484, 532], "220": [508, 532],
+  "Research & Teaching Hub 215": [642, 170], "215A": [558, 122], "Library Instruction Room 216": [574, 285]
+ },
+ "columns": {
+  "note": "Structural grid is not on the map. Assumed ~9 m (70 px) grid from the wall alignments x 135/205/275(269)/345(341)/415/485, y 132/202/272/342/412/482/552/622; only bays in open floor or large rooms. FU: keep 0.6 m clear of these.",
+  "d": 0.5,
+  "pts": [[415, 202], [485, 202], [415, 272], [415, 342], [415, 412], [415, 482], [415, 552], [345, 552], [345, 622], [485, 582],
+          [205, 552], [275, 552], [205, 622], [275, 622], [65, 302], [135, 302], [65, 372], [625, 132], [625, 202]]
+ }
+}
