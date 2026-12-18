@@ -97,3 +97,11 @@ READY FOR REVIEW (r1)
 
 ### LEAD (global, export)
 The main script now joins single-user visible objects into one mesh at export and turns helpers into unit cubes (see zone-common "Export compaction"). Full GLB 2.61 MB (< 3 MB). Keep repeated furniture as linked duplicates; ask before adding > 5k tris.
+
+## r1.1 (after ACCEPT, optional items from review-atrium.md)
+- Balustrade posts added: one 8-tri steel post mesh (4 sides, no caps), 110 linked duplicates (`A_post_*`), ~2.4 m
+  pitch along every balcony rail (coarser than the photo's ~1.5 m to stay < +1k tris): +880 tris -> atrium 8.9k tris.
+  The bridge rails have no posts.
+- Atrium-only build: 14.5 s (posts made with bmesh + linked objects, not bpy.ops). Other repeated parts not converted.
+- Full build re-run after the export compaction (GLB 2.60 MB, 79.6k tris, 19 materials). `pe2.png` (the same view as
+  pe.png) matches pe.png, with the posts now showing. No page errors.
