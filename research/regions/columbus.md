@@ -30,7 +30,7 @@ Status legend: `brief` = brief written, `queued` = sent to main, `running`, `rev
 | davenport-b | Davenport Commons B | w29714352 | BOS-0MYHM-DMLNL-LNSSB (20/24 m) | – | **done** (10 calls, ~15.5k tris) |
 | columbus-780 | 780 Columbus Ave | r15644103 | BOS-EI3Z3-FU70B-3SPNU (shared w/ Cunard rowhouses) | – | **done** (9 calls, ~8.8k tris; polish: lighter verdigris copper) |
 | renaissance-park | Renaissance Park (1135 Tremont) | w29554005 | BOS-AXDQP-WRO9T-9JIXD (36/41 m) | – | accepted r1 (9 calls, 13.9k tris) |
-| columbus-716 | 716 Columbus Ave | w29650867 | BOS-HM1OW-OWA0P-0O05O (25 m) | NEU ResMail | fix (round 1: window size/colour, Benton face grid) — 10 calls / 31k tris |
+| columbus-716 | 716 Columbus Ave | w29650867 | BOS-HM1OW-OWA0P-0O05O (25 m) | NEU ResMail | accepted r2 (10 calls, 35.3k tris) |
 | ruggles-station | Ruggles Station headhouse + busway | w29803203, r20296998 | BOS-FACTE-YMDA6-9VYSX | Dunkin', Ruggles Pizza & Cafe, BoA ATMs ×2 | **done** (11 calls, ~15k tris; polish: mural portrait 2× larger) |
 
 ## Tier 2 — non-NEU / NEU-rowhouse blocks and shop blocks
@@ -96,3 +96,4 @@ capacity allows.
 - 2026-12-18: columbus-cunard-rowhouses r1 ACCEPTED (Blender GLB, 6 calls, 44.6k tris). Height decision: 41–37 Cunard stay at BPDA 11.6–11.8 m (4 storeys, photos agree); the 17–17.5 m note applied to 35–31 (16.7 m OK). Lead's earlier note was over-broad.
 - 2026-12-18: st-cyprians-church r1 ACCEPTED (Blender GLB, 12 calls, 56k tris). No tower confirmed (4-side Mapillary + BPDA 12.1 m). Neighbours (Empire, 22/24, hall, w1157241769) OK.
 - 2026-12-18: davenport-a r2 ACCEPTED (Blender). Floor count confirmed 5 upper + ground (my '6 upper?' was wrong). Brightness to be judged on post-neuMapSRGB re-shoot only if visibly off.
+- 2026-12-18: columbus-716 r2 ACCEPTED (Blender, 10 calls, 35.3k tris). Optional polish: taller/darker Benton base stone.

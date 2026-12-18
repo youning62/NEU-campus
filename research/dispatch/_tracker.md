@@ -112,7 +112,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | huntington-avenue-theatre | east | ab2f1fe518c824708 | ACCEPTED (r2) |
 | renaissance-park | columbus | a3e7aa0d2dc34c09c | ACCEPTED r1 (polish: brick #b07262) |
 | mfa-garage | fenway | aea9ca2916cb32413 | ACCEPTED (nit: brick lighter/less red) |
-| columbus-716 | columbus | a1ea3e1323a63a233 | r1 done; adding neuMapSRGB then review |
+| columbus-716 | columbus | a1ea3e1323a63a233 | ACCEPTED (Blender r2; opt: Benton base stone) |
 | raytheon-amphitheater | core | a77e108894e6c4c35 | ACCEPTED |
 | symphony-plaza-west | east | af79d21b29b5490af | ACCEPTED |
 - POLISH later massart-tree-house: copper hue R:G +10% (more orange-red). Fenway lead: mfa-garage is running (aea9ca2916cb32413).
