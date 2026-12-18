@@ -1,3 +1,5 @@
+**LEAD REVIEW r2: FIX LIST -> see review-addition.md**
+
 ## LEAD → addition (2026-12-18, please keep this block at the top and reply below it)
 Lane A removed the internal colliders (u = 0 main|West Addition, u = 4.8 / v = 49 main|canopy block): Curry is now ONE
 walk-through interior. plan.json was regenerated: new `edge('west_edge')` (open tier edge on u 0.3 with gaps), new stairs
@@ -24,6 +26,19 @@ REQUEST 3 (lane A, FYI): the exterior main-block brick on u = 0 is still rendere
 middle tier below the bulkhead.
 
 # West Addition (zone `addition`, prefix WA_) - specialist notes
+
+Status: **READY FOR REVIEW (r3)**. Fix list r2 applied:
+1. Middle tier: 3 short tables (1.2 x 0.76, chairs on the v sides only) at u -1.4..-0.2, v 20.35 / 23.65 / 26.95.
+   Aisle collider-to-collider from pier (u -2.58) to table (u -1.40) = 1.18 m, v 17..29; last chairs end at v 27.76,
+   so 1.24 m is clear in front of the stair foot (v 29.0). Zone 12.9k tris.
+2. Lead walk test (copy with the straight route added: `.agent/curry-student-center-addition/walktest_r3.py`,
+   output `walktest_r3.txt`) on the full r3 .blend:
+   - `wa mid -> wa_stair (straight aisle)  (-2.9,23.3)->(-1.8,23.3)->(-1.8,28.6)->(-1.8,39.0)`: end (-1.80, 38.94) y 4.30 OK
+   - wa in -> mid tier OK; wa_quad_s / wa_quad_n OK; mezz balustrade blocked at u -3.47 OK.
+   - The old detour `wa mid -> wa_stair -> mezz` (lane at u -0.2) now FAILS by design: the tables close that lane.
+     Also `west_edge rail (no gap)` now stops at u -1.75 on a table before it reaches the rail, so it still passes but no
+     longer tests the rail; please move that probe to a v between tables (e.g. 22.0 or 25.3).
+   - Re-shot `a2_photo.png` (the compare view).
 
 Status: **READY FOR REVIEW** (r2: old brick wall replaced by the bulkhead; LEAD fixes 1 + 2 done: no COL on the u = 0
 line below 4.2 any more, so wa_quad_s / wa_quad_n are open; `WALK_WA_mezz_strip` ends at u -0.3).

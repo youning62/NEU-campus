@@ -423,7 +423,7 @@ def build(bk, G, M):
     white_round = make_round_set(bk, M, 'WA_set_round_white', M['trim_white'])
     two_top = make_rect_set(bk, M, 'WA_set_2top', M['trim_white'], 0.75, 0.75, 1)
     lounge = make_lounge(bk, M, 'WA_set_lounge')
-    mid_long = make_rect_set(bk, M, 'WA_set_long', M['trim_white'], 1.5, 0.76, 2)
+    mid_long = make_rect_set(bk, M, 'WA_set_long', M['trim_white'], 1.2, 0.76, 2)
     mez_long = make_rect_set(bk, M, 'WA_set_mzlong', M['wood'], 2.4, 0.76, 4)
     high_round = make_round_set(bk, M, 'WA_set_high', M['trim_white'], r=0.4, chairs=3, high=True)
 
@@ -450,11 +450,13 @@ def build(bk, G, M):
     # middle tier: 2 red rounds on the south return, long tables along v (tables run along u, WP existing set-up)
     for j, (uu, vv) in enumerate(((mid_u0 + 1.1, mid_v0 + 1.3), (east_u - 1.1, mid_v0 + 3.3))):
         table(red_round, f'rt_m{j}', uu, vv, Ymid, 0.55, 0.55)
-    lv = south_v1 - 0.5
-    j = 0
-    while lv < wstair['rect'][2] - 2.0:
-        table(mid_long, f'lt{j}', (tu1 + east_u) / 2 + 0.35, lv, Ymid, 0.75, 0.38); j += 1
-        lv += 2.6
+    # 3 short tables (1.2 m along u) against the east side, chairs on their v sides only: keeps a >= 1.0 m aisle between
+    # the piers (u -2.58) and the tables (u -1.55) from the tier steps to the stair, and >= 1.2 m clear before the stair foot
+    lt_u1 = east_u + 0.1; lt_u0 = lt_u1 - 1.2          # u -1.4..-0.2: path at u -1.8 clears the table COL by the player radius
+    lt_v1 = wstair['rect'][2] - 1.2 - 0.85            # last table centre: chairs (0.81) end >= 1.2 m before the stair foot
+    for j in range(3):
+        lv = lt_v1 - (2 - j) * 3.3
+        table(mid_long, f'lt{j}', (lt_u0 + lt_u1) / 2, lv, Ymid, 0.6, 0.38)
     # mezzanine: 8 long tables (along u) + 4 high rounds along the balustrade
     for j in range(8):
         v = mv0 + 2.0 + j * (mv1 - mv0 - 4.0) / 7
