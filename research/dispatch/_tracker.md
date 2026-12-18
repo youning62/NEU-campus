@@ -104,7 +104,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | west-village-g | westvillage | aa970a25906ee84bf | ACCEPTED |
 - NOTE: launch sb-huntington-317-331 once 319-huntington lands (north lead).
 - POLISH later edwards-rodgers: portal frontispieces slightly heavy/tall.
-| gardner-museum | fenway | af519913a6112a6e2 | running |
+| gardner-museum | fenway | af519913a6112a6e2 | r2 fix (Y outline, arched door, canted oriel, Piano copper/glass/banner/stair/greenhouse, reshoots) |
 - 2026-12-17 00:12 UTC: machine restarted after 5h limit (reset 22:10). All agents resumed via SendMessage.
 - speare-hall, isec-bridge, edwards-rodgers, rotc-335 housekeeping/polish DONE (agents finished). speare: compare-f2/f7 predate reveal fix (minor).
 - POLISH later wentworth-quad: lamp posts olive-bronze not black; ground-floor windows by entrance slightly small.
@@ -163,7 +163,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | forsyth-building | core | a8cb8e960975f0064 | running |
 - POLISH dana-research-center: canopy fascia thicker (~0.5-0.6 m box); SW slot glass ~1.3 m wide.
 | 407-huntington | westvillage | a1969bbf5fb0064aa | running |
-| fenway-center | north | a7dd2c963ce9e0153 | running |
+| fenway-center | north | a7dd2c963ce9e0153 | REVIEW (north) |
 | wit-beatty | fenway | ae7ff2c52b1a3efd8 | running |
 - 2026-12-18 16:00Z: ALL agents resumed with the Blender switch (research/dispatch/BLENDER_SWITCH.md).
 - QUEUED fenway (dispatch when load allows, <~25 running): wit-annex, wit-ira-allen, wit-tansey, ward-st-headworks (briefs have Blender notes).
@@ -181,3 +181,5 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | wit-ira-allen | fenway | a55e05d7d355ee025 | running |
 | tremont-985-995 | columbus | ae1b0d2fe6138412e | running |
 | roxse-homes | columbus | a5383e6c46ae8c7fe | running |
+- Tools TODO: shared multi-pose shot script (see .agent/fenway-center/multi.mjs) to cut shot-queue CPU.
+| wit-tansey | fenway | a8762d6efdbbebe3c | running |

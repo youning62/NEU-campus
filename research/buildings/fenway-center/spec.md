@@ -73,3 +73,9 @@ The tall brick chimney is at its W corner. The W wing is a low brick block with 
 ## Notes
 - Fire-alarm post, fence, lawn, lamps and trees are street/site furniture and not modelled here.
 - The BPDA model is offset about 2 m NE of OSM. I used OSM/ortho for the footprint and BPDA only for heights.
+
+## Build notes (Blender, 2026-12-18)
+- Source: assets/blender/north/fenway-center.blend. The hidden collection `src` holds per-element objects with Array (bays, corbels, pilasters) and Boolean (EXACT, window/door openings from `cutters`) modifiers.
+  `export` holds one baked object per material. After editing `src`, run the `rebake.py` text block, then blend2glb. Generator: .agent/fenway-center/model.py (scratch).
+- In game: 11 meshes / 11 materials, 21.3k tris, GLB 267 KB.
+- Compare poses for the 2019 photo 781484252756431 and the 2017 photo 203372834707033 were corrected by hand (Mapillary GPS/heading error of about 6 to 30 deg).
