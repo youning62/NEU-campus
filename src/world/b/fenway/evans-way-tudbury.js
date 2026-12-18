@@ -17,7 +17,7 @@
 // Spec + measurements + sources: research/buildings/evans-way-tudbury/spec.md
 import { fenwayKit, edgeFrame, P3, holedWall, yawTo, signQuad, column } from './_kit/index.js';
 import { rng } from '../../../core/util.js';
-import { ewMaterials, RECT } from './_evans-way-tudbury/mats.js';
+import { ewMaterials, RECT, GREEN } from './_evans-way-tudbury/mats.js';
 
 export const meta = {
   name: 'Evans Way / Tudbury Residence Halls (Wentworth)',
@@ -372,8 +372,8 @@ export async function build(ctx) {
     }
     // rear (dark common brick, plain windows)
     { const Er = EF([SA, 10.95], [SM, 10.95]); const hs = autoHoles(Er.L, FA, { sp: 3.0, w: 0.85, floors: [0, 1, 2, 3] });
-      holedWall(B, 'ewBrickD', Er, 0, 0, H.A, hs, { reveal: 0.16 }); for (const h of hs) dress(Er, h, { lintel: 0 }); coping(Er, 0, Er.L, H.A); }
-    { const Es = EF([SA, 0], [SA, 10.95]); holedWall(B, 'ewBrickD', Es, 0, H.B, H.A, [], {}); coping(Es, 0, Es.L, H.A); }
+      holedWall(B, 'ewBrickN', Er, 0, 0, H.A, hs, { reveal: 0.16 }); for (const h of hs) dress(Er, h, { lintel: 0 }); coping(Er, 0, Er.L, H.A); }
+    { const Es = EF([SA, 0], [SA, 10.95]); holedWall(B, 'ewBrickN', Es, 0, H.B, H.A, [], {}); coping(Es, 0, Es.L, H.A); }
     B.flat('ewRoof', W([[SM, 0], [SA, 0], [SA, 10.95], [SM, 10.95]]), H.A);
     for (const [s, b] of [[72, 6], [90, 5]]) { const [x, z] = L(s, b); B.box('ewRoof', x, z, 1.4, 1.0, H.A, H.A + 0.9, -Math.atan2(T[1], T[0])); }
   }
@@ -418,12 +418,12 @@ export async function build(ctx) {
       B.boxE('glow', E, uc - 0.1, uc + 0.1, 3.0, 3.2, 0.25, 0.37);
     }
     // SW end wall (facade 8, blank common brick, buff return at the cornice) + rear wings
-    { const Ee = EF([SB, 0], [SB, 10.9]); holedWall(B, 'ewBrickD', Ee, 0, 0, 14.0, [], {}); B.boxE('ewBuff', Ee, -0.01, Ee.L, 14.0, H.B, 0, 0.02, { ends: false });
+    { const Ee = EF([SB, 0], [SB, 10.9]); holedWall(B, 'ewBrickN', Ee, 0, 0, 14.0, [], {}); B.boxE('ewBuff', Ee, -0.01, Ee.L, 14.0, H.B, 0, 0.02, { ends: false });
       cornice(Ee, 0, 1.2, 14.3, 14.85, 0.4); coping(Ee, 0, Ee.L, H.B); }
     const FBr = { sills: [1.2, 4.6, 7.7, 10.8], h: 1.35 };
     const rearB = (p, q, top, opts = {}) => {
       const Er = EF(p, q), hh = autoHoles(Er.L, FBr, { sp: 2.6, w: 0.62, pair: true, margin: 1.4, ...opts });
-      holedWall(B, 'ewBrickD', Er, 0, 0, top, hh, { reveal: 0.14 });
+      holedWall(B, 'ewBrickN', Er, 0, 0, top, hh, { reveal: 0.14 });
       for (const h of hh) B.boxE(ST, Er, h.u0 - 0.04, h.u1 + 0.04, h.y0 - 0.07, h.y0, 0, 0.05);
       coping(Er, 0, Er.L, top);
     };
@@ -437,10 +437,77 @@ export async function build(ctx) {
     rearB([116.3, 24.45], [105.2, 24.45], H.B);
     rearB([105.2, 24.45], [105.2, 10.95], H.B);
     rearB([105.2, 10.95], [SA, 10.95], H.B, { margin: 1.0 });
-    { const Ex = EF([126.0, 10.9], [137.8, 10.9]); holedWall(B, 'ewBrickD', Ex, 0, H.Bw, H.B, [], {}); }  // step above the lower wing
+    { const Ex = EF([126.0, 10.9], [137.8, 10.9]); holedWall(B, 'ewBrickN', Ex, 0, H.Bw, H.B, [], {}); }  // step above the lower wing
     B.flat('ewRoof', W([[SA, 0], [SB, 0], [SB, 10.9], [126.0, 10.9], [126.0, 15.6], [116.3, 15.6], [116.3, 24.45], [105.2, 24.45], [105.2, 10.95], [SA, 10.95]]), H.B);
     B.flat('ewRoof', W([[126.0, 10.9], [137.8, 10.9], [138.9, 22.5], [132.7, 23.0], [126.3, 23.15]]), H.Bw);
     for (const [s, b] of [[110, 18], [121, 6], [132, 17], [140, 5]]) { const [x, z] = L(s, b); B.box('ewRoof', x, z, 1.3, 1.1, s === 132 ? H.Bw : H.B, (s === 132 ? H.Bw : H.B) + 0.9, -Math.atan2(T[1], T[0])); }
+  }
+
+  // ================================================================ Huntington-end forecourt (Mapillary f12, 2026-11)
+  // Planted forecourt between the SW end wall and the Evans Way / Huntington corner: a brick path on the OSM
+  // footway line (Huntington corner -> Evans Way sidewalk), two granite-curbed shrub beds either side of it
+  // (yellow-green false cypress + blue-grey spreading juniper + dark yews) and a curbed hedge bed at the wall foot.
+  {
+    const GR = 'ewGreen';
+    // path line from the f12 photo: from the Huntington corner sidewalk straight at the middle of the SW end wall,
+    // then a short leg along the wall to the Evans Way sidewalk (the OSM footway further east is not built here)
+    const P0 = [167.0, 24.4], P1 = [147.6, 6.0];
+    const PL = Math.hypot(P1[0] - P0[0], P1[1] - P0[1]), pu = [(P1[0] - P0[0]) / PL, (P1[1] - P0[1]) / PL], pp = [-pu[1], pu[0]];
+    const PT = (t, o) => [P0[0] + pu[0] * t + pp[0] * o, P0[1] + pu[1] * t + pp[1] * o];   // path-local -> (s,b); +o = Evans Way side
+    const walk = [[168.4, 26.6], P0, P1, [147.0, -6.8]];
+    for (let i = 0; i < walk.length - 1; i++) {
+      const [a, b] = [walk[i], walk[i + 1]], d = Math.hypot(b[0] - a[0], b[1] - a[1]), q = [-(b[1] - a[1]) / d * 1.2, (b[0] - a[0]) / d * 1.2];
+      const ex = i > 0 ? 1.2 : 0, e = [(b[0] - a[0]) / d * ex, (b[1] - a[1]) / d * ex];
+      const poly = [[a[0] - e[0] + q[0], a[1] - e[1] + q[1]], [b[0] + q[0], b[1] + q[1]], [b[0] - q[0], b[1] - q[1]], [a[0] - e[0] - q[0], a[1] - e[1] - q[1]]];
+      B.flat('ewBrickN', W(poly), 0.04 + i * 0.003);
+      ctx.walkable.addFlat(W(poly), 0.04);
+    }
+    // rounded bed outline in path-local (t,o) -> (s,b)
+    const bedTO = (t0, t1, o0, o1, rr) => {
+      const out = [], arc = (ct, co, a0) => { for (let k = 0; k <= 5; k++) { const a = a0 + (k / 5) * Math.PI / 2; out.push(PT(ct + Math.cos(a) * rr, co + Math.sin(a) * rr)); } };
+      arc(t1 - rr, o1 - rr, 0); arc(t0 + rr, o1 - rr, Math.PI / 2); arc(t0 + rr, o0 + rr, Math.PI); arc(t1 - rr, o0 + rr, 1.5 * Math.PI);
+      return out;
+    };
+    const mulch = (sbPoly, y) => {
+      const pts = W(sbPoly).map(([x, z]) => new K.THREE.Vector2(x, z));
+      const tr = K.THREE.ShapeUtils.triangulateShape(pts, []), uv = GREEN.mulch;
+      for (const t of tr) { const [a, b, c] = t.map((k) => pts[k]); B.tri(GR, [a.x, y, a.y], [b.x, y, b.y], [c.x, y, c.y], uv, uv, uv, [0, 1, 0]); }
+    };
+    const bed = (sbPoly) => { B.band('ewStone', W(sbPoly), 0, 0.2, 0.2); mulch(sbPoly, 0.13); ctx.colliders.addPolygon(W(sbPoly), 0, 0.2); };
+    const bedA = bedTO(2.2, 23.5, 1.6, 6.4, 1.8), bedB = bedTO(1.8, 22.5, -9.0, -1.6, 2.2);
+    const bedC = [[143.25, -1.2], [145.6, -1.2], [145.6, 11.6], [143.25, 11.6]];
+    bed(bedA); bed(bedB); bed(bedC);
+    // smooth rounded shrub: lumpy ellipsoid, 20 segments x 8 rings, smooth normals, foliage strip UVs
+    const shrub = (sb, r, h, strip, seed) => {
+      const [cx, cz] = L(sb[0], sb[1]), SEG = 20, RG = 8, f0 = -0.32 * Math.PI, sf0 = Math.sin(f0);
+      const ph = seed * 1.7, ring = [];
+      for (let j = 0; j <= RG; j++) {
+        const f = f0 + (j / RG) * (Math.PI / 2 - f0), row = [];
+        for (let i = 0; i <= SEG; i++) {
+          const a = (i / SEG) * Math.PI * 2, lump = 1 + 0.06 * Math.sin(3 * a + ph) + 0.04 * Math.sin(5 * a + ph * 2.3);
+          const rr = r * Math.cos(f) * lump, y = 0.1 + h * (Math.sin(f) - sf0) / (1 - sf0);
+          const n = [Math.cos(f) * Math.cos(a) / r, Math.sin(f) / h * 0.9, Math.cos(f) * Math.sin(a) / r], nl = Math.hypot(...n);
+          row.push({ p: [cx + Math.cos(a) * rr, y, cz + Math.sin(a) * rr], n: n.map((v) => v / nl), t: [strip[0] + (strip[1] - strip[0]) * (i / SEG), 0.05 + 0.9 * (j / RG)] });
+        }
+        ring.push(row);
+      }
+      for (let j = 0; j < RG; j++) for (let i = 0; i < SEG; i++) {
+        const A_ = ring[j][i], B_ = ring[j][i + 1], C_ = ring[j + 1][i + 1], D_ = ring[j + 1][i];
+        B.triN(GR, A_.p, C_.p, B_.p, A_.n, C_.n, B_.n, A_.t, C_.t, B_.t);
+        B.triN(GR, A_.p, D_.p, C_.p, A_.n, D_.n, C_.n, A_.t, D_.t, C_.t);
+      }
+    };
+    const S = [
+      // bed A (left in f12, Evans Way side): big yellow-green false cypress near the corner, yews, a juniper
+      [PT(6.0, 4.0), 2.2, 2.4, GREEN.yel], [PT(10.6, 4.6), 1.3, 1.8, GREEN.dk], [PT(14.8, 4.0), 1.8, 2.0, GREEN.yel],
+      [PT(19.0, 3.8), 1.9, 0.9, GREEN.jun], [PT(22.0, 4.6), 1.1, 1.3, GREEN.dk], [PT(3.4, 4.6), 1.0, 1.1, GREEN.dk],
+      // bed B (right in f12, Huntington side): broad low blue-grey junipers, yews behind
+      [PT(5.0, -4.6), 2.6, 1.2, GREEN.jun], [PT(9.4, -5.6), 2.8, 1.3, GREEN.jun], [PT(13.6, -4.4), 2.3, 1.1, GREEN.jun],
+      [PT(17.6, -5.8), 1.5, 2.0, GREEN.dk], [PT(20.4, -3.6), 1.1, 1.3, GREEN.dk], [PT(13.8, -7.6), 1.2, 1.6, GREEN.dk],
+      [PT(3.6, -7.6), 1.3, 1.5, GREEN.yel],
+    ];
+    S.forEach(([sb, r, h, st], k) => shrub(sb, r, h, st, k + 1));
+    for (let b = 0.2; b < 11; b += 1.6) shrub([144.45, b], 0.85, 1.35 + 0.15 * Math.sin(b), GREEN.dk, b * 3);
   }
 
   B.groups.delete('fenway|_skip');

@@ -174,11 +174,11 @@ export async function build(ctx) {
     const g = (s, t, y) => W3(s, t, y);
     const glassQ = (a, b, c, d) => {
       const uv = (p) => [p[0] * 0.5 + p[2] * 0.2, p[1] + p[2] * 0.3];
-      B.quad('americasGlass', a, b, c, d, uv(a), uv(b), uv(c), uv(d), up);
+      B.quad('gGlass', a, b, c, d, uv(a), uv(b), uv(c), uv(d), up);
     };
     glassQ(g(cy.s0, cy.t0, ye), g(cy.s0, cy.t1, ye), g(sm, cy.t1, yr), g(sm, cy.t0, yr));
     glassQ(g(cy.s1, cy.t1, ye), g(cy.s1, cy.t0, ye), g(sm, cy.t0, yr), g(sm, cy.t1, yr));
-    for (const tt of [cy.t0, cy.t1]) B.tri('americasGlass', g(cy.s0, tt, ye), g(cy.s1, tt, ye), g(sm, tt, yr), [0, ye], [12, ye], [6, yr], tt === cy.t0 ? [-T[0], 0, -T[1]] : [T[0], 0, T[1]]);
+    for (const tt of [cy.t0, cy.t1]) B.tri('gGlass', g(cy.s0, tt, ye), g(cy.s1, tt, ye), g(sm, tt, yr), [0, ye], [12, ye], [6, yr], tt === cy.t0 ? [-T[0], 0, -T[1]] : [T[0], 0, T[1]]);
     for (let t = cy.t0; t <= cy.t1 + 0.01; t += 3.0) {                       // steel rafters over the glass
       for (const [sa, sb] of [[cy.s0, sm], [cy.s1, sm]]) {
         const A = g(sa, t, ye + 0.05), Bq = g(sb, t, yr + 0.05), X = norm([Bq[0] - A[0], Bq[1] - A[1], Bq[2] - A[2]]);
@@ -234,13 +234,13 @@ export async function build(ctx) {
     const F = faces(PW.s0, PW.t0, PW.s1, PW.t1);
     // ground floor: recessed glazing (0.9 m) under the volumes, soffit
     const gi = 0.9, G = faces(PW.s0 + 0.3, PW.t0 + gi, PW.s1 - gi, PW.t1 - gi);
-    for (const E of Object.values(G)) { wq('americasGlass', E, 0, E.L, 0, GF); for (let u = 1.5; u < E.L; u += 3) B.boxE('dark', E, u - 0.04, u + 0.04, 0, GF, 0, 0.06, { top: false, bottom: false }); }
+    for (const E of Object.values(G)) { wq('gGlass', E, 0, E.L, 0, GF); for (let u = 1.5; u < E.L; u += 3) B.boxE('dark', E, u - 0.04, u + 0.04, 0, GF, 0, 0.06, { top: false, bottom: false }); }
     B.flat('white', rect(PW.s0, PW.t0, PW.s1, PW.t1), GF, [rect(PW.s0 + 0.3, PW.t0 + gi, PW.s1 - gi, PW.t1 - gi)], true);
     flat('white', PW.s0 + 0.3, PW.t0 + gi, PW.s1 - gi, PW.t1 - gi, 0.05);
     // -- west (Palace Rd): glass curtain wall with horizontal glass fins + cable hangers, 5 levels
     {
       const E = F.w;
-      wq('americasGlass', E, 0, v1.t1 - PW.t0, GF, H1); wq('americasGlass', E, v1.t1 - PW.t0, E.L, GF, H3);
+      wq('gGlass', E, 0, v1.t1 - PW.t0, GF, H1); wq('gGlass', E, v1.t1 - PW.t0, E.L, GF, H3);
       B.boxE('white', E, 0, E.L, GF - 0.35, GF, 0, 0.25, { ends: false });
       for (const y of [...FLOORS, H3 - 0.2]) fins(B, E, 0, E.L, y, 1.35);
       fins(B, E, 0, v1.t1 - PW.t0, H1 - 0.15, 1.35);
@@ -264,7 +264,7 @@ export async function build(ctx) {
       cladWall(B, E, PW.t1 - v2.t1, L, GF, H2, []);
       B.boxE('white', E, L - 2.0 - 4.8, L - 2.0, 7.2, 17.6, 0.05, 0.3);                    // art banner (Facade series)
       B.boxE('dark', E, L - 2.15 - 4.8, L - 1.85, 7.05, 7.2, 0.05, 0.35);
-      wq('americasGlass', E, 0, uc, GF, H3 - 0.4);
+      wq('gGlass', E, 0, uc, GF, H3 - 0.4);
       for (const y of [GF + 0.1, 9.2, 13.6, H3 - 0.4]) fins(B, E, -0.6, uc + 0.3, y, 1.6);
       for (let u = 0.2; u < uc; u += 2.4) B.boxE('dark', E, u - 0.02, u + 0.02, GF, H3 - 0.4, 1.55, 1.59, { top: false, bottom: false });
       stair(B, E, 1.0, uc - 1.0, GF + 0.1, 13.6, 0.4, 1.4);
@@ -287,7 +287,7 @@ export async function build(ctx) {
     flat('white', v2.s0, PW.t0, PW.s1, v2.t1, H2);
     for (const [E, h] of [[V1.n, H1], [V1.w, H1], [V1.e, H1], [V1.s, H1], [V2.n, H2], [V2.e, H2], [V2.w, H2], [V2.s, H2], [F.s, H3], [F.e, H3]]) B.boxE('dark', E, 0, E.L, h, h + 0.25, -0.12, 0.04, { bottom: false, ends: false });
     for (const [s0, t0, s1, t1, y] of [[6.5, 67, 12.5, 73, H1], [28, 68, 34, 74, H2]]) {
-      flat('americasGlass', s0, t0, s1, t1, y + 0.45);
+      flat('gGlass', s0, t0, s1, t1, y + 0.45);
       for (const E of Object.values(faces(s0, t0, s1, t1))) wq('white', E, 0, E.L, y, y + 0.45);
     }
     for (const [s, t, w, d, h, y] of [[10, 80, 4, 2.4, 1.6, H1], [14, 84, 2.2, 2.2, 1.4, H1], [21, 75, 3.0, 4.5, 1.8, H3], [24, 88, 2.4, 2.4, 1.2, H3], [31, 86, 3.4, 2.0, 1.3, H3], [7, 86, 2.0, 1.6, 1.1, H1]]) {
@@ -297,7 +297,7 @@ export async function build(ctx) {
   // ---- glass link to the palace (s 18.1..24.6) ----
   {
     const F = faces(18.1, PT, 24.6, PW.t0), h = 4.6;
-    for (const E of [F.w, F.e]) { wq('americasGlass', E, 0, E.L, 0, h); for (let u = 1.5; u < E.L; u += 1.5) B.boxE('dark', E, u - 0.03, u + 0.03, 0, h, 0, 0.05, { top: false, bottom: false }); }
+    for (const E of [F.w, F.e]) { wq('gGlass', E, 0, E.L, 0, h); for (let u = 1.5; u < E.L; u += 1.5) B.boxE('dark', E, u - 0.03, u + 0.03, 0, h, 0, 0.05, { top: false, bottom: false }); }
     flat('white', 17.8, PT, 24.9, PW.t0, h + 0.3);
     for (const E of [F.w, F.e]) B.boxE('white', E, -0.1, E.L + 0.1, h, h + 0.3, -0.1, 0.2, { ends: false, bottom: false });
   }
@@ -306,11 +306,11 @@ export async function build(ctx) {
     const L = { s0: 42.8, s1: 51.3, t0: 69.7, t1: 99.2 }, h = GF;
     const F = faces(L.s0, L.t0, L.s1, L.t1);
     for (const E of [F.n, F.e, F.w]) {
-      wq('americasGlass', E, 0, E.L, 0, h);
+      wq('gGlass', E, 0, E.L, 0, h);
       for (let u = 1.5; u < E.L; u += 3) B.boxE('dark', E, u - 0.04, u + 0.04, 0, h, 0, 0.08, { top: false, bottom: false });
     }
     const BR = faces(PW.s1 - 0.9, 79.3, L.s0, 85.7);
-    for (const E of [BR.n, BR.s]) wq('americasGlass', E, 0, E.L, 0, h);
+    for (const E of [BR.n, BR.s]) wq('gGlass', E, 0, E.L, 0, h);
     // canopy: glass deck on steel beams, projecting 2.2 m over the Evans Way walk
     const c = { s0: PW.s1 - 0.9, s1: 53.5, t0: 69.7, t1: 99.2 };
     const deck = [W(L.s0, c.t0), W(c.s1, c.t0), W(c.s1, c.t1), W(L.s0, c.t1), W(L.s0, 85.7), W(c.s0, 85.7), W(c.s0, 79.3), W(L.s0, 79.3)];
@@ -433,7 +433,7 @@ function cladWall(B, E, u0, u1, y0, y1, holes) {
   }
   for (const h of hs) {
     const d = -0.15;
-    B.quad('americasGlass', P3(E, h.u0, h.y0, d), P3(E, h.u1, h.y0, d), P3(E, h.u1, h.y1, d), P3(E, h.u0, h.y1, d), [h.u0, h.y0], [h.u1, h.y0], [h.u1, h.y1], [h.u0, h.y1], n);
+    B.quad('gGlass', P3(E, h.u0, h.y0, d), P3(E, h.u1, h.y0, d), P3(E, h.u1, h.y1, d), P3(E, h.u0, h.y1, d), [h.u0, h.y0], [h.u1, h.y0], [h.u1, h.y1], [h.u0, h.y1], n);
     B.boxE('dark', E, h.u0, h.u1, h.y0 - 0.05, h.y0, d, 0.02, { ends: false });
     B.boxE('dark', E, h.u0, h.u1, h.y1, h.y1 + 0.05, d, 0.02, { ends: false });
     B.boxE('dark', E, h.u0 - 0.05, h.u0, h.y0, h.y1, d, 0.02, { top: false, bottom: false });

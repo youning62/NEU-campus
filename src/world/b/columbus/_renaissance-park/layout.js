@@ -27,7 +27,7 @@ export const ROOF = 35.3, PARAPET = 36.2, WING_TOP = 9.0, WING_ROOF = 8.6, PENT_
 
 // ---- colours (sampled; panoramas are over-exposed in sun -> cross-checked with phone photos in shade/sun) ------
 export const C = {
-  brick: '#b07c6c',     // muted red-brown brick (f3_3 #a78284 sunlit-hazy, f1_0 shade #5e4445, f05 #6b3f3a)
+  brick: '#b9877c',     // muted red-brown brick (f3_3 #a78284 sunlit-hazy, f1_0 shade #5e4445, f05 #6b3f3a)
   precast: '#e3dccb',   // cream precast (SW strip, ground floor, penthouse)
   trim: '#efece2',      // belt courses, spandrel panels, accent squares, coping
   dark: '#5c5d5b',      // granite base, louvres, loading doors, canopies
@@ -57,5 +57,5 @@ export const SW = { L: 47.14, cols: [3.72, 8.02, 12.32, 16.62, 30.52, 34.82, 39.
 export const GROUND = {
   se: { shops: [[0.3, 7.4], [11.4, 17.6], [20.6, 27.2]], door: [13.6, 15.4] },
   ne: { shops: [[0.3, 4.6]], small: [10, 16, 22], door: 28.4, docks: [[33.5, 37.1], [38.5, 42.1], [43.5, 47.1]] },
-  wingNW: { louver: [6.7, 11.8], door: [12.0, 14.2], shop: [19.0, 28.2], awning: [18.6, 28.74], f2: [4.3, 10.1, 14.7, 20.9, 25.3] },
+  wingNW: { louver: [6.7, 11.8], louverTop: 3.8, door: [12.0, 15.2], shop: [19.0, 28.2], awning: [18.6, 28.74], f2: [4.3, 10.1, 14.7, 20.9, 25.3] },
 };

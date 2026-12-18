@@ -35,7 +35,7 @@ function bodySdf(x, y, z) {
   d = smin(d, sCone(x, y, z, [0, 0.2, -0.08], [0, 0.46, 0.0], 0.13, 0.11), 0.06);     // torso
   d = smin(d, sEll(x, y, z, [0, 0.39, 0.045], [0.13, 0.12, 0.085]), 0.05);           // broad chest
   // ruff: a flared fur shell wider than the head, and a bib framing the face down the chest
-  let ruff = sEll(x, y, z, [0, 0.6, 0.02], [0.16, 0.125, 0.11]);
+  let ruff = sEll(x, y, z, [0, 0.6, 0.015], [0.175, 0.13, 0.11]);
   ruff = smin(ruff, sEll(x, y, z, [0, 0.46, 0.07], [0.12, 0.13, 0.07]), 0.04);
   const rr = Math.hypot(x, (y - 0.66) * 1.1);                                          // fur rings round the face
   ruff += 0.003 * Math.sin(rr * 95 + Math.sin(x * 70) * 1.2) * Math.max(0, Math.min(1, (y - 0.36) * 10));
@@ -59,12 +59,12 @@ function bodySdf(x, y, z) {
 function headSdf(x, y, z) {
   let d = sEll(x, y, z, [0, 0.755, 0.02], [0.08, 0.06, 0.075]);                       // skull
   d = smin(d, sEll(x, y, z, [0, 0.7, 0.035], [0.095, 0.062, 0.07]), 0.03);              // face mass
-  d = smin(d, sCone(x, y, z, [0, 0.707, 0.085], [0, 0.697, 0.135], 0.037, 0.03), 0.03); // SHORT blunt muzzle
+  d = smin(d, sEll(x, y, z, [0, 0.702, 0.11], [0.047, 0.037, 0.056]), 0.03);          // SHORT broad blunt muzzle
   d = smin(d, sEll(x, y, z, [0, 0.673, 0.1], [0.03, 0.02, 0.035]), 0.015);            // chin
-  d = smin(d, sEll(x, y, z, [0, 0.712, 0.158], [0.022, 0.016, 0.014]), 0.01);         // nose leather
+  d = smin(d, sEll(x, y, z, [0, 0.712, 0.16], [0.025, 0.017, 0.014]), 0.012);         // nose leather
   d = ssub(d, sEll(x, y, z, [0, 0.69, 0.165], [0.018, 0.003, 0.01]), 0.004);           // mouth line
   for (const s of [-1, 1]) {
-    let cheek = sEll(x, y, z, [s * 0.092, 0.69, 0.015], [0.05, 0.062, 0.05]);        // cheek fur tufts
+    let cheek = sEll(x, y, z, [s * 0.088, 0.69, 0.0], [0.048, 0.062, 0.04]);        // cheek fur tufts
     cheek += 0.003 * Math.sin(y * 210 + s * x * 60);
     d = smin(d, cheek, 0.02);
     d = smin(d, sEll(x, y, z, [s * 0.033, 0.753, 0.085], [0.03, 0.011, 0.02]), 0.012);  // brow ridge
@@ -72,8 +72,8 @@ function headSdf(x, y, z) {
     d = Math.min(d, len3(x - s * 0.034, y - 0.735, z - 0.089) - 0.011);                 // eyeball
     // broad triangular ear set wide, ~eye-to-crown tall; hollow on the front face
     const ez = (z - 0.0) * 2.2;
-    let ear = sCone(x - s * 0.058, y - 0.785, ez, [0, 0, 0], [s * 0.02, 0.078, 0], 0.04, 0.004) / 2.2 * 1.6;
-    ear = ssub(ear, sEll(x, y, z, [s * 0.064, 0.812, 0.016], [0.02, 0.036, 0.01]), 0.005);
+    let ear = sCone(x - s * 0.056, y - 0.785, ez, [0, 0, 0], [s * 0.016, 0.07, 0], 0.046, 0.008) / 2.2 * 1.6;
+    ear = ssub(ear, sEll(x, y, z, [s * 0.062, 0.808, 0.019], [0.024, 0.034, 0.01]), 0.005);
     d = smin(d, ear, 0.012);
   }
   return d;
@@ -152,15 +152,16 @@ export function huskyGeometry() {
   const body = surfaceNets(bodySdf, [-0.27, -0.02, -0.33], [0.27, 0.76, 0.29], 0.0115);
   const head = surfaceNets(headSdf, [-0.16, 0.6, -0.08], [0.16, 0.89, 0.2], 0.0055);
   const turn = new THREE.Matrix4().makeTranslation(NECK[0], NECK[1], NECK[2])
-    .multiply(new THREE.Matrix4().makeRotationY(-0.52))
+    .multiply(new THREE.Matrix4().makeRotationY(-0.32))
     .multiply(new THREE.Matrix4().makeRotationX(0.05))
+    .multiply(new THREE.Matrix4().makeScale(1.15, 1.15, 1.15))           // head ~22 % of the statue height
     .multiply(new THREE.Matrix4().makeTranslation(-NECK[0], -NECK[1], -NECK[2]));
   // rubbed-bright parts: nose + top of the muzzle only
   const hv = head.verts;
   const isShiny = (a, b, c) => {
     const x = (hv[a * 3] + hv[b * 3] + hv[c * 3]) / 3, y = (hv[a * 3 + 1] + hv[b * 3 + 1] + hv[c * 3 + 1]) / 3, z = (hv[a * 3 + 2] + hv[b * 3 + 2] + hv[c * 3 + 2]) / 3;
-    if (len3(x, y - 0.712, z - 0.158) < 0.03) return true;                 // nose
-    if (z > 0.11 && y > 0.712 && Math.abs(x) < 0.03) return true;          // top of the muzzle
+    if (len3(x, y - 0.712, z - 0.16) < 0.032) return true;                 // nose
+    if (z > 0.1 && y > 0.708 && Math.abs(x) < 0.042) return true;          // top of the muzzle
     return false;
   };
   const bronze = toGeom(body);

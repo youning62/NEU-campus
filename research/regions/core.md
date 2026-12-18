@@ -26,8 +26,8 @@ mat.js, example.js). Briefs: `research/dispatch/core/` (`_common.md` + one per s
 | snell-library | Snell Library (斯内尔图书馆) | w29566437 | BOS-VISND-88KMX-YAPUJ 28.75 | (103,159) | ACCEPTED round 2 (9 calls, 10.9k tris) |
 | snell-engineering-center | Snell Engineering Center (斯内尔工程中心) | w88147650 | BOS-SOXGL-OGXZ7-W8RWJ 25.56 (shared w/ Dana) | (25,171) | agent running |
 | mugar-life-sciences | Mugar Life Sciences Building (穆加尔生命科学楼) | w29618478 | BOS-3JEA2-ZMSRP-M6ZAF 23.38 | (161,−10) | dispatched 2026-12-17 |
-| dana-research-center | Dana Research Center (达纳研究中心) | w29948394 | BOS-SOXGL… (shared) | (−13,194) | agent running |
-| egan-research-center | Egan Research Center (伊根研究中心) | w88147649 | BOS-VGVSI-F9V8E-FM5VY 25.44 (shared w/ Raytheon) | (50,207) | agent running |
+| dana-research-center | Dana Research Center (达纳研究中心) | w29948394 | BOS-SOXGL… (shared) | (−13,194) | ACCEPTED r2 (11/2.1k) |
+| egan-research-center | Egan Research Center (伊根研究中心) | w88147649 | BOS-VGVSI-F9V8E-FM5VY 25.44 (shared w/ Raytheon) | (50,207) | ACCEPTED r2 (9/10.0k) |
 | raytheon-amphitheater | Raytheon Amphitheater (雷神阶梯教室) | w29806482 | BOS-VGVSI… (shared) | (−9,270) | ACCEPTED r1 (7/7.1k) |
 | forsyth-building | Forsyth Building (福赛斯楼) | w29803810 | BOS-DD3U8-7LK2A-0AJJO 12.76 | (−33,137) | brief ready |
 | latinx-student-cultural-center | Latinx Student Cultural Center (拉丁裔学生文化中心) | w29945725 | BOS-HW4UZ-AA8KP-H7000 8.06 | (−47,181) | brief ready |
@@ -92,3 +92,9 @@ all others 0 → agents must relax `--max-dist/--max-oblique/--no-los` and use C
 
 - 2026-12-17 — Legacy check: build with campusCore included; buildSite/area labels gated by ctx.legacyCoreSite; only expected "missing <id>" warnings; quad view from Huntington shows no duplicate husky/gateway/markers. Kit v1.7 verified on Curry west addition: curtain glass uniform, no patchwork.
 - 2026-12-17 raytheon-amphitheater r1: ACCEPTED (7 calls, 7.1k tris). Owns all of w29806482 incl. 23 m Egan slice; egan-research-center told to clip BPDA prints to w88147649 and match 23.0 m coping/precast at the party edge.
+- 2026-12-18 dana-research-center r1: FIX — SW face is pier-and-slot (deep projecting blank brick piers, narrow recessed windows; see mapillary f1_0 rect), entrance in recess with concrete slab canopy, add ramp + pipe rail, ground windows same width as upper. NW/roof/aerial OK.
+- 2026-12-18 egan-research-center (junction round): FIX 2 small — full-width dark entrance glazing; N drum continuous curved curtain wall. Junction with Raytheon OK. Kit v1.8: navy1x1/navy1x2/navy3x2/navyDoor2 ('reflect' glass, navy #1d2733 frames) added for egan (drop private egan-glass).
+- 2026-12-18 snell-engineering-center r1: FIX — ribbons light-frame bright glass (whiteB/steelB, not black mix, not navy), atrium navy1x1 + always-lit at night, precast one step darker with ~3 m x floor joint grid.
+- 2026-12-18 site-core brief item 5 added: Egan N-corner corten stair + sunken garden (main: core-site owns it).
+- 2026-12-18 egan-research-center r2: ACCEPTED (9 calls, 10.0k tris; shared navy glass; OSM drum radius kept).
+- 2026-12-18 dana-research-center r2: ACCEPTED (11 calls, 2.1k tris). POLISH: thicker canopy fascia (~0.5 m), slot glass ~1.3 m.

@@ -41,13 +41,13 @@ which returns onto the NW face (blue-glass column) and forms the re-entrant notc
 
 | facade | length | bays | floors | materials (hex) | openings / details |
 |---|---|---|---|---|---|
-| SE Tremont (a=S1) | 28.4 | narrow 1.6 + 4 wide 3.1 + narrow (u 2.0/6.7/11.4/16.1/20.9/25.8) | 9 | brick #b07c6c, precast #e3dccb, trim #efece2, granite #5c5d5b | 3 storefronts (0.3–7.4, 11.4–17.6, 20.6–27.2) under blue quarter-round awnings #2b4c7e at 4.0 m, double door 13.6–15.4; floor 2: 6 windows; spandrels under wide windows on floors 4–8, cream accent squares between wide columns; top floor middle windows on a cream band; 2 brick stacks on parapet |
+| SE Tremont (a=S1) | 28.4 | narrow 1.6 + 4 wide 3.1 + narrow (u 2.0/6.7/11.4/16.1/20.9/25.8) | 9 | brick #b9877c, precast #e3dccb, trim #efece2, granite #5c5d5b | 3 storefronts (0.3–7.4, 11.4–17.6, 20.6–27.2) under blue quarter-round awnings #2b4c7e at 4.0 m, double door 13.6–15.4; floor 2: 6 windows; spandrels under wide windows on floors 4–8, cream accent squares between wide columns; top floor middle windows on a cream band; 2 brick stacks on parapet |
 | NE lot (a=E) | 51.55 | n + 5 w + n + 3 w + n | 9 | as SE | storefront + awning at the Tremont corner, 3 small windows, door, 3 loading docks (33.5–47.1). Now hidden by the construction site next door; from 2017/2020–21 imagery |
 | NW tower (a=N) | 28.4 | as SE | 3–9 (above wing) | brick | same rhythm as SE |
 | NW return (cream) | 4.7 | 1 wide blue-glass window | 2–9 | precast | |
 | SW Ruggles side (a=W) | 47.1 | 4 bays (4.3 m) + glazed slot 20.8–26.3 + 4 bays | 9 | precast #e3dccb, trim | punched windows 2.4 m with white sill panels; slot = recessed 3-pane curtain strip with white spandrel bands; ground: dark glazing per bay, 2 entrances (u 12.3, 39.1) with flat black canopies, lobby glazing under the slot |
 | notch faces | 4.7 / 4.4 | – | – | precast | plain, vertical joint; storefront + awning on the SE-facing stub |
-| low wing NW (a=78.5,435.3) | 28.7 | – | 2 | precast ground, brick floor 2, precast coping 8.2–9.0 | louvre 6.7–11.8, service door 12.3–15.6, storefront 20.5–28.2 + blue awning (depth 1.9 = BPDA 4.5 m element); floor-2 windows u 4.3/10.1/14.7/20.9/25.3 |
+| low wing NW (a=78.5,435.3) | 28.7 | – | 2 | precast ground, brick floor 2, precast coping 8.2–9.0 | louvre 6.7–11.8 (to 3.8 m), service door 12.0–15.2, storefront 19.0–28.2 + blue awning (depth 1.9 = BPDA 4.5 m element); floor-2 windows u 4.3/10.1/14.7/20.9/25.3 |
 
 **Roof:** penthouse ring (cream) + mechanical units taken straight from the BPDA mesh; 2 masts (f2 refs).
 **Signage:** none on the building in current imagery. A free-standing red "Northeastern University / RENAISSANCE PARK" pylon stood in

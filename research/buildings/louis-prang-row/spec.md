@@ -56,3 +56,8 @@ H5 alley side 18.4 m: 7 bays, white base with arched basement windows, fire esca
 **w29650869 (dormitory, no BPDA model; height from photos, about 11 m)**: frame u from the south end (-636.5,266.4) north along Vancouver, d outward (east). Layout checked by projecting u ticks into 1292159006389997 / 1420094563614617: S1 flat 0-4.0 (door 2.2, red arched surround, 1-storey storefront 3.2-7.6 projecting 2.6 m), bows 4.0-8.15 and 8.15-12.3, flat pair 12.3-19.6 (doors 14.85 red / 17.05 dark, shared stoop), bows 19.6-23.8 and 23.8-28.0, flat pair 28.0-35.9 (doors 30.9 red / 33.0 white, stoop, fire-escape balconies), N1 bow 35.9-39.8 (white painted basement). Bows: sag 1.1 m, 3 windows per floor. Brick #a4705a, painted lintels/sills #e3d9c2, white sash windows, corbelled brick cornice + dentils + dark cap at 10.0-11.0, light membrane roofs (BPDA ortho).
 
 Compares: compare-louis-prang-front.png, compare-vancouver-corner.png, compare-vancouver-row.png, compare-7-vancouver.png, compare-aerial.png; night.png. Budget: 7 draws / 35.0k tris.
+
+### Review round 1 (fenway lead)
+- Louis Prang entries are now semicircular-headed, with a 0.3 m cream (tan on 68) stone surround: jambs, a continuous arch ring, imposts and a keystone. Doors are recessed 0.45 m, with an arched transom carrying the awning sign. The paired doors share granite stoops (0.32 m, walkable). The 66/68 doors moved +0.5 m west (u 25.8 / 28.45), each under its window column. The H5 sill band stops at the door surround.
+- The 7 Vancouver second-floor relieving arches are now a two-course arch ring in darker brick (#57352b / #4a2c23) over a dark tympanum.
+- Budget: 7 draws / 35.4k tris.

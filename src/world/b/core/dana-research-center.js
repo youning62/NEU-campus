@@ -54,26 +54,48 @@ export async function build(ctx) {
   const LSE = m.F[iSE].L;
   for (let k = 0; k < 12; k++) strip(iSE, sAt(iSE, S, E, LSE / 2 + (k - 5.5) * 3.3), 1.0, ROWS);
 
-  // ---- SW face (lawn toward Forsyth St): 9 bays at 3.125 centred, entrance in the centre bay ----
-  const FSW = m.F[iSW], LSW = FSW.L;
-  const bayS = (k) => sAt(iSW, W, S, LSW / 2 + (k - 4) * 3.125);
-  const dir = Math.sign(bayS(1) - bayS(0)); // +1 if s grows from W to S
-  for (let k = 0; k < 9; k++) {
-    const s = bayS(k);
-    strip(iSW, s, 1.1, ROWS.slice(1));
-    if (k === 4) continue;
-    if (k >= 6) m.opening(iSW, s - 0.95, s + 0.95, 0.4, 3.6, { type: 'black2x2', depth: 0.3 });
-    else m.opening(iSW, s - 0.55, s + 0.55, 0.6, 3.3, { type: 'black1x2', depth: 0.3 });
-  }
-  // entrance: recessed double glass door + transom, flat aluminium canopy over bays 3-4
-  const sd = bayS(4);
-  m.door(iSW, sd, 1.9, 3.1, { y: 0.15, type: 'door2', transom: [0.8, 'black2x2'], depth: 0.6 });
-  const c0 = bayS(3) - 0.9 * dir, c1 = sd + 1.1 * dir;   // canopy extends from the door toward the W corner
-  K.box(alu, FSW, Math.min(c0, c1), Math.max(c0, c1), 4.05, 4.55, 0, 1.6);
-  K.box(lampK, FSW, sd - 0.6, sd + 0.6, 4.02, 4.05, 0.4, 1.2);               // downlight panel under the canopy
-  // handrail at the door (steel)
-  K.box(mech, FSW, sd - 1.6, sd - 1.55, 0.15, 1.05, 0.2, 2.2);
-  K.box(mech, FSW, sd + 1.55, sd + 1.6, 0.15, 1.05, 0.2, 2.2);
+  // ---- SW face (lawn toward Forsyth St): deep pier-and-slot relief, measured on the hand-rectified f1_0 pano ----
+  // Wide blank brick piers are flush with the OSM line; narrow slots recessed 0.75 m hold single-pane windows
+  // stacked one per floor with light brick between. Slot positions = metres from the W corner (left seen from outside).
+  const FSW = m.F[iSW];
+  const tS = (t) => sAt(iSW, W, S, t);
+  const span = (t0, t1) => { const a = tS(t0), b = tS(t1); return [Math.min(a, b), Math.max(a, b)]; };
+  const DR = 0.75, CH = 17.0;                              // slot recess depth, slot top (continuous parapet band above)
+  const UP = [[4.8, 6.9], [8.0, 10.1], [11.2, 13.3], [14.4, 16.5]], G = [0.6, 3.4];
+  const conc = K.precast('#c8c7c2', { pw: 2, ph: 0.3 });
+  const rail = K.metal('#2c2d2e', { rough: 0.5, metalness: 0.6 });
+  const slot = (tc, y0, rows) => {
+    const [s0, s1] = span(tc - 0.55, tc + 0.55);
+    m.opening(iSW, s0, s1, y0, CH, { depth: DR });
+    K.box(brick, FSW, s0, s1, y0, CH, -DR - 0.05, -DR);                       // light brick back wall
+    for (const [a, b2] of rows) K.glass(FSW, s0 + 0.04, s1 - 0.04, a, b2, -DR + 0.02, 'black1x1');
+  };
+  for (const tc of [2.9, 5.95, 9.05, 18.3, 21.25, 24.2, 27.1]) slot(tc, 0, [G, ...UP]);   // 24.2: behind the tree, inferred
+  for (const tc of [12.15, 14.9]) slot(tc, 3.6, UP);                                        // above the entrance canopy
+  // entrance recess t 11.6-16.0 under the canopy: slot-4 window, blank brick, dark glass door at t 14.4-16.0
+  const YD = 0.45;                                                                          // door / landing level
+  const [r0, r1] = span(11.6, 16.0);
+  m.opening(iSW, r0, r1, 0, 3.3, { depth: DR });
+  K.box(brick, FSW, r0, r1, 0, 3.3, -DR - 0.05, -DR);
+  { const [a, b2] = span(11.65, 12.65); K.glass(FSW, a, b2, 0.9, 3.0, -DR + 0.02, 'black1x1'); }
+  { const [a, b2] = span(14.45, 15.95); K.glass(FSW, a, b2, YD, 3.05, -DR + 0.02, 'doorBronze2', true); }
+  // flat light-grey concrete canopy slab at 3.3 m spanning the recess, projecting 1.5 m
+  { const [a, b2] = span(11.4, 16.2); K.box(conc, FSW, a, b2, 3.3, 3.6, -DR, 1.5); }
+  { const [a, b2] = span(14.6, 15.8); K.box(lampK, FSW, a, b2, 3.28, 3.3, 0.2, 1.0); }      // downlight
+  // landing (t 14.0-16.3, into the recess) + 2 steps in front, ramp 1:12 along the facade toward the W (t 10.4 -> 14.0)
+  const wpoly = (t0, t1, d0, d1) => { const [a, b2] = span(t0, t1); return [FSW.P(a, 0, d0), FSW.P(b2, 0, d0), FSW.P(b2, 0, d1), FSW.P(a, 0, d1)].map((q) => [q[0], q[2]]); };
+  { const [a, b2] = span(14.0, 16.3); K.box(conc, FSW, a, b2, 0, YD, -DR, 1.5); ctx.walkable.addFlat(wpoly(14.0, 16.3, -DR, 1.5), YD);
+    K.box(conc, FSW, a, b2, 0, 0.30, 1.5, 1.85); K.box(conc, FSW, a, b2, 0, 0.15, 1.85, 2.2); }
+  const RT0 = 10.4, RT1 = 14.0, RY0 = 0.15, rampY = (t) => RY0 + (YD - RY0) * Math.min(1, Math.max(0, (t - RT0) / (RT1 - RT0)));
+  const NSL = 12;
+  for (let k = 0; k < NSL; k++) { const t0 = RT0 + (RT1 - RT0) * k / NSL, t1 = RT0 + (RT1 - RT0) * (k + 1) / NSL; const [a, b2] = span(t0, t1); K.box(conc, FSW, a, b2, 0, rampY((t0 + t1) / 2), 0.02, 1.5); }
+  { const tw = (x, z) => { const sv = (x - FSW.a[0]) * FSW.t[0] + (z - FSW.a[1]) * FSW.t[1]; const t0 = tS(0), t1 = tS(1); return (sv - t0) / (t1 - t0); };
+    ctx.walkable.addFn(wpoly(RT0, RT1, 0, 1.5), (x, z) => rampY(tw(x, z))); }
+  // dark pipe handrail on posts along the ramp's outer edge, returning along the landing
+  for (let t = RT0 + 0.1; t <= RT1 + 0.01; t += 1.2) { const [a, b2] = span(t - 0.025, t + 0.025); K.box(rail, FSW, a, b2, rampY(t), rampY(t) + 0.95, 1.4, 1.45); }
+  for (let k = 0; k < NSL; k++) { const t0 = RT0 + (RT1 - RT0) * k / NSL, t1 = RT0 + (RT1 - RT0) * (k + 1) / NSL; const [a, b2] = span(t0, t1); const y = rampY((t0 + t1) / 2) + 0.92; K.box(rail, FSW, a, b2, y, y + 0.05, 1.4, 1.45); }
+  { const [a, b2] = span(RT1, 14.3); K.box(rail, FSW, a, b2, YD + 0.92, YD + 0.97, 1.4, 1.45); }
+  ctx.colliders.addPolyline([wpoly(RT0, RT1, 1.45, 1.45)[0], wpoly(RT0, RT1, 1.45, 1.45)[1]], 0, 1.4);
 
   // ---- parapet & roof ----
   m.roof({ parapet: Y1 - ROOF, mat: roofM, coping: { mat: alu, h: 0.12, d: 0.06 } });

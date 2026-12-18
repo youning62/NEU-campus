@@ -56,9 +56,9 @@ export async function build(ctx) {
 
   // ---------------------------------------------------------------- materials (8 private + roof, wood, metalDark + 1 sign page = 12)
   const M = (key, p, o) => { const m = new THREE.MeshStandardMaterial(p); K.defMat(key, m, o); return m; };
-  M('scBrick', { map: brickTex('#a8604c', '#b9ada0', 3, 0.14), roughness: 0.92 });          // red brick (sunlit reads salmon #d2b8a7)
+  M('scBrick', { map: brickTex('#9e6a58', '#bdb3a7', 3, 0.12), roughness: 0.92 });          // red brick (sunlit reads salmon #d2b8a7)
   M('scTrim', { color: 0xcfc6b4, roughness: 0.85 });                                           // limestone / concrete trim, steps, tracery
-  M('scShingle', { map: shingleTex(), color: 0xb0a898, roughness: 0.95 });                    // pale grey-tan shingles (#d0c1ad sunlit)
+  M('scShingle', { map: shingleTex(), color: 0xd8d2c8, roughness: 0.95 });                    // pale grey-tan shingles (#d0c1ad sunlit)
   const st = stainedTex();
   const stained = M('scStained', { map: st.map, emissiveMap: st.em, emissive: 0xffe2b8, emissiveIntensity: 0, roughness: 0.25, metalness: 0.2 }, { cast: false });
   const glass = M('scGlass', { color: 0x4c5b66, emissive: 0xffd9a0, emissiveIntensity: 0, roughness: 0.12, metalness: 0.35 }, { cast: false });
@@ -174,12 +174,19 @@ export async function build(ctx) {
   // ---- nave roof (45 deg, 0.35 m eave overhang), ridge cap
   const slope = (RIDGE - EAVE) / HW;
   for (const sg of [-1, 1]) {
-    const ov = 0.35, ve = sg * (HW + ov), ye = EAVE - ov * slope, u0 = 0.25, u1 = NAVE_L - 0.25;
-    const sl = Math.hypot(HW + ov, RIDGE - ye);
-    const hint = [VV[0] * sg * 0.7, 0.7, VV[1] * sg * 0.7];
-    K.add(SH, quad(W3(u0, ve, ye + 0.05), W3(u1, ve, ye + 0.05), W3(u1, 0, RIDGE + 0.05), W3(u0, 0, RIDGE + 0.05), hint, [[u0, 0], [u1, 0], [u1, sl], [u0, sl]]));
-    K.add(SH, quad(W3(u0, ve, ye - 0.1), W3(u1, ve, ye - 0.1), W3(u1, 0, RIDGE - 0.1), W3(u0, 0, RIDGE - 0.1), [-hint[0], -0.7, -hint[2]]));   // underside
-    K.add(TR, quad(W3(u0, ve, ye - 0.1), W3(u1, ve, ye - 0.1), W3(u1, ve, ye + 0.05), W3(u0, ve, ye + 0.05), [VV[0] * sg, 0, VV[1] * sg]));      // fascia
+    // inner strip (|v| < GW) runs the full length; outer strip starts behind the flat-topped corner blocks
+    const ov = 0.35, ve = sg * (HW + ov), ye = EAVE - ov * slope, yg = RIDGE - GW * slope, u1 = NAVE_L - 0.25;
+    const hint = [VV[0] * sg * 0.7, 0.7, VV[1] * sg * 0.7], nh = [-hint[0], -0.7, -hint[2]];
+    const sG = Math.hypot(GW, RIDGE - yg), sE = Math.hypot(HW + ov, RIDGE - ye);
+    for (const [ua, va, ya, sa] of [[0.25, sg * GW, yg, sG], [BLOCK_D, ve, ye, sE]]) {
+      const vb = ua === 0.25 ? 0 : sg * GW, yb = ua === 0.25 ? RIDGE : yg, sb = ua === 0.25 ? 0 : sG;
+      K.add(SH, quad(W3(ua, va, ya + 0.05), W3(u1, va, ya + 0.05), W3(u1, vb, yb + 0.05), W3(ua, vb, yb + 0.05), hint, [[ua, sE - sa], [u1, sE - sa], [u1, sE - sb], [ua, sE - sb]]));
+      K.add(SH, quad(W3(ua, va, ya - 0.1), W3(u1, va, ya - 0.1), W3(u1, vb, yb - 0.1), W3(ua, vb, yb - 0.1), nh));
+    }
+    K.add(TR, quad(W3(BLOCK_D, ve, ye - 0.1), W3(u1, ve, ye - 0.1), W3(u1, ve, ye + 0.05), W3(BLOCK_D, ve, ye + 0.05), [VV[0] * sg, 0, VV[1] * sg]));      // fascia
+    // brick gable-end piece above each corner block (closes the outer roof strip at u = BLOCK_D)
+    const vTop = (RIDGE - BLOCK_H) / slope;
+    K.add(BR, quad(W3(BLOCK_D, sg * GW, BLOCK_H), W3(BLOCK_D, sg * vTop, BLOCK_H), W3(BLOCK_D, sg * GW, yg + 0.05), W3(BLOCK_D, sg * GW, yg + 0.05), HmU, [[0, 0], [1.5, 0], [0, 1.5], [0, 1.5]]));
   }
   K.add(SH, beam(W3(0.25, 0, RIDGE + 0.1), W3(NAVE_L - 0.25, 0, RIDGE + 0.1), 0.3, 0.14));
 

@@ -71,7 +71,7 @@ HOLD (id overlap fixes pending): east items on Huntington north side / Gainsboro
 - 10:17 load back to ~11 / RAM 5 GB after the semaphore; launches resumed.
 | behrakis-center | westvillage | a9177514f85fdd0bc | ACCEPTED (r2, auto) |
 | 327-huntington | north | aafbb287bc75c8ddf | ACCEPTED (r1) |
-| engine-37 | fenway | aa35cff88cfa0950e | running |
+| engine-37 | fenway | aa35cff88cfa0950e | ACCEPTED |
 | fens-gatehouses | fenway | adda26960e18ed669 | ACCEPTED (r2) |
 | curry-student-center | core | a93dd38fdac08d78a | ACCEPTED (r2) |
 | blackman-auditorium | core | ac2e88d9fd1e75ab7 | ACCEPTED (facades unverified) |
@@ -87,15 +87,15 @@ DONE 17:20Z: greenline/corridor.js skips legacy Ruggles hall+busway canopy when 
 | renaissance-garage | columbus | a5084be3db16ac7c6 | ACCEPTED |
 | ymca | east | a14a42fb5fce02edb | ACCEPTED (r2) |
 | the-lyra | east | a76d36029475e3f2d | ACCEPTED (r2) |
-| smfa | fenway | a0b8dc52cbcfd0cbd | running |
+| smfa | fenway | a0b8dc52cbcfd0cbd | ACCEPTED |
 | davenport-a | columbus | acdb9edb212480ee9 | running |
 | davenport-b | columbus | a90ba5cfeeff7a75d | ACCEPTED (r2) |
 TODO east: 271 Huntington roof 8.5 m (BPDA) vs Cohen Wing parapet 9.4 m at seam; photo shows no step -> east lead to resolve.
 DONE 17:30Z: streetscape honors ctx.siteKeepOut (park trees, open-campus trees, path furniture); legacy campusCore buildSite + Krentzman/Centennial labels disabled (ctx.legacyCoreSite to re-enable).
 | 319-huntington | north | a3e204f756868ed70 | ACCEPTED |
 NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
-| west-village-c | westvillage | aa591a38b7be264b6 | r1 fix (auto-accept) |
-| 313-315-huntington | north | a46a3532b9532c8b9 | reopened: bow/court fix (r2) |
+| west-village-c | westvillage | aa591a38b7be264b6 | ACCEPTED (r2) |
+| 313-315-huntington | north | a46a3532b9532c8b9 | ACCEPTED (r2) |
 | 309-311-huntington | north | af9e2144dfa9ec4c5 | ACCEPTED |
 | west-village-e | westvillage | a1e18adbb65cc6fa1 | ACCEPTED (r2, auto) |
 | columbus-780 | columbus | a2c157e696c167f69 | ACCEPTED |
@@ -108,29 +108,29 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - 2026-12-17 00:12 UTC: machine restarted after 5h limit (reset 22:10). All agents resumed via SendMessage.
 - speare-hall, isec-bridge, edwards-rodgers, rotc-335 housekeeping/polish DONE (agents finished). speare: compare-f2/f7 predate reveal fix (minor).
 - POLISH later wentworth-quad: lamp posts olive-bronze not black; ground-floor windows by entrance slightly small.
-| egan-research-center | core | a40424e76928ce725 | running |
+| egan-research-center | core | a40424e76928ce725 | ACCEPTED (r2) |
 | huntington-avenue-theatre | east | ab2f1fe518c824708 | ACCEPTED (r2) |
 | renaissance-park | columbus | a3e7aa0d2dc34c09c | running |
 | mfa-garage | fenway | aea9ca2916cb32413 | ACCEPTED (nit: brick lighter/less red) |
-| columbus-716 | columbus | a1ea3e1323a63a233 | running |
+| columbus-716 | columbus | a1ea3e1323a63a233 | r1 fix (windows, colours, Benton) |
 | raytheon-amphitheater | core | a77e108894e6c4c35 | ACCEPTED |
-| symphony-plaza-west | east | af79d21b29b5490af | running |
+| symphony-plaza-west | east | af79d21b29b5490af | ACCEPTED |
 - POLISH later massart-tree-house: copper hue R:G +10% (more orange-red). Fenway lead: mfa-garage is running (aea9ca2916cb32413).
 | evans-way-tudbury | fenway | ae4a21edf16cbd863 | r1 fix (brick, garden) |
 - core lead changed core _kit glass atlas (mix of reflections/dark interiors/blinds) 2026-12-17; affects all core buildings.
 - POLISH later isec: NE face still reads dark slate in shade vs light warm grey (#a9a6a0-ish) in f7 sun; blue ribbons too saturated (target ~#3c5f8a). f7b compare is a rooftop oblique, not the street pose.
 | west-village-f | westvillage | a38e892db35a62cdc | ACCEPTED |
 | knowles-center | westvillage | a7bed22bde363568b | ACCEPTED (r2) |
-| symphony-plaza-east | east | a140d33464e6b9fbe | running |
-| nec-gainsborough-33 | east | a2b90e889af746798 | running |
-| tremont-west-1013-1055 | columbus | a34b966fcf1fbb2a9 | running |
+| symphony-plaza-east | east | a140d33464e6b9fbe | r1 fix (colours, wing details, stair) |
+| nec-gainsborough-33 | east | a2b90e889af746798 | r1 fix (passage, shared atlas) |
+| tremont-west-1013-1055 | columbus | a34b966fcf1fbb2a9 | ACCEPTED |
 | speare-stetson-quad | north | a33c9b3f3a29c08ef | ACCEPTED |
 - sb-huntington-303-315 brief note: centre shop at 303-307 is 'sprout' (Nov 2026); Huntington Wine & Spirits is #301 in corner bldg.
 | huntington-gainsborough-corner | north | a60d95e2456754381 | ACCEPTED |
-| snell-engineering-center | core | a7dd7b01dfc5a8693 | running |
-| louis-prang-row | fenway | a89ec615c37aa5a56 | running |
+| snell-engineering-center | core | a7dd7b01dfc5a8693 | r1 fix (glass, precast tone) |
+| louis-prang-row | fenway | a89ec615c37aa5a56 | ACCEPTED (r2) |
 | st-cyprians-church | columbus | a29c62388832fa857 | running |
-| dana-research-center | core | a651c7389ce8120ee | running |
+| dana-research-center | core | a651c7389ce8120ee | ACCEPTED (r2) |
 | cabot-center | westvillage | a19d238bc1a8ecd41 | running |
 - POLISH fens-gatehouses: GH1 barred windows ~30-40% too small (wider, heavy lintels right under eaves); rubble slightly warmer orange-brown.
 - POLISH annunciation-cathedral: corner tower stages read slightly low from NW oblique. Tip: raise AT1 (18.2 m) in tower block; already 21.6 m vs BPDA 20.1–20.9, so prefer leaving.
@@ -159,3 +159,6 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | sb-huntington-303-315 | north | a8b4339be4293d123 | running |
 | gainsborough-50-58 | north | a5d2795ed5e149d1b | running |
 | sb-gainsborough-corner | north | aad9fedcb3b8187ef | running |
+- LATER east: South End rows queued last (st-botolph-east-row, albemarle-blackwood, wellington-st, claremont-park). Cumberland St 17-31, Greenwich Park 20-40, Columbus Ave 537-569 stay legacy for now; revisit after all queues are done.
+| forsyth-building | core | a8cb8e960975f0064 | running |
+- POLISH dana-research-center: canopy fascia thicker (~0.5-0.6 m box); SW slot glass ~1.3 m wide.

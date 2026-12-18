@@ -18,7 +18,7 @@ Status legend: brief ready · dispatched · review · done (compare images revie
 | 5 | wentworth-quad | Wentworth Hall, Williston, Dobbs, Watson, Rubenstein (WIT) + 2 unnamed wings | w1416997332, w1416997333, w1416997331, w1416997330, w1416997336, w1416997334, w1416997335 | BOS-8X39X-XJ7MJ-KYA1P | 35.4 | **done** (r3 accepted; 12 draws / 52.5k; nits: lamp posts black vs olive-bronze) |
 | 6 | massart-tree-house | MassArt Tree House Residence Hall (578 Huntington) | w212128068 | BOS-UQT28-TENUP-287OC | 80.7 | **done** (r2 accepted; 10 draws / 2.7k; nit: copper hue slightly yellow vs orange-red) |
 | 7 | edwards-rodgers | Edwards/Rodgers Halls (WIT) | w29650880 | BOS-98KZP-FZJHG-OBN2I | 21.2 | **done** (r2 accepted; 11 draws / 19.0k; nit: portal frontispieces slightly heavy) |
-| 8 | engine-37 | BFD Engine 37 / Ladder 26 (560 Huntington) | w29801580 | BOS-TPAKP-MLTMZ-I3B57 | 17.6 | dispatched |
+| 8 | engine-37 | BFD Engine 37 / Ladder 26 (560 Huntington) | w29801580 | BOS-TPAKP-MLTMZ-I3B57 | 17.6 | **done** r1 (10 calls, 5.1k) |
 | 9 | fens-gatehouses | Fens Gatehouse #1 + Stony Brook Gatehouse (Shattuck Visitor Center) | w29650820, w29619230 | BOS-QRMXO-Z65VC-H7QF0, BOS-55FYL-SMSZ7-073N9 | 6.8/7.3 | **done** (r2 accepted; 11 draws / 14.5k; nits: GH1 windows small, stone slightly cool) |
 | 10 | annunciation-cathedral | Annunciation Greek Orthodox Cathedral (514 Parker St) | w29559357 | BOS-EGHST-FJFIJ-YD1VF | 25.3 | **done** (r2 accepted; 10 draws / 33.0k; nit: towers slightly low from NW oblique) |
 
@@ -26,10 +26,10 @@ Status legend: brief ready · dispatched · review · done (compare images revie
 | # | slug | name | OSM ids | BPDA | h | status |
 |---|------|------|---------|------|---|--------|
 | 11 | mfa-garage | MFA Garage (20 Museum Rd) | w29863834 | BOS-C61Z8-9BNT3-BPZIW | 23.4 | **done** (r1 accepted; 10 draws / 10.0k; nit: brick slightly red/dark) |
-| 12 | smfa | SMFA at Tufts, 230 The Fenway (+ Van Alan Clark library) | w29650850 | BOS-MLCJS-3WZ0V-XP0M2 | 19.0 | dispatched |
+| 12 | smfa | SMFA at Tufts, 230 The Fenway (+ Van Alan Clark library) | w29650850 | BOS-MLCJS-3WZ0V-XP0M2 | 19.0 | **done** r1 (11 calls, 15.5k) |
 | 13 | gardner-museum | Isabella Stewart Gardner Museum (palace + Piano wing) | w29650851 | BOS-G4BFZ-…, BOS-IAPA9-…, BOS-1SRE1-…, BOS-5EXLX-… | 26.0 | dispatched |
 | 14 | evans-way-tudbury | MassArt Evans Way / Tudbury residence | w29614453 | BOS-AK5EP-QBLTA-65THE | 23.7 | review → fix #1 sent (brick tone, Huntington-end garden); r1 = 12 draws / 26.4k; owner = Wentworth |
-| 15 | louis-prang-row | 64 Louis Prang St, 7 Vancouver St, dorm w29650869 | w29616550, w29947325, w29650869 | BOS-DC0JW-…, BOS-D9Y8C-… | 14–17 | dispatched |
+| 15 | louis-prang-row | 64 Louis Prang St, 7 Vancouver St, dorm w29650869 | w29616550, w29947325, w29650869 | BOS-DC0JW-…, BOS-D9Y8C-… | 14–17 | **done** r2 (7 calls, 35.4k) |
 
 ## Priority C — Wentworth south of Huntington (Parker / Ward / Ruggles side)
 | # | slug | name | OSM ids | BPDA | status |
@@ -76,3 +76,7 @@ See `PALETTE` in `src/world/b/fenway/_kit/index.js`.
 - annunciation-cathedral r2 accepted.
 - mfa-garage r1 accepted.
 - evans-way-tudbury r1 reviewed → fix.
+- smfa accepted r1 (11 calls, 15.5k). Nits: crude poster-window figures on Louis Prang; SE pavilion +1 m per BPDA vs equal heights in photos. Compares in research/buildings/smfa/.
+- louis-prang-row fix #1: arched stone-surround entries at 66/68 Louis Prang, aligned under bays; optional legible relieving arches at 7 Vancouver.
+- louis-prang-row accepted r2 (7 calls, 35.4k). Nits: entry surrounds slightly bright; glass lighter than ref (by rule).
+- engine-37 accepted r1 (10 calls, 5.1k). Nits: cast stone slightly white; 3rd door text inferred; apron sidewalk lip → streetscape.

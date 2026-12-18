@@ -7,6 +7,7 @@
 // The SW side is the party wall with Dana Research Center (dana-research-center module): not emitted here.
 import * as THREE from 'three';
 import { Kit, nightLit, frameBox, offsetPoly, frame, winUV } from './_kit/index.js';
+import { canvasTexture, rng } from '../../../core/util.js';
 
 export const meta = {
   name: 'Snell Engineering Center', zh: '斯内尔工程中心', region: 'core',
@@ -34,7 +35,7 @@ const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
 export async function build(ctx) {
   const K = new Kit(ctx, 'snell-engineering-center');
-  const pc = K.stone('#c3c2bc', { bw: 4.4, bh: 4.4, sizeM: 8.8, speck: 0.3, vary: 0.02, joint: '#a9a8a2' });   // precast panels
+  const pc = K.reg(precastPanels());                                                                             // stack-bond precast 3.0 x 4.4 m
   const brick = K.brick('#b4b3ad', { mortar: '#a3a29c', vary: 0.06 });                                          // loggia back walls
   const conc = K.stone('#a9a7a0', { bw: 3, bh: 1, sizeM: 6, vary: 0.03 });                                       // terrace, planters, grooves
   const dark = K.metal('#3b3d40', { rough: 0.55, metalness: 0.4 });                                              // frames, canopy, doors
@@ -54,9 +55,9 @@ export async function build(ctx) {
   m.hideEdges(E.sw);                                                          // party wall with Dana
 
   const pane = () => (rnd() < 0.3 ? 'black1x2' : 'black1x1');
-  const panes = (F, s0, s1, y0, y1, d, pw, type = null) => {
+  const panes = (F, s0, s1, y0, y1, d, pw, type = null, lit = null) => {
     const n = Math.max(1, Math.round((s1 - s0) / pw)), w = (s1 - s0) / n;
-    for (let k = 0; k < n; k++) K.glass(F, s0 + k * w, s0 + (k + 1) * w, y0, y1, d, type || pane());
+    for (let k = 0; k < n; k++) K.glass(F, s0 + k * w, s0 + (k + 1) * w, y0, y1, d, type || pane(), lit);
   };
 
   // ---- ribbon window with sloped soffit / sill; mitre ends meet the next face's ribbon at a corner
@@ -72,7 +73,7 @@ export async function build(ctx) {
     const TN = [-F.T[0], 0, -F.T[2]];
     if (!m0) bk.quad(F.P(s0, ys, 0), F.P(s0, g0, -D), F.P(s0, g1, -D), F.P(s0, yh, 0), F.T, [[0, ys], [D, g0], [D, g1], [0, yh]]);
     if (!m1) bk.quad(F.P(s1, ys, 0), F.P(s1, g0, -D), F.P(s1, g1, -D), F.P(s1, yh, 0), TN, [[0, ys], [D, g0], [D, g1], [0, yh]]);
-    panes(F, i0, i1, g0, g1, -D, 0.8);
+    panes(F, i0, i1, g0, g1, -D, 0.8, 'whiteB1x2');   // light aluminium frames, bright sky-reflecting glass (refs/03)
   };
   /** plain recessed opening filled with a row of panes */
   const win = (i, s0, s1, y0, y1, depth, pw, type = null, reveal = pc) => {
@@ -180,11 +181,11 @@ export async function build(ctx) {
     // projecting glazed atrium 5.0 -> 16.6 (front), sloped glass roof back to 17.6
     const A0 = 15.0, A1 = 20.6, AD = 0.7, AY0 = 5.0, AY1 = 16.6, AY2 = 17.6;
     const nr = 10, rh = (AY1 - AY0) / nr;
-    for (let r = 0; r < nr; r++) panes(F, A0, A1, AY0 + r * rh, AY0 + (r + 1) * rh, AD, 0.7, 'dark1x1');
+    for (let r = 0; r < nr; r++) panes(F, A0, A1, AY0 + r * rh, AY0 + (r + 1) * rh, AD, 0.7, 'navy1x1', true);
     const pA = (s, d) => [F.P(s, 0, d)[0], F.P(s, 0, d)[2]];
     const Fl = frame(pA(A0, 0), pA(A0, AD)), Fr = frame(pA(A1, AD), pA(A1, 0));
-    for (let r = 0; r < nr; r++) { K.glass(Fl, 0, AD, AY0 + r * rh, AY0 + (r + 1) * rh, 0, 'dark1x1'); K.glass(Fr, 0, AD, AY0 + r * rh, AY0 + (r + 1) * rh, 0, 'dark1x1'); }
-    const [u0, v0, u1, v1] = winUV('dark1x1', false), gb = K.bk(K.GLASS), sl = Math.hypot(AY2 - AY1, AD);
+    for (let r = 0; r < nr; r++) { K.glass(Fl, 0, AD, AY0 + r * rh, AY0 + (r + 1) * rh, 0, 'navy1x1', true); K.glass(Fr, 0, AD, AY0 + r * rh, AY0 + (r + 1) * rh, 0, 'navy1x1', true); }
+    const [u0, v0, u1, v1] = winUV('navy1x1', true), gb = K.bk(K.GLASS), sl = Math.hypot(AY2 - AY1, AD);
     for (let k = 0; k < 8; k++) {
       const a = A0 + k * (A1 - A0) / 8, b = A0 + (k + 1) * (A1 - A0) / 8;
       gb.quad(F.P(a, AY1, AD), F.P(b, AY1, AD), F.P(b, AY2, 0), F.P(a, AY2, 0), [F.N[0] * (AY2 - AY1) / sl, AD / sl, F.N[2] * (AY2 - AY1) / sl], [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
@@ -207,7 +208,7 @@ export async function build(ctx) {
   K.box(pc, FSW, 0, FSW.L, 17.9, TOP, -0.4, -0.06, { bottom: false });
 
   // ---- grooves (mid-band joints, two lines in the top panel) on all exposed faces
-  for (const i of [E.ne, E.nw, E.se, E.w]) for (const y of [8.95, 13.35, 18.35, 18.65]) K.box(conc, m.F[i], 0, m.F[i].L, y - 0.02, y + 0.02, 0, 0.006, { ends: false, top: false, bottom: false });
+  for (const i of [E.ne, E.nw, E.se, E.w]) for (const y of [18.35, 18.65]) K.box(conc, m.F[i], 0, m.F[i].L, y - 0.02, y + 0.02, 0, 0.006, { ends: false, top: false, bottom: false });
 
   // ---- roof, opaque core (solid shadow behind the recesses)
   const yR = m.roof({ parapet: PAR, mat: roofM, coping: { mat: pc, h: 0.12, d: 0.04 } });
@@ -236,4 +237,20 @@ export async function build(ctx) {
 
   K.label({ name: 'Snell Engineering Center', zh: '斯内尔工程中心', poly: m.poly, teleport: { x: 64.0, z: 176.0, yaw: 38 } });
   K.finish();
+}
+
+/** speckled granite-aggregate precast, stack bond: one panel per 3.0 m x 4.4 m (floor height) tile, joints #96958f */
+function precastPanels() {
+  const W = 256, H = 376, J = 3;
+  const map = canvasTexture(W, H, (g) => {
+    g.fillStyle = '#96958f'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#b4b3ad'; g.fillRect(J, J, W - 2 * J, H - 2 * J);
+    const r = rng(1986);
+    for (let i = 0; i < 9000; i++) {
+      const v = r();
+      g.fillStyle = v < 0.45 ? 'rgba(70,70,68,0.28)' : v < 0.8 ? 'rgba(250,250,246,0.25)' : 'rgba(150,148,140,0.3)';
+      g.fillRect(J + r() * (W - 2 * J), J + r() * (H - 2 * J), 1.3, 1.3);
+    }
+  }, { repeat: [1 / 3.0, 1 / 4.4] });
+  return new THREE.MeshStandardMaterial({ map, roughness: 0.85, metalness: 0, name: 'snell-eng-precast' });
 }

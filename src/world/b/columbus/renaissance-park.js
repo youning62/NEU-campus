@@ -237,8 +237,8 @@ export async function build(ctx) {
     // NW outer face
     const F = kit.frame(w1, w2), L = F.len, g = GROUND.wingNW;
     const shop = shopWin(g.shop[0], g.shop[1], 0.8, 4.0);
-    kit.wallWithHoles(F, B.pre, 0, L, 0, G, [[g.louver[0], g.louver[1], 0.4, 4.4], [g.door[0], g.door[1], 0, 3.0], shop.slice(0, 4)]);
-    darkOpening(F, B.pre, g.louver[0], g.louver[1], 0.4, 4.4, 0.15, 16);
+    kit.wallWithHoles(F, B.pre, 0, L, 0, G, [[g.louver[0], g.louver[1], 0.4, g.louverTop], [g.door[0], g.door[1], 0, 3.0], shop.slice(0, 4)]);
+    darkOpening(F, B.pre, g.louver[0], g.louver[1], 0.4, g.louverTop, 0.15, 14);
     darkOpening(F, B.pre, g.door[0], g.door[1], 0, 3.0, 0.2, 0);
     kit.window(F, shop, B.trim, B.pre, true);
     awning(F, g.awning[0], g.awning[1], 4.0, 1.9);

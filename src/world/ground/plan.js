@@ -25,6 +25,48 @@ function cleanPts(pts) {
   return out;
 }
 
+// ---------------------------------------------------------------- per-road curb fixes (roads-markings agent)
+// Measured on the BPDA 2023 ortho (straightened strips, .agent/roads-markings/strip-*.jpg) where the OSM-calibrated
+// constant curb offset is wrong. side 'R'/'L' = right/left of the way's travel direction; prof = [[x, offset m], ...]
+// piecewise linear in x (constant default outside). Ways are densified to <= 4 m so the curb follows the profile.
+const CURB_FIX = [
+  // Huntington Ave outbound, north curb in front of 309-315 Huntington: ortho curb 4.2 m (OSM-calibrated 4.9 m)
+  { name: 'Huntington Avenue', near: [147.1, -137.8], side: 'R', prof: [[118, 4.9], [127, 4.2], [161, 4.2], [168, 4.9]] },
+];
+// constant curb offsets measured on the groundplan + 2023 ortho (raw OSM width calibration too narrow)
+const WIDTH_FIX = [
+  { name: 'Burke Street', near: [296.4, 242.7], left: 3.8, right: 3.2 },
+  { name: 'Benton Street', near: [380.5, 269], left: 3.5, right: 3.5 },
+];
+const profAt = (prof, x) => {
+  if (x <= prof[0][0]) return prof[0][1];
+  for (let k = 1; k < prof.length; k++) if (x <= prof[k][0]) { const [x0, a] = prof[k - 1], [x1, b] = prof[k]; return a + (b - a) * (x - x0) / (x1 - x0); }
+  return prof[prof.length - 1][1];
+};
+function densify(pts, step) {
+  const out = [pts[0]];
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i], n = Math.ceil(dist2(a, b) / step);
+    for (let k = 1; k <= n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]);
+  }
+  return out;
+}
+/** ribbon with per-vertex left/right offsets (arrays), flat caps */
+export function varRibbon(pts, L, R) {
+  const ns = vertexNormals(pts), A = [], B = [];
+  for (let i = 0; i < pts.length; i++) {
+    const [rx, rz, s] = ns[i], p = pts[i];
+    A.push([p[0] + rx * R[i] * s, p[1] + rz * R[i] * s]);
+    B.push([p[0] - rx * L[i] * s, p[1] - rz * L[i] * s]);
+  }
+  return A.concat(B.reverse());
+}
+/** offset line with per-vertex offsets (positive = right) */
+export function varOffsetLine(pts, off) {
+  const ns = vertexNormals(pts);
+  return pts.map((p, i) => [p[0] + ns[i][0] * off[i] * ns[i][2], p[1] + ns[i][1] * off[i] * ns[i][2]]);
+}
+
 export function planGround(data, { log = () => {} } = {}) {
   const T0 = Date.now();
   // ---------------------------------------------------------------- roads
@@ -160,6 +202,25 @@ export function planGround(data, { log = () => {} } = {}) {
     rd.swL = Math.min(rd.swL, 7); rd.swR = Math.min(rd.swR, 7);
   }
 
+  for (const f of WIDTH_FIX) {
+    const rd = roads.find((r) => r.name === f.name && r.pts.some((p) => dist2(p, f.near) < 3));
+    if (!rd) continue;
+    const dl = f.left - rd.left, dr = f.right - rd.right;
+    rd.left = f.left; rd.right = f.right; rd.swL = Math.max(1.6, rd.swL - dl); rd.swR = Math.max(1.6, rd.swR - dr); rd.cw = rd.left + rd.right;
+  }
+  // curb fixes -> per-vertex offsets rd.leftAt / rd.rightAt (constant arrays for all other roads)
+  for (const f of CURB_FIX) {
+    const rd = roads.find((r) => r.name === f.name && r.pts.some((p) => dist2(p, f.near) < 3));
+    if (!rd) continue;
+    rd.pts = densify(rd.pts, 4);
+    const base = f.side === 'R' ? rd.right : rd.left;
+    rd.fix = { side: f.side, off: rd.pts.map((p) => profAt(f.prof, p[0])), base };
+  }
+  for (const rd of roads) {
+    rd.leftAt = rd.pts.map(() => rd.left); rd.rightAt = rd.pts.map(() => rd.right);
+    if (rd.fix) (rd.fix.side === 'R' ? rd.rightAt : rd.leftAt).splice(0, rd.pts.length, ...rd.fix.off);
+  }
+
   // caps & junction discs
   const isJunctionEnd = (rd, j) => nodes.get(nodeKey(rd.pts[j])).refs.length > 1;
   const roadPolys = []; // {paths, bb, i, svc}
@@ -169,7 +230,7 @@ export function planGround(data, { log = () => {} } = {}) {
     const n = rd.pts.length;
     const cs = isJunctionEnd(rd, 0) ? 'flat' : 'round', ce = isJunctionEnd(rd, n - 1) ? 'flat' : 'round';
     rd.capS = cs; rd.capE = ce;
-    const ring = ribbonPoly(rd.pts, rd.left, rd.right, cs, ce);
+    const ring = rd.fix ? varRibbon(rd.pts, rd.leftAt, rd.rightAt) : ribbonPoly(rd.pts, rd.left, rd.right, cs, ce);
     const paths = [orient(toPath(ring), true)];
     // sharp interior bends: add a disc
     const ns = vertexNormals(rd.pts);
@@ -181,7 +242,7 @@ export function planGround(data, { log = () => {} } = {}) {
     rd.bb = pathsBBox(paths);
     roadPolys.push({ paths, bb: rd.bb, i });
     if (rd.swL > 0 || rd.swR > 0) {
-      const sring = ribbonPoly(rd.pts, rd.left + rd.swL, rd.right + rd.swR, cs, ce);
+      const sring = rd.fix ? varRibbon(rd.pts, rd.leftAt.map((v) => v + rd.swL), rd.rightAt.map((v) => v + rd.swR)) : ribbonPoly(rd.pts, rd.left + rd.swL, rd.right + rd.swR, cs, ce);
       const sp = [orient(toPath(sring), true)];
       swPolys.push({ paths: sp, bb: pathsBBox(sp) });
       const ext = rd.major ? 4.5 : 2.5;
@@ -204,12 +265,19 @@ export function planGround(data, { log = () => {} } = {}) {
   }
   log(`roads ${roads.length}, dual ${roads.filter((r) => r.dual).length}, calibrated ${roads.filter((r) => r.calL || r.calR).length}, ${Date.now() - T0} ms`);
 
+  const out0 = {};
   // ---------------------------------------------------------------- other inputs
-  const items = { sidewalkFoot: [], islands: [], paths: [], plazas: [], plazaArea: [], water: [], grass: [], wetland: [], parking: [], pitch: [], track: [], playground: [], sand: [], dirt: [], rail: [] };
+  const items = { conc: [], sidewalkFoot: [], islands: [], paths: [], plazas: [], plazaArea: [], water: [], grass: [], wetland: [], parking: [], pitch: [], track: [], playground: [], sand: [], dirt: [], rail: [] };
   const add = (kind, paths, extra = {}) => { if (paths.length) items[kind].push({ paths, bb: pathsBBox(paths), ...extra }); };
   for (const r of data.roads) {
     if (r.tunnel || r.p.length < 2) continue;
-    if (r.t === 'footway' && r.fw === 'sidewalk') add('sidewalkFoot', bufferLine(r.p, Math.max(1.4, (r.w || 2.8) / 2)));
+    if (r.t === 'footway' && r.fw === 'sidewalk') {
+      let p = r.p;
+      // Speare Place west entrance: the OSM sidewalk's last leg (-89.3,-110.5)->(-80.5,-109.9) cuts into the Speare Place
+      // mouth (north lead); stop at (-89.3,-110.5)
+      if (dist2(p[0], [-141.4, -83.5]) < 1 && dist2(p[p.length - 1], [-80.5, -109.9]) < 1) p = p.slice(0, -1);
+      add('sidewalkFoot', bufferLine(p, Math.max(1.4, (r.w || 2.8) / 2)));
+    }
     else if (r.t === 'footway' && r.fw === 'traffic_island') add('islands', bufferLine(r.p, 1.2));
     else if (r.t === 'pedestrian') add('plazas', bufferLine(r.p, Math.max(2, (r.w || 5) / 2)));
     else if ((r.t === 'footway' && r.fw !== 'crossing' && r.fw !== 'indoor') || r.t === 'path' || r.t === 'cycleway' || r.t === 'steps' || r.t === 'bridleway') {
@@ -235,6 +303,17 @@ export function planGround(data, { log = () => {} } = {}) {
     if (!kind) continue;
     add(kind, areaPaths(a.p, a.holes), { a });
   }
+  // concrete sidewalk zones (rebuilt streets: Forsyth St south of Huntington, Columbus Ave along ISEC/EXP)
+  const CONC = [
+    { name: 'Forsyth Street', test: (p) => p[1] > 15 },
+    { name: 'Columbus Avenue', test: (p) => p[0] > 30 && p[0] < 210 && p[1] > 300 && p[1] < 470 },
+  ];
+  for (const rd of roads) {
+    const c = CONC.find((q) => q.name === rd.name);
+    if (!c || !rd.pts.every(c.test)) continue;
+    add('conc', [orient(toPath(ribbonPoly(rd.pts, rd.left + rd.swL + 1.5, rd.right + rd.swR + 1.5, 'round', 'round')), true)]);
+  }
+
   // index everything
   const LAYERS = { roads: roadPolys, sidewalks: swPolys, wide: widePolys, junctions: junctionDiscs, ...items };
   const grids = {};
@@ -244,162 +323,11 @@ export function planGround(data, { log = () => {} } = {}) {
     grids[k] = g;
   }
 
-  // ---------------------------------------------------------------- crosswalks & markings (per road)
-  const marks = { white: [], yellow: [] }; // arrays of ExPolygons-ish rings lists (clipper paths)
-  const crossZones = []; // clipper paths per road index
-  const crossByRoad = new Map();
-  const segInter = (a, b, c, d) => {
-    const r1x = b[0] - a[0], r1z = b[1] - a[1], r2x = d[0] - c[0], r2z = d[1] - c[1];
-    const den = r1x * r2z - r1z * r2x;
-    if (Math.abs(den) < 1e-9) return null;
-    const t = ((c[0] - a[0]) * r2z - (c[1] - a[1]) * r2x) / den;
-    const u = ((c[0] - a[0]) * r1z - (c[1] - a[1]) * r1x) / den;
-    if (t < 0 || t > 1 || u < 0 || u > 1) return null;
-    return { t, u, p: [a[0] + r1x * t, a[1] + r1z * t] };
-  };
+  // road paint (crosswalks, stop bars, lane lines, bus/bike lanes, curb ramps) lives in ./markings/ (roads-markings);
+  // only parking stalls + pitch lines stay here. plan.white = parking stalls, plan.yellow = [] (kept for compatibility).
   const whiteRaw = [], yellowRaw = [], whiteEx = [];
-  const crossings = data.roads.filter((r) => r.t === 'footway' && r.fw === 'crossing' && !r.tunnel);
-  const CW = 3.0; // crosswalk width along the road
-  for (const cr of crossings) {
-    for (let k = 1; k < cr.p.length; k++) {
-      const a = cr.p[k - 1], b = cr.p[k];
-      const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
-      const hits = [];
-      roadGrid.query(mx, mz, dist2(a, b) / 2 + 1, (seg) => {
-        const rd = roads[seg.item];
-        if (rd.t === 'service' && rd.W < 6) return;
-        const h = segInter(a, b, seg.a, seg.b);
-        if (h) hits.push({ rd, i: seg.item, seg, p: h.p });
-      });
-      for (const h of hits) {
-        const rd = h.rd;
-        const list = crossByRoad.get(h.i) || [];
-        if (list.some((q) => dist2(q, h.p) < 5)) continue;
-        list.push(h.p); crossByRoad.set(h.i, list);
-        const ex = h.seg.b[0] - h.seg.a[0], ez = h.seg.b[1] - h.seg.a[1], L = Math.hypot(ex, ez);
-        const ux = ex / L, uz = ez / L, rx = -uz, rz = ux;
-        const [cx, cz] = h.p;
-        // continental bars: long along road (u), 0.6 wide across, gap 0.6
-        const lo = -rd.left - 0.5, hi = rd.right + 0.5;
-        const bars = [];
-        for (let o = lo + 0.3; o < hi; o += 1.2) {
-          bars.push(orientedRect(cx + rx * o, cz + rz * o, ux, uz, CW / 2 - 0.35, 0.3));
-        }
-        // ladder rails
-        for (const s of [-1, 1]) {
-          const ox = cx + ux * s * (CW / 2 - 0.15), oz = cz + uz * s * (CW / 2 - 0.15);
-          bars.push(segQuad([ox + rx * lo, oz + rz * lo], [ox + rx * hi, oz + rz * hi], 0.3));
-        }
-        // stop bars
-        const stopD = CW / 2 + 1.4;
-        const lanesSpan = (dirSign) => {
-          // returns [o0, o1] offset range of lanes approaching while travelling dirSign*u
-          if (rd.dual) {
-            const s = rd.dual.side; // partner side: +1 right
-            const outer = rd.cwOuter, cw = rd.cw;
-            return s > 0 ? [-outer, -outer + cw] : [outer - cw, outer];
-          }
-          if (rd.oneway) return [-rd.left, rd.right];
-          const c0 = (rd.right - rd.left) / 2;
-          return dirSign > 0 ? [c0, rd.right] : [-rd.left, c0];
-        };
-        const approaches = rd.oneway ? [rd.rev ? -1 : 1] : [1, -1];
-        if (rd.t !== 'service') for (const dsn of approaches) {
-          const [o0, o1] = lanesSpan(dsn);
-          const bx = cx - ux * dsn * stopD, bz = cz - uz * dsn * stopD;
-          bars.push(segQuad([bx + rx * (o0 + 0.3), bz + rz * (o0 + 0.3)], [bx + rx * (o1 - 0.3), bz + rz * (o1 - 0.3)], 0.45));
-        }
-        const barPaths = bars.map((q) => orient(toPath(q), true));
-        whiteEx.push(...opEx('inter', barPaths, rd.paths).ex);
-        // zone that masks lane markings
-        const zone = orientedRect(cx, cz, ux, uz, stopD + 0.8, Math.max(rd.left, rd.right) + 2);
-        crossZones.push({ paths: [orient(toPath(zone), true)], bb: pathsBBox([toPath(zone)]) });
-      }
-    }
-  }
-  const zoneGrid = new BoxGrid(100);
-  for (const z of crossZones) zoneGrid.add(z.bb, z);
-  log(`crosswalks ${crossZones.length}, ${Date.now() - T0} ms`);
-
-  // lane markings
-  roads.forEach((rd, i) => {
-    if (rd.t === 'service' || rd.t === 'living_street' || rd.cw < 6) return;
-    const L = rd.pts.reduce((s, p, k) => (k ? s + dist2(p, rd.pts[k - 1]) : 0), 0);
-    if (L < 8) return;
-    const W_ = [], Y_ = [];
-    const line = (off, w, list, dash = null) => {
-      const pl = Math.abs(off) < 1e-3 ? rd.pts : offsetLine(rd.pts, off);
-      if (dash) for (const [p0, p1] of dashes(pl, dash[0], dash[1], dash[2] || 0)) list.push(segQuad(p0, p1, w));
-      else for (let k = 1; k < pl.length; k++) list.push(segQuad(pl[k - 1], pl[k], w));
-    };
-    const residential = rd.t === 'residential' || rd.t === 'unclassified';
-    if (rd.dual) {
-      const s = rd.dual.side, outer = rd.cwOuter, cw = rd.cw;
-      // offsets in "right positive"; inner edge toward partner
-      const innerEdge = s > 0 ? -outer + cw : outer - cw;
-      const outerEdge = s > 0 ? -outer : outer;
-      const toward = s > 0 ? 1 : -1; // from outer to inner
-      line(innerEdge - toward * 0.35, 0.12, Y_);
-      const park = cw >= 9.5 ? 2.4 : 0;
-      const usable = cw - park - 0.5;
-      const lanes = Math.max(1, Math.floor(usable / 3.1));
-      const lw = usable / lanes;
-      const start = innerEdge - toward * 0.5;
-      for (let k = 1; k < lanes; k++) line(start - toward * k * lw, 0.12, W_, [3, 9]);
-      if (park) line(outerEdge + toward * park, 0.12, W_);
-    } else if (!rd.oneway) {
-      const c0 = (rd.right - rd.left) / 2;
-      const cw = rd.cw;
-      if (!(residential && cw < 10.5)) {
-        line(c0 - 0.15, 0.11, Y_); line(c0 + 0.15, 0.11, Y_);
-        const park = cw >= 13 ? 2.4 : 0;
-        const half = cw / 2 - park;
-        const lanes = Math.max(1, Math.floor(half / 3.1));
-        const lw = half / lanes;
-        for (const sgn of [-1, 1]) {
-          for (let k = 1; k < lanes; k++) line(c0 + sgn * k * lw, 0.12, W_, [3, 9]);
-          if (park && rd.major) line(c0 + sgn * half, 0.12, W_);
-        }
-      }
-    } else {
-      const cw = rd.cw;
-      if (cw >= 6.5 && !(residential && cw < 9)) {
-        const park = cw >= 11 ? 4.8 : cw >= 8.5 ? 2.4 : 0;
-        const usable = cw - park;
-        const lanes = Math.max(1, Math.floor(usable / 3.1));
-        const lw = usable / lanes;
-        const start = -rd.left + (park >= 4.8 ? 2.4 : 0);
-        for (let k = 1; k < lanes; k++) line(start + k * lw, 0.12, W_, [3, 9]);
-        if (park && rd.major) {
-          if (park >= 4.8) line(-rd.left + 2.4, 0.12, W_);
-          line(rd.right - 2.4, 0.12, W_);
-        }
-      }
-    }
-    if (!W_.length && !Y_.length) return;
-    // mask: other roads crossing (different name), plus crosswalk zones
-    const bb = rd.bb;
-    const mask = [];
-    for (const rp of grids.roads.query(bb.minX, bb.minZ, bb.maxX, bb.maxZ)) {
-      if (rp.i === i) continue;
-      const o = roads[rp.i];
-      if (o.name && rd.name && o.name === rd.name) continue;
-      if (o.t === 'service' && o.W < 7) continue;
-      // continuation of an unnamed road: shares an end node and is roughly collinear -> skip
-      if (!o.name || !rd.name) {
-        const ends = [rd.pts[0], rd.pts[rd.pts.length - 1]], oends = [o.pts[0], o.pts[o.pts.length - 1]];
-        if (o.t === rd.t && ends.some((e) => oends.some((f) => dist2(e, f) < 0.2))) continue;
-      }
-      if (rp.bb.maxX < bb.minX || rp.bb.minX > bb.maxX || rp.bb.maxZ < bb.minZ || rp.bb.minZ > bb.maxZ) continue;
-      mask.push(orient(toPath(ribbonPoly(o.pts, o.left + 1.2, o.right + 1.2, o.capS, o.capE)), true));
-    }
-    for (const z of zoneGrid.query(bb.minX, bb.minZ, bb.maxX, bb.maxZ)) mask.push(...z.paths);
-    const wp = union(W_.map((q) => orient(toPath(q), true)));
-    const yp = union(Y_.map((q) => orient(toPath(q), true)));
-    whiteRaw.push(...diff(wp, mask));
-    yellowRaw.push(...diff(yp, mask));
-  });
-  log(`lane markings, ${Date.now() - T0} ms`);
+  out0.crossings = data.roads.filter((r) => r.t === 'footway' && r.fw === 'crossing' && !r.tunnel);
+  out0.grids = grids; out0.roadGrid = roadGrid; out0.nodes = nodes; out0.nodeKey = nodeKey;
 
   // parking stalls & pitch lines
   const pitchLines = [];
@@ -480,7 +408,7 @@ export function planGround(data, { log = () => {} } = {}) {
   }
   const TS = 160;
   const out = { road: [], sidewalk: [], plaza: [], path: [], water: [], grass: [], wetland: [], parking: [], pitch: [], track: [], playground: [], sand: [], dirt: [], rail: [],
-    raisedRings: [], lowRings: [], white: [], yellow: [], pitchLines: [], tileEdges: [] };
+    sidewalkConc: [], raisedRings: [], lowRings: [], white: [], yellow: [], pitchLines: [], tileEdges: [] };
   const gather = (k, x0, z0, x1, z1) => {
     const res = [];
     for (const it of grids[k].query(x0, z0, x1, z1)) {
@@ -496,7 +424,7 @@ export function planGround(data, { log = () => {} } = {}) {
       const rect = [rectPath(tx, tz, tx + TS, tz + TS)];
       const roadsIn = g('roads');
       const U = {};
-      for (const k of ['sidewalks', 'wide', 'sidewalkFoot', 'islands', 'plazas', 'plazaArea', 'paths', 'water', 'grass', 'wetland', 'parking', 'pitch', 'track', 'playground', 'sand', 'dirt', 'rail']) {
+      for (const k of ['conc', 'sidewalks', 'wide', 'sidewalkFoot', 'islands', 'plazas', 'plazaArea', 'paths', 'water', 'grass', 'wetland', 'parking', 'pitch', 'track', 'playground', 'sand', 'dirt', 'rail']) {
         const src = g(k);
         U[k] = src.length ? inter(src, rect) : [];
       }
@@ -515,7 +443,13 @@ export function planGround(data, { log = () => {} } = {}) {
         SB = SB.concat(diff(U.wide, blockers));
       }
       const Sr = opEx('diff', SB, R);
-      const S = emit('sidewalk', Sr);
+      let S;
+      if (U.conc.length) {
+        S = Sr.paths;
+        const Sc = opEx('inter', S, U.conc), Sb = opEx('diff', S, U.conc);
+        for (const e of Sb.ex) out.sidewalk.push(e);
+        for (const e of Sc.ex) out.sidewalkConc.push(e);
+      } else S = emit('sidewalk', Sr);
       for (const e of Sr.ex) out.raisedRings.push({ rings: [e.outer, ...e.holes], tile });
       const P = emit('plaza', opEx('diff', U.plazas, [...R, ...S]));
       const F = emit('path', opEx('diff', U.paths, [...R, ...S, ...P]));
@@ -577,6 +511,7 @@ export function planGround(data, { log = () => {} } = {}) {
   out.decals = decals;
   out.bounds = { minX, minZ, maxX, maxZ };
   out.roads = roads;
+  Object.assign(out, out0);
   log(`total ${Date.now() - T0} ms`);
   return out;
 }

@@ -11,24 +11,24 @@ Agents are spawned by main (region leads have no Agent tool); queue order = tabl
 |---|---|---|---|---|---|---|
 | 1 | `west-village-h` | West Village H | w87905235, w1008206602, w1008206603, w1008206604 | 15 mapillary | 150k | ACCEPTED (r2) — compares: compare-f1..f5, compare-aerial; 10 calls, 20.3k tris |
 | 2 | `marino-center` | Marino Recreation Center | w29871354 | 12 mapillary | 150k | ACCEPTED (r3) — compares f0,f3,f4,f5,aerial; 12 calls, 6.4k tris |
-| 3 | `west-village-a-north` | West Village A North | r11777452 | 9 mapillary | 150k | ACCEPTED (r3) — compare-north, compare-f5, compare-f6, compare-inner-esri, compare-aerial; 11 calls, 13.3k tris |
+| 3 | `west-village-a-north` | West Village A North | r11777452 | 9 mapillary | 150k | ACCEPTED (r3) — compare-north, compare-f5, compare-f6, compare-inner-esri, compare-aerial; 11 calls, 13.3k tris; on wvBand+wvSiding (join checked) |
 | 4 | `west-village-a-south` | West Village A South | r11777451 | 21 mapillary | 60k | ACCEPTED (r2) — compare-f1..f8, aerial, night; 10 calls, 16.5k tris |
 | 5 | `west-village-b` | West Village B | w29842451 | 12 mapillary | 60k | ACCEPTED (r2) — compare-quad-commons, compare-tower-west-commons, compare-aerial; 10 calls, 11.2k tris; SE entrance unverified |
-| 6 | `west-village-c` | West Village C | w29621703 | 18 mapillary | 60k | FIX r1 (darker red-brown banded brick ~#b26a50/#934f3d — NOT wvBand; quad window frames; darker tower glass; stray roof lines) → auto-accept; 10 calls, 8.8k tris |
+| 6 | `west-village-c` | West Village C | w29621703 | 18 mapillary | 60k | ACCEPTED (r2, auto) — private stripe #b26a50/#934f3d 0.45 m, glass #34495a; 11 calls, 18.1k tris |
 | 7 | `west-village-e` | West Village E | w29611936 | 12 mapillary | 60k | ACCEPTED (r2) — compare-f1 x2, f2 x2, f3, aerial, night-se; 11 calls, 11.1k tris; SE corner windows missing (minor) |
 | 8 | `west-village-f` | West Village F | w240326472 | 22 mapillary | 60k | ACCEPTED (r1) — compare-f2-lawn, f5-leon-ne, aerial, night; 8 calls, 10.0k tris; minor: lawn glass pale, windows regularised |
 | 9 | `west-village-g` | West Village G | w87905237 | 34 mapillary | 60k | running |
 | 10 | `west-village-garage` | West Village Parking Garage | w181031026 | 5 mapillary | 60k | brief ready |
 | 11 | `willis-hall` | Willis Hall | w29860318 | 5 mapillary | 60k | ACCEPTED (r2) — compare-f2, compare-f1, compare-aerial; 9 calls, 9.4k tris |
 | 12 | `behrakis-center` | Behrakis Health Sciences Center | w240326471 | 13 mapillary | 60k | ACCEPTED (r2) — compare-f2,f3,f4,f5, aerial, night-commons; 12 calls, 9.6k tris |
-| 13 | `ryder-hall` | Ryder Hall | w240326474 | 11 mapillary | 60k | brief ready |
+| 13 | `ryder-hall` | Ryder Hall | w240326474 | 11 mapillary | 60k | running |
 | 14 | `shillman-hall` | Shillman Hall | w29574944 | 10 mapillary | 60k | running |
-| 15 | `nightingale-hall` | Nightingale Hall | w88149479 | 15 mapillary | 60k | brief ready |
-| 16 | `lake-hall` | Lake Hall | w88149480 | 6 mapillary | 60k | brief ready |
+| 15 | `nightingale-hall` | Nightingale Hall | w88149479 | 15 mapillary | 60k | running |
+| 16 | `lake-hall` | Lake Hall | w88149480 | 6 mapillary | 60k | running |
 | 17 | `holmes-hall` | Holmes Hall | w88149478 | 4 mapillary | 60k | brief ready |
 | 18 | `meserve-hall` | Meserve Hall | w29650860 | 5 mapillary | 60k | brief ready |
 | 19 | `heating-plant` | Northeastern Central Heating Plant (41 Leon St) | w29650865 | 1 mapillary | 60k | brief ready |
-| 20 | `knowles-center` | Knowles Center (School of Law) | w29738909 | 10 mapillary | 60k | FIX r1 (roof dark membrane, entrance curtain-wall glass+mullions, darker strip glass, granite steps) → auto-accept; 11 calls, 6.3k tris |
+| 20 | `knowles-center` | Knowles Center (School of Law) | w29738909 | 10 mapillary | 60k | ACCEPTED (r2, auto) — compare-north-commons, f2, f1 x2, aerial, night |
 | 21 | `stearns-center` | Stearns Center | w181027880 | 7 mapillary | 60k | brief ready |
 | 22 | `cargill-hall` | Cargill Hall | w181027878 | 6 mapillary | 60k | brief ready |
 | 23 | `kariotis-hall` | Kariotis Hall | w181027881 | 5 mapillary | 60k | brief ready |
@@ -75,3 +75,4 @@ Agents are spawned by main (region leads have no Agent tool); queue order = tabl
 - knowles-center r1 reviewed (compare-north-commons, f2, f1 x2, aerial, night): massing, bays, glazed-brick piers good. Fix: roof near-white→dark membrane; entrance bay glass too pale/flat→dark reflective with mullion grid; strip glass contrast; darker granite steps. Auto-accept on fix.
 - west-village-f r1 accepted: buff cast stone #cbbd9f (not salmon), massing/aerial match. Minor open: lawn glass too pale, stagger regularised.
 - west-village-c r1 reviewed (f6, f0, f5, quad-commons, aerial): massing/curve/tower good. C is red-brown banded brick, darker than A N/S wvBand salmon → keep private material. Fix list sent; auto-accept on fix.
+- 2026-12-18: knowles-center r2 + west-village-c r2 auto-accepted; A North switched to wvBand/wvSiding. Running: G, Cabot, Shillman, Ryder, Nightingale, Lake.

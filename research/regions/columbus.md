@@ -30,7 +30,7 @@ Status legend: `brief` = brief written, `queued` = sent to main, `running`, `rev
 | davenport-b | Davenport Commons B | w29714352 | BOS-0MYHM-DMLNL-LNSSB (20/24 m) | – | **done** (10 calls, ~15.5k tris) |
 | columbus-780 | 780 Columbus Ave | r15644103 | BOS-EI3Z3-FU70B-3SPNU (shared w/ Cunard rowhouses) | – | **done** (9 calls, ~8.8k tris; polish: lighter verdigris copper) |
 | renaissance-park | Renaissance Park (1135 Tremont) | w29554005 | BOS-AXDQP-WRO9T-9JIXD (36/41 m) | – | running |
-| columbus-716 | 716 Columbus Ave | w29650867 | BOS-HM1OW-OWA0P-0O05O (25 m) | NEU ResMail | running |
+| columbus-716 | 716 Columbus Ave | w29650867 | BOS-HM1OW-OWA0P-0O05O (25 m) | NEU ResMail | fix (round 1: window size/colour, Benton face grid) — 10 calls / 31k tris |
 | ruggles-station | Ruggles Station headhouse + busway | w29803203, r20296998 | BOS-FACTE-YMDA6-9VYSX | Dunkin', Ruggles Pizza & Cafe, BoA ATMs ×2 | **done** (11 calls, ~15k tris; polish: mural portrait 2× larger) |
 
 ## Tier 2 — non-NEU / NEU-rowhouse blocks and shop blocks
@@ -40,7 +40,7 @@ Status legend: `brief` = brief written, `queued` = sent to main, `running`, `rev
 | tremont-985-995 | building module | Tremont 985–999 + Columbus 748–752 | brief |
 | st-cyprians-church | building module — running | St. Cyprian's Church, Empire Insurance 1065 Tremont, 22/24 St Cyprians Pl | brief |
 | roxse-homes | building module | Roxse Homes w29626021 + w29558322 | brief |
-| tremont-west-1013-1055 | shop block (+fronts) — running | 8 POIs (Sun rise Chinese, Ali's Roti, Elegance Salon, Bangkok Pinto, T&J Nails, iWorld, Streets Boutique, Peña's Market); 13 building ids | brief |
+| tremont-west-1013-1055 | shop block (+fronts) — **done** (5 calls, 28.3k tris; new shops fafa hookah, Tandoori Tales, Ink Source, Bloom Theory; Elegance/iWorld/Streets closed) | 8 POIs (Sun rise Chinese, Ali's Roti, Elegance Salon, Bangkok Pinto, T&J Nails, iWorld, Streets Boutique, Peña's Market); 13 building ids | brief |
 | tremont-971-981 | shop block (+fronts) | Papa John's, Quick Pick, Subway; r15643910–15 | brief |
 | tremont-east-980-1012 | shop block (+fronts) | Ba Kala'O Kitchenette; 7 building ids | brief |
 
@@ -89,3 +89,4 @@ capacity allows.
 - columbus-780 ACCEPTED (round 1). Brief columbus-cunard-rowhouses updated (BPDA ≈17.5 m heights). st-cyprians agent told: w1157241769 is 1-storey.
 - davenport-b → minor fix (ground floor grey-brown brick not charcoal; red bays lighter).
 - davenport-b ACCEPTED (round 2). Davenport A told to adopt base #8f8077 / bays #c49a8c.
+- columbus-716 → fix (windows wider/teal/dark frames, Benton grid). tremont-west-1013-1055 ACCEPTED. Narrow Burke/Benton roads → streetscape (main).

@@ -42,5 +42,5 @@
 ## Notes (hand-written)
 - Round 1 modelled this as red brick; it is salmon cast stone.
 - The rectified vertical scale gave floors of 3.63 m (5 % over BPDA). Scaled to the BPDA 19.0 m eave.
-- Result: 10 draw calls, 8.8k tris (built with --only=ground,buildings,west-village-c). Compares: compare-f6-*, compare-f0-*, compare-f5-* (west corner), compare-quad-commons (pose estimated from 3 footprint corners, hfov 66°), compare-aerial; night.png.
+- Result (fix r2: #b26a50/#934f3d striped stone, light window frames, private dark glass #34495a + dark mullions, roof braces removed): 11 draw calls, 18.1k tris (built with --only=ground,buildings,west-village-c). Compares: compare-f6-*, compare-f0-*, compare-f5-* (west corner), compare-quad-commons (pose estimated from 3 footprint corners, hfov 66°), compare-aerial; night.png.
 - Open: E face and the tower N face are inferred. The SW mansard profile is unverified: the BPDA 19 m strip might be a terrace with a set-back 6th-storey wall instead. Roof walkways are partial.

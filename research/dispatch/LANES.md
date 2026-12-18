@@ -18,3 +18,16 @@ Rules
   When main comes back, it pulls, reads lane B's claimed rows, and does not touch them until they
   are released.
 - Never rewrite or delete another lane's files. Conflicts: keep theirs and note it in `STATUS.md`.
+
+## Interior approach (lane B) — default, pending user confirmation
+- **Seamless walk-in** (no loading screen) for publicly visitable ground floors / atria: walk through the real
+  door opening of the exterior module. Interiors are built only for the spaces visible/accessible from the
+  entrance (lobby, atrium, main hall, reading room); upper floors stay closed. Load the interior lazily when the
+  player is within ~40 m of its entrance and unload beyond ~80 m, so the outdoor frame budget is unchanged.
+- The exterior glass stays as-is; when an interior is loaded, the window glass of that building's ground floor
+  may become see-through (transparent-ish material) so inside and outside match.
+- **Separate scene** only for very large or underground spaces where seamless loading is too heavy (e.g.
+  Matthews Arena bowl, Ruggles concourse below grade): door = trigger → short fade → separate scene, exit
+  returns to the same door.
+- Interiors follow the same 1:1 standard: public photos (Wikimedia Commons, NEU-published floor plans as
+  reference only, Mapillary indoor where available), compare images, no Google imagery.

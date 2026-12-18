@@ -36,10 +36,11 @@ const R = [[302.1, 241.6], [326.3, 274.5], [338.8, 265.3], [325.7, 247.5], [334.
 const NOTCH = [[344.1, 253.5], [340.3, 256.3], [342.8, 259.6], [346.6, 256.8]];           // tower to 28.8 (BPDA)
 const INFILL = [[334.8, 240.9], [339.0, 246.5], [329.7, 253.2], [325.7, 247.5]];          // 1-storey court infill, 5 m
 
-const C = { brick: '#cbb193', red: '#94604f', stone: '#ad9785', frame: '#2f3a3a', glass: '#5a86a3', eifs: '#d3c9b4', roof: '#d6d6d0' };
+const C = { brick: '#cbb193', red: '#94604f', stone: '#ad9785', frame: '#2c3a33', glass: '#4a7272', eifs: '#d3c9b4', roof: '#d6d6d0' };
 const Y = { base: 5.0, corn: 5.6, course: 5.85, frieze: 23.15, top: 25.1, roof: 24.2, pier: 26.1, pav: 25.6 };
 const SILLS = [5.85, 9.52, 13.19, 16.86, 20.53];
-const WH = 2.35;
+const WH = 2.65;                                        // heads ~0.17 m under the next spandrel
+const wh = (s) => Math.min(WH, Y.frieze - 0.12 - s);   // top floor stops under the frieze moulding
 
 // building frame (Columbus Ave direction) for BPDA superstructures: world = O + u*E1 + v*E2
 const O = [302.1, 241.6], E1 = [0.7624, -0.6471], E2 = [0.6471, 0.7624];
@@ -58,9 +59,9 @@ export async function build(ctx) {
     roof: kit.bucket('roof', C.roof),
     eifs: kit.bucket('wall', C.eifs, 'stucco'),
   };
-  const winUp = { type: 'punched', recess: 0.2, glass: C.glass, frame: C.frame, mullions: { v: 1, h: 1 }, sill_depth: 0 };
-  const winG = { type: 'punched', recess: 0.25, glass: C.glass, frame: C.frame, mullions: { v: 1, h: 2 }, sill_depth: 0.08 };
-  const winCourt = { ...winUp, recess: 0.15 };
+  const winUp = { type: 'punched', recess: 0.12, glass: C.glass, frame: C.frame, mullions: { v: 1, h: 2 }, sill_depth: 0 };
+  const winG = { type: 'punched', recess: 0.18, glass: C.glass, frame: C.frame, mullions: { v: 2, h: 2 }, sill_depth: 0.08 };
+  const winCourt = { ...winUp, recess: 0.12 };
   const signs = [];   // atlas planes: {F, u, y, w, h, d, rect:[u0,v0,u1,v1]}
 
   // ---------------------------------------------------------------- helpers
@@ -109,8 +110,8 @@ export async function build(ctx) {
     let u = 0;
     for (const s of segs) for (let i = 0; i < (s.n || 1); i++) {
       const u0 = u, u1 = u + s.w * k, m = (u0 + u1) / 2;
-      if (s.type === 'pav') { for (const d of [-0.825, 0.825]) cols.push({ u: m + d, w: 1.45, kind: 'pav' }); piers.push([u0, u0 + 1.4], [u1 - 1.4, u1]); }
-      else if (s.type === 'grp') for (const d of [-1.7, 0, 1.7]) cols.push({ u: m + d, w: 1.28, kind: 'grp' });
+      if (s.type === 'pav') { for (const d of [-0.8, 0.8]) cols.push({ u: m + d, w: 1.5, kind: 'pav' }); piers.push([u0, u0 + 1.4], [u1 - 1.4, u1]); }
+      else if (s.type === 'grp') for (const d of [-1.62, 0, 1.62]) cols.push({ u: m + d, w: 1.45, kind: 'grp' });
       else if (s.type === 'end') cols.push({ u: m, w: 1.2, kind: 'end' });
       parts.push({ type: s.type, u0, u1, m });
       u = u1;
@@ -128,7 +129,7 @@ export async function build(ctx) {
     for (const c of cols) {
       if (ent && Math.abs(c.u - ent.u) < 3.2) continue;
       if (svc && Math.abs(c.u - svc.u) < 1.5) continue;
-      holes0.push([c.u - c.w / 2, c.u + c.w / 2, o.gSill ?? 2.1, 4.6, winG]);
+      holes0.push([c.u - c.w / 2, c.u + c.w / 2, o.gSill ?? 2.0, 4.7, winG]);
       if (o.glassBlock) holes0.push([c.u - c.w / 2, c.u + c.w / 2, 0.35, 1.45, { block: true }]);
       else holes0.push([c.u - c.w / 2 + 0.08, c.u + c.w / 2 - 0.08, 0.3, 1.05, { grille: true }]);
     }
@@ -161,7 +162,7 @@ export async function build(ctx) {
     const holes = [];
     for (const c of cols) for (let f = 0; f < SILLS.length; f++) {
       const s = SILLS[f];
-      holes.push([c.u - c.w / 2, c.u + c.w / 2, s, s + WH, winUp]);
+      holes.push([c.u - c.w / 2, c.u + c.w / 2, s, s + wh(s), winUp]);
       if (c.kind === 'grp' && f > 0) holes.push([c.u - c.w / 2, c.u + c.w / 2, s - 0.85, s - 0.15, { red: true }]);
     }
     kit.wallWithHoles(F, B.brick, 0, len, Y.base, Y.top, holes);
@@ -262,9 +263,9 @@ export async function build(ctx) {
   for (const i of [2, 3, 4]) {
     const [a, b] = edges[i], F = kit.frame(a, b), n = Math.max(1, Math.round(F.len / 5.6)), gw = F.len / n;
     const holes = [];
-    for (let g = 0; g < n; g++) for (const d of [-1.7, 0, 1.7]) {
+    for (let g = 0; g < n; g++) for (const d of [-1.62, 0, 1.62]) {
       const u = (g + 0.5) * gw + d;
-      for (const s of SILLS) holes.push([u - 0.64, u + 0.64, s, s + WH, winCourt]);
+      for (const s of SILLS) holes.push([u - 0.72, u + 0.72, s, s + wh(s), winCourt]);
     }
     kit.wallWithHoles(F, B.brick, 0, F.len, 0, Y.top, holes);
     for (const h of holes) kit.window(F, h, B.stone, B.brick, rand() < 0.3);

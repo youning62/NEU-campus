@@ -26,6 +26,13 @@ You are the site/landscape agent of region `core` (no building).
    marker), Science Quad, Sculpture Park, and the main campus walkways between buildings (brick/concrete paving
    patterns, granite curbs, steps/ramps between levels).
 4. Use BPDA orthophoto aerial crops (`aerial.py --rect … --osm --res 0.2`) to place paths/lawns/trees 1:1.
+5. **(added 2026-12-18, site-core-paths)** Egan N-corner **weathering-steel (corten) stair + sunken garden** between
+   the Snell plaza and Egan's curved glass N corner (≈(74,180) area): a wide granite/concrete stair (~20 risers) flanked
+   by a curved corten parapet with laser-cut rectangular-pattern screen panels, stainless tube handrails (centre +
+   sides), a lower paved landing with curved precast seat benches, and planted beds with young trees. Reference:
+   research/buildings/egan-research-center/refs (Commons N-corner photo; see compare-f1-ncorner-commons.png). Must be
+   walkable (ctx.walkable step heights) and must not intersect Egan / Snell Engineering. Cross-check levels and edges
+   against the NEU ArcGIS campus map (optional reference, HANDOFF §4.7).
 
 ## Coordination / constraints
 - Legacy round-1 site items (`src/world/campusCore/site.js`: husky, seat walls, benches, lamp posts with NEU banners,

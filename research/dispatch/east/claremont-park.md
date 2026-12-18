@@ -1,0 +1,109 @@
+# Brief: `claremont-park` — Claremont Park rowhouses 1–36 + Claremont St 1–3 (region `east`)
+
+You are the dedicated building agent for **Claremont Park rowhouses 1–36 + Claremont St 1–3** (South End background rowhouse fabric) in a 1:1 rebuild of Northeastern University's Boston campus (three.js game at `/home/user/neu-campus`). Build the whole row group as ONE module.
+
+- **Module:** `src/world/b/east/claremont-park.js` (+ optional private helpers `src/world/b/east/_claremont-park/`), research in `research/buildings/claremont-park/`.
+- **meta:** `{ name: 'Claremont Park rowhouses 1–36 + Claremont St 1–3', zh: '克莱尔蒙特公园联排住宅', region: 'east', sources: [...] }`
+- **replaces (exactly these OSM ids):** `["w29566854", "w29650800", "w29741961", "w405512631", "w405512691", "w405512713", "w405512741", "w405512778", "w405512810", "w405512814", "w405512835", "w405512862", "w405512888", "w405512897", "w405512923", "w405512929", "w405512937", "w405512960", "w405512988", "w405512990", "w405513008", "w405513021", "w405513023", "w405513039", "w405513052", "w405513056", "w405513070", "w405513089", "w405513104", "w405513113", "w405513116", "w405513122", "w406218586", "w406218588", "w406218592", "w406218594", "w406218595", "w1158440458"]`
+- **OSM details (38 houses):** `w29566854` Claremont Park 25; `w29650800` Claremont Park 2; `w29741961` Claremont Street 1; `w405512631` Claremont Park 10; `w405512691` Claremont Park 36; `w405512713` Claremont Park 13; `w405512741` Claremont Park 18; `w405512778` Claremont Park 8; `w405512810` Claremont Park 6; `w405512814` Claremont Park 5; `w405512835` Claremont Park 26; `w405512862` Claremont Park 16; `w405512888` Claremont Park 14; `w405512897` Claremont Park 34; `w405512923` Claremont Park 4; `w405512929` Claremont Park 15; `w405512937` Claremont Park 24; `w405512960` Claremont Park 22; `w405512988` Claremont Park 12; `w405512990` Claremont Park 7; `w405513008` Claremont Park 32; `w405513021` Claremont Park 17; `w405513023` Claremont Park 3; `w405513039` Claremont Park 30; `w405513052` Claremont Park 23; `w405513056` Claremont Park 19; `w405513070` Claremont Park 20; `w405513089` Claremont Park 9; `w405513104` Claremont Park 11; `w405513113` Claremont Park 28; `w405513116` Claremont Park 21; `w405513122` Claremont Park 27; `w406218586` Claremont Street 3; `w406218588` Claremont Park 29; `w406218592` Claremont Park 33; `w406218594` Claremont Park 31; `w406218595` Claremont Street 2; `w1158440458` Claremont Park 1
+- **Location:** centroid ≈ (647, -270) in game metres (x east, z south). both sides of Claremont Park (residential park-street between Columbus Ave and St Botolph), plus 1–3 Claremont St at its SW end.
+- **BPDA (BPDA v2; each model covers several houses — clip per house footprint with `bpda_info.py <osm id>` to get each house's own roof height):** `BOS-T6JLY-A4PDC-BM07K` (15 CLAREMONT PK, max 17.5 m), `BOS-XJZHF-1EJ2R-WEUUI` (18 CLAREMONT PK, max 18.5 m), `BOS-N6E1K-F9TNU-6UL0D` (2 CLAREMONT ST, max 13.2 m)
+- **Budget (LEAN, background fabric):** ≤ 10 draw calls, ≤ 60k triangles for the whole group.
+
+## What it is / priorities (ruling from main)
+Victorian South End brick/brownstone rowhouses (bow fronts, flat fronts, mansard top floors, high stoops with iron railings, bracketed or
+corbelled cornices), seen mainly from Mass Ave / Columbus Ave. **Priorities, in order:** (1) 1:1 massing — every house its own OSM
+footprint and BPDA height (no uniform 12 m!), roof form (flat vs mansard, measured per house); (2) the street wall's cornice line and
+stepped heights; (3) bay rhythm — per-house bay count (2–3 bays), bow vs flat, stoop side; (4) brick tone variation per house from
+photos. Per-house ornament is LOW priority: use `_kit/rowhouse.js` (`rowhouse()`, `stoop()`, `mansard()`) parametrically — a small
+table of per-house params (width from footprint, floors, bow, mansard, wall colour, door side) drives the whole row. Rear walls:
+plain brick with punched windows and fire escapes where photos show them; rear ells from BPDA.
+Spot-check with photos: at least one compare per street frontage; you do NOT need a compare per house.
+
+## Required compare images (`research/buildings/claremont-park/`)
+- compare-<street>-<n> (≥2 street views covering the frontage(s); ≥1 must look along the row so the cornice line is visible)
+- compare-aerial
+
+Label: one `K.label({ name: 'Claremont Park rowhouses 1–36 + Claremont St 1–3', zh: '克莱尔蒙特公园联排住宅', poly, x, z, teleport: { x, z, yaw } })` for the group (poly = convex hull or the
+largest house), teleport on the sidewalk mid-row.
+
+---
+## Common rules for every `east` building / shop-block agent (read fully)
+
+**Read first (in this order):**
+1. `/home/user/neu-campus/ARCHITECTURE.md` — entire file, especially the final "Round 2" section (module contract, `replaces`,
+   `claimsPois`, `hidesRoads`, fidelity standard, budgets).
+2. `/home/user/neu-campus/.claude/skills/photo-to-model/SKILL.md` — the 2D→3D pipeline you MUST use
+   (bpda_info.py → fetch_mapillary.py / fetch_refs.py / aerial.py → rectify.py → measure.py → spec JSON → geometry → compare.py).
+   Worked example: `research/buildings/ell-hall/`.
+3. The east region kit: `src/world/b/east/_kit/index.js` (materials, paint atlas, shared sign atlas, `K.mat(kind, hex)`,
+   `K.facadeKit(seed)`), `_kit/rowhouse.js` (bow fronts, stoops, mansards, hoods, cornices), `_kit/storefront.js`
+   (storefront bays, awnings, sign bands, blade signs). Shared cross-region kit: `src/world/lib/facadeKit.js`, `src/world/lib/bpda.js`.
+4. Your spec pack, if present: `research/buildings/<slug>/` (pre-fetched refs, BPDA info). `python3 -I .claude/skills/photo-to-model/scripts/contact.py <slug>` makes a one-image contact sheet. Street ground plan (BPDA DXF sidewalks/markings): `research/streets/groundplan.json`.
+5. `research/regions/east.md` — region inventory (who owns which neighbour; do not model neighbours).
+
+**You own ONLY:** your module file (path in your brief), an optional private helper folder (`src/world/b/east/_<slug>/`,
+or `src/world/shopblocks/_<slug>/` for shop blocks), and `research/buildings/<slug>/`. Append (never rewrite) your lines to
+`research/ATTRIBUTION.md` (fetch_mapillary.py appends automatically). Never edit other files: the `_kit` belongs to the
+east region lead — if you need a kit change or find a kit bug, say so in your report (you may add private materials with
+`K.addMaterial(name, mat, { night, shadow })` or measured-colour materials with `K.mat('brick', '#8a4634')`).
+
+**Module shape (building)**
+```js
+import { eastKit, edgeFrame, P3, cw, yawTo, footprintEdges, getBpdaMesh } from './_kit/index.js';
+import { rowhouse, stoop, mansard } from './_kit/rowhouse.js';          // if useful
+import { storefront, awning, bladeSign } from './_kit/storefront.js';   // if useful
+export const meta = { name: '…', zh: '…', region: 'east', sources: ['mapillary:<id>', 'commons:File:…', 'bpda:BOS-…'] };
+export const replaces = ['w…'];      // ALL OSM ids of this building and its parts (exactly the list in your brief)
+export async function build(ctx) {
+  const K = eastKit(ctx); const B = K.builder();
+  // Either: spec-JSON facades via the shared facadeKit  ->  const fk = K.facadeKit('<slug>'); fk.facade(a, b, spec, {y0, y1}); fk.flush();
+  // and/or: hand geometry into B with kit materials (K.M keys or K.mat(kind, hex)), paint atlas (K.pbox/K.pq), signs (K.sign + K.signAt)
+  K.flush(B, '<slug>', { maxDraws: 12, maxTris: 60000 });
+  // colliders (K.collide / ctx.colliders.*), walkable steps (ctx.walkable.addFlat), K.label({ name, zh, poly, x, z, teleport: { x, z, yaw } })
+}
+```
+Shop blocks: `src/world/shopblocks/<slug>.js` with `meta = { name, region: 'east' }`, `claimsPois = [...]` (exact list in your
+brief), `replaces = []` unless the brief gives you the building itself; import from `'../b/east/_kit/index.js'` and
+`'../b/east/_kit/storefront.js'`. Storefronts are overlays drawn just in front of the building wall (d ≥ 0.02), since the
+building itself belongs to another agent; sidewalk level is y = 0.15. Add a `ctx.labels.add({ name, kind: 'shop', x, z, zh? })` per shop.
+
+**Draw-call economy (important):** everything you put in one Builder flushes as one mesh per material. Use the `paint`
+atlas (`K.paint('#hex')` + `K.pbox` / `K.pq`) for all small flat-coloured parts (frames, awnings, doors, railings, AC units,
+sign boards) — that is ONE draw call for all colours. Put all lettering in the shared sign atlas (`K.sign(text, opts)` +
+`K.signAt(B, rect, E, u, y, h, d, glow)`) — ONE draw call (`sign`, or `signGlow` lit at night). facadeKit's own `signs`
+create one mesh per sign: prefer the east sign atlas for text. facadeKit materials are shared by colour, but each distinct
+colour/role is a draw call — keep facadeKit specs to few colours. Night: kit glass/glow materials (`sash`, `glassW`,
+`shopGlass`, `towerGlass`, `darkGlass`, `curtain`, `paintGlow`, `signGlow`, `lampGlow`) are driven centrally.
+
+**Process (1:1 fidelity — the user rejected round 1 as too rough):**
+1. `S=.claude/skills/photo-to-model/scripts; python3 -I $S/bpda_info.py <osm id> --obj --png` (true heights / roof levels).
+2. References: `fetch_mapillary.py --building <osm id> --slug <slug> --per 3` (relax `--max-dist 120 --max-oblique 75 --no-los`
+   for facades without images), Commons via `fetch_refs.py` (≥1.5 s between requests, back off on 429), aerial via
+   `aerial.py --building <id> --osm --bpda --res 0.2 --out research/buildings/<slug>/aerial.jpg` (and `--esri` for a sharper
+   roof view, reference only). **Never use Google Street View / Google imagery.** Look at every image yourself (Read the jpg).
+   Prefer recent images (`--since 2021`): storefronts and signage change.
+3. Rectify each main facade (`rectify.py`), measure (`measure.py --floors N --bays M` — count floors/bays yourself), write
+   `research/buildings/<slug>/spec.json` (facade-spec schema from SKILL.md, one entry per facade) + a short `spec.md`
+   (dimensions, colours, signage text, sources, anything uncertain).
+4. Model every facade 1:1: bay & floor counts, window types (sash/casement/storefront/arched), reveals, sills, lintels,
+   string courses, cornices, parapets, bow fronts, stoops/steps, entrances & doors, real signage text and positions,
+   awnings, fire escapes, rooftop equipment/penthouses visible from the street or aerial. Hidden rear facades may be simpler
+   but correct in massing, material and colour.
+5. Colliders for the whole footprint (and stoops/steps/columns), walkable stairs/podiums > 0.3 m, label with `zh` and a
+   teleport viewpoint on the sidewalk facing the main entrance, night lighting.
+6. Verify: `node tools/build.mjs --out=.agent/<slug> --only=ground,buildings,<slug>` (shop blocks: `--only=ground,buildings,shops,<slug>`),
+   screenshots with `node tools/shot.mjs --dir=.agent/<slug> <png> "x,y,z,yawDeg,pitchDeg" 16 960 540`.
+   **Always 960×540 and minimal `--only` sets; never run several builds/shots in parallel** (~13 agents share 4 CPUs).
+7. Deliver compares with `compare.py` (`--slug <slug> --img <mapillary jpg> --dir .agent/<slug>` uses the stored pose):
+   `research/buildings/<slug>/compare-*.png`, ≥ 1 per main street facade (≥ 2 for buildings with 2+ street faces) + one
+   aerial/overview comparison (game shot from above vs aerial crop). Iterate until counts, floor lines, openings, colours,
+   rooflines and signage match.
+
+**Budgets:** building ≤ 12 draw calls and ≤ 60k triangles (Symphony Hall ≤ 150k; The Lyra/Church Park/East Village ≤ 80k);
+rowhouse-row items ≤ 12 draw calls total for the whole row and ≤ 90k tris; shop block ≤ 10 draw calls. Textures ≤ 1024²,
+procedural only (no image files, no runtime network). Log line `[east:<slug>] draws N tris Tk` must show no OVER BUDGET
+(count the facadeKit meshes too). Keep the module syntactically valid at all times — a broken build blocks everyone.
+
+**Report (final message, short):** what you built; compare image paths; draw calls / tris; sources; open issues and anything
+you could not verify; kit change requests; neighbouring-building problems you noticed (legacy versions misplaced etc.).

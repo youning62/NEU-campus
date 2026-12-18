@@ -8,7 +8,6 @@
 // Spec + references: research/buildings/egan-research-center/spec.md
 import * as THREE from 'three';
 import { Kit, nightLit, frame } from './_kit/index.js';
-import { canvasTexture } from '../../../core/util.js';
 
 export const meta = {
   name: 'Egan Research Center', zh: '伊根工程与科学研究中心', region: 'core',
@@ -56,60 +55,8 @@ function pip(x, z, p) {
   return c;
 }
 
-// ---- private glass atlas: blue reflective glass in dark navy frames (the shared atlas has no such type) ----
-// 512 x 512, 4 x 4 cells of 128: rows = type (lite, lite with transom, 3x2 ribbon unit, double door), cols = variant
-// (0,1 lit at night / 2,3 dark at night; tones differ per variant).
-const GT = { lite: 0, tran: 1, rib: 2, door: 3 };
-let _glassMat = null;
-function eganGlass() {
-  if (_glassMat) return _glassMat;
-  const S = 128, FR = '#1d2733';
-  const panes = (t) => {
-    if (t === 0) return [[0, 0, 1, 1]];
-    if (t === 1) return [[0, 0, 1, 0.3], [0, 0.3, 1, 1]];
-    if (t === 2) return [[0, 0, 1 / 3, 0.3], [1 / 3, 0, 2 / 3, 0.3], [2 / 3, 0, 1, 0.3], [0, 0.3, 1 / 3, 1], [1 / 3, 0.3, 2 / 3, 1], [2 / 3, 0.3, 1, 1]];
-    return [[0, 0, 0.5, 0.22], [0.5, 0, 1, 0.22], [0, 0.22, 0.5, 1], [0.5, 0.22, 1, 1]];
-  };
-  const draw = (night) => (g) => {
-    g.fillStyle = night ? '#000' : FR; g.fillRect(0, 0, 512, 512);
-    let seed = 7;
-    const r = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-    for (let t = 0; t < 4; t++) for (let vv = 0; vv < 4; vv++) {
-      const x0 = vv * S, y0 = t * S, fw = t === 3 ? 7 : 5, mw = t === 3 ? 7 : 4;
-      for (const [a, b, c, d] of panes(t)) {
-        const px = x0 + fw + a * (S - 2 * fw) + (a > 0 ? mw / 2 : 0), py = y0 + fw + b * (S - 2 * fw) + (b > 0 ? mw / 2 : 0);
-        const w = (c - a) * (S - 2 * fw) - (a > 0 ? mw / 2 : 0) - (c < 1 ? mw / 2 : 0);
-        const h = (d - b) * (S - 2 * fw) - (b > 0 ? mw / 2 : 0) - (d < 1 ? mw / 2 : 0);
-        if (night) {
-          if (vv < 2) { const k = 0.55 + r() * 0.45; g.fillStyle = `rgb(${Math.round(255 * k)},${Math.round(216 * k)},${Math.round(156 * k)})`; }
-          else g.fillStyle = '#000';
-          if (t === 3) g.fillStyle = '#e8d2a0';
-          g.fillRect(px, py, w, h);
-          continue;
-        }
-        // reflective blue: sky gradient (lighter top) with a soft diagonal sheen; doors darker (interior)
-        const tone = [1.0, 0.9, 0.82, 0.95][vv] * (t === 3 ? 0.72 : 1);
-        const gr = g.createLinearGradient(px, py, px + w * 0.3, py + h);
-        const col = (rr, gg, bb, k) => `rgb(${Math.round(rr * k)},${Math.round(gg * k)},${Math.round(bb * k)})`;
-        gr.addColorStop(0, col(178, 206, 228, tone)); gr.addColorStop(0.55, col(112, 152, 188, tone)); gr.addColorStop(1, col(72, 108, 144, tone));
-        g.fillStyle = gr; g.fillRect(px, py, w, h);
-        g.fillStyle = 'rgba(255,255,255,0.07)'; g.beginPath(); g.moveTo(px + w * 0.15, py); g.lineTo(px + w * 0.45, py); g.lineTo(px + w * 0.1, py + h); g.lineTo(px, py + h); g.lineTo(px, py + h * 0.6); g.fill();
-        if (t !== 3 && r() < 0.3) { g.fillStyle = 'rgba(215,215,205,0.28)'; g.fillRect(px, py, w, h * (0.15 + r() * 0.4)); }
-      }
-      if (t === 3 && !night) { g.fillStyle = '#b9bcbf'; g.fillRect(x0 + 18, y0 + 76, 36, 3); g.fillRect(x0 + 74, y0 + 76, 36, 3); }
-    }
-  };
-  const map = canvasTexture(512, 512, draw(false), { anisotropy: 8 });
-  const emissiveMap = canvasTexture(512, 512, draw(true));
-  _glassMat = new THREE.MeshStandardMaterial({ name: 'egan-glass', map, emissiveMap, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.12, metalness: 0.35 });
-  nightLit(_glassMat, 0.95, 0);
-  return _glassMat;
-}
-function gUV(type, lit) {
-  const t = GT[type], vv = (lit ? 0 : 2) + (Math.random() < 0.5 ? 0 : 1);
-  const p = 0.003;
-  return [vv / 4 + p, 1 - (t + 1) / 4 + p, (vv + 1) / 4 - p, 1 - t / 4 - p];
-}
+// glass: shared core atlas (kit v1.8) — 'reflect' blue glass in navy #1d2733 frames
+const GT = { lite: 'navy1x1', tran: 'navy1x2', rib: 'navy3x2', door: 'navyDoor2' };
 
 export async function build(ctx) {
   const K = new Kit(ctx, 'egan-research-center');
@@ -121,16 +68,13 @@ export async function build(ctx) {
   const roofM = K.roofMat('#bdb8ad');
   const roofDark = K.roofMat('#3b3c3e');
   const mech = K.metal('#9c9fa1', { rough: 0.6, metalness: 0.4 });
-  const glassKey = K.reg(eganGlass(), { shadow: false });
   const lampMat = new THREE.MeshStandardMaterial({ name: 'egan-lamp', color: '#e8e4da', emissive: new THREE.Color('#fff1d0'), emissiveIntensity: 0, roughness: 0.6 });
   nightLit(lampMat, 1.5, 0);
   const lamp = K.reg(lampMat, { shadow: false });
-  const GB = K.bk(glassKey);
 
   /** blue-glass quad on frame F (any orientation): s0..s1 × y0..y1 at distance d */
   const eg = (F, s0, s1, y0, y1, d, type = 'lite', lit = null) => {
-    const [u0, v0, u1, v1] = gUV(type, lit === null ? Math.random() < 0.5 : lit);
-    GB.quad(F.P(s0, y0, d), F.P(s1, y0, d), F.P(s1, y1, d), F.P(s0, y1, d), F.N, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
+    K.glass(F, s0, s1, y0, y1, d, GT[type] || type, lit);
   };
   /** window opening with n×m lites of blue glass */
   const win = (m, i, s0, s1, y0, y1, { cols = 1, rows = 1, type = 'lite', depth = 0.18, sill = false, lit = null, rowsY = null } = {}) => {
@@ -182,13 +126,14 @@ export async function build(ctx) {
     const mid = W / 2, RD = 1.3;                         // entrance recess depth
     // recessed two-storey-high entrance between the piers: glass wall with double door, '120' over the door
     bay.opening(i, mid - 4.1, mid + 4.1, G, 4.9, { type: null, depth: RD, reveal: pre });
-    const gw = [mid - 2.75, mid - 1.6, mid - 0.9, mid + 0.9, mid + 1.6, mid + 2.75];
+    // full-width dark, black-framed glazing behind the columns (shaded entrance, Commons 00): 2+2 tall panels and a
+    // double door in the middle, with a transom row and a top row
+    const gw = [mid - 4.1, mid - 2.2, mid - 0.95, mid + 0.95, mid + 2.2, mid + 4.1];
     for (let k = 0; k < gw.length - 1; k++) for (const [y0, y1] of [[G, 2.75], [2.75, 3.85], [3.85, 4.9]]) {
       const door = k === 2 && y0 === G;
-      eg(F, gw[k], gw[k + 1], y0, y1, -RD + 0.05, door ? 'door' : 'lite', true);
+      eg(F, gw[k], gw[k + 1], y0, y1, -RD + 0.05, door ? 'door2' : 'black1x1', true);
     }
-    for (const s of [mid - 4.1, mid - 2.75, mid + 2.75]) K.box(pre, F, s, s + (s === mid + 2.75 ? 1.35 : 1.35), G, 4.9, -RD, -RD + 0.06);
-    K.box(navy, F, mid - 2.75, mid + 2.75, 4.82, 4.9, -RD, -RD + 0.08);
+    K.box(navy, F, mid - 4.1, mid + 4.1, 4.82, 4.9, -RD, -RD + 0.08);
     K.sign(F, mid, 3.3, '120', { h: 0.2, color: '#f1efe8', font: 'Georgia, serif', weight: 'normal', d: -RD + 0.07 });
     // two drum columns in front of the glass (base block, shaft, ring capital)
     for (const s of [mid - 3.15, mid + 3.15]) {
@@ -206,7 +151,7 @@ export async function build(ctx) {
     K.sign(F, mid, 5.95, 'MAUREEN AND RICHARD J. EGAN', { ...ins, h: 0.17 });
     K.sign(F, mid, 5.48, 'ENGINEERING \u2022 SCIENCE RESEARCH CENTER', { ...ins, h: 0.17 });
     // two-storey window over the lintel: 5 columns × 6 rows of lites in navy frames, recessed in the pier frame
-    const s0 = mid - 3.7, s1 = mid + 3.7;
+    const s0 = mid - 4.3, s1 = mid + 4.3;
     bay.opening(i, s0, s1, 6.45, 13.4, { type: null, depth: 0.35, reveal: pre });
     const cx = [0, 0.15, 0.36, 0.64, 0.85, 1].map((f) => s0 + (s1 - s0) * f);
     const ry = [6.45, 7.4, 8.5, 9.2, 10.3, 11.4, 12.5, 13.4];
@@ -242,11 +187,13 @@ export async function build(ctx) {
       const Fk = strip.F[k];
       const mx = (Fk.a[0] + Fk.b[0]) / 2, mz = (Fk.a[1] + Fk.b[1]) / 2;
       if (Fk.L > 1.3 || Math.hypot(mx - 57.6, mz - 197.5) > 3.5) continue;
-      strip.opening(k, 0, Fk.L, FL[1] + 0.3, FL[3] - 0.2, { type: null, depth: 0.12, reveal: pre });
-      for (const [y0, y1] of [[FL[1] + 0.3, 6.6], [6.6, 8.6], [8.6, 10.5], [10.5, FL[3] - 0.2]]) eg(Fk, 0, Fk.L, y0, y1, -0.12, 'lite', y0 < 8);
+      // one continuous curved curtain wall from level 2 up to the solid band under the coping (ISEC Bridge photo):
+      // every arc facet is a mullion bay, thin transoms every ~2.1 m
+      const ct = 15.5, cb = FL[1] + 0.3;
+      strip.opening(k, 0, Fk.L, cb, ct, { type: null, depth: 0.12, reveal: pre });
+      for (let r = 0; r < 5; r++) eg(Fk, 0, Fk.L, cb + (ct - cb) * r / 5, cb + (ct - cb) * (r + 1) / 5, -0.12, 'lite', r < 2);
       strip.opening(k, 0, Fk.L, 0.9, 3.9, { type: null, depth: 0.12, reveal: pre });
       eg(Fk, 0, Fk.L, 0.9, 3.9, -0.12, 'tran', true);
-      K.box(pre, Fk, -0.02, Fk.L + 0.02, FL[3] + 0.1, FL[3] + 0.45, -0.01, 0.18);
     }
     // NE end of the strip (OSM facade 0 north part, ~4 m): one window stack
     const q = E(strip, 61.3, 199.6), Fq = strip.F[q];

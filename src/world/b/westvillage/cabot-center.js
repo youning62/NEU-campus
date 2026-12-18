@@ -1,7 +1,7 @@
 // Cabot Physical Education Center (400 Huntington Ave, 1954) — round-2 1:1 module (westvillage region).
 // Spec & measurements: research/buildings/cabot-center/spec.md + facade-*.json.
 // Massing: BPDA BOS-3IVZN-TXRQJ-7G2NV (shared with Barletta; split by the OSM footprint w29572600):
-//   - main hall (gym) ~57.8 x 52 m, eaves 11.0 m, very low gable roof with the ridge parallel to Huntington Ave at 12.9 m
+//   - main hall (gym) ~57.8 x 52 m, eaves 11.0-11.4 m, very low gable roof with the ridge parallel to Huntington Ave at 12.9 m
 //   - low annex on the east (notch next to the quad) + a thin strip along Barletta, flat roof 7.8 m
 // Facades (Mapillary 2017-2026 panoramas): the hall is a steel "glass box": above a ~3.3-4.3 m light buff-grey brick base
 // the walls are glazed to the eaves with a grid of BRONZE steel frames (~1.93 m modules, 5 rows of panes), with a thin
@@ -27,9 +27,9 @@ export const replaces = ['w29572600'];
 const BRICK = '#c4bfb2';    // light buff-grey brick (shade reads #5a666a; sunlit estimate)
 const ANNEX = '#bcb7ac';    // annex: plain light grey-beige masonry
 const TRIM = '#cfc9bb';     // sill ledge / coping
-const GLASS = '#5d7487';    // reflective glazing (sky reflections; interior visible)
+const GLASS = '#435d74';    // reflective glazing (sky reflections; interior visible)
 const BRONZE = '#7d6c58';   // bronze/brown steel window frames (sunlit #857664)
-const EAVE = 11.0, RIDGE = 12.9, ANNEX_H = 7.8;
+const EAVE = 11.4, RIDGE = 12.9, ANNEX_H = 7.8;
 const MOD = 1.93, ROW = 1.34; // glazing module width / pane row height
 
 // hall corners (OSM NW + SW lines, BPDA SE line, OSM NE line)
@@ -134,9 +134,9 @@ export async function build(ctx) {
     const c = fNE.L((u0 + u1) / 2, 0, 0.03);
     B.box(u1 - u0, 3.0, 0.04, c[0], 0.2, c[2], rot, 'cabotFascia');
     const s = fNE.L(fNE.len - 4.6, 0, 0.07);
-    B.sign('EXPERIENCE', { x: s[0], z: s[2], y: 1.45, h: 0.5, rotY: rot, style: { color: '#ffffff', bg: '#d8312b', font: 'bold 40px "Courier New", monospace' } });
+    B.sign('EXPERIENCE', { x: s[0], z: s[2], y: 1.75, h: 0.62, rotY: rot, style: { color: '#ffffff', bg: '#d8312b', font: 'bold 40px "Courier New", monospace' } });
     const s2 = fNE.L(fNE.len - 5.6, 0, 0.07);
-    B.sign('powered by Northeastern', { x: s2[0], z: s2[2], y: 1.12, h: 0.2, rotY: rot, style: 'white' });
+    B.sign('powered by Northeastern', { x: s2[0], z: s2[2], y: 1.4, h: 0.26, rotY: rot, style: 'white' });
   }
 
   // ============================================================== gable roof with dark overhanging edge

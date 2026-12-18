@@ -81,7 +81,7 @@ export async function build(ctx) {
   const LIME = K.mat('limestone', '#cdc1aa');   // limestone, same key as ymca.js
   const RED = K.mat('brick', '#a35f44');        // St Botolph end: orange-red brick (sunlit 2019 refs)
   K.addMaterial('ymcaWin', ymcaWindows(ctx.THREE), { night: 0.9, shadow: false });
-  const WIN = 'ymcaWin', ROOF = 'roofTar';
+  const WIN = 'ymcaWin', ROOF = K.mat('plain', '#cfcdc6'); // white membrane roof (Esri)
   const IRON = K.paint('#1c1f1e'), WOOD = K.paint('#2a241e'), BRONZE = K.paint('#4a3d2a'), MECH = K.paint('#9a9a96'), AC = K.paint('#d4d2cb');
   let cn = 3; const cell = () => (cn++ * 7) % 16;
 

@@ -12,6 +12,7 @@ import { buildStations, SIGN_ROWS } from './greenline/stations.js';
 import { buildTrains } from './greenline/trains.js';
 import { buildHeadhouses } from './greenline/headhouses.js';
 import { buildCorridor } from './greenline/corridor.js';
+import { buildEdges } from './greenline/edges.js';
 import { canvasTexture, flatGeometry } from '../core/util.js';
 
 export const replaces = ['w29803203', 'r20296998', 'w29600101'];
@@ -66,13 +67,25 @@ function chainTex() {
   }, { repeat: [1 / 0.35, 1 / 0.35] });
 }
 
+// plain-colour material keys -> [shared vertex-colour material, colour]
+const REMAP = {
+  rail: ['vc', 0x6f645a], ties: ['vc', 0x4a3c30], pole: ['vc', 0x3b3f3c], insul: ['vc', 0x8a5a3a], steel: ['vc', 0xb9bec2],
+  steelDark: ['vc', 0x2c3230], roof: ['vc', 0x4a4f53], mbtaGreen: ['vc', 0x00843d], mbtaOrange: ['vc', 0xed8b00],
+  black: ['vc', 0x050505], fvm: ['vc', 0x9aa0a4], darkGlass: ['vc', 0x223038], guard: ['vc', 0x181a19],
+  curb: ['cvc', 0xa9a7a2], concrete: ['cvc', 0xd4d0c8], platformEdge: ['cvc', 0xc4c0b8], wall: ['cvc', 0xbfbab0],
+};
+
 function makeMaterials() {
   const T = makeTextures();
   const S = (o, extra = {}) => ({ mat: new THREE.MeshStandardMaterial(o), cast: false, receive: true, ...extra });
   const atlas = signAtlas();
   const tlogo = tLogoTexture(256);
   const M = {
-    grass: S({ map: T.grass, roughness: 0.95, color: 0xb8c4a0 }),
+    grass: S({ map: T.grass, roughness: 0.95, color: 0xb8c4a0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
+    trackbed: S({ map: T.trackbed, roughness: 0.95 }),
+    // shared vertex-coloured materials (plain-colour keys are remapped into these by the Batch: fewer draw calls)
+    vc: S({ vertexColors: true, roughness: 0.55, metalness: 0.45 }, { cast: true }),
+    cvc: S({ map: T.concrete, vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }, { cast: true }),
     ballast: S({ map: T.ballast, roughness: 0.95 }),
     curb: S({ color: 0xa9a7a2, roughness: 0.8, map: T.concrete }),
     panel: S({ color: 0x8e8c88, roughness: 0.85, map: T.concrete, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }),
@@ -115,13 +128,14 @@ export async function build(ctx) {
   group.name = 'greenline';
   ctx.scene.add(group);
   const { M, T } = makeMaterials();
-  const B = new Batch();
-  const G = { ctx, B, BT: B, M, T, caps: [], wires: [], stationPlatforms: [], _fenced: new Set(), group };
+  const B = new Batch(REMAP);
+  const G = { ctx, B, BT: B, M, T, caps: [], wires: [], stationPlatforms: [], resRuns: [], _fenced: new Set(), group };
 
   const net = analyseNetwork(ctx);
   G.net = net;
   buildTracks(G, net);
   const stops = buildStations(G, net);
+  try { buildEdges(G, net); } catch (e) { console.error('[greenline] edges', e); }
   try { buildHeadhouses(G); } catch (e) { console.error('[greenline] headhouses', e); }
   let corridor = null;
   try { corridor = buildCorridor(G); } catch (e) { console.error('[greenline] corridor', e); }

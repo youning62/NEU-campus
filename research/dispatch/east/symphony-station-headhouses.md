@@ -13,6 +13,15 @@ You are the dedicated building agent for **Symphony station entrances** in a 1:1
 ## What it is (orientation only — verify everything against references)
 Five small 4 m OSM structures around the Mass Ave x Huntington intersection = MBTA Green Line Symphony station stair headhouses/entrances (and maybe vents). Model each faithfully (glass/metal canopies, MBTA 'T' signs, railings, stairs going down) — tiny but very visible.
 
+## Added after symphony-plaza-west review (2026-12-18)
+- Also replace **`w181035323`** (≈(351,-290), OSM "building=yes" h 12 est, NO BPDA faces). In 2026 this spot (Huntington south side,
+  W of Mass Ave, between Symphony Plaza West and the Lyra rowhouses) is the **Symphony station accessibility construction site**:
+  chain-link/plywood fence with green or orange screening, "STATION CLOSED / GATE 8" signs, orange barrels/cones, a site trailer or
+  equipment as seen in refs (see research/buildings/symphony-plaza-west/compare-huntington.png left half). No building.
+- Also check **`w181035479`** (≈(392,-339), h 12 est, NO BPDA faces) at the Huntington/Mass Ave SE corner. If photos show no building
+  there (likely a headhouse/canopy or nothing), include it in your replaces and model what is actually there.
+- Update replaces to: `["w849066327", "w849066328", "w849066330", "w849066331", "w849066332", "w181035323", "w181035479"]` (drop w181035479 if it is a real building belonging to SPE; say so in the report).
+
 ## Required compare images (`research/buildings/symphony-station-headhouses/`)
 - compare-entrance
 - aerial

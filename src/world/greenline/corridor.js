@@ -83,6 +83,7 @@ export function buildCorridor(G) {
       B.add('wall', box(0.6, 7, 0.3, a.x + a.nx * o, FLOOR + 3.5, a.z + a.nz * o, yawOf(a.dx, a.dz)));
     }
     G.caps.push(L.map((p, i) => p).concat(Rr.slice().reverse()));
+    if (G.ctx.debugCut !== false) console.log('[greenline-cut] ' + JSON.stringify(poly.map((p) => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10])));
     // transverse portal/headwalls at the ends that enter covered sections
     for (const [s, sgn] of [[s0, -1], [s1, 1]]) {
       const i = sgn < 0 ? idx[0] : idx[idx.length - 1];

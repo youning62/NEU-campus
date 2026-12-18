@@ -26,7 +26,8 @@ Status legend: `brief` = brief written, `queued` = sent to main, `running`, `rev
 | 6 | `huntington-avenue-theatre` | building | `src/world/b/east/huntington-avenue-theatre.js` | w181035324, w181035325 | BOS-9RAC9-G86RH-OPXNE | DONE | |
 | 7 | `huntington-270-280` | building | `src/world/b/east/huntington-270-280.js` | w29650810 | BOS-IDM03-DZM1P-74XMW, BOS-V8FPV-7UK12-DFA55 | running | |
 | 8 | `the-lyra` | building | `src/world/b/east/the-lyra.js` | w1390810270, w181035326 | BOS-B2VAJ-0TN5C-PRK2A, BOS-QM5JA-P2R60-VVOG7 | DONE | |
-| 9 | `symphony-plaza-west` | building | `src/world/b/east/symphony-plaza-west.js` | w181035322 | BOS-JN1C8-ZUUQQ-OLSTM | running | |
+| 9 | `symphony-plaza-west` | building | `src/world/b/east/symphony-plaza-west.js` | w181035322 | BOS-JN1C8-ZUUQQ-OLSTM | DONE | |
+| 9b | `mass-ave-352-374` | building | `src/world/b/east/mass-ave-352-374.js` | w212126722, r15662655, r15662656, r15662657 | BOS-1M27T-N7S6M-O9031, BOS-JLYTM-D5FA1-TGB3U | brief | |
 | 10 | `symphony-plaza-east` | building | `src/world/b/east/symphony-plaza-east.js` | w29719420, w181036055 | BOS-KF7XE-KNW0Z-117WB, BOS-LSZY3-E642P-16VVO | running | |
 | 11 | `east-village` | building | `src/world/b/east/east-village.js` | w485216231, w694623408, w694623409, w694623410, w694623411 | BOS-CWR9H-W8FN1-BJQSM, BOS-WL0TT-K7KFZ-BQVWQ | fix (round 1) | research/buildings/east-village/compare-{stbotolph,entry,tower,aerial}.png |
 | 12 | `ymca` | building | `src/world/b/east/ymca.js` | w29865786 | BOS-B8RS9-8GY8J-DONID, BOS-MGQHL-C0JII-DIPF1, BOS-WL0TT-K7KFZ-BQVWQ | DONE | |
@@ -59,16 +60,20 @@ Status legend: `brief` = brief written, `queued` = sent to main, `running`, `rev
 | 39 | `mass-ave-church-park-shops` | shopblock | `src/world/shopblocks/mass-ave-church-park-shops.js` | Saigon Fusion, Economy True Value Hardware, Fern Florist, CVS Pharmacy@215,-503, CVS Pharmacy@174,-523, Mumbai Spice Indian Restaurant, Energize, Bank of America@227,-469, United States Post Office@190,-569, Caffè Nero, Santander |  | brief | |
 | 40 | `mass-ave-stbotolph-columbus-shops` | shopblock | `src/world/shopblocks/mass-ave-stbotolph-columbus-shops.js` | Farmer Horse Coffee, Cut-N-Edge, Darcy Barber Shop, Dunkin'@611,-113, New York Pizza |  | brief | |
 | 41 | `matthews-arena-site` | building/site | `src/world/b/east/matthews-arena-site.js` | (none; OSM landuse=construction) | BPDA outdated (arena) | brief | |
+| SE1 | `st-botolph-east-row` | rowhouse group | `src/world/b/east/st-botolph-east-row.js` | w29650793 … (35 houses) — see brief | see brief | brief (queued LAST) | |
+| SE2 | `albemarle-blackwood` | rowhouse group | `src/world/b/east/albemarle-blackwood.js` | r15662658 … (18) — see brief | see brief | brief (queued LAST) | |
+| SE3 | `wellington-st` | rowhouse group | `src/world/b/east/wellington-st.js` | w29739885 … (27) — see brief | see brief | brief (queued LAST) | |
+| SE4 | `claremont-park` | rowhouse group | `src/world/b/east/claremont-park.js` | w405512691 … (38) — see brief | see brief | brief (queued LAST) | |
 
 ## Dispatch order (priority)
 symphony-hall, horticulture-hall, huntington-263-289-north (shop block + building), nec-jordan-hall, east-village, ymca,
 (huntington-303-337-north dropped — north owns it)
 huntington-avenue-theatre, the-lyra, symphony-plaza-west, symphony-plaza-east,
-symphony-plaza-west-shops, symphony-plaza-east-shops, symphony-station-headhouses, nec-slpc, nec-gainsborough-33,
+symphony-plaza-west-shops, symphony-plaza-east-shops, symphony-station-headhouses, nec-slpc, mass-ave-352-374, nec-gainsborough-33,
 huntington-270-280, hastings-hall, church-park, mass-ave-church-park-shops, westland-avenue-garage, westland-ave-south,
 westland-ave-shops, symphony-rd-north, symphony-rd-south, gainsborough-north-side, gainsborough-south-side, westland-ave-north,
 burbank-st, mass-ave-west-395-435, mass-ave-east-380-434, mass-ave-351-367, mass-ave-station, mass-ave-stbotolph-columbus-shops,
-gainsborough-garage, matthews-arena-site.
+gainsborough-garage, matthews-arena-site, st-botolph-east-row, albemarle-blackwood, wellington-st, claremont-park.
 
 ## Open issues / boundary questions
 - **Matthews Arena site** — RESOLVED: main assigned it to east; demolished Feb–Mar 2026, excavation/foundation phase (asbestos delay, opening 2029). Brief `matthews-arena-site`. Old note: (238–262 St Botolph St, south side between Gainsborough St and Mass Ave): not in OSM, but BPDA still has
@@ -110,3 +115,8 @@ gainsborough-garage, matthews-arena-site.
 - 2026-12-18: restart; no git (main auto-pushes); interiors/UI lanes (src/world/interiors, src/ui) off-limits.
 - ymca r2 ACCEPTED (10/17.9k).
 - the-lyra r2 ACCEPTED (12/8.4k).
+- symphony-plaza-west ACCEPTED (8/20.0k). Gaps found: w181035323 (station construction site) + w181035479 (verify) added to symphony-station-headhouses brief; NEW brief mass-ave-352-374 (Susan S. Bailis Assisted Living w212126722 + 196–200 St Botolph r15662655-7). Asked main whether South End rows E of Mass Ave (St Botolph 158–203, Albemarle, Blackwood, Wellington, Claremont Park; ~60 unclaimed OSM bldgs) are east's.
+- 2026-12-18 RULING (main): South End rows E of Mass Ave are east's, queued last, lean budget (≤10 draws/60k each). Briefs written: st-botolph-east-row (35), albemarle-blackwood (18), wellington-st (27), claremont-park (38). Still unclaimed nearby: Cumberland St 17–31, Greenwich Park 20–40, Columbus Ave 537–569 (not in ruling).
+- 2026-12-18: main: Cumberland 17–31, Greenwich Park 20–40, Columbus 537–569 stay legacy (LATER in main tracker).
+- symphony-plaza-east r1 (11/20.3k): minor fix (SE slab warm beige vs white NW slab; 234–238 Huntington: warmer terracotta, balconettes, end-bay hoods, entrance pediment; NW stair orientation). w181036055 = separate early-1900s bldg built in SPE module.
+- nec-gainsborough-33 r1 (7/2.0k): minor fix (Huntington ground passage opening + gate; banner back onto shared sign atlas, atlas wrap was already fixed 12-17).

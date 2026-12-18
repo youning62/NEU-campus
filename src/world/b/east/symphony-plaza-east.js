@@ -95,10 +95,10 @@ function shopTex(seed) {
   return { map: canvasTexture(256, 256, draw(false), rep), emissive: canvasTexture(128, 128, draw(true), rep) };
 }
 /** off-white precast panels: tile 1.85 x FH m, thin joints on the tile borders */
-function panelTex(seed) {
+function panelTex(seed, base = '#dcd6ca') {
   const R = rng(seed);
   const t = canvasTexture(256, 256, (g, w, h) => {
-    g.fillStyle = '#dcd6ca'; g.fillRect(0, 0, w, h);
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 2600; i++) { g.fillStyle = R() < 0.5 ? 'rgba(0,0,0,0.035)' : 'rgba(255,255,255,0.05)'; g.fillRect(R() * w, R() * h, 1.5 + R() * 2, 1.5 + R() * 2); }
     const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(0,0,0,0.03)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
     g.fillStyle = 'rgba(92,86,78,0.55)'; g.fillRect(0, 0, w, 2); g.fillRect(0, 0, 2, h);
@@ -115,10 +115,14 @@ export async function build(ctx) {
   if (!K.M.spePanel) {
     const t = unitTex(3341), sh = shopTex(3342);
     K.addMaterial('spePanel', new THREE.MeshStandardMaterial({ map: panelTex(3343), roughness: 0.82 }));
+    K.addMaterial('spePanelSE', new THREE.MeshStandardMaterial({ map: panelTex(3344, '#d2bfb0'), roughness: 0.82 })); // SE slab: warm pinkish-beige precast (lead review)
     K.addMaterial('speShop', new THREE.MeshStandardMaterial({ map: sh.map, emissive: 0xffffff, emissiveMap: sh.emissive, emissiveIntensity: 0, roughness: 0.1, metalness: 0.2 }), { night: 1.0, shadow: false });
     K.addMaterial('speGlass', new THREE.MeshStandardMaterial({ map: t.map, emissive: 0xffffff, emissiveMap: t.emissive, emissiveIntensity: 0, roughness: 0.15, metalness: 0.25 }), { night: 0.9, shadow: false });
   }
-  const WALL = 'spePanel', GL = 'speGlass', SHOP = 'speShop';
+  let WALL = 'spePanel';
+  const GL = 'speGlass', SHOP = 'speShop';
+  const SEN = new Set(['seCornerSW', 'seEndA', 'seNotch', 'seEndB', 'rearSE', 'massSE', 'seCornerSE']);
+  const wallFor = (cfg) => (SEN.has(cfg.name) ? 'spePanelSE' : 'spePanel');
   const TRIM = K.mat('plain', '#e8e4da');
   const CONC = K.mat('concrete', '#a29d93');
   const TERRA = K.mat('limestone', '#dfc7ae');
@@ -166,6 +170,7 @@ export async function build(ctx) {
 
   // ---------------------------------------------------------------- upper floors (+ ground rows on rear/ends)
   for (const { E, cfg } of edges) {
+    WALL = wallFor(cfg);
     const holes = [];
     const groupRow = (y, ya, yb, frame = true) => {
       for (const g of cfg.groups || []) {
@@ -217,7 +222,8 @@ export async function build(ctx) {
     B.boxE(WALL, E, 0, E.L, TOP_LO - 0.8, TOP_HI - 0.2, -0.3, 0, { top: false, bottom: false, ends: false });
     B.boxE(TRIM, E, -0.04, E.L + 0.04, TOP_HI - 0.2, TOP_HI, -0.3, 0.04, { ends: false });
   };
-  stepWall(L2(30.97, 10.4), L2(6.32, 10.4));   // SE slab, faces SW
+  WALL = 'spePanelSE'; stepWall(L2(30.97, 10.4), L2(6.32, 10.4));   // SE slab, faces SW
+  WALL = 'spePanel';
   stepWall(L2(6.32, 10.4), L2(6.32, 17.84));   // faces NW
   stepWall(L2(6.32, 17.84), L2(-22.38, 17.84)); // NW slab, faces SW
   const ROOF_LO = TOP_LO - 1.2, ROOF_HI = TOP_HI - 1.2;
@@ -255,6 +261,7 @@ export async function build(ctx) {
   };
   const pier = (E, u0, u1, y0, y1, d0 = -0.3, d1 = 0) => B.boxE(WALL, E, u0, u1, y0, y1, d0, d1, { top: false, bottom: false });
   for (const { E, cfg } of edges) {
+    WALL = wallFor(cfg);
     const g = cfg.ground || 'plain', Lx = E.L;
     if (g === 'colonnade') {
       // Mass Ave SE slab: overhang on square columns, terrace + low wall + railing, recessed glazing
@@ -318,6 +325,7 @@ export async function build(ctx) {
     }
   }
 
+  WALL = 'spePanel';
   // terrace + retaining wall + long stair in front of the NW slab (Mass Ave), reaching the SE slab's face line
   {
     const E = byName.massNW;

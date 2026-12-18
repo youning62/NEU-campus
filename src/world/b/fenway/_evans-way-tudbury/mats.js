@@ -36,6 +36,24 @@ function stoneTex(seed, base, { joints = 0, tile = 2 } = {}) {
   }, { repeat: [1 / tile, 1 / tile] });
 }
 
+/** planting atlas, no repeat: u 0–.3 yellow-green (false cypress), .34–.63 blue-grey juniper,
+ *  .67–.9 dark evergreen (yew / boxwood), .93–1 brown mulch */
+export const GREEN = { yel: [0.01, 0.29], jun: [0.35, 0.62], dk: [0.68, 0.89], mulch: [0.965, 0.5] };
+function greenTex(seed) {
+  const r = rng(seed);
+  return canvasTexture(256, 256, (g, w, h) => {
+    const strips = [[0, 0.32, [122, 128, 54]], [0.32, 0.65, [86, 106, 102]], [0.65, 0.92, [44, 66, 38]], [0.92, 1, [62, 46, 36]]];
+    for (const [a, b, c] of strips) {
+      g.fillStyle = `rgb(${c.join(',')})`; g.fillRect(a * w, 0, (b - a) * w + 1, h);
+      for (let i = 0; i < 900 * (b - a); i++) {
+        const k = 0.7 + r() * 0.55, x = (a + r() * (b - a)) * w, y = r() * h, s = 2 + r() * 5;
+        g.fillStyle = `rgb(${clamp(c[0] * k)},${clamp(c[1] * k)},${clamp(c[2] * k)})`;
+        g.beginPath(); g.arc(x, y, s, 0, Math.PI * 2); g.fill();
+      }
+    }
+  });
+}
+
 export const RECT = {};
 
 /** 1/1 double-hung sash windows (white / bronze frames), sky-reflective glass, some blinds; 4x4 atlas + night */
@@ -68,15 +86,18 @@ function glassAtlas(seed) {
 export function ewMaterials(K) {
   if (K.M.ewBrickM) return K.M;
   const std = (o) => new THREE.MeshStandardMaterial({ roughness: 0.88, ...o });
-  // NE block ("Evans Way" hall): even red brick with banded base courses (banding drawn into the base texture)
-  K.addMaterial('ewBrickN', std({ map: brickTex(7101, [132, 82, 66], [168, 158, 146], { vari: 0.1, dark: 0.08 }) }));
-  K.addMaterial('ewBrickNB', std({ map: brickTex(7106, [132, 82, 66], [168, 158, 146], { vari: 0.1, dark: 0.08, banded: true }) }));
-  // middle bay-front apartment block: orange-red brick
-  K.addMaterial('ewBrickM', std({ map: brickTex(7102, [146, 84, 60], [178, 168, 152], { vari: 0.13, dark: 0.1 }) }));
+  // Red brick, all three red frontages (lead review 2026-12): dark brown / purple-brown, not orange-red.
+  // Target render ~#5c4038 in shade, ~#7a5446 lit (Mapillary f7-M, f12, overview). Mortar kept dull so the
+  // wall does not read pink-orange from a distance.
+  // NE block ("Evans Way" hall) + side / rear common brick + SW end wall (one material, same brick in the photos)
+  K.addMaterial('ewBrickN', std({ map: brickTex(7101, [124, 82, 70], [122, 110, 102], { vari: 0.1, dark: 0.1 }) }));
+  K.addMaterial('ewBrickNB', std({ map: brickTex(7106, [124, 82, 70], [122, 110, 102], { vari: 0.1, dark: 0.1, banded: true }) }));
+  // middle bay-front apartment block: same purple-brown, a touch warmer, slightly lighter mortar
+  K.addMaterial('ewBrickM', std({ map: brickTex(7102, [126, 82, 68], [128, 116, 106], { vari: 0.12, dark: 0.1 }) }));
   // Evans Way frontages of the two south blocks: buff / tan brick
   K.addMaterial('ewBuff', std({ map: brickTex(7103, [182, 162, 130], [200, 192, 176], { vari: 0.07, dark: 0.06 }) }));
-  // side / rear common brick (dark brown-red)
-  K.addMaterial('ewBrickD', std({ map: brickTex(7104, [104, 64, 52], [150, 140, 128], { vari: 0.12, dark: 0.12 }) }));
+  // Huntington-end forecourt planting: foliage strips (u) + mulch swatch, sampled by explicit UVs in the module
+  K.addMaterial('ewGreen', std({ map: greenTex(7110), roughness: 0.95 }));
   // limestone / cast stone / painted basement (one material)
   K.addMaterial('ewStone', std({ map: stoneTex(7105, [208, 198, 178]), roughness: 0.75 }));
   // rusticated limestone (block A ground floor): deep horizontal joints every 0.6 m (v = metres)

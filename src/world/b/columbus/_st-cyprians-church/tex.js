@@ -25,13 +25,13 @@ export function brickTex(base, mortar, seed = 3, vary = 0.12) {
 export function shingleTex() {
   return canvasTexture(512, 512, (g, w, h) => {
     const R = rng(11);
-    g.fillStyle = '#9a9184'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#a49c90'; g.fillRect(0, 0, w, h);
     const rows = 14, ch = h / rows, tw = w / 6;
     for (let r = 0; r < rows; r++) {
       const off = (r % 2) * tw * 0.5;
       for (let x = -tw + off; x < w; x += tw) {
-        const v = 128 + (R() - 0.5) * 40;
-        g.fillStyle = `rgb(${v + 14 | 0},${v + 6 | 0},${v - 4 | 0})`;
+        const v = 168 + (R() - 0.5) * 34;
+        g.fillStyle = `rgb(${v + 10 | 0},${v + 3 | 0},${v - 8 | 0})`;
         g.fillRect(x + 1, r * ch, tw - 2, ch - 2);
       }
       g.fillStyle = 'rgba(30,28,26,0.45)'; g.fillRect(0, r * ch + ch - 3, w, 3);

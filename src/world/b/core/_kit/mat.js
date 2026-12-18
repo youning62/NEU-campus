@@ -183,6 +183,11 @@ export const WIN = {
   steelB3x5: { c: 3, r: 5, frame: '#a3a8ad', fw: 7, mw: 4, glass: 'bright' },
   steelB2x5: { c: 2, r: 5, frame: '#a3a8ad', fw: 7, mw: 4, glass: 'bright' },
   panelPale: { c: 1, r: 1, frame: '#eceae5', fw: 6, mw: 0, glass: 'panel', panel: '#b9cfcf' },   // pale translucent/opaque spandrel glass
+  // blue reflective glass in dark navy frames (Egan / 1990s-2000s NEU precast group)
+  navy1x1: { c: 1, r: 1, frame: '#1d2733', fw: 6, mw: 4, glass: 'reflect' },
+  navy1x2: { c: 1, r: 2, frame: '#1d2733', fw: 6, mw: 4, glass: 'reflect', tr: 0.3 },
+  navy3x2: { c: 3, r: 2, frame: '#1d2733', fw: 5, mw: 4, glass: 'reflect', tr: 0.3 },
+  navyDoor2: { c: 2, r: 2, frame: '#1d2733', fw: 8, mw: 8, glass: 'reflect', tr: 0.22, door: true },
 };
 const WIN_KEYS = Object.keys(WIN);
 if (WIN_KEYS.length > 64) throw new Error('core kit: too many window types');
@@ -203,6 +208,7 @@ const GLASS = {
   green: ['#a9c3bb', '#6f8d86', '#38504b'],
   dark: ['#5d666d', '#353c42', '#1d2226'],
   bright: ['#c9d6df', '#8fa3b1', '#5e707c'],
+  reflect: ['#b2cee4', '#7098bc', '#486c90'],  // reflective blue (sky mirror)
 };
 
 function drawCell(g, x0, y0, S, T, lit, r) {
@@ -236,7 +242,7 @@ function drawCell(g, x0, y0, S, T, lit, r) {
         // mostly flat pane (reflection of sky/buildings), slight per-pane tone; whole-window variation comes from lit/unlit halves
         const t = r();
         // per-pane tone variance: moderate for punched sash, small for curtain-wall glass (big panes -> patchwork otherwise)
-        const varAmt = (T.glass === 'blue' || T.glass === 'green' || T.glass === 'dark') ? 0.25 : 0.6;
+        const varAmt = (T.glass === 'blue' || T.glass === 'green' || T.glass === 'dark' || T.glass === 'reflect') ? 0.25 : 0.6;
         const base = new THREE.Color(c[1]).lerp(new THREE.Color(t < 0.5 ? c[0] : c[2]), Math.abs(t - 0.5) * varAmt);
         g.fillStyle = hex(base); g.fillRect(px, py, w, h);
         // interior variety (photos mix bright reflections, dark open interiors and cream/yellow blinds)

@@ -84,3 +84,12 @@ Sides/rear brick, 5 upper floors + ground, fire escape on the alley (SE) face (w
 front of the NW slab (photos show a long stair, sidewalk slopes in reality); roof equipment beyond BPDA boxes.
 
 Sources: Mapillary (CC-BY-SA 4.0) ids in meta.sources / ATTRIBUTION.md; BPDA massing + 2023 ortho (PDDL); Esri (reference only).
+
+**Deliverables.** compare-massave.png (f4_1, NW slab + jog + SE slab), compare-massave-se.png (f5_1), compare-huntington.png
+(wf0_0, wing + tower NW end), compare-huntington-wing.png (wf0_1), compare-aerial.png (BPDA ortho vs game top view at
+roof scale), compare-night.png / game-night.png. Perf: 11 draw calls, 20.3k tris. Stored poses carry 1-3 m GPS error
+(f5_1 and wf0_1 game views sit ~2 m too close / right).
+
+**Neighbour issue.** Legacy OSM w181035479 (no name, est. 12 m, at 387-401 / -326..-345, between the tower's NW end and
+Huntington Ave) renders as a red-brick mansard block; all photos (wf0_0, wf1_2, f4_1) show an open plaza / Symphony
+station area and a construction site there. Not owned by any brief.

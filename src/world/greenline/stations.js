@@ -2,8 +2,9 @@
 import * as THREE from 'three';
 import { Path, sweep, strip, box, cyl, beam, yawOf, offsetPts } from './common.js';
 import { RT, RAIL } from './track.js';
+import { guardRail, picketFence } from './edges.js';
 
-export const PT = RAIL + 0.35; // platform top (low-floor LRV boarding height)
+export const PT = RAIL + 0.22; // platform top = road-side wall top (0.62 m, Mapillary 1733165185487518)
 export const SIGN_ROWS = ['Northeastern', 'Museum of Fine Arts', 'Longwood Medical Area', 'Symphony', 'Prudential', 'Ruggles', 'Massachusetts Avenue', 'Northeastern University'];
 
 /** plane geometry facing local +z showing atlas row `row` */
@@ -93,18 +94,19 @@ function buildPlatform(G, net, P, s0, s1, width, d) {
   // faces: track-side wall and outer wall
   B.add('platformEdge', wallBetween(dense, e0, (s) => 0, (s) => yFn(s) + 0.004, false));
   B.add('concrete', wallBetween(dense, e1, (s) => 0, (s) => yFn(s), true));
-  // railing along the outer edge (MBTA tubular steel), with colliders
-  const rail = offsetPts(dense, e1 + 0.08 * side);
-  const RP = new Path(rail);
-  for (let s = 0.2; s <= RP.length; s += 2.0) {
-    const a = RP.at(Math.min(s, RP.length - 0.1));
-    B.add('steelDark', box(0.06, 1.07, 0.06, a.x, yAt(Math.min(s, len)) + 0.535, a.z));
+  // road-side back edge (Mapillary 2026-11): Northeastern = curb wall + black guard rail with a black picket fence on
+  // the platform behind it (1733165185487518); MFA = ~1.05 m concrete parapet wall with a rail on top (1123071553670904)
+  const RP = new Path(offsetPts(dense, e1 - side * 0.15));
+  const yRP = (s) => yAt(Math.min(len, s * (len / RP.length)));
+  if (d.label === 'Museum of Fine Arts') {
+    const o = 1.47 + width, H = 1.05;
+    B.add('concrete', sweep(dense, [[-o + 0.28, PT], [-o + 0.28, H], [-o - 0.02, H], [-o - 0.02, 0]]));
+    guardRail(G, RP.pts, () => H, { h: 0.3 });
+  } else {
+    guardRail(G, RP.pts, yRP);
+    picketFence(G, offsetPts(dense, e1 - side * 0.6), yRP, 1.25);
   }
-  for (const h of [1.05, 0.55]) {
-    const g = sweep(rail, [[0.025, -0.025], [0.025, 0.025], [-0.025, 0.025], [-0.025, -0.025]], { yFn: (s) => yAt(s) + h, closed: true });
-    B.add('steelDark', g);
-  }
-  ctx.colliders.addPolyline(rail, 0.0, 2);
+  ctx.colliders.addPolyline(RP.pts, 0.0, 2);
   // track-side short end railings near ramps are not needed (open to crosswalk)
   // walkable surface
   const poly = offsetPts(dense, e0).concat(offsetPts(dense, e1 + 0.05 * side).reverse());

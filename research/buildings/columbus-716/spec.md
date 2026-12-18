@@ -65,12 +65,15 @@ Frieze moulding 23.15–23.35, lettering band 23.5–24.5, coping 25.0–25.15.
 | f3 / f4 / f5 court + notch | 22.1 / 11.2 / 15.7 | groups of 3 windows, no spandrels | **Not visible in any reference**: buff brick with punched windows assumed. The notch tower is cream. |
 
 Colours (sampled; photos are dark or tinted, so the ratios are kept and the absolute values are lifted to the sunlit appearance):
-- buff brick #bfae98 (shaded f0 #888782);
-- red spandrel brick #7d4135 (#645556, ratio 0.73);
-- base cast stone, pinkish brown, #8f7a6c (shaded #4b4944, about 0.6–0.85 × the brick);
+- buff brick #cbb193 (shaded f0 #888782);
+- red spandrel brick #94604f (#645556, ratio 0.73);
+- base cast stone, pinkish brown, #ad9785 (shaded #4b4944, about 0.6–0.85 × the brick);
 - window frames dark green-grey #2f3a3a;
-- glass reflects the sky #46687f (rectified #326583–#40779a);
+- glass reflects the sky #5a86a3 (rectified #326583–#40779a);
 - EIFS end walls #d3c9b4 (f2_4 #cdcebc, well exposed);
 - roof membrane #d6d6d0.
 
 Windows: steel-look frames with 1 vertical mullion and 1 transom (ground: 2 transoms). Upper windows 1.28 m (groups) / 1.45 m (pavilions) wide. Recess 0.2 m.
+
+Final module colours (tuned against the compares): brick #cbb193, spandrel #94604f, stone #ad9785, frame #2f3a3a, glass #5a86a3, lit vestibule #7c6246, EIFS #d3c9b4, roof #d6d6d0.
+Perf at the f0 pose: +10 draw calls, +31.2k tris vs the --only=ground,buildings baseline.

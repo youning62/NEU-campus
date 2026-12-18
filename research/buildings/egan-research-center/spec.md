@@ -45,7 +45,7 @@ Panels read about 2.5 x 1.25 m. Coping is a slightly darker weathered precast.
 | precast in shade (Commons 00, lower pier) | | #90918f | (renderer shades it) |
 | precast in sun (Mapillary 140248378083335) | phone cast is greenish | #e1f6e6 to #d5eadb | — |
 | coping, weathered | Commons 00 | #9d9d94 | #b9b8b0 |
-| glass, reflective blue | Commons 00 | #447090 | private atlas, gradient #96b8d2 to #3a5c7e |
+| glass, reflective blue | Commons 00 | #447090 | kit v1.8 navy1x1 / navy1x2 (reflect); entrance = black1x1 + door2 (shaded, dark) |
 | frames / mullions | Commons 00 | dark navy | #1d2733 / #1f2934 |
 | main roof (Esri) | | light grey-beige | #bdb8ad; NE tower roof dark #3b3c3e |
 

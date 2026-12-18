@@ -112,10 +112,8 @@ export async function build(ctx, S) {
       let dx = (nr.px - x) / nr.d, dz = (nr.pz - z) / nr.d;
       if (!median && nr.excess < 0.35) {
         // GPS / survey point on the carriageway: move it to the curb (+0.5 m) on the side it was mapped
-        const on = nr.d < nr.hw; const sx = on ? -dx : dx, sz = on ? -dz : dz; // direction from centre line to the point side
-        const dd = nr.hw + 0.5;
-        px = nr.px - (on ? dx : -dx) * 0 + (x - nr.px) / (nr.d || 1) * dd; pz = nr.pz + (z - nr.pz) / (nr.d || 1) * dd;
-        void sx; void sz;
+        const dd = nr.hw + 0.5; // keep the side of the centre line the point was mapped on
+        px = nr.px - dx * dd; pz = nr.pz - dz * dd;
         if (geo.roadClear(px, pz) < 0.2 || banned(px, pz, 0.3)) return false;
       }
       if (nr.excess > 12) ry = 0; else ry = Math.atan2(dx, dz);

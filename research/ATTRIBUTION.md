@@ -2359,3 +2359,107 @@
 - Wikimedia Commons "File:Boston - buildings 48.JPG" (User:Piotrus, 2008) — CC BY-SA 2.5 — https://commons.wikimedia.org/wiki/File:Boston_-_buildings_48.JPG — reference only for nec-gainsborough-33 (Huntington face of the low block)
 - Wikimedia Commons "File:NEC's Student Life and Performance Center (SLPC), 2017.jpg" (Andrew Hurlbut/New England Conservatory) — CC BY-SA 4.0 — reference only (context) for nec-gainsborough-33
 - louis-prang-row (src/world/b/fenway/louis-prang-row.js): Mapillary contributors, CC-BY-SA 4.0, images 2320198828831481, 1632866527810301, 935261423709948, 780256772630806, 1512254814102105, 1136361479140893, 1824670428843669, 1174478531803985, 461251091624929, 1667772294812756, 1420094563614617, 1454701486127861, 1041450871688481, 1870630054084997, 2119359175385155, 1292159006389997, 1737391861436766, 1022308684221127, 28862203253476476 (used as modelling references only, not embedded). BPDA 3D massing + 2023 ortho (PDDL). Esri World Imagery reference only.
+- dana-research-center: relied on Wikimedia Commons "File:Northeastern University Latinx Student Cultural Center.jpg" (Edward Orde, CC BY-SA 4.0) for the NW/SW faces and the red penthouse; Mapillary (CC-BY-SA 4.0, Mapillary contributors) 1469536591911035, 973963206756947, 1125463970258660 (reference + compare images, not embedded); BPDA 3D model BOS-SOXGL-OGXZ7-W8RWJ and 2023 orthophoto (PDDL); Esri World Imagery (reference only, roof).
+- Mapillary image 973464860063086 (2017-10-10) — https://www.mapillary.com/app/?pKey=973464860063086 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses facade 0
+- Mapillary image 215357959995815 (2017-10-10) — https://www.mapillary.com/app/?pKey=215357959995815 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses facade 1
+- Mapillary image 1137803406641253 (2017-10-03) — https://www.mapillary.com/app/?pKey=1137803406641253 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses facade 2
+- Mapillary image 1181025279025083 (2017-10-03) — https://www.mapillary.com/app/?pKey=1181025279025083 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses facade 3
+- Mapillary image 1404731608148472 (2026-11-22) — https://www.mapillary.com/app/?pKey=1404731608148472 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner facade 4
+- Mapillary image 3956073591174569 (2017-10-10) — https://www.mapillary.com/app/?pKey=3956073591174569 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses facade 0
+- Mapillary image 3034292300134476 (2017-10-03) — https://www.mapillary.com/app/?pKey=3034292300134476 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses facade 0
+- Mapillary image 929972531158925 (2017-10-05) — https://www.mapillary.com/app/?pKey=929972531158925 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses facade 0
+- Mapillary image 374788143860555 (2017-10-03) — https://www.mapillary.com/app/?pKey=374788143860555 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses facade 2
+- Mapillary image 468175494455580 (2017-10-03) — https://www.mapillary.com/app/?pKey=468175494455580 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses facade 3
+- Mapillary image 868041690415999 (2017-10-10) — https://www.mapillary.com/app/?pKey=868041690415999 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses facade 4
+- Mapillary image 2208182953435838 (2026-11-22) — https://www.mapillary.com/app/?pKey=2208182953435838 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner facade 0
+- Mapillary image 2664864263942819 (2026-11-18) — https://www.mapillary.com/app/?pKey=2664864263942819 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner facade 0
+- Mapillary image 2938977813139172 (2026-11-18) — https://www.mapillary.com/app/?pKey=2938977813139172 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner facade 0
+- Mapillary image 994694866568257 (2026-11-22) — https://www.mapillary.com/app/?pKey=994694866568257 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner facade 1
+- Mapillary image 1878802126454935 (2026-11-23) — https://www.mapillary.com/app/?pKey=1878802126454935 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner facade 1
+- Mapillary image 1195818612970061 (2026-11-18) — https://www.mapillary.com/app/?pKey=1195818612970061 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner facade 2
+- Mapillary image 1180327701615837 (2026-11-18) — https://www.mapillary.com/app/?pKey=1180327701615837 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner facade 2
+- Mapillary image 1653779189817698 (2026-11-22) — https://www.mapillary.com/app/?pKey=1653779189817698 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner facade 3
+- Mapillary image 2377230743077059 (2026-11-23) — https://www.mapillary.com/app/?pKey=2377230743077059 — CC-BY-SA 4.0, Mapillary contributors — ref for lake-hall facade 1
+- Mapillary image 316584046850629 (2021-04-29) — https://www.mapillary.com/app/?pKey=316584046850629 — CC-BY-SA 4.0, Mapillary contributors — ref for lake-hall facade 1
+- Mapillary image 469944311001597 (2017-10-03) — https://www.mapillary.com/app/?pKey=469944311001597 — CC-BY-SA 4.0, Mapillary contributors — ref for lake-hall facade 1
+- Mapillary image 2210354375768055 (2017-10-15) — https://www.mapillary.com/app/?pKey=2210354375768055 — CC-BY-SA 4.0, Mapillary contributors — ref for lake-hall facade 1
+- Mapillary image 409694703793868 (2017-10-10) — https://www.mapillary.com/app/?pKey=409694703793868 — CC-BY-SA 4.0, Mapillary contributors — ref for lake-hall facade 2
+- Mapillary image 3922831177753499 (2021-04-29) — https://www.mapillary.com/app/?pKey=3922831177753499 — CC-BY-SA 4.0, Mapillary contributors — ref for lake-hall facade 2
+- Mapillary image 282200836899729 (2017-10-03) — https://www.mapillary.com/app/?pKey=282200836899729 — CC-BY-SA 4.0, Mapillary contributors — ref for lake-hall facade 3
+- Mapillary image 1876935869178072 (2017-10-15) — https://www.mapillary.com/app/?pKey=1876935869178072 — CC-BY-SA 4.0, Mapillary contributors — ref for lake-hall facade 3
+- Mapillary image 2690974118008077 (2026-11-23) — https://www.mapillary.com/app/?pKey=2690974118008077 — CC-BY-SA 4.0, Mapillary contributors — ref for lake-hall facade 4
+- Mapillary image 1082388092239363 (2017-10-03) — https://www.mapillary.com/app/?pKey=1082388092239363 — CC-BY-SA 4.0, Mapillary contributors — ref for lake-hall facade 4
+- Mapillary image 2894638490749570 (2017-10-15) — https://www.mapillary.com/app/?pKey=2894638490749570 — CC-BY-SA 4.0, Mapillary contributors — ref for lake-hall facade 5
+- Mapillary image 1036305470756885 (2023-03-26) — https://www.mapillary.com/app/?pKey=1036305470756885 — CC-BY-SA 4.0, Mapillary contributors — ref for symphony-plaza-west-shops facade 4
+- Mapillary image 4089174207830435 (2021-05-08) — https://www.mapillary.com/app/?pKey=4089174207830435 — CC-BY-SA 4.0, Mapillary contributors — ref for symphony-plaza-west-shops facade 5
+- Mapillary image 1087204962185299 (2023-03-24) — https://www.mapillary.com/app/?pKey=1087204962185299 — CC-BY-SA 4.0, Mapillary contributors — ref for symphony-plaza-west-shops facade 6
+- Mapillary image 294349463497661 (2023-03-24) — https://www.mapillary.com/app/?pKey=294349463497661 — CC-BY-SA 4.0, Mapillary contributors — ref for symphony-plaza-west-shops facade 7
+- Mapillary image 3989669211116421 (2017-10-10) — https://www.mapillary.com/app/?pKey=3989669211116421 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses facade 0
+- Mapillary image 376111663830389 (2017-10-03) — https://www.mapillary.com/app/?pKey=376111663830389 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses facade 0
+- Mapillary image 1067951323614627 (2017-10-05) — https://www.mapillary.com/app/?pKey=1067951323614627 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses facade 0
+- Mapillary image 944486498544928 (2026-11-04) — https://www.mapillary.com/app/?pKey=944486498544928 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses facade 1
+- Mapillary image 111481290987892 (2017-10-10) — https://www.mapillary.com/app/?pKey=111481290987892 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses facade 2
+- Mapillary image 1097644544038731 (2017-10-10) — https://www.mapillary.com/app/?pKey=1097644544038731 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses facade 3
+- Mapillary image 1128421983218849 (2026-11-18) — https://www.mapillary.com/app/?pKey=1128421983218849 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner facade 0
+- Mapillary image 1041633215619288 (2026-11-18) — https://www.mapillary.com/app/?pKey=1041633215619288 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner facade 0
+- Mapillary image 1713422410404830 (2026-11-23) — https://www.mapillary.com/app/?pKey=1713422410404830 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner facade 2
+- Mapillary image 2441687329992855 (2026-11-18) — https://www.mapillary.com/app/?pKey=2441687329992855 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner facade 2
+- Mapillary image 1131137833154476 (2026-11-18) — https://www.mapillary.com/app/?pKey=1131137833154476 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner facade 2
+- Mapillary image 141200047991745 (2017-10-09) — https://www.mapillary.com/app/?pKey=141200047991745 — CC-BY-SA 4.0, Mapillary contributors — ref for gainsborough-50-58/b50 facade 1
+- Mapillary image 581708492744598 (2019-12-08) — https://www.mapillary.com/app/?pKey=581708492744598 — CC-BY-SA 4.0, Mapillary contributors — ref for gainsborough-50-58/b50 facade 1
+- Mapillary image 459507275142339 (2017-10-03) — https://www.mapillary.com/app/?pKey=459507275142339 — CC-BY-SA 4.0, Mapillary contributors — ref for gainsborough-50-58/b50 facade 2
+- Mapillary image 2854804998093716 (2017-10-03) — https://www.mapillary.com/app/?pKey=2854804998093716 — CC-BY-SA 4.0, Mapillary contributors — ref for gainsborough-50-58/b50 facade 3
+- Mapillary image 1121727412001305 (2017-10-10) — https://www.mapillary.com/app/?pKey=1121727412001305 — CC-BY-SA 4.0, Mapillary contributors — ref for gainsborough-50-58/b50 facade 3
+- Mapillary image 1976714062469128 (2017-10-10) — https://www.mapillary.com/app/?pKey=1976714062469128 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses facade 0
+- Mapillary image 1524903286245522 (2026-11-23) — https://www.mapillary.com/app/?pKey=1524903286245522 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses facade 1
+- Mapillary image 862701111255095 (2017-10-03) — https://www.mapillary.com/app/?pKey=862701111255095 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses facade 3
+- Mapillary image 1905386164148502 (2026-11-04) — https://www.mapillary.com/app/?pKey=1905386164148502 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses facade 3
+- Mapillary image 514241812936267 (2017-10-10) — https://www.mapillary.com/app/?pKey=514241812936267 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses facade 3
+- Mapillary image 1179772841397395 (2026-11-22) — https://www.mapillary.com/app/?pKey=1179772841397395 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner facade 1
+- Mapillary image 1176130454993243 (2026-11-18) — https://www.mapillary.com/app/?pKey=1176130454993243 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner facade 1
+- Mapillary image 2353990655424617 (2026-11-18) — https://www.mapillary.com/app/?pKey=2353990655424617 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner facade 1
+- Mapillary image 2208856716398641 (2026-11-22) — https://www.mapillary.com/app/?pKey=2208856716398641 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner facade 3
+- Mapillary image 1482040500575422 (2026-11-11) — https://www.mapillary.com/app/?pKey=1482040500575422 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses facade 0
+- Mapillary image 1368495288503980 (2026-10-29) — https://www.mapillary.com/app/?pKey=1368495288503980 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses facade 0
+- Mapillary image 774063806633027 (2017-10-03) — https://www.mapillary.com/app/?pKey=774063806633027 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses facade 1
+- Mapillary image 1814661806509593 (2026-11-04) — https://www.mapillary.com/app/?pKey=1814661806509593 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses facade 2
+- Mapillary image 272912031160196 (2019-12-07) — https://www.mapillary.com/app/?pKey=272912031160196 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses facade 3
+- Mapillary image 916979272426702 (2017-10-09) — https://www.mapillary.com/app/?pKey=916979272426702 — CC-BY-SA 4.0, Mapillary contributors — ref for gainsborough-50-58/b52 facade 1
+- Mapillary image 314631596704801 (2019-12-08) — https://www.mapillary.com/app/?pKey=314631596704801 — CC-BY-SA 4.0, Mapillary contributors — ref for gainsborough-50-58/b52 facade 1
+- Mapillary image 4299162383436476 (2021-04-10) — https://www.mapillary.com/app/?pKey=4299162383436476 — CC-BY-SA 4.0, Mapillary contributors — ref for gainsborough-50-58/b52 facade 2
+- Mapillary image 1117342202102619 (2019-12-08) — https://www.mapillary.com/app/?pKey=1117342202102619 — CC-BY-SA 4.0, Mapillary contributors — ref for gainsborough-50-58/b52 facade 2
+- Mapillary image 252741403308874 (2017-10-10) — https://www.mapillary.com/app/?pKey=252741403308874 — CC-BY-SA 4.0, Mapillary contributors — ref for gainsborough-50-58/b52 facade 2
+- Mapillary image 267982808345144 (2017-10-06) — https://www.mapillary.com/app/?pKey=267982808345144 — CC-BY-SA 4.0, Mapillary contributors — ref for gainsborough-50-58/b52 facade 2
+- Mapillary image 814561055829401 (2017-10-03) — https://www.mapillary.com/app/?pKey=814561055829401 — CC-BY-SA 4.0, Mapillary contributors — ref for gainsborough-50-58/b52 facade 3
+- Mapillary image 2547521928877270 (2017-10-10) — https://www.mapillary.com/app/?pKey=2547521928877270 — CC-BY-SA 4.0, Mapillary contributors — ref for gainsborough-50-58/b52 facade 3
+- Mapillary image 168686175176055 (2017-10-09) — https://www.mapillary.com/app/?pKey=168686175176055 — CC-BY-SA 4.0, Mapillary contributors — ref for gainsborough-50-58/b54 facade 0
+- Mapillary image 501305801024731 (2017-10-10) — https://www.mapillary.com/app/?pKey=501305801024731 — CC-BY-SA 4.0, Mapillary contributors — ref for gainsborough-50-58/b54 facade 1
+- Mapillary image 1184301172010461 (2017-10-10) — https://www.mapillary.com/app/?pKey=1184301172010461 — CC-BY-SA 4.0, Mapillary contributors — ref for gainsborough-50-58/b54 facade 2
+- Mapillary image 485720339218130 (2017-10-03) — https://www.mapillary.com/app/?pKey=485720339218130 — CC-BY-SA 4.0, Mapillary contributors — ref for gainsborough-50-58/b54 facade 2
+- Mapillary image 473578477052986 (2017-10-10) — https://www.mapillary.com/app/?pKey=473578477052986 — CC-BY-SA 4.0, Mapillary contributors — ref for gainsborough-50-58/b54 facade 2
+
+## streetscape/lamps-furniture
+- City of Boston, Analyze Boston (data.boston.gov), ODC PDDL: "Streetlight Locations" (via research/streets/boston_open/streetlights.json),
+  "Parking Meters", "Big Belly Locations", "Fire Hydrants" (Boston Water and Sewer Commission) -> positions baked into
+  src/world/streetscape/lamps-furniture/data.js by research/streets/lamps-furniture/gen_data.py.
+- Bluebikes GBFS station_information.json (https://gbfs.bluebikes.com/gbfs/en/station_information.json, fetched 2026-12-17):
+  station positions and capacity (dock count) only. Bluebikes data licence (Lyft Bikes and Scooters / City of Boston).
+- Northeastern University Campus Map point layers (BikeRacks_Public, BlueLightPhones, BikeRepairStations_Public,
+  BostonCompostBins; Northeastern University Planning, Real Estate, and Facilities; no open licence, "AS IS",
+  informational only): used as positional reference only; only x/z plus a rack-style / wall-mount code are baked.
+- Mapillary (CC-BY-SA 4.0, Mapillary contributors), lamp models and compare references:
+  1529475639240601, 1821012959350763, 1733165185487518, 1153052457275908 (Huntington at Northeastern station),
+  1123071553670904 (Huntington at MFA), 461054911849205 (Gainsborough), 1454880440186989 (Hemenway),
+  1478939990838726 (Leon St), 3041073179563831 (Ruggles St), 1497062898994845 (Columbus/Ruggles Bluebikes),
+  612368916824809 (Forsyth/Huntington banners) — https://www.mapillary.com/app/?pKey=<id>
+- Mapillary image 1003411683774174 (2021-04-10) — https://www.mapillary.com/app/?pKey=1003411683774174 — CC-BY-SA 4.0, Mapillary contributors — ref for gainsborough-50-58/b58 facade 0
+- Mapillary image 951016305441905 (2017-10-03) — https://www.mapillary.com/app/?pKey=951016305441905 — CC-BY-SA 4.0, Mapillary contributors — ref for gainsborough-50-58/b58 facade 0
+- Mapillary image 502097357650804 (2017-10-03) — https://www.mapillary.com/app/?pKey=502097357650804 — CC-BY-SA 4.0, Mapillary contributors — ref for gainsborough-50-58/b58 facade 1
+- Mapillary image 753921148505240 (2017-10-10) — https://www.mapillary.com/app/?pKey=753921148505240 — CC-BY-SA 4.0, Mapillary contributors — ref for gainsborough-50-58/b58 facade 1
+- Mapillary image 1839091062940006 (2017-10-09) — https://www.mapillary.com/app/?pKey=1839091062940006 — CC-BY-SA 4.0, Mapillary contributors — ref for gainsborough-50-58/b58 facade 3
+- Mapillary image 1367925148619791 (2026-11-23) — https://www.mapillary.com/app/?pKey=1367925148619791 — CC-BY-SA 4.0, Mapillary contributors — ref for forsyth-building facade 0
+- Mapillary image 303578224606344 (2017-10-10) — https://www.mapillary.com/app/?pKey=303578224606344 — CC-BY-SA 4.0, Mapillary contributors — ref for forsyth-building facade 0
+- Mapillary image 530718388293796 (2021-04-29) — https://www.mapillary.com/app/?pKey=530718388293796 — CC-BY-SA 4.0, Mapillary contributors — ref for forsyth-building facade 2
+- Mapillary image 932976497275750 (2017-10-10) — https://www.mapillary.com/app/?pKey=932976497275750 — CC-BY-SA 4.0, Mapillary contributors — ref for forsyth-building facade 3
+- Mapillary image 807208443526847 (2017-10-13) — https://www.mapillary.com/app/?pKey=807208443526847 — CC-BY-SA 4.0, Mapillary contributors — ref for forsyth-building facade 3
+- Mapillary image 638988683632380 (2017-10-03) — https://www.mapillary.com/app/?pKey=638988683632380 — CC-BY-SA 4.0, Mapillary contributors — ref for forsyth-building facade 3

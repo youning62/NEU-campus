@@ -1,0 +1,386 @@
+// roads-markings: pure 2D planning of road paint (no THREE; runs in node for testing).
+// Inputs: planGround() result (roads with per-vertex curb offsets leftAt/rightAt, crossings, sidewalk ExPolygons).
+// Output layers (ExPolygons {outer, holes} in metres [x, z]):
+//   white / yellow  - lane lines, centre lines, crosswalks, stop bars, lettering, bike symbols (road level)
+//   red             - bus/bike lane paint, Huntington crosswalk fill (road level)
+//   green           - Columbus Ave cycle track paint (sidewalk level)
+//   pads            - curb ramp aprons + tactile pads [{q: 4 corners, kind: 'apron'|'pad'}] (sidewalk level)
+// Sources: BPDA 2023 ortho (straightened strips), BPDA groundplan Pave_Mrk_*, Mapillary 2026-11 panos (see notes.md).
+import { opEx, toPath, orient, union, diff, ribbonPoly, dashes, segQuad, orientedRect, BoxGrid, pathsBBox, disc } from '../geom2d.js';
+import { varOffsetLine } from '../plan.js';
+
+const dist2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const P = (q) => orient(toPath(q), true);
+
+// ---------------------------------------------------------------- stroke font (unit box: x 0..1 across, y 0..1 along)
+const GLYPH = {
+  B: [[0, 0, 0, 1], [0, 1, 0.7, 1], [0.7, 1, 0.9, 0.85], [0.9, 0.85, 0.9, 0.65], [0.9, 0.65, 0.7, 0.5], [0, 0.5, 0.75, 0.5], [0.75, 0.5, 1, 0.35], [1, 0.35, 1, 0.15], [1, 0.15, 0.8, 0], [0.8, 0, 0, 0]],
+  U: [[0, 1, 0, 0.15], [0, 0.15, 0.2, 0], [0.2, 0, 0.8, 0], [0.8, 0, 1, 0.15], [1, 0.15, 1, 1]],
+  S: [[1, 0.9, 0.85, 1], [0.85, 1, 0.15, 1], [0.15, 1, 0, 0.85], [0, 0.85, 0, 0.65], [0, 0.65, 0.15, 0.5], [0.15, 0.5, 0.85, 0.5], [0.85, 0.5, 1, 0.35], [1, 0.35, 1, 0.15], [1, 0.15, 0.85, 0], [0.85, 0, 0.15, 0], [0.15, 0, 0, 0.1]],
+  O: [[0.15, 0, 0.85, 0], [0.85, 0, 1, 0.15], [1, 0.15, 1, 0.85], [1, 0.85, 0.85, 1], [0.85, 1, 0.15, 1], [0.15, 1, 0, 0.85], [0, 0.85, 0, 0.15], [0, 0.15, 0.15, 0]],
+  N: [[0, 0, 0, 1], [0, 1, 1, 0], [1, 0, 1, 1]],
+  L: [[0, 1, 0, 0], [0, 0, 1, 0]],
+  Y: [[0, 1, 0.5, 0.5], [1, 1, 0.5, 0.5], [0.5, 0.5, 0.5, 0]],
+  I: [[0.5, 0, 0.5, 1]],
+  K: [[0, 0, 0, 1], [1, 1, 0, 0.45], [0.3, 0.6, 1, 0]],
+  E: [[1, 1, 0, 1], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0.5, 0.75, 0.5]],
+};
+
+/** frame along a polyline: point + unit tangent at distance s */
+function frameAt(pl, s) {
+  let acc = 0;
+  for (let k = 1; k < pl.length; k++) {
+    const a = pl[k - 1], b = pl[k], L = dist2(a, b);
+    if (L < 1e-6) continue;
+    if (acc + L >= s || k === pl.length - 1) {
+      const t = Math.min(1, Math.max(0, (s - acc) / L));
+      return { p: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], u: [(b[0] - a[0]) / L, (b[1] - a[1]) / L] };
+    }
+    acc += L;
+  }
+  return null;
+}
+const plLen = (pl) => pl.reduce((s, p, k) => (k ? s + dist2(p, pl[k - 1]) : 0), 0);
+
+/** local -> world: origin p, forward f (travel direction), right r = (-f.z, f.x) */
+const L2W = (p, f) => (x, y) => [p[0] + -f[1] * x + f[0] * y, p[1] + f[0] * x + f[1] * y];
+
+/** word(s) painted in a lane: lines[] read in travel direction (first line farthest), letter height h along road */
+function lettering(out, p, f, lines, h = 2.4, w = 0.75, st = 0.16) {
+  const W = L2W(p, f), gap = 0.25, lineGap = 1.4;
+  lines.forEach((txt, li) => {
+    const y0 = (lines.length - 1 - li) * (h + lineGap) - ((lines.length - 1) * (h + lineGap)) / 2 - h / 2;
+    const tw = txt.length * w + (txt.length - 1) * gap;
+    [...txt].forEach((ch, ci) => {
+      const x0 = -tw / 2 + ci * (w + gap);
+      for (const [ax, ay, bx, by] of GLYPH[ch] || []) out.push(segQuad(W(x0 + ax * w, y0 + ay * h), W(x0 + bx * w, y0 + by * h), st));
+    });
+  });
+}
+
+/** bicycle symbol (MUTCD-ish, 1.8 m long) */
+function bike(out, p, f) {
+  const W = L2W(p, f), R = 0.36, st = 0.09;
+  for (const cy of [-0.6, 0.6]) {
+    const c = [];
+    for (let k = 0; k <= 16; k++) c.push(W(Math.cos(k / 16 * Math.PI * 2) * R, cy + Math.sin(k / 16 * Math.PI * 2) * R));
+    for (let k = 1; k < c.length; k++) out.push(segQuad(c[k - 1], c[k], st));
+  }
+  const seg = (a, b) => out.push(segQuad(W(...a), W(...b), st));
+  // frame: rear hub -> pedals -> seat tube, top tube, down tube, fork, bars, saddle
+  seg([0, -0.6], [0, -0.05]); seg([0, -0.05], [-0.08, 0.35]); seg([-0.08, 0.35], [0, 0.6]);
+  seg([0, -0.05], [0.0, -0.25]); seg([0, -0.25], [-0.06, 0.32]);
+  seg([-0.2, 0.42], [0.16, 0.42]); seg([-0.14, -0.3], [0.14, -0.3]);
+}
+
+/** straight arrow (travel direction), 4.5 m */
+function arrow(out, p, f) {
+  const W = L2W(p, f);
+  out.push(segQuad(W(0, -2.2), W(0, 1.0), 0.18));
+  out.push([W(-0.45, 1.0), W(0.45, 1.0), W(0, 2.3)]);
+}
+
+// ---------------------------------------------------------------- Huntington Ave profile (BPDA 2023 ortho strips)
+// zones by x: station (Northeastern stop, no parking: bus/bike lane 0-4.9 m from curb), mfa (x < -330: dashed red
+// blocks), else parking lane 0-2.5 m + bus/bike lane 2.5-6.0 m with red blocks.
+const huntZone = (x) => (x < -330 ? 'mfa' : x > -75 && x < 57 ? 'station' : x > 225 ? 'east' : 'park');
+
+export function planMarkings(data, plan) {
+  const roads = plan.roads;
+  const out = { white: [], yellow: [], red: [], green: [], pads: [] };
+  const crossZones = [];
+    const hits = [];
+  const crossByRoad = new Map();
+
+  // sidewalk index (for ramp placement)
+  const swGrid = new BoxGrid(60);
+  for (const ex of [...plan.sidewalk, ...(plan.sidewalkConc || [])]) {
+    let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+    for (const [x, z] of ex.outer) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
+    swGrid.add({ minX: x0, minZ: z0, maxX: x1, maxZ: z1 }, ex);
+  }
+  const inRing = (pt, r) => {
+    let c = false;
+    for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+      if ((r[i][1] > pt[1]) !== (r[j][1] > pt[1]) && pt[0] < (r[j][0] - r[i][0]) * (pt[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c;
+    }
+    return c;
+  };
+  const onSidewalk = (pt) => {
+    for (const ex of swGrid.query(pt[0], pt[1], pt[0], pt[1])) if (inRing(pt, ex.outer) && !ex.holes.some((h) => inRing(pt, h))) return true;
+    return false;
+  };
+
+  // ---------------------------------------------------------------- crosswalks, stop bars, curb ramps
+  const segInter = (a, b, c, d) => {
+    const r1x = b[0] - a[0], r1z = b[1] - a[1], r2x = d[0] - c[0], r2z = d[1] - c[1];
+    const den = r1x * r2z - r1z * r2x;
+    if (Math.abs(den) < 1e-9) return null;
+    const t = ((c[0] - a[0]) * r2z - (c[1] - a[1]) * r2x) / den;
+    const u = ((c[0] - a[0]) * r1z - (c[1] - a[1]) * r1x) / den;
+    if (t < 0 || t > 1 || u < 0 || u > 1) return null;
+    return { t, u, p: [a[0] + r1x * t, a[1] + r1z * t] };
+  };
+  // road segment grid on the (possibly densified) road polylines
+  const segIdx = new BoxGrid(40);
+  roads.forEach((rd, i) => {
+    for (let k = 1; k < rd.pts.length; k++) {
+      const a = rd.pts[k - 1], b = rd.pts[k];
+      segIdx.add({ minX: Math.min(a[0], b[0]), minZ: Math.min(a[1], b[1]), maxX: Math.max(a[0], b[0]), maxZ: Math.max(a[1], b[1]) }, { i, k });
+    }
+  });
+  for (const cr of plan.crossings || []) {
+    for (let k = 1; k < cr.p.length; k++) {
+      const a = cr.p[k - 1], b = cr.p[k];
+      const cand = segIdx.query(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]));
+      for (const { i, k: sk } of cand) {
+        const rd = roads[i];
+        if ((rd.t === 'service' && rd.W < 6) || rd.t === 'living_street') continue;
+        const h = segInter(a, b, rd.pts[sk - 1], rd.pts[sk]);
+        if (!h) continue;
+        const list = crossByRoad.get(i) || [];
+        if (list.some((q) => dist2(q, h.p) < 5)) continue;
+        list.push(h.p); crossByRoad.set(i, list);
+        hits.push({ rd, i, k: sk, p: h.p, cd: [(b[0] - a[0]) / dist2(a, b), (b[1] - a[1]) / dist2(a, b)] });
+      }
+    }
+  }
+  const perRoad = new Map(); // road index -> {W:[],Y:[],R:[]} raw quads, clipped to its own ribbon later
+  const bucket = (i) => { let b = perRoad.get(i); if (!b) perRoad.set(i, (b = { W: [], Y: [], R: [], X: [], C: [], RC: [] })); return b; };
+  for (const h of hits) {
+    const { rd, p: [cx, cz] } = h;
+    const a = rd.pts[h.k - 1], b = rd.pts[h.k];
+    const L = dist2(a, b), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, rx = -uz, rz = ux;
+    const left = Math.max(rd.leftAt[h.k - 1], rd.leftAt[h.k]), right = Math.max(rd.rightAt[h.k - 1], rd.rightAt[h.k]);
+    const hunt = rd.name === 'Huntington Avenue';
+    const major = rd.major || rd.cw >= 10;
+    const style = hunt ? 'hunt' : major ? 'ladder' : 'continental';
+    const CW = hunt ? 4.0 : major ? 3.6 : 3.0;
+    const B = bucket(h.i);
+    const lo = -left - 0.3, hi = right + 0.3;
+    if (style === 'hunt') {
+      // red stamped crosswalk between two white edge lines (ortho: Forsyth/Opera Pl, Gainsborough)
+      for (const s of [-1, 1]) {
+        const ox = cx + ux * s * (CW / 2 - 0.15), oz = cz + uz * s * (CW / 2 - 0.15);
+        B.C.push(segQuad([ox + rx * lo, oz + rz * lo], [ox + rx * hi, oz + rz * hi], 0.3));
+      }
+      B.RC.push(orientedRect(cx + rx * (lo + hi) / 2, cz + rz * (lo + hi) / 2, ux, uz, CW / 2 - 0.32, (hi - lo) / 2));
+    } else {
+      for (let o = lo + 0.3; o < hi; o += 1.2) B.C.push(orientedRect(cx + rx * o, cz + rz * o, ux, uz, CW / 2 - (style === 'ladder' ? 0.35 : 0), 0.3));
+      if (style === 'ladder') for (const s of [-1, 1]) {
+        const ox = cx + ux * s * (CW / 2 - 0.15), oz = cz + uz * s * (CW / 2 - 0.15);
+        B.C.push(segQuad([ox + rx * lo, oz + rz * lo], [ox + rx * hi, oz + rz * hi], 0.3));
+      }
+    }
+    // stop bars
+    const stopD = CW / 2 + 1.2;
+    const span = (dsn) => {
+      if (rd.dual) return rd.dual.side > 0 ? [-left, Math.min(right, -left + rd.cw)] : [Math.max(-left, right - rd.cw), right];
+      if (rd.oneway) return [-left, right];
+      const c0 = (right - left) / 2;
+      return dsn > 0 ? [c0, right] : [-left, c0];
+    };
+    if (rd.t !== 'service') for (const dsn of rd.oneway ? [rd.rev ? -1 : 1] : [1, -1]) {
+      const [o0, o1] = span(dsn);
+      const bx = cx - ux * dsn * stopD, bz = cz - uz * dsn * stopD;
+      B.C.push(segQuad([bx + rx * (o0 + 0.3), bz + rz * (o0 + 0.3)], [bx + rx * (o1 - 0.3), bz + rz * (o1 - 0.3)], 0.45));
+    }
+    crossZones.push({ paths: [P(orientedRect(cx, cz, ux, uz, stopD + 0.8, Math.max(left, right) + 2))] });
+    // curb ramps: where the crossing meets each curb (outer sides only on dual carriageways)
+    const cdr = h.cd[0] * rx + h.cd[1] * rz;
+    if (Math.abs(cdr) < 0.3) continue;
+    for (const side of [-1, 1]) {
+      if (rd.dual && side === (rd.dual.side > 0 ? 1 : -1)) continue; // reservation side
+      const off = side > 0 ? right : -left;
+      const t = off / cdr;
+      const ex = cx + h.cd[0] * t, ez = cz + h.cd[1] * t; // curb point on the crossing line
+      const nx = rx * side, nz = rz * side; // outward (toward sidewalk)
+      const probe = [ex + nx * 1.2, ez + nz * 1.2];
+      if (!onSidewalk(probe)) continue;
+      const hw = Math.min(CW / 2, 1.5);
+      const ctr = (d0, d1) => [ex + nx * (d0 + d1) / 2, ez + nz * (d0 + d1) / 2];
+      const rect = (d0, d1, w) => { const [qx, qz] = ctr(d0, d1); return orientedRect(qx, qz, ux, uz, w, (d1 - d0) / 2); };
+      out.pads.push({ q: rect(0.22, 1.9, hw + 0.45), kind: 'apron' });
+      out.pads.push({ q: rect(0.25, 0.86, hw), kind: 'pad', red: hunt });
+    }
+  }
+  const zoneGrid = new BoxGrid(100);
+  for (const z of crossZones) zoneGrid.add(pathsBBox(z.paths), z);
+
+  // ---------------------------------------------------------------- lane lines per road
+  roads.forEach((rd, i) => {
+    if (rd.t === 'service' || rd.t === 'living_street' || rd.cw < 6) return;
+    const len = plLen(rd.pts);
+    if (len < 8) return;
+    const B = bucket(i);
+    const n = rd.pts.length;
+    const line = (offs, w, list, dash = null, keep = null) => {
+      const pl = varOffsetLine(rd.pts, Array.isArray(offs) ? offs : rd.pts.map(() => offs));
+      const pieces = dash ? dashes(pl, dash[0], dash[1], dash[2] || 0) : dashes(pl, 4, 1e-4);
+      for (const [p0, p1] of pieces) {
+        if (keep && !keep([(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2])) continue;
+        list.push(segQuad(p0, p1, w));
+      }
+      return pl;
+    };
+    const residential = rd.t === 'residential' || rd.t === 'unclassified';
+    if (rd.name === 'Huntington Avenue' && rd.dual) {
+      const s = rd.dual.side > 0 ? -1 : 1; // outer curb side (right positive)
+      const curb = s > 0 ? rd.rightAt : rd.leftAt.map((v) => v);
+      const at = (d) => curb.map((c) => s * (c - d));
+      const zn = (p) => huntZone(p[0]);
+      // travel direction for symbols: right-hand traffic -> outer lane on the right of travel
+      const fdir = s > 0 ? 1 : -1;
+      line(at(2.5), 0.12, B.W, null, (p) => ['park', 'mfa'].includes(zn(p)));
+      line(at(6.0), 0.12, B.W, [3, 3], (p) => ['park', 'mfa'].includes(zn(p)));
+      line(at(4.9), 0.15, B.W, null, (p) => zn(p) === 'station');
+      if (rd.cw > 11) line(at(6.0 + 3.4), 0.12, B.W, [3, 9], (p) => zn(p) === 'east');
+      // red paint + lettering + bike symbols along the bus/bike lane
+      const mid = (z) => (z === 'station' ? [0.3, 4.6] : [2.65, 5.85]);
+      const ctrPl = (d) => varOffsetLine(rd.pts, at(d));
+      const plS = ctrPl(2.45), plP = ctrPl(4.25);
+      for (let sAl = 18; sAl < len - 18; sAl += 2) {
+        const fr = frameAt(rd.pts, sAl); const z = zn(fr.p);
+        if (z === 'east') continue;
+        const [d0, d1] = mid(z);
+        const pl = z === 'station' ? plS : plP;
+        const blockLen = z === 'mfa' ? 6 : 14, period = z === 'mfa' ? 12 : 80;
+        const ph = ((sAl % period) + period) % period;
+        if (ph >= 2) continue; // one decision per 2 m step at block starts
+        const a0 = frameAt(pl, sAl), a1 = frameAt(pl, Math.min(len - 1, sAl + blockLen));
+        if (!a0 || !a1) continue;
+        const f = [a1.p[0] - a0.p[0], a1.p[1] - a0.p[1]], fl = Math.hypot(f[0], f[1]); if (fl < 1) continue;
+        const fu = [f[0] / fl, f[1] / fl];
+        const c = [(a0.p[0] + a1.p[0]) / 2, (a0.p[1] + a1.p[1]) / 2];
+        B.R.push(orientedRect(c[0], c[1], fu[0], fu[1], fl / 2, (d1 - d0) / 2));
+        const tf = [fu[0] * fdir, fu[1] * fdir];
+        if (z !== 'mfa') {
+          lettering(B.X, c, tf, z === 'station' ? ['BIKE', 'ONLY'] : ['BUS', 'ONLY'], 2.0, 0.7, 0.15);
+          const bfr = frameAt(pl, sAl + period / 2);
+          if (bfr && zn(bfr.p) === z) bike(B.X, bfr.p, [bfr.u[0] * fdir, bfr.u[1] * fdir]);
+        }
+      }
+    } else if (rd.dual) {
+      const s = rd.dual.side; const outer = rd.cwOuter, cw = rd.cw;
+      const innerEdge = s > 0 ? -outer + cw : outer - cw;
+      const outerEdge = s > 0 ? -outer : outer;
+      const toward = s > 0 ? 1 : -1;
+      line(innerEdge - toward * 0.35, 0.12, B.Y);
+      const park = cw >= 9.5 ? 2.4 : 0;
+      const usable = cw - park - 0.5;
+      const lanes = Math.max(1, Math.floor(usable / 3.1));
+      const lw = usable / lanes;
+      const start = innerEdge - toward * 0.5;
+      for (let k = 1; k < lanes; k++) line(start - toward * k * lw, 0.12, B.W, [3, 9]);
+      if (park) line(outerEdge + toward * park, 0.12, B.W);
+    } else if (!rd.oneway) {
+      const c0 = (rd.right - rd.left) / 2;
+      const cw = rd.cw;
+      const forsyth = rd.name === 'Forsyth Street' && rd.pts.every((p) => p[1] > 15);
+      if (forsyth) {
+        // rebuilt Forsyth St (Mapillary 1148047130948716): double yellow, white bike-lane lines 1.6 m off each curb
+        line(c0 - 0.15, 0.11, B.Y); line(c0 + 0.15, 0.11, B.Y);
+        line(rd.right - 1.6, 0.13, B.W); line(-rd.left + 1.6, 0.13, B.W);
+        for (const sd of [1, -1]) {
+          const pl = varOffsetLine(rd.pts, rd.pts.map(() => (sd > 0 ? rd.right - 0.8 : -rd.left + 0.8)));
+          for (let sAl = 15; sAl < len - 15; sAl += 45) { const fr = frameAt(pl, sAl); if (fr) bike(B.X, fr.p, [fr.u[0] * sd, fr.u[1] * sd]); }
+        }
+      } else if (!(residential && cw < 10.5)) {
+        line(c0 - 0.15, 0.11, B.Y); line(c0 + 0.15, 0.11, B.Y);
+        const park = cw >= 13 ? 2.4 : 0;
+        const half = cw / 2 - park;
+        const lanes = Math.max(1, Math.floor(half / 3.1));
+        const lw = half / lanes;
+        for (const sgn of [-1, 1]) {
+          for (let k = 1; k < lanes; k++) line(c0 + sgn * k * lw, 0.12, B.W, [3, 9]);
+          if (park && rd.major) line(c0 + sgn * half, 0.12, B.W);
+        }
+      }
+    } else {
+      const cw = rd.cw;
+      if (cw >= 6.5 && !(residential && cw < 9)) {
+        const park = cw >= 11 ? 4.8 : cw >= 8.5 ? 2.4 : 0;
+        const usable = cw - park;
+        const lanes = Math.max(1, Math.floor(usable / 3.1));
+        const lw = usable / lanes;
+        const start = -rd.left + (park >= 4.8 ? 2.4 : 0);
+        for (let k = 1; k < lanes; k++) line(start + k * lw, 0.12, B.W, [3, 9]);
+        if (park && rd.major) {
+          if (park >= 4.8) line(-rd.left + 2.4, 0.12, B.W);
+          line(rd.right - 2.4, 0.12, B.W);
+        }
+      }
+    }
+    // Columbus Ave by ISEC / EXP: green two-way cycle track on the NW sidewalk (2023 ortho)
+    if (rd.name === 'Columbus Avenue' && rd.pts.every((p) => p[0] > 40 && p[0] < 210 && p[1] > 300 && p[1] < 440)) {
+      const a = rd.pts[0], b = rd.pts[n - 1];
+      const rx = -(b[1] - a[1]), rz = b[0] - a[0];
+      const side = rx * -1 + rz * -1 > 0 ? 1 : -1; // side whose normal points NW
+      const o0 = side > 0 ? rd.right + 0.7 : -rd.left - 0.7, o1 = side > 0 ? rd.right + 2.7 : -rd.left - 2.7;
+      out.green.push(...opEx('inter', [P(varRibbonSide(rd.pts, o0, o1))], swPaths(rd.bb)).ex);
+    }
+  });
+  function varRibbonSide(pts, o0, o1) {
+    const A = varOffsetLine(pts, pts.map(() => o0)), Bq = varOffsetLine(pts, pts.map(() => o1));
+    return A.concat(Bq.reverse());
+  }
+  function swPaths(bb) {
+    const r = [];
+    for (const ex of swGrid.query(bb.minX - 5, bb.minZ - 5, bb.maxX + 5, bb.maxZ + 5)) { r.push(P(ex.outer)); for (const h of ex.holes) r.push(orient(toPath(h), false)); }
+    return r;
+  }
+
+  // Speare Place mouth (north lead, compare-speare-place-entry.png): yellow hatched no-parking box on the asphalt,
+  // north side of the road end at (-87.2,-106.6)
+  {
+    const rd = roads.find((r) => r.name === 'Speare Place' && r.pts.some((p) => dist2(p, [-87.2, -106.6]) < 1));
+    if (rd) {
+      const n = rd.pts.length, endAtLast = dist2(rd.pts[n - 1], [-87.2, -106.6]) < 1;
+      const a = endAtLast ? rd.pts[n - 2] : rd.pts[1], e = endAtLast ? rd.pts[n - 1] : rd.pts[0];
+      const L = dist2(a, e), ux = (e[0] - a[0]) / L, uz = (e[1] - a[1]) / L; // toward the mouth
+      const nx = uz, nz = -ux; // left of travel toward the mouth = north side here
+      const side = endAtLast ? rd.leftAt[n - 1] : rd.rightAt[0];
+      const Q = (s, o) => [e[0] - ux * s + nx * o, e[1] - uz * s + nz * o];
+      const s0 = 1.5, s1 = 7.5, o0 = side - 2.6, o1 = side - 0.35;
+      const B = bucket(roads.indexOf(rd));
+      const box = [Q(s0, o0), Q(s1, o0), Q(s1, o1), Q(s0, o1)];
+      for (let k = 0; k < 4; k++) B.Y.push(segQuad(box[k], box[(k + 1) % 4], 0.12));
+      const hatch = [];
+      for (let s = s0 - 3; s < s1; s += 1.0) hatch.push(segQuad(Q(s, o0), Q(s + 2.2, o1), 0.12));
+      B.Y.push(...opEx('inter', hatch.map(P), [P(box)]).ex.map((x) => x.outer));
+    }
+  }
+
+  // ---------------------------------------------------------------- clip per road: own ribbon minus crossing roads / zones
+  for (const [i, Bk] of perRoad) {
+    const rd = roads[i];
+    const bb = rd.bb;
+    const mask = [];
+    for (const o of roads) {
+      if (o === rd || !o.bb) continue;
+      if (o.bb.maxX < bb.minX || o.bb.minX > bb.maxX || o.bb.maxZ < bb.minZ || o.bb.minZ > bb.maxZ) continue;
+      if (o.name && rd.name && o.name === rd.name) continue;
+      if (o.t === 'service' && o.W < 7) continue;
+      if (!o.name || !rd.name) {
+        const ends = [rd.pts[0], rd.pts[rd.pts.length - 1]], oends = [o.pts[0], o.pts[o.pts.length - 1]];
+        if (o.t === rd.t && ends.some((e) => oends.some((f) => dist2(e, f) < 0.2))) continue;
+      }
+      mask.push(P(ribbonPoly(o.pts, o.left + 1.2, o.right + 1.2, o.capS, o.capE)));
+    }
+    const zmask = mask.slice();
+    for (const z of zoneGrid.query(bb.minX, bb.minZ, bb.maxX, bb.maxZ)) zmask.push(...z.paths);
+    // lane paint (W/Y/X) avoids crossing roads and crosswalk zones; crosswalk pieces only clip to the own ribbon
+    const own = rd.paths;
+    const split = (list) => list.map(P);
+    if (Bk.W.length || Bk.X.length) {
+      if (Bk.W.length) out.white.push(...opEx('inter', diff(union(split(Bk.W)), zmask), own).ex);
+      if (Bk.X.length) out.white.push(...opEx('inter', diff(union(split(Bk.X)), mask), own).ex);
+    }
+    if (Bk.Y.length) out.yellow.push(...opEx('inter', diff(union(split(Bk.Y)), rd.name === 'Speare Place' ? [] : zmask), own).ex);
+    if (Bk.R.length) out.red.push(...opEx('inter', diff(union(split(Bk.R)), zmask), own).ex);
+    if (Bk.C.length) out.white.push(...opEx('inter', union(split(Bk.C)), own).ex);
+    if (Bk.RC.length) out.red.push(...opEx('inter', union(split(Bk.RC)), own).ex);
+  }
+  out.stats = { crossings: hits.length, pads: out.pads.length };
+  return out;
+}

@@ -85,6 +85,24 @@ function winAtlas(seed) {
   return { map: canvasTexture(512, 512, draw(false)), emissive: canvasTexture(256, 256, draw(true)) };
 }
 
+/** Piano-wing glazing: low-iron green-grey glass, 1.5 m modules x 2 lights per 4.2 m floor, silver mullions */
+function glassTex(seed) {
+  const r = rng(seed);
+  const cells = []; for (let i = 0; i < 8; i++) cells.push({ f: 0.9 + r() * 0.2, lit: r() < 0.8, k: 0.8 + r() * 0.2 });
+  const draw = (night) => (g, w, h) => {
+    const cw = w / 4, ch = h / 2;
+    g.fillStyle = night ? '#000' : '#a9b2b0'; g.fillRect(0, 0, w, h);
+    for (let j = 0; j < 2; j++) for (let i = 0; i < 4; i++) {
+      const c = cells[j * 4 + i];
+      if (night) g.fillStyle = c.lit ? `rgb(${(246 * c.k) | 0},${(222 * c.k) | 0},${(176 * c.k) | 0})` : '#06080a';
+      else { const gr = g.createLinearGradient(i * cw, j * ch, i * cw + cw * 0.6, (j + 1) * ch); gr.addColorStop(0, `rgb(${(178 * c.f) | 0},${(200 * c.f) | 0},${(198 * c.f) | 0})`); gr.addColorStop(1, `rgb(${(104 * c.f) | 0},${(128 * c.f) | 0},${(128 * c.f) | 0})`); g.fillStyle = gr; }
+      g.fillRect(i * cw + 3, j * ch + (j ? 2 : 6), cw - 6, ch - (j ? 4 : 8));
+    }
+  };
+  const o = { repeat: [1 / 6, 1 / 4.2] };
+  return { map: canvasTexture(256, 256, draw(false), o), emissive: canvasTexture(128, 128, draw(true), o) };
+}
+
 export function gardnerMaterials(K) {
   const std = (o) => new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0, ...o });
   K.addMaterial('gBrick', std({ map: brickTex([178, 154, 132], [192, 180, 164], 3101) }));
@@ -94,5 +112,7 @@ export function gardnerMaterials(K) {
   K.addMaterial('gCopper', std({ map: copperTex(3103), roughness: 0.6, metalness: 0 }));
   const wa = winAtlas(3104);
   K.addMaterial('gWin', std({ map: wa.map, emissive: 0xffffff, emissiveMap: wa.emissive, emissiveIntensity: 0, roughness: 0.15, metalness: 0.3 }), { night: 0.9, shadow: false });
+  const gg = glassTex(3106);
+  K.addMaterial('gGlass', std({ map: gg.map, emissive: 0xffffff, emissiveMap: gg.emissive, emissiveIntensity: 0, roughness: 0.15, metalness: 0 }), { night: 0.75, shadow: false });
   K.addMaterial('gFin', new THREE.MeshStandardMaterial({ color: 0xd6ebe6, transparent: true, opacity: 0.55, roughness: 0.05, metalness: 0.2, depthWrite: false, side: THREE.DoubleSide }), { shadow: false });
 }

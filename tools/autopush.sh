@@ -13,7 +13,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01QRF6J7Nj8dxZ9zBesppS9c"
   fi
   for i in 1 2 3 4; do
-    git pull -q --rebase -X theirs origin main && git push -q origin main && break
+    git pull -q --rebase --autostash origin main && git push -q origin main && break
     sleep $((i*10))
   done
 done

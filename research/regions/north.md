@@ -19,7 +19,7 @@ Dispatch: main lead spawns agents from briefs (one at a time per region); north 
 | 6 | `331-huntington` | building | 331 Huntington Ave | 亨廷顿大道331号 | w88160449 | BOS-0E3V2-DPLAX-2TIH0 | ACCEPTED r2 (7 calls, 14.9k tris) |
 | 7 | `327-huntington` | building | 327 Huntington Ave | 亨廷顿大道327号 | w88160453 | BOS-0E3V2-DPLAX-2TIH0 | ACCEPTED r2 (7 calls, 19.3k tris) |
 | 8 | `319-huntington` | building | 319 Huntington Ave | 亨廷顿大道319号 | w88160451 | BOS-0E3V2-DPLAX-2TIH0 | ACCEPTED (r1, 8 calls / 21.4k tris) |
-| 9 | `313-315-huntington` | building | 313–315 Huntington Ave | 亨廷顿大道313-315号 | w181033007 | BOS-0E3V2-DPLAX-2TIH0 | fix r2 (drop BOWS[2], court back to OSM) |
+| 9 | `313-315-huntington` | building | 313–315 Huntington Ave | 亨廷顿大道313-315号 | w181033007 | BOS-0E3V2-DPLAX-2TIH0 | ACCEPTED (r2, 6 calls / 10.1k tris) |
 | 10 | `309-311-huntington` | building | 309A–311 Huntington Ave | 亨廷顿大道309-311号 | w181033006 | BOS-0E3V2-DPLAX-2TIH0 | ACCEPTED (r1, 7 calls / 9.0k tris) |
 | 11 | `303-307-huntington` | building | 303–307 Huntington Ave | 亨廷顿大道303-307号 | w88160452 | BOS-0E3V2-DPLAX-2TIH0 | ACCEPTED (r1, 7 calls / 11.6k tris) |
 | 12 | `huntington-gainsborough-corner` | building | Huntington Ave / Gainsborough St corner block | 亨廷顿大道与盖恩斯伯勒街转角楼 | w244539337, w88160866, w244539327, w244539311, w244539333, w244539302, w244539334 | BOS-AJWK7-9H35Q-PV3CY | ACCEPTED (r1, 5 calls / 11.1k tris) |
@@ -63,6 +63,7 @@ Dispatch: main lead spawns agents from briefs (one at a time per region); north 
 ## Review log
 - 327-huntington r2: ACCEPTED. Row standards appended to 319/313-315/309-311/303-307 briefs (cornice profile, gravel wells, shared-court ownership).
 - stetson-west r2: ACCEPTED.
+- 313-315-huntington r2 (6 calls, 10.1k tris): ACCEPTED. BOWS[2] dropped; court at exact OSM vertices (mouth u 8.14–12.26); 313 bow u 12.41–16.21 with flat middle into 311 (heads 16.4); 315 bow widened to u 0.35–7.75; shop strip unchanged. f0/f4 match.
 - speare-stetson-quad r1 (8 calls, 37.3k tris): ACCEPTED. Compass rose paved over by 2026, so plain asphalt (no inlay). Drive joins stetson-east exactly. E wall moved 1–2 m to clear the Speare stair. Routed to streetscape: trim the legacy ground brick wedge at (-89.3,-110.5) and add yellow hatch markings at the Speare Place mouth.
 - huntington-gainsborough-corner r1 (5 calls, 11.1k tris): ACCEPTED. One Victorian Gothic block, turret at the W end, 3 gable pavilions plus dormers; eave 13.5 / ridge 17.3 from photos (blend aligns; BPDA ~15 is mid-mansard). Tenant coordinates in spec.md go to sb-gainsborough-corner / sb-303-315.
 - 309-311-huntington r1 (7 calls, 9.0k tris): ACCEPTED. Rulings: (1) 313-315 reopened. Twin = 313 (W bow + flat) + 311 (E bow); drop 313-315 BOWS[2], court back to the OSM position, shop strip unchanged. (2) EXT stays 2.0 m on both (BPDA + ortho; the 1 m street impression comes from the 1.0 m bows).

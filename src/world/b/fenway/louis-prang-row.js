@@ -104,7 +104,7 @@ const PARTY = 26.6;
 const houseAt = (u) => (u < 6.85 ? 'H1' : u < 13.7 ? 'H2' : u < 20.05 ? 'H3' : u < PARTY ? 'H4' : 'H5');
 const DOORS_LP = [
   { u: 5.65, h: 'H1', sign: 0 }, { u: 8.05, h: 'H2', sign: 0 }, { u: 15.0, h: 'H3', sign: 0 },
-  { u: 25.3, h: 'H4', sign: 1 }, { u: 27.95, h: 'H5', sign: 2 },
+  { u: 25.8, h: 'H4', sign: 1 }, { u: 28.45, h: 'H5', sign: 2 },
 ];
 
 // ------------------------------------------------------------------ Vancouver row layout (u from the south)
@@ -160,6 +160,22 @@ export async function build(ctx) {
     for (let k = 0; k < n; k++) {
       const a = a0 + ((a1 - a0) * (k + 0.5)) / n, u = uc - Math.cos(a) * r, y = yc + Math.sin(a) * r;
       kit.fbox(F, b, u - sz / 2, u + sz / 2, y - sz / 2, y + sz / 2, 0, dep, 'nlrud');
+    }
+  };
+  /** continuous arch ring (annulus r0..r1, semicircle centred uc,yc), face at w=dep + intrados soffit */
+  const archBand = (F, b, uc, r0, r1, yc, dep, segs = 12) => {
+    const N = [F.n[0], 0, F.n[1]];
+    for (let k = 0; k < segs; k++) {
+      const a0 = Math.PI * (k / segs), a1 = Math.PI * ((k + 1) / segs);
+      const p = (a, r, w) => F.L(uc - Math.cos(a) * r, yc + Math.sin(a) * r, w);
+      b.tri(p(a0, r0, dep), p(a1, r0, dep), p(a1, r1, dep), N, [0, 0], [1, 0], [1, 1]);
+      b.tri(p(a0, r0, dep), p(a1, r1, dep), p(a0, r1, dep), N, [0, 0], [1, 1], [0, 1]);
+      const am = (a0 + a1) / 2, ni = [Math.cos(am) * F.t[0], -Math.sin(am), Math.cos(am) * F.t[1]];
+      b.tri(p(a0, r0, 0), p(a1, r0, 0), p(a1, r0, dep), ni, [0, 0], [1, 0], [1, 1]);
+      b.tri(p(a0, r0, 0), p(a1, r0, dep), p(a0, r0, dep), ni, [0, 0], [1, 1], [0, 1]);
+      const no = [-ni[0], -ni[1], -ni[2]];
+      b.tri(p(a0, r1, 0), p(a1, r1, dep), p(a1, r1, 0), no, [0, 0], [1, 1], [1, 0]);
+      b.tri(p(a0, r1, 0), p(a0, r1, dep), p(a1, r1, dep), no, [0, 0], [0, 1], [1, 1]);
     }
   };
   /** Louis Prang segmental-head decoration: brick arch band + cream "dotted" blocks + keystone */
@@ -224,7 +240,7 @@ export async function build(ctx) {
     const winsAt = [];
     if (doors.length) {
       // door piece: floor 0 runs from grade to the 2nd floor (door at grade + 1 step), windows above each door
-      const ents = doors.map((d) => ({ x: d.x, w: 1.15, h: 3.25, type: 'door', recess: 0.32, glass: false, door: C.DOOR_D, steps: 0 }));
+      const ents = doors.map((d) => ({ x: d.x, w: 1.15, h: 3.25, type: 'door', recess: 0.45, glass: false, door: C.DOOR_D, steps: 0 }));
       const fl = isH5 ? [4.4, 3.0, 3.0, 3.2, 0.7] : [4.4, 3.3, 3.3];
       const ov = {};
       for (let k = 1; k < fl.length; k++) ov[k] = { window: win(isH5 ? { w: 0.9, sill: 0.6, head: 2.4 } : k === 1 ? { w: 0.9, sill: 0.7, head: 2.85 } : { w: 0.9, sill: 0.8, head: 2.4 }) };
@@ -296,17 +312,34 @@ export async function build(ctx) {
       if (house === 'H1' || house === 'H2') paint(F, plain(C.WHITE), HT.base, 2.45, f.winsAt.map((uc) => [uc - f.w / 2, uc + f.w / 2, 1.75, 3.9]));
     }
     if (f.door) {
-      const uc = f.door.u - f.ua, top = 3.25, yh = house === 'H5' ? 2.6 : 2.65;
-      archFill(F, brick(col), uc, 1.15, top);
-      voussoirs(F, plain(house === 'H5' ? C.TAN : C.CREAM), uc, 0.72, top - 0.575, 7, 0.05, 0.16);
-      kit.fbox(F, plain(house === 'H5' ? C.TAN : C.CREAM), uc - 0.12, uc + 0.12, top + 0.02, top + 0.4, 0, 0.07, 'nlrud');
-      signs.push({ F, u0: uc - 0.56, u1: uc + 0.56, y0: yh, y1: top - 0.05, w: -0.2, i: f.door.sign, arch: true });
-      // window heads above the door column
+      // round-arched entry: semicircular head, 0.3 m cream stone surround (jambs + arch ring + keystone),
+      // door recessed 0.45 m with an arched transom carrying the awning sign; shared stone stoop (Mapillary 935261423709948)
+      const uc = f.door.u - f.ua, W = 1.15, r = W / 2, top = 3.25, yc = top - r;
+      const sc = plain(house === 'H5' ? C.TAN : C.CREAM);
+      archFill(F, brick(col), uc, W, top, 14);
+      archBand(F, sc, uc, r, r + 0.3, yc, 0.07, 14);
+      kit.fbox(F, sc, uc - r - 0.3, uc - r, 0.32, yc, 0, 0.07, 'nlr');
+      kit.fbox(F, sc, uc + r, uc + r + 0.3, 0.32, yc, 0, 0.07, 'nlr');
+      kit.fbox(F, sc, uc - r - 0.36, uc - r + 0.02, yc - 0.12, yc, 0, 0.1, 'nlrud');          // imposts
+      kit.fbox(F, sc, uc + r - 0.02, uc + r + 0.36, yc - 0.12, yc, 0, 0.1, 'nlrud');
+      kit.fbox(F, sc, uc - 0.13, uc + 0.13, top - 0.05, top + 0.36, 0, 0.11, 'nlrud');         // keystone
+      kit.fbox(F, metal(C.DOOR_D), uc - r, uc + r, yc - 0.06, yc, -0.34, -0.3, 'nud');          // transom bar
+      signs.push({ F, u0: uc - r + 0.02, u1: uc + r - 0.02, y0: yc, y1: top - 0.04, w: -0.31, i: f.door.sign, arch: true });
       if (house === 'H5') { for (const yh2 of [4.4 + 2.4, 7.4 + 2.4, 10.4 + 2.4]) h5Head(F, uc, 0.9, yh2); }
       else lpHead(F, uc, 0.9, 4.4 + 2.85, col);
-      kit.fbox(F, plain(C.GRANITE), uc - 0.85, uc + 0.85, 0, 0.32, 0, 0.45, 'nlru');                 // granite step
-      lamps.push(F.L(uc + 0.85, 3.0, 0.15));
-      if (house === 'H1' || house === 'H2') paint(F, plain(C.WHITE), 0.45, 2.45, [[uc - 0.575, uc + 0.575, 0, 3.3]]);
+      lamps.push(F.L(uc + r + 0.55, 3.0, 0.15));
+      if (house === 'H1' || house === 'H2') paint(F, plain(C.WHITE), 0.45, 2.45, [[uc - r - 0.3, uc + r + 0.3, 0, 3.6]]);
+    }
+  }
+  // stone stoops in front of the entries (shared by the paired 66/68 and H1/H2 doors)
+  {
+    const Fs = frame(LP(4.6, MAIN), LP(PARTY + 2.8, MAIN));
+    for (const [ua, ub] of [[5.65 - 1.0, 8.05 + 1.0], [15.0 - 0.95, 15.0 + 0.95], [25.8 - 1.0, 28.45 + 1.0]]) {
+      const u0 = ua - 4.6, u1 = ub - 4.6, s = plain(C.GRANITE);
+      kit.fbox(Fs, s, u0, u1, 0, 0.32, 0, 0.55, 'nlru');
+      kit.fbox(Fs, s, u0 - 0.1, u1 + 0.1, 0, 0.16, 0.55, 0.9, 'nlru');
+      const P = (u, w) => { const p = Fs.L(u, 0, w); return [p[0], p[2]]; };
+      ctx.walkable.addFlat([P(u0, 0), P(u1, 0), P(u1, 0.55), P(u0, 0.55)], 0.32);
     }
   }
   // continuous cream sill band at the H5 ground floor, frieze + cornices along the whole front
@@ -326,7 +359,8 @@ export async function build(ctx) {
     }
     const ptsF = LP_PTS.filter((p) => p.u >= PARTY - 0.001);
     const line5 = lpLine([{ u: PARTY, d: MAIN }, ...ptsF.filter((p) => p.u > PARTY)]);
-    ribbon(plain(C.TAN), line5, 1.85, 1.95, 0, 0.08);
+    ribbon(plain(C.TAN), lpLine([{ u: 29.25, d: MAIN }, ...ptsF.filter((p) => p.u > 29.25)]), 1.85, 1.95, 0, 0.08);   // stops at the 68 door surround
+    ribbon(plain(C.TAN), [LP(PARTY, MAIN), LP(27.55, MAIN)], 1.85, 1.95, 0, 0.08);
     ribbon(plain(C.TAN), line5, 13.55, 13.7, 0, 0.06);
     ribbon(brick(C.H5), line5, 13.95, 14.1, 0, 0.08);
   }
@@ -618,7 +652,11 @@ export async function build(ctx) {
     const st = plain(C.STONE), wb = brick(C.V7);
     for (const xc of [xS, xN]) {
       const w = 1.1, yb = VT.g + 3.0, r = w / 2 + 0.12, yc = yb + 0.08;
-      voussoirs(F, brick('#553328'), xc, r + 0.12, yc, 13, 0.07, 0.27);
+      { const tb = brick('#4e2f26'), N = [F.n[0], 0, F.n[1]], c0 = F.L(xc, yc, 0.012);        // dark tympanum half-disc
+        for (let k = 0; k < 14; k++) { const q = (a) => F.L(xc - Math.cos(a) * r, yc + Math.sin(a) * r, 0.012); tb.tri(c0, q(Math.PI * k / 14), q(Math.PI * (k + 1) / 14), N, [0, 0], [1, 0], [1, 1]); }
+        kit.fbox(F, tb, xc - r, xc + r, yc - 0.08, yc, 0, 0.012, 'n'); }
+      archBand(F, brick('#57352b'), xc, r, r + 0.23, yc, 0.05, 14);                // inner course
+      archBand(F, brick('#4a2c23'), xc, r + 0.23, r + 0.46, yc, 0.09, 14);         // outer course
       kit.fbox(F, st, xc - 0.13, xc + 0.13, yc + r - 0.05, yc + r + 0.4, 0, 0.09, 'nlrud');
       kit.fbox(F, st, xc - r - 0.3, xc - r + 0.05, yc - 0.12, yc + 0.06, 0, 0.08, 'nlrud');
       kit.fbox(F, st, xc + r - 0.05, xc + r + 0.3, yc - 0.12, yc + 0.06, 0, 0.08, 'nlrud');
