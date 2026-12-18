@@ -34,3 +34,16 @@ and those are the acceptance test ("layout matches the map icons AND the photos"
   The free slot (`steel` is now an alias of `fab_grey`) goes to `plant`, which every F4 photo needs.
 - **F4 void (photo 4th-Floor-2)**: VC decides; the lead will relay it if VC publishes F4 holes. FU's auto-drop over `G.holes()` is the right behaviour.
 - Partial exports now go to `.agent/snell-library-<zones>/` only (lead-notes.md, 3rd round): FU's report that partial runs overwrote the shared GLB is fixed.
+
+## r2 (2026-12-18): **ACCEPT**
+The lead checked the four re-shot compares side by side (`compare-fu-f4-{ring,banquette,pods,east}.png`, raw). All six r1 fixes are done:
+1. **Viewpoints**: all four are now shot at eye height (feet y 13.4) with the photo's heading and framing, and the same objects fall in the same parts of the frame.
+2. **4th-Floor-5**: a free-standing L banquette parallel to the windows, its dark table and two round-backed chairs, and a planter at the window end. This matches the photo's arrangement.
+3. **4th-Floor-3**: high-back chairs against the window wall with small side tables between them, and the round dark table with 4 orange lounge chairs in front. This matches.
+4. **Pods**: an offset chain of tall curved off-white shells with teal benches, alternating openings. This reads like the photo's nested pods.
+5. **Planters**: 11, in `plant` with `core` pots, including the photo positions.
+6. **Ring lounge**: the dark tables stand on pedestals at 0.72–0.75 m, and the yellow/orange back-to-back banquette is in the photo's position with orange chairs around it.
+
+Accepted limits (flat-colour, low-poly style, not defects): the chair silhouettes are boxy (the photo's tub and high-back chairs are rounded), the patterned banquette
+fabric is shown as colour segments, and the magenta lounge chairs are `fab_orange`. One item belongs to other zones, not FU: the F4 window sills sit higher than in
+`4th-Floor-3`, because they follow the exterior F4 window row of 14.8–16.1 m (window heights come from lane A's exterior spec). 24.0k tris (budget 35k).

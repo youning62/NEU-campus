@@ -137,6 +137,6 @@ F1 room list (from the map; all modelled):
 | F3 | F3 specialist | r2 | **ACCEPT** (`review-f3.md`) |
 | F4 | F4 specialist | in progress | not yet reviewed |
 | VC | VC specialist | r2 | **ACCEPT** (`review-vc.md`). Decisions: F4 void stays closed (no map evidence), one shaft rect accepted, LL next round |
-| FU | FU specialist | r1 | NOT YET: `review-fu.md` (photo viewpoints, F4-5 banquette, F4-3 window lounge, pod nesting, planters, ring tables) |
+| FU | FU specialist | r2 | **ACCEPT** (`review-fu.md`) |
 
 Building totals (full run 2026-12-18): ~120k visible tris, 19 materials in use (palette 20 + 3 aliases), GLB 2.1 MB.
