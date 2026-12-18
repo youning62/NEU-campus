@@ -40,3 +40,35 @@ REQUEST: 3. **Shell: sill-level floors have no WALK_** (entry hall, SW / S landi
 
 ### LEAD (global, export)
 The main script now joins single-user visible objects into one mesh at export and turns helpers into unit cubes (see zone-common "Export compaction"). Full GLB 2.61 MB (< 3 MB). Keep repeated furniture as linked duplicates; ask before adding > 5k tris.
+5. FYI **entry_stair camera (c)**: the brief's viewpoint (u 8.4, v 52) is on the LOUNGE side of quad's curved balustrade
+   (the curve runs at u ~7.3-7.4 around v 52), so the balustrade fills the frame. I also shot from the hall at (u 6.6,
+   v 54.0, eye 1.85, yaw 224 toward the stair).
+6. Palette: the photo's lit treads are a pale mint glow; `accent_green` (#8dc63f) reads as grass green. If a key ever frees
+   up, a mint emissive (#9fe3c0, emissive #5fbf95) would match better. Not blocking.
+
+## What is built (`assets/blender/interiors/curry-student-center/zone_circulation.py`)
+All positions from plan.json (`stairs[]`, `elevators[0]`, `room('pit')`, `room('atrium')`, `F('wa_columns_mid')`); per stair
+the geometry is merged per material into one object `VC_<id>_<material>`.
+Risers: N = plan `treads` or round(rise / 0.16); going = rect length / N; tread k top = y0 + (k+1)·h (top tread flush with
+the upper floor). Helpers per flight: `STAIR_VC_<id>` (ubox_dir over the rect, y0 → y1), `WALK_VC_<id>_top` (0.05 into the
+flight, 0.3 beyond it at y1; pit stair: to the atrium edge u 11.64), `WALK_VC_<id>_bot` where y0 >= 0.3, side `COL_VC_<id>_L/_R`
+inside the rect (y0 → y1 + 1.1).
+| stair | N × h, going | build |
+|---|---|---|
+| `pit_stair` (-u) | 7 × 0.150, 0.52 | solid dark treads `floor_dark`, steel nosings, dark side stringers + frameless glass balustrades both sides (1.0 above the nosing line), round steel handrails on stand-offs, handrail returns + posts at the foot; COL both sides |
+| `curved_stair` (+v) | 7 × 0.150, 0.57 (outer) / 0.47 (inner) | fan of 7 annular treads on an arc fitted to QP (centre rect.u0 + 11.68, rect.v1 + 1.32; R 9.6..11.6): outer glass balustrade + handrail, inner solid cheek (`wall_paint`, white cap) + wall rail; one short STAIR_ ramp per tread along the arc tangent; COL per segment; closing wall from the inner arc to the end of `pit_wall_n` (v 39.09); upper-level carpet fills + WALK_ for the parts of the rect north of the pit edge that the arc does not cover |
+| `entry_stair` (-v) | 6 × 0.150, 0.383 | `floor_tile` steps + steel nosings; west (hall) side open: white side cheek + glass balustrade; east (lounge) side: stairwell wall to 1.05 + glass guard + wall rail; 1 intermediate handrail on the axis (QP: 3 lanes / 2 rails on 6.2 m; here 2.3 m), with a thin COL |
+| `sw_steps` (+u), `s_steps` (+v) | 6 × 0.150, 0.47 / 0.50 | sunk into the upper floor: `floor_tile` steps, stairwell walls both sides to 1.05, glass guards + top rails above the floor, wall rails along the flight |
+| `court_steps` (+u) | 3 × 0.150, 0.35 | as above (court 0.6 → 1.05) |
+| `wa_quad_s`, `wa_quad_n` (+u) | 3 × 0.150, 0.40 | `carpet` steps + steel nosings, round handrails on 2-3 posts both sides (open sides over the 0.6 tier), thin COL |
+| `wa_tier_steps` (+u) | 3 × 0.150, 0.20 | 3 carpeted risers over the full edge; a short sloped handrail with 2 posts midway between the mid-house columns (3 sections), thin COL each |
+| `wa_stair` (+v) | 23 × 0.161, 0.409 | single flight (photo): 45 mm glass treads with a lit `accent_green` front edge + under-glow bar, deep steel stringers both sides, frameless glass balustrades with round steel rails on stand-offs, rail returns + posts at the foot, steel support post + cross beam under the middle; COL both sides 0.6 → 5.4; WALK_ top strip onto the mezzanine |
+| elevator `elev_atrium` | — | glazed shaft 0 → f2 4.6 over the rect (glass + white corner/intermediate mullions ≤ 1.6 m, transoms at 0, 1.05, 3.4, 4.6), shaft door on the -u face at the upper level (steel frame, 2 closed leaves, sill), call panel with 2 lit buttons, cab parked at 1.05 (steel floor/roof/posts, glass sides, steel front, handrails, machinery box), 2 guide rails, pit plate; `COL_VC_elev` 0 → 4.6 |
+
+Counts (integrated build 2026-12-18): **5.8k visible tris** (budget 12k), 45 visible objects, 68 helpers (16 STAIR_, 11 WALK_,
+41 COL_), materials used: floor_dark, floor_tile, carpet, steel, dark_metal, glass, wall_paint, trim_white, accent_green, light.
+
+## Walk test (engine replica)
+`.agent/curry-student-center-circulation/vc_walktest.py <blend> <repo>` replays `walkable.heightAt` + `colliders.resolve` +
+the player update (4.2 and 9 m/s, dt 1/60) over every helper of the exported .blend: up and down every flight from 1 m before
+the foot to 0.8 m past the head, plus a 2 s sideways push from mid-flight toward each side.

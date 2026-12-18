@@ -17,6 +17,13 @@ def build(bk, G, M):
     env = orient(G.envelope(F), 1)
     U, N, ROT = G.U, G.N, G.ROT
 
+    # ---------------- double-height voids published by F2 (plan_f2.json voids_world): F1 is open to the F2 ceiling there ----------------
+    import json
+    _pf2 = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..', 'research/interiors/snell-library/plan_f2.json')
+    _vw = json.load(open(_pf2)).get('voids_world', []) if os.path.exists(_pf2) else []
+    voids = unary_union([Polygon(v).buffer(0) for v in _vw]) if _vw else Polygon()
+    yf2 = G.Y['F2']
+
     # ---------------- floor, walkable, ceiling ----------------
     stone = unary_union([Polygon(P(tr['public_grey'])), Polygon(P(tr['lobby']))]).intersection(env).buffer(0)
     carpet = env.difference(stone).buffer(0)
@@ -27,7 +34,7 @@ def build(bk, G, M):
     K.walk_tiles('F1_', env.difference(unary_union(G.holes(F)) if G.holes(F) else Polygon()), y0, U, N)
     if not os.environ.get('SNELL_NOCEIL'):   # diagnostic top-down builds hide ceilings
         hl = unary_union(G.holes(F) + G.holes('F2')) if (G.holes(F) or G.holes('F2')) else Polygon()
-        K.slab_shape('F1_ceiling_', M.get('ceiling_lt'), env.difference(hl), yc, yc + 0.12)   # open over stair 1 (VC)
+        K.slab_shape('F1_ceiling_', M.get('ceiling_lt'), env.difference(hl).difference(voids), yc, yc + 0.12)   # open over stair 1 (VC) + F2 voids
 
     # ---------------- perimeter: exterior shell inside face, with windows / recess glazing ----------------
     c = list(env.exterior.coords)
@@ -46,6 +53,29 @@ def build(bk, G, M):
         else:
             K.window_wall('F1_', M.get('wall'), M.get('window'), a, b, y0 - 0.1, yc + 0.1,
                           G.windows_for_edge(a, b, y0, yc), t=0.2, off=-0.1)
+
+    # ---------------- void edges: slab-edge fascia (ceiling -> F2 floor) on the free edges, spandrel band on the perimeter ----------------
+    if not voids.is_empty:
+        from shapely.geometry import LineString
+        perim = env.exterior.buffer(0.6)
+        for vg in getattr(voids, 'geoms', [voids]):
+            vc = list(orient(vg, 1).exterior.coords)
+            for a, b in zip(vc, vc[1:]):
+                seg = LineString([a, b])
+                free = seg.difference(perim)          # edge inside the floor plate: fascia of the F2 slab edge (behind F2's glass guard)
+                for g in getattr(free, 'geoms', [free]):
+                    if g.is_empty or g.length < 0.1: continue
+                    q = list(g.coords)
+                    K.seg_box(K.uid('F1_vfas_'), M.get('wall'), q[0], q[-1], yc, yf2, 0.12)
+        # perimeter parts that face a void: close the 4.55..F2 gap between the F1 wall/glass top and the F2 wall/curtain bottom
+        cc = list(env.exterior.coords)
+        vb = voids.buffer(0.6)
+        for a, b in zip(cc, cc[1:]):
+            part = LineString([a, b]).intersection(vb)
+            for g in getattr(part, 'geoms', [part]):
+                if g.is_empty or g.geom_type != 'LineString' or g.length < 0.1: continue
+                q = list(g.coords)
+                K.seg_box(K.uid('F1_vspan_'), M.get('wall'), q[0], q[-1], yc, yf2 + 0.1, 0.2, off=-0.1)
 
     # ---------------- partitions (traced walls) ----------------
     for wdef in tr['walls']:
@@ -93,7 +123,7 @@ def build(bk, G, M):
         K.seg_box(K.uid('F1_dsign_'), M.get('sign'), K.along(a, b, L / 2 - 1.1), K.along(a, b, L / 2 + 1.1), y0 + 2.75, y0 + 3.15, 0.02, off=-0.09)
 
     # ---------------- ceiling lights: linear LED strips on a 3 m grid (building frame), skip over solids ----------------
-    solids = unary_union([Polygon(P(s["poly"])).buffer(0.5) for s in tr["solids"]] + [h.buffer(0.3) for h in G.holes(F)])   # r3: no lights/tables in the stair-1 shaft
+    solids = unary_union([Polygon(P(s["poly"])).buffer(0.5) for s in tr["solids"]] + [h.buffer(0.3) for h in G.holes(F)] + [voids.buffer(0.3)])   # r3: no lights/tables in the stair-1 shaft or under F2 voids
     inner = env.buffer(-0.8)
     import numpy as np
     us = [p[0] * U[0] + p[1] * U[1] for p in env.exterior.coords]

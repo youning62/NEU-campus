@@ -155,7 +155,7 @@ def build():
         dict(id='pit_wall_e', a=P('QP', 413, 178), b=P('QP', 988, 178), kind='wall', h_from='pit', h_to='ceiling',
              note='east wall of the pit, 3 TVs, door at its south end (tv_v, door_v)', tv_v=[round(T['QP'](x, 178)[1], 2) for x in (530, 645, 762)],
              door_v=round(T['QP'](969, 178)[1], 2), src='QP (TV rectangles on the wall; packet: 3 TVs, wall plates below them)', conf='plan'),
-        dict(id='pit_wall_s', a=P('QP', 988, 178), b=P('QP', 988, 481), kind='wall', h_from='pit', h_to='ceiling', src='QP', conf='plan'),
+        dict(id='pit_wall_s', a=P('QP', 988, 178), b=P('QP', 988, 481), kind='wall', counter_u=round(P('QP', 988, 330)[0], 2), h_from='pit', h_to='ceiling', src='QP', conf='plan'),
         dict(id='pit_rail', a=P('QP', 385, 517), b=P('QP', 988, 517), kind='rail_counter', gap_v=rnd([T['QP'](647, 0)[1], T['QP'](600, 0)[1]]),
              note='upper-level edge: counter rail with bar stools facing the pit, opening at the straight stair', src='QP double line y509..525 + stools', conf='plan'),
         dict(id='west_edge', a=[0.3, 10.9], b=[0.3, 40.7], kind='tier_edge', h_from='wa_mid', h_to='upper',

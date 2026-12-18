@@ -178,7 +178,8 @@ def build(bk, G, M):
     MAT_ROOMS = [('corridor_e', 'carpet'), ('starbucks_afterhours', 'wood'), ('foodcourt', 'floor_tile'),
                  ('market', 'floor_tile'), ('crossroads', 'floor_tile'), ('boh', 'floor_tile'), ('quad', 'carpet'),
                  ('lobby_s', 'carpet'), ('lounge_n', 'carpet')]
-    SB_W = (R('lobby_s')['rect'][1] + R('starbucks_afterhours')['rect'][0]) / 2 - 0.05   # Starbucks west wall line
+    _pe = G.edge('pit_wall_e')
+    SB_W = min(_pe['a'], _pe['b'], key=lambda p: p[1])[0]   # Starbucks west wall continues the pit east wall (QP)
 
     def floor_key(u, v):
         if not G.pip(u, v, ins): return None
@@ -187,7 +188,9 @@ def build(bk, G, M):
         for r, lev, _, _ in landings:
             if in_rect(u, v, r): return ('floor_tile', lev)
         if in_rect(u, v, hall_south): return ('floor_tile', SILL)
-        if u < SB_W and v < R('lobby_s')['rect'][3]: return ('carpet', FL)
+        if v < R('lobby_s')['rect'][3]:
+            if u < SB_W: return ('carpet', FL)
+            if u < R('starbucks_afterhours')['rect'][1]: return ('wood', FL)
         for rid, mk in MAT_ROOMS:
             if in_rect(u, v, R(rid)['rect']): return (mk, FL)
         return ('carpet' if u < SB_W else 'floor_tile', FL)
@@ -435,7 +438,6 @@ def build(bk, G, M):
     a, b = (ln[1], ce[3]), (ce[1] + PT / 2, ce[3])
     part('G_cor_n', a, b, [{'s0': xo0 - a[0], 's1': xo1 - a[0], 'yb': -1, 'yt': FL + 2.7}])
     door_frame('G_cor_n_door', a, b, xo0 - a[0], xo1 - a[0], FL, FL + 2.7, -PT / 2, PT / 2)
-    sign('G_xroads', 'Crossroads', ((xo0 + xo1) / 2, ce[3] - PT / 2), (0, -1), FL + 2.95, size=0.24)
     a, b = (ce[1], ce[2]), (ce[1], ce[3])
     h = ce[3] - ce[2]; dops = []
     for f in (0.30, 0.75):                                                 # QP door swings at ~30 % and ~75 %

@@ -1,3 +1,5 @@
+**LEAD REVIEW r1: FIX LIST -> see review-quad.md**
+
 # Zone quad (prefix `Q_`): specialist notes
 
 Status: **READY FOR REVIEW** (r1, 2026-12-18)

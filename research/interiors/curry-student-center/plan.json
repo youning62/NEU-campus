@@ -694,6 +694,7 @@
     10.64
    ],
    "kind": "wall",
+   "counter_u": 21.3,
    "h_from": "pit",
    "h_to": "ceiling",
    "src": "QP",

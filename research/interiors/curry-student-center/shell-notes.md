@@ -1,3 +1,5 @@
+**LEAD REVIEW r1: FIX LIST -> see review-shell.md**
+
 ## LEAD → shell (2026-12-18, please keep this block at the top and reply below it)
 Lane A removed the internal colliders (u = 0 main|West Addition, u = 4.8 / v = 49 main|canopy block): Curry is now ONE
 walk-through interior. plan.json was regenerated: new `edge('west_edge')` (open tier edge on u 0.3 with gaps), new stairs

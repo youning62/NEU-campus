@@ -87,21 +87,22 @@ def main(argv):
     for o in bpy.data.objects:
         if o.type == 'MESH' and o.name.startswith(('COL_', 'WALK_', 'STAIR_')):
             o.data.materials.clear()
+    tris, mats, n = stats()
+    print(f'[stats] visible tris {tris}, materials {len(mats)}, helpers {n}')
+    # the .blend keeps the un-joined objects (names, per-object top-down sections); only the GLB is compacted
+    p = pathlib.Path(out) if out else ROOT / 'assets/blender/interiors'
+    p.mkdir(parents=True, exist_ok=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(p / f'{SLUG}.blend'))
     compact()
-    # no textures in this interior: drop UV maps so the exporter writes no TEXCOORD (~25 % smaller GLB, budget < 3 MB)
+    # no textures in this interior: drop UV maps so the exporter writes no TEXCOORD (budget < 3 MB)
     for me in bpy.data.meshes:
         while me.uv_layers:
             me.uv_layers.remove(me.uv_layers[0])
-    tris, mats, n = stats()
-    print(f'[stats] visible tris {tris}, materials {len(mats)}, helpers {n}')
+    glb = (p if out else ROOT / 'assets/glb/interiors') / f'{SLUG}.glb'
+    bpy.ops.export_scene.gltf(filepath=str(glb), export_format='GLB', export_yup=True, export_apply=True, export_extras=False)
     if out:
-        p = pathlib.Path(out); p.mkdir(parents=True, exist_ok=True)
-        bpy.ops.wm.save_as_mainfile(filepath=str(p / f'{SLUG}.blend'))
-        bpy.ops.export_scene.gltf(filepath=str(p / f'{SLUG}.glb'), export_format='GLB', export_yup=True, export_apply=True, export_extras=False)
-        print('[out]', p / f'{SLUG}.glb', f'{(p / f"{SLUG}.glb").stat().st_size / 1e6:.2f} MB')
+        print('[out]', glb, f'{glb.stat().st_size / 1e6:.2f} MB')
         return
-    bkit.export(SLUG, str(ROOT))
-    glb = ROOT / f'assets/glb/interiors/{SLUG}.glb'
     print('[glb]', glb, f'{glb.stat().st_size / 1e6:.2f} MB')
     subprocess.run([sys.executable, '-I', str(ROOT / 'research/interiors/tools/glb2js.py'), SLUG], check=True)
 

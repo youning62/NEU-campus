@@ -117,7 +117,7 @@ def risers(G, s):
     return ya, yb, N, (yb - ya) / N
 
 
-def straight(G, K, s, tread_key, sides, nose=True, base=0.0, open_treads=False, top_ext=0.3):
+def straight(G, K, s, tread_key, sides, nose=True, base=0.0, open_treads=False, top_ext=0.3, stringer='dark_metal'):
     """sides: {+1: kind, -1: kind} for the left (+t) / right (-t) side; kind in 'glass', 'well', 'none'."""
     sid = s['id']; P, L, Wd = frame(s); ya, yb, N, h = risers(G, s); g = L / N
     band = {'glass': STRINGER_T, 'well': CHEEK_T, 'rail': 0.0, 'none': 0.0}
@@ -146,7 +146,7 @@ def straight(G, K, s, tread_key, sides, nose=True, base=0.0, open_treads=False, 
                 if a1 - a0 < 1e-3: continue
                 # stringer band (solid side of the flight) up to just above the nosing line
                 bot = (lambda a: base) if not open_treads else (lambda a: Yn(a) - 0.35)
-                K(sid, 'steel' if open_treads else 'dark_metal').hexa(
+                K(sid, 'steel' if open_treads else stringer).hexa(
                     lq(P, a0, a1, ti, te), ys(a0, a1, bot), ys(a0, a1, lambda a: Yn(a) + 0.05))
                 K(sid, 'glass').hexa(lq(P, a0, a1, tg - GLASS_T / 2, tg + GLASS_T / 2),
                                      [Yn(a0) + 0.05, Yn(a1) + 0.05, Yn(a1) + 0.05, Yn(a0) + 0.05],
@@ -434,7 +434,7 @@ def build(bk, G, M):
             for side in (1, -1):
                 pu, _ = P(L / 2, side * Wd / 2)
                 sides[side] = 'glass' if pu < (s['rect'][0] + s['rect'][1]) / 2 else 'well'
-            r = straight(G, K, s, 'floor_tile', sides, base=0.0)
+            r = straight(G, K, s, 'floor_tile', sides, base=0.0, stringer='wall_paint')
             if Wd >= 2.2: centre_rail(G, K, s, *r[:2], *r[3:])
         elif sid == 'wa_tier_steps':
             tier_steps(G, K, M, s)

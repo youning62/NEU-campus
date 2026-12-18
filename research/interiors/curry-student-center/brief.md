@@ -95,6 +95,9 @@ Colours (materials.py, 20 keys): carpet #7b7976 with red #b5121b and dark #4f4c4
 | date | zone | item | verdict |
 |---|---|---|---|
 | 2026-12-18 | shell (lead starter) | overlay-r2-shell-starter.png: perimeter follows the exterior inset (OK); no holes for atrium/stairs/entry hall, no partitions, single floor level, old west wall plain: all expected from the specialist | n/a (starter) |
+| 2026-12-18 | atrium r1 | up / pe / ovC + 3 compares; all acceptance items met | **ACCEPT** (review-atrium.md) |
+| 2026-12-18 | quad r1 | overlay-test (furniture on QP); handedness: keep QP; sofa at sw_steps head, counter_u 21.3, real walk test | FIX LIST (4) |
+| 2026-12-18 | shell r1.1 | overlay-test; Starbucks W wall 0.7 m off QP, floating fragments in east_y38, walk test from in-points | FIX LIST (5) |
 
 ## 8. Requests / blockers
 - Lane A, research/interiors/requests.md: #2 (internal colliders) DONE by lane A 2026-12-18; #10 hide the still-rendered brick on

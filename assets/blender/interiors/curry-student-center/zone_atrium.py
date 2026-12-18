@@ -20,6 +20,7 @@ COL = 0.85       # column size
 EXPAND = 1.0     # columns_sq points inside the atrium rect expanded by this belong to the atrium
 LIGHT_STEP = 3.0
 MULL = 1.5       # skylight grid
+POST_STEP = 2.4  # thin steel balustrade posts (photo neu_m041 ~1.5 m; coarser to stay < +1k tris)
 
 
 def build(bk, G, M):
@@ -97,6 +98,8 @@ def build(bk, G, M):
             else: out.append((c - 0.9, c + 0.9, 0.0, 2.4, 'door'))
         return out
 
+    posts = []                                                   # (u, v, floor y) of the balustrade posts
+
     # ---- balconies f2, f3, f4
     for li, y in enumerate(levels):
         tag = f'A_f{li + 2}'
@@ -126,6 +129,11 @@ def build(bk, G, M):
             for j, (s0, s1) in enumerate(spans):
                 wbox(f'{tag}_bal_{sd}{j}', M['glass'], sd, 0.1, 0.02, s0, s1, y, y + RAIL_H - 0.04)
                 wbox(f'{tag}_rail_{sd}{j}', M['steel'], sd, 0.07, 0.07, s0, s1, y + RAIL_H - 0.05, y + RAIL_H)
+                (a, b) = side_line(sd, 0.105)
+                n = max(1, round((s1 - s0) / POST_STEP))
+                for i in range(n + 1):
+                    t = (s0 + 0.05 + (s1 - s0 - 0.1) * i / n) / math.hypot(b[0] - a[0], b[1] - a[1])
+                    posts.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, y))
         # downlights along the balcony mid-line in the soffit above
         for sd in sides:
             if y == f2 and sd == 'E':
@@ -251,3 +259,17 @@ def build(bk, G, M):
             G.useg(f'A_sculpt_r{r_i}_{i}', M['steel'], pts[i], pts[(i + 1) % NSEG], 0.03, y, y + 0.03)
     for i, (du, dv) in enumerate(((0, rv * 0.6), (0, -rv * 0.6), (ru * 0.6, 0))):
         ub(f'A_sculpt_wire_{i}', M['steel'], su + du - 0.01, su + du + 0.01, sy + ry * 0.6, sky - 0.2, sv + dv - 0.01, sv + dv + 0.01)
+
+    # ---- balustrade posts: ONE 8-tri mesh (4 sides, no caps), linked duplicates (kept separate by the export compaction)
+    import bpy, bmesh
+    me = bpy.data.meshes.new('A_post'); bm = bmesh.new()
+    hp, hh = 0.02, RAIL_H - 0.05
+    vs = [bm.verts.new((x, y, z)) for z in (0.0, hh) for (x, y) in ((-hp, -hp), (hp, -hp), (hp, hp), (-hp, hp))]
+    for i in range(4):
+        j = (i + 1) % 4
+        bm.faces.new((vs[i], vs[j], vs[4 + j], vs[4 + i]))
+    bm.to_mesh(me); bm.free(); me.materials.append(M['steel'])
+    for i, (pu, pv, py) in enumerate(posts):
+        x, z = G.W(pu, pv)
+        o = bpy.data.objects.new(f'A_post_{i}', me); bpy.context.collection.objects.link(o)
+        o.location = (x, -z, py); o.rotation_euler = (0, 0, G.ROT)

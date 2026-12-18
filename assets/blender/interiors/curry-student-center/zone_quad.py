@@ -230,7 +230,7 @@ def build(bk, G, M):
     # QP: the solid S wall only runs from the east wall to u ~21.75 (thick line x 988, y 178..330); west of it the pit edge and
     # the kiosk's south side are a counter rail with bar stools on the south-strip side (double line x 988..1008, circles x 1008),
     # which is also what the photos show (view into the pit from the south strip). plan.json has no field yet: request 6.
-    S_CNT_U = ws.get('counter_u', 21.75)
+    S_CNT_U = ws['counter_u']
     s_e = (E_b[0], S_V); s_c = (S_CNT_U, S_V); s_k = (kio[1], S_V); s_w = (k_u0, S_V)
     wall('s', s_e, s_c, PIT, F2, side=1)
     # pit edge u kiosk..S_CNT_U: wall 0 -> upper (body outside), wainscot on the pit face
@@ -371,15 +371,55 @@ def build(bk, G, M):
         if any(in_rect(p, h, 0.3) for h in holes): return False
         return not any(in_rect(p, cb, 0.3) for cb in col_boxes)
 
+    # stair run-outs: every stairs[] rect keeps >= 1.2 m clear in front of its foot and beyond its head (lead rule r1)
+    RUN = 1.2
+    zones = []
+    for st in P['stairs']:
+        u0, u1, v0, v1 = st['rect']; eu, ev = st['rise_dir']
+        if ev == 0: zones += [(u0 - RUN, u0, v0, v1, st['id']), (u1, u1 + RUN, v0, v1, st['id'])]
+        else: zones += [(u0, u1, v0 - RUN, v0, st['id']), (u0, u1, v1, v1 + RUN, st['id'])]
+    moved = []
+    def hits(r):
+        return [z[4] for z in zones if rects_overlap(r, z)]
+    def clear_rect(r, label):
+        """Clip (or shift) a furniture rect out of every stair run-out; logs what changed."""
+        r0 = tuple(r); r = list(r)
+        for _ in range(4):
+            zs = [z for z in zones if rects_overlap(r, z)]
+            if not zs: break
+            z = zs[0]
+            opts = [(r[1] - z[1], 0, z[1]), (z[0] - r[0], 1, z[0]), (r[3] - z[3], 2, z[3]), (z[2] - r[2], 3, z[2])]
+            keep, side, val = max(opts)   # keep the largest remaining part
+            if keep >= 0.9: r[side if side in (0, 2) else side] = val
+            else:   # shift past the zone along the axis with the smaller move
+                du = z[1] - r[0] if abs(z[1] - r[0]) < abs(r[1] - z[0]) else z[0] - r[1]
+                dv = z[3] - r[2] if abs(z[3] - r[2]) < abs(r[3] - z[2]) else z[2] - r[3]
+                if abs(du) <= abs(dv): r[0] += du; r[1] += du
+                else: r[2] += dv; r[3] += dv
+        if tuple(r) != r0:
+            moved.append(f'{label} {tuple(round(x, 2) for x in r0)} -> {tuple(round(x, 2) for x in r)} (clear of {hits(r0)})')
+        return tuple(r)
+
     seats = {'pit': 0, 'upper': 0, 'stools': 0, 'lounge': 0, 'soft': 0}
     def table(kind, u, v, y, poly, holes, zone):
         four = kind == 4
         pos = chair_pos4 if four else chair_pos2
-        keep = tuple(i for i, (dx, dy, _) in enumerate(pos) if chair_ok((u + dx, v + dy), poly, holes))
+        r = 0.45 if four else 0.35
+        if hits((u - r, u + r, v - r, v + r)):   # nudge the table (<= 0.6 m) out of the run-out before dropping it
+            for d in [k * 0.05 for k in range(1, 13)]:
+                c = next(((u + du, v + dv) for du, dv in ((d, 0), (-d, 0), (0, d), (0, -d))
+                          if not hits((u + du - r, u + du + r, v + dv - r, v + dv + r)) and inside(G, (u + du, v + dv), poly, r)), None)
+                if c:
+                    moved.append(f'table{kind} ({u:.2f},{v:.2f}) -> ({c[0]:.2f},{c[1]:.2f}) (stair run-out)'); u, v = c; break
+        if hits((u - r, u + r, v - r, v + r)):
+            moved.append(f'table{kind} at ({u:.2f},{v:.2f}) dropped (stair run-out {hits((u - r, u + r, v - r, v + r))})'); return
+        keep = tuple(i for i, (dx, dy, _) in enumerate(pos) if chair_ok((u + dx, v + dy), poly, holes)
+                     and not hits((u + dx - 0.25, u + dx + 0.25, v + dy - 0.25, v + dy + 0.25)))
+        lost = [i for i, (dx, dy, _) in enumerate(pos) if chair_ok((u + dx, v + dy), poly, holes) and i not in keep]
+        if lost: moved.append(f'table{kind} at ({u:.2f},{v:.2f}): {len(lost)} chair(s) dropped (stair run-out)')
         inst(G, 'Q_top', top4 if four else top2, u, v, y)
         inst(G, 'Q_base', base4 if four else base2, u, v, y)
         if keep: inst(G, 'Q_chairs', chairs_proto((kind, keep), [pos[i] for i in keep]), u, v, y)
-        r = 0.45 if four else 0.35
         COL('table', u - r, u + r, y, y + 0.75, v - r, v + r)
         seats[zone] += len(keep)
 
@@ -401,6 +441,7 @@ def build(bk, G, M):
     u = s_k[0] - 0.4
     while u > s_w[0] + 0.3:
         v = S_V - WALL_T / 2 - RAIL_D / 2 - 0.3
+        if hits((u - 0.2, u + 0.2, v - 0.2, v + 0.2)): u -= STOOL_STEP; continue
         inst(G, 'Q_stoolS', stool_seat, u, v, UP); inst(G, 'Q_stoolB', stool_base_me, u, v, UP)
         seats['stools'] += 1; u -= STOOL_STEP
     # bar stools on the upper side of the rail, every 0.6 m, clear of columns and the stair gap
@@ -408,7 +449,7 @@ def build(bk, G, M):
         v = v0 + 0.45
         while v < v1 - 0.4:
             u = lerp_line(ra, rb, v) - RAIL_D / 2 - 0.3
-            if not any(in_rect((u, v), cb, 0.25) for cb in col_boxes):
+            if not any(in_rect((u, v), cb, 0.25) for cb in col_boxes) and not hits((u - 0.2, u + 0.2, v - 0.2, v + 0.2)):
                 inst(G, 'Q_stoolS', stool_seat, u, v, UP); inst(G, 'Q_stoolB', stool_base_me, u, v, UP)
                 seats['stools'] += 1
             v += STOOL_STEP
@@ -467,6 +508,8 @@ def build(bk, G, M):
                 for a0, a1 in ((v0, v0 + 0.15), (v1 - 0.15, v1)): m.box(u0, u1, a0, a1, UP + 0.42, UP + 0.62)
         return n
     def side_table(u, v):
+        if hits((u - 0.22, u + 0.22, v - 0.22, v + 0.22)) or any(in_rect((u, v), cb, 0.22) for cb in col_boxes):
+            moved.append(f'side table at ({u:.2f},{v:.2f}) dropped'); return
         mb['wood_light'].box(u - 0.22, u + 0.22, v - 0.22, v + 0.22, UP, UP + 0.45)
     for k, r in enumerate(P['furniture']['red_sofa_groups']):
         u0, u1, v0, v1 = r
@@ -478,7 +521,7 @@ def build(bk, G, M):
         # keep clear of the pit walls
         if v0 < N_V + WALL_T + 0.1 < v1 and u1 > E_a[0] - 8: v0 = max(v0, N_V + WALL_T + 0.1)
         if v0 < S_V - WALL_T - 0.1 < v1 and u1 > s_w[0]: v1 = min(v1, S_V - WALL_T - 0.1)
-        rr = (u0, u1, v0, v1)
+        rr = clear_rect((u0, u1, v0, v1), f'red_sofa_groups[{k}]'); u0, u1, v0, v1 = rr
         along_u = (u1 - u0) >= (v1 - v0); D = (v1 - v0) if along_u else (u1 - u0)
         c = rooms_center(rr); cc = ((u0 + u1) / 2, (v0 + v1) / 2)
         away = (1 if cc[1] > c[1] else -1) if along_u else (1 if cc[0] > c[0] else -1)
@@ -510,11 +553,12 @@ def build(bk, G, M):
     for d in darks:
         u0, u1, v0, v1 = d
         if any(seg_dist(((u0 + u1) / 2, (v0 + v1) / 2), pts[i], pts[i + 1]) < 1.5 for i in range(len(pts) - 1)): continue
+        u0, u1, v0, v1 = d = clear_rect(d, 'dark_seat_rows')
         along_u = (u1 - u0) >= (v1 - v0)
         seats['lounge'] += sofa_row(d, along_u, 0, red=False)
         COL('ottoman', u0, u1, UP, UP + 0.42, v0, v1)
     # booth room: 1.2 m solid wood + glass above, door in its west side (QP notch), table + 4 chairs inside
-    bu0, bu1, bv0, bv1 = P['furniture']['booth_room']; BT = 0.08; BH = 2.4
+    bu0, bu1, bv0, bv1 = clear_rect(P['furniture']['booth_room'], 'booth_room'); BT = 0.08; BH = 2.4
     bdv = (bv0 + bv1) / 2; door = (bdv - 0.45, bdv + 0.45)
     walls = [((bu0, bv0), (bu1, bv0)), ((bu1, bv0), (bu1, bv1)), ((bu1, bv1), (bu0, bv1)),
              ((bu0, bv1), (bu0, door[1])), ((bu0, door[0]), (bu0, bv0))]
@@ -554,4 +598,5 @@ def build(bk, G, M):
     # ------------------------------------------------ emit merged meshes
     for k, m in mb.items():
         m.obj(f'Q_{k}', M[k])
+    for m_ in moved: print('[quad] moved:', m_)
     print(f'[quad] seats {seats}, stripes {nst}, COL {col_n[0]}, WALK {walk_n[0]}')
