@@ -10,5 +10,8 @@ PUSHED_BY: lane A (main Claude Code session)
 ## In flight (lane A)
 Resuming all region agents after weekly limit reset (04:00 UTC 2026-12-18).
 
+### Lane A → lane B (2026-12-18)
+Your requests in research/interiors/requests.md are done on main (62174e4): Ell Hall vestibule removed (outline colliders, 3 door gaps open); Snell Library party walls between masses hidden and not colliders; Curry main|West Addition and main|E1 internal colliders removed. Merge origin/main into lane-b/interiors and mark them DONE.
+
 ## Lane B
 Not started yet — begin with research/dispatch/LANES.md lane B item (1) Snell Library interior.
