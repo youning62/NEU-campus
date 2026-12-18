@@ -1,0 +1,106 @@
+# Brief: `symphony-rd-south` — Symphony Rd south side (even 4–74) (region `east`)
+
+You are the dedicated building agent for **Symphony Rd south side (even 4–74)** in a 1:1 rebuild of Northeastern University's Boston campus (three.js game at `/home/user/neu-campus`). Build it faithfully as one per-building module.
+
+- **Module:** `src/world/b/east/symphony-rd-south.js` (+ optional private helpers `src/world/b/east/_symphony-rd-south/`), research in `research/buildings/symphony-rd-south/`.
+- **meta:** `{ name: 'Symphony Rd south side (even 4–74)', zh: '交响乐路南侧（双号）', region: 'east', sources: [...] }`
+- **replaces (exactly these OSM ids):** `["r15661290", "r9667977", "r9667978", "r9667979", "r9667980", "r9667981", "r9667982", "r9667983", "r9667984", "r9667985", "r9667986", "r9667987", "r9667988", "r9667989", "r9667990", "r9667991", "r9667992", "r9668010", "w808235552"]`
+- **OSM details:** `r15661290` Symphony Road 12, h 12.0 (estimated); `r9667977` Symphony Road 4, h 12.0 (estimated); `r9667978` Symphony Road 6, h 12.0 (estimated); `r9667979` Symphony Road 8, h 12.0 (estimated); `r9667980` Symphony Road 10, h 12.0 (estimated); `r9667981` Symphony Road 14, h 12.0 (estimated); `r9667982` Symphony Road 16, h 12.0 (estimated); `r9667983` Symphony Road 18, h 12.0 (estimated); `r9667984` Symphony Road 20, h 12.0 (estimated); `r9667985` Symphony Road 22, h 12.0 (estimated); `r9667986` Symphony Road 24, h 12.0 (estimated); `r9667987` Symphony Road 26, h 12.0 (estimated); `r9667988` Symphony Road 28, h 12.0 (estimated); `r9667989` Symphony Road 30, h 12.0 (estimated); `r9667990` Symphony Road 32;34, h 12.0 (estimated); `r9667991` Symphony Road 36;38, h 12.0 (estimated); `r9667992` Symphony Road 40;42, h 12.0 (estimated); `r9668010` Symphony Road 74, h 12.0 (estimated); `w808235552` Symphony Road 50, h 12.0 (estimated)
+- **Location:** centroid ≈ (94, -330) in game metres (x east, z south).
+- **BPDA (BPDA v2 match, check with `bpda_info.py`; clip shared models to your footprint):** `BOS-0UZJ6-FF8GQ-QF2QO` (36 38 SYMPHONY RD, max 14.5 m, status Current), `BOS-2PBM5-94PJN-3K7N6` (40 42 SYMPHONY RD, max 14.5 m, status Current), `BOS-3T3MK-0KB5R-TECFG` (50 Symphony Road, max 22.8 m, status Current), `BOS-88IJ9-OO2WE-5IU17` (18 SYMPHONY RD, max 17.5 m, status Current), `BOS-N3UJ6-9KBAG-Y8W6L` (32 34 SYMPHONY RD, max 14.6 m, status Current), `BOS-TYCAK-998L4-UCQ5M` (36 38 SYMPHONY RD, max 15.7 m, status Current), `BOS-WPF6U-FJISE-PX4TT` (118 HEMENWAY ST, max 17.9 m, status Current)
+- **Budget:** ≤ 12 draw calls, ≤ 90k triangles.
+
+## What it is (orientation only — verify everything against references)
+South side of Symphony Rd (even numbers 4–74; backs to Gainsborough St rear). Rowhouses + 50 Symphony Rd (w808235552, larger). One row agent.
+
+## Required compare images (`research/buildings/symphony-rd-south/`)
+- compare-east-end
+- compare-middle
+- compare-west-end
+- aerial
+
+## Notes / boundaries
+r9667966/67, r9668838 (St Stephen St addresses at the corner) are NOT yours.
+
+Label: `K.label({ name: 'Symphony Rd south side (even 4–74)', zh: '交响乐路南侧（双号）', poly, x, z, teleport: { x, z, yaw } })` with the teleport on the sidewalk facing the main entrance.
+
+---
+## Common rules for every `east` building / shop-block agent (read fully)
+
+**Read first (in this order):**
+1. `/home/user/neu-campus/ARCHITECTURE.md` — entire file, especially the final "Round 2" section (module contract, `replaces`,
+   `claimsPois`, `hidesRoads`, fidelity standard, budgets).
+2. `/home/user/neu-campus/.claude/skills/photo-to-model/SKILL.md` — the 2D→3D pipeline you MUST use
+   (bpda_info.py → fetch_mapillary.py / fetch_refs.py / aerial.py → rectify.py → measure.py → spec JSON → geometry → compare.py).
+   Worked example: `research/buildings/ell-hall/`.
+3. The east region kit: `src/world/b/east/_kit/index.js` (materials, paint atlas, shared sign atlas, `K.mat(kind, hex)`,
+   `K.facadeKit(seed)`), `_kit/rowhouse.js` (bow fronts, stoops, mansards, hoods, cornices), `_kit/storefront.js`
+   (storefront bays, awnings, sign bands, blade signs). Shared cross-region kit: `src/world/lib/facadeKit.js`, `src/world/lib/bpda.js`.
+4. Your spec pack, if present: `research/buildings/<slug>/` (pre-fetched refs, BPDA info). `python3 -I .claude/skills/photo-to-model/scripts/contact.py <slug>` makes a one-image contact sheet. Street ground plan (BPDA DXF sidewalks/markings): `research/streets/groundplan.json`.
+5. `research/regions/east.md` — region inventory (who owns which neighbour; do not model neighbours).
+
+**You own ONLY:** your module file (path in your brief), an optional private helper folder (`src/world/b/east/_<slug>/`,
+or `src/world/shopblocks/_<slug>/` for shop blocks), and `research/buildings/<slug>/`. Append (never rewrite) your lines to
+`research/ATTRIBUTION.md` (fetch_mapillary.py appends automatically). Never edit other files: the `_kit` belongs to the
+east region lead — if you need a kit change or find a kit bug, say so in your report (you may add private materials with
+`K.addMaterial(name, mat, { night, shadow })` or measured-colour materials with `K.mat('brick', '#8a4634')`).
+
+**Module shape (building)**
+```js
+import { eastKit, edgeFrame, P3, cw, yawTo, footprintEdges, getBpdaMesh } from './_kit/index.js';
+import { rowhouse, stoop, mansard } from './_kit/rowhouse.js';          // if useful
+import { storefront, awning, bladeSign } from './_kit/storefront.js';   // if useful
+export const meta = { name: '…', zh: '…', region: 'east', sources: ['mapillary:<id>', 'commons:File:…', 'bpda:BOS-…'] };
+export const replaces = ['w…'];      // ALL OSM ids of this building and its parts (exactly the list in your brief)
+export async function build(ctx) {
+  const K = eastKit(ctx); const B = K.builder();
+  // Either: spec-JSON facades via the shared facadeKit  ->  const fk = K.facadeKit('<slug>'); fk.facade(a, b, spec, {y0, y1}); fk.flush();
+  // and/or: hand geometry into B with kit materials (K.M keys or K.mat(kind, hex)), paint atlas (K.pbox/K.pq), signs (K.sign + K.signAt)
+  K.flush(B, '<slug>', { maxDraws: 12, maxTris: 60000 });
+  // colliders (K.collide / ctx.colliders.*), walkable steps (ctx.walkable.addFlat), K.label({ name, zh, poly, x, z, teleport: { x, z, yaw } })
+}
+```
+Shop blocks: `src/world/shopblocks/<slug>.js` with `meta = { name, region: 'east' }`, `claimsPois = [...]` (exact list in your
+brief), `replaces = []` unless the brief gives you the building itself; import from `'../b/east/_kit/index.js'` and
+`'../b/east/_kit/storefront.js'`. Storefronts are overlays drawn just in front of the building wall (d ≥ 0.02), since the
+building itself belongs to another agent; sidewalk level is y = 0.15. Add a `ctx.labels.add({ name, kind: 'shop', x, z, zh? })` per shop.
+
+**Draw-call economy (important):** everything you put in one Builder flushes as one mesh per material. Use the `paint`
+atlas (`K.paint('#hex')` + `K.pbox` / `K.pq`) for all small flat-coloured parts (frames, awnings, doors, railings, AC units,
+sign boards) — that is ONE draw call for all colours. Put all lettering in the shared sign atlas (`K.sign(text, opts)` +
+`K.signAt(B, rect, E, u, y, h, d, glow)`) — ONE draw call (`sign`, or `signGlow` lit at night). facadeKit's own `signs`
+create one mesh per sign: prefer the east sign atlas for text. facadeKit materials are shared by colour, but each distinct
+colour/role is a draw call — keep facadeKit specs to few colours. Night: kit glass/glow materials (`sash`, `glassW`,
+`shopGlass`, `towerGlass`, `darkGlass`, `curtain`, `paintGlow`, `signGlow`, `lampGlow`) are driven centrally.
+
+**Process (1:1 fidelity — the user rejected round 1 as too rough):**
+1. `S=.claude/skills/photo-to-model/scripts; python3 -I $S/bpda_info.py <osm id> --obj --png` (true heights / roof levels).
+2. References: `fetch_mapillary.py --building <osm id> --slug <slug> --per 3` (relax `--max-dist 120 --max-oblique 75 --no-los`
+   for facades without images), Commons via `fetch_refs.py` (≥1.5 s between requests, back off on 429), aerial via
+   `aerial.py --building <id> --osm --bpda --res 0.2 --out research/buildings/<slug>/aerial.jpg` (and `--esri` for a sharper
+   roof view, reference only). **Never use Google Street View / Google imagery.** Look at every image yourself (Read the jpg).
+   Prefer recent images (`--since 2021`): storefronts and signage change.
+3. Rectify each main facade (`rectify.py`), measure (`measure.py --floors N --bays M` — count floors/bays yourself), write
+   `research/buildings/<slug>/spec.json` (facade-spec schema from SKILL.md, one entry per facade) + a short `spec.md`
+   (dimensions, colours, signage text, sources, anything uncertain).
+4. Model every facade 1:1: bay & floor counts, window types (sash/casement/storefront/arched), reveals, sills, lintels,
+   string courses, cornices, parapets, bow fronts, stoops/steps, entrances & doors, real signage text and positions,
+   awnings, fire escapes, rooftop equipment/penthouses visible from the street or aerial. Hidden rear facades may be simpler
+   but correct in massing, material and colour.
+5. Colliders for the whole footprint (and stoops/steps/columns), walkable stairs/podiums > 0.3 m, label with `zh` and a
+   teleport viewpoint on the sidewalk facing the main entrance, night lighting.
+6. Verify: `node tools/build.mjs --out=.agent/<slug> --only=ground,buildings,<slug>` (shop blocks: `--only=ground,buildings,shops,<slug>`),
+   screenshots with `node tools/shot.mjs --dir=.agent/<slug> <png> "x,y,z,yawDeg,pitchDeg" 16 960 540`.
+   **Always 960×540 and minimal `--only` sets; never run several builds/shots in parallel** (~13 agents share 4 CPUs).
+7. Deliver compares with `compare.py` (`--slug <slug> --img <mapillary jpg> --dir .agent/<slug>` uses the stored pose):
+   `research/buildings/<slug>/compare-*.png`, ≥ 1 per main street facade (≥ 2 for buildings with 2+ street faces) + one
+   aerial/overview comparison (game shot from above vs aerial crop). Iterate until counts, floor lines, openings, colours,
+   rooflines and signage match.
+
+**Budgets:** building ≤ 12 draw calls and ≤ 60k triangles (Symphony Hall ≤ 150k; The Lyra/Church Park/East Village ≤ 80k);
+rowhouse-row items ≤ 12 draw calls total for the whole row and ≤ 90k tris; shop block ≤ 10 draw calls. Textures ≤ 1024²,
+procedural only (no image files, no runtime network). Log line `[east:<slug>] draws N tris Tk` must show no OVER BUDGET
+(count the facadeKit meshes too). Keep the module syntactically valid at all times — a broken build blocks everyone.
+
+**Report (final message, short):** what you built; compare image paths; draw calls / tris; sources; open issues and anything
+you could not verify; kit change requests; neighbouring-building problems you noticed (legacy versions misplaced etc.).

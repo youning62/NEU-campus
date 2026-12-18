@@ -1,0 +1,33 @@
+# 337 Huntington Avenue (亨廷顿大道337号) — spec
+
+OSM `w88160454` (addr 337;339), NEU residence hall, corner Huntington Ave × Opera Place. Neighbour east: ROTC 335 (`w88160448`, other agent).
+
+## Massing (BPDA BOS-0E3V2-DPLAX-2TIH0, clipped)
+- Main roof 18.0 m (612 m²); rear NW strip 18.5 m (207 m², ~7.2 m deep along the rear edge) modelled as a raised strip with a step wall over the main roof.
+- Rooftop bulkheads: ≈(26,-99) to 20.5 m, ≈(37,-97) to 21.0 m, small stack/overrun ≈(23,-106) to 22.5 m. Roof white membrane (Esri aerial).
+- Light well between the building and ROTC (OSM notch edges 3–13): dark gravel floor (BPDA ortho), brick well walls.
+
+## Elevation (all public faces share it)
+Basement + 5 floors, floor pitch 3.0 m above the base (measure.py floor lines 1.57/4.57/7.57/10.57/13.57/16.57).
+| level | window sill | window h | wall |
+|---|---|---|---|
+| basement (half sunk) | 0.45 | 0.8 | smooth buff limestone plinth 0–1.5 |
+| F1 (raised) | 2.9 | 1.75 | rusticated buff limestone 1.5–5.5 |
+| F2–F5 | 5.95 / 8.95 / 11.95 / 14.95 | 1.65 | red/salmon brick |
+- Belt course 5.5–5.85 (light limestone), thin sill courses at 8.85/11.85/14.85.
+- Windows 0.95 m wide, 1/1 double-hung, WHITE frames/sashes (north lead review of f0 / f2_2), limestone sills + flat lintels.
+- Sheet-metal cornice matched to the row profile of 331 Huntington (north lead): bed band 16.75, brick frieze 16.75–17.55 with paired scroll brackets ~1.05 m, moulding 17.55–17.75, lip 17.75–18.0 projecting 0.82 m, cream. The photos show the cornice top at ~18.0 m, which agrees. No swell bays on 337, so no raised crown. F5 window heads (16.6) sit directly under the bed band.
+- Colours (shade-corrected between overcast f2_2/f0_0 and sunny f1_2/f0_1): brick `#a2624c`, rusticated stone `#cbb594`, plinth `#bfae90`, trim/belt `#d6c6a6`, cornice `#d9d2c2`, iron `#24221f`, roof `#d4d3cf`.
+
+## Facades
+- **Opera Place (edge 16, 30.39 m, faces WSW)** — 15 windows/floor: pair s pair s pair s s pair s pair, u = 1.59 2.82 | 5.11 | 7.05 8.28 | 10.22 | 12.5 13.6 | 15.7 | 18.2 | 20.4 21.7 | 24.3 | 27.0 28.4. No entrance, no balconies. (`facade-opera-place.json`)
+- **Huntington corner pavilion (edge 0, 8.2 m, faces SSE, set 1.1 m behind main front)** — pair A (2.1/3.4) + single (6.1). Balconies on pair A at F2 (solid stone) and F5 (iron). (`facade-huntington-corner.json`)
+- **Huntington main front (edge 2, 22.73 m)** — s, pair B, s, entrance column, s, pair C, s, s, pair D; u = 1.2 | 3.0 4.3 | 6.2 | 8.2 | 10.2 | 12.0 13.3 | 15.2 | 17.2 | 19.4 20.7. Balconies: B & C at F2, F3, F5; D at F2, F5. F2 balconies = stone slab on consoles with solid stone balustrade, upper ones = slab + black iron rail. (`facade-huntington-main.json`)
+- **Entrance**: round-arched opening in the rusticated base at u 8.2, 1.7 m wide, spring 3.6, radius 0.85, light-limestone arch ring with keystone, dark double door + fanlight; 4-step stoop to 0.9 m with black iron rails; wall lantern to the right.
+- **Signage**: none visible on the building in references (no lettering modelled).
+- **Rear (edge 15, NW) / court (edges 4–13) / slot to ROTC (edge 14)**: common brick, same floor lines, 1/1 windows ~2.6 m bays, no base rustication. Edge 3 = party wall with ROTC (blank, inset 6 cm).
+- AC units: through-window units on ~25 % of windows (f0, f2_2).
+- Basement areaways: black iron railings 0.95 m out from the wall along the Huntington and Opera Place sidewalks (break at the stoop); stoop has iron side rails.
+
+## References
+Mapillary (CC-BY-SA 4.0): 3797375623758294, 1499203612104382 (Opera Place), 1618406346153821, 1143516821715270, 2401652343704737, 1458952498926278, 2708429382931344, 2261308061096140 (Huntington). Esri aerial (reference only) + BPDA massing.

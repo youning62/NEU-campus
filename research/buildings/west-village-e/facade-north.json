@@ -1,0 +1,9 @@
+{
+  "facade": "north: NE block face (-169.1,369.7)->(-185.0,361.8) 17.75 m az 26.4 + bar north side above the WV garage (no public imagery)",
+  "refs": ["mapillary:1419288140046133", "mapillary:5747599201931929", "mapillary:160241219438172", "mapillary:1953244428168233"],
+  "ne_block": {"storeys": 8, "top": 26.65, "parapet": 27.9,
+    "columns": [{"w": 1.9, "kind": "2-pane"}, {"w": 1.9, "kind": "2-pane"}, {"w": 0.9, "kind": "narrow"}],
+    "glazed_strip": {"u": [10.1, 12.7], "from_storey": 3, "white_floor_bands": true},
+    "garage_contact": "u 9.9 -> end (garage roof ~8.7 m)"},
+  "bar_north": {"plain_to": 7.75, "punched_storeys": "3-6", "bay": 3.33, "mansard": true, "verified": false}
+}

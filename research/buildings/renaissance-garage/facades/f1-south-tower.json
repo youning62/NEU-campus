@@ -1,0 +1,8 @@
+{
+ "_note": "South stair tower, OSM facade 1 (9.7 m), recessed 2 m behind SE face; BPDA top 36.5. Glass centre 5.5 m with maroon mullions, precast side panels, maroon canopy at 3.4 m, double glass doors, cap 33.4-36.6.",
+ "curtain": {
+  "module_w": 1.4,
+  "frame": "#7a3036",
+  "glass": "#2d464c"
+ }
+}

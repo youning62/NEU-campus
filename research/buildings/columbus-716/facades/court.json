@@ -1,0 +1,2 @@
+{ "_note": "Court faces f3/f4/f5. NOT VISIBLE in any reference: buff brick with groups of 3 punched windows on floors 2-6, no spandrels; the 5 m infill (BPDA) covers the ground floor of the NW half.",
+  "wall": {"color": "#bfae98", "material": "brick"}, "group_w": 5.6, "window": {"w": 1.28, "pitch": 1.7, "head": 2.35, "recess": 0.15} }

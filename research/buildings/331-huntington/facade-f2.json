@@ -1,0 +1,16 @@
+{
+  "wall": {"color": "#cfc6b2", "material": "limestone"},
+  "trim": {"color": "#ddd5c2"},
+  "base": {"h": 1.75, "color": "#cfc6b2"},
+  "floor_heights": [1.8, 3.0, 3.0, 2.9, 3.0, 3.2],
+  "floors": 6,
+  "bays": {"count": 3, "centers": [2.65, 8.05, 12.9], "notes": "canted bays at 0.35-4.95 and 10.6-15.2, proj 1.0"},
+  "window": {"w": 1.1, "sill": 0.8, "head": 2.55, "type": "punched", "frame": "#e8e4da", "mullions": {"v": 0, "h": 1}},
+  "bands": [{"y": 1.75, "h": 0.2, "depth": 0.08}, {"y": 4.6, "h": 0.15, "depth": 0.06}],
+  "cornice": {"y": 16.9, "h": 1.0, "depth": 0.7, "type": "bracket", "color": "#d3c5a2"},
+  "parapet": {"h": 0.6, "on": "bays"},
+  "entrances": [{"x": 8.15, "w": 2.8, "h": 4.25, "type": "arch", "steps": 4, "columns": [6.35, 9.95]}],
+  "balconies": [{"u0": 5.6, "u1": 10.6, "y": 4.8, "type": "stone"}, {"u0": 5.9, "u1": 10.4, "y": 7.8, "type": "stone"},
+                {"u0": 6.3, "u1": 9.8, "y": 13.4, "type": "stone"}],
+  "storefronts": [{"u0": 1.65, "u1": 3.65, "y0": 0.2, "y1": 1.6}, {"u0": 11.9, "u1": 13.9, "y0": 0.2, "y1": 1.6}]
+}

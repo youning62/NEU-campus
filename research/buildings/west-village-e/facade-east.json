@@ -1,0 +1,10 @@
+{
+  "facade": "east (Leon St), OSM a=(-170.9,392.2) b=(-169.1,369.7), 22.6 m, az 94.6",
+  "refs": ["mapillary:1154890030266851", "mapillary:513958856619918", "mapillary:1953244428168233", "mapillary:688022333989500", "mapillary:963453779952842"],
+  "wall": {"color": "#cc9378", "material": "precast"},
+  "ground_h": 4.6, "floor_h": 3.15,
+  "base": {"storeys": 2, "recess": 2.5, "soffit_y": 7.75, "windows": {"count": 5, "w": 2.5, "h": 1.9, "sill": 0.9}},
+  "upper": {"storeys": "3-6 (S 5/6) + 3-8 (N 1/6 = NE salmon block)", "bays": {"count": 6, "width": 3.77}, "window": {"w": 2.3, "end_w": 2.6, "sill": 0.7, "head": 2.55}},
+  "mansard": "grey storeys 7-8 over u 0-18.8 (wraps from the south face)",
+  "note": "corner windows wrapping the NE/SE corners not modelled"
+}

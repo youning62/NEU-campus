@@ -1,0 +1,9 @@
+{
+  "_note": "Facade 2 (Huntington Ave, NNW) — built with m.strip (kit), not applySpec. x from end a = (30.7,-43.1) east corner.",
+  "wall": {"color": "#c8c7c2", "material": "brick"},
+  "strips": {"count": 10, "w": 2.0, "first_centre_x": 3.17, "pitch": 3.43, "y0": 3.0, "y1": 17.4, "lights": 2,
+             "transoms_at": [5.7, 9.4, 13.1], "transom_h": 0.56, "frame": "#a3a8ad", "atlas": "steelL2x2 (2 rows per half floor)", "recess": 0.22},
+  "basement_windows": {"under_each_strip": true, "w": 1.9, "y0": 0.5, "y1": 1.4},
+  "bands": [{"y": 2.75, "h": 0.2, "depth": 0.05, "color": "#bdbab2"}],
+  "parapet": {"top": 19.2, "coping": "#3a3d40"}
+}

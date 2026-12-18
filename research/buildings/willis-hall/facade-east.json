@@ -1,0 +1,95 @@
+{
+ "facade": 2,
+ "len": 44.85,
+ "note": "x from the south end; custom alternating rhythm (built with Kit primitives in willis-hall.js); r1: 7 openings/row verified (f2-window-count.png)",
+ "wall": {
+  "color": "#e4e2dc",
+  "material": "stucco"
+ },
+ "floor_heights": [
+  4.0,
+  3.03,
+  3.03,
+  3.03,
+  3.03,
+  3.03,
+  3.03,
+  3.03,
+  3.03,
+  3.03
+ ],
+ "parapet": {
+  "h": 1.23,
+  "coping": false
+ },
+ "window": {
+  "type": "punched",
+  "sill": 0.8,
+  "head": 2.85,
+  "recess": 0.2,
+  "frame": "#2a2d30",
+  "glass": "#33424b"
+ },
+ "rhythm": {
+  "narrow": {
+   "w": 1.8,
+   "mullions": {
+    "v": 1,
+    "h": 1
+   },
+   "x0": 7.2,
+   "pitch": 10.47,
+   "count": 4
+  },
+  "wide": {
+   "w": 4.3,
+   "mullions_at": [
+    0.22,
+    0.78
+   ],
+   "x0": 12.435,
+   "pitch": 10.47,
+   "count": 3
+  }
+ },
+ "floor_overrides": {
+  "0": {
+   "windows": "same rhythm as upper floors except the entrance zone",
+   "sill": 0.9,
+   "head": 3.0
+  }
+ },
+ "entrances": [
+  {
+   "x": 11.5,
+   "w": 6.0,
+   "h": 3.2,
+   "type": "opening",
+   "recess": 1.6,
+   "sign": {
+    "text": "WILLIS HALL",
+    "y": 3.62,
+    "h": 0.3,
+    "style": "neuBlack",
+    "verified": false
+   },
+   "canopy": {
+    "depth": 1.4,
+    "h": 0.3,
+    "color": "#2a2d30"
+   },
+   "lanterns": [
+    -0.7,
+    0.7
+   ]
+  }
+ ],
+ "lit": 0.4,
+ "dark_slot": {
+  "x0": 0.0,
+  "x1": 2.5,
+  "recess": 1.5,
+  "glass": "#33424b",
+  "frame_every_floor": true
+ }
+}

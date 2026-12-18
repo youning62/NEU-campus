@@ -1,0 +1,4 @@
+{"facade": "E (Forsyth St)", "len": 28.49, "wall": {"color": "#efede9", "material": "brick"},
+ "bays": {"corner": 1.11, "count": 14, "strip_w": 0.91, "pier_w": 1.04}, "window": "as facade-north.json",
+ "entrances": [{"strip_index": 6, "type": "portal", "portal": {"w": 4.7, "h": 5.6, "depth": 0.5, "color": "#d6d5cf"}, "door": {"w": 2.3, "h": 3.6},
+   "sign": ["ETHEL & REUBEN", "GRYZMISH HALL"], "landing": 0.6, "steps": 3, "steps_w": 11}]}

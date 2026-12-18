@@ -1,0 +1,5 @@
+{"edge":"W (edge 7)","length":44.65,"wall":{"color":"#d8d3ca","material":"brick (painted)"},"parapet":{"top":15.8,"coping":"#3a3b3c"},
+ "floors":4,"floor_h":3.2,"strip_y0":0.3,"bays":{"count":12,"width":3.66,"first_edge_x":1.15},
+ "window":{"type":"strip","w":2.4,"recess":0.15,"spandrel_h":0.9,"spandrel":"#26292a","glass_h":2.3,"mullions":{"v":1,"h":1},"frame":"#2e2b28"},
+ "entrances":[{"x":11.95,"w":5.9,"h":3.4,"type":"lobby","sign":{"text":"Northeastern / Stetson West"},"steps":6,"terrace":0.95}],
+ "pergolas":[[2.3,8.3],[15.8,22.3]]}

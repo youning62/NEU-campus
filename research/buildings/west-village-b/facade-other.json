@@ -1,0 +1,6 @@
+{"faces": ["W end V5->V4 (18.1 m)", "north V6->V5 (43.5 m)", "NE end V7->V6 (6.8 m)", "outer arc V7->V8 + SE straight to T_E"],
+ "verified": false, "source": "BPDA + BPDA ortho + Esri (reference only)",
+ "wall": {"color": "#cf977b", "joints": {"h": 0.68, "v": 1.52}}, "ground_h": 4.6, "floor_h": 3.1, "floors": 6,
+ "bays": {"width": 2.9}, "window": {"w": 1.35, "h": 1.6, "surround": {"w": 0.15, "color": "#c9c5bb"}, "sill": 0.9},
+ "ground_window": {"w": 1.29, "h": 2.24, "sill": 0.93},
+ "entrances": [{"face": "SE straight (Field St)", "s_from_tower": 9.5, "type": "double", "storefront_w": 8.0, "canopy": {"depth": 2.2, "y": 4.0}, "verified": false}]}

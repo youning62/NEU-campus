@@ -1,0 +1,11 @@
+{
+  "facade": "east end (ESE), 17.85 m; aerial-only",
+  "wall": {"color": "#b8866b", "material": "precast"},
+  "zones": [
+    {"u": [0, 4.47], "bay": 2.235, "window": "punched"},
+    {"u": [4.47, 13.38], "curtain": {"module_w": 1.5, "floors": "2-14", "frame": "#c3c6c4", "glass": "#566b7c"}, "ledges": "every floor, 0.6 m"},
+    {"u": [13.38, 17.85], "bay": 2.235, "window": "punched"}
+  ],
+  "ground": "punched 1.3x2.2",
+  "cap": {"y0": 44.2, "y1": 47.0, "color": "#5b3b2f"}
+}

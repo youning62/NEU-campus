@@ -1,0 +1,315 @@
+{
+ "_note": "The Lyra (w1390810270) + 250 Huntington rowhouses (w181035326). Metres; x from facade end a (left seen from outside). Built by hand in src/world/b/east/the-lyra.js (facadeKit not used: custom curtain wall/frame).",
+ "tower": {
+  "footprint": "OSM quad, full",
+  "podium_top": 17.0,
+  "floor_h": 2.9,
+  "tower_floors": 31,
+  "roof": 106.9,
+  "parapet_top": 108.6,
+  "floors_total": 34,
+  "glass": "#44677f (sunlit median, f0_0 rect); light tint #98b8ce",
+  "slab_band": {
+   "h": 0.36,
+   "depth": 0.07,
+   "color": "#c3ccd3"
+  },
+  "mullion_fins": {
+   "pitch": 3.0,
+   "color": "#262c33"
+  }
+ },
+ "facades": {
+  "0_huntington_NW": {
+   "a": [
+    329.7,
+    -276.9
+   ],
+   "b": [
+    300.0,
+    -243.2
+   ],
+   "len": 44.92,
+   "ground_h": 5.0,
+   "curtain": {
+    "module_w": 1.5,
+    "y0": 17.0
+   },
+   "podium_ne_part": {
+    "u": [
+     0,
+     14
+    ],
+    "storefront": [
+     0.15,
+     4.4
+    ],
+    "black_band": [
+     4.4,
+     5.7
+    ],
+    "dark_glass": [
+     5.7,
+     11.0
+    ],
+    "blue_glass": [
+     11.0,
+     17.0
+    ],
+    "perforated_screen": {
+     "u": [
+      0.2,
+      3.0
+     ],
+     "y": [
+      0.15,
+      9.6
+     ]
+    }
+   },
+   "white_frame": {
+    "u": [
+     14.0,
+     45.2
+    ],
+    "y": [
+     5.0,
+     18.3
+    ],
+    "top_band": 2.0,
+    "bottom_band": {
+     "u": [
+      14.0,
+      37.0
+     ],
+     "h": 2.0
+    },
+    "left_jamb_w": 1.6,
+    "projection": 1.0,
+    "color": "#dedcd6",
+    "soffit": "wood #94643a with downlights",
+    "inner": "folded glass, pitch 1.25 m, d -1.6/-0.8, white fold mullions"
+   },
+   "theatre_end": {
+    "u": [
+     36.6,
+     44.9
+    ],
+    "double_height_glass": [
+     5.3,
+     16.3
+    ],
+    "blue_canopy": {
+     "y": 5.0,
+     "depth": 1.4,
+     "color": "#2c6db5"
+    }
+   },
+   "entrance": {
+    "u": [
+     22.9,
+     25.3
+    ],
+    "type": "double",
+    "columns": [
+     22.3,
+     28.9
+    ],
+    "sign": {
+     "text": "LYRA",
+     "u": 20.4,
+     "y": 3.75,
+     "h": 0.6,
+     "color": "#c9a467"
+    }
+   },
+   "cantilever_box": {
+    "u": [
+     13.7,
+     36.6
+    ],
+    "y": [
+     21.9,
+     27.7
+    ],
+    "depth": 3.0,
+    "frame": "#dedcd6",
+    "underside": "#3d4146"
+   }
+  },
+  "1_SW_theatre_side": {
+   "a": [
+    300.0,
+    -243.2
+   ],
+   "b": [
+    324.1,
+    -220.9
+   ],
+   "len": 32.83,
+   "sections_from_a": [
+    [
+     "white panel #dedcd6 (+0.25)",
+     0,
+     12.0
+    ],
+    [
+     "dark green glass slot (-0.3)",
+     12.0,
+     16.5
+    ],
+    [
+     "taupe metal #716c65 (+0.15)",
+     16.5,
+     26.0
+    ],
+    [
+     "blue curtain",
+     26.0,
+     32.83
+    ]
+   ],
+   "sign": {
+    "text": "LYRA",
+    "vertical": true,
+    "u": 5.2,
+    "y": [
+     40,
+     51.5
+    ]
+   },
+   "below_17m": "abuts Huntington Avenue Theatre"
+  },
+  "2_SE_rear": {
+   "a": [
+    324.1,
+    -220.9
+   ],
+   "b": [
+    354.0,
+    -254.4
+   ],
+   "len": 44.9,
+   "curtain": "blue, full width 17-106.9",
+   "podium": "taupe service base + loading doors, dark glass 5.4-17"
+  },
+  "3_NE_alley_side": {
+   "a": [
+    354.0,
+    -254.4
+   ],
+   "b": [
+    329.7,
+    -276.9
+   ],
+   "len": 33.12,
+   "sections_from_a": [
+    [
+     "blue curtain",
+     0,
+     3.5
+    ],
+    [
+     "taupe metal",
+     3.5,
+     14.5
+    ],
+    [
+     "green glass slot",
+     14.5,
+     20.0
+    ],
+    [
+     "white panel",
+     20.0,
+     33.12
+    ]
+   ],
+   "sign": [
+    {
+     "text": "LYRA",
+     "vertical": true,
+     "u": 25.8,
+     "y": [
+      63,
+      75
+     ]
+    },
+    {
+     "text": "LEASE NOW",
+     "vertical": true,
+     "u": 28.3
+    }
+   ],
+   "crown": "orange lit L-shape at top of white band + glass slot in it",
+   "below_14m": "rowhouses w181035326"
+  }
+ },
+ "rowhouses_w181035326": {
+  "alley_face": {
+   "a": [
+    359.4,
+    -260.7
+   ],
+   "b": [
+    335.0,
+    -282.3
+   ],
+   "len": 32.59
+  },
+  "floors": [
+   0.15,
+   4.4,
+   8.2,
+   12.0
+  ],
+  "top": 13.0,
+  "bays": "white wooden 3-sided oriels floors 2-3 at u [1.2,5.5],[12.4,17.0],[19.4,23.6],[27.2,31.5]",
+  "houses_from_SE": [
+   [
+    "white stucco #dcd8cf",
+    0,
+    6.4
+   ],
+   [
+    "white stucco",
+    6.4,
+    11.6
+   ],
+   [
+    "red-brown brick #8e5c49",
+    11.6,
+    18.2
+   ],
+   [
+    "brick ground, taupe stucco #958877 above",
+    18.2,
+    24.6
+   ],
+   [
+    "corner house taupe stucco",
+    24.6,
+    32.59
+   ]
+  ],
+  "corner_storefront": {
+   "fascia": "beige vinyl siding #cbbda6 over brown band",
+   "sign": "pink script, reads approx. 'Bangkok Kitchen' (uncertain)",
+   "glazing": "white frames, vacant"
+  },
+  "huntington_face": {
+   "len": 7.57,
+   "oriel": {
+    "u": [
+     1.9,
+     6.1
+    ],
+    "depth": 1.2,
+    "floors": [
+     2,
+     3
+    ]
+   }
+  }
+ }
+}

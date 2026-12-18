@@ -1,0 +1,508 @@
+{
+ "building": "symphony-plaza-east",
+ "osm": [
+  "w29719420",
+  "w181036055"
+ ],
+ "bpda": [
+  "BOS-LSZY3-E642P-16VVO",
+  "BOS-KF7XE-KNW0Z-117WB"
+ ],
+ "notes": "x from facade end a (left seen from outside); groups = window-unit centres (pair = 2 x 2.45 m + 0.3 gap, wide = 3.6 m). Heights above street grade.",
+ "facades": {
+  "massSE (Mass Ave, edge 401.6,-305.4 -> 421.9,-286.6, 27.67 m)": {
+   "wall": {
+    "color": "#dcd6ca",
+    "material": "precast"
+   },
+   "trim": {
+    "color": "#e8e4da"
+   },
+   "ground_h": 5.3,
+   "floor_h": 2.95,
+   "floors": 14,
+   "window": {
+    "type": "punched",
+    "w": 2.45,
+    "sill": 0.95,
+    "head": 2.25,
+    "frame": "#e4e3de",
+    "glass": "#647e98",
+    "mullions": {
+     "v": 2,
+     "h": 0
+    }
+   },
+   "parapet": {
+    "h": 1.2,
+    "coping": true
+   },
+   "top": 44.7,
+   "groups": [
+    {
+     "x": 3.05,
+     "n": 1,
+     "wide": true
+    },
+    {
+     "x": 9.25,
+     "n": 2
+    },
+    {
+     "x": 16.36,
+     "n": 2
+    },
+    {
+     "x": 23.3,
+     "n": 2
+    }
+   ],
+   "ground": {
+    "type": "colonnade",
+    "terrace": 0.75,
+    "soffit": 3.6,
+    "recess": 1.6,
+    "columns_x": [
+     0.45,
+     5.8,
+     13.0,
+     20.0,
+     27.27
+    ],
+    "bays": {
+     "lobby": [
+      0.85,
+      5.4
+     ],
+     "shop1": [
+      6.2,
+      12.6
+     ],
+     "shop2": [
+      13.4,
+      19.6
+     ],
+     "shop3": [
+      20.4,
+      26.87
+     ]
+    },
+    "signs": [
+     {
+      "text": "334",
+      "x": 0.95,
+      "y": 4.1,
+      "h": 0.26
+     },
+     {
+      "text": "SYMPHONY PLAZA EAST",
+      "x": 2.55,
+      "y": 3.72,
+      "h": 0.3,
+      "color": "#3c3328"
+     }
+    ]
+   },
+   "ref": "f5_1_250760037993872_rect.jpg"
+  },
+  "massNW (Mass Ave, 391.0,-325.8 -> 406.9,-311.0, 21.72 m, set back 7.7 m)": {
+   "wall": {
+    "color": "#dcd6ca",
+    "material": "precast"
+   },
+   "trim": {
+    "color": "#e8e4da"
+   },
+   "ground_h": 5.3,
+   "floor_h": 2.95,
+   "floors": 14,
+   "window": {
+    "type": "punched",
+    "w": 2.45,
+    "sill": 0.95,
+    "head": 2.25,
+    "frame": "#e4e3de",
+    "glass": "#647e98",
+    "mullions": {
+     "v": 2,
+     "h": 0
+    }
+   },
+   "parapet": {
+    "h": 1.2,
+    "coping": true
+   },
+   "top": 44.7,
+   "groups": [
+    {
+     "x": 4.0,
+     "n": 2
+    },
+    {
+     "x": 10.2,
+     "n": 1,
+     "wide": true
+    },
+    {
+     "x": 16.5,
+     "n": 2
+    }
+   ],
+   "ground": {
+    "type": "storefront shells on terrace 0.75 m",
+    "bays": [
+     [
+      2.0,
+      7.6
+     ],
+     [
+      8.2,
+      12.8
+     ],
+     [
+      13.5,
+      20.1
+     ]
+    ],
+    "terrace_depth": 5.7,
+    "stair": "5 risers across x 2.2-20.5"
+   },
+   "ref": "f4_1_728926402597015_rect.jpg"
+  },
+  "jog (406.9,-311.0 -> 401.6,-305.4, 7.71 m)": {
+   "wall": {
+    "color": "#dcd6ca",
+    "material": "precast"
+   },
+   "trim": {
+    "color": "#e8e4da"
+   },
+   "ground_h": 5.3,
+   "floor_h": 2.95,
+   "floors": 14,
+   "window": {
+    "type": "punched",
+    "w": 2.45,
+    "sill": 0.95,
+    "head": 2.25,
+    "frame": "#e4e3de",
+    "glass": "#647e98",
+    "mullions": {
+     "v": 2,
+     "h": 0
+    }
+   },
+   "parapet": {
+    "h": 1.2,
+    "coping": true
+   },
+   "top": 44.7,
+   "small": [
+    6.6
+   ],
+   "ground": "lobby glazing"
+  },
+  "seEnd (St Botolph side, 425.9,-287.2 -> 437.2,-298.2)": {
+   "wall": {
+    "color": "#dcd6ca",
+    "material": "precast"
+   },
+   "trim": {
+    "color": "#e8e4da"
+   },
+   "ground_h": 5.3,
+   "floor_h": 2.95,
+   "floors": 14,
+   "window": {
+    "type": "punched",
+    "w": 2.45,
+    "sill": 0.95,
+    "head": 2.25,
+    "frame": "#e4e3de",
+    "glass": "#647e98",
+    "mullions": {
+     "v": 2,
+     "h": 0
+    }
+   },
+   "parapet": {
+    "h": 1.2,
+    "coping": true
+   },
+   "top": [
+    44.7,
+    46.1
+   ],
+   "blank_x": [
+    0,
+    6.1
+   ],
+   "slot_x": 6.55,
+   "groups": [
+    {
+     "x": "8.0+4.2",
+     "n": 2
+    }
+   ],
+   "ground_row": {
+    "y0": 3.1,
+    "y1": 4.3
+   },
+   "ref": "f0_1_1636109334668807_rect.jpg"
+  },
+  "rearSE (alley, 437.2,-298.2 -> 419.1,-315.0, 24.7 m)": {
+   "wall": {
+    "color": "#dcd6ca",
+    "material": "precast"
+   },
+   "trim": {
+    "color": "#e8e4da"
+   },
+   "ground_h": 5.3,
+   "floor_h": 2.95,
+   "floors": 14,
+   "window": {
+    "type": "punched",
+    "w": 2.45,
+    "sill": 0.95,
+    "head": 2.25,
+    "frame": "#e4e3de",
+    "glass": "#647e98",
+    "mullions": {
+     "v": 2,
+     "h": 0
+    }
+   },
+   "parapet": {
+    "h": 1.2,
+    "coping": true
+   },
+   "top": 46.1,
+   "groups": [
+    {
+     "x": 8.6,
+     "n": 1,
+     "wide": true
+    },
+    {
+     "x": 14.9,
+     "n": 2
+    },
+    {
+     "x": 21.6,
+     "n": 2
+    }
+   ],
+   "ground": {
+    "loading_door": [
+     12.7,
+     16.7,
+     3.0
+    ],
+    "door": [
+     18.6,
+     19.6
+    ],
+    "louvre": [
+     20.6,
+     21.5
+    ]
+   },
+   "ref": "f1_1_1782209502252117_rect.jpg"
+  },
+  "rearNW (alley/passage, 424.2,-320.5 -> 405.2,-338.2, 25.97 m)": {
+   "wall": {
+    "color": "#dcd6ca",
+    "material": "precast"
+   },
+   "trim": {
+    "color": "#e8e4da"
+   },
+   "ground_h": 5.3,
+   "floor_h": 2.95,
+   "floors": 14,
+   "window": {
+    "type": "punched",
+    "w": 2.45,
+    "sill": 0.95,
+    "head": 2.25,
+    "frame": "#e4e3de",
+    "glass": "#647e98",
+    "mullions": {
+     "v": 2,
+     "h": 0
+    }
+   },
+   "parapet": {
+    "h": 1.2,
+    "coping": true
+   },
+   "top": 46.1,
+   "groups": [
+    {
+     "x": 4.2,
+     "n": 2
+    },
+    {
+     "x": 10.5,
+     "n": 2
+    },
+    {
+     "x": 16.4,
+     "n": 1,
+     "wide": true
+    },
+    {
+     "x": 22.0,
+     "n": 2
+    }
+   ],
+   "uncertain": true,
+   "ref": "f2_0_643635421301497.jpg"
+  },
+  "nwEnd (Huntington side, 401.0,-337.6 -> 391.0,-325.8)": {
+   "wall": {
+    "color": "#dcd6ca",
+    "material": "precast"
+   },
+   "trim": {
+    "color": "#e8e4da"
+   },
+   "ground_h": 5.3,
+   "floor_h": 2.95,
+   "floors": 14,
+   "window": {
+    "type": "punched",
+    "w": 2.45,
+    "sill": 0.95,
+    "head": 2.25,
+    "frame": "#e4e3de",
+    "glass": "#647e98",
+    "mullions": {
+     "v": 2,
+     "h": 0
+    }
+   },
+   "parapet": {
+    "h": 1.2,
+    "coping": true
+   },
+   "top": [
+    46.1,
+    44.7
+   ],
+   "small_column": "x 2.7 on the 5.4 m piece",
+   "ground": "storefront shells at sidewalk level",
+   "ref": "wf1_2_2041776246539105.jpg"
+  }
+ },
+ "roof": {
+  "low": 44.7,
+  "high": 46.1,
+  "step_lines": "10.4 m (SE slab) / 17.84 m (NW slab) behind the Mass Ave line",
+  "penthouse": {
+   "poly": [
+    [
+     407.4,
+     -313.3
+    ],
+    [
+     411.9,
+     -318.2
+    ],
+    [
+     417.8,
+     -312.8
+    ],
+    [
+     413.3,
+     -307.9
+    ]
+   ],
+   "top": 50.9
+  },
+  "boxes_top": 48.1
+ },
+ "wing (w181036055, 234-238 Huntington Ave)": {
+  "front": {
+   "edge": [
+    [
+     410.7,
+     -366.2
+    ],
+    [
+     398.0,
+     -352.0
+    ]
+   ],
+   "wall": {
+    "color": "#dcc6ad",
+    "material": "terracotta/limestone"
+   },
+   "bays": 5,
+   "bay_w": 3.81,
+   "ground_h": 5.2,
+   "floors_y": [
+    5.2,
+    8.4,
+    11.6
+   ],
+   "entablature": [
+    14.8,
+    16.3
+   ],
+   "attic": [
+    16.3,
+    18.45
+   ],
+   "top": 18.9,
+   "windows": {
+    "f2": [
+     5.85,
+     8.1,
+     1.7
+    ],
+    "f3": [
+     8.95,
+     10.95,
+     1.6
+    ],
+    "f4": [
+     12.05,
+     13.8,
+     1.6
+    ],
+    "attic": [
+     16.75,
+     17.9,
+     1.1
+    ]
+   },
+   "details": "giant pilasters (paired at ends) floors 2-4, balustraded balconettes under floor 2, bracketed hoods over floor-3 windows in end bays, dentil cornice, pedimented doorway bay 3",
+   "storefront_shells": {
+    "Virtuosity (bays 1-2)": [
+     0.55,
+     7.32
+    ],
+    "door": [
+     8.57,
+     10.47
+    ],
+    "Rayburn Music (bays 4-5)": [
+     11.73,
+     18.5
+    ]
+   },
+   "ref": "wf0_1_367646852268112.jpg, wf0_0_2436948693377602.jpg"
+  },
+  "sides": {
+   "wall": {
+    "color": "#8e5546",
+    "material": "brick"
+   },
+   "base_paint": "#3a4a64 to 1.15 m",
+   "fire_escape": "SE alley face",
+   "ref": "wf2_0_6611273372260018.jpg, f2_0_643635421301497.jpg"
+  }
+ }
+}

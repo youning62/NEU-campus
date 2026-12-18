@@ -1,0 +1,8 @@
+{"_facade": "12 (NW, Northeastern side, OSM (-21.6,321.8)->(-67.2,372.8), 68.4 m, az 312)", "_refs": ["mapillary 1447487698937578", "mapillary 4640687429592112", "mapillary 3009717755925299"],
+ "wall": {"color": "#d0d1cd", "material": "precast"}, "ground_h": 4.4, "floor_heights": [4.4, 3.2], "floors": 2,
+ "bays": {"count": 9, "width": 7.4, "first_edge_x": 4.2},
+ "floor_overrides": {"0": {"window": {"type": "punched", "w": 2.6, "sill": 0.7, "head": 3.4, "frame": "#2c3034", "_alternating": "louver / glazed door"}},
+                     "1": {"window": {"type": "ribbon", "_material": "glass block in aluminium grid 2.0 m x 1.6 m", "glass": "#a3b8b1", "frame": "#c6cacb"}}},
+ "cornice": {"h": 0.9, "depth": 0.0, "_color": "#2c3034 dark metal fascia, roof 8.5 m"},
+ "signs": [{"text": "(painted mural, 2020s: rainbow ribbons, targets, clouds)", "x": 0, "y": 0, "h": 4.4}],
+ "_extra": "white tubular steel beams (d 0.85 m) every 11.5 m across the roof, cantilevering 1.7 m over the facade"}

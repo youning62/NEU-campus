@@ -1,0 +1,18 @@
+{
+  "_note": "Horticultural Hall, metres. x from facade end a (left seen from outside). Corner piers 3.8 m banded brick; pilasters 1.3 m brick, limestone pedestals/capitals. Geometry hand-built in src/world/b/east/horticulture-hall.js from these values.",
+  "facades": {
+    "3_massave": {"a": [298.8, -398.1], "b": [345.9, -354.9], "len": 63.9,
+      "wall": {"color": "#aa6448", "material": "brick"}, "trim": {"color": "#d9cfbc"}, "base": {"h": 3.05, "color": "#d9cfbc", "plinth": {"h": 0.6, "color": "granite"}},
+      "floor_heights": [10.45, 4.1], "bays": {"count": 13, "pitch": 4.415, "corner_piers": 3.8, "entrance_bays": [5, 6, 7]},
+      "window": {"ground": {"type": "arched", "w": 2.2, "sill": 4.35, "head": 9.0}, "upper": {"type": "punched", "w": 1.6, "sill": 10.75, "head": 13.75, "balcony": {"y": 10.45, "depth": 0.75, "rail": "iron #1d1e1f"}}},
+      "entrances": [{"bays": [5, 6, 7], "w": 1.9, "h": 3.05, "surround": "limestone, triangular pediment to 4.95 m", "door": "#26231f",
+                     "above": "wreathed oval windows (bays 5, 7), carved medallion (bay 6), centre y 7.55"}],
+      "entablature": {"architrave": [14.55, 15.2], "frieze": [15.2, 16.85], "cornice": [16.85, 18.08], "cresting_top": 18.95},
+      "signs": [{"text": "MASSACHUSETTS HORTICULTURAL SOCIETY", "panel_w": 13.2, "y": 15.75, "h": 0.56}, {"text": "HORTICULTURAL HALL", "where": "centre door lintel"}]},
+    "0_huntington": {"a": [345.9, -354.9], "b": [363.5, -376.3], "len": 27.7, "bays": {"count": 5, "pitch": 4.24, "corner_piers": 3.8}, "same_as": "3_massave without entrances / inscription"},
+    "2_nw_falmouth": {"a": [318.2, -420.1], "b": [298.8, -398.1], "len": 29.3, "pediment": {"u0": 0, "u1": 21.6, "apex_u": 10.8, "apex_y": 21.1},
+      "portal": {"u": 10.8, "w": 3.2, "h": 6.1, "type": "arch"}, "bays": [{"u": 23.98, "type": "arch+upper"}], "pilasters": [4.6, 17.0, 21.78]},
+    "1_ne_plaza": {"a": [363.5, -376.3], "b": [318.2, -420.1], "len": 63.0, "wing_ends": [[0, 17.0], [50.7, 63.0]], "hall_wall": {"u": [17.0, 50.7], "h": 10.65, "windows": "2 rows, 1.4 m, pitch 3.4"}}
+  },
+  "roof": {"source": "BPDA BOS-WIQUB-J1Y16-WB7W2", "eaves": 17.9, "ridges": 21.5, "chimney": 22.5, "court": 10.4, "monitor": [15.1, 16.8], "color": "#8f978c"}
+}

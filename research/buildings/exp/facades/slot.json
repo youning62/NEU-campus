@@ -1,0 +1,9 @@
+{
+ "wall": {
+  "color": "#2d457d",
+  "material": "glass"
+ },
+ "length": 12.3,
+ "height": 38.5,
+ "notes": "reentrant notch: bright blue glass #2d457d, no fins, ground to 38.5 m"
+}

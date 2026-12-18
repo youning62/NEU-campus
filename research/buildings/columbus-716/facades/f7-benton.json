@@ -1,0 +1,4 @@
+{ "_note": "Benton St (az 54), a = S end. Ground: glass-block basement windows 0.35-1.45, ground windows sill 1.9; service door + exhaust hood in the end bay.",
+  "segments": [{"type": "end", "w": 5.5}, {"type": "grp", "w": 5.618, "n": 6}, {"type": "pav", "w": 6.85}],
+  "inherits": "f0-columbus.json", "floor_overrides": {"0": {"window": {"sill": 1.9, "head": 4.6}, "glass_block": [0.35, 1.45]}},
+  "entrances": [{"x": 2.75, "w": 1.6, "h": 2.7, "type": "door", "recess": 0.5, "door": "#3a3d3e", "glass": false}] }

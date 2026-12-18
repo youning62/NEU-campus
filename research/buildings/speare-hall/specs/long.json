@@ -1,0 +1,11 @@
+{
+  "_facades": "edge 0 (west wing WSW, 42.83 m, service side vs Marino Center), edge 6 (east wing ENE, Opera Place, 42.74 m), wing inner sides (edge 2 / edge 4 extended to the N line, ~42.8 m; below 7 m hidden behind the commons block except in the courtyard and the N recess)",
+  "_source": "f7_3_202921778104231.jpg (2017, Opera Place), f6_0_1497837965524234_rect.jpg (pitch ~3.2 m), f4_0_1023919933312639.jpg (inner side, 11-12 strips visible)",
+  "wall": {"color": "#ddd8cd", "material": "brick"},
+  "floors": 5,
+  "bays": {"count": 12, "width": 3.56, "centred": true},
+  "window": {"type": "strip", "strip_w": 1.6, "strip_top": 14.0, "recess": 0.12, "w": 1.5, "sills": [0.5, 3.4, 6.3, 9.2, 12.1], "h": 1.75,
+             "style": "1960s steel 3-light", "frame": "#2e2b28", "spandrel": "#34322f"},
+  "extras": {"ac_sleeves": "small light-grey through-wall AC grilles 0.55 x 0.45 m left of strips, floors 2-4 (edges 0 and 6)"},
+  "parapet": {"h": 0.4, "coping": true, "color": "#3a3a39"}
+}

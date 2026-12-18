@@ -1,0 +1,3 @@
+{ "_note": "Burke St (az 234); same treatment as f0, no entrance; S pavilion assumed (hidden by Lightview).",
+  "segments": [{"type": "pav", "w": 6.0}, {"type": "grp", "w": 5.768, "n": 5}, {"type": "pav", "w": 6.0}],
+  "inherits": "f0-columbus.json", "entrances": [], "signs": [] }

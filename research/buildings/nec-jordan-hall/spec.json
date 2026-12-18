@@ -1,0 +1,23 @@
+{
+  "building": "w29551776",
+  "name": "NEC Jordan Hall",
+  "height": {"cornice_top": 19.0, "roof": 18.0, "light_well": 14.0, "hall_roof_max": 24.5},
+  "materials": {"wall": {"color": "#d6cab9", "material": "limestone", "rustication": "channelled, 0.4 m courses"},
+                "trim": {"color": "#e0d6c6"}, "columns": {"color": "#ece9e2", "material": "white marble"},
+                "brick_rear": {"color": "#d8cdb4"}},
+  "floors": {"water_table": [0, 1.12], "ground_windows": [2.4, 5.3], "belt_course": [5.75, 6.75], "sill_course": [7.05, 7.25],
+             "piano_nobile": [8.0, 11.0], "pediment_top": 12.3, "attic_sill": [12.95, 13.2], "attic_windows": [13.6, 15.0],
+             "architrave": [15.6, 15.95], "frieze": [15.95, 17.0], "patera_y": 16.45, "modillions": [17.25, 17.62], "corona": [17.62, 18.72]},
+  "facades": {
+    "3_huntington": {"len": 51.89, "bays_u": [2.9, 6.4, 9.9, 14.9, 19.4, 23.9, 28.8, 32.4, 35.9, 41.6, 44.9, 48.2],
+      "pavilion": [12.6, 26.2], "pavilion_projection": 0.25, "columns_u": [17.15, 21.65], "pilasters": [[12.6, 13.25], [25.55, 26.2]],
+      "ground": "arch x3 | rect, door(aedicule, 3 steps), rect | arch x3 | door+mezzanine x3",
+      "piano": "pedimented x3 | arched x3 (balustrade panels) | pedimented x3 | flat hood x3",
+      "inscription": {"text": "NEW ENGLAND CONSERVATORY OF MUSIC", "u": 6.75, "y": 5.92, "h": 0.42}},
+    "2_gainsborough": {"len": 59.34, "centre": 29.67, "bays_rel_centre": [-12.8, -9.1, -3.4, 0, 3.4, 9.1, 12.8], "wing_bays_from_ends": [3.1, 6.75, 10.4],
+      "jordan_hall_entrance": {"doors": "3 arched doors at C-3.4, C, C+3.4, sill 0.95", "steps": "5 risers, 10 m wide, 2.0 m deep",
+        "lamp_standards": "5 globes on granite pedestals at C+-5.6", "balcony": [-8.4, 8.4, 7.1], "frieze_panel": "JORDAN HALL", "banners": "2 NEC banners at C+-1.7"}},
+    "1_st_botolph": {"len": 53.18, "limestone_pavilion": [40.3, 53.18], "rest": "buff brick, slit windows every 2.95 m, ground arches, fire escape at u 28"},
+    "4_sw_and_jog": "plain buff brick (against neighbours)"
+  }
+}

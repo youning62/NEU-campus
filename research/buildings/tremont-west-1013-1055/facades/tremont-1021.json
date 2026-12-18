@@ -1,0 +1,73 @@
+{
+ "osm": "w29619170",
+ "num": "1021",
+ "a": [
+  329.9,
+  334.6
+ ],
+ "b": [
+  335,
+  330.8
+ ],
+ "len": 6.36,
+ "height_bpda": 14,
+ "wall": {
+  "color": "#dccb8e",
+  "material": "brick"
+ },
+ "ground_h": 3.7,
+ "floors": 4,
+ "floor_h": 3.18,
+ "window": {
+  "type": "punched",
+  "columns": [
+   {
+    "u": 1.25,
+    "w": 0.9
+   }
+  ],
+  "frame": "#efece4",
+  "sill_lintel": "#c4b088"
+ },
+ "oriels": [
+  {
+   "u0": 2.55,
+   "u1": 6.36,
+   "d": 0.75,
+   "c": "#6b7068"
+  }
+ ],
+ "cornice": {
+  "h": 0.75,
+  "d": 0.45,
+  "c": "#5a5e58"
+ },
+ "ground_storey": {
+  "wall": "#2b2d2e",
+  "elements": [
+   {
+    "kind": "door",
+    "u0": 0.4,
+    "u1": 1.3,
+    "h": 2.7,
+    "c": "#1e1e1e"
+   },
+   {
+    "kind": "win",
+    "u0": 1.75,
+    "u1": 5,
+    "y0": 0.6,
+    "y1": 2.9,
+    "img": "darkWin",
+    "frame": "#f2f2ee"
+   },
+   {
+    "kind": "door",
+    "u0": 5.4,
+    "u1": 6.2,
+    "h": 2.7,
+    "c": "#1e1e1e"
+   }
+  ]
+ }
+}

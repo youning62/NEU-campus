@@ -1,0 +1,13 @@
+{
+  "_facades": "edge 1 (west wing S end, Huntington, 18.08 m), edge 5 (east wing S end, 17.54 m), and the wing N ends on edge 7 (Speare Place)",
+  "_source": "f1_0_1463261602569611_rect.jpg, f5_0_1798955031189333_rect.jpg (rectify --nudge 0.8,2.2,0; true y = rect y + 1.0)",
+  "wall": {"color": "#ddd8cd", "material": "brick", "brick": {"bond": "running"}, "_note": "white-painted / glazed white brick; sunlit #e3dbce, overcast #868480 (shade)"},
+  "trim": {"color": "#3a3a39", "_note": "dark metal coping band 15.6-16.0"},
+  "floors": 5, "floor_heights": [2.9, 2.9, 2.9, 2.9, 2.9], "_first_floor_level": 0.3,
+  "bays": {"count": 3, "width": 3.42, "centred": true},
+  "window": {"type": "strip", "strip_w": 2.23, "strip_top": 14.0, "recess": 0.12, "w": 2.1, "sills": [0.5, 3.4, 6.3, 9.2, 12.1], "h": 1.75,
+             "frame": "#2e2b28", "glass": "#47505a", "mullions": {"v": 2, "h": 0}, "spandrel": "#34322f"},
+  "cornice": null, "parapet": {"h": 0.4, "coping": true, "color": "#3a3a39"},
+  "entrances": [],
+  "signs": [{"text": "(unreadable one-line dark letter sign, ~3.5 m long)", "x": "right of strip 3", "y": 1.6, "h": 0.2, "color": "#3a3a3a", "_note": "f5 only; text not legible -> not modelled"}]
+}

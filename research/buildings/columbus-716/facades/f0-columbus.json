@@ -1,0 +1,16 @@
+{
+  "_note": "Columbus Ave (az 320). Built by src/world/b/columbus/columbus-716.js (custom runner on facadeKit primitives, because the bays are not uniform). Segments from end a (N corner).",
+  "segments": [{"type": "pav", "w": 6.85}, {"type": "grp", "w": 5.76, "n": 5}, {"type": "pav", "w": 6.85}],
+  "wall": {"color": "#bfae98", "material": "brick"},
+  "trim": {"color": "#8f7a6c"},
+  "base": {"h": 5.0, "color": "#8f7a6c", "rusticated": true, "course": 0.6},
+  "bands": [{"y": 5.0, "h": 0.6, "depth": 0.2}, {"y": 5.6, "h": 0.25, "depth": 0.08}, {"y": 23.15, "h": 0.2, "depth": 0.06}],
+  "floor_heights": [5.85, 3.67, 3.67, 3.67, 3.67, 3.67],
+  "window": {"w_grp": 1.28, "pitch_grp": 1.7, "w_pav": 1.45, "pitch_pav": 1.65, "sill": 0.0, "head": 2.35, "recess": 0.2, "frame": "#2f3a3a", "glass": "#46687f", "mullions": {"v": 1, "h": 1}},
+  "floor_overrides": {"0": {"window": {"sill": 2.1, "head": 4.6, "mullions": {"v": 1, "h": 2}}, "basement_grille": [0.3, 1.1]}},
+  "spandrel": {"color": "#7d4135", "floors": [2, 3, 4, 5], "from_sill": [-0.85, -0.15]},
+  "pilasters": {"pavilion_piers": {"w": 1.4, "depth": 0.22, "from": 5.0, "to": 26.1}},
+  "parapet": {"top": 25.1, "pavilion_top": 25.6, "crenellated": true, "diamond": true},
+  "entrances": [{"x": 21.25, "w": 3.5, "h": 4.3, "type": "arch", "spring": 3.6, "recess": 1.5, "steps": 3, "lanterns": true, "roundels": true}],
+  "signs": [{"text": "NORTHEASTERN", "x": 12.0, "y": 24.0, "h": 0.62, "carved": true}, {"text": "UNIVERSITY", "x": 30.5, "y": 24.0, "h": 0.62, "carved": true}, {"text": "716", "x": 41.3, "y": 1.5, "h": 0.32, "oval": true}]
+}

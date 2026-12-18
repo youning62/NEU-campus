@@ -1,0 +1,56 @@
+{
+ "south_facade_0": {
+  "len": 44.3,
+  "wall": {
+   "color": "#e4e2dc",
+   "material": "stucco"
+  },
+  "floor_heights": [
+   4.0,
+   3.6,
+   3.6,
+   3.6
+  ],
+  "parapet": {
+   "h": 0.7,
+   "coping": "#2a2d30"
+  },
+  "window": {
+   "sill": 0.8,
+   "head": 2.8,
+   "frame": "#2a2d30",
+   "glass": "#33424b"
+  },
+  "rhythm": {
+   "narrow": {
+    "w": 1.6,
+    "x0": 8.7,
+    "pitch": 9.5,
+    "count": 4
+   },
+   "wide": {
+    "w": 4.0
+   }
+  },
+  "door": {
+   "x0": 38.0,
+   "x1": 39.2,
+   "h": 2.4,
+   "color": "#2a2d30"
+  }
+ },
+ "east_facade_1": {
+  "len": 10.97,
+  "windows": [
+   {
+    "x": 3.6,
+    "w": 1.6,
+    "mullions": {
+     "v": 1,
+     "h": 1
+    },
+    "all_floors": true
+   }
+  ]
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "osm": "w405513075",
+ "num": "1041–1043",
+ "a": [
+  286.1,
+  366
+ ],
+ "b": [
+  292.3,
+  361.5
+ ],
+ "len": 7.66,
+ "height_bpda": 15,
+ "wall": {
+  "color": "#a85b45",
+  "material": "brick"
+ },
+ "ground_h": 4,
+ "floors": 4,
+ "floor_h": 3.4,
+ "window": {
+  "type": "punched",
+  "columns": [
+   {
+    "u": 1.6,
+    "w": 1
+   }
+  ],
+  "frame": "#efece4",
+  "sill_lintel": "#c9bfa8"
+ },
+ "oriels": [
+  {
+   "u0": 3.2,
+   "u1": 7.55,
+   "d": 0.8,
+   "c": "#e9e7df"
+  }
+ ],
+ "cornice": {
+  "h": 0.8,
+  "d": 0.45,
+  "c": "#e4e2da"
+ },
+ "ground_storey": {
+  "wall": "#8f4c3a",
+  "elements": [
+   {
+    "kind": "door",
+    "u0": 0.3,
+    "u1": 1.15,
+    "h": 2.6,
+    "c": "#2f8a4a"
+   },
+   {
+    "kind": "shop",
+    "u0": 1.5,
+    "u1": 7.6,
+    "top": 2.95,
+    "frame": "#a9c79c",
+    "kick": "#a9c79c",
+    "img": "bpWin",
+    "door": 0.4,
+    "awning": {
+     "c": "#7a4434",
+     "y1": 3.95,
+     "y2": 2.95,
+     "d": 0.85,
+     "vh": 0.25,
+     "print": "bpAwn"
+    },
+    "poi": "Bangkok Pinto",
+    "zh": "曼谷品托泰国菜"
+   }
+  ]
+ }
+}

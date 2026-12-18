@@ -1,0 +1,15 @@
+{
+  "_facade": "curved curtain wall, arc + north face (refs f4_1, f5_1, Commons 00). Built as short chords along the arc.",
+  "wall": { "color": "#6a90a2", "material": "glass" },
+  "window": { "type": "curtain", "glass": "#6a90a2" },
+  "floor_heights": [4.4, 4.4, 4.4, 4.4, 4.4],
+  "y0": 8.5, "y1": 30.5,
+  "curtain": { "module_w": 1.35, "mullion_w": 0.07, "transom_h": [2.2], "frame": "#b8c0c6" },
+  "fascia": { "y0": 7.2, "y1": 8.5, "color": "#c4ccd2" },
+  "ground": { "recess": 2.6, "h": 7.2, "glass": "#5d726c", "transom_h": [3.4, 5.3], "module_w": 1.5,
+              "columns": { "d": 0.75, "spacing": 8.5, "inset": 0.9, "color": "#9aa3aa" } },
+  "crown": { "type": "inclined louvre screen", "y0": 30.5, "y1": 36.3, "inset": 1.6, "color": "#c9cfd3" },
+  "entrances": [{ "facade": "arc chord f4 (az 38)", "w": 5.6, "h": 3.4, "type": "double x2", "recess": 2.6,
+                  "sign": { "text": "The Behrakis Health Sciences Center", "font": "serif", "color": "#d8dde0" }, "number": "30" }],
+  "lit": 0.4
+}

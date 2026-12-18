@@ -1,0 +1,11 @@
+{
+  "_note": "Bridge parapets are swept along the curved, sloped deck; facadeKit's wall schema does not apply. Parameters used by src/world/b/columbus/isec-bridge.js.",
+  "deck": {"width": 5.0, "girder_depth": 0.95, "color": "#b3b3ae", "joints_m": 1.5, "y_north": 3.6, "y_cut_wall": 2.85, "y_isec": 0.15},
+  "tall_fins": {"run": "north landing -> south cut wall + 1.5 m", "w": 1.0, "h": 2.75, "h_var": 0.12, "t": 0.03, "pitch": 0.86, "cant_deg": 22, "lean_deg": 2, "color": "#7a3d1c", "material": "weathering steel",
+                "screen": {"y0": 0.22, "y1": 1.05, "pattern": "random vertical rectangles (barcode)", "lit": true},
+                "glazing": {"y0": 1.05, "y1": 2.6, "material": "clear polycarbonate"}},
+  "low_panels": {"run": "south landing + walkway to ISEC", "w": 1.5, "h": 1.25, "t": 0.03, "pitch": 1.47, "cant_deg": [6, 10], "color": "#7a3d1c"},
+  "curb": {"w": 0.5, "h": 0.22, "led": true},
+  "stair_north": {"risers": 22, "rise": 0.164, "tread": 0.43, "width": 6.2, "color": "#868584", "screen_side": "west", "handrails": "stainless, both sides + centre"},
+  "loop_ramp": {"width": 3.0, "railing": "galvanised pipe, posts 1.6 m, rails 1.07 / 0.55"}
+}

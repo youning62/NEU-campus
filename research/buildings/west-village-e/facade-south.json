@@ -1,0 +1,15 @@
+{
+  "facade": "south (Ruggles St), OSM a=(-254.6,346.7) b=(-170.9,392.2), 95.3 m, az 208.5",
+  "refs": ["mapillary:2969136186789157", "mapillary:1666410538194393", "mapillary:2096468390990675", "mapillary:708256215651921"],
+  "wall": {"color": "#cc9378", "material": "precast", "joints": {"course": 0.68, "vertical": 5.44}},
+  "trim": {"color": "#d3a089"},
+  "ground_h": 4.6, "floor_h": 3.15, "floors": 6,
+  "bays": {"count": 21, "width": 4.28, "first_edge_x": 0, "pattern": "even = white-spandrel glazed column 3.2 m (storeys 2-6, projects 0.25 m), odd = punched 2-pane window"},
+  "window": {"w": 2.3, "sill": 0.7, "head": 2.55, "type": "punched", "recess": 0.14, "frame": "#e3e5e3", "glass": "#92a5b1", "mullions": {"v": 1, "h": 1}},
+  "floor_overrides": {"0": {"window": {"w": 2.5, "sill": 1.0, "head": 3.1}}, "1": {"note": "continuous ribbon u 8-31 m (west third)"}},
+  "column": {"w": 3.2, "spandrel": "#e7e7e2", "spandrel_h": 0.65, "glass_mullions_v": 2},
+  "cornice": {"y": 20.35, "top": 21.0, "depth": 0.14},
+  "mansard": {"setback": 0.6, "wall_top": 26.6, "slope_to": 28.3, "slope_inset": 2.1, "color": "#a7abab", "slope_color": "#b3b9bc", "windows": {"w": 1.5, "h": 1.5, "bay": 4.3, "rows": 2}},
+  "loggias": {"u0": 89.9, "u1": 94.3, "storeys": "3-6", "recess": 1.5, "slab_out": 0.45, "guard_h": 1.05},
+  "lit": 0.35
+}

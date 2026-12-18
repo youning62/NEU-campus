@@ -1,0 +1,18 @@
+{
+  "facade": "outer arc (NW/N/NE, Parker St + plaza), polyline W corner -> E corner, s = arc length (m)",
+  "wall": {"color": "#b8866b", "material": "precast", "texture": "stone course 0.38 joint 3.04"},
+  "trim": {"color": "#d9cdb4"},
+  "ground_h": 4.46, "floor_h": 3.08, "floors": 14, "top": 44.5,
+  "window": {"w": 1.25, "h": 1.55, "sill": 0.85, "type": "punched", "recess": 0.2, "frame": "#c3c6c4", "glass": "#566b7c", "mullions": {"v": 1, "h": 0}},
+  "zones": [
+    {"s": [0, 18.0], "ground": "storefront", "bay": 2.6, "band": {"y": 16.72, "h": 0.45, "depth": 0.5}, "ledges": {"ys": [22.88, 29.04, 35.2, 41.36], "h": 0.2, "depth": 0.7}},
+    {"s": [17.3, 20.7], "drum": {"r": 1.7, "y1": 10.62, "glass": "curtain 3 floors"}},
+    {"s": [19.6, 26.4], "portal": {"h": 10.62, "recess": 4.5, "doors_h": 4.2, "jambs": "grey ribbed metal"}},
+    {"s": [20.5, 25.1], "bay_column": {"w": 4.2, "groups": [[4, 6], [7, 8], [9, 10], [11, 12], [13, 14]], "mullions": {"v": 3}}},
+    {"s": [26.4, 37.0], "ground": "punched 1.3x2.2", "bay": 2.0},
+    {"s": [37.0, 56.9], "ground": "punched 1.3x2.2", "bay": 2.6, "ledges": {"ys": [16.72, 22.88, 29.04, 35.2, 41.36], "h": 0.2, "depth": 0.7}}
+  ],
+  "cap": {"y0": 44.2, "y1": 47.0, "depth": 0.5, "color": "#5b3b2f", "raised": {"s": [19.0, 27.0], "y1": 47.6}},
+  "storefront": {"module_w": 1.6, "frame": "#c6cacb", "glass": "#5d6e78", "transoms_frac": [0.12, 0.75]},
+  "lit": 0.35
+}

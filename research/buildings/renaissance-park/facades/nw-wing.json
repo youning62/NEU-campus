@@ -1,0 +1,96 @@
+{
+ "facade": "NW low wing (2 storeys, 9 m)",
+ "a": [
+  78.5,
+  435.3
+ ],
+ "b": [
+  57.3,
+  454.7
+ ],
+ "len": 28.74,
+ "y1": 9.0,
+ "wall": {
+  "color": "#e3dccb",
+  "material": "precast"
+ },
+ "floor_heights": [
+  5.6,
+  2.6
+ ],
+ "floor_overrides": {
+  "1": {
+   "wall": {
+    "color": "#b07c6c",
+    "material": "brick"
+   },
+   "windows": [
+    {
+     "x": 4.3,
+     "w": 2.6,
+     "sill": 0.4,
+     "head": 2.2
+    },
+    {
+     "x": 10.1,
+     "w": 2.6,
+     "sill": 0.4,
+     "head": 2.2
+    },
+    {
+     "x": 14.7,
+     "w": 2.6,
+     "sill": 0.4,
+     "head": 2.2
+    },
+    {
+     "x": 20.9,
+     "w": 2.6,
+     "sill": 0.4,
+     "head": 2.2
+    },
+    {
+     "x": 25.3,
+     "w": 2.6,
+     "sill": 0.4,
+     "head": 2.2
+    }
+   ]
+  }
+ },
+ "openings": {
+  "louvre": [
+   6.7,
+   11.8,
+   0.4,
+   4.4
+  ],
+  "service_door": [
+   12.3,
+   15.6,
+   0,
+   3.0
+  ],
+  "storefront": [
+   20.5,
+   28.2,
+   0.8,
+   4.0
+  ]
+ },
+ "awning": {
+  "x": [
+   20.0,
+   28.74
+  ],
+  "y": 4.0,
+  "depth": 1.9,
+  "color": "#2b4c7e",
+  "note": "BPDA 4.5 m canopy element"
+ },
+ "coping": {
+  "y": 8.2,
+  "h": 0.8
+ },
+ "notes": "f1_0/f1_1/f1_2 (2026, 12 m away)"
+}

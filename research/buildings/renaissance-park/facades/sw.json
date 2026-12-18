@@ -1,0 +1,112 @@
+{
+ "facade": "SW cream strip (Ruggles side)",
+ "a": [
+  54.0,
+  458.1
+ ],
+ "b": [
+  79.1,
+  498.0
+ ],
+ "len": 47.14,
+ "y1": 36.2,
+ "wall": {
+  "color": "#e3dccb",
+  "material": "precast"
+ },
+ "trim": {
+  "color": "#efece2"
+ },
+ "base": {
+  "h": 0.8,
+  "color": "#5c5d5b",
+  "depth": 0.05
+ },
+ "floor_heights": [
+  5.6,
+  3.8,
+  3.76,
+  3.76,
+  3.76,
+  3.76,
+  3.76,
+  3.76,
+  3.76
+ ],
+ "bays": {
+  "x": [
+   3.72,
+   8.02,
+   12.32,
+   16.62,
+   30.52,
+   34.82,
+   39.12,
+   43.42
+  ]
+ },
+ "window": {
+  "type": "punched",
+  "w": 2.4,
+  "sill": 0.6,
+  "head": 2.05,
+  "recess": 0.14,
+  "frame": "#d4d6d2",
+  "glass": "#4a5560",
+  "mullions": {
+   "v": 1,
+   "h": 0
+  },
+  "sill_panel": {
+   "h": 0.45,
+   "color": "#efece2"
+  }
+ },
+ "curtain_slot": {
+  "x": [
+   20.8,
+   26.3
+  ],
+  "recess": 0.45,
+  "panes": 3,
+  "spandrel_h": 0.9,
+  "from_y": 0
+ },
+ "entrances": [
+  {
+   "x": 12.32,
+   "w": 2.4,
+   "h": 3.0,
+   "type": "double",
+   "canopy": {
+    "depth": 2.0,
+    "color": "#5c5d5b"
+   }
+  },
+  {
+   "x": 39.12,
+   "w": 2.4,
+   "h": 3.0,
+   "type": "double",
+   "canopy": {
+    "depth": 2.0,
+    "color": "#5c5d5b"
+   }
+  }
+ ],
+ "floor_overrides": {
+  "0": {
+   "window": {
+    "type": "ribbon",
+    "w": 3.2,
+    "sill": 0.8,
+    "head": 4.3
+   }
+  }
+ },
+ "parapet": {
+  "h": 0.9,
+  "coping": true
+ },
+ "notes": "f2_0/f2_1 (rectified auto, 20 px/m), f2_2; ground floor mostly hidden by trees; raised parapet blocks = BPDA penthouse ring"
+}

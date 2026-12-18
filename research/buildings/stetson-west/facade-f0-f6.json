@@ -1,0 +1,2 @@
+{"edge":"S end (0) / N end (6)","length":[17.05,17.45],"wall":{"color":"#d8d3ca"},"bays":{"count":3,"centres":[4.2,7.6,11.0],"w":2.5},
+ "window":{"type":"strip","y0":0.3,"y1":13.1},"door":{"strip":0},"signs":[{"text":"STETSON / HALL / WEST","x":"near W corner","y":2.0,"h":0.18,"color":"#4a3a2c"}]}

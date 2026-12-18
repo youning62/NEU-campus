@@ -1,0 +1,40 @@
+{
+ "wall": {
+  "color": "#cbbd9f",
+  "material": "precast"
+ },
+ "ground_h": 4.5,
+ "floor_h": 3.15,
+ "window": {
+  "w": 1.75,
+  "sill": 0.75,
+  "head": 2.5,
+  "type": "punched",
+  "recess": 0.15,
+  "frame": "#b9bfc0",
+  "glass": "#33434a",
+  "mullions": {
+   "v": 1,
+   "h": 0
+  }
+ },
+ "parapet": {
+  "h": 1.45
+ },
+ "lit": 0.35,
+ "floors": 8,
+ "glass_strip": {
+  "x": 0,
+  "w": 1.2
+ },
+ "glazed_panels": {
+  "x": [
+   1.4,
+   5.2
+  ],
+  "levels": [
+   3,
+   6
+  ]
+ }
+}

@@ -1,0 +1,204 @@
+// Engine: renderer, sky & lighting, time of day, colliders, labels, per-frame updaters.
+import * as THREE from 'three';
+import { Sky } from 'three/examples/jsm/objects/Sky.js';
+import { pointInPoly, bbox, centroid, signedArea } from './util.js';
+
+export function createEngine(canvas, data) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.9;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 9000);
+  camera.position.set(0, 1.7, 0);
+  camera.rotation.order = 'YXZ';
+
+  // ---------- sky ----------
+  const sky = new Sky();
+  sky.scale.setScalar(8000);
+  const su = sky.material.uniforms;
+  su.turbidity.value = 4; su.rayleigh.value = 1.2; su.mieCoefficient.value = 0.004; su.mieDirectionalG.value = 0.8;
+  scene.add(sky);
+
+  const hemi = new THREE.HemisphereLight(0xcfe3ff, 0x6b6a5e, 0.9);
+  scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xfff2dd, 2.6);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(4096, 4096);
+  const S = 160;
+  Object.assign(sun.shadow.camera, { left: -S, right: S, top: S, bottom: -S, near: 10, far: 1600 });
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.6;
+  scene.add(sun, sun.target);
+
+  scene.fog = new THREE.FogExp2(0xc9d6e3, 0.00022);
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envScene = new THREE.Scene();
+  const envSky = new Sky(); envSky.scale.setScalar(1000); envScene.add(envSky);
+  let envRT = null;
+  let envScale = 0.12;
+
+  // ---------- time of day ----------
+  const timeListeners = [];
+  const time = {
+    hours: 15.5, night: 0, sunDir: new THREE.Vector3(),
+    onChange(fn) { timeListeners.push(fn); fn(time); },
+    set(h) {
+      time.hours = ((h % 24) + 24) % 24;
+      // simple solar model for Boston in late spring
+      const dayFrac = (time.hours - 6) / 14.5; // sunrise 6:00, sunset 20:30
+      const elev = Math.sin(Math.PI * dayFrac) * 68 - 6; // degrees
+      const azim = 90 + 180 * dayFrac; // east -> south -> west (deg from north, clockwise)
+      const el = THREE.MathUtils.degToRad(elev), az = THREE.MathUtils.degToRad(azim);
+      // north = -z, east = +x
+      time.sunDir.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).normalize();
+      su.sunPosition.value.copy(time.sunDir);
+      envSky.material.uniforms.sunPosition.value.copy(time.sunDir);
+      for (const k of ['turbidity', 'rayleigh', 'mieCoefficient', 'mieDirectionalG']) envSky.material.uniforms[k].value = su[k].value;
+      const day = THREE.MathUtils.clamp((elev + 4) / 14, 0, 1);
+      time.night = 1 - day;
+      const warm = THREE.MathUtils.clamp(1 - (elev - 2) / 25, 0, 1);
+      sun.color.setRGB(1, 0.95 - 0.35 * warm, 0.87 - 0.55 * warm);
+      sun.intensity = 2.8 * day;
+      hemi.intensity = 0.25 + 0.45 * day;
+      hemi.color.setRGB(0.55 + 0.26 * day, 0.6 + 0.29 * day, 0.75 + 0.25 * day);
+      renderer.toneMappingExposure = 0.55 + 0.4 * day;
+      const fogDay = new THREE.Color(0xc9d6e3), fogNight = new THREE.Color(0x0d1320), fogDusk = new THREE.Color(0xd9b49a);
+      scene.fog.color.copy(fogDay).lerp(fogDusk, warm * day * 0.7).lerp(fogNight, time.night);
+      if (envRT) envRT.dispose();
+      envRT = pmrem.fromScene(envScene, 0, 0.1, 2000);
+      scene.environment = envRT.texture;
+      scene.environmentIntensity = (0.25 + 0.75 * day) * envScale;
+      for (const fn of timeListeners) fn(time);
+    },
+  };
+
+  // ---------- colliders: 2D segments with vertical extent, spatial hash ----------
+  const CELL = 16;
+  const grid = new Map();
+  const key = (cx, cz) => cx * 73856093 ^ cz * 19349663;
+  function addSeg(x1, z1, x2, z2, y0, y1) {
+    const seg = { x1, z1, x2, z2, y0, y1 };
+    const minX = Math.floor(Math.min(x1, x2) / CELL), maxX = Math.floor(Math.max(x1, x2) / CELL);
+    const minZ = Math.floor(Math.min(z1, z2) / CELL), maxZ = Math.floor(Math.max(z1, z2) / CELL);
+    for (let cx = minX; cx <= maxX; cx++) for (let cz = minZ; cz <= maxZ; cz++) {
+      const k = key(cx, cz);
+      let arr = grid.get(k); if (!arr) grid.set(k, (arr = []));
+      arr.push(seg);
+    }
+  }
+  const colliders = {
+    /** polygon [[x,z],...] solid between y0..y1 */
+    addPolygon(poly, y0 = 0, y1 = 100) {
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i], b = poly[(i + 1) % poly.length];
+        addSeg(a[0], a[1], b[0], b[1], y0, y1);
+      }
+    },
+    /** open polyline wall (fence, rail barrier) */
+    addPolyline(pts, y0 = 0, y1 = 2) {
+      for (let i = 1; i < pts.length; i++) addSeg(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], y0, y1);
+    },
+    /** axis-free box: center x,z, size w (local x) d (local z), rotation about Y */
+    addBox(x, z, w, d, rotY = 0, y0 = 0, y1 = 3) {
+      const c = Math.cos(rotY), s = Math.sin(rotY);
+      const corners = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map(([u, v]) => [x + u * c + v * s, z - u * s + v * c]);
+      colliders.addPolygon(corners, y0, y1);
+    },
+    addCircle(x, z, r, y0 = 0, y1 = 3, n = 8) {
+      const p = [];
+      for (let i = 0; i < n; i++) p.push([x + Math.cos((i / n) * Math.PI * 2) * r, z + Math.sin((i / n) * Math.PI * 2) * r]);
+      colliders.addPolygon(p, y0, y1);
+    },
+    /** resolve a moving circle (feet at y, head at y+h). Mutates pos (Vector3). */
+    resolve(pos, radius, h = 1.8) {
+      const cx = Math.floor(pos.x / CELL), cz = Math.floor(pos.z / CELL);
+      for (let iter = 0; iter < 3; iter++) {
+        let moved = false;
+        for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+          const arr = grid.get(key(cx + dx, cz + dz));
+          if (!arr) continue;
+          for (const s of arr) {
+            if (pos.y + h < s.y0 || pos.y + 0.3 > s.y1) continue;
+            const ex = s.x2 - s.x1, ez = s.z2 - s.z1;
+            const L2 = ex * ex + ez * ez || 1e-9;
+            let t = ((pos.x - s.x1) * ex + (pos.z - s.z1) * ez) / L2;
+            t = Math.max(0, Math.min(1, t));
+            const qx = s.x1 + ex * t, qz = s.z1 + ez * t;
+            const ddx = pos.x - qx, ddz = pos.z - qz;
+            const d2 = ddx * ddx + ddz * ddz;
+            if (d2 < radius * radius) {
+              const d = Math.sqrt(d2) || 1e-6;
+              const push = radius - d;
+              pos.x += (ddx / d) * push; pos.z += (ddz / d) * push;
+              moved = true;
+            }
+          }
+        }
+        if (!moved) break;
+      }
+    },
+  };
+
+  // ---------- walkable surfaces (stairs, plazas, bridges, platforms) ----------
+  // Each: {poly, y} flat, or {poly, fn(x,z)->y}. Player stands on highest surface below head that is <= feet + stepHeight.
+  const surfaces = [];
+  const walkable = {
+    addFlat(poly, y) { surfaces.push({ poly, y, bb: bbox(poly) }); },
+    addFn(poly, fn) { surfaces.push({ poly, fn, bb: bbox(poly) }); },
+    heightAt(x, z, maxY = Infinity) {
+      let best = 0;
+      for (const s of surfaces) {
+        const b = s.bb;
+        if (x < b.minX || x > b.maxX || z < b.minZ || z > b.maxZ) continue;
+        if (!pointInPoly(x, z, s.poly)) continue;
+        const y = s.fn ? s.fn(x, z) : s.y;
+        if (y <= maxY && y > best) best = y;
+      }
+      return best;
+    },
+  };
+
+  // ---------- labels / locations ----------
+  const labelList = [];
+  const labels = {
+    list: labelList,
+    /** {name, x, z, poly?, kind?, teleport?: {x,z,yaw}?, priority?} */
+    add(l) {
+      if (!l.name) return;
+      if (l.poly && (l.x === undefined)) { const c = centroid(l.poly); l.x = c[0]; l.z = c[1]; }
+      if (l.poly) l.bb = bbox(l.poly);
+      labelList.push(l);
+      return l;
+    },
+    at(x, z) {
+      let inside = null, near = null, nd = 40;
+      for (const l of labelList) {
+        if (l.poly && l.bb && x >= l.bb.minX - 1 && x <= l.bb.maxX + 1 && z >= l.bb.minZ - 1 && z <= l.bb.maxZ + 1 && pointInPoly(x, z, l.poly)) {
+          if (!inside || (l.priority || 0) > (inside.priority || 0)) inside = l;
+        }
+        const d = Math.hypot(l.x - x, l.z - z) - (l.radius || 0);
+        if (d < nd && l.kind !== 'area') { nd = d; near = l; }
+      }
+      return { inside, near };
+    },
+  };
+
+  // ---------- per-frame updaters ----------
+  const updaters = [];
+  const onUpdate = (fn) => updaters.push(fn);
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  return { THREE, renderer, scene, camera, sky, sun, hemi, time, colliders, walkable, labels, onUpdate, updaters, data };
+}

@@ -1,0 +1,18 @@
+{
+  "facade": "front (Huntington), line (138.9,-141.7)->(152.7,-150.2), 16.21 m; upper plane 1.5 m behind",
+  "wall": {"color": "#a8684c", "material": "brick", "east_house_color": "#8e5442"},
+  "trim": {"color": "#c9bda8"},
+  "ground_h": 4.85, "floor_heights": [4.85, 3.05, 3.05, 3.05, 4.6],
+  "sills": [5.2, 8.25, 11.3, 14.35],
+  "window": {"w": 0.82, "h": 1.75, "type": "punched", "frame": "#e2ded4", "mullions": {"v": 0, "h": 1}, "lintel": "soldier"},
+  "bows": [{"house": "311", "u0": 0.5, "u1": 5.0, "proj": 1.0, "facets": 5, "windows_on": [1, 2, 3]},
+           {"house": "309A", "u0": 8.95, "u1": 13.15, "proj": 1.0, "facets": 5, "windows_on": [1, 2, 3]}],
+  "flat_windows": [{"house": "309A", "u": 14.55}],
+  "slot": {"u0": 5.41, "u1": 8.78, "floor_y": 4.8},
+  "cornice": {"type": "corbelled brick frieze", "bands": [[16.5, 16.7, 0.05], [16.85, 17.05, 0.1], [17.2, 17.45, 0.16]], "stone_band": [17.55, 17.7, 0.2]},
+  "parapet": {"top": 18.6, "coping": "#c9bda8"},
+  "shopfront": {"tile": "#ddd6c6", "inlay": "#9c978c", "fascia": [3.1, 4.05, "#2c2622"], "cornice": [4.05, 4.85, "#8f7462"],
+    "openings": [[0.45, 1.45, "door"], [1.6, 4.55, "window"], [5.9, 7.2, "residential door, recess 1.0"], [8.2, 9.8, "window"], [10.3, 11.5, "door, recess 0.6"], [12.2, 15.65, "window"]]},
+  "signs": [{"text": "311-309", "u": 6.8, "y": 3.25, "h": 0.6, "color": "#efe8da", "bg": "#5b2b25", "font": "Georgia serif"}],
+  "ac": [["311 bow facet 1", 14.35], ["309A flat", 5.2]]
+}

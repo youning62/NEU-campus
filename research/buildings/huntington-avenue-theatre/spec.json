@@ -1,0 +1,26 @@
+{
+  "building": "w181035324 (+ w181035325 rear wing)",
+  "facades": {
+    "huntington (f3, az 312, u from NE corner, L 26.42)": {
+      "wall": {"ground": {"material": "limestone", "color": "#d3c9b5", "y": [0, 6.95]}, "upper": {"material": "brick", "color": "#8a5e50", "y": [6.95, 14.6]}},
+      "plinth_h": 1.25,
+      "pilasters": {"u": [0.4, 5.91, 20.51, 26.02], "w": 0.85, "depth": 0.28, "order": "fluted Corinthian", "y": [6.95, 14.6]},
+      "entablature": {"architrave": [14.6, 15.05], "frieze": [15.05, 15.6], "cornice": [15.6, 16.45], "cornice_depth": 1.04, "modillions": 0.6},
+      "balustrade": {"y": [16.45, 17.4]},
+      "side_bays": {"u": [3.15, 23.27], "porch": {"plan": "bow", "half_w": 2.3, "depth": 1.35, "columns": 4, "ionic_r": 0.15, "top": 4.8, "cornice": 5.7, "balcony_rail": 0.95},
+                     "french_window": {"w": 1.4, "y": [6.05, 8.6], "pediment": "segmental, top ~10.3"},
+                     "oculus": {"y": 12.3, "r": 0.45, "cartouche": 1.8}},
+      "centre": {"terrace": {"u": [5.95, 20.47], "depth": 1.7, "h": 1.25}, "windows": {"u": [8.11, 18.31], "w": 1.6, "y": [3.25, 4.65]},
+                 "poster_cases": [9.11, 17.31], "lanterns": [8.86, 11.76, 14.66, 17.56], "canopy": {"y": 5.95, "depth": 1.25, "color": "#262626"}},
+      "signs": [
+        {"text": "THE HUNTINGTON + 'fierce artistry, unparalleled storytelling, unforgettable experiences'", "type": "vinyl banner", "w": 12.8, "h": 5.5, "y": 7.75, "bg": "#e2602f", "fg": "#f2d33c"},
+        {"text": "THE HUNTINGTON THEATRE", "type": "bronze letters", "y": 13.62, "h": 0.55, "color": "#2c2924"},
+        {"text": "THE HUNTINGTON THEATRE", "type": "vertical blade, SW corner", "y": [9.6, 15.4], "projection": 1.05},
+        {"text": "THE HUNTINGTON THEATRE", "type": "sidewalk pylon, black/white", "h": 3.4}
+      ]
+    },
+    "sw / ne / rear": {"material": "brick", "color": "#8a5e50", "top": "17.35 m for the first 3 m, then BPDA roof + 0.55 m parapet (auditorium 15.5-18, fly tower ~25)"}
+  },
+  "roof": {"front": 15.9, "auditorium": "BPDA faces 15.5-18", "fly_tower": "24.4-25.1 + vent housing to 28.4", "hatches": 4, "color": "#cfd0cb"},
+  "rear_wing_w181035325": {"h": 12.8, "material": "brick (unverified, no imagery)", "rooftop_units": 5}
+}

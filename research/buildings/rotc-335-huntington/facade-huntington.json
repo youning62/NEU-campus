@@ -1,0 +1,19 @@
+{
+  "facade": "Huntington Ave (fetch facade 5)", "len": 15.88,
+  "wall": {"color": "#d8cfb8", "material": "brick"},
+  "trim": {"color": "#d3c6a6"},
+  "base": {"h": 5.3, "color": "#d0c6ae", "rustication": 0.5},
+  "floor_heights": [2.6, 3.1, 2.9, 2.9, 2.9, 2.9],
+  "sills": [0.4, 2.6, 5.7, 8.6, 11.5, 14.4],
+  "bays": [{"u": 2.5, "chord": 3.8, "proj": 0.85}, {"u": 13.38, "chord": 3.8, "proj": 0.85}],
+  "window": {"w": 1.15, "h": 1.65, "type": "punched", "style": "1/1", "frame": "#e8e4da", "lintel": "flat"},
+  "centre_windows_u": [5.1, 7.3, 8.6, 10.8],
+  "entrances": [
+    {"u": 7.94, "w": 1.9, "type": "porch", "columns": [6.69, 9.19], "steps": 5, "top": 0.9, "balustrade_y": 4.7},
+    {"u": 5.4, "type": "basement", "awning": {"color": "#a8262b", "text": "ARMY ROTC"}},
+    {"u": 10.6, "type": "basement", "awning": {"color": "#1d1c1c", "text": "TBL"}, "sign": "TBL Huntington SALON & BARBER"}
+  ],
+  "balconies": [{"type": "stone", "floors": [3, 5], "u0": 6.5, "u1": 9.4}, {"type": "iron", "floors": [3, 4, 5], "u": [5.1, 10.8]}],
+  "cornice": {"y": 16.7, "h": 1.2, "proj": 0.7, "color": "#e4ddca", "bay_crowns": 18.4},
+  "roof": 18.0
+}

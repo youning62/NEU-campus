@@ -1,0 +1,22 @@
+{
+  "facade": "Huntington Ave front (refit frame a=(152.7,-150.2), t=(0.872,-0.490))",
+  "length": 15.15,
+  "wall": {"color": "#8a5143", "material": "brick"},
+  "trim": {"color": "#cbbca6"},
+  "base": {"h": 0.4, "color": "#b9aa94"},
+  "ground_h": 4.9,
+  "floor_heights": [4.9, 3.0, 3.0, 3.0, 3.0],
+  "sills": [5.75, 8.75, 11.75, 14.75],
+  "parts": [
+    {"name": "W section", "u": [0, 5.43], "v": 0, "windows": [{"u": 1.4, "w": 0.95, "type": "single"}, {"u": 3.9, "w": 1.75, "type": "pair"}],
+     "ground": [{"u": 1.4, "type": "hooded door", "w": 1.0, "h": 2.5}, {"u": 3.9, "type": "round arch + swag", "w": 1.5, "spring": 2.9}]},
+    {"name": "central bay side", "u": 5.43, "v": [0, 1.56], "windows": [{"w": 0.55, "type": "narrow"}], "ground": "2 blind panels"},
+    {"name": "central bay", "u": [5.43, 12.0], "v": 1.56, "piers": [[5.43, 5.98], [8.43, 8.98], [11.45, 12.0]],
+     "windows": [{"u": 7.2, "w": 1.75, "type": "pair"}, {"u": 10.2, "w": 1.75, "type": "pair"}], "ground": {"storefront": [6.0, 11.4], "sign_band": [4.0, 4.6]}},
+    {"name": "E canted bay", "u": [12.0, 15.15], "proj": 0.85, "facets": [1.03, 1.95, 1.03], "windows": [{"w": 0.5}, {"w": 0.95}, {"w": 0.5}], "ground": "hooded door on front facet"}
+  ],
+  "window": {"h": 1.75, "type": "punched", "frame": "#ece9e0", "style": "1/1 double hung", "sill": "stone", "lintel": "flat stone", "jambs": "block-and-start stone"},
+  "cornice": {"frieze": [16.75, 17.4], "modillions": 0.55, "lip": [17.4, 17.65], "proj": 0.5, "color": "#cbbca6"},
+  "parapet": {"top": 18.5, "central_top": 19.0, "coping": "#cbbca6"},
+  "ac": [["W single", "F3"], ["W single", "F4"], ["swag pair", "F2"], ["swag pair", "F3"], ["centre pair E", "F2"], ["centre pair W", "F4"], ["E bay front", "F3"]]
+}

@@ -1,0 +1,19 @@
+# local scratch / build outputs
+.agent/
+node_modules/
+dist/
+*.log
+__pycache__/
+# large, re-fetchable raw data (see research/raw/README or tools in .claude/skills/photo-to-model)
+research/raw/
+# third-party imagery: re-fetch with the skill tools; Esri imagery is reference-only and NOT redistributable
+research/buildings/*/mapillary/
+research/buildings/*/refs/
+research/buildings/*/extra/
+**/aerial*.jpg
+**/aerial*.png
+**/*esri*
+**/compare-aerial*.png
+# secrets never go in the repo
+.env
+*.key

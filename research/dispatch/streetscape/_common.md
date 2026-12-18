@@ -1,0 +1,110 @@
+# Streetscape: common rules for all sub-agents (read this first)
+
+Lead: **streetscape-lead**. Reviews go through main. Log: `research/regions/streetscape.md`. Street facts: `research/streets.md`.
+Read these first: `ARCHITECTURE.md` (all of it, especially "Screenshots: shared browser queue"), `research/streets.md`, and
+`.claude/skills/photo-to-model/SKILL.md` (aerial.py, compare.py, fetch_mapillary.py).
+
+## 1. Where your code lives and how it is wired (already done, don't re-wire)
+The lead has pre-wired one integration point per sub-item. **You only edit the files your brief lists as owned.**
+
+| slug | owned entry | called from | legacy switch |
+|---|---|---|---|
+| roads-markings | `src/world/ground/markings/**` + `src/world/ground.js`, `src/world/ground/plan.js`, `src/world/ground/textures.js` | `ground.js` → `GMark.build(ctx, plan, M, Y)` after flat layers/curbs | `export const disablesLegacy = ['white','yellow']` |
+| greenery | `src/world/streetscape/greenery/**` + `src/world/ground/greenery.js` | streetscape.js `SUBS` loop; ground.js → `GGreen.patchData(data)` before planGround, `GGreen.build(...)` after layers | `export const disables = [...]` |
+| signals-signs | `src/world/streetscape/signals-signs/**` | streetscape.js `SUBS` loop | `disables` |
+| lamps-furniture | `src/world/streetscape/lamps-furniture/**` | streetscape.js `SUBS` loop | `disables` |
+| fences-railings | `src/world/streetscape/fences-railings/**` | streetscape.js `SUBS` loop | `disables` |
+| bus-stops | `src/world/streetscape/bus-stops/**` | streetscape.js `SUBS` loop | `disables` |
+| greenline-track | `src/world/greenline.js`, `src/world/greenline/**` | `index.js` (legacy module `greenline`) | edit in place |
+
+- Streetscape sub-modules export `name`, `disables` and `async build(ctx, S)`. They run in this order:
+  bus-stops → signals-signs → fences-railings → lamps-furniture → greenery. This happens **before** the legacy random
+  scatter, so whatever you place claims space and the legacy code avoids it.
+- `S` (see `const S = {` in `src/world/streetscape.js`) gives you:
+  - `geo`: `roadClear`, `railClear`, `inBuilding`, `free`/`occupy`, `junctionDist`, `nearestRoad`, `footClear`,
+    `areasAt`, `pip`, `vehRoads` with `_left/_right/_swL/_swR/_hw`, `junctions`, `paths`, `sidewalks`, `areas`. See
+    `streetscape/geo.js`.
+  - Helpers: `okProp(x,z,r,opts)`, `inKeepOut(x,z)` (the site modules' `ctx.siteKeepOut`), `crossClear`, `onPark`,
+    `badArea`, `keepByDist`.
+  - Data: `sideSamples` (curb samples every 3 m: `x,z` = curb + 0.7 m, `ex,ez` = curb edge, `nx,nz` = toward road,
+    `ux,uz` = along, `r` = road, `sw` = sidewalk width) and `SW_Y` (0.15).
+  - `circ(x,z,r,h)` / `boxC(x,z,w,d,ry,h)` queue colliders. `addLampHead(x,y,z,kind)` hooks a light into night halos and
+    the 4 nearest point lights. `addSignalSpot(x,z,r)`.
+  - Point grids: `lampGrid`, `treeOcc`, `benchGrid`, `binGrid`, `rackGrid`, `hydGrid`, `meterGrid` (`.add(x,z)`, `.near(x,z,r)`).
+  - `furnMat` is the shared vertex-colour material. `updaters` is the LOD band list: push anything with `.update(px,pz)`,
+    e.g. a `Banded` from `streetscape/inst.js`.
+- Legacy `disables` keys: `signals osmTrees osmLamps streetLamps streetTrees parkTrees campusTrees grates hydrants bins
+  meters news ubox pathTrees pathLamps benches pathBins bollards racks bluebikes nameSigns stopSigns`.
+  Disable only what you fully replace.
+- You may **read and import** `streetscape/{geo,inst,mesher,props,signs,trees}.js` and `greenline/common.js`.
+  Don't edit them unless your brief says you own them. Copy what you need into your folder.
+- Need a change in a file you don't own (streetscape.js, _sub.js, geo.js, another slug's folder)? Describe it in your
+  report and the lead will make it.
+
+## 2. Coordination: never draw over building site work
+- **RULE: every streetscape scatter respects `ctx.siteKeepOut`.** Since 2026-12-17 `streetscape.js` wraps `geo.free` so it
+  returns false inside any keep-out polygon, and `okProp` goes through it, so legacy scatter respects it everywhere. Your
+  code must place every prop through `S.geo.free` / `S.okProp`, or test `S.inKeepOut` explicitly. Line features (fences,
+  hedges) are tested every 1 m.
+- **`ctx.siteKeepOut`** (polygons from core `site-*`, speare-stetson-quad, 309-311 Huntington and others): place **nothing**
+  inside these: no trees, benches, lamps, bins, racks or fences. Test with `S.inKeepOut(x,z)`.
+- Roads hidden by building modules (`hidesRoads`) and areas (`hidesAreas`) are already removed from `ctx.data` for
+  you. Never re-add them from the raw OSM file or the groundplan. Modules that own their paving: stetson-east,
+  speare-stetson-quad, isec-bridge, columbus-garage, renaissance-garage, mfa-garage, speare-hall, plus the pending
+  westvillage-landscape and core site-* modules.
+  ```
+  grep -rn "hidesRoads\|hidesAreas\|siteKeepOut" src/world/b src/world/shopblocks
+  ```
+- Never place props inside a building footprint (`geo.inBuilding`) or on hand-modelled building sites. Never place props
+  on the Green Line reservation (`geo.railClear`).
+- Building agents own items attached to their buildings: entrance canopies, building signs, private plaza lamps and
+  site trees. Region leads own region kits. **Do not edit any `src/world/b/**`, `src/world/shopblocks/**` or other leads'
+  briefs.**
+- Out of scope for everyone here: Ruggles station busway (ruggles-station module), the Symphony/Prudential headhouses
+  (greenline-track may polish them), and shop fronts.
+
+## 3. References (fidelity standard 1:1)
+- **Allowed:** Mapillary (CC-BY-SA 4.0), Wikimedia Commons (per file), BPDA groundplan/ortho (PDDL), the MBTA v3 API
+  (`https://api-v3.mbta.com`, no key needed), and Esri imagery as reference only (never embed it).
+  **Never use Google Street View or any Google imagery.**
+- Mapillary: call `https://graph.mapillary.com/...` with **no auth header**. The proxy injects the token. Never write a
+  token anywhere. The lead's helper `python3 -I .agent/streetscape-lead/mly.py <tag> x z r yaw [n] [pitch]` (read-only for you; copy it if you need changes)
+  calls `images_in_bbox` + `pano_to_persp_R` from `fetch_mapillary.py`, game yaw →
+  compass = (360 − yaw) % 360, and writes `research/streets/mapillary/<tag>_<id>.jpg`.
+  Images the lead already fetched are in `research/streets/mapillary/`.
+- Ortho: `research/streets/aerial_campus_0.5m.jpg` (2023). Finer crops:
+  `python3 -I .claude/skills/photo-to-model/scripts/aerial.py --rect x0,z0,x1,z1 --res 0.15 --out .agent/<slug>/a.jpg`
+- Groundplan: `research/streets/groundplan.json` (2011–13, **stale on Huntington/Columbus/Forsyth**: the 2023 ortho wins).
+- Record every image you rely on in `research/ATTRIBUTION.md` (append a section `## streetscape/<slug>`).
+
+## 4. Performance (hard limits)
+- The whole frame is already ~1.1–1.3M triangles and 200+ draw calls. Each brief gives a budget. **Instance repeated props**
+  (`Banded` in `streetscape/inst.js` gives distance bands and LOD). Merge static one-offs per material. Share
+  `S.furnMat` (vertex colours) wherever you can.
+- No real-time lights except via `S.addLampHead` (the 4 nearest point lights are shared). Night glow = emissive.
+- Canvas textures ≤ 1024², atlased. No network, no image files at runtime.
+- Colliders: poles `circ(r≈0.1–0.2)`, boxes for shelters/benches/bins, polylines for fences
+  (`ctx.colliders.addPolyline(pts, 0, h)`).
+- Layer heights (ARCHITECTURE.md): road 0.02, markings 0.035 (with polygonOffset), sidewalk top 0.15,
+  reservation 0.16–0.25. Props on sidewalks stand at y = 0.15. Props on lawns stand at y = 0.
+
+## 5. Build, screenshots, scratch
+- Scratch goes in `.agent/<slug>/` only. Build with the minimal set:
+  `node tools/build.mjs --out=.agent/<slug> --only=ground,buildings,greenline,streetscape`
+  Add `allb` only for a final integration shot. It is slow: about 45 agents share 4 CPUs.
+- Screenshots: **only** `node tools/shot.mjs --dir=.agent/<slug> .agent/<slug>/x.png "x,y,z,yaw,pitch" 15.5 960 540`.
+  Use 960×540. Run them one at a time, never in parallel. The queue is global; waits of several minutes are normal.
+- Check per-module numbers in the shot log: `[module streetscape/<slug>] … ms`, plus draw calls and triangles.
+  Compare before/after from the same pose to get your delta.
+
+## 6. Deliverables (each slug)
+1. Code in your owned files. It must build with no page errors.
+2. `research/streets/<slug>/` containing:
+   - `compare-*.png`: **reference | game | 50 % blend from the same pose**. Use `compare.py --ref <jpg> --game <png> --out …`.
+     The Mapillary pose is `x, z` from the image, `y` = 2.3 for panos (1.7 handheld), plus the yaw you projected at.
+     Make ≥ 3 street-level compares and 1 top-down vs ortho compare.
+   - `notes.md`: facts (measurements, colours, counts), what you replaced or disabled, the draw-call/triangle delta, and
+     open issues.
+3. A short report to main with your slug, files, the budget delta, the compare image paths and anything the lead must change.
+
+The lead replies `accept <slug>` or `fix <slug>: …`.

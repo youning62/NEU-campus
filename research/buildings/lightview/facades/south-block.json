@@ -1,0 +1,23 @@
+{
+ "wall": {
+  "color": "#c48d5e",
+  "material": "brick"
+ },
+ "ground_h": 5.2,
+ "floor_h": 3.05,
+ "floors": 17,
+ "top": 55.0,
+ "window": {
+  "w": 1.0,
+  "sill": 0.8,
+  "head": 2.55,
+  "recess": 0.2
+ },
+ "louvre_panels": {
+  "w": 0.85,
+  "color": "#7f8487",
+  "every": "other window, SW/SE faces"
+ },
+ "corner": "rounded NW corner r=5 m",
+ "source": "mapillary f5_0, f7_0_812619648613206, f3_0 (2019), f0_1"
+}

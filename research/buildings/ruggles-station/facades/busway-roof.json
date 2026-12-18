@@ -1,0 +1,5 @@
+{"_facade": "SW / SE / NE open edges of the busway roof (68.1 m x 76.8 m)", "_refs": ["commons Ruggles Station seen from International Village.jpg"],
+ "roof": {"top": 9.0, "slab_bottom": 7.8, "color": "#a99c86"}, "truss": {"type": "Warren", "y0": 6.5, "y1": 7.8, "panel": 1.8, "color": "#e9ebea"},
+ "columns": {"type": "round concrete", "d": 0.84, "on": "bus platforms A (V 54) / B (V 72.4) + edges"},
+ "vault": {"crest": 15.6, "spring": 9.0, "width_along_U": 14.7, "grid": 1.5, "ribs": 6.0, "end_frame_top": 16.2},
+ "concourse": {"glazing": "storefront 3.0 m x 3.45 m modules, 0-7.8 m", "signs": ["DUNKIN' U 32.7", "Ruggles Pizza & Cafe U 62", "Bank of America ATM U 50"]}}

@@ -1,0 +1,7 @@
+{"facade": "north (Huntington Ave), edge (112.1,-89.3)->(86.8,-74.7), 29.2 m",
+ "wall": {"color": "#c6c4bf", "material": "brick"}, "base": {"h": 0.35, "color": "#a29c95", "material": "granite"},
+ "bays": {"count": 7, "width": 3.72, "first_edge_x": 1.08},
+ "window": {"type": "ribbon-strip", "w": 2.36, "sill": 3.35, "head": 16.85, "recess": 0.22, "frame": "#e6e4de", "mullions": {"v": 1, "h": 21}, "atlas": "white2x2"},
+ "basement_windows": {"per_bay": 2, "w": 0.94, "y": [0.35, 1.65], "atlas": "white2x2"},
+ "bands": [{"y": 17.15, "h": 0.2, "depth": 0.06, "color": "#cfc5b3"}], "parapet": {"top": 18.4, "coping": "#2f3133"},
+ "extras": ["picket fence 1.0 m out, 1.1 m high", "wall down-lights on piers at 2.25 m"], "entrances": [], "signs": []}

@@ -1,0 +1,8 @@
+{"wall":{"color":"#d2a68e","material":"precast","course":0.68},"ground_h":4.46,"floor_h":2.85,"floors":7,
+ "bays":{"width":3.1},"window":{"type":"punched","w":1.25,"sill":0.8,"head":2.35,"recess":0.2,"frame":"#c3c6c4","glass":"#6f8495","mullions":{"v":1,"h":0}},
+ "window_double":{"w":2.45,"mullions":{"v":3}},
+ "floor_overrides":{"0":{"window":{"w":2.3,"sill":0.85,"head":3.25,"frame":"#e1e3e2","mullions":{"v":4,"h":2}}}},
+ "storefront":{"from":"A North party wall","to":"gateway - 8 m","h":3.7,"module_w":1.2,"frame":"#e1e3e2","glass":"#93a6b1"},
+ "gateway":{"center":[-329.3,266.2],"w":8.6,"h":13.0,"corner_r":2.2,"walls":"#c3c6c6 siding","bay_window":{"floors":[6,7],"w":3.0,"out":0.45,"frame":"#e8e6e0"}},
+ "parapet":{"h":0.89,"coping":{"h":0.55,"color":"#5b3b2f","depth":0.35}},
+ "signs":[{"text":"NORTHEASTERN","y":21.68,"h":0.62,"style":"serif","where":"north of gateway"},{"text":"UNIVERSITY","y":21.68,"h":0.62,"style":"serif","where":"south of gateway"}]}

@@ -1,0 +1,82 @@
+{
+ "facade": "E5+E6 Gainsborough St wing (21.8 + 8.5 m), az 242",
+ "wall": {
+  "color": "#d6c8ad",
+  "material": "precast ashlar"
+ },
+ "base": {
+  "h": 0.6,
+  "color": "#c3b49d"
+ },
+ "floor_heights": [
+  5.0,
+  4.5,
+  4.5
+ ],
+ "parapet": {
+  "h": 0.5,
+  "coping": true
+ },
+ "window": {
+  "type": "continuous ribbon runs, 3 per floor",
+  "runs_s": [
+   [
+    0.6,
+    9.85
+   ],
+   [
+    10.45,
+    19.7
+   ],
+   [
+    20.3,
+    29.7
+   ]
+  ],
+  "y": [
+   [
+    8.0,
+    9.3
+   ],
+   [
+    12.2,
+    13.4
+   ]
+  ],
+  "recess": 0.4,
+  "mullions": "5 cm, approx. every 1.5 m",
+  "frame": "#9aa0a3",
+  "glass": "#2c4648"
+ },
+ "shop_sign_band": [
+  3.7,
+  5.0
+ ],
+ "floors": 3,
+ "ground": {
+  "storefront_s": [
+   [
+    0.5,
+    7.1
+   ],
+   [
+    7.9,
+    14.5
+   ],
+   [
+    15.3,
+    21.8
+   ],
+   [
+    22.6,
+    29.8
+   ]
+  ],
+  "y": [
+   0,
+   3.7
+  ],
+  "recess": 0.6,
+  "piers": "0.8 m square precast"
+ }
+}

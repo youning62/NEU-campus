@@ -1,0 +1,84 @@
+{
+ "wall": {
+  "color": "#b5644c",
+  "material": "brick"
+ },
+ "trim": {
+  "color": "#cbb995"
+ },
+ "base": {
+  "h": 0.7,
+  "color": "#cbb995"
+ },
+ "floor_heights": [
+  4.2,
+  3.05,
+  3.05,
+  3.05,
+  3.05,
+  3.05
+ ],
+ "window": {
+  "w": 1.45,
+  "sill": 0.8,
+  "head": 2.45,
+  "type": "punched",
+  "recess": 0.13,
+  "frame": "#dedcd4",
+  "glass": "#4f5e69",
+  "mullions": {
+   "v": 0,
+   "h": 1
+  },
+  "sill_depth": 0.07
+ },
+ "floor_overrides": {
+  "0": {
+   "window": {
+    "w": 1.9,
+    "sill": 0.95,
+    "head": 2.95,
+    "type": "punched",
+    "recess": 0.13,
+    "frame": "#dedcd4",
+    "glass": "#4f5e69",
+    "mullions": {
+     "v": 1,
+     "h": 1
+    }
+   },
+   "wall": {
+    "color": "#80766f",
+    "material": "brick"
+   }
+  }
+ },
+ "bands": [
+  {
+   "y": 3.2,
+   "h": 0.8,
+   "depth": 0.06
+  },
+  {
+   "y": 3.95,
+   "h": 0.27,
+   "depth": 0.16
+  }
+ ],
+ "cornice": {
+  "h": 0.9,
+  "depth": 0.42,
+  "top": 20.4
+ },
+ "parapet": {
+  "h": 0.4,
+  "coping": true
+ },
+ "length": 65.3,
+ "runs": [
+  "W pavilion 0-4.2",
+  "NW block 4.2-19.6: 4 bays, 6 storeys",
+  "low wing 19.6-47.2: ground + 1 floor, cornice at 8.2 m (BPDA), 8 bays",
+  "SE block 47.2-65.3: alternating paired (1.9 m) / single narrow (0.7 m) windows"
+ ]
+}

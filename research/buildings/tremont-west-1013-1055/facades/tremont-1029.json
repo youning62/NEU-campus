@@ -1,0 +1,71 @@
+{
+ "osm": "w405512787",
+ "num": "1029",
+ "a": [
+  316.4,
+  344.6
+ ],
+ "b": [
+  320.8,
+  341.3
+ ],
+ "len": 5.5,
+ "height_bpda": 11,
+ "wall": {
+  "color": "#a85b45",
+  "material": "brick"
+ },
+ "ground_h": 3.6,
+ "floors": 3,
+ "floor_h": 3.35,
+ "window": {
+  "type": "punched",
+  "columns": [],
+  "frame": "#efece4",
+  "sill_lintel": "#d0c6b0"
+ },
+ "oriels": [
+  {
+   "u0": 0.4,
+   "u1": 5,
+   "d": 0.75,
+   "c": "#7894a6"
+  }
+ ],
+ "cornice": {
+  "h": 0.7,
+  "d": 0.45,
+  "c": "#4a5c68"
+ },
+ "ground_storey": {
+  "wall": "#8f4c3a",
+  "elements": [
+   {
+    "kind": "door",
+    "u0": 0.35,
+    "u1": 1.4,
+    "h": 2.7,
+    "c": "#2a2a2a",
+    "recess": 0.9
+   },
+   {
+    "kind": "shop",
+    "u0": 2,
+    "u1": 5.3,
+    "top": 2.8,
+    "frame": "#f4f4f2",
+    "kick": "#f4f4f2",
+    "img": "inkWin",
+    "door": 0,
+    "sign": "ink",
+    "sy": [
+     2.95,
+     3.4
+    ],
+    "signW": 1.9,
+    "poi": "Ink Source",
+    "zh": "纹身店"
+   }
+  ]
+ }
+}

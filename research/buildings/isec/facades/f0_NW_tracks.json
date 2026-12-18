@@ -1,0 +1,25 @@
+{
+ "a": [
+  174.9,
+  194.5
+ ],
+ "b": [
+  160.4,
+  215.8
+ ],
+ "length": 25.77,
+ "wall": {
+  "color": "#7d8285",
+  "material": "metal",
+  "note": "perforated folded mid-grey aluminium panels, vertical joints 1.5 m, horizontal joints ~1.15 m"
+ },
+ "bands_y": [
+  5.8,
+  10.4,
+  14.8,
+  19.2,
+  23.6,
+  30.4
+ ],
+ "note": "no street imagery (faces MBTA tracks); panel + bands + stone base assumed"
+}

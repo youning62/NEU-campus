@@ -1,0 +1,60 @@
+{
+ "wall": {
+  "color": "#b8a08c",
+  "material": "precast"
+ },
+ "trim": {
+  "color": "#a48c78"
+ },
+ "base": {
+  "h": 1.0,
+  "color": "#8c7260",
+  "depth": 0.0
+ },
+ "ground_h": 3.1,
+ "floor_h": 3.1,
+ "floors": 6,
+ "window": {
+  "type": "ribbon",
+  "sill": 1.45,
+  "head": 2.65,
+  "recess": 0.3,
+  "frame": "none",
+  "glass": "open (see-through deck)"
+ },
+ "pilasters": {
+  "w": 0.6,
+  "depth": 0.12,
+  "color": "#b8a08c",
+  "end_w": 1.0
+ },
+ "parapet": {
+  "h": 1.1,
+  "coping": false,
+  "fence": {
+   "h": 1.15,
+   "color": "#2c3034",
+   "post_spacing": 2.4
+  }
+ },
+ "floor_overrides": {
+  "0": {
+   "window": {
+    "type": "grille",
+    "sill": 1.0,
+    "head": 2.65,
+    "grille": "#8a2a26 red-painted steel bars"
+   }
+  }
+ },
+ "lit": 0,
+ "_refs": [
+  "none usable (far, occluded)"
+ ],
+ "_facade": "NE end of the rail wing (az 42), split bay at 11 m",
+ "_length_m": 29.4,
+ "bays": {
+  "count": 4,
+  "width": 7.35
+ }
+}

@@ -1,0 +1,8 @@
+{"facade": "N (Huntington Ave)", "len": 38.88, "wall": {"color": "#efede9", "material": "brick"}, "trim": {"color": "#d6d5cf"},
+ "floor_heights": [4.0, 3.6, 4.2, 4.0], "top_band": [16.8, 19.8], "parapet": {"top": 19.8, "roof": 19.2, "coping": true},
+ "bays": {"corner": 1.11, "count_each_side": 8, "strip_w": 0.91, "pier_w": 0.99, "flank_pier": 1.11, "pitch": 1.90},
+ "window": {"type": "strip", "recess": 0.38, "sill": 0.6, "head": 16.8, "frame": "#3a3e43", "glass": "#1d2631",
+   "bands": [[0.6, 2.8, "glass"], [2.8, 4.9, "panel #cfd4d9"], [4.9, 7.0, "glass"], [7.0, 9.1, "panel"], [9.1, 11.1, "glass"], [11.1, 13.3, "panel"], [13.3, 15.35, "glass"], [15.35, 16.8, "transom"]]},
+ "curtain_bay": {"x": 16.455, "w": 5.97, "side_lights": 1.1, "glass": "#7d9fbf", "white_bands": [[3.6, 4.3], [7.3, 7.85], [11.5, 12.1], [15.6, 16.3]], "doors": [0.6, 2.95]},
+ "signs": [{"text": "ASA S. KNOWLES CENTER", "y": 7.38, "h": 0.4}, {"text": "NORTHEASTERN UNIVERSITY", "y": 4.05, "h": 0.2}, {"text": "SCHOOL OF LAW", "y": 3.62, "h": 0.42}],
+ "entrances": [{"x": 19.44, "type": "double", "landing": 0.6, "steps": 3, "ramp": "east, 1:12, railings"}]}

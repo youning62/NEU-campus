@@ -1,0 +1,6 @@
+{"facade": "NW wing north face (OSM facade 7, az 320), 56.7 m, BPDA roof 29.5", "refs": ["mapillary:2227964774599203", "mapillary:2543092892880811"],
+ "wall": {"color": "#8a4632", "material": "precast"}, "ground_h": 5.5, "floor_h": 3.1, "floors": 8,
+ "bays": {"count": 18, "width": 3.1}, "window": {"w": 1.35, "sill": 0.8, "head": 2.4, "type": "punched", "frame": "#e6e3dc", "glass": "#3a4c5e", "mullions": {"v": 1, "h": 0}},
+ "floor_overrides": {"0": {"window": {"type": "curtain"}, "curtain": {"module_w": 1.6, "transom_h": [3.4]}}},
+ "notes": "windows jitter +-0.6 m left/right per floor (not a strict grid); 3-storey glazed lounge (7.5 m wide) at 26.5-34 m from the NE end, floors 2-4; 2.3 m blank parapet band above floor 8",
+ "parapet": {"h": 2.3, "coping": true}, "lit": 0.45}

@@ -1,0 +1,12 @@
+{
+  "_facades": "commons block between the wings: S face = OSM edge 3 (courtyard, 24.39 m); N face recessed 4.0 m behind the edge-7 line (Speare Place), 24.3 m",
+  "_source": "f3_0_1433904271788245.jpg, f4_0_1023919933312639.jpg (S arcade), f7_0_1187126350541681.jpg (N arcade + steps), BPDA roof 6-8.5 m, Esri aerial (dark roof)",
+  "wall": {"color": "#ddd8cd", "material": "brick"},
+  "height": 7.0,
+  "arcade": {"count": 7, "end_pier": 1.2, "pitch": 3.14, "arch_w": 2.5, "spring": 4.1, "rise": 1.25, "recess": 1.6,
+             "back": "dark glazing / doors (store glass)"},
+  "north_terrace": {"h": 0.9, "depth": 2.6, "steps": {"n": 5, "riser": 0.18, "tread": 0.32, "w": 10.0, "x_centre": "arch 3"}, "rail": "black iron"},
+  "roof": {"color": "#3f3e3b", "parapet": {"h": 0.35, "coping": "#3a3a39"}},
+  "entrances": [{"face": "edge 4 (east wing courtyard side)", "x": 1.8, "w": 1.6, "h": 2.4, "type": "glass door", "canopy": {"depth": 1.2, "color": "#d8d4cb"}},
+                {"face": "edge 2 (west wing courtyard side, ResMail POI side)", "x": "len-1.8", "w": 1.6, "h": 2.4, "type": "glass door", "canopy": {"depth": 1.2}}]
+}

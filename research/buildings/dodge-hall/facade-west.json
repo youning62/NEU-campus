@@ -1,0 +1,13 @@
+{"facade": "west (Krentzman Quad), edge (86.8,-74.7)->(117.8,-20.8), 62.2 m",
+ "wall": {"color": "#c6c4bf", "material": "brick"}, "base": {"h": 0.35, "color": "#a29c95"},
+ "strip_centres_x": [3.34, 7.10, 10.86, 14.62, 18.38, 22.14, 25.90, 31.09, 36.28, 40.04, 43.80, 47.56, 51.32, 55.08, 58.84],
+ "window": {"w": 2.36, "sill": 3.35, "head": 16.85, "recess": 0.22, "atlas": "white2x2"},
+ "centre_strip": {"x": 31.09, "w": 3.45, "y": [6.6, 16.85], "atlas": "white1x2 x3 columns"},
+ "strips_over_side_doors": {"x": [25.90, 36.28], "y": [5.4, 16.85]},
+ "entrances": [
+  {"x": 31.09, "w": 2.6, "h": 4.1, "y": 1.47, "surround": {"w": 0.5, "top": 5.0, "color": "#cfc5b3"}, "sign": {"text": "DODGE HALL", "y": 5.94, "h": 0.3, "font": "Georgia serif", "color": "#2e2820"}, "transom_text": "324"},
+  {"x": 25.90, "w": 1.75, "h": 3.15, "y": 1.47, "surround": {"w": 0.35, "top": 3.8}},
+  {"x": 36.28, "w": 1.75, "h": 3.15, "y": 1.47, "surround": {"w": 0.35, "top": 3.8}}],
+ "stair": {"w": 16.2, "risers": 8, "rise": 0.165, "run": 0.33, "landing_d": 1.6, "cheek_blocks": {"w": 1.3}, "handrails_x": [27.89, 34.29]},
+ "lanterns": {"type": "double-arm black", "x": [28.21, 33.97], "y": 4.07},
+ "bands": [{"y": 17.15, "h": 0.2, "depth": 0.06}], "parapet": {"top": 18.4}}

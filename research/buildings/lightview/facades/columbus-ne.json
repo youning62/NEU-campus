@@ -1,0 +1,29 @@
+{
+ "wall": {
+  "color": "#b5603f",
+  "material": "brick"
+ },
+ "note": "not visible in refs (blocked); pattern mirrored from NW; service doors at ground",
+ "bays_explicit_centres_w": [
+  [
+   1.8,
+   1.2
+  ],
+  [
+   4.6,
+   2.2
+  ],
+  [
+   7.6,
+   1.2
+  ],
+  [
+   10.2,
+   1.3
+  ],
+  [
+   12.9,
+   1.0
+  ]
+ ]
+}

@@ -1,0 +1,156 @@
+{
+ "wall": {
+  "color": "#925a4e",
+  "material": "brick"
+ },
+ "trim": {
+  "color": "#d8cfb8"
+ },
+ "floor_heights": [
+  5.75,
+  3.83,
+  3.83,
+  3.83,
+  2.16
+ ],
+ "window": {
+  "type": "punched",
+  "w": 1.25,
+  "recess": 0.16,
+  "frame": "#ddd6c3",
+  "glass": "#52627a",
+  "mullions": {
+   "v": 0,
+   "h": 1
+  },
+  "lintel": "flared cast stone 0.36 h"
+ },
+ "rows_sill_head": [
+  [
+   3.0,
+   5.3
+  ],
+  [
+   7.5,
+   9.83
+  ],
+  [
+   11.33,
+   13.5
+  ],
+  [
+   15.17,
+   17.3
+  ]
+ ],
+ "basement": [
+  0.35,
+  1.2
+ ],
+ "bands": [
+  {
+   "y": 2.86,
+   "h": 0.14
+  },
+  {
+   "y": 7.36,
+   "h": 0.14
+  },
+  {
+   "y": 11.19,
+   "h": 0.14
+  },
+  {
+   "y": 15.03,
+   "h": 0.14
+  }
+ ],
+ "recessed_panels": {
+  "y0": 5.75,
+  "y1": 18.4,
+  "depth": 0.1
+ },
+ "parapet": {
+  "top": 19.4,
+  "coping": true
+ },
+ "attic": {
+  "y0": 19.4,
+  "y1": 22.0,
+  "setback": 0.5,
+  "material": "copper (verdigris) #79a3a6",
+  "window_row": [
+   19.85,
+   21.4
+  ]
+ },
+ "edge": [
+  [
+   218.0,
+   334.2
+  ],
+  [
+   208.4,
+   321.1
+  ]
+ ],
+ "len": 16.24,
+ "upper_x": [
+  1.7,
+  3.4,
+  5.6,
+  7.9,
+  10.4,
+  12.4
+ ],
+ "ground": [
+  [
+   0.65,
+   0.7
+  ],
+  [
+   1.9,
+   0.6
+  ],
+  [
+   10.45,
+   0.7
+  ],
+  [
+   12.25,
+   1.25
+  ]
+ ],
+ "service_door": {
+  "x": 0.65,
+  "w": 0.8,
+  "h": 2.4
+ },
+ "panels": [
+  [
+   0.8,
+   13.2
+  ]
+ ],
+ "green_panel": {
+  "x": [
+   3.6,
+   9.0
+  ],
+  "y": [
+   0,
+   5.3
+  ],
+  "windows": [
+   [
+    4.0,
+    6.2
+   ],
+   [
+    6.4,
+    8.6
+   ]
+  ],
+  "note": "dark green standing-seam metal panel over basement+ground, stepped cast-stone lintel"
+ }
+}

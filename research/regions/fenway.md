@@ -1,0 +1,76 @@
+# Region `fenway` — inventory, assignments, status
+
+Lead: fenway region lead. Scope: Huntington Ave west of Forsyth St to the data edge (x ≈ −704, near Evans Way /
+Louis Prang St), both sides; MFA + Fenway edge; Evans Way; Back Bay Fens edge near campus.
+Execution: region leads have no Agent tool → the region lead writes self-contained briefs to `research/dispatch/fenway/<slug>.md`;
+main spawns one agent per building (≈1 at a time for this region) and forwards results here for review; corrections go back as `fix <slug>: …`.
+Modules: `src/world/b/fenway/<slug>.js`; region kit `src/world/b/fenway/_kit/`; research `research/buildings/<slug>/`.
+
+Status legend: brief ready · dispatched · review · done (compare images reviewed) · skip (out of data range / other region)
+
+## Priority A — visible from Huntington Ave / campus
+| # | slug | name | OSM ids | BPDA id(s) | h (BPDA) | status |
+|---|------|------|---------|-----------|----------|--------|
+| 1 | mfa | Museum of Fine Arts (Huntington granite facade, Evans Wing on the Fenway, Art of the Americas glass wing, Linde wing, "Appeal to the Great Spirit", forecourt) | r63938 | BOS-3E07U-O3HT3-8U178, BOS-PH17J-IAH3T-N1LR7 | 28.9 | **done** (r3 accepted; 12 draws / 70.6k; nits: portico attic band slightly tall, Americas cube granite a bit cool; statue patina via sign atlas = no shadow) |
+| 2 | wit-525-huntington | Wentworth 525 Huntington Ave residence | w190324997 | BOS-Q2ME0-XRNWQ-8RY1K | 26.8 | **done** (r2 accepted; 11 draws / 9.0k tris; compares research/buildings/wit-525-huntington/compare-*.png) |
+| 3 | wit-555-huntington | Wentworth 555 Huntington Ave residence | w29717955 | BOS-53V0X-3MTEO-QVX3F | 32.7 | **done** (r2 accepted; 12 draws / 15.8k tris) |
+| 4 | huntington-497 | 491–497 Huntington Ave (apartments, north side) | r63753 | BOS-I1AUS-N517C-ZISGV / BOS-OIE9Z-4QBTH-4EED6 | 24.7 | **done** (r2 accepted; 10 draws / 45.8k; nit: red brick slightly too saturated) |
+| 5 | wentworth-quad | Wentworth Hall, Williston, Dobbs, Watson, Rubenstein (WIT) + 2 unnamed wings | w1416997332, w1416997333, w1416997331, w1416997330, w1416997336, w1416997334, w1416997335 | BOS-8X39X-XJ7MJ-KYA1P | 35.4 | **done** (r3 accepted; 12 draws / 52.5k; nits: lamp posts black vs olive-bronze) |
+| 6 | massart-tree-house | MassArt Tree House Residence Hall (578 Huntington) | w212128068 | BOS-UQT28-TENUP-287OC | 80.7 | **done** (r2 accepted; 10 draws / 2.7k; nit: copper hue slightly yellow vs orange-red) |
+| 7 | edwards-rodgers | Edwards/Rodgers Halls (WIT) | w29650880 | BOS-98KZP-FZJHG-OBN2I | 21.2 | **done** (r2 accepted; 11 draws / 19.0k; nit: portal frontispieces slightly heavy) |
+| 8 | engine-37 | BFD Engine 37 / Ladder 26 (560 Huntington) | w29801580 | BOS-TPAKP-MLTMZ-I3B57 | 17.6 | dispatched |
+| 9 | fens-gatehouses | Fens Gatehouse #1 + Stony Brook Gatehouse (Shattuck Visitor Center) | w29650820, w29619230 | BOS-QRMXO-Z65VC-H7QF0, BOS-55FYL-SMSZ7-073N9 | 6.8/7.3 | **done** (r2 accepted; 11 draws / 14.5k; nits: GH1 windows small, stone slightly cool) |
+| 10 | annunciation-cathedral | Annunciation Greek Orthodox Cathedral (514 Parker St) | w29559357 | BOS-EGHST-FJFIJ-YD1VF | 25.3 | **done** (r2 accepted; 10 draws / 33.0k; nit: towers slightly low from NW oblique) |
+
+## Priority B — Fenway / Evans Way / Museum Rd
+| # | slug | name | OSM ids | BPDA | h | status |
+|---|------|------|---------|------|---|--------|
+| 11 | mfa-garage | MFA Garage (20 Museum Rd) | w29863834 | BOS-C61Z8-9BNT3-BPZIW | 23.4 | dispatched |
+| 12 | smfa | SMFA at Tufts, 230 The Fenway (+ Van Alan Clark library) | w29650850 | BOS-MLCJS-3WZ0V-XP0M2 | 19.0 | dispatched |
+| 13 | gardner-museum | Isabella Stewart Gardner Museum (palace + Piano wing) | w29650851 | BOS-G4BFZ-…, BOS-IAPA9-…, BOS-1SRE1-…, BOS-5EXLX-… | 26.0 | dispatched |
+| 14 | evans-way-tudbury | MassArt Evans Way / Tudbury residence | w29614453 | BOS-AK5EP-QBLTA-65THE | 23.7 | dispatched |
+| 15 | louis-prang-row | 64 Louis Prang St, 7 Vancouver St, dorm w29650869 | w29616550, w29947325, w29650869 | BOS-DC0JW-…, BOS-D9Y8C-… | 14–17 | dispatched |
+
+## Priority C — Wentworth south of Huntington (Parker / Ward / Ruggles side)
+| # | slug | name | OSM ids | BPDA | status |
+|---|------|------|---------|------|--------|
+| 16 | wit-ceis | Center for Engineering, Innovation & Sciences | w835089778 | BOS-JR2EV-F3E6N-5Y4DH | brief ready |
+| 17 | wit-beatty | Beatty Hall (+ Alumni Library, Dunkin') | w29717385 | BOS-UP94R-DJUUZ-PMGUP | brief ready |
+| 18 | wit-annex | Annex Central / Annex South / Annex North | w29650905, w29650915, w29628092 | BOS-LNZEN-772XJ-D70M5 | brief ready |
+| 19 | wit-ira-allen | Ira Allen / Center for Sciences & Biomedical Eng. | w29628415 | BOS-YEB97-6S30K-M5PYV | brief ready |
+| 20 | wit-tansey | Tansey Gymnasium | w29611938 | BOS-8N5HW-1VR0K-1NM3P | brief ready |
+| 21 | ward-st-headworks | Ward Street Headworks | w29555018 | BOS-DSEUJ-BOR3S-TA266 | brief ready |
+
+## Out of range / other regions
+- MassArt main campus (621 Huntington: Kennedy, Tower, Design & Media Center) — BPDA BOS-Q84GB-1QFBK-8CVZB etc. at x ≈ −840; **no OSM roads/ground there** (extract ends at x ≈ −704) → skip unless ground is extended.
+- NEU West Village A–H, Burstein/Rubenstein Halls (444–464 Huntington, University Pizza), 407 Huntington, Cargill, Stearns, Behrakis, Willis → region `westvillage`; 140 The Fenway → region `north` (confirmed by main).
+- Green Line Museum of Fine Arts stop & tracks — greenline module.
+- Simmons, Park Drive / Queensberry residential — far from campus views, legacy extruder.
+
+## Shop blocks
+None real along this stretch (MFA shop/cafés are interior; University Pizza is in NEU's Burstein Hall; Dunkin' is inside Beatty Hall).
+
+## Log
+- Region kit `_kit/index.js` written and smoke-tested (shared materials, night driver, flush with budget log).
+- All 21 briefs written (`research/dispatch/fenway/`). Dispatch order sent to main: mfa → wit-525-huntington → huntington-497 → wit-555-huntington → wentworth-quad → massart-tree-house → edwards-rodgers → engine-37 → fens-gatehouses → annunciation-cathedral → mfa-garage → smfa → evans-way-tudbury → louis-prang-row → gardner-museum → wit-ceis → wit-beatty → wit-annex → wit-ira-allen → wit-tansey → ward-st-headworks.
+
+## Palette (sampled; update as agents report)
+See `PALETTE` in `src/world/b/fenway/_kit/index.js`.
+- wit-525-huntington round 1 reviewed: 10 draws / 7.2k tris, massing OK; fix list sent via main.
+- mfa r1 reviewed (12 draws / 55.9k tris) → fix list; kit PALETTE mfaGranite darkened to [186,180,168].
+- wit-555 r1 reviewed (10 draws / 15.3k) → minor fixes.
+- wit-525 r2 accepted.
+- wentworth-quad r1 reviewed (12 draws / 33.2k) → fix list; kit PALETTE witBrick=[122,88,72], witTrim=[189,183,169] adopted from its sampling.
+- wit-555 r2 accepted. huntington-497 r1 (10 draws / 37.2k) → fix. massart-tree-house r1 (10 draws / 2.5k) → fix.
+- mfa r2 reviewed (12 draws / 58.7k): forecourt, Evans, roofs accepted; final fix list sent. Kit mfaGranite warmed to [182,174,160].
+- huntington-497 r2 accepted.
+- mfa r3 accepted. wentworth-quad r2: compare-huntington was stale; lead shot research/regions/fenway/review-wentworth-quad-r2-lead-shot.png → fix #2.
+- edwards-rodgers r1 reviewed → fix.
+- edwards-rodgers r2 accepted.
+- wentworth-quad r3 accepted.
+- massart-tree-house r2 accepted.
+- fens-gatehouses r1 reviewed → fix.
+- Integration check 02 (after restart): 14 fenway modules load with no errors, all ≤12 draws / ≤60k tris (mfa 70.6k ≤150k); frame 202 calls / 1.16M tris incl. ground/buildings/streetscape. Shot: research/regions/fenway/integration-02-huntington-sw.png
+- annunciation-cathedral r1 reviewed (style corrected to Cram neoclassical) → minor fix.
+- fens-gatehouses r2 accepted.
+- annunciation-cathedral r2 accepted.

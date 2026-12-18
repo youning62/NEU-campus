@@ -1,0 +1,990 @@
+[
+{
+"id": "1399",
+"name": "Belvidere St @ Huntington Ave",
+"on": "Belvidere Street",
+"at": null,
+"x": 537.8,
+"z": -677.5,
+"routes": [
+"55",
+"57"
+]
+},
+{
+"id": "11390",
+"name": "Dalton St @ Belvidere St",
+"on": "Dalton Street",
+"at": "Scotia Street",
+"x": 358.8,
+"z": -756.4,
+"routes": [
+"55",
+"57"
+]
+},
+{
+"id": "1931",
+"name": "Ipswich St @ Boylston St",
+"on": "Ipswich Street",
+"at": "Boylston Street",
+"x": -13.3,
+"z": -795.4,
+"routes": [
+"55"
+]
+},
+{
+"id": "11389",
+"name": "Huntington Ave @ Prudential Station",
+"on": "Huntington Avenue",
+"at": "West Newton Street",
+"x": 630.7,
+"z": -618.4,
+"routes": [
+"39"
+]
+},
+{
+"id": "11388",
+"name": "Huntington Ave @ Belvidere St",
+"on": "Huntington Avenue",
+"at": "Belvidere Street",
+"x": 588.7,
+"z": -617.2,
+"routes": [
+"9",
+"39"
+]
+},
+{
+"id": "1250",
+"name": "Tremont St @ Concord Sq",
+"on": "Tremont Street",
+"at": "Concord Square",
+"x": 893.9,
+"z": -72.0,
+"routes": [
+"43"
+]
+},
+{
+"id": "1232",
+"name": "Tremont St @ Worcester St",
+"on": "Tremont Street",
+"at": "Worcester Street",
+"x": 872.0,
+"z": -44.6,
+"routes": [
+"43"
+]
+},
+{
+"id": "60",
+"name": "Washington St @ Lenox St",
+"on": "Washington Street",
+"at": "Lenox Street",
+"x": 843.3,
+"z": 538.5,
+"routes": [
+"SL4",
+"SL5",
+"15"
+]
+},
+{
+"id": "89",
+"name": "Massachusetts Ave @ St Botolph St",
+"on": "Massachusetts Avenue",
+"at": "Saint Botolph Street",
+"x": 417.9,
+"z": -278.6,
+"routes": [
+"1"
+]
+},
+{
+"id": "82",
+"name": "Massachusetts Ave @ Huntington Ave",
+"on": "Massachusetts Avenue",
+"at": "Saint Botolph Street",
+"x": 400.1,
+"z": -270.1,
+"routes": [
+"1"
+]
+},
+{
+"id": "188",
+"name": "Massachusetts Ave @ Massachusetts Ave Station",
+"on": "Massachusetts Avenue",
+"at": null,
+"x": 502.6,
+"z": -197.0,
+"routes": [
+"1"
+]
+},
+{
+"id": "187",
+"name": "Massachusetts Ave @ Massachusetts Ave Station",
+"on": "Massachusetts Avenue",
+"at": null,
+"x": 483.2,
+"z": -195.1,
+"routes": [
+"1"
+]
+},
+{
+"id": "1253",
+"name": "Tremont St @ Douglas Pk",
+"on": "Tremont Street",
+"at": "Lenox Street",
+"x": 511.8,
+"z": 199.8,
+"routes": [
+"43"
+]
+},
+{
+"id": "11228",
+"name": "Tremont St @ Lenox St",
+"on": "Tremont Street",
+"at": null,
+"x": 507.0,
+"z": 224.6,
+"routes": [
+"43"
+]
+},
+{
+"id": "1228",
+"name": "Tremont St @ Hammond St",
+"on": "Tremont Street",
+"at": "Hammond Street",
+"x": 426.1,
+"z": 286.5,
+"routes": [
+"43"
+]
+},
+{
+"id": "1254",
+"name": "Tremont St @ Burke St",
+"on": "Tremont Street",
+"at": "Burke Street",
+"x": 362.0,
+"z": 321.9,
+"routes": [
+"43"
+]
+},
+{
+"id": "11",
+"name": "Melnea Cass Blvd opp Kerr Way",
+"on": "Melnea Cass Boulevard",
+"at": "Shawmut Avenue",
+"x": 390.1,
+"z": 560.7,
+"routes": [
+"8",
+"19",
+"47"
+]
+},
+{
+"id": "84",
+"name": "Massachusetts Ave @ Tremont St",
+"on": "Massachusetts Avenue",
+"at": "Tremont Street",
+"x": 732.4,
+"z": 80.8,
+"routes": [
+"1"
+]
+},
+{
+"id": "1252",
+"name": "Tremont St @ Northampton St",
+"on": "Tremont Street",
+"at": "Northampton Street",
+"x": 647.0,
+"z": 106.9,
+"routes": [
+"43"
+]
+},
+{
+"id": "1230",
+"name": "Tremont St @ Northampton St",
+"on": "Tremont Street",
+"at": "Northampton Street",
+"x": 661.9,
+"z": 117.3,
+"routes": [
+"43"
+]
+},
+{
+"id": "87",
+"name": "Massachusetts Ave @ Tremont St",
+"on": "Massachusetts Avenue",
+"at": "Tremont Street",
+"x": 727.2,
+"z": 38.0,
+"routes": [
+"1"
+]
+},
+{
+"id": "1593",
+"name": "Ruggles St @ Shawmut Ave",
+"on": "Ruggles Street",
+"at": "Shawmut Avenue",
+"x": 411.2,
+"z": 859.8,
+"routes": [
+"8",
+"19",
+"47"
+]
+},
+{
+"id": "7",
+"name": "Melnea Cass Blvd @ Washington St",
+"on": "Melnea Cass Boulevard",
+"at": "Washington Street",
+"x": 627.1,
+"z": 721.6,
+"routes": [
+"CT3",
+"8",
+"19",
+"47"
+]
+},
+{
+"id": "77777",
+"name": "Melnea Cass Blvd @ Washington St",
+"on": "Melnea Cass Boulevard",
+"at": "Washington Street",
+"x": 630.7,
+"z": 746.6,
+"routes": [
+"CT3",
+"9"
+]
+},
+{
+"id": "61",
+"name": "Washington St @ Melnea Cass Blvd",
+"on": "Washington Street",
+"at": "Melnea Cass Boulevard",
+"x": 650.2,
+"z": 793.5,
+"routes": [
+"SL4",
+"SL5"
+]
+},
+{
+"id": "2",
+"name": "Washington St @ Melnea Cass Blvd",
+"on": "Washington Street",
+"at": null,
+"x": 652.8,
+"z": 825.3,
+"routes": [
+"1",
+"8",
+"15",
+"47",
+"171"
+]
+},
+{
+"id": "62",
+"name": "Washington St @ Williams St",
+"on": "Washington Street",
+"at": "Eustis Street",
+"x": 614.0,
+"z": 863.3,
+"routes": [
+"1",
+"8",
+"15",
+"47"
+]
+},
+{
+"id": "11792",
+"name": "Harrison Ave @ Melnea Cass Blvd",
+"on": "Harrison Avenue",
+"at": "Melnea Cass Boulevard",
+"x": 815.2,
+"z": 852.0,
+"routes": [
+"8",
+"47"
+]
+},
+{
+"id": "10101",
+"name": "Melnea Cass Blvd @ Harrison Ave",
+"on": "Melnea Cass Boulevard",
+"at": "Harrison Avenue",
+"x": 827.2,
+"z": 860.9,
+"routes": [
+"1"
+]
+},
+{
+"id": "6",
+"name": "Melnea Cass Blvd @ Harrison Ave",
+"on": "Melnea Cass Boulevard",
+"at": "Harrison Avenue",
+"x": 791.9,
+"z": 866.5,
+"routes": [
+"1",
+"9",
+"47",
+"171"
+]
+},
+{
+"id": "1923",
+"name": "Boylston St @ Jersey St",
+"on": "Boylston Street",
+"at": "Jersey Street",
+"x": -682.7,
+"z": -551.3,
+"routes": [
+"55"
+]
+},
+{
+"id": "1927",
+"name": "Jersey St @ Boylston St",
+"on": "Jersey Street",
+"at": "Boylston Street",
+"x": -705.0,
+"z": -520.8,
+"routes": [
+"55"
+]
+},
+{
+"id": "1926",
+"name": "Queensberry St @ Jersey St",
+"on": "Queensberry Street",
+"at": "Jersey Street",
+"x": -651.1,
+"z": -330.5,
+"routes": [
+"55"
+]
+},
+{
+"id": "1799",
+"name": "Ruggles St @ Huntington Ave",
+"on": "Ruggles Street",
+"at": null,
+"x": -485.6,
+"z": 253.5,
+"routes": [
+"CT3",
+"8",
+"19",
+"47"
+]
+},
+{
+"id": "1784",
+"name": "Ruggles St @ Huntington Ave",
+"on": "Ruggles Street",
+"at": null,
+"x": -450.1,
+"z": 280.7,
+"routes": [
+"CT3",
+"8",
+"9",
+"19",
+"22",
+"28",
+"47",
+"65",
+"85"
+]
+},
+{
+"id": "1322",
+"name": "Tremont St @ Sewall St",
+"on": "Tremont Street",
+"at": "Sewall Street",
+"x": -709.2,
+"z": 888.4,
+"routes": [
+"66"
+]
+},
+{
+"id": "1323",
+"name": "Tremont St @ Columbus Ave",
+"on": "Tremont Street",
+"at": "Columbus Avenue",
+"x": -504.6,
+"z": 926.3,
+"routes": [
+"66"
+]
+},
+{
+"id": "1258",
+"name": "Tremont St @ Roxbury Crossing Station",
+"on": "Columbus Avenue",
+"at": "Tremont Street",
+"x": -463.3,
+"z": 945.0,
+"routes": [
+"22"
+]
+},
+{
+"id": "51317",
+"name": "Huntington Ave @ Ruggles St",
+"on": "Huntington Avenue",
+"at": "Ruggles Street",
+"x": -491.4,
+"z": 232.5,
+"routes": [
+"39"
+]
+},
+{
+"id": "71391",
+"name": "Huntington Ave @ Louis Prang St",
+"on": "Huntington Avenue",
+"at": "Louis Prang Street",
+"x": -563.3,
+"z": 235.6,
+"routes": [
+"28",
+"39",
+"65",
+"85"
+]
+},
+{
+"id": "11148",
+"name": "Malcolm X Blvd @ Madison Park HS",
+"on": "Malcolm X Blvd",
+"at": "King Street",
+"x": -158.0,
+"z": 947.3,
+"routes": [
+"15",
+"23",
+"28",
+"44",
+"45",
+"66"
+]
+},
+{
+"id": "1785",
+"name": "Ruggles St @ Annunciation Rd",
+"on": "Ruggles Street",
+"at": "Bills Court",
+"x": -293.9,
+"z": 361.6,
+"routes": [
+"8",
+"9",
+"19",
+"22",
+"28",
+"47",
+"65",
+"85"
+]
+},
+{
+"id": "1257",
+"name": "Tremont St @ Prentiss St",
+"on": "Tremont Street",
+"at": "Prentiss Street",
+"x": -282.9,
+"z": 764.8,
+"routes": [
+"22"
+]
+},
+{
+"id": "1224",
+"name": "Tremont St opp Prentiss St",
+"on": "Tremont Street",
+"at": null,
+"x": -258.6,
+"z": 789.7,
+"routes": [
+"15",
+"23",
+"28",
+"44",
+"45"
+]
+},
+{
+"id": "1798",
+"name": "Ruggles St @ Parker St",
+"on": "Ruggles Street",
+"at": "Tavern Road",
+"x": -332.0,
+"z": 323.3,
+"routes": [
+"8",
+"19",
+"28",
+"47",
+"65",
+"85"
+]
+},
+{
+"id": "61391",
+"name": "Huntington Ave @ Forsyth Way",
+"on": "Huntington Avenue",
+"at": "Parker Street",
+"x": -244.2,
+"z": 64.7,
+"routes": [
+"9",
+"39"
+]
+},
+{
+"id": "71317",
+"name": "Huntington Ave @ Parker St",
+"on": "Huntington Avenue",
+"at": "Greenleaf Street",
+"x": -250.8,
+"z": 110.3,
+"routes": [
+"39"
+]
+},
+{
+"id": "91",
+"name": "Massachusetts Ave @ Clearway St",
+"on": "Massachusetts Avenue",
+"at": "Clearway Street",
+"x": 202.5,
+"z": -615.7,
+"routes": [
+"1"
+]
+},
+{
+"id": "80",
+"name": "Massachusetts Ave opp Christian Science Ctr",
+"on": "Massachusetts Avenue",
+"at": null,
+"x": 225.6,
+"z": -508.3,
+"routes": [
+"1"
+]
+},
+{
+"id": "91317",
+"name": "Huntington Ave @ Gainsborough St",
+"on": "Huntington Avenue",
+"at": "Gainsborough Street",
+"x": 221.3,
+"z": -160.7,
+"routes": [
+"39"
+]
+},
+{
+"id": "1255",
+"name": "Tremont St @ Columbus Ave",
+"on": "Tremont Street",
+"at": "Melnea Cass Boulevard",
+"x": 196.2,
+"z": 432.7,
+"routes": [
+"43"
+]
+},
+{
+"id": "1227",
+"name": "Tremont St @ Melnea Cass Blvd",
+"on": "Tremont Street",
+"at": "Melnea Cass Boulevard",
+"x": 195.3,
+"z": 456.6,
+"routes": [
+"43"
+]
+},
+{
+"id": "11592",
+"name": "Ruggles St @ Cabot St",
+"on": "Ruggles Street",
+"at": "Cabot Street",
+"x": 166.8,
+"z": 661.0,
+"routes": [
+"8",
+"19",
+"47"
+]
+},
+{
+"id": "11593",
+"name": "Ruggles St opp Kerr Way",
+"on": "Ruggles Street",
+"at": "Kerr Place",
+"x": 262.0,
+"z": 736.3,
+"routes": [
+"8",
+"19",
+"47"
+]
+},
+{
+"id": "1226",
+"name": "Tremont St @ Whittier St",
+"on": "Tremont Street",
+"at": "Whittier Street",
+"x": 17.1,
+"z": 582.9,
+"routes": [
+"8",
+"19",
+"43",
+"47"
+]
+},
+{
+"id": "41391",
+"name": "Huntington Ave @ Opera Pl",
+"on": "Huntington Avenue",
+"at": "Opera Place",
+"x": -13.7,
+"z": -62.0,
+"routes": [
+"9",
+"39"
+]
+},
+{
+"id": "81317",
+"name": "360 Huntington Ave",
+"on": "Huntington Avenue",
+"at": null,
+"x": 24.8,
+"z": -40.1,
+"routes": [
+"39"
+]
+},
+{
+"id": "1922",
+"name": "Ipswich St @ Boylston St",
+"on": "Ipswich Street",
+"at": "Boylston Street",
+"x": -521.1,
+"z": -624.3,
+"routes": [
+"55"
+]
+},
+{
+"id": "1925",
+"name": "Kilmarnock St @ Queensberry St",
+"on": "Kilmarnock Street",
+"at": "Queensberry Street",
+"x": -830.0,
+"z": -280.3,
+"routes": [
+"55"
+]
+},
+{
+"id": "1924",
+"name": "Kilmarnock St @ Peterborough St",
+"on": "Kilmarnock Street",
+"at": "Peterborough Street",
+"x": -860.9,
+"z": -374.6,
+"routes": [
+"55"
+]
+},
+{
+"id": "1357",
+"name": "Tremont St opp Roxbury Crossing Sta",
+"on": "Tremont Street",
+"at": "Columbus Avenue",
+"x": -497.5,
+"z": 915.0,
+"routes": [
+"66"
+]
+},
+{
+"id": "13590",
+"name": "Tremont St @ Tobin Community Center",
+"on": "Tremont Street",
+"at": "Sewall Street",
+"x": -772.6,
+"z": 855.2,
+"routes": [
+"66"
+]
+},
+{
+"id": "1921",
+"name": "Ipswich St @ Lansdowne St",
+"on": "Ipswich Street",
+"at": "Lansdowne Street",
+"x": -474.0,
+"z": -771.0,
+"routes": [
+"55"
+]
+},
+{
+"id": "1928",
+"name": "Ipswich St @ Boylston St",
+"on": "Ipswich Street",
+"at": "Van Ness Street",
+"x": -524.2,
+"z": -675.8,
+"routes": [
+"55"
+]
+},
+{
+"id": "1518",
+"name": "Brookline Ave opp Jersey St",
+"on": "Brookline Avenue",
+"at": "Jersey Street",
+"x": -800.2,
+"z": -789.7,
+"routes": [
+"8",
+"19",
+"60"
+]
+},
+{
+"id": "1563",
+"name": "Brookline Ave @ Jersey St",
+"on": "Brookline Avenue",
+"at": "Jersey Street",
+"x": -804.9,
+"z": -767.4,
+"routes": [
+"8",
+"9",
+"19",
+"60"
+]
+},
+{
+"id": "21148",
+"name": "Malcolm X Blvd @ Tremont St",
+"on": "Malcolm X Blvd",
+"at": "King Street",
+"x": -338.8,
+"z": 941.2,
+"routes": [
+"15",
+"23",
+"28",
+"44",
+"45",
+"66"
+]
+},
+{
+"id": "3",
+"name": "Washington St @ Melnea Cass Blvd - Silver Line",
+"on": "Washington Street",
+"at": "Melnea Cass Boulevard",
+"x": 695.4,
+"z": 738.7,
+"routes": [
+"SL4",
+"SL5"
+]
+},
+{
+"id": "4",
+"name": "Washington St @ Lenox St",
+"on": "Washington Street",
+"at": "East Lenox Street",
+"x": 879.0,
+"z": 516.1,
+"routes": [
+"SL4",
+"SL5",
+"8",
+"15"
+]
+},
+{
+"id": "17867",
+"name": "Ruggles",
+"on": null,
+"at": null,
+"x": 1.0,
+"z": 410.9,
+"routes": [
+"15",
+"45"
+]
+},
+{
+"id": "17863",
+"name": "Ruggles",
+"on": null,
+"at": null,
+"x": -1.6,
+"z": 383.1,
+"routes": [
+"19",
+"23"
+]
+},
+{
+"id": "17861",
+"name": "Ruggles",
+"on": null,
+"at": null,
+"x": -20.5,
+"z": 327.8,
+"routes": [
+"CT3",
+"8",
+"9",
+"15",
+"19",
+"23",
+"28",
+"44",
+"45",
+"47",
+"65",
+"85"
+]
+},
+{
+"id": "17862",
+"name": "Ruggles",
+"on": null,
+"at": null,
+"x": -13.1,
+"z": 397.4,
+"routes": [
+"22"
+]
+},
+{
+"id": "17865",
+"name": "Ruggles",
+"on": null,
+"at": null,
+"x": 15.2,
+"z": 367.8,
+"routes": [
+"28"
+]
+},
+{
+"id": "17870",
+"name": "Ruggles",
+"on": null,
+"at": null,
+"x": 37.9,
+"z": 369.7,
+"routes": [
+"8",
+"19",
+"47"
+]
+},
+{
+"id": "17869",
+"name": "Ruggles",
+"on": null,
+"at": null,
+"x": 30.0,
+"z": 378.5,
+"routes": [
+"43",
+"65"
+]
+},
+{
+"id": "17868",
+"name": "Ruggles",
+"on": null,
+"at": null,
+"x": 15.7,
+"z": 394.4,
+"routes": [
+"44"
+]
+},
+{
+"id": "17871",
+"name": "Ruggles",
+"on": null,
+"at": null,
+"x": 43.8,
+"z": 363.0,
+"routes": [
+"CT3",
+"85"
+]
+},
+{
+"id": "17866",
+"name": "Ruggles",
+"on": null,
+"at": null,
+"x": 28.6,
+"z": 352.0,
+"routes": []
+},
+{
+"id": "31391",
+"name": "Huntington Ave @ Gainsborough St",
+"on": "Huntington Avenue",
+"at": "Gainsborough Street",
+"x": 198.5,
+"z": -182.9,
+"routes": [
+"9",
+"39"
+]
+},
+{
+"id": "31317",
+"name": "Huntington Ave @ Longwood Ave",
+"on": "Huntington Avenue",
+"at": "Longwood Avenue",
+"x": -877.8,
+"z": 441.8,
+"routes": []
+}
+]

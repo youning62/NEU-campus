@@ -1,0 +1,17 @@
+{
+  "edge": "(81.1,-111.3)->(100.9,-121.0)", "len": 22.05,
+  "wall": {"color": "#ad7356", "material": "brick"},
+  "base": {"h": 5.3, "color": "#ddd4bd", "rusticated": true},
+  "trim": {"color": "#e2dac6"},
+  "floor_heights": [2.6, 2.7, 2.9, 2.9, 2.9, 2.9],
+  "bays": {"canted": [[0.75, 3.85], [6.35, 9.45], [13.15, 16.25], [18.5, 21.6]], "projection": 0.75},
+  "window": {"type": "punched", "style": "dh", "w": 1.0, "w_side": 0.55, "sills": [2.85, 5.7, 8.6, 11.5, 14.4], "h": 1.65, "frame": "#e8e4da", "lintel": "flat"},
+  "flat_windows": {"AB": [5.35], "CD": [17.25], "centre": [10.65, 11.95]},
+  "bands": [{"y": 2.0, "h": 0.45, "note": "blank sign band"}, {"y": 5.0, "h": 0.3}],
+  "cornice": {"type": "bracket", "y": 16.7, "h": 1.2, "depth": 0.7, "color": "#d9cca8", "bay_crown": {"y": 16.9, "h": 1.5, "top": 18.4}},
+  "parapet": {"top": 18.0},
+  "entrances": [{"x": 11.3, "w": 2.2, "type": "arch", "spring": 2.9, "recess": 0.8, "steps": 4, "top": 0.72, "door": "#4a2c1a"}],
+  "balcony": {"u": [9.4, 13.2], "y": 5.05, "depth": 0.75, "type": "stone balustrade"},
+  "fire_escape": {"levels": [5.25, 8.15, 11.05, 13.95], "front_w": 1.35, "spans": [[[0.1, 9.0], [13.7, 20.8]], [[0.1, 20.8]], [[0.1, 18.9]], [[0.1, 18.9]]]},
+  "shops": {"openings": "bay fronts + flat runs, 0.15-2.0", "signs": "sb-huntington-317-331"}
+}

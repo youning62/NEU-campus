@@ -1,0 +1,13 @@
+{
+  "_note": "Court facades 4/5/6 + south facade 0 (upper floors). Punched paired windows as facade 1 (crop of f3_0).",
+  "wall": {"color": "#c8c7c2", "material": "brick", "mortar": "#d6d5d0"},
+  "trim": {"color": "#bdbab2"},
+  "floor_heights": [2.0, 3.7, 3.7, 3.7, 4.3],
+  "bays": {"width": 3.4},
+  "window": {"w": 2.15, "sill": 0.2, "head": 3.4, "type": "punched", "recess": 0.18, "atlas": "steelL2x4", "sill_depth": 0.05},
+  "floor_overrides": {
+    "0": {"window": {"w": 1.9, "sill": 0.5, "head": 1.4, "atlas": "alu2x1", "sill_depth": 0}},
+    "1": {"window": {"sill": 0.5, "head": 3.3}},
+    "4": {"window": {"sill": 0.2, "head": 4.1}}
+  }
+}

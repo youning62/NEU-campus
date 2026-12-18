@@ -1,0 +1,94 @@
+# Region `core` — NEU academic core (region lead: core lead)
+
+Area: south of Huntington Ave between Forsyth St, the Orange Line / Columbus corridor and Gainsborough St / Opera Pl.
+Per-building modules: `src/world/b/core/<slug>.js`. Region kit: `src/world/b/core/_kit/` (index.js, building.js, geo.js,
+mat.js, example.js). Briefs: `research/dispatch/core/` (`_common.md` + one per slug). Agents are spawned by the main lead.
+
+## Kit (status: v1.1 — aligned with photo-to-model conventions: a = left end seen from outside; `applySpec` takes facade-spec JSON)
+- `Kit(ctx, slug)` → materials (`brick/stone/precast/metal/flat/roofMat`, cached region-wide), `mass(poly,{y0,y1,wall})`
+  with real openings cut into walls (`opening/grid/strip/door`), zones (material bands), `band/cornice/roof`,
+  free boxes/sweeps/prisms, packed per-building sign atlas (`sign`), colliders, labels, `finish()` = one mesh per material.
+- Shared window atlas (32 types: 1930s steel sash, bronze/alu, white DH, curtain wall, doors, louvers, spandrels), lit/unlit
+  variants for night. Palette `PAL` (neuBuff for the 1930s-50s buff/grey brick group, etc.).
+- Key finding: Ell / Richards / Hayden / Churchill / Dodge are **light grey-buff brick** with vertical steel-sash window
+  strips (photos), not red brick as round 1 / ARCHITECTURE "visual direction" assumed.
+
+## Inventory & status
+| slug | name (zh) | OSM ids | BPDA model (h m) | centroid | status |
+|---|---|---|---|---|---|
+| ell-hall | Ell Hall (埃尔楼) | w88150272 | BOS-O6UAA-N726P-QWOHX 22.63 (shared w/ Blackman, Curry) | (93,2) | ACCEPTED round 2 (10 calls, 2.6k tris) |
+| blackman-auditorium | Blackman Auditorium (布莱克曼礼堂) | w88153153 | BOS-O6UAA… (shared) | (112,38) | agent running |
+| richards-hall | Richards Hall (理查兹楼) + link | w29942264, w694291733 | BOS-VOSCJ-FPURC-JC4OG 22.78 (shared w/ Hayden) | (30,−6) | ACCEPTED round 2 (7 calls, 3.9k tris) |
+| hayden-hall | Hayden Hall (海登楼) | w29865738 | BOS-VOSCJ… (shared) | (61,57) | ACCEPTED (8 calls, 4.5k tris) — facades unverified (no imagery) |
+| churchill-hall | Churchill Hall (丘吉尔楼) | w29618540 | BOS-3A2TU-EC3NT-401HH 22.22 | (24,115) | ACCEPTED (9 calls, 4.3k tris) — S facade camera-fitted, N/ends inferred |
+| dodge-hall | Dodge Hall (道奇楼) | w29944923, w694291731, w694291732 | BOS-5QQUX-O80ZQ-QG14I 23.15 | (117,−56) | ACCEPTED round 2 (11 calls, 6.6k tris) |
+| curry-student-center | Curry Student Center (柯里学生活动中心) | w88150271 | BOS-O6UAA… (shared) | (131,78) | agent running |
+| snell-library | Snell Library (斯内尔图书馆) | w29566437 | BOS-VISND-88KMX-YAPUJ 28.75 | (103,159) | ACCEPTED round 2 (9 calls, 10.9k tris) |
+| snell-engineering-center | Snell Engineering Center (斯内尔工程中心) | w88147650 | BOS-SOXGL-OGXZ7-W8RWJ 25.56 (shared w/ Dana) | (25,171) | agent running |
+| mugar-life-sciences | Mugar Life Sciences Building (穆加尔生命科学楼) | w29618478 | BOS-3JEA2-ZMSRP-M6ZAF 23.38 | (161,−10) | dispatched 2026-12-17 |
+| dana-research-center | Dana Research Center (达纳研究中心) | w29948394 | BOS-SOXGL… (shared) | (−13,194) | agent running |
+| egan-research-center | Egan Research Center (伊根研究中心) | w88147649 | BOS-VGVSI-F9V8E-FM5VY 25.44 (shared w/ Raytheon) | (50,207) | agent running |
+| raytheon-amphitheater | Raytheon Amphitheater (雷神阶梯教室) | w29806482 | BOS-VGVSI… (shared) | (−9,270) | ACCEPTED r1 (7/7.1k) |
+| forsyth-building | Forsyth Building (福赛斯楼) | w29803810 | BOS-DD3U8-7LK2A-0AJJO 12.76 | (−33,137) | brief ready |
+| latinx-student-cultural-center | Latinx Student Cultural Center (拉丁裔学生文化中心) | w29945725 | BOS-HW4UZ-AA8KP-H7000 8.06 | (−47,181) | brief ready |
+| robinson-hall | Robinson Hall (罗宾逊楼) | w29804783 | BOS-CQO3G-J73IW-IA5Y7 23.96 | (204,59) | ACCEPTED r2 (8 calls, 3.0k tris) — NW/NE unverified (no imagery) |
+| hurtig-hall | Hurtig Hall (赫蒂格楼) | w29650835 | BOS-0CCW5-K3Z8C-LU1JV 25.05 | (250,3) | brief ready |
+| cullinane-hall | Cullinane Hall (卡利南楼) | w29741410 | BOS-QY8FY-OEYG7-6Z5PB 11.28 | (215,−30) | brief ready |
+| site-core | Krentzman Quad, Husky statue, Husky plaza, Centennial Common, Science Quad, Sculpture Park, paths | areas (no replaces) | – | – | round 1 done → fix sent (husky sculpt, gateway lettering) |
+
+Dispatch order (≈1 at a time): snell-library, richards-hall, ell-hall, site-core, dodge-hall, hayden-hall, churchill-hall,
+curry-student-center, blackman-auditorium, egan-research-center, raytheon-amphitheater, snell-engineering-center,
+dana-research-center, mugar-life-sciences, forsyth-building, latinx-student-cultural-center, robinson-hall, hurtig-hall,
+cullinane-hall.
+
+Shops: none street-facing in core (Curry food court is interior).
+
+## Reference fetch (first pass, default filters, 2026-12-16)
+Mapillary images found: richards 17, dodge 6, dana 6, forsyth 5, latinx 4, ell 2 (+4 Commons), mugar/egan/raytheon/cullinane 1,
+all others 0 → agents must relax `--max-dist/--max-oblique/--no-los` and use Commons.
+
+## Review log
+(per building: date, compare images, verdict, corrections sent)
+- 2026-12-16 ell-hall: compare-f2-commons00 / f2-mapillary / f2f3-aerial-nw / aerial reviewed. Massing, 11 strips, 3 doors, steps
+  and lettering are good. FIX sent: light-grey steelL* glazing, light spandrels, strip ≈70% of bay, deeper attic setback,
+  roof units from the aerial, centre-door plaque, east facade refs. Kit v1.2: 64-type atlas (steelL* family), neutral sky glass,
+  long signs squeezed into one row.
+
+## Open questions / notes for main lead
+- w1486700521 (unnamed, (174,183), near the tracks east of Snell) — likely the ISEC pedestrian-bridge landing; assumed owned by the
+  ISEC/columbus region, not core. Same for the curved ISEC footbridge over the Orange Line corridor.
+- Legacy campusCore site items (husky, seat walls, benches, lamps, markers) must be removed by main once site-core lands
+  (site agent will list them).
+- 2026-12-16 dodge-hall: compare-west/west-entrance/f2/nw/aerial. Very close (strips, centre bay, entrance, stair, lanterns).
+  Minor fix: bright glass (whiteB*), pale spandrel band (panelPale), dark coping. Entrance is on the W (quad) face. Plaza → site-core.
+- 2026-12-16 richards-hall: compare-f2/f3/f1/aerial. Fix: Huntington face = paired punched windows + ~1 m brick bands (not strips),
+  recount floors; quad face = continuous strips (inverse of what was built); bright glass; check for signage.
+- Kit v1.3: +8 atlas types (whiteB*, steelB*, panelPale, 'bright' glass tone).
+- 2026-12-16 snell-library: compare-nw-facade/nw-entrance/w-entrance/aerial. Speckled precast + granite (not brick) confirmed.
+  Fix: full-height glazed slot in the tower, two-plane deep NW entrance recess with walkable soffit, bigger raised lettering + massive
+  columns + bronze doors at W entrance, bright glass, windows on upper block/NE side, re-shoot NW compare from the Commons pose.
+- 2026-12-16 ell-hall round 2: ACCEPTED (compare-f2-commons00, f2f3-aerial-nw). Optional later: steelB2x5 for brighter glass.
+- 2026-12-16 dodge-hall round 2: ACCEPTED. Kit tweak: 'bright' glass toned down slightly so white mullions contrast.
+- 2026-12-16 hayden-hall: ACCEPTED on family consistency + aerial (no street imagery exists). Optional: roof units on N arm.
+- 2026-12-16 richards-hall round 2: ACCEPTED. Agent showed (rectified overcast f2_1 + close-ups) the Huntington light bands are framed panels inside continuous bays, not brick; my r1 point (1) was wrong.
+- 2026-12-16 integration check (ground,buildings,streetscape,region:core): 10 core modules (incl. WIP churchill, site-core x4)
+  = 86 draw calls / 68k tris; whole scene ≈150 calls / 0.97–1.09M tris; no errors; no gaps at Richards–Hayden link / Ell.
+- 2026-12-16 snell-library round 2: ACCEPTED.
+- 2026-12-16 site-core round 1 (husky-statue, site-krentzman-quad, site-centennial-common, site-core-paths): FIX — husky sculpt too crude
+  (ruff, muzzle, ears, tail, gold nose), broken face compare, gateway lettering illegible. King Husky is really indoors (Ell lobby):
+  asked main to decide on a visible lobby vignette. Main removed legacy campusCore buildSite duplicates; streetscape honours ctx.siteKeepOut.
+- 2026-12-17 churchill-hall: ACCEPTED. Kit v1.4: atlas panes mix dark interiors + cream/yellow blinds (photo-like variety) for sky/bright/grey glass.
+- 2026-12-17 King Husky decision (main): stays at real Ell lobby position (91.4,-2.1); ell-hall adds glass doors + lit vestibule + collider cut; site-core improves statue + gateway letters. Running: curry, blackman, robinson, egan, raytheon.
+- 2026-12-17 ell-hall r3 (lobby vestibule): small FIX — door glass reads white/frosted, lobby should be mahogany/brass/marble per ref (reuse materials, stay ≤12 calls).
+- 2026-12-17 ell-hall r4: lobby mahogany/marble + dark clear door glass OK. Black/yellow pane patches on strips = my kit v1.4 atlas change → toned down (kit v1.5: dark 8% @0.45, cream blinds 12% @0.42).
+- 2026-12-17 robinson-hall r1: FIX — extra Commons/Mapillary pass for NW quad face; rounded fascia corners per Esri.
+- 2026-12-17 curry-student-center r1: minor FIX — taller/narrower upper-storey windows (~1.0×2.2 m, ~9), bright glass on addition, matched-scale aerial compare. Curved granite stair + planters → site-core.
+- 2026-12-17 ell-hall r4: ACCEPTED (12 calls, 3.2k tris). Kit v1.5 verified on Ell (patches gone).
+- 2026-12-17 curry r2: ACCEPTED (11 calls, 5.0k tris). Kit v1.6: lower per-pane tone variance (curtain glass 0.25, sash 0.6) — silver/blue curtain walls read as patchwork before.
+- 2026-12-17 blackman-auditorium r1: ACCEPTED (8 calls, 1.4k tris) — roof matches Commons NW aerial; facades unverified.
+- 2026-12-17 site-core r2: gateway/Centennial/paths ACCEPTED; husky-statue FIX (silhouette: ruff wider than head, separate forelegs + paws, short gold-tipped muzzle, broad triangular ears).
+- Kit v1.7: no pale blind overlays on curtain (blue/green/dark) glass (Curry patchwork).
+- 2026-12-17 robinson-hall r2: ACCEPTED (exhaustive ref search documented; rounded fascia per Esri).
+
+- 2026-12-17 — Legacy check: build with campusCore included; buildSite/area labels gated by ctx.legacyCoreSite; only expected "missing <id>" warnings; quad view from Huntington shows no duplicate husky/gateway/markers. Kit v1.7 verified on Curry west addition: curtain glass uniform, no patchwork.
+- 2026-12-17 raytheon-amphitheater r1: ACCEPTED (7 calls, 7.1k tris). Owns all of w29806482 incl. 23 m Egan slice; egan-research-center told to clip BPDA prints to w88147649 and match 23.0 m coping/precast at the party edge.

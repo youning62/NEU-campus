@@ -1,0 +1,17 @@
+{
+ "_note": "NE face, OSM facade 3, 35 m: east glass tower d -0.4..10.9 (cap 34.2-37.8), solid precast strip d 10.9-13.9, open deck d 13.9-34.9",
+ "wall": {
+  "color": "#c4baa6",
+  "material": "precast"
+ },
+ "spandrels": {
+  "levels": "3.05k+1.525 (k=0..9)",
+  "h": 1.4,
+  "from": -0.35
+ },
+ "ground": "storefront glazing 0.15-3.0, Northeastern University sign + red canopy at tower door",
+ "parapet": {
+  "top": 30.1,
+  "coping": "#a8322d red"
+ }
+}

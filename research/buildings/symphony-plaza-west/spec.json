@@ -1,0 +1,27 @@
+{
+  "building": "w181035322",
+  "name": "Symphony Plaza West (333 Massachusetts Ave)",
+  "bpda": "BOS-JN1C8-ZUUQQ-OLSTM",
+  "levels": { "terrace": 1.4, "first_residential": 5.7, "floor_h": 3.05, "residential_floors": 15, "parapet_top": 52.5, "roof": 52.15, "penthouse_top": 57.5, "roof_boxes": [54.7, 54.6, 53.5] },
+  "colors": { "wall": "#dcc9ad", "trim": "#e7e1d2", "frames": "#e2e2dc", "fascia_ground": "#3f362e", "concrete_base": "#9c968c", "sign_letters": "#3a3229", "spandrel_nw_end": "#7f9fb4" },
+  "window_unit": { "w": 2.4, "sill": 0.85, "head": 2.3, "panes": "narrow 22% | wide 56% | narrow 22%", "pair_gap": 0.22, "surround": { "w": 0.13, "proud": 0.06 } },
+  "small_window": { "w": 0.7, "sill": 1.2, "head": 2.15 },
+  "facades": [
+    { "edge": "f8 Mass Ave NW wing", "a": [377.0, -276.8], "b": [361.0, -291.5], "len": 21.73, "groups": [{ "u": 4.67, "units": 2 }, { "u": 10.87, "units": 1 }, { "u": 17.07, "units": 2 }], "ground": "storefront shells at face line u 0.45..21.3, y 1.4..4.55, dark fascia 4.55..5.3; terrace d 0..3 + retaining wall/railing" },
+    { "edge": "f7 notch (lobby)", "a": [381.9, -282.2], "b": [377.0, -276.8], "len": 7.29, "small": [6.45], "ground": "glazed lobby u 0.7..6.8, recess 0.6, door pair; stair parallel to Mass Ave rising to the landing" },
+    { "edge": "f6 Mass Ave SE wing", "a": [402.1, -263.6], "b": [381.9, -282.2], "len": 27.46, "groups": "4 pairs, margin 0.9", "ground": "colonnade: 5 square columns 0.7 m on face line, overhang 2.4 m, recessed storefront line, railing; 'SYMPHONY PLAZA WEST' + '333' letters near the lobby end" },
+    { "edge": "f4 SE end (St Botolph)", "a": [392.0, -247.6], "b": [397.8, -254.0], "len": 8.64, "groups": [{ "u": 4.32, "units": 2 }], "ground": "wall + one window" },
+    { "edge": "SE slot jog", "len": 1.2, "small": [0.6] },
+    { "edge": "f5 SE end recessed", "a": [396.9, -254.8], "b": [401.9, -260.2], "len": 7.36, "groups": [], "ground": "colonnade end" },
+    { "edge": "f0 NW end (Huntington side)", "a": [361.0, -291.5], "b": [355.3, -285.3], "len": 8.46, "small": [1.15], "ground": "storefront wrap (Caffe Bene corner)" },
+    { "edge": "NW end mid segment", "a": [353.6, -284.1], "b": [350.0, -280.1], "len": 5.4, "groups": [{ "u": 2.7, "units": 1, "spandrel": true }] },
+    { "edge": "f1 rear NW wing (alley)", "a": [349.6, -276.3], "b": [368.6, -258.8], "len": 25.83, "groups": "4 pairs (assumed, no street reference)" },
+    { "edge": "rear notch", "a": [368.6, -258.8], "b": [373.7, -264.4], "len": 7.57, "small": [1.0] },
+    { "edge": "f3 rear SE wing (alley)", "a": [373.7, -264.4], "b": [392.0, -247.6], "len": 24.84, "groups": "4 pairs (assumed); loading door u 8..11" }
+  ],
+  "storefront_shells_for_shop_block": [
+    { "where": "NW wing Mass Ave (f8)", "u": [0.45, 21.28], "y": [1.4, 4.55], "plane": "0.3 m behind face", "fascia": [4.55, 5.3], "note": "Caffe Bene at the NW corner (POI 361.8,-286.3), wraps onto NW end f0" },
+    { "where": "SE wing Mass Ave (f6) colonnade", "u": [0.2, 27.26], "y": [1.4, 4.6], "plane": "2.4 m behind face", "note": "Ruby Nails POI (373.2,-276.3) - likely the bay next to the lobby, u 17.4..27.3" },
+    { "where": "NW end f0", "u": [0.45, 8.0], "y": [1.4, 4.55], "plane": "0.3 m behind face" }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+ "osm": "w405512753",
+ "num": "1053–1055",
+ "a": [
+  268.8,
+  378.6
+ ],
+ "b": [
+  274.9,
+  374.2
+ ],
+ "len": 7.52,
+ "height_bpda": 16,
+ "wall": {
+  "color": "#e4d391",
+  "material": "brick"
+ },
+ "ground_h": 3.8,
+ "floors": 5,
+ "floor_h": 2.9,
+ "window": {
+  "type": "punched",
+  "columns": [
+   {
+    "u": 5.2,
+    "w": 0.95
+   },
+   {
+    "u": 6.5,
+    "w": 0.95
+   }
+  ],
+  "frame": "#efece4",
+  "sill_lintel": "#bfae88"
+ },
+ "oriels": [
+  {
+   "u0": 1.1,
+   "u1": 3.9,
+   "d": 0.75,
+   "c": "#a08a6a"
+  }
+ ],
+ "cornice": {
+  "h": 0.6,
+  "d": 0.45,
+  "c": "#cdbf96"
+ },
+ "ground_storey": {
+  "wall": "#5b4a3c",
+  "elements": [
+   {
+    "kind": "kiosk",
+    "u0": 0,
+    "u1": 3.4,
+    "d": 0.6,
+    "h": 3.1,
+    "frame": "#1f7fc4",
+    "img": "penasWin",
+    "sign": "penas",
+    "sy": [
+     3.15,
+     3.7
+    ],
+    "poi": "Peña's Market",
+    "zh": "佩尼亚便利店"
+   },
+   {
+    "kind": "arch",
+    "u0": 4.3,
+    "u1": 5.25,
+    "h": 2.7,
+    "c": "#1d8a55"
+   }
+  ]
+ }
+}

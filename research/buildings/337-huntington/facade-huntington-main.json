@@ -1,0 +1,144 @@
+{
+ "wall": {
+  "color": "#a2624c",
+  "material": "brick"
+ },
+ "trim": {
+  "color": "#d9d2c2"
+ },
+ "base": {
+  "h": 5.5,
+  "color": "#cbb594",
+  "material": "limestone",
+  "rusticated": true,
+  "plinth_h": 1.5,
+  "plinth_color": "#bfae90"
+ },
+ "floor_heights": [
+  1.6,
+  4.3,
+  3.0,
+  3.0,
+  3.0,
+  3.0
+ ],
+ "floors": 6,
+ "window": {
+  "w": 0.95,
+  "type": "punched",
+  "style": "dhDark 1/1",
+  "frame": "#2e2b28",
+  "recess": 0.18,
+  "sill_by_floor": {
+   "B": 0.45,
+   "1": 2.9,
+   "2": 5.95,
+   "3": 8.95,
+   "4": 11.95,
+   "5": 14.95
+  },
+  "h_by_floor": {
+   "B": 0.8,
+   "1": 1.75,
+   "2-5": 1.65
+  },
+  "lintel": "flat limestone"
+ },
+ "bands": [
+  {
+   "y": 5.5,
+   "h": 0.35,
+   "depth": 0.1,
+   "color": "#d6c6a6",
+   "note": "belt course on top of rusticated base"
+  },
+  {
+   "y": 8.85,
+   "h": 0.1
+  },
+  {
+   "y": 11.85,
+   "h": 0.1
+  },
+  {
+   "y": 14.85,
+   "h": 0.1
+  }
+ ],
+ "cornice": {
+  "y": 16.85,
+  "h": 1.15,
+  "depth": 0.75,
+  "type": "bracketed/modillion",
+  "color": "#d9d2c2"
+ },
+ "parapet": {
+  "h": 0.1,
+  "coping": true
+ },
+ "roof_y": 17.9,
+ "facade": "edge 2 / mapillary facade 2 \u2014 Huntington Ave main front (faces SSE), 22.73 m, a = west (jog) end",
+ "source": "f2_0_2401652343704737 (rect), f2_1_1458952498926278, f2_2_2708429382931344 (entrance close-up)",
+ "bays": {
+  "centres_u": [
+   1.2,
+   3.0,
+   4.3,
+   6.2,
+   8.2,
+   10.2,
+   12.0,
+   13.3,
+   15.2,
+   17.2,
+   19.4,
+   20.7
+  ],
+  "rhythm": "s pair(B) s [entrance col] s pair(C) s s pair(D)"
+ },
+ "balconies": [
+  {
+   "pair": "B",
+   "floors": [
+    2,
+    3,
+    5
+   ]
+  },
+  {
+   "pair": "C",
+   "floors": [
+    2,
+    3,
+    5
+   ]
+  },
+  {
+   "pair": "D",
+   "floors": [
+    2,
+    5
+   ]
+  },
+  {
+   "note": "F2 balconies: stone slab on 2 consoles with solid stone balustrade; upper: stone slab + black iron railing"
+  }
+ ],
+ "entrances": [
+  {
+   "x": 8.2,
+   "w": 1.7,
+   "h": 3.55,
+   "type": "arch",
+   "spring_y": 3.6,
+   "radius": 0.85,
+   "surround": "#d6c6a6",
+   "steps": 4,
+   "stoop_top": 0.9,
+   "rails": "black iron",
+   "door": "dark wood double + glass fanlight",
+   "lamp": "wall lantern right of arch"
+  }
+ ],
+ "signs": []
+}

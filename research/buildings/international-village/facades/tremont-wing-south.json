@@ -1,0 +1,7 @@
+{"facade": "Tremont wing SE face (OSM facade 2, az 149), 39.5 m + 10.4 m low step (16.5 m), BPDA roof 21.5", "refs": ["mapillary:1895103674823412", "mapillary:2327880937988846", "mapillary:208933917734926"],
+ "wall": {"color": "#e6e7e4", "material": "metal"}, "ground_h": 5.5, "floor_h": 3.0, "floors": 6,
+ "bays": {"width": 1.7}, "window": {"w": 1.05, "sill": 0.35, "head": 2.6, "type": "punched", "frame": "#8d9396", "glass": "#2d4252"},
+ "floor_overrides": {"0": {"window": {"type": "curtain"}, "curtain": {"module_w": 1.6, "transom_h": [3.4]}}},
+ "signs": [{"text": "CAFE CROSSING", "x": 28.0, "y": 2.75, "h": 0.55, "color": "#c8202e"}],
+ "notes": "tall slot windows 0.75/1.05 m wide in an irregular rhythm per floor; ~1 m yellow panels beside every 4th slot; horizontal panel joints per floor; 1 m blank band at top; mechanical screen 2.9 m (BPDA 24.5) set back on the roof",
+ "parapet": {"h": 1.0}, "lit": 0.45}

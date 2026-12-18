@@ -1,0 +1,12 @@
+{
+  "facade": "inner arc (WV quad, SE/S), polyline E inner corner -> SW corner; aerial-only",
+  "wall": {"color": "#b8866b", "material": "precast"},
+  "ground_h": 4.46, "floor_h": 3.08, "floors": 14,
+  "window": {"w": 1.25, "h": 1.55, "sill": 0.85, "type": "punched", "frame": "#c3c6c4", "glass": "#566b7c"},
+  "zones": [
+    {"s": [0, 11], "bay": 2.6, "ledges": {"ys": [16.72, 22.88, 29.04, 35.2, 41.36], "depth": 0.7}},
+    {"s": [11, 28], "bay": 2.0, "entrances": [{"s": 19.0, "w": 2.0, "h": 3.0, "type": "double", "canopy": {"depth": 1.5}, "verified": false}]},
+    {"s": [28, 32.4], "bay": 2.2, "ledges": {"ys": [16.72, 22.88, 29.04, 35.2, 41.36], "depth": 0.7}}
+  ],
+  "parapet": {"y1": 47.0, "color": "wall", "coping": "#d9cdb4"}
+}

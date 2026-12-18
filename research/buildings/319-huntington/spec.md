@@ -1,0 +1,55 @@
+# 319 Huntington Ave (亨廷顿大道319号) — spec
+
+OSM `w88160451` (32 vertices, 533 m², NEU dormitory). BPDA `BOS-0E3V2-DPLAX-2TIH0` (CyberCity row model 305–337,
+LOD 1.5) clipped to the footprint: roof 18.0 (front strip, 211 m²) / 18.5 (198) / 19.0 (rear, 182), small roof box
+19.5–20.0 (~20 m², centre ≈ (104,-137)), max 22.5 belongs to the 313 corner (outside the footprint).
+Attached: `w88160453` 327 (W party walls (96.6,-129.2)-(100.9,-121.0) and (88.0,-145.5)-(91.6,-138.8)),
+`w181033007` 313–315 (E party walls (119.9,-131.3)-(115.7,-139.4) and (110.6,-149.0)-(107.3,-155.4)).
+Light courts W (shared with 327, ~2.5 m wide) and E (shared with 313, ~2.6 m wide) — dark slots in the ortho;
+rear (NNW) wings with a notch on the service alley.
+
+**Brief correction:** 319 has NO ground-floor shops. Boston Shawarma is the one-storey shopfront in front of
+313–315 (f4_0_2065304974172980 shows the sign on 313's base, "313" numbers on the awning next door); Wings Over Boston /
+Mamacitas are in 327's basement. 319's base is residential: half-sunk basement windows, raised F1, central stoop.
+
+References (Mapillary, CC-BY-SA): `1449383233972390` (2026-11-18 pano, frontal across the Green Line, 24 m, sunlit,
+rectified → `mapillary/f2_0_*_rect.jpg`; horizontal scale 778 px = 21.6 m, i.e. building spans r 70–848 px),
+`1175153591739225` (same spot), `4764213710535015` (2026-11-22, 8 m, overcast, entrance + bays + balconies),
+`1002319069038798` (2026-11-23, 8 m, sunlit, entrance/stoop/base close-up, "319" in the fanlight),
+`1904621210949108` (2026-11-18, row view from the east, cornice continuity with 313), `2065304974172980` (east end vs
+313/Boston Shawarma), `40193735736939983` (from the west, 327 → 319 cornice run). Aerial: BPDA 2023 ortho + Esri
+(`aerial.jpg`, `aerial_esri.jpg`): white membrane roof, one square box near the centre, dark light courts.
+Light courts / rear: no imagery (relaxed hits f6–f8 show St Stephen St / Westland side buildings) → massing + rhythm.
+
+## Huntington facade (front, edge (100.9,-121.0)→(119.9,-131.3), 21.6 m, faces SSE az 151.5) — PUBLIC
+- Composition: 5 storeys over a half-sunk basement. Pale buff/cream brick upper body, cream rusticated stone base
+  (basement + F1) under a moulded belt course; FOUR 3-sided canted bays rising from the sidewalk to raised crowns;
+  three recesses between them carrying black iron balconies F2–F5; centre entrance up a 7-step stoop; continuous
+  dark red-brown painted sheet-metal bracketed cornice (row standard profile).
+- Bays (u from the 327 end): A 0.35–3.95, B 5.65–9.25, C 12.35–15.95, D 17.65–21.25; projection 0.8 (side facets
+  run 0.9 along the wall → 1.2 m long, front facet 1.8 m). Per floor: front 1.05 m window, sides 0.6 m.
+- Recesses: AB (3.95–5.65) and CD (15.95–17.65) one 0.9 m window per floor (u 4.8 / 16.8); centre (9.25–12.35)
+  F2–F5 two 0.9 m windows at u 10.05 / 11.55, F1 = entrance only.
+- Floors (checked on the rect at 36 px/m, ground at r 720 px): basement windows 0.3–0.95 (bay fronts 1.0 m, sides
+  0.5, dark, iron grilles); F1 floor 1.25 (7 risers), F1 sill 1.95 / h 1.85; belt course 4.45–4.75; F2–F5 sills
+  5.0 / 8.0 / 11.0 / 14.0, h 1.7. 1/1 sashes, dark brown frames (`#3a2e26`), flat cream stone lintels + sills
+  (slightly raised architraves). A few through-window AC units.
+- Rusticated base: courses every 0.5 m 0.15–4.45 (cream stone), plinth 0–0.25.
+- Entrance (u 10.8): segmental-arched opening 2.3 m wide, springing 3.65, crown 4.1, deep reveal 0.5; glazed
+  dark-bronze double doors with fanlight ("319" gold numerals), lamp in the fanlight; moulded stone arch ring.
+  Stoop: 7 steps 0.15→1.25, width 2.6, landing 0.85 (to the bay-front plane), cheek walls, black iron handrails.
+- Balconies (black iron, all three recesses, F2–F5): trapezoidal steel platform filling the recess between the bay
+  side facets, front edge at w 0.85, platform at sill − 0.4, railing 0.95 high with vertical pickets, dark underside.
+  No stairs visible between them (not a stair fire escape).
+- Cornice (row standard from 331): frieze 16.75–17.55 with paired scroll brackets ~1.05 m, lip 17.75–18.0 projecting
+  0.82 over the recesses; raised 0.35 over the four bays (lip 18.1–18.35). Colour dark red-brown.
+- Colours (sunlit f2_0 saturates; overcast f2_2 ×1.4, shade-corrected): brick `#d8cbb0`, base stone `#ddd3bb`,
+  grooves `#bfb49c`, trim/lintels `#e4dbc6`, cornice `#9a5444` (sunlit highlights `#dfa286`, shade `#75463b`), window
+  frames `#3a2e26`, door `#2a221c`, iron `#24221f`.
+
+## Light courts / party walls / rear (non-public)
+- Party walls (neighbour abuts): plain brick 8 cm inside the line, to 18.0.
+- Light-court + rear walls: common red-brown brick `#94654e`, 1/1 dark-framed windows on the shared floor pitch
+  (F1 1.95 + 5.0/8.0/11.0/14.0), stone coping at 18.3 (BPDA rear 18.5/19.0 simplified).
+- Roof: white/grey membrane `#bdbcb6` deck 17.7 with front parapet 18.0; roof box 3.6 × 3.6 to 20.0 at
+  (104.5,-137); two small vent hatches.

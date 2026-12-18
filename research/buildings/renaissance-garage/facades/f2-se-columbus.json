@@ -1,0 +1,107 @@
+{
+ "_note": "SE face on Columbus Ave, OSM facade 2, a=(54,427.7) b=(106.8,369.3), 78.7 m. Office-style precast + brick base; central garage bay s 30-44; east glass tower s 74.45-78.7.",
+ "wall": {
+  "color": "#c4baa6",
+  "material": "precast"
+ },
+ "base": {
+  "h": 0.6,
+  "color": "#b3ab9c"
+ },
+ "floor_heights": [
+  3.9,
+  3.05,
+  3.05,
+  3.05,
+  3.05,
+  3.05,
+  3.05,
+  3.05,
+  3.05,
+  3.05
+ ],
+ "bays": {
+  "count": 9,
+  "width": 3.2,
+  "first_edge_x": 0.6,
+  "_right_section": "9 bays x 3.2 from s=44.83"
+ },
+ "window": {
+  "w": 1.05,
+  "sill": 0.85,
+  "head": 2.05,
+  "type": "punched",
+  "recess": 0.25,
+  "frame": "#3a3d40",
+  "glass": "#22272b",
+  "mullions": {
+   "v": 5,
+   "h": 0
+  },
+  "_grille": "vertical bars"
+ },
+ "floor_overrides": {
+  "0": {
+   "window": {
+    "type": "brick-bay",
+    "w": 1.75,
+    "sill": 1.1,
+    "head": 9.1,
+    "_note": "brick base 0-10.0 m, two-level tall recessed bays with grilles, light deck-edge bars at 3.9/6.95"
+   }
+  }
+ },
+ "parapet": {
+  "h": 2.7,
+  "color": "#c9cdcf",
+  "_note": "louvred metal screen 28.3-31.0 with posts every 6.4 m (s 5.5-74.45); s 0-5.5 precast top 28.5"
+ },
+ "brick": {
+  "color": "#8e5141",
+  "top": 10.0
+ },
+ "entrances": [
+  {
+   "x": 33.2,
+   "w": 5.2,
+   "h": 3.6,
+   "type": "opening",
+   "sign": {
+    "text": "EXIT",
+    "y": 3.3
+   }
+  },
+  {
+   "x": 40.8,
+   "w": 5.2,
+   "h": 3.6,
+   "type": "opening",
+   "sign": {
+    "text": "ENTER",
+    "y": 3.3
+   }
+  }
+ ],
+ "signs": [
+  {
+   "text": "RENAISSANCE PARK GARAGE",
+   "x": 37.0,
+   "y": 4.25,
+   "h": 0.55,
+   "color": "#2b2d30",
+   "bg": "#cfd4d6"
+  }
+ ],
+ "central_bay": {
+  "s": [
+   30,
+   44
+  ],
+  "cladding": "#b9c2c7 light blue-grey metal panels",
+  "mesh_rows": "7 rows (levels 2-8), 9 mesh openings each, 4.9-6.65 + 3.05k",
+  "logo": "sunburst emblem rows 7-8 centre",
+  "top_band": "solid 25.25-28.3",
+  "columns": "two round stainless columns d=0.9 at s 30.4/43.6",
+  "booth": "precast pier s 35.8-38.2 with grilled cashier gate"
+ }
+}

@@ -1,0 +1,5 @@
+{"facade_1": {"edge": "E3 (-58.8,-49.9)->(-84.7,-97.7), 54.4 m, az 61.5", "top": 17.2, "rock_base": 4.0, "windows": "none (not verified: only distant oblique refs)"},
+ "facade_2": {"edge": "E4 (-84.7,-97.7)->(-131.6,-72.5), 53.2 m, az 332",
+   "gym_part": {"u": [0, 36.9], "top": 17.2, "floor_heights": [4.0, 9.6, 3.6], "base_windows": {"bay": 3.6, "w": 1.1, "y": [1.5, 2.6]}, "clerestory": {"bay": 1.5, "w": 1.44, "y": [13.95, 16.05]}},
+   "wing_part": {"u": [36.9, 53.2], "top": 14.0, "base_windows": {"bay": 3.6, "w": 1.1, "y": [1.5, 2.6]}}},
+ "gym_vault": {"u": [5, "facade 1"], "w": [6.6, "facade 2"], "spring": 17.2, "crest": 19.0, "color": "#464b4d", "north_gable": "stone"}}

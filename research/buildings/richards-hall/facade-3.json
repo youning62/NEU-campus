@@ -1,0 +1,7 @@
+{
+  "_note": "Facade 3 (Forsyth St end of north wing, WSW) — m.strip. x from end a = (-1.4,-24.8) NW corner. Facade 7 mirrors it (strips at 7.6/11.0/14.4, w 1.9).",
+  "strips": [{"x0": 5.8, "x1": 8.2, "y0": 0.5, "y1": 17.4, "louver": [3.3, 4.3]},
+             {"x0": 9.5, "x1": 11.8, "y0": 3.0, "y1": 17.4},
+             {"x0": 12.8, "x1": 14.7, "y0": 0.5, "y1": 17.4}],
+  "entrances": [{"x": 10.65, "w": 1.4, "h": 2.2, "y": 0.15, "type": "double", "surround": {"color": "#bdbab2", "w": 0.3, "top": 0.45}}]
+}

@@ -1,0 +1,6 @@
+{"wall":{"color":"#d2a68e","material":"precast","course":0.68},"ground_h":4.46,"floor_h":2.85,"floors":6,
+ "bays":{"width":3.1},"window":{"type":"punched","w":1.25,"sill":0.8,"head":2.35,"recess":0.2,"frame":"#c3c6c4","glass":"#6f8495"},
+ "floor_overrides":{"0":{"window":{"sill":1.1,"head":3.1}}},
+ "glazed_column":{"x_from_sw_corner":14.5,"w":3.0,"floors":[4,5,6],"frame":"#e1e3e2"},
+ "east_block":{"len":7.4,"floors":7,"se_corner_bay":{"w":3.8,"floors":[3,4,5,6,7]}},
+ "setback_7th_storey":8.0,"parapet":{"h":0.29,"coping":{"h":0.45,"color":"#5b3b2f"}}}

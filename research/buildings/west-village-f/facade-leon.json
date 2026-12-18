@@ -1,0 +1,45 @@
+{
+ "wall": {
+  "color": "#cbbd9f"
+ },
+ "podium": {
+  "type": "curtain",
+  "h": 10.2,
+  "module_w": 1.5,
+  "glass": "#4a6a85",
+  "frame": "#c3c8ca"
+ },
+ "upper": [
+  {
+   "z": [
+    237.6,
+    247
+   ],
+   "setback": 2.6,
+   "type": "curtain",
+   "y": [
+    10.2,
+    25
+   ]
+  },
+  {
+   "z": [
+    247,
+    259.9
+   ],
+   "type": "stone",
+   "glass_strips": 2,
+   "y": [
+    10.2,
+    25
+   ]
+  }
+ ],
+ "signs": [
+  {
+   "text": "Northeastern University",
+   "y": 2.6,
+   "h": 0.3
+  }
+ ]
+}

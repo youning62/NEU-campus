@@ -1,0 +1,78 @@
+{
+ "osm": "w405512915",
+ "num": "1049–1051",
+ "a": [
+  274.9,
+  374.2
+ ],
+ "b": [
+  280.3,
+  370.3
+ ],
+ "len": 6.66,
+ "height_bpda": 16.5,
+ "wall": {
+  "color": "#e4d391",
+  "material": "brick"
+ },
+ "ground_h": 3.9,
+ "floors": 5,
+ "floor_h": 2.95,
+ "window": {
+  "type": "punched",
+  "columns": [
+   {
+    "u": 1,
+    "w": 0.95
+   },
+   {
+    "u": 2.35,
+    "w": 0.95
+   }
+  ],
+  "frame": "#efece4",
+  "sill_lintel": "#bfae88"
+ },
+ "oriels": [
+  {
+   "u0": 3.4,
+   "u1": 6.5,
+   "d": 0.75,
+   "c": "#a08a6a"
+  }
+ ],
+ "cornice": {
+  "h": 0.8,
+  "d": 0.5,
+  "c": "#c9b27a"
+ },
+ "ground_storey": {
+  "wall": "#5b4a3c",
+  "elements": [
+   {
+    "kind": "arch",
+    "u0": 0.35,
+    "u1": 1.25,
+    "h": 2.7,
+    "c": "#1d8a55"
+   },
+   {
+    "kind": "shop",
+    "u0": 1.7,
+    "u1": 6.6,
+    "top": 2.9,
+    "frame": "#f2f2f0",
+    "kick": "#d0202a",
+    "img": "fafaWin",
+    "sign": "fafa",
+    "sy": [
+     3,
+     3.75
+    ],
+    "door": 0.55,
+    "poi": "fafa Hookah Services",
+    "zh": "水烟店"
+   }
+  ]
+ }
+}

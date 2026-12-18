@@ -1,0 +1,64 @@
+{
+ "osm": "w405512643",
+ "num": "1031–1033",
+ "a": [
+  312.4,
+  347.5
+ ],
+ "b": [
+  316.4,
+  344.6
+ ],
+ "len": 4.94,
+ "height_bpda": 13.5,
+ "wall": {
+  "color": "#a85b45",
+  "material": "brick"
+ },
+ "ground_h": 3.7,
+ "floors": 4,
+ "floor_h": 3.03,
+ "window": {
+  "type": "punched",
+  "columns": [
+   {
+    "u": 0.75,
+    "w": 0.7
+   }
+  ],
+  "frame": "#efece4",
+  "sill_lintel": "#d0c6b0"
+ },
+ "oriels": [
+  {
+   "u0": 1.45,
+   "u1": 4.6,
+   "d": 0.75,
+   "c": "#e6e1d3"
+  }
+ ],
+ "cornice": {
+  "h": 0.7,
+  "d": 0.45,
+  "c": "#e6e1d3"
+ },
+ "ground_storey": {
+  "wall": "#8f4c3a",
+  "elements": [
+   {
+    "kind": "shutter",
+    "u0": 0.15,
+    "u1": 3.3,
+    "h": 2.9,
+    "band": "#ecebe4"
+   },
+   {
+    "kind": "door",
+    "u0": 3.6,
+    "u1": 4.5,
+    "h": 2.6,
+    "c": "#6a4a30"
+   }
+  ]
+ }
+}

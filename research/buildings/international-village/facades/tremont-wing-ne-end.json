@@ -1,0 +1,4 @@
+{"facade": "Tremont wing NE end at Columbus Ave / Tremont (OSM facade 3, az 57), 14.5 m", "refs": ["mapillary:1122941420484226", "mapillary:208933917734926"],
+ "wall": {"color": "#e6e7e4", "material": "metal"}, "ground_h": 5.5, "floor_h": 3.0, "floors": 6,
+ "entrances": [{"x": 7.6, "w": 2.5, "h": 2.85, "type": "double", "sign": {"text": "CAFE CROSSING", "y": 3.35, "h": 0.4, "color": "#c8202e"}}],
+ "notes": "floor 2 glazed for the first 4.6 m from the corner; red recessed reveal 4.6-5.6 m; white framed box floor 3 and projecting (1.0 m) glass box floors 4-5 over 5.6-10.6 m; storefront ground floor = Cafe Crossing (POI claimed)"}

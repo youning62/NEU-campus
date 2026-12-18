@@ -1,0 +1,50 @@
+{
+ "wall": {
+  "color": "#1c2733",
+  "material": "glass"
+ },
+ "ground_h": 5.0,
+ "floor_h": 4.5,
+ "window": {
+  "type": "curtain",
+  "glass": "#1c3d6c",
+  "frame": "#8c939a"
+ },
+ "curtain": {
+  "module_w": 1.5,
+  "mullion_w": 0.05,
+  "spandrel": "#1a2129",
+  "frame": "#8c939a"
+ },
+ "fins": {
+  "type": "horizontal",
+  "pitch": 0.75,
+  "per_floor": 6,
+  "depth": 0.55,
+  "thick": 0.1,
+  "color": "#d9dde0",
+  "first_y": 5.0,
+  "follows_rounded_corners": true,
+  "metalness": 0.9,
+  "roughness": 0.2
+ },
+ "floor_overrides": {
+  "0": {
+   "window": {
+    "type": "curtain",
+    "glass": "#0b0f12"
+   },
+   "recess": 1.8,
+   "columns": {
+    "r": 0.22,
+    "spacing": 8.5
+   },
+   "soffit": "#2c3034"
+  }
+ },
+ "lit": 0.35,
+ "length": 25.5,
+ "az": 309,
+ "height": 52.0,
+ "notes": "track/busway side, tower T; Ruggles-side door group near (108.5,280.5); no street imagery (MBTA busway)"
+}

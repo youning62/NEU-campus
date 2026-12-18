@@ -1,0 +1,106 @@
+{
+ "osm": "w29616760",
+ "num": "1035–1039",
+ "a": [
+  292.3,
+  361.5
+ ],
+ "b": [
+  304.1,
+  353
+ ],
+ "len": 14.54,
+ "height_bpda": 17,
+ "wall": {
+  "color": "#b0644a",
+  "material": "brick"
+ },
+ "ground_h": 4.1,
+ "floors": 5,
+ "floor_h": 3,
+ "window": {
+  "type": "punched",
+  "columns": [
+   {
+    "u": 4.9,
+    "w": 1
+   },
+   {
+    "u": 7.5,
+    "w": 1
+   },
+   {
+    "u": 10.2,
+    "w": 1
+   }
+  ],
+  "frame": "#efece4",
+  "sill_lintel": "#d6c7a2"
+ },
+ "oriels": [
+  {
+   "u0": 0,
+   "u1": 3.3,
+   "d": 0.8,
+   "c": "#5c8c5f"
+  },
+  {
+   "u0": 11.25,
+   "u1": 14.54,
+   "d": 0.8,
+   "c": "#5c8c5f"
+  }
+ ],
+ "cornice": {
+  "h": 0.9,
+  "d": 0.55,
+  "c": "#2f4a35"
+ },
+ "ground_storey": {
+  "wall": "#8f4c3a",
+  "elements": [
+   {
+    "kind": "shop",
+    "u0": 0.25,
+    "u1": 5.2,
+    "top": 3.1,
+    "frame": "#3a2c22",
+    "kick": "#3a2c22",
+    "img": "shopDim",
+    "door": 1,
+    "pergola": true,
+    "band": "#ecebe4",
+    "poi": null
+   },
+   {
+    "kind": "door",
+    "u0": 5.75,
+    "u1": 6.95,
+    "h": 3,
+    "c": "#3b7d4e",
+    "transom": true
+   },
+   {
+    "kind": "shop",
+    "u0": 7.6,
+    "u1": 14.45,
+    "top": 3,
+    "frame": "#1a1a1a",
+    "kick": "#1d9ab5",
+    "kickH": 1.1,
+    "img": "tandooriWin",
+    "door": 0.6,
+    "box": {
+     "c": "#141414",
+     "y0": 3.1,
+     "y1": 3.85,
+     "d": 0.7,
+     "print": "tandoori",
+     "wrap": 3.2
+    },
+    "poi": "Tandoori Tales",
+    "zh": "印度餐厅"
+   }
+  ]
+ }
+}

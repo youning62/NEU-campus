@@ -1,0 +1,9 @@
+{
+  "_doc": "Dining connector between the wings (The Eatery at Stetson East). North face (edge 10) on Hemenway St court: light concrete post-and-beam frame, 5 bays x 4.5 m, dark glass infill, stair up to entrance; 5 roof monitors (clerestory strips) whose ends show as dark squares. South face (edge 4) on Speare Pl garden court: dark bronze frame, dark glass, The Eatery entrance. Sources: f10_0_1130083589873861, f11_0_1480276990704747, f4_0/f5_0_1187126350541681, f3_0_1660391755868144; BPDA roof 7.5/8.5 alternating strips.",
+  "height": 6.4,
+  "monitors": {"count": 5, "w": 2.6, "pitch": 4.5, "top": 8.5, "len": 17.0, "from": "north face", "color": "#2a2826"},
+  "north": {"frame": "#bdb9b0", "posts": 6, "post_w": 0.35, "beam_y": 3.9, "fascia": [5.7, 6.4], "glass": "fixed dark",
+            "entrance": {"bay": 1, "stoop_top": 1.2, "door": "double glass"}},
+  "south": {"frame": "#3a2f28", "posts": 5, "beam_y": 4.0, "fascia": [5.7, 6.4], "glass": "fixed dark",
+            "entrance": {"x": 15.5, "w": 2.4, "type": "double glass doors", "sign": {"text": "THE EATERY", "sub": "at Stetson East", "color": "#ffffff", "bg": "#c8102e"}}}
+}

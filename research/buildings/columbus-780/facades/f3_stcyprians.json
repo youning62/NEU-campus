@@ -1,0 +1,141 @@
+{
+ "wall": {
+  "color": "#925a4e",
+  "material": "brick"
+ },
+ "trim": {
+  "color": "#d8cfb8"
+ },
+ "floor_heights": [
+  5.75,
+  3.83,
+  3.83,
+  3.83,
+  2.16
+ ],
+ "window": {
+  "type": "punched",
+  "w": 1.25,
+  "recess": 0.16,
+  "frame": "#ddd6c3",
+  "glass": "#52627a",
+  "mullions": {
+   "v": 0,
+   "h": 1
+  },
+  "lintel": "flared cast stone 0.36 h"
+ },
+ "rows_sill_head": [
+  [
+   3.0,
+   5.3
+  ],
+  [
+   7.5,
+   9.83
+  ],
+  [
+   11.33,
+   13.5
+  ],
+  [
+   15.17,
+   17.3
+  ]
+ ],
+ "basement": [
+  0.35,
+  1.2
+ ],
+ "bands": [
+  {
+   "y": 2.86,
+   "h": 0.14
+  },
+  {
+   "y": 7.36,
+   "h": 0.14
+  },
+  {
+   "y": 11.19,
+   "h": 0.14
+  },
+  {
+   "y": 15.03,
+   "h": 0.14
+  }
+ ],
+ "recessed_panels": {
+  "y0": 5.75,
+  "y1": 18.4,
+  "depth": 0.1
+ },
+ "parapet": {
+  "top": 19.4,
+  "coping": true
+ },
+ "attic": {
+  "y0": 19.4,
+  "y1": 22.0,
+  "setback": 0.5,
+  "material": "copper (verdigris) #79a3a6",
+  "window_row": [
+   19.85,
+   21.4
+  ]
+ },
+ "edge": [
+  [
+   178.2,
+   343.2
+  ],
+  [
+   187.8,
+   356.3
+  ]
+ ],
+ "len": 16.24,
+ "upper_x": [
+  2.5,
+  4.67,
+  6.83,
+  9.0,
+  11.33,
+  13.67
+ ],
+ "ground": [
+  [
+   2.07,
+   1.2
+  ],
+  [
+   4.27,
+   1.2
+  ],
+  [
+   11.0,
+   1.2
+  ],
+  [
+   13.17,
+   1.2
+  ]
+ ],
+ "panels": [
+  [
+   1.5,
+   14.8
+  ]
+ ],
+ "green_door": {
+  "x": [
+   6.2,
+   9.0
+  ],
+  "y": [
+   0,
+   5.3
+  ],
+  "note": "green double door with 2x2 transom lights, stepped cast-stone lintel"
+ }
+}

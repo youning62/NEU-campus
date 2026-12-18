@@ -1,0 +1,55 @@
+{
+ "a": [
+  233.7,
+  252.8
+ ],
+ "b": [
+  201.0,
+  218.5
+ ],
+ "length": "28.65 + 18.84",
+ "height": "35 -> 39.5 (sloped roof, BPDA)",
+ "wall": {
+  "color": "#7d8285",
+  "material": "metal",
+  "note": "perforated folded mid-grey aluminium panels, vertical joints 1.5 m, horizontal joints ~1.15 m"
+ },
+ "bands_y": [
+  5.8,
+  10.4,
+  14.8,
+  19.2,
+  23.6,
+  30.4
+ ],
+ "band": {
+  "color": "#c6cacc",
+  "h": 0.14,
+  "depth": 0.08
+ },
+ "ribbons": {
+  "floors_y": [
+   10.4,
+   14.8,
+   19.2,
+   23.6
+  ],
+  "sill": 0.45,
+  "h": [
+   2.2,
+   2.2,
+   2.2,
+   3.0
+  ],
+  "taper": "wedge: starts 6 m from E corner with zero height, full height at 12 m",
+  "glass": "#2f5f9c"
+ },
+ "floor2_windows": {
+  "y": [
+   6.5,
+   8.6
+  ],
+  "x_from": 8
+ },
+ "ground": "dark glass strip 0.3-4.6"
+}

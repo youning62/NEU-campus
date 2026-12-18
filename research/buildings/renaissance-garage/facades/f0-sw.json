@@ -1,0 +1,17 @@
+{
+ "_note": "SW slanted face + drum (rounded corner), 27.6 m + arc r~7 m. f0_1/f0_2/f0_3: horizontal ribbon slits per level, small square opening at drum end, blank drum with level grooves. Top 28.55.",
+ "wall": {
+  "color": "#c4baa6",
+  "material": "precast"
+ },
+ "window": {
+  "type": "ribbon",
+  "sill": 1.2,
+  "head": 2.1,
+  "x": [
+   1.0,
+   17.5
+  ]
+ },
+ "levels": "3.05m (SW turnaround)"
+}

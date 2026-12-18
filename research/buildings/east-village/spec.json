@@ -1,0 +1,23 @@
+{
+  "_note": "East Village (291 St Botolph St). Metres, game coords. Facade indices = mapillary.json facades. Implemented by hand in src/world/b/east/east-village.js (not facadeKit).",
+  "heights": {"ground_h": 6.4, "floor_h": 3.35, "floors_upper": 16, "storeys": 17, "tan_parapet": 61.5, "glass_spine": 65.5, "mech_top": 68.0},
+  "tan": {
+    "wall": {"color": "#e8ae73", "material": "precast panel", "joints": "horizontal per floor"},
+    "bays": {"width": 3.1, "stagger": "half bay on alternate floors"},
+    "window": {"w": 1.6, "h": 2.1, "top_floor_h": 2.65, "sill_above_floor": 0.72, "recess": 0.22, "frame": "#f1f0ea", "type": "2-column, low transom",
+               "spandrel": {"h": 0.5, "color": "#b9814c", "finish": "horizontal ribs 5 cm"}},
+    "parts": ["w694623409", "w694623411"]
+  },
+  "facades": {
+    "4": {"name": "St Botolph St (SSE)", "len": 48.3, "ground": "aluminium storefront pairs (3.1 m glass, 1.5 m tan piers, transom 3.95, head 4.95), dark base 0.5; east end arcade u 35-48.3: 2 openings 3.7 m, recess 3.3 m, soffit 5.5, granite-clad pier faces #55585a, guard booth"},
+    "3": {"name": "glass entry bay (set back 4 m)", "len": 18.5, "material": "curtain wall light blue #81b0cd", "fin_sign": {"text": "Northeastern University", "font": "serif", "color": "#b5162b", "bg": "#eceeee", "y": [5.2, 22.5], "projection_m": 2.7, "text_reads": "bottom to top"},
+          "canopy": {"y": 5.0, "thickness": 0.55, "depth": 6.7, "length": 16.9, "column": "round, r 0.34, silver"}},
+    "5": {"name": "east end (ENE)", "len": 8.5, "windows": "2 aligned columns, cream strip between"},
+    "6": {"name": "east end of glass spine", "material": "curtain"},
+    "7": {"name": "north glass spine facing YMCA/Huntington", "len": 36.1, "material": "curtain wall grey-blue #8a99a3, ~50% opaque light panels, silver mullions 1.5 m", "height": 65.5},
+    "0": {"name": "north face of west wing", "len": 30.6, "same as tan": true},
+    "1": {"name": "west face (Hastings/Gainsborough side)", "same as tan": true},
+    "2": {"name": "west face of glass bay", "material": "curtain light blue"}
+  },
+  "roof": {"material": "gravel", "mech": "BPDA faces > 65.9 m + louvred screen enclosure on the spine (u 1.2-30.5 from the NE corner) with 2 large fans and 2 air handlers (2023 ortho)"}
+}

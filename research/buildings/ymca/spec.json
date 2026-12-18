@@ -1,0 +1,25 @@
+{
+  "huntington": {
+    "frame": {"origin": [187.0, -128.7], "t": [-0.888059, 0.45973], "n": [-0.45973, -0.888059], "u_len": 58.0},
+    "wall": {"color": "#b6a285", "material": "brick"}, "trim": {"color": "#cdc1aa"},
+    "base": {"h": 1.75, "color": "#cdc1aa"},
+    "floor_heights": [5.2, 4.15, 3.25, 3.25, 3.25, 3.25, 3.25],
+    "bays": {"count": 19, "width": 2.85, "first_edge_x": 4.875, "centre_axis_u": 39.8, "full_front_axes": 25},
+    "window": {"w": 1.45, "type": "punched", "recess": 0.26, "frame": "#232c27", "mullions": {"v": 2, "h": 3}},
+    "floor_overrides": {"0": {"window": {"w": 1.7, "sill": 2.0, "head": 5.2}}, "1": {"window": {"sill": 6.25, "head": 8.6}, "balconette": true}},
+    "bands": [{"y": 9.35, "h": 0.55, "depth": 0.2}, {"y": 25.9, "h": 0.6, "depth": 0.06}],
+    "cornice": {"y": 26.5, "h": 1.15, "depth": 1.05, "dentils": true, "modillions": true, "antefixes": true},
+    "entrances": [
+      {"x": 39.8, "w": 3.2, "h": 7.5, "type": "arch", "frame_w": 7.6, "steps": 6, "landing": 1.23, "balcony_text": "Y M C A"},
+      {"x": 45.5, "w": 1.6, "h": 5.05, "type": "door", "color": "#1e2a24"}
+    ]
+  },
+  "east_return": {
+    "edge": [[196.8, -112.7], [187.0, -128.7]], "tall_part_e": [0, 14],
+    "axes_e": [7.0, 9.4, 11.8], "fire_escape_e": [8.2, 13.0],
+    "banners": [{"e": 2.1, "color": "#22a6ad", "y": [14.4, 24.0]}, {"e": 4.4, "color": "#1f5fc4", "y": [14.4, 24.0]}]
+  },
+  "roof": {"h": 27.6, "penthouse": {"u": [40.8, 58], "d": [-16.1, -6.3], "h": 32.5},
+           "sign": {"text": ["175 YEARS", "YMCA"], "u": 16, "d": -7.2, "faces": "ENE", "w": 12, "top": 35.1}},
+  "rear_blocks": [{"h": 12.0}, {"h": 17.2}, {"h": 5.1, "note": "light court"}, {"h": 6.2}]
+}

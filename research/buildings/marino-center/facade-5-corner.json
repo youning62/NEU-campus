@@ -1,0 +1,59 @@
+{
+ "facade": "curved corner (-119,-25.6) -> (-95,-24.4), 9 OSM segments + facade 0 u 0-4.6",
+ "upper": {
+  "y": [
+   4.6,
+   14.0
+  ],
+  "type": "curtain",
+  "module_w": 1.5,
+  "rows": 8,
+  "glass": "#2c4648",
+  "frame": "#9aa0a3",
+  "mullion_w": 0.05
+ },
+ "ground": {
+  "storefront_recess": 1.6,
+  "round_columns": {
+   "count": 5,
+   "r": 0.26,
+   "setback": 0.65
+  },
+  "fascia": [
+   4.3,
+   4.6
+  ]
+ },
+ "top_band": {
+  "y": [
+   14.0,
+   14.6
+  ],
+  "color": "#ddd3c1"
+ },
+ "signs": [
+  {
+   "text": "NORTHEASTERN UNIVERSITY",
+   "y": 12.55,
+   "color": "#f4f4f0",
+   "font": "Georgia serif",
+   "layout": "two chords"
+  },
+  {
+   "text": "MARINO CENTER",
+   "y": 11.85
+  }
+ ],
+ "forecourt": {
+  "granite_wall": {
+   "h": 0.95,
+   "t": 0.45,
+   "offset": 7.0,
+   "letters": "NORTHEASTERN UNIVERSITY (carved serif)"
+  },
+  "planter": {
+   "depth": 1.7,
+   "curb_h": 0.35
+  }
+ }
+}

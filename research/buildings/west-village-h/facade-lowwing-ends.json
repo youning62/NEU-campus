@@ -1,0 +1,6 @@
+{
+  "_facade": "low wing N end f2 (-258.6,122.8)->(-267.3,127.5) 9.9 m: white precast panels, 3 floors x 3 punched windows; S end f4 east part (8-15.8 m) + returns: grey metal panels, vertical glass slot, service door; courtyard faces f5/f6 (unverified, no public imagery): grey panels, glass ground floor, ribbon-ish punched windows",
+  "_source": "mapillary 1055959380852501, 1473138194770294, 1963327835073529",
+  "north_end": {"wall": {"color": "#d5d7d4", "material": "precast"}, "floor_heights": [4.7, 4.6, 5.0], "bays": {"count": 3, "width": 2.6, "first_edge_x": 1.6}, "window": {"w": 1.5, "sill": 0.9, "head": 2.8, "mullions": {"v": 1, "h": 1}}},
+  "grey": {"wall": {"color": "#a9aeb0", "material": "metal"}, "floor_heights": [5.0, 4.6, 4.7], "window": {"w": 2.6, "sill": 0.9, "head": 2.9}}
+}

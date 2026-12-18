@@ -1,0 +1,3 @@
+{"wall":{"material":"glass"},"curtain":{"module_w":1.5,"glass":"#97adb8","frame":"#e2e4e2","transoms_per_floor":3},
+ "top":25.5,"screen":{"y0":25.5,"y1":28.0,"color":"#dcd7c2"},"canopy":{"y":8.5,"depth":2.5,"color":"#4b4a47"},
+ "entrance":{"face":"quad","type":"double","sign":["C","480 Parker Street Rear"]}}

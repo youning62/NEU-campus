@@ -1,0 +1,10 @@
+{
+  "_facade": "f3 Parker St (W, az 287) low wing w1008206604, a=(-267.8,127.4) b=(-281.2,171.7), 46.3 m (+ west 8 m of south end f4)",
+  "_source": "mapillary 1578864037334815, 1842807700094143, 438365788765099",
+  "ground": {"y0": 0, "y1": 5.0, "type": "curtain storefront", "recess": 0.8, "module_w": 1.55, "transom_h": [3.4], "glass": "#4f7482", "frame": "#9aa2a6"},
+  "soffit": {"y0": 5.0, "y1": 5.7, "color": "#9a9d9f", "note": "dark band / cantilever soffit with ribs"},
+  "upper": {"y0": 5.7, "y1": 13.9, "floor_heights": [4.1, 4.1], "type": "curtain", "module_w": 1.55, "transom_h": [1.0, 2.9]},
+  "fins": {"spacing": 1.55, "depth": 0.45, "thickness": 0.06, "angle_deg": 20, "color": "#a8adb1", "y0": 5.7, "y1": 14.1},
+  "coping": {"y0": 13.9, "y1": 14.4},
+  "roof": {"main": 14.3, "clerestory": {"h": 16.5, "u": [8, 36], "inset": [2.0, 8.5]}}
+}

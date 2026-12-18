@@ -1,0 +1,10 @@
+{"run": "V4 (-263.6,234.2) -> V3 -> inner arc -> V2 -> V1 (-260.5,272.2)", "source": "commons:West Village B, Northeastern University.jpg",
+ "wall": {"color": "#cf977b", "material": "precast", "joints": {"h": 0.68, "v": 1.52}},
+ "trim": {"color": "#d8cfc0"}, "ground_h": 4.6, "floor_h": 3.1, "floors": 6,
+ "bays": {"width": 2.9},
+ "window": {"w": 1.35, "h": 1.6, "surround": {"w": 0.15, "color": "#c9c5bb"}, "sill": 0.9, "type": "punched", "recess": 0.1, "frame": "#ecebe5", "glass": "#6f8696", "mullions": {"v": 1, "h": 1}},
+ "corner_bay": {"at": "V4", "along_w_end": 2.6, "along_quad": 3.0, "projection": 0.75, "chamfer": 0.9, "floors": [2, 6], "glass_h": 2.3},
+ "entrances": [{"s": 5.0, "type": "door", "w": 1.0, "h": 2.2, "color": "#7a3f3c", "canopy": {"depth": 0.7}, "lamp": true},
+               {"s": 16.8, "type": "double", "w": 2.0, "h": 2.4, "in": "storefront"}],
+ "storefront": {"s0": 9.2, "s1": 29.0, "module_w": 1.25, "h": 3.7, "frame": "#d4d8d9", "glass": "#7d8a8f"},
+ "parapet": {"top": 21.6, "coping": [21.6, 21.8], "fascia": {"y": [21.8, 22.4], "color": "#57504b"}}}

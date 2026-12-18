@@ -1,0 +1,53 @@
+# Willis Hall (50 Leon St) — spec
+
+OSM w29860318 (h 37.5 = core top) · BPDA BOS-OOVXJ-8K946-MZR9P (LOD 1.5): wing 15.0-16.0 m, slab 32.0-33.0 m, core 36.5-37.0 m.
+Module: `src/world/b/westvillage/willis-hall.js`.
+
+## Massing (BPDA + OSM, slab local frame u = south along east face from NE corner (-184.4,158.5), v = east)
+| part | extent | height |
+|---|---|---|
+| slab (10 storeys) | u 0..44.85, v -16.2..0 | roof 31.27, parapet 32.5 |
+| wing (4 storeys) | OSM SW part, 44.3 x 15.7 m | roof 14.8, parapet 15.5 (dark grey metal coping) |
+| stair/elevator core | u 41.5..50.0, v -12.6..-5.2 | 36.5 |
+
+Floors: slab ground 4.0 + 9 x 3.03; wing ground 4.0 + 3 x 3.6 (window centres measured in f1_0: 1.6 / 5.9 / 9.8 / 13.1 m).
+
+## Materials (sampled)
+- Wall: smooth white painted masonry. Sunlit core face #d6dedf (f0_0_4682...), shaded east face #b3c2ca (overcast). Used warm white #e4e2dc (region-lead r1).
+- Wing: light grey brick in 2017 (f1_3), painted white by 2026 -> same smooth #e4e2dc material as the slab (r1).
+- Windows: BLACK frames (#2a2d30) in every photo (not silver), dark reflective glass #33424b (photos #2c3030..#455365), many white blinds / AC sleeves in the side lights.
+- Roofs: white membrane (Esri, BPDA ortho).
+
+## Facades
+### East / facade 2 (Leon St oval, main), 44.85 m — rectified from f2_0_1503691071673509 (manual corners, 25 px/m)
+- Rhythm: narrow 2x2 window (1.8 m) / wide 3-light window (4.3 m; 0.95 m operable side lights + fixed centre). Narrow centres x = 7.2 + 10.47k (k 0..3), wide halfway between (x from the south end). Blank 6.3 m at the south end, 5.35 m at the north end.
+- Upper windows: sill 0.8, head 2.85 (9 rows).
+- Window count re-checked in r1 (rectify.py manual corners + measure.py; profile too noisy from branches, counted by eye on
+  `f2-window-count.png`): **7 openings per row** = 4 narrow + 3 wide. Each wide window is ONE black-framed opening whose
+  side lights carry white blinds/AC sleeves, so it reads as 3 openings from a distance (4 + 3x3 = 13 "lights", hence the
+  impression of 11-12 openings). Repeat = one narrow+wide pair every 10.47 m (narrow centres 7.2/17.7/28.1/38.6 m).
+- Ground floor (r1): recessed main entrance x 8.5-14.5 (left of centre), h 3.2, 1.6 m deep, glass doors, dark flat
+  canopy, two wall lanterns, small dark plaque above (text not legible, modelled as "WILLIS HALL"); otherwise the same
+  punched windows as the floors above (no storefront glazing).
+- x positions above are from the south end of the OSM facade; in the module the east wall stops 2.5 m short of the slab's
+  south end, at the dark slot (positions kept in world space).
+### Dark glazed slot at the slab / wing joint — f1_0_2402814076789881
+The frame bars in f1_0 run horizontal like the wing end's, so the strip faces EAST: a recessed (1.5 m) stack of dark glass,
+2.5 m wide, at the south end of the east face, with a dark frame/spandrel at every floor, full height (r1). South of it
+a 2.8 m white return steps back to the wing's east end.
+### Wing east end / facade 1, 11 m — f1_0, f1_3_508321317020342 (2017)
+One column of 2x2 black-framed windows, centre 3.6 m from the south corner, on all 4 floors; dark metal coping.
+### Wing south / facade 0, 44.3 m — Esri oblique + f0_0_4682041575364111 (east end)
+Same narrow/wide rhythm, pitch 9.5 m, narrow centres 8.7 + 9.5k from the west end; black service door at x 38.0-39.2 with a downlight above. Faces WV F about 10 m away; mostly hidden from public paths.
+### Core
+Blank white faces, rising 5 m above the slab roof and 21 m above the wing roof (f1_0, Esri). Small roof unit + antenna mast.
+### Not publicly visible (UNVERIFIED, extrapolated from the east face — accepted by the region lead in r1)
+Slab north end (one central window column assumed), slab west/courtyard face (east-face rhythm mirrored; Esri shows
+window columns), wing north face (wing rhythm) and west end (single column like the east end).
+
+## Rooftop
+Slab: a few small vents/hatches (Esri). Wing: small vents. Core: unit + mast.
+
+## References
+mapillary/ (24 images; useful: f2_0, f1_0, f0_0_4682..., f1_3). Facades 3-6 views from 80-120 m are blocked by WV / Ryder.
+No Commons photos of Willis found in the region categories (not searched further: Commons rate limit).

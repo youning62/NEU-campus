@@ -1,0 +1,69 @@
+{
+ "osm": "w405512818",
+ "num": "1027",
+ "a": [
+  320.8,
+  341.3
+ ],
+ "b": [
+  324.8,
+  338.3
+ ],
+ "len": 5,
+ "height_bpda": 11,
+ "wall": {
+  "color": "#a85b45",
+  "material": "brick"
+ },
+ "ground_h": 3.6,
+ "floors": 3,
+ "floor_h": 3.35,
+ "window": {
+  "type": "punched",
+  "columns": [],
+  "frame": "#efece4",
+  "sill_lintel": "#d0c6b0"
+ },
+ "oriels": [
+  {
+   "u0": 0.35,
+   "u1": 4.65,
+   "d": 0.75,
+   "c": "#73806b"
+  }
+ ],
+ "cornice": {
+  "h": 0.7,
+  "d": 0.45,
+  "c": "#55604f"
+ },
+ "ground_storey": {
+  "wall": "#8f4c3a",
+  "elements": [
+   {
+    "kind": "shop",
+    "u0": 0.1,
+    "u1": 3.3,
+    "top": 2.8,
+    "frame": "#151515",
+    "kick": "#151515",
+    "img": "bloomWin",
+    "door": 0,
+    "sign": "bloom",
+    "sy": [
+     2.95,
+     3.4
+    ],
+    "poi": "Bloom Theory",
+    "zh": "服装精品店"
+   },
+   {
+    "kind": "door",
+    "u0": 3.7,
+    "u1": 4.6,
+    "h": 2.7,
+    "c": "#6b4630"
+   }
+  ]
+ }
+}

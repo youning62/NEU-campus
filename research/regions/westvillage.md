@@ -1,0 +1,77 @@
+# Region `westvillage` — inventory, assignments, status
+
+Lead: westvillage region lead. Bounds: west of Forsyth St, south of Huntington Ave to Ruggles St / Parker St, plus assigned
+outliers north of Huntington (Marino, 407 Huntington) and east of Forsyth (Cabot, Barletta). Centennial Common = core (site-core).
+Region kit: `src/world/b/westvillage/_kit/` (index.js = getKit/builder/atlas/sign atlas + re-exports lib/facadeKit; specs.js = WV_SPECS; palette.js = PAL).
+Briefs: `research/dispatch/westvillage/<slug>.md` (+ `_common.md`). Aerials: `research/regions/westvillage/aerial_{north,south}.jpg`.
+
+Agents are spawned by main (region leads have no Agent tool); queue order = table order.
+
+| # | slug | name | OSM ids (replaces) | refs | budget | status |
+|---|---|---|---|---|---|---|
+| 1 | `west-village-h` | West Village H | w87905235, w1008206602, w1008206603, w1008206604 | 15 mapillary | 150k | ACCEPTED (r2) — compares: compare-f1..f5, compare-aerial; 10 calls, 20.3k tris |
+| 2 | `marino-center` | Marino Recreation Center | w29871354 | 12 mapillary | 150k | ACCEPTED (r3) — compares f0,f3,f4,f5,aerial; 12 calls, 6.4k tris |
+| 3 | `west-village-a-north` | West Village A North | r11777452 | 9 mapillary | 150k | ACCEPTED (r3) — compare-north, compare-f5, compare-f6, compare-inner-esri, compare-aerial; 11 calls, 13.3k tris |
+| 4 | `west-village-a-south` | West Village A South | r11777451 | 21 mapillary | 60k | ACCEPTED (r2) — compare-f1..f8, aerial, night; 10 calls, 16.5k tris |
+| 5 | `west-village-b` | West Village B | w29842451 | 12 mapillary | 60k | ACCEPTED (r2) — compare-quad-commons, compare-tower-west-commons, compare-aerial; 10 calls, 11.2k tris; SE entrance unverified |
+| 6 | `west-village-c` | West Village C | w29621703 | 18 mapillary | 60k | FIX r1 (darker red-brown banded brick ~#b26a50/#934f3d — NOT wvBand; quad window frames; darker tower glass; stray roof lines) → auto-accept; 10 calls, 8.8k tris |
+| 7 | `west-village-e` | West Village E | w29611936 | 12 mapillary | 60k | ACCEPTED (r2) — compare-f1 x2, f2 x2, f3, aerial, night-se; 11 calls, 11.1k tris; SE corner windows missing (minor) |
+| 8 | `west-village-f` | West Village F | w240326472 | 22 mapillary | 60k | ACCEPTED (r1) — compare-f2-lawn, f5-leon-ne, aerial, night; 8 calls, 10.0k tris; minor: lawn glass pale, windows regularised |
+| 9 | `west-village-g` | West Village G | w87905237 | 34 mapillary | 60k | running |
+| 10 | `west-village-garage` | West Village Parking Garage | w181031026 | 5 mapillary | 60k | brief ready |
+| 11 | `willis-hall` | Willis Hall | w29860318 | 5 mapillary | 60k | ACCEPTED (r2) — compare-f2, compare-f1, compare-aerial; 9 calls, 9.4k tris |
+| 12 | `behrakis-center` | Behrakis Health Sciences Center | w240326471 | 13 mapillary | 60k | ACCEPTED (r2) — compare-f2,f3,f4,f5, aerial, night-commons; 12 calls, 9.6k tris |
+| 13 | `ryder-hall` | Ryder Hall | w240326474 | 11 mapillary | 60k | brief ready |
+| 14 | `shillman-hall` | Shillman Hall | w29574944 | 10 mapillary | 60k | running |
+| 15 | `nightingale-hall` | Nightingale Hall | w88149479 | 15 mapillary | 60k | brief ready |
+| 16 | `lake-hall` | Lake Hall | w88149480 | 6 mapillary | 60k | brief ready |
+| 17 | `holmes-hall` | Holmes Hall | w88149478 | 4 mapillary | 60k | brief ready |
+| 18 | `meserve-hall` | Meserve Hall | w29650860 | 5 mapillary | 60k | brief ready |
+| 19 | `heating-plant` | Northeastern Central Heating Plant (41 Leon St) | w29650865 | 1 mapillary | 60k | brief ready |
+| 20 | `knowles-center` | Knowles Center (School of Law) | w29738909 | 10 mapillary | 60k | FIX r1 (roof dark membrane, entrance curtain-wall glass+mullions, darker strip glass, granite steps) → auto-accept; 11 calls, 6.3k tris |
+| 21 | `stearns-center` | Stearns Center | w181027880 | 7 mapillary | 60k | brief ready |
+| 22 | `cargill-hall` | Cargill Hall | w181027878 | 6 mapillary | 60k | brief ready |
+| 23 | `kariotis-hall` | Kariotis Hall | w181027881 | 5 mapillary | 60k | brief ready |
+| 24 | `dockser-hall` | Dockser Hall (School of Law) | w181027879 | 9 mapillary | 60k | brief ready |
+| 25 | `cabot-center` | Cabot Physical Education Center | w29572600 | 15 mapillary | 60k | running |
+| 26 | `barletta-natatorium` | Barletta Natatorium | w181029628 | 9 mapillary | 60k | brief ready |
+| 27 | `407-huntington` | 407 Huntington Avenue | w29615859 | 20 mapillary | 60k | brief ready |
+| 28 | `rubenstein-hall` | Rubenstein Hall | r64073 | 26 mapillary | 60k | brief ready |
+| 29 | `burstein-hall` | Burstein Hall | w29742597 | 6 mapillary | 60k | brief ready |
+| 30 | `westvillage-landscape` | WV Quadrangle, courtyards, pitch, garage roof garden, lawns | – | aerial | 80k | brief ready |
+| 31 | `marino-huntington-shops` (shop block) | Tatte, Anna's Taqueria, Wollaston's@-120,-61 | claimsPois | marino refs | 20k | fix r1 (drop the Anna's sticker, it is vacant; hidesAreas + paving), then accept |
+| 32 | `westvillage-campus-shops` (shop block) | Dunkin', Subway, Wollaston's@-243,273, Santander, University Pizza, BoA ATM, Visitor Center | claimsPois | host refs | 25k | brief ready (late: needs hosts) |
+
+## Notes / findings
+- West Village A–H are **buff cast-stone** with blue-glass curtain bays (round 1 had red brick — wrong).
+- BPDA models spanning several OSM buildings: A North+A South (BOS-XQKI8); E+garage+Behrakis (BOS-JWFTR); Kariotis+Dockser (BOS-VQO95); Cabot+Barletta (BOS-3IVZN); Lake/Nightingale/Holmes/Meserve (BOS-ZXZ8N, BOS-Y4TEM); Rubenstein+Burstein (BOS-QZZ5E).
+- Cargill Hall BPDA height only 9.6 m (OSM est. 12) — verify.
+- `tools/check-overlaps.py`: 0 overlaps (checked vs core Forsyth Building / Latinx, north 140 The Fenway, fenway MFA — all outside this region).
+
+## Review log
+
+- 2026-12-16: west-village-h, marino-center, west-village-a-north running. Early look at WV H compare-f2: massing, curtain wall + white precast low wing, bay counts good; game glass greyer/less reflective than the teal-blue reference (minor; revisit at final review).
+- Open: legacy `src/world/campusSouth/landscape.js` still scatters trees/benches/planters in this region (REGIONS box −360..−130 × 110..390) — will double up with `westvillage-landscape`; ask main to disable that region once the landscape module lands.
+- Review 1: marino-center → fix (dark teal reflective glass + thin silver mullions; fewer, set-back round columns at the curved corner; Gainsborough wing ribbon windows + recessed storefront piers + warmer precast; model the granite NEU sign wall forecourt; re-shoot). marino-huntington-shops cleared to launch.
+- Review 1: west-village-h → fix (teal glass with a light line at every floor; podium step + fascia; north wing roof equipment; re-shoot f1 + aerial).
+- Review 1: west-village-a-north → fix (less saturated salmon + horizontal coursing joints; rebuild the 2-storey portal with a grey metal-clad drum and glazed strip; light-framed ground glazing; white-banded glazed bays at the inner arc ends; walkable entrance; re-shoot f5/north/f6). Finding: WV is NOT uniformly buff. A North = salmon cast stone, H = white precast + teal glass. Added PAL.wvSalmon / wvWhite / wvTeal.
+- Review 2: west-village-h → ACCEPTED (non-blocking: re-shoot f1 from the stored pose; ground storey could read darker).
+- Review 2: marino-center → minor fix (facadeKit glass day-emissive washes out the dark teal: use a private dark glass material; near-black storefront glass on the Gainsborough ground floor). Geometry accepted; auto-accept once re-shot.
+- Review 1: west-village-b → fix (uniform salmon with fine joints instead of contrasty stripes; thinner set-back mansard; lighter silver/louvred glass tower; lighter storefront; verify the entrance face; roof equipment).
+- marino-center ACCEPTED (glass fix done: private #22383a glass with 0.06 day emissive). WV A North r2 → final minor fix (bigger soffit + siding drum; shop glazing base strip; paler glass), accept on completion.
+- west-village-b ACCEPTED (r2).
+- Review 1: marino-huntington-shops → small fix (Anna's vacant per Nov 2026 imagery: no sticker or label, keep the claim; hide the grass + pave in front of Wollaston's/Tatte), accept on completion. Patio furniture stays in the shop block.
+- Review 1: willis-hall → fix (recount east bays (~11–12 per row vs 9); ground floor = recessed entrance + canopy, not storefront; wing in the same white masonry; dark joint strip ~2.5 m wide; warmer white).
+- willis-hall ACCEPTED (r2). The agent's rectified count (7 openings per row; the wide windows have light side panes) corrected my 11–12 estimate.
+- Integration check (2026-12-17): ground+buildings+streetscape+region:westvillage+shopblocks builds and renders with no page errors. Per-module: behrakis 12, marino 12, A-N 11, A-S 11, B 10, E 13 (over the 12-call budget, raise at review), G 8, H 10, willis 9, marino-shops 3 draw calls. Whole scene in this --only set: 135 calls, 1.31M tris.
+- Review 1: west-village-a-south → small fix (f3 ground floor = punched paired windows, not storefront; white frames + pale glass; grey metal-siding passage walls; slightly stronger banding). Accept on completion. A North follow-up: start the side-wall windows above 23 m where A South abuts.
+- Review 1: behrakis-center → small fix (check BPDA roof levels inside its own footprint; dark metal fascia over the colonnade). The two ground defects (asphalt drawn where a brick drive is; stray dark arc) were added to the westvillage-landscape brief.
+- behrakis-center ACCEPTED (BPDA in its footprint: 36.0 m roof, penthouse added; dark fascia).
+- west-village-a-north side-wall follow-up done (plain wall to 22.94 m; check-sw-partywall.png) → fully accepted. Requested knowles-center for the free slot.
+- west-village-a-south ACCEPTED (r2).
+- Kit: promoted A South's banded salmon stone and grey siding into _kit builtins `wvBand` / `wvSiding` (aliases 'wvasBand' / 'wvasSiding', so A South is unchanged; verified with a join shot). Asked for A North to switch 'wvaStone' → 'wvBand' so the join matches. Future WV A–G agents: use `wvBand` when the photos show banded salmon stone.
+- Review 1: west-village-e → small fix (faceted bay windows on the NE block; dark, deeper Leon St soffit). Accept on completion. Note: WV E reads as red-brown brick in its photos (not salmon stone); the agent's material is fine.
+- west-village-e ACCEPTED (r2): faceted bays on storeys 3–8 (storey 2 is the recessed base), dark soffit. Open minor item: SE corner windows.
+- knowles-center r1 reviewed (compare-north-commons, f2, f1 x2, aerial, night): massing, bays, glazed-brick piers good. Fix: roof near-white→dark membrane; entrance bay glass too pale/flat→dark reflective with mullion grid; strip glass contrast; darker granite steps. Auto-accept on fix.
+- west-village-f r1 accepted: buff cast stone #cbbd9f (not salmon), massing/aerial match. Minor open: lawn glass too pale, stagger regularised.
+- west-village-c r1 reviewed (f6, f0, f5, quad-commons, aerial): massing/curve/tower good. C is red-brown banded brick, darker than A N/S wvBand salmon → keep private material. Fix list sent; auto-accept on fix.

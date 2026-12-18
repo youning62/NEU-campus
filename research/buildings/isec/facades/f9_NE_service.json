@@ -1,0 +1,21 @@
+{
+ "a": [
+  201.0,
+  218.5
+ ],
+ "b": [
+  188.9,
+  209.4
+ ],
+ "length": 15.14,
+ "wall": {
+  "color": "#7d8285",
+  "material": "metal",
+  "note": "perforated folded mid-grey aluminium panels, vertical joints 1.5 m, horizontal joints ~1.15 m"
+ },
+ "ribbons": "continuous, same floors as f7",
+ "ground": {
+  "material": "board-formed grey stone #8f8e8a",
+  "windows": "tall, 1.6 m wide, 0.3-5.2"
+ }
+}

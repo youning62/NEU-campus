@@ -1,0 +1,20 @@
+{
+ "a": [
+  191.8,
+  205.3
+ ],
+ "b": [
+  174.9,
+  194.5
+ ],
+ "length": 20.06,
+ "window": {
+  "type": "curtain",
+  "glass": "#3f5868"
+ },
+ "curtain": {
+  "module_w": 1.5
+ },
+ "ground": "stone + glass",
+ "top": "horizontal louvre screen 36-40 m"
+}

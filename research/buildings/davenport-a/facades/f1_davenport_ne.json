@@ -1,0 +1,90 @@
+{
+ "wall": {
+  "color": "#b5644c",
+  "material": "brick"
+ },
+ "trim": {
+  "color": "#cbb995"
+ },
+ "base": {
+  "h": 0.7,
+  "color": "#cbb995"
+ },
+ "floor_heights": [
+  4.2,
+  3.05,
+  3.05,
+  3.05,
+  3.05,
+  3.05
+ ],
+ "window": {
+  "w": 1.45,
+  "sill": 0.8,
+  "head": 2.45,
+  "type": "punched",
+  "recess": 0.13,
+  "frame": "#dedcd4",
+  "glass": "#4f5e69",
+  "mullions": {
+   "v": 0,
+   "h": 1
+  },
+  "sill_depth": 0.07
+ },
+ "floor_overrides": {
+  "0": {
+   "window": {
+    "w": 1.9,
+    "sill": 0.95,
+    "head": 2.95,
+    "type": "punched",
+    "recess": 0.13,
+    "frame": "#dedcd4",
+    "glass": "#4f5e69",
+    "mullions": {
+     "v": 1,
+     "h": 1
+    }
+   },
+   "wall": {
+    "color": "#80766f",
+    "material": "brick"
+   }
+  }
+ },
+ "bands": [
+  {
+   "y": 3.2,
+   "h": 0.8,
+   "depth": 0.06
+  },
+  {
+   "y": 3.95,
+   "h": 0.27,
+   "depth": 0.16
+  }
+ ],
+ "cornice": {
+  "h": 0.9,
+  "depth": 0.42,
+  "top": 20.4
+ },
+ "parapet": {
+  "h": 0.4,
+  "coping": true
+ },
+ "length": 65.4,
+ "bays": {
+  "count": 18,
+  "note": "56.6 m between E and N pavilions"
+ },
+ "entrances": [
+  {
+   "x": 61.4,
+   "w": 2.4,
+   "h": 3.0,
+   "type": "service door, buff panels"
+  }
+ ]
+}

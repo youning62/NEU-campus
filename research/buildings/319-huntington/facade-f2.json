@@ -1,0 +1,19 @@
+{
+  "facade": "front (Huntington Ave), edge (100.9,-121.0)->(119.9,-131.3), 21.6 m, az 151.5",
+  "wall": {"color": "#d8cbb0", "material": "brick"},
+  "trim": {"color": "#e4dbc6"},
+  "base": {"h": 4.45, "color": "#ddd3bb", "rusticated": true, "course": 0.5},
+  "floor_heights": [1.25, 3.75, 3.0, 3.0, 3.0, 3.0],
+  "sills": {"basement": 0.3, "F1": 1.95, "F2": 5.0, "F3": 8.0, "F4": 11.0, "F5": 14.0},
+  "bays_canted": [[0.35, 3.95], [5.65, 9.25], [12.35, 15.95], [17.65, 21.25]],
+  "bay_projection": 0.8,
+  "window": {"type": "punched", "style": "1/1", "frame": "#3a2e26", "w_front": 1.05, "w_side": 0.6, "w_recess": 0.9, "h": 1.7, "h_F1": 1.85, "lintel": "flat"},
+  "recess_windows": {"AB": [4.8], "CD": [16.8], "centre": [10.05, 11.55]},
+  "bands": [{"y": 4.45, "h": 0.3, "depth": 0.12}],
+  "cornice": {"frieze": [16.75, 17.55], "lip": [17.75, 18.0], "proj": 0.82, "bay_raise": 0.35, "brackets": "paired ~1.05 m", "color": "#9a5444"},
+  "balconies": {"recesses": ["AB", "centre", "CD"], "floors": ["F2", "F3", "F4", "F5"], "depth": 0.85, "below_sill": 0.4, "color": "#24221f"},
+  "entrances": [{"x": 10.8, "w": 2.3, "spring": 3.65, "crown": 4.1, "type": "double", "glazed": true, "fanlight_text": "319",
+                 "steps": 7, "step_top": 1.25, "stoop_w": 2.6}],
+  "signs": [],
+  "shops": "none (brief claim of shops is wrong)"
+}

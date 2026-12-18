@@ -1,0 +1,7 @@
+{"facade": "E8 Gainsborough sign wall, a=(-120.3,-44.1) b=(-119.0,-25.6), 18.55 m, az 266",
+ "runs": [{"u": [0, 1.0], "pylon": {"h": 17.15, "proj": 0.35}}, {"u": [1.0, 3.6], "glass_slot": "full height curtain"},
+          {"u": [3.6, 17.95], "stone_wall": {"rock_base": 4.0, "top": 14.0, "parapet": 0.5}},
+          {"u": [17.95, 18.55], "dark_glass_slit": true}],
+ "signs": [{"text": "ROGER M. AND MICHELLE S. MARINO", "cap_h": 0.53, "width": 10.4, "y_caps": [5.1, 5.6], "color": "#3d3226", "font": "Georgia serif"},
+           {"text": "RECREATION CENTER", "cap_h": 0.53, "width": 5.6, "y_caps": [4.45, 5.0]}],
+ "short_edge_E7": "3.45 m glass slot (NNW)"}

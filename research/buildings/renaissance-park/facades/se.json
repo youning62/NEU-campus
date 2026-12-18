@@ -1,0 +1,201 @@
+{
+ "facade": "SE Tremont St",
+ "a": [
+  85.5,
+  499.2
+ ],
+ "b": [
+  109.5,
+  484.0
+ ],
+ "len": 28.41,
+ "y1": 36.2,
+ "wall": {
+  "color": "#b07c6c",
+  "material": "brick"
+ },
+ "trim": {
+  "color": "#efece2"
+ },
+ "base": {
+  "h": 0.8,
+  "color": "#5c5d5b",
+  "depth": 0.05
+ },
+ "floor_heights": [
+  5.6,
+  3.8,
+  3.76,
+  3.76,
+  3.76,
+  3.76,
+  3.76,
+  3.76,
+  3.76
+ ],
+ "window": {
+  "type": "punched",
+  "recess": 0.14,
+  "frame": "#d4d6d2",
+  "glass": "#4a5560",
+  "mullions": {
+   "v": 2,
+   "h": 0
+  },
+  "sill_depth": 0
+ },
+ "x_columns": [
+  {
+   "x": 2.0,
+   "kind": "n",
+   "w": 1.6
+  },
+  {
+   "x": 6.7,
+   "kind": "w",
+   "w": 3.1
+  },
+  {
+   "x": 11.4,
+   "kind": "w",
+   "w": 3.1
+  },
+  {
+   "x": 16.1,
+   "kind": "w",
+   "w": 3.1
+  },
+  {
+   "x": 20.9,
+   "kind": "w",
+   "w": 3.1
+  },
+  {
+   "x": 25.8,
+   "kind": "n",
+   "w": 1.6
+  }
+ ],
+ "floor_overrides": {
+  "0": {
+   "wall": {
+    "color": "#e3dccb",
+    "material": "precast"
+   },
+   "openings": {
+    "storefronts": [
+     [
+      0.3,
+      7.4
+     ],
+     [
+      11.4,
+      17.6
+     ],
+     [
+      20.6,
+      27.2
+     ]
+    ],
+    "glass": [
+     0.8,
+     4.0
+    ],
+    "double_door": [
+     13.6,
+     15.4
+    ],
+    "awnings": {
+     "type": "quarter-round",
+     "y": 4.0,
+     "depth": 1.2,
+     "color": "#2b4c7e"
+    }
+   }
+  },
+  "1": {
+   "windows": [
+    {
+     "x": 1.7,
+     "w": 1.4,
+     "sill": 0.4,
+     "head": 2.1
+    },
+    {
+     "x": 6.1,
+     "w": 2.2,
+     "sill": 0.4,
+     "head": 2.1
+    },
+    {
+     "x": 11.7,
+     "w": 2.2,
+     "sill": 0.4,
+     "head": 2.1
+    },
+    {
+     "x": 15.8,
+     "w": 2.3,
+     "sill": 0.4,
+     "head": 2.1
+    },
+    {
+     "x": 21.5,
+     "w": 2.2,
+     "sill": 0.4,
+     "head": 2.1
+    },
+    {
+     "x": 26.1,
+     "w": 1.4,
+     "sill": 0.4,
+     "head": 2.1
+    }
+   ]
+  },
+  "8": {
+   "window_note": "ends 2.7 m wide sill 0.35 head 2.4; middle 2.8 m sill 1.0 head 2.4 on a cream band 0..1.0"
+  }
+ },
+ "bands": [
+  {
+   "y": 5.45,
+   "h": 0.25,
+   "depth": 0.08
+  },
+  {
+   "y": 8.5,
+   "h": 1.0,
+   "depth": 0.06
+  }
+ ],
+ "spandrels": {
+  "floors": [
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "under": "wide",
+  "h": 0.9,
+  "color": "#efece2"
+ },
+ "accents": {
+  "size": 0.44,
+  "between": "wide columns",
+  "y_below_floor": 0.78,
+  "floors": [
+   3,
+   4,
+   5,
+   6,
+   7
+  ]
+ },
+ "parapet": {
+  "h": 0.9,
+  "coping": true
+ },
+ "notes": "rectified from f3_0 (manual corners, 25 px/m); 2 small brick stacks on the parapet at the SW end"
+}

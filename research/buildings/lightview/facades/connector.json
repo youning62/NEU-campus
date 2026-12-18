@@ -1,0 +1,15 @@
+{
+ "wall": {
+  "color": "#3c5e7e",
+  "material": "glass"
+ },
+ "window": {
+  "type": "curtain"
+ },
+ "curtain": {
+  "module_w": 1.5,
+  "spandrel": "#a0bed6"
+ },
+ "top": 55.0,
+ "source": "mapillary f5_0, f3_1, f7_0"
+}

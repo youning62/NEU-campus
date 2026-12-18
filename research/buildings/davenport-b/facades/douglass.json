@@ -1,0 +1,79 @@
+{
+ "edge": 5,
+ "len": 19.19,
+ "wall": {
+  "color": "#e2ac80",
+  "material": "brick"
+ },
+ "trim": {
+  "color": "#cbb995"
+ },
+ "base": {
+  "h": 3.2,
+  "color": "#5c5a57",
+  "material": "brick"
+ },
+ "bands": [
+  {
+   "y": 3.2,
+   "h": 0.9500000000000002,
+   "depth": 0.16
+  }
+ ],
+ "floor_heights": [
+  3.85,
+  3.1,
+  3.1,
+  3.1,
+  3.1,
+  3.1
+ ],
+ "window": {
+  "type": "punched",
+  "sill": 0.55,
+  "head": 2.2,
+  "recess": 0.12,
+  "frame": "#dedcd4",
+  "glass": "#5f7488",
+  "mullions": {
+   "h": 1
+  }
+ },
+ "openings_upper": [
+  {
+   "type": "single",
+   "x": 2,
+   "w": 0.85
+  },
+  {
+   "type": "single",
+   "x": 11,
+   "w": 0.85
+  }
+ ],
+ "openings_ground": [
+  {
+   "type": "double",
+   "x": 2,
+   "w": 1.7
+  },
+  {
+   "type": "single",
+   "x": 6.5,
+   "w": 0.85
+  },
+  {
+   "type": "single",
+   "x": 11,
+   "w": 0.85
+  }
+ ],
+ "cornice": {
+  "h": 0.40000000000000213,
+  "depth": 0.28
+ },
+ "bay": [
+  14.89,
+  19.19
+ ]
+}

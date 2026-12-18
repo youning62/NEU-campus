@@ -1,0 +1,14 @@
+{
+  "_note": "Facade 1 (Krentzman Quad, ENE). x from end a = (60.7,9.9) south end. Measured on rect of Mapillary 1121362114235347 (30 px/m).",
+  "wall": {"color": "#c8c7c2", "material": "brick", "mortar": "#d6d5d0"},
+  "trim": {"color": "#bdbab2"},
+  "floor_heights": [2.0, 3.7, 3.7, 3.7, 4.3],
+  "bays": {"count": 17, "width": 3.4, "first_edge_x": 2.1},
+  "window": {"w": 2.15, "sill": 0.2, "head": 3.4, "type": "punched", "recess": 0.18, "atlas": "steelL2x4", "sill_depth": 0.05},
+  "floor_overrides": {
+    "0": {"window": {"w": 1.9, "sill": 0.5, "head": 1.4, "atlas": "alu2x1", "sill_depth": 0}},
+    "1": {"window": {"sill": 0.5, "head": 3.3}},
+    "4": {"window": {"sill": 0.2, "head": 4.1}}
+  },
+  "entrances": [{"x": 31.0, "w": 1.9, "h": 2.6, "type": "double", "recess": 0.4, "_assumed": true}]
+}

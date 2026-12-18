@@ -1,0 +1,6 @@
+{
+  "facade": "west end (field by WV C / garage stair), OSM (-246.9,330.2)->(-254.6,346.7), 18.2 m, az 295",
+  "refs": ["mapillary:1161878336336329 (oblique, partly hidden by WV C)"],
+  "pattern": "2 punched bays | central white glazed column 3.2 m (storeys 2-6) | 2 punched bays",
+  "entrance": {"x": "centre", "w": 2.0, "h": 3.0, "canopy": 1.4, "sign": "E + 10 Leon Street", "verified": false}
+}

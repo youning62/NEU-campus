@@ -1,0 +1,78 @@
+{
+ "osm": "w405513126",
+ "num": "1045–1047",
+ "a": [
+  280.3,
+  370.3
+ ],
+ "b": [
+  286.1,
+  366
+ ],
+ "len": 7.22,
+ "height_bpda": 16.5,
+ "wall": {
+  "color": "#e4d391",
+  "material": "brick"
+ },
+ "ground_h": 3.9,
+ "floors": 5,
+ "floor_h": 2.95,
+ "window": {
+  "type": "punched",
+  "columns": [
+   {
+    "u": 4.4,
+    "w": 0.95
+   },
+   {
+    "u": 5.8,
+    "w": 0.95
+   }
+  ],
+  "frame": "#efece4",
+  "sill_lintel": "#bfae88"
+ },
+ "oriels": [
+  {
+   "u0": 0.2,
+   "u1": 3.3,
+   "d": 0.75,
+   "c": "#a08a6a"
+  }
+ ],
+ "cornice": {
+  "h": 0.8,
+  "d": 0.5,
+  "c": "#c9b27a"
+ },
+ "ground_storey": {
+  "wall": "#5b4a3c",
+  "elements": [
+   {
+    "kind": "shop",
+    "u0": 0.15,
+    "u1": 5.4,
+    "top": 2.9,
+    "frame": "#1a1a1a",
+    "kick": "#2a2a2a",
+    "img": "tjWin",
+    "sign": "tj",
+    "sy": [
+     3.05,
+     3.6
+    ],
+    "door": 0.3,
+    "poi": "T&J Nail Design of California",
+    "zh": "美甲店"
+   },
+   {
+    "kind": "arch",
+    "u0": 5.95,
+    "u1": 6.85,
+    "h": 2.7,
+    "c": "#1d8a55"
+   }
+  ]
+ }
+}

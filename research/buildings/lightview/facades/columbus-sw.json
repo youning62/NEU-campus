@@ -1,0 +1,53 @@
+{
+ "wall": {
+  "color": "#b5603f",
+  "material": "brick"
+ },
+ "ground_h": 5.2,
+ "floor_h": 3.05,
+ "floors": 8,
+ "window": {
+  "sill": 0.62,
+  "head": 2.6,
+  "type": "punched",
+  "recess": 0.22,
+  "frame": "#34383c",
+  "glass": "#3f4f5e",
+  "mullions": {
+   "v": 0,
+   "h": 1
+  }
+ },
+ "bays_explicit_centres_w": [
+  [
+   0.95,
+   0.7
+  ],
+  [
+   3.6,
+   2.0
+  ],
+  [
+   6.9,
+   1.2
+  ],
+  [
+   9.5,
+   1.2
+  ],
+  [
+   12.2,
+   1.3
+  ],
+  [
+   14.9,
+   1.2
+  ]
+ ],
+ "storefront": {
+  "from": 0,
+  "to": 9.0,
+  "recess": 1.2
+ },
+ "source": "mapillary f3_1_1690753312843013, f5_0, f3_0 (2019)"
+}

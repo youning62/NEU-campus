@@ -1,0 +1,30 @@
+{
+ "wall": {
+  "color": "#b5603f",
+  "material": "brick"
+ },
+ "ground_h": 5.2,
+ "floor_h": 3.05,
+ "floors": 9,
+ "top": 30.0,
+ "bands": "white slab band each floor",
+ "bays_explicit_centres_w": [
+  [
+   1.6,
+   1.2
+  ],
+  [
+   4.4,
+   2.2
+  ],
+  [
+   8.0,
+   1.2
+  ],
+  [
+   11.2,
+   1.6
+  ]
+ ],
+ "source": "mapillary f0_1_1864322144600685 (upper floors above rowhouses)"
+}

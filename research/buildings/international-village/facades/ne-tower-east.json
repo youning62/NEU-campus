@@ -1,0 +1,5 @@
+{"facade": "NE tower Columbus Ave face (OSM facade 4, az 72), 37.6 m, BPDA roof 67 (+71.5 head inset 2.5 m)", "refs": ["mapillary:1122941420484226", "mapillary:2110422302905543", "mapillary:1608614206984608"],
+ "wall": {"color": "#d8d4ca", "material": "precast"}, "ground_h": 5.5, "floor_h": 3.05, "floors": 21,
+ "bays": {"width": 2.35}, "window": {"w": 1.15, "sill": 0.85, "head": 2.35, "type": "punched", "frame": "#b9bcbc", "glass": "#2b3d4e"},
+ "notes": "glazed bay 6 m wide x 1.2 m deep, floors 8-12 (26.9-42.1 m), centred 14.5 m from the north corner, white slab under it; green vertical fin on its south side; red accent panel at the top of the head's east face (north end); main entrance + canopy at the north tip",
+ "parapet": {"h": 0.5}, "lit": 0.42}

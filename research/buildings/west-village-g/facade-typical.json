@@ -1,0 +1,5 @@
+{ "_facade": "All other faces: outer saw-tooth NW arc (7 x ~14.5 m segments, f0-f6, hidden behind WV H from every public viewpoint - inferred), SW end f7 (35.3 m), f8 (18 m), courtyard faces f9-f12. Jog returns < 4.5 m: plain stone (narrow window column if >= 2.5 m).",
+  "wall": {"color": "#cf987c", "material": "precast"}, "floor_heights": [4.8, 3.1, 3.1, 3.1, 3.1, 3.1],
+  "bays": {"width": 2.9, "pattern": "alternating wide 1.5 / narrow 0.8"},
+  "window": {"w": 1.5, "sill": 0.7, "head": 2.65, "type": "punched", "recess": 0.12, "frame": "#eceae4", "glass": "#7f939e"},
+  "floor_overrides": {"0": {"window": {"w": 1.5, "sill": 0.9, "head": 3.8}}}, "parapet": {"h": 1.15, "coping": true} }

@@ -1,0 +1,5 @@
+{"facade": "SW tower (BPDA 59 / 63): NE face 22.1 m + Ruggles face 29 m ochre; Tremont end 15.2 m grey metal; north block charcoal", "refs": ["mapillary:2327880937988846", "mapillary:1895103674823412", "mapillary:29239042109082684", "mapillary:3765225890275517"],
+ "wall": {"color": "#a8865e", "material": "precast"}, "ground_h": 5.5, "floor_h": 3.05, "floors": 18,
+ "bays": {"width": 2.75}, "window": {"w": 1.2, "sill": 0.85, "head": 2.4, "type": "punched", "frame": "#d9d6cc"},
+ "notes": "windows staggered half a bay on alternate floors; Tremont end slab #9a9ea0 with small windows at 3.0/12.9 m and a column of tall (2.2 m) windows at 9.6 m, red notch at its top-left, glazed ground floor behind white columns; north block (63 m) charcoal #4b4e52 with sparse narrow windows; antennas on the roof",
+ "lit": 0.42}

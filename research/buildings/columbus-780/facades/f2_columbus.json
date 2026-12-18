@@ -1,0 +1,172 @@
+{
+ "wall": {
+  "color": "#925a4e",
+  "material": "brick"
+ },
+ "trim": {
+  "color": "#d8cfb8"
+ },
+ "floor_heights": [
+  5.75,
+  3.83,
+  3.83,
+  3.83,
+  2.16
+ ],
+ "window": {
+  "type": "punched",
+  "w": 1.25,
+  "recess": 0.16,
+  "frame": "#ddd6c3",
+  "glass": "#52627a",
+  "mullions": {
+   "v": 0,
+   "h": 1
+  },
+  "lintel": "flared cast stone 0.36 h"
+ },
+ "rows_sill_head": [
+  [
+   3.0,
+   5.3
+  ],
+  [
+   7.5,
+   9.83
+  ],
+  [
+   11.33,
+   13.5
+  ],
+  [
+   15.17,
+   17.3
+  ]
+ ],
+ "basement": "white louvred grilles under each ground window",
+ "bands": [
+  {
+   "y": 2.86,
+   "h": 0.14
+  },
+  {
+   "y": 7.36,
+   "h": 0.14
+  },
+  {
+   "y": 11.19,
+   "h": 0.14
+  },
+  {
+   "y": 15.03,
+   "h": 0.14
+  }
+ ],
+ "recessed_panels": {
+  "y0": 5.75,
+  "y1": 18.4,
+  "depth": 0.1
+ },
+ "parapet": {
+  "top": 19.4,
+  "coping": true
+ },
+ "attic": {
+  "y0": 19.4,
+  "y1": 22.0,
+  "setback": 0.5,
+  "material": "copper (verdigris) #79a3a6",
+  "window_row": [
+   19.85,
+   21.4
+  ]
+ },
+ "edge": [
+  [
+   208.4,
+   321.1
+  ],
+  [
+   178.2,
+   343.2
+  ]
+ ],
+ "len": 37.42,
+ "upper_x": [
+  1.0,
+  2.86,
+  4.72,
+  6.58,
+  8.44,
+  10.3,
+  23.5,
+  25.5,
+  27.5,
+  29.5,
+  31.5,
+  33.5
+ ],
+ "narrow_x": [
+  12.17,
+  21.1
+ ],
+ "ground_x": [
+  1.6,
+  3.6,
+  5.6,
+  7.6,
+  9.6,
+  23.5,
+  25.5,
+  27.5,
+  29.5,
+  31.5,
+  33.5
+ ],
+ "panels": [
+  [
+   0.3,
+   11.0
+  ],
+  [
+   22.2,
+   34.4
+  ]
+ ],
+ "copper_bay": {
+  "x": [
+   13.17,
+   20.0
+  ],
+  "y": [
+   7.0,
+   22.0
+  ],
+  "projection": 0.3,
+  "windows_x": [
+   [
+    14.0,
+    16.17
+   ],
+   [
+    17.0,
+    19.27
+   ]
+  ]
+ },
+ "entrances": [
+  {
+   "x": 16.5,
+   "w": 7.0,
+   "type": "arch",
+   "note": "segmental cast-stone arch springing 4.7 m, crown 6.0 m; green storefront: white roll-down grille left, glazed double door right, arched transom with green mullions"
+  }
+ ],
+ "signs": [
+  {
+   "text": "(small plaque, unreadable)",
+   "x": 21.1,
+   "y": 3.3
+  }
+ ]
+}

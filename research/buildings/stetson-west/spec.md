@@ -1,0 +1,41 @@
+# Stetson West (斯泰森西楼) — facade spec (written before modelling)
+
+OSM `w29809231` (5 Speare Place), BPDA `BOS-IR2H6-GATAL-CZVEI` (shared with Stetson East, clipped by footprint).
+Sources: Mapillary 1159825509620084, 1686376946328793, 1783073370055135 (W face), 1721516502927550 (S end),
+1696228172131316 (courtyard / E face), 1865636661137348, 846107408168997 (N service yard), 3915167095370574,
+28689274710750499 (N end), 955570055191068 (W face 2021, frontal -> f7_3_rect.jpg), 298995138594224;
+Commons `File:Stetson West Rear Northeastern University.jpg` (W entrance, pergolas, steps) and
+`File:Stetson West Northeastern University.jpg` (courtyard pavilion curtain wall + copper fascia), both CC BY-SA 2.5 Piotrus.
+
+## Massing (BPDA)
+* **Slab**: rectangle (-122.4,-96.8) (-143.6,-136.1) (-128.2,-144.3) (-107.4,-104.9); 44.65 x 17.3 m.
+  BPDA roof 15.1 (W) .. 16.4 (E) -> terrain slope; modelled flat, parapet top **15.5 m** (W side reads 15.1, E 16.4), roof deck 15.2.
+* **Penthouse A** (stair/mech): corners (-123,-118.7) (-117.4,-108.2) (-121.5,-106.0) (-127.2,-116.6), top 17.3 (1.5 m).
+* **Penthouse B** (elevator overrun): ~3.0 x 1.8 m at (-126.6,-120.7), top 18.5.
+* **Low wing / dining pavilion** (Social House, Outtakes): OSM vertices 4..14 closing along the slab east face;
+  flat roof **7.5 m**, five N-S roof monitors (sawtooth clerestories) 3.0 m wide at 3.7 m pitch, top **8.8 m**,
+  from the N face (u 5.3..23.8 along edge 5) running ~13 m south. Edge 4 = party wall with Stetson East (not drawn).
+
+## Slab facades — painted brick (2026 reads white/stucco-like; 2021 light grey brick)
+Wall `#d8d3ca` (sunlit #ece4d6, shade #c0b7b0), dark metal coping 0.2 m `#3a3b3c`, parapet top 15.8.
+Window = continuous vertical **strips** 2.4 m wide, y 0.3 .. 13.1, recess 0.15; per floor (4 floors, 3.2 m):
+spandrel 0.9 m dark panel `#26292a`, then glass 2.3 m (2 cols x 2 rows, bronze/black frames, hopper sashes).
+* **W (edge 7, Hemenway/Forsyth side, 44.65 m, main)**: 12 strips, first edge 1.15 m, pitch 3.66 m
+  (measured on f7_3_rect: strips at 1.25, 5.1, 9.0, 12.5 …). Entrance at u 9.0..14.9: glazed lobby recess with flat
+  projecting portal frame (h 3.4, proj 0.6) + "Northeastern / Stetson West" plate, lantern at u 8.5.
+  Raised entry terrace (top 0.95) with wide steps (6 risers) u 3..22; grey timber **pergolas** u 2.3..8.3 and
+  15.8..22.3, 3.4 m high, 3 m deep. Through-wall AC units in a few ground-floor strips.
+* **S end (edge 0, 17.05 m)** and **N end (edge 6, 17.45 m)**: 3 strips at u 4.2, 7.6, 11.0 (w 2.5, piers 0.9),
+  solid ends ~4.2 m. Glazed door at the bottom of the first strip. Bronze letters "STETSON / HALL / WEST"
+  (3 lines, 0.18 m caps) near the W corner at y 2.0–2.8. Small black wall lights at 2.5 m on piers.
+* **E face (edge 1 + above the pavilion)**: same 12-strip rhythm as W.
+
+## Pavilion facades
+* **S (edge 2, courtyard, 19.06 m)**: full-height curtain wall, bronze/copper mullions `#7a4a2c`, glass to 6.1 m,
+  transoms 2.6 / 5.0; mullions at u 0, 3.3, 6.6, 8.3, 11.9, 14.8; light granite piers `#cfcac4` u 14.8..15.8 and
+  18.1..19.06; copper fascia `#8a4f2e` 6.2..7.5, projects 1.4 m (extends over the corner notch).
+  2026: dark mural panel "DREAM BIG" behind the glass, u 9..14.
+* **Corner notch** (vertices 11..14): glass entrance w/ orange frames — **Social House** (sign unverified in imagery).
+* **E (edge 3, 8.3 m)**: copper fascia continues; orange-framed glass door near SE corner — **Outtakes** (sign unverified).
+* **N (edge 5, service yard, 26.7 m)**: white wall to 7.5 m, service doors (dark) at ground, five monitors with dark
+  recessed glazing from 4.4 m up to 8.8 m between white fins, white roof slab 0.35 m.

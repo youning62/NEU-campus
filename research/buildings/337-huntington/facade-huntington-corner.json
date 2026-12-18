@@ -1,0 +1,101 @@
+{
+ "wall": {
+  "color": "#a2624c",
+  "material": "brick"
+ },
+ "trim": {
+  "color": "#d9d2c2"
+ },
+ "base": {
+  "h": 5.5,
+  "color": "#cbb594",
+  "material": "limestone",
+  "rusticated": true,
+  "plinth_h": 1.5,
+  "plinth_color": "#bfae90"
+ },
+ "floor_heights": [
+  1.6,
+  4.3,
+  3.0,
+  3.0,
+  3.0,
+  3.0
+ ],
+ "floors": 6,
+ "window": {
+  "w": 0.95,
+  "type": "punched",
+  "style": "dhDark 1/1",
+  "frame": "#2e2b28",
+  "recess": 0.18,
+  "sill_by_floor": {
+   "B": 0.45,
+   "1": 2.9,
+   "2": 5.95,
+   "3": 8.95,
+   "4": 11.95,
+   "5": 14.95
+  },
+  "h_by_floor": {
+   "B": 0.8,
+   "1": 1.75,
+   "2-5": 1.65
+  },
+  "lintel": "flat limestone"
+ },
+ "bands": [
+  {
+   "y": 5.5,
+   "h": 0.35,
+   "depth": 0.1,
+   "color": "#d6c6a6",
+   "note": "belt course on top of rusticated base"
+  },
+  {
+   "y": 8.85,
+   "h": 0.1
+  },
+  {
+   "y": 11.85,
+   "h": 0.1
+  },
+  {
+   "y": 14.85,
+   "h": 0.1
+  }
+ ],
+ "cornice": {
+  "y": 16.85,
+  "h": 1.15,
+  "depth": 0.75,
+  "type": "bracketed/modillion",
+  "color": "#d9d2c2"
+ },
+ "parapet": {
+  "h": 0.1,
+  "coping": true
+ },
+ "roof_y": 17.9,
+ "facade": "edge 0 / mapillary facade 1 \u2014 Huntington Ave corner pavilion (faces SSE), 8.20 m, recessed 1.1 m behind edge 2",
+ "source": "f1_0_1618406346153821, f2_1_1458952498926278, f1_2_2261308061096140",
+ "bays": {
+  "centres_u": [
+   2.1,
+   3.4,
+   6.1
+  ],
+  "rhythm": "pair(A) single"
+ },
+ "balconies": [
+  {
+   "pair": "A",
+   "floors": [
+    2,
+    5
+   ]
+  }
+ ],
+ "entrances": [],
+ "signs": []
+}

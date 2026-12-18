@@ -1,0 +1,26 @@
+{
+  "_note": "Symphony Hall + Cohen Wing. Local frame: origin Huntington x Mass Ave corner (328.3,-334.4); u along Mass Ave to St Stephen (0..63.4), d outward toward Mass Ave (0..-45.8). Hall walls d -11.2/-37.5 (BPDA). Module is hand-built (arcade/portico) in src/world/b/east/symphony-hall.js; values below are the measured spec it implements.",
+  "facades": {
+    "1_massave": {"len": 63.4, "wall": {"color": "#a5786a", "material": "brick"}, "trim": {"color": "#ded6c6"},
+      "base": {"h": 0.8}, "cornice": {"y": 11.76, "h": 0.39, "depth": 0.5}, "parapet": {"h": 0.57, "coping": true},
+      "bands": [{"y": 7.28, "h": 0.27}, {"y": 10.9, "h": 0.25}],
+      "arcade": {"count": 7, "centre_x": 33.8, "pitch": 5.95, "opening_w": 3.7, "spring": 7.45, "top": 9.3, "recess": 0.5,
+                 "lunette": {"w": 3.2, "sill": 7.55}, "small_windows": {"w": 0.75, "y": [4.4, 5.7]}},
+      "entrances": [{"x": 33.8, "type": "arch", "surround": "limestone", "sign": {"text": "SYMPHONY HALL", "y": 6.05, "h": 0.62}}],
+      "canopy": {"x": [19.9, 54.5], "y": [4.0, 4.82], "depth": 3.4, "color": "#2a2e2b", "tie_rods": true},
+      "banners": {"count": 6, "colors": ["#1c2a48", "#2f8fd6"], "y": [6.4, 10.55]},
+      "pavilions": [{"x": [0, 13.0], "door_x": 5.5}, {"x": [54.6, 63.4], "triple_window_x": 59.6}],
+      "roof_sign": {"text": "BSO", "x": 49.8, "setback": 3.2, "y": 14.1, "h": 3.0, "color": "#cf2340", "lit": true}},
+    "0_huntington": {"len": 45.8, "wings": [[0, 8.3], [34.6, 45.8]], "portico": {"x": [8.3, 34.6], "columns": 8, "order": "ionic",
+      "column_offsets_from_centre": [-12.7, -10.95, -6.57, -2.19, 2.19, 6.57, 10.95, 12.7], "column_r": 0.47, "column_h": 8.2,
+      "floor": 1.0, "loggia_depth": 3.4, "doors": 5, "oculi_over_doors": [1, 3, 5], "entablature": [9.2, 11.4], "attic": [11.4, 13.45], "steps": 4},
+      "gable_wall": {"y": [13.2, 22.3], "tablet": {"w": 16.5, "y": [17.0, 19.05]}, "pediment": {"apex": 27.3, "oculus_r": 1.35}}},
+    "2_st_stephen": {"aisle_end": [0, 11.2], "stage_gable": {"x": [11.2, 37.5], "blind_arches": 3, "arch_pitch": 7.0, "arch_top": 10.0,
+      "small_windows_row": {"count": 9, "y": [19.0, 20.2]}, "gable_oculus_y": 24.35}, "stage_door": {"x": 9.4, "awning": "#7e1b28"}},
+    "3_sw": {"height": 13.7, "windows": {"pitch": 3.6, "rows": [[1.5, 3.3], [5.0, 6.8], [8.8, 10.6]]}},
+    "clerestory": {"lunettes": 7, "spring": 17.7, "w": 3.5, "roundels": 6, "eave": 22.3},
+    "roof": {"type": "gable", "ridge": 27.3, "color": "#79aa91", "material": "copper"},
+    "cohen_huntington": {"len": 43.9, "height": 9.4, "wall": {"color": "#ece6d6"}, "pilasters_x": [0, 5.4, 10.5, 15.7, 23.6, 28.4, 33.4, 38.3, 43.9],
+      "ground_glass": [0.45, 4.0], "upper_glass": [4.35, 7.75], "frames": "#1c1d1f", "entrance_bay": [15.7, 23.6]}
+  }
+}

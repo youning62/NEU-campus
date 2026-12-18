@@ -1,0 +1,6 @@
+{
+  "facade": "SW side: 3.3 m exposed stub at W corner + 17.7 m party wall with West Village A South (A South ~21.5 m)",
+  "stub": {"ground": "storefront", "floors_2_5": "punched 1 bay", "band": 16.72, "floors_6_14": "glazed corner, ledge every floor"},
+  "party_wall": {"plain_to": 19.86, "above": "punched 2.6 m bays floors 7-14"},
+  "parapet": {"y1": 47.0, "color": "wall", "coping": "#d9cdb4"}
+}

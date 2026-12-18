@@ -1,0 +1,12 @@
+{
+  "_facade": "white precast tower body w1008206603: NE (f0, u 0-15.7 from a=(-227.3,126.2)), SE (25.9 m, above podium 14.3 m), SW (17.6 m, above low wing 14.3 m)",
+  "_source": "mapillary 2606663663184703 (NE: 5 regular window columns), 438365788765099 + 1761016294965777 (SW/SE: staggered windows), 1870880023922568",
+  "wall": {"color": "#d5d7d4", "material": "precast"},
+  "floor_heights": [5.6, 4.5, 4.2, 4.3, "13 x 3.338"],
+  "top": 62.0,
+  "parapet": {"h": 5.4, "coping": false, "note": "mech screen wall to 67.4 (BPDA ring), plain"},
+  "bays": {"NE": {"count": 5, "width": 3.14}, "SE": {"count": 8, "width": 3.24, "stagger": [0, 0.9, -0.7]}, "SW": {"count": 6, "width": 2.93, "stagger": [0, 0.9, -0.7]}},
+  "window": {"w": 1.35, "sill": 0.85, "head": 2.65, "type": "punched", "recess": 0.18, "frame": "#8f969a", "glass": "#4f7482", "mullions": {"v": 1, "h": 0}, "sill_depth": 0},
+  "floor_overrides": {"0-3": {"window": {"w": 1.5, "head": 3.4}}},
+  "lit": 0.4
+}
