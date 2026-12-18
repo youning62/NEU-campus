@@ -165,3 +165,4 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | 407-huntington | westvillage | a1969bbf5fb0064aa | running |
 | fenway-center | north | a7dd2c963ce9e0153 | running |
 | wit-beatty | fenway | ae7ff2c52b1a3efd8 | running |
+- 2026-12-18 16:00Z: ALL agents resumed with the Blender switch (research/dispatch/BLENDER_SWITCH.md).
