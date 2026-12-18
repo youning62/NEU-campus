@@ -9,7 +9,7 @@
 
 | richards-hall | core | aec49f856d5e95e43 | ACCEPTED (r2) |
 | exp | columbus | a05c458e2ee1add51 | ACCEPTED (r3) |
-| isec-bridge | columbus | ae77d63ab6b94b3b8 | ACCEPTED (final polish) |
+| isec-bridge | columbus | ae77d63ab6b94b3b8 | stair-head polish r2 (core fix list: own screen mat, rect cut grid, deep coping, night) |
 | ruggles-station | columbus | aa4bc751daba1c3d3 | ACCEPTED (r2) |
 | ell-hall | core | ac3a66e99d46dae41 | ACCEPTED (r4, lobby vestibule) |
 | hayden-hall | core | a42295bed86046e99 | ACCEPTED (facades unverified) |
@@ -122,7 +122,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | west-village-f | westvillage | a38e892db35a62cdc | ACCEPTED |
 | knowles-center | westvillage | a7bed22bde363568b | ACCEPTED (r2) |
 | symphony-plaza-east | east | a140d33464e6b9fbe | r1 fix (colours, wing details, stair) |
-| nec-gainsborough-33 | east | a2b90e889af746798 | r1 fix (passage, shared atlas) |
+| nec-gainsborough-33 | east | a2b90e889af746798 | ACCEPTED r2 (Blender) |
 | tremont-west-1013-1055 | columbus | a34b966fcf1fbb2a9 | ACCEPTED |
 | speare-stetson-quad | north | a33c9b3f3a29c08ef | ACCEPTED |
 - sb-huntington-303-315 brief note: centre shop at 303-307 is 'sprout' (Nov 2026); Huntington Wine & Spirits is #301 in corner bldg.
@@ -134,7 +134,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | cabot-center | westvillage | a19d238bc1a8ecd41 | ACCEPTED (Blender) |
 - POLISH fens-gatehouses: GH1 barred windows ~30-40% too small (wider, heavy lintels right under eaves); rubble slightly warmer orange-brown.
 - POLISH annunciation-cathedral: corner tower stages read slightly low from NW oblique. Tip: raise AT1 (18.2 m) in tower block; already 21.6 m vs BPDA 20.1–20.9, so prefer leaving.
-| hastings-hall | east | aa996c526a896bd05 | running |
+| hastings-hall | east | aa996c526a896bd05 | REVIEW (east) + neuMapSRGB/revert re-encode |
 | ss-roads-markings | streetscape | a98c9b6b24b49d458 | running |
 | ss-greenery | streetscape | ad80b33ee8e8fd4a2 | running |
 | ss-signals-signs | streetscape | a437545989fd07bcf | running |
@@ -157,8 +157,8 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | lake-hall | westvillage | adaff8ce4c5e0181b | running |
 - LATER: sign-only addition on ROTC-335/337 stretch (black '...ngton ... shop' panel + vertical realty sign), per north lead.
 | sb-huntington-303-315 | north | a8b4339be4293d123 | running |
-| gainsborough-50-58 | north | a5d2795ed5e149d1b | running |
-| sb-gainsborough-corner | north | aad9fedcb3b8187ef | running |
+| gainsborough-50-58 | north | a5d2795ed5e149d1b | REVIEW (north) |
+| sb-gainsborough-corner | north | aad9fedcb3b8187ef | REVIEW (north) |
 - LATER east: South End rows queued last (st-botolph-east-row, albemarle-blackwood, wellington-st, claremont-park). Cumberland St 17-31, Greenwich Park 20-40, Columbus Ave 537-569 stay legacy for now; revisit after all queues are done.
 | forsyth-building | core | a8cb8e960975f0064 | running |
 - POLISH dana-research-center: canopy fascia thicker (~0.5-0.6 m box); SW slot glass ~1.3 m wide.
@@ -175,3 +175,5 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - streetscape/POI TODO: red 'Northeastern University / Renaissance Park' pylon at the Tremont/Melnea corner (freestanding).
 - 20:58Z: 35 agents hit the 5h limit (~19:xx); all resumed after the 20:00Z reset; shot queue cleared.
 - TODO tools: .claude/skills/photo-to-model compare.py --slug shoots 1280x720; should be 960x540.
+- 2026-12-18 GLB colour-space fix (glb.js restore()): linear kit maps + north brick shader patch restored by stamp/name/Material_<i>. Agents: keep material names, never compensate colours in Blender; maps re-encoded to sRGB in Blender need custom prop neuMapSRGB=1.
+- Kit TODO (from gainsborough-50-58): profiled-cornice part (north kit); glb2blend option to split objects into named parts.
