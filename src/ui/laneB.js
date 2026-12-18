@@ -9,7 +9,9 @@ import { initMobileControls } from './mobile.js';
 import { initPerfBudget } from './perf.js';
 
 // Register building interiors (one import per accepted/in-progress interior module):
-// import '../world/interiors/<slug>.js';
+import '../world/interiors/snell-library.js';
+import '../world/interiors/curry-student-center.js';
+import '../world/interiors/ell-hall.js';
 
 export async function initLaneB(ctx, player, hud) {
   ctx.laneB = { currentInterior: null, groups: new Map() };
