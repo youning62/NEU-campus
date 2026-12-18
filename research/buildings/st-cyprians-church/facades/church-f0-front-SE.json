@@ -1,0 +1,41 @@
+{
+ "length": 13.4,
+ "wall": {
+  "color": "#a8725e",
+  "material": "brick",
+  "brick": {
+   "bond": "running"
+  }
+ },
+ "trim": {
+  "color": "#cfc6b4"
+ },
+ "note": "central parapeted gable 7.7 m wide (shoulders 8.4, apex 12.3 + stone cross 1.7 m); flat-topped corner blocks 2.85 x 2.7 m, 6.6 m",
+ "window": {
+  "type": "arched",
+  "note": "2 lancets w0.72 sill 4.7 springline 7.0 apex 8.25, trefoil plate tracery; 1 lancet w0.65 per corner block (sill 1.6, apex 3.85)"
+ },
+ "entrances": [
+  {
+   "x": 4.55,
+   "w": 1.6,
+   "h": 2.7,
+   "type": "arch",
+   "apex": 3.6,
+   "floor": 0.9
+  },
+  {
+   "x": 6.7,
+   "w": 1.6,
+   "type": "arch",
+   "apex": 3.6
+  },
+  {
+   "x": 8.85,
+   "w": 1.6,
+   "type": "arch",
+   "apex": 3.6
+  }
+ ],
+ "steps": "porch landing +0.9 m (u -1.8..0), 5 risers x 0.15 centred, wooden ramp 9 m along NE side"
+}

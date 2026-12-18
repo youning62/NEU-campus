@@ -273,7 +273,12 @@ export async function build(ctx, S) {
     let best = null, bd = 30;
     for (const c of S.sideSamples) { const d = Math.hypot(c.ex - x, c.ez - z); if (d < bd) { bd = d; best = c; } }
     let ux, uz, nx, nz, cx, cz, y;
-    if (best) {
+    const nrF = fix ? geo.nearestRoad(x, z, 25, (r) => r.t !== 'service') : null;
+    if (nrF && nrF.d > 0.1) { // Mapillary-pinned row: exactly at the fix point, parallel to the road
+      const s = nrF.s, L = Math.hypot(s.bx - s.ax, s.bz - s.az) || 1;
+      ux = (s.bx - s.ax) / L; uz = (s.bz - s.az) / L; nx = (nrF.px - x) / nrF.d; nz = (nrF.pz - z) / nrF.d;
+      cx = x; cz = z; y = SW_Y;
+    } else if (best) {
       ux = best.ux; uz = best.uz; nx = best.nx; nz = best.nz; // n = toward road
       const inRoad = fix?.[2] ? false : best.sw < 3.2;
       const off = inRoad ? -1.25 : 1.05;                       // + into the sidewalk, - into the parking lane

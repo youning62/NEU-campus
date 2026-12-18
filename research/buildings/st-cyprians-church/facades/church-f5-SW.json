@@ -1,0 +1,25 @@
+{
+ "length": 29.5,
+ "wall": {
+  "color": "#a8725e",
+  "material": "brick",
+  "brick": {
+   "bond": "running"
+  }
+ },
+ "bays": {
+  "count": 4,
+  "width": 2.65,
+  "first_center_u": 6.3
+ },
+ "window": {
+  "type": "arched",
+  "w": 1.1,
+  "sill": 1.7,
+  "springline": 3.35,
+  "apex": 4.45,
+  "note": "two-light, cusped sub-arches, quatrefoil in a circle"
+ },
+ "transept": "SW cross gable u 15.6-22.4, projects to v -9.3, eaves 7.0, ridge 10.4",
+ "sacristy": "u 22.4-29.5, 4.7 m flat, chimney to 11.1 m"
+}

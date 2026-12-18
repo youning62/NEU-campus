@@ -1,0 +1,71 @@
+{
+ "length": 20.4,
+ "floors": 6,
+ "ground_h": 3.9,
+ "floor_h": 3.1,
+ "top_floor": "16.3-19.5, set back 0.6 m, parapet 20.0",
+ "wall": {
+  "color": "#e2d6b8",
+  "material": "precast",
+  "note": "beige panels s1.56-16.9; white band s0-1.56; grey siding s16.9-20.4"
+ },
+ "window_cols": [
+  [
+   1.8,
+   2.6
+  ],
+  [
+   3.96,
+   5.28
+  ],
+  [
+   6.5,
+   7.9
+  ],
+  [
+   8.5,
+   10.6
+  ],
+  [
+   12.4,
+   13.1
+  ],
+  [
+   14.0,
+   15.5
+  ],
+  [
+   17.4,
+   19.2
+  ]
+ ],
+ "window": {
+  "sill": 0.75,
+  "head": 2.45,
+  "frame": "#ffffff"
+ },
+ "storefront": {
+  "x0": 0,
+  "x1": 11.0,
+  "h": 3.3,
+  "canopy": "dark, 1.0 m deep"
+ },
+ "signs": [
+  {
+   "text": "REALTY",
+   "x": 3.95,
+   "y": 3.42
+  },
+  {
+   "text": "EMPIRE INSURANCE",
+   "x": 8.6,
+   "y": 3.42
+  },
+  {
+   "text": "617-445-1525",
+   "x": 6.6,
+   "y": 3.32,
+   "note": "canopy fascia"
+  }
+ ]
+}

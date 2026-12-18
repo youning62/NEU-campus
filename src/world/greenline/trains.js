@@ -181,7 +181,7 @@ class Fleet {
     this.signMeshes[r].setMatrixAt(i % this.perRow, m);
   }
   commit() {
-    // fleets with no car within 700 m of the player are hidden (instanced meshes are not frustum culled)
+    // fleets with no car within 420 m of the player are hidden (instanced meshes are not frustum culled)
     for (const im of this.meshes) { im.instanceMatrix.needsUpdate = true; im.visible = this.near !== false; }
     for (const im of this.signMeshes) { im.instanceMatrix.needsUpdate = true; im.visible = this.near !== false; }
   }
@@ -299,7 +299,7 @@ export function buildTrains(G, net, stops, corridor) {
     m.setPosition((a.x + b.x) / 2, (ya + yb) / 2, (a.z + b.z) / 2);
     fleet.setMatrix(idx, m);
     const pp = G.ctx.player?.pos;
-    if (!pp || Math.hypot(pp.x - (a.x + b.x) / 2, pp.z - (a.z + b.z) / 2) < 700) fleet.near = true;
+    if (!pp || Math.hypot(pp.x - (a.x + b.x) / 2, pp.z - (a.z + b.z) / 2) < 420) fleet.near = true;
   }
   function update(dt, el) {
     for (const f of fleets) f.near = false;

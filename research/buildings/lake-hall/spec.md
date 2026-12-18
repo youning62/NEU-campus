@@ -1,0 +1,41 @@
+# Lake Hall (43 Leon St) — spec (OSM w88149480)
+
+Sources: Mapillary 2026-11 panoramas 1160843679855812 (Greenleaf St), 1476829884590894 (Leon St, "41A"),
+1880466562952573 (main entrance), 1165991885884490; 2017 car photos 2976212772607683, 480505379719801,
+1082388092239363 (Greenleaf), 2894638490749570, 816109335996427, 165051288881238 (Leon). BPDA
+BOS-ZXZ8N-35VYJ-S0ZB8 / BOS-Y4TEM-ARX42-108SE (span Lake, Nightingale, Holmes, Meserve; levels taken inside this footprint),
+BPDA 2023 ortho (aerial.jpg), Esri (aerial_esri.jpg, reference only).
+
+## Massing (BPDA, inside footprint)
+- Roof membrane 19.0-19.5 m (used 19.3), parapet/coping 20.9 m on the street sides.
+- Roof monitor x≈-129, z 177→197, 2.8 m wide, top 21.5-22.3 m. Stair/elevator penthouse (-117,177) top 23.2 m.
+  Stair head (-136,180) top 23.5 m. NW roof structure (-130.6,163.6) ~22 m. Pale skylight strip (-137,192) (ortho).
+- Party walls: east with Nightingale Hall (edge (-99.6,180.6)-(-98.7,168.1)), south with Holmes Hall (z≈202).
+
+## Storeys (all faces)
+Raised basement (arched basement windows, sill 0.35, crown 1.22) + 5 storeys, floor 1 at 1.40 m, storey 3.55 m.
+Windows: segmental arch (rise 0.2 m, soldier-course brick ring 0.22), opening 2.75 m to crown, sill 0.55 above floor,
+granite sills, dark bronze double-hung replacement sashes (meeting rail at 44 %), many window AC units, roller blinds.
+
+## Facades (a = left end seen from outside)
+| face | from → to | length | bays | notes |
+|---|---|---|---|---|
+| North / Greenleaf St | (-98.7,168.1) re-entrant corner with Nightingale → (-134.2,152.4) | 38.8 | 6 plain (2.67 m, w 1.70) + 1 strip bay (w 1.45) + 7 quoined (2.6 m, w 1.65) | plain: arched basement windows, stone sill band under storey 5. Quoined part (u ≥ 16): stone quoin strips at u 16.0-16.55 and 18.95-19.5, stone keystones on storeys 1-2, stone water table at the floor-1 sill line, square basement windows, stone cornice band 19.55-19.85 |
+| NW corner | arc r≈4.5 m | – | – | plain brick (windows not visible in any reference) |
+| West / Leon St | (-139.7,155.8) → (-142.4,202.0) | 46.3 | 14 × 3.05 m (centres 2.9…42.55), w 1.85 | bay 6 (u 18.15): aluminium storefront door "41A" + transom at sidewalk level; bay 13 (u 39.5): main entrance — stone pilasters, frieze with sign, 4 steps with stone cheek blocks, recessed dark double door; bay 14: keystone + water table; stone quoin strip u 44.45-45.4 |
+| East courtyard | (-120.3,204) → (-118.9,179.5) | 24.5 | 9 plain | toward heating-plant yard, not photographed from the street (Esri oblique shows punched windows) |
+| South courtyard | (-118.9,179.5) → (-99.6,180.6) | 19.3 | 7 plain | Esri oblique: 5 rows of punched windows |
+| South return | (-124.5,203.7) → (-120.3,204) | 4.2 | 1 | – |
+
+## Colours (sampled; shade/overcast values brightened for the game sun)
+brick #76503f (refs: shade #664a3f, overcast #6f5c56), mortar #9c8c80, stone trim #c3bba9, frames #3b3532,
+glass #3f4d5a, blinds #c2b9a5, roof membrane #58595a, AC units #d8dad7.
+
+## Signage
+"41A" white numerals on the door transom (Mapillary 1476829884590894). The main-entrance frieze text is
+privacy-blurred in Mapillary 1880466562952573; "LAKE HALL" is assumed (unverified).
+
+## Notes (hand-written)
+- f4 bay positions fitted by projecting the 2017 photo 480505379719801 pose (corner at px 830, far end 1990): plain
+  window centres predicted 895/1020/1133/1236/1331/1418 vs observed 910/1025/1130/1230/1320/1405.
+- West door positions from 2894638490749570 projection: "41A" at z≈176, Holmes junction at z≈202.

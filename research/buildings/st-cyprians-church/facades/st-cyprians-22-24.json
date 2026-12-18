@@ -1,0 +1,12 @@
+{
+ "height": 9.8,
+ "wall": {
+  "color": "#b8664a",
+  "material": "brick"
+ },
+ "floors": "basement + 3 (1.6 / 4.3 / 7.0)",
+ "window": {
+  "w": 0.95,
+  "spacing": 2.4
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "wall": {
+  "color": "#d8d6cf",
+  "material": "brick",
+  "note": "white-painted"
+ },
+ "height": 3.7,
+ "window": {
+  "type": "punched",
+  "w": 1.25,
+  "sill": 1.0,
+  "head": 2.75,
+  "fill": "brown boards"
+ },
+ "entrances": [
+  {
+   "type": "door",
+   "w": 1.0,
+   "h": 2.3,
+   "note": "at both ends"
+  }
+ ]
+}

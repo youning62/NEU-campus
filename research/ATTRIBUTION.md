@@ -2563,3 +2563,8 @@ Research references only (nothing embedded in the game):
 - wit-ceis: "Drone Photos Fall 2023-42.jpg" — Redsox82, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Drone_Photos_Fall_2023-42.jpg (west facade / roof reference, research/buildings/wit-ceis/compare-west-drone.png)
 - wit-ceis: Mapillary images 2225327374736637, 1967512017355126, 1494242128521177, 1687283988467731, 252412101289983 — CC-BY-SA 4.0, Mapillary contributors — facades 3/4/5 refs
 - huntington-270-280: Mapillary 1903682523946736 (CC-BY-SA 4.0, Mapillary contributors), re-projected toward the 264 bay as research/buildings/huntington-270-280/mapillary/x264_1903682523946736.jpg; Esri World Imagery aerial (reference only); BPDA BOS-IDM03-DZM1P-74XMW, BOS-V8FPV-7UK12-DFA55 (PDDL).
+- Mapillary image 205559584535370 (2017) — https://www.mapillary.com/app/?pKey=205559584535370 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses Cunard St fronts
+- Mapillary image 890045218511266 (2017) — https://www.mapillary.com/app/?pKey=890045218511266 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses Cunard St fronts
+- Mapillary image 796116287702419 (2017) — https://www.mapillary.com/app/?pKey=796116287702419 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses Cunard St fronts
+- Mapillary image 458620638757276 (2017) — https://www.mapillary.com/app/?pKey=458620638757276 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses Cunard St fronts
+- Mapillary image 867737067290802 (2017) — https://www.mapillary.com/app/?pKey=867737067290802 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses Cunard St fronts

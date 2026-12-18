@@ -1,0 +1,52 @@
+{
+ "houses": {
+  "41": [
+   [
+    230.0,
+    326.0
+   ],
+   [
+    233.4,
+    330.6
+   ],
+   11.8
+  ],
+  "39": [
+   [
+    233.4,
+    330.6
+   ],
+   [
+    237.1,
+    335.7
+   ],
+   11.8
+  ],
+  "37": [
+   [
+    237.1,
+    335.7
+   ],
+   [
+    241.3,
+    341.2
+   ],
+   11.6
+  ]
+ },
+ "wall": {
+  "color": "#b9bcb0",
+  "material": "painted brick"
+ },
+ "trim": {
+  "color": "#d6d3c8"
+ },
+ "windows_upper": "3 per floor at L*0.2, L*0.5, L-1.0; rows 4.0-5.8, 6.7-8.4, 9.3-10.6; architrave + hood",
+ "ground": "2 windows (green frames) + door at L-1.0 with stone surround, 2-step stoop",
+ "cornice": {
+  "h": 0.95,
+  "depth": 0.6,
+  "color": "#3c3f3e",
+  "brackets": 0.62
+ }
+}
