@@ -19,15 +19,11 @@ Rules
   are released.
 - Never rewrite or delete another lane's files. Conflicts: keep theirs and note it in `STATUS.md`.
 
-## Interior approach (lane B) — default, pending user confirmation
-- **Seamless walk-in** (no loading screen) for publicly visitable ground floors / atria: walk through the real
-  door opening of the exterior module. Interiors are built only for the spaces visible/accessible from the
-  entrance (lobby, atrium, main hall, reading room); upper floors stay closed. Load the interior lazily when the
-  player is within ~40 m of its entrance and unload beyond ~80 m, so the outdoor frame budget is unchanged.
-- The exterior glass stays as-is; when an interior is loaded, the window glass of that building's ground floor
-  may become see-through (transparent-ish material) so inside and outside match.
-- **Separate scene** only for very large or underground spaces where seamless loading is too heavy (e.g.
-  Matthews Arena bowl, Ruggles concourse below grade): door = trigger → short fade → separate scene, exit
-  returns to the same door.
-- Interiors follow the same 1:1 standard: public photos (Wikimedia Commons, NEU-published floor plans as
-  reference only, Mapillary indoor where available), compare images, no Google imagery.
+## Interior approach (lane B) — as implemented by lane B on 2026-12-17
+- Interiors are built **in place**, inside each building's real footprint and world coordinates
+  (src/world/interiors/<slug>.js via registry.js), and hidden beyond cullRadius (default 110 m).
+- Entering: walk up to the real entrance → **[E] prompt** → 0.22 s fade → player moved across the wall
+  collider to the matching inside door (src/ui/doors.js). Exiting works the same way.
+- Optional later upgrade (user to decide): make main entrances true walk-through openings (no prompt) for the
+  biggest public spaces, keeping [E] for the rest.
+- 1:1 standard applies: public photos (Commons, Mapillary indoor), compares, no Google imagery.
