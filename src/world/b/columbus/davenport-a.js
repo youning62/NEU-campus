@@ -28,11 +28,11 @@ export const replaces = ['r63926', 'w29624725'];
 
 // ---- palette (sampled from overcast / sunlit Mapillary views, see spec.md) ---------------------------------
 const C = {
-  brick: '#b5644c',     // red brick (kit brick map darkens ~15 %)
-  char: '#80766f',      // grey-brown ground-floor brick (#7a706a sunlit; lead palette, shared with davenport-b)
+  brick: '#c49a8c',     // red brick (lead palette, = davenport-b red bays; kit brick map + lighting darken it)
+  char: '#8f8077',      // grey-brown ground-floor brick (#7a706a sunlit; lead palette, shared with davenport-b)
   buff: '#cbb995',      // buff cast stone (bands, cornice, sills, plinth)
   frame: '#dedcd4',     // white window frames, canopy
-  glass: '#4f5e69',     // private key (unique colour -> own material; day emissive toned down after flush)
+  glass: '#5e7387',     // private key (unique colour -> own material; day emissive toned down after flush)
   roof: '#5c5e60',
   ph: '#a8aaa7',        // penthouse metal panels / rooftop units
 };

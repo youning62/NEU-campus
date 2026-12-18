@@ -55,3 +55,19 @@ Banners: one instanced mesh with an atlas texture ≤ 512².
 ## Coordination
 Bus shelters: bus-stops. Signal controller cabinets: signals-signs. Do not place in front of building entrances that
 building modules model (check `ctx.footprints` / doors visually).
+
+## Addendum 2026-12-18: authoritative positions (use these instead of random scatter)
+- **Street lights (PDDL):** `research/streets/boston_open/streetlights.json`: 4,622 `[x,z]` City of Boston streetlight
+  locations in the map extent (Analyze Boston "Streetlight Locations"). Use them for the positions of every public street
+  light. Choose the model per street from Mapillary. Campus-private walk lights are not in it; keep a scatter for those,
+  outside keep-outs.
+- **NEU campus map points** (NEU PREF ArcGIS, reference only, raw files in `research/raw/neu_arcgis/`, not in git):
+  - `BikeRacks_Public.json`: 113 racks with `RackStyle` and `Spaces`.
+  - `BlueBikeStations.json`: 11 in the map, with `Docks`. Ruggles is (99.9,395.8) with 26 docks, which matches Mapillary.
+  - `BlueLightPhones.json`: 102 emergency blue-light phone towers. These are street furniture too: add a blue-light tower
+    model.
+  - `BikeRepairStations_Public.json`: 4 repair stations.
+  - `BostonCompostBins.json`: 6 compost bins.
+  
+  Place props at these positions (snap off roads and buildings). Don't copy the attribute tables into the repo; use the
+  derived positions in code. Credit "Northeastern University PREF Campus Map (reference)" in ATTRIBUTION.md.

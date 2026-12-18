@@ -53,3 +53,20 @@ Lenses glow at night (emissive). No real lights.
 ## Coordination
 Respect `S.inKeepOut` and building sites. Don't put poles on the Green Line reservation; LRT signals on the reservation
 belong to greenline-track, so tell the lead which ones are where.
+
+## Addendum 2026-12-18: authoritative signal list (PDDL)
+`research/streets/boston_open/traffic_signals.json`: 55 City of Boston signalised intersections in the map, with names
+and positions. Examples:
+- Huntington & Opera Pl (20.5,−72)
+- Forsyth & Huntington (−118.2,4)
+- Huntington opposite YMCA (118.2,−155.2)
+- Gainsborough & Huntington (225.3,−183)
+- Gainsborough & St Stephen (154.5,−248.1)
+- Leon & Ruggles (−169.2,419)
+- Ruggles @ MBTA bus drive (−85.5,482.3)
+- Parker & Ruggles (−366.8,316.2)
+- Huntington/Louis Prang/Ruggles (−523.5,235.2)
+- Columbus & Melnea Cass (183.4,454.2)
+
+This replaces the hard-coded `SIGNALS` list. Every entry gets signals; no others do (except Green Line LRT signals). Then
+check pole/arm/head layout per intersection in Mapillary/ortho.

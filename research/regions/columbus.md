@@ -27,7 +27,7 @@ Status legend: `brief` = brief written, `queued` = sent to main, `running`, `rev
 | international-village | International Village | w181005838, w485216232, w485216234, w694277702, w694277703, w694277894 | BOS-DRAGL-54J4G-US4FV (72 m) | Cafe Crossing | **done** (11 calls, ~17k tris; polish: f3 white corner box mostly solid) |
 | lightview | Lightview | w665636671, w694282103, w694282102, w830162726 | BOS-WYTYL-PXUAN-ZLU71 (77/80 m) | – | **done** (11 calls, ~25.6k tris) |
 | davenport-a | Davenport Commons A | r63926, w29624725 | BOS-QMVG7-AMJYQ-0RIY4, BOS-UP52D-YQ981-PQ5AC | – | running |
-| davenport-b | Davenport Commons B | w29714352 | BOS-0MYHM-DMLNL-LNSSB (20/24 m) | – | fix (round 1, minor: ground-floor brick colour, red bay tone) — 10 calls / 15.5k tris |
+| davenport-b | Davenport Commons B | w29714352 | BOS-0MYHM-DMLNL-LNSSB (20/24 m) | – | **done** (10 calls, ~15.5k tris) |
 | columbus-780 | 780 Columbus Ave | r15644103 | BOS-EI3Z3-FU70B-3SPNU (shared w/ Cunard rowhouses) | – | **done** (9 calls, ~8.8k tris; polish: lighter verdigris copper) |
 | renaissance-park | Renaissance Park (1135 Tremont) | w29554005 | BOS-AXDQP-WRO9T-9JIXD (36/41 m) | – | running |
 | columbus-716 | 716 Columbus Ave | w29650867 | BOS-HM1OW-OWA0P-0O05O (25 m) | NEU ResMail | running |
@@ -88,3 +88,4 @@ capacity allows.
 - Integration check 3: Ruggles vault / Renaissance garage drum seam clean (research/regions/columbus-integration/ruggles-garage-seam-3.png); 258 calls / 1.65M tris for that wide view incl. generic + other regions' shopblocks. Note for ground owner: large bare dirt area SW of the garage (≈(20,440)) — check against ortho.
 - columbus-780 ACCEPTED (round 1). Brief columbus-cunard-rowhouses updated (BPDA ≈17.5 m heights). st-cyprians agent told: w1157241769 is 1-storey.
 - davenport-b → minor fix (ground floor grey-brown brick not charcoal; red bays lighter).
+- davenport-b ACCEPTED (round 2). Davenport A told to adopt base #8f8077 / bays #c49a8c.

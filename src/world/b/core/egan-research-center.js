@@ -114,7 +114,7 @@ function gUV(type, lit) {
 export async function build(ctx) {
   const K = new Kit(ctx, 'egan-research-center');
   // ---- materials (≤ 12 draw calls) ----
-  const pre = K.stone('#cdcec8', { bw: 3.0, bh: 1.5, speck: 2.5, vary: 0.025, joint: '#b3b4ae', rough: 0.9 })   // = raytheon-amphitheater (shared);
+  const pre = K.stone('#cdcec8', { bw: 3.0, bh: 1.5, speck: 2.5, vary: 0.025, joint: '#b3b4ae', rough: 0.9 });   // = raytheon-amphitheater (shared)
   const cope2 = pre;
   const cope = K.stone('#a9aaa5', { bw: 2.4, bh: 0.6, vary: 0.05, joint: '#9a9b96', rough: 0.85 });
   const navy = K.metal('#1f2934', { rough: 0.45, metalness: 0.5 });

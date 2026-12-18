@@ -33,7 +33,7 @@ export const LEVEL = {
 // colours sampled from the sunlit refs (pano exposure corrected against f5_2 / f3_0)
 export const COLOR = {
   buff: '#e2ac80',        // tan/peach brick, floors 2-6
-  red: '#c99484',         // red-brown brick panels of the two corner bays
+  red: '#c49a8c',         // red-brown brick panels of the two corner bays
   charcoal: '#8f8077',    // grey-brown ground-floor brick (lead review: reads #7a706a sun / #5a5450 shade)
   precast: '#cbb995',     // cream precast belt, bands, sills, cornice
   cream: '#d6cdb5',       // cream precast at the tower base (ground + floor 2)

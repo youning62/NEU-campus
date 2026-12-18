@@ -1,6 +1,6 @@
 {
  "wall": {
-  "color": "#b5644c",
+  "color": "#c49a8c",
   "material": "brick"
  },
  "trim": {
@@ -25,7 +25,7 @@
   "type": "punched",
   "recess": 0.13,
   "frame": "#dedcd4",
-  "glass": "#4f5e69",
+  "glass": "#5e7387",
   "mullions": {
    "v": 0,
    "h": 1
@@ -41,14 +41,14 @@
     "type": "punched",
     "recess": 0.13,
     "frame": "#dedcd4",
-    "glass": "#4f5e69",
+    "glass": "#5e7387",
     "mullions": {
      "v": 1,
      "h": 1
     }
    },
    "wall": {
-    "color": "#80766f",
+    "color": "#8f8077",
     "material": "brick"
    }
   }

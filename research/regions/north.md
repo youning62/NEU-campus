@@ -22,7 +22,7 @@ Dispatch: main lead spawns agents from briefs (one at a time per region); north 
 | 9 | `313-315-huntington` | building | 313–315 Huntington Ave | 亨廷顿大道313-315号 | w181033007 | BOS-0E3V2-DPLAX-2TIH0 | ACCEPTED (r1, 6 calls / 10.6k tris) |
 | 10 | `309-311-huntington` | building | 309A–311 Huntington Ave | 亨廷顿大道309-311号 | w181033006 | BOS-0E3V2-DPLAX-2TIH0 | running (dispatched by main) |
 | 11 | `303-307-huntington` | building | 303–307 Huntington Ave | 亨廷顿大道303-307号 | w88160452 | BOS-0E3V2-DPLAX-2TIH0 | ACCEPTED (r1, 7 calls / 11.6k tris) |
-| 12 | `huntington-gainsborough-corner` | building | Huntington Ave / Gainsborough St corner block | 亨廷顿大道与盖恩斯伯勒街转角楼 | w244539337, w88160866, w244539327, w244539311, w244539333, w244539302, w244539334 | BOS-AJWK7-9H35Q-PV3CY | brief ready |
+| 12 | `huntington-gainsborough-corner` | building | Huntington Ave / Gainsborough St corner block | 亨廷顿大道与盖恩斯伯勒街转角楼 | w244539337, w88160866, w244539327, w244539311, w244539333, w244539302, w244539334 | BOS-AJWK7-9H35Q-PV3CY | running (dispatched by main) |
 | 13 | `gainsborough-50-58` | building | 50–58 Gainsborough St | 盖恩斯伯勒街50-58号 | r15661298, r15661299, r15661300, r15661301 | BOS-4ETQ3-8982E-K95O3 | brief ready |
 | 14 | `levine-hall` | building | Levine Hall and Saint Stephen Street Complex | 莱文楼及圣斯蒂芬街宿舍 | w29575663 | BOS-958PW-9E0B1-ED5Y7 | brief ready |
 | 15 | `st-stephen-97-115` | building | 97–115 St. Stephen St (NEU residence halls) | 圣斯蒂芬街97-115号宿舍 | w181031025, w181031027, w181031028, w181031029 | BOS-W3JZM-QIGPB-GXZ9Z | brief ready |

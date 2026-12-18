@@ -29,7 +29,7 @@ Status legend: `brief` = brief written, `queued` = sent to main, `running`, `rev
 | 9 | `symphony-plaza-west` | building | `src/world/b/east/symphony-plaza-west.js` | w181035322 | BOS-JN1C8-ZUUQQ-OLSTM | running | |
 | 10 | `symphony-plaza-east` | building | `src/world/b/east/symphony-plaza-east.js` | w29719420, w181036055 | BOS-KF7XE-KNW0Z-117WB, BOS-LSZY3-E642P-16VVO | running | |
 | 11 | `east-village` | building | `src/world/b/east/east-village.js` | w485216231, w694623408, w694623409, w694623410, w694623411 | BOS-CWR9H-W8FN1-BJQSM, BOS-WL0TT-K7KFZ-BQVWQ | fix (round 1) | research/buildings/east-village/compare-{stbotolph,entry,tower,aerial}.png |
-| 12 | `ymca` | building | `src/world/b/east/ymca.js` | w29865786 | BOS-B8RS9-8GY8J-DONID, BOS-MGQHL-C0JII-DIPF1, BOS-WL0TT-K7KFZ-BQVWQ | running | |
+| 12 | `ymca` | building | `src/world/b/east/ymca.js` | w29865786 | BOS-B8RS9-8GY8J-DONID, BOS-MGQHL-C0JII-DIPF1, BOS-WL0TT-K7KFZ-BQVWQ | DONE | |
 | 13 | `hastings-hall` | building | `src/world/b/east/hastings-hall.js` | w668276987 | BOS-B8RS9-8GY8J-DONID | running (fills the empty west 21.6 m of the YMCA front) | |
 | 14 | `gainsborough-garage` | building | `src/world/b/east/gainsborough-garage.js` | w29719023 | BOS-5B85I-2701O-P02BT | brief | |
 | 15 | `church-park` | building | `src/world/b/east/church-park.js` | w240473998, w240474000, w240474001, w240474005, w240474009, w240474012, w240474015, w240474016, w240474020, w240474021, w240474024, w240474026, w240474028, w240474029, w536526395, w830193303 | BOS-VSW46-T4ZQN-ZC7P7 | brief | |
@@ -62,7 +62,7 @@ Status legend: `brief` = brief written, `queued` = sent to main, `running`, `rev
 
 ## Dispatch order (priority)
 symphony-hall, horticulture-hall, huntington-263-289-north (shop block + building), nec-jordan-hall, east-village, ymca,
-huntington-303-337-north (shops),
+(huntington-303-337-north dropped — north owns it)
 huntington-avenue-theatre, the-lyra, symphony-plaza-west, symphony-plaza-east,
 symphony-plaza-west-shops, symphony-plaza-east-shops, symphony-station-headhouses, nec-slpc, nec-gainsborough-33,
 huntington-270-280, hastings-hall, church-park, mass-ave-church-park-shops, westland-avenue-garage, westland-ave-south,
@@ -107,3 +107,5 @@ gainsborough-garage, matthews-arena-site.
 - the-lyra r1 (12/8.6k): minor fix (NE band opaque black -> blue reflective glass w/ fins, lighter glass, darker lobby glazing + black frames). Height 108.6 m flat top accepted (BPDA = proposal). 250 Huntington rowhouses (w181035326) built in the-lyra.
 - huntington-avenue-theatre r2 ACCEPTED (dark roof was legacy 270-280; roof spec added to huntington-270-280 brief).
 - 2026-12-17: huntington-270-280 launched.
+- 2026-12-18: restart; no git (main auto-pushes); interiors/UI lanes (src/world/interiors, src/ui) off-limits.
+- ymca r2 ACCEPTED (10/17.9k).

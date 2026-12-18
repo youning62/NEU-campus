@@ -41,8 +41,8 @@ _TODO: architect/year/floors/materials, per-facade bay rhythm, windows, bands, e
   N wing, rooftop units ~22 m.
 - **Floors**: ground 4.2 m (buff cast-stone plinth 0–0.7, grey-brown brick, buff belt course 3.2–4.2 with projecting lip),
   floors 2–6 at 3.05 m, brick zone 19.5–20.4 under a 0.9 m three-tier buff cornice.
-- **Materials** (hex): red brick #b5644c (render colour; overcast photo median #745943 incl. mortar), grey-brown brick
-  #80766f (grey-brown, matches davenport-b), buff cast stone #cbb995, white window frames #dedcd4, glass #4f5e69 (private material, low sky tint),
+- **Materials** (hex): red brick #c49a8c (render colour; overcast photo median #745943 incl. mortar), grey-brown brick
+  #8f8077 (grey-brown, matches davenport-b), buff cast stone #cbb995, white window frames #dedcd4, glass #5e7387 (private material, low sky tint),
   roof #5c5e60, penthouse #a8aaa7.
 - **Windows**: double-hung, white frames, 1.45 × 1.65 m, buff sills; ground floor paired 1.9 × 2.0 m; corner pavilions
   (N, W, E street corners, 4.2 m wide, 0.3 m proud) triple windows 2.65 m between buff sill (0.5 m) and lintel bands.

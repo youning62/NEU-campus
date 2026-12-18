@@ -41,9 +41,9 @@ panels + louvres). Rooftop units at 21.4, 21.8 and 22.9 (BPDA). Columbus centre 
 Floors: ground 0–3.85 (charcoal brick to 3.2, cream precast belt 3.2–4.15 with a drip ledge). Floors 2–6 at 3.85 / 6.95 / 10.05 / 13.15 / 16.25.
 Windows: sill +0.55, height 1.65, white double-hung, recess 0.12, precast sills.
 
-**Palette** (sampled from sunlit refs, then tuned against the compares). Shared tones are aligned with `davenport-a.js`: charcoal `#5c5a57`, cast stone `#cbb995`, frames `#dedcd4`.
-Buff/peach brick `#e2ac80`, corner-bay red-brown brick `#a26c5e` (A's red brick is `#b5644c`), tower/penthouse panels `#c3c8c8`,
-glass `#5f7488` (private material with a 2-texel emissive map: sky tint by day, ~35 % warm-lit at night), roof `#4f5154`.
+**Palette** (sampled from sunlit refs, then calibrated against the compares). The kit brick map plus game lighting darken the base colour: on the shaded NE face it renders about 0.3–0.47× the base. So base colours are set to give the same *rendered* ratios as the ref (ground ≈ 0.6–0.7× buff, bays ≈ 0.85× buff).
+Buff/peach brick `#e2ac80`. Ground floor: grey-brown brick `#8f8077`, rendering about #7a706a in sun and #5a5450 in shade (fix round). Corner-bay brick: muted rose-brown `#c49a8c`, lifted from `#a26c5e`, which rendered maroon (fix round).
+Cast stone `#cbb995` and frames `#dedcd4`, shared with davenport-a. Tower/penthouse panels `#c3c8c8`. Glass `#5f7488` (private material with a 2-texel emissive map: sky tint by day, ~35 % warm-lit at night). Roof `#4f5154`.
 
 | facade | len | layout (x from left end seen from outside) |
 |---|---|---|

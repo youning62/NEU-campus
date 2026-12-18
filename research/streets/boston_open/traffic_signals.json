@@ -1,0 +1,332 @@
+[
+{
+"id": "95.000000000000000",
+"name": "Columbus Ave. & Massachusetts Ave.",
+"x": 608.3,
+"z": -85.7
+},
+{
+"id": "2085.000000000000000",
+"name": "Columbus Ave. & Melnea Cass Blvd.",
+"x": 183.4,
+"z": 454.2
+},
+{
+"id": "320.000000000000000",
+"name": "Columbus Ave. & West Newton St.",
+"x": 878.3,
+"z": -377.8
+},
+{
+"id": "1526.000000000000000",
+"name": "Leon St. & Ruggles St.",
+"x": -169.2,
+"z": 419.0
+},
+{
+"id": "134.000000000000000",
+"name": "Massachusetts Ave. & St. Botolph St.",
+"x": 418.0,
+"z": -262.4
+},
+{
+"id": "785.000000000000000",
+"name": "Northampton St. & Shawmut Ave.",
+"x": 862.5,
+"z": 321.6
+},
+{
+"id": "4023.000000000000000",
+"name": "Prentiss St. & Tremont St.",
+"x": -260.6,
+"z": 766.8
+},
+{
+"id": "202.000000000000000",
+"name": "Ruggles St. & Shawmut Ave.",
+"x": 426.1,
+"z": 863.7
+},
+{
+"id": "96.000000000000000",
+"name": "Massachusetts Ave. & Tremont St.",
+"x": 722.6,
+"z": 59.3
+},
+{
+"id": "93.000000000000000",
+"name": "Massachusetts Ave. & Westland Ave. @ St. Stephen St.",
+"x": 282.3,
+"z": -397.1
+},
+{
+"id": "2088.000000000000000",
+"name": "Melnea Cass Blvd. & Shawmut Ave.",
+"x": 547.6,
+"z": 670.7
+},
+{
+"id": "2089.000000000000000",
+"name": "Melnea Cass Blvd. & Washington St.",
+"x": 678.3,
+"z": 771.8
+},
+{
+"id": "1532.000000000000000",
+"name": "Evans Way & Huntington Ave.",
+"x": -733.1,
+"z": 341.7
+},
+{
+"id": "389.000000000000000",
+"name": "Parker St. & Ruggles St.",
+"x": -366.8,
+"z": 316.2
+},
+{
+"id": "610.000000000000000",
+"name": "Parker St. & Tremont St.",
+"x": -657.4,
+"z": 891.6
+},
+{
+"id": "643.000000000000000",
+"name": "Forsyth St. & Huntington Ave.",
+"x": -118.2,
+"z": 4.0
+},
+{
+"id": "363.000000000000000",
+"name": "Gainsborough St. & Huntington Ave.",
+"x": 225.3,
+"z": -183.0
+},
+{
+"id": "2090.000000000000000",
+"name": "Harrison Ave. & Melnea Cass Blvd.",
+"x": 807.7,
+"z": 860.9
+},
+{
+"id": "481.000000000000000",
+"name": "Hemenway St. & Westland Ave.",
+"x": -58.2,
+"z": -463.2
+},
+{
+"id": "94.000000000000000",
+"name": "Huntington Ave. & Massachusetts Ave.",
+"x": 354.1,
+"z": -328.9
+},
+{
+"id": "611.000000000000000",
+"name": "Ruggles St., Tremont St., & Whittier St.",
+"x": -24.6,
+"z": 593.7
+},
+{
+"id": "9005.000000000000000",
+"name": "Boylston St. & Fenway  (Monitor #9016)",
+"x": -132.5,
+"z": -743.4
+},
+{
+"id": "938.000000000000000",
+"name": "Boylston St. & Ipswich St (Monitor #983)",
+"x": -507.0,
+"z": -604.6
+},
+{
+"id": "2337.000000000000000",
+"name": "Malcolm X Blvd. @ #75 (Madison Park High)",
+"x": -89.7,
+"z": 895.2
+},
+{
+"id": "3010.000000000000000",
+"name": "Melnea Cass Blvd. & Tremont St.  (Monitor #3098)",
+"x": 183.4,
+"z": 454.2
+},
+{
+"id": "1021.000000000000000",
+"name": "Gainsborough St. & St. Stephens St.",
+"x": 154.5,
+"z": -248.1
+},
+{
+"id": "839.000000000000000",
+"name": "Huntington Ave. & Massachusetts Ave. Underpasses",
+"x": 354.1,
+"z": -328.9
+},
+{
+"id": "129.000000000000000",
+"name": "Belvidere St. & Massachusetts Ave.",
+"x": 152.7,
+"z": -745.5
+},
+{
+"id": "1349.000000000000000",
+"name": "Huntington Ave. opposite YMCA",
+"x": 118.2,
+"z": -155.2
+},
+{
+"id": "2241.000000000000000",
+"name": "Tremont St. @ Carmel St.",
+"x": -892.7,
+"z": 812.1
+},
+{
+"id": "3082.000000000000000",
+"name": "Access Dr., Ruggles St., & Tremont St.",
+"x": -24.6,
+"z": 593.7
+},
+{
+"id": "102.000000000000000",
+"name": "Belvidere St., Huntington Ave., & West Newton St.",
+"x": 607.2,
+"z": -626.7
+},
+{
+"id": "609.000000000000000",
+"name": "Boylston St., Hemenway St., & Ipswich St.",
+"x": 8.7,
+"z": -793.8
+},
+{
+"id": "753.000000000000000",
+"name": "Boylston St., Jersey St., & Yawkey Way",
+"x": -709.3,
+"z": -531.1
+},
+{
+"id": "1248.000000000000000",
+"name": "Boylston St. & Kilmarnock St.",
+"x": -889.8,
+"z": -465.0
+},
+{
+"id": "192.000000000000000",
+"name": "Columbus Ave., Malcolm X Blvd., & Tremont St.",
+"x": -435.7,
+"z": 931.8
+},
+{
+"id": "4000.000000000000000",
+"name": "Cumberland St. & Huntington Ave.",
+"x": 510.2,
+"z": -501.3
+},
+{
+"id": "4001.000000000000000",
+"name": "Cumberland St. & Huntington Ave.",
+"x": 510.2,
+"z": -501.3
+},
+{
+"id": "1155.000000000000000",
+"name": "Davenport St., Hammond St., & Tremont St.",
+"x": 430.9,
+"z": 273.5
+},
+{
+"id": "1007.000000000000000",
+"name": "Eustis St., Washington St., & Williams St.",
+"x": 616.8,
+"z": 872.5
+},
+{
+"id": "9003.000000000000000",
+"name": "Evans Way, Fenway, & Louis Prang St.",
+"x": -712.8,
+"z": 123.1
+},
+{
+"id": "569.000000000000000",
+"name": "Forsyth Way, Huntington Ave., & Parker St.",
+"x": -256.5,
+"z": 77.8
+},
+{
+"id": "1972.000000000000000",
+"name": "Gurney St., Terrace St., & Tremont St.",
+"x": -568.5,
+"z": 907.5
+},
+{
+"id": "4019.000000000000000",
+"name": "Huntington Ave. & Opera Place",
+"x": 20.5,
+"z": -72.0
+},
+{
+"id": "4020.000000000000000",
+"name": "Huntington Ave. & Opera Place",
+"x": 20.5,
+"z": -72.0
+},
+{
+"id": "3096.000000000000000",
+"name": "Huntington Ave., Louis Prang St., & Ruggles St.",
+"x": -523.5,
+"z": 235.2
+},
+{
+"id": "3011.000000000000000",
+"name": "Melnea Cass Blvd & Tremont St (NB Turn)",
+"x": 151.7,
+"z": 489.1
+},
+{
+"id": "2363.000000000000000",
+"name": "Massachusetts Ave @ MBTA Station Pedestrian Crossing",
+"x": 494.3,
+"z": -192.4
+},
+{
+"id": "9019.000000000000000",
+"name": "Fenway @ Fire Alarm HQ",
+"x": -143.1,
+"z": -448.4
+},
+{
+"id": "407.000000000000000",
+"name": "Fenway & Westland Ave",
+"x": -121.9,
+"z": -489.0
+},
+{
+"id": "9007.000000000000000",
+"name": "Bowker Overpass & Boylston St",
+"x": -259.7,
+"z": -787.4
+},
+{
+"id": "3068.000000000000000",
+"name": "Ruggles St @ MBTA Station Bus Dr",
+"x": -85.5,
+"z": 482.3
+},
+{
+"id": "2087.000000000000000",
+"name": "Kerr Way & Melnea Cass Blvd",
+"x": 380.2,
+"z": 561.4
+},
+{
+"id": "132.000000000000000",
+"name": "Massachusetts Ave @ #216",
+"x": 219.5,
+"z": -566.8
+},
+{
+"id": "3097.000000000000000",
+"name": "Huntington Ave @ Engine #37",
+"x": -580.4,
+"z": 263.8
+}
+]

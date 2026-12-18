@@ -34,7 +34,7 @@ const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
 export async function build(ctx) {
   const K = new Kit(ctx, 'snell-engineering-center');
-  const pc = K.stone('#c3c2bc', { bw: 4.4, bh: 4.4, sizeM: 8.8, speck: 0.6, vary: 0.02, joint: '#a9a8a2' });   // precast panels
+  const pc = K.stone('#c3c2bc', { bw: 4.4, bh: 4.4, sizeM: 8.8, speck: 0.3, vary: 0.02, joint: '#a9a8a2' });   // precast panels
   const brick = K.brick('#b4b3ad', { mortar: '#a3a29c', vary: 0.06 });                                          // loggia back walls
   const conc = K.stone('#a9a7a0', { bw: 3, bh: 1, sizeM: 6, vary: 0.03 });                                       // terrace, planters, grooves
   const dark = K.metal('#3b3d40', { rough: 0.55, metalness: 0.4 });                                              // frames, canopy, doors

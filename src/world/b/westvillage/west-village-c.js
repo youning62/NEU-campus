@@ -22,12 +22,12 @@ export const meta = {
 export const replaces = ['w29621703'];
 
 // ------------------------------------------------------------------ palette (sampled; see spec.md)
-const STONE = '#cf977b';                         // uniform warm salmon cast stone (shade ~#c48d72, sunlit ~#d49c7c)
+const STONE = '#b26a50', STONE_DK = '#934f3d';   // red-brown cast stone with alternating darker courses (lead review r2)
 const SURR = '#c9c5bb';                          // light grey precast window surrounds
 const SASH = '#ecebe5';                          // white window frames
 const GLASS = '#70858f';                         // pale, low-saturation glazing
-const SF_FRAME = '#d4d8d9', SF_GLASS = '#7f8d93'; // storefront
-const TGLASS = '#97adb8', TFRAME = '#e2e4e2', TGLASS_DK = '#6c838c', TFRIT = '#dcd7c2';
+const SF_FRAME = '#3a4046', SF_GLASS = '#34495a'; // storefront doors (dark frames, dark glass)
+const TFRAME = '#e2e4e2', TFRIT = '#dcd7c2';      // tower top frit band + screen
 
 // ------------------------------------------------------------------ vertical rhythm
 const G = 4.3, FH = 3.45;
@@ -74,11 +74,11 @@ function stoneTexture(T = 2.7) {
   const g = c.getContext('2d');
   const course = 0.45 * px, joint = 1.5 * px;
   let seed = 11; const R = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const base = new THREE.Color(STONE);
+  const base = new THREE.Color(STONE), dark = new THREE.Color(STONE_DK);
   for (let r = 0, y = 0; y < N - 0.5; r++, y += course) {
-    const tone = r % 2 ? 1.0 : 0.975;
+    const bc = r % 2 ? base : dark;
     for (let x = -(r % 2) * joint / 2; x < N; x += joint) {
-      g.fillStyle = '#' + base.clone().multiplyScalar(tone * (0.985 + R() * 0.03)).getHexString();
+      g.fillStyle = '#' + bc.clone().multiplyScalar(0.98 + R() * 0.04).getHexString();
       g.fillRect(x, y, joint, course);
       g.fillStyle = 'rgba(60,30,20,0.05)'; g.fillRect(x, y, 1, course);
     }
@@ -98,10 +98,11 @@ export async function build(ctx) {
   // ---- materials (own keys)
   const mStone = K.mat('wvcStone', { color: STONE, tex: 'plain', T: 2.7, rough: 0.86 });
   if (!mStone.userData.wvcTex) { if (mStone.map) mStone.map.dispose(); mStone.map = stoneTexture(); mStone.userData.wvcTex = true; mStone.needsUpdate = true; }
-  K.mat('wvcTrim', { color: '#d8cfc0', rough: 0.8 });                 // light coping / precast ledges
+  K.mat('wvcTrim', { color: '#e4dfd4', rough: 0.75 });              // light/white coping, window frames, sills                 // light coping / precast ledges
   K.mat('wvcCap', { color: '#57504b', rough: 0.6, metal: 0.25 });     // dark grey-brown metal eave / mansards / canopy
   K.mat('wvcRoof', { color: '#4b4a47', rough: 0.95 });
   K.mat('wvcUnit', { color: '#d6d8d5', rough: 0.7, metal: 0.1 });    // light rooftop screen frame / units
+  K.mat('wvcGlass', { color: '#34495a', rough: 0.12, metal: 0.35, emissive: '#7f98ad', dayGlow: 0.06, nightGlow: 0.45 }); // private dark reflective glass
   const S = 'wvcStone';
 
   // ---- atlas cells (openings include the precast surround)
@@ -117,15 +118,11 @@ export async function build(ctx) {
   const cTall = K.cell({ cw: 4.0, ch: 9.6, wall: SURR, tex: 'plain', openings: [{ r: [0.25, 0.25, 3.75, 9.35], frame: SASH, frameW: 0.06, mv: 3,
     mh: [0.12, 0.24, 0.36, 0.48, 0.6, 0.72, 0.84], glass: GLASS, blinds: 0.15 }] });
   const cBand = K.cell({ type: 'glass', cw: 1.35, ch: 2.3, glass: GLASS, frame: SASH, frameW: 0.07, mv: 0, mh: [0.22], blinds: 0.35 });
-  const cStore = K.cell({ type: 'glass', cw: 1.25, ch: 3.4, glass: SF_GLASS, frame: SF_FRAME, frameW: 0.07, mv: 0, mh: [0.04, 0.72], blinds: 0.15 });
   const cDoor2 = K.cell({ cw: 2.0, ch: 3.0, wall: SF_FRAME, tex: 'plain', openings: [{ r: [0.08, 0.0, 1.92, 2.3], kind: 'door', frame: SF_FRAME, mv: 1, mh: [] }, { r: [0.08, 2.4, 1.92, 2.92], glass: SF_GLASS, frame: SF_FRAME, mv: 1, mh: [] }] });
   const cMaroon = K.cell({ cw: 1.4, ch: 2.6, wall: SURR, tex: 'plain', openings: [{ r: [0.12, 0.0, 1.28, 2.45], kind: 'panel', color: '#8a4a48' }] });
   const cLouvre = K.cell({ cw: 1.5, ch: 3.2, wall: '#b9bdbd', tex: 'plain', openings: [{ r: [0.08, 0.0, 1.42, 2.3], kind: 'panel', color: '#a7acad' }, { r: [0.08, 2.4, 1.42, 3.12], kind: 'louver', color: '#9da2a3' }] });
-  const cTowA = K.cell({ type: 'glass', cw: 1.5, ch: FH, glass: TGLASS, frame: TFRAME, frameW: 0.09, mv: 0, mh: [0.18, 0.36, 0.55, 0.74, 0.88] });
-  const cTowDk = K.cell({ type: 'glass', cw: 1.5, ch: FH, glass: TGLASS_DK, frame: TFRAME, frameW: 0.09, mv: 1, mh: [0.3, 0.9] });
   const cTowP = K.cell({ type: 'glass', cw: 1.5, ch: FH, glass: TFRIT, frame: TFRAME, frameW: 0.09, mv: 0, mh: [0.18, 0.36, 0.55, 0.74, 0.9], blinds: 0 });
-  const cTowL = K.cell({ type: 'glass', cw: 1.35, ch: G, glass: '#8a9ea3', frame: TFRAME, frameW: 0.07, mv: 0, mh: [0.55, 0.8] });
-  const cTowD = K.cell({ cw: 2.0, ch: 3.0, wall: TFRAME, tex: 'plain', openings: [{ r: [0.1, 0.0, 1.9, 2.4], kind: 'door', frame: TFRAME, mv: 1, mh: [] }, { r: [0.1, 2.5, 1.9, 2.95], glass: '#8a9ea3', frame: TFRAME, mv: 1, mh: [] }] });
+  const cTowD = K.cell({ cw: 2.0, ch: 3.0, wall: SF_FRAME, tex: 'plain', openings: [{ r: [0.1, 0.0, 1.9, 2.4], kind: 'door', frame: SF_FRAME, mv: 1, mh: [] }, { r: [0.1, 2.5, 1.9, 2.95], glass: SF_GLASS, frame: SF_FRAME, mv: 1, mh: [] }] });
   const cScreen = K.cell({ type: 'glass', cw: 1.7, ch: 2.5, glass: '#e4dfca', frame: '#e8e9e6', frameW: 0.08, mv: 1, mh: [0.25, 0.5, 0.75] });
 
   // ---- edges
@@ -151,13 +148,25 @@ export async function build(ctx) {
     const [cx, cz] = K.at(e, (u0 + u1) / 2, (out - inset) / 2);
     B.box(u1 - u0, y1 - y0, out + inset, cx, y0, cz, e.angle, k);
   }
-  const SILL = { k: 'wvcTrim', h: 0.08, out: 0.06, ext: 0.04 };
+  /** private dark glass run with heavy dark mullions: verticals every `mod` m, horizontals at y list (absolute) */
+  function glassRun(e, u0, u1, y0, y1, mod, hs = [], off = 0) {
+    B.wall(e, u0, u1, y0, y1, 'wvcGlass', off);
+    const n = Math.max(1, Math.round((u1 - u0) / mod));
+    for (let i = 0; i <= n; i++) { const u = u0 + ((u1 - u0) * i) / n; slab(e, u - 0.06, u + 0.06, y0, y1, 0.1 + off, 0, 'wvcCap'); }
+    for (const y of [y0, ...hs, y1]) slab(e, u0, u1, y - 0.05, y + 0.05, 0.08 + off, 0, 'wvcCap');
+  }
+  const SILL = { k: 'wvcTrim', h: 0.1, out: 0.1, ext: 0.12 };
   /** one opening (or solid) per floor on strip u0..u1 of edge e: winOf(f) -> win | null; floors f0..f1-1 */
   function strip(e, u0, u1, f0, f1, winOf, du = 0, litP = 0.38) {
     for (let f = f0; f < f1; f++) {
       const w = winOf(f), y0 = Y(f), y1 = Y(f + 1);
       if (!w) { B.wall(e, u0, u1, y0, y1, S); continue; }
-      B.punched(e, { u0, u1, y0, y1, cols: 1, rows: 1, wall: S, win: { ...w, du: w.du ?? du }, sill: f > 0 ? SILL : undefined, litP });
+      const dd = w.du ?? du;
+      B.punched(e, { u0, u1, y0, y1, cols: 1, rows: 1, wall: S, win: { ...w, du: dd }, sill: SILL, litP });
+      // light frame proud of the wall: jambs + head (the sill is the punched() ledge)
+      const wu0 = u0 + (u1 - u0 - w.w) / 2 + dd, wu1 = wu0 + w.w, wy0 = y0 + (w.sill ?? 0.8), wy1 = Math.min(y1, wy0 + w.h);
+      slab(e, wu0 - 0.11, wu0, wy0, wy1 + 0.12, 0.05, 0, 'wvcTrim'); slab(e, wu1, wu1 + 0.11, wy0, wy1 + 0.12, 0.05, 0, 'wvcTrim');
+      slab(e, wu0 - 0.11, wu1 + 0.11, wy1, wy1 + 0.12, 0.06, 0, 'wvcTrim');
     }
   }
   /** columns on a straight run: cols [{u, win: f => win|null}], strips split at midpoints; floors 0..nf-1 */
@@ -241,7 +250,7 @@ export async function build(ctx) {
     columns(sw, U_TIP, 39.6, 7, [c(38.3, () => W2)]);
     bands(sw, 39.6, sw.len, 1, 7);
     B.wall(sw, 39.6, sw.len, 0, 0.35, 'wvcTrim');
-    B.grid(sw, { u0: 39.6, u1: sw.len, y0: 0.35, y1: 3.75, cols: 3, rows: 1, cell: cStore, off: -0.04, litP: 0.6 });
+    glassRun(sw, 39.6, sw.len, 0.35, 3.75, 1.3, [2.8]);
     B.wall(sw, 39.6, sw.len, 3.75, G, S);
     slab(sw, 39.6, sw.len, 3.75, 3.87, 0.08, 0.05, 'alu');
     top(sw, U_TIP, sw.len, T7, TIP_TOP, true);
@@ -252,7 +261,7 @@ export async function build(ctx) {
   {
     bands(se, 0, 5.5, 1, 7);
     B.wall(se, 0, 5.5, 0, 0.35, 'wvcTrim');
-    B.grid(se, { u0: 0, u1: 5.5, y0: 0.35, y1: 3.75, cols: 4, rows: 1, cell: cStore, off: -0.04, litP: 0.6 });
+    glassRun(se, 0, 5.5, 0.35, 3.75, 1.3, [2.8]);
     B.wall(se, 0, 5.5, 3.75, G, S);
     slab(se, 0, 5.5, 3.75, 3.87, 0.08, 0.05, 'alu');
     strip(se, 5.5, se.len, 0, 7, (f) => (f === 0 ? null : W1), 0.15);
@@ -276,18 +285,17 @@ export async function build(ctx) {
   {
     const tq = Eo(NEI, TQ, TE), tn = Eo(NEO, NEI, TE), te = Eo(TE, NEO, TQ), ti = Eo(TQ, TE, NEO);
     const curtain = (e, cell, y0, y1, rows, litP = 0.45) => B.grid(e, { u0: 0, u1: e.len, y0, y1, cols: Math.max(1, Math.round(e.len / 1.5)), rows, cell, off: 0, litP });
+    const tHs = []; for (let f = 1; f < 6; f++) tHs.push(Y(f) + 1.15, Y(f) + 2.3, Y(f + 1));
     for (const e of [tq, tn, te]) {
-      curtain(e, cTowDk, G, Y(3), 2, 0.5);
-      curtain(e, cTowA, Y(3), Y(6), 3, 0.4);
+      glassRun(e, 0, e.len, G, Y(6), 1.5, tHs.filter((y) => y < Y(6) - 0.1));
       curtain(e, cTowP, Y(6), TOW_TOP, 1, 0.25);     // Y(6)..25.5 = 3.95 m top band (frit, light in the photo)
-      for (let f = 1; f <= 7; f++) slab(e, -0.04, e.len + 0.04, Math.min(Y(f), TOW_TOP) - 0.08, Math.min(Y(f), TOW_TOP) + 0.06, 0.07, 0.1, 'alu');
+      slab(e, -0.04, e.len + 0.04, Y(6) - 0.08, Y(6) + 0.06, 0.1, 0.1, 'wvcCap');
     }
     // ground lobby: glazing all round, recessed double door on the quad face (walkable), downlights under the canopy
-    curtain(tn, cTowL, 0, G, 1, 0.8); curtain(te, cTowL, 0, G, 1, 0.8);
+    glassRun(tn, 0, tn.len, 0, G, 1.35, [2.6]); glassRun(te, 0, te.len, 0, G, 1.35, [2.6]);
     const uDoor = 3.6;
-    B.grid(tq, { u0: 0, u1: uDoor - 1.15, y0: 0, y1: G, cols: 2, rows: 1, cell: cTowL, off: 0, litP: 0.8 });
-    B.grid(tq, { u0: uDoor + 1.15, u1: tq.len, y0: 0, y1: G, cols: 2, rows: 1, cell: cTowL, off: 0, litP: 0.8 });
-    B.grid(tq, { u0: uDoor - 1.15, u1: uDoor + 1.15, y0: 3.15, y1: G, cols: 1, rows: 1, cell: cBand, off: 0, litP: 0.8 });
+    glassRun(tq, 0, uDoor - 1.15, 0, G, 1.25, [2.6]); glassRun(tq, uDoor + 1.15, tq.len, 0, G, 1.25, [2.6]);
+    glassRun(tq, uDoor - 1.15, uDoor + 1.15, 3.15, G, 2.3, []);
     notches.push(recess(tq, uDoor, 2.0, 3.0, 0.9, cTowD, 'alu'));
     // signage: "C" (white on dark) right of the door, address plaque
     { const [x, z] = K.at(tq, uDoor + 1.55, 0.04); B.sign('C', { x, z, y: 2.2, rotY: tq.angle, h: 0.5, style: 'neuBlack' }); }
@@ -301,12 +309,8 @@ export async function build(ctx) {
       slab(e, -0.06, e.len + 0.06, SCREEN_TOP - 0.18, SCREEN_TOP, 0.1, 0.25, 'wvcUnit');
     }
     B.flat(TW, TOW_TOP, 'wvcRoof');
-    // diagonal frame members over the tower roof (Esri: white braced frame) + units
-    for (const [a, b] of [[NEI, TE], [NEO, TQ]]) {
-      const e = K.edge(a, b), [cx, cz] = K.at(e, e.len / 2);
-      B.box(e.len - 1.0, 0.25, 0.25, cx, SCREEN_TOP - 0.25, cz, e.angle + Math.PI / 2, 'wvcUnit');
-    }
-    B.roofUnits([[-259.5, 296.5, 3.2, 2.2, 1.6, tn.angle], [-264.5, 296.0, 2.0, 1.6, 1.2, tn.angle]], TOW_TOP);
+    // rooftop units inside the solid screen frame
+    B.roofUnits([[-259.5, 296.5, 3.2, 2.2, 1.6, tn.angle], [-264.5, 296.0, 2.0, 1.6, 1.2, tn.angle]], TOW_TOP, 'wvcUnit');
     // canopy at 8.2-8.5 m wrapping the NW corner (BPDA 8.5 m block): along the quad face 0..5.6, north face last 7.5 m
     {
       const D = 2.3, nq = tq, nn = tn;
@@ -332,7 +336,7 @@ export async function build(ctx) {
     const upper = (e) => { strip(e, 0, e.len, 1, 6, () => W1); top(e, 0, e.len, T6, COPE6); };
     const store = (e) => {
       B.wall(e, 0, e.len, 0, 0.3, 'wvcTrim');
-      B.grid(e, { u0: 0, u1: e.len, y0: 0.3, y1: 3.7, cols: Math.max(1, Math.round(e.len / 1.25)), rows: 1, cell: cStore, off: 0, litP: 0.7 });
+      glassRun(e, 0, e.len, 0.3, 3.7, 1.25, [2.75]);
       slab(e, -0.02, e.len + 0.02, 3.7, 3.85, 0.08, 0.05, 'alu');
       B.wall(e, 0, e.len, 3.85, G, S);
     };
@@ -422,7 +426,7 @@ export async function build(ctx) {
     // light boxes / hatches from the BPDA 2023 ortho (true-ortho): spine (-279.5,322.5), (-276,319.5); low roof (-283.3,324.5) ...
     B.roofUnits([[-279.5, 322.5, 1.6, 1.6, 1.0, 0.45], [-276.0, 319.5, 1.2, 1.2, 0.9, 0.45], [-272.5, 323.5, 1.0, 1.0, 0.8, 0.45]], SPINE, 'wvcUnit');
     B.roofUnits([[-283.3, 324.5, 2.0, 1.8, 1.2, 0.5], [-292.0, 316.5, 1.0, 1.0, 0.8, 0.5], [-297.0, 313.0, 1.2, 1.0, 0.8, 0.5],
-      [-288.5, 315.0, 0.9, 0.9, 0.7, 0.5]], COPE6 - 0.05, 'mech');
+      [-288.5, 315.0, 0.9, 0.9, 0.7, 0.5]], COPE6 - 0.05, 'wvcUnit');
     // light paver walkways on the 22.5 m roof (ortho white lines)
     const walk = (a, b) => { const e = K.edge(a, b); B.flat(K.orientCW([K.at(e, 0, 0.45), K.at(e, e.len, 0.45), K.at(e, e.len, -0.45), K.at(e, 0, -0.45)]), COPE6 - 0.02, 'wvcTrim'); };
     walk([-295.5, 309.8], [-298.2, 319.8]); walk([-298.2, 319.8], [-287.5, 321.5]); walk([-287.5, 321.5], [-283.0, 319.8]);

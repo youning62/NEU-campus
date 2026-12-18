@@ -205,6 +205,7 @@ export class Batch {
       mesh.renderOrder = renderOrder;
       mesh.matrixAutoUpdate = false; mesh.updateMatrix();
       mesh.name = 'greenline:' + key;
+      if (Batch.stats) Batch.stats.push(key + ':' + Math.round(merged.attributes.position.count / 3000) + 'k');
       parent.add(mesh);
       meshes.push(mesh);
     }

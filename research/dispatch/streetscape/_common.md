@@ -108,3 +108,20 @@ The lead has pre-wired one integration point per sub-item. **You only edit the f
 3. A short report to main with your slug, files, the budget delta, the compare image paths and anything the lead must change.
 
 The lead replies `accept <slug>` or `fix <slug>: …`.
+
+## Addendum 2026-12-18: the NEU ArcGIS campus map, and Boston open data
+- **Decision (lead):** the official NEU ArcGIS Experience map (web map "Northeastern University Boston Campus Map",
+  `ea233bbefd4c4f9cbf4e0c95f99f9fba`, owner NEU PREF) has **no road, greenery, path, stair, bridge or fence layers**. Its
+  only public FeatureServers are campus points: buildings, bike racks, Bluebikes, blue-light phones, bike repair, compost
+  bins, accessible entrances, parking and transit. Its basemap is the Esri Community Map (reference only, never embed).
+  So for roads, markings, greenery, fences and the Green Line, **keep using the BPDA groundplan, the 2023 ortho, OSM,
+  Mapillary and Boston open data**. The point layers are used by lamps-furniture (and accessible entrances may help
+  roads-markings place curb ramps). Licence: no open licence. NEU's "AS IS / informational only" disclaimer applies.
+  Use it as a **positional reference only**: raw dumps live in `research/raw/neu_arcgis/` (not in git); derive positions,
+  don't republish the attribute tables.
+- **Boston open data (PDDL, can be committed):**
+  - `research/streets/boston_open/streetlights.json` (4,622 lights)
+  - `research/streets/boston_open/traffic_signals.json` (55 signals)
+  - `research/streets/greenery/bprd_trees.json` (BPRD street tree inventory, fetched by greenery, with species and DBH)
+  
+  The Sidewalk Inventory GeoJSON (material, width) is blocked by the proxy (S3 redirect). Its CSV has no geometry.

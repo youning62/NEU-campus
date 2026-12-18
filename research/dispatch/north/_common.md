@@ -112,3 +112,9 @@ label (zh) + teleport present.
 
 **Final report:** what you built, compare image paths, draw calls / tris (log line), sources, open issues, kit
 change requests (with the private helper you wrote instead).
+
+## Optional site reference (paths, stairs, greenery)
+You may check footpath layout, stairs, ramps and planting beds against the NEU ArcGIS campus map:
+https://experience.arcgis.com/experience/b24181de18b74d20a369865de2a44ef3/page/Boston-Campus?views=Layers
+It is a reference only. Do not embed its imagery or tiles. Photos and the ortho take priority if they disagree.
+Do not run git; main pushes. Never edit src/world/interiors/** or src/ui/** (lane B).

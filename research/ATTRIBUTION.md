@@ -2343,3 +2343,16 @@
 - Mapillary image 2076721056370160 (2026-11-23) — https://www.mapillary.com/app/?pKey=2076721056370160 — CC-BY-SA 4.0, Mapillary contributors — ref for ryder-hall (xE2)
 - Mapillary image 1907690313564872 (2026-11-23) — https://www.mapillary.com/app/?pKey=1907690313564872 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses facade 1
 - Mapillary image 1155589881553176 (2017-10-03) — https://www.mapillary.com/app/?pKey=1155589881553176 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses facade 3
+- Commons "File:Snell Engineering Center - Northeastern University (54954549090).jpg" — ajay_suresh (Flickr) — CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Snell_Engineering_Center_-_Northeastern_University_(54954549090).jpg — ref for snell-engineering-center NE facade
+- Commons "File:Snell Engineering, Northeastern University.jpg" — Piotrus — CC BY-SA 2.5 — https://commons.wikimedia.org/wiki/File:Snell_Engineering,_Northeastern_University.jpg — ref for snell-engineering-center NE/NW facades
+- Commons "File:Snell Engineering Center.jpg" — Edward Orde — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Snell_Engineering_Center.jpg — ref for snell-engineering-center SE entrance
+- Commons "File:Snell Engineering Rear, Northeastern University.jpg" — Piotrus — CC BY-SA 2.5 — https://commons.wikimedia.org/wiki/File:Snell_Engineering_Rear,_Northeastern_University.jpg — ref for snell-engineering-center SE atrium
+
+## streetscape-lead: datasets (2026-12-18)
+- Northeastern University Campus Map (ArcGIS Experience b24181de18b74d20a369865de2a44ef3, web map ea233bbefd4c4f9cbf4e0c95f99f9fba,
+  prepared by Northeastern University Planning, Real Estate, and Facilities). Public FeatureServers on services5.arcgis.com/S8KZ4xiwVgqpYP63
+  (BikeRacks_Public, BlueBikeStations, BlueLightPhones, BikeRepairStations_Public, BostonCompostBins, AccessibleEntrance).
+  No open licence; provided "AS IS", informational only. Used as positional reference only; raw dumps kept out of git
+  (research/raw/neu_arcgis/). Basemap (Esri Community Map) not used.
+- City of Boston, Analyze Boston (data.boston.gov), ODC PDDL: "Streetlight Locations" -> research/streets/boston_open/streetlights.json,
+  "Traffic Signals" -> research/streets/boston_open/traffic_signals.json (clipped to the map extent, converted to game coords).

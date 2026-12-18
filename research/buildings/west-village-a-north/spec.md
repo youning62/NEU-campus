@@ -79,3 +79,4 @@ inner facade / roof). f0_*/f1_*/f2_* images of the relaxed pass show A South / P
   siding drum Ø 6.5 m (3 storeys, bulging 2.25 m); soffit slab 10.62–11.62 m projecting 2.8 m across recess + drum.
   Storefront: 0.5 m solid base strip; pale glass (#b0bfc6 storefront, #9cadb8 windows).
 - Round 4: party wall with A South plain up to 22.94 m; window grid floors 8–14 (sills ≥ 23.8 m). Check: check-sw-partywall.png
+- Round 5: walls use the shared region material 'wvBand', entrance drum 'wvSiding' (private wvaStone/wvaSiding removed). Check: check-join-a-south.png

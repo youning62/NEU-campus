@@ -48,7 +48,7 @@ Full measured spec: `spec.json`.
   downlights, wood inner jamb, folded/zig-zag glass wall with white mullions; theatre end: double-height glass + blue
   canopy; ground floor lobby with black frames, two white round columns, double doors, hanging gold "LYRA" letters.
   NE end: dark glass podium + black perforated metal screen at the alley corner.
-- **Short faces (SW, NE):** white panel band at the Huntington corner (~12-13 m), recessed dark green glass slot, taupe/
+- **Short faces (SW, NE):** (NE rear part = blue glass per East-lead review r1) white panel band at the Huntington corner (~12-13 m), recessed dark green glass slot, taupe/
   charcoal metal panels, blue glass at the rear corner. Vertical "LYRA" lettering on both white bands (NE also "LEASE
   NOW" leasing graphic as of Nov 2026); orange light/graphic and a glass slot at the top of the NE white band.
 - **w181035326 (250 Huntington Ave):** NOT a Huntington/Mass Ave corner building as the brief said: it is a strip of

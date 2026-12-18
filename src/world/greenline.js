@@ -126,7 +126,10 @@ export async function build(ctx) {
   let corridor = null;
   try { corridor = buildCorridor(G); } catch (e) { console.error('[greenline] corridor', e); }
 
+  Batch.stats = [];
   B.flush(group, M, { renderOrder: -2 });
+  console.log('[greenline-dbg] ' + Batch.stats.join(' '));
+  Batch.stats = null;
 
   // overhead wires: one LineSegments draw
   if (G.wires.length) {

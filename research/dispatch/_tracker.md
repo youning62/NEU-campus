@@ -11,9 +11,9 @@
 | exp | columbus | a05c458e2ee1add51 | ACCEPTED (r3) |
 | isec-bridge | columbus | ae77d63ab6b94b3b8 | ACCEPTED (final polish) |
 | ruggles-station | columbus | aa4bc751daba1c3d3 | ACCEPTED (r2) |
-| ell-hall | core | ac3a66e99d46dae41 | ACCEPTED |
+| ell-hall | core | ac3a66e99d46dae41 | ACCEPTED (r4, lobby vestibule) |
 | hayden-hall | core | a42295bed86046e99 | ACCEPTED (facades unverified) |
-| site-core | core | a4183488aec86f95c | fixing (lead round 1) |
+| site-core | core | a4183488aec86f95c | partial: gateway, Centennial and paths ACCEPTED; husky-statue fix r3 pending |
 | dodge-hall | core | a1e12ab4b39acdda3 | ACCEPTED (r2) |
 | huntington-497 | fenway | ae4c50526e58143bb | ACCEPTED (r2) |
 | wit-555-huntington | fenway | a513f37d4d58bee6a | ACCEPTED (r2) |
@@ -35,7 +35,7 @@
 | west-village-h | westvillage | aee8f967e68429c2e | ACCEPTED |
 | marino-center | westvillage | a3c5a9a054cb21599 | ACCEPTED (r3) |
 
-| west-village-a-north | westvillage | adc3642f7cd5b5b8f | ACCEPTED (r3 + party-wall follow-up done) |
+| west-village-a-north | westvillage | adc3642f7cd5b5b8f | ACCEPTED (r3 + party wall + wvBand) |
 
 ## Queue
 - westvillage: west-village-a-south, west-village-c, west-village-e, west-village-g, west-village-f, knowles-center, cabot-center, shillman-hall, ryder-hall, nightingale-hall, lake-hall, 407-huntington, rubenstein-hall, west-village-garage, holmes-hall, meserve-hall, kariotis-hall, dockser-hall, stearns-center, cargill-hall, barletta-natatorium, heating-plant, burstein-hall, westvillage-landscape, westvillage-campus-shops (last)
@@ -48,7 +48,7 @@
 Region leads (resume for reviews): core a6dee6a51b7a3806f, fenway a2a4a91e4ead5b476, columbus ad329504abae87ce6, north adf7fe3f0bdd393eb, westvillage a0294eacd096ea766, east adc7b5fbcdde52b54; model lead a09708f9bc49165e6
 Policy: up to 4 building agents per ready region (user asked for more parallelism).
 
-HOLD (id overlap fixes pending): core hayden/blackman/curry/egan/raytheon/dana/snell-engineering; east items on Huntington north side / Gainsborough corner (east dropping); north dropped gainsborough-88-98, hemenway-114-128. Run tools/check-overlaps.py before launching.
+HOLD (id overlap fixes pending): east items on Huntington north side / Gainsborough corner (east dropping); north dropped gainsborough-88-98, hemenway-114-128. Run tools/check-overlaps.py before launching.
 - model lead a09708f9bc49165e6: interim report in; batch_specs still running (~41/140). Re-run batch_specs later for east/north/westvillage briefs.
 - PROMPT NOTE: tell building agents: re-running fetch_mapillary.py deletes the previous raw images; use --keep-old when re-fetching. batch_specs now only creates new folders.
 - Spec packs complete for all briefs with OSM ids (model lead batch 2 DONE). No-id briefs (shop blocks/sites: mass-ave-church-park-shops, mass-ave-stbotolph-columbus-shops, matthews-arena-site, symphony-plaza-east-shops, westland-ave-shops, sb-gainsborough-corner, sb-huntington-303-315, sb-huntington-317-331, westvillage-landscape): tell agent to run fetch_mapillary.py on a neighbour id or aerial.py --rect. Zero-photo packs: symphony-plaza-west-shops, symphony-rd-south, symphony-station-headhouses (use Commons).
@@ -85,11 +85,11 @@ DONE 17:20Z: greenline/corridor.js skips legacy Ruggles hall+busway canopy when 
 | annunciation-cathedral | fenway | aff51cb821ad84c00 | ACCEPTED (r2) |
 | robinson-hall | core | a76ba5a99615969ea | ACCEPTED (r2, NW/NE unverified) |
 | renaissance-garage | columbus | a5084be3db16ac7c6 | ACCEPTED |
-| ymca | east | a14a42fb5fce02edb | r1 minor fix |
+| ymca | east | a14a42fb5fce02edb | ACCEPTED (r2) |
 | the-lyra | east | a76d36029475e3f2d | r1 minor fix |
 | smfa | fenway | a0b8dc52cbcfd0cbd | running |
 | davenport-a | columbus | acdb9edb212480ee9 | running |
-| davenport-b | columbus | a90ba5cfeeff7a75d | r1 minor fix |
+| davenport-b | columbus | a90ba5cfeeff7a75d | ACCEPTED (r2) |
 TODO east: 271 Huntington roof 8.5 m (BPDA) vs Cohen Wing parapet 9.4 m at seam; photo shows no step -> east lead to resolve.
 DONE 17:30Z: streetscape honors ctx.siteKeepOut (park trees, open-campus trees, path furniture); legacy campusCore buildSite + Krentzman/Centennial labels disabled (ctx.legacyCoreSite to re-enable).
 | 319-huntington | north | a3e204f756868ed70 | ACCEPTED |
@@ -120,7 +120,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - core lead changed core _kit glass atlas (mix of reflections/dark interiors/blinds) 2026-12-17; affects all core buildings.
 - POLISH later isec: NE face still reads dark slate in shade vs light warm grey (#a9a6a0-ish) in f7 sun; blue ribbons too saturated (target ~#3c5f8a). f7b compare is a rooftop oblique, not the street pose.
 | west-village-f | westvillage | a38e892db35a62cdc | ACCEPTED |
-| knowles-center | westvillage | a7bed22bde363568b | r1 fix (auto-accept) |
+| knowles-center | westvillage | a7bed22bde363568b | ACCEPTED (r2) |
 | symphony-plaza-east | east | a140d33464e6b9fbe | running |
 | nec-gainsborough-33 | east | a2b90e889af746798 | running |
 | tremont-west-1013-1055 | columbus | a34b966fcf1fbb2a9 | running |

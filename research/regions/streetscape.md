@@ -48,3 +48,16 @@ Mismatches:
 - Wiring check (build ground,buildings,greenline,streetscape,region:core): no module errors; all 5 sub-module stubs run.
   Krentzman top-down `audit/wire-krentzman-top.png`: no legacy scatter inside the quad → keep-out works. 155 calls / 1.20M tris.
 - Dispatched all 7 sub-items to main (launched 2026-12-17).
+
+## 2026-12-18: sources decision (NEU ArcGIS map) + new data
+- NEU ArcGIS Experience map inspected (item b24181de…, web map ea233bbe…, owner NEU PREF). It has no roads, greenery, paths,
+  stairs, bridges or fences: only campus point layers plus an Esri basemap. **Decision:** use only its public point
+  FeatureServers (bike racks 113, Bluebikes 11, blue-light phones 102, repair 4, compost 6, accessible entrances 82) as a
+  positional reference for lamps-furniture (and curb-ramp hints). Licence: none (NEU "AS IS" disclaimer) → reference
+  only, raw in research/raw/neu_arcgis/ (not in git), credited in ATTRIBUTION.md. For roads, greenery, fences and track:
+  BPDA groundplan, 2023 ortho, OSM, Mapillary and Boston open data. Esri basemap not used.
+- Boston open data (PDDL): streetlights (4,622) and traffic signals (55) in research/streets/boston_open/. Greenery already
+  fetched the BPRD street tree inventory (12,356 trees with species and DBH).
+- Progress check: sub-agents had barely started when the usage limit hit. lamps-furniture has a partial module
+  (banners/data/models/pool, not yet wired: `disables` empty), and greenery has the tree inventory. The other 5 have no
+  code yet. The briefs got addenda (_common, lamps-furniture, signals-signs).
