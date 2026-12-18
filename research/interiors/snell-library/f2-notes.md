@@ -1,5 +1,29 @@
 # Zone F2 notes: Snell Library 2nd floor (F2 specialist)
 
+## READY FOR REVIEW (r2), 2026-12-18. Fixes from review-f2.md
+1. **Carpet**: the F2 floor slab now uses `floor_carpet_blue`.
+2. **Double-height voids opened.** The traced W/NW map edges (`wW_pocketA`, `wW_pocketB`, `wNW_notch`) moved from `walls` to `guards` in plan_f2.json.
+   Each guard has 1.1 m `glass`, a dark `frame` top rail and posts every ~1.5 m, a frame base shoe that closes the slab edge, and a full-height `COL_` on the edge line.
+   There are 3 voids (NW notch 73.9 m², W strip 156.2 m², pocket behind 216 / W3 11.7 m²). Each has no F2 floor slab and no WALK. The F2 ceiling and the perimeter
+   window walls stay, and over the voids the shell faces, recess curtains and their mullions now run down to `G.CEIL['F1'] − 0.1`, so you can't see
+   under the F2 level. The outlines are published as `plan_f2.json` → `voids_world` (world x,z, 3 polygons). They come from `zone_f2.voids(G, tr)`, which
+   `.agent/snell-library-f2/tmp/voids.py --write` regenerates. The voids are the pieces of (usable − solids) that the guard lines + 216's south wall cut off from the main floor.
+   WALK over the voids: 1.4 m² of kit-tile overshoot along slanted edges, all behind the guard `COL_`.
+   Shots: `vdown.png` (F2 looking down into the W void over the guard), `vnw.png` (NW notch void, ENT curtain), `f1up.png` (F1 vestibule looking up:
+   it still shows the closed F1 ceiling, because the lead hasn't opened it yet).
+3. **Precast band at the W corridor windows: fixed.** Cause: the curtain on the W3 (and ENT) recess back sits at the F2 glass depth + inset. The exterior `entrance()`
+   builds its "head over floor-2 glass" beam (7.35–7.9), its floor-2 slab upturn (4.45–5.05) and the opening reveals from that depth out to the F1 glass
+   depth, so they reached 1.6 m (W3) or 1.9 m (ENT) into the room. Now, on ENT/W3 recess edges, the glass curtain stops at 7.3 and white `wall` boxes wrap
+   the exterior parts: a bulkhead from 7.3 to the ceiling, a ledge from 4.4 to 5.12, and piers at both recess ends (with `COL_`). W1 is a plain recess with no head beam, so its curtain stays full height.
+   Re-shot the same view: `corr.png`, plus `wv1.png` (close-up of the W3 curtain): no exterior surface is visible.
+4. **WALK in the stair-2 solid: removed.** WALK = `K.walk_tiles('F2_', env − holes − voids − solids)`. The private walk_tiles copy is dropped because the fixed kit version
+   leaves 0.3 m² over the stair-1 hole and 0.0 m² inside solids.
+Full main run: 6 zones, ~120.9k tris, 20 materials, GLB 2228 KiB. F2 is 18.2k tris, 260 COL_. Shots ran on a full game build (no `--only`) and printed
+no page errors from Snell. The full build does log errors from other modules ([campusSouth] ISEC/EXP, [module campusNorth] TypeError), which come from lane A and are not from this zone.
+Open for the lead: open the F1 ceiling under `voids_world` (your note). Request 2 (party walls) is closed. Requests 1 and 5 are done by the lead.
+
+---
+
 ## REQUESTS (open, to the lead / others)
 1. **Lead / materials: blue-grey carpet.** The F2 brief and NEU photo `2023_10_4th-Floor-1` show a blue-grey/teal patterned carpet. Only
    `floor_carpet` (#8a857b, grey-brown, F1 Hub) exists, so F2 uses it for now. Suggested key: `floor_carpet_bg` ≈ `#5f6d73`, rough 0.95.

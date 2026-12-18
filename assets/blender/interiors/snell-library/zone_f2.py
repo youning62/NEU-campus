@@ -42,24 +42,33 @@ def build(bk, G, M):
         L = math.hypot(b[0] - a[0], b[1] - a[1])
         if L < 0.05: continue
         rk = G.recess_glass_for_edge(a, b, F)
+        # over the open double-height voids the shell faces run down to the F1 ceiling (no gap under the F2 level)
+        yb = G.CEIL['F1'] - 0.1 if vo.buffer(0.3).contains(Point(K.lerp(a, b, 0.5))) else y0
         if rk:   # back of the double-height entrance recess: glass curtain up to the exterior F2 glass head (7.35)
             # The exterior's head beam over its F2 glass (7.35-7.9, from upDep to the F1 glass depth) reaches up to ~1.9 m past this
             # line into the room: wrap it in a white bulkhead from the glass head to the ceiling (no exterior surface visible inside).
             # (W1 is a plain recess, glazed to the soffit at its own depth: no head beam, full-height curtain.)
             GH = 7.3 if rk in ('ENT', 'W3') else yc
-            K.seg_box(K.uid('F2_rg_'), M.get('window'), a, b, y0, GH, 0.04, off=-0.12)
+            K.seg_box(K.uid('F2_rg_'), M.get('window'), a, b, yb, GH, 0.04, off=-0.12)
             if GH < yc:
                 bd = G.ANCH[rk]['dep'] - {'ENT': 3.0, 'W3': 2.8}[rk] - G.INSET + 0.25
                 K.seg_box(K.uid('F2_bulk_'), M.get('wall'), a, b, GH, yc, bd, off=bd / 2 - 0.14)
+                # ...and the exterior's floor-2 slab-edge upturn (4.45-5.05) under its F2 glass: wrap it in a white ledge
+                K.seg_box(K.uid('F2_ledge_'), M.get('wall'), a, b, 4.4, 5.12, bd, off=bd / 2 - 0.14)
+                # the exterior opening reveals at both recess ends also reach past the curtain: white piers wrap them
+                ux, uz = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+                for s0, s1 in ((-0.45, 0.8), (L - 0.8, L + 0.45)):
+                    pa_, pb_ = (a[0] + ux * s0, a[1] + uz * s0), (a[0] + ux * s1, a[1] + uz * s1)
+                    K.seg_box(K.uid('F2_pier_'), M.get('wall'), pa_, pb_, yb, GH, bd, col=True, off=bd / 2 - 0.14)
             n = max(1, round(L / 1.5))
             for k in range(n + 1):
                 s = L * k / n
-                K.seg_box(K.uid('F2_mul_'), M.get('frame'), K.along(a, b, max(0, s - 0.04)), K.along(a, b, min(L, s + 0.04)), y0, GH, 0.12, off=-0.12)
+                K.seg_box(K.uid('F2_mul_'), M.get('frame'), K.along(a, b, max(0, s - 0.04)), K.along(a, b, min(L, s + 0.04)), yb, GH, 0.12, off=-0.12)
             K.seg_box(K.uid('F2_tr_'), M.get('frame'), a, b, GH - 0.06, GH, 0.12, off=-0.12)
-            K.seg_box(K.uid('F2_sill_'), M.get('frame'), a, b, y0, y0 + 0.1, 0.14, off=-0.12)
+            K.seg_box(K.uid('F2_sill_'), M.get('frame'), a, b, yb, yb + 0.1, 0.14, off=-0.12)
             K.seg_box(K.uid('F2_rgcol_'), None, a, b, y0 - 0.2, yc, 0.2, col=True, off=-0.12)
         else:
-            K.window_wall('F2_', M.get('wall'), M.get('window'), a, b, y0 - 0.1, yc + 0.1,
+            K.window_wall('F2_', M.get('wall'), M.get('window'), a, b, min(yb, y0 - 0.1), yc + 0.1,
                           G.windows_for_edge(a, b, y0, yc), t=0.2, off=-0.1)
 
     # ---------------- doors (plan gaps) ----------------
