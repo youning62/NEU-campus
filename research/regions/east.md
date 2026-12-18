@@ -21,7 +21,7 @@ Status legend: `brief` = brief written, `queued` = sent to main, `running`, `rev
 | 1 | `symphony-hall` | building | `src/world/b/east/symphony-hall.js` | w29560864, w181035612 | BOS-383I7-LINV0-9U4AI | DONE (accepted r2; 12 draws/14.5k) | research/buildings/symphony-hall/compare-{massave,huntington,corner,rear,cohen,aerial}.png |
 | 2 | `horticulture-hall` | building | `src/world/b/east/horticulture-hall.js` | w29741813 | BOS-WIQUB-J1Y16-WB7W2 | DONE (accepted r2; 10 draws/25.5k) | research/buildings/horticulture-hall/compare-{massave,huntington,nw,aerial}.png |
 | 3 | `nec-jordan-hall` | building | `src/world/b/east/nec-jordan-hall.js` | w29551776 | BOS-B8RS9-8GY8J-DONID | DONE (accepted r2; 8 draws/23.5k) | research/buildings/nec-jordan-hall/compare-{huntington,gainsborough,corner-huntington-gainsborough,aerial}.png |
-| 4 | `nec-gainsborough-33` | building | `src/world/b/east/nec-gainsborough-33.js` | w29617064 |  | running | |
+| 4 | `nec-gainsborough-33` | building | `src/world/b/east/nec-gainsborough-33.js` | w29617064 |  | DONE | |
 | 5 | `nec-slpc` | building | `src/world/b/east/nec-slpc.js` | w818553218, w29870891 | BOS-8UAMS-10E6L-50H7T, BOS-GIZC8-X4G7X-Q151C | brief | |
 | 6 | `huntington-avenue-theatre` | building | `src/world/b/east/huntington-avenue-theatre.js` | w181035324, w181035325 | BOS-9RAC9-G86RH-OPXNE | DONE | |
 | 7 | `huntington-270-280` | building | `src/world/b/east/huntington-270-280.js` | w29650810 | BOS-IDM03-DZM1P-74XMW, BOS-V8FPV-7UK12-DFA55 | DONE | |
@@ -125,3 +125,6 @@ gainsborough-garage, matthews-arena-site, st-botolph-east-row, albemarle-blackwo
 - 271/Cohen seam DECIDED: fix huntington-263-289-north (raise the Huntington-front parapet to 9.4 m + Cohen cream band 7.75–9.4 at the NE end; roof deck stays 8.5 m per BPDA). Sent to main to launch.
 - symphony-plaza-east r2 (Blender GLB 1.53 MB): fix (wing too dark in GLB, possible sRGB issue flagged to main; pediment relief; add w181035479 to SPE replaces — removed from station-headhouses brief).
 - huntington-270-280 r1 ACCEPTED (Blender GLB 1.1 MB, 10/13.6k). Storefronts (Chase, Fenway Realty, property office) modelled in-building. NEC33 agent asked to check the legacy red-brick box at the alley.
+- nec-gainsborough-33 r2 ACCEPTED (Blender, 6/2.3k, 399 KB). Red box at alley = 270-280 rear, no action.
+- 2026-12-18 GLB darkening = colour space, fixed in main's loader (glb.js restore()). SPE r2 fix amended (no colour retune; revert any compensation). Briefs: keep material names, no compensation.
+- hastings-hall r1 (Blender, 11 meshes/18.5k, 0.43 MB): fix (z-fighting shards at St Botolph base, re-pose St Botolph compare, 320 entrance surround/transom/rails; colour after colour-space revert). Front continuity with YMCA excellent; entrance at u 69.7 accepted.

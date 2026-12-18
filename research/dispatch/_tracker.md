@@ -145,7 +145,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - streetscape lead: a2db5f8de06dab8e8
 | shillman-hall | westvillage | a932872040a5689ec | ACCEPTED (Blender; glass+brick tweak done) |
 | huntington-270-280 | east | a409ad02144809205 | ACCEPTED (Blender) |
-| columbus-cunard-rowhouses | columbus | a7687fea1707a753a | REVIEW (columbus; 41-37 height call) |
+| columbus-cunard-rowhouses | columbus | a7687fea1707a753a | ACCEPTED (Blender r1) |
 | ryder-hall | westvillage | abae4051ba76f8a41 | ACCEPTED (Blender; mat follow-up: pyramid glass, brick recheck) |
 | wit-ceis | fenway | aed5f2fdfbf5ac799 | running |
 - TOOL: compare-aerial game half often rotated/scaled vs ortho (319, 313-315). Curry agent got it right by shooting top-down over aerial.py rect and resizing — fix compare tool or document in SKILL.md.

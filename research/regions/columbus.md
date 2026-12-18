@@ -36,7 +36,7 @@ Status legend: `brief` = brief written, `queued` = sent to main, `running`, `rev
 ## Tier 2 — non-NEU / NEU-rowhouse blocks and shop blocks
 | slug | kind | contents | status |
 |---|---|---|---|
-| columbus-cunard-rowhouses | building module | NEU rowhouse dorms Columbus 764–778, Cunard 31–41, 10 Coventry (11 ids) | brief |
+| columbus-cunard-rowhouses | building module | NEU rowhouse dorms Columbus 764–778, Cunard 31–41, 10 Coventry (11 ids) | accepted r1 (6 calls, 44.6k tris) |
 | tremont-985-995 | building module | Tremont 985–999 + Columbus 748–752 | brief |
 | st-cyprians-church | building module — running | St. Cyprian's Church, Empire Insurance 1065 Tremont, 22/24 St Cyprians Pl | brief |
 | roxse-homes | building module | Roxse Homes w29626021 + w29558322 | brief |
@@ -93,3 +93,4 @@ capacity allows.
 - davenport-a → fix (bow as brick w/ buff bands + white windows; buff cast-stone base on Columbus face; recount floors on f2).
 - 2026-12-18: Blender switch — queued briefs (tremont-971-981, tremont-east-980-1012 [assets/*/shopblocks/], tremont-985-995, roxse-homes) regenerated with the Blender workflow section.
 - 2026-12-18: renaissance-park r1 ACCEPTED (Blender GLB, 9 calls, 13.9k tris). Polish (material only, no re-review): brick to salmon ~#b07262, SW ground floor glazing fine. Freestanding red NEU sign → streetscape/POI owner.
+- 2026-12-18: columbus-cunard-rowhouses r1 ACCEPTED (Blender GLB, 6 calls, 44.6k tris). Height decision: 41–37 Cunard stay at BPDA 11.6–11.8 m (4 storeys, photos agree); the 17–17.5 m note applied to 35–31 (16.7 m OK). Lead's earlier note was over-broad.

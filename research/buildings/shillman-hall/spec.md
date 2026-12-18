@@ -12,7 +12,7 @@ wings about 17.5 m with sunken mech wells at 14 m, two towers at 20.5 m. Geometr
 - Aerial: `aerial.jpg` (BPDA ortho with OSM and BPDA overlays), `aerial_esri.jpg` (roof equipment; reference only), `bpda.png`.
 
 ## Colours (sampled from sunlit frames)
-brick #8a4a3e (r01 #74453f, 03 #886965) · precast #d2d3cf (attic #d1d4d3) · glass #3f6f90 (r01 #417aa2, 03 #46748e) ·
+brick #7d3a2c target as rendered (lead review; r01 #74453f, 03 #886965) · precast #d2d3cf (attic #d1d4d3) · glass #34506a base, roughness 0.1, metallic 0.25 (lead review; renders ~#3f5f7c) ·
 white frames #e6e9e8 · bronze seal #8a6f5c · letters #3b3530 (serif caps).
 
 ## Facades

@@ -23,7 +23,7 @@ Dispatch: main lead spawns agents from briefs (one at a time per region); north 
 | 10 | `309-311-huntington` | building | 309A–311 Huntington Ave | 亨廷顿大道309-311号 | w181033006 | BOS-0E3V2-DPLAX-2TIH0 | ACCEPTED (r1, 7 calls / 9.0k tris) |
 | 11 | `303-307-huntington` | building | 303–307 Huntington Ave | 亨廷顿大道303-307号 | w88160452 | BOS-0E3V2-DPLAX-2TIH0 | ACCEPTED (r1, 7 calls / 11.6k tris) |
 | 12 | `huntington-gainsborough-corner` | building | Huntington Ave / Gainsborough St corner block | 亨廷顿大道与盖恩斯伯勒街转角楼 | w244539337, w88160866, w244539327, w244539311, w244539333, w244539302, w244539334 | BOS-AJWK7-9H35Q-PV3CY | ACCEPTED (r1, 5 calls / 11.1k tris) |
-| 13 | `gainsborough-50-58` | building | 50–58 Gainsborough St | 盖恩斯伯勒街50-58号 | r15661298, r15661299, r15661300, r15661301 | BOS-4ETQ3-8982E-K95O3 | launch requested |
+| 13 | `gainsborough-50-58` | building | 50–58 Gainsborough St | 盖恩斯伯勒街50-58号 | r15661298, r15661299, r15661300, r15661301 | BOS-4ETQ3-8982E-K95O3 | ACCEPTED (r1 Blender, 8 calls / 8.7k tris, 1.68 MB) |
 | 14 | `levine-hall` | building | Levine Hall and Saint Stephen Street Complex | 莱文楼及圣斯蒂芬街宿舍 | w29575663 | BOS-958PW-9E0B1-ED5Y7 | brief ready |
 | 15 | `st-stephen-97-115` | building | 97–115 St. Stephen St (NEU residence halls) | 圣斯蒂芬街97-115号宿舍 | w181031025, w181031027, w181031028, w181031029 | BOS-W3JZM-QIGPB-GXZ9Z | brief ready |
 | 16 | `st-stephen-87` | building | 87 St. Stephen St | 圣斯蒂芬街87号 | w29575923 | BOS-K01YZ-3SACP-F5PSP | brief ready |
@@ -58,11 +58,12 @@ Dispatch: main lead spawns agents from briefs (one at a time per region); north 
 | 48 | `speare-stetson-quad` | site | Speare–Stetson quad & Speare Place | 斯皮尔-斯泰森庭院 | (areas/footways; hidesAreas/hidesRoads) | – | ACCEPTED (r1, 8 calls / 37.3k tris) |
 | 45 | `sb-huntington-317-331` | shop block | Huntington Ave 317–331 (north side) shops | 亨廷顿大道317-331号商铺 |  POIs: Mamacitas, Wings Over Boston (Shawarma -> sb-303-315) |  | ACCEPTED (r1, 2 calls / 3.4k tris) |
 | 46 | `sb-huntington-303-315` | shop block | Huntington Ave 303–315 (north side) shops | 亨廷顿大道303-315号商铺 |  POIs: Poke Station, Amelia's Taqueria, Boston House of Pizza, Sal's Barber Shop, Huntington Wine & Spirits, Symphony Cleaners |  | launch requested |
-| 47 | `sb-gainsborough-corner` | shop block | Huntington/Gainsborough corner & Gainsborough St 50–58 shops | 亨廷顿/盖恩斯伯勒街转角商铺 |  POIs: Symphony Market, Pavement Coffeehouse, Kang's Corner, Our House East |  | launch requested |
-
+| 47 | `sb-gainsborough-corner` | shop block | Huntington/Gainsborough corner & Gainsborough St 50–58 shops | 亨廷顿/盖恩斯伯勒街转角商铺 |  POIs: Symphony Market, Pavement Coffeehouse, Kang's Corner, Our House East |  | ACCEPTED (r1 Blender, 5 calls, 237 KB) |
 ## Review log
 - 327-huntington r2: ACCEPTED. Row standards appended to 319/313-315/309-311/303-307 briefs (cornice profile, gravel wells, shared-court ownership).
 - stetson-west r2: ACCEPTED.
+- gainsborough-50-58 r1 (Blender; 8 calls, 8.7k tris, 1.68 MB): ACCEPTED. Baked brick g58_brick (from before main's olive fix) kept. Polish: legacy lawn in the NW rear yard -> hidesAreas if inside the lot.
+- sb-gainsborough-corner r1 (Blender; 5 calls, 237 KB): ACCEPTED. Symphony Market wraps the corner, plus Pavement, Two Saints (52), realty (58), plain awning (50); Kang's Corner closed (claim kept, no sign). Re-shoot two-saints-row / realty-58 in full scene when the block is next touched.
 - 313-315-huntington r2 (6 calls, 10.1k tris): ACCEPTED. BOWS[2] dropped; court at exact OSM vertices (mouth u 8.14–12.26); 313 bow u 12.41–16.21 with flat middle into 311 (heads 16.4); 315 bow widened to u 0.35–7.75; shop strip unchanged. f0/f4 match.
 - speare-stetson-quad r1 (8 calls, 37.3k tris): ACCEPTED. Compass rose paved over by 2026, so plain asphalt (no inlay). Drive joins stetson-east exactly. E wall moved 1–2 m to clear the Speare stair. Routed to streetscape: trim the legacy ground brick wedge at (-89.3,-110.5) and add yellow hatch markings at the Speare Place mouth.
 - huntington-gainsborough-corner r1 (5 calls, 11.1k tris): ACCEPTED. One Victorian Gothic block, turret at the W end, 3 gable pavilions plus dormers; eave 13.5 / ridge 17.3 from photos (blend aligns; BPDA ~15 is mid-mansard). Tenant coordinates in spec.md go to sb-gainsborough-corner / sb-303-315.

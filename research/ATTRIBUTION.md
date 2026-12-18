@@ -2573,3 +2573,37 @@ Research references only (nothing embedded in the game):
 - wit-beatty: Wikimedia Commons "File:Wentworth Institute's Quad.jpg" by Martina10, CC BY-SA 4.0 — reference (context)
 - wit-beatty: Wikimedia Commons "File:Wentworth's Douglas D. Schumann Library & Learning Commons.jpg" by Martina10, CC BY-SA 4.0 — reference (interior/fenestration)
 - wit-beatty: BPDA 3D Smart Model BOS-UP94R-DJUUZ-PMGUP (PDDL) — massing, heights, rooftop units
+- symphony-plaza-west-shops: Mapillary images 1128758986469705, 1823808235411123, 2330406781131664, 4591029281144564, 1277924330272654, 2229929877216046, 836803161383188, 1087204962185299, 357574043446952, 2220318688867593 (CC-BY-SA 4.0, Mapillary contributors) used as storefront references (reference only, nothing embedded). Fresha listing for Ruby Nails, 333 Massachusetts Ave (https://www.fresha.com/hu/lvp/ruby-nails-massachusetts-avenue-boston-xZv7qY) checked only to confirm the shop is open (no content used).
+
+## streetscape/bus-stops
+- MBTA V3 API (https://api-v3.mbta.com, stops route_type 3), MassDOT/MBTA developer data: stop positions, names, routes -> src/world/streetscape/bus-stops/stops.js.
+- BPDA 2023 orthophoto (PDDL): shelter presence and roof positions (pos) at Huntington @ Opera Pl, Huntington @ Ruggles, Ruggles @ Parker, Mass Ave Station.
+- Mapillary panoramas, CC-BY-SA 4.0, Mapillary contributors (shelter/pole decision per stop, compares in research/streets/bus-stops/): 1733165185487518 (Huntington @ Opera Pl, also research/streets/mapillary/station-sw_1733165185487518.jpg), 1037457226049754, 1048683178186213, 1067507426296960, 1112192724908276, 1113449541532901, 1119318507403264, 1134619732877237, 1142300814913366, 1170521481993535, 1178462004609884, 1359673692847169, 1428401315939929, 1498576282142147, 1554962029808947, 1616601276460815, 1620009346560288, 1631836767910992, 1646056580581764, 1690683052844726, 1722905766045663, 1795005061547626, 1814432313012251, 1818044442675953, 1843259006957365, 1899500158085066, 1936256100695819, 2097779997516412, 2158898968349095, 2329450041176769, 2442309959510364, 2528890644239939, 2541799712971413, 2571443266666639, 287152406294018, 29327937170151798, 30177828445218652, 485842812462819, 946030922830501.
+- gainsborough-50-58: BPDA 3D Smart Model BOS-4ETQ3-8982E-K95O3 (PDDL, public domain) for heights, the St. Stephen annex and the rear additions; BPDA 2023 orthophoto (PDDL) for the aerial compare. Mapillary images relied on (CC-BY-SA 4.0, Mapillary contributors): 1179772841397395, 1653779189817698, 951016305441905, 314631596704801, 581708492744598, 141200047991745, 1117342202102619, 137952241642549, 1184301172010461, 753921148505240, 2208856716398641. Esri World Imagery viewed as reference only, not embedded.
+
+## streetscape/greenline-track
+- Mapillary image 1733165185487518 — https://www.mapillary.com/app/?pKey=1733165185487518 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Mapillary image 1153052457275908 — https://www.mapillary.com/app/?pKey=1153052457275908 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Mapillary image 1529475639240601 — https://www.mapillary.com/app/?pKey=1529475639240601 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Mapillary image 1821012959350763 — https://www.mapillary.com/app/?pKey=1821012959350763 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Mapillary image 1123071553670904 — https://www.mapillary.com/app/?pKey=1123071553670904 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Mapillary image 1619607619391454 — https://www.mapillary.com/app/?pKey=1619607619391454 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Mapillary image 1677715117216519 — https://www.mapillary.com/app/?pKey=1677715117216519 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Mapillary image 960681646921516 — https://www.mapillary.com/app/?pKey=960681646921516 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Mapillary image 1461597746119431 — https://www.mapillary.com/app/?pKey=1461597746119431 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Mapillary image 2237406173819613 — https://www.mapillary.com/app/?pKey=2237406173819613 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Mapillary image 1148160517943398 — https://www.mapillary.com/app/?pKey=1148160517943398 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Mapillary image 1648044580144384 — https://www.mapillary.com/app/?pKey=1648044580144384 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Mapillary image 2177502339639801 — https://www.mapillary.com/app/?pKey=2177502339639801 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Mapillary image 1884863489181253 — https://www.mapillary.com/app/?pKey=1884863489181253 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Mapillary image 1671954577999830 — https://www.mapillary.com/app/?pKey=1671954577999830 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Wikimedia Commons "File:Northeastern University MBTA Railway.jpg" (CarpenterNorth, 2021, CC BY-SA 4.0) — SW Corridor cut at the ISEC bridge (compare only)
+- BPDA 2023 orthophoto (PDDL) — platform / reservation / trench measurements; Esri World Imagery — reference only, not embedded
+- lake-hall: BPDA 3D models BOS-ZXZ8N-35VYJ-S0ZB8 / BOS-Y4TEM-ARX42-108SE and BPDA 2023 orthophoto (PDDL) — massing, roof levels, roof items; Esri World Imagery — roof reference only, not embedded. No Mapillary pixels embedded in textures (all procedural).
+
+## streetscape/fences-railings
+- Mapillary images (CC-BY-SA 4.0, Mapillary contributors), https://www.mapillary.com/app/?pKey=<id>: 1148047130948716 (Forsyth St W picket), 1474168741310588, 1121575260670286, 1162201366499222, 964405886524202 (Huntington/Forsyth mural hoarding and scrim), 1765509124536320, 1829640494908544, 2997993517827880, 1131334793013930, 1923704122338712, 1153156297574006 (St Stephen St front-yard fences, lot fences), 1175716224988540, 1459557158943061, 3713516372217494 (Huntington underpass parapets), 1661990822088407 (Carter Playground fence, Columbus Ave), 1497062898994845 (Columbus Ave construction fence). Reference only; no image is embedded.
+- BPDA 2023 ortho (PDDL) for fence-line checks; OSM barriers (ODbL) via src/data/osm.json.
+
+## shopblocks/sb-huntington-303-315
+- Mapillary images (CC-BY-SA 4.0, Mapillary contributors), https://www.mapillary.com/app/?pKey=<id>: 1889999915507669 (Boston Shawarma), 1775504313540828, 2646988972431086 (Poké Station), 1496008085735245 (Boston Vape & Smoke), 1872161410635178, 1671881564731355 (Amelia's Cluck & Smash), 1583391730258030, 1685744503185508, 1419854493673500 (sprout / gyro·scope, PIZZA doorway), 1110117195342532 (Sal's Barber Shop), 1490961959845312, 2208182953435838, 1736575904707384, 984148434769728 (Huntington Wine & Spirits #301, A4 panini awning), 2052587165306494 (303-307 frontal). Reference only; no photo pixels are embedded. All sign art is code-drawn (atlas) or modelled in Blender.
