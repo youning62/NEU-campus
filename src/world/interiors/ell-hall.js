@@ -39,17 +39,22 @@ registerInterior({
   async build(ctx, group) {
     await loadInteriorGLB(ctx, group, b64);
     // Interior "fill light" without scene lights (a PointLight/AmbientLight would cost every material in the scene):
-    // non-emissive surfaces (metals at half strength) get a warm self-light (~3000-3500 K, matching the downlights) that is faint by day
-    // (offsets the cool sky-only lighting, materials-notes request 1) and carries the interior at night.
+    // non-emissive surfaces (metals at half strength) get a self-light whose tint runs from warm by day (offsets the cool
+    // sky-only light inside the shell: lobby floor R/G 1.15 vs photo003 1.12) to near-neutral warm white at night.
+    // Values from the materials specialist's r2 tests (research/interiors/ell-hall/materials-notes.md, R2-1).
     const fill = [];
     group.traverse((o) => {
       if (!o.isMesh || !o.material) return;
       const m = o.material;
       if (!m.emissive || m.emissive.getHex() !== 0) return;
-      // metals (brass, bronze) reflect the dark night sky env: give them a weaker share so they don't go black
-      m.emissive.copy(m.color).multiply(new THREE.Color(1.0, 0.86, 0.68)).multiplyScalar(m.metalness > 0.5 ? 0.5 : 1);
+      m.userData.fc = m.color.clone().multiplyScalar(m.metalness > 0.5 ? 0.5 : 1);
       fill.push(m);
     });
-    ctx.time?.onChange?.((t) => { for (const m of fill) m.emissiveIntensity = 0.06 + 0.22 * (t.night || 0); });
+    const dayTint = new THREE.Color(1, 0.55, 0.25), nightTint = new THREE.Color(1, 0.95, 1.0), tint = new THREE.Color();
+    ctx.time?.onChange?.((t) => {
+      const n = t.night || 0;
+      tint.copy(dayTint).lerp(nightTint, n);
+      for (const m of fill) { m.emissive.copy(m.userData.fc).multiply(tint); m.emissiveIntensity = 0.20 + 0.34 * n; }
+    });
   },
 });

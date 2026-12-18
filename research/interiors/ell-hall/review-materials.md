@@ -34,3 +34,14 @@ Addendum (17:55, after lane A removed the exterior vestibule; shots WITH the ext
 6. **Carpet too dark** (foyer request 3): `carpet` renders #2a0f12 and the foyer floor reads as a hole. Lighten it to ≈ #7a3038
    (still inferred) and verify the rendered crop in the foyer `south` shot (with the exterior).
 7. FYI (no change): the red object seen through the middle door glass in photo003 is not a legible EXIT sign. Signs stay green.
+
+---
+## r2 review (lead): **ACCEPT**
+I applied R2-1 in `src/world/interiors/ell-hall.js` (day tint (1, .55, .25) → night (1, .95, 1.0), intensity 0.20 + 0.34·night,
+metals at half strength). I rebuilt and re-shot WITH the exterior (`.agent/ell-hall-lead/int/m_*.png`). My crops reproduce your table:
+lobby floor #92815d (R/G 1.13) at hours 14, #756237 at hours 22; foyer carpet #480e18 against a wall at #81614c (luminance 26 %:
+it no longer reads as a hole, and it passes the foyer check).
+1. LIGHT_COMP off: OK. 2. Brass kick plates ≥ #9a7330: OK (#b9823d). 3. EXIT signs saturated green (#40bb74 by day / #2ab268 at night): OK.
+4/5. Floor hue R/G ≥ 1.1 with the exterior, warm honey-brown at night (not flat orange): OK. 6. Carpet lightened: OK.
+Extra bronze change (metal 0.5): accepted. 15 materials, emissive only on downlight/sign_exit, GLB 734 KiB.
+Known and accepted: plain colours without veining or spot-lit scallops; the game is darker overall than the graded NGN photo.
