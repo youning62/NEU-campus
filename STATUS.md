@@ -11,4 +11,4 @@ PUSHED_BY: lane A (main Claude Code session)
 Resuming all region agents after weekly limit reset (04:00 UTC 2026-12-18).
 
 ## Lane B
-Done: (1) Snell Library + door mechanic; (2) Curry Student Center; (3) ISEC atrium; (4) EXP atrium; (5) Ell Hall lobby; (6) Ruggles station concourse (fare gates, ticket machines, MBTA signage, Dunkin'). Next: (7) Cabot/Matthews & Marino interiors.
+Done: (1) Snell Library + door mechanic; (2) Curry; (3) ISEC; (4) EXP; (5) Ell Hall; (6) Ruggles; (7) Cabot & Marino interiors. Next: (8) Visitor experience UI (info plaques, guided tour, mobile controls, perf HUD).
