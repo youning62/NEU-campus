@@ -5,9 +5,10 @@
 2. **Curry Student Center (`curry-student-center`)** — Ground-floor interior
 3. **ISEC Atrium (`isec`)** — 6-story atrium interior
 4. **EXP Atrium (`exp`)** — Multi-story atrium interior
-   - `src/world/interiors/exp.js`
-   - Features 14 m oak-slat skylight atrium, walkable timber forum/social stairs to 2F mezzanine (`y = 5.0`), Robotics & Makerspace glass showcase bay, EXP Café & Lounge, and 3 entrances (Columbus Ave, ISEC Plaza, Busway).
+5. **Ell Hall Lobby (`ell-hall`)** — 1947 limestone & mahogany lobby interior
+   - `src/world/interiors/ell-hall.js`
+   - Features Krentzman Quad bronze-door entrance (`y = 1.75`), Blackman Auditorium grand entrance & plaque, Registrar/Info counter, mahogany wainscoting, benches, and columns.
    - Verified `node tools/build.mjs` succeeds cleanly.
 
 ## Next step
-- Build (5) Ell Hall lobby interior (`src/world/interiors/ell-hall.js`).
+- Build (6) Ruggles station concourse interior (`src/world/interiors/ruggles-station.js`).
