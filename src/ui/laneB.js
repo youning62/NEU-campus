@@ -3,6 +3,10 @@
 import * as THREE from 'three';
 import { INTERIORS } from '../world/interiors/registry.js';
 import { initDoors } from './doors.js';
+import { initPlaques } from './plaques.js';
+import { initTour } from './tour.js';
+import { initMobileControls } from './mobile.js';
+import { initPerfBudget } from './perf.js';
 
 // Register building interiors (in LANES.md priority order)
 import '../world/interiors/snell-library.js';
@@ -47,9 +51,13 @@ export async function initLaneB(ctx, player, hud) {
     }
   });
 
-  // Door / Enter mechanic
+  // Door / Enter mechanic & Visitor Experience UI
   const doors = initDoors(ctx, player, hud);
   ctx.laneB.doors = doors;
+  initPlaques(ctx, player);
+  ctx.laneB.tour = initTour(ctx, player, hud);
+  initMobileControls(ctx, player);
+  initPerfBudget(ctx);
 
   // Optional URL param ?interior=<id> for direct testing / screenshots
   const q = new URLSearchParams(location.search);
