@@ -203,3 +203,5 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | cullinane-hall | core | adeeaec49509446b4 | running |
 | levine-hall | north | a83e2fcb4dbc84360 | running |
 - gardner-museum: Y slightly stronger; projecting white porch at north entrance; banner to current purple/yellow art; better Evans Way pose.
+| ward-st-headworks | fenway | a22282368e4ecbb4e | running |
+| tremont-971-981 | columbus | ab54bf5f4599fd199 | ACCEPTED (12 calls, 25.9k) |

@@ -51,5 +51,5 @@ export async function build(ctx) {
     ctx.labels.add({ kind: 'shop', name, zh, x, z, radius: 6, teleport: { x: px, z: pz, yaw: yawTo(px, pz, qx, qz) } });
   };
   shop('Subway', '赛百味', 4.2);
-  shop('Quick Pick Liquors & Convenience', '快选酒类便利店', 40.0);
+  shop('Liquors & Convenience', '酒类便利店', 40.0); // sign reads LIQUORS / CONVENIENCE; brand unverified
 }
