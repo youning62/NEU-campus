@@ -1,6 +1,6 @@
 // Green Line E surface: track network, reservation (median), rails/ties, catenary, tunnel portal ramp.
 import * as THREE from 'three';
-import { Path, resample, offsetPts, sweep, strip, worldUVs, beam, box, cyl, yawOf } from './common.js';
+import { Path, resample, simplify, offsetPts, sweep, strip, worldUVs, beam, box, cyl, yawOf } from './common.js';
 
 export const RT = 0.2;        // reservation top
 export const RAIL = 0.40;     // nominal top of rail
@@ -182,7 +182,7 @@ export function buildTracks(G, net) {
       }
     }
     // ------------- rails + textured sleeper bed following dips / ramp (sleepers are painted: was 120k tris of boxes)
-    const p4 = resample(r.p, 4);
+    const p4 = simplify(resample(r.p, 2), net.railY);
     const yFn = (s, i) => net.railY(p4[i][0], p4[i][1]) - RAIL;
     for (const side of [-0.7175, 0.7175]) {
       B.add('rail', sweep(p4, [[side + 0.04, RAIL - 0.13], [side + 0.04, RAIL], [side - 0.035, RAIL], [side - 0.035, RAIL - 0.13]], { yFn }));

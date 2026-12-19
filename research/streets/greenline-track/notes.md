@@ -62,3 +62,9 @@ Owned: `src/world/greenline.js`, `src/world/greenline/**`; props `assets/blender
 
 ### Round 2 — Longwood check (2026-12-19)
 - Aerial (aerial-longwood.png): the side platforms are staggered, inbound east/south and outbound west/north, with tactile edges and the 1.05 m parapet plus a low rail. The ground and buildings modules stop short of here (grass only, no Huntington roadway), so the street-level compare-longwood.png can't match the reference beyond the reservation itself.
+
+### Round 2 follow-ups (2026-12-19)
+- The verge is trimmed to the curb: EDGE_V = EDGE = 2.65, so there is no overlap onto the asphalt. The ragged inner edge stays at 1.45–1.8 m and the extra kerb face is dropped.
+- New 'parapet' zone for x <= -760 (Longwood approach): a 1.05 m concrete parapet with a 0.3 m black rail on top, plus a collider. It replaces the verge and pickets there (678 m). Refs 1810521006736308, 1681086527379167. The user decided Longwood will not be extended, so only the reservation matters there.
+- Perf: trains pack their live cars into the first instances, with count = live cars and cars beyond 450 m dropped. Rails, trackbed and ballast vertices are simplified (collinear points dropped, 1.2 cm tolerance in xz and y, max 24 m segment).
+  - probe.mjs at the station pose: greenline 30 main calls, 134.5k tris (before these changes: 30 / 173k).

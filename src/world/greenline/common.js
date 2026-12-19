@@ -78,6 +78,31 @@ export function resample(pts, step) {
   return out;
 }
 
+/** drop collinear vertices (greedy chord test in xz, plus height via yOf) -> long straight rails cost few triangles */
+export function simplify(pts, yOf = null, tol = 0.012, maxLen = 24) {
+  const ys = yOf ? pts.map((p) => yOf(p[0], p[1])) : null;
+  const out = [pts[0]];
+  let i = 0;
+  while (i < pts.length - 1) {
+    let j = i + 1;
+    for (let k = i + 2; k < pts.length; k++) {
+      const [ax, az] = pts[i], [bx, bz] = pts[k], dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz);
+      if (L > maxLen) break;
+      let ok = true;
+      for (let m = i + 1; m < k && ok; m++) {
+        const t = ((pts[m][0] - ax) * dx + (pts[m][1] - az) * dz) / (L * L);
+        if (Math.abs((pts[m][0] - ax) * dz - (pts[m][1] - az) * dx) / L > tol) ok = false;
+        else if (ys && Math.abs(ys[i] + (ys[k] - ys[i]) * t - ys[m]) > tol) ok = false;
+      }
+      if (!ok) break;
+      j = k;
+    }
+    out.push(pts[j]);
+    i = j;
+  }
+  return out;
+}
+
 /** per-vertex mitered left normals */
 function normals(pts) {
   const n = pts.length, out = [];
@@ -188,7 +213,6 @@ export class Batch {
   /** remap: {key: [targetKey, hexColour]} -> plain-colour keys are vertex-coloured into one shared material (fewer draws) */
   add(key, g) {
     if (!g) return;
-    if (Batch.src) { const n = g.index ? g.index.count / 3 : g.attributes.position.count / 3; Batch.src[key] = (Batch.src[key] || 0) + n; }
     const rm = this.remap && this.remap[key];
     if (rm) { if (rm[1] != null) g = colored(g, rm[1]); key = rm[0]; }
     let a = this.groups.get(key); if (!a) this.groups.set(key, (a = [])); a.push(g); }
