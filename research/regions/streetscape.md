@@ -202,3 +202,25 @@ Mismatches:
      pedestal posts where the game has masts), then re-shoot those three compares.
   - Deferred: phase animation (should sync with life's traffic signals later, not standalone).
   - _common addendum (3) corrected: armYaw is in radians (game yaw), armYawDeg is degrees, plus arms[] and armY.
+- 2026-12-19 scope lens (user via main): fine detail only on the NEU main campus (Snell / main gate / Curry loop, the
+  quads, West Village). Everywhere else must be cheap. Open items re-triaged below.
+- 2026-12-19 greenery r2 → **FIX (two items)** (LiDAR sizing for 4,922 trees, 9 Blender species, near/LOD1/impostor
+  bands, 672 private/park + 27 reservation trees, Forsyth bed, St Stephen hedges; 9–15 calls / 92–194k).
+  - Street compares are good: Gainsborough, and the Columbus spruces now read as spruces.
+  1. Campus trees are missing. Centennial Common has ~10 trees vs ~30+ in the ortho, with the W/S beds bare.
+     Krentzman has almost none vs 6–8 mature crowns. Cause: greenery skips ctx.siteKeepOut, and the site modules don't
+     plant trees.
+     - Proposal: a keep-out polygon may carry `poly.trees = 'greenery'` (opt-in by the site owner). Inside opted-in
+       polygons greenery places its LiDAR crowns ≥ 4 m, with the trunk clear of buildings, paths and site props.
+     - Site-core / campusSouth / westvillage leads opt in, or plant trees themselves. Main to decide and relay.
+  2. Cheaper off campus. Outside the campus box: near band ≤ 30 m, LOD1 ≤ 80 m, then impostor (on campus keep
+     55/150). Report calls/tris at the station pose and at one off-campus pose.
+- Re-triage with the scope lens:
+  - roads-markings, keep: Forsyth cross-section, Columbus/Ruggles crosswalks, ISEC-front green paint, turn arrows and
+    sharrows on the campus stretch only (Huntington Gainsborough–Forsyth, Forsyth, Columbus by ISEC), Snell service
+    drive asphalt, Bluebikes dock trim, BUS STOP lettering on campus stops.
+  - roads-markings, drop: MFA side street, Engine 37 shot, St Stephen yard surface, Ruggles@Parker / Forsyth Way
+    concrete.
+  - lamps-furniture: keep all 3 items (cheap, data-driven) and add item 4: move the blue-light pole off the
+    Cullinane St Botolph door (x≈215) 3–4 m along the curb (core-lead report; see
+    research/buildings/cullinane-hall/game-north-day-night.png).

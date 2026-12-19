@@ -25,36 +25,36 @@ Dispatch: main lead spawns agents from briefs (one at a time per region); north 
 | 12 | `huntington-gainsborough-corner` | building | Huntington Ave / Gainsborough St corner block | 亨廷顿大道与盖恩斯伯勒街转角楼 | w244539337, w88160866, w244539327, w244539311, w244539333, w244539302, w244539334 | BOS-AJWK7-9H35Q-PV3CY | ACCEPTED (r1, 5 calls / 11.1k tris) |
 | 13 | `gainsborough-50-58` | building | 50–58 Gainsborough St | 盖恩斯伯勒街50-58号 | r15661298, r15661299, r15661300, r15661301 | BOS-4ETQ3-8982E-K95O3 | ACCEPTED (r1 Blender, 8 calls / 8.7k tris, 1.68 MB) |
 | 14 | `levine-hall` | building | Levine Hall and Saint Stephen Street Complex | 莱文楼及圣斯蒂芬街宿舍 | w29575663 | BOS-958PW-9E0B1-ED5Y7 | running |
-| 15 | `st-stephen-97-115` | building | 97–115 St. Stephen St (NEU residence halls) | 圣斯蒂芬街97-115号宿舍 | w181031025, w181031027, w181031028, w181031029 | BOS-W3JZM-QIGPB-GXZ9Z | brief ready |
-| 16 | `st-stephen-87` | building | 87 St. Stephen St | 圣斯蒂芬街87号 | w29575923 | BOS-K01YZ-3SACP-F5PSP | brief ready |
-| 17 | `light-hall` | building | Light Hall | 莱特楼 | w29558523 | BOS-ZWGE6-1QPZL-XD19J | brief ready |
+| 15 | `st-stephen-97-115` | building | 97–115 St. Stephen St (NEU residence halls) | 圣斯蒂芬街97-115号宿舍 | w181031025, w181031027, w181031028, w181031029 | BOS-W3JZM-QIGPB-GXZ9Z | deferred (NEU residence hall) |
+| 16 | `st-stephen-87` | building | 87 St. Stephen St | 圣斯蒂芬街87号 | w29575923 | BOS-K01YZ-3SACP-F5PSP | deferred (NEU residence hall) |
+| 17 | `light-hall` | building | Light Hall | 莱特楼 | w29558523 | BOS-ZWGE6-1QPZL-XD19J | deferred (NEU residence hall) |
 | 18 | `fenway-center` | building | Fenway Center (former Christian Science church) | 芬威中心 | w212126995, w212127008 | BOS-E3034-G31ML-BFHCR | ACCEPTED (r2 Blender, 12 calls / 27.3k tris, 328 KB) |
-| 19 | `st-stephen-72-88` | building | 72–88 St. Stephen St row (incl. National Braille Press) | 圣斯蒂芬街72-88号排屋（含国家盲文出版社） | r15661283, r15661284, r15661296, r15661295, r15661294, r15661293, r15661292, r15661291, r15661297 | BOS-B1NTT-DOYH9-NF3M8 | brief ready |
-| 20 | `hillel` | building | Northeastern University Hillel | 东北大学希勒尔中心 | w181032245 | (check | brief ready |
-| 21 | `catholic-center` | building | Catholic Center at Northeastern University | 东北大学天主教中心 | w181032248 | (check | brief ready |
-| 22 | `kerr-hall` | building | Kerr Hall | 克尔楼 | w29806084 | BOS-X89B6-O17G4-QO0II | brief ready |
-| 23 | `melvin-hall` | building | Melvin Hall | 梅尔文楼 | w29738400 | BOS-SEKXV-6F4VK-IJHHP | brief ready |
-| 24 | `cushing-hall` | building | Cushing Hall | 库欣楼 | w29650811 | BOS-5NMX1-61K3S-B1AUV | brief ready |
-| 25 | `cahners-hall` | building | Cahners Hall | 卡纳斯楼 | w29600467 | BOS-XMHMD-71UO1-NCSHM | brief ready |
-| 26 | `114-fenway` | building | 114 The Fenway | 芬威大道114号 | w29859816 | BOS-2D9Z8-ZJI6B-MY4LQ | brief ready |
-| 27 | `140-the-fenway` | building | 140 The Fenway | 芬威大道140号 | w29552323 | BOS-I75XH-3KY1Y-181AT | brief ready |
-| 28 | `smith-hall` | building | Smith Hall | 史密斯楼 | w29801640 | BOS-J3RN8-TFCCU-NW32R | brief ready |
-| 29 | `kennedy-hall` | building | Kennedy Hall | 肯尼迪楼 | r64929 | BOS-J3RN8-TFCCU-NW32R | brief ready |
-| 30 | `hemenway-115` | building | 115 Hemenway St | 海明威街115号 | r15666799 | BOS-J3RN8-TFCCU-NW32R | brief ready |
-| 31 | `asian-american-center` | building | Asian-American Center | 亚裔美国人中心 | w87788198 | (check | brief ready |
-| 32 | `142-148-hemenway` | building | 142–148 Hemenway | 海明威街142-148号 | w29867464 | BOS-GIYW2-XSMHS-M0ZD7 | brief ready |
-| 33 | `hemenway-141-149` | building | 141–149 Hemenway St | 海明威街141-149号 | w1373698598 | BOS-70NNW-AJHSZ-QOV7P | brief ready |
-| 34 | `153-hemenway` | building | 153 Hemenway St | 海明威街153号 | w1373698595 | BOS-7IXHZ-2DMQX-Z48YR | brief ready |
-| 35 | `loftman-hall` | building | Loftman Hall | 洛夫特曼楼 | w1373698596 | BOS-7IXHZ | brief ready |
-| 36 | `jefferson-hall` | building | Jefferson Hall | 杰斐逊楼 | w1373698597 | BOS-7IXHZ | brief ready |
-| 37 | `burton-hall` | building | Burton Hall | 伯顿楼 | w87788191 | BOS-7IXHZ | brief ready |
-| 38 | `reynolds-hall` | building | Reynolds Hall | 雷诺兹楼 | w29554351 | BOS-7IXHZ | brief ready |
-| 39 | `chandler-hall` | building | Chandler Hall | 钱德勒楼 | w87788195 | BOS-7IXHZ | brief ready |
-| 40 | `204-hemenway` | building | 204 Hemenway St | 海明威街204号 | w29621551, w29871435 | BOS-W1FL2-BITFD-7RDTM | brief ready |
+| 19 | `st-stephen-72-88` | building | 72–88 St. Stephen St row (incl. National Braille Press) | 圣斯蒂芬街72-88号排屋（含国家盲文出版社） | r15661283, r15661284, r15661296, r15661295, r15661294, r15661293, r15661292, r15661291, r15661297 | BOS-B1NTT-DOYH9-NF3M8 | simple (scope cut: non-NEU row) |
+| 20 | `hillel` | building | Northeastern University Hillel | 东北大学希勒尔中心 | w181032245 | (check | simple (scope cut: affiliated, not NEU-owned) |
+| 21 | `catholic-center` | building | Catholic Center at Northeastern University | 东北大学天主教中心 | w181032248 | (check | simple (scope cut: affiliated, not NEU-owned) |
+| 22 | `kerr-hall` | building | Kerr Hall | 克尔楼 | w29806084 | BOS-X89B6-O17G4-QO0II | deferred (NEU residence hall) |
+| 23 | `melvin-hall` | building | Melvin Hall | 梅尔文楼 | w29738400 | BOS-SEKXV-6F4VK-IJHHP | deferred (NEU residence hall) |
+| 24 | `cushing-hall` | building | Cushing Hall | 库欣楼 | w29650811 | BOS-5NMX1-61K3S-B1AUV | deferred (NEU residence hall) |
+| 25 | `cahners-hall` | building | Cahners Hall | 卡纳斯楼 | w29600467 | BOS-XMHMD-71UO1-NCSHM | deferred (NEU residence hall) |
+| 26 | `114-fenway` | building | 114 The Fenway | 芬威大道114号 | w29859816 | BOS-2D9Z8-ZJI6B-MY4LQ | simple (scope cut: non-NEU apartments) |
+| 27 | `140-the-fenway` | building | 140 The Fenway | 芬威大道140号 | w29552323 | BOS-I75XH-3KY1Y-181AT | deferred (NEU non-residential; not main campus, per main) |
+| 28 | `smith-hall` | building | Smith Hall | 史密斯楼 | w29801640 | BOS-J3RN8-TFCCU-NW32R | deferred (NEU residence hall) |
+| 29 | `kennedy-hall` | building | Kennedy Hall | 肯尼迪楼 | r64929 | BOS-J3RN8-TFCCU-NW32R | deferred (NEU residence hall) |
+| 30 | `hemenway-115` | building | 115 Hemenway St | 海明威街115号 | r15666799 | BOS-J3RN8-TFCCU-NW32R | deferred (NEU residence hall) |
+| 31 | `asian-american-center` | building | Asian-American Center | 亚裔美国人中心 | w87788198 | (check | deferred (NEU non-residential; not main campus, per main) |
+| 32 | `142-148-hemenway` | building | 142–148 Hemenway | 海明威街142-148号 | w29867464 | BOS-GIYW2-XSMHS-M0ZD7 | deferred (NEU residence hall) |
+| 33 | `hemenway-141-149` | building | 141–149 Hemenway St | 海明威街141-149号 | w1373698598 | BOS-70NNW-AJHSZ-QOV7P | simple (scope cut: non-NEU apartments) |
+| 34 | `153-hemenway` | building | 153 Hemenway St | 海明威街153号 | w1373698595 | BOS-7IXHZ-2DMQX-Z48YR | deferred (NEU residence hall) |
+| 35 | `loftman-hall` | building | Loftman Hall | 洛夫特曼楼 | w1373698596 | BOS-7IXHZ | deferred (NEU residence hall) |
+| 36 | `jefferson-hall` | building | Jefferson Hall | 杰斐逊楼 | w1373698597 | BOS-7IXHZ | deferred (residential; NEU status unverified) |
+| 37 | `burton-hall` | building | Burton Hall | 伯顿楼 | w87788191 | BOS-7IXHZ | deferred (residential; NEU status unverified) |
+| 38 | `reynolds-hall` | building | Reynolds Hall | 雷诺兹楼 | w29554351 | BOS-7IXHZ | deferred (residential; NEU status unverified) |
+| 39 | `chandler-hall` | building | Chandler Hall | 钱德勒楼 | w87788195 | BOS-7IXHZ | deferred (residential; NEU status unverified) |
+| 40 | `204-hemenway` | building | 204 Hemenway St | 海明威街204号 | w29621551, w29871435 | BOS-W1FL2-BITFD-7RDTM | simple (scope cut: non-NEU apartments) |
 | 41 | `gainsborough-88-98` | building | 88–98 Gainsborough St (south side) | 盖恩斯伯勒街88-98号 | r9668008, r9668007, w1006562656, r9668005, w1006562657, r9668003 | BOS-5VN7I-64E15-3743B | DROPPED — east (gainsborough-south-side) |
 | 42 | `hemenway-114-128` | building | 114–128 Hemenway St (east side) | 海明威街114-128号 | r9668011, r9668010, r9668012, r9668013, r9668014, r9668015, r9668009 | BOS-WPF6U-FJISE-PX4TT | DROPPED — east (symphony-rd-south / gainsborough-north-side) |
-| 43 | `fenway-80-84` | building | 80–84 The Fenway | 芬威大道80-84号 | r9668885, r9668886 | BOS-O13B8-QC8IB-JTCH8 | brief ready |
-| 44 | `fenway-60-74` | building | 60–74 The Fenway | 芬威大道60-74号 | r9668873, r9668874, r9668875, r9668876 | BOS-3K9UP-4DNTN-PHFEW | brief ready |
+| 43 | `fenway-80-84` | building | 80–84 The Fenway | 芬威大道80-84号 | r9668885, r9668886 | BOS-O13B8-QC8IB-JTCH8 | simple (scope cut: non-NEU) |
+| 44 | `fenway-60-74` | building | 60–74 The Fenway | 芬威大道60-74号 | r9668873, r9668874, r9668875, r9668876 | BOS-3K9UP-4DNTN-PHFEW | simple (scope cut: non-NEU) |
 | 48 | `speare-stetson-quad` | site | Speare–Stetson quad & Speare Place | 斯皮尔-斯泰森庭院 | (areas/footways; hidesAreas/hidesRoads) | – | ACCEPTED (r1, 8 calls / 37.3k tris) |
 | 45 | `sb-huntington-317-331` | shop block | Huntington Ave 317–331 (north side) shops | 亨廷顿大道317-331号商铺 |  POIs: Mamacitas, Wings Over Boston (Shawarma -> sb-303-315) |  | ACCEPTED (r1, 2 calls / 3.4k tris) |
 | 46 | `sb-huntington-303-315` | shop block | Huntington Ave 303–315 (north side) shops | 亨廷顿大道303-315号商铺 |  POIs: Poke Station, Amelia's Taqueria, Boston House of Pizza, Sal's Barber Shop, Huntington Wine & Spirits, Symphony Cleaners |  | ACCEPTED (r1 Blender, 8 calls / 23.8k tris, 409 KB) |
@@ -112,6 +112,9 @@ Shots: .agent/region-north/int/row-east2.png, aerial-row2.png, quad-check.png. T
 - North module counts all stay within budget: max 9 calls each; the largest is speare-stetson-quad at 37.3k tris.
 - Kit/lead fix: speare-stetson-quad overflowed its sign atlas (512x128 vs the 160 px map cell), so its info-board map was clipped. I enlarged it to new Signs(512,256), one line, and verified the warning is gone. The kit warning now prints the atlas size and the needed height.
 - Still open: the sidewalk in front of the 309–319 shop strips is very narrow, and a street tree touches the 309-311 strip roof edge (streetscape). sb-huntington-303-315 is still a WIP stub (836 tris).
+
+### 2026-12-19: Scope change (user, via main)
+Fine detail is only for NEU main-campus buildings. Non-NEU rows: no agents, existing massing stays ('simple (scope cut)'). NEU residence halls north of Huntington: 'deferred' (not launched). levine-hall: accept at reasonable fidelity, with no polish rounds. Briefs stay on disk in case scope reopens.
 
 ### 2026-12-18: Blender switch
 All north geometry now lives in assets/blender/north/<slug>.blend (shop blocks: assets/blender/shopblocks/). The _common.md

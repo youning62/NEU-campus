@@ -2888,3 +2888,6 @@ Research references only (nothing embedded in the game):
 - Mapillary image 281275587037076 (2019-12-08) — https://www.mapillary.com/app/?pKey=281275587037076 — CC-BY-SA 4.0, Mapillary contributors — ref for cullinane-hall N + E facades (distant)
 - Mapillary image 742586306424112 (2019-12-08) — CC-BY-SA 4.0, Mapillary contributors — shown in research/buildings/cullinane-hall/compare-west-wing.png (W face + S-wing door/stair)
 - BPDA 2023 orthophoto (PDDL) and BPDA 3D model BOS-QY8FY-OEYG7-6Z5PB — massing/heights and research/buildings/cullinane-hall/compare-aerial.png (cullinane-hall)
+- ward-st-headworks: Mapillary image 2001125576692122 (2019-12-23) — https://www.mapillary.com/app/?pKey=2001125576692122 — CC-BY-SA 4.0, Mapillary contributors — shown in research/buildings/ward-st-headworks/compare-sw-f4.png (SW wing, tall block, stack, duct)
+- ward-st-headworks: Mapillary images 493849868726258, 160511669329282, 467139834498630, 187834779862865 — CC-BY-SA 4.0, Mapillary contributors — references for the NW facade openings, penthouse and stack (not embedded)
+- ward-st-headworks: BPDA 3D models BOS-DSEUJ-BOR3S-TA266, BOS-GK5L4-2FDGB-HVMPW and BPDA 2023 orthophoto (PDDL) — massing, heights, footprint checks; OSM w29555018 (ODbL) footprint

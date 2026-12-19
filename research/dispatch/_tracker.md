@@ -203,7 +203,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | cullinane-hall | core | adeeaec49509446b4 | r1 delivered, lead review |
 | levine-hall | north | a83e2fcb4dbc84360 | running |
 - gardner-museum: Y slightly stronger; projecting white porch at north entrance; banner to current purple/yellow art; better Evans Way pose.
-| ward-st-headworks | fenway | a22282368e4ecbb4e | ON HOLD (core-campus focus; agent finishing) |
+| ward-st-headworks | fenway | a22282368e4ecbb4e | accepted (simple scope) |
 | tremont-971-981 | columbus | ab54bf5f4599fd199 | ACCEPTED (12 calls, 25.9k) |
 - wit-ira-allen: browner brick; horizontal channel rustication on basement; ground-floor windows slightly smaller.
 - POLISH fenway palette: wit-annex + wit-ira-allen brick → darker brown-red; annex Gothic frontispiece relief; tansey upper panels → greyer taupe #8f8274; ground lawn (not brick) around tansey.
