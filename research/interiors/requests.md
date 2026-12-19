@@ -141,12 +141,14 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
     party wall (v 57.4) to Ell's south face (v 105.45). Blackman's frame is Curry's shifted: Blackman u = Curry u - 2.3,
     Blackman v = 105.45 - Curry v. Please:
     (a) `curry-student-center.js`: hide the render and cut the collider of the north party wall for u 7.4-9.8 (world
-        (106.81, 59.42) -> (108.92, 58.29)), y 1.75-4.6;
+        (106.81, 59.42) -> (108.92, 58.29)), **y 2.575-5.4** (r3.1: the corridor runs at Ell's foyer level 2.575; the user's 2nd floor
+        f2 = 5.2 reaches it by 16 risers inside Curry; superseded value y 1.75-4.6);
     (b) `blackman-auditorium.js`: collider gaps where the corridor crosses the south edge (Blackman u 5.1-7.5 at v 48) and the north
         edge (Blackman u 5.1-7.5 at v 0), y 0-7.8 (render may stay: the interior corridor has its own walls);
     (c) `ell-hall.js` exterior: a collider gap in the south face at Ell plan u 8.5-10.9 (world (84.10, 17.06) -> (86.22, 15.93), = the Blackman north-edge gap),
         y 2.575-5.4.
-    Curry lead, 2026-12-18.
+    (d) r3.1: (b) and (c) are unchanged; the corridor is at 2.575 with a 5.4 ceiling, under the west wing roof deck (7.2).
+    Curry lead, 2026-12-18; r3.1 update 2026-12-19.
 
 19. (exp, lane A `src/world/b/columbus/exp.js`) **EXP doors are at the wrong places vs the official plan.** The BPDA PNF
     (May 2019, Appendix A Level 1, bostonplans.org getattachment 1463f4bf-…) puts the entrances at: main = in the blue-glass

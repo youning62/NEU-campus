@@ -3,6 +3,11 @@
 Read `zone-common.md` first. Owned file: `assets/blender/interiors/curry-student-center/zone_addition.py` (create it).
 Notes/questions: `addition-notes.md`. Scratch: `.agent/curry-student-center-addition/`.
 
+## r3.1 delta (2026-12-19, read FIRST; overrides r3 and everything below where they disagree)
+User answer: 1st → 2nd floor is **one full storey, two flights, 180° turn**. So the user's 2nd floor is **f2 = 5.2 (walkable)**; L2 1.75 is the Quad upper deck, a split level of the user's 1st floor. See stacking.md (r3.1) and plan.json v3.1.
+KEEP: the entire r3 delta. No change: the WA has no f2 floor (its mezzanine stays at 4.3 and is not
+connected to f2). Do not open the WA/main wall at f2 height.
+
 ## r3 delta (2026-12-18, read first; overrides the sections below where they disagree)
 Context: stacking.md. WA bottom tier = **L1 0.15**, middle tier 0.6 (unchanged), the Quad strip is now **L2 1.75** (was
 1.05), and the mezzanine stays at 4.3.

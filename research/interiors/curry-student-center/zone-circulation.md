@@ -3,6 +3,22 @@
 Read `zone-common.md` first. Owned file: `assets/blender/interiors/curry-student-center/zone_circulation.py` (create it).
 Notes/questions: `circulation-notes.md`. Scratch: `.agent/curry-student-center-circulation/`.
 
+## r3.1 delta (2026-12-19, read FIRST; overrides r3 and everything below where they disagree)
+User answer: 1st → 2nd floor is **one full storey, two flights, 180° turn**. So the user's 2nd floor is **f2 = 5.2 (walkable)**; L2 1.75 is the Quad upper deck, a split level of the user's 1st floor. See stacking.md (r3.1) and plan.json v3.1.
+KEEP: every r3 stair (pit, curved, entry, sw, s, court, lounge, WA stairs). REMOVE: the old r3 `link_steps` at
+[7.4, 9.8, 102.0, 103.5].
+ADD (all values from plan.json / `G.riser()`):
+1. **Main U-turn stair** (user: 2 flights, 180°), open, no enclosure: `u_stair_a` [26.8, 28.5, 47.0, 51.2] L1 → 2.675,
+   rises +v; landing [26.8, 30.4, 51.2, 53.0] at `u_land` 2.675; `u_stair_b` [28.7, 30.4, 47.0, 51.2] 2.675 → f2,
+   rises −v. 15 × 0.168, going 0.28 each. Steel stringers, `floor_tile`/`accent_mint`-nosed treads, glass balustrade +
+   handrails both flights, landing slab on 2 slim columns. STAIR_ per flight, WALK_ for the landing, COL_ along the
+   outer sides and the 0.2 well between flights.
+2. **`link_steps`** [7.4, 9.8, 52.6, 57.1]: f2 5.2 (v 52.6) down to 2.575 (v 57.1), rises −v, 16 × 0.164, going 0.281.
+   Same detail as the U-stair; WALK_ at 2.575 from v 57.1 to 57.5 to meet elllink. Its underside must stay ≥ 2.2 above
+   L1 (0.15).
+3. **Elevator**: add the f2 door (−u face) and the f2 bridge `room('elev_bridge_f2')` [11.64, 13.98, 13.6, 15.6] at 5.2
+   (slab, glass rails both sides, WALK_).
+
 ## r3 delta (2026-12-18, read first; overrides the sections below where they disagree)
 Context: stacking.md. L1 0.15 ↔ L2 1.75 = 1.6 m. `G.riser(sid)` gives (risers, rise, going) for every stair.
 

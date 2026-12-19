@@ -1,4 +1,13 @@
-# Curry Student Center interior: common rules for every zone specialist (r3)
+# Curry Student Center interior: common rules for every zone specialist (r3.1)
+
+> **r3.1 (2026-12-19), overrides the r3 block below.** The user says 1st → 2nd floor is **one full storey, two flights,
+> 180° turn**. Walkable floors are now: **user 1st floor = L1 0.15** (street, pit, food court, afterHOURS, Crossroads)
+> **+ L2 1.75** (Indoor Quad upper deck, a split level of the 1st floor), and **user 2nd floor = f2 5.2** (gallery round
+> the atrium, seating, closed Ballroom + 228A/B, start of the Ell link). Main stair L1 → f2: `u_stair_a/b` (2 × 15
+> risers, landing 2.675). The Ell link drops from f2 to 2.575 by `link_steps` inside Curry and runs at 2.575 to Ell.
+> f3/f4 stay visible only. Each zone brief has a **"r3.1 delta"** above its r3 delta. New levels: `u_land` 2.675,
+> `f2_ceiling` 8.6, `link_ceiling` 5.4. Owners: f2 slab/walls/closed rooms = shell; f2 furniture = quad; f2 void rail =
+> atrium; U-stair, link_steps, elevator f2 stop + bridge = circulation; link corridor = elllink.
 
 > **r3 (2026-12-18): Curry is reopened on user feedback. Read `stacking.md` first.** There are now two walkable floors.
 > - **L1 = 0.15** is the street level: every door, the Indoor Quad pit, the food court, Starbucks + afterHOURS,

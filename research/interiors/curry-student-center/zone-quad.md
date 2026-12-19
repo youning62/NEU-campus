@@ -3,6 +3,15 @@
 Read `zone-common.md` first. Owned file: `assets/blender/interiors/curry-student-center/zone_quad.py` (create it).
 Notes/questions: `quad-notes.md`. Scratch: `.agent/curry-student-center-quad/`.
 
+## r3.1 delta (2026-12-19, read FIRST; overrides r3 and everything below where they disagree)
+User answer: 1st → 2nd floor is **one full storey, two flights, 180° turn**. So the user's 2nd floor is **f2 = 5.2 (walkable)**; L2 1.75 is the Quad upper deck, a split level of the user's 1st floor. See stacking.md (r3.1) and plan.json v3.1.
+KEEP: the entire r3 delta (pit, bleachers, kiosk, deck furniture at 1.75). The deck is still walkable.
+ADD: **f2 furniture** (you own all seating): on `f2_plate` at 5.2: the north strip (u 10.0-26.0, v 41.0-56.5, keep
+u 7.0-10.2 × v 52.0-57.4 and u 26.5-30.8 × v 45.0-54.0 clear for the two stair heads) with ~10 four-tops + 2 lounge
+groups (red sofas); the south strip (v 1.0-9.8, u 1.0-28.5) with a counter rail + stools along the atrium rail and
+2-tops by the windows. Keep a 1.6 m gallery path along every rail and 1.2 m in front of the Ballroom and 228 doors.
+Same budget rules; join per material.
+
 ## r3 delta (2026-12-18, read first; overrides the sections below where they disagree)
 Context: stacking.md. The pit floor is **L1 0.15**; the upper floor is **L2 1.75**, so the pit is 1.6 m deep (was 1.05).
 

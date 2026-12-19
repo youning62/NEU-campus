@@ -70,14 +70,18 @@ LEVELS = {   # r3 stacking (research/interiors/curry-student-center/stacking.md)
     'court': (0.6, 'exterior NW court landing', 'exterior'),
     'wa_low': (0.15, 'WP bottom tier = exterior glass sill = L1', 'plan'),
     'wa_mid': (0.6, 'WP middle tier, 3 risers above the bottom tier', 'plan'),
-    'L2': (1.75, 'user 2nd floor = NEU "first floor" Indoor Quad upper floor; = Ell Hall level 2 (1.75) for the Ell link; '
-                 'QP pit stair/curved stair ~8-10 treads, bleachers 5-6 rows (photo)', 'plan'),
+    'L2': (1.75, 'Indoor Quad UPPER DECK = split level of the user 1st floor (NEU "first floor", packet: Quad "2 levels"); '
+                 'QP pit stair/curved stair ~8-10 treads, bleachers 5-6 rows (photo). NOT the user 2nd floor (that is f2)', 'plan'),
     'upper': (1.75, 'alias of L2 (r1/r2 name)', 'plan'),
     'ell_foyer': (2.575, 'Ell Hall foyer / corridor level (ell-hall plan.json)', 'verified'),
     'floor1': (4.3, 'WA mezzanine = exterior slab band top 4.3', 'exterior'),
     'ceiling': (4.8, 'flat ceilings over L1/L2 outside the atrium (Floor 2 slab 4.8-5.2)', 'provisional'),
     'wa_ceiling': (7.0, 'exterior WA upper glass top 6.8, deck 7.4', 'exterior'),
-    'f2': (5.2, 'NEU Floor 2 (Ballroom, 2nd Floor Suites 228): exterior 2nd-floor windows 5.0-7.4', 'provisional'),
+    'u_land': (2.675, 'r3.1: mid landing of the main U-turn stair L1 -> f2 (2 x 15 risers)', 'inferred'),
+    'f2': (5.2, 'USER 2nd FLOOR (walkable, r3.1) = NEU Floor 2 (Ballroom, 2nd Floor Suites 228A/B, seating, Ell link): a full storey above L1 '
+                '(user: "one full storey, two flights, 180-degree turn"); exterior 2nd-floor windows 5.0-7.4', 'exterior'),
+    'f2_ceiling': (8.6, 'ceiling of f2 outside the atrium (Floor 3 slab 8.6-9.0)', 'provisional'),
+    'link_ceiling': (5.4, 'Ell link ceiling = Ell corridor ceiling (Blackman west wing roof deck 7.2, walls 7.8)', 'inferred'),
     'f3': (9.0, 'NEU Floor 3 (McLeod 318-322, 333, 348): bottom of the exterior 2-storey strips 9.0-15.6', 'provisional'),
     'f4': (12.8, 'NEU Floor 4 (434 CSC, 4th Floor Suites): behind the strip spandrel ~12.3', 'provisional'),
     'skylight': (16.6, 'atrium skylight under the central high roof (main roof 16.7, high box 21.0)', 'provisional'),
@@ -86,11 +90,11 @@ LEVELS = {   # r3 stacking (research/interiors/curry-student-center/stacking.md)
 def build():
     plan = json.loads((HERE / 'plan.json').read_text())
     out = {
-        '_doc': ('Curry Student Center interior plan r3 (two walkable floors L1 0.15 / L2 1.75 + Ell link, see stacking.md), PLAN coordinates (u ENE along the south facade from the SW corner, v NNW), metres. '
+        '_doc': ('Curry Student Center interior plan r3.1 (walkable: user 1st floor = L1 0.15 + Quad upper deck L2 1.75; user 2nd floor = f2 5.2 + Ell link; see stacking.md), PLAN coordinates (u ENE along the south facade from the SW corner, v NNW), metres. '
                  'Traced from the official event-venue packets (see research/interiors/curry-student-center/trace.py, brief.md section 2); '
                  'regenerate with python3 -I research/interiors/curry-student-center/trace.py. Rects are [u0, u1, v0, v1]. '
                  'conf: plan (traced from QP/WP) | exterior | osm | photo | inferred (lead decision, no direct source) | provisional.'),
-        'version': 3,
+        'version': 3.1,
         'fit': {k: {'params_a_b_tx_ty': [round(p, 6) for p in PARAMS[k]], 'px_per_m': round(1 / math.hypot(*PARAMS[k][:2]), 2),
                     'rot_deg': round(math.degrees(math.atan2(PARAMS[k][1], PARAMS[k][0])), 2),
                     'residuals_m': [round(r, 2) for r in RES[k]],
@@ -151,9 +155,21 @@ def build():
              floor='floor1', src='WM 65\'x40\' loft; slab = exterior slab band 3.6-4.3 (all bump faces); open edge u -3.0 with glass balustrade (photo West_Addition_Curry.png)', conf='plan'),
         dict(id='s_vestibule', name='South vestibule (L1): S door -> Starbucks/afterHOURS door + s_steps up', rects=[[23.9, 28.83, 0.3, 1.6], [26.9, 28.83, 1.6, 4.6]],
              floor='L1', src='stacking.md section 4 (S door at sill; afterHOURS on the ground floor)', conf='inferred'),
-        dict(id='ell_link', name='Curry -> Ell Hall indoor link (Blackman west wing, Gallery hallway)', rect=[7.4, 9.8, 57.4, 105.45], floor='L2',
-             top_landing=[7.4, 9.8, 103.5, 105.45], ceiling=4.6, wall_t=0.2,
+        dict(id='ell_link', name='Curry -> Ell Hall indoor link (Blackman west wing, Gallery hallway)', rect=[7.4, 9.8, 57.1, 105.45], floor='ell_foyer',
+             head=[7.4, 9.8, 52.6, 57.1], head_note='link_steps inside Curry: f2 5.2 at v 52.6 down to 2.575 at v 57.1; f2 slab void over the head with rails; '
+             'L1 entry hall walks underneath (underside >= 2.3)', ceiling='link_ceiling', wall_t=0.2,
              src='stacking.md section 6: Ell plan.json corridor_w + Blackman packet (Gallery hallway west of the auditorium); Blackman frame = Curry frame shifted (u-2.3, 105.45-v)', conf='inferred'),
+        # ---- r3.1: user 2nd floor (f2, walkable) + the U-turn stair hall
+        dict(id='u_stair_hall', name='Main U-turn stair L1 -> f2 (open, no enclosure; void through the f2 slab)', rect=[26.8, 30.4, 47.0, 53.4],
+             floor='L1', src='user: full storey, 2 flights, 180-degree turn; position inferred (between corridor_e/food court and Crossroads)', conf='inferred'),
+        dict(id='f2_plate', name='Floor 2 walkable plate (seating, lounges, gallery around the atrium)', outline='main_outline', floor='f2',
+             voids=[[11.64, 29.08, 10.66, 38.98], [26.8, 30.4, 47.0, 53.4], [7.4, 9.8, 52.6, 57.4]], rail_on_voids=True, ceiling='f2_ceiling',
+             src='exterior 2nd-floor windows 5.0-7.4; photo neu_m041v018x (people at the upper balcony rail a full storey above the pit)', conf='inferred'),
+        dict(id='ballroom', name='CSC Ballroom (closed room, visible: double doors + glazing to the gallery)', rect=[31.0, 50.1, 8.0, 41.0], floor='f2', walkable=False,
+             src='Ballroom-CSC_Layouts (~33 x 20 m, windows on one long side = east facade, stage at one short end); position inferred (east block)', conf='inferred'),
+        dict(id='suites_228', name='2nd Floor Suites CSC 228A/B (closed, 2 doors)', rect=[0.3, 9.0, 14.0, 30.0], floor='f2', walkable=False,
+             src='2nd Floor Suites packet: "directly across from the CSC Ballroom on the 2nd floor"; position inferred (west side, across the atrium)', conf='inferred'),
+        dict(id='elev_bridge_f2', name='f2 bridge from the west gallery to the glass elevator', rect=[11.64, 13.98, 13.6, 15.6], floor='f2', conf='inferred'),
     ]
     out['rooms'] = rooms
 
@@ -195,11 +211,16 @@ def build():
              src='photo West_Addition_Curry.png (glass stair, green-lit glass treads, to the mezzanine); WM shows the stairs at its N end', conf='photo'),
         dict(id='lounge_stair', rect=[26.7, 29.5, 41.0, 43.4], rise_dir=[-1, 0], y0='L1', y1='L2', risers=10,
              src='r3: corridor_e (food court end doors, Crossroads) is at L1; stair from the north lounge (L2) down into it', conf='inferred'),
-        dict(id='link_steps', rect=[7.4, 9.8, 102.0, 103.5], rise_dir=[0, 1], y0='L2', y1='ell_foyer', risers=5,
-             src='r3 Ell link: L2 1.75 -> Ell foyer 2.575 (5 x 0.165, the Ell photo003 riser)', conf='inferred'),
+        dict(id='u_stair_a', rect=[26.8, 28.5, 47.0, 51.2], rise_dir=[0, 1], y0='L1', y1='u_land', risers=15,
+             src='r3.1 main U-turn stair, flight 1 (user: 2 flights, 180-degree turn); landing [26.8, 30.4, 51.2, 53.0] at u_land', conf='inferred'),
+        dict(id='u_stair_b', rect=[28.7, 30.4, 47.0, 51.2], rise_dir=[0, -1], y0='u_land', y1='f2', risers=15,
+             src='r3.1 main U-turn stair, flight 2, arrives on f2 at v 47.0', conf='inferred'),
+        dict(id='link_steps', rect=[7.4, 9.8, 52.6, 57.1], rise_dir=[0, -1], y0='ell_foyer', y1='f2', risers=16,
+             src='r3.1 Ell link: f2 5.2 down to the Ell foyer level 2.575 INSIDE Curry, because the Blackman west wing roof deck is at 7.2 '
+                 '(no headroom for a 5.2 corridor); game exterior is flat; in reality Curry Floor 2 ~ Ell Floor 2', conf='inferred'),
     ]
     out['elevators'] = [
-        dict(id='elev_atrium', rect=R('QP', 860, 957, 418, 478), glass=True, stops=['L1', 'L2', 'f2', 'f3', 'f4'], doors={'L1': [1, 0], 'L2': [-1, 0]},
+        dict(id='elev_atrium', rect=R('QP', 860, 957, 418, 478), glass=True, stops=['L1', 'L2', 'f2', 'f3', 'f4'], doors={'L1': [1, 0], 'L2': [-1, 0], 'f2': [-1, 0]},
              src='QP dotted (glass) box inside the kiosk block; photo neu_m041v018x glass elevator; BPDA penthouse u 12.5-17.4', conf='provisional'),
     ]
     # ---------------------------------------------------------------- furniture anchors (image px -> plan points)

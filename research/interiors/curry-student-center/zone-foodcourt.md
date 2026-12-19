@@ -3,6 +3,13 @@
 Read `zone-common.md` first. Owned file: `assets/blender/interiors/curry-student-center/zone_foodcourt.py` (create it).
 Notes/questions: `foodcourt-notes.md`. Scratch: `.agent/curry-student-center-foodcourt/`.
 
+## r3.1 delta (2026-12-19, read FIRST; overrides r3 and everything below where they disagree)
+User answer: 1st → 2nd floor is **one full storey, two flights, 180° turn**. So the user's 2nd floor is **f2 = 5.2 (walkable)**; L2 1.75 is the Quad upper deck, a split level of the user's 1st floor. See stacking.md (r3.1) and plan.json v3.1.
+KEEP: everything in the r3 delta (all at L1).
+CHANGE: keep [26.6, 30.6, 44.8, 53.6] at L1 clear: the foot of the main U-stair `u_stair_a` is at v 47.0 (u 26.8-28.5)
+and needs 1.5 m of free floor south of it, off corridor_e. Move any Crossroads/corridor signs out of that box; add one
+hanging sign "2nd Floor · Ballroom · Ell Hall ↑" over corridor_e facing the stair foot (sign_text on sign_bg).
+
 ## r3 delta (2026-12-18, read first; overrides the sections below where they disagree)
 Context: stacking.md. The whole east wing is on **L1 0.15** (street level, the user's "1st floor": eateries + dining +
 afterHOURS). It was at 1.05.

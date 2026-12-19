@@ -3,6 +3,14 @@
 Read `zone-common.md` first. Owned file: `assets/blender/interiors/curry-student-center/zone_atrium.py` (create it).
 Notes/questions: `atrium-notes.md`. Scratch: `.agent/curry-student-center-atrium/`.
 
+## r3.1 delta (2026-12-19, read FIRST; overrides r3 and everything below where they disagree)
+User answer: 1st → 2nd floor is **one full storey, two flights, 180° turn**. So the user's 2nd floor is **f2 = 5.2 (walkable)**; L2 1.75 is the Quad upper deck, a split level of the user's 1st floor. See stacking.md (r3.1) and plan.json v3.1.
+KEEP: f3/f4 balconies, columns, skylight, named upper rooms on f3/f4.
+REBUILD: **f2 is now walkable**: the f2 balcony edge round the void is a real gallery: glass balustrade 1.1 high on the
+void edge with COL_ (the player walks there), fascia 4.7-5.2 kept. Drop your f2 "rooms behind the balcony" where they
+clash with the shell's f2 plate, Ballroom and 228 walls (shell owns those); keep f3/f4 back rooms. Leave the
+f2 elevator bridge [11.64, 13.98, 13.6, 15.6] open in your rail (circulation builds the bridge).
+
 ## r3 delta (2026-12-18, read first; overrides the sections below where they disagree)
 Context: stacking.md. Balcony levels move: **f2 5.2, f3 9.0, f4 12.8** (were 4.6/8.6/12.5); skylight stays at 16.6. The
 L1/L2 ceiling is at **4.8**.

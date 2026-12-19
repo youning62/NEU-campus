@@ -1,4 +1,12 @@
-# Curry Student Center: vertical stacking study (r3, 2026-12-18)
+# Curry Student Center: vertical stacking study (r3.1, 2026-12-19; r3 2026-12-18)
+
+> **r3.1 correction (2026-12-19), supersedes r3 where they differ.** Asked directly, the user said the climb from their
+> 1st floor to their 2nd floor is **"一整层，两段楼梯，转180度的": one full storey, two flights with a 180° turn**. So the
+> user's 2nd floor is **NEU Floor 2 at 5.2**, not the Indoor Quad upper deck at 1.75. The Quad's pit (0.15) and upper
+> deck (1.75) are both part of the user's **1st floor** (NEU "first floor" = a split level, the packet's "2 levels").
+> Walkable: L1 0.15 + deck L2 1.75 (user 1st) and **f2 5.2** (user 2nd: seating, gallery around the atrium, Ell link).
+> The Ell link now leaves the f2 north strip and drops 16 risers to Ell's foyer level just inside Curry's north wall (§6). The new main
+> U-turn stair is `u_stair_a/b` (§5). §2, §3, §5, §6 and §7 below are updated.
 
 Why this file exists: r1/r2 modelled Curry as one "entrance level" (a pit at 0.0 and one upper level at 1.05), with the
 food court, Starbucks/afterHOURS, Crossroads and the Market all on that upper level. The user, who knows the building,
@@ -40,14 +48,26 @@ Frames used below:
 2. **The user's "1st floor"** is NEU's Ground floor at street level. It holds afterHOURS + Starbucks, the food court,
    dining, the Indoor Quad **pit** (the pit is dining/event seating at food-court level, E8), Crossroads + the bookstore
    (with the tunnel entrance), the canopy entry hall and the West Addition's ground floor.
-3. **The user's "2nd floor"** is NEU's "first floor": the Indoor Quad's **upper floor**. It has 140 table seats on the
-   west, south and north strips, the lounges and the kiosk. It is the level of the **Ell Hall route**: Ell's entrance
-   level (Ell "level 2") is at 1.75 in the game, so a Curry upper floor at 1.75 meets it level (E10).
-4. **The Indoor Quad's "2 levels" (pit + upper floor)** are exactly these two floors, joined by the bleachers, the pit
-   stair and the curved stair.
-5. **The user's "several floors above"** are NEU Floors 2, 3 and 4, seen through the atrium.
+3. **(r3.1) The user's 1st floor also includes the Indoor Quad's upper deck** (NEU "first floor", 1.75). The packet
+   puts the whole Quad (pit + upper floor) on one named floor (E3), and QP joins them by 8-10 treads + bleachers (E8):
+   a split level, not a storey. The deck has the 140 table seats on the west/south/north strips, the lounge and kiosk.
+4. **(r3.1) The user's 2nd floor is NEU Floor 2 at 5.2**: one full storey (5.05 m) above the street level, climbed by
+   a two-flight 180° stair (user). Evidence that fits: the exterior's "2nd-floor" windows 5.0-7.4 (E12); photo E9 shows
+   people at an upper balcony rail roughly a full storey above the pit; Floor 2 holds the Ballroom and the 2nd Floor
+   Suites "directly across from the CSC Ballroom" (E5), so it has corridors/seating between them; NEU numbers Ell's
+   entrance floor "Floor 2" too (E10), which matches the user's "2nd floor has the route to Ell Hall".
+5. **The user's "several floors above"** are NEU Floors 3 and 4 (and the WA roof terrace), seen through the atrium.
 
-**No source conflicts with the user.** The remaining open points are listed in §7.
+**Conflicts (stated, not overridden):**
+- r3 put the user's 2nd floor at the Quad deck (1.75). That was a lead inference, not a source statement; the user's
+  "full storey" rules it out. No source contradicts the user.
+- **Ell level:** in the game, Ell's Floor 2 (entrance) is at 1.75 / foyer 2.575 (terrace 1.6 above a flat ground), while
+  Curry's Floor 2 is at 5.2. Same NEU floor name, ~2.6 m apart in the game. In reality the ground very likely rises from
+  Curry's street doors toward the Krentzman Quad side (Ell's level 1 is a semi-basement, E10; QP draws no inside stairs
+  at the S/SW doors, §7-1). The game's exterior is flat, so the link absorbs the difference with 16 risers (§6).
+- **No source shows the 180° stair.** None of the packets (Ballroom-CSC_Layouts, 2nd Floor Suites, Ballroom, Indoor
+  Quad, West Addition, General Cost) draws a stair between the Quad and Floor 2. Its position is a lead decision (§5)
+  and should be confirmed by the user.
 
 **r1 errors (now corrected):**
 - The food court, Starbucks/afterHOURS, Crossroads, the Market and the back of house were put on the upper floor. They
@@ -56,18 +76,19 @@ Frames used below:
   about 1.4-2.4 m. **1.75 is chosen**: it is inside that range and level with Ell (E10).
 - Nothing linked Curry to Ell.
 
-## 3. Floor table (r3)
+## 3. Floor table (r3.1)
 
 | Floor (user / NEU) | World y | Floor-to-floor | What is on it | Walkable? |
 |---|---|---|---|---|
-| **1st / Ground ("L1")** | **0.15** (= every exterior door sill) | 1.60 to L2; 5.05 to F2 | Canopy entry hall; the S vestibule; the SW and NW court landings (the court landing is at 0.6); **Indoor Quad pit** (dining tables, 3 TVs, foot of the bleachers); **food court** (6 stalls, the Market) + seating; **Starbucks + afterHOURS** (SE, ground-floor windows); **corridor_e → Crossroads + bookstore** (tunnel entrance, not modelled); back of house (closed); West Addition bottom tier | yes |
-| WA middle tier | 0.60 | — | West Addition middle tier (3 risers above the bottom tier, WP) | yes |
-| **2nd / "First floor" ("L2")** | **1.75** | 3.45 to F2 | **Indoor Quad upper floor**: west strip (window 2-tops, 4-tops), south strip (counter rail over the pit), north lounge (red sofas, ottomans), kiosk block top with the elevator door, bleacher tops; **Ell Hall link** (through Blackman's west wing) | yes |
-| WA mezzanine | 4.30 | — | West Addition mezzanine (long tables, projection screen); reached by the green-lit glass stair | yes |
-| Ceilings | 4.80 | — | Flat ceilings over L1 and L2 outside the atrium (slab 4.8-5.2) | — |
-| 3rd / **Floor 2** | **5.20** | 3.80 | Ballroom (east side of the atrium), 2nd Floor Suites 228A/B, meeting rooms. Roof Terrace on the WA deck at 7.4 (§7-3) | no (visible) |
-| 4th / **Floor 3** | **9.00** | 3.80 | McLeod Suites 318-322, CSC 333, CSC 348 (dance), Ops desk | no (visible) |
-| 5th / **Floor 4** | **12.80** | 3.90 | CSI / 434 Scheduling, 4th Floor Suites | no (visible) |
+| **user 1st** / NEU Ground, "L1" | **0.15** (= every exterior door sill) | 5.05 to f2 | Canopy entry hall; S vestibule; SW and NW court landings (court 0.6); **Indoor Quad pit** (dining tables, TVs, foot of the bleachers); **food court** (6 stalls, the Market) + seating; **Starbucks + afterHOURS** (SE); **corridor_e → Crossroads + bookstore**; back of house (closed); WA bottom tier; foot of the **main U-turn stair** | yes |
+| WA middle tier | 0.60 | — | West Addition middle tier | yes |
+| **user 1st (upper deck)** / NEU "First floor", "L2" | **1.75** | 3.45 to f2 | Indoor Quad upper deck: west strip (2-/4-tops), south strip (counter rail over the pit), north lounge (red sofas), kiosk top with the elevator door, bleacher tops. A split level of the user's 1st floor (8-10 treads), **not** the user's 2nd floor | yes |
+| WA mezzanine | 4.30 | — | West Addition mezzanine (long tables, screen), via the glass stair | yes |
+| Ceilings | 4.80 | — | Flat ceilings over L1 and L2 outside the atrium (Floor 2 slab 4.8-5.2) | — |
+| **user 2nd** / NEU **Floor 2**, "f2" | **5.20** | 3.80 | **Walkable plate**: gallery with glass rail round the atrium void, tables/chairs and lounge seating (north strip u 5-26, south strip), corridor between the void and the Ballroom; **Ell link** leaves from the north strip (u 7.4-9.8, v 57.4); f2 bridge to the glass elevator. **Closed/visible:** CSC Ballroom (east block, ~33 × 20 m, double doors + glazing to the gallery), 2nd Floor Suites 228A/B (west side, across the atrium). Ceiling 8.6 | **yes** |
+| Roof terrace | 7.4 | — | On the WA deck (Floor 2 by name; §7-3) | no |
+| user 3rd / NEU **Floor 3** | **9.00** | 3.80 | McLeod Suites 318-322, CSC 333, CSC 348 (dance), Ops desk | no (visible) |
+| user 4th / NEU **Floor 4** | **12.80** | 3.90 | CSI / 434 Scheduling, 4th Floor Suites | no (visible) |
 | Roof / skylight | 16.6 / 16.7 | — | Skylight over the atrium void; central high box 21.0 | — |
 
 Fit to the exterior:
@@ -109,41 +130,49 @@ at 0.15, the stairs are placed inside. See §7-1.
 | `wa_tier_steps` | WA 0.15 → 0.6 | 3 × 0.15 | [-3.9, -3.3, 16.9, 40.7], +u | WP |
 | `wa_quad_s` / `wa_quad_n` | WA 0.6 → L2 | 7 × 0.164, 0.28 | [-1.7, 0.3, 11.2, 13.2] / [-1.7, 0.3, 38.6, 40.5], +u | WP (5 treads drawn) |
 | `wa_stair` | WA 0.6 → mezzanine 4.3 | 23 × 0.161 | [-2.6, -1.0, 29.0, 38.4], +v | photo |
-| **`link_steps`** (new) | Ell link L2 1.75 → Ell foyer 2.575 | 5 × 0.165, 0.30 | [7.4, 9.8, 102.0, 103.5], +v | Ell plan (5 risers = photo003 rule) |
-| `elev_atrium` | glass elevator: L1 (pit door, +u face), L2 (kiosk top, -u face), F2, F3, F4 | — | QP box [13.98, 17.0, 12.17, 16.95] | QP + photo + BPDA penthouse |
+| **`u_stair_a` + `u_stair_b`** (r3.1, main stair) | L1 0.15 → landing 2.675 → **f2 5.2** (user 1st → 2nd) | 2 flights × 15 × 0.168, 0.28; 180° turn | a [26.8, 28.5, 47.0, 51.2] +v; landing [26.8, 30.4, 51.2, 53.0]; b [28.7, 30.4, 47.0, 51.2] −v (arrives at v 47.0 on f2). Open stair, no enclosure; f2 slab void [26.8, 30.4, 47.0, 53.4] with glass rail | **user** (2 flights, 180°); position **inferred**: foot off corridor_e (food court / Crossroads end), next to `lounge_stair` |
+| **`link_steps`** (r3.1) | Ell link f2 5.2 → Ell foyer level 2.575 (descends northward, inside Curry) | 16 × 0.164, 0.281 | [7.4, 9.8, 52.6, 57.1], rises −v; f2 slab void over [7.4, 9.8, 52.6, 57.4] | inferred (game ground is flat; Blackman wing roof 7.2) |
+| `elev_atrium` | glass elevator: L1 (pit door, +u face), L2 (kiosk top, -u face), **f2 (-u face, bridge [11.64, 13.98, 13.6, 15.6])**, F3, F4 | — | QP box [13.98, 17.0, 12.17, 16.95] | QP + photo + BPDA penthouse |
 
-No escalators. The stairs to Floors 2-4 are not in any public plan (they are probably in the north and east cores), so
-they are not modelled; only the elevator serves those floors.
+No escalators. (r3.1) The user's two-flight 180° stair is `u_stair_a/b`; no public plan shows it, so its position is a
+lead decision to confirm with the user. Stairs from Floor 2 to Floors 3-4 are not modelled (not walkable); only the
+elevator serves those floors.
 
-## 6. Curry ↔ Ell indoor connection (exact)
+## 6. Curry ↔ Ell indoor connection (exact, r3.1)
 
-- **Route:** north lounge (L2 1.75) → opening in Curry's north party wall → corridor north through **Blackman's west wing**
-  (the "Gallery hallway / Ell Concourse", E10/E11) → 5 risers up → through Ell's south face into a new south leg of
-  Ell's `corridor_w` (foyer level 2.575) → Ell foyer / lobby.
+- **Route:** Curry **f2 (5.2)** north strip → `link_steps` **16 risers down** (inside Curry, along the north wall) →
+  opening in Curry's north party wall at **2.575** → corridor north through **Blackman's west wing** (the "Gallery hallway /
+  Ell Concourse", E10/E11) at 2.575 → through Ell's south face into a new south leg of Ell's `corridor_w` → Ell foyer.
+- **Why the drop is inside Curry:** Blackman's west wing has its roof deck at **7.2** (walls 7.8, parapet), so a corridor
+  at 5.2 inside it would have < 2 m headroom. The corridor therefore runs at Ell's foyer level 2.575 (ceiling 5.4).
 - **Curry plan coordinates:** clear corridor u **7.4-9.8** (2.4 m), v **57.4** (Curry north wall) → **105.45** (Ell
-  south face). In Blackman's frame that is u 5.1-7.5, v 48 → 0, the east part of the west wing, against the auditorium
-  block. Floor 1.75 up to v 102.0, then `link_steps`, then landing 2.575 from v 103.5 to v 105.45.
-- Corridor details: ceiling 4.6 (Ell corridor ceiling 5.4 at the north end); gallery walls (Gallery 360) with picture
-  lights; 2 sets of fire doors parked open.
+  south face). In Blackman's frame: u 5.1-7.5, v 48 → 0 (east part of the west wing, against the auditorium block).
+  `link_steps` [7.4, 9.8, 52.6, 57.1] (16 × 0.164, going 0.281): top at f2 5.2 (v 52.6), foot at 2.575 (v 57.1).
+  The f2 slab is cut over [7.4, 9.8, 52.6, 57.4] with glass rails on both long sides at f2. The L1 canopy entry hall
+  (0.15) passes underneath (stair underside ≥ 2.3 above L1; the canopy in-point u 6.0, v 52.0 stays clear).
+  Corridor floor **2.575** from v 57.1 to v 105.45, ceiling **5.4** (= Ell corridor ceiling, under the wing roof 7.2).
+- Gallery 360 walls with picture lights; 2 sets of fire doors parked open.
+- **Why the link drops 2.6 m:** in the game Ell's Floor 2 entrance level is 1.75 / foyer 2.575 (flat ground), while
+  Curry's Floor 2 is 5.2. In reality both are "Floor 2" and the ground rises toward Krentzman Quad; the flat game ground
+  forces the drop into the link (§2 conflicts).
 - **Exits:**
-  - Curry wall opening at u 7.4-9.8, y 1.75-4.6. World W(7.4, 57.4) = (106.81, 59.42) → W(9.8, 57.4) = (108.92, 58.29).
-  - Ell south-face opening at Curry u 7.4-9.8 = **Ell u 8.5-10.9**, Ell v 20.9, y 2.575-5.4.
+  - Curry wall opening at u 7.4-9.8, **y 2.575-5.4**. World W(7.4, 57.4) = (106.81, 59.42) → W(9.8, 57.4) = (108.92, 58.29).
+  - Ell south-face opening at Curry u 7.4-9.8 = **Ell u 8.5-10.9**, Ell v 20.9, y 2.575-5.4 (unchanged from r3).
   - The Ell plan frame is Curry's shifted by about (+1.07 u): Ell T(6.0, 20.9) = Curry (4.93, 105.46).
-- **Ell side (lane B Ell team), exact changes:**
+- **Ell side (lane B Ell team), exact changes (unchanged from r3; the link still arrives at 2.575):**
   1. New zone piece "corridor_w south leg": Ell u **8.5-10.9** × v **15.6-20.9**, floor 2.575, ceiling 5.4, the same
      finish as `corridor_w`.
   2. Open `corridor_w`'s south wall over u 8.5-10.9.
   3. An opening (no door leaf, or a pair parked open) in Ell's inner south wall at v 20.9, u 8.5-10.9, 2.4 × 2.8 m.
   4. WALK_ at 2.575 over the leg out to v 21.2, so it overlaps the Curry link's landing by 0.3 m.
   5. No change to Ell's doors or registry.
-- **Lane A (exterior), exact changes (new request #20):**
-  1. Curry north party wall: hide the render and cut the collider for u 7.4-9.8 at v 57.4, y 1.75-4.6.
-  2. Blackman: cut the collider gaps where the link crosses its south edge (Blackman u 5.1-7.5 at v 48, y 0-7.8) and its
-     north edge (Blackman u 5.1-7.5 at v 0, y 0-7.8). The corridor brings its own walls.
-  3. Ell exterior: a collider gap in the south face at Ell u 8.5-10.9 (y 2.575-5.4). Its render is hidden by the Ell
-     interior's south wall.
+- **Lane A (exterior), request #20 (r3.1 values):**
+  1. Curry north party wall: hide the render and cut the collider for u 7.4-9.8 at v 57.4, **y 2.575-5.4**.
+  2. Blackman: collider gaps where the link crosses its south edge (Blackman u 5.1-7.5 at v 48) and its north edge
+     (Blackman u 5.1-7.5 at v 0), y 0-7.8. The corridor brings its own walls (ceiling 5.4, under the wing roof 7.2).
+  3. Ell exterior: a collider gap in the south face at Ell u 8.5-10.9, y 2.575-5.4 (unchanged).
 - Engine: interiors' colliders and walkables are global, so the player walks from the Curry interior into the Ell
-  interior with no teleport. Curry's `cullRadius` must cover the link: its north end is about 48 m from the Curry block.
+  interior with no teleport. Curry's `cullRadius` 110 already covers the link (north end ≈ 79 m from the centre).
 
 ## 7. Open points (stated, not silently resolved)
 
@@ -151,9 +180,13 @@ they are not modelled; only the elevator serves those floors.
    land on the upper floor). The game's exterior is flat (all sills at 0.15), so short stairs go inside. Optional for
    lane A: raise the grade at the S and SW doors to 1.75 with outside steps. The interior would then drop `s_steps` and
    `sw_steps`.
-2. **Pit depth.** QP alone gives 1.0-1.4 m and the photo gives 1.8-2.4 m; 1.75 is chosen (Ell level). It is not measured.
+2. **Pit / Quad deck split.** QP alone gives 1.0-1.4 m and the photo gives 1.8-2.4 m; L2 1.75 is kept (1.6 m split). Not measured. (r3.1: it is no longer tied to Ell's level.)
 3. **Roof Terrace "Floor 2" on the WA deck (7.4)** vs Floor 2 at 5.2: probably a stair or door from Floor 2. Out of
    scope (not walkable).
 4. **Floor 2-4 heights** come from the exterior's window bands, which have no reference on the S and E facades. They are
    provisional and only affect visuals (balconies).
+6. **(r3.1) Position of the main U-turn stair** (`u_stair_a/b`): user-confirmed shape, inferred position (no source).
+   Ask the user which side of the atrium it is on (by the food court / Crossroads, by the canopy entry, or elsewhere).
+7. **(r3.1) Ballroom and 2nd Floor Suites positions** on f2 are inferred (Ballroom size from Ballroom-CSC_Layouts,
+   ~33 × 20 m; suites "directly across from the Ballroom").
 5. **Exterior brick on u = 0 and u = 4.8** (requests.md #10) and the opaque WA glass (#13) are unchanged.

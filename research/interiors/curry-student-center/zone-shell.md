@@ -4,6 +4,25 @@ Read `zone-common.md` first. Owned file: `assets/blender/interiors/curry-student
 exists (floor, perimeter walls with door gaps, ceiling, downlight grid at the old levels): keep what is useful, rewrite the rest.
 Notes/questions: `shell-notes.md`. Scratch: `.agent/curry-student-center-shell/`.
 
+## r3.1 delta (2026-12-19, read FIRST; overrides r3 and everything below where they disagree)
+User answer: 1st → 2nd floor is **one full storey, two flights, 180° turn**. So the user's 2nd floor is **f2 = 5.2 (walkable)**; L2 1.75 is the Quad upper deck, a split level of the user's 1st floor. See stacking.md (r3.1) and plan.json v3.1.
+KEEP: everything in the r3 delta for L1 / L2 (floors, WALK_, rails, ceiling 4.8 over L1/L2).
+REBUILD / ADD:
+1. **f2 walkable plate** `room('f2_plate')`: slab 4.8-5.2 over the main outline minus its `voids` (atrium void, U-stair
+   void [26.8, 30.4, 47.0, 53.4], link-stair void [7.4, 9.8, 52.6, 57.4]); WALK_ at 5.2 (≤ 12 m pieces, holes at the
+   voids); glass rails (1.1 high) on every void edge except where a stair arrives (u_stair_b top edge v 47.0 over
+   u 28.7-30.4; link_steps top edge v 52.6 over u 7.4-9.8). The atrium-void rail is atrium's: stop your WALK_ 0.3 inside it.
+2. **f2 perimeter**: inner wall faces + COL_ along the outline from 5.2 to the f2 ceiling 8.6 (`f2_ceiling`), window
+   openings matching the exterior "2nd-floor" windows (5.0-7.4 → glass from 5.2 to 7.4). Flat ceiling at 8.6.
+3. **Closed rooms on f2** (walls, doors, COL_; no interior needed beyond a dim lit volume behind door glass):
+   `room('ballroom')` [31.0, 50.1, 8.0, 41.0] with 2 double doors on its west wall (u 31.0, at v ~18 and ~31) and a
+   glazed clerestory to the gallery; `room('suites_228')` [0.3, 9.0, 14.0, 30.0] with 2 doors on its east wall
+   (signs "228A", "228B"). These walls are yours; the door signs are `sign_text`.
+4. **North party wall opening** u 7.4-9.8, y 2.575-5.4 at v 57.4 (for the Ell link; the link corridor is elllink's).
+5. Under `link_steps` (u 7.4-9.8, v 52.6-57.1) the L1 entry hall stays walkable; close the stair's underside only where
+   it is < 2.1 above L1 (it is not: underside ≥ 2.3) — no COL there.
+6. L1/L2 ceiling at 4.8 must be open over the U-stair and link-stair voids.
+
 ## r3 delta (2026-12-18, read first; overrides the sections below where they disagree)
 Context: stacking.md. Two walkable floors: L1 0.15 and L2 1.75. Ceilings move to 4.8.
 
