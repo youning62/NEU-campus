@@ -1,8 +1,26 @@
-# Marino Center: shell zone notes (S_), r1
+# Marino Center: shell zone notes (S_), r2
 
-**READY FOR REVIEW**
+**READY FOR REVIEW (r2)**
 
-## Questions / requests to the lead (please answer here)
+## r2: fixes from review-shell r1
+1. **Shop cap removed.** `S_c1_shopcap` and its shop polygon are gone. The F2/F3 holes, fascias, WALK_ rects, well
+   ceiling and lights are rebuilt from the new plan.json void, whose -v edge is on `abp_wall`.
+   - The shop wall (0.15..4.6, thickness on the shop side) now sits under the F2 slab edge, and the void fascia hangs
+     3 cm in front of it (`s_shopwall.png`).
+2. **`S_w_strip` removed**; gym owns the v 6.6..6.95 wall. `S_w_east` is kept.
+3. **px2 compare redone** with camera `"-116.17,4.87,-46.69,206.5,0,90"`:
+   `research/raw/interiors/marino-center/compare-shell-px2.png`.
+   - Matches: the void with F1 carpet below, F2 + F3 balconies with white fascias and rails, dark soffits with
+     downlights, round columns along the curtain wall, and the shop wall now under the slab edge.
+   - Remaining difference (plan geometry, lead's call): at pano yaw ~20-60 (right half) the pano shows the F2 floor with
+     cardio, columns and windows. In the game that direction is the sign-wall ashlar plus the banner, ~4.6 m away.
+     The pano suggests the camera is further +u (or the void further -u) than plan.json.
+- WALK_ strip ends are now shortened adaptively (0.05/0.15/0.3 m) instead of a fixed 0.3. Coverage gaps: F2 0.016 m²,
+  F3 0.035 m² (largest piece 0.015 m²); under holes 0.0001 m² (rounding).
+- Walk test (full .blend, all four routes below): all OK again. Topdowns `top.png` / `top2.png` / `top3.png`
+  regenerated. 5,280 tris, 62 COL_, 238 WALK_.
+
+## r1 questions (answered in review-shell r1: Q1 void clipped, Q2/Q3/Q4 confirmed, Q5 gym owns, Q6 leave open)
 1. **Void over the corner shop.** The `atrium` void reaches v 7.51..~13.6, so it lies over part of the Au Bon Pain / Tatte
    shop (below `abp_wall`). As built, the shop wall stops at 4.6 (brief) and a soffit "roof" plate (`S_c1_shopcap`) caps
    the shop where the void is above it. From F2/F3 this shows up as a closed white box inside the atrium (see

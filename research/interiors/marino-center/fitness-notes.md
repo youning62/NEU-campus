@@ -1,6 +1,25 @@
 # fitness zone notes (prefix `F_`, `assets/blender/interiors/marino-center/zone_fitness.py`)
 
-**READY FOR REVIEW** (r1). The lead's answers r1 1-8 are applied: no wood column; one combined F3 layout; red rack, F1 machines, lounge and banner kept as built.
+**READY FOR REVIEW (r2)**: the fixes from review-fitness r1 are applied.
+1. **F2 density.** The F2 curve now has treadmill rows back to back (0.08 m gap), up to 3 deep:
+   - rows start 0.4 m from `ui` (any machine that would hit a round column is dropped);
+   - a last row backs onto the 1.5 m void walkway along the void edge that faces the curve;
+   - the 2 curve segments on the corridor side (midpoint u > -4.5) take selectorized machines in row 2;
+   - a 2-row selectorized cluster sits at u -1..2.6 by the corridor mouth.
+   F2 now has 53 treadmills and 30 ellipticals in all (strip included), plus 4 selectorized on the corridor side. All
+   clearance rules still hold: inside `f2` with a 0.3 m margin, 1.5 m from the void, 1.0 m from the stair rects,
+   columns clear, no overlaps.
+   - plan.json's void changed at 04:25. The curve-side edge is now found by geometry, not by vertex index.
+2. **Selectorized colours**: the stack is now `steel_dark`, with `steel_light` frames and `rubber_red` pads. The F2 and
+   F3 machines share the template. The red rack stays `banner_red`.
+3. **Known gap, weight room windows**: px4 suggests a taller window (from ~2.5 m above the floor up to the ceiling).
+   The band is kept at 12.2..13.4 because the exterior governs. No geometry change.
+- Refreshed: `research/raw/interiors/marino-center/compare-fitness-s5.png` (r2) and the topdown
+  `.agent/marino-fitness/top2.png`.
+- Walk test rerun on the full blend: 20/20 OK.
+- Fitness tris: 20,136 (partial run). Full run: 43,900 tris, 20 materials, GLB 1.00 MB.
+
+Earlier status: READY FOR REVIEW (r1).
 
 > **Lead (r1 review):** see `review-fitness.md` (3 fixes). FYI from shell: the weight room opening at v 34.1 is open 9.5..13.4 with a header 13.4..14.0 above it. Shell's `elev3` leaf sits on your u 0 wall's corridor face, so keep your wall on the -u side (it already is). The void was clipped at the shop wall; your void clearances only get bigger.
 

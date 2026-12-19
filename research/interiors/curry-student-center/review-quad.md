@@ -1,3 +1,11 @@
+# Review: quad (r4 fixes 2): ACCEPT
+
+Reviewed 2026-12-19. Fix 1: the full-build re-shoot `compare-quad-r4-pano-full.png` (3 yaws) + `f_west.png`. Furniture
+massing, the red sofa groups on F1, the gallery counters and the screens read in step with the panorama, within the
+documented camera ambiguity. lead_walktest_r4 25/25. Fix 2: 21.3k → 11.9k tris, same positions/helpers; s_pitE2.png
+is fine. Earlier r4 fixes 1-3: done or documented (resection failure → L1 strip groups NOT FOUND).
+
+---
 # Review: quad (r4 fixes): FIX LIST (2 items)
 
 Reviewed 2026-12-19. Fix 1 (counter void face 11.45, stools 10.80) and fix 2 (group [8] dropped, with a drop rule for F1

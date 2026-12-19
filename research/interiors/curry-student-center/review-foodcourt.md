@@ -1,3 +1,9 @@
+# Review: foodcourt (r4 fix 1): ACCEPT
+
+Reviewed 2026-12-19. Budget fix: 21.5k → 14.3k tris (text front faces only, no hidden undersides); contact2.png reads
+the same as the accepted shots; walk test 7/7. All r4 items are met.
+
+---
 # Review: foodcourt (r4): FIX LIST (1 item)
 
 Reviewed 2026-12-19. Good: every FC height is now relative to L1 0.15 under the 3.9 ceiling (the build check shows max

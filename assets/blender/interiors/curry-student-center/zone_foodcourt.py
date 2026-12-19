@@ -117,11 +117,12 @@ def build(bk, G, M):
             zs = [vv.co.z for vv in o.data.vertices]
         dz = yc - (min(zs) + max(zs)) / 2
         o.data.transform(Matrix.Translation((0, 0, dz)))
-        # drop the back faces (always against a sign panel / wall; ~1/6 of the text vertices)
+        # keep only the front faces (r4 budget fix): the back is always against a sign panel / wall and the 3 cm extrusion
+        # sides are not readable at play distance (they were ~half of the text triangles)
         import bmesh
         fx = facing[0] * G.TU[0] + facing[1] * G.NV[0]; fz = facing[0] * G.TU[1] + facing[1] * G.NV[1]
         bm = bmesh.new(); bm.from_mesh(o.data)
-        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.x * fx - f.normal.y * fz < -0.9], context='FACES_ONLY')
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.x * fx - f.normal.y * fz < 0.5], context='FACES_ONLY')
         bm.to_mesh(o.data); bm.free()
         n_text[0] += 1
         return o
@@ -218,6 +219,12 @@ def build(bk, G, M):
         for key in dict.fromkeys(p[0] for p in parts):
             objs = [box(f'{prefix}_{key}_{n}', key, *p[1:]) for n, p in enumerate(parts) if p[0] == key]
             o = join_ops(objs, f'{prefix}_{key}')
+            # r4 budget fix: furniture is only ever seen from above eye level 1.85 or from the side: drop every
+            # downward-facing face (undersides of table tops, seats, feet)
+            import bmesh
+            bm = bmesh.new(); bm.from_mesh(o.data)
+            bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.z < -0.9], context='FACES_ONLY')
+            bm.to_mesh(o.data); bm.free()
             bpy.context.scene.cursor.location = (ox, -oz, 0.0)
             bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
             bpy.ops.object.origin_set(type='ORIGIN_CURSOR')

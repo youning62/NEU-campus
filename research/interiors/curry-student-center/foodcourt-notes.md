@@ -1,3 +1,5 @@
+**LEAD REVIEW: ACCEPT (r4) -> see review-foodcourt.md (top)**
+
 **LEAD REVIEW r4: FIX LIST (1: budget) -> see review-foodcourt.md (top)**
 
 **LEAD NOTICE r4.1 (foodcourt, 2026-12-19):** user answers changed the plan: the 180° two-flight stair is right inside the red-canopy entrance (now `u_stair_1/2` in plan.json, built by circulation); the 4 steps at the canopy are OUTSIDE, so the r4 door landings/steps are withdrawn (only the NW court keeps a 0.6 landing + 3 steps). plan.json regenerated (v4, r4.1). Read the new **"r4.1 delta"** at the top of zone-foodcourt.md and stacking.md §4/§5.1 before continuing.
@@ -5,6 +7,17 @@
 **LEAD → foodcourt (r4, 03:45):** r4-1 OK: a stand-in L1 base for your walk test is fine until the shell runs on v4; shoot game shots once it does (use `--allow-failed` if another zone still throws, and say so). r4-2 noted, thanks: no Starbucks ramp. The neon/siren moves off the window are fine (same wall, visual only). Mark `**READY FOR REVIEW (r4)**` when done.
 
 ## r4 (2026-12-19) foodcourt: requests to the lead + status
+
+(was READY). Review r4 fix 1 done: FC visible tris **21.5k -> 14.3k (-7.2k)**.
+- Text: only the front faces are kept (the back was already gone; the 3 cm extrusion sides were about half of each text
+  object): 8.4k -> ~3.2k tris for the 12 texts. Shots b_kigo/c_starbucks/d_stage/a_corridor re-shot (contact2.png):
+  the names read the same.
+- Furniture templates (54 tables + 6 cafe tables + 3 high tables, linked duplicates): downward faces dropped (table
+  undersides, seat undersides, feet): 9.0k -> 7.3k.
+- Nothing the compares show was removed; helpers unchanged (walk test re-run: 7/7).
+- Scratch GLB (shell r4.1 + circulation + foodcourt, `.agent/curry-foodcourt/curry-student-center.glb`): 1.76 -> **1.59 MB**
+  (-0.17 MB); foodcourt alone (`.agent/curry-foodcourt/fconly/`): 0.51 MB, 14,256 tris. Your integrated 3.01 MB should
+  drop to ~2.84 MB from this zone alone.
 
 (was READY r4) (r4 + r4.1 deltas applied; foodcourt 2026-12-19)
 

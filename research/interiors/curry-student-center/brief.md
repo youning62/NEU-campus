@@ -107,9 +107,20 @@ Colours (materials.py, 20 keys): carpet #7b7976 with red #b5121b and dark #4f4c4
 | 2026-12-19 | lead r3 | user feedback: r1/r2 stacking wrong (food on upper level, pit 1.05 deep). stacking.md written; plan.json v3; georef.riser(); zone r3 deltas + zone-elllink.md | **REOPENED**, all zones need r3 rework |
 | 2026-12-19 | lead r3.1 | user: 1st → 2nd floor = full storey, 2 flights, 180°. f2 5.2 walkable; U-stair; link drops inside Curry; #14 renumbered #20 | specialists on hold pending user OK |
 | 2026-12-19 | lead r4 | user: 1st floor sunken 4 steps, no guessed positions. stair-research.md + 4 panoramas: user 2nd = NEU First F1 4.3; landings 0.75 + 4 steps; curved_stair full storey; Gallery 360 flat at F1; 180° stair NOT FOUND; inferred stairs withdrawn; plan.json v4; zone r4 deltas; #20 r4 | specialists pending |
+| 2026-12-19 | lead r4.1 | user: 180° stair = A (inside the red-canopy door); canopy steps outside; "slope" elsewhere. u_stair_1/2 + landing 2.225 (QP footprint, 2 × 12 risers); door landings withdrawn except NW court 0.6 + 3 steps; #20 (d) | specialists r4.1 |
+| 2026-12-19 | atrium r4 | shots/compares missing; section check; low east ceiling accepted provisional | FIX LIST (2) |
+| 2026-12-19 | elllink r4 | 8/8 own walk test, pano compare OK; ceiling slab coplanar with the wing roof; integration shots; full route | FIX LIST (3) |
+| 2026-12-19 | quad r4 | overlay OK, 19/20; counter vs atrium glass, sofa group [8], resection request, re-shoot | FIX LIST (4) |
+| 2026-12-19 | shell r4.1 | L1/F1 sweeps clean, overlay; L1 pocket wall back on QP u 26.6 → fixed, 31/31 | **ACCEPT** (review-shell.md) |
+| 2026-12-19 | lead integrated | scratch export of all 7 zones (.agent/curry-student-center-lead/int): lead_walktest_r4 **25/25** (door → L1 → U-stair → F1 → Gallery 360 → Ell foot); 85.7k tris, 20 mats, **GLB 3.01 MB (> 3 MB)** | budget trims asked (FC, Q) |
+| 2026-12-19 | foodcourt r4 | heights under 3.9, 7/7, compares; budget −3k tris | FIX LIST (1) |
+| 2026-12-19 | quad r4 fixes | fixes 1-2 done; resection failed (≥ 1.6 m, stair handedness mirrored) → L1 groups NOT FOUND, accepted as documented; shots pending; budget −3k | FIX LIST (2) |
+| 2026-12-19 | foodcourt r4 fix | 21.5k → 14.3k tris, re-shots | **ACCEPT** |
+| 2026-12-19 | quad r4 fixes 2 | full-build pano compare, 21.3k → 11.9k tris | **ACCEPT** |
+| 2026-12-19 | atrium r4 fixes | 8 pano compares + camU20, sections | **ACCEPT** |
 
 ## 8. Requests / blockers
-- Lane A, research/interiors/requests.md: **#20 (r4, blocking the Ell link)**: Curry north party wall u 7.4-9.8, **y 4.3-7.0**; Blackman south edge y 4.3-7.0, north edge y 2.575-5.4 (Blackman u 5.1-7.5), wing interior clear; Ell south face Ell u 8.5-10.9, y 2.575-5.4. Ell lane B: corridor_w south leg (stacking.md §6, unchanged from r3.1). #2 (internal colliders) DONE by lane A 2026-12-18; #13 (FYI) WA curtain glass opaque from outside; #10 hide the still-rendered brick on
+- Lane A, research/interiors/requests.md: **#20 (r4/r4.1: (a)-(c) Ell link openings, (d) canopy forecourt, (e) hide the rendered canopy-block edges inside the U-stair well, (f) service door under the stair landing, (g) WA band on u = 0)**: Curry north party wall u 7.4-9.8, **y 4.3-7.0**; Blackman south edge y 4.3-7.0, north edge y 2.575-5.4 (Blackman u 5.1-7.5), wing interior clear; Ell south face Ell u 8.5-10.9, y 2.575-5.4. Ell lane B: corridor_w south leg (stacking.md §6, unchanged from r3.1). #2 (internal colliders) DONE by lane A 2026-12-18; #13 (FYI) WA curtain glass opaque from outside; #10 hide the still-rendered brick on
   u = 0 (y 0..7.4) and u = 4.8 / v = 49 (y 0..10.0); #9 FYI items:
   NW court enclosed in the official plans/OSM/BPDA, WA doors on the end faces, QP south glass line at v ≈ 4.6.
 - Wikimedia Commons API: HTTP 429 for this session (shared IP).

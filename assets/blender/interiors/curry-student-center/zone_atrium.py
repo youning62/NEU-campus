@@ -127,14 +127,14 @@ def build(bk, G, M):
     cs = G.stair('curved_stair')['rect']                      # curved stair arrival in the north edge: rail open
     for sd in 'WSN':
         a, b = (v0, v1) if sd == 'W' else (u0, u1)
-        wb(f'A_g1_fascia_{sd}', M['trim_white'], sd, -0.03, 0.09, a - (0.06 if sd != 'W' else 0), b + (0.06 if sd != 'W' else 0), CL, F1 + 0.01)
+        wb(f'A_g1_fascia_{sd}', M['trim_white'], sd, -0.03, 0.09, a - (0.06 if sd != 'W' else 0), b + (0.06 if sd != 'W' else 0), CL - 0.02, F1 + 0.01)
     gaps = {'W': [(br[2], br[3])] + col_gaps['W'], 'S': col_gaps['S'], 'N': [(cs[0], cs[1])] + col_gaps['N']}
     rail('A_g1', 'W', v0 - 0.1, v1 + 0.1, F1, RAIL_H, gaps['W'], col=True)
     rail('A_g1', 'S', u0, u1, F1, RAIL_H, gaps['S'], col=True)
     rail('A_g1', 'N', u0, u1, F1, RAIL_H, gaps['N'], col=True)
 
     # ================================================================ 2. east face (u1): F1 east of the void NOT FOUND -> closed
-    wb('A_e_fascia', M['trim_white'], 'E', -0.03, 0.09, v0, v1, CL, F1 + 0.01)
+    wb('A_e_fascia', M['trim_white'], 'E', -0.03, 0.09, v0, v1, CL - 0.02, F1 + 0.01)
     wb('A_e_ledge_slab', M['ceiling'], 'E', 0.06, LEDGE - 0.06, v0, v1, CL + 0.05, F1 - 0.02)
     wb('A_e_ledge_floor', M['carpet'], 'E', 0.06, LEDGE - 0.06, v0, v1, F1 - 0.02, F1)
     rail('A_g1', 'E', v0, v1, F1, RAIL_H, col_gaps['E'], col=True)

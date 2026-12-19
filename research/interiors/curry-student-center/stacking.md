@@ -210,4 +210,9 @@ Quad side of F1 (north lounge), reached by `curved_stair` or the elevator.
    `columns_sq` row (u ≈ 21.1) and the low ceiling at F1_ceiling 8.1: visual only, pano-derived (±1.2 m). Camera position
    conflict: the bleachers (QP u 12.5-16.3) vs a distance reading of u ≈ 20-21.
 5. Heights are not measured (G2 in stair-research.md): F1 4.3 rests on the exterior slab band + photo ranges.
-5. Exterior brick on u = 0 / u = 4.8 (requests #10) and the opaque WA glass (#13): unchanged.
+6. (quad r4, resection) Six columns fit a camera only up to the column-grid lattice, and on every candidate the curved stair's
+   rise comes out mirrored (observed rising to the right; the plan predicts left). The residual is ≥ 1.6 m, so the camera
+   is NOT settled. The L1 furniture under the F1 strips stays NOT FOUND. The plan keeps the stair rising +v, because its top
+   must meet the F1 north gallery (curved_stair_top v 38.98-40.29). The same handedness conflict appeared in r1 (photos
+   neu_m041v018x, curry-sabo). Open; it needs a full-resolution panorama or an on-site look.
+7. Exterior brick on u = 0 / u = 4.8 (requests #10) and the opaque WA glass (#13): unchanged.

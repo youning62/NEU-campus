@@ -1,3 +1,16 @@
+# Review: atrium (r4 fixes): ACCEPT
+
+Reviewed 2026-12-19. Fix 1: eight panorama compares (4 yaws × pitch 10/35) from the bleacher top on the full 7-zone
+build, plus `compare-atrium-r4-0-camU20.png`. The low red-coffer field, the deep beam on the middle column row, the
+glazed gallery and the 2 rings + white skylight grid match in kind. The camU20 view matches closely. Fix 2: the
+sections `full_sec6/10.png` show the F1 plate round the void only, rings only round the high part, and nothing over the
+curved-stair arrival or the elevator bridge. 7.4k tris, 9 materials.
+Answers: r4-1 `uc` stays on the middle row (u 21.1), provisional, logged in stacking.md §7 items 4 and 6 (the camera is
+not settled; quad's resection failed). r4-2: the F1 west edge is **u 11.64**; quad moved its counter to a void face of
+11.45 (behind your glass at 11.54), so nothing floats. r4-3: the curved gallery edge is not in plan.json, NOT FOUND, and
+not built (noted). r4-4: tools/topdown.py is patched for `rects`.
+
+---
 # Review: atrium (r1) — ACCEPT
 
 Reviewed 2026-12-18 by the Curry lead: `up.png`, `pe.png`, `ovC.png`, `qa.png`,

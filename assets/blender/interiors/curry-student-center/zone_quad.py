@@ -31,6 +31,7 @@ class MB:
     local=True: coordinates are prototype-local (Blender X = +u, Y = +v, Z = y) for linked duplicates."""
     def __init__(self, G, local=False):
         self.G, self.local, self.bm = G, local, bmesh.new()
+        self.mi = 0          # material index given to new faces (multi-material prototypes)
 
     def P(self, u, v, y):
         if self.local: return (u, v, y)
@@ -43,12 +44,12 @@ class MB:
         bm = self.bm
         b = [bm.verts.new(self.P(u, v, y0)) for u, v in pts]
         t = [bm.verts.new(self.P(u, v, y1)) for u, v in pts]
-        if top: bm.faces.new(t)
-        if bottom: bm.faces.new(b[::-1])
+        if top: bm.faces.new(t).material_index = self.mi
+        if bottom: bm.faces.new(b[::-1]).material_index = self.mi
         if sides:
             n = len(pts)
             for i in range(n):
-                j = (i + 1) % n; bm.faces.new((b[i], b[j], t[j], t[i]))
+                j = (i + 1) % n; bm.faces.new((b[i], b[j], t[j], t[i])).material_index = self.mi
 
     def box(self, u0, u1, v0, v1, y0, y1, **kw):
         self.prism([(u0, v0), (u1, v0), (u1, v1), (u0, v1)], y0, y1, **kw)
@@ -65,7 +66,7 @@ class MB:
         self.prism([(u + r * math.cos(2 * math.pi * k / n), v + r * math.sin(2 * math.pi * k / n)) for k in range(n)], y0, y1, **kw)
 
     def quad(self, pts_uvy):
-        self.bm.faces.new([self.bm.verts.new(self.P(*p)) for p in pts_uvy])
+        self.bm.faces.new([self.bm.verts.new(self.P(*p)) for p in pts_uvy]).material_index = self.mi
 
     def mesh(self, name):
         me = bpy.data.meshes.new(name); self.bm.to_mesh(me); self.bm.free(); return me
@@ -78,9 +79,14 @@ class MB:
 
 
 def proto(G, name, mat, fill):
-    """Prototype mesh (local frame) for linked duplicates."""
-    mb = MB(G, local=True); fill(mb); me = mb.mesh(name)
-    if mat is not None: me.materials.append(mat)
+    """Prototype mesh (local frame) for linked duplicates. mat/fill may be lists (one material slot per fill)."""
+    mats, fills = (mat, fill) if isinstance(mat, (list, tuple)) else ([mat], [fill])
+    mb = MB(G, local=True)
+    for i, f in enumerate(fills):
+        mb.mi = i; f(mb)
+    me = mb.mesh(name)
+    for m in mats:
+        if m is not None: me.materials.append(m)
     return me
 
 
@@ -279,34 +285,39 @@ def build(bk, G, M):
 
     # ================================================ furniture prototypes (local frame: X = +u, Y = +v)
     def chair_fill(m, dx=0.0, dy=0.0, rot=0.0):
-        c, s = math.cos(rot), math.sin(rot)
-        def R(pts): return [(dx + x * c - y * s, dy + x * s + y * c) for x, y in pts]
-        def b(x0, x1, y0, y1, z0, z1): m.prism(R([(x0, y0), (x1, y0), (x1, y1), (x0, y1)]), z0, z1, bottom=False)
-        b(-0.21, 0.21, -0.22, 0.22, 0.42, 0.47)        # seat shell
-        b(0.18, 0.23, -0.21, 0.21, 0.47, 0.86)         # back
-        for lx in (-0.18, 0.18):
-            for ly in (-0.18, 0.18):
-                b(lx - 0.015, lx + 0.015, ly - 0.015, ly + 0.015, 0.0, 0.42)
+        """Low-poly chair (24 tris): seat block, back slab (front/back/top), two sled-leg panels. Back toward local +X."""
+        c, s_ = math.cos(rot), math.sin(rot)
+        def R(x, y): return (dx + x * c - y * s_, dy + x * s_ + y * c)
+        def face(*pts): m.quad([(*R(x, y), z) for x, y, z in pts])
+        m.prism([R(x, y) for x, y in ((-0.21, -0.22), (0.21, -0.22), (0.21, 0.22), (-0.21, 0.22))], 0.42, 0.47)   # seat
+        x0, x1, y0, y1, z0, z1 = 0.18, 0.23, -0.21, 0.21, 0.47, 0.86                                           # back
+        face((x0, y1, z0), (x0, y0, z0), (x0, y0, z1), (x0, y1, z1)); face((x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1))
+        face((x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1))
+        for lx in (-0.18, 0.18):                                                                                # leg panels
+            face((lx, -0.18, 0.0), (lx, 0.18, 0.0), (lx, 0.18, 0.42), (lx, -0.18, 0.42))
+            face((lx, 0.18, 0.0), (lx, -0.18, 0.0), (lx, -0.18, 0.42), (lx, 0.18, 0.42))
     CH_OFF = 0.62
     chair_pos4 = [(CH_OFF, 0, 0.0), (-CH_OFF, 0, math.pi), (0, CH_OFF, math.pi / 2), (0, -CH_OFF, -math.pi / 2)]
     chair_pos2 = [(0, 0.5, math.pi / 2), (0, -0.5, -math.pi / 2)]
-    chairset = {}
-    def chairs_proto(key, pos):
-        if key not in chairset:
-            chairset[key] = proto(G, f'Q_chairs_{len(chairset)}', M['chair'], lambda m: [chair_fill(m, x, y, r) for (x, y, r) in pos])
-        return chairset[key]
-    top4 = proto(G, 'Q_tabletop4', M['trim_white'], lambda m: m.box(-0.45, 0.45, -0.45, 0.45, 0.71, 0.75, bottom=True))
-    top2 = proto(G, 'Q_tabletop2', M['wood_light'], lambda m: m.box(-0.35, 0.35, -0.35, 0.35, 0.71, 0.75, bottom=True))
     def base_fill(m, r):
         m.box(-0.04, 0.04, -0.04, 0.04, 0.03, 0.71, top=False)
-        m.box(-r, r, -0.03, 0.03, 0.0, 0.03, bottom=False); m.box(-0.03, 0.03, -r, r, 0.0, 0.03, bottom=False)
-    base4 = proto(G, 'Q_tablebase4', M['dark_metal'], lambda m: base_fill(m, 0.3))
-    base2 = proto(G, 'Q_tablebase2', M['dark_metal'], lambda m: base_fill(m, 0.25))
-    stool_seat = proto(G, 'Q_stoolseat', M['chair'], lambda m: m.cyl(0, 0, 0.18, 0.72, 0.77, n=8))
-    def stool_base(m):
-        m.box(-0.025, 0.025, -0.025, 0.025, 0.03, 0.72, top=False); m.cyl(0, 0, 0.2, 0.0, 0.03, n=8)
-        m.cyl(0, 0, 0.16, 0.28, 0.3, n=8, top=True)   # foot ring
-    stool_base_me = proto(G, 'Q_stoolbase', M['dark_metal'], stool_base)
+        m.box(-r, r, -0.03, 0.03, 0.0, 0.03); m.box(-0.03, 0.03, -r, r, 0.0, 0.03)
+    tableset = {}
+    def table_proto(kind, keep, pos):
+        """One linked-duplicate mesh per (table kind, kept chairs): top + base + chairs, 3 material slots (fewer GLB nodes)."""
+        key = (kind, keep)
+        if key not in tableset:
+            r = 0.45 if kind == 4 else 0.35
+            fills = [lambda m: m.box(-r, r, -r, r, 0.71, 0.75), lambda m: base_fill(m, 0.3 if kind == 4 else 0.25)]
+            mats = [M['trim_white'] if kind == 4 else M['wood_light'], M['dark_metal']]
+            if keep:
+                fills.append(lambda m: [chair_fill(m, x, y, rr) for (x, y, rr) in [pos[i] for i in keep]]); mats.append(M['chair'])
+            tableset[key] = proto(G, f'Q_table_{len(tableset)}', mats, fills)
+        return tableset[key]
+    def stool_seat_f(m): m.cyl(0, 0, 0.18, 0.72, 0.77, n=6)
+    def stool_base_f(m):
+        m.box(-0.025, 0.025, -0.025, 0.025, 0.03, 0.72, top=False); m.cyl(0, 0, 0.2, 0.0, 0.03, n=6, sides=False)
+    stool_me = proto(G, 'Q_stool', [M['chair'], M['dark_metal']], [stool_seat_f, stool_base_f])
 
     # ================================================ blocking rules
     # L1 (pit): stair rects + their 1.2 m straight run-out bands (feet/heads at L1), console, columns
@@ -349,9 +360,7 @@ def build(bk, G, M):
             elif inside(G, p, poly, 0.3) and not col_hit(cr, 0.05):
                 moved.append(f'table{kind} at ({u:.2f},{v:.2f}): chair {i} dropped ({hits(cr)})')
         keep = tuple(keep)
-        inst(G, 'Q_top', top4 if four else top2, u, v, y)
-        inst(G, 'Q_base', base4 if four else base2, u, v, y)
-        if keep: inst(G, 'Q_chairs', chairs_proto((kind, keep), [pos[i] for i in keep]), u, v, y)
+        inst(G, 'Q_table', table_proto(kind, keep, pos), u, v, y)
         COL('table', u - r, u + r, y, y + 0.75, v - r, v + r)
         seats[zone] += len(keep)
 
@@ -397,7 +406,7 @@ def build(bk, G, M):
         vv = v0 + 0.4
         while vv < v1 - 0.35:
             su = CB - 0.3
-            inst(G, 'Q_stoolS', stool_seat, su, vv, F1); inst(G, 'Q_stoolB', stool_base_me, su, vv, F1)
+            inst(G, 'Q_stool', stool_me, su, vv, F1)
             seats['F1_stools'] += 1; vv += STOOL_STEP
 
     # ================================================ 8. curved bench / low wall (brief r4.1 delta + plan.json r4.1: between the

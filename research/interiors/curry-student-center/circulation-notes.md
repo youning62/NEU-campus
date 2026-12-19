@@ -1,5 +1,56 @@
 **LEAD NOTICE r4.1 (circulation, 2026-12-19):** user answers changed the plan: the 180° two-flight stair is right inside the red-canopy entrance (now `u_stair_1/2` in plan.json, built by circulation); the 4 steps at the canopy are OUTSIDE, so the r4 door landings/steps are withdrawn (only the NW court keeps a 0.6 landing + 3 steps). plan.json regenerated (v4, r4.1). Read the new **"r4.1 delta"** at the top of zone-circulation.md and stacking.md §4/§5.1 before continuing.
 
+## r4 / r4.1 (circulation, 2026-12-19): requests to the lead first
+
+Status: **work in progress (r4.1)**
+
+### Requests / questions (r4.1)
+REQUEST 1 (**curved_stair vs column**): the plan rect [18.35, 21.52, 33.85, 40.29] overlaps the 0.85 m white column
+`columns_sq` (21.22, 39.97) (u 20.795-21.645, v 39.545-40.395) at its top 0.75 m. Following your r1 ruling ("the column
+wins, the stair clears it by 0.05 m") the code trims the flight's east edge to **u 20.745 over its whole length** (clear
+width 2.395 m, straight flight; computed from plan.json, `column_trim()`). The hole strip that the trim leaves east of
+the flight, between the void edge v 38.98 and the column (u 20.745-21.52, v 38.98-39.545), is filled at F1 (slab + carpet,
+WALK_, glass guard + COL on v 38.98). If you prefer the full 3.17 m width with a notch round the column, say so.
+REQUEST 2 (**elevator teleports, runtime module**): the shaft has doors at L1 (+u face) and F1 (-u face), but the game
+needs a teleport pair to ride it (like Snell's elevator entries). Stand points from plan.json (0.9 m outside each door, on
+the shaft axis v 14.56): **L1** plan (17.90, 14.56) = world (136.30, 92.21), y 0.15, yaw facing the door 2.063;
+**F1** plan (13.08, 14.56) = world (132.05, 94.49), y 4.3 (on the bridge), yaw facing the door -1.079. |dy| = 4.15, so
+they never cross-trigger.
+REQUEST 3 (**quad: keep the L1 elevator door clear**): the L1 door is on the shaft's +u face (u 17.0, v 14.0-15.1) inside the
+kiosk block [13.82, 18.36, 10.64, 19.41]: keep u 17.0-18.4 x v 13.4-15.7 free of console/furniture COL_.
+REQUEST 4 (**lead walk test, pit_stair route**): the bleacher aisle has a centre pair of handrails (brief r4 #3) with a
+0.5 m COL on the axis v 28.685, so the lead route at v 28.7 is blocked by design; walk a lane: **v 28.0 or v 29.4**.
+REQUEST 5 (**shell / atrium, 0.3 m WALK_ rule at my guards**): the shell's F1 WALK_ stops 0.3 short of every void, but a
+player pressed against a 0.06 guard COL stands 0.35-0.41 from the edge: the 0.3 strip would be stepped off (my walk test
+fell through at the curved-stair hole before I added strips). At the voids I guard I now add WALK_ strips 0.35 wide at
+F1 (curved-stair hole W/E sides, U-stair well E and N edges, elevator bridge root). The atrium's own rails need the same
+(or the shell's WALK_ to stop only 0.05 short); please relay.
+FYI 6: the atrium r1 column COL (`COL_A_col_*`) spans base..base+3.0 only, so at F1 (4.3) the columns standing on the F1
+edge (e.g. (21.22, 39.97) beside the curved-stair top) have no collider; relay to atrium if r4 keeps that.
+FYI 7: **closed undersides** get an invisible COL where the soffit drops to ~1.95 m (curved stair: across the flight at
+a ≈ 3.2 m from the foot, v 37.0; U flight 2 at its foot; U landing on its open east end): there is no sourced enclosure, so the
+low part is blocked without inventing walls. Say if you prefer visible closing panels.
+
+### What is built (r4.1, `zone_circulation.py`)
+All positions from plan.json v4 (r4.1); counts / rise / going from `G.riser()`; one STAIR_ per flight over its rect
+(`G.ubox_dir`, y0 -> y1); `WALK_VC_<id>_top` covers the top tread (flush with the upper floor) and 0.3-0.45 beyond;
+`_bot` strips where the lower level is not L1; COL_ on every open side (inside the rect).
+| id | N x rise, going | build |
+|---|---|---|
+| `u_stair_1` (-v) | 12 x 0.173, 0.28 | L1 -> u_land 2.225; solid steps, dark carpet (`floor_dark`) + steel nosings, white side fascia, frameless glass + stainless rail on stand-offs on both sides (outer u 7.3, well u 5.05), centre handrail on 3 posts (QP lanes) + thin COL |
+| mid landing | 2.225 | `u_stair_landing` [2.6, 7.3, 46.3, 47.55]: slab 0.3 (white soffit, dark carpet top), WALK_, glass guard + rails on the open east end (u 7.3), walls (shell) on S/W |
+| `u_stair_2` (+v) | 12 x 0.173, 0.28 | 2.225 -> F1 along the canopy-block wall: dark carpet + nosings, closed white soffit 0.42 under the nosing line, glass on the well side (u 4.85), wall-mounted rail on the wall side (u 2.6), centre handrail; 0.2 m well between the flights |
+| F1 well guards | — | glass 1.07 + rail + white slab-edge fascia + COL on u 7.3 (v 46.3-50.91) and on v 50.91 (u 4.85-7.3, over flight 1's foot); flight 2 arrives open at u 2.6-4.85 |
+| `curved_stair` (+v) | 23 x 0.180, 0.28 | ONE straight flight (STAIR_ straight; no visual curve), trimmed east to u 20.745 (request 1): dark carpet treads, closed white soffit, white side fascias, frameless glass both sides with top rail + stand-off handrail, 0.3 m rail returns + posts at the foot; glass of the flight closes both sides of `curved_stair_top` up to F1 + 1.07 |
+| `pit_stair` (-u) | 10 x 0.16, 0.364 | bleacher aisle: `wood_light` steps, a centre pair of rails (t +-0.2) on 3 posts each, small lit strips in every second riser (P1), axis COL 0.5 |
+| `step_nw_court` (-u) | 3 x 0.15, 0.28 | landing 0.6 [7.0, 8.8, 41.8, 44.0] (tile podium + WALK_ incl. the top tread), tile steps + steel nosings, glass guards + round rails 1.07 on both landing sides and both flight sides |
+| `wa_quad_n` (-u) | 3 x 0.15, 0.28 | carpet steps + nosings, rails on posts both sides (WA 0.6 -> L1) |
+| `wa_tier_steps`, `wa_stair` | kept (r2) | unchanged geometry; wa_stair glow now `accent_mint` (lead's optional item) |
+| `link_drop` (-v) | 11 x 0.157, 0.28 | tile steps + nosings, wall-mounted rails both sides with 0.3 m level runs, side COL (elllink builds the walls) |
+| `elev_atrium` | — | glazed shaft L1 0.15 -> NEU Floor 2 8.5 (atrium continues above), white mullions, doors L1 (+u) and F1 (-u) with steel frames, leaves, sills and call panels; cab parked at L1; F1 bridge [11.64, 13.98, 13.6, 15.6]: slab, glass rails + handrails both sides, COL, WALK_ |
+Not built: anything in `not_found` (r4.1 withdrew the 0.75 landings at the canopy, S, SW and WA doors).
+
+
 **LEAD REVIEW r1: ACCEPT -> see review-circulation.md**
 
 ## LEAD → circulation (2026-12-18, please keep this block at the top and reply below it)

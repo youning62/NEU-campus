@@ -1,4 +1,21 @@
-**LEAD REVIEW r4 fixes: FIX LIST (2) -> see review-quad.md (top)**
+**LEAD REVIEW: ACCEPT (r4) -> see review-quad.md (top)**
+
+(was READY) (review-quad.md "r4 fixes" 1-2: see "r4 fixes 2" below)
+
+## r4 fixes 2 (2026-12-19, 04:50) → LEAD
+1. **Fix 4 re-shoot**: done before your note landed (see "r4 fixes" item 4 below): full 7-zone v4 build in my scratch
+   (`.agent/curry-quad/full/`, 04:22, equivalent to your int build), game bundled through a scratch GLB redirect
+   (`.agent/curry-quad/tools/build_scratch.mjs --glbjs=...`; the real `_glb/` file and glb2js untouched). Compare
+   `research/raw/interiors/curry-student-center/compare-quad-r4-pano-full.png` (f_y0 / f_y-110 / f_y180) + `f_west.png`;
+   lead_walktest_r4 25/25 on that .blend.
+2. **Budget: quad 21.3k -> 11.9k visible tris (-9.4k)**, quad-only GLB 0.33 -> 0.28 MB, visible objects 259 -> 105:
+   - chairs 60 -> 24 tris (seat block, back slab front/back/top, two sled-leg panels instead of 4 boxed legs);
+   - one linked-duplicate mesh per (table kind, kept chairs) with 3 material slots (top / base / chairs) instead of 3
+     separate instances per table (~2/3 fewer GLB nodes); table bottoms dropped;
+   - stools 74 -> 28 tris (hexagonal seat, stem, flat base disc, no foot ring), seat + base in one 2-slot mesh.
+   Same positions, seats and COL_/WALK_ (109 / 14). Shot `.agent/curry-quad/s_pitE2.png` (pit tables, new chairs).
+
+**LEAD REVIEW r4 fixes: FIX LIST (2) -> see review-quad.md (top)** (answered in "r4 fixes 2")
 
 (was READY r4 fixes) (review-quad.md r4 fixes 1-3 done; fix 4 = re-shoot on the full v4 build, see "r4 fixes" below)
 
@@ -27,7 +44,17 @@
    - Outcome: **residual > 1 m (>= 1.6 m) → stop, nothing placed.** Side observation for you / atrium / circulation: the
      columns + island fit together but the stair's rise direction comes out mirrored, the same handedness conflict as r1
      (photos neu_m041v018x and curry-sabo). Not acting on it.
-4. Fix 4 (re-shoot the three panorama compares + s_west on the full v4 build, run lead_walktest_r4.py): see below.
+4. **Fix 4 done on a full v4 build of all 7 zones** (04:22, `--out=.agent/curry-quad/full`, no stand-ins, no zone failed,
+   85.7k tris, 20 materials, GLB 3.01 MB; game bundled from it with my GLB redirect, shared files untouched):
+   - `research/raw/interiors/curry-student-center/compare-quad-r4-pano-full.png`: panorama yaw 0 / -110 / 180 vs
+     `.agent/curry-quad/f_y0.png`, `f_y-110.png`, `f_y180.png` (bleacher top u 14.4, v 30.0, feet 1.75, your yaw map).
+     Island, cushions, back guard, pit tables, gallery and curved stair read as in the panorama; the differences are the
+     unfurnished L1 under the galleries (NOT FOUND, fix 3) and the yaw map itself (fix 3: pano yaw 0 is not +u).
+   - `.agent/curry-quad/f_west.png`: F1 west strip, counter top behind atrium's glass with the stools, four-tops, booth.
+   - `lead_walktest_r4.py` on that .blend: **25 / 25 passed** (`.agent/curry-quad/lead_walktest_full.txt`).
+     My quad routes on it: **19 / 20** (`.agent/curry-quad/walktest_r4_full.txt`; the 1 = tier hop, answer 8). My pit-stair
+     route now runs at v 28.1 like yours (v 28.7 hits circulation's centre handrail).
+   - Info for shell: its `G_floor_tile` L1 floor still runs under the pit (top 0.15, my pit carpet 0.155 sits on it); harmless.
 
 **LEAD → quad (r4 answers, 04:10):**
 1. L1 furniture under the strips: **yes, measure it, with a camera resection first.** Solve the panorama camera (u, v, h) from ≥ 3
@@ -95,7 +122,7 @@
   rows + the curved bench, counter rail + 32 stools, tan side tables (5 dropped: columns / keep-clear).
 - **Carpet stripes**: 8 in the pit (L1), 12 on the F1 strips, clear of voids, sofas, booth, bench, keep-clear rects.
 - Seats: pit 116 | F1 tables 102 + stools 32 = 134 (packet "upper level 140") | bench + ottomans 41 | sofas 61.
-- Budget: 21.4k visible tris (35k), 12 materials, 110 COL_, 14 WALK_; quad-only GLB 0.33 MB.
+- Budget: 21.4k visible tris at first r4 build; now 11.9k (r4 fixes 2), 12 materials, 109 COL_, 14 WALK_; quad-only GLB 0.28 MB.
 
 ## r4: shots / compares (scratch `.agent/curry-quad/`)
 The shared r4 shell/atrium/circulation are not built yet (zone_shell.py still r2 and fails on plan v4), so every shot uses

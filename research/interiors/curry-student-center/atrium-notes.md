@@ -1,3 +1,9 @@
+**LEAD REVIEW r4: ACCEPT -> see review-atrium.md (top)**
+
+(was READY r4) fix list 1-2 applied (shots + compares + sections, see "## r4" below).
+Reply to LEAD NOTE (shell r4.1-6): my F1 fascias already stand 0.03 m inside the void (void-side face at offset -0.03), so
+no coplanar face with shell's slab edge; I also dropped their bottom to 3.88 (was 3.90, coplanar with the slab underside).
+
 **LEAD NOTE (from shell r4.1-6):** shell's F1 slab edge faces run exactly on the void lines u 11.64 / v 10.66 / v 38.98 (y 3.9-4.3). Put your white fascia on the void side (offset ≥ 0.01) or replace that face, so there is no z-fighting.
 
 **LEAD → atrium (r4 answers, 04:00):**
@@ -65,10 +71,37 @@ KeyError line 61). I used a patched copy in my scratch (`.agent/curry-atrium/top
   N column). Ring columns (11.31, 40.06) white from f2 up; the 4 columns east of the row (u 22.6-28) are dropped (they are
   under the low ceiling: shell piers).
 - Elevator tower glazing from f2 8.5 (top of circulation's shaft, `G.Y('f2')`) to 15.5. Sculpture kept, in the high part.
-- Budget: atrium alone **6.6k tris** (was 8.9k), 9 materials, 21 COL_, 0 WALK_/STAIR_. Atrium-only build 13 s.
+- Budget: atrium alone **7.4k tris** (was 8.9k), 9 materials, 21 COL_, 0 WALK_/STAIR_. Atrium-only build 13 s.
 
 ### Shots / compares (r4)
-SHOTS_PLACEHOLDER
+**r4 fix list (review-atrium.md r4, 2 items): DONE.** Full shared export to MY scratch (all 7 zones built, none failed:
+85.7k tris, 20 materials, GLB 3.01 MB), game bundle built from it with a scratch esbuild that swaps in the scratch GLB
+(`.agent/curry-atrium/build_scratch.mjs`, shared GLB/glb.js untouched). Shots 960x540 under `.agent/curry-atrium/`, no
+page errors (only the known lane-A sign-atlas warnings).
+- Bleacher top (u 14.4, v 30.0, feet 1.75), fov 100, plan yaw 0 / -110 / 180 / +90 (game 298.2 / 48.2 / 118.2 / 208.2),
+  pitch 10 and 35: `r4_<yaw>_<pitch>.png`. Compares (game top, panorama bottom, same yaw/pitch/fov):
+  `research/raw/interiors/curry-student-center/compare-atrium-r4-{0,-110,180,90}-{10,35}.png`.
+  * yaw 0: game shows the low red-panel coffered field beyond the beam + column row, F1 gallery + dark-glazed east wall
+    under it; the panorama shows the same elements but much closer (the field fills the view, beam at the zenith).
+    From the bleacher top the field is ~7 m away, so it reads smaller. Extra compare from u 20.3, v 30, y 3.6 (my estimate
+    of the pano camera): `compare-atrium-r4-0-camU20.png`: beam + column on the left running away, coffer field with red
+    squares + red frame, glazed gallery below: **matches**. **u 11.2 does not fit**: it would put the low ceiling WEST of
+    the bleachers (pano yaw 180), where the panorama shows the 3-level high part with rings. So `uc` stays on the middle row.
+  * yaw 180 / +90 / -110: F1 gallery + 2 rings with glass rails, white columns with red rings, red band at the top ring,
+    white skylight grid at pitch 35: match in kind. Differences: the panorama's curved gallery edge near the stair (r4-3,
+    not in plan.json); the glass stair in the pano is much closer (camera position conflict); panorama ring soffits are
+    brighter (engine light).
+- F1 gallery shot (u 9.5, v 25, y 4.3 looking +u): `r4_gallery.png`: quad's counter stools, my glass rail + top rail on the
+  slab edge, west-row column standing in the rail line (rail gap round it), rings above, sculpture.
+- Pit up-shot (u 19, v 22, L1, pitch 60): `r4_up.png`: white coffer skylight over the high part, red-panel coffer field
+  east of the beam, rings closing at the corners, elevator tower.
+- Sections with the shared (fixed) topdown.py on the full scratch .blend: `.agent/curry-atrium/full_sec6.png`,
+  `full_sec10.png` (pair: `full_sec_pair.png`). y 6: F1 plate round the void only, void open; y 10: rings only round the
+  high part (W full, S/N up to the column row), low ceiling (light) east of `uc`, nothing of mine at F1 over the
+  curved-stair arrival or the elevator bridge (the f2 ring slab 8.18-8.5 is above them, like over all of F1).
+- r1.1 tweak: low coffer grid 1.5 -> 1.2 m with a 0.6 m red square centred in each (panorama). Atrium now **7.4k tris**.
+- Walk test: my zone has no floors or stairs; the F1 rails carry COL_ (`COL_A_g1_rail_*`, 0.1 m, 4.3-5.4) and the columns
+  COL_ at L1 and F1; the F1 walk itself is shell's WALK_ (shared walk tests are shell/circulation's).
 
 **LEAD REVIEW r1: ACCEPT -> see review-atrium.md**
 
