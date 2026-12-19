@@ -33,7 +33,7 @@ mat.js, example.js). Briefs: `research/dispatch/core/` (`_common.md` + one per s
 | latinx-student-cultural-center | Latinx Student Cultural Center (拉丁裔学生文化中心) | w29945725 | BOS-HW4UZ-AA8KP-H7000 8.06 | (−47,181) | agent running |
 | robinson-hall | Robinson Hall (罗宾逊楼) | w29804783 | BOS-CQO3G-J73IW-IA5Y7 23.96 | (204,59) | ACCEPTED r2 (8 calls, 3.0k tris) — NW/NE unverified (no imagery) |
 | hurtig-hall | Hurtig Hall (赫蒂格楼) | w29650835 | BOS-0CCW5-K3Z8C-LU1JV 25.05 | (250,3) | ACCEPTED r1 (10/29.0k) |
-| cullinane-hall | Cullinane Hall (卡利南楼) | w29741410 | BOS-QY8FY-OEYG7-6Z5PB 11.28 | (215,−30) | fix r1 |
+| cullinane-hall | Cullinane Hall (卡利南楼) | w29741410 | BOS-QY8FY-OEYG7-6Z5PB 11.28 | (215,−30) | ACCEPTED r2 (12/32.6k) |
 | site-core | Krentzman Quad, Husky statue, Husky plaza, Centennial Common, Science Quad, Sculpture Park, paths | areas (no replaces) | – | – | round 1 done → fix sent (husky sculpt, gateway lettering) |
 
 Dispatch order (≈1 at a time): snell-library, richards-hall, ell-hall, site-core, dodge-hall, hayden-hall, churchill-hall,
@@ -114,3 +114,4 @@ all others 0 → agents must relax `--max-dist/--max-oblique/--no-los` and use C
 - 2026-12-19 hurtig-hall r1 (Blender, 10 calls, 29.0k tris): ACCEPTED with no-review tweaks — warmer brick to match Robinson; remove invented SW sign text. NW face to re-check after Cullinane r2.
 - 2026-12-19 forsyth-building r2: ACCEPTED (black corner strip removed; N compares re-shot clean, verified by lead). latinx-student-cultural-center: dispatched/running.
 - 2026-12-19 cullinane-hall r1 (Blender, 12 calls, 31.3k tris): FIX 1 — S-wing windows rectangular/flat-segmental not round-arched (+ stair parallel to wall). Streetscape: blue-light pole in front of door, routed to main.
+- 2026-12-19 cullinane-hall r2: ACCEPTED (12 calls, 32.6k tris).

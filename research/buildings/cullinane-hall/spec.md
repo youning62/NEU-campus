@@ -70,13 +70,20 @@ Plain brick. Dark sashes 1.0 m wide: upper floor round/segmental-arched (sill 5.
 
 ### Facade 4: N face of the S wing (10.2 m)
 From 742586306424112 (frontal):
-- 4 windows per floor, 0.95 m wide, at s = 1.77, 3.41, 6.95, 8.64. Lower floor sill 1.85, segmental head 3.55; upper floor sill 5.1, head 6.9. Stone sills.
+- 4 RECTANGULAR windows per floor, 0.95 m wide, at s = 1.77, 3.41, 6.95, 8.64. Each has a very shallow segmental brick head (rise 6 cm) and a stone sill. Lower floor sill 1.85 / head 3.51; upper floor sill 5.1 / head 6.86. Window AC units sit in lower windows 2 and 4 (r2 fix from the core lead; the same window type is used on facades 0 and 5).
 - Door at s 4.65-5.65 with its sill at 1.3 m and a small lamp above it.
-- Concrete plinth with a landing (s 4.4-6.0, 1.2 m deep). 8 risers descend W along the wall to s≈8.3. Black pipe railings.
+- Concrete plinth with a landing (s 4.4-6.0, 1.2 m deep). 8 risers run PARALLEL to the wall, descending W to s≈8.3. Black pipe railings on the outer edge and the wall side, plus an areaway railing at grade left of the landing (s 0.6-4.3).
 
 ### Facades 0 (S, 29.1 m) and 5 (wing W, 9.4 m)
 No street-level image (inner campus side, facing Hurtig). **Assumed**: plain brick, same window type as facade 4.
 Facade 0 has 8 bays at 3.4 m with a service door at grade; facade 5 has 2 bays.
 
-### Not verified
+### Not verified (UNVERIFIED, accepted by the core lead in r2)
+- Facade 1 (E) beyond its N end and facades 0 (S) and 5 (wing W) are ASSUMED. No photo covers them.
 E-face and S-face window counts, roof unit sizes, and the exact grade (the real site slopes down to the S, exposing the wing plinth; the game ground is flat).
+
+### Deliverables
+- Compares: compare-north-stbotolph.png, compare-northeast.png, compare-west-wing.png, compare-aerial.png; game-only day/night N elevation: game-north-day-night.png.
+- The 2019 Mapillary GPS positions are 5-9 m off (the cameras land on the sidewalk next to the garage in game). The compare poses were corrected by hand to the road position visible in each photo:
+  144231977684341 -> `221.5,1.7,-72.3,120,3`; 520159972730081 -> `232,1.7,-78,119,3`; 742586306424112 -> `196.5,1.7,-41,207,2`.
+- Budget (r2): GLB 12 meshes / 12 materials (12 draw calls), 32.6k tris, 0.50 MB.
