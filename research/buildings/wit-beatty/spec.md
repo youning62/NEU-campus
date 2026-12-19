@@ -99,12 +99,15 @@ Export: 1 object `beatty_hall`, 11 materials = 11 draw calls, 23.0k tris, GLB 1.
   The William H. Flanagan Campus Center" lettering and the tall navy WENTWORTH banner at the **west** end of the north face,
   directly beside the light-grey NW stair tower. The lead's note said "NE face next to the light-grey pier". The pier in those
   photos is the NW tower (the E end of the north face meets the CEIS walk, with no banner visible from the quad). Modelled at
-  the NW end. Doors at u = 3.4 m from the NW corner. The banner is navy with a blueprint grid, a yellow band with
-  WENTWORTH (serif bold) and INSTITUTE OF TECHNOLOGY below it, over floors 2-4 (3.4-12.2 m), standing 0.55 m proud.
+  the NW end. Doors are 3.4 m in from the pavilion's W end. The banner is sized from the 2015 photo, using the doors as scale: 5.3 m wide x 5.8 m tall
+  (2.8-8.6 m), on the main wall u 5.9-11.2 from the NW corner, standing 0.55 m proud. It is navy with a blueprint grid, a yellow band with
+  WENTWORTH (serif bold) and INSTITUTE OF TECHNOLOGY below it. West of it is a light-grey panelled pier (u 4.0-5.8, 2.75-8.6 m).
 - **Pavilion glass:** transparent material `glassLitPavBeatty` (alpha 0.40, glTF BLEND) with a dark neutral tint. It has an
   explicit `neuNight` (day #2a3136 @0.10, so glb.js does not add its pale sky emissive; night warm). There is a dark interior back
   plane (glassLit, which glows at night), a ceiling slab and 3 columns, so the sky never shows through. Mullions/transoms 0.05 m silver.
-- **Concrete:** albedo raised to #e7dcc8 (warm off-white). Target ~#cfcac0 in sun.
+- **Concrete:** albedo #f3e5ce (warm off-white). Rendered in sun (south face, h13): #c8c4ba-#cecbc1, against a target of ~#cfcac0. In shade it reads ~#8a8e88.
 - **Ribbons:** glass F+1.2..F+3.3 (2.1 m of 3.6 m = 58 %), recessed 0.40 m in the wall. Spandrel bands are 0.22 m and piers
   0.32 m proud, so the glass sits 0.62 m behind the spandrels and 0.72 m behind the piers.
-- Export: 12 materials = 12 draw calls, 29.1k tris, GLB 1.76 MB.
+- Export: 12 materials = 12 draw calls, 29.1k tris, GLB 1.79 MB.
+- Compares: compare-north-drone, compare-north-quad, compare-pavilion-lawn (new), compare-south-wardst, compare-south-wing,
+  compare-aerial, night.png, game-north-pavilion.png.

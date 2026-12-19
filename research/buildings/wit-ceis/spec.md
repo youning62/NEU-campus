@@ -68,7 +68,7 @@ roof equipment layout inside the screen.
   north bump u 16.9-32.2 to v 38.33 (BPDA). The ground floor still follows OSM, so the larger look in the street compares
   comes from Mapillary GPS/pose error.
 - West face: grey-green glass `glassWest` #5a6e7c, dense silver fins at ~0.75 m (Array), silver frame/mullions `ceisSilver` #a8adb0.
-- East blades: grey-green glass panels framed by light silver stiles and rails (the dark `ceisFin` material is gone).
+- East blades: light silver panels with silver stile and rail edge frames (the dark `ceisFin` material is gone; I used silver rather than glass so the blades do not glow at night).
 - Ground-floor storefront: transparent `glassStore` (alpha 0.38, glTF BLEND), with dark interior back planes 2.4 m inside
   plus an interior floor and ceiling.
 - Roof screen: light silver perforated metal (#9aa0a3 average), extent u 5-36 / v 13-35.5 (BPDA 23.4-25 m level, widened to

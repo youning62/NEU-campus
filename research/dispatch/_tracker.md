@@ -147,7 +147,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | huntington-270-280 | east | a409ad02144809205 | ACCEPTED (Blender) |
 | columbus-cunard-rowhouses | columbus | a7687fea1707a753a | ACCEPTED (Blender r1) |
 | ryder-hall | westvillage | abae4051ba76f8a41 | ACCEPTED (Blender; mat follow-up: pyramid glass, brick recheck) |
-| wit-ceis | fenway | aed5f2fdfbf5ac799 | running |
+| wit-ceis | fenway | aed5f2fdfbf5ac799 | accepted |
 - TOOL: compare-aerial game half often rotated/scaled vs ortho (319, 313-315). Curry agent got it right by shooting top-down over aerial.py rect and resizing — fix compare tool or document in SKILL.md.
 - TOOL: compare.py --slug renders 1280x720 (violates 960x540 rule); agents use --ref/--game.
 | nightingale-hall | westvillage | a129ea07594cbc827 | ACCEPTED (z-fight trim fix) |
@@ -164,7 +164,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - POLISH dana-research-center: canopy fascia thicker (~0.5-0.6 m box); SW slot glass ~1.3 m wide.
 | 407-huntington | westvillage | a1969bbf5fb0064aa | ACCEPTED (12 calls, 34.1k) |
 | fenway-center | north | a7dd2c963ce9e0153 | ACCEPTED r2 (12 calls; SE fence follow-up after roads) |
-| wit-beatty | fenway | ae7ff2c52b1a3efd8 | r2 fix (pavilion glass, signage, recessed ribbons, re-shoot drone) |
+| wit-beatty | fenway | ae7ff2c52b1a3efd8 | accepted |
 - 2026-12-18 16:00Z: ALL agents resumed with the Blender switch (research/dispatch/BLENDER_SWITCH.md).
 - QUEUED fenway (dispatch when load allows, <~25 running): wit-annex, wit-ira-allen, wit-tansey, ward-st-headworks (briefs have Blender notes).
 - NOTE speare-stetson-quad: .blend predates the sign-atlas fix (JS canvas). Re-import (BLENDER_SWITCH steps 1-3) before the first Blender edit. POLISH rotc-335: areaway railing at the basement doors (Blender).
@@ -180,14 +180,14 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | wit-annex | fenway | ae004e0bcff0454eb | accepted r1 |
 | wit-ira-allen | fenway | a55e05d7d355ee025 | ACCEPTED (9 calls, 23.8k) |
 | tremont-985-995 | columbus | ae1b0d2fe6138412e | fix r1 (buff brick, bow glass) |
-| roxse-homes | columbus | a5383e6c46ae8c7fe | running |
+| roxse-homes | columbus | a5383e6c46ae8c7fe | r2 delivered, lead review |
 - Tools TODO: shared multi-pose shot script (see .agent/fenway-center/multi.mjs) to cut shot-queue CPU.
 | wit-tansey | fenway | a8762d6efdbbebe3c | accepted r1 |
 | symphony-plaza-east-shops | east | ac4ce0a5443610ba4 | ACCEPTED (2 calls) |
 | huntington-263-289-north (seam fix) | east | acd2d76911ba38104 | ACCEPTED (opt: parapet return 1 bay on Gainsborough) |
 | tremont-971-981 | columbus | ab54bf5f4599fd199 | running |
-| tremont-east-980-1012 | columbus | af2c3ad40c8e56c54 | running |
-| rubenstein-hall | westvillage | a04238db19bf5607f | running |
+| tremont-east-980-1012 | columbus | af2c3ad40c8e56c54 | r1 delivered, lead review |
+| rubenstein-hall | westvillage | a04238db19bf5607f | accepted |
 | holmes-hall | westvillage | a1b658d86186cfe07 | fix r1 (segmental heads, drop lettering) |
 | hurtig-hall | core | a9f8ab1bbbec78eb7 | ACCEPTED (10 calls, 27.7k) |
 | meserve-hall | westvillage | a73f657bfd556f377 | running |
@@ -203,7 +203,9 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | cullinane-hall | core | adeeaec49509446b4 | running |
 | levine-hall | north | a83e2fcb4dbc84360 | running |
 - gardner-museum: Y slightly stronger; projecting white porch at north entrance; banner to current purple/yellow art; better Evans Way pose.
-| ward-st-headworks | fenway | a22282368e4ecbb4e | running |
+| ward-st-headworks | fenway | a22282368e4ecbb4e | ON HOLD (core-campus focus; agent finishing) |
 | tremont-971-981 | columbus | ab54bf5f4599fd199 | ACCEPTED (12 calls, 25.9k) |
 - wit-ira-allen: browner brick; horizontal channel rustication on basement; ground-floor windows slightly smaller.
 - POLISH fenway palette: wit-annex + wit-ira-allen brick → darker brown-red; annex Gothic frontispiece relief; tansey upper panels → greyer taupe #8f8274; ground lawn (not brick) around tansey.
+- POLISH fenway: wit-beatty pavilion glass slightly milky, upper spandrels read flat; wit-ceis west frame panels cream → silver-grey.
+- FOCUS 2026-12-19 (user): render/realism only for core NEU campus (Snell–main gate–Curry loop + quad). Fenway queue on hold (ward-st-headworks, annex-porch-block).

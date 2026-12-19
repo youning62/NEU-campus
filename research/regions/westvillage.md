@@ -25,7 +25,7 @@ Agents are spawned by main (region leads have no Agent tool); queue order = tabl
 | 14 | `shillman-hall` | Shillman Hall | w29574944 | 10 mapillary | 60k | ACCEPTED (r1, Blender GLB) — compare-arc-commons03, sw-tower-commons01, f1-29372103415746208, aerial, night; 11 calls, 18.7k tris; optional: darker glass/brick |
 | 15 | `nightingale-hall` | Nightingale Hall | w88149479 | 15 mapillary | 60k | ACCEPTED (r1, Blender GLB) — compare-forsyth-arc-s, ne-pavilion, f6-entrance, f4-awning, aerial, night-forsyth; 8 calls, 23.2k tris; optional: lighter glass, brick recheck, thin banners |
 | 16 | `lake-hall` | Lake Hall | w88149480 | 6 mapillary | 60k | ACCEPTED (r1, Blender GLB) — compare-corner-commons, f4-greenleaf, f5-leon-41a, f5-leon-entrance, aerial, night-corner; 11 calls, 47.4k tris, 1.1 MB |
-| 17 | `holmes-hall` | Holmes Hall | w88149478 | 4 mapillary | 60k | running |
+| 17 | `holmes-hall` | Holmes Hall | w88149478 | 4 mapillary | 60k | FIX r1 (segmental brick heads not round+cream rings; remove unverified HOLMES HALL text) → auto-accept; 11 calls, 35.9k tris |
 | 18 | `meserve-hall` | Meserve Hall | w29650860 | 5 mapillary | 60k | running |
 | 19 | `heating-plant` | Northeastern Central Heating Plant (41 Leon St) | w29650865 | 1 mapillary | 60k | brief ready |
 | 20 | `knowles-center` | Knowles Center (School of Law) | w29738909 | 10 mapillary | 60k | ACCEPTED (r2, auto) — compare-north-commons, f2, f1 x2, aerial, night |
@@ -36,7 +36,7 @@ Agents are spawned by main (region leads have no Agent tool); queue order = tabl
 | 25 | `cabot-center` | Cabot Physical Education Center | w29572600 | 15 mapillary | 60k | ACCEPTED (r2, Blender GLB) — compare-f5_3, f3_0, f0_0, aerial, night; 10 calls, 400 KB; nits: collage graphic, glass flat |
 | 26 | `barletta-natatorium` | Barletta Natatorium | w181029628 | 9 mapillary | 60k | brief ready |
 | 27 | `407-huntington` | 407 Huntington Avenue | w29615859 | 20 mapillary | 60k | ACCEPTED (r2, auto, Blender GLB) — brick #ad9c7f, limestone #c2bba9, arched W entrance, split roof; 12 calls, 34.1k tris |
-| 28 | `rubenstein-hall` | Rubenstein Hall | r64073 | 26 mapillary | 60k | running |
+| 28 | `rubenstein-hall` | Rubenstein Hall | r64073 | 26 mapillary | 60k | ACCEPTED (r1, Blender GLB) — compare-f5, court, f8, f9, aerial, night; 12 calls, 22.4k tris; optional: bigger limestone arch entrance, dark roof |
 | 29 | `burstein-hall` | Burstein Hall | w29742597 | 6 mapillary | 60k | brief ready |
 | 30 | `westvillage-landscape` | WV Quadrangle, courtyards, pitch, garage roof garden, lawns | – | aerial | 80k | brief ready |
 | 31 | `marino-huntington-shops` (shop block) | Tatte, Anna's Taqueria, Wollaston's@-120,-61 | claimsPois | marino refs | 20k | ACCEPTED (r2, auto) — Anna's shown vacant, hidesAreas + paving |
@@ -89,3 +89,5 @@ Agents are spawned by main (region leads have no Agent tool); queue order = tabl
 - Running: lake, meserve, holmes, rubenstein. Next slot: west-village-garage.
 - lake-hall r1 accepted. Jagged brick traced to nightingale (z-fight at distance) → nightingale reopened, small fix. South Leon entrance: owner by footprint (w88149480 Lake vs w88149478 Holmes).
 - Jagged brick = pipeline artifact (--only stub drew OSM box + GLB still loaded → z-fight); fixed by main in main.js/build.mjs. Nightingale back to ACCEPTED; trim offset kept. Integration-check note: include neighbours in --only, or rely on the stub fix.
+- holmes-hall r1 reviewed (f1 x3, aerial, night): fix window heads + remove unverified frieze text; Meserve height vs Holmes party wall forwarded to meserve agent.
+- rubenstein-hall r1 accepted; optional: limestone arched entrance enlarge, roof ~#55585a.

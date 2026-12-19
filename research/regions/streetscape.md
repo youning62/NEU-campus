@@ -185,3 +185,13 @@ Mismatches:
   - Routing to roads-markings:
     - BUS STOP kerb lettering can now read research/streets/bus-stops/placed.json.
     - Ruggles@Parker and the Forsyth Way corner have concrete sidewalks in the panos, but the game has brick.
+- 2026-12-19 lamps-furniture r2 → **FIX (small)** (Ruggles Bluebikes 26 docks, 53 corner doubles dropped, 23 mast
+  luminaires, Leon lanterns and bollards, MFA banners, 51 reservation post-tops on ctx.greenline.verge). The Leon and MFA
+  compares match well.
+  1. The Bluebike bike model reads as white X-shapes from the street. It needs the step-through silhouette: white frame,
+     blue fender/basket.
+  2. Prove the 51 reservation lamps with a day + night shot at MFA or west of Parker.
+  3. Mast luminaires driven by S.signalPoles, on every mast with a streetlights.json light within ~4 m (not just
+     coincidences).
+  - Lead added `S.signalPoles` (streetscape.js) and _common addendum (3); signals-signs must fill it.
+  - (a) Dock-polygon trim of the green track → roads-markings (relayed directly by the sub; also on its list).

@@ -51,7 +51,7 @@ export async function build(ctx) {
     specs: { default: { wall: { color: '#b9a084', material: 'brick' }, base: { h: 1.6, color: '#8b8a84', depth: 0.05 },
       floors: 4, ground_h: 4.7, floor_h: 2.95, window: { w: 1.0, sill: 0.75, head: 2.5, type: 'punched', frame: '#2b2723', glass: '#3a434b' },
       bays: { width: 2.3 }, cornice: { h: 0.45, depth: 0.35 }, parapet: { h: 0.28, coping: true } } },
-    roof: { color: '#77777a' },
+    roof: { color: '#55585a' },
   });
   const meshes = kit.flush();
 

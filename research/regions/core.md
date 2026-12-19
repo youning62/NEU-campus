@@ -29,10 +29,10 @@ mat.js, example.js). Briefs: `research/dispatch/core/` (`_common.md` + one per s
 | dana-research-center | Dana Research Center (达纳研究中心) | w29948394 | BOS-SOXGL… (shared) | (−13,194) | ACCEPTED r2 (11/2.1k) |
 | egan-research-center | Egan Research Center (伊根研究中心) | w88147649 | BOS-VGVSI-F9V8E-FM5VY 25.44 (shared w/ Raytheon) | (50,207) | ACCEPTED r2 (9/10.0k) |
 | raytheon-amphitheater | Raytheon Amphitheater (雷神阶梯教室) | w29806482 | BOS-VGVSI… (shared) | (−9,270) | ACCEPTED r1 (7/7.1k) |
-| forsyth-building | Forsyth Building (福赛斯楼) | w29803810 | BOS-DD3U8-7LK2A-0AJJO 12.76 | (−33,137) | brief ready |
-| latinx-student-cultural-center | Latinx Student Cultural Center (拉丁裔学生文化中心) | w29945725 | BOS-HW4UZ-AA8KP-H7000 8.06 | (−47,181) | brief ready |
+| forsyth-building | Forsyth Building (福赛斯楼) | w29803810 | BOS-DD3U8-7LK2A-0AJJO 12.76 | (−33,137) | ACCEPTED r2 (12/26.3k) |
+| latinx-student-cultural-center | Latinx Student Cultural Center (拉丁裔学生文化中心) | w29945725 | BOS-HW4UZ-AA8KP-H7000 8.06 | (−47,181) | agent running |
 | robinson-hall | Robinson Hall (罗宾逊楼) | w29804783 | BOS-CQO3G-J73IW-IA5Y7 23.96 | (204,59) | ACCEPTED r2 (8 calls, 3.0k tris) — NW/NE unverified (no imagery) |
-| hurtig-hall | Hurtig Hall (赫蒂格楼) | w29650835 | BOS-0CCW5-K3Z8C-LU1JV 25.05 | (250,3) | brief ready |
+| hurtig-hall | Hurtig Hall (赫蒂格楼) | w29650835 | BOS-0CCW5-K3Z8C-LU1JV 25.05 | (250,3) | ACCEPTED r1 (10/29.0k) |
 | cullinane-hall | Cullinane Hall (卡利南楼) | w29741410 | BOS-QY8FY-OEYG7-6Z5PB 11.28 | (215,−30) | brief ready |
 | site-core | Krentzman Quad, Husky statue, Husky plaza, Centennial Common, Science Quad, Sculpture Park, paths | areas (no replaces) | – | – | round 1 done → fix sent (husky sculpt, gateway lettering) |
 
@@ -111,3 +111,5 @@ all others 0 → agents must relax `--max-dist/--max-oblique/--no-los` and use C
 - 2026-12-19 forsyth-building r1 (Blender, 12 calls, 26.3k tris): FIX 1 — black full-height band at end of N corner wrap (normals/gap). W front excellent; E/S unverified accepted.
 - 2026-12-19 husky-statue r5: ACCEPTED (form/legs/head at viewing distance; 33.9k tris). In-lobby check deferred to lane-B Ell interior merge. POLISH: rounded gold nose wedge, eye sockets, flatten cheek-ruff lumps, +5-10% muzzle.
 - 2026-12-19 mugar-life-sciences r1 (Blender, 9 calls, 34.3k tris): FIX materials only — brown frames/louvres (#5e4a37) not black; grey roof. Geometry accepted.
+- 2026-12-19 hurtig-hall r1 (Blender, 10 calls, 29.0k tris): ACCEPTED with no-review tweaks — warmer brick to match Robinson; remove invented SW sign text. NW face to re-check after Cullinane r2.
+- 2026-12-19 forsyth-building r2: ACCEPTED (black corner strip removed; N compares re-shot clean, verified by lead). latinx-student-cultural-center: dispatched/running.

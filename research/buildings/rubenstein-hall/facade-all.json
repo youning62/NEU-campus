@@ -9,7 +9,7 @@
   "split": {"A": {"edge": 5, "u": 14.6}, "S": {"edge": 8, "u": 23.0}},
   "colours": {
     "tan": "#b9a084", "grey": "#c9c4bc", "red": "#8b5a47", "cream": "#d0c5b0", "base": "#8b8a84",
-    "trim": "#d8d1c2", "frame": "#2b2723", "glass": "#3a434b", "wood": "#6e2c20", "roof": "#77777a"
+    "trim": "#d8d1c2", "frame": "#2b2723", "glass": "#3a434b", "wood": "#6e2c20", "roof": "#55585a"
   },
   "levels": {
     "low_roof": 13.55, "low_top": 14.0, "high_roof": 16.65, "high_top": 17.0, "pav_top": 17.3, "hi_plain_top": 17.2,

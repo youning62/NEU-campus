@@ -34,12 +34,13 @@ Status legend: brief ready · dispatched · review · done (compare images revie
 ## Priority C — Wentworth south of Huntington (Parker / Ward / Ruggles side)
 | # | slug | name | OSM ids | BPDA | status |
 |---|------|------|---------|------|--------|
-| 16 | wit-ceis | Center for Engineering, Innovation & Sciences | w835089778 | BOS-JR2EV-F3E6N-5Y4DH | fix #1 sent (Blender r1: 11 calls, 5.3k, 265 KB) |
-| 17 | wit-beatty | Beatty Hall (+ Alumni Library, Dunkin') | w29717385 | BOS-UP94R-DJUUZ-PMGUP | fix #1 sent (Blender r1: 11 calls, 23.0k, 1.55 MB) |
+| 16 | wit-ceis | Center for Engineering, Innovation & Sciences | w835089778 | BOS-JR2EV-F3E6N-5Y4DH | **done** r2 (Blender, 12 draws, 6.75k) |
+| 17 | wit-beatty | Beatty Hall (+ Alumni Library, Dunkin') | w29717385 | BOS-UP94R-DJUUZ-PMGUP | **done** r2 (Blender, 12 draws, 29.1k) |
 | 18 | wit-annex | Annex Central / Annex South / Annex North | w29650905, w29650915, w29628092 | BOS-LNZEN-772XJ-D70M5 | **done** r1 (Blender, 10 calls, 28.6k, 735 KB); also claims w29741647 (BPDA corridor/sheds 3–4 m) |
 | 19 | wit-ira-allen | Ira Allen / Center for Sciences & Biomedical Eng. | w29628415 | BOS-YEB97-6S30K-M5PYV | **done** r1 (Blender, 9 calls, 23.8k, 806 KB) |
 | 20 | wit-tansey | Tansey Gymnasium | w29611938 | BOS-8N5HW-1VR0K-1NM3P | **done** r1 (Blender, 11 calls, 2.6k, 474 KB) |
-| 21 | ward-st-headworks | Ward Street Headworks | w29555018 | BOS-DSEUJ-BOR3S-TA266 | brief ready |
+| 21 | ward-st-headworks | Ward Street Headworks | w29555018 | BOS-DSEUJ-BOR3S-TA266 | ON HOLD (focus narrowed to core NEU) |
+| 22 | annex-porch-block | small grey block by Annex porch (Parker St), low priority | w212127841 | (BPDA match tbd) | ON HOLD (focus narrowed to core NEU) |
 
 ## Out of range / other regions
 - MassArt main campus (621 Huntington: Kennedy, Tower, Design & Media Center) — BPDA BOS-Q84GB-1QFBK-8CVZB etc. at x ≈ −840; **no OSM roads/ground there** (extract ends at x ≈ −704) → skip unless ground is extended.
@@ -93,3 +94,7 @@ See `PALETTE` in `src/world/b/fenway/_kit/index.js`.
 - wit-ira-allen accepted r1. Nits: brick slightly red; basement banding flat; E face guessed. Ground N of building is grass where a fenced parking lot should be (ground/streetscape issue).
 - wit-annex accepted r1. w29741647 claimed (modelled per BPDA, not OSM 12 m). Nits: brick bright red (palette pass with ira-allen); Gothic frontispiece flat; Annex South guessed. Open: w212127841 grey block in front of porch, ownership unknown.
 - wit-tansey accepted r1. Nits: upper panels warm tan vs grey taupe; W face copied; 2.5 m BPDA shed omitted; ground brick-to-wall where photo shows lawn (ground layer).
+- w212127841 added to the inventory as annex-porch-block (low priority; brief written; queued after ward-st-headworks). wit-annex and wit-tansey committed 999aadf.
+- Queue HOLD: user narrowed focus to core NEU campus. No new fenway dispatches (ward-st-headworks, annex-porch-block on hold). Still reviewing wit-beatty r2, wit-ceis r2.
+- wit-beatty accepted r2. Nits: pavilion glass slightly milky in lawn view; brutalist spandrel depth flatter than photo; W/E faces unverified.
+- wit-ceis accepted r2. Nits: W end panels still cream (should be silver-grey); fins faint at distance. Region: 20/22 done, 2 on hold.

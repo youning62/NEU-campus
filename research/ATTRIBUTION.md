@@ -2872,3 +2872,11 @@ Research references only (nothing embedded in the game):
   - Mapillary images 1678303785703025, 471067624003495, 2838600459787483, 1914874245328369, 239709381244223 (2019-12 / 2020-01) — CC-BY-SA 4.0, Mapillary contributors — 1894/1926 building and silver-screen block (reference only)
   - Mapillary panoramas 1449162200111987, 1131137833154476, 1648784290268751, 2318984508641311 (2026-11) — CC-BY-SA 4.0, Mapillary contributors — show the tower is now hidden from Huntington Ave (reference only)
   - BPDA 3D Smart Model BOS-GIZC8-X4G7X-Q151C, BOS-8UAMS-10E6L-50H7T and BPDA 2023 orthophoto (PDDL) — heights and roof levels; aerial used in compare-aerial.png
+- levine-hall (Levine Hall and Saint Stephen Street Complex):
+  - Mapillary panoramas 1765509124536320, 1161343329732517, 2369724743802338, 1607216994046625, 1812945029953776, 1802323771020199 (2026-11-22) — https://www.mapillary.com/app/?pKey=<id> — CC-BY-SA 4.0, Mapillary contributors — St Stephen St / Opera Pl facade references, used in compare-*.png (re-projected crops)
+  - Mapillary panorama 1420733454928728 (2017-10-11) — CC-BY-SA 4.0, Mapillary contributors — Opera Place facade reference, used in compare-opera-1420733454928728.png
+  - BPDA 3D Smart Model BOS-958PW-9E0B1-ED5Y7 and BPDA 2023 orthophoto (PDDL) — heights, bulkheads; aerial used in compare-aerial.png
+  - OpenStreetMap way 29575663 (ODbL) — footprint
+- Mapillary image 2540190233139770 (2026-11-23) — https://www.mapillary.com/app/?pKey=2540190233139770 — CC-BY-SA 4.0, Mapillary contributors — ref for holmes-hall facade 1 (Leon St entrance)
+- Wikimedia Commons "File:Leon Street in Boston, March 2020.jpg" — Edward Orde — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Leon_Street_in_Boston,_March_2020.jpg — ref for holmes-hall (Leon St facade, buff top storey and parapet, south wall above Meserve)
+- Wikimedia Commons "File:Meserve Hall, Northeastern University.jpg" — Piotrus — CC BY-SA 2.5 — https://commons.wikimedia.org/wiki/File:Meserve_Hall,_Northeastern_University.jpg — context ref for holmes-hall (neighbour brick and windows)
