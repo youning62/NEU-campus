@@ -163,7 +163,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | forsyth-building | core | a8cb8e960975f0064 | ACCEPTED (12 calls, 26.3k) |
 - POLISH dana-research-center: canopy fascia thicker (~0.5-0.6 m box); SW slot glass ~1.3 m wide.
 | 407-huntington | westvillage | a1969bbf5fb0064aa | ACCEPTED (12 calls, 34.1k) |
-| fenway-center | north | a7dd2c963ce9e0153 | ACCEPTED r2 (12 calls; SE fence follow-up after roads) |
+| fenway-center | north | a7dd2c963ce9e0153 | accepted r3 (SE fence + door gap) |
 | wit-beatty | fenway | ae7ff2c52b1a3efd8 | accepted |
 - 2026-12-18 16:00Z: ALL agents resumed with the Blender switch (research/dispatch/BLENDER_SWITCH.md).
 - QUEUED fenway (dispatch when load allows, <~25 running): wit-annex, wit-ira-allen, wit-tansey, ward-st-headworks (briefs have Blender notes).

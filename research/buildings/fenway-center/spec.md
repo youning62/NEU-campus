@@ -95,3 +95,14 @@ The tall brick chimney is at its W corner. The W wing is a low brick block with 
   - `ctx.siteKeepOut` polygon covering the fence strip and beds, so streetscape's `ststephen-n` railing, street trees and lamps do not double it.
 - **Not built: the fence along the SE (St Stephen) front of the narthex.** The game's St Stephen sidewalk runs up to the narthex wall (curb at s≈-1.4), so there is no room. This is a ground/streetscape conflict, not a model omission.
 - **Narthex door check:** the "lantern over a pointed lit doorway + arched side window" in Mapillary 203372834707033 is the NE aisle bay-1 door (s 3.9, lantern lampLantern) plus the bay-2 aisle window. The red narthex porch door is further left. Both are modelled.
+
+## r3 (SE narthex fence run)
+- **Fence:** same pickets and curb as the NE run, built as one continuous line: narthex wall (127.4,-231.6) → (128.88,-230.26) → (135.58,-237.66) → 3.6 m step-out with a corner post → NE fence first point (132.92,-240.08) → NE run.
+- **Bed:** SE bed with mulch, 2 shrubs and 4 grass clumps.
+- **Gate:** none (left closed, per spec). The 2026 se-front photo (Mapillary 1622136152392912) shows no gate at the narthex door. The paving there reads as open up to the door.
+- **JS:** the collider polyline is extended and a second siteKeepOut polygon covers the SE bed.
+- **Budget:** 12 calls, 29,970 tris, GLB 455 KB.
+- **r3b:** following the photo, the fence has an open gap in front of the red narthex door, about 2.8 m (n −9.15..−6.35), with posts at both ends.
+  - The gap is paved with granite up to the door. The collider is split at the gap and the siteKeepOut excludes it.
+  - The SE plants were mirrored onto the wrong side (m sign); this is fixed.
+  - Budget: 12 calls, 29,658 tris, GLB 451 KB.
