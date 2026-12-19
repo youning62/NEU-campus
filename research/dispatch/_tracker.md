@@ -150,11 +150,11 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | wit-ceis | fenway | aed5f2fdfbf5ac799 | running |
 - TOOL: compare-aerial game half often rotated/scaled vs ortho (319, 313-315). Curry agent got it right by shooting top-down over aerial.py rect and resizing — fix compare tool or document in SKILL.md.
 - TOOL: compare.py --slug renders 1280x720 (violates 960x540 rule); agents use --ref/--game.
-| nightingale-hall | westvillage | a129ea07594cbc827 | ACCEPTED (Blender; optional glass/brick/brackets) |
+| nightingale-hall | westvillage | a129ea07594cbc827 | reopened: z-fight trim offset |
 - POLISH west-village-f: lawn-face glass too pale/blue (~#2a3742), windows staggered not regular.
 | mugar-life-sciences | core | abae0942ad5398049 | running |
 | sb-huntington-317-331 | north | af5e6a8e26ba484d8 | ACCEPTED |
-| lake-hall | westvillage | adaff8ce4c5e0181b | running |
+| lake-hall | westvillage | adaff8ce4c5e0181b | ACCEPTED (11 calls, 47.4k) |
 - LATER: sign-only addition on ROTC-335/337 stretch (black '...ngton ... shop' panel + vertical realty sign), per north lead.
 | sb-huntington-303-315 | north | a8b4339be4293d123 | ACCEPTED (Blender) |
 | gainsborough-50-58 | north | a5d2795ed5e149d1b | ACCEPTED (Blender; polish: rear-yard lawn hidesAreas) |
@@ -190,3 +190,5 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | rubenstein-hall | westvillage | a04238db19bf5607f | running |
 | holmes-hall | westvillage | a1b658d86186cfe07 | running |
 | hurtig-hall | core | a9f8ab1bbbec78eb7 | running |
+| meserve-hall | westvillage | a73f657bfd556f377 | running |
+| west-village-garage | westvillage | a2b9ed70e96a4acda | running |
