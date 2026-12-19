@@ -13,7 +13,7 @@
 | ruggles-station | columbus | aa4bc751daba1c3d3 | ACCEPTED (r2) |
 | ell-hall | core | ac3a66e99d46dae41 | ACCEPTED (r4, lobby vestibule) |
 | hayden-hall | core | a42295bed86046e99 | ACCEPTED (facades unverified) |
-| site-core | core | a4183488aec86f95c | gateway, Centennial, paths, Egan surroundings ACCEPTED; husky r5 conditional (head close-up + leg polish) |
+| site-core | core | a4183488aec86f95c | gateway, Centennial, paths, Egan surroundings ACCEPTED; husky-statue ACCEPTED r5 (in-lobby check after lane B Ell merge) |
 | dodge-hall | core | a1e12ab4b39acdda3 | ACCEPTED (r2) |
 | huntington-497 | fenway | ae4c50526e58143bb | ACCEPTED (r2) |
 | wit-555-huntington | fenway | a513f37d4d58bee6a | ACCEPTED (r2) |
@@ -194,3 +194,9 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | west-village-garage | westvillage | a2b9ed70e96a4acda | running |
 | nec-slpc | east | ab34dec66744fbf6b | running |
 | latinx-student-cultural-center | core | a7454ff47d4dd5acf | running |
+| mass-ave-352-374 | east | abf914b55c897f6df | running |
+
+## POLISH notes (non-blocking)
+- husky-statue (core lead, r5): gold nose -> small rounded wedge with nostrils tapering into ridge strip; shallow almond eye sockets at the stop; flatten ruff cheek lumps so jaw line shows; muzzle +5–10% length. Do when a real reference photo is available or with the Ell interior check.
+- east-village: tower glass paler silvery-grey with light mullions.
+- fences-railings: underpass ring band sits just under the top rail, not at the bottom.

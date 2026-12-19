@@ -109,3 +109,4 @@ all others 0 → agents must relax `--max-dist/--max-oblique/--no-los` and use C
 - 2026-12-19 site-core item 5 Egan stair surroundings r2: ACCEPTED (lawn rects belong to isec-bridge; main routed).
 - 2026-12-19 husky-statue r5: CONDITIONAL ACCEPT — needs a correctly framed head close-up (with Ell); POLISH: blend foreleg tops into chest.
 - 2026-12-19 forsyth-building r1 (Blender, 12 calls, 26.3k tris): FIX 1 — black full-height band at end of N corner wrap (normals/gap). W front excellent; E/S unverified accepted.
+- 2026-12-19 husky-statue r5: ACCEPTED (form/legs/head at viewing distance; 33.9k tris). In-lobby check deferred to lane-B Ell interior merge. POLISH: rounded gold nose wedge, eye sockets, flatten cheek-ruff lumps, +5-10% muzzle.
