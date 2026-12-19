@@ -162,7 +162,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - LATER east: South End rows queued last (st-botolph-east-row, albemarle-blackwood, wellington-st, claremont-park). Cumberland St 17-31, Greenwich Park 20-40, Columbus Ave 537-569 stay legacy for now; revisit after all queues are done.
 | forsyth-building | core | a8cb8e960975f0064 | running |
 - POLISH dana-research-center: canopy fascia thicker (~0.5-0.6 m box); SW slot glass ~1.3 m wide.
-| 407-huntington | westvillage | a1969bbf5fb0064aa | REVIEW (westvillage) |
+| 407-huntington | westvillage | a1969bbf5fb0064aa | ACCEPTED (12 calls, 34.1k) |
 | fenway-center | north | a7dd2c963ce9e0153 | r2 fix (fence+beds, re-pose se-front, narthex) |
 | wit-beatty | fenway | ae7ff2c52b1a3efd8 | r2 fix (pavilion glass, signage, recessed ribbons, re-shoot drone) |
 - 2026-12-18 16:00Z: ALL agents resumed with the Blender switch (research/dispatch/BLENDER_SWITCH.md).
