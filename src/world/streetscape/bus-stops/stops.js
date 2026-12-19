@@ -16,7 +16,7 @@ export const STOPS = [
   {"id":"82","n":"Massachusetts Ave @ Huntington Ave","on":"Massachusetts Avenue","x":400.1,"z":-270.1,"r":["1"]},
   {"id":"188","n":"Massachusetts Ave @ Massachusetts Ave Station","on":"Massachusetts Avenue","x":502.6,"z":-197.0,"r":["1"],"sh":1,"hint":[509.6,-204.5],"pos":[509.8,-203.6]},
   {"id":"187","n":"Massachusetts Ave @ Massachusetts Ave Station","on":"Massachusetts Avenue","x":483.2,"z":-195.1,"r":["1"]},
-  {"id":"1253","n":"Tremont St @ Douglas Pk","on":"Tremont Street","x":511.8,"z":199.8,"r":["43"],"sh":1},
+  {"id":"1253","n":"Tremont St @ Douglas Pk","on":"Tremont Street","x":511.8,"z":199.8,"r":["43"],"sh":1,"ad":"down"},
   {"id":"11228","n":"Tremont St @ Lenox St","on":"Tremont Street","x":507.0,"z":224.6,"r":["43"],"sh":1},
   {"id":"1228","n":"Tremont St @ Hammond St","on":"Tremont Street","x":426.1,"z":286.5,"r":["43"],"sh":1},
   {"id":"1254","n":"Tremont St @ Burke St","on":"Tremont Street","x":362.0,"z":321.9,"r":["43"]},

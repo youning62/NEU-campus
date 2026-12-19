@@ -21,8 +21,11 @@
   - 360 Huntington (15.7, −39.1) comes from the geometry of pano 1113449541532901 (the ortho roof is hidden by building lean). It is now against the building railing by the Opera Pl corner, with the ad end at the NE (downstream) end, as in the pano.
 - `ad`: which end the ad panel is at, read from the panos: `up` (default), `down` or `none`.
   - `down`: 1798 Ruggles @ Parker and 81317 360 Huntington.
-  - `up`: Opera Pl.
-  - The other shelters have no clear view of the ad end and use the default `up`.
+  - `down` also: 1253 Tremont @ Douglas Pk. Its pano from the downstream side shows the lit panel at the near end.
+  - `up`, confirmed from panos: Opera Pl, 188 Mass Ave Station, 1228 Tremont @ Hammond, 1226 Tremont @ Whittier.
+  - 91 Mass Ave @ Clearway shows glass at its downstream end, so it is `up` or `none`; kept at `up`.
+  - Still on the default `up` (no usable view): 11228, 51317, 80 and 11 (no panoramas).
+  - Pano views: `.agent/bus-stops/adchk/`.
 - `lamp`: the plate is mounted on a street light. The value is the nearest `research/streets/boston_open/streetlights.json` point within 5 m of the stop.
   - Used for 61391 Forsyth Way: (−240.01, 63.94), 4.3 m away.
   - At runtime the plate goes on the actual post that lamps-furniture drew: the nearest `S.lampGrid` post within 5 m, read on the first frame, skipping mast-arm heads over the road. If none is found it falls back to its own pole.
@@ -54,13 +57,16 @@
 - It is extracted from the runtime log line `[bus-stops-placed]`. To refresh it, build, take any shot, then:
   `grep '\[bus-stops-placed\]' <shot>.log | sed 's/^\[bus-stops-placed\] //'`, and wrap the result as in the current file.
 
-## Performance (Huntington station pose 30,1.7,−72,128,−4)
-- Paired builds: +4 draw calls (shelter frame, its shadow pass, glass, atlas) and +7.6k tris.
-- The far shelter band adds 1 call when shelters are 250–900 m away.
-- Frame totals now swing by 100+ calls between builds because of other modules.
+## Performance (perf probe, 2026-12-19, per-mesh attribution of busShelter*/busStopSigns)
+Station pose 30,1.7,-72,128,-4: **4 draw calls, 11.6k tris, 0 shadow calls**.
+- The 4 calls are: shelter frame near, glass, shelter frame far (LOD1), atlas.
+- The glass is now single-sided (its panes are solidified). Before, three.js drew the double-sided transparent glass in 2 passes, which made 5 calls.
+- Quad pose: 4 calls, 11.6k tris, plus 2 shadow calls (1.7k tris).
+- Overview pose: 4 calls, 10.8k tris, plus 2 shadow calls (0.9k tris).
+- Probe script: `.agent/bus-stops/probe-bs.mjs`, a copy of `.agent/perf/probe.mjs` that tags the bus-stop meshes by name. Output: `.agent/bus-stops/probe2.json`.
 
 ## Open
 - The Silver Line station canopies (60, 4, 3 on Washington St) and stop 1593 Ruggles @ Shawmut (has a shelter) are not built, because their streets are not in the game data.
-- Ad end for shelters without a clear pano view defaults to `up` (91, 80, 1253, 11228, 1228, 1226, 11, 51317, 188).
+- Ad end still unverified (default `up`): 11228, 51317, 80, 11.
 - Kerb paint belongs to roads-markings (placed.json is provided).
 - Sign and strip text is small canvas text.

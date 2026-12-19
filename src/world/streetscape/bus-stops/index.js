@@ -197,7 +197,7 @@ async function glbKit(ctx) {
   const faces = { adFace: [], mapFace: [], nameStrip: [], signFace: [] };
   const inst = [];
   for (const e of Ps.near) { const m = e.mat.name || ''; if (FACE_MATS.includes(m)) faces[m].push(uv01(e.geo)); else inst.push(e); }
-  for (const e of inst) if (/^glass/i.test(e.mat.name)) { e.mat.side = THREE.DoubleSide; e.mat.transparent = true; e.mat.depthWrite = false; }
+  for (const e of inst) if (/^glass/i.test(e.mat.name)) { e.mat.side = THREE.FrontSide; /* panes are solidified: no double-sided transparent pass (saves 1 call) */ e.mat.transparent = true; e.mat.depthWrite = false; }
   const signSolid = [], signPole = [];
   for (const e of Pp.near) { const m = e.mat.name || ''; if (m === 'signFace') faces.signFace.push(uv01(e.geo)); else (m === 'poleBlack' ? signPole : signSolid).push(solid(e.geo.clone(), SOLID_SW[m] ?? 0)); }
   const Pa = await loadProp(ctx, adGlb), ad = { solid: [], faces: [] };
