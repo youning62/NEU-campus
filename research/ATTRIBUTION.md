@@ -2711,3 +2711,10 @@ Research references only (nothing embedded in the game):
 - Mapillary image 1242629119916240 (2023-03-24) — https://www.mapillary.com/app/?pKey=1242629119916240 — CC-BY-SA 4.0, Mapillary contributors — ref for symphony-plaza-east-shops facade 2
 - Mapillary image 3331556707037098 (2026-11-23) — https://www.mapillary.com/app/?pKey=3331556707037098 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-971-981 facade 2
 - Mapillary image 880253375864870 (2017-10-10) — https://www.mapillary.com/app/?pKey=880253375864870 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-971-981 facade 3
+
+- Curry Student Center interior (lane B, r4, 2026-12-19): YouVisit Northeastern virtual tour 360° panoramas (https://www.youvisit.com/tour/northeastern/80086), © YouVisit / Northeastern University, used as modelling reference only; no panorama pixels are committed or embedded in the game.
+- Marino Recreation Center interior (lane B, 2026-12-19):
+  - Layout reference: Northeastern University Recreation "Emergency Action Plan — Marino Center" floor diagrams (https://recreation.northeastern.edu/files/2024/10/Marino-EAP.pdf, p.10; 2023 edition also consulted), © Northeastern University.
+  - Visual reference: YouVisit Northeastern virtual tour 360° panoramas (https://www.youvisit.com/tour/northeastern/80086), © YouVisit / Northeastern University.
+  - Visual reference: NEU News photos (marino_1400 by Matthew Modoono; 092024_AS_Kristen-Puntier_001 by Alyssa Stone), © Northeastern University.
+  - All of these were used as modelling reference only. None of their pixels are committed or embedded.
