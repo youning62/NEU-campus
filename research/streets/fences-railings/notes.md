@@ -24,7 +24,7 @@
     driveway, a crossing or steps, a footpath, or within 2.5 m of rail.
   - Collider: `addPolyline`. The line is also claimed with `geo.occupy`.
 
-## Runs (19 runs, 66 pieces, ~1.6 km, 809 instances)
+## Runs (r2: 19 runs, 35 pieces, ~1.7 km, 835 instances, 16 stoop handrails)
 | run | type, height | source |
 |---|---|---|
 | Forsyth St W side (z 44–86) | picket 1.2 m | Mapillary 1148047130948716 |
@@ -45,6 +45,9 @@ Barriers more than ~700 m out are not drawn because they are unverified.
 Building-owned fences are not duplicated: Speare Hall's Huntington fence, the Stetson/Speare quad, Dodge areaway, Krentzman Quad, Annunciation Cathedral, NEC, WIT and others.
 
 ## Performance
+r2 (same pose, same build, `?nofences` A/B): 254 → 258 calls, 1,073,989 → 1,075,151 tris (**+4 calls, +1.2k tris**).
+
+r1:
 Huntington station pose (30,1.7,−72, yaw 128), A/B in the same build (`?nofences`):
 - Without fences: 197 calls / 995,832 tris.
 - With fences: 201 calls / 996,614 tris.

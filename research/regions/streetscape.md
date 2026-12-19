@@ -160,3 +160,11 @@ Mismatches:
   - Waiting on roads-markings to add `src, leftAt, rightAt` to the ctx.ground export in ground.js (currently 0 per-vertex
     roads).
   - Removed the dead legacy Bluebikes block (lamps-furniture owns Bluebikes).
+- 2026-12-19 fences-railings r2 → **ACCEPT** (St Stephen yard-line fence with 8 stoop gaps, granite underpass with
+  ring-motif railing, stylised mural, 16 stoop handrails; +4 calls / +1.2k tris).
+  - Non-blocking polish for whenever it is next touched: in the underpass pano the ring band sits just under the top
+    rail, not at the bottom.
+  - Routing:
+    - St Stephen yard surface (paving reaches the facades; it should be planted/paved yard behind the fence line) →
+      roads-markings (ground owner).
+    - Yard hedges and shrubs → greenery (already in its fix 4).
