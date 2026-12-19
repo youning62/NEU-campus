@@ -19,6 +19,7 @@ owns claimsPois, labels and colliders only.
 | Rayburn Music | wing SW shell u 11.73–18.5 | same awning profile, lettering "Rayburn Music" white bold serif with pale worn band and small red emblem at the left end. Pilasters with plinths flanking a recessed-look door u 14.32–15.58, two display windows on 0.82 m bulkheads, round sticker, white notice on the end pier. |
 | TECHCTR@BOSTON | centre door (u 9.53) | the building's office name, incised letters "TECHCTR @ BOSTON" in the frieze over the pedimented door (2020 ref 2020666108073270). Labelled as the upper-floor office entrance. |
 | (unidentified) | tower Mass Ave NW slab, shell 2 | white sign board over the door (lettering illegible in every ref, drawn as soft dark bars, no invented name), dark-framed glass door, lit OPEN sign (2026-11-04). Not labelled. |
+| (for-lease board) | wing bay-4 floor-2 window | "FOR LEASE / SUITES AVAILABLE / 617-450-3401" board inside the window (2020 + 2023 refs). |
 | street furniture | wing sidewalk | blue USPS collection box at Rayburn's left window, grey box at the NE door-bay pier (both in 2020 + 2023 refs). |
 
 ## OSM POIs that are closed / not on the street
@@ -39,7 +40,7 @@ owns claimsPois, labels and colliders only.
 - Lettering typefaces approximated with Liberation Serif.
 
 ## Budget
-GLB 2 materials (`spes_atlas`, `lampSpesOpen`) = 2 draw calls; ~1.7k tris; one 2048×1024 sign/paint atlas packed in the .blend.
+GLB 2 materials (`spes_atlas`, `lampSpesOpen`) = 2 draw calls; ~1.8k tris (GLB 130 kB); one 2048×1024 sign/paint atlas packed in the .blend.
 
 ## Sources
 Mapillary (CC-BY-SA 4.0): 657893686529594, 3713516372217494, 371798168537000, 370533988646371, 802204701674997,

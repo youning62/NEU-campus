@@ -28,6 +28,7 @@ Status legend: `brief` = brief written, `queued` = sent to main, `running`, `rev
 | 8 | `the-lyra` | building | `src/world/b/east/the-lyra.js` | w1390810270, w181035326 | BOS-B2VAJ-0TN5C-PRK2A, BOS-QM5JA-P2R60-VVOG7 | DONE | |
 | 9 | `symphony-plaza-west` | building | `src/world/b/east/symphony-plaza-west.js` | w181035322 | BOS-JN1C8-ZUUQQ-OLSTM | DONE | |
 | 9b | `mass-ave-352-374` | building | `src/world/b/east/mass-ave-352-374.js` | w212126722, r15662655, r15662656, r15662657 | BOS-1M27T-N7S6M-O9031, BOS-JLYTM-D5FA1-TGB3U | brief | |
+| 9c | `midtown-hotel` | building | `src/world/b/east/midtown-hotel.js` | r2416083 | BOS-KF7XE-KNW0Z-117WB (shared) | brief | |
 | 10 | `symphony-plaza-east` | building | `src/world/b/east/symphony-plaza-east.js` | w29719420, w181036055 | BOS-KF7XE-KNW0Z-117WB, BOS-LSZY3-E642P-16VVO | DONE | |
 | 11 | `east-village` | building | `src/world/b/east/east-village.js` | w485216231, w694623408, w694623409, w694623410, w694623411 | BOS-CWR9H-W8FN1-BJQSM, BOS-WL0TT-K7KFZ-BQVWQ | DONE | research/buildings/east-village/compare-{stbotolph,entry,tower,aerial}.png |
 | 12 | `ymca` | building | `src/world/b/east/ymca.js` | w29865786 | BOS-B8RS9-8GY8J-DONID, BOS-MGQHL-C0JII-DIPF1, BOS-WL0TT-K7KFZ-BQVWQ | DONE | |
@@ -55,7 +56,7 @@ Status legend: `brief` = brief written, `queued` = sent to main, `running`, `rev
 | 34 | `gainsborough-huntington-corner-shops` | shopblock | `src/world/shopblocks/gainsborough-huntington-corner-shops.js` | Symphony Market, Pavement Coffeehouse, Our House East, Kang's Corner |  | DROPPED (north owns) | |
 | 35 | `huntington-263-289-north` | shopblock | `src/world/shopblocks/huntington-263-289-north.js` | Bank of America@220,-220, Gong Cha, College Convenience, Playa Bowls, The UPS Store, Panera Bread, Dunkin'@224,-225, Five Guys |  |  | DONE (accepted r1; 8 draws/7k; +5 unmapped shops) | research/buildings/huntington-263-289-north/compare-1..9, game-night.png |
 | 36 | `symphony-plaza-west-shops` | shopblock | `src/world/shopblocks/symphony-plaza-west-shops.js` | Ruby Nails, Caffé Bene |  | DONE | |
-| 37 | `symphony-plaza-east-shops` | shopblock | `src/world/shopblocks/symphony-plaza-east-shops.js` | Campus Tan, Galleria Cleaners, Red Mango, Lucy Ethiopian Cafe, Rayburn Music, TECHCTR@BOSTON, UndergroundHipHop.com, Virtuosity |  | brief | |
+| 37 | `symphony-plaza-east-shops` | shopblock | `src/world/shopblocks/symphony-plaza-east-shops.js` | Campus Tan, Galleria Cleaners, Red Mango, Lucy Ethiopian Cafe, Rayburn Music, TECHCTR@BOSTON, UndergroundHipHop.com, Virtuosity |  | DONE | |
 | 38 | `westland-ave-shops` | shopblock | `src/world/shopblocks/westland-ave-shops.js` | Ichiban Yakitori Sushi House, Oakleaf Cakes, The Westland, City of Boston Credit Union, Cappy's Pizza & Subs |  | brief | |
 | 39 | `mass-ave-church-park-shops` | shopblock | `src/world/shopblocks/mass-ave-church-park-shops.js` | Saigon Fusion, Economy True Value Hardware, Fern Florist, CVS Pharmacy@215,-503, CVS Pharmacy@174,-523, Mumbai Spice Indian Restaurant, Energize, Bank of America@227,-469, United States Post Office@190,-569, Caffè Nero, Santander |  | brief | |
 | 40 | `mass-ave-stbotolph-columbus-shops` | shopblock | `src/world/shopblocks/mass-ave-stbotolph-columbus-shops.js` | Farmer Horse Coffee, Cut-N-Edge, Darcy Barber Shop, Dunkin'@611,-113, New York Pizza |  | brief | |
@@ -69,7 +70,7 @@ Status legend: `brief` = brief written, `queued` = sent to main, `running`, `rev
 symphony-hall, horticulture-hall, huntington-263-289-north (shop block + building), nec-jordan-hall, east-village, ymca,
 (huntington-303-337-north dropped — north owns it)
 huntington-avenue-theatre, the-lyra, symphony-plaza-west, symphony-plaza-east,
-symphony-plaza-west-shops, symphony-plaza-east-shops, symphony-station-headhouses, nec-slpc, mass-ave-352-374, nec-gainsborough-33,
+symphony-plaza-west-shops, symphony-plaza-east-shops, symphony-station-headhouses, nec-slpc, mass-ave-352-374, midtown-hotel, nec-gainsborough-33,
 huntington-270-280, hastings-hall, church-park, mass-ave-church-park-shops, westland-avenue-garage, westland-ave-south,
 westland-ave-shops, symphony-rd-north, symphony-rd-south, gainsborough-north-side, gainsborough-south-side, westland-ave-north,
 burbank-st, mass-ave-west-395-435, mass-ave-east-380-434, mass-ave-351-367, mass-ave-station, mass-ave-stbotolph-columbus-shops,
@@ -133,3 +134,4 @@ gainsborough-garage, matthews-arena-site, st-botolph-east-row, albemarle-blackwo
 - 2026-12-19 huntington-263-289-north seam fix ACCEPTED (GLB 8/7.6k, 936 KB): front parapet 9.4 m, Cohen band 7.75–9.4 at NE; seam closed (open issue resolved). Follow-up: parapet return 1 bay at Gainsborough corner unless refs show otherwise.
 - hastings-hall r2 ACCEPTED (Blender, 11/18.7k, 448 KB). YMCA+Hastings Huntington front complete. St Botolph shards belong to Mugar (other region).
 - east-village ACCEPTED (Blender GLB 1.63 MB). Polish nit for later: tower glass paler silvery-grey.
+- symphony-plaza-east-shops ACCEPTED (Blender, 2/1.8k, 130 KB): Virtuosity, Rayburn Music (2023 awnings), TECHCTR frieze, unnamed Mass Ave shop. Closed: Lucy/Campus Tan/Galleria/Red Mango (corner demolished, hoarding -> station-headhouses). NEW brief midtown-hotel (r2416083, 220 Huntington, was unclaimed white box).

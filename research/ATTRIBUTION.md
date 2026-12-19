@@ -2761,3 +2761,11 @@ Research references only (nothing embedded in the game):
 - Mapillary image 1008784495621837 (2026-11-23) — https://www.mapillary.com/app/?pKey=1008784495621837 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012 facade 0
 - Mapillary image 1910779783304253 (2026-11-23) — https://www.mapillary.com/app/?pKey=1910779783304253 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012 facade 1
 - Mapillary image 1006911706512034 (2017-10-05) — https://www.mapillary.com/app/?pKey=1006911706512034 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012 facade 1
+- Mapillary image 2195460685181952 (2026-11-23) — https://www.mapillary.com/app/?pKey=2195460685181952 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012 facade 3
+- Mapillary image 1008171859029596 (2026-11-04) — https://www.mapillary.com/app/?pKey=1008171859029596 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012 facade 3
+- rubenstein-hall: BPDA 3D Smart Model BOS-QZZ5E-9UIY4-7WOMX (PDDL) for heights/roof units; BPDA 2023 orthophoto (PDDL) for aerial.jpg; OSM r64073 footprint (ODbL, OpenStreetMap contributors).
+- Mapillary image 1134824262767075 (2026-11-23) — https://www.mapillary.com/app/?pKey=1134824262767075 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012 facade 2
+- Mapillary image 4135182490109521 (2026-11-04) — https://www.mapillary.com/app/?pKey=4135182490109521 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012 facade 2
+- Mapillary image 1820394755851266 (2026-11-23) — https://www.mapillary.com/app/?pKey=1820394755851266 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012 facade 1
+- Wikimedia Commons "File:Ira Allen Building.jpg" by Martina10 (2017), CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Ira_Allen_Building.jpg — interior atrium reference for wit-ira-allen (reference only, not embedded)
+- BPDA 3D Smart Model BOS-YEB97-6S30K-M5PYV and BPDA 2023 orthophoto (PDDL) — massing/footprint for wit-ira-allen
