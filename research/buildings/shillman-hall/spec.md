@@ -12,7 +12,7 @@ wings about 17.5 m with sunken mech wells at 14 m, two towers at 20.5 m. Geometr
 - Aerial: `aerial.jpg` (BPDA ortho with OSM and BPDA overlays), `aerial_esri.jpg` (roof equipment; reference only), `bpda.png`.
 
 ## Colours (sampled from sunlit frames)
-brick #8a4a3e (r01 #74453f, 03 #886965) · precast #d2d3cf (attic #d1d4d3) · glass #3f6f90 (r01 #417aa2, 03 #46748e) ·
+brick #7d3a2c target as rendered (lead review; r01 #74453f, 03 #886965) · precast #d2d3cf (attic #d1d4d3) · glass #34506a base, roughness 0.1, metallic 0.25 (lead review; renders ~#3f5f7c) ·
 white frames #e6e9e8 · bronze seal #8a6f5c · letters #3b3530 (serif caps).
 
 ## Facades
@@ -35,7 +35,7 @@ west wing (x −110…−102, z 247.5–262.4) with an L-shaped unit. Three roun
 
 ## Blender work (2026-12-18)
 The building was imported from the JS build. The box/cylinder colonnade was replaced by profiled precast columns (a lathe profile with
-plinth, torus base, echinus capital and a Bevel modifier), as linked duplicates (`shillman_colonnade`). Objects were renamed `shillman_*`.
+plinth, torus base, echinus capital and a Bevel modifier), modelled once and placed as linked duplicates, then joined into one object, `shillman_colonnade`, to keep it to one draw call. Objects were renamed `shillman_*`. GLB: 11 mesh objects / 10 materials, 18.7k tris, 434 KB.
 
 ## Open / unverified
 The yard faces have no photos (inferred). The pane rows are an estimate from Commons 03/05. Column count per bay was not verified (trees). Dunkin' signage is left to `westvillage-campus-shops`.

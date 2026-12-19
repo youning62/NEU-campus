@@ -32,7 +32,7 @@ function cleanPts(pts) {
 // piecewise linear in x (constant default outside). Ways are densified to <= 4 m so the curb follows the profile.
 const CURB_FIX = [
   // Huntington Ave outbound, north curb in front of 309-315 Huntington: ortho curb 4.2 m (OSM-calibrated 4.9 m)
-  { name: 'Huntington Avenue', near: [147.1, -137.8], side: 'R', prof: [[118, 4.9], [127, 4.2], [161, 4.2], [168, 4.9]] },
+  { name: 'Huntington Avenue', near: [147.1, -137.8], side: 'R', prof: [[114, 4.9], [127, 4.2], [161, 4.2], [172, 4.9]] },
 ];
 // constant curb offsets measured on the groundplan + 2023 ortho (raw OSM width calibration too narrow)
 const WIDTH_FIX = [

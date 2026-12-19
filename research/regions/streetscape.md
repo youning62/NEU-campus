@@ -82,3 +82,13 @@ Mismatches:
     Blender shelter.
   - Shared: kerbside red bike lane, chevrons and bike symbols still missing (roads-markings). The outbound reservation
     edge at Opera Pl shows platform pickets where the reference shows the curb wall plus guard rail (greenline-track).
+
+## Reviews
+- 2026-12-18 fences-railings r1 → **FIX**: 16 Blender segment types, 19 runs, 809 instances, +4 calls / +0.8k tris (OK).
+  1. St Stephen fence on the real yard line (1.5–3 m off facades per ortho/pano), verified stoop gaps only, re-pose the compare.
+  2. Underpass parapet: granite colour, capped piers with a box, cast-iron railing with the ring motif, coping overhang.
+  3. Mural hoarding: panel sequence as a stylised impression (no photo, no close copy of the artwork), cap and posts.
+  4. Granite post-chain and pipe rails left open; list them.
+  Coordination: the Fenway Center fence (St Stephen/Hemenway) is owned by fenway-center. fences-railings cuts its run
+  there, and fenway-center should register a siteKeepOut. The bus-stops "placed is not a function" error is likely stale;
+  asked for a clean-build confirmation.

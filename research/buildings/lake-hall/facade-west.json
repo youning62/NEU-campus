@@ -1,0 +1,84 @@
+{
+ "wall": {
+  "color": "#76503f",
+  "material": "brick",
+  "brick": {
+   "bond": "running"
+  }
+ },
+ "trim": {
+  "color": "#c3bba9"
+ },
+ "ground_h": 1.4,
+ "floor_h": 3.55,
+ "floors": 5,
+ "basement": {
+  "sill": 0.35,
+  "head": 1.22,
+  "type": "arched"
+ },
+ "window": {
+  "sill": 0.55,
+  "head": 3.3,
+  "type": "arched",
+  "arch_rise": 0.2,
+  "recess": 0.22,
+  "frame": "#3b3532",
+  "glass": "#3f4d5a",
+  "mullions": {
+   "v": 0,
+   "h": 1
+  },
+  "sill_depth": 0.1,
+  "w": 1.85
+ },
+ "parapet": {
+  "h": 1.6,
+  "coping": true,
+  "top": 20.9
+ },
+ "length": 46.3,
+ "bays": {
+  "count": 14,
+  "width": 3.05,
+  "first_centre": 2.9
+ },
+ "entrances": [
+  {
+   "x": 18.15,
+   "w": 1.7,
+   "h": 3.0,
+   "type": "door",
+   "sign": {
+    "text": "41A",
+    "color": "#ffffff"
+   }
+  },
+  {
+   "x": 39.5,
+   "w": 1.6,
+   "h": 2.6,
+   "y0": 0.95,
+   "type": "double",
+   "recess": 0.6,
+   "steps": 4,
+   "surround": {
+    "pilasters": 0.5,
+    "frieze": [
+     3.9,
+     4.65
+    ]
+   },
+   "sign": {
+    "text": "LAKE HALL",
+    "verified": false
+   }
+  }
+ ],
+ "quoins": [
+  [
+   44.45,
+   45.4
+  ]
+ ]
+}

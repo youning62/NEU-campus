@@ -1,0 +1,126 @@
+{
+ "wall": {
+  "color": "#76503f",
+  "material": "brick",
+  "brick": {
+   "bond": "running"
+  }
+ },
+ "trim": {
+  "color": "#c3bba9"
+ },
+ "ground_h": 1.4,
+ "floor_h": 3.55,
+ "floors": 5,
+ "basement": {
+  "sill": 0.35,
+  "head": 1.22,
+  "type": "arched"
+ },
+ "window": {
+  "sill": 0.55,
+  "head": 3.3,
+  "type": "arched",
+  "arch_rise": 0.2,
+  "recess": 0.22,
+  "frame": "#3b3532",
+  "glass": "#3f4d5a",
+  "mullions": {
+   "v": 0,
+   "h": 1
+  },
+  "sill_depth": 0.1
+ },
+ "parapet": {
+  "h": 1.6,
+  "coping": true,
+  "top": 20.9
+ },
+ "length": 38.8,
+ "sections": [
+  {
+   "u": [
+    0,
+    16
+   ],
+   "bays": {
+    "count": 6,
+    "width": 2.667,
+    "first_edge_x": 0
+   },
+   "window": {
+    "w": 1.7
+   },
+   "bands": [
+    {
+     "y": 15.95,
+     "h": 0.18,
+     "depth": 0.05
+    }
+   ]
+  },
+  {
+   "u": [
+    16,
+    19.5
+   ],
+   "bays": {
+    "count": 1,
+    "centre": 17.75
+   },
+   "window": {
+    "w": 1.45
+   },
+   "quoins": [
+    [
+     16.0,
+     16.55
+    ],
+    [
+     18.95,
+     19.5
+    ]
+   ],
+   "keystones": [
+    0,
+    1
+   ],
+   "basement": {
+    "type": "rect",
+    "w": 1.0,
+    "sill": 0.45,
+    "head": 1.1
+   }
+  },
+  {
+   "u": [
+    19.5,
+    38.8
+   ],
+   "bays": {
+    "count": 7,
+    "width": 2.6,
+    "first_centre": 20.8
+   },
+   "window": {
+    "w": 1.65
+   },
+   "keystones": [
+    0,
+    1
+   ],
+   "water_table": {
+    "y": 1.7,
+    "h": 0.23
+   },
+   "cornice": {
+    "y": 19.55,
+    "h": 0.3,
+    "depth": 0.14
+   },
+   "basement": {
+    "type": "rect"
+   }
+  }
+ ]
+}

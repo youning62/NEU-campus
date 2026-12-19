@@ -1,0 +1,59 @@
+{
+ "a": [
+  253.2,
+  283.4
+ ],
+ "b": [
+  235.9,
+  296.7
+ ],
+ "wall": {
+  "color": "#9a5446",
+  "material": "brick"
+ },
+ "trim": {
+  "color": "#e6e2d7"
+ },
+ "floor_heights": [
+  4.3,
+  3.3,
+  3.3,
+  3.2
+ ],
+ "window": {
+  "w": 1.0,
+  "type": "punched",
+  "frame": "#2a2c2d",
+  "mullions": {
+   "v": 1,
+   "h": 1
+  },
+  "lintel": true
+ },
+ "bands": [
+  {
+   "y": 3.86,
+   "h": 0.44
+  }
+ ],
+ "cornice": {
+  "h": 0.95,
+  "depth": 0.5,
+  "color": "#5e3d35"
+ },
+ "entrances": [
+  {
+   "x": 12.45,
+   "w": 1.8,
+   "h": 3.5,
+   "type": "double"
+  },
+  {
+   "x": 14.65,
+   "w": 0.8,
+   "h": 2.45,
+   "type": "door"
+  }
+ ],
+ "height": 14.1
+}

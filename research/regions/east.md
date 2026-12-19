@@ -21,14 +21,14 @@ Status legend: `brief` = brief written, `queued` = sent to main, `running`, `rev
 | 1 | `symphony-hall` | building | `src/world/b/east/symphony-hall.js` | w29560864, w181035612 | BOS-383I7-LINV0-9U4AI | DONE (accepted r2; 12 draws/14.5k) | research/buildings/symphony-hall/compare-{massave,huntington,corner,rear,cohen,aerial}.png |
 | 2 | `horticulture-hall` | building | `src/world/b/east/horticulture-hall.js` | w29741813 | BOS-WIQUB-J1Y16-WB7W2 | DONE (accepted r2; 10 draws/25.5k) | research/buildings/horticulture-hall/compare-{massave,huntington,nw,aerial}.png |
 | 3 | `nec-jordan-hall` | building | `src/world/b/east/nec-jordan-hall.js` | w29551776 | BOS-B8RS9-8GY8J-DONID | DONE (accepted r2; 8 draws/23.5k) | research/buildings/nec-jordan-hall/compare-{huntington,gainsborough,corner-huntington-gainsborough,aerial}.png |
-| 4 | `nec-gainsborough-33` | building | `src/world/b/east/nec-gainsborough-33.js` | w29617064 |  | running | |
+| 4 | `nec-gainsborough-33` | building | `src/world/b/east/nec-gainsborough-33.js` | w29617064 |  | DONE | |
 | 5 | `nec-slpc` | building | `src/world/b/east/nec-slpc.js` | w818553218, w29870891 | BOS-8UAMS-10E6L-50H7T, BOS-GIZC8-X4G7X-Q151C | brief | |
 | 6 | `huntington-avenue-theatre` | building | `src/world/b/east/huntington-avenue-theatre.js` | w181035324, w181035325 | BOS-9RAC9-G86RH-OPXNE | DONE | |
-| 7 | `huntington-270-280` | building | `src/world/b/east/huntington-270-280.js` | w29650810 | BOS-IDM03-DZM1P-74XMW, BOS-V8FPV-7UK12-DFA55 | running | |
+| 7 | `huntington-270-280` | building | `src/world/b/east/huntington-270-280.js` | w29650810 | BOS-IDM03-DZM1P-74XMW, BOS-V8FPV-7UK12-DFA55 | DONE | |
 | 8 | `the-lyra` | building | `src/world/b/east/the-lyra.js` | w1390810270, w181035326 | BOS-B2VAJ-0TN5C-PRK2A, BOS-QM5JA-P2R60-VVOG7 | DONE | |
 | 9 | `symphony-plaza-west` | building | `src/world/b/east/symphony-plaza-west.js` | w181035322 | BOS-JN1C8-ZUUQQ-OLSTM | DONE | |
 | 9b | `mass-ave-352-374` | building | `src/world/b/east/mass-ave-352-374.js` | w212126722, r15662655, r15662656, r15662657 | BOS-1M27T-N7S6M-O9031, BOS-JLYTM-D5FA1-TGB3U | brief | |
-| 10 | `symphony-plaza-east` | building | `src/world/b/east/symphony-plaza-east.js` | w29719420, w181036055 | BOS-KF7XE-KNW0Z-117WB, BOS-LSZY3-E642P-16VVO | running | |
+| 10 | `symphony-plaza-east` | building | `src/world/b/east/symphony-plaza-east.js` | w29719420, w181036055 | BOS-KF7XE-KNW0Z-117WB, BOS-LSZY3-E642P-16VVO | DONE | |
 | 11 | `east-village` | building | `src/world/b/east/east-village.js` | w485216231, w694623408, w694623409, w694623410, w694623411 | BOS-CWR9H-W8FN1-BJQSM, BOS-WL0TT-K7KFZ-BQVWQ | fix (round 1) | research/buildings/east-village/compare-{stbotolph,entry,tower,aerial}.png |
 | 12 | `ymca` | building | `src/world/b/east/ymca.js` | w29865786 | BOS-B8RS9-8GY8J-DONID, BOS-MGQHL-C0JII-DIPF1, BOS-WL0TT-K7KFZ-BQVWQ | DONE | |
 | 13 | `hastings-hall` | building | `src/world/b/east/hastings-hall.js` | w668276987 | BOS-B8RS9-8GY8J-DONID | running (fills the empty west 21.6 m of the YMCA front) | |
@@ -54,7 +54,7 @@ Status legend: `brief` = brief written, `queued` = sent to main, `running`, `rev
 | 33 | `huntington-303-337-north` | shopblock | `src/world/shopblocks/huntington-303-337-north.js` | Mamacitas, Wings Over Boston, Boston Shawarma, Poke Station, Amelia's Taqueria, Boston House of Pizza, Sal's Barber Shop, Huntington Wine & Spirits, Symphony Cleaners |  | DROPPED (north owns) | |
 | 34 | `gainsborough-huntington-corner-shops` | shopblock | `src/world/shopblocks/gainsborough-huntington-corner-shops.js` | Symphony Market, Pavement Coffeehouse, Our House East, Kang's Corner |  | DROPPED (north owns) | |
 | 35 | `huntington-263-289-north` | shopblock | `src/world/shopblocks/huntington-263-289-north.js` | Bank of America@220,-220, Gong Cha, College Convenience, Playa Bowls, The UPS Store, Panera Bread, Dunkin'@224,-225, Five Guys |  |  | DONE (accepted r1; 8 draws/7k; +5 unmapped shops) | research/buildings/huntington-263-289-north/compare-1..9, game-night.png |
-| 36 | `symphony-plaza-west-shops` | shopblock | `src/world/shopblocks/symphony-plaza-west-shops.js` | Ruby Nails, Caffé Bene |  | brief | |
+| 36 | `symphony-plaza-west-shops` | shopblock | `src/world/shopblocks/symphony-plaza-west-shops.js` | Ruby Nails, Caffé Bene |  | DONE | |
 | 37 | `symphony-plaza-east-shops` | shopblock | `src/world/shopblocks/symphony-plaza-east-shops.js` | Campus Tan, Galleria Cleaners, Red Mango, Lucy Ethiopian Cafe, Rayburn Music, TECHCTR@BOSTON, UndergroundHipHop.com, Virtuosity |  | brief | |
 | 38 | `westland-ave-shops` | shopblock | `src/world/shopblocks/westland-ave-shops.js` | Ichiban Yakitori Sushi House, Oakleaf Cakes, The Westland, City of Boston Credit Union, Cappy's Pizza & Subs |  | brief | |
 | 39 | `mass-ave-church-park-shops` | shopblock | `src/world/shopblocks/mass-ave-church-park-shops.js` | Saigon Fusion, Economy True Value Hardware, Fern Florist, CVS Pharmacy@215,-503, CVS Pharmacy@174,-523, Mumbai Spice Indian Restaurant, Energize, Bank of America@227,-469, United States Post Office@190,-569, Caffè Nero, Santander |  | brief | |
@@ -124,3 +124,9 @@ gainsborough-garage, matthews-arena-site, st-botolph-east-row, albemarle-blackwo
 - Integration (13 modules incl. hastings-hall 9/13.8k, huntington-270-280 10/13.2k): clean, no sign-atlas warnings.
 - 271/Cohen seam DECIDED: fix huntington-263-289-north (raise the Huntington-front parapet to 9.4 m + Cohen cream band 7.75–9.4 at the NE end; roof deck stays 8.5 m per BPDA). Sent to main to launch.
 - symphony-plaza-east r2 (Blender GLB 1.53 MB): fix (wing too dark in GLB, possible sRGB issue flagged to main; pediment relief; add w181035479 to SPE replaces — removed from station-headhouses brief).
+- huntington-270-280 r1 ACCEPTED (Blender GLB 1.1 MB, 10/13.6k). Storefronts (Chase, Fenway Realty, property office) modelled in-building. NEC33 agent asked to check the legacy red-brick box at the alley.
+- nec-gainsborough-33 r2 ACCEPTED (Blender, 6/2.3k, 399 KB). Red box at alley = 270-280 rear, no action.
+- 2026-12-18 GLB darkening = colour space, fixed in main's loader (glb.js restore()). SPE r2 fix amended (no colour retune; revert any compensation). Briefs: keep material names, no compensation.
+- hastings-hall r1 (Blender, 11 meshes/18.5k, 0.43 MB): fix (z-fighting shards at St Botolph base, re-pose St Botolph compare, 320 entrance surround/transom/rails; colour after colour-space revert). Front continuity with YMCA excellent; entrance at u 69.7 accepted.
+- symphony-plaza-east r3 ACCEPTED (12/21.3k, 1.53 MB). symphony-plaza-east-shops cleared to launch.
+- symphony-plaza-west-shops ACCEPTED (Blender, 4/11.5k, 55 KB): Ruby Nails (NW lobby end), Caffè Bene (NW end wrap).

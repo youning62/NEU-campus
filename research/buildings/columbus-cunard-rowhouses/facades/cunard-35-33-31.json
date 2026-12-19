@@ -1,0 +1,73 @@
+{
+ "houses": {
+  "35": [
+   [
+    241.3,
+    341.2
+   ],
+   [
+    244.9,
+    346.0
+   ],
+   "maroon"
+  ],
+  "33": [
+   [
+    244.9,
+    346.0
+   ],
+   [
+    248.1,
+    350.5
+   ],
+   "maroon"
+  ],
+  "31": [
+   [
+    248.1,
+    350.5
+   ],
+   [
+    251.9,
+    355.6
+   ],
+   "green"
+  ]
+ },
+ "height": 16.7,
+ "wall": {
+  "color": "#d8cfaa",
+  "material": "brick"
+ },
+ "trim": {
+  "color": "#9c6a55"
+ },
+ "floor_levels": [
+  0,
+  3.6,
+  6.7,
+  9.8,
+  12.9
+ ],
+ "door": {
+  "x": 1.0,
+  "w": 1.0,
+  "type": "arch",
+  "h": 3.45
+ },
+ "oriel": {
+  "u0": "L-3.55",
+  "w": 3.2,
+  "proj": 0.75,
+  "y": [
+   3.9,
+   16.15
+  ],
+  "canted": true,
+  "colors": {
+   "maroon": "#7c302b",
+   "green": "#7aa892"
+  }
+ },
+ "cornice": "corbelled brick 0.7 m + corbel table"
+}

@@ -21,9 +21,9 @@ Agents are spawned by main (region leads have no Agent tool); queue order = tabl
 | 10 | `west-village-garage` | West Village Parking Garage | w181031026 | 5 mapillary | 60k | brief ready |
 | 11 | `willis-hall` | Willis Hall | w29860318 | 5 mapillary | 60k | ACCEPTED (r2) — compare-f2, compare-f1, compare-aerial; 9 calls, 9.4k tris |
 | 12 | `behrakis-center` | Behrakis Health Sciences Center | w240326471 | 13 mapillary | 60k | ACCEPTED (r2) — compare-f2,f3,f4,f5, aerial, night-commons; 12 calls, 9.6k tris |
-| 13 | `ryder-hall` | Ryder Hall | w240326474 | 11 mapillary | 60k | running |
-| 14 | `shillman-hall` | Shillman Hall | w29574944 | 10 mapillary | 60k | running |
-| 15 | `nightingale-hall` | Nightingale Hall | w88149479 | 15 mapillary | 60k | running |
+| 13 | `ryder-hall` | Ryder Hall | w240326474 | 11 mapillary | 60k | ACCEPTED (r1, Blender GLB) — compare-north-commons, f1-north-nw, f2-west-leon, f2-sw-door, f3-south-sw, aerial, night-north; 10 calls, 52.3k tris; material follow-ups: light pyramid glass, brick recheck |
+| 14 | `shillman-hall` | Shillman Hall | w29574944 | 10 mapillary | 60k | ACCEPTED (r1, Blender GLB) — compare-arc-commons03, sw-tower-commons01, f1-29372103415746208, aerial, night; 11 calls, 18.7k tris; optional: darker glass/brick |
+| 15 | `nightingale-hall` | Nightingale Hall | w88149479 | 15 mapillary | 60k | ACCEPTED (r1, Blender GLB) — compare-forsyth-arc-s, ne-pavilion, f6-entrance, f4-awning, aerial, night-forsyth; 8 calls, 23.2k tris; optional: lighter glass, brick recheck, thin banners |
 | 16 | `lake-hall` | Lake Hall | w88149480 | 6 mapillary | 60k | running |
 | 17 | `holmes-hall` | Holmes Hall | w88149478 | 4 mapillary | 60k | brief ready |
 | 18 | `meserve-hall` | Meserve Hall | w29650860 | 5 mapillary | 60k | brief ready |
@@ -33,7 +33,7 @@ Agents are spawned by main (region leads have no Agent tool); queue order = tabl
 | 22 | `cargill-hall` | Cargill Hall | w181027878 | 6 mapillary | 60k | brief ready |
 | 23 | `kariotis-hall` | Kariotis Hall | w181027881 | 5 mapillary | 60k | brief ready |
 | 24 | `dockser-hall` | Dockser Hall (School of Law) | w181027879 | 9 mapillary | 60k | brief ready |
-| 25 | `cabot-center` | Cabot Physical Education Center | w29572600 | 15 mapillary | 60k | FIX r1 (collage height/cream base, speckled NE panel, white rear wall+clerestory, door to match interior trigger, stray eave line) → auto-accept; 12 calls, 1.5k tris |
+| 25 | `cabot-center` | Cabot Physical Education Center | w29572600 | 15 mapillary | 60k | ACCEPTED (r2, Blender GLB) — compare-f5_3, f3_0, f0_0, aerial, night; 10 calls, 400 KB; nits: collage graphic, glass flat |
 | 26 | `barletta-natatorium` | Barletta Natatorium | w181029628 | 9 mapillary | 60k | brief ready |
 | 27 | `407-huntington` | 407 Huntington Avenue | w29615859 | 20 mapillary | 60k | running (Blender) |
 | 28 | `rubenstein-hall` | Rubenstein Hall | r64073 | 26 mapillary | 60k | brief ready |
@@ -79,3 +79,7 @@ Agents are spawned by main (region leads have no Agent tool); queue order = tabl
 - cabot-center r1 reviewed (f5_1, f5_3, f3_0, f0_0, aerial): steel+glass hall on cream base, massing good. Fix list sent; interior door trigger at (-16.0,21.8) vs exterior door at ~(-12.3,22.4) → move exterior door. Auto-accept on fix.
 - west-village-g r1 accepted (keeps private #cf987c, slightly more orange than wvBand). Nit: coursing faint.
 - 2026-12-18: BLENDER SWITCH — all geometry now in assets/blender/westvillage/<slug>.blend → assets/glb/westvillage/. _common.md + all briefs updated. Resumed: cabot (fixes + door u≈15.7), shillman, ryder, nightingale, lake, 407-huntington.
+- cabot-center r2 (Blender) accepted; clerestory request dropped (f0_0 white wall = Barletta block in front). Door 2.7 m from interior trigger (r=4) OK.
+- shillman-hall r1 (Blender) accepted; optional material tweak (glass ~#3b5670, brick ~#7d3a2c).
+- ryder-hall r1 (Blender) accepted; material-only: pyramid glass light ~#b9c9d2, brick recheck after colour-space fix (~#94553f).
+- nightingale-hall r1 (Blender) accepted. Flagged to lake-hall: jagged brick patches on neighbour in compare-f4-awning.

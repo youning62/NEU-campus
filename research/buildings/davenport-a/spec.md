@@ -52,3 +52,14 @@ _TODO: architect/year/floors/materials, per-facade bay rhythm, windows, bands, e
 - **Benton St (f3)**: pavilion, NW block (4 bays), low wing, SE block with paired/single rhythm (f3_2).
 - **Rear (f0)** and **courtyard**: no imagery; same vocabulary assumed.
 - **Signage**: none legible in the refs (a small plaque over the lobby door is unreadable) — not modelled.
+
+### r1 fixes (lead review) — now in Blender (`assets/blender/columbus/davenport-a.blend` → `assets/glb/columbus/davenport-a.glb`)
+- Bow (Columbus): red brick like the wall, buff sill + head bands on each floor, 4 groups of paired white double-hung
+  windows per floor between brick piers, buff corbel and cornice.
+- Columbus ground storey: buff cast stone #cdbb9c with dark (#3e4144) storefront frames from the N pavilion to the
+  entrance bay (f2_0, f2_2, f2_3). The right wing (white service doors) and the W pavilion stay grey-brown #8f8077,
+  because f2_0 and f3_0 show darker brick there. Side streets stay #8f8077.
+- Floor count re-checked on f2_0 (crops of both wings, the bow and the pavilions): **5 rows of upper windows above
+  the ground storey** (6 storeys in all), and the game has the same. The 6-rows count isn't confirmed, so heights are unchanged.
+- GLB note: the kit's canvas detail maps were linear data in JS; glTF reads baseColor maps as sRGB, which darkened
+  brick/stone by ~35 %. In the .blend I re-encoded the two images (custom prop `neuLinEnc`) so the GLB matches the JS look.

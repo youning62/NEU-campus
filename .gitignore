@@ -18,3 +18,4 @@ research/buildings/*/extra/
 .env
 *.key
 *.blend1
+*.raw.glb

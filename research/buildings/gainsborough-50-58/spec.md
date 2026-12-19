@@ -75,3 +75,19 @@ bays, hoods, fire escapes, sign band), 581708492744598 (front from the SE end), 
 1117342202102619, 137952241642549, 1184301172010461, 753921148505240, 2208856716398641. BPDA BOS-4ETQ3-8982E-K95O3.
 
 ## Notes (hand-written, after modelling)
+- Pipeline: the JS module (kit parts, per spec above) was imported to `assets/blender/north/gainsborough-50-58.blend`
+  (15:20Z export). Blender edits (headless bpy): (1) the kit's brick data-mask texture rendered olive in the GLB, so it
+  was replaced by a baked 512 px colour brick texture (bricks #a65842 ± variation, mortar #b9b3a8, 2.556 m tile) with
+  the vertex-colour multiply removed (material `g58_brick`); (2) a real profiled sheet-metal shop cornice (ogee crown,
+  fascia, bed mould, 1.0 m projection) swept with mitred joints along the whole Gainsborough front, its 1 m return on the
+  alley side, and the annex front and chamfer (`shop_cornice_*`, material `g58_cornice`).
+  GLB: `assets/glb/north/gainsborough-50-58.glb` (1.68 MB), 8 materials = 8 draw calls, 8.7k tris.
+- Compares: compare-front-1179772841397395, compare-corner58-951016305441905, compare-ststephen-1653779189817698,
+  compare-rear-2208856716398641, compare-aerial (BPDA ortho, top-down at roof scale), night-front.png.
+- Deviations: bays use a uniform 0.8 m depth (OSM bumps are 0.64 / 0.92 / 1.06 m) so they sit on the shop cornice;
+  shop-storey and floor heights come from the photos, scaled to the BPDA 12.0 m roof (no rectified measurement,
+  because no frontal unobstructed photo exists); the alley side of 50 and the rear walls were never photographed
+  clearly (generic window rhythm); the rear brick shares the front colour now (one baked texture); the 2017–2021
+  perspective images from Gainsborough have GPS poses that are off by about one block, so they were used for
+  details only, not for posed compares. The annex is 2.4 m outside the OSM footprint (BPDA), so it comes within
+  about 0.6 m of the OSM-derived St. Stephen curb.

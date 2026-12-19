@@ -160,7 +160,8 @@ export function buildCorridor(G) {
     B.add('concrete', walls); B.add('concrete', roof);
     // yellow edge
     const ax = pca(pl.p);
-    if (pl.name.includes('Commuter') && !pl.tunnel) {
+    // canopy only at Ruggles itself: the platform ends towards ISEC are open (Commons "Northeastern University MBTA Railway")
+    if (pl.name.includes('Commuter') && !pl.tunnel && Math.hypot(ax.cx - 15, ax.cz - 375) < 110) {
       // canopy: columns along the axis, roof slab
       const n = Math.max(2, Math.floor((ax.a1 - ax.a0) / 9));
       for (let i = 0; i <= n; i++) {

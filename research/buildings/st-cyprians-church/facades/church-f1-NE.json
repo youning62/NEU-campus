@@ -1,0 +1,37 @@
+{
+ "length": 29.5,
+ "wall": {
+  "color": "#a8725e",
+  "material": "brick",
+  "brick": {
+   "bond": "running"
+  }
+ },
+ "eave": 5.3,
+ "ridge": 12.0,
+ "roof_pitch_deg": 45,
+ "bays": {
+  "count": 4,
+  "width": 2.65,
+  "first_center_u": 6.3
+ },
+ "window": {
+  "type": "arched",
+  "w": 0.95,
+  "sill": 1.7,
+  "springline": 3.55,
+  "apex": 4.02,
+  "note": "round heads, mullion + transom"
+ },
+ "entrances": [
+  {
+   "u": 4.2,
+   "w": 1.1,
+   "floor": 0.55,
+   "type": "arch",
+   "note": "side door off the ramp"
+  }
+ ],
+ "buttresses": "stepped, at u 2.95 (large, to 6.0 m) and 5.0 + 2.65k (to 4.6 m), stone weatherings",
+ "transept": "NE cross gable u 15.7-21.4, projects to v 8.9, eaves 6.5, ridge 10.7, 3-light window w2.2 apex 6.7"
+}

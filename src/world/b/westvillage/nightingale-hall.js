@@ -267,7 +267,7 @@ export async function build(ctx) {
 
   // ================================================================= colliders, label, report
   ctx.colliders.addPolygon(P, 0, COPE);
-  K.label({ name: 'Nightingale Hall', zh: '南丁格尔楼', poly: P, teleport: { x: -45.0, z: 150.0, yaw: 140 } });
+  K.label({ name: 'Nightingale Hall', zh: '南丁格尔楼', poly: P, teleport: { x: -65.4, z: 145.0, yaw: 192 } });
   const r = B.flush();
   console.log('[b/westvillage/nightingale-hall]', 'draw calls', r.drawCalls, 'tris', Math.round(r.tris));
 }

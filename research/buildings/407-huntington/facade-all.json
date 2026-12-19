@@ -2,27 +2,27 @@
  "_doc": "407 Huntington Ave facade spec. u = metres from facade end a (left seen from outside), edges as in mapillary.json facades (footprintEdges order). Consumed by .agent/407-huntington/build_blend.py (Blender generator). Heights in metres above grade.",
  "levels": {
   "basement_win": [
-   0.35,
+   0.3,
    1.0
   ],
   "ground_floor": 1.3,
   "string_course": [
-   4.95,
-   5.25
+   4.35,
+   4.6
   ],
   "floors": [
-   5.25,
-   8.15,
-   11.05,
-   13.95
+   4.6,
+   7.3,
+   10.0,
+   12.7
   ],
   "top_sill_course": [
-   13.85,
-   14.05
+   12.62,
+   12.8
   ],
   "frieze": [
-   16.35,
-   16.95
+   14.95,
+   16.45
   ],
   "wall_top": 16.95,
   "cornice": [
@@ -36,15 +36,16 @@
   ],
   "roof": 17.3,
   "ground_win": {
-   "sill": 2.0,
-   "h": 2.25,
+   "sill": 1.9,
+   "h": 1.8,
    "w": 1.05
   },
   "upper_win": {
-   "sill": 0.8,
-   "h": 1.65,
+   "sill": 0.15,
+   "h": 1.5,
    "w": 1.0
-  }
+  },
+  "_measured": "f6_0 pose-fitted projection, scaled grade->cornice 17.3 (BPDA): gnd win 1.9-3.7, string 4.5, rows 4.7-6.2/7.4-8.9/10.1-11.6/12.9-14.5, frieze 15.0-16.45"
  },
  "colours": {
   "brick_buff": "#c4b292",
@@ -80,7 +81,7 @@
    "bulge": 0.8,
    "top": 18.4,
    "cap": "dome",
-   "cap_top": 19.6
+   "cap_top": 19.3
   },
   {
    "corner": "NW (f5/f6)",
@@ -158,7 +159,19 @@
      "h": 2.7,
      "type": "hood"
     }
-   ]
+   ],
+   "roof_screen": {
+    "h": [
+     17.3,
+     18.6
+    ],
+    "setback": 0.35,
+    "u": [
+     11.4,
+     41.0
+    ],
+    "note": "pale band above the east-part cornice in f0_0 (overexposed) - assumed same screen as f1; unverified height"
+   }
   },
   "1": {
    "name": "NE end (side street)",
@@ -166,15 +179,17 @@
    "frieze": null,
    "bays": [],
    "windows": [
-    7.4,
-    9.3,
-    11.2,
-    13.1,
-    15.0,
-    16.9,
-    18.8,
-    20.7,
-    22.6
+    6.9,
+    8.55,
+    10.2,
+    11.85,
+    13.5,
+    15.15,
+    16.8,
+    18.45,
+    20.1,
+    21.75,
+    23.4
    ],
    "entrances": [
     {
@@ -187,7 +202,15 @@
    "fire_escape": [
     12.4,
     15.8
-   ]
+   ],
+   "roof_screen": {
+    "h": [
+     17.3,
+     19.0
+    ],
+    "setback": 0.35,
+    "note": "light-grey metal screen above the f1 roofline (f1_2 2017, f1_1 2026)"
+   }
   },
   "2": {
    "name": "court (east wing)",
@@ -242,13 +265,13 @@
     ]
    ],
    "windows": [
-    4.4,
-    6.75,
-    8.55,
-    13.1,
-    14.7,
-    16.25,
-    18.0,
+    4.6,
+    6.5,
+    8.4,
+    13.2,
+    14.9,
+    16.6,
+    18.3,
     28.6,
     30.2,
     31.8,

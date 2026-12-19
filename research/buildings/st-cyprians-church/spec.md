@@ -33,4 +33,36 @@ Mapillary images: CC-BY-SA 4.0, Mapillary contributors (ids in file names; see r
 
 ## Notes (hand-written)
 
-_TODO: architect/year/floors/materials, per-facade bay rhythm, windows, bands, entrances, signage, roof equipment, landscape._
+**Findings that overturn the brief:** the church has **no tower**. Mapillary 2017-2026 from all four sides, the BPDA
+massing (max 12.1 m) and the Esri/BPDA aerials show a steep nave with a parapeted front gable and two cross-gabled
+transepts. The square "hipped" shape in the aerial is the NE transept gable. The north half of the OSM footprint is a
+white-painted one-storey parish hall (3.7 m). Empire Insurance (1065 Tremont) is a new 6-storey residential block
+(BPDA 19.5-20 m, penthouse 23.3 m) with a storefront. w1157241769 is a white one-storey building, 4.0 m (no BPDA model).
+Commons has no St. Cyprian's photos (searched categories Churches in Roxbury / Episcopal churches in Boston).
+
+Local frame: u = metres from the Tremont front toward NW along the nave, v = across (+ = NE). Origin (206.35, 419.25),
+u-axis (-0.560, -0.829), v-axis (0.829, -0.560).
+
+| facade | length | content |
+|---|---|---|
+| Church front SE (Tremont) | 13.4 m | gable 7.7 m wide: shoulders 8.4 m, apex 12.3 m + stone cross; 2 trefoil-headed lancets (0.72 x 3.55 m, sill 4.7 m); 3 pointed porch arches (1.6 m, apex 3.6 m) with wood doors and colonnettes; corner blocks 2.85 x 2.7 m x 6.6 m, each with a lancet; porch landing +0.9 m, 5 steps |
+| Church NE (St Cyprians Pl) | 29.5 m | eaves 5.3 m, 45 deg shingle roof, ridge 12.0 m; side door u 4.2 off a 9 m wooden ramp; 4 round-headed windows, bay 2.65 m; stepped buttresses; NE transept u 15.7-21.4 (eaves 6.5 / ridge 10.7, 3-light window); flat link 4.8 m; cross wing u 26.3-32.5 (ridge 7.9) |
+| Church SW (parking) | 29.5 m | paired lights in the corner block; 4 two-light pointed windows (quatrefoil tracery); SW transept u 15.6-22.4 (eaves 7.0 / ridge 10.4); sacristy 4.7 m + chimney to 11.1 m |
+| Parish hall | 16-20 m per side | white-painted brick, 3.7 m flat; boarded windows (brown) 1.25 x 1.75 m, doors at both ends |
+| Empire SE (Tremont) | 20.4 m | ground 3.9 m (storefront s0-11, canopy, "REALTY" / "EMPIRE INSURANCE" / 617-445-1525), floors 2-5 at 3.1 m with beige panels, white band, grey siding, top floor set back 0.6 m |
+| Empire SW (St Cyprians Pl) | 36.4 m | beige + grey strip, storefront wraps the corner, lobby door with canopy |
+| Empire NW / NE | 20.5 / 36.5 m | grey / beige, regular windows (no imagery of NE: back side) |
+| 22/24 St Cyprians Pl | | red brick, basement + 3 floors, 9.8 m |
+| w1157241769 | | white, 1 storey, 4.0 m |
+
+Colours (sunlit samples): church brick #d2b8a7 (front, over-exposed) / #8a6c62 (SW); roof shingles #d0c1ad sunlit; trim
+#cfc6b4; Empire beige #f4edd6 (over-exposed) to #e2d6b8; grey #dfe1dc; hall white #d6d6d4.
+
+**Blender (2026-12-18):** assets/blender/columbus/st-cyprians-church.blend. The church and hall were rebuilt with bpy
+(script embedded as the text block `rebuild_church.py`; editable sources with Array / Bevel / Solidify modifiers in the
+hidden collection `church_src`; baked per material for export). Empire / 22-24 / white building come from the JS import.
+GLB: assets/glb/columbus/st-cyprians-church.glb.
+
+**Compare images:** compare-f0-991977083506852.png (front), compare-f1-1566783558819124.png (NE),
+compare-f5-4562579717399986.png (SW), compare-f3-3066615953700362.png (Empire, Tremont), compare-f1-1445504904109560.png
+(hall + 22/24), compare-f0-1195442339819808.png (white building), compare-aerial.png, night.png.

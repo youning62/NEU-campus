@@ -43,7 +43,7 @@ and f2_2 rectified views: all four storeys of the south block share floor lines 
 ## Materials (sampled)
 | material | hex | sample |
 |---|---|---|
-| brick | `#8e604e` | shaded `#5f4138` (f2_0), low sun `#cb9370` (xSW). The model value sits between the two for the game's late-afternoon light |
+| brick | `#dca48c` tint (renders ~`#5c443b` in shade vs ref `#6d5248`) | shaded `#5f4138` (f2_0), low sun `#cb9370` (xSW). The model value sits between the two for the game's late-afternoon light |
 | cast stone (lintels, plinth, door surround, coping) | `#cbc2b0` | shaded `#978f84` (f2_0), sunlit `#ccbd96`–`#efd59d` (xSW) |
 | window frames | `#e6e6e0` | white aluminium/steel |
 | roof | `#d5d5d0` | white membrane (BPDA ortho, Esri) |

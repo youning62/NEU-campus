@@ -28,6 +28,17 @@ export async function build(ctx) {
   ctx.colliders.addPolygon(annex.p, 0, 6.0);
   ctx.colliders.addPolygon([at(18.6, 0), at(22.0, 0), at(22.0, 0.45), at(18.6, 0.45)], 0, 7.5);
   // ?noglb fallback: plain massing from the OSM footprints (no hand-placed geometry)
+  // r2 site edge: black iron picket fence (1.5 m on a granite curb) at the back of the sidewalk around the NE planted
+  // beds, gate opposite the NE porch door (fence + beds are modelled in the .blend). The St Stephen frontage fence is
+  // omitted: the game's sidewalk runs up to the narthex. siteKeepOut stops streetscape's 'ststephen-n' railing,
+  // street trees and lamps from doubling it on the corner piece.
+  const fA = [at(1.6, 0), [133.4, -240.6], [138.4, -247.8], at(19.451, 8.624)];
+  const fB = [at(21.149, 8.546), [122.3, -261.3], at(23.8, 5.8)];
+  ctx.colliders.addPolyline(fA, 0, 1.5);
+  ctx.colliders.addPolyline(fB, 0, 1.5);
+  ctx.siteKeepOut = ctx.siteKeepOut || [];
+  ctx.siteKeepOut.push([[133.49, -239.68], [133.97, -240.2], [139.34, -247.93], [122.75, -261.84], [120.96, -259.92],
+    at(23.8, 5.8), at(22.0, 5.8), at(22.0, 0), at(1.6, 0)]);
   const B = new Batch();
   shell(B, ctx, main.p, { h: 13.8, mat: M.brick, color: '#c39a6c', roofColor: '#6e6d70', collide: false });
   shell(B, ctx, annex.p, { h: 4.2, mat: M.brick, color: '#c39a6c', roofColor: '#6e6d70', collide: false });

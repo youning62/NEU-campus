@@ -101,7 +101,7 @@ function arrow(out, p, f) {
 // blocks), else parking lane 0-2.5 m + bus/bike lane 2.5-6.0 m with red blocks.
 // red bus/bike blocks measured on the BPDA 2023 ortho: centre (any point on the lane), length along the road
 const HUNT_RED = [
-  { c: [0, -64], len: 18 }, { c: [-51, -48], len: 20 }, { c: [-12.6, -29.4], len: 15 }, { c: [37.8, -57.5], len: 13 },
+  { c: [0, -64], len: 18 }, { c: [-51, -38.4], len: 20 }, { c: [-12.6, -29.4], len: 15 }, { c: [37.8, -57.5], len: 13 },
   { c: [112.4, -118.9], len: 17 }, { c: [64.7, -93.6], len: 17 }, { c: [116, -101], len: 10 },
   { c: [-487, 228], len: 18 }, { c: [-440, 202], len: 18 },
 ];
@@ -268,7 +268,8 @@ export function planMarkings(data, plan, log = () => {}) {
     const residential = rd.t === 'residential' || rd.t === 'unclassified';
     if (rd.name === 'Huntington Avenue' && rd.dual) {
       const s = rd.dual.side > 0 ? -1 : 1; // outer curb side (right positive)
-      const curb = s > 0 ? rd.rightAt : rd.leftAt.map((v) => v);
+      // lane lines follow the calibrated (unfixed) curb so local curb fixes (CURB_FIX) don't bend them
+      const curb = rd.pts.map(() => (s > 0 ? rd.right : rd.left));
       const at = (d) => curb.map((c) => s * (c - d));
       const zn = (p) => huntZone(p[0]);
       // travel direction for symbols: right-hand traffic -> outer lane on the right of travel
@@ -325,7 +326,7 @@ export function planMarkings(data, plan, log = () => {}) {
       }
       for (const bl of HUNT_RED) {
         const r = sOf(bl.c);
-        if (!r || r.d > 8 || Math.sign(r.side) !== s || r.s < 3 || r.s > len - 3) continue;
+        if (!r || r.d > 8 || s * r.side < -1 || r.s < 3 || r.s > len - 3) continue;
         const z = zn(bl.c);
         block(r.s, bl.len, z, z === 'station' ? ['BIKE', 'ONLY'] : ['BUS', 'ONLY']);
       }

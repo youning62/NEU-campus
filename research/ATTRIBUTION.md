@@ -2587,3 +2587,127 @@ Research references only (nothing embedded in the game):
 - Mapillary 169449551780598 (2021-04-10) — https://www.mapillary.com/app/?pKey=169449551780598 — CC-BY-SA 4.0, Mapillary contributors — ref for sb-gainsborough-corner
 - wit-ceis: "Drone Photos Fall 2023-42.jpg" — Redsox82, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Drone_Photos_Fall_2023-42.jpg (west facade / roof reference, research/buildings/wit-ceis/compare-west-drone.png)
 - wit-ceis: Mapillary images 2225327374736637, 1967512017355126, 1494242128521177, 1687283988467731, 252412101289983 — CC-BY-SA 4.0, Mapillary contributors — facades 3/4/5 refs
+- huntington-270-280: Mapillary 1903682523946736 (CC-BY-SA 4.0, Mapillary contributors), re-projected toward the 264 bay as research/buildings/huntington-270-280/mapillary/x264_1903682523946736.jpg; Esri World Imagery aerial (reference only); BPDA BOS-IDM03-DZM1P-74XMW, BOS-V8FPV-7UK12-DFA55 (PDDL).
+- Mapillary image 205559584535370 (2017) — https://www.mapillary.com/app/?pKey=205559584535370 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses Cunard St fronts
+- Mapillary image 890045218511266 (2017) — https://www.mapillary.com/app/?pKey=890045218511266 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses Cunard St fronts
+- Mapillary image 796116287702419 (2017) — https://www.mapillary.com/app/?pKey=796116287702419 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses Cunard St fronts
+- Mapillary image 458620638757276 (2017) — https://www.mapillary.com/app/?pKey=458620638757276 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses Cunard St fronts
+- Mapillary image 867737067290802 (2017) — https://www.mapillary.com/app/?pKey=867737067290802 — CC-BY-SA 4.0, Mapillary contributors — ref for columbus-cunard-rowhouses Cunard St fronts
+- wit-beatty (Beatty Hall, Wentworth): Wikimedia Commons "File:Drone Photos Fall 2023-42.jpg" by Redsox82, CC BY-SA 4.0 — reference for the north (quad) facade and Flanagan Campus Center pavilion
+- wit-beatty: Wikimedia Commons "File:Wentworth's Quad.jpg" by Meagan Bronson, CC BY-SA 4.0 — reference (north facade NE corner, pavilion lettering)
+- wit-beatty: Wikimedia Commons "File:Wentworth Institute's Quad.jpg" by Martina10, CC BY-SA 4.0 — reference (context)
+- wit-beatty: Wikimedia Commons "File:Wentworth's Douglas D. Schumann Library & Learning Commons.jpg" by Martina10, CC BY-SA 4.0 — reference (interior/fenestration)
+- wit-beatty: BPDA 3D Smart Model BOS-UP94R-DJUUZ-PMGUP (PDDL) — massing, heights, rooftop units
+- symphony-plaza-west-shops: Mapillary images 1128758986469705, 1823808235411123, 2330406781131664, 4591029281144564, 1277924330272654, 2229929877216046, 836803161383188, 1087204962185299, 357574043446952, 2220318688867593 (CC-BY-SA 4.0, Mapillary contributors) used as storefront references (reference only, nothing embedded). Fresha listing for Ruby Nails, 333 Massachusetts Ave (https://www.fresha.com/hu/lvp/ruby-nails-massachusetts-avenue-boston-xZv7qY) checked only to confirm the shop is open (no content used).
+
+## streetscape/bus-stops
+- MBTA V3 API (https://api-v3.mbta.com, stops route_type 3), MassDOT/MBTA developer data: stop positions, names, routes -> src/world/streetscape/bus-stops/stops.js.
+- BPDA 2023 orthophoto (PDDL): shelter presence and roof positions (pos) at Huntington @ Opera Pl, Huntington @ Ruggles, Ruggles @ Parker, Mass Ave Station.
+- Mapillary panoramas, CC-BY-SA 4.0, Mapillary contributors (shelter/pole decision per stop, compares in research/streets/bus-stops/): 1733165185487518 (Huntington @ Opera Pl, also research/streets/mapillary/station-sw_1733165185487518.jpg), 1037457226049754, 1048683178186213, 1067507426296960, 1112192724908276, 1113449541532901, 1119318507403264, 1134619732877237, 1142300814913366, 1170521481993535, 1178462004609884, 1359673692847169, 1428401315939929, 1498576282142147, 1554962029808947, 1616601276460815, 1620009346560288, 1631836767910992, 1646056580581764, 1690683052844726, 1722905766045663, 1795005061547626, 1814432313012251, 1818044442675953, 1843259006957365, 1899500158085066, 1936256100695819, 2097779997516412, 2158898968349095, 2329450041176769, 2442309959510364, 2528890644239939, 2541799712971413, 2571443266666639, 287152406294018, 29327937170151798, 30177828445218652, 485842812462819, 946030922830501.
+- gainsborough-50-58: BPDA 3D Smart Model BOS-4ETQ3-8982E-K95O3 (PDDL, public domain) for heights, the St. Stephen annex and the rear additions; BPDA 2023 orthophoto (PDDL) for the aerial compare. Mapillary images relied on (CC-BY-SA 4.0, Mapillary contributors): 1179772841397395, 1653779189817698, 951016305441905, 314631596704801, 581708492744598, 141200047991745, 1117342202102619, 137952241642549, 1184301172010461, 753921148505240, 2208856716398641. Esri World Imagery viewed as reference only, not embedded.
+
+## streetscape/greenline-track
+- Mapillary image 1733165185487518 — https://www.mapillary.com/app/?pKey=1733165185487518 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Mapillary image 1153052457275908 — https://www.mapillary.com/app/?pKey=1153052457275908 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Mapillary image 1529475639240601 — https://www.mapillary.com/app/?pKey=1529475639240601 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Mapillary image 1821012959350763 — https://www.mapillary.com/app/?pKey=1821012959350763 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Mapillary image 1123071553670904 — https://www.mapillary.com/app/?pKey=1123071553670904 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Mapillary image 1619607619391454 — https://www.mapillary.com/app/?pKey=1619607619391454 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Mapillary image 1677715117216519 — https://www.mapillary.com/app/?pKey=1677715117216519 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Mapillary image 960681646921516 — https://www.mapillary.com/app/?pKey=960681646921516 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Mapillary image 1461597746119431 — https://www.mapillary.com/app/?pKey=1461597746119431 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Mapillary image 2237406173819613 — https://www.mapillary.com/app/?pKey=2237406173819613 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Mapillary image 1148160517943398 — https://www.mapillary.com/app/?pKey=1148160517943398 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Mapillary image 1648044580144384 — https://www.mapillary.com/app/?pKey=1648044580144384 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Mapillary image 2177502339639801 — https://www.mapillary.com/app/?pKey=2177502339639801 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Mapillary image 1884863489181253 — https://www.mapillary.com/app/?pKey=1884863489181253 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Mapillary image 1671954577999830 — https://www.mapillary.com/app/?pKey=1671954577999830 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
+- Wikimedia Commons "File:Northeastern University MBTA Railway.jpg" (CarpenterNorth, 2021, CC BY-SA 4.0) — SW Corridor cut at the ISEC bridge (compare only)
+- BPDA 2023 orthophoto (PDDL) — platform / reservation / trench measurements; Esri World Imagery — reference only, not embedded
+- lake-hall: BPDA 3D models BOS-ZXZ8N-35VYJ-S0ZB8 / BOS-Y4TEM-ARX42-108SE and BPDA 2023 orthophoto (PDDL) — massing, roof levels, roof items; Esri World Imagery — roof reference only, not embedded. No Mapillary pixels embedded in textures (all procedural).
+
+## streetscape/fences-railings
+- Mapillary images (CC-BY-SA 4.0, Mapillary contributors), https://www.mapillary.com/app/?pKey=<id>: 1148047130948716 (Forsyth St W picket), 1474168741310588, 1121575260670286, 1162201366499222, 964405886524202 (Huntington/Forsyth mural hoarding and scrim), 1765509124536320, 1829640494908544, 2997993517827880, 1131334793013930, 1923704122338712, 1153156297574006 (St Stephen St front-yard fences, lot fences), 1175716224988540, 1459557158943061, 3713516372217494 (Huntington underpass parapets), 1661990822088407 (Carter Playground fence, Columbus Ave), 1497062898994845 (Columbus Ave construction fence). Reference only; no image is embedded.
+- BPDA 2023 ortho (PDDL) for fence-line checks; OSM barriers (ODbL) via src/data/osm.json.
+
+## shopblocks/sb-huntington-303-315
+- Mapillary images (CC-BY-SA 4.0, Mapillary contributors), https://www.mapillary.com/app/?pKey=<id>: 1889999915507669 (Boston Shawarma), 1775504313540828, 2646988972431086 (Poké Station), 1496008085735245 (Boston Vape & Smoke), 1872161410635178, 1671881564731355 (Amelia's Cluck & Smash), 1583391730258030, 1685744503185508, 1419854493673500 (sprout / gyro·scope, PIZZA doorway), 1110117195342532 (Sal's Barber Shop), 1490961959845312, 2208182953435838, 1736575904707384, 984148434769728 (Huntington Wine & Spirits #301, A4 panini awning), 2052587165306494 (303-307 frontal). Reference only; no photo pixels are embedded. All sign art is code-drawn (atlas) or modelled in Blender.
+- Mapillary image 382765306396456 (2021-05-01) — https://www.mapillary.com/app/?pKey=382765306396456 — CC-BY-SA 4.0, Mapillary contributors — ref for roxse-homes facade 0
+- Mapillary image 1097584179869111 (2026-09-14) — https://www.mapillary.com/app/?pKey=1097584179869111 — CC-BY-SA 4.0, Mapillary contributors — ref for roxse-homes facade 0
+- Mapillary image 1027519867008333 (2026-09-14) — https://www.mapillary.com/app/?pKey=1027519867008333 — CC-BY-SA 4.0, Mapillary contributors — ref for roxse-homes facade 1
+- Mapillary image 486371682601686 (2021-05-01) — https://www.mapillary.com/app/?pKey=486371682601686 — CC-BY-SA 4.0, Mapillary contributors — ref for roxse-homes facade 1
+- Mapillary image 1130745082908648 (2026-11-23) — https://www.mapillary.com/app/?pKey=1130745082908648 — CC-BY-SA 4.0, Mapillary contributors — ref for roxse-homes facade 3
+- Mapillary image 1637137284542084 (2026-11-04) — https://www.mapillary.com/app/?pKey=1637137284542084 — CC-BY-SA 4.0, Mapillary contributors — ref for roxse-homes facade 4
+- Mapillary image 3171733956364274 (2026-09-14) — https://www.mapillary.com/app/?pKey=3171733956364274 — CC-BY-SA 4.0, Mapillary contributors — ref for roxse-homes facade 6
+- Mapillary image 1768512194233608 (2026-11-23) — https://www.mapillary.com/app/?pKey=1768512194233608 — CC-BY-SA 4.0, Mapillary contributors — ref for roxse-homes facade 6
+- Mapillary image 1434147738700815 (2026-11-23) — https://www.mapillary.com/app/?pKey=1434147738700815 — CC-BY-SA 4.0, Mapillary contributors — ref for roxse-homes facade 7
+- Mapillary image 969190196011326 (2026-11-23) — https://www.mapillary.com/app/?pKey=969190196011326 — CC-BY-SA 4.0, Mapillary contributors — ref for roxse-homes facade 8
+- Mapillary image 1752162959453258 (2026-09-14) — https://www.mapillary.com/app/?pKey=1752162959453258 — CC-BY-SA 4.0, Mapillary contributors — ref for roxse-homes facade 8
+- Mapillary image 2393892371449182 (2026-09-14) — https://www.mapillary.com/app/?pKey=2393892371449182 — CC-BY-SA 4.0, Mapillary contributors — ref for roxse-homes facade 9
+- Mapillary image 467456304346774 (2021-05-01) — https://www.mapillary.com/app/?pKey=467456304346774 — CC-BY-SA 4.0, Mapillary contributors — ref for roxse-homes facade 9
+- Mapillary image 1658851192576590 (2026-11-23) — https://www.mapillary.com/app/?pKey=1658851192576590 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-ira-allen facade 0
+- Mapillary image 1513237703213503 (2025-10-29) — https://www.mapillary.com/app/?pKey=1513237703213503 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-ira-allen facade 1
+- Mapillary image 1859391875381853 (2026-11-23) — https://www.mapillary.com/app/?pKey=1859391875381853 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-ira-allen facade 1
+- Mapillary image 29147562348194322 (2026-11-04) — https://www.mapillary.com/app/?pKey=29147562348194322 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-ira-allen facade 2
+- Mapillary image 29847943804813895 (2026-11-23) — https://www.mapillary.com/app/?pKey=29847943804813895 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-ira-allen facade 2
+- Mapillary image 323196743709055 (2024-03-21) — https://www.mapillary.com/app/?pKey=323196743709055 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-ira-allen facade 2
+- Mapillary image 1420609790051840 (2026-11-04) — https://www.mapillary.com/app/?pKey=1420609790051840 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-ira-allen facade 3
+- Mapillary image 29847943804813895 (2026-11-23) — https://www.mapillary.com/app/?pKey=29847943804813895 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-ira-allen facade 3
+- Mapillary image 1519549535257951 (2024-03-21) — https://www.mapillary.com/app/?pKey=1519549535257951 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-ira-allen facade 3
+- Mapillary image 1148357748088415 (2026-11-23) — https://www.mapillary.com/app/?pKey=1148357748088415 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-ira-allen facade 4
+- Mapillary image 2511845996010430 (2026-11-23) — https://www.mapillary.com/app/?pKey=2511845996010430 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-ira-allen facade 4
+- Mapillary image 726218319717158 (2024-03-21) — https://www.mapillary.com/app/?pKey=726218319717158 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-ira-allen facade 4
+- Mapillary image 1136033795846689 (2026-11-04) — https://www.mapillary.com/app/?pKey=1136033795846689 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-ira-allen facade 5
+- Mapillary image 773795518145326 (2024-03-21) — https://www.mapillary.com/app/?pKey=773795518145326 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-ira-allen facade 5
+- Mapillary image 1804187730077040 (2024-04-11) — https://www.mapillary.com/app/?pKey=1804187730077040 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-ira-allen facade 5
+- Mapillary image 4606749189571588 (2026-11-04) — https://www.mapillary.com/app/?pKey=4606749189571588 — CC-BY-SA 4.0, Mapillary contributors — ref for roxse-homes facade 3
+- Mapillary image 1586729239830055 (2026-11-23) — https://www.mapillary.com/app/?pKey=1586729239830055 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-annex facade 1
+- Mapillary image 663331713309089 (2025-10-29) — https://www.mapillary.com/app/?pKey=663331713309089 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-annex facade 1
+- Mapillary image 1108458625315144 (2026-11-04) — https://www.mapillary.com/app/?pKey=1108458625315144 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-annex facade 1
+- Mapillary image 4138822349713748 (2025-10-29) — https://www.mapillary.com/app/?pKey=4138822349713748 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-annex facade 2
+- Mapillary image 1054743684244144 (2026-11-04) — https://www.mapillary.com/app/?pKey=1054743684244144 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-annex facade 2
+- Mapillary image 1570486161767017 (2026-11-23) — https://www.mapillary.com/app/?pKey=1570486161767017 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-annex facade 3
+- Mapillary image 713316124598878 (2025-10-29) — https://www.mapillary.com/app/?pKey=713316124598878 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-annex facade 3
+- Mapillary image 1813308019710918 (2026-11-04) — https://www.mapillary.com/app/?pKey=1813308019710918 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-annex facade 3
+- Mapillary image 1342904217385888 (2025-10-29) — https://www.mapillary.com/app/?pKey=1342904217385888 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-annex facade 4
+- Mapillary image 217563749738047 (2017-10-12) — https://www.mapillary.com/app/?pKey=217563749738047 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-985-995/relaxed facade 1
+- Mapillary image 2002216151152944 (2026-11-11) — https://www.mapillary.com/app/?pKey=2002216151152944 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-985-995/relaxed facade 2
+- Mapillary image 1847596898751127 (2017-10-05) — https://www.mapillary.com/app/?pKey=1847596898751127 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-985-995/relaxed facade 4
+- Mapillary image 1394485487589105 (2019-12-21) — https://www.mapillary.com/app/?pKey=1394485487589105 — CC-BY-SA 4.0, Mapillary contributors — ref for gardner-museum facade 0
+- Mapillary image 795614554657637 (2017-10-06) — https://www.mapillary.com/app/?pKey=795614554657637 — CC-BY-SA 4.0, Mapillary contributors — ref for gardner-museum facade 0
+- Mapillary image 926879382175681 (2024-03-05) — https://www.mapillary.com/app/?pKey=926879382175681 — CC-BY-SA 4.0, Mapillary contributors — ref for gardner-museum facade 3
+- Mapillary image 473925140600180 (2019-12-21) — https://www.mapillary.com/app/?pKey=473925140600180 — CC-BY-SA 4.0, Mapillary contributors — ref for gardner-museum facade 3
+- Mapillary image 2603612599943767 (2021-04-29) — https://www.mapillary.com/app/?pKey=2603612599943767 — CC-BY-SA 4.0, Mapillary contributors — ref for gardner-museum facade 3
+- Mapillary image 3538536902916902 (2017-10-06) — https://www.mapillary.com/app/?pKey=3538536902916902 — CC-BY-SA 4.0, Mapillary contributors — ref for gardner-museum facade 3
+- Mapillary image 816275659302125 (2017-10-05) — https://www.mapillary.com/app/?pKey=816275659302125 — CC-BY-SA 4.0, Mapillary contributors — ref for gardner-museum facade 8
+- Mapillary image 757115931833236 (2017-10-05) — https://www.mapillary.com/app/?pKey=757115931833236 — CC-BY-SA 4.0, Mapillary contributors — ref for gardner-museum facade 9
+- Mapillary image 157184573024027 (2019-12-21) — https://www.mapillary.com/app/?pKey=157184573024027 — CC-BY-SA 4.0, Mapillary contributors — ref for gardner-museum facade 9
+- Mapillary image 2709184242853829 (2026-11-22) — https://www.mapillary.com/app/?pKey=2709184242853829 — CC-BY-SA 4.0, Mapillary contributors — ref for gardner-museum facade 10
+- Mapillary image 2852209688375095 (2019-12-21) — https://www.mapillary.com/app/?pKey=2852209688375095 — CC-BY-SA 4.0, Mapillary contributors — ref for gardner-museum facade 12
+- Mapillary image 2351545254982089 (2019-12-21) — https://www.mapillary.com/app/?pKey=2351545254982089 — CC-BY-SA 4.0, Mapillary contributors — ref for gardner-museum facade 13
+- Mapillary image 1677032193957357 (2026-11-22) — https://www.mapillary.com/app/?pKey=1677032193957357 — CC-BY-SA 4.0, Mapillary contributors — ref for gardner-museum facade 13
+- Mapillary image 951716575597142 (2019-12-21) — https://www.mapillary.com/app/?pKey=951716575597142 — CC-BY-SA 4.0, Mapillary contributors — ref for gardner-museum facade 14
+- Mapillary image 1187877753664356 (2026-11-22) — https://www.mapillary.com/app/?pKey=1187877753664356 — CC-BY-SA 4.0, Mapillary contributors — ref for gardner-museum facade 15
+- Mapillary image 951716575597142 (2019-12-21) — https://www.mapillary.com/app/?pKey=951716575597142 — CC-BY-SA 4.0, Mapillary contributors — ref for gardner-museum facade 15
+- Mapillary image 1144752211866907 (2026-11-22) — https://www.mapillary.com/app/?pKey=1144752211866907 — CC-BY-SA 4.0, Mapillary contributors — ref for gardner-museum facade 15
+- Mapillary image 935672743875685 (2017-10-05) — https://www.mapillary.com/app/?pKey=935672743875685 — CC-BY-SA 4.0, Mapillary contributors — ref for gardner-museum facade 16
+- Mapillary image 2837655056473853 (2021-02-20) — https://www.mapillary.com/app/?pKey=2837655056473853 — CC-BY-SA 4.0, Mapillary contributors — ref for gardner-museum facade 16
+- Mapillary image 1833874080418588 (2024-03-05) — https://www.mapillary.com/app/?pKey=1833874080418588 — CC-BY-SA 4.0, Mapillary contributors — ref for gardner-museum facade 17
+- Mapillary image 218772399774919 (2021-04-29) — https://www.mapillary.com/app/?pKey=218772399774919 — CC-BY-SA 4.0, Mapillary contributors — ref for gardner-museum facade 17
+- Mapillary image 829635490019120 (2025-10-29) — https://www.mapillary.com/app/?pKey=829635490019120 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-tansey facade 0
+- Mapillary image 1104777635591863 (2026-11-04) — https://www.mapillary.com/app/?pKey=1104777635591863 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-tansey facade 0
+- Mapillary image 1280262150451645 (2025-10-29) — https://www.mapillary.com/app/?pKey=1280262150451645 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-tansey facade 1
+- Mapillary image 1795559168374307 (2026-11-04) — https://www.mapillary.com/app/?pKey=1795559168374307 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-tansey facade 1
+- Mapillary image 1173309017426974 (2024-04-11) — https://www.mapillary.com/app/?pKey=1173309017426974 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-tansey facade 2
+- Mapillary image 1617702695698778 (2024-03-21) — https://www.mapillary.com/app/?pKey=1617702695698778 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-tansey facade 2
+- Mapillary image 1801519474259686 (2026-11-04) — https://www.mapillary.com/app/?pKey=1801519474259686 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-tansey facade 3
+- Mapillary image 398930859510359 (2024-03-21) — https://www.mapillary.com/app/?pKey=398930859510359 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-tansey facade 3
+- Mapillary image 1644870373583371 (2026-11-23) — https://www.mapillary.com/app/?pKey=1644870373583371 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-tansey facade 5
+- Mapillary image 29565282836402379 (2026-11-04) — https://www.mapillary.com/app/?pKey=29565282836402379 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-tansey facade 5
+- Mapillary image 39932962673014246 (2026-11-23) — https://www.mapillary.com/app/?pKey=39932962673014246 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-tansey facade 5
+- Mapillary image 1160358871799610 (2024-04-11) — https://www.mapillary.com/app/?pKey=1160358871799610 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-tansey facade 5
+- Mapillary image 1445584311103745 (2026-11-18) — https://www.mapillary.com/app/?pKey=1445584311103745 — CC-BY-SA 4.0, Mapillary contributors — ref for symphony-plaza-east-shops facade 1
+- Mapillary image 1132182072888031 (2026-11-18) — https://www.mapillary.com/app/?pKey=1132182072888031 — CC-BY-SA 4.0, Mapillary contributors — ref for symphony-plaza-east-shops facade 1
+- Mapillary image 1242629119916240 (2023-03-24) — https://www.mapillary.com/app/?pKey=1242629119916240 — CC-BY-SA 4.0, Mapillary contributors — ref for symphony-plaza-east-shops facade 2
+- Mapillary image 3331556707037098 (2026-11-23) — https://www.mapillary.com/app/?pKey=3331556707037098 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-971-981 facade 2
+- Mapillary image 880253375864870 (2017-10-10) — https://www.mapillary.com/app/?pKey=880253375864870 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-971-981 facade 3

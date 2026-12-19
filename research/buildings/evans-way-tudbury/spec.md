@@ -88,3 +88,10 @@ Compares: compare-f7-*.png (Evans Way: overview, N, M, A, B), compare-f6-louis-p
   plus a curbed yew hedge bed at the foot of the SW end wall. Object `garden_planting` (shrubs + mulch, one material);
   path and curbs are merged into the brick / stone meshes so the GLB stays at 12 draw calls.
 - Bed colliders stay in the JS module (same layout). `?noglb` shows the JS fallback (it carries the same r1 changes).
+
+## r3 — colours (2026-12-18, measured in the GLB build, f12 / M poses, t=16)
+- Brick (N, M, SW end, side/rear): mortar contrast halved in the packed atlases; baseColorFactor (0.80, 0.78, 0.80).
+  Sunlit SW end wall renders #6b463d (target #6e4a40); M front in shade renders #2e1e1a.
+- Junipers: atlas strip darkened to dusty blue-green, renders #4c605a sunlit (target #4f6660); front-middle mound -15%
+  (r 2.6 -> 2.2 m, h 1.2 -> 1.02 m). False cypress unchanged. Mulch renders #382a20 (target #3a2a20).
+- Script: `.agent/evans-way-tudbury/blender/r3_colours.py` (run after r1_garden.py; pixel edits guarded by image props).

@@ -94,10 +94,13 @@ async function start() {
     // Blender pipeline: if assets/glb/... exists for this module, its meshes replace the JS-built ones
     // (colliders, labels, doors and POIs from build() stay). ?noglb shows the JS version for comparison.
     if (GLB[name] && !new URLSearchParams(location.search).has('noglb')) {
-      for (const o of ctx.scene.children.filter((c) => c.userData.module === name)) {
-        ctx.scene.remove(o); // no dispose: kit geometries/materials are shared between modules
-      }
-      try { const root = await addGLB(ctx, GLB[name]); root.userData.module = name; root.userData.glb = true; }
+      const objs = ctx.scene.children.filter((c) => c.userData.module === name);
+      // the JS materials, in GLTFExporter order (Blender names unnamed ones "Material_<i>"), so addGLB can
+      // restore what glTF can't carry: linear (data) texture colour space and kit shader patches
+      const jsMats = [], seen = new Set();
+      for (const o of objs) o.traverse((m) => { if (m.material) for (const x of [].concat(m.material)) if (!seen.has(x)) { seen.add(x); jsMats.push(x); } });
+      for (const o of objs) ctx.scene.remove(o); // no dispose: kit geometries/materials are shared between modules
+      try { const root = await addGLB(ctx, GLB[name], { jsMats }); root.userData.module = name; root.userData.glb = true; }
       catch (e) { console.error(`[glb ${name}]`, e); }
     }
     const dt = performance.now() - t0;
@@ -116,6 +119,10 @@ async function start() {
       const snap = () => new Map([...all].filter((m) => m.emissive).map((m) => [m, ['#' + m.emissive.getHexString(), +m.emissiveIntensity.toFixed(3)]]));
       const h0 = ctx.time.hours;
       ctx.time.set(12); const d = snap(), dn = ctx.time.night; ctx.time.set(23.5); const n = snap(), nn = ctx.time.night; ctx.time.set(h0);
+      for (const m of all) { // stamps that survive Blender (custom props) so the loader can restore them
+        if (m.map && m.map.colorSpace !== THREE.SRGBColorSpace) m.userData.neuMapLinear = true;
+        if (m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile && m.customProgramCacheKey !== THREE.Material.prototype.customProgramCacheKey) m.userData.neuPatch = m.customProgramCacheKey();
+      }
       for (const [m, dv] of d) { const nv = n.get(m); if (dv[0] !== nv[0] || dv[1] !== nv[1]) m.userData.neuNight = JSON.stringify({ day: dv, night: nv, t0: dn, t1: nn }); } // a JSON string survives Blender custom props intact
     }
     new GLTFExporter().parse(objs, (buf) => {

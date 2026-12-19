@@ -42,7 +42,32 @@ function prep(THREE, m) {
 }
 
 /** Parse GLB bytes and add the scene to ctx.scene (or `parent`). Returns the root group. */
-export async function addGLB(ctx, bytes, { parent = ctx.scene, shadows = true } = {}) {
+// glTF has no way to say a base-colour texture is linear DATA (three loads every glTF base map as sRGB, so
+// linear canvas textures came back darker), nor to carry a kit's onBeforeCompile shader patch (the north brick
+// mask came back olive). Restore both from the module's JS materials: by stamp (userData.neuMapLinear /
+// neuPatch, written by window.__exportGLB), else by name, else by Blender's "Material_<i>" export index.
+function restore(THREE, m, geo, jsMats) {
+  if (!jsMats || !jsMats.length) return;
+  const base = (m.name || '').replace(/\.\d{3}$/, '');
+  let js = jsMats.find((x) => x.name && x.name === base);
+  const mi = !js && /^Material_(\d+)$/.exec(base);
+  if (mi) js = jsMats[+mi[1]];
+  const u = m.userData || {};
+  // neuMapSRGB (Blender custom prop): the maps were re-encoded to sRGB in Blender, leave them alone
+  const linear = !u.neuMapSRGB && (u.neuMapLinear || (js && js.map && js.map.colorSpace !== THREE.SRGBColorSpace));
+  if (linear && m.map && m.map.colorSpace !== THREE.NoColorSpace) { m.map.colorSpace = THREE.NoColorSpace; m.map.needsUpdate = true; }
+  const P = THREE.Material.prototype;
+  const pj = (js && js.onBeforeCompile !== P.onBeforeCompile) ? js
+    : u.neuPatch ? jsMats.find((x) => x.onBeforeCompile !== P.onBeforeCompile && x.customProgramCacheKey !== P.customProgramCacheKey && x.customProgramCacheKey() === u.neuPatch) : null;
+  if (pj && (!pj.vertexColors || geo.attributes.color)) {
+    m.onBeforeCompile = pj.onBeforeCompile; m.customProgramCacheKey = pj.customProgramCacheKey;
+    m.vertexColors = pj.vertexColors; m.color.copy(pj.color);
+    for (const k of Object.keys(pj.userData || {})) if (!(k in u)) u[k] = pj.userData[k];
+    m.needsUpdate = true;
+  }
+}
+
+export async function addGLB(ctx, bytes, { parent = ctx.scene, shadows = true, jsMats = null } = {}) {
   const { THREE } = ctx;
   const buf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
   const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(buf, '');
@@ -53,6 +78,9 @@ export async function addGLB(ctx, bytes, { parent = ctx.scene, shadows = true } 
     const mats = Array.isArray(o.material) ? o.material : [o.material];
     let glassy = false;
     for (const m of mats) {
+      restore(THREE, m, o.geometry, jsMats);
+      // decals/signs (alpha blend or mask) lose the JS polygonOffset in glTF: pull them toward the camera
+      if ((m.transparent || m.alphaTest > 0) && !m.polygonOffset) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; }
       if (prep(THREE, m)) live.add(m);
       glassy = glassy || !!m.userData.dayEmissive || m.transparent || m.opacity < 1 || /glass/i.test(m.name);
     }

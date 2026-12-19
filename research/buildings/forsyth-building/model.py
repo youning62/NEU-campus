@@ -78,7 +78,7 @@ M = {
     'unit':  mat('forsyth_units', '#b9bcbc', 0.6, 0.3),                # rooftop units, AC units
     'red':   mat('forsyth_red', '#b3262d', 0.7),                       # awning, NEU red signs
     'white': mat('forsyth_white', '#f0efea', 0.6),                     # letters, downpipe
-    'frost': mat('glassFrostForsyth', '#a9b7b3', 0.25, 0.1),          # GF glass with film / blinds (photos)
+    'frost': mat('glassFrostForsyth', '#98a6a3', 0.25, 0.1),          # GF glass with film / blinds (photos)
     'lamp':  mat('lampForsyth', '#fff1d0', 0.4, emit=(1.0, 0.82, 0.55)),
 }
 
@@ -459,24 +459,26 @@ def wbox(mb, x, z, w, d, y0, y1, rot=0.0):
     i1 = [mb.v.append((px, py, y1)) or len(mb.v) - 1 for px, py in P]
     mb.f += [tuple(i0[::-1]), tuple(i1)] + [(i0[k], i0[(k + 1) % 4], i1[(k + 1) % 4], i1[k]) for k in range(4)]
 RW = ROOF_Y * ZS
-ang = F2.rot   # roof equipment aligned with the N facade
+def seg(mb, p, q, w, y0, y1):
+    """box along the segment p->q (game x,z), width w, absolute heights y0..y1 (world)"""
+    x0, z0 = p; x1, z1 = q; L = math.hypot(x1 - x0, z1 - z0)
+    wbox(mb, (x0 + x1) / 2, (z0 + z1) / 2, L, w, y0, y1, math.atan2(-(z1 - z0), x1 - x0))
 mb = MB()
-wbox(mb, -33.25, 117.3, 2.6, 8.8, RW, 11.8, ang + math.pi / 2 - 0.35)       # long white unit
-wbox(mb, -28.6, 140.0, 1.6, 11.5, RW, 12.6, F3.rot)                          # central mechanical spine (J)
-wbox(mb, -26.0, 145.8, 3.2, 1.6, RW, 12.4, F3.rot)
-wbox(mb, -6.5, 152.9, 7.5, 4.0, RW, 11.7, F0.rot)                            # SE units
-wbox(mb, -47.0, 152.5, 1.4, 1.4, RW, 10.4); wbox(mb, -45.8, 156.0, 1.0, 1.0, RW, 10.2)
-for (x, z) in [(-42.0, 135.0), (-36.5, 141.0), (-22.0, 128.0), (-18.0, 140.0), (-40.0, 147.0)]: wbox(mb, x, z, 1.2, 1.6, RW, 10.0, ang)
+seg(mb, (-35.5, 113.0), (-31.0, 121.5), 2.6, RW, 11.8)            # long white unit (BPDA 11.8, Esri white)
+seg(mb, (-30.0, 134.0), (-26.6, 146.0), 1.6, RW, 12.6)            # central mechanical spine (BPDA J, 12.6)
+seg(mb, (-27.2, 144.2), (-24.6, 145.2), 1.6, RW, 12.4)
+seg(mb, (-10.5, 153.6), (-2.5, 152.4), 4.0, RW, 11.7)             # SE units (BPDA 11.7)
+seg(mb, (-47.5, 152.3), (-46.6, 152.6), 1.3, RW, 10.4); seg(mb, (-46.1, 156.0), (-45.4, 156.1), 0.9, RW, 10.2)
+for (x, z) in [(-42.0, 135.0), (-36.5, 141.0), (-22.0, 128.0), (-18.0, 140.0), (-40.0, 147.0)]:
+    seg(mb, (x - 0.5, z - 0.6), (x + 0.5, z + 0.6), 1.2, RW, 10.2)
 obj('roof_units', mb, None, 'unit')
 mb = MB()
-wbox(mb, -13.0, 113.3, 5.6, 6.6, RW, 12.7, ang)                              # NE stair / elevator penthouse
-wbox(mb, -48.5, 121.8, 1.2, 1.2, RW, 12.3, ang)                              # brick chimney
-# low curbs outlining the central roof field (Esri)
-for (x, z, w, d, r) in [(-44.0, 133.0, 0.3, 14.0, F3.rot + math.pi / 2 * 0), (-30.0, 125.0, 26.0, 0.3, ang),
-                        (-27.0, 150.0, 24.0, 0.3, ang), (-17.0, 136.0, 0.3, 24.0, ang)]:
-    wbox(mb, x, z, w, d, RW, RW + 0.35, r)
+seg(mb, (-15.5, 110.0), (-13.0, 118.5), 5.5, RW, 12.7)             # NE stair / elevator penthouse (BPDA 12.7)
+seg(mb, (-48.9, 121.5), (-48.1, 122.1), 1.1, RW, 12.3)             # brick chimney (f2_0)
+RC = [(-56.5, 135.5), (-26.0, 125.5), (-21.0, 143.0), (-34.0, 154.0)]   # low curbs of the central roof field (Esri)
+for k in range(4): seg(mb, RC[k], RC[(k + 1) % 4], 0.3, RW, RW + 0.35)
 obj('roof_penthouse_chimney', mb, None, 'wall')
-mb = MB(); wbox(mb, -13.0, 113.3, 5.8, 6.8, 12.7, 12.8, ang); wbox(mb, -48.5, 121.8, 1.35, 1.35, 12.3, 12.42, ang)
+mb = MB(); seg(mb, (-15.5, 110.0), (-13.0, 118.5), 5.7, 12.7, 12.8); seg(mb, (-48.9, 121.5), (-48.1, 122.1), 1.25, 12.3, 12.42)
 obj('roof_copings', mb, None, 'trim')
 
 # ================================================================== bake: one mesh per material -> forsyth_export

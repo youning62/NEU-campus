@@ -26,19 +26,19 @@ Status legend: `brief` = brief written, `queued` = sent to main, `running`, `rev
 | renaissance-garage | Renaissance Parking Garage | w301680529 | BOS-PIYDC-YP7J2-0MC2Q (30/38 m) | – | **done** (9 calls, ~7.3k tris; glass polish done) |
 | international-village | International Village | w181005838, w485216232, w485216234, w694277702, w694277703, w694277894 | BOS-DRAGL-54J4G-US4FV (72 m) | Cafe Crossing | **done** (11 calls, ~17k tris; polish: f3 white corner box mostly solid) |
 | lightview | Lightview | w665636671, w694282103, w694282102, w830162726 | BOS-WYTYL-PXUAN-ZLU71 (77/80 m) | – | **done** (11 calls, ~25.6k tris) |
-| davenport-a | Davenport Commons A | r63926, w29624725 | BOS-QMVG7-AMJYQ-0RIY4, BOS-UP52D-YQ981-PQ5AC | – | fix (round 1: Columbus bow brick+bands, buff base on Columbus, floor count) |
+| davenport-a | Davenport Commons A | r63926, w29624725 | BOS-QMVG7-AMJYQ-0RIY4, BOS-UP52D-YQ981-PQ5AC | – | accepted r2 (~10 calls, ~28k tris) |
 | davenport-b | Davenport Commons B | w29714352 | BOS-0MYHM-DMLNL-LNSSB (20/24 m) | – | **done** (10 calls, ~15.5k tris) |
 | columbus-780 | 780 Columbus Ave | r15644103 | BOS-EI3Z3-FU70B-3SPNU (shared w/ Cunard rowhouses) | – | **done** (9 calls, ~8.8k tris; polish: lighter verdigris copper) |
 | renaissance-park | Renaissance Park (1135 Tremont) | w29554005 | BOS-AXDQP-WRO9T-9JIXD (36/41 m) | – | accepted r1 (9 calls, 13.9k tris) |
-| columbus-716 | 716 Columbus Ave | w29650867 | BOS-HM1OW-OWA0P-0O05O (25 m) | NEU ResMail | fix (round 1: window size/colour, Benton face grid) — 10 calls / 31k tris |
+| columbus-716 | 716 Columbus Ave | w29650867 | BOS-HM1OW-OWA0P-0O05O (25 m) | NEU ResMail | accepted r2 (10 calls, 35.3k tris) |
 | ruggles-station | Ruggles Station headhouse + busway | w29803203, r20296998 | BOS-FACTE-YMDA6-9VYSX | Dunkin', Ruggles Pizza & Cafe, BoA ATMs ×2 | **done** (11 calls, ~15k tris; polish: mural portrait 2× larger) |
 
 ## Tier 2 — non-NEU / NEU-rowhouse blocks and shop blocks
 | slug | kind | contents | status |
 |---|---|---|---|
-| columbus-cunard-rowhouses | building module | NEU rowhouse dorms Columbus 764–778, Cunard 31–41, 10 Coventry (11 ids) | brief |
+| columbus-cunard-rowhouses | building module | NEU rowhouse dorms Columbus 764–778, Cunard 31–41, 10 Coventry (11 ids) | accepted r1 (6 calls, 44.6k tris) |
 | tremont-985-995 | building module | Tremont 985–999 + Columbus 748–752 | brief |
-| st-cyprians-church | building module — running | St. Cyprian's Church, Empire Insurance 1065 Tremont, 22/24 St Cyprians Pl | brief |
+| st-cyprians-church | building module | St. Cyprian's Church, Empire Insurance 1065 Tremont, 22/24 St Cyprians Pl | accepted r1 (12 calls, 56k tris) |
 | roxse-homes | building module | Roxse Homes w29626021 + w29558322 | brief |
 | tremont-west-1013-1055 | shop block (+fronts) — **done** (5 calls, 28.3k tris; new shops fafa hookah, Tandoori Tales, Ink Source, Bloom Theory; Elegance/iWorld/Streets closed) | 8 POIs (Sun rise Chinese, Ali's Roti, Elegance Salon, Bangkok Pinto, T&J Nails, iWorld, Streets Boutique, Peña's Market); 13 building ids | brief |
 | tremont-971-981 | shop block (+fronts) | Papa John's, Quick Pick, Subway; r15643910–15 | brief |
@@ -93,3 +93,7 @@ capacity allows.
 - davenport-a → fix (bow as brick w/ buff bands + white windows; buff cast-stone base on Columbus face; recount floors on f2).
 - 2026-12-18: Blender switch — queued briefs (tremont-971-981, tremont-east-980-1012 [assets/*/shopblocks/], tremont-985-995, roxse-homes) regenerated with the Blender workflow section.
 - 2026-12-18: renaissance-park r1 ACCEPTED (Blender GLB, 9 calls, 13.9k tris). Polish (material only, no re-review): brick to salmon ~#b07262, SW ground floor glazing fine. Freestanding red NEU sign → streetscape/POI owner.
+- 2026-12-18: columbus-cunard-rowhouses r1 ACCEPTED (Blender GLB, 6 calls, 44.6k tris). Height decision: 41–37 Cunard stay at BPDA 11.6–11.8 m (4 storeys, photos agree); the 17–17.5 m note applied to 35–31 (16.7 m OK). Lead's earlier note was over-broad.
+- 2026-12-18: st-cyprians-church r1 ACCEPTED (Blender GLB, 12 calls, 56k tris). No tower confirmed (4-side Mapillary + BPDA 12.1 m). Neighbours (Empire, 22/24, hall, w1157241769) OK.
+- 2026-12-18: davenport-a r2 ACCEPTED (Blender). Floor count confirmed 5 upper + ground (my '6 upper?' was wrong). Brightness to be judged on post-neuMapSRGB re-shoot only if visibly off.
+- 2026-12-18: columbus-716 r2 ACCEPTED (Blender, 10 calls, 35.3k tris). Optional polish: taller/darker Benton base stone.

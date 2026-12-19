@@ -1,0 +1,9 @@
+{
+ "height": 4.0,
+ "wall": {
+  "color": "#dcdad3",
+  "material": "stucco"
+ },
+ "floors": 1,
+ "note": "one storey, flat roof, behind chain-link fence"
+}

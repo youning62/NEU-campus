@@ -73,7 +73,7 @@ const REMAP = {
   rail: ['vc', 0x6f645a], ties: ['vc', 0x4a3c30], pole: ['vc', 0x3b3f3c], insul: ['vc', 0x8a5a3a], steel: ['vc', 0xb9bec2],
   steelDark: ['vc', 0x2c3230], roof: ['vc', 0x4a4f53], mbtaGreen: ['vc', 0x00843d], mbtaOrange: ['vc', 0xed8b00],
   black: ['vc', 0x050505], fvm: ['vc', 0x9aa0a4], darkGlass: ['vc', 0x223038], guard: ['vc', 0x181a19],
-  panel: ['cvc', 0x8e8c88], curb: ['cvc', 0xa9a7a2], concrete: ['cvc', 0xd4d0c8], platformEdge: ['cvc', 0xc4c0b8], wall: ['cvc', 0xbfbab0],
+  glass: ['glassRoof', null], panel: ['cvc', 0x8e8c88], curb: ['cvc', 0xa9a7a2], concrete: ['cvc', 0xd4d0c8], platformEdge: ['cvc', 0xc4c0b8], wall: ['cvc', 0xbfbab0],
 };
 
 function makeMaterials() {
@@ -85,7 +85,7 @@ function makeMaterials() {
     grass: S({ map: T.grass, roughness: 0.95, color: 0xb8c4a0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
     trackbed: S({ map: T.trackbed, roughness: 0.95 }),
     // shared vertex-coloured materials (plain-colour keys are remapped into these by the Batch: fewer draw calls)
-    vc: S({ vertexColors: true, roughness: 0.55, metalness: 0.45 }, { cast: true }),
+    vc: S({ vertexColors: true, roughness: 0.55, metalness: 0.45 }, { cast: false }),   // rails/steel: shadows not worth a pass
     cvc: S({ map: T.concrete, vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }, { cast: true }),
     ballast: S({ map: T.ballast, roughness: 0.95 }),
     curb: S({ color: 0xa9a7a2, roughness: 0.8, map: T.concrete }),

@@ -100,3 +100,8 @@ walk running along the facade (JS r1, carried into the .blend import). In Blende
 script .agent/symphony-plaza-east/edit_r2.py): old door surround removed and replaced by a modelled pedimented entrance
 (object wing_entrance_surround: plinths, pilasters, capitals, entablature, raking-cornice pediment, recessed tympanum, bevel);
 objects renamed. GLB assets/glb/east/symphony-plaza-east.glb (1.53 MB). Compares re-shot with the GLB.
+
+## r2 (2026-12-18)
+- Wing darkening in GLB: caused by facadeKit detail maps being linear (NoColorSpace) in JS but decoded as sRGB by GLTFLoader; fixed by main in src/world/lib/glb.js. GLB now pixel-matches ?noglb (shade #736b61 at 15h; sunlit #ae9882 at 18.7h, see game-wing-sunlit.png). Base colours unchanged (wing #d8bca4, SE slab #d2bfb0).
+- Entrance pediment rebuilt deeper (object wing_entrance_surround): cornice 0.68 m and raking cornice 0.70 m off the wall, i.e. ~0.38-0.40 m proud of the 0.30 m ground cornice band; architrave 0.50 m.
+- replaces now also includes w181035479 (legacy mansard block on the open plaza NW of the tower).

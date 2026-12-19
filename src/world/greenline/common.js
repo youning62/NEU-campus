@@ -189,7 +189,7 @@ export class Batch {
   add(key, g) {
     if (!g) return;
     const rm = this.remap && this.remap[key];
-    if (rm) { g = colored(g, rm[1]); key = rm[0]; }
+    if (rm) { if (rm[1] != null) g = colored(g, rm[1]); key = rm[0]; }
     let a = this.groups.get(key); if (!a) this.groups.set(key, (a = [])); a.push(g); }
   flush(parent, mats, { renderOrder = 0 } = {}) {
     const meshes = [];

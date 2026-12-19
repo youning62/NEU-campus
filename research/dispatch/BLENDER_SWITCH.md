@@ -41,3 +41,10 @@ for geometry in JS any more. Read `.claude/skills/blender-model/SKILL.md` first.
 - Placement stays data-driven in JS (positions from datasets/OSM). Load the GLB with
   `addGLB(ctx, bytes, { parent: group })` from `src/world/lib/glb.js` and instance or clone it per
   position (`InstancedMesh` for counts above ~50).
+
+## Colour space (2026-12-18, glb.js restore())
+glTF can't mark a base-colour map as linear, and it can't carry a kit's shader patch. So the loader restores
+both from the module's JS materials, matching by stamp, by name, or by Blender's `Material_<i>` index.
+- **Keep material names** as they come in from the import.
+- **Never brighten or darken colours in Blender** to make up for GLB darkening: that is fixed now.
+- If you deliberately re-encode a kit map to sRGB in Blender, add the custom property `neuMapSRGB = 1` to that material.

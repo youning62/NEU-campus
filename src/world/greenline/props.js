@@ -41,7 +41,7 @@ export function bayItems(line, yBase, sy = 1) {
 export function placeGreenlineProps(G) {
   const { ctx, props, items } = G;
   const S = { updaters: [] };
-  placeProp(ctx, S, props.pole, items.pole, { name: 'gl-catenary-pole', rMax: 260, farMax: 2500 });
+  placeProp(ctx, S, props.pole, items.pole, { name: 'gl-catenary-pole', rMax: Infinity });   // one band: 1 draw (LOD1 kept in the .blend for later)
   placeProp(ctx, S, props.shelter, items.shelter, { name: 'gl-shelter', rMax: Infinity });
   placeProp(ctx, S, props.guard, items.guard, { name: 'gl-guardrail-bay', rMax: Infinity, castShadow: false });
   placeProp(ctx, S, props.picket, items.picket, { name: 'gl-picket-bay', rMax: Infinity, castShadow: false });

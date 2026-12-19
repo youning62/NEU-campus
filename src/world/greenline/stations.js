@@ -118,6 +118,7 @@ function buildPlatform(G, net, P, s0, s1, width, d) {
   const shelters = [stopS];
   if (len > 70) { if (stopS - 22 > RAMP + 6) shelters.push(stopS - 22); if (stopS + 22 < len - RAMP - 6) shelters.push(stopS + 22); }
   else if (len > 40) shelters.push(stopS + (stopS < len / 2 ? 16 : -16));
+  if (d.label === 'Museum of Fine Arts') shelters.length = 1;   // MFA: one small shelter per platform (ortho 2023)
   for (const s of shelters) shelter(G, frameAt(s, 0), 1.47, width, d.row);
   // T roundel totems at both ends + name signs
   for (const s of [RAMP + 2, len - RAMP - 2]) totem(G, frameAt(s, 0), 1.47 + width - 0.45, d.row);
