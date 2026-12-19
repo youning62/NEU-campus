@@ -37,7 +37,7 @@ No Commons photo of the building was found (searched Category:Northeastern Unive
   recessed strip under it.
 
 ## Colours (overcast / shade samples neutralised)
-brick #d9d5cb, precast band #cdc6b6, plinth #bdb8ad, sign stone #d3cbb9, letters #3a3128, vision glass #4d6a88,
+brick #d0cfca (Dockser family), precast band #cdc6b6, plinth #bdb8ad, sign stone #d3cbb9, letters #3a3128, vision glass #4d6a88,
 spandrel #26313d, frames and coping #2e3338, roof membrane #c9c9c4, mechanical #9a9da0.
 
 ## Roof (Esri, corrected for a lean of about 1.8 m W / 7.4 m N; BPDA)

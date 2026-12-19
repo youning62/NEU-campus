@@ -32,7 +32,7 @@ export async function build(ctx) {
   const kit = new Kit(ctx, { seed: 'stearns-center' });
   kit.building(poly, {
     height: 20.0, collider: false,
-    specs: { default: { wall: { color: '#d9d5cb', material: 'brick' }, base: { h: 1.2, color: '#bdb8ad', depth: 0.04 },
+    specs: { default: { wall: { color: '#d0cfca', material: 'brick' }, base: { h: 1.2, color: '#bdb8ad', depth: 0.04 },
       floors: 5, ground_h: 6.1, floor_h: 3.05, window: { w: 1.3, sill: 0.9, head: 3.05, type: 'punched', frame: '#2e3338', glass: '#4d6a88' },
       bays: { width: 2.42 }, bands: [{ y: 4.7, h: 1.4, depth: 0.06 }] } },
     roof: { color: '#c9c9c4' },
