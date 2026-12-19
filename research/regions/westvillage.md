@@ -18,7 +18,7 @@ Agents are spawned by main (region leads have no Agent tool); queue order = tabl
 | 7 | `west-village-e` | West Village E | w29611936 | 12 mapillary | 60k | ACCEPTED (r2) — compare-f1 x2, f2 x2, f3, aerial, night-se; 11 calls, 11.1k tris; SE corner windows missing (minor) |
 | 8 | `west-village-f` | West Village F | w240326472 | 22 mapillary | 60k | ACCEPTED (r1) — compare-f2-lawn, f5-leon-ne, aerial, night; 8 calls, 10.0k tris; minor: lawn glass pale, windows regularised |
 | 9 | `west-village-g` | West Village G | w87905237 | 34 mapillary | 60k | ACCEPTED (r1) — compare-f13-368772954575007, f11, f5, f13-291248599329170, aerial, night; 8 calls, 19.1k tris; private salmon #cf987c (not wvBand); nit: coursing faint |
-| 10 | `west-village-garage` | West Village Parking Garage | w181031026 | 5 mapillary | 60k | running |
+| 10 | `west-village-garage` | West Village Parking Garage | w181031026 | 5 mapillary | 60k | FIX r1 (hidesAreas lawn at driveway; true top-down aerial of 8.7 m deck) → auto-accept; 9 calls, 13.7k tris; tan brick #a97d60 |
 | 11 | `willis-hall` | Willis Hall | w29860318 | 5 mapillary | 60k | ACCEPTED (r2) — compare-f2, compare-f1, compare-aerial; 9 calls, 9.4k tris |
 | 12 | `behrakis-center` | Behrakis Health Sciences Center | w240326471 | 13 mapillary | 60k | ACCEPTED (r2) — compare-f2,f3,f4,f5, aerial, night-commons; 12 calls, 9.6k tris |
 | 13 | `ryder-hall` | Ryder Hall | w240326474 | 11 mapillary | 60k | ACCEPTED (r1, Blender GLB) — compare-north-commons, f1-north-nw, f2-west-leon, f2-sw-door, f3-south-sw, aerial, night-north; 10 calls, 52.3k tris; material follow-ups: light pyramid glass, brick recheck |
@@ -31,8 +31,8 @@ Agents are spawned by main (region leads have no Agent tool); queue order = tabl
 | 20 | `knowles-center` | Knowles Center (School of Law) | w29738909 | 10 mapillary | 60k | ACCEPTED (r2, auto) — compare-north-commons, f2, f1 x2, aerial, night |
 | 21 | `stearns-center` | Stearns Center | w181027880 | 7 mapillary | 60k | brief ready |
 | 22 | `cargill-hall` | Cargill Hall | w181027878 | 6 mapillary | 60k | brief ready |
-| 23 | `kariotis-hall` | Kariotis Hall | w181027881 | 5 mapillary | 60k | brief ready |
-| 24 | `dockser-hall` | Dockser Hall (School of Law) | w181027879 | 9 mapillary | 60k | brief ready |
+| 23 | `kariotis-hall` | Kariotis Hall | w181027881 | 5 mapillary | 60k | running |
+| 24 | `dockser-hall` | Dockser Hall (School of Law) | w181027879 | 9 mapillary | 60k | running |
 | 25 | `cabot-center` | Cabot Physical Education Center | w29572600 | 15 mapillary | 60k | ACCEPTED (r2, Blender GLB) — compare-f5_3, f3_0, f0_0, aerial, night; 10 calls, 400 KB; nits: collage graphic, glass flat |
 | 26 | `barletta-natatorium` | Barletta Natatorium | w181029628 | 9 mapillary | 60k | brief ready |
 | 27 | `407-huntington` | 407 Huntington Avenue | w29615859 | 20 mapillary | 60k | ACCEPTED (r2, auto, Blender GLB) — brick #ad9c7f, limestone #c2bba9, arched W entrance, split roof; 12 calls, 34.1k tris |
@@ -94,3 +94,5 @@ Agents are spawned by main (region leads have no Agent tool); queue order = tabl
 - 2026-12-19 scope: NEU buildings detailed (main-path visibility first, no polish rounds for minor ornament/unseen faces); campus-shops simple. _common.md + campus-shops brief updated. Garage running.
 - meserve-hall r1 accepted (Holmes party wall agreed, 16.5 m).
 - holmes-hall r2 committed → auto-accepted.
+- west-village-garage r1: Leon face good; fix lawn (hidesAreas) + redo top-down aerial; deck 8.7 m for landscape.
+- kariotis-hall + dockser-hall running; stearns next.

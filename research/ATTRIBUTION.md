@@ -2907,3 +2907,5 @@ Research references only (nothing embedded in the game):
   - Mapillary images 1616264810181043, 1136561702422793 (2026-11-23), 1264108944030363, 272184447931017 (2017-10-03) — CC-BY-SA 4.0, Mapillary contributors — S and W views (reference only)
   - BPDA 3D model BOS-HW4UZ-AA8KP-H7000 and BPDA 2023 orthophoto (PDDL) — heights, low wing extent; ortho used in compare-aerial.png
   - The in-game mural texture is a procedural, stylised impression of the mural's composition and colours (no photo pixels).
+- Mapillary image 2113800439237233 (2026-11-04) — https://www.mapillary.com/app/?pKey=2113800439237233 — CC-BY-SA 4.0, Mapillary contributors — ref for matthews-arena-site (St Botolph fence line)
+- Mapillary images 1453094183635617, 2363873447691771, 1615658973907106, 1100263519507429 (2026-11-04) — CC-BY-SA 4.0, Mapillary contributors — viewed as refs for matthews-arena-site

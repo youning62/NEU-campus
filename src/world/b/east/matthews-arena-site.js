@@ -39,8 +39,9 @@ export async function build(ctx) {
 
   const poly = [[-17.2, 8.6], [129.6, 9.6], [129.6, 80.6], [-7.0, 80.6], [-17.2, 74.0]].map(([u, v]) => P(u, v));
   const [cx, cz] = P(55, 45);
-  const [tx, tz] = P(52, -7.5);          // NW sidewalk of St Botolph St, opposite the haul road / pit
-  const [fx, fz] = P(62, 30);
+  const [tx, tz] = P(87, -7.5);          // NW sidewalk of St Botolph St, opposite gate B / the haul road into the pit
+  const [fx, fz] = P(84, 35);
   const yaw = Math.atan2(-(fx - tx), -(fz - tz));   // game yaw: 0 = look north (-z), +90 = west
   K.label({ name: meta.name, zh: meta.zh, poly, x: cx, z: cz, teleport: { x: tx, z: tz, yaw } });
+  console.log('[east:matthews-arena-site] GLB only: draws 7 tris 22.1k (soil, soil_pit, gravel, chainlink, paint, glassLit_trailer, lamp_floods)');
 }

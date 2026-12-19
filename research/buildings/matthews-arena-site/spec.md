@@ -1,0 +1,36 @@
+# Matthews Arena site (construction), Dec 2026
+
+Module `src/world/b/east/matthews-arena-site.js` (meta, fence colliders, label only).
+Geometry: `assets/blender/east/matthews-arena-site.blend` -> `assets/glb/east/matthews-arena-site.glb`,
+generated headless by `.agent/matthews-arena-site/build_blend.py` (hidden `src` collection with live Array modifiers;
+visible `matthews_site` = applied + joined, 7 materials = 7 draw calls, 22.1k tris, GLB 1.4 MB).
+
+## Evidence
+- Newest street imagery: Mapillary panoramas of 2026-11-04 on Mass Ave (seq trkhCKNidfnDO3Rg8AHQYL / FifL189kVxXO65z2ItSmah).
+  From the Mass Ave / St Botolph corner (2113800439237233, zoomed vfov 30 -> `mapillary/zoom30_2113800439237233.jpg`)
+  the arena is gone (open sky over the lot). You can see silver chain-link temporary fence panels and orange/white
+  water-filled barriers at the NE end of the St Botolph frontage. No tower crane and nothing taller than the fence.
+  No 2026 imagery on St Botolph / Gainsborough itself (Mapillary there is <= 2023, arena standing).
+- News (reference only, not stored): NU News 2026-02-25 / 03-02 (deconstruction by Suffolk), Boston Globe 2026-08-25
+  (excavation paused over asbestos-containing material; excavation & foundation phases; opening 2029).
+- Extent: OSM landuse=construction polygon; BPDA 2023 ortho (outdated, shows the arena) only for the footprint/lot lines.
+
+## Model (local frame: O = St Botolph centreline (308.3, -141.0), u toward Mass Ave, v into the site)
+- Fence 2.4 m chain-link (posts every ~3 m on feet, top rail): St Botolph v 8.6 -> 9.6 (back of the ~2.5 m sidewalk),
+  Gainsborough u -17.2, corridor side v 80.6, NE end closed by the 351-367 Mass Ave rear walls.
+  Dark-green windscreen scrim on the Gainsborough / corridor sides only. This is ASSUMED: the St Botolph fence in the
+  imagery looks see-through.
+- Gates: two 8 m double-swing chain-link gates on St Botolph (u 8-16 trailer yard, u 83-91 haul road), shown closed.
+- Signs: blank panels only (no text readable in any 2026 photo). The "project sign" is a blank dark-green board.
+- Excavation: pit floor u 30-110, v 24-69. Soldier-pile & timber-lagging shoring with walers and an orange guard rail on
+  the NW (street) and SW sides; benched slopes on the NE and SE sides; haul-road opening at u 81-95.
+  ENGINE LIMIT: the shared base-land plane (y = -0.05) can't be cut, so the pit floor sits at street grade and the depth
+  (~3 m) comes from a raised spoil berm around it.
+- Equipment: 2 excavators (one loading), a tri-axle dump truck, 2 office trailers with steps, 2 porta-johns, a roll-off
+  dumpster, a lagging/steel stock pile, 3 mobile light towers (`lamp_floods` = on at night), and the barrier row on the
+  sidewalk at the NE end (u 100-128, with a collider).
+
+## Assumptions / open
+- Phase = excavation paused / early foundation (no imagery inside the fence). Equipment layout is invented but modest.
+- Pit depth is visual only (see the engine limit above).
+- The 351-367 Mass Ave building is still the legacy OSM box (grey). It hides most of the site from the compare pose.
