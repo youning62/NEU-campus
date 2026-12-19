@@ -120,3 +120,10 @@ all others 0 → agents must relax `--max-dist/--max-oblique/--no-los` and use C
 - 2026-12-19 site-core-paths: red brick (DATA.hard) over Snell service drive (ortho = asphalt) reported by roads-markings; asked main to resume site-core agent: cut drive corridor in gen_site.py AND in site-core-paths.blend/GLB, before/after top-down.
 - 2026-12-19 site-core Snell service drive brick strips: ACCEPTED (strips facade-drive and drive-rail now asphalt; GLB/noglb match).
 - 2026-12-19 latinx-student-cultural-center r2: ACCEPTED (aerial re-shot at matching rect: footprint aligned; roof #6f706d verified in GLB and lead top-down shot).
+
+## Final integration pass (2026-12-19, core lead)
+Build: `--only=ground,buildings,streetscape,region:core` (fresh, 20:51; all 8 core GLBs current). `check-overlaps.py`: 0. No module errors.
+All 18 buildings + all site-core items ACCEPTED. Scene totals at 960x540 views: Krentzman 258 calls/0.70M tris; aerial N 268/0.73M; aerial S 275/0.97M; Centennial 257/0.91M; Egan street 121/0.47M; Hurtig/Columbus 139/0.75M; night aerial 269/0.73M.
+Core sums (per-module budgets): buildings 172 calls / 188k tris; site 42 calls / 66k tris.
+Open: site-core-paths GLB has 20 primitives (16 materials) > 12-call budget (merge materials); POLISH list (dana canopy, husky head, mugar roof blocks); husky in-lobby check after lane-B Ell merge; unverified faces per spec.md files.
+Shots: /tmp/claude-0/s/457294319962/scratchpad/core/int_*.png (scratch).
