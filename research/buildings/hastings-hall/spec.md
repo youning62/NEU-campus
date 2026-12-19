@@ -63,6 +63,17 @@ _TODO: architect/year/floors/materials, per-facade bay rhythm, windows, bands, e
   happens (modelled at the SW corner), floor heights of the red-brick end (assumed equal to the front), the
   interior court walls (red brick assumed), plaque text (not legible; blank bronze plaque).
 - **Blender (2026-12-18):** assets/blender/east/hastings-hall.blend -> assets/glb/east/hastings-hall.glb. Pass 1 modelled
-  the entrance doors (panelled, glazed, pulls), pipe handrails, lanterns, plaque. Detail maps re-encoded linear->sRGB
-  (the JS kit maps are linear; glTF textures are sRGB, otherwise the GLB renders darker than the JS YMCA). Pass 3: flat shading,
+  the entrance doors (panelled, glazed, pulls), pipe handrails, lanterns, plaque. Detail maps were re-encoded linear->sRGB
+  in pass 2; reverted in pass 5 (the loader src/world/lib/glb.js now sets the kit maps to NoColorSpace). Pass 3: flat shading,
   shared east sign atlas cropped to the used region (GLB 1.1 MB -> 0.43 MB). Pass 4: parts merged by material -> 11 meshes, 18.5k tris.
+- Pass 6 (east lead r2 fix 3): 320 entrance. Old box bed-moulding/cap/ears removed; new moulded cornice head (stepped
+  cyma profile, projects 0.55 m, u S0-0.42..S1+0.42, y 5.55-6.08) on two scroll consoles with foot blocks; raised
+  architrave band round the opening; transom muntin grid (u UE±0.55, ±0.78, bar at 4.55-4.6) around the "320".
+  All joined into the existing limestone / entrance_doors meshes (no new materials, still 11 meshes, 18.66k tris).
+- Pass 7: removed the brick hole's glass pane (ymcaWin at d -0.28) that sat in front of the recessed doors and hid
+  the doors, the transom and the "320"; the -0.50 pane stays behind as transom glass.
+- Z-fighting shards at St Botolph (r2 fix 1): they are on Mugar's ground storey (legacy mesh), not Hastings; Hastings'
+  at-grade faces were checked (plinth boxes stand proud of the wall, ramp/landing/steps do not overlap).
+- compare-stbotolph uses mapillary 1217269238691616 at a pose solved from 3 landmarks (Mugar NE corner, Hastings SW
+  and SE corners): camera (198.96, 1.7, -56.60), yaw 132.1, vfov 39.7 (hfov 65.4), ref cropped to 16:9.
+  game-stbotolph.png is a clean view of the St Botolph end from (163.0, 1.7, -25.5) yaw 27.5 pitch 24.

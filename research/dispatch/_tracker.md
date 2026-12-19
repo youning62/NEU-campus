@@ -9,7 +9,7 @@
 
 | richards-hall | core | aec49f856d5e95e43 | ACCEPTED (r2) |
 | exp | columbus | a05c458e2ee1add51 | ACCEPTED (r3) |
-| isec-bridge | columbus | ae77d63ab6b94b3b8 | ACCEPTED (stair-head r2, 9 calls) |
+| isec-bridge | columbus | ae77d63ab6b94b3b8 | ACCEPTED (stair-head r2 + beds removed, 8 calls) |
 | ruggles-station | columbus | aa4bc751daba1c3d3 | ACCEPTED (r2) |
 | ell-hall | core | ac3a66e99d46dae41 | ACCEPTED (r4, lobby vestibule) |
 | hayden-hall | core | a42295bed86046e99 | ACCEPTED (facades unverified) |
@@ -134,7 +134,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | cabot-center | westvillage | a19d238bc1a8ecd41 | ACCEPTED (Blender) |
 - POLISH fens-gatehouses: GH1 barred windows ~30-40% too small (wider, heavy lintels right under eaves); rubble slightly warmer orange-brown.
 - POLISH annunciation-cathedral: corner tower stages read slightly low from NW oblique. Tip: raise AT1 (18.2 m) in tower block; already 21.6 m vs BPDA 20.1–20.9, so prefer leaving.
-| hastings-hall | east | aa996c526a896bd05 | r2 fix (zfight StBotolph, re-pose, 320 surround+rails, colour revert) |
+| hastings-hall | east | aa996c526a896bd05 | ACCEPTED r2 (11 calls, 18.7k) |
 | ss-roads-markings | streetscape | a98c9b6b24b49d458 | running |
 | ss-greenery | streetscape | ad80b33ee8e8fd4a2 | running |
 | ss-signals-signs | streetscape | a437545989fd07bcf | running |
@@ -164,7 +164,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - POLISH dana-research-center: canopy fascia thicker (~0.5-0.6 m box); SW slot glass ~1.3 m wide.
 | 407-huntington | westvillage | a1969bbf5fb0064aa | REVIEW (westvillage) |
 | fenway-center | north | a7dd2c963ce9e0153 | r2 fix (fence+beds, re-pose se-front, narthex) |
-| wit-beatty | fenway | ae7ff2c52b1a3efd8 | running |
+| wit-beatty | fenway | ae7ff2c52b1a3efd8 | r2 fix (pavilion glass, signage, recessed ribbons, re-shoot drone) |
 - 2026-12-18 16:00Z: ALL agents resumed with the Blender switch (research/dispatch/BLENDER_SWITCH.md).
 - QUEUED fenway (dispatch when load allows, <~25 running): wit-annex, wit-ira-allen, wit-tansey, ward-st-headworks (briefs have Blender notes).
 - NOTE speare-stetson-quad: .blend predates the sign-atlas fix (JS canvas). Re-import (BLENDER_SWITCH steps 1-3) before the first Blender edit. POLISH rotc-335: areaway railing at the basement doors (Blender).
