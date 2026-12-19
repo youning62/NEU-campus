@@ -184,7 +184,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - Tools TODO: shared multi-pose shot script (see .agent/fenway-center/multi.mjs) to cut shot-queue CPU.
 | wit-tansey | fenway | a8762d6efdbbebe3c | running |
 | symphony-plaza-east-shops | east | ac4ce0a5443610ba4 | running |
-| huntington-263-289-north (seam fix) | east | acd2d76911ba38104 | running |
+| huntington-263-289-north (seam fix) | east | acd2d76911ba38104 | ACCEPTED (opt: parapet return 1 bay on Gainsborough) |
 | tremont-971-981 | columbus | ab54bf5f4599fd199 | running |
 | tremont-east-980-1012 | columbus | af2c3ad40c8e56c54 | running |
 | rubenstein-hall | westvillage | a04238db19bf5607f | running |

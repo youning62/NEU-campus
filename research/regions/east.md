@@ -130,3 +130,4 @@ gainsborough-garage, matthews-arena-site, st-botolph-east-row, albemarle-blackwo
 - hastings-hall r1 (Blender, 11 meshes/18.5k, 0.43 MB): fix (z-fighting shards at St Botolph base, re-pose St Botolph compare, 320 entrance surround/transom/rails; colour after colour-space revert). Front continuity with YMCA excellent; entrance at u 69.7 accepted.
 - symphony-plaza-east r3 ACCEPTED (12/21.3k, 1.53 MB). symphony-plaza-east-shops cleared to launch.
 - symphony-plaza-west-shops ACCEPTED (Blender, 4/11.5k, 55 KB): Ruby Nails (NW lobby end), Caffè Bene (NW end wrap).
+- 2026-12-19 huntington-263-289-north seam fix ACCEPTED (GLB 8/7.6k, 936 KB): front parapet 9.4 m, Cohen band 7.75–9.4 at NE; seam closed (open issue resolved). Follow-up: parapet return 1 bay at Gainsborough corner unless refs show otherwise.
