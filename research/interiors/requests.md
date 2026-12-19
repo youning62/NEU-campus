@@ -152,7 +152,14 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
         outer walls and roof stay);
     (c) `ell-hall.js` exterior: a collider gap in the south face at Ell plan u 8.5-10.9 (world (84.10, 17.06) -> (86.22, 15.93), = the
         Blackman north-edge gap), y 2.575-5.4 (unchanged).
-    Curry lead, 2026-12-18; r3.1 2026-12-19; **r4 2026-12-19**.
+    (d) **r4.1, low priority, `curry-student-center.js`**: the red-canopy main entrance (Curry plan u 2.3, v 52.0; world door
+        (104.9, 66.6)) sits in a **sunken forecourt**: the user (on site) and the event-venue photo CSC_Entrance_1 show a short flight of
+        steps with handrails down from the surrounding paving to the doors, and a railed ramp along the wall on the left (south) side.
+        In the game the forecourt and the doors are both at grade, so nothing is wrong for walking; this is a visual fidelity item for
+        the exterior (step count NOT FOUND: the photo shows one nosing and rails for a short flight of about 3-5 risers). The interior
+        hall is at L1 0.15 = door sill. Separately, the user says another entrance has a slope (probably the south/Snell Quad door;
+        NGN 2016 "ramp and stairs within Starbucks"); no exterior change asked for that.
+    Curry lead, 2026-12-18; r3.1 2026-12-19; **r4 2026-12-19; r4.1 (d) 2026-12-19**.
 
 19. (exp, lane A `src/world/b/columbus/exp.js`) **EXP doors are at the wrong places vs the official plan.** The BPDA PNF
     (May 2019, Appendix A Level 1, bostonplans.org getattachment 1463f4bf-…) puts the entrances at: main = in the blue-glass
@@ -176,4 +183,10 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
         (u 8.15-8.3, v 0.45-1.45); a matching `kit.quad(F, bRock, 'l', ...)` reveal on the exterior would be cleaner.
     (b) FYI: the user-confirmed Marino track panorama (YouVisit, px1) shows a continuous clerestory glazing band along both LONG
         gym walls just below the vault springing (above the track), not only on the arch ends. If lane A has other evidence
-        for facade 1 / the gym west upper wall, ignore. The interior follows the exterior. Marino lead, 2026-12-19.
+        for facade 1 / the gym west upper wall, ignore. The interior follows the exterior.
+    (c) **Second entrance on the side street.** The official University Recreation Emergency Action Plan (2024,
+        recreation.northeastern.edu/files/2024/10/Marino-EAP.pdf p.10/28: "ENTRANCE" + "Atrium Exit ... Forsyth Exit") shows an
+        atrium entrance in the full-height glass slot E6-E7 (world (-117.3,-45.8)-(-120.3,-44.1)). The exterior draws that slot as
+        plain curtain glass. Request: a door group (frame + leaves, ~2.4 m) there; lane B registers the door (out world
+        (-119.75, -46.92)). Also FYI: OSM puts **Forsyth Street** along this side (the street west of the curve/sign wall);
+        spec.md/marino-center.js call it "Gainsborough St" (facades 3/4) — Gainsborough is ~350 m east. Marino lead, 2026-12-19.
