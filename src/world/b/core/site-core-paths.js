@@ -55,6 +55,8 @@ export async function build(ctx) {
   // legacy ground leaves as base land. = core region minus buildings, mapped lawns/parks/lots, rail and carriageways.
   // y 0.04: above grass (0.01), below the ground's path layer (0.05) and sidewalks (0.15).
   slab(K, pave, DATA.hard, 0.04, { sides: false });
+  // Snell service drive reach: asphalt apron from Snell's facade / rail wall to the ground's drive edge (BPDA ortho)
+  slab(K, asph, DATA.apron || [], 0.04, { sides: false });
   // ------------------------------------------------------------- walks (y 0.06, just above the ground's path layer 0.05)
   for (const w of DATA.walks.brick) K.geom(pave, walkRibbon(w.p, w.w, 0.06));
   for (const w of DATA.walks.asphalt) K.geom(asph, walkRibbon(w.p, w.w, 0.058));

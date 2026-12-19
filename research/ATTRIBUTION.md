@@ -2909,3 +2909,4 @@ Research references only (nothing embedded in the game):
   - The in-game mural texture is a procedural, stylised impression of the mural's composition and colours (no photo pixels).
 - Mapillary image 2113800439237233 (2026-11-04) — https://www.mapillary.com/app/?pKey=2113800439237233 — CC-BY-SA 4.0, Mapillary contributors — ref for matthews-arena-site (St Botolph fence line)
 - Mapillary images 1453094183635617, 2363873447691771, 1615658973907106, 1100263519507429 (2026-11-04) — CC-BY-SA 4.0, Mapillary contributors — viewed as refs for matthews-arena-site
+- site-core Snell service drive fix (2026-12-19): brick removed / asphalt apron added on the drive reach behind Snell Library per BPDA 2023 orthophoto (PDDL) and the OSM service way; compare in research/buildings/site-core/compare-snell-drive.png (ortho + game views only).
