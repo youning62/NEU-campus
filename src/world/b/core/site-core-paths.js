@@ -110,7 +110,7 @@ export async function build(ctx) {
   {
     const G = EGAN.garden;
     ctx.colliders.addPolyline(EGAN.rail, 0, 1.0);                                  // stainless pipe rail
-    ctx.walkable.addFlat(G, 0.6);                                                  // sloped bed (0.3-0.9) behind the rail
+    // no walkable on the bed (0.3-0.9, enclosed by rail / stair / Snell): greenery rejects trees on raised walkable ground
     for (const b of EGAN.benches) ctx.colliders.addPolyline(b, 0.065, 0.5);
     const GK = G.slice(); GK.trees = 'greenery';                                   // greenery plants LiDAR crowns (opt-in)
     keepOut(ctx, [GK, EGAN.land]);
