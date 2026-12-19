@@ -4,6 +4,17 @@ Read `zone-common.md` first. Owned file: `assets/blender/interiors/curry-student
 exists (floor, perimeter walls with door gaps, ceiling, downlight grid at the old levels): keep what is useful, rewrite the rest.
 Notes/questions: `shell-notes.md`. Scratch: `.agent/curry-student-center-shell/`.
 
+## r4.1 delta (2026-12-19, user answers; overrides the r4 delta where they differ)
+1. **Door landings withdrawn** except the NW court one: canopy, south, SW and WA doors land on L1 0.15 (no 0.75 landing, no
+   holes for them). The NW court landing [7.0, 8.8, 41.8, 44.0] at 0.6 + `step_nw_court` stay holes (circulation).
+2. **Canopy U-stair** (user: the 180° stair is right inside the red canopy): cut the L1 floor for `u_stair_1/2` and
+   `plan.json u_stair_landing` (all inside `room('u_stair_well')` [2.6, 7.3, 46.3, 50.91]); the F1 slab and L1 ceiling are
+   OPEN over the whole well (it is the F1 void; rails are circulation's).
+3. **`entry_void` withdrawn**: the canopy entry hall `room('entry_hall')` [2.6, 9.6, 50.91, 57.1] is L1 with the **L1 ceiling 3.9**
+   (the canopy door, 3.2 high, sits under it). F1 slab + WALK_ continue over it as `room('f1_arrival')` [2.6, 7.3, 50.91, 57.1]
+   (now in `f1_plate.rects`). F1 perimeter walls along the canopy block's west (u 2.6) and north walls from 4.3 to 8.1.
+4. The F1 north-wall opening for Gallery 360 (u 7.4-9.8, y 4.3-7.0) is unchanged and is now reached from `f1_arrival`.
+
 ## r4 delta (2026-12-19, read FIRST; overrides r3.1, r3 and everything below where they disagree)
 Read `zone-common.md` (r4 block) and `stacking.md` r4. User 1st floor = **L1 0.15** (NEU Ground), user 2nd floor = **F1 4.3** (NEU First); door landings 0.75 + 4 steps down; the 1.75 deck, f2 5.2 plate, U-stair and link_steps are withdrawn. All positions from plan.json v4; nothing from `plan.json not_found`.
 KEPT: L1 perimeter wall faces + COL_ along the exterior inset, ground-floor window openings, east-wing partitions (food

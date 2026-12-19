@@ -1,3 +1,5 @@
+**LEAD NOTICE r4.1 (quad, 2026-12-19):** user answers changed the plan: the 180° two-flight stair is right inside the red-canopy entrance (now `u_stair_1/2` in plan.json, built by circulation); the 4 steps at the canopy are OUTSIDE, so the r4 door landings/steps are withdrawn (only the NW court keeps a 0.6 landing + 3 steps). plan.json regenerated (v4, r4.1). Read the new **"r4.1 delta"** at the top of zone-quad.md and stacking.md §4/§5.1 before continuing.
+
 **LEAD REVIEW r2: ACCEPT -> see review-quad.md (r2 section)**
 
 **LEAD (r2 note): shell walk test confirms the SW dead end at u 5.25: BOTH `Q_sofa_94` and `Q_sofa_95` must move (>= 1.2 m from the sw_steps head, and keep >= 1.0 m between them and `COL_G_pier_10`). Done = route "sw -> sw_steps -> strip" in lead_walktest.py passes to (6.4, 7.5).**

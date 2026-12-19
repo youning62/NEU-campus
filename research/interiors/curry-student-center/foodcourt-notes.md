@@ -1,3 +1,47 @@
+**LEAD NOTICE r4.1 (foodcourt, 2026-12-19):** user answers changed the plan: the 180° two-flight stair is right inside the red-canopy entrance (now `u_stair_1/2` in plan.json, built by circulation); the 4 steps at the canopy are OUTSIDE, so the r4 door landings/steps are withdrawn (only the NW court keeps a 0.6 landing + 3 steps). plan.json regenerated (v4, r4.1). Read the new **"r4.1 delta"** at the top of zone-foodcourt.md and stacking.md §4/§5.1 before continuing.
+
+**LEAD → foodcourt (r4, 03:45):** r4-1 OK: a stand-in L1 base for your walk test is fine until the shell runs on v4; shoot game shots once it does (use `--allow-failed` if another zone still throws, and say so). r4-2 noted, thanks: no Starbucks ramp. The neon/siren moves off the window are fine (same wall, visual only). Mark `**READY FOR REVIEW (r4)**` when done.
+
+## r4 (2026-12-19) foodcourt: requests to the lead + status
+
+**Status: r4 port in progress (shots pending: zone_shell.py does not yet run on plan.json v4, see below).**
+
+REQUEST r4-1 (lead, FYI, not blocking): with the shell not yet ported, `zone_shell.py` stops at `G.stair(sid)`
+(StopIteration: a stair id removed from plan.json v4), so every partial build has no floor/walls/ceiling. My walk test
+therefore uses a stand-in L1 floor (`BASE_Y=0.15` in my scratch copy of lead_walktest_r4.py); game shots wait for a shell
+that builds. Nothing for me to change; tell me if you want shots against a different base.
+REQUEST r4-2 (lead): nothing in my zone needs a new position. No new placement was invented: every position is still the
+r1-accepted layout derived from plan.json v4 (rooms foodcourt / starbucks_afterhours / market / crossroads / corridor_e,
+`vendors[]`, `pit_wall_e.door_v`, the east/south window centres shared with the shell). S3's "ramp and stairs within
+Starbucks" is NOT built (no layout source).
+
+### r4 changes (zone_foodcourt.py)
+- Floor: `FL = G.Y(room['floor'])` for the five east-wing rooms (all `L1` = 0.15; the code asserts they agree). r1 code read
+  `G.Y('upper')`, which is 4.3 in v4 (the whole zone would have floated on F1). Ceiling `CL = G.Y('L1_ceiling')` = 3.9.
+- Every height is now relative to FL. Fixtures (signs, hoods, menu screens, coffers, sirens, neon, rods' signs) top out
+  at <= 3.85; only structure (piers, kitchen walls, the sign soffit/bulkhead, hanging rods) reaches the 3.9 ceiling plane.
+  A build-time check prints the highest FC object: **3.900, none over the limits** (no FC object above 3.9).
+  Stall sign panels 3.1-3.75 (soffit underside 3.0), menu screens 2.4-2.95, hoods 2.7-3.3, Market sign band 3.1-3.75
+  (shop-front head 3.0-3.1), Crossroads sign 3.05-3.8, corridor_e sign 3.1-3.75, Starbucks menu band 2.55-3.35,
+  coffers 3.4-3.65.
+- afterHOURS neon: it hung over the east window head (3.3) up to 3.95; now it is on the solid east wall SOUTH of the first
+  east window (v 1.4-4.35 text, crescent just south of the window at v ~5.0), centre 2.4, behind the stage. The third siren
+  disc moved to the solid wall NORTH of that window (v 8.15). STARBUCKS blade text centred at 2.1 (was up to 4.05).
+- r3.1 U-stair clear box and "2nd Floor · Ballroom · Ell Hall" sign: never present in this file (nothing to remove).
+- Kept: stalls/kitchens/seating/Market/Starbucks + afterHOURS/Crossroads exactly as accepted in r1 (same plan rules).
+- Pit-wall door passage v 10.5-12.0 (from the pit door u ~29.3, v 11.44) is clear to the serving corridor; afterHOURS west
+  door (u 28.83, v 1.8-3.6): nothing within 1.2 m on the Starbucks side (banquette at v 0.5-1.1, nearest table at
+  u 33.2).
+
+### r4 numbers
+Zone build 2.7 s, 641 objects, 12 text objects, stalls (name v0-v1 centre vs OSM) unchanged: Choolaah 12.0-18.9 15.45
+(16.2) · Popeyes 18.9-23.65 21.27 (21.6) · Kigo Kitchen 23.65-28.25 25.95 (25.7) · Burger 373 28.25-33.1 30.68 (30.8) ·
+Tu Taco 33.1-37.8 35.45 (35.4) · Sweet Tomatoes Pizza 37.8-40.6 39.2 (40.6, ±1.5). Fronts on u 35.2.
+
+### r4 walk test (scratch copy of lead_walktest_r4.py: `.agent/curry-foodcourt/fc_walktest.py`, blend = shell(failed) +
+circulation + foodcourt, stand-in L1 floor 0.15)
+WALKTEST_PLACEHOLDER
+
 **LEAD REVIEW r1: ACCEPT -> see review-foodcourt.md**
 
 **LEAD fix request (from the shell walk test): `COL_FC_sb_table_0` sits just inside the afterHOURS west door (u 28.83, v 1.8..3.6): keep >= 1.2 m clear in front of that door on the Starbucks side (move or drop the table). Check with lead_walktest.py: from (27.9, 2.7) at 1.05 walk to (31.5, 2.7).**

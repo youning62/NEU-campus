@@ -3,6 +3,9 @@
 Read `zone-common.md` first. Owned file: `assets/blender/interiors/curry-student-center/zone_atrium.py` (create it).
 Notes/questions: `atrium-notes.md`. Scratch: `.agent/curry-student-center-atrium/`.
 
+## r4.1 delta (2026-12-19, user answers; overrides the r4 delta where they differ)
+1. No change for the atrium (the canopy U-stair is outside the void). FYI: `entry_void` is gone.
+
 ## r4 delta (2026-12-19, read FIRST; overrides r3.1, r3 and everything below where they disagree)
 Read `zone-common.md` (r4 block) and `stacking.md` r4. User 1st floor = **L1 0.15** (NEU Ground), user 2nd floor = **F1 4.3** (NEU First); door landings 0.75 + 4 steps down; the 1.75 deck, f2 5.2 plate, U-stair and link_steps are withdrawn. All positions from plan.json v4; nothing from `plan.json not_found`.
 KEPT: void footprint `room('atrium')` [11.64, 29.08, 10.66, 38.98], skylight 16.6, white square columns above L1, hanging

@@ -1,5 +1,10 @@
 # Curry Student Center interior: common rules for every zone specialist (r4)
 
+> **r4.1 (2026-12-19), user answers:** the two-flight 180° stair is right inside the red-canopy entrance (`u_stair_1` + landing
+> 2.225 + `u_stair_2` in `u_stair_well`, circulation); the canopy's sunken steps are OUTSIDE, so the 0.75 door landings are
+> withdrawn (doors land on L1; NW court keeps a 0.6 landing + 3 steps); `entry_void` is replaced by the F1 arrival gallery
+> `f1_arrival` over the entry hall. Each zone brief has a "r4.1 delta" above its r4 delta.
+>
 > **r4 (2026-12-19), overrides the r3.1 and r3 blocks below and everything else where they disagree. Read `stacking.md` (r4) first.**
 > User facts (authoritative): street door → **4 steps down** → **user 1st floor** (food, afterHOURS, dining) → **one full
 > storey** up → **user 2nd floor** (tables/chairs, indoor route to Ell). **Rule: no guessed positions.** Build only what

@@ -1,3 +1,62 @@
+**LEAD NOTICE r4.1 (atrium, 2026-12-19):** user answers changed the plan: the 180° two-flight stair is right inside the red-canopy entrance (now `u_stair_1/2` in plan.json, built by circulation); the 4 steps at the canopy are OUTSIDE, so the r4 door landings/steps are withdrawn (only the NW court keeps a 0.6 landing + 3 steps). plan.json regenerated (v4, r4.1). Read the new **"r4.1 delta"** at the top of zone-atrium.md and stacking.md §4/§5.1 before continuing.
+
+**READY FOR REVIEW (r4)**
+
+## r4 (2026-12-19) — requests to the lead first, then what changed
+
+### REQUESTS / questions (r4)
+REQUEST r4-1 (**main one, please confirm**): **where the red-panel coffered ceiling sits.** Reading of the Curry-Atrium
+panorama (strip view yaw -180..180, pitch -15..45, `research/raw/.../yv360/views/atr_strip.png`): over about 110 deg of the
+view (pano yaw -15..+90) the space is only ONE storey above the F1 gallery: L1 seating, the F1 gallery with glass rail and a
+back wall with dark windows, then directly a white coffered ceiling with red panels framed by red lines. Over the other
+~250 deg (yaw 100..180..-40) the void rises past 2 balcony rings to the white skylit coffer grid. A deep beam crosses the
+zenith between the two parts, carried by the big white columns next to the camera. I put that division on the **middle
+row of `columns_sq` (u = mean 21.1)**: WEST of it the high part (rings + skylight); EAST of it (u 21.6 .. 29.38) the low
+part, ceiling at **`F1_ceiling` 8.1** (plan level, i.e. the underside of NEU Floor 2). No position is invented: both
+edges are plan items (column row, void east edge + the brief's 0.3 ledge) and the height is a plan level.
+Height check (method, error): in the strip, F1 slab underside (3.9) at pitch ~+1 deg and gallery rail top (4.3 + 1.1)
+at ~+10.7 deg on the far gallery give a horizontal distance d ~ 8.7 m and camera height ~3.75 m; the far edge of the
+coffer field at ~+18.6 deg then sits at 6.7 (if above the rail line) .. 7.7 m (above a wall ~3 m behind it). Pixel error at
+512 px (0.7 deg/px) gives +-1.2 m -> 6.7-8.9 m: consistent with 8.1, so I used the plan level. d ~ 8.7 m to the east edge
+(u 29.08) also puts the camera near u ~20-21, i.e. right under the middle column row, which is why the beam is overhead.
+**Conflict to check:** the panorama is said to be taken on the bleacher island (QP bleachers u 12.5-16.3); my distance
+reading puts the camera ~5 m further east, and the glass stair's foot/top yaws (-105 / -135) only fit loosely either way.
+If you place the camera differently, the division line may move to the west column row (u 11.2) instead; it is one
+constant (`uc`) in the zone file. Without the lead's confirmation the low ceiling is the least-sourced item of the zone.
+REQUEST r4-2: `edge('pit_rail')` (quad's F1 west counter rail) runs at u 12.04-12.30, i.e. 0.4-0.66 m INSIDE the void
+rect, while the brief and `f1_plate` end the F1 slab at u 11.64. My glass balustrade stands on the slab edge (u 11.54);
+quad's counter rail would float over the void unless shell extends the slab to pit_rail. Which line is the west edge?
+REQUEST r4-3: the panorama shows a CURVED glass gallery edge near the top of the glass stair (pano yaw -180..-120); plan.json
+has only straight void edges, so it is not built. FYI.
+REQUEST r4-4 (tooling): `topdown.py` crashes on plan.json v4 (`f1_plate` / `ground_under_f1` have `rects`, no `rect`/`poly`,
+KeyError line 61). I used a patched copy in my scratch (`.agent/curry-atrium/topdown_patched.py`, skips such rooms).
+
+### What changed (r4), zone_atrium.py rewritten
+- **F1 gallery at 4.3** (user 2nd floor, walkable): white fascia 3.9-4.31 on W/S/N, frameless glass balustrade 1.1 m + stainless
+  top rail 0.1 m back from the edge, steel posts ~2.4 m, **COL_ on every rail span** (`COL_A_g1_rail_*`). Gaps: west at the
+  elevator bridge `elev_bridge_f1` v 13.6-15.6 (circulation), west where the west-row white columns stand in the rail line,
+  north at the curved-stair arrival u 18.35-21.52 (circulation closes its sides).
+- **East face (u 29.08)**: fascia 3.9-4.31, 0.3 ledge (slab + carpet) at 4.3, glass rail + COL_, closed wall at u 29.38 from 4.3
+  to 8.4 with dark-glazed openings (panorama: dark windows behind the east gallery). No walkable.
+- **Low east part**: white coffered ceiling (plate 8.1-8.4, ribs 0.32 deep on a ~1.5 m grid), red panels in every coffer
+  except the outer ring, red frame line round the field; deep white beam (7.2-8.45) on the middle column row with a red
+  reveal; the high part's east face (white wall) above the beam up to the skylight.
+- **Rings at NEU Floor 2 (8.5) and Floor 3 (12.5)**, visual only, around the high part only (W full, S/N from u0 to the
+  column row): slab (f2 slab starts 8.18, above the shell's 8.1 ceiling), carpet, white fascia, glass rail + posts, back walls
+  with glazed rooms/doors, rear rooms, downlights, red soffit band under the top ring. **f4 ring deleted. Ballroom wall
+  deleted** (positions NOT FOUND). No elevator bridges above F1 (stops NOT FOUND).
+- **Skylight** over the high part: the panorama shows a fine WHITE coffer grid, not dark mullions: white ribs 0.45 deep on
+  a 1.2 m grid, glass, the daylight panel (r1 OK) above, white edge beams; trusses removed (not in the panorama).
+- **White columns**: the 8 `columns_sq` points in the void (+1 m) from L1 0.15 up to the skylight ribs, red rings under the
+  F1/f2/f3 fascias, COL_ at L1 (3 m) and an extra COL_ at F1 (4.3-7.3) where the column stands in the F1 plate (west row,
+  N column). Ring columns (11.31, 40.06) white from f2 up; the 4 columns east of the row (u 22.6-28) are dropped (they are
+  under the low ceiling: shell piers).
+- Elevator tower glazing from f2 8.5 (top of circulation's shaft, `G.Y('f2')`) to 15.5. Sculpture kept, in the high part.
+- Budget: atrium alone **6.6k tris** (was 8.9k), 9 materials, 21 COL_, 0 WALK_/STAIR_. Atrium-only build 13 s.
+
+### Shots / compares (r4)
+SHOTS_PLACEHOLDER
+
 **LEAD REVIEW r1: ACCEPT -> see review-atrium.md**
 
 ## LEAD → atrium (2026-12-18, please keep this block at the top and reply below it)

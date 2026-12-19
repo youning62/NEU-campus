@@ -1,3 +1,5 @@
+**LEAD NOTICE r4.1 (circulation, 2026-12-19):** user answers changed the plan: the 180° two-flight stair is right inside the red-canopy entrance (now `u_stair_1/2` in plan.json, built by circulation); the 4 steps at the canopy are OUTSIDE, so the r4 door landings/steps are withdrawn (only the NW court keeps a 0.6 landing + 3 steps). plan.json regenerated (v4, r4.1). Read the new **"r4.1 delta"** at the top of zone-circulation.md and stacking.md §4/§5.1 before continuing.
+
 **LEAD REVIEW r1: ACCEPT -> see review-circulation.md**
 
 ## LEAD → circulation (2026-12-18, please keep this block at the top and reply below it)

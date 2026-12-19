@@ -3,6 +3,10 @@
 Read `zone-common.md` first. Owned file: `assets/blender/interiors/curry-student-center/zone_addition.py` (create it).
 Notes/questions: `addition-notes.md`. Scratch: `.agent/curry-student-center-addition/`.
 
+## r4.1 delta (2026-12-19, user answers; overrides the r4 delta where they differ)
+1. The WA door lands directly on the bottom tier at L1 0.15 (no landing/steps): your item 1 (tables clear of u −8.48) becomes:
+   keep 1.5 m clear inside the door (u −11.2 to −9.7, v 26.4-28.8).
+
 ## r4 delta (2026-12-19, read FIRST; overrides r3.1, r3 and everything below where they disagree)
 Read `zone-common.md` (r4 block) and `stacking.md` r4. User 1st floor = **L1 0.15** (NEU Ground), user 2nd floor = **F1 4.3** (NEU First); door landings 0.75 + 4 steps down; the 1.75 deck, f2 5.2 plate, U-stair and link_steps are withdrawn. All positions from plan.json v4; nothing from `plan.json not_found`.
 KEPT: tiers (bottom 0.15, middle 0.6), the mezzanine at 4.3 (= F1, NEU First), mullions, red piers, screen, three mid-house

@@ -51,8 +51,13 @@
    "conf": "exterior"
   },
   "landing": {
-   "y": 0.75,
-   "src": "r4: door landing INSIDE every street door = street level; 4 risers x 0.15 DOWN to L1 (user: \"the 1st floor is sunken four steps\"). The game ground is flat and cannot go below 0, so the interior keeps L1 at 0.15 and lifts the landings instead (stacking.md r4 section 3)",
+   "y": 0.6,
+   "src": "r4.1: only the NW court door keeps an inside landing (0.6 = the exterior court landing), 3 risers down to L1. The r4 0.75 landings are WITHDRAWN: user: at the red canopy the steps are OUTSIDE (sunken forecourt, photo P5), \"the other one is a slope\"",
+   "conf": "exterior"
+  },
+  "u_land": {
+   "y": 2.225,
+   "src": "r4.1: mid landing of the canopy U-stair (2 x 12 risers x 0.1729, L1 0.15 -> F1 4.3)",
    "conf": "user"
   },
   "L1": {
@@ -312,15 +317,8 @@
    "y": 0.15,
    "src": "exterior iS door s = L/2 + 0.2",
    "conf": "exterior",
-   "in_y": 0.75,
-   "landing": [
-    24.2,
-    26.6,
-    0.3,
-    1.9
-   ],
-   "steps": "step_south",
-   "steps_note": "S3 (NGN 2016): \"ramp and stairs within Starbucks\" by this door; direction/count NOT FOUND in sources, count 4 = user"
+   "in_y": 0.15,
+   "steps_note": "user: \"the other one is a slope\"; S3 (NGN 2016) \"ramp and stairs within Starbucks\": most likely this door. Ramp position NOT FOUND, not built (flat game ground)"
   },
   {
    "id": "southwest",
@@ -337,15 +335,8 @@
    "y": 0.15,
    "src": "exterior iSW door + OSM steps (-4.2,0.4)->(0,6)",
    "conf": "exterior",
-   "in_y": 0.75,
-   "landing": [
-    0.3,
-    1.9,
-    4.8,
-    7.2
-   ],
-   "steps": "step_southwest",
-   "steps_note": "no source on steps at this door; count 4 = user"
+   "in_y": 0.15,
+   "steps_note": "no source for steps/ramp at this door: lands on L1"
   },
   {
    "id": "west_addition",
@@ -363,15 +354,8 @@
    "src": "exterior glassWall door s = 13.4 from N end (v 41 - 13.4)",
    "conf": "exterior",
    "note": "WP shows the West Addition doors on the bump END faces (u ~ -8.4 at v 41 and v 16.6), not in the west face; the exterior has one door pair in the west face at v 27.6 (kept, request to lane A)",
-   "in_y": 0.75,
-   "landing": [
-    -11.2,
-    -9.6,
-    26.2,
-    29.0
-   ],
-   "steps": "step_west_addition",
-   "steps_note": "no source on steps at this door; count 4 = user"
+   "in_y": 0.15,
+   "steps_note": "no source for steps/ramp at this door: lands on the WA bottom tier (L1)"
   },
   {
    "id": "nw_court",
@@ -389,7 +373,7 @@
    "inner_u": 7.0,
    "src": "exterior entrance box v 41.3-44.5, glass door at D-0.24, landing L1 0.6",
    "conf": "exterior",
-   "in_y": 0.75,
+   "in_y": 0.6,
    "landing": [
     7.0,
     8.8,
@@ -397,7 +381,7 @@
     44.0
    ],
    "steps": "step_nw_court",
-   "steps_note": "outside: exterior 3-step landing at 0.6 (lane A); inside +0.15 threshold to 0.75, then 4 down = user"
+   "steps_note": "forced by the exterior: outside landing at 0.6 (lane A, 3 steps up from grade); inside 3 x 0.15 down to L1. Layout NOT FOUND (minimal)"
   },
   {
    "id": "nw_canopy",
@@ -415,15 +399,8 @@
    "inner_u": 4.8,
    "src": "exterior E1 door 3.4 x 3.2 centred v 52.0",
    "conf": "exterior",
-   "in_y": 0.75,
-   "landing": [
-    2.6,
-    6.6,
-    50.1,
-    53.9
-   ],
-   "steps": "step_nw_canopy",
-   "steps_note": "P5 (CSC_Entrance_1): the real step-down is OUTSIDE the doors into a sunken forecourt; the game exterior is flat at grade, so the user's 4 steps are placed just inside (count = user)"
+   "in_y": 0.15,
+   "steps_note": "user + P5: the steps (and a ramp) are OUTSIDE the doors in a sunken forecourt (lane A exterior, requests.md #20 d); hall at L1"
   }
  ],
  "rooms": [
@@ -534,7 +511,7 @@
     57.1
    ],
    "floor": "F1",
-   "src": "QP x45..413, y227..610 (red sofas, dark seats); curved balustrade = its west edge over the double-height entry hall",
+   "src": "QP x45..413, y227..610 (red sofas, dark seats); r4.1: the curved balustrade is a curved bench/low wall between the lounge and f1_arrival (both F1)",
    "conf": "plan"
   },
   {
@@ -552,7 +529,7 @@
   },
   {
    "id": "f1_plate",
-   "name": "F1 walkable plate = quad + lounge_n + lobby_s minus voids",
+   "name": "F1 walkable plate = quad + lounge_n + lobby_s + f1_arrival minus voids",
    "rects": [
     [
      0.3,
@@ -571,12 +548,18 @@
      29.08,
      38.98,
      57.1
+    ],
+    [
+     2.6,
+     7.3,
+     50.91,
+     57.1
     ]
    ],
    "floor": "F1",
    "voids": [
     "atrium",
-    "entry_void",
+    "u_stair_well",
     "curved_stair_top"
    ],
    "curved_stair_top": [
@@ -591,46 +574,31 @@
    "conf": "plan"
   },
   {
-   "id": "entry_void",
-   "name": "Double-height part of the canopy entry hall (F1 slab open west of the curved balustrade)",
-   "poly": [
-    [
-     2.6,
-     48.6
-    ],
-    [
-     8.91,
-     48.32
-    ],
-    [
-     8.28,
-     49.72
-    ],
-    [
-     7.4,
-     51.71
-    ],
-    [
-     7.07,
-     53.69
-    ],
-    [
-     7.29,
-     55.67
-    ],
-    [
-     7.29,
-     57.1
-    ],
-    [
-     2.6,
-     57.1
-    ]
+   "id": "u_stair_well",
+   "name": "Canopy U-stair well (open from L1 to the F1 ceiling)",
+   "rect": [
+    2.6,
+    7.3,
+    46.3,
+    50.91
    ],
    "floor": "L1",
    "top": "F1_ceiling",
-   "src": "QP curved balustrade between the north lounge and the entry hall: a balustrade = a floor edge, so the hall is open to F1. The QP wide stair (entry_stair) inside it: extent NOT FOUND",
-   "conf": "plan"
+   "src": "USER (2026-12-19): the two-flight 180-degree stair is right inside the red-canopy main entrance = the QP wide stair. QP footprint: u 2.0-7.3 (5.3 m, 3 lanes, 2 handrails), 6 treads ~0.31 between v 48.5 and v 50.86 (dotted ends); clipped to the interior inset u 2.6-7.3 and the court wall v 46.3. Layout of the two flights / landing inside this well = INFERENCE (stacking.md 5.1)",
+   "conf": "user"
+  },
+  {
+   "id": "f1_arrival",
+   "name": "F1 arrival gallery over the canopy entry hall (top of the U-stair -> lounge round the north end of the curved bench)",
+   "rect": [
+    2.6,
+    7.3,
+    50.91,
+    57.1
+   ],
+   "floor": "F1",
+   "src": "INFERENCE: flight 2 tops out at v 50.91 on the west half; QP draws the area west of the curved bench as open floor at the plan level; joins the lounge through the 1.4 m gap between the bench end (7.29, 55.67) and the north wall",
+   "conf": "inferred"
   },
   {
    "id": "ground_under_f1",
@@ -675,14 +643,15 @@
   },
   {
    "id": "entry_hall",
-   "name": "Canopy entry hall (L1; landing 0.75 + 4 steps inside the canopy door)",
+   "name": "Canopy entry hall (L1, door at L1; foot of the U-stair at v 50.91; F1 slab overhead)",
    "rect": [
     2.6,
     9.6,
-    48.6,
+    50.91,
     57.1
    ],
    "floor": "L1",
+   "ceiling": "L1_ceiling",
    "src": "QP recess x75..178, y610..730 behind the canopy door; clipped to the exterior (court u 0-7, v 41-46 is outside)",
    "conf": "plan"
   },
@@ -1033,74 +1002,17 @@
    ],
    "kind": "balustrade",
    "level": "F1",
-   "note": "r4: curved solid balustrade on the F1 north lounge west edge, over the double-height entry hall (room entry_void); 1.07 high, 0.3 thick",
+   "note": "r4.1: curved solid bench / low wall at F1 between the lounge and the U-stair arrival gallery (same level both sides); 0.45-0.8 high per QP \"bench\" reading, 0.8 wide; open at both ends",
    "src": "QP",
    "conf": "plan"
   }
  ],
  "stairs": [
   {
-   "id": "step_south",
-   "rect": [
-    24.2,
-    26.6,
-    1.9,
-    3.02
-   ],
-   "rise_dir": [
-    0,
-    -1
-   ],
-   "y0": "L1",
-   "y1": "landing",
-   "risers": 4,
-   "door": "south",
-   "src": "S3 (NGN 2016): \"ramp and stairs within Starbucks\" by this door; direction/count NOT FOUND in sources, count 4 = user",
-   "conf": "user"
-  },
-  {
-   "id": "step_southwest",
-   "rect": [
-    1.9,
-    3.02,
-    4.8,
-    7.2
-   ],
-   "rise_dir": [
-    -1,
-    0
-   ],
-   "y0": "L1",
-   "y1": "landing",
-   "risers": 4,
-   "door": "southwest",
-   "src": "no source on steps at this door; count 4 = user",
-   "conf": "user"
-  },
-  {
-   "id": "step_west_addition",
-   "rect": [
-    -9.6,
-    -8.48,
-    26.2,
-    29.0
-   ],
-   "rise_dir": [
-    -1,
-    0
-   ],
-   "y0": "L1",
-   "y1": "landing",
-   "risers": 4,
-   "door": "west_addition",
-   "src": "no source on steps at this door; count 4 = user",
-   "conf": "user"
-  },
-  {
    "id": "step_nw_court",
    "rect": [
     8.8,
-    9.92,
+    9.64,
     41.8,
     44.0
    ],
@@ -1110,28 +1022,47 @@
    ],
    "y0": "L1",
    "y1": "landing",
-   "risers": 4,
+   "risers": 3,
    "door": "nw_court",
-   "src": "outside: exterior 3-step landing at 0.6 (lane A); inside +0.15 threshold to 0.75, then 4 down = user",
+   "src": "forced by the exterior: outside landing at 0.6 (lane A, 3 steps up from grade); inside 3 x 0.15 down to L1. Layout NOT FOUND (minimal)",
+   "conf": "exterior"
+  },
+  {
+   "id": "u_stair_1",
+   "rect": [
+    5.05,
+    7.3,
+    47.55,
+    50.91
+   ],
+   "rise_dir": [
+    0,
+    -1
+   ],
+   "y0": "L1",
+   "y1": "u_land",
+   "risers": 12,
+   "open": true,
+   "src": "USER (position: canopy entrance; form: 2 flights, 180 deg, one storey) + QP (footprint u 2.0-7.3, treads along v, drawn band v 48.5-50.86 incl. 6 treads, dotted north edge v 50.86 = foot). INFERENCE: flight 1 on the east half rising -v (the QP drawn direction: from the hall toward the court side)",
    "conf": "user"
   },
   {
-   "id": "step_nw_canopy",
+   "id": "u_stair_2",
    "rect": [
-    6.6,
-    7.72,
-    50.1,
-    53.9
+    2.6,
+    4.85,
+    47.55,
+    50.91
    ],
    "rise_dir": [
-    -1,
-    0
+    0,
+    1
    ],
-   "y0": "L1",
-   "y1": "landing",
-   "risers": 4,
-   "door": "nw_canopy",
-   "src": "P5 (CSC_Entrance_1): the real step-down is OUTSIDE the doors into a sunken forecourt; the game exterior is flat at grade, so the user's 4 steps are placed just inside (count = user)",
+   "y0": "u_land",
+   "y1": "F1",
+   "risers": 12,
+   "open": true,
+   "src": "as u_stair_1; INFERENCE: flight 2 on the west half rising +v, tops out on f1_arrival at v 50.91",
    "conf": "user"
   },
   {
@@ -1246,32 +1177,27 @@
    "conf": "inferred"
   }
  ],
+ "u_stair_landing": {
+  "rect": [
+   2.6,
+   7.3,
+   46.3,
+   47.55
+  ],
+  "y": "u_land",
+  "src": "INFERENCE: mid landing against the court wall (v 46.3 inset), full well width",
+  "conf": "inferred"
+ },
  "not_found": [
   {
-   "id": "stair_180",
-   "what": "the user's two-flight 180-degree stair between the 1st and 2nd floor",
-   "candidates": [
-    "A: entry_stair = QP wide stair (6.2 m, 3 lanes, 6-7 treads drawn) inside the red-canopy entrance, rect ~[7.3, 9.6, 45.8, 48.6]",
-    "B: wa_stair = West Addition glass stair (P3: 2 flights + landing; WM/WP: ~90-100 deg turn)",
-    "C: elsewhere"
-   ],
-   "status": "NOT FOUND in QP/WP/WM, the 8 packets, NGN, PREF, the 4 panoramas: not built; question to the user"
-  },
-  {
-   "id": "entry_stair",
-   "what": "QP wide stair in the canopy entry hall",
-   "rect": [
-    7.3,
-    9.6,
-    45.8,
-    48.6
-   ],
-   "status": "drawn in QP (6-7 treads), cannot climb the 4.15 m storey in the drawn length; direction/extent NOT FOUND: not built"
+   "id": "u_stair_layout",
+   "what": "exact layout of the canopy U-stair (which flight is first, landing depth, lanes; QP draws 3 lanes and 6 treads)",
+   "status": "position = USER + QP; layout = INFERENCE (u_stair_1/2); confirm with a site photo from the canopy doors (G1)"
   },
   {
    "id": "steps_layout",
-   "what": "layout of the 4 steps at each door (inside/outside, straight/side, ramp)",
-   "status": "count = user; P5: outside at the canopy; S3: ramp + stairs in Starbucks; else NOT FOUND"
+   "what": "the sunken 1st floor per door",
+   "status": "canopy: steps + ramp OUTSIDE (user, P5; lane A #20 d); south: a slope (user, S3, ramp position NOT FOUND); SW, WA: NOT FOUND (land on L1); NW court: exterior 0.6 landing"
   },
   {
    "id": "elev_stops",
@@ -1280,13 +1206,13 @@
   },
   {
    "id": "cie_lgbtqa",
-   "what": "CIE 144, LGBTQA 101 on First",
-   "status": "NOT FOUND: not built (F1 east of u 29.3 closed)"
+   "what": "CIE 144, LGBTQA 101, WRBB, Pep Band, Deaf/HoH centre on First (Curry directory)",
+   "status": "rooms confirmed on First, positions NOT FOUND: not built (F1 east of u 29.3 closed)"
   },
   {
    "id": "gameroom",
    "what": "game room (billiards panorama)",
-   "status": "position NOT FOUND (NGN 2016: old first-floor game room became CIE): not built"
+   "status": "Paws Play Game Room is on the FOURTH floor (Curry directory, COE handbook p29, fetched 2026-12-19): out of scope, not built"
   },
   {
    "id": "link_curry_door",

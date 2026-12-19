@@ -1,4 +1,4 @@
-# Curry Student Center: vertical stacking (r4, 2026-12-19; supersedes r3 / r3.1)
+# Curry Student Center: vertical stacking (r4.1, 2026-12-19; supersedes r3 / r3.1)
 
 > **r4 (authoritative).** Built on `stair-research.md` (sources S1-S10, QP/WP/WM, photos P1-P6) and the four YouVisit
 > 360° panoramas (`research/raw/interiors/curry-student-center/yv360/`, © YouVisit/NEU, reference only; views extracted with
@@ -9,6 +9,20 @@
 >
 > Result: user 1st floor = NEU **Ground** (L1 0.15); user 2nd floor = NEU **First** (F1 4.3); NEU Floor 2 (Ballroom, 228A/B)
 > is the user's 3rd floor (visible only). The r3 "L2 deck at 1.75" and the r3.1 "f2 = 5.2 walkable + U-stair" are withdrawn.
+
+> **r4.1 (2026-12-19, user answers relayed by the coordinator; overrides r4 below where they differ).**
+> - **Q1 → the two-flight 180° stair is right inside the red-canopy main entrance** = the QP wide stair. Built as
+>   `u_stair_1` + landing + `u_stair_2` in the well `u_stair_well` [2.6, 7.3, 46.3, 50.91] (§5.1).
+> - **Q2 → at the red canopy the steps are OUTSIDE** (sunken forecourt, photo P5, which also shows a ramp beside them);
+>   **"the other one is a slope"**: most likely the south (Snell Quad) door, since S3 says "ramp and stairs within Starbucks"
+>   (not settled: the user named no door). Consequence: the r4 inside landings at 0.75 + 4 steps are **withdrawn**. The canopy,
+>   south, SW and WA doors land directly on **L1 0.15** (the game ground is flat, so the outside sunken forecourt and the ramp
+>   are lane A's exterior: requests.md #20 (d)). The NW court door keeps its exterior 0.6 landing: an inside landing at 0.6
+>   [7.0, 8.8, 41.8, 44.0], then 3 × 0.15 down (`step_nw_court`). With no sunken L1, the below-grade question in §3 is moot.
+> - **Q3** (Gallery 360 levels): the user doesn't remember → r4 kept (flat at F1, game-only drop at the Ell end, flagged).
+> - The canopy entry hall is now **under** the F1 slab (L1 ceiling 3.9); F1 continues over it as the **arrival gallery**
+>   `f1_arrival` [2.6, 7.3, 50.91, 57.1]. The QP "curved balustrade" is a curved **bench/low wall** between that gallery and the
+>   lounge (same level), open at both ends. `entry_void` is withdrawn.
 
 Frames: plan (u, v) = `assets/blender/interiors/curry-student-center/georef.py` (u ENE along the south facade, v NNW);
 world y = metres above the game ground.
@@ -95,25 +109,22 @@ world y = metres above the game ground.
   Optional lane-A polish (not requested in #20): a 4-riser stoop outside each door so the outside sill matches 0.75.
 - Everything else keeps its r3 L1 height (0.15), so the accepted L1 geometry (food court, Starbucks, WA tiers) survives.
 
-## 4. Street entrances (exterior door positions are authoritative)
+## 4. Street entrances (r4.1; exterior door positions are authoritative)
 
-| Door | In-point (plan / world, y) | Landing 0.75 | 4 steps down (rect, rises toward the door) | Evidence for the steps |
+| Door | In-point (plan / world, y) | Lands on | The "sunken" part | Evidence |
 |---|---|---|---|---|
-| Canopy NW (main) | u 6.0, v 52.0 / (108.12, 64.83), 0.75, yaw −1.079 (+u) | [2.6, 6.6, 50.1, 53.9] | `step_nw_canopy` [6.6, 7.72, 50.1, 53.9] | **P5: the real steps are OUTSIDE** (sunken forecourt; count NOT FOUND). Placed inside because the game exterior is flat |
-| NW court | u 8.2, v 42.9 / (114.36, 71.82), 0.75 | [7.0, 8.8, 41.8, 44.0] (0.15 up from the outside court landing 0.6) | `step_nw_court` [8.8, 9.92, 41.8, 44.0] | none; count = user |
-| South (Snell Quad) | u 25.4, v 1.2 / (149.22, 100.44), 0.75 | [24.2, 26.6, 0.3, 1.9] | `step_south` [24.2, 26.6, 1.9, 3.02] | **S3: "ramp and stairs within Starbucks"** (existence; side/count NOT FOUND); count = user |
-| Southwest | u 1.2, v 6.0 / (125.62, 107.64), 0.75 | [0.3, 1.9, 4.8, 7.2] | `step_southwest` [1.9, 3.02, 4.8, 7.2] | none; count = user |
-| West Addition | u −10.3, v 27.6 / (105.28, 94.04), 0.75 | [−11.2, −9.6, 26.2, 29.0] | `step_west_addition` [−9.6, −8.48, 26.2, 29.0] → WA bottom tier | none; count = user |
-
-Every flight: 4 × 0.150, going 0.28, straight inward, landing/flight width = door width + 0.4. The **layout** (straight vs
-side, any ramp) is NOT FOUND for every door: this is the minimal form of the user's count. Guards: the landings get a
-1.07 m rail on their open sides.
+| Canopy NW (main) | u 6.0, v 52.0 / (108.12, 64.83), **0.15**, yaw −2.65 (faces the U-stair foot, −v) | L1 entry hall; `u_stair_1` foot at v 50.91 | steps + ramp **outside** in a sunken forecourt → lane A (#20 d) | **user** + P5 |
+| NW court | u 8.2, v 42.9 / (114.36, 71.82), **0.6** | inside landing [7.0, 8.8, 41.8, 44.0] at 0.6 → `step_nw_court` [8.8, 9.64, 41.8, 44.0] 3 × 0.15 → L1 | exterior court landing (lane A, 0.6) | exterior; layout NOT FOUND (minimal) |
+| South (Snell Quad) | u 25.4, v 1.2 / (149.22, 100.44), **0.15** | L1 south strip | "a slope" (user, door not named) + S3 "ramp and stairs within Starbucks" → probably here; **ramp position NOT FOUND**, not built (flat game ground) | user + S3 |
+| Southwest | u 1.2, v 6.0 / (125.62, 107.64), **0.15** | L1 | NOT FOUND | — |
+| West Addition | u −10.3, v 27.6 / (105.28, 94.04), **0.15** | WA bottom tier (L1) | NOT FOUND | — |
 
 ## 5. Vertical circulation (every link between floors)
 
 | id | From → to | Risers × rise, going | Rect [u0, u1, v0, v1], rises toward | Source | Status |
 |---|---|---|---|---|---|
-| `step_*` (5) | landing 0.75 → L1 | 4 × 0.15, 0.28 | §4 | user (count), exterior (doors) | build |
+| `step_*` (r4: 5 doors) | — | — | — | — | **withdrawn in r4.1** except `step_nw_court` (0.6 → L1, 3 × 0.15) |
+| **`u_stair_1` + landing + `u_stair_2`** (r4.1) | **L1 → u_land 2.225 → F1** | 2 × 12 × 0.1729, going 0.28 | 1: [5.05, 7.3, 47.55, 50.91] −v; landing [2.6, 7.3, 46.3, 47.55]; 2: [2.6, 4.85, 47.55, 50.91] +v | **user** (canopy entrance; 2 flights, 180°) + **QP** footprint | **build (main stair)**, layout INFERENCE §5.1 |
 | **`curved_stair`** | **L1 → F1** | 23 × 0.180, 0.28 (single flight) | [18.35, 21.52, 33.85, 40.29], +v; world foot (128.9, 74.3) → top (125.9, 68.6) | **QP** (pit NW corner, top end ±0.6 m) + **P1/P2** (one flight ~18-22 risers, dark carpet, frameless glass, stainless rail, open) + **panorama Curry-Atrium** (yaw −110: the same flight beside the bleachers, rising to the gallery) | **build (main sourced stair to the 2nd floor)** |
 | `pit_stair` | L1 → bleacher top 1.75 | 10 × 0.16, 0.36 | QP [12.58, 16.22, 27.54, 29.83], −u | QP + P1/P2 (aisle steps with rails) | build |
 | bleachers | L1 → 1.75 | 4 tiers × 0.40 (seats) | QP u 12.5-16.3 | QP + photos + panorama | build (quad) |
@@ -122,17 +133,36 @@ side, any ramp) is NOT FOUND for every door: this is the minimal form of the use
 | `wa_quad_n` | L1 0.15 → WA mid 0.6 | 3 × 0.15, 0.28 | [0.3, 1.14, 38.6, 40.5], −u | WP dash-dot route at the N end | rebuild (was 0.6 → 1.75) |
 | `elev_atrium` | L1 ↔ F1 | — | QP box [13.98, 17.0, 12.17, 16.95]; F1 bridge [11.64, 13.98, 13.6, 15.6] | QP + P2 + S2 (glass elevator); **stops and bridge NOT FOUND** (L1 + F1 assumed, needed) | build, flagged |
 | `link_drop` | Ell foyer 2.575 → F1 (game artifact) | 11 × 0.157, 0.28 | [7.4, 9.8, 101.42, 104.5], −v | none: forced by the flat game ground (§6) | build, flagged |
-| **user's 180° two-flight stair** | L1 → F1 | — | — | **NOT FOUND** (QP, WP, WM, 8 packets, NGN, PREF, 4 panoramas). Candidates: A = the QP wide stair inside the canopy entrance (`not_found.entry_stair`), B = the WA glass stair | **not built; question Q1** |
-| `entry_stair` (QP wide stair, 6.2 m, 6-7 treads drawn) | ? | — | ~[7.3, 9.6, 45.8, 48.6] | QP draws it; cannot climb 4.15 m in the drawn length; extent NOT FOUND | not built |
+| user's 180° two-flight stair | | | | r4: NOT FOUND → **r4.1: the user says A (canopy entrance)** = `u_stair_1/2` above | built |
+| `entry_stair` (r1-r3 reading of the QP wide stair) | | | | replaced by `u_stair_1/2` | removed |
 | withdrawn | `sw_steps`, `s_steps`, `court_steps`, `lounge_stair`, `entry_stair` (as built), `wa_quad_s`, `u_stair_a/b`, `link_steps` | | | inferred in r3/r3.1, no source | **removed** |
 
 No escalators (none in any source). The F1 → Floor 2/3 stairs are not walkable (not modelled). The panorama shows a
 glass-railed stair from the gallery up to the first balcony ring on the north-west side (yaw −150, pitch 20): visual
 only, position not measurable at 512 px → not built.
 
-**2nd floor reachability without the 180° stair:** `curved_stair` (open, sourced), the WA glass stair (to the
+**(r4, superseded by r4.1: the U-stair is built)** 2nd floor reachability without the 180° stair: `curved_stair` (open, sourced), the WA glass stair (to the
 mezzanine part of F1 only; mezzanine ↔ Quad F1 link NOT FOUND) and the glass elevator. The Ell link starts on the
 Quad side of F1 (north lounge), reached by `curved_stair` or the elevator.
+
+### 5.1 The canopy U-stair (r4.1): evidence and inference
+- **Position (user):** "A: right inside the red-canopy main entrance", the candidate shown on the plan sketch = the QP wide stair.
+- **QP p8** (crop `research/raw/interiors/curry-student-center/stair/crops/qp_canopy_stair_x3.png`): treads are drawn as lines of
+  constant v spanning **u 2.0-7.3 (5.3 m)**, split into 3 lanes by 2 handrails (u ≈ 3.7 and 5.5); **6 treads at ≈ 0.31 m**
+  between **v 48.5 and v 50.86**, dotted lines at both ends; the canopy double door is just north (v 51-53) on the west wall;
+  the curved bench starts at the stair's east end (8.91, 48.32). QP fit ±0.45 m.
+- **Form (user):** two flights, 180° turn, one full storey (L1 0.15 → F1 4.3 = 4.15 m → 24 risers × 0.1729).
+- **Reconciliation (INFERENCE, flagged):** QP is a plan cut at the upper floor, so it shows the treads of BOTH side-by-side
+  flights in the same v band. The well is the QP footprint clipped to the interior: u 2.6-7.3 (inset 0.3 from the canopy
+  block's west wall) × v 46.3 (court wall, inset) → 50.91 (QP north dotted edge 50.86). Two flights of 12 × 0.28 = 3.36 m
+  (v 47.55-50.91) + a 1.25 m mid landing (v 46.3-47.55) fill it exactly. Flight 1 on the east half (u 5.05-7.3) rises −v
+  from the entry hall (QP's drawn direction, toward the court side); flight 2 on the west half (u 2.6-4.85) rises +v back to
+  F1 at v 50.91; 0.2 m well. QP's 3 lanes (1.75 m) become 2 × 2.25 m flights: conflict noted, the user's form wins.
+- **Arrival:** `f1_arrival` [2.6, 7.3, 50.91, 57.1] over the entry hall (the canopy door, 3.2 high, sits under the 3.9
+  slab), leading to the lounge round the north end of the curved bench (gap v 55.67-57.1) and straight to the Gallery 360
+  opening (u 7.4-9.8, v 57.4).
+- **Open (G1):** which flight comes first, the landing depth and the number of lanes are not shown in any source; one photo
+  from inside the canopy doors would settle it.
 
 ## 6. Curry ↔ Ell indoor connection: Gallery 360 (r4)
 
@@ -168,12 +198,12 @@ Quad side of F1 (north lounge), reached by `curved_stair` or the elevator.
 - Engine: interiors' colliders/walkables are global, so Curry → Ell is walked with no teleport; `cullRadius` 110 covers it.
 
 ## 7. Open points / questions for the user
-1. **Q1 (blocking the 180° stair):** which stair is the two-flight 180° stair? A = right inside the red-canopy main
+1. ~~Q1~~ answered (r4.1): canopy entrance. Old text: **Q1 (blocking the 180° stair):** which stair is the two-flight 180° stair? A = right inside the red-canopy main
    entrance (QP draws a 6.2 m wide stair there), B = the West Addition glass stair (green-lit glass treads), C = elsewhere
    (nearest landmark). Not built until answered.
-2. **Q2:** the 4 steps: inside the door at all 5 street doors? P5 shows the main canopy door's steps **outside**, in front
+2. ~~Q2~~ answered (r4.1): canopy steps outside; "the other one is a slope" (door not named, probably south). Old text: **Q2:** the 4 steps: inside the door at all 5 street doors? P5 shows the main canopy door's steps **outside**, in front
    of the doors. Is there a ramp next to them (S3 says Starbucks has "ramp and stairs")?
-3. **Q3:** Gallery 360: is it on the same level as the 2nd-floor tables (no steps between them), and where do the steps
+3. Q3: user does not remember (r4 kept). Old text: **Q3:** Gallery 360: is it on the same level as the 2nd-floor tables (no steps between them), and where do the steps
    toward Ell's lobby come (at the Ell end, at the Curry end, or none)?
 4. Heights are not measured (G2 in stair-research.md): F1 4.3 rests on the exterior slab band + photo ranges.
 5. Exterior brick on u = 0 / u = 4.8 (requests #10) and the opaque WA glass (#13): unchanged.

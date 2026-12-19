@@ -3,6 +3,19 @@
 Read `zone-common.md` first. Owned file: `assets/blender/interiors/curry-student-center/zone_circulation.py` (create it).
 Notes/questions: `circulation-notes.md`. Scratch: `.agent/curry-student-center-circulation/`.
 
+## r4.1 delta (2026-12-19, user answers; overrides the r4 delta where they differ)
+1. **Door landings + 4 steps withdrawn** (canopy steps are OUTSIDE per the user; "the other one is a slope", position NOT
+   FOUND). Keep only the NW court: landing slab + WALK_ at 0.6 over `G.door('nw_court')['landing']` [7.0, 8.8, 41.8, 44.0] and
+   `stairs[step_nw_court]` [8.8, 9.64, 41.8, 44.0], 3 × 0.15 down to L1 (rises −u), rails on its open sides.
+2. **ADD the main U-stair** (user, QP footprint; layout = inference, stacking.md §5.1): `u_stair_1` [5.05, 7.3, 47.55, 50.91]
+   L1 0.15 → `u_land` 2.225, rises −v, 12 × 0.1729, going 0.28; mid landing `G.PLAN['u_stair_landing']` [2.6, 7.3, 46.3, 47.55]
+   at 2.225 (slab + WALK_); `u_stair_2` [2.6, 4.85, 47.55, 50.91] 2.225 → F1 4.3, rises +v. Open stair, NO enclosure: glass
+   balustrades + stainless handrails on both flights and the landing, a 0.2 m well between the flights (glass both sides),
+   COL_ on the outer sides and the well. QP shows 3 lanes with handrails: add one centre handrail on each 2.25 m flight.
+   F1 well rails: along u 7.3 (v 46.3-50.91, east edge over flight 1) and along v 50.91 over u 4.85-7.3 (above flight 1's
+   foot; flight 2 arrives at u 2.6-4.85 there, keep that open). Treads/finish: like the curved stair (dark carpet, nosings).
+   Underside of flight 2 and the landing: closed soffit.
+
 ## r4 delta (2026-12-19, read FIRST; overrides r3.1, r3 and everything below where they disagree)
 Read `zone-common.md` (r4 block) and `stacking.md` r4. User 1st floor = **L1 0.15** (NEU Ground), user 2nd floor = **F1 4.3** (NEU First); door landings 0.75 + 4 steps down; the 1.75 deck, f2 5.2 plate, U-stair and link_steps are withdrawn. All positions from plan.json v4; nothing from `plan.json not_found`.
 KEPT: `wa_stair` (r2 single flight, glass treads, P3 compare accepted; shape/position = open user question), `wa_tier_steps`,

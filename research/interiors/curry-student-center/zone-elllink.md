@@ -3,6 +3,10 @@
 Read first: `zone-common.md` (r4 block), `stacking.md` §6 (r4). `zone_elllink.py` does not exist yet: create it with
 `def build(bk, G, M)`; the main script already lists `elllink` in ZONES.
 
+## r4.1 delta (2026-12-19, user answers; overrides the r4 delta where they differ)
+1. Gallery 360 is now reached from the U-stair arrival gallery `room('f1_arrival')` [2.6, 7.3, 50.91, 57.1] at F1 (just west of
+   the opening) as well as from the lounge. No change to your geometry. The user does not remember the levels (Q3): r4 stays.
+
 ## r4 delta (2026-12-19; REBUILT from scratch, the r3.1 text below is history)
 **What it is.** The route to Ell Hall leaves "the north side of the first floor" of Curry "through Gallery 360" (S7); Gallery
 360 is "on the first floor of the Curry Student Center (enter through Curry or Ell)" (S6), "a corridor between the Curry

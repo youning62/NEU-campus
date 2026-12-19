@@ -3,6 +3,11 @@
 Read `zone-common.md` first. Owned file: `assets/blender/interiors/curry-student-center/zone_foodcourt.py` (create it).
 Notes/questions: `foodcourt-notes.md`. Scratch: `.agent/curry-student-center-foodcourt/`.
 
+## r4.1 delta (2026-12-19, user answers; overrides the r4 delta where they differ)
+1. The south door no longer has a 0.75 landing / 4 steps: it lands on L1 at v 1.2. Keep 1.2 m clear in front of the
+   afterHOURS west door as before. The user says one entrance "is a slope" (probably this one: S3 "ramp and stairs within
+   Starbucks"): no ramp is built (position NOT FOUND).
+
 ## r4 delta (2026-12-19, read FIRST; overrides r3.1, r3 and everything below where they disagree)
 Read `zone-common.md` (r4 block) and `stacking.md` r4. User 1st floor = **L1 0.15** (NEU Ground), user 2nd floor = **F1 4.3** (NEU First); door landings 0.75 + 4 steps down; the 1.75 deck, f2 5.2 plate, U-stair and link_steps are withdrawn. All positions from plan.json v4; nothing from `plan.json not_found`.
 KEPT: everything in the r3 delta (stalls, kitchens, seating, the Market, Starbucks + afterHOURS, Crossroads, all at L1 0.15).

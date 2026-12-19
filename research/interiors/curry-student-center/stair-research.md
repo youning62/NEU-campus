@@ -201,3 +201,22 @@ project), `www.designlabarch.com` (2014-15 Indoor Quad renovation), `www.pcadesi
 `architizer.com` (Merge Architects Curry event spaces), `www.jonesarch.com`, `www.behance.net`, `northeastern.fandom.com`,
 `foursquare.com`, `static1.squarespace.com`, `wheretowheel.us`. The most useful to allow, in order: curry.sites,
 coe.northeastern.edu, camd.northeastern.edu, www.designlabarch.com, www.pcadesign.com, architizer.com, www.acellaconstruction.com.
+
+## 8. Addendum (r4 lead, 2026-12-19): newly allowed hosts fetched
+Raw copies: `research/raw/interiors/curry-student-center/stair/hosts/`.
+- **curry.sites.northeastern.edu/curry-student-center-directory/** (S1, now read directly): Ground = Bookstore, Crossroads +
+  tabling, Dining in the West Addition, The Market, Sal's Pizza, Choolaah, Kigo Kitchen, Popeyes, D'Angelo, Halal Shack,
+  Starbucks, Afterhours. **First** = Indoor Quad & the Pit, West Addition Mezzanine, LGBTQA (101), CIE (144), WRBB Radio &
+  Green Line Records, NU Pep Band, Public Deaf and Hard-of-Hearing Communication Center. Second = FSL 222, 2nd Floor Suites,
+  CSI Programming Lab 240, Ballroom 260, Roof Terrace access. Third = McLeod 318-322, Ops Desk 325, CIE FUNL 328, SGA 332,
+  Senate 333, meeting rooms. Fourth = EMS 424, CSI 434, SABO, **Paws Play Game Room**, 433/435. No maps on the site (media
+  library: stock photos only, `curryphotos/`, contact sheet `contact.png`).
+- **COE GSE handbook part 2** (pp. 28-30, `coe_p-35..37.png`): "The first floor (which really feels like the second floor
+  because you usually have to go upstairs to get there) is the home of the Indoor Quad … seating areas, TVs, tables and
+  couches"; "On the north side of the first floor, you can connect to Ell Hall via Gallery 360"; the tunnel entrance is
+  "right past the Bookstore, on the ground floor". AfterHOURS "in the same corner as Starbucks".
+- **camd.northeastern.edu Gallery 360**: "located on the first floor of the Curry Student Center (enter through the Curry
+  Student Center or Ell Hall)".
+- **cie.northeastern.edu**: CIE "on the first (144) and third floors (328)".
+Effect: confirms the r4 stacking (user 2nd = NEU First, Gallery 360 on First, north side) and puts the billiards panorama's
+game room on the **4th floor** (out of scope). **Still NOT FOUND:** the 180° stair, the Gallery 360 door, CIE/LGBTQA positions.

@@ -3,6 +3,12 @@
 Read `zone-common.md` first. Owned file: `assets/blender/interiors/curry-student-center/zone_quad.py` (create it).
 Notes/questions: `quad-notes.md`. Scratch: `.agent/curry-student-center-quad/`.
 
+## r4.1 delta (2026-12-19, user answers; overrides the r4 delta where they differ)
+1. The QP "curved balustrade" is a **curved bench / low wall** at F1 between the lounge and the U-stair arrival gallery
+   `room('f1_arrival')` (both at 4.3): keep its QP shape, 0.8 wide, ~0.8 high (QP bench reading), COL_; it is no longer a
+   drop edge. Keep 1.4 m free at its north end (v 55.67-57.1) and 1.5 m round its south end.
+2. Keep `f1_arrival` [2.6, 7.3, 50.91, 57.1] free of furniture (circulation path stair → lounge → Gallery 360).
+
 ## r4 delta (2026-12-19, read FIRST; overrides r3.1, r3 and everything below where they disagree)
 Read `zone-common.md` (r4 block) and `stacking.md` r4. User 1st floor = **L1 0.15** (NEU Ground), user 2nd floor = **F1 4.3** (NEU First); door landings 0.75 + 4 steps down; the 1.75 deck, f2 5.2 plate, U-stair and link_steps are withdrawn. All positions from plan.json v4; nothing from `plan.json not_found`.
 KEPT: QP furniture anchors and styles (4-tops, window 2-tops, red sofa groups, dark seat rows, booth, stools), bleacher
