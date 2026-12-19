@@ -66,7 +66,7 @@ HOLD (id overlap fixes pending): east items on Huntington north side / Gainsboro
 - LATER (greenline pass): track cut ~30 m too wide on the Snell side near the ISEC bridge (greenline/corridor.js).
 - 10:15 shot.mjs global browser semaphore (4 slots) added; broadcast to all agents. Machine: load 75, RAM 14/15 GB. HOLD new launches until load < 40.
 | churchill-hall | core | ad1b60656e2c513da | ACCEPTED |
-| east-village | east | a54234860f7429e7c | fix r1 |
+| east-village | east | a54234860f7429e7c | r1 done; neuMapLinear on renamed mats then review |
 | willis-hall | westvillage | a0cb11e084cc75122 | ACCEPTED (r1) |
 - 10:17 load back to ~11 / RAM 5 GB after the semaphore; launches resumed.
 | behrakis-center | westvillage | a9177514f85fdd0bc | ACCEPTED (r2, auto) |
@@ -162,7 +162,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - LATER east: South End rows queued last (st-botolph-east-row, albemarle-blackwood, wellington-st, claremont-park). Cumberland St 17-31, Greenwich Park 20-40, Columbus Ave 537-569 stay legacy for now; revisit after all queues are done.
 | forsyth-building | core | a8cb8e960975f0064 | running |
 - POLISH dana-research-center: canopy fascia thicker (~0.5-0.6 m box); SW slot glass ~1.3 m wide.
-| 407-huntington | westvillage | a1969bbf5fb0064aa | running |
+| 407-huntington | westvillage | a1969bbf5fb0064aa | REVIEW (westvillage) |
 | fenway-center | north | a7dd2c963ce9e0153 | r2 fix (fence+beds, re-pose se-front, narthex) |
 | wit-beatty | fenway | ae7ff2c52b1a3efd8 | running |
 - 2026-12-18 16:00Z: ALL agents resumed with the Blender switch (research/dispatch/BLENDER_SWITCH.md).
