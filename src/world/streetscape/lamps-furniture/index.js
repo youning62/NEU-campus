@@ -74,6 +74,14 @@ export async function build(ctx, S) {
   const yAt = (x, z) => (onLawn(x, z) && geo.roadClear(x, z) > 1.5 ? 0 : SW_Y);
   const banned = (x, z, pad = 0.2) => S.inKeepOut(x, z) || geo.inBuilding(x, z, pad);
 
+  // Ruggles T: pano 1497062898994845 shows the 26-dock row on the NW sidewalk of the Columbus Ave branch (OSM w 7,
+  // centreline (93.0,405.2)->(107.7,388.5)), docks at the curb, bikes pointing away from the road. Forced: the dock wins.
+  const BB_FIX = { 'Ruggles T Stop - Columbus Ave at Melnea Cass Blvd': { a: [93.0, 405.2], b: [107.7, 388.5], off: 7.2, at: 11.0 } };
+  // the pinned dock row wins its strip: reserve it before any lamp/bin/bench claims it
+  for (const f of Object.values(BB_FIX)) {
+    const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), ux = (f.b[0] - f.a[0]) / L, uz = (f.b[1] - f.a[1]) / L;
+    for (let o = f.at - 11.5; o <= f.at + 11.5; o += 1) for (const d of [f.off, f.off + 1.4]) geo.occupy(f.a[0] + ux * o + uz * d, f.a[1] + uz * o - ux * d, 0.6);
+  }
   // ================================================================== street lights
   function lampKind(x, z, r, median) {
     const n = r?.name || '';
@@ -134,14 +142,22 @@ export async function build(ctx, S) {
   // tracks. greenline-track exposes ctx.greenline.verge (polylines [[x,z],...]) and platform outlines; until it does,
   // fall back to pushing the survey point off the rails to 2.2 m along the railClear gradient.
   const GL = ctx.greenline || null;
-  const vergeLines = Array.isArray(GL?.verge) ? GL.verge.filter((l) => Array.isArray(l) && l.length > 1) : [];
-  const platformPolys = Array.isArray(GL?.platforms) ? GL.platforms.map((p) => p?.p || p?.outline || p).filter((p) => Array.isArray(p) && p.length > 2) : [];
+  // ctx.greenline (greenline-track r2): verge [{pts (centreline), inner, outer, width, side}], platforms [{label, poly, width}], poles [[x,z]]
+  const vergeLines = Array.isArray(GL?.verge) ? GL.verge.map((v) => (Array.isArray(v) ? v : v?.pts)).filter((l) => Array.isArray(l) && l.length > 1) : [];
+  const platformPolys = Array.isArray(GL?.platforms) ? GL.platforms.map((p) => p?.poly?.p || p?.poly || p?.outline).filter((p) => Array.isArray(p) && p.length > 2) : [];
+  const catPoles = Array.isArray(GL?.poles) ? GL.poles.filter((p) => Array.isArray(p)) : [];
+  const nearCatPole = (x, z, r = 1.5) => catPoles.some(([px, pz]) => Math.hypot(px - x, pz - z) < r);
   function snapVerge(x, z, maxD = 5) {
-    let best = null, bd = maxD;
+    let best = null, bd = maxD, seg = null;
     for (const l of vergeLines) for (let i = 1; i < l.length; i++) {
       const [ax, az] = l[i - 1], [bx, bz] = l[i], ex = bx - ax, ez = bz - az, L2 = ex * ex + ez * ez || 1;
       const t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / L2)), qx = ax + ex * t, qz = az + ez * t, d = Math.hypot(qx - x, qz - z);
-      if (d < bd) { bd = d; best = [qx, qz]; }
+      if (d < bd) { bd = d; best = [qx, qz]; seg = [ex, ez]; }
+    }
+    if (best && nearCatPole(best[0], best[1])) { // slide along the verge until clear of catenary poles
+      const L = Math.hypot(seg[0], seg[1]) || 1, ux = seg[0] / L, uz = seg[1] / L;
+      for (const o of [1.5, -1.5, 3, -3]) { const q = [best[0] + ux * o, best[1] + uz * o]; if (!nearCatPole(q[0], q[1])) return q; }
+      return null;
     }
     return best;
   }
@@ -165,7 +181,7 @@ export async function build(ctx, S) {
     if (median && src === 'city') { // reservation lamp: onto the verge (or off the rails), never on a platform
       const v = vergeLines.length ? snapVerge(x, z) : null;
       const q = v && geo.railClear(v[0], v[1]) >= 1.6 ? v : offRails(x, z);
-      if (!q || onPlatform(q[0], q[1]) || geo.roadClear(q[0], q[1]) < 0.3 || banned(q[0], q[1], 0.3)) return false;
+      if (!q || onPlatform(q[0], q[1]) || nearCatPole(q[0], q[1], 1.2) || geo.roadClear(q[0], q[1]) < 0.3 || banned(q[0], q[1], 0.3)) return false;
       [x, z] = q; rl = geo.railClear(x, z); stats.glVerge++;
     }
     if (rl < 1.6) return false;
@@ -356,9 +372,6 @@ export async function build(ctx, S) {
   G(furn, 'bbB', () => M.bbDock(true)); G(furn, 'bbE', () => M.bbDock(false)); G(furn, 'bbBF', () => M.bbDockFar(true)); G(furn, 'bbEF', () => M.bbDockFar(false));
   G(furn, 'bbK', M.bbKiosk); G(furn, 'bbKF', M.bbKioskFar);
   // Mapillary-verified dock rows where the GBFS point sits on the carriageway: [x, z, forceSidewalk]
-  // Ruggles T: pano 1497062898994845 shows the 26-dock row on the NW sidewalk of the Columbus Ave branch (OSM w 7,
-  // centreline (93.0,405.2)->(107.7,388.5)), docks at the curb, bikes pointing away from the road. Forced: the dock wins.
-  const BB_FIX = { 'Ruggles T Stop - Columbus Ave at Melnea Cass Blvd': { a: [93.0, 405.2], b: [107.7, 388.5], off: 5.2, at: 11.0 } };
   const bbLog = [];
   for (const [nm, xd, zd, cap, hasK] of D.BLUEBIKES) {
     const fix = BB_FIX[nm];
@@ -405,7 +418,7 @@ export async function build(ctx, S) {
         else if (geo.railClear(px, pz) <= 2.5) bad = 'rail';
         else if (banned(px, pz, 0.6)) bad = 'building';
         else if (y > 0.1 && geo.roadClear(px, pz) < 0.3) bad = 'road';
-        else if (!geo.free(px, pz, 0.5)) bad = 'occupied';
+        else if (!fix && !geo.free(px, pz, 0.5)) bad = 'occupied';
         if (bad) { why[bad]++; good = false; if (fix) bbLog.push([nm, +px.toFixed(1), +pz.toFixed(1), 'FORCED over conflict: ' + bad]); }
       }
       if (fix) {

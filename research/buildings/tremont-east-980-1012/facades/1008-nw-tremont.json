@@ -1,0 +1,84 @@
+{
+ "osm": "w813966377",
+ "len": 21.82,
+ "height": 13.5,
+ "wall": {
+  "color": "#8c4c3c",
+  "material": "brick"
+ },
+ "upper": {
+  "y0": 10.4,
+  "color": "#bdbbb6",
+  "material": "fibre-cement panel"
+ },
+ "floor_heights": [
+  3.9,
+  3.1,
+  3.4,
+  3.1
+ ],
+ "centre_bay": {
+  "x0": 7.35,
+  "x1": 15.55,
+  "y0": 3.9,
+  "panel": "#bdbbb6",
+  "groups": [
+   [
+    7.85,
+    3
+   ],
+   [
+    11.85,
+    3
+   ]
+  ],
+  "window_w": 0.95
+ },
+ "wing_windows": [
+  1.6,
+  3.9,
+  6.1,
+  17.5,
+  20.0
+ ],
+ "window": {
+  "w": 1.0,
+  "frame": "#161515"
+ },
+ "storefronts": [
+  [
+   0.7,
+   6.8
+  ],
+  [
+   8.0,
+   10.7
+  ],
+  [
+   12.2,
+   14.9
+  ],
+  [
+   16.1,
+   21.3
+  ]
+ ],
+ "awnings": [
+  {
+   "x0": 0.45,
+   "x1": 6.95,
+   "text": "JF / BARBERSHOP"
+  },
+  {
+   "x0": 7.45,
+   "x1": 15.45,
+   "text": "JF BARBERSHOP | WH WHITTIER HEALTH PHARMACY",
+   "goosenecks": 6
+  },
+  {
+   "x0": 15.95,
+   "x1": 21.5,
+   "text": ""
+  }
+ ]
+}

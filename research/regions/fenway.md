@@ -34,7 +34,7 @@ Status legend: brief ready · dispatched · review · done (compare images revie
 ## Priority C — Wentworth south of Huntington (Parker / Ward / Ruggles side)
 | # | slug | name | OSM ids | BPDA | status |
 |---|------|------|---------|------|--------|
-| 16 | wit-ceis | Center for Engineering, Innovation & Sciences | w835089778 | BOS-JR2EV-F3E6N-5Y4DH | dispatched (Blender) |
+| 16 | wit-ceis | Center for Engineering, Innovation & Sciences | w835089778 | BOS-JR2EV-F3E6N-5Y4DH | fix #1 sent (Blender r1: 11 calls, 5.3k, 265 KB) |
 | 17 | wit-beatty | Beatty Hall (+ Alumni Library, Dunkin') | w29717385 | BOS-UP94R-DJUUZ-PMGUP | fix #1 sent (Blender r1: 11 calls, 23.0k, 1.55 MB) |
 | 18 | wit-annex | Annex Central / Annex South / Annex North | w29650905, w29650915, w29628092 | BOS-LNZEN-772XJ-D70M5 | dispatched (Blender) |
 | 19 | wit-ira-allen | Ira Allen / Center for Sciences & Biomedical Eng. | w29628415 | BOS-YEB97-6S30K-M5PYV | dispatched (Blender) |
@@ -87,3 +87,4 @@ See `PALETTE` in `src/world/b/fenway/_kit/index.js`.
 - wit-annex, wit-ira-allen dispatched (Blender). gardner r2 fixes relayed. Queue: wit-tansey, ward-st-headworks.
 - engine-37 follow-up: the roads-markings curb cut makes the JS apron float (13 cm lip). Fix agent approved: remove the apron quads (L174–187) and drop the lane lines to y≈0.03.
 - wit-beatty r1: fix #1 sent. Pavilion glass opaque; WENTWORTH navy panel sign; concrete lighter with recessed ribbon windows; re-shoot drone compare.
+- wit-ceis r1: fix #1 sent. W face too blue and flat (needs silver fins); roof screen too dark and small; ground glass opaque; E blades black.

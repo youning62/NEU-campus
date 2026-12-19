@@ -215,8 +215,11 @@ export async function build(ctx, S) {
   // the tracks. ctx.greenline.verge (polylines) / .platforms (outlines) from greenline-track when present; else pushed off
   // the rails to >= 2.4 m. Crowns stay within the track clearance + 0.8 m (catenary).
   const GL = ctx.greenline || null;
-  const vergeLines = Array.isArray(GL?.verge) ? GL.verge.filter((l) => Array.isArray(l) && l.length > 1) : [];
-  const platformPolys = Array.isArray(GL?.platforms) ? GL.platforms.map((q) => q?.p || q?.outline || q).filter((q) => Array.isArray(q) && q.length > 2) : [];
+  // verge: [{pts (centreline), inner, outer, width, side}] (or bare polylines); platforms: [{label, poly, width}]; poles: [[x,z]]
+  const vergeLines = Array.isArray(GL?.verge) ? GL.verge.map((v) => (Array.isArray(v) ? v : v?.pts || v?.centreline)).filter((l) => Array.isArray(l) && l.length > 1) : [];
+  const platformPolys = Array.isArray(GL?.platforms) ? GL.platforms.map((q) => q?.poly || q?.outline || q?.p || q).filter((q) => Array.isArray(q) && q.length > 2) : [];
+  const poles = Array.isArray(GL?.poles) ? GL.poles.filter((q) => Array.isArray(q)) : [];
+  const nearPole = (x, z, r = 1.5) => poles.some(([px, pz]) => (px - x) ** 2 + (pz - z) ** 2 < r * r);
   const snapVerge = (x, z, maxD = 5) => {
     let best = null, bd = maxD;
     for (const l of vergeLines) for (let i = 1; i < l.length; i++) {
@@ -237,12 +240,12 @@ export async function build(ctx, S) {
   };
   stats.reservation = 0;
   for (const o of lid) {
-    if (o.used || o.d < 5 || o.x > -265 || S.treeOcc.near(o.x, o.z, 3)) continue;
+    if (o.used || o.d < 3.5 || o.x > -265 || S.treeOcc.near(o.x, o.z, 3)) continue; // reservation crowns are 4-6 m
     const rl = geo.railClear(o.x, o.z), rc0 = geo.roadClear(o.x, o.z);
     if (rl > 9 || rc0 < -0.2) continue; // not on the reservation
     const v = vergeLines.length ? snapVerge(o.x, o.z) : null;
     const q = v && geo.railClear(v[0], v[1]) >= 1.8 ? v : offRails(o.x, o.z);
-    if (!q || platformPolys.some((pp) => geo.pip(q[0], q[1], pp)) || geo.roadClear(q[0], q[1]) < 0.5 || S.inKeepOut(q[0], q[1]) || nearTree(q[0], q[1], 4)) continue;
+    if (!q || nearPole(q[0], q[1]) || platformPolys.some((pp) => geo.pip(q[0], q[1], pp)) || geo.roadClear(q[0], q[1]) < 0.5 || S.inKeepOut(q[0], q[1]) || nearTree(q[0], q[1], 4)) continue;
     const h = hashStr(`G${Math.round(o.x)}:${Math.round(o.z)}`), [a, c] = [[0, 0], [3, 4], [7, 3]][h % 3];
     const d = Math.min(o.d, 2 * (geo.railClear(q[0], q[1]) + 0.8));
     const y = SW_Y, A = ARCH[a], H = o.h, D = Math.max(3, d);
@@ -253,9 +256,12 @@ export async function build(ctx, S) {
     o.used = true; stats.reservation++; void y;
   }
   for (const o of lid) {
-    if (o.used || o.d < 6 || inCS(o.x, o.z) || nearTree(o.x, o.z, Math.max(3, o.d * 0.35)) || S.treeOcc.near(o.x, o.z, 3)) continue;
+    if (o.used || o.d < 6 || nearTree(o.x, o.z, Math.max(3, o.d * 0.35)) || S.treeOcc.near(o.x, o.z, 3)) continue;
     const rc = geo.roadClear(o.x, o.z, { service: false });
-    if (rc > 10 || rc < 0.5 || geo.railClear(o.x, o.z) < 4 || S.inKeepOut(o.x, o.z) || geo.inBuilding(o.x, o.z, 1)) continue;
+    // campusSouth/landscape.js plants its courtyards (>= ~1.5 m off the road edge): there only the curb strip (sidewalk pits)
+    if (inCS(o.x, o.z) && rc > 3) continue;
+    const park = onPark(o.x, o.z) && !inCS(o.x, o.z); // park crowns (e.g. the Fens) also count, at any street distance
+    if ((rc > 10 && !park) || rc < 0.5 || geo.railClear(o.x, o.z) < 4 || S.inKeepOut(o.x, o.z) || geo.inBuilding(o.x, o.z, 1)) continue;
     const h = hashStr(`L${Math.round(o.x)}:${Math.round(o.z)}`);
     const [a, c] = o.d / o.h < 0.5 && o.h > 8 ? [6, 2] : [[7, 3], [1, 5], [3, 4], [4, 5], [7, 5]][h % 5];
     if (add(o.x, o.z, a, c, 0, 'private', o.h, o.d)) o.used = true;
@@ -370,6 +376,7 @@ export async function build(ctx, S) {
   }
 
   // ---------------------------------------------------------------- meshes
+  if (/nogreen/.test(globalThis.location?.search || '')) { console.log(`[greenery] trees ${all.length} (?nogreen: meshes skipped, for budget A/B)`); return; }
   const mat = treeMaterial();
   const reg = (b) => { S.updaters.push(b); return b; };
   // geometry: per-species Blender models (assets/blender/props/tree-*.blend -> assets/glb/props/tree-*.glb) through the

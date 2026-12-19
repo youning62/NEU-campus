@@ -23,7 +23,7 @@ Agents are spawned by main (region leads have no Agent tool); queue order = tabl
 | 12 | `behrakis-center` | Behrakis Health Sciences Center | w240326471 | 13 mapillary | 60k | ACCEPTED (r2) — compare-f2,f3,f4,f5, aerial, night-commons; 12 calls, 9.6k tris |
 | 13 | `ryder-hall` | Ryder Hall | w240326474 | 11 mapillary | 60k | ACCEPTED (r1, Blender GLB) — compare-north-commons, f1-north-nw, f2-west-leon, f2-sw-door, f3-south-sw, aerial, night-north; 10 calls, 52.3k tris; material follow-ups: light pyramid glass, brick recheck |
 | 14 | `shillman-hall` | Shillman Hall | w29574944 | 10 mapillary | 60k | ACCEPTED (r1, Blender GLB) — compare-arc-commons03, sw-tower-commons01, f1-29372103415746208, aerial, night; 11 calls, 18.7k tris; optional: darker glass/brick |
-| 15 | `nightingale-hall` | Nightingale Hall | w88149479 | 15 mapillary | 60k | REOPENED (z-fight stone vs brick at distance, Greenleaf/NE; offset trims) — was ACCEPTED (r1, Blender GLB) — compare-forsyth-arc-s, ne-pavilion, f6-entrance, f4-awning, aerial, night-forsyth; 8 calls, 23.2k tris; optional: lighter glass, brick recheck, thin banners |
+| 15 | `nightingale-hall` | Nightingale Hall | w88149479 | 15 mapillary | 60k | ACCEPTED (r1, Blender GLB) — compare-forsyth-arc-s, ne-pavilion, f6-entrance, f4-awning, aerial, night-forsyth; 8 calls, 23.2k tris; optional: lighter glass, brick recheck, thin banners |
 | 16 | `lake-hall` | Lake Hall | w88149480 | 6 mapillary | 60k | ACCEPTED (r1, Blender GLB) — compare-corner-commons, f4-greenleaf, f5-leon-41a, f5-leon-entrance, aerial, night-corner; 11 calls, 47.4k tris, 1.1 MB |
 | 17 | `holmes-hall` | Holmes Hall | w88149478 | 4 mapillary | 60k | running |
 | 18 | `meserve-hall` | Meserve Hall | w29650860 | 5 mapillary | 60k | running |
@@ -88,3 +88,4 @@ Agents are spawned by main (region leads have no Agent tool); queue order = tabl
 - 407-huntington r2 auto-accepted. meserve-hall brief updated for Blender (cluster with nightingale/lake) and sent.
 - Running: lake, meserve, holmes, rubenstein. Next slot: west-village-garage.
 - lake-hall r1 accepted. Jagged brick traced to nightingale (z-fight at distance) → nightingale reopened, small fix. South Leon entrance: owner by footprint (w88149480 Lake vs w88149478 Holmes).
+- Jagged brick = pipeline artifact (--only stub drew OSM box + GLB still loaded → z-fight); fixed by main in main.js/build.mjs. Nightingale back to ACCEPTED; trim offset kept. Integration-check note: include neighbours in --only, or rely on the stub fix.

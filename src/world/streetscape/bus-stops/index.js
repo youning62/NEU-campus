@@ -271,7 +271,7 @@ export async function build(ctx, S) {
     if (!signIdx.has(key)) { if (signs.length >= TCOLS * TROWS) return 0; signIdx.set(key, signs.length); signs.push({ id: st.id, name: shortName(st.n), routes: st.r }); }
     return signIdx.get(key);
   };
-  const placed = [], dbg = [], out = [];
+  const placed = [], dbg = [], out = [], lampMounts = [];
 
   for (const st of STOPS) {
     const ref = st.hint || [st.x, st.z];
@@ -341,10 +341,13 @@ export async function build(ctx, S) {
     let pt = null, onLamp = false;
     // the reference shows the plate on a city street light: mount it there (st.lamp = nearest streetlights.json point)
     if (st.lamp) {
-      // lamps-furniture moves survey points that fall on the carriageway to curb + 0.5 m: mirror that, then mount the
-      // blade on the post's road side
-      let [lx, lz] = st.lamp; const dc = (lx - ex) * nx + (lz - ez) * nz;
-      if (dc > -0.35) { lx -= nx * (dc + 0.5); lz -= nz * (dc + 0.5); }
+      // same curb move lamps-furniture applies to city survey points (copied from its tryLamp, read-only there),
+      // so the plate lands on the post it draws
+      let [lx, lz] = st.lamp;
+      const median = geo.railClear(lx, lz) < 8 && geo.roadClear(lx, lz) > -0.2;
+      let nr = geo.nearestRoad(lx, lz, 30);
+      if (nr && nr.r.t === 'service' && nr.r.name == null) { const n2 = geo.nearestRoad(lx, lz, 25, (r) => r.t !== 'service'); if (n2 && n2.excess < 6) nr = n2; }
+      if (nr && nr.d > 0.05 && !median && nr.excess < 0.35) { const dx = (nr.px - lx) / nr.d, dz = (nr.pz - lz) / nr.d, dd = nr.hw + 0.5; lx = nr.px - dx * dd; lz = nr.pz - dz * dd; }
       pt = [lx + nx * 0.06, lz + nz * 0.06]; onLamp = true;
     }
     if (!pt) for (const dt of shelterT ? [0, -0.7, -1.4, -2.1, -3, -4, -5, 0.4, -6.5, -8] : [0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1, 3, -3, 4, -4, 5, -5, 6.5, -6.5, 8, -8]) {
@@ -360,12 +363,16 @@ export async function build(ctx, S) {
       const M = mtx(x, z, Math.atan2(nx, nz));
       const k = signTile(st), tx = (k % TCOLS) * TW, ty = Math.floor(k / TCOLS) * TH;
       const uv = rectUV(tx + 0.5, ty + 0.5, TW - 1, TH - 1);
-      if (!onLamp) for (const g of kit.signPole) parts.push(toWorld(g, M));
-      for (const g of kit.signSolid) parts.push(toWorld(g, M, null));
-      for (const g of kit.faces.signFace) parts.push(toWorld(g, M, uv));
-      out.push({ id: st.id, name: st.n, routes: st.r, sign: [+x.toFixed(2), +z.toFixed(2)], mount: onLamp ? 'streetlight' : 'pole',
+      const rec = { id: st.id, name: st.n, routes: st.r, sign: [+x.toFixed(2), +z.toFixed(2)], mount: onLamp ? 'streetlight' : 'pole',
         curb: [+ex.toFixed(2), +ez.toFixed(2)], toRoad: [+nx.toFixed(3), +nz.toFixed(3)], upstream: [+upx.toFixed(3), +upz.toFixed(3)],
-        shelter: shelterT ? { c: frames[frames.length - 1] && [+frames[frames.length - 1].x.toFixed(2), +frames[frames.length - 1].z.toFixed(2)], ad: st.ad || 'up' } : null });
+        shelter: shelterT ? { c: frames[frames.length - 1] && [+frames[frames.length - 1].x.toFixed(2), +frames[frames.length - 1].z.toFixed(2)], ad: st.ad || 'up' } : null };
+      out.push(rec);
+      if (onLamp) lampMounts.push({ st, x, z, nx, nz, a: Math.atan2(nx, nz), uv, rec });
+      else {
+        for (const g of kit.signPole) parts.push(toWorld(g, M));
+        for (const g of kit.signSolid) parts.push(toWorld(g, M, null));
+        for (const g of kit.faces.signFace) parts.push(toWorld(g, M, uv));
+      }
       stats.poles++;
     }
   }
@@ -375,7 +382,23 @@ export async function build(ctx, S) {
     for (const e of kit.prop.near) if (!e.mat) e.mat = S.furnMat;
     placeProp(ctx, S, kit.prop, frames, { name: 'busShelter', rMax: 250, farMax: 900 });
   }
-  if (parts.length) {
+  // plates on street lights: lamps-furniture runs after this module, so resolve the actual lamp post from S.lampGrid
+  // on the first frame (nearest lamp within 5 m of the streetlights.json point), then build the atlas mesh
+  const finish = () => {
+    for (const L0 of lampMounts) {
+      let best = null, bd = 25;
+      for (const arr of S.lampGrid.m.values()) for (const [lx, lz] of arr) { if (geo.roadClear(lx, lz) < 0.1) continue; /* mast-arm luminaire heads hang over the road */ const d = (lx - L0.st.lamp[0]) ** 2 + (lz - L0.st.lamp[1]) ** 2; if (d < bd) { bd = d; best = [lx, lz]; } }
+      const [x, z] = best ? [best[0] + L0.nx * 0.06, best[1] + L0.nz * 0.06] : [L0.x, L0.z];
+      if (!best) for (const g of kit.signPole) parts.push(toWorld(g, mtx(x, z, L0.a)));
+      for (const g of kit.signSolid) parts.push(toWorld(g, mtx(x, z, L0.a)));
+      for (const g of kit.faces.signFace) parts.push(toWorld(g, mtx(x, z, L0.a), L0.uv));
+      L0.rec.sign = [+x.toFixed(2), +z.toFixed(2)]; if (!best) L0.rec.mount = 'pole';
+    }
+    buildAtlasMesh();
+    // handoff for roads-markings (BUS STOP kerb paint): research/streets/bus-stops/placed.json is extracted from this line
+    console.log('[bus-stops-placed] ' + JSON.stringify(out));
+  };
+  const buildAtlasMesh = () => { if (!parts.length) return;
     const { map, emissiveMap } = makeAtlas(signs, strips);
     const mat = new THREE.MeshStandardMaterial({ name: 'busStopAtlas', map, emissiveMap, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.55, metalness: 0.1, side: THREE.DoubleSide });
     const g = mergeGeometries(parts.map((p) => { p = p.index ? p.toNonIndexed() : p; for (const k of Object.keys(p.attributes)) if (!['position', 'normal', 'uv'].includes(k)) p.deleteAttribute(k); return p; }));
@@ -383,8 +406,8 @@ export async function build(ctx, S) {
     const mesh = new THREE.Mesh(g, mat); mesh.name = 'busStopSigns'; mesh.castShadow = false; mesh.receiveShadow = true;
     ctx.scene.add(mesh);
     ctx.time?.onChange?.((t) => { mat.emissiveIntensity = (t.night || 0) * 1.3; });
-  }
-  // handoff for roads-markings (BUS STOP kerb paint): research/streets/bus-stops/placed.json is extracted from this line
-  console.log('[bus-stops-placed] ' + JSON.stringify(out));
+  };
+  if (lampMounts.length) { let done = false; ctx.onUpdate(() => { if (done) return; done = true; try { finish(); } catch (e) { console.error('[streetscape/bus-stops] finish', e); } }); }
+  else finish();
   console.log(`[bus-stops] kit ${src}; stops ${stats.stops}/${STOPS.length}, shelters ${stats.shelters}, SL canopies ${stats.sl}, poles ${stats.poles}, skipped ${stats.skipped.join(' ') || '-'}`);
 }

@@ -29,14 +29,57 @@ Model script: `.agent/signals-signs/model_props.py` (headless). One object per p
 ## Placement logic (src/world/streetscape/signals-signs/index.js)
 - Corner poles = signalised crosswalk ends (OSM `footway=crossing` ways within 26 m), pushed onto the sidewalk
   (roadClear, building, rail ≥ 5 m, keep-out, occupancy), merged within 6.5 m.
+- Pole anchors, in priority order: (1) Mapillary `object--traffic-light--pedestrians` detections (≥ 2020, clustered
+  4 m → PEDSIG, 158 clusters) within the junction radius, snapped onto the sidewalk: real pole positions (71 poles);
+  (2) verified ortho poles (`VERIFIED_POLES`, Columbus/Melnea); (3) signalised crosswalk ends. 53 of 83 campus poles
+  are now within 3 m of a detected ped signal (r1: 11/72).
 - Approaches = vehicle roads entering the junction circle (radius from crosswalk ends), one-way aware; lane span from
-  the calibrated carriageway widths (same as ground). Heads over the Green Line reservation are dropped (rail < 4 m).
+  the calibrated carriageway widths (same as ground), stopped at the Green Line reservation (railClear < 4.2).
+- Head source per approach, in order (Boston practice): far-right corner mast arm → synthetic far-right pole on the
+  curb → far-left mast arm → median/island mast arm → near-corner mast arm spanning the approach → nearest corner
+  mast arm → near-side post-top head. Poles carry at most 2 arms. No approach in world data is left headless.
+- Verified reservation pole (`VERIFIED_MEDIAN`): Huntington/Opera westbound — mast arm on the reservation curb wall
+  at (20.2, −67.6) (railClear 2.3–4.6 m exception; never on the tracks), matches the pole + arm shadow in the ortho
+  and the mast in Mapillary 2253974261834011. The far-right corner arm keeps one head; the median arm carries the lane
+  heads. Road signals in the reservation are this module's; LRT white-bar aspects stay greenline's.
 - Overhead street-name sign (green, uppercase, "AVE"/"ST" abbreviations) naming the cross street on each arm.
 - Unsignalised junctions in the campus box: one blade post at the first valid corner, two blades.
 - Mapillary signs: snapped to the curb of the nearest road (0.55–2 m back), facing traffic on that side (one-way
   roads: travel direction; do-not-enter faces wrong-way drivers; one-way plates parallel to the one-way street,
   back-to-back with correct arrow per side); turn-ban plates within 7 m of a signal pole mount on the pole.
 - Every junction is registered with `S.addSignalSpot`.
+
+## Records → built junctions
+55 records = 51 unique positions. 44 built. Re-centred onto the nearest named road (record point off the OSM road
+graph): "Huntington Ave. opposite YMCA" → (132, −130), "Evans Way & Huntington Ave." → (−704, 318).
+**7 records are outside the world's road data** (no OSM road within 70 m; nothing to stand on):
+Melnea Cass/Washington, Harrison/Melnea Cass, Malcolm X @ #75, Tremont @ Carmel, Columbus/Malcolm X/Tremont,
+Eustis/Washington/Williams, Gurney/Terrace/Tremont. (The r1 report's "all 55" was wrong.)
+
+Columbus/Melnea re-geocode: `compare-top-columbus-melnea.png` (ortho | game top-down | blend | ortho + model poles and
+arms) covers both (121, 376) and the original record point (183.4, 454.2). The record point is the Melnea × Tremont
+junction, which keeps its full #3098 hardware (4 approaches), so nothing is lost there. At (121, 376) the 3 mast arms
+sit on the poles read off the ortho; the E-pole arm direction (NW) matches the arm shadow.
+
+## Head source per approach (r2; `[signals-signs-table]` log, approach = road + compass bearing from the centre)
+Formerly headless approaches (r1: 14), all verified against the 2023 ortho (pole bases / arm shadows,
+`.agent/signals-signs/v-*.jpg`, `vsheet.jpg`) and Mapillary where coverage exists:
+
+| Junction | Approaches → head source |
+|---|---|
+| Columbus/Mass Ave | Columbus 223, Columbus 43, Mass 133, Mass 311: all far-right mast arm (corner poles from ped-signal detections) |
+| Columbus/Melnea Cass | Columbus 46, Columbus 230, Melnea 325: far-right mast arm on ortho-verified poles |
+| Melnea/Shawmut | Shawmut 214 far-right; Melnea 126 far-right (corner from curb); Melnea 308 nearest-corner mast arm |
+| Boylston/Fenway (#9016) | ramp (trunk_link 16) median/island mast arm; Fenway 129/354, Boylston 249/94 far-right |
+| Melnea/Tremont (#3098) | Tremont 234 far-right, Melnea 309/144 far-right, Tremont 57 nearest-corner mast arm |
+| Forsyth Way/Hunt/Parker | Hunt 62/241 far-right; Forsyth Way 16 far-right; Forsyth Way 156 nearest-corner arm (NW pole ≈(−277, 77), visible in the ortho) |
+| Melnea/Tremont NB Turn | Tremont 56 nearest-corner mast arm; Tremont 237 far-right |
+| Fenway & Westland | ramp 46 median/island arm; Westland 155 near-corner arm; Westland 310 near-side post head; Fenway 15 median/island arm |
+| Bowker Overpass/Boylston | Boylston 56 far-right; Charlesgate 198 far-left; Boylston 298 median/island arm |
+| Huntington/Opera Pl | Opera 152 far-right; Hunt 243 far-right + verified reservation mast arm (20.2, −67.6); Hunt 61 far-right (SE mast (32.5, −48.1) matches the ortho) |
+
+All other built junctions: every approach on a far-right mast arm (some "corner from curb", i.e. the corner pole was
+synthesised on the curb because no crosswalk end / detection was valid). Gainsborough/St. Stephens: flashing beacon.
 
 ## Performance
 Two draw calls (atlas `MeshStandardMaterial` with vertex colours + emissive-style `MeshBasicMaterial` lenses sharing
@@ -53,14 +96,12 @@ junctions; ≤ 30k in the 330 m window around the player. Build time ~1.1–1.6 
 `compare-hunt-massave.png`, `compare-top-station.png` (2023 ortho vs top-down).
 
 ## Open issues
-- Approaches without a usable far corner are skipped (14: Columbus/Mass Ave, Columbus/Melnea (Columbus leg),
-  Melnea/Shawmut ×2, Boylston/Fenway ramp, Melnea/Tremont (Tremont leg), Parker/Forsyth Way ×2, …).
-- Vehicle mast arms standing in the Green Line reservation (e.g. Opera Pl westbound, seen in Mapillary 2253974261834011)
-  are not built: the reservation belongs to greenline-track.
-- NEU wayfinding and MBTA "T" signs: atlas cells exist (`neu`, `neuP`, `mbta`) but no verified positions; not placed.
+- NEU wayfinding and MBTA "T" signs: atlas cells exist (`neu`, `neuP`, `mbta`) but no verified positions; not placed
+  (lead: may stay open).
 - Signal phase is static (major road green, side road red; peds walk parallel to green).
 - Legacy Bluebikes block in streetscape.js indexes `signalSpots` by the old `SIGNALS` array (harmless, lead to tidy).
-- gltfpack drops UVs on untextured materials: `signface` carries a packed 4×4 white image so face UVs survive; UVs are
-  de-quantised with the map's repeat/offset (KHR_texture_transform) in `buf.js propParts`.
-- Columbus/Melnea compare: the pano heading/position doesn't line up with the game pose (the reference looks across the
-  crossing), so it shows little.
+- GLBs were exported before blend2glb got `gltfpack -kv`: `signface` carries a packed 4×4 white image so UVs survive;
+  UVs are de-quantised with the map's repeat/offset (KHR_texture_transform) in `buf.js propParts`. A re-export with
+  `-kv` would also work, but the current files are correct.
+- Synthetic "corner from curb" poles and near-corner/nearest-corner arms are Boston-plausible but not individually
+  photo-verified where Mapillary has no coverage.

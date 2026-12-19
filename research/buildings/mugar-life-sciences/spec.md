@@ -87,3 +87,27 @@ A 7.5 m BPDA sliver on the south face at x ≈ 179–185 → entrance canopy/por
 **Facades without photos (inferred, UNVERIFIED):** f0 (S, 40 m, Science Quad), f9 (W, 42 m, Blackman service yard),
 courtyard faces f5/f6/f7, short ends f1/f2/f8/f10/f11. Modelled with the same strip system: long faces = wide strips at
 3.45 m pitch centred with ≥2 m corner piers; ends < 13 m = narrow strips. Entrance portal on f0 at the BPDA 7.5 m sliver.
+
+### Blender model (2026-12-19) — `assets/blender/core/mugar-life-sciences.blend` → `assets/glb/core/mugar-life-sciences.glb`
+Rebuilt headless from scripts in `.agent/mugar-life-sciences/bpy/` (`build.py` → `merge.py` → `tools/blender/blend2glb.py`), starting from the
+15:20Z JS import (signs/lamp quads and the kit materials with `neuNight` kept; no colour compensation).
+- `mass_walls`: OSM footprint extruded to 19.3 m; parapet + recessed roof (18.4) and **all openings cut by EXACT booleans**
+  (one cutter object per facade; cutters 0.12 m deeper than the glass plane so recess backs never z-fight with the glass).
+- Window strips: 5 wide (2-light) + 3 narrow unit meshes, each modelled with **Array modifiers** (glass lights per lab floor,
+  20 transom bars, louvre slats), joined and placed as **linked duplicates** (65 strips) — editable source in collection
+  `mugar_source` / `mugar_units` (hidden). Ground-storey windows / panels / grilles likewise.
+- Rings for the cast-stone sill band, granite plinth, dark coping fascia + bevelled cap; BPDA rooftop blocks, 3 stacks, units,
+  NE guard rail (array posts); S entrance portal; f3 door + side light + plaque under the 2nd strip from the south end
+  (moved from the JS position to match photo 742586306424112).
+- `merge.py` bakes everything into **one mesh per material** (`mugar_export` collection) for the draw-call budget.
+- Core-lead material tweaks (2026-12-19): frames/louvre panels `metal:#403d3a…` now bronze-painted steel #5e4a37 (rough 0.5,
+  metal 0.15); louvre slats own material `mugar-louvre-slat` #4a3a2b (a shade darker); roof membrane texture scaled to ≈#8e8e8a;
+  rooftop blocks #a0a2a2 (slightly lighter than the membrane). Material names kept → 10 draw calls, ≈34.3k tris, GLB 1.27 MB.
+
+### Known deviations (accepted)
+- **Inferred facades:** S (Science Quad), W (Blackman service yard), the three courtyard faces and the short end faces have no
+  public imagery; they repeat the photographed strip system. The S entrance portal (BPDA 7.5 m sliver) is unverified.
+- **Sill height compromise:** strips start at 2.9 m everywhere (real grade falls to the north: ≈2.4 m above the sunken north end,
+  ≈3.6 m at the south end); the world is flat.
+- **No window AC units** (several strips carry them in the 2019 photos); plaque text unreadable, not reproduced.
+- Real panes have cream sash frames; modelled with the kit's bright atlas glass.

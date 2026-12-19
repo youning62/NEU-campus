@@ -27,7 +27,7 @@ Status legend: `brief` = brief written, `queued` = sent to main, `running`, `rev
 | 7 | `huntington-270-280` | building | `src/world/b/east/huntington-270-280.js` | w29650810 | BOS-IDM03-DZM1P-74XMW, BOS-V8FPV-7UK12-DFA55 | DONE | |
 | 8 | `the-lyra` | building | `src/world/b/east/the-lyra.js` | w1390810270, w181035326 | BOS-B2VAJ-0TN5C-PRK2A, BOS-QM5JA-P2R60-VVOG7 | DONE | |
 | 9 | `symphony-plaza-west` | building | `src/world/b/east/symphony-plaza-west.js` | w181035322 | BOS-JN1C8-ZUUQQ-OLSTM | DONE | |
-| 9b | `mass-ave-352-374` | building | `src/world/b/east/mass-ave-352-374.js` | w212126722, r15662655, r15662656, r15662657 | BOS-1M27T-N7S6M-O9031, BOS-JLYTM-D5FA1-TGB3U | brief | |
+| 9b | `mass-ave-352-374` | building | `src/world/b/east/mass-ave-352-374.js` | w212126722, r15662655, r15662656, r15662657 | BOS-1M27T-N7S6M-O9031, BOS-JLYTM-D5FA1-TGB3U | running | abf914b55c897f6df |
 | 9c | `midtown-hotel` | building | `src/world/b/east/midtown-hotel.js` | r2416083 | BOS-KF7XE-KNW0Z-117WB (shared) | brief | |
 | 10 | `symphony-plaza-east` | building | `src/world/b/east/symphony-plaza-east.js` | w29719420, w181036055 | BOS-KF7XE-KNW0Z-117WB, BOS-LSZY3-E642P-16VVO | DONE | |
 | 11 | `east-village` | building | `src/world/b/east/east-village.js` | w485216231, w694623408, w694623409, w694623410, w694623411 | BOS-CWR9H-W8FN1-BJQSM, BOS-WL0TT-K7KFZ-BQVWQ | DONE | research/buildings/east-village/compare-{stbotolph,entry,tower,aerial}.png |

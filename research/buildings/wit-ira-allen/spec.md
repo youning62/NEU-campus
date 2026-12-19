@@ -32,4 +32,38 @@ Mapillary images: CC-BY-SA 4.0, Mapillary contributors (ids in file names; see r
 
 ## Notes (hand-written)
 
-_TODO: architect/year/floors/materials, per-facade bay rhythm, windows, bands, entrances, signage, roof equipment, landscape._
+**Building.** Ira Allen School (Boston Public Schools, 1901; plaque "1851 · IRA · ALLEN · SCHOOL · 1901"), now
+Wentworth's Ira Allen Building / Center for Sciences and Biomedical Engineering. The old school's east wall is now inside
+a full-height atrium of the CSBE addition (Commons interior photo: exposed old brick, steel columns, stepped seating).
+
+**Massing (BPDA).** Old school 3 storeys (raised rusticated basement + 2 floors), cornice top 12.0 m. Parker front 35.0 m
+(local frame s south / e east from NW corner (-385.8, 383.03)); central pavilion projects 0.45 m between two rusticated
+piers. At both ends the block steps in 3.35 m: west-facing entrance recesses (N: 4.3 m, S: 4.85 m wide) with
+round-arched doorways, granite steps and two granite gate piers with ball finials. North and south faces ≈ 15–16 m.
+Addition: 12 m deep along the whole east side (east facade 27.4 m), roof 12.0–12.2 m; mechanical screen/penthouse
+to 15.9 m set 3.3 m in from the east facade with two open equipment wells. Glass entry pavilion at the SE corner
+(BPDA 67-69-71-73: 1.3 m proud of the south face, 5.1 m wide, 12.1 m).
+
+**Parker facade (Mapillary f4_*).** 18 bays: corner quoin 0.9 m, 5 bays, pier 1.2 m, 8 bays (pavilion), pier, 5 bays,
+corner quoin; bay pitch 1.71 m, windows 1.22 m wide. Heights: granite base 0–0.42; rusticated brick basement with
+banded courses (0.3 m), basement windows 0.5–1.85 (pairs in the pavilion, singles in the ends) under splayed brick jack
+arches; stone water table 3.12–3.38; 2nd-storey windows 3.48–6.0; top-storey 8.02–10.25; buff splayed stone lintels
+0.5 m with keystones, stone sills; spandrel panels 7.05–7.55 in the pavilion and the inscribed plaque (bays 3–6,
+6.95–7.6); architrave 10.85, frieze to 11.35, sheet-metal cornice with modillions to 12.0 (projection 0.78).
+Windows: dark bronze replacement frames, fixed upper light (~30 %) + lower sash.
+
+**North / south faces (f2_*, f3_*, f5_*).** Corner quoins at both ends; one window bay, a stair bay (rectangular
+landing window + round-arched top-storey window with keystone and imposts), one window bay. The south face ends at the
+glass pavilion. Parker-block returns (3.35 m) have one window bay each.
+
+**Colours (sampled, overcast shade → base colour).** Brick photo #664034 → albedo ≈ (150, 86, 68) + mortar (168, 160, 148)
+in a procedural 2 m running-bond texture; trim photo #958475 → (196, 184, 164); cornice light grey (206, 203, 194);
+granite (128, 124, 118); frames (48, 40, 36); glass sky-reflective (66, 80, 96).
+
+**Not verifiable from public imagery.** East facade of the addition (faces a private WIT service yard; modelled as brick
+with metal-framed ribbon windows per lab floor), the addition's north/south atrium ends (modelled as curtain wall framed
+by brick end piers), exact window counts on the north face behind trees.
+
+**Blender.** Source `assets/blender/fenway/wit-ira-allen.blend` (collection `ira-src`: per-facade objects in edge frames,
+Array modifiers for Parker window units, modillions, mullions, louvres; excluded from export) → merged object
+`wit-ira-allen` (9 materials) → `assets/glb/fenway/wit-ira-allen.glb`. Build script kept at `.agent/wit-ira-allen/build.py`.

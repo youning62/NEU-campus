@@ -1,0 +1,43 @@
+{
+ "osm": "w407833902",
+ "len": 7.52,
+ "height": 15.5,
+ "wall": {
+  "color": "#9a4a36",
+  "material": "brick"
+ },
+ "floor_heights": [
+  3.9,
+  3.4,
+  3.4,
+  3.4
+ ],
+ "bays": {
+  "count": 3,
+  "centres": [
+   1.4,
+   3.76,
+   6.1
+  ]
+ },
+ "window": {
+  "w": 1.0,
+  "sill": 0.7,
+  "head": 2.6,
+  "type": "punched",
+  "lintel": true
+ },
+ "entrances": [
+  {
+   "x": 1.4,
+   "w": 1.3,
+   "h": 2.6,
+   "type": "arch",
+   "steps": 1
+  }
+ ],
+ "cornice": {
+  "h": 0.6,
+  "depth": 0.4
+ }
+}

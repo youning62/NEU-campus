@@ -1,0 +1,101 @@
+{
+ "wall": {
+  "color": "#74493d",
+  "material": "brick",
+  "brick": {
+   "bond": "common (header every 6th course)"
+  }
+ },
+ "mortar": "#8c8278",
+ "trim": {
+  "color": "#b3ab9c",
+  "note": "granite sills"
+ },
+ "floor_heights_note": "raised basement + 4 storeys; window rows (sill, crown) m above grade",
+ "rows": {
+  "basement": [
+   0.45,
+   1.5
+  ],
+  "1": [
+   2.45,
+   5.28
+  ],
+  "2": [
+   6.18,
+   9.01
+  ],
+  "3": [
+   9.91,
+   12.74
+  ],
+  "4": [
+   13.64,
+   15.84
+  ]
+ },
+ "window": {
+  "type": "segmental arch",
+  "w": 1.55,
+  "rise": 0.2,
+  "recess": 0.17,
+  "frame": "#3b3532",
+  "glass": "#3f4d5a",
+  "sash": "double-hung, meeting rail at 44 %",
+  "arch_ring": "brick soldier course 0.22 m, projects 0.025",
+  "sill": "granite 0.12 m, projects 0.06, 0.1 m wider each side",
+  "ac_units": "#d8dad7, 0.66 x 0.42 x 0.52 m"
+ },
+ "basement_window": {
+  "w": 1.45,
+  "rise": 0.22,
+  "sill_h": 0.18,
+  "mullion": "centre"
+ },
+ "parapet": {
+  "top": 16.4,
+  "coping": {
+   "top": 16.5,
+   "material": "metal",
+   "color": "#6e7072",
+   "overhang": 0.04
+  }
+ },
+ "roof": {
+  "deck": 16.05,
+  "membrane": "#c9c9c5"
+ },
+ "facade": "east / service alley",
+ "a": [
+  -130.2,
+  259.7
+ ],
+ "b": [
+  -128.1,
+  222.6
+ ],
+ "length": 37.16,
+ "bays": {
+  "count": 14,
+  "groups": [
+   2,
+   6,
+   6
+  ],
+  "width": 2.52,
+  "first_centre": 1.6
+ },
+ "pilasters": {
+  "w": 0.75,
+  "depth": 0.3,
+  "top": 17.3,
+  "cap": "stone 0.12",
+  "centres_u": "between bays 2|3 and 8|9 from the SE corner"
+ },
+ "extras": [
+  "areaway ramp along u 1-14: concrete parapet wall 0.5 m at 3.35-3.6 m from the wall, steel railing"
+ ],
+ "sources": [
+  "commons:Meserve_Hall,_Northeastern_University.jpg (2008)"
+ ]
+}

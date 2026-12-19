@@ -22,14 +22,61 @@ OSM w29741410 Cullinane Hall  osm h=12.0 est=1
 | i | a | b | len m | az | refs |
 |---|---|---|---|---|---|
 | 0 | [211.6, -7.6] | [236.6, -22.5] | 29.1 | 149.2 |  |
-| 1 | [236.6, -22.5] | [216.2, -59.5] | 42.25 | 61.1 |  |
-| 2 | [216.2, -59.5] | [201.6, -51.6] | 16.6 | 331.6 |  |
-| 3 | [201.6, -51.6] | [217.0, -21.6] | 33.72 | 242.8 |  |
-| 4 | [217.0, -21.6] | [208.2, -16.4] | 10.22 | 329.4 | [f4_0_742586306424112.jpg](mapillary/f4_0_742586306424112.jpg) 2019-12-08 shot `201.33,1.7,-33.7,211.0,14.4` |
+| 1 | [236.6, -22.5] | [216.2, -59.5] | 42.25 | 61.1 | N end only: 520159972730081, 281275587037076 |
+| 2 | [216.2, -59.5] | [201.6, -51.6] | 16.6 | 331.6 | 144231977684341, 520159972730081, 281275587037076 (St Botolph St, 2019-12-08) |
+| 3 | [201.6, -51.6] | [217.0, -21.6] | 33.72 | 242.8 | oblique: 742586306424112; window count from Esri lean (ref only) |
+| 4 | [217.0, -21.6] | [208.2, -16.4] | 10.22 | 329.4 | f4_0_742586306424112 (2019-12-08, shot `201.33,1.7,-33.7,211.0,14.4`) |
 | 5 | [208.2, -16.4] | [211.6, -7.6] | 9.43 | 248.9 |  |
 
 Mapillary images: CC-BY-SA 4.0, Mapillary contributors (ids in file names; see research/ATTRIBUTION.md).
 
-## Notes (hand-written)
+## Notes (hand-written, 2026-12-19, cullinane-hall agent)
 
-_TODO: architect/year/floors/materials, per-facade bay rhythm, windows, bands, entrances, signage, roof equipment, landscape._
+Cullinane Hall, 288 St. Botolph Street. Free-standing two-storey red-brick block (early 20th c. light-industrial /
+garage type) on the S side of St. Botolph St, between Mugar (W, across the service drive) and the Gainsborough
+garage (E). No touching neighbours, so there are no joins to match. Raw references are kept in gitignored
+`mapillary/` (incl. `mapillary/extra/`), not committed.
+
+### Massing (BPDA BOS-QY8FY-OEYG7-6Z5PB, CyberCity LOD, roof 9.1-11.0 m, max 11.27 = rooftop unit)
+- Main block (OSM vertices A2,A3,A4 + E4 = (232.16,-30.56) on the E edge): parapet top **10.6 m**, roof membrane 9.95.
+- Front parapet raised to **11.1 m** along the whole St. Botolph face, returning 2.6 m along E and W faces (photo 520159972730081: the step is visible on the E face).
+- South block (29.1 x 9.3 m band along the S edge, split line through A4 parallel to the S edge; Esri roof shows a separate roof field with units): parapet **10.25 m**, roof 9.6.
+- Rooftop: packaged HVAC unit ~4.5x3x1.4 m at (217.6,-47) (Esri), unit 5x3.2 m to 11.27 m at (223.9,-16.5) (BPDA box + Esri), roof hatch, thin antenna mast with stays near the NE (photo 520159972730081).
+
+### Colours (sampled in shade from the Mapillary photos, corrected for windscreen haze)
+brick dark red-brown `#6b3d2f` (procedural running-bond texture, grey mortar `#8a8378`), limestone/cast stone `#b8a888`,
+window frames St. Botolph / W / wing: dark green-black `#2f3b33`, E-face sashes white `#d8d4c8`, coping & rails `#3a3c3d`,
+concrete plinth / stairs `#9d998e`, roof membrane `#c4c4bf`.
+
+### Facade 2: St. Botolph Street (N, 16.6 m, the principal facade)
+Measured from 520159972730081 and 144231977684341, scaled to the 11.1 m parapet:
+- 3 bays between 4 slightly projecting brick piers (corner piers 1.05 m, inner piers 0.85 m, bays 4.23 m, pier projection 0.12).
+- Limestone pier bases 0-1.45 m (projecting 0.16); in the bays a brick spandrel on a 0.3 m limestone base course.
+- Ground floor: 3-light dark-green windows, 3.3 x 1.7 m (sill 1.5, head 3.2), limestone sill. Above each bay is a limestone lintel 3.2-3.95 m with a cap moulding.
+  The middle bay holds the recessed entrance (2.8 m wide opening, recessed 1.0 m, dark double door + transom) instead of a window.
+  Above its lintel is a black "Cullinane Hall" plaque with the NEU logo (0.9 x 0.28 m, at y 4.1).
+- Upper floor: 3-light windows with segmental-arched heads, 3.1 m wide, sill 4.85 m (limestone sill), springing 6.8, glass crown 7.75 m.
+  Brick arch ring 0.45 m (3 rowlock courses) on limestone impost blocks.
+- Brick frieze, then a limestone cornice band 9.6-9.9 m (projecting 0.15). Brick parapet to 11.1 m, dark metal coping, limestone caps on the corner piers.
+- A gooseneck wall lamp sits on the E face near the corner (~4.3 m).
+
+### Facade 1: E (42.25 m, toward the garage alley)
+Plain brick with no piers. Visible N end: white double-hung sashes, 1.1 x 1.9 m. Upper floor flat-headed (sill 5.2), lower floor segmental rowlock arch (sill 1.7, head 3.6).
+**Assumed** rhythm of 12 bays at 3.4 m, starting 2.9 m from the N corner. No photo covers the rest of this face.
+
+### Facade 3: W (33.7 m, service drive, Mugar side)
+Plain brick. Dark sashes 1.0 m wide: upper floor round/segmental-arched (sill 5.0, crown 7.1), lower floor segmental (sill 1.7, head 3.6).
+10 bays at 3.0 m (count from the Esri lean; reference only). Window AC units are not modelled.
+
+### Facade 4: N face of the S wing (10.2 m)
+From 742586306424112 (frontal):
+- 4 windows per floor, 0.95 m wide, at s = 1.77, 3.41, 6.95, 8.64. Lower floor sill 1.85, segmental head 3.55; upper floor sill 5.1, head 6.9. Stone sills.
+- Door at s 4.65-5.65 with its sill at 1.3 m and a small lamp above it.
+- Concrete plinth with a landing (s 4.4-6.0, 1.2 m deep). 8 risers descend W along the wall to s≈8.3. Black pipe railings.
+
+### Facades 0 (S, 29.1 m) and 5 (wing W, 9.4 m)
+No street-level image (inner campus side, facing Hurtig). **Assumed**: plain brick, same window type as facade 4.
+Facade 0 has 8 bays at 3.4 m with a service door at grade; facade 5 has 2 bays.
+
+### Not verified
+E-face and S-face window counts, roof unit sizes, and the exact grade (the real site slopes down to the S, exposing the wing plinth; the game ground is flat).

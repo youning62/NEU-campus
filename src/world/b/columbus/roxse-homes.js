@@ -44,8 +44,25 @@ const WING = [
   [[[377.89, 417.26], [379.35, 415.22], [378.88, 414.89], [377.43, 416.93]], 3.5],
 ];
 
+// slab-local (x along NE from the SW end, y from the rear face towards Tremont) -> game x,z (same frame as the .blend)
+const SL = (x, y) => [263.6 + x * 0.8108 - y * 0.5853, 446.6 - x * 0.5853 - y * 0.8108];
+const SL_L = 111.74, SL_D = 18.12, SL_RECESS = 2.5, SL_WRAP = 8.0, SL_GROUND = 3.35;
+// ground storey: Tremont wall 2.5 m behind the pier line, recess wrapping the NE corner for 8 m
+const SLAB_GROUND = [SL(0, 0), SL(0, SL_D - SL_RECESS), SL(SL_L - SL_RECESS, SL_D - SL_RECESS), SL(SL_L - SL_RECESS, SL_D - SL_WRAP),
+  SL(SL_L, SL_D - SL_WRAP), SL(SL_L, 0)];
+
 export async function build(ctx) {
-  ctx.colliders.addPolygon(SLAB, 0, 26.5);
+  ctx.colliders.addPolygon(SLAB_GROUND, 0, SL_GROUND);
+  ctx.colliders.addPolygon(SLAB, SL_GROUND, 26.5);
+  // pilotis on the Tremont pier lines (0.5 x 0.5 m) + the NE corner column
+  const rot = (35.83 * Math.PI) / 180;
+  for (const side of [1, -1]) for (let k = 0; k < 6; k++) {
+    const s = 2.75 + 10 * k + 0.25, [x, z] = SL(SL_L / 2 + side * s, SL_D - 0.1);
+    ctx.colliders.addBox(x, z, 0.5, 0.5, rot, 0, SL_GROUND);
+  }
+  { const [x, z] = SL(SL_L - 0.25, SL_D - 0.25); ctx.colliders.addBox(x, z, 0.5, 0.5, rot, 0, SL_GROUND); }
+  // entrance core (glazing 1.2 m behind the pier line)
+  ctx.colliders.addPolygon([SL(SL_L / 2 - 2.75, SL_D - SL_RECESS), SL(SL_L / 2 - 2.75, SL_D - 1.2 + 0.3), SL(SL_L / 2 + 2.75, SL_D - 1.2 + 0.3), SL(SL_L / 2 + 2.75, SL_D - SL_RECESS)], 0, SL_GROUND);
   // freestanding entrance sign in front of the Tremont entrance (2 posts, panel 3 m wide)
   ctx.colliders.addBox(291.9, 401.4, 3.5, 0.3, (35.8 * Math.PI) / 180, 0, 3.0);
   for (const [poly, h] of WING) ctx.colliders.addPolygon(poly, 0, h);

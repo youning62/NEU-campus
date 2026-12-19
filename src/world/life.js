@@ -3,6 +3,7 @@
 import { buildTraffic } from './life/traffic.js';
 import { buildPeople } from './life/people.js';
 import { computeRoadLayouts } from './life/roadLayout.js';
+import { createCompactor } from './life/compact.js';
 
 export const replaces = [];
 const DEBUG_ROADS = false; // draws drivable road centerlines (magenta) for debugging lanes
@@ -20,6 +21,12 @@ export async function build(ctx) {
   } catch (e) { /* no location */ }
   traffic.warm(px, pz, 40);
   people.warm(px, pz);
+  // perf: pack visible instances to the front and draw only those (mesh.count). ?nopack disables it.
+  const inst = [];
+  for (const n of ['life-traffic', 'life-people']) ctx.scene.getObjectByName(n)?.traverse((o) => { if (o.isInstancedMesh) inst.push(o); });
+  let noPack = false; try { noPack = new URLSearchParams(location.search).has('nopack'); } catch (e) { /* no location */ }
+  const pack = noPack ? { begin() {}, end() {} } : createCompactor(ctx.THREE, inst);
+  pack.end();
 
   let night = 0;
   ctx.time.onChange((t) => { night = t.night; traffic.uniforms.uNight.value = t.night; });
@@ -28,6 +35,7 @@ export async function build(ctx) {
   let perfAcc = 0, perfN = 0;
   ctx.onUpdate((dt) => {
     const t0 = performance.now();
+    pack.begin();
     const p = ctx.player.pos;
     // teleport / fast jump: re-seed around the new position
     if (Math.hypot(p.x - lastX, p.z - lastZ) > 150) { traffic.warm(p.x, p.z, 8); people.warm(p.x, p.z); }
@@ -35,10 +43,11 @@ export async function build(ctx) {
     const d = Math.min(dt, 0.1);
     traffic.update(d, p.x, p.z, night);
     people.update(d, p.x, p.z);
+    pack.end();
     perfAcc += performance.now() - t0; perfN++;
     if (perfN === 120) { ctx.lifePerf = perfAcc / perfN; perfAcc = 0; perfN = 0; }
   });
-  ctx.life = { traffic, people };
+  ctx.life = { traffic, people, pack };
   if (DEBUG_ROADS) {
     const THREE = ctx.THREE; const pos = [];
     for (const r of ctx.data.roads) {

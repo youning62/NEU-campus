@@ -4,9 +4,11 @@
 //            1529475639240601, 2237406173819613
 //  - 'curb'  -250 < x <= -115 (storage-track section): low concrete curb only, ballast up to it.  refs 960681646921516,
 //            1148160517943398
-//  - 'verge' x <= -250 (Parker St .. Longwood): low curb, wide weedy grass/dirt verge (~1.9 m from the curb to the
-//            sleeper ends: reservation ~10 m curb to curb, ortho/Esri profile at x -390), black picket fence near the
+//  - 'verge' -760 < x <= -250 (Parker St .. Longwood approach): low curb, weedy grass/dirt verge from the curb (EDGE)
+//            to a ragged edge 1.45-1.8 m off the track centre (trimmed to the curb 2026-12-19), black picket fence near the
 //            track. refs 1619607619391454, 1648044580144384, 1671954577999830
+//  - 'parapet' x <= -760 (Longwood approach): ~1.05 m concrete parapet with a low black rail on top, continuous with
+//            the Longwood platform backs. refs 1810521006736308, 1681086527379167
 // Platforms carry their own back edge (stations.js) -> edge points inside a platform are skipped.
 import * as THREE from 'three';
 import { Path, resample, offsetPts, sweep, strip } from './common.js';
@@ -16,10 +18,12 @@ import { bayItems, runEnds, GUARD_H, PICKET_H } from './props.js';
 
 export const WALL_TOP = 0.62;
 const EDGE = 2.65;       // reservation edge offset from the track centre (matches the slab in track.js)
-export const EDGE_V = 3.15;     // verge zone: reservation widened to ~10 m curb to curb (ortho profile x -390)
+export const EDGE_V = EDGE;     // verge outer edge = the curb (lead 2026-12-19: no overlap onto the road asphalt)
+export const PARAPET_H = 1.05;  // Longwood parapet height (matches the platform backs in stations.js)
 const FENCE_V = 1.6;     // verge picket fence offset from the track centre (pano 1619607619391454: fence by the track)
 
 export function zoneAt(x) {
+  if (x <= -760) return 'parapet';
   if (x > -115) return 'wall';
   if (x > -250) return 'curb';
   return 'verge';
@@ -74,7 +78,7 @@ export function buildEdges(G, net) {
   const mains = net.surface.filter((r) => r.name === 'Green Line (E)' || r.service === 'siding').map((r) => new Path(r.p));
   const plats = G.stationPlatforms.map((p) => p.poly).filter(Boolean);
   const inPlat = (x, z) => plats.some((poly) => pointInPoly(x, z, poly));
-  const stats = { wall: 0, curb: 0, verge: 0 };
+  const stats = { wall: 0, curb: 0, verge: 0, parapet: 0 };
   for (const run of G.resRuns) {
     const RP = new Path(run);
     for (const side of [1, -1]) {
@@ -99,13 +103,18 @@ export function buildEdges(G, net) {
           const line = offsetPts(pts, side * (EDGE - 0.15));
           guardRail(G, line, () => WALL_TOP);
           ctx.colliders.addPolyline(offsetPts(pts, side * (EDGE - 0.1)), 0, 1.1);
+        } else if (sg.type === 'parapet') {
+          const H = PARAPET_H;
+          B.add('curb', sweep(pts, prof([[EDGE + 0.02, 0], [EDGE + 0.02, H], [EDGE - 0.28, H], [EDGE - 0.28, RT]], side)));
+          guardRail(G, offsetPts(pts, side * (EDGE - 0.13)), () => H, { h: 0.3 });
+          ctx.colliders.addPolyline(offsetPts(pts, side * (EDGE - 0.1)), 0, 1.4);
         } else if (sg.type === 'verge') {
           vergeStrip(G, pts, side);
         }
       }
     }
   }
-  console.log('[greenline-edges] wall ' + Math.round(stats.wall) + ' m, curb ' + Math.round(stats.curb) + ' m, verge ' + Math.round(stats.verge) + ' m');
+  console.log('[greenline-edges] wall ' + Math.round(stats.wall) + ' m, curb ' + Math.round(stats.curb) + ' m, verge ' + Math.round(stats.verge) + ' m, parapet ' + Math.round(stats.parapet) + ' m');
 }
 
 // deterministic value noise along a run (jagged, weedy inner edge and mounding of the verge)
@@ -141,8 +150,8 @@ function vergeStrip(G, pts, side) {
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.computeVertexNormals();
   B.add('verge', g);
-  // widened outer curb face (the slab's own face at 2.65 is hidden under the verge)
-  B.add('curb', sweep(pts, side > 0 ? [[EDGE_V, 0], [EDGE_V, RT + 0.01]] : [[-EDGE_V, RT + 0.01], [-EDGE_V, 0]]));
+  // outer curb face only when the verge is wider than the slab (otherwise the slab's own face at EDGE is the curb)
+  if (EDGE_V > EDGE + 0.01) B.add('curb', sweep(pts, side > 0 ? [[EDGE_V, 0], [EDGE_V, RT + 0.01]] : [[-EDGE_V, RT + 0.01], [-EDGE_V, 0]]));
   const line = offsetPts(pts, side * FENCE_V);
   picketFence(G, line, () => RT + 0.02, 1.2);
   ctx.colliders.addPolyline(line, 0, 1.4);

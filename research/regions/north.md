@@ -24,7 +24,7 @@ Dispatch: main lead spawns agents from briefs (one at a time per region); north 
 | 11 | `303-307-huntington` | building | 303–307 Huntington Ave | 亨廷顿大道303-307号 | w88160452 | BOS-0E3V2-DPLAX-2TIH0 | ACCEPTED (r1, 7 calls / 11.6k tris) |
 | 12 | `huntington-gainsborough-corner` | building | Huntington Ave / Gainsborough St corner block | 亨廷顿大道与盖恩斯伯勒街转角楼 | w244539337, w88160866, w244539327, w244539311, w244539333, w244539302, w244539334 | BOS-AJWK7-9H35Q-PV3CY | ACCEPTED (r1, 5 calls / 11.1k tris) |
 | 13 | `gainsborough-50-58` | building | 50–58 Gainsborough St | 盖恩斯伯勒街50-58号 | r15661298, r15661299, r15661300, r15661301 | BOS-4ETQ3-8982E-K95O3 | ACCEPTED (r1 Blender, 8 calls / 8.7k tris, 1.68 MB) |
-| 14 | `levine-hall` | building | Levine Hall and Saint Stephen Street Complex | 莱文楼及圣斯蒂芬街宿舍 | w29575663 | BOS-958PW-9E0B1-ED5Y7 | brief ready |
+| 14 | `levine-hall` | building | Levine Hall and Saint Stephen Street Complex | 莱文楼及圣斯蒂芬街宿舍 | w29575663 | BOS-958PW-9E0B1-ED5Y7 | running |
 | 15 | `st-stephen-97-115` | building | 97–115 St. Stephen St (NEU residence halls) | 圣斯蒂芬街97-115号宿舍 | w181031025, w181031027, w181031028, w181031029 | BOS-W3JZM-QIGPB-GXZ9Z | brief ready |
 | 16 | `st-stephen-87` | building | 87 St. Stephen St | 圣斯蒂芬街87号 | w29575923 | BOS-K01YZ-3SACP-F5PSP | brief ready |
 | 17 | `light-hall` | building | Light Hall | 莱特楼 | w29558523 | BOS-ZWGE6-1QPZL-XD19J | brief ready |
@@ -62,6 +62,7 @@ Dispatch: main lead spawns agents from briefs (one at a time per region); north 
 ## Review log
 - 327-huntington r2: ACCEPTED. Row standards appended to 319/313-315/309-311/303-307 briefs (cornice profile, gravel wells, shared-court ownership).
 - stetson-west r2: ACCEPTED.
+- 309–315 strip trim (1.4 m) ACCEPTED: both strips have first-time GLBs; all 21 sb parts moved −0.6 m; party-wall gap closed. Sidewalk 1.5–1.74 m (313-315) / 1.78–2.28 m (309-311): no further trim. Follow-ups DONE: 309-311 siteKeepOut stops at 1.4 m; sb build_blend.py reproduces the trimmed .blend (47 objects within 0.05 mm); the hosts have no build scripts. Poké tree is real (keep).
 - fenway-center r2 (12 calls, 27.3k tris, 328 KB): ACCEPTED. Iron fence on a granite curb + gate + planted beds (fc-planting); siteKeepOut stops the streetscape railing/trees/lamps. Follow-up: roads-markings pulls the St Stephen back-of-sidewalk to the fence line at the SE narthex front, then fenway-center adds the SE fence + beds (one se-front shot).
 - 2026-12-19 ruling: trim the 309–315 shop strips from EXT 2.0 to 1.4 m (ortho shows ~2.2 m sidewalk + ~1.3 m strip; roads-markings curb at 4.2 m). Supersedes the EXT 2.0 ruling. Blender edit in 313-315, 309-311 and sb-303-315 (signs back 0.6 m); JS colliders updated; re-shoot f0/f1/poke.
 - fenway-center r1 (Blender from scratch; 11 calls, 21.3k tris, 267 KB): FIX. Architecture good (cross massing, clerestory, transept, narthex). Fixes: iron picket fence + gates on both street sides (Blender + JS collider; check the streetscape ststephen run first), planted beds instead of lawn; re-pose compare-se-front (unusable) and compare-narthex (too close).

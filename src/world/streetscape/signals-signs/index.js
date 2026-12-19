@@ -179,7 +179,7 @@ export async function build(ctx, S) {
       for (let l = q.right - 1; l > q.left; l -= 0.5) { const [x, z] = W(Rc, l); if (geo.railClear(x, z) < 4.2) { effLeft = l + 0.5; break; } }
       const verified = VERIFIED_MEDIAN.some((v) => v.j.test(label) && v.road === q.r.name && Math.abs(((comp - v.comp + 540) % 360) - 180) < 30);
       let best = null, side = -1, src = 'far-right mast arm';
-      const pick = (cond, sd, s2) => { let bb = null; for (const p of poles) { const { a, l } = loc(p); if (cond(a, l) && (!bb || Math.abs(a) > Math.abs(bb.a))) bb = { p, a, l }; } if (bb) { best = bb; side = sd; src = s2; } };
+      const pick = (cond, sd, s2) => { let bb = null; for (const p of poles) { if (p.arms.length >= 2) continue; const { a, l } = loc(p); if (cond(a, l) && (!bb || Math.abs(a) > Math.abs(bb.a))) bb = { p, a, l }; } if (bb) { best = bb; side = sd; src = s2; } };
       let median = null;
       if (verified) { // verified road-signal pole on the reservation curb wall (never on the tracks)
         for (const fa of [1.0, 1.25, 0.8, 1.5]) for (let k = 0; k < 4 && !median; k += 0.4) {
@@ -191,19 +191,19 @@ export async function build(ctx, S) {
       if (!best) { // synthetic far-right pole
         for (const k of [0.9, 1.3, 1.8, 2.6, 3.6]) for (const fa of [1.6, 1.3, 1.0]) {
           const [x, z] = W(Rc * fa, q.right + k);
-          if (!best && valid(x, z, 0.5)) { const p = addPole(x, z); best = { p, ...loc(p) }; src = 'far-right mast arm (corner from curb)'; }
+          if (!best && valid(x, z, 0.5) && !poles.some((p) => Math.hypot(p.x - x, p.z - z) < 6.5 && p.arms.length >= 2)) { const p = addPole(x, z); best = { p, ...loc(p) }; src = 'far-right mast arm (corner from curb)'; }
         }
       }
       if (!best) pick((a, l) => a > 1 && a < aMax && l < effLeft + 0.8 && l > effLeft - 9, 1, 'far-left mast arm');
       if (!best) { // median / traffic-island pole on the far side
         for (const fa of [1.0, 1.3, 0.7, 1.6]) for (let k = 0.6; k < 3.2 && !best; k += 0.4) {
           const [x, z] = W(Rc * fa, effLeft - k);
-          if (valid(x, z, 0.4)) { const p = addPole(x, z); best = { p, ...loc(p) }; side = 1; src = 'median/island mast arm'; }
+          if (valid(x, z, 0.4) && !poles.some((p) => Math.hypot(p.x - x, p.z - z) < 6.5 && p.arms.length >= 2)) { const p = addPole(x, z); best = { p, ...loc(p) }; side = 1; src = 'median/island mast arm'; }
         }
       }
       if (!best) pick((a, l) => a <= 1 && a > -16 && l > q.right - 0.8 && l < q.right + 9, -1, 'near-corner mast arm');
       if (!best) { // last resort: nearest corner pole of this junction, arm reaching over the approach lanes
-        let bb = null; for (const p of poles) { const { a, l } = loc(p); const d = Math.hypot(a - Rc, l - q.right); if (a > -16 && a < aMax && Math.abs(l - (q.right + effLeft) / 2) < 24 && (!bb || d < bb.d)) bb = { p, a, l, d }; }
+        let bb = null; for (const p of poles) { if (p.arms.length >= 2) continue; const { a, l } = loc(p); const d = Math.hypot(a - Rc, l - q.right); if (a > -16 && a < aMax && Math.abs(l - (q.right + effLeft) / 2) < 24 && (!bb || d < bb.d)) bb = { p, a, l, d }; }
         if (bb) { best = bb; side = bb.l >= q.right - 0.8 ? -1 : 1; src = 'corner mast arm (nearest corner)'; }
       }
       if (!best) { // near-side post-mounted head on a new pole at the stop line

@@ -45,6 +45,17 @@ const E37 = { o: [-563.7, 277.2], t: [-0.8755, 0.4832], n: [-0.4832, -0.8755] };
 const e37 = (u0, u1, d0, d1) => [[u0, d0], [u1, d0], [u1, d1], [u0, d1]].map(([u, d]) => [E37.o[0] + E37.t[0] * u + E37.n[0] * d, E37.o[1] + E37.t[1] * u + E37.n[1] * d]);
 const DRIVE_CUTS = [e37(0.15, 14.35, -0.3, 9)];
 const CONC_POLYS = [e37(-14, 30, -0.5, 9)];
+// Front yards: the public sidewalk stops at the yard fence; behind it a soil / planting surface (plan.yard).
+// 'along': fence = first facade hit outward from the curb minus `yard` (same rule as streetscape/fences-railings
+// runs.js ststephen-n / -s, so paving and fence agree); gaps = stoop walks (paved, gapW wide).
+const YARDS = [
+  { road: 'Saint Stephen Street', a: [-4, -153], b: [236, -342], side: 'N', yard: 1.9, gapW: 1.7,
+    gaps: [[-16, -155], [17, -173], [25, -177.5], [46, -187], [78, -205], [162, -275], [180.5, -295.5], [185, -300.5]], skip: /Fenway Center/ },
+  { road: 'Saint Stephen Street', a: [96, -222], b: [222, -322], side: 'S', yard: 1.7, gapW: 1.7, gaps: [] },
+];
+// Fenway Center SE narthex front (north lead; ortho strip-fc): planted bed + iron fence 2.0 m in front of the OSM
+// narthex wall (134.1,-239)-(127.4,-231.6), joined to the NE fence start (132.92,-240.08) (fenway-center spec r2)
+const YARD_POLYS = [[[132.92, -240.08], [135.58, -237.66], [128.88, -230.26], [127.4, -231.6], [134.1, -239]]];
 const profAt = (prof, x) => {
   if (x <= prof[0][0]) return prof[0][1];
   for (let k = 1; k < prof.length; k++) if (x <= prof[k][0]) { const [x0, a] = prof[k - 1], [x1, b] = prof[k]; return a + (b - a) * (x - x0) / (x1 - x0); }
@@ -74,7 +85,7 @@ export function varOffsetLine(pts, off) {
   return pts.map((p, i) => [p[0] + ns[i][0] * off[i] * ns[i][2], p[1] + ns[i][1] * off[i] * ns[i][2]]);
 }
 
-export function planGround(data, { log = () => {} } = {}) {
+export function planGround(data, { log = () => {}, buildings = null } = {}) {
   const T0 = Date.now();
   // ---------------------------------------------------------------- roads
   const roads = [];
@@ -274,7 +285,7 @@ export function planGround(data, { log = () => {} } = {}) {
 
   const out0 = {};
   // ---------------------------------------------------------------- other inputs
-  const items = { conc: [], sidewalkFoot: [], islands: [], paths: [], plazas: [], plazaArea: [], water: [], grass: [], wetland: [], parking: [], pitch: [], track: [], playground: [], sand: [], dirt: [], rail: [] };
+  const items = { yard: [], conc: [], sidewalkFoot: [], islands: [], paths: [], plazas: [], plazaArea: [], water: [], grass: [], wetland: [], parking: [], pitch: [], track: [], playground: [], sand: [], dirt: [], rail: [] };
   const add = (kind, paths, extra = {}) => { if (paths.length) items[kind].push({ paths, bb: pathsBBox(paths), ...extra }); };
   for (const r of data.roads) {
     if (r.tunnel || r.p.length < 2) continue;
@@ -322,6 +333,69 @@ export function planGround(data, { log = () => {} } = {}) {
   }
 
   for (const poly of CONC_POLYS) add('conc', [P0(poly)]);
+  // front yards
+  {
+    const blds = (buildings || data.buildings.filter((b) => !b.far)).map((b) => ({ b, bb: { minX: Math.min(...b.p.map((q) => q[0])), maxX: Math.max(...b.p.map((q) => q[0])), minZ: Math.min(...b.p.map((q) => q[1])), maxZ: Math.max(...b.p.map((q) => q[1])) } }));
+    const facadeHit = (x, z, dx, dz, maxT) => {
+      let best = null;
+      const ex0 = Math.min(x, x + dx * maxT), ex1 = Math.max(x, x + dx * maxT), ez0 = Math.min(z, z + dz * maxT), ez1 = Math.max(z, z + dz * maxT);
+      for (const { b, bb } of blds) {
+        if (bb.maxX < ex0 || bb.minX > ex1 || bb.maxZ < ez0 || bb.minZ > ez1) continue;
+        const p = b.p;
+        for (let i = 0; i < p.length; i++) {
+          const a = p[i], c = p[(i + 1) % p.length], ex = c[0] - a[0], ez = c[1] - a[1];
+          const den = dx * ez - dz * ex; if (Math.abs(den) < 1e-9) continue;
+          const t = ((a[0] - x) * ez - (a[1] - z) * ex) / den, u = ((a[0] - x) * dz - (a[1] - z) * dx) / den;
+          if (t > 0 && t < maxT && u >= 0 && u <= 1 && (best == null || t < best.t)) best = { t, b };
+        }
+      }
+      return best;
+    };
+    const COMPASS = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] };
+    for (const Yd of YARDS) {
+      const sv = COMPASS[Yd.side];
+      const [ax, az] = Yd.a, [bx, bz] = Yd.b, abx = bx - ax, abz = bz - az, L2 = abx * abx + abz * abz;
+      const quads = [];
+      for (const rd of roads) {
+        if (rd.name !== Yd.road) continue;
+        let prev = null;
+        for (let k = 1; k < rd.pts.length; k++) {
+          const p0 = rd.pts[k - 1], p1 = rd.pts[k], L = dist2(p0, p1); if (L < 0.01) continue;
+          const ux = (p1[0] - p0[0]) / L, uz = (p1[1] - p0[1]) / L;
+          for (const sd of [1, -1]) { // right / left curb
+            const ox = -uz * sd, oz = ux * sd;
+            if (ox * sv[0] + oz * sv[1] < 0.25) continue;
+            const off = sd > 0 ? rd.right : rd.left;
+            prev = null;
+            for (let sAl = 0; sAl <= L; sAl += 1) {
+              const cx = p0[0] + ux * sAl + ox * off, cz = p0[1] + uz * sAl + oz * off;
+              const t = ((cx - ax) * abx + (cz - az) * abz) / L2;
+              const perp = Math.abs((cx - ax) * abz - (cz - az) * abx) / Math.sqrt(L2);
+              const h = t >= -0.01 && t <= 1.01 && perp < 30 ? facadeHit(cx, cz, ox, oz, 18) : null;
+              if (!h || h.t > 10 || (Yd.skip && Yd.skip.test(h.b.name || ''))) { prev = null; continue; }
+              const d = Math.max(0.6, h.t - Yd.yard);
+              const cur = { f: [cx + ox * d, cz + oz * d], w: [cx + ox * (h.t + 0.4), cz + oz * (h.t + 0.4)], t: h.t };
+              if (prev && Math.abs(prev.t - cur.t) < 1.2) quads.push([prev.f, cur.f, cur.w, prev.w]);
+              prev = cur;
+            }
+          }
+        }
+      }
+      if (!quads.length) continue;
+      let yp = union(quads.map((q) => orient(toPath(q), true)));
+      // stoop walks stay paved
+      const cuts = [];
+      for (const g of Yd.gaps || []) {
+        const ux = abx / Math.sqrt(L2), uz = abz / Math.sqrt(L2);
+        const ox = -uz * Math.sign(-uz * sv[0] + ux * sv[1] || 1), oz = ux * Math.sign(-uz * sv[0] + ux * sv[1] || 1);
+        const hw = (Yd.gapW || 1.7) / 2;
+        cuts.push(orient(toPath([[g[0] - ux * hw - ox * 6, g[1] - uz * hw - oz * 6], [g[0] + ux * hw - ox * 6, g[1] + uz * hw - oz * 6], [g[0] + ux * hw + ox * 6, g[1] + uz * hw + oz * 6], [g[0] - ux * hw + ox * 6, g[1] - uz * hw + oz * 6]]), true));
+      }
+      if (cuts.length) yp = diff(yp, cuts);
+      if (yp.length) add('yard', yp);
+    }
+    for (const poly of YARD_POLYS) add('yard', [P0(poly)]);
+  }
   for (const poly of DRIVE_CUTS) { const ps = [P0(poly)]; roadPolys.push({ paths: ps, bb: pathsBBox(ps), i: -1 }); }
 
   // index everything
@@ -418,7 +492,7 @@ export function planGround(data, { log = () => {} } = {}) {
   }
   const TS = 160;
   const out = { road: [], sidewalk: [], plaza: [], path: [], water: [], grass: [], wetland: [], parking: [], pitch: [], track: [], playground: [], sand: [], dirt: [], rail: [],
-    sidewalkConc: [], raisedRings: [], lowRings: [], white: [], yellow: [], pitchLines: [], tileEdges: [] };
+    sidewalkConc: [], yard: [], raisedRings: [], lowRings: [], white: [], yellow: [], pitchLines: [], tileEdges: [] };
   const gather = (k, x0, z0, x1, z1) => {
     const res = [];
     for (const it of grids[k].query(x0, z0, x1, z1)) {
@@ -434,7 +508,7 @@ export function planGround(data, { log = () => {} } = {}) {
       const rect = [rectPath(tx, tz, tx + TS, tz + TS)];
       const roadsIn = g('roads');
       const U = {};
-      for (const k of ['conc', 'sidewalks', 'wide', 'sidewalkFoot', 'islands', 'plazas', 'plazaArea', 'paths', 'water', 'grass', 'wetland', 'parking', 'pitch', 'track', 'playground', 'sand', 'dirt', 'rail']) {
+      for (const k of ['yard', 'conc', 'sidewalks', 'wide', 'sidewalkFoot', 'islands', 'plazas', 'plazaArea', 'paths', 'water', 'grass', 'wetland', 'parking', 'pitch', 'track', 'playground', 'sand', 'dirt', 'rail']) {
         const src = g(k);
         U[k] = src.length ? inter(src, rect) : [];
       }
@@ -453,13 +527,20 @@ export function planGround(data, { log = () => {} } = {}) {
         SB = SB.concat(diff(U.wide, blockers));
       }
       const Sr = opEx('diff', SB, R);
-      let S;
+      let S, Syard = [];
+      let Sw = Sr;
+      if (U.yard.length) { // front yards replace the sidewalk paving behind the fence line
+        const Yr = opEx('inter', Sr.paths, U.yard);
+        Syard = emit('yard', Yr);
+        Sw = opEx('diff', Sr.paths, U.yard);
+      }
       if (U.conc.length) {
-        S = Sr.paths;
+        S = Sw.paths;
         const Sc = opEx('inter', S, U.conc), Sb = opEx('diff', S, U.conc);
         for (const e of Sb.ex) out.sidewalk.push(e);
         for (const e of Sc.ex) out.sidewalkConc.push(e);
-      } else S = emit('sidewalk', Sr);
+      } else S = emit('sidewalk', Sw);
+      S = S.concat(Syard);
       for (const e of Sr.ex) out.raisedRings.push({ rings: [e.outer, ...e.holes], tile });
       const P = emit('plaza', opEx('diff', U.plazas, [...R, ...S]));
       const F = emit('path', opEx('diff', U.paths, [...R, ...S, ...P]));

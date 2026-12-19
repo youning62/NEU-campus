@@ -1,0 +1,100 @@
+{
+ "wall": {
+  "color": "#74493d",
+  "material": "brick",
+  "brick": {
+   "bond": "common (header every 6th course)"
+  }
+ },
+ "mortar": "#8c8278",
+ "trim": {
+  "color": "#b3ab9c",
+  "note": "granite sills"
+ },
+ "floor_heights_note": "raised basement + 4 storeys; window rows (sill, crown) m above grade",
+ "rows": {
+  "basement": [
+   0.45,
+   1.5
+  ],
+  "1": [
+   2.45,
+   5.28
+  ],
+  "2": [
+   6.18,
+   9.01
+  ],
+  "3": [
+   9.91,
+   12.74
+  ],
+  "4": [
+   13.64,
+   15.84
+  ]
+ },
+ "window": {
+  "type": "segmental arch",
+  "w": 1.55,
+  "rise": 0.2,
+  "recess": 0.17,
+  "frame": "#3b3532",
+  "glass": "#3f4d5a",
+  "sash": "double-hung, meeting rail at 44 %",
+  "arch_ring": "brick soldier course 0.22 m, projects 0.025",
+  "sill": "granite 0.12 m, projects 0.06, 0.1 m wider each side",
+  "ac_units": "#d8dad7, 0.66 x 0.42 x 0.52 m"
+ },
+ "basement_window": {
+  "w": 1.45,
+  "rise": 0.22,
+  "sill_h": 0.18,
+  "mullion": "centre"
+ },
+ "parapet": {
+  "top": 16.4,
+  "coping": {
+   "top": 16.5,
+   "material": "metal",
+   "color": "#6e7072",
+   "overhang": 0.04
+  }
+ },
+ "roof": {
+  "deck": 16.05,
+  "membrane": "#c9c9c5"
+ },
+ "facade": "west / Leon St",
+ "a": [
+  -143.6,
+  221.4
+ ],
+ "b": [
+  -145.7,
+  258.8
+ ],
+ "length": 37.46,
+ "bays": {
+  "count": 14,
+  "width": 2.52,
+  "first_centre": 2.45,
+  "south_margin": 2.25
+ },
+ "entrances": [
+  {
+   "x": 0.95,
+   "w": 1.1,
+   "h": 2.45,
+   "type": "door",
+   "note": "glazed door + transom at grade at the Holmes Hall end, stone lintel, wall lantern"
+  }
+ ],
+ "sources": [
+  "mapillary:851037878104062",
+  "mapillary:1407864606213979",
+  "mapillary:601280170832561",
+  "mapillary:2540190233139770",
+  "commons:Leon_Street_in_Boston,_March_2020.jpg"
+ ]
+}

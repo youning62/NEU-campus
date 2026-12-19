@@ -39,7 +39,7 @@ Status legend: `brief` = brief written, `queued` = sent to main, `running`, `rev
 | columbus-cunard-rowhouses | building module | NEU rowhouse dorms Columbus 764–778, Cunard 31–41, 10 Coventry (11 ids) | accepted r1 (6 calls, 44.6k tris) |
 | tremont-985-995 | building module | Tremont 985–999 + Columbus 748–752 | brief |
 | st-cyprians-church | building module | St. Cyprian's Church, Empire Insurance 1065 Tremont, 22/24 St Cyprians Pl | accepted r1 (12 calls, 56k tris) |
-| roxse-homes | building module | Roxse Homes w29626021 + w29558322 | brief |
+| roxse-homes | building module | Roxse Homes w29626021 + w29558322 | fix r1 (recessed dark ground, top strip ribbon, NE end-wall windows) |
 | tremont-west-1013-1055 | shop block (+fronts) — **done** (5 calls, 28.3k tris; new shops fafa hookah, Tandoori Tales, Ink Source, Bloom Theory; Elegance/iWorld/Streets closed) | 8 POIs (Sun rise Chinese, Ali's Roti, Elegance Salon, Bangkok Pinto, T&J Nails, iWorld, Streets Boutique, Peña's Market); 13 building ids | brief |
 | tremont-971-981 | shop block (+fronts) | Papa John's, Quick Pick, Subway; r15643910–15 | brief |
 | tremont-east-980-1012 | shop block (+fronts) | Ba Kala'O Kitchenette; 7 building ids | brief |
@@ -97,3 +97,4 @@ capacity allows.
 - 2026-12-18: st-cyprians-church r1 ACCEPTED (Blender GLB, 12 calls, 56k tris). No tower confirmed (4-side Mapillary + BPDA 12.1 m). Neighbours (Empire, 22/24, hall, w1157241769) OK.
 - 2026-12-18: davenport-a r2 ACCEPTED (Blender). Floor count confirmed 5 upper + ground (my '6 upper?' was wrong). Brightness to be judged on post-neuMapSRGB re-shoot only if visibly off.
 - 2026-12-18: columbus-716 r2 ACCEPTED (Blender, 10 calls, 35.3k tris). Optional polish: taller/darker Benton base stone.
+- 2026-12-19: roxse-homes r1 → fix: ground storey must read recessed/dark behind piers; top-floor strip windows as continuous dark ribbon under deep fascia; NE end wall needs its window column + salmon panels (blank now). Wing OK. Re-shoot f2, f1.

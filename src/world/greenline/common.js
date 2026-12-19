@@ -188,6 +188,7 @@ export class Batch {
   /** remap: {key: [targetKey, hexColour]} -> plain-colour keys are vertex-coloured into one shared material (fewer draws) */
   add(key, g) {
     if (!g) return;
+    if (Batch.src) { const n = g.index ? g.index.count / 3 : g.attributes.position.count / 3; Batch.src[key] = (Batch.src[key] || 0) + n; }
     const rm = this.remap && this.remap[key];
     if (rm) { if (rm[1] != null) g = colored(g, rm[1]); key = rm[0]; }
     let a = this.groups.get(key); if (!a) this.groups.set(key, (a = [])); a.push(g); }

@@ -62,3 +62,14 @@ Ground floor + 4 upper floors. Modelled in Blender: `assets/blender/fenway/wit-c
 
 **Unverified:** exact window positions on south/north (pattern seeded, density matched); SW sail shape (only one drone view);
 roof equipment layout inside the screen.
+
+**Round 2 (fenway lead fixes):**
+- Upper walls now sit on the BPDA polygon: W u=0, S v=0, E u=49.25 (BPDA 49.23-49.29), N v=36.36 (BPDA 36.32-36.40),
+  north bump u 16.9-32.2 to v 38.33 (BPDA). The ground floor still follows OSM, so the larger look in the street compares
+  comes from Mapillary GPS/pose error.
+- West face: grey-green glass `glassWest` #5a6e7c, dense silver fins at ~0.75 m (Array), silver frame/mullions `ceisSilver` #a8adb0.
+- East blades: grey-green glass panels framed by light silver stiles and rails (the dark `ceisFin` material is gone).
+- Ground-floor storefront: transparent `glassStore` (alpha 0.38, glTF BLEND), with dark interior back planes 2.4 m inside
+  plus an interior floor and ceiling.
+- Roof screen: light silver perforated metal (#9aa0a3 average), extent u 5-36 / v 13-35.5 (BPDA 23.4-25 m level, widened to
+  match the drone photo). Solar panels only on the south band (v 1.6-11.9), clear of the screen; the west-strip solar rows are removed.

@@ -6,6 +6,7 @@
 // Meshes (one per material): white, yellow, colour paint (red/green, vertex colours), ramps+tactile (vertex colours).
 import * as THREE from 'three';
 import { planMarkings } from './plan2d.js';
+import { splitTris } from '../geom2d.js';
 
 export const disablesLegacy = ['white', 'yellow'];
 
@@ -38,6 +39,16 @@ class Buf {
       this.pos.push(Q[i][0], y, Q[i][1]); this.uv.push(U[i][0], U[i][1]);
       if (this.col) this.col.push(c[0], c[1], c[2]);
     }
+  }
+  /** one mesh per ~250 m tile (frustum culling; research/perf/audit.md item C) */
+  meshes(mat, name) {
+    if (!this.pos.length) return [];
+    const arrs = { position: this.pos, uv: this.uv }, sz = { position: 3, uv: 2 };
+    if (this.col) { arrs.color = this.col; sz.color = 3; }
+    return splitTris(arrs, sz).map((t) => {
+      const b = new Buf(!!this.col); b.pos = t.position; b.uv = t.uv; if (this.col) b.col = t.color;
+      return b.mesh(mat, name);
+    });
   }
   mesh(mat, name) {
     if (!this.pos.length) return null;
@@ -108,10 +119,10 @@ export async function build(ctx, plan, M, Y) {
   void RED_X;
   const paintMat = off(new THREE.MeshStandardMaterial({ map: M.white.map, vertexColors: true, roughness: 0.75 }), -3);
   const rampMat = off(new THREE.MeshStandardMaterial({ map: rampTexture(), vertexColors: true, roughness: 0.85 }), -3);
-  const meshes = [white.mesh(M.white, 'ground-mk-white'), yellow.mesh(M.yellow, 'ground-mk-yellow'),
-    paint.mesh(paintMat, 'ground-mk-paint'), ramps.mesh(rampMat, 'ground-mk-ramps')].filter(Boolean);
+  const meshes = [...white.meshes(M.white, 'ground-mk-white'), ...yellow.meshes(M.yellow, 'ground-mk-yellow'),
+    ...paint.meshes(paintMat, 'ground-mk-paint'), ...ramps.meshes(rampMat, 'ground-mk-ramps')].filter(Boolean);
   let tris = 0;
-  for (const m of meshes) { scene.add(m); tris += m.geometry.attributes.position.count / 3; }
+  for (const m of meshes) { scene.add(m); tris += m.geometry.attributes.position.count / 3; if (ctx.groundFar) ctx.groundFar.push({ m, r: 450 }); }
   M.white.polygonOffsetFactor = -5; M.white.polygonOffsetUnits = -10;
   M.yellow.polygonOffsetFactor = -5; M.yellow.polygonOffsetUnits = -10;
   console.log(`[module ground/markings] ${mk.stats.crossings} crosswalks, ${mk.pads.length / 2 | 0} ramps, ${meshes.length} meshes, ${Math.round(tris / 1000)}k tris, ${(performance.now() - t0).toFixed(0)} ms`);

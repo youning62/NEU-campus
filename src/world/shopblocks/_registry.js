@@ -7,7 +7,8 @@ import * as m4 from './sb-huntington-317-331.js';
 import * as m5 from './symphony-plaza-east-shops.js';
 import * as m6 from './symphony-plaza-west-shops.js';
 import * as m7 from './tremont-971-981.js';
-import * as m8 from './tremont-west-1013-1055.js';
+import * as m8 from './tremont-east-980-1012.js';
+import * as m9 from './tremont-west-1013-1055.js';
 export const ENTRIES = [
   { name: 'huntington-263-289-north', path: 'shopblocks/huntington-263-289-north.js', mod: m0 },
   { name: 'marino-huntington-shops', path: 'shopblocks/marino-huntington-shops.js', mod: m1 },
@@ -17,5 +18,6 @@ export const ENTRIES = [
   { name: 'symphony-plaza-east-shops', path: 'shopblocks/symphony-plaza-east-shops.js', mod: m5 },
   { name: 'symphony-plaza-west-shops', path: 'shopblocks/symphony-plaza-west-shops.js', mod: m6 },
   { name: 'tremont-971-981', path: 'shopblocks/tremont-971-981.js', mod: m7 },
-  { name: 'tremont-west-1013-1055', path: 'shopblocks/tremont-west-1013-1055.js', mod: m8 },
+  { name: 'tremont-east-980-1012', path: 'shopblocks/tremont-east-980-1012.js', mod: m8 },
+  { name: 'tremont-west-1013-1055', path: 'shopblocks/tremont-west-1013-1055.js', mod: m9 },
 ];

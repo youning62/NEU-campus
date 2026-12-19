@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { planGround } from './ground/plan.js';
 import * as TX from './ground/textures.js';
+import { splitTris } from './ground/geom2d.js';
 import * as GMark from './ground/markings/index.js';
 import * as GGreen from './ground/greenery.js';
 
@@ -46,6 +47,18 @@ class GeoBuf {
     pos.push(...a, ...b, ...c, ...a, ...c, ...d);
     uv.push(...uvs[0], ...uvs[1], ...uvs[2], ...uvs[0], ...uvs[2], ...uvs[3]);
     for (let k = 0; k < 6; k++) nrm.push(...n);
+  }
+  /** one geometry per ~250 m tile */
+  tiledGeometries() {
+    if (!this.pos.length) return [];
+    return splitTris({ position: this.pos, uv: this.uv, normal: this.nrm }, { position: 3, uv: 2, normal: 3 }).map((t) => {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(t.position, 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(t.normal, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(t.uv, 2));
+      g.computeBoundingSphere();
+      return g;
+    });
   }
   geometry() {
     if (!this.pos.length) return null;
@@ -121,7 +134,7 @@ function macroize(mat, macroTex, period, amt, antiTile) {
 export async function build(ctx) {
   const scene = ctx.scene;
   const t0 = performance.now();
-  const plan = planGround(GGreen.patchData(ctx.data));
+  const plan = planGround(GGreen.patchData(ctx.data), { buildings: ctx.footprints ? ctx.footprints.list : null });
   const t1 = performance.now();
 
   // ---------------------------------------------------------------- materials
@@ -154,6 +167,7 @@ export async function build(ctx) {
     plaza: std({ map: plazaT.map, bumpMap: plazaT.bump, bumpScale: 0.6, color: 0xffffff }),
     pitch: std({ map: TX.turfTexture(), color: 0xffffff, roughness: 0.9 }),
     track: std({ map: TX.speckleTexture([166, 74, 56], 0.25, 141, 3, 32), color: 0xffffff }),
+    yard: std({ map: TX.speckleTexture([82, 70, 52], 0.45, 161, 4, 32), color: 0xffffff }), // front-yard soil / beds
     playground: std({ map: TX.speckleTexture([104, 84, 70], 0.4, 151, 2, 32), color: 0xffffff }),
     sand: std({ map: TX.speckleTexture([214, 196, 156], 0.2, 161, 3, 32), color: 0xffffff }),
     dirt: std({ map: TX.speckleTexture([132, 114, 88], 0.3, 171, 4), color: 0xffffff }),
@@ -210,6 +224,7 @@ export async function build(ctx) {
   layer('path', plan.path, Y.path, M.path);
   layer('plaza', plan.plaza, Y.path, M.plaza);
   layer('sidewalk', plan.sidewalk, Y.sidewalk, M.sidewalk);
+  layer('yard', plan.yard || [], Y.sidewalk, M.yard);
   // rebuilt streets with light concrete sidewalks (Forsyth St, Columbus Ave by ISEC/EXP): see plan.js CONC
   layer('sidewalk-conc', plan.sidewalkConc || [], Y.sidewalk, M.sidewalkConc);
   // markings: road paint + parking stalls at mark height, pitch lines just above turf
@@ -222,14 +237,26 @@ export async function build(ctx) {
   }
   if (!legacyOff.includes('yellow')) layer('yellow', plan.yellow, Y.mark, M.yellow);
 
+  // distance hiding of the tiled small-detail meshes (curbs, decals, markings): a tile is hidden when its bounding
+  // sphere is farther than r from the camera (perf audit item C). Markings push their tiles via ctx.groundFar.
+  const far = (ctx.groundFar = []);
+  const FAR_CURB = 450, FAR_DECAL = 300;
+  {
+    let acc = 1;
+    const cull = () => {
+      const c = ctx.camera && ctx.camera.position; if (!c) return;
+      for (const { m, r } of far) { const bs = m.geometry.boundingSphere; m.visible = Math.hypot(bs.center.x - c.x, bs.center.z - c.z) - bs.radius < r; }
+    };
+    if (ctx.onUpdate) ctx.onUpdate((dt) => { acc += dt || 0.016; if (acc > 0.25) { acc = 0; cull(); } });
+  }
   // ---------------------------------------------------------------- curbs
   {
     const walls = new GeoBuf(), tops = new GeoBuf();
     for (const e of plan.raisedRings) addWalls(walls, tops, e, Y.base, Y.sidewalk, 0.22);
     // (paths / plazas are only 5 cm above the lawn: no side walls needed)
-    const gw = walls.geometry(), gt = tops.geometry();
-    if (gw) { const m = new THREE.Mesh(gw, M.curb); m.receiveShadow = true; m.name = 'ground-curb'; m.matrixAutoUpdate = false; m.updateMatrix(); scene.add(m); }
-    if (gt) { const m = new THREE.Mesh(gt, M.curbTop); m.receiveShadow = true; m.name = 'ground-curbtop'; m.matrixAutoUpdate = false; m.updateMatrix(); scene.add(m); }
+    for (const [buf, mat, name] of [[walls, M.curb, 'ground-curb'], [tops, M.curbTop, 'ground-curbtop']]) {
+      for (const g of buf.tiledGeometries()) { const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.name = name; m.matrixAutoUpdate = false; m.updateMatrix(); scene.add(m); far.push({ m, r: FAR_CURB }); }
+    }
   }
 
   // manholes & storm drains (one merged mesh)
@@ -263,14 +290,17 @@ export async function build(ctx) {
         const j = (i / 9) * 6; for (const o of [0, 1]) { const tmp = uv[j + 2 + o]; uv[j + 2 + o] = uv[j + 4 + o]; uv[j + 4 + o] = tmp; }
       }
     }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-    g.computeBoundingSphere();
-    const m = new THREE.Mesh(g, std({ map: TX.decalTexture(), roughness: 0.6, metalness: 0.3 }, -5));
-    m.receiveShadow = true; m.name = 'ground-decals'; m.matrixAutoUpdate = false; m.updateMatrix();
-    scene.add(m);
+    const dmat = std({ map: TX.decalTexture(), roughness: 0.6, metalness: 0.3 }, -5);
+    for (const t of splitTris({ position: pos, uv, normal: nrm }, { position: 3, uv: 2, normal: 3 })) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(t.position, 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(t.normal, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(t.uv, 2));
+      g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, dmat);
+      m.receiveShadow = true; m.name = 'ground-decals'; m.matrixAutoUpdate = false; m.updateMatrix();
+      scene.add(m); far.push({ m, r: FAR_DECAL });
+    }
   }
 
   // sub-modules (streetscape lead wiring): road markings / curb ramps, then greenery overlays

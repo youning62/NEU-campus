@@ -130,7 +130,7 @@ export async function build(ctx) {
   group.name = 'greenline';
   ctx.scene.add(group);
   const { M, T } = makeMaterials();
-  const B = new Batch(REMAP);
+  const B = new Batch(REMAP); Batch.src = {};
   const G = { ctx, B, BT: B, M, T, caps: [], wires: [], stationPlatforms: [], resRuns: [], _fenced: new Set(), group,
     glb: useGLB(), props: null, items: { pole: [], shelter: [], guard: [], picket: [], post: [] }, verge: [] };
   // Blender props (catenary poles, shelters, guard rail / picket bays, Type 8 LRV); ?noglb -> legacy JS geometry
@@ -149,6 +149,7 @@ export async function build(ctx) {
   B.flush(group, M, { renderOrder: -2 });
   if (G.glb) { try { placeGreenlineProps(G); } catch (e) { console.error('[greenline] place props', e); } }
   console.log('[greenline-dbg] ' + Batch.stats.join(' '));
+  if (Batch.src) console.log('[greenline-src] ' + Object.entries(Batch.src).sort((a, b) => b[1] - a[1]).map(([k, n]) => k + ':' + (n / 1000).toFixed(1) + 'k').join(' '));
   Batch.stats = null;
 
   // shared geometry for other streetscape slugs (lamps-furniture / greenery place verge lamps and trees themselves)

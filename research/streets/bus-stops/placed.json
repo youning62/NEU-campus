@@ -1,0 +1,1330 @@
+{
+ "source": "src/world/streetscape/bus-stops (runtime placement, ground+buildings+greenline+streetscape build 2026-12-19)",
+ "coords": "game metres, x east, z south",
+ "fields": {
+  "sign": "sign plate position (pole or streetlight mount)",
+  "curb": "curb edge point at the stop",
+  "toRoad": "unit normal curb->road",
+  "upstream": "unit vector along the curb toward approaching traffic",
+  "shelter.c": "shelter centre",
+  "shelter.ad": "ad panel end"
+ },
+ "stops": [
+  {
+   "id": "1399",
+   "name": "Belvidere St @ Huntington Ave",
+   "routes": [
+    "55",
+    "57"
+   ],
+   "sign": [
+    537.59,
+    -676.19
+   ],
+   "mount": "pole",
+   "curb": [
+    537.52,
+    -675.7
+   ],
+   "toRoad": [
+    -0.156,
+    0.988
+   ],
+   "upstream": [
+    0.988,
+    0.156
+   ],
+   "shelter": null
+  },
+  {
+   "id": "11390",
+   "name": "Dalton St @ Belvidere St",
+   "routes": [
+    "55",
+    "57"
+   ],
+   "sign": [
+    360.81,
+    -757.13
+   ],
+   "mount": "pole",
+   "curb": [
+    360.34,
+    -756.96
+   ],
+   "toRoad": [
+    -0.94,
+    0.34
+   ],
+   "upstream": [
+    0.34,
+    0.94
+   ],
+   "shelter": null
+  },
+  {
+   "id": "1931",
+   "name": "Ipswich St @ Boylston St",
+   "routes": [
+    "55"
+   ],
+   "sign": [
+    -13.85,
+    -797.51
+   ],
+   "mount": "pole",
+   "curb": [
+    -12.37,
+    -795.94
+   ],
+   "toRoad": [
+    0.865,
+    -0.501
+   ],
+   "upstream": [
+    -0.501,
+    -0.865
+   ],
+   "shelter": null
+  },
+  {
+   "id": "11389",
+   "name": "Huntington Ave @ Prudential Station",
+   "routes": [
+    "39"
+   ],
+   "sign": [
+    630.5,
+    -618.59
+   ],
+   "mount": "pole",
+   "curb": [
+    630.14,
+    -618.93
+   ],
+   "toRoad": [
+    -0.729,
+    -0.684
+   ],
+   "upstream": [
+    -0.684,
+    0.729
+   ],
+   "shelter": null
+  },
+  {
+   "id": "11388",
+   "name": "Huntington Ave @ Belvidere St",
+   "routes": [
+    "9",
+    "39"
+   ],
+   "sign": [
+    588.74,
+    -617.16
+   ],
+   "mount": "pole",
+   "curb": [
+    589.11,
+    -616.83
+   ],
+   "toRoad": [
+    0.743,
+    0.669
+   ],
+   "upstream": [
+    0.669,
+    -0.743
+   ],
+   "shelter": null
+  },
+  {
+   "id": "1250",
+   "name": "Tremont St @ Concord Sq",
+   "routes": [
+    "43"
+   ],
+   "sign": [
+    889.92,
+    -77.49
+   ],
+   "mount": "pole",
+   "curb": [
+    890.21,
+    -77.09
+   ],
+   "toRoad": [
+    0.587,
+    0.81
+   ],
+   "upstream": [
+    0.81,
+    -0.587
+   ],
+   "shelter": null
+  },
+  {
+   "id": "1232",
+   "name": "Tremont St @ Worcester St",
+   "routes": [
+    "43"
+   ],
+   "sign": [
+    877.06,
+    -37.62
+   ],
+   "mount": "pole",
+   "curb": [
+    876.76,
+    -38.03
+   ],
+   "toRoad": [
+    -0.587,
+    -0.81
+   ],
+   "upstream": [
+    -0.81,
+    0.587
+   ],
+   "shelter": null
+  },
+  {
+   "id": "89",
+   "name": "Massachusetts Ave @ St Botolph St",
+   "routes": [
+    "1"
+   ],
+   "sign": [
+    422.09,
+    -283.19
+   ],
+   "mount": "pole",
+   "curb": [
+    421.75,
+    -282.82
+   ],
+   "toRoad": [
+    -0.674,
+    0.739
+   ],
+   "upstream": [
+    0.739,
+    0.674
+   ],
+   "shelter": null
+  },
+  {
+   "id": "82",
+   "name": "Massachusetts Ave @ Huntington Ave",
+   "routes": [
+    "1"
+   ],
+   "sign": [
+    400.26,
+    -270.28
+   ],
+   "mount": "pole",
+   "curb": [
+    400.6,
+    -270.65
+   ],
+   "toRoad": [
+    0.674,
+    -0.739
+   ],
+   "upstream": [
+    -0.739,
+    -0.674
+   ],
+   "shelter": null
+  },
+  {
+   "id": "188",
+   "name": "Massachusetts Ave @ Massachusetts Ave Station",
+   "routes": [
+    "1"
+   ],
+   "sign": [
+    505.89,
+    -204.28
+   ],
+   "mount": "pole",
+   "curb": [
+    507.47,
+    -202.16
+   ],
+   "toRoad": [
+    -0.674,
+    0.739
+   ],
+   "upstream": [
+    0.739,
+    0.674
+   ],
+   "shelter": {
+    "c": [
+     509.8,
+     -203.6
+    ],
+    "ad": "up"
+   }
+  },
+  {
+   "id": "187",
+   "name": "Massachusetts Ave @ Massachusetts Ave Station",
+   "routes": [
+    "1"
+   ],
+   "sign": [
+    484.77,
+    -194.7
+   ],
+   "mount": "pole",
+   "curb": [
+    484.12,
+    -196.04
+   ],
+   "toRoad": [
+    0.7,
+    -0.714
+   ],
+   "upstream": [
+    -0.714,
+    -0.7
+   ],
+   "shelter": null
+  },
+  {
+   "id": "1253",
+   "name": "Tremont St @ Douglas Pk",
+   "routes": [
+    "43"
+   ],
+   "sign": [
+    509.84,
+    200.41
+   ],
+   "mount": "pole",
+   "curb": [
+    511.72,
+    199.69
+   ],
+   "toRoad": [
+    0.58,
+    0.815
+   ],
+   "upstream": [
+    0.815,
+    -0.58
+   ],
+   "shelter": {
+    "c": [
+     511.64,
+     197.84
+    ],
+    "ad": "up"
+   }
+  },
+  {
+   "id": "11228",
+   "name": "Tremont St @ Lenox St",
+   "routes": [
+    "43"
+   ],
+   "sign": [
+    511.14,
+    224.55
+   ],
+   "mount": "pole",
+   "curb": [
+    508.16,
+    226.15
+   ],
+   "toRoad": [
+    -0.598,
+    -0.802
+   ],
+   "upstream": [
+    -0.802,
+    0.598
+   ],
+   "shelter": {
+    "c": [
+     509.08,
+     227.39
+    ],
+    "ad": "up"
+   }
+  },
+  {
+   "id": "1228",
+   "name": "Tremont St @ Hammond St",
+   "routes": [
+    "43"
+   ],
+   "sign": [
+    427.7,
+    287.89
+   ],
+   "mount": "pole",
+   "curb": [
+    427.11,
+    287.72
+   ],
+   "toRoad": [
+    -0.637,
+    -0.77
+   ],
+   "upstream": [
+    -0.77,
+    0.637
+   ],
+   "shelter": {
+    "c": [
+     425.79,
+     290.83
+    ],
+    "ad": "up"
+   }
+  },
+  {
+   "id": "1254",
+   "name": "Tremont St @ Burke St",
+   "routes": [
+    "43"
+   ],
+   "sign": [
+    357.63,
+    315.93
+   ],
+   "mount": "pole",
+   "curb": [
+    357.93,
+    316.33
+   ],
+   "toRoad": [
+    0.59,
+    0.807
+   ],
+   "upstream": [
+    0.807,
+    -0.59
+   ],
+   "shelter": null
+  },
+  {
+   "id": "11",
+   "name": "Melnea Cass Blvd opp Kerr Way",
+   "routes": [
+    "8",
+    "19",
+    "47"
+   ],
+   "sign": [
+    391.48,
+    552.98
+   ],
+   "mount": "pole",
+   "curb": [
+    393.33,
+    554.51
+   ],
+   "toRoad": [
+    -0.463,
+    0.887
+   ],
+   "upstream": [
+    0.887,
+    0.463
+   ],
+   "shelter": {
+    "c": [
+     394.93,
+     553.6
+    ],
+    "ad": "up"
+   }
+  },
+  {
+   "id": "84",
+   "name": "Massachusetts Ave @ Tremont St",
+   "routes": [
+    "1"
+   ],
+   "sign": [
+    732.65,
+    80.59
+   ],
+   "mount": "pole",
+   "curb": [
+    733.02,
+    80.26
+   ],
+   "toRoad": [
+    0.757,
+    -0.654
+   ],
+   "upstream": [
+    -0.654,
+    -0.757
+   ],
+   "shelter": null
+  },
+  {
+   "id": "1252",
+   "name": "Tremont St @ Northampton St",
+   "routes": [
+    "43"
+   ],
+   "sign": [
+    642.24,
+    101.01
+   ],
+   "mount": "pole",
+   "curb": [
+    642.55,
+    101.39
+   ],
+   "toRoad": [
+    0.628,
+    0.778
+   ],
+   "upstream": [
+    0.778,
+    -0.628
+   ],
+   "shelter": null
+  },
+  {
+   "id": "1230",
+   "name": "Tremont St @ Northampton St",
+   "routes": [
+    "43"
+   ],
+   "sign": [
+    662.99,
+    118.92
+   ],
+   "mount": "pole",
+   "curb": [
+    662.71,
+    118.5
+   ],
+   "toRoad": [
+    -0.561,
+    -0.828
+   ],
+   "upstream": [
+    -0.828,
+    0.561
+   ],
+   "shelter": null
+  },
+  {
+   "id": "87",
+   "name": "Massachusetts Ave @ Tremont St",
+   "routes": [
+    "1"
+   ],
+   "sign": [
+    728.64,
+    36.95
+   ],
+   "mount": "pole",
+   "curb": [
+    728.24,
+    37.25
+   ],
+   "toRoad": [
+    -0.809,
+    0.588
+   ],
+   "upstream": [
+    0.588,
+    0.809
+   ],
+   "shelter": null
+  },
+  {
+   "id": "1923",
+   "name": "Boylston St @ Jersey St",
+   "routes": [
+    "55"
+   ],
+   "sign": [
+    -682.91,
+    -551.88
+   ],
+   "mount": "pole",
+   "curb": [
+    -682.74,
+    -551.41
+   ],
+   "toRoad": [
+    0.342,
+    0.94
+   ],
+   "upstream": [
+    0.94,
+    -0.342
+   ],
+   "shelter": null
+  },
+  {
+   "id": "1927",
+   "name": "Jersey St @ Boylston St",
+   "routes": [
+    "55"
+   ],
+   "sign": [
+    -699.85,
+    -519.52
+   ],
+   "mount": "pole",
+   "curb": [
+    -701.36,
+    -522.15
+   ],
+   "toRoad": [
+    -0.937,
+    0.349
+   ],
+   "upstream": [
+    0.349,
+    0.937
+   ],
+   "shelter": null
+  },
+  {
+   "id": "1926",
+   "name": "Queensberry St @ Jersey St",
+   "routes": [
+    "55"
+   ],
+   "sign": [
+    -651.5,
+    -331.6
+   ],
+   "mount": "pole",
+   "curb": [
+    -651.67,
+    -332.07
+   ],
+   "toRoad": [
+    -0.343,
+    -0.939
+   ],
+   "upstream": [
+    -0.939,
+    0.343
+   ],
+   "shelter": null
+  },
+  {
+   "id": "1799",
+   "name": "Ruggles St @ Huntington Ave",
+   "routes": [
+    "CT3",
+    "8",
+    "19",
+    "47"
+   ],
+   "sign": [
+    -483.46,
+    249.45
+   ],
+   "mount": "pole",
+   "curb": [
+    -483.69,
+    249.9
+   ],
+   "toRoad": [
+    -0.468,
+    0.884
+   ],
+   "upstream": [
+    0.884,
+    0.468
+   ],
+   "shelter": null
+  },
+  {
+   "id": "1784",
+   "name": "Ruggles St @ Huntington Ave",
+   "routes": [
+    "CT3",
+    "8",
+    "9",
+    "19",
+    "22",
+    "28",
+    "47",
+    "65",
+    "85"
+   ],
+   "sign": [
+    -449.93,
+    280.38
+   ],
+   "mount": "pole",
+   "curb": [
+    -449.71,
+    279.93
+   ],
+   "toRoad": [
+    0.457,
+    -0.889
+   ],
+   "upstream": [
+    -0.889,
+    -0.457
+   ],
+   "shelter": null
+  },
+  {
+   "id": "51317",
+   "name": "Huntington Ave @ Ruggles St",
+   "routes": [
+    "39"
+   ],
+   "sign": [
+    -481.61,
+    227.86
+   ],
+   "mount": "pole",
+   "curb": [
+    -491.34,
+    232.6
+   ],
+   "toRoad": [
+    -0.479,
+    -0.878
+   ],
+   "upstream": [
+    -0.878,
+    0.479
+   ],
+   "shelter": {
+    "c": [
+     -482.4,
+     233.4
+    ],
+    "ad": "up"
+   }
+  },
+  {
+   "id": "71391",
+   "name": "Huntington Ave @ Louis Prang St",
+   "routes": [
+    "28",
+    "39",
+    "65",
+    "85"
+   ],
+   "sign": [
+    -562.62,
+    236.81
+   ],
+   "mount": "pole",
+   "curb": [
+    -562.38,
+    237.24
+   ],
+   "toRoad": [
+    0.489,
+    0.872
+   ],
+   "upstream": [
+    0.872,
+    -0.489
+   ],
+   "shelter": null
+  },
+  {
+   "id": "1785",
+   "name": "Ruggles St @ Annunciation Rd",
+   "routes": [
+    "8",
+    "9",
+    "19",
+    "22",
+    "28",
+    "47",
+    "65",
+    "85"
+   ],
+   "sign": [
+    -293.29,
+    360.42
+   ],
+   "mount": "pole",
+   "curb": [
+    -293.07,
+    359.97
+   ],
+   "toRoad": [
+    0.457,
+    -0.89
+   ],
+   "upstream": [
+    -0.89,
+    -0.457
+   ],
+   "shelter": null
+  },
+  {
+   "id": "1798",
+   "name": "Ruggles St @ Parker St",
+   "routes": [
+    "8",
+    "19",
+    "28",
+    "47",
+    "65",
+    "85"
+   ],
+   "sign": [
+    -338.07,
+    324.32
+   ],
+   "mount": "pole",
+   "curb": [
+    -333.93,
+    327.03
+   ],
+   "toRoad": [
+    -0.459,
+    0.888
+   ],
+   "upstream": [
+    0.888,
+    0.459
+   ],
+   "shelter": {
+    "c": [
+     -334.61,
+     324.93
+    ],
+    "ad": "down"
+   }
+  },
+  {
+   "id": "61391",
+   "name": "Huntington Ave @ Forsyth Way",
+   "routes": [
+    "9",
+    "39"
+   ],
+   "sign": [
+    -240.52,
+    63
+   ],
+   "mount": "streetlight",
+   "curb": [
+    -243.85,
+    65.33
+   ],
+   "toRoad": [
+    0.481,
+    0.877
+   ],
+   "upstream": [
+    0.877,
+    -0.481
+   ],
+   "shelter": null
+  },
+  {
+   "id": "71317",
+   "name": "Huntington Ave @ Parker St",
+   "routes": [
+    "39"
+   ],
+   "sign": [
+    -252.89,
+    104.95
+   ],
+   "mount": "pole",
+   "curb": [
+    -253.74,
+    104.85
+   ],
+   "toRoad": [
+    -0.474,
+    -0.88
+   ],
+   "upstream": [
+    -0.88,
+    0.474
+   ],
+   "shelter": null
+  },
+  {
+   "id": "91",
+   "name": "Massachusetts Ave @ Clearway St",
+   "routes": [
+    "1"
+   ],
+   "sign": [
+    212.28,
+    -611.75
+   ],
+   "mount": "pole",
+   "curb": [
+    209.41,
+    -618.21
+   ],
+   "toRoad": [
+    -0.94,
+    0.341
+   ],
+   "upstream": [
+    0.341,
+    0.94
+   ],
+   "shelter": {
+    "c": [
+     214.28,
+     -609.34
+    ],
+    "ad": "up"
+   }
+  },
+  {
+   "id": "80",
+   "name": "Massachusetts Ave opp Christian Science Ctr",
+   "routes": [
+    "1"
+   ],
+   "sign": [
+    229.29,
+    -506.08
+   ],
+   "mount": "pole",
+   "curb": [
+    228.61,
+    -509.4
+   ],
+   "toRoad": [
+    0.94,
+    -0.342
+   ],
+   "upstream": [
+    -0.342,
+    -0.94
+   ],
+   "shelter": {
+    "c": [
+     227.16,
+     -508.87
+    ],
+    "ad": "up"
+   }
+  },
+  {
+   "id": "91317",
+   "name": "Huntington Ave @ Gainsborough St",
+   "routes": [
+    "39"
+   ],
+   "sign": [
+    217.75,
+    -164.19
+   ],
+   "mount": "pole",
+   "curb": [
+    217.39,
+    -164.55
+   ],
+   "toRoad": [
+    -0.713,
+    -0.702
+   ],
+   "upstream": [
+    -0.702,
+    0.713
+   ],
+   "shelter": null
+  },
+  {
+   "id": "1255",
+   "name": "Tremont St @ Columbus Ave",
+   "routes": [
+    "43"
+   ],
+   "sign": [
+    196.28,
+    432.82
+   ],
+   "mount": "pole",
+   "curb": [
+    196.58,
+    433.22
+   ],
+   "toRoad": [
+    0.593,
+    0.805
+   ],
+   "upstream": [
+    0.805,
+    -0.593
+   ],
+   "shelter": null
+  },
+  {
+   "id": "1227",
+   "name": "Tremont St @ Melnea Cass Blvd",
+   "routes": [
+    "43"
+   ],
+   "sign": [
+    201.52,
+    454.23
+   ],
+   "mount": "pole",
+   "curb": [
+    195.81,
+    457.37
+   ],
+   "toRoad": [
+    -0.548,
+    -0.837
+   ],
+   "upstream": [
+    -0.837,
+    0.548
+   ],
+   "shelter": null
+  },
+  {
+   "id": "11592",
+   "name": "Ruggles St @ Cabot St",
+   "routes": [
+    "8",
+    "19",
+    "47"
+   ],
+   "sign": [
+    168.71,
+    658.46
+   ],
+   "mount": "pole",
+   "curb": [
+    169.01,
+    658.06
+   ],
+   "toRoad": [
+    0.601,
+    -0.799
+   ],
+   "upstream": [
+    -0.799,
+    -0.601
+   ],
+   "shelter": null
+  },
+  {
+   "id": "1226",
+   "name": "Tremont St @ Whittier St",
+   "routes": [
+    "8",
+    "19",
+    "43",
+    "47"
+   ],
+   "sign": [
+    18.08,
+    578.54
+   ],
+   "mount": "pole",
+   "curb": [
+    15.07,
+    580.1
+   ],
+   "toRoad": [
+    -0.586,
+    -0.81
+   ],
+   "upstream": [
+    -0.81,
+    0.586
+   ],
+   "shelter": {
+    "c": [
+     15.98,
+     581.35
+    ],
+    "ad": "up"
+   }
+  },
+  {
+   "id": "41391",
+   "name": "Huntington Ave @ Opera Pl",
+   "routes": [
+    "9",
+    "39"
+   ],
+   "sign": [
+    -17.21,
+    -59
+   ],
+   "mount": "pole",
+   "curb": [
+    -12.98,
+    -60.61
+   ],
+   "toRoad": [
+    0.458,
+    0.889
+   ],
+   "upstream": [
+    0.889,
+    -0.458
+   ],
+   "shelter": {
+    "c": [
+     -15.5,
+     -63
+    ],
+    "ad": "up"
+   }
+  },
+  {
+   "id": "81317",
+   "name": "360 Huntington Ave",
+   "routes": [
+    "39"
+   ],
+   "sign": [
+    17.54,
+    -42.7
+   ],
+   "mount": "pole",
+   "curb": [
+    21.76,
+    -45.6
+   ],
+   "toRoad": [
+    -0.484,
+    -0.875
+   ],
+   "upstream": [
+    -0.875,
+    0.484
+   ],
+   "shelter": {
+    "c": [
+     15.7,
+     -39.1
+    ],
+    "ad": "down"
+   }
+  },
+  {
+   "id": "1922",
+   "name": "Ipswich St @ Boylston St",
+   "routes": [
+    "55"
+   ],
+   "sign": [
+    -521.54,
+    -624.13
+   ],
+   "mount": "pole",
+   "curb": [
+    -521.07,
+    -624.31
+   ],
+   "toRoad": [
+    0.933,
+    -0.36
+   ],
+   "upstream": [
+    -0.36,
+    -0.933
+   ],
+   "shelter": null
+  },
+  {
+   "id": "1925",
+   "name": "Kilmarnock St @ Queensberry St",
+   "routes": [
+    "55"
+   ],
+   "sign": [
+    -829.94,
+    -281.06
+   ],
+   "mount": "pole",
+   "curb": [
+    -829.23,
+    -280.57
+   ],
+   "toRoad": [
+    0.943,
+    -0.332
+   ],
+   "upstream": [
+    -0.332,
+    -0.943
+   ],
+   "shelter": null
+  },
+  {
+   "id": "1924",
+   "name": "Kilmarnock St @ Peterborough St",
+   "routes": [
+    "55"
+   ],
+   "sign": [
+    -863.64,
+    -374.35
+   ],
+   "mount": "pole",
+   "curb": [
+    -862.93,
+    -373.86
+   ],
+   "toRoad": [
+    0.94,
+    -0.342
+   ],
+   "upstream": [
+    -0.342,
+    -0.94
+   ],
+   "shelter": null
+  },
+  {
+   "id": "1921",
+   "name": "Ipswich St @ Lansdowne St",
+   "routes": [
+    "55"
+   ],
+   "sign": [
+    -475.92,
+    -772.59
+   ],
+   "mount": "pole",
+   "curb": [
+    -475.54,
+    -772.27
+   ],
+   "toRoad": [
+    0.77,
+    0.638
+   ],
+   "upstream": [
+    0.638,
+    -0.77
+   ],
+   "shelter": null
+  },
+  {
+   "id": "1928",
+   "name": "Ipswich St @ Boylston St",
+   "routes": [
+    "55"
+   ],
+   "sign": [
+    -522.07,
+    -676.25
+   ],
+   "mount": "pole",
+   "curb": [
+    -522.56,
+    -676.15
+   ],
+   "toRoad": [
+    -0.979,
+    0.206
+   ],
+   "upstream": [
+    0.206,
+    0.979
+   ],
+   "shelter": null
+  },
+  {
+   "id": "1518",
+   "name": "Brookline Ave opp Jersey St",
+   "routes": [
+    "8",
+    "19",
+    "60"
+   ],
+   "sign": [
+    -803.19,
+    -792.03
+   ],
+   "mount": "pole",
+   "curb": [
+    -802.8,
+    -791.72
+   ],
+   "toRoad": [
+    0.79,
+    0.613
+   ],
+   "upstream": [
+    0.613,
+    -0.79
+   ],
+   "shelter": null
+  },
+  {
+   "id": "1563",
+   "name": "Brookline Ave @ Jersey St",
+   "routes": [
+    "8",
+    "9",
+    "19",
+    "60"
+   ],
+   "sign": [
+    -804.9,
+    -769.18
+   ],
+   "mount": "pole",
+   "curb": [
+    -806.16,
+    -768.38
+   ],
+   "toRoad": [
+    -0.788,
+    -0.616
+   ],
+   "upstream": [
+    -0.616,
+    0.788
+   ],
+   "shelter": null
+  },
+  {
+   "id": "31391",
+   "name": "Huntington Ave @ Gainsborough St",
+   "routes": [
+    "9",
+    "39"
+   ],
+   "sign": [
+    199.46,
+    -181.92
+   ],
+   "mount": "pole",
+   "curb": [
+    199.81,
+    -181.56
+   ],
+   "toRoad": [
+    0.701,
+    0.713
+   ],
+   "upstream": [
+    0.713,
+    -0.701
+   ],
+   "shelter": null
+  }
+ ]
+}
