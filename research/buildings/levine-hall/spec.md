@@ -69,7 +69,7 @@ Levine (its `ststephen-s` run starts at x 96). Should a run be added here, it ne
 centres above. The bays project to ≈ 1.15 m from the kerb, so a 1.7 m yard line would clip them.
 
 ## Colours (shade-corrected from overcast panos)
-Brick buff #c4a682 (mortar #cbbfa9; texture 0.21 × 0.075 m running bond), limestone / cast-stone trim #cdc1aa,
+Brick tan-buff #a8835c (shaded facade renders ≈ #736a5a in game vs photo shade ≈ #80746a; mortar #c4b8a2; texture 0.21 × 0.075 m running bond), limestone / cast-stone trim #d6cab2,
 frames / rails #2e2924, glass #74818b, roof membrane #d6d5cf.
 
 ## Materials / draw calls
