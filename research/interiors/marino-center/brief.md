@@ -67,8 +67,8 @@ gym floor 5.0 (courts on F2) · track 9.5 (F3) · vault springing 17.2 / crest 1
 | `lines.gate` (5.1..17.4 at v 30.7), `lines.checkin_desk` (15.6..18.6 at v 28.6) | official | EAP F1 "CHECK IN" gate line and desk. Turnstile count and desk shape are NOT FOUND, so model them plain |
 | `lounge` u 3.4..19.2 v 30.7..46 | official | EAP F1 LOUNGE (stair, elevator, equip desk) |
 | `stair_foot` u 2.6..3.4 v 31.6..33.5 | official + inferred | F1 stair icon in a recess off the lounge wall |
-| stair `f1f2` u -4.96..2.6 v 31.6..33.5, rise -u, 28 risers | official + **inferred run** | F1 icon (u -0.7..3.35, v 32.2..34.9) = foot. Run shape NOT FOUND: modelled straight to the F2 landing |
-| stair `f2f3` u -7.76..-0.2 v 28.5..31.4, rise +u, 27 risers | official + pano | EAP F2/F3 stair; px2: open steel stair, wood handrail, ashlar wall on +v side |
+| stair `f1f2` u -4.96..2.6 v 31.6..33.5, rise -u, 27 risers | official + **inferred run** | F1 icon (u -0.7..3.35, v 32.2..34.9) = foot. Run shape NOT FOUND: modelled straight to the F2 landing |
+| stair `f2f3` u -7.76..-0.2 v 28.5..30.3, rise +u, 27 risers | official + pano | EAP F2/F3 stair; width 1.8 from px2 (icon 2.9); px2: open steel stair, wood handrail, ashlar wall on +v side |
 | void `atrium` (F2 + F3), skylight above | official | EAP trapezoid; px2 + S5 balconies |
 | `f2`, `f3` floors (curve, Huntington strip u 5..42.2, corridor u -0.46/0..5.0, landing) | official | EAP WEIGHTS & FITNESS, P.T. AREA (F3) |
 | `studio_a`, `studio_b` (F2 wing) | official | closed |

@@ -267,13 +267,14 @@ def build(bk, G, M):
 
     # ---------------------------------------------------------------- 2b. door frames: gameplay door (west face) + 2 end-face pairs
     pd = Parts('WA_doors')
-    def door_pair(tag, a, b, s_c, w, fl, glass_leaves):
+    def door_pair(tag, a, b, s_c, w, fl, glass_leaves, bar_y=None):
         h = 2.4
+        bar_y = fl + 0.95 if bar_y is None else bar_y
         for s0_, s1_ in ((s_c - w / 2 - 0.08, s_c - w / 2), (s_c + w / 2, s_c + w / 2 + 0.08), (s_c - 0.03, s_c + 0.03)):
             pd.add('dark_metal', band(G, f'WA_dj_{tag}_{s0_:.1f}', M['dark_metal'], a, b, 0.26, 0.36, fl, fl + h, s0_, s1_))
         pd.add('dark_metal', band(G, f'WA_dh_{tag}', M['dark_metal'], a, b, 0.26, 0.36, fl + h, fl + h + 0.1, s_c - w / 2 - 0.08, s_c + w / 2 + 0.08))
         for sgn in (-1, 1):
-            pd.add('steel', band(G, f'WA_dbar_{tag}_{sgn}', M['steel'], a, b, 0.36, 0.42, fl + 0.95, fl + 1.0, s_c + sgn * (w / 2 - 0.1) - 0.45 * (sgn > 0), s_c + sgn * (w / 2 - 0.1) + 0.45 * (sgn < 0)))
+            pd.add('steel', band(G, f'WA_dbar_{tag}_{sgn}', M['steel'], a, b, 0.36, 0.42, bar_y, bar_y + 0.05, s_c + sgn * (w / 2 - 0.1) - 0.45 * (sgn > 0), s_c + sgn * (w / 2 - 0.1) + 0.45 * (sgn < 0)))
             if glass_leaves:
                 lo_, hi_ = sorted((s_c + sgn * 0.03, s_c + sgn * w / 2))
                 pd.add('glass', band(G, f'WA_dleaf_{tag}_{sgn}', M['glass'], a, b, 0.3, 0.31, fl, fl + h, lo_, hi_))
@@ -290,13 +291,38 @@ def build(bk, G, M):
     # (2026-12-18: the old west wall is open; shell builds the step face + rail on edge('west_edge'), circulation the steps)
     we = G.edge('west_edge')
     bv0, bv1 = min(we['a'][1], we['b'][1]), max(we['a'][1], we['b'][1])
-    CLm = G.Y('ceiling')
+    CLm = G.Y('L1_ceiling')        # r4: L1 ceiling / underside of the F1 slab (3.9); WA heights use wa_ceiling / floor1
     pw = Parts('WA_bulk')
     pw.add('wall_paint', G.ubox('WA_bulkhead', M['wall_paint'], east_u, we['a'][0], CLm + 0.03, Yc, bv0, bv1))
     pw.add('ceiling', G.ubox('WA_bulk_soffit', M['ceiling'], east_u, we['a'][0], CLm, CLm + 0.03, bv0, bv1))
     pw.add('trim_white', G.ubox('WA_bulk_edge', M['trim_white'], east_u - 0.02, east_u + 0.03, CLm - 0.06, CLm + 0.03, bv0, bv1))
     pw.done()
-    G.ubox('COL_WA_bulkhead', None, east_u, we['a'][0], CLm, Yc, bv0, bv1)
+    G.ubox('COL_WA_bulkhead', None, east_u, we['a'][0], CLm, Yc, bv0, bv1)   # also closes F1 on the old wall line (r4)
+
+    # ---------------------------------------------------------------- 3b. r4: west_edge step face (0.45, faces +u) + glass rail
+    # on the WA side; the WA middle tier (0.6) is the upper side, the L1 floor under the F1 west strip (0.15) the lower side.
+    # Open only at gap_v (wa_quad_n, circulation); wa_quad_s is withdrawn, so that gap is closed.
+    eu = we['a'][0]
+    Ylo_e = G.Y(we['h_from'])
+    gaps = sorted(tuple(g) for g in we.get('gap_v', []))
+    runs, cur = [], bv0
+    for g0, g1 in gaps:
+        if g0 > cur: runs.append((cur, g0))
+        cur = max(cur, g1)
+    if cur < bv1: runs.append((cur, bv1))
+    pe = Parts('WA_edge')
+    pe.add('trim_white', G.ubox('WA_edge_face', M['trim_white'], eu, eu + 0.02, Ylo_e, Ymid - 0.03, bv0, bv1))
+    for k, (r0, r1) in enumerate(runs):
+        pe.add('dark_metal', G.ubox(f'WA_edge_nose{k}', M['dark_metal'], eu - 0.05, eu + 0.02, Ymid - 0.03, Ymid + 0.005, r0, r1))
+        pe.add('glass', G.ubox(f'WA_edge_glass{k}', M['glass'], eu - 0.14, eu - 0.128, Ymid, Ymid + RAIL_H - 0.05, r0 + 0.04, r1 - 0.04))
+        pe.add('steel', G.ubox(f'WA_edge_rail{k}', M['steel'], eu - 0.164, eu - 0.104, Ymid + RAIL_H - 0.05, Ymid + RAIL_H, r0 + 0.02, r1 - 0.02))
+        L_ = r1 - r0; npost = max(1, round(L_ / 2.4))
+        for q in range(npost + 1):
+            sv = r0 + 0.04 + (L_ - 0.08) * q / npost
+            pe.add('steel', G.ubox(f'WA_edge_post{k}_{q}', M['steel'], eu - 0.16, eu - 0.11, Ymid, Ymid + RAIL_H - 0.05, sv - 0.025, sv + 0.025))
+        # COL from L1 so it also stops a player on the lower side (the 0.45 face alone is a step-up)
+        G.ubox(f'COL_WA_edge{k}', None, eu - 0.2, eu, 0.0, Ymid + RAIL_H + 0.1, r0, r1)
+    pe.done()
 
     # ---------------------------------------------------------------- 4. mezzanine: slab, floor, fascia, balustrade, WALK, COL
     pm = Parts('WA_mezz')
@@ -423,7 +449,7 @@ def build(bk, G, M):
     white_round = make_round_set(bk, M, 'WA_set_round_white', M['trim_white'])
     two_top = make_rect_set(bk, M, 'WA_set_2top', M['trim_white'], 0.75, 0.75, 1)
     lounge = make_lounge(bk, M, 'WA_set_lounge')
-    mid_long = make_rect_set(bk, M, 'WA_set_long', M['trim_white'], 1.2, 0.76, 2)
+    mid_long = make_rect_set(bk, M, 'WA_set_long', M['accent_green'], 1.2, 0.76, 2)
     mez_long = make_rect_set(bk, M, 'WA_set_mzlong', M['wood'], 2.4, 0.76, 4)
     high_round = make_round_set(bk, M, 'WA_set_high', M['trim_white'], r=0.4, chairs=3, high=True)
 
@@ -432,16 +458,25 @@ def build(bk, G, M):
         G.ubox(f'COL_WA_{tag}', None, u - hu, u + hu, y, y + ty, v - hv, v + hv)
 
     clear = lambda u, v: not (lu0 - 0.1 < u < lu0 + 2.2 and dr['v'] - 1.8 < v < dr['v'] + 1.8)   # door in-point zone
+    # r4.1: the WA door lands directly on the bottom tier (L1 0.15, no landing/steps): keep >= 1.5 m clear inside the door
+    # leaf (u lu0 .. lu0 + 1.5, v over the leaf width) of any furniture incl. chairs (reach `ext`)
+    keep_u1, keep_v = lu0 + 1.5, (dr['v'] - dr['w'] / 2, dr['v'] + dr['w'] / 2)
+    free = lambda u, v, ext: not (u - ext < keep_u1 and v + ext > keep_v[0] and v - ext < keep_v[1])
+    # and a straight aisle on the door axis from the door to the tier steps (table COL clear of the leaf width)
+    aisle = lambda v, hv: not (v + hv > keep_v[0] and v - hv < keep_v[1])
     # bottom tier: row A (red rounds, by the tier edge), row B (white rounds), 2-tops along the west glass, 2 lounge clusters
     span = lv1 - lv0
     ua, ub, uc_ = tu0 - 1.1, (lu0 + tu0) / 2 + 0.2, lu0 + 0.75
     for j in range(7):
         v = lv0 + 1.9 + j * (span - 3.6) / 6
+        if not (free(ua, v, 1.0) and aisle(v, 0.55)): continue
         table(red_round, f'rt_a{j}', ua, v, Ylow, 0.55, 0.55)
     for j in range(6):
         v = lv0 + 3.6 + j * (span - 7.0) / 5
+        if not (free(ub, v, 1.0) and aisle(v, 0.55)): continue    # r4.1: rt_b2 dropped (door aisle)
         table(white_round, f'rt_b{j}', ub, v, Ylow, 0.55, 0.55)
     two_vs = [v for v in [lv0 + 4.9 + 1.9 * j for j in range(12)] if clear(uc_, v) and not (pv0 - 0.6 < v < pv1 + 0.6) and v < lv1 - 4.6]
+    two_vs = [v for v in two_vs if free(uc_, v, 0.8)]
     for j, v in enumerate(two_vs):
         table(two_top, f'tt{j}', uc_, v, Ylow, 0.38, 0.38)
     for j, v in enumerate((lv0 + 3.0, lv1 - 3.0)):

@@ -10,8 +10,8 @@ Notes/questions: `research/interiors/marino-center/stairs-notes.md`. Scratch: `.
 
 | stair | rect [u0,u1,v0,v1] | rise | levels | risers | conf |
 |---|---|---|---|---|---|
-| `f1f2` | [-4.96, 2.6, 31.6, 33.5] | -u (foot at u 2.6 in stair_foot) | f1 0.15 → f2 5.0 | 28 | official foot + **inferred run** |
-| `f2f3` | [-7.76, -0.2, 28.5, 31.4] | +u (top at u -0.2, F3 corridor side) | f2 5.0 → f3 9.5 | 27 | official + pano |
+| `f1f2` | [-4.96, 2.6, 31.6, 33.5] | -u (foot at u 2.6 in stair_foot) | f1 0.15 → f2 5.0 | 27 | official foot + **inferred run** |
+| `f2f3` | [-7.76, -0.2, 28.5, 30.3] (width 1.8 from px2) | +u (top at u -0.2, F3 corridor side) | f2 5.0 → f3 9.5 | 27 | official + pano |
 
 ## Scope
 1. **`f2f3` open stair** (px2 yaw -90..-150, S5)
@@ -19,7 +19,7 @@ Notes/questions: `research/interiors/marino-center/stairs-notes.md`. Scratch: `.
      the visible treads.
    - On its -v side (the edge to the void): `K.cable_rail` (dark posts, horizontal cables, `wood_light` handrail),
      1.07 high, following the slope.
-   - On its +v side: an `ashlar` wall from f2 to f3 + 1.1 along v 31.4, with a wall-mounted `wood_light` handrail.
+   - On its +v side: an `ashlar` wall from f2 to f3 + 1.1 along v 30.3 (filling to v 31.6, the f1f2 side), with a wall-mounted `wood_light` handrail.
    - The top lands on the F3 slab and the foot on the F2 landing (both shell slabs).
 2. **`f1f2` stair** (run shape NOT FOUND)
    - Model a plain straight stair exactly in its rect: `floor_grey` treads, `wall_white` stringer walls on both sides

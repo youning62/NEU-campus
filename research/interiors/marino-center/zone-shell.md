@@ -91,7 +91,13 @@ Stairs, the ashlar wall beside `f2f3`, and all guards (stairs); gym, track, cour
   - no falling through gaps between WALK_ rects;
   - no wall blocks the route.
 - Exterior shot of the main entrance: the reveal gap is closed.
-- Compare px2: game camera `"-116.71,6.55,-47.10,206.5,0,90"` vs
+- Compare px2: game camera `"-116.17,4.87,-46.69,206.5,0,90"` vs
   `pano.py view research/raw/interiors/marino-center/yv360/Marino-360-512px2.jpg out.png 0 0 90 960 540`
   → `research/raw/interiors/marino-center/compare-shell-px2.png` (raw only).
 - No grass visible inside, and no z-fighting with the exterior.
+
+## Lead addenda (r1, from other zones)
+- Fitness hangs the red banner 0.20 m inside `sign_ui` near the `sign_glass` end, so keep the ashlar skin there <= 0.15 thick.
+- Fitness builds the weight room's u 0 wall at u -0.2..0. Put the `elev3` leaf flush on its corridor face (u 0).
+- Stairs builds the solid ashlar mass between `f2f3` and `f1f2` (v 30.3..31.6, u -7.76..-0.2, f2..f3+1.1). Your F3 hole
+  is the `f2f3` rect only; the F3 slab covers v 30.3..31.6 on top of that mass.

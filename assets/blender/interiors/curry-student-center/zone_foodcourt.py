@@ -1,4 +1,4 @@
-"""zone 'foodcourt' (prefix FC_): east wing of the Curry Student Center entrance level.
+"""zone 'foodcourt' (prefix FC_): east wing of the Curry Student Center on L1 (r4: user 1st floor = NEU Ground, y 0.15).
 
 Six vendor stalls along foodcourt.front_u (counters face +u, kitchens back onto the pit wall), the serving corridor with red
 piers, seating toward the east windows, bins + queue stanchions, the Market, Starbucks + afterHOURS (one dark room with a
@@ -13,8 +13,11 @@ import math
 CNT_D, CNT_H = 0.9, 1.0          # counter depth / height (brief)
 PIER_W, PIER_D = 0.6, 0.6        # red piers on the counter line (photo 011)
 PIER_PROUD = 0.35                # pier face stands proud of the counter front
-BULK_Y0 = 3.1                    # underside of the sign bulkhead (world y); sign panel 3.2..3.9
-SIGN_Y0, SIGN_Y1 = 3.2, 3.9
+# r4: heights are RELATIVE to the room floor (L1 0.15); L1 ceiling 3.9 (plan.json levels.L1_ceiling) -> every fixture
+# top <= 3.85 above ground; only structure (piers, kitchen walls, the sign soffit) runs up to the ceiling plane 3.9.
+BULK_DY = 2.85                   # underside of the sign bulkhead above the floor (world 3.0); sign panel 3.1..3.75
+SIGN_DY0, SIGN_DY1 = 2.95, 3.6
+FIX_TOP = 3.85                   # max world y of any fixture (brief r4 item 1)
 STALL_START, STALL_END = 12.0, 40.6   # lead decision (zone-foodcourt.md): passage v 10.5..12, corridor_e from v 40.7
 WALL_T = 0.15
 SHELL_T = 0.2                    # shell perimeter walls: 0.2 thick on the inner side of the 0.3 inset
@@ -25,9 +28,13 @@ TEXT_RES = 2                     # text curve resolution (Blender default 12 mak
 def build(bk, G, M):
     import bpy
     P = G.PLAN
-    FL, CL = G.Y('upper'), G.Y('ceiling')
     fc = G.room('foodcourt'); sb = G.room('starbucks_afterhours'); mk = G.room('market')
     cr = G.room('crossroads'); ce = G.room('corridor_e')
+    # r4: the whole east wing is on the user's 1st floor = NEU Ground = L1 0.15 (each room carries its floor key)
+    lv = {G.Y(r['floor']) for r in (fc, sb, mk, cr, ce)}
+    assert len(lv) == 1, f'east-wing rooms on different levels {lv}'
+    FL, CL = lv.pop(), G.Y('L1_ceiling')
+    BULK_Y0, SIGN_Y0, SIGN_Y1 = FL + BULK_DY, FL + SIGN_DY0, FL + SIGN_DY1
     FU = fc['front_u']; KU0, KU1 = fc['kitchen_u']
     ins = P['shell']['inset']['d'] + SHELL_T                      # 0.5: wall face inside the exterior outline
     U_E = max(p[0] for p in P['shell']['main_outline']['poly'][:2]) - ins   # east wall face (49.9)
@@ -187,7 +194,7 @@ def build(bk, G, M):
         for j in range(nb):
             e0 = a + 0.2 + j * (L - 0.4) / nb; e1 = e0 + (L - 0.4) / nb - 0.1
             steel.append(box(f'FC_equip_{i}_{j}', 'steel', KU0 + 0.08, KU0 + 0.9, FL, FL + (0.9 if j % 2 == 0 else 1.6), e0, e1))
-        steel.append(box(f'FC_hood_{i}', 'steel', KU0 + 0.08, KU0 + 1.2, 3.0, 3.6, a + 0.2, b - 0.2))
+        steel.append(box(f'FC_hood_{i}', 'steel', KU0 + 0.08, KU0 + 1.2, FL + 2.55, FL + 3.15, a + 0.2, b - 0.2))
         steel.append(box(f'FC_prep_{i}', 'steel', FU - CNT_D - 0.95, FU - CNT_D - 0.25, FL + 0.85, FL + 0.9, a + 0.3, b - 0.3))
         dark.append(box(f'FC_prep_{i}_leg', 'dark_metal', FU - CNT_D - 0.9, FU - CNT_D - 0.3, FL, FL + 0.85, a + 0.35, b - 0.35))
         # menu boards hung under the bulkhead (photo 002: 3 screens + "Pickup" screen)
@@ -292,17 +299,17 @@ def build(bk, G, M):
     gap = (mv0 + 0.6, mv0 + 2.4)
     mg, mf = [], []
     for k, (a, b) in enumerate(((mv0 + 0.1, gap[0]), (gap[1], mv1 - 0.1))):
-        mg.append(box(f'FC_mk_glass_{k}', 'glass', gu, gu + 0.03, FL + 0.1, 3.0, a, b))
-        col(f'FC_mk_front_{k}', gu - 0.03, gu + 0.06, FL, 3.0, a, b)
+        mg.append(box(f'FC_mk_glass_{k}', 'glass', gu, gu + 0.03, FL + 0.1, FL + 2.85, a, b))
+        col(f'FC_mk_front_{k}', gu - 0.03, gu + 0.06, FL, FL + 2.85, a, b)
         n = max(1, int((b - a) / 1.5))
         for j in range(n + 1):
             pv = a + j * (b - a) / n
-            mf.append(box(f'FC_mk_mull_{k}_{j}', 'dark_metal', gu - 0.02, gu + 0.05, FL, 3.0, pv - 0.03, pv + 0.03))
+            mf.append(box(f'FC_mk_mull_{k}_{j}', 'dark_metal', gu - 0.02, gu + 0.05, FL, FL + 2.85, pv - 0.03, pv + 0.03))
         mf.append(box(f'FC_mk_sill_{k}', 'dark_metal', gu - 0.02, gu + 0.05, FL, FL + 0.1, a, b))
-    mf.append(box('FC_mk_head', 'dark_metal', gu - 0.02, gu + 0.05, 3.0, 3.1, mv0 + 0.1, mv1 - 0.1))
+    mf.append(box('FC_mk_head', 'dark_metal', gu - 0.02, gu + 0.05, FL + 2.85, FL + 2.95, mv0 + 0.1, mv1 - 0.1))
     join(mg, 'FC_mk_glass'); join(mf, 'FC_mk_frame')
-    box('FC_mk_signband', 'sign_bg', gu - 0.06, gu - 0.02, 3.15, 3.95, mv0 + 0.3, mv1 - 0.3)
-    text('FC_mk_sign', 'the Market', gu - 0.065, (mv0 + mv1) / 2, 3.55, (-1, 0), mv1 - mv0 - 1.0, 0.7)
+    box('FC_mk_signband', 'sign_bg', gu - 0.06, gu - 0.02, FL + 2.95, FL + 3.6, mv0 + 0.3, mv1 - 0.3)
+    text('FC_mk_sign', 'the Market', gu - 0.065, (mv0 + mv1) / 2, FL + 3.275, (-1, 0), mv1 - mv0 - 1.0, 0.55)
     sh, shw = [], []
     for k, sv in enumerate((mv0 + 1.6, mv0 + 3.2)):         # two gondola rows running along u
         sh.append(box(f'FC_mk_gondola_{k}', 'wood', mu0 + 2.4, mu1 - 1.0, FL, FL + 1.5, sv - 0.35, sv + 0.35))
@@ -338,6 +345,10 @@ def build(bk, G, M):
     s_win = [25.2 + (k - 8) * 2.6 for k in range(0, 17, 2) if k != 8]           # south windows (zone-shell.md 4)
     s_win = [c for c in s_win if ru0 < c < ru1]
     e_win = [c for c in (6.4, 11.6, 16.8, 22.0) if rv0 < c < rv1]
+    # r4 (ceiling 3.9): the afterHOURS neon no longer fits over the window head (3.3); it goes on the solid east wall
+    # SOUTH of the first east window, behind the stage, at mid height; the third siren disc moves north of the window
+    W2 = 0.95
+    NEON_V0 = rv0 + 0.9; NEON_V1 = (e_win[0] - W2 - 0.15) if e_win else rv1 - 0.9
     W2, SILL, HEAD = 0.95, max(1.0, FL + 0.05), 3.3
 
     def panels(along, lo, hi, wins, mk_box):
@@ -385,9 +396,9 @@ def build(bk, G, M):
     join(esp, 'FC_sb_steel')
     box('FC_sb_pastry_glass', 'glass', pcu - 0.45, pcu + 0.45, FL + 1.1, FL + 1.55, pcv - 0.3, pcv + 0.3)
     # menu boards hung over the back bar (facing +v), dark frame band
-    box('FC_sb_menuband', 'sign_bg', bb0, bb1, 2.55, 3.35, rv0 + 1.0, rv0 + 1.05)
+    box('FC_sb_menuband', 'sign_bg', bb0, bb1, FL + 2.4, FL + 3.2, rv0 + 1.0, rv0 + 1.05)
     nm = 5; mw = (bb1 - bb0 - 0.3) / nm
-    box_m = [box(f'FC_sb_menu_{k}', 'screen', bb0 + 0.15 + k * mw + 0.05, bb0 + 0.15 + (k + 1) * mw - 0.05, 2.62, 3.28, rv0 + 1.05, rv0 + 1.07) for k in range(nm)]
+    box_m = [box(f'FC_sb_menu_{k}', 'screen', bb0 + 0.15 + k * mw + 0.05, bb0 + 0.15 + (k + 1) * mw - 0.05, FL + 2.47, FL + 3.13, rv0 + 1.05, rv0 + 1.07) for k in range(nm)]
     join(box_m, 'FC_sb_menus')
     # coffered wood ceiling over the counter (photo: stepped wood panels)
     cof = []
@@ -395,13 +406,13 @@ def build(bk, G, M):
         for j in range(4):
             u0 = cc[0] - R - 0.2 + i * (2 * R + 0.4) / 5; v0 = rv0 + 0.4 + j * 1.15
             drop = 0.15 if (i + j) % 2 else 0.0
-            cof.append(box(f'FC_sb_coffer_{i}_{j}', 'wood', u0 + 0.06, u0 + (2 * R + 0.4) / 5 - 0.06, 3.55 - drop, 3.65 - drop, v0 + 0.06, v0 + 1.09))
+            cof.append(box(f'FC_sb_coffer_{i}_{j}', 'wood', u0 + 0.06, u0 + (2 * R + 0.4) / 5 - 0.06, CL - 0.35 - drop, CL - 0.25 - drop, v0 + 0.06, v0 + 1.09))
     join(cof, 'FC_sb_coffers')
     # vertical STARBUCKS blade sign at the counter's west end (photo), green siren discs
     bu_, bv_ = cc[0] - R - 0.6, cc[1] + 0.6
     box('FC_sb_blade', 'sign_bg', bu_ - 0.2, bu_ + 0.2, FL, CL - 0.08, bv_ - 0.35, bv_ + 0.35)
     col('FC_sb_blade', bu_ - 0.2, bu_ + 0.2, FL, CL - 0.08, bv_ - 0.35, bv_ + 0.35)
-    text('FC_sb_blade_text', 'STARBUCKS', bu_, bv_ + 0.36, 2.75, (0, 1), 0.36, 2.6, sizes=(0.4, 0.35, 0.3), rot=-math.pi / 2)
+    text('FC_sb_blade_text', 'STARBUCKS', bu_, bv_ + 0.36, FL + 1.85, (0, 1), 0.36, 2.5, sizes=(0.4, 0.35, 0.3), rot=-math.pi / 2)
 
     def disc(name, u, v, y, facing, r=0.32):
         x, z = G.W(u, v)
@@ -412,9 +423,9 @@ def build(bk, G, M):
         bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
         o.data.materials.append(M['accent_green'])
         return o
-    join([disc('FC_sb_siren_0', cc[0], rv0 + 1.08, 3.0, (0, 1), 0.25),
-          disc('FC_sb_siren_1', bu_, bv_ + 0.37, 1.55, (0, 1), 0.17),
-          disc('FC_sb_siren_2', ru1 - 0.04, rv0 + 2.6, 2.4, (-1, 0), 0.4)], 'FC_sb_sirens')
+    join([disc('FC_sb_siren_0', cc[0], rv0 + 1.08, FL + 2.8, (0, 1), 0.25),
+          disc('FC_sb_siren_1', bu_, bv_ + 0.37, FL + 3.35, (0, 1), 0.17),
+          disc('FC_sb_siren_2', ru1 - 0.04, (e_win[0] + W2 + 0.8) if e_win else rv1 - 1.0, FL + 2.3, (-1, 0), 0.4)], 'FC_sb_sirens')
     # purple-ish banquettes (chair) along the south wall west of the back bar + cube seats at the counter (photo)
     bq = []
     bq.append(box('FC_sb_banq_seat', 'chair', ru0 + 0.4, bb0 - 1.0, FL, FL + 0.45, rv0 + 0.03, rv0 + 0.6))
@@ -437,10 +448,12 @@ def build(bk, G, M):
     box('FC_ah_stage', 'sign_bg', st0, ru1 - 0.03, FL, SY, sv0s, sv1s)
     ubox('WALK_FC_ah_stage', None, st0, ru1 - 0.03, SY - 0.1, SY, sv0s, sv1s)
     box('FC_ah_stage_led', 'light', st0 - 0.01, st0, SY - 0.06, SY - 0.02, sv0s, sv1s)
-    ec = e_win[0] if e_win else (rv0 + rv1) / 2
-    text('FC_ah_neon', 'afterHOURS', ru1 - 0.08, ec - 0.4, HEAD + 0.38, (-1, 0), 3.0, 0.55, sizes=(0.5, 0.45, 0.4))
+    NY = FL + 2.25                    # neon centre height (stage top FL + 0.45; clear of performers' heads)
+    mr = 0.3
+    tv1 = NEON_V1 - 2 * mr - 0.35     # text ends here; the crescent sits between the text and the window
+    text('FC_ah_neon', 'afterHOURS', ru1 - 0.08, (NEON_V0 + tv1) / 2, NY, (-1, 0), tv1 - NEON_V0, 0.55, sizes=(0.5, 0.45, 0.4))
     moon = []
-    mc = (ec + 1.95, HEAD + 0.42); mr = 0.32
+    mc = (NEON_V1 - mr - 0.05, NY + 0.05)
     for k in range(9):            # crescent: arc of thin boxes opening toward the text (photo: moon left of the word)
         t = math.radians(-120 + k * 30)
         cv, cy = mc[0] + mr * math.cos(t), mc[1] + mr * math.sin(t)
@@ -453,14 +466,27 @@ def build(bk, G, M):
     # 5. WAYFINDING: Crossroads corridor (hanging, readable from the food court) + sign over the corridor_e doors
     cu0, cu1, cv0, cv1 = cr['rect']
     hv = cv0 + 1.0
-    box('FC_cr_sign', 'sign_bg', cu0 + 0.6, cu1 - 0.6, 3.05, 3.95, hv, hv + 0.04)
-    box('FC_cr_sign_rod', 'dark_metal', (cu0 + cu1) / 2 - 0.02, (cu0 + cu1) / 2 + 0.02, 3.95, CL, hv, hv + 0.04)
-    text('FC_cr_sign_text', 'Campus Crossroads\n\u2192 Ell Hall \u00b7 Bookstore', (cu0 + cu1) / 2, hv - 0.005, 3.5,
-         (0, -1), cu1 - cu0 - 1.6, 0.8, sizes=(0.35, 0.3))
+    box('FC_cr_sign', 'sign_bg', cu0 + 0.6, cu1 - 0.6, FL + 2.9, FL + 3.65, hv, hv + 0.04)
+    box('FC_cr_sign_rod', 'dark_metal', (cu0 + cu1) / 2 - 0.02, (cu0 + cu1) / 2 + 0.02, FL + 3.65, CL, hv, hv + 0.04)
+    text('FC_cr_sign_text', 'Campus Crossroads\n\u2192 Ell Hall \u00b7 Bookstore', (cu0 + cu1) / 2, hv - 0.005, FL + 3.275,
+         (0, -1), cu1 - cu0 - 1.6, 0.68, sizes=(0.32, 0.3))
     # hanging at the lounge end of corridor_e (the shell already puts a small 'Food Court' plate over the end doors)
     eu = ce['rect'][0] + 0.8
-    box('FC_ce_rod', 'dark_metal', eu - 0.04, eu, 3.95, CL, (ce['rect'][2] + ce['rect'][3]) / 2 - 0.02, (ce['rect'][2] + ce['rect'][3]) / 2 + 0.02)
-    box('FC_ce_sign', 'sign_bg', eu - 0.04, eu, 3.25, 3.95, ce['rect'][2] + 0.8, ce['rect'][3] - 0.8)
-    text('FC_ce_sign_text', 'Food Court \u00b7 afterHOURS', eu - 0.045, (ce['rect'][2] + ce['rect'][3]) / 2, 3.6, (-1, 0),
-         ce['rect'][3] - ce['rect'][2] - 2.0, 0.6, sizes=(0.4, 0.35, 0.3))
+    box('FC_ce_rod', 'dark_metal', eu - 0.04, eu, FL + 3.6, CL, (ce['rect'][2] + ce['rect'][3]) / 2 - 0.02, (ce['rect'][2] + ce['rect'][3]) / 2 + 0.02)
+    box('FC_ce_sign', 'sign_bg', eu - 0.04, eu, FL + 2.95, FL + 3.6, ce['rect'][2] + 0.8, ce['rect'][3] - 0.8)
+    text('FC_ce_sign_text', 'Food Court \u00b7 afterHOURS', eu - 0.045, (ce['rect'][2] + ce['rect'][3]) / 2, FL + 3.275, (-1, 0),
+         ce['rect'][3] - ce['rect'][2] - 2.0, 0.55, sizes=(0.4, 0.35, 0.3))
+    # r4 check: no FC object above the L1 ceiling, no fixture above FIX_TOP (structure may touch the ceiling plane)
+    from mathutils import Vector
+    STRUCT = ('FC_pier_', 'FC_kwall_', 'FC_kback_', 'FC_bulkhead', 'COL_FC_pier_', 'COL_FC_kwall_', 'FC_ce_rod', 'FC_cr_sign_rod')
+    top, bad = 0.0, []
+    for o in bpy.data.objects:
+        nm_ = o.name
+        if not (nm_.startswith('FC_') or nm_[nm_.find('_') + 1:].startswith('FC_')): continue
+        y = max((o.matrix_world @ Vector(c)).z for c in o.bound_box)
+        top = max(top, y)
+        lim = CL if nm_.startswith(STRUCT) else FIX_TOP
+        if y > lim + 1e-3: bad.append((nm_, round(y, 3)))
+    print(f'[foodcourt] r4 height check: floor {FL}, ceiling {CL}, highest FC object {top:.3f}, over limit {bad[:8]}')
+    if bad: print('[foodcourt] WARN r4 height limits exceeded:', bad)
     print(f'[foodcourt] stalls {[(n, round(a, 2), round(b, 2), round((a + b) / 2, 2)) for n, a, b in stalls]}, tables {nt}, texts {n_text[0]}')

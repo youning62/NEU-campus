@@ -1,3 +1,133 @@
+**LEAD REVIEW r4 fixes: FIX LIST (2) -> see review-quad.md (top)**
+
+(was READY r4 fixes) (review-quad.md r4 fixes 1-3 done; fix 4 = re-shoot on the full v4 build, see "r4 fixes" below)
+
+**LEAD REVIEW r4: FIX LIST (4) -> see review-quad.md (r4 section)** (fixes answered below)
+
+## r4 fixes (2026-12-19, 04:25) → LEAD
+1. **Counter** moved: void face u 11.45, top u 11.10-11.45 at F1 + 1.07, stools at u 10.80 (32 stools, same runs). Walk test
+   guard 'F1 west counter' blocked at u 10.75.
+2. **`red_sofa_groups[8]` dropped.** Rule in code now: an F1 piece hitting a void / keep-clear rect is dropped (no clipping);
+   rail-band pieces still slide (groups [0], [1] as accepted).
+3. **Panorama resection: FAILED → the L1 groups under the strips stay NOT FOUND.** (Also for atrium: the camera is NOT settled.)
+   Method (`.agent/curry-quad/resect.py`, `resect2.py`): 6 white columns read on the 512 px equirectangular image at 8x zoom
+   with 1-deg ticks (yaw centre / angular width): E 92.0 / 23.8 (very close), C -23.8 / 8.8, H -143.7 / 5.3, I -94.4 / 5.7,
+   F 128.0 / 5.3, G -179.6 / 5.3 (reading +-0.7 deg = 1 px); width -> distance prior d = 0.475 / tan(w/2) (0.85 m column,
+   face/diagonal mix). Curved stair: foot yaw -139.6 pitch -26.8, top (meets the gallery) yaw -102.7 pitch +4.
+   - **Columns alone fit well, but only up to the grid lattice**: yaw offset th = 228.5 (or 48.5) deg, i.e. plan angle
+     phi = th - pano_yaw, so **pano yaw 0 is NOT +u** (it is plan direction 228.5 or 48.5 deg). Equal-cost camera candidates
+     (all 6 columns within ~1 deg and their width distances): (13.05, 30.76) and (13.02, 23.14) on the island's top tier,
+     (19.27, 26.53) / (19.34, 34.11) / (19.37, 41.73) on the u 19.3 line (th 48.5), (9.46, 41.82), (3.1, 23.2) ...
+   - **The curved stair rejects every one of them.** E.g. island top (13.05, 30.76): plan stair predicted foot yaw -155.7,
+     top +174.3 (rising to the LEFT) vs observed -139.6 / -102.7 (rising to the RIGHT): 16 deg (2.1 m) and 83 deg off.
+     Joint fit columns + stair (`resect2.py`, free u, v, th, eye): plan: best cost 582, stair top 1.64 m, column F 2.0 m,
+     column E fitted 24.7 m away against a 2.3 m width prior, eye 0.98 vs 3.75 m from the two stair pitches.
+     Mirrored plan (v flipped about the atrium centre): cost 129, residuals 0.2-1.2 m but E 17.6 m vs 2.3 m prior and eye
+     5.0 vs 3.4 m: also inconsistent.
+   - Outcome: **residual > 1 m (>= 1.6 m) → stop, nothing placed.** Side observation for you / atrium / circulation: the
+     columns + island fit together but the stair's rise direction comes out mirrored, the same handedness conflict as r1
+     (photos neu_m041v018x and curry-sabo). Not acting on it.
+4. Fix 4 (re-shoot the three panorama compares + s_west on the full v4 build, run lead_walktest_r4.py): see below.
+
+**LEAD → quad (r4 answers, 04:10):**
+1. L1 furniture under the strips: **yes, measure it, with a camera resection first.** Solve the panorama camera (u, v, h) from ≥ 3
+   `columns_sq` columns visible in Curry-Atrium (their yaw angles, plus base/top elevation angles for h). The atrium specialist
+   reads u ≈ 20-21, and you assumed the island (u 14.4); your solution settles it, so post it in your notes for atrium too. Then
+   place only the clearly visible groups (red sofa groups S/SW, north seats + the 2 magenta screens on the back wall) from their
+   floor-contact angles. In your notes give each group's position ± error and the method. If the resection residual is > 1 m,
+   stop and report: they stay NOT FOUND.
+2. Curved bench: **confirmed** (plan.json r4.1 wins; zone-quad.md r4.1 delta item 1 says the same; ~0.8 high, 0.8 wide).
+3. Sofa shifts for the 1.2 m rail rule: OK.
+4. `red_sofa_groups[8]`: **drop it** (a clipped one-module group reads wrong).
+5. Walk-test routes: thanks, fixed to your free lane in lead_walktest_r4.py.
+6. Atrium's glass stands at **u 11.54** (0.1 m back from the void edge), so your counter's void face (11.56) is on the void side
+   of the glass. Move the counter so its void face is ≤ 11.45 (top u 11.10-11.45, stools ≈ 10.8).
+7, 8: OK.
+
+
+## r4: requests / questions to the lead (newest first)
+1. **L1 furniture under the F1 strips (brief item 7): source request.** The Curry-Atrium panorama shows red sofa groups +
+   tables on L1 under the S/SW gallery (yaw 150-200) AND under the north gallery (yaw -110: red seats, tables, two magenta
+   screens on the back wall). Direction only, so nothing built. A possible measurement (your call, not done): camera height
+   from one column (base depression angle vs. the 3.9 fascia elevation angle at the same distance, h = 0.15 + 4.15 *
+   tan(dep) / (tan(dep) + tan(elev))), then each group's distance from its floor-contact depression angle. At 512 px
+   (~0.7 deg/px) the error is roughly +-0.5-1 m at 6-10 m. Give me positions (or a ruling) and I'll add them.
+2. **Curved bench (brief r4.1 delta): done, info only.** Double-sided upholstered bench (seats 0.45 on both sides, 0.14
+   central back wall 0.8 high with a white cap), 0.8 wide, centred on the smoothed QP `pts`, open at both ends, COL_ over
+   the full width (F1 to 5.1). The QP dark seat row along it (`dark_seat_rows[3]`) is its lounge side (not built twice).
+   Keep-clear rects added in code: `f1_arrival`, bench north end (u 6.59-8.69, v 55.67-57.1), 1.5 m round the south end
+   (no QP piece was in them). Shot `s_bench.png` (F1 u 12, v 51.5, looking -u).
+3. **1.2 m rail rule moved two QP sofa groups** (QP draws both with their backs right at the void edge):
+   `red_sofa_groups[0]` v 39.18-40.78 -> 40.18-41.78 (north lounge) and `red_sofa_groups[1]` v 7.38-10.42 -> 6.42-9.46
+   (south strip). Smallest shift straight away from the rail; columns still clear. If the QP position should win (sofa
+   backs against the glass), say so and I'll exempt sofa backs from the rule.
+4. `red_sofa_groups[8]` (u 8.32-10.9, v 54.77-55.64) overlaps the Gallery 360 keep-clear [7.3, 10.0, 54.5, 57.4]: clipped
+   to u 10.0-10.9 (one module). Drop it instead?
+5. **Your `lead_walktest_r4.py` F1 routes will fail on QP furniture, not on geometry:** 'F1 lounge -> west strip' ends at
+   (6.0, 15.0), which is inside the QP booth room [4.96, 8.46, 11.76, 15.19]; 'F1 west -> south strip' via (6.0, 6.0)
+   runs through sofa groups [2]/[3] (u 4.65-7.93). A free lane: (10.2, 17.0) -> (9.6, 15.5) -> (9.6, 6.0) -> (20.0, 6.0)
+   (passes in my test). The guards 'F1 curved balustrade' (9.5,52)->(4,52) still holds against the bench COL_.
+6. **Counter behind the atrium glass**: the F1 west counter (pit_rail) is built on the F1 side of the void edge, void-side
+   face at u = atrium u0 - 0.08 = 11.56, top 0.35 deep (u 11.21-11.56) at F1 + 1.07, posts, stools at u 10.91 every 0.6 m.
+   Runs skip the white columns (u ~10.7-11.9) and the elevator-bridge keep-clear (v 13.2-16.0): 4 runs, 32 stools. This
+   assumes atrium's glass sits on/over u 11.64 (not west of 11.56). pit_rail's own line (u 12.04-12.3) is in the void at
+   F1, so I did not use it literally.
+7. Info: pit east-wall door centred at v 11.55 instead of `door_v` 11.44 (0.11 m, to keep a 0.15 m jamb at the wall's south
+   end v 10.5).
+8. Info: walking DOWN the bleacher tiers (0.40 drops) gives 8 airborne frames per step in the engine replica (snap is
+   0.25); walking up is smooth. Expected for 0.40 tiers; the aisle `pit_stair` is the smooth route.
+
+## r4: what is built (`zone_quad.py`, ported from r2; no r3/r3.1 pieces left)
+- **Pit at L1 0.15**: carpet over `room('pit')` (top 0.155) + 6 WALK_ tiles at 0.15 (<= 12 m); 32 QP pit four-tops
+  (116 seats; 1 table nudged 0.1 m off the curved stair, chairs dropped at stair feet, columns and the bleacher island).
+- **Pit east wall** `pit_wall_e` L1 -> 3.9 (wall_paint, wood wainscot 1.2 + white line), 3 x 65" TVs at `tv_v` (bottom
+  L1 + 1.8) with wall plates, **open** 1.8 m double door at v 11.55: jambs + lintel, two wood leaves parked at 90 deg into
+  the pit, no COL_ across the opening (COL_ on the wall pieces and leaves). `pit_wall_n` / `pit_wall_s` not built (r4).
+- **Bleacher island** u 12.51-16.3, v 19.46-39.09: 4 tiers x 0.40 (WALK_ 0.55 / 0.95 / 1.35 / 1.75), split at `pit_stair`
+  (circulation's), pale maple, riser shadow lines, red cushions on tiers 1-3. Back u 12.51 = the top tier's wood face down
+  to L1, frameless glass guard 1.07 + steel rail on top; both ends stepped glass guards on tiers 2-4 (> 0.5 above L1).
+  COL_: back (L1 -> 2.82) and both ends (u 12.51-15.35, L1 -> 2.82).
+- **Kiosk** at L1: the 2-screen wood console (3.2 x 0.8, sloping top 1.12 -> 0.82 above L1) against `kiosk` u1 18.36,
+  v 16.06-19.26, facing +u (pit); COL_. Elevator rect left free (circulation).
+- **F1 (4.3) furniture**, filtered against the voids from `f1_plate.voids` (atrium, u_stair_well, curved_stair_top) + 1.2 m
+  rail bands + the three keep-clear rects of the brief: 21 west-strip four-tops, 7 window two-tops (2 QP anchors in the open
+  NW court skipped), booth room (1.2 wood + glass to 2.4, table inside), 9 red sofa groups (3 moved, see 3/4), 3 dark seat
+  rows + the curved bench, counter rail + 32 stools, tan side tables (5 dropped: columns / keep-clear).
+- **Carpet stripes**: 8 in the pit (L1), 12 on the F1 strips, clear of voids, sofas, booth, bench, keep-clear rects.
+- Seats: pit 116 | F1 tables 102 + stools 32 = 134 (packet "upper level 140") | bench + ottomans 41 | sofas 61.
+- Budget: 21.4k visible tris (35k), 12 materials, 110 COL_, 14 WALK_; quad-only GLB 0.33 MB.
+
+## r4: shots / compares (scratch `.agent/curry-quad/`)
+The shared r4 shell/atrium/circulation are not built yet (zone_shell.py still r2 and fails on plan v4), so every shot uses
+**zone quad + scratch-only stand-ins** (`.agent/curry-quad/tools/ctx_build.py`: L1 floor, F1 slab + WALK_ 0.3 short of
+the voids, glass void rails, curved-stair + pit-stair ramps, columns, elevator bridge). Game bundle built with a GLB redirect
+(`.agent/curry-quad/tools/build_scratch.mjs`, never touches `src/`).
+- `research/raw/interiors/curry-student-center/compare-quad-r4-pano.png`: panorama Curry-Atrium yaw 0 / -110 / 180
+  (pitch 0, fov 100) vs game from the bleacher top (u 14.4, v 30.0, feet 1.75): `s_y0.png`, `s_y-110.png`, `s_y180.png`.
+  Matches: pit tables on one floor round the island, maple tiers with red cushions, guarded back edge with L1 visible behind
+  it, the curved stair rising beside the island to the gallery, F1 gallery one storey up. Differences: the panorama's L1
+  under the galleries is furnished (request 1); the white coffered ceiling / skylight and the balcony rings are atrium's.
+- `s_pitE.png` (pit u 22, v 25, yaw +u): east wall, 3 TVs + plates, wainscot, pit four-tops.
+- `s_west.png` (F1 u 9.8, v 40, yaw -v): west-strip four-tops, counter rail + stools facing the void, booth far end.
+- `s_bench.png` (F1 lounge u 12, v 51.5, yaw -u): the curved bench / low wall.
+- `s_over.png` (F1 NE lounge u 27.5, v 41, looking SW down): pit tables, east wall + open door, bleachers, moved sofa group.
+- Plan overlays (QP red over the section): `research/raw/interiors/curry-student-center/overlay/quad-r4-cut6.0.png` (F1
+  furniture on QP within ~0.3 m except the moved groups of request 3/4) and `quad-r4-cut3.0.png` (L1).
+  (Your topdown.py/overlay.py crash on r4 rooms without `rect`/`poly` (f1_plate, wa_mid): I used patched copies in
+  `.agent/curry-quad/tools/`; fix: skip rooms that have neither.)
+
+## r4: walk test (engine replica, `.agent/curry-quad/quad_walktest_r4.py` on the quad + stand-in .blend)
+L1 pit round the island OK; L1 west of the island (behind its back, u 12.05) OK; L1 -> tiers 1..4 -> 1.75 OK; bleacher top
+-> tiers -> pit reaches 0.15 (FAIL only on the airborne-frames criterion, see 8); L1 -> pit_stair -> tier 4 N OK; pit ->
+open door -> food-court side (30.0, 11.6) OK; pit table aisles OK; F1 curved-stair top -> lounge tables OK; F1 lounge ->
+Gallery 360 start past the bench OK; F1 aisle along the stools OK; F1 table aisle OK; F1 -> elevator-bridge end OK;
+F1 west -> south strip (lane u 9.6) OK; F1 lounge east past the moved sofa OK. Guards: bleacher back, S end (tier 4),
+N end (tier 3), island back face from L1, curved bench, west counter: all blocked OK. **19 / 20** (the 1 = the expected tier
+hop of request 8). Output: `.agent/curry-quad/walktest_r4.txt`.
+Re-run on the full shared build once shell/atrium/circulation are r4.
+
+**LEAD → quad (r4, 04:00):** the F1 west edge is the void line **u 11.64** (atrium's glass balustrade stands on it). `edge('pit_rail')` (u 12.04-12.30) lies inside the void: place your counter rail + stools ON the slab behind the glass, i.e. counter front face at u ≈ 11.5, stools west of it (u ≈ 10.9). Nothing of yours east of u 11.64 at F1.
+
 **LEAD NOTICE r4.1 (quad, 2026-12-19):** user answers changed the plan: the 180° two-flight stair is right inside the red-canopy entrance (now `u_stair_1/2` in plan.json, built by circulation); the 4 steps at the canopy are OUTSIDE, so the r4 door landings/steps are withdrawn (only the NW court keeps a 0.6 landing + 3 steps). plan.json regenerated (v4, r4.1). Read the new **"r4.1 delta"** at the top of zone-quad.md and stacking.md §4/§5.1 before continuing.
 
 **LEAD REVIEW r2: ACCEPT -> see review-quad.md (r2 section)**

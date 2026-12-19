@@ -1,3 +1,107 @@
+**LEAD REVIEW r4.1: ACCEPT -> see review-shell.md (top)**
+
+shell r4.1 fix 1 done (was READY) (lead review r4.1 fix list (1) applied, see "shell r4.1 fix 1" below)
+
+## shell r4.1 fix 1 (reply to review-shell.md r4.1)
+1. **L1 pocket wall back on the QP line**: `pocket_w` u 26.6 from the corridor_e north wall (v 46.75) to v 54.5, `pocket_w2`
+   diagonal to (28.6, north wall face), both 0.15 → 3.9 + COL_; corridor_e north wall starts at u 26.6 again (Crossroads opening
+   unchanged). The F1 closure stays on u 29.08 (4.3 → 8.1). The three points are the lead's QP reading (review), local
+   constants `PK` in zone_shell.py. Overlay y 2.0 re-run: `research/raw/interiors/curry-student-center/overlay-shell-r4-y2.0.png`
+   (NE crop `...-y2.0-ne.png`): the wall sits on QP's red line within ~0.2 m. Walk test re-run (`.agent/curry-shell/wt_r4.out`):
+   **31/31** incl. 2 new stops (pocket wall u 26.6 at v 50 → stopped u 26.18; diagonal at v 56.6 → stopped u 27.82);
+   under-lounge → corridor_e → food-court doors and → Crossroads still pass; L1 sweep 2353/2353 at 0.15, F1 sweep 977/977 at 4.3.
+   12.7k tris, 83 COL_.
+
+
+## shell r4.1 → LEAD: requests (newest first)
+REQUEST r4.1-1 (ownership of the door landings): the coordinator's task for this round gave "the door landings and the 4 steps
+  down inside each street door" to shell, while zone-common (owners) and zone-circulation r4.1 item 1 give the only remaining
+  one (NW court, 0.6 + 3 steps) to circulation. I follow the briefs: `DOOR_STEPS = False` in zone_shell.py (I cut the holes
+  for `nw_court.landing` + `step_nw_court`, circulation fills them). The generic code (landing slab + WALK_, treads +
+  nosings, STAIR_, glass guards + COL_ on both open sides) is in the file and was walk-tested in r4 with all 5 doors; flip
+  `DOOR_STEPS = True` if you want shell to build it (tell circulation to drop it then).
+REQUEST r4.1-2 (lane A, blocks the U-stair): the exterior still RENDERS the main mass's internal edges u = 4.8 (v 49-57.45) and
+  v = 49 (u 2.3-4.8) plus the tall wall at u 2.3 (v 46-49): from the hall (`.agent/curry-shell/hall.png`) and from
+  f1_arrival (`f1_arrival.png`) a white wall + a concrete wall stand inside `u_stair_well`, i.e. across `u_stair_2`
+  (u 2.6-4.85, v 47.55-50.91). requests.md #10 should be extended to hide them y 0..10 (colliders are already gone).
+REQUEST r4.1-3 (lane A): the exterior steel service door on u 2.3 at v 47.3 (y 0.15-2.45) now opens under the U-stair mid
+  landing (2.225): I dropped its interior leaf. Remove/move the exterior door or confirm.
+REQUEST r4.1-4 (lane A): the West Addition pavilion's slab-edge band and granite fascia (`pav.band(...)`, depth 0.45/0.55,
+  y ≈ 7.2-8.4) are also drawn on its hidden east edge u = 0 and protrude 0.55 m into the main block, so from F1 they cover the
+  top of the closed old west wall (u 0.3, y 3.9-8.1): `.agent/curry-shell/f1_westwall.png`, `f1_west.png`.
+REQUEST r4.1-5 (plan check, no action needed unless you disagree): overlay at y 5.5
+  (`research/raw/interiors/curry-student-center/overlay-shell-r4-y5.5.png`): QP draws the north lounge's east wall at
+  u ≈ 26.5 (v 46.75-55) and ≈ 28.6 near the party wall; plan.json/brief put the F1 closure at `lounge_n.u1` 29.08. I built
+  29.08 (brief).
+REQUEST r4.1-6 (atrium, FYI): my F1 slab edge faces run exactly on the void edges (atrium rect u 11.64 / v 10.66 / v 38.98,
+  3.9-4.3). Atrium's white fascia must sit on the void side of these lines (or replace the face) to avoid z-fighting.
+FYI tools: `topdown.py` and `overlay.py` crash on rooms that only carry `rects` (f1_plate, ground_under_f1); my patched copies
+  are `.agent/curry-shell/topdown.py` (also clips per face instead of dropping whole objects, needed because zones join per
+  material) and `.agent/curry-shell/overlay.py`.
+
+## shell r4.1 (2026-12-19), what was built
+File: `assets/blender/interiors/curry-student-center/zone_shell.py` (r2 code ported; everything from plan.json v4 r4.1 via G).
+- **L1 floor 0.15** (`G_floor*`, slab 0-0.15) over the main outline + canopy block; holes: pit poly (quad; cells cut by its slanted
+  edges drop to 0.146 so quad's floor wins, no z-fight), every stairs[] rect inside the main block (`u_stair_1/2`,
+  `curved_stair`, `pit_stair`, `wa_quad_n`, `step_nw_court`), `u_stair_landing`, `nw_court.landing`. Tile in the entry hall /
+  well / east wing, wood in Starbucks+afterHOURS, carpet elsewhere. WALK_ at 0.15 (≤ 12 m, 2 cm overlaps so no seam on shared
+  edges). No door landings at 0.75 (r4.1).
+- **F1 slab 3.9-4.3** (`ceiling` 3.9-4.2 + finish 4.2-4.3): over the whole outline minus `atrium`, `u_stair_well` and
+  `curved_stair_top`; carpet + WALK_ 4.3 over `f1_plate.rects` (west strip, south strip, lounge, `f1_arrival`), 0.3 short of
+  the three voids except at the elevator bridge (v 13.6-15.6), the curved-stair arrival (v 40.29) and the U-stair flight-2
+  arrival (u 2.6-4.85 at v 50.91); `floor_dark` and no WALK_ over the closed east wing. Its underside is the **L1 ceiling 3.9**
+  (open over the well and the curved-stair top).
+- **Perimeter walls** 0.28-0.5 inside the outline, 0 → **8.1**, one wall per inset edge with openings at any height: door gaps
+  (S, SW, NW court, canopy; head door y + h + 0.2), ground-floor windows 1.0-3.3 (8 S, 4 E), **First-floor windows 5.0-7.4**
+  (18 S, 12 E, 1 SW stub at v 2.0 = the exterior's `punched(..., 5.0, 7.4)`), NW-court slot (L1 + 4.35-5.6), **Gallery 360
+  opening u 7.4-9.8, y 4.3-7.0** in the north wall (no COL across it, reveal liners). Old west wall u 0.3: open at L1 for
+  v 10.9-40.7 (addition's step face/rail), closed 3.9-8.1. Reveal liners + stone sills on every window. COL_ follows the
+  solid parts except across walk openings (windows never let the player out).
+- **F1 closures**: walls 4.3-8.1 + COL_ on u 29.3 (south strip, v 0.5-10.64) and u 29.08 (lounge, v 38.98-north). Canopy block
+  walls (u 2.6, north) run 0-8.1 like every perimeter wall.
+- **F1 ceiling 8.1** over everything but the atrium (U-stair well included). Downlights: 191 on the L1 ceiling, 109 on the F1
+  ceiling (well included); slot diffusers on the F1 ceiling over the west strip.
+- **L1 partitions** (0.15 → 3.9): corridor_e S/N (Crossroads opening u 32-35) + end wall with 2 double doors, "Food Court"
+  sign; corridor walls start at the pit east wall line u 29.08 (r4: L1 is open under the lounge) and a short closure
+  u 29.08, v 38.98-40.74 closes the kitchen strip behind the pit wall; pocket wall u 29.08 north of the corridor; Crossroads
+  W/E, Market S/N, BOH W/S (staff door, sign); Starbucks N shop front + W partition on u 28.83 with the afterHOURS door
+  v 1.8-3.6.
+- **Piers** (QP columns_sq outside the atrium + 1 m): 16 on L1 (0.15-3.9), 17 on F1 (4.3-8.1); the L1 pier at (1.38, 40.14)
+  is skipped (overlaps `wa_quad_n`).
+- **Removed** (r2/r4 → r4.1): 1.05/1.75 floors, west-edge rail (now addition's), r2 vestibule screens, entry-stair/hall-edge
+  prisms, the r4 door landings + 4 steps (flag), the canopy inner glass screen at u 4.9 (it stood in the well / across
+  flight 2, and no source places it in the new hall), the service-door leaf (REQUEST r4.1-3), the r4 entry_void pocket
+  room and guard.
+- Budget: **12.7k visible tris** (r2: 7.9k; the second storey of walls/windows/piers/slab is the increase; ≤ 20k brief),
+  14 objects (one per material), 82 COL_, 79 WALK_, 0 STAIR_. Scratch GLB 0.71 MB (shell alone).
+
+### Acceptance (r4 brief)
+- Section renders (my patched topdown): `.agent/curry-shell/top_y2.0.png` (L1: floor, partitions, piers, holes at pit / stairs
+  / well / NW landing), `.agent/curry-shell/top_y5.5.png` (F1 plate, closed east wing, voids atrium / well / curved-stair top).
+- Overlay of the F1 plate on QP: `research/raw/interiors/curry-student-center/overlay-shell-r4-y5.5.png` (+ `-y2.0`): west,
+  south, north walls and the atrium hole sit on QP's lines; the well matches QP's canopy treads (v 48.5-50.86); lounge east
+  wall see REQUEST r4.1-5.
+- Walk test (shell-only scratch .blend, engine replica `.agent/curry-shell/wt_r4.py`, output `wt_r4.out`): **29/29**:
+  canopy / south / SW in-points at 0.15 → 5 m inward; hall north and west walls stop; L1 S/E/N/court walls, afterHOURS wall stop;
+  afterHOURS door, corridor_e → food-court doors, corridor → Crossroads, hall → under the lounge → west strip pass at 0.15;
+  F1 S wall, closed W wall, both east closures, N wall, court wall, f1_arrival W/N walls stop; U-stair arrival (3.7, 51.2) →
+  f1_arrival → lounge, lounge → west strip → south strip at 4.3; Gallery 360 opening passable; F1 (8.6, 57.0) = 4.3,
+  (19.9, 41.0) = 4.3; **L1 sweep 2353 points all 0.15**, **F1 sweep 977 points all 4.3**; WALK_ levels {0.15, 4.3} (none at
+  1.75 / 5.2). The routes through the U-stair / curved stair / NW court landing need circulation (lead's integrated test).
+- Shots (scratch game build with the shell-only GLB patched into `.agent/curry-shell/game/game.js`; exterior + ground only),
+  960×540 in `.agent/curry-shell/`: `hall.png` (canopy hall → well; lane-A walls inside the well, REQUEST r4.1-2),
+  `l1_lounge.png` (L1 under the lounge toward the atrium: 3.9 ceiling, piers), `l1_south.png` (south strip at L1, ground
+  windows), `l1_fc.png` (food court → atrium, Starbucks shop front), `f1_gallery.png` (lounge → Gallery 360 opening; exterior
+  brick still behind it, lane A #20), `f1_south.png` (F1 south strip, First-floor windows, piers, diffusers), `f1_west.png`,
+  `f1_westwall.png` (REQUEST r4.1-4), `f1_arrival.png`. The sunlit stripes on far walls are the known exterior-shadow issue.
+- Combined scratch build shell + circulation (04:07 version) + atrium (`.agent/curry-shell/glb2/`, `wt_comb.py` → `wt_comb.out`):
+  **7/7**: canopy in-point → `u_stair_1` → landing 2.225 → `u_stair_2` → f1_arrival (4.3) and back down to the hall (0.15);
+  L1 → `curved_stair` → lounge (19.9, 41.1) at 4.3; NW court landing 0.6 → steps → L1; lounge → Gallery 360 opening at 4.3;
+  circulation's well rails on u 7.3 and v 50.91 hold. Shots `comb_hall.png` (U-stair flight 1 under the slab edge at v 50.91,
+  well open to the 8.1 ceiling), `comb_arrival.png` (f1_arrival over the well, glass rails).
+- No compare against a photo this round: the shell's r4 changes are levels/openings; the r2 strip compare still applies.
+
+---
 **LEAD NOTICE r4.1 (shell, 2026-12-19):** user answers changed the plan: the 180° two-flight stair is right inside the red-canopy entrance (now `u_stair_1/2` in plan.json, built by circulation); the 4 steps at the canopy are OUTSIDE, so the r4 door landings/steps are withdrawn (only the NW court keeps a 0.6 landing + 3 steps). plan.json regenerated (v4, r4.1). Read the new **"r4.1 delta"** at the top of zone-shell.md and stacking.md §4/§5.1 before continuing.
 
 **LEAD REVIEW r2: ACCEPT -> see review-shell.md (r2 section)**

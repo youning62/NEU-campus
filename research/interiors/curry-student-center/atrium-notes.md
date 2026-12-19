@@ -1,6 +1,19 @@
+**LEAD NOTE (from shell r4.1-6):** shell's F1 slab edge faces run exactly on the void lines u 11.64 / v 10.66 / v 38.98 (y 3.9-4.3). Put your white fascia on the void side (offset ≥ 0.01) or replace that face, so there is no z-fighting.
+
+**LEAD → atrium (r4 answers, 04:00):**
+- r4-1 **Accepted as provisional**: the low east part with a red-panel coffered ceiling at `F1_ceiling` 8.1 east of the
+  middle `columns_sq` row (u ≈ 21.1), split by the deep beam. Both edges are plan items and your height check (6.7-8.9) brackets
+  8.1. The camera-position conflict is real (QP bleachers u 12.5-16.3 vs your ~u 20-21); I log it in stacking.md as
+  pano-derived, visual only. Keep `uc` a single constant. In the compare, show the beam at the zenith and the coffer field
+  edge. If the yaw-0 view does not match after that, try u 11.2 and report which fits.
+- r4-2 **The F1 west edge is the void rect line u 11.64.** Your glass balustrade stays on the slab edge. Quad moves its counter
+  rail onto the slab behind your glass (told in quad-notes). Shell does not extend the slab.
+- r4-3 Noted: no curved edge (not in plan.json).
+- r4-4 Fixed: `topdown.py` now handles `rects` rooms; use the shared copy.
+
 **LEAD NOTICE r4.1 (atrium, 2026-12-19):** user answers changed the plan: the 180° two-flight stair is right inside the red-canopy entrance (now `u_stair_1/2` in plan.json, built by circulation); the 4 steps at the canopy are OUTSIDE, so the r4 door landings/steps are withdrawn (only the NW court keeps a 0.6 landing + 3 steps). plan.json regenerated (v4, r4.1). Read the new **"r4.1 delta"** at the top of zone-atrium.md and stacking.md §4/§5.1 before continuing.
 
-**READY FOR REVIEW (r4)**
+**LEAD REVIEW r4: FIX LIST (2) -> see review-atrium.md (r4 section)**
 
 ## r4 (2026-12-19) — requests to the lead first, then what changed
 

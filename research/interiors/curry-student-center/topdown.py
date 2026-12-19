@@ -57,9 +57,11 @@ def poly(pts, col, w=2):
     q = [P(*p) for p in pts]; d.line(q + [q[0]], fill=col, width=w)
 S = G.PLAN['shell']
 for k in ('main_outline', 'canopy_block', 'addition_outline'): poly(S[k]['poly'], (0, 0, 0), 3)
-for r in G.PLAN['rooms']:
-    pts = r.get('poly') or [(r['rect'][0], r['rect'][2]), (r['rect'][1], r['rect'][2]), (r['rect'][1], r['rect'][3]), (r['rect'][0], r['rect'][3])]
-    poly(pts, (40, 90, 220), 1); d.text(P(*pts[0]), r['id'], fill=(40, 90, 220))
+R4 = lambda a: [(a[0], a[2]), (a[1], a[2]), (a[1], a[3]), (a[0], a[3])]
+for r in G.PLAN['rooms']:   # r4: rooms may carry poly, rect or rects (f1_plate, ground_under_f1)
+    shapes = [r['poly']] if r.get('poly') else [R4(r['rect'])] if r.get('rect') else [R4(a) for a in r.get('rects', [])]
+    for pts in shapes:
+        poly(pts, (40, 90, 220), 1); d.text(P(*pts[0]), r['id'], fill=(40, 90, 220))
 for s in G.PLAN['stairs']:
     a = s['rect']; poly([(a[0], a[2]), (a[1], a[2]), (a[1], a[3]), (a[0], a[3])], (240, 140, 0), 2)
 for v in G.PLAN['vendors']:

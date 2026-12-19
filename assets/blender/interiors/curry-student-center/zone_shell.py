@@ -1,20 +1,37 @@
-"""zone 'shell' (prefix G_): main-block shell of the Curry Student Center entrance level.
+"""zone 'shell' (prefix G_), round r4.1: the main-block shell of the Curry Student Center.
 
-Floors (upper level 1.05 with holes for the atrium / stairs / entry hall / door landings), the canopy entry hall at the
-sill (one space with the canopy vestibule since lane A removed the u = 4.8 / v = 49 colliders), perimeter walls 0.3 inside
-the exterior outline with door gaps and the exterior's window openings (reveals + sill boards), the open west edge
-(step face + glass rail onto the West Addition middle tier), partitions (corridor_e, Starbucks/afterHOURS shop front,
-Market, back of house, Crossroads), flat ceilings 4.2 with downlights + slot diffusers, red clad piers.
-Everything is read from plan.json via G (see research/interiors/curry-student-center/zone-shell.md and shell-notes.md).
+r4.1 stacking (research/interiors/curry-student-center/stacking.md r4.1, plan.json v4 / r4.1): every street door lands on
+L1 0.15 (user 1st floor = NEU Ground; the canopy's sunken steps are outside), except the NW court (inside landing 0.6 +
+3 steps, circulation); F1 4.3 = user 2nd floor (NEU First), reached by the canopy U-stair (circulation) in u_stair_well.
+Built here (everything read from plan.json through G; see zone-shell.md "r4.1 delta" / "r4 delta" and shell-notes.md):
+  * L1 floor 0.15 over the main outline + canopy block (holes: pit poly = quad, every stairs[] rect, the U-stair mid
+    landing, the NW court landing), WALK_ rects <= 12 m.
+  * F1 slab 3.9-4.3 (its underside is the L1 ceiling) over the outline minus the atrium rect, u_stair_well and
+    f1_plate.curved_stair_top; carpet top + WALK_ at 4.3 over f1_plate.rects (0.3 short of the voids, except at the
+    curved-stair / U-stair arrivals and the elevator bridge); closed (no WALK_) over the east wing.
+  * Perimeter walls 0.3 inside the exterior outline from 0 to F1_ceiling 8.1: door gaps, ground-floor windows (1.0-3.3),
+    First-floor windows (5.0-7.4) at the exterior's positions, NW-court slot, Gallery 360 opening u 7.4-9.8 y 4.3-7.0 in
+    the north wall; the old west wall (u 0.3, v 10.9-40.7) is open at L1 and closed from 3.9 up.
+  * F1 closures: east of the plate (u 29.3 / 29.08). Flat F1 ceiling 8.1 (U-stair well included), downlights on both
+    ceilings.
+  * L1 partitions of the east wing (corridor_e, Crossroads, Market, BOH, Starbucks/afterHOURS shop front + west door).
+  * Red piers (QP columns_sq outside the atrium) L1 -> 3.9 and F1 -> 8.1.
+  * Door landings + steps: r4.1 keeps only the NW court one, owned by circulation (zone-circulation.md r4.1 item 1);
+    DOOR_STEPS = True builds it here instead (generic code from the r4 coordinator assignment; see shell-notes.md r4.1).
 """
 import math
 
-# small local constants (metres)
-SLAB = 0.1          # floor slab thickness (top layer carries the room material, the rest below is a painted plinth)
+DOOR_STEPS = False  # r4.1: the only remaining door landing (NW court) is circulation's; True builds it here
+
+SLAB_TOP = 0.1      # carpet / floor finish layer on top of the F1 slab
 PT = 0.15           # partition thickness
-RAIL_H = 1.07       # glass rail height
+RAIL_H = 1.07       # guard height
 PIER = 0.85         # pier size
 DOOR_H = 2.3        # interior door head above floor
+WALK_MAX = 12.0     # max WALK_ rect side
+F1_WIN = (5.0, 7.4)     # exterior First-floor punched windows (curry-student-center.js punched(..., 5.0, 7.4))
+L1_WIN = (1.0, 3.3)     # exterior ground-floor windows
+GAL_TOP = 7.0           # Gallery 360 opening head (stacking.md section 6, lane A #20)
 
 
 def inset(poly, d):
@@ -39,7 +56,7 @@ def build(bk, G, M):
     import bpy, bmesh
     P = G.PLAN; R = G.room
     D = P['shell']['inset']['d']; T = P['shell']['wall_t']
-    FL, SILL, COURT, CL, WAM = G.Y('upper'), G.Y('sill'), G.Y('court'), G.Y('ceiling'), G.Y('wa_mid')
+    L1, LAND, L1C, F1, F1C = G.Y('L1'), G.Y('landing'), G.Y('L1_ceiling'), G.Y('F1'), G.Y('F1_ceiling')
     before = set(bpy.data.objects.keys())
     cnt = {}
 
@@ -50,14 +67,13 @@ def build(bk, G, M):
     # ------------------------------------------------------------------ outline: main block + canopy block (one space)
     main = [tuple(p) for p in P['shell']['main_outline']['poly']]
     can = [tuple(p) for p in P['shell']['canopy_block']['poly']]
-    sh = [p for p in main if p in can]                       # shared run in main order
+    sh = [p for p in main if p in can]
     i0, i1 = main.index(sh[0]), main.index(sh[-1])
     comb = main[:i0 + 1] + [p for p in can if p not in main] + main[i1:]
     ins = inset(comb, D)
     N = len(ins)
     U_MAX = max(p[0] for p in comb)
 
-    # north chain of the inset outline (slightly skewed party wall): v_top(u)
     north = [(ins[i], ins[(i + 1) % N]) for i in range(N)
              if min(ins[i][1], ins[(i + 1) % N][1]) > 50 and abs(ins[i][0] - ins[(i + 1) % N][0]) > 0.5]
     def vtop(u):
@@ -66,11 +82,17 @@ def build(bk, G, M):
             if lo - 1e-6 <= u <= hi + 1e-6:
                 return a[1] + (u - a[0]) * (b[1] - a[1]) / (b[0] - a[0])
         return min(min(a[1], b[1]) for a, b in north)
-    north_pts = sorted({p for e in north for p in e})        # kink vertices
+    north_pts = sorted({p for e in north for p in e})
     GT = math.floor(min(p[1] for p in north_pts) * 100) / 100   # grid top (below every v_top)
 
     def in_rect(u, v, r, m=0.0):
         return r[0] - m <= u <= r[1] + m and r[2] - m <= v <= r[3] + m
+
+    def cell_in(c, r):          # cell fully inside rect
+        return c[0] >= r[0] - 1e-6 and c[1] <= r[1] + 1e-6 and c[2] >= r[2] - 1e-6 and c[3] <= r[3] + 1e-6
+
+    def cmid(c):
+        return ((c[0] + c[1]) / 2, (c[2] + c[3]) / 2)
 
     # ------------------------------------------------------------------ edge-aligned boxes
     def frame_of(a, b):
@@ -79,7 +101,7 @@ def build(bk, G, M):
         return e, n, L
 
     def put(name, mat, a, b, s0, s1, d0, d1, y0, y1):
-        """box along a->b from s0..s1, d0..d1 to the LEFT (d > 0 = left/inward of a CCW outline), y0..y1"""
+        """box along a->b from s0..s1, d0..d1 to the LEFT (d > 0 = inward of a CCW outline), y0..y1"""
         if s1 - s0 < 1e-3 or d1 - d0 < 1e-4 or y1 - y0 < 1e-4: return None
         e, n, _ = frame_of(a, b)
         pa = (a[0] + e[0] * s0 + n[0] * d0, a[1] + e[1] * s0 + n[1] * d0)
@@ -91,9 +113,8 @@ def build(bk, G, M):
         dx, dy = p[0] - a[0], p[1] - a[1]
         return dx * e[0] + dy * e[1], dx * n[0] + dy * n[1], L
 
-    def glazing(tag, a, b, s0, s1, yb, yt, dc, mull=1.6, gl=True):
-        """glass pane centred at depth dc + dark frame (jambs, head, sill rail, mullions <= mull apart)"""
-        if gl: put(nm(f'G_{tag}_glass'), M['glass'], a, b, s0, s1, dc - 0.01, dc + 0.01, yb, yt)
+    def glazing(tag, a, b, s0, s1, yb, yt, dc, mull=1.6):
+        put(nm(f'G_{tag}_glass'), M['glass'], a, b, s0, s1, dc - 0.01, dc + 0.01, yb, yt)
         f = 0.05; dd = 0.04
         put(nm(f'G_{tag}_fr'), M['dark_metal'], a, b, s0, s0 + f, dc - dd, dc + dd, yb, yt)
         put(nm(f'G_{tag}_fr'), M['dark_metal'], a, b, s1 - f, s1, dc - dd, dc + dd, yb, yt)
@@ -110,105 +131,87 @@ def build(bk, G, M):
         put(nm(f'G_{tag}_jamb'), M['dark_metal'], a, b, s1 - f, s1, d0 - 0.01, d1 + 0.01, y0, yt)
         put(nm(f'G_{tag}_head'), M['dark_metal'], a, b, s0, s1, d0 - 0.01, d1 + 0.01, yt - f, yt)
 
+    def solid_ranges(y0, y1, holes):
+        out, cur = [], y0
+        for hb, ht in sorted(holes):
+            hb, ht = max(hb, y0), min(ht, y1)
+            if ht <= hb: continue
+            if hb > cur + 1e-4: out.append((cur, hb))
+            cur = max(cur, ht)
+        if y1 > cur + 1e-4: out.append((cur, y1))
+        return tuple((round(a, 4), round(b, 4)) for a, b in out)
+
     def wall(tag, a, b, d0, d1, y0, y1, mat, ops=(), col=True):
-        """Solid wall along a->b (depth d0..d1 to the left), with openings ops = dicts(s0, s1, yb, yt[, fill]).
-        yb <= y0 means a door (no wall below). COL_ runs continuous except at doors."""
-        ops = sorted(ops, key=lambda o: o['s0'])
+        """Wall along a->b (depth d0..d1 left of a->b), y0..y1, with openings ops = dicts(s0, s1, yb, yt[, walk]).
+        Openings may overlap in s at different heights. COL_ follows the solid parts except across 'walk' openings
+        (doors, passages), so windows never let the player through."""
         _, _, L = frame_of(a, b)
-        cur = 0.0
-        for o in ops:
-            put(nm(f'G_{tag}'), mat, a, b, cur, o['s0'], d0, d1, y0, y1)
-            if o['yb'] > y0 + 1e-3: put(nm(f'G_{tag}_lo'), mat, a, b, o['s0'], o['s1'], d0, d1, y0, o['yb'])
-            if o['yt'] < y1 - 1e-3: put(nm(f'G_{tag}_hi'), mat, a, b, o['s0'], o['s1'], d0, d1, o['yt'], y1)
-            cur = o['s1']
-        put(nm(f'G_{tag}'), mat, a, b, cur, L, d0, d1, y0, y1)
-        if col:
-            cur = 0.0
-            for o in ops:
-                if o['yb'] <= y0 + 1e-3 and not o.get('solid_col'):
-                    put(nm(f'COL_G_{tag}'), None, a, b, cur, o['s0'], d0, d1, y0, y1); cur = o['s1']
-            put(nm(f'COL_G_{tag}'), None, a, b, cur, L, d0, d1, y0, y1)
+        ops = [dict(o, s0=max(0.0, o['s0']), s1=min(L, o['s1'])) for o in ops if o['s1'] > 0 and o['s0'] < L]
+        cuts = sorted({0.0, L} | {o['s0'] for o in ops} | {o['s1'] for o in ops})
+        vis, cols = [], []
+        for c0, c1 in zip(cuts, cuts[1:]):
+            if c1 - c0 < 1e-4: continue
+            m = (c0 + c1) / 2
+            here = [o for o in ops if o['s0'] <= m <= o['s1']]
+            vis.append((c0, c1, solid_ranges(y0, y1, [(o['yb'], o['yt']) for o in here])))
+            wk = [o for o in here if o.get('walk')]
+            cols.append((c0, c1, solid_ranges(y0, y1, [(o['yb'] - 0.05, o['yt']) for o in wk])))
+        def emit(runs, name, m_):
+            merged = []
+            for c0, c1, rg in runs:
+                if merged and merged[-1][2] == rg and abs(merged[-1][1] - c0) < 1e-6: merged[-1][1] = c1
+                else: merged.append([c0, c1, rg])
+            for c0, c1, rg in merged:
+                for (ya, yb_) in rg: put(nm(name), m_, a, b, c0, c1, d0, d1, ya, yb_)
+        emit(vis, f'G_{tag}', mat)
+        if col: emit(cols, f'COL_G_{tag}', None)
 
-    # ------------------------------------------------------------------ door landings (vestibules) from doors + steps
-    def door_pt(dd):
-        """candidate inner points of a door on the inset line (u, and inner_u if any)"""
-        nu, nv = dd['n']; pts = []
-        for u0 in {dd['u'], dd.get('inner_u', dd['u'])}:
-            pts.append((u0 - nu * D, dd['v'] - nv * D))
-        return pts
+    def walk_rect(tag, u0, u1, v0, v1, top, th=0.1):
+        """WALK_ rectangles, split into pieces <= WALK_MAX on both axes"""
+        nu = max(1, math.ceil((u1 - u0) / WALK_MAX - 1e-6)); nv = max(1, math.ceil((v1 - v0) / WALK_MAX - 1e-6))
+        for i in range(nu):
+            for j in range(nv):
+                e = 0.02    # small overlap: no seam exactly on shared edges
+                G.ubox(nm(f'WALK_G_{tag}'), None, u0 + (u1 - u0) * i / nu - e, u0 + (u1 - u0) * (i + 1) / nu + e, top - th, top,
+                       v0 + (v1 - v0) * j / nv - e, v0 + (v1 - v0) * (j + 1) / nv + e)
 
-    LANDING_OF = {'southwest': 'sw_steps', 'south': 's_steps', 'nw_court': 'court_steps'}
-    landings = []   # (rect, level, rise, door)
-    for did, sid in LANDING_OF.items():
-        dd, st = G.door(did), G.stair(sid)
-        u0, u1, v0, v1 = st['rect']; ru, rv = st['rise_dir']
-        pu, pv = dd.get('inner_u', dd['u']) - dd['n'][0] * D, dd['v'] - dd['n'][1] * D
-        if ru > 0: r = [pu, u0, v0, v1]
-        elif ru < 0: r = [u1, pu, v0, v1]
-        elif rv > 0: r = [u0, u1, pv, v0]
-        else: r = [u0, u1, v1, pv]
-        landings.append((r, G.Y(st['y0']), (ru, rv), dd))
-
-    # ------------------------------------------------------------------ entry hall geometry
-    es = G.stair('entry_stair')['rect']                         # u 7.3..9.6, v 46.3..48.6 (rises -v)
-    EH_U1, EH_V = es[1], es[3]                                  # lounge strip east bound, hall north part starts here
-    cb = G.edge('curved_balustrade')['pts']
-    curve = sorted([tuple(p) for p in cb], key=lambda p: -p[1])  # north -> south
-    cv = [p for p in curve if p[1] > EH_V]
-    lo = next(p for p in curve if p[1] <= EH_V)
-    hi = cv[-1]
-    t = (hi[1] - EH_V) / (hi[1] - lo[1])
-    foot = (hi[0] + (lo[0] - hi[0]) * t, EH_V)                  # curve meets the stair-foot line
-    ctop = (cv[0][0], vtop(cv[0][0]))                           # curve extended north to the wall line
-    curve_line = [ctop] + cv + [foot]                           # north -> south
-    def curve_u(v):
-        for (a, b) in zip(curve_line, curve_line[1:]):
-            if b[1] - 1e-6 <= v <= a[1] + 1e-6:
-                return a[0] + (v - a[1]) * (b[0] - a[0]) / (b[1] - a[1])
-        return curve_line[0][0] if v > curve_line[0][1] else foot[0]
-    hall_u0 = min(p[0] for p in ins if p[1] > 45)               # canopy door line u 2.6
-    hall_south = [hall_u0, es[0], es[2], EH_V]                  # u 2.6..7.3, v 46.3..48.6 at sill
-
-    def special(u, v):      # hall north part + lounge strip west of the entry stair's east side: built as prisms
-        return u < EH_U1 and v > EH_V
-
-    # ------------------------------------------------------------------ floor material / level per point
-    holes = [R('atrium')['rect']] + [s['rect'] for s in P['stairs']
-                                     if G.pip((s['rect'][0] + s['rect'][1]) / 2, (s['rect'][2] + s['rect'][3]) / 2, ins)]
-    MAT_ROOMS = [('corridor_e', 'carpet'), ('starbucks_afterhours', 'wood'), ('foodcourt', 'floor_tile'),
-                 ('market', 'floor_tile'), ('crossroads', 'floor_tile'), ('boh', 'floor_tile'), ('quad', 'carpet'),
-                 ('lobby_s', 'carpet'), ('lounge_n', 'carpet')]
+    # ------------------------------------------------------------------ plan records
+    at = R('atrium')['rect']
+    pit = G.rpoly(R('pit'))
+    plate = R('f1_plate'); prects = plate['rects']; cst = plate['curved_stair_top']
+    ehr = R('entry_hall')['rect']
+    well = R('u_stair_well')['rect']                                # canopy U-stair well: open L1 -> F1 ceiling
+    us2 = G.stair('u_stair_2')['rect']                              # flight 2 arrives at F1 on the well's north edge
+    stairs_in = [s for s in P['stairs'] if G.pip(*cmid(s['rect']), ins)]
+    landings = [(d, d['landing'], G.stair(d['steps'])) for d in P['doors'] if d.get('landing') and d.get('steps')]
+    lands_in = [l for _, l, _ in landings if G.pip(*cmid(l), ins)]
+    holes_l1 = [s['rect'] for s in stairs_in] + lands_in + [P['u_stair_landing']['rect']]
+    br = R('elev_bridge_f1')['rect']
+    keep = [[at[0] - 0.31, at[0] + 0.01, br[2], br[3]],                 # F1 WALK_ up to the elevator bridge
+            [cst[0], cst[1], cst[3] - 0.01, cst[3] + 0.31],              # ... to the curved-stair arrival
+            [us2[0], us2[1], us2[3] - 0.01, us2[3] + 0.31]]              # ... and to the U-stair (flight 2) arrival
+    voids3 = [[r[0] - 0.3, r[1] + 0.3, r[2] - 0.3, r[3] + 0.3] for r in (at, cst, well)]
     _pe = G.edge('pit_wall_e')
-    SB_W = min(_pe['a'], _pe['b'], key=lambda p: p[1])[0]   # Starbucks west wall continues the pit east wall (QP)
+    SB_W = min(_pe['a'], _pe['b'], key=lambda p: p[1])[0]           # Starbucks west wall continues the pit east wall (QP)
+    PE_N = max(_pe['a'], _pe['b'], key=lambda p: p[1])              # pit east wall north end (29.08, 38.98)
+    ce, sb, mkt, cr, bo = (R(x)['rect'] for x in ('corridor_e', 'starbucks_afterhours', 'market', 'crossroads', 'boh'))
+    TILE_ROOMS = [R(x)['rect'] for x in ('foodcourt', 'market', 'crossroads', 'boh')]
 
-    def floor_key(u, v):
-        if not G.pip(u, v, ins): return None
-        if special(u, v): return None
-        if any(in_rect(u, v, h) for h in holes): return None
-        for r, lev, _, _ in landings:
-            if in_rect(u, v, r): return ('floor_tile', lev)
-        if in_rect(u, v, hall_south): return ('floor_tile', SILL)
-        if v < R('lobby_s')['rect'][3]:
-            if u < SB_W: return ('carpet', FL)
-            if u < R('starbucks_afterhours')['rect'][1]: return ('wood', FL)
-        for rid, mk in MAT_ROOMS:
-            if in_rect(u, v, R(rid)['rect']): return (mk, FL)
-        return ('carpet' if u < SB_W else 'floor_tile', FL)
-
-    # grid breakpoints from every rect that matters
+    # ------------------------------------------------------------------ grid
     us, vs = set(), set()
     for p in ins: us.add(round(p[0], 3)); vs.add(round(p[1], 3))
-    rects = holes + [r for r, _, _, _ in landings] + [hall_south] + [R(rid)['rect'] for rid, _ in MAT_ROOMS]
+    for p in pit: us.add(round(p[0], 3)); vs.add(round(p[1], 3))
+    rects = holes_l1 + prects + keep + voids3 + [at, cst, well, ehr, ce, sb] + TILE_ROOMS
     for r in rects:
         us.update((round(r[0], 3), round(r[1], 3))); vs.update((round(r[2], 3), round(r[3], 3)))
-    us.update((SB_W, EH_U1)); vs.update((EH_V, GT))
+    us.update((SB_W,)); vs.update((GT,))
     U = sorted(us)
     V = sorted(y for y in vs if y <= GT)
 
     def merge(keyf):
         """greedy rectangle merge of grid cells with equal key -> [(u0,u1,v0,v1,key)]"""
         nu, nv = len(U) - 1, len(V) - 1
-        key = [[keyf((U[i] + U[i + 1]) / 2, (V[j] + V[j + 1]) / 2) if U[i + 1] - U[i] > 1e-6 and V[j + 1] - V[j] > 1e-6 else None
+        key = [[keyf((U[i], U[i + 1], V[j], V[j + 1])) if U[i + 1] - U[i] > 1e-6 and V[j + 1] - V[j] > 1e-6 else None
                 for j in range(nv)] for i in range(nu)]
         used = [[False] * nv for _ in range(nu)]
         out = []
@@ -225,341 +228,338 @@ def build(bk, G, M):
                 out.append((U[i], U[i2 + 1], V[j], V[j2 + 1], k))
         return out
 
-    # ------------------------------------------------------------------ 1. floors + walkables
-    for (u0, u1, v0, v1, (mk, lev)) in merge(floor_key):
-        top = v1
-        if lev > SILL + 1e-3:
-            G.ubox(nm('G_floor'), M[mk], u0, u1, lev - SLAB, lev, v0, v1)
-            G.ubox(nm('G_plinth'), M['wall_paint'], u0, u1, 0.0, lev - SLAB, v0, v1)
-        else:
-            G.ubox(nm('G_floor'), M[mk], u0, u1, 0.0, lev, v0, v1)
-        if abs(v1 - GT) < 1e-6:     # wedge up to the skewed north wall
-            G.uprism(nm('G_floor_n'), M[mk], [(u0, GT), (u1, GT), (u1, vtop(u1)), (u0, vtop(u0))], 0.0, lev)
-            top = vtop(max(u0, u1))
-        # WALK_ on every floor rect (also at the sill, so feet don't sink 0.15 at the foot of the entrance flights)
-        G.ubox(nm('WALK_G_floor'), None, u0, u1, lev - min(SLAB, lev), lev, v0, top)
+    def top_wedge(name, mat, u0, u1, y0, y1):
+        G.uprism(nm(name), mat, [(u0, GT), (u1, GT), (u1, vtop(u1)), (u0, vtop(u0))], y0, y1)
 
-    # entry hall north part (sill) + lounge strip (upper) along the curved balustrade
-    nk = [p for p in north_pts if hall_u0 < p[0] < ctop[0]]
-    hall_n = [(hall_u0, EH_V), foot] + cv[::-1] + [ctop] + sorted(nk, key=lambda p: -p[0]) + [(hall_u0, vtop(hall_u0))]
-    G.uprism('G_hall_floor', M['floor_tile'], hall_n, 0.0, SILL)
-    strip = [foot, (EH_U1, EH_V), (EH_U1, vtop(EH_U1)), ctop] + cv
-    G.uprism('G_lounge_edge', M['carpet'], strip, FL - SLAB, FL)
-    G.uprism('G_lounge_edge_face', M['wall_paint'], strip, SILL, FL - SLAB)
-    v = EH_V; k = 0
-    while v < vtop(EH_U1) - 1e-6:
-        v2 = min(v + 0.5, vtop(EH_U1))
-        samples = [v, v2] + [p[1] for p in curve_line if v < p[1] < v2]
-        uc = max(curve_u(s) for s in samples)
-        if v2 >= vtop(EH_U1) - 1e-6: v2 = vtop(EH_U1)
-        if uc < EH_U1 - 0.05:
-            G.ubox(f'WALK_G_lounge_edge_{k}', None, uc, EH_U1, FL - SLAB, FL, v, v2); k += 1
-        v = v2
-    # hall (sill) walkable: 0.5 m slices west of the curve (rectangles only, never under the lounge strip)
-    v = EH_V; k = 0
-    while v < vtop(hall_u0) - 1e-6:
-        v2 = min(v + 0.5, vtop(hall_u0))
-        samples = [v, v2] + [p[1] for p in curve_line if v < p[1] < v2]
-        uc = min(curve_u(s_) for s_ in samples)
-        G.ubox(f'WALK_G_hall_{k}', None, hall_u0, uc, 0.0, SILL, v, v2); k += 1
-        v = v2
-    # COL along the hall/lounge edge (on the lounge side) and across the stair foot east of the curve
-    for a, b in zip(curve_line, curve_line[1:]):
-        G.useg(nm('COL_G_hall_edge'), None, a, b, 0.15, SILL, FL + 1.15, side=1)
-    G.useg('COL_G_hall_edge_foot', None, foot, (EH_U1, EH_V), 0.15, SILL, FL + 1.15, side=1)
+    # ------------------------------------------------------------------ 1. L1 floor 0.15 + WALK_
+    def l1_key(c):
+        u, v = cmid(c)
+        if not G.pip(u, v, ins): return None
+        if any(cell_in(c, h) for h in holes_l1): return None
+        corners = [(c[0], c[2]), (c[1], c[2]), (c[0], c[3]), (c[1], c[3])]
+        inpit = [G.pip(x, y, pit) for x, y in corners]
+        if all(inpit) or G.pip(u, v, pit) and sum(inpit) >= 3: return None        # quad's pit floor
+        top = L1 - 0.004 if any(inpit) or G.pip(u, v, pit) else L1                 # under quad's floor at its slanted edges
+        if in_rect(u, v, ehr) or in_rect(u, v, well): mk = 'floor_tile'
+        elif in_rect(u, v, ce): mk = 'carpet'
+        elif u >= SB_W and v < sb[3]: mk = 'wood'
+        elif u >= SB_W or any(in_rect(u, v, r) for r in TILE_ROOMS): mk = 'floor_tile'
+        else: mk = 'carpet'
+        return (mk, top)
 
-    # ------------------------------------------------------------------ 2. perimeter walls (+ door gaps, windows)
+    nwalk1 = 0
+    for (u0, u1, v0, v1, (mk, top)) in merge(l1_key):
+        G.ubox(nm('G_floor'), M[mk], u0, u1, 0.0, top, v0, v1)
+        vt = v1
+        if abs(v1 - GT) < 1e-6:
+            top_wedge('G_floor_n', M[mk], u0, u1, 0.0, top)
+            vt = vtop(max(u0, u1))
+        walk_rect('l1', u0, u1, v0, vt, L1); nwalk1 += 1
+
+    # ------------------------------------------------------------------ 2. F1 slab 3.9-4.3 (underside = L1 ceiling) + WALK_ 4.3
+    def slab_key(c):
+        u, v = cmid(c)
+        if not G.pip(u, v, ins): return None
+        if cell_in(c, at) or cell_in(c, cst) or cell_in(c, well): return None
+        return 'plate' if any(cell_in(c, r) for r in prects) else 'closed'
+
+    for (u0, u1, v0, v1, k) in merge(slab_key):
+        fm = M['carpet' if k == 'plate' else 'floor_dark']
+        G.ubox(nm('G_slab'), M['ceiling'], u0, u1, L1C, F1 - SLAB_TOP, v0, v1)
+        G.ubox(nm('G_f1floor'), fm, u0, u1, F1 - SLAB_TOP, F1, v0, v1)
+        if abs(v1 - GT) < 1e-6:
+            top_wedge('G_slab_n', M['ceiling'], u0, u1, L1C, F1 - SLAB_TOP)
+            top_wedge('G_f1floor_n', fm, u0, u1, F1 - SLAB_TOP, F1)
+
+    def walk_key(c):
+        u, v = cmid(c)
+        if not G.pip(u, v, ins): return None
+        if not any(cell_in(c, r) for r in prects): return None
+        if any(cell_in(c, r) for r in voids3) and not any(cell_in(c, r) for r in keep): return None
+        return 'w'
+    for (u0, u1, v0, v1, _) in merge(walk_key):
+        walk_rect('f1', u0, u1, v0, vtop(max(u0, u1)) if abs(v1 - GT) < 1e-6 else v1, F1)
+
+    # ------------------------------------------------------------------ 3. F1 ceiling 8.1 (over the U-stair well too)
+    def ceil_key(c):
+        u, v = cmid(c)
+        if not G.pip(u, v, ins) or cell_in(c, at): return None
+        return 'c'
+    for (u0, u1, v0, v1, _) in merge(ceil_key):
+        G.ubox(nm('G_ceiling'), M['ceiling'], u0, u1, F1C, F1C + 0.05, v0, v1)
+        if abs(v1 - GT) < 1e-6: top_wedge('G_ceiling_n', M['ceiling'], u0, u1, F1C, F1C + 0.05)
+
+    # ------------------------------------------------------------------ 4. perimeter walls (doors, windows, Gallery 360)
     doors = [G.door(x) for x in ('south', 'southwest', 'nw_court', 'nw_canopy')]
     west = G.edge('west_edge')
+    w_open = sorted((west['a'][1], west['b'][1]))                   # u 0.3, v 10.9..40.7: open at L1
     Lx = math.hypot(comb[1][0] - comb[0][0], comb[1][1] - comb[0][1])
-    S_WIN = [Lx / 2 + (k - 8.5) * 2.6 + 1.3 for k in range(0, 17, 2) if k != 8]   # exterior iS punched windows
-    E_WIN = [6.4, 11.6, 16.8, 22.0]                                                # exterior iE punched windows
-    WIN_W, WIN_HEAD = 1.8, 3.3
-    win_sill = max(1.0, FL + 0.05)
-    d0w, d1w = -0.02, T                       # wall occupies 0.28..0.5 inside the outline
+    S_L1 = [Lx / 2 + (k - 8.5) * 2.6 + 1.3 for k in range(0, 18, 2) if k != 8]   # exterior iS ground-floor windows (1.8 m)
+    S_F1 = [Lx / 2 + (k - 8.5) * 2.6 for k in range(18)]                          # exterior iS First-floor windows (1.0 m)
+    E_L1 = [6.4, 11.6, 16.8, 22.0]                                                # exterior iE ground-floor windows (1.8 m)
+    E_F1 = [s for s in (2.5 + k * 2.6 for k in range(12)) if s <= 32.5]           # exterior iE First-floor windows (1.0 m)
+    SW_F1 = [2.0]                                                                  # exterior iSW First-floor window (v)
+    d0w, d1w = -0.02, T                                                            # wall 0.28..0.5 inside the outline
+    court_u = G.door('nw_court')['inner_u']
+
+    def door_pt(dd):
+        nu, nv = dd['n']; pts = []
+        for u0 in {dd['u'], dd.get('inner_u', dd['u'])}:
+            pts.append((u0 - nu * D, dd['v'] - nv * D))
+        return pts
+
     for i in range(N):
         a, b = ins[i], ins[(i + 1) % N]
         ca, cbb = comb[i], comb[(i + 1) % N]
-        ops = []
+        ops, wins = [], []
         for dd in doors:
             for p in door_pt(dd):
                 s, off, L = proj(a, b, p)
                 if abs(off) < 0.6 and 0 < s < L:
                     w = dd['w'] + 0.4
-                    ops.append({'s0': s - w / 2, 's1': s + w / 2, 'yb': -1, 'yt': dd['y'] + dd['h'] + 0.2, 'door': dd['id']}); break
-        wins = []
-        if ca[1] == 0 and cbb[1] == 0:
-            wins = [(c, a[1]) for c in S_WIN]                    # (u, v) on the inset line
-        elif ca[0] == U_MAX and cbb[0] == U_MAX:
-            wins = [(a[0], v) for v in E_WIN]
-        for p in wins:
-            s, off, L = proj(a, b, p)
-            ops.append({'s0': s - WIN_W / 2, 's1': s + WIN_W / 2, 'yb': win_sill, 'yt': WIN_HEAD, 'win': True})
-        # NW court back wall (exterior u = 7.0): full-height glazed slot v 44.9..45.8 (exterior iCt opening)
-        if ca[0] == cbb[0] and abs(ca[0] - G.door('nw_court')['inner_u']) < 1e-6:
-            for (v0s, v1s) in [(44.9, 45.8)]:
-                s0, _, _ = proj(a, b, (a[0], v1s)); s1, _, _ = proj(a, b, (a[0], v0s))
-                ops.append({'s0': min(s0, s1), 's1': max(s0, s1), 'yb': FL + 0.05, 'yt': CL - 0.25, 'win': True})
-        # the old west wall line is open now (edge west_edge): wall only on the SW stub
+                    ops.append({'s0': s - w / 2, 's1': s + w / 2, 'yb': -1, 'yt': dd['y'] + dd['h'] + 0.2, 'walk': True}); break
+        if ca[1] == 0 and cbb[1] == 0:                                   # south facade
+            wins += [((c, a[1]), 1.8) + L1_WIN for c in S_L1] + [((c, a[1]), 1.0) + F1_WIN for c in S_F1]
+        elif ca[0] == U_MAX and cbb[0] == U_MAX:                         # east facade
+            wins += [((a[0], c), 1.8) + L1_WIN for c in E_L1] + [((a[0], c), 1.0) + F1_WIN for c in E_F1]
+        elif ca[0] == 0 and cbb[0] == 0:                                 # SW stub + old west wall line
+            wins += [((a[0], c), 1.0) + F1_WIN for c in SW_F1]
+        for (p, w, yb, yt) in wins:
+            s, _, L = proj(a, b, p)
+            ops.append({'s0': s - w / 2, 's1': s + w / 2, 'yb': yb, 'yt': yt, 'win': True})
+        if ca[0] == cbb[0] and abs(ca[0] - court_u) < 1e-6:            # NW court back wall: exterior glazed slot 44.9..45.8
+            s0, _, _ = proj(a, b, (a[0], 45.8)); s1, _, _ = proj(a, b, (a[0], 44.9))
+            for yb, yt in ((L1 + 0.05, L1C - 0.25), (F1 + 0.05, 5.6)):
+                ops.append({'s0': min(s0, s1), 's1': max(s0, s1), 'yb': yb, 'yt': yt, 'win': True})
+        if min(a[1], b[1]) > 50:                                         # north party wall: Gallery 360 opening (elllink)
+            g = R('ell_link')['rect']
+            s0, _, _ = proj(a, b, (g[0], a[1])); s1, _, _ = proj(a, b, (g[1], a[1]))
+            if max(s0, s1) > 0 and min(s0, s1) < math.hypot(b[0] - a[0], b[1] - a[1]):
+                ops.append({'s0': min(s0, s1), 's1': max(s0, s1), 'yb': F1, 'yt': GAL_TOP, 'walk': True, 'gal': True})
+        # (the exterior steel service door on u 2.3 at v 47.3 now opens under the U-stair mid landing 2.225: no interior
+        #  leaf, reported to the lead in shell-notes.md r4.1)
         if ca[0] == 0 and cbb[0] == 0:
-            wa = west['a'] if west['a'][1] < west['b'][1] else west['b']
-            a = (a[0], wa[1])
-            ops = []
-            for dd in doors:
-                for p in door_pt(dd):
-                    s, off, L = proj(a, b, p)
-                    if abs(off) < 0.6 and 0 < s < L:
-                        w = dd['w'] + 0.4
-                        ops.append({'s0': s - w / 2, 's1': s + w / 2, 'yb': -1, 'yt': dd['y'] + dd['h'] + 0.2}); break
-        # exterior steel service door on the canopy-block / tall wall (u = 2.3, v 46..49): interior leaf
-        if ca[0] == cbb[0] and abs(ca[0] - G.door('nw_canopy')['u']) < 1e-6:
-            s, _, L = proj(a, b, (a[0], 47.3))
-            if 0.6 < s < L - 0.6: put(nm('G_svc_door_fr'), M['dark_metal'], a, b, s - 0.55, s + 0.55, T, T + 0.03, SILL, SILL + 2.3)
-            if 0.6 < s < L - 0.6: put(nm('G_svc_door'), M['steel'], a, b, s - 0.48, s + 0.48, T, T + 0.045, SILL, SILL + 2.22)
-        wall(f'G_wall{i}', a, b, d0w, d1w, 0.0, CL, M['wall_paint'], ops)
+            # old west wall line: closed v 0.3..10.9 (SW stub), open at L1 v 10.9..40.7 (WA middle tier, addition's rail)
+            _, _, L = frame_of(a, b)
+            sA, _, _ = proj(a, b, (a[0], w_open[1])); sB, _, _ = proj(a, b, (a[0], w_open[0]))
+            sA, sB = sorted((max(0.0, sA), min(L, sB)))
+            ops.append({'s0': sA, 's1': sB, 'yb': -1, 'yt': L1C, 'walk': True})
+        wall(f'wall{i}', a, b, d0w, d1w, 0.0, F1C, M['wall_paint'], ops)
         for o in ops:
-            if not o.get('win'): continue
+            if not o.get('win') and not o.get('gal'): continue
             s0, s1, yb, yt = o['s0'], o['s1'], o['yb'], o['yt']
-            rd0 = -0.11                                            # reveal liners from 0.19 inside the outline
+            rd0 = -0.11 if o.get('win') else d0w                           # reveal liners from 0.19 inside the outline
             put(nm('G_reveal'), M['wall_paint'], a, b, s0, s0 + 0.03, rd0, d1w, yb, yt)
             put(nm('G_reveal'), M['wall_paint'], a, b, s1 - 0.03, s1, rd0, d1w, yb, yt)
             put(nm('G_reveal'), M['wall_paint'], a, b, s0, s1, rd0, d1w, yt - 0.03, yt)
-            put(nm('G_sill'), M['counter_top'], a, b, s0 - 0.06, s1 + 0.06, rd0, d1w + 0.08, yb - 0.04, yb)
+            if o.get('win'):
+                put(nm('G_sill'), M['counter_top'], a, b, s0 - 0.06, s1 + 0.06, rd0, d1w + 0.08, yb - 0.04, yb)
 
-    # ------------------------------------------------------------------ 3. open west edge: step face + glass rail
-    wa_, wb_ = sorted([tuple(west['a']), tuple(west['b'])], key=lambda p: p[1])   # south -> north (u 0.3)
-    gaps = sorted(tuple(g) for g in west.get('gap_v', []))
-    runs, cur = [], wa_[1]
-    for g0, g1 in gaps:
-        if g0 > cur: runs.append((cur, g0))
-        cur = max(cur, g1)
-    if cur < wb_[1]: runs.append((cur, wb_[1]))
-    eu = wa_[0]
-    for k, (r0, r1) in enumerate(runs):
-        G.ubox(f'G_west_step_{k}', M['wood_light'], eu - 0.03, eu, WAM, FL + 0.005, r0, r1)
-        G.ubox(f'G_west_rail_glass_{k}', M['glass'], eu + 0.04, eu + 0.06, FL, FL + RAIL_H - 0.05, r0 + 0.05, r1 - 0.05)
-        G.ubox(f'G_west_rail_top_{k}', M['steel'], eu + 0.025, eu + 0.075, FL + RAIL_H - 0.05, FL + RAIL_H, r0 + 0.02, r1 - 0.02)
-        for vv in (r0 + 0.05, r1 - 0.05):
-            G.ubox(nm('G_west_rail_clamp'), M['steel'], eu + 0.02, eu + 0.08, FL, FL + 0.08, vv - 0.04, vv + 0.04)
-        G.ubox(f'COL_G_west_rail_{k}', None, eu, eu + 0.12, WAM, FL + RAIL_H + 0.9, r0, r1)
-    for g0, g1 in gaps:   # end posts at the gaps (steel), visual
-        for vv in (g0, g1):
-            if wa_[1] < vv < wb_[1]:
-                G.ubox(nm('G_west_rail_post'), M['steel'], eu + 0.02, eu + 0.08, FL, FL + RAIL_H, vv - 0.03, vv + 0.03)
+    # ------------------------------------------------------------------ 5. F1 closures (closed areas, guard)
+    def nface(u): return vtop(u) - T
+    S_FACE = D + T
+    lb = R('lobby_s')['rect']; ln = R('lounge_n')['rect']
+    # east of the F1 plate: closed (CIE 144 / LGBTQA 101 NOT FOUND)
+    wall('f1_e_s', (lb[1], S_FACE), (lb[1], lb[3]), -PT / 2, PT / 2, F1, F1C, M['wall_paint'])
+    wall('f1_e_n', (ln[1], at[3]), (ln[1], nface(ln[1])), -PT / 2, PT / 2, F1, F1C, M['wall_paint'])
 
-    # ------------------------------------------------------------------ 4. entrance landings: glass vestibule screens
-    for r, lev, (ru, rv), dd in landings:
-        u0, u1, v0, v1 = r
-        # walk axis + the two side lines (outside the landing), from the wall face to the steps
-        if ru:
-            wall_end = u0 + T if ru > 0 else u1 - T
-            stair_line = u1 if ru > 0 else u0
-            segs = [((min(wall_end, stair_line), y), (max(wall_end, stair_line), y), sd) for (y, sd) in [(v0, -1), (v1, 1)]]
-            inner = ((stair_line, v0), (stair_line, v1))
-        else:
-            wall_end = v0 + T if rv > 0 else v1 - T
-            stair_line = v1 if rv > 0 else v0
-            segs = [((x, min(wall_end, stair_line)), (x, max(wall_end, stair_line)), sd) for (x, sd) in [(u0, 1), (u1, -1)]]
-            inner = ((u0, stair_line), (u1, stair_line))
-        for (a, b, sd) in segs:
-            # glass side panel standing on the upper floor next to the sunken landing + frame; COL on the outside
-            G.useg(nm('G_vest_glass'), M['glass'], a, b, 0.03, FL, FL + 1.85, side=sd)
-            G.useg(nm('G_vest_rail'), M['dark_metal'], a, b, 0.06, FL + 1.85, FL + 1.95, side=sd)
-            G.useg(nm('G_vest_curb'), M['dark_metal'], a, b, 0.06, FL - 0.01, FL + 0.06, side=sd)
-            for p in (a, b):
-                e = (b[0] - a[0], b[1] - a[1]); L = math.hypot(*e); e = (e[0] / L, e[1] / L)
-                q = (p[0] + e[0] * (0.06 if p == a else -0.06), p[1] + e[1] * (0.06 if p == a else -0.06))
-                pa, pb = (p, q) if p == a else (q, p)
-                G.useg(nm('G_vest_post'), M['dark_metal'], pa, pb, 0.06, lev, FL + 1.95, side=sd)
-            G.useg(nm('COL_G_vest'), None, a, b, 0.12, lev, FL + 2.2, side=sd)
-        # inner door frame at the foot of the steps (posts + header), open
-        a, b = inner
-        hd = lev + 2.75
-        for p, q in ((a, (a[0] + (b[0] - a[0]) * 0.02, a[1] + (b[1] - a[1]) * 0.02)),
-                     ((b[0] + (a[0] - b[0]) * 0.02, b[1] + (a[1] - b[1]) * 0.02), b)):
-            G.useg(nm('G_vest_frame'), M['dark_metal'], p, q, 0.08, lev, hd, side=1)
-        G.useg(nm('G_vest_head'), M['dark_metal'], a, b, 0.08, hd - 0.12, hd, side=1)
-        G.useg(nm('G_vest_transom'), M['glass'], a, b, 0.02, hd, CL - 0.05, side=1)
-        G.useg(nm('G_vest_transom_fr'), M['dark_metal'], a, b, 0.06, CL - 0.1, CL, side=1)
-
-    # canopy vestibule: inner glass screen at u ~ 4.9 with the doors parked open, closed south side (v 49)
-    cu1 = max(p[0] for p in can); cv0 = min(p[1] for p in can)
-    cd = G.door('nw_canopy')
-    su = cu1 + 0.1
-    sv1 = vtop(su) - T
-    a, b = (su, cv0), (su, sv1)
-    dg0, dg1 = cd['v'] - cd['w'] / 2, cd['v'] + cd['w'] / 2
-    hd = SILL + cd['h'] + 0.15
-    for (p0, p1) in ((cv0, dg0), (dg1, sv1)):
-        G.ubox(nm('G_canopy_fixed'), M['glass'], su - 0.01, su + 0.01, SILL, hd, p0, p1)
-        G.ubox(nm('G_canopy_leaf'), M['glass'], su + 0.05, su + 0.07, SILL, hd - 0.1, p0 + 0.1, min(p1, p0 + 1.7))
-        G.ubox(nm('COL_G_canopy_fixed'), None, su - 0.06, su + 0.1, SILL, hd, p0, p1)
-        for vv in (p0, p1):
-            G.ubox(nm('G_canopy_post'), M['dark_metal'], su - 0.04, su + 0.04, SILL, CL, vv - 0.04, vv + 0.04)
-    G.ubox('G_canopy_head', M['dark_metal'], su - 0.05, su + 0.09, hd, hd + 0.12, cv0, sv1)
-    G.ubox('G_canopy_transom', M['glass'], su - 0.01, su + 0.01, hd + 0.12, CL, cv0, sv1)
-    G.ubox('G_canopy_sill', M['dark_metal'], su - 0.05, su + 0.09, SILL, SILL + 0.02, cv0, sv1)
-    # south side of the vestibule (v 49) glazed, so the airlock reads as one
-    G.ubox('G_canopy_s_glass', M['glass'], hall_u0 + T, su, SILL, CL - 0.1, cv0 - 0.01, cv0 + 0.01)
-    G.ubox('G_canopy_s_rail', M['dark_metal'], hall_u0 + T, su, CL - 0.1, CL, cv0 - 0.04, cv0 + 0.04)
-    G.ubox('G_canopy_s_rail2', M['dark_metal'], hall_u0 + T, su, SILL, SILL + 0.08, cv0 - 0.04, cv0 + 0.04)
-    G.ubox('COL_G_canopy_s', None, hall_u0 + T, su, SILL, CL, cv0 - 0.06, cv0 + 0.06)
-
-    # ------------------------------------------------------------------ 5. partitions
-    ce, sb, mkt, cr, bo = (R(x)['rect'] for x in ('corridor_e', 'starbucks_afterhours', 'market', 'crossroads', 'boh'))
-    ln = R('lounge_n')['rect']
-    pe = G.edge('pit_wall_e')
-    E_FACE = U_MAX - D - T                     # east wall interior face
-    S_FACE = D + T                             # south wall interior face
-    def nface(u): return vtop(u) - T           # north wall interior face
+    # ------------------------------------------------------------------ 6. L1 partitions (east wing)
+    E_FACE = U_MAX - D - T
     partition_lines = []
 
-    def part(tag, a, b, ops=(), y0=FL, y1=CL, mat=None, col=True):
-        """centred partition along a->b (PT thick)"""
+    def part(tag, a, b, ops=(), y0=L1, y1=L1C, mat=None, col=True):
         partition_lines.append((a, b))
         wall(tag, a, b, -PT / 2, PT / 2, y0, y1, mat or M['wall_paint'], ops, col)
 
     def sign(tag, text, p, facing, y, size=0.22, wlen=None):
-        """dark plate + illuminated letters on a wall face at plan point p (on the face), readable from `facing`"""
         fu, fv = facing
         w = wlen or (0.62 * size * len(text) + 0.3)
         tu, tv = -fv, fu
         a = (p[0] - tu * w / 2, p[1] - tv * w / 2); b = (p[0] + tu * w / 2, p[1] + tv * w / 2)
         G.useg(nm(f'G_{tag}_plate'), M['sign_bg'], a, b, 0.03, y - 0.08, y + size + 0.1, side=-1)
         o = G.utext(nm(f'G_{tag}_txt'), M['sign_text'], text, p[0] + fu * 0.035, p[1] + fv * 0.035, y, facing, size, depth=0.02)
-        md = o.modifiers.new('dec', 'DECIMATE'); md.ratio = 0.22          # curve text is ~330 tris/glyph; small signs
+        md = o.modifiers.new('dec', 'DECIMATE'); md.ratio = 0.22
         bpy.context.view_layer.objects.active = o
         bpy.ops.object.modifier_apply(modifier=md.name)
 
-    # corridor_e (QP): south wall, north wall with the opening into Crossroads, end wall with 2 double doors
-    c_u0 = R('lobby_s')['rect'][1]
-    part('G_cor_s', (c_u0, ce[2]), (ce[1] + PT / 2, ce[2]))
-    xo0, xo1 = (cr[0] + cr[1]) / 2 - 1.5, (cr[0] + cr[1]) / 2 + 1.5        # 3 m opening into Crossroads
-    a, b = (ln[1], ce[3]), (ce[1] + PT / 2, ce[3])
-    part('G_cor_n', a, b, [{'s0': xo0 - a[0], 's1': xo1 - a[0], 'yb': -1, 'yt': FL + 2.7}])
-    door_frame('G_cor_n_door', a, b, xo0 - a[0], xo1 - a[0], FL, FL + 2.7, -PT / 2, PT / 2)
+    cx0 = PE_N[0]                                                          # corridor walls start at the pit east wall line
+    part('cor_s', (cx0, ce[2]), (ce[1] + PT / 2, ce[2]))
+    part('kitchen_n', (cx0, PE_N[1]), (cx0, ce[2] + PT / 2))               # closes the kitchen strip behind the pit wall
+    xo0, xo1 = (cr[0] + cr[1]) / 2 - 1.5, (cr[0] + cr[1]) / 2 + 1.5        # 3 m opening into Crossroads (r1 accepted)
+    # L1 pocket wall between the area under the lounge and Crossroads: QP (L1 plan) line, lead review r4.1 fix 1 (read on
+    # overlay-shell-r4-y5.5: u 26.6 from the corridor north wall to v 54.5, then diagonal to u 28.6 at the party wall)
+    PK = [(26.6, ce[3]), (26.6, 54.5), (28.6, nface(28.6))]
+    a, b = (PK[0][0], ce[3]), (ce[1] + PT / 2, ce[3])
+    part('cor_n', a, b, [{'s0': xo0 - a[0], 's1': xo1 - a[0], 'yb': -1, 'yt': L1 + 2.7, 'walk': True}])
+    door_frame('cor_n_door', a, b, xo0 - a[0], xo1 - a[0], L1, L1 + 2.7, -PT / 2, PT / 2)
     a, b = (ce[1], ce[2]), (ce[1], ce[3])
     h = ce[3] - ce[2]; dops = []
     for f in (0.30, 0.75):                                                 # QP door swings at ~30 % and ~75 %
         c = h * f
-        dops.append({'s0': c - 0.95, 's1': c + 0.95, 'yb': -1, 'yt': FL + DOOR_H})
-    part('G_cor_e', a, b, dops)
+        dops.append({'s0': c - 0.95, 's1': c + 0.95, 'yb': -1, 'yt': L1 + DOOR_H, 'walk': True})
+    part('cor_e', a, b, dops)
     for o in dops:
-        door_frame('G_cor_e_door', a, b, o['s0'], o['s1'], FL, FL + DOOR_H, -PT / 2, PT / 2)
-        put(nm('G_cor_e_transom'), M['glass'], a, b, o['s0'] + 0.06, o['s1'] - 0.06, -0.01, 0.01, FL + DOOR_H, FL + DOOR_H + 0.5)
-        for s, sg in ((o['s0'] + 0.06, -1), (o['s1'] - 0.06, 1)):         # leaves swung open against the jambs (+u side)
-            p = (a[0], a[1] + s)
-            q = (p[0] + 0.9, p[1])
-            G.useg(nm('G_cor_e_leaf'), M['glass'], p, q, 0.03, FL + 0.05, FL + DOOR_H - 0.05, side=sg)
-            G.useg(nm('G_cor_e_leaf_fr'), M['dark_metal'], p, q, 0.05, FL + DOOR_H - 0.12, FL + DOOR_H - 0.05, side=sg)
-            G.useg(nm('G_cor_e_leaf_fr'), M['dark_metal'], p, q, 0.05, FL + 0.05, FL + 0.2, side=sg)
-    sign('G_fc', 'Food Court', (ce[1] - PT / 2, ce[2] + h * 0.525), (-1, 0), FL + 2.6, size=0.22)
-    # lounge east wall (QP: closed back-of-house pocket between the lounge and Crossroads)
-    part('G_lounge_e', (ln[1], nface(ln[1])), (ln[1], ce[3] + PT / 2))
-    # Crossroads side walls (the Market's frontage on u 36.5 is zone foodcourt's glazed shop front)
-    part('G_xr_w', (cr[0], ce[3] + PT / 2), (cr[0], nface(cr[0])))
-    part('G_xr_e', (cr[1], mkt[3] - PT / 2), (cr[1], nface(cr[1])))
-    # Market: south wall (from the corridor end wall), north wall; Market/BOH wall
-    part('G_mkt_s', (ce[1] - PT / 2, mkt[2]), (mkt[1], mkt[2]))
-    part('G_mkt_n', (mkt[0], mkt[3]), (mkt[1], mkt[3]))
-    part('G_boh_w', (bo[0], mkt[2] - PT / 2), (bo[0], nface(bo[0])))
-    # BOH south wall with a closed staff door
+        door_frame('cor_e_door', a, b, o['s0'], o['s1'], L1, L1 + DOOR_H, -PT / 2, PT / 2)
+        put(nm('G_cor_e_transom'), M['glass'], a, b, o['s0'] + 0.06, o['s1'] - 0.06, -0.01, 0.01, L1 + DOOR_H, L1 + DOOR_H + 0.5)
+        for s, sg in ((o['s0'] + 0.06, -1), (o['s1'] - 0.06, 1)):
+            p = (a[0], a[1] + s); q = (p[0] + 0.9, p[1])
+            G.useg(nm('G_cor_e_leaf'), M['glass'], p, q, 0.03, L1 + 0.05, L1 + DOOR_H - 0.05, side=sg)
+            G.useg(nm('G_cor_e_leaf_fr'), M['dark_metal'], p, q, 0.05, L1 + DOOR_H - 0.12, L1 + DOOR_H - 0.05, side=sg)
+            G.useg(nm('G_cor_e_leaf_fr'), M['dark_metal'], p, q, 0.05, L1 + 0.05, L1 + 0.2, side=sg)
+    sign('fc', 'Food Court', (ce[1] - PT / 2, ce[2] + h * 0.525), (-1, 0), L1 + 2.6, size=0.22)
+    part('pocket_w', (PK[1][0], PK[1][1]), (PK[0][0], PK[0][1] + PT / 2))     # closed pocket between the lounge and Crossroads
+    part('pocket_w2', PK[2], PK[1])
+    part('xr_w', (cr[0], ce[3] + PT / 2), (cr[0], nface(cr[0])))
+    part('xr_e', (cr[1], mkt[3] - PT / 2), (cr[1], nface(cr[1])))
+    part('mkt_s', (ce[1] - PT / 2, mkt[2]), (mkt[1], mkt[2]))
+    part('mkt_n', (mkt[0], mkt[3]), (mkt[1], mkt[3]))
+    part('boh_w', (bo[0], mkt[2] - PT / 2), (bo[0], nface(bo[0])))
     bx1 = min(bo[1], max(p[0] for p in ins if p[1] > 50)) - T
     a, b = (bo[0], bo[2]), (bx1, bo[2])
-    part('G_boh_s', a, b)
+    part('boh_s', a, b)
     ds = (bx1 - bo[0]) / 2
-    put(nm('G_boh_door_fr'), M['dark_metal'], a, b, ds - 0.55, ds + 0.55, -PT / 2 - 0.02, PT / 2 + 0.02, FL, FL + 2.25)
-    put(nm('G_boh_door'), M['wood'], a, b, ds - 0.47, ds + 0.47, -PT / 2 - 0.03, PT / 2 + 0.03, FL, FL + 2.17)
-    sign('G_staff', 'Staff Only', (bo[0] + ds, bo[2] - PT / 2 - 0.03), (0, -1), FL + 2.35, size=0.14)
-    # Starbucks / afterHOURS: glazed shop front on its north side (opening u 30.0..33.0), glazed screen + door on its west side
+    put(nm('G_boh_door_fr'), M['dark_metal'], a, b, ds - 0.55, ds + 0.55, -PT / 2 - 0.02, PT / 2 + 0.02, L1, L1 + 2.25)
+    put(nm('G_boh_door'), M['wood'], a, b, ds - 0.47, ds + 0.47, -PT / 2 - 0.03, PT / 2 + 0.03, L1, L1 + 2.17)
+    sign('staff', 'Staff Only', (bo[0] + ds, bo[2] - PT / 2 - 0.03), (0, -1), L1 + 2.35, size=0.14)
+    # Starbucks / afterHOURS: glazed shop front on its north side (opening u sb.u0+0.4..+3.4), west partition with door
     so0, so1 = sb[0] + 0.4, sb[0] + 3.4
-    a, b = (pe['b'][0] if pe['b'][1] < pe['a'][1] else pe['a'][0], sb[3]), (E_FACE, sb[3])
-    gh = FL + 2.6
-    gl_ops = [{'s0': so0 - a[0], 's1': so1 - a[0], 'yb': -1, 'yt': gh}]
+    a, b = (SB_W, sb[3]), (E_FACE, sb[3])
+    gh = L1 + 2.6
+    gl_ops = [{'s0': so0 - a[0], 's1': so1 - a[0], 'yb': -1, 'yt': gh, 'walk': True}]
     for g0, g1 in ((sb[0], so0), (so1, E_FACE - 0.3)):
-        gl_ops.append({'s0': g0 - a[0] + 0.0, 's1': g1 - a[0], 'yb': FL + 1.0, 'yt': gh, 'glass': True})
-    part('G_sb_n', a, b, gl_ops)
+        gl_ops.append({'s0': g0 - a[0], 's1': g1 - a[0], 'yb': L1 + 1.0, 'yt': gh, 'glass': True})
+    part('sb_n', a, b, gl_ops)
     for o in gl_ops:
         if o.get('glass'): glazing('sb_n', a, b, o['s0'], o['s1'], o['yb'], o['yt'], 0.0)
-        else: door_frame('G_sb_n_door', a, b, o['s0'], o['s1'], FL, o['yt'], -PT / 2, PT / 2)
+        else: door_frame('sb_n_door', a, b, o['s0'], o['s1'], L1, o['yt'], -PT / 2, PT / 2)
     a, b = (SB_W, S_FACE), (SB_W, sb[3] - PT / 2)
-    # QP: solid wall from v ~4.6 north, dotted (glazed) toward the facade; door into the room from the south strip
-    w_ops = [{'s0': 0.15, 's1': 1.3, 'yb': FL + 0.1, 'yt': gh, 'glass': True},
-             {'s0': 1.3, 's1': 3.1, 'yb': -1, 'yt': FL + DOOR_H},
-             {'s0': 3.1, 's1': 4.1, 'yb': FL + 0.1, 'yt': gh, 'glass': True}]
-    part('G_sb_w', a, b, w_ops)
+    w_ops = [{'s0': 0.15, 's1': 1.3, 'yb': L1 + 0.1, 'yt': gh, 'glass': True},
+             {'s0': 1.3, 's1': 3.1, 'yb': -1, 'yt': L1 + DOOR_H, 'walk': True},    # afterHOURS west door v 1.8..3.6
+             {'s0': 3.1, 's1': 4.1, 'yb': L1 + 0.1, 'yt': gh, 'glass': True}]
+    part('sb_w', a, b, w_ops)
     for o in w_ops:
         if o.get('glass'): glazing('sb_w', a, b, o['s0'], o['s1'], o['yb'], o['yt'], 0.0)
-        else: door_frame('G_sb_w_door', a, b, o['s0'], o['s1'], FL, o['yt'], -PT / 2, PT / 2)
+        else: door_frame('sb_w_door', a, b, o['s0'], o['s1'], L1, o['yt'], -PT / 2, PT / 2)
 
-    # ------------------------------------------------------------------ 6. piers (red cladding outside the atrium)
-    at = R('atrium')['rect']; atx = [at[0] - 1.0, at[1] + 1.0, at[2] - 1.0, at[3] + 1.0]
-    piers, skipped = [], []
+    # ------------------------------------------------------------------ 7. door landings 0.75 + 4 steps down to L1
+    if DOOR_STEPS:
+        for dd, lr, st in landings:
+            sid = st['id']
+            ru, rv = st['rise_dir']; n = st['risers']
+            ya, yb_ = G.Y(st['y0']), G.Y(st['y1'])
+            hh = (yb_ - ya) / n
+            G.ubox(f'G_land_{dd["id"]}', M['floor_tile'], lr[0], lr[1], 0.0, yb_, lr[2], lr[3])
+            G.ubox(f'WALK_G_land_{dd["id"]}', None, lr[0], lr[1], yb_ - 0.1, yb_, lr[2], lr[3])
+            u0, u1, v0, v1 = st['rect']
+            run = (u1 - u0) if rv == 0 else (v1 - v0); g = run / n
+            for k in range(n):                     # tread k from the foot; top = y0 + (k+1) h (top tread flush with the landing)
+                a0, a1 = k * g, (k + 1) * g
+                if ru > 0: r = [u0 + a0, u0 + a1, v0, v1]
+                elif ru < 0: r = [u1 - a1, u1 - a0, v0, v1]
+                elif rv > 0: r = [u0, u1, v0 + a0, v0 + a1]
+                else: r = [u0, u1, v1 - a1, v1 - a0]
+                top = ya + (k + 1) * hh
+                G.ubox(nm('G_step'), M['floor_tile'], r[0], r[1], 0.0, top, r[2], r[3])
+                # dark nosing strip on the tread's foot-side edge
+                if ru > 0: nr = [r[0], r[0] + 0.04, r[2], r[3]]
+                elif ru < 0: nr = [r[1] - 0.04, r[1], r[2], r[3]]
+                elif rv > 0: nr = [r[0], r[1], r[2], r[2] + 0.04]
+                else: nr = [r[0], r[1], r[3] - 0.04, r[3]]
+                G.ubox(nm('G_step_nose'), M['dark_metal'], nr[0], nr[1], top - 0.03, top + 0.003, nr[2], nr[3])
+            G.ubox_dir(f'STAIR_G_{sid}', None, u0, u1, ya, yb_, v0, v1, rise=st['rise_dir'])
+            # guards on both open sides of landing + flight (glass from L1 to landing + 1.07, steel top rail, posts)
+            nu_, nv_ = dd['n']                     # outward normal of the door; walk axis = -n
+            if nu_:
+                lo, hi = (lr[0] + T, u1) if nu_ < 0 else (u0, lr[1] - T)
+                sides = [((lo, lr[2]), (hi, lr[2]), -1), ((lo, lr[3]), (hi, lr[3]), 1)]
+            else:
+                lo, hi = (lr[2] + T, v1) if nv_ < 0 else (v0, lr[3] - T)
+                sides = [((lr[0], lo), (lr[0], hi), 1), ((lr[1], lo), (lr[1], hi), -1)]
+            for a, b, sd in sides:                 # side=sd puts the box OUTSIDE the landing/flight rect
+                gt = yb_ + RAIL_H
+                G.useg(nm('G_land_glass'), M['glass'], a, b, 0.02, ya, gt - 0.05, side=sd)
+                G.useg(nm('G_land_rail'), M['steel'], a, b, 0.05, gt - 0.05, gt, side=sd)
+                for p in (a, b):
+                    e = (b[0] - a[0], b[1] - a[1]); L = math.hypot(*e); e = (e[0] / L, e[1] / L)
+                    q = (p[0] + e[0] * 0.05, p[1] + e[1] * 0.05) if p == a else (p[0] - e[0] * 0.05, p[1] - e[1] * 0.05)
+                    G.useg(nm('G_land_post'), M['steel'], *((p, q) if p == a else (q, p)), 0.05, ya, gt, side=sd)
+                G.useg(nm('COL_G_land'), None, a, b, 0.08, ya, gt + 0.6, side=sd)
+
+    # (r1-r4 canopy vestibule screen at u 4.9 removed in r4.1: it stood in the U-stair well / flight 2; no source for it
+    #  inside the new hall layout)
+
+    # ------------------------------------------------------------------ 8. piers (red cladding outside the atrium), per level
+    atx = [at[0] - 1.0, at[1] + 1.0, at[2] - 1.0, at[3] + 1.0]
     hp = PIER / 2
-    blockers = [s['rect'] for s in P['stairs']] + [r for r, _, _, _ in landings]
+    blockers = holes_l1
+    def overlaps(pu, pv, r): return not (pu + hp <= r[0] or pu - hp >= r[1] or pv + hp <= r[2] or pv - hp >= r[3])
+    piers_l1, piers_f1, skipped = [], [], []
     for (pu, pv) in G.F('columns_sq'):
         if in_rect(pu, pv, atx) or not G.pip(pu, pv, ins): continue
-        if any(not (pu + hp <= r[0] or pu - hp >= r[1] or pv + hp <= r[2] or pv - hp >= r[3]) for r in blockers):
-            skipped.append((pu, pv)); continue
-        piers.append((pu, pv))
-    H3 = (CL - FL) / 3
-    for k, (pu, pv) in enumerate(piers):
-        G.ubox(f'G_pier_{k}', M['neu_red'], pu - hp, pu + hp, FL, CL, pv - hp, pv + hp)
+        if any(overlaps(pu, pv, r) for r in blockers): skipped.append(('L1', pu, pv))
+        else: piers_l1.append((pu, pv))
+        if any(in_rect(pu, pv, r) for r in prects) and not overlaps(pu, pv, cst) and not overlaps(pu, pv, well):
+            piers_f1.append((pu, pv))
+    def pier(k, pu, pv, y0, y1, tag):
+        H3 = (y1 - y0) / 3
+        G.ubox(f'G_pier{tag}_{k}', M['neu_red'], pu - hp, pu + hp, y0, y1, pv - hp, pv + hp)
         for j in (1, 2):
-            y = FL + H3 * j
-            G.ubox(f'G_pier_{k}_band{j}', M['trim_white'], pu - hp - 0.008, pu + hp + 0.008, y - 0.012, y + 0.012, pv - hp - 0.008, pv + hp + 0.008)
+            y = y0 + H3 * j
+            G.ubox(f'G_pier{tag}_{k}_band{j}', M['trim_white'], pu - hp - 0.008, pu + hp + 0.008, y - 0.012, y + 0.012,
+                   pv - hp - 0.008, pv + hp + 0.008)
         for su_ in (-1, 1):
             for sv_ in (-1, 1):
                 cu, cvv = pu + su_ * hp, pv + sv_ * hp
-                G.ubox(f'G_pier_{k}_edge{su_}{sv_}', M['trim_white'], cu - 0.012, cu + 0.012, FL, CL, cvv - 0.012, cvv + 0.012)
-        G.ubox(f'COL_G_pier_{k}', None, pu - hp, pu + hp, FL, CL, pv - hp, pv + hp)
+                G.ubox(f'G_pier{tag}_{k}_edge{su_}{sv_}', M['trim_white'], cu - 0.012, cu + 0.012, y0, y1, cvv - 0.012, cvv + 0.012)
+        G.ubox(f'COL_G_pier{tag}_{k}', None, pu - hp, pu + hp, y0, y1, pv - hp, pv + hp)
+    for k, (pu, pv) in enumerate(piers_l1): pier(k, pu, pv, L1, L1C, 'L1')
+    for k, (pu, pv) in enumerate(piers_f1): pier(k, pu, pv, F1, F1C, 'F1')
 
-    # ------------------------------------------------------------------ 7. ceilings, downlights, slot diffusers
-    def ceil_key(u, v):
-        if not G.pip(u, v, ins) or in_rect(u, v, at): return None
-        return 'c'
-    for (u0, u1, v0, v1, _) in merge(ceil_key):
-        G.ubox(nm('G_ceiling'), M['ceiling'], u0, u1, CL, CL + 0.05, v0, v1)
-    npts = sorted(north_pts)
-    G.uprism('G_ceiling_n', M['ceiling'], [(npts[0][0], GT), (npts[-1][0], GT)] + npts[::-1], CL, CL + 0.05)
-
-    closed = [[cr[1], bo[0], mkt[3], 60.0], [bo[0], 60.0, bo[2], 60.0], [ln[1], cr[0], ce[3], 60.0]]
+    # ------------------------------------------------------------------ 9. downlights (L1 ceiling 3.9, F1 ceiling 8.1), slot diffusers
     def seg_dist(p, a, b):
         ax, ay = b[0] - a[0], b[1] - a[1]; L2 = ax * ax + ay * ay
         t_ = max(0.0, min(1.0, ((p[0] - a[0]) * ax + (p[1] - a[1]) * ay) / L2))
         return math.hypot(p[0] - a[0] - ax * t_, p[1] - a[1] - ay * t_)
     edges_in = [(ins[i], ins[(i + 1) % N]) for i in range(N)]
-    lights = []
+    closed_l1 = [[cr[1], bo[0], mkt[3], 60.0], [bo[0], 60.0, bo[2], 60.0], [PK[0][0], cr[0], ce[3], 60.0]]
+    def ok_pt(u, v, piers):
+        p = (u, v)
+        return (G.pip(u, v, ins) and all(seg_dist(p, a, b) > 0.7 for a, b in edges_in)
+                and all(max(abs(u - pu), abs(v - pv)) > 0.8 for pu, pv in piers))
+    l1_lights, f1_lights = [], []
     u = 1.8
     while u < U_MAX:
         v = 1.8
         while v < 58:
-            p = (u, v)
-            ok = (G.pip(u, v, ins) and not in_rect(u, v, at, 0.6) and not any(in_rect(u, v, r) for r in closed)
-                  and all(seg_dist(p, a, b) > 0.7 for a, b in edges_in)
-                  and all(seg_dist(p, a, b) > 0.4 for a, b in partition_lines)
-                  and all(max(abs(u - pu), abs(v - pv)) > 0.8 for pu, pv in piers))
-            if ok: lights.append(p)
+            if ok_pt(u, v, piers_l1 + piers_f1):
+                if (not in_rect(u, v, at, 0.6) and not in_rect(u, v, well, 0.3) and not in_rect(u, v, cst, 0.3)
+                        and not any(in_rect(u, v, r) for r in closed_l1)
+                        and all(seg_dist((u, v), a, b) > 0.4 for a, b in partition_lines)):
+                    l1_lights.append((u, v))
+                if (not in_rect(u, v, at, 0.6) and not in_rect(u, v, cst, 0.3)
+                        and (in_rect(u, v, well) or any(in_rect(u, v, r) for r in prects))):
+                    f1_lights.append((u, v))
             v += 3.0
         u += 3.0
-    # one mesh of round recessed discs (8-gon, facing down)
-    me = bpy.data.meshes.new('G_downlights'); ob = bpy.data.objects.new('G_downlights', me)
-    bpy.context.collection.objects.link(ob)
-    bm = bmesh.new(); r = 0.15; y = CL - 0.004
-    for (lu, lv) in lights:
-        x, z = G.W(lu, lv)
-        vs_ = [bm.verts.new((x + r * math.cos(2 * math.pi * j / 8), -(z + r * math.sin(2 * math.pi * j / 8)), y)) for j in range(8)]
-        f = bm.faces.new(vs_)
-        f.normal_update()
-        if f.normal.z > 0: f.normal_flip()
-    bm.to_mesh(me); bm.free(); me.materials.append(M['light'])
-    # linear slot diffusers along the Quad strip (between the pier rows), 2 dark slots each
+    def discs(name, pts, y):
+        me = bpy.data.meshes.new(name); ob = bpy.data.objects.new(name, me)
+        bpy.context.collection.objects.link(ob)
+        bm = bmesh.new(); r = 0.15
+        for (lu, lv) in pts:
+            x, z = G.W(lu, lv)
+            vs_ = [bm.verts.new((x + r * math.cos(2 * math.pi * j / 8), -(z + r * math.sin(2 * math.pi * j / 8)), y)) for j in range(8)]
+            f = bm.faces.new(vs_); f.normal_update()
+            if f.normal.z > 0: f.normal_flip()
+        bm.to_mesh(me); bm.free(); me.materials.append(M['light'])
+    discs('G_downlights_l1', l1_lights, L1C - 0.004)
+    discs('G_downlights_f1', f1_lights, F1C - 0.004)
+    # linear slot diffusers along the F1 west strip (between the pier rows; photo West_Addition_Curry style)
     q = R('quad')['rect']
-    col_us = sorted({round(pu) for pu, pv in piers if pu < q[1]})
+    col_us = sorted({round(pu) for pu, pv in piers_f1 if pu < q[1]})
     lines_u = [(col_us[j] + col_us[j + 1]) / 2 for j in range(len(col_us) - 1)] if len(col_us) > 1 else [(q[0] + q[1]) / 2]
     for k, lu in enumerate(lines_u):
         for off in (-0.05, 0.05):
-            G.ubox(f'G_diffuser_{k}_{off > 0:d}', M['dark_metal'], lu + off - 0.018, lu + off + 0.018, CL - 0.006, CL,
+            G.ubox(f'G_diffuser_{k}_{off > 0:d}', M['dark_metal'], lu + off - 0.018, lu + off + 0.018, F1C - 0.006, F1C,
                    q[2] + D + 0.6, q[3] - 0.6)
 
     # ------------------------------------------------------------------ merge visible objects per material (few big objects)
@@ -580,6 +580,6 @@ def build(bk, G, M):
         o.name = 'G_' + key.replace('csc_', '')
     tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in bpy.data.objects
                if o.name.startswith('G_') and o.type == 'MESH')
-    nh = sum(1 for o in bpy.data.objects if o.name not in before and o.name.startswith(('COL_', 'WALK_')))
-    print(f'[shell] visible tris {tris}, objects {len(groups)}, helpers {nh}, piers {len(piers)}, lights {len(lights)}, '
-          f'skipped piers (overlap stairs/landings) {skipped}')
+    nh = {p: sum(1 for o in bpy.data.objects if o.name not in before and o.name.startswith(p)) for p in ('COL_', 'WALK_', 'STAIR_')}
+    print(f'[shell r4.1] visible tris {tris}, objects {len(groups)}, helpers {nh}, piers L1 {len(piers_l1)} F1 {len(piers_f1)}, '
+          f'lights L1 {len(l1_lights)} F1 {len(f1_lights)}, skipped piers {skipped}')

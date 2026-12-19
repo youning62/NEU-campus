@@ -22,3 +22,14 @@ Acceptance criteria (zone-atrium.md) met:
 - Build time: 74 s in the lead's last full export (171 s earlier). If cheap, cache repeated parts as linked duplicates.
 - After the export change (GLB compaction, zone-common "Export compaction"), re-shoot `pe.png` once from a full build to
   confirm nothing changed.
+
+## r4 review (2026-12-19, 04:00): FIX LIST (2)
+The geometry description matches the r4 delta (F1 gallery rails + COL_, bridge/stair gaps, east ledge, rings at 8.5/12.5,
+no f4 ring, no Ballroom, white skylight grid, columns). The r4-1/r4-2 answers are at the top of atrium-notes.md.
+1. **Shots and compares missing** (`SHOTS_PLACEHOLDER`). Build with the shared export (`--allow-failed` if shell/quad still
+   throw; say which zones were missing) and shoot from the bleacher top, eye ≈ 1.75 + 1.6 (u 14.4, v 30.0), yaw 0 / −110 / 180 /
+   +90 (convert plan yaw: +u = 298.2), pitch 10 and 35, fov 100. Make panorama views at the same yaw/pitch/fov with
+   `tools/pano_view.py` and save side-by-side compares under `research/raw/interiors/curry-student-center/compare-atrium-r4-*.png`.
+   Also one F1 gallery shot (u 9.5, v 25, eye 4.3 + 1.6, looking +u).
+2. **Section check**: `topdown.py` (now fixed) at cut y 6.0 and y 10.0 on your scratch .blend: rings only round the high part,
+   low ceiling east of `uc`, nothing over the curved-stair arrival or the elevator bridge.

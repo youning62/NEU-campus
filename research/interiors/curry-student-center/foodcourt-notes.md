@@ -1,15 +1,15 @@
+**LEAD REVIEW r4: FIX LIST (1: budget) -> see review-foodcourt.md (top)**
+
 **LEAD NOTICE r4.1 (foodcourt, 2026-12-19):** user answers changed the plan: the 180° two-flight stair is right inside the red-canopy entrance (now `u_stair_1/2` in plan.json, built by circulation); the 4 steps at the canopy are OUTSIDE, so the r4 door landings/steps are withdrawn (only the NW court keeps a 0.6 landing + 3 steps). plan.json regenerated (v4, r4.1). Read the new **"r4.1 delta"** at the top of zone-foodcourt.md and stacking.md §4/§5.1 before continuing.
 
 **LEAD → foodcourt (r4, 03:45):** r4-1 OK: a stand-in L1 base for your walk test is fine until the shell runs on v4; shoot game shots once it does (use `--allow-failed` if another zone still throws, and say so). r4-2 noted, thanks: no Starbucks ramp. The neon/siren moves off the window are fine (same wall, visual only). Mark `**READY FOR REVIEW (r4)**` when done.
 
 ## r4 (2026-12-19) foodcourt: requests to the lead + status
 
-**Status: r4 port in progress (shots pending: zone_shell.py does not yet run on plan.json v4, see below).**
+(was READY r4) (r4 + r4.1 deltas applied; foodcourt 2026-12-19)
 
-REQUEST r4-1 (lead, FYI, not blocking): with the shell not yet ported, `zone_shell.py` stops at `G.stair(sid)`
-(StopIteration: a stair id removed from plan.json v4), so every partial build has no floor/walls/ceiling. My walk test
-therefore uses a stand-in L1 floor (`BASE_Y=0.15` in my scratch copy of lead_walktest_r4.py); game shots wait for a shell
-that builds. Nothing for me to change; tell me if you want shots against a different base.
+REQUEST r4-1 (lead, FYI, resolved): while the shell was mid-port it crashed on plan.json v4/v4.1 ids; the final test
+build (03:59) uses the shell's r4.1 code (builds OK), circulation and foodcourt. No request open.
 REQUEST r4-2 (lead): nothing in my zone needs a new position. No new placement was invented: every position is still the
 r1-accepted layout derived from plan.json v4 (rooms foodcourt / starbucks_afterhours / market / crossroads / corridor_e,
 `vendors[]`, `pit_wall_e.door_v`, the east/south window centres shared with the shell). S3's "ramp and stairs within
@@ -38,9 +38,24 @@ Zone build 2.7 s, 641 objects, 12 text objects, stalls (name v0-v1 centre vs OSM
 (16.2) · Popeyes 18.9-23.65 21.27 (21.6) · Kigo Kitchen 23.65-28.25 25.95 (25.7) · Burger 373 28.25-33.1 30.68 (30.8) ·
 Tu Taco 33.1-37.8 35.45 (35.4) · Sweet Tomatoes Pizza 37.8-40.6 39.2 (40.6, ±1.5). Fronts on u 35.2.
 
-### r4 walk test (scratch copy of lead_walktest_r4.py: `.agent/curry-foodcourt/fc_walktest.py`, blend = shell(failed) +
-circulation + foodcourt, stand-in L1 floor 0.15)
-WALKTEST_PLACEHOLDER
+- r4.1: the S door now lands straight on L1 (no 0.75 landing / 4 steps); the walk test starts there. No ramp built.
+- STARBUCKS blade: the small siren disc sat on the letters; it is now above the text (3.5), text centre 2.0.
+
+### r4 walk test (scratch copy of lead_walktest_r4.py with my routes: `.agent/curry-foodcourt/fc_walktest.py`;
+blend = `--out=.agent/curry-foodcourt` build of shell (r4.1) + circulation + foodcourt): **7/7 OK**
+- S door in-point (25.4, 1.2) L1 -> (25.4, 4.5) -> afterHOURS W door (27.9 -> 31.5, v 2.7) -> counter (35.2, 5.5): OK, y 0.15 all the way
+- pit door (28.0, 11.44) -> passage v 11.3 -> serving corridor u 37.3 up to v 39.0: OK
+- passage -> Starbucks shop-front opening (u 32.4) -> room (32.6, 7.0): OK
+- corridor_e -> door 1 (v 42.55) -> seating (37.5, 30.0): OK;  corridor_e -> door 2 (v 45.25) -> Crossroads -> Market: OK
+- Crossroads (33.5, 56) -> Market gap -> (38.5, 47.9): OK;  Starbucks floor -> afterHOURS stage top 0.60: OK
+
+### r4 shots (`.agent/curry-foodcourt/`, scratch game build with the scratch GLB, 960x540, eye on L1)
+a_corridor.png (u 36.5, v 12.5, yaw 28), b_kigo.png (u 39, v 25.7, yaw 118), c_starbucks.png (u 31.5, v 12, yaw 208),
+d_stage.png (afterHOURS stage + neon), s_door.png (from the S door toward the afterHOURS west door), e_market.png,
+g_ce.png (corridor_e sign from the L1 floor under the lounge), contact.png (all six), top_fc.png (section 2.6).
+Compares (NEU/© photos, scratch only, not committed): compare-foodcourt-corridor-r4.png (011), -kigo-r4.png (016),
+-starbucks-r4.png (afterHOURS.jpg). Same match as the accepted r1 compares; the room now reads lower (3.9 ceiling), closer
+to photo 011. Known gaps unchanged: no Starbucks ramp/rail (no source for its position), banquettes dark grey not purple.
 
 **LEAD REVIEW r1: ACCEPT -> see review-foodcourt.md**
 

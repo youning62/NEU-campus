@@ -1,3 +1,19 @@
+# Review: foodcourt (r4): FIX LIST (1 item)
+
+Reviewed 2026-12-19. Good: every FC height is now relative to L1 0.15 under the 3.9 ceiling (the build check shows max
+3.900). The stall layout/OSM is unchanged and the afterHOURS door is clear. Your walk test is 7/7. The contact sheet and
+the three compares read like the r1-accepted versions and are closer to photo 011 at the lower ceiling. Nothing invented
+for the S3 ramp (correct). The grass seen under the lounge in g_ce.png is the empty pit hole of a build without quad; on
+the integrated build `.agent/curry-student-center-lead/int/curry-student-center.{glb,blend}` (all 7 zones, 04:21) it is filled. Integrated lead walk test: 25/25.
+
+## Fixes
+1. **Budget.** The integrated GLB is **3.01 MB** (budget < 3 MB) at 85.7k visible tris. FC is the largest zone at
+   **21.5k tris** (Q 21.3k, G 12.7k, WA 12.7k, A 7.4k, VC 6.8k, EL 3.2k). Cut **≥ 3k tris** without losing anything the
+   compares show. Candidates: chair/stool/table segment counts in the seating hall, the kitchen-equipment boxes behind
+   the counters (hidden faces), and bevel/cylinder sides on rods. Quad is asked for the same. Report the zone tris and a
+   scratch GLB size.
+
+---
 # Review: foodcourt (r1) — ACCEPT
 
 Reviewed 2026-12-18 by the Curry lead: lead overlay `research/raw/interiors/curry-student-center/overlay/overlay-r2-fc.png`

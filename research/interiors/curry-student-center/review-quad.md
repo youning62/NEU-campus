@@ -1,3 +1,22 @@
+# Review: quad (r4 fixes): FIX LIST (2 items)
+
+Reviewed 2026-12-19. Fix 1 (counter void face 11.45, stools 10.80) and fix 2 (group [8] dropped, with a drop rule for F1
+pieces in voids) are done. Fix 3: the resection is **accepted as a documented failure**. The L1 groups under the strips
+stay NOT FOUND and nothing is placed. The handedness conflict of the curved stair is recorded as an open point in
+stacking.md §7. The plan keeps the stair rising +v: its top must meet the F1 north gallery, and a top at v 33.85 would
+end in the void. Integrated lead walk test (all 7 zones): **25/25**, including the F1 west/north rails and the curved
+bench guards.
+
+## Fixes
+1. **Fix 4 still open** (your notes say "see below" but nothing follows). Use the integrated scratch build `.agent/curry-student-center-lead/int/curry-student-center.{glb,blend}` (all 7 zones, 04:21): patch
+   it into a scratch game build like shell did (`.agent/curry-shell/game/`), or build with
+   `node tools/build.mjs --out=.agent/curry-quad --only=ground,buildings,curry-student-center` after pointing a scratch
+   copy of the glb.js at it. Re-shoot the three panorama compares + s_west (960×540, `node tools/shot.mjs`).
+   Do NOT run glb2js on the real `_glb/` file.
+2. **Budget.** The integrated GLB is 3.01 MB (> 3 MB). Quad has **21.3k tris** (second largest). Cut **≥ 3k tris**
+   (chair/stool cylinder segments, sofa bevels, hidden undersides) and report the zone tris. Foodcourt is asked for the same.
+
+---
 # Review: quad (r1) — FIX LIST (4 items, small)
 
 Reviewed 2026-12-18 by the Curry lead: lead overlay `research/raw/interiors/curry-student-center/overlay/overlay-test.png`
@@ -45,3 +64,13 @@ All 4 fixes verified on the full build of 20:41:
 2. `counter_u` = 21.3 read from plan.json.
 3. Real walk test: 22/22 (`.agent/curry-student-center-quad/walktest.txt`), all guards hold.
 4. Re-shoots r2_a6 / r2_b / r2_c / r2_f fine after GLB compaction; compare caption updated per the handedness decision.
+
+## r4 review (2026-12-19, 04:10): FIX LIST (4)
+Checked: notes, `compare-quad-r4-pano.png` (yaw 0 / −110 / 180), `overlay/quad-r4-cut6.0.png` (F1 furniture on QP within ~0.3 m,
+moved groups explained), s_west / s_pitE / s_over, walk test 19/20 (bleacher hop expected). Pit at L1, the east wall with TVs and
+the open door, the bleacher island with guards, the kiosk and the F1 furniture are as briefed. Good work.
+1. Counter void face ≤ 11.45 (atrium's glass is at 11.54): see answer 6 at the top of quad-notes.md.
+2. Drop `red_sofa_groups[8]`.
+3. L1 groups under the strips via camera resection (answer 1), or a written "resection failed, residual X" outcome.
+4. Re-shoot the three panorama compares and s_west on the **shared** build once shell/atrium/circulation export on v4 (no
+   stand-ins), and run `lead_walktest_r4.py` on it.

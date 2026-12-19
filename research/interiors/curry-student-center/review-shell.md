@@ -1,3 +1,43 @@
+# Review: shell (r4.1 fix 1): ACCEPT
+
+Reviewed 2026-12-19. Fix 1 is done: the L1 pocket wall u 26.6 + diagonal sits on QP's red line within ~0.2 m
+(`overlay-shell-r4-y2.0-ne.png`); the corridor_e N wall starts at u 26.6 again; the shell walk test is 31/31.
+**Integrated lead walk test** on the shared scratch build (all 7 zones, `.agent/curry-student-center-lead/int/`) is
+**25/25** (lead_walktest_r4.py). It covers canopy → U-stair → F1, NW court steps, curved stair, Gallery 360 → Ell foot,
+and the guards. Requests r4.1-2..4 are filed as requests.md #20 (e)-(g).
+
+---
+# Review: shell (r4.1): FIX LIST (1 item)
+
+Reviewed 2026-12-19 by the Curry lead. Inputs: `overlay-shell-r4-y5.5.png` (+ y2.0), `.agent/curry-shell/top_y2.0.png`,
+`top_y5.5.png`, the shots `hall`, `f1_south`, `f1_west*`, `f1_arrival`, `l1_*`, `wt_r4.out` (29/29), and the notes r4.1.
+
+Good: the L1 0.15 / F1 4.3 slabs and their sweeps are clean (2353 + 977 points, WALK_ only {0.15, 4.3}). The voids sit
+exactly on the atrium / u_stair_well / curved_stair_top rects. The perimeter and the atrium hole sit on QP. The First-floor
+windows match the exterior's 5.0-7.4 band. Gallery 360 has an opening at u 7.4-9.8 / 4.3-7.0. All r4 withdrawals are done.
+12.7k tris.
+
+## Lead answers to your requests
+- r4.1-1: **`DOOR_STEPS = False` is correct.** Circulation owns the NW court landing + 3 steps (zone-common owners).
+  Keep the generic code behind the flag.
+- r4.1-2 / -3 / -4: these are lane A. I filed them under requests.md #20 (e) / (f) / (g). You don't need to do anything.
+  The service-door leaf stays dropped.
+- r4.1-5: **F1 closure at 29.08 is right** (plan; there is no First-floor source east of the lounge). But QP is the
+  ground-floor (L1) plan, so its u ≈ 26.5 line is an **L1** wall. See fix 1.
+- r4.1-6: forwarded to atrium (its fascia goes on the void side of u 11.64 / v 10.66 / v 38.98).
+- Your patched topdown/overlay: OK. I already patched `tools/topdown.py` for `rects`; if yours differs, keep it in `.agent/`.
+
+## Fixes
+1. **L1 pocket wall is on the wrong line.** The r4 code moved `pocket_w` and the start of the corridor_e north wall to
+   u 29.08. QP (the L1 plan) draws the wall at u ≈ 26.6 from the corridor (v 46.75) north to v ≈ 54.5. From there it runs
+   on a diagonal to ≈ (28.6, 57.1) at the party wall (overlay-shell-r4-y5.5.png, red). This line was accepted in r1
+   (REQUEST 3). At L1 (0.15 → 3.9), put the pocket wall back on that QP polyline (wall + COL_), and start the corridor_e
+   north wall at u 26.6 again. The F1 closure stays on 29.08 (4.3 → 8.1). Re-run the y2.0 overlay and your walk test.
+
+The integrated route test (U-stair / curved stair / NW court landing) is mine. I will run it on the shared build once
+circulation is READY, and I will add any findings here.
+
+---
 # Review: shell (r1.1) — FIX LIST (5 items)
 
 Reviewed 2026-12-18 by the Curry lead: lead overlay `research/raw/interiors/curry-student-center/overlay/overlay-test.png`

@@ -205,5 +205,9 @@ Quad side of F1 (north lounge), reached by `curved_stair` or the elevator.
    of the doors. Is there a ramp next to them (S3 says Starbucks has "ramp and stairs")?
 3. Q3: user does not remember (r4 kept). Old text: **Q3:** Gallery 360: is it on the same level as the 2nd-floor tables (no steps between them), and where do the steps
    toward Ell's lobby come (at the Ell end, at the Curry end, or none)?
-4. Heights are not measured (G2 in stair-research.md): F1 4.3 rests on the exterior slab band + photo ranges.
+4. (atrium r4) The Curry-Atrium panorama shows the void's east part capped low by a white coffered ceiling with red panels
+   (one storey above the gallery) and the west part rising past 2 rings to the skylight. Modelled with the split at the middle
+   `columns_sq` row (u ≈ 21.1) and the low ceiling at F1_ceiling 8.1: visual only, pano-derived (±1.2 m). Camera position
+   conflict: the bleachers (QP u 12.5-16.3) vs a distance reading of u ≈ 20-21.
+5. Heights are not measured (G2 in stair-research.md): F1 4.3 rests on the exterior slab band + photo ranges.
 5. Exterior brick on u = 0 / u = 4.8 (requests #10) and the opaque WA glass (#13): unchanged.

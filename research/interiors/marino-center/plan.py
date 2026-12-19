@@ -90,7 +90,11 @@ ABP_T = (SIGN_IN(14.3), 14.3)
 GATE_V = 30.7                      # check-in gate line (F1 diagram x 440)
 ATR1 = [(4.6, 1.45), (8.3, 1.45), (10.6, 1.45), (10.6, 8.5), (19.2, 8.5), (19.2, GATE_V), (5.1, GATE_V), (3.4, 29.5),
         (ui['E6'][0], 29.5), ui['E6'], ui['E7'], ABP_T, ABP_E, (4.03, 1.45)]
-CAM2 = (-9.3, 30.0)                # px2 camera (F2 landing at the F2->F3 foot), eye f2 + 1.55, pano yaw 0 = -v
+# the void may not overhang the closed corner shop: clip it to the F1 atrium (EAP F1 abp wall vs F2/F3 trapezoid, both schematic)
+from shapely.geometry import Polygon as _Poly
+_vc = _Poly(VOID).intersection(_Poly(ATR1)).simplify(0.01)
+VOID = [(round(x, 3), round(y, 3)) for x, y in list(_vc.exterior.coords)[:-1]]
+CAM2 = (-9.0, 29.4)                # px2 camera (F2 landing at the F2->F3 foot), eye f2 + 1.55, pano yaw 0 = -v
 
 rooms = [
     dict(id='atrium_f1', level='f1', poly=P(ATR1), conf='official', src='EAP F1: Huntington ENTRANCE -> ATRIUM (Au Bon Pain/Tatte corner shop, Boloco + ATMs, Forsyth ENTRANCE at the slot, CHECK IN gates); extends under the gym F2'),
@@ -109,14 +113,14 @@ rooms = [
 courts = [dict(id=f'court{n}', rect=[R(TRK_IN[0][0] - 3.2), R(TRK_IN[1][0] + 3.2), R(v0), R(v1)], conf='official') for n, (v0, v1) in
           zip((3, 2, 1), [(6.95, 24.43), (24.43, 41.92), (41.92, 59.4)])]
 voids = [
-    dict(id='atrium', levels=['f2', 'f3'], poly=P(VOID), conf='official', src='EAP F2/F3 trapezoid (fits agree < 0.6 m)'),
+    dict(id='atrium', levels=['f2', 'f3'], poly=P(VOID), conf='official', src='EAP F2/F3 trapezoid (fits agree < 0.6 m), clipped to atrium_f1 at the abp_wall (no shop under the void; px2 yaw 0)'),
     dict(id='skylight', level='roof', rect=[-13.4, 4.4, 26.3, 29.3], conf='exterior', src='sloped skylight 14.6 -> 16.7 (BPDA)'),
 ]
 stairs = [
-    dict(id='f1f2', rect=[R(U_TOP1), U_FOOT1, 31.6, 33.5], rise=[-1, 0], y0='f1', y1='f2', risers=28, conf='official+inferred',
+    dict(id='f1f2', rect=[R(U_TOP1), U_FOOT1, 31.6, 33.5], rise=[-1, 0], y0='f1', y1='f2', risers=27, conf='official+inferred',
          src='EAP F1 stair icon at the lounge (u -0.7..2.5, v 32..35) = foot; run direction inferred (straight, rises -u to the F2 landing)'),
-    dict(id='f2f3', rect=[R(U_FOOT3), U_TOP3, 28.5, 31.4], rise=[1, 0], y0='f2', y1='f3', risers=27, conf='official+pano',
-         src='EAP F2/F3 stair (u -7.9..-0.3, v 28.5..31.6); px2 yaw -90: open steel stair, wood handrail, ashlar wall on its +v side, void on its -v side'),
+    dict(id='f2f3', rect=[R(U_FOOT3), U_TOP3, 28.5, 30.3], rise=[1, 0], y0='f2', y1='f3', risers=27, conf='official+pano',
+         src='EAP F2/F3 stair (u -7.9..-0.3, v 28.5..31.6); width 1.8 from px2 yaw -90 (schematic icon 2.9 is +-1-2 m); px2 yaw -90: open steel stair, wood handrail, ashlar wall on its +v side, void on its -v side'),
 ]
 landings = []
 door_main = dict(id='main', label='Main entrance (Huntington Ave)', zh='主入口（亨廷顿大道）', glass=[6.45, 1.4], opening_w=3.4, n=[0, 1],

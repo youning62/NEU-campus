@@ -51,10 +51,10 @@ exterior module and 3 panoramas. Every record has `conf` (`official` / `exterior
 - Levels (`G.Y(name)`): **f1 0.15** · ceil_f1 4.6 · **f2 5.0** · ceil_f2 9.1 · **f3 9.5** · ceil_f3 13.4 · roof 14.0 · slab 0.4 ·
   gym_floor 5.0 · track 9.5 · spring 17.2 · crest 19.0 · skylight_lo 14.6 · skylight_hi 16.7.
 - Camera yaw (degrees, `tools/shot.mjs`) of plan directions: **+u = 296.5, +v = 26.5, -u = 116.5, -v = 206.5**.
-  Eye = floor + 1.7. Above y 3 m the camera switches to fly mode (F2 eye: y 6.7; F3 eye: y 11.2).
+  **The shot y is the player's FEET** (eye = y + 1.68), and fly mode switches on above y 3. A standing view on F2 is y 5.0, and on F3 y 9.5.
 - Quick lookup: `python3 -I -c "import sys;sys.path.insert(0,'assets/blender/interiors/marino-center');import georef as G;print(G.W(0,20))"`
-- **Panorama px2 camera**: plan (-9.3, 30.0) = world (-116.71, -47.10), y 6.55 (f2 + 1.55), pano yaw 0 = plan -v
-  (game yaw 206.5), pano yaw +90 = plan -u. Game shot for compares: `"-116.71,6.55,-47.10,206.5,0"` (add `,90` as the
+- **Panorama px2 camera**: plan (-9.0, 29.4) = world (-116.17, -46.69) (on the f2f3 axis), pano eye f2 + 1.55 = 6.55, so shot y = 4.87 (feet); pano yaw 0 = plan -v
+  (game yaw 206.5), pano yaw +90 = plan -u. Game shot for compares: `"-116.17,4.87,-46.69,206.5,0"` (add `,90` as the
   6th value for fov). The camera position is ±1.5 m (see brief.md §4 px2 open question).
 
 ## Engine facts (important)

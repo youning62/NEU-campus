@@ -159,7 +159,17 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
         the exterior (step count NOT FOUND: the photo shows one nosing and rails for a short flight of about 3-5 risers). The interior
         hall is at L1 0.15 = door sill. Separately, the user says another entrance has a slope (probably the south/Snell Quad door;
         NGN 2016 "ramp and stairs within Starbucks"); no exterior change asked for that.
-    Curry lead, 2026-12-18; r3.1 2026-12-19; **r4 2026-12-19; r4.1 (d) 2026-12-19**.
+    (e) **r4.1, `curry-student-center.js`, blocks the interior's main stair**: the internal edges of the main mass / canopy block are
+        still RENDERED (the colliders are already gone, request 2 of the earlier list): u 4.8 for v 49-57.45 (world (108.48, 68.05) -> (104.49, 60.6)),
+        v 49 for u 2.3-4.8 (world (106.28, 69.23) -> (108.48, 68.05)), and the tall wall on u 2.3 for v 46-49 (world (107.69, 71.87) -> (106.28, 69.23)).
+        They now stand inside the interior's two-flight stair well (Curry u 2.6-7.3, v 46.3-50.91, y 0-8.1). Please hide their render
+        y 0..10 (the exterior outer walls stay).
+    (f) **r4.1, `curry-student-center.js`**: the steel service door drawn on u 2.3 at v 47.3 (world (107.08, 70.72), y 0.15-2.45) opens
+        under the interior stair's mid landing (y 2.225). Please remove or move it; the interior has no leaf there.
+    (g) **r4.1, `curry-student-center.js`, low priority**: the West Addition pavilion's slab-edge band and granite fascia
+        (`pav.band(...)`, depth 0.45/0.55, y about 7.2-8.4) are also drawn on its hidden east edge u = 0, where they stick 0.55 m into
+        the main block and show from the interior's First floor above its closed west wall (u 0.3). Please skip the band on u = 0.
+    Curry lead, 2026-12-18; r3.1 2026-12-19; **r4 2026-12-19; r4.1 (d)-(g) 2026-12-19**.
 
 19. (exp, lane A `src/world/b/columbus/exp.js`) **EXP doors are at the wrong places vs the official plan.** The BPDA PNF
     (May 2019, Appendix A Level 1, bostonplans.org getattachment 1463f4bf-…) puts the entrances at: main = in the blue-glass
