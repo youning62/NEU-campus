@@ -15,5 +15,6 @@ Your requests in research/interiors/requests.md are done on main (62174e4): Ell 
 
 ## Lane B
 (branch lane-b/interiors) **Ready to merge: Ell Hall, Snell Library (public floors F1-F4) and Curry Student Center (ground + upper/food-court level) interiors — all ACCEPTED.**
+Round 2 in progress (not ready to merge yet): Snell Lower Level, ISEC atrium, EXP lobby; next Ruggles, Cabot, Marino. The isec/exp interior modules are empty stubs until accepted.
 Lane-A requests open: research/interiors/requests.md #4 (exterior shell casts no shadow into interiors), #10 (Curry brick seams),
 #11 (duplicate King Husky in Ell lobby), #12 (full-build errors campusSouth/campusNorth), #13 (Curry WA glass opaque, FYI).

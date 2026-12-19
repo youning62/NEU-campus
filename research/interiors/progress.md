@@ -6,6 +6,9 @@ Coordinator: lane-B Claude Code session (branch `lane-b/interiors`).
 |---|---|---|---|
 | snell-library | Snell lead | **ACCEPTED**: F1 (lobby, Hub, Event Space 160, wings), F2, F3, F4, stair 1 F1-F4 + elevators, furniture F2-F4; 121k tris, GLB 2.2 MB; coordinator integration check OK (`integration-*.png`) | ready for lane A merge; next round: Lower Level |
 | curry-student-center | Curry lead + 6 specialists | **ACCEPTED** (shell r2, quad r2, atrium r1, foodcourt r1, addition r3, circulation r1; 79.3k tris, 19 materials, GLB 2.61 MB; walk test 10/10; integration check passed) | lane A: requests #10, #13 |
+| snell-library (Lower Level) | Snell LL lead (round 2) | started: research + zone briefs | LL plan fit → zone briefs → specialists |
+| isec | ISEC lead (round 2) | started: research + zone briefs (ground-floor atrium) | plan + photos → zone briefs → specialists |
+| exp | EXP lead (round 2) | started: research + zone briefs (ground-floor lobby/commons) | plan + photos → zone briefs → specialists |
 | ell-hall | Ell lead | **ACCEPTED (r2)**: lobby, Blackman foyer, corridors + 2 stair cores, materials/fixtures; 3 entrance doors; coordinator integration check OK (`research/interiors/ell-hall/integration-*.png`) | ready for lane A merge; open lane-A requests #4 (exterior shadows) and #11 (duplicate husky) |
 
 ## Run log
@@ -30,3 +33,4 @@ Coordinator: lane-B Claude Code session (branch `lane-b/interiors`).
 - 2026-12-18: **Ell Hall ACCEPTED** (all 4 zones). Snell F2/F3/VC/FU r1 delivered, awaiting lead review. Curry 6 specialists running.
 - 2026-12-18: **Snell Library ACCEPTED** (6 zones). Curry: atrium, circulation, shell accepted; quad/addition fixes, foodcourt in progress.
 - 2026-12-18: **Curry Student Center ACCEPTED** (6 zones). Integration: 5 doors, main + south entrances checked against the exterior; main-door arrival yaw turned to face the entry stair. All three lane-B buildings ready for lane A.
+- 2026-12-19: **Round 2 started** (user go-ahead). Wave 1: Snell Lower Level, ISEC atrium, EXP lobby. Wave 2 after that: Ruggles concourse, Cabot Center, Marino Center. Matthews Arena: no exterior module yet (lane A queue, matthews-arena-site), so deferred. Lead method: research/interiors/LEAD_GUIDE.md.
