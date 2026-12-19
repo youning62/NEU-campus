@@ -137,7 +137,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | hastings-hall | east | aa996c526a896bd05 | ACCEPTED r2 (11 calls, 18.7k) |
 | ss-roads-markings | streetscape | a98c9b6b24b49d458 | running |
 | ss-greenery | streetscape | ad80b33ee8e8fd4a2 | running |
-| ss-signals-signs | streetscape | a437545989fd07bcf | r2 delivered, lead review |
+| ss-signals-signs | streetscape | a437545989fd07bcf | accepted r3 |
 | ss-lamps-furniture | streetscape | a96ac9576ab045d2c | r2 delivered, lead review |
 | ss-greenline-track | streetscape | aea26efe4dadd4cca | running |
 | ss-fences-railings | streetscape | afee7216fe6978169 | running |

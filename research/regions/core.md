@@ -25,7 +25,7 @@ mat.js, example.js). Briefs: `research/dispatch/core/` (`_common.md` + one per s
 | curry-student-center | Curry Student Center (柯里学生活动中心) | w88150271 | BOS-O6UAA… (shared) | (131,78) | agent running |
 | snell-library | Snell Library (斯内尔图书馆) | w29566437 | BOS-VISND-88KMX-YAPUJ 28.75 | (103,159) | ACCEPTED round 2 (9 calls, 10.9k tris) |
 | snell-engineering-center | Snell Engineering Center (斯内尔工程中心) | w88147650 | BOS-SOXGL-OGXZ7-W8RWJ 25.56 (shared w/ Dana) | (25,171) | ACCEPTED r2 (10/2.6k) |
-| mugar-life-sciences | Mugar Life Sciences Building (穆加尔生命科学楼) | w29618478 | BOS-3JEA2-ZMSRP-M6ZAF 23.38 | (161,−10) | dispatched 2026-12-17 |
+| mugar-life-sciences | Mugar Life Sciences Building (穆加尔生命科学楼) | w29618478 | BOS-3JEA2-ZMSRP-M6ZAF 23.38 | (161,−10) | ACCEPTED r2 (10/34.3k) |
 | dana-research-center | Dana Research Center (达纳研究中心) | w29948394 | BOS-SOXGL… (shared) | (−13,194) | ACCEPTED r2 (11/2.1k) |
 | egan-research-center | Egan Research Center (伊根研究中心) | w88147649 | BOS-VGVSI-F9V8E-FM5VY 25.44 (shared w/ Raytheon) | (50,207) | ACCEPTED r2 (9/10.0k) |
 | raytheon-amphitheater | Raytheon Amphitheater (雷神阶梯教室) | w29806482 | BOS-VGVSI… (shared) | (−9,270) | ACCEPTED r1 (7/7.1k) |
@@ -115,3 +115,4 @@ all others 0 → agents must relax `--max-dist/--max-oblique/--no-los` and use C
 - 2026-12-19 forsyth-building r2: ACCEPTED (black corner strip removed; N compares re-shot clean, verified by lead). latinx-student-cultural-center: dispatched/running.
 - 2026-12-19 cullinane-hall r1 (Blender, 12 calls, 31.3k tris): FIX 1 — S-wing windows rectangular/flat-segmental not round-arched (+ stair parallel to wall). Streetscape: blue-light pole in front of door, routed to main.
 - 2026-12-19 cullinane-hall r2: ACCEPTED (12 calls, 32.6k tris).
+- 2026-12-19 mugar-life-sciences r2: ACCEPTED (verified by lead: GLB frame material = #5e4a37 brown, louvre slats darker; aerial roof grey). POLISH: rooftop blocks same tone as roof, barely legible from above.

@@ -168,3 +168,6 @@ The lead replies `accept <slug>` or `fix <slug>: …`.
 - Budgets, the compare standard (reference | game | blend, same pose, ≥ 3 street-level plus 1 top-down) and the review
   loop are unchanged. Keep each prop GLB ≤ ~300 KB (props are instanced; keep the near model ≤ ~3k triangles and the
   LOD1 model ≤ ~300).
+
+## Addendum (3) 2026-12-19: S.signalPoles
+`S.signalPoles` is an array. signals-signs pushes `{x, z, h, mast:boolean, armYaw (radians, game yaw: 0 = north, +π/2 = west; the longest arm), armYawDeg (same in degrees), armLen (m), arms[], armY (m)}` for every pole it places, and lamps-furniture reads it (SUBS order guarantees signals-signs runs first) instead of inferring poles from occupancy. Mast-arm luminaires go on every mast where the streetlights data has a light within ~4 m.

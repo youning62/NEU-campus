@@ -76,29 +76,53 @@ Formerly headless approaches (r1: 14), all verified against the 2023 ortho (pole
 | Melnea/Tremont NB Turn | Tremont 56 nearest-corner mast arm; Tremont 237 far-right |
 | Fenway & Westland | ramp 46 median/island arm; Westland 155 near-corner arm; Westland 310 near-side post head; Fenway 15 median/island arm |
 | Bowker Overpass/Boylston | Boylston 56 far-right; Charlesgate 198 far-left; Boylston 298 median/island arm |
-| Huntington/Opera Pl | Opera 152 far-right; Hunt 243 far-right + verified reservation mast arm (20.2, −67.6); Hunt 61 far-right (SE mast (32.5, −48.1) matches the ortho) |
+| Huntington/Opera Pl | Opera 152 far-right; Hunt 243 far-right + verified reservation mast arm (20.2, −67.6); Hunt 61 far-right pedestal post head (r3: the SE pole is a pedestal in Mapillary 1167321779591711) |
 
 All other built junctions: every approach on a far-right mast arm (some "corner from curb", i.e. the corner pole was
 synthesised on the curb because no crosswalk end / detection was valid). Gainsborough/St. Stephens: flashing beacon.
 
 ## Performance
-Two draw calls (atlas `MeshStandardMaterial` with vertex colours + emissive-style `MeshBasicMaterial` lenses sharing
-the same 1024² atlas), rebuilt from 80 m cells within 330 m of the player (every 40 m of movement).
-Huntington station pose `30,1.7,-72,128,-4`, same build without vs with this module (legacy signals/blades/stops on vs off):
-218 calls / 947.9k tris → 214 calls / 957.5k tris (**−4 draw calls, +9.6k tris**). Module total 227k tris over all 51
-junctions; ≤ 30k in the 330 m window around the player. Build time ~1.1–1.6 s (18 GLB part parses included).
+Two draw calls (atlas `MeshStandardMaterial` with vertex colours + `MeshBasicMaterial` lenses sharing the 1024² atlas),
+rebuilt from 80 m cells within 330 m of the player (every 40 m of movement).
+r2, Huntington station pose `30,1.7,-72,128,-4`, both builds from the same source snapshot (module stubbed with legacy
+signals/blades/stops on vs module on): **138 calls / 554.8k tris → 134 calls / 569.8k tris (−4 calls, +15.1k tris)**.
+Module: 44 junctions, 166 poles (116 mast), 503 vehicle heads, 171 ped heads, 423 signs, 74 blades, 65 overhead name
+signs; 254k tris total, ~38k within the 330 m window. Build ~0.9–1.6 s.
+
+## Pedestal overrides (r3, `PEDESTAL` in index.js)
+Poles that the 2026-11 Mapillary panos show as pedestal posts rather than mast arms: Hunt/Forsyth NW (−129.6, 3.5;
+1677748783799052), all four Parker/Ruggles corners (1142850605281166, 1456565939300416, 2582316545598508) and the
+Opera Pl SE pole (31.2, −49.6; 1167321779591711). Each approach that picks one gets a 3-section head on the post top
+(pole-side if the top is taken) and no arm. In S.signalPoles they are `mast: false`, with h 4.6 m for a post-top head
+and 3.3 m otherwise, armLen 0. Table changes: Parker 24/205 and Ruggles 297/117, Hunt 240 at Forsyth and Hunt 61 at
+Opera are now "far-right pedestal post head (verified)". After r3: 166 poles (110 mast), 488 vehicle heads, 248k tris.
+
+## S.signalPoles (addendum 3)
+Every pole is pushed: `{x, z, h, mast, armYaw, armYawDeg, armLen, armY: 6.25, arms: [{armYaw, armYawDeg, armLen}]}`.
+armYaw is the game yaw of the longest arm (0 = north, +90° = west), in radians as the lead's message says; armYawDeg
+gives the same in degrees as addendum 3 says. h: mast 7.4 m, post-top head 4.6 m, ped post 3.3 m. armLen is 0 for
+poles without an arm. 166 entries (116 with mast arms).
 
 ## Disabled legacy
 `signals`, `nameSigns`, `stopSigns` (streetscape.js).
 
-## Compares (reference | game | 50 % blend)
-`compare-hunt-opera.png`, `compare-hunt-forsyth.png`, `compare-hunt-gainsborough.png`, `compare-columbus-melnea.png`,
-`compare-hunt-massave.png`, `compare-top-station.png` (2023 ortho vs top-down).
+## Compares (reference | game | 50 % blend), r2, current build
+- `compare-top-columbus-melnea.png`: ortho | top-down | blend | ortho + model poles/arms, covering (121, 376) and (183.4, 454.2).
+- `compare-hunt-opera.png`: Mapillary 2253974261834011. Mast arms and heads line up, including the reservation arm.
+- `compare-hunt-forsyth.png` (r3): Mapillary 1677748783799052 vs game pose `-130.3,2.3,7.9,319,5`. The pano's
+  computed position is ~4–5 m off, so the game camera keeps the NW pedestal at the pano's bearing and distance.
+  Pedestal with post-top head, ped head and APS.
+- `compare-parker-ruggles.png` (r3): Mapillary 1142850605281166, all four corners on pedestal posts.
+- `compare-close-opera-ped.png` (r3): close-up of the Opera SE pedestal, Mapillary 1167321779591711 (2026-11). The countdown ped head (hand + digits)
+  and the APS on the post are readable in both.
+- `compare-columbus-melnea.png`: Mapillary 1673986590899654 (weak: no hardware near; kept for reference).
+- r1 (stale): `compare-hunt-gainsborough.png`, `compare-hunt-massave.png`, `compare-top-station.png`.
 
 ## Open issues
 - NEU wayfinding and MBTA "T" signs: atlas cells exist (`neu`, `neuP`, `mbta`) but no verified positions; not placed
   (lead: may stay open).
-- Signal phase is static (major road green, side road red; peds walk parallel to green).
+- Signal phase is static (major road green, side road red; peds walk parallel to green); later it follows life's
+  traffic-signal timing.
 - Legacy Bluebikes block in streetscape.js indexes `signalSpots` by the old `SIGNALS` array (harmless, lead to tidy).
 - GLBs were exported before blend2glb got `gltfpack -kv`: `signface` carries a packed 4×4 white image so UVs survive;
   UVs are de-quantised with the map's repeat/offset (KHR_texture_transform) in `buf.js propParts`. A re-export with

@@ -45,6 +45,14 @@ const TABLE = [], RECENTRED = [], POLELOG = [];
 const VERIFIED_POLES = [
   { j: /^Columbus Ave\. & Melnea Cass/, p: [[119.5, 361.5], [111.5, 371.0], [135.5, 374.5], [136.0, 384.5], [119.5, 395.5], [113.5, 384.5], [125.5, 387.5]] },
 ];
+// poles that are pedestal posts in reality (Mapillary 2026-11 panos), not mast arms: heads go post-top / pole-side.
+// Forsyth NW: 1677748783799052; Parker/Ruggles all four corners: 1142850605281166, 1456565939300416, 2582316545598508;
+// Opera SE ped/vehicle pedestal: 1167321779591711.
+const PEDESTAL = [
+  { j: /^Forsyth St\. & Huntington/, p: [[-129.6, 3.5]] },
+  { j: /^Parker St\. & Ruggles/, p: [[-363.3, 327.3], [-357.9, 310.0], [-374.8, 304.8], [-378.4, 319.2]] },
+  { j: /^Huntington Ave\. & Opera Place/, p: [[31.2, -49.6]] },
+];
 
 /** @param ctx world ctx (legacy-filtered data) @param S shared streetscape services (see streetscape.js "S = {")*/
 export async function build(ctx, S) {
@@ -123,6 +131,7 @@ export async function build(ctx, S) {
       }
     }
     for (const v of VERIFIED_POLES) if (v.j.test(label)) for (const [x, z] of v.p) if (!geo.inBuilding(x, z, 0.2) && geo.railClear(x, z) > 2.3) addPole(x, z);
+    for (const v of PEDESTAL) if (v.j.test(label)) for (const [x, z] of v.p) for (const p of poles) if (Math.hypot(p.x - x, p.z - z) < 3) { p.pedestal = true; stats.pedestal = (stats.pedestal || 0) + 1; }
     // ---------------- vehicle approaches (roads entering the junction circle)
     const appr = [];
     for (const r of geo.vehRoads) {
@@ -223,6 +232,12 @@ export async function build(ctx, S) {
         for (let k = 0; k < n2; k++) { const s2 = (effLeft + span2 / n2 * (k + 0.5)) - m.l; if (s2 > 1 && s2 < 14.5) marm.heads.push(s2); }
         if (marm.heads.length) { marm.len = Math.max(...marm.heads) + 0.6; median.mast = true; median.arms.push(marm); }
       }
+      if (best.p.pedestal) { // verified pedestal post: 3-section head on the post top (or pole-side if the top is taken)
+        const ry = Math.atan2(-q.dx, -q.dz), g = isGreen(q.dx, q.dz);
+        if (!best.p.top) best.p.top = { ry, green: g }; else best.p.heads.push({ ry, green: g, fx: -q.dx, fz: -q.dz });
+        table[table.length - 1][2] = src.replace(/mast arm( \([^)]*\))?/, 'pedestal post head (verified)');
+        continue;
+      }
       // heads over each lane of this approach
       const span = median ? 3.3 : q.right - Math.max(effLeft, q.right - 4 * 3.4);
       const nL = Math.max(1, Math.min(4, Math.round(span / 3.3)));
@@ -272,6 +287,13 @@ export async function build(ctx, S) {
         const y0 = Y, b = cell.main, l = cell.lens;
         const ped = p.peds.length > 0;
         stats.poles++; sigPoles.push({ x: p.x, z: p.z, c: cell, mast: p.mast });
+        { // shared S.signalPoles (addendum 3): armYaw = game yaw of the arm direction (0 north, +90 west), radians; armYawDeg too.
+          const al = p.arms.map((a) => ({ yaw: Math.atan2(-a.dx, -a.dz), len: a.len })).concat(p.beacon ? [{ yaw: Math.atan2(-p.beacon.dx, -p.beacon.dz), len: p.beacon.len }] : []);
+          const m = al.reduce((r, a) => (!r || a.len > r.len ? a : r), null);
+          const yd = (r) => ((r * 180 / Math.PI) % 360 + 360) % 360;
+          (S.signalPoles || (S.signalPoles = [])).push({ x: p.x, z: p.z, h: p.mast ? 7.4 : p.top ? 4.6 : 3.3, mast: !!p.mast, armYaw: m ? m.yaw : null, armYawDeg: m ? yd(m.yaw) : null, armLen: m ? m.len : 0, armY: 6.25,
+            arms: al.map((a) => ({ armYaw: a.yaw, armYawDeg: yd(a.yaw), armLen: a.len })) });
+        }
         geo.occupy(p.x, p.z, p.mast ? 1.0 : 0.6); S.circ(p.x, p.z, p.mast ? 0.2 : 0.1, p.mast ? 7 : 3.5);
         if (p.mast) {
           stats.mast++;
@@ -500,7 +522,7 @@ export async function build(ctx, S) {
   if (RECENTRED.length) console.log(`[signals-signs] re-centred: ${RECENTRED.join('; ')}`);
   for (const l of POLELOG) console.log('[signals-signs-poles] ' + l);
   for (const [j, t] of TABLE) console.log(`[signals-signs-table] ${j} | ${t.map((r) => r.join(' ')).join(' ; ')}`);
-  console.log(`[module streetscape/signals-signs-stats] junctions ${stats.junctions} poles ${stats.poles} (mast ${stats.mast}) heads ${stats.heads} ped ${stats.ped} detPoles ${stats.det || 0} signs ${stats.signs} blades ${stats.blades} overhead ${stats.overhead}, total ${Math.round(tris / 1000)}k tris, near ${Math.round((mainMesh.geometry.attributes.position.count + lensMesh.geometry.attributes.position.count) / 3000)}k, skipped ${stats.skipped.length}${stats.skipped.length ? ' [' + stats.skipped.join('; ') + ']' : ''}, ${(performance.now() - t0).toFixed(0)} ms`);
+  console.log(`[module streetscape/signals-signs-stats] junctions ${stats.junctions} poles ${stats.poles} (mast ${stats.mast}) heads ${stats.heads} ped ${stats.ped} detPoles ${stats.det || 0} pedestals ${stats.pedestal || 0} signalPoles ${(S.signalPoles || []).length} (mast arms ${(S.signalPoles || []).filter((p) => p.mast && p.armLen > 0).length}) signs ${stats.signs} blades ${stats.blades} overhead ${stats.overhead}, total ${Math.round(tris / 1000)}k tris, near ${Math.round((mainMesh.geometry.attributes.position.count + lensMesh.geometry.attributes.position.count) / 3000)}k, skipped ${stats.skipped.length}${stats.skipped.length ? ' [' + stats.skipped.join('; ') + ']' : ''}, ${(performance.now() - t0).toFixed(0)} ms`);
 }
 
 // ---------------------------------------------------------------- geometry helpers

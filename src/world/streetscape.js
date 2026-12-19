@@ -94,6 +94,8 @@ export async function build(ctx) {
   };
   const signalSpots = [];
   S.signalSpots = signalSpots;
+  /** signal / mast poles placed by signals-signs (runs before lamps-furniture): {x, z, h, mast, armYaw (rad), armYawDeg, armLen, arms[], armY} */
+  S.signalPoles = [];
   const updaters = [];
   S.updaters = updaters;
   for (const m of SUBS) {
