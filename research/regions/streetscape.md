@@ -235,3 +235,14 @@ Mismatches:
   - compare-parker-ruggles matches the pano.
   - Status: 5 of 7 accepted (fences-railings, greenline-track, bus-stops, lamps-furniture, signals-signs). Open:
     roads-markings (campus-scoped list), greenery (campus trees opt-in + off-campus LOD).
+- 2026-12-19 roads-markings r2 (campus-scoped) → **FIX (perf only)**.
+  - Visuals accepted: Forsyth cross-section from the ortho with SB bike symbols (matches the pano); Columbus/Melnea
+    crosswalks and green conflict box line up with the ortho; ISEC green track; campus arrows; no BUS STOP text,
+    since the ortho shows none on campus; dock trim.
+  1. Ground tiling trade: +30 calls for −156k tris is the wrong direction. The full frame is ~3× over the call budget
+     (661 vs ~200) but only ~1.5× over on tris.
+     - Merge the 4 marking meshes into 1 vertex-coloured material, and curbs + curb tops into 1 if they can share.
+     - Then use the largest tiles that keep the call delta ≤ +10 vs untiled at the station pose (try 600–800 m).
+     - Report both poses.
+  - Routing agreed: Snell service drive red is site-core's site-brick-pave → core lead; Fenway Center SE bed line →
+    north lead.

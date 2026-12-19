@@ -201,7 +201,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - east-village: tower glass paler silvery-grey with light mullions.
 - fences-railings: underpass ring band sits just under the top rail, not at the bottom.
 | cullinane-hall | core | adeeaec49509446b4 | accepted r2 |
-| levine-hall | north | a83e2fcb4dbc84360 | running |
+| levine-hall | north | a83e2fcb4dbc84360 | accepted |
 - gardner-museum: Y slightly stronger; projecting white porch at north entrance; banner to current purple/yellow art; better Evans Way pose.
 | ward-st-headworks | fenway | a22282368e4ecbb4e | accepted (simple scope) |
 | tremont-971-981 | columbus | ab54bf5f4599fd199 | ACCEPTED (12 calls, 25.9k) |

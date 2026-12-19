@@ -50,8 +50,8 @@ segmental hood with a cartouche. Glass is transparent (`glassLevine`, alpha 0.45
 (`lvInterior`, 0.7 m deep).
 
 ## Entrances (4, all on St Stephen St) — porch and stoop
-Limestone arched surround, 3.1 m wide, projecting 0.5 m. Piers with capitals (spring 3.65), a semicircular arch of
-radius 1.0 with archivolt and keystone, and an entablature to 5.25 under the 2nd-floor sills. Door recessed 0.4 m:
+Limestone arched surround, 3.4 m wide, projecting 0.5 m. Piers with capitals (spring 3.8), a flattened elliptical arch
+(2.2 m span, 0.62 m rise) with archivolt and keystone, and a deep frieze/entablature to 5.25 under the 2nd-floor sills. Door recessed 0.4 m:
 dark frame, glazed double leaves and an arched fanlight. Two black iron lanterns on the pier fronts (lamp material,
 lit at night). Stoop 2.0 m wide: landing to w = 0.3, then 5 treads of 0.27 m (6 risers of 0.2 m; the last one is
 flush with the sidewalk). Black iron rails on both sides. The stoop foot is 1.65 m in front of the facade (the
