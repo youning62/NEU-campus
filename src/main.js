@@ -20,6 +20,9 @@ async function start() {
   const ctx = createEngine(document.getElementById('c'), data);
   ctx.footprints = createFootprints(data);
   ctx.NEU_NAMES = NEU_NAMES;
+  // Shared shopfront list: shop blocks / building modules push {edge:[[x,z],[x,z]], awningDepth (m), name?}
+  // during build(); streetscape modules (which run later) read it, e.g. for tree / lamp clearance from awnings.
+  ctx.shopfronts = [];
   window.__ctx = ctx;
 
   // 1) Per-building modules (src/world/b/<region>/<slug>.js) and shop blocks (src/world/shopblocks/*.js)

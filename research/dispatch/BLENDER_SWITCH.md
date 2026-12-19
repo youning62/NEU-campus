@@ -48,3 +48,8 @@ both from the module's JS materials, matching by stamp, by name, or by Blender's
 - **Keep material names** as they come in from the import.
 - **Never brighten or darken colours in Blender** to make up for GLB darkening: that is fixed now.
 - If you deliberately re-encode a kit map to sRGB in Blender, add the custom property `neuMapSRGB = 1` to that material.
+
+## Shopfronts hook (2026-12-19)
+`ctx.shopfronts` is an array. Shop blocks should push one entry per storefront during `build()`:
+`{ edge: [[x0,z0],[x1,z1]], awningDepth: 1.2, name: 'Tatte' }`, where `edge` is the facade line in game coordinates.
+Streetscape modules run later and read it, so trees, lamps and racks keep clear of the real awning depth.
