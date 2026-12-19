@@ -23,6 +23,11 @@ def compose(ref, game, ref_hfov=None, label=''):
         Wg = game.shape[1]
         cw = int(Wg * math.tan(math.radians(ref_hfov / 2)) / math.tan(math.radians(GAME_HFOV / 2)))
         ch = int(cw * ref.shape[0] / ref.shape[1])
+        if ch > game.shape[0]:
+            # ref is taller than the game frame (e.g. 4:3): keep hfov match, crop the ref vertically instead of stretching
+            ch = game.shape[0]
+            rh = int(ref.shape[1] * ch / cw); ry = (ref.shape[0] - rh) // 2
+            ref = ref[ry:ry + rh]
         cx, cy = game.shape[1] // 2, game.shape[0] // 2
         game = game[max(0, cy - ch // 2):cy + ch // 2, cx - cw // 2:cx + cw // 2]
     H = 540
