@@ -256,7 +256,7 @@ export async function build(ctx) {
   K.defMat('perf', perfMat);
   K.defMat('deck', new THREE.MeshStandardMaterial({ map: deckTexture(), roughness: 0.92, metalness: 0 }));
   K.defMat('graniteJ', new THREE.MeshStandardMaterial({ map: graniteTexture(), roughness: 0.78, metalness: 0 }));
-  // shared kit keys: 'glassRail' (polycarbonate behind the fins), 'aluminum' (handrails), 'hedge' (stair-foot planting).
+  // shared kit keys: 'glassRail' (polycarbonate behind the fins), 'aluminum' (handrails).
   // LED strips use 'cortenFin' with v = 0 (full emissive of its up-glow map) -> no separate material
 
   // ---- main path: north landing -> span -> filleted south landing -> walkway to ISEC
@@ -472,19 +472,6 @@ export async function build(ctx) {
       const ts = [-0.3, NF * tread, NF * tread + LL, L];
       for (let k = 0; k < ts.length - 1; k++) K.add('aluminum', bar(P0(Math.max(0, ts[k])).map((v, i) => (i === 1 && ts[k] < 0 ? 0.9 : v)).map((v, i) => (i === 0 ? v + (ts[k] < 0 ? ux * ts[k] : 0) : i === 2 ? v + (ts[k] < 0 ? uz * ts[k] : 0) : v)), P0(ts[k + 1]), 0.05));
       if (o === 0) for (let t = 0.2; t <= L; t += 1.5) { const p = P0(t); K.add('aluminum', bar([p[0], yOf(t), p[2]], p, 0.045)); }
-    }
-    // low planting beds with granite seat walls either side of the foot of the flight (Commons "ISEC Bridge at Snell Library")
-    for (const sd of [-1, 1]) {
-      const l0 = SW / 2 + CW + 0.6, l1 = l0 + 3.0, a0 = -4.2, a1 = 1.2, P = (a, l) => [STAIR_FOOT[0] + ux * a + nx * sd * l, STAIR_FOOT[1] + uz * a + nz * sd * l];
-      const bed = [P(a0, l0), P(a1, l0), P(a1, l1), P(a0, l1)];
-      const cx = (bed[0][0] + bed[2][0]) / 2, cz = (bed[0][1] + bed[2][1]) / 2;
-      K.add('hedge', panel(cx, 0, cz, a1 - a0 - 0.5, 0.62, l1 - l0 - 0.5, ang));           // shrubs / groundcover mass
-      for (let k = 0; k < 4; k++) {                                                          // 0.45 m granite seat walls
-        const p = bed[k], q = bed[(k + 1) % 4], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], ll = Math.hypot(q[0] - p[0], q[1] - p[1]);
-        K.add('graniteJ', panel(m[0], 0, m[1], ll + 0.45, 0.45, 0.45, Math.atan2(q[1] - p[1], q[0] - p[0])));
-      }
-      ctx.colliders.addPolygon(bed, 0, 0.45);
-      ctx.walkable.addFlat(bed, 0.45);
     }
   }
 
