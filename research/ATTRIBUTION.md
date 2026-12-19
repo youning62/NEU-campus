@@ -2910,3 +2910,5 @@ Research references only (nothing embedded in the game):
 - Mapillary image 2113800439237233 (2026-11-04) — https://www.mapillary.com/app/?pKey=2113800439237233 — CC-BY-SA 4.0, Mapillary contributors — ref for matthews-arena-site (St Botolph fence line)
 - Mapillary images 1453094183635617, 2363873447691771, 1615658973907106, 1100263519507429 (2026-11-04) — CC-BY-SA 4.0, Mapillary contributors — viewed as refs for matthews-arena-site
 - site-core Snell service drive fix (2026-12-19): brick removed / asphalt apron added on the drive reach behind Snell Library per BPDA 2023 orthophoto (PDDL) and the OSM service way; compare in research/buildings/site-core/compare-snell-drive.png (ortho + game views only).
+- Mapillary image 1707219574322275 (2026-11-23) — https://www.mapillary.com/app/?pKey=1707219574322275 — CC-BY-SA 4.0, Mapillary contributors — ref for dockser-hall facade 2 (Forsyth)
+- dockser-hall: BPDA 3D model BOS-VQO95-XD3TG-HYTLC + BPDA 2023 orthophoto (PDDL) for height/footprint/roof; Esri World Imagery viewed as reference only (not stored in repo, not embedded). Brick map generated procedurally in Blender (no photo texture).

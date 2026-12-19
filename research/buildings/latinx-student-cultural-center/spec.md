@@ -72,16 +72,16 @@ Black steel door s 2.6–3.55 on a landing at +0.6 (1.5 m deep, s 1.6–6.76), 3
 University" / "Latinx Student Cultural Center", white border) at the SW corner, y 1.65–2.32, overhanging the W wall line
 (appears edge-on in the Commons photo). Upper S wall of the 2-storey block above the wing: mural (mountains, sky).
 Black pipe railing on the low roof along its W and S edges.
-### Facade E (az 89) — no imagery
+### Facade E (az 89) — UNVERIFIED (no imagery; accepted by the core lead as assumed)
 Unpainted red-brown brick assumed, 3-light groups at s 7–10 and 13.5–16.5 (from the SE corner), one single sash in the
 wing. Low accuracy.
 ### Roof
-White/grey membrane; black packaged HVAC unit ≈1.9 × 4.2 m, 1.6 m tall, close to the W parapet at z≈177–181 (Commons,
+Mid/dark grey membrane #6f706d (BPDA 2023 ortho; r2 change from light grey), lighter concrete-coloured parapet coping #a9a59d; black packaged HVAC unit ≈1.9 × 4.2 m, 1.6 m tall, close to the W parapet at z≈177–181 (Commons,
 Esri); small condenser; floodlight post near the W parapet.
 
 ### Colours (sampled in shade)
 Window frames #33373a; glass dark #2c3238 with ~40 % sashes showing white blinds (#aeb2b1); sills/landing concrete
-#a9a59d; coping dark metal; unpainted brick #8e5440. Mural: sky blue #2f78c4→#8fc7e8, tree greens #3f9a3c/#58b545,
+#a9a59d (also the parapet coping); unpainted brick #8e5440. Mural: sky blue #2f78c4→#8fc7e8, tree greens #3f9a3c/#58b545,
 trunk #6b4029, red dress #c8302a, pale yellow-green field #c9dc63, painted brick house #b47a58, waves #2a62bd,
 entrance swirl blues + pink #e9a3c4 / teal #5cc4c8.
 
@@ -101,6 +101,6 @@ entrance swirl blues + pink #e9a3c4 / teal #5cc4c8.
   3,344 triangles.
 - `compare-west-north.png` (Commons, pose ≈(−67.5,1.6,163) yaw 230 pitch 8, hfov 67), `compare-north.png` (Mapillary
   pano 1125463970258660, yaw corrected to 205), `compare-south.png` (4277297075654235, pose (−52.5,1.7,205.5,351.5,7.6)),
-  `compare-southwest.png` (204825777944423, pose (−55.5,1.7,206,0,11.5)), `compare-aerial.png` (BPDA ortho vs top-down
-  shot from 60 m; tall neighbours lean in the perspective shot). Composed with `.agent/latinx-student-cultural-center/compose.py`
+  `compare-southwest.png` (204825777944423, pose (−55.5,1.7,206,0,11.5)), `compare-aerial.png` (BPDA ortho crop x −121.28…28.2, z 139…223 at 0.1556 m/px vs a near-orthographic game shot over
+  the same rect: camera (−46.54, 300, 181), pitch −89.95, vfov 15.94°). Composed with `.agent/latinx-student-cultural-center/compose.py`
   (crop of the game frame to the reference hfov/aspect, no distortion).

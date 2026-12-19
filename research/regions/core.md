@@ -30,7 +30,7 @@ mat.js, example.js). Briefs: `research/dispatch/core/` (`_common.md` + one per s
 | egan-research-center | Egan Research Center (伊根研究中心) | w88147649 | BOS-VGVSI-F9V8E-FM5VY 25.44 (shared w/ Raytheon) | (50,207) | ACCEPTED r2 (9/10.0k) |
 | raytheon-amphitheater | Raytheon Amphitheater (雷神阶梯教室) | w29806482 | BOS-VGVSI… (shared) | (−9,270) | ACCEPTED r1 (7/7.1k) |
 | forsyth-building | Forsyth Building (福赛斯楼) | w29803810 | BOS-DD3U8-7LK2A-0AJJO 12.76 | (−33,137) | ACCEPTED r2 (12/26.3k) |
-| latinx-student-cultural-center | Latinx Student Cultural Center (拉丁裔学生文化中心) | w29945725 | BOS-HW4UZ-AA8KP-H7000 8.06 | (−47,181) | agent running |
+| latinx-student-cultural-center | Latinx Student Cultural Center (拉丁裔学生文化中心) | w29945725 | BOS-HW4UZ-AA8KP-H7000 8.06 | (−47,181) | ACCEPTED r2 (9/3.3k) |
 | robinson-hall | Robinson Hall (罗宾逊楼) | w29804783 | BOS-CQO3G-J73IW-IA5Y7 23.96 | (204,59) | ACCEPTED r2 (8 calls, 3.0k tris) — NW/NE unverified (no imagery) |
 | hurtig-hall | Hurtig Hall (赫蒂格楼) | w29650835 | BOS-0CCW5-K3Z8C-LU1JV 25.05 | (250,3) | ACCEPTED r1 (10/29.0k) |
 | cullinane-hall | Cullinane Hall (卡利南楼) | w29741410 | BOS-QY8FY-OEYG7-6Z5PB 11.28 | (215,−30) | ACCEPTED r2 (12/32.6k) |
@@ -119,3 +119,4 @@ all others 0 → agents must relax `--max-dist/--max-oblique/--no-los` and use C
 - 2026-12-19 latinx-student-cultural-center r1 (Blender, 9 calls, 3.3k tris): sign text verified (Mapillary 4277297075654235, 2021); mural impression OK. FIX: re-shoot aerial at matching rect; roof dark grey. Accept on aligned aerial.
 - 2026-12-19 site-core-paths: red brick (DATA.hard) over Snell service drive (ortho = asphalt) reported by roads-markings; asked main to resume site-core agent: cut drive corridor in gen_site.py AND in site-core-paths.blend/GLB, before/after top-down.
 - 2026-12-19 site-core Snell service drive brick strips: ACCEPTED (strips facade-drive and drive-rail now asphalt; GLB/noglb match).
+- 2026-12-19 latinx-student-cultural-center r2: ACCEPTED (aerial re-shot at matching rect: footprint aligned; roof #6f706d verified in GLB and lead top-down shot).

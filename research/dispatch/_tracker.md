@@ -193,7 +193,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | meserve-hall | westvillage | a73f657bfd556f377 | accepted |
 | west-village-garage | westvillage | a2b9ed70e96a4acda | accepted r2 |
 | nec-slpc | east | ab34dec66744fbf6b | accepted (simple scope) |
-| latinx-student-cultural-center | core | a7454ff47d4dd5acf | r1 delivered, lead review |
+| latinx-student-cultural-center | core | a7454ff47d4dd5acf | accepted r2 |
 | mass-ave-352-374 | east | abf914b55c897f6df | accepted (simple scope) |
 
 ## POLISH notes (non-blocking)
@@ -213,3 +213,4 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | kariotis-hall | westvillage | a2282af09113a7d7b | running |
 | dockser-hall | westvillage | a2e058221f3b36b8a | running |
 | matthews-arena-site | east | a60e12d90831f5f1b | accepted (simple scope) |
+| stearns-center | westvillage | a5f8b8c9b5a363a11 | running |
