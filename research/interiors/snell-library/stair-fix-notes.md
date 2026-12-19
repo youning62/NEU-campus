@@ -1,5 +1,29 @@
 # Snell stair fix (user feedback "the stair is not in a stairwell"), lead, 2026-12-19
 
+## r2 (CURRENT): user answer "两侧是落地玻璃，但是正面完全敞开" (two sides floor-to-ceiling glass, front completely open)
+- **Front = the n1 face (toward the main elevators).** The F1 map draws the Stair-1 box with lines on its lobby (west, plan x≈470–475) and
+  passage (east, x≈517) sides, the café block at the south end, and leaves the north end open toward the elevators. You reach it from the gates by
+  walking north along the lobby and turning right through the gap at plan x 468–475, y 440–458. It is also where flight A starts (the foot of the stair), so you walk straight in there.
+  Sides = lobby (u0) and passage (u1) faces → full-height clear glass. The café end (n0) keeps the orange wall (café block behind it on the map).
+  (If the user meant the lobby-facing west face as the "front", u0 and n1 swap roles; noted as the residual question.)
+- `zone_vc.py` `open_f1()` r2: stone landing + WALK over the whole width from the stair foot to the front edge; `_glass_run` full-height glass
+  (posts, sill, frit band) on both sides from the café wall to the front edge, with the full-height `COL_VC_w_` along them; slab-edge fascia above
+  the F1 ceiling over the open front only. Removed vs r1: curb + waist-high balustrade and the glass guards on the flights (the glass sides now
+  enclose the LL opening; no drop exists at the open front, so no extra guard).
+- F2–F4 and LL: unchanged (glass on all sides + door). The 2022 photos (st_01–06) only show the glass sides with the etched loop and floor
+  numerals I/II/III; none shows the front face, so they neither support nor contradict an open front there.
+- Export: 157,675 visible tris, 21 materials, GLB 3215 KiB. Game build `.agent/snell-library-lead/stair-after2`.
+- Shots: from the gates `stair-fix-f1-gates.png`; straight into the open front from the elevator lobby `stair-fix-f1-front.png`; before/after
+  pairs `stair-fix-f1-lobby.png`, `stair-fix-f1-passage.png`, `stair-fix-f1-elevators.png`.
+- Regression vs the pre-fix build: hub 0.00%, lobby_gates 0.00%, f2_stair 0.00%, doors_in 0.02%, lobby2 0.09%, st_gate_cafe 1.19%, st_lobby 1.24%,
+  shaft_in 2.71%, st_pass 3.33%, elev_stair 57% (door/front glass removed: intended). No page errors.
+- Walk test (`.agent/snell-library-lead/stairwalk.py`): F1 lobby → elevator lobby → open front → F1 flights → F2 → out of the F2 door PASS;
+  reverse PASS; F1 landing → LL → out of the LL door PASS; elevator lobby → landing PASS; negative: lobby/passage into the opening or through the
+  glass sides at the landing are stopped by `COL_VC_w_` (PASS). Max step 0.048 m/frame, never airborne.
+
+---
+## r1 (superseded): fully open on three sides, waist-high balustrade (details below kept for the evidence)
+
 ## Question
 User (on site), about F1 by the entrance: "you put the stair inside a stairwell; there is no stairwell, the stair just stands there with no
 enclosure around it." The previous fix (`zone-f1-fix.md`, `review-f1-fix.md`) had kept Stair 1 behind full-height clear glass on every floor.

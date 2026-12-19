@@ -89,3 +89,5 @@ Specialists: check this file for answers to the REQUESTS at the top of your `<zo
 - 2026-12-19 **Stair fix (user: "no stairwell")**: Stair 1 is OPEN on F1 (no glass/door/plaques; landing flush with the lobby, curb + 1.07 m glass
   balustrade + COL_ on the opening to the LL, glass guards on the F1 flights). F2–F4 and the LL keep the 2022 glass enclosure. `zone_vc.py` `OPEN_F1`.
   Evidence, dating of the YouVisit panoramas (pre-2022) and open question: `stair-fix-notes.md`. ll_vc: no change needed.
+- 2026-12-19 **Stair fix r2 (user: "two sides floor-to-ceiling glass, front completely open")**: F1 Stair 1 = full-height glass on the lobby and
+  passage sides, front toward the elevators (map-open end, foot of flight A) open with no door/glass. Supersedes r1. F2–F4/LL unchanged. `stair-fix-notes.md`.

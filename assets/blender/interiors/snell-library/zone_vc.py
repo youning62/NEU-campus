@@ -15,10 +15,10 @@ FLOORS = ['F1', 'F2', 'F3', 'F4']
 NR, TREAD = 12, 0.27          # risers per flight, tread depth
 WT = 0.2                      # enclosure wall thickness
 SLAB = 0.25
-# Stair-fix (2026-12-19, research/interiors/snell-library/stair-fix-notes.md): on F1 the main stair stands OPEN in the lobby (user, on site:
-# "no stairwell around it"). F1 keeps only the orange far wall at the cafe end; the lobby (u0), passage (u1) and elevator (n1) sides get no
-# enclosure, the opening down to the LL storey gets a curb + 1.07 m glass balustrade, and the F1 flights get glass guards. F2-F4 and the LL
-# storey keep the 2022 glass enclosure (NEU News 2022-09 photos). Only active when the LL storey exists (G.stair1_bottom() == 'LL').
+# Stair-fix r2 (2026-12-19, research/interiors/snell-library/stair-fix-notes.md): user on site: "the two sides are floor-to-ceiling glass, the
+# front is completely open". On F1 the front (n1, elevator-lobby face, open on the map, foot of flight A) has no glass, door or plaque; the lobby (u0)
+# and passage (u1) sides stay full-height clear glass; the orange far wall at the cafe end stays. F2-F4 and the LL storey keep the 2022 glass
+# enclosure with the door (the photos show only the glass sides). Only active when the LL storey exists (G.stair1_bottom() == 'LL').
 OPEN_F1 = True
 
 def build(bk, G, M):
@@ -91,22 +91,19 @@ def build(bk, G, M):
         x, z = fr(u, n); return (x, y, z)
 
     def open_f1(y, yb, top):
-        """F1 storey without enclosure (OPEN_F1): landing over the whole shaft width at the elevator end, curb + glass balustrade along the
-        opening down to the LL on the lobby (u0) and passage (u1) sides, slab-edge fascia above the F1 ceiling. COL_ stays on the balustrade
-        bands (full storey height, as the former glass walls), so nobody falls into the opening or climbs onto the flights' outer sides."""
-        m_gl = M.get('glass')
+        """F1 storey with an OPEN FRONT (OPEN_F1; user on site 2026-12-19: "two sides are floor-to-ceiling glass, the front is completely open").
+        Front = the n1 face toward the elevator lobby: the F1 map leaves the stair box open there (entry from the lobby through the gap at plan
+        x 468-475, y 440-458) and it is where flight A starts. Sides = the lobby (u0) and passage (u1) faces, which the map draws as lines:
+        full-height clear glass (2022 photos) with the full-height COL_ as before, now running to the front edge. Café end (n0) unchanged.
+        No drop at the open front (landing over the whole width), so no extra guard is needed; the LL opening is inside the glass sides."""
         cF1 = G.CEIL['F1']
-        # landing, flush with the lobby floor, the whole shaft width from the stair foot to the elevator lobby
+        # landing, flush with the lobby floor, whole shaft width from the stair foot to the front edge
         frect(K.uid('VC_ld_'), m_stone, u0, u1, nL, n1, yb, y)
         frect(K.uid('WALK_VC_'), None, u0, u1, nL, n1 + 0.1, y - 0.1, y)
         for (ua, ub) in [(u0, iu0), (iu1, u1)]:
-            c = (ua + ub) / 2
-            frect(K.uid('VC_oc_'), m_white, ua, ub, in0, nL, yb, y + 0.10)                    # white curb (YouVisit pano: white rim)
-            frect(K.uid('VC_bg_'), m_gl, c - 0.015, c + 0.015, in0, nL, y + 0.10, y + 1.07)    # frameless glass balustrade
-            frect(K.uid('VC_br_'), m_steel, c - 0.03, c + 0.03, in0, nL, y + 1.07, y + 1.11)   # stainless top rail
-            frect(K.uid('COL_VC_w_'), None, ua, ub, in0, nL, yb, top)
-            frect(K.uid('VC_fa_'), m_wall, ua, ub, in0, n1, cF1, top)                          # slab edge above the F1 ceiling
-        frect(K.uid('VC_fa_'), m_wall, iu0, iu1, in1, n1, cF1, top)
+            _glass_run('n', (ua + ub) / 2, in0, n1, yb, top, y)
+            frect(K.uid('COL_VC_w_'), None, ua, ub, in0, n1, yb, top)
+        frect(K.uid('VC_fa_'), m_wall, u0, u1, in1, n1, cF1, top)                              # slab edge above the open front
 
     # ------------------------------------------------------------------ Main Stairwell 1
     def flight(tag, ua, ub, n_start, sgn, y0):
@@ -223,13 +220,6 @@ def build(bk, G, M):
             pitch_panel(K.uid('VC_hr_'), m_steel, uu + side * 0.03, ns, sg, y0, 0.95, 1.0, 0.09)
         for (uu, ns, sg, y0) in [(iu0 + 0.06, nL, -1, y), (iu1 - 0.06, nM, +1, ym)]:
             pitch_panel(K.uid('VC_hw_'), m_steel, uu, ns, sg, y0, 0.86, 0.9, 0.045)
-        if op:   # open F1: glass guards on the flights' outer sides and along the mid landing (no wall behind them any more)
-            for (uu, ns, sg, y0) in [(iu0 - 0.02, nL, -1, y), (iu1 + 0.02, nM, +1, ym)]:
-                pitch_panel(K.uid('VC_og_'), M.get('glass'), uu, ns, sg, y0, -0.25, 0.95, 0.03)
-                pitch_panel(K.uid('VC_or_'), m_steel, uu, ns, sg, y0, 0.95, 0.99, 0.05)
-            for uu in (iu0 - 0.02, iu1 + 0.02):
-                frect(K.uid('VC_og_'), M.get('glass'), uu - 0.015, uu + 0.015, in0, nM, ym - SLAB, ym + 1.07)
-                frect(K.uid('VC_or_'), m_steel, uu - 0.025, uu + 0.025, in0, nM, ym + 1.07, ym + 1.11)
         # well guards across the well ends (at the floor landing and the mid landing)
         frect(K.uid('VC_we_'), m_wall, W_u[0], W_u[1], nL - 0.06, nL, y, y + 1.0)
         frect(K.uid('VC_we_'), m_wall, W_u[0], W_u[1], nM, nM + 0.06, ym, ym + 1.0)
