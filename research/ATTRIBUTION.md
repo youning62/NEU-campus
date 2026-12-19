@@ -2854,3 +2854,14 @@ Research references only (nothing embedded in the game):
 - Mapillary image 1294989616135745 (2026-11-23) — https://www.mapillary.com/app/?pKey=1294989616135745 — CC-BY-SA 4.0, Mapillary contributors — ref for meserve-hall south facade
 - Wikimedia Commons "Meserve Hall, Northeastern University.jpg" — Piotrus — CC BY-SA 2.5 — https://commons.wikimedia.org/wiki/File:Meserve_Hall,_Northeastern_University.jpg — ref for meserve-hall south/east facades (compare-se-commons.png)
 - Wikimedia Commons "Leon Street in Boston, March 2020.jpg" — Edward Orde — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Leon_Street_in_Boston,_March_2020.jpg — ref for meserve-hall west facade (floor/bay counts, compare-west-commons.png)
+- Mapillary image 187834779862865 (2019-12-23) — https://www.mapillary.com/app/?pKey=187834779862865 — CC-BY-SA 4.0, Mapillary contributors — ref for ward-st-headworks facade 0
+- Mapillary image 3873414476069175 (2017-10-03) — https://www.mapillary.com/app/?pKey=3873414476069175 — CC-BY-SA 4.0, Mapillary contributors — ref for ward-st-headworks facade 0
+- Mapillary image 1095813134230785 (2017-10-04) — https://www.mapillary.com/app/?pKey=1095813134230785 — CC-BY-SA 4.0, Mapillary contributors — ref for ward-st-headworks facade 0
+- Mapillary image 2438938826910915 (2026-11-18) — https://www.mapillary.com/app/?pKey=2438938826910915 — CC-BY-SA 4.0, Mapillary contributors — ref for ward-st-headworks facade 3
+- Mapillary image 1127107419961526 (2026-11-18) — https://www.mapillary.com/app/?pKey=1127107419961526 — CC-BY-SA 4.0, Mapillary contributors — ref for ward-st-headworks facade 3
+- Mapillary image 557754945193773 — https://www.mapillary.com/app/?pKey=557754945193773 — CC-BY-SA 4.0, Mapillary contributors — ref for hurtig-hall
+- Mapillary image 260735202409074 — https://www.mapillary.com/app/?pKey=260735202409074 — CC-BY-SA 4.0, Mapillary contributors — ref for hurtig-hall
+- Mapillary image 2986458124812531 — https://www.mapillary.com/app/?pKey=2986458124812531 — CC-BY-SA 4.0, Mapillary contributors — ref for hurtig-hall
+- Mapillary image 742586306424112 — https://www.mapillary.com/app/?pKey=742586306424112 — CC-BY-SA 4.0, Mapillary contributors — ref for hurtig-hall
+- Mapillary image 990645070749960 — https://www.mapillary.com/app/?pKey=990645070749960 — CC-BY-SA 4.0, Mapillary contributors — ref for hurtig-hall
+- BPDA 3D model BOS-0CCW5-K3Z8C-LU1JV — Boston Planning & Development Agency — ref for hurtig-hall massing

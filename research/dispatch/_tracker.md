@@ -178,7 +178,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - 2026-12-18 GLB colour-space fix (glb.js restore()): linear kit maps + north brick shader patch restored by stamp/name/Material_<i>. Agents: keep material names, never compensate colours in Blender; maps re-encoded to sRGB in Blender need custom prop neuMapSRGB=1.
 - Kit TODO (from gainsborough-50-58): profiled-cornice part (north kit); glb2blend option to split objects into named parts.
 | wit-annex | fenway | ae004e0bcff0454eb | running |
-| wit-ira-allen | fenway | a55e05d7d355ee025 | running |
+| wit-ira-allen | fenway | a55e05d7d355ee025 | ACCEPTED (9 calls, 23.8k) |
 | tremont-985-995 | columbus | ae1b0d2fe6138412e | running |
 | roxse-homes | columbus | a5383e6c46ae8c7fe | running |
 - Tools TODO: shared multi-pose shot script (see .agent/fenway-center/multi.mjs) to cut shot-queue CPU.
@@ -205,3 +205,4 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - gardner-museum: Y slightly stronger; projecting white porch at north entrance; banner to current purple/yellow art; better Evans Way pose.
 | ward-st-headworks | fenway | a22282368e4ecbb4e | running |
 | tremont-971-981 | columbus | ab54bf5f4599fd199 | ACCEPTED (12 calls, 25.9k) |
+- wit-ira-allen: browner brick; horizontal channel rustication on basement; ground-floor windows slightly smaller.
