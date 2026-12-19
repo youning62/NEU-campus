@@ -3,6 +3,31 @@
 Read `zone-common.md` first. Owned file: `assets/blender/interiors/curry-student-center/zone_quad.py` (create it).
 Notes/questions: `quad-notes.md`. Scratch: `.agent/curry-student-center-quad/`.
 
+## r4 delta (2026-12-19, read FIRST; overrides r3.1, r3 and everything below where they disagree)
+Read `zone-common.md` (r4 block) and `stacking.md` r4. User 1st floor = **L1 0.15** (NEU Ground), user 2nd floor = **F1 4.3** (NEU First); door landings 0.75 + 4 steps down; the 1.75 deck, f2 5.2 plate, U-stair and link_steps are withdrawn. All positions from plan.json v4; nothing from `plan.json not_found`.
+KEPT: QP furniture anchors and styles (4-tops, window 2-tops, red sofa groups, dark seat rows, booth, stools), bleacher
+style (pale maple, 4 tiers × 0.40), kiosk console (2 screens), carpet stripes, pit tables.
+REBUILT:
+1. **Pit = atrium floor at L1 0.15** (`room('pit')` poly) with the pit tables (`F('pit_tables_4top')`). Of the QP pit walls
+   only **`pit_wall_e`** stays a wall at L1 (0.15 → 3.9, 3 TVs at `tv_v`, open double door at `door_v` into the food
+   court). `pit_wall_n` and `pit_wall_s` are NOT walls in r4: they are the F1 void edges (atrium's balustrade); at L1 the
+   floor runs on under the strips (panorama).
+2. **Bleacher island** `room('bleachers')`: 4 tiers from 0.15 to `bleacher_top` 1.75 rising −u; the back (u 12.51) is a
+   wood face down to L1 with a 1.07 glass guard on the top tier's back and on both ends where they are > 0.5 m above L1
+   (panorama: guarded back edge, L1 floor visible behind it). COL_ on the guards. The aisle stair is circulation's.
+3. **Kiosk** `room('kiosk')` at L1: console with 2 screens facing the pit; the glass elevator inside is circulation's.
+4. **F1 furniture at 4.3** (was 1.05/1.75): `upper_tables_4top`, `window_tables_2top`, `red_sofa_groups`, `dark_seat_rows`,
+   `booth_room`, all at F1. Drop any piece that falls in the atrium rect, the `entry_void` or `f1_plate.curved_stair_top`.
+   Keep clear: 1.5 m at the curved-stair arrival [17.8, 22.1, 40.29, 41.8]; the Gallery 360 start [7.3, 10.0, 54.5, 57.4];
+   the elevator bridge end [10.0, 11.64, 13.2, 16.0]; 1.2 m along every rail.
+5. **F1 west counter rail** on `edge('pit_rail')` at F1 (counter + stools facing the void, behind atrium's glass).
+6. **Curved balustrade** `edge('curved_balustrade')` at F1: solid, 1.07 high, 0.3 thick, COL_ (over the double-height entry hall).
+7. **L1 under the strips**: no furniture (positions NOT FOUND; the panorama shows red sofa groups to the south of the island
+   but gives no distance). Ask if you find a source.
+8. **Removed:** everything at 1.75/1.05 except the bleacher tiers, the r3.1 f2 furniture.
+Acceptance: compare the Curry-Atrium panorama views yaw 0 / −110 / 180 (pitch 0, fov 100) with game shots from the bleacher
+top (u 14.4, v 30.0, eye 1.75 + 1.6); overlay of F1 furniture on QP; walk test L1 round the island, up the aisle, F1 tables.
+
 ## r3.1 delta (2026-12-19, read FIRST; overrides r3 and everything below where they disagree)
 User answer: 1st → 2nd floor is **one full storey, two flights, 180° turn**. So the user's 2nd floor is **f2 = 5.2 (walkable)**; L2 1.75 is the Quad upper deck, a split level of the user's 1st floor. See stacking.md (r3.1) and plan.json v3.1.
 KEEP: the entire r3 delta (pit, bleachers, kiosk, deck furniture at 1.75). The deck is still walkable.

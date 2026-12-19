@@ -3,7 +3,7 @@
 Lead: Curry lead (research, georeference, review). Modelling: 6 zone specialists (spawned by the lane-B coordinator).
 Scope: the **entrance level** of the main block (Indoor Quad upper level + pit + atrium, north lounge, canopy entry hall,
 south strip, food court wing, Starbucks/afterHOURS, the Market, Crossroads corridor) and the **West Addition** (tiers +
-mezzanine). Status: **r3.1 (2026-12-19), specialists ON HOLD until the user sees the floor table: the user confirmed 1st → 2nd floor is a full storey (two flights, 180°), so the user's 2nd floor is f2 = 5.2 (walkable: gallery, seating, closed Ballroom + 228A/B, Ell link start); L1 0.15 + Quad deck L2 1.75 form the user's 1st floor; main U-stair u_stair_a/b; Ell link drops f2 → 2.575 inside Curry and runs at 2.575 (Blackman wing roof 7.2). See stacking.md r3.1, plan.json v3.1, "r3.1 delta" in every zone brief, requests.md #20. Earlier r3 status: r3 REOPENED (2026-12-19) on user feedback: food court / afterHOURS / Crossroads / Market move to street level L1 = 0.15, Indoor Quad upper floor + new Ell link at L2 = 1.75, F2/F3/F4 visible only (5.2/9.0/12.8). See stacking.md (authoritative), plan.json v3, zone-*.md "r3 delta" sections, new zone-elllink.md, requests.md #20. Superseded r2 status: r2 COMPLETE (2026-12-18): all 6 zones ACCEPTED (shell r2, quad r2, atrium r1, foodcourt r1, addition r3, circulation r1). Final full export: 79.3k visible tris, 19 materials (20 keys), helpers COL 387 / WALK 107 / STAIR 16, GLB 2.61 MB (UVs stripped, single-user meshes joined, helpers = unit cubes; the .blend keeps un-joined objects). Full build with the exterior (`--only=ground,buildings,curry-student-center`) passes, no page errors; lead walk test 10/10 (all 5 doors, WA chain, guards). Open lane-A items: requests.md #10 (rendered brick on u = 0 and u = 4.8), #13 (opaque WA curtain glass, FYI).**
+mezzanine). Status: **r4, specialists pending (2026-12-19).** r4 stacking (stacking.md r4, plan.json v4): street doors → inside landings 0.75 → 4 steps down → user 1st floor = NEU Ground L1 0.15 (food court, afterHOURS, Crossroads, atrium floor with the bleacher island, WA dining); user 2nd floor = NEU First F1 4.3 (QP upper floor strips, gallery, WA mezzanine, Gallery 360 link to Ell, flat at 4.3, game-only drop of 11 risers at the Ell end); NEU Floor 2/3 visible only (8.5/12.5). Sourced L1→F1 links: curved_stair (QP + P1/P2 + panorama), WA glass stair (P3), glass elevator. **The user's 180° two-flight stair is NOT FOUND** (question to the user); every r3/r3.1 inferred stair is withdrawn. New references: 4 YouVisit 360° panoramas (raw/yv360, tool tools/pano_view.py). Zone briefs: r4 delta in zone-{shell,quad,atrium,foodcourt,addition,circulation}.md, zone-elllink.md rewritten; no game-room zone (position NOT FOUND). Superseded r3.1 status: **r3.1 (2026-12-19), specialists ON HOLD until the user sees the floor table: the user confirmed 1st → 2nd floor is a full storey (two flights, 180°), so the user's 2nd floor is f2 = 5.2 (walkable: gallery, seating, closed Ballroom + 228A/B, Ell link start); L1 0.15 + Quad deck L2 1.75 form the user's 1st floor; main U-stair u_stair_a/b; Ell link drops f2 → 2.575 inside Curry and runs at 2.575 (Blackman wing roof 7.2). See stacking.md r3.1, plan.json v3.1, "r3.1 delta" in every zone brief, requests.md #20. Earlier r3 status: r3 REOPENED (2026-12-19) on user feedback: food court / afterHOURS / Crossroads / Market move to street level L1 = 0.15, Indoor Quad upper floor + new Ell link at L2 = 1.75, F2/F3/F4 visible only (5.2/9.0/12.8). See stacking.md (authoritative), plan.json v3, zone-*.md "r3 delta" sections, new zone-elllink.md, requests.md #20. Superseded r2 status: r2 COMPLETE (2026-12-18): all 6 zones ACCEPTED (shell r2, quad r2, atrium r1, foodcourt r1, addition r3, circulation r1). Final full export: 79.3k visible tris, 19 materials (20 keys), helpers COL 387 / WALK 107 / STAIR 16, GLB 2.61 MB (UVs stripped, single-user meshes joined, helpers = unit cubes; the .blend keeps un-joined objects). Full build with the exterior (`--only=ground,buildings,curry-student-center`) passes, no page errors; lead walk test 10/10 (all 5 doors, WA chain, guards). Open lane-A items: requests.md #10 (rendered brick on u = 0 and u = 4.8), #13 (opaque WA curtain glass, FYI).**
 
 ## 1. Sources
 | # | Source | Used for | Status / licence |
@@ -15,6 +15,7 @@ mezzanine). Status: **r3.1 (2026-12-19), specialists ON HOLD until the user sees
 | S5 | NEU News 2026-01-30 "Switching to reusable containers at Curry Student Center" (8 photos) | food court colours, counters, red piers, bins | © NU, reference only, `…/news/` |
 | S6 | NEU News 2024-08-06 "Through the glass" | dining glazing, pendant lights | © NU, reference only |
 | S7 | Event-venue page photos (eventvenues.sites.northeastern.edu/files/2024/12/West_Addition_Curry…png, 2024/07/neu_m041v018x.jpg, 2022/07/curry-sabo…jpg, 2022/07/afterHOURS.jpg, 2024/11/neu_87221…jpg, 2024/11/CSC_Entrance_1…jpg) | **WA mezzanine + glass stair, pit bleachers + kiosk, atrium, Starbucks/afterHOURS, neon sign, canopy entrance** | © NU, reference only, `…/img/` |
+| S9 | **YouVisit Northeastern tour 360° panoramas** (https://www.youvisit.com/tour/northeastern/80086 ; 512×256 previews supplied by the user, also in the private repo youning62/NEU-campus-reference-360): Curry-Atrium, Curry-West-Addition, Curry-Billiards, ell-gallery360 | atrium section (bleacher island, one L1 floor round it, gallery + 2 rings), curved stair, Gallery 360 corridor (flat, glass display, finishes) | © YouVisit/NEU, reference only, `research/raw/interiors/curry-student-center/yv360/`; views via `tools/pano_view.py` |
 | S8 | BPDA 3D model (PDDL) `research/buildings/curry-student-center/bpda.obj` | atrium = central high box u 9.5-37.8 (21 m); penthouse u 12.5-17.4 (elevator); WA low roof incl. u -6..1, v 40-45 | used |
 | — | Wikimedia Commons | interior photos | API answers HTTP 429 (rate-limited) all session; only the 3 exterior photos known |
 | — | curry.sites.northeastern.edu, studentlife.northeastern.edu | building maps | **blocked hosts** (proxy 403); not needed now |
@@ -54,20 +55,21 @@ the food court); three columns mid-house; 70 tables existing. **Afterhours "shar
 - Overlay check (plan rasters warped into plan coords over the section render): `python3 -I research/interiors/curry-student-center/overlay.py research/raw/interiors/curry-student-center/overlay/<name>.png --blend=<.blend>`
   (refuses to write outside research/raw). r2 starter shell: `research/raw/interiors/curry-student-center/overlay/overlay-r2-shell-starter.png`.
 
-## 3. Levels (plan.json `levels`)
-grade 0.0 · sill 0.15 (entry hall, door landings, WA bottom tier) · court 0.6 · **upper 1.05** (Quad upper level = the
-entrance level of the main block; QP: canopy entry → 6-tread wide stair up) · **pit 0.0** (QP: 8-tread stair; real depth
-~1.3-1.4 m, the engine can't go below 0, so 7 × 0.15) · wa_mid 0.6 · ceiling 4.2 · floor1 4.3 (WA mezzanine = exterior
-slab band) · wa_ceiling 7.0 · atrium balconies f2 4.6 / f3 8.6 / f4 12.5 (provisional, exterior window bands) · skylight 16.6.
+## 3. Levels (plan.json `levels`, r4; full table in stacking.md §3)
+grade 0.0 · sill 0.15 (outside) · **landing 0.75** (inside every street door) · **L1 0.15** (user 1st = NEU Ground; pit = atrium
+floor) · wa_mid 0.6 · bleacher_top 1.75 · ell_foyer 2.575 (link foot) · L1_ceiling 3.9 · **F1 4.3** (user 2nd = NEU First; WA
+mezzanine) · wa_ceiling / link_ceiling 7.0 · F1_ceiling 8.1 · f2 8.5 / f3 12.5 (visible) · skylight 16.6. Deprecated aliases:
+upper/L2/floor1 = 4.3, ceiling = 3.9, f4 = f3. Below-grade decision (landings lifted, no belowGrade wrapper): stacking.md §3.
+r1-r3 values (upper 1.05 / L2 1.75 / f2 5.2) are withdrawn.
 
-## 4. Entrances (exterior doors are authoritative; src/world/interiors/curry-student-center.js)
-| door | plan (u,v) | lands on | in-point y |
-|---|---|---|---|
-| nw_canopy (main, red canopy) | (2.3, 52.0) | entry hall (sill), `entry_stair` up to the upper level | 0.15 |
-| nw_court | (5.84, 42.9), inner u 7.0 | court landing u 7.3..8.6 (0.6), `court_steps` up | 0.6 |
-| south | (25.4, 0) | landing v 0.3..1.6, `s_steps` up | 0.15 |
-| southwest | (0, 6.0) | landing u 0.3..1.6, `sw_steps` up | 0.15 |
-| west_addition | (−11.5, 27.6) | WA bottom tier | 0.15 |
+## 4. Entrances (exterior doors are authoritative; src/world/interiors/curry-student-center.js, r4)
+| door | plan (u,v) | in-point | lands on | 4 steps down to L1 |
+|---|---|---|---|---|
+| nw_canopy (main, red canopy) | (2.3, 52.0) | u 6.0, y 0.75, yaw +u | landing [2.6, 6.6, 50.1, 53.9] | `step_nw_canopy` (P5: real steps are outside) |
+| nw_court | (5.84, 42.9), inner u 7.0 | u 8.2, y 0.75 | landing [7.0, 8.8, 41.8, 44.0] | `step_nw_court` |
+| south | (25.4, 0) | v 1.2, y 0.75 | landing [24.2, 26.6, 0.3, 1.9] | `step_south` (S3: ramp + stairs in Starbucks) |
+| southwest | (0, 6.0) | u 1.2, y 0.75 | landing [0.3, 1.9, 4.8, 7.2] | `step_southwest` |
+| west_addition | (−11.5, 27.6) | u −10.3, y 0.75 | landing [−11.2, −9.6, 26.2, 29.0] | `step_west_addition` → WA bottom tier |
 
 ## 5. Rooms, zones and photos
 | room / element (plan.json) | conf | zone | photos (all reference only, `research/raw/interiors/curry-student-center/`) |
@@ -104,13 +106,21 @@ Colours (materials.py, 20 keys): carpet #7b7976 with red #b5121b and dark #4f4c4
 | 2026-12-18 | foodcourt r1 | stall centres/fronts per brief, 3 compares, afterHOURS door clear, lead walk test 10/10, build 9 s | **ACCEPT** (review-foodcourt.md) |
 | 2026-12-19 | lead r3 | user feedback: r1/r2 stacking wrong (food on upper level, pit 1.05 deep). stacking.md written; plan.json v3; georef.riser(); zone r3 deltas + zone-elllink.md | **REOPENED**, all zones need r3 rework |
 | 2026-12-19 | lead r3.1 | user: 1st → 2nd floor = full storey, 2 flights, 180°. f2 5.2 walkable; U-stair; link drops inside Curry; #14 renumbered #20 | specialists on hold pending user OK |
+| 2026-12-19 | lead r4 | user: 1st floor sunken 4 steps, no guessed positions. stair-research.md + 4 panoramas: user 2nd = NEU First F1 4.3; landings 0.75 + 4 steps; curved_stair full storey; Gallery 360 flat at F1; 180° stair NOT FOUND; inferred stairs withdrawn; plan.json v4; zone r4 deltas; #20 r4 | specialists pending |
 
 ## 8. Requests / blockers
-- Lane A, research/interiors/requests.md: **#20 (r3.1, blocking the Ell link)**: openings in the Curry north party wall (u 7.4-9.8, y 2.575-5.4), Blackman west-wing south/north edges (Blackman u 5.1-7.5, y 0-7.8) and Ell south face (Ell u 8.5-10.9, y 2.575-5.4). Ell lane B: corridor_w south leg (stacking.md §6). #2 (internal colliders) DONE by lane A 2026-12-18; #13 (FYI) WA curtain glass opaque from outside; #10 hide the still-rendered brick on
+- Lane A, research/interiors/requests.md: **#20 (r4, blocking the Ell link)**: Curry north party wall u 7.4-9.8, **y 4.3-7.0**; Blackman south edge y 4.3-7.0, north edge y 2.575-5.4 (Blackman u 5.1-7.5), wing interior clear; Ell south face Ell u 8.5-10.9, y 2.575-5.4. Ell lane B: corridor_w south leg (stacking.md §6, unchanged from r3.1). #2 (internal colliders) DONE by lane A 2026-12-18; #13 (FYI) WA curtain glass opaque from outside; #10 hide the still-rendered brick on
   u = 0 (y 0..7.4) and u = 4.8 / v = 49 (y 0..10.0); #9 FYI items:
   NW court enclosed in the official plans/OSM/BPDA, WA doors on the end faces, QP south glass line at v ≈ 4.6.
 - Wikimedia Commons API: HTTP 429 for this session (shared IP).
 - Blocked hosts (not needed now): curry.sites.northeastern.edu, studentlife.northeastern.edu.
+
+## 9. Next step
+r4: coordinator spawns specialists for shell, quad, atrium, foodcourt, addition, circulation and elllink against the r4
+deltas; the lead answers notes, reviews (review-<zone>.md, r4 sections), extends lead_walktest.py with the r4 routes (5 doors →
+landing → steps → L1; L1 → curved_stair / elevator → F1; WA chain; F1 → Gallery 360 → link_drop → Ell foot), then full export,
+build, integration shots. Open questions for the user: stacking.md §7 (Q1 the 180° stair, Q2 the 4 steps per door, Q3 steps
+on the Gallery 360 route). Superseded r3 plan follows.
 
 ## 9. Next step
 r3: coordinator spawns specialists for shell, quad, atrium, foodcourt, addition, circulation and elllink against the r3 deltas;

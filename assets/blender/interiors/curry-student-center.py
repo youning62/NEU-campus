@@ -31,6 +31,7 @@ def stats():
     return tris, sorted(names), n
 
 HELPER = ('COL_', 'WALK_', 'STAIR_')
+FAILED = []
 
 def compact():
     """GLB size budget (< 3 MB): ~1900 nodes cost ~1 MB of glTF JSON alone. The runtime (src/world/interiors/glb.js)
@@ -79,9 +80,14 @@ def main(argv):
         if not (HERE / f'zone_{z}.py').exists():
             print(f'[skip] zone_{z}.py missing'); continue
         t = time.time()
-        mod = importlib.import_module(f'zone_{z}')
         before = len(bpy.data.objects)
-        mod.build(bkit, G, M)
+        try:   # r4: one zone mid-rework must not block the others' shared builds; the error is printed and counted
+            mod = importlib.import_module(f'zone_{z}')
+            mod.build(bkit, G, M)
+        except Exception:
+            import traceback; traceback.print_exc(); FAILED.append(z)
+            print(f'[zone {z}] FAILED (see traceback above); continuing without it')
+            continue
         print(f'[zone {z}] {len(bpy.data.objects) - before} objects, {time.time() - t:.1f}s')
     # helpers must not carry materials into the GLB (they are removed at runtime anyway, keep them light)
     for o in bpy.data.objects:
@@ -89,6 +95,7 @@ def main(argv):
             o.data.materials.clear()
     tris, mats, n = stats()
     print(f'[stats] visible tris {tris}, materials {len(mats)}, helpers {n}')
+    if FAILED: print(f'[WARN] zones FAILED: {FAILED} (the export below lacks them)')
     # the .blend keeps the un-joined objects (names, per-object top-down sections); only the GLB is compacted
     p = pathlib.Path(out) if out else ROOT / 'assets/blender/interiors'
     p.mkdir(parents=True, exist_ok=True)
@@ -104,6 +111,8 @@ def main(argv):
         print('[out]', glb, f'{glb.stat().st_size / 1e6:.2f} MB')
         return
     print('[glb]', glb, f'{glb.stat().st_size / 1e6:.2f} MB')
+    if FAILED and '--allow-failed' not in argv:
+        print('[STOP] not embedding (glb2js) because zones failed; pass --allow-failed to embed anyway'); return
     subprocess.run([sys.executable, '-I', str(ROOT / 'research/interiors/tools/glb2js.py'), SLUG], check=True)
 
 if __name__ == '__main__':

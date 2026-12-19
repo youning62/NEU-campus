@@ -3,6 +3,32 @@
 Read `zone-common.md` first. Owned file: `assets/blender/interiors/curry-student-center/zone_circulation.py` (create it).
 Notes/questions: `circulation-notes.md`. Scratch: `.agent/curry-student-center-circulation/`.
 
+## r4 delta (2026-12-19, read FIRST; overrides r3.1, r3 and everything below where they disagree)
+Read `zone-common.md` (r4 block) and `stacking.md` r4. User 1st floor = **L1 0.15** (NEU Ground), user 2nd floor = **F1 4.3** (NEU First); door landings 0.75 + 4 steps down; the 1.75 deck, f2 5.2 plate, U-stair and link_steps are withdrawn. All positions from plan.json v4; nothing from `plan.json not_found`.
+KEPT: `wa_stair` (r2 single flight, glass treads, P3 compare accepted; shape/position = open user question), `wa_tier_steps`,
+the glass elevator style.
+REBUILT / ADDED (all from plan.json v4 + `G.riser()`):
+1. **5 door landings + 4 steps**: for each door `G.door(id)['landing']` a slab top at `landing` 0.75 (WALK_ over the whole
+   rect), and `stairs[step_<door>]` 4 × 0.15, going 0.28, rising toward the door (STAIR_ + visible treads, stone/tile);
+   1.07 rails on the landing's and flight's open sides (not across the flight foot). The in-points (runtime module) stand
+   1.2 m inside the door on the landing.
+2. **`curved_stair`** [18.35, 21.52, 33.85, 40.29], L1 → F1, rises +v, 23 × 0.180, going 0.28: ONE open flight (P1/P2,
+   panorama): dark carpet treads, frameless glass balustrade both sides, stainless handrails, a slight curve allowed in the
+   visuals only (STAIR_ straight). Its top meets the F1 WALK_ at v 40.29; glass rails on both sides of
+   `f1_plate.curved_stair_top` [18.35, 21.52, 38.98, 40.29]. Underside closed.
+3. **`pit_stair`** (bleacher aisle) L1 → `bleacher_top` 1.75, rises −u, 10 × 0.16, with centre handrails.
+4. **`wa_quad_n`** [0.3, 1.14, 38.6, 40.5]: WA middle tier 0.6 DOWN to L1 0.15, rises −u, 3 × 0.15.
+5. **Elevator** `elev_atrium` (QP box): stops **L1** (door +u face) and **F1** (door −u face) only; F1 bridge
+   `room('elev_bridge_f1')` [11.64, 13.98, 13.6, 15.6] at 4.3 (slab, glass rails both sides, WALK_). Keep it visual + bridge;
+   no stops above F1.
+6. **`link_drop`** [7.4, 9.8, 101.42, 104.5]: F1 4.3 (v 101.42) down to 2.575 (v 104.5), rises −v, 11 × 0.157, going 0.28;
+   tile treads like the corridor floor, handrails both walls (elllink builds the walls).
+7. **Removed:** `sw_steps`, `s_steps`, `court_steps`, `entry_stair`, `lounge_stair`, `wa_quad_s`, `u_stair_a/b`,
+   `link_steps`, the f2 elevator stop/bridge. Do NOT build the QP wide entry stair or any 180° stair (NOT FOUND).
+Acceptance: lead walk test door → landing → steps → L1 for all 5 doors; L1 → curved_stair → F1 (19.9, 41.0); L1 → elevator →
+F1; WA chain; F1 (8.6, 100.5) → link_drop → (8.6, 105.0) at 2.575. Compare the curved stair with the Curry-Atrium panorama
+(yaw −110, pitch 5, fov 80).
+
 ## r3.1 delta (2026-12-19, read FIRST; overrides r3 and everything below where they disagree)
 User answer: 1st → 2nd floor is **one full storey, two flights, 180° turn**. So the user's 2nd floor is **f2 = 5.2 (walkable)**; L2 1.75 is the Quad upper deck, a split level of the user's 1st floor. See stacking.md (r3.1) and plan.json v3.1.
 KEEP: every r3 stair (pit, curved, entry, sw, s, court, lounge, WA stairs). REMOVE: the old r3 `link_steps` at

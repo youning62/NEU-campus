@@ -4,6 +4,33 @@ Read `zone-common.md` first. Owned file: `assets/blender/interiors/curry-student
 exists (floor, perimeter walls with door gaps, ceiling, downlight grid at the old levels): keep what is useful, rewrite the rest.
 Notes/questions: `shell-notes.md`. Scratch: `.agent/curry-student-center-shell/`.
 
+## r4 delta (2026-12-19, read FIRST; overrides r3.1, r3 and everything below where they disagree)
+Read `zone-common.md` (r4 block) and `stacking.md` r4. User 1st floor = **L1 0.15** (NEU Ground), user 2nd floor = **F1 4.3** (NEU First); door landings 0.75 + 4 steps down; the 1.75 deck, f2 5.2 plate, U-stair and link_steps are withdrawn. All positions from plan.json v4; nothing from `plan.json not_found`.
+KEPT: L1 perimeter wall faces + COL_ along the exterior inset, ground-floor window openings, east-wing partitions (food
+court / Starbucks / Crossroads / BOH walls and the afterHOURS west door at u 28.83, v 1.8-3.6), red pier cladding outside the
+atrium (QP `columns_sq`, now running L1 → F1 ceiling), canopy-block walls, materials.
+REBUILT:
+1. **L1 floor** at 0.15 over the main outline + canopy block (WALK_ rects ≤ 12 m). Holes: `room('pit')` poly (quad owns
+   it), every `stairs[]` rect and every door `landing` rect (circulation owns them).
+2. **L1 ceiling 3.9** (`L1_ceiling`) everywhere outside the atrium void and the `entry_void` polygon; open over the
+   `curved_stair` rect. (r3 ceiling 4.8 is gone: the F1 slab is 3.9-4.3.)
+3. **F1 slab** 3.9-4.3 + WALK_ at 4.3 over `room('f1_plate').rects` = west strip [0.3, 11.64, 0.3, 40.7], south strip
+   [0.3, 29.3, 0.3, 10.64], north lounge [7.3, 29.08, 38.98, 57.1], minus the atrium rect, the `entry_void` polygon and
+   `f1_plate.curved_stair_top` [18.35, 21.52, 38.98, 40.29]. WALK_ stops 0.3 short of every void edge (rails are atrium /
+   quad / circulation). Also the slab (no WALK_) over the east wing at 3.9-4.3 (its F1 is closed).
+4. **F1 perimeter** from 4.3 to `F1_ceiling` 8.1: inner wall faces + COL_ on the west (u 0.3, the old west wall main side:
+   CLOSED at F1, the mezzanine link is NOT FOUND), south (v 0.3) and north (party wall) sides of the F1 plate; window openings
+   matching the exterior First-floor windows (glass 5.0-7.4). **Leave the north wall open at u 7.4-9.8, y 4.3-7.0** (Gallery
+   360, elllink). F1 east boundary: a closed wall (COL_) at u 29.3 for v 0.3-10.64 and at u 29.08 for v 38.98-57.1
+   (CIE/LGBTQA NOT FOUND, no rooms). Flat F1 ceiling at 8.1.
+5. **Entry hall**: L1 0.15 floor, double height to 8.1 inside `entry_void` (west of the curved balustrade); keep the
+   canopy-door opening; nothing at F1 there except the balustrade (quad).
+6. **Removed:** the 1.75 deck floors/walkables/step faces, the f2 plate, Ballroom and 228 walls, U-stair hall, link-stair
+   void, the S vestibule walls of r3 (the S door now lands on circulation's landing in the south strip at L1).
+7. Under the F1 strips the L1 floor is **open** (no partitions): the panorama shows one floor round the bleacher island.
+Acceptance: section renders at y 2.0 and 5.5; overlay of the F1 plate on QP; walk test (lead) landing → steps → L1
+everywhere, curved stair → F1 everywhere incl. (8.6, 57.0); no WALK_ left at 1.75 or 5.2.
+
 ## r3.1 delta (2026-12-19, read FIRST; overrides r3 and everything below where they disagree)
 User answer: 1st → 2nd floor is **one full storey, two flights, 180° turn**. So the user's 2nd floor is **f2 = 5.2 (walkable)**; L2 1.75 is the Quad upper deck, a split level of the user's 1st floor. See stacking.md (r3.1) and plan.json v3.1.
 KEEP: everything in the r3 delta for L1 / L2 (floors, WALK_, rails, ceiling 4.8 over L1/L2).

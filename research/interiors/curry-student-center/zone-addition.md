@@ -3,6 +3,24 @@
 Read `zone-common.md` first. Owned file: `assets/blender/interiors/curry-student-center/zone_addition.py` (create it).
 Notes/questions: `addition-notes.md`. Scratch: `.agent/curry-student-center-addition/`.
 
+## r4 delta (2026-12-19, read FIRST; overrides r3.1, r3 and everything below where they disagree)
+Read `zone-common.md` (r4 block) and `stacking.md` r4. User 1st floor = **L1 0.15** (NEU Ground), user 2nd floor = **F1 4.3** (NEU First); door landings 0.75 + 4 steps down; the 1.75 deck, f2 5.2 plate, U-stair and link_steps are withdrawn. All positions from plan.json v4; nothing from `plan.json not_found`.
+KEPT: tiers (bottom 0.15, middle 0.6), the mezzanine at 4.3 (= F1, NEU First), mullions, red piers, screen, three mid-house
+columns, WA furniture, WA ceiling 7.0.
+CHANGED:
+1. The WA street door now opens on circulation's landing [−11.2, −9.6, 26.2, 29.0] at 0.75 with 4 steps down to the bottom
+   tier at u −8.48: keep tables ≥ 1.2 m east of u −8.48 for v 25.6-29.6.
+2. `edge('west_edge')` (u 0.3): the WA middle tier 0.6 is now the **upper** side and the L1 floor under the F1 west strip
+   (0.15) the lower side. Build the 0.45 step face facing +u and the 1.07 glass rail on the WA side, open only at
+   `gap_v` [38.6, 40.5] (circulation's `wa_quad_n`). `wa_quad_s` is removed: close that gap.
+3. At F1 the old west wall between the mezzanine and the Quad is **closed** (the link is NOT FOUND); keep your mezzanine
+   rail/wall on that side.
+4. `G.Y('ceiling')` is now 3.9 (L1 ceiling alias): check every use in zone_addition.py; WA heights use `wa_ceiling` /
+   `floor1`.
+Acceptance: WA door → landing → 4 steps → bottom tier → tier steps → middle tier → wa_quad_n → L1 (lead walk test); WA glass
+stair to the mezzanine (circulation) unobstructed; compare WA panorama (Curry-West-Addition) views if they show your area
+(state which way you think it faces; it shows a tiled aisle between red columns with dining and a mezzanine on both sides).
+
 ## r3.1 delta (2026-12-19, read FIRST; overrides r3 and everything below where they disagree)
 User answer: 1st → 2nd floor is **one full storey, two flights, 180° turn**. So the user's 2nd floor is **f2 = 5.2 (walkable)**; L2 1.75 is the Quad upper deck, a split level of the user's 1st floor. See stacking.md (r3.1) and plan.json v3.1.
 KEEP: the entire r3 delta. No change: the WA has no f2 floor (its mezzanine stays at 4.3 and is not

@@ -1,4 +1,33 @@
-# Curry Student Center interior: common rules for every zone specialist (r3.1)
+# Curry Student Center interior: common rules for every zone specialist (r4)
+
+> **r4 (2026-12-19), overrides the r3.1 and r3 blocks below and everything else where they disagree. Read `stacking.md` (r4) first.**
+> User facts (authoritative): street door → **4 steps down** → **user 1st floor** (food, afterHOURS, dining) → **one full
+> storey** up → **user 2nd floor** (tables/chairs, indoor route to Ell). **Rule: no guessed positions.** Build only what
+> `plan.json` v4 places (every record has `src`/`conf`); `plan.json not_found` lists what is deliberately NOT built (the
+> 180° stair, the QP wide entry stair, CIE/LGBTQA, game room, Ballroom/228 positions…). Need something not in plan.json? Ask at
+> the top of your notes; do not invent a spot. Visual-only heights (ceilings, balcony fascias) may be estimated from the
+> panoramas if you state the method in your notes.
+>
+> Walkable levels: **door landings `landing` 0.75** (one inside each street door) · **L1 0.15** (= NEU Ground: atrium floor/pit,
+> floor under the F1 strips, food court, afterHOURS, Crossroads, entry hall, WA bottom tier; WA middle tier 0.6) ·
+> **bleacher top 1.75** (seat tiers only) · **F1 4.3** (= NEU First: west strip, south strip, north lounge, gallery edge, WA
+> mezzanine, elevator bridge, Gallery 360 corridor) · **link foot 2.575** (Ell end only). Visible only: NEU Floor 2 at 8.5,
+> Floor 3 at 12.5 (atrium balconies). Ceilings: `L1_ceiling` 3.9 (= F1 slab underside), `F1_ceiling` 8.1, `wa_ceiling` 7.0,
+> `link_ceiling` 7.0. Deprecated aliases still resolve so old code runs: `upper`/`L2`/`floor1` = 4.3, `ceiling` = 3.9, `f4` = `f3`
+> (build no F4 balcony). The r3 deck at 1.75, the f2 = 5.2 plate, Ballroom/228 walls, U-stair and link_steps are WITHDRAWN.
+>
+> Owners (r4): L1 floor + L1 ceiling + F1 slab/WALK_ + F1 perimeter walls/windows + entry-hall double height = **shell**;
+> pit floor, pit east wall (TVs), bleacher island, kiosk, ALL furniture on L1 and F1, curved balustrade, F1 west counter rail
+> = **quad**; void faces, F1 gallery glass balustrade, F2/F3 balcony rings, columns, skylight = **atrium**; east wing at L1
+> = **foodcourt**; WA = **addition**; door landings + 4 steps, every stair, elevator + F1 bridge, link_drop = **circulation**;
+> Gallery 360 corridor + display + link foot = **elllink**.
+> References: the 4 YouVisit panoramas `research/raw/interiors/curry-student-center/yv360/*.jpg` (© YouVisit/NEU, never
+> commit); rectilinear views: `python3 -I research/interiors/curry-student-center/tools/pano_view.py <pano> <out.png> yaw pitch fov [W H] [--grid]`
+> (output only under research/raw or .agent). Curry-Atrium: camera on the bleacher island; yaw 0 ≈ +u (east), yaw −90 ≈ +v
+> (north, the curved stair at yaw ≈ −110), yaw +90 ≈ −v (south). Compares against panorama views stay under research/raw.
+> Status line at the top of your notes when done: `**READY FOR REVIEW (r4)**`. The main script now continues past a zone
+> that throws (and refuses glb2js unless `--allow-failed`): if you need a full build while another zone is mid-rework, run
+> `python3 -I assets/blender/interiors/curry-student-center.py --allow-failed` inside the flock and say so in your notes.
 
 > **r3.1 (2026-12-19), overrides the r3 block below.** The user says 1st → 2nd floor is **one full storey, two flights,
 > 180° turn**. Walkable floors are now: **user 1st floor = L1 0.15** (street, pit, food court, afterHOURS, Crossroads)
@@ -33,7 +62,7 @@ the lead answers there. Verdicts come in `review-<zone>.md` (lead-owned): **ACCE
 | foodcourt | `FC_` | east wing: 6 vendor stalls + kitchens, seating, the Market, Starbucks + afterHOURS room, Crossroads corridor signs | zone-foodcourt.md |
 | addition | `WA_` | West Addition: tiers, mezzanine slab + balustrade, interior mullions, old wall (addition side), WA furniture + screen | zone-addition.md |
 | circulation | `VC_` | every stair in `plan.json stairs[]` (geometry, STAIR_/WALK_ helpers, handrails), the glass elevator (all 5 stops) | zone-circulation.md |
-| elllink | `EL_` | **new r3**: the Curry → Ell Hall indoor corridor through Blackman's west wing (`room('ell_link')`), its walls, gallery, lighting, WALK_/COL_; `link_steps` geometry belongs to circulation | zone-elllink.md |
+| elllink | `EL_` | r4: Gallery 360, the Curry F1 → Ell Hall corridor through Blackman's west wing (`room('ell_link')`, `gallery_display`, `link_foot`), walls, display glass, lighting, WALK_/COL_; `link_drop` belongs to circulation | zone-elllink.md |
 
 ## Where things are
 | What | Path | Owner |

@@ -86,3 +86,6 @@ Specialists: check this file for answers to the REQUESTS at the top of your `<zo
   ONE aisle, `coarse` blocks everywhere else, no top quads) so the rooms + Archives fit. Classroom desks: one box top + 2 leg boxes per desk, chairs as
   1–2 boxes. ll_shell (5.8k) and ll_vc (2.5k) are fine.
 - 2026-12-19 ll_stacks #1–#3 CONFIRMED (19+9 ranges as on the map; wall shelving on the real N walls + perimeter carrels in the pocket; self-checkout/fountain moved onto the core W face).
+- 2026-12-19 **Stair fix (user: "no stairwell")**: Stair 1 is OPEN on F1 (no glass/door/plaques; landing flush with the lobby, curb + 1.07 m glass
+  balustrade + COL_ on the opening to the LL, glass guards on the F1 flights). F2–F4 and the LL keep the 2022 glass enclosure. `zone_vc.py` `OPEN_F1`.
+  Evidence, dating of the YouVisit panoramas (pre-2022) and open question: `stair-fix-notes.md`. ll_vc: no change needed.

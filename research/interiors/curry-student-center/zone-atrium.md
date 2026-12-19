@@ -3,6 +3,25 @@
 Read `zone-common.md` first. Owned file: `assets/blender/interiors/curry-student-center/zone_atrium.py` (create it).
 Notes/questions: `atrium-notes.md`. Scratch: `.agent/curry-student-center-atrium/`.
 
+## r4 delta (2026-12-19, read FIRST; overrides r3.1, r3 and everything below where they disagree)
+Read `zone-common.md` (r4 block) and `stacking.md` r4. User 1st floor = **L1 0.15** (NEU Ground), user 2nd floor = **F1 4.3** (NEU First); door landings 0.75 + 4 steps down; the 1.75 deck, f2 5.2 plate, U-stair and link_steps are withdrawn. All positions from plan.json v4; nothing from `plan.json not_found`.
+KEPT: void footprint `room('atrium')` [11.64, 29.08, 10.66, 38.98], skylight 16.6, white square columns above L1, hanging
+sculpture, F2/F3 back rooms (visual).
+REBUILT:
+1. **F1 gallery edge at 4.3** on every void edge that has F1 behind it (west u 11.64, south v 10.66, north v 38.98): fascia
+   3.9-4.3 (white), frameless glass balustrade 1.1 high with a stainless top rail (P1/P2, panorama), COL_. Gap in the north
+   rail at the curved-stair arrival u 18.35-21.52 (circulation closes its sides); gap on the west at the elevator bridge
+   v 13.6-15.6.
+2. **East face of the void** (u 29.08, v 10.66-38.98): at L1 it is the pit east wall (quad). From 3.9 up: F1 east of the void
+   is NOT FOUND (closed): white fascia + glass rail at 4.3 on a 0.3 ledge, wall behind it to 8.1; no walkable.
+3. **Balcony rings** at NEU Floor 2 (**8.5**) and Floor 3 (**12.5**) (were f2 4.6/5.2, f3 8.6/9.0): fascia + glass rail,
+   visual only. **No f4 ring** (`f4` is now an alias of f3: delete that ring).
+4. Panorama check (yaw 0, pitch 10-35): the east part of the atrium shows a white coffered ceiling with red panels below the
+   skylight level; reproduce it as a visual ceiling if you can bound its height from the panorama (state the method and the
+   error in your notes); otherwise leave it and say so.
+5. The F1 elevator bridge itself is circulation's; leave your rail open there.
+Acceptance: compare panorama views (yaw −45, 45, 135; pitch 10) with game shots from the bleacher top; section at y 6.
+
 ## r3.1 delta (2026-12-19, read FIRST; overrides r3 and everything below where they disagree)
 User answer: 1st → 2nd floor is **one full storey, two flights, 180° turn**. So the user's 2nd floor is **f2 = 5.2 (walkable)**; L2 1.75 is the Quad upper deck, a split level of the user's 1st floor. See stacking.md (r3.1) and plan.json v3.1.
 KEEP: f3/f4 balconies, columns, skylight, named upper rooms on f3/f4.

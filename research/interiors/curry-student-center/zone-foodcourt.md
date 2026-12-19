@@ -3,6 +3,18 @@
 Read `zone-common.md` first. Owned file: `assets/blender/interiors/curry-student-center/zone_foodcourt.py` (create it).
 Notes/questions: `foodcourt-notes.md`. Scratch: `.agent/curry-student-center-foodcourt/`.
 
+## r4 delta (2026-12-19, read FIRST; overrides r3.1, r3 and everything below where they disagree)
+Read `zone-common.md` (r4 block) and `stacking.md` r4. User 1st floor = **L1 0.15** (NEU Ground), user 2nd floor = **F1 4.3** (NEU First); door landings 0.75 + 4 steps down; the 1.75 deck, f2 5.2 plate, U-stair and link_steps are withdrawn. All positions from plan.json v4; nothing from `plan.json not_found`.
+KEPT: everything in the r3 delta (stalls, kitchens, seating, the Market, Starbucks + afterHOURS, Crossroads, all at L1 0.15).
+CHANGED:
+1. Ceiling is **3.9** (`L1_ceiling`; r3 4.8): bring every fixture (signs, pendants, hoods, soffits) below 3.85.
+2. Remove the r3.1 U-stair clear box and the "2nd Floor · Ballroom · Ell Hall" sign (the U-stair is withdrawn; the real
+   180° stair is NOT FOUND).
+3. Starbucks/afterHOURS: the S street door lands on circulation's landing at u 24.2-26.6, v 0.3-1.9 (0.75) with 4 steps down
+   to v 3.02; the afterHOURS west door (u 28.83, v 1.8-3.6) stays; keep 1.2 m clear on your side. S3's "ramp and stairs
+   within Starbucks" has no layout source: do not build one.
+Acceptance: unchanged r1 compares; walk test S door → steps → afterHOURS door → counters; build has no FC object above 3.9.
+
 ## r3.1 delta (2026-12-19, read FIRST; overrides r3 and everything below where they disagree)
 User answer: 1st → 2nd floor is **one full storey, two flights, 180° turn**. So the user's 2nd floor is **f2 = 5.2 (walkable)**; L2 1.75 is the Quad upper deck, a split level of the user's 1st floor. See stacking.md (r3.1) and plan.json v3.1.
 KEEP: everything in the r3 delta (all at L1).

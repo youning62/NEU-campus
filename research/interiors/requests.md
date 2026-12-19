@@ -135,20 +135,24 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
     offset -1.0 (outward). Same check for the door head just above it (`..., 0.2, 'aluminum', 0.12)` = 0.02..0.22 m inside).
     The interior hides it in a vestibule soffit meanwhile. ISEC lead, 2026-12-19.
 
-20. (curry-student-center + blackman-auditorium + ell-hall exteriors, lane A) **Openings for the Curry → Ell Hall indoor link.**
-    The user says Curry's upper floor has an indoor route to Ell Hall. Lane B r3 models it as a corridor through Blackman's west
-    wing (stacking.md §6, research/interiors/curry-student-center/stacking.md). Curry plan frame: clear u 7.4-9.8 from Curry's north
-    party wall (v 57.4) to Ell's south face (v 105.45). Blackman's frame is Curry's shifted: Blackman u = Curry u - 2.3,
-    Blackman v = 105.45 - Curry v. Please:
+20. (curry-student-center + blackman-auditorium + ell-hall exteriors, lane A) **Openings for the Curry → Ell Hall indoor link (Gallery 360).**
+    **r4 (2026-12-19) values, supersede r3/r3.1.** Sources: the route to Ell leaves "the north side of the first floor" of Curry
+    "through Gallery 360" (COE handbook, search extract); Gallery 360 is "on the first floor of the Curry Student Center" (CAMD);
+    the Blackman packet puts the "Gallery hallway" on the auditorium's west side = Blackman's west wing. Lane B r4 models it as a
+    corridor through that wing, **flat at Curry's First floor y 4.3** (the user's 2nd floor), ceiling 7.0 under the wing roof deck
+    (7.2), then 11 risers down at the Ell end to Ell's foyer level 2.575 (game-only drop: the game ground is flat). Curry plan frame:
+    clear u 7.4-9.8 from Curry's north party wall (v 57.4) to Ell's south face (v 105.45); a glass display zone fills the rest of the
+    wing west of it (Curry u 2.6-7.4). Blackman frame = Curry frame shifted: Blackman u = Curry u - 2.3, Blackman v = 105.45 - Curry v.
+    research/interiors/curry-student-center/stacking.md §6. Please:
     (a) `curry-student-center.js`: hide the render and cut the collider of the north party wall for u 7.4-9.8 (world
-        (106.81, 59.42) -> (108.92, 58.29)), **y 2.575-5.4** (r3.1: the corridor runs at Ell's foyer level 2.575; the user's 2nd floor
-        f2 = 5.2 reaches it by 16 risers inside Curry; superseded value y 1.75-4.6);
-    (b) `blackman-auditorium.js`: collider gaps where the corridor crosses the south edge (Blackman u 5.1-7.5 at v 48) and the north
-        edge (Blackman u 5.1-7.5 at v 0), y 0-7.8 (render may stay: the interior corridor has its own walls);
-    (c) `ell-hall.js` exterior: a collider gap in the south face at Ell plan u 8.5-10.9 (world (84.10, 17.06) -> (86.22, 15.93), = the Blackman north-edge gap),
-        y 2.575-5.4.
-    (d) r3.1: (b) and (c) are unchanged; the corridor is at 2.575 with a 5.4 ceiling, under the west wing roof deck (7.2).
-    Curry lead, 2026-12-18; r3.1 update 2026-12-19.
+        (106.80, 59.41) -> (108.92, 58.28)), **y 4.3-7.0** (r3.1 value y 2.575-5.4 is withdrawn);
+    (b) `blackman-auditorium.js`: collider gap where the corridor crosses the south edge (Blackman u 5.1-7.5 at v 48), **y 4.3-7.0**,
+        and the north edge (Blackman u 5.1-7.5 at v 0), **y 2.575-5.4**; inside the west wing (Blackman u 0.3-7.5, v 0-48, y 4.3-7.0)
+        please hide any render faces/colliders that would show or block inside the corridor (the interior brings its own walls; the wing's
+        outer walls and roof stay);
+    (c) `ell-hall.js` exterior: a collider gap in the south face at Ell plan u 8.5-10.9 (world (84.10, 17.06) -> (86.22, 15.93), = the
+        Blackman north-edge gap), y 2.575-5.4 (unchanged).
+    Curry lead, 2026-12-18; r3.1 2026-12-19; **r4 2026-12-19**.
 
 19. (exp, lane A `src/world/b/columbus/exp.js`) **EXP doors are at the wrong places vs the official plan.** The BPDA PNF
     (May 2019, Appendix A Level 1, bostonplans.org getattachment 1463f4bf-…) puts the entrances at: main = in the blue-glass
@@ -164,3 +168,12 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
     the Snell runtime module: `clipGroundOverShaft()` discards ground fragments inside the shaft rectangle
     [[78.851,156.041],[83.452,153.41],[86.48,158.705],[81.879,161.336]] (it chains `onBeforeCompile` and extends `customProgramCacheKey`).
     Cleaner fix: leave the terrain out under building footprints, or at least under that rectangle. Snell lead, 2026-12-19.
+
+21. (marino-center, lane A `src/world/b/westvillage/marino-center.js`, low priority / FYI) **Entrance reveal + gym clerestory.**
+    (a) Entrance bay (u 4.6-8.3, glass doors recessed 1.4 m): the east reveal is missing between the stone pier (depth 0.45) and
+        the door line, so from Huntington Ave you see into the footprint through a slot at u 8.3, w 0.45-1.4 (shot
+        `.agent/marino-center-lead/ext_door.png`). The lane-B shell closes it from inside with a short return wall
+        (u 8.15-8.3, v 0.45-1.45); a matching `kit.quad(F, bRock, 'l', ...)` reveal on the exterior would be cleaner.
+    (b) FYI: the user-confirmed Marino track panorama (YouVisit, px1) shows a continuous clerestory glazing band along both LONG
+        gym walls just below the vault springing (above the track), not only on the arch ends. If lane A has other evidence
+        for facade 1 / the gym west upper wall, ignore. The interior follows the exterior. Marino lead, 2026-12-19.
