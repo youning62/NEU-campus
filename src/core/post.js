@@ -70,6 +70,18 @@ export function installHeightFog() {
     `float fogFactor = 1.0 - exp( - fogDensity * exp( - max( vFogH, 0.0 ) / ${FOG_H.toFixed(1)} ) * vFogDepth );`);
 }
 
+/** Blend the Sky shader's horizon into the (linear) fog colour: warm haze band, matching fogged distant geometry. */
+export function patchSkyHaze(material, fogColor, amount = 0.75) {
+  material.uniforms.hazeColor = { value: fogColor }; // the live scene.fog.color object
+  material.uniforms.hazeAmount = { value: amount };
+  material.fragmentShader = material.fragmentShader
+    .replace('uniform vec3 up;', 'uniform vec3 up;\nuniform vec3 hazeColor;\nuniform float hazeAmount;')
+    .replace('gl_FragColor = vec4( retColor, 1.0 );', `float hz = 1.0 - smoothstep( -0.03, 0.28, direction.y );
+			retColor = mix( retColor, hazeColor * ( 0.9 + 0.25 * hz ), hz * hz * hazeAmount );
+			gl_FragColor = vec4( retColor, 1.0 );`);
+  material.needsUpdate = true;
+}
+
 const FinalShader = {
   uniforms: {
     tDiffuse: { value: null }, tAO: { value: null }, tDepth: { value: null },
@@ -99,7 +111,7 @@ const FinalShader = {
           float ao = texture2D( tAO, vUv ).r;
           // fade with distance (depth precision, fog) and keep AO off the brightest sunlit pixels (AO is ambient only)
           float lum = dot( c.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );
-          float k = aoIntensity * ( 1.0 - smoothstep( aoFade.x, aoFade.y, vz ) ) * mix( 1.0, 0.55, smoothstep( 0.6, 3.0, lum ) );
+          float k = aoIntensity * ( 1.0 - smoothstep( aoFade.x, aoFade.y, vz ) ) * mix( 1.0, 0.75, smoothstep( 0.6, 3.0, lum ) );
           c.rgb *= mix( 1.0, ao, k );
           #ifdef DEBUG_AO
             c.rgb = vec3( mix( 1.0, ao, k ) );
@@ -140,7 +152,7 @@ export function createPost(ctx, quality, { coreBox = null } = {}) {
   gtao.setGBuffer(depthTexture);
   gtao.normalRenderTarget.setSize(1, 1);
   gtao.output = GTAOPass.OUTPUT.Off;
-  gtao.updateGtaoMaterial({ radius: 3.0, distanceExponent: 1.8, thickness: 2.5, distanceFallOff: 1, scale: 1.6, samples: 12 });
+  gtao.updateGtaoMaterial({ radius: 3.5, distanceExponent: 1.8, thickness: 2.5, distanceFallOff: 1, scale: 1.9, samples: 12 });
   gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 8 });
   if (coreBox) gtao.setSceneClipBox(coreBox); // AO only around the NEU core (perf, and where it is tuned)
   const sizeAO = () => {
@@ -167,7 +179,7 @@ export function createPost(ctx, quality, { coreBox = null } = {}) {
 
   const post = {
     enabled: true, quality, gtao, bloom, rtScene,
-    params: { ao: 1.0, aoNight: 0.6, vignette: 0.1 },
+    params: { ao: 1.15, aoNight: 0.7, vignette: 0.1 },
     render() {
       const tm = renderer.toneMapping;
       renderer.setRenderTarget(rtScene);

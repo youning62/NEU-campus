@@ -127,3 +127,4 @@ All 18 buildings + all site-core items ACCEPTED. Scene totals at 960x540 views: 
 Core sums (per-module budgets): buildings 172 calls / 188k tris; site 42 calls / 66k tris.
 Open: site-core-paths GLB has 20 primitives (16 materials) > 12-call budget (merge materials); POLISH list (dana canopy, husky head, mugar roof blocks); husky in-lobby check after lane-B Ell merge; unverified faces per spec.md files.
 Shots: /tmp/claude-0/s/457294319962/scratchpad/core/int_*.png (scratch).
+- 2026-12-19 main: final report committed (d9dd405). site-core-paths material merge in progress (site-core). Cullinane blue-light pole moved 3.6 m E (lamps-furniture, 99fc598). Husky lobby check awaits lane-B merge.

@@ -104,17 +104,20 @@ export async function build(ctx) {
   }
   // ------------------------------------------------------------- Egan N-corner / ISEC grand-stair foot (item 5)
   // Geometry is Blender-only (assets/blender/core/site-core-paths.blend, objects egan_*): sett landing, sloped garden
-  // bed with groundcover, staked young trees, stainless pipe rail, curved precast benches. Plan (OSM-derived):
+  // bed with groundcover, stainless pipe rail, curved precast benches; the garden's trees are greenery's LiDAR crowns
+  // (garden keep-out flagged trees:'greenery'; the staked lib/Blender trees were dropped). Plan (OSM-derived):
   // _site/egan-plan.json. The stair + Cor-Ten parapet + rails are isec-bridge.js. Logic only here.
   {
     const G = EGAN.garden;
     ctx.colliders.addPolyline(EGAN.rail, 0, 1.0);                                  // stainless pipe rail
     ctx.walkable.addFlat(G, 0.6);                                                  // sloped bed (0.3-0.9) behind the rail
-    for (const [x, z] of EGAN.trees) ctx.colliders.addCircle(x, z, 0.12, 0, 5, 8);
     for (const b of EGAN.benches) ctx.colliders.addPolyline(b, 0.065, 0.5);
-    keepOut(ctx, [G, EGAN.land]);
+    const GK = G.slice(); GK.trees = 'greenery';                                   // greenery plants LiDAR crowns (opt-in)
+    keepOut(ctx, [GK, EGAN.land]);
   }
   keepOut(ctx, [DATA.sq.lawn, DATA.sp.lawn, ellipse(HP[0], HP[1], HP_R + 2, HP_R + 2, 0, 24)]);
+  // compass-rose planting beds: greenery plants LiDAR crowns there (opt-in, as Centennial's oval / Krentzman's park)
+  keepOut(ctx, DATA.hp.beds.map((b) => { const k = b.slice(); k.trees = 'greenery'; return k; }));
   void bollard;
   K.finish();
 }

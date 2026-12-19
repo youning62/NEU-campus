@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Sky } from 'three/examples/jsm/objects/Sky.js';
 import { pointInPoly, bbox, centroid, signedArea } from './util.js';
-import { pickQuality, installGrade, installHeightFog, createPost } from './post.js';
+import { pickQuality, installGrade, installHeightFog, patchSkyHaze, createPost } from './post.js';
 import { createMaterialEnhancer } from '../world/lib/matEnhance.js';
 
 // The NEU core (Snell / Curry / Krentzman Quad / Ell-Dodge-Richards-Hayden-Churchill-Mugar / Forsyth St edge / main gate
@@ -43,6 +43,9 @@ export function createEngine(canvas, data) {
   sky.scale.setScalar(8000);
   const su = sky.material.uniforms;
   su.turbidity.value = 4; su.rayleigh.value = 1.2; su.mieCoefficient.value = 0.004; su.mieDirectionalG.value = 0.8;
+  // med/high: clearer, bluer zenith (lower turbidity, more Rayleigh); the horizon is blended into the fog colour
+  // (warm haze) by patchSkyHaze below, so distant fogged buildings melt into the sky instead of a grey-white band
+  if (quality !== 'low') { su.turbidity.value = 2.4; su.rayleigh.value = 1.9; su.mieCoefficient.value = 0.0035; su.mieDirectionalG.value = 0.82; }
   scene.add(sky);
 
   const hemi = new THREE.HemisphereLight(0xcfe3ff, 0x6b6a5e, 0.9);
@@ -53,23 +56,29 @@ export function createEngine(canvas, data) {
   const S = 160;
   Object.assign(sun.shadow.camera, { left: -S, right: S, top: S, bottom: -S, near: 10, far: 1600 });
   sun.shadow.bias = -0.0004;
-  sun.shadow.normalBias = 0.6;
+  sun.shadow.normalBias = quality === 'low' ? 0.6 : 0.18; // less peter-panning: shadows touch the objects that cast them
   scene.add(sun, sun.target);
 
   scene.fog = new THREE.FogExp2(0xc9d6e3, L.fog);
+  // fog colours by time of day; med/high use a warmer, slightly brighter day haze that the sky horizon blends into
+  const FOG = quality === 'low'
+    ? { day: new THREE.Color(0xc9d6e3), dusk: new THREE.Color(0xd9b49a), night: new THREE.Color(0x0d1320) }
+    : { day: new THREE.Color(0xd6d4cb), dusk: new THREE.Color(0xdcb497), night: new THREE.Color(0x0d1320) };
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();
   const envSky = new Sky(); envSky.scale.setScalar(1000); envScene.add(envSky);
+  if (quality !== 'low') { patchSkyHaze(sky.material, scene.fog.color, 0.75); patchSkyHaze(envSky.material, scene.fog.color, 0.5); }
+  const sunDirV = new THREE.Vector3();
   let envRT = null;
   let envScale = L.env;
-  const enhancer = quality === 'low' ? null : createMaterialEnhancer({ THREE, scene }, { box: CORE_BOX });
+  const enhancer = quality === 'low' ? null : createMaterialEnhancer({ THREE, scene }, { box: CORE_BOX, sun, sunDir: sunDirV });
   let post = null; // created after the engine object (needs camera); see ctx.post below
 
   // ---------- time of day ----------
   const timeListeners = [];
   const time = {
-    hours: 15.5, night: 0, sunDir: new THREE.Vector3(),
+    hours: 15.5, night: 0, sunDir: sunDirV,
     onChange(fn) { timeListeners.push(fn); fn(time); },
     set(h) {
       time.hours = ((h % 24) + 24) % 24;
@@ -92,8 +101,7 @@ export function createEngine(canvas, data) {
       hemi.color.setRGB(0.55 + 0.26 * day, 0.6 + 0.29 * day, 0.75 + 0.25 * day);
       renderer.toneMappingExposure = L.exposure[0] + L.exposure[1] * day;
       if (quality !== 'low') hemi.groundColor.setRGB(0.36 + 0.06 * day, 0.35 + 0.05 * day, 0.31 + 0.04 * day); // darker bounce
-      const fogDay = new THREE.Color(0xc9d6e3), fogNight = new THREE.Color(0x0d1320), fogDusk = new THREE.Color(0xd9b49a);
-      scene.fog.color.copy(fogDay).lerp(fogDusk, warm * day * 0.7).lerp(fogNight, time.night);
+      scene.fog.color.copy(FOG.day).lerp(FOG.dusk, warm * day * 0.7).lerp(FOG.night, time.night);
       if (envRT) envRT.dispose();
       envRT = pmrem.fromScene(envScene, 0, 0.1, 2000);
       scene.environment = envRT.texture;

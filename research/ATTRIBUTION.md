@@ -2933,3 +2933,12 @@ Research references only (nothing embedded in the game):
 - Mapillary image 1132692039550650 (2026-11-18) — https://www.mapillary.com/app/?pKey=1132692039550650 — CC-BY-SA 4.0, Mapillary contributors — ref for cargill-hall/m2 facade 7
 - Mapillary image 1726783659100732 (2026-11-18) — https://www.mapillary.com/app/?pKey=1726783659100732 — CC-BY-SA 4.0, Mapillary contributors — ref for cargill-hall/m2 facade 7
 - Mapillary image 1640680317794217 (2026-11-23) — https://www.mapillary.com/app/?pKey=1640680317794217 — CC-BY-SA 4.0, Mapillary contributors — ref for cargill-hall/m2 facade 7
+- Mapillary image 1157011504741219 (2017-10-03) — https://www.mapillary.com/app/?pKey=1157011504741219 — CC-BY-SA 4.0, Mapillary contributors — ref for barletta-natatorium facade 1
+- Mapillary image 181971037112146 (2017-10-03) — https://www.mapillary.com/app/?pKey=181971037112146 — CC-BY-SA 4.0, Mapillary contributors — ref for barletta-natatorium facade 6
+- Mapillary image 783751549006499 (2017-10-10) — https://www.mapillary.com/app/?pKey=783751549006499 — CC-BY-SA 4.0, Mapillary contributors — ref for _barletta-nolos facade 1
+- Mapillary image 1170123002151894 (2026-11-23) — https://www.mapillary.com/app/?pKey=1170123002151894 — CC-BY-SA 4.0, Mapillary contributors — ref for _barletta-nolos facade 2
+- Mapillary image 1533308918617143 (2026-11-18) — https://www.mapillary.com/app/?pKey=1533308918617143 — CC-BY-SA 4.0, Mapillary contributors — ref for _barletta-nolos facade 4
+- Mapillary image 1450073113243314 (2026-11-18) — https://www.mapillary.com/app/?pKey=1450073113243314 — CC-BY-SA 4.0, Mapillary contributors — ref for _barletta-nolos facade 4
+- Mapillary image 1452954063001748 (2026-11-18) — https://www.mapillary.com/app/?pKey=1452954063001748 — CC-BY-SA 4.0, Mapillary contributors — ref for _barletta-nolos facade 5
+- Mapillary image 2222497885332475 (2026-11-18) — https://www.mapillary.com/app/?pKey=2222497885332475 — CC-BY-SA 4.0, Mapillary contributors — ref for _barletta-nolos facade 5
+- stearns-center (Blender model, 2026-12-19): Mapillary images 1638006488059310 (2026-11-23, N corner across the E-line tracks), 1137381988886234 and 2678149132644661 (2026-11-18, gap between Knowles and Stearns, sign panel) — CC-BY-SA 4.0, Mapillary contributors — reference only (no image embedded); BPDA 3D model BOS-TUKM8-4G30H-X96PJ and BPDA 2023 ortho (PDDL); Esri World Imagery (reference only, not committed). Sign text "STEARNS COOPERATIVE EDUCATION CENTER" read from Mapillary 1020732904398264.
