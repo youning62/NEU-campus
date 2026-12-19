@@ -2865,3 +2865,10 @@ Research references only (nothing embedded in the game):
 - Mapillary image 742586306424112 — https://www.mapillary.com/app/?pKey=742586306424112 — CC-BY-SA 4.0, Mapillary contributors — ref for hurtig-hall
 - Mapillary image 990645070749960 — https://www.mapillary.com/app/?pKey=990645070749960 — CC-BY-SA 4.0, Mapillary contributors — ref for hurtig-hall
 - BPDA 3D model BOS-0CCW5-K3Z8C-LU1JV — Boston Planning & Development Agency — ref for hurtig-hall massing
+- nec-slpc (NEC Student Life & Performance Center + 1894/1926 St. Botolph Building) — additional references:
+  - Wikimedia Commons "File:NEC's Student Life and Performance Center (SLPC), 2017.jpg" — Andrew Hurlbut / New England Conservatory — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:NEC%27s_Student_Life_and_Performance_Center_(SLPC),_2017.jpg — St Botolph facade layout; used in compare-stbotolph-commons.png
+  - Mapillary image 1606756846189663 (2017-10-15) — https://www.mapillary.com/app/?pKey=1606756846189663 — CC-BY-SA 4.0, Mapillary contributors — tower from Huntington Ave; used in compare-tower.png
+  - Mapillary image 2582791538687969 (2019-12-08) — https://www.mapillary.com/app/?pKey=2582791538687969 — CC-BY-SA 4.0, Mapillary contributors — St Botolph facade; used in compare-stbotolph-sw.png
+  - Mapillary images 1678303785703025, 471067624003495, 2838600459787483, 1914874245328369, 239709381244223 (2019-12 / 2020-01) — CC-BY-SA 4.0, Mapillary contributors — 1894/1926 building and silver-screen block (reference only)
+  - Mapillary panoramas 1449162200111987, 1131137833154476, 1648784290268751, 2318984508641311 (2026-11) — CC-BY-SA 4.0, Mapillary contributors — show the tower is now hidden from Huntington Ave (reference only)
+  - BPDA 3D Smart Model BOS-GIZC8-X4G7X-Q151C, BOS-8UAMS-10E6L-50H7T and BPDA 2023 orthophoto (PDDL) — heights and roof levels; aerial used in compare-aerial.png

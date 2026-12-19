@@ -67,7 +67,7 @@ onto the facade lines (`spec` numbers below).
 
 ### Facades (all four use one module, measured on SE and NE, consistent on NW)
 - Wall: **buff brick**, smooth from a distance. Measured against Robinson's SE face in the same photo (same orientation and
-  sun), Hurtig is ≈20 % darker → **#bcb5a1** (close to Mugar's #bdb09f; Robinson's is #cfc6b3). The brick texture is low-contrast.
+  sun), Hurtig was first set to #bcb5a1; at core-lead review it was warmed to **#c6bca4** so it reads as the same cream-buff as Robinson, as in the photo. The brick texture is low-contrast.
   Precast coping / plinth #cdc7b6.
 - **Window strips**: narrow vertical continuous strips, **1.2 m wide** (9 px at 190 m, oblique 27°), recessed 0.18 m, running
   from ≈0.75 m to the head at **17.45 m** (2.35 m below the coping). Pitch **3.0 m** with blank corner piers ≈4.4 m.
@@ -79,18 +79,27 @@ onto the facade lines (`spec` numbers below).
     the entrance.
   - Strip infill (photo: alternating light and dark segments, as on Robinson and Mugar, same family): dark-bronze aluminium
     frame #3f3c39, **20 pane rows of 0.835 m** with thin transoms, dark louvre rows at the slab lines between the 4 storeys
-    (rows 5, 10, 15) and a few random louvre rows. Glass grey reflective #6f7c82 (`glassHurtig` / `glassLitHurtig`, chosen per strip per storey).
+    (rows 5, 10, 15) and a few random louvre rows. Glass neutral grey #545b5e (`glassHurtig` / `glassLitHurtig`, chosen per strip per storey).
   - **4 storeys** (photo: dark segments ≈5 m apart over the 17 m strip height), floor-to-floor ≈4.2 m, i.e. lab floors.
     The storey count is not certain (the photo is 190 m away through a ball-field net).
 - **Entrance** (SW face, facing the Science Quad plaza): BPDA ortho and Esri show a 3.5 × 10 m flat element against the SW face at
   v 11.6–21.7 (s 8.1–18.2 from the W corner). Modelled as a **flat precast canopy** s 8.5–18.5, 3.5 m deep, soffit 3.6 m, on two
   steel columns, with a recessed glazed vestibule s 11.6–15.4 (two pairs of doors plus transom) and downlights.
-  The sign "HURTIG HALL" on the canopy fascia is **UNVERIFIED** (NEU custom, as on Robinson).
+  **No sign**: the canopy fascia is left plain because no photo shows the SW face or its signage (core-lead review 2026-12-19).
 - SE face: a service door at u 28.4 (BPDA ortho: a footpath from the parking lot meets the face there), dark metal, with a wall light.
 
 ### Colours (Principled BSDF base colours, not compensated)
-brick #bcb5a1 · precast #cdc7b6 · frames / louvres / doors #3f3c39 · glass #6f7c82 · roof membrane #c9c9c4 ·
+brick #c6bca4 · precast #cdc7b6 · frames / louvres / doors #3f3c39 · glass #545b5e · roof membrane #c9c9c4 ·
 penthouse cladding #a7aaa9 · penthouse louvre screens #5d605f · ducts / rails / stacks #b9bdbf.
 
 ### Unverified / open
-SW (quad) facade and entrance details, the storey count, and the strip pane pattern below ≈2 m (the bottom of the SE face is hidden behind the fence). The sign text style is unverified.
+- **SW (quad) facade: UNVERIFIED.** No image exists; the strip count comes from the Esri lean, and the canopy and vestibule from the BPDA/Esri outline. It has no signage.
+- The storey count, and the strip pane pattern below ≈2 m (the bottom of the SE face is hidden behind the fence).
+
+### Result (Blender round, 2026-12-19)
+- Source of truth: `assets/blender/core/hurtig-hall.blend` (generator `.agent/hurtig-hall/model.py`: Array + Boolean wall openings,
+  Array louvre blades and ribs), exported to `assets/glb/core/hurtig-hall.glb` (648 KB). 10 materials = 10 draw calls, ≈28.4k triangles (after the sign was removed).
+- Compares: `compare-se.png`, `compare-se-robinson.png` (SE + NE faces), `compare-nw.png` (weak: the round-1 Cullinane
+  occluder in game is taller than the real one, so the game camera is raised to 15 m), `compare-aerial.png` (BPDA ortho);
+  `game-sw-entrance.png` / `game-sw-night.png` (SW entrance has no reference).
+- Heights check: in 260735202409074, Robinson (BPDA 19.5) and Hurtig stand at the same distance and their parapets line up, in the photo and in the game.

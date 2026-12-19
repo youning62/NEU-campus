@@ -152,7 +152,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - TOOL: compare.py --slug renders 1280x720 (violates 960x540 rule); agents use --ref/--game.
 | nightingale-hall | westvillage | a129ea07594cbc827 | ACCEPTED (z-fight trim fix) |
 - POLISH west-village-f: lawn-face glass too pale/blue (~#2a3742), windows staggered not regular.
-| mugar-life-sciences | core | abae0942ad5398049 | running |
+| mugar-life-sciences | core | abae0942ad5398049 | ACCEPTED (10 calls, 34.3k) |
 | sb-huntington-317-331 | north | af5e6a8e26ba484d8 | ACCEPTED |
 | lake-hall | westvillage | adaff8ce4c5e0181b | ACCEPTED (z-fight was a stub+GLB pipeline artifact, fixed) |
 - LATER: sign-only addition on ROTC-335/337 stretch (black '...ngton ... shop' panel + vertical realty sign), per north lead.
@@ -189,7 +189,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | tremont-east-980-1012 | columbus | af2c3ad40c8e56c54 | running |
 | rubenstein-hall | westvillage | a04238db19bf5607f | running |
 | holmes-hall | westvillage | a1b658d86186cfe07 | running |
-| hurtig-hall | core | a9f8ab1bbbec78eb7 | running |
+| hurtig-hall | core | a9f8ab1bbbec78eb7 | ACCEPTED (10 calls, 27.7k) |
 | meserve-hall | westvillage | a73f657bfd556f377 | running |
 | west-village-garage | westvillage | a2b9ed70e96a4acda | running |
 | nec-slpc | east | ab34dec66744fbf6b | running |

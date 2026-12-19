@@ -33,23 +33,24 @@ import g30 from '../../../assets/glb/north/309-311-huntington.glb';
 import g31 from '../../../assets/glb/north/313-315-huntington.glb';
 import g32 from '../../../assets/glb/north/fenway-center.glb';
 import g33 from '../../../assets/glb/north/gainsborough-50-58.glb';
-import g34 from '../../../assets/glb/westvillage/407-huntington.glb';
-import g35 from '../../../assets/glb/westvillage/cabot-center.glb';
-import g36 from '../../../assets/glb/westvillage/holmes-hall.glb';
-import g37 from '../../../assets/glb/westvillage/lake-hall.glb';
-import g38 from '../../../assets/glb/westvillage/meserve-hall.glb';
-import g39 from '../../../assets/glb/westvillage/nightingale-hall.glb';
-import g40 from '../../../assets/glb/westvillage/rubenstein-hall.glb';
-import g41 from '../../../assets/glb/westvillage/ryder-hall.glb';
-import g42 from '../../../assets/glb/westvillage/shillman-hall.glb';
-import g43 from '../../../assets/glb/westvillage/west-village-garage.glb';
-import g44 from '../../../assets/glb/shopblocks/huntington-263-289-north.glb';
-import g45 from '../../../assets/glb/shopblocks/sb-gainsborough-corner.glb';
-import g46 from '../../../assets/glb/shopblocks/sb-huntington-303-315.glb';
-import g47 from '../../../assets/glb/shopblocks/symphony-plaza-east-shops.glb';
-import g48 from '../../../assets/glb/shopblocks/symphony-plaza-west-shops.glb';
-import g49 from '../../../assets/glb/shopblocks/tremont-971-981.glb';
-import g50 from '../../../assets/glb/shopblocks/tremont-east-980-1012.glb';
+import g34 from '../../../assets/glb/north/levine-hall.glb';
+import g35 from '../../../assets/glb/westvillage/407-huntington.glb';
+import g36 from '../../../assets/glb/westvillage/cabot-center.glb';
+import g37 from '../../../assets/glb/westvillage/holmes-hall.glb';
+import g38 from '../../../assets/glb/westvillage/lake-hall.glb';
+import g39 from '../../../assets/glb/westvillage/meserve-hall.glb';
+import g40 from '../../../assets/glb/westvillage/nightingale-hall.glb';
+import g41 from '../../../assets/glb/westvillage/rubenstein-hall.glb';
+import g42 from '../../../assets/glb/westvillage/ryder-hall.glb';
+import g43 from '../../../assets/glb/westvillage/shillman-hall.glb';
+import g44 from '../../../assets/glb/westvillage/west-village-garage.glb';
+import g45 from '../../../assets/glb/shopblocks/huntington-263-289-north.glb';
+import g46 from '../../../assets/glb/shopblocks/sb-gainsborough-corner.glb';
+import g47 from '../../../assets/glb/shopblocks/sb-huntington-303-315.glb';
+import g48 from '../../../assets/glb/shopblocks/symphony-plaza-east-shops.glb';
+import g49 from '../../../assets/glb/shopblocks/symphony-plaza-west-shops.glb';
+import g50 from '../../../assets/glb/shopblocks/tremont-971-981.glb';
+import g51 from '../../../assets/glb/shopblocks/tremont-east-980-1012.glb';
 export const GLB = {
   'b/columbus-716': g0,
   'b/columbus-cunard-rowhouses': g1,
@@ -85,21 +86,22 @@ export const GLB = {
   'b/313-315-huntington': g31,
   'b/fenway-center': g32,
   'b/gainsborough-50-58': g33,
-  'b/407-huntington': g34,
-  'b/cabot-center': g35,
-  'b/holmes-hall': g36,
-  'b/lake-hall': g37,
-  'b/meserve-hall': g38,
-  'b/nightingale-hall': g39,
-  'b/rubenstein-hall': g40,
-  'b/ryder-hall': g41,
-  'b/shillman-hall': g42,
-  'b/west-village-garage': g43,
-  'shopblocks/huntington-263-289-north': g44,
-  'shopblocks/sb-gainsborough-corner': g45,
-  'shopblocks/sb-huntington-303-315': g46,
-  'shopblocks/symphony-plaza-east-shops': g47,
-  'shopblocks/symphony-plaza-west-shops': g48,
-  'shopblocks/tremont-971-981': g49,
-  'shopblocks/tremont-east-980-1012': g50,
+  'b/levine-hall': g34,
+  'b/407-huntington': g35,
+  'b/cabot-center': g36,
+  'b/holmes-hall': g37,
+  'b/lake-hall': g38,
+  'b/meserve-hall': g39,
+  'b/nightingale-hall': g40,
+  'b/rubenstein-hall': g41,
+  'b/ryder-hall': g42,
+  'b/shillman-hall': g43,
+  'b/west-village-garage': g44,
+  'shopblocks/huntington-263-289-north': g45,
+  'shopblocks/sb-gainsborough-corner': g46,
+  'shopblocks/sb-huntington-303-315': g47,
+  'shopblocks/symphony-plaza-east-shops': g48,
+  'shopblocks/symphony-plaza-west-shops': g49,
+  'shopblocks/tremont-971-981': g50,
+  'shopblocks/tremont-east-980-1012': g51,
 };
