@@ -224,3 +224,9 @@ Mismatches:
   - lamps-furniture: keep all 3 items (cheap, data-driven) and add item 4: move the blue-light pole off the
     Cullinane St Botolph door (x≈215) 3–4 m along the curb (core-lead report; see
     research/buildings/cullinane-hall/game-north-day-night.png).
+- 2026-12-19 lamps-furniture r3 → **ACCEPT**.
+  - Bluebikes now read as step-through bikes with blue baskets, and the green track under the Ruggles dock is trimmed.
+  - 46 reservation post-tops show day and night W of Parker; no reservation lights at MFA in the data.
+  - 39 mast luminaires driven by S.signalPoles.
+  - Cullinane blue-light pole moved 3.6 m E, clear of the door; the lead confirms it in the next full-build integration
+    shot.

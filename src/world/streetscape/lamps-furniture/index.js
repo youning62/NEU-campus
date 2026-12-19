@@ -16,7 +16,6 @@ import { Pool } from './pool.js';
 import { bannerMesh } from './banners.js';
 import * as D from './data.js';
 import { propGeometries } from './propgeo.js';
-import { SIGNALS } from '../signals-signs/data.js'; // signalised junction centres (read-only, no ordering dependency)
 
 export const name = 'lamps-furniture';
 export const disables = ['streetLamps', 'osmLamps', 'pathLamps', 'benches', 'bins', 'pathBins', 'racks', 'bluebikes', 'bollards',
@@ -114,26 +113,13 @@ export async function build(ctx, S) {
     }
   }
   // ---- corners: a street light within ~2 m of a signal pole is merged into it (luminaire on the mast arm).
-  // Signal poles are placed by signals-signs (earlier in SUBS) and only exposed as occupancy discs (mast r 1.0,
-  // ped post r 0.6), so the pole is recovered by probing the occupancy grid near signalised junctions (data.js).
-  const nearJunction = (x, z) => SIGNALS.some((j) => Math.hypot(j[0] - x, j[1] - z) < 45);
+  // Signal poles come from S.signalPoles (addendum 3, filled by signals-signs, which runs earlier in SUBS).
   const mastUsed = [];
-  function probePole(x, z) {
-    let n = 0, sx = 0, sz = 0;
-    for (let dx = -3; dx <= 3; dx += 0.25) for (let dz = -3; dz <= 3; dz += 0.25) {
-      const qx = x + dx, qz = z + dz;
-      if (dx * dx + dz * dz > 9 || geo.free(qx, qz, 0) || S.inKeepOut(qx, qz) || S.lampGrid.near(qx, qz, 1.0)) continue;
-      n++; sx += qx; sz += qz;
-    }
-    if (!n) return null;
-    const cx = sx / n, cz = sz / n, area = n * 0.0625;
-    if (Math.hypot(cx - x, cz - z) > 2.4) return null;
-    return { x: cx, z: cz, mast: area > 2.0, area };
-  }
+  const SP = Array.isArray(S.signalPoles) ? S.signalPoles.filter((p) => p && Number.isFinite(p.x) && Number.isFinite(p.z)) : [];
   function addMastLum(p, ry) {
     if (mastUsed.some(([x, z]) => Math.hypot(x - p.x, z - p.z) < 2)) return;
     mastUsed.push([p.x, p.z]);
-    const y = SW_Y + MAST_Y;
+    const y = SW_Y + (p.h > 4 ? p.h - 0.75 : MAST_Y); // extension tube sits 0.75 m inside the mast top
     furn.add(p.x, y, p.z, ry, [['mastN', R_LN], ['mastF', R_LF]]); glow.add(p.x, y, p.z, ry, [['mastGN', R_LN], ['mastGF', R_LF]]);
     S.addLampHead(p.x + Math.sin(ry) * 2.35, y + 2.55, p.z + Math.cos(ry) * 2.35, 1);
     S.lampGrid.add(p.x, p.z); stats.mastLum++;
@@ -170,6 +156,7 @@ export async function build(ctx, S) {
     }
     return geo.railClear(x, z) >= want - 0.1 ? [x, z] : null;
   }
+  const glPts = [];
   const onPlatform = (x, z) => platformPolys.some((p) => geo.pip(x, z, p));
   const tryLamp = (x, z, src) => {
     if (S.lampGrid.near(x, z, src === 'city' ? 7.5 : 15)) return false; // survey duplicates; Boston poles are >= ~15 m apart
@@ -182,7 +169,7 @@ export async function build(ctx, S) {
       const v = vergeLines.length ? snapVerge(x, z) : null;
       const q = v && geo.railClear(v[0], v[1]) >= 1.6 ? v : offRails(x, z);
       if (!q || onPlatform(q[0], q[1]) || nearCatPole(q[0], q[1], 1.2) || geo.roadClear(q[0], q[1]) < 0.3 || banned(q[0], q[1], 0.3)) return false;
-      [x, z] = q; rl = geo.railClear(x, z); stats.glVerge++;
+      [x, z] = q; rl = geo.railClear(x, z); stats.glVerge++; if (glPts.length < 400) glPts.push([+x.toFixed(1), +z.toFixed(1)]);
     }
     if (rl < 1.6) return false;
     let nr = geo.nearestRoad(x, z, 30);
@@ -198,9 +185,9 @@ export async function build(ctx, S) {
       }
       if (nr.excess > 12) ry = 0; else ry = Math.atan2(dx, dz);
     }
-    if (!median && nearJunction(px, pz)) {
-      const p = probePole(px, pz);
-      if (p) { stats.dropAtSignal++; if (p.mast) addMastLum(p, ry); return false; }
+    if (!median && SP.length) { // S.signalPoles (addendum 3): one pole per spot; the mast's luminaire stands for this light
+      const p = SP.find((q) => Math.hypot(q.x - px, q.z - pz) < (q.mast ? 4 : 2.2));
+      if (p) { stats.dropAtSignal++; return false; }
     }
     if (!geo.free(px, pz, 0.35)) { stats.skipped++; return false; }
     const kind = nr && nr.excess < 15 ? lampKind(px, pz, nr.r, median) : ACORN;
@@ -237,7 +224,22 @@ export async function build(ctx, S) {
       }
     }
   }
+  // mast-arm luminaires: every signal mast with a streetlights.json light within ~4 m (arm along the signal arm)
+  if (SP.length) {
+    const masts = SP.filter((p) => p.mast);
+    for (const p of masts) {
+      let hit = false;
+      for (let i = 0; i < D.LIGHTS.length && !hit; i += 2) if (Math.abs(dm(D.LIGHTS[i]) - p.x) < 4 && Math.hypot(dm(D.LIGHTS[i]) - p.x, dm(D.LIGHTS[i + 1]) - p.z) < 4) hit = true;
+      if (!hit) continue;
+      // armYaw: radians, game yaw of the longest arm (0 = north, +pi/2 = west); local +z of the prop -> ry = yaw + pi
+      const yaw = Number.isFinite(p.armYaw) ? p.armYaw : Number.isFinite(p.armYawDeg) ? p.armYawDeg * Math.PI / 180 : 0;
+      const ry = yaw + Math.PI;
+      addMastLum(p, ry);
+    }
+    console.log(`[lamps-furniture] S.signalPoles: ${SP.length} poles, ${masts.length} masts, ${stats.mastLum} mast luminaires at ` + JSON.stringify(mastUsed.map(([x, z]) => [+x.toFixed(1), +z.toFixed(1)])));
+  } else console.warn('[lamps-furniture] S.signalPoles is empty: no mast luminaires and no pole merge this build');
   for (let i = 0; i < D.LIGHTS.length; i += 2) tryLamp(dm(D.LIGHTS[i]), dm(D.LIGHTS[i + 1]), 'city');
+  console.log('[lamps-furniture] reservation lamps (verge ' + vergeLines.length + ' strips, ' + catPoles.length + ' catenary poles): ' + JSON.stringify(glPts));
   // OSM-mapped lamps the city layer lacks (parks, private ways)
   for (const [x, z] of ctx.data.lamps) if (Math.hypot(x, z) < 1200 && !S.lampGrid.near(x, z, 8)) tryLamp(x, z, 'osm');
   // NEU campus walks (private lights not in the city layer): black post-top acorns ~22 m apart
@@ -456,8 +458,16 @@ export async function build(ctx, S) {
   // ================================================================== blue-light phones, repair stations, compost bins (NEU campus map)
   G(furn, 'phT', M.phoneTower); G(furn, 'phTF', M.phoneTowerFar); G(furn, 'phW', M.phoneWall);
   G(glow, 'phTG', M.phoneTowerGlow); G(glow, 'phTGF', M.phoneTowerGlowFar); G(glow, 'phWG', M.phoneWallGlow);
+  // reference-checked moves [x, z] -> along-street shift (m): the campus-map point in front of Cullinane Hall's
+  // St Botolph door (photos show no pole there; research/buildings/cullinane-hall) moves 3.6 m east along the curb.
+  const PHONE_SHIFT = { '208.9,-56': 3.6 };
   for (let i = 0; i < D.PHONES.length; i += 3) {
-    const x = dm(D.PHONES[i]), z = dm(D.PHONES[i + 1]), wall = D.PHONES[i + 2] === 1;
+    let x = dm(D.PHONES[i]), z = dm(D.PHONES[i + 1]);
+    const wall = D.PHONES[i + 2] === 1, sh = PHONE_SHIFT[`${x},${z}`];
+    if (sh) {
+      const nr = geo.nearestRoad(x, z, 25, (r) => r.t !== 'service');
+      if (nr) { const s = nr.s, L = Math.hypot(s.bx - s.ax, s.bz - s.az) || 1; let ux = (s.bx - s.ax) / L, uz = (s.bz - s.az) / L; if (ux < 0) { ux = -ux; uz = -uz; } x += ux * sh; z += uz * sh; }
+    }
     if (S.inKeepOut(x, z)) continue;
     const w = wall ? ctx.footprints.nearestWall(x, z, 4) : null;
     if (w) { // on the facade, facing out (back of the box on the wall)

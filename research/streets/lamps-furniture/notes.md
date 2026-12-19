@@ -76,3 +76,9 @@ All GLBs 4–13 KB.
 - Leon St: 11 black post-top lanterns (lamp-post-lantern) at the west curb and 21 black bollards along the lawn edge.
 - MFA: 7 Huntington poles carry the MFA banner designs (atlas row 1).
 - Green Line reservation: 51 Boston post-top lamps on ctx.greenline.verge centrelines (fallback: pushed off the rails to 2.2 m). Kept ≥1.2 m from ctx.greenline.poles, never on ctx.greenline.platforms, with guards for undefined.
+
+## r3 (2026-12-19)
+- Bluebike remodelled (bluebike-dock.glb, 29 KB, 1,248 near tris, still batched): white step-through frame, blue front basket with a white plate, blue front fender, swept bars at 1.1 m, docked front-first at the post.
+- Reservation post-top lamps: 46 snapped to ctx.greenline.verge (16 strips) and kept clear of 39 catenary poles; see reservation-day/night.png at (-690,322), looking WSW.
+- Mast luminaires now come from S.signalPoles: 39 to 40 luminaires on the 110 to 116 masts that have a streetlights.json light within 4 m, on the longest arm (armYaw in radians + pi). Lamps within 2.2 m of a signal pole, or 4 m of a mast, are dropped. The occupancy probing is gone.
+- Blue-light tower at (208.9,-56), in front of Cullinane Hall's St Botolph door, moved 3.6 m east along the street.

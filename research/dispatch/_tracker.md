@@ -138,7 +138,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | ss-roads-markings | streetscape | a98c9b6b24b49d458 | running |
 | ss-greenery | streetscape | ad80b33ee8e8fd4a2 | running |
 | ss-signals-signs | streetscape | a437545989fd07bcf | accepted r3 |
-| ss-lamps-furniture | streetscape | a96ac9576ab045d2c | r2 delivered, lead review |
+| ss-lamps-furniture | streetscape | a96ac9576ab045d2c | accepted r3 |
 | ss-greenline-track | streetscape | aea26efe4dadd4cca | running |
 | ss-fences-railings | streetscape | afee7216fe6978169 | running |
 | ss-bus-stops | streetscape | ac1c6a96062cd20c9 | running |
@@ -210,3 +210,6 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - POLISH fenway: wit-beatty pavilion glass slightly milky, upper spandrels read flat; wit-ceis west frame panels cream → silver-grey.
 - FOCUS 2026-12-19 (user): render/realism only for core NEU campus (Snell–main gate–Curry loop + quad). Fenway queue on hold (ward-st-headworks, annex-porch-block).
 - SCOPE 2026-12-19 (user): fine detail ONLY for NEU main-campus buildings. Everything else (shop blocks, Mass Ave, Tremont, Columbus non-NEU, Fenway, NEC, hotels) = simple: correct massing/height/colour/basic window rhythm, 1 compare, no fix rounds for detail.
+| kariotis-hall | westvillage | a2282af09113a7d7b | running |
+| dockser-hall | westvillage | a2e058221f3b36b8a | running |
+| matthews-arena-site | east | a60e12d90831f5f1b | running |
