@@ -26,8 +26,8 @@ the other modules stay consistent.
   at u 7.0–8.2 with a flat black canopy. The NE side (12.2 m, to the lot) has 3 bays × 3 floors; the SE rear has 2.
 - **988 NW** (5.94 m): 4 narrow bays (0.8 m) on floors 2–4. Brownstone ground storey with 2 windows and a door with a
   hood and a stoop. Dark metal cornice at 13.3–13.8.
-- **990 NW** (6.8 m): JayCutz Barbershop (in the sign, the photo shows "Jay C… | …"; the name and address 990 Tremont
-  St come from the Booksy listing). Black fascia at 2.95–3.65 with the lettering, a barber pole, a storefront with a
+- **990 NW** (6.8 m): JayCutz Barbershop. The sign is photo-backed: Mapillary 3331556707037098 (crop around x 600–760,
+  y 350–420) shows "Jay Cu?s | Barber…". The Booksy listing confirms the name and the address, 990 Tremont St. Black fascia at 2.95–3.65 with the lettering, a barber pole, a storefront with a
   recessed door, and a residential door on the right. 3 bays × 2 brick floors, a bracketed cornice at 10.4, and a slate
   mansard to 14.5 with 2 white dormers.
 - **994–996 NW** (5.72 m): 3 bays × 3 upper floors with segmental (tall) lintels. The dark storefront runs between a
@@ -49,7 +49,7 @@ the other modules stay consistent.
   994/998, and chimneys on 990/998/1002.
 
 ## Colours (sampled; the row faces NW and is in shadow, so its values are lifted to match the sunlit 1008 brick)
-brick #8c4c3c · 998 brick #9a4a36 · stone #b9a58a · panel #bdbbb6 · slate/metal #3b3a3d · awnings #161515 ·
+brick #a9573f (one plain material for the whole row and 1002/1008; no texture, per the 2026-12-19 scope change) · stone #b9a58a · panel #bdbbb6 · slate/metal #3b3a3d · awnings #161515 ·
 trim #e6e3db · roof #6f6e6b
 
 ## Not verified / deviations

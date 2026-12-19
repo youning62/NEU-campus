@@ -18,7 +18,7 @@ Agents are spawned by main (region leads have no Agent tool); queue order = tabl
 | 7 | `west-village-e` | West Village E | w29611936 | 12 mapillary | 60k | ACCEPTED (r2) — compare-f1 x2, f2 x2, f3, aerial, night-se; 11 calls, 11.1k tris; SE corner windows missing (minor) |
 | 8 | `west-village-f` | West Village F | w240326472 | 22 mapillary | 60k | ACCEPTED (r1) — compare-f2-lawn, f5-leon-ne, aerial, night; 8 calls, 10.0k tris; minor: lawn glass pale, windows regularised |
 | 9 | `west-village-g` | West Village G | w87905237 | 34 mapillary | 60k | ACCEPTED (r1) — compare-f13-368772954575007, f11, f5, f13-291248599329170, aerial, night; 8 calls, 19.1k tris; private salmon #cf987c (not wvBand); nit: coursing faint |
-| 10 | `west-village-garage` | West Village Parking Garage | w181031026 | 5 mapillary | 60k | brief ready |
+| 10 | `west-village-garage` | West Village Parking Garage | w181031026 | 5 mapillary | 60k | running |
 | 11 | `willis-hall` | Willis Hall | w29860318 | 5 mapillary | 60k | ACCEPTED (r2) — compare-f2, compare-f1, compare-aerial; 9 calls, 9.4k tris |
 | 12 | `behrakis-center` | Behrakis Health Sciences Center | w240326471 | 13 mapillary | 60k | ACCEPTED (r2) — compare-f2,f3,f4,f5, aerial, night-commons; 12 calls, 9.6k tris |
 | 13 | `ryder-hall` | Ryder Hall | w240326474 | 11 mapillary | 60k | ACCEPTED (r1, Blender GLB) — compare-north-commons, f1-north-nw, f2-west-leon, f2-sw-door, f3-south-sw, aerial, night-north; 10 calls, 52.3k tris; material follow-ups: light pyramid glass, brick recheck |
@@ -91,3 +91,4 @@ Agents are spawned by main (region leads have no Agent tool); queue order = tabl
 - Jagged brick = pipeline artifact (--only stub drew OSM box + GLB still loaded → z-fight); fixed by main in main.js/build.mjs. Nightingale back to ACCEPTED; trim offset kept. Integration-check note: include neighbours in --only, or rely on the stub fix.
 - holmes-hall r1 reviewed (f1 x3, aerial, night): fix window heads + remove unverified frieze text; Meserve height vs Holmes party wall forwarded to meserve agent.
 - rubenstein-hall r1 accepted; optional: limestone arched entrance enlarge, roof ~#55585a.
+- 2026-12-19 scope: NEU buildings detailed (main-path visibility first, no polish rounds for minor ornament/unseen faces); campus-shops simple. _common.md + campus-shops brief updated. Garage running.

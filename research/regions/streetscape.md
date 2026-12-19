@@ -195,3 +195,10 @@ Mismatches:
      coincidences).
   - Lead added `S.signalPoles` (streetscape.js) and _common addendum (3); signals-signs must fill it.
   - (a) Dock-polygon trim of the green track → roads-markings (relayed directly by the sub; also on its list).
+- 2026-12-19 signals-signs r2 → **FIX (one item)** (heads on all approaches, poles seeded from 158 Mapillary ped-signal
+  detections, Columbus/Melnea proof shows both spots OK, Opera median arm on the curb wall, S.signalPoles 166/116;
+  −4 calls / +15k tris).
+  1. Approve and apply the per-pole pedestal overrides at Forsyth NW, Parker/Ruggles and Opera SE (the panos show
+     pedestal posts where the game has masts), then re-shoot those three compares.
+  - Deferred: phase animation (should sync with life's traffic signals later, not standalone).
+  - _common addendum (3) corrected: armYaw is in radians (game yaw), armYawDeg is degrees, plus arms[] and armY.

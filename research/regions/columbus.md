@@ -37,12 +37,12 @@ Status legend: `brief` = brief written, `queued` = sent to main, `running`, `rev
 | slug | kind | contents | status |
 |---|---|---|---|
 | columbus-cunard-rowhouses | building module | NEU rowhouse dorms Columbus 764–778, Cunard 31–41, 10 Coventry (11 ids) | accepted r1 (6 calls, 44.6k tris) |
-| tremont-985-995 | building module | Tremont 985–999 + Columbus 748–752 | fix r1 (Tremont brick buff not red; 750 bow glass missing) |
+| tremont-985-995 | building module | Tremont 985–999 + Columbus 748–752 | accepted (scope change 2026-12-19) |
 | st-cyprians-church | building module | St. Cyprian's Church, Empire Insurance 1065 Tremont, 22/24 St Cyprians Pl | accepted r1 (12 calls, 56k tris) |
-| roxse-homes | building module | Roxse Homes w29626021 + w29558322 | fix r1 (recessed dark ground, top strip ribbon, NE end-wall windows) |
+| roxse-homes | building module | Roxse Homes w29626021 + w29558322 | accepted r2 (10 calls, 31.9k tris) |
 | tremont-west-1013-1055 | shop block (+fronts) — **done** (5 calls, 28.3k tris; new shops fafa hookah, Tandoori Tales, Ink Source, Bloom Theory; Elegance/iWorld/Streets closed) | 8 POIs (Sun rise Chinese, Ali's Roti, Elegance Salon, Bangkok Pinto, T&J Nails, iWorld, Streets Boutique, Peña's Market); 13 building ids | brief |
 | tremont-971-981 | shop block (+fronts) | Papa John's, Quick Pick, Subway; r15643910–15 | accepted r1 (12 calls, 25.9k tris) |
-| tremont-east-980-1012 | shop block (+fronts) | Ba Kala'O Kitchenette; 7 building ids | brief |
+| tremont-east-980-1012 | shop block (+fronts) | Ba Kala'O Kitchenette; 7 building ids | accepted (scope change 2026-12-19) |
 
 ## Tier 3 — left to the generic extruder for now (outside the core of the region)
 Warwick / Greenwich / Sussex / Hammond St rowhouses (x 375–500, z 320–500), Cunard St 24–42 & St Cyprians Pl 19–23
@@ -100,3 +100,6 @@ capacity allows.
 - 2026-12-19: roxse-homes r1 → fix: ground storey must read recessed/dark behind piers; top-floor strip windows as continuous dark ribbon under deep fascia; NE end wall needs its window column + salmon panels (blank now). Wing OK. Re-shoot f2, f1.
 - 2026-12-19: tremont-971-981 r1 ACCEPTED (Blender shopblock, 12 calls, 25.9k tris). 971 corner = liquor/convenience (Papa John's closed).
 - 2026-12-19: tremont-985-995 r1 → fix: Tremont row brick is buff/tan (~#c4975f) not orange-red; 750 bow (and corner bay) windows render as hollow outlines (missing/flipped glass), bow should be lighter brownstone. Tower width deviation OK. Re-shoot f0 + columbus-front.
+- 2026-12-19: roxse-homes r2 ACCEPTED. Polish (material only, no re-review): recess now reads black — soffit/back wall mid-grey (~#7a7d78), storefront glass in glass material with #3a3f3c frames visible.
+- 2026-12-19: tremont-east-980-1012 r1 → fix: walls need brick image texture like tremont-971-981 (#b4684b base family; 1002/1008 lighter warm orange-red than current maroon). JayCutz: photo f3_0_3331556707037098 reads 'Jay Cu?s | Barber…' — keep 'JayCutz' (Booksy only resolves one letter), cite photo id in spec.
+- 2026-12-19: SCOPE CHANGE (user via main): fine detail only for NEU main-campus buildings. tremont-985-995 accepted as-is (buff brick + bow glass done, no re-shoot). tremont-east-980-1012: brick-texture round cancelled; accepted once 1002/1008 colour lightened + JayCutz photo citation. roxse-homes recess polish optional. Region-wide integration pass for non-NEU blocks dropped; final check limited to NEU items (ISEC, EXP, IV, Ruggles, Columbus/Renaissance garages, SquashBusters) for gaps/overlaps.

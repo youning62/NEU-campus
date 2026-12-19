@@ -137,7 +137,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | hastings-hall | east | aa996c526a896bd05 | ACCEPTED r2 (11 calls, 18.7k) |
 | ss-roads-markings | streetscape | a98c9b6b24b49d458 | running |
 | ss-greenery | streetscape | ad80b33ee8e8fd4a2 | running |
-| ss-signals-signs | streetscape | a437545989fd07bcf | running |
+| ss-signals-signs | streetscape | a437545989fd07bcf | r2 delivered, lead review |
 | ss-lamps-furniture | streetscape | a96ac9576ab045d2c | r2 delivered, lead review |
 | ss-greenline-track | streetscape | aea26efe4dadd4cca | running |
 | ss-fences-railings | streetscape | afee7216fe6978169 | running |
@@ -179,14 +179,14 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - Kit TODO (from gainsborough-50-58): profiled-cornice part (north kit); glb2blend option to split objects into named parts.
 | wit-annex | fenway | ae004e0bcff0454eb | accepted r1 |
 | wit-ira-allen | fenway | a55e05d7d355ee025 | ACCEPTED (9 calls, 23.8k) |
-| tremont-985-995 | columbus | ae1b0d2fe6138412e | fix r1 (buff brick, bow glass) |
-| roxse-homes | columbus | a5383e6c46ae8c7fe | r2 delivered, lead review |
+| tremont-985-995 | columbus | ae1b0d2fe6138412e | accepted (scope cut: non-NEU simple) |
+| roxse-homes | columbus | a5383e6c46ae8c7fe | accepted (recess polish pending) |
 - Tools TODO: shared multi-pose shot script (see .agent/fenway-center/multi.mjs) to cut shot-queue CPU.
 | wit-tansey | fenway | a8762d6efdbbebe3c | accepted r1 |
 | symphony-plaza-east-shops | east | ac4ce0a5443610ba4 | ACCEPTED (2 calls) |
 | huntington-263-289-north (seam fix) | east | acd2d76911ba38104 | ACCEPTED (opt: parapet return 1 bay on Gainsborough) |
 | tremont-971-981 | columbus | ab54bf5f4599fd199 | running |
-| tremont-east-980-1012 | columbus | af2c3ad40c8e56c54 | r1 delivered, lead review |
+| tremont-east-980-1012 | columbus | af2c3ad40c8e56c54 | accepted (scope cut: simple) |
 | rubenstein-hall | westvillage | a04238db19bf5607f | accepted |
 | holmes-hall | westvillage | a1b658d86186cfe07 | fix r1 (segmental heads, drop lettering) |
 | hurtig-hall | core | a9f8ab1bbbec78eb7 | ACCEPTED (10 calls, 27.7k) |
@@ -200,7 +200,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - husky-statue (core lead, r5): gold nose -> small rounded wedge with nostrils tapering into ridge strip; shallow almond eye sockets at the stop; flatten ruff cheek lumps so jaw line shows; muzzle +5–10% length. Do when a real reference photo is available or with the Ell interior check.
 - east-village: tower glass paler silvery-grey with light mullions.
 - fences-railings: underpass ring band sits just under the top rail, not at the bottom.
-| cullinane-hall | core | adeeaec49509446b4 | running |
+| cullinane-hall | core | adeeaec49509446b4 | r1 delivered, lead review |
 | levine-hall | north | a83e2fcb4dbc84360 | running |
 - gardner-museum: Y slightly stronger; projecting white porch at north entrance; banner to current purple/yellow art; better Evans Way pose.
 | ward-st-headworks | fenway | a22282368e4ecbb4e | ON HOLD (core-campus focus; agent finishing) |
@@ -209,3 +209,4 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - POLISH fenway palette: wit-annex + wit-ira-allen brick → darker brown-red; annex Gothic frontispiece relief; tansey upper panels → greyer taupe #8f8274; ground lawn (not brick) around tansey.
 - POLISH fenway: wit-beatty pavilion glass slightly milky, upper spandrels read flat; wit-ceis west frame panels cream → silver-grey.
 - FOCUS 2026-12-19 (user): render/realism only for core NEU campus (Snell–main gate–Curry loop + quad). Fenway queue on hold (ward-st-headworks, annex-porch-block).
+- SCOPE 2026-12-19 (user): fine detail ONLY for NEU main-campus buildings. Everything else (shop blocks, Mass Ave, Tremont, Columbus non-NEU, Fenway, NEC, hotels) = simple: correct massing/height/colour/basic window rhythm, 1 compare, no fix rounds for detail.

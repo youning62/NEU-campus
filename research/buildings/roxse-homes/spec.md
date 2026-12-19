@@ -59,6 +59,14 @@ the townhouse wing w29558322 in `mapillary_wing/` (+ `wing_bpda.png/obj`).
 - Cream stucco, pink upper / mauve-grey lower panel strips, green-framed 2-lite windows, green 2-storey oriels and green
   door canopies on the street side, green metal coping.
 
+### Round 2 fixes (columbus lead)
+- Tremont ground storey: wall + storefronts 2.5 m behind the pier line (mauve-grey wall, dark #3a3f3c storefront frames,
+  new material roxStoreDark), dark soffit over the recess, fascia beam 0.48 m deep; recess wraps the NE corner for 8 m
+  (corner column). Colliders: ground-storey polygon follows the recess, pilotis + corner column as 0.5 m boxes.
+- 8th floor: continuous dark glass band 1.2 m (mullions every 1.5 m, set back 0.3 m) under a 0.8 m projecting fascia with
+  a dark soffit (shadow line); wraps the NE end, fascia wraps both ends.
+- NE end (f1): salmon punched-window column (pink 0.8 | wide window 2.0 | pink 0.8) 0.8 m from the Tremont corner, floors 2-7.
+
 ### Deviations / unverified
 - Rear (SE) facade of the slab: only distant/oblique views (Mapillary 467456304346774, 1766436121260346); modelled with the
   Tremont module rhythm. Rear core glazing assumed same as the front.
