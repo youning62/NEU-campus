@@ -28,7 +28,7 @@ Dispatch: main lead spawns agents from briefs (one at a time per region); north 
 | 15 | `st-stephen-97-115` | building | 97–115 St. Stephen St (NEU residence halls) | 圣斯蒂芬街97-115号宿舍 | w181031025, w181031027, w181031028, w181031029 | BOS-W3JZM-QIGPB-GXZ9Z | brief ready |
 | 16 | `st-stephen-87` | building | 87 St. Stephen St | 圣斯蒂芬街87号 | w29575923 | BOS-K01YZ-3SACP-F5PSP | brief ready |
 | 17 | `light-hall` | building | Light Hall | 莱特楼 | w29558523 | BOS-ZWGE6-1QPZL-XD19J | brief ready |
-| 18 | `fenway-center` | building | Fenway Center (former Christian Science church) | 芬威中心 | w212126995, w212127008 | BOS-E3034-G31ML-BFHCR | fix r2 (fence + beds, re-shoot se-front/narthex) |
+| 18 | `fenway-center` | building | Fenway Center (former Christian Science church) | 芬威中心 | w212126995, w212127008 | BOS-E3034-G31ML-BFHCR | ACCEPTED (r2 Blender, 12 calls / 27.3k tris, 328 KB) |
 | 19 | `st-stephen-72-88` | building | 72–88 St. Stephen St row (incl. National Braille Press) | 圣斯蒂芬街72-88号排屋（含国家盲文出版社） | r15661283, r15661284, r15661296, r15661295, r15661294, r15661293, r15661292, r15661291, r15661297 | BOS-B1NTT-DOYH9-NF3M8 | brief ready |
 | 20 | `hillel` | building | Northeastern University Hillel | 东北大学希勒尔中心 | w181032245 | (check | brief ready |
 | 21 | `catholic-center` | building | Catholic Center at Northeastern University | 东北大学天主教中心 | w181032248 | (check | brief ready |
@@ -62,6 +62,7 @@ Dispatch: main lead spawns agents from briefs (one at a time per region); north 
 ## Review log
 - 327-huntington r2: ACCEPTED. Row standards appended to 319/313-315/309-311/303-307 briefs (cornice profile, gravel wells, shared-court ownership).
 - stetson-west r2: ACCEPTED.
+- fenway-center r2 (12 calls, 27.3k tris, 328 KB): ACCEPTED. Iron fence on a granite curb + gate + planted beds (fc-planting); siteKeepOut stops the streetscape railing/trees/lamps. Follow-up: roads-markings pulls the St Stephen back-of-sidewalk to the fence line at the SE narthex front, then fenway-center adds the SE fence + beds (one se-front shot).
 - 2026-12-19 ruling: trim the 309–315 shop strips from EXT 2.0 to 1.4 m (ortho shows ~2.2 m sidewalk + ~1.3 m strip; roads-markings curb at 4.2 m). Supersedes the EXT 2.0 ruling. Blender edit in 313-315, 309-311 and sb-303-315 (signs back 0.6 m); JS colliders updated; re-shoot f0/f1/poke.
 - fenway-center r1 (Blender from scratch; 11 calls, 21.3k tris, 267 KB): FIX. Architecture good (cross massing, clerestory, transept, narthex). Fixes: iron picket fence + gates on both street sides (Blender + JS collider; check the streetscape ststephen run first), planted beds instead of lawn; re-pose compare-se-front (unusable) and compare-narthex (too close).
 - sb-huntington-303-315 r1 (Blender; 8 calls, 23.8k tris, 409 KB): ACCEPTED. 315 Boston Shawarma, 313 Poké Station, 311 Boston Vape & Smoke, 309 Amelia's Cluck & Smash, 303-307 sprout + gyro·scope, PIZZA door (Boston House of Pizza label moved), Sal's, 301 Huntington Wine & Spirits (label kept despite SYMPHONY COMING SOON posters), A4 panini. Symphony Cleaners closed (claim only).

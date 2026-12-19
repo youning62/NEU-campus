@@ -2756,3 +2756,8 @@ Research references only (nothing embedded in the game):
 - Mapillary image 193455109268505 (2017-10-13) — https://www.mapillary.com/app/?pKey=193455109268505 — CC-BY-SA 4.0, Mapillary contributors — ref for latinx-student-cultural-center facade 2
 - Mapillary image 759040521382264 (2017-10-15) — https://www.mapillary.com/app/?pKey=759040521382264 — CC-BY-SA 4.0, Mapillary contributors — ref for latinx-student-cultural-center facade 2
 - BPDA 3D massing BOS-6W1H0-JF9GP-W346T, BOS-9D6PB-VTCHX-696UD, BOS-RXMBO-G87JU-9O35D + BPDA 2023 orthophoto — PDDL public domain — massing/roof refs for roxse-homes (Esri World Imagery viewed as reference only, not embedded)
+- Mapillary image 974568813357115 (2017-10-05) — https://www.mapillary.com/app/?pKey=974568813357115 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012 facade 1
+- Mapillary image 1839789620674180 (2026-11-23) — https://www.mapillary.com/app/?pKey=1839789620674180 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012 facade 1
+- Mapillary image 1008784495621837 (2026-11-23) — https://www.mapillary.com/app/?pKey=1008784495621837 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012 facade 0
+- Mapillary image 1910779783304253 (2026-11-23) — https://www.mapillary.com/app/?pKey=1910779783304253 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012 facade 1
+- Mapillary image 1006911706512034 (2017-10-05) — https://www.mapillary.com/app/?pKey=1006911706512034 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012 facade 1
