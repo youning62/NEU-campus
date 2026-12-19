@@ -25,8 +25,8 @@ Agents are spawned by main (region leads have no Agent tool); queue order = tabl
 | 14 | `shillman-hall` | Shillman Hall | w29574944 | 10 mapillary | 60k | ACCEPTED (r1, Blender GLB) — compare-arc-commons03, sw-tower-commons01, f1-29372103415746208, aerial, night; 11 calls, 18.7k tris; optional: darker glass/brick |
 | 15 | `nightingale-hall` | Nightingale Hall | w88149479 | 15 mapillary | 60k | ACCEPTED (r1, Blender GLB) — compare-forsyth-arc-s, ne-pavilion, f6-entrance, f4-awning, aerial, night-forsyth; 8 calls, 23.2k tris; optional: lighter glass, brick recheck, thin banners |
 | 16 | `lake-hall` | Lake Hall | w88149480 | 6 mapillary | 60k | ACCEPTED (r1, Blender GLB) — compare-corner-commons, f4-greenleaf, f5-leon-41a, f5-leon-entrance, aerial, night-corner; 11 calls, 47.4k tris, 1.1 MB |
-| 17 | `holmes-hall` | Holmes Hall | w88149478 | 4 mapillary | 60k | FIX r1 (segmental brick heads not round+cream rings; remove unverified HOLMES HALL text) → auto-accept; 11 calls, 35.9k tris |
-| 18 | `meserve-hall` | Meserve Hall | w29650860 | 5 mapillary | 60k | running |
+| 17 | `holmes-hall` | Holmes Hall | w88149478 | 4 mapillary | 60k | ACCEPTED (r2, auto, Blender GLB) — segmental brick heads, unverified text removed; 11 calls, 35.9k tris |
+| 18 | `meserve-hall` | Meserve Hall | w29650860 | 5 mapillary | 60k | ACCEPTED (r1, Blender GLB) — compare-west-f10, west-f12, west-sw-f13, west-commons, south-mural, south-b60, se-commons, aerial; 12 calls, 41.3k tris |
 | 19 | `heating-plant` | Northeastern Central Heating Plant (41 Leon St) | w29650865 | 1 mapillary | 60k | brief ready |
 | 20 | `knowles-center` | Knowles Center (School of Law) | w29738909 | 10 mapillary | 60k | ACCEPTED (r2, auto) — compare-north-commons, f2, f1 x2, aerial, night |
 | 21 | `stearns-center` | Stearns Center | w181027880 | 7 mapillary | 60k | brief ready |
@@ -92,3 +92,5 @@ Agents are spawned by main (region leads have no Agent tool); queue order = tabl
 - holmes-hall r1 reviewed (f1 x3, aerial, night): fix window heads + remove unverified frieze text; Meserve height vs Holmes party wall forwarded to meserve agent.
 - rubenstein-hall r1 accepted; optional: limestone arched entrance enlarge, roof ~#55585a.
 - 2026-12-19 scope: NEU buildings detailed (main-path visibility first, no polish rounds for minor ornament/unseen faces); campus-shops simple. _common.md + campus-shops brief updated. Garage running.
+- meserve-hall r1 accepted (Holmes party wall agreed, 16.5 m).
+- holmes-hall r2 committed → auto-accepted.

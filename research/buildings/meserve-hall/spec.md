@@ -84,3 +84,18 @@ All windows have:
   - the parts are kept in the excluded `parts` collection;
   - export object `meserve_hall` is one mesh with 12 materials.
 - Export: `tools/blender/blend2glb.py`.
+
+## Party wall / height cross-check with Holmes Hall (2026-12-19)
+- **Party-wall line:** the Meserve north wall lies exactly on OSM (-143.6,221.4) → (-128.1,222.6). Measured in Blender, the
+  wall face is 0.000 m from the line.
+  - Only the 4 cm metal coping lip, at 16.4–16.5 m, reaches into Holmes's wall volume, where it is hidden.
+  - Holmes's 2.5 m return to (-125.6,222.7) is Holmes's.
+- **Height:** coping 16.5 m, parapet 16.4 m, roof deck 16.05 m. The highest point within 0.6 m of the party wall is 16.5 m.
+  The only parts higher than that are the two east-alley chimney pilasters (17.42 m) and the south floodlights (17.25 m),
+  both far from Holmes.
+  - BPDA BOS-ZXZ8N-35VYJ-S0ZB8 clipped to w29650860 gives 16.5 m over 604 m². The block mesh's 24.2 m is its maximum
+    over Lake, Nightingale and Holmes. The 20.0 m (10 m²) and 22.5 m (16 m²) bits inside the Meserve outline are Holmes's
+    roof and stair, spilling over the line.
+  - Photos: Meserve is a raised basement + 4 storeys on every reference (Commons 2020, Mapillary 601280170832561 and
+    1407864606213979). Holmes clearly steps up above the Meserve coping in the Commons 2020 photo; see
+    compare-west-commons.png.
