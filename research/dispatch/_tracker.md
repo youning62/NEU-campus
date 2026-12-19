@@ -213,6 +213,6 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | kariotis-hall | westvillage | a2282af09113a7d7b | accepted |
 | dockser-hall | westvillage | a2e058221f3b36b8a | accepted |
 | matthews-arena-site | east | a60e12d90831f5f1b | accepted (simple scope) |
-| stearns-center | westvillage | a5f8b8c9b5a363a11 | running |
+| stearns-center | westvillage | a5f8b8c9b5a363a11 | ACCEPTED |
 | cargill-hall | westvillage | ab308ba05c8871f59 | running |
 | barletta-natatorium | westvillage | a97c5225604c8a678 | running |
