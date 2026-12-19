@@ -113,3 +113,58 @@ through. With this patch the hook switches itself off on the first call:
 - The white streak particles in research/regions/columbus-integration/neu-b-garage-isec.png do not come from
   engine.js, post.js or matEnhance.js. There is no weather or FX code in src. That shot also predates the post chain,
   so bloom is not involved. They are scene geometry from a module, and I did not trace which one.
+
+---
+
+# Round 2 (core only: Snell, main gate, Curry, Krentzman/Centennial loop)
+
+Composites (left = original `?q=low`, right = r2 `?q=high`, full build): research/render/gate-r2.png,
+research/render/quad-r2.png, research/render/curry-r2.png, research/render/snell-r2.png,
+research/render/aerial-r2.png, research/render/night-r2.png. research/render/quad-med-r2.png shows `?q=med`.
+The gate pose moved to `54,1.7,-71,209,2` because a Green Line fence/track now sits at the r1 spot. The night pose is
+the quad at 21.5h. The day composites were shot just before two last tweaks (rain streaks 0.09 → 0.06, night-only
+bloom 0.55 → 0.42); the night composite includes both.
+
+## What changed (all in engine.js / post.js / matEnhance.js; ?q=low is still untouched)
+
+- **(a) walls** (matEnhance `patchSurface`, high):
+  - The detail map's local contrast is boosted against its own low mip (`textureLod(map, uv, 6)`). This gives
+    per-brick and per-panel tone variation and darker mortar/joint lines, instead of an evenly tinted tile.
+  - Joint/mortar roughness comes from the same ratio, and the map doubles as the bump map (mortar recess).
+  - A darker base course (below 0.5 m), a stronger soot band (below 2.2 m), contact darkening where walls meet the
+    ground (below 0.8 m), plus rain streaks.
+- **(b) paving / sidewalks / lawns** (horizontal faces): desaturated by 32 % and darkened slightly. Large-scale wear
+  mottling (14 m and 3 m) and roughness variation from worn lanes and rough patches. The paving bump uses the pavers' joints.
+- **(c) cars** (high): the shared `neu-vehicle` material is swapped at runtime for a MeshPhysicalMaterial. It keeps the
+  same onBeforeCompile (vertex colours, instance paint, night lights) and adds a clear coat on the paint only
+  (`clearcoat *= aMat.paint`), paint roughness 0.32, glass darkened to 45 %, and an explicit env map at 1.6×.
+  No geometry is touched.
+- **(d) trees / hedges / leaves** (`greenery-tree`, `greenery-impostor`, names leaf/hedge/shrub/tree):
+  - 32 % desaturated, darker clumpy interiors from world-space noise at leaf-cluster scale.
+  - Sun translucency when back-lit (sun direction and colour come from the engine).
+- **(e) sky**:
+  - med/high use clearer Sky parameters (turbidity 2.4, Rayleigh 1.9).
+  - The visible sky is scaled by 0.42. The raw Sky radiance was several times a sunlit white wall, so ACES burnt it to
+    flat grey-white; it now has a blue gradient. The PMREM sky stays at gain 1, so the IBL tuning is unchanged.
+  - The horizon blends into the live fog colour (`patchSkyHaze`), and the day fog is warmer (`#d3d4cf`). Distant
+    fogged buildings now melt into a matching haze band.
+- **(f) shadows / contact**:
+  - Sun `shadow.normalBias` goes from 0.6 to 0.18 in med/high. The old value pushed shadows ~0.6 m away from
+    their casters (peter-panning).
+  - GTAO is stronger (radius 3.5, scale 1.7, AO intensity 1.15, less fade on bright pixels), and there is analytic
+    contact darkening at wall bases.
+
+## Cost
+
+| | med vs low | high vs low |
+|---|---|---|
+| r2 (SwiftShader, full build; low, med and high run at the same time under the same machine load; mean of 8 poses) | +9 % | +36 % |
+| r1 | +5–15 % | +15–30 % (≈ +20 %) |
+
+- **High:** r2 is about +13 % over r1, inside the +15 % budget. The extra cost is one more texture tap and two more
+  noise lookups per wall pixel, the foliage noise, and clear-coat lighting on the cars (a few instanced draws).
+- **Med:** keeps the cheaper r1-level shader (no map-contrast tap, no large-scale wear noise, no foliage noise or
+  translucency, cars stay MeshStandard), so it costs about what it did in r1.
+- **Draw calls:** unchanged in both. High still adds +3 draws by day (post passes) and +16 at night (bloom).
+
+The main.js patch is the same as in r1 (`ctx.post.render(dt)`).

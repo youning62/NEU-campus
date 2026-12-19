@@ -71,13 +71,16 @@ export function installHeightFog() {
 }
 
 /** Blend the Sky shader's horizon into the (linear) fog colour: warm haze band, matching fogged distant geometry. */
-export function patchSkyHaze(material, fogColor, amount = 0.75) {
+export function patchSkyHaze(material, fogColor, amount = 0.75, gain = 1.0) {
   material.uniforms.hazeColor = { value: fogColor }; // the live scene.fog.color object
   material.uniforms.hazeAmount = { value: amount };
+  // gain < 1 for the VISIBLE sky only: the raw Sky radiance is several times a sunlit white wall, so ACES burnt it to
+  // a flat grey-white; real clear sky is ~1/3 of a sunlit white surface. The PMREM sky keeps gain 1 (IBL tuned on it).
+  material.uniforms.skyGain = { value: gain };
   material.fragmentShader = material.fragmentShader
-    .replace('uniform vec3 up;', 'uniform vec3 up;\nuniform vec3 hazeColor;\nuniform float hazeAmount;')
+    .replace('uniform vec3 up;', 'uniform vec3 up;\nuniform vec3 hazeColor;\nuniform float hazeAmount;\nuniform float skyGain;')
     .replace('gl_FragColor = vec4( retColor, 1.0 );', `float hz = 1.0 - smoothstep( -0.03, 0.28, direction.y );
-			retColor = mix( retColor, hazeColor * ( 0.9 + 0.25 * hz ), hz * hz * hazeAmount );
+			retColor = mix( retColor * skyGain, hazeColor * ( 0.9 + 0.25 * hz ), hz * hz * hazeAmount );
 			gl_FragColor = vec4( retColor, 1.0 );`);
   material.needsUpdate = true;
 }
@@ -152,7 +155,7 @@ export function createPost(ctx, quality, { coreBox = null } = {}) {
   gtao.setGBuffer(depthTexture);
   gtao.normalRenderTarget.setSize(1, 1);
   gtao.output = GTAOPass.OUTPUT.Off;
-  gtao.updateGtaoMaterial({ radius: 3.5, distanceExponent: 1.8, thickness: 2.5, distanceFallOff: 1, scale: 1.9, samples: 12 });
+  gtao.updateGtaoMaterial({ radius: 3.5, distanceExponent: 1.8, thickness: 2.5, distanceFallOff: 1, scale: 1.7, samples: 12 });
   gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 8 });
   if (coreBox) gtao.setSceneClipBox(coreBox); // AO only around the NEU core (perf, and where it is tuned)
   const sizeAO = () => {
@@ -207,8 +210,8 @@ export function createPost(ctx, quality, { coreBox = null } = {}) {
     update(t) {
       const n = t.night;
       bloomOn = n > 0.25;
-      bloom.strength = 0.55 * THREE.MathUtils.smoothstep(n, 0.25, 0.9);
-      bloom.threshold = 0.85;
+      bloom.strength = 0.42 * THREE.MathUtils.smoothstep(n, 0.25, 0.9);
+      bloom.threshold = 0.95;
       U.aoIntensity.value = post.params.ao + (post.params.aoNight - post.params.ao) * n;
       U.vignette.value = post.params.vignette;
     },

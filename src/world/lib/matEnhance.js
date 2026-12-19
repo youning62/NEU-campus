@@ -43,7 +43,7 @@ const VERT = /* glsl */`#include <project_vertex>
 
 // per class: wall macro variation, soot/grime, streaks, roughness variation, map local-contrast exponent
 const CLASS = {
-  masonry: { macro: 0.12, grime: 0.30, streak: 0.09, rough: 0.16, contrast: 0.9 },
+  masonry: { macro: 0.12, grime: 0.30, streak: 0.06, rough: 0.16, contrast: 0.9 },
   generic: { macro: 0.07, grime: 0.16, streak: 0.0, rough: 0.10, contrast: 0.5 },
 };
 const f3 = (x) => x.toFixed(3);
@@ -52,15 +52,15 @@ function patchVertex(sh) {
   sh.vertexShader = 'varying vec3 vEnhW;\nvarying vec3 vEnhN;\n' + sh.vertexShader.replace('#include <project_vertex>', VERT);
 }
 
-function patchSurface(sh, c) {
+function patchSurface(sh, c, hq) {
   if (!sh.vertexShader.includes('#include <project_vertex>') || !sh.fragmentShader.includes('#include <roughnessmap_fragment>')) return;
   patchVertex(sh);
   sh.fragmentShader = NOISE_GLSL + sh.fragmentShader.replace('#include <roughnessmap_fragment>', /* glsl */`
 	vec3 enhNw = normalize( vEnhN );
 	float enhVert = 1.0 - abs( enhNw.y ), enhFloor = smoothstep( 0.75, 0.97, enhNw.y );
-	float enhA = enhNoise( vEnhW * 0.31 ), enhB = enhNoise( vEnhW * 1.7 + 17.0 ), enhC = enhNoise( vEnhW * 0.065 + 5.0 );
+	float enhA = enhNoise( vEnhW * 0.31 ), enhB = enhNoise( vEnhW * 1.7 + 17.0 ), enhC = ${hq ? 'enhNoise( vEnhW * 0.065 + 5.0 )' : '0.5 + ( enhA - 0.5 ) * 0.6'};
 	float enhRelief = 0.0;
-	#ifdef USE_MAP
+	#if defined( USE_MAP ) && ${hq ? 1 : 0}
 		// local contrast against the map's own blurred mip: per-brick / per-panel / per-paver tone variation and
 		// darker joints, instead of an evenly tinted tile
 		vec3 enhTex = texture2D( map, vMapUv ).rgb, enhAvg = textureLod( map, vMapUv, 6.0 ).rgb;
@@ -78,7 +78,7 @@ function patchSurface(sh, c) {
 	enhTint = mix( enhTint, vec3( enhLum( enhTint ) ) * vec3( 0.93, 0.9, 0.84 ), clamp( enhGrime * 1.6, 0.0, 0.55 ) ); // soot: brown-grey
 	// floors: desaturate, large-scale wear (lighter worn lanes / darker stains), small mottling
 	float enhWear = ( enhC - 0.5 ) * 0.34 + ( enhA - 0.5 ) * 0.16 + ( enhB - 0.5 ) * 0.08;
-	enhTint = mix( enhTint, mix( vec3( enhLum( enhTint ) ), enhTint, 0.78 ) * ( 1.0 + enhWear ), enhFloor );
+	enhTint = mix( enhTint, mix( vec3( enhLum( enhTint ) ), enhTint, 0.68 ) * ( 0.92 + enhWear ), enhFloor );
 	diffuseColor.rgb = enhTint * ( 1.0 - enhGrime ) * ( 1.0 - enhBase ) * ( 1.0 - enhContact ) * ( 1.0 - enhStreak );
 	#include <roughnessmap_fragment>
 	roughnessFactor = clamp( roughnessFactor + ( enhB - 0.5 ) * ${f3(c.rough)} * ( 0.6 + 1.4 * enhVert ) + enhGrime * 0.15
@@ -86,7 +86,7 @@ function patchSurface(sh, c) {
 		+ ( enhC - 0.5 ) * 0.22 * enhFloor, 0.04, 1.0 );  // floors: polished worn lanes vs rough patches`);
 }
 
-function patchFoliage(sh, U) {
+function patchFoliage(sh, U, hq) {
   if (!sh.vertexShader.includes('#include <project_vertex>') || !sh.fragmentShader.includes('#include <emissivemap_fragment>')) return;
   Object.assign(sh.uniforms, U);
   patchVertex(sh);
@@ -94,22 +94,30 @@ function patchFoliage(sh, U) {
     .replace('#include <emissivemap_fragment>', /* glsl */`#include <emissivemap_fragment>
 	{
 		// darker, less saturated leaves with clumpy interiors (world-space noise at leaf-cluster scale)
-		float enhK = enhNoise( vEnhW * 0.9 ), enhK2 = enhNoise( vEnhW * 3.1 + 7.0 );
 		vec3 enhC = mix( vec3( enhLum( diffuseColor.rgb ) ), diffuseColor.rgb, 0.68 ) * vec3( 0.98, 1.0, 0.92 );
-		diffuseColor.rgb = enhC * ( 0.62 + 0.38 * smoothstep( 0.2, 0.8, enhK ) ) * ( 0.85 + 0.3 * enhK2 );
+		#if ${hq ? 1 : 0}
+		float enhK = enhNoise( vEnhW * 0.9 ), enhK2 = enhNoise( vEnhW * 3.1 + 7.0 );
+		diffuseColor.rgb = enhC * ( 0.74 + 0.3 * smoothstep( 0.2, 0.8, enhK ) ) * ( 0.88 + 0.24 * enhK2 );
+		#else
+		diffuseColor.rgb = enhC * 0.86;
+		#endif
 		// translucency: leaves glow when the sun is behind them
+		#if ${hq ? 1 : 0}
 		vec3 enhV = normalize( vEnhW - cameraPosition );
 		float enhT = pow( max( dot( enhV, enhSunDir ), 0.0 ), 4.0 );
 		totalEmissiveRadiance += diffuseColor.rgb * enhSunCol * enhT * 0.45;
+		#endif
 	}`);
 }
 
 /**
  * @param ctx engine ctx ({ THREE, scene })
  * @param opts.box   {minX,maxX,minZ,maxZ} meshes intersecting it get the full treatment (glass gets it everywhere)
+ * @param opts.hq     high preset: map local contrast, large-scale floor wear, foliage clumps + translucency, clear-coat cars
+ *                    (med keeps the cheaper r1-level shader)
  * @param opts.sun    DirectionalLight (colour/intensity) and opts.sunDir (Vector3, towards the sun) for foliage translucency
  */
-export function createMaterialEnhancer(ctx, { box = null, glassEnv = 1.2, carEnv = 1.6, sun = null, sunDir = null } = {}) {
+export function createMaterialEnhancer(ctx, { box = null, glassEnv = 1.2, carEnv = 1.6, sun = null, sunDir = null, hq = true } = {}) {
   const { THREE, scene } = ctx;
   const done = new WeakSet();
   const reflect = new Map(); // material -> env intensity factor (glass, car paint)
@@ -152,7 +160,7 @@ export function createMaterialEnhancer(ctx, { box = null, glassEnv = 1.2, carEnv
       m.bumpScale = /brick|flemish|pave|sett/i.test(m.name) ? -1.6 : 1.1; // brick: light mortar is recessed; stone: dark joints are
     }
     const c = CLASS[cls];
-    chain(m, cls, (sh) => patchSurface(sh, c));
+    chain(m, cls + (hq ? 'H' : ''), (sh) => patchSurface(sh, c, hq));
   }
 
   // cars: the life/vehicle material (vertex colours + aMat = paint, glass, head, tail) -> physical with a clear coat
@@ -182,13 +190,13 @@ export function createMaterialEnhancer(ctx, { box = null, glassEnv = 1.2, carEnv
       scene.updateMatrixWorld();
       scene.traverse((o) => {
         if (!o.isMesh || !o.material) return;
-        if (!Array.isArray(o.material) && keyOf(o.material) === 'neu-vehicle') { o.material = carMaterial(o.material); n++; return; }
+        if (hq && !Array.isArray(o.material) && keyOf(o.material) === 'neu-vehicle') { o.material = carMaterial(o.material); n++; return; }
         const mats = Array.isArray(o.material) ? o.material : [o.material];
         let core = null;
         for (const m of mats) {
           if (!m || done.has(m) || !m.isMeshStandardMaterial || m.isMeshPhysicalMaterial && m === carMat) continue;
           if (isGlass(m)) { done.add(m); doGlass(m); n++; continue; }
-          if (isFoliage(m) && !m.transparent) { done.add(m); chain(m, 'leaf', (sh) => patchFoliage(sh, U)); n++; continue; }
+          if (isFoliage(m) && !m.transparent) { done.add(m); chain(m, hq ? 'leafH' : 'leaf', (sh) => patchFoliage(sh, U, hq)); n++; continue; }
           if (m.transparent || m.alphaTest > 0 || m.opacity < 1 || SKIP.test(m.name || '')) { done.add(m); continue; }
           if (core === null) core = inBox(o);
           if (!core) continue; // not done: a later mesh in the core may share it

@@ -63,16 +63,16 @@ export function createEngine(canvas, data) {
   // fog colours by time of day; med/high use a warmer, slightly brighter day haze that the sky horizon blends into
   const FOG = quality === 'low'
     ? { day: new THREE.Color(0xc9d6e3), dusk: new THREE.Color(0xd9b49a), night: new THREE.Color(0x0d1320) }
-    : { day: new THREE.Color(0xd6d4cb), dusk: new THREE.Color(0xdcb497), night: new THREE.Color(0x0d1320) };
+    : { day: new THREE.Color(0xd3d4cf), dusk: new THREE.Color(0xdcb497), night: new THREE.Color(0x0d1320) };
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();
   const envSky = new Sky(); envSky.scale.setScalar(1000); envScene.add(envSky);
-  if (quality !== 'low') { patchSkyHaze(sky.material, scene.fog.color, 0.75); patchSkyHaze(envSky.material, scene.fog.color, 0.5); }
+  if (quality !== 'low') { patchSkyHaze(sky.material, scene.fog.color, 0.8, 0.42); patchSkyHaze(envSky.material, scene.fog.color, 0.5); }
   const sunDirV = new THREE.Vector3();
   let envRT = null;
   let envScale = L.env;
-  const enhancer = quality === 'low' ? null : createMaterialEnhancer({ THREE, scene }, { box: CORE_BOX, sun, sunDir: sunDirV });
+  const enhancer = quality === 'low' ? null : createMaterialEnhancer({ THREE, scene }, { box: CORE_BOX, sun, sunDir: sunDirV, hq: quality === 'high' });
   let post = null; // created after the engine object (needs camera); see ctx.post below
 
   // ---------- time of day ----------
