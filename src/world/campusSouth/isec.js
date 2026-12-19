@@ -7,6 +7,7 @@ import { signedArea, centroid } from '../../core/util.js';
 const near = (P, x, z) => { let bi = 0, bd = Infinity; P.forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - z); if (d < bd) { bd = d; bi = i; } }); return bi; };
 
 export function buildISEC(K, ctx, byId, S) {
+  if (!byId.has('w604056696') || !byId.has('w694280336')) return; // claimed by b/columbus/isec
   const main = byId.get('w604056696').p, part = byId.get('w694280336').p;
   // ---- atrium polygon = main minus lab block part
   const iA = near(main, 204, 253), iB = near(main, 160, 216);
@@ -285,6 +286,7 @@ export function buildBridge(K, ctx, S) {
 
 export function buildEXP(K, ctx, byId, S) {
   const b = byId.get('w997766227');
+  if (!b) return; // claimed by b/columbus/exp
   const fp = cleanPoly(b.p, 0.6);
   const G = 5.6, PODIUM = 14.2, TOP = 52.9, ROOF2 = 44.3;
   K.mass(fp, 0, G, 'lobbyWhite', null, { floor: G, bay: 3 });
