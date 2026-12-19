@@ -150,7 +150,7 @@ const ARROWS = [
   { c: [-99.95, -9.6], h: [-1, 1], k: 'R' }, { c: [-89.6, -15.9], h: [-1, 1], k: 'R' },
   // Huntington inbound approaching Forsyth St: left-turn lane by the reservation, straight in the curb lane
   { c: [-131.3, 36.6], h: [1, -1], k: 'L' }, { c: [-142, 42.2], h: [1, -1], k: 'L' },
-  { c: [-135.9, 44.4], h: [1, -1], k: 'S' }, { c: [-152.8, 47.9], h: [1, -1], k: 'S' },
+  { c: [-152.8, 47.9], h: [1, -1], k: 'S' }, // (a 2nd straight arrow at (-135.9,44.4) lies outside the game's curb)
   // Columbus Ave SW-bound bike lane approaching Melnea: bike symbol + arrow
   { c: [133.2, 360.2], h: [-1, 1], k: 'B' }, { c: [145.6, 350.8], h: [-1, 1], k: 'B' },
 ];
@@ -161,7 +161,7 @@ const huntZone = (x) => (x < -330 ? 'mfa' : x > -75 && x < 57 ? 'station' : x > 
 export function planMarkings(data, plan, log = () => {}) {
   const T0 = Date.now();
   const roads = plan.roads;
-  const out = { white: [], yellow: [], red: [], redLane: [], green: [], greenRoad: [], greenPath: [], pads: [] };
+  const out = { whiteLift: [], yellowLift: [], white: [], yellow: [], red: [], redLane: [], green: [], greenRoad: [], greenPath: [], pads: [] };
   const crossZones = [];
     const hits = [];
   const crossByRoad = new Map();
@@ -569,6 +569,38 @@ export function planMarkings(data, plan, log = () => {}) {
     return o.length >= 3 ? o : r;
   };
   for (const k of ['white', 'yellow', 'red', 'redLane', 'green', 'greenRoad', 'greenPath']) out[k] = out[k].map((e) => ({ outer: clean(e.outer), holes: e.holes.map(clean) }));
+  // ---------------------------------------------------------------- Green Line rail crossings: greenline draws the
+  // concrete panels (+-1.4 m about each track, y 0.05) and leaves the paint to us. Copies of lane / crosswalk paint
+  // that falls on the panels, plus the crosswalk edge lines carried across the reservation, go to *Lift layers
+  // (rendered just above the panels).
+  {
+    const mainT = (data.rails || []).filter((r) => r.t === 'light_rail' && !r.tunnel && (r.name === 'Green Line (E)' || r.service === 'siding') && r.p.every((p) => p[1] > -200 && p[0] < 400));
+    const panel = mainT.map((t) => P(ribbonPoly(t.p, 1.45, 1.45)));
+    const resv = mainT.map((t) => P(ribbonPoly(t.p, 2.65, 2.65)));
+    const toPaths = (list) => { const r = []; for (const e of list) { r.push(P(e.outer)); for (const h of e.holes) r.push(orient(toPath(h), false)); } return r; };
+    out.whiteLift = panel.length ? opEx('inter', toPaths(out.white), panel).ex : [];
+    out.yellowLift = panel.length ? opEx('inter', toPaths(out.yellow), panel).ex : [];
+    const edges = [];
+    for (const cr of plan.crossings || []) {
+      let hit = false;
+      for (const t of mainT) {
+        for (let i = 1; i < t.p.length && !hit; i++) for (let j = 1; j < cr.p.length && !hit; j++) if (segInter(t.p[i - 1], t.p[i], cr.p[j - 1], cr.p[j])) hit = true;
+        if (hit) break;
+      }
+      if (!hit) continue;
+      // Huntington-style crossing (4.0 m): two 0.3 m white edge lines
+      edges.push(P(ribbonPoly(cr.p, -1.7, 2.0)), P(ribbonPoly(cr.p, 2.0, -1.7)));
+    }
+    if (edges.length) {
+      const onResv = opEx('inter', union(edges), resv).ex;
+      const xs = onResv.flatMap((e) => e.outer.map((q) => q[0])), zs = onResv.flatMap((e) => e.outer.map((q) => q[1]));
+      const eb = { minX: Math.min(...xs) - 1, maxX: Math.max(...xs) + 1, minZ: Math.min(...zs) - 1, maxZ: Math.max(...zs) + 1 };
+      const roadsP = [];
+      for (const rd of roads) if (rd.paths && rd.bb && !(rd.bb.maxX < eb.minX || rd.bb.minX > eb.maxX || rd.bb.maxZ < eb.minZ || rd.bb.minZ > eb.maxZ)) roadsP.push(...rd.paths);
+      out.whiteLift.push(...opEx('diff', toPaths(onResv), roadsP).ex);
+    }
+    out.stats_rail = { tracks: mainT.length, edges: edges.length / 2 };
+  }
   out.stats = { crossings: hits.length, pads: out.pads.length };
   return out;
 }

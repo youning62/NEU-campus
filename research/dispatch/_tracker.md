@@ -160,7 +160,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | gainsborough-50-58 | north | a5d2795ed5e149d1b | ACCEPTED (Blender; polish: rear-yard lawn hidesAreas) |
 | sb-gainsborough-corner | north | aad9fedcb3b8187ef | ACCEPTED (Blender; reshoot two-saints/realty with context next touch) |
 - LATER east: South End rows queued last (st-botolph-east-row, albemarle-blackwood, wellington-st, claremont-park). Cumberland St 17-31, Greenwich Park 20-40, Columbus Ave 537-569 stay legacy for now; revisit after all queues are done.
-| forsyth-building | core | a8cb8e960975f0064 | running |
+| forsyth-building | core | a8cb8e960975f0064 | submitted, with core lead |
 - POLISH dana-research-center: canopy fascia thicker (~0.5-0.6 m box); SW slot glass ~1.3 m wide.
 | 407-huntington | westvillage | a1969bbf5fb0064aa | ACCEPTED (12 calls, 34.1k) |
 | fenway-center | north | a7dd2c963ce9e0153 | r2 fix (fence+beds, re-pose se-front, narthex) |
@@ -193,3 +193,4 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | meserve-hall | westvillage | a73f657bfd556f377 | running |
 | west-village-garage | westvillage | a2b9ed70e96a4acda | running |
 | nec-slpc | east | ab34dec66744fbf6b | running |
+| latinx-student-cultural-center | core | a7454ff47d4dd5acf | running |

@@ -1,0 +1,136 @@
+{
+ "wall": {
+  "color": "#d6cebd",
+  "material": "precast"
+ },
+ "trim": {
+  "color": "#d6cebd"
+ },
+ "spandrel": {
+  "color": "#c9a294",
+  "note": "salmon panels between windows"
+ },
+ "floor_heights": [
+  3.9,
+  2.65,
+  2.65,
+  2.65,
+  2.65,
+  2.65,
+  2.65,
+  2.7
+ ],
+ "bays": {
+  "count": 10,
+  "width": 10.0,
+  "note": "10 m pier module from the core outward: pier 0.5 | W 2.0 | pink 1.6 | n 0.9 | cream 0.5 | n 0.9 | pink 1.6 | W 2.0; 5 modules per half + 3.12 m end bay (pier | W | cream)"
+ },
+ "window": {
+  "type": "punched",
+  "sill": 1.0,
+  "head": 2.55,
+  "recess": 0.15,
+  "frame": "#2e3436",
+  "glass": "#38444e",
+  "mullions": {
+   "v": 1,
+   "h": 1
+  }
+ },
+ "bands": [
+  {
+   "y": 3.9,
+   "h": 0.5,
+   "depth": 0.1
+  },
+  {
+   "y": 6.55,
+   "h": 0.5,
+   "depth": 0.1
+  },
+  {
+   "y": 9.2,
+   "h": 0.5,
+   "depth": 0.1
+  },
+  {
+   "y": 11.85,
+   "h": 0.5,
+   "depth": 0.1
+  },
+  {
+   "y": 14.5,
+   "h": 0.5,
+   "depth": 0.1
+  },
+  {
+   "y": 17.15,
+   "h": 0.5,
+   "depth": 0.1
+  },
+  {
+   "y": 19.799999999999997,
+   "h": 0.5,
+   "depth": 0.1
+  }
+ ],
+ "cornice": {
+  "h": 0.4,
+  "depth": 1.1,
+  "note": "deep fascia over a recessed 8th-floor ribbon window, parapet band with vent slots"
+ },
+ "facade": 2,
+ "az": 324.2,
+ "length": 111.74,
+ "side": "Tremont St (NW)",
+ "floor_overrides": {
+  "0": {
+   "window": {
+    "type": "storefront",
+    "sill": 0.55,
+    "head": 2.9
+   },
+   "recess": 0.6
+  },
+  "1": {
+   "recess": 1.45,
+   "note": "2nd floor recessed behind pilotis"
+  }
+ },
+ "entrances": [
+  {
+   "x": 55.87,
+   "w": 4.3,
+   "h": 3.0,
+   "type": "double",
+   "recess": 1.2,
+   "canopy": {
+    "depth": 2.9,
+    "h": 0.4,
+    "color": "#1f4a36"
+   },
+   "sign": {
+    "text": "1050",
+    "y": 3.2,
+    "h": 0.3,
+    "color": "#ece8dc"
+   }
+  }
+ ],
+ "signs": [
+  {
+   "text": "1050 Tremont Street / ROXSE HOMES",
+   "x": 62.3,
+   "y": 0.8,
+   "h": 3.2,
+   "color": "#ece8dc",
+   "bg": "#1f4a36",
+   "note": "freestanding gable-top sign 2 m in front of facade"
+  }
+ ],
+ "core": {
+  "x": 55.87,
+  "w": 5.5,
+  "note": "glazed stair/lobby core, piers 0.6, curtain wall 1.2 m recessed, dark spandrels per floor, open void at 8th floor"
+ }
+}

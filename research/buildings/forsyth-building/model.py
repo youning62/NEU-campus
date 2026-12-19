@@ -354,7 +354,6 @@ for (a, b, y0, y1) in n2_low[:3] + n2_win: mbox(mb, a - 0.06, b + 0.06, y0 - 0.0
 for u in (49.4, 53.3): diamond(mb, u, 4.5, 0.18)
 obj('f2_trim', mb, F2, 'trim')
 mb = MB()
-mbox(mb, L2 - 0.7, L2, 0.3, 7.75, 0.0, 0.025)                                  # darker brick corner strip
 mbox(mb, LOWU, L2, 0.0, 0.3, 0.0, 0.03); mbox(mb, 0.0, LOWU, 0.0, 0.45, 0.0, 0.03)
 obj('f2_plinth', mb, F2, 'plinth')
 # raised entrance: 4 steps, landing, pipe rails, red fabric awning

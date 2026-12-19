@@ -2749,3 +2749,10 @@ Research references only (nothing embedded in the game):
 - Mapillary image 1104681649038352 (2026-11-04) — https://www.mapillary.com/app/?pKey=1104681649038352 — CC-BY-SA 4.0, Mapillary contributors — ref for nec-slpc/refs facade 1
 - Mapillary image 345595184681313 (2023-03-26) — https://www.mapillary.com/app/?pKey=345595184681313 — CC-BY-SA 4.0, Mapillary contributors — ref for nec-slpc/refs facade 1
 - BPDA 3D Smart Model BOS-N7CFN-TFZZF-J5TNC + BPDA 2023 orthophoto (PDDL) — massing/roof heights for tremont-971-981; procedural brick/sign textures (own work, no photo pixels)
+- Mapillary image 193455109268505 (2017-10-13) — https://www.mapillary.com/app/?pKey=193455109268505 — CC-BY-SA 4.0, Mapillary contributors — ref for latinx-student-cultural-center facade 1
+- Mapillary image 759040521382264 (2017-10-15) — https://www.mapillary.com/app/?pKey=759040521382264 — CC-BY-SA 4.0, Mapillary contributors — ref for latinx-student-cultural-center facade 1
+- Mapillary image 1141417586356881 (2017-10-10) — https://www.mapillary.com/app/?pKey=1141417586356881 — CC-BY-SA 4.0, Mapillary contributors — ref for latinx-student-cultural-center facade 2
+- Mapillary image 473952423863980 (2021-04-29) — https://www.mapillary.com/app/?pKey=473952423863980 — CC-BY-SA 4.0, Mapillary contributors — ref for latinx-student-cultural-center facade 2
+- Mapillary image 193455109268505 (2017-10-13) — https://www.mapillary.com/app/?pKey=193455109268505 — CC-BY-SA 4.0, Mapillary contributors — ref for latinx-student-cultural-center facade 2
+- Mapillary image 759040521382264 (2017-10-15) — https://www.mapillary.com/app/?pKey=759040521382264 — CC-BY-SA 4.0, Mapillary contributors — ref for latinx-student-cultural-center facade 2
+- BPDA 3D massing BOS-6W1H0-JF9GP-W346T, BOS-9D6PB-VTCHX-696UD, BOS-RXMBO-G87JU-9O35D + BPDA 2023 orthophoto — PDDL public domain — massing/roof refs for roxse-homes (Esri World Imagery viewed as reference only, not embedded)

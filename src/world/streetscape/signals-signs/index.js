@@ -4,7 +4,7 @@
 // overhead mast-arm street-name signs. Everything is merged into 2 meshes (1 atlas material + 1 emissive lens
 // material) that are rebuilt from 80 m cells around the player (≤ 2 draw calls + shadow, bounded triangles).
 import * as THREE from 'three';
-import { SIGNALS, SIGNS } from './data.js';
+import { SIGNALS, SIGNS, PEDSIG } from './data.js';
 import { buildAtlas } from './atlas.js';
 import { Buf, PARTS, mat, propParts } from './buf.js';
 import { loadProp } from '../propGLB.js';
@@ -103,6 +103,16 @@ export async function build(ctx, S) {
     // ---------------- corner poles from crosswalk ends
     const poles = [];
     const addPole = (x, z) => { for (const p of poles) if (Math.hypot(p.x - x, p.z - z) < 6.5) return p; const p = { x, z, mast: false, arms: [], peds: [], heads: [], btn: [], top: null }; poles.push(p); return p; };
+    // real signal poles first: Mapillary pedestrian-signal detections near the junction, snapped onto the sidewalk
+    for (const [px, pz, n] of PEDSIG) {
+      if (Math.hypot(px - cx, pz - cz) > Rc + 8) continue;
+      let spot = null;
+      for (let r = 0; r <= 3 && !spot; r += 0.75) for (let k = 0; k < (r ? 8 : 1) && !spot; k++) {
+        const x = px + Math.cos(k * Math.PI / 4) * r, z = pz + Math.sin(k * Math.PI / 4) * r;
+        if (valid(x, z, 0.3) && geo.footClear(x, z, ['crossing'], 4) > 0.2) spot = [x, z];
+      }
+      if (spot) { addPole(spot[0], spot[1]).det = n; stats.det = (stats.det || 0) + 1; }
+    }
     for (const c of cross) {
       const ends = [[c.p[0], c.p[c.p.length - 1]], [c.p[c.p.length - 1], c.p[0]]];
       for (const [e, o] of ends) {
@@ -490,7 +500,7 @@ export async function build(ctx, S) {
   if (RECENTRED.length) console.log(`[signals-signs] re-centred: ${RECENTRED.join('; ')}`);
   for (const l of POLELOG) console.log('[signals-signs-poles] ' + l);
   for (const [j, t] of TABLE) console.log(`[signals-signs-table] ${j} | ${t.map((r) => r.join(' ')).join(' ; ')}`);
-  console.log(`[module streetscape/signals-signs-stats] junctions ${stats.junctions} poles ${stats.poles} (mast ${stats.mast}) heads ${stats.heads} ped ${stats.ped} signs ${stats.signs} blades ${stats.blades} overhead ${stats.overhead}, total ${Math.round(tris / 1000)}k tris, near ${Math.round((mainMesh.geometry.attributes.position.count + lensMesh.geometry.attributes.position.count) / 3000)}k, skipped ${stats.skipped.length}${stats.skipped.length ? ' [' + stats.skipped.join('; ') + ']' : ''}, ${(performance.now() - t0).toFixed(0)} ms`);
+  console.log(`[module streetscape/signals-signs-stats] junctions ${stats.junctions} poles ${stats.poles} (mast ${stats.mast}) heads ${stats.heads} ped ${stats.ped} detPoles ${stats.det || 0} signs ${stats.signs} blades ${stats.blades} overhead ${stats.overhead}, total ${Math.round(tris / 1000)}k tris, near ${Math.round((mainMesh.geometry.attributes.position.count + lensMesh.geometry.attributes.position.count) / 3000)}k, skipped ${stats.skipped.length}${stats.skipped.length ? ' [' + stats.skipped.join('; ') + ']' : ''}, ${(performance.now() - t0).toFixed(0)} ms`);
 }
 
 // ---------------------------------------------------------------- geometry helpers

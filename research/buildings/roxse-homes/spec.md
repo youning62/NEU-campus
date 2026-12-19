@@ -30,4 +30,37 @@ Mapillary images: CC-BY-SA 4.0, Mapillary contributors (ids in file names; see r
 
 ## Notes (hand-written)
 
-_TODO: architect/year/floors/materials, per-facade bay rhythm, windows, bands, entrances, signage, roof equipment, landscape._
+Modelled in Blender: `assets/blender/columbus/roxse-homes.blend` (built by `.agent/roxse-homes/build_roxse.py`), exported to
+`assets/glb/columbus/roxse-homes.glb`. Facade specs: `facades/*.json`. Mapillary refs for the slab in `mapillary/`, for
+the townhouse wing w29558322 in `mapillary_wing/` (+ `wing_bpda.png/obj`).
+
+### Slab w29626021 (111.74 x 18.12 m, roof 22.5 m BPDA, penthouse 26.5 m)
+- 8 storeys: ground 3.9 m, floors 2-7 at 2.65 m, 8th 2.7 m (ribbon glazing recessed 1.2 m behind a cream parapet
+  band with vent slots, under a deep projecting fascia). Cream precast #d6cebd bands (0.5 m) and piers, salmon
+  spandrel panels #c9a294 (sunlit ~#d4ad9e), dark aluminium frames #2e3436.
+- Bay rhythm (counted on Mapillary 1456060033389673 / rectified 1111148441835453): 10 m pier modules from the central
+  core outward: pier 0.5 | wide 2-lite window 2.0 | pink 1.6 | narrow 0.9 | cream 0.5 | narrow 0.9 | pink 1.6 | wide 2.0;
+  5 modules per half + a 3.12 m end bay (pier | wide window | cream). = 22 window columns per half per floor.
+- Tremont (NW, facade 2): ground floor storefront glazing set back 0.6 m under a cream fascia beam; 2nd floor recessed
+  1.45 m behind pilotis at the pier lines; floors 3-7 punched (5 rows). Central entrance core (s = 55.9 m from either
+  end, 5.5 m wide): piers, curtain wall recessed 1.2 m with dark floor spandrels, dark void at the 8th floor, green canopy
+  "1050" over double doors; freestanding green gable-top sign "1050 Tremont Street / ROXSE HOMES" to the right (SW).
+- Rear (SE, facade 0, parking lot): floors 2-7 punched (6 rows), cream ground floor with windows at the module
+  positions, central rear entrance + canopy (paved plaza in the ortho), blank stair shaft near the SW end.
+- Ends (facades 1, 3): blank cream with one column of small windows near the rear corner (floors 2-8).
+- Roof (BPDA ortho): elevator penthouse ~5.2 x 5.2 m to 26.5 m at game (304.5, 406), raised central spine, 8 HVAC units,
+  plumbing vents.
+
+### Townhouse wing w29558322 (BPDA 9.0 / 6.5 / 5.6 m)
+- L-shaped: 67.4 m bar along the street SE of the parking lot (9 m deep) + 11 m wide arm at the SW end running NW.
+- Blocks: A (arm, 3 st, 9.0), B (annex, 2 st, 5.6, blank stucco, 1 window/floor + louvre), C (3 st, 9.0, SW end of bar,
+  blank SW end wall with 2 stainless flues), D (2 st, 6.5, six mirrored 7.18 m units), E (3 st, 9.0, NE end), 4 one-storey
+  entry vestibules (3.3-3.5 m) on the lot side.
+- Cream stucco, pink upper / mauve-grey lower panel strips, green-framed 2-lite windows, green 2-storey oriels and green
+  door canopies on the street side, green metal coping.
+
+### Deviations / unverified
+- Rear (SE) facade of the slab: only distant/oblique views (Mapillary 467456304346774, 1766436121260346); modelled with the
+  Tremont module rhythm. Rear core glazing assumed same as the front.
+- Window types simplified (no AC units); 8th-floor details simplified. Sign small text partly guessed (illegible in refs).
+- Wing lot-side (NW) facades and arm faces have no clear imagery: generic window rhythm.
