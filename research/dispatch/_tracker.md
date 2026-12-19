@@ -187,3 +187,5 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | huntington-263-289-north (seam fix) | east | acd2d76911ba38104 | running |
 | tremont-971-981 | columbus | ab54bf5f4599fd199 | running |
 | tremont-east-980-1012 | columbus | af2c3ad40c8e56c54 | running |
+| rubenstein-hall | westvillage | a04238db19bf5607f | running |
+| holmes-hall | westvillage | a1b658d86186cfe07 | running |
