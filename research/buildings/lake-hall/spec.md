@@ -59,3 +59,5 @@ assets/blender/westvillage/lake-hall.blend → assets/glb/westvillage/lake-hall.
 - corner.py: corner entrance bay and Leon St quoined part
 - lamp.py: corner door lamp
 - join.py: one mesh with 11 materials
+
+**Z-fighting check (2026-12-19):** The jagged patches in the old compare-f4-greenleaf were on Nightingale's north face (OSM w88149479, east of the bend at (-98.7,168.1)), not on Lake. They are an artifact of `build --only`. That flag stubs out the Nightingale module, so its `replaces` list is empty and the generic OSM box gets drawn. But `GLB['nightingale-hall']` still loads, so the GLB and the box overlap in the same plane (see debug-f4-stubbed-nightingale.png). Including nightingale-hall in `--only` gives a clean shot. Lake's own faces are clean in grazing-greenleaf.png.

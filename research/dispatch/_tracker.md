@@ -154,7 +154,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - POLISH west-village-f: lawn-face glass too pale/blue (~#2a3742), windows staggered not regular.
 | mugar-life-sciences | core | abae0942ad5398049 | running |
 | sb-huntington-317-331 | north | af5e6a8e26ba484d8 | ACCEPTED |
-| lake-hall | westvillage | adaff8ce4c5e0181b | ACCEPTED; reopened: Greenleaf z-fight check |
+| lake-hall | westvillage | adaff8ce4c5e0181b | ACCEPTED (z-fight was a stub+GLB pipeline artifact, fixed) |
 - LATER: sign-only addition on ROTC-335/337 stretch (black '...ngton ... shop' panel + vertical realty sign), per north lead.
 | sb-huntington-303-315 | north | a8b4339be4293d123 | ACCEPTED (Blender) |
 | gainsborough-50-58 | north | a5d2795ed5e149d1b | ACCEPTED (Blender; polish: rear-yard lawn hidesAreas) |
