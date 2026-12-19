@@ -9,6 +9,7 @@ Coordinator: lane-B Claude Code session (branch `lane-b/interiors`).
 | snell-library (Lower Level + F1 fixes) | Snell lead | LL ACCEPTED (ll_shell, ll_stacks, ll_vc); F1 café (Equator Coffees) + wider side passage DONE; stair: user says open, 2022 photos show glass → stair-fix agent checking with the user's 360° panoramas | stair fix → regression → ready |
 | isec | ISEC lead (round 2) | **ACCEPTED** (shell, atrium r2, circulation r2, furniture; official ISEC-Atrium layout + BCDC L1/L2, RMS 0.10 m; GLB 2.1 MB; coordinator door check OK at 3 doors) | lane A #16-#18 |
 | exp | EXP lead (round 2) | **ACCEPTED** (shell, robotics, stairs, commons; official BPDA PNF L1/L2, rms 0.53/0.44 m; GLB 2.7 MB; coordinator door check OK; exterior glass opaque from outside = #15) | lane A #15, #19 |
+| marino-center | Marino lead (round 2, wave 2) | started: research + zone briefs; user's 6 YouVisit 360° panoramas in research/raw (px5 pool / px3 court may be Cabot/Barletta, to verify) | plan + georef → zone briefs → specialists |
 | ell-hall | Ell lead | **ACCEPTED (r2)**: lobby, Blackman foyer, corridors + 2 stair cores, materials/fixtures; 3 entrance doors; coordinator integration check OK (`research/interiors/ell-hall/integration-*.png`) | ready for lane A merge; open lane-A requests #4 (exterior shadows) and #11 (duplicate husky) |
 
 ## Run log
