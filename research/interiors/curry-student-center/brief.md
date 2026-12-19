@@ -3,7 +3,7 @@
 Lead: Curry lead (research, georeference, review). Modelling: 6 zone specialists (spawned by the lane-B coordinator).
 Scope: the **entrance level** of the main block (Indoor Quad upper level + pit + atrium, north lounge, canopy entry hall,
 south strip, food court wing, Starbucks/afterHOURS, the Market, Crossroads corridor) and the **West Addition** (tiers +
-mezzanine). Status: **r2 COMPLETE (2026-12-18): all 6 zones ACCEPTED (shell r2, quad r2, atrium r1, foodcourt r1, addition r3, circulation r1). Final full export: 79.3k visible tris, 19 materials (20 keys), helpers COL 387 / WALK 107 / STAIR 16, GLB 2.61 MB (UVs stripped, single-user meshes joined, helpers = unit cubes; the .blend keeps un-joined objects). Full build with the exterior (`--only=ground,buildings,curry-student-center`) passes, no page errors; lead walk test 10/10 (all 5 doors, WA chain, guards). Open lane-A items: requests.md #10 (rendered brick on u = 0 and u = 4.8), #13 (opaque WA curtain glass, FYI).**
+mezzanine). Status: **r3 REOPENED (2026-12-19) on user feedback: food court / afterHOURS / Crossroads / Market move to street level L1 = 0.15, Indoor Quad upper floor + new Ell link at L2 = 1.75, F2/F3/F4 visible only (5.2/9.0/12.8). See stacking.md (authoritative), plan.json v3, zone-*.md "r3 delta" sections, new zone-elllink.md, requests.md #20. Superseded r2 status: r2 COMPLETE (2026-12-18): all 6 zones ACCEPTED (shell r2, quad r2, atrium r1, foodcourt r1, addition r3, circulation r1). Final full export: 79.3k visible tris, 19 materials (20 keys), helpers COL 387 / WALK 107 / STAIR 16, GLB 2.61 MB (UVs stripped, single-user meshes joined, helpers = unit cubes; the .blend keeps un-joined objects). Full build with the exterior (`--only=ground,buildings,curry-student-center`) passes, no page errors; lead walk test 10/10 (all 5 doors, WA chain, guards). Open lane-A items: requests.md #10 (rendered brick on u = 0 and u = 4.8), #13 (opaque WA curtain glass, FYI).**
 
 ## 1. Sources
 | # | Source | Used for | Status / licence |
@@ -102,14 +102,16 @@ Colours (materials.py, 20 keys): carpet #7b7976 with red #b5121b and dark #4f4c4
 | 2026-12-18 | quad r2 | stair run-out rule, counter_u 21.3, walk test 22/22, lead SW route OK, re-shoots | **ACCEPT** (review-quad.md) |
 | 2026-12-18 | addition r3 | aisle 1.18 m + 1.24 m stair-foot clearance; lead walk test 10/10 | **ACCEPT** (review-addition.md) |
 | 2026-12-18 | foodcourt r1 | stall centres/fronts per brief, 3 compares, afterHOURS door clear, lead walk test 10/10, build 9 s | **ACCEPT** (review-foodcourt.md) |
+| 2026-12-19 | lead r3 | user feedback: r1/r2 stacking wrong (food on upper level, pit 1.05 deep). stacking.md written; plan.json v3; georef.riser(); zone r3 deltas + zone-elllink.md | **REOPENED**, all zones need r3 rework |
 
 ## 8. Requests / blockers
-- Lane A, research/interiors/requests.md: #2 (internal colliders) DONE by lane A 2026-12-18; #13 (FYI) WA curtain glass opaque from outside; #10 hide the still-rendered brick on
+- Lane A, research/interiors/requests.md: **#14 (r3, blocking the Ell link)**: openings in the Curry north party wall (u 7.4-9.8, y 1.75-4.6), Blackman west-wing south/north edges (Blackman u 5.1-7.5, y 0-7.8) and Ell south face (Ell u 8.5-10.9, y 2.575-5.4). Ell lane B: corridor_w south leg (stacking.md §6). #2 (internal colliders) DONE by lane A 2026-12-18; #13 (FYI) WA curtain glass opaque from outside; #10 hide the still-rendered brick on
   u = 0 (y 0..7.4) and u = 4.8 / v = 49 (y 0..10.0); #9 FYI items:
   NW court enclosed in the official plans/OSM/BPDA, WA doors on the end faces, QP south glass line at v ≈ 4.6.
 - Wikimedia Commons API: HTTP 429 for this session (shared IP).
 - Blocked hosts (not needed now): curry.sites.northeastern.edu, studentlife.northeastern.edu.
 
 ## 9. Next step
-Coordinator integration check, then hand Curry to lane A for #10 / #13. Optional polish left in the reviews: atrium
-balustrade posts, circulation `wa_stair` treads to `accent_mint`, foodcourt Starbucks wood coffer island.
+r3: coordinator spawns specialists for shell, quad, atrium, foodcourt, addition, circulation and elllink against the r3 deltas;
+lead serves notes and reviews strictly (review-<zone>.md, r3 sections), extends lead_walktest.py with door -> L1 -> stair -> L2
+routes and the Ell link route, then final export + full build + report. r2 optional polish items are dropped unless still relevant.

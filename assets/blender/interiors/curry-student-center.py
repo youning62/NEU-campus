@@ -15,7 +15,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 HERE = ROOT / 'assets/blender/interiors/curry-student-center'
 sys.path[:0] = [str(HERE), str(ROOT / 'research/interiors/tools')]
 SLUG = 'curry-student-center'
-ZONES = ['shell', 'quad', 'atrium', 'foodcourt', 'addition', 'circulation']   # zone_<name>.py, built in this order
+ZONES = ['shell', 'quad', 'atrium', 'foodcourt', 'addition', 'circulation', 'elllink']   # zone_<name>.py, built in this order (r3: + elllink)
 
 import bpy, bkit, georef as G, materials
 

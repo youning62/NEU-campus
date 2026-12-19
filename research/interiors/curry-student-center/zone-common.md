@@ -1,4 +1,15 @@
-# Curry Student Center interior: common rules for every zone specialist (r2)
+# Curry Student Center interior: common rules for every zone specialist (r3)
+
+> **r3 (2026-12-18): Curry is reopened on user feedback. Read `stacking.md` first.** There are now two walkable floors.
+> - **L1 = 0.15** is the street level: every door, the Indoor Quad pit, the food court, Starbucks + afterHOURS,
+>   corridor_e, Crossroads, the Market, the canopy hall, the S vestibule and the WA bottom tier.
+> - **L2 = 1.75** is the Indoor Quad upper floor ("2nd floor"): the west, south and north strips, the kiosk top and the
+>   **Ell Hall link**.
+>
+> Upper floors are visible only: f2 5.2, f3 9.0, f4 12.8. Ceilings are at 4.8. All stairs now have 10 risers of 0.16.
+>
+> The r2 ACCEPTs are withdrawn. Each zone brief has a **"r3 delta"** section at the top that lists what is KEPT and what
+> is REBUILT. The geometry in plan.json is unchanged unless the delta says otherwise.
 
 Lead and reviewer: **Curry lead**. Read this file first, then your own `zone-<name>.md`, then `brief.md` sections 2-4.
 Your requests/questions go at the **top** of `research/interiors/curry-student-center/<zone>-notes.md` (you own that file);
@@ -12,7 +23,8 @@ the lead answers there. Verdicts come in `review-<zone>.md` (lead-owned): **ACCE
 | atrium | `A_` | the void above the pit: balconies on floors 2-4, glass balustrades, white columns above the ground floor, skylight, hanging lights | zone-atrium.md |
 | foodcourt | `FC_` | east wing: 6 vendor stalls + kitchens, seating, the Market, Starbucks + afterHOURS room, Crossroads corridor signs | zone-foodcourt.md |
 | addition | `WA_` | West Addition: tiers, mezzanine slab + balustrade, interior mullions, old wall (addition side), WA furniture + screen | zone-addition.md |
-| circulation | `VC_` | every stair in `plan.json stairs[]` (geometry, STAIR_/WALK_ helpers, handrails), the glass elevator | zone-circulation.md |
+| circulation | `VC_` | every stair in `plan.json stairs[]` (geometry, STAIR_/WALK_ helpers, handrails), the glass elevator (all 5 stops) | zone-circulation.md |
+| elllink | `EL_` | **new r3**: the Curry → Ell Hall indoor corridor through Blackman's west wing (`room('ell_link')`), its walls, gallery, lighting, WALK_/COL_; `link_steps` geometry belongs to circulation | zone-elllink.md |
 
 ## Where things are
 | What | Path | Owner |
@@ -35,10 +47,9 @@ the lead answers there. Verdicts come in `review-<zone>.md` (lead-owned): **ACCE
 - Outline: main block u 0..50.4, v 0..57.4-58.1 (north party wall, slightly skewed: v = 57.4 + (u-2.3)*0.015). West Addition
   u -11.5..0 (v 16.6..41) + u -4.4..0 (v 10.6..16.6). **Open NW court u 0..7, v 41..46 is outside.** Canopy block u 2.3..4.8, v 49..57.4.
   Interior wall faces sit **0.3 m inside** the exterior outline (`shell.inset`).
-- Levels (`G.Y(name)`): grade 0.0 · sill 0.15 (entry hall, vestibule landings, WA bottom tier `wa_low`) · court 0.6 ·
-  **upper 1.05** (Quad upper level = entrance level of the whole main block) · **pit 0.0** · wa_mid 0.6 · ceiling 4.2 ·
-  floor1 4.3 (WA mezzanine) · wa_ceiling 7.0 · atrium balconies f2 4.6, f3 8.6, f4 12.5 · skylight 16.6.
-  The engine walkable never goes below 0, so the pit is 1.05 deep (7 risers of 0.15). The real pit is ~1.3-1.4 m (8-tread stair).
+- Levels (`G.Y(name)`, r3): grade 0.0 · **L1 0.15** (= sill = pit = wa_low) · court 0.6 · wa_mid 0.6 · **L2 1.75**
+  (= upper) · ell_foyer 2.575 · floor1 4.3 (WA mezzanine) · ceiling 4.8 · wa_ceiling 7.0 · f2 5.2 · f3 9.0 · f4 12.8 ·
+  skylight 16.6. Every room has `floor=<level key>`. `G.riser(sid)` gives (risers, rise, going) for each stair.
 - Camera yaw (degrees, for `tools/shot.mjs`) of plan directions: +u = 298.2, -u = 118.2, +v = 28.2, -v = 208.2.
 - Eye height = floor + 1.7 m. Quick lookup:
   `python3 -I -c "import sys;sys.path.insert(0,'assets/blender/interiors/curry-student-center');import georef as G;print(G.W(10,20))"`

@@ -3,6 +3,21 @@
 Read `zone-common.md` first. Owned file: `assets/blender/interiors/curry-student-center/zone_addition.py` (create it).
 Notes/questions: `addition-notes.md`. Scratch: `.agent/curry-student-center-addition/`.
 
+## r3 delta (2026-12-18, read first; overrides the sections below where they disagree)
+Context: stacking.md. WA bottom tier = **L1 0.15**, middle tier 0.6 (unchanged), the Quad strip is now **L2 1.75** (was
+1.05), and the mezzanine stays at 4.3.
+
+**KEEP**
+- All r3-accepted geometry: glass walls, mullions, piers, mezzanine, balustrade, furniture, the screen at v 32.4, the 3
+  short tables and the 1.18 m aisle.
+
+**REBUILD**
+- Bulkhead on u ±0.3 now runs from the main ceiling **4.8** to 7.0. COL_ from 4.8 up.
+- `wa_quad_s` / `wa_quad_n` (circulation) are now 2.0 m long (u -1.7..0.3, 7 risers) and `wa_quad_n` is v 38.6-40.5.
+  Keep u -2.0..0.3 at those v free of furniture (run-out 1.2 m on the WA side: u -2.9..-1.7). Move the window 2-top or
+  long table if needed.
+- Nothing else changes; re-run the walk test after circulation r3.
+
 ## Geometry source
 - Official WP plan (`plans/img/West_Addition_Packet-000..002.png`, fit RMS 0.26 m on the 4 bump corners) + packet text:
   ground floor in **three tiers** (bottom 25'x80' = the glass bump, middle 17'x95', top 23'x65' = the Quad's west strip,

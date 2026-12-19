@@ -3,6 +3,33 @@
 Read `zone-common.md` first. Owned file: `assets/blender/interiors/curry-student-center/zone_quad.py` (create it).
 Notes/questions: `quad-notes.md`. Scratch: `.agent/curry-student-center-quad/`.
 
+## r3 delta (2026-12-18, read first; overrides the sections below where they disagree)
+Context: stacking.md. The pit floor is **L1 0.15**; the upper floor is **L2 1.75**, so the pit is 1.6 m deep (was 1.05).
+
+**KEEP**
+- All furniture positions and counts: pit tables, upper tables, sofas, booth, stripes.
+- The stair run-out rule.
+- The rail counter design, the S counter and the curved balustrade design.
+- Handedness decision: plan.json.
+
+**REBUILD**
+1. Pit walls N/E/S from 0.15 to the ceiling 4.8. Wainscot and TVs move up with the pit floor (TV bottom 1.95).
+2. **Pit east-wall door is OPEN** (`edge('pit_wall_e').door_open`): an open double door/portal at `door_v` into the food
+   court, which is at the same level (L1). No COL across it; keep v 10.5-12.0 clear on both sides.
+3. **Bleachers: 4 tiers × 0.40** (u 12.5-16.3, ~0.95 m deep each), per-tier WALK_ (0.55, 0.95, 1.35, 1.75). The red
+   cushions sit on tiers 1-3. This matches the photo (5-6 tall rows) better than 7 × 0.15. `pit_stair` (circulation)
+   cuts through them.
+4. Kiosk block top at L2 1.75 (WALK_ tiles around the elevator). The console stands on the pit floor 0.15. Guards on the
+   pit faces stay.
+5. Upper-floor furniture z: everything on `quad`, `lounge_n` and `lobby_s` stands on 1.75. Window 2-tops and sofas near
+   the new L1 pockets (S vestibule u 23.9-28.83 × v 0.3-4.6, SW landing u 0.3-1.6, entry hall, `lounge_stair` head) follow
+   the run-out rule. Keep ≥ 0.6 m between furniture and any L2 slab edge (rails).
+6. Curved balustrade: base on L1 (hall side), top 1.75 + 1.1 = 2.85. The bench stays on the lounge (L2) side.
+7. Pit rail counter + S counter top at 1.75 + 0.35 (stools on L2).
+
+**Acceptance additions:** walk tests pit ↔ upper by bleachers, pit_stair and curved stair; pit ↔ food court through the
+open door.
+
 ## Geometry source
 Official QP plan (`plans/img/Indoor_Quad_Packet-000.png` existing set-up, `-001` lecture, `-002` expo), traced into
 plan.json by the lead (fit RMS 0.45 m). Packet text: pit ~40'x78', pit 90 existing seats, 25 fair tables in the pit and

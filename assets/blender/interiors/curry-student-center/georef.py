@@ -6,7 +6,9 @@ World (game) coords: x east, z south, y up.  W(u, v) = O + u*TU + v*NV  (rotatio
 
 Zone scripts get this module as `G` in build(bk, G, M) and should only use:
   G.PLAN                       parsed research/interiors/curry-student-center/plan.json
-  G.Y(name)                    level height (plan.json levels), e.g. G.Y('upper')
+  G.Y(name)                    level height (plan.json levels), e.g. G.Y('L2'). r3 stacking (stacking.md): L1 = 0.15 (street,
+                               pit, food court, afterHOURS), L2 = 1.75 (Quad upper floor, Ell link; 'upper' is an alias),
+                               f2/f3/f4 = 5.2/9.0/12.8 (visible only). Rooms carry floor=<level key>; stairs carry risers.
   G.W(u, v) -> (x, z)          plan -> world;  G.UV(x, z) -> (u, v)  world -> plan
   G.ubox(name, mat, u0, u1, y0, y1, v0, v1)      box aligned with the building grid
   G.uprism(name, mat, poly_uv, y0, y1)           vertical prism from a plan polygon (VISIBLE ONLY: never for COL_/WALK_, the runtime uses its world AABB)
@@ -50,6 +52,12 @@ def door(did):
 
 def stair(sid):
     return next(s for s in PLAN['stairs'] if s['id'] == sid)
+
+def riser(sid):
+    """(risers, rise, going) of a stairs[] entry: rise = (Y(y1) - Y(y0)) / risers, going = run length / risers."""
+    s = stair(sid); u0, u1, v0, v1 = s['rect']; n = s['risers']
+    run = (u1 - u0) if s['rise_dir'][1] == 0 else (v1 - v0)
+    return n, (Y(s['y1']) - Y(s['y0'])) / n, run / n
 
 def edge(eid):
     return next(e for e in PLAN['edges'] if e['id'] == eid)

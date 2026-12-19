@@ -3,6 +3,26 @@
 Read `zone-common.md` first. Owned file: `assets/blender/interiors/curry-student-center/zone_circulation.py` (create it).
 Notes/questions: `circulation-notes.md`. Scratch: `.agent/curry-student-center-circulation/`.
 
+## r3 delta (2026-12-18, read first; overrides the sections below where they disagree)
+Context: stacking.md. L1 0.15 ↔ L2 1.75 = 1.6 m. `G.riser(sid)` gives (risers, rise, going) for every stair.
+
+**KEEP**
+- The design language per stair type (pit stair dark treads + glass, curved fan, entry tile steps + middle rail, carpet
+  steps, the WA glass stair), the helper scheme and the walk-test tool.
+
+**REBUILD**
+1. `pit_stair`, `curved_stair`, `entry_stair` (now v 45.8-48.6), `sw_steps`, `s_steps`: 10 × 0.16 each, L1 → L2.
+   `court_steps`: 7 × 0.164 (u 8.6-10.6), 0.6 → 1.75. `wa_quad_s/_n`: 7 × 0.164 over u -1.7..0.3 (`wa_quad_n` v 38.6-40.5).
+2. **New `lounge_stair`** [26.7, 29.5, 41.0, 43.4], rising -u, L1 (corridor_e) → L2 (north lounge). Use the tile + steel
+   style, rails both sides, a 1.07 glass guard along its open long side.
+3. **New `link_steps`** [7.4, 9.8, 102.0, 103.5], rising +v, L2 1.75 → Ell foyer 2.575 (5 × 0.165). It sits inside the
+   Ell link corridor (elllink builds the walls); wall rails both sides.
+4. **Elevator `elev_atrium`**: glazed shaft from L1 0.15 to f2 5.2 (atrium continues above). Doors: L1 on the +u face (pit
+   side), L2 on the -u face (kiosk top). Cab parked at L2. The shaft COL runs from 0.15 to 5.2.
+5. Stair sides that open onto a drop > 0.5 m get glass guards + COL_.
+
+**Acceptance additions:** the walk test covers all 12 stairs both ways at 4.2 and 9 m/s, plus the side pushes.
+
 ## Geometry source
 `plan.json stairs[]` (rect, `rise_dir`, `y0`/`y1` level names, `src`, `conf`) and `elevators[]`. Official QP plan for
 `pit_stair` (straight, 8 tread lines), `curved_stair` (arc at the pit's NW corner), `entry_stair` (QP: 6.2 m wide, 3 lanes,

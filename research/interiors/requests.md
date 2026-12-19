@@ -134,3 +134,25 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
     (visible from the lane-B atrium as a floating slab over the main door), and nothing covers the door outside. Request:
     offset -1.0 (outward). Same check for the door head just above it (`..., 0.2, 'aluminum', 0.12)` = 0.02..0.22 m inside).
     The interior hides it in a vestibule soffit meanwhile. ISEC lead, 2026-12-19.
+
+20. (curry-student-center + blackman-auditorium + ell-hall exteriors, lane A) **Openings for the Curry → Ell Hall indoor link.**
+    The user says Curry's upper floor has an indoor route to Ell Hall. Lane B r3 models it as a corridor through Blackman's west
+    wing (stacking.md §6, research/interiors/curry-student-center/stacking.md). Curry plan frame: clear u 7.4-9.8 from Curry's north
+    party wall (v 57.4) to Ell's south face (v 105.45). Blackman's frame is Curry's shifted: Blackman u = Curry u - 2.3,
+    Blackman v = 105.45 - Curry v. Please:
+    (a) `curry-student-center.js`: hide the render and cut the collider of the north party wall for u 7.4-9.8 (world
+        (106.81, 59.42) -> (108.92, 58.29)), y 1.75-4.6;
+    (b) `blackman-auditorium.js`: collider gaps where the corridor crosses the south edge (Blackman u 5.1-7.5 at v 48) and the north
+        edge (Blackman u 5.1-7.5 at v 0), y 0-7.8 (render may stay: the interior corridor has its own walls);
+    (c) `ell-hall.js` exterior: a collider gap in the south face at Ell plan u 8.5-10.9 (world (84.10, 17.06) -> (86.22, 15.93), = the Blackman north-edge gap),
+        y 2.575-5.4.
+    Curry lead, 2026-12-18.
+
+19. (exp, lane A `src/world/b/columbus/exp.js`) **EXP doors are at the wrong places vs the official plan.** The BPDA PNF
+    (May 2019, Appendix A Level 1, bostonplans.org getattachment 1463f4bf-…) puts the entrances at: main = in the blue-glass
+    notch on Columbus (glass centre ≈ world (133.6, 330.4), door faces SSE); east = in the EN notch (glass ≈ (159.2, 287.4),
+    faces ESE toward ISEC); west = on the W face (glass ≈ (105.5, 329.3), faces WSW). The exterior's door groups sit at
+    [155.5, 318.5] (this is inside the continuous robotics high-bay glazing; the real feature there is the robotics bifold
+    door, world (150.9, 321.0)-(155.1, 317.7)), [141.5, 271.5] (≈ the F2 bridge door, not a ground entrance) and
+    [108.5, 280.5]. Request: move the door frames/canopies to the three positions above and remove the door group from the
+    robotics glazing. The interior already uses the official positions (`src/world/interiors/exp.js` doors). EXP lead, 2026-12-19.

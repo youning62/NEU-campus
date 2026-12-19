@@ -3,6 +3,27 @@
 Read `zone-common.md` first. Owned file: `assets/blender/interiors/curry-student-center/zone_foodcourt.py` (create it).
 Notes/questions: `foodcourt-notes.md`. Scratch: `.agent/curry-student-center-foodcourt/`.
 
+## r3 delta (2026-12-18, read first; overrides the sections below where they disagree)
+Context: stacking.md. The whole east wing is on **L1 0.15** (street level, the user's "1st floor": eateries + dining +
+afterHOURS). It was at 1.05.
+
+**KEEP**
+- Stall layout and v, the u 35.2 fronts, kitchens, seating, the Market, the Starbucks room and afterHOURS stage, signs,
+  the build-time workarounds.
+
+**REBUILD**
+1. Drop everything to L1: use `G.Y(room(...)['floor'])`. Each room carries its floor key.
+2. The **pit east-wall door is open** (quad): the passage v 10.5-12.0 behind the Choolaah kitchen must stay a clear
+   walkway from the pit door (u ≈ 29.3, v 11.44) to the seating area (≥ 1.4 m wide, no counter or COL).
+3. **Corridor_e is L1.** The north lounge (L2) reaches it by the new `lounge_stair` [26.7, 29.5, 41.0, 43.4] (circulation
+   builds it). Keep u 26.7-30.7 × v 40.9-43.5 free (stair + 1.2 m run-out). Move the "Food Court · afterHOURS" hanging sign
+   to hang over the stair foot at u ~30.5, readable from the lounge. Raise its bottom to ≥ 3.0 above L1 so the head clears
+   it.
+4. Starbucks/afterHOURS: the S vestibule (L1) door in the W partition (v 1.8-3.6) is now the room's street entrance; keep
+   1.2 m clear inside it.
+5. Signs and fascias: heights relative to L1. Ceiling at 4.8 (fascias may run to 4.4).
+6. Optional from r1: the Starbucks wood coffer island.
+
 ## Geometry source (read this: part of it is a lead decision)
 - The official venue drawings stop at the pit's east wall (u ~29.1): solid wall with the 3 pit TVs, a door at its south
   end (`edge('pit_wall_e').door_v` ≈ 11.4) and a corridor to the east wing at its north end (`room('corridor_e')`, two

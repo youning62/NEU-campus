@@ -3,6 +3,23 @@
 Read `zone-common.md` first. Owned file: `assets/blender/interiors/curry-student-center/zone_atrium.py` (create it).
 Notes/questions: `atrium-notes.md`. Scratch: `.agent/curry-student-center-atrium/`.
 
+## r3 delta (2026-12-18, read first; overrides the sections below where they disagree)
+Context: stacking.md. Balcony levels move: **f2 5.2, f3 9.0, f4 12.8** (were 4.6/8.6/12.5); skylight stays at 16.6. The
+L1/L2 ceiling is at **4.8**.
+
+**KEEP**
+- All design: rings, fascias, glass balustrades, back walls with glazed rooms, Ballroom east wall, red soffit bands,
+  white columns with red rings, skylight + trusses, the elevator tower above f2, the sculpture.
+
+**REBUILD**
+- Re-derive every height from `G.Y()`. The f2 fascia runs from 4.7 (caps the 4.8 ceiling edge) to 5.2+.
+- White columns start at the pit floor L1 0.15 inside the pit poly and at L2 1.75 outside it. COL_ from the base for 3.0 m.
+- Elevator tower glazing now starts at f2 5.2 (circulation owns 0.15 → 5.2).
+- Name the rooms behind the balconies after stacking.md. f2: Ballroom (E), 2nd Floor Suites 228A/B (W, two glazed rooms
+  with a retractable partition). f3: McLeod Suites 318/320/322 (W), CSC 333 / 348 (S). f4: 434 CSI desk (S), 4th Floor
+  Suites (W). Use 0.25 m door-plate signs (`sign_text` on `sign_bg`) next to the glass doors. The rooms stay non-walkable.
+- Optional from r2: the steel balustrade posts.
+
 ## Geometry source
 - Void footprint: `room('atrium').rect` (u 11.6..29.1, v 10.7..39.0) = the QP pit opening incl. bleachers and rail.
 - Heights: exterior/BPDA central high box u 9.5..37.8, v 5.8..54.7 (roof 21.0, main roof 16.7). Levels in plan.json

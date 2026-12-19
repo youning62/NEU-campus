@@ -62,32 +62,35 @@ def R(k, x0, x1, y0, y1):
 def rnd(r): return [round(t, 2) for t in r]
 
 # ------------------------------------------------------------------ levels (m, world y)
-LEVELS = {
+LEVELS = {   # r3 stacking (research/interiors/curry-student-center/stacking.md)
     'grade': (0.0, 'game ground', 'verified'),
-    'sill': (0.15, 'exterior door thresholds (canopy, SW, S, West Addition)', 'exterior'),
-    'court': (0.6, 'exterior NW court landing L1', 'exterior'),
-    'upper': (1.05, 'QP: Quad upper level = entrance level; canopy entry (sill) -> 6-tread wide stair up; pit stair 7-8 risers down. '
-                    'Engine floor >= 0 forces pit 0.0, so upper = 7 x 0.15', 'plan'),
-    'pit': (0.0, 'QP: pit floor (straight stair 8 treads, bleachers); engine walkable cannot go below 0', 'plan'),
-    'wa_low': (0.15, 'WP bottom tier = exterior glass sill', 'plan'),
+    'sill': (0.15, 'exterior door thresholds (canopy, SW, S, West Addition) = L1', 'exterior'),
+    'L1': (0.15, 'user 1st floor = NEU Ground floor (afterHOURS, Crossroads "Ground Floor"; food court at pit level via the QP pit-wall door)', 'plan'),
+    'pit': (0.15, 'Indoor Quad pit floor = L1 (food-court level)', 'plan'),
+    'court': (0.6, 'exterior NW court landing', 'exterior'),
+    'wa_low': (0.15, 'WP bottom tier = exterior glass sill = L1', 'plan'),
     'wa_mid': (0.6, 'WP middle tier, 3 risers above the bottom tier', 'plan'),
-    'ceiling': (4.2, 'flat ceilings outside the atrium (exterior 2nd-floor windows 5.0-7.4 -> floor 2 ~4.6)', 'exterior'),
+    'L2': (1.75, 'user 2nd floor = NEU "first floor" Indoor Quad upper floor; = Ell Hall level 2 (1.75) for the Ell link; '
+                 'QP pit stair/curved stair ~8-10 treads, bleachers 5-6 rows (photo)', 'plan'),
+    'upper': (1.75, 'alias of L2 (r1/r2 name)', 'plan'),
+    'ell_foyer': (2.575, 'Ell Hall foyer / corridor level (ell-hall plan.json)', 'verified'),
     'floor1': (4.3, 'WA mezzanine = exterior slab band top 4.3', 'exterior'),
+    'ceiling': (4.8, 'flat ceilings over L1/L2 outside the atrium (Floor 2 slab 4.8-5.2)', 'provisional'),
     'wa_ceiling': (7.0, 'exterior WA upper glass top 6.8, deck 7.4', 'exterior'),
-    'f2': (4.6, 'atrium balcony level 2 (Ballroom floor)', 'provisional'),
-    'f3': (8.6, 'atrium balcony level 3 (exterior window strips 9.0-15.6, spandrel 12.3)', 'provisional'),
-    'f4': (12.5, 'atrium balcony level 4', 'provisional'),
+    'f2': (5.2, 'NEU Floor 2 (Ballroom, 2nd Floor Suites 228): exterior 2nd-floor windows 5.0-7.4', 'provisional'),
+    'f3': (9.0, 'NEU Floor 3 (McLeod 318-322, 333, 348): bottom of the exterior 2-storey strips 9.0-15.6', 'provisional'),
+    'f4': (12.8, 'NEU Floor 4 (434 CSC, 4th Floor Suites): behind the strip spandrel ~12.3', 'provisional'),
     'skylight': (16.6, 'atrium skylight under the central high roof (main roof 16.7, high box 21.0)', 'provisional'),
 }
 
 def build():
     plan = json.loads((HERE / 'plan.json').read_text())
     out = {
-        '_doc': ('Curry Student Center interior plan r2, PLAN coordinates (u ENE along the south facade from the SW corner, v NNW), metres. '
+        '_doc': ('Curry Student Center interior plan r3 (two walkable floors L1 0.15 / L2 1.75 + Ell link, see stacking.md), PLAN coordinates (u ENE along the south facade from the SW corner, v NNW), metres. '
                  'Traced from the official event-venue packets (see research/interiors/curry-student-center/trace.py, brief.md section 2); '
                  'regenerate with python3 -I research/interiors/curry-student-center/trace.py. Rects are [u0, u1, v0, v1]. '
                  'conf: plan (traced from QP/WP) | exterior | osm | photo | inferred (lead decision, no direct source) | provisional.'),
-        'version': 2,
+        'version': 3,
         'fit': {k: {'params_a_b_tx_ty': [round(p, 6) for p in PARAMS[k]], 'px_per_m': round(1 / math.hypot(*PARAMS[k][:2]), 2),
                     'rot_deg': round(math.degrees(math.atan2(PARAMS[k][1], PARAMS[k][0])), 2),
                     'residuals_m': [round(r, 2) for r in RES[k]],
@@ -109,36 +112,36 @@ def build():
     pit = R('QP', 413, 988, 178, 436)
     pit_floor = [P('QP', 413, 178), P('QP', 988, 178), P('QP', 988, 391), P('QP', 810, 391), P('QP', 810, 436), P('QP', 413, 436)]
     rooms = [
-        dict(id='pit', name='Indoor Quad pit (lower floor)', rect=pit, poly=pit_floor, floor='pit',
+        dict(id='pit', name='Indoor Quad pit (lower floor)', rect=pit, poly=pit_floor, floor='L1',
              src='QP pit walls x413/988, y178; pit edge where the bleachers start y436 (dotted); 25 fair tables', conf='plan'),
         dict(id='bleachers', name='Pit bleachers (wooden tiered seating)', rect=R('QP', 413, 810, 436, 509), floor='pit', top='upper',
              rise_dir=[-1, 0], src='QP dotted tier lines y436..509 between the pit floor and the upper-level rail; photos neu_m041v018x, curry-sabo (wood, ~5-6 tiers)', conf='plan'),
-        dict(id='kiosk', name='TV kiosk block (2-screen console facing the pit)', rect=R('QP', 810, 988, 391, 481), floor='upper',
+        dict(id='kiosk', name='TV kiosk block (2-screen console facing the pit)', rect=R('QP', 810, 988, 391, 481), floor='L2',
              src='QP solid edge y391 + dotted inner rectangles; photo neu_m041v018x (wood console, 2 screens, at the foot of the bleachers)', conf='plan'),
         dict(id='atrium', name='Atrium void over the pit (skylit, balconies on floors 2-4)', rect=R('QP', 413, 988, 178, 525), floor='pit',
              top='skylight', src='packet text "high ceiling with natural light"; photos curry-sabo + neu_m041v018x; BPDA central high box u 9.5-37.8', conf='plan'),
-        dict(id='quad', name='Indoor Quad upper level (west strip = West Addition top tier)', rect=[0.3, 12.6, 0.3, 40.7], floor='upper',
+        dict(id='quad', name='Indoor Quad upper level (west strip = West Addition top tier)', rect=[0.3, 12.6, 0.3, 40.7], floor='L2',
              src='QP area between the old west wall (y757) and the pit-edge rail (y525); 21 four-tops + 10 window tables', conf='plan'),
-        dict(id='lounge_n', name='North lounge (red couches) above the canopy entry', rect=[7.3, 26.6, 39.3, 57.1], floor='upper',
+        dict(id='lounge_n', name='North lounge (red couches) above the canopy entry', rect=[7.3, 26.6, 39.3, 57.1], floor='L2',
              src='QP x45..413, y227..610 (red sofas, dark seats); curved balustrade toward the entry hall', conf='plan'),
-        dict(id='corridor_e', name='Corridor to the east wing (2 double doors at its end)', rect=rnd(R('QP', 255, 378, 48, 227)), floor='upper',
+        dict(id='corridor_e', name='Corridor to the east wing (2 double doors at its end)', rect=rnd(R('QP', 255, 378, 48, 227)), floor='L1',
              src='QP top-left protrusion with 2 double doors at y48', conf='plan'),
-        dict(id='lobby_s', name='South strip (between the pit and the south facade)', rect=[0.3, 29.3, 0.3, 10.5], floor='upper',
+        dict(id='lobby_s', name='South strip (between the pit and the south facade)', rect=[0.3, 29.3, 0.3, 10.5], floor='L2',
              src='QP x988..1207, y190..757 (red couches, booth); QP glazed line at v~4.6 vs exterior facade v 0 (exterior kept)', conf='plan'),
-        dict(id='entry_hall', name='Canopy entry hall (at the door sill)', rect=[2.6, 9.6, 48.6, 56.9], floor='sill',
+        dict(id='entry_hall', name='Canopy entry hall (L1, at the door sill)', rect=[2.6, 9.6, 48.6, 56.9], floor='L1',
              src='QP recess x75..178, y610..730 behind the canopy door + wide stair; shifted/clipped to the exterior (court u 0-7, v 41-46 is outside)', conf='plan'),
-        dict(id='foodcourt', name='Food court (counters face east, kitchens back onto the pit wall)', rect=[29.6, 50.1, 10.5, 46.2], floor='upper',
+        dict(id='foodcourt', name='Food court (counters face east, kitchens back onto the pit wall)', rect=[29.6, 50.1, 10.5, 46.2], floor='L1',
              front_u=35.2, facing=[1, 0], kitchen_u=[29.6, 35.2],
              src='INFERRED: QP shows a solid pit east wall (u 29.3) with TVs, a door at its S end and a corridor to the E wing at its N end; '
                  'counters/kitchens are outside the venue drawings. OSM vendor v-order kept; OSM u (18-23) falls inside the pit and is rejected. '
                  'Photos 011 (corridor along counters), 015 (seating, big windows = east facade)', conf='inferred'),
-        dict(id='starbucks_afterhours', name='Starbucks + afterHOURS (one room)', rect=[29.6, 50.1, 0.3, 10.5], floor='upper', poi=[38.1, 7.1],
+        dict(id='starbucks_afterhours', name='Starbucks + afterHOURS (one room)', rect=[29.6, 50.1, 0.3, 10.5], floor='L1', poi=[38.1, 7.1],
              src='OSM POI Starbucks; Afterhours packet: "Afterhours shares the room with Starbucks", ground floor, 276 clear floor; photo afterHOURS.jpg (curved wood counter, ramp)', conf='osm'),
-        dict(id='market', name='the Market', rect=[36.5, 44.0, 46.4, 52.5], floor='upper', poi=[18.1, 48.4],
+        dict(id='market', name='the Market', rect=[36.5, 44.0, 46.4, 52.5], floor='L1', poi=[18.1, 48.4],
              src='OSM POI (v 48.4); placed east of the corridor, toward the Crossroads exit', conf='inferred'),
-        dict(id='crossroads', name='Campus Crossroads corridor (to Ell Hall / bookstore)', rect=[30.5, 36.5, 46.4, 57.4], floor='upper',
+        dict(id='crossroads', name='Campus Crossroads corridor (to Ell Hall / bookstore)', rect=[30.5, 36.5, 46.4, 57.4], floor='L1',
              src='OSM indoor footway (34.3,52.8)->(34.2,59.1); venue text', conf='osm'),
-        dict(id='boh', name='Back of house (closed)', rect=[44.0, 50.1, 46.4, 57.1], floor='upper', src='remaining NE block', conf='inferred'),
+        dict(id='boh', name='Back of house (closed)', rect=[44.0, 50.1, 46.4, 57.1], floor='L1', src='remaining NE block', conf='inferred'),
         dict(id='wa_low', name='West Addition bottom tier (glass bump)', rect=[-11.2, -3.6, 16.9, 40.7], floor='wa_low',
              src='WP bump x560..1445, tier edge double line y1330..1355 -> u -3.3..-3.9; 25\'x80\' (packet)', conf='plan'),
         dict(id='wa_mid', name='West Addition middle tier', poly=[[-4.1, 10.9], [0.3, 10.9], [0.3, 40.7], [-3.6, 40.7], [-3.6, 16.9], [-4.1, 16.9]],
@@ -146,6 +149,11 @@ def build():
                  '(WP puts the tier edge at u 2.9-4.7: 2.7 m QP/WP disagreement, QP wins)', conf='plan'),
         dict(id='wa_mezz', name='West Addition mezzanine (loft)', poly=[[-11.2, 16.9], [-3.0, 16.9], [-3.0, 38.4], [-0.3, 38.4], [-0.3, 40.7], [-11.2, 40.7]],
              floor='floor1', src='WM 65\'x40\' loft; slab = exterior slab band 3.6-4.3 (all bump faces); open edge u -3.0 with glass balustrade (photo West_Addition_Curry.png)', conf='plan'),
+        dict(id='s_vestibule', name='South vestibule (L1): S door -> Starbucks/afterHOURS door + s_steps up', rects=[[23.9, 28.83, 0.3, 1.6], [26.9, 28.83, 1.6, 4.6]],
+             floor='L1', src='stacking.md section 4 (S door at sill; afterHOURS on the ground floor)', conf='inferred'),
+        dict(id='ell_link', name='Curry -> Ell Hall indoor link (Blackman west wing, Gallery hallway)', rect=[7.4, 9.8, 57.4, 105.45], floor='L2',
+             top_landing=[7.4, 9.8, 103.5, 105.45], ceiling=4.6, wall_t=0.2,
+             src='stacking.md section 6: Ell plan.json corridor_w + Blackman packet (Gallery hallway west of the auditorium); Blackman frame = Curry frame shifted (u-2.3, 105.45-v)', conf='inferred'),
     ]
     out['rooms'] = rooms
 
@@ -154,7 +162,7 @@ def build():
         dict(id='pit_wall_n', a=P('QP', 413, 178), b=P('QP', 413, 331), kind='wall', h_from='pit', h_to='ceiling', src='QP', conf='plan'),
         dict(id='pit_wall_e', a=P('QP', 413, 178), b=P('QP', 988, 178), kind='wall', h_from='pit', h_to='ceiling',
              note='east wall of the pit, 3 TVs, door at its south end (tv_v, door_v)', tv_v=[round(T['QP'](x, 178)[1], 2) for x in (530, 645, 762)],
-             door_v=round(T['QP'](969, 178)[1], 2), src='QP (TV rectangles on the wall; packet: 3 TVs, wall plates below them)', conf='plan'),
+             door_v=round(T['QP'](969, 178)[1], 2), door_open=True, door_note='r3: OPEN double door, pit (L1) <-> food court (L1), same level', src='QP (TV rectangles on the wall; packet: 3 TVs, wall plates below them)', conf='plan'),
         dict(id='pit_wall_s', a=P('QP', 988, 178), b=P('QP', 988, 481), kind='wall', counter_u=round(P('QP', 988, 330)[0], 2), h_from='pit', h_to='ceiling', src='QP', conf='plan'),
         dict(id='pit_rail', a=P('QP', 385, 517), b=P('QP', 988, 517), kind='rail_counter', gap_v=rnd([T['QP'](647, 0)[1], T['QP'](600, 0)[1]]),
              note='upper-level edge: counter rail with bar stools facing the pit, opening at the straight stair', src='QP double line y509..525 + stools', conf='plan'),
@@ -170,24 +178,28 @@ def build():
 
     # ---------------------------------------------------------------- stairs
     out['stairs'] = [
-        dict(id='pit_stair', rect=R('QP', 600, 647, 436, 509), rise_dir=[-1, 0], y0='pit', y1='upper', treads=7,
+        dict(id='pit_stair', rect=R('QP', 600, 647, 436, 509), rise_dir=[-1, 0], y0='L1', y1='L2', risers=10,
              src='QP straight stair, 8 tread lines', conf='plan'),
-        dict(id='curved_stair', rect=R('QP', 388, 493, 331, 394), rise_dir=[0, 1], y0='pit', y1='upper', curved=True,
+        dict(id='curved_stair', rect=R('QP', 388, 493, 331, 394), rise_dir=[0, 1], y0='L1', y1='L2', risers=10, curved=True,
              src='QP curved stair at the pit NW corner (~10 treads, drawn as an arc)', conf='plan'),
-        dict(id='entry_stair', rect=[7.3, 9.6, 46.3, 48.6], rise_dir=[0, -1], y0='sill', y1='upper', width_plan=6.2,
+        dict(id='entry_stair', rect=[7.3, 9.6, 45.8, 48.6], rise_dir=[0, -1], y0='L1', y1='L2', risers=10, width_plan=6.2,
              src='QP wide stair (3 lanes, 2 handrails) x178..225, y603..727 between the canopy entry and the Quad strip; narrowed and moved '
                  'into u >= 7.3 because the exterior keeps u 0-7, v 41-46 as an open court', conf='plan'),
-        dict(id='sw_steps', rect=[1.6, 4.4, 4.5, 7.5], rise_dir=[1, 0], y0='sill', y1='upper', src='exterior SW door at sill (landing u 0.3-1.6 at sill, in-point there); QP draws no stair here', conf='inferred'),
-        dict(id='s_steps', rect=[23.9, 26.9, 1.6, 4.6], rise_dir=[0, 1], y0='sill', y1='upper', src='exterior S door at sill', conf='inferred'),
-        dict(id='court_steps', rect=[8.6, 9.65, 41.4, 44.4], rise_dir=[1, 0], y0='court', y1='upper', src='exterior NW court landing 0.6', conf='inferred'),
-        dict(id='wa_tier_steps', rect=[-3.9, -3.3, 16.9, 40.7], rise_dir=[1, 0], y0='wa_low', y1='wa_mid', src='WP tier edge double line', conf='plan'),
-        dict(id='wa_quad_s', rect=[-0.9, 0.3, 11.2, 13.2], rise_dir=[1, 0], y0='wa_mid', y1='upper', src='walk-through WA middle tier -> Quad strip (S end)', conf='inferred'),
-        dict(id='wa_quad_n', rect=[-0.9, 0.3, 38.2, 40.5], rise_dir=[1, 0], y0='wa_mid', y1='upper', src='WP dash-dot accessible route at the N end', conf='plan'),
-        dict(id='wa_stair', rect=[-2.6, -1.0, 29.0, 38.4], rise_dir=[0, 1], y0='wa_mid', y1='floor1',
+        dict(id='sw_steps', rect=[1.6, 4.4, 4.5, 7.5], rise_dir=[1, 0], y0='L1', y1='L2', risers=10, src='exterior SW door at sill (landing u 0.3-1.6 at sill, in-point there); QP draws no stair here', conf='inferred'),
+        dict(id='s_steps', rect=[23.9, 26.9, 1.6, 4.6], rise_dir=[0, 1], y0='L1', y1='L2', risers=10, src='exterior S door at sill', conf='inferred'),
+        dict(id='court_steps', rect=[8.6, 10.6, 41.4, 44.4], rise_dir=[1, 0], y0='court', y1='L2', risers=7, src='exterior NW court landing 0.6', conf='inferred'),
+        dict(id='wa_tier_steps', rect=[-3.9, -3.3, 16.9, 40.7], rise_dir=[1, 0], y0='wa_low', y1='wa_mid', risers=3, src='WP tier edge double line', conf='plan'),
+        dict(id='wa_quad_s', rect=[-1.7, 0.3, 11.2, 13.2], rise_dir=[1, 0], y0='wa_mid', y1='L2', risers=7, src='walk-through WA middle tier -> Quad strip (S end)', conf='inferred'),
+        dict(id='wa_quad_n', rect=[-1.7, 0.3, 38.6, 40.5], rise_dir=[1, 0], y0='wa_mid', y1='L2', risers=7, src='WP dash-dot accessible route at the N end', conf='plan'),
+        dict(id='wa_stair', rect=[-2.6, -1.0, 29.0, 38.4], rise_dir=[0, 1], y0='wa_mid', y1='floor1', risers=23,
              src='photo West_Addition_Curry.png (glass stair, green-lit glass treads, to the mezzanine); WM shows the stairs at its N end', conf='photo'),
+        dict(id='lounge_stair', rect=[26.7, 29.5, 41.0, 43.4], rise_dir=[-1, 0], y0='L1', y1='L2', risers=10,
+             src='r3: corridor_e (food court end doors, Crossroads) is at L1; stair from the north lounge (L2) down into it', conf='inferred'),
+        dict(id='link_steps', rect=[7.4, 9.8, 102.0, 103.5], rise_dir=[0, 1], y0='L2', y1='ell_foyer', risers=5,
+             src='r3 Ell link: L2 1.75 -> Ell foyer 2.575 (5 x 0.165, the Ell photo003 riser)', conf='inferred'),
     ]
     out['elevators'] = [
-        dict(id='elev_atrium', rect=R('QP', 860, 957, 418, 478), glass=True,
+        dict(id='elev_atrium', rect=R('QP', 860, 957, 418, 478), glass=True, stops=['L1', 'L2', 'f2', 'f3', 'f4'], doors={'L1': [1, 0], 'L2': [-1, 0]},
              src='QP dotted (glass) box inside the kiosk block; photo neu_m041v018x glass elevator; BPDA penthouse u 12.5-17.4', conf='provisional'),
     ]
     # ---------------------------------------------------------------- furniture anchors (image px -> plan points)
