@@ -1,3 +1,8 @@
+> **LEAD NOTICE (BCDC plans, 2026-12-19):** the official BCDC Level One/Two plans confirm the west straight stair (wide, rising
+> W from the atrium between the back-of-house rooms and the auditorium to the W end of L2; BCDC draws it as two side-by-side
+> runs) -> `stairs.west_straight` and `rooms.west_stair` are UNCHANGED. Its N side now faces `rooms.service` (closed), not a
+> walkable hall. The BCDC helix position is a pre-construction schematic (~10 m E): keep the as-built `stairs.helix`.
+
 # Zone brief: circulation (`zone_circulation.py`, prefix `VC_`)
 
 Read `zone-common.md` first. Owned file: `assets/blender/interiors/isec/zone_circulation.py` (create it). Notes/questions:
@@ -11,7 +16,7 @@ Read `zone-common.md` first. Owned file: `assets/blender/interiors/isec/zone_cir
   sweeping from the NE tip into the circular helix; above that the helix is a constant circle.
 - `G.L['stairs']['west_straight']` + `G.L['rooms']['west_stair']`: wide straight stair, foot at u 18.9 (plan first treads,
   v 3.45 .. 7.6), rising toward -u to L2 5.85 (36 risers × 0.161, treads 0.30 -> top at u ≈ 8.1). Its S side is the
-  board-formed concrete wall (shell owns that wall up to L2); its N side faces the west hall corridor.
+  board-formed concrete wall (shell owns that wall up to L2); its N side faces the closed back-of-house rooms (`rooms.service`, BCDC); the corridor is further N (v < -0.2).
 - Photos: `img/ISEC_Atrium.jpg` (bottom flight sweep, straight stair in the background), `news/062525_MM_Campus_Feature_004.jpg`,
   `120224_AS_campus_feature_008/009.jpg`, `120225_MM_Campus_Feature_006.jpg`, `neu_m0411833j.jpg`, `isec_reflections_004-1.jpg`
   (from above/below: rotation sense, white solid stringers/balustrade "ribbon", frameless glass inner balustrade, slim

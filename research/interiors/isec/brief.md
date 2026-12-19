@@ -2,7 +2,7 @@
 
 Lead: ISEC lead (research, georeference, shared scripts, review). Modelling: 4 zone specialists (spawned by the lane-B coordinator).
 Scope: the **ground-floor public atrium** and everything of the full-height atrium that is seen from it, plus a walkable
-**level 2** reached by the two open stairs (proposal in §6). Status: **r1 zone briefs + shared scripts ready (2026-12-19); specialists not started.**
+**level 2** reached by the two open stairs (proposal in §6). Status: **layout r2 (BCDC west part) 2026-12-19; 4 specialists running; lead reviews.**
 
 ## 1. Sources
 | # | Source | Used for | Status / licence |
@@ -12,6 +12,7 @@ Scope: the **ground-floor public atrium** and everything of the full-height atri
 | S3 | https://eventvenues.sites.northeastern.edu/multi-use-event-spaces/ | "ISEC Atrium & Classrooms" (Room 101, classrooms ~48), "ISEC Auditorium 102" (Floor 1, 275 seats, LED wall) | text facts |
 | S4 | Event-venue photos (eventvenues.sites.northeastern.edu/files/…): `2024/11/ISEC_Atrium.jpg`, `2024/03/neu_4f18wb24c-50891ff869aeaea9.jpg`, `2024/11/ISEC_Classroom.jpg`, `2025/02/ISEC_Classrooms-For-Circle.png`, `2024/11/DSC_3701.jpg` + `2025/02/ISEC_102-For-Circle.png` (auditorium), `2025/01/neu_ms35vb733-highres.jpg`, `2020/09/neu_m044d019c.jpg`, `2025/01/neu_4f22zn696-highres.jpg` | **atrium photos** | © NU, reference only, `research/raw/interiors/isec/img/` |
 | S5 | NEU News (news.northeastern.edu/wp-content/uploads/…) from the articles 2019-02-11 "most beautiful building", 2017-03-16 "ISEC reflections", 2020-12-15, 2021-05-28, 2021-08-09, 2022-04-19, 2024-12-05 "ISEC staircase", 2025-02-25, 2025-06-26, 2025-11-13, 2025-12-02 (39 files) | helix, balconies, oval skylights in the wood ceiling, red Bloom chairs, lab curtain wall | © NU, reference only, `research/raw/interiors/isec/news/` (`urls.txt` = every URL) |
+| S6 | **Official BCDC Briefing Package** (BPDA, Payette 2013, 51 p.; found by the EXP lead; www.bostonplans.org): Fig. 3-11 **Level One Plan** (p.31) + Fig. 3-12 **Level Two Plan** (p.32), 1/32"=1'-0" reduced | **west part** (auditorium, back-of-house corridor + rooms, print room, west stair, loading dock), L2 cross-check | © BPDA/Payette, reference only: `research/raw/interiors/isec/bpda/isec_bcdc.pdf`, renders `bpda/p300-31.png`, `p300-32.png`. Pre-construction schematic: topology only (see §2) |
 | — | Wikimedia Commons API | interior photos | **HTTP 429** (rate-limited) for this session, as for Curry; not needed for the plan |
 | — | isec.northeastern.edu, coe.northeastern.edu, cos.northeastern.edu, exp.northeastern.edu, eventspaces.sites.northeastern.edu, www.payette.com, www.archdaily.com | building pages / architect drawings | **blocked hosts** (proxy 403). Not needed now; Payette/ArchDaily would only add an independent check of the west part (§7) |
 
@@ -44,8 +45,17 @@ Scope: the **ground-floor public atrium** and everything of the full-height atri
 - **Exterior wins** where it disagrees: the interior's drum-side walls follow GL0 - 0.15 m (`layout.perimeter.drum_in0`),
   doors sit on the exterior door frames. Logged in requests.md (#16 east plaza door, #17 recess FYI, #18 recess-door canopy inside the atrium).
 - The plan covers **u 13.9 .. 53.0 only** (the event space). The west part of the drum (u -6.5 .. 16, the west entrance
-  from the ISEC bridge and auditorium ISEC 102) is on no available drawing: modelled as an **inferred** west hall +
-  closed auditorium block (low confidence, §7).
+  from the ISEC bridge and auditorium ISEC 102) is taken from the **BCDC Level One plan (S6)** for topology.
+- **BCDC fit** (`plan.json bcdc`): similarity on the 3 IFACE columns + auditorium NE corner + west stair foot ->
+  31.42 px/m at 300 dpi (its bar says 30.70, -2.3 %), rotation 5.91°, residuals 0.24-1.07 m (RMS 0.70 m). It is a 2013
+  schematic: its helix sits ~10 m E of the as-built helix and its envelope is 2-3 m larger to the S/W than the exterior,
+  so it is NOT used for metric geometry east of u 16 (the event-plan fit, RMS 0.10 m, stands). West part adopted:
+  auditorium (u 4..22.9, N wall v ≈ 11 like BCDC; the event plan's "class box" is its E end), back-of-house rooms + print
+  room (its glass front = the event plan's west glass) around the west stair, 2.2 m back-of-house corridor along the lab
+  block (BCDC v -1.65..-0.03) from the NW vestibule doorway to a small W-tip lobby with the exterior west door.
+  BCDC L2: the 2013 concept entered the bridge at L2; the built bridge (2019, lane A) ramps to the grade west door ->
+  ground door kept. L2 drum side = offices + corridor on the atrium side, west stair arrives at the W end of L2: consistent
+  with §6. BCDC's 4 m lab-side L2 study balcony is not adopted (photos show the lab curtain wall on IFACE).
 
 ## 3. Levels (georef.LEVELS)
 grade 0.0 · **floor 0.05** (terrazzo, all ground rooms) · sill 0.15 (bridge landing outside the west door) · soffit_lab 4.6
@@ -78,8 +88,9 @@ up one stair and down the other and look over the atrium; **L3..L6 visual only**
 invisible COL_ stop at the L2 landing). Extending to more levels later = the same plate/rail functions with more WALK_.
 
 ## 7. Open issues
-- West part (u < 16): no drawing. Inferred: corridor north of the west stair (v -2.4..3.4) + lobby in the drum's W tip
-  (west door), auditorium ISEC 102 as a closed block. A Payette/ArchDaily plan (blocked hosts) would settle it.
+- West part (u < 16): BCDC schematic (S6), medium-low confidence: the as-built W-tip lobby (a grade west door exists since
+  the 2019 bridge) is not on any drawing; the auditorium's W wall at u 4 is chosen to leave room for it. A site photo of
+  the west entrance (user offer) would settle it.
 - The void edge (balcony line) is inferred from photos + the exterior's 4 m wood-soffit depth (`layout.void.edge_default`).
 - Helix handedness and the L2 landing direction: circulation decides from the photos and documents it.
 - Plan glass 1-2.3 m outside the exterior's GL0 (exterior wins; #17 FYI).
@@ -94,6 +105,7 @@ Lead starter `zone_shell.py` (slab, WALK_, drum glass + frontage colliders) prov
 | date | zone | item | verdict |
 |---|---|---|---|
 | 2026-12-19 | lead | plan fit RMS 0.10 m, layout overlay, starter shell in the game (`.agent/isec-lead/s_in_east.png`) | starter |
+| 2026-12-19 | lead | BCDC L1/L2 (S6): west part re-based (west_hall = corridor + W lobby, aud_102 merged with class_box, new service + print_room); LEAD NOTICE in shell/atrium/circulation notes + briefs | layout r2 |
 
 ## 10. Next step
 Coordinator spawns the 4 specialists (shell first or all in parallel: zones own disjoint files). Lead reviews each

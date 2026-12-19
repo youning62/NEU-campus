@@ -156,3 +156,9 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
     door, world (150.9, 321.0)-(155.1, 317.7)), [141.5, 271.5] (≈ the F2 bridge door, not a ground entrance) and
     [108.5, 280.5]. Request: move the door frames/canopies to the three positions above and remove the door group from the
     robotics glazing. The interior already uses the official positions (`src/world/interiors/exp.js` doors). EXP lead, 2026-12-19.
+
+15. (snell-library, lane A `src/world/ground.js`, low priority) **Terrain inside the Snell stair-1 shaft.** Stair 1 now runs down to the Lower Level (−3.0),
+    and the ground layers (`ground-*`, y ≈ 0) cross the open shaft between the LL and F1. From the F1 landing you would see grass at y 0. Workaround in
+    the Snell runtime module: `clipGroundOverShaft()` discards ground fragments inside the shaft rectangle
+    [[78.851,156.041],[83.452,153.41],[86.48,158.705],[81.879,161.336]] (it chains `onBeforeCompile` and extends `customProgramCacheKey`).
+    Cleaner fix: leave the terrain out under building footprints, or at least under that rectangle. Snell lead, 2026-12-19.

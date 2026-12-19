@@ -12,7 +12,7 @@ PALETTE = {
     'floor':        ('#d6d5d8', 0.25, 0.0, None, 1.0, 'polished light terrazzo (ISEC_Atrium #c7c6cf, neu_m041w475j #cacaca)'),
     'floor_band':   ('#6a6b70', 0.3, 0.0, None, 1.0, 'dark grey curved terrazzo bands (ISEC_Atrium lower left #505157)'),
     'wood':         ('#a8784a', 0.7, 0.0, None, 1.0, 'wood slat soffits / atrium ceiling (exterior isecWood 0xa8784a; ISEC_Atrium lab soffit #73592c in shade)'),
-    'concrete':     ('#8a857b', 0.9, 0.0, None, 1.0, 'board-formed concrete wall at the west stair (ISEC_Atrium #7c766d, neu_4f18 #737060, exterior stone #8f8e8a)'),
+    'concrete':     ('#9c968a', 0.9, 0.0, None, 1.0, 'board-formed concrete wall at the west stair (ISEC_Atrium #7c766d, neu_4f18 #737060, exterior stone #8f8e8a; lifted to #9c968a in review: read too dark under the flat game light)'),
     'white':        ('#f2f1ee', 0.45, 0.0, None, 1.0, 'helix stair, balcony fascias + slabs, lab spandrel band (080924 #f7f7f7)'),
     'glass':        ('#bcd3dc', 0.05, 0.0, None, 0.22, 'clear interior glazing, balustrades, drum inner glass'),
     'glass_lab':    ('#3a4954', 0.12, 0.5, None, 1.0, 'lab block curtain wall facing the atrium: dark reflective (ISEC_Atrium #4e595f); OPAQUE on purpose (nothing behind it)'),

@@ -234,6 +234,17 @@ def main(argv):
             'furniture': {k: ([P(b) for b in v] if isinstance(v[0], list) else P(v)) for k, v in FURN_PX.items()},
         },
     }
+    plan['bcdc'] = {
+        'source': 'BPDA/BCDC Briefing Package, ISEC (Payette, 2013), Figures 3-11 Level One Plan (pdf p.31) + 3-12 Level Two Plan (p.32), scale 1/32"=1\'-0" (reduced); raw: research/raw/interiors/isec/bpda/isec_bcdc.pdf (www.bostonplans.org)',
+        'fit_p300': {'px_per_m': 31.421, 'phi_deg': 5.914, 'u0': -17.886, 'v0': -39.802,
+                     'control': 'least squares on 3 IFACE columns + auditorium NE corner + west stair foot (event-plan uv); residuals 0.87/0.24/0.62/1.07/0.40 m (rms 0.70 m); scale bar says 30.70 px/m (-2.3 %)'},
+        'use': 'TOPOLOGY ONLY for the west part (u < 16): it is a pre-construction schematic. East of u 16 the as-built event plan wins (BCDC helix is ~10 m E of the as-built one, its envelope is 2-3 m larger to the S/W than the exterior)',
+        'findings': ['L1 west: auditorium (tiered, stage W, AV E) fills the drum W of the atrium; back-of-house rooms + the wide west stair between it and the lab block; loading dock + staging in the NW (outside the atrium); the event plan NW vestibule doors open onto the BCDC back-of-house corridor',
+                     'L1 print room with a glass front on the atrium = the event plan west wall glass (u 16.2..16.9, v 1.05..3.42)',
+                     'L2 (2013 concept): bridge entry at L2 on the W between lab block and drum; the as-built bridge (2019, lane A) ramps to a GRADE west door instead -> ground west door kept, no L2 bridge door',
+                     'L2: west stair (two runs, "DN") arrives at the W end of the lab-side L2 floor; drum side of L2 = ring of offices with a corridor on the atrium side + pods; consistent with the walkable L2 proposal (drum-side corridor/balcony + W end plate)',
+                     'L2 lab side: BCDC has a ~4 m study-seating balcony in front of the lab block; the as-built photos show the lab curtain wall on IFACE with the wood arcade soffit at 4.6 -> not adopted'],
+    }
     plan['layout'] = layout(plan)
     out = ROOT / 'research/interiors/isec/plan.json'
     out.write_text(json.dumps(plan, indent=1))
@@ -305,23 +316,39 @@ def layout(plan):
     store = pu['cafe_storefront']                     # W end (26.4, 21.2) ... E (36.3, 14.8), listed E->W in the plan outline
     store_we = store[::-1]
     cafe = store_we + [[40.602, 13.508]] + pu['cafe_east_curve'] + drum_slice(47.4, 26.4)
-    box = pu['box'][:5] + drum_slice(22.7, 14.2)
-    aud = [[4.0, 7.8], [13.337, 7.8], [13.337, 11.596], [14.161, 21.01]] + drum_slice(14.1, 2.3)
+    # West part (u < ~16): BCDC Level One plan (Figure 3-11, Payette 2013, schematic; see BCDC_* notes in plan['bcdc']):
+    # auditorium ISEC 102 fills the drum from the west lobby (u 4) to the event plan's box east wall (u 22.9); between it and
+    # the lab block: back-of-house rooms (print room with a glass front on the atrium, waste/chem/recycling rooms) around
+    # the west straight stair; a 2.2 m back-of-house corridor along the lab block (v -2.4 .. -0.2) links the NW vestibule
+    # doorway to the drum's west tip, where the exterior's west (bridge-side) door opens into a small lobby.
+    def dedupe(P):
+        out = []
+        for q in P:
+            if not out or math.dist(out[-1], q) > 0.05: out.append([round(q[0], 3), round(q[1], 3)])
+        return out
+    AUD_N = [[4.0, 11.2], [13.337, 11.596], [21.485, 10.242]]          # BCDC v ~ 11 (west) + event plan box N edge
+    aud = dedupe(AUD_N + pu['box'][2:5] + drum_slice(22.7, 4.0) + [[4.0, 17.69]])
+    box = aud                                                              # the event plan's "box" is the auditorium's east end
     stair_w = [[8.1, 3.45], [18.9, 3.45], [18.9, 7.6], [8.1, 7.6]]
-    west_hall = ([[0.15, -2.4], [13.9, -2.55], [14.069, -2.684], [16.184, -2.18], [16.184, 1.062], [16.641, 1.052], [16.9, 3.42],
-                  [8.1, 3.45], [4.0, 3.45], [4.0, 7.8]] + drum_west_tip() + [list(p) for p in reversed(nw_in)][1:])
+    service = [[4.0, -0.2], [11.6, -0.2], [11.6, 3.45], [8.1, 3.45], [8.1, 7.6], [18.965, 7.554], [20.091, 8.507],
+               [21.485, 10.242], [13.337, 11.596], [4.0, 11.2]]
+    print_room = [[11.6, -0.2], [16.184, -0.2], [16.184, 1.062], [16.641, 1.052], [16.9, 3.42], [11.6, 3.45]]
+    west_hall = dedupe([[0.15, -2.4], [13.9, -2.55], [14.069, -2.684], [16.184, -2.18], [16.184, -0.2], [4.0, -0.2], [4.0, 11.2],
+                        [4.0, 17.69]] + drum_slice(4.0, 2.3) + drum_west_tip() + [list(p) for p in reversed(nw_in)][1:])
     L['rooms'] = {
         'atrium': {'poly': pu['outline'], 'conf': 'plan', 'doc': 'event boundary of the official layout = the open atrium floor (the classroom box and the cafe are separate rooms)'},
         'arcade': {'conf': 'plan', 'doc': 'strip between the frontage wall (v ~ -5) and the IFACE column line (v ~ -3..-1.4), wood soffit at levels.soffit_lab'},
-        'class_box': {'poly': box, 'conf': 'plan (S side moved to the exterior glass)', 'doc': 'closed classroom on the SW (seats facing a W stage); walls only + a door pair on its E side'},
+        'class_box': {'poly': box, 'conf': 'SAME AS aud_102 (kept for compatibility)', 'doc': 'the event plan box is the E end of auditorium ISEC 102 (BCDC L1): use rooms.aud_102; do not build a separate box'},
         'cafe': {'poly': cafe, 'storefront': store_we, 'east_curve': pu['cafe_east_curve'],
                  'conf': 'plan (storefront, E curve) / inferred (inside)', 'doc': 'Caffe Strega: between the storefront line and the drum glass, u 26.4 .. 48.4; the exterior cafe door (doors.cafe) opens into it; counter + back bar inferred; one 3 m opening in the storefront toward the atrium (u 37.5 .. 40.5)'},
         'east_vestibule': {'conf': 'plan', 'doc': 'E end: recess door (ext) + glass door pair (plan, u ~51.5, v 4.4..6.5) + 4-leaf plaza entry (plan, v 11.2..16.7; NO exterior door yet: requests.md)'},
         'west_stair': {'poly': stair_w, 'conf': 'plan (first treads) + inferred run', 'doc': 'footprint of the straight stair (rises -u); closed under its upper part'},
-        'west_hall': {'poly': west_hall, 'conf': 'inferred',
-                      'doc': 'NOT on the plan: corridor north of the west stair + lobby in the W tip of the drum (west entrance, bridge side); joins the atrium only through the plan NW vestibule doors (doors.nw_vestibule)'},
-        'aud_102': {'poly': aud, 'conf': 'inferred',
-                    'doc': 'ISEC 102 auditorium (275 seats, venue page) - closed block between west hall, west stair and the class box; outer walls + 2 door pairs only'},
+        'west_hall': {'poly': west_hall, 'conf': 'BCDC L1 (schematic) + exterior; low-medium',
+                      'doc': 'back-of-house corridor along the lab block (u 0.15..16.2, v -2.4..-0.2, BCDC corridor v -1.65..-0.03) from the NW vestibule doorway west to a small lobby in the drum W tip (u < 4) where the exterior west door (bridge side) opens; closed doors off it: service rooms (v -0.2), loading dock/staging (N, u ~2), auditorium rear (W wall u 4, v ~14)'},
+        'aud_102': {'poly': aud, 'conf': 'BCDC L1 (W wall moved to u 4 for the west lobby) + event plan box (E end); medium',
+                    'doc': 'auditorium ISEC 102 (275 seats, tiered, stage + screen at the W end, AV booth at the E end per BCDC). Closed block: outer walls, door pair on the E side (atrium, u ~22.8, v 14..16) + one on the W wall (lobby, v ~14)'},
+        'service': {'poly': service, 'conf': 'BCDC L1', 'doc': 'closed back-of-house rooms (asset disposal, recycling, flammable chem, waste, cylinder storage) + the closed space under the west stair; opaque walls, 2-3 closed doors on the corridor (v -0.2, u ~6 and ~10)'},
+        'print_room': {'poly': print_room, 'conf': 'BCDC L1 + event plan (glass front u 16.2..16.9, v 1.05..3.42)', 'doc': 'business print room: closed, glass front on the atrium side, closed door on the corridor (u ~14, v -0.2)'},
     }
     L['doors'] = {
         'east_recess': {'frame': _r(plan['exterior']['doors']['east_recess']['frame_uv']), 'conf': 'ext + plan (fit anchor)', 'y': 0.05},

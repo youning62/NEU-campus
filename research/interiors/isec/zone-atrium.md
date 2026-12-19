@@ -1,3 +1,8 @@
+> **LEAD NOTICE (BCDC plans, 2026-12-19):** west part re-based on the official BCDC Level One plan: under the L2 end plate
+> (u < void W end) the ground floor is now a back-of-house corridor + a W-tip lobby (`rooms.west_hall`), closed `rooms.service`
+> / `rooms.print_room`, and the auditorium (`rooms.aud_102`, u 4..22.9; `class_box` = its E end). Your plates/void/soffits
+> are UNCHANGED; the L2 end plate's soffit over the lobby sits at 4.6 (shell builds the lobby ceiling there, coordinate in notes).
+
 # Zone brief: atrium (`zone_atrium.py`, prefix `A_`)
 
 Read `zone-common.md` first. Owned file: `assets/blender/interiors/isec/zone_atrium.py` (create it). Notes/questions:

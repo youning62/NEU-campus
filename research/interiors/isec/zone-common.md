@@ -8,7 +8,7 @@ Verdicts come in `review-<zone>.md` (lead-owned): **ACCEPT** or a numbered fix l
 ## Zones (one specialist each)
 | zone | prefix | owns | brief |
 |---|---|---|---|
-| shell | `S_` | ground slab + WALK_, terrazzo bands, every ground-floor wall/glass/door/vestibule, frontage + 8 classroom doors, arcade soffit (4.6) + round IFACE columns, class box, cafe enclosure (walls, storefront, its ceiling), board-formed curved wall, inferred west hall + aud 102 block, ground ceilings that are NOT under a balcony plate | zone-shell.md |
+| shell | `S_` | ground slab + WALK_, terrazzo bands, every ground-floor wall/glass/door/vestibule, frontage + 8 classroom doors, arcade soffit (4.6) + round IFACE columns, auditorium 102 (closed; ex "class box"), back-of-house corridor + W lobby, service + print room (BCDC), cafe enclosure (walls, storefront, its ceiling), board-formed curved wall, inferred west hall + aud 102 block, ground ceilings that are NOT under a balcony plate | zone-shell.md |
 | atrium | `A_` | lab curtain wall on IFACE (4.6 -> 27.85), all upper plates L2..L6 (slab, fascia, soffit, glass rail; L2 WALK_ + COL_), balcony back walls/rooms, wood ceiling 27.85 with 3 oval skylight wells, lime accents, downlights in plate soffits | zone-atrium.md |
 | circulation | `VC_` | white helix (all flights, visual) with STAIR_/WALK_ for flight 1 + its L2 landing, west straight stair (STAIR_, guards, closed underside), COL_ stop on the helix at L2 | zone-circulation.md |
 | furniture | `F_` | all loose furniture and fittings on the ground floor (plan + photos), cafe counter/back bar/menu boards/sign, info desk, wayfinding signs, pendant/disc lights hanging in the ground floor | zone-furniture.md |

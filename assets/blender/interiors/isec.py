@@ -87,7 +87,14 @@ def main(argv):
         t = time.time()
         mod = importlib.import_module(f'zone_{z}')
         before = len(bpy.data.objects)
-        mod.build(bkit, G, M, K)
+        try:
+            mod.build(bkit, G, M, K)
+        except Exception:
+            # a broken zone must not block the other specialists' scratch builds; the shared (no --out) export is strict
+            if not out or '--strict' in argv: raise
+            import traceback; traceback.print_exc()
+            print(f'[zone {z}] FAILED - skipped in this scratch build (fix it; the shared export stops on it)')
+            continue
         print(f'[zone {z}] {len(bpy.data.objects) - before} objects, {time.time() - t:.1f}s')
     # helpers must not carry materials into the GLB (they are removed at runtime anyway, keep them light)
     for o in bpy.data.objects:
