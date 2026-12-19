@@ -66,7 +66,7 @@ HOLD (id overlap fixes pending): east items on Huntington north side / Gainsboro
 - LATER (greenline pass): track cut ~30 m too wide on the Snell side near the ISEC bridge (greenline/corridor.js).
 - 10:15 shot.mjs global browser semaphore (4 slots) added; broadcast to all agents. Machine: load 75, RAM 14/15 GB. HOLD new launches until load < 40.
 | churchill-hall | core | ad1b60656e2c513da | ACCEPTED |
-| east-village | east | a54234860f7429e7c | r1 done; neuMapLinear on renamed mats then review |
+| east-village | east | a54234860f7429e7c | ACCEPTED (Blender; nit: tower glass paler) |
 | willis-hall | westvillage | a0cb11e084cc75122 | ACCEPTED (r1) |
 - 10:17 load back to ~11 / RAM 5 GB after the semaphore; launches resumed.
 | behrakis-center | westvillage | a9177514f85fdd0bc | ACCEPTED (r2, auto) |
