@@ -29,8 +29,8 @@ Agents are spawned by main (region leads have no Agent tool); queue order = tabl
 | 18 | `meserve-hall` | Meserve Hall | w29650860 | 5 mapillary | 60k | ACCEPTED (r1, Blender GLB) — compare-west-f10, west-f12, west-sw-f13, west-commons, south-mural, south-b60, se-commons, aerial; 12 calls, 41.3k tris |
 | 19 | `heating-plant` | Northeastern Central Heating Plant (41 Leon St) | w29650865 | 1 mapillary | 60k | brief ready |
 | 20 | `knowles-center` | Knowles Center (School of Law) | w29738909 | 10 mapillary | 60k | ACCEPTED (r2, auto) — compare-north-commons, f2, f1 x2, aerial, night |
-| 21 | `stearns-center` | Stearns Center | w181027880 | 7 mapillary | 60k | running |
-| 22 | `cargill-hall` | Cargill Hall | w181027878 | 6 mapillary | 60k | running |
+| 21 | `stearns-center` | Stearns Center | w181027880 | 7 mapillary | 60k | ACCEPTED (r1, Blender GLB) — compare-f3 x2, f2, f1, aerial; 9 calls, 9.5k tris; brick #d0cfca (Dockser family) |
+| 22 | `cargill-hall` | Cargill Hall | w181027878 | 6 mapillary | 60k | ACCEPTED (r1, Blender GLB) — compare-w-portal, wsw, nnw, huntington, n-mural, aerial, night-nw; 10 calls, 1.7k tris |
 | 23 | `kariotis-hall` | Kariotis Hall | w181027881 | 5 mapillary | 60k | ACCEPTED (r1, Blender GLB) — compare-sw x2, se, leon, aerial, night-plaza; 10 calls, 12.1k tris; optional: warmer stone |
 | 24 | `dockser-hall` | Dockser Hall (School of Law) | w181027879 | 9 mapillary | 60k | ACCEPTED (r1, Blender GLB) — compare-south, forsyth-north, forsyth-terrace, west, south-night, aerial; 10 calls, 12.3k tris; material tweak: darker strip glass |
 | 25 | `cabot-center` | Cabot Physical Education Center | w29572600 | 15 mapillary | 60k | ACCEPTED (r2, Blender GLB) — compare-f5_3, f3_0, f0_0, aerial, night; 10 calls, 400 KB; nits: collage graphic, glass flat |
@@ -99,3 +99,5 @@ Agents are spawned by main (region leads have no Agent tool); queue order = tabl
 - dockser-hall r1 accepted; material-only glass tweak (~#3b5a66).
 - west-village-garage r2 auto-accepted (657b200); stearns + cargill running.
 - kariotis-hall r1 accepted.
+- stearns-center r1 accepted.
+- cargill-hall r1 accepted; stearns brick now #d0cfca.

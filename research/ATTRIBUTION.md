@@ -2946,3 +2946,12 @@ Research references only (nothing embedded in the game):
 - Mapillary image 1602544088580982 (2026-11-23) — https://www.mapillary.com/app/?pKey=1602544088580982 — CC-BY-SA 4.0, Mapillary contributors — ref for heating-plant facade 2
 - Mapillary image 173286848003725 (2017-10-03) — https://www.mapillary.com/app/?pKey=173286848003725 — CC-BY-SA 4.0, Mapillary contributors — ref for heating-plant facade 2
 - Mapillary image 1001903173677591 (2017-10-03) — https://www.mapillary.com/app/?pKey=1001903173677591 — CC-BY-SA 4.0, Mapillary contributors — ref for heating-plant facade 3
+- Mapillary image 1162694046289749 (2026-11-18) — https://www.mapillary.com/app/?pKey=1162694046289749 — CC-BY-SA 4.0, Mapillary contributors — ref for burstein-hall facade 0
+- Mapillary image 2972326266458642 (2026-11-18) — https://www.mapillary.com/app/?pKey=2972326266458642 — CC-BY-SA 4.0, Mapillary contributors — ref for burstein-hall facade 0
+- Mapillary image 910943019483906 (2017-10-12) — https://www.mapillary.com/app/?pKey=910943019483906 — CC-BY-SA 4.0, Mapillary contributors — ref for burstein-hall facade 0
+- Mapillary image 468439144462916 (2017-10-06) — https://www.mapillary.com/app/?pKey=468439144462916 — CC-BY-SA 4.0, Mapillary contributors — ref for burstein-hall facade 0
+- Mapillary image 1646260432229796 (2021-02-20) — https://www.mapillary.com/app/?pKey=1646260432229796 — CC-BY-SA 4.0, Mapillary contributors — ref for burstein-hall facade 0
+- Mapillary image 1000903261370065 (2024-04-11) — https://www.mapillary.com/app/?pKey=1000903261370065 — CC-BY-SA 4.0, Mapillary contributors — ref for burstein-hall facade 1
+- Mapillary image 2551774978334058 (2024-03-21) — https://www.mapillary.com/app/?pKey=2551774978334058 — CC-BY-SA 4.0, Mapillary contributors — ref for burstein-hall facade 1
+- Mapillary image 1780825249668881 (2026-11-18) — https://www.mapillary.com/app/?pKey=1780825249668881 — CC-BY-SA 4.0, Mapillary contributors — ref for burstein-hall facade 2
+- cargill-hall: massing from BPDA 3D model BOS-SNBRF-1BVY7-DTAJY and BPDA 2023 ortho (PDDL); Esri World Imagery viewed as reference only (not stored in the repo). Extra Mapillary refs listed above as "cargill-hall/m2" now live in research/buildings/cargill-hall/extra/m2/ (gitignored). Mural textures are stylised procedural impressions, no photo pixels.

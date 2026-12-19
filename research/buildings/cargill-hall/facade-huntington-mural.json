@@ -1,0 +1,8 @@
+{
+  "facade": "terrace mural wall along Huntington Ave, (-192.3,83.4) -> (-204.1,85.9)",
+  "top": [3.4, 2.2], "thickness": 0.35,
+  "wall": {"material": "painted concrete", "art": "stylised abstract mural, teal/orange/blue on navy, yellow base 0-0.55 m"},
+  "railing": {"h": 1.0, "pickets": 0.15, "color": "#2e3033", "where": "where the wall top is below 2.9 m"},
+  "deck": {"z": 1.0, "color": "#b4aea4", "parapet_h": 1.0},
+  "source": "mapillary 1020732904398264, 2188710598393675"
+}

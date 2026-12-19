@@ -1,0 +1,10 @@
+{
+  "facade": "NNW slate face (OCT[0]->OCT[1], az 332) + remaining octagon faces",
+  "length": 8.0, "height_at_ends": [9.0, 6.5],
+  "wall": {"color": "#625860", "material": "slate panels", "panels": {"w": 1.0, "h": 1.2, "stagger": 0.5}},
+  "base": {"h": 0.5, "color": "#4a484b"},
+  "window": {"type": "none"},
+  "roof": {"profile_x_z": [[-214.0, 9.4], [-206.5, 6.4], [-200.5, 6.8], [-195.0, 4.0]], "coping": "#2e3033"},
+  "art": {"type": "figure decal (stylised)", "x_from_west": 4.0, "w": 2.8, "z": [1.8, 6.4]},
+  "source": "mapillary 1857200421968295, 2188710598393675; bpda BOS-SNBRF-1BVY7-DTAJY"
+}
