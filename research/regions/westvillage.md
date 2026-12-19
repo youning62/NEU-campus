@@ -32,7 +32,7 @@ Agents are spawned by main (region leads have no Agent tool); queue order = tabl
 | 21 | `stearns-center` | Stearns Center | w181027880 | 7 mapillary | 60k | brief ready |
 | 22 | `cargill-hall` | Cargill Hall | w181027878 | 6 mapillary | 60k | brief ready |
 | 23 | `kariotis-hall` | Kariotis Hall | w181027881 | 5 mapillary | 60k | running |
-| 24 | `dockser-hall` | Dockser Hall (School of Law) | w181027879 | 9 mapillary | 60k | running |
+| 24 | `dockser-hall` | Dockser Hall (School of Law) | w181027879 | 9 mapillary | 60k | ACCEPTED (r1, Blender GLB) — compare-south, forsyth-north, forsyth-terrace, west, south-night, aerial; 10 calls, 12.3k tris; material tweak: darker strip glass |
 | 25 | `cabot-center` | Cabot Physical Education Center | w29572600 | 15 mapillary | 60k | ACCEPTED (r2, Blender GLB) — compare-f5_3, f3_0, f0_0, aerial, night; 10 calls, 400 KB; nits: collage graphic, glass flat |
 | 26 | `barletta-natatorium` | Barletta Natatorium | w181029628 | 9 mapillary | 60k | brief ready |
 | 27 | `407-huntington` | 407 Huntington Avenue | w29615859 | 20 mapillary | 60k | ACCEPTED (r2, auto, Blender GLB) — brick #ad9c7f, limestone #c2bba9, arched W entrance, split roof; 12 calls, 34.1k tris |
@@ -96,3 +96,4 @@ Agents are spawned by main (region leads have no Agent tool); queue order = tabl
 - holmes-hall r2 committed → auto-accepted.
 - west-village-garage r1: Leon face good; fix lawn (hidesAreas) + redo top-down aerial; deck 8.7 m for landscape.
 - kariotis-hall + dockser-hall running; stearns next.
+- dockser-hall r1 accepted; material-only glass tweak (~#3b5a66).

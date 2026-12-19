@@ -1,0 +1,80 @@
+{
+  "facade": "west (faces WSW toward Kariotis, az 241)",
+  "a": [
+    -126.68,
+    113.94
+  ],
+  "b": [
+    -108.25,
+    147.86
+  ],
+  "len": 38.6,
+  "note": "a = north corner. Strip count inferred from Forsyth symmetry + Esri (spacing ~2.3-2.5 m); partly hidden by Kariotis/trees.",
+  "wall": {
+    "color": "#d3d1cb",
+    "material": "brick",
+    "brick": {
+      "unit": [
+        0.4,
+        0.1
+      ],
+      "bond": "running",
+      "mottle": 0.05
+    }
+  },
+  "base": {
+    "h": 0.3,
+    "color": "#b9b6ae",
+    "depth": 0.02
+  },
+  "coping": {
+    "z0": 18.85,
+    "z1": 19.1,
+    "out": 0.06,
+    "color": "#a6aaad"
+  },
+  "roof_z": 18.0,
+  "floor_heights": [
+    4.6,
+    3.75,
+    3.75,
+    3.75
+  ],
+  "floors": 4,
+  "strips": {
+    "count": 13,
+    "module": 2.5,
+    "first_centre": 4.3,
+    "w": 1.1,
+    "z0": 0.45,
+    "z1": 15.6,
+    "recess": 0.25,
+    "frame": "#2f3236",
+    "glass": "#4f6f8c",
+    "transoms": [
+      1.7,
+      3.0,
+      4.6,
+      5.85,
+      7.1,
+      8.35,
+      9.6,
+      10.85,
+      12.1,
+      13.35,
+      14.6
+    ],
+    "floor_transoms": [
+      4.6,
+      8.35,
+      12.1
+    ]
+  },
+  "margins": {
+    "north": 3.75,
+    "south": 3.75
+  },
+  "entrances": [],
+  "signs": [],
+  "lit": 0.35
+}

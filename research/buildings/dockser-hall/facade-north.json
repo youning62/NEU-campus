@@ -1,0 +1,80 @@
+{
+  "facade": "north (faces NNW, az 330; terrace + stair in front)",
+  "a": [
+    -99.0,
+    98.9
+  ],
+  "b": [
+    -126.68,
+    113.94
+  ],
+  "len": 31.5,
+  "note": "a = Forsyth (east) corner. Raised terrace u-3..0 at +1.05 with retaining wall + black railing; stair from the Forsyth sidewalk rises west (v 1.7..4.5).",
+  "wall": {
+    "color": "#d3d1cb",
+    "material": "brick",
+    "brick": {
+      "unit": [
+        0.4,
+        0.1
+      ],
+      "bond": "running",
+      "mottle": 0.05
+    }
+  },
+  "base": {
+    "h": 0.3,
+    "color": "#b9b6ae",
+    "depth": 0.02
+  },
+  "coping": {
+    "z0": 18.85,
+    "z1": 19.1,
+    "out": 0.06,
+    "color": "#a6aaad"
+  },
+  "roof_z": 18.0,
+  "floor_heights": [
+    4.6,
+    3.75,
+    3.75,
+    3.75
+  ],
+  "floors": 4,
+  "strips": {
+    "count": 10,
+    "module": 2.5,
+    "first_centre": 4.5,
+    "w": 1.1,
+    "z0": 0.45,
+    "z1": 15.6,
+    "recess": 0.25,
+    "frame": "#2f3236",
+    "glass": "#4f6f8c",
+    "transoms": [
+      1.7,
+      3.0,
+      4.6,
+      5.85,
+      7.1,
+      8.35,
+      9.6,
+      10.85,
+      12.1,
+      13.35,
+      14.6
+    ],
+    "floor_transoms": [
+      4.6,
+      8.35,
+      12.1
+    ]
+  },
+  "margins": {
+    "east": 3.95,
+    "west": 3.95
+  },
+  "entrances": [],
+  "signs": [],
+  "lit": 0.35
+}

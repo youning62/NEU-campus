@@ -1,0 +1,61 @@
+{
+  "what": "glass entrance pavilion at the SE corner, flush with the Forsyth face, projecting 5.0 m south of the main south face",
+  "corners_game": [
+    [
+      -80.57,
+      132.82
+    ],
+    [
+      -78.18,
+      137.21
+    ],
+    [
+      -84.16,
+      140.46
+    ],
+    [
+      -86.55,
+      136.07
+    ]
+  ],
+  "glass_z": [
+    0.0,
+    4.7
+  ],
+  "roof": {
+    "z0": 4.7,
+    "z1": 5.35,
+    "overhang": 0.9,
+    "fascia": "#767b81",
+    "soffit": "#d9d9d6"
+  },
+  "mullions": {
+    "spacing": 1.25,
+    "w": 0.07,
+    "color": "#3a3d41",
+    "transoms": [
+      0.25,
+      3.1
+    ]
+  },
+  "glass": "#5d7486",
+  "door": {
+    "face": "south",
+    "centre_from_forsyth": 4.1,
+    "w": 1.9,
+    "h": 2.5,
+    "type": "double glazed, dark frames"
+  },
+  "interior": "artwork behind glass (red/yellow lettering) - not modelled",
+  "bpda": "5.5 / 6.0 m roof levels",
+  "plan_uv": {
+    "u": [
+      38.6,
+      43.6
+    ],
+    "v": [
+      0.0,
+      6.8
+    ]
+  }
+}

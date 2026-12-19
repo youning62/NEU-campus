@@ -1,0 +1,89 @@
+{
+  "facade": "south (faces SSE onto the law-school lawn, az 154)",
+  "a": [
+    -108.25,
+    147.86
+  ],
+  "b": [
+    -80.57,
+    132.82
+  ],
+  "len": 31.5,
+  "note": "a = west corner. Strip 10 sits above the glass entrance pavilion (v 0..6.8 from the SE corner); f1_0 shows it ending at the pavilion roof.",
+  "wall": {
+    "color": "#d3d1cb",
+    "material": "brick",
+    "brick": {
+      "unit": [
+        0.4,
+        0.1
+      ],
+      "bond": "running",
+      "mottle": 0.05
+    }
+  },
+  "base": {
+    "h": 0.3,
+    "color": "#b9b6ae",
+    "depth": 0.02
+  },
+  "coping": {
+    "z0": 18.85,
+    "z1": 19.1,
+    "out": 0.06,
+    "color": "#a6aaad"
+  },
+  "roof_z": 18.0,
+  "floor_heights": [
+    4.6,
+    3.75,
+    3.75,
+    3.75
+  ],
+  "floors": 4,
+  "strips": {
+    "count": 10,
+    "module": 2.5,
+    "first_centre": 3.0,
+    "w": 1.1,
+    "z0": 0.45,
+    "z1": 15.6,
+    "recess": 0.25,
+    "frame": "#2f3236",
+    "glass": "#4f6f8c",
+    "transoms": [
+      1.7,
+      3.0,
+      4.6,
+      5.85,
+      7.1,
+      8.35,
+      9.6,
+      10.85,
+      12.1,
+      13.35,
+      14.6
+    ],
+    "floor_transoms": [
+      4.6,
+      8.35,
+      12.1
+    ]
+  },
+  "margins": {
+    "west": 2.45,
+    "east": 5.45
+  },
+  "entrances": [
+    {
+      "x": 27.1,
+      "w": 1.9,
+      "h": 2.5,
+      "type": "double",
+      "in": "pavilion south face",
+      "note": "door centre 4.4 m from the pavilion's Forsyth edge"
+    }
+  ],
+  "signs": [],
+  "lit": 0.35
+}

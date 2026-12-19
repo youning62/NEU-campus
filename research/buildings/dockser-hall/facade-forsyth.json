@@ -1,0 +1,18 @@
+{
+  "facade": "forsyth (east, faces ENE, az 61.5)",
+  "a": [-80.57, 132.82], "b": [-99.0, 98.9], "len": 38.6,
+  "note": "a = south end (seen from outside), b = north corner. Positions u in metres from a.",
+  "wall": {"color": "#d3d1cb", "material": "brick", "brick": {"unit": [0.40, 0.10], "bond": "running", "mottle": 0.05}},
+  "base": {"h": 0.30, "color": "#b9b6ae", "depth": 0.02},
+  "coping": {"z0": 18.85, "z1": 19.10, "out": 0.06, "color": "#a6aaad"},
+  "roof_z": 18.0,
+  "floor_heights": [4.6, 3.75, 3.75, 3.75], "floors": 4,
+  "strips": {"count": 13, "module": 2.5, "first_centre": 4.3, "w": 1.10, "z0": 0.45, "z1": 15.60, "recess": 0.25,
+             "frame": "#2f3236", "glass": "#4f6f8c",
+             "transoms": [1.70, 3.00, 4.60, 5.85, 7.10, 8.35, 9.60, 10.85, 12.10, 13.35, 14.60],
+             "floor_transoms": [4.60, 8.35, 12.10]},
+  "margins": {"south": 3.75, "north": 3.75},
+  "entrances": [],
+  "signs": [],
+  "lit": 0.35
+}
