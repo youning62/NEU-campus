@@ -16,6 +16,10 @@ export const meta = {
     'bpda:BOS-JWFTR-AK7S5-G3WD6', 'bpda:ortho-2023', 'osm:w181031026', 'esri:world-imagery (reference only)'],
 };
 export const replaces = ['w181031026'];
+// the unnamed leisure=garden polygon traced over the garage (its roof garden) is drawn by the ground module as an
+// at-grade lawn that shows in the open NE stair bay; the roof garden belongs on the 8.7 m deck (landscape agent).
+// The Leon St forecourt (base land in the ground module) is paved by this module's brick apron (GLB 'wvgPaving').
+export const hidesAreas = [{ k: 'leisure=garden', near: [-205.5, 343.3], r: 4 }];
 
 // ---------------------------------------------------------------- constants (match build_garage.py)
 const DECK = 8.7, PAR = 9.6, LAND = 5.44, U_BLOCK = 16.3, G2 = 0.26;
@@ -38,6 +42,7 @@ const uP3 = dot(sub(P[3], J), TE), vP3 = dot(sub(P[3], J), NEo);
 const RB = eP(U_BLOCK, vP3), RC = eP(U_BLOCK, 0);
 const BUILT = [P[0], P[1], P[2], P[3], RB, RC, P[6], P[7], P[8], P[9], P[10], P[11], P[12]];
 const BAY = [P[4], P[3], RB, RC];
+const APRON = [J, RC, RB, P[3], P[4], [-165.46, 344.72], [-171.64, 368.43]];
 
 function pip(x, z, poly) {
   let c = false;
@@ -88,6 +93,7 @@ export async function build(ctx) {
 
   // ---- walkable: roof deck (flat slab for the landscape agent), NE bay landing + flight, exterior stairs + corner landing
   ctx.walkable.addFlat(BUILT, DECK);
+  ctx.walkable.addFlat(APRON, 0.16);                // Leon St forecourt brick apron (flush with the sidewalk)
   ctx.walkable.addFlat(BAY, LAND);
   ctx.colliders.addPolyline([add(RC, TE, 0.4), sub(P[4], [TE[0] * 0.2, TE[1] * 0.2])].map((p) => add(p, NEo, -0.1)), LAND, LAND + 1.05);
   {

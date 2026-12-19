@@ -54,6 +54,14 @@ with solid guard walls rise to a shared landing outside the NW corner, at deck l
 Evidence: the Esri / BPDA orthophotos show a brick plaza and stairs at the NW deck corner, and Mapillary 1161878336336329
 shows a stair rising along the WV E west side toward the garage. **Unverified in detail.**
 
+## Forecourt (r2)
+The photos (1854535362354528, 1153031427511833) show flush red herringbone brick paving from the Leon St sidewalk right up
+to the vehicle openings and into the NE stair bay. Material `wvgPaving` uses the ground module's paver palette and
+pattern. It sits at 0.16 m, 1 cm above the ground sidewalk to avoid z-fighting. Polygon: J, RC, RB, P3, P4,
+(-165.46, 344.72), (-171.64, 368.43). The ground module had left base land there, which read as a lawn strip.
+`hidesAreas` drops the unnamed `leisure=garden` polygon over the garage, which the ground module drew as an at-grade lawn
+that showed in the stair bay. The roof garden belongs on the 8.7 m deck. The apron is walkable at 0.16 m.
+
 ## Night
 Lamps:
 - entrance ceiling downlights
@@ -66,8 +74,8 @@ The NE lobby glass is `glassLitGarage`.
 - Blender: `assets/blender/westvillage/west-village-garage.blend`. The `garage_src` objects (Array modifiers on screen
   ribs and stair flights, booleans baked) are hidden. They are merged into one export object, `west-village-garage`.
 - The script (not in the repo) is `.agent/west-village-garage/build_garage.py`; the brick map comes from `make_brick.py`.
-- GLB: `assets/glb/westvillage/west-village-garage.glb`, 0.59 MB, **9 draw calls** (9 materials), **13.7k tris**, one
-  512² sRGB brick map (`neuMapSRGB = 1`).
+- GLB: `assets/glb/westvillage/west-village-garage.glb`, 0.90 MB, **10 draw calls** (10 materials), **13.7k tris**,
+  two own sRGB maps (`neuMapSRGB = 1`): 512² brick and 480² herringbone pavers.
 - The JS module holds meta, replaces, colliders (block to the deck, parapets, rails, stair guards), walkable surfaces
   (deck 8.7, bay landing 5.44, bay flight, both exterior stairs, NW corner landing), the label + teleport, and a 2-mesh
   `?noglb` massing.
@@ -76,15 +84,14 @@ The NE lobby glass is `glassLitGarage`.
 - compare-leon-front-1854535362354528.png
 - compare-leon-ne-1153031427511833.png
 - compare-leon-se-1879821776505056.png
-- compare-aerial.png
+- compare-aerial.png: straight top-down. Rect x −264..−152, z 305..368 at 0.117 m/px. Left: BPDA ortho via the aerial.py
+  crop/overlay (`.agent/west-village-garage/aerial_rect.py`, reference copy `aerial_rect.jpg`). Right: the game from
+  1500 m with fov 2.42°, scale matched at deck level; the red OSM outline is drawn on both. The deck fills the footprint:
+  deck ≈ 2,050–2,070 m² of 2,134 m², and the rest is the 0.35 m parapet walls and the 16.7 m² open stair bay.
 - night-leon.png
 
 ## Open issues
-- The deck sits at 8.7 m, but WV E's storey-3 north windows (sill 8.45 m, from the WV E module) dip about 0.25 m below
-  it. That is WV E's geometry, which I don't own.
 - The photos show tan garage brick that is clearly different from WV E's salmon cast stone. I kept the garage brick as
   photographed, with the same base line and no gap or overlap.
 - Behrakis (accepted) places its mural wall further north than the photos show. In reality the mural starts right at
   the brick block's NE corner (u ≈ 16.3) and hides the stair bay.
-- The ground-module lawn strip in front of the garage driveway should be paving (Mapillary f3_0). That is outside this
-  module.

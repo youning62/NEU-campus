@@ -246,3 +246,8 @@ Mismatches:
      - Report both poses.
   - Routing agreed: Snell service drive red is site-core's site-brick-pave → core lead; Fenway Center SE bed line →
     north lead.
+- 2026-12-19 roads-markings r3 → **ACCEPT**.
+  - Single vertex-coloured markings material, merged curbs, 600 m tiles, untiled decals.
+  - Ground at the station: 29 calls / 188k (untiled 24 / 307k), i.e. +5 calls and −119k tris, inside the ≤ +10 bar.
+    Quad 28 / 188k.
+  - Status: 6 of 7 accepted. Open: greenery (campus-tree opt-in + off-campus LOD).

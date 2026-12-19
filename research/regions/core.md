@@ -118,3 +118,4 @@ all others 0 → agents must relax `--max-dist/--max-oblique/--no-los` and use C
 - 2026-12-19 mugar-life-sciences r2: ACCEPTED (verified by lead: GLB frame material = #5e4a37 brown, louvre slats darker; aerial roof grey). POLISH: rooftop blocks same tone as roof, barely legible from above.
 - 2026-12-19 latinx-student-cultural-center r1 (Blender, 9 calls, 3.3k tris): sign text verified (Mapillary 4277297075654235, 2021); mural impression OK. FIX: re-shoot aerial at matching rect; roof dark grey. Accept on aligned aerial.
 - 2026-12-19 site-core-paths: red brick (DATA.hard) over Snell service drive (ortho = asphalt) reported by roads-markings; asked main to resume site-core agent: cut drive corridor in gen_site.py AND in site-core-paths.blend/GLB, before/after top-down.
+- 2026-12-19 site-core Snell service drive brick strips: ACCEPTED (strips facade-drive and drive-rail now asphalt; GLB/noglb match).
