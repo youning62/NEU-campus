@@ -3,7 +3,8 @@
 // lane lines, double yellow, crosswalks (continental / ladder / Huntington red stamped), stop bars, Huntington bus/bike
 // lanes (red blocks, BUS ONLY / BIKE ONLY lettering, bike symbols, MFA dashed red blocks), Forsyth bike lanes, Columbus
 // green cycle track, curb-ramp aprons with tactile pads, Speare Place hatch. Parking stalls + pitch lines re-emitted here.
-// Meshes (one per material): white, yellow, colour paint (red/green, vertex colours), ramps+tactile (vertex colours).
+// One mesh set / one material (r3 perf): all paint colours are vertex colours on the paint texture; ramps + tactile pads
+// carry a per-vertex flag (mkRamp) that makes the shader sample the tactile/broom atlas instead. Tiled at TILE_M.
 import * as THREE from 'three';
 import { planMarkings } from './plan2d.js';
 import { splitTris } from '../geom2d.js';
@@ -11,7 +12,7 @@ import { splitTris } from '../geom2d.js';
 export const disablesLegacy = ['white', 'yellow'];
 
 class Buf {
-  constructor(vc = false) { this.pos = []; this.uv = []; this.col = vc ? [] : null; }
+  constructor(vc = false) { this.pos = []; this.uv = []; this.col = vc ? [] : null; this.k = []; this.K = 0; }
   flat(ex, y, c = null, uvs = 1) {
     const outer = ex.outer.map(([x, z]) => new THREE.Vector2(x, z));
     if (outer.length < 3) return;
@@ -28,6 +29,7 @@ class Buf {
       const p = all[i];
       this.pos.push(p.x, y, p.y); this.uv.push(p.x * uvs, -p.y * uvs);
       if (this.col) this.col.push(c[0], c[1], c[2]);
+      this.k.push(this.K);
     }
   }
   /** quad q (4 corners, any winding) with explicit uvs per corner */
@@ -38,15 +40,16 @@ class Buf {
     for (const i of [0, 1, 2, 0, 2, 3]) {
       this.pos.push(Q[i][0], y, Q[i][1]); this.uv.push(U[i][0], U[i][1]);
       if (this.col) this.col.push(c[0], c[1], c[2]);
+      this.k.push(this.K);
     }
   }
   /** one mesh per ~250 m tile (frustum culling; research/perf/audit.md item C) */
   meshes(mat, name) {
     if (!this.pos.length) return [];
-    const arrs = { position: this.pos, uv: this.uv }, sz = { position: 3, uv: 2 };
+    const arrs = { position: this.pos, uv: this.uv, k: this.k }, sz = { position: 3, uv: 2, k: 1 };
     if (this.col) { arrs.color = this.col; sz.color = 3; }
     return splitTris(arrs, sz).map((t) => {
-      const b = new Buf(!!this.col); b.pos = t.position; b.uv = t.uv; if (this.col) b.col = t.color;
+      const b = new Buf(!!this.col); b.pos = t.position; b.uv = t.uv; b.k = t.k; if (this.col) b.col = t.color;
       return b.mesh(mat, name);
     });
   }
@@ -58,6 +61,7 @@ class Buf {
     g.setAttribute('normal', new THREE.BufferAttribute(n, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
     if (this.col) g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
+    g.setAttribute('mkRamp', new THREE.Float32BufferAttribute(this.k, 1));
     g.computeBoundingSphere();
     const m = new THREE.Mesh(g, mat);
     m.receiveShadow = true; m.name = name; m.matrixAutoUpdate = false; m.updateMatrix();
@@ -88,42 +92,57 @@ function rampTexture() {
   return t;
 }
 
+/** single marking material: the ground's white paint material (paint texture + macro variation) with vertex colours,
+ * plus a branch that samples the ramp atlas (raw uv) where the mkRamp attribute is 1 */
+function markMaterial(M, rampMap) {
+  const mat = M.white.clone();
+  mat.color.set(0xffffff); mat.vertexColors = true; mat.roughness = 0.72;
+  mat.polygonOffset = true; mat.polygonOffsetFactor = -5; mat.polygonOffsetUnits = -10;
+  const prev = M.white.onBeforeCompile, prevKey = M.white.customProgramCacheKey ? M.white.customProgramCacheKey() : '';
+  mat.onBeforeCompile = (sh, r) => {
+    if (prev) prev(sh, r);
+    sh.uniforms.rampMap = { value: rampMap };
+    sh.vertexShader = 'attribute float mkRamp;\nvarying float vMkRamp;\nvarying vec2 vRawUv;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n  vMkRamp = mkRamp; vRawUv = uv;');
+    sh.fragmentShader = 'uniform sampler2D rampMap;\nvarying float vMkRamp;\nvarying vec2 vRawUv;\n' + sh.fragmentShader
+      .replace('diffuseColor *= tA;', 'tA = mix( tA, texture2D( rampMap, vRawUv ), step( 0.5, vMkRamp ) );\n  diffuseColor *= tA;');
+  };
+  mat.customProgramCacheKey = () => prevKey + 'mk1';
+  return mat;
+}
+
 /** @param ctx ctx  @param plan planGround() result  @param M ground materials  @param Y layer heights */
 export async function build(ctx, plan, M, Y) {
   const t0 = performance.now();
   const mk = planMarkings(ctx.data, plan);
   const scene = ctx.scene;
-  const off = (m, f) => { m.polygonOffset = true; m.polygonOffsetFactor = f; m.polygonOffsetUnits = f * 2; return m; };
-  // white / yellow reuse the ground materials (paint texture, macro variation)
-  const white = new Buf(), yellow = new Buf(), paint = new Buf(true), ramps = new Buf(true);
+  // one buffer, one material: white / yellow / red / green paint as vertex colours, ramps flagged into the atlas
+  const all = new Buf(true);
+  const WHITE = srgb('#f2f0e8'), YELLOW = srgb('#e0a82a');
   const yW = Y.mark + 0.003;
-  for (const ex of mk.white) white.flat(ex, yW);
-  for (const ex of plan.white || []) white.flat(ex, yW);          // parking stalls
-  for (const ex of plan.pitchLines || []) white.flat(ex, Y.pitch + 0.012);
-  for (const ex of mk.yellow) yellow.flat(ex, yW);
+  for (const ex of mk.white) all.flat(ex, yW, WHITE);
+  for (const ex of plan.white || []) all.flat(ex, yW, WHITE);          // parking stalls
+  for (const ex of plan.pitchLines || []) all.flat(ex, Y.pitch + 0.012, WHITE);
+  for (const ex of mk.yellow) all.flat(ex, yW, YELLOW);
   // rail crossings: paint on top of greenline's concrete panels (y 0.05)
-  for (const ex of mk.whiteLift || []) white.flat(ex, 0.058);
-  for (const ex of mk.yellowLift || []) yellow.flat(ex, 0.058);
-  const RED = srgb('#933a31'), RED_X = srgb('#8e3a30'), GREEN = srgb('#3f8a4a');
-  for (const ex of mk.red) paint.flat(ex, Y.mark - 0.002, RED);
-  const RED_W = srgb('#7e443c');
-  for (const ex of mk.redLane) paint.flat(ex, Y.mark - 0.002, RED_W);
-  for (const ex of mk.green) paint.flat(ex, Y.sidewalk + 0.004, GREEN);
-  for (const ex of mk.greenRoad || []) paint.flat(ex, Y.mark - 0.002, GREEN);
-  for (const ex of mk.greenPath || []) paint.flat(ex, Y.path + 0.004, GREEN);
+  for (const ex of mk.whiteLift || []) all.flat(ex, 0.058, WHITE);
+  for (const ex of mk.yellowLift || []) all.flat(ex, 0.058, YELLOW);
+  const RED = srgb('#933a31'), RED_W = srgb('#7e443c'), GREEN = srgb('#3f8a4a');
+  // colour blocks sit 4 mm under the white lettering on them (single polygon offset now, so keep a real height gap)
+  for (const ex of mk.red) all.flat(ex, Y.mark - 0.001, RED);
+  for (const ex of mk.redLane) all.flat(ex, Y.mark - 0.001, RED_W);
+  for (const ex of mk.green) all.flat(ex, Y.sidewalk + 0.004, GREEN);
+  for (const ex of mk.greenRoad || []) all.flat(ex, Y.mark - 0.001, GREEN);
+  for (const ex of mk.greenPath || []) all.flat(ex, Y.path + 0.004, GREEN);
   const PAD_Y = srgb('#d9a21f'), PAD_R = srgb('#8c3a2c'), APRON = srgb('#ffffff');
+  all.K = 1;
   for (const p of mk.pads) {
-    if (p.kind === 'apron') ramps.quad(p.q, Y.sidewalk + 0.003, [[0.52, 0], [0.98, 0], [0.98, 1], [0.52, 1]], APRON);
-    else ramps.quad(p.q, Y.sidewalk + 0.006, [[0, 0], [0, 1], [0.48, 1], [0.48, 0]], p.red ? PAD_R : PAD_Y);
+    if (p.kind === 'apron') all.quad(p.q, Y.sidewalk + 0.003, [[0.52, 0], [0.98, 0], [0.98, 1], [0.52, 1]], APRON);
+    else all.quad(p.q, Y.sidewalk + 0.006, [[0, 0], [0, 1], [0.48, 1], [0.48, 0]], p.red ? PAD_R : PAD_Y);
   }
-  void RED_X;
-  const paintMat = off(new THREE.MeshStandardMaterial({ map: M.white.map, vertexColors: true, roughness: 0.75 }), -3);
-  const rampMat = off(new THREE.MeshStandardMaterial({ map: rampTexture(), vertexColors: true, roughness: 0.85 }), -3);
-  const meshes = [...white.meshes(M.white, 'ground-mk-white'), ...yellow.meshes(M.yellow, 'ground-mk-yellow'),
-    ...paint.meshes(paintMat, 'ground-mk-paint'), ...ramps.meshes(rampMat, 'ground-mk-ramps')].filter(Boolean);
+  all.K = 0;
+  const mat = markMaterial(M, rampTexture());
+  const meshes = all.meshes(mat, 'ground-mk').filter(Boolean);
   let tris = 0;
   for (const m of meshes) { scene.add(m); tris += m.geometry.attributes.position.count / 3; if (ctx.groundFar) ctx.groundFar.push({ m, r: 450 }); }
-  M.white.polygonOffsetFactor = -5; M.white.polygonOffsetUnits = -10;
-  M.yellow.polygonOffsetFactor = -5; M.yellow.polygonOffsetUnits = -10;
   console.log(`[module ground/markings] ${mk.stats.crossings} crosswalks, ${mk.pads.length / 2 | 0} ramps, ${meshes.length} meshes, ${Math.round(tris / 1000)}k tris, ${(performance.now() - t0).toFixed(0)} ms`);
 }

@@ -135,7 +135,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - POLISH fens-gatehouses: GH1 barred windows ~30-40% too small (wider, heavy lintels right under eaves); rubble slightly warmer orange-brown.
 - POLISH annunciation-cathedral: corner tower stages read slightly low from NW oblique. Tip: raise AT1 (18.2 m) in tower block; already 21.6 m vs BPDA 20.1–20.9, so prefer leaving.
 | hastings-hall | east | aa996c526a896bd05 | ACCEPTED r2 (11 calls, 18.7k) |
-| ss-roads-markings | streetscape | a98c9b6b24b49d458 | running |
+| ss-roads-markings | streetscape | a98c9b6b24b49d458 | accepted r3 |
 | ss-greenery | streetscape | ad80b33ee8e8fd4a2 | running |
 | ss-signals-signs | streetscape | a437545989fd07bcf | accepted r3 |
 | ss-lamps-furniture | streetscape | a96ac9576ab045d2c | accepted r3 |

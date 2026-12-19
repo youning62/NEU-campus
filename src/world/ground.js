@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { planGround } from './ground/plan.js';
 import * as TX from './ground/textures.js';
-import { splitTris } from './ground/geom2d.js';
+import { splitTris, DECAL_TILE_M } from './ground/geom2d.js';
 import * as GMark from './ground/markings/index.js';
 import * as GGreen from './ground/greenery.js';
 
@@ -251,12 +251,11 @@ export async function build(ctx) {
   }
   // ---------------------------------------------------------------- curbs
   {
-    const walls = new GeoBuf(), tops = new GeoBuf();
-    for (const e of plan.raisedRings) addWalls(walls, tops, e, Y.base, Y.sidewalk, 0.22);
+    // walls and granite top strips share one buffer / material (tops sit 4 mm proud, so no polygon offset needed)
+    const walls = new GeoBuf();
+    for (const e of plan.raisedRings) addWalls(walls, walls, e, Y.base, Y.sidewalk, 0.22);
     // (paths / plazas are only 5 cm above the lawn: no side walls needed)
-    for (const [buf, mat, name] of [[walls, M.curb, 'ground-curb'], [tops, M.curbTop, 'ground-curbtop']]) {
-      for (const g of buf.tiledGeometries()) { const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.name = name; m.matrixAutoUpdate = false; m.updateMatrix(); scene.add(m); far.push({ m, r: FAR_CURB }); }
-    }
+    for (const g of walls.tiledGeometries()) { const m = new THREE.Mesh(g, M.curb); m.receiveShadow = true; m.name = 'ground-curb'; m.matrixAutoUpdate = false; m.updateMatrix(); scene.add(m); far.push({ m, r: FAR_CURB }); }
   }
 
   // manholes & storm drains (one merged mesh)
@@ -291,7 +290,8 @@ export async function build(ctx) {
       }
     }
     const dmat = std({ map: TX.decalTexture(), roughness: 0.6, metalness: 0.3 }, -5);
-    for (const t of splitTris({ position: pos, uv, normal: nrm }, { position: 3, uv: 2, normal: 3 })) {
+    // decals: one untiled mesh (draw calls are the scarce resource; ~40k tris total)
+    for (const t of splitTris({ position: pos, uv, normal: nrm }, { position: 3, uv: 2, normal: 3 }, DECAL_TILE_M)) {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(t.position, 3));
       g.setAttribute('normal', new THREE.Float32BufferAttribute(t.normal, 3));
@@ -299,7 +299,7 @@ export async function build(ctx) {
       g.computeBoundingSphere();
       const m = new THREE.Mesh(g, dmat);
       m.receiveShadow = true; m.name = 'ground-decals'; m.matrixAutoUpdate = false; m.updateMatrix();
-      scene.add(m); far.push({ m, r: FAR_DECAL });
+      scene.add(m); if (DECAL_TILE_M < 1e5) far.push({ m, r: FAR_DECAL });
     }
   }
 

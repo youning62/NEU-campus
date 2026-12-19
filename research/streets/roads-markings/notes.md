@@ -86,6 +86,22 @@ streetscape build is currently broken by other slugs' missing GLBs.
   by a 4 Hz cull in ground.js.
 - The extra ~30 draw calls are the cost of the tiles. Bigger tiles cut calls but give back triangles.
 
+### r3 draw-call merge (perf only)
+- Markings: the 4 meshes (white, yellow, colour paint, ramps) are now one material (`markMaterial` in markings/index.js).
+  It is a clone of the macroized `M.white` with vertex colours for white, yellow, red and green. A per-vertex `mkRamp`
+  flag makes the shader sample the tactile/broom atlas, so ramps and tactile pads join the same mesh. Red and green
+  blocks sit 4 mm under the white paint, since the separate polygon offsets are gone.
+- Curbs: walls and granite tops are one buffer on `M.curb`. Tops sit 4 mm proud, and `M.curbTop` is now unused.
+- Decals: one untiled mesh (`DECAL_TILE_M = 1e6`, no distance cull).
+
+  | Ground tile size | Station calls | Station tris | Quad calls | Quad tris |
+  |---|---|---|---|---|
+  | Untiled (audit) | 24 | 307k | – | – |
+  | r2, 400 m with 7 materials | 54 | 151k | 41 | 123k |
+  | r3, 500 m | 31 | 178k | 30 | 178k |
+  | **r3, 600 m (kept)** | **29 (+5)** | **188k** | **28** | **188k** |
+  | r3, 700 m | 29 | 211k | 28 | 211k |
+
 ## Round 2 (r2) changes
 All tables are in `src/world/ground/markings/plan2d.js` unless noted. Positions were read on 0.035–0.06 m/px crops of
 the BPDA 2023 ortho (`.agent/roads-markings/z-*.jpg`).
@@ -123,7 +139,7 @@ the BPDA 2023 ortho (`.agent/roads-markings/z-*.jpg`).
   across the reservation for every OSM crossing that meets the E-line track (7).
 - **ground.js**:
   - The `ctx.ground.roads[]` export now carries `src`, `leftAt` and `rightAt`.
-  - Curbs, decals and all markings are split into 250 m tiles (`splitTris` in geom2d.js) and hidden beyond 450 m
+  - Curbs, decals and all markings are split into 600 m tiles since r3 (`splitTris` in geom2d.js) and hidden beyond 450 m
     (decals beyond 300 m) by an `onUpdate` cull in ground.js. main.js is untouched.
 - **plan.js**:
   - `YARDS`: the front-yard mechanism (facade hit minus yard depth, which is the fences-railings rule; a soil `yard`
