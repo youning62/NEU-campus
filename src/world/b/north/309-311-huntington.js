@@ -271,7 +271,7 @@ export async function build(ctx) {
   collide(ctx, [F.xz(0, 0), F.xz(F.len, 0), F.xz(F.len, EXT_GLB), F.xz(0, EXT_GLB)], SHOP);   // collider = GLB strip front (1.4 m)
   // keep streetscape trees/props out of the shop extension + footprint (they poked through the shop roof)
   ctx.siteKeepOut = ctx.siteKeepOut || [];
-  ctx.siteKeepOut.push(poly, [F.xz(-0.2, -0.5), F.xz(F.len + 0.2, -0.5), F.xz(F.len + 0.2, EXT + 1.6), F.xz(-0.2, EXT + 1.6)]);
+  ctx.siteKeepOut.push(poly, [F.xz(-0.2, -0.5), F.xz(F.len + 0.2, -0.5), F.xz(F.len + 0.2, EXT_GLB), F.xz(-0.2, EXT_GLB)]);   // to the 1.4 m strip front: sidewalk free for streetscape
   label(ctx, { name: meta.name, zh: meta.zh, poly, view: F.xz(6.8, EXT + 5), look: F.xz(6.8, 0) });
   finish(ctx, B, '309-311-huntington');
 }
