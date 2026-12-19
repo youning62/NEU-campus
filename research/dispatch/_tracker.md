@@ -104,7 +104,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | west-village-g | westvillage | aa970a25906ee84bf | ACCEPTED |
 - NOTE: launch sb-huntington-317-331 once 319-huntington lands (north lead).
 - POLISH later edwards-rodgers: portal frontispieces slightly heavy/tall.
-| gardner-museum | fenway | af519913a6112a6e2 | r2 fix (Y outline, arched door, canted oriel, Piano copper/glass/banner/stair/greenhouse, reshoots) |
+| gardner-museum | fenway | af519913a6112a6e2 | ACCEPTED r2 (12 calls, 12.8k) |
 - 2026-12-17 00:12 UTC: machine restarted after 5h limit (reset 22:10). All agents resumed via SendMessage.
 - speare-hall, isec-bridge, edwards-rodgers, rotc-335 housekeeping/polish DONE (agents finished). speare: compare-f2/f7 predate reveal fix (minor).
 - POLISH later wentworth-quad: lamp posts olive-bronze not black; ground-floor windows by entrance slightly small.
@@ -202,3 +202,4 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - fences-railings: underpass ring band sits just under the top rail, not at the bottom.
 | cullinane-hall | core | adeeaec49509446b4 | running |
 | levine-hall | north | a83e2fcb4dbc84360 | running |
+- gardner-museum: Y slightly stronger; projecting white porch at north entrance; banner to current purple/yellow art; better Evans Way pose.

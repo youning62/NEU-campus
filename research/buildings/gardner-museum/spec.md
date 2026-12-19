@@ -114,8 +114,8 @@ listed in the module header.
 - Positions of the low east wing's garden-side windows are approximate.
 
 **r2 (Blender, lead fix list; bpy: .agent/gardner-museum/bpy/r2.py).**
-- North Y: a raised-brick outline (0.06 m proud), two 0.55 m arms from the eave (u 9.25 / 15.6) that split around the oriel,
-  joining at u 11.95, y 13.45 into a 0.6 m stem down to 5.0 m. Material = wall brick x 0.9. Stone plaques at the junction and at 7.4-8.4 m.
+- North Y: a raised-brick outline (0.10 m proud), two 0.55 m arms from the eave (u 9.25 / 15.6) that split around the oriel,
+  joining at u 11.95, y 13.45 into a 0.6 m stem down to 5.0 m. Material = wall brick x 0.86 (at x 0.9 it was invisible in game). Stone plaques at the junction and at 7.4-8.4 m.
 - North entrance: a flush buff-stone panel (u 7.9-10.9, 0-4.25 m) with an arched opening (centre u 9.4, 1.7 m wide,
   springing 2.65 m) and a dark door recessed 0.32 m with stone reveals. Measured on rect_north_08.
 - Oriel: a canted bay (3 faces: front 2.26 m, sides about 0.95 m, depth 0.84 m) on the existing corbel. Glazed with light stone sill, head, transom and mullions.
@@ -124,4 +124,4 @@ listed in the module header.
   - transparent lobby and bridge glass (glassLobby, alpha 0.3);
   - a light glazed stair box (glass skin, light mullions, buff flights and landings, light back wall).
 - Greenhouse lowered to BPDA (glass 6 m): eave 2.4 m, ridge 5.9 m, spine 6.2 m. The JS collider is now 6.2 m.
-- Garden-wall stucco merged into roofLead, lightened toward grey. Frees a draw call for glassLobby.
+- Garden wall merged into stoneTrim: it is buff in Mapillary 2852209688375095. This frees a draw call for glassLobby. Banner art lives in a strip of the palace-window atlas (x 0.875-1); the window cells were rescaled.

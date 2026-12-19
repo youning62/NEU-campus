@@ -27,7 +27,7 @@ Status legend: brief ready · dispatched · review · done (compare images revie
 |---|------|------|---------|------|---|--------|
 | 11 | mfa-garage | MFA Garage (20 Museum Rd) | w29863834 | BOS-C61Z8-9BNT3-BPZIW | 23.4 | **done** (r1 accepted; 10 draws / 10.0k; nit: brick slightly red/dark) |
 | 12 | smfa | SMFA at Tufts, 230 The Fenway (+ Van Alan Clark library) | w29650850 | BOS-MLCJS-3WZ0V-XP0M2 | 19.0 | **done** r1 (11 calls, 15.5k) |
-| 13 | gardner-museum | Isabella Stewart Gardner Museum (palace + Piano wing) | w29650851 | BOS-G4BFZ-…, BOS-IAPA9-…, BOS-1SRE1-…, BOS-5EXLX-… | 26.0 | fix #1 sent (Blender r1: 12 calls, 12.5k) |
+| 13 | gardner-museum | Isabella Stewart Gardner Museum (palace + Piano wing) | w29650851 | BOS-G4BFZ-…, BOS-IAPA9-…, BOS-1SRE1-…, BOS-5EXLX-… | 26.0 | **done** r2 (Blender, 12 calls, 12.8k) |
 | 14 | evans-way-tudbury | MassArt Evans Way / Tudbury residence | w29614453 | BOS-AK5EP-QBLTA-65THE | 23.7 | **done** r3 (Blender GLB 1.04 MB, 12 objects, 39.6k); owner = Wentworth |
 | 15 | louis-prang-row | 64 Louis Prang St, 7 Vancouver St, dorm w29650869 | w29616550, w29947325, w29650869 | BOS-DC0JW-…, BOS-D9Y8C-… | 14–17 | **done** r2 (7 calls, 35.4k) |
 
@@ -88,3 +88,4 @@ See `PALETTE` in `src/world/b/fenway/_kit/index.js`.
 - engine-37 follow-up: the roads-markings curb cut makes the JS apron float (13 cm lip). Fix agent approved: remove the apron quads (L174–187) and drop the lane lines to y≈0.03.
 - wit-beatty r1: fix #1 sent. Pavilion glass opaque; WENTWORTH navy panel sign; concrete lighter with recessed ribbon windows; re-shoot drone compare.
 - wit-ceis r1: fix #1 sent. W face too blue and flat (needs silver fins); roof screen too dark and small; ground glass opaque; E blades black.
+- gardner-museum accepted r2. Nits: Y faint; real N entrance has a projecting white porch (lead spec said flush); banner generic blue; Evans Way compare weak pose; no courtyard.
