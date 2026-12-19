@@ -2,6 +2,9 @@
 // assets/blender/interiors/snell-library.py from the official NEU floor maps georeferenced to the exterior
 // (research/interiors/snell-library/brief.md). Doors sit at the exterior module's entrance recesses
 // (src/world/b/core/snell-library.js: NW plaza entrance ENT, west main entrance e3); positions from georef.py ANCH.
+// Lower Level (floor -3.0, below grade): belowGrade() at the bottom of this file lets the player stand on Snell's walkable
+// surfaces below y = 0, which the engine's heightAt() ignores (lane-A request #14). Approved by the coordinator 2026-12-19;
+// it only answers for Snell's own below-grade surfaces and only where the engine finds nothing above 0. Remove it once #14 lands.
 import { registerInterior } from './registry.js';
 import { loadInteriorGLB } from './glb.js';
 import b64 from './_glb/snell-library.glb.js';
@@ -24,7 +27,9 @@ registerInterior({
       out: { x: 76.85, y: T, z: 171.16, yaw: 2.108 }, in: { x: 79.97, y: T, z: 171.32, yaw: -1.034 } },
   ],
   async build(ctx, group) {
-    const r = await loadInteriorGLB(ctx, group, b64);
+    const W = ctx.walkable, below = belowGrade(W);
+    let r;
+    try { r = await loadInteriorGLB(ctx, group, b64); } finally { below.stop(); }
     // Interior fill light: the shell blocks the sun, and hemisphere/env light alone reads cold and dim. Give the
     // non-emissive interior materials a warm self-illumination share instead of adding scene lights, which would also light the exterior.
     group.traverse((o) => {
@@ -32,6 +37,54 @@ registerInterior({
       if (!m || !m.color || (m.emissive && m.emissive.getHex() !== 0)) return;
       m.emissive = m.color.clone().multiply(new ctx.THREE.Color(0xfff2e0)).multiplyScalar(0.32);
     });
-    console.log(`[interior snell-library] meshes ${r.meshes} colliders ${r.colliders} walkables ${r.walkables}`);
+    console.log(`[interior snell-library] meshes ${r.meshes} colliders ${r.colliders} walkables ${r.walkables} (below grade ${below.count})`);
   },
 });
+
+// Lower Level support. The engine's walkable.heightAt() starts from 0 (`let best = 0`), so a walkable surface below y = 0 is
+// never returned and a player on the LL floor (-3.0) would be snapped up to 0. Until lane A supports negative surfaces
+// (research/interiors/requests.md, Snell LL request), this module keeps its own list of the Snell surfaces that reach below 0
+// (LL WALK_ tiles, the LL->F1 STAIR_ ramps) and answers for them only where the engine finds nothing above 0:
+// heightAt = engine result if > 0, else the highest Snell below-grade surface <= maxY, else the engine result.
+// Outside the Snell footprint nothing changes (no below-grade surface exists there).
+function belowGrade(W) {
+  const list = [], addFlat = W.addFlat, addFn = W.addFn;
+  const bb = (poly) => {
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const [x, z] of poly) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z); }
+    return { minX, maxX, minZ, maxZ };
+  };
+  W.addFlat = function (poly, y) { if (y < 0) list.push({ poly, y, bb: bb(poly) }); return addFlat.call(this, poly, y); };
+  W.addFn = function (poly, fn) {
+    if (poly.some(([x, z]) => fn(x, z) < 0)) list.push({ poly, fn, bb: bb(poly) });
+    return addFn.call(this, poly, fn);
+  };
+  const inPoly = (x, z, p) => {
+    let c = false;
+    for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+      if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c;
+    }
+    return c;
+  };
+  return {
+    get count() { return list.length; },
+    stop() {
+      W.addFlat = addFlat; W.addFn = addFn;
+      if (!list.length || W.__snellBelowGrade) return;
+      const heightAt = W.heightAt;
+      W.__snellBelowGrade = true;
+      W.heightAt = function (x, z, maxY = Infinity) {
+        const h = heightAt.call(this, x, z, maxY);
+        if (h > 0) return h;
+        let best = null;
+        for (const s of list) {
+          const b = s.bb;
+          if (x < b.minX || x > b.maxX || z < b.minZ || z > b.maxZ || !inPoly(x, z, s.poly)) continue;
+          const y = s.fn ? s.fn(x, z) : s.y;
+          if (y <= maxY && (best === null || y > best)) best = y;
+        }
+        return best === null ? h : best;
+      };
+    },
+  };
+}

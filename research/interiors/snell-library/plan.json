@@ -9,8 +9,8 @@
     {
      "id": "NEwing_outer_S",
      "px": [
-      20,
-      243
+      18.5,
+      242.5
      ],
      "world": [
       149.5,
@@ -20,8 +20,8 @@
     {
      "id": "NEwing_outer_N",
      "px": [
-      20,
-      408
+      18.5,
+      408.5
      ],
      "world": [
       139.7,
@@ -31,8 +31,8 @@
     {
      "id": "NEwing_inner",
      "px": [
-      135,
-      408
+      133.5,
+      408.5
      ],
      "world": [
       125.9,
@@ -42,8 +42,8 @@
     {
      "id": "NE_NW_corner",
      "px": [
-      135,
-      656
+      133.5,
+      656.5
      ],
      "world": [
       111.3,
@@ -53,8 +53,8 @@
     {
      "id": "SWwing_S",
      "px": [
-      687,
-      83
+      689.5,
+      81.5
      ],
      "world": [
       82.0,
@@ -64,8 +64,8 @@
     {
      "id": "SWwing_N",
      "px": [
-      687,
-      229
+      689.5,
+      230.5
      ],
      "world": [
       72.3,
@@ -75,8 +75,8 @@
     {
      "id": "saw_top_W",
      "px": [
-      502,
-      83
+      500.8,
+      82.2
      ],
      "world": [
       103.5,
@@ -86,15 +86,104 @@
     {
      "id": "tower_tip",
      "px": [
-      528,
-      735
+      528.0,
+      735.5
      ],
      "world": [
       61.0,
       128.15
      ]
+    },
+    {
+     "id": "SW_N_inner",
+     "px": [
+      628.5,
+      230.5
+     ],
+     "world": [
+      80.3,
+      190.8
+     ]
+    },
+    {
+     "id": "W_jog_out",
+     "px": [
+      628.5,
+      296.5
+     ],
+     "world": [
+      76.9,
+      183.8
+     ]
+    },
+    {
+     "id": "W_jog_in",
+     "px": [
+      597.5,
+      296.5
+     ],
+     "world": [
+      80.1,
+      182.1
+     ]
     }
-   ]
+   ],
+   "cp_note": "LL r1 (2026-12-19, Snell lead): 11 control points, px = OUTER face of the map wall line (edge scan + 6x zooms), world = exterior footprint vertices; 3 new W-facade points (SW wing N face end, W jog). Affine rms 0.67 / max 0.97 m, leave-one-out rms 0.89 m. Thin-plate and homography fits are not better (LOO 0.99 / 1.20 m): the map distortion is local, so +-0.3 m is not reachable from this map.",
+   "trace": {
+    "envelope_cut": {
+     "poly": [
+      [
+       0,
+       40
+      ],
+      [
+       730,
+       40
+      ],
+      [
+       730,
+       470
+      ],
+      [
+       569,
+       470
+      ],
+      [
+       569,
+       661
+      ],
+      [
+       549,
+       661
+      ],
+      [
+       549,
+       760
+      ],
+      [
+       505,
+       760
+      ],
+      [
+       505,
+       659
+      ],
+      [
+       134,
+       659
+      ],
+      [
+       134,
+       412
+      ],
+      [
+       0,
+       412
+      ]
+     ],
+     "note": "Lead, LL r1: G.envelope(\"LL\") = exterior footprint union (no entrance-recess voids: they are F1 features) inset 0.35, intersected with this plan-px polygon. Its edges lie OUTSIDE the facade wherever the LL map outline follows the facade (so the footprint governs there) and ON the map outline where the LL is set back: the W arcade strip (x 569, y 470-661; LL wall ~3.9 m inside the W1 arcade facade), the CORNER block right of the stair-2 tower (x 549) and the ENT recess left of the tower (y 659)."
+    }
+   }
   },
   "F1": {
    "image": "research/raw/interiors/snell-library/plan-1st-Floor.png",

@@ -90,3 +90,47 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
     as an opaque blue panel, so the lane-B West Addition interior (mullions on the exterior module, tables, red piers) is
     not visible through it. If the exterior uses an opaque "glass" material here, a semi-transparent or reflective-dim
     version would let the interior read through. No change is needed for gameplay. Curry lead, 2026-12-18.
+
+14. (snell-library, lane A `src/core/engine.js`) **Walkable surfaces below y = 0 are ignored.** `walkable.heightAt()` starts with
+    `let best = 0` and only accepts `y > best`, so a WALK_/STAIR_ surface below 0 is never returned and a player on the Snell
+    Lower Level (floor −3.0, below grade) is snapped up to y = 0. Request: start from "no surface" instead, e.g.
+    `let best = null; … if (y <= maxY && (best === null || y > best)) best = y; … return best ?? 0;`. For all current content
+    (every surface ≥ 0) the result is identical. Until then the Snell runtime module (`src/world/interiors/snell-library.js`,
+    `belowGrade()`) wraps `ctx.walkable.heightAt` and answers only for its own below-grade surfaces where the engine returns 0;
+    it can be removed once this lands. No terrain/ground change is needed: from inside the LL the ground is not visible
+    (checked with a test LL box, `.agent/snell-library-lead/lltest/b.png`). Snell lead, 2026-12-19.
+
+15. (exp, lane A `src/world/b/columbus/exp.js`, low priority / FYI) **Ground-floor glass is opaque from outside; robotics bay.**
+    (a) The `expLobby` material (ground glazing 0..4.94 on offset(F, -1.8)) is an opaque painted texture, so the lane-B
+        interior (front lobby, front stair, 2-storey robotics high bay with the yellow 12-ton crane) cannot be seen from
+        Columbus Ave. NEU News 2023-06-07: "The street-facing wall is all glass — permitting curious pedestrians another
+        view of the space". Request: a semi-transparent / reflective-dim glass for the ground ring at least along the
+        Columbus Ave face and the E corner (plan u 11.5..45 of the interior frame = world from (147.8, 322.9) round the
+        E corner to (161.4, 287.8)); the interior supplies its own inner glazing + mullions 0.15 m inside, so no
+        texture is needed behind it. From inside the exterior glass is invisible (single-sided), which is fine.
+    (b) FYI: in photo 053123_AS_EXP_003 (NEU, reference only) the robotics bay at the E corner has continuous glazing from
+        the floor to ~9 m (no 1.8 m recess / soffit at 4.94 there). The interior follows the exterior (glass at Gi to 4.94,
+        thin dark transom, then a skin on the curtain line 5..9.3). If you revise the E corner, tell the EXP lead.
+    (c) No blocking geometry: the exterior's ground collider (offset -1.6) and door groups (0.7 m behind the glazing)
+        are compatible with the interior (inner face at offset -1.95, vestibules start at the door line). EXP lead, 2026-12-19.
+
+16. (isec, lane A `src/world/b/columbus/isec.js`) **East plaza entrance missing.** The official "ISEC Atrium" layout
+    (eventvenues.sites.northeastern.edu/files/2025/01/ISEC-Atrium_Layouts.pdf, traced + georeferenced in
+    research/interiors/isec/trace.py, fit RMS 0.10 m) shows a 4-leaf entrance (two double doors) in the drum's EAST glass
+    facing the Columbus Ave plaza, between world (196.13, 261.03) and (191.43, 264.15), plus a glass door pair just S of
+    the recess door at (199.96, 255.35)-(198.35, 256.65). The exterior has only the recess door, the west door and the
+    Caffè Strega door. Request: add a door frame (like `doorAt`) on the drum ground glass over that span; the interior
+    builds the matching inner frame on its glass line and will register the door (out-point outside FULL). ISEC lead, 2026-12-19.
+
+17. (isec, lane A, FYI / low priority) **Drum ground-floor recess.** The exterior recesses the ground glass 3.2 m behind
+    the OSM line (GL0 = -3.2; spec.md first said -1.5). The official layout puts the ground glass 0.9-2.3 m further out:
+    e.g. the classroom box SW corner at world (160.66, 243.47), the glass W of the cafe ending at (169.85, 251.61), the SE
+    glass at (189.41, 261.01)-(190.89, 264.23). The interior follows the exterior's GL0 (exterior wins); change only if
+    your photos agree. ISEC lead, 2026-12-19.
+
+18. (isec, lane A `src/world/b/columbus/isec.js` ~line 568) **Recess-door canopy points into the building.**
+    `K.segBox([203.0, 253.2], [200.6, 254.7], 4.2, 4.4, 2.4, 'aluminum', 1.0)`: segBox offsets along (-dz, dx), which for
+    this a->b points INTO the atrium, so the 2.4 m canopy box sits 0..2.2 m inside the glass connector at y 4.2-4.4
+    (visible from the lane-B atrium as a floating slab over the main door), and nothing covers the door outside. Request:
+    offset -1.0 (outward). Same check for the door head just above it (`..., 0.2, 'aluminum', 0.12)` = 0.02..0.22 m inside).
+    The interior hides it in a vestibule soffit meanwhile. ISEC lead, 2026-12-19.

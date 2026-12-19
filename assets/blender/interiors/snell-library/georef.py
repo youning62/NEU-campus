@@ -95,11 +95,17 @@ ANCH = {
 INSET = 0.35   # interior face of perimeter walls sits this far inside the exterior wall plane (exterior reveals are 0.28-0.3 deep)
 
 def envelope(floor):
-    """Usable interior polygon of a floor (shapely). F1/F2 exclude the exterior recess voids (+INSET)."""
+    """Usable interior polygon of a floor (shapely). F1/F2 exclude the exterior recess voids (+INSET).
+    LL (below grade): footprint union inset, cut by plan.json LL.trace.envelope_cut (the LL map's set-backs)."""
     from shapely.geometry import Polygon
     from shapely.ops import unary_union
     parts = [Polygon(FOOT[k]).buffer(0) for k in ['MAIN', 'NW_WING', 'ENTRY', 'NE_WING', 'CORNER', 'SW_WING', 'TOWER']]
     env = unary_union(parts).buffer(0.05, join_style=2).buffer(-0.05, join_style=2)
+    if floor == 'LL':
+        env = env.buffer(-INSET, join_style=2).intersection(Polygon(poly('LL', trace('LL')['envelope_cut']['poly'])))
+        if env.geom_type == 'MultiPolygon':
+            env = max(env.geoms, key=lambda g: g.area)
+        return env.simplify(0.03)
     y0 = Y[floor]
     for k, a in ANCH.items():
         if a['top'] is None or y0 >= a['top']: continue
@@ -121,7 +127,7 @@ if __name__ == '__main__':
         print(f"{k}: x = {M[0,0]:+.5f}*px {M[1,0]:+.5f}*py {M[2,0]:+.3f};  z = {M[0,1]:+.5f}*px {M[1,1]:+.5f}*py {M[2,1]:+.3f}"
               f"  | scale {sx:.4f}/{sz:.4f} m/px, image +x -> {rot:.1f} deg | resid rms {RES[k]['rms']:.2f} max {RES[k]['max']:.2f} m")
         print('   ', RES[k]['per_point'])
-    for f in ['F1', 'F2', 'F3', 'F4']:
+    for f in ['LL', 'F1', 'F2', 'F3', 'F4']:
         e = envelope(f); print(f, 'envelope area', round(e.area), 'm2, verts', len(e.exterior.coords))
     print('U', U, 'N', N, 'ROT', ROT)
 
@@ -204,6 +210,13 @@ def recess_glass_for_edge(a, b, floor, tol=0.6):
         if L < 0.2: continue
         if abs(((b[0] - a[0]) * tx + (b[1] - a[1]) * tz) / L) > 0.97 and d < tol: return k
     return None
+
+def stair1_bottom():
+    """Lowest floor of Main Stairwell 1: 'LL' once the LL VC zone publishes "stair1_bottom": "LL" in plan_ll_vc.json, else 'F1'.
+    zone_vc (F1 landing) and zone_f1 (F1 slab over the shaft) read it, so the F1 shaft floor opens only when the LL flights exist."""
+    f = os.path.join(ROOT, 'research/interiors/snell-library/plan_ll_vc.json')
+    try: return json.load(open(f)).get('stair1_bottom', 'F1')
+    except Exception: return 'F1'
 
 def holes(floor):
     """Slab openings (stairs, voids) published by the vertical-circulation zone in plan_vc.json -> shapely polygons."""

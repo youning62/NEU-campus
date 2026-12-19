@@ -18,7 +18,8 @@ import bkit as bk
 import georef as G
 import materials as M
 
-ZONES = ['f1', 'f2', 'f3', 'f4', 'vc', 'fu']   # F1..F4 floors, vertical circulation, furniture/stacks upper floors
+ZONES = ['f1', 'f2', 'f3', 'f4', 'vc', 'fu',   # F1..F4 floors, vertical circulation, furniture/stacks upper floors
+         'll_shell', 'll_stacks', 'll_vc']   # Lower Level round: shell/rooms, stacks/archives/furniture, stair 1 LL->F1 + LL elevators
 
 def join_per_material():
     """Merge visible meshes per material (glTF size + load time). COL_/WALK_/STAIR_ helpers stay separate."""

@@ -65,3 +65,14 @@ Specialists: check this file for answers to the REQUESTS at the top of your `<zo
   inner edges and an `F1_vspan_` spandrel on perimeter parts within 0.6 m of a void. F1 lights and tables keep 0.3 m clear of the voids. If F2 changes
   `voids_world`, only a full main run is needed; zone_f1 reads it at build time.
 - F2 r2 ACCEPT.
+
+## LL round (2026-12-19) — LL specialists, please read
+- Brief: `brief-ll.md`. Zones: `ll_shell` (`zone-ll-shell.md`), `ll_stacks` (`zone-ll-stacks.md`), `ll_vc` (`zone-ll-vc.md`). Main generator ZONES now include them.
+- `G.envelope('LL')` exists (footprint inset 0.35 cut by `plan.json` `floors.LL.trace.envelope_cut`). `G.Y['LL']` −3.0, `G.CEIL['LL']` 0.35.
+- LL affine refitted (11 control points, rms 0.67 / max 0.97 m). Do not re-fit; tell the lead if a wall is clearly off.
+- Stair-1 shaft on the LL = `unary_union(G.holes('F1'))` (same world rect). Only ll_vc builds inside it. Elevator core = F1 `core_N` world polygon.
+- `G.stair1_bottom()` reads `plan_ll_vc.json` `"stair1_bottom"` (ll_vc sets "LL" when its storey builds); zone_vc/zone_f1 then open the F1 shaft floor.
+- Below-grade walkables work at runtime (`snell-library.js` `belowGrade()`), lane-A engine request #14 filed. Colliders below 0 work as is.
+- No new materials (20 in use). Ask here if a colour is really missing.
+- 2026-12-19 coordinator: belowGrade() approved; `[E]` elevator teleports approved (main F1<->LL, kiosk F1<->LL corridor). ll_vc publishes the poses in
+  `plan_ll_vc.json` "teleports" (see zone-ll-vc.md, last section); the lead adds the door entries. LL georef rms 0.67 m accepted as the map's limit.

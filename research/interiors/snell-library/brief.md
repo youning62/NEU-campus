@@ -30,7 +30,7 @@ NE wing inner corner, NE/NW chamfer, SW wing S/N corners, sawtooth top-W corner,
 
 | floor | x = | z = | scale (m/px) | rms / max residual |
 |---|---|---|---|---|
-| LL | −0.11617·px −0.06038·py +166.536 | +0.06359·px −0.11342·py +178.054 | 0.132/0.129 | 0.65 / 1.14 m |
+| LL (r1, 11 pts, see brief-ll.md) | −0.11491·px −0.06030·py +166.224 | +0.06283·px −0.11306·py +178.089 | 0.131/0.128 | 0.67 / 0.97 m |
 | F1 | −0.11468·px −0.05934·py +167.329 | +0.06128·px −0.11248·py +180.732 | 0.130/0.127 | **0.58 / 0.96 m** |
 | F2 | −0.11246·px −0.05894·py +166.260 | +0.06082·px −0.11101·py +179.559 | 0.128/0.126 | 0.58 / 1.14 m |
 | F3 | −0.11257·px −0.05859·py +167.053 | +0.06077·px −0.11152·py +179.969 | 0.128/0.126 | 0.62 / 0.99 m |
@@ -128,6 +128,8 @@ F1 room list (from the map; all modelled):
 5. Commons: re-checked 2026-12-18 (category `Snell Library` is empty; searches "Snell Library Northeastern/interior/study/Boston inside",
    "Northeastern University (Boston) library interior/reading room" return only exteriors or unrelated files). No openly licensed interior photo
    exists, so no compare can be committed. Repeat only if new uploads are expected.
+6. **LL round (2026-12-19): see `brief-ll.md`** (LL sources, 11-point georeference rms 0.67 / max 0.97 m, `G.envelope('LL')`, below-grade runtime support,
+   zones `ll_shell` / `ll_stacks` / `ll_vc` with briefs `zone-ll-shell.md`, `zone-ll-stacks.md`, `zone-ll-vc.md`).
 
 ## 8. Zone status (lead's view)
 | zone | owner | status | verdict |

@@ -27,10 +27,17 @@ def build(bk, G, M):
     # ---------------- floor, walkable, ceiling ----------------
     stone = unary_union([Polygon(P(tr['public_grey'])), Polygon(P(tr['lobby']))]).intersection(env).buffer(0)
     carpet = env.difference(stone).buffer(0)
-    for i, g in enumerate(getattr(carpet, 'geoms', [carpet])):
-        if g.area > 0.5: K.slab(f'F1_floor_c{i}', M.get('floor_carpet'), list(orient(g, 1).exterior.coords), y0 - G.SLAB, y0)
-    for i, g in enumerate(getattr(stone, 'geoms', [stone])):
-        if g.area > 0.5: K.slab(f'F1_floor_s{i}', M.get('floor_stone'), list(orient(g, 1).exterior.coords), y0 - G.SLAB, y0 + 0.004)
+    if G.stair1_bottom() == 'LL' and G.holes(F):
+        # LL round (lead): stair 1 continues down to the Lower Level (zone_ll_vc), so the F1 slab is open over the whole shaft;
+        # zone_vc then builds the F1 floor landing itself (as on F2/F3). Holes need slab_shape (K.slab cannot do holes).
+        sh = unary_union(G.holes(F))
+        K.slab_shape('F1_floor_c', M.get('floor_carpet'), carpet.difference(sh), y0 - G.SLAB, y0, min_area=0.5)
+        K.slab_shape('F1_floor_s', M.get('floor_stone'), stone.difference(sh), y0 - G.SLAB, y0 + 0.004, min_area=0.5)
+    else:
+        for i, g in enumerate(getattr(carpet, 'geoms', [carpet])):
+            if g.area > 0.5: K.slab(f'F1_floor_c{i}', M.get('floor_carpet'), list(orient(g, 1).exterior.coords), y0 - G.SLAB, y0)
+        for i, g in enumerate(getattr(stone, 'geoms', [stone])):
+            if g.area > 0.5: K.slab(f'F1_floor_s{i}', M.get('floor_stone'), list(orient(g, 1).exterior.coords), y0 - G.SLAB, y0 + 0.004)
     K.walk_tiles('F1_', env.difference(unary_union(G.holes(F)) if G.holes(F) else Polygon()), y0, U, N)
     if not os.environ.get('SNELL_NOCEIL'):   # diagnostic top-down builds hide ceilings
         hl = unary_union(G.holes(F) + G.holes('F2')) if (G.holes(F) or G.holes('F2')) else Polygon()
