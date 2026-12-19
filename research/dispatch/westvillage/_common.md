@@ -1,5 +1,9 @@
 ## Common rules for every `westvillage` building / site / shop-block agent (read fully)
 
+## SCOPE (2026-12-19, from the user)
+- Fine detail is only for NEU main-campus buildings (all West Village buildings qualify). **Prioritise what is visible from the main paths and streets**: massing and heights, materials and colours, window rhythm, and entrances/signage. Do not spend rounds on minor ornament or faces nobody can see; plain inferred treatment is fine there.
+- Non-NEU shop blocks: simple massing plus storefront signage from photos only.
+
 ## BLENDER SWITCH (2026-12-18) — overrides anything below about writing geometry in JS
 - Read `research/dispatch/BLENDER_SWITCH.md` and `.claude/skills/blender-model/SKILL.md` first.
 - **Geometry lives in `assets/blender/westvillage/<slug>.blend`**, exported to `assets/glb/westvillage/<slug>.glb` (blend2glb.py). Edit headless only (`blender -b <blend> --python .agent/<slug>/edit.py`, save inside the script); never use the live Blender on :9876.

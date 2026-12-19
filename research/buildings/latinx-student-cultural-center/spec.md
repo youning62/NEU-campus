@@ -27,6 +27,80 @@ OSM w29945725 Latinx Student Cultural Center  osm h=8.7 est=0
 
 Mapillary images: CC-BY-SA 4.0, Mapillary contributors (ids in file names; see research/ATTRIBUTION.md).
 
-## Notes (hand-written)
+## Notes (hand-written, 2026-12-19)
 
-_TODO: architect/year/floors/materials, per-facade bay rhythm, windows, bands, entrances, signage, roof equipment, landscape._
+### Identity (round 1 was wrong)
+104 Forsyth St is **not a small house**: it is a two-storey, flat-roofed brick block (early/mid-20th-c. utilitarian
+school/office type) whose N and W walls (and the S entrance wing) are covered by a large community mural (tree of life,
+dancing couple, flags of Latin American nations, a painted portal, a painted brick "school house", monarch butterfly,
+waves, swirl and globe at the entrance). A one-storey entrance wing at the S end carries the door, a raised landing
+with steps and a ramp, and the red NEU sign. Neighbours: Forsyth Building N across the service drive/parking
+(≈7–8 m gap; no shared wall), Forsyth St W, Dana Research Center SE.
+
+### Sources actually used (looked at every one)
+- **Commons `File:Northeastern University Latinx Student Cultural Center.jpg`** (Edward Orde, 2020-03-26, CC BY-SA 4.0):
+  N + W facades from the Forsyth St crossing — THE reference for window groups, heights, coping, rooftop HVAC.
+  ({{Location}} (−72.9,157.9) is inside a building in game; the photo is taken from ≈(−70,166).)
+- Mapillary 4277297075654235 (2021, S entrance wing, door, landing, rails, sign "Latinx Student Cultural Center",
+  wall lanterns, roof railing), 204825777944423 (2017, low wing W face + sign, roof railing, HVAC), 1597982493737104
+  (2017, W facade), 1125463970258660 / 2280514889478001 (2026 panos, N facade), 1136561702422793 (2026 pano, W),
+  151363993560541, 473952423863980, 176380401072459 (2021, W facade from Forsyth St N), 1616264810181043 (2026 pano, S).
+  Mapillary GPS of the 2017/2021 perspective shots is off by up to ~14 m (they were taken from the road).
+- BPDA BOS-HW4UZ-AA8KP-H7000 (main roof 8.0–8.06 m, S wing 4.5–5.0 m over z 188.5–193.3), BPDA 2023 ortho (PDDL):
+  low wing at z 188–193; Esri World Imagery (reference only): white roof, dark unit W of centre.
+
+### Massing (game x,z; y above grade)
+| part | footprint | parapet top | roof |
+|---|---|---|---|
+| 2-storey block | OSM NE (−42.6,170.1), NW (−51.7,171.4), then along the W edge to s = 17.0 (−49.61,188.27), E edge (−42.35,188.27) | 8.06 (BPDA) | 7.6 |
+| S entrance wing | (−49.61,188.27) → (−49.04,192.8) → (−42.28,192.8) → (−42.35,188.27) | 4.8 (BPDA 4.5–5.0) | 4.4 |
+The wing extends 1.2 m S of the OSM outline (BPDA 193.3, ortho ≈193). Parapet 0.3 m thick with a thin dark metal coping.
+
+### Facade W (Forsyth St, az 263; s from the NW corner)
+Two storeys; GF windows sill 1.4 / head 3.5, 2F sill 4.8 / head 7.1 (Commons, scaled to 8.06 m; ±0.2).
+- 3-light group (3 double-hung sashes, dark grey frames) s 2.0–5.1, both floors.
+- blank mural s 5.1–9.45 (dancing couple, painted turquoise portal at s 6.85–8.35 — painted, not a door).
+- 6-light group s 9.45–15.75 both floors, inside a painted brick "school house" with two lettered roof boards.
+- 2-storey ends s 17.0; low wing s 17.0–21.56: two single sashes s 18.4–19.25 and 20.1–20.95, y 1.5–3.35.
+Sash width ≈1.05 m (perspective fit of the Commons photo; ±10 %).
+### Facade N (parking side, az 352; s from the NE corner, 9.19 m)
+Narrow single window s 1.1–1.95 and a 3-light group s 4.3–7.25, both floors; tree of life on the NW corner; CCTV dome
+at the NW corner (y≈4.3). Painted earth band 0–0.9 m.
+### Facade S (entrance wing, az 180; s from the SW corner, 6.76 m)
+Black steel door s 2.6–3.55 on a landing at +0.6 (1.5 m deep, s 1.6–6.76), 3 risers to the W, 1:12 ramp E along the wall
+(5.4 m), black pipe railings; wall lanterns at s 1.9 and 4.1, y 2.75–3.05; red NEU sign (white serif "Northeastern
+University" / "Latinx Student Cultural Center", white border) at the SW corner, y 1.65–2.32, overhanging the W wall line
+(appears edge-on in the Commons photo). Upper S wall of the 2-storey block above the wing: mural (mountains, sky).
+Black pipe railing on the low roof along its W and S edges.
+### Facade E (az 89) — no imagery
+Unpainted red-brown brick assumed, 3-light groups at s 7–10 and 13.5–16.5 (from the SE corner), one single sash in the
+wing. Low accuracy.
+### Roof
+White/grey membrane; black packaged HVAC unit ≈1.9 × 4.2 m, 1.6 m tall, close to the W parapet at z≈177–181 (Commons,
+Esri); small condenser; floodlight post near the W parapet.
+
+### Colours (sampled in shade)
+Window frames #33373a; glass dark #2c3238 with ~40 % sashes showing white blinds (#aeb2b1); sills/landing concrete
+#a9a59d; coping dark metal; unpainted brick #8e5440. Mural: sky blue #2f78c4→#8fc7e8, tree greens #3f9a3c/#58b545,
+trunk #6b4029, red dress #c8302a, pale yellow-green field #c9dc63, painted brick house #b47a58, waves #2a62bd,
+entrance swirl blues + pink #e9a3c4 / teal #5cc4c8.
+
+## Modelling (Blender, 2026-12-19)
+- `assets/blender/core/latinx-student-cultural-center.blend` generated headless by
+  `.agent/latinx-student-cultural-center/model.py` (copy: `model.py` here); collection `latinx_src` = editable parts
+  (mass prisms with Boolean parapet wells, joined Boolean window recesses 0.22 m deep, sash frames with mullions and
+  meeting rails, sills, door, landing/steps/ramp, pipe rails, lanterns, sign, roof units), `latinx_export` = one baked
+  mesh per material (9 materials).
+- **Mural texture**: one 2048×1024 JPEG atlas (`mural.py`, copy here) painted procedurally as a *stylised impression*
+  of the mural's composition and colour fields (not a copy of the artwork, no photo pixels), with a brick-coursing
+  overlay; the red sign face is in the same atlas. UVs are assigned per facade in the bake step (64 px/m).
+- JS module: colliders (2-storey 0–8.1, wing 0–5.8), walkable landing/steps/ramp + rail colliders, label 拉丁裔学生文化中心.
+
+## Budget and compares
+- GLB `assets/glb/core/latinx-student-cultural-center.glb` 0.49 MB (one 2048×1024 JPEG atlas); 9 materials = 9 draw calls;
+  3,344 triangles.
+- `compare-west-north.png` (Commons, pose ≈(−67.5,1.6,163) yaw 230 pitch 8, hfov 67), `compare-north.png` (Mapillary
+  pano 1125463970258660, yaw corrected to 205), `compare-south.png` (4277297075654235, pose (−52.5,1.7,205.5,351.5,7.6)),
+  `compare-southwest.png` (204825777944423, pose (−55.5,1.7,206,0,11.5)), `compare-aerial.png` (BPDA ortho vs top-down
+  shot from 60 m; tall neighbours lean in the perspective shot). Composed with `.agent/latinx-student-cultural-center/compose.py`
+  (crop of the game frame to the reference hfov/aspect, no distortion).

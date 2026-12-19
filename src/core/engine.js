@@ -2,6 +2,21 @@
 import * as THREE from 'three';
 import { Sky } from 'three/examples/jsm/objects/Sky.js';
 import { pointInPoly, bbox, centroid, signedArea } from './util.js';
+import { pickQuality, installGrade, createPost } from './post.js';
+import { createMaterialEnhancer } from '../world/lib/matEnhance.js';
+
+// The NEU core (Snell / Curry / Krentzman Quad / Ell-Dodge-Richards-Hayden-Churchill-Mugar / Forsyth St edge / main gate
+// on Huntington): where material enhancement and AO are applied and tuned. Game metres, x east, z south.
+export const CORE_BOX = { minX: -120, maxX: 240, minZ: -130, maxZ: 230 };
+
+// Lighting per quality preset. 'low' = the original values (look and cost unchanged).
+//   hemi = [base, +day], env = PMREM sky environment scale, exposure = [base, +day], fog density
+const LIGHT = {
+  low: { hemi: [0.25, 0.45], sun: 2.8, env: 0.12, exposure: [0.55, 0.4], fog: 0.00022 },
+  // less flat fill, more image-based light from the sky (blue-ish shadows, real reflections), stronger sun
+  med: { hemi: [0.12, 0.10], sun: 3.4, env: 0.22, exposure: [0.57, 0.42], fog: 0.00030 },
+};
+LIGHT.high = LIGHT.med;
 
 export function createEngine(canvas, data) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
@@ -10,6 +25,10 @@ export function createEngine(canvas, data) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.9;
+  // render quality preset (?q=low|med|high), see post.js
+  const quality = pickQuality(renderer);
+  const L = LIGHT[quality];
+  if (quality !== 'low') { installGrade(); renderer.toneMapping = THREE.CustomToneMapping; }
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -36,13 +55,15 @@ export function createEngine(canvas, data) {
   sun.shadow.normalBias = 0.6;
   scene.add(sun, sun.target);
 
-  scene.fog = new THREE.FogExp2(0xc9d6e3, 0.00022);
+  scene.fog = new THREE.FogExp2(0xc9d6e3, L.fog);
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();
   const envSky = new Sky(); envSky.scale.setScalar(1000); envScene.add(envSky);
   let envRT = null;
-  let envScale = 0.12;
+  let envScale = L.env;
+  const enhancer = quality === 'low' ? null : createMaterialEnhancer({ THREE, scene }, { box: CORE_BOX });
+  let post = null; // created after the engine object (needs camera); see ctx.post below
 
   // ---------- time of day ----------
   const timeListeners = [];
@@ -65,16 +86,19 @@ export function createEngine(canvas, data) {
       time.night = 1 - day;
       const warm = THREE.MathUtils.clamp(1 - (elev - 2) / 25, 0, 1);
       sun.color.setRGB(1, 0.95 - 0.35 * warm, 0.87 - 0.55 * warm);
-      sun.intensity = 2.8 * day;
-      hemi.intensity = 0.25 + 0.45 * day;
+      sun.intensity = L.sun * day;
+      hemi.intensity = L.hemi[0] + L.hemi[1] * day;
       hemi.color.setRGB(0.55 + 0.26 * day, 0.6 + 0.29 * day, 0.75 + 0.25 * day);
-      renderer.toneMappingExposure = 0.55 + 0.4 * day;
+      renderer.toneMappingExposure = L.exposure[0] + L.exposure[1] * day;
+      if (quality !== 'low') hemi.groundColor.setRGB(0.36 + 0.06 * day, 0.35 + 0.05 * day, 0.31 + 0.04 * day); // darker bounce
       const fogDay = new THREE.Color(0xc9d6e3), fogNight = new THREE.Color(0x0d1320), fogDusk = new THREE.Color(0xd9b49a);
       scene.fog.color.copy(fogDay).lerp(fogDusk, warm * day * 0.7).lerp(fogNight, time.night);
       if (envRT) envRT.dispose();
       envRT = pmrem.fromScene(envScene, 0, 0.1, 2000);
       scene.environment = envRT.texture;
       scene.environmentIntensity = (0.25 + 0.75 * day) * envScale;
+      if (enhancer) { enhancer.run(); enhancer.setEnv(envRT.texture, scene.environmentIntensity); }
+      if (post) post.update(time);
       for (const fn of timeListeners) fn(time);
     },
   };
@@ -198,7 +222,25 @@ export function createEngine(canvas, data) {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
+    if (post) post.setSize(window.innerWidth, window.innerHeight);
   });
 
-  return { THREE, renderer, scene, camera, sky, sun, hemi, time, colliders, walkable, labels, onUpdate, updaters, data };
+  const ctx = { THREE, renderer, scene, camera, sky, sun, hemi, time, colliders, walkable, labels, onUpdate, updaters, data, quality };
+  // ---------- post chain: ctx.post.render(dt) replaces renderer.render(scene, camera) in the frame loop ----------
+  // Until main.js calls ctx.post.render(), the plain renderer.render(scene, camera) call from the loop is routed
+  // through the chain (guarded against re-entry; any other scene/camera, e.g. PMREM, passes straight through).
+  post = createPost(ctx, quality, { coreBox: new THREE.Box3(new THREE.Vector3(CORE_BOX.minX, -5, CORE_BOX.minZ), new THREE.Vector3(CORE_BOX.maxX, 120, CORE_BOX.maxZ)) });
+  ctx.enhancer = enhancer;
+  if (post.enabled) {
+    const rawRender = renderer.render.bind(renderer);
+    let inPost = false, explicit = false;
+    const postRender = post.render;
+    post.render = (dt) => { explicit = true; inPost = true; try { postRender(dt); } finally { inPost = false; } };
+    renderer.render = (s, c) => {
+      if (inPost || explicit || s !== scene || c !== camera || renderer.getRenderTarget() !== null) return rawRender(s, c);
+      inPost = true; try { postRender(0); } finally { inPost = false; }
+    };
+  }
+  ctx.post = post;
+  return ctx;
 }

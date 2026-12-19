@@ -43,16 +43,15 @@ const WIDTH_FIX = [
 // apparatus bays, concrete sidewalk either side (fenway lead relay). Frame: front wall A_FE -> A_FW, n = toward the road.
 const E37 = { o: [-563.7, 277.2], t: [-0.8755, 0.4832], n: [-0.4832, -0.8755] };
 const e37 = (u0, u1, d0, d1) => [[u0, d0], [u1, d0], [u1, d1], [u0, d1]].map(([u, d]) => [E37.o[0] + E37.t[0] * u + E37.n[0] * d, E37.o[1] + E37.t[1] * u + E37.n[1] * d]);
-const DRIVE_CUTS = [e37(0.15, 14.35, -0.3, 9)];
+// fenced asphalt lot north of WIT (fenway lead, research/buildings/wit-ira-allen/compare-north.png; ortho z-wit2):
+// was base land; no stall paint visible on the ortho -> plain asphalt (road layer), no stalls
+const LOT_POLYS = [[[-376, 364.4], [-339.2, 370], [-344.8, 385.2], [-355.2, 390], [-366.4, 383.6], [-378.4, 376.4]]];
+const DRIVE_CUTS = [e37(0.15, 14.35, -0.3, 9), ...LOT_POLYS];
 const CONC_POLYS = [e37(-14, 30, -0.5, 9)];
 // Front yards: the public sidewalk stops at the yard fence; behind it a soil / planting surface (plan.yard).
 // 'along': fence = first facade hit outward from the curb minus `yard` (same rule as streetscape/fences-railings
 // runs.js ststephen-n / -s, so paving and fence agree); gaps = stoop walks (paved, gapW wide).
-const YARDS = [
-  { road: 'Saint Stephen Street', a: [-4, -153], b: [236, -342], side: 'N', yard: 1.9, gapW: 1.7,
-    gaps: [[-16, -155], [17, -173], [25, -177.5], [46, -187], [78, -205], [162, -275], [180.5, -295.5], [185, -300.5]], skip: /Fenway Center/ },
-  { road: 'Saint Stephen Street', a: [96, -222], b: [222, -322], side: 'S', yard: 1.7, gapW: 1.7, gaps: [] },
-];
+const YARDS = []; // St Stephen N/S yards (yard 1.9 / 1.7 m) dropped by the r2 scope triage; the mechanism stays
 // Fenway Center SE narthex front (north lead; ortho strip-fc): planted bed + iron fence 2.0 m in front of the OSM
 // narthex wall (134.1,-239)-(127.4,-231.6), joined to the NE fence start (132.92,-240.08) (fenway-center spec r2)
 const YARD_POLYS = [[[132.92, -240.08], [135.58, -237.66], [128.88, -230.26], [127.4, -231.6], [134.1, -239]]];

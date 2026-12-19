@@ -25,6 +25,11 @@ async function start() {
   // during build(); streetscape modules (which run later) read it, e.g. for tree / lamp clearance from awnings.
   ctx.shopfronts = [];
   window.__ctx = ctx;
+  // Core campus (Snell / main gate / Curry loop + the quads) stays full quality; the periphery (MFA, west
+  // Huntington, Green Line portal, Fenway, Columbus...) is culled to proxies sooner and casts no shadows.
+  // ctx.coreFactor(x, z): 0 inside the core, ramping to 1 at coreRadius + 300 m (for fading expensive effects).
+  ctx.coreCenter = new THREE.Vector3(60, 0, 60); ctx.coreRadius = 190;
+  ctx.coreFactor = (x, z) => THREE.MathUtils.clamp((Math.hypot(x - ctx.coreCenter.x, z - ctx.coreCenter.z) - ctx.coreRadius) / 300, 0, 1);
 
   // 1) Per-building modules (src/world/b/<region>/<slug>.js) and shop blocks (src/world/shopblocks/*.js)
   //    OVERRIDE the round-1 modules: the buildings / POIs they claim are hidden from legacy modules.
@@ -145,8 +150,8 @@ async function start() {
   const q = new URLSearchParams(location.search);
 
   // Render pipeline perf (research/perf/audit.md, "Pipeline fixes"). ?pipe=0 turns all of it off for A/B.
-  //   ?far=<m>      building modules (b/*, shopblocks/*) farther than this are hidden and drawn as merged far
-  //                 proxies (one draw per 250 m tile). Default 350; ?far=0 = off.
+  //   ?far=<m>      building modules (b/*, shopblocks/*) touching the core campus that are farther than this are hidden
+  //                 and drawn as merged far proxies (one draw per 250 m tile). Default 350; ?far=0 = off (also ?farp).
   //   ?shadowdt=<s> shadow map is re-rendered only when the player moves > 2 m, the view turns > 8 deg,
   //                 the sun moves, or at least every <s> seconds (moving cars / people). Default 0.25; 0 = every frame.
   //   ?shadows=<m>  half-size of the sun's shadow frustum, pushed forward along the view. Default 120 (was 160, centred).
@@ -160,9 +165,12 @@ async function start() {
     for (const r of modReplaces.get(name)?.replaces || []) { if (byId.has(r)) out.add(byId.get(r)); for (const b of byName.get(r) || []) out.add(b); }
     return [...out].filter((b) => b.p && b.p.length >= 3);
   };
+  // core campus / periphery split: see ctx.coreCenter above
+  //   ?farp=<m>  near radius for periphery modules (default 200)
+  const farPeri = q.has('farp') ? +q.get('farp') : 200;
   if (farNear > 0) {
     const t0 = performance.now();
-    const fc = createFarCull(ctx, { near: farNear, hyst: 30, tile: 250, footprintsFor });
+    const fc = createFarCull(ctx, { near: farNear, nearPeri: farPeri, core: { x: ctx.coreCenter.x, z: ctx.coreCenter.z, r: ctx.coreRadius }, hyst: 30, tile: 250, footprintsFor });
     fc.build();
     ctx.farCull = fc;
     ctx.onUpdate((dt) => fc.tick(dt));

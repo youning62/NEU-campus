@@ -58,9 +58,12 @@ function convexHull(pts) { // pts: [[x,z]...] -> hull (ccw in x/z)
 const polyArea = (p) => { let a = 0; for (let i = 0; i < p.length; i++) { const q = p[i], r = p[(i + 1) % p.length]; a += q[0] * r[1] - r[0] * q[1]; } return a / 2; };
 
 /**
- * opts: near (m, 0 = off), hyst (m), tile (m), interval (s), move (m), footprintsFor(moduleName) -> [{p, h, minh}]
+ * opts: near (m, 0 = off) for modules touching the core campus, nearPeri (m) for the rest, core {x, z, r}
+ *       (null = everything is core), hyst (m), tile (m), interval (s), move (m), footprintsFor(moduleName) -> [{p, h, minh}]
+ * Periphery modules (outside the core circle) are also culled sooner (nearPeri) and do not cast shadows
+ * while the player is inside the core.
  */
-export function createFarCull(ctx, { near = 350, hyst = 30, tile = 250, interval = 0.25, move = 5, footprintsFor = () => [] } = {}) {
+export function createFarCull(ctx, { near = 350, nearPeri = 200, core = null, hyst = 30, tile = 250, interval = 0.25, move = 5, footprintsFor = () => [] } = {}) {
   const { THREE, scene, camera } = ctx;
   const entries = []; // {name, roots, sphere, shown, tile, part}
   const tiles = new Map();
@@ -72,9 +75,10 @@ export function createFarCull(ctx, { near = 350, hyst = 30, tile = 250, interval
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float glow;\nvarying float vGlow;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = glow;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNightGlow;\nvarying float vGlow;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= 1.0 - 0.5 * uNightGlow; // real facades read darker at night than their day albedo')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, 0.78, 0.5) * (vGlow * uNightGlow);');
   };
-  proxyMat.customProgramCacheKey = () => 'farProxy-v1';
+  proxyMat.customProgramCacheKey = () => 'farProxy-v2';
   const group = new THREE.Group(); group.name = 'farProxy'; group.userData.module = 'farProxy';
 
   // ---- analyse one module: bounding sphere, wall / roof colour, hull points, typical top ----
@@ -124,7 +128,7 @@ export function createFarCull(ctx, { near = 350, hyst = 30, tile = 250, interval
     const wc = mean(wall, [0.55, 0.5, 0.46]).map((x) => x * 0.85), rc = mean(roof, wc.map((x) => x * 0.8)); // 0.85: window reveals / AO the box lacks
     ys.sort((a, b) => a - b);
     const top = ys.length ? ys[Math.floor(ys.length * 0.9)] : box.max.y;
-    return { box, sphere: box.getBoundingSphere(new THREE.Sphere()), wall: wc, roof: rc, hullPts, top };
+    return { box, sphere: box.getBoundingSphere(new THREE.Sphere()), wall: wc, roof: rc, hullPts, top, wallArea: wall[3] };
   }
 
   // ---- extrude polygons into positions / normals / colours / glow / index ----
@@ -167,25 +171,33 @@ export function createFarCull(ctx, { near = 350, hyst = 30, tile = 250, interval
     for (const [name, roots] of byMod) {
       const A = analyse(roots);
       if (A.box.isEmpty()) continue;
-      const e = { name, roots, sphere: A.sphere, shown: true, part: null, tile: null };
+      const isCore = !core || Math.hypot(A.sphere.center.x - core.x, A.sphere.center.z - core.z) - A.sphere.radius < core.r;
+      const casters = [];
+      if (!isCore) for (const r of roots) r.traverse((o) => { if (o.castShadow) casters.push(o); });
+      const e = { name, roots, sphere: A.sphere, shown: true, part: null, tile: null, core: isCore, casters };
       entries.push(e);
       // proxy geometry: OSM footprints, else convex hull of the meshes
       const td = { pos: [], nor: [], col: [], glow: [], idx: [] };
       seed = (seed * 16807) % 2147483647;
-      const glow = 0.12 + 0.18 * (seed / 2147483647);
+      const glow = 0.025 + 0.045 * (seed / 2147483647); // dim: lit windows are a small fraction of a facade
       const capTop = A.box.max.y + 0.5;
       let fps = footprintsFor(name).filter((b) => {
         let cx = 0, cz = 0; for (const q of b.p) { cx += q[0]; cz += q[1]; } cx /= b.p.length; cz /= b.p.length;
         return cx > A.box.min.x - 5 && cx < A.box.max.x + 5 && cz > A.box.min.z - 5 && cz < A.box.max.z + 5;
       });
+      e.kind = fps.length ? 'footprint' : null;
       if (fps.length) {
         for (const b of fps) {
           const y0 = Math.max(0, b.minh || 0) - (b.minh ? 0 : 0.3);
           const y1 = Math.min(Math.max(b.h || A.top, y0 + 3), capTop);
           extrude(td, b.p, y0, y1, A.wall, A.roof, glow);
         }
-      } else if (A.top - Math.max(A.box.min.y, 0) > 4 && A.hullPts.length >= 3) {
-        extrude(td, convexHull(A.hullPts), Math.min(Math.max(A.box.min.y, -0.3), 0), A.top, A.wall, A.roof, glow);
+      } else if (!/(^|\/)site-|quad|common|statue|paths|plaza$/.test(name) && A.top - Math.max(A.box.min.y, 0) > (name.startsWith('shopblocks/') ? 2 : 4) && A.hullPts.length >= 3) {
+        // hull stand-in only for things that are mostly wall (not lawns / trees / paving of a site module)
+        const hull = convexHull(A.hullPts); let per = 0;
+        for (let i = 0; i < hull.length; i++) { const a = hull[i], b = hull[(i + 1) % hull.length]; per += Math.hypot(a[0] - b[0], a[1] - b[1]); }
+        if (name.startsWith('shopblocks/') || A.wallArea > per * (A.top - Math.max(A.box.min.y, 0))) e.kind = 'hull';
+        if (e.kind === 'hull') extrude(td, hull, Math.min(Math.max(A.box.min.y, -0.3), 0), A.top, A.wall, A.roof, glow);
       }
       if (!td.idx.length) continue; // ground-level site module: no stand-in needed
       const key = tileOf(A.sphere.center.x, A.sphere.center.z);
@@ -227,18 +239,30 @@ export function createFarCull(ctx, { near = 350, hyst = 30, tile = 250, interval
   }
 
   let acc = 0; const last = new THREE.Vector3(Infinity, 0, 0);
-  let changed = 0;
+  let changed = 0, periShadowOff = false;
   function update(force = false) {
     const cp = camera.getWorldPosition(v);
     for (const e of entries) {
       const d = cp.distanceTo(e.sphere.center) - e.sphere.radius;
-      const want = near <= 0 ? true : e.shown ? d < near + hyst : d < near;
+      const nr = e.core ? near : Math.min(near, nearPeri);
+      const want = near <= 0 ? true : e.shown ? d < nr + hyst : d < nr;
       if (want === e.shown && !force) continue;
       e.shown = want; changed++;
       for (const r of e.roots) r.visible = want;
       if (e.tile) tiles.get(e.tile).dirty = true;
     }
     for (const T of tiles.values()) if (T.dirty) rebuildTile(T);
+    // periphery shadow casting: off while the player is in the core (they are mostly outside the shadow frustum
+    // anyway, but tall ones still got drawn into it); back on when the player walks out there.
+    if (core && near > 0) {
+      const pp = ctx.player ? ctx.player.pos : cp;
+      const inCore = Math.hypot(pp.x - core.x, pp.z - core.z) < core.r + 40;
+      if (inCore !== periShadowOff || force) {
+        periShadowOff = inCore;
+        for (const e of entries) for (const o of e.casters) o.castShadow = !inCore;
+        if (ctx.renderer) ctx.renderer.shadowMap.needsUpdate = true;
+      }
+    }
     last.copy(cp);
   }
   function tick(dt) {
@@ -250,7 +274,7 @@ export function createFarCull(ctx, { near = 350, hyst = 30, tile = 250, interval
   return {
     build, update, tick, group, entries, tiles,
     setNear(m) { near = m; update(true); },
-    stats: () => ({ modules: entries.length, hidden: entries.filter((e) => !e.shown).length, tiles: tiles.size,
+    stats: () => ({ core: entries.filter((e) => e.core).length, periShadowOff, modules: entries.length, hidden: entries.filter((e) => !e.shown).length, tiles: tiles.size,
       proxyTiles: [...tiles.values()].filter((t) => t.mesh.visible).length, changes: changed }),
   };
 }

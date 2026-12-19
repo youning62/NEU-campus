@@ -21,10 +21,10 @@ export async function build(ctx) {
   } catch (e) { /* no location */ }
   traffic.warm(px, pz, 40);
   people.warm(px, pz);
-  // perf: pack visible instances to the front and draw only those (mesh.count). ?nopack disables it.
+  // perf: pack visible instances to the front and draw only those (mesh.count). ?nopack or ?pipe=0 disables it.
   const inst = [];
   for (const n of ['life-traffic', 'life-people']) ctx.scene.getObjectByName(n)?.traverse((o) => { if (o.isInstancedMesh) inst.push(o); });
-  let noPack = false; try { noPack = new URLSearchParams(location.search).has('nopack'); } catch (e) { /* no location */ }
+  let noPack = false; try { const sp = new URLSearchParams(location.search); noPack = sp.has('nopack') || sp.get('pipe') === '0'; } catch (e) { /* no location */ }
   const pack = noPack ? { begin() {}, end() {} } : createCompactor(ctx.THREE, inst);
   pack.end();
 

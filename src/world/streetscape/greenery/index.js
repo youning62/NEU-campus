@@ -38,6 +38,10 @@ const NEAR = 55, MID = 150, FAR = 1500;
 // rare / small species (cherry, spruce, willow) draw their near model to NEAR_ONLY m and then the impostor (no LOD1 band):
 // keeps trees <= 16 draw calls in any view (6 species x 2 bands + 3 near-only + 1 impostor)
 const NEAR_ONLY = new Set([5, 6, 8]), NEAR2 = 75;
+// campus box (Snell / Curry loop, Krentzman + Centennial quads, ISEC / EXP, West Village): full LOD distances inside;
+// outside (cheaper): near <= 30 m, LOD1 <= 80 m, then impostors. ctx.coreCenter / coreRadius (perf agent) win if present.
+export const CAMPUS_BOX = { x0: -380, x1: 250, z0: -80, z1: 400 };
+const LOD_IN = { near: NEAR, mid: MID, nearOnly: NEAR2 }, LOD_OUT = { near: 30, mid: 80, nearOnly: 40 };
 // leaf colour classes (sRGB-ish multipliers on the light-grey foliage): see make_data.py col()
 const COLS = [0x9cbb4e, 0x86b04a, 0x4f7a32, 0x5b7d36, 0x6a9440, 0x6f9a42, 0x75a04a, 0x6a3a3c];
 // DBH allometry (cm), fitted to the BPRD trees matched to the 2024 LiDAR crowns (medians: 60 cm DBH -> 17-19 m, crown
@@ -90,12 +94,37 @@ export async function build(ctx, S) {
   for (const p of OSM_FULL.pois || ctx.data.pois || []) if (SHOP_RE.test(p.kind || '')) { const k = Math.floor(p.x / 10) * 100003 + Math.floor(p.z / 10); (shopGrid.get(k) || shopGrid.set(k, []).get(k)).push(p); }
   const shopNear = (x, z) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const p of shopGrid.get((Math.floor(x / 10) + i) * 100003 + Math.floor(z / 10) + j) || []) if ((p.x - x) ** 2 + (p.z - z) ** 2 < 100) return true; return false; };
   const stats = { shop: 0, shopMoved: 0, bprd: 0, ortho: 0, osm: 0, private: 0, fill: 0, keepOut: 0, building: 0, road: 0, clamped: 0, pits: 0, lidar: 0 };
+  // ---- site keep-out with opt-in: polygons flagged poly.trees === 'greenery' (set by the site modules) let greenery plant
+  // its LiDAR / inventory trees inside; every other keep-out polygon still blocks. ?gtrees=1 (local test builds only)
+  // flags the keep-outs under the Centennial Common / Krentzman Quadrangle labels from this side, to verify.
+  const KO = (ctx.siteKeepOut || []).filter((p) => Array.isArray(p) && p.length > 2);
+  if (/gtrees=1/.test(globalThis.location?.search || '')) {
+    for (const nm of ['Centennial Common', 'Krentzman Quadrangle']) {
+      const l = (ctx.labels?.list || []).find((q) => q.name === nm); if (!l) continue;
+      for (const p of KO) if (geo.pip(l.x, l.z, p)) { p.trees = 'greenery'; console.log(`[greenery] ?gtrees test flag: keep-out under '${nm}' (${p.length} pts, first [${p[0].map((v) => v.toFixed(1))}])`); }
+    }
+  }
+  const KOB = KO.map((p) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const [x, z] of p) { a = Math.min(a, x); b = Math.min(b, z); c = Math.max(c, x); d = Math.max(d, z); } return { p, a, b, c, d, f: p.trees === 'greenery' }; });
+  const koAt = (x, z, flagged) => KOB.some((k) => k.f === flagged && x >= k.a && x <= k.c && z >= k.b && z <= k.d && geo.pip(x, z, k.p));
+  const inKO = (x, z) => koAt(x, z, false);           // blocking keep-out (unflagged)
+  const blockKO = (x, z) => inKO(x, z) || (S.inKeepOut(x, z) && !koAt(x, z, true)); // + any keep-out S knows, unless flagged
+  const inFlag = (x, z) => koAt(x, z, true);          // greenery-planted site ground
+  stats.campus = 0; stats.flagged = KOB.filter((k) => k.f).length;
+  // collider probe (engine colliders have no query): a 1.5 m circle at the trunk that gets pushed = something solid nearby
+  const _pv = new THREE.Vector3();
+  const nearCollider = (x, z, r = 1.5) => { if (!ctx.colliders?.resolve) return false; _pv.set(x, 0, z); ctx.colliders.resolve(_pv, r, 1.8); return Math.abs(_pv.x - x) + Math.abs(_pv.z - z) > 1e-4; };
   // unmatched LiDAR centroids (campus box): size OSM / ortho trees, then become the prominent private trees
   const lid = [], lidGrid = new Map(), lk = (x, z) => Math.floor(x / 5) * 100003 + Math.floor(z / 5);
   for (let i = 0; i < LIDAR.length; i += 4) { const o = { x: LIDAR[i] / 10, z: LIDAR[i + 1] / 10, h: LIDAR[i + 2] / 10, d: LIDAR[i + 3] / 10, used: false }; lid.push(o); const k = lk(o.x, o.z); (lidGrid.get(k) || lidGrid.set(k, []).get(k)).push(o); }
   const lidNear = (x, z, r = 3) => { let b = null, bd = r * r; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const o of lidGrid.get(lk(x + i * 5, z + j * 5)) || []) { const d = (o.x - x) ** 2 + (o.z - z) ** 2; if (!o.used && d < bd) { b = o; bd = d; } } return b; };
   // shopfront edges with awning depth from the shop blocks (ctx.shopfronts, main's hook) when present
-  const SF = Array.isArray(ctx.shopfronts) && ctx.shopfronts.length ? ctx.shopfronts : null, sfGrid = new Map();
+  // tolerant of the entry shape: {edge:[[x,z],[x,z]]} (main's contract), {edge:[{x,z},{x,z}]}, {a,b}; malformed -> skipped
+  const ptOf = (q) => (Array.isArray(q) && q.length >= 2 && Number.isFinite(+q[0]) && Number.isFinite(+q[1]) ? [+q[0], +q[1]] : q && Number.isFinite(+q.x) && Number.isFinite(+q.z) ? [+q.x, +q.z] : null);
+  const SFN = (Array.isArray(ctx.shopfronts) ? ctx.shopfronts : []).map((f) => {
+    const e = f?.edge || (f?.a && f?.b ? [f.a, f.b] : null); const A = e && ptOf(e[0]), B = e && ptOf(e[1]);
+    return A && B ? { edge: [A, B], awningDepth: Number.isFinite(+f.awningDepth) ? +f.awningDepth : 1.7 } : null;
+  }).filter(Boolean);
+  const SF = SFN.length ? SFN : null, sfGrid = new Map();
   if (SF) for (const f of SF) { const [[ax, az], [bx, bz]] = f.edge, n = Math.ceil(Math.hypot(bx - ax, bz - az) / 5) + 1; for (let i = 0; i <= n; i++) { const k = Math.floor((ax + (bx - ax) * i / n) / 10) * 100003 + Math.floor((az + (bz - az) * i / n) / 10); const l = sfGrid.get(k) || sfGrid.set(k, []).get(k); if (!l.includes(f)) l.push(f); } }
   const sfNear = (x, z, r) => {
     let best = null;
@@ -116,7 +145,7 @@ export async function build(ctx, S) {
   };
 
   /** common placement tests; returns ground y or null */
-  const site = (x0, z0, grateOK) => {
+  const site = (x0, z0, grateOK, campus = false) => {
     let x = x0, z = z0, rc = geo.roadClear(x, z);
     // inventory trunks stand at the curb; the game's curb (estimated carriageway width) may sit up to ~3 m further out:
     // snap the trunk to 0.7 m behind the drawn curb
@@ -126,20 +155,20 @@ export async function build(ctx, S) {
       rc = geo.roadClear(x, z);
     }
     if (Math.hypot(x - x0, z - z0) > 3.2) { stats.road++; return null; }
-    if (S.inKeepOut(x, z)) { stats.keepOut++; return null; }
+    if (blockKO(x, z)) { stats.keepOut++; return null; }
     if (geo.inBuilding(x, z, 0.4)) { stats.building++; return null; }
     if (rc < 0.3 || geo.railClear(x, z) < 1.6) { stats.road++; return null; }
-    if (!grateOK && !geo.free(x, z, 0.15)) return null; // fill only: keep-out-aware occupancy
+    if (!grateOK && !campus && !geo.free(x, z, 0.15)) return null; // fill / private: keep-out-aware occupancy
     if (onPark(x, z)) return { x, z, y: 0, curb: false };
     return { x, z, y: rc < 7 ? SW_Y : 0.05, curb: grateOK && rc < 7 };
   };
   const add = (x, z, a, colIdx, dbh, src, mH = 0, mD = 0) => {
-    const s = site(x, z, src !== 'fill' && src !== 'private');
+    const s = site(x, z, src !== 'fill' && src !== 'private' && src !== 'campus', src === 'campus');
     if (!s) return false;
     x = s.x; z = s.z;
     if (!mH && src !== 'fill') { const o = lidNear(x, z); if (o) { o.used = true; mH = o.h; mD = o.d; } }
     let [D, H] = allo(a, dbh);
-    if (src === 'private') { H = mH; D = mD; }
+    if (src === 'private' || src === 'campus') { H = mH; D = mD; }
     else if (mH && mH > 0.5 * H && mH < 1.9 * H) { // LiDAR-measured (2024): trust it, within sane bounds of the allometry
       H = Math.min(K[a][2] + 4, mH); D = THREE.MathUtils.clamp(mD, 0.7 * D, 2.0 * D); stats.lidar++; // ortho check at 5 trees: LiDAR crowns match
     }
@@ -150,7 +179,7 @@ export async function build(ctx, S) {
     else { const ws = ctx.footprints.nearestWall(x, z, Math.max(D / 2, 3)); if (ws && shopNear(ws.px, ws.pz)) shopW = { dist: ws.dist, nx: ws.nx, nz: ws.nz, aw: 1.7 }; }
     if (shopW && shopW.dist < 1.5) {
       const nx = x + shopW.nx * (1.5 - shopW.dist), nz = z + shopW.nz * (1.5 - shopW.dist);
-      if (geo.roadClear(nx, nz) < 0.4 || S.inKeepOut(nx, nz)) { stats.shop++; return false; }
+      if (geo.roadClear(nx, nz) < 0.4 || blockKO(nx, nz)) { stats.shop++; return false; }
       x = nx; z = nz; shopW.dist = 1.5; stats.shopMoved++;
     }
     if (shopW && D / 2 > shopW.dist - shopW.aw - 0.2) {
@@ -168,7 +197,7 @@ export async function build(ctx, S) {
     }
     // crowns also stay clear of every siteKeepOut polygon (e.g. 309-311 Huntington's shop-strip extension, which is not a
     // footprint): sample the crown rim (+0.3 m margin) and shrink the crown until clear; drop the tree if even 1 m fails
-    const rimHit = (r) => { for (let k = 0; k < 12; k++) { const t = k / 12 * Math.PI * 2; if (S.inKeepOut(x + Math.cos(t) * r, z + Math.sin(t) * r)) return true; } return false; };
+    const rimHit = (r) => { for (let k = 0; k < 12; k++) { const t = k / 12 * Math.PI * 2; if (blockKO(x + Math.cos(t) * r, z + Math.sin(t) * r)) return true; } return false; };
     if (rimHit(D / 2 + 0.3) || rimHit(D / 4)) {
       let r = D / 2; while (r > 1.0 && (rimHit(r + 0.3) || rimHit(r / 2))) r -= 0.4;
       if (r <= 1.0 && (rimHit(1.3) || rimHit(0.5))) { stats.keepOut++; return false; }
@@ -203,7 +232,12 @@ export async function build(ctx, S) {
     pits.push({ x: px, y: s.y + 0.006, z: pz, ry: nr ? Math.atan2(nr.s.bx - nr.s.ax, nr.s.bz - nr.s.az) : 0 }); geo.occupy(px, pz, 0.7); stats.pits++;
   }
   // ---------------------------------------------------------------- 2. OSM trees not in the inventory
-  const pick = (h) => { const v = (h % 1000) / 1000; return v < 0.3 ? [1, 3] : v < 0.55 ? [3, 4] : v < 0.72 ? [4, 5] : v < 0.85 ? [0, 0] : v < 0.94 ? [2, 2] : [6, 2]; };
+  // species guess for trees without inventory species: deciduous street mix only (no random conifers: r3, Leon St)
+  const pick = (h) => { const v = (h % 1000) / 1000; return v < 0.3 ? [1, 3] : v < 0.55 ? [3, 4] : v < 0.72 ? [4, 5] : v < 0.85 ? [0, 0] : [2, 2]; };
+  // conifer evidence for LiDAR crowns: narrow + tall AND an inventory conifer within 30 m, or an ortho-verified evergreen
+  const CONIF = []; for (let i = 0; i < TREES.length; i += 7) if (TREES[i + 2] === 6) CONIF.push([TREES[i] / 10, TREES[i + 1] / 10]);
+  const EVERGREEN = [[148, 379], [146, 384], [156, 391]]; // Columbus Ave spruces opposite ISEC (ortho + Mapillary 1503467935026186)
+  const conifer = (o) => o.d / o.h < 0.5 && o.h > 8 && (EVERGREEN.some(([x, z]) => Math.hypot(x - o.x, z - o.z) < 3) || CONIF.some(([x, z]) => Math.hypot(x - o.x, z - o.z) < 30));
   for (const [x, z] of ctx.data.trees) {
     if (Math.hypot(x, z) > S.R_MAX || nearTree(x, z, 4)) continue;
     const h = hashStr(`${x.toFixed(1)},${z.toFixed(1)}`), [a, c] = pick(h);
@@ -211,9 +245,11 @@ export async function build(ctx, S) {
   }
   // ---------------------------------------------------------------- 2b. prominent private / institutional trees: unmatched
   // LiDAR crowns >= 6 m within ~10 m of a public street (campus box), not on ground a site / building module owns
+  try { // optional passes below are isolated: a failure there must never cost the street trees (log + continue)
   // Green Line reservation (Huntington median at MFA and west of Parker St, x < -265): LiDAR crowns on the verge beside
   // the tracks. ctx.greenline.verge (polylines) / .platforms (outlines) from greenline-track when present; else pushed off
-  // the rails to >= 2.4 m. Crowns stay within the track clearance + 0.8 m (catenary).
+  // the rails to >= 2.4 m. Crowns stay within the track clearance + 0.8 m (catenary). A verge point is off-road by
+  // definition (greenline's curb line is its outer edge), so the geo road-width estimate is not applied to it.
   const GL = ctx.greenline || null;
   // verge: [{pts (centreline), inner, outer, width, side}] (or bare polylines); platforms: [{label, poly, width}]; poles: [[x,z]]
   const vergeLines = Array.isArray(GL?.verge) ? GL.verge.map((v) => (Array.isArray(v) ? v : v?.pts || v?.centreline)).filter((l) => Array.isArray(l) && l.length > 1) : [];
@@ -238,14 +274,19 @@ export async function build(ctx, S) {
     }
     return geo.railClear(x, z) >= want - 0.1 ? [x, z] : null;
   };
-  stats.reservation = 0;
+  stats.reservation = 0; const rsv = { cand: 0, used: 0, occ: 0, snap: 0, block: 0 };
   for (const o of lid) {
-    if (o.used || o.d < 3.5 || o.x > -265 || S.treeOcc.near(o.x, o.z, 3)) continue; // reservation crowns are 4-6 m
-    const rl = geo.railClear(o.x, o.z), rc0 = geo.roadClear(o.x, o.z);
-    if (rl > 9 || rc0 < -0.2) continue; // not on the reservation
-    const v = vergeLines.length ? snapVerge(o.x, o.z) : null;
+    if (o.d < 3.5 || o.x > -265) continue; // reservation crowns are 4-6 m
+    const rl = geo.railClear(o.x, o.z);
+    if (rl > 9) continue; // not on the reservation (the median is road-bounded: no roadClear test on the raw centroid)
+    rsv.cand++;
+    if (o.used) { rsv.used++; continue; }
+    if (S.treeOcc.near(o.x, o.z, 3)) { rsv.occ++; continue; }
+    const v = vergeLines.length ? snapVerge(o.x, o.z, 6) : null;
     const q = v && geo.railClear(v[0], v[1]) >= 1.8 ? v : offRails(o.x, o.z);
-    if (!q || nearPole(q[0], q[1]) || platformPolys.some((pp) => geo.pip(q[0], q[1], pp)) || geo.roadClear(q[0], q[1]) < 0.5 || S.inKeepOut(q[0], q[1]) || nearTree(q[0], q[1], 4)) continue;
+    if (!q) { rsv.snap++; continue; }
+    const why = nearPole(q[0], q[1]) ? 'pole' : platformPolys.some((pp) => geo.pip(q[0], q[1], pp)) ? 'plat' : (!v || q !== v) && geo.roadClear(q[0], q[1]) < 0.3 ? 'road' : blockKO(q[0], q[1]) ? 'keep' : nearTree(q[0], q[1], 4) ? 'tree' : '';
+    if (why) { rsv.block++; rsv[why] = (rsv[why] || 0) + 1; continue; }
     const h = hashStr(`G${Math.round(o.x)}:${Math.round(o.z)}`), [a, c] = [[0, 0], [3, 4], [7, 3]][h % 3];
     const d = Math.min(o.d, 2 * (geo.railClear(q[0], q[1]) + 0.8));
     const y = SW_Y, A = ARCH[a], H = o.h, D = Math.max(3, d);
@@ -255,17 +296,40 @@ export async function build(ctx, S) {
     const k = hk(q[0], q[1]); if (!near.has(k)) near.set(k, []); near.get(k).push(q);
     o.used = true; stats.reservation++; void y;
   }
+  stats.rsv = `verge ${vergeLines.length} poles ${poles.length} cand ${rsv.cand} used ${rsv.used} occ ${rsv.occ} snap ${rsv.snap} blocked ${rsv.block} [pole ${rsv.pole || 0} plat ${rsv.plat || 0} road ${rsv.road || 0} keep ${rsv.keep || 0} tree ${rsv.tree || 0}]`;
   for (const o of lid) {
-    if (o.used || o.d < 6 || nearTree(o.x, o.z, Math.max(3, o.d * 0.35)) || S.treeOcc.near(o.x, o.z, 3)) continue;
+    if (o.used || o.d < 6 || o.x < -560 || nearTree(o.x, o.z, Math.max(3, o.d * 0.35)) || S.treeOcc.near(o.x, o.z, 3)) continue; // campus box only
     const rc = geo.roadClear(o.x, o.z, { service: false });
     // campusSouth/landscape.js plants its courtyards (>= ~1.5 m off the road edge): there only the curb strip (sidewalk pits)
     if (inCS(o.x, o.z) && rc > 3) continue;
     const park = onPark(o.x, o.z) && !inCS(o.x, o.z); // park crowns (e.g. the Fens) also count, at any street distance
-    if ((rc > 10 && !park) || rc < 0.5 || geo.railClear(o.x, o.z) < 4 || S.inKeepOut(o.x, o.z) || geo.inBuilding(o.x, o.z, 1)) continue;
+    if ((rc > 10 && !park) || rc < 0.5 || geo.railClear(o.x, o.z) < 4 || blockKO(o.x, o.z) || geo.inBuilding(o.x, o.z, 1)) continue;
     const h = hashStr(`L${Math.round(o.x)}:${Math.round(o.z)}`);
-    const [a, c] = o.d / o.h < 0.5 && o.h > 8 ? [6, 2] : [[7, 3], [1, 5], [3, 4], [4, 5], [7, 5]][h % 5];
-    if (add(o.x, o.z, a, c, 0, 'private', o.h, o.d)) o.used = true;
+    // narrow crowns without conifer evidence are upright deciduous (pin oak / pear form), not spruces
+    const [a, c] = conifer(o) ? [6, 2] : o.d / o.h < 0.5 ? [2, 2] : [[7, 3], [1, 5], [3, 4], [4, 5], [7, 5]][h % 5];
+    if (add(o.x, o.z, a, c, 0, 'private', a === 6 ? Math.min(o.h, 18) : o.h, o.d)) o.used = true;
   }
+  // campus (opt-in site ground): LiDAR crowns >= 4 m inside flagged keep-outs; trunks clear of buildings (1 m), OSM paths,
+  // raised / paved site surfaces (ctx.walkable, pedestrian / parking areas) and site colliders (1.5 m: benches, lamps,
+  // rails, walls); not under another (unflagged) keep-out
+  const cr_ = { in: 0, used: 0, ko: 0, bld: 0, path: 0, raised: 0, paved: 0, tree: 0, coll: 0, site: 0 };
+  if (KOB.some((k) => k.f)) for (const o of lid) {
+    if (o.d < 4 || !inFlag(o.x, o.z)) continue;
+    cr_.in++;
+    if (o.used) { cr_.used++; continue; }
+    if (inKO(o.x, o.z)) { cr_.ko++; continue; }
+    if (geo.inBuilding(o.x, o.z, 1.0)) { cr_.bld++; continue; }
+    if (geo.footClear(o.x, o.z, null, 4) < 0.6) { cr_.path++; continue; }
+    if ((ctx.walkable?.heightAt?.(o.x, o.z) || 0) > 0.25) { cr_.raised++; continue; } // stairs / terraces (lawn slabs are ~0.06)
+    if (geo.areasAt(o.x, o.z).some((q) => NO_TREE_K.has(q.k))) { cr_.paved++; continue; }
+    if (nearTree(o.x, o.z, Math.max(2.5, o.d * 0.3))) { cr_.tree++; continue; }
+    if (nearCollider(o.x, o.z)) { cr_.coll++; continue; }
+    const h = hashStr(`C${Math.round(o.x)}:${Math.round(o.z)}`);
+    const [a, c] = conifer(o) ? [6, 2] : o.d / o.h < 0.5 ? [2, 2] : [[7, 3], [1, 5], [3, 4], [4, 5], [7, 5], [0, 0]][h % 6];
+    if (add(o.x, o.z, a, c, 0, 'campus', a === 6 ? Math.min(o.h, 18) : o.h, o.d)) o.used = true; else cr_.site++;
+  }
+  stats.campusWhy = Object.entries(cr_).map(([k, v]) => k + ' ' + v).join(' ');
+  } catch (e) { console.error('[greenery] reservation / private / campus pass', e); }
   // ---------------------------------------------------------------- 3. sparse fill on lawns/parks the inventory doesn't cover
   const shoelace = (p) => { let s = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; s += p[i][0] * q[1] - q[0] * p[i][1]; } return Math.abs(s / 2); };
   for (const A of geo.areas) {
@@ -296,6 +360,7 @@ export async function build(ctx, S) {
   // ---------------------------------------------------------------- 4. planting: raised beds (ortho-traced), St Stephen yards
   const bedTris = { pos: [], uv: [] };     // merged with grates/pits into one static mesh (pit atlas: granite rim, mulch)
   const grassItems = [], hedgeItems = [];
+  try {
   const GRASS_C = new THREE.Color(0xa2ad66), HEDGE_C = new THREE.Color(0x4d7232);
   const quad = (a, b, c, d, uvA, uvB) => { for (const [p, u] of [[a, uvA], [b, uvA], [c, uvB], [a, uvA], [c, uvB], [d, uvB]]) { bedTris.pos.push(...p); bedTris.uv.push(...u); } };
   const RIM = [0.505, 0.03], RIM2 = [0.51, 0.06];
@@ -303,7 +368,7 @@ export async function build(ctx, S) {
   const pipP = (x, z, P) => geo.pip(x, z, P);
   for (const b of BEDS) {
     const P = b.p;
-    if (P.some(([x, z]) => S.inKeepOut(x, z) || geo.inBuilding(x, z, 0.1))) { stats.bedSkip++; continue; }
+    if (P.some(([x, z]) => blockKO(x, z) || geo.inBuilding(x, z, 0.1))) { stats.bedSkip++; continue; }
     const cx = P.reduce((a, q) => a + q[0], 0) / P.length, cz = P.reduce((a, q) => a + q[1], 0) / P.length;
     const y0 = geo.roadClear(cx, cz) < 12 && !onPark(cx, cz) ? SW_Y : 0.05, yt = y0 + b.h, rw = 0.25;
     // rim: outer wall + top band (inset rw toward the centroid) + inner wall down to the soil
@@ -363,7 +428,7 @@ export async function build(ctx, S) {
       const ry = Math.atan2(-(hB[1] - hA[1]), hB[0] - hA[0]);
       for (let u = 0.5; u < L; u += 1.0) {
         const x = hA[0] + (hB[0] - hA[0]) * u / L, z = hA[1] + (hB[1] - hA[1]) * u / L;
-        if (gap(x, z) || nearTree(x, z, 0.6) || S.inKeepOut(x, z)) continue;
+        if (gap(x, z) || nearTree(x, z, 0.6) || blockKO(x, z)) continue;
         hedgeItems.push({ x, y: SW_Y, z, ry, s: [1.1, 0.75, 0.85 + yr() * 0.1], col: HEDGE_C.clone().multiplyScalar(0.9 + yr() * 0.15) });
         geo.occupy(x, z, 0.5);
       }
@@ -375,6 +440,7 @@ export async function build(ctx, S) {
     }
   }
 
+  } catch (e) { console.error('[greenery] planting pass', e); bedTris.pos.length = 0; bedTris.uv.length = 0; grassItems.length = 0; hedgeItems.length = 0; }
   // ---------------------------------------------------------------- meshes
   if (/nogreen/.test(globalThis.location?.search || '')) { console.log(`[greenery] trees ${all.length} (?nogreen: meshes skipped, for budget A/B)`); return; }
   const mat = treeMaterial();
@@ -410,18 +476,39 @@ export async function build(ctx, S) {
     } catch (e) { console.error('[greenery] glb', e); return null; }
   };
   let nGlb = 0;
+  const cc = ctx.coreCenter, cr = ctx.coreRadius;
+  const inCampus = Number.isFinite(cr) && cc ? (x, z) => Math.hypot(x - (cc.x ?? cc[0]), z - (cc.z ?? cc[1])) < cr
+    : (x, z) => x > CAMPUS_BOX.x0 && x < CAMPUS_BOX.x1 && z > CAMPUS_BOX.z0 && z < CAMPUS_BOX.z1;
+  // per-item band limits (campus vs off-campus) on the shared loader's Banded meshes: near shows d < bn, LOD1 bn..bf
+  const _c3 = new THREE.Color(1, 1, 1);
+  const perItemBand = (b) => {
+    const far = b.rMin > 0;
+    b.update = function (px, pz) {
+      let n = 0;
+      for (const it of this.items) {
+        const d2 = (it.x - px) ** 2 + (it.z - pz) ** 2;
+        if (far ? d2 < it.bn2 || d2 >= it.bf2 : d2 >= it.bn2) continue;
+        this.mesh.setMatrixAt(n, it.m); if (this.hasCol) this.mesh.setColorAt(n, it.col || _c3); n++;
+      }
+      this.mesh.count = n; this.mesh.visible = n > 0; this.mesh.instanceMatrix.needsUpdate = true;
+      if (this.hasCol) this.mesh.instanceColor.needsUpdate = true;
+      if (n) this.mesh.computeBoundingSphere(); else this.mesh.boundingSphere = null;
+    };
+  };
   for (let i = 0; i < ARCH.length; i++) {
     if (!lists[i].length) continue;
     const P = await prop(GLB[i], mat);
     if (P && P.far.length) {
       const only = NEAR_ONLY.has(i);
-      placeProp(ctx, S, P, lists[i], { name: 'tree-' + NAMES[i], rMax: only ? NEAR2 : NEAR, farMax: only ? 0 : MID, castShadow: true });
-      for (const it of lists[i]) it.r0 = only ? NEAR2 : MID; nGlb++; continue;
+      for (const it of lists[i]) { const L = inCampus(it.x, it.z) ? LOD_IN : LOD_OUT; it.bn = only ? L.nearOnly : L.near; it.bf = only ? it.bn : L.mid; it.r0 = it.bf; it.bn2 = it.bn * it.bn; it.bf2 = it.bf * it.bf; }
+      const bands = placeProp(ctx, S, P, lists[i], { name: 'tree-' + NAMES[i], rMax: only ? NEAR2 : NEAR, farMax: only ? 0 : MID, castShadow: true });
+      for (const b of bands) perItemBand(b);
+      nGlb++; continue;
     }
     reg(new Banded(ctx.scene, buildArch(i, 'near'), mat, lists[i], { rMax: NEAR, castShadow: true, name: 'greenery-near-' + i }));
     reg(new Banded(ctx.scene, buildArch(i, 'mid'), mat, lists[i], { rMin: NEAR, rMax: MID, castShadow: true, name: 'greenery-mid-' + i }));
   }
-  reg(new FarBanded(ctx.scene, impostorGeometry(), impostorMaterial(), all, NEAR2, FAR));
+  reg(new FarBanded(ctx.scene, impostorGeometry(), impostorMaterial(), all, 0, FAR)); // per-item start (it.r0)
   // grates + pits (Blender props' geometry, baked per instance) + bed rims / mulch: ONE static mesh (pit atlas) = 1 call
   const pitMat = new THREE.MeshStandardMaterial({ map: pitTexture(), roughness: 0.9, metalness: 0.1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   {
@@ -447,5 +534,5 @@ export async function build(ctx, S) {
     const P = await prop(bytes, mat);
     if (P) placeProp(ctx, S, { near: P.near, far: [] }, items, { name, rMax: 90, castShadow: name === 'planting-hedge' });
   }
-  console.log(`[greenery] trees ${all.length} [blender glb species ${nGlb}/${ARCH.length}] (bprd ${stats.bprd}, ortho ${stats.ortho}, osm ${stats.osm}, private ${stats.private}, fill ${stats.fill}; lidar-sized ${stats.lidar}) per-arch ${lists.map((l) => l.length).join('/')}, grates ${grates.length}, pits ${pits.length} (empty ${stats.pits}); reservation ${stats.reservation}; beds ${stats.beds} (skipped on site ground ${stats.bedSkip}), yard segments ${stats.yards}, grasses ${grassItems.length}, hedge/shrub units ${hedgeItems.length}; rejected keepOut ${stats.keepOut} building ${stats.building} road ${stats.road}; crowns clamped ${stats.clamped}; shopfront moved ${stats.shopMoved} dropped ${stats.shop}`);
+  console.log(`[greenery] trees ${all.length} [blender glb species ${nGlb}/${ARCH.length}] (bprd ${stats.bprd}, ortho ${stats.ortho}, osm ${stats.osm}, private ${stats.private}, campus ${stats.campus} in ${stats.flagged} flagged keep-outs [${stats.campusWhy || '-'}], fill ${stats.fill}; lidar-sized ${stats.lidar}) per-arch ${lists.map((l) => l.length).join('/')}, grates ${grates.length}, pits ${pits.length} (empty ${stats.pits}); reservation ${stats.reservation} (${stats.rsv || '-'}); beds ${stats.beds} (skipped on site ground ${stats.bedSkip}), yard segments ${stats.yards}, grasses ${grassItems.length}, hedge/shrub units ${hedgeItems.length}; rejected keepOut ${stats.keepOut} building ${stats.building} road ${stats.road}; crowns clamped ${stats.clamped}; shopfront moved ${stats.shopMoved} dropped ${stats.shop}`);
 }

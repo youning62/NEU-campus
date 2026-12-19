@@ -2532,6 +2532,7 @@ Research references only (nothing embedded in the game):
   2065304974172980, 1852050965802859 and 957581208328703 (313-315 Huntington Ave), plus the streetscape-lead images
   1529475639240601, 1733165185487518, 1148047130948716 and 1123071553670904 — https://www.mapillary.com/app/?pKey=<id>
 - Esri World Imagery (reference only, never embedded): YMCA frontage crop.
+- r2: Mapillary (CC-BY-SA 4.0) 1638476491356325, 1455760486762935, 1450285683340298, 2400819714064709 (Huntington Ave at Engine 37) — research/streets/mapillary/e37*.jpg.
 - Mapillary image 1217269238691616 — https://www.mapillary.com/app/?pKey=1217269238691616 — CC-BY-SA 4.0, Mapillary contributors — ref for hastings-hall (St Botolph end / west return / seam compare)
 - Mapillary image 257970805971532 — https://www.mapillary.com/app/?pKey=257970805971532 — CC-BY-SA 4.0, Mapillary contributors — ref for hastings-hall (St Botolph end / west return / seam compare)
 - Mapillary image 1918362399582444 — https://www.mapillary.com/app/?pKey=1918362399582444 — CC-BY-SA 4.0, Mapillary contributors — ref for hastings-hall (St Botolph end / west return / seam compare)
@@ -2895,3 +2896,14 @@ Research references only (nothing embedded in the game):
 - mass-ave-352-374: Mapillary images 3562803813961097, 228871533545463 (2023-03-24, CC-BY-SA 4.0, Mapillary contributors) — shown in research/buildings/mass-ave-352-374/compare-stbotolph.png, compare-stbotolph-front.png (196-200 St Botolph St)
 - mass-ave-352-374: Mapillary images 2190743664837674, 1770429638418608, 1823849474752235, 2549523341863698 (CC-BY-SA 4.0, Mapillary contributors) — references only (not embedded)
 - mass-ave-352-374: BPDA 3D models BOS-1M27T-N7S6M-O9031, BOS-JLYTM-D5FA1-TGB3U and BPDA 2023 orthophoto (PDDL) — heights, roof levels, compare-aerial.png; OSM w212126722, r15662655-7 (ODbL) footprints
+- Mapillary image 2221353028468258 (2026-11-22) — https://www.mapillary.com/app/?pKey=2221353028468258 — CC-BY-SA 4.0, Mapillary contributors — ref for kariotis-hall facade 1
+- west-village-garage: Mapillary images 1854535362354528, 1879821776505056, 1153031427511833, 1663981512088898, 1814786686234267, 5119344234959352, 1161878336336329 (2026-11-23, CC-BY-SA 4.0, Mapillary contributors) — re-projected pano views of the Leon St face / west end, references only (not embedded)
+- west-village-garage: BPDA 3D model BOS-JWFTR-AK7S5-G3WD6 and BPDA 2023 orthophoto (PDDL) — massing check, compare-aerial.png; OSM w181031026 (ODbL) footprint; Esri World Imagery used as reference only (not committed)
+- latinx-student-cultural-center (Blender rebuild, 2026-12-19) — additional references:
+  - Wikimedia Commons "File:Northeastern University Latinx Student Cultural Center.jpg" — Edward Orde — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Northeastern_University_Latinx_Student_Cultural_Center.jpg — N + W facades, window groups, heights, rooftop unit; used in compare-west-north.png
+  - Mapillary image 4277297075654235 (2021-04-29) — https://www.mapillary.com/app/?pKey=4277297075654235 — CC-BY-SA 4.0, Mapillary contributors — S entrance wing, door, landing, rails, sign; used in compare-south.png
+  - Mapillary image 204825777944423 (2017-10-10) — https://www.mapillary.com/app/?pKey=204825777944423 — CC-BY-SA 4.0, Mapillary contributors — low wing W face, sign, roof railing; used in compare-southwest.png
+  - Mapillary image 1125463970258660 (2026-11-23) — https://www.mapillary.com/app/?pKey=1125463970258660 — CC-BY-SA 4.0, Mapillary contributors — N facade; used in compare-north.png
+  - Mapillary images 1616264810181043, 1136561702422793 (2026-11-23), 1264108944030363, 272184447931017 (2017-10-03) — CC-BY-SA 4.0, Mapillary contributors — S and W views (reference only)
+  - BPDA 3D model BOS-HW4UZ-AA8KP-H7000 and BPDA 2023 orthophoto (PDDL) — heights, low wing extent; ortho used in compare-aerial.png
+  - The in-game mural texture is a procedural, stylised impression of the mural's composition and colours (no photo pixels).

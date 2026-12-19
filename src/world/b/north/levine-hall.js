@@ -23,8 +23,8 @@ export const LEVINE = {
   floor1: 1.35, sidewalk: 0.15,            // first-floor level (top of stoop), game sidewalk level
   // entrances: original OSM ring indices [i, i+1] of the flat wall run that holds each arched entry (door at its middle)
   entries: [[13, 14], [21, 22], [29, 30], [37, 38]],
-  stoop: { land: 0.6, tread: 0.28, n: 6, wb: 2.0 },  // landing depth inside the porch, treads, stoop width
-  porch: { w: 3.1, d: 0.5 },               // limestone entry surround: width, projection from the wall
+  stoop: { land: 0.3, tread: 0.27, n: 6, wb: 2.0 },  // landing depth (porch recess), treads, stoop width; 5 treads + flush 6th riser
+  porch: { w: 3.4, d: 0.5 },               // limestone entry surround: width, projection from the wall
   bulkheads: [[8.98, -134.9], [21.13, -141.4], [39.93, -151.47], [52.03, -158.0]], // centres (BPDA), 4.4 (along street) x 3.9 m, top 17.2
   bulkT: [0.895, -0.445], bulkSize: [4.4, 3.9], bulkTop: 17.2,
 };
@@ -51,7 +51,7 @@ export async function build(ctx) {
   ctx.levineEntrances = [];
   for (const F of Fs) {
     if (!F) continue;
-    const u = F.len / 2, hw = L.porch.w / 2, run = S.land + S.tread * S.n;
+    const u = F.len / 2, hw = L.porch.w / 2, run = S.land + S.tread * (S.n - 1);
     // porch piers (either side of the stoop) are solid up to the entablature
     ctx.colliders.addPolygon([F.xz(u - hw, 0), F.xz(u - S.wb / 2 - 0.05, 0), F.xz(u - S.wb / 2 - 0.05, L.porch.d), F.xz(u - hw, L.porch.d)], 0, 4.9);
     ctx.colliders.addPolygon([F.xz(u + S.wb / 2 + 0.05, 0), F.xz(u + hw, 0), F.xz(u + hw, L.porch.d), F.xz(u + S.wb / 2 + 0.05, L.porch.d)], 0, 4.9);

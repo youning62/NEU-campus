@@ -252,3 +252,84 @@ The campusSouth ISEC and EXP steps fail harmlessly: the other steps run inside t
 ## Files
 * `.agent/perf/probe.mjs`: the probe. `node .agent/perf/probe.mjs [--dir=…] [--out=…]` takes about 8 minutes, mostly page load.
 * `.agent/perf/probe.json`: raw per-pose, per-module data, plus per-mesh detail for the legacy modules and per-module detail for b/.
+
+## Pipeline fixes
+
+Implemented in `src/main.js`, `src/world/lib/farCull.js` (new) and the `life` module (`src/world/life.js`, new
+`src/world/life/compact.js`). No b/, shopblocks, ground, streetscape, greenline, building, engine or kit files were touched.
+**`?pipe=0` turns every change below off**, so the before/after numbers come from the **same build**, loaded twice. Other agents
+were editing b/ and ground at the same time, so the build drifts between runs, and ground's own LOD bands vary a little from run to run.
+
+Probe: `.agent/perf2/probe.mjs`. This is a copy of the audit probe with extra poses, `--q=` for URL params and `--nodetail`.
+It now forces `shadowMap.needsUpdate` for the measured frame, so "shadow" is the cost of a frame **that renders** the shadow map, and it
+restores `autoUpdate` correctly. Raw data: `.agent/perf2/off.json` (pipe=0) and `.agent/perf2/final.json` (pipe on).
+Summaries come from `node .agent/perf2/sum.mjs <json>`.
+Poses: station `30,1.7,-72,128,-4`, quad `-60,1.7,140,0,-5`, snell (core, Snell front) `90,1.7,92,180,2`,
+street (Huntington looking NE) `30,1.7,-72,308,0`, overview-N (as briefed) `0,250,-150,0,-30`. That last one looks north, away from campus,
+so overview-S `0,250,400,0,-30` was added: it looks north **over** campus and is the real stress case.
+
+| pose | main calls before → after | main tris before → after | shadow-pass calls before → after | shadow tris before → after |
+|---|--:|--:|--:|--:|
+| station | 769 → **359** | 1.92M → **1.09M** | 366 → 215 | 1.03M → 0.72M |
+| snell (core) | 493 → **328** | 1.53M → **1.09M** | 350 → 203 | 1.12M → 0.62M |
+| quad | 655 → **431** | 1.94M → **1.55M** | 358 → 189 | 0.91M → 0.56M |
+| street | 492 → **374** | 1.72M → **1.50M** | 366 → 192 | 1.03M → 0.73M |
+| overview-S (over campus) | 1068 → **471** | 2.79M → **1.46M** | 181 → 127 | 0.73M → 0.51M |
+| overview-N (briefed pose) | 221 → 179 | 1.04M → 0.95M | 269 → 113 | 0.95M → 0.61M |
+
+On top of the table, the shadow pass now runs on only a fraction of frames (see 2). With the player standing still at 60 fps it runs about 4 times a second,
+so the average shadow cost per frame at the station drops from 366 draws to about 15.
+There were no new page errors. The 32 console errors and warnings are identical with pipe=0 and pipe on (campusCore "missing", campusNorth `.p`, wv sign atlas).
+
+### 1. Distance culling and merged far proxies (`src/world/lib/farCull.js`)
+* After the build loop, which includes every GLB swap, `createFarCull(ctx).build()` groups the scene roots of each `b/*` and `shopblocks/*` module.
+  It then computes one world bounding sphere per module and analyses the module's meshes once (about 0.3–0.4 s at load).
+* The updater runs every 0.25 s, or sooner once the camera has moved 5 m. A module is hidden when `|cam − centre| − radius > near`. It
+  returns when that drops below `near` again (30 m hysteresis). Only `root.visible` changes; colliders, labels, teleports and POIs are separate data.
+  At load: 829 labels and 226 teleports, the same as with pipe=0.
+* **Core and periphery** (per the user's direction): `ctx.coreCenter = (60, 0, 60)` and `ctx.coreRadius = 190`, which covers main gate / Krentzman, Ell,
+  Curry, Snell and the quad. `ctx.coreFactor(x, z)` is 0 inside the core and ramps to 1 at radius + 300 m, for effects that should fade out.
+  Modules whose sphere touches the core use `near = 350` (`?far=`). Periphery modules (MFA, Fenway, west Huntington, the Green Line
+  portal, Columbus) use `near = 200` (`?farp=`). They also **cast no shadows while the player is inside the core**, and get them back when the
+  player walks out there. 43 of 123 modules are core.
+* **Proxy:** each module's OSM footprints (its `replaces` ids or names) extruded from `minh` to `h`, capped at the model's real top.
+  When a module claims no footprints, the proxy is a convex hull of its meshes extruded to the 90th-percentile vertex height. That applies to shopblocks
+  and isec-bridge; site, quad, statue and paths modules get no stand-in. Wall and roof colours are the area-weighted mean
+  of the module's real vertical faces (above 0.8 m) and up-facing faces (above 3 m), using material colour × mean texture colour × vertex colour.
+  See-through glass counts at 45 %, and walls are scaled by 0.85 for the window reveals and AO the box lacks.
+  All proxies in a 250 m tile are **one mesh, one material, one draw**, with 18 tiles in total. A building's part of its tile is toggled by
+  rewriting the tile's index buffer (`drawRange`), so a proxy shows exactly when its full model is hidden. At night the proxies get
+  a dim warm emissive, and their albedo is darkened by 50 %.
+* Effect at the station: 66 of 123 modules are proxies. b/* drops from 585 calls / 1.08M tris to 164 / 242k, for 11 proxy draws and 4k tris.
+
+### 2. Shadows on demand (`src/main.js` frame loop)
+* `shadowMap.autoUpdate = false`. `needsUpdate` is set when the player moves more than 2 m, the view yaw turns more than 8°, the sun direction
+  changes, a farCull shadow toggle happens, or **at least every 0.25 s** (`?shadowdt=`, 0 = every frame).
+  The timer is needed because cars, people and trains cast shadows. Without it their shadows would freeze while the player stands still.
+* Shadow frustum: half-size 160 → **120 m** (`?shadows=`), with its centre pushed 0.45 × 120 m ahead along the view direction. Coverage is about
+  174 m ahead, ±120 m to the side and 66 m behind, against ±160 m centred before. Texels are 5.9 cm (were 7.8 cm). This alone takes the shadow pass from
+  about 366 to about 215 draws at the station, with the periphery shadow cut included.
+
+### 3. life: packed instances (`src/world/life/compact.js`)
+* The simulation still writes its fixed per-slot arrays: the logical `instanceMatrix`, `instanceColor` and `iBrake`. After each update, the visible slots
+  (not `writeHidden`) are packed into separate render attributes, `mesh.count` is set to the number visible, and only that range is uploaded.
+  The look is identical. `?nopack` or `?pipe=0` turns it off.
+* **The saving is small at these poses:** about 214k → 212k tris. In daytime every moving and parked car slot and every pedestrian slot is in
+  use. The audit's "161 of 369 active" compared moving cars against moving + parked capacity. Only hidden bags (183 of 340 shown) and a
+  few cars drop out. The real wins are at night, when headlight pools and glows draw only active cars, near the city edge, and when parked spots
+  are more than 450 m away. Cutting life tris further needs a far LOD (fix B: an impostor ped, wheels only near), which changes the look.
+
+### Screenshots (`tools/shot.mjs`, `.agent/perf2/shots/`)
+`overS-before.png` / `overS-after3.png`: the skyline and campus massing are kept. Buildings more than 350 m away (more than 200 m in the periphery) become flat-coloured footprint
+blocks, which is clearly visible from 250 m up. `snell-before.png` / `snell-after.png`: identical except one periphery tower on the left edge.
+`street-before.png` / `street-after2.png`: near buildings are identical, with no pop. The glass tower about 350 m down Huntington (periphery) is now a grey box.
+`overN-*` are identical. `overS-night3.png`: the night proxies.
+
+### Caveats and what is left
+* The target of about 200 calls is **not** reached by pipeline fixes alone. Station main is 359 calls / 1.09M tris, so the 1.3M-tri target is met.
+  What remains is near detail: b/* has 164 calls for about 20 buildings in range, at about 10 materials each with none shared (fix D).
+  ground has 64 calls (it grew from 24 during this session: another agent is tiling it), greenline 30 and campusSouth 26 (fix E).
+* Proxies are footprint boxes: no roof shapes, no spires (capped), no windows. Moving the cut-offs in and out shows popping of
+  textured and detailed models at 350 m (core) and 200 m (periphery). Fog is too thin to hide it, and the brief did not ask to raise it.
+* Car and people shadows update at 4 Hz while the player is still, so they visibly step a little. Use `?shadowdt=0.1` for smoother shadows, or 0 for the old behaviour.
+* Hidden modules stop casting shadows. A tall periphery tower more than 200 m away no longer throws a long evening shadow into the core.

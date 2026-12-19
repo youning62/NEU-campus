@@ -72,19 +72,88 @@ streetscape build is currently broken by other slugs' missing GLBs.
 - The baseline from the brief (110 calls, 1.17M triangles) was taken with an older streetscape. It is not comparable
   any more, so the A/B above uses the same build.
 
+### r2 ground tiling (perf audit item C)
+- `node .agent/perf/probe.mjs` on `.agent/roads-markings`, ground module, rendered main pass at the station pose:
+
+  | Ground tiling | Rendered calls | Rendered tris |
+  |---|---|---|
+  | Before (audit) | 24 | 307k |
+  | 250 m tiles | 64 | 120k |
+  | **400 m tiles (kept)** | **54** | **151k (−156k)** |
+
+  Quad pose: 41 calls, 123k tris. Overview pose: 37 calls, 118k tris.
+- Tiled meshes: curbs, curb tops, decals and the 4 marking meshes. Tiles beyond 450 m (decals beyond 300 m) are hidden
+  by a 4 Hz cull in ground.js.
+- The extra ~30 draw calls are the cost of the tiles. Bigger tiles cut calls but give back triangles.
+
+## Round 2 (r2) changes
+All tables are in `src/world/ground/markings/plan2d.js` unless noted. Positions were read on 0.035–0.06 m/px crops of
+the BPDA 2023 ortho (`.agent/roads-markings/z-*.jpg`).
+- **Lane-use arrows and bike symbols** (`ARROWS`, `arrow()` now draws S/L/R and B = bike + arrow), 16 placed:
+  - Huntington outbound at Gainsborough: 2 straight.
+  - Huntington inbound at Gainsborough: 2 right-turn in the curb lane, 1 straight.
+  - Mass Ave: 4 arrows were placed, then removed after the triage (campus stretch only).
+  - Huntington outbound at Forsyth St: 2 right-turn between the red blocks.
+  - Huntington inbound at Forsyth St: 2 left-turn, 1 straight. A 4th arrow at (−135.9, 44.4) lies outside the game
+    curb, so it was dropped.
+  - Columbus SW-bound bike lane approaching Melnea: 2 bike + arrow.
+  - Forsyth St: bike + arrow in the west lane only.
+- **`XWALK_ADD`**: 3 crosswalks at Columbus / Melnea Cass / Ruggles that OSM lacks (NE leg, Melnea SE leg, SW leg),
+  plus the green conflict box across the NE leg (`GREEN_ROAD`, road level).
+- **`XWALK_DROP`**: the Museum Rd mouth at Huntington. The pano (1123071553670904) and ortho show a granite-sett
+  apron, so the ladder, stop bar and ramps are removed there.
+- **Columbus green**: the ISEC plaza two-way track sits 13.6–16.0 m NW of the Columbus centreline on the OSM path
+  (strip-col: dashed-centre track, not next to the curb). It is painted at path height (`greenPath`). The SW-of-Melnea
+  strip is unchanged except for a cut under the Ruggles T Bluebikes dock (`GREEN_CUTS`, lamps-furniture).
+- **Forsyth St** (strip-forsyth): bike-lane lines are 1.95 m off the east curb and 2.1 m off the west curb, with the
+  double yellow centred between them. That puts it 0.9–1.0 m west of the OSM centreline, which matches the ortho
+  (+0.9 m). Bike symbols are now only in the west (southbound) lane, 0.9 m off the curb, at s ≈ 52 m (the pano spot),
+  then every 45 m.
+- **Triage (streetscape lead)**: the MFA side street (`XWALK_DROP`) and the MFA dashed-red trim were already done
+  and stay, because they are small and verified. The Engine 37 street-level compare is dropped.
+- **MFA dashed red**: stops at x −572. West of that the ortho shows plain lanes, and the old blocks ran through the
+  Engine 37 X boxes.
+- **BUS STOP stencils** (`BUS_STOP_MARKS`, glyphs T/P added). I checked all 37 placed.json stops within the paint
+  radius (`bsheet*.jpg`).
+  - The campus stops (41391 Opera Pl, 31391 / 91317 Gainsborough, 61391 Forsyth Way) show no kerb text, only the red
+    BUS ONLY boxes (`HUNT_RED`). So after the triage the table is empty.
+  - Off campus, stencils are seen but not painted: 71317 Huntington @ Parker and 71391 @ Louis Prang.
+- **Green Line rail crossings**: greenline draws the panels and I do the paint. Lane and crosswalk paint that falls on
+  the track ribbons (±1.45 m) is copied to `whiteLift` / `yellowLift` at y 0.058. The crosswalk edge lines are carried
+  across the reservation for every OSM crossing that meets the E-line track (7).
+- **ground.js**:
+  - The `ctx.ground.roads[]` export now carries `src`, `leftAt` and `rightAt`.
+  - Curbs, decals and all markings are split into 250 m tiles (`splitTris` in geom2d.js) and hidden beyond 450 m
+    (decals beyond 300 m) by an `onUpdate` cull in ground.js. main.js is untouched.
+- **plan.js**:
+  - `YARDS`: the front-yard mechanism (facade hit minus yard depth, which is the fences-railings rule; a soil `yard`
+    layer at sidewalk level) is built. The St Stephen N/S entries were dropped in the triage, so the list is empty.
+  - `YARD_POLYS`: Fenway Center SE narthex bed.
+  - Ruggles @ Parker and Forsyth Way concrete: built, then dropped in the triage.
+  - `LOT_POLYS`: the fenced asphalt lot north of the WIT building w29628415, as road asphalt with no stalls (none
+    visible on the ortho).
+- **Fenway Center SE fence line** (for the fenway-center agent), in game x,z:
+  (132.92, −240.08) → (135.58, −237.66) → (128.88, −230.26) → back to the wall at (127.4, −231.6).
+  - The line is 2.0 m in front of the OSM narthex wall (134.1, −239)–(127.4, −231.6). The game curb is about 4 m from
+    that wall, which leaves 2.0–2.3 m of sidewalk. The ortho (strip-fc) shows about 3 m between the curb and the OSM
+    edge, with the real wall about 1.5 m further back.
+  - The NE fence (spec r2) runs on a line 1.6 m behind the narthex front, so "carried round the corner" means
+    stepping out 3.6 m from its first point to the new line.
+
 ## Open issues
 - Curb ramps are flat (apron + pad at sidewalk height). The curb wall is not cut, so there is no ramp slope.
-- Turn arrows and sharrows are not placed: OSM has no lane-use data. The `arrow()` helper exists.
 - Crosswalk positions follow OSM crossings. They are within about 1–2 m at Gainsborough, MFA, Columbus and the station
   after the one `CROSS_FIX`. Crossings missing from OSM have no crosswalk.
-- Green bike paint exists only on the Ruggles-side Columbus segment. The ISEC-front segment of Columbus runs longer
-  than the test box.
 - `streetscape/geo.js` recomputes curb offsets itself. It should read `ctx.ground.roads[].leftAt/rightAt` (per-vertex)
   so that props follow the `CURB_FIX`/`WIDTH_FIX` changes. This is for the lead.
 - Engine 37's own apron (engine-37.js) still sits at y 0.175 with a 13 cm lip. The ground there is now flush asphalt at
   0.02, so the fenway agent should drop the apron to the road level, or delete it.
-- BUS STOP kerb lettering: `research/streets/bus-stops/placed.json` did not exist yet when this was written. The
-  red bus-stop blocks on Huntington are placed from the ortho (`HUNT_RED`). Generic BUS STOP kerb text will follow
-  once placed.json exists, and only where the ortho or panos show it.
+- **Snell service drive red paving**: this is NOT ground. A raycast shows the red is `site-brick-pave` at y 0.04 from
+  `b/core/site-core-paths.js` (`DATA.hard` in `b/core/_site/data.js`, generated by
+  `research/buildings/site-core/gen_site.py`). It fills both sides of the 5 m drive. The ground drive (±2.5 m asphalt)
+  matches the ortho (strip-snell). The rail side should be the cut wall / fence, and the building side a ~1 m
+  concrete strip.
+- **Rail crossing at Northeastern station (≈24, −63)**: greenline draws a raised ballast slab there, not dipped
+  panels, so the lifted crosswalk edge lines (y 0.058) are hidden under it. This is for greenline.
 - The legacy curb at 313-315 moved; the lane lines intentionally keep the calibrated (unfixed) offset so they stay
   straight.

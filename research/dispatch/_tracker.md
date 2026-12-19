@@ -193,7 +193,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | meserve-hall | westvillage | a73f657bfd556f377 | accepted |
 | west-village-garage | westvillage | a2b9ed70e96a4acda | running |
 | nec-slpc | east | ab34dec66744fbf6b | accepted (simple scope) |
-| latinx-student-cultural-center | core | a7454ff47d4dd5acf | running |
+| latinx-student-cultural-center | core | a7454ff47d4dd5acf | r1 delivered, lead review |
 | mass-ave-352-374 | east | abf914b55c897f6df | accepted (simple scope) |
 
 ## POLISH notes (non-blocking)

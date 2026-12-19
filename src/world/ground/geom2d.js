@@ -259,9 +259,9 @@ export function opEx(type, subj, clip) {
   return { paths, ex: ex.map((e) => ({ outer: fromPath(e.outer), holes: e.holes.map(fromPath) })) };
 }
 
-// perf (research/perf/audit.md item C): curbs / decals are split into ~250 m tiles by triangle centroid so each
+// perf (research/perf/audit.md item C): curbs / decals are split into ~400 m tiles by triangle centroid so each
 // tile is its own mesh and gets frustum-culled (whole-city meshes never are).
-export const TILE_M = 250;
+export const TILE_M = 400;
 /** split non-indexed triangle attribute arrays {name: [flat], ...} (sizes per vertex in `sz`) into tiles */
 export function splitTris(arrs, sz, T = TILE_M) {
   const pos = arrs.position, out = new Map();
