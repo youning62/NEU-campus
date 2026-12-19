@@ -211,6 +211,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - FOCUS 2026-12-19 (user): render/realism only for core NEU campus (Snell–main gate–Curry loop + quad). Fenway queue on hold (ward-st-headworks, annex-porch-block).
 - SCOPE 2026-12-19 (user): fine detail ONLY for NEU main-campus buildings. Everything else (shop blocks, Mass Ave, Tremont, Columbus non-NEU, Fenway, NEC, hotels) = simple: correct massing/height/colour/basic window rhythm, 1 compare, no fix rounds for detail.
 | kariotis-hall | westvillage | a2282af09113a7d7b | running |
-| dockser-hall | westvillage | a2e058221f3b36b8a | accepted (glass tint pending) |
+| dockser-hall | westvillage | a2e058221f3b36b8a | accepted |
 | matthews-arena-site | east | a60e12d90831f5f1b | accepted (simple scope) |
 | stearns-center | westvillage | a5f8b8c9b5a363a11 | running |
+| cargill-hall | westvillage | ab308ba05c8871f59 | running |
