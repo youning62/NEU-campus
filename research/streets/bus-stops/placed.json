@@ -1,13 +1,14 @@
 {
- "source": "src/world/streetscape/bus-stops (runtime placement, ground+buildings+greenline+streetscape build 2026-12-19)",
+ "source": "src/world/streetscape/bus-stops runtime placement (build 2026-12-19, ground+buildings+greenline+streetscape)",
  "coords": "game metres, x east, z south",
  "fields": {
-  "sign": "sign plate position (pole or streetlight mount)",
+  "sign": "sign plate position",
+  "mount": "pole | streetlight",
   "curb": "curb edge point at the stop",
   "toRoad": "unit normal curb->road",
-  "upstream": "unit vector along the curb toward approaching traffic",
+  "upstream": "unit vector along the curb toward approaching traffic (BUS STOP paint runs from the sign upstream)",
   "shelter.c": "shelter centre",
-  "shelter.ad": "ad panel end"
+  "shelter.ad": "ad panel end up|down|none"
  },
  "stops": [
   {
@@ -816,8 +817,8 @@
     "39"
    ],
    "sign": [
-    -240.52,
-    63
+    -240.5,
+    62.99
    ],
    "mount": "streetlight",
    "curb": [

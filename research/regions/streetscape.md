@@ -177,3 +177,11 @@ Mismatches:
       along the road there too. Extend the parapet zone over the Longwood approach.
   - Longwood street context is missing (no ground or buildings past the module limits): flagged to main as a coverage gap.
   - Lamps and trees in the reservation can now target ctx.greenline.verge (lamps-furniture, greenery).
+- 2026-12-19 bus-stops r2 → **ACCEPT** (MBTA-proportion Blender shelter with a separate double-faced lit ad panel,
+  per-stop `ad` data, Forsyth Way plate on the drawn lamp, 360 Huntington re-placed, placed.json with 48 stops;
+  12 shelters).
+  - The Opera Pl and 360 Huntington compares match the panos (ad end, map on the back wall, curb setback).
+  - Non-blocking: re-measure perf at the station pose; verify the ad end of the 9 default stops when panos allow.
+  - Routing to roads-markings:
+    - BUS STOP kerb lettering can now read research/streets/bus-stops/placed.json.
+    - Ruggles@Parker and the Forsyth Way corner have concrete sidewalks in the panos, but the game has brick.
