@@ -459,14 +459,20 @@ export async function build(ctx, S) {
   G(furn, 'phT', M.phoneTower); G(furn, 'phTF', M.phoneTowerFar); G(furn, 'phW', M.phoneWall);
   G(glow, 'phTG', M.phoneTowerGlow); G(glow, 'phTGF', M.phoneTowerGlowFar); G(glow, 'phWG', M.phoneWallGlow);
   // reference-checked moves [x, z] -> along-street shift (m): the campus-map point in front of Cullinane Hall's
-  // St Botolph door (photos show no pole there; research/buildings/cullinane-hall) moves 3.6 m east along the curb.
-  const PHONE_SHIFT = { '208.9,-56': 3.6 };
+  // St Botolph door (photos show no pole there; research/buildings/cullinane-hall) moves 7.6 m east along the street (clear of the door, x≈216), then out to the curb edge.
+  const PHONE_SHIFT = { '208.9,-56': 7.6 };
   for (let i = 0; i < D.PHONES.length; i += 3) {
     let x = dm(D.PHONES[i]), z = dm(D.PHONES[i + 1]);
     const wall = D.PHONES[i + 2] === 1, sh = PHONE_SHIFT[`${x},${z}`];
     if (sh) {
       const nr = geo.nearestRoad(x, z, 25, (r) => r.t !== 'service');
-      if (nr) { const s = nr.s, L = Math.hypot(s.bx - s.ax, s.bz - s.az) || 1; let ux = (s.bx - s.ax) / L, uz = (s.bz - s.az) / L; if (ux < 0) { ux = -ux; uz = -uz; } x += ux * sh; z += uz * sh; }
+      if (nr) { const s = nr.s, L = Math.hypot(s.bx - s.ax, s.bz - s.az) || 1; let ux = (s.bx - s.ax) / L, uz = (s.bz - s.az) / L; if (ux < 0) { ux = -ux; uz = -uz; } x += ux * sh; z += uz * sh;
+        // then step out to the curb edge (real poles stand curbside, not against the facade)
+        const t = Math.max(0, Math.min(1, ((x - s.ax) * (s.bx - s.ax) + (z - s.az) * (s.bz - s.az)) / (L * L)));
+        const qx = s.ax + (s.bx - s.ax) * t, qz = s.az + (s.bz - s.az) * t, d = Math.hypot(qx - x, qz - z) || 1;
+        const cx = (qx - x) / d, cz = (qz - z) / d;
+        for (let k = 0; k < 32 && geo.roadClear(x + cx * 0.25, z + cz * 0.25) > 0.7; k++) { x += cx * 0.25; z += cz * 0.25; }
+      }
     }
     if (S.inKeepOut(x, z)) continue;
     const w = wall ? ctx.footprints.nearestWall(x, z, 4) : null;
