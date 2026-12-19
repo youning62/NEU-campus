@@ -1,0 +1,17 @@
+{
+  "slug": "nec-slpc",
+  "osm": ["w818553218", "w29870891"],
+  "frame": {"origin_game": [282.7, -169.3], "u_dir_game": [0.6863, -0.7273], "v_dir_game": [0.7273, 0.6863]},
+  "facades": [
+    {"name": "tower (all faces)", "material": "terracotta rain-screen #c47a4b", "floors": 7, "floor_h": [3.07, 3.07, 3.07, 3.07, 3.07, 3.07, 3.07], "y0": 19.5, "y1": 41.0,
+     "bay_w": 1.95, "window": {"w": 0.96, "h": 1.58, "sill_offsets_cycle": [0.25, 0.62, 1.0], "surround": "aluminium #c3c6c7"}},
+    {"name": "podium St Botolph", "material": "terracotta #93503a", "y1": 17.0,
+     "window_groups_u": [[4.5, 10.0], [11.4, 19.6], [20.8, 23.4], [24.6, 31.8], [33.4, 37.5]], "glazing_z": [5.9, 15.6],
+     "ground": "recessed glass 1.0 m", "signage": [{"text": "NEW ENGLAND CONSERVATORY", "u": [25.0, 31.6], "z": 5.3, "color": "gold"}, {"text": "255", "u": [27.6, 29.0]}],
+     "entrance": {"u": [26.2, 30.2], "floor": 0.66, "steps": 3}},
+    {"name": "silver-screen block", "u": [44.4, 61.1], "roof": 20.5, "screen_z": [5.6, 21.2], "lobes_u": [[44.4, 48.6], [49.8, 54.4], [54.4, 58.7]]},
+    {"name": "St. Botolph Building 1894/1926", "material": "buff brick #c9a676 + dark brick quoins #6c3f2f", "bays": 18, "bay_w": 3.09,
+     "floors_z": {"basement_top": 1.9, "F1": [2.6, 5.3], "F2": [6.9, 9.1], "F3": [9.9, 12.0], "F4_arched": [12.8, 15.0]}, "cornice_top": 16.6,
+     "entrances_bay": {"4": "stoop", "12": "portico"}}
+  ]
+}
