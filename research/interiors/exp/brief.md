@@ -6,7 +6,7 @@ Scope: the **ground-floor public spaces** (main vestibule in the Columbus Ave no
 with the front stair, the robotics high bay seen through its glass wall, the E-W corridor between the east door (ISEC plaza
 side) and the west door (busway side), elevator halls) and the **2nd floor** reached by the front stair (Ideation overlook
 on the robotics void, lounges, cafe, corridor, makerspace behind glass), with the spiral stair (visual to the skylight,
-walkable to the F3 ring). Status: **r2 — plan re-fitted to the official BPDA PNF 2019 Level 1/2 plans; 4 zones in progress.**
+walkable to the F3 ring). Status: **r2 — plan fitted to the official BPDA PNF 2019 Level 1/2 plans; all 4 zones ACCEPTED; full export 75.3k tris, 20 materials, 2.74 MB.**
 
 ## 1. Sources
 | # | Source | Used for | Status / licence |
@@ -86,6 +86,10 @@ verdicts `review-<zone>.md`) -> `assets/blender/interiors/exp.py` -> `exp.blend`
 ## 7. Compares / review log
 | date | zone | item | verdict |
 |---|---|---|---|
+| 2026-12-19 | robotics | overlay vs PNF L1, compare 053123_003, lobby/F2 views | ACCEPT (review-robotics.md) |
+| 2026-12-19 | stairs | overlay, compare 082223 stock, walk test 53/54 (1 float-equality artefact) | ACCEPT (review-stairs.md) |
+| 2026-12-19 | commons | overlay vs PNF L2, compare x760, walk test | ACCEPT (review-commons.md) |
+| 2026-12-19 | shell | overlays vs PNF L1/L2, walk test 26/26 on the full blend, integration shots | 1 fix (gold slats over the open F2 corridor), re-checked -> ACCEPT (review-shell.md) |
 | 2026-12-19 | lead | shot from inside the footprint with the exterior only (`.agent/exp-lead/s/in0.png`): exterior glass invisible from inside, grass floor -> every zone supplies inner skins + floors | n/a |
 
 ## 8. Requests / blockers

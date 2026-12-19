@@ -352,17 +352,16 @@ def lounges(T, extra_keep):
 
 
 def lounge_chairs(T):
-    """4 navy lounge chairs: 2 + side table at the south end of f2_walk_w (anchor lounge_f2_south), 2 + side table facing
-    the east-lounge TV"""
+    """4 navy lounge chairs: 2 + side table at the south end of f2_walk_w, 2 + side table facing the east-lounge TV"""
     G = _G; y = G.Y('f2')
     w = _rect_of(G.room('f2_walk_w'))
-    au, av = G.F('lounge_f2_south')[0]
-    u = min(max(au, w[0] + 0.45), w[1] - 0.45); v0 = max(av, w[2])      # anchor clamped into the walkway (notes #2)
-    cu = w[0] + 0.08                                                   # backs to the west wall, facing the stair hall
-    for k in (0, 1):
-        place(T['lounge'], 'lounge_s', cu, v0 + 0.5 + k * 1.3, y, 0.0)
-    place(T['side'], 'side_s', cu + 0.35, v0 + 1.15, y)
-    col_rect('lounge_s', w[0], w[1], v0, v0 + 2.25, y, y + 1.0)          # alcove at the dead end: full width
+    # lead (notes #2): the plan anchor lounge_f2_south is outside Ui; use the walkway's dead end, group centred at
+    # (walkway centre u, v0 + 1.0) = (-4.55, 4.6), chairs facing +u (over the stair hall), one full-width COL_ alcove
+    gu, gv = (w[0] + w[1]) / 2, w[2] + 1.0
+    for s in (-1, 1):
+        place(T['lounge'], 'lounge_s', gu - 0.38, gv + s * 0.6, y, 0.0)
+    place(T['side'], 'side_s', gu - 0.05, gv, y)
+    col_rect('lounge_s', w[0], w[1], w[2], gv + 1.0, y, y + 1.0)
     el = G.rpoly(G.room('east_lounge')); eu0 = min(p[0] for p in el)
     tu, tv = eu0, 45.0
     for s in (-1, 1):

@@ -25,6 +25,13 @@ registerInterior({
     // west main entrance (bronze doors under "SNELL LIBRARY"): the official map's "Library Classroom Entrance"
     { label: 'Snell Library (west entrance, classrooms)', zh: '斯内尔图书馆 西门（教室）', radius: 3,
       out: { x: 76.85, y: T, z: 171.16, yaw: 2.108 }, in: { x: 79.97, y: T, z: 171.32, yaw: -1.034 } },
+    // [E] elevators (coordinator-approved 2026-12-19; poses from ll_vc, plan_ll_vc.json "teleports"): `out` = F1, `in` = Lower Level.
+    // radius 1.0: the main-elevator points are 1.1 m from the stair-1 door. doors.js needs |dy| < 3, so F1 (1.1) and LL (-3.0) never cross-trigger.
+    // Known cosmetic limit: doors.js words the prompts "Enter/Exit Snell Library"; the label below names the elevator.
+    { label: 'Elevator: Lower Level (B)', zh: '电梯：地下层', radius: 1.0,
+      out: { x: 83.92, y: T, z: 160.72, yaw: -1.051 }, in: { x: 83.92, y: -3.0, z: 160.72, yaw: -1.051 } },
+    { label: 'Lower Level Classroom Entrance (elevator)', zh: '地下层教室入口（电梯）', radius: 1.0,
+      out: { x: 66.24, y: T, z: 139.89, yaw: -1.444 }, in: { x: 69.45, y: -3.0, z: 140.75, yaw: -2.652 } },
   ],
   async build(ctx, group) {
     const W = ctx.walkable, below = belowGrade(W);
@@ -37,6 +44,7 @@ registerInterior({
       if (!m || !m.color || (m.emissive && m.emissive.getHex() !== 0)) return;
       m.emissive = m.color.clone().multiply(new ctx.THREE.Color(0xfff2e0)).multiplyScalar(0.32);
     });
+    clipGroundOverShaft(ctx, SHAFT1);
     console.log(`[interior snell-library] meshes ${r.meshes} colliders ${r.colliders} walkables ${r.walkables} (below grade ${below.count})`);
   },
 });
@@ -87,4 +95,38 @@ function belowGrade(W) {
       };
     },
   };
+}
+
+// (ll_vc, merged by the lead 2026-12-19; lane-A request #15 would make it unnecessary.) Main Stairwell 1 continues to the Lower Level (-3.0). The terrain layers (ground-*, y ~0) run through the shaft, so from the F1 landing
+// and the LL->F1 flight (eye above 0) the player would see grass at y 0 instead of the LL flights. Discard the ground fragments inside
+// the shaft rectangle (plan_vc.json slab_holes_world, outer face of the shaft walls; the walls hide the cut edges). Nothing else changes.
+const SHAFT1 = [[78.851, 156.041], [83.452, 153.41], [86.48, 158.705], [81.879, 161.336]];
+function clipGroundOverShaft(ctx, quad) {
+  const q = quad.map(([x, z]) => new ctx.THREE.Vector2(x, z));
+  ctx.scene.traverse((o) => {
+    if (!o.isMesh || !/^ground-/.test(o.name)) return;
+    for (const m of [].concat(o.material)) {
+      if (!m || m.userData.snellShaftClip) continue;
+      m.userData.snellShaftClip = true;
+      const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
+      m.onBeforeCompile = function (sh, r) {
+        if (prev) prev.call(this, sh, r);
+        sh.uniforms.snellQ = { value: q };
+        sh.vertexShader = 'varying vec2 vSnellW;\n' + sh.vertexShader.replace('#include <project_vertex>',
+          '#include <project_vertex>\n  vSnellW = (modelMatrix * vec4(transformed, 1.0)).xz;');
+        sh.fragmentShader = 'uniform vec2 snellQ[4];\nvarying vec2 vSnellW;\n' + sh.fragmentShader.replace('void main() {', `void main() {
+  {
+    bool inside = true;
+    for (int i = 0; i < 4; i++) {
+      vec2 a = snellQ[i], b = snellQ[(i + 1) % 4];
+      vec2 e = b - a, p = vSnellW - a;
+      if (e.x * p.y - e.y * p.x < 0.0) inside = false;
+    }
+    if (inside) discard;
+  }`);
+      };
+      m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + '|snellShaft';
+      m.needsUpdate = true;
+    }
+  });
 }

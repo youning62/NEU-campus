@@ -65,6 +65,9 @@ in a suite of small rooms, opens to the corridor without a wall line (glass) and
 gold "archives & special collections" lettering and an open room behind (tables, monitors, Iron Mountain boxes, mustard accent wall, acoustic ceiling,
 linear LED lights). **Inferred, flagged as an assumption.**
 
+Assumptions accepted in the ll_shell review: a 2.0 m doorway `vest_corr` from the stair-3 vestibule into the E corridor (the map draws a wall line across it; without
+it the corridor ring would not be public), and the N perimeter follows the footprint, so the stacks area is 2.5–3 m larger than the map there.
+
 Access (game): the player comes down Main Stairwell 1 (walkable LL ↔ F1, zone ll_vc) into the public stacks area by the elevators. The stacks area opens to
 the corridor ring at the top of the map (gap in the corridor wall at LL px x 502, y 130–139, by stair 3), so the corridor, the Archives glass front and the
 classrooms are reachable on foot. The "Lower Level Classroom Entrance" is a separate elevator from the F1 grey arcade kiosk (inside the shell in the game)

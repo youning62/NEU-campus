@@ -141,7 +141,9 @@ def walk_fill(name, poly, y, holes=(), step=0.8, top_t=0.05):
             iv = new
         for (p0, p1) in iv:
             if p1 - p0 < 0.3: continue
-            G.ubox(f'WALK_{name}_{k}', None, a, b, y - top_t, y, p0, p1); k += 1
+            # 0.03 m overlap between neighbouring strips (not at the outer u-ends): no float crack at a shared edge (atrium r2)
+            oa = 0.03 if s > 0 else 0.0; ob = 0.03 if s < nst - 1 else 0.0
+            G.ubox(f'WALK_{name}_{k}', None, a - oa, b + ob, y - top_t, y, p0, p1); k += 1
     return k
 
 def ribbon(name, mat, pts, y0, y1):

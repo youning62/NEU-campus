@@ -3,43 +3,181 @@
  "stair1_bottom": "LL",
  "stair1_LL": {
   "y": -3.0,
-  "door_u": [-8.5, -7.3],
+  "door_u": [
+   -8.5,
+   -7.3
+  ],
   "door_face_n": 180.7,
   "door_out": "+N (toward the elevator core S face at n ~182.1, 1.4 m lobby)",
   "note": "door point for ll_shell's flood fill: world (82.83, 160.79), LL px ~(500, 431)"
  },
  "elevators_main_LL": {
   "plan_floor": "F1",
-  "face": [[476, 440], [518, 440]],
-  "out": [0, 1],
-  "cars": [486, 505],
+  "face": [
+   [
+    476,
+    440
+   ],
+   [
+    518,
+    440
+   ]
+  ],
+  "out": [
+   0,
+   1
+  ],
+  "cars": [
+   486,
+   505
+  ],
   "note": "same world position as plan_vc.json elevators_main.F1 (vertical shafts); in LL px the face is y ~419, x 473-514. ll_shell: keep the core S face on this line (+-0.1 m)."
  },
  "elevator_service_LL": {
   "plan_floor": "LL",
-  "face": [[207, 412], [207, 428]],
-  "out": [-1, 0],
-  "note": "LL map position (icon x 210-228, y 410-428 in the staff strip): the door faces the stair-4 room of the strip (x 135-205). The F1 stair-4 elevator face maps to LL px x ~218.6, 1.5 m east (map residual)."
+  "face": [
+   [
+    205,
+    433
+   ],
+   [
+    205,
+    451
+   ]
+  ],
+  "out": [
+   -1,
+   0
+  ],
+  "note": "ll_shell's suggestion (plan_ll.json faces_for_ll_vc.service_elevator_suggested): central-block W face at the N end of the 041-049 corridor, visible from the corridor. The map icon (x 210-228, y 410-428) sits in the staff strip, which ll_shell builds as a closed solid; 0.26 m from the icon's west line, same direction. The F1 stair-4 elevator face maps to LL px x ~218.6."
  },
  "elevator_classroom": {
   "LL": {
    "plan_floor": "F1",
-   "face": [[530, 631], [530, 649]],
-   "out": [-1, 0],
-   "ll_px": [[525.5, 610], [525.5, 627]],
+   "face": [
+    [
+     530,
+     631
+    ],
+    [
+     530,
+     649
+    ]
+   ],
+   "out": [
+    -1,
+    0
+   ],
+   "ll_px": [
+    [
+     525.5,
+     610
+    ],
+    [
+     525.5,
+     627
+    ]
+   ],
    "note": "west face of the shaft = west face of the F1 kiosk solid (plan.json F1 solids.elev_LL x 530); the LL map icon (LL px 524-541 x 610-626) lands exactly in the kiosk's SW corner (F1 px 530-546 x 632-648). Door faces the LL corridor (x 505-527)."
   },
   "F1": {
    "plan_floor": "F1",
-   "face": [[532, 650], [550, 650]],
-   "out": [0, 1],
+   "face": [
+    [
+     532,
+     650
+    ],
+    [
+     550,
+     650
+    ]
+   ],
+   "out": [
+    0,
+    1
+   ],
    "note": "south face of the F1 kiosk (y 650), toward the grey arcade / stair 2 (map: the kiosk outline is open at the bottom). Car centre x 541."
   }
  },
  "emergency_stair_doors_LL": {
-  "2": {"line": [[515, 668], [528, 668]], "out": [0, -1], "note": "top (N) face of the stair-2 tower inside G.envelope('LL') (tower x ~513-548); faces the end of the x 505-528 corridor. The map's stub at x 488-504, y 675 is outside the envelope."},
-  "3": {"line": [[510, 124], [520, 124]], "out": [0, 1], "note": "gap in the stair-3 box bottom wall (box x 502-529, y 83-124), faces the corridor stub below"},
-  "4": {"line": [[181, 431], [193, 431]], "out": [0, 1], "note": "bottom face of the staff strip at the N end of the 041-049 corridor (x 175-200): emergency exit from the classroom corridor into stair 4"}
+  "2": {
+   "line": [
+    [
+     515,
+     668
+    ],
+    [
+     528,
+     668
+    ]
+   ],
+   "out": [
+    0,
+    -1
+   ],
+   "note": "top (N) face of the stair-2 tower (ll_shell face y 668, x 513-549 inside the envelope); faces the end of the x 505-528 corridor. The map's stub at x 488-504, y 675 is outside the envelope.",
+   "sign_side": -1
+  },
+  "3": {
+   "line": [
+    [
+     510,
+     124.5
+    ],
+    [
+     520,
+     124.5
+    ]
+   ],
+   "out": [
+    0,
+    1
+   ],
+   "note": "gap in the stair-3 box bottom wall (ll_shell face y 124.5, box x 502-529.5), faces the corridor stub below"
+  },
+  "4": {
+   "line": [
+    [
+     181,
+     431
+    ],
+    [
+     193,
+     431
+    ]
+   ],
+   "out": [
+    0,
+    1
+   ],
+   "note": "bottom face of the staff strip at the N end of the 041-049 corridor (x 175-200): emergency exit from the classroom corridor into stair 4"
+  }
  },
- "faces_ll": {}
+ "teleports": {
+  "main_F1": {
+   "x": 83.92,
+   "y": 1.1,
+   "z": 160.72,
+   "yaw": -1.051
+  },
+  "main_LL": {
+   "x": 83.92,
+   "y": -3.0,
+   "z": 160.72,
+   "yaw": -1.051
+  },
+  "kiosk_F1": {
+   "x": 66.24,
+   "y": 1.1,
+   "z": 139.89,
+   "yaw": -1.444
+  },
+  "kiosk_LL": {
+   "x": 69.45,
+   "y": -3.0,
+   "z": 140.75,
+   "yaw": -2.652
+  },
+  "note": "Standing points 1.0 m in front of the car doors (on WALK, checked with the runtime replica). yaw = game radians (0 = north, forward = (-sin, -cos)). main_*: yaw along +U = along the 1.4 m elevator lobby toward the open floor (F1 lobby / LL stacks); facing straight away from the cars would face the stair-1 glass 0.4 m away. kiosk_F1: toward the passage that leads to the F1 lobby (east; straight away from the kiosk door faces the stair-2 tower wall ~3 m away). kiosk_LL: along the LL corridor toward the library/Archives (facing straight away from the door would face the corridor's far wall ~1.9 m away). Suggested door radius 1.0 (main: the stair-1 door centre is 1.1 m away)."
+ }
 }

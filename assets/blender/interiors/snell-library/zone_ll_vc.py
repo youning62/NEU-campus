@@ -41,7 +41,7 @@ def build(bk, G, M):
 
     m_wall, m_stone, m_frame, m_wood = M.get('wall'), M.get('floor_stone'), M.get('frame'), M.get('wood')
     m_sign, m_white, m_light, m_core = M.get('sign'), M.get('desk_white'), M.get('light'), M.get('core')
-    m_steel, m_glass = M.get('steel'), M.get('glass')
+    m_steel, m_glass, m_or = M.get('steel'), M.get('glass'), M.get('fab_orange')
 
     def fr(u, n):
         return (U[0] * u + N[0] * n, U[1] * u + N[1] * n)
@@ -49,6 +49,24 @@ def build(bk, G, M):
     def frect(name, mat, ua, ub, na, nb, y0, y1):
         cx, cz = fr((ua + ub) / 2, (na + nb) / 2); lu, ln = abs(ub - ua), abs(nb - na)
         return K.box(name, mat, cx - lu / 2, cx + lu / 2, y0, y1, cz - ln / 2, cz + ln / 2, rot_y=ROT)
+
+    def _glass_run(axis, c, a0, a1, y0, y1, yfl, posts=True):
+        """Copy of zone_vc._glass_run: full-height glass on the line axis='n' (u = c, n a0..a1) or 'u' (n = c, u a0..a1), stainless posts
+        <= 1.5 m apart, sill rail, white frit band at 0.95-1.10 m above the floor yfl."""
+        L = a1 - a0
+        if L < 0.02: return
+        def R(name, mat, s0, s1, t, ya, yb_):
+            if axis == 'n': frect(name, mat, c - t / 2, c + t / 2, s0, s1, ya, yb_)
+            else: frect(name, mat, s0, s1, c - t / 2, c + t / 2, ya, yb_)
+        R(K.uid('LLVC_gl_'), m_glass, a0, a1, 0.03, y0, y1)
+        if posts:
+            n = max(1, int(math.ceil(L / 1.5)))
+            for k in range(n + 1):
+                sp = a0 + L * k / n
+                R(K.uid('LLVC_gp_'), m_steel, max(a0, sp - 0.025), min(a1, sp + 0.025), 0.06, y0, y1)
+            R(K.uid('LLVC_gs_'), m_steel, a0, a1, 0.06, y0, (yfl if yfl is not None else y0) + 0.05)
+        if yfl is not None:
+            R(K.uid('LLVC_gf_'), m_white, a0, a1, 0.035, yfl + 0.95, yfl + 1.10)
 
     def obox(name, mat, c, d, a, b, y0, y1):
         r = math.atan2(-d[1], d[0])
@@ -101,21 +119,27 @@ def build(bk, G, M):
     yb = y - SLAB                       # -3.25
     top = G.Y['F1'] - SLAB              # 0.85 = bottom of VC's F1 walls
     ym = y + 2.05                       # mid landing -0.95
-    # enclosure walls + COL_, door in the n1 wall (same u as on F1-F4)
-    frect(K.uid('LLVC_w_'), m_wall, u0, u1, n0, in0, yb, top)
+    # enclosure (lead F1-fix notice, zone-f1-fix.md: stair 1 stands behind full-height clear glass, orange far wall): glass on the u0/u1/n1
+    # sides (stainless posts <= 1.5 m, sill/head rails, white frit band), fab_orange on the n0 (cafe-block) side, COL_ unchanged.
+    # Between the LL ceiling (0.35) and VC's F1 walls (0.85) the glass sides get an opaque slab-edge band (the plenum behind it holds the
+    # terrain plane and the underside of the F1 slab, which must not show through the glass).
+    yc = G.CEIL['LL']
+    frect(K.uid('LLVC_w_'), m_or, u0, u1, n0, in0, yb, top)
     frect(K.uid('COL_LLVC_w_'), None, u0, u1, n0, in0, yb, top)
     for (ua, ub) in [(u0, iu0), (iu1, u1)]:
-        frect(K.uid('LLVC_w_'), m_wall, ua, ub, in0, in1, yb, top)
+        _glass_run('n', (ua + ub) / 2, in0, in1, yb, yc, y)
+        frect(K.uid('LLVC_band_'), m_wall, ua, ub, in0, in1, yc, top)
         frect(K.uid('COL_LLVC_w_'), None, ua, ub, in0, in1, yb, top)
     for (ua, ub) in [(u0, DOOR[0]), (DOOR[1], u1)]:
-        frect(K.uid('LLVC_w_'), m_wall, ua, ub, in1, n1, yb, top)
+        _glass_run('u', (in1 + n1) / 2, ua, ub, yb, yc, y)
         frect(K.uid('COL_LLVC_w_'), None, ua, ub, in1, n1, yb, top)
-    frect(K.uid('LLVC_w_'), m_wall, DOOR[0], DOOR[1], in1, n1, y + 2.2, top)
-    # door frame, leaf held open against the inside wall, vision panel, threshold
+    _glass_run('u', (in1 + n1) / 2, DOOR[0], DOOR[1], y + 2.25, yc, None, posts=False)
+    frect(K.uid('LLVC_band_'), m_wall, u0, u1, in1, n1, yc, top)
+    # door frame, glass leaf held open against the inside face, vision panel, threshold
     for uu in (DOOR[0], DOOR[1]):
         frect(K.uid('LLVC_dj_'), m_frame, uu - 0.05, uu + 0.05, in1 - 0.03, n1 + 0.03, y, y + 2.25)
     frect(K.uid('LLVC_dh_'), m_frame, DOOR[0] - 0.05, DOOR[1] + 0.05, in1 - 0.03, n1 + 0.03, y + 2.15, y + 2.25)
-    frect(K.uid('LLVC_leaf_'), m_core, DOOR[1] + 0.06, DOOR[1] + 0.06 + (DOOR[1] - DOOR[0]), in1 - 0.06, in1 - 0.01, y + 0.01, y + 2.13)
+    frect(K.uid('LLVC_leaf_'), m_glass, DOOR[1] + 0.06, DOOR[1] + 0.06 + (DOOR[1] - DOOR[0]), in1 - 0.06, in1 - 0.01, y + 0.01, y + 2.13)
     frect(K.uid('LLVC_vis_'), m_glass, DOOR[1] + 0.3, DOOR[1] + 0.5, in1 - 0.065, in1 - 0.055, y + 1.2, y + 1.9)
     frect(K.uid('LLVC_th_'), m_stone, DOOR[0], DOOR[1], in1, n1, yb, y + 0.006)
     # plaques: outside "STAIR 1" + "B", inside "B" on the landing wall
@@ -138,15 +162,21 @@ def build(bk, G, M):
     # flights: A LL landing -> mid (toward -n), B mid -> F1 landing (toward +n; VC's F1 landing WALK starts at nL)
     flight('A', A_u[0], A_u[1], nL, -1, y)
     flight('B', B_u[0], B_u[1], nM, +1, ym)
-    # well side: sloped solid guard + wood handrail; wall side: steel handrail
+    # well side: sloped solid guard + stainless handrail (F1-fix); wall side: steel handrail
     for (uu, ns, sg, y0, side) in [(A_u[1], nL, -1, y, +1), (B_u[0], nM, +1, ym, -1)]:
         pitch_panel(K.uid('LLVC_wg_'), m_wall, uu + side * 0.03, ns, sg, y0, -0.45, 0.95, 0.06)
-        pitch_panel(K.uid('LLVC_hr_'), m_wood, uu + side * 0.03, ns, sg, y0, 0.95, 1.0, 0.09)
+        pitch_panel(K.uid('LLVC_hr_'), m_steel, uu + side * 0.03, ns, sg, y0, 0.95, 1.0, 0.09)
     for (uu, ns, sg, y0) in [(iu0 + 0.06, nL, -1, y), (iu1 - 0.06, nM, +1, ym)]:
         pitch_panel(K.uid('LLVC_hw_'), m_steel, uu, ns, sg, y0, 0.86, 0.9, 0.045)
     # well guards across both well ends
     frect(K.uid('LLVC_we_'), m_wall, W_u[0], W_u[1], nL - 0.06, nL, y, y + 1.0)
     frect(K.uid('LLVC_we_'), m_wall, W_u[0], W_u[1], nM, nM + 0.06, ym, ym + 1.0)
+    # "falling lights" (NEU News 2022, as VC F1-F4): vertical tube pendants hanging in the well from the F1 slab
+    uc = (W_u[0] + W_u[1]) / 2
+    for (nn, drop) in [(nM + 0.45, 1.3), ((nM + nL) / 2, 2.0), (nL - 0.45, 1.6)]:
+        yt = top - 0.05
+        frect(K.uid('LLVC_pw_'), m_steel, uc - 0.006, uc + 0.006, nn - 0.006, nn + 0.006, yt - drop + 1.1, yt)
+        frect(K.uid('LLVC_pt_'), m_light, uc - 0.03, uc + 0.03, nn - 0.03, nn + 0.03, yt - drop, yt - drop + 1.1)
     # well collider over the whole storey (VC's F1 well collider starts at 0.9)
     frect(K.uid('COL_LLVC_well_'), None, W_u[0] + 0.03, W_u[1] - 0.03, nM, nL, y - 0.2, G.Y['F1'] + 0.1)
     # under-stair closures. The space under flight B and the mid landing is < 2.1 m high (mid landing soffit -1.2 = 1.8 m above
@@ -156,7 +186,7 @@ def build(bk, G, M):
     ncl = nM + s_cl
     soff = (ym - 0.22) + s_cl / RUN * ((ym + NR * H - 0.3) - (ym - 0.22))
     frect(K.uid('LLVC_us_'), m_wall, W_u[0], iu1, ncl - 0.08, ncl, y, soff + 0.02)
-    frect(K.uid('COL_LLVC_us_'), None, W_u[0], iu1, ncl - 0.2, ncl, y, soff)
+    frect(K.uid('COL_LLVC_us_'), None, B_u[0] - 0.03, iu1, ncl - 0.2, ncl, y, soff)   # the well part is COL_LLVC_well_
     frect(K.uid('LLVC_us_'), m_wall, A_u[0], W_u[1], nM - 0.08, nM, y, ym - SLAB)
     frect(K.uid('COL_LLVC_us_'), None, A_u[0], W_u[1], nM - 0.2, nM, y, ym - SLAB)
 
@@ -239,8 +269,9 @@ def build(bk, G, M):
             obox(K.uid('LLVC_edj_'), m_frame, at(0.06, s), t, 0.08, 0.1, y, y + 2.2)
         obox(K.uid('LLVC_edh_'), m_frame, at(0.06), t, w + 0.16, 0.1, y + 2.13, y + 2.2)
         obox(K.uid('LLVC_edb_'), m_frame, at(0.09, 0.0), t, w * 0.8, 0.04, y + 0.98, y + 1.04)   # panic bar
-        obox(K.uid('LLVC_eds_'), m_sign, at(0.07, w / 2 + 0.45), t, 0.4, 0.02, y + 1.35, y + 1.75)
-        text_on(K.uid('LLVC_edt_'), m_white, sid, at(0.0, w / 2 + 0.45), t, o, y + 1.42, 0.26, 0.085)
+        ss = dd.get('sign_side', 1) * (w / 2 + 0.45)            # plaque beside the door (side away from a nearby corner)
+        obox(K.uid('LLVC_eds_'), m_sign, at(0.07, ss), t, 0.4, 0.02, y + 1.35, y + 1.75)
+        text_on(K.uid('LLVC_edt_'), m_white, sid, at(0.0, ss), t, o, y + 1.42, 0.26, 0.085)
         obox(K.uid('LLVC_exit_'), m_light, at(0.08), t, 0.36, 0.06, y + 2.3, y + 2.48)
 
 

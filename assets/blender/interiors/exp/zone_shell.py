@@ -849,7 +849,10 @@ class _Shell:
         # gold slats 0.04 x 0.12 at 0.3 m pitch along u over ideation, spiral_lounge, east_lounge
         pitch, sw, y0, y1 = 0.3, 0.04, 8.8, 8.92
         ero, erv = ru + bw, rv + bw
-        rooms = [G.rect(self.IDE), G.rect(self.SPL), self.EL]
+        # + the open part of f2_corridor between them (u from the makerspace glass / spiral lounge west edge on; photo x760:
+        #   the slats run continuously up to the white band); west of it the corridor keeps the black deck + LED lines
+        slat_u0 = self.SPL[0]
+        rooms = [G.rect(self.IDE), G.rect(self.SPL), self.EL, G.rect((slat_u0, self.FC_U1, self.FC_V0, self.FC_V1))]
         vs = sorted({round(p[1], 3) for r in rooms for p in r})
         v = min(vs) + pitch / 2; k = 0
         vmax = max(vs)
@@ -877,7 +880,7 @@ class _Shell:
         fu0, fu1, fv0, fv1 = self.FC_U0, self.FC_U1, self.FC_V0, self.FC_V1
         cn = self.EL_N['core']
         for vv in (fv0 + 1.2, fv1 - 1.4):
-            ivs = [(fu0 + 1.0, fu1 - 1.0)]
+            ivs = [(fu0 + 1.0, slat_u0 - 0.5)]
             dvv = (vv - cv) / erv
             if abs(dvv) < 1:
                 h = ero * math.sqrt(1 - dvv * dvv); ivs = _minus(ivs, cu - h - 0.3, cu + h + 0.3)

@@ -1,3 +1,4 @@
+# ACCEPTED by the EXP lead (2026-12-19) — see review-stairs.md
 # EXP stairs zone — notes
 
 **READY FOR REVIEW (r2, 01:25)** — `assets/blender/interiors/exp/zone_stairs.py`, report at the bottom.

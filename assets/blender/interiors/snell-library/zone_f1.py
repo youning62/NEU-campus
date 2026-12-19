@@ -167,12 +167,53 @@ def build(bk, G, M):
             K.seg_box(K.uid('F1_gatet_'), M.get('light'), K.along(ga, gb, s - 0.1), K.along(ga, gb, s + 0.1), y0 + 1.0, y0 + 1.03, 0.9)
             K.seg_box(K.uid('F1_gatg_'), M.get('glass'), K.along(ga, gb, s + 0.1), K.along(ga, gb, s + 0.55), y0 + 0.4, y0 + 1.1, 0.02)
         s += 0.75
-    # Café counter + back counter + menu board
-    cp = orient(Polygon(P(fu['cafe_counter']['poly'])).buffer(0), 1)
-    K.slab('F1_cafe', M.get('wood'), list(cp.exterior.coords), y0, y0 + 1.05)
-    K.slab('F1_cafe_top', M.get('desk_white'), list(cp.buffer(0.05).exterior.coords), y0 + 1.05, y0 + 1.09)
-    cc = list(cp.exterior.coords)
-    for a, b in zip(cc, cc[1:]): K.seg_box(K.uid('F1_cafecol_'), None, a, b, y0, y0 + 1.1, 0.2, col=True)
+    # Café = Equator Coffees at Snell Library (F1-fix, zone-f1-fix.md; NEU News 2024-10-16 photos): curved blue counter with a yellow
+    # kick strip and white top in front of the stair-1 back block (map "Café", right of the gates when entering), blue canopy soffit with
+    # downlights and pendants, black menu boards on the back wall, tall blue cabinet with the "EQUATOR COFFEES / AT SNELL LIBRARY" sign.
+    from zone_vc import _text
+    blue = M.get('cafe_blue')
+    cx_, cy_, rx_, ry_ = 492.0, 530.0, 28.0, 30.0
+    arc = [(cx_ + rx_ * math.cos(math.pi * k / 16), cy_ + ry_ * math.sin(math.pi * k / 16)) for k in range(17)]
+    arcw = P(arc)
+    for a, b in zip(arcw, arcw[1:]):
+        K.seg_box(K.uid('F1_cafe_'), blue, a, b, y0 + 0.08, y0 + 0.98, 0.55, col=True, off=0.27)
+        K.seg_box(K.uid('F1_cafek_'), M.get('fab_yellow'), a, b, y0, y0 + 0.08, 0.5, off=0.27)
+        K.seg_box(K.uid('F1_cafet_'), M.get('desk_white'), a, b, y0 + 0.98, y0 + 1.03, 0.65, off=0.27)
+    can = orient(Polygon(arcw).buffer(0.9, join_style=1).difference(Polygon(P(tr['solids'][[s_['id'] for s_ in tr['solids']].index('stair1')]['poly']))).buffer(0), 1)
+    K.slab('F1_cafecan', blue, list(can.simplify(0.05).exterior.coords), y0 + 2.95, y0 + 3.25)
+    for k in (3, 8, 13):
+        q = G.w(F, (cx_ + (rx_ - 8) * math.cos(math.pi * k / 16), cy_ + (ry_ - 8) * math.sin(math.pi * k / 16)))
+        K.cyl(K.uid('F1_cafepw_'), M.get('frame'), q[0], q[1], 0.01, 0.01, y0 + 2.2, y0 + 2.95, 4)
+        K.cyl(K.uid('F1_cafepl_'), M.get('light'), q[0], q[1], 0.22, 0.05, y0 + 2.05, y0 + 2.2, 8)
+    for k in range(1, 16, 3):
+        q = G.w(F, (cx_ + (rx_ + 2) * math.cos(math.pi * k / 16), cy_ + (ry_ + 2) * math.sin(math.pi * k / 16)))
+        K.cyl(K.uid('F1_cafedl_'), M.get('light'), q[0], q[1], 0.09, 0.09, y0 + 2.93, y0 + 2.95, 8)
+    bw = P([(470, 531), (514, 531)])          # back wall face of the stair-1 block (faces the entrance, +py)
+    for s0 in (0.15, 0.4, 0.65):
+        a = K.lerp(bw[0], bw[1], s0 - 0.11); b = K.lerp(bw[0], bw[1], s0 + 0.11)
+        K.seg_box(K.uid('F1_cafemb_'), M.get('frame'), a, b, y0 + 1.9, y0 + 2.6, 0.04, off=0.03)
+        for j in range(5):
+            K.seg_box(K.uid('F1_cafemt_'), M.get('desk_white'), K.lerp(a, b, 0.12), K.lerp(a, b, 0.7 - 0.08 * (j % 2)), y0 + 2.45 - j * 0.1, y0 + 2.47 - j * 0.1, 0.01, off=0.06)
+    K.seg_box(K.uid('F1_cafebc_'), M.get('steel'), K.lerp(bw[0], bw[1], 0.1), K.lerp(bw[0], bw[1], 0.72), y0, y0 + 0.95, 0.6, off=0.45)
+    K.seg_box(K.uid('F1_cafeem_'), M.get('steel'), K.lerp(bw[0], bw[1], 0.3), K.lerp(bw[0], bw[1], 0.45), y0 + 0.95, y0 + 1.45, 0.45, off=0.45)
+    a, b = K.lerp(bw[0], bw[1], 0.76), K.lerp(bw[0], bw[1], 0.98)            # tall blue cabinet + sign, passage end
+    K.seg_box(K.uid('F1_cafecab_'), blue, a, b, y0, y0 + 2.9, 0.6, col=True, off=0.35)
+    _text(K.uid('F1_cafes_'), M.get('frame'), 'EQUATOR', a, b, y0 + 2.25, 0.17, off=0.66)
+    _text(K.uid('F1_cafes_'), M.get('frame'), 'COFFEES', a, b, y0 + 2.0, 0.17, off=0.66)
+    _text(K.uid('F1_cafes_'), M.get('frame'), 'AT SNELL LIBRARY', a, b, y0 + 1.78, 0.08, off=0.66)
+    pc = arcw[3]; pd = arcw[5]
+    K.seg_box(K.uid('F1_cafepc_'), M.get('glass'), pc, pd, y0 + 1.03, y0 + 1.45, 0.4, off=0.27)
+    # F1-fix: window bar with high stools along the W glazing of the widened passage (Equator photo, right of the café)
+    def frw(u, n): return (U[0] * u + N[0] * n, U[1] * u + N[1] * n)
+    for (na, nb) in [(167.8, 172.6), (173.4, 178.2)]:
+        K.seg_box(K.uid('F1_wbar_'), M.get('wood'), frw(-16.7, na), frw(-16.7, nb), y0 + 1.0, y0 + 1.05, 0.45, col=False)
+        K.seg_box(K.uid('F1_wbarl_'), M.get('frame'), frw(-16.8, na + 0.1), frw(-16.8, nb - 0.1), y0, y0 + 1.0, 0.06, col=True)
+        n_ = na + 0.5
+        while n_ < nb - 0.3:
+            q = frw(-16.05, n_)
+            K.cyl(K.uid('F1_stool_'), M.get('frame'), q[0], q[1], 0.03, 0.03, y0, y0 + 0.72, 6)
+            K.cyl(K.uid('F1_stoolt_'), M.get('fab_orange'), q[0], q[1], 0.19, 0.19, y0 + 0.72, y0 + 0.78, 8)
+            n_ += 0.75
     # Tech Bar (ITS) counter, ITS lockers, printers
     tb = G.w(F, fu['tech_bar']['pt'])
     box_rot(bk, 'F1_tech_', M.get('desk_white'), tb[0], tb[1], 3.0, 0.8, y0, y0 + 1.05, ROT, col=True)

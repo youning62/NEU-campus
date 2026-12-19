@@ -2,7 +2,7 @@
 
 Lead: ISEC lead (research, georeference, shared scripts, review). Modelling: 4 zone specialists (spawned by the lane-B coordinator).
 Scope: the **ground-floor public atrium** and everything of the full-height atrium that is seen from it, plus a walkable
-**level 2** reached by the two open stairs (proposal in §6). Status: **layout r2 (BCDC west part) 2026-12-19; 4 specialists running; lead reviews.**
+**level 2** reached by the two open stairs (proposal in §6). Status: **all 4 zones ACCEPTED and integrated (2026-12-19), layout r2 (BCDC west part).**
 
 ## 1. Sources
 | # | Source | Used for | Status / licence |
@@ -106,6 +106,11 @@ Lead starter `zone_shell.py` (slab, WALK_, drum glass + frontage colliders) prov
 |---|---|---|---|
 | 2026-12-19 | lead | plan fit RMS 0.10 m, layout overlay, starter shell in the game (`.agent/isec-lead/s_in_east.png`) | starter |
 | 2026-12-19 | lead | BCDC L1/L2 (S6): west part re-based (west_hall = corridor + W lobby, aud_102 merged with class_box, new service + print_room); LEAD NOTICE in shell/atrium/circulation notes + briefs | layout r2 |
+| 2026-12-19 | circulation | r1 fix list (flight-1 flare + closed outer side, west-stair top lip, S-wall ownership) -> r2 | **ACCEPT** |
+| 2026-12-19 | shell | r1 on layout r2 (BCDC west part); lead lifted `concrete` to #9c968a | **ACCEPT** |
+| 2026-12-19 | furniture | r1 (helix-foot clear zone, full-COL walk test) | **ACCEPT** |
+| 2026-12-19 | atrium | r1 fix list (transparent lab wall + lit lab sets, well WALK_ clip, bridge clearance, concrete parapet) -> r2; kit.walk_fill 0.03 m overlap adopted | **ACCEPT** |
+| 2026-12-19 | lead | shared export (strict): 56.8k tris, 18 materials, COL 483 / WALK 212 / STAIR 70, GLB 2.12 MB; build OK; integration shots at the 3 doors `.agent/isec-lead/int/` (no new page errors); circulation walk test on the shared .blend clean | **integrated** |
 
 ## 10. Next step
 Coordinator spawns the 4 specialists (shell first or all in parallel: zones own disjoint files). Lead reviews each

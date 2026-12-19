@@ -27,12 +27,13 @@ SINU = {'L2': (0.0, 1e9), 'L3': (0.9, 34.0), 'L4': (2.6, 28.0), 'L5': (4.1, 38.0
 HELIX_GAP_W = 1.75   # circulation's bridge is 1.8 wide with its own side glass up to the edge
 # room fronts along the S (drum) balconies: (s0, s1) fractions of the void-edge arc length, per level
 ROOMS = {
-    'L2': [(0.48, 0.57), (0.66, 0.78)],
-    'L3': [(0.22, 0.33), (0.39, 0.50), (0.57, 0.66), (0.72, 0.84)],
-    'L4': [(0.26, 0.38), (0.44, 0.53), (0.61, 0.70), (0.76, 0.86)],
-    'L5': [(0.20, 0.31), (0.37, 0.48), (0.54, 0.64), (0.70, 0.81)],
-    'L6': [(0.24, 0.36), (0.42, 0.51), (0.58, 0.68), (0.74, 0.86)],
+    'L2': [(0.50, 0.59), (0.66, 0.78)],
+    'L3': [(0.22, 0.33), (0.48, 0.55), (0.59, 0.67), (0.72, 0.84)],
+    'L4': [(0.23, 0.33), (0.49, 0.57), (0.62, 0.70), (0.76, 0.86)],
+    'L5': [(0.20, 0.31), (0.49, 0.60), (0.65, 0.73), (0.77, 0.85)],
+    'L6': [(0.23, 0.33), (0.49, 0.56), (0.60, 0.68), (0.74, 0.86)],
 }
+ROOM_CLEAR = 4.0      # no room front within +-4.0 m (arc) of the helix bridge: >= 2 m clear in front of the bridge end
 ROOM_DEPTH = 3.0      # room front line: void edge + 3.0 m toward the drum
 
 # --- small geometry helpers ------------------------------------------------------------------------------------------
@@ -196,6 +197,32 @@ def disc_mesh(name, mat, r, n=8, plane='uy'):
     else: vs = [(r * math.cos(2 * math.pi * k / n), r * math.sin(2 * math.pi * k / n), 0.0) for k in range(n)]
     return lmesh(name, vs, [tuple(range(n))], mat)
 
+def walk_fill_ov(G, K, name, poly, y, holes=(), step=0.6, ov=0.03, top_t=0.05):
+    """= K.walk_fill, but neighbouring u-strips overlap by `ov` (the walk test found a float crack at a shared strip edge)"""
+    us = [p[0] for p in poly]; u0, u1 = min(us), max(us); k = 0
+    nst = max(1, int(math.ceil((u1 - u0) / step)))
+    for s_ in range(nst):
+        a = u0 + s_ * (u1 - u0) / nst; b = u0 + (s_ + 1) * (u1 - u0) / nst; um = (a + b) / 2
+        iv = K._intervals(poly, um)
+        for h in holes:
+            hv = K._intervals(h, um); new = []
+            for (p0, p1) in iv:
+                cur = [(p0, p1)]
+                for (h0, h1) in hv:
+                    nxt = []
+                    for (q0, q1) in cur:
+                        if h1 <= q0 or h0 >= q1: nxt.append((q0, q1))
+                        else:
+                            if h0 > q0: nxt.append((q0, h0))
+                            if h1 < q1: nxt.append((h1, q1))
+                    cur = nxt
+                new += cur
+            iv = new
+        for (p0, p1) in iv:
+            if p1 - p0 < 0.3: continue
+            G.ubox(f'WALK_{name}_{k}', None, a - (ov if s_ > 0 else 0), b + (ov if s_ < nst - 1 else 0), y - top_t, y, p0, p1); k += 1
+    return k
+
 # --- build -----------------------------------------------------------------------------------------------------------
 def build(bk, G, M, K):
     global _G
@@ -219,7 +246,14 @@ def build(bk, G, M, K):
     helix_hole = Point(hc).buffer(HELIX_R, 32)
     ws = G.L['rooms']['west_stair']['poly']
     wu0, wu1 = min(p[0] for p in ws), max(p[0] for p in ws)
-    well = sbox(wu0, 3.3, wu1, 7.8)                 # brief: u 8.1 .. 18.9, v 3.3 .. 7.8
+    wv1 = max(p[1] for p in ws)                     # 7.6 = stair S side = void face of shell's board-formed wall
+    well = sbox(wu0, 3.3, wu1, wv1)                 # brief: u 8.1 .. 18.9, v 3.3 .. 7.8 -> S edge stops on the wall face
+    # shell's board-formed concrete wall (top L2 + 1.1 = 6.95): same line as zone_shell (stair S side + plan curve),
+    # 0.4 m thick toward the SW. At L2 the plate runs up to its void face and the wall top is the parapet (no rail).
+    conc = [tuple(p) for p in G.PU['concrete_wall']]
+    conc_line = [(wu0, wv1), (conc[0][0], wv1)] + conc[1:]
+    conc_band = Polygon(conc_line + offset(conc_line, 0.4)[::-1]).buffer(0)
+    conc_fill = Polygon(conc_line + offset(conc_line, 8.0)[::-1]).buffer(0)
 
     # void edge per level
     e0 = [tuple(p) for p in G.L['void']['edge_default']]
@@ -263,7 +297,8 @@ def build(bk, G, M, K):
     for i, lv in enumerate(LEVELS):
         y1 = G.Y(lv); y0 = y1 - G.Y('slab')
         pl = O.difference(void_poly(edges[lv])).difference(helix_hole)
-        if lv == 'L2': pl = pl.difference(well)
+        if lv == 'L2':
+            pl = pl.union(conc_fill.intersection(O)).difference(well).difference(helix_hole)
         pl = unary_union([p for p in _parts(pl) if p.area > 1.0])
         plates[lv] = pl
         top = M['floor'] if lv == 'L2' else M['white']
@@ -287,7 +322,8 @@ def build(bk, G, M, K):
                     m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
                     on_out = outline.distance(Point(m)) < 0.06
                     arrival = lv == 'L2' and abs(m[0] - wu0) < 0.06 and 3.3 <= m[1] <= 7.8
-                    keep.append(not on_out and not arrival)
+                    on_wall = lv == 'L2' and conc_band.distance(Point(m)) < 0.05
+                    keep.append(not on_out and not arrival and not on_wall)
                 if all(keep):
                     runs.append(ring + [ring[0]]); continue
                 # rotate so the ring starts at a dropped segment
@@ -308,7 +344,7 @@ def build(bk, G, M, K):
             # split out the helix bridge opening (zone_circulation BRIDGE_W 1.8 along the ray)
             segs = []; cur = []
             for p in resample(run, 0.35):
-                if on_bridge(p):
+                if on_bridge(p) or (lv == 'L2' and conc_band.distance(Point(p)) < 0.12):   # rail stops on the wall
                     if len(cur) > 1: segs.append(cur)
                     cur = []
                 else: cur.append(p)
@@ -330,9 +366,16 @@ def build(bk, G, M, K):
     y2 = G.Y('L2')
     # strips are sampled at their u-midline: over-cover by 0.35 m (outline, rails and well edges all have COL_)
     wpl = plates["L2"].buffer(0.3).intersection(O0.buffer(0.3)).difference(well.buffer(-0.35))
-    for k, p in enumerate(_parts(wpl)):
+    wpl = wpl.difference(sbox(8.66, 3.45, wu1 + 1.0, 7.6))     # never over the stair treads (circulation landing <= 8.55)
+    # fill W and E of u 8.66 separately so no strip straddles the stair top (strips are exact at a piece's u-extent)
+    UCUT = 8.66
+    pieces = _parts(wpl.intersection(sbox(-50, -50, UCUT, 50))) + _parts(wpl.intersection(sbox(UCUT, -50, 100, 50)))
+    for k, p in enumerate(pieces):
         loops = _loops(p.simplify(0.05))
-        K.walk_fill(f'A_L2_{k}', loops[0], y2, holes=loops[1:], step=0.6)
+        walk_fill_ov(G, K, f'A_L2_{k}', loops[0], y2, holes=loops[1:], step=0.6)
+    # the concrete wall is the L2 parapet along the stair S side and the curve: COL_ at L2 height (shell's stop at 3.0)
+    for i, (a, b) in enumerate(zip(conc_line, conc_line[1:])):
+        G.useg(f'COL_A_L2_conc_{i}', None, a, b, 0.4, y2 - 0.1, 6.95 + 0.1, side=1)
     ring = list(orient(O, 1.0).simplify(0.08).exterior.coords)
     for i, (a, b) in enumerate(zip(ring, ring[1:])):
         if math.hypot(b[0] - a[0], b[1] - a[1]) < 1e-3: continue
@@ -365,7 +408,33 @@ def build(bk, G, M, K):
         inst(f'A_noz_{cnt}', noz, u + nu * 0.432, v + nv * 0.432, 5.22, (du / L, dv / L))
         cnt += 1; s += 3.0
     # opaque lab glass 5.85 .. 27.85
-    ribbon('A_lab_glass', M['glass_lab'], lab, y2, G.Y('ceiling'))
+    # lab glass is transparent (photos: lit labs behind it) -> clear `glass` + a closed "lab set" per storey 3 m behind it
+    ribbon('A_lab_glass', M['glass'], lab, y2, G.Y('ceiling'))
+    LAB_D = 3.0; yC = G.Y('ceiling')
+    lr = resample(ifc, 3.0)
+    g_in = offset(lr, LAB_OFF - 0.05); back = offset(lr, LAB_OFF - LAB_D)
+    ribbon('A_labset_back', M['wall_paint'], back, y2, yC)
+    for e, k in enumerate((0, -1)):
+        ribbon(f'A_labset_end{e}', M['wall_paint'], [back[k], g_in[k]], y2, yC)
+    deck = Polygon(g_in + back[::-1]).buffer(0)
+    bench = box_mesh('A_lab_bench_mesh', M['white'], -0.9, 0.9, -0.3, 0.3, 0.0, 0.9)
+    lab_dl = disc_mesh('A_lab_dl_mesh', M['light'], 0.22, 8, plane='uv')
+    lc = cumlen(lr); nb = nl = 0
+    for i, lv in enumerate(LEVELS):
+        y = G.Y(lv); ytop = min(y + 3.6, yC - 0.05)
+        flat(f'A_labset_{lv}_floor', M['floor'], deck, y)
+        flat(f'A_labset_{lv}_ceil', M['white'], deck, ytop)
+        s = 0.75
+        while s < lc[-1] - 0.5:
+            (u, v), (du, dv) = at_s(lr, lc, s); L = math.hypot(du, dv); tu, tv = du / L, dv / L; nu, nv = -tv, tu
+            for dback in (1.0, 2.2):
+                o = LAB_OFF - dback
+                inst(f'A_lab_dl_{nl}', lab_dl, u + nu * o, v + nv * o, ytop - 0.01); nl += 1
+            if int(round((s - 0.75) / 1.5)) % 2 == 0 and 1.5 < s < lc[-1] - 1.5:
+                o = LAB_OFF - 1.0
+                inst(f'A_lab_bench_{nb}', bench, u + nu * o, v + nv * o, y, (tu, tv)); nb += 1
+            s += 1.5
+    print('[atrium] lab set: lights', nl, 'benches', nb)
     # mullions every 1.5 m (one linked mesh)
     mul = box_mesh('A_mullion_mesh', M['steel'], -0.03, 0.03, 0.0, 0.1, y2, G.Y('ceiling'))
     s = 0.75; cnt = 0
@@ -406,6 +475,11 @@ def build(bk, G, M, K):
         hd = y + 2.75
         ed = edges[lv]; cum = cumlen(ed)
         for r, (f0, f1) in enumerate(ROOMS[lv]):
+            a0, a1 = f0 * cum[-1], f1 * cum[-1]
+            if a1 > s_br - ROOM_CLEAR and a0 < s_br + ROOM_CLEAR:          # trim away from the helix bridge
+                a0, a1 = (a0, s_br - ROOM_CLEAR) if a0 < s_br - ROOM_CLEAR else (s_br + ROOM_CLEAR, a1)
+                if a1 - a0 < 2.0: continue
+            f0, f1 = a0 / cum[-1], a1 / cum[-1]
             front = offset(sub(ed, cum, f0 * cum[-1], f1 * cum[-1], 1.0), ROOM_DEPTH)
             if not all(plates[lv].buffer(-0.2).contains(Point(p)) for p in front): continue
             nm = f'A_{lv}_room{r}'

@@ -76,3 +76,13 @@ Specialists: check this file for answers to the REQUESTS at the top of your `<zo
 - No new materials (20 in use). Ask here if a colour is really missing.
 - 2026-12-19 coordinator: belowGrade() approved; `[E]` elevator teleports approved (main F1<->LL, kiosk F1<->LL corridor). ll_vc publishes the poses in
   `plan_ll_vc.json` "teleports" (see zone-ll-vc.md, last section); the lead adds the door entries. LL georef rms 0.67 m accepted as the map's limit.
+- 2026-12-19 **ll_shell #1 CONFIRMED**: keep the 2.0 m framed doorway `vest_corr` (LL px x 507.5–523, y 145.5) from the stair-3 vestibule into the E corridor.
+  Without it the public route stacks → corridor ring → Archives glass front → classrooms does not exist; the library page lists the Archives and the classrooms
+  as public. Record it in brief-ll §3 as an assumption. **#2 accepted**: follow the envelope (as on F1–F4), and the stacks area grows by the N pockets.
+- 2026-12-19 **F1-fix (user feedback, lead)**: Equator Coffees café on F1, a wider passage to the W side door, and stair 1 behind clear glass (no opaque
+  stairwell) on F1–F4. See `zone-f1-fix.md`. New material `cafe_blue` (21 materials). ll_vc: the LL storey must match (notice at the top of ll-vc-notes.md).
+- 2026-12-19 01:30 **BUDGET WARNING (lead, WIP partial run of all 9 zones)**: 158.4k visible tris, GLB 3232 KiB (cap 3.5 MB = 3584 KiB, ≤ 170k tris).
+  ll_stacks is already at 25.7k (budget 26k) BEFORE rooms/Archives furniture. **ll_stacks: hard cap 30k total** → coarsen the books (`detail` spines only in
+  ONE aisle, `coarse` blocks everywhere else, no top quads) so the rooms + Archives fit. Classroom desks: one box top + 2 leg boxes per desk, chairs as
+  1–2 boxes. ll_shell (5.8k) and ll_vc (2.5k) are fine.
+- 2026-12-19 ll_stacks #1–#3 CONFIRMED (19+9 ranges as on the map; wall shelving on the real N walls + perimeter carrels in the pocket; self-checkout/fountain moved onto the core W face).

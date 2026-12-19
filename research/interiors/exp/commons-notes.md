@@ -1,8 +1,11 @@
+# ACCEPTED by the EXP lead (2026-12-19) — see review-commons.md
 # EXP commons zone (`C_`) — notes
 
-**READY FOR REVIEW** (r2, 01:2x) — status + shots + walk test in the "Status" section at the bottom.
+**READY FOR REVIEW** (r2, 01:2x; lead answers #2/#3 applied 01:58) — status + shots + walk test in the "Status" section at the bottom.
 
 ## Requests / questions to the EXP lead (newest first)
+**LEAD ANSWER to #3:** (a)-(d) all accepted; keep the bridge keep-clear rect from the room note (no plan.json change).
+
 **LEAD ANSWER to #2:** right, `lounge_f2_south` is off. Use the south end of `f2_walk_w` instead: 2 chairs + side table
 centred at (-4.55, 4.6) (inside u -5.4..-3.7, v 3.6..5.6, keep 0.3 m off Ui); the rest of the lounge chairs go to the east
 lounge. Ignore the plan.json anchor (I will not move it now).
@@ -64,8 +67,9 @@ File: `assets/blender/interiors/exp/zone_commons.py` (only). Commons alone: **12
 - **Pendants**: 6 opal globes r 0.3 (12x8 UV sphere, `light`) at `pendant_globes`, steel rods from 8.85 to 7.2-7.8.
 - **TVs**: spiral_lounge north wall (v 33, u ~19, facing -v) and east-lounge inner wall (u 28.3, v 45, facing +u):
   `wall_dark` backing panel + `sign_dark` screen.
-- **Lounge chairs**: 2 navy + yellow side table at the south end of `f2_walk_w` (see request #2), 2 navy + side table in
-  the east lounge facing the TV.
+- **Lounge chairs**: 2 navy + yellow side table centred at (-4.55, 4.6) at the dead end of `f2_walk_w` (lead answer #2:
+  chairs facing +u over the stair hall, v 3.62..5.58, full-width COL_ v 3.6..5.6), 2 navy + side table in the east lounge
+  facing the TV.
 - **Terrazzo bands** (`terrazzo_band`, 4 mm): elliptical ring around the spiral foot (ru 4.6..5.5, rv 3.5..4.4); stair top
   -> corridor -> ring; ring -> cafe front -> east door; along the ideation overlook lane; ground: main vestibule -> hall lane
   (between desk and stair) -> corr_main.
@@ -86,7 +90,7 @@ swaps in the scratch GLB in memory — shared GLB untouched)
   `g1.png` stair hall (benches, desk, directory, band). No page errors in any shot.
 
 ### Walk test (`.agent/exp-commons/walktest.py`: 2D free space = public rooms minus ALL zones' COL_ dilated by the player
-radius, grid BFS; images `wt3_*.png`)
+radius, grid BFS; images `wt4_*.png`, full scratch build glb4)
 - F2, radius 0.35: stair top -> corridor -> elevator front (elev_n) -> ideation lanes -> spiral mouth/foot -> spiral north
   -> cafe front -> bistro lane -> east door -> bridge door -> east lounge north end + f2_walk_w south end: **all connected**.
 - F2, 1.2 m lane check (radius 0.6): all lanes connected; narrowest = ideation lane between overlook tables and clusters

@@ -639,10 +639,6 @@
       "pts": [
        [
         550,
-        425
-       ],
-       [
-        550,
         541
        ],
        [
@@ -661,7 +657,8 @@
         455,
         612
        ]
-      ]
+      ],
+      "note": "F1-fix 2026-12-19 (zone-f1-fix.md): the straight piece (550,425)->(550,541) is removed so the passage from the cafe/entrance to the west side door opens onto the glazed W strip (user feedback \"wider passage\" + Equator photo: window bar seating right of the cafe). Jamb kept as Wwall_c_jamb."
      },
      {
       "id": "ent_jamb_L",
@@ -864,6 +861,20 @@
         680
        ]
       ]
+     },
+     {
+      "id": "Wwall_c_jamb",
+      "pts": [
+       [
+        550,
+        425
+       ],
+       [
+        550,
+        432
+       ]
+      ],
+      "note": "F1-fix: south jamb of the classroom-entrance inner doors"
      }
     ],
     "glass_rooms": [

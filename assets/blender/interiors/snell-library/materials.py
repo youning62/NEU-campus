@@ -31,6 +31,7 @@ PALETTE = {
     'felt_mauve':   ('#9a5a72', 0.95, 0, None, 1.0),  # pink/mauve felt back walls of the F4 group-study pods (photo Group-Study-Room-1)
     'plant':        ('#4d7a3c', 0.9, 0, None, 1.0),   # planter foliage (every 4th-floor photo); FU request
     'black':        ('#1d1e20', 0.6, 0.2, None, 1.0),  # screens, steel
+    'cafe_blue':    ('#2f6bd0', 0.6, 0, None, 1.0),    # Equator Coffees at Snell Library: counter, canopy, cabinet (NEU News 2024-10-16 photo, sampled #2c6acd-#4e84e8); F1-fix
 }
 
 # Keys kept for compatibility but merged into a near-identical colour, so the building stays at <= 20 materials.
