@@ -194,7 +194,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | west-village-garage | westvillage | a2b9ed70e96a4acda | running |
 | nec-slpc | east | ab34dec66744fbf6b | accepted (simple scope) |
 | latinx-student-cultural-center | core | a7454ff47d4dd5acf | running |
-| mass-ave-352-374 | east | abf914b55c897f6df | running |
+| mass-ave-352-374 | east | abf914b55c897f6df | accepted (simple scope) |
 
 ## POLISH notes (non-blocking)
 - husky-statue (core lead, r5): gold nose -> small rounded wedge with nostrils tapering into ridge strip; shallow almond eye sockets at the stop; flatten ruff cheek lumps so jaw line shows; muzzle +5–10% length. Do when a real reference photo is available or with the Ell interior check.

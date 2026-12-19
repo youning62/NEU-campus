@@ -35,3 +35,31 @@ Mapillary images: CC-BY-SA 4.0, Mapillary contributors (ids in file names; see r
 ## Notes (hand-written)
 
 _TODO: architect/year/floors/materials, per-facade bay rhythm, windows, bands, entrances, signage, roof equipment, landscape._
+
+### Susan S. Bailis Assisted Living (352-374 Mass Ave), as built (Blender, 2026-12-19)
+- Source: `assets/blender/east/mass-ave-352-374.blend` (rebuilt headless by `.agent/mass-ave-352-374/build_blend.py`) -> `assets/glb/east/mass-ave-352-374.glb`.
+- Local frame: origin game (446.0, -266.3) on the Mass Ave wall line, u along the front NW->SE, d inward (NE).
+- Massing: OSM footprint with St Botolph corner tower (r 2.5), NW bow, two St Botolph bows, SE tower (r 2.4).
+  Red brick (#a85c44) 4 storeys on a banded brick/limestone ground storey (stone #d3c6ae, 6 bands to 4.6 m).
+  Eave cornice 14.2 m, slate mansard (#5b544d) to 18.2 m with dormers (BPDA roof 17-18.5 m).
+- Two 5-storey pavilions (u 24.7-30.75 and 33.0-39.1, projecting 1.6-1.7 m): stone base, quoins, oriels on floors 3-4,
+  cornice 20.1 m, copper hip roofs to 21.4 m (green in the aerial; BPDA 20-21 m). Main entrance in the recess between them.
+- NW corner tower: slate drum to 17 m, cone + finial to 21.3 m (BPDA max 21.28). SE tower: drum to 18.4 m, cap 19.9 m.
+- Window rhythm: floor lines 4.4 / 7.4 / 10.4 / 13.4 m, sash windows with stone sills, lintels and keystones; oriels O1 (angled,
+  floors 3-4), O-small (floor 3), O2 (stone, floors 2-4); round oriel in section C. Two plain storefront openings at the SE end
+  (u 39.6-49.0; Farmer Horse Coffee at 374 Mass Ave belongs to shop block mass-ave-stbotolph-columbus-shops, left unsigned).
+- Rear: plain brick with punched windows, mansard and dormers; a light-well strip on the roof (aerial).
+
+### 196-200 St Botolph St
+- 3 houses, raised basement + 4 storeys of red brick (#9b4a35), brownstone belts, corbelled cornice 16.6 m (BPDA 16.5-17 m),
+  penthouse/roof deck on 200 to 19.4 m (BPDA up to 21.5 m, small), chimneys.
+- Front: round corner bow at Albemarle St, twin arched entries (196/198) with a shared brownstone stoop and fire escape,
+  two full-height bows, entry of 200 with its own stoop. Two angled bays on the Albemarle St side.
+
+### Uncertain / simplified
+- Exact oriel cladding colours (bronze vs light panels) and ground-floor fenestration on the St Botolph side (the ground
+  storey there sits lower; modelled as standard height). Interior court / rear roof heights simplified to the mansard.
+- Scope reduced 2026-12-19 (coordinator): no further detailing.
+
+### Compares
+compare-massave.png, compare-corner.png, compare-stbotolph-bailis.png, compare-stbotolph.png, compare-stbotolph-front.png, compare-aerial.png

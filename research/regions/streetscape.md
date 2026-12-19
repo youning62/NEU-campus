@@ -230,3 +230,8 @@ Mismatches:
   - 39 mast luminaires driven by S.signalPoles.
   - Cullinane blue-light pole moved 3.6 m E, clear of the door; the lead confirms it in the next full-build integration
     shot.
+- 2026-12-19 signals-signs r3 → **ACCEPT** (commit cd5993b).
+  - 6 pedestal poles: Forsyth NW, the 4 Parker/Ruggles corners, Opera SE. They are mast:false in S.signalPoles.
+  - compare-parker-ruggles matches the pano.
+  - Status: 5 of 7 accepted (fences-railings, greenline-track, bus-stops, lamps-furniture, signals-signs). Open:
+    roads-markings (campus-scoped list), greenery (campus trees opt-in + off-campus LOD).
