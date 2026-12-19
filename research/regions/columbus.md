@@ -37,7 +37,7 @@ Status legend: `brief` = brief written, `queued` = sent to main, `running`, `rev
 | slug | kind | contents | status |
 |---|---|---|---|
 | columbus-cunard-rowhouses | building module | NEU rowhouse dorms Columbus 764–778, Cunard 31–41, 10 Coventry (11 ids) | accepted r1 (6 calls, 44.6k tris) |
-| tremont-985-995 | building module | Tremont 985–999 + Columbus 748–752 | brief |
+| tremont-985-995 | building module | Tremont 985–999 + Columbus 748–752 | fix r1 (Tremont brick buff not red; 750 bow glass missing) |
 | st-cyprians-church | building module | St. Cyprian's Church, Empire Insurance 1065 Tremont, 22/24 St Cyprians Pl | accepted r1 (12 calls, 56k tris) |
 | roxse-homes | building module | Roxse Homes w29626021 + w29558322 | fix r1 (recessed dark ground, top strip ribbon, NE end-wall windows) |
 | tremont-west-1013-1055 | shop block (+fronts) — **done** (5 calls, 28.3k tris; new shops fafa hookah, Tandoori Tales, Ink Source, Bloom Theory; Elegance/iWorld/Streets closed) | 8 POIs (Sun rise Chinese, Ali's Roti, Elegance Salon, Bangkok Pinto, T&J Nails, iWorld, Streets Boutique, Peña's Market); 13 building ids | brief |
@@ -99,3 +99,4 @@ capacity allows.
 - 2026-12-18: columbus-716 r2 ACCEPTED (Blender, 10 calls, 35.3k tris). Optional polish: taller/darker Benton base stone.
 - 2026-12-19: roxse-homes r1 → fix: ground storey must read recessed/dark behind piers; top-floor strip windows as continuous dark ribbon under deep fascia; NE end wall needs its window column + salmon panels (blank now). Wing OK. Re-shoot f2, f1.
 - 2026-12-19: tremont-971-981 r1 ACCEPTED (Blender shopblock, 12 calls, 25.9k tris). 971 corner = liquor/convenience (Papa John's closed).
+- 2026-12-19: tremont-985-995 r1 → fix: Tremont row brick is buff/tan (~#c4975f) not orange-red; 750 bow (and corner bay) windows render as hollow outlines (missing/flipped glass), bow should be lighter brownstone. Tower width deviation OK. Re-shoot f0 + columbus-front.

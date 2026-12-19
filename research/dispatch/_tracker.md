@@ -138,7 +138,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | ss-roads-markings | streetscape | a98c9b6b24b49d458 | running |
 | ss-greenery | streetscape | ad80b33ee8e8fd4a2 | running |
 | ss-signals-signs | streetscape | a437545989fd07bcf | running |
-| ss-lamps-furniture | streetscape | a96ac9576ab045d2c | running |
+| ss-lamps-furniture | streetscape | a96ac9576ab045d2c | r2 delivered, lead review |
 | ss-greenline-track | streetscape | aea26efe4dadd4cca | running |
 | ss-fences-railings | streetscape | afee7216fe6978169 | running |
 | ss-bus-stops | streetscape | ac1c6a96062cd20c9 | running |
@@ -177,12 +177,12 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - TODO tools: .claude/skills/photo-to-model compare.py --slug shoots 1280x720; should be 960x540.
 - 2026-12-18 GLB colour-space fix (glb.js restore()): linear kit maps + north brick shader patch restored by stamp/name/Material_<i>. Agents: keep material names, never compensate colours in Blender; maps re-encoded to sRGB in Blender need custom prop neuMapSRGB=1.
 - Kit TODO (from gainsborough-50-58): profiled-cornice part (north kit); glb2blend option to split objects into named parts.
-| wit-annex | fenway | ae004e0bcff0454eb | running |
+| wit-annex | fenway | ae004e0bcff0454eb | accepted r1 |
 | wit-ira-allen | fenway | a55e05d7d355ee025 | ACCEPTED (9 calls, 23.8k) |
-| tremont-985-995 | columbus | ae1b0d2fe6138412e | running |
+| tremont-985-995 | columbus | ae1b0d2fe6138412e | fix r1 (buff brick, bow glass) |
 | roxse-homes | columbus | a5383e6c46ae8c7fe | running |
 - Tools TODO: shared multi-pose shot script (see .agent/fenway-center/multi.mjs) to cut shot-queue CPU.
-| wit-tansey | fenway | a8762d6efdbbebe3c | running |
+| wit-tansey | fenway | a8762d6efdbbebe3c | accepted r1 |
 | symphony-plaza-east-shops | east | ac4ce0a5443610ba4 | ACCEPTED (2 calls) |
 | huntington-263-289-north (seam fix) | east | acd2d76911ba38104 | ACCEPTED (opt: parapet return 1 bay on Gainsborough) |
 | tremont-971-981 | columbus | ab54bf5f4599fd199 | running |
@@ -206,3 +206,4 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | ward-st-headworks | fenway | a22282368e4ecbb4e | running |
 | tremont-971-981 | columbus | ab54bf5f4599fd199 | ACCEPTED (12 calls, 25.9k) |
 - wit-ira-allen: browner brick; horizontal channel rustication on basement; ground-floor windows slightly smaller.
+- POLISH fenway palette: wit-annex + wit-ira-allen brick → darker brown-red; annex Gothic frontispiece relief; tansey upper panels → greyer taupe #8f8274; ground lawn (not brick) around tansey.

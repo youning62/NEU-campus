@@ -68,3 +68,11 @@ All GLBs 4–13 KB.
   test). Needs a re-pin against the current sidewalk.
 - Leon St: the path-entry black bollards seen in the reference are not reproduced exactly.
 - greenery's treegeo.js shader fails to compile (`vColor = vec3(1.0)` vs vec4); not this module, but it shows in logs.
+
+## Round: lead's 4 fixes + reservation lamps (2026-12-19)
+- Ruggles T Bluebikes: pinned to the NW sidewalk of the Columbus Ave branch (centreline (93.0,405.2)->(107.7,388.5)), row centre (94.9,392.2), 7.2 m NW of the OSM centreline (game curb). The strip is reserved before the lamps, and the dock wins. Conflict with the green bike track, dock footprint polygon: (87.2,401.5) (102.6,384.0) (100.6,382.3) (85.3,399.7). That is the polygon roads-markings should trim.
+- Unplaced Bluebikes stations (10 of 46): 5 lie outside the 1.2 km radius (St. Alphonsus/Tremont, Beacon/Mass Ave, Huntington/Exeter, Lansdowne T, Deerfield/Comm Ave). NU North Parking Lot and Parker/Huntington: no free row (occupied). Mass Ave T: rail and building. Tremont/Northampton: occupied, plus road. Kenmore 660 Beacon: carriageway.
+- Corners: a city lamp within ~2.4 m of a signal pole is dropped (signal poles recovered from the occupancy grid near the SIGNALS junctions in signals-signs/data.js). Where that pole is a mast, a lamp-mast-arm luminaire goes on the mast: 53 drops, 23 mast luminaires.
+- Leon St: 11 black post-top lanterns (lamp-post-lantern) at the west curb and 21 black bollards along the lawn edge.
+- MFA: 7 Huntington poles carry the MFA banner designs (atlas row 1).
+- Green Line reservation: 51 Boston post-top lamps on ctx.greenline.verge centrelines (fallback: pushed off the rails to 2.2 m). Kept ≥1.2 m from ctx.greenline.poles, never on ctx.greenline.platforms, with guards for undefined.

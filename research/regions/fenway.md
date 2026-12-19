@@ -36,9 +36,9 @@ Status legend: brief ready · dispatched · review · done (compare images revie
 |---|------|------|---------|------|--------|
 | 16 | wit-ceis | Center for Engineering, Innovation & Sciences | w835089778 | BOS-JR2EV-F3E6N-5Y4DH | fix #1 sent (Blender r1: 11 calls, 5.3k, 265 KB) |
 | 17 | wit-beatty | Beatty Hall (+ Alumni Library, Dunkin') | w29717385 | BOS-UP94R-DJUUZ-PMGUP | fix #1 sent (Blender r1: 11 calls, 23.0k, 1.55 MB) |
-| 18 | wit-annex | Annex Central / Annex South / Annex North | w29650905, w29650915, w29628092 | BOS-LNZEN-772XJ-D70M5 | dispatched (Blender) |
+| 18 | wit-annex | Annex Central / Annex South / Annex North | w29650905, w29650915, w29628092 | BOS-LNZEN-772XJ-D70M5 | **done** r1 (Blender, 10 calls, 28.6k, 735 KB); also claims w29741647 (BPDA corridor/sheds 3–4 m) |
 | 19 | wit-ira-allen | Ira Allen / Center for Sciences & Biomedical Eng. | w29628415 | BOS-YEB97-6S30K-M5PYV | **done** r1 (Blender, 9 calls, 23.8k, 806 KB) |
-| 20 | wit-tansey | Tansey Gymnasium | w29611938 | BOS-8N5HW-1VR0K-1NM3P | dispatched (Blender) |
+| 20 | wit-tansey | Tansey Gymnasium | w29611938 | BOS-8N5HW-1VR0K-1NM3P | **done** r1 (Blender, 11 calls, 2.6k, 474 KB) |
 | 21 | ward-st-headworks | Ward Street Headworks | w29555018 | BOS-DSEUJ-BOR3S-TA266 | brief ready |
 
 ## Out of range / other regions
@@ -91,3 +91,5 @@ See `PALETTE` in `src/world/b/fenway/_kit/index.js`.
 - gardner-museum accepted r2. Nits: Y faint; real N entrance has a projecting white porch (lead spec said flush); banner generic blue; Evans Way compare weak pose; no courtyard.
 - engine-37 apron follow-up closed (ebfaf7c): raised apron removed, lane lines at y 0.03, no lip. wit-tansey dispatched (Blender). ward-st-headworks is next.
 - wit-ira-allen accepted r1. Nits: brick slightly red; basement banding flat; E face guessed. Ground N of building is grass where a fenced parking lot should be (ground/streetscape issue).
+- wit-annex accepted r1. w29741647 claimed (modelled per BPDA, not OSM 12 m). Nits: brick bright red (palette pass with ira-allen); Gothic frontispiece flat; Annex South guessed. Open: w212127841 grey block in front of porch, ownership unknown.
+- wit-tansey accepted r1. Nits: upper panels warm tan vs grey taupe; W face copied; 2.5 m BPDA shed omitted; ground brick-to-wall where photo shows lawn (ground layer).
