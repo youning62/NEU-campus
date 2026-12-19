@@ -168,3 +168,12 @@ Mismatches:
     - St Stephen yard surface (paving reaches the facades; it should be planted/paved yard behind the fence line) →
       roads-markings (ground owner).
     - Yard hedges and shrubs → greenery (already in its fix 4).
+- 2026-12-19 greenline-track r2 → **ACCEPT** (wider weedy verge W of Parker, gl-post-end at 66 run ends, Longwood MFA-style
+  parapet and staggered platforms, ctx.greenline {verge, platforms, poles}; ~30 calls / ~148k).
+  - Small follow-ups, non-blocking:
+    - (a) Re-measure perf at the station pose; the numbers are estimated.
+    - (b) Trim the verge so it ends at the curb instead of overlapping the asphalt by 0.5 m.
+    - (c) In compare-longwood the approach still reads as verge plus pickets, while the panos show the parapet running
+      along the road there too. Extend the parapet zone over the Longwood approach.
+  - Longwood street context is missing (no ground or buildings past the module limits): flagged to main as a coverage gap.
+  - Lamps and trees in the reservation can now target ctx.greenline.verge (lamps-furniture, greenery).

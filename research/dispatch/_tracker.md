@@ -200,3 +200,5 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - husky-statue (core lead, r5): gold nose -> small rounded wedge with nostrils tapering into ridge strip; shallow almond eye sockets at the stop; flatten ruff cheek lumps so jaw line shows; muzzle +5–10% length. Do when a real reference photo is available or with the Ell interior check.
 - east-village: tower glass paler silvery-grey with light mullions.
 - fences-railings: underpass ring band sits just under the top rail, not at the bottom.
+| cullinane-hall | core | adeeaec49509446b4 | running |
+| levine-hall | north | a83e2fcb4dbc84360 | running |

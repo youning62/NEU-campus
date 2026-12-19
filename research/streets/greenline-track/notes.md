@@ -59,3 +59,6 @@ Owned: `src/world/greenline.js`, `src/world/greenline/**`; props `assets/blender
 - Verge lamps and reservation trees: lamps-furniture / greenery via `ctx.greenline.verge` (refs: Boston post lamps; trees at MFA).
 - The widened verge (3.15 m) overlaps the road surface by 0.5 m per side west of Parker St; the curb line is in `verge[].outer`.
 - `[greenline-dbg]`, `[greenline-edges]`, `[greenline-props]` log lines give per-material and per-prop counts.
+
+### Round 2 — Longwood check (2026-12-19)
+- Aerial (aerial-longwood.png): the side platforms are staggered, inbound east/south and outbound west/north, with tactile edges and the 1.05 m parapet plus a low rail. The ground and buildings modules stop short of here (grass only, no Huntington roadway), so the street-level compare-longwood.png can't match the reference beyond the reservation itself.
