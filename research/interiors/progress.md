@@ -6,9 +6,9 @@ Coordinator: lane-B Claude Code session (branch `lane-b/interiors`).
 |---|---|---|---|
 | snell-library | Snell lead | **ACCEPTED**: F1 (lobby, Hub, Event Space 160, wings), F2, F3, F4, stair 1 F1-F4 + elevators, furniture F2-F4; 121k tris, GLB 2.2 MB; coordinator integration check OK (`integration-*.png`) | ready for lane A merge; next round: Lower Level |
 | curry-student-center | Curry lead | **REOPENED 2026-12-19** (user: stacking wrong; r1 = single entrance level 0.15/1.05 + pit) | stacking study from venue packets → 1st floor (afterHOURS, food, dining) + 2nd floor (seating, indoor link to Ell Hall) + upper floors → zone briefs → specialists |
-| snell-library (Lower Level) | Snell LL lead (round 2) | started: research + zone briefs | LL plan fit → zone briefs → specialists |
-| isec | ISEC lead (round 2) | started: research + zone briefs (ground-floor atrium) | plan + photos → zone briefs → specialists |
-| exp | EXP lead (round 2) | started: research + zone briefs (ground-floor lobby/commons) | plan + photos → zone briefs → specialists |
+| snell-library (Lower Level + F1 fixes) | Snell LL lead (round 2) | LL georef rms 0.67 m (schematic map limit); 3 specialists running (ll_shell, ll_stacks, ll_vc); F1 user fixes (café, side corridor, open stair) assigned | reviews → full export → F1-F4 regression; lane A #14 |
+| isec | ISEC lead (round 2) | plan fitted (official ISEC-Atrium_Layouts.pdf, column RMS 0.10 m; west hall/aud. 102 inferred); 4 specialists running (shell, atrium, circulation, furniture) | reviews → full export → door integration; lane A #16-#18 |
+| exp | EXP lead (round 2) | no official plan reachable → documented inference; 4 specialists running (shell, robotics, stairs, commons); bostonplans/eventspaces now allowed for a re-fit | reviews → full export; lane A #15 |
 | ell-hall | Ell lead | **ACCEPTED (r2)**: lobby, Blackman foyer, corridors + 2 stair cores, materials/fixtures; 3 entrance doors; coordinator integration check OK (`research/interiors/ell-hall/integration-*.png`) | ready for lane A merge; open lane-A requests #4 (exterior shadows) and #11 (duplicate husky) |
 
 ## Run log
