@@ -106,3 +106,5 @@ all others 0 → agents must relax `--max-dist/--max-oblique/--no-los` and use C
 - 2026-12-18 site-core item 5 (Egan stair surroundings; stair itself owned by columbus isec-bridge per main): FIX — larger rounded sett landing per ortho, drop lawn rects, extend garden south, re-shoot from photo pose. Noted to main: isec-bridge corten parapet renders as jagged shards.
 - 2026-12-18 isec-bridge (columbus) stair-head polish review: FIX — west side confirmed; own material for screen (no bridge-wide see-through regression), rectangular cut pattern, deeper coping, night + compare re-shoot with region:core.
 - 2026-12-18 isec-bridge (columbus) stair-head r2: ACCEPTED (9 calls; own screen material, rectangular cut pattern, 0.46 m fascia, night OK).
+- 2026-12-19 site-core item 5 Egan stair surroundings r2: ACCEPTED (lawn rects belong to isec-bridge; main routed).
+- 2026-12-19 husky-statue r5: CONDITIONAL ACCEPT — needs a correctly framed head close-up (with Ell); POLISH: blend foreleg tops into chest.

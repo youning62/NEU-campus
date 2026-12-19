@@ -13,7 +13,7 @@
 | ruggles-station | columbus | aa4bc751daba1c3d3 | ACCEPTED (r2) |
 | ell-hall | core | ac3a66e99d46dae41 | ACCEPTED (r4, lobby vestibule) |
 | hayden-hall | core | a42295bed86046e99 | ACCEPTED (facades unverified) |
-| site-core | core | a4183488aec86f95c | partial: gateway, Centennial and paths ACCEPTED; husky-statue fix r3 pending |
+| site-core | core | a4183488aec86f95c | gateway, Centennial, paths, Egan surroundings ACCEPTED; husky r5 conditional (head close-up + leg polish) |
 | dodge-hall | core | a1e12ab4b39acdda3 | ACCEPTED (r2) |
 | huntington-497 | fenway | ae4c50526e58143bb | ACCEPTED (r2) |
 | wit-555-huntington | fenway | a513f37d4d58bee6a | ACCEPTED (r2) |
