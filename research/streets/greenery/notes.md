@@ -157,3 +157,24 @@ compare-{columbus_1503467935026186,gains_1607109350718071,fenway_503223060820901
 | Fenway | 13 | 167k |
 - Clean full build, Huntington station pose: 9 calls / 92k tris (359/1.118M with greenery vs 350/1.026M with ?nogreen).
   `[greenery] trees 9637` is logged, with no greenery errors at the station or at Tremont (450, 290).
+
+## r3 (campus trees, cheaper off campus, spruce fix)
+
+- **Keep-out opt-in**: any `ctx.siteKeepOut` polygon with `poly.trees === 'greenery'` is planted by greenery from the
+  2024 LiDAR crowns (d >= 4 m) inside it; all other keep-outs still block. Main should flag:
+  `site-centennial-common.js keepOut(ctx,[oval])` (40 pts, first [-86.5,292.3]) and
+  `site-krentzman-quad.js keepOut(ctx,[D.park])` (18 pts, first [85.7,-74.5]). Local check: `?gtrees=1` flags both from
+  greenery's side (test builds only).
+- **Unclaimed campus ground** (CAMPUS_BOX, not a keep-out, not a campusSouth landscape REGION) is planted from LiDAR too.
+  Trunk rules: >= 1 m from buildings, footClear >= 0.6 m from OSM paths, walkable height <= 0.25 (no stairs or terraces),
+  no pedestrian/parking areas, not near another tree, 1.5 m collider probe (ctx.colliders.resolve) clear.
+  Full build: campus 160 (425 candidates; 128 already used, 60 path, 48 site, 12 collider, 10 building).
+- **CAMPUS_BOX** = x -380..250, z -80..400, united with ctx.coreCenter/coreRadius (main.js 60,60 r190, which alone misses
+  Centennial, Snell/Curry and West Village). Inside: near 55 / LOD1 150 (near-only species 75). Outside: 30 / 80 (40).
+- **Spruce**: no random OSM conifers; a LiDAR or OSM tree becomes a spruce only with d/h < 0.5, h > 8 and evidence
+  (BPRD conifer within 30 m or one of the 3 Columbus spruces). Conifers 226 -> 46. None within 30 m of Leon St / Holmes (-120,210).
+- Budgets (allb build, greenery = with minus ?nogreen=1): station 277/837k vs 267/742k = **10 calls / 95k tris**;
+  Gainsborough 109/736k vs 97/594k = **12 calls / 142k** (r2: 15 / 194k).
+- Clean full build: `[greenery] trees 9797`, reservation 27, no greenery errors, 0 "dimension mismatch".
+- Open: the west Centennial lawns (x < -130) sit inside campusSouth/landscape.js REGION 1 (-360..-130, 110..390), which
+  plants its own trees there, so greenery skips them; Krentzman has only 7 unmatched LiDAR crowns (the ortho shows 2-3 big trees).

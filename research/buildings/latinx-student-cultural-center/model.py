@@ -53,7 +53,7 @@ M = {
     'glassLit': mat('glassLitLatinx', '#32383d', 0.2, 0.2),     # warm glow at night
     'blind': mat('glassBlindLatinx', '#9da1a1', 0.4, 0.05),      # sashes with drawn white blinds (photos)
     'conc': mat('latinx_concrete', '#a9a59d', 0.9),               # sills, landing, steps, ramp
-    'roof': mat('latinx_roof', '#c9c9c4', 0.95),                  # white/grey membrane (aerial)
+    'roof': mat('latinx_roof', '#6f706d', 0.95),                  # mid/dark grey membrane (BPDA 2023 ortho)
     'lamp': mat('lampLatinx', '#fff1d0', 0.4, emit=(1.0, 0.82, 0.55)),
 }
 
@@ -308,11 +308,11 @@ def ring(name, poly_g, y, w_out=0.03, w_in=PT + 0.03, h=0.06, mkey='frame'):
     o = bpy.data.objects.new(name, me); SRC.objects.link(o); me.materials.append(M[mkey]); o['uvmode'] = 'planar'
     bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
     return o
-ring('coping_2storey', P2, H2)
-ring('coping_lowwing', PL, HL)
+ring('coping_2storey', P2, H2, mkey='conc')
+ring('coping_lowwing', PL, HL, mkey='conc')
 def slab(name, poly_g, y, mkey='roof'):
     pts = offset_poly(ccw(poly_g), PT - 0.01)
-    me = bpy.data.meshes.new(name); me.from_pydata([(x, yy, y + 0.01) for x, yy in pts], [], [tuple(range(len(pts)))]); me.update()
+    me = bpy.data.meshes.new(name); me.from_pydata([(x, yy, y + 0.06) for x, yy in pts], [], [tuple(range(len(pts)))]); me.update()
     o = bpy.data.objects.new(name, me); SRC.objects.link(o); me.materials.append(M[mkey]); o['uvmode'] = 'planar'
 roof2 = slab('roof_2storey', P2, R2); slab('roof_lowwing', PL, RL)
 # world-space helpers (game x,z)

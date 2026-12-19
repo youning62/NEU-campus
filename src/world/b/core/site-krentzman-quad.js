@@ -184,7 +184,8 @@ export async function build(ctx) {
   // flower bed strips at the foot of the north-lawn hedges facing the quad
   ctx.colliders.addPolyline([P(-21, 57.7), P(-SEMI_R - 1.6, 57.7)], 0, 1); ctx.colliders.addPolyline([P(SEMI_R + 1.6, 57.7), P(20.3, 57.7)], 0, 1);
 
-  keepOut(ctx, [D.park]);
+  const parkKO = D.park.slice(); parkKO.trees = 'greenery'; // greenery plants LiDAR crowns inside (opt-in)
+  keepOut(ctx, [parkKO]);
   K.label({ name: 'Krentzman Quadrangle', zh: '克伦茨曼广场', poly: D.park, kind: 'area', priority: 2, teleport: { x: P(0, 55.5)[0], z: P(0, 55.5)[1], yaw: 208 } });
   K.finish();
 }

@@ -39,7 +39,7 @@ const NEAR = 55, MID = 150, FAR = 1500;
 // keeps trees <= 16 draw calls in any view (6 species x 2 bands + 3 near-only + 1 impostor)
 const NEAR_ONLY = new Set([5, 6, 8]), NEAR2 = 75;
 // campus box (Snell / Curry loop, Krentzman + Centennial quads, ISEC / EXP, West Village): full LOD distances inside;
-// outside (cheaper): near <= 30 m, LOD1 <= 80 m, then impostors. ctx.coreCenter / coreRadius (perf agent) win if present.
+// outside (cheaper): near <= 30 m, LOD1 <= 80 m, then impostors. CAMPUS_BOX united with ctx.coreCenter / coreRadius when present.
 export const CAMPUS_BOX = { x0: -380, x1: 250, z0: -80, z1: 400 };
 const LOD_IN = { near: NEAR, mid: MID, nearOnly: NEAR2 }, LOD_OUT = { near: 30, mid: 80, nearOnly: 40 };
 // leaf colour classes (sRGB-ish multipliers on the light-grey foliage): see make_data.py col()
@@ -98,7 +98,8 @@ export async function build(ctx, S) {
   // its LiDAR / inventory trees inside; every other keep-out polygon still blocks. ?gtrees=1 (local test builds only)
   // flags the keep-outs under the Centennial Common / Krentzman Quadrangle labels from this side, to verify.
   const KO = (ctx.siteKeepOut || []).filter((p) => Array.isArray(p) && p.length > 2);
-  if (/gtrees=1/.test(globalThis.location?.search || '')) {
+  const gtest = /gtrees=1/.test(globalThis.location?.search || '');
+  if (gtest) {
     for (const nm of ['Centennial Common', 'Krentzman Quadrangle']) {
       const l = (ctx.labels?.list || []).find((q) => q.name === nm); if (!l) continue;
       for (const p of KO) if (geo.pip(l.x, l.z, p)) { p.trees = 'greenery'; console.log(`[greenery] ?gtrees test flag: keep-out under '${nm}' (${p.length} pts, first [${p[0].map((v) => v.toFixed(1))}])`); }
@@ -110,6 +111,10 @@ export async function build(ctx, S) {
   const blockKO = (x, z) => inKO(x, z) || (S.inKeepOut(x, z) && !koAt(x, z, true)); // + any keep-out S knows, unless flagged
   const inFlag = (x, z) => koAt(x, z, true);          // greenery-planted site ground
   stats.campus = 0; stats.flagged = KOB.filter((k) => k.f).length;
+  const cc = ctx.coreCenter, cr = ctx.coreRadius;
+  // union: the perf core circle (main.js: 60,60 r190) misses Centennial, the Snell/Curry loop and West Village
+  const inCore = Number.isFinite(cr) && cc ? (x, z) => Math.hypot(x - (cc.x ?? cc[0]), z - (cc.z ?? cc[1])) < cr : () => false;
+  const inCampus = (x, z) => (x > CAMPUS_BOX.x0 && x < CAMPUS_BOX.x1 && z > CAMPUS_BOX.z0 && z < CAMPUS_BOX.z1) || inCore(x, z);
   // collider probe (engine colliders have no query): a 1.5 m circle at the trunk that gets pushed = something solid nearby
   const _pv = new THREE.Vector3();
   const nearCollider = (x, z, r = 1.5) => { if (!ctx.colliders?.resolve) return false; _pv.set(x, 0, z); ctx.colliders.resolve(_pv, r, 1.8); return Math.abs(_pv.x - x) + Math.abs(_pv.z - z) > 1e-4; };
@@ -309,21 +314,20 @@ export async function build(ctx, S) {
     const [a, c] = conifer(o) ? [6, 2] : o.d / o.h < 0.5 ? [2, 2] : [[7, 3], [1, 5], [3, 4], [4, 5], [7, 5]][h % 5];
     if (add(o.x, o.z, a, c, 0, 'private', a === 6 ? Math.min(o.h, 18) : o.h, o.d)) o.used = true;
   }
-  // campus (opt-in site ground): LiDAR crowns >= 4 m inside flagged keep-outs; trunks clear of buildings (1 m), OSM paths,
+  // campus: LiDAR crowns >= 4 m inside flagged keep-outs (opt-in site ground) and on unclaimed ground in the campus box
+  // (no keep-out, outside the campusSouth courtyards); trunks clear of buildings (1 m), OSM paths,
   // raised / paved site surfaces (ctx.walkable, pedestrian / parking areas) and site colliders (1.5 m: benches, lamps,
   // rails, walls); not under another (unflagged) keep-out
   const cr_ = { in: 0, used: 0, ko: 0, bld: 0, path: 0, raised: 0, paved: 0, tree: 0, coll: 0, site: 0 };
-  if (KOB.some((k) => k.f)) for (const o of lid) {
-    if (o.d < 4 || !inFlag(o.x, o.z)) continue;
+  for (const o of lid) {
+    if (o.d < 4 || !(inFlag(o.x, o.z) || (inCampus(o.x, o.z) && !inCS(o.x, o.z) && !S.inKeepOut(o.x, o.z)))) continue;
     cr_.in++;
-    if (o.used) { cr_.used++; continue; }
-    if (inKO(o.x, o.z)) { cr_.ko++; continue; }
-    if (geo.inBuilding(o.x, o.z, 1.0)) { cr_.bld++; continue; }
-    if (geo.footClear(o.x, o.z, null, 4) < 0.6) { cr_.path++; continue; }
-    if ((ctx.walkable?.heightAt?.(o.x, o.z) || 0) > 0.25) { cr_.raised++; continue; } // stairs / terraces (lawn slabs are ~0.06)
-    if (geo.areasAt(o.x, o.z).some((q) => NO_TREE_K.has(q.k))) { cr_.paved++; continue; }
-    if (nearTree(o.x, o.z, Math.max(2.5, o.d * 0.3))) { cr_.tree++; continue; }
-    if (nearCollider(o.x, o.z)) { cr_.coll++; continue; }
+    const why = o.used ? 'used' : inKO(o.x, o.z) ? 'ko' : geo.inBuilding(o.x, o.z, 1.0) ? 'bld'
+      : geo.footClear(o.x, o.z, null, 4) < 0.6 ? 'path'
+      : (ctx.walkable?.heightAt?.(o.x, o.z) || 0) > 0.25 ? 'raised' // stairs / terraces (lawn slabs are ~0.06)
+      : geo.areasAt(o.x, o.z).some((q) => NO_TREE_K.has(q.k)) ? 'paved'
+      : nearTree(o.x, o.z, Math.max(2.5, o.d * 0.3)) ? 'tree' : nearCollider(o.x, o.z) ? 'coll' : null;
+    if (why) { cr_[why]++; continue; }
     const h = hashStr(`C${Math.round(o.x)}:${Math.round(o.z)}`);
     const [a, c] = conifer(o) ? [6, 2] : o.d / o.h < 0.5 ? [2, 2] : [[7, 3], [1, 5], [3, 4], [4, 5], [7, 5], [0, 0]][h % 6];
     if (add(o.x, o.z, a, c, 0, 'campus', a === 6 ? Math.min(o.h, 18) : o.h, o.d)) o.used = true; else cr_.site++;
@@ -441,6 +445,7 @@ export async function build(ctx, S) {
   }
 
   } catch (e) { console.error('[greenery] planting pass', e); bedTris.pos.length = 0; bedTris.uv.length = 0; grassItems.length = 0; hedgeItems.length = 0; }
+  if (/gtrees=1/.test(globalThis.location?.search || '')) console.log('[greenery] ?gtrees conifers near Holmes/Leon (-120,210) r30: ' + JSON.stringify(lists[6].filter((t) => Math.hypot(t.x + 120, t.z - 210) < 30).map((t) => [+t.x.toFixed(1), +t.z.toFixed(1), +t.fh.toFixed(1)])));
   // ---------------------------------------------------------------- meshes
   if (/nogreen/.test(globalThis.location?.search || '')) { console.log(`[greenery] trees ${all.length} (?nogreen: meshes skipped, for budget A/B)`); return; }
   const mat = treeMaterial();
@@ -476,9 +481,6 @@ export async function build(ctx, S) {
     } catch (e) { console.error('[greenery] glb', e); return null; }
   };
   let nGlb = 0;
-  const cc = ctx.coreCenter, cr = ctx.coreRadius;
-  const inCampus = Number.isFinite(cr) && cc ? (x, z) => Math.hypot(x - (cc.x ?? cc[0]), z - (cc.z ?? cc[1])) < cr
-    : (x, z) => x > CAMPUS_BOX.x0 && x < CAMPUS_BOX.x1 && z > CAMPUS_BOX.z0 && z < CAMPUS_BOX.z1;
   // per-item band limits (campus vs off-campus) on the shared loader's Banded meshes: near shows d < bn, LOD1 bn..bf
   const _c3 = new THREE.Color(1, 1, 1);
   const perItemBand = (b) => {

@@ -1,0 +1,259 @@
+{
+ "facade": "southwest (plaza at the north end of Leon St), straight chord of the circular plan",
+ "a": [
+  -153.7,
+  128.1
+ ],
+ "b": [
+  -127.1,
+  140.8
+ ],
+ "note": "u = metres from a (west corner) toward b (SE corner). The generator snaps a/b onto the fitted plan circle. Heights from grade.",
+ "plan_circle": {
+  "c": [
+   -140.28,
+   133.76
+  ],
+  "R": 14.71
+ },
+ "levels": {
+  "base_top": 3.0,
+  "base_cap": [
+   3.0,
+   3.3
+  ],
+  "band1": [
+   6.8,
+   7.5
+  ],
+  "band2": [
+   10.4,
+   10.7
+  ],
+  "cornice": [
+   13.6,
+   15.0
+  ],
+  "roof": 14.5
+ },
+ "colors": {
+  "brick": "#9a5543",
+  "mortar": "#bfb6a8",
+  "cast_stone": "#cdbfa6",
+  "frames": "#e6e6e0",
+  "glass": "#4e5f70",
+  "roof": "#8e8e88",
+  "plaque": "#2f3236"
+ },
+ "zones": [
+  {
+   "u0": 0.0,
+   "u1": 5.77,
+   "material": "cast stone (full height, plain)"
+  },
+  {
+   "u0": 5.77,
+   "u1": "L",
+   "material": "rusticated cast stone base 0-3.0 (0.6 m courses, 1.2 m blocks), brick 3.3-13.6, cast-stone bands and cornice"
+  }
+ ],
+ "stair_tower": {
+  "u0": -1.2,
+  "u1": 2.4,
+  "off0": -2.0,
+  "off1": 0.3,
+  "h": 10.5,
+  "glazing": "white-gridded curtain ~0.75 m modules on the SW and W faces, cast-stone frame"
+ },
+ "entrance": {
+  "recess": {
+   "u": [
+    2.6,
+    5.6
+   ],
+   "z": [
+    0.0,
+    3.0
+   ],
+   "depth": 1.0
+  },
+  "door": [
+   0.15,
+   1.55
+  ],
+  "storefront": [
+   1.65,
+   2.85
+  ],
+  "h": 2.6,
+  "plaque": {
+   "u": [
+    2.75,
+    3.95
+   ],
+   "z": [
+    2.68,
+    2.92
+   ],
+   "text": null,
+   "note": "dark plaque above the doors inside the recess; text not legible in any reference: blank"
+  },
+  "note": "recessed under the cast-stone mass (Mapillary 1691654485938371, 1727101782260859): pair of doors left, gridded storefront right; door/storefront u are relative to the recess start"
+ },
+ "drum": {
+  "u": 8.8,
+  "inset": 1.1,
+  "r": 3.6,
+  "soffit": [
+   6.8,
+   7.5
+  ],
+  "ribbons": [
+   [
+    7.9,
+    10.1
+   ],
+   [
+    10.9,
+    13.2
+   ]
+  ],
+  "grid": {
+   "col": 0.55,
+   "rows": 4
+  },
+  "top": 15.0
+ },
+ "windows": [
+  {
+   "storey": "base",
+   "u": [
+    10.2,
+    17.6,
+    22.6,
+    27.2
+   ],
+   "w": 0.8,
+   "z": [
+    1.4,
+    2.2
+   ],
+   "lights": [
+    1,
+    1
+   ]
+  },
+  {
+   "storey": 2,
+   "u": [
+    17.6,
+    22.6,
+    27.2
+   ],
+   "w": 1.5,
+   "z": [
+    4.5,
+    5.8
+   ],
+   "lights": [
+    2,
+    2
+   ]
+  },
+  {
+   "storey": 2,
+   "u": [
+    10.2
+   ],
+   "w": 1.4,
+   "z": [
+    4.0,
+    6.4
+   ],
+   "lights": [
+    4,
+    4
+   ],
+   "note": "under the drum"
+  },
+  {
+   "storey": 3,
+   "u": [
+    12.9
+   ],
+   "w": 0.35,
+   "z": [
+    7.9,
+    10.0
+   ],
+   "lights": [
+    1,
+    1
+   ],
+   "note": "slot"
+  },
+  {
+   "storey": 3,
+   "u": [
+    17.6,
+    22.6,
+    27.2
+   ],
+   "w": 1.7,
+   "z": [
+    8.1,
+    10.0
+   ],
+   "lights": [
+    4,
+    4
+   ]
+  },
+  {
+   "storey": 4,
+   "u": [
+    12.9,
+    17.6,
+    22.6,
+    27.2
+   ],
+   "w": 1.6,
+   "z": [
+    11.2,
+    13.1
+   ],
+   "lights": [
+    4,
+    4
+   ]
+  },
+  {
+   "storey": 4,
+   "u": [
+    2.6,
+    5.4
+   ],
+   "w": null,
+   "z": [
+    10.9,
+    13.2
+   ],
+   "lights": [
+    5,
+    4
+   ],
+   "note": "ribbon in the cast-stone part above the entrance"
+  }
+ ],
+ "quoins": {
+  "at": "b corner, both faces",
+  "z": [
+   3.3,
+   13.6
+  ],
+  "course": 0.45,
+  "long": 0.9,
+  "short": 0.5,
+  "proud": 0.05
+ }
+}

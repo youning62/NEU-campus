@@ -1,0 +1,9 @@
+{
+ "facade": "curved north/east face (Knowles courtyard and the drive to Dockser Hall)",
+ "note": "u = arc length from the SE corner b (theta -28 deg, Blender axes) counter-clockwise to the west corner a. Only the first ~8 m (SE end, quoins + one window column) is seen in references (Mapillary 1492392956190587); the rest faces the closed Knowles courtyard and is inferred: same base, bands, cornice and window types as the SW face.",
+ "windows": {"first": 4.6, "spacing": 4.8, "last_margin": 4.0, "storeys": {"base": {"w": 0.8, "z": [1.4, 2.2]}, "2": {"w": 1.5, "z": [4.5, 5.8], "lights": [2, 2]}, "3": {"w": 1.6, "z": [8.1, 10.0], "lights": [4, 4]}, "4": {"w": 1.5, "z": [11.2, 13.1], "lights": [4, 4]}}},
+ "quoins": {"u": [0, 0.9]},
+ "roof": {"curl": {"c": [-142.6, 126.0], "r": 2.6, "t": 0.3, "top": [16.0, 18.4], "open_towards": "NW", "src": "BPDA 16.5-18.5 C-shaped element, Esri"},
+          "ridge": {"from": [-140.0, 124.6], "to": [-130.6, 121.4], "w": 0.9, "top": 15.8, "src": "Esri strip, BPDA 15.5-16.5"},
+          "units": [{"c": [-133.5, 131.0], "s": [2.2, 1.4], "h": 1.3}, {"c": [-148.0, 127.0], "s": [1.6, 1.2], "h": 1.0}]}
+}

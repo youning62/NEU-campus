@@ -2912,3 +2912,24 @@ Research references only (nothing embedded in the game):
 - site-core Snell service drive fix (2026-12-19): brick removed / asphalt apron added on the drive reach behind Snell Library per BPDA 2023 orthophoto (PDDL) and the OSM service way; compare in research/buildings/site-core/compare-snell-drive.png (ortho + game views only).
 - Mapillary image 1707219574322275 (2026-11-23) — https://www.mapillary.com/app/?pKey=1707219574322275 — CC-BY-SA 4.0, Mapillary contributors — ref for dockser-hall facade 2 (Forsyth)
 - dockser-hall: BPDA 3D model BOS-VQO95-XD3TG-HYTLC + BPDA 2023 orthophoto (PDDL) for height/footprint/roof; Esri World Imagery viewed as reference only (not stored in repo, not embedded). Brick map generated procedurally in Blender (no photo texture).
+- kariotis-hall (westvillage), r1 Blender build:
+  - Mapillary image 1691654485938371 (2026-11-23) — https://www.mapillary.com/app/?pKey=1691654485938371 — CC-BY-SA 4.0, Mapillary contributors — SW face, entrance, drum, stair tower; used in compare-sw-1691654485938371.png
+  - Mapillary image 1727101782260859 (2026-11-23) — https://www.mapillary.com/app/?pKey=1727101782260859 — CC-BY-SA 4.0, Mapillary contributors — SW face, window rhythm, base; used in compare-sw-1727101782260859.png
+  - Mapillary image 1492392956190587 (2026-11-23) — https://www.mapillary.com/app/?pKey=1492392956190587 — CC-BY-SA 4.0, Mapillary contributors — SE corner quoins and curved return; used in compare-se-1492392956190587.png
+  - Mapillary image 1731766615201008 (2026-11-23) — CC-BY-SA 4.0, Mapillary contributors — used in compare-leon-1731766615201008.png
+  - Mapillary images 1137381988886234, 3848273818644223, 2678149132644661, 1907392610622930, 1847253473266764, 1694238318758503, 1275254904823253, 1683337693378473 (2026-11-18) — CC-BY-SA 4.0, Mapillary contributors — Knowles courtyard views (reference only; the curved face is not visible)
+  - BPDA 3D model BOS-VQO95-XD3TG-HYTLC and BPDA 2023 orthophoto (PDDL) — heights, roof curl, stair tower; ortho used in compare-aerial.png
+  - Brick and rusticated-stone maps are procedural (no photo pixels).
+- Mapillary image 1838855407241400 (2026-11-23) — https://www.mapillary.com/app/?pKey=1838855407241400 — CC-BY-SA 4.0, Mapillary contributors — ref for cargill-hall/m2 facade 0
+- Mapillary image 1220990140617654 (2026-11-18) — https://www.mapillary.com/app/?pKey=1220990140617654 — CC-BY-SA 4.0, Mapillary contributors — ref for cargill-hall/m2 facade 2
+- Mapillary image 1706559804245748 (2026-11-18) — https://www.mapillary.com/app/?pKey=1706559804245748 — CC-BY-SA 4.0, Mapillary contributors — ref for cargill-hall/m2 facade 2
+- Mapillary image 134981168652048 (2017-10-12) — https://www.mapillary.com/app/?pKey=134981168652048 — CC-BY-SA 4.0, Mapillary contributors — ref for cargill-hall/m2 facade 2
+- Mapillary image 2540185436467279 (2026-11-23) — https://www.mapillary.com/app/?pKey=2540185436467279 — CC-BY-SA 4.0, Mapillary contributors — ref for cargill-hall/m2 facade 3
+- Mapillary image 2316132065835460 (2026-11-18) — https://www.mapillary.com/app/?pKey=2316132065835460 — CC-BY-SA 4.0, Mapillary contributors — ref for cargill-hall/m2 facade 4
+- Mapillary image 1945599006441965 (2026-11-18) — https://www.mapillary.com/app/?pKey=1945599006441965 — CC-BY-SA 4.0, Mapillary contributors — ref for cargill-hall/m2 facade 4
+- Mapillary image 224313345710873 (2017-10-12) — https://www.mapillary.com/app/?pKey=224313345710873 — CC-BY-SA 4.0, Mapillary contributors — ref for cargill-hall/m2 facade 4
+- Mapillary image 503737907331957 (2017-10-12) — https://www.mapillary.com/app/?pKey=503737907331957 — CC-BY-SA 4.0, Mapillary contributors — ref for cargill-hall/m2 facade 5
+- Mapillary image 862967342918985 (2025-11-13) — https://www.mapillary.com/app/?pKey=862967342918985 — CC-BY-SA 4.0, Mapillary contributors — ref for cargill-hall/m2 facade 5
+- Mapillary image 1132692039550650 (2026-11-18) — https://www.mapillary.com/app/?pKey=1132692039550650 — CC-BY-SA 4.0, Mapillary contributors — ref for cargill-hall/m2 facade 7
+- Mapillary image 1726783659100732 (2026-11-18) — https://www.mapillary.com/app/?pKey=1726783659100732 — CC-BY-SA 4.0, Mapillary contributors — ref for cargill-hall/m2 facade 7
+- Mapillary image 1640680317794217 (2026-11-23) — https://www.mapillary.com/app/?pKey=1640680317794217 — CC-BY-SA 4.0, Mapillary contributors — ref for cargill-hall/m2 facade 7
