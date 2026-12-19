@@ -188,7 +188,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | tremont-971-981 | columbus | ab54bf5f4599fd199 | running |
 | tremont-east-980-1012 | columbus | af2c3ad40c8e56c54 | accepted (scope cut: simple) |
 | rubenstein-hall | westvillage | a04238db19bf5607f | accepted |
-| holmes-hall | westvillage | a1b658d86186cfe07 | fix r1 (segmental heads, drop lettering) |
+| holmes-hall | westvillage | a1b658d86186cfe07 | accepted r2 |
 | hurtig-hall | core | a9f8ab1bbbec78eb7 | ACCEPTED (10 calls, 27.7k) |
 | meserve-hall | westvillage | a73f657bfd556f377 | running |
 | west-village-garage | westvillage | a2b9ed70e96a4acda | running |

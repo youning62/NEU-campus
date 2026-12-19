@@ -1,0 +1,66 @@
+# Holmes Hall (39 Leon St) — spec (OSM w88149478)
+
+Sources: Mapillary 2540190233139770 (2026-11 pano, 10 m in front of the entrance), 789255332016510 and
+2940083876238658 (2017 car photos, Leon St looking south), 1059635883819172, 1144793548008706 (Leon St), 2056222921599488
+(Forsyth St, looking down the alley to the east face); Commons "Leon Street in Boston, March 2020" (Edward Orde, CC BY-SA 4.0,
+refs/00, the clearest view of the whole Leon St face from the south) and "Meserve Hall, Northeastern University" (Piotrus,
+CC BY-SA 2.5); BPDA BOS-ZXZ8N-35VYJ-S0ZB8 / BOS-Y4TEM-ARX42-108SE (they span Lake/Nightingale/Holmes/Meserve; levels read
+inside this footprint), BPDA 2023 ortho (aerial.jpg); Esri (reference only, kept in .agent/, not committed).
+
+## Massing (BPDA + ortho)
+- Footprint = OSM (-124.5,203.7) (-142.4,202.0) (-143.6,221.4) (-128.1,222.6) (-125.6,222.7). BPDA's outline is about 1 m larger
+  and shifted NW, so the OSM outline is used. Lake Hall's model ends exactly on the north edge and Meserve's starts on the south edge.
+- Roof membrane 20.0 m (BPDA 20.0/20.5), parapet coping 21.4 m (BPDA 21.4 on the Leon St elevation). The roof is white (ortho).
+- SW penthouse (-140.3..-134.6, 217.4..221.0) top 22.5 m; NE stair/elevator head (-128.6..-125.4, 204.0..206.8) top 24.1 m (BPDA 24.2);
+  N fan curb with 2 x 3 fans (-136.3..-133.1, 204.2..206.4) top 22.0 m; a bent duct east of the SW penthouse; a hatch and a condenser.
+- Meserve Hall (south) is basement + 4 storeys (roof about 17 m), so the top of Holmes' south wall shows above it.
+
+## Storeys
+Raised basement + 5 storeys, the same as Lake Hall: floor 1 at 1.40 m, storey 3.55 m, sills 0.55 m above the floor.
+
+## Facades (a = left end seen from outside)
+| face | from → to | length | layout |
+|---|---|---|---|
+| West / Leon St (main) | (-142.4,202.0) → (-143.6,221.4) | 19.44 | buff pilasters at u 0-0.45, 5.0-5.55, 10.1-10.65; toothed buff quoins at 15.2-15.95 and at the SW corner 18.69-19.44 (wraps onto the south face). Panels of 4 / 4 / 4 narrow near-rectangular windows (w 0.78, 1.12 m centres) with shallow segmental heads (rise 0.12) under Lake Hall's brick soldier-course arch (ring 0.22, 0.025 proud; buff on the buff storey 5), then the entrance panel: stone-framed entrance at u 17.32 with a pair of windows above on storeys 2-5. Stone keystones on storey 1 only (Commons refs/00), stone sills, stone water table 1.25-1.50, stone belt 15.85-16.05. Storey 5 and the parapet are buff brick. Stone cornice in 3 tiers 19.15-19.65, buff parapet with two red bands, metal coping. Basement: small segmental windows under every other window. |
+| South | (-143.6,221.4) → (-125.6,222.7) | 18.05 | party wall with Meserve up to about 17 m. Above it: red brick, buff corner quoins, the cornice, belt and buff parapet wrap round. The 2.5 m return to the alley (x -128.1..-125.6) has 1 column of plain segmental windows (inferred). |
+| East (alley) | (-125.6,222.7) → (-124.5,203.7) | 19.03 | 7 plain bays (2.72 m), segmental-arched sash windows w 1.5 with brick arch rings, basement windows, stone string under the brick parapet (only seen end-on, 74 m away). |
+| North | — | 17.98 | party wall with Lake Hall (plain brick). |
+
+## Entrance (Leon St, u 17.32, game ≈ (-143.5, 219.3))
+Door 1.40 wide, round-headed, recessed 0.6 m, glazed aluminium pair with transom. No lettering: neither the frieze text nor a "39" is legible in any reference (r2).
+Landing at 0.60 m, 3 steps (0.20 / 0.30) onto the sidewalk, black pipe railings both sides. Stone surround: pilasters to 3.75 m,
+capitals, a plain entablature 3.75-4.25 m, cornice
+cap, pediment to 4.95 m, stone arch ring and keystone. Soffit light in the recess and a small lantern on the right pilaster.
+A small blue/white plaque left of the door (Mapillary 2540190233139770). The dark door with a plaque just south of the
+corner quoin is Meserve's (it is on w29650860), so it is not modelled here.
+
+## Colours
+brick #76503f (Lake Hall's brick map, so the two join seamlessly), buff brick #c9b48e, stone #b8b1a2, frames #3b3532,
+glass #566b7e, blinds #d3cab6, AC units #d8dad7, roof membrane #cfcfca, metal #8a8d90.
+
+## Ownership of the south Leon St entrance (lead's ruling: the footprint decides)
+Lake Hall's main entrance (stone pilasters, frieze, 4 steps, keystone bay) is at game z 193.6-196.8 on Lake's own Leon edge
+(w88149480, z 155.8 → 202.0), so Lake keeps it and Holmes does not duplicate it. Holmes' entrance is a different doorway at
+z ≈ 219 on w88149478. Lake's .blend stops exactly at (-142.4, 202.0) → (-124.5, 203.7), which is Holmes' north edge, so the
+party wall and the Leon St frontage join with no gap and no overlap.
+
+## Notes (hand-written)
+- Entrance position: projecting the 2017 photo 789255332016510 with its own intrinsics (f = 0.787 W, yaw 176.5) puts the
+  entrance at z ≈ 219 and the toothed quoin north of it at z ≈ 214. The Commons view from the south shows the entrance right
+  beside the corner quoin, with Meserve's plain bays after it. The 2026 pano 2540190233139770 puts it about 6 m further north;
+  that is put down to the pano's GPS error. The compare images show this offset.
+- Open: the pano's left edge shows wide 3-light windows with stone voussoirs on storey 1. In the Commons view the same zone has
+  narrow windows. The model uses the narrow round-arched windows everywhere (the Commons photo is sharper and shows the whole facade).
+- Pilaster spacing north of the entrance panel is estimated from the Commons perspective (±1 m).
+
+## Blender (source of truth)
+assets/blender/westvillage/holmes-hall.blend → assets/glb/westvillage/holmes-hall.glb, made by the headless generator
+.agent/holmes-hall/build.py (reads facade-*.json). The shell is the footprint block with a boolean roof well and boolean
+window and door openings (0.30 m reveals). The windows are modelled sashes (glass, bronze frames, meeting rails, fanlight
+transoms, blinds); the arch rings, keystones, quoins, cornice tiers, pediment, steps, railings, text and roof plant are real
+geometry. Everything is one object with 11 materials, about 33.6k tris, and a 0.46 MB GLB.
+
+## r2 (lead's fix list)
+- Window heads changed from round arches with cream rings to shallow segmental heads with Lake's soldier-course brick arch, applied radially with the same brick map. The rise is scaled to the narrow 0.78 m opening, because a 0.25 m rise on that width reads almost as a round arch.
+- The "HOLMES HALL" and "39" lettering are removed.
+- South party wall for Meserve: OSM shared edge (-143.6, 221.4) → (-128.1, 222.6), then the 2.5 m return (-128.1, 222.6) → (-125.6, 222.7) to the alley. Holmes: roof 20.0, cornice 19.15-19.65, parapet coping 21.4-21.5. Holmes models its south wall full height. The cornice, the belt (15.85-16.05) and the buff parapet bands wrap the whole south face, so Meserve's roof/eave should be at or below about 17.0 m (BPDA 17.0) for them to show as in the Commons photo.
