@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Sky } from 'three/examples/jsm/objects/Sky.js';
 import { pointInPoly, bbox, centroid, signedArea } from './util.js';
-import { pickQuality, installGrade, createPost } from './post.js';
+import { pickQuality, installGrade, installHeightFog, createPost } from './post.js';
 import { createMaterialEnhancer } from '../world/lib/matEnhance.js';
 
 // The NEU core (Snell / Curry / Krentzman Quad / Ell-Dodge-Richards-Hayden-Churchill-Mugar / Forsyth St edge / main gate
@@ -10,11 +10,12 @@ import { createMaterialEnhancer } from '../world/lib/matEnhance.js';
 export const CORE_BOX = { minX: -120, maxX: 240, minZ: -130, maxZ: 230 };
 
 // Lighting per quality preset. 'low' = the original values (look and cost unchanged).
-//   hemi = [base, +day], env = PMREM sky environment scale, exposure = [base, +day], fog density
+//   hemi = [base, +day], env = PMREM sky environment scale, exposure = [base, +day],
+//   fog = FogExp2 density (low) / ground-level density of the height fog (med/high, post.js installHeightFog)
 const LIGHT = {
   low: { hemi: [0.25, 0.45], sun: 2.8, env: 0.12, exposure: [0.55, 0.4], fog: 0.00022 },
   // less flat fill, more image-based light from the sky (blue-ish shadows, real reflections), stronger sun
-  med: { hemi: [0.12, 0.10], sun: 3.4, env: 0.22, exposure: [0.57, 0.42], fog: 0.00030 },
+  med: { hemi: [0.2, 0.02], sun: 3.4, env: 0.22, exposure: [0.57, 0.42], fog: 0.00035 },
 };
 LIGHT.high = LIGHT.med;
 
@@ -28,7 +29,7 @@ export function createEngine(canvas, data) {
   // render quality preset (?q=low|med|high), see post.js
   const quality = pickQuality(renderer);
   const L = LIGHT[quality];
-  if (quality !== 'low') { installGrade(); renderer.toneMapping = THREE.CustomToneMapping; }
+  if (quality !== 'low') { installGrade(); installHeightFog(); renderer.toneMapping = THREE.CustomToneMapping; }
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 

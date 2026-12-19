@@ -53,7 +53,7 @@ function patchShader(sh, c) {
 	enhTint = mix( enhTint, vec3( enhL ) * vec3( 0.95, 0.92, 0.86 ), clamp( enhGrime * 1.6, 0.0, 0.5 ) ); // grime: brown-grey
 	diffuseColor.rgb = enhTint * ( 1.0 - enhGrime ) * ( 1.0 - enhStreak );
 	#include <roughnessmap_fragment>
-	roughnessFactor = clamp( roughnessFactor + ( enhB - 0.5 ) * ${f(c.rough)} * 2.0 + enhGrime * 0.15, 0.04, 1.0 );`);
+	roughnessFactor = clamp( roughnessFactor + ( enhB - 0.5 ) * ${f(c.rough)} * ( 0.6 + 1.4 * enhVert ) + enhGrime * 0.15, 0.04, 1.0 ); // little on floors (no blotchy wet look)`);
 }
 
 /**
@@ -89,7 +89,7 @@ export function createMaterialEnhancer(ctx, { box = null, glassEnv = 1.2 } = {})
 
   function doSurface(m, cls, hasUV) {
     const c = CLASS[cls];
-    if (cls === 'masonry' && m.map && !m.bumpMap && !m.normalMap && hasUV) {
+    if (cls === 'masonry' && MASONRY.test(m.name || '') && m.map && !m.bumpMap && !m.normalMap && hasUV) {
       m.bumpMap = m.map;               // same texture object -> same uv transform; luminance = relief
       m.bumpScale = /brick|flemish/i.test(m.name) ? -1.4 : 1.0; // brick: light mortar is recessed; stone: dark joints are
     }

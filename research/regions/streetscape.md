@@ -251,3 +251,25 @@ Mismatches:
   - Ground at the station: 29 calls / 188k (untiled 24 / 307k), i.e. +5 calls and −119k tris, inside the ≤ +10 bar.
     Quad 28 / 188k.
   - Status: 6 of 7 accepted. Open: greenery (campus-tree opt-in + off-campus LOD).
+- 2026-12-19 greenery r3 → **ACCEPT**.
+  - Opt-in `poly.trees === 'greenery'` works: 163 campus trees; E/S Centennial lawns match the ortho; Krentzman NW bed
+    planted.
+  - Off-campus bands 30/80 m; spruces only with evidence; station 10 calls / 95k.
+  - Decision on W Centennial (x < −130, campusSouth landscape.js region 1): greenery takes it, to keep one tree system
+    sized from LiDAR. campusSouth stops planting trees there and sets `trees: 'greenery'` on that region polygon (or
+    simply stops planting, as unclaimed campus ground is already planted). Routed via main.
+  - **All 7 streetscape slugs accepted.**
+- 2026-12-19 integration pass, full build (.agent/streetscape-lead/full), 960×540:
+  | pose | calls | tris |
+  |---|---|---|
+  | station 30,1.7,−72,128,−4 | 334 | 1.22M |
+  | quad −60,1.7,−150,200,−5 | 528 | 1.65M |
+  | Cullinane 212,1.7,−66,180,−3 | 380 | 1.38M |
+  - The station frame is down from 661 earlier. Measured streetscape shares are small: ground 29, greenline ~30,
+    greenery 10, signals 2. The rest is buildings/sites (~8–12 calls per b/ module × ~100); that's for the perf agent.
+  - The only page error left is campusNorth "reading 'p'" (legacy landmarks); campusSouth is fixed.
+  - Cullinane blue-light: now ~2 m E of the door, but standing against the facade. Real poles stand at the curb side.
+    Move it to the curb edge of the sidewalk at x≈216–217 (lamps-furniture, one coordinate).
+  - Quad: smooth icosahedron "lollipop" trees come from b/core/_site/lib.js (used by site-centennial-common,
+    site-core-paths, site-krentzman-quad). They clash with greenery's LiDAR species. Core lead: drop the lib trees in
+    the flagged polygons and rely on the greenery opt-in (extend `trees:'greenery'` to site-core-paths beds).

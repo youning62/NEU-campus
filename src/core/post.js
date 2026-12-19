@@ -40,11 +40,34 @@ export function installGrade() {
     /* glsl */`vec3 CustomToneMapping( vec3 color ) {
 	vec3 c = ACESFilmicToneMapping( color );
 	float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
-	c = mix( vec3( l ), c, 0.86 );                                   // desaturate procedural colours
-	c = clamp( c + ( c - 0.42 ) * 0.07 * ( 1.0 - c ), 0.0, 1.0 );    // gentle extra S-curve, keeps whites
+	c = mix( vec3( l ), c, 0.9 );                                    // desaturate procedural colours
+	c += 0.16 * c * ( 1.0 - c ) * ( 1.0 - c );                       // lift ACES' crushed toe a little (open shadows)
 	c *= mix( vec3( 0.975, 0.99, 1.025 ), vec3( 1.02, 1.0, 0.975 ), smoothstep( 0.05, 0.7, l ) );
 	return clamp( c, 0.0, 1.0 );
 }`);
+}
+
+// Height-based aerial perspective (med/high): replaces FogExp2's exp(-(d*density)^2) — which is ~1 % at 300 m and then
+// saturates fast, so far-proxy tiles popped in clear air while the skyline washed out — with exponential fog over the
+// radial distance whose density falls off with the mean height of the view ray (scale height FOG_H): ground-level
+// distance (200-350 m far-proxy band) hazes 15-25 %, tower tops and views from above stay clear.
+// Uses scene.fog = FogExp2 (fogDensity uniform = density at ground level, colour as before).
+export const FOG_H = 100.0;
+let fogInstalled = false;
+export function installHeightFog() {
+  if (fogInstalled) return;
+  fogInstalled = true;
+  const C = THREE.ShaderChunk;
+  C.fog_pars_vertex = '#ifdef USE_FOG\n\tvarying float vFogDepth;\n\tvarying float vFogH;\n#endif\n';
+  // world-space height from the (rigid) view matrix: world = R^T (mv - t); averaged with the camera height
+  C.fog_vertex = `#ifdef USE_FOG
+	vFogDepth = length( mvPosition.xyz );
+	vFogH = 0.5 * ( dot( viewMatrix[ 1 ].xyz, mvPosition.xyz - viewMatrix[ 3 ].xyz ) + cameraPosition.y );
+#endif
+`;
+  C.fog_pars_fragment = C.fog_pars_fragment.replace('varying float vFogDepth;', 'varying float vFogDepth;\n\tvarying float vFogH;');
+  C.fog_fragment = C.fog_fragment.replace('float fogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );',
+    `float fogFactor = 1.0 - exp( - fogDensity * exp( - max( vFogH, 0.0 ) / ${FOG_H.toFixed(1)} ) * vFogDepth );`);
 }
 
 const FinalShader = {
@@ -117,7 +140,7 @@ export function createPost(ctx, quality, { coreBox = null } = {}) {
   gtao.setGBuffer(depthTexture);
   gtao.normalRenderTarget.setSize(1, 1);
   gtao.output = GTAOPass.OUTPUT.Off;
-  gtao.updateGtaoMaterial({ radius: 4.0, distanceExponent: 1.8, thickness: 10, distanceFallOff: 1, scale: 1.6, samples: 12 });
+  gtao.updateGtaoMaterial({ radius: 3.0, distanceExponent: 1.8, thickness: 2.5, distanceFallOff: 1, scale: 1.6, samples: 12 });
   gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 8 });
   if (coreBox) gtao.setSceneClipBox(coreBox); // AO only around the NEU core (perf, and where it is tuned)
   const sizeAO = () => {
