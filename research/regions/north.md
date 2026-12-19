@@ -62,6 +62,7 @@ Dispatch: main lead spawns agents from briefs (one at a time per region); north 
 ## Review log
 - 327-huntington r2: ACCEPTED. Row standards appended to 319/313-315/309-311/303-307 briefs (cornice profile, gravel wells, shared-court ownership).
 - stetson-west r2: ACCEPTED.
+- 2026-12-19 ruling: trim the 309–315 shop strips from EXT 2.0 to 1.4 m (ortho shows ~2.2 m sidewalk + ~1.3 m strip; roads-markings curb at 4.2 m). Supersedes the EXT 2.0 ruling. Blender edit in 313-315, 309-311 and sb-303-315 (signs back 0.6 m); JS colliders updated; re-shoot f0/f1/poke.
 - fenway-center r1 (Blender from scratch; 11 calls, 21.3k tris, 267 KB): FIX. Architecture good (cross massing, clerestory, transept, narthex). Fixes: iron picket fence + gates on both street sides (Blender + JS collider; check the streetscape ststephen run first), planted beds instead of lawn; re-pose compare-se-front (unusable) and compare-narthex (too close).
 - sb-huntington-303-315 r1 (Blender; 8 calls, 23.8k tris, 409 KB): ACCEPTED. 315 Boston Shawarma, 313 Poké Station, 311 Boston Vape & Smoke, 309 Amelia's Cluck & Smash, 303-307 sprout + gyro·scope, PIZZA door (Boston House of Pizza label moved), Sal's, 301 Huntington Wine & Spirits (label kept despite SYMPHONY COMING SOON posters), A4 panini. Symphony Cleaners closed (claim only).
 - gainsborough-50-58 r1 (Blender; 8 calls, 8.7k tris, 1.68 MB): ACCEPTED. Baked brick g58_brick (from before main's olive fix) kept. Polish: legacy lawn in the NW rear yard -> hidesAreas if inside the lot.

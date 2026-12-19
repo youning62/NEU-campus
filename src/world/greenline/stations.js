@@ -98,7 +98,8 @@ function buildPlatform(G, net, P, s0, s1, width, d) {
   // the platform behind it (1733165185487518); MFA = ~1.05 m concrete parapet wall with a rail on top (1123071553670904)
   const RP = new Path(offsetPts(dense, e1 - side * 0.15));
   const yRP = (s) => yAt(Math.min(len, s * (len / RP.length)));
-  if (d.label === 'Museum of Fine Arts') {
+  // Longwood: same ~1 m parapet (Mapillary 1810521006736308, 1681086527379167)
+  if (d.label === 'Museum of Fine Arts' || d.label === 'Longwood Medical Area') {
     const o = 1.47 + width, H = 1.05;
     B.add('concrete', sweep(dense, [[-o + 0.28, PT], [-o + 0.28, H], [-o - 0.02, H], [-o - 0.02, 0]]));
     guardRail(G, RP.pts, () => H, { h: 0.3 });

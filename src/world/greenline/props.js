@@ -6,6 +6,7 @@ import shelterGlb from '../../../assets/glb/props/gl-shelter.glb';
 import guardGlb from '../../../assets/glb/props/gl-guardrail-bay.glb';
 import picketGlb from '../../../assets/glb/props/gl-picket-bay.glb';
 import lrvGlb from '../../../assets/glb/props/gl-lrv-type8.glb';
+import postGlb from '../../../assets/glb/props/gl-post-end.glb';
 import { loadProp, placeProp } from '../streetscape/propGLB.js';
 import { Path, resample } from './common.js';
 
@@ -18,10 +19,10 @@ export function useGLB() {
 }
 
 export async function loadGreenlineProps(ctx) {
-  const [pole, shelter, guard, picket, lrv] = await Promise.all([poleGlb, shelterGlb, guardGlb, picketGlb, lrvGlb].map((b) => loadProp(ctx, b)));
+  const [pole, shelter, guard, picket, lrv, post] = await Promise.all([poleGlb, shelterGlb, guardGlb, picketGlb, lrvGlb, postGlb].map((b) => loadProp(ctx, b)));
   // picket panel: alpha-masked texture (glTF BLEND from Blender -> use a cutout so it sorts and shadows correctly)
   for (const { mat } of picket.near) if (/^picketPanel/i.test(mat.name)) { mat.transparent = false; mat.alphaTest = 0.5; mat.depthWrite = true; mat.side = 2; }
-  return { pole, shelter, guard, picket, lrv };
+  return { pole, shelter, guard, picket, lrv, post };
 }
 
 /** items for straight bays (X scaled to the bay length) along a world polyline; yBase(s) = foot height */
@@ -37,6 +38,12 @@ export function bayItems(line, yBase, sy = 1) {
   return out;
 }
 
+/** gl-post-end items (1.0 m nominal, Y-scaled to h) at both ends of a run */
+export function runEnds(line, yBase, h) {
+  const P = new Path(line);
+  return [0, P.length].map((s) => { const a = P.at(s); return { x: a.x, y: yBase(s), z: a.z, ry: 0, s: [1, h, 1] }; });
+}
+
 /** instance everything collected in G.items; LOD bands updated from the player position */
 export function placeGreenlineProps(G) {
   const { ctx, props, items } = G;
@@ -45,6 +52,7 @@ export function placeGreenlineProps(G) {
   placeProp(ctx, S, props.shelter, items.shelter, { name: 'gl-shelter', rMax: Infinity });
   placeProp(ctx, S, props.guard, items.guard, { name: 'gl-guardrail-bay', rMax: Infinity, castShadow: false });
   placeProp(ctx, S, props.picket, items.picket, { name: 'gl-picket-bay', rMax: Infinity, castShadow: false });
+  placeProp(ctx, S, props.post, items.post, { name: 'gl-post-end', rMax: Infinity, castShadow: false });
   for (const it of items.pole) ctx.colliders.addCircle(it.x, it.z, 0.2, 0, 7);
   if (S.updaters.length) {
     let acc = 1;
@@ -54,5 +62,5 @@ export function placeGreenlineProps(G) {
   }
   const tri = (P, n) => Math.round(P.near.reduce((a, { geo }) => a + (geo.index ? geo.index.count : geo.attributes.position.count) / 3, 0) * n / 1000);
   console.log(`[greenline-props] ktris pole ${tri(props.pole, items.pole.length)} shelter ${tri(props.shelter, items.shelter.length)} guard ${tri(props.guard, items.guard.length)} picket ${tri(props.picket, items.picket.length)} lrv/car ${tri(props.lrv, 1)}`);
-  console.log(`[greenline-props] poles ${items.pole.length}, shelters ${items.shelter.length}, guard bays ${items.guard.length}, picket bays ${items.picket.length}`);
+  console.log(`[greenline-props] poles ${items.pole.length}, shelters ${items.shelter.length}, guard bays ${items.guard.length}, picket bays ${items.picket.length}, run-end posts ${items.post.length}`);
 }

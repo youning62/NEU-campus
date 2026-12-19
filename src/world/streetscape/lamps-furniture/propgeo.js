@@ -28,6 +28,8 @@ import bluebikeKiosk from '../../../../assets/glb/props/bluebike-kiosk.glb';
 import bluelightTower from '../../../../assets/glb/props/bluelight-tower.glb';
 import bluelightWall from '../../../../assets/glb/props/bluelight-wall.glb';
 import repairFixit from '../../../../assets/glb/props/repair-fixit.glb';
+import lampPostLantern from '../../../../assets/glb/props/lamp-post-lantern.glb';
+import lampMastArm from '../../../../assets/glb/props/lamp-mast-arm.glb';
 import compostOscar from '../../../../assets/glb/props/compost-oscar.glb';
 
 /** pool key (near) / far key / glow keys per prop GLB */
@@ -37,6 +39,8 @@ const MAP = [
   [lampAcorn, 'acornN', 'acornF', 'acornGN', 'acornGF'],
   [lampCobra, 'cobraN', 'cobraF', 'cobraGN', 'cobraGF'],
   [lampLed, 'ledN', 'ledF', 'ledGN', 'ledGF'],
+  [lampPostLantern, 'lanternN', 'lanternF', 'lanternGN', 'lanternGF'],
+  [lampMastArm, 'mastN', 'mastF', 'mastGN', 'mastGF'],
   [benchCampus, 'bench', 'benchF'], [binBigbelly, 'belly', 'bellyF'],
   [rackHoop, 'hoop', 'hoopF'], [rackWave, 'wave', 'waveF'], [rackGrid, 'grid', 'gridF'], [rackHitch, 'hitch', 'hitchF'],
   [hydrantBoston, 'hydS', 'hydF'], [hydrantBostonRed, 'hydR', null],

@@ -16,6 +16,7 @@ import { Pool } from './pool.js';
 import { bannerMesh } from './banners.js';
 import * as D from './data.js';
 import { propGeometries } from './propgeo.js';
+import { SIGNALS } from '../signals-signs/data.js'; // signalised junction centres (read-only, no ordering dependency)
 
 export const name = 'lamps-furniture';
 export const disables = ['streetLamps', 'osmLamps', 'pathLamps', 'benches', 'bins', 'pathBins', 'racks', 'bluebikes', 'bollards',
@@ -53,17 +54,20 @@ export async function build(ctx, S) {
     acorn: [M.acornNear, M.acornFar, M.acornGlowNear, M.acornGlowFar],
     cobra: [M.cobraNear, M.cobraFar, M.cobraGlowNear, M.cobraGlowMid],
     led: [M.ledNear, M.ledFar, M.ledGlowNear, M.ledGlowMid],
+    lantern: [M.acornNear, M.acornFar, M.acornGlowNear, M.acornGlowFar],   // fallbacks only (GLB: lamp-post-lantern)
+    mast: [M.bollardFar, M.bollardFar, M.ledGlowNear, M.ledGlowMid],       // fallbacks only (GLB: lamp-mast-arm)
   })) {
     ['N', 'F'].forEach((s, i) => { G(furn, k + s, fns[i]); G(glow, k + 'G' + s, fns[i + 2]); });
   }
   G(furn, 'gooseBN', () => M.gooseNear(true)); // banner poles: with banner brackets
-  const LAMP_INFO = { goose: M.GOOSE, acorn: { arm: 0, lightY: M.ACORN.lightY }, cobra: M.COBRA, led: M.LED };
+  const LAMP_INFO = { goose: M.GOOSE, acorn: { arm: 0, lightY: M.ACORN.lightY }, cobra: M.COBRA, led: M.LED, lantern: { arm: 0, lightY: 4.05 } };
+  const MAST_Y = 6.6; // lamp-mast-arm origin = top of the signals-signs mast pole (mast top ~7.4 m, arm hidden inside)
   const R_LN = 90, R_LF = 700;
   const lampBands = (k) => [[k + 'N', R_LN], [k + 'F', R_LF]];
   const glowBands = (k) => [[k + 'GN', R_LN], [k + 'GF', R_LF]];
 
   const stats = { goose: 0, acorn: 0, cobra: 0, led: 0, banner: 0, hydrant: 0, meter: 0, kiosk: 0, belly: 0, bench: 0, rack: 0, hitch: 0,
-    bbStations: 0, bbDocks: 0, phone: 0, repair: 0, compost: 0, bollard: 0, news: 0, ubox: 0, skipped: 0 };
+    bbStations: 0, bbDocks: 0, mastLum: 0, glVerge: 0, dropAtSignal: 0, lantern: 0, leonBollard: 0, mfaBanner: 0, phone: 0, repair: 0, compost: 0, bollard: 0, news: 0, ubox: 0, skipped: 0 };
   const banners = [];
   const pathKinds = ['path', 'steps', 'sidewalk', 'crossing'];
   const onLawn = (x, z) => S.onPark(x, z);
@@ -97,18 +101,74 @@ export async function build(ctx, S) {
     stats[kind]++;
     if (opts.banner) {
       const h = Math.abs(Math.round(x * 7 + z * 3)) % 4;
-      banners.push({ x, y, z, ry, design: [[0, 2, 0, 1][h], [3, 3, 0, 3][h]] });
-      stats.banner++;
+      if (opts.banner === 'mfa') { banners.push({ x, y, z, ry, design: [[4, 6, 7, 5][h], [5, 7, 4, 6][h]] }); stats.mfaBanner++; }
+      else { banners.push({ x, y, z, ry, design: [[0, 2, 0, 1][h], [3, 3, 0, 3][h]] }); stats.banner++; }
     }
   }
+  // ---- corners: a street light within ~2 m of a signal pole is merged into it (luminaire on the mast arm).
+  // Signal poles are placed by signals-signs (earlier in SUBS) and only exposed as occupancy discs (mast r 1.0,
+  // ped post r 0.6), so the pole is recovered by probing the occupancy grid near signalised junctions (data.js).
+  const nearJunction = (x, z) => SIGNALS.some((j) => Math.hypot(j[0] - x, j[1] - z) < 45);
+  const mastUsed = [];
+  function probePole(x, z) {
+    let n = 0, sx = 0, sz = 0;
+    for (let dx = -3; dx <= 3; dx += 0.25) for (let dz = -3; dz <= 3; dz += 0.25) {
+      const qx = x + dx, qz = z + dz;
+      if (dx * dx + dz * dz > 9 || geo.free(qx, qz, 0) || S.inKeepOut(qx, qz) || S.lampGrid.near(qx, qz, 1.0)) continue;
+      n++; sx += qx; sz += qz;
+    }
+    if (!n) return null;
+    const cx = sx / n, cz = sz / n, area = n * 0.0625;
+    if (Math.hypot(cx - x, cz - z) > 2.4) return null;
+    return { x: cx, z: cz, mast: area > 2.0, area };
+  }
+  function addMastLum(p, ry) {
+    if (mastUsed.some(([x, z]) => Math.hypot(x - p.x, z - p.z) < 2)) return;
+    mastUsed.push([p.x, p.z]);
+    const y = SW_Y + MAST_Y;
+    furn.add(p.x, y, p.z, ry, [['mastN', R_LN], ['mastF', R_LF]]); glow.add(p.x, y, p.z, ry, [['mastGN', R_LN], ['mastGF', R_LF]]);
+    S.addLampHead(p.x + Math.sin(ry) * 2.35, y + 2.55, p.z + Math.cos(ry) * 2.35, 1);
+    S.lampGrid.add(p.x, p.z); stats.mastLum++;
+  }
+  // ---- Green Line reservation (Huntington median: MFA, west of Parker): Boston post-top lamps on the verge beside the
+  // tracks. greenline-track exposes ctx.greenline.verge (polylines [[x,z],...]) and platform outlines; until it does,
+  // fall back to pushing the survey point off the rails to 2.2 m along the railClear gradient.
+  const GL = ctx.greenline || null;
+  const vergeLines = Array.isArray(GL?.verge) ? GL.verge.filter((l) => Array.isArray(l) && l.length > 1) : [];
+  const platformPolys = Array.isArray(GL?.platforms) ? GL.platforms.map((p) => p?.p || p?.outline || p).filter((p) => Array.isArray(p) && p.length > 2) : [];
+  function snapVerge(x, z, maxD = 5) {
+    let best = null, bd = maxD;
+    for (const l of vergeLines) for (let i = 1; i < l.length; i++) {
+      const [ax, az] = l[i - 1], [bx, bz] = l[i], ex = bx - ax, ez = bz - az, L2 = ex * ex + ez * ez || 1;
+      const t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / L2)), qx = ax + ex * t, qz = az + ez * t, d = Math.hypot(qx - x, qz - z);
+      if (d < bd) { bd = d; best = [qx, qz]; }
+    }
+    return best;
+  }
+  function offRails(x, z, want = 2.2) {
+    for (let it = 0; it < 8; it++) {
+      const r0 = geo.railClear(x, z); if (r0 >= want) return [x, z];
+      const gx = geo.railClear(x + 0.3, z) - geo.railClear(x - 0.3, z), gz = geo.railClear(x, z + 0.3) - geo.railClear(x, z - 0.3), g = Math.hypot(gx, gz);
+      if (g < 1e-3) return null;
+      const step = Math.min(1.5, want - r0 + 0.05); x += gx / g * step; z += gz / g * step;
+    }
+    return geo.railClear(x, z) >= want - 0.1 ? [x, z] : null;
+  }
+  const onPlatform = (x, z) => platformPolys.some((p) => geo.pip(x, z, p));
   const tryLamp = (x, z, src) => {
     if (S.lampGrid.near(x, z, src === 'city' ? 7.5 : 15)) return false; // survey duplicates; Boston poles are >= ~15 m apart
     if (!S.keepByDist(x, z, 0.6)) return false;
     if (banned(x, z, 0.3)) return false;
-    const rl = geo.railClear(x, z);
+    let rl = geo.railClear(x, z);
     const rc = geo.roadClear(x, z);
     const median = rl < 8 && rc > -0.2;
-    if (rl < 1.9) return false;
+    if (median && src === 'city') { // reservation lamp: onto the verge (or off the rails), never on a platform
+      const v = vergeLines.length ? snapVerge(x, z) : null;
+      const q = v && geo.railClear(v[0], v[1]) >= 1.6 ? v : offRails(x, z);
+      if (!q || onPlatform(q[0], q[1]) || geo.roadClear(q[0], q[1]) < 0.3 || banned(q[0], q[1], 0.3)) return false;
+      [x, z] = q; rl = geo.railClear(x, z); stats.glVerge++;
+    }
+    if (rl < 1.6) return false;
     let nr = geo.nearestRoad(x, z, 30);
     if (nr && nr.r.t === 'service' && nr.r.name == null) { const n2 = geo.nearestRoad(x, z, 25, (r) => r.t !== 'service'); if (n2 && n2.excess < 6) nr = n2; }
     let px = x, pz = z, ry = 0;
@@ -122,13 +182,45 @@ export async function build(ctx, S) {
       }
       if (nr.excess > 12) ry = 0; else ry = Math.atan2(dx, dz);
     }
+    if (!median && nearJunction(px, pz)) {
+      const p = probePole(px, pz);
+      if (p) { stats.dropAtSignal++; if (p.mast) addMastLum(p, ry); return false; }
+    }
     if (!geo.free(px, pz, 0.35)) { stats.skipped++; return false; }
     const kind = nr && nr.excess < 15 ? lampKind(px, pz, nr.r, median) : ACORN;
     const y = median ? 0.2 : yAt(px, pz);
     const huntSide = nr?.r?.name === 'Huntington Avenue' && !median && kind === GOOSE;
-    addLamp(kind, px, y, pz, ry, { banner: huntSide && px > BANNER_X[0] && px < BANNER_X[1] });
+    const mfaSide = huntSide && px < -300 && px > -720 && ctx.footprints.nearestWall(px, pz, 45, (b) => /Museum of Fine Arts/i.test(b.name || ''));
+    addLamp(kind, px, y, pz, ry, { banner: mfaSide ? 'mfa' : huntSide && px > BANNER_X[0] && px < BANNER_X[1] });
     return true;
   };
+  // ---- Leon St (pano 1478939990838726 + 2023 ortho): black post-top lanterns at the west curb ~22 m apart and black
+  // steel bollards every ~2.6 m along the lawn edge of the west sidewalk.
+  {
+    let lastL = null, lastB = null;
+    const west = S.sideSamples.filter((c) => c.r.name === 'Leon Street' && c.nx > 0.5).sort((a, b) => a.z - b.z);
+    for (const c of west) {
+      const lx = c.ex - c.nx * 0.55, lz = c.ez - c.nz * 0.55;
+      if ((!lastL || Math.hypot(lastL[0] - lx, lastL[1] - lz) > 21) && !banned(lx, lz, 0.4) && geo.junctionDist(lx, lz).d > 2 && S.crossClear(lx, lz) > 1.2 && geo.free(lx, lz, 0.4)) {
+        const ry = Math.atan2(c.nx, c.nz);
+        furn.add(lx, SW_Y, lz, ry, lampBands('lantern')); glow.add(lx, SW_Y, lz, ry, glowBands('lantern'));
+        S.addLampHead(lx, SW_Y + 4.05, lz, 0); S.lampGrid.add(lx, lz); geo.occupy(lx, lz, 0.7); S.circ(lx, lz, 0.15, 5);
+        lastL = [lx, lz]; stats.lantern++;
+      }
+      // lawn edge = outer sidewalk edge where the far side is lawn
+      for (const t of [0, 1.3, 2.6]) {
+        const ex = c.ex + c.ux * t, ez = c.ez + c.uz * t;
+        let dl = 0; // first lawn point marching away from the curb
+        for (let d = 1.5; d < c.sw + 3; d += 0.25) if (onLawn(ex - c.nx * d, ez - c.nz * d)) { dl = d; break; }
+        if (!dl) continue;
+        const bx = ex - c.nx * (dl - 0.3), bz = ez - c.nz * (dl - 0.3);
+        if (lastB && Math.hypot(lastB[0] - bx, lastB[1] - bz) < 2.5) continue;
+        if (banned(bx, bz, 0.3) || S.crossClear(bx, bz) < 0.8 || !geo.free(bx, bz, 0.25)) continue;
+        furn.add(bx, SW_Y, bz, 0, [['bollard', 45], ['bollardF', 100]]); geo.occupy(bx, bz, 0.25); S.circ(bx, bz, 0.11, 1);
+        lastB = [bx, bz]; stats.leonBollard++;
+      }
+    }
+  }
   for (let i = 0; i < D.LIGHTS.length; i += 2) tryLamp(dm(D.LIGHTS[i]), dm(D.LIGHTS[i + 1]), 'city');
   // OSM-mapped lamps the city layer lacks (parks, private ways)
   for (const [x, z] of ctx.data.lamps) if (Math.hypot(x, z) < 1200 && !S.lampGrid.near(x, z, 8)) tryLamp(x, z, 'osm');
@@ -264,23 +356,35 @@ export async function build(ctx, S) {
   G(furn, 'bbB', () => M.bbDock(true)); G(furn, 'bbE', () => M.bbDock(false)); G(furn, 'bbBF', () => M.bbDockFar(true)); G(furn, 'bbEF', () => M.bbDockFar(false));
   G(furn, 'bbK', M.bbKiosk); G(furn, 'bbKF', M.bbKioskFar);
   // Mapillary-verified dock rows where the GBFS point sits on the carriageway: [x, z, forceSidewalk]
-  const BB_FIX = { 'Ruggles T Stop - Columbus Ave at Melnea Cass Blvd': [95.6, 391.6, true] }; // pano 1497062898994845
+  // Ruggles T: pano 1497062898994845 shows the 26-dock row on the NW sidewalk of the Columbus Ave branch (OSM w 7,
+  // centreline (93.0,405.2)->(107.7,388.5)), docks at the curb, bikes pointing away from the road. Forced: the dock wins.
+  const BB_FIX = { 'Ruggles T Stop - Columbus Ave at Melnea Cass Blvd': { a: [93.0, 405.2], b: [107.7, 388.5], off: 5.2, at: 11.0 } };
+  const bbLog = [];
   for (const [nm, xd, zd, cap, hasK] of D.BLUEBIKES) {
     const fix = BB_FIX[nm];
-    const x = fix ? fix[0] : dm(xd), z = fix ? fix[1] : dm(zd);
-    if (Math.hypot(x, z) > 1200) continue;
+    const x = dm(xd), z = dm(zd);
+    if (Math.hypot(x, z) > 1200) { bbLog.push([nm, x, z, 'outside the 1.2 km streetscape radius']); continue; }
+    if (S.inKeepOut(x, z)) { bbLog.push([nm, x, z, 'GBFS point inside ctx.siteKeepOut']); continue; }
     // nearest curb sample => row along the curb
     let best = null, bd = 30;
     for (const c of S.sideSamples) { const d = Math.hypot(c.ex - x, c.ez - z); if (d < bd) { bd = d; best = c; } }
     let ux, uz, nx, nz, cx, cz, y;
-    const nrF = fix ? geo.nearestRoad(x, z, 25, (r) => r.t !== 'service') : null;
-    if (nrF && nrF.d > 0.1) { // Mapillary-pinned row: exactly at the fix point, parallel to the road
-      const s = nrF.s, L = Math.hypot(s.bx - s.ax, s.bz - s.az) || 1;
-      ux = (s.bx - s.ax) / L; uz = (s.bz - s.az) / L; nx = (nrF.px - x) / nrF.d; nz = (nrF.pz - z) / nrF.d;
-      cx = x; cz = z; y = SW_Y;
+    if (fix) { // Mapillary-pinned row along the given centreline, `off` m to the left (NW) of a->b
+      const L = Math.hypot(fix.b[0] - fix.a[0], fix.b[1] - fix.a[1]);
+      ux = (fix.b[0] - fix.a[0]) / L; uz = (fix.b[1] - fix.a[1]) / L; nx = -uz; nz = ux; // n: from the row toward the road
+      // step away from the road until every post clears the game carriageway by 0.6 m (the game road is wider here than OSM w 7)
+      const n0 = Math.max(6, Math.min(40, cap));
+      let off = fix.off;
+      for (; off < fix.off + 5; off += 0.25) {
+        let okR = true;
+        for (let k = 0; k < n0 && okR; k++) { const o = fix.at + (k - (n0 - 1) / 2) * M.BB_SPACING; if (geo.roadClear(fix.a[0] + ux * o - nx * off, fix.a[1] + uz * o - nz * off) < 0.6) okR = false; }
+        if (okR) break;
+      }
+      cx = fix.a[0] + ux * fix.at - nx * off; cz = fix.a[1] + uz * fix.at - nz * off; y = SW_Y;
+      bbLog.push([nm, +cx.toFixed(1), +cz.toFixed(1), 'pinned row centre, ' + off.toFixed(2) + ' m NW of the OSM centreline']);
     } else if (best) {
       ux = best.ux; uz = best.uz; nx = best.nx; nz = best.nz; // n = toward road
-      const inRoad = fix?.[2] ? false : best.sw < 3.2;
+      const inRoad = best.sw < 3.2;
       const off = inRoad ? -1.25 : 1.05;                       // + into the sidewalk, - into the parking lane
       const along = (x - best.ex) * ux + (z - best.ez) * uz;
       cx = best.ex + ux * along - nx * off; cz = best.ez + uz * along - nz * off; y = inRoad ? 0.02 : SW_Y;
@@ -290,12 +394,32 @@ export async function build(ctx, S) {
     const ryB = Math.atan2(-nx, -nz); // bikes (+z) point away from the road
     const n = Math.max(6, Math.min(40, cap)), len = n * M.BB_SPACING;
     let shift = 0, ok = false;
-    for (const s of [0, 3, -3, 6, -6, 9, -9]) {
+    const why = { building: 0, rail: 0, occupied: 0, keepout: 0, road: 0 };
+    for (const s of fix ? [0] : [0, 3, -3, 6, -6, 9, -9]) {
       const pts = [];
       for (let k = -1; k <= n; k += 3) pts.push([cx + ux * ((k - (n - 1) / 2) * M.BB_SPACING + s), cz + uz * ((k - (n - 1) / 2) * M.BB_SPACING + s)]);
-      if (pts.every(([px, pz]) => !banned(px, pz, 0.6) && geo.railClear(px, pz) > 2.5 && geo.free(px, pz, 0.5))) { shift = s; ok = true; break; }
+      let good = true;
+      for (const [px, pz] of pts) {
+        let bad = null;
+        if (S.inKeepOut(px, pz)) bad = 'keepout';
+        else if (geo.railClear(px, pz) <= 2.5) bad = 'rail';
+        else if (banned(px, pz, 0.6)) bad = 'building';
+        else if (y > 0.1 && geo.roadClear(px, pz) < 0.3) bad = 'road';
+        else if (!geo.free(px, pz, 0.5)) bad = 'occupied';
+        if (bad) { why[bad]++; good = false; if (fix) bbLog.push([nm, +px.toFixed(1), +pz.toFixed(1), 'FORCED over conflict: ' + bad]); }
+      }
+      if (fix) {
+        for (const [px, pz] of pts) { const fc = geo.footClear(px, pz, null, 6); const nf = geo.nearestFoot(px, pz, null, 6); if (fc < 0.3) bbLog.push([nm, +px.toFixed(1), +pz.toFixed(1), 'dock over path ' + (nf?.s.kind || '?') + ' ' + (nf?.s.r?.name || nf?.s.name || '') + ' (edge clearance ' + fc.toFixed(2) + ' m)']); }
+        if (!why.keepout && !why.rail) { ok = true; break; }
+      }
+      else if (good) { shift = s; ok = true; break; }
     }
-    if (!ok) { stats.skipped++; continue; }
+    if (!ok) {
+      stats.skipped++;
+      const top = Object.entries(why).sort((a, b) => b[1] - a[1]).filter((e) => e[1]);
+      bbLog.push([nm, +x.toFixed(1), +z.toFixed(1), 'no free row at shifts 0/±3/±6/±9 m: ' + top.map(([k, v]) => k + ' ' + v).join(', ')]);
+      continue;
+    }
     const filled = (k) => ((k * 7 + n) % 10) < 6;
     for (let k = 0; k < n; k++) {
       const o = (k - (n - 1) / 2) * M.BB_SPACING + shift, px = cx + ux * o, pz = cz + uz * o;
@@ -307,8 +431,14 @@ export async function build(ctx, S) {
     const ko = -(len / 2 + 0.6) + shift, kx = cx + ux * ko, kz = cz + uz * ko;
     if (hasK || cap >= 15) { furn.add(kx, y, kz, ryB, [['bbK', 60], ['bbKF', 200]]); geo.occupy(kx, kz, 0.6); S.circ(kx, kz, 0.3, 2.2); }
     S.boxC(cx + ux * shift + nx * -0.3, cz + uz * shift + nz * -0.3, len, 1.4, Math.atan2(-uz, ux), 1.1);
+    if (fix) { // footprint for roads-markings (green track trim): posts line .. bike tails, 0.4 m margin
+      const c = [];
+      for (const [o, d] of [[-len / 2 - 1.2, -0.4], [len / 2 + 0.4, -0.4], [len / 2 + 0.4, 2.2], [-len / 2 - 1.2, 2.2]]) c.push('(' + (cx + ux * o - nx * d).toFixed(1) + ',' + (cz + uz * o - nz * d).toFixed(1) + ')');
+      bbLog.push([nm, 'dock footprint polygon', c.join(' ')]);
+    }
     stats.bbStations++;
   }
+  if (bbLog.length) console.log('[lamps-furniture] bluebikes:\n' + bbLog.map((l) => '  ' + l.join(' | ')).join('\n'));
 
   // ================================================================== blue-light phones, repair stations, compost bins (NEU campus map)
   G(furn, 'phT', M.phoneTower); G(furn, 'phTF', M.phoneTowerFar); G(furn, 'phW', M.phoneWall);

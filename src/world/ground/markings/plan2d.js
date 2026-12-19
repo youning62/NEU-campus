@@ -89,11 +89,25 @@ function bikeChev(out, p, f) {
   for (const y of [1.6, 2.5]) { out.push(segQuad(W(-0.55, y), W(0, y + 0.55), 0.15)); out.push(segQuad(W(0, y + 0.55), W(0.55, y), 0.15)); }
 }
 
-/** straight arrow (travel direction), 4.5 m */
-function arrow(out, p, f) {
+/** lane-use arrow (travel direction f), ~4.5 m: kind S straight, L / R turn, B bike symbol + arrow ahead */
+function arrow(out, p, f, kind = 'S') {
   const W = L2W(p, f);
-  out.push(segQuad(W(0, -2.2), W(0, 1.0), 0.18));
-  out.push([W(-0.45, 1.0), W(0.45, 1.0), W(0, 2.3)]);
+  if (kind === 'B') {
+    bike(out, [p[0] - f[0] * 1.2, p[1] - f[1] * 1.2], f);
+    out.push(segQuad(W(0, 0.6), W(0, 1.9), 0.12));
+    out.push([W(-0.3, 1.9), W(0.3, 1.9), W(0, 2.7)]);
+    return;
+  }
+  if (kind === 'S') {
+    out.push(segQuad(W(0, -2.2), W(0, 1.0), 0.18));
+    out.push([W(-0.45, 1.0), W(0.45, 1.0), W(0, 2.3)]);
+    return;
+  }
+  const t = kind === 'R' ? 1 : -1; // local +x = right of travel
+  out.push(segQuad(W(0, -2.2), W(0, 0.3), 0.18));
+  out.push(segQuad(W(0, 0.3), W(t * 0.35, 0.95), 0.18));
+  out.push(segQuad(W(t * 0.35, 0.95), W(t * 0.75, 1.1), 0.18));
+  out.push([W(t * 0.7, 0.6), W(t * 0.7, 1.6), W(t * 1.5, 1.1)]);
 }
 
 // ---------------------------------------------------------------- Huntington Ave profile (BPDA 2023 ortho strips)
@@ -109,6 +123,37 @@ const HUNT_RED = [
 const CROSS_FIX = [
   { near: [13.4, -67.2], to: [20.4, -72] }, // Huntington outbound at Forsyth St / Opera Pl (red stamped crosswalk)
 ];
+// crossings the 2023 ortho shows painted but OSM lacks (line drawn curb to curb across the road centreline)
+const XWALK_ADD = [
+  [[120.3, 363.2], [136.5, 378.7]], // Columbus Ave NE leg at Melnea Cass / Ruggles St
+  [[116, 394], [133.5, 381.4]], // Melnea Cass Blvd SE leg
+  [[106.9, 383.9], [116.7, 393.3]], // Columbus Ave SW leg
+];
+// OSM crossings with no paint in the ortho / Mapillary: Museum Rd mouth at Huntington is a granite-sett apron
+// (Mapillary 1123071553670904, ortho z-mfa) - no ladder, no stop bar, flush so no ramps
+const XWALK_DROP = [[-464.7, 180.2]];
+// green bike conflict box across the Columbus NE leg at Melnea (ortho c-melnea2)
+const GREEN_ROAD = [[[125.8, 364.3], [128.3, 362.9], [131.1, 367.4], [128.6, 369.2]]];
+// Columbus Ave cycle-track paint zones on the NW sidewalk (bbox x0,z0,x1,z1): SW of Melnea, ISEC plaza front
+const GREEN_ZONES = [[40, 370, 122, 440], [178, 250, 250, 306]];
+// lane-use arrows / bike symbols measured on the BPDA 2023 ortho (z-g*, z-m3, z-f*, z-c1 crops): centre, rough
+// heading (snapped to the nearest carriageway), kind S/L/R/B
+const ARROWS = [
+  // Huntington outbound approaching Gainsborough St
+  { c: [229.2, -199.2], h: [-1, 1], k: 'S' }, { c: [233.6, -213.4], h: [-1, 1], k: 'S' },
+  // Huntington inbound approaching Gainsborough St: right-turn arrows in the curb lane, straight in lane 2
+  { c: [213.6, -167.8], h: [1, -1], k: 'R' }, { c: [205.6, -159], h: [1, -1], k: 'R' }, { c: [197.8, -159.6], h: [1, -1], k: 'S' },
+  // Massachusetts Ave approaches at the Huntington underpass (Huntington surface links carry no arrows)
+  { c: [354.4, -333.6], h: [-1, -1], k: 'S' }, { c: [352.4, -331.4], h: [-1, -1], k: 'S' },
+  { c: [332.4, -346], h: [1, 1], k: 'S' }, { c: [330.4, -343.8], h: [1, 1], k: 'S' },
+  // Huntington outbound approaching Forsyth St: right-turn arrows between the red bus-lane blocks
+  { c: [-99.95, -9.6], h: [-1, 1], k: 'R' }, { c: [-89.6, -15.9], h: [-1, 1], k: 'R' },
+  // Huntington inbound approaching Forsyth St: left-turn lane by the reservation, straight in the curb lane
+  { c: [-131.3, 36.6], h: [1, -1], k: 'L' }, { c: [-142, 42.2], h: [1, -1], k: 'L' },
+  { c: [-135.9, 44.4], h: [1, -1], k: 'S' }, { c: [-152.8, 47.9], h: [1, -1], k: 'S' },
+  // Columbus Ave SW-bound bike lane approaching Melnea: bike symbol + arrow
+  { c: [133.2, 360.2], h: [-1, 1], k: 'B' }, { c: [145.6, 350.8], h: [-1, 1], k: 'B' },
+];
 // paint is generated within FAR m of the campus focus (the map reaches ~1.4 km; beyond that it is sub-pixel anyway)
 const FOCUS = [0, 150], FAR = 950;
 const huntZone = (x) => (x < -330 ? 'mfa' : x > -75 && x < 57 ? 'station' : x > 225 ? 'east' : 'park');
@@ -116,7 +161,7 @@ const huntZone = (x) => (x < -330 ? 'mfa' : x > -75 && x < 57 ? 'station' : x > 
 export function planMarkings(data, plan, log = () => {}) {
   const T0 = Date.now();
   const roads = plan.roads;
-  const out = { white: [], yellow: [], red: [], redLane: [], green: [], pads: [] };
+  const out = { white: [], yellow: [], red: [], redLane: [], green: [], greenRoad: [], greenPath: [], pads: [] };
   const crossZones = [];
     const hits = [];
   const crossByRoad = new Map();
@@ -158,7 +203,7 @@ export function planMarkings(data, plan, log = () => {}) {
       segIdx.add({ minX: Math.min(a[0], b[0]), minZ: Math.min(a[1], b[1]), maxX: Math.max(a[0], b[0]), maxZ: Math.max(a[1], b[1]) }, { i, k });
     }
   });
-  for (const cr of plan.crossings || []) {
+  for (const cr of [...(plan.crossings || []), ...XWALK_ADD.map((p) => ({ p }))]) {
     for (let k = 1; k < cr.p.length; k++) {
       const a = cr.p[k - 1], b = cr.p[k];
       const cand = segIdx.query(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]));
@@ -168,6 +213,7 @@ export function planMarkings(data, plan, log = () => {}) {
         if (Math.hypot(a[0] - FOCUS[0], a[1] - FOCUS[1]) > FAR + 100) continue;
         const h = segInter(a, b, rd.pts[sk - 1], rd.pts[sk]);
         if (!h) continue;
+        if (XWALK_DROP.some((d) => dist2(d, h.p) < 4)) continue;
         const list = crossByRoad.get(i) || [];
         if (list.some((q) => dist2(q, h.p) < 5)) continue;
         list.push(h.p); crossByRoad.set(i, list);
@@ -357,13 +403,16 @@ export function planMarkings(data, plan, log = () => {}) {
       const cw = rd.cw;
       const forsyth = rd.name === 'Forsyth Street' && rd.pts.every((p) => p[1] > 15);
       if (forsyth) {
-        // rebuilt Forsyth St (Mapillary 1148047130948716): double yellow, white bike-lane lines 1.6 m off each curb
-        line(c0 - 0.15, 0.11, B.Y); line(c0 + 0.15, 0.11, B.Y);
-        line(rd.right - 1.6, 0.13, B.W); line(-rd.left + 1.6, 0.13, B.W);
-        for (const sd of [1, -1]) {
-          const pl = varOffsetLine(rd.pts, rd.pts.map(() => (sd > 0 ? rd.right - 0.8 : -rd.left + 0.8)));
-          for (let sAl = 15; sAl < len - 15; sAl += 45) { const fr = frameAt(pl, sAl); if (fr) bike(B.X, fr.p, [fr.u[0] * sd, fr.u[1] * sd]); }
-        }
+        // rebuilt Forsyth St, straightened 2023 ortho strip (strip-forsyth): bike-lane lines 1.95 m off the east curb
+        // and 2.1 m off the west curb, double yellow centred between them (0.9-1.0 m west of the OSM centreline).
+        // Bike symbols only in the west (southbound) lane, 0.9 m off the curb: ortho s~52 m from Huntington,
+        // Mapillary 1148047130948716 (symbol by the west curb)
+        const wl = -rd.left + 1.95, wr = rd.right - 2.1, cy = (wl + wr) / 2;
+        line(cy - 0.15, 0.11, B.Y); line(cy + 0.15, 0.11, B.Y);
+        line(wr, 0.13, B.W); line(wl, 0.13, B.W);
+        const pl = varOffsetLine(rd.pts, rd.pts.map(() => rd.right - 0.9));
+        const first = dist2(rd.pts[0], [-111.8, 23.3]) < 1 ? 52 : 32;
+        for (let sAl = first; sAl < len - 8; sAl += 45) { const fr = frameAt(pl, sAl); if (fr) arrow(B.X, fr.p, fr.u, 'B'); }
       } else if (!(residential && cw < 10.5)) {
         line(c0 - 0.15, 0.11, B.Y); line(c0 + 0.15, 0.11, B.Y);
         const park = cw >= 13 ? 2.4 : 0;
@@ -391,12 +440,23 @@ export function planMarkings(data, plan, log = () => {}) {
       }
     }
     // Columbus Ave by ISEC / EXP: green two-way cycle track on the NW sidewalk (2023 ortho)
-    if (rd.name === 'Columbus Avenue' && rd.pts.every((p) => p[0] > 40 && p[0] < 210 && p[1] > 300 && p[1] < 440)) {
+    if (rd.name === 'Columbus Avenue') {
       const a = rd.pts[0], b = rd.pts[n - 1];
       const rx = -(b[1] - a[1]), rz = b[0] - a[0];
       const side = rx * -1 + rz * -1 > 0 ? 1 : -1; // side whose normal points NW
-      const o0 = side > 0 ? rd.right + 0.7 : -rd.left - 0.7, o1 = side > 0 ? rd.right + 2.7 : -rd.left - 2.7;
-      out.green.push(...opEx('inter', [P(varRibbonSide(rd.pts, o0, o1))], swPaths(rd.bb)).ex);
+      const rect = ([x0, z0, x1, z1]) => P([[x0, z0], [x1, z0], [x1, z1], [x0, z1]]);
+      const touches = ([x0, z0, x1, z1]) => rd.pts.some((p) => p[0] > x0 && p[0] < x1 && p[1] > z0 && p[1] < z1);
+      if (touches(GREEN_ZONES[0])) { // SW of Melnea: green strip 0.7-2.7 m behind the NW curb, on the sidewalk
+        const o0 = side > 0 ? rd.right + 0.7 : -rd.left - 0.7, o1 = side > 0 ? rd.right + 2.7 : -rd.left - 2.7;
+        const strip = opEx('inter', [P(varRibbonSide(rd.pts, o0, o1))], [rect(GREEN_ZONES[0])]).ex.map((e) => P(e.outer));
+        if (strip.length) out.green.push(...opEx('inter', strip, swPaths(rd.bb)).ex);
+      }
+      if (touches(GREEN_ZONES[1]) && rd.t === 'primary') { // ISEC plaza: two-way track 13.6-16.0 m NW of the centreline
+        const strip = opEx('inter', [P(varRibbonSide(rd.pts, side * 13.6, side * 16.0))], [rect(GREEN_ZONES[1])]).ex.map((e) => P(e.outer));
+        const paths = [];
+        for (const ex of plan.path || []) if (ex.outer.some(([x, z]) => x > 170 && x < 260 && z > 240 && z < 315)) { paths.push(P(ex.outer)); for (const h of ex.holes) paths.push(orient(toPath(h), false)); }
+        if (strip.length && paths.length) out.greenPath.push(...opEx('inter', strip, paths).ex);
+      }
     }
   }
   function varRibbonSide(pts, o0, o1) {
@@ -431,9 +491,34 @@ export function planMarkings(data, plan, log = () => {}) {
     }
   }
 
+  // lane-use arrows: snap to the nearest carriageway containing the point, heading along it (sign from h)
+  for (const a of ARROWS) {
+    let best = null;
+    roads.forEach((r, ri) => {
+      if (r.t === 'service' || !r.bb || a.c[0] < r.bb.minX - 20 || a.c[0] > r.bb.maxX + 20 || a.c[1] < r.bb.minZ - 20 || a.c[1] > r.bb.maxZ + 20) return;
+      for (let k = 1; k < r.pts.length; k++) {
+        const p0 = r.pts[k - 1], p1 = r.pts[k], L = dist2(p0, p1); if (L < 1e-6) continue;
+        const ux = (p1[0] - p0[0]) / L, uz = (p1[1] - p0[1]) / L;
+        const t = Math.max(0, Math.min(L, (a.c[0] - p0[0]) * ux + (a.c[1] - p0[1]) * uz));
+        const side = (a.c[0] - p0[0]) * -uz + (a.c[1] - p0[1]) * ux; // right positive
+        const d = dist2(a.c, [p0[0] + ux * t, p0[1] + uz * t]);
+        const inside = side > -r.leftAt[k] - 0.5 && side < r.rightAt[k] + 0.5;
+        if (inside && (!best || d < best.d)) best = { d, ri, u: [ux, uz] };
+      }
+    });
+    if (!best) { log(`arrow ${a.c} has no road`); continue; }
+    const sg = best.u[0] * a.h[0] + best.u[1] * a.h[1] >= 0 ? 1 : -1;
+    arrow(bucket(best.ri).X, a.c, [best.u[0] * sg, best.u[1] * sg], a.k);
+  }
+  out.greenRoad.push(...opEx('union', GREEN_ROAD.map(P), []).ex);
+
   // "DON'T BLOCK THE BOX" X boxes on Huntington in front of Engine 37 (2023 ortho), white, clipped to the asphalt
   for (const box of [[[-587.2, 274], [-571.2, 265.2], [-568, 271.2], [-584, 279.6]], [[-595.2, 257.6], [-580, 250], [-576.8, 253.2], [-593.6, 262.4]]]) {
-    const rd = roads.find((r) => r.name === 'Huntington Avenue' && r.pts.some((p) => dist2(p, box[0]) < 25));
+    const c = [(box[0][0] + box[2][0]) / 2, (box[0][1] + box[2][1]) / 2];
+    const segD = (r) => Math.min(...r.pts.slice(1).map((b, k) => { const a = r.pts[k], L2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || 1;
+      const t = Math.max(0, Math.min(1, ((c[0] - a[0]) * (b[0] - a[0]) + (c[1] - a[1]) * (b[1] - a[1])) / L2));
+      return dist2(c, [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }));
+    const rd = roads.filter((r) => r.name === 'Huntington Avenue').sort((a, b) => segD(a) - segD(b))[0];
     if (!rd) continue;
     const Bk = bucket(roads.indexOf(rd));
     for (let k = 0; k < 4; k++) Bk.C.push(segQuad(box[k], box[(k + 1) % 4], 0.2));
@@ -483,7 +568,7 @@ export function planMarkings(data, plan, log = () => {}) {
     }
     return o.length >= 3 ? o : r;
   };
-  for (const k of ['white', 'yellow', 'red', 'redLane', 'green']) out[k] = out[k].map((e) => ({ outer: clean(e.outer), holes: e.holes.map(clean) }));
+  for (const k of ['white', 'yellow', 'red', 'redLane', 'green', 'greenRoad', 'greenPath']) out[k] = out[k].map((e) => ({ outer: clean(e.outer), holes: e.holes.map(clean) }));
   out.stats = { crossings: hits.length, pads: out.pads.length };
   return out;
 }

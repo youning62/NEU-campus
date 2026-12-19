@@ -1,0 +1,120 @@
+{
+ "wall": {
+  "color": "#a8624c",
+  "material": "brick"
+ },
+ "trim": {
+  "color": "#ebeae4"
+ },
+ "base": {
+  "h": 0.5,
+  "color": "#cfc4ad"
+ },
+ "floor_heights": [
+  3.7,
+  3.2,
+  3.2
+ ],
+ "floors": 3,
+ "window": {
+  "w": 0.9,
+  "sill": 0.7,
+  "head": 2.4,
+  "type": "punched",
+  "recess": 0.14,
+  "frame": "#ebeae4",
+  "glass": "#2e3943",
+  "mullions": {
+   "v": 0,
+   "h": 1
+  }
+ },
+ "bays_glazed": [
+  [
+   2.6,
+   6.1
+  ],
+  [
+   7.1,
+   10.3
+  ],
+  [
+   14.3,
+   17.5
+  ],
+  [
+   18.6,
+   22.1
+  ],
+  [
+   26.3,
+   30.0
+  ]
+ ],
+ "bay_projection": 0.5,
+ "panel_windows_x": [
+  1.5,
+  10.95,
+  12.8,
+  22.85,
+  24.75,
+  31.0,
+  32.6
+ ],
+ "bands": [
+  {
+   "y": 3.3,
+   "h": 0.15,
+   "depth": 0.04,
+   "color": "#cfc4ad"
+  }
+ ],
+ "cornice": {
+  "y": 9.95,
+  "h": 0.45,
+  "depth": 0.28,
+  "color": "#ebeae4"
+ },
+ "mansard": {
+  "y0": 10.4,
+  "y1": 13.3,
+  "inset": 1.43,
+  "color": "#5d6267",
+  "dormers": "gabled; wide over each bay, 1 m singles over brick panels"
+ },
+ "entrances": [
+  {
+   "x": 12.3,
+   "w": 1.7,
+   "h": 2.65,
+   "y0": 0.6,
+   "type": "double",
+   "recess": 0.55,
+   "steps": 3
+  },
+  {
+   "x": 24.15,
+   "w": 1.7,
+   "h": 2.65,
+   "y0": 0.6,
+   "type": "double",
+   "recess": 0.55,
+   "steps": 3
+  },
+  {
+   "x": 31.7,
+   "w": 1.7,
+   "h": 2.65,
+   "y0": 0.6,
+   "type": "double",
+   "recess": 0.55,
+   "steps": 3
+  }
+ ],
+ "length": 33.42,
+ "refs": [
+  "mapillary:1961830058123473",
+  "mapillary:1173020458627654",
+  "mapillary:1847596898751127"
+ ]
+}

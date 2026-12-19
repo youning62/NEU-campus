@@ -1,0 +1,105 @@
+{
+ "wall": {
+  "color": "#b4684b",
+  "material": "brick",
+  "brick": {
+   "bond": "running"
+  }
+ },
+ "trim": {
+  "color": "#e0d8c0"
+ },
+ "ground_h": 4.4,
+ "floor_h": 3.05,
+ "floors": 4,
+ "window": {
+  "w": 0.95,
+  "sill": 0.75,
+  "head": 2.5,
+  "type": "punched",
+  "recess": 0.14,
+  "frame": "#e6e5de",
+  "glass": "#2c343c",
+  "mullions": {
+   "v": 0,
+   "h": 1
+  },
+  "sill_depth": 0.07,
+  "lintel": true
+ },
+ "bands": [
+  {
+   "y": 4.42,
+   "h": 0.14,
+   "depth": 0.06,
+   "color": "#e0d8c0"
+  }
+ ],
+ "cornice": {
+  "h": 0.95,
+  "depth": 0.47,
+  "color": "#4c3627",
+  "y": 13.55,
+  "brackets": "modillions 0.55 m + scroll brackets at party lines"
+ },
+ "quoins": {
+  "color": "#e0d8c0",
+  "long": 0.56,
+  "short": 0.34,
+  "course": 0.38
+ },
+ "length": 18.5,
+ "a": [
+  432.4,
+  256.5
+ ],
+ "b": [
+  433.2,
+  238.0
+ ],
+ "az": 53.1,
+ "bays": {
+  "count": 7,
+  "x_from_front_corner": [
+   1.7,
+   5.1,
+   7.5,
+   9.9,
+   12.3,
+   14.7,
+   17.1
+  ]
+ },
+ "ground": {
+  "liquor_wrap": [
+   0,
+   3.9
+  ],
+  "red_paint": {
+   "x": [
+    4.0,
+    13.6
+   ],
+   "y1": 3.9
+  },
+  "green_panels": [
+   [
+    13.6,
+    15.2
+   ],
+   [
+    16.6,
+    18.2
+   ]
+  ],
+  "service_door_x": 15.9
+ },
+ "signs": [
+  {
+   "text": "LIQUORS / CONVENIENCE",
+   "x": 1.95,
+   "y": 3.81,
+   "h": 0.6
+  }
+ ]
+}

@@ -15,8 +15,14 @@ export const RUNS = [
   { id: 'hunt-forsyth-mural-h', type: 'mural', h: 2.45, along: { road: 'Huntington Avenue', a: [-126, 9], b: [-157, 24], side: 'N' }, src: 'mapillary:1162201366499222' },
   { id: 'hunt-forsyth-screen', type: 'screen', h: 2.2, col: '#202322', along: { road: 'Forsyth Street', a: [-136, -47], b: [-142, -62], side: 'W' }, src: 'mapillary:964405886524202' },
   // ---- Saint Stephen St: low black iron front-yard fences (~0.95 m) with openings at the stoops
-  { id: 'ststephen-n', type: 'iron', h: 0.95, gaps: 'stoops', along: { road: 'Saint Stephen Street', a: [-4, -153], b: [236, -342], side: 'N' }, src: 'mapillary:1765509124536320,1829640494908544,2997993517827880,1131334793013930' },
-  { id: 'ststephen-s', type: 'iron', h: 0.95, gaps: 'stoops', along: { road: 'Saint Stephen Street', a: [96, -222], b: [222, -322], side: 'S' }, src: 'mapillary:1131334793013930,1923704122338712' },
+  // north side: yard line 1.9 m in front of the facades (ortho: planted yards + hedges behind the fence, 1.5-2.5 m);
+  // openings + black stoop handrails only at stoops/walks seen in the panos (stoops.py ray-casts; else closed).
+  // The Fenway Center frontage (x 86-142) is excluded: that fence belongs to the fenway-center module.
+  { id: 'ststephen-n', type: 'iron', h: 0.95, gapsAt: [[-16, -155], [17, -173], [25, -177.5], [46, -187], [78, -205], [162, -275], [180.5, -295.5], [185, -300.5]], gapW: 1.7, stoopRails: true,
+    excl: [[[84, -268], [144, -268], [144, -212], [84, -212]]],
+    along: { road: 'Saint Stephen Street', a: [-4, -153], b: [236, -342], side: 'N', yard: 1.9 }, src: 'mapillary:1765509124536320,29708205758816669,1829640494908544,29979935178278803,1698354301887811,1831306168207904,1131334793013930,1923704122338712' },
+  // south side (x 96-222): yard fences seen at 1131334793013930 / 1923704122338712; no stoop verified -> closed run
+  { id: 'ststephen-s', type: 'iron', h: 0.95, along: { road: 'Saint Stephen Street', a: [96, -222], b: [222, -322], side: 'S', yard: 1.7 }, src: 'mapillary:1131334793013930,1923704122338712' },
   // parking-lot fences at St Stephen / Gainsborough end (OSM, confirmed 1153156297574006): black picket ~1.5 m
   { id: 'osm-lot-a', type: 'picket', h: 1.5, osm: [233, -350], t: 'fence', src: 'osm+mapillary:1153156297574006' },
   { id: 'osm-lot-b', type: 'picket', h: 1.5, osm: [236, -389], t: 'fence', src: 'osm' },

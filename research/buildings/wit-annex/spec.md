@@ -47,6 +47,44 @@ OSM w29650905 Annex Central  osm h=12.0 est=1
 
 Mapillary images: CC-BY-SA 4.0, Mapillary contributors (ids in file names; see research/ATTRIBUTION.md).
 
-## Notes (hand-written)
+## Notes (hand-written, 2026-12-19, Blender build)
 
-_TODO: architect/year/floors/materials, per-facade bay rhythm, windows, bands, entrances, signage, roof equipment, landscape._
+**Model:** `assets/blender/fenway/wit-annex.blend` (generator `.agent/wit-annex/build_blend.py`, headless) ->
+`assets/glb/fenway/wit-annex.glb`. JS `src/world/b/fenway/wit-annex.js` = replaces, colliders, terrace walkable, label.
+
+**Local frame.** Every OSM edge of the complex is parallel to one of two axes. u runs along the N wing (game direction
+(0.880, 0.475), 28.36 deg), and v is perpendicular to it (game (-0.475, 0.880)). The origin is the N wing NW corner, game (-400.8, 431.7).
+Block layout in (u, v) metres comes from OSM. Heights are BPDA BOS-LNZEN-772XJ-D70M5, rasterised at 1 m (`.agent/wit-annex/bpda_uv.png`):
+
+| block | u | v | parapet m | storeys / notes |
+|---|---|---|---|---|
+| Annex North (long wing) | 0-80 | 0-17.6 | 13.45 | 3, windows in groups of 3, stone bands at 3.5 and 12.3 m |
+| stair/elevator tower | 55-60.6 | 17.6-22.7 | 20.7 | small stair windows |
+| N-W connector | 14-19.7 | 17.6-22.7 | 13.5 | |
+| arched entrance porch (Parker St) | 7-14 | 17.6-22.7 | 5.9 | stone Tudor arch, lettered panel (illegible -> blank) |
+| west wing (Parker St, main entrance) | 6.15-26.9 | 22.7-69.4 | 15.4 | concrete raised basement 0-1.9, water table, 3 storeys (sills 2.6/6.8/11.0), cornice 14.0 |
+| middle block (w29650915, 55/75 Annunciation Rd) | 26.9-44.4 | 36.6-54.7 | 11.3 | 3 |
+| east wing | 44.4-60.6 | 30.4-61.2 | 5.5 | 1 |
+| link west wing -> corner block | 6.3-19.8 | 69.4-72.1 | 12.9 | |
+| courtyard corridors (w29741647 area) | 19.8-44.4 / 44.4-51.8 | 69.4-72.1 / 61.2-72.1 | 3.4 / 4.4 | |
+| red corner block (Parker / Annunciation) | 0.5-20 | 72.1-91.5 | 12.9 | 3 (sills 0.9/4.85/8.8), 3 groups x 3 windows per 19.4 m face |
+| buff painted block (Annunciation Rd) | 20-62.7 | 72.1-91.5 | 8.6 | mostly blank, infilled upper openings, brick coping |
+| Annex South (w29628092) | 70.7-99.2 | 54-91.3 | 11.9 / 14.5 / 8.8 | west strip, main block, front strip with rounded SE corner, NE notch |
+
+**West wing, Parker St face (46.7 m, f7):** a corner pier, then 2 groups of 4 windows (1.35 m wide, 0.55 m mullion piers) between projecting 1.8 m pilasters.
+In the centre is a 7.7 m entrance bay with a Gothic limestone frontispiece, 4.4 m wide, rising to 10.4 m, with buttresses and pinnacles. It has a pointed-arch door,
+a dark sign plaque above the door, a mullioned window above that, and a flagpole. Then 2 more groups of 4 and a corner pier. In front is the entrance terrace (+1.3 m) with 8 steps, brick parapets with stone coping,
+and a railing. The basement has small windows, with a garage door at the north end. The bay rhythm comes from Mapillary 806094155642069 (ray-cast onto the OSM edge).
+
+**Colours (rendered match):** red-brown brick base (130, 70, 56) with mortar (160, 150, 140), 1 tile = 4.064 m = 20 x 60 modular bricks.
+Limestone trim #b9b0a0. Concrete base #7a7771. Buff paint (200, 184, 156). Window frames are dark bronze #2f2b27. Glass is an atlas of double-hung sashes
+with blinds (many windows in the photos show white blinds). Roofs are membrane #9c9b97, and the low roofs are #5e5d5a.
+
+**References used:** Mapillary (CC-BY-SA 4.0) images 806094155642069, 914925644918164, 1140750278677171, 1667229281760748, 1690946259288757,
+1828286665169806, 4546091798939521, 2298578790874962, 1140937322013204, 1461277242763897 and 2025965861419157 (Annunciation Rd, looking east).
+`mapillary_south.json` lists the far views fetched for w29628092. No near street-level image exists for Annex South or the parking-lot faces.
+Also used: BPDA 3D models (PDDL) and the BPDA 2023 orthophoto. The Esri aerial was used as a reference only and is not committed or embedded.
+
+**Unverified / simplified:** the Annex South facades and the east and parking-lot faces have no near imagery. They use the same
+window language and BPDA heights, and their entrance door positions are assumed. The plaque and porch lettering could not be read, so no text is modelled.
+The SW block east part is 8.6 m in BPDA, and the photo (Mapillary 2025965861419157) confirms it is a low buff block, not a continuation of the red block.

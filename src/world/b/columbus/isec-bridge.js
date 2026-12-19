@@ -46,7 +46,7 @@ const Y_NORTH = 3.6;        // north landing deck (bike parking clearance ~2.6 m
 const Y_CUT = 2.85;         // deck at the south corridor wall (wall colliders reach y = 3)
 const Y_END = 0.15;         // ISEC west entrance (ISEC ground floor y = 0)
 const GIRDER = 0.95;        // girder depth below deck top
-const CUT_N = 289, CUT_S = 361.5;   // game corridor cut walls ~ lines x + z = const (greenline/corridor.js)
+const CUT_N = 318, CUT_S = 361.5;   // game corridor cut walls ~ lines x + z = const (greenline/corridor.js; north wall moved 289 -> ~316-320)
 const NEC_N = 336;                  // north edge of the electrified NEC tracks (x + z): fins + polycarbonate from here
 const RAMP_W = 3.0;
 const PLAZA = [130.8, 255.3], Y_PLAZA = 1.0;   // raised node where loop ramp, apron stair and the Columbus Ave ramp meet
@@ -429,8 +429,8 @@ export async function build(ctx) {
     K.add('corten', panel(q.x, h - 0.35, q.z, 1.1, 0.35, W - 0.4, ang));
     ctx.colliders.addBox(q.x, q.z, 0.8, wide, -ang, 0, h);
   };
-  // north part (outside the cut: deck edges with x + z < CUT_N)
-  for (const s of [4.5, sA + 3.0]) { const q = Q[Math.round(s / (S / (N - 1)))]; const l = off(q, -HW), r = off(q, HW); if (Math.max(l[0] + l[1], r[0] + r[1]) < CUT_N - 1) pierAt(s); }
+  // north part (outside the cut: deck edges with x + z < CUT_N), ~12 m bays up to the north trench wall
+  for (const s of [4.5, sA + 3.0, sA + 15.0, sA + 27.0]) { const q = Q[Math.round(s / (S / (N - 1)))]; const l = off(q, -HW), r = off(q, HW); if (Math.max(l[0] + l[1], r[0] + r[1]) < CUT_N - 1) pierAt(s); }
   for (let s = sCut + 3.0; s < S; s += 11) pierAt(s, 3.0);
 
   // ---- north grand stair to the Snell Library courtyard: two granite flights of 11 risers with a granite landing,

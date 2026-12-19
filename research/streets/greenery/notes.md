@@ -68,7 +68,8 @@
   agents' changes.
 - Final (Blender GLB species, same-day pair): baseline with the greenery module stubbed and legacy trees on, 234 calls /
   1,259,160 tris; greenery 229 calls / 1,063,019 tris (−5 calls, −196k tris). The first JS-geometry version measured 84
-  calls and 701k tris against an 89 / 859k baseline the same day. With allb at the top-down poses: ≈122–126 calls, 700–737k tris.
+  calls and 701k tris against an 89 / 859k baseline the same day. Clean rebuild after the UV fix (2026-12-19, same pose and module set): 258 calls / 1,075,151 tris for the whole
+  frame, which other agents have grown since. With allb at the top-down poses: ≈122–126 calls, 700–737k tris.
 
 ## Open issues
 - Non-inventoried private and institutional trees are missing where OSM has none: the Columbus Ave spruces opposite
@@ -84,3 +85,9 @@ compare-{columbus_1503467935026186,gains_1607109350718071,fenway_503223060820901
 
 ## Seen in logs, not greenery
 `[streetscape/bus-stops] TypeError: placed is not a function`.
+
+## Fixes 2026-12-19
+- Crown stripes ("watermelon" bands): `spherical_uv` subtracted the world centre from object-local vertex coords, so each
+  crown sampled a thin sliver of the atlas. Now centred at the origin; GLBs re-exported.
+- RGBA COLOR_0 is converted to RGB at load (index.js), and the tint patch also handles USE_COLOR_ALPHA. A clean build
+  shows 0 "dimension mismatch" errors.

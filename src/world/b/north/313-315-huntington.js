@@ -26,6 +26,7 @@ const A = [119.9, -131.3], BE = [138.9, -141.7];          // front line: 319 par
 const C1 = 8.14, C2 = 12.26;                               // light court mouth u range = OSM vertices (127.1,-135.1)/(130.6,-137.3) snapped to the front line
 const CB1 = [118.5, -151.4], CB2 = [122.2, -153.4];      // OSM court back corners
 const EXT = 2.0, SHOP = 4.85;                              // shop extension depth / top
+const EXT_GLB = 1.4;                                       // shop strip depth as modelled in the .blend/GLB (north lead 2026-12-19: ortho/photos 1.2–1.4 m); EXT = ?noglb fallback
 const SILLS = [5.5, 8.6, 11.7, 14.75], WW = 0.85, WH = 1.65;   // = 311 (twin half in 309-311): heads 16.4
 const COR = 16.6, PAR = 17.3, TOP = 18.0, COP = 18.2, DECK = 17.95;
 // u0,u1,sagitta,facets,window facets. 315: one broad swell bow. 313: WEST bow of the 313/311 twin (its east bow is in
@@ -171,7 +172,7 @@ export async function build(ctx) {
       const [x, z] = F.xz(u, w);
       roofBox(B, x, z, SHOP - 0.1, 0.9, 0.7, 0.75, { rot, color: '#b9b7b0' });
     }
-    collide(ctx, ext, SHOP);
+    collide(ctx, [F.xz(0, 0), F.xz(L, 0), F.xz(L, EXT_GLB), F.xz(0, EXT_GLB)], SHOP);   // collider = GLB strip front (1.4 m)
   }
 
   // ------------------------------------------------------------------ court, party walls, rear

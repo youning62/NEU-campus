@@ -46,8 +46,8 @@ const WING = [
 
 export async function build(ctx) {
   ctx.colliders.addPolygon(SLAB, 0, 26.5);
-  // freestanding entrance sign in front of the Tremont entrance (2 posts, panel 2.5 m wide)
-  ctx.colliders.addBox(292.1, 401.2, 2.5, 0.3, (35.8 * Math.PI) / 180, 0, 3.0);
+  // freestanding entrance sign in front of the Tremont entrance (2 posts, panel 3 m wide)
+  ctx.colliders.addBox(291.9, 401.4, 3.5, 0.3, (35.8 * Math.PI) / 180, 0, 3.0);
   for (const [poly, h] of WING) ctx.colliders.addPolygon(poly, 0, h);
 
   label(ctx, {

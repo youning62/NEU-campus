@@ -52,3 +52,19 @@ All GLBs 4–13 KB.
 - The city layer has no fixture type; a few Huntington points still produce pole pairs at corners.
 - Big Belly layer is old (2014); unverified units may have moved.
 - Benches are rule-based along campus walks (no dataset).
+
+## Perf delta (same build, Huntington station pose 30,1.7,-72,128,-4; baseline = same game.js with this module neutralised and legacy on)
+- Calls 241 → 228 (−13), triangles 1.163 M → 1.050 M (−113 k). (The 110 / 1.17 M baseline from 2026-12-17 is no longer
+  comparable: other sub-modules changed the frame since.) This module: 3 draw calls + 1 shadow pass.
+- Earlier, pre-Blender: 73 → 61 calls, 915 k → 770 k tris at the same pose.
+
+## Keep-out check (allb build)
+- `keepout-krentzman-top.png` (72,90,-35) and `keepout-centennial-top.png` (-95,120,300): no lamps/benches/bins/racks
+  inside the site polygons.
+
+## Open (2026-12-19)
+- Ruggles T Bluebikes (B32002): pinned row at (95.6, 391.6) from pano 1497062898994845 is not visible in the allb
+  compare (the 2026-12-19 ground has a green bike track on that sidewalk; the row is probably refused by the free/keep-out
+  test). Needs a re-pin against the current sidewalk.
+- Leon St: the path-entry black bollards seen in the reference are not reproduced exactly.
+- greenery's treegeo.js shader fails to compile (`vColor = vec3(1.0)` vs vec4); not this module, but it shows in logs.

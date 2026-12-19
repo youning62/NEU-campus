@@ -287,7 +287,19 @@ export function makeTextures() {
     g.fillStyle = 'rgba(120,105,90,0.35)'; for (let i = 0; i < 40; i++) g.fillRect(r() * tw, y0 + r() * (y1 - y0), 1 + r() * 3, 1);
     g.fillStyle = '#2a2622'; for (const v of [0.94, 2.38]) g.fillRect(0, (v / 3.32) * h - 3, tw, 6);   // tie plates under the rails
   }, { repeat: [1 / 0.68, 1 / 3.32] });
-  return { ballast, grass, concrete, pavers, tactile, tunnel, brick, trackbed };
+  // weedy verge (pano 1619607619391454): patchy dry/green grass, bare dirt, leaf litter; 3 m per tile
+  const verge = canvasTexture(512, 512, (g, w, h) => {
+    const r = R(23);
+    noiseFill(g, w, h, '#6f6a4c', ['#7b7550', '#5d6236', '#8a7c58', '#6a5a40', '#4f5a2c', '#97875e'], 2200, 9, r);
+    for (let i = 0; i < 70; i++) { g.fillStyle = r() < 0.5 ? 'rgba(92,74,52,0.55)' : 'rgba(120,104,74,0.45)'; g.beginPath(); g.ellipse(r() * w, r() * h, 12 + r() * 40, 8 + r() * 26, r() * 3, 0, 7); g.fill(); }
+    for (let i = 0; i < 2600; i++) {   // grass blades / weeds
+      const x = r() * w, y = r() * h, l = 3 + r() * 9;
+      g.strokeStyle = ['#56602c', '#7d8044', '#9a8f5a', '#46522a', '#b0a070'][(r() * 5) | 0]; g.lineWidth = 1 + r();
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 4, y - l); g.stroke();
+    }
+    for (let i = 0; i < 160; i++) { g.fillStyle = ['#8c5a2b', '#a8742e', '#6e4a2a'][(r() * 3) | 0]; g.fillRect(r() * w, r() * h, 3 + r() * 3, 2 + r() * 2); }
+  }, { repeat: [1, 1] });
+  return { ballast, grass, concrete, pavers, tactile, tunnel, brick, trackbed, verge };
 }
 
 /** MBTA "T" roundel: white disc, black ring, black T. */

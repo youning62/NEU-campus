@@ -1,0 +1,239 @@
+{
+ "wall": {
+  "color": "#b4684b",
+  "material": "brick",
+  "brick": {
+   "bond": "running"
+  }
+ },
+ "trim": {
+  "color": "#e0d8c0"
+ },
+ "ground_h": 4.4,
+ "floor_h": 3.05,
+ "floors": 4,
+ "window": {
+  "w": 0.95,
+  "sill": 0.75,
+  "head": 2.5,
+  "type": "punched",
+  "recess": 0.14,
+  "frame": "#e6e5de",
+  "glass": "#2c343c",
+  "mullions": {
+   "v": 0,
+   "h": 1
+  },
+  "sill_depth": 0.07,
+  "lintel": true
+ },
+ "bands": [
+  {
+   "y": 4.42,
+   "h": 0.14,
+   "depth": 0.06,
+   "color": "#e0d8c0"
+  }
+ ],
+ "cornice": {
+  "h": 0.95,
+  "depth": 0.47,
+  "color": "#4c3627",
+  "y": 13.55,
+  "brackets": "modillions 0.55 m + scroll brackets at party lines"
+ },
+ "quoins": {
+  "color": "#e0d8c0",
+  "long": 0.56,
+  "short": 0.34,
+  "course": 0.38
+ },
+ "length": 43.62,
+ "a": [
+  398.7,
+  284.2
+ ],
+ "b": [
+  432.4,
+  256.5
+ ],
+ "az": 140.5,
+ "bays": {
+  "per_building": 4,
+  "sections_x": [
+   0,
+   8.17,
+   14.78,
+   21.38,
+   28.21,
+   35.6,
+   43.62
+  ],
+  "note": "4 windows evenly per party section, 24 total"
+ },
+ "storefront": {
+  "fascia": {
+   "y0": 3.3,
+   "y1": 4.3,
+   "color": "#2f4a40",
+   "depth": 0.24
+  },
+  "pilasters_x": [
+   [
+    0,
+    0.45
+   ],
+   [
+    7.55,
+    8.25
+   ],
+   [
+    10.85,
+    11.3
+   ],
+   [
+    14.45,
+    15.3
+   ],
+   [
+    20.95,
+    21.75
+   ],
+   [
+    28.0,
+    28.55
+   ],
+   [
+    32.7,
+    33.25
+   ],
+   [
+    34.55,
+    35.25
+   ],
+   [
+    36.45,
+    37.0
+   ],
+   [
+    43.05,
+    43.62
+   ]
+  ],
+  "glazing_plane": -0.12,
+  "bulkhead_h": 0.55,
+  "transom_y": 2.6,
+  "frame": "#e6e5de"
+ },
+ "entrances": [
+  {
+   "x": 1.0,
+   "w": 1.0,
+   "type": "door",
+   "shop": "Subway"
+  },
+  {
+   "x": 8.85,
+   "w": 1.1,
+   "type": "door",
+   "note": "residential"
+  },
+  {
+   "x": 10.3,
+   "w": 1.1,
+   "type": "door",
+   "note": "residential"
+  },
+  {
+   "x": 13.9,
+   "w": 1.1,
+   "type": "door"
+  },
+  {
+   "x": 18.5,
+   "w": 1.1,
+   "type": "door",
+   "note": "977 vacant"
+  },
+  {
+   "x": 25.3,
+   "w": 1.1,
+   "type": "door",
+   "note": "975"
+  },
+  {
+   "x": 32.2,
+   "w": 1.05,
+   "type": "door",
+   "note": "973 shop"
+  },
+  {
+   "x": 33.9,
+   "w": 1.3,
+   "type": "door",
+   "note": "residential"
+  },
+  {
+   "x": 35.85,
+   "w": 1.2,
+   "type": "door",
+   "note": "residential"
+  },
+  {
+   "x": 42.5,
+   "w": 1.15,
+   "type": "door",
+   "shop": "liquor store (corner)"
+  }
+ ],
+ "signs": [
+  {
+   "text": "SUBWAY",
+   "x": 3.9,
+   "y": 3.82,
+   "h": 0.8,
+   "color": "#ffffff/#ffc600",
+   "bg": "#2f4a40"
+  },
+  {
+   "text": "(red oval plaque, illegible)",
+   "x": 15.95,
+   "y": 3.8,
+   "h": 0.6,
+   "bg": "#ba3428"
+  },
+  {
+   "text": "(white board, lettering illegible)",
+   "x": 30.6,
+   "y": 3.8,
+   "h": 0.76,
+   "bg": "#eeece6"
+  },
+  {
+   "text": "LIQUORS / CONVENIENCE",
+   "x": 39.6,
+   "y": 3.82,
+   "h": 0.66,
+   "color": "#c81e24",
+   "bg": "#f4f2ec"
+  }
+ ],
+ "lamps": {
+  "type": "white gooseneck",
+  "x": [
+   1.0,
+   3.6,
+   6.3,
+   11.6,
+   13.9,
+   16.9,
+   19.6,
+   23.2,
+   26.6,
+   30.2,
+   38.4,
+   41.0
+  ],
+  "y": 4.4
+ }
+}

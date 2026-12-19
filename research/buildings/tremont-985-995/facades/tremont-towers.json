@@ -1,0 +1,33 @@
+{
+ "wall": {
+  "color": "#a8624c",
+  "material": "brick"
+ },
+ "footprints_local_uv": [
+  [
+   -4.7,
+   0,
+   -4.8,
+   1.05
+  ],
+  [
+   33.42,
+   38.35,
+   -4.6,
+   1.1
+  ]
+ ],
+ "windows": "floors 1-2 triple (2.5 m, 2 mullions), floor 3 pair 0.85 m, on both street faces",
+ "glazed_storey": {
+  "y0": 10.4,
+  "y1": 13.55,
+  "post_pitch": 0.8,
+  "transom": 12.75,
+  "cornice_top": 14.4
+ },
+ "refs": [
+  "mapillary:217563749738047",
+  "mapillary:1968256837465269",
+  "mapillary:1681755910310327"
+ ]
+}

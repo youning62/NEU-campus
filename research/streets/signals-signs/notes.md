@@ -41,10 +41,16 @@ Model script: `.agent/signals-signs/model_props.py` (headless). One object per p
 ## Performance
 Two draw calls (atlas `MeshStandardMaterial` with vertex colours + emissive-style `MeshBasicMaterial` lenses sharing
 the same 1024² atlas), rebuilt from 80 m cells within 330 m of the player (every 40 m of movement).
-See the final report for the measured delta at the Huntington station pose.
+Huntington station pose `30,1.7,-72,128,-4`, same build without vs with this module (legacy signals/blades/stops on vs off):
+218 calls / 947.9k tris → 214 calls / 957.5k tris (**−4 draw calls, +9.6k tris**). Module total 227k tris over all 51
+junctions; ≤ 30k in the 330 m window around the player. Build time ~1.1–1.6 s (18 GLB part parses included).
 
 ## Disabled legacy
 `signals`, `nameSigns`, `stopSigns` (streetscape.js).
+
+## Compares (reference | game | 50 % blend)
+`compare-hunt-opera.png`, `compare-hunt-forsyth.png`, `compare-hunt-gainsborough.png`, `compare-columbus-melnea.png`,
+`compare-hunt-massave.png`, `compare-top-station.png` (2023 ortho vs top-down).
 
 ## Open issues
 - Approaches without a usable far corner are skipped (14: Columbus/Mass Ave, Columbus/Melnea (Columbus leg),
@@ -54,3 +60,7 @@ See the final report for the measured delta at the Huntington station pose.
 - NEU wayfinding and MBTA "T" signs: atlas cells exist (`neu`, `neuP`, `mbta`) but no verified positions; not placed.
 - Signal phase is static (major road green, side road red; peds walk parallel to green).
 - Legacy Bluebikes block in streetscape.js indexes `signalSpots` by the old `SIGNALS` array (harmless, lead to tidy).
+- gltfpack drops UVs on untextured materials: `signface` carries a packed 4×4 white image so face UVs survive; UVs are
+  de-quantised with the map's repeat/offset (KHR_texture_transform) in `buf.js propParts`.
+- Columbus/Melnea compare: the pano heading/position doesn't line up with the game pose (the reference looks across the
+  crossing), so it shows little.

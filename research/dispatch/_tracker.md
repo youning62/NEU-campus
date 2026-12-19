@@ -192,3 +192,4 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | hurtig-hall | core | a9f8ab1bbbec78eb7 | running |
 | meserve-hall | westvillage | a73f657bfd556f377 | running |
 | west-village-garage | westvillage | a2b9ed70e96a4acda | running |
+| nec-slpc | east | ab34dec66744fbf6b | running |

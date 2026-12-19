@@ -53,10 +53,24 @@ Owner: roads-markings (streetscape). Code: `src/world/ground/markings/{index.js,
     about 2–2.5 m to the facades, and the game curb at 4.9–5.0 m already matches the ortho.
 
 ## Performance
-- Markings: 4 meshes, about 50k triangles, about 0.9 s on the 4-CPU box (the legacy paint took about the same time).
-  plan.js lost the legacy marking pass (about −0.5 s).
-- Draw calls: the legacy paint used 2 meshes (white, yellow). The new set is 4 meshes plus 1 concrete-sidewalk layer,
-  so **+3 draw calls**.
+Measured at the Huntington station pose (30,1.7,−72, yaw 128). Build: ground, buildings and greenline only. The
+streetscape build is currently broken by other slugs' missing GLBs.
+
+| Build | Draw calls | Triangles |
+|---|---|---|
+| With markings | 197 | 851k |
+| `?nomk=1` (no road paint, stalls only) | 193 | 808k |
+| **Delta** | **+4** | **+43k** |
+
+- The draw-call delta covers 4 paint meshes against 1 stalls-only mesh, plus the concrete-sidewalk layer is present in
+  both builds. Against the original legacy paint (2 meshes, about 50k triangles for the whole map), this is about
+  +3 draw calls.
+- Markings for the whole map: 68k triangles including stalls and pitch lines (within the 80k budget). Paint is limited
+  to 950 m around (0,150).
+- Markings build time is 0.5–1.1 s. That is offset by removing the legacy paint pass from plan.js.
+- Shot logs are clean: no page errors from ground or markings (v4/v5 logs).
+- The baseline from the brief (110 calls, 1.17M triangles) was taken with an older streetscape. It is not comparable
+  any more, so the A/B above uses the same build.
 
 ## Open issues
 - Curb ramps are flat (apron + pad at sidewalk height). The curb wall is not cut, so there is no ramp slope.
@@ -69,3 +83,8 @@ Owner: roads-markings (streetscape). Code: `src/world/ground/markings/{index.js,
   so that props follow the `CURB_FIX`/`WIDTH_FIX` changes. This is for the lead.
 - Engine 37's own apron (engine-37.js) still sits at y 0.175 with a 13 cm lip. The ground there is now flush asphalt at
   0.02, so the fenway agent should drop the apron to the road level, or delete it.
+- BUS STOP kerb lettering: `research/streets/bus-stops/placed.json` did not exist yet when this was written. The
+  red bus-stop blocks on Huntington are placed from the ortho (`HUNT_RED`). Generic BUS STOP kerb text will follow
+  once placed.json exists, and only where the ortho or panos show it.
+- The legacy curb at 313-315 moved; the lane lines intentionally keep the calibrated (unfixed) offset so they stay
+  straight.

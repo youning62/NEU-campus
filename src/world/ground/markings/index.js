@@ -95,6 +95,8 @@ export async function build(ctx, plan, M, Y) {
   const RED_W = srgb('#7e443c');
   for (const ex of mk.redLane) paint.flat(ex, Y.mark - 0.002, RED_W);
   for (const ex of mk.green) paint.flat(ex, Y.sidewalk + 0.004, GREEN);
+  for (const ex of mk.greenRoad || []) paint.flat(ex, Y.mark - 0.002, GREEN);
+  for (const ex of mk.greenPath || []) paint.flat(ex, Y.path + 0.004, GREEN);
   const PAD_Y = srgb('#d9a21f'), PAD_R = srgb('#8c3a2c'), APRON = srgb('#ffffff');
   for (const p of mk.pads) {
     if (p.kind === 'apron') ramps.quad(p.q, Y.sidewalk + 0.003, [[0.52, 0], [0.98, 0], [0.98, 1], [0.52, 1]], APRON);

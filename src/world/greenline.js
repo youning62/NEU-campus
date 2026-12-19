@@ -83,6 +83,7 @@ function makeMaterials() {
   const tlogo = tLogoTexture(256);
   const M = {
     grass: S({ map: T.grass, roughness: 0.95, color: 0xb8c4a0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
+    verge: S({ map: T.verge, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
     trackbed: S({ map: T.trackbed, roughness: 0.95 }),
     // shared vertex-coloured materials (plain-colour keys are remapped into these by the Batch: fewer draw calls)
     vc: S({ vertexColors: true, roughness: 0.55, metalness: 0.45 }, { cast: false }),   // rails/steel: shadows not worth a pass
@@ -131,7 +132,7 @@ export async function build(ctx) {
   const { M, T } = makeMaterials();
   const B = new Batch(REMAP);
   const G = { ctx, B, BT: B, M, T, caps: [], wires: [], stationPlatforms: [], resRuns: [], _fenced: new Set(), group,
-    glb: useGLB(), props: null, items: { pole: [], shelter: [], guard: [], picket: [] } };
+    glb: useGLB(), props: null, items: { pole: [], shelter: [], guard: [], picket: [], post: [] }, verge: [] };
   // Blender props (catenary poles, shelters, guard rail / picket bays, Type 8 LRV); ?noglb -> legacy JS geometry
   if (G.glb) { try { G.props = await loadGreenlineProps(ctx); } catch (e) { console.error('[greenline] props', e); G.glb = false; } }
 
@@ -149,6 +150,13 @@ export async function build(ctx) {
   if (G.glb) { try { placeGreenlineProps(G); } catch (e) { console.error('[greenline] place props', e); } }
   console.log('[greenline-dbg] ' + Batch.stats.join(' '));
   Batch.stats = null;
+
+  // shared geometry for other streetscape slugs (lamps-furniture / greenery place verge lamps and trees themselves)
+  ctx.greenline = {
+    verge: G.verge,   // [{pts (verge centreline), inner (fence line), outer (curb line), width, side}] west of Parker St
+    platforms: G.stationPlatforms.map((p) => ({ label: p.label, poly: p.poly, width: p.width })),
+    poles: G.items.pole.map((p) => [p.x, p.z]),
+  };
 
   // overhead wires: one LineSegments draw
   if (G.wires.length) {

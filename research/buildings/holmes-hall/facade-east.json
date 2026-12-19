@@ -1,0 +1,11 @@
+{
+  "facade": "east (service alley toward the heating plant), OSM edge f3",
+  "a": [-125.6, 222.7], "b": [-124.5, 203.7], "len": 19.03,
+  "note": "Only seen end-on from Forsyth St (Mapillary 2056222921599488, 74 m): plain red brick, segmental-arched sash windows, flat parapet. Inferred from Lake Hall courtyard faces.",
+  "wall": {"color": "#76503f", "material": "brick"},
+  "floors": {"basement": true, "floor1": 1.40, "storey": 3.55, "count": 5},
+  "bays": {"count": 7, "width": 2.72, "first_centre": 1.36},
+  "window": {"w": 1.50, "sill_above_floor": 0.55, "h": 2.75, "head": "segmental rise 0.20", "sill": "stone", "frame": "#3b3532"},
+  "basement_window": {"w": 1.50, "sill": 0.30, "h": 0.80, "head": "segmental rise 0.15"},
+  "parapet": {"top": 21.4, "material": "brick", "coping": "metal"}
+}

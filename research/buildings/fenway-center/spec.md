@@ -79,3 +79,19 @@ The tall brick chimney is at its W corner. The W wing is a low brick block with 
   `export` holds one baked object per material. After editing `src`, run the `rebake.py` text block, then blend2glb. Generator: .agent/fenway-center/model.py (scratch).
 - In game: 11 meshes / 11 materials, 21.3k tris, GLB 267 KB.
 - Compare poses for the 2019 photo 781484252756431 and the 2017 photo 203372834707033 were corrected by hand (Mapillary GPS/heading error of about 6 to 30 deg).
+
+## r2 (north lead fix list)
+- **Site edge (modelled in the .blend):**
+  - Black iron picket fence (fc-metal-dark, darkened to #3a3430). Pickets are 22 mm square at 125 mm spacing with spear tips. Each segment is one picket plus an Array modifier.
+  - The fence stands on a 0.3×0.32 m granite curb (fc-roof-membrane grey), with rails at 0.42/1.36 m and posts about every 2.5 m.
+  - It runs at the back of the sidewalk from the narthex corner along the St Stephen corner piece and the NE (Hemenway-side) frontage, then returns to the NE transept face.
+  - Gate (two open leaves, gate posts and a granite sill) opposite the NE porch door, with a granite path to the porch.
+  - Fence in game xz: (132.92,-240.08) (133.4,-240.6) (138.4,-247.8) gate gap (≈125.6,-258.5)…(≈124.5,-259.7) (122.3,-261.3) (120.51,-259.38).
+- **Planted beds:**
+  - Dark mulch slab (fc-door-wood) inside the fence, with 9 shrubs, 22 ornamental-grass clumps and 2 small trees with autumn-yellow crowns.
+  - These use the new vertex-coloured material `fc-planting` (COLOR_0 exported). That makes 12 materials, so 12 draw calls.
+- **JS:**
+  - Two collider polylines (1.5 m) with the gate gap.
+  - `ctx.siteKeepOut` polygon covering the fence strip and beds, so streetscape's `ststephen-n` railing, street trees and lamps do not double it.
+- **Not built: the fence along the SE (St Stephen) front of the narthex.** The game's St Stephen sidewalk runs up to the narthex wall (curb at s≈-1.4), so there is no room. This is a ground/streetscape conflict, not a model omission.
+- **Narthex door check:** the "lantern over a pointed lit doorway + arched side window" in Mapillary 203372834707033 is the NE aisle bay-1 door (s 3.9, lantern lampLantern) plus the bay-2 aisle window. The red narthex porch door is further left. Both are modelled.

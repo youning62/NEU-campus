@@ -35,7 +35,7 @@ Status legend: brief ready · dispatched · review · done (compare images revie
 | # | slug | name | OSM ids | BPDA | status |
 |---|------|------|---------|------|--------|
 | 16 | wit-ceis | Center for Engineering, Innovation & Sciences | w835089778 | BOS-JR2EV-F3E6N-5Y4DH | dispatched (Blender) |
-| 17 | wit-beatty | Beatty Hall (+ Alumni Library, Dunkin') | w29717385 | BOS-UP94R-DJUUZ-PMGUP | dispatched (Blender) |
+| 17 | wit-beatty | Beatty Hall (+ Alumni Library, Dunkin') | w29717385 | BOS-UP94R-DJUUZ-PMGUP | fix #1 sent (Blender r1: 11 calls, 23.0k, 1.55 MB) |
 | 18 | wit-annex | Annex Central / Annex South / Annex North | w29650905, w29650915, w29628092 | BOS-LNZEN-772XJ-D70M5 | dispatched (Blender) |
 | 19 | wit-ira-allen | Ira Allen / Center for Sciences & Biomedical Eng. | w29628415 | BOS-YEB97-6S30K-M5PYV | dispatched (Blender) |
 | 20 | wit-tansey | Tansey Gymnasium | w29611938 | BOS-8N5HW-1VR0K-1NM3P | brief ready |
@@ -85,3 +85,5 @@ See `PALETTE` in `src/world/b/fenway/_kit/index.js`.
 - evans-way-tudbury accepted r3. Nits: shaded M darker than ref (game shade light); M cream trim strong; flat foliage; light curbs; no street trees.
 - gardner-museum r1 (Blender, 12 calls, 12.5k, 0.79 MB): fix #1 sent. Y outline too wide/solid; N entrance box; flat oriel; Piano copper too dark, lobby glass opaque, banner white, stair; greenhouse size; re-shoot Piano compares.
 - wit-annex, wit-ira-allen dispatched (Blender). gardner r2 fixes relayed. Queue: wit-tansey, ward-st-headworks.
+- engine-37 follow-up: the roads-markings curb cut makes the JS apron float (13 cm lip). Fix agent approved: remove the apron quads (L174–187) and drop the lane lines to y≈0.03.
+- wit-beatty r1: fix #1 sent. Pavilion glass opaque; WENTWORTH navy panel sign; concrete lighter with recessed ribbon windows; re-shoot drone compare.

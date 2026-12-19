@@ -280,7 +280,7 @@ export async function build(ctx) {
   // expose curb geometry for other modules (street lamps, trees, parked cars...): per road centerline + curb offsets
   ctx.ground = {
     sidewalkY: Y.sidewalk, roadY: Y.road,
-    roads: plan.roads.map((r) => ({ pts: r.pts, name: r.name, t: r.t, oneway: r.oneway, left: r.left, right: r.right, swL: r.swL, swR: r.swR, dual: !!r.dual })),
+    roads: plan.roads.map((r) => ({ pts: r.pts, name: r.name, t: r.t, oneway: r.oneway, left: r.left, right: r.right, swL: r.swL, swR: r.swR, dual: !!r.dual, src: r.src, leftAt: r.leftAt, rightAt: r.rightAt })),
   };
 
   // labels for key green spaces

@@ -22,16 +22,16 @@ Status legend: `brief` = brief written, `queued` = sent to main, `running`, `rev
 | 2 | `horticulture-hall` | building | `src/world/b/east/horticulture-hall.js` | w29741813 | BOS-WIQUB-J1Y16-WB7W2 | DONE (accepted r2; 10 draws/25.5k) | research/buildings/horticulture-hall/compare-{massave,huntington,nw,aerial}.png |
 | 3 | `nec-jordan-hall` | building | `src/world/b/east/nec-jordan-hall.js` | w29551776 | BOS-B8RS9-8GY8J-DONID | DONE (accepted r2; 8 draws/23.5k) | research/buildings/nec-jordan-hall/compare-{huntington,gainsborough,corner-huntington-gainsborough,aerial}.png |
 | 4 | `nec-gainsborough-33` | building | `src/world/b/east/nec-gainsborough-33.js` | w29617064 |  | DONE | |
-| 5 | `nec-slpc` | building | `src/world/b/east/nec-slpc.js` | w818553218, w29870891 | BOS-8UAMS-10E6L-50H7T, BOS-GIZC8-X4G7X-Q151C | brief | |
+| 5 | `nec-slpc` | building | `src/world/b/east/nec-slpc.js` | w818553218, w29870891 | BOS-8UAMS-10E6L-50H7T, BOS-GIZC8-X4G7X-Q151C | running | ab34dec66744fbf6b |
 | 6 | `huntington-avenue-theatre` | building | `src/world/b/east/huntington-avenue-theatre.js` | w181035324, w181035325 | BOS-9RAC9-G86RH-OPXNE | DONE | |
 | 7 | `huntington-270-280` | building | `src/world/b/east/huntington-270-280.js` | w29650810 | BOS-IDM03-DZM1P-74XMW, BOS-V8FPV-7UK12-DFA55 | DONE | |
 | 8 | `the-lyra` | building | `src/world/b/east/the-lyra.js` | w1390810270, w181035326 | BOS-B2VAJ-0TN5C-PRK2A, BOS-QM5JA-P2R60-VVOG7 | DONE | |
 | 9 | `symphony-plaza-west` | building | `src/world/b/east/symphony-plaza-west.js` | w181035322 | BOS-JN1C8-ZUUQQ-OLSTM | DONE | |
 | 9b | `mass-ave-352-374` | building | `src/world/b/east/mass-ave-352-374.js` | w212126722, r15662655, r15662656, r15662657 | BOS-1M27T-N7S6M-O9031, BOS-JLYTM-D5FA1-TGB3U | brief | |
 | 10 | `symphony-plaza-east` | building | `src/world/b/east/symphony-plaza-east.js` | w29719420, w181036055 | BOS-KF7XE-KNW0Z-117WB, BOS-LSZY3-E642P-16VVO | DONE | |
-| 11 | `east-village` | building | `src/world/b/east/east-village.js` | w485216231, w694623408, w694623409, w694623410, w694623411 | BOS-CWR9H-W8FN1-BJQSM, BOS-WL0TT-K7KFZ-BQVWQ | fix (round 1) | research/buildings/east-village/compare-{stbotolph,entry,tower,aerial}.png |
+| 11 | `east-village` | building | `src/world/b/east/east-village.js` | w485216231, w694623408, w694623409, w694623410, w694623411 | BOS-CWR9H-W8FN1-BJQSM, BOS-WL0TT-K7KFZ-BQVWQ | DONE | research/buildings/east-village/compare-{stbotolph,entry,tower,aerial}.png |
 | 12 | `ymca` | building | `src/world/b/east/ymca.js` | w29865786 | BOS-B8RS9-8GY8J-DONID, BOS-MGQHL-C0JII-DIPF1, BOS-WL0TT-K7KFZ-BQVWQ | DONE | |
-| 13 | `hastings-hall` | building | `src/world/b/east/hastings-hall.js` | w668276987 | BOS-B8RS9-8GY8J-DONID | running (fills the empty west 21.6 m of the YMCA front) | |
+| 13 | `hastings-hall` | building | `src/world/b/east/hastings-hall.js` | w668276987 | BOS-B8RS9-8GY8J-DONID | DONE | |
 | 14 | `gainsborough-garage` | building | `src/world/b/east/gainsborough-garage.js` | w29719023 | BOS-5B85I-2701O-P02BT | brief | |
 | 15 | `church-park` | building | `src/world/b/east/church-park.js` | w240473998, w240474000, w240474001, w240474005, w240474009, w240474012, w240474015, w240474016, w240474020, w240474021, w240474024, w240474026, w240474028, w240474029, w536526395, w830193303 | BOS-VSW46-T4ZQN-ZC7P7 | brief | |
 | 16 | `westland-avenue-garage` | building | `src/world/b/east/westland-avenue-garage.js` | w536526399 | BOS-3A2EL-SOZYD-YZDEO | brief | |
@@ -86,7 +86,7 @@ gainsborough-garage, matthews-arena-site, st-botolph-east-row, albemarle-blackwo
   the 2–6 Westland Ave block — verify.
 - POIs inside institutions (NEC libraries/halls) are labelled by the building agents, not shop blocks.
 
-- Seam at 271 Huntington / Cohen Wing: heights differ (8.5 m vs 9.4 m) — align in a later pass (huntington-263-289-north vs symphony-hall).
+- RESOLVED 2026-12-19 (263-289 parapet raised to 9.4 m). Old: Seam at 271 Huntington / Cohen Wing: heights differ (8.5 m vs 9.4 m) — align in a later pass (huntington-263-289-north vs symphony-hall).
 
 ## Log
 - 2026-12-16: inventory, kit v1 (rowhouse/storefront/paint/sign atlas, facadeKit integration), 40 briefs written.
@@ -131,3 +131,5 @@ gainsborough-garage, matthews-arena-site, st-botolph-east-row, albemarle-blackwo
 - symphony-plaza-east r3 ACCEPTED (12/21.3k, 1.53 MB). symphony-plaza-east-shops cleared to launch.
 - symphony-plaza-west-shops ACCEPTED (Blender, 4/11.5k, 55 KB): Ruby Nails (NW lobby end), Caffè Bene (NW end wrap).
 - 2026-12-19 huntington-263-289-north seam fix ACCEPTED (GLB 8/7.6k, 936 KB): front parapet 9.4 m, Cohen band 7.75–9.4 at NE; seam closed (open issue resolved). Follow-up: parapet return 1 bay at Gainsborough corner unless refs show otherwise.
+- hastings-hall r2 ACCEPTED (Blender, 11/18.7k, 448 KB). YMCA+Hastings Huntington front complete. St Botolph shards belong to Mugar (other region).
+- east-village ACCEPTED (Blender GLB 1.63 MB). Polish nit for later: tower glass paler silvery-grey.
