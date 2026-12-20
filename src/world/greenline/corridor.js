@@ -78,7 +78,10 @@ export function buildCorridor(G) {
     B.add('wall', sweep(L, [[0.45, 0], [0.45, 1.0], [0, 1.0], [0, FLOOR - 0.05]]));
     B.add('wall', sweep(Rr, [[0, FLOOR - 0.05], [0, 1.0], [-0.45, 1.0], [-0.45, 0]]));
     B.add('picket', sweep(offsetPts(L, 0.22), [[0, 1.0], [0, 2.15]]));
-    B.add('picket', sweep(offsetPts(Rr, -0.22), [[0, 1.0], [0, 2.15]]));
+    // NW picket skipped along x-z 131..430: site-robinson-lane (core) draws its own chain-link + ivy wall there
+    { const pk = offsetPts(Rr, -0.22), runs = [[]];
+      for (const p of pk) { const t = (p[0] ?? p.x) - (p[1] ?? p.z); if (t > 131 && t < 430) { if (runs[runs.length - 1].length) runs.push([]); } else runs[runs.length - 1].push(p); }
+      for (const r of runs) if (r.length > 1) B.add('picket', sweep(r, [[0, 1.0], [0, 2.15]])); }
     ctx.colliders.addPolyline(L, -7, 3); ctx.colliders.addPolyline(Rr, -7, 3);
     // drainage/utility ledge texture band along walls: pilasters every 12 m
     const LP = new Path(L), RP = new Path(Rr);

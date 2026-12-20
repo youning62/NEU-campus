@@ -381,6 +381,21 @@ export async function build(ctx, S) {
   }
   stats.campusWhy = Object.entries(cr_).map(([k, v]) => k + ' ' + v).join(' ');
   } catch (e) { console.error('[greenery] reservation / private / campus pass', e); }
+  // ---------------------------------------------------------------- 2c. explicit site trees (ctx.siteTrees, pushed by site modules)
+  // [{x, z, y, a: ARCH index or species name, h, d, col?: COLS index}] planted as given, without the ground / keep-out
+  // rules: trees in planters on raised decks or in sunken courtyards (b/westvillage/site-law-plaza), where y != ground.
+  const SP_NAMES = ['honeylocust', 'londonplane', 'pinoak', 'linden', 'zelkova', 'cherry', 'spruce', 'oak', 'willow'];
+  for (const t of ctx.siteTrees || []) {
+    const a = typeof t.a === 'string' ? Math.max(0, SP_NAMES.indexOf(t.a)) : (t.a | 0), A = ARCH[a];
+    const D = t.d, H = t.h, c = new THREE.Color(COLS[A.conifer ? 8 : (t.col ?? 4)] ?? COLS[4]);
+    c.multiplyScalar(0.9 + rand() * 0.2);
+    const it = { x: t.x, y: t.y || 0, z: t.z, ry: rand() * Math.PI * 2, s: [D / A.W0, H / A.H0, D / A.W0], col: c, a, fw: D, fh: H };
+    lists[a].push(it); all.push(it);
+    S.circ(t.x, t.z, A.trunkR * Math.max(0.6, D / A.W0) + 0.05, 3); geo.occupy(t.x, t.z, 0.9); S.treeOcc.add(t.x, t.z);
+    const k = hk(t.x, t.z); if (!near.has(k)) near.set(k, []); near.get(k).push([t.x, t.z]);
+    stats.site = (stats.site || 0) + 1;
+  }
+
   // ---------------------------------------------------------------- 3. sparse fill on lawns/parks the inventory doesn't cover
   const shoelace = (p) => { let s = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; s += p[i][0] * q[1] - q[0] * p[i][1]; } return Math.abs(s / 2); };
   for (const A of geo.areas) {

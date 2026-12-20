@@ -2965,3 +2965,7 @@ Research references only (nothing embedded in the game):
 - Mapillary image 1042731316255504 (2017-10-03) — https://www.mapillary.com/app/?pKey=1042731316255504 — CC-BY-SA 4.0, Mapillary contributors — ref for westvillage-campus-shops facade 1
 - Mapillary image 219315909639859 (2017-10-03) — https://www.mapillary.com/app/?pKey=219315909639859 — CC-BY-SA 4.0, Mapillary contributors — ref for westvillage-campus-shops facade 6
 - BPDA 3D Smart Model BOS-CLJ5R-VKY3T-HS69X / BOS-QZZ5E-9UIY4-7WOMX and BPDA 2023 orthophoto (Boston Planning & Development Agency, open data) — massing/heights and research/buildings/burstein-hall/aerial.jpg, bpda.png — ref for burstein-hall (Esri World Imagery viewed as reference only, not committed)
+- 2026-12-20 St. Stephen St low-detail rebuild (`st-stephen-97-115`, `st-stephen-72-88`, `st-stephen-23-57`): footprints
+  from OpenStreetMap (ODbL, src/data/osm.json); roof heights from the BPDA 3D Smart Model (PDDL, src/data/bpda_campus.js);
+  facade colours judged from the owner's street photos (reference only, not committed). Facade textures are procedural
+  (.agent/ststephen/tex.py).
