@@ -173,17 +173,22 @@ class Fleet {
     });
     this.perRow = perRow;
     this.zero = new THREE.Matrix4().makeScale(0, 0, 0);
-    for (let i = 0; i < n; i++) this.setMatrix(i, this.zero);
+    this.begin();
+    this.commit();
   }
+  // live cars are packed into the first instances each frame (instance count = live cars), so parked / far cars
+  // cost neither triangles nor a draw
+  begin() { this.k = 0; this.rk = this.signMeshes.map(() => 0); }
   setMatrix(i, m) {
-    for (const im of this.meshes) im.setMatrixAt(i, m);
+    if (m === this.zero) return;
+    for (const im of this.meshes) im.setMatrixAt(this.k, m);
+    this.k++;
     const r = Math.floor(i / this.perRow);
-    this.signMeshes[r].setMatrixAt(i % this.perRow, m);
+    this.signMeshes[r].setMatrixAt(this.rk[r]++, m);
   }
   commit() {
-    // fleets with no car within 420 m of the player are hidden (instanced meshes are not frustum culled)
-    for (const im of this.meshes) { im.instanceMatrix.needsUpdate = true; im.visible = this.near !== false; }
-    for (const im of this.signMeshes) { im.instanceMatrix.needsUpdate = true; im.visible = this.near !== false; }
+    for (const im of this.meshes) { im.count = this.k; im.instanceMatrix.needsUpdate = true; im.visible = this.k > 0; }
+    this.signMeshes.forEach((im, r) => { im.count = this.rk[r]; im.instanceMatrix.needsUpdate = true; im.visible = this.rk[r] > 0; });
   }
   setNight(n) {
     this.glassMat.emissiveIntensity = 0.55 * n;
@@ -297,12 +302,13 @@ export function buildTrains(G, net, stops, corridor) {
     Y.crossVectors(Z, X);
     m.makeBasis(X, Y, Z);
     m.setPosition((a.x + b.x) / 2, (ya + yb) / 2, (a.z + b.z) / 2);
-    fleet.setMatrix(idx, m);
+    // cars more than 450 m from the player are dropped (instanced meshes are not frustum culled)
     const pp = G.ctx.player?.pos;
-    if (!pp || Math.hypot(pp.x - (a.x + b.x) / 2, pp.z - (a.z + b.z) / 2) < 420) fleet.near = true;
+    if (pp && Math.hypot(pp.x - (a.x + b.x) / 2, pp.z - (a.z + b.z) / 2) > 450) return;
+    fleet.setMatrix(idx, m);
   }
   function update(dt, el) {
-    for (const f of fleets) f.near = false;
+    for (const f of fleets) f.begin();
     for (const r of routes) {
       const cars = r.cars || 2;
       const carLen = r.carLen || CAR;

@@ -1,0 +1,184 @@
+{
+ "facade": "west (Leon St), OSM edge f1",
+ "a": [
+  -142.4,
+  202.0
+ ],
+ "b": [
+  -143.6,
+  221.4
+ ],
+ "len": 19.44,
+ "note": "u = metres from a (north end, joins Lake Hall) toward b (SW corner, joins Meserve Hall). Heights from sidewalk.",
+ "wall": {
+  "color": "#76503f",
+  "material": "brick",
+  "upper_color": "#c9b48e",
+  "upper_from": 15.85,
+  "upper_material": "buff brick (top storey + parapet)"
+ },
+ "trim": {
+  "stone": "#b8b1a2",
+  "buff": "#c9b48e"
+ },
+ "floors": {
+  "basement": true,
+  "floor1": 1.4,
+  "storey": 3.55,
+  "count": 5
+ },
+ "pilasters": [
+  {
+   "u0": 0.0,
+   "u1": 0.45,
+   "type": "plain"
+  },
+  {
+   "u0": 5.0,
+   "u1": 5.55,
+   "type": "plain"
+  },
+  {
+   "u0": 10.1,
+   "u1": 10.65,
+   "type": "plain"
+  },
+  {
+   "u0": 15.2,
+   "u1": 15.95,
+   "type": "quoin"
+  },
+  {
+   "u0": 18.69,
+   "u1": 19.44,
+   "type": "quoin",
+   "wraps": "south"
+  }
+ ],
+ "panels": [
+  {
+   "u0": 0.45,
+   "u1": 5.0,
+   "windows": 4,
+   "basement": [
+    0,
+    2
+   ]
+  },
+  {
+   "u0": 5.55,
+   "u1": 10.1,
+   "windows": 4,
+   "basement": [
+    1,
+    3
+   ]
+  },
+  {
+   "u0": 10.65,
+   "u1": 15.2,
+   "windows": 4,
+   "basement": [
+    0,
+    2
+   ]
+  },
+  {
+   "u0": 15.95,
+   "u1": 18.69,
+   "windows": 2,
+   "entrance": true,
+   "basement": []
+  }
+ ],
+ "window": {
+  "w": 0.78,
+  "spacing": 1.12,
+  "sill_above_floor": 0.55,
+  "h": 2.75,
+  "head": "shallow segmental (rise 0.12 on the 0.78 m opening, same rise/span ratio as Lake Hall's 0.20 on 1.85 m), Lake's soldier-course brick arch: ring 0.22, 0.025 proud",
+  "arch_ring": "brick soldier course (buff on the buff top storey)",
+  "keystone": "stone, storey 1 only (Commons refs/00)",
+  "sill": "stone",
+  "frame": "#3b3532",
+  "glass": "#3f4d5a",
+  "sash": "double hung, meeting rail 44 %",
+  "ac_units": "about 1/3 of windows, storeys 1-4",
+  "rise": 0.12,
+  "h_top": 2.95
+ },
+ "basement_window": {
+  "w": 0.78,
+  "sill": 0.3,
+  "h": 0.8,
+  "head": "segmental rise 0.15"
+ },
+ "bands": [
+  {
+   "name": "water table",
+   "y0": 1.25,
+   "y1": 1.5,
+   "depth": 0.08,
+   "color": "stone"
+  },
+  {
+   "name": "belt under storey 5",
+   "y0": 15.85,
+   "y1": 16.05,
+   "depth": 0.06,
+   "color": "stone"
+  }
+ ],
+ "cornice": {
+  "y0": 19.15,
+  "y1": 19.65,
+  "tiers": [
+   [
+    19.15,
+    19.3,
+    0.1
+   ],
+   [
+    19.3,
+    19.5,
+    0.22
+   ],
+   [
+    19.5,
+    19.65,
+    0.32
+   ]
+  ],
+  "color": "stone"
+ },
+ "parapet": {
+  "top": 21.4,
+  "material": "buff brick",
+  "red_bands": [
+   [
+    20.55,
+    20.75
+   ],
+   [
+    20.95,
+    21.05
+   ]
+  ],
+  "coping": "metal 0.1"
+ },
+ "entrance": {
+  "u": 17.32,
+  "w": 1.4,
+  "door_sill": 0.6,
+  "crown": 3.5,
+  "recess": 0.6,
+  "steps": 3,
+  "riser": 0.2,
+  "tread": 0.3,
+  "surround": "stone pilasters 0.35 w to 3.75, entablature 3.75-4.25, pediment to 4.85, keystone",
+  "railings": "black pipe both sides",
+  "signs": [],
+  "lights": "soffit light in recess",
+  "signs_note": "r2: no lettering; the frieze text and '39' are not legible in any reference"
+ }
+}

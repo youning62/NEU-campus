@@ -258,3 +258,19 @@ export function opEx(type, subj, clip) {
   for (const e of ex) { paths.push(e.outer); for (const h of e.holes) paths.push(h); }
   return { paths, ex: ex.map((e) => ({ outer: fromPath(e.outer), holes: e.holes.map(fromPath) })) };
 }
+
+// perf (research/perf/audit.md item C): curbs / decals are split into ~600 m tiles by triangle centroid so each
+// tile is its own mesh and gets frustum-culled (whole-city meshes never are).
+export const TILE_M = 600;
+export const DECAL_TILE_M = 1e6; // decals untiled
+/** split non-indexed triangle attribute arrays {name: [flat], ...} (sizes per vertex in `sz`) into tiles */
+export function splitTris(arrs, sz, T = TILE_M) {
+  const pos = arrs.position, out = new Map();
+  for (let v = 0; v < pos.length / 3; v += 3) {
+    const cx = (pos[v * 3] + pos[v * 3 + 3] + pos[v * 3 + 6]) / 3, cz = (pos[v * 3 + 2] + pos[v * 3 + 5] + pos[v * 3 + 8]) / 3;
+    const k = Math.floor(cx / T) + ',' + Math.floor(cz / T);
+    let t = out.get(k); if (!t) out.set(k, (t = Object.fromEntries(Object.keys(arrs).map((n) => [n, []]))));
+    for (const n of Object.keys(arrs)) { const a = arrs[n], d = sz[n]; for (let i = v * d; i < (v + 3) * d; i++) t[n].push(a[i]); }
+  }
+  return [...out.values()];
+}

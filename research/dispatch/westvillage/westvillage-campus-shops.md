@@ -1,5 +1,7 @@
 # Brief: West Village / Leon St campus retail — shop block `westvillage-campus-shops` (region westvillage)
 
+> **SIMPLE scope (2026-12-19):** these are non-NEU shops. Build simple massing (or reuse the host building faces), and storefront glazing with fascia signage text taken only from photos. No ornament, no interiors, ≤ 6 draw calls.
+
 > **2026-12-18: all geometry is now built in Blender** (`assets/blender/westvillage/<slug>.blend` → `assets/glb/westvillage/<slug>.glb`); see the BLENDER SWITCH section at the top of `_common.md`. Any JS geometry instructions below now describe *what* to model, not how.
 
 **Read `research/dispatch/westvillage/_common.md` first** — this adds the shop-block specifics.

@@ -7,7 +7,8 @@ import bpy, bmesh, math, re, os
 from mathutils import Vector
 
 SLUG = 'sb-huntington-303-315'
-REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+REPO = os.path.abspath(os.path.dirname(__file__))           # repo root: walk up to the folder holding src/world
+while not os.path.isdir(os.path.join(REPO, 'src', 'world')) and os.path.dirname(REPO) != REPO: REPO = os.path.dirname(REPO)
 Y0 = 0.15
 
 # ------------------------------------------------------------------ scene reset (keep the atlas material + images)
@@ -73,7 +74,13 @@ class Fr:
     def tan(s): return Vector((s.t[0], -s.t[1], 0))
 A0, T, N = (152.7, -150.2), (0.872, -0.490), (0.490, 0.872)
 def UV(u, v): return (A0[0] + T[0] * u + N[0] * v, A0[1] + T[1] * u + N[1] * v)
-F15 = Fr((119.9, -131.3), (138.9, -141.7)); F09 = Fr((138.9, -141.7), (152.7, -150.2))
+# 309-315 shop strip trimmed from 2.0 to 1.4 m (north lead 2026-12-19): every 313-315 / 309-311 element sits 0.6 m further
+# back than the w values written below (which are still measured against the old 2.0 m plane). Done by shifting the
+# two frames 0.6 m inward along their normals, so new shop plane = w 2.0 here = 1.4 m in front of the house fronts.
+STRIP_DW = -0.6
+def Fr_dw(a, b, dw):
+    f = Fr(a, b); return Fr((a[0] + f.n[0] * dw, a[1] + f.n[1] * dw), (b[0] + f.n[0] * dw, b[1] + f.n[1] * dw))
+F15 = Fr_dw((119.9, -131.3), (138.9, -141.7), STRIP_DW); F09 = Fr_dw((138.9, -141.7), (152.7, -150.2), STRIP_DW)
 Fc = Fr(UV(5.43, 1.56), UV(12.0, 1.56)); Fe = Fr(UV(12.6, 2.41), UV(14.55, 2.41))
 Fi = Fr((166.7, -156.3), (169.7, -159.1)); FA = Fr((169.7, -159.1), (187.7, -173.8))
 
@@ -219,7 +226,7 @@ def plants(p, F, u0, u1, y, w0, w1, step=0.2):
                 bm.free()
         k += 1; u += step
 
-# ================================================================== 313-315 strip (shop plane w 2.0, fascia 2.95–4.0)
+# ================================================================== 313-315 strip (shop plane w 2.0 in F15 = 1.4 m real, fascia 2.95–4.0)
 cabinet('shawarma_sign', F15, 0.3, 8.5, 2.98, 3.98, 2.03, 2.13, '#b3202b', 'shawarma', trim='#9c1a24')
 d = decal('shawarma_posters', F15, 0.7, 3.5, 0.72, 1.32, 1.93, 'foodA'); decal(None, F15, 5.4, 8.15, 0.72, 1.32, 1.93, 'foodA', p=d)
 neon_text('shawarma_open', F15, 'OPEN', 6.6, 2.33, 1.94, 0.17, 'lampNeonGreen')
@@ -237,7 +244,7 @@ decal(None, F15, 10.4, 13.3, 0.72, 1.3, 1.93, 'foodB', p=d); decal(None, F15, 15
 neon_text('poke_open', F15, 'OPEN', 10.75, 2.635, 1.945, 0.14, 'lampNeonBlue')
 tubes('poke_open_ring', [ring(F15, 10.75, 2.635, 1.94, 0.3, 0.13)], r=0.006, mat='lampNeonRed')
 
-# ================================================================== 309-311 strip (shop plane w 2.0, fascia 3.1–4.05)
+# ================================================================== 309-311 strip (shop plane w 2.0 in F09 = 1.4 m real, fascia 3.1–4.05)
 cabinet('vape_sign', F09, 0.3, 5.3, 3.12, 4.03, 2.02, 2.12, '#141414', 'vape', trim='#222222')
 decal('vape_window', F09, 1.75, 2.45, 1.0, 2.5, 1.92, 'vapeWin')
 cabinet('amelia_sign', F09, 8.15, 16.15, 3.1, 4.55, 2.02, 2.36, '#121212', 'amelia', trim='#1e1e1e')

@@ -94,7 +94,10 @@ export function buildLandscape(K, ctx) {
     for (const o of [-0.75, 0.75]) K.box(0.06, 0.42, 0.45, x + c * o, 0, z - s * o, a, 'rail');
     ctx.colliders.addBox(x, z, 1.8, 0.5, a, 0, 0.9);
   }
-  // instanced trees: trunk + foliage clusters
+  // instanced trees: trunk + foliage clusters. Not in region 1 (West Village / West Centennial, x < -130): the greenery
+  // module owns the trees there (LiDAR / inventory species trees), so planting ours too doubled them.
+  const G = REGIONS[0];
+  for (let i = trees.length - 1; i >= 0; i--) { const [x, z] = trees[i]; if (x > G.minX && x < G.maxX && z > G.minZ && z < G.maxZ) trees.splice(i, 1); }
   if (trees.length) {
     const trunkG = new THREE.CylinderGeometry(0.16, 0.24, 3.4, 7); trunkG.translate(0, 1.7, 0);
     const parts = [];

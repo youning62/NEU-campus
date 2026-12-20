@@ -29,16 +29,21 @@ export async function build(ctx) {
   ctx.colliders.addPolygon([at(18.6, 0), at(22.0, 0), at(22.0, 0.45), at(18.6, 0.45)], 0, 7.5);
   // ?noglb fallback: plain massing from the OSM footprints (no hand-placed geometry)
   // r2 site edge: black iron picket fence (1.5 m on a granite curb) at the back of the sidewalk around the NE planted
-  // beds, gate opposite the NE porch door (fence + beds are modelled in the .blend). The St Stephen frontage fence is
-  // omitted: the game's sidewalk runs up to the narthex. siteKeepOut stops streetscape's 'ststephen-n' railing,
+  // beds, gate opposite the NE porch door (fence + beds are modelled in the .blend). siteKeepOut stops streetscape's 'ststephen-n' railing,
   // street trees and lamps from doubling it on the corner piece.
-  const fA = [at(1.6, 0), [133.4, -240.6], [138.4, -247.8], at(19.451, 8.624)];
+  // r3: SE narthex run (wall -> street edge -> 3.6 m step-out to the NE run's first point), one continuous line
+  // open gap (paved) in front of the red narthex door: n -9.15..-6.35 on the SE run
+  const fS = [[127.4, -231.6], [128.88, -230.26], at(-2.073, -9.15)];
+  const fA = [at(-2.051, -6.35), [135.58, -237.66], at(1.6, 0), [133.4, -240.6], [138.4, -247.8], at(19.451, 8.624)];
+  ctx.colliders.addPolyline(fS, 0, 1.5);
   const fB = [at(21.149, 8.546), [122.3, -261.3], at(23.8, 5.8)];
   ctx.colliders.addPolyline(fA, 0, 1.5);
   ctx.colliders.addPolyline(fB, 0, 1.5);
   ctx.siteKeepOut = ctx.siteKeepOut || [];
   ctx.siteKeepOut.push([[133.49, -239.68], [133.97, -240.2], [139.34, -247.93], [122.75, -261.84], [120.96, -259.92],
     at(23.8, 5.8), at(22.0, 5.8), at(22.0, 0), at(1.6, 0)]);
+  ctx.siteKeepOut.push([at(1.6, 0), at(-2.7, 0), at(-2.7, -6.35), at(0.53, -6.35)],      // r3 SE bed, minus the door gap
+    [at(0.06, -9.15), at(-2.7, -9.15), at(-2.7, -10.0), at(-0.08, -10.0)]);
   const B = new Batch();
   shell(B, ctx, main.p, { h: 13.8, mat: M.brick, color: '#c39a6c', roofColor: '#6e6d70', collide: false });
   shell(B, ctx, annex.p, { h: 4.2, mat: M.brick, color: '#c39a6c', roofColor: '#6e6d70', collide: false });

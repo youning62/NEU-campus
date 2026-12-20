@@ -14,7 +14,16 @@ function draw(g, W, H) {
     g.fillStyle = col; g.font = `${bold} ${size}px ${font}`; g.textAlign = 'center'; g.textBaseline = 'middle';
     arr.forEach((t, i) => g.fillText(t, x, y + i * size * 1.15));
   };
-  for (let row = 0; row < 2; row++) {
+  // row 1 (bottom half of the atlas): Museum of Fine Arts frontage banners, white / yellow verticals (Mapillary 1123071553670904)
+  {
+    const y0 = ch;
+    const mfa = (cx, bg, fg, words) => { g.fillStyle = bg; g.fillRect(cx, y0, cw, ch); lines(cx + 64, y0 + 40, words, 26, fg, 'Georgia, serif'); g.fillStyle = fg; g.fillRect(cx + 20, y0 + 214, 88, 3); lines(cx + 64, y0 + 232, ['mfa.org'], 13, fg, 'Helvetica, Arial, sans-serif', ''); };
+    mfa(0, '#f4f1e8', '#111111', ['M', 'F', 'A']);
+    mfa(cw, '#f2c230', '#111111', ['Art', 'for', 'all']);
+    mfa(cw * 2, '#f4f1e8', '#111111', ['Museum', 'of Fine', 'Arts', 'Boston']);
+    mfa(cw * 3, '#f2c230', '#1a1a1a', ['M', 'F', 'A']);
+  }
+  for (let row = 0; row < 1; row++) {
     const y0 = row * ch;
     // 0: red with white N + wordmark
     g.fillStyle = RED; g.fillRect(0, y0, cw, ch);
@@ -56,7 +65,8 @@ export function bannerTexture() {
 const Y0 = 3.72, Y1 = 5.55, Z0 = 0.1, Z1 = 0.88;
 function quad(cell, side, front) {
   // plane in the local z-y plane, normal +x (front) or -x (back). side = +1 road side, -1 building side
-  const u0 = cell * 0.25, u1 = u0 + 0.25, v0 = 0.5, v1 = 1.0; // top row (row 0 is drawn at canvas top => v 0.5..1)
+  const c4 = cell % 4, row = cell >> 2; // cells 0-3 NEU (canvas top => v 0.5..1), 4-7 MFA (v 0..0.5)
+  const u0 = c4 * 0.25, u1 = u0 + 0.25, v0 = row ? 0 : 0.5, v1 = row ? 0.5 : 1.0;
   const za = side * Z0, zb = side * Z1;
   const xo = front ? 0.012 : -0.012;
   // corners: (z near pole, y low), (z far, y low), (z far, y high), (z near, y high)

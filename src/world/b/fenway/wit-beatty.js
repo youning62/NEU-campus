@@ -39,8 +39,8 @@ export async function build(ctx) {
   K.collide(WING, 0, 6.7);
   K.collide(T_SE, 0, 22.35);
   K.collide(T_SW, 0, 22.15);
-  // teleport: on the quad, facing the Flanagan Campus Center doors (north pavilion, near its east end)
-  const door = [-497.9, 450.5], tp = [-498.5, 433.0];
+  // teleport: on the quad, facing the Flanagan Campus Center doors (north pavilion, near its west end, by the NW tower)
+  const door = [-521.2, 438.8], tp = [-515.0, 423.0];
   K.label({ name: meta.name, zh: meta.zh, poly: OSM_RING, x: -525, z: 466,
     teleport: { x: tp[0], z: tp[1], yaw: yawTo(tp[0], tp[1], door[0], door[1]) } });
 }

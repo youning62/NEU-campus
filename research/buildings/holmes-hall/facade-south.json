@@ -1,0 +1,7 @@
+{
+  "facade": "south: party wall with Meserve Hall (x -143.6 .. -128.1) + 2.5 m return to the alley",
+  "a": [-143.6, 221.4], "b": [-125.6, 222.7], "len": 18.05,
+  "note": "Commons 'Leon Street in Boston, March 2020' (Edward Orde, CC BY-SA 4.0): Meserve (basement + 4 storeys, roof ~17 m) is lower, so Holmes' south wall shows above it: red brick, buff toothed quoins at the SW corner, the stone cornice and the buff parapet with red bands wrap round. No windows visible above Meserve.",
+  "wall": {"color": "#76503f", "material": "brick", "upper_color": "#c9b48e", "upper_from": 19.65},
+  "cornice": "as west", "parapet": "as west"
+}

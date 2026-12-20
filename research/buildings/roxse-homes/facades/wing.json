@@ -1,0 +1,28 @@
+{
+ "wall": {
+  "color": "#d6cebd",
+  "material": "stucco"
+ },
+ "trim": {
+  "color": "#1f4a36",
+  "note": "green metal coping 0.42 m, canopies, oriels"
+ },
+ "panels": {
+  "upper": "#c9a294",
+  "lower": "#a59a96"
+ },
+ "floor_h": 3.0,
+ "floors": "2 (6.5 m) / 3 (9.0 m) / annex 2 (5.6 m)",
+ "window": {
+  "w": 1.5,
+  "sill": 0.85,
+  "head": 2.55,
+  "frame": "#1f4a36",
+  "mullions": {
+   "v": 1,
+   "h": 1
+  }
+ },
+ "units": "middle block: 6 mirrored 7.18 m townhouse units [door+canopy | window | 2-storey green oriel | narrow window]",
+ "blocks_uv": "see .agent/roxse-homes/build_roxse.py BLK (u along street from SW, y towards lot)"
+}

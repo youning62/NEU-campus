@@ -13,7 +13,7 @@ bpy.ops.export_scene.gltf(filepath=raw, export_format="GLB", export_extras=True,
 repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 gp = os.path.join(repo, "node_modules", ".bin", "gltfpack")
 if os.path.exists(gp):
-    subprocess.run([gp, "-i", raw, "-o", out, "-cc", "-kn", "-km", "-ke"], check=True)
+    subprocess.run([gp, "-i", raw, "-o", out, "-cc", "-kn", "-km", "-ke", "-kv"], check=True)
     os.remove(raw)
 else:
     print("gltfpack missing (npm ci): writing uncompressed"); os.replace(raw, out)

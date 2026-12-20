@@ -11,6 +11,7 @@ import { initLaneB } from './ui/laneB.js'; // [LANE B]
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { GLB } from './world/b/_glb.js';
 import { addGLB } from './world/lib/glb.js';
+import { createFarCull } from './world/lib/farCull.js';
 
 const loading = document.getElementById('loading');
 const bar = document.getElementById('loading-bar');
@@ -21,7 +22,15 @@ async function start() {
   const ctx = createEngine(document.getElementById('c'), data);
   ctx.footprints = createFootprints(data);
   ctx.NEU_NAMES = NEU_NAMES;
+  // Shared shopfront list: shop blocks / building modules push {edge:[[x,z],[x,z]], awningDepth (m), name?}
+  // during build(); streetscape modules (which run later) read it, e.g. for tree / lamp clearance from awnings.
+  ctx.shopfronts = [];
   window.__ctx = ctx;
+  // Core campus (Snell / main gate / Curry loop + the quads) stays full quality; the periphery (MFA, west
+  // Huntington, Green Line portal, Fenway, Columbus...) is culled to proxies sooner and casts no shadows.
+  // ctx.coreFactor(x, z): 0 inside the core, ramping to 1 at coreRadius + 300 m (for fading expensive effects).
+  ctx.coreCenter = new THREE.Vector3(60, 0, 60); ctx.coreRadius = 190;
+  ctx.coreFactor = (x, z) => THREE.MathUtils.clamp((Math.hypot(x - ctx.coreCenter.x, z - ctx.coreCenter.z) - ctx.coreRadius) / 300, 0, 1);
 
   // 1) Per-building modules (src/world/b/<region>/<slug>.js) and shop blocks (src/world/shopblocks/*.js)
   //    OVERRIDE the round-1 modules: the buildings / POIs they claim are hidden from legacy modules.
@@ -93,7 +102,8 @@ async function start() {
     for (const o of ctx.scene.children) if (!before.has(o) && !o.userData.module) o.userData.module = name;
     // Blender pipeline: if assets/glb/... exists for this module, its meshes replace the JS-built ones
     // (colliders, labels, doors and POIs from build() stay). ?noglb shows the JS version for comparison.
-    if (GLB[name] && !new URLSearchParams(location.search).has('noglb')) {
+    // a module stubbed out by build --only must not load its GLB (it would z-fight the generic OSM box it no longer replaces)
+    if (GLB[name] && !mod.__stub && !new URLSearchParams(location.search).has('noglb')) {
       const objs = ctx.scene.children.filter((c) => c.userData.module === name);
       // the JS materials, in GLTFExporter order (Blender names unnamed ones "Material_<i>"), so addGLB can
       // restore what glTF can't carry: linear (data) texture colour space and kit shader patches
@@ -108,7 +118,7 @@ async function start() {
   }
 
   // Blender pipeline hooks (tools/export-glb.mjs): list modules and export one module's objects as GLB (base64)
-  window.__moduleNames = () => [...new Set(ctx.scene.children.map((o) => o.userData.module).filter(Boolean))];
+  window.__moduleNames = () => [...new Set(ctx.scene.children.map((o) => o.userData.module).filter((m) => m && m !== 'farProxy'))];
   window.__exportGLB = (name) => new Promise((res, rej) => {
     const objs = ctx.scene.children.filter((o) => o.userData.module === name);
     if (!objs.length) return res(null);
@@ -139,6 +149,34 @@ async function start() {
 
   // initial camera: URL ?cam=x,y,z,yawDeg,pitchDeg&t=hours
   const q = new URLSearchParams(location.search);
+
+  // Render pipeline perf (research/perf/audit.md, "Pipeline fixes"). ?pipe=0 turns all of it off for A/B.
+  //   ?far=<m>      building modules (b/*, shopblocks/*) touching the core campus that are farther than this are hidden
+  //                 and drawn as merged far proxies (one draw per 250 m tile). Default 350; ?far=0 = off (also ?farp).
+  //   ?shadowdt=<s> shadow map is re-rendered only when the player moves > 2 m, the view turns > 8 deg,
+  //                 the sun moves, or at least every <s> seconds (moving cars / people). Default 0.25; 0 = every frame.
+  //   ?shadows=<m>  half-size of the sun's shadow frustum, pushed forward along the view. Default 120 (was 160, centred).
+  const pipeOff = q.get('pipe') === '0';
+  const farNear = pipeOff ? 0 : q.has('far') ? +q.get('far') : 350;
+  const byName = new Map(), byId = new Map();
+  for (const b of data.buildings) { if (b.far) continue; byId.set(b.id, b); if (b.name) (byName.get(b.name) || byName.set(b.name, []).get(b.name)).push(b); }
+  const modReplaces = new Map([...BUILDING_ENTRIES.map((e) => ['b/' + e.name, e.mod]), ...SHOPBLOCK_ENTRIES.map((e) => ['shopblocks/' + e.name, e.mod])]);
+  const footprintsFor = (name) => {
+    const out = new Set();
+    for (const r of modReplaces.get(name)?.replaces || []) { if (byId.has(r)) out.add(byId.get(r)); for (const b of byName.get(r) || []) out.add(b); }
+    return [...out].filter((b) => b.p && b.p.length >= 3);
+  };
+  // core campus / periphery split: see ctx.coreCenter above
+  //   ?farp=<m>  near radius for periphery modules (default 200)
+  const farPeri = q.has('farp') ? +q.get('farp') : 200;
+  if (farNear > 0) {
+    const t0 = performance.now();
+    const fc = createFarCull(ctx, { near: farNear, nearPeri: farPeri, core: { x: ctx.coreCenter.x, z: ctx.coreCenter.z, r: ctx.coreRadius }, hyst: 30, tile: 250, footprintsFor });
+    fc.build();
+    ctx.farCull = fc;
+    ctx.onUpdate((dt) => fc.tick(dt));
+    console.log(`[farCull] ${JSON.stringify(fc.stats())} ${(performance.now() - t0).toFixed(0)} ms`);
+  }
   ctx.time.set(q.has('t') ? parseFloat(q.get('t')) : 15.5);
   if (q.has('cam')) {
     const [x, y, z, yw = 0, pt = 0, fov = 0] = q.get('cam').split(',').map(Number);
@@ -159,16 +197,36 @@ async function start() {
   const clock = new THREE.Clock();
   let elapsed = 0, frames = 0;
   const sun = ctx.sun;
+  const shadowDt = pipeOff ? 0 : q.has('shadowdt') ? +q.get('shadowdt') : 0.25;
+  const SS = pipeOff ? 160 : q.has('shadows') ? +q.get('shadows') : 120;
+  const shadowFwd = pipeOff ? 0 : 0.45; // frustum centre pushed this fraction of SS ahead of the player
+  Object.assign(sun.shadow.camera, { left: -SS, right: SS, top: SS, bottom: -SS });
+  sun.shadow.camera.updateProjectionMatrix();
+  const R = ctx.renderer;
+  R.shadowMap.autoUpdate = shadowDt <= 0;
+  let shAge = Infinity, shX = Infinity, shZ = Infinity, shYaw = 0, sunMoved = true;
+  const lastSun = new THREE.Vector3();
+  ctx.time.onChange((t) => { if (t.sunDir.distanceToSquared(lastSun) > 1e-8) { lastSun.copy(t.sunDir); sunMoved = true; } });
+  ctx.shadowUpdates = 0;
   function frame() {
     const dt = Math.min(clock.getDelta(), 0.1);
     elapsed += dt;
     player.update(dt);
     for (const fn of ctx.updaters) fn(dt, elapsed);
-    // shadow camera follows player, snapped to texels to avoid shimmering
-    const step = 320 / 4096;
-    const cx = Math.round(player.pos.x / step) * step, cz = Math.round(player.pos.z / step) * step;
-    sun.target.position.set(cx, 0, cz);
-    sun.position.set(cx + ctx.time.sunDir.x * 800, Math.max(ctx.time.sunDir.y, 0.05) * 800, cz + ctx.time.sunDir.z * 800);
+    // shadow camera follows player (pushed ahead along the view), snapped to texels to avoid shimmering.
+    // On-demand: only re-rendered after a real change (see ?shadowdt above).
+    const yaw = player.yaw ?? ctx.camera.rotation.y;
+    shAge += dt;
+    const moved = Math.hypot(player.pos.x - shX, player.pos.z - shZ) > 2, turned = Math.abs(Math.atan2(Math.sin(yaw - shYaw), Math.cos(yaw - shYaw))) > 0.14;
+    if (R.shadowMap.autoUpdate || moved || turned || sunMoved || shAge >= shadowDt) {
+      shX = player.pos.x; shZ = player.pos.z; shYaw = yaw; sunMoved = false; shAge = 0;
+      const step = (2 * SS) / sun.shadow.mapSize.x;
+      const fx = player.pos.x - Math.sin(yaw) * SS * shadowFwd, fz = player.pos.z - Math.cos(yaw) * SS * shadowFwd; // yaw 0 looks north (-z)
+      const cx = Math.round(fx / step) * step, cz = Math.round(fz / step) * step;
+      sun.target.position.set(cx, 0, cz);
+      sun.position.set(cx + ctx.time.sunDir.x * 800, Math.max(ctx.time.sunDir.y, 0.05) * 800, cz + ctx.time.sunDir.z * 800);
+      R.shadowMap.needsUpdate = true; ctx.shadowUpdates++;
+    }
     ctx.renderer.render(ctx.scene, ctx.camera);
     hud.update(dt);
     if (++frames === 3) window.__ready = true;

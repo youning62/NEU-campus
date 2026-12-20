@@ -68,7 +68,8 @@
   agents' changes.
 - Final (Blender GLB species, same-day pair): baseline with the greenery module stubbed and legacy trees on, 234 calls /
   1,259,160 tris; greenery 229 calls / 1,063,019 tris (−5 calls, −196k tris). The first JS-geometry version measured 84
-  calls and 701k tris against an 89 / 859k baseline the same day. With allb at the top-down poses: ≈122–126 calls, 700–737k tris.
+  calls and 701k tris against an 89 / 859k baseline the same day. Clean rebuild after the UV fix (2026-12-19, same pose and module set): 258 calls / 1,075,151 tris for the whole
+  frame, which other agents have grown since. With allb at the top-down poses: ≈122–126 calls, 700–737k tris.
 
 ## Open issues
 - Non-inventoried private and institutional trees are missing where OSM has none: the Columbus Ave spruces opposite
@@ -84,3 +85,96 @@ compare-{columbus_1503467935026186,gains_1607109350718071,fenway_503223060820901
 
 ## Seen in logs, not greenery
 `[streetscape/bus-stops] TypeError: placed is not a function`.
+
+## Fixes 2026-12-19
+- Crown stripes ("watermelon" bands): `spherical_uv` subtracted the world centre from object-local vertex coords, so each
+  crown sampled a thin sliver of the atlas. Now centred at the origin; GLBs re-exported.
+- RGBA COLOR_0 is converted to RGB at load (index.js), and the tint patch also handles USE_COLOR_ALPHA. A clean build
+  shows 0 "dimension mismatch" errors.
+
+## Round 2 (2026-12-19)
+### Sizes: LiDAR + recalibrated allometry
+- City of Boston 2024 LiDAR tree centroids (height + crown radius, `lidar_trees_2024.json`, 28,559 within ±1.45 km) are matched
+  one-to-one to the BPRD trees within 3 m (4,922 of 8,101). A matched tree uses the measured height, and its crown is clamped
+  to 0.7–2.0× the allometry. Unmatched trees use the DBH allometry fitted to those matches:
+  H = (3.2 + 0.25·cm)·kH and D = (1.5 + 0.21·cm)·kW per model, so 60 cm DBH gives about 18–20 m height and a 13–15 m crown
+  (the old fit gave 14 / 11 m). The calibration table comes from `.agent/greenery/calib.py`.
+- Ortho check at 5 trees (`.agent/greenery/crown5.png`). The leaf-off branch spread matches the LiDAR crown at each:
+  - Gainsborough corner 13 m
+  - Fenway 16 m
+  - Huntington 9 m
+  - St Stephen 9 m
+  - Columbus 7.5 m
+### Crowns: 9 Blender species models (`.agent/greenery/make_trees2_blend.py`)
+- Scaffold branches and sub-branches carry smooth 16-segment noise-displaced clumps at their tips. Gaps between clumps show
+  the scaffold, and alpha leaf cards break up the silhouette.
+- Shapes per model:
+  - honeylocust: airy, open
+  - londonplane: rounded, irregular
+  - pinoak: pyramidal, lower limbs drooping
+  - linden: dense oval
+  - zelkova: vase
+  - cherry: small, spreading
+  - spruce: conical tiers
+  - oak (new): broad, spreading. Used for oaks, American elm, silver maple and beech.
+  - willow (new): dome with a hanging curtain and strands.
+- Near models are 2.1–2.9k tris (spruce 0.5k). LOD1 is 256 tris: one 16×8 shell, the envelope of the near model's clumps.
+- Willow oak ('Oak, Willow') maps to oak, not willow.
+- Budget: cherry, spruce and willow draw near models to 75 m and then the impostor (no LOD1 band), so trees stay ≤ 16 calls.
+### Prominent private / park / reservation trees
+- Unmatched LiDAR crowns ≥ 6 m in the campus box are placed if they are within 10 m of a public street (service roads
+  excluded) or on park ground. They are skipped on site keep-out and building ground and in the campusSouth courtyards
+  (except the curb strip). A crown/height ratio < 0.5 marks a conifer, which covers the Columbus spruces.
+  Placed: 672 in the latest build.
+- Green Line reservation (x < −265, from MFA west to the end of the verge): LiDAR crowns ≥ 3.5 m are snapped to
+  `ctx.greenline.verge[].pts`. They are rejected on platforms (`platforms[].poly`) and within 1.5 m of a catenary pole, and
+  crowns stay within the track clearance + 0.8 m. If ctx.greenline is missing, the fallback pushes them off the rails.
+  The clean full build places 27, at MFA and along the verge west to x −890. The 7 crowns inside platform outlines are
+  excluded.
+### Planting
+- Forsyth St east raised bed: traced, with a granite rim and ornamental grasses.
+- ISEC/EXP plaza beds are left to the campusSouth site module, which lays out that plaza; traced beds crossed its design.
+- St Stephen yards follow fences-railings' yard line (`runs.js`: 1.9 m N, 1.7 m S, 8 stoop openings): a hedge 0.45 m behind
+  the fence, plus mulch and occasional shrubs or grasses up to the facade.
+- Leon St: the game already has lawn / brick where the ortho shows verges, so no overlay was added.
+- Props `planting-grass` and `planting-hedge` (Blender) use the shared tree material with an instance tint.
+- Grates, pits and bed rims / mulch are one static mesh. Planting totals 3 calls: static mesh, grasses, hedges.
+### Awnings
+- Uses `ctx.shopfronts` ({edge, awningDepth}; entry shape is normalised and malformed entries are skipped) when non-empty.
+  Otherwise it falls back to the shop-POI walls with a 1.7 m awning.
+### Robustness
+- The reservation / private and planting passes are isolated in try/catch blocks, so the street trees and the
+  `[greenery] trees` log line always survive.
+- Probable cause of the `reading '0'` error near Tremont: strict destructuring of `ctx.shopfronts` entries.
+- `?nogreen=1` skips greenery meshes, for budget A/B tests.
+### Budget (allb build, greenery's share by A/B)
+| view | calls | tris |
+|---|---|---|
+| Gainsborough | 15 | 194k |
+| Columbus | 13 | 156k |
+| Forsyth | 12 | 148k |
+| St Stephen | 11 | 128k |
+| Fenway | 13 | 167k |
+- Clean full build, Huntington station pose: 9 calls / 92k tris (359/1.118M with greenery vs 350/1.026M with ?nogreen).
+  `[greenery] trees 9637` is logged, with no greenery errors at the station or at Tremont (450, 290).
+
+## r3 (campus trees, cheaper off campus, spruce fix)
+
+- **Keep-out opt-in**: any `ctx.siteKeepOut` polygon with `poly.trees === 'greenery'` is planted by greenery from the
+  2024 LiDAR crowns (d >= 4 m) inside it; all other keep-outs still block. Main should flag:
+  `site-centennial-common.js keepOut(ctx,[oval])` (40 pts, first [-86.5,292.3]) and
+  `site-krentzman-quad.js keepOut(ctx,[D.park])` (18 pts, first [85.7,-74.5]). Local check: `?gtrees=1` flags both from
+  greenery's side (test builds only).
+- **Unclaimed campus ground** (CAMPUS_BOX, not a keep-out, not a campusSouth landscape REGION) is planted from LiDAR too.
+  Trunk rules: >= 1 m from buildings, footClear >= 0.6 m from OSM paths, walkable height <= 0.25 (no stairs or terraces),
+  no pedestrian/parking areas, not near another tree, 1.5 m collider probe (ctx.colliders.resolve) clear.
+  Full build: campus 160 (425 candidates; 128 already used, 60 path, 48 site, 12 collider, 10 building).
+- **CAMPUS_BOX** = x -380..250, z -80..400, united with ctx.coreCenter/coreRadius (main.js 60,60 r190, which alone misses
+  Centennial, Snell/Curry and West Village). Inside: near 55 / LOD1 150 (near-only species 75). Outside: 30 / 80 (40).
+- **Spruce**: no random OSM conifers; a LiDAR or OSM tree becomes a spruce only with d/h < 0.5, h > 8 and evidence
+  (BPRD conifer within 30 m or one of the 3 Columbus spruces). Conifers 226 -> 46. None within 30 m of Leon St / Holmes (-120,210).
+- Budgets (allb build, greenery = with minus ?nogreen=1): station 277/837k vs 267/742k = **10 calls / 95k tris**;
+  Gainsborough 109/736k vs 97/594k = **12 calls / 142k** (r2: 15 / 194k).
+- Clean full build: `[greenery] trees 9797`, reservation 27, no greenery errors, 0 "dimension mismatch".
+- Open: the west Centennial lawns (x < -130) sit inside campusSouth/landscape.js REGION 1 (-360..-130, 110..390), which
+  plants its own trees there, so greenery skips them; Krentzman has only 7 unmatched LiDAR crowns (the ortho shows 2-3 big trees).

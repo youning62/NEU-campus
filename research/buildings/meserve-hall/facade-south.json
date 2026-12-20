@@ -1,0 +1,137 @@
+{
+ "wall": {
+  "color": "#74493d",
+  "material": "brick",
+  "brick": {
+   "bond": "common (header every 6th course)"
+  }
+ },
+ "mortar": "#8c8278",
+ "trim": {
+  "color": "#b3ab9c",
+  "note": "granite sills"
+ },
+ "floor_heights_note": "raised basement + 4 storeys; window rows (sill, crown) m above grade",
+ "rows": {
+  "basement": [
+   0.45,
+   1.5
+  ],
+  "1": [
+   2.45,
+   5.28
+  ],
+  "2": [
+   6.18,
+   9.01
+  ],
+  "3": [
+   9.91,
+   12.74
+  ],
+  "4": [
+   13.64,
+   15.84
+  ]
+ },
+ "window": {
+  "type": "segmental arch",
+  "w": 1.55,
+  "rise": 0.2,
+  "recess": 0.17,
+  "frame": "#3b3532",
+  "glass": "#3f4d5a",
+  "sash": "double-hung, meeting rail at 44 %",
+  "arch_ring": "brick soldier course 0.22 m, projects 0.025",
+  "sill": "granite 0.12 m, projects 0.06, 0.1 m wider each side",
+  "ac_units": "#d8dad7, 0.66 x 0.42 x 0.52 m"
+ },
+ "basement_window": {
+  "w": 1.45,
+  "rise": 0.22,
+  "sill_h": 0.18,
+  "mullion": "centre"
+ },
+ "parapet": {
+  "top": 16.4,
+  "coping": {
+   "top": 16.5,
+   "material": "metal",
+   "color": "#6e7072",
+   "overhang": 0.04
+  }
+ },
+ "roof": {
+  "deck": 16.05,
+  "membrane": "#c9c9c5"
+ },
+ "facade": "south / plaza",
+ "a": [
+  -145.7,
+  258.8
+ ],
+ "b": [
+  -130.2,
+  259.7
+ ],
+ "length": 15.53,
+ "bays": {
+  "count": 0
+ },
+ "mural": {
+  "u": [
+   0.6,
+   14.93
+  ],
+  "y": [
+   5.0,
+   15.2
+  ],
+  "note": "painted mural (abstract stand-in texture, own drawing)"
+ },
+ "entrances": [
+  {
+   "x": 4.6,
+   "w": 1.0,
+   "h": 2.2,
+   "sill": 0.55,
+   "type": "door",
+   "note": "metal door, landing 1.6 x 1.4 m, 2 steps down to the west, railing, lamp"
+  },
+  {
+   "x": 10.9,
+   "w": 1.4,
+   "h": 2.55,
+   "type": "arch",
+   "note": "twin glazed doors"
+  },
+  {
+   "x": 13.3,
+   "w": 1.4,
+   "h": 2.55,
+   "type": "arch"
+  }
+ ],
+ "canopy": {
+  "u": [
+   9.4,
+   14.8
+  ],
+  "bottom": 2.75,
+  "top": 3.6,
+  "depth": 1.0,
+  "type": "red quarter-barrel awning",
+  "color": "#a7424d",
+  "lamps": "2 globe lamps"
+ },
+ "extras": [
+  "downspout u 0.9",
+  "2 floodlights on the parapet (u 4.5, 11.5)"
+ ],
+ "sources": [
+  "mapillary:1629599392298434",
+  "mapillary:1133068806280233",
+  "mapillary:1294989616135745",
+  "commons:Meserve_Hall,_Northeastern_University.jpg (2008)"
+ ]
+}

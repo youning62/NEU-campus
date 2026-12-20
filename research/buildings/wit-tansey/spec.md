@@ -30,6 +30,45 @@ OSM w29611938 Tansey Gymnasium  osm h=12.0 est=1
 
 Mapillary images: CC-BY-SA 4.0, Mapillary contributors (ids in file names; see research/ATTRIBUTION.md).
 
-## Notes (hand-written)
+## Notes (hand-written, 2026-12-19, wit-tansey agent)
 
-_TODO: architect/year/floors/materials, per-facade bay rhythm, windows, bands, entrances, signage, roof equipment, landscape._
+**Not brick:** buff/taupe precast concrete. Blender source `assets/blender/fenway/wit-tansey.blend`, generator `.agent/wit-tansey/build.py` (headless), export `assets/glb/fenway/wit-tansey.glb`.
+
+### Massing (OSM footprint + BPDA heights)
+- **Gym box:** a true rectangle, 53.14 x 38.24 m: (-483.5,540) (-518,523.5) (-495.3,475.5) (-460.7,492). Fascia top / coping 9.35 m (BPDA 9.19-9.40), roof deck 9.0 m. Light membrane roof (ortho: white).
+- **NE annex:** OSM ring from (-484.6,480.6) to (-464.7,490.1). Its SW wall sits on the gym NE wall line, and its E face is coplanar with the gym E face; there is a 4.4 x 7.5 m notch at the S corner. Coping 12.45 m (BPDA 12.46-12.62). Dark membrane roof (Esri: black).
+- **Rooftop:** penthouse (-473.7,468.6)/(-477.0,475.2)/(-473.9,476.8)/(-470.6,470.2) to 15.37 m (BPDA), with louvre bands on its N and E faces. RTU 1 m high near the S edge (BPDA 13.5 m print, shifted 0.9 m NE to sit on the annex roof). One small unit. Hatches and vents on the gym roof.
+- **Not modelled:** a 2.5 m BPDA print NW of the annex (outside the OSM ring; ownership unclear).
+
+### Gym facades (rectified f0_1, f0_2, f0_3 at 20 px/m; f5_0 and f5_1)
+- **Section:** base concrete panels 0-2.95 m; projecting ledge 2.95-3.20 (+0.08); recessed board-textured upper panels 3.2-7.85 (0.25 behind the face); deep fascia 7.85-9.35 with panel joints every 2 bays; coping lip.
+- **Pilasters:** 0.45 m wide, ground to fascia, 0.06 proud of the fascia face. The corners are L piers.
+- **E (Annunciation Rd, facade 0):** 14 bays x 3.796 m, with 2 base panels per bay (the 3.8 m grid fits all three rectifications).
+  - Bay 8 (30.4-34.2 m from the S corner) has a dark louvre (7.05-7.85).
+  - Bay 10 has the recessed main entrance, 2.3 x 2.7 m and 1.6 m deep, with a glazed double door and a walkway to the sidewalk (f0_1, f0_2).
+  - Bay 2 has a single steel door (f5_0 crop).
+  - Wall-pack lights at 3.6 m in bays 1, 4, 7 and 11.
+- **S (Ward St end, facade 5):** 3.8 m end bays + 3 x 10.21 m middle bays. f5_0 rectified to 3.65 / 9.25 m; that scale is uncertain, so I made it symmetric. A light louvre/panel sits in the left part of the bay W of the E end bay, at 6.35-7.3 m.
+- **W (facade 4):** no usable image (only one 83 m backlit 2017 frame). I gave it the same 14-bay rhythm as E, without openings.
+- **NE end:** same 4-bay rhythm as S. Mostly hidden by the annex.
+
+### Annex
+- **Section:** base panels 0-3.3 (+ledge to 3.5, joints ~1.15 m); mid storey 3.5-7.9 (0.15 behind the base face); slab band 7.9-8.4 and top storey to 12.2, both cantilevered 0.6 m on every street face; coping to 12.45.
+- **Top storey:** slit windows 0.55 x 2.55 m (8.75-11.3) with 2 transoms, blue-reflective glass.
+  - E face: 4 slits at 0.8 / 4.1 / 7.6 / 11.2 m from the S end (f1_0, f1_1).
+  - N face: 5 slits at 2.2 / 6.2 / 10.1 / 11.0 / 15.6 m from the E end (f2_1 crop, perspective-corrected).
+  - Stepped NW faces: one slit each (assumed).
+- **Mid storey:** recessed corner zones with low (3.75-4.4) and high (7.2-7.65) glass strips and a pier at the zone edge. The E face has its zone at the S end, 0-4.6 m (f1_1); the N face has its zone at the W part, beyond 10.9 m from the E end (f2_1, f2_0).
+- **Fittings:** two bronze plaques in the E base near the N end, and a wall light on the N face.
+
+### Colours (sRGB base colour; sunlit samples f0_1 / f1_1 / f5_1, ratios checked against overcast f0_2)
+- Upper panels `wallTansey` #a68e70 (a subtle striated noise map).
+- Fascia, pilasters and annex walls `trimTansey` #c3b192.
+- Base concrete `baseTansey` #b5ac98.
+- Gym roof #c9cac6; annex roof #4a4b4c.
+- Doors and louvres #2f2e2b; metal #9a9c9b.
+- Glass #4a5f6b (`glassTansey`) and #3d5361 (`glassLitTansey`, warm at night). Lamps `lampTansey`.
+
+### Site
+- Black "Wentworth" monument cabinet with a white face on the lawn by the S corner (f5_0).
+- Green utility boxes and street trees are left to other layers.

@@ -15,7 +15,8 @@ export const meta = {
     'mapillary:1160843679855812', 'mapillary:2976212772607683', 'mapillary:480505379719801', 'mapillary:1082388092239363',
     'mapillary:2690974118008077', 'mapillary:1476829884590894', 'mapillary:2894638490749570', 'mapillary:816109335996427',
     'mapillary:165051288881238', 'mapillary:1880466562952573', 'mapillary:1165991885884490',
-    'bpda:BOS-ZXZ8N-35VYJ-S0ZB8', 'bpda:BOS-Y4TEM-ARX42-108SE', 'bpda:ortho2023', 'esri:world-imagery (reference only)',
+    'commons:Northeastern_University_Lake_Hall.jpg (E. Orde, CC BY-SA 4.0)', 'commons:Lake_Hall,_Northeastern_University.jpg (Piotrus, CC BY-SA 2.5)',
+    'mapillary:2690974118008077', 'bpda:BOS-ZXZ8N-35VYJ-S0ZB8', 'bpda:BOS-Y4TEM-ARX42-108SE', 'bpda:ortho2023', 'esri:world-imagery (reference only)',
   ],
 };
 export const replaces = ['w88149480'];

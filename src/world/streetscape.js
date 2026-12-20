@@ -69,7 +69,7 @@ export async function build(ctx) {
     walkLine(r.p, 3, rand, (x, z, ux, uz) => {
       for (const side of [1, -1]) {
         const sw = side > 0 ? r._swR : r._swL; if (!sw) continue;
-        const edge = side > 0 ? r._right : r._left;
+        const edge = geo.edgeAt(r, x, z, side); // follows ground CURB_FIX / WIDTH_FIX
         const nx = -uz * side, nz = ux * side; // outward (right side = (-uz, ux))
         sideSamples.push({ x: x + nx * (edge + 0.7), z: z + nz * (edge + 0.7), ex: x + nx * edge, ez: z + nz * edge, nx: -nx, nz: -nz, ux, uz, r, sw, hw: edge });
       }
@@ -94,6 +94,8 @@ export async function build(ctx) {
   };
   const signalSpots = [];
   S.signalSpots = signalSpots;
+  /** signal / mast poles placed by signals-signs (runs before lamps-furniture): {x, z, h, mast, armYaw (rad), armYawDeg, armLen, arms[], armY} */
+  S.signalPoles = [];
   const updaters = [];
   S.updaters = updaters;
   for (const m of SUBS) {
@@ -447,37 +449,7 @@ export async function build(ctx) {
     }
   }
 
-  // ------------------------------------------------------------------ Bluebikes stations
-  if (!OFF.has('bluebikes')) {
-    const spots = [
-      ['Huntington Avenue', 'Forsyth Street'], ['Ruggles Street', 'Huntington Avenue'], ['Massachusetts Avenue', 'Columbus Avenue'],
-      ['Forsyth Street', 'Hemenway Street'], ['Huntington Avenue', 'Massachusetts Avenue'], ['Columbus Avenue', 'Ruggles Street'],
-      ['Gainsborough Street', 'Saint Stephen Street'], ['Massachusetts Avenue', 'Westland Avenue'],
-    ];
-    const jByNames = (A, B) => geo.junctions.find((j) => { const ns = new Set(j.roads.map((o) => o.r.name)); return ns.has(A) && ns.has(B); });
-    for (const [A, B] of spots) {
-      let j = jByNames(A, B);
-      let cx, cz;
-      if (j) { cx = j.x; cz = j.z; } else { const s = signalSpots.find((_, i) => SIGNALS[i] && ((SIGNALS[i][0] === A && SIGNALS[i][1] === B) || (SIGNALS[i][0] === B && SIGNALS[i][1] === A))); if (!s) continue; cx = s.x; cz = s.z; }
-      // candidate curb samples on street B (side street) 20..60 m from junction
-      const cands = sideSamples.filter((c) => (c.r.name === B || c.r.name === A) && Math.hypot(c.x - cx, c.z - cz) > 22 && Math.hypot(c.x - cx, c.z - cz) < 70);
-      let placed = false;
-      for (const c of cands) {
-        const ry = Math.atan2(c.nx, c.nz); // bikes (local +z) face away from road
-        const along = [c.ux, c.uz];
-        if (c.sw < 3.2) continue;
-        const base = at(c, 0.45);
-        const pts = [-5.2, -2.6, 0, 2.6, 5.2].map((t) => [base.x + along[0] * t - c.nx * 0.7, base.z + along[1] * t - c.nz * 0.7]);
-        if (!pts.every(([x, z]) => geo.roadClear(x, z) > 0.2 && !geo.inBuilding(x, z, 2.2) && geo.free(x, z, 1.0) && crossClear(x, z) > 1)) continue;
-        const sx = base.x, sz = base.z;
-        items.bluebike.push({ x: sx, y: SW_Y, z: sz, ry: ry + Math.PI });
-        for (const [x, z] of pts) geo.occupy(x, z, 1.5);
-        boxC(sx - c.nx * 0.6, sz - c.nz * 0.6, 9.6, 1.6, ry, 1.1);
-        placed = true; break;
-      }
-      void placed;
-    }
-  }
+  // Bluebikes stations: placed by streetscape/lamps-furniture (legacy block removed).
 
   // ------------------------------------------------------------------ street name signs + stop signs
   const names = new Set();

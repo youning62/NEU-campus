@@ -109,3 +109,12 @@ assumed: a few punched windows, service door + roll-up door (garage use). Low ac
   raised W parapet 11.0 m (acroteria to 11.9). BPDA LOD1.5 has no parapets (flat 9.5 m), OSM says 8.7 m.
 - JS module `src/world/b/core/forsyth-building.js`: collider (0–11 m), two entrance stoops (walkable + rail colliders),
   label 福赛斯楼 with teleport on Forsyth St. No JS geometry exists (no `?noglb` fallback).
+
+## Verification status (core lead review r1, 2026-12-19)
+- W facade (Forsyth St): verified (Commons pose-fitted compare). Footprint/roof: verified (BPDA ortho compare).
+- N facade: NW wrap verified (f3_4, f2_0); east part (punched windows, raised entrance with red awning, chimney)
+  only from one oblique, distant pano: position of awning ≈30 m from the NW corner, chimney ≈17 m, both ±3 m.
+- **E facade: UNVERIFIED** (no usable imagery; only a distant background glimpse in the Churchill Plaza photo).
+- **S facade: UNVERIFIED** except the blank W ~10 m with the downpipe (f0_1); the openings east of it are assumed.
+- r1 fix: removed the dark "corner quoin strip" on the N face at the NW corner (rendered as a black full-height band;
+  photos show the cream wall continuing).

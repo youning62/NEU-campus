@@ -27,19 +27,20 @@ Status legend: brief ready · dispatched · review · done (compare images revie
 |---|------|------|---------|------|---|--------|
 | 11 | mfa-garage | MFA Garage (20 Museum Rd) | w29863834 | BOS-C61Z8-9BNT3-BPZIW | 23.4 | **done** (r1 accepted; 10 draws / 10.0k; nit: brick slightly red/dark) |
 | 12 | smfa | SMFA at Tufts, 230 The Fenway (+ Van Alan Clark library) | w29650850 | BOS-MLCJS-3WZ0V-XP0M2 | 19.0 | **done** r1 (11 calls, 15.5k) |
-| 13 | gardner-museum | Isabella Stewart Gardner Museum (palace + Piano wing) | w29650851 | BOS-G4BFZ-…, BOS-IAPA9-…, BOS-1SRE1-…, BOS-5EXLX-… | 26.0 | fix #1 sent (Blender r1: 12 calls, 12.5k) |
+| 13 | gardner-museum | Isabella Stewart Gardner Museum (palace + Piano wing) | w29650851 | BOS-G4BFZ-…, BOS-IAPA9-…, BOS-1SRE1-…, BOS-5EXLX-… | 26.0 | **done** r2 (Blender, 12 calls, 12.8k) |
 | 14 | evans-way-tudbury | MassArt Evans Way / Tudbury residence | w29614453 | BOS-AK5EP-QBLTA-65THE | 23.7 | **done** r3 (Blender GLB 1.04 MB, 12 objects, 39.6k); owner = Wentworth |
 | 15 | louis-prang-row | 64 Louis Prang St, 7 Vancouver St, dorm w29650869 | w29616550, w29947325, w29650869 | BOS-DC0JW-…, BOS-D9Y8C-… | 14–17 | **done** r2 (7 calls, 35.4k) |
 
 ## Priority C — Wentworth south of Huntington (Parker / Ward / Ruggles side)
 | # | slug | name | OSM ids | BPDA | status |
 |---|------|------|---------|------|--------|
-| 16 | wit-ceis | Center for Engineering, Innovation & Sciences | w835089778 | BOS-JR2EV-F3E6N-5Y4DH | dispatched (Blender) |
-| 17 | wit-beatty | Beatty Hall (+ Alumni Library, Dunkin') | w29717385 | BOS-UP94R-DJUUZ-PMGUP | dispatched (Blender) |
-| 18 | wit-annex | Annex Central / Annex South / Annex North | w29650905, w29650915, w29628092 | BOS-LNZEN-772XJ-D70M5 | dispatched (Blender) |
-| 19 | wit-ira-allen | Ira Allen / Center for Sciences & Biomedical Eng. | w29628415 | BOS-YEB97-6S30K-M5PYV | dispatched (Blender) |
-| 20 | wit-tansey | Tansey Gymnasium | w29611938 | BOS-8N5HW-1VR0K-1NM3P | brief ready |
-| 21 | ward-st-headworks | Ward Street Headworks | w29555018 | BOS-DSEUJ-BOR3S-TA266 | brief ready |
+| 16 | wit-ceis | Center for Engineering, Innovation & Sciences | w835089778 | BOS-JR2EV-F3E6N-5Y4DH | **done** r2 (Blender, 12 draws, 6.75k) |
+| 17 | wit-beatty | Beatty Hall (+ Alumni Library, Dunkin') | w29717385 | BOS-UP94R-DJUUZ-PMGUP | **done** r2 (Blender, 12 draws, 29.1k) |
+| 18 | wit-annex | Annex Central / Annex South / Annex North | w29650905, w29650915, w29628092 | BOS-LNZEN-772XJ-D70M5 | **done** r1 (Blender, 10 calls, 28.6k, 735 KB); also claims w29741647 (BPDA corridor/sheds 3–4 m) |
+| 19 | wit-ira-allen | Ira Allen / Center for Sciences & Biomedical Eng. | w29628415 | BOS-YEB97-6S30K-M5PYV | **done** r1 (Blender, 9 calls, 23.8k, 806 KB) |
+| 20 | wit-tansey | Tansey Gymnasium | w29611938 | BOS-8N5HW-1VR0K-1NM3P | **done** r1 (Blender, 11 calls, 2.6k, 474 KB) |
+| 21 | ward-st-headworks | Ward Street Headworks | w29555018 | BOS-DSEUJ-BOR3S-TA266 | ON HOLD (focus narrowed to core NEU) |
+| 22 | annex-porch-block | small grey block by Annex porch (Parker St), low priority | w212127841 | (BPDA match tbd) | ON HOLD (focus narrowed to core NEU) |
 
 ## Out of range / other regions
 - MassArt main campus (621 Huntington: Kennedy, Tower, Design & Media Center) — BPDA BOS-Q84GB-1QFBK-8CVZB etc. at x ≈ −840; **no OSM roads/ground there** (extract ends at x ≈ −704) → skip unless ground is extended.
@@ -85,3 +86,15 @@ See `PALETTE` in `src/world/b/fenway/_kit/index.js`.
 - evans-way-tudbury accepted r3. Nits: shaded M darker than ref (game shade light); M cream trim strong; flat foliage; light curbs; no street trees.
 - gardner-museum r1 (Blender, 12 calls, 12.5k, 0.79 MB): fix #1 sent. Y outline too wide/solid; N entrance box; flat oriel; Piano copper too dark, lobby glass opaque, banner white, stair; greenhouse size; re-shoot Piano compares.
 - wit-annex, wit-ira-allen dispatched (Blender). gardner r2 fixes relayed. Queue: wit-tansey, ward-st-headworks.
+- engine-37 follow-up: the roads-markings curb cut makes the JS apron float (13 cm lip). Fix agent approved: remove the apron quads (L174–187) and drop the lane lines to y≈0.03.
+- wit-beatty r1: fix #1 sent. Pavilion glass opaque; WENTWORTH navy panel sign; concrete lighter with recessed ribbon windows; re-shoot drone compare.
+- wit-ceis r1: fix #1 sent. W face too blue and flat (needs silver fins); roof screen too dark and small; ground glass opaque; E blades black.
+- gardner-museum accepted r2. Nits: Y faint; real N entrance has a projecting white porch (lead spec said flush); banner generic blue; Evans Way compare weak pose; no courtyard.
+- engine-37 apron follow-up closed (ebfaf7c): raised apron removed, lane lines at y 0.03, no lip. wit-tansey dispatched (Blender). ward-st-headworks is next.
+- wit-ira-allen accepted r1. Nits: brick slightly red; basement banding flat; E face guessed. Ground N of building is grass where a fenced parking lot should be (ground/streetscape issue).
+- wit-annex accepted r1. w29741647 claimed (modelled per BPDA, not OSM 12 m). Nits: brick bright red (palette pass with ira-allen); Gothic frontispiece flat; Annex South guessed. Open: w212127841 grey block in front of porch, ownership unknown.
+- wit-tansey accepted r1. Nits: upper panels warm tan vs grey taupe; W face copied; 2.5 m BPDA shed omitted; ground brick-to-wall where photo shows lawn (ground layer).
+- w212127841 added to the inventory as annex-porch-block (low priority; brief written; queued after ward-st-headworks). wit-annex and wit-tansey committed 999aadf.
+- Queue HOLD: user narrowed focus to core NEU campus. No new fenway dispatches (ward-st-headworks, annex-porch-block on hold). Still reviewing wit-beatty r2, wit-ceis r2.
+- wit-beatty accepted r2. Nits: pavilion glass slightly milky in lawn view; brutalist spandrel depth flatter than photo; W/E faces unverified.
+- wit-ceis accepted r2. Nits: W end panels still cream (should be silver-grey); fins faint at distance. Region: 20/22 done, 2 on hold.

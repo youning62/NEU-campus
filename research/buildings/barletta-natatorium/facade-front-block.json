@@ -1,0 +1,10 @@
+{
+  "facade": "front block W (Forsyth St), a = (-88.4,49.9), b = (-76.94,71.77); north face (-75.2,42.8)->(-88.4,49.9) same treatment",
+  "length": 24.7,
+  "wall": {"color": "#e4e2dc", "material": "stucco", "note": "white-painted masonry"},
+  "floors": 1, "floor_heights": [4.9],
+  "window": {"type": "none"},
+  "parapet": {"h": 0.0, "coping": true},
+  "panels": [{"x0": 7.1, "x1": 16.9, "y0": 0.1, "y1": 3.0, "inset": 0.03, "note": "outline of the former kiosk opening (f0_0 2026 vs f0_1 2017)"}],
+  "refs": ["mapillary:1688078486312962", "mapillary:149230310410382", "mapillary:1970260621046716"]
+}

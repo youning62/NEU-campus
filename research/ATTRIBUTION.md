@@ -2471,6 +2471,9 @@
 - Mapillary image 1503467935026186 (2026-11), 1138977538691982 (2026-10), Columbus Ave — CC-BY-SA 4.0, Mapillary contributors — street-level compare.
 - Mapillary image 1607109350718071 (2026-11), 2679279649034795 (2017-10), Gainsborough St — CC-BY-SA 4.0, Mapillary contributors — street-level compare.
 - Mapillary image 503223060820901 (2017-10), Fenway — CC-BY-SA 4.0, Mapillary contributors — reference.
+- City of Boston, Canopy Change Assessment 2019-2024, layer "Tree Centroids 2024" (LiDAR-derived tree centroids with height and crown radius; University of Vermont Spatial Analysis Laboratory with the City of Boston), City of Boston open data — https://gisportal.boston.gov/arcgis/rest/services/BPRD/Tree_Canopy_Data_2024/FeatureServer/12. research/streets/greenery/lidar_trees_2024.json -> data.js (tree heights / crowns; private and reservation trees).
+- Mapillary image 1321742411529834 (2021-05), Forsyth St — CC-BY-SA 4.0, Mapillary contributors — street-level compare.
+- Mapillary image 1765509124536320, Saint Stephen St (fetched by fences-railings, research/streets/mapillary/) — CC-BY-SA 4.0, Mapillary contributors — street-level compare.
 
 ## streetscape/signals-signs
 - City of Boston, Traffic Signals, Analyze Boston, PDDL: research/streets/boston_open/traffic_signals.json (55 records, 51 unique positions) -> src/world/streetscape/signals-signs/data.js (SIGNALS), via research/streets/signals-signs/gen_data.py.
@@ -2478,6 +2481,9 @@
 - OpenStreetMap contributors (ODbL), API 0.6 node tags highway=traffic_signals/stop and crossing=traffic_signals: used to verify signal and stop locations and to relocate "Columbus Ave. & Melnea Cass Blvd." to (121,376).
 - Mapillary images (CC-BY-SA 4.0) used as references and for compare images: 2253974261834011, 2708429382931344, 1412397690680107, 1692119242578934 (Huntington/Opera Pl); 1815990089453071, 1745689467178342, 2222870241965987, 1174601941657862 (Huntington/Forsyth); 1496417729032615, 2388670811945675, 1087457771007182, 4573951366151722 (Huntington/Gainsborough); 1150978054094879, 2146450875978440, 1673986590899654, 1424050433248247 (Columbus/Melnea Cass); 2342935742944315, 1128168210003486 (Huntington/Mass Ave). Files: research/streets/signals-signs/mly/.
 - BPDA 2023 ortho (PDDL) and Esri World Imagery (reference only, not embedded) crops for pole positions.
+- (signals-signs r2) Mapillary pedestrian-signal detections (object--traffic-light--pedestrians, CC-BY-SA 4.0), last seen >= 2020, clustered 4 m -> data.js (PEDSIG), used as real pole anchors; positions only.
+- (signals-signs r2) Mapillary images (CC-BY-SA 4.0) for compares/verification: 1677748783799052, 1114411698086787 (Hunt/Forsyth); 1142850605281166, 1456565939300416, 2582316545598508 (Parker/Ruggles); 1167321779591711 (Opera Pl ped head close-up); 1673986590899654, 1424050433248247 (Columbus/Melnea); 1103547012736054, 957626251679214 (Forsyth); 208490110807843 (Opera); 1541587321138817, 1796008161416546, 1639479487916091, 1146347364800164, 1622828202655315, 29572308979089398 (pole close-up search) — https://www.mapillary.com/app/?pKey=<id>.
+- (signals-signs r2) BPDA/MassGIS 2023 ortho crop in research/streets/signals-signs/compare-top-columbus-melnea.png (PDDL).
 - Mapillary image 2373057116500490 (2025-10-29) — https://www.mapillary.com/app/?pKey=2373057116500490 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-beatty facade 1
 - Mapillary image 5559232160967715 (2026-11-23) — https://www.mapillary.com/app/?pKey=5559232160967715 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-beatty facade 1
 - Mapillary image 152559280085353 (2017-10-10) — https://www.mapillary.com/app/?pKey=152559280085353 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-beatty facade 7
@@ -2551,6 +2557,7 @@ Research references only (nothing embedded in the game):
   2065304974172980, 1852050965802859 and 957581208328703 (313-315 Huntington Ave), plus the streetscape-lead images
   1529475639240601, 1733165185487518, 1148047130948716 and 1123071553670904 — https://www.mapillary.com/app/?pKey=<id>
 - Esri World Imagery (reference only, never embedded): YMCA frontage crop.
+- r2: Mapillary (CC-BY-SA 4.0) 1638476491356325, 1455760486762935, 1450285683340298, 2400819714064709 (Huntington Ave at Engine 37) — research/streets/mapillary/e37*.jpg.
 - Mapillary image 1217269238691616 — https://www.mapillary.com/app/?pKey=1217269238691616 — CC-BY-SA 4.0, Mapillary contributors — ref for hastings-hall (St Botolph end / west return / seam compare)
 - Mapillary image 257970805971532 — https://www.mapillary.com/app/?pKey=257970805971532 — CC-BY-SA 4.0, Mapillary contributors — ref for hastings-hall (St Botolph end / west return / seam compare)
 - Mapillary image 1918362399582444 — https://www.mapillary.com/app/?pKey=1918362399582444 — CC-BY-SA 4.0, Mapillary contributors — ref for hastings-hall (St Botolph end / west return / seam compare)
@@ -2607,6 +2614,8 @@ Research references only (nothing embedded in the game):
 - gainsborough-50-58: BPDA 3D Smart Model BOS-4ETQ3-8982E-K95O3 (PDDL, public domain) for heights, the St. Stephen annex and the rear additions; BPDA 2023 orthophoto (PDDL) for the aerial compare. Mapillary images relied on (CC-BY-SA 4.0, Mapillary contributors): 1179772841397395, 1653779189817698, 951016305441905, 314631596704801, 581708492744598, 141200047991745, 1117342202102619, 137952241642549, 1184301172010461, 753921148505240, 2208856716398641. Esri World Imagery viewed as reference only, not embedded.
 
 ## streetscape/greenline-track
+- Mapillary image 1810521006736308 — https://www.mapillary.com/app/?pKey=1810521006736308 — CC-BY-SA 4.0, Mapillary contributors — Longwood Medical Area platform parapet reference
+- Mapillary image 1681086527379167 — https://www.mapillary.com/app/?pKey=1681086527379167 — CC-BY-SA 4.0, Mapillary contributors — Longwood Medical Area platform parapet reference
 - Mapillary image 1733165185487518 — https://www.mapillary.com/app/?pKey=1733165185487518 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
 - Mapillary image 1153052457275908 — https://www.mapillary.com/app/?pKey=1153052457275908 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
 - Mapillary image 1529475639240601 — https://www.mapillary.com/app/?pKey=1529475639240601 — CC-BY-SA 4.0, Mapillary contributors — Green Line reservation / platform reference
@@ -2718,3 +2727,273 @@ Research references only (nothing embedded in the game):
   - Visual reference: YouVisit Northeastern virtual tour 360° panoramas (https://www.youvisit.com/tour/northeastern/80086), © YouVisit / Northeastern University.
   - Visual reference: NEU News photos (marino_1400 by Matthew Modoono; 092024_AS_Kristen-Puntier_001 by Alyssa Stone), © Northeastern University.
   - All of these were used as modelling reference only. None of their pixels are committed or embedded.
+- 407-huntington (Blender model, assets/blender/westvillage/407-huntington.blend): massing/heights/roof units from BPDA 3D Smart Model BOS-FTFZ3-ESNQT-K6UBH (PDDL); aerial check BPDA 2023 ortho (PDDL) and Esri World Imagery (reference only, not embedded); facades from the Mapillary images listed above for 407-huntington (CC-BY-SA 4.0, reference only, no image embedded).
+- Mapillary image 4420644941298658 (2017-10-10) — https://www.mapillary.com/app/?pKey=4420644941298658 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-971-981/m971 facade 0
+- Mapillary image 2612588629245285 (2026-11-23) — https://www.mapillary.com/app/?pKey=2612588629245285 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-971-981/m971 facade 1
+- Mapillary image 794626344507228 (2017-10-12) — https://www.mapillary.com/app/?pKey=794626344507228 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-971-981/m975 facade 1
+- Mapillary image 272461497954788 (2017-10-05) — https://www.mapillary.com/app/?pKey=272461497954788 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-971-981/m975 facade 1
+- mugar-life-sciences (round 2, Blender): relied on Mapillary 770402320513456, 3930253160384717, 1217269238691616, 470993570675797, 301354304901571, 742586306424112 (all 2019-12-08, CC-BY-SA 4.0, Mapillary contributors; NE face f3 + N face f4 of Mugar, whatever facade the fetcher filed them under). The 2026-11 panoramas filed under mugar-life-sciences show YMCA / Dodge / East Village, not Mugar — not relied on. BPDA 3D model BOS-3JEA2-ZMSRP-M6ZAF + BPDA 2023 ortho (PDDL); Esri imagery reference only.
+- Mapillary image 1444760137288643 (2026-11-23) — https://www.mapillary.com/app/?pKey=1444760137288643 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-971-981/m977 facade 0
+- Mapillary image 302621528132612 (2017-10-10) — https://www.mapillary.com/app/?pKey=302621528132612 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-971-981/m977 facade 1
+- site-core (Egan N corner / ISEC stair foot garden, 2026-12-19): Commons "File:ISEC Bridge at Snell Library.jpg" — Edward Orde — CC BY-SA 4.0 (embedded in research/buildings/site-core/compare-egan-stair.png); BPDA 2023 orthophoto (PDDL) crop aerial/egan-stair-bpda.jpg; plan from OSM (ODbL). King Husky r5: no Commons/Mapillary photo of the statue exists; research/ holds game-only views (game-husky-*.png).
+- Mapillary image 1059635883819172 (2026-11-23) — https://www.mapillary.com/app/?pKey=1059635883819172 — CC-BY-SA 4.0, Mapillary contributors — ref for holmes-hall facade 0
+- Mapillary image 582370909820785 (2017-10-03) — https://www.mapillary.com/app/?pKey=582370909820785 — CC-BY-SA 4.0, Mapillary contributors — ref for holmes-hall facade 0
+- Mapillary image 3950771251643364 (2017-10-13) — https://www.mapillary.com/app/?pKey=3950771251643364 — CC-BY-SA 4.0, Mapillary contributors — ref for holmes-hall facade 0
+- Mapillary image 900433157473622 (2017-10-15) — https://www.mapillary.com/app/?pKey=900433157473622 — CC-BY-SA 4.0, Mapillary contributors — ref for holmes-hall facade 0
+- Mapillary image 326301965595576 (2017-10-03) — https://www.mapillary.com/app/?pKey=326301965595576 — CC-BY-SA 4.0, Mapillary contributors — ref for holmes-hall facade 0
+- Mapillary image 1144793548008706 (2026-11-23) — https://www.mapillary.com/app/?pKey=1144793548008706 — CC-BY-SA 4.0, Mapillary contributors — ref for holmes-hall facade 2
+- Mapillary image 173780277949114 (2017-10-03) — https://www.mapillary.com/app/?pKey=173780277949114 — CC-BY-SA 4.0, Mapillary contributors — ref for holmes-hall facade 3
+- Mapillary image 275782867625098 (2019-12-08) — https://www.mapillary.com/app/?pKey=275782867625098 — CC-BY-SA 4.0, Mapillary contributors — ref for hurtig-hall facade 1
+- Mapillary image 1715976228586976 (2019-12-08) — https://www.mapillary.com/app/?pKey=1715976228586976 — CC-BY-SA 4.0, Mapillary contributors — ref for hurtig-hall facade 2
+- lake-hall: Wikimedia Commons "Northeastern University Lake Hall.jpg" (Edward Orde, CC BY-SA 4.0) and "Lake Hall, Northeastern University.jpg" (User:Piotrus, CC BY-SA 2.5) — NW corner entrance bay, plaque, quoins (compare only, not embedded)
+- Mapillary image 1401443315404809 (2026-11-11) — https://www.mapillary.com/app/?pKey=1401443315404809 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-985-995 (Columbus Ave 748–752 front)
+- Mapillary image 1109981375144626 (2026-10-29) — https://www.mapillary.com/app/?pKey=1109981375144626 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-985-995 (Columbus Ave 748–752 front)
+- Mapillary image 4752248721670961 (2026-10-29) — https://www.mapillary.com/app/?pKey=4752248721670961 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-985-995 (752 Columbus corner / Coventry St side)
+- Mapillary image 1038977469208250 (2026-11-11) — https://www.mapillary.com/app/?pKey=1038977469208250 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-985-995 (752 Columbus corner / Coventry St side)
+- Mapillary image 1968256837465269 (2026-11-04) — https://www.mapillary.com/app/?pKey=1968256837465269 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-985-995 (Benton St end)
+- Mapillary image 1681755910310327 (2026-11-23) — https://www.mapillary.com/app/?pKey=1681755910310327 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-985-995 (Burke St end)
+- Mapillary image 1203683190070547 (2017-10-03) — https://www.mapillary.com/app/?pKey=1203683190070547 — CC-BY-SA 4.0, Mapillary contributors — ref for meserve-hall/relaxed facade 0
+- Mapillary image 809276309704942 (2017-10-15) — https://www.mapillary.com/app/?pKey=809276309704942 — CC-BY-SA 4.0, Mapillary contributors — ref for meserve-hall/relaxed facade 0
+- Mapillary image 488210385572418 (2017-10-13) — https://www.mapillary.com/app/?pKey=488210385572418 — CC-BY-SA 4.0, Mapillary contributors — ref for meserve-hall/relaxed facade 0
+- Mapillary image 601280170832561 (2017-10-03) — https://www.mapillary.com/app/?pKey=601280170832561 — CC-BY-SA 4.0, Mapillary contributors — ref for meserve-hall/relaxed facade 1
+- Mapillary image 2401834233966756 (2026-11-23) — https://www.mapillary.com/app/?pKey=2401834233966756 — CC-BY-SA 4.0, Mapillary contributors — ref for meserve-hall/relaxed facade 3
+- Mapillary image 2214479655353585 (2017-10-03) — https://www.mapillary.com/app/?pKey=2214479655353585 — CC-BY-SA 4.0, Mapillary contributors — ref for meserve-hall/relaxed facade 3
+- Mapillary image 503991993971615 (2017-10-15) — https://www.mapillary.com/app/?pKey=503991993971615 — CC-BY-SA 4.0, Mapillary contributors — ref for meserve-hall/relaxed facade 3
+- Mapillary image 1679731337186271 (2026-11-04) — https://www.mapillary.com/app/?pKey=1679731337186271 — CC-BY-SA 4.0, Mapillary contributors — ref for west-village-garage facade 0
+- Mapillary image 1890303389083450 (2026-11-23) — https://www.mapillary.com/app/?pKey=1890303389083450 — CC-BY-SA 4.0, Mapillary contributors — ref for west-village-garage facade 0
+- Mapillary image 2954499911412395 (2025-10-29) — https://www.mapillary.com/app/?pKey=2954499911412395 — CC-BY-SA 4.0, Mapillary contributors — ref for west-village-garage facade 0
+- Mapillary image 863571469568478 (2025-10-29) — https://www.mapillary.com/app/?pKey=863571469568478 — CC-BY-SA 4.0, Mapillary contributors — ref for west-village-garage facade 1
+- Mapillary image 1890303389083450 (2026-11-23) — https://www.mapillary.com/app/?pKey=1890303389083450 — CC-BY-SA 4.0, Mapillary contributors — ref for west-village-garage facade 1
+- Mapillary image 1154725613670799 (2026-11-23) — https://www.mapillary.com/app/?pKey=1154725613670799 — CC-BY-SA 4.0, Mapillary contributors — ref for west-village-garage facade 2
+- Mapillary image 997983360742799 (2017-10-13) — https://www.mapillary.com/app/?pKey=997983360742799 — CC-BY-SA 4.0, Mapillary contributors — ref for west-village-garage facade 4
+- Mapillary image 999155167490816 (2017-10-03) — https://www.mapillary.com/app/?pKey=999155167490816 — CC-BY-SA 4.0, Mapillary contributors — ref for west-village-garage facade 4
+- Mapillary image 1496535709000707 (2026-11-23) — https://www.mapillary.com/app/?pKey=1496535709000707 — CC-BY-SA 4.0, Mapillary contributors — ref for west-village-garage facade 6
+- Mapillary image 1001111385694984 (2026-11-04) — https://www.mapillary.com/app/?pKey=1001111385694984 — CC-BY-SA 4.0, Mapillary contributors — ref for west-village-garage facade 6
+- Mapillary image 657893686529594 (2023-03-24) — https://www.mapillary.com/app/?pKey=657893686529594 — CC-BY-SA 4.0, Mapillary contributors — ref for symphony-plaza-east-shops storefronts
+- Mapillary image 3713516372217494 (2023-03-24) — https://www.mapillary.com/app/?pKey=3713516372217494 — CC-BY-SA 4.0, Mapillary contributors — ref for symphony-plaza-east-shops storefronts
+- Mapillary image 371798168537000 (2023-03-24) — https://www.mapillary.com/app/?pKey=371798168537000 — CC-BY-SA 4.0, Mapillary contributors — ref for symphony-plaza-east-shops storefronts
+- Mapillary image 370533988646371 (2023-03-24) — https://www.mapillary.com/app/?pKey=370533988646371 — CC-BY-SA 4.0, Mapillary contributors — ref for symphony-plaza-east-shops storefronts
+- Mapillary image 802204701674997 (2023-03-24) — https://www.mapillary.com/app/?pKey=802204701674997 — CC-BY-SA 4.0, Mapillary contributors — ref for symphony-plaza-east-shops storefronts
+- Mapillary image 229426118956415 (2020-01-22) — https://www.mapillary.com/app/?pKey=229426118956415 — CC-BY-SA 4.0, Mapillary contributors — ref for symphony-plaza-east-shops storefronts
+- Mapillary image 2020666108073270 (2020-01-22) — https://www.mapillary.com/app/?pKey=2020666108073270 — CC-BY-SA 4.0, Mapillary contributors — ref for symphony-plaza-east-shops storefronts
+- Mapillary image 1489164146431618 (2026-11-23) — https://www.mapillary.com/app/?pKey=1489164146431618 — CC-BY-SA 4.0, Mapillary contributors — ref for symphony-plaza-east-shops storefronts
+- Mapillary image 1427819426003926 (2026-11-23) — https://www.mapillary.com/app/?pKey=1427819426003926 — CC-BY-SA 4.0, Mapillary contributors — ref for symphony-plaza-east-shops storefronts
+- Mapillary image 4553139808268522 (2026-11-04) — https://www.mapillary.com/app/?pKey=4553139808268522 — CC-BY-SA 4.0, Mapillary contributors — ref for symphony-plaza-east-shops storefronts
+- Mapillary image 4138135499823184 (2026-11-04) — https://www.mapillary.com/app/?pKey=4138135499823184 — CC-BY-SA 4.0, Mapillary contributors — ref for symphony-plaza-east-shops storefronts
+- Mapillary image 1714276183678594 (2026-11-18) — https://www.mapillary.com/app/?pKey=1714276183678594 — CC-BY-SA 4.0, Mapillary contributors — ref for symphony-plaza-east-shops storefronts
+- Mapillary image 701738935352134 (2023-03-24) — https://www.mapillary.com/app/?pKey=701738935352134 — CC-BY-SA 4.0, Mapillary contributors — ref for symphony-plaza-east-shops storefronts
+- Mapillary image 1866204231220899 (2026-11-04) — https://www.mapillary.com/app/?pKey=1866204231220899 — CC-BY-SA 4.0, Mapillary contributors — ref for symphony-plaza-east-shops storefronts
+- Mapillary image 851949423085691 (2023-03-26) — https://www.mapillary.com/app/?pKey=851949423085691 — CC-BY-SA 4.0, Mapillary contributors — ref for symphony-plaza-east-shops storefronts
+- Mapillary image 2368594570580014 (2026-11-04) — https://www.mapillary.com/app/?pKey=2368594570580014 — CC-BY-SA 4.0, Mapillary contributors — ref for symphony-plaza-east-shops storefronts
+- Mapillary image 106330534876527 (2019-12-08) — https://www.mapillary.com/app/?pKey=106330534876527 — CC-BY-SA 4.0, Mapillary contributors — ref for nec-slpc facade 1
+- Mapillary image 3016880735326035 (2026-11-04) — https://www.mapillary.com/app/?pKey=3016880735326035 — CC-BY-SA 4.0, Mapillary contributors — ref for nec-slpc/refs facade 0
+- Mapillary image 1104681649038352 (2026-11-04) — https://www.mapillary.com/app/?pKey=1104681649038352 — CC-BY-SA 4.0, Mapillary contributors — ref for nec-slpc/refs facade 1
+- Mapillary image 345595184681313 (2023-03-26) — https://www.mapillary.com/app/?pKey=345595184681313 — CC-BY-SA 4.0, Mapillary contributors — ref for nec-slpc/refs facade 1
+- BPDA 3D Smart Model BOS-N7CFN-TFZZF-J5TNC + BPDA 2023 orthophoto (PDDL) — massing/roof heights for tremont-971-981; procedural brick/sign textures (own work, no photo pixels)
+- Mapillary image 193455109268505 (2017-10-13) — https://www.mapillary.com/app/?pKey=193455109268505 — CC-BY-SA 4.0, Mapillary contributors — ref for latinx-student-cultural-center facade 1
+- Mapillary image 759040521382264 (2017-10-15) — https://www.mapillary.com/app/?pKey=759040521382264 — CC-BY-SA 4.0, Mapillary contributors — ref for latinx-student-cultural-center facade 1
+- Mapillary image 1141417586356881 (2017-10-10) — https://www.mapillary.com/app/?pKey=1141417586356881 — CC-BY-SA 4.0, Mapillary contributors — ref for latinx-student-cultural-center facade 2
+- Mapillary image 473952423863980 (2021-04-29) — https://www.mapillary.com/app/?pKey=473952423863980 — CC-BY-SA 4.0, Mapillary contributors — ref for latinx-student-cultural-center facade 2
+- Mapillary image 193455109268505 (2017-10-13) — https://www.mapillary.com/app/?pKey=193455109268505 — CC-BY-SA 4.0, Mapillary contributors — ref for latinx-student-cultural-center facade 2
+- Mapillary image 759040521382264 (2017-10-15) — https://www.mapillary.com/app/?pKey=759040521382264 — CC-BY-SA 4.0, Mapillary contributors — ref for latinx-student-cultural-center facade 2
+- BPDA 3D massing BOS-6W1H0-JF9GP-W346T, BOS-9D6PB-VTCHX-696UD, BOS-RXMBO-G87JU-9O35D + BPDA 2023 orthophoto — PDDL public domain — massing/roof refs for roxse-homes (Esri World Imagery viewed as reference only, not embedded)
+- Mapillary image 974568813357115 (2017-10-05) — https://www.mapillary.com/app/?pKey=974568813357115 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012 facade 1
+- Mapillary image 1839789620674180 (2026-11-23) — https://www.mapillary.com/app/?pKey=1839789620674180 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012 facade 1
+- Mapillary image 1008784495621837 (2026-11-23) — https://www.mapillary.com/app/?pKey=1008784495621837 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012 facade 0
+- Mapillary image 1910779783304253 (2026-11-23) — https://www.mapillary.com/app/?pKey=1910779783304253 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012 facade 1
+- Mapillary image 1006911706512034 (2017-10-05) — https://www.mapillary.com/app/?pKey=1006911706512034 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012 facade 1
+- Mapillary image 2195460685181952 (2026-11-23) — https://www.mapillary.com/app/?pKey=2195460685181952 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012 facade 3
+- Mapillary image 1008171859029596 (2026-11-04) — https://www.mapillary.com/app/?pKey=1008171859029596 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012 facade 3
+- rubenstein-hall: BPDA 3D Smart Model BOS-QZZ5E-9UIY4-7WOMX (PDDL) for heights/roof units; BPDA 2023 orthophoto (PDDL) for aerial.jpg; OSM r64073 footprint (ODbL, OpenStreetMap contributors).
+- Mapillary image 1134824262767075 (2026-11-23) — https://www.mapillary.com/app/?pKey=1134824262767075 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012 facade 2
+- Mapillary image 4135182490109521 (2026-11-04) — https://www.mapillary.com/app/?pKey=4135182490109521 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012 facade 2
+- Mapillary image 1820394755851266 (2026-11-23) — https://www.mapillary.com/app/?pKey=1820394755851266 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012 facade 1
+- Wikimedia Commons "File:Ira Allen Building.jpg" by Martina10 (2017), CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Ira_Allen_Building.jpg — interior atrium reference for wit-ira-allen (reference only, not embedded)
+- BPDA 3D Smart Model BOS-YEB97-6S30K-M5PYV and BPDA 2023 orthophoto (PDDL) — massing/footprint for wit-ira-allen
+- Mapillary image 1049940866318236 (2023-03-24) — https://www.mapillary.com/app/?pKey=1049940866318236 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 0
+- Mapillary image 616633430667561 (2023-03-24) — https://www.mapillary.com/app/?pKey=616633430667561 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 0
+- Mapillary image 2190743664837674 (2026-11-04) — https://www.mapillary.com/app/?pKey=2190743664837674 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 1
+- Mapillary image 1770429638418608 (2026-11-04) — https://www.mapillary.com/app/?pKey=1770429638418608 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 2
+- Mapillary image 1299918231406523 (2023-03-26) — https://www.mapillary.com/app/?pKey=1299918231406523 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 2
+- Mapillary image 1299557627367559 (2023-03-24) — https://www.mapillary.com/app/?pKey=1299557627367559 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 4
+- Mapillary image 230279422203516 (2020-01-22) — https://www.mapillary.com/app/?pKey=230279422203516 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 4
+- Mapillary image 854489693087410 (2023-03-24) — https://www.mapillary.com/app/?pKey=854489693087410 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 5
+- Mapillary image 1339537166668072 (2023-03-24) — https://www.mapillary.com/app/?pKey=1339537166668072 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 5
+- Mapillary image 2939410536380086 (2020-01-22) — https://www.mapillary.com/app/?pKey=2939410536380086 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 6
+- Mapillary image 1349865878953180 (2023-03-24) — https://www.mapillary.com/app/?pKey=1349865878953180 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 6
+- Mapillary image 869388364778790 (2023-03-24) — https://www.mapillary.com/app/?pKey=869388364778790 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 1
+- Mapillary image 3413956142200034 (2023-03-24) — https://www.mapillary.com/app/?pKey=3413956142200034 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 2
+- Mapillary image 1642765610535996 (2026-11-04) — https://www.mapillary.com/app/?pKey=1642765610535996 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 2
+- Mapillary image 204884791267771 (2017-10-13) — https://www.mapillary.com/app/?pKey=204884791267771 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 2
+- Mapillary image 458557165440153 (2017-10-05) — https://www.mapillary.com/app/?pKey=458557165440153 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 4
+- Mapillary image 2363873447691771 (2026-11-04) — https://www.mapillary.com/app/?pKey=2363873447691771 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 5
+- Mapillary image 352436207200920 (2023-03-26) — https://www.mapillary.com/app/?pKey=352436207200920 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 5
+- Mapillary image 478343993414778 (2017-10-05) — https://www.mapillary.com/app/?pKey=478343993414778 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 5
+- Mapillary image 1440917994822800 (2026-11-04) — https://www.mapillary.com/app/?pKey=1440917994822800 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 6
+- Mapillary image 265395948615545 (2017-10-05) — https://www.mapillary.com/app/?pKey=265395948615545 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 6
+- Mapillary image 1015457209731762 (2023-03-26) — https://www.mapillary.com/app/?pKey=1015457209731762 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 6
+- Mapillary image 1188568131605438 (2017-10-05) — https://www.mapillary.com/app/?pKey=1188568131605438 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 7
+- Mapillary image 1057045155746779 (2023-03-26) — https://www.mapillary.com/app/?pKey=1057045155746779 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 8
+- Mapillary image 2058639718430533 (2026-11-04) — https://www.mapillary.com/app/?pKey=2058639718430533 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 8
+- Mapillary image 281965357556522 (2023-03-24) — https://www.mapillary.com/app/?pKey=281965357556522 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 9
+- Mapillary image 301681634731818 (2020-01-22) — https://www.mapillary.com/app/?pKey=301681634731818 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 10
+- Mapillary image 1208424747213461 (2023-03-24) — https://www.mapillary.com/app/?pKey=1208424747213461 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 10
+- Mapillary image 994080715012180 (2023-03-24) — https://www.mapillary.com/app/?pKey=994080715012180 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 10
+- Mapillary image 356170510314033 (2023-03-24) — https://www.mapillary.com/app/?pKey=356170510314033 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 11
+- Mapillary image 2057278001298475 (2023-03-24) — https://www.mapillary.com/app/?pKey=2057278001298475 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 12
+- Mapillary image 829902465593676 (2023-03-24) — https://www.mapillary.com/app/?pKey=829902465593676 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 12
+- Mapillary image 1159947378299195 (2023-03-24) — https://www.mapillary.com/app/?pKey=1159947378299195 — CC-BY-SA 4.0, Mapillary contributors — ref for mass-ave-352-374 facade 13
+- Mapillary image 3030465383757622 (2023-03-24) — https://www.mapillary.com/app/?pKey=3030465383757622 — CC-BY-SA 4.0, Mapillary contributors — ref for ../../.agent/mass-ave-352-374/rhmap facade 0
+- Mapillary image 1020183399258349 (2023-03-24) — https://www.mapillary.com/app/?pKey=1020183399258349 — CC-BY-SA 4.0, Mapillary contributors — ref for ../../.agent/mass-ave-352-374/rhmap facade 0
+- Mapillary image 1603959037478297 (2026-11-04) — https://www.mapillary.com/app/?pKey=1603959037478297 — CC-BY-SA 4.0, Mapillary contributors — ref for ../../.agent/mass-ave-352-374/rhmap facade 0
+- Mapillary image 350567660974478 (2023-03-24) — https://www.mapillary.com/app/?pKey=350567660974478 — CC-BY-SA 4.0, Mapillary contributors — ref for ../../.agent/mass-ave-352-374/rhmap2 facade 0
+- Mapillary image 3562803813961097 (2023-03-24) — https://www.mapillary.com/app/?pKey=3562803813961097 — CC-BY-SA 4.0, Mapillary contributors — ref for ../../.agent/mass-ave-352-374/rhmap2 facade 0
+- Mapillary image 2307875069422225 (2023-03-24) — https://www.mapillary.com/app/?pKey=2307875069422225 — CC-BY-SA 4.0, Mapillary contributors — ref for ../../.agent/mass-ave-352-374/rhmap2 facade 0
+- Mapillary image 2533424330152528 (2023-03-24) — https://www.mapillary.com/app/?pKey=2533424330152528 — CC-BY-SA 4.0, Mapillary contributors — ref for ../../.agent/mass-ave-352-374/rhmap2 facade 2
+- Mapillary image 825432251406377 (2020-01-22) — https://www.mapillary.com/app/?pKey=825432251406377 — CC-BY-SA 4.0, Mapillary contributors — ref for ../../.agent/mass-ave-352-374/rhmap2 facade 2
+- Mapillary image 1481909285927811 (2023-03-24) — https://www.mapillary.com/app/?pKey=1481909285927811 — CC-BY-SA 4.0, Mapillary contributors — ref for ../../.agent/mass-ave-352-374/rhmap2 facade 2
+- Mapillary image 1713894815754240 (2023-03-24) — https://www.mapillary.com/app/?pKey=1713894815754240 — CC-BY-SA 4.0, Mapillary contributors — ref for ../../.agent/mass-ave-352-374/rhmap3 facade 1
+- Mapillary image 1398376160775251 (2023-03-24) — https://www.mapillary.com/app/?pKey=1398376160775251 — CC-BY-SA 4.0, Mapillary contributors — ref for ../../.agent/mass-ave-352-374/rhmap3 facade 1
+- Mapillary image 2549523341863698 (2023-03-24) — https://www.mapillary.com/app/?pKey=2549523341863698 — CC-BY-SA 4.0, Mapillary contributors — ref for ../../.agent/mass-ave-352-374/rhmap3 facade 2
+- Mapillary image 1037187904095259 (2023-03-24) — https://www.mapillary.com/app/?pKey=1037187904095259 — CC-BY-SA 4.0, Mapillary contributors — ref for ../../.agent/mass-ave-352-374/rhmap3 facade 2
+- Mapillary image 883477566460505 (2023-03-24) — https://www.mapillary.com/app/?pKey=883477566460505 — CC-BY-SA 4.0, Mapillary contributors — ref for ../../.agent/mass-ave-352-374/rhmap3 facade 2
+- Mapillary image 1730808383999853 (2023-03-24) — https://www.mapillary.com/app/?pKey=1730808383999853 — CC-BY-SA 4.0, Mapillary contributors — ref for ../../.agent/mass-ave-352-374/rhmap3 facade 3
+- Mapillary image 1823849474752235 (2023-03-24) — https://www.mapillary.com/app/?pKey=1823849474752235 — CC-BY-SA 4.0, Mapillary contributors — ref for ../../.agent/mass-ave-352-374/rhmap3 facade 3
+- Mapillary image 166497615392759 (2017-10-11) — https://www.mapillary.com/app/?pKey=166497615392759 — CC-BY-SA 4.0, Mapillary contributors — ref for cullinane-hall facade 1
+- Mapillary image 768741147348796 (2017-10-10) — https://www.mapillary.com/app/?pKey=768741147348796 — CC-BY-SA 4.0, Mapillary contributors — ref for cullinane-hall facade 1
+- Mapillary image 1688341772730377 (2026-11-22) — https://www.mapillary.com/app/?pKey=1688341772730377 — CC-BY-SA 4.0, Mapillary contributors — ref for levine-hall facade 0
+- Mapillary image 1827988491778119 (2026-11-23) — https://www.mapillary.com/app/?pKey=1827988491778119 — CC-BY-SA 4.0, Mapillary contributors — ref for levine-hall facade 0
+- Mapillary image 636263767768469 (2017-10-03) — https://www.mapillary.com/app/?pKey=636263767768469 — CC-BY-SA 4.0, Mapillary contributors — ref for levine-hall facade 1
+- Mapillary image 491396645430607 (2019-12-08) — https://www.mapillary.com/app/?pKey=491396645430607 — CC-BY-SA 4.0, Mapillary contributors — ref for levine-hall facade 3
+- Mapillary image 999021483277065 (2026-11-22) — https://www.mapillary.com/app/?pKey=999021483277065 — CC-BY-SA 4.0, Mapillary contributors — ref for levine-hall facade 4
+- Mapillary image 1692824485548542 (2026-11-22) — https://www.mapillary.com/app/?pKey=1692824485548542 — CC-BY-SA 4.0, Mapillary contributors — ref for levine-hall facade 5
+- Mapillary image 304565597923014 (2017-10-03) — https://www.mapillary.com/app/?pKey=304565597923014 — CC-BY-SA 4.0, Mapillary contributors — ref for levine-hall facade 5
+- Mapillary image 2150792992183062 (2026-11-23) — https://www.mapillary.com/app/?pKey=2150792992183062 — CC-BY-SA 4.0, Mapillary contributors — ref for levine-hall facade 7
+- Mapillary image 1153086200986867 (2026-11-22) — https://www.mapillary.com/app/?pKey=1153086200986867 — CC-BY-SA 4.0, Mapillary contributors — ref for levine-hall facade 7
+- Mapillary image 242300411001975 (2017-10-03) — https://www.mapillary.com/app/?pKey=242300411001975 — CC-BY-SA 4.0, Mapillary contributors — ref for levine-hall facade 8
+- Mapillary image 2907916699473048 (2017-10-10) — https://www.mapillary.com/app/?pKey=2907916699473048 — CC-BY-SA 4.0, Mapillary contributors — ref for levine-hall facade 8
+- Mapillary image 3875047102633321 (2026-11-22) — https://www.mapillary.com/app/?pKey=3875047102633321 — CC-BY-SA 4.0, Mapillary contributors — ref for levine-hall facade 9
+- Mapillary image 2150792992183062 (2026-11-23) — https://www.mapillary.com/app/?pKey=2150792992183062 — CC-BY-SA 4.0, Mapillary contributors — ref for levine-hall facade 9
+- Mapillary image 1069995699398625 (2026-11-18) — https://www.mapillary.com/app/?pKey=1069995699398625 — CC-BY-SA 4.0, Mapillary contributors — ref for levine-hall facade 10
+- Mapillary image 29271263422484586 (2026-11-18) — https://www.mapillary.com/app/?pKey=29271263422484586 — CC-BY-SA 4.0, Mapillary contributors — ref for levine-hall facade 10
+- Mapillary image 454348908963172 (2017-10-10) — https://www.mapillary.com/app/?pKey=454348908963172 — CC-BY-SA 4.0, Mapillary contributors — ref for levine-hall facade 11
+- Mapillary image 3331556707037098 (2026-11) — https://www.mapillary.com/app/?pKey=3331556707037098 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012
+- Mapillary image 1173020458627654 (2026-11) — https://www.mapillary.com/app/?pKey=1173020458627654 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012
+- Mapillary image 1113157368195611 (2026-11) — https://www.mapillary.com/app/?pKey=1113157368195611 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012
+- Mapillary image 1623090203195365 (2026-11) — https://www.mapillary.com/app/?pKey=1623090203195365 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012
+- Mapillary image 1869742300816141 (2026-11) — https://www.mapillary.com/app/?pKey=1869742300816141 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012
+- Mapillary image 1814661806509593 (2026-11) — https://www.mapillary.com/app/?pKey=1814661806509593 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012
+- Mapillary image 1861418928186180 (2026-11) — https://www.mapillary.com/app/?pKey=1861418928186180 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012
+- Mapillary image 2652320628519264 (2026-11) — https://www.mapillary.com/app/?pKey=2652320628519264 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-east-980-1012
+- BPDA 3D massing (BOS-T4TLU-2E4Q1-VADQO, BOS-MNCV0-HDNS1-C0CWL, BOS-0DHGS-1ERHT-4YSL7, BOS-KMZUJ-AW970-6PZBN) and 2023 ortho — PDDL — tremont-east-980-1012 BPDA massing
+- Mapillary image 1133068806280233 (2026-11-23) — https://www.mapillary.com/app/?pKey=1133068806280233 — CC-BY-SA 4.0, Mapillary contributors — ref for meserve-hall south facade (re-projected views, compares)
+- Mapillary image 1294989616135745 (2026-11-23) — https://www.mapillary.com/app/?pKey=1294989616135745 — CC-BY-SA 4.0, Mapillary contributors — ref for meserve-hall south facade
+- Wikimedia Commons "Meserve Hall, Northeastern University.jpg" — Piotrus — CC BY-SA 2.5 — https://commons.wikimedia.org/wiki/File:Meserve_Hall,_Northeastern_University.jpg — ref for meserve-hall south/east facades (compare-se-commons.png)
+- Wikimedia Commons "Leon Street in Boston, March 2020.jpg" — Edward Orde — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Leon_Street_in_Boston,_March_2020.jpg — ref for meserve-hall west facade (floor/bay counts, compare-west-commons.png)
+- Mapillary image 187834779862865 (2019-12-23) — https://www.mapillary.com/app/?pKey=187834779862865 — CC-BY-SA 4.0, Mapillary contributors — ref for ward-st-headworks facade 0
+- Mapillary image 3873414476069175 (2017-10-03) — https://www.mapillary.com/app/?pKey=3873414476069175 — CC-BY-SA 4.0, Mapillary contributors — ref for ward-st-headworks facade 0
+- Mapillary image 1095813134230785 (2017-10-04) — https://www.mapillary.com/app/?pKey=1095813134230785 — CC-BY-SA 4.0, Mapillary contributors — ref for ward-st-headworks facade 0
+- Mapillary image 2438938826910915 (2026-11-18) — https://www.mapillary.com/app/?pKey=2438938826910915 — CC-BY-SA 4.0, Mapillary contributors — ref for ward-st-headworks facade 3
+- Mapillary image 1127107419961526 (2026-11-18) — https://www.mapillary.com/app/?pKey=1127107419961526 — CC-BY-SA 4.0, Mapillary contributors — ref for ward-st-headworks facade 3
+- Mapillary image 557754945193773 — https://www.mapillary.com/app/?pKey=557754945193773 — CC-BY-SA 4.0, Mapillary contributors — ref for hurtig-hall
+- Mapillary image 260735202409074 — https://www.mapillary.com/app/?pKey=260735202409074 — CC-BY-SA 4.0, Mapillary contributors — ref for hurtig-hall
+- Mapillary image 2986458124812531 — https://www.mapillary.com/app/?pKey=2986458124812531 — CC-BY-SA 4.0, Mapillary contributors — ref for hurtig-hall
+- Mapillary image 742586306424112 — https://www.mapillary.com/app/?pKey=742586306424112 — CC-BY-SA 4.0, Mapillary contributors — ref for hurtig-hall
+- Mapillary image 990645070749960 — https://www.mapillary.com/app/?pKey=990645070749960 — CC-BY-SA 4.0, Mapillary contributors — ref for hurtig-hall
+- BPDA 3D model BOS-0CCW5-K3Z8C-LU1JV — Boston Planning & Development Agency — ref for hurtig-hall massing
+- nec-slpc (NEC Student Life & Performance Center + 1894/1926 St. Botolph Building) — additional references:
+  - Wikimedia Commons "File:NEC's Student Life and Performance Center (SLPC), 2017.jpg" — Andrew Hurlbut / New England Conservatory — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:NEC%27s_Student_Life_and_Performance_Center_(SLPC),_2017.jpg — St Botolph facade layout; used in compare-stbotolph.png
+  - Mapillary image 1606756846189663 (2017-10-15) — https://www.mapillary.com/app/?pKey=1606756846189663 — CC-BY-SA 4.0, Mapillary contributors — tower from Huntington Ave (reference only)
+  - Mapillary image 2582791538687969 (2019-12-08) — https://www.mapillary.com/app/?pKey=2582791538687969 — CC-BY-SA 4.0, Mapillary contributors — St Botolph facade (reference only)
+  - Mapillary images 1678303785703025, 471067624003495, 2838600459787483, 1914874245328369, 239709381244223 (2019-12 / 2020-01) — CC-BY-SA 4.0, Mapillary contributors — 1894/1926 building and silver-screen block (reference only)
+  - Mapillary panoramas 1449162200111987, 1131137833154476, 1648784290268751, 2318984508641311 (2026-11) — CC-BY-SA 4.0, Mapillary contributors — show the tower is now hidden from Huntington Ave (reference only)
+  - BPDA 3D Smart Model BOS-GIZC8-X4G7X-Q151C, BOS-8UAMS-10E6L-50H7T and BPDA 2023 orthophoto (PDDL) — heights and roof levels
+- levine-hall (Levine Hall and Saint Stephen Street Complex):
+  - Mapillary panoramas 1765509124536320, 1161343329732517, 2369724743802338, 1607216994046625, 1812945029953776, 1802323771020199 (2026-11-22) — https://www.mapillary.com/app/?pKey=<id> — CC-BY-SA 4.0, Mapillary contributors — St Stephen St / Opera Pl facade references, used in compare-*.png (re-projected crops)
+  - Mapillary panorama 1420733454928728 (2017-10-11) — CC-BY-SA 4.0, Mapillary contributors — Opera Place facade reference, used in compare-opera-1420733454928728.png
+  - BPDA 3D Smart Model BOS-958PW-9E0B1-ED5Y7 and BPDA 2023 orthophoto (PDDL) — heights, bulkheads; aerial used in compare-aerial.png
+  - OpenStreetMap way 29575663 (ODbL) — footprint
+- Mapillary image 2540190233139770 (2026-11-23) — https://www.mapillary.com/app/?pKey=2540190233139770 — CC-BY-SA 4.0, Mapillary contributors — ref for holmes-hall facade 1 (Leon St entrance)
+- Wikimedia Commons "File:Leon Street in Boston, March 2020.jpg" — Edward Orde — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Leon_Street_in_Boston,_March_2020.jpg — ref for holmes-hall (Leon St facade, buff top storey and parapet, south wall above Meserve)
+- Wikimedia Commons "File:Meserve Hall, Northeastern University.jpg" — Piotrus — CC BY-SA 2.5 — https://commons.wikimedia.org/wiki/File:Meserve_Hall,_Northeastern_University.jpg — context ref for holmes-hall (neighbour brick and windows)
+- Mapillary image 144231977684341 (2019-12-08) — https://www.mapillary.com/app/?pKey=144231977684341 — CC-BY-SA 4.0, Mapillary contributors — ref for cullinane-hall St. Botolph (N) facade; shown in research/buildings/cullinane-hall/compare-north-stbotolph.png
+- Mapillary image 520159972730081 (2019-12-08) — https://www.mapillary.com/app/?pKey=520159972730081 — CC-BY-SA 4.0, Mapillary contributors — ref for cullinane-hall N + E facades; shown in research/buildings/cullinane-hall/compare-northeast.png
+- Mapillary image 281275587037076 (2019-12-08) — https://www.mapillary.com/app/?pKey=281275587037076 — CC-BY-SA 4.0, Mapillary contributors — ref for cullinane-hall N + E facades (distant)
+- Mapillary image 742586306424112 (2019-12-08) — CC-BY-SA 4.0, Mapillary contributors — shown in research/buildings/cullinane-hall/compare-west-wing.png (W face + S-wing door/stair)
+- BPDA 2023 orthophoto (PDDL) and BPDA 3D model BOS-QY8FY-OEYG7-6Z5PB — massing/heights and research/buildings/cullinane-hall/compare-aerial.png (cullinane-hall)
+- ward-st-headworks: Mapillary image 2001125576692122 (2019-12-23) — https://www.mapillary.com/app/?pKey=2001125576692122 — CC-BY-SA 4.0, Mapillary contributors — shown in research/buildings/ward-st-headworks/compare-sw-f4.png (SW wing, tall block, stack, duct)
+- ward-st-headworks: Mapillary images 493849868726258, 160511669329282, 467139834498630, 187834779862865 — CC-BY-SA 4.0, Mapillary contributors — references for the NW facade openings, penthouse and stack (not embedded)
+- ward-st-headworks: BPDA 3D models BOS-DSEUJ-BOR3S-TA266, BOS-GK5L4-2FDGB-HVMPW and BPDA 2023 orthophoto (PDDL) — massing, heights, footprint checks; OSM w29555018 (ODbL) footprint
+- mass-ave-352-374: Mapillary images 2363873447691771, 2113800439237233, 869388364778790 (CC-BY-SA 4.0, Mapillary contributors) — shown in research/buildings/mass-ave-352-374/compare-massave.png, compare-corner.png, compare-stbotolph-bailis.png
+- mass-ave-352-374: Mapillary images 3562803813961097, 228871533545463 (2023-03-24, CC-BY-SA 4.0, Mapillary contributors) — shown in research/buildings/mass-ave-352-374/compare-stbotolph.png, compare-stbotolph-front.png (196-200 St Botolph St)
+- mass-ave-352-374: Mapillary images 2190743664837674, 1770429638418608, 1823849474752235, 2549523341863698 (CC-BY-SA 4.0, Mapillary contributors) — references only (not embedded)
+- mass-ave-352-374: BPDA 3D models BOS-1M27T-N7S6M-O9031, BOS-JLYTM-D5FA1-TGB3U and BPDA 2023 orthophoto (PDDL) — heights, roof levels, compare-aerial.png; OSM w212126722, r15662655-7 (ODbL) footprints
+- Mapillary image 2221353028468258 (2026-11-22) — https://www.mapillary.com/app/?pKey=2221353028468258 — CC-BY-SA 4.0, Mapillary contributors — ref for kariotis-hall facade 1
+- west-village-garage: Mapillary images 1854535362354528, 1879821776505056, 1153031427511833, 1663981512088898, 1814786686234267, 5119344234959352, 1161878336336329 (2026-11-23, CC-BY-SA 4.0, Mapillary contributors) — re-projected pano views of the Leon St face / west end, references only (not embedded)
+- west-village-garage: BPDA 3D model BOS-JWFTR-AK7S5-G3WD6 and BPDA 2023 orthophoto (PDDL) — massing check, compare-aerial.png; OSM w181031026 (ODbL) footprint; Esri World Imagery used as reference only (not committed)
+- latinx-student-cultural-center (Blender rebuild, 2026-12-19) — additional references:
+  - Wikimedia Commons "File:Northeastern University Latinx Student Cultural Center.jpg" — Edward Orde — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Northeastern_University_Latinx_Student_Cultural_Center.jpg — N + W facades, window groups, heights, rooftop unit; used in compare-west-north.png
+  - Mapillary image 4277297075654235 (2021-04-29) — https://www.mapillary.com/app/?pKey=4277297075654235 — CC-BY-SA 4.0, Mapillary contributors — S entrance wing, door, landing, rails, sign; used in compare-south.png
+  - Mapillary image 204825777944423 (2017-10-10) — https://www.mapillary.com/app/?pKey=204825777944423 — CC-BY-SA 4.0, Mapillary contributors — low wing W face, sign, roof railing; used in compare-southwest.png
+  - Mapillary image 1125463970258660 (2026-11-23) — https://www.mapillary.com/app/?pKey=1125463970258660 — CC-BY-SA 4.0, Mapillary contributors — N facade; used in compare-north.png
+  - Mapillary images 1616264810181043, 1136561702422793 (2026-11-23), 1264108944030363, 272184447931017 (2017-10-03) — CC-BY-SA 4.0, Mapillary contributors — S and W views (reference only)
+  - BPDA 3D model BOS-HW4UZ-AA8KP-H7000 and BPDA 2023 orthophoto (PDDL) — heights, low wing extent; ortho used in compare-aerial.png
+  - The in-game mural texture is a procedural, stylised impression of the mural's composition and colours (no photo pixels).
+- Mapillary image 2113800439237233 (2026-11-04) — https://www.mapillary.com/app/?pKey=2113800439237233 — CC-BY-SA 4.0, Mapillary contributors — ref for matthews-arena-site (St Botolph fence line)
+- Mapillary images 1453094183635617, 2363873447691771, 1615658973907106, 1100263519507429 (2026-11-04) — CC-BY-SA 4.0, Mapillary contributors — viewed as refs for matthews-arena-site
+- site-core Snell service drive fix (2026-12-19): brick removed / asphalt apron added on the drive reach behind Snell Library per BPDA 2023 orthophoto (PDDL) and the OSM service way; compare in research/buildings/site-core/compare-snell-drive.png (ortho + game views only).
+- Mapillary image 1707219574322275 (2026-11-23) — https://www.mapillary.com/app/?pKey=1707219574322275 — CC-BY-SA 4.0, Mapillary contributors — ref for dockser-hall facade 2 (Forsyth)
+- dockser-hall: BPDA 3D model BOS-VQO95-XD3TG-HYTLC + BPDA 2023 orthophoto (PDDL) for height/footprint/roof; Esri World Imagery viewed as reference only (not stored in repo, not embedded). Brick map generated procedurally in Blender (no photo texture).
+- kariotis-hall (westvillage), r1 Blender build:
+  - Mapillary image 1691654485938371 (2026-11-23) — https://www.mapillary.com/app/?pKey=1691654485938371 — CC-BY-SA 4.0, Mapillary contributors — SW face, entrance, drum, stair tower; used in compare-sw-1691654485938371.png
+  - Mapillary image 1727101782260859 (2026-11-23) — https://www.mapillary.com/app/?pKey=1727101782260859 — CC-BY-SA 4.0, Mapillary contributors — SW face, window rhythm, base; used in compare-sw-1727101782260859.png
+  - Mapillary image 1492392956190587 (2026-11-23) — https://www.mapillary.com/app/?pKey=1492392956190587 — CC-BY-SA 4.0, Mapillary contributors — SE corner quoins and curved return; used in compare-se-1492392956190587.png
+  - Mapillary image 1731766615201008 (2026-11-23) — CC-BY-SA 4.0, Mapillary contributors — used in compare-leon-1731766615201008.png
+  - Mapillary images 1137381988886234, 3848273818644223, 2678149132644661, 1907392610622930, 1847253473266764, 1694238318758503, 1275254904823253, 1683337693378473 (2026-11-18) — CC-BY-SA 4.0, Mapillary contributors — Knowles courtyard views (reference only; the curved face is not visible)
+  - BPDA 3D model BOS-VQO95-XD3TG-HYTLC and BPDA 2023 orthophoto (PDDL) — heights, roof curl, stair tower; ortho used in compare-aerial.png
+  - Brick and rusticated-stone maps are procedural (no photo pixels).
+- Mapillary image 1838855407241400 (2026-11-23) — https://www.mapillary.com/app/?pKey=1838855407241400 — CC-BY-SA 4.0, Mapillary contributors — ref for cargill-hall/m2 facade 0
+- Mapillary image 1220990140617654 (2026-11-18) — https://www.mapillary.com/app/?pKey=1220990140617654 — CC-BY-SA 4.0, Mapillary contributors — ref for cargill-hall/m2 facade 2
+- Mapillary image 1706559804245748 (2026-11-18) — https://www.mapillary.com/app/?pKey=1706559804245748 — CC-BY-SA 4.0, Mapillary contributors — ref for cargill-hall/m2 facade 2
+- Mapillary image 134981168652048 (2017-10-12) — https://www.mapillary.com/app/?pKey=134981168652048 — CC-BY-SA 4.0, Mapillary contributors — ref for cargill-hall/m2 facade 2
+- Mapillary image 2540185436467279 (2026-11-23) — https://www.mapillary.com/app/?pKey=2540185436467279 — CC-BY-SA 4.0, Mapillary contributors — ref for cargill-hall/m2 facade 3
+- Mapillary image 2316132065835460 (2026-11-18) — https://www.mapillary.com/app/?pKey=2316132065835460 — CC-BY-SA 4.0, Mapillary contributors — ref for cargill-hall/m2 facade 4
+- Mapillary image 1945599006441965 (2026-11-18) — https://www.mapillary.com/app/?pKey=1945599006441965 — CC-BY-SA 4.0, Mapillary contributors — ref for cargill-hall/m2 facade 4
+- Mapillary image 224313345710873 (2017-10-12) — https://www.mapillary.com/app/?pKey=224313345710873 — CC-BY-SA 4.0, Mapillary contributors — ref for cargill-hall/m2 facade 4
+- Mapillary image 503737907331957 (2017-10-12) — https://www.mapillary.com/app/?pKey=503737907331957 — CC-BY-SA 4.0, Mapillary contributors — ref for cargill-hall/m2 facade 5
+- Mapillary image 862967342918985 (2025-11-13) — https://www.mapillary.com/app/?pKey=862967342918985 — CC-BY-SA 4.0, Mapillary contributors — ref for cargill-hall/m2 facade 5
+- Mapillary image 1132692039550650 (2026-11-18) — https://www.mapillary.com/app/?pKey=1132692039550650 — CC-BY-SA 4.0, Mapillary contributors — ref for cargill-hall/m2 facade 7
+- Mapillary image 1726783659100732 (2026-11-18) — https://www.mapillary.com/app/?pKey=1726783659100732 — CC-BY-SA 4.0, Mapillary contributors — ref for cargill-hall/m2 facade 7
+- Mapillary image 1640680317794217 (2026-11-23) — https://www.mapillary.com/app/?pKey=1640680317794217 — CC-BY-SA 4.0, Mapillary contributors — ref for cargill-hall/m2 facade 7
+- Mapillary image 1157011504741219 (2017-10-03) — https://www.mapillary.com/app/?pKey=1157011504741219 — CC-BY-SA 4.0, Mapillary contributors — ref for barletta-natatorium facade 1
+- Mapillary image 181971037112146 (2017-10-03) — https://www.mapillary.com/app/?pKey=181971037112146 — CC-BY-SA 4.0, Mapillary contributors — ref for barletta-natatorium facade 6
+- Mapillary image 783751549006499 (2017-10-10) — https://www.mapillary.com/app/?pKey=783751549006499 — CC-BY-SA 4.0, Mapillary contributors — ref for _barletta-nolos facade 1
+- Mapillary image 1170123002151894 (2026-11-23) — https://www.mapillary.com/app/?pKey=1170123002151894 — CC-BY-SA 4.0, Mapillary contributors — ref for _barletta-nolos facade 2
+- Mapillary image 1533308918617143 (2026-11-18) — https://www.mapillary.com/app/?pKey=1533308918617143 — CC-BY-SA 4.0, Mapillary contributors — ref for _barletta-nolos facade 4
+- Mapillary image 1450073113243314 (2026-11-18) — https://www.mapillary.com/app/?pKey=1450073113243314 — CC-BY-SA 4.0, Mapillary contributors — ref for _barletta-nolos facade 4
+- Mapillary image 1452954063001748 (2026-11-18) — https://www.mapillary.com/app/?pKey=1452954063001748 — CC-BY-SA 4.0, Mapillary contributors — ref for _barletta-nolos facade 5
+- Mapillary image 2222497885332475 (2026-11-18) — https://www.mapillary.com/app/?pKey=2222497885332475 — CC-BY-SA 4.0, Mapillary contributors — ref for _barletta-nolos facade 5
+- stearns-center (Blender model, 2026-12-19): Mapillary images 1638006488059310 (2026-11-23, N corner across the E-line tracks), 1137381988886234 and 2678149132644661 (2026-11-18, gap between Knowles and Stearns, sign panel) — CC-BY-SA 4.0, Mapillary contributors — reference only (no image embedded); BPDA 3D model BOS-TUKM8-4G30H-X96PJ and BPDA 2023 ortho (PDDL); Esri World Imagery (reference only, not committed). Sign text "STEARNS COOPERATIVE EDUCATION CENTER" read from Mapillary 1020732904398264.
+- Mapillary image 205965667761511 (2017-10-03) — https://www.mapillary.com/app/?pKey=205965667761511 — CC-BY-SA 4.0, Mapillary contributors — ref for heating-plant facade 1
+- Mapillary image 1602544088580982 (2026-11-23) — https://www.mapillary.com/app/?pKey=1602544088580982 — CC-BY-SA 4.0, Mapillary contributors — ref for heating-plant facade 2
+- Mapillary image 173286848003725 (2017-10-03) — https://www.mapillary.com/app/?pKey=173286848003725 — CC-BY-SA 4.0, Mapillary contributors — ref for heating-plant facade 2
+- Mapillary image 1001903173677591 (2017-10-03) — https://www.mapillary.com/app/?pKey=1001903173677591 — CC-BY-SA 4.0, Mapillary contributors — ref for heating-plant facade 3
+- Mapillary image 1162694046289749 (2026-11-18) — https://www.mapillary.com/app/?pKey=1162694046289749 — CC-BY-SA 4.0, Mapillary contributors — ref for burstein-hall facade 0
+- Mapillary image 2972326266458642 (2026-11-18) — https://www.mapillary.com/app/?pKey=2972326266458642 — CC-BY-SA 4.0, Mapillary contributors — ref for burstein-hall facade 0
+- Mapillary image 910943019483906 (2017-10-12) — https://www.mapillary.com/app/?pKey=910943019483906 — CC-BY-SA 4.0, Mapillary contributors — ref for burstein-hall facade 0
+- Mapillary image 468439144462916 (2017-10-06) — https://www.mapillary.com/app/?pKey=468439144462916 — CC-BY-SA 4.0, Mapillary contributors — ref for burstein-hall facade 0
+- Mapillary image 1646260432229796 (2021-02-20) — https://www.mapillary.com/app/?pKey=1646260432229796 — CC-BY-SA 4.0, Mapillary contributors — ref for burstein-hall facade 0
+- Mapillary image 1000903261370065 (2024-04-11) — https://www.mapillary.com/app/?pKey=1000903261370065 — CC-BY-SA 4.0, Mapillary contributors — ref for burstein-hall facade 1
+- Mapillary image 2551774978334058 (2024-03-21) — https://www.mapillary.com/app/?pKey=2551774978334058 — CC-BY-SA 4.0, Mapillary contributors — ref for burstein-hall facade 1
+- Mapillary image 1780825249668881 (2026-11-18) — https://www.mapillary.com/app/?pKey=1780825249668881 — CC-BY-SA 4.0, Mapillary contributors — ref for burstein-hall facade 2
+- cargill-hall: massing from BPDA 3D model BOS-SNBRF-1BVY7-DTAJY and BPDA 2023 ortho (PDDL); Esri World Imagery viewed as reference only (not stored in the repo). Extra Mapillary refs listed above as "cargill-hall/m2" now live in research/buildings/cargill-hall/extra/m2/ (gitignored). Mural textures are stylised procedural impressions, no photo pixels.
+- barletta-natatorium: Commons "File:Cabot Center, Northeastern University.jpg" (2008, User:Piotrus, CC BY-SA 2.5) — reference only (pool hall upper wall above Cabot's annex); not embedded
+- barletta-natatorium: BPDA 3D Smart Model BOS-3IVZN-TXRQJ-7G2NV + BPDA 2023 ortho (PDDL); Esri World Imagery reference only, not embedded. Mural and Husky emblem in the model are procedural stylised impressions (no photo content).
+- barletta-natatorium: the "_barletta-nolos" Mapillary lines above were a scratch fetch (no line-of-sight filter); those images were not used
+- Mapillary image 1919095629081804 (2026-11-23) — https://www.mapillary.com/app/?pKey=1919095629081804 — CC-BY-SA 4.0, Mapillary contributors — ref for westvillage-campus-shops facade 1
+- Mapillary image 310552227231110 (2017-10-03) — https://www.mapillary.com/app/?pKey=310552227231110 — CC-BY-SA 4.0, Mapillary contributors — ref for westvillage-campus-shops facade 3
+- Mapillary image 888458658551457 (2017-10-13) — https://www.mapillary.com/app/?pKey=888458658551457 — CC-BY-SA 4.0, Mapillary contributors — ref for westvillage-campus-shops facade 5
+- Mapillary image 2899368493713725 (2017-10-03) — https://www.mapillary.com/app/?pKey=2899368493713725 — CC-BY-SA 4.0, Mapillary contributors — ref for westvillage-campus-shops facade 5
+- Mapillary image 1042731316255504 (2017-10-03) — https://www.mapillary.com/app/?pKey=1042731316255504 — CC-BY-SA 4.0, Mapillary contributors — ref for westvillage-campus-shops facade 1
+- Mapillary image 219315909639859 (2017-10-03) — https://www.mapillary.com/app/?pKey=219315909639859 — CC-BY-SA 4.0, Mapillary contributors — ref for westvillage-campus-shops facade 6
+- BPDA 3D Smart Model BOS-CLJ5R-VKY3T-HS69X / BOS-QZZ5E-9UIY4-7WOMX and BPDA 2023 orthophoto (Boston Planning & Development Agency, open data) — massing/heights and research/buildings/burstein-hall/aerial.jpg, bpda.png — ref for burstein-hall (Esri World Imagery viewed as reference only, not committed)

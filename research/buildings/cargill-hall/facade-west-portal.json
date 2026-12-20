@@ -1,0 +1,10 @@
+{
+  "facade": "west portal (OCT[7]->OCT[0], az 285), seen from the plaza",
+  "length": 6.3, "height": 9.6, "depth": 3.2,
+  "wall": {"color": "#8f8983", "material": "stone", "panels": {"w": 1.5, "h": 0.75}},
+  "oculus": {"d": 4.0, "center_z": 6.6, "recess": 0.5, "ring": {"w": 0.32, "proj": 0.07}, "transom_z": 6.45, "mullions_lower": 2, "glass": "#28323c"},
+  "entrances": [{"x": 3.15, "w": 4.0, "h": 3.6, "type": "double", "recess": 1.0, "glazing_h": 2.85, "bays": 4,
+                 "sign": {"text": "CARGILL HALL", "y": 3.22, "h": 0.30, "style": "engraved", "color": "#5e5a55"}}],
+  "signs": [{"text": "SCHOOL OF LAW", "x": 3.15, "y": 4.05, "h": 0.30, "style": "engraved"}],
+  "source": "mapillary 1220990140617654, 134981168652048"
+}

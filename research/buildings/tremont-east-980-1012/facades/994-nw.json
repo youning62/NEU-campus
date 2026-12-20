@@ -1,0 +1,51 @@
+{
+ "osm": "w29611472",
+ "len": 5.72,
+ "height": 14.5,
+ "wall": {
+  "color": "#8c4c3c",
+  "material": "brick"
+ },
+ "floor_heights": [
+  3.6,
+  3.2,
+  3.2,
+  3.2
+ ],
+ "bays": {
+  "count": 3,
+  "centres": [
+   1.0,
+   2.86,
+   4.72
+  ]
+ },
+ "window": {
+  "w": 0.85,
+  "sill": 0.8,
+  "head": 2.6,
+  "type": "punched",
+  "lintel": "segmental"
+ },
+ "entrances": [
+  {
+   "x": 0.63,
+   "w": 0.85,
+   "h": 2.9,
+   "type": "door"
+  },
+  {
+   "x": 4.75,
+   "w": 1.2,
+   "h": 2.9,
+   "type": "door",
+   "color": "#9a4a36"
+  }
+ ],
+ "storefront": {
+  "x0": 1.2,
+  "x1": 4.0,
+  "h": 2.9,
+  "frame": "#161515"
+ }
+}

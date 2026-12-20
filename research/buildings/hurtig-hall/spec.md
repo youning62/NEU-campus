@@ -28,6 +28,78 @@ OSM w29650835 Hurtig Hall  osm h=12.0 est=1
 
 Mapillary images: CC-BY-SA 4.0, Mapillary contributors (ids in file names; see research/ATTRIBUTION.md).
 
-## Notes (hand-written)
+## Notes (hand-written, 2026-12-19, Blender round)
 
-_TODO: architect/year/floors/materials, per-facade bay rhythm, windows, bands, entrances, signage, roof equipment, landscape._
+### Sources that actually show Hurtig Hall
+The default Mapillary pass (and a relaxed `--max-dist 120 --max-oblique 75 --no-los --per 5`) only returned two
+Gainsborough-St images that do not show the building (`f1_0_…`, `f2_0_…`). A manual scan of all 3,922 Mapillary images
+within ~250 m (`.agent/hurtig-hall/mly_scan2.py`) found these:
+
+| file (mapillary/) | id | camera (game x,z) | shows |
+|---|---|---|---|
+| `ref_557754945193773.jpg` | 557754945193773 (2019-12-08) | (413.2, 137.2), Columbus Ave across the playing field, 190 m | **SE face (sunlit) + NE face (shaded) + roof**, the main reference |
+| `ref_260735202409074.jpg` | 260735202409074 (2019-12-08) | (415.6, 139.8) | same, wider: Robinson (left), lower lab block, Hurtig (right) |
+| `ref_2986458124812531.jpg` | 2986458124812531 (2019-12-08) | (402.5, 131.8) | S end of the SE face at the right edge |
+| `ref_742586306424112.jpg` | 742586306424112 (2019-12-08) | (201.3, -33.7), lane between Mugar and Cullinane, 45 m | **NW face, upper storey + roof rail** above Cullinane's roof |
+| `ref_pano_990645070749960.jpg` | 990645070749960 (2026-10-29, pano) | (388.7, 137.7) | SE face, low-res, East Village behind |
+
+No Wikimedia Commons file shows Hurtig. Commons `Category:Buildings of Northeastern University` was checked, and the two Dec-2018 aerials show the
+Ruggles end of campus only. No image of the SW (quad) face exists in Mapillary or Commons. The quad has no coverage.
+Aerials: BPDA 2023 ortho (`aerial.jpg`, PDDL) and Esri (`aerial_esri.jpg`, **reference only**; the facades lean into view).
+
+### Calibration of the main photo
+The Mapillary compass of 557754945193773 is about 6° off. Fitting the S corner (x 393 px) and E corner (x 775 px) gives centre
+bearing 323.25°, f = 1608 px (hfov 65°), and the N corner predicted at 842 px (seen at 855). Window-strip pixel columns were ray-cast
+onto the facade lines (`spec` numbers below).
+
+### Massing
+- OSM footprint 47.87 × 29.79 m rectangle (az of the long SE face 151.8°). Facade frame used below: **u** = metres along the SE
+  face from the S corner (235.6, 27.0), **v** = metres inward (toward NW). W corner = (0, 29.8), N = (47.9, 29.8), E = (47.9, 0).
+- BPDA: main roof 19.5–20.0 m → **parapet / coping top 19.8 m**, roof membrane 18.3 m (photo: about 2.3 m of plain wall above
+  the strip heads, with the coping at the top).
+- Penthouses (BPDA): **main mechanical penthouse** u 2.0–15.2, v 5.1–23.3, top 24.7 (Esri: white roof, units on it);
+  **screen box on the SE edge** u 0.5–12.0, v 1.4–4.4, top 25.0 (photo: light-grey ribbed metal box above the S half of the SE
+  face, with a darker louvred screen beside it); units 23.5 m at u 15.7–19.3 / v 18–22.6, u 27.1–32.8 / v 7.8–12.5,
+  u 44.2–47.8 / v 1.3–7.9 (photo: dark box at the NE end), 23.2 m at u 18.9–20.3 / v 3.4–5.1.
+- Photo + Esri: a tall galvanised exhaust stack about 7.5 m above the parapet (top ≈ 27.5 m) near u 35, v 23. Esri shows a dark disc of
+  ≈1.6 m. Duct runs on the roof (Esri: main run along the long axis plus cross runs), small exhaust fans, and a hooded
+  intake near the E corner (photo). Pipe guardrail on the parapet (photo: SE edge in front of the penthouse; NW edge in 742586306424112).
+
+### Facades (all four use one module, measured on SE and NE, consistent on NW)
+- Wall: **buff brick**, smooth from a distance. Measured against Robinson's SE face in the same photo (same orientation and
+  sun), Hurtig was first set to #bcb5a1; at core-lead review it was warmed to **#c6bca4** so it reads as the same cream-buff as Robinson, as in the photo. The brick texture is low-contrast.
+  Precast coping / plinth #cdc7b6.
+- **Window strips**: narrow vertical continuous strips, **1.2 m wide** (9 px at 190 m, oblique 27°), recessed 0.18 m, running
+  from ≈0.75 m to the head at **17.45 m** (2.35 m below the coping). Pitch **3.0 m** with blank corner piers ≈4.4 m.
+  - SE (f0, 47.9 m): ray-cast centres 4.15, 7.15, 10.16, 13.14, 16.10, 19.14, (2 behind a tree), 28.34, 31.20, 34.17, 37.32,
+    40.30, 43.51 → **14 strips, pitch 3.0, centred** (4.44 … 43.44).
+  - NE (f1, 29.8 m, very oblique, rescaled to the corner): ≈4.2 … 24.2 at 3.0 → **8 strips centred** (4.4 … 25.4).
+  - NW (f2): two strips visible in 742586306424112, 3.0 m apart (ray-cast at 45 m distance) → **14 strips centred** (assumed like SE).
+  - SW (f3, quad): Esri lean shows ≈8 dark marks → **8 strips centred**, with the middle-left strip (s 13.4) replaced at grade by
+    the entrance.
+  - Strip infill (photo: alternating light and dark segments, as on Robinson and Mugar, same family): dark-bronze aluminium
+    frame #3f3c39, **20 pane rows of 0.835 m** with thin transoms, dark louvre rows at the slab lines between the 4 storeys
+    (rows 5, 10, 15) and a few random louvre rows. Glass neutral grey #545b5e (`glassHurtig` / `glassLitHurtig`, chosen per strip per storey).
+  - **4 storeys** (photo: dark segments ≈5 m apart over the 17 m strip height), floor-to-floor ≈4.2 m, i.e. lab floors.
+    The storey count is not certain (the photo is 190 m away through a ball-field net).
+- **Entrance** (SW face, facing the Science Quad plaza): BPDA ortho and Esri show a 3.5 × 10 m flat element against the SW face at
+  v 11.6–21.7 (s 8.1–18.2 from the W corner). Modelled as a **flat precast canopy** s 8.5–18.5, 3.5 m deep, soffit 3.6 m, on two
+  steel columns, with a recessed glazed vestibule s 11.6–15.4 (two pairs of doors plus transom) and downlights.
+  **No sign**: the canopy fascia is left plain because no photo shows the SW face or its signage (core-lead review 2026-12-19).
+- SE face: a service door at u 28.4 (BPDA ortho: a footpath from the parking lot meets the face there), dark metal, with a wall light.
+
+### Colours (Principled BSDF base colours, not compensated)
+brick #c6bca4 · precast #cdc7b6 · frames / louvres / doors #3f3c39 · glass #545b5e · roof membrane #c9c9c4 ·
+penthouse cladding #a7aaa9 · penthouse louvre screens #5d605f · ducts / rails / stacks #b9bdbf.
+
+### Unverified / open
+- **SW (quad) facade: UNVERIFIED.** No image exists; the strip count comes from the Esri lean, and the canopy and vestibule from the BPDA/Esri outline. It has no signage.
+- The storey count, and the strip pane pattern below ≈2 m (the bottom of the SE face is hidden behind the fence).
+
+### Result (Blender round, 2026-12-19)
+- Source of truth: `assets/blender/core/hurtig-hall.blend` (generator `.agent/hurtig-hall/model.py`: Array + Boolean wall openings,
+  Array louvre blades and ribs), exported to `assets/glb/core/hurtig-hall.glb` (648 KB). 10 materials = 10 draw calls, ≈28.4k triangles (after the sign was removed).
+- Compares: `compare-se.png`, `compare-se-robinson.png` (SE + NE faces), `compare-nw.png` (weak: the round-1 Cullinane
+  occluder in game is taller than the real one, so the game camera is raised to 15 m), `compare-aerial.png` (BPDA ortho);
+  `game-sw-entrance.png` / `game-sw-night.png` (SW entrance has no reference).
+- Heights check: in 260735202409074, Robinson (BPDA 19.5) and Hurtig stand at the same distance and their parapets line up, in the photo and in the game.

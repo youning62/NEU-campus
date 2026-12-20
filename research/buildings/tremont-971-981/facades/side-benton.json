@@ -1,0 +1,93 @@
+{
+ "wall": {
+  "color": "#b4684b",
+  "material": "brick",
+  "brick": {
+   "bond": "running"
+  }
+ },
+ "trim": {
+  "color": "#e0d8c0"
+ },
+ "ground_h": 4.4,
+ "floor_h": 3.05,
+ "floors": 4,
+ "window": {
+  "w": 0.95,
+  "sill": 0.75,
+  "head": 2.5,
+  "type": "punched",
+  "recess": 0.14,
+  "frame": "#e6e5de",
+  "glass": "#2c343c",
+  "mullions": {
+   "v": 0,
+   "h": 1
+  },
+  "sill_depth": 0.07,
+  "lintel": true
+ },
+ "bands": [
+  {
+   "y": 4.42,
+   "h": 0.14,
+   "depth": 0.06,
+   "color": "#e0d8c0"
+  }
+ ],
+ "cornice": {
+  "h": 0.95,
+  "depth": 0.47,
+  "color": "#4c3627",
+  "y": 13.55,
+  "brackets": "modillions 0.55 m + scroll brackets at party lines"
+ },
+ "quoins": {
+  "color": "#e0d8c0",
+  "long": 0.56,
+  "short": 0.34,
+  "course": 0.38
+ },
+ "length": 19.02,
+ "a": [
+  387.4,
+  268.9
+ ],
+ "b": [
+  398.7,
+  284.2
+ ],
+ "az": 233.6,
+ "bays": {
+  "count": 7,
+  "x_from_front_corner": [
+   1.7,
+   5.3,
+   7.7,
+   10.1,
+   12.5,
+   14.9,
+   17.3
+  ]
+ },
+ "ground": {
+  "subway_wrap_from_front": 4.9,
+  "red_paint": {
+   "x": [
+    3.6,
+    14.1
+   ],
+   "y1": 3.9,
+   "color": "#c23a2e"
+  },
+  "service_door_x": 2.7
+ },
+ "signs": [
+  {
+   "text": "SUBWAY",
+   "x_from_front": 2.6,
+   "y": 3.8,
+   "h": 0.64
+  }
+ ]
+}

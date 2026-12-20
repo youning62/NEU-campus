@@ -55,6 +55,8 @@ export async function build(ctx) {
   // legacy ground leaves as base land. = core region minus buildings, mapped lawns/parks/lots, rail and carriageways.
   // y 0.04: above grass (0.01), below the ground's path layer (0.05) and sidewalks (0.15).
   slab(K, pave, DATA.hard, 0.04, { sides: false });
+  // Snell service drive reach: asphalt apron from Snell's facade / rail wall to the ground's drive edge (BPDA ortho)
+  slab(K, asph, DATA.apron || [], 0.04, { sides: false });
   // ------------------------------------------------------------- walks (y 0.06, just above the ground's path layer 0.05)
   for (const w of DATA.walks.brick) K.geom(pave, walkRibbon(w.p, w.w, 0.06));
   for (const w of DATA.walks.asphalt) K.geom(asph, walkRibbon(w.p, w.w, 0.058));
@@ -102,17 +104,20 @@ export async function build(ctx) {
   }
   // ------------------------------------------------------------- Egan N-corner / ISEC grand-stair foot (item 5)
   // Geometry is Blender-only (assets/blender/core/site-core-paths.blend, objects egan_*): sett landing, sloped garden
-  // bed with groundcover, staked young trees, stainless pipe rail, curved precast benches. Plan (OSM-derived):
+  // bed with groundcover, stainless pipe rail, curved precast benches; the garden's trees are greenery's LiDAR crowns
+  // (garden keep-out flagged trees:'greenery'; the staked lib/Blender trees were dropped). Plan (OSM-derived):
   // _site/egan-plan.json. The stair + Cor-Ten parapet + rails are isec-bridge.js. Logic only here.
   {
     const G = EGAN.garden;
     ctx.colliders.addPolyline(EGAN.rail, 0, 1.0);                                  // stainless pipe rail
-    ctx.walkable.addFlat(G, 0.6);                                                  // sloped bed (0.3-0.9) behind the rail
-    for (const [x, z] of EGAN.trees) ctx.colliders.addCircle(x, z, 0.12, 0, 5, 8);
+    // no walkable on the bed (0.3-0.9, enclosed by rail / stair / Snell): greenery rejects trees on raised walkable ground
     for (const b of EGAN.benches) ctx.colliders.addPolyline(b, 0.065, 0.5);
-    keepOut(ctx, [G, EGAN.land]);
+    const GK = G.slice(); GK.trees = 'greenery';                                   // greenery plants LiDAR crowns (opt-in)
+    keepOut(ctx, [GK, EGAN.land]);
   }
   keepOut(ctx, [DATA.sq.lawn, DATA.sp.lawn, ellipse(HP[0], HP[1], HP_R + 2, HP_R + 2, 0, 24)]);
+  // compass-rose planting beds: greenery plants LiDAR crowns there (opt-in, as Centennial's oval / Krentzman's park)
+  keepOut(ctx, DATA.hp.beds.map((b) => { const k = b.slice(); k.trees = 'greenery'; return k; }));
   void bollard;
   K.finish();
 }

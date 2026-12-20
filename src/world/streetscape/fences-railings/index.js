@@ -22,6 +22,7 @@ import gPostChain from '../../../../assets/glb/props/wall-granite-postchain.glb'
 import gPipe from '../../../../assets/glb/props/railing-pipe.glb';
 import gPipePost from '../../../../assets/glb/props/railing-pipe-post.glb';
 import gWall from '../../../../assets/glb/props/wall-low.glb';
+import gBox from '../../../../assets/glb/props/railing-parapet-box.glb';
 
 // Blender segment types (assets/blender/props/*.blend): bay length L / nominal height H as modelled; JS stretches each
 // bay to fit the polyline (X) and the run height (Y). rMax = near-model range; LOD1 (alpha card) out to FAR.
@@ -31,11 +32,11 @@ const KIT = {
   iron: { bay: gIron, post: gIronPost, L: 1.8, H: 0.95, rMax: 55 },
   chain: { bay: gChain, post: gChainPost, L: 3.0, H: 1.8, rMax: 90 },
   screen: { bay: gScreen, post: gChainPost, L: 3.0, H: 1.8, rMax: 120, tint: true },
-  mural: { bay: gMural, L: 4.8, H: 2.45, rMax: 450 },
-  parapet: { bay: gParapet, pier: gPier, pierEvery: 10, L: 2.5, H: 1.35, rMax: 90 },
+  mural: { bay: gMural, L: 14.4, H: 2.45, rMax: 450 },
+  parapet: { bay: gParapet, pier: gPier, pierEvery: 10, box: gBox, boxEvery: 4, L: 2.5, H: 1.35, rMax: 90 },
   jersey: { bay: gJerseyScreen, L: 3.0, H: 2.3, rMax: 300, fixedH: true, tint: true },
   postchain: { bay: gPostChain, post: gPostChain, L: 2.5, H: 0.7, rMax: 150 },
-  rail: { bay: gPipe, post: gPipePost, L: 1.5, H: 1.07, rMax: 120 },
+  rail: { bay: gPipe, post: gPipePost, L: 1.5, H: 1.07, rMax: 120, tint: true },
   wall: { bay: gWall, L: 2.0, H: 1.0, rMax: 400 },
 };
 
@@ -167,7 +168,7 @@ export async function build(ctx, S) {
   function emitGLB(pts, run, base) {
     const K = KIT[run.type];
     const sy = K.fixedH ? 1 : run.h / K.H;
-    const col = K.tint ? TINT(run.col || (run.type === 'jersey' ? '#4d6b3c' : '#202322')) : null;
+    const col = K.tint ? TINT(run.col || (run.type === 'jersey' ? '#4d6b3c' : run.type === 'rail' ? '#ffffff' : '#202322')) : null;
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1], b = pts[i], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); if (L < 0.05) continue;
       const ux = dx / L, uz = dz / L, ry = Math.atan2(-uz, ux);
@@ -182,7 +183,12 @@ export async function build(ctx, S) {
     if (K.post) put(K.post, end(pts[pts.length - 1], pts[pts.length - 2]));
     if (K.pier) {
       const L = plen(pts), n = Math.max(1, Math.round(L / K.pierEvery));
-      for (const p of resample(pts, L / n)) put(K.pier, { x: p.x, y: base, z: p.z, ry: Math.atan2(-p.uz, p.ux), s: [1, sy, 1] });
+      let k = 0;
+      for (const p of resample(pts, L / n)) {
+        const it = { x: p.x, y: base, z: p.z, ry: Math.atan2(-p.uz, p.ux), s: [1, sy, 1] };
+        put(K.pier, it);
+        if (K.box && k++ % K.boxEvery === 2) put(K.box, { ...it, s: [1, 1, 1] });
+      }
     }
   }
 
@@ -200,6 +206,20 @@ export async function build(ctx, S) {
     }
     return best ? best.b.p.map((q) => [q[0], q[1]]) : null;
   }
+  /** distance along ray (x,z)+(dx,dz)*t to the first building wall, or null */
+  function facadeHit(x, z, dx, dz, maxT) {
+    let best = null;
+    for (const b of ctx.footprints.near(x + dx * maxT / 2, z + dz * maxT / 2, maxT / 2 + 2)) {
+      const p = b.p;
+      for (let i = 0; i < p.length; i++) {
+        const a = p[i], c = p[(i + 1) % p.length], ex = c[0] - a[0], ez = c[1] - a[1];
+        const den = dx * ez - dz * ex; if (Math.abs(den) < 1e-9) continue;
+        const t = ((a[0] - x) * ez - (a[1] - z) * ex) / den, u = ((a[0] - x) * dz - (a[1] - z) * dx) / den;
+        if (t > 0 && t < maxT && u >= 0 && u <= 1 && (best == null || t < best)) best = t;
+      }
+    }
+    return best;
+  }
   function alongLine(o) {
     const sv = COMPASS[o.side];
     const [ax, az] = o.a, [bx, bz] = o.b, abx = bx - ax, abz = bz - az, L2 = abx * abx + abz * abz;
@@ -214,6 +234,14 @@ export async function build(ctx, S) {
       if (perp > 30) continue;
       const back = s.sw + (o.off ?? 0.25);
       let x = s.ex + ox * back, z = s.ez + oz * back;
+      if (o.yard) { // front-yard line: first facade hit outward from the curb, minus the yard depth
+        const t = facadeHit(s.ex, s.ez, ox, oz, 18);
+        if (t == null) continue;
+        const d = Math.max(0.6, t - o.yard);
+        x = s.ex + ox * d; z = s.ez + oz * d;
+        pts.push({ t: ((s.ex - ax) * abx + (s.ez - az) * abz) / L2, x, z, ox, oz });
+        continue;
+      }
       // keep >= 0.6 m off a building face that the game's sidewalk runs into (pull toward the road, max 2.5 m)
       const w = ctx.footprints.nearestWall(x, z, 3);
       if (w) {
@@ -237,6 +265,7 @@ export async function build(ctx, S) {
   // --------------------------------------------------------------------- sample tests -> pieces
   function okAt(x, z, run) {
     if (S.inKeepOut(x, z)) return false;
+    if (run.excl && run.excl.some((poly) => geo.pip(x, z, poly))) return false;
     if (geo.inBuilding(x, z, run.type === 'parapet' ? 0 : 0.25)) return false;
     if (run.type !== 'parapet' && geo.roadClear(x, z) < 0.25) return false;
     if (geo.footClear(x, z, ['crossing', 'steps'], 6) < 0.2) return false;
@@ -262,10 +291,10 @@ export async function build(ctx, S) {
   }
   function pieces(line, run) {
     const smp = resample(line, 1.0);
-    const gaps = run.gaps === 'stoops' ? stoopGaps(line) : [];
+    const gaps = run.gaps === 'stoops' ? stoopGaps(line) : (run.gapsAt || []);
     const good = smp.map((p) => okAt(p.x, p.z, run) && !gaps.some((g) => {
       const dx = p.x - g[0], dz = p.z - g[1], along = dx * p.ux + dz * p.uz, across = Math.abs(dx * -p.uz + dz * p.ux);
-      return Math.abs(along) < 0.8 && across < 9;
+      return Math.abs(along) < (run.gapW || 1.6) / 2 && across < 9;
     }));
     const out = []; let cur = [];
     const flush = () => { if (cur.length >= 2 && plen(cur) >= 1.4) out.push(simplify(cur, 0.05)); cur = []; };
@@ -371,13 +400,28 @@ export async function build(ctx, S) {
       if (!line || line.length < 2) { console.warn(`[streetscape/fences-railings] run ${run.id}: no line`); continue; }
       stats.runs++;
       for (const pc of pieces(line, run)) { emit(pc, run); stats.pieces++; const L = plen(pc); stats.m += L; pieceLog.push(`${run.id}:${L.toFixed(0)}`); }
+      if (run.stoopRails && run.gapsAt) { // black stoop handrails from the yard gate to the facade (verified stoops only)
+        const smp = resample(line, 0.5);
+        for (const g of run.gapsAt) {
+          let best = null; for (const p of smp) { const d = Math.hypot(p.x - g[0], p.z - g[1]); if (!best || d < best.d) best = { d, p }; }
+          if (!best || best.d > 9) continue;
+          const { p } = best, along = (g[0] - p.x) * p.ux + (g[1] - p.z) * p.uz;
+          const cx = p.x + p.ux * along, cz = p.z + p.uz * along, fx = p.uz, fz = -p.ux;   // toward the facade
+          const t = facadeHit(cx, cz, fx, fz, 6); if (t == null || t < 0.8) continue;
+          for (const sgn of [-1, 1]) {
+            const o = sgn * ((run.gapW || 1.6) / 2 - 0.05), x0 = cx + p.ux * o, z0 = cz + p.uz * o;
+            emit([[x0, z0], [x0 + fx * (t - 0.25), z0 + fz * (t - 0.25)]], { type: 'rail', h: 0.95, col: '#3a3a3a', along: true });
+          }
+          stats.rails = (stats.rails || 0) + 2;
+        }
+      }
     } catch (e) { console.error(`[streetscape/fences-railings] run ${run.id}`, e); }
   }
 
   if (useGLB) {
     let nb = 0;
     for (const [bytes, items] of kitItems) {
-      const K = Object.values(KIT).find((k) => k.bay === bytes || k.post === bytes || k.pier === bytes);
+      const K = Object.values(KIT).find((k) => k.bay === bytes || k.post === bytes || k.pier === bytes || k.box === bytes);
       try {
         const P = await loadProp(ctx, bytes);
         for (const e of [...P.near, ...P.far]) if (e.mat.map && (e.mat.alphaTest > 0 || e.mat.transparent)) {
@@ -400,5 +444,5 @@ export async function build(ctx, S) {
     m.name = 'fences-solid'; m.castShadow = true; m.receiveShadow = true;
     ctx.scene.add(m);
   }
-  console.log(`[streetscape/fences-railings-stats] runs ${stats.runs}, pieces ${stats.pieces}, ${stats.m.toFixed(0)} m, breaks ${stats.dropped}, tris infill ${F.p.length / 9} solid ${B.p.length / 9} | ${pieceLog.join(' ')}`);
+  console.log(`[streetscape/fences-railings-stats] runs ${stats.runs}, stoop rails ${stats.rails || 0}, pieces ${stats.pieces}, ${stats.m.toFixed(0)} m, breaks ${stats.dropped}, tris infill ${F.p.length / 9} solid ${B.p.length / 9} | ${pieceLog.join(' ')}`);
 }

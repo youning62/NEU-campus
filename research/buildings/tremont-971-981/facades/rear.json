@@ -1,0 +1,23 @@
+{
+ "wall": {
+  "color": "#b4684b",
+  "material": "brick",
+  "brick": {
+   "bond": "running"
+  }
+ },
+ "length": "12 edges incl. two light wells (s 13.3-17.7 and 27.3-31.9, depth 10.4-17.6 m)",
+ "window": {
+  "w": 0.9,
+  "sill": 0.85,
+  "head": 2.45,
+  "type": "punched",
+  "lintel": false
+ },
+ "bays": "pitch ~2.6 m",
+ "parapet": {
+  "h": 0.3,
+  "coping": true
+ },
+ "note": "not visible from public ways; generic"
+}

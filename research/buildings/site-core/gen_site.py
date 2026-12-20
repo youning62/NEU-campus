@@ -93,6 +93,19 @@ mapped = unary_union([Polygon(a['p']).buffer(0) for a in d['areas'] if len(a['p'
 allB = unary_union(bld)
 HREG = Polygon([(-100, 34), (70, -58), (150, -106), (270, -60), (285, 0), (200, 140), (120, 225), (40, 300), (-30, 300), (-60, 205), (-78, 120)]).difference(rail)
 hard = HREG.difference(roadsB).difference(mapped).difference(allB.buffer(0.05))
+# Snell service drive (OSM service way along the rail cut, behind Snell Library): the BPDA ortho shows asphalt from
+# Snell's SE facade to the rail retaining wall, so no brick here. Cut the ground drive (+-2.5 m) + 0.3 m margin along
+# the whole way, plus the straight Snell reach (facade -> rail, 9 m each side of the centreline, flat ends), plus rail.
+SNELL_DRIVE = next(r['p'] for r in d['roads'] if r['t'] == 'service' and [100.3, 210.3] in r['p'] and [170.8, 135.8] in r['p'])
+DRIVE_CUT = unary_union([LineString(SNELL_DRIVE).buffer(2.5 + 0.3),
+                         LineString([(98.2, 212.5), (172.2, 134.3)]).buffer(9, cap_style=2), rail])
+hard = hard.difference(DRIVE_CUT)
+# ...and pave that reach (facade -> drive edge, drive -> rail wall) as asphalt apron instead, so grass doesn't show;
+# it stops at the ground drive edge (+-2.5 m) so the ground's drive, curbs and markings stay on top.
+apron = (HREG.difference(mapped).difference(allB.buffer(0.05))
+         .intersection(LineString([(98.2, 212.5), (172.2, 134.3)]).buffer(9, cap_style=2))
+         .difference(LineString(SNELL_DRIVE).buffer(2.5)))
+OUT['apron'] = polys(unary_union([g for g in getattr(apron, 'geoms', [apron]) if g.area > 2]).simplify(0.1))
 hard = unary_union([g for g in (hard.geoms if hasattr(hard, 'geoms') else [hard]) if g.area > 30]).buffer(-0.05).buffer(0.05)
 OUT['hard'] = polys(hard.simplify(0.15))
 

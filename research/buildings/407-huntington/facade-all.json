@@ -48,16 +48,18 @@
   "_measured": "f6_0 pose-fitted projection, scaled grade->cornice 17.3 (BPDA): gnd win 1.9-3.7, string 4.5, rows 4.7-6.2/7.4-8.9/10.1-11.6/12.9-14.5, frieze 15.0-16.45"
  },
  "colours": {
-  "brick_buff": "#c4b292",
-  "limestone": "#cdc3ab",
+  "brick_buff": "#ad9c7f",
+  "limestone": "#c2bba9",
   "frieze_red": "#a8705a",
   "trim": "#d6cdb7",
   "frame": "#2e2b28",
   "glass": "#3b4650",
-  "roof": "#8a8a87",
+  "roof": "#b3ad9f",
   "mech": "#9a9d9f",
   "canopy": "#b0182c",
-  "wood": "#7a4a30"
+  "wood": "#7a4a30",
+  "roof_dark": "#4a4b4a",
+  "_note": "r2: brick/limestone retuned to overcast f6/f1 refs (lead review); roof west dark / east light (aerial)"
  },
  "towers": [
   {
@@ -283,10 +285,15 @@
    "entrances": [
     {
      "u": 11.05,
-     "w": 1.8,
-     "h": 2.9,
-     "type": "pediment"
+     "w": 2.2,
+     "h": 3.7,
+     "type": "arch",
+     "cartouche": true
     }
+   ],
+   "arched_ground": [
+    8.4,
+    13.2
    ]
   },
   "7": {

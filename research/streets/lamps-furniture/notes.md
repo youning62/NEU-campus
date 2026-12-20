@@ -52,3 +52,33 @@ All GLBs 4–13 KB.
 - The city layer has no fixture type; a few Huntington points still produce pole pairs at corners.
 - Big Belly layer is old (2014); unverified units may have moved.
 - Benches are rule-based along campus walks (no dataset).
+
+## Perf delta (same build, Huntington station pose 30,1.7,-72,128,-4; baseline = same game.js with this module neutralised and legacy on)
+- Calls 241 → 228 (−13), triangles 1.163 M → 1.050 M (−113 k). (The 110 / 1.17 M baseline from 2026-12-17 is no longer
+  comparable: other sub-modules changed the frame since.) This module: 3 draw calls + 1 shadow pass.
+- Earlier, pre-Blender: 73 → 61 calls, 915 k → 770 k tris at the same pose.
+
+## Keep-out check (allb build)
+- `keepout-krentzman-top.png` (72,90,-35) and `keepout-centennial-top.png` (-95,120,300): no lamps/benches/bins/racks
+  inside the site polygons.
+
+## Open (2026-12-19)
+- Ruggles T Bluebikes (B32002): pinned row at (95.6, 391.6) from pano 1497062898994845 is not visible in the allb
+  compare (the 2026-12-19 ground has a green bike track on that sidewalk; the row is probably refused by the free/keep-out
+  test). Needs a re-pin against the current sidewalk.
+- Leon St: the path-entry black bollards seen in the reference are not reproduced exactly.
+- greenery's treegeo.js shader fails to compile (`vColor = vec3(1.0)` vs vec4); not this module, but it shows in logs.
+
+## Round: lead's 4 fixes + reservation lamps (2026-12-19)
+- Ruggles T Bluebikes: pinned to the NW sidewalk of the Columbus Ave branch (centreline (93.0,405.2)->(107.7,388.5)), row centre (94.9,392.2), 7.2 m NW of the OSM centreline (game curb). The strip is reserved before the lamps, and the dock wins. Conflict with the green bike track, dock footprint polygon: (87.2,401.5) (102.6,384.0) (100.6,382.3) (85.3,399.7). That is the polygon roads-markings should trim.
+- Unplaced Bluebikes stations (10 of 46): 5 lie outside the 1.2 km radius (St. Alphonsus/Tremont, Beacon/Mass Ave, Huntington/Exeter, Lansdowne T, Deerfield/Comm Ave). NU North Parking Lot and Parker/Huntington: no free row (occupied). Mass Ave T: rail and building. Tremont/Northampton: occupied, plus road. Kenmore 660 Beacon: carriageway.
+- Corners: a city lamp within ~2.4 m of a signal pole is dropped (signal poles recovered from the occupancy grid near the SIGNALS junctions in signals-signs/data.js). Where that pole is a mast, a lamp-mast-arm luminaire goes on the mast: 53 drops, 23 mast luminaires.
+- Leon St: 11 black post-top lanterns (lamp-post-lantern) at the west curb and 21 black bollards along the lawn edge.
+- MFA: 7 Huntington poles carry the MFA banner designs (atlas row 1).
+- Green Line reservation: 51 Boston post-top lamps on ctx.greenline.verge centrelines (fallback: pushed off the rails to 2.2 m). Kept ≥1.2 m from ctx.greenline.poles, never on ctx.greenline.platforms, with guards for undefined.
+
+## r3 (2026-12-19)
+- Bluebike remodelled (bluebike-dock.glb, 29 KB, 1,248 near tris, still batched): white step-through frame, blue front basket with a white plate, blue front fender, swept bars at 1.1 m, docked front-first at the post.
+- Reservation post-top lamps: 46 snapped to ctx.greenline.verge (16 strips) and kept clear of 39 catenary poles; see reservation-day/night.png at (-690,322), looking WSW.
+- Mast luminaires now come from S.signalPoles: 39 to 40 luminaires on the 110 to 116 masts that have a streetlights.json light within 4 m, on the longest arm (armYaw in radians + pi). Lamps within 2.2 m of a signal pole, or 4 m of a mast, are dropped. The occupancy probing is gone.
+- Blue-light tower at (208.9,-56), in front of Cullinane Hall's St Botolph door, moved 3.6 m east along the street.

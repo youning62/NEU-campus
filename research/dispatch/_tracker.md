@@ -9,11 +9,11 @@
 
 | richards-hall | core | aec49f856d5e95e43 | ACCEPTED (r2) |
 | exp | columbus | a05c458e2ee1add51 | ACCEPTED (r3) |
-| isec-bridge | columbus | ae77d63ab6b94b3b8 | ACCEPTED (stair-head r2, 9 calls) |
+| isec-bridge | columbus | ae77d63ab6b94b3b8 | ACCEPTED (stair-head r2 + beds removed, 8 calls) |
 | ruggles-station | columbus | aa4bc751daba1c3d3 | ACCEPTED (r2) |
 | ell-hall | core | ac3a66e99d46dae41 | ACCEPTED (r4, lobby vestibule) |
 | hayden-hall | core | a42295bed86046e99 | ACCEPTED (facades unverified) |
-| site-core | core | a4183488aec86f95c | partial: gateway, Centennial and paths ACCEPTED; husky-statue fix r3 pending |
+| site-core | core | a4183488aec86f95c | gateway, Centennial, paths, Egan surroundings ACCEPTED; husky-statue ACCEPTED r5 (in-lobby check after lane B Ell merge) |
 | dodge-hall | core | a1e12ab4b39acdda3 | ACCEPTED (r2) |
 | huntington-497 | fenway | ae4c50526e58143bb | ACCEPTED (r2) |
 | wit-555-huntington | fenway | a513f37d4d58bee6a | ACCEPTED (r2) |
@@ -66,7 +66,7 @@ HOLD (id overlap fixes pending): east items on Huntington north side / Gainsboro
 - LATER (greenline pass): track cut ~30 m too wide on the Snell side near the ISEC bridge (greenline/corridor.js).
 - 10:15 shot.mjs global browser semaphore (4 slots) added; broadcast to all agents. Machine: load 75, RAM 14/15 GB. HOLD new launches until load < 40.
 | churchill-hall | core | ad1b60656e2c513da | ACCEPTED |
-| east-village | east | a54234860f7429e7c | fix r1 |
+| east-village | east | a54234860f7429e7c | ACCEPTED (Blender; nit: tower glass paler) |
 | willis-hall | westvillage | a0cb11e084cc75122 | ACCEPTED (r1) |
 - 10:17 load back to ~11 / RAM 5 GB after the semaphore; launches resumed.
 | behrakis-center | westvillage | a9177514f85fdd0bc | ACCEPTED (r2, auto) |
@@ -104,7 +104,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | west-village-g | westvillage | aa970a25906ee84bf | ACCEPTED |
 - NOTE: launch sb-huntington-317-331 once 319-huntington lands (north lead).
 - POLISH later edwards-rodgers: portal frontispieces slightly heavy/tall.
-| gardner-museum | fenway | af519913a6112a6e2 | r2 fix (Y outline, arched door, canted oriel, Piano copper/glass/banner/stair/greenhouse, reshoots) |
+| gardner-museum | fenway | af519913a6112a6e2 | ACCEPTED r2 (12 calls, 12.8k) |
 - 2026-12-17 00:12 UTC: machine restarted after 5h limit (reset 22:10). All agents resumed via SendMessage.
 - speare-hall, isec-bridge, edwards-rodgers, rotc-335 housekeeping/polish DONE (agents finished). speare: compare-f2/f7 predate reveal fix (minor).
 - POLISH later wentworth-quad: lamp posts olive-bronze not black; ground-floor windows by entrance slightly small.
@@ -134,37 +134,37 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | cabot-center | westvillage | a19d238bc1a8ecd41 | ACCEPTED (Blender) |
 - POLISH fens-gatehouses: GH1 barred windows ~30-40% too small (wider, heavy lintels right under eaves); rubble slightly warmer orange-brown.
 - POLISH annunciation-cathedral: corner tower stages read slightly low from NW oblique. Tip: raise AT1 (18.2 m) in tower block; already 21.6 m vs BPDA 20.1–20.9, so prefer leaving.
-| hastings-hall | east | aa996c526a896bd05 | r2 fix (zfight StBotolph, re-pose, 320 surround+rails, colour revert) |
-| ss-roads-markings | streetscape | a98c9b6b24b49d458 | running |
-| ss-greenery | streetscape | ad80b33ee8e8fd4a2 | running |
-| ss-signals-signs | streetscape | a437545989fd07bcf | running |
-| ss-lamps-furniture | streetscape | a96ac9576ab045d2c | running |
-| ss-greenline-track | streetscape | aea26efe4dadd4cca | running |
-| ss-fences-railings | streetscape | afee7216fe6978169 | running |
-| ss-bus-stops | streetscape | ac1c6a96062cd20c9 | running |
+| hastings-hall | east | aa996c526a896bd05 | ACCEPTED r2 (11 calls, 18.7k) |
+| ss-roads-markings | streetscape | a98c9b6b24b49d458 | accepted r3 |
+| ss-greenery | streetscape | ad80b33ee8e8fd4a2 | accepted r3 |
+| ss-signals-signs | streetscape | a437545989fd07bcf | accepted r3 |
+| ss-lamps-furniture | streetscape | a96ac9576ab045d2c | accepted r3 |
+| ss-greenline-track | streetscape | aea26efe4dadd4cca | accepted |
+| ss-fences-railings | streetscape | afee7216fe6978169 | accepted |
+| ss-bus-stops | streetscape | ac1c6a96062cd20c9 | accepted |
 - streetscape lead: a2db5f8de06dab8e8
 | shillman-hall | westvillage | a932872040a5689ec | ACCEPTED (Blender; glass+brick tweak done) |
 | huntington-270-280 | east | a409ad02144809205 | ACCEPTED (Blender) |
 | columbus-cunard-rowhouses | columbus | a7687fea1707a753a | ACCEPTED (Blender r1) |
 | ryder-hall | westvillage | abae4051ba76f8a41 | ACCEPTED (Blender; mat follow-up: pyramid glass, brick recheck) |
-| wit-ceis | fenway | aed5f2fdfbf5ac799 | running |
+| wit-ceis | fenway | aed5f2fdfbf5ac799 | accepted |
 - TOOL: compare-aerial game half often rotated/scaled vs ortho (319, 313-315). Curry agent got it right by shooting top-down over aerial.py rect and resizing — fix compare tool or document in SKILL.md.
 - TOOL: compare.py --slug renders 1280x720 (violates 960x540 rule); agents use --ref/--game.
-| nightingale-hall | westvillage | a129ea07594cbc827 | ACCEPTED (Blender; optional glass/brick/brackets) |
+| nightingale-hall | westvillage | a129ea07594cbc827 | ACCEPTED (z-fight trim fix) |
 - POLISH west-village-f: lawn-face glass too pale/blue (~#2a3742), windows staggered not regular.
-| mugar-life-sciences | core | abae0942ad5398049 | running |
+| mugar-life-sciences | core | abae0942ad5398049 | ACCEPTED (10 calls, 34.3k) |
 | sb-huntington-317-331 | north | af5e6a8e26ba484d8 | ACCEPTED |
-| lake-hall | westvillage | adaff8ce4c5e0181b | running |
+| lake-hall | westvillage | adaff8ce4c5e0181b | ACCEPTED (z-fight was a stub+GLB pipeline artifact, fixed) |
 - LATER: sign-only addition on ROTC-335/337 stretch (black '...ngton ... shop' panel + vertical realty sign), per north lead.
 | sb-huntington-303-315 | north | a8b4339be4293d123 | ACCEPTED (Blender) |
 | gainsborough-50-58 | north | a5d2795ed5e149d1b | ACCEPTED (Blender; polish: rear-yard lawn hidesAreas) |
 | sb-gainsborough-corner | north | aad9fedcb3b8187ef | ACCEPTED (Blender; reshoot two-saints/realty with context next touch) |
 - LATER east: South End rows queued last (st-botolph-east-row, albemarle-blackwood, wellington-st, claremont-park). Cumberland St 17-31, Greenwich Park 20-40, Columbus Ave 537-569 stay legacy for now; revisit after all queues are done.
-| forsyth-building | core | a8cb8e960975f0064 | running |
+| forsyth-building | core | a8cb8e960975f0064 | ACCEPTED (12 calls, 26.3k) |
 - POLISH dana-research-center: canopy fascia thicker (~0.5-0.6 m box); SW slot glass ~1.3 m wide.
-| 407-huntington | westvillage | a1969bbf5fb0064aa | running |
-| fenway-center | north | a7dd2c963ce9e0153 | r2 fix (fence+beds, re-pose se-front, narthex) |
-| wit-beatty | fenway | ae7ff2c52b1a3efd8 | running |
+| 407-huntington | westvillage | a1969bbf5fb0064aa | ACCEPTED (12 calls, 34.1k) |
+| fenway-center | north | a7dd2c963ce9e0153 | accepted r3 (SE fence + door gap) |
+| wit-beatty | fenway | ae7ff2c52b1a3efd8 | accepted |
 - 2026-12-18 16:00Z: ALL agents resumed with the Blender switch (research/dispatch/BLENDER_SWITCH.md).
 - QUEUED fenway (dispatch when load allows, <~25 running): wit-annex, wit-ira-allen, wit-tansey, ward-st-headworks (briefs have Blender notes).
 - NOTE speare-stetson-quad: .blend predates the sign-atlas fix (JS canvas). Re-import (BLENDER_SWITCH steps 1-3) before the first Blender edit. POLISH rotc-335: areaway railing at the basement doors (Blender).
@@ -177,13 +177,46 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - TODO tools: .claude/skills/photo-to-model compare.py --slug shoots 1280x720; should be 960x540.
 - 2026-12-18 GLB colour-space fix (glb.js restore()): linear kit maps + north brick shader patch restored by stamp/name/Material_<i>. Agents: keep material names, never compensate colours in Blender; maps re-encoded to sRGB in Blender need custom prop neuMapSRGB=1.
 - Kit TODO (from gainsborough-50-58): profiled-cornice part (north kit); glb2blend option to split objects into named parts.
-| wit-annex | fenway | ae004e0bcff0454eb | running |
-| wit-ira-allen | fenway | a55e05d7d355ee025 | running |
-| tremont-985-995 | columbus | ae1b0d2fe6138412e | running |
-| roxse-homes | columbus | a5383e6c46ae8c7fe | running |
+| wit-annex | fenway | ae004e0bcff0454eb | accepted r1 |
+| wit-ira-allen | fenway | a55e05d7d355ee025 | ACCEPTED (9 calls, 23.8k) |
+| tremont-985-995 | columbus | ae1b0d2fe6138412e | accepted (scope cut: non-NEU simple) |
+| roxse-homes | columbus | a5383e6c46ae8c7fe | accepted (recess polish pending) |
 - Tools TODO: shared multi-pose shot script (see .agent/fenway-center/multi.mjs) to cut shot-queue CPU.
-| wit-tansey | fenway | a8762d6efdbbebe3c | running |
-| symphony-plaza-east-shops | east | ac4ce0a5443610ba4 | running |
-| huntington-263-289-north (seam fix) | east | acd2d76911ba38104 | running |
-| tremont-971-981 | columbus | ab54bf5f4599fd199 | running |
-| tremont-east-980-1012 | columbus | af2c3ad40c8e56c54 | running |
+| wit-tansey | fenway | a8762d6efdbbebe3c | accepted r1 |
+| symphony-plaza-east-shops | east | ac4ce0a5443610ba4 | ACCEPTED (2 calls) |
+| huntington-263-289-north (seam fix) | east | acd2d76911ba38104 | ACCEPTED (opt: parapet return 1 bay on Gainsborough) |
+| tremont-east-980-1012 | columbus | af2c3ad40c8e56c54 | accepted (scope cut: simple) |
+| rubenstein-hall | westvillage | a04238db19bf5607f | accepted |
+| holmes-hall | westvillage | a1b658d86186cfe07 | accepted r2 |
+| hurtig-hall | core | a9f8ab1bbbec78eb7 | ACCEPTED (10 calls, 27.7k) |
+| meserve-hall | westvillage | a73f657bfd556f377 | accepted |
+| west-village-garage | westvillage | a2b9ed70e96a4acda | accepted r2 |
+| nec-slpc | east | ab34dec66744fbf6b | accepted (simple scope) |
+| latinx-student-cultural-center | core | a7454ff47d4dd5acf | accepted r2 |
+| mass-ave-352-374 | east | abf914b55c897f6df | accepted (simple scope) |
+
+## POLISH notes (non-blocking)
+- husky-statue (core lead, r5): gold nose -> small rounded wedge with nostrils tapering into ridge strip; shallow almond eye sockets at the stop; flatten ruff cheek lumps so jaw line shows; muzzle +5–10% length. Do when a real reference photo is available or with the Ell interior check.
+- east-village: tower glass paler silvery-grey with light mullions.
+- fences-railings: underpass ring band sits just under the top rail, not at the bottom.
+| cullinane-hall | core | adeeaec49509446b4 | accepted r2 |
+| levine-hall | north | a83e2fcb4dbc84360 | accepted |
+- gardner-museum: Y slightly stronger; projecting white porch at north entrance; banner to current purple/yellow art; better Evans Way pose.
+| ward-st-headworks | fenway | a22282368e4ecbb4e | accepted (simple scope) |
+| tremont-971-981 | columbus | ab54bf5f4599fd199 | ACCEPTED (12 calls, 25.9k) |
+- wit-ira-allen: browner brick; horizontal channel rustication on basement; ground-floor windows slightly smaller.
+- POLISH fenway palette: wit-annex + wit-ira-allen brick → darker brown-red; annex Gothic frontispiece relief; tansey upper panels → greyer taupe #8f8274; ground lawn (not brick) around tansey.
+- POLISH fenway: wit-beatty pavilion glass slightly milky, upper spandrels read flat; wit-ceis west frame panels cream → silver-grey.
+- FOCUS 2026-12-19 (user): render/realism only for core NEU campus (Snell–main gate–Curry loop + quad). Fenway queue on hold (ward-st-headworks, annex-porch-block).
+- SCOPE 2026-12-19 (user): fine detail ONLY for NEU main-campus buildings. Everything else (shop blocks, Mass Ave, Tremont, Columbus non-NEU, Fenway, NEC, hotels) = simple: correct massing/height/colour/basic window rhythm, 1 compare, no fix rounds for detail.
+| kariotis-hall | westvillage | a2282af09113a7d7b | accepted |
+| dockser-hall | westvillage | a2e058221f3b36b8a | accepted |
+| matthews-arena-site | east | a60e12d90831f5f1b | accepted (simple scope) |
+| stearns-center | westvillage | a5f8b8c9b5a363a11 | ACCEPTED |
+| cargill-hall | westvillage | ab308ba05c8871f59 | ACCEPTED |
+| barletta-natatorium | westvillage | — | PAUSED (partial WIP on main; resume) |
+| burstein-hall | westvillage | — | BUILT, awaiting lead review (identity unconfirmed: 444-452 Huntington shop block) |
+| heating-plant | westvillage | — | PAUSED (partial WIP on main; resume) |
+| westvillage-landscape | westvillage | — | OPEN (not started) |
+| westvillage-campus-shops | westvillage | — | OPEN (barely started; simple scope) |
+- HANDOFF 2026-12-20: lane A main session stopped; see LANE_A_HANDOFF.md.

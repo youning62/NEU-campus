@@ -26,7 +26,7 @@ const stubPlugin = {
       const name = path.basename(rel, '.js');
       const region = rel.startsWith('b/') ? rel.split('/')[1] : null;
       if (only.includes(name) || (region && only.includes('region:' + region)) || (rel.startsWith('shopblocks/') && only.includes('shopblocks')) || (rel.startsWith('b/') && only.includes('allb'))) return null;
-      return { contents: 'export const replaces = []; export async function build() {}', loader: 'js' };
+      return { contents: 'export const replaces = []; export const __stub = true; export async function build() {}', loader: 'js' };
     });
   },
 };

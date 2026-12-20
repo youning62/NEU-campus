@@ -48,3 +48,15 @@ Re-run with `--per 4` (+ relaxed flags for facades without images).
 - Final report: built items, compare paths, draw calls / tris, sources, open issues, kit requests.
 
 > **BLENDER SWITCH (2026-12-18):** model in Blender. See the "BLENDER SWITCH" section of _common.md. Source: assets/blender/north/fenway-center.blend (create it if missing).
+
+## Follow-up r3: SE narthex fence run (small Blender edit, after roads-markings pulled the sidewalk back)
+The SE bed now exists in the ground, 2.0 m in front of the OSM narthex wall. Its outline in game x,z:
+(132.92,-240.08) → (135.58,-237.66) → (128.88,-230.26) → back to the wall at (127.4,-231.6). Blender coordinates are X = x, Y = -z.
+- Fence: use the same pickets as the NE run (1.5 m spear-tip pickets, 0.3 m granite curb, posts every 2.5 m), along the bed's street edge
+  (135.58,-237.66)→(128.88,-230.26). Return it to the narthex wall at both ends.
+- At the NE corner, step out from the NE fence's first point (1.6 m behind the narthex front) by 3.6 m to meet this run, using a corner post.
+  The fence must be one continuous line.
+- Gate: only if the 2026 se-front photo shows one at the narthex door. Otherwise leave it closed.
+- Bed: mulch plus a few fc-planting shrubs and grass clumps, matching the NE beds.
+- JS: add the collider line and extend the siteKeepOut to the new bed.
+- Check: re-shoot compare-se-front only, and report calls/tris/GLB size. Acceptance is fast; no polish rounds (scope rule).

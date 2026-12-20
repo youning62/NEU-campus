@@ -1,0 +1,47 @@
+{
+ "osm": "w29738083",
+ "len": 9.16,
+ "height": 11.07,
+ "wall": {
+  "color": "#8c4c3c",
+  "material": "brick"
+ },
+ "floor_heights": [
+  3.6,
+  3.4,
+  3.4
+ ],
+ "bays": {
+  "count": 3,
+  "width": 2.4,
+  "first_edge_x": 0.4
+ },
+ "window": {
+  "w": 1.0,
+  "sill": 0.7,
+  "head": 2.5,
+  "type": "punched",
+  "recess": 0.2,
+  "frame": "#e6e3db",
+  "glass": "#3a4650",
+  "mullions": {
+   "h": 1
+  }
+ },
+ "entrances": [
+  {
+   "x": 7.6,
+   "w": 1.2,
+   "h": 2.6,
+   "type": "door",
+   "canopy": {
+    "depth": 1.0,
+    "color": "#161515"
+   }
+  }
+ ],
+ "cornice": {
+  "h": 0.5,
+  "depth": 0.3
+ }
+}

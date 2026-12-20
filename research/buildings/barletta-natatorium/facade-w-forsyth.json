@@ -1,0 +1,15 @@
+{
+  "facade": "west wing W (Forsyth St), a = north corner (-80.5,73.7), b = south corner (-60.8,110.1)",
+  "length": 41.39,
+  "wall": {"color": "#e6e1d3", "material": "brick", "brick": {"bond": "running"}},
+  "trim": {"color": "#ebe6d8"},
+  "base": {"h": 0.9, "color": "#9e9b93", "depth": 0.06},
+  "floors": 1, "floor_heights": [10.2],
+  "bays": {"count": 9, "width": 4.6, "first_edge_x": 0.0},
+  "window": {"type": "none"},
+  "pilasters": {"w": 0.6, "depth": 0.25, "color": "#ebe6d8"},
+  "cornice": {"h": 0.4, "depth": 1.3, "note": "flat roof slab overhang, 10.2-10.6 m, 19 tapered beam ends every 2.3 m"},
+  "entrances": [{"x": 31.3, "w": 1.0, "h": 2.3, "type": "door", "recess": 0.05, "color": "#8ea2b3"}],
+  "murals": [{"x0": 0.3, "x1": 13.5, "y0": 1.0, "y1": 9.2, "note": "athletics/swimmers mural (2026), stylised impression"}],
+  "refs": ["mapillary:2101352040515715", "mapillary:2861921584136307", "mapillary:1157011504741219"]
+}

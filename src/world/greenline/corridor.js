@@ -1,7 +1,7 @@
 // Southwest Corridor: Orange Line + Northeast Corridor in an open cut between Ruggles and Mass Ave,
 // Ruggles Station (concourse hall over the tracks + arched glass busway canopy), Mass Ave station headhouse.
 import * as THREE from 'three';
-import { Path, resample, offsetPts, sweep, worldUVs, box, cyl, beam, yawOf } from './common.js';
+import { Path, resample, simplify, offsetPts, sweep, worldUVs, box, cyl, beam, yawOf } from './common.js';
 import { chain, trackbed } from './track.js';
 import { signGeom2, tDisc, totem } from './stations.js';
 import { flatGeometry, prism, centroid } from '../../core/util.js';
@@ -9,7 +9,7 @@ import { flatGeometry, prism, centroid } from '../../core/util.js';
 const FLOOR = -6.0, RAILY = -5.6;
 
 function trackGeom(B, pts, y, third) {
-  pts = resample(pts, 4);
+  pts = simplify(resample(pts, 2));
   for (const side of [-0.7175, 0.7175]) B.add('rail', sweep(pts, [[side + 0.04, y - 0.15], [side + 0.04, y], [side - 0.04, y], [side - 0.04, y - 0.15]]));
   if (third) B.add('ties', sweep(pts, [[-1.45, y - 0.2], [-1.45, y - 0.02], [-1.75, y - 0.02], [-1.75, y - 0.2]]));
   B.add('ballast', worldUVs(sweep(pts, [[1.7, FLOOR], [1.4, y - 0.18], [-1.4, y - 0.18], [-1.7, FLOOR]])));

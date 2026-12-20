@@ -33,3 +33,29 @@ Mapillary images: CC-BY-SA 4.0, Mapillary contributors (ids in file names; see r
 ## Notes (hand-written)
 
 _TODO: architect/year/floors/materials, per-facade bay rhythm, windows, bands, entrances, signage, roof equipment, landscape._
+
+## Hand-written spec (2026-12-19, Blender build `.agent/tremont-985-995/build_blend.py`)
+Facade JSONs: `facades/*.json`. Local frames: Tremont u along the Tremont St front from the Burke St end (a = 358.5,311.5), v outward;
+Columbus u along the Columbus Ave front from the Lightview party wall (280.1,261.9), v outward.
+
+**Tremont St 985–999** (c. 1990s–2000s infill rowhouses, 8 units + 2 corner units). Orange-red modular brick #a8624c, cast-stone
+base/belt/sills #cfc4ad, white trim #ebeae4, grey slate-look mansard #5d6267.
+- Front (Tremont, 33.4 m + 4.7 m SW tower + 4.95 m NE tower, towers project 1.1 m): 3 brick storeys (ground floor raised 0.6 m,
+  3 steps) to 10.1 m, white cornice to 10.4 m. Five full-height white-framed glazed projecting bays (0.5 m, 2 lites + transoms per
+  floor, white spandrels) at u 2.6–6.1, 7.1–10.3, 14.3–17.5, 18.6–22.1, 26.3–30.0; they continue up as wide gabled dormers.
+  Brick panels between: 0.9 m 1/1 windows (floors 2–3; panel at u 1.5 also ground), recessed white glass double doors
+  with transom at u 12.3, 24.15, 31.7. Mansard 10.4→13.3 m (BPDA 13–13.5) with single gabled dormers over the brick panels.
+- Corner towers (Burke/Tremont, Benton/Tremont): brick, floors 1–2 triple windows, floor 3 pairs on both street faces; fully glazed
+  4th storey (white posts at 0.8 m, transom) to 13.55 m with deep white cornice, top 14.4 m (BPDA max 14.58).
+- Burke / Benton end walls behind the towers: brick, 2 window columns; glazed sunroom 4th storey, roof 12.8 m (BPDA 12–12.5).
+- Rear (parking lot, NW): **no usable imagery** (only 100 m-away frames blocked by ISEC/Lightview); modelled from the footprint
+  jogs: 8 m units with 2–3 windows/floor, 3.4 m stair projections with ground doors and offset landing windows, flat roofs at 10.4,
+  small gabled dormers in the rear mansard.
+
+**Columbus Ave 748–752** (3 attached 19th-c. South End rowhouses, 9.7 + 7.4 + 7.4 m × 16.1 m). Dark red-brown brick #8c4e3c,
+brownstone #a4705a, dark sashes/cornice #2c2522.
+- Front (Columbus Ave): raised basement + 3 storeys, cornice 10.9–11.7 m with brackets, roof 11.35 m (BPDA 11–11.5). 748: arched
+  entry under window column A, columns B and double C. 750: three-sided brownstone bow on floors 2–3, window column D.
+  750/752 shared arched entry with brownstone surround and 6-riser stoop; 752: column E and a round corner bay (r 2 m) at Coventry St.
+- Coventry St side: 3 window columns + a canted brick bay (floors 1–3). Rear: plain brick, 8 columns, 2 service doors, parapet.
+- Roof: stair bulkhead to 13.6 m (BPDA 13.5 spot), 2 HVAC units, 3 chimneys, skylight.

@@ -354,7 +354,6 @@ for (a, b, y0, y1) in n2_low[:3] + n2_win: mbox(mb, a - 0.06, b + 0.06, y0 - 0.0
 for u in (49.4, 53.3): diamond(mb, u, 4.5, 0.18)
 obj('f2_trim', mb, F2, 'trim')
 mb = MB()
-mbox(mb, L2 - 0.7, L2, 0.3, 7.75, 0.0, 0.025)                                  # darker brick corner strip
 mbox(mb, LOWU, L2, 0.0, 0.3, 0.0, 0.03); mbox(mb, 0.0, LOWU, 0.0, 0.45, 0.0, 0.03)
 obj('f2_plinth', mb, F2, 'plinth')
 # raised entrance: 4 steps, landing, pipe rails, red fabric awning
@@ -471,14 +470,22 @@ seg(mb, (-10.5, 153.6), (-2.5, 152.4), 4.0, RW, 11.7)             # SE units (BP
 seg(mb, (-47.5, 152.3), (-46.6, 152.6), 1.3, RW, 10.4); seg(mb, (-46.1, 156.0), (-45.4, 156.1), 0.9, RW, 10.2)
 for (x, z) in [(-42.0, 135.0), (-36.5, 141.0), (-22.0, 128.0), (-18.0, 140.0), (-40.0, 147.0)]:
     seg(mb, (x - 0.5, z - 0.6), (x + 0.5, z + 0.6), 1.2, RW, 10.2)
+for (x, z) in [(-46.5, 153.0), (-44.5, 154.5), (-42.5, 153.2), (-45.0, 157.0)]:   # SW piping units (ortho, white)
+    seg(mb, (x - 0.5, z), (x + 0.5, z), 1.0, RW, RW + 0.9)
 obj('roof_units', mb, None, 'unit')
 mb = MB()
-seg(mb, (-15.5, 110.0), (-13.0, 118.5), 5.5, RW, 12.7)             # NE stair / elevator penthouse (BPDA 12.7)
+seg(mb, (-15.0, 110.5), (-13.5, 116.5), 4.5, RW, 12.7)             # NE stair / elevator penthouse (BPDA 12.7)
 seg(mb, (-48.9, 121.5), (-48.1, 122.1), 1.1, RW, 12.3)             # brick chimney (f2_0)
-RC = [(-56.5, 135.5), (-26.0, 125.5), (-21.0, 143.0), (-34.0, 154.0)]   # low curbs of the central roof field (Esri)
+RC = [(-55.75, 136.25), (-25.0, 128.0), (-18.25, 150.5), (-49.0, 159.5)]   # low curbs of the central roof field (BPDA ortho)
 for k in range(4): seg(mb, RC[k], RC[(k + 1) % 4], 0.3, RW, RW + 0.35)
+seg(mb, (-47.5, 119.0), (-42.25, 133.25), 0.3, RW, RW + 0.35)                 # NW roof divider (ortho)
+# low mechanical enclosures / ducts in the central field (ortho: shadowed blocks)
+for (p, q, w, h) in [((-46.0, 133.0), (-36.0, 130.5), 1.2, 1.1), ((-40.0, 136.0), (-38.5, 142.0), 2.0, 1.3),
+                     ((-35.0, 135.5), (-33.8, 140.5), 1.5, 1.0), ((-25.5, 133.0), (-23.5, 140.0), 1.2, 1.2),
+                     ((-44.0, 141.5), (-36.0, 139.5), 0.8, 0.9)]:
+    seg(mb, p, q, w, RW, RW + h)
 obj('roof_penthouse_chimney', mb, None, 'wall')
-mb = MB(); seg(mb, (-15.5, 110.0), (-13.0, 118.5), 5.7, 12.7, 12.8); seg(mb, (-48.9, 121.5), (-48.1, 122.1), 1.25, 12.3, 12.42)
+mb = MB(); seg(mb, (-15.0, 110.5), (-13.5, 116.5), 4.7, 12.7, 12.8); seg(mb, (-48.9, 121.5), (-48.1, 122.1), 1.25, 12.3, 12.42)
 obj('roof_copings', mb, None, 'trim')
 
 # ================================================================== bake: one mesh per material -> forsyth_export

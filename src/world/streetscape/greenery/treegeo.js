@@ -10,14 +10,16 @@ import { rng, canvasTexture } from '../../../core/util.js';
 
 // reference size of each archetype's geometry: crown width W0 (m), total height H0 (m)
 // lumps: crown blobs; cy/rx/ry crown ellipsoid; trunk: clear trunk height, radius
-export const ARCH = [
-  /*0 locust */ { W0: 9, H0: 10, trunkH: 3.0, trunkR: 0.17, cy: 6.9, rx: 4.0, ry: 2.4, lumps: 7, lr: 1.55, cards: 130, cardS: 1.25, flat: 0.75, bark: 0x5e5248 },
-  /*1 broad  */ { W0: 10, H0: 11, trunkH: 2.6, trunkR: 0.24, cy: 6.9, rx: 4.6, ry: 3.4, lumps: 8, lr: 2.0, cards: 120, cardS: 1.6, bark: 0x8a8275, mottled: true },
-  /*2 upright*/ { W0: 6.5, H0: 11, trunkH: 1.9, trunkR: 0.18, cy: 6.4, rx: 2.9, ry: 4.3, lumps: 7, lr: 1.55, cards: 100, cardS: 1.4, taper: true, bark: 0x6b6259 },
-  /*3 oval   */ { W0: 7.5, H0: 10, trunkH: 2.3, trunkR: 0.18, cy: 6.3, rx: 3.4, ry: 3.5, lumps: 7, lr: 1.75, cards: 110, cardS: 1.5, bark: 0x6e6358 },
-  /*4 vase   */ { W0: 9, H0: 11, trunkH: 2.5, trunkR: 0.2, cy: 7.3, rx: 4.1, ry: 3.2, lumps: 8, lr: 1.7, cards: 120, cardS: 1.45, vase: true, bark: 0x7a7066 },
-  /*5 small  */ { W0: 5.5, H0: 6, trunkH: 1.4, trunkR: 0.12, cy: 3.8, rx: 2.6, ry: 2.0, lumps: 6, lr: 1.25, cards: 80, cardS: 1.1, bark: 0x5a4a40 },
-  /*6 conifer*/ { W0: 5, H0: 12, trunkH: 1.0, trunkR: 0.22, conifer: true, bark: 0x5b4a3e },
+export const ARCH = [ // W0 x H0 = the Blender models' normalised crown width x height (make_trees2_blend.py SP)
+  /*0 locust */ { W0: 11, H0: 11, trunkH: 2.6, trunkR: 0.2, cy: 7.4, rx: 4.6, ry: 2.8, lumps: 8, lr: 1.6, cards: 130, cardS: 1.25, flat: 0.75, bark: 0x5e5248 },
+  /*1 plane  */ { W0: 12, H0: 14, trunkH: 2.8, trunkR: 0.3, cy: 8.8, rx: 5.2, ry: 4.4, lumps: 8, lr: 2.3, cards: 120, cardS: 1.6, bark: 0x8a8275, mottled: true },
+  /*2 upright*/ { W0: 9, H0: 14, trunkH: 1.8, trunkR: 0.24, cy: 7.8, rx: 3.9, ry: 5.6, lumps: 8, lr: 1.9, cards: 100, cardS: 1.4, taper: true, bark: 0x6b6259 },
+  /*3 oval   */ { W0: 8.5, H0: 12, trunkH: 2.2, trunkR: 0.24, cy: 7.3, rx: 3.8, ry: 4.4, lumps: 8, lr: 2.0, cards: 110, cardS: 1.5, bark: 0x6e6358 },
+  /*4 vase   */ { W0: 11, H0: 12.5, trunkH: 2.2, trunkR: 0.26, cy: 8.6, rx: 5.0, ry: 3.6, lumps: 8, lr: 1.9, cards: 120, cardS: 1.45, vase: true, bark: 0x7a7066 },
+  /*5 small  */ { W0: 6.5, H0: 6, trunkH: 1.3, trunkR: 0.15, cy: 3.9, rx: 3.0, ry: 2.0, lumps: 6, lr: 1.3, cards: 80, cardS: 1.1, bark: 0x5a4a40 },
+  /*6 conifer*/ { W0: 5.5, H0: 13, trunkH: 0.8, trunkR: 0.24, conifer: true, bark: 0x5b4a3e },
+  /*7 oak    */ { W0: 15, H0: 12.5, trunkH: 2.6, trunkR: 0.38, cy: 8.2, rx: 6.8, ry: 3.6, lumps: 9, lr: 2.5, cards: 120, cardS: 1.7, flat: 0.8, bark: 0x5f574e },
+  /*8 willow */ { W0: 14, H0: 13, trunkH: 2.4, trunkR: 0.42, cy: 7.0, rx: 6.2, ry: 5.2, lumps: 9, lr: 2.4, cards: 120, cardS: 1.2, weep: true, bark: 0x6a5e50 },
 ];
 
 const SEG = 16;
@@ -202,12 +204,12 @@ export function treeMaterial() {
 }
 
 // ---------------------------------------------------------------- far impostors
-export const NCELL = 8; // 7 archetypes + 1 top view
+export const NCELL = ARCH.length + 1; // archetypes + 1 top view
 function impostorAtlas() {
-  return canvasTexture(1024, 256, (g, w, h) => {
+  return canvasTexture(NCELL * 128, 256, (g, w, h) => {
     g.clearRect(0, 0, w, h);
     for (let i = 0; i < NCELL; i++) {
-      const a = ARCH[i] || null, ox = i * 128, r = rng(300 + i);
+      const a = i < ARCH.length ? ARCH[i] : null, ox = i * 128, r = rng(300 + i);
       const blob = (x, y, rx, ry, l) => { g.fillStyle = `rgb(${l | 0},${l | 0},${l | 0})`; g.beginPath(); g.ellipse(ox + x, y, rx, ry, 0, 0, 6.283); g.fill(); };
       if (!a) { // top view: round crown seen from above
         for (let k = 0; k < 260; k++) { const ang = r() * 6.283, rr = Math.sqrt(r()) * 58; const x = 64 + Math.cos(ang) * rr, y = 128 + Math.sin(ang) * rr; blob(x, y, 9, 9, 120 + 110 * (1 - rr / 70) * (0.7 + r() * 0.3)); }
@@ -217,6 +219,14 @@ function impostorAtlas() {
       g.fillStyle = '#4a4038'; g.fillRect(X(-a.trunkR * 1.4), Y(a.conifer ? a.H0 * 0.5 : a.cy), a.trunkR * 2.8 * sx, (a.conifer ? a.H0 * 0.5 : a.cy) * sy);
       if (a.conifer) {
         for (let k = 0; k < 420; k++) { const t = r(), y = a.trunkH + t * (a.H0 - a.trunkH), half = a.W0 / 2 * (1 - t * 0.92); const xx = (r() * 2 - 1) * half; blob(X(xx), Y(y), 7, 6, 90 + 90 * t * (0.7 + r() * 0.3)); }
+        continue;
+      }
+      if (a.weep) {
+        for (let k = 0; k < 560; k++) {
+          const xx = (r() * 2 - 1) * a.rx * 0.95, top = a.cy + a.ry * 0.9 * Math.sqrt(Math.max(0, 1 - (xx / a.rx) ** 2));
+          const y = top - r() * (top - 1.6) * (0.4 + 0.6 * Math.abs(xx) / a.rx);
+          blob(X(xx), Y(y), 3.5, 7, (95 + 110 * (y / a.H0)) * (0.75 + r() * 0.3));
+        }
         continue;
       }
       const C = crownCenters(a, r, a.lumps);
@@ -239,7 +249,7 @@ export function impostorGeometry() {
     gs.push(g);
   }
   const top = new THREE.PlaneGeometry(0.9, 0.9).rotateX(-Math.PI / 2).translate(0, 0.62, 0);
-  const uv = top.attributes.uv; for (let q = 0; q < uv.count; q++) uv.setX(q, 7 + uv.getX(q));
+  const uv = top.attributes.uv; for (let q = 0; q < uv.count; q++) uv.setX(q, NCELL - 1 + uv.getX(q));
   gs.push(top);
   const g = mergeGeometries(gs);
   const n = g.attributes.normal; for (let q = 0; q < n.count; q++) n.setXYZ(q, 0, 1, 0);

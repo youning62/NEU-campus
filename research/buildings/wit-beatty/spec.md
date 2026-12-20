@@ -65,9 +65,9 @@ photo (4 window bands above the 6.9 m pavilion roof, band pitch = (19.0-6.9)/~3.
   Ground: glass Flanagan Campus Center pavilion over the E 35 m (silver mullions 1.55 m, transoms 0.5/2.7/4.6, white
   fascia 6.0-6.9, double doors near the E end with "BEATTY HALL" lettering), roof terrace with glass railing (W 2/3).
   W 11 m of the ground floor: glazing in the concrete wall.
-- **East (CEIS walk, 27.4 m, az 117)** - Mapillary 2225327374736637, 2063700004328083, 2373057116500490, 5559232160967715 (oblique):
-  lower 2 floors recessed, dark window band under a projecting ledge at 8.2 m; upper 3 floors solid concrete,
-  0.3 m proud, with tall narrow slot windows (singles and pairs); darker plinth. SE stair tower with one slot per floor.
+- **East (CEIS walk, 27.4 m, az 117)** - NOT street-visible: CEIS and Tansey block every Mapillary view (the f1_* obliques
+  from Parker St, 2225327374736637 etc., were found to show Tansey Gym's NE end, not Beatty). Modelled like the other sides:
+  ribbons on floors 1-5 in 2 bays, solid NE end pier with stacked slot windows (2015 quad photo), side door. UNVERIFIED detail.
 - **South (Ward St, above the glass wing)** - Mapillary 152559280085353, 1637306059791667, 229880428938402 (2017/2019):
   ribbon windows + spandrel bands (2 bays) above a 1-storey glass wing with dark-grey mullions and a grey metal-panel
   fascia; SE/SW stair towers solid with slot windows.
@@ -75,7 +75,7 @@ photo (4 window bands above the 6.9 m pavilion roof, band pitch = (19.0-6.9)/~3.
   ribbons on floors 2-5 in 3 bays, ground floor solid with a glazed entrance; NW/SW towers solid with slots. UNVERIFIED detail.
 
 ### Colours (rendered-target, sampled)
-- concrete (smooth/precast, warm light grey): sunlit ~#d6d6c6 (f7_2 morning), shade ~#8a8680 (f1 panos) -> albedo #bdb7aa
+- concrete (smooth precast, renovated, near-white warm grey): sunlit ~#dadcc4 (f7_2 morning), drone/quad photos read light grey-white -> albedo #ded9d0 (procedural 4 m concrete map)
 - plinth concrete #a49e92; window frames dark grey #3b3f43; pavilion mullions/fascia silver-white #c4c8ca
 - glass: sky-reflective blue-grey (#6f8592 base), not black; south wing glass slightly green
 - roof membrane light grey #a3a3a0 (aerial: very light); rooftop units #b3b5b4
@@ -88,3 +88,26 @@ Dunkin' (POI inside, NW part): no exterior signage visible in any reference -> n
 BPDA BOS-UP94R-DJUUZ-PMGUP; BPDA 2023 ortho + Esri (reference only); Mapillary (CC-BY-SA 4.0) ids above;
 Commons (CC-BY-SA 4.0): File:Drone Photos Fall 2023-42.jpg (Redsox82), File:Wentworth's Quad.jpg (Meagan Bronson),
 File:Wentworth Institute's Quad.jpg (Martina10), File:Wentworth's Douglas D. Schumann Library & Learning Commons.jpg (Martina10, interior).
+
+### Deliverables (r1, Blender)
+compare-north-drone.png, compare-north-quad.png, compare-south-wardst.png, compare-south-wing.png, compare-aerial.png
+(top-down from 400 m / vfov 14.5 over rect x -570..-478, z 421..522), night.png, game-north-pavilion.png.
+Export: 1 object `beatty_hall`, 11 materials = 11 draw calls, 23.0k tris, GLB 1.55 MB.
+
+### Round 2 (fenway lead fixes)
+- **Orientation of the pavilion end:** the 2023 drone photo and the 2015 quad photo both show the doors, the "BEATTY HALL /
+  The William H. Flanagan Campus Center" lettering and the tall navy WENTWORTH banner at the **west** end of the north face,
+  directly beside the light-grey NW stair tower. The lead's note said "NE face next to the light-grey pier". The pier in those
+  photos is the NW tower (the E end of the north face meets the CEIS walk, with no banner visible from the quad). Modelled at
+  the NW end. Doors are 3.4 m in from the pavilion's W end. The banner is sized from the 2015 photo, using the doors as scale: 5.3 m wide x 5.8 m tall
+  (2.8-8.6 m), on the main wall u 5.9-11.2 from the NW corner, standing 0.55 m proud. It is navy with a blueprint grid, a yellow band with
+  WENTWORTH (serif bold) and INSTITUTE OF TECHNOLOGY below it. West of it is a light-grey panelled pier (u 4.0-5.8, 2.75-8.6 m).
+- **Pavilion glass:** transparent material `glassLitPavBeatty` (alpha 0.40, glTF BLEND) with a dark neutral tint. It has an
+  explicit `neuNight` (day #2a3136 @0.10, so glb.js does not add its pale sky emissive; night warm). There is a dark interior back
+  plane (glassLit, which glows at night), a ceiling slab and 3 columns, so the sky never shows through. Mullions/transoms 0.05 m silver.
+- **Concrete:** albedo #f3e5ce (warm off-white). Rendered in sun (south face, h13): #c8c4ba-#cecbc1, against a target of ~#cfcac0. In shade it reads ~#8a8e88.
+- **Ribbons:** glass F+1.2..F+3.3 (2.1 m of 3.6 m = 58 %), recessed 0.40 m in the wall. Spandrel bands are 0.22 m and piers
+  0.32 m proud, so the glass sits 0.62 m behind the spandrels and 0.72 m behind the piers.
+- Export: 12 materials = 12 draw calls, 29.1k tris, GLB 1.79 MB.
+- Compares: compare-north-drone, compare-north-quad, compare-pavilion-lawn (new), compare-south-wardst, compare-south-wing,
+  compare-aerial, night.png, game-north-pavilion.png.

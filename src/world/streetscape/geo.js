@@ -138,6 +138,45 @@ function calibrateRoads(vehRoads, sidewalks) {
   }
 }
 
+/** Take the curb offsets the ground module actually drew (ctx.ground.roads, incl. WIDTH_FIX / CURB_FIX) so props follow the
+ *  drawn curbs. Matched by source road (g.src) when exported, else by name + rounded endpoints. Sets r._g; r._var when
+ *  g.leftAt / g.rightAt vary along the road. Returns the number of matched roads. */
+function applyGroundCurbs(vehRoads, G) {
+  if (!G || !Array.isArray(G.roads)) return 0;
+  const ek = (p) => Math.round(p[0] * 2) + ',' + Math.round(p[1] * 2);
+  const key = (name, pts) => (name || null) + '|' + ek(pts[0]) + '|' + ek(pts[pts.length - 1]);
+  const bySrc = new Map(), byKey = new Map();
+  for (const g of G.roads) {
+    if (!g.pts || g.pts.length < 2) continue;
+    if (g.src) bySrc.set(g.src, g);
+    byKey.set(key(g.name, g.pts), g);
+  }
+  const varies = (a, c) => Array.isArray(a) && a.length && a.some((v) => Math.abs(v - c) > 0.05);
+  let n = 0;
+  for (const r of vehRoads) {
+    const g = bySrc.get(r) || byKey.get(key(r.name, r.p));
+    if (!g || !(g.left > 0) || !(g.right > 0)) continue;
+    n++;
+    r._g = g; r._left = g.left; r._right = g.right;
+    if (g.swL !== undefined) r._swL = g.swL;
+    if (g.swR !== undefined) r._swR = g.swR;
+    r._var = (varies(g.leftAt, g.left) || varies(g.rightAt, g.right)) && g.leftAt.length === g.pts.length && g.rightAt.length === g.pts.length;
+  }
+  return n;
+}
+
+/** Carriageway edge offset of road r on `side` (+1 right, -1 left) near (x,z): per-vertex when the ground curb varies. */
+export function edgeAt(r, x, z, side) {
+  if (!r._var) return side > 0 ? r._right : r._left;
+  const g = r._g, arr = side > 0 ? g.rightAt : g.leftAt;
+  let best = Infinity, off = side > 0 ? r._right : r._left;
+  for (let i = 1; i < g.pts.length; i++) {
+    const q = segDist(x, z, { ax: g.pts[i - 1][0], az: g.pts[i - 1][1], bx: g.pts[i][0], bz: g.pts[i][1] });
+    if (q.d < best) { best = q.d; off = arr[i - 1] + (arr[i] - arr[i - 1]) * q.t; }
+  }
+  return off;
+}
+
 export function createGeo(ctx) {
   const data = ctx.data;
   const roads = new SegGrid(20), foot = new SegGrid(20), rails = new SegGrid(25), areasG = new SegGrid(50);
@@ -154,10 +193,23 @@ export function createGeo(ctx) {
     }
   }
   calibrateRoads(vehRoads, sidewalks);
+  const nGround = applyGroundCurbs(vehRoads, ctx.ground);
   for (const r of vehRoads) {
-    const hw = Math.max(r._left, r._right); r._hw = hw;
-    for (let i = 1; i < r.p.length; i++) roads.add({ ax: r.p[i - 1][0], az: r.p[i - 1][1], bx: r.p[i][0], bz: r.p[i][1], hw, left: r._left, right: r._right, r, pad: hw + 1 });
+    if (!r._var) {
+      const hw = Math.max(r._left, r._right); r._hw = hw;
+      for (let i = 1; i < r.p.length; i++) roads.add({ ax: r.p[i - 1][0], az: r.p[i - 1][1], bx: r.p[i][0], bz: r.p[i][1], hw, left: r._left, right: r._right, r, pad: hw + 1 });
+      continue;
+    }
+    // per-vertex curb (ground CURB_FIX): segments follow the ground's densified centreline
+    const g = r._g; let hwMax = 0;
+    for (let i = 1; i < g.pts.length; i++) {
+      const left = (g.leftAt[i - 1] + g.leftAt[i]) / 2, right = (g.rightAt[i - 1] + g.rightAt[i]) / 2, hw = Math.max(left, right);
+      hwMax = Math.max(hwMax, hw);
+      roads.add({ ax: g.pts[i - 1][0], az: g.pts[i - 1][1], bx: g.pts[i][0], bz: g.pts[i][1], hw, left, right, r, pad: hw + 1 });
+    }
+    r._hw = hwMax;
   }
+  if (ctx.ground) console.log(`[streetscape/geo] curbs from ctx.ground: ${nGround}/${vehRoads.length} roads, ${vehRoads.filter((r) => r._var).length} with per-vertex offsets`);
   for (const r of data.rails) {
     if (r.tunnel || r.t === 'platform') continue;
     for (let i = 1; i < r.p.length; i++) rails.add({ ax: r.p[i - 1][0], az: r.p[i - 1][1], bx: r.p[i][0], bz: r.p[i][1], r });
@@ -275,7 +327,7 @@ export function createGeo(ctx) {
   }
   function occupy(x, z, r) { occ.add({ ax: x, az: z, bx: x, bz: z, r }); }
 
-  return { vehRoads, sidewalks, crossings, paths, junctions, areas, areasAt, nearestRoad, roadClear, footClear, nearestFoot, railClear, junctionDist, inBuilding, free, occupy, polyLength, pip };
+  return { vehRoads, sidewalks, crossings, paths, junctions, areas, areasAt, nearestRoad, roadClear, footClear, nearestFoot, railClear, junctionDist, inBuilding, free, occupy, polyLength, pip, edgeAt };
 }
 
 /** Walk a polyline every `step` meters (with jitter); calls fn(x, z, ux, uz, along). */

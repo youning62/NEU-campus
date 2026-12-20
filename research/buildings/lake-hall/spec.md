@@ -39,3 +39,25 @@ privacy-blurred in Mapillary 1880466562952573; "LAKE HALL" is assumed (unverifie
 - f4 bay positions fitted by projecting the 2017 photo 480505379719801 pose (corner at px 830, far end 1990): plain
   window centres predicted 895/1020/1133/1236/1331/1418 vs observed 910/1025/1130/1230/1320/1405.
 - West door positions from 2894638490749570 projection: "41A" at z≈176, Holmes junction at z≈202.
+
+## Update after Commons photos (refs/00 Piotrus CC BY-SA 2.5, refs/01 Edward Orde CC BY-SA 4.0)
+- The NW corner is a 4.6 m chamfered entrance bay, not a plain round corner. It has a semicircular stone doorway
+  with steps and the number "43" in the fanlight, a carved cartouche, a "LAKE HALL" plaque (verified), a stone-framed
+  storey-2 window with keystone and brackets, keystones on storeys 3-4, and quoins on both edges.
+- The quoined end section wraps onto Leon St: the corner, 3 keystone bays, a quoin strip, 1 bay and another quoin
+  strip, then the plain bays begin. The stone water table and square basement windows run along this part.
+- The top storey has square-headed windows on a continuous stone sill band. The quoined parts have a stone cornice
+  band and stone-framed panels in the parapet.
+- The south Leon St entrance frieze is privacy-blurred, so it is left blank.
+
+## Blender (source of truth since 2026-12-18)
+assets/blender/westvillage/lake-hall.blend → assets/glb/westvillage/lake-hall.glb. The edit scripts are in
+.agent/lake-hall/ (not part of the repo):
+- windows.py: modelled sash windows (glass, bronze frames, meeting rails, blinds)
+- arches.py: real soldier-course segmental arches
+- glassnight.py: glass night behaviour
+- corner.py: corner entrance bay and Leon St quoined part
+- lamp.py: corner door lamp
+- join.py: one mesh with 11 materials
+
+**Z-fighting check (2026-12-19):** The jagged patches in the old compare-f4-greenleaf were on Nightingale's north face (OSM w88149479, east of the bend at (-98.7,168.1)), not on Lake. They are an artifact of `build --only`. That flag stubs out the Nightingale module, so its `replaces` list is empty and the generic OSM box gets drawn. But `GLB['nightingale-hall']` still loads, so the GLB and the box overlap in the same plane (see debug-f4-stubbed-nightingale.png). Including nightingale-hall in `--only` gives a clean shot. Lake's own faces are clean in grazing-greenleaf.png.

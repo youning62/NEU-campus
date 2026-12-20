@@ -27,6 +27,7 @@ const C = {
 const A = [138.9, -141.7], Bp = [152.7, -150.2];          // street line of the house fronts (OSM), west -> east
 const WA = [143.6, -144.4], EA = [146.2, -146.6];          // slot corners (west house front end / east house front start)
 const EXT = 2.0;                                           // shop extension in front of the house fronts
+const EXT_GLB = 1.4;                                       // shop strip depth as modelled in the .blend/GLB (north lead 2026-12-19); EXT = ?noglb fallback
 const SHOP = 4.8, H1 = 18.2, DECK = 17.95, H2 = 19.5, CUT = 18.0;
 const COR = 16.6, TOP = 18.0;                              // 311 (twin half): corbel bottom, parapet top -> coping 18.2 (= 313-315)
 const COR_E = 16.75, TOP_E = 18.3;                         // 309A: corbel at 303-307's frieze 16.75, coping 18.5 (= 303-307 parapet)
@@ -267,10 +268,10 @@ export async function build(ctx) {
 
   collide(ctx, poly, H1);
   collide(ctx, SLOT, SHOP);
-  collide(ctx, [F.xz(0, 0), F.xz(F.len, 0), F.xz(F.len, EXT), F.xz(0, EXT)], SHOP);
+  collide(ctx, [F.xz(0, 0), F.xz(F.len, 0), F.xz(F.len, EXT_GLB), F.xz(0, EXT_GLB)], SHOP);   // collider = GLB strip front (1.4 m)
   // keep streetscape trees/props out of the shop extension + footprint (they poked through the shop roof)
   ctx.siteKeepOut = ctx.siteKeepOut || [];
-  ctx.siteKeepOut.push(poly, [F.xz(-0.2, -0.5), F.xz(F.len + 0.2, -0.5), F.xz(F.len + 0.2, EXT + 1.6), F.xz(-0.2, EXT + 1.6)]);
+  ctx.siteKeepOut.push(poly, [F.xz(-0.2, -0.5), F.xz(F.len + 0.2, -0.5), F.xz(F.len + 0.2, EXT_GLB), F.xz(-0.2, EXT_GLB)]);   // to the 1.4 m strip front: sidewalk free for streetscape
   label(ctx, { name: meta.name, zh: meta.zh, poly, view: F.xz(6.8, EXT + 5), look: F.xz(6.8, 0) });
   finish(ctx, B, '309-311-huntington');
 }

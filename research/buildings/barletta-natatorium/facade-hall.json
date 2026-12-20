@@ -1,0 +1,11 @@
+{
+  "facade": "pool hall N/E/S (BPDA corners (-46,63.2) (10.5,32.8) (26.9,63.5) (-29.6,93.9)); N face only seen above Cabot's annex (Commons 00), E/S inferred",
+  "wall": {"color": "#c4c3bd", "material": "concrete", "note": "light grey concrete block"},
+  "base": {"h": 0.8, "color": "#9e9b93"},
+  "floors": 1, "floor_heights": [15.3],
+  "window": {"type": "none"},
+  "parapet": {"coping": true, "color": "#ebe6d8"},
+  "louvres": [{"face": "N", "x0": 30, "x1": 52, "y0": 12.3, "y1": 14.8}, {"face": "S", "count": 2, "w": 4.0, "h": 2.0, "y0": 12.0}],
+  "entrances": [{"face": "S", "type": "door", "w": 1.8, "h": 2.3, "note": "egress, inferred"}, {"face": "E low band", "type": "door", "count": 2, "note": "service, inferred"}],
+  "refs": ["commons:File:Cabot Center, Northeastern University.jpg"]
+}

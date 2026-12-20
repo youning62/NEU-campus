@@ -168,8 +168,10 @@ export async function build(ctx) {
       if (!pip(x, z, L.p)) continue;
       // keep 1 m inside the curb
       if (L.p.some((q, i) => { const b = L.p[(i + 1) % L.p.length]; const ex = b[0] - q[0], ez = b[1] - q[1], l2 = ex * ex + ez * ez || 1; const tt = Math.max(0, Math.min(1, ((x - q[0]) * ex + (z - q[1]) * ez) / l2)); return Math.hypot(x - q[0] - ex * tt, z - q[1] - ez * tt) < 1.0; })) continue;
-      const r = rMin + R() * (rMax - rMin);
-      shrub(K, hedgeM, x, z, r, r * (1.1 + R() * 0.5) * hMul, seed++ * 13, 0);
+      const r = rMin + R() * (rMax - rMin), h = r * (1.1 + R() * 0.5) * hMul;
+      // the park is flagged trees:'greenery' (LiDAR crowns): only low shrubs here, no tree-sized lib blobs
+      if (h > 1.2 && pip(x, z, D.park)) continue;
+      shrub(K, hedgeM, x, z, r, h, seed++ * 13, 0);
       k++;
     }
   };
@@ -184,7 +186,8 @@ export async function build(ctx) {
   // flower bed strips at the foot of the north-lawn hedges facing the quad
   ctx.colliders.addPolyline([P(-21, 57.7), P(-SEMI_R - 1.6, 57.7)], 0, 1); ctx.colliders.addPolyline([P(SEMI_R + 1.6, 57.7), P(20.3, 57.7)], 0, 1);
 
-  keepOut(ctx, [D.park]);
+  const parkKO = D.park.slice(); parkKO.trees = 'greenery'; // greenery plants LiDAR crowns inside (opt-in)
+  keepOut(ctx, [parkKO]);
   K.label({ name: 'Krentzman Quadrangle', zh: '克伦茨曼广场', poly: D.park, kind: 'area', priority: 2, teleport: { x: P(0, 55.5)[0], z: P(0, 55.5)[1], yaw: 208 } });
   K.finish();
 }

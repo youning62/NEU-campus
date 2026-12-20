@@ -25,7 +25,7 @@ export const meta = {
     'commons:File:2012 GardnerMuseum Boston USA 2.jpg',
     'mapillary:29222380657381800', 'mapillary:2466317677439524', 'mapillary:2363871934426331', 'mapillary:1188810840498095',
     'mapillary:2360981038033374', 'mapillary:268176655038891', 'mapillary:224209112836040', 'mapillary:1756219408123818',
-    'mapillary:443770954882420',
+    'mapillary:443770954882420', 'mapillary:2852209688375095',
   ],
 };
 export const replaces = ['w29650851'];
@@ -360,7 +360,7 @@ export async function build(ctx) {
   K.collide(rect(PW.s0, PW.t0, PW.s1, PW.t1), 0, 21.5);
   K.collide(rect(42.8, 69.7, 51.3, 99.2), 0, 5);
   K.collide(rect(PW.s1, 79.3, 42.8, 85.7), 0, 5);
-  K.collide(rect(39.5, 99.2, 52, 135.4), 0, 8.4);
+  K.collide(rect(39.5, 99.2, 52, 135.4), 0, 6.2);
   ctx.colliders.addPolyline(gardenWall, 0, 3.7);
   ctx.colliders.addPolyline(fenceN, 0, 1.9); ctx.colliders.addPolyline(fenceW, 0, 1.9);
   const [tx, tz] = W(61, 84), [lx, lz] = W(47, 84);

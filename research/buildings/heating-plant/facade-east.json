@@ -1,0 +1,90 @@
+{
+ "wall": {
+  "color": "#8c5a48",
+  "material": "brick",
+  "brick": {
+   "bond": "running",
+   "unit": [
+    0.21,
+    0.07
+   ]
+  }
+ },
+ "plinth": {
+  "h": 0.45,
+  "color": "#a9a59c",
+  "depth": 0.03,
+  "material": "concrete"
+ },
+ "coping": {
+  "h": 0.2,
+  "color": "#a9a59c",
+  "overhang": 0.06
+ },
+ "window": {
+  "type": "steel_sash",
+  "recess": 0.18,
+  "frame": "#4e5553",
+  "glass": "#3e4a50",
+  "panes": [
+   3,
+   6
+  ],
+  "sill": {
+   "color": "#a9a59c",
+   "h": 0.12,
+   "proud": 0.05
+  }
+ },
+ "louvre": {
+  "color": "#5d6261",
+  "blade_pitch": 0.15,
+  "recess": 0.12
+ },
+ "door": {
+  "color": "#55605c"
+ },
+ "edge": [
+  [
+   -91.8,
+   210.4
+  ],
+  [
+   -91.0,
+   195.1
+  ]
+ ],
+ "coord": "z",
+ "wall_top": [
+  9.3,
+  9.8
+ ],
+ "roof": [
+  9.0,
+  9.5
+ ],
+ "note": "7 m yard to Nightingale Hall; inferred",
+ "openings": [
+  {
+   "type": "louvre",
+   "c0": 209.4,
+   "c1": 207.4,
+   "z0": 4.0,
+   "z1": 6.4
+  },
+  {
+   "type": "window",
+   "c0": 206.6,
+   "c1": 203.8,
+   "z0": 1.0,
+   "z1": 6.8
+  },
+  {
+   "type": "window",
+   "c0": 200.6,
+   "c1": 197.8,
+   "z0": 1.0,
+   "z1": 6.8
+  }
+ ]
+}

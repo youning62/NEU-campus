@@ -73,15 +73,15 @@ export async function build(ctx) {
     }
     B.box(M.metal, '#202020', F, u0, u1, front - 0.03, front + 0.01, wf - 0.04, wf - 0.005, 'fd');   // front rail
   };
-  /** sidewalk A-frame board parallel to the wall, centred at (u, wc) */
-  const aframe = (F, u, wc, r, edge) => {
+  /** sidewalk A-frame board parallel to the wall, centred at (u, wc); collider at (u, cw) (= GLB position) */
+  const aframe = (F, u, wc, r, edge, cw = wc) => {
     const h = 0.95, s = 0.24, hw = 0.3;
     for (const k of [1, -1]) {
       B.quad(AT, '#fff', F, k > 0 ? [[u - hw, Y0, wc + s], [u + hw, Y0, wc + s], [u + hw, Y0 + h, wc], [u - hw, Y0 + h, wc]]
         : [[u + hw, Y0, wc - s], [u - hw, Y0, wc - s], [u - hw, Y0 + h, wc], [u + hw, Y0 + h, wc]], uvq(r));
       for (const e of [-hw, hw]) B.box(M.metal, edge, F, u + e - 0.02, u + e + 0.02, Y0, Y0 + h, wc + (k > 0 ? 0 : -s), wc + (k > 0 ? s : 0), 'flrt');
     }
-    const [x, z] = F.xz(u, wc); ctx.colliders.addCircle(x, z, 0.35, 0, 1.1);
+    const [x, z] = F.xz(u, cw); ctx.colliders.addCircle(x, z, 0.35, 0, 1.1);
   };
   const yawTo = (F) => Math.atan2(F.nx, F.nz);         // teleport yaw looking at the facade (kit label() convention)
   const shopLabel = (name, zh, F, u, wf) => {
@@ -129,8 +129,9 @@ export async function build(ctx) {
     decal(F09, 13.0, 15.3, 2.15, 2.92, 1.92, R.ameliaNeon);
     decal(F09, 12.4, 15.45, 0.85, 1.55, 1.92, R.foodB);
     decal(F09, 8.3, 9.7, 0.8, 1.4, 1.92, R.foodB);
-    aframe(F09, 9.9, 3.0, R.aframeWhite, '#d8d6d0');
-    aframe(F09, 11.9, 3.15, R.aframeWhite, '#d8d6d0');
+    // colliders 0.6 m back with the GLB boards (strip trimmed to 1.4 m, north lead 2026-12-19); JS boards = ?noglb fallback
+    aframe(F09, 9.9, 3.0, R.aframeWhite, '#d8d6d0', 2.4);
+    aframe(F09, 11.9, 3.15, R.aframeWhite, '#d8d6d0', 2.55);
     shopLabel("Amelia's Cluck & Smash", '阿米莉亚炸鸡汉堡', F09, 12.2, 2.0);
   }
 

@@ -413,7 +413,8 @@ export async function build(ctx) {
     [38.5, 6.5, 3.0], [47.5, 6.0, 3.2], [54.5, 6.8, 3.4], [58.2, 2.6, 2.6],
     [33.8, 30.0, 3.3], [44.6, 27.4, 3.6], [50.6, 35.4, 3.0], [57.6, 30.0, 2.8], [57.8, 40.0, 2.8],
   ];
-  for (const [u, v, r] of trees) tree(B, ctx, ...U(u, v), r, v > 0 && v < 11 && ((u > 16 && u < 23) || (u > 35 && u < 44)) ? 0.45 : 0.06);
+  // trees now come from streetscape/greenery (LiDAR species crowns) via the zone's opt-in flag below; the list stays as reference
+  if (new URLSearchParams(globalThis.location?.search || '').has('quadtrees')) for (const [u, v, r] of trees) tree(B, ctx, ...U(u, v), r, v > 0 && v < 11 && ((u > 16 && u < 23) || (u > 35 && u < 44)) ? 0.45 : 0.06);
 
   // ===================================================================== light poles, planters
   for (const [u, v] of [[4.5, 12.0], [19.0, 12.0], [39.5, 12.0], [54.5, 12.0], [-12.0, 22.6], [1.5, 20.9], [15.0, 20.9], [33.0, 21.2], [52.5, 21.2], [44.0, 43.8], [56.8, 26.5]]) {
@@ -423,6 +424,7 @@ export async function build(ctx) {
 
   // ===================================================================== keep-out for streetscape scatter, label
   const zone = UL([[-25, -0.2], [62, -0.2], [62, 47], [40.13, 46.49], [17.83, 31.17], [-0.3, 31.2], [-0.3, 37], [-25, 37]]);
+  zone.trees = 'greenery'; // greenery plants LiDAR crowns inside (opt-in)
   ctx.siteKeepOut = ctx.siteKeepOut || [];
   ctx.siteKeepOut.push(zone, UL([[60, 10], [72, 10], [72, 20], [60, 20]]));
   label(ctx, { name: 'Speare–Stetson Quad', zh: '斯皮尔-斯泰森庭院', poly: zone, view: U(20, 16), look: U(40, 30), kind: 'area', priority: 1 });

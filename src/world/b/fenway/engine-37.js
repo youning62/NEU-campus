@@ -171,22 +171,10 @@ export async function build(ctx) {
   B.cyl('dark', fp[0], fp[2], ROOF + 0.5, 21.8, 0.07, 0.035, 6, false);
   B.cyl('dark', fp[0], fp[2], 21.8, 21.95, 0.09, 0.09, 6);
 
-  // ------------------------------------------------------------------ apron: asphalt from the bay doors to the Huntington curb
-  // (laid over the sidewalk tongues at y 0.175; ends at the ground's curb line, computed from ctx.ground)
+  // apron: the flush asphalt curb cut in front of the bays is drawn by ground/plan.js (roads-markings)
   const curb = (u) => curbDist(ctx, P3(E2, u, 0, 0), E2);
-  const AU0 = 0.15, AU1 = 14.35, NS = 8, apron = [];
-  for (let k = 0; k <= NS; k++) { const u = AU0 + ((AU1 - AU0) * k) / NS; apron.push([u, Math.max(0.5, curb(u) - 0.05)]); }
-  for (let k = 0; k < NS; k++) {
-    const [ua, da] = apron[k], [ub, db] = apron[k + 1];
-    B.quad('e37Asph', P3(E2, ua, 0.175, 0), P3(E2, ub, 0.175, 0), P3(E2, ub, 0.175, db), P3(E2, ua, 0.175, da), [ua, 0], [ub, 0], [ub, db], [ua, da], [0, 1, 0]);
-    B.quad('e37Asph', P3(E2, ua, 0.02, da), P3(E2, ub, 0.02, db), P3(E2, ub, 0.175, db), P3(E2, ua, 0.175, da), [ua, 0], [ub, 0], [ub, 0.13], [ua, 0.13], [E2.nx, 0, E2.nz]);
-  }
-  for (const s of [0, NS]) {   // apron side lips
-    const [u, d] = apron[s], sg = s ? 1 : -1;
-    B.quad('e37Asph', P3(E2, u, 0.02, 0), P3(E2, u, 0.02, d), P3(E2, u, 0.175, d), P3(E2, u, 0.175, 0), [0, 0], [d, 0], [d, 0.13], [0, 0.13], [E2.tx * sg, 0, E2.tz * sg]);
-  }
   // yellow lane lines between the bays (Mapillary 1639214034565641)
-  for (const u of [5.32, 9.57]) atlasQuad(B, 'e37Door', E2, u - 0.06, u + 0.06, 0, 0, 0, DOOR_UV.yellow, { flatD: [0.3, Math.max(0.6, curb(u) - 0.15)], y: 0.18 });
+  for (const u of [5.32, 9.57]) atlasQuad(B, 'e37Door', E2, u - 0.06, u + 0.06, 0, 0, 0, DOOR_UV.yellow, { flatD: [0.3, Math.max(0.6, curb(u) + 0.3)], y: 0.03 });
 
   K.flush(B, 'engine-37', { maxDraws: 12, maxTris: 40000 });
 

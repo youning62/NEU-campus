@@ -98,6 +98,7 @@ export async function build(ctx) {
     if (i % 2) lamp(K, black, glow, x, z, 0.06);
     else bench(K, wood, alu, x, z, Math.atan2(oc[0] - x, oc[1] - z), 0.06);
   }
+  oval.trees = 'greenery'; // greenery plants LiDAR crowns inside (opt-in)
   keepOut(ctx, [oval]);
   K.label({ name: 'Centennial Common', zh: '百年草坪', poly: D.common, kind: 'area', priority: 2, teleport: { x: -70, z: 276, yaw: 122 } });
   K.finish();
