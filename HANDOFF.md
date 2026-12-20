@@ -1,6 +1,6 @@
 # NEU Boston Campus — 3D explorable game · HANDOFF
 
-Read this file first. Any AI (Claude Code, Antigravity, anything else) that pulls this repo
+Read this file first. **Current lane A state and handoff: `LANE_A_HANDOFF.md`.** Any AI (Claude Code, Antigravity, anything else) that pulls this repo
 should be able to continue the work at the same standard, from where it stopped.
 
 ## 1. Goal

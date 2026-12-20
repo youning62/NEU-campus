@@ -136,12 +136,12 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 - POLISH annunciation-cathedral: corner tower stages read slightly low from NW oblique. Tip: raise AT1 (18.2 m) in tower block; already 21.6 m vs BPDA 20.1–20.9, so prefer leaving.
 | hastings-hall | east | aa996c526a896bd05 | ACCEPTED r2 (11 calls, 18.7k) |
 | ss-roads-markings | streetscape | a98c9b6b24b49d458 | accepted r3 |
-| ss-greenery | streetscape | ad80b33ee8e8fd4a2 | running |
+| ss-greenery | streetscape | ad80b33ee8e8fd4a2 | accepted r3 |
 | ss-signals-signs | streetscape | a437545989fd07bcf | accepted r3 |
 | ss-lamps-furniture | streetscape | a96ac9576ab045d2c | accepted r3 |
-| ss-greenline-track | streetscape | aea26efe4dadd4cca | running |
-| ss-fences-railings | streetscape | afee7216fe6978169 | running |
-| ss-bus-stops | streetscape | ac1c6a96062cd20c9 | running |
+| ss-greenline-track | streetscape | aea26efe4dadd4cca | accepted |
+| ss-fences-railings | streetscape | afee7216fe6978169 | accepted |
+| ss-bus-stops | streetscape | ac1c6a96062cd20c9 | accepted |
 - streetscape lead: a2db5f8de06dab8e8
 | shillman-hall | westvillage | a932872040a5689ec | ACCEPTED (Blender; glass+brick tweak done) |
 | huntington-270-280 | east | a409ad02144809205 | ACCEPTED (Blender) |
@@ -185,7 +185,6 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | wit-tansey | fenway | a8762d6efdbbebe3c | accepted r1 |
 | symphony-plaza-east-shops | east | ac4ce0a5443610ba4 | ACCEPTED (2 calls) |
 | huntington-263-289-north (seam fix) | east | acd2d76911ba38104 | ACCEPTED (opt: parapet return 1 bay on Gainsborough) |
-| tremont-971-981 | columbus | ab54bf5f4599fd199 | running |
 | tremont-east-980-1012 | columbus | af2c3ad40c8e56c54 | accepted (scope cut: simple) |
 | rubenstein-hall | westvillage | a04238db19bf5607f | accepted |
 | holmes-hall | westvillage | a1b658d86186cfe07 | accepted r2 |
@@ -215,4 +214,9 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | matthews-arena-site | east | a60e12d90831f5f1b | accepted (simple scope) |
 | stearns-center | westvillage | a5f8b8c9b5a363a11 | ACCEPTED |
 | cargill-hall | westvillage | ab308ba05c8871f59 | ACCEPTED |
-| barletta-natatorium | westvillage | a97c5225604c8a678 | running |
+| barletta-natatorium | westvillage | — | PAUSED (partial WIP on main; resume) |
+| burstein-hall | westvillage | — | BUILT, awaiting lead review (identity unconfirmed: 444-452 Huntington shop block) |
+| heating-plant | westvillage | — | PAUSED (partial WIP on main; resume) |
+| westvillage-landscape | westvillage | — | OPEN (not started) |
+| westvillage-campus-shops | westvillage | — | OPEN (barely started; simple scope) |
+- HANDOFF 2026-12-20: lane A main session stopped; see LANE_A_HANDOFF.md.
