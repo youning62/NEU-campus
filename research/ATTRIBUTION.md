@@ -2955,3 +2955,13 @@ Research references only (nothing embedded in the game):
 - Mapillary image 2551774978334058 (2024-03-21) — https://www.mapillary.com/app/?pKey=2551774978334058 — CC-BY-SA 4.0, Mapillary contributors — ref for burstein-hall facade 1
 - Mapillary image 1780825249668881 (2026-11-18) — https://www.mapillary.com/app/?pKey=1780825249668881 — CC-BY-SA 4.0, Mapillary contributors — ref for burstein-hall facade 2
 - cargill-hall: massing from BPDA 3D model BOS-SNBRF-1BVY7-DTAJY and BPDA 2023 ortho (PDDL); Esri World Imagery viewed as reference only (not stored in the repo). Extra Mapillary refs listed above as "cargill-hall/m2" now live in research/buildings/cargill-hall/extra/m2/ (gitignored). Mural textures are stylised procedural impressions, no photo pixels.
+- barletta-natatorium: Commons "File:Cabot Center, Northeastern University.jpg" (2008, User:Piotrus, CC BY-SA 2.5) — reference only (pool hall upper wall above Cabot's annex); not embedded
+- barletta-natatorium: BPDA 3D Smart Model BOS-3IVZN-TXRQJ-7G2NV + BPDA 2023 ortho (PDDL); Esri World Imagery reference only, not embedded. Mural and Husky emblem in the model are procedural stylised impressions (no photo content).
+- barletta-natatorium: the "_barletta-nolos" Mapillary lines above were a scratch fetch (no line-of-sight filter); those images were not used
+- Mapillary image 1919095629081804 (2026-11-23) — https://www.mapillary.com/app/?pKey=1919095629081804 — CC-BY-SA 4.0, Mapillary contributors — ref for westvillage-campus-shops facade 1
+- Mapillary image 310552227231110 (2017-10-03) — https://www.mapillary.com/app/?pKey=310552227231110 — CC-BY-SA 4.0, Mapillary contributors — ref for westvillage-campus-shops facade 3
+- Mapillary image 888458658551457 (2017-10-13) — https://www.mapillary.com/app/?pKey=888458658551457 — CC-BY-SA 4.0, Mapillary contributors — ref for westvillage-campus-shops facade 5
+- Mapillary image 2899368493713725 (2017-10-03) — https://www.mapillary.com/app/?pKey=2899368493713725 — CC-BY-SA 4.0, Mapillary contributors — ref for westvillage-campus-shops facade 5
+- Mapillary image 1042731316255504 (2017-10-03) — https://www.mapillary.com/app/?pKey=1042731316255504 — CC-BY-SA 4.0, Mapillary contributors — ref for westvillage-campus-shops facade 1
+- Mapillary image 219315909639859 (2017-10-03) — https://www.mapillary.com/app/?pKey=219315909639859 — CC-BY-SA 4.0, Mapillary contributors — ref for westvillage-campus-shops facade 6
+- BPDA 3D Smart Model BOS-CLJ5R-VKY3T-HS69X / BOS-QZZ5E-9UIY4-7WOMX and BPDA 2023 orthophoto (Boston Planning & Development Agency, open data) — massing/heights and research/buildings/burstein-hall/aerial.jpg, bpda.png — ref for burstein-hall (Esri World Imagery viewed as reference only, not committed)

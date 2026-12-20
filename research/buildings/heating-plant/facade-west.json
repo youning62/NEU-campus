@@ -1,0 +1,68 @@
+{
+ "wall": {
+  "color": "#8c5a48",
+  "material": "brick",
+  "brick": {
+   "bond": "running",
+   "unit": [
+    0.21,
+    0.07
+   ]
+  }
+ },
+ "plinth": {
+  "h": 0.45,
+  "color": "#a9a59c",
+  "depth": 0.03,
+  "material": "concrete"
+ },
+ "coping": {
+  "h": 0.2,
+  "color": "#a9a59c",
+  "overhang": 0.06
+ },
+ "window": {
+  "type": "steel_sash",
+  "recess": 0.18,
+  "frame": "#4e5553",
+  "glass": "#3e4a50",
+  "panes": [
+   3,
+   6
+  ],
+  "sill": {
+   "color": "#a9a59c",
+   "h": 0.12,
+   "proud": 0.05
+  }
+ },
+ "louvre": {
+  "color": "#5d6261",
+  "blade_pitch": 0.15,
+  "recess": 0.12
+ },
+ "door": {
+  "color": "#55605c"
+ },
+ "edge": [
+  [
+   -118.1,
+   196.9
+  ],
+  [
+   -118.8,
+   208.9
+  ]
+ ],
+ "coord": "z",
+ "wall_top": [
+  9.8,
+  9.3
+ ],
+ "roof": [
+  9.5,
+  9.0
+ ],
+ "note": "1.8 m from Lake Hall's east wing: not visible, plain brick",
+ "openings": []
+}
