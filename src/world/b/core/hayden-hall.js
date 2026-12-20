@@ -95,19 +95,30 @@ export async function build(ctx) {
   };
   for (const i of [E.e1, E.c2, E.c3, E.c4, E.e5]) water(i);
 
-  // ---- facade 7 (WSW walkway front, 60.6 m): 15 bays, main entrance in bay 9 on the BPDA stoop (z ≈ 70–75)
-  const cw = run(E.w, 15, { skip: [9] });
+  // ---- facade 7 (WSW walkway front, 60.6 m): 15 bays. Owner 360° photo 2026-12 (ref photo7): THREE entrances side by
+  // side in bays 6-8 (bronze double doors + transom in tall stone surrounds, strips start right over the cornices),
+  // one wide 8-riser stair across all three between stone cheek walls, two handrails, lanterns on the piers between doors.
+  const DOORS = [6, 7, 8];
+  const cw = run(E.w, 15, { skip: DOORS });
   {
-    const F = m.F[E.w], c = cw[9], y = 1.35;
-    // entrance bay: bronze double door + transom under the strip, lit lanterns on the piers either side
-    stripAt(E.w, c, { yA: 6.1 + 0.07, basement: false });
-    m.door(E.w, c, 1.9, 2.6, { y, type: 'doorBronze2', depth: 0.4, transom: [0.6, 'bronze2x1'],
-      surround: { mat: stone, w: 0.3, d: 0.1, top: 0.55 }, sign: { text: 'HAYDEN HALL', h: 0.2, color: '#3a3a3a', font: 'Georgia, serif', weight: 'normal', spacing: 0.2, y: y + 3.0 } });
-    m.opening(E.w, c - SW / 2, c + SW / 2, y + 3.25, 6.1 - 0.07, { type: 'steelL2x2', depth: 0.28 });
-    stoop(ctx, K, F, c, y, stone, dark);
-    water(E.w, [[c - 1.3, c + 1.3]]);
-    lantern(K, F, c - PITCH / 2, 4.1, dark, lamp);
-    lantern(K, F, c + PITCH / 2, 4.1, dark, lamp);
+    const F = m.F[E.w], y = 1.2;
+    for (const k of DOORS) {
+      const c = cw[k];
+      stripAt(E.w, c, { yA: 4.75, basement: false });
+      m.door(E.w, c, 1.75, 2.65, { y, type: 'doorBronze2', depth: 0.4, transom: [0.65, 'bronze2x1'],
+        surround: { mat: stone, w: 0.32, d: 0.12, top: 0.55 },
+        sign: k === 7 ? { text: 'HAYDEN HALL', h: 0.16, color: '#3a3a3a', font: 'Georgia, serif', weight: 'normal', spacing: 0.2, y: y + 2.65 + 0.28 } : null });
+      frameBox(K.bk(stone), F, c - 1.3, c + 1.3, y + 3.2, y + 3.35, -0.02, 0.24);   // cornice over each surround
+    }
+    const s0 = cw[6] - 1.45, s1 = cw[8] + 1.45;
+    stoop(ctx, K, F, s0, s1, y, stone, dark, [cw[6] + PITCH / 2, cw[7] + PITCH / 2]);
+    water(E.w, [[s0 - 0.6, s1 + 0.6]]);
+    // no streetscape scatter (bike racks, benches) on the stair or its foot
+    const q = (pts) => pts.map(([a, d]) => { const p = F.P(a, 0, d); return [p[0], p[2]]; });
+    ctx.siteKeepOut = ctx.siteKeepOut || [];
+    ctx.siteKeepOut.push(q([[s0 - 0.8, 0], [s1 + 0.8, 0], [s1 + 0.8, 5.6], [s0 - 0.8, 5.6]]));
+    lantern(K, F, cw[6] + PITCH / 2, 4.0, dark, lamp);
+    lantern(K, F, cw[7] + PITCH / 2, 4.0, dark, lamp);
   }
 
   // ---- facade 0 (SSE, round plaza, 35.0 m): 8 bays + service/side door in the centre pier zone
@@ -157,39 +168,38 @@ export async function build(ctx) {
   K.finish();
 }
 
-/** entrance stoop on facade F at s = c: landing at y (BPDA box 1.3–1.5 m), steps both sides along the wall, cheek walls, rails */
-function stoop(ctx, K, F, c, y, stone, rail) {
-  const W = 3.2, D = 2.4, RISE = 0.15, RUN = 0.33, N = Math.round(y / RISE);
-  const s0 = c - W / 2, s1 = c + W / 2;
+/** wide entrance stair on facade F between s0..s1: landing at y (depth D), straight flight out from it, stone cheek walls
+ *  both sides, black handrails down the flight at s = rails[]; walkable + colliders */
+function stoop(ctx, K, F, s0, s1, y, stone, rail, rails = []) {
+  const D = 2.0, RISE = 0.15, RUN = 0.33, N = Math.round(y / RISE), CW = 0.5, CH = y + 0.4;
   frameBox(K.bk(stone), F, s0, s1, 0, y, 0, D, { bottom: false });               // landing
-  // straight flight out from the landing (toward the walkway)
-  for (let j = 1; j < N; j++) frameBox(K.bk(stone), F, s0 + 0.3, s1 - 0.3, 0, y - j * RISE, D + (j - 1) * RUN, D + j * RUN, { bottom: false });
+  for (let j = 1; j < N; j++) frameBox(K.bk(stone), F, s0, s1, 0, y - j * RISE, D + (j - 1) * RUN, D + j * RUN, { bottom: false });
   const dEnd = D + (N - 1) * RUN;
-  // low cheek walls on both sides of the landing + flight
-  for (const [a, b] of [[s0 - 0.3, s0 + 0.3], [s1 - 0.3, s1 + 0.3]]) {
-    frameBox(K.bk(stone), F, a, b, 0, y + 0.45, 0, D, { bottom: false });
-    frameBox(K.bk(stone), F, a, b, 0, 0.6, D, dEnd, { bottom: false });
-  }
   const quad = (a, b, d0, d1) => [F.P(a, 0, d0), F.P(b, 0, d0), F.P(b, 0, d1), F.P(a, 0, d1)].map((p) => [p[0], p[2]]);
-  ctx.walkable.addFn(quad(s0 + 0.3, s1 - 0.3, 0, dEnd + 0.05), (x, z) => {
+  for (const [a, b] of [[s0 - CW, s0], [s1, s1 + CW]]) {
+    frameBox(K.bk(stone), F, a, b, 0, CH, 0, dEnd + 0.1, { bottom: false });
+    frameBox(K.bk(stone), F, a - 0.03, b + 0.03, CH, CH + 0.06, 0, dEnd + 0.13, { bottom: false });
+    ctx.colliders.addPolygon(quad(a, b, 0, dEnd + 0.1), 0, CH + 0.06);
+  }
+  ctx.walkable.addFn(quad(s0, s1, 0, dEnd + 0.05), (x, z) => {
     const d = (x - F.a[0]) * F.n[0] + (z - F.a[1]) * F.n[1];
     if (d <= D) return y;
-    return Math.max(0.15, y - Math.ceil((d - D) / RUN) * RISE);
+    return Math.max(0.05, y - Math.ceil((d - D) / RUN) * RISE);
   });
-  ctx.colliders.addPolygon(quad(s0 - 0.3, s0 + 0.3, 0, D), 0, y + 0.45);
-  ctx.colliders.addPolygon(quad(s1 - 0.3, s1 + 0.3, 0, D), 0, y + 0.45);
-  // centre handrail down the flight
+  // handrails down the flight (posts at the landing edge and the bottom)
   const bk = K.bk(rail);
-  const p0 = F.P(c, y + 0.9, D - 0.2), p1 = F.P(c, 0.15 + 0.9 + RISE, dEnd);
-  const dir = new THREE.Vector3(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]);
-  const L = dir.length();
-  const g = new THREE.CylinderGeometry(0.025, 0.025, L, 6);
-  g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize()));
-  g.translate((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2);
-  bk.add(g);
-  for (const [d, yb] of [[D - 0.2, y], [dEnd, 0.15 + RISE]]) {
-    const p = F.P(c, 0, d), h = 0.9;
-    const pg = new THREE.CylinderGeometry(0.025, 0.025, h, 6); pg.translate(p[0], yb + h / 2, p[2]); bk.add(pg);
+  for (const c of rails) {
+    const p0 = F.P(c, y + 0.9, D - 0.2), p1 = F.P(c, 0.05 + 0.9 + RISE, dEnd);
+    const dir = new THREE.Vector3(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]);
+    const L = dir.length();
+    const g = new THREE.CylinderGeometry(0.025, 0.025, L, 6);
+    g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize()));
+    g.translate((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2);
+    bk.add(g);
+    for (const [d, yb] of [[D - 0.2, y], [dEnd, 0.05 + RISE]]) {
+      const p = F.P(c, 0, d), h = 0.9;
+      const pg = new THREE.CylinderGeometry(0.025, 0.025, h, 6); pg.translate(p[0], yb + h / 2, p[2]); bk.add(pg);
+    }
   }
 }
 

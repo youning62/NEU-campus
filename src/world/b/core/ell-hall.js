@@ -177,18 +177,25 @@ function entranceSteps(ctx, K, F, mid, stone, rail) {
   for (let j = 1; j <= N; j++) frameBox(K.bk(stone), F, s0, s1, 0, TER - j * RISE, LAND + (j - 1) * RUN, LAND + j * RUN, { bottom: false });
   const dEnd = LAND + N * RUN;
   const quad = (a, b, d0, d1) => [F.P(a, 0, d0), F.P(b, 0, d0), F.P(b, 0, d1), F.P(a, 0, d1)].map((p) => [p[0], p[2]]);
-  ctx.walkable.addFn(quad(s0, s1, 0, dEnd + 0.05), (x, z) => {
+  // photo-fix r2 (owner photo 4): the Blender model (fix_ell_stair_*) has the 3 lowest treads wrapping round the
+  // cheek blocks (out to half + 1.1 + k*RUN, back to d 3.4) and a lower front cheek block with a rounded nose.
+  const CW = 1.1, WRAP0 = 3.4, NOSE = 4.7;
+  const wrapW = (j) => half + CW + (j - 6) * RUN;
+  ctx.walkable.addFn(quad(s0 - CW - 3 * RUN, s1 + CW + 3 * RUN, 0, dEnd + 0.05), (x, z) => {
     const d = (x - F.a[0]) * F.n[0] + (z - F.a[1]) * F.n[1];
-    if (d <= LAND) return TER;
-    return Math.max(G, TER - Math.ceil((d - LAND) / RUN) * RISE);
+    const sa = Math.abs((x - F.a[0]) * F.t[0] + (z - F.a[1]) * F.t[1] - mid);
+    if (d <= LAND && sa <= half + CW) return TER;
+    if (sa <= half) return Math.max(G, TER - Math.ceil((d - LAND) / RUN) * RISE);
+    for (let j = 7; j <= N; j++) if (sa <= wrapW(j) && d >= WRAP0 && d <= LAND + j * RUN) return TER - j * RISE;
+    return G;
   });
-  // cheek blocks (rear tall block along the landing + lower front block), 1.1 m wide
-  for (const [a, b] of [[s0 - 1.1, s0], [s1, s1 + 1.1]]) {
-    frameBox(K.bk(stone), F, a, b, 0, TER + 0.85, 0, 3.4, { bottom: false });
-    frameBox(K.bk(stone), F, a + 0.05, b - 0.05, TER + 0.85, TER + 0.95, -0.02, 3.45, { bottom: false });
-    frameBox(K.bk(stone), F, a, b, 0, G + 0.95, 3.4, dEnd + 0.4, { bottom: false });
-    ctx.colliders.addPolygon(quad(a, b, 0, 3.4), 0, TER + 0.95);
-    ctx.colliders.addPolygon(quad(a, b, 3.4, dEnd + 0.4), 0, G + 0.95);
+  // cheek blocks: tall rear block along the landing (0..3.4) + lower front block with a rounded nose
+  for (const [a, b] of [[s0 - CW, s0], [s1, s1 + CW]]) {
+    frameBox(K.bk(stone), F, a, b, 0, TER + 0.85, 0, WRAP0, { bottom: false });
+    frameBox(K.bk(stone), F, a + 0.05, b - 0.05, TER + 0.85, TER + 0.95, -0.02, WRAP0 + 0.05, { bottom: false });
+    frameBox(K.bk(stone), F, a, b, 0, 1.45, WRAP0, NOSE + CW / 2, { bottom: false });
+    ctx.colliders.addPolygon(quad(a, b, 0, WRAP0), 0, TER + 0.95);
+    ctx.colliders.addPolygon(quad(a, b, WRAP0, NOSE + CW / 2), 0, 1.45);
   }
   // handrails: pipe rails down the stair (posts at both ends)
   const bk = K.bk(rail);

@@ -137,6 +137,15 @@ export async function build(ctx) {
     seg(0, 12.0, TD, 0, TERR); seg(19.0, L, TD, 0, TERR);
     C.addPolyline([xz(0, 0), xz(0, TD)], 0, TERR); C.addPolyline([xz(L, 0), xz(L, TD)], 0, TERR);
     C.addPolyline([xz(20.0, 1.4), xz(31.8, 1.4), xz(31.8, 2.75), xz(20.0, 2.75), xz(20.0, 1.4)], 0, TERR + 1.25);
+    // ramp down along the terrace front (s 19.0 -> 31.4, d TD..TD+1.6) with sloped parapet, terrace parapet with the
+    // anchor sculpture, stair cheek: geometry in the GLB (Blender fix_snell_eng_ne_*, photo12); logic here
+    ctx.walkable.addFn([xz(19.0, TD), xz(31.4, TD), xz(31.4, TD + 1.6), xz(19.0, TD + 1.6)], (x, z) => {
+      const s = (x - F.a[0]) * F.t[0] + (z - F.a[1]) * F.t[1];
+      return Math.max(0, Math.min(TERR, TERR * (31.4 - s) / 12.4));
+    });
+    C.addPolyline([xz(19.0, TD + 1.75), xz(31.7, TD + 1.75), xz(31.7, TD)], 0, TERR + 1.0);
+    C.addPolyline([xz(19.0, TD - 0.15), xz(31.9, TD - 0.15)], 0, TERR + 1.0);
+    C.addPolyline([xz(11.6, TD + 1.4), xz(11.6, TD - 0.3)], 0, TERR + 1.0);
   }
 
   // ================= NW face (Churchill side): a = north corner, b = west end

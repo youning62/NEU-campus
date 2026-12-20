@@ -67,19 +67,19 @@ export async function build(ctx) {
     }
     return rows;
   };
-  const stripAt = (i, c, { basement = true } = {}) => {
+  const stripAt = (i, c, { basement = true, yA = FL[0] } = {}) => {
     const F = m.F[i];
     const louv = [];
     if (rnd() < 0.45) louv.push(Math.floor(rnd() * 4));
     if (rnd() < 0.15) louv.push(Math.floor(rnd() * 4));
     const D = 0.3;
     slats = [];
-    m.strip(i, c - SW / 2, c + SW / 2, FL[0], FL[4], rowsFor(louv), { spandrel: frameM, depth: D });
+    m.strip(i, c - SW / 2, c + SW / 2, yA, FL[4], rowsFor(louv, yA), { spandrel: frameM, depth: D });
     // louvre blades (photo: light grey, sunlit) on the light metal panel
     for (const [a, b] of slats) for (let k = 0; k < 4; k++) { const y = a + 0.1 + k * 0.16; frameBox(K.bk(frameM), F, c - SW / 2 + 0.05, c + SW / 2 - 0.05, y, y + 0.05, -D, -D + 0.07, { bottom: true }); }
     // real centre mullion + jamb frames with depth (light steel)
-    frameBox(K.bk(frameM), F, c - 0.035, c + 0.035, FL[0], FL[4], -D, -D + 0.07, { bottom: false, top: false });
-    for (const s of [c - SW / 2, c + SW / 2 - 0.06]) frameBox(K.bk(frameM), F, s, s + 0.06, FL[0], FL[4], -D, -D + 0.05, { bottom: false, top: false });
+    frameBox(K.bk(frameM), F, c - 0.035, c + 0.035, yA, FL[4], -D, -D + 0.07, { bottom: false, top: false });
+    for (const s of [c - SW / 2, c + SW / 2 - 0.06]) frameBox(K.bk(frameM), F, s, s + 0.06, yA, FL[4], -D, -D + 0.05, { bottom: false, top: false });
     if (basement) m.opening(i, c - 1.0, c + 1.0, 0.65, 2.05, { type: 'white2x2', depth: 0.22, sill: { mat: conc, h: 0.08, d: 0.05, ext: 0.04 } });
   };
   const run = (i, n, o = {}) => {
@@ -90,7 +90,35 @@ export async function build(ctx) {
 
   // ---- long facades: 12 strips (first centre 2.9 m from each corner)
   run(E.s, 12);
-  run(E.n, 12);
+  // ---- north facade (az 330, the Churchill lawn walk): owner 360° photo 2026-12 (ref photo6): MAIN ENTRANCE in the
+  // middle — 11 strip slots at 3.84 m, the centre slot is the entrance bay (strip starts over the door surround), no
+  // basement windows; wide 6-riser granite stair between two stone cheek walls with black rails, lanterns, plaque.
+  {
+    const F = m.F[E.n], N = 11, first = F.L / 2 - (N - 1) * PITCH / 2, mid = (N - 1) / 2;
+    for (let k = 0; k < N; k++) if (k !== mid) stripAt(E.n, first + k * PITCH, { basement: false });
+    const c = first + mid * PITCH, y = 0.9;
+    stripAt(E.n, c, { basement: false, yA: 4.45 });
+    m.door(E.n, c, 1.85, 2.75, { y, type: 'doorBronze2', depth: 0.4, transom: [0.7, 'bronze2x1'],
+      surround: { mat: conc, w: 0.42, d: 0.14, top: 0.62 },
+      sign: { text: 'CHURCHILL HALL', h: 0.17, color: '#3a3a3a', font: 'Georgia, serif', weight: 'normal', spacing: 0.18, y: y + 2.75 + 0.33 } });
+    frameBox(K.bk(conc), F, c - 1.45, c + 1.45, y + 3.37, y + 3.5, -0.02, 0.26);   // cornice over the surround
+    frameBox(K.bk(dark), F, c + 2.05, c + 2.85, 2.05, 2.55, 0, 0.03);               // bronze plaque right of the door
+    lantern(K, F, c - 2.25, 4.05, dark, lamp);
+    lantern(K, F, c + 2.25, 4.05, dark, lamp);
+    entryStair(ctx, K, F, c - 5.6, c + 5.6, y, { D: 2.0, run: 0.32, cheek: 0.5, cheekH: 0.4, stone: conc, rail: dark });
+    // the lawn north of the entrance walk (granite setts, blue Adirondack chairs, benches on its north edge) and the mulch
+    // bed with the black banner sign toward the Hayden walk are modelled in the .blend (fix_churchill_*). Keep streetscape
+    // scatter off them and off the stair; greenery may still plant its LiDAR trees on the lawn / bed.
+    const q = (pts) => pts.map(([t, o]) => { const p = F.P(t, 0, o); return [p[0], p[2]]; });
+    ctx.siteKeepOut = ctx.siteKeepOut || [];
+    ctx.siteKeepOut.push(q([[c - 7.2, 0], [c + 7.2, 0], [c + 7.2, 5.6], [c - 7.2, 5.6]]));
+    for (const g of [
+      [[18, 7.7], [30, 8.3], [36.2, 9.7], [41.3, 15], [38.2, 22], [31, 24.1], [24, 24.1], [17.4, 22.9], [12.9, 19.9], [14.3, 12.5], [15.4, 9]],  // lawn + north bed
+      [[0.8, 10.7], [7, 9.7], [12.8, 10.2], [14.1, 12.5], [13.9, 16.7], [10, 18.3], [3.8, 16.8], [0.2, 14]],                              // east bed
+    ]) { const k = q(g); k.trees = 'greenery'; ctx.siteKeepOut.push(k); }
+    const sg = F.P(12.2, 0, 13.4);                                     // banner sign posts
+    ctx.colliders.addPolygon([[sg[0] - 0.6, sg[2] - 0.6], [sg[0] + 0.6, sg[2] - 0.6], [sg[0] + 0.6, sg[2] + 0.6], [sg[0] - 0.6, sg[2] + 0.6]].map((p) => p), 0, 2.5);
+  }
   // ---- ends: 4 strips; doors under strip 1 (unverified, see spec)
   const ce = run(E.e, 4, { skipBase: [1] });
   const cw = run(E.w, 4, { skipBase: [2] });
@@ -136,6 +164,30 @@ export async function build(ctx) {
   K.collide();
   K.label({ name: 'Churchill Hall', zh: '丘吉尔楼', teleport: { x: 62.0, z: 120.0, yaw: 94 } });
   K.finish();
+}
+
+/** wide entrance stair on facade F between s0..s1: landing at y (depth D) and a straight flight of y/0.15 risers out from
+ *  it, stone cheek walls (cheek m thick, top cheekH over the landing) both sides with a black rail; walkable + colliders */
+function entryStair(ctx, K, F, s0, s1, y, { D = 2.2, run = 0.35, cheek = 0.5, cheekH = 0.4, stone, rail }) {
+  const RISE = 0.15, N = Math.round(y / RISE), dEnd = D + (N - 1) * run;
+  frameBox(K.bk(stone), F, s0, s1, 0, y, 0, D, { bottom: false });
+  for (let j = 1; j < N; j++) frameBox(K.bk(stone), F, s0, s1, 0, y - j * RISE, D + (j - 1) * run, D + j * run, { bottom: false });
+  const quad = (a, b, d0, d1) => [F.P(a, 0, d0), F.P(b, 0, d0), F.P(b, 0, d1), F.P(a, 0, d1)].map((p) => [p[0], p[2]]);
+  const ch = y + cheekH;
+  for (const [a, b] of [[s0 - cheek, s0], [s1, s1 + cheek]]) {
+    frameBox(K.bk(stone), F, a, b, 0, ch, 0, dEnd + 0.15, { bottom: false });
+    frameBox(K.bk(stone), F, a - 0.03, b + 0.03, ch, ch + 0.06, 0, dEnd + 0.18, { bottom: false });   // coping
+    ctx.colliders.addPolygon(quad(a, b, 0, dEnd + 0.15), 0, ch + 0.06);
+    // black handrail along the inner edge of the cheek top, two posts
+    const s = (a + b) / 2, bk = K.bk(rail);
+    frameBox(bk, F, s - 0.025, s + 0.025, ch + 0.06 + 0.42, ch + 0.06 + 0.47, 0.4, dEnd + 0.05);
+    for (const d of [0.4, dEnd]) frameBox(bk, F, s - 0.022, s + 0.022, ch + 0.06, ch + 0.06 + 0.47, d - 0.022, d + 0.022, { bottom: false });
+  }
+  ctx.walkable.addFn(quad(s0, s1, 0, dEnd + 0.05), (x, z) => {
+    const d = (x - F.a[0]) * F.n[0] + (z - F.a[1]) * F.n[1];
+    if (d <= D) return y;
+    return Math.max(0.05, y - Math.ceil((d - D) / run) * RISE);
+  });
 }
 
 /** black wall lantern (same family as Hayden / Dodge) */

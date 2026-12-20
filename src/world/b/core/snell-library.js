@@ -273,7 +273,19 @@ export async function build(ctx) {
     rail(e1.F, e1.s(1.2), e1.s(L1 - 0.6), -0.15, T, T, 1.0);
     for (let k = 0; k < nb; k++) { group(e1, 1.2 + (k + 0.5) * bw, 3, 1.3, 1.75, [F3]); group(e1, 1.2 + (k + 0.5) * bw, 4, 1.05, 1.5, [F4]); }
     for (let k = 0; k <= nb; k++) K.box(pre, e1.F, e1.s(1.2 + k * bw) - 0.35, e1.s(1.2 + k * bw) + 0.35, SOFFIT, 17.0, -0.01, 0.07);
-    steps(e1, L1 - 6.2, L1 - 1.4, 7, T);
+    // long granite stair along the arcade + corner block (photo12): geometry in the GLB (Blender fix_snell_lib_w_*),
+    // walkable / colliders here. Landing 0.9 m at T, 7 risers x 0.30 m; granite planter at u 17.1-20.7.
+    {
+      const A = [58.4, 142.8], U = [0.476, 0.880], N = [-0.880, 0.476];
+      const P = (u, d) => [A[0] + U[0] * u + N[0] * d, A[1] + U[1] * u + N[1] * d];
+      const LAND = 0.9, RUN = 0.30, NS = 7, RISE = T / NS;
+      ctx.walkable.addFn([P(-5.5, 0), P(16.9, 0), P(16.9, LAND + NS * RUN), P(-5.5, LAND + NS * RUN)], (x, z) => {
+        const d = (x - A[0]) * N[0] + (z - A[1]) * N[1] - LAND;
+        return d <= 0 ? T : Math.max(0, T - Math.ceil(d / RUN) * RISE);
+      });
+      ctx.colliders.addPolygon([P(17.1, 0.1), P(20.7, 0.1), P(20.7, 2.6), P(17.1, 2.6)], 0, 0.95);
+      ctx.colliders.addPolygon([P(-6.0, 0), P(-5.5, 0), P(-5.5, LAND + NS * RUN), P(-6.0, LAND + NS * RUN)], 0, T + 0.45);
+    }
     // e2: (69.0,162.4) -> (72.6,169.5): "Snell Library Classrooms" door under an overhang (ref 03)
     const e2 = E(main, [69.0, 162.4], [72.6, 169.5]);
     recess(e2, 0.8, 7.2, 4.6, 2.4, { two: false, glassG: 'silver2x2', doors: [[4.0, 2.0]] });

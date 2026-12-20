@@ -50,6 +50,12 @@ const COLS = [0x9cbb4e, 0x86b04a, 0x4f7a32, 0x5b7d36, 0x6a9440, 0x6f9a42, 0x75a0
 const K = [[1.05, 0.95, 22], [1.1, 1.0, 28], [0.8, 1.05, 26], [0.95, 0.95, 24], [1.0, 1.0, 26], [0.95, 0.7, 10], [0.5, 1.1, 26], [1.15, 1.0, 26], [1.25, 0.95, 22]];
 const allo = (a, dbh) => { const cm = dbh * 2.54, k = K[a]; return [Math.min(26, Math.max(1.6, (1.5 + 0.21 * cm) * k[0])), Math.min(k[2], Math.max(3.2, (3.2 + 0.25 * cm) * k[1]))]; };
 // streets whose trees stand in square steel grates (Huntington, Mass Ave: ortho + Mapillary); elsewhere open pits
+// explicit point removals [x, z, r]: drop only a tree whose trunk lands within r m of (x, z) (whatever its source).
+// For data trees that owner photos show are not there; neighbouring crowns are untouched (no keep-out polygon).
+const TREE_REMOVE = [
+  [48.6, 127.3, 2.0],   // Snell Library NW plaza (photo14: open sky over the paver peninsula / brick plaza)
+];
+const removedAt = (x, z) => TREE_REMOVE.some(([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 < r * r);
 const GRATE_STREETS = /Huntington|Massachusetts|Boylston|Gainsborough|Opera|Columbus/;
 // round-1 campusSouth/landscape.js already plants these courtyards (no fill here to avoid doubling)
 const CS_REGIONS = [[-360, -130, 110, 390], [60, 250, 190, 370], [-60, 60, 470, 580]];
@@ -171,9 +177,14 @@ export async function build(ctx, S) {
     const s = site(x, z, src !== 'fill' && src !== 'private' && src !== 'campus', src === 'campus');
     if (!s) return false;
     x = s.x; z = s.z;
+    if (/treeprobe=1/.test(globalThis.location?.search || '') && Math.abs(x - 50) < 14 && Math.abs(z - 128) < 14) console.log(`[greenery] probe ${src} ${x.toFixed(1)},${z.toFixed(1)}`);
+    if (removedAt(x, z)) { stats.removed = (stats.removed || 0) + 1; return false; }
     if (!mH && src !== 'fill') { const o = lidNear(x, z); if (o) { o.used = true; mH = o.h; mD = o.d; } }
     let [D, H] = allo(a, dbh);
     if (src === 'private' || src === 'campus') { H = mH; D = mD; }
+    // OSM trees carry no size (their dbh is a guess): a matched LiDAR crown is the only measurement, so take it as is
+    // (Krentzman Quad's ~20 m elm on the north lawn was shrunk to a 3 m sapling by the ratio test below; photos 3/5)
+    else if (src === 'osm' && mH >= 4) { H = Math.min(K[a][2] + 4, mH); D = Math.min(26, mD); stats.lidar++; }
     else if (mH && mH > 0.5 * H && mH < 1.9 * H) { // LiDAR-measured (2024): trust it, within sane bounds of the allometry
       H = Math.min(K[a][2] + 4, mH); D = THREE.MathUtils.clamp(mD, 0.7 * D, 2.0 * D); stats.lidar++; // ortho check at 5 trees: LiDAR crowns match
     }
