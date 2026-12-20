@@ -53,38 +53,42 @@ im.save(f'{out}/fluted.png')
 # 4 ivy (RGBA, alpha-masked): hanging strands, 4 m x 4 m tile (512 px)
 im = Image.new('RGBA', (512, 512), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
 greens = [(52, 92, 38), (70, 118, 46), (88, 140, 58), (40, 74, 30), (104, 150, 66)]
-for _ in range(38):
-    x = R.uniform(0, 512); y = R.uniform(-20, 120); L = R.uniform(150, 500); dx = R.uniform(-0.25, 0.25)
-    n = int(L / 6)
+greens = [(c[0] - 8, c[1] - 14, c[2] - 6) for c in greens[:2]] + greens  # darker under-layer first
+for layer in range(2):
+  for _ in range(46 if layer == 0 else 40):
+    x = R.uniform(0, 512); y = R.uniform(-20, 140); L = R.uniform(180, 520); dx = R.uniform(-0.3, 0.3)
+    n = int(L / 5)
     for k in range(n):
-        y += 6; x += dx * 6 + R.uniform(-2, 2)
+        y += 5; x += dx * 5 + R.uniform(-2, 2)
         if y > 511: break
-        for _ in range(2):
-            r = R.uniform(4, 9); ox, oy = R.uniform(-10, 10), R.uniform(-5, 5); c = R.choice(greens)
+        for _ in range(3):
+            r = R.uniform(5, 11) * (1.0 + 0.6 * max(0, 1 - y / 512)); ox, oy = R.uniform(-13, 13), R.uniform(-6, 6); c = R.choice(greens[:4] if layer == 0 else greens[2:])
             d.polygon([(x + ox, y + oy - r), (x + ox + r, y + oy), (x + ox, y + oy + r * 0.8), (x + ox - r, y + oy)], fill=c + (255,))
 im.save(f'{out}/ivy.png')
 
 # 5 mural (stylised impression: black linework, fanned petals, saturated palette), 16 m x 4 m (1024 x 256)
-W, H = 1024, 256
+K = 4
+W, H = 1024 * K, 256 * K
 im = Image.new('RGB', (W, H), (120, 118, 190)); d = ImageDraw.Draw(im)
 pal = [(222, 92, 96), (150, 132, 214), (240, 240, 236), (66, 186, 196), (150, 206, 70), (246, 204, 60), (236, 128, 168), (96, 110, 200), (240, 150, 70)]
 for _ in range(70):  # fans of petals
-    cx, cy = R.uniform(-40, W + 40), R.uniform(-30, H + 30); r = R.uniform(30, 110); a0 = R.uniform(0, 6.28); span = R.uniform(1.2, 3.2)
+    cx, cy = R.uniform(-40 * K, W + 40 * K), R.uniform(-30 * K, H + 30 * K); r = R.uniform(30, 110) * K; a0 = R.uniform(0, 6.28); span = R.uniform(1.2, 3.2)
     m = R.randint(4, 9); c = R.choice(pal)
     for k in range(m):
         t0 = a0 + span * k / m; t1 = a0 + span * (k + 1) / m
         pts = [(cx, cy)] + [(cx + r * math.cos(t0 + (t1 - t0) * q / 6), cy + r * math.sin(t0 + (t1 - t0) * q / 6)) for q in range(7)]
         cc = tuple(max(0, min(255, v + R.randint(-25, 25))) for v in (c if k % 2 else R.choice(pal)))
-        d.polygon(pts, fill=cc, outline=(12, 12, 14))
-        d.line([(cx, cy), pts[1]], fill=(12, 12, 14), width=3)
+        d.polygon(pts, fill=cc)
+        d.line(pts[1:] + [(cx, cy), pts[1]], fill=(12, 12, 14), width=2 * K)
 for _ in range(26):  # bold flowing black curves
     x, y = R.uniform(0, W), R.uniform(0, H); ang = R.uniform(0, 6.28); pts = []
-    for k in range(40): ang += R.uniform(-0.25, 0.25); x += 8 * math.cos(ang); y += 8 * math.sin(ang); pts.append((x, y))
-    d.line(pts, fill=(10, 10, 12), width=R.randint(4, 9))
+    for k in range(40): ang += R.uniform(-0.25, 0.25); x += 8 * K * math.cos(ang); y += 8 * K * math.sin(ang); pts.append((x, y))
+    d.line(pts, fill=(10, 10, 12), width=R.randint(4, 9) * K, joint='curve')
 for _ in range(10):  # eyes
-    cx, cy, r = R.uniform(0, W), R.uniform(30, H - 30), R.uniform(8, 16)
-    d.ellipse([cx - r * 2, cy - r, cx + r * 2, cy + r], fill=(245, 245, 240), outline=(10, 10, 12), width=4)
-    d.ellipse([cx - r * 0.6, cy - r * 0.6, cx + r * 0.6, cy + r * 0.6], fill=(236, 190, 40), outline=(10, 10, 12), width=3)
+    cx, cy, r = R.uniform(0, W), R.uniform(30 * K, H - 30 * K), R.uniform(8, 16) * K
+    d.ellipse([cx - r * 2, cy - r, cx + r * 2, cy + r], fill=(245, 245, 240), outline=(10, 10, 12), width=4 * K)
+    d.ellipse([cx - r * 0.6, cy - r * 0.6, cx + r * 0.6, cy + r * 0.6], fill=(236, 190, 40), outline=(10, 10, 12), width=3 * K)
+im = im.resize((2048, 512), Image.LANCZOS)
 im.save(f'{out}/mural.png')
 
 # 6 chain-link / welded mesh screen (RGBA), 0.5 m tile (128 px)

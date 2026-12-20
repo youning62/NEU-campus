@@ -23,7 +23,7 @@ nR = lambda a: interp_n(road, a)
 nW = lambda a: interp_n(wall, a)
 
 C = {k: hexcol(v) for k, v in dict(
-    concrete='#a9a7a1', cutwall='#77756f', concreteW='#d9d8d3', curb='#a5a39d', walk='#6e6e6b', alu='#a9adae', doorred='#5d2a2a', mulch='#4a3426', dark='#2a2c2d', steel='#5b5f60', roof='#77787a',
+    concrete='#a9a7a1', cutwall='#77756f', concreteW='#d9d8d3', curb='#a5a39d', walk='#808079', alu='#a9adae', doorred='#5d2a2a', mulch='#4a3426', dark='#2a2c2d', steel='#5b5f60', roof='#77787a',
     coping='#c9c9c4', white='#ecebe6', shingle='#5a5c5e', orange='#e8641e', orangeW='#f2f2ee', screen='#22352b', soil='#3e2c20',
     bollard='#1d1f20', glassD='#1d2a30', louver='#7b7e7f', yellow='#e0b322', redsign='#b5262b').items()}
 
@@ -174,7 +174,8 @@ A.box('lamp', ST_A1 + 1.05, ST_A1 + 1.55, 7.27, 7.3, n_land1 - 3.05, n_land1 - 2
 
 # ======================================================================= retaining wall + sidewalk along the corridor
 A_WALL0, A_BR0, A_BR1, A_TALL, A_WALL1 = W_A1, -104.0, -92.0, -80.0, 49.6
-TH = 0.7
+TH = 0.94   # road face at nW-0.47 (covers the corridor's 0.45 m parapet step); back face at nW+TB
+TB = 0.35
 
 
 def wall_h(a):
@@ -190,16 +191,16 @@ def wall_h(a):
 def wall_run(a0, a1):
     pts = [(a, nW(a)) for a in frange(a0, a1, 1.5)]
     face = [(a, n - TH / 2) for a, n in pts]
-    backf = [(a, n + TH / 2) for a, n in pts]
+    backf = [(a, n + TB) for a, n in pts]
     hf = lambda a, n, s: wall_h(a)
     A.wall_strip('fluted', face, 0.0, hf, -1, tile=(3.0, 4.6))      # road side (outside = NW = left walking NE)
     A.wall_strip('props', backf, -6.05, hf, +1, C['cutwall'])       # cut side, down to the trench floor
     for i in range(len(pts) - 1):                                    # top
         (a0_, n0), (a1_, n1) = pts[i], pts[i + 1]
-        A.poly('props', [(a0_, wall_h(a0_), n0 - TH / 2), (a1_, wall_h(a1_), n1 - TH / 2), (a1_, wall_h(a1_), n1 + TH / 2), (a0_, wall_h(a0_), n0 + TH / 2)], None, C['concrete'], (0, 1, 0))
+        A.poly('props', [(a0_, wall_h(a0_), n0 - TH / 2), (a1_, wall_h(a1_), n1 - TH / 2), (a1_, wall_h(a1_), n1 + TB), (a0_, wall_h(a0_), n0 + TB)], None, C['concrete'], (0, 1, 0))
     for a in (a0, a1):                                               # end caps
         n = nW(a)
-        A.poly('props', [(a, -6.05, n - TH / 2), (a, wall_h(a), n - TH / 2), (a, wall_h(a), n + TH / 2), (a, -6.05, n + TH / 2)], None, C['concrete'], (1 if a == a1 else -1, 0, 0))
+        A.poly('props', [(a, -6.05, n - TH / 2), (a, wall_h(a), n - TH / 2), (a, wall_h(a), n + TB), (a, -6.05, n + TB)], None, C['concrete'], (1 if a == a1 else -1, 0, 0))
     return pts
 
 
@@ -209,7 +210,8 @@ tall_pts = wall_run(A_BR1, A_WALL1)
 # ivy: hanging curtains on the road face of the tall part (denser NE, rug7; sparse SW, rug6)
 a = A_BR1 + 1.0
 while a < A_WALL1 - 2.0:
-    dens = 0.35 + 0.6 * max(0.0, min(1.0, (a + 20) / 60.0))
+    # photo density: moderate by the ISEC bridge (rug5), sparse mid-run (rug6), near-total towards the ramp (rug7/rug8)
+    dens = 0.55 if a < -55 else (0.3 if a < -15 else 0.3 + 0.68 * min(1.0, (a + 15) / 35.0))
     w = R.uniform(1.2, 4.5)
     if R.random() < dens:
         h = wall_h(a + w / 2)
@@ -290,7 +292,7 @@ for (fa0, fa1) in [(-117.8, A_BR0 + 0.5), (A_BR1 + 0.5, -83.0)]:
     A.wall_strip('props', pts[::-1], 0.25, 2.05, -1, C['screen'])
     FENCE.append(pts)
 BARR = []
-a = -117.0
+a = -108.0
 while a < -86.0:
     n = min(nR(a) + 2.5, nW(a) - TH / 2 - 0.9) - 0.45
     A.box('props', a, a + 1.75, 0.0, 0.82, n - 0.25, n + 0.25, C['orange'])
@@ -340,9 +342,9 @@ def rect(a0, a1, n0, n1):
 
 coll = {'polys': [], 'lines': [], 'circles': [], 'walkFn': [], 'walkFlat': []}
 coll['polys'].append([[G(p) for p in foot], 0, HC])
-coll['lines'].append([[G((a, nW(a))) for a in frange(A_WALL0, A_BR0, 3.0)], -6.5, 2.2])
-coll['lines'].append([[G((a, nW(a))) for a in frange(A_BR1, A_TALL, 2.0)], -6.5, 3.6])
-coll['lines'].append([[G((a, nW(a))) for a in frange(A_TALL, A_WALL1, 3.0)], -6.5, 4.6])
+coll['lines'].append([[G((a, nW(a) - TH / 2)) for a in frange(A_WALL0, A_BR0, 3.0)], -6.5, 2.2])
+coll['lines'].append([[G((a, nW(a) - TH / 2)) for a in frange(A_BR1, A_TALL, 2.0)], -6.5, 3.6])
+coll['lines'].append([[G((a, nW(a) - TH / 2)) for a in frange(A_TALL, A_WALL1, 3.0)], -6.5, 4.6])
 # NE stair: walkable ramp-fn (stepped) + landing, outer rail
 coll['walkFn'].append({'poly': rect(ST_A0, ST_A1, n_start, n_land0), 'kind': 'stair', 'a': [ST_A0, ST_A1], 'n0': n_start, 'n1': n_land0, 'y0': 0.0, 'y1': 4.2, 'risers': NR - 1})
 coll['walkFlat'].append([rect(ST_A0, ST_A1 + 0.6, n_land0, n_land1), 4.2])
