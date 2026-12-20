@@ -25,7 +25,14 @@ RIB_STEP = 1.2    # brief: ~1.2 m ceiling bays
 RIB_W, RIB_D = 0.12, 0.18
 TRACK_Y = 6.78    # track under the ribs
 HEAD_STEP = 2.4   # track-light heads
-N_WIN = 5         # brief: 4-6 windows on the old wall, spacing NOT measured -> even
+# r4.1 fix 1 (coordinator): the old-wall windows sit behind lane A's 4 Blackman west-facade openings.
+# Copied read-only from src/world/b/core/blackman-auditorium.js: footprint frame Q(u, v) (NW snapped onto Ell's south
+# face, SW corner, VD 48), west-wing windows at Blackman v 8.5/12.5/16.5/20.5 ("wing windows" loop). The south end of the
+# wall stays without windows (same file: blank brick per the Commons photo).
+BM_ELL_E, BM_ELL_W = (117.8, -1.2), (76.6, 21.1)
+BM_NW_RAW, BM_SW, BM_VD = (79.4, 19.6), (102.3, 61.8), 48.0
+BM_WIN_V = (8.5, 12.5, 16.5, 20.5)
+N_ART_S = 5       # art panels on the windowless south stretch of the old wall (even; positions NOT measured)
 WIN_W, WIN_H = 1.2, 1.8
 WIN_SILL = 0.75   # sill above the display floor (panorama: windows sit low, well under the vault)
 ART_STEP = 3.9    # east-wall framed works, even
@@ -87,6 +94,18 @@ def plaque_text(G, name, mat, text, u, v, y, facing, size):
     return o
 
 
+def blackman_window_vs(G):
+    """Curry plan v of the centres of lane A's Blackman west-facade windows (south -> north)."""
+    (ex, ez), (wx, wz) = BM_ELL_E, BM_ELL_W
+    tx, tz = wx - ex, wz - ez; t = ((BM_NW_RAW[0] - ex) * tx + (BM_NW_RAW[1] - ez) * tz) / (tx * tx + tz * tz)
+    nw = (ex + tx * t, ez + tz * t)
+    vs = []
+    for bv in BM_WIN_V:
+        f = bv / BM_VD
+        vs.append(G.UV(nw[0] + (BM_SW[0] - nw[0]) * f, nw[1] + (BM_SW[1] - nw[1]) * f)[1])
+    return sorted(vs)
+
+
 def even(a, b, n):
     """n centres spread evenly over [a, b] (equal bays, half bays at the ends)"""
     return [a + (b - a) * (i + 0.5) / n for i in range(n)]
@@ -139,7 +158,8 @@ def build(bk, G, M):
 
     # ---------------- old wall: windows (light panel, segmental head, white muntins) and art panels between them
     wu = du0 + WT                                  # old-wall inner face
-    wins = even(dv0, dv1, N_WIN)
+    wins = blackman_window_vs(G)                   # ~84.94 / 88.94 / 92.94 / 96.95
+    assert all(dv0 + 1 < c < dv1 - 1 for c in wins)
     y0, y1 = F1 + WIN_SILL, F1 + WIN_SILL + WIN_H - 0.3
     for i, c in enumerate(wins):
         head = [(c + WIN_W / 2 * math.cos(math.pi * k / 6), y1 + 0.3 * math.sin(math.pi * k / 6)) for k in range(7)]
@@ -153,8 +173,9 @@ def build(bk, G, M):
         for j, yy in enumerate((y0 + (y1 - y0) / 3, y0 + 2 * (y1 - y0) / 3)):
             P.add('trim_white', ub(f'EL_win_mh_{i}_{j}', M['trim_white'], wu, wu + 0.04, yy - 0.02, yy + 0.02,
                                    c - WIN_W / 2, c + WIN_W / 2))
-    for i in range(N_WIN - 1):                    # one art panel between each pair of windows
-        c = (wins[i] + wins[i + 1]) / 2
+    arts_w = [(wins[i] + wins[i + 1]) / 2 for i in range(len(wins) - 1)]          # one between each pair of windows
+    arts_w += even(dv0 + 0.5, wins[0] - WIN_W / 2 - 1.0, N_ART_S)                   # windowless south stretch
+    for i, c in enumerate(arts_w):
         P.add('wood', ub(f'EL_dart_fr_{i}', M['wood'], wu, wu + 0.04, F1 + 1.2, F1 + 2.2, c - 0.75, c + 0.75))
         P.add('screen', ub(f'EL_dart_{i}', M['screen'], wu + 0.04, wu + 0.05, F1 + 1.26, F1 + 2.14, c - 0.69, c + 0.69))
 

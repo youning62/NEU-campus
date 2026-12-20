@@ -1,7 +1,52 @@
+**LEAD REVIEW r4.1: ACCEPT -> see review-elllink.md (top)**
+
+**LEAD REVIEW r4 fixes: FIX LIST (1: windows behind lane A's 4 openings) -> see review-elllink.md (top)**
+
 **LEAD NOTICE r4.1 (elllink, 2026-12-19):** user answers changed the plan: the 180° two-flight stair is right inside the red-canopy entrance (now `u_stair_1/2` in plan.json, built by circulation); the 4 steps at the canopy are OUTSIDE, so the r4 door landings/steps are withdrawn (only the NW court keeps a 0.6 landing + 3 steps). plan.json regenerated (v4, r4.1). Read the new **"r4.1 delta"** at the top of zone-elllink.md and stacking.md §4/§5.1 before continuing.
 
 
 **LEAD REVIEW r4: FIX LIST (3) -> see review-elllink.md** (answers: 1 yes, even spacing is fine as listed; 2/4 noted; 3 Ell side is the coordinator's)
+
+(was READY r4) review-elllink.md r4 fix list 1-3 applied (see "r4 fixes" just below).
+
+(was READY r4.1): review-elllink fix list 1 applied (see "r4.1 fix 1" below).
+
+## r4.1 fix 1 (coordinator decision: windows behind lane A's openings)
+- The old-wall windows (u 2.6) now sit behind lane A's 4 Blackman west-facade openings. The centres are computed in the zone
+  from constants copied read-only from `src/world/b/core/blackman-auditorium.js`: the frame Q (NW snapped onto Ell's south
+  face, SW corner, VD 48) and the windows at Blackman v 8.5/12.5/16.5/20.5. In Curry plan coordinates that gives
+  **v 84.940 / 88.942 / 92.944 / 96.946** (the facade is at u ≈ 2.1-2.16; each lane-A opening spans ±0.9 m along v).
+  The windows keep 1.2 m width and y 5.05-6.85, centred in the openings.
+- Rest of the old wall: 3 art panels between the windows, plus 5 evenly spaced art panels on the windowless south stretch
+  (v 58.5 → 83.4; spacing NOT measured). North of v 97.55 the wall is left blank.
+- Walk test **11/11** (full scratch build, `.agent/curry-elllink/full/`). Budget **3,210 tris, 12 visible objects, 8 helpers**.
+- Shots: `.agent/curry-elllink/b_fwd.png` (v 80 +v: south-stretch art, then the windows further on),
+  `.agent/curry-elllink/e_window.png` (from u 9.4, v 91 looking −u through the glass: windows at 88.94 / 92.94 with art
+  between them), `.agent/curry-elllink/d_west.png` (outside, west facade; nothing of the zone shows).
+
+
+## r4 fixes (answers to review-elllink.md, 2026-12-19)
+1. **Roof coplanarity:** `CEIL_T` 0.2 → 0.1: ceiling slab now 7.0-7.1; walls, glass, soffit stop at 7.0. Max y of the zone 7.1.
+2. **Integration shots with exteriors.** All my game builds used every world module (no `--only` stubs; Blackman is a
+   `src/world/b/core/` module, included). The first `a_portal` was open-air because shell was failing in that build and
+   the Curry exterior walls are back-face culled from inside. Re-shot on a full scratch build (all 7 Curry zones, 2.84 MB,
+   exteriors on):
+   - (a) `.agent/curry-elllink/a_portal.png`: shell north wall with the opening, my steel liner, plaque, corridor beyond.
+   - (d) `.agent/curry-elllink/d_roof.png` from (95, 9, 45) yaw 28.2 pitch −35 over the wing: the wing roof is clean,
+     nothing of the corridor pokes through roof or parapet. `.agent/curry-elllink/d_west.png` from outside the west facade
+     (u −8, v 80, looking +u): exterior brick, vestibule and lane A's windows only; nothing of mine shows.
+   - What #20 still blocks: the Curry north party-wall brick renders at the Curry end of the corridor (seen in `b_back.png`)
+     and its collider + Blackman's south/north edge colliders are still in the world (my walk test uses .blend helpers
+     only, so it cannot see them). Ell's south face is closed (Ell leg not built).
+3. **Full route:** 11/11 on the full scratch build (`.agent/curry-elllink/full/curry-student-center.blend`), incl. the lead
+   route F1 (8.6, 54.0) → … → (8.6, 105.6) end y 2.575 and `f1_arrival` (5.0, 56.3) → (8.6, 58.0) end y 4.30.
+
+**New question (window positions, low priority):** lane A's Blackman west facade has 4 windows at Blackman v 8.5-20.5 =
+Curry v ~85-97, y 3.9-6.3 (marked "inferred, no photo" in blackman-auditorium.js), and says the wall's south end is blank
+brick (Commons photo "Curry Student Center West Entrance"). My 5 interior windows are even over v 58-101 (y 5.05-6.85), so
+from outside they don't line up. Neither set is measured. Should I (a) keep even (current, as accepted), or (b) put them
+behind lane A's 4 openings (v 84.95/88.95/92.95/96.95) so inside and outside agree? Then the south end would be blank,
+as the Commons photo says. Lane A's sill at 3.9 sits under our 4.3 floor; that is for lane A to fix, not me.
 
 ## r4 — elllink → LEAD: requests / open points (2026-12-19)
 1. **No unsourced positions were invented.** Spacings with no measured source are even by construction and listed in

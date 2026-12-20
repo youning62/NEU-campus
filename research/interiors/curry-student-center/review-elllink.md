@@ -1,3 +1,28 @@
+# Review: elllink (r4.1): ACCEPT
+
+Reviewed 2026-12-19. The 4 windows now sit at Curry v 84.940 / 88.942 / 92.944 / 96.946 (values from
+blackman-auditorium.js), y 5.05-6.85; art panels fill the rest of the old wall. e_window / b_fwd read right. From
+outside, d_west shows the same bays; lane A's sill height is still lower (y 3.9), which is requests.md #20 (h).
+Walk test 11/11 on the full build (2.79 MB); 3.2k tris.
+
+---
+# Review: elllink (r4 fixes): FIX LIST (1 item)
+
+Reviewed 2026-12-19. Fixes 1-3 from r4 are done: the ceiling slab is 7.0-7.1 under the 7.2 roof (d_roof.png is clean,
+d_west.png shows nothing of the corridor outside); a_portal / b_fwd / b_back are on the full build, with the shell
+opening, liner and plaque reading right; the full route is 11/11, and lead_walktest_r4 Gallery 360 → Ell foot passes
+(25/25). 3.2k tris. The remaining brick at the Curry end (b_back) and the exterior colliders are lane A #20 (a)/(b),
+not yours. Answer to request 1: even spacing with no source is acceptable, as listed.
+
+## Fixes
+1. **Windows (coordinator decision, 2026-12-19): option (b).** Put the old-wall windows behind lane A's 4 Blackman
+   west-facade openings, at centres Curry v 84.95 / 88.95 / 92.95 / 96.95 (take the exact values from
+   blackman-auditorium.js and convert with Blackman v = 105.45 − Curry v; quote the source lines in your notes). Keep your
+   window heights (y 5.05-6.85, above the 4.3 floor). The rest of the old wall (v 58-~83 and the south end) gets art
+   panels or blank wall, with no windows. Lane A's sill at 3.9 below our 4.3 floor is filed as requests.md #20 (h).
+   Re-shoot b_fwd plus one view of the windows from inside, and d_west from outside, to show that inside and outside line up.
+
+---
 # Review: elllink (Gallery 360), lead
 
 ## r4 review (2026-12-19, 04:05): FIX LIST (3), close to ACCEPT

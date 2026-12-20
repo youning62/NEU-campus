@@ -18,7 +18,8 @@ Nothing from plan.json not_found is built (r4.1: the 0.75 door landings at the o
 
 Geometry per stair is accumulated per material into ONE mesh object (VC_<id>_<material>) to stay merge-friendly.
 Helpers:
-  STAIR_VC_<id>            one ramp over the flight rect from G.Y(y0) to G.Y(y1) (G.ubox_dir, local +X = rise_dir)
+  STAIR_VC_<id>            one ramp over the flight from its foot to the top tread's front edge, G.Y(y0) -> G.Y(y1)
+                           (G.ubox_dir, local +X = rise_dir); the top tread is WALK_ at G.Y(y1)
   WALK_VC_<id>_top/_bot    the top tread (flush with the upper floor) + a strip onto the neighbouring floor; _bot only where
                            the lower level is not L1 (wa_stair 0.6, link_drop 2.575)
   WALK_VC_<id>_landing     door landings at 0.75 (whole landing rect + the top tread)
@@ -223,8 +224,10 @@ def straight(G, K, s, tread_key, sides, rect=None, nose=True, base=None, soffit=
         G.useg(f'COL_VC_{sid}_{"L" if side > 0 else "R"}', None, P(0.0, te), P(L, te), col_t, min(base, ya), yb + COL_UP,
                side=-1 if side > 0 else 1)
     # walkable ramp over the whole rect + the top tread / landing strips that overlap the neighbouring floors
-    u0, u1, v0, v1 = rect
-    G.ubox_dir(f'STAIR_VC_{sid}', None, u0, u1, ya, yb, v0, v1, rise=s['rise_dir'])
+    # the ramp runs from the foot to the front edge of the top tread (ya -> yb), the top tread itself is WALK_ at yb: no
+    # 'ramp below a flat top tread' step at the head (at 9 m/s that step + one frame of ramp exceeded the 0.25 snap)
+    a, b, c, d = bbox(lq(P, 0.0, a_top, -Wd / 2, Wd / 2))
+    G.ubox_dir(f'STAIR_VC_{sid}', None, a, b, ya, yb, c, d, rise=s['rise_dir'])
     if walk_top:
         a, b, c, d = bbox(lq(P, a_top, L + top_ext, -Wd / 2, Wd / 2))
         G.ubox(f'WALK_VC_{sid}_top', None, a, b, yb - 0.1, yb, c, d)

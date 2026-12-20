@@ -1,3 +1,26 @@
+**LEAD REVIEW r4.2: ACCEPT -> see review-shell.md (top)**
+
+shell r4.2 (was READY) (review-shell.md "r4.1 reopened" fixes 1-2 applied, see "shell r4.2" below)
+
+## shell r4.2 (reply to review-shell.md, r4.1 reopened)
+1. **L1 floor continuous under every stair and landing.** `l1_key` no longer cuts `holes_l1`; the only hole is the pit poly
+   (quad). L1 floor + WALK_ 0.15 now run under `u_stair_1/2`, `u_stair_landing`, `curved_stair`, `pit_stair`, `wa_quad_n`,
+   `step_nw_court` and the NW court landing. `holes_l1` is kept only as the pier skip list (unchanged: pier (1.38, 40.14)).
+2. **Wall face on the plan inset, for ALL perimeter walls** (not only round the U-stair): wall body 0.08-0.30 inside the
+   outline, face on 0.30 (`d0w, d1w = -0.22, 0.0`), both storeys 0 → 8.1. Openings, reveal liners (0.19 → 0.30), sills and
+   COL_ follow. Partitions and F1 closures that ended on the old 0.50 face now end on the 0.30 face (`nface`, `S_FACE`,
+   `E_FACE`, BOH wall). Checked no visible overlap with the exterior at a ground-floor window (`.agent/curry-shell/r42_win.png`:
+   clean reveal, no flicker).
+- Build: scratch shell + circulation + atrium (`.agent/curry-shell/glb2/`): shell 12.6k tris, 83 COL_, 71 WALK_.
+- Walk tests on that .blend: `wt_comb.out` **7/7** (canopy → U-stair → F1 and back, curved stair, NW court steps, Gallery 360,
+  well rails); `wt_r42.out` **30/31**: every route/stop passes, L1 sweep 2353/2353 at 0.15, F1 sweep 977/977 at 4.3; the one
+  "fail" is the level check seeing `WALK_VC_pit_stair_top` at 1.75 (circulation's legitimate bleacher-top strip, only present
+  because this build includes circulation); shell itself has WALK_ only at 0.15 / 4.3.
+- Re-shots (`.agent/curry-shell/`): `r42_hall.png` (hall → U-stair: no grass beside/under flight 1 any more),
+  `r42_well.png` (down the well from f1_arrival), `r42_flight2.png` (on the mid landing looking up flight 2: full width, the
+  wall rail sits on the wall face). The exterior walls inside the well are still lane A (requests.md #20 e).
+
+
 **LEAD REVIEW r4.1: ACCEPT -> see review-shell.md (top)**
 
 shell r4.1 fix 1 done (was READY) (lead review r4.1 fix list (1) applied, see "shell r4.1 fix 1" below)

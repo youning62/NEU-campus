@@ -4,8 +4,8 @@ r4.1 stacking (research/interiors/curry-student-center/stacking.md r4.1, plan.js
 L1 0.15 (user 1st floor = NEU Ground; the canopy's sunken steps are outside), except the NW court (inside landing 0.6 +
 3 steps, circulation); F1 4.3 = user 2nd floor (NEU First), reached by the canopy U-stair (circulation) in u_stair_well.
 Built here (everything read from plan.json through G; see zone-shell.md "r4.1 delta" / "r4 delta" and shell-notes.md):
-  * L1 floor 0.15 over the main outline + canopy block (holes: pit poly = quad, every stairs[] rect, the U-stair mid
-    landing, the NW court landing), WALK_ rects <= 12 m.
+  * L1 floor 0.15 over the main outline + canopy block, continuous under every stair and landing (r4.2); the only hole
+    is the pit poly (quad). WALK_ rects <= 12 m.
   * F1 slab 3.9-4.3 (its underside is the L1 ceiling) over the outline minus the atrium rect, u_stair_well and
     f1_plate.curved_stair_top; carpet top + WALK_ at 4.3 over f1_plate.rects (0.3 short of the voids, except at the
     curved-stair / U-stair arrivals and the elevator bridge); closed (no WALK_) over the east wing.
@@ -235,7 +235,7 @@ def build(bk, G, M):
     def l1_key(c):
         u, v = cmid(c)
         if not G.pip(u, v, ins): return None
-        if any(cell_in(c, h) for h in holes_l1): return None
+        # r4.2: no holes under stairs / landings (every stair starts at or above L1); only the pit is cut
         corners = [(c[0], c[2]), (c[1], c[2]), (c[0], c[3]), (c[1], c[3])]
         inpit = [G.pip(x, y, pit) for x, y in corners]
         if all(inpit) or G.pip(u, v, pit) and sum(inpit) >= 3: return None        # quad's pit floor
@@ -299,7 +299,7 @@ def build(bk, G, M):
     E_L1 = [6.4, 11.6, 16.8, 22.0]                                                # exterior iE ground-floor windows (1.8 m)
     E_F1 = [s for s in (2.5 + k * 2.6 for k in range(12)) if s <= 32.5]           # exterior iE First-floor windows (1.0 m)
     SW_F1 = [2.0]                                                                  # exterior iSW First-floor window (v)
-    d0w, d1w = -0.02, T                                                            # wall 0.28..0.5 inside the outline
+    d0w, d1w = -0.22, 0.0     # r4.2: wall body 0.08..0.30 inside the outline, FACE on the plan inset 0.30 (all perimeter walls)
     court_u = G.door('nw_court')['inner_u']
 
     def door_pt(dd):
@@ -356,15 +356,15 @@ def build(bk, G, M):
                 put(nm('G_sill'), M['counter_top'], a, b, s0 - 0.06, s1 + 0.06, rd0, d1w + 0.08, yb - 0.04, yb)
 
     # ------------------------------------------------------------------ 5. F1 closures (closed areas, guard)
-    def nface(u): return vtop(u) - T
-    S_FACE = D + T
+    def nface(u): return vtop(u)          # r4.2: wall faces on the inset line
+    S_FACE = D
     lb = R('lobby_s')['rect']; ln = R('lounge_n')['rect']
     # east of the F1 plate: closed (CIE 144 / LGBTQA 101 NOT FOUND)
     wall('f1_e_s', (lb[1], S_FACE), (lb[1], lb[3]), -PT / 2, PT / 2, F1, F1C, M['wall_paint'])
     wall('f1_e_n', (ln[1], at[3]), (ln[1], nface(ln[1])), -PT / 2, PT / 2, F1, F1C, M['wall_paint'])
 
     # ------------------------------------------------------------------ 6. L1 partitions (east wing)
-    E_FACE = U_MAX - D - T
+    E_FACE = U_MAX - D
     partition_lines = []
 
     def part(tag, a, b, ops=(), y0=L1, y1=L1C, mat=None, col=True):
@@ -414,7 +414,7 @@ def build(bk, G, M):
     part('mkt_s', (ce[1] - PT / 2, mkt[2]), (mkt[1], mkt[2]))
     part('mkt_n', (mkt[0], mkt[3]), (mkt[1], mkt[3]))
     part('boh_w', (bo[0], mkt[2] - PT / 2), (bo[0], nface(bo[0])))
-    bx1 = min(bo[1], max(p[0] for p in ins if p[1] > 50)) - T
+    bx1 = min(bo[1], max(p[0] for p in ins if p[1] > 50))
     a, b = (bo[0], bo[2]), (bx1, bo[2])
     part('boh_s', a, b)
     ds = (bx1 - bo[0]) / 2
@@ -470,10 +470,10 @@ def build(bk, G, M):
             # guards on both open sides of landing + flight (glass from L1 to landing + 1.07, steel top rail, posts)
             nu_, nv_ = dd['n']                     # outward normal of the door; walk axis = -n
             if nu_:
-                lo, hi = (lr[0] + T, u1) if nu_ < 0 else (u0, lr[1] - T)
+                lo, hi = (lr[0], u1) if nu_ < 0 else (u0, lr[1])
                 sides = [((lo, lr[2]), (hi, lr[2]), -1), ((lo, lr[3]), (hi, lr[3]), 1)]
             else:
-                lo, hi = (lr[2] + T, v1) if nv_ < 0 else (v0, lr[3] - T)
+                lo, hi = (lr[2], v1) if nv_ < 0 else (v0, lr[3])
                 sides = [((lr[0], lo), (lr[0], hi), 1), ((lr[1], lo), (lr[1], hi), -1)]
             for a, b, sd in sides:                 # side=sd puts the box OUTSIDE the landing/flight rect
                 gt = yb_ + RAIL_H
@@ -581,5 +581,5 @@ def build(bk, G, M):
     tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in bpy.data.objects
                if o.name.startswith('G_') and o.type == 'MESH')
     nh = {p: sum(1 for o in bpy.data.objects if o.name not in before and o.name.startswith(p)) for p in ('COL_', 'WALK_', 'STAIR_')}
-    print(f'[shell r4.1] visible tris {tris}, objects {len(groups)}, helpers {nh}, piers L1 {len(piers_l1)} F1 {len(piers_f1)}, '
+    print(f'[shell r4.2] visible tris {tris}, objects {len(groups)}, helpers {nh}, piers L1 {len(piers_l1)} F1 {len(piers_f1)}, '
           f'lights L1 {len(l1_lights)} F1 {len(f1_lights)}, skipped piers {skipped}')

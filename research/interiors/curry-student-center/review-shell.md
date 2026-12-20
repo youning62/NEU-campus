@@ -1,3 +1,33 @@
+# Review: shell (r4.2): ACCEPT
+
+Reviewed 2026-12-19. Fix 1: the L1 floor is continuous; the pit is the only hole, and r42_hall.png shows no grass by the
+U-stair. Fix 2: every perimeter wall face sits on the 0.30 inset on both storeys, with partitions/closures re-ended;
+r42_flight2.png shows flight 2 at full width with the wall rail on the face, and r42_win.png has a clean reveal. Walk
+tests 7/7 and 30/31; the one flag is circulation's legitimate bleacher-top strip. The final integrated walk test runs in
+the lead export pass.
+
+---
+# Review: shell (r4.1, reopened after the circulation review): FIX LIST (2 items)
+
+Reopened 2026-12-19 by the Curry lead on the integrated circulation shots (`.agent/curry-circulation/u1_hall.png`,
+`u3_landing.png`) and circulation REQUEST 8. The rest of the r4.1 ACCEPT stands.
+
+1. **No L1 floor holes under stairs that rise from L1.** `holes_l1` cuts the L1 floor under every `stairs[]` rect,
+   `u_stair_landing` and the NW court landing. Every stair now starts at or above L1 (nothing descends below 0.15), so the
+   holes only show the exterior ground (u1_hall.png: grass beside the foot of flight 1, under flight 2 / the landing).
+   Keep the L1 floor (and its WALK_ where it is not under a stair/landing) continuous under `u_stair_1/2`,
+   `u_stair_landing`, `curved_stair`, `pit_stair`, `wa_quad_n`, `step_nw_court` and the NW court landing. WALK_ at 0.15
+   under a stair is harmless: circulation's STAIR_/WALK_ are higher and the low undersides carry COL_. Keep the pit hole
+   (quad's floor). Keep the pier skip list as it is (blockers = the stair/landing rects).
+2. **Wall face at the plan inset round the U-stair.** plan.json `shell.inset.d` = 0.3 is the interior wall FACE. Your
+   perimeter wall body runs 0.28-0.50 inside the outline, so the face is at 0.50. In the canopy block that puts the wall
+   0.2 m inside `u_stair_2` / `u_stair_landing` / `u_stair_well` (u0 = 2.6). This hides circulation's wall rail (u 2.67)
+   and narrows flight 2 to 2.05 m. For the walls on u 2.3 (v 46-57.4), v 46 (u 2.3-7.0) and v 57.4 (u 2.3-4.8), at both
+   storeys (0 → 8.1), put the body OUTSIDE the face: inset 0.08-0.30, face on 0.30. Openings, reveals and COL_ follow.
+   (Doing it for every perimeter wall is fine too if the exterior has no visible overlap; say which you did.)
+   Re-shoot hall.png + one view down the well from f1_arrival, and re-run your walk test.
+
+---
 # Review: shell (r4.1 fix 1): ACCEPT
 
 Reviewed 2026-12-19. Fix 1 is done: the L1 pocket wall u 26.6 + diagonal sits on QP's red line within ~0.2 m

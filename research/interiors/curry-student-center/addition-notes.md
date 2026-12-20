@@ -1,5 +1,99 @@
+**LEAD REVIEW r4: ACCEPT -> see review-addition.md (top)**
+
 **LEAD NOTICE r4.1 (addition, 2026-12-19):** user answers changed the plan: the 180° two-flight stair is right inside the red-canopy entrance (now `u_stair_1/2` in plan.json, built by circulation); the 4 steps at the canopy are OUTSIDE, so the r4 door landings/steps are withdrawn (only the NW court keeps a 0.6 landing + 3 steps). plan.json regenerated (v4, r4.1). Read the new **"r4.1 delta"** at the top of zone-addition.md and stacking.md §4/§5.1 before continuing.
 
+(was READY r4) (r4 + r4.1 applied, 2026-12-19)
+
+## r4 (addition specialist): requests to the lead
+REQUEST r4-1 (panorama vs pier/mezz geometry, NOT changed, needs your decision): in `Curry-West-Addition` I read the camera as
+standing on L1 just east of the old west wall line (u ~1.3, between two red piers of the main block's west column line
+`columns_sq` u 1.17-1.45, v 24.99 / 32.57), **yaw 0 = +u** (tiled aisle into the main block toward red food-counter
+signage), **yaw 180 = -u** (into the WA: mezzanine edge with glass balustrade across the frame, red piers under it, two-storey
+glass behind), yaw +-90 = the two near red piers (+-v; which sign is +v cannot be told from the image). Measured on
+`pano_view.py --grid` crops: in the yaw-180 half there are red piers under the mezz edge at about +-17, +-45..48 and
++-61 deg, i.e. **about 6 piers on a straight line at an even pitch**; tan ratios 1 : 3 : 5 give pitch p and distance
+D = 1.6 p (p 4.6 m -> D 7.5 m; p 7.5 m -> D 12.3 m). plan.json `wa_columns_mid` has **3** piers at 7.5 m pitch on u -3.0
+(4.3 m from that camera -> they would sit at +-41 / +-69 deg). The pier tops also appear to stop at the mezz fascia band
+(pitch ~12-13 deg) rather than run to the 7.0 ceiling. Neither the pier count/pitch nor the mezz-edge line can be fixed
+from a 512 px panorama without one known distance, so I kept plan.json (3 piers on u -3.0, floor to 7.0). If WP/WM can be
+re-read for more mid-house columns (e.g. 6 at ~4.6 m = the exterior granite pitch 4.64), regenerate `wa_columns_mid` and my
+code follows (piers, balustrade splits and furniture all read it).
+REQUEST r4-2 (FYI, food court position): the same panorama shows food counters with red signs straight down the yaw-0 aisle
+at roughly 15-20 m from the old west wall; plan.json puts the stalls in the east wing. Only a note for the foodcourt / plan
+owner; nothing of mine depends on it.
+REQUEST r4-3 (lane A / other lanes, FYI): every shot logs page errors from other lanes' modules
+(`[module campusNorth] TypeError: Cannot read properties of undefined (reading 'p')`, `[campusSouth] EXP TypeError ...`);
+not Curry code.
+
+### What changed in zone_addition.py (r4 / r4.1)
+1. `G.Y('ceiling')` (now 3.9) was used once, for the bulkhead base: now `G.Y('L1_ceiling')` explicitly. Bulkhead
+   u -0.3..0.3 from 3.9 to `wa_ceiling` 7.0, COL_ 3.9..7.0: this also **closes F1 on the old wall line** (mezzanine <-> Quad
+   link NOT FOUND); the mezz north strip ends against it (walk test: stopped at u -0.65). All other WA heights already
+   used `wa_low` / `wa_mid` / `floor1` / `wa_ceiling`. No removed stair ids were referenced (no crash on v4).
+2. **`west_edge`** (new, mine since r4): 0.45 m step face (trim_white, faces +u, L1 0.15 -> wa_mid 0.6) along the whole
+   edge, a dark nosing, and a frameless glass rail (12 mm glass, steel top rail at 0.6 + 1.07, posts at ~2.4 m) on the WA
+   side (u 0.14..0.2), **open only at `gap_v` [38.6, 40.5]** (wa_quad_n); the old wa_quad_s gap is closed. COL_ u 0.1..0.3
+   from y 0.0 to 1.77, so it also stops a player on the L1 side (the 0.45 face alone is a step-up). Read from
+   `edge('west_edge')` (a/b, gap_v, h_from) only. NOTE for shell: `zone_shell.py` section 3 (r3 code, 18:48) still builds
+   `G_west_step_*` / `G_west_rail_*` / `COL_G_west_rail_*` on u 0.3 from `upper` (now 4.3): with r4 that is a double rail
+   and a glass panel at 4.3..5.37 in front of my bulkhead; shell should drop it (brief r4 gives the edge to addition).
+3. Door (r4.1): the WA door lands directly on the bottom tier at 0.15. Interior door frame + push bars unchanged (bars at
+   1.1). **1.5 m clear** inside the door (u -11.2..-9.7, v 26.4..28.8) for all furniture incl. chairs, plus a straight
+   aisle on the door axis to the tier steps: white round `rt_b2` (u -7.35, v 27.2) dropped; nothing else moved. (An r4
+   interim version keyed to `step_west_addition` was removed with the r4.1 plan.)
+4. Middle-tier short tables: tops `M['accent_green']` (panorama: lime-green rectangular tables in the WA dining). Positions
+   unchanged.
+5. Unchanged (KEPT): tiers, mezzanine at 4.3 + balustrade, mullions, red piers, screen + podium (v 32.4), ceiling 7.0,
+   end-face door pairs, other furniture.
+
+### Numbers
+Zone: 61 visible objects, ~12.7k tris (budget 18k), 55 COL_, 8 WALK_, 0 STAIR_. Full scratch build (all 7 zones):
+85.7k tris, 20 materials, GLB 3.01 MB (other zones are mid-rework; my zone is smaller than in r3).
+Zone build time 138 s on the shared, loaded machine (47 s in r2 when idle).
+
+### Walk test (copy of the lead r4 test with WA routes, `.agent/curry-addition/walktest_r4.py` -> `walktest_r4.txt`,
+full scratch .blend of 04:4x with every zone) - **18/18**
+```
+wa door -> bottom tier                 end ( -6.07, 27.60) y  0.15 OK
+wa door -> bottom tier -> south lane   end ( -6.20, 18.05) y  0.15 OK
+wa bottom -> tier steps -> mid         end ( -2.91, 23.00) y  0.60 OK
+wa door -> bottom -> tier steps -> mid end ( -2.95, 30.51) y  0.60 OK
+wa mid -> wa_quad_n -> L1              end (  2.94, 39.50) y  0.15 OK
+L1 -> wa_quad_n -> wa mid              end ( -1.44, 39.50) y  0.60 OK
+wa mid -> wa_stair -> mezz F1          end ( -1.80, 38.94) y  4.30 OK
+mezz F1 -> wa_stair -> mid             end ( -1.80, 24.07) y  0.60 OK
+full chain door -> mezz                end ( -6.00, 25.04) y  4.30 OK   (door, bottom tier, tier steps, aisle, wa_stair, mezz)
+full chain door -> L1 via wa_quad_n    end (  2.93, 39.60) y  0.15 OK
+mid tier east lane -> wa_quad_n        end (  2.93, 39.51) y  0.15 OK
+mezz balustrade: end (-3.47,24.73) y 4.30 blocked OK
+mezz south edge: end (-4.51,17.25) y 4.30 blocked OK
+mezz strip -> old wall F1 closed: end (-0.65,39.50) y 4.30 blocked OK
+west_edge rail WA->L1 v22: end (-0.25,22.00) y 0.60 blocked OK
+west_edge rail WA->L1 v13 (old wa_quad_s): end (-0.25,12.20) y 0.60 blocked OK
+west_edge rail L1->WA v30: end ( 0.65,30.00) y 0.15 blocked OK
+west_edge rail L1->WA v36: end ( 0.65,36.00) y 0.15 blocked OK
+```
+The wa_stair foot (u -2.6..-1.0, v 28.8..29.0) is unobstructed (tables end at v 27.76, pier at v 25.5 / 33 on u -3.0).
+The lead's `lead_walktest_r4.py` WA routes still start the door at the withdrawn 0.75 landing; with in_y 0.15 they match mine.
+
+### Shots (`.agent/curry-addition/`, 960x540, scratch game built from my scratch full GLB with `build_scratch.mjs`; the
+shared GLB was not touched)
+- `r4_pano_compare.png`: u 1.3, v 28.8, L1, yaw -u, pitch 10, fov 100 = my reading of the panorama camera. Compare (raw,
+  ref only): `research/raw/interiors/curry-student-center/compare-addition-pano.png` (pano yaw 180 above, model below).
+  Matches: the mezz edge with glass balustrade across the frame, red piers under it, two-storey glass with plaza beyond,
+  dining on the bottom tier, the near rail of west_edge. Differs: pier count/pitch and pier tops (REQUEST r4-1); in the
+  model the F1 west-strip soffit (3.9, shell) covers the top of the frame, while the panorama sees the mezz rail and the WA
+  ceiling up to ~35 deg: a camera under a 3.9 soffit 1 m east of u 0.3 could not see that, which is another hint that
+  either the camera stands further west (in the WA double-height zone) or the pier line is further west than u -3.0.
+- `r4_a2_photo.png` + compare (raw) `compare-addition-stair-r4.png` (P3 photo | model, the r3-accepted viewpoint, now from
+  L1 0.15): piers with reveals, mezz rail across, glass stair rising right, west_edge rail + step face in the foreground.
+- `r4_edge.png`: from L1 (u 3, v 31) toward the north end: step face, glass rail, the open `wa_quad_n` gap with its
+  handrails at v 38.6-40.5.
+- `r4_door_aisle.png`: from the bottom tier (u -5.5, v 27.6) toward the WA door: clear aisle, door frame + bars, 2-tops kept
+  off the 1.5 m zone, podium/screen north of the door.
+- `r4_mezz_west.png`: mezzanine (feet 4.3) looking -u: tables, mullions on the module, exterior columns, no z-fighting.
+
+---
 **LEAD REVIEW r3: ACCEPT -> see review-addition.md (r3 section)**
 
 **LEAD REVIEW r2: FIX LIST -> see review-addition.md**

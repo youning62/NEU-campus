@@ -169,7 +169,11 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
     (g) **r4.1, `curry-student-center.js`, low priority**: the West Addition pavilion's slab-edge band and granite fascia
         (`pav.band(...)`, depth 0.45/0.55, y about 7.2-8.4) are also drawn on its hidden east edge u = 0, where they stick 0.55 m into
         the main block and show from the interior's First floor above its closed west wall (u 0.3). Please skip the band on u = 0.
-    Curry lead, 2026-12-18; r3.1 2026-12-19; **r4 2026-12-19; r4.1 (d)-(g) 2026-12-19**.
+    (h) **r4.1, `blackman-auditorium.js`, low priority**: the 4 west-facade windows (Blackman v 8.5-20.5 = Curry v ~85-97) have
+        their sills at y 3.9, below the interior Gallery 360 floor (4.3). The interior windows sit at y 5.05-6.85 behind the
+        same 4 openings (coordinator decision 2026-12-19). Please raise the exterior openings to match, about y 5.05-6.85
+        (both are inferred and unmeasured; if a photo shows otherwise, tell the Curry lead and both sides change together).
+    Curry lead, 2026-12-18; r3.1 2026-12-19; **r4 2026-12-19; r4.1 (d)-(h) 2026-12-19**.
 
 19. (exp, lane A `src/world/b/columbus/exp.js`) **EXP doors are at the wrong places vs the official plan.** The BPDA PNF
     (May 2019, Appendix A Level 1, bostonplans.org getattachment 1463f4bf-…) puts the entrances at: main = in the blue-glass

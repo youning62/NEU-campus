@@ -215,4 +215,8 @@ Quad side of F1 (north lounge), reached by `curved_stair` or the elevator.
    is NOT settled. The L1 furniture under the F1 strips stays NOT FOUND. The plan keeps the stair rising +v, because its top
    must meet the F1 north gallery (curved_stair_top v 38.98-40.29). The same handedness conflict appeared in r1 (photos
    neu_m041v018x, curry-sabo). Open; it needs a full-resolution panorama or an on-site look.
+8. (addition r4) The Curry-West-Addition panorama shows ~6 red piers at an even pitch (≈ 4.6 m if D 7.5 m) under the mezz
+   edge, with tops at the mezz fascia. The WP text says "three columns mid-house", so the plan keeps 3 at 7.5 m on u -3.0;
+   the panorama count/pitch is NOT FOUND (no known distance, the camera yaw is unresolved). The same panorama shows red
+   food-counter signage down the yaw-0 aisle at ~15-20 m; the stalls stay at the OSM/QP east-wing positions.
 7. Exterior brick on u = 0 / u = 4.8 (requests #10) and the opaque WA glass (#13): unchanged.

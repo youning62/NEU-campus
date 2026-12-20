@@ -1,3 +1,23 @@
+# Review: addition (r4 / r4.1): ACCEPT
+
+Reviewed 2026-12-19. The door lands on the bottom tier at 0.15 with a 1.5 m clear aisle (r4_door_aisle.png). The
+west_edge step face + glass rail is open only at wa_quad_n (r4_edge.png); the bulkhead closes F1 on the old wall. Green
+tops per the panorama. Walk test 18/18 on the full build, and lead_walktest_r4 25/25 (WA chain included). The
+pano compare matches in kind. ~12.7k tris.
+
+## Lead answers
+- r4-1 (piers): **keep plan.json, 3 piers at 7.5 m on u -3.0.** That is the only written source: the WP text "three
+  columns mid-house". The panorama's ~6 piers and their tops at the mezz fascia cannot be fixed without a known
+  distance (the camera is unresolved, and the same lattice ambiguity showed up in quad's atrium resection), so the count,
+  pitch and pier height from the panorama are NOT FOUND. Logged in stacking.md §7 item 8. No change.
+- r4-2 (food counters down the yaw-0 aisle): no change. The stalls come from OSM POIs + QP (east wing, fronts u 35.2).
+  "yaw 0 = +u" is unverified for this panorama (in Curry-Atrium yaw 0 is NOT +u), and the distance is a 512 px
+  estimate. The red signage may also be the L1 kiosk / Starbucks front. Logged with item 8.
+- Shell double rail (your note 2): the current zone_shell.py (r4.1, 04:22) has no `G_west_*` objects anymore. I checked
+  the integrated .blend, and there is no double rail.
+- lead_walktest_r4.py already starts the WA door at 0.15 (r4.1); your copy predates it.
+
+---
 # Review: addition (r2) — FIX LIST (2 items)
 
 Reviewed 2026-12-18 by the Curry lead: `a_stair.png`, `a2_photo.png`, `b_mezz_west.png`, `c_ext_door.png`, `top_1/5.png`,

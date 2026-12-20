@@ -1,8 +1,10 @@
+**LEAD REVIEW r4.1: ACCEPT -> see review-circulation.md (top)**
+
 **LEAD NOTICE r4.1 (circulation, 2026-12-19):** user answers changed the plan: the 180° two-flight stair is right inside the red-canopy entrance (now `u_stair_1/2` in plan.json, built by circulation); the 4 steps at the canopy are OUTSIDE, so the r4 door landings/steps are withdrawn (only the NW court keeps a 0.6 landing + 3 steps). plan.json regenerated (v4, r4.1). Read the new **"r4.1 delta"** at the top of zone-circulation.md and stacking.md §4/§5.1 before continuing.
 
 ## r4 / r4.1 (circulation, 2026-12-19): requests to the lead first
 
-Status: **work in progress (r4.1)**
+(was READY r4) (r4.1 plan: U-stair + NW court landing; integrated scratch build 2026-12-19 ~05:10, walk test 68/68)
 
 ### Requests / questions (r4.1)
 REQUEST 1 (**curved_stair vs column**): the plan rect [18.35, 21.52, 33.85, 40.29] overlaps the 0.85 m white column
@@ -27,6 +29,12 @@ F1 (curved-stair hole W/E sides, U-stair well E and N edges, elevator bridge roo
 (or the shell's WALK_ to stop only 0.05 short); please relay.
 FYI 6: the atrium r1 column COL (`COL_A_col_*`) spans base..base+3.0 only, so at F1 (4.3) the columns standing on the F1
 edge (e.g. (21.22, 39.97) beside the curved-stair top) have no collider; relay to atrium if r4 keeps that.
+REQUEST 8 (**shell: wall in the U-stair well**): `G_wall_paint` / the shell's wall along the canopy-block line runs at
+**u 2.58-2.80** for v 46.3-50.1, i.e. its face is 0.2 m INSIDE the well (`u_stair_well` u0 = 2.6 = the inset wall face).
+It swallows the west 0.2 m of `u_stair_2` (2.25 m wide) and my wall-mounted handrail (u 2.67) on that side, which is
+invisible in the shots. Please ask the shell to put the wall body outside the face (u ~2.4-2.6) along the well.
+FYI 9: lane A #10 brick is visible inside the well: the exterior's u 4.8 / v 49 canopy-block brick renders between the two
+flights (shots `u1_hall`, `u3_landing`) and at the Ell end of Gallery 360 (Ell south face, `l1_link_drop`; lane A #20).
 FYI 7: **closed undersides** get an invisible COL where the soffit drops to ~1.95 m (curved stair: across the flight at
 a ≈ 3.2 m from the foot, v 37.0; U flight 2 at its foot; U landing on its open east end): there is no sourced enclosure, so the
 low part is blocked without inventing walls. Say if you prefer visible closing panels.
@@ -49,6 +57,44 @@ All positions from plan.json v4 (r4.1); counts / rise / going from `G.riser()`; 
 | `link_drop` (-v) | 11 x 0.157, 0.28 | tile steps + nosings, wall-mounted rails both sides with 0.3 m level runs, side COL (elllink builds the walls) |
 | `elev_atrium` | — | glazed shaft L1 0.15 -> NEU Floor 2 8.5 (atrium continues above), white mullions, doors L1 (+u) and F1 (-u) with steel frames, leaves, sills and call panels; cab parked at L1; F1 bridge [11.64, 13.98, 13.6, 15.6]: slab, glass rails + handrails both sides, COL, WALK_ |
 Not built: anything in `not_found` (r4.1 withdrew the 0.75 landings at the canopy, S, SW and WA doors).
+Budget: **6.8k visible tris** (zone-only export; brief 12k), 10 materials, helpers 32 COL_ / 19 WALK_ / 9 STAIR_.
+
+### Walk test (r4.1)
+Tool: `.agent/curry-circulation/vc_walktest_r4.py <blend> <repo>` (the lead's r4 engine replica: walkable.heightAt with the
++0.55 step-up, colliders.resolve r 0.35, player update at 1/60 s; 4.2 and 9 m/s; every route walked BOTH ways; guards =
+3 s pushes toward each open side). `STANDIN=1` adds stand-in floors for a zone-only build.
+**Integrated scratch build (all 7 zones, `--out=.agent/curry-circulation/full`, no colliders ignored, no stand-ins):
+68 / 68 pass** (`.agent/curry-circulation/walk_full.txt`). Zone-only + stand-ins: 50 / 50 before the last fixes.
+- NW court in-point (landing 0.6) -> 3 steps -> L1 (11.0, 42.9), and back.
+- Canopy hall L1 (6.75, 52.5) -> U flight 1 -> landing 2.225 -> flight 2 -> F1 (3.15, 51.7), both lane pairs (the centre
+  rails split each flight), and back; F1 arrival -> Gallery 360 opening (8.6, 56.6) at 4.3.
+- L1 (19.6, 31.0) -> curved_stair -> F1 (19.6, 41.0), and back.
+- L1 -> pit_stair -> bleacher top 1.75 in both aisle lanes (v 28.0 / 29.4), and back.
+- WA bottom -> tier steps -> mid 0.6; WA mid -> wa_stair -> mezzanine F1; WA mid -> wa_quad_n -> L1; all back.
+- F1 (8.6, 100.5) -> link_drop -> (8.6, 105.0) at 2.575, and back.
+- Elevator: L1 pit -> the L1 door (17.6, 14.56) at 0.15; F1 west strip -> bridge -> the F1 door (13.6, 14.6) at 4.3. Riding
+  it needs the runtime teleport pair (request 2).
+- Ends within 0.02 m of the floor, 0 airborne frames, largest per-frame drop 0.27 (stair descent at 9 m/s).
+- Guards held: curved stair both sides mid-flight, curved hole W edge from F1, the column pocket (no fall), under the curved
+  stair from the N at L1; U flight 1 outer side + well, flight 2 well + wall, landing open end, F1 well guards E (lounge)
+  and N (arrival), under flight 2 from the hall, under the landing from the E; NW court landing both sides; wa_quad_n side;
+  link_drop wall line; elevator bridge both rails.
+- Fix found by the test: at 9 m/s the old 'ramp over the whole rect + flat top-tread WALK_' made a 0.26 m step at the head
+  (> the 0.25 snap): the STAIR_ ramp now ends at the top tread's front edge (ya -> yb), the top tread is WALK_.
+
+### Shots (960x540, scratch build of the full scratch GLB: `.agent/curry-circulation/build`, GLB redirected in a mirror
+`.agent/curry-circulation/mirror`, shared GLB/glb.js untouched)
+- `c1_curved_pano.png` (bleacher top u 14.4 v 30, pano yaw -110 = game yaw 48.2), `c2_curved_side.png` (pit floor u 25.5 v 33),
+  `c3_curved_top_F1.png` (head from F1). Compare: `research/raw/interiors/curry-student-center/compare-circulation-r4-curved.png`
+  (panorama yaw -110 pitch 5 fov 80 | c1; P1 crop | c2). Matches: one straight open flight beside the bleachers rising to
+  the gallery, white closed body/side fascias, frameless glass both sides with stainless rails, dark treads, white column
+  at its head. Differences: the panorama camera is not solved (quad/atrium notes), so the framing differs; P1 shows a
+  slight flare at the foot (not modelled, visual-only curve allowed but not needed); my flight is 2.4 m (column trim).
+- `u1_hall.png` (canopy hall looking -v: flight 1 with centre rail), `u2_F1_arrival.png`, `u3_landing.png` (landing looking up
+  flight 2; the shell wall hides the wall rail, request 8), `u4_lounge.png` (F1 well guard on u 7.3 over flight 1).
+- `e1_bridge.png` (F1 bridge to the -u door), `e2_elev_L1.png` (shaft from the pit, +u door, cab at L1, call panel).
+- `p1_pit_stair.png` (aisle, centre rail pair, step lights), `n1_court.png` (NW court landing + 3 steps + guards),
+  `l1_link_drop.png` (Ell end of Gallery 360), `w1_wa_quad_n.png` (wa_quad_n + the mint-lit WA glass stair).
 
 
 **LEAD REVIEW r1: ACCEPT -> see review-circulation.md**

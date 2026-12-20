@@ -118,6 +118,12 @@ Colours (materials.py, 20 keys): carpet #7b7976 with red #b5121b and dark #4f4c4
 | 2026-12-19 | foodcourt r4 fix | 21.5k → 14.3k tris, re-shots | **ACCEPT** |
 | 2026-12-19 | quad r4 fixes 2 | full-build pano compare, 21.3k → 11.9k tris | **ACCEPT** |
 | 2026-12-19 | atrium r4 fixes | 8 pano compares + camU20, sections | **ACCEPT** |
+| 2026-12-19 | elllink r4 fixes | 1-3 done, 11/11, 3.2k tris; windows to align with lane A's 4 Blackman openings (coordinator decision); #20 (h) | FIX LIST (1) |
+| 2026-12-19 | elllink r4.1 | windows behind lane A's 4 openings, 11/11 | **ACCEPT** |
+| 2026-12-19 | addition r4/r4.1 | door on tier 0.15, west_edge rail (gap wa_quad_n only), 18/18; piers kept at 3 (WP text), panorama count NOT FOUND | **ACCEPT** |
+| 2026-12-19 | circulation r4.1 | U-stair 2×12, NW court, curved stair trim, 68/68 full build, compare | **ACCEPT** |
+| 2026-12-19 | shell (reopened) | L1 holes under stairs show ground; wall face 0.5 vs plan inset 0.3 round the U-stair | FIX LIST (2) |
+| 2026-12-19 | shell r4.2 | continuous L1 floor, wall faces on the 0.30 inset | **ACCEPT** (all 7 zones ACCEPT) |
 
 ## 8. Requests / blockers
 - Lane A, research/interiors/requests.md: **#20 (r4/r4.1: (a)-(c) Ell link openings, (d) canopy forecourt, (e) hide the rendered canopy-block edges inside the U-stair well, (f) service door under the stair landing, (g) WA band on u = 0)**: Curry north party wall u 7.4-9.8, **y 4.3-7.0**; Blackman south edge y 4.3-7.0, north edge y 2.575-5.4 (Blackman u 5.1-7.5), wing interior clear; Ell south face Ell u 8.5-10.9, y 2.575-5.4. Ell lane B: corridor_w south leg (stacking.md §6, unchanged from r3.1). #2 (internal colliders) DONE by lane A 2026-12-18; #13 (FYI) WA curtain glass opaque from outside; #10 hide the still-rendered brick on
