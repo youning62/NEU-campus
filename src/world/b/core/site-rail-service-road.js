@@ -28,6 +28,9 @@ export async function build(ctx) {
     });
   }
   for (const [poly, y] of COLL.walkFlat) ctx.walkable.addFlat(poly, y);
+  // trees of the planted bank in front of Egan (rug2): greenery plants them; the shrub masses are in the GLB
+  ctx.siteTrees = ctx.siteTrees || [];
+  for (const t of COLL.trees || []) ctx.siteTrees.push(t);
   ctx.labels.add({ name: 'Rail-side service road', zh: '铁路旁服务路', x: 120, z: 197, kind: 'area', radius: 30,
     teleport: { x: 135.5, z: 171.0, yaw: (135 * Math.PI) / 180 } });
 }

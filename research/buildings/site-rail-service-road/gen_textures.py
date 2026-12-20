@@ -50,21 +50,78 @@ for _ in range(90):
 st = st.filter(ImageFilter.GaussianBlur(3)); im = Image.alpha_composite(im.convert('RGBA'), st).convert('RGB')
 im.save(f'{out}/fluted.png')
 
-# 4 ivy (RGBA, alpha-masked): hanging strands, 4 m x 4 m tile (512 px)
-im = Image.new('RGBA', (512, 512), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-greens = [(52, 92, 38), (70, 118, 46), (88, 140, 58), (40, 74, 30), (104, 150, 66)]
-greens = [(c[0] - 8, c[1] - 14, c[2] - 6) for c in greens[:2]] + greens  # darker under-layer first
-for layer in range(2):
-  for _ in range(46 if layer == 0 else 40):
-    x = R.uniform(0, 512); y = R.uniform(-20, 140); L = R.uniform(180, 520); dx = R.uniform(-0.3, 0.3)
-    n = int(L / 5)
-    for k in range(n):
-        y += 5; x += dx * 5 + R.uniform(-2, 2)
-        if y > 511: break
-        for _ in range(3):
-            r = R.uniform(5, 11) * (1.0 + 0.6 * max(0, 1 - y / 512)); ox, oy = R.uniform(-13, 13), R.uniform(-6, 6); c = R.choice(greens[:4] if layer == 0 else greens[2:])
-            d.polygon([(x + ox, y + oy - r), (x + ox + r, y + oy), (x + ox, y + oy + r * 0.8), (x + ox - r, y + oy)], fill=c + (255,))
-im.save(f'{out}/ivy.png')
+# 4 ivy atlas (RGBA, alpha-masked), 8 m wide (1024 px, wraps horizontally) x three 4.6 m bands (512 px each), stacked
+#   top band (v 2/3..1) dense curtain with a ragged top and holes (rug7/rug8), middle (v 1/3..2/3) moderate (rug5),
+#   bottom (v 0..1/3) sparse climbing strands + ground clumps (rug6). Ivy leaves: small 3-5 lobed shapes, no photo pixels.
+def ivy_band(mode, seed):
+    RB = random.Random(seed)
+    im = Image.new('RGBA', (1024, 512), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    G = [(34, 66, 26), (46, 84, 32), (58, 100, 40), (72, 116, 48), (88, 132, 58), (40, 76, 30)]
+    py = lambda y: 511 - y / 4.6 * 511
+    def leaf(x, y, r, col):
+        ang = RB.uniform(-0.5, 0.5) + math.pi / 2
+        pts = []
+        lob = RB.choice((3, 5))
+        for k in range(lob * 2):
+            t = ang + 2 * math.pi * k / (lob * 2)
+            rr = r if k % 2 == 0 else r * 0.55
+            pts.append((x + rr * math.cos(t), y - rr * math.sin(t)))
+        for dx in (-1024, 0, 1024):
+            d.polygon([(px + dx, pyy) for px, pyy in pts], fill=col + (255,))
+    def stem(x, y_top, y_bot=0.0, dens=1.0, spread=10):
+        y = y_bot
+        while y < y_top:
+            x += RB.uniform(-0.05, 0.05) * 128
+            y += 0.04
+            for dx in (-1024, 0, 1024):
+                d.ellipse([x + dx - 1, py(y) - 1, x + dx + 1, py(y) + 1], fill=(70, 58, 40, 255))
+            if RB.random() < 0.55 * dens:
+                for _ in range(RB.randint(1, 3)):
+                    leaf(x + RB.uniform(-spread, spread), py(y) + RB.uniform(-4, 4), RB.uniform(4.5, 8.0), RB.choice(G))
+        return x
+    def clump(x, w, h, n):
+        for _ in range(n):
+            u = RB.uniform(-1, 1); yy = abs(RB.gauss(0, h / 2.2))
+            if yy > h * (1 - u * u) + 0.05: continue
+            leaf(x + u * w / 2, py(yy), RB.uniform(5, 9), RB.choice(G))
+    if mode == 'sparse':
+        for _ in range(16):     # ground clumps along the foot (rug6: knee-high tufts, bare in between)
+            clump(RB.uniform(0, 1024), RB.uniform(40, 120), RB.uniform(0.25, 0.9), 260)
+        for _ in range(9):      # long single strands up the flutes, a few reaching the coping
+            top = RB.choice([RB.uniform(1.0, 2.4), RB.uniform(2.2, 3.6), RB.uniform(3.4, 4.3)])
+            stem(RB.uniform(0, 1024), top, RB.uniform(0.0, 0.5), dens=RB.uniform(0.7, 1.4), spread=RB.uniform(6, 14))
+        for _ in range(4):      # strands hanging from the top
+            x = RB.uniform(0, 1024); y = 4.5
+            stem(x, 4.5, RB.uniform(2.5, 3.8), dens=1.2, spread=12)
+    elif mode == 'moderate':
+        for _ in range(26):
+            clump(RB.uniform(0, 1024), RB.uniform(60, 180), RB.uniform(0.4, 1.8), 520)
+        for _ in range(22):
+            stem(RB.uniform(0, 1024), RB.uniform(1.5, 4.5), RB.uniform(0.0, 0.8), dens=RB.uniform(1.2, 2.2), spread=RB.uniform(10, 22))
+    else:  # dense curtain: ragged top edge, a few bare windows, uneven hem
+        xs = list(range(0, 1024, 6))
+        top = []; v = 4.3
+        for x in xs:
+            v += RB.uniform(-0.09, 0.09); v = max(3.6, min(4.6, v)); top.append(v)
+        hem = []; v = 0.0
+        for x in xs:
+            v += RB.uniform(-0.06, 0.06); v = max(0.0, min(0.6, v)); hem.append(v)
+        holes = [(RB.uniform(0, 1024), RB.uniform(0.9, 3.2), RB.uniform(18, 60), RB.uniform(0.2, 0.7)) for _ in range(9)]
+        for _ in range(26000):
+            k = RB.randrange(len(xs)); x = xs[k] + RB.uniform(-3, 3); y = RB.uniform(hem[k], top[k])
+            if any(abs(x - hx) < hw and abs(y - hy) < hh for hx, hy, hw, hh in holes) and RB.random() < 0.9: continue
+            leaf(x, py(y), RB.uniform(5, 9), RB.choice(G))
+        for _ in range(14):    # strands draping below the hem of the curtain top / over the coping
+            stem(RB.uniform(0, 1024), 4.6, RB.uniform(2.0, 3.4), dens=1.5, spread=14)
+    return im
+sheet = Image.new('RGBA', (1024, 1536), (0, 0, 0, 0))
+for k, mode in enumerate(('dense', 'moderate', 'sparse')):
+    sheet.paste(ivy_band(mode, 30 + k), (0, k * 512))
+# colour-bleed into the transparent texels (no dark fringes once mip-mapped)
+a = sheet.split()[3]; base = sheet.copy()
+for _ in range(4):
+    base = Image.composite(base, base.filter(ImageFilter.MaxFilter(5)), base.split()[3])
+r_, g_, b_, _ = base.split(); Image.merge('RGBA', (r_, g_, b_, a)).quantize(48, method=Image.Quantize.FASTOCTREE).save(f'{out}/ivy.png', optimize=True)
 
 # 5 mural (stylised impression: black linework, fanned petals, saturated palette), 16 m x 4 m (1024 x 256)
 K = 4
@@ -89,7 +146,40 @@ for _ in range(10):  # eyes
     d.ellipse([cx - r * 2, cy - r, cx + r * 2, cy + r], fill=(245, 245, 240), outline=(10, 10, 12), width=4 * K)
     d.ellipse([cx - r * 0.6, cy - r * 0.6, cx + r * 0.6, cy + r * 0.6], fill=(236, 190, 40), outline=(10, 10, 12), width=3 * K)
 im = im.resize((2048, 512), Image.LANCZOS)
-im.save(f'{out}/mural.png')
+# variant for the ramp's OUTER (road-side) face + NE end, seen from the Robinson lane (rob6/rob7): a stylised impression
+# only (not a copy): mauve / pink ground, big black-outlined arches and rounded panels in teal, lilac, blue and yellow
+R2 = random.Random(23)
+im2 = Image.new('RGB', (W, H), (214, 150, 182)); d2 = ImageDraw.Draw(im2)
+pal2 = [(222, 140, 176), (196, 120, 190), (150, 132, 214), (88, 190, 196), (70, 110, 200), (240, 214, 120), (236, 168, 200), (120, 200, 170), (176, 96, 150)]
+for _ in range(40):                                     # soft colour fields
+    x, y = R2.uniform(0, W), R2.uniform(0, H); r = R2.uniform(40, 140) * K
+    d2.ellipse([x - r, y - r * 0.7, x + r, y + r * 0.7], fill=R2.choice(pal2))
+cx = 0
+while cx < W:                                           # arches (the photo's dominant motif, re-drawn freely)
+    w = R2.uniform(120, 260) * K; base = H + R2.uniform(0, 40) * K
+    for ring in range(R2.randint(3, 6)):
+        rr = w / 2 * (1 - ring * 0.16)
+        if rr < 10 * K: break
+        d2.ellipse([cx + w / 2 - rr, base - rr * 1.5, cx + w / 2 + rr, base + rr * 1.5], fill=R2.choice(pal2), outline=(14, 12, 18), width=4 * K)
+    cx += w * R2.uniform(0.7, 1.05)
+for _ in range(34):                                     # petal fans / rounded panels
+    x, y = R2.uniform(0, W), R2.uniform(0, H); r = R2.uniform(20, 70) * K; a0 = R2.uniform(0, 6.28); m = R2.randint(3, 7)
+    for k in range(m):
+        t0, t1 = a0 + 2.4 * k / m, a0 + 2.4 * (k + 1) / m
+        pts = [(x, y)] + [(x + r * math.cos(t0 + (t1 - t0) * q / 5), y + r * math.sin(t0 + (t1 - t0) * q / 5)) for q in range(6)]
+        d2.polygon(pts, fill=R2.choice(pal2), outline=(14, 12, 18))
+        d2.line(pts[1:] + [(x, y)], fill=(14, 12, 18), width=2 * K)
+for _ in range(22):                                     # flowing black linework
+    x, y = R2.uniform(0, W), R2.uniform(0, H); ang = R2.uniform(0, 6.28); pts = []
+    for k in range(34): ang += R2.uniform(-0.3, 0.3); x += 7 * K * math.cos(ang); y += 7 * K * math.sin(ang); pts.append((x, y))
+    d2.line(pts, fill=(12, 10, 16), width=R2.randint(3, 7) * K, joint='curve')
+for _ in range(7):                                      # stylised eyes / masks
+    x, y, r = R2.uniform(0, W), R2.uniform(40 * K, H - 40 * K), R2.uniform(10, 18) * K
+    d2.ellipse([x - r * 2, y - r, x + r * 2, y + r], fill=(66, 150, 210), outline=(12, 10, 16), width=4 * K)
+    d2.ellipse([x - r * 0.6, y - r * 0.6, x + r * 0.6, y + r * 0.6], fill=(246, 222, 90), outline=(12, 10, 16), width=3 * K)
+im2 = im2.resize((2048, 512), Image.LANCZOS)
+sheet = Image.new('RGB', (2048, 1024)); sheet.paste(im, (0, 0)); sheet.paste(im2, (0, 512))
+sheet.quantize(96, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(f'{out}/mural.png', optimize=True)   # v 0.5..1 = original (divider / SW end), v 0..0.5 = outer-face variant
 
 # 6 chain-link / welded mesh screen (RGBA), 0.5 m tile (128 px)
 im = Image.new('RGBA', (128, 128), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
@@ -109,3 +199,9 @@ while y < 256:
 speckle(im, 8000, [(90, 80, 70, 80), (200, 190, 170, 60)])
 im.save(f'{out}/stone.png')
 print('ok')
+
+# 8 shared foliage atlas (shrub masses / grass tufts, alpha-cut): see foliage.py
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import foliage
+foliage.gen_atlas(f'{out}/foliage.png')
+print('foliage ok')

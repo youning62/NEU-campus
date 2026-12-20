@@ -149,6 +149,8 @@ export function buildTraffic(ctx, opts = {}) {
   let totalWheels = 0;
   for (const t of types) {
     t.nMove = MOVING[t.name] || 0; t.nPark = PARKED[t.name] || 0;
+    // ctx.siteParked may ask for a type the curb pool has no parked slots for (e.g. bus): give it a few
+    if (!t.nPark) t.nPark = Math.min(8, (ctx.siteParked || []).filter((sp) => sp.type === t.name).length);
     const n = t.nMove + t.nPark;
     t.brake = new THREE.InstancedBufferAttribute(new Float32Array(n), 1);
     t.geo.setAttribute('iBrake', t.brake);

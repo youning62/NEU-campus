@@ -8,7 +8,8 @@ Rail-side service road from Ruggles (Forsyth St loop) NE behind Egan + Snell Lib
 Photos (owner's 360 refs rug1-rug10, reference only) + OSM + greenline/corridor.js wall line (data.json)."""
 import bpy, sys, os, json, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from blib import G, Acc, reset, mat_vcol, mat_tex, mat_plain, save, hexcol, to_local, interp_n, frange
+from blib import G, Acc, reset, mat_vcol, mat_tex, mat_plain, save, hexcol, to_local, to_game, interp_n, frange
+import foliage
 
 argv = sys.argv[sys.argv.index('--') + 1:]
 OUT, TEX = argv[0], argv[1]
@@ -36,8 +37,15 @@ mats = {
     'ivy': mat_tex('rsIvy', f'{TEX}/ivy.png', 0.8, alpha_mask=True),
     'stone': mat_tex('rsStone', f'{TEX}/stone.png', 0.9),
     'lamp': mat_plain('lampHead', hexcol('#fff3d8'), 0.4, emit=hexcol('#ffe2b0'), emit_strength=1.0),
+    'foliage': mat_tex('rsFoliage', f'{TEX}/foliage.png', 0.9, alpha_mask=True),
 }
 A = Acc()
+
+
+def add_foliage(F):
+    """foliage.py faces (game x, y, z) -> local frame, one merged 'foliage' mesh (1 draw call)"""
+    for pts, uvs in F:
+        A.poly('foliage', [(to_local(x, z)[0], y, to_local(x, z)[1]) for x, y, z in pts], uvs)
 
 # ======================================================================= Ruggles NE wing (r20296998 strip)
 NUB2, NUB1 = to_local(10.1, 288.8), to_local(14.4, 302.0)       # ruggles-station "NE bridge block" NE face
@@ -222,22 +230,28 @@ def wall_run(a0, a1):
 wall_run(A_WALL0, A_BR0)
 tall_pts = wall_run(A_BR1, A_WALL1)
 
-# ivy: hanging curtains on the road face of the tall part (denser NE, rug7; sparse SW, rug6)
-a = A_BR1 + 1.0
-while a < A_WALL1 - 2.0:
-    # photo density: moderate by the ISEC bridge (rug5), sparse mid-run (rug6), near-total towards the ramp (rug7/rug8)
-    dens = 0.55 if a < -55 else (0.3 if a < -15 else 0.3 + 0.68 * min(1.0, (a + 15) / 35.0))
-    w = R.uniform(1.2, 4.5)
-    if R.random() < dens:
-        h = wall_h(a + w / 2)
-        top = h - R.uniform(0.0, 0.4)
-        bot = R.uniform(0.0, 0.6) if R.random() < 0.6 else R.uniform(0.8, 2.4)
-        off = 0.06 + R.random() * 0.03
-        n0, n1 = nW(a) - TH / 2 - off, nW(a + w) - TH / 2 - off
-        u0 = R.random()
-        A.poly('ivy', [(a, bot, n0), (a + w, bot, n1), (a + w, top, n1), (a, top, n0)],
-               [(u0, bot / 4.0), (u0 + w / 4.0, bot / 4.0), (u0 + w / 4.0, top / 4.0), (u0, top / 4.0)], (1, 1, 1, 1), (0, 0, -1))
-    a += w * R.uniform(0.7, 1.3)
+# ivy (QA rail pass): continuous alpha-cut sheet 5 cm proud of the road face of the tall wall, mapped onto a 3-band atlas
+# (gen_textures.py ivy.png: v 2/3..1 dense curtain, 1/3..2/3 moderate, 0..1/3 sparse strands). Photo density: moderate by
+# the ISEC bridge (rug5), sparse strands mid-run (rug6), near-total towards the ramp (rug7/rug8). Overlapping bands are
+# cross-faded over a few metres (second sheet 2 cm further out) so the change of density has no hard seam.
+IVY_BANDS = {'dense': 2, 'moderate': 1, 'sparse': 0}
+IVY_ZONES = [(A_BR1 + 0.5, -52.0, 'moderate'), (-56.0, -12.0, 'sparse'), (-16.0, 12.0, 'moderate'), (8.0, A_WALL1 - 0.3, 'dense')]
+
+
+def ivy_sheet(a0, a1, band, off):
+    b0 = IVY_BANDS[band] / 3.0
+    pts = frange(a0, a1, 1.5)
+    for i in range(len(pts) - 1):
+        a, b = pts[i], pts[i + 1]
+        na, nb = nW(a) - TH / 2 - off, nW(b) - TH / 2 - off
+        ha, hb = min(4.6, wall_h(a) or 0.0), min(4.6, wall_h(b) or 0.0)
+        va, vb = b0 + (ha / 4.6) / 3.0 - 0.002, b0 + (hb / 4.6) / 3.0 - 0.002
+        A.poly('ivy', [(a, 0.0, na), (b, 0.0, nb), (b, hb, nb), (a, ha, na)],
+               [(a / 8.0, b0 + 0.002), (b / 8.0, b0 + 0.002), (b / 8.0, vb), (a / 8.0, va)], (1, 1, 1, 1), (0, 0, -1))
+
+
+for k, (z0, z1, band) in enumerate(IVY_ZONES):
+    ivy_sheet(z0, z1, band, 0.05 + 0.02 * (k % 2))
 
 # sidewalk (y 0.15) between the road edge and the wall face, granite curb at the road edge
 SW_A0, SW_A1 = W_A1 + 1.6, 38.5
@@ -269,6 +283,49 @@ for i in range(len(fw_in) - 1):
         continue
     q = [(a0, nF(a0) - 1.05), (a1, nF(a1) - 1.05), (a1, nF(a1) - 0.03), (a0, nF(a0) - 0.03)]
     A.hexa('props', [(p[0], 0.15, p[1]) for p in q] + [(p[0], 0.19, p[1]) for p in q], C['mulch'], skip=('bottom',))
+
+# ---------------------------------------------------------------- planting (QA rail pass)
+# rug2 (right): a dense planted bank between the Egan-side curb and Egan's SE face, a -171..-131: curbed mulch bed
+# (0.5 m brick strip kept at the curb, bollards stand in the bed edge) with merged low-poly shrub masses; its trees go
+# through ctx.siteTrees (EGAN_TREES -> coll.json -> JS). Facade beds of the wing (rug1/rug2 left): hostas / small shrubs.
+FR = random.Random(41)
+EGAN_FACE = lambda a: 196.1 + (196.8 - 196.1) * (a + 180.7) / (180.7 - 127.6)   # OSM Egan SE face, local n
+EB_A0, EB_A1 = -171.0, -131.0
+eb_front = [(a, nR(a) - 3.0) for a in frange(EB_A0, EB_A1, 2.0)]
+eb_back = [(a, EGAN_FACE(a) + 0.35) for a in frange(EB_A1, EB_A0, 2.0)]
+EBED = eb_front + eb_back
+A.prism('props', EBED, 0.0, 0.17, C['curb'])                       # granite curb ring (a 15 cm lip around the bed)
+A.flat('props', [(a, n + (0.15 if n < 199 else -0.15)) for a, n in EBED], 0.19, C['mulch'])
+egan_bed_xz = [to_game(a, n) for a, n in EBED]
+EGAN_TREES = [(-167.0, 'zelkova', 7.5, 6.0), (-155.0, 'honeylocust', 9.0, 7.0), (-143.0, 'cherry', 6.0, 5.0), (-134.5, 'zelkova', 7.0, 5.5)]
+tree_xz = [(*to_game(a, (EGAN_FACE(a) + nR(a) - 3.0) / 2 - 0.3), 1.2) for a, _, _, _ in EGAN_TREES]
+add_foliage(foliage.fill_bed(egan_bed_xz, 0.19, FR, density=0.95, rmin=0.55, rmax=1.15, hmul=(1.0, 1.6), grass=0.08, light=0.3,
+                             avoid=[(to_game(a, nR(a) - 3.2)[0], to_game(a, nR(a) - 3.2)[1], 0.45) for a in (-165.0, -156.0, -147.0, -138.0, -129.0)] + tree_xz))
+# wing facade beds: hostas, low shrubs, a few grasses
+for i in range(len(fw_in) - 1):
+    a0, a1 = fw_in[i][0], fw_in[i + 1][0]
+    if a0 < -182.0 or any(a0 - 1.2 < d < a1 + 1.2 for d in DOORS) or FR.random() < 0.35:
+        continue
+    q = [(a0, nF(a0) - 1.05), (a1, nF(a1) - 1.05), (a1, nF(a1) - 0.03), (a0, nF(a0) - 0.03)]
+    add_foliage(foliage.fill_bed([to_game(a, n) for a, n in q], 0.19, FR, density=0.5, rmin=0.25, rmax=0.45, hmul=(0.6, 1.0), grass=0.3, light=0.6))
+
+# cur5 (looking SE at the ramp mural): rounded curbed mulch bed on the brick plaza wedge NW of the mural drive, along its
+# SE curb, holding the LiDAR tree at (198.7, 90). Stadium shape in a curb frame (s along the curb NE, d inward NW).
+CB_P0, CB_U, CB_N = (197.66, 96.12), (0.766, -0.642), (-0.642, -0.766)
+def _cb(s, d):
+    return (CB_P0[0] + CB_U[0] * s + CB_N[0] * d, CB_P0[1] + CB_U[1] * s + CB_N[1] * d)
+CB_S0, CB_S1, CB_D0, CB_D1 = 0.4, 8.8, 0.35, 6.6
+_r = (CB_D1 - CB_D0) / 2
+_dc = (CB_D0 + CB_D1) / 2
+cbed = [(CB_S1 - _r + _r * math.cos(t), _dc + _r * math.sin(t)) for t in [-math.pi / 2 + k * math.pi / 10 for k in range(11)]] + \
+       [(CB_S0 + _r * 0.8 - _r * 0.8 * math.cos(t), _dc + _r * math.sin(t)) for t in [math.pi / 2 - k * math.pi / 10 for k in range(11)]]
+cbed_xz = [_cb(s, d) for s, d in cbed]
+cbed_in = [_cb(s, d) for s, d in [(CB_S1 - _r + (_r - 0.15) * math.cos(t), _dc + (_r - 0.15) * math.sin(t)) for t in [-math.pi / 2 + k * math.pi / 10 for k in range(11)]] +
+           [(CB_S0 + _r * 0.8 - (_r * 0.8 - 0.15) * math.cos(t), _dc + (_r - 0.15) * math.sin(t)) for t in [math.pi / 2 - k * math.pi / 10 for k in range(11)]]]
+A.prism('props', [to_local(x, z) for x, z in cbed_xz], 0.0, 0.15, C['curb'])
+A.flat('props', [to_local(x, z) for x, z in cbed_in], 0.16, C['mulch'])
+add_foliage(foliage.fill_bed(cbed_in, 0.16, FR, density=0.6, rmin=0.4, rmax=0.95, hmul=(0.8, 1.4), grass=0.25, light=0.5,
+                             avoid=[(198.7, 90.0, 0.9)]))
 
 # ======================================================================= street furniture
 def pole_light(a, n, h=7.6):
@@ -355,7 +412,8 @@ def rect(a0, a1, n0, n1):
     return [G((a0, n0)), G((a1, n0)), G((a1, n1)), G((a0, n1))]
 
 
-coll = {'polys': [], 'lines': [], 'circles': [], 'walkFn': [], 'walkFlat': []}
+coll = {'polys': [], 'lines': [], 'circles': [], 'walkFn': [], 'walkFlat': [],
+        'trees': [{'x': round(x, 2), 'z': round(z, 2), 'a': sp, 'h': h, 'd': d} for (x, z, _), (_, sp, h, d) in zip(tree_xz, EGAN_TREES)]}
 coll['polys'].append([[G(p) for p in foot], 0, HC])
 coll['lines'].append([[G((a, nW(a) - TH / 2)) for a in frange(A_WALL0, A_BR0, 3.0)], -6.5, 2.2])
 coll['lines'].append([[G((a, nW(a) - TH / 2)) for a in frange(A_BR1, A_TALL, 2.0)], -6.5, 3.6])

@@ -12,6 +12,8 @@ import prims
 from plan import P, UV, LEN
 
 OUT = os.path.abspath(sys.argv[sys.argv.index('--') + 1])
+MULCH_Y_ = 0.12
+FOLIAGE_PNG = os.path.join(HERE, 'tex', 'foliage.png')   # shared leafy atlas (research/buildings/site-rail-service-road/foliage.py)
 PL = json.load(open(os.path.join(REPO, 'src/world/b/core/_site-robinson-lane/plan.json')))
 R = random.Random(11)
 A = 'rl_atlas'
@@ -192,7 +194,7 @@ def lamp(x, z, y0=0.15):
 COLL = []   # extra colliders for the JS module: {'box': [x,z,w,d,yaw]} / {'circle': [x,z,r]} with y-range
 for p in PL['props']:
     k = p['kind']
-    if k in ('scaffold', 'mesh_fence', 'facesign'): continue
+    if k in ('scaffold', 'mesh_fence', 'facesign', 'shuttle'): continue
     x, z = p['c']; yw = rot_yaw(p) if 'rot' in p else 0.0
     if k == 'lamp':
         u, v = UV(x, z); lamp(x, z, 0.15); COLL.append({'circle': [x, z, 0.2], 'y': [0, 3]})
@@ -281,6 +283,69 @@ for p in PL['props']:
             m.add(pts[:4], [auv(sw(12), 0, 0)] * 4, (ux * e, 0, uz * e)); m.add([pts[0], pts[3], pts[4], pts[7]], [auv(sw(12), 0, 0)] * 4, (ux * e, 0, uz * e))
             m.add(pts[4:8], [auv(sw(12), 0, 0)] * 4, (ux * e, 0, uz * e))
         COLL.append({'box': [x, z, 3.0, 0.6, yaw_of(ux, uz)], 'y': [0, 0.8]})
+# --------------------------------------------------------------- QA rail pass: static wall-side shuttle bus (rob3 / rob4)
+def wheel(c, ax, r, w, mat=A, rect=None):
+    """octagonal wheel centred at c (x, y, z), axle direction ax (xz unit), radius r, width w"""
+    rect = rect or sw(4); ux, uz = ax; n = 8
+    tx, tz = -uz, ux        # horizontal direction perpendicular to the axle (= vehicle heading)
+    def P_(k, off): t = 2 * math.pi * k / n; return (c[0] + ux * off + tx * math.cos(t) * r, c[1] + math.sin(t) * r, c[2] + uz * off + tz * math.cos(t) * r)
+    m = mb(mat)
+    for k in range(n):
+        q = [P_(k, -w / 2), P_(k + 1, -w / 2), P_(k + 1, w / 2), P_(k, w / 2)]
+        t = 2 * math.pi * (k + 0.5) / n
+        m.add(q, [auv(rect, 0, 0)] * 4, (tx * math.cos(t), math.sin(t), tz * math.cos(t)))
+    for sgn in (-1, 1):
+        q = [P_(k, sgn * w / 2) for k in range(n)]
+        hub = sw(14) if rect is sw(4) else rect
+        for k in range(1, n - 1):
+            m.add([q[0], q[k], q[k + 1]], [auv(hub, 0, 0)] * 3, (ux * sgn, 0, uz * sgn))
+
+
+def shuttle(p):
+    (x, z), (hx_, hz_) = p['c'], p['head']
+    L_, W_, H_ = p['L'], p['W'], p['H']
+    dx, dz = hx_ - x, hz_ - z; dl = math.hypot(dx, dz); dx, dz = dx / dl, dz / dl
+    yw = yaw_of(dx, dz); sx_, sz_ = -dz, dx               # local x = heading, local z = (-dz, dx)
+    def C(lx, lz): return (x + dx * lx + sx_ * lz, z + dz * lx + sz_ * lz)
+    def B(lx0, lx1, y0, y1, w, rect, lz=0.0):
+        cx_, cz_ = C((lx0 + lx1) / 2, lz); box(A, (cx_, y0, cz_), (lx1 - lx0, y1 - y0, w), yw, uvrect=rect)
+    F = L_ / 2
+    B(-F, F - 1.9, 0.62, H_, W_, sw(2))                       # passenger box body
+    B(-F + 0.1, F - 1.95, 0.38, 0.62, W_ - 0.2, sw(17))       # skirt / chassis
+    B(F - 1.9, F - 0.85, 0.62, 2.45, W_ - 0.08, sw(2))        # cab
+    B(F - 0.85, F, 0.55, 1.42, W_ - 0.26, sw(2))              # hood
+    B(F - 0.86, F - 0.82, 1.42, 2.38, W_ - 0.2, sw(17))       # windshield (slightly proud of the cab face)
+    B(F - 0.02, F + 0.03, 0.75, 1.25, W_ - 0.6, sw(15))       # grille
+    B(F - 0.05, F + 0.08, 0.42, 0.66, W_ - 0.1, sw(4))        # front bumper
+    B(-F - 0.08, -F + 0.02, 0.42, 0.66, W_ - 0.05, sw(4))     # rear bumper
+    for sgn in (-1, 1):
+        B(-F + 0.45, F - 2.15, 1.58, 2.32, 0.04, sw(17), lz=sgn * (W_ / 2 + 0.005))   # side window band
+        B(-F + 0.2, F - 1.95, 1.22, 1.36, 0.04, sw(10), lz=sgn * (W_ / 2 + 0.008))    # red stripe
+        B(F - 1.8, F - 0.95, 1.5, 2.3, 0.04, sw(17), lz=sgn * (W_ / 2 - 0.03))       # cab door glass
+        B(F - 0.05, F + 0.02, 1.0, 1.18, 0.3, sw(18), lz=sgn * (W_ / 2 - 0.35))      # headlights
+        B(-F - 0.06, -F + 0.01, 0.9, 1.3, 0.2, sw(10), lz=sgn * (W_ / 2 - 0.2))      # tail lights
+        B(-F - 0.04, -F + 0.01, 1.45, 2.45, 0.8, sw(17), lz=sgn * 0.5)                # rear windows
+        B(F - 0.95, F - 0.85, 1.9, 2.15, 0.12, sw(4), lz=sgn * (W_ / 2 + 0.15))      # mirrors
+        for lx in (F - 0.7, -F + 1.65):
+            cx_, cz_ = C(lx, sgn * (W_ / 2 - 0.16)); wheel((cx_, 0.42, cz_), (sx_, sz_), 0.42, 0.28)
+    COLL.append({'box': [x, z, L_, W_, yw], 'y': [0, H_]})
+
+
+for p in PL['props']:
+    if p['kind'] == 'shuttle':
+        shuttle(p)
+
+# --------------------------------------------------------------- QA rail pass: shrub / grass masses in the beds
+sys.path.insert(0, os.path.join(REPO, 'research/buildings/site-rail-service-road'))
+import foliage
+if not os.path.exists(FOLIAGE_PNG): foliage.gen_atlas(FOLIAGE_PNG)
+FR = random.Random(17)
+tree_avoid = [(t['x'], t['z'], 1.0) for t in PL['trees']] + [(p['c'][0], p['c'][1], 0.6) for p in PL['props'] if p['kind'] in ('lamp', 'signpost', 'hydrant', 'kiosk', 'boulder')]
+for bed in PL.get('beds', []):
+    for pts, uvs in foliage.fill_bed(bed['poly'], MULCH_Y_ + 0.0, FR, density=bed['density'], rmin=bed['rmin'], rmax=bed['rmax'],
+                                     grass=bed['grass'], light=bed['light'], avoid=tree_avoid):
+        mb('rl_foliage').add([tuple(q) for q in pts], list(uvs))
+
 for p in PL['props']:
     if p['kind'] == 'facesign':
         a, b = p['face']; dx, dz = b[0] - a[0], b[1] - a[1]; L_ = math.hypot(dx, dz)
@@ -383,6 +448,22 @@ json.dump({'colliders': COLL, 'far_stair': PL['far_stair'], 'scaffold_posts': PL
           open(os.path.join(REPO, 'src/world/b/core/_site-robinson-lane/props.json'), 'w'), separators=(',', ':'))
 
 # ================================================================== write the .blend
+def foliage_material():
+    """alpha-MASK (clip), double-sided leafy atlas (shared with the ruggles builders: foliage.py)"""
+    m = bpy.data.materials.new('rl_foliage'); m.use_nodes = True
+    nt = m.node_tree; b = nt.nodes.get('Principled BSDF')
+    img = bpy.data.images.load(FOLIAGE_PNG); img.pack()
+    t = nt.nodes.new('ShaderNodeTexImage'); t.image = img
+    nt.links.new(t.outputs['Color'], b.inputs['Base Color'])
+    rnd = nt.nodes.new('ShaderNodeMath'); rnd.operation = 'ROUND'
+    nt.links.new(t.outputs['Alpha'], rnd.inputs[0]); nt.links.new(rnd.outputs[0], b.inputs['Alpha'])
+    try: m.surface_render_method = 'DITHERED'
+    except Exception: pass
+    m.use_backface_culling = False
+    b.inputs['Roughness'].default_value = 0.9
+    return m
+
+
 bpy.ops.wm.read_factory_settings(use_empty=True)
 TEX = os.path.join(HERE, 'tex')
 MATS = {
@@ -400,6 +481,7 @@ MATS = {
     'rl_atlas': material(bpy, TEX, 'rl_atlas', '#ffffff', 0.7, image='atlas.png'),
     'rl_decal': material(bpy, TEX, 'rl_decal', '#ffffff', 0.8, image='atlas.png', alpha_tex=True),
     'lamp_rl': material(bpy, TEX, 'lamp_rl', '#e8e4d8', 0.3, emissive='#ffd9a0'),
+    'rl_foliage': foliage_material(),
 }
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 write_blend(bpy, 'site-robinson-lane', 'rl_', MATS, OUT)

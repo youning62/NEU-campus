@@ -34,6 +34,16 @@ export async function build(ctx) {
     });
   }
   for (const [poly, y] of COLL.walkFlat) ctx.walkable.addFlat(poly, y);
+  // flights down into the cut to the Track 2 platform end: a pit (below grade), profile [a, y] piecewise linear in a
+  for (const pt of COLL.pits || []) {
+    const P = pt.prof;
+    ctx.walkable.addPit(pt.poly, (x, z) => {
+      const a = (x - z) / S2;
+      if (a <= P[0][0]) return P[0][1];
+      for (let i = 1; i < P.length; i++) if (a <= P[i][0]) return P[i - 1][1] + ((P[i][1] - P[i - 1][1]) * (a - P[i - 1][0])) / ((P[i][0] - P[i - 1][0]) || 1);
+      return P[P.length - 1][1];
+    });
+  }
   ctx.labels.add({ name: meta.name, zh: meta.zh, x: 205, z: 124, kind: 'landmark', radius: 18,
     teleport: { x: 197.6, z: 116.6, y: 3.6, yaw: Math.atan2(-0.74, -0.67) } });
 }

@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 reset()
 C = {k: hexcol(v) for k, v in dict(
     white='#e4e3de', walk='#bdbcb7', conc='#a9a7a1', girder='#4b5651', rail='#1f2224', post='#3a3f3f', dark='#141618',
-    frame='#5e6466', landing='#b3b1ab').items()}
+    frame='#5e6466', landing='#b3b1ab', curbg='#a5a39d', mulch='#4a3426').items()}
 mats = {
     'props': mat_vcol('fbProps', 0.7),
     'mesh': mat_tex('fbMesh', f'{TEX}/mesh.png', 0.6, 0.4, alpha_mask=True),
@@ -25,6 +25,10 @@ mats = {
 }
 A = Acc()
 GUARD = 1.07
+# mural.png is a 2-band atlas (gen_textures.py): v 0.5..1 = the divider / SW-end mural (rug8, rug9), v 0..0.5 = the variant
+# on the ramp's outer road-side face + NE end seen from the Robinson lane (rob6, rob7). Both are stylised impressions.
+MV = lambda t: 0.5 + 0.5 * min(0.995, max(0.005, t))      # top band
+MV2 = lambda t: 0.5 * min(0.995, max(0.005, t))           # bottom band
 
 # ------------------------------------------------------------------ campus-side switchback (local metres)
 PNW, L1, DV, L2, PSE = (214.3, 214.55), (214.55, 216.75), (216.75, 217.35), (217.35, 219.55), (219.55, 219.85)
@@ -81,7 +85,7 @@ def run(key, a0, a1, f, n0, n1, col, step=1.0, mural_face=None):
         if mural_face is not None:   # mural quad on the n = mural_face side, slightly proud of the wall
             n = mural_face
             A.poly('mural', [(a, 0.0, n), (b, 0.0, n), (b, f(b), n), (a, f(a), n)],
-                   [(a / 16.0, 0.0), (b / 16.0, 0.0), (b / 16.0, f(b) / 4.2), (a / 16.0, f(a) / 4.2)], (1, 1, 1, 1), (0, 0, -1 if n < 217 else 1))
+                   [(a / 16.0, MV(0.0)), (b / 16.0, MV(0.0)), (b / 16.0, MV(f(b) / 4.2)), (a / 16.0, MV(f(a) / 4.2))], (1, 1, 1, 1), (0, 0, -1 if n < 217 else 1))
 
 
 # divider (mural on its NW face, seen from the first leg, rug9) and parapets
@@ -97,8 +101,30 @@ run('props', BR_A1 + 0.1, A_NE, se_top, *PSE, C['white'])
 # end walls (mural on the SW end, facing the guard booth, rug8)
 A.box('props', A_SW - 0.25, A_SW, 0, HM + GUARD, PNW[0], PSE[1], C['white'])
 A.poly('mural', [(A_SW - 0.27, 0, PSE[1]), (A_SW - 0.27, 0, PNW[0]), (A_SW - 0.27, HM + GUARD, PNW[0]), (A_SW - 0.27, HM + GUARD, PSE[1])],
-       [(0.2, 0), (0.55, 0), (0.55, (HM + GUARD) / 4.2), (0.2, (HM + GUARD) / 4.2)], (1, 1, 1, 1), (-1, 0, 0))
+       [(0.2, MV(0)), (0.55, MV(0)), (0.55, MV((HM + GUARD) / 4.2)), (0.2, MV((HM + GUARD) / 4.2))], (1, 1, 1, 1), (-1, 0, 0))
 A.box('props', A_NE, A_NE + 0.25, 0, HM + GUARD, PNW[0], PSE[1], C['white'])
+# QA rail pass: mural on the ramp's OUTER faces (rob6/rob7: seen from the Robinson lane): the NW (road-side) face of the
+# NW parapet + ramp body (a 49.35..55 and 59.5..95.85; the stair entry gap a 55..59.5 stays white concrete) and the NE end.
+MO = 0.02
+
+
+def outer_mural(a0, a1, ftop):
+    for a, b in zip(frange(a0, a1, 1.5)[:-1], frange(a0, a1, 1.5)[1:]):
+        n = PNW[0] - MO
+        A.poly('mural', [(a, 0.0, n), (b, 0.0, n), (b, ftop(b), n), (a, ftop(a), n)],
+               [(-a / 14.0, MV2(0.0)), (-b / 14.0, MV2(0.0)), (-b / 14.0, MV2(ftop(b) / 3.2)), (-a / 14.0, MV2(ftop(a) / 3.2))], (1, 1, 1, 1), (0, 0, -1))
+
+
+outer_mural(A_SW - 0.25, A_MID, lambda a: HM + GUARD)
+outer_mural(A_MID, A_ST, lambda a: hS1(a) + GUARD)
+outer_mural(A_TOP, A_TURN, lambda a: h1(a) + GUARD)
+outer_mural(A_TURN, A_NE + 0.25, lambda a: HM + GUARD)
+A.poly('mural', [(A_NE + 0.25 + MO, 0, PNW[0]), (A_NE + 0.25 + MO, 0, PSE[1]), (A_NE + 0.25 + MO, HM + GUARD, PSE[1]), (A_NE + 0.25 + MO, HM + GUARD, PNW[0])],
+       [(0.1, MV2(0)), (0.1 + (PSE[1] - PNW[0]) / 14.0, MV2(0)), (0.1 + (PSE[1] - PNW[0]) / 14.0, MV2((HM + GUARD) / 3.2)), (0.1, MV2((HM + GUARD) / 3.2))], (1, 1, 1, 1), (1, 0, 0))
+# curbed mulch bed in front of the mural's NE corner (rob6 left foreground), along the road-side face a 84..95.85
+BED_A0, BED_A1, BED_N0 = 84.0, A_NE + 0.25, PNW[0] - 1.4
+A.box('props', BED_A0, BED_A1, 0.0, 0.16, BED_N0, PNW[0] - MO - 0.01, C['curbg'])
+A.box('props', BED_A0 + 0.15, BED_A1 - 0.01, 0.16, 0.17, BED_N0 + 0.15, PNW[0] - MO - 0.02, C['mulch'])
 # black pipe handrails, two lines each side (rug9), on the first leg + stairs
 RAIL_LINES = []
 
@@ -226,7 +252,7 @@ A.box('props', L4[0], L4[1], -6.05, YM, *CS_N, C['conc'])
 steps(FB[0], FB[1], YP, YM, *CS_N, True, C['conc'], base=-6.05)
 NR = NR_SAVE
 GR.append(((L3[0], CS_N[0]), (L3[1], CS_N[0])))
-GR.append(((L3[0], CS_N[0]), (L3[0], WK_N[1])))
+GR.append(((L3[0], CS_N[1]), (L3[0], WK_N[1])))   # QA rail: was from CS_N[0] -> rail + collider across the stair head
 GR.append(((L3[1], WK_N[1]), (WK_A0, WK_N[1])))
 for n in (CS_N[0] + 0.04,):
     for (a0, y0, a1, y1) in ((FA[0], YM, FA[1], HT), (L4[0], YM, L4[1], YM), (FB[0], YP, FB[1], YM)):
@@ -241,6 +267,7 @@ for a in (GL_A0 + 0.4, GL_A1 - 0.4):
     A.box('props', a - 0.2, a + 0.2, HT + 4.05, HT + 4.25, GL_N1 - 1.1, GL_N1 - 0.3, C['dark'])
     A.box('lamp', a - 0.16, a + 0.16, HT + 4.02, HT + 4.05, GL_N1 - 1.05, GL_N1 - 0.35)
 
+A.box('props', FB[0] - 1.5, FB[0], -6.05, YP, *CS_N, C['conc'])   # QA rail: landing at the platform end (pit floor)
 objs = A.flush(mats, 'fb')
 save(OUT)
 
@@ -287,6 +314,13 @@ for (p, q) in GR:
 for n in (GS_N[0] - 0.03, GS_N[1] + 0.03):
     coll['lines'].append([line([(F1[0], n), (F2[1], n)]), 0.0, HT + 1.0])
 coll['lines'].append([line([(FB[0], CS_N[0]), (L3[0], CS_N[0])]), -6.1, HT + 1.0])
+# QA rail pass: the two flights go down INTO the cut, below grade: without a pit the walker stayed at y 0 (floating over the
+# flights). Pit = flights + a 1.5 m landing at the platform end (the platform itself is greenline's, not walkable), with
+# colliders on its open sides so the player cannot leave it below grade.
+PIT_A0 = FB[0] - 1.5
+coll['pits'] = [{'poly': rect(PIT_A0, L3[0], CS_N[0], CS_N[1]), 'prof': [[PIT_A0, YP], [FB[0], YP], [FB[1], YM], [L4[0], YM], [FA[0], YM], [FA[1], HT]]}]
+coll['lines'].append([line([(PIT_A0 + 0.05, CS_N[0]), (PIT_A0 + 0.05, CS_N[1]), (L3[0], CS_N[1])]), -6.1, HT + 1.0])
+coll['lines'].append([line([(PIT_A0, CS_N[0]), (FB[0], CS_N[0])]), -6.1, 0.25])
 # columns / piers at grade
 for a, n in ((GL_A0 + 0.3, GL_N0 + 0.3), (GL_A1 - 0.3, GL_N0 + 0.3), (GL_A0 + 0.3, GL_N1 - 0.3), (GL_A1 - 0.3, GL_N1 - 0.3), (BR_A0 - 0.2, GL_N0 + 0.3), (BR_A1 + 0.2, GL_N0 + 0.3)):
     coll['circles'].append([G((a, n)), 0.3, 0, HT - 0.3])

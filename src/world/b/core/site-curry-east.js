@@ -82,6 +82,7 @@ export async function build(ctx) {
   // ---- trees: greenery plants the site trees; keep its data / fill trees out of the sunken lane (they'd float at 0)
   ctx.siteKeepOut = ctx.siteKeepOut || [];
   ctx.siteKeepOut.push(P.mask);
+  for (const k of PROPS.keepOut || []) ctx.siteKeepOut.push(k);   // Robinson corner bed (cur4): no streetscape lamp / scatter in it
   ctx.siteTrees = ctx.siteTrees || [];
   for (const t of PROPS.trees) ctx.siteTrees.push(t);
 

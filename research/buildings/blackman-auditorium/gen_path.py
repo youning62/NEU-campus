@@ -16,6 +16,11 @@ import pitlib as PL
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 PLAN = os.path.join(REPO, 'src/world/b/core/_site/blackman-path.json')
 rnd = random.Random(20261220)
+# Integration QA "ring" (2026-12-20): the whole corridor is part of the sunken ring round Ell / Curry (owner grade map;
+# research/buildings/site-ell-ring/plan.py). Everything built here sits RING_Y lower: the mural stair now goes DOWN
+# from the Richards-Ell passage (its landing = grade) into the corridor, and the stairwells / furniture keep their
+# heights relative to the corridor floor. Applied to every vertex in MB.build and to the plan's walk / colliders / pits.
+RING_Y = -1.44
 
 # ------------------------------------------------------------------ colours (sRGB hex)
 GRANITE = '#a9a7a2'; GRANITE_D = '#8f8d88'; MULCH = '#2e2520'; BRICK = '#a8705f'; CONC = '#b9b6ae'
@@ -53,7 +58,7 @@ class MB:
     def build(self, name, mat, coll):
         me = bpy.data.meshes.new(name)
         bm = bmesh.new()
-        vs = [bm.verts.new((x, -z, y)) for (x, y, z) in self.v]
+        vs = [bm.verts.new((x, -z, y + RING_Y)) for (x, y, z) in self.v]
         col_l = bm.loops.layers.color.new('Col')
         uv_l = bm.loops.layers.uv.new('UVMap')
         for fi, idx in enumerate(self.f):
@@ -70,6 +75,7 @@ class MB:
         bm.to_mesh(me); bm.free()
         me.materials.append(mat)
         ob = bpy.data.objects.new(name, me)
+        ob['pit'] = 1                       # below grade (ring): never stencil-cut
         coll.objects.link(ob)
         return ob
 
@@ -172,7 +178,7 @@ def bed(mb, outline, y=0.18):
 
 def main():
     coll = bpy.data.collections.get('fix_path') or bpy.data.collections.new('fix_path')
-    if coll.name not in bpy.context.scene.collection.children:
+    if coll.name not in bpy.context.scene.collection.children and not any(coll.name in c.children for c in bpy.data.collections):
         root = bpy.data.objects.get('b-core-blackman-auditorium')
         (root.users_collection[0] if root else bpy.context.scene.collection).children.link(coll)
     for ob in list(coll.objects):
@@ -203,6 +209,7 @@ def main():
     # the stair (bistro tables there), the terrace runs north toward Ell's west entrance / Krentzman.
     S = Frame((68.7, 16.8), (67.1 - 68.7, 13.4 - 16.8))   # mural stair = OSM footway 68.7,16.8 -> 67.1,13.4 (photo 9: right = Ell's west end)
     NR, RISE, RUN, HW = 9, 0.16, 0.33, 2.2
+    TL0_ = 2.5                                         # stairwell 4a west edge (section 4a, TL0)
     TY = NR * RISE; S_TOP = (NR - 1) * RUN; S_END = 4.6; NRUN = 0.30; S_N = S_END + (NR - 1) * NRUN; TW0, TW1 = -3.0, 5.5
     # round 3: the terrace is only the stair's top landing (photo 9 tables); the Richards-Ell passage north of it is at
     # grade (photo 8), so a plain granite flight of 9 risers takes the landing back down to grade by z ~ 10.5
@@ -222,19 +229,13 @@ def main():
         y0, y1 = (NR - 1) * RISE + 0.01, TY - 0.01
         vc.face([S.P(S_TOP - 0.012, t0, y0), S.P(S_TOP - 0.012, t1, y0), S.P(S_TOP - 0.012, t1, y1), S.P(S_TOP - 0.012, t0, y1)][::-1],
                 MURAL[rnd.randrange(len(MURAL))])
-    # terrace slab (brick top, granite-faced retaining walls)
-    S.box(vc, S_TOP, S_END, TW0, TW1, 0, TY, GRANITE_D, {'top': BRICK})
-    # north flight down to grade (plain granite, concrete treads)
-    for j in range(1, NR):
-        S.box(vc, S_END + (j - 1) * NRUN, S_END + j * NRUN, -HW, HW, 0, TY - j * RISE, GRANITE, {'top': CONC})
+    # landing block (its granite south face is the ring's retaining wall here; its top is grade, under the paving)
+    S.box(vc, S_TOP, S_END, TW0, TW1, 0, TY - 0.01, GRANITE_D, {'top': BRICK})
+    # (ring QA: the north flight back down to grade is gone - the landing IS grade now)
     plan['walk'].append({'kind': 'stair', 'poly': [S.xz(0, -HW), S.xz(S_TOP, -HW), S.xz(S_TOP, HW), S.xz(0, HW)],
                          'o': S.xz(0, 0), 'a': [S.a[0], S.a[1]], 'rise': RISE, 'run': RUN, 'top': TY})
-    plan['walk'].append({'kind': 'flat', 'poly': [S.xz(S_TOP - 0.02, TW0), S.xz(S_END, TW0), S.xz(S_END, TW1), S.xz(S_TOP - 0.02, TW1)], 'y': TY})
-    plan['walk'].append({'kind': 'stair', 'poly': [S.xz(S_N, -HW), S.xz(S_END, -HW), S.xz(S_END, HW), S.xz(S_N, HW)],
-                         'o': S.xz(S_N, 0), 'a': [-S.a[0], -S.a[1]], 'rise': RISE, 'run': NRUN, 'top': TY})
-    # retaining-wall colliders (walls of the raised slab, the player steps up only via stair / ramp)
-    plan['coll'].append({'pts': [S.xz(S_TOP, -HW), S.xz(S_TOP, TW0), S.xz(S_END, TW0), S.xz(S_END, -HW), S.xz(S_N, -HW)], 'y0': 0, 'y1': TY + 1.0})
-    plan['coll'].append({'pts': [S.xz(S_TOP, HW), S.xz(S_TOP, TW1), S.xz(S_END, TW1), S.xz(S_END, HW), S.xz(S_N, HW)], 'y0': -1.3, 'y1': TY + 1.0})
+    # ring edge between the stair and stairwell 4a (the edge west of the stair is site-ell-ring's)
+    plan['coll'].append({'pts': [S.xz(S_TOP, HW), S.xz(S_TOP, TL0_)], 'y0': -0.2, 'y1': TY + 0.25})
     plan['ko'].append([S.xz(-0.5, TW0 - 0.3), S.xz(S_END + 0.3, TW0 - 0.3), S.xz(S_END + 0.3, -HW - 0.3), S.xz(S_N + 0.3, -HW - 0.3),
                        S.xz(S_N + 0.3, HW + 0.3), S.xz(S_END + 0.3, HW + 0.3), S.xz(S_END + 0.3, TW1 + 0.3), S.xz(-0.5, TW1 + 0.3)])
 
@@ -260,10 +261,10 @@ def main():
     for s, g in ((-0.2, 0.0), (S_TOP * 0.5, step_g(S_TOP * 0.5)), (S_TOP, TY)):
         beam(st, S.P(s, 0, g), S.P(s, 0, g + 0.95 + (RISE if s > 0 else 0)), 0.05, BLACK)
     # terrace edge railings: west edge, south edge east of the stair
-    rail_line(S, [(S_TOP + 0.08, TW0 + 0.08, TY), (S_END - 0.08, TW0 + 0.08, TY), (S_END - 0.08, -HW - 0.1, TY)])
-    rail_line(S, [(S_TOP + 0.08, HW + 0.1, TY), (S_TOP + 0.08, TW1 - 0.08, TY), (S_END - 0.08, TW1 - 0.08, TY), (S_END - 0.08, HW + 0.1, TY)])
-    for t in (-HW + 0.08, HW - 0.08):   # north flight side rails
-        rail_line(S, [(S_END - 0.08, t, TY), (S_END + 0.05, t, TY), (S_N - NRUN, t, RISE), (S_N + 0.3, t, 0.0)])
+    # ring edge east of the stair (over stairwell 4a up to Ell's wall); the landing's west / north / east rails and the
+    # north flight are gone (grade now)
+    rail_line(S, [(S_TOP + 0.08, HW + 0.1, TY), (S_TOP + 0.08, 5.0, TY)])
+    plan['coll'].append({'pts': [S.xz(S_TOP + 0.08, HW + 0.1), S.xz(S_TOP + 0.08, 5.0)], 'y0': TY, 'y1': TY + 1.05})
     # bistro tables + chairs on the terrace (east part)
     for (s, t) in ((3.6, 3.15), (3.6, 4.85)):
         x, y, z = S.P(s, t, TY)
@@ -524,10 +525,24 @@ def main():
     # ---------------------------------------------------------------- write meshes + plan
     vc.build('fix_path_site_vc', M_VC, coll)
     st.build('fix_path_steel', M_ST, coll)
+    ring_shift(plan)
     with open(PLAN, 'w') as f:
         json.dump(plan, f, separators=(',', ':'))
     bpy.ops.wm.save_mainfile()
     print('fix_path: wrote', PLAN, 'faces vc', len(vc.f), 'steel', len(st.f))
+
+
+def ring_shift(plan):
+    """move the plan RING_Y down (ring QA): walk entries get y0 (JS adds it and registers them as pits when below
+    grade), colliders move, pit walk entries get base"""
+    for w in plan.get('walk', []):
+        w['y0'] = RING_Y
+        w.pop('base', None)
+    for c in plan.get('coll', []):
+        c['y0'] = round(c['y0'] + RING_Y, 3); c['y1'] = round(c['y1'] + RING_Y, 3)
+    for p in plan.get('pits', []):
+        for w in p['walk']:
+            w['base'] = RING_Y
 
 
 # Blackman west face corners, as in blackman-auditorium.js (NW snapped onto Ell's south face line)

@@ -81,13 +81,15 @@ def lawn_s(x): return 50.0 + (28.0 - 50.0) * (x - 176.0) / (217.0 - 176.0)
 SP_E = [(164.0, 55.0), (183.0, 91.0)]          # Sculpture Park lawn east edge (OSM)
 def sp_x(z): return 164.0 + (183.0 - 164.0) * (z - 55.0) / (91.0 - 55.0)
 XQ = 182.5
-MASK = [R(add(A, N1, RW)), R(add(A, N1, -RW)), R((ell_x(add(A, N1, -RW)[1]), add(A, N1, -RW)[1])), R(ELL_SE),
+# QA pass: the mask now follows Blackman's east face (ELL_SE -> BLK_NE -> BLK_SE) instead of the diagonal ELL_SE -> BLK_SE,
+# which left a wedge at grade (up to 2.9 m wide) along Blackman north of the dock, so the dock stair led nowhere.
+MASK = [R(add(A, N1, RW)), R(add(A, N1, -RW)), R((ell_x(add(A, N1, -RW)[1]), add(A, N1, -RW)[1])), R(ELL_SE), R(BLK_NE),
         R(BLK_SE), R(CUR_N1), R(CUR_NE), R(ANX_NW), R(ANX_NE), R(ANX_SE), R((sp_x(55.4), 55.4)), R((sp_x(62.5), 62.5)),
         R((176.8, 57.5)), R((181.0, lawn_s(181.0))), R((176.0, 50.0)), R((174.0, 50.0)), R((168.0, 38.0)), R((168.0, 37.0)),
         R((XQ, lawn_n(XQ))), R((XQ, mug_s(XQ))), R(MUG_W3), R(MUG_W2), R(MUG_W1), WELL[3], WELL[4], WELL[5], WELL[0]]
 # which MASK edges are building faces (plinth walls in the building's brick) -> colour key
-FACES = {2: 'ell', 3: 'blackman', 4: 'curry', 5: 'curry', 6: 'curry', 7: 'curry', 8: 'curry', 19: 'mugar', 20: 'mugar',
-         21: 'mugar', 22: 'mugar', 23: 'mugar'}
+FACES = {2: 'ell', 3: 'ell', 4: 'blackman', 5: 'curry', 6: 'curry', 7: 'curry', 8: 'curry', 9: 'curry', 20: 'mugar', 21: 'mugar',
+         22: 'mugar', 23: 'mugar', 24: 'mugar'}
 
 # ------------------------------------------------------------------ field
 def seg_d(p, a, b):
@@ -152,6 +154,13 @@ NST = _n
 STAIRS.append({'poly': [R(anx(POD_S1, 0)), R(anx(POD_S1 + NST * ST_RUN, 0)), R(anx(POD_S1 + NST * ST_RUN, POD_T)), R(anx(POD_S1, POD_T))],
                'o': R(anx(POD_S1, 0)), 'a': [round(AU[0], 5), round(AU[1], 5)], 'run': ST_RUN, 'n': NST, 'y0': 0.0,
                'rise': round(-_yf / NST, 4)})
+# QA pass: stoop at Blackman's north east-face door (blackman-auditorium.js door at v 44.5 -> s ~ 2.1-3.8 here), at grade
+# y 0, with a 7-riser stair down south along the face into the yard (mirrors the dock stair)
+ST_S0, ST_S1, ST_T = 1.6, 4.2, 1.8
+STOOP = [R(blk(ST_S0, 0)), R(blk(ST_S1, 0)), R(blk(ST_S1, ST_T)), R(blk(ST_S0, ST_T))]
+PODIUMS.append({'poly': STOOP, 'y': 0.0})
+STAIRS.append({'poly': [R(blk(ST_S1, 0)), R(blk(ST_S1 + 7 * 0.3, 0)), R(blk(ST_S1 + 7 * 0.3, ST_T)), R(blk(ST_S1, ST_T))],
+               'o': R(blk(ST_S1, 0)), 'a': [round(BU[0], 5), round(BU[1], 5)], 'run': 0.3, 'n': 7, 'y0': 0.0, 'rise': round(D / 7, 4)})
 # drive (asphalt) through the pit: shifted ~2 m east of the OSM centre so the canopy podium + stair fit (photo cur4)
 DRIVE = [(160.5, 36.6), (166.9, 44.6), (172.3, 56.2), (174.8, 63.5)]
 DRIVE_W = 4.8

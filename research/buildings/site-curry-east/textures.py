@@ -78,3 +78,47 @@ for i, k in enumerate(PAL_KEYS):
     c = PAL[k]; x, y = (i % 16) * 16, (i // 16) * 16
     d.rectangle([x, y, x + 15, y + 15], fill=tuple(int(c[j:j + 2], 16) for j in (1, 3, 5)))
 im.save(os.path.join(OUT, 'palette.png')); print('palette', len(PAL_KEYS))
+
+# ------------------------------------------------------------------ leaf atlas (QA pass): 4 x 4 tiles of 256 px, each tile
+# wraps seamlessly (leaves drawn with +-S offsets). Tiles: 0 privet, 1 privet light, 2 rhodo dark, 3 rhodo mid, 4 juniper,
+# 5 yew/box, 6 hosta, 7 ornamental grass, 8 maple green, 9 maple red, 10 ivy, 11 flowers, 12 sedum
+import math
+def leaves():
+    RL = random.Random(77); T = 256; A = Image.new('RGB', (4 * T, 4 * T), (40, 60, 30))
+    spec = [  # base, leaf colours, leaf length px, width ratio, count, kind
+        ((49, 75, 36), [(98, 153, 67), (83, 135, 57), (119, 176, 78), (72, 119, 52)], 9, 0.5, 2600, 'leaf'),
+        ((62, 86, 38), [(129, 175, 79), (115, 160, 69), (148, 192, 88), (100, 141, 60)], 9, 0.5, 2600, 'leaf'),
+        ((22, 38, 24), [(44, 84, 50), (38, 72, 44), (58, 100, 62), (30, 60, 38)], 20, 0.42, 700, 'leaf'),
+        ((30, 48, 28), [(62, 104, 58), (54, 92, 50), (76, 120, 68), (46, 80, 44)], 18, 0.42, 800, 'leaf'),
+        ((26, 44, 38), [(56, 92, 76), (48, 82, 68), (70, 106, 88), (40, 70, 58)], 8, 0.22, 3400, 'needle'),
+        ((28, 49, 36), [(57, 101, 67), (49, 88, 59), (72, 119, 80), (41, 75, 52)], 7, 0.55, 3000, 'leaf'),
+        ((58, 84, 36), [(132, 170, 84), (118, 156, 72), (150, 184, 98), (100, 138, 60)], 30, 0.6, 260, 'leaf'),
+        ((86, 92, 50), [(160, 160, 104), (140, 146, 88), (176, 172, 118), (118, 128, 70)], 26, 0.12, 1500, 'needle'),
+        ((36, 58, 26), [(78, 124, 52), (68, 110, 44), (96, 144, 62), (58, 96, 38)], 14, 0.9, 900, 'leaf'),
+        ((52, 18, 18), [(132, 40, 36), (112, 32, 30), (150, 56, 46), (96, 28, 28)], 14, 0.9, 900, 'leaf'),
+        ((22, 40, 20), [(52, 92, 42), (44, 80, 36), (66, 106, 52), (36, 66, 30)], 16, 0.8, 900, 'leaf'),
+        ((40, 66, 30), [(80, 124, 54), (70, 110, 48), (138, 96, 176), (226, 220, 236), (206, 84, 118), (92, 136, 60)], 10, 0.7, 1600, 'leaf'),
+        ((88, 98, 44), [(128, 144, 70), (150, 136, 78), (118, 134, 60), (160, 150, 90)], 7, 0.8, 2600, 'leaf'),
+    ]
+    for k, (base, cols, L, wr, n, kind) in enumerate(spec):
+        tile = Image.new('RGB', (T, T), base); d = ImageDraw.Draw(tile)
+        for _ in range(n):
+            x, y = RL.uniform(0, T), RL.uniform(0, T); a = RL.uniform(0, math.pi)
+            l = L * RL.uniform(0.7, 1.3); w = max(1.2, l * wr)
+            c = RL.choice(cols); v = RL.randint(-10, 10); c = tuple(max(0, min(255, q + v)) for q in c)
+            ca, sa = math.cos(a), math.sin(a)
+            pts = [(-l / 2, 0), (0, w / 2), (l / 2, 0), (0, -w / 2)]
+            for ox in (-T, 0, T):
+                for oy in (-T, 0, T):
+                    q = [(x + ox + px * ca - py * sa, y + oy + px * sa + py * ca) for (px, py) in pts]
+                    if all(qq[0] < 0 or qq[0] > T for qq in q) and False: continue
+                    if kind == 'needle': d.line([q[0], q[2]], fill=c, width=max(1, int(w)))
+                    else: d.polygon(q, fill=c)
+        # dark gaps between leaf clumps + top-light speckle
+        for _ in range(26):
+            x, y, r = RL.uniform(0, T), RL.uniform(0, T), RL.uniform(2, 5)
+            for ox in (-T, 0, T):
+                for oy in (-T, 0, T): d.ellipse([x + ox - r, y + oy - r * 0.6, x + ox + r, y + oy + r * 0.6], fill=tuple(int(q * 0.9) for q in base))
+        A.paste(tile.filter(ImageFilter.GaussianBlur(0.5)), ((k % 4) * T, (k // 4) * T))
+    A.save(os.path.join(OUT, 'leaf.jpg'), quality=86); print('leaf atlas', len(spec))
+leaves()

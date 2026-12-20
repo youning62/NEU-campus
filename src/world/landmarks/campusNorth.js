@@ -47,8 +47,11 @@ export async function build(ctx) {
       spec.h = per.h || s.h || b.h;
       try { const info = building(env, per.poly || b.p, spec); if (id === s.ids[0]) s._info = info; } catch (e) { console.warn('[campusNorth] building failed', id, e); }
     }
+    // ids taken over by per-building modules (src/world/b/**, via their `replaces`) are filtered out of
+    // ctx.data before this module runs; label only specs whose primary building is still ours.
     if (s.label) {
       const b = byId.get(s.ids[0]);
+      if (!b) continue;
       const c = centroid(b.p);
       const t = s.label.view || autoView(s._info);
       relabel(ctx, s.label.name || b.name, {

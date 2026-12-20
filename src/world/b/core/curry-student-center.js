@@ -122,7 +122,9 @@ export async function build(ctx) {
   {
     // owner photo 2 (2026-12): the doors open onto a SUNKEN forecourt, 0.85 m below the corridor (fan stair down to it,
     // modelled as pit_curry_* in site-core-paths.blend), so the whole entrance group sits PIT lower
-    const PIT = 0.85, g = G - PIT;
+    // ring QA (2026-12-20): the corridor itself is now the sunken ring round Ell / Curry (site-ell-ring, 1.44 m), and the
+    // forecourt keeps its 0.85 m below it
+    const PIT = 0.85 + 1.44, g = G - PIT;
     const F = E1.F[iE1], s = E1.sOf(iE1, ...W(2.3, 52.0)), dw = 3.4, dh = 3.2;
     E1.opening(iE1, s - dw / 2, s + dw / 2, Math.max(0, g), g + dh, { depth: 0.35, reveal: conc });
     for (const [a, b] of [[s - dw / 2, s], [s, s + dw / 2]]) K.glass(F, a, b, g, g + 2.35, -0.35, 'door2', true);

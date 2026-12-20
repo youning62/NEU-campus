@@ -79,6 +79,17 @@ def arc(cu, cv, r, a0, a1, n=6):
 
 # ------------------------------------------------------------------ cross-section
 U0 = 4.0           # ruggles boundary (t = x - z ~ 131)
+# QA rail pass: the footbridge ramp (columbus-garage-footbridge) occupies the wall line up to its NE end face at
+# x - z = 135.55 (a = 95.85): the ivy wall / wall-foot strip start there (they used to run 3 m into the ramp from U0),
+# and greenline/corridor.js's NW picket now stops at the same t.
+def _u_at_t(t):
+    lo, hi = 0.0, 20.0
+    for _ in range(50):
+        m = (lo + hi) / 2
+        x, z = P(m, 0.0)
+        lo, hi = (m, hi) if x - z < t else (lo, m)
+    return round((lo + hi) / 2, 3)
+U_W0 = _u_at_t(135.6)
 U_IVY1 = 116.0     # ivy-covered fluted wall ends (rob3: concrete pier, then concrete parapet + chain-link)
 U_END = 207.0      # service road meets the Gainsborough St end (ground draws Gainsborough St beyond)
 WALL_T = 0.55      # fluted wall thickness (covers corridor parapet 0..0.45 + picket at 0.22)
@@ -141,7 +152,7 @@ slab('asphalt', LOT, ASPH_Y)
 
 # ---- wall-foot ground-cover strip (ivy runners) along the ivy wall, mulch + lilies in the garage stretch
 LAWN_Y, MULCH_Y = 0.14, 0.12
-slab('groundcover', band(U0, U_IVY1, WALL_T - 0.05, STRIP1), MULCH_Y, curb='granite')
+slab('groundcover', band(U_W0, U_IVY1, WALL_T - 0.05, STRIP1), MULCH_Y, curb='granite')
 slab('mulch', band(U_IVY1, U_END - 1.0, 0.4, GBED1), MULCH_Y, curb='granite')
 
 # ---- Robinson lawn (big tree, beige cabinet + bollards, lamps): between the NW curb and Robinson's SE face
@@ -224,7 +235,7 @@ for k in range(1, 12):
 
 # ---- walls
 # ivy-covered fluted wall along the rail side (rob1, rob2, rob6, rob7)
-PLAN['walls'].append({'kind': 'ivy', 'pts': [P(u, 0.0) for u in [U0 + k * (U_IVY1 - U0) / 40 for k in range(41)]],
+PLAN['walls'].append({'kind': 'ivy', 'pts': [P(u, 0.0) for u in [U_W0 + k * (U_IVY1 - U_W0) / 40 for k in range(41)]],
                       't': WALL_T, 'h': IVY_H})
 # concrete pier where the ivy wall ends (rob3 180)
 PLAN['props'].append({'kind': 'box', 'mat': 'concrete', 'c': P(U_IVY1 + 0.5, 0.25), 'w': 1.0, 'd': 0.9, 'h': 3.2, 'rot': 'u'})
@@ -282,8 +293,10 @@ STAIR = {'a': P(216.5, 9.0), 'b': P(214.0, 0.6), 'w': 2.6, 'y0': 0.15, 'y1': BR_
 BRIDGE = {'a': P(214.0, 0.6), 'b': (380.0, -50.0), 'w': 3.2, 'y': BR_Y}
 PLAN['stair'] = STAIR; PLAN['bridge'] = BRIDGE
 PLAN['props'].append({'kind': 'scaffold', 'a': P(219.0, 10.0), 'b': P(212.0, -1.0), 'w': 6.0, 'h': 4.4})
-for k in range(4):
-    prop('jersey', 206.6 + k * 3.2, 9.6 - k * 0.0, rot='u')
+# QA rail pass: the 4th barrier used to stand square across the stair foot (u 215.2..217.8) and, with the stair's side
+# colliders, made the stair + footbridge unreachable; it is shifted 4.9 m NE so a 1.2 m gap is left at the stair's SW side
+for u_j in (206.6, 209.8, 213.0, 217.9):
+    prop('jersey', u_j, 9.6, rot='u')
 # ---- trees (greenery ctx.siteTrees): big lawn trees + islands, photo positions (rob1, rob2, rob6, rob7)
 def tree(u, v, a, h, d):
     x, z = P(u, v)
@@ -347,6 +360,25 @@ for k in range(1, 11):   # garage nose-in stalls (between the 11 painted lines)
     ua = gb_a[0] + (gb_b[0] - gb_a[0]) * (t0 + t1) / 2; va = gb_a[1] + (gb_b[1] - gb_a[1]) * (t0 + t1) / 2
     if 145 <= ua <= 153: continue
     park(ua + 0.1, va - 4.2, +1, 0.75)
+
+# ---- QA rail pass: wall-side shuttle bus (static GLB prop, rob3/rob4: white cutaway shuttle facing NE) and the black
+# pickup parked in front of it (rob3: nose to the SW) on the garage stretch, against the wall-side mulch bed
+SHUTTLE = {'c': P(150.0, GBED1 + 1.45), 'head': P(151.0, GBED1 + 1.45), 'L': 7.6, 'W': 2.35, 'H': 3.0}
+PLAN['props'].append({'kind': 'shuttle', **SHUTTLE})
+px_, pz_ = P(134.0, GBED1 + 1.3); hx_, hz_ = P(133.0, GBED1 + 1.3)
+PLAN['parked'].append({'x': round(px_, 2), 'z': round(pz_, 2), 'hx': round(hx_ - px_, 4), 'hz': round(hz_ - pz_, 4), 'type': 'pickup', 'color': 0x141516})
+# ---- QA rail pass: planting beds get merged low-poly shrub / grass masses (build_blend.py -> foliage.py)
+#  rob4: grasses + shrubs along the garage base beds, young shrubs in the wall-side bed; rob3: tall grasses on ISL1
+PLAN['beds'] = [
+    {'poly': uvpoly(bed_along(UV(316.4, -44.9), UV(342.5, -65.2))), 'density': 0.9, 'rmin': 0.35, 'rmax': 0.7, 'grass': 0.55, 'light': 0.35},
+    {'poly': uvpoly(bed_along(UV(279.7, -33.8), (146.0, 33.0))), 'density': 0.8, 'rmin': 0.35, 'rmax': 0.75, 'grass': 0.45, 'light': 0.3},
+    {'poly': uvpoly(bed_along((152.0, 29.0), UV(316.4, -44.9))), 'density': 0.85, 'rmin': 0.35, 'rmax': 0.75, 'grass': 0.5, 'light': 0.3},
+    {'poly': band(U_IVY1 + 1.0, U_END - 2.0, 0.55, GBED1 - 0.1), 'density': 0.45, 'rmin': 0.3, 'rmax': 0.6, 'grass': 0.35, 'light': 0.25},
+    {'poly': ISL1, 'density': 0.8, 'rmin': 0.35, 'rmax': 0.6, 'grass': 0.75, 'light': 0.2},
+    {'poly': uvpoly(isl), 'density': 0.35, 'rmin': 0.3, 'rmax': 0.55, 'grass': 0.4, 'light': 0.3},
+    {'poly': KB, 'density': 0.25, 'rmin': 0.35, 'rmax': 0.6, 'grass': 0.2, 'light': 0.2},
+    {'poly': TI, 'density': 0.3, 'rmin': 0.3, 'rmax': 0.5, 'grass': 0.3, 'light': 0.2},
+]
 
 # keep greenery's own data trees off the carriageway / stalls / lot
 PLAN['keepOut'].append(band(U0, U_END, 0.3, lambda u: road_nw(u) - 0.2))

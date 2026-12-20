@@ -169,6 +169,7 @@ def main():
     vc.build('fix_path_curry_vc', M_VC, coll)
     if st.f:
         st.build('fix_path_curry_steel', M_ST, coll)
+    G.ring_shift(plan)          # ring QA: the forecourt keeps its 0.85 m below the (now sunken) corridor
     with open(PLAN, 'w') as f:
         json.dump(plan, f, separators=(',', ':'))
     bpy.ops.wm.save_mainfile()

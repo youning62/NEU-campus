@@ -272,9 +272,66 @@ F = P.field
 H = P.height
 def HS(x, z): return P.height(x, z) if P.inside((x, z), P.MASK) else 0.0      # ground: pit floor inside the mask, 0 outside
 def hedgecol(x, z, y, r, h, mat='hedge'):
-    """clipped hedge-tree / juniper column: two overlapping ellipsoids (photo cur1 / cur2)"""
-    sphere(pl(mat), (x, y + h * 0.42, z), r, nu=9, nv=6, sy=h * 0.42 / r)
-    sphere(pl(mat + '2' if mat == 'hedge' else mat), (x + 0.15, y + h * 0.6, z - 0.1), r * 0.82, nu=8, nv=5, sy=h * 0.4 / (r * 0.82))
+    """clipped hedge-tree / juniper column (photo cur1 / cur2): leafy stacked blobs, species + size jitter"""
+    k = int((x * 7.3 + z * 3.1) * 10) % 3
+    tile = {'hedge': ['privet', 'privet2', 'privet'][k], 'rhodo': ['juniper', 'yew', 'juniper'][k]}.get(mat, 'privet')
+    column(tile, x, y, z, r * (0.9 + 0.08 * k), h * (0.92 + 0.06 * k))
+# ------------------------------------------------------------------ leafy shrubs (QA pass): one textured material (tex/leaf.jpg,
+# 4 x 4 atlas of seamless leaf tiles), irregular lumpy blobs welded + smooth-shaded in Blender, several sizes / species
+TILE = {'privet': 0, 'privet2': 1, 'rhodo': 2, 'rhodo2': 3, 'juniper': 4, 'yew': 5, 'hosta': 6, 'grass': 7, 'maple': 8,
+        'maplered': 9, 'ivy': 10, 'flowers': 11, 'sedum': 12}
+LEAFM = 'ce_leaf'
+RS = random.Random(424242)
+def _tuv(tile, u, v):
+    c, r = tile % 4, tile // 4
+    return ((c + 0.03 + 0.94 * u) / 4.0, 1 - (r + 0.03 + 0.94 * v) / 4.0)
+def blob(tile, x, y, z, rx, rz, h, rough=0.22, nu=10, nv=6, ph1=2.3, ang=0.0):
+    """irregular leafy dome: ellipsoid (rx, rz, ~h) with low-frequency lobes + jitter, bottom ring tucked in at the ground"""
+    t = TILE[tile] if isinstance(tile, str) else tile
+    rr = random.Random(RS.random())
+    lobes = [(rr.randint(2, 4), rr.uniform(0, 6.283), rr.uniform(0.35, 1.0)) for _ in range(3)]
+    sa = sum(a for _, _, a in lobes); jit = {}
+    def f(i, j):
+        if j == 0: return 1.0
+        i %= nu
+        if (i, j) not in jit: jit[(i, j)] = rr.uniform(-0.07, 0.07)
+        th = 2 * math.pi * i / nu
+        return 1 + rough * sum(a * math.sin(k * th + p + j * 0.8) for (k, p, a) in lobes) / sa + jit[(i, j)]
+    ry = h * 0.58; cy = y + h * 0.42; ca, sn = math.cos(ang), math.sin(ang)
+    def P(i, j):
+        th = 2 * math.pi * i / nu; ph = ph1 * j / nv; r = f(i, j)
+        lx, lz = rx * r * math.sin(ph) * math.cos(th), rz * r * math.sin(ph) * math.sin(th)
+        yy = cy + ry * math.cos(ph) * (1 + (r - 1) * 0.6)
+        return (x + lx * ca - lz * sn, max(y - 0.03, yy), z + lx * sn + lz * ca)
+    ku = max(1, min(5, round(2 * math.pi * max(rx, rz) / 1.6)))
+    while nu % ku: ku -= 1
+    kv = max(1, min(3, round(h / 0.9)))
+    while nv % kv: kv -= 1
+    m = mb(LEAFM); C = (x, cy, z)
+    for i in range(nu):
+        ua, ub = i * ku / nu, (i + 1) * ku / nu; b0 = math.floor(ua + 1e-9); ua -= b0; ub = min(1.0, ub - b0)
+        for j in range(nv):
+            va, vb = j * kv / nv, (j + 1) * kv / nv; c0 = math.floor(va + 1e-9); va -= c0; vb = min(1.0, vb - c0)
+            p00, p10, p11, p01 = P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)
+            ctr = tuple((p00[k] + p11[k]) / 2 - C[k] for k in range(3))
+            if j == 0: m.add([p00, p11, p01], [_tuv(t, (ua + ub) / 2, va), _tuv(t, ub, vb), _tuv(t, ua, vb)], ctr)
+            else: m.add([p00, p10, p11, p01], [_tuv(t, ua, va), _tuv(t, ub, va), _tuv(t, ub, vb), _tuv(t, ua, vb)], ctr)
+def shrub(tile, x, y, z, r, h, n=None, tile2=None, spread=0.55):
+    """clipped shrub mass: a main blob plus 1-3 smaller satellites (irregular silhouette, mixed sizes)"""
+    rr = random.Random(RS.random())
+    n = rr.randint(1, 3) if n is None else n
+    a0 = rr.uniform(0, 6.283)
+    blob(tile, x, y, z, r * rr.uniform(0.9, 1.1), r * rr.uniform(0.8, 1.0), h, ang=rr.uniform(0, 3.14))
+    for k in range(n):
+        a = a0 + k * 2.1 + rr.uniform(-0.4, 0.4); d = r * spread * rr.uniform(0.8, 1.15); s = rr.uniform(0.5, 0.78)
+        blob(tile2 if (tile2 and k % 2 == 0) else tile, x + math.cos(a) * d, y, z + math.sin(a) * d, r * s, r * s * rr.uniform(0.8, 1.0),
+             h * rr.uniform(0.6, 0.85), nu=8, nv=4, ang=a)
+def column(tile, x, y, z, r, h):
+    """clipped hedge-tree / juniper column: three stacked lumpy blobs (photo cur1 / cur2)"""
+    rr = random.Random(RS.random())
+    blob(tile, x, y, z, r, r * 0.92, h * 0.5, rough=0.16)
+    blob(tile, x + rr.uniform(-0.15, 0.15), y + h * 0.3, z + rr.uniform(-0.15, 0.15), r * 0.9, r * 0.84, h * 0.45, rough=0.2, nu=9)
+    blob(tile, x + rr.uniform(-0.2, 0.2), y + h * 0.6, z + rr.uniform(-0.2, 0.2), r * 0.68, r * 0.64, h * 0.4, rough=0.22, nu=8, nv=4)
 def galvrail(a, b, ya, yb, h=1.07, n=3, posts=2.0):
     for k in range(n):
         yy = 0.15 + (h - 0.15) * k / (n - 1)
@@ -286,7 +343,7 @@ def galvrail(a, b, ya, yb, h=1.07, n=3, posts=2.0):
 
 # ================================================================== 1. pit floor (brick) + asphalt overlays
 MASK = [tuple(p) for p in P.MASK]; WELL = [tuple(p) for p in P.WELL]
-FLOOR = MASK[:23] + [WELL[3], WELL[2], WELL[1], WELL[0]]
+FLOOR = MASK[:24] + [WELL[3], WELL[2], WELL[1], WELL[0]]   # QA: +1 vertex (BLK_NE)
 surf('ce_brick', FLOOR, F, 0.0, sc=2.4)
 
 def ribbon(pts, w):
@@ -303,12 +360,13 @@ DRV = [tuple(p) for p in P.DRIVE[:-1]] + [(173.6, 61.0)]
 surf('ce_asph', ribbon(DRV, P.DRIVE_W), F, 0.015, sc=4.0)
 surf('ce_asph', ribbon([(163.6, 36.1), (182.3, 26.0)], 5.0), F, 0.015, sc=4.0)
 surf('ce_asph', ribbon([(172.4, 55.8), (178.6, 52.5)], 5.0), F, 0.015, sc=4.0)
+surf('ce_asph', [(171.0, 52.2), (174.5, 51.0), (176.0, 55.5), (172.5, 57.0)], F, 0.015, sc=4.0)   # QA: junction patch (brick gap between the ribbons)
 
 # ================================================================== 2. retaining walls + building plinths along the pit edge
-WALLCOL = {2: 'ell', 3: 'blackman', 4: 'curry', 5: 'curry', 6: 'curry', 7: 'curry', 8: 'curry', 9: 'curry',
-           19: 'mugar', 20: 'mugar', 21: 'mugar', 22: 'mugar'}
+WALLCOL = {2: 'ell', 3: 'ell', 4: 'blackman', 5: 'curry', 6: 'curry', 7: 'curry', 8: 'curry', 9: 'curry', 10: 'curry',
+           20: 'mugar', 21: 'mugar', 22: 'mugar', 23: 'mugar'}
 for i in range(len(FLOOR)):
-    if i in (0,) or i >= 23: continue
+    if i in (0,) or i >= 24: continue
     a, b = FLOOR[i], FLOOR[(i + 1) % len(FLOOR)]
     o = outn(FLOOR, i); inw = (-o[0], -o[1])
     if i in WALLCOL:
@@ -322,7 +380,7 @@ for i in range(len(FLOOR)):
             ao, bo = (a[0] + o[0] * 0.3, a[1] + o[1] * 0.3), (b[0] + o[0] * 0.3, b[1] + o[1] * 0.3)
             prism(pl('granite'), [a, b, bo, ao], -0.1, 0.10)
 # lawn-side retaining walls taller than 0.45 m get a black picket on top (tent terrace side, photo cur4)
-for i in (14, 15, 16):
+for i in (15, 16, 17):
     a, b = FLOOR[i], FLOOR[i + 1]
     if -F(*a) > 0.45 or -F(*b) > 0.45:
         o = outn(FLOOR, i); picket((a[0] + o[0] * 0.15, a[1] + o[1] * 0.15), (b[0] + o[0] * 0.15, b[1] + o[1] * 0.15), 0.10, 0.10, h=1.0)
@@ -339,7 +397,7 @@ vwall('ce_conc', r1s[0], r1s[1], F, lambda x, z: r1y(x, z) + 0.08, (-P.N1[0], -P
 vwall('ce_conc', WELL[0], R1[1], P.WELL_Y, lambda x, z: r1y(x, z) + 0.08, P.N1)
 vwall('ce_conc', LAND[0], LAND[1], P.WELL_Y, P.Y_B + 0.08, P.N1)
 vwall('ce_conc', LAND[3], LAND[0], F, P.Y_B + 0.08, (-P.U1[0], -P.U1[1]))
-vwall('ce_conc', LAND[2], LAND[3], F, P.Y_B + 0.08, (-P.N1[0], -P.N1[1]))
+vwall('ce_conc', P.lerp(LAND[2], LAND[3], 0.72), LAND[3], F, P.Y_B + 0.08, (-P.N1[0], -P.N1[1]))   # QA: was a 0.13 m curb across R2's top
 # R2 west side wall (to the yard) + R2 east bed (mulch, hedge-tree bed up to Mugar, photo cur2 left)
 r2w = (R2W[0], R2W[3])
 vwall('ce_conc', r2w[0], r2w[1], F, lambda x, z: r2y(x, z) + 0.08, P.W2)
@@ -394,7 +452,7 @@ surf(pl('sedum'), WELL, lambda x, z: WY, 0.0, maxe=1.2)
 for k in range(28):
     c = P.lerp(WELL[5], WELL[2], R.uniform(0.1, 0.9)); c = P.add(c, P.unit(WELL[5], WELL[4]), R.uniform(-2.5, 3.5))
     if P.inside(c, WELL) and not P.inside(c, P.WSTAIR['poly']):
-        lump(pl(['sedum2', 'grass', 'hosta'][k % 3]), c[0], WY, c[1], R.uniform(0.35, 0.7), R.uniform(0.12, 0.35))
+        r_ = R.uniform(0.35, 0.75); blob(['sedum', 'grass', 'hosta'][k % 3], c[0], WY, c[1], r_, r_ * R.uniform(0.7, 1.0), R.uniform(0.15, 0.4), nu=8, nv=3)
 for (i, top) in ((3, 0.03), (4, 0.10), (5, 0.10)):
     a, b = WELL[i], WELL[(i + 1) % len(WELL)]; o = outn(WELL, i); inw = (-o[0], -o[1])
     vwall(pl('mugar') if i == 3 else 'ce_conc', a, b, WY - 0.05, top, inw)
@@ -433,6 +491,16 @@ for k in range(1, n + 1):
     prism('ce_conc', q, -P.D - 0.05, -P.D * k / n + 0.0, top=True)
 rail5(P.blk(P.DOCK_S0 - n * ds['run'], P.DOCK_W - 0.1), P.blk(P.DOCK_S0, P.DOCK_W - 0.1), -P.D, -P.D / n, h=0.95, n=2)
 rail5(P.blk(P.DOCK_S0, P.DOCK_W - 0.1), P.blk(P.DOCK_S0 + 5.0, P.DOCK_W - 0.1), 0.0, 0.0, h=0.95, n=2)
+# QA: stoop + stair at Blackman's north east door (the yard now reaches the face north of the dock)
+STP = [tuple(p) for p in P.STOOP]
+prism('ce_conc', STP, -P.D - 0.05, 0.0, top=True)
+sst = P.STAIRS[-1]
+for k in range(1, sst['n'] + 1):
+    q = [P.blk(P.ST_S1 + (k - 1) * 0.3, 0), P.blk(P.ST_S1 + k * 0.3, 0), P.blk(P.ST_S1 + k * 0.3, P.ST_T), P.blk(P.ST_S1 + (k - 1) * 0.3, P.ST_T)]
+    prism('ce_conc', q, -P.D - 0.05, -sst['rise'] * k, top=True)
+rail5(P.blk(P.ST_S0, P.ST_T - 0.1), P.blk(P.ST_S1, P.ST_T - 0.1), 0.0, 0.0, h=0.95, n=2)
+rail5(P.blk(P.ST_S1, P.ST_T - 0.1), P.blk(P.ST_S1 + 7 * 0.3, P.ST_T - 0.1), 0.0, -P.D, h=0.95, n=2)
+rail5(P.blk(P.ST_S0, 0.1), P.blk(P.ST_S0, P.ST_T - 0.1), 0.0, 0.0, h=0.95, n=2)
 for s in (8.0, 10.2):
     c = P.blk(s, 1.6); box(pl('dumpster'), (c[0], -P.D, c[1]), (1.9, 1.25, 1.1), math.atan2(-P.BU[1], P.BU[0]))
 
@@ -441,34 +509,51 @@ u3 = P.unit(P.MUG_W2, P.MUG_W3); n3 = (-u3[1], u3[0])          # n3 = west (away
 u1 = P.unit(P.MUG_W1, P.MUG_W2); n1 = (-u1[1], u1[0])
 if n1[1] < 0: n1 = (-n1[0], -n1[1])
 if n3[0] > 0: n3 = (-n3[0], -n3[1])
-# gravel bed with boulders along Mugar's south wing (photo cur3 left), granite curb
-GB = [P.MUG_W1, P.MUG_W2, P.MUG_W3, P.add(P.MUG_W3, n3, 2.6), P.add(P.MUG_W2, P.unit((0, 0), (n1[0] + n3[0], n1[1] + n3[1])), 3.4), P.add(P.MUG_W1, n1, 2.6)]
+# QA pass (photo cur3, camera refit from 6 bearings to (155.75, 30.75)): Mugar's faces W1->W2 (south-facing, the tall
+# angled windows) and W2->W3 (the plain white wall with AC units) are orthogonal. The gravel bed with boulders and the two
+# ivy columns are on W1->W2; the accessible pad sits in the corner in front of the white wall W2->W3 (not 6.6 m out).
+# local frame: origin W2, a along u3 (W2 -> W3), b along n3 (out of the white wall, west)
+def cq(a_, b_): return P.add(P.add(P.MUG_W2, u3, a_), n3, b_)
+GBW = 2.6                                   # gravel bed depth in front of the ivy face
+GB = [P.MUG_W1, P.MUG_W2, P.MUG_W3, cq(11.63, 0.95), cq(GBW + 0.8, 0.95), cq(GBW, 1.75), cq(GBW, 9.98)]
 surf('ce_gravel', GB, F, 0.06, sc=2.0, maxe=2.0)
-for i in (2, 3, 4):
+for i in (2, 3, 4, 5):
     a, b = GB[i], GB[(i + 1) % len(GB)]; o = outn(GB, i); ai, bi = P.add(a, o, -0.16), P.add(b, o, -0.16)
     prism(pl('granite'), [a, b, bi, ai], -P.D - 0.05, -P.D + 0.15)
-for (s, t, r) in ((0.25, 1.4, 0.55), (0.55, 1.9, 0.45), (0.8, 1.1, 0.4), (0.4, 0.9, 0.35)):
-    q = P.add(P.lerp(P.MUG_W2, P.MUG_W3, s), n3, t); lump(pl('boulder' if r > 0.4 else 'boulder2'), q[0], -P.D + 0.03, q[1], r, r * 0.7)
-for (s, t) in ((0.15, 1.0), (0.7, 0.7)):
-    q = P.add(P.lerp(P.MUG_W1, P.MUG_W2, s), n1, t); lump(pl('plant2'), q[0], -P.D + 0.05, q[1], 0.7, 0.8)
-# ivy columns on Mugar's south wing (photo cur3)
-for s in (0.25, 0.7):
-    c = P.add(P.lerp(P.MUG_W2, P.MUG_W3, s), n3, 0.12)
-    box(pl('ivy'), (c[0], -P.D, c[1]), (1.4, 10.0 + P.D, 0.25), math.atan2(-u3[1], u3[0]))
-    for k in range(9):
-        q = P.add(c, u3, R.uniform(-0.6, 0.6)); lump(pl('ivy2'), q[0], -P.D + 0.6 + k * 1.15, q[1], 0.55, 1.0)
-# accessible parking pad: rounded asphalt, yellow hatching, blue symbols, striped bollard
-mid3 = P.lerp(P.MUG_W2, P.MUG_W3, 0.5); PC = P.add(mid3, n3, 6.6)
-PAD = rrect(PC, u3, 8.6, 6.0, 2.2)
+for (s, t, r) in ((0.22, 1.6, 0.55), (0.5, 2.0, 0.45), (0.74, 1.5, 0.42), (0.36, 1.1, 0.35), (0.62, 2.1, 0.3)):
+    q = P.add(P.lerp(P.MUG_W1, P.MUG_W2, s), n1, t); lump(pl('boulder' if r > 0.4 else 'boulder2'), q[0], -P.D + 0.03, q[1], r, r * 0.7)
+for (s, t, r, h, tl) in ((0.47, 0.9, 0.8, 1.3, 'rhodo2'), (0.93, 1.2, 0.7, 1.1, 'yew'), (0.08, 1.0, 0.5, 0.6, 'grass')):
+    q = P.add(P.lerp(P.MUG_W1, P.MUG_W2, s), n1, t); shrub(tl, q[0], -P.D + 0.06, q[1], r, h)
+# ivy columns climbing the angled-window face (photo cur3: two tall columns, ~10 m)
+ya1 = math.atan2(-u1[1], u1[0])
+for s in (0.27, 0.8):
+    c = P.add(P.lerp(P.MUG_W1, P.MUG_W2, s), n1, 0.12)
+    box(pl('ivy'), (c[0], -P.D, c[1]), (0.9, 10.0 + P.D, 0.18), ya1)
+    for k in range(11):
+        q = P.add(P.add(c, u1, R.uniform(-0.35, 0.35)), n1, 0.1)
+        rr_ = 0.95 - 0.035 * k + R.uniform(-0.15, 0.15)
+        blob('ivy', q[0], -P.D + k * 1.0 + R.uniform(-0.2, 0.2), q[1], rr_, 0.5, 2.0, rough=0.35, nu=9, nv=4, ang=math.atan2(u1[1], u1[0]))
+# AC condensers + black service pipes on the strip in front of the white wall
+for a_ in (5.6, 6.6):
+    q = cq(a_, 0.5); box(pl('unit'), (q[0], -P.D, q[1]), (0.85, 0.8, 0.6), math.atan2(-u3[1], u3[0]))
+for a_ in (8.6, 9.0):
+    q0 = cq(a_, 0.15); q1 = cq(a_, 0.55)
+    beam(pl('black'), (q0[0], -P.D + 1.6, q0[1]), (q1[0], -P.D + 1.3, q1[1]), 0.16); beam(pl('black'), (q1[0], -P.D + 1.3, q1[1]), (q1[0], -P.D, q1[1]), 0.16)
+# accessible parking pad: rounded asphalt in the corner, yellow hatch by the wall, blue symbols, striped bollard
+PC = cq(8.05, 3.7)
+PAD = rrect(PC, u3, 10.4, 5.2, 2.3)
 surf('ce_asph', PAD, F, 0.015, sc=4.0)
-v3 = (-u3[1], u3[0])
-for k in range(5):
-    a = P.add(P.add(PC, u3, -1.0 + k * 0.7), v3, -2.7); b = P.add(P.add(PC, u3, -0.2 + k * 0.7), v3, -0.2)
+v3 = n3
+for k in range(6):
+    a = cq(7.4 + k * 0.75, 1.45); b = cq(6.6 + k * 0.75, 3.75)
     beam(pl('yellow'), (a[0], -P.D + 0.025, a[1]), (b[0], -P.D + 0.025, b[1]), 0.1)
-for t in (-2.6, 2.6):
-    c = P.add(PC, u3, t); box(pl('blue'), (c[0], -P.D + 0.02, c[1]), (1.3, 0.01, 1.3), math.atan2(-u3[1], u3[0]))
-c = P.add(PC, u3, 0.9); cyl(pl('yellow'), c[0], c[1], 0.12, -P.D, -P.D + 1.0, n=10)
+for (p0, p1) in ((cq(7.0, 3.8), cq(11.3, 3.8)), (cq(6.9, 1.4), cq(11.3, 1.4)), (cq(11.3, 1.4), cq(11.3, 3.8))):
+    beam(pl('yellow'), (p0[0], -P.D + 0.025, p0[1]), (p1[0], -P.D + 0.025, p1[1]), 0.1)
+for (a_, b_, sz) in ((11.6, 4.9, 1.3), (3.8, 2.3, 0.9)):
+    c = cq(a_, b_); box(pl('blue'), (c[0], -P.D + 0.02, c[1]), (sz, 0.01, sz), math.atan2(-u3[1], u3[0]))
+c = cq(10.7, 1.75); BOLL = c; cyl(pl('yellow'), c[0], c[1], 0.12, -P.D, -P.D + 1.0, n=10)
 for k in range(4): cyl(pl('black'), c[0], c[1], 0.125, -P.D + 0.15 + k * 0.24, -P.D + 0.27 + k * 0.24, n=10)
+
 # red-awning lower entrance in Curry's NE face (photo cur3) + bollards
 uN = P.unit(P.CUR_N1, P.CUR_NE); nN = (uN[1], -uN[0])
 if nN[0] < 0: nN = (-nN[0], -nN[1])
@@ -486,7 +571,8 @@ SB = [P.add(P.ANX_NW, uA, 1.0), P.add(P.ANX_NW, uA, 9.6), P.add(P.add(P.ANX_NW, 
 prism('ce_conc', SB, -P.D - 0.05, -P.D + 0.5, top=False)
 surf(pl('lawn'), SB, lambda x, z: -P.D + 0.42, 0.0, maxe=2.0)
 for k in range(6):
-    q = P.add(P.add(P.ANX_NW, uA, 2.0 + k * 1.4), nA, 0.9 + (k % 2) * 0.6); lump(pl('plant' if k % 2 else 'plant3'), q[0], -P.D + 0.42, q[1], 0.8, 1.1)
+    q = P.add(P.add(P.ANX_NW, uA, 2.0 + k * 1.4), nA, 0.9 + (k % 2) * 0.6)
+    shrub(['rhodo', 'yew', 'rhodo2', 'privet', 'rhodo', 'yew'][k], q[0], -P.D + 0.42, q[1], 0.7 + 0.12 * (k % 3), 1.0 + 0.25 * ((k + 1) % 3))
 # flower island (oval, granite curb, flowers) north of the canopy
 FC = P.add(P.ANX_NE, nA, 3.4); FI = ellipse(FC[0], FC[1], 2.6, 1.25, math.atan2(uA[1], uA[0]), 22)
 prism(pl('granite'), FI, -P.D - 0.05, -P.D + 0.3, top=False)
@@ -494,8 +580,8 @@ surf(pl('mulch'), FI, lambda x, z: -P.D + 0.25, 0.0, maxe=1.2)
 for k in range(14):
     a = k * 2.4; r = 0.4 + (k % 3) * 0.55
     q = (FC[0] + math.cos(a) * r * 1.6, FC[1] + math.sin(a) * r * 0.7)
-    lump(pl(['flower1', 'flower2', 'flower3', 'plant2'][k % 4]), q[0], -P.D + 0.25, q[1], 0.42, 0.45)
-lump(pl('plant3'), FC[0], -P.D + 0.25, FC[1], 0.45, 1.6)   # small conifer in the island
+    blob(['flowers', 'flowers', 'hosta', 'flowers'][k % 4], q[0], -P.D + 0.25, q[1], 0.42 + 0.08 * (k % 2), 0.38, 0.4 + 0.1 * (k % 3), nu=8, nv=3)
+column('juniper', FC[0], -P.D + 0.25, FC[1], 0.42, 1.7)   # small conifer in the island
 # lamp posts (black, lantern)
 def lamp(x, z, y):
     cyl(pl('black'), x, z, 0.09, y, y + 0.5, n=10); cyl(pl('black'), x, z, 0.055, y + 0.5, y + 3.4, n=8)
@@ -538,7 +624,8 @@ def sign(a, b, y0, y1, out, row, frac=1.0):
           [auv(r, 0, 1), auv(r, 1, 1), auv(r, 1, 0), auv(r, 0, 0)], (out[0], 0, out[1]))
 sign(P.anx(S0, T1), P.anx(S1, T1), CY0 + 0.04, CY1 - 0.04, nE, 1, 0.98)
 sign(P.anx(S0, T0), P.anx(S0, T1), CY0 + 0.06, CY1 - 0.06, (-uE[0], -uE[1]), 0, 1.0)
-lamp(*P.anx(14.0, 3.0), F(*P.anx(14.0, 3.0)))
+sign(P.anx(S1, T0), P.anx(S1, T1), CY0 + 0.06, CY1 - 0.06, uE, 0, 1.0)   # QA: south end also reads 'Northeastern University' (photo cur4)
+# QA: the lamp at anx(14, 3) was removed: it stood 2 m from the cur4 camera spot where the photo shows none
 
 # ================================================================== 8. Science Quad tent pavilion (photos cur3 / cur4)
 uT = P.unit((176.0, 50.0), (217.0, 28.0)); vT = (uT[1], -uT[0])            # vT = into the quad (north)
@@ -546,7 +633,7 @@ TC = (178.6, 44.6)
 def T(s, t): return (TC[0] + uT[0] * s + vT[0] * t, TC[1] + uT[1] * s + vT[1] * t)
 TER = [T(-6.2, -3.6), T(6.2, -3.6), T(6.2, 4.6), T(-6.2, 4.6)]
 TY = 0.2
-prism(pl('granite'), TER, -0.05, TY, top=False)
+prism(pl('granite'), TER, min(HS(*p) for p in TER) - 0.08, TY, top=False)   # QA: SW corner sits on the -0.12 drive edge
 surf(pl('mulch'), TER, lambda x, z: TY, 0.0, maxe=3.0)
 TW = [T(-4.6, -2.4), T(4.6, -2.4), T(4.6, 3.4), T(-4.6, 3.4)]
 surf(pl('conc'), TW, lambda x, z: TY + 0.03, 0.0, maxe=3.0)
@@ -582,10 +669,12 @@ RP = [RA0, RA1, P.add(RA1, ru, rlen), P.add(RA0, ru, rlen)]
 surf('ce_conc', RP, lambda x, z: max(0.0, TY - ((x - RA0[0]) * ru[0] + (z - RA0[1]) * ru[1]) * 0.08) + 0.01, 0.0, maxe=1.0)
 for (p0, p1) in ((RA0, P.add(RA0, ru, rlen)), (RA1, P.add(RA1, ru, rlen))):
     rail5(p0, p1, TY, 0.0, h=0.95, n=2)
-lamp(*T(-6.8, -3.2), 0.0)
+lamp(*T(-6.8, -3.2), HS(*T(-6.8, -3.2)))   # QA: was floating 0.17 m above the drive
 
 # ================================================================== 9. Sculpture Park: egg sculpture, chain-and-post fence, red chairs
-EGG = (171.6, 78.0)
+# QA pass (photo cur5 refit, camera (185.5, 92.2) at the lawn nose): the dark egg stands WSW of the nose on the big lawn
+# north of the diagonal brick path, ~16 m away (bearing -58 deg from the lane axis), not in the middle of the lawn strip
+EGG = (170.5, 98.0)
 cyl(pl('granite'), EGG[0], EGG[1], 1.0, 0.0, 0.25, n=16)
 sphere(pl('egg'), (EGG[0], 0.25 + 1.05, EGG[1]), 0.62, nu=18, nv=12, sy=1.7)
 for k in range(13):
@@ -597,47 +686,69 @@ for k in range(13):
 b = (P.sp_x(89.5) - 0.7, 89.5); beam(pl('black'), (b[0], 0.0, b[1]), (b[0], 0.62, b[1]), 0.08)
 def chair(x, z, yaw):
     box(pl('chair'), (x, 0.0, z), (0.7, 0.42, 0.75), yaw)
-    q = (x - math.sin(yaw) * 0.0 + math.cos(yaw) * 0.0, z)
     box(pl('chair'), (x + math.sin(yaw) * 0.42, 0.35, z + math.cos(yaw) * 0.42), (0.7, 0.75, 0.1), yaw)
-chair(167.4, 61.6, 0.6); chair(168.6, 61.0, 0.2)
+CHAIRS = [(167.4, 61.6, 0.6), (168.6, 61.0, 0.2), (173.4, 84.6, 2.6), (174.6, 83.9, 2.2)]
+for (x_, z_, a_) in CHAIRS: chair(x_, z_, a_)
 
 
 # ================================================================== 10. planting beds: Robinson's quad corner (cur4), plaza by Ell (cur6)
+# QA pass (photo cur4, camera refit to (171.75, 53.5)): a big granite-curbed mulch bed wrapping Robinson's NW corner, right
+# beside the drive: dense rhododendron masses, a green layered Japanese maple, a lamp post IN the bed at the nose and a
+# small accessible-parking sign on the drive-side curb; brick band between the curb and the asphalt.
 RC = (177.6, 61.8); RU = (0.8818, -0.4715); RN = (-0.4715, -0.8818)
 def rb(s_, t_): return (RC[0] + RU[0] * s_ + RN[0] * t_, RC[1] + RU[1] * s_ + RN[1] * t_)
-RBED = [rb(-0.4, 0.2), rb(10.5, 0.2), rb(10.5, 4.4), rb(-0.4, 4.4)]
-surf(pl('mulch'), RBED, lambda x, z: HS(x, z) + 0.12, 0.0, maxe=2.0)
-curb_ring(RBED, max(HS(*p) for p in RBED) + 0.0, h=0.15)
-for k in range(11):
-    q = rb(0.4 + k * 0.95, 1.0 + (k % 3) * 1.1); y = HS(*q) + 0.1
-    lump(pl('rhodo' if k % 3 else 'plant3'), q[0], y, q[1], 0.95 + 0.25 * (k % 2), 1.5 + 0.3 * (k % 3))
-for k in range(6):
-    q = rb(0.2 + k * 1.9, 3.8); lump(pl('hosta' if k % 2 else 'plant2'), q[0], HS(*q) + 0.1, q[1], 0.5, 0.45)
-# Japanese maple (red, low and wide)
-mq = rb(7.6, 2.2); my = HS(*mq) + 0.1
-beam(pl('wood_d'), (mq[0], my, mq[1]), (mq[0] + 0.2, my + 1.4, mq[1]), 0.14)
-for (dx, dz, dy, r) in ((0, 0, 1.9, 1.2), (0.8, 0.4, 1.7, 0.9), (-0.7, -0.3, 1.8, 0.95), (0.1, -0.7, 2.3, 0.8)):
-    sphere(pl('maple'), (mq[0] + dx, my + dy, mq[1] + dz), r, nu=8, nv=5, sy=0.55)
-# accessible-parking sign at the curb
-sq = rb(2.0, 4.6); sy0 = HS(*sq)
-beam(pl('black'), (sq[0], sy0, sq[1]), (sq[0], sy0 + 2.2, sq[1]), 0.05)
-box(pl('signblue'), (sq[0] + RN[0] * 0.04, sy0 + 1.7, sq[1] + RN[1] * 0.04), (0.3, 0.45, 0.02), math.atan2(-RU[1], RU[0]))
+RB_ST = [(11.5, 0.15), (11.5, 3.3), (10.2, 4.2), (2.0, 4.5), (0.4, 4.35), (-0.9, 3.8), (-1.8, 2.8), (-2.25, 1.5), (-2.3, -1.3),
+         (-0.15, -1.3), (-0.15, 0.15)]
+RBED = [rb(*q) for q in RB_ST]
+RBY = max(HS(*p) for p in RBED)
+BAND = [rb(*q) for q in [(11.5, 3.3), (11.5, 4.6), (10.4, 5.4), (2.0, 5.7), (0.0, 5.5), (-1.7, 4.7), (-2.9, 3.4), (-3.4, 1.7),
+                          (-3.5, -1.3), (-2.3, -1.3), (-2.25, 1.5), (-1.8, 2.8), (-0.9, 3.8), (0.4, 4.35), (2.0, 4.5), (10.2, 4.2)]]
+surf('ce_brick', BAND, lambda x, z: HS(x, z), 0.03, sc=2.4, maxe=1.5)
+surf(pl('mulch'), RBED, lambda x, z: RBY + 0.12, 0.0, maxe=2.0)
+for i in range(1, 9):   # granite curb on the drive / lane sides (not against the building)
+    a, b = RBED[i], RBED[i + 1]; o = outn(RBED, i); ai, bi = P.add(a, o, -0.16), P.add(b, o, -0.16)
+    prism(pl('granite'), [a, b, bi, ai], RBY - 0.1, RBY + 0.16)
+prism(pl('conc'), [rb(-0.15, 0.15), rb(11.5, 0.15), rb(11.5, -0.02), rb(-0.15, -0.02)], RBY - 0.1, RBY + 0.55)   # building plinth
+prism(pl('conc'), [rb(-0.15, -1.3), rb(-0.15, 0.15), rb(0.02, 0.15), rb(0.02, -1.3)], RBY - 0.1, RBY + 0.55)
+for (s_, t_, r_, h_, tl) in ((1.5, 2.4, 1.3, 1.9, 'rhodo'), (3.4, 3.1, 1.15, 1.6, 'rhodo2'), (3.0, 1.1, 1.1, 2.1, 'rhodo'),
+                             (5.0, 3.4, 1.0, 1.4, 'rhodo2'), (7.0, 2.6, 1.25, 1.8, 'rhodo'), (8.9, 3.2, 1.0, 1.45, 'yew'),
+                             (10.4, 1.4, 1.0, 1.7, 'rhodo2'), (-1.0, 2.0, 0.9, 1.3, 'rhodo'), (-1.3, -0.4, 0.75, 1.1, 'yew'),
+                             (6.5, 0.8, 1.0, 1.9, 'rhodo2'), (8.6, 1.2, 0.9, 1.6, 'rhodo')):
+    q = rb(s_, t_); shrub(tl, q[0], RBY + 0.1, q[1], r_, h_, tile2='rhodo2' if tl == 'rhodo' else 'rhodo')
+for k in range(8):
+    q = rb(2.3 + k * 1.1, 4.0 - 0.15 * (k % 2)); blob('hosta' if k % 3 else 'privet2', q[0], RBY + 0.1, q[1], 0.42, 0.36, 0.42, nu=8, nv=3)
+def jmaple(x, y, z, sc=1.0):
+    """green Japanese maple: low multi-stem trunk, flat layered leafy tiers"""
+    for (dx, dz, tx, tz) in ((0, 0, 0.5, 0.2), (0.1, 0.1, -0.5, 0.4), (-0.1, 0, 0.1, -0.6)):
+        beam(pl('wood_d'), (x + dx, y, z + dz), (x + tx * sc, y + 1.6 * sc, z + tz * sc), 0.11 * sc)
+    for (dx, dz, dy, r, h) in ((0, 0, 1.4, 2.1, 1.2), (1.0, 0.6, 2.0, 1.5, 1.1), (-1.0, -0.4, 2.1, 1.5, 1.1), (0.3, -0.8, 2.5, 1.4, 1.0),
+                               (-0.2, 0.4, 2.9, 1.2, 1.0)):
+        blob('maple', x + dx * sc, y + dy * sc, z + dz * sc, r * sc, r * 0.85 * sc, h * sc, rough=0.35, nu=10, nv=4, ph1=2.6)
+mq = rb(5.5, 1.8); jmaple(mq[0], RBY + 0.1, mq[1], 1.05)
+mq2 = rb(10.0, 2.6); jmaple(mq2[0], RBY + 0.1, mq2[1], 0.8)
+# lamp post in the bed at the nose (photo cur4)
+LQ = rb(1.0, 3.5); lamp(LQ[0], LQ[1], RBY + 0.1)
+# accessible-parking sign (blue) with a small yellow plate above, at the drive-side curb
+sq = rb(5.0, 4.1); sy0 = RBY + 0.1
+beam(pl('black'), (sq[0], sy0, sq[1]), (sq[0], sy0 + 2.3, sq[1]), 0.05)
+box(pl('signblue'), (sq[0] + RN[0] * 0.04, sy0 + 1.55, sq[1] + RN[1] * 0.04), (0.3, 0.38, 0.02), math.atan2(-RU[1], RU[0]))
+box(pl('yellow'), (sq[0] + RN[0] * 0.04, sy0 + 1.98, sq[1] + RN[1] * 0.04), (0.3, 0.28, 0.02), math.atan2(-RU[1], RU[0]))
 # plaza beds north of the ramp top (cur6): curbed bed with shrubs, hostas and grasses round a tree; shrub strip on Ell's east face
 PB = rrect((120.4, -9.9), P.U1, 5.0, 2.8, 0.6)
 surf(pl('mulch'), PB, lambda x, z: 0.14, 0.0, maxe=1.5); curb_ring(PB, 0.0, h=0.18)
 for k in range(12):
     a = k * 2.4; rr = 0.6 + (k % 3) * 0.5
     q = P.add(P.add((120.4, -9.9), P.U1, math.cos(a) * rr * 1.5), P.N1, math.sin(a) * rr * 0.65)
-    lump(pl(['plant', 'hosta', 'grass', 'plant3'][k % 4]), q[0], 0.14, q[1], 0.45 + 0.15 * (k % 2), 0.5 + 0.35 * (k % 3))
+    shrub(['privet', 'hosta', 'grass', 'rhodo', 'yew', 'privet2'][k % 6], q[0], 0.14, q[1], 0.42 + 0.17 * (k % 3), 0.45 + 0.35 * (k % 3), n=k % 3)
 def ellx(z): return P.ell_x(z)
 EB = [(ellx(-7.6) + 0.25, -7.6), (ellx(-7.6) + 2.0, -7.6), (ellx(-16.5) + 2.0, -16.5), (ellx(-16.5) + 0.25, -16.5)]
 surf(pl('mulch'), EB, lambda x, z: 0.14, 0.0, maxe=1.5); curb_ring(EB, 0.0, h=0.18)
 for k in range(9):
     z = -8.3 - k * 0.95; q = (ellx(z) + 1.05 + 0.3 * (k % 2), z)
-    lump(pl(['plant3', 'plant', 'hosta', 'grass', 'plant2'][k % 5]), q[0], 0.14, q[1], 0.6 + 0.15 * (k % 2), 0.7 + 0.5 * ((k + 1) % 3))
+    shrub(['rhodo', 'privet', 'hosta', 'grass', 'privet2', 'yew'][k % 6], q[0], 0.14, q[1], 0.55 + 0.18 * (k % 2), 0.6 + 0.5 * ((k + 1) % 3), n=(k + 1) % 3)
 
 # ================================================================== 11. guard booth beside the lane (cur5): blue cab, white trim, windows
-GB0 = (195.0, 87.0); gy = math.atan2(-RU[1], RU[0])
+GB0 = (188.3, 85.0); gy = math.atan2(-RU[1], RU[0])
 box(pl('booth_w'), (GB0[0], 0.0, GB0[1]), (2.1, 0.35, 2.1), gy)
 box(pl('booth'), (GB0[0], 0.35, GB0[1]), (1.9, 2.25, 1.9), gy)
 for (su, sv) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
@@ -654,10 +765,10 @@ def cline(pts, y0, y1): COL.append({'line': [[round(a, 3), round(b, 3)] for (a, 
 def cpoly(pts, y0, y1): COL.append({'poly': [[round(a, 3), round(b, 3)] for (a, b) in pts], 'y': [round(y0, 2), round(y1, 2)]})
 def ccirc(x, z, r, y0, y1): COL.append({'circle': [round(x, 3), round(z, 3), r], 'y': [round(y0, 2), round(y1, 2)]})
 # pit edge: block climbing out where the drop is > ~0.6 m (walking off the top edge still drops you in)
-for i in range(1, 23):
+for i in range(1, 24):
     a, b = FLOOR[i], FLOOR[i + 1]
     if min(F(*a), F(*b)) < -0.55: cline([a, b], -3.0, -0.3)
-for i in (14, 15, 16):
+for i in (15, 16, 17):
     a, b = FLOOR[i], FLOOR[i + 1]
     if -F(*a) > 0.45 or -F(*b) > 0.45: cline([a, b], -3.0, 1.1)
 # light well: plaza edges (picket), Mugar wall, landing / bed edge
@@ -668,24 +779,25 @@ cpoly(RBED, -0.5, 0.9); cpoly(EB, -0.5, 0.9); cpoly(PB, -0.5, 0.9)
 cline([WELL[0], R1[1]], -3.0, 1.0); cline([LAND[0], LAND[1]], -3.0, 0.9); cline([LAND[1], WELL[3]], -3.0, 1.0)
 # ramp rails / sides
 cline([R1[0], R1[1]], -3.0, 1.0); cline([R1[3], R1[2]], -3.0, 1.0)
-cline([LAND[2], LAND[3]], -3.0, 0.9); cline([R2W[1], R2W[2]], -3.0, 0.0); cline([SETT[1], SETT[2]], -3.0, 0.0)
+cline([P.lerp(LAND[2], LAND[3], 0.72), LAND[3]], -3.0, 0.9)   # QA: R2 enters the landing here (was blocked walking up); cline([R2W[1], R2W[2]], -3.0, 0.0); cline([SETT[1], SETT[2]], -3.0, 0.0)
 cline([r2w[0], P.lerp(r2w[0], r2w[1], 0.8)], -3.0, 1.5)
 # Blackman dock + stair
 cline([DOCK[1], DOCK[2], DOCK[3]], -3.0, -0.3)
+cline([P.blk(P.ST_S0, 0.1), P.blk(P.ST_S0, P.ST_T - 0.1), P.blk(P.ST_S1 + 7 * 0.3, P.ST_T - 0.1)], -3.0, 1.0)   # QA stoop rails
 cline([P.blk(P.DOCK_S0 - n * ds['run'], P.DOCK_W - 0.1), P.blk(P.DOCK_S0 + 5.0, P.DOCK_W - 0.1)], -3.0, 1.0)
 for s in (8.0, 10.2):
     c = P.blk(s, 1.6); u = P.BU; v = P.BN
     cpoly([P.add(P.add(c, u, -0.95), v, -0.55), P.add(P.add(c, u, 0.95), v, -0.55), P.add(P.add(c, u, 0.95), v, 0.55), P.add(P.add(c, u, -0.95), v, 0.55)], -3.0, -0.05)
 ccirc(cw[0], cw[1], 0.6, -3.0, -1.3)
 # court: pad bollard, gravel-bed curb, Curry NE bollards, shrub planter, flower island, lamps
-ccirc(*P.add(PC, u3, 0.9), 0.15, -1.3, -0.3)
-cline([GB[2], GB[3], GB[4], GB[5]], -1.5, -1.0)
+ccirc(BOLL[0], BOLL[1], 0.15, -1.3, -0.3)
+cline([GB[3], GB[4], GB[5], GB[6]], -1.5, -1.0)
+for a_ in (5.6, 6.6): q = cq(a_, 0.5); ccirc(q[0], q[1], 0.45, -1.5, -0.5)
 for s in range(5):
     q = P.add(P.lerp(P.CUR_N1, P.CUR_NE, 0.15 + s * 0.17), nN, 3.6); ccirc(q[0], q[1], 0.12, -1.5, -0.35)
 cpoly(SB, -1.5, -0.8)
 cpoly(FI, -1.5, -0.95)
 ccirc(150.0, 30.8, 0.15, -1.5, 2.6)
-lp = P.anx(14.0, 3.0); ccirc(lp[0], lp[1], 0.15, -1.5, 2.6)
 # canopy entrance: podium north edge (1.3 m face), podium / stair rail, canopy piers
 cline([POD[0], POD[3]], -3.0, -0.3)
 cline([P.anx(P.POD_S0, P.POD_T - 0.1), P.anx(endS, P.POD_T - 0.1)], -3.0, 1.0)
@@ -702,11 +814,12 @@ for i in range(4):
     if i == 3: cline([a, P.lerp(a, b, 0.35)], 0.0, TY + EH); cline([P.lerp(a, b, 0.65), b], 0.0, TY + EH)
     else: cline([a, b], 0.0, TY + EH)
 for (p0, p1) in ((RA0, P.add(RA0, ru, rlen)), (RA1, P.add(RA1, ru, rlen))): cline([p0, p1], -0.5, 1.2)
-q = T(-6.8, -3.2); ccirc(q[0], q[1], 0.15, 0.0, 3.0)
+q = T(-6.8, -3.2); ccirc(q[0], q[1], 0.15, -0.5, 3.0)
 # Sculpture Park: egg, chain fence, chairs
 ccirc(EGG[0], EGG[1], 1.0, 0.0, 2.5)
 cline([(P.sp_x(63.5) - 0.7, 63.5), (P.sp_x(89.5) - 0.7, 89.5)], 0.0, 0.62)
-for (x, z) in ((167.4, 61.6), (168.6, 61.0)): ccirc(x, z, 0.4, 0.0, 0.8)
+for (x, z, _a) in CHAIRS: ccirc(x, z, 0.4, 0.0, 0.8)
+ccirc(LQ[0], LQ[1], 0.15, -0.5, 3.0); ccirc(sq[0], sq[1], 0.08, -0.5, 2.3)
 # walkables outside the pit: tent terrace + its ramp
 WALK = {'terrace': [[round(a, 3), round(b, 3)] for (a, b) in TER], 'terraceY': TY,
         'ramp': [[round(a, 3), round(b, 3)] for (a, b) in RP], 'rampO': [round(RA0[0], 3), round(RA0[1], 3)], 'rampDir': [round(ru[0], 4), round(ru[1], 4)], 'rampSlope': 0.08}
@@ -715,9 +828,9 @@ TREES = []
 def tree(x, z, a, h, d, y=None):
     TREES.append({'x': round(x, 2), 'z': round(z, 2), 'y': round(F(x, z) if y is None else y, 2), 'a': a, 'h': h, 'd': d})
 tree(120.4, -9.9, 'zelkova', 9.0, 7.0, 0.14)
-q = P.add(P.lerp(P.MUG_W1, P.MUG_W2, 0.5), n1, 1.5); tree(q[0], q[1], 'linden', 12.0, 9.0, -P.D + 0.06)
+q = cq(9.8, 0.5); tree(q[0], q[1], 'linden', 12.0, 9.0, -P.D + 0.06)   # cur3: big tree at the white wall behind the pad
 tree(169.8, 43.0, 'honeylocust', 15.0, 14.0)
-props = {'colliders': COL, 'walk': WALK, 'trees': TREES,
+props = {'colliders': COL, 'walk': WALK, 'trees': TREES, 'keepOut': [[[round(a, 3), round(b, 3)] for (a, b) in RBED]],
          'labels': {'court': [154.5, 31.0], 'entrance': [round(P.anx(6.0, 4.5)[0], 2), round(P.anx(6.0, 4.5)[1], 2)], 'ramp': [127.0, -3.5], 'tent': [round(TC[0], 2), round(TC[1], 2)]}}
 OUTP = os.path.join(P.REPO, 'src', 'world', 'b', 'core', '_site-curry-east', 'props.json')
 json.dump(props, open(OUTP, 'w'), separators=(',', ':'))
@@ -754,6 +867,7 @@ MATS = {
     'ce_steel': material('ce_steel', '#1b1c1e', 0.45, 0.6),
     'glass_ce': material('glass_ce', '#2c3a42', 0.08, 0.3),
     'glass_ce_tent': material('glass_ce_tent', '#e9ecea', 0.3, 0.0, alpha=0.55),
+    'ce_leaf': material('ce_leaf', '#ffffff', 0.85, image='leaf.jpg'),
 }
 # merge every palette colour into one mesh with uvs on its swatch
 pal = MB()
@@ -775,6 +889,11 @@ for name, m in M.items():
         for li, loop in enumerate(poly.loop_indices):
             uvl.data[loop].uv = m.uv[fi][li]
     me.validate(); me.update()
+    if name == LEAFM:   # weld the blob grids and smooth-shade them (no faceted look)
+        bm = bmesh.new(); bm.from_mesh(me)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+        for fc in bm.faces: fc.smooth = True
+        bm.to_mesh(me); bm.free(); me.update()
     me.materials.append(MATS[name])
     ob = bpy.data.objects.new('pit_curryeast_' + name, me); col.objects.link(ob)
     tot += len(me.polygons)

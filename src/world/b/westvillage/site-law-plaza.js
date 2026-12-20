@@ -60,6 +60,9 @@ export async function build(ctx) {
   // ---- keep legacy scatter / greenery LiDAR crowns off the deck; plant the site's own trees (planters, beds, courtyard)
   ctx.siteKeepOut = ctx.siteKeepOut || [];
   for (const p of PLAN.keepOut) ctx.siteKeepOut.push(p);
+  // the hosta bed along Dockser's north face (between the deck edge and the bench strip): the NEU campus-map blue-light
+  // phone at (-119, 105.1) fell in this gap and stood in the bed; photos law1/law2 show no phone on the Dockser walk
+  ctx.siteKeepOut.push([[-100.6, 94.2], [-128.5, 110.5], [-127.3, 112.9], [-97.2, 95.5]]);
   ctx.siteTrees = ctx.siteTrees || [];
   for (const t of PLAN.trees) ctx.siteTrees.push(t);
   // ---- labels
