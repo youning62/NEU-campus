@@ -69,7 +69,7 @@ def win_quad(p0, p1, y0, y1, n, kind):
         m = mb('gg_dark'); m.add([(q0[0], y0, q0[1]), (q1[0], y0, q1[1]), (q1[0], y1, q1[1]), (q0[0], y1, q0[1])], [(0, 0)] * 4, (n[0], 0, n[1]))
         flat('gg_conc', [p0, p1, q1, q0], 0.03)
     else:
-        mat = 'glassLit_gg' if kind != 'door' else 'glass_gg_door'
+        mat = 'win_gg' if kind != 'door' else 'win_gg_door'
         panes = max(1, round(w / (1.6 if kind == 'win' else 1.1)))
         vt = 1.0 if kind != 'slot' else max(1, round((y1 - y0) / 1.8))
         u1 = panes if kind != 'slot' else 1
@@ -164,7 +164,7 @@ for (u, v) in ((pB, pC), (pC, pA)):
     L2 = L_
     if L2 > 8:
         m0 = (u[0] + dx * 0.2, u[1] + dz * 0.2); m1 = (u[0] + dx * 0.8, u[1] + dz * 0.8)
-        mb('glassLit_gg').add([(m0[0] + nn[0] * 0.02, 10.3, m0[1] + nn[1] * 0.02), (m1[0] + nn[0] * 0.02, 10.3, m1[1] + nn[1] * 0.02),
+        mb('win_gg').add([(m0[0] + nn[0] * 0.02, 10.3, m0[1] + nn[1] * 0.02), (m1[0] + nn[0] * 0.02, 10.3, m1[1] + nn[1] * 0.02),
                                (m1[0] + nn[0] * 0.02, 11.7, m1[1] + nn[1] * 0.02), (m0[0] + nn[0] * 0.02, 11.7, m0[1] + nn[1] * 0.02)],
                               [(0, 0), (round(L2 * 0.6 / 1.6), 0), (round(L2 * 0.6 / 1.6), 1), (0, 1)], (nn[0], 0, nn[1]))
 
@@ -177,7 +177,7 @@ tw = [(b0[0] + n0[0] * 0.3, b0[1] + n0[1] * 0.3), (b1[0] + n0[0] * 0.3, b1[1] + 
 prism('gg_stucco', tw, 0.0, 12.2, top=True, sc=4.0, topmat='gg_roof')
 # slot window on its face
 s0 = (tw[0][0] + t0[0] * 1.9, tw[0][1] + t0[1] * 1.9); s1 = (tw[0][0] + t0[0] * 2.6, tw[0][1] + t0[1] * 2.6)
-mb('glassLit_gg').add([(s0[0] + n0[0] * 0.02, 1.5, s0[1] + n0[1] * 0.02), (s1[0] + n0[0] * 0.02, 1.5, s1[1] + n0[1] * 0.02),
+mb('win_gg').add([(s0[0] + n0[0] * 0.02, 1.5, s0[1] + n0[1] * 0.02), (s1[0] + n0[0] * 0.02, 1.5, s1[1] + n0[1] * 0.02),
                        (s1[0] + n0[0] * 0.02, 11.4, s1[1] + n0[1] * 0.02), (s0[0] + n0[0] * 0.02, 11.4, s0[1] + n0[1] * 0.02)],
                       [(0, 0), (1, 0), (1, 5), (0, 5)], (n0[0], 0, n0[1]))
 # a vertical reveal line (expansion joint) as in the photos, every ~17 m on the b→c and c→d faces
@@ -197,8 +197,8 @@ MATS = {
     'gg_cap': material(bpy, TEX, 'gg_cap', '#c9c2b2', 0.8),
     'gg_frame': material(bpy, TEX, 'gg_frame', '#2c3a4e', 0.5, 0.3),
     'gg_dark': material(bpy, TEX, 'gg_dark', '#1c1c1d', 1.0),
-    'glassLit_gg': material(bpy, TEX, 'glassLit_gg', '#5d6c82', 0.15, image='gg_window.jpg'),
-    'glass_gg_door': material(bpy, TEX, 'glass_gg_door', '#4a5566', 0.15, image='gg_window.jpg'),
+    'win_gg': material(bpy, TEX, 'win_gg', '#ffffff', 0.12, 0.2, image='gg_window.jpg'),
+    'win_gg_door': material(bpy, TEX, 'win_gg_door', '#ffffff', 0.12, 0.2, image='gg_window.jpg'),
 }
 for ob in list(bpy.data.objects): bpy.data.objects.remove(ob)
 write_blend(bpy, 'gainsborough_garage', 'gg_', MATS, OUT)

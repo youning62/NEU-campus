@@ -197,6 +197,7 @@ stall_lines(107.4, 115.6)
 PLAN['lines'].append({'mat': 'yellow', 'a': P(8.0, STALL1), 'b': P(115.6, STALL1), 'w': 0.10, 'dash': None, 'skip': [[44.0, 48.6], [97.6, 107.4]]})
 # hatched access aisles between accessible stalls (yellow diagonal hatch) at u 10.75-13.5 and 21.75-24.5, and blue symbol stalls
 HATCH = []
+HATCH_U = (10.75, 21.75, 35.5)
 for a in (10.75, 21.75, 35.5):
     HATCH.append([a, a + 2.75])
     for k in range(5):
@@ -296,6 +297,56 @@ tree(114.5, 19.5, 'zelkova', 7.5, 6.0)       # rob3 lot island
 tree(150.0, 22.5, 'spruce', 7.0, 3.5)        # rob3: conifer by the door
 tree(176.0, 14.4, 'zelkova', 7.0, 5.0)       # rob4: young tree on the face bed
 tree(124.0, 1.2, 'londonplane', 10.0, 9.0)   # rob3 180: tree at the end of the ivy wall
+
+tree(141.0, face_v(141.0) - 0.9, 'cherry', 5.5, 4.5)       # rob3: small tree left of the garage door
+tree(156.0, face_v(156.0) - 0.9, 'zelkova', 6.5, 5.0)      # rob3: shrubby tree right of the door
+tree(186.0, face_v(186.0) - 0.9, 'honeylocust', 7.0, 4.5)  # rob4: young trees on the c->d bed
+tree(196.0, face_v(196.0) - 0.9, 'honeylocust', 6.5, 4.0)
+
+# ---- round 2: lot rows + curbed median island (rob3: nose-in cars both sides of a mulch island, lamp on it)
+LOT_U0, LOT_U1, ROW, ISW = 120.0, 144.0, 5.3, 1.6
+def lot_base(u): return road_nw(u)
+isl = [(u, lot_base(u) + ROW) for u in (LOT_U0, 126.0, 132.0, 138.0, LOT_U1)]
+isl += [(u, lot_base(u) + ROW + ISW) for u in (LOT_U1, 138.0, 132.0, 126.0, LOT_U0)]
+slab('mulch', uvpoly(isl), MULCH_Y, curb='granite')
+prop('lamp', 132.0, lot_base(132.0) + ROW + ISW / 2)
+lot_stalls = []
+u = LOT_U0
+while u + 2.75 <= LOT_U1 + 1e-6:
+    for (v0, v1, nose) in ((lot_base(u) + 0.2, lot_base(u) + ROW, +1), (lot_base(u) + ROW + ISW, lot_base(u) + 2 * ROW + ISW - 0.2, -1)):
+        lot_stalls.append((u + 1.375, (v0 + v1) / 2, nose))
+    u += 2.75
+uu = LOT_U0
+while uu <= LOT_U1 + 1e-6:
+    PLAN['lines'].append({'mat': 'yellow', 'a': P(uu, lot_base(uu) + 0.3), 'b': P(uu, lot_base(uu) + ROW), 'w': 0.10})
+    PLAN['lines'].append({'mat': 'yellow', 'a': P(uu, lot_base(uu) + ROW + ISW), 'b': P(uu, lot_base(uu) + 2 * ROW + ISW - 0.3), 'w': 0.10})
+    uu += 2.75
+PLAN['keepOut'].append(uvpoly(isl))
+
+# ---- parked cars (consumed by life/traffic.js through ctx.siteParked): ~75 % of the stalls
+import random
+RP = random.Random(7)
+PLAN['parked'] = []
+def park(u, v, nose, p=0.75):
+    if RP.random() > p: return
+    x, z = P(u, v); x2, z2 = P(u, v + nose)
+    L = math.hypot(x2 - x, z2 - z)
+    t = RP.choice(['sedan', 'sedan', 'suv', 'suv', 'hatch', 'sedan', 'suv', 'pickup'])
+    PLAN['parked'].append({'x': round(x, 2), 'z': round(z, 2), 'hx': round((x2 - x) / L, 4), 'hz': round((z2 - z) / L, 4), 'type': t})
+VC = (STRIP1 + STALL1) / 2 + 0.25
+acc = (8.0, 13.5, 19.0, 24.5, 32.75)
+for (a, b) in ((8.0, 44.0), (48.6, 97.6), (107.4, 115.6)):
+    u = a
+    while u + 2.75 <= b + 1e-6:
+        if not any(h <= u + 0.1 < h + 2.75 for h in HATCH_U):
+            park(u + 1.375, VC, -1, 0.35 if any(abs(u - c) < 0.1 for c in acc) else 0.78)
+        u += 2.75
+for (u, v, nose) in lot_stalls: park(u, v, nose, 0.75)
+for k in range(1, 11):   # garage nose-in stalls (between the 11 painted lines)
+    t0, t1 = k / 12.0, (k + 1) / 12.0
+    ua = gb_a[0] + (gb_b[0] - gb_a[0]) * (t0 + t1) / 2; va = gb_a[1] + (gb_b[1] - gb_a[1]) * (t0 + t1) / 2
+    if 145 <= ua <= 153: continue
+    park(ua + 0.1, va - 4.2, +1, 0.75)
 
 # keep greenery's own data trees off the carriageway / stalls / lot
 PLAN['keepOut'].append(band(U0, U_END, 0.3, lambda u: road_nw(u) - 0.2))

@@ -178,16 +178,20 @@ stencil(56, 3, 'ENTER', 78)
 A.save(os.path.join(OUT, 'atlas.png'))
 print('textures ->', OUT)
 
-# ---- Gainsborough garage window pane (1 pane = 1 tile): dark blue-grey aluminium frame, tinted glass with sky gradient
+# ---- Gainsborough garage window pane (1 tile = 1.6 m bay): blue aluminium frame + thin centre mullion + transom,
+# dark blue tinted glass with a sky-reflection gradient (rob3 / rob4)
 n = 256
 gl = np.zeros((n, n, 3), np.float32)
 grad = np.linspace(0, 1, n)[:, None]
-gl[:] = np.stack([26 + 22 * (1 - grad), 36 + 26 * (1 - grad), 52 + 30 * (1 - grad)], -1)
-gl += rs.normal(0, 3, (n, n, 1))
-fr = np.array([34, 52, 86], np.float32)
-b = 10
+gl[:] = np.stack([22 + 30 * (1 - grad) ** 2, 38 + 40 * (1 - grad) ** 2, 70 + 55 * (1 - grad) ** 2], -1)
+xx = np.arange(n)[None, :]
+gl += (np.clip(1 - np.abs((xx - grad * 180 - 20) / 26.0), 0, 1) * 18)[..., None]   # diagonal sheen
+gl += rs.normal(0, 2, (n, n, 1))
+fr = np.array([38, 60, 98], np.float32)
+b = 6
 gl[:b, :] = fr; gl[-b:, :] = fr; gl[:, :b] = fr; gl[:, -b:] = fr
-gl[n // 2 - 3:n // 2 + 3, :] = fr * 0 + fr   # transom
+gl[:, n // 2 - 2:n // 2 + 2] = fr      # centre mullion
+gl[int(n * 0.38) - 2:int(n * 0.38) + 2, :] = fr   # transom
 save(gl, 'gg_window.png')
 
 # opaque tiles -> JPEG copies (smaller GLB; the builder loads the .jpg)

@@ -544,6 +544,12 @@ export function buildTraffic(ctx, opts = {}) {
       }
     }
   }
+  // site modules can add parked cars in their own lots/stalls: ctx.siteParked = [{x, z, hx, hz, type?, color?}] (hx,hz = unit heading)
+  for (const sp of ctx.siteParked || []) {
+    const ti = TI[sp.type] ?? TI.sedan;
+    if (ti == null) continue;
+    spots[ti].push({ x: sp.x, z: sp.z, hx: sp.hx, hz: sp.hz, color: sp.color ?? (sp.type === 'van' ? 0xf4f4f2 : pick(PAINTS)), dist: 0 });
+  }
   let parkCenter = null;
   const col = new THREE.Color();
   function refreshParked(px, pz) {

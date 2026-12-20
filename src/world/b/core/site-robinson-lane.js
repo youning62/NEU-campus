@@ -69,6 +69,9 @@ export async function build(ctx) {
   for (const p of PLAN.keepOut) ctx.siteKeepOut.push(p);
   ctx.siteTrees = ctx.siteTrees || [];
   for (const t of PLAN.trees) ctx.siteTrees.push(t);
+  // parked cars in the wall stalls / lot rows / garage nose-in stalls (rendered by life/traffic.js's parked pool)
+  ctx.siteParked = ctx.siteParked || [];
+  for (const p of PLAN.parked || []) ctx.siteParked.push(p);
   // ---- labels
   const L = PLAN.labels;
   ctx.labels.add({ name: 'Service road (Robinson – Gainsborough)', zh: '罗宾逊楼后服务路', x: L.road[0], z: L.road[1], kind: 'area', radius: 25,
