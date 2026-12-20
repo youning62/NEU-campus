@@ -9,7 +9,9 @@ References: owner 360 photos 1, 2, 9, 10 (2026-12, reference only), OSM footways
 (src/data/osm.json): footway (72.1,24.2)->(86.2,50.4)->(95.0,68.8), steps (72.1,24.2)->(68.7,16.8).
 Game coords: x east, z south; Blender: X east, Y north (= -z), Z up.
 """
-import bpy, bmesh, math, json, os, random
+import bpy, bmesh, math, json, os, random, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pitlib as PL
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 PLAN = os.path.join(REPO, 'src/world/b/core/_site/blackman-path.json')
@@ -193,7 +195,7 @@ def main():
     M_VC = mat('fix_path-vc', vc=True, rough=0.88)
     M_ST = mat('fix_path-steel', base=BLACK, rough=0.45, metal=0.6)
     vc, st = MB(), MB()
-    plan = {'walk': [], 'coll': [], 'ko': [], 'koTrees': []}
+    plan = {'walk': [], 'coll': [], 'ko': [], 'koTrees': [], 'pits': []}
 
     # ================================================================ 1. mural stair + raised terrace (north end)
     # just west of Ell Hall's SW corner (round 2: photo 9's tall right-hand wall is Ell's west end, 19.5 m); photo 9: ~9 risers, mural-painted risers, black iron rails both sides
@@ -201,7 +203,9 @@ def main():
     # the stair (bistro tables there), the terrace runs north toward Ell's west entrance / Krentzman.
     S = Frame((68.7, 16.8), (67.1 - 68.7, 13.4 - 16.8))   # mural stair = OSM footway 68.7,16.8 -> 67.1,13.4 (photo 9: right = Ell's west end)
     NR, RISE, RUN, HW = 9, 0.16, 0.33, 2.2
-    TY = NR * RISE; S_TOP = (NR - 1) * RUN; S_END = 12.0; S_RAMP = 18.0; TW0, TW1 = -3.0, 5.5
+    TY = NR * RISE; S_TOP = (NR - 1) * RUN; S_END = 4.6; NRUN = 0.30; S_N = S_END + (NR - 1) * NRUN; TW0, TW1 = -3.0, 5.5
+    # round 3: the terrace is only the stair's top landing (photo 9 tables); the Richards-Ell passage north of it is at
+    # grade (photo 8), so a plain granite flight of 9 risers takes the landing back down to grade by z ~ 10.5
     for k in range(1, NR):
         S.box(vc, (k - 1) * RUN, k * RUN, -HW, HW, 0, k * RISE, GRANITE, {'top': CONC})
         # mural riser: stylised colour blocks on the riser face (1 cm proud)
@@ -220,19 +224,19 @@ def main():
                 MURAL[rnd.randrange(len(MURAL))])
     # terrace slab (brick top, granite-faced retaining walls)
     S.box(vc, S_TOP, S_END, TW0, TW1, 0, TY, GRANITE_D, {'top': BRICK})
-    # north ramp down to grade (sloped top)
-    p = [S.P(S_END, TW0 + 0.8, 0), S.P(S_RAMP, TW0 + 0.8, 0), S.P(S_RAMP, TW1 - 1.0, 0), S.P(S_END, TW1 - 1.0, 0)]
-    q = [S.P(S_END, TW0 + 0.8, TY), S.P(S_RAMP, TW0 + 0.8, 0.02), S.P(S_RAMP, TW1 - 1.0, 0.02), S.P(S_END, TW1 - 1.0, TY)]
-    vc.box8(p + q, GRANITE_D, {'top': BRICK})
+    # north flight down to grade (plain granite, concrete treads)
+    for j in range(1, NR):
+        S.box(vc, S_END + (j - 1) * NRUN, S_END + j * NRUN, -HW, HW, 0, TY - j * RISE, GRANITE, {'top': CONC})
     plan['walk'].append({'kind': 'stair', 'poly': [S.xz(0, -HW), S.xz(S_TOP, -HW), S.xz(S_TOP, HW), S.xz(0, HW)],
                          'o': S.xz(0, 0), 'a': [S.a[0], S.a[1]], 'rise': RISE, 'run': RUN, 'top': TY})
     plan['walk'].append({'kind': 'flat', 'poly': [S.xz(S_TOP - 0.02, TW0), S.xz(S_END, TW0), S.xz(S_END, TW1), S.xz(S_TOP - 0.02, TW1)], 'y': TY})
-    plan['walk'].append({'kind': 'ramp', 'poly': [S.xz(S_END - 0.02, TW0 + 0.8), S.xz(S_RAMP, TW0 + 0.8), S.xz(S_RAMP, TW1 - 1.0), S.xz(S_END - 0.02, TW1 - 1.0)],
-                         'o': S.xz(S_END, 0), 'a': [S.a[0], S.a[1]], 'len': S_RAMP - S_END, 'top': TY})
+    plan['walk'].append({'kind': 'stair', 'poly': [S.xz(S_N, -HW), S.xz(S_END, -HW), S.xz(S_END, HW), S.xz(S_N, HW)],
+                         'o': S.xz(S_N, 0), 'a': [-S.a[0], -S.a[1]], 'rise': RISE, 'run': NRUN, 'top': TY})
     # retaining-wall colliders (walls of the raised slab, the player steps up only via stair / ramp)
-    plan['coll'].append({'pts': [S.xz(S_TOP, -HW), S.xz(S_TOP, TW0), S.xz(S_END, TW0), S.xz(S_END, TW0 + 0.8), S.xz(S_RAMP, TW0 + 0.8)], 'y0': 0, 'y1': TY + 1.0})
-    plan['coll'].append({'pts': [S.xz(S_TOP, HW), S.xz(S_TOP, TW1), S.xz(S_END, TW1), S.xz(S_END, TW1 - 1.0), S.xz(S_RAMP, TW1 - 1.0)], 'y0': 0, 'y1': TY + 1.0})
-    plan['ko'].append([S.xz(-0.5, TW0 - 0.3), S.xz(S_RAMP, TW0 - 0.3), S.xz(S_RAMP, TW1 + 0.3), S.xz(-0.5, TW1 + 0.3)])
+    plan['coll'].append({'pts': [S.xz(S_TOP, -HW), S.xz(S_TOP, TW0), S.xz(S_END, TW0), S.xz(S_END, -HW), S.xz(S_N, -HW)], 'y0': 0, 'y1': TY + 1.0})
+    plan['coll'].append({'pts': [S.xz(S_TOP, HW), S.xz(S_TOP, TW1), S.xz(S_END, TW1), S.xz(S_END, HW), S.xz(S_N, HW)], 'y0': -1.3, 'y1': TY + 1.0})
+    plan['ko'].append([S.xz(-0.5, TW0 - 0.3), S.xz(S_END + 0.3, TW0 - 0.3), S.xz(S_END + 0.3, -HW - 0.3), S.xz(S_N + 0.3, -HW - 0.3),
+                       S.xz(S_N + 0.3, HW + 0.3), S.xz(S_END + 0.3, HW + 0.3), S.xz(S_END + 0.3, TW1 + 0.3), S.xz(-0.5, TW1 + 0.3)])
 
     # railings: black iron, square balusters at 0.13 m, top rail 0.95 m over the nosing line
     def rail_line(F, pts_st, h=0.95, bal=0.13, post=1.6):
@@ -256,10 +260,12 @@ def main():
     for s, g in ((-0.2, 0.0), (S_TOP * 0.5, step_g(S_TOP * 0.5)), (S_TOP, TY)):
         beam(st, S.P(s, 0, g), S.P(s, 0, g + 0.95 + (RISE if s > 0 else 0)), 0.05, BLACK)
     # terrace edge railings: west edge, south edge east of the stair
-    rail_line(S, [(S_TOP + 0.08, TW0 + 0.08, TY), (S_END, TW0 + 0.08, TY), (S_END, TW0 + 0.88, TY), (S_RAMP - 0.5, TW0 + 0.88, 0.1)])
-    rail_line(S, [(S_TOP + 0.08, HW + 0.1, TY), (S_TOP + 0.08, TW1 - 0.08, TY)])
+    rail_line(S, [(S_TOP + 0.08, TW0 + 0.08, TY), (S_END - 0.08, TW0 + 0.08, TY), (S_END - 0.08, -HW - 0.1, TY)])
+    rail_line(S, [(S_TOP + 0.08, HW + 0.1, TY), (S_TOP + 0.08, TW1 - 0.08, TY), (S_END - 0.08, TW1 - 0.08, TY), (S_END - 0.08, HW + 0.1, TY)])
+    for t in (-HW + 0.08, HW - 0.08):   # north flight side rails
+        rail_line(S, [(S_END - 0.08, t, TY), (S_END + 0.05, t, TY), (S_N - NRUN, t, RISE), (S_N + 0.3, t, 0.0)])
     # bistro tables + chairs on the terrace (east part)
-    for (s, t) in ((4.3, 3.6), (6.6, 3.4), (9.0, 3.7)):
+    for (s, t) in ((3.6, 3.15), (3.6, 4.85)):
         x, y, z = S.P(s, t, TY)
         beam(st, (x, TY, z), (x, TY + 0.72, z), 0.06, BLACK)
         for k in range(8):
@@ -375,7 +381,7 @@ def main():
             sA = s_start + sgn * (j - 1) * run; sB = sA + sgn * run
             y = land_y - j * rise
             col = colours[(n - j) % len(colours)]
-            W.box(vc, min(sA, sB), max(sA, sB), out0 + 0.06, out1 - 0.06, y - 0.04, y, col)              # tread
+            W.box(vc, min(sA, sB), max(sA, sB), out0 + 0.06, out1 - 0.06, y - 0.04, y, col, {'bottom': BLACK, 0: BLACK, 2: BLACK})  # tread
             W.box(vc, sA - 0.012, sA + 0.012, out0 + 0.06, out1 - 0.06, y, y + rise - 0.04, col)  # riser
         # stringers (both sides) and railings
         sEnd = s_start + sgn * (n - 1) * run
@@ -385,7 +391,7 @@ def main():
         rail_line(W, [(s_land0 if sgn > 0 else s_land1, out0 + 0.03, land_y), (s_land0 if sgn > 0 else s_land1, out1 - 0.03, land_y)], h=0.95, bal=0.12)
         if door:   # glazed steel double door + transom on the wall at the landing (photo 2)
             sm = (s_land0 + s_land1) / 2
-            W.box(vc, sm - 0.85, sm + 0.85, -0.02, 0.02, land_y, land_y + 2.75, '#56636e')            # glass
+            W.box(vc, sm - 0.85, sm + 0.85, -0.02, 0.02, land_y, land_y + 2.75, '#9fb0bd')            # glass
             for (a, b) in ((-0.9, -0.82), (-0.04, 0.04), (0.82, 0.9)):
                 W.box(st, sm + a, sm + b, -0.02, 0.06, land_y, land_y + 2.8, BLACK)
             for y_ in (land_y, land_y + 1.05, land_y + 2.2, land_y + 2.72):
@@ -416,6 +422,104 @@ def main():
                                             (21.8, 4.75, 0.6, 0.45, '#e0b24a'), (22.8, 4.8, 0.8, 0.5, '#8fa86a'), (21.2, 3.2, 0.5, 0.5, '#b04a6a')]):
         Bf.box(vc, s - w / 2 - 0.04, s + w / 2 + 0.04, -0.01, 0.03, y - h / 2 - 0.04, y + h / 2 + 0.04, '#e8e6e0')
         Bf.box(vc, s - w / 2, s + w / 2, 0.03, 0.04, y - h / 2, y + h / 2, col)
+
+    # ================================================================ 4. sunken stairwells (owner, 2026-12-20)
+    # photo 9: both doors flanking the mural stair are reached by stairs going DOWN from the corridor: right = a
+    # basement door under the terrace's south face next to Ell's west wall (stair along Ell's wall, descending north,
+    # landing in front of the door + a basement window), left = the Richards-Hayden link's door (perpendicular stair).
+    pvc, pst = MB(), MB()
+    BLK_RAIL = BLACK
+    PCONC = '#aeaaa2'; PFLOOR = '#9b6656'; PGRAN = '#b0aea8'
+
+    def stair_boxes(F, s_top, s_dir, t0, t1, n_tread, rise, run, depth):
+        """treads descending from s_top in direction s_dir (+1/-1) between t0..t1 (frame F)"""
+        for j in range(1, n_tread + 1):
+            sa = s_top + s_dir * (j - 1) * run; sb = s_top + s_dir * j * run
+            F.box(pvc, min(sa, sb), max(sa, sb), t0, t1, -depth, -j * rise, PGRAN, {'top': CONC})
+            # nosing line
+            sn = sa + s_dir * 0.04
+            F.box(pvc, min(sa, sn), max(sa, sn), t0, t1, -j * rise, -j * rise + 0.004, '#7d7b76')
+
+    def add_pit(F, outline_st, depth, walk, rails, rail_col, entry=(), cope_edges=(), pieces=None, wcol=PCONC):
+        ol = [F.xz(s_, t_) for (s_, t_) in outline_st]
+        PL.walls(pvc, ol, depth, wcol, pieces=pieces)
+        PL.floor(pvc, ol, depth, PFLOOR)
+        PL.coping(pvc, ol, cope_edges, PGRAN)
+        n = len(ol)
+        for i in range(n):        # wall colliders (inside the pit only)
+            if i in entry:
+                continue
+            plan['coll'].append({'pts': [ol[i], ol[(i + 1) % n]], 'y0': round(-depth - 0.2, 2), 'y1': 0.25})
+        for r in rails:           # railings at grade on the coping
+            pts = [F.P(s_, t_, PL.COPE) for (s_, t_) in r]
+            PL.pipe_rail(beam, pst, pts, rail_col, h=0.95, mid=0, bal=0.13, post=1.4)
+            plan['coll'].append({'pts': [F.xz(s_, t_) for (s_, t_) in r], 'y0': 0.0, 'y1': 1.0})
+        plan['pits'].append({'mask': ol, 'walk': walk})
+        plan['ko'].append(ol)
+        return ol
+
+    # ---- 4a. right: Ell west wall / terrace south face (frame S: s up the mural stair, t east)
+    DR, NRR, RUNR = 1.05, 6, 0.30; RSR = DR / NRR
+    SA = -1.9; SL = SA + (NRR - 1) * RUNR          # stair top edge, landing start
+    TE = 5.12                                       # just inside Ell's west wall (t = 5.16..5.19 here)
+    TS0 = 3.75; TL0 = 2.5
+    outline = [(SA, TS0), (SA, TE), (S_TOP, TE), (S_TOP, TL0), (SL, TL0), (SL, TS0)]
+    stair_boxes(S, SA, +1, TS0, TE, NRR - 1, RSR, RUNR, DR)
+    walk = [{'kind': 'pitstair', 'poly': [S.xz(s_, t_) for (s_, t_) in outline], 'o': S.xz(SA, 0), 'a': [S.a[0], S.a[1]],
+             'rise': round(RSR, 4), 'run': RUNR, 'depth': DR}]
+    add_pit(S, outline, DR, walk,
+            rails=[[(S_TOP - 0.05, TL0 - 0.12), (SL - 0.12, TL0 - 0.12), (SL - 0.12, TS0 - 0.12), (SA - 0.1, TS0 - 0.12)]],
+            rail_col=BLK_RAIL, cope_edges=(0, 3, 4, 5), entry=(0,))
+    # basement double door under the terrace edge (black frames, dark glass) + steel lintel
+    dm0, dm1 = 2.8, 4.4
+    S.box(pvc, S_TOP - 0.03, S_TOP - 0.01, dm0, dm1, -DR, 1.0, '#2c3238')
+    for (a_, b_) in ((dm0 - 0.06, dm0 + 0.02), ((dm0 + dm1) / 2 - 0.04, (dm0 + dm1) / 2 + 0.04), (dm1 - 0.02, dm1 + 0.06)):
+        S.box(pst, S_TOP - 0.07, S_TOP, a_, b_, -DR, 1.02, BLACK)
+    for y_ in (-DR, 0.0, 0.95):
+        S.box(pst, S_TOP - 0.07, S_TOP, dm0 - 0.06, dm1 + 0.06, y_, y_ + 0.07, BLACK)
+    S.box(pst, S_TOP - 0.06, S_TOP, TL0, TE, 1.12, 1.27, BLACK)                       # lintel band under the coping
+    # basement window in Ell's west wall above the landing (photo 9: lit, two mullions)
+    wx0, wx1 = -0.1, 1.9
+    S.box(pvc, wx0, wx1, TE - 0.02, TE + 0.02, -0.55, 0.9, '#d6c7a6')
+    for (a_, b_) in ((wx0 - 0.07, wx0), (wx1, wx1 + 0.07), ((wx0 + wx1) / 2 - 0.04, (wx0 + wx1) / 2 + 0.04)):
+        S.box(pvc, a_, b_, TE - 0.05, TE + 0.03, -0.62, 0.97, '#8e9297')
+    for y_ in (-0.62, 0.17, 0.9):
+        S.box(pvc, wx0 - 0.07, wx1 + 0.07, TE - 0.05, TE + 0.03, y_, y_ + 0.07, '#8e9297')
+    # wall-mounted handrail on Ell's side down the stair
+    hr = [S.P(SA + 0.12, TE - 0.1, 0.9 - RSR * 0.6), S.P(SA + 0.15, TE - 0.1, 0.9 - RSR), S.P(SL, TE - 0.1, 0.9 - DR + RSR), S.P(SL + 0.4, TE - 0.1, 0.9 - DR)]
+    for i in range(len(hr) - 1):
+        beam(pst, hr[i], hr[i + 1], 0.045, BLACK)
+    for f in (0.1, 0.5, 0.9):
+        q = tuple(hr[1][k] + (hr[2][k] - hr[1][k]) * f for k in range(3))
+        beam(pst, q, (q[0] + S.c[0] * 0.08, q[1], q[2] + S.c[1] * 0.08), 0.03, BLACK)
+
+    # ---- 4b. left: Richards-Hayden link door (link east face, OSM w694291733 edge (59.9,17.4)->(62.3,22.7))
+    Lf = Frame((59.9, 17.4), (62.3 - 59.9, 22.7 - 17.4), flip=True)   # s along the face toward Hayden, t outward (ENE)
+    assert Lf.c[0] > 0
+    DL, NRL, RUNL = 0.85, 5, 0.30; RSL = DL / NRL
+    U0, U1, VT = 2.75, 5.25, 0.0 + (NRL - 1) * RUNL + 1.3
+    outline = [(U0, 0.0), (U1, 0.0), (U1, VT), (U0, VT)]
+    for j in range(1, NRL):        # treads descending from the top edge (t = VT) toward the door (t = 0)
+        Lf.box(pvc, U0, U1, VT - j * RUNL, VT - (j - 1) * RUNL, -DL, -j * RSL, PGRAN, {'top': CONC})
+        Lf.box(pvc, U0, U1, VT - (j - 1) * RUNL - 0.04, VT - (j - 1) * RUNL, -j * RSL, -j * RSL + 0.004, '#7d7b76')
+    walk = [{'kind': 'pitstair', 'poly': [Lf.xz(s_, t_) for (s_, t_) in outline], 'o': Lf.xz(0, VT), 'a': [-Lf.c[0], -Lf.c[1]],
+             'rise': round(RSL, 4), 'run': RUNL, 'depth': DL}]
+    add_pit(Lf, outline, DL, walk,
+            rails=[[(U0 - 0.12, 0.05), (U0 - 0.12, VT + 0.1)], [(U1 + 0.12, 0.05), (U1 + 0.12, VT + 0.1)]],
+            rail_col=BLK_RAIL, cope_edges=(1, 2, 3), entry=(2,), pieces={0: [(0.0, 0.1), (0.9, 1.0)]}, wcol='#b7b2a8')
+    # the link's door, moved down to the pit floor: dark-framed glazed double door 2.0 x 2.3 + sidelight frame
+    dc = (U0 + U1) / 2
+    Lf.box(pvc, dc - 1.0, dc + 1.0, 0.0, 0.03, -DL, -DL + 2.3, '#3a4149')
+    for a_ in (-1.05, -0.04, 0.97):
+        Lf.box(pst, dc + a_, dc + a_ + 0.08, 0.0, 0.07, -DL, -DL + 2.35, BLACK)
+    for y_ in (-DL, -DL + 1.0, -DL + 2.3):
+        Lf.box(pst, dc - 1.05, dc + 1.05, 0.0, 0.07, y_, y_ + 0.07, BLACK)
+    for a_ in (-0.25, 0.17):       # pull handles
+        Lf.box(pst, dc + a_, dc + a_ + 0.03, 0.07, 0.11, -DL + 0.8, -DL + 1.4, '#9a9ea3')
+    Lf.box(pvc, dc - 1.3, dc + 1.3, -0.02, 0.05, -DL + 2.38, -DL + 2.55, '#c9c4b8')   # stone head over the door
+
+    o1 = pvc.build('pit_path_vc', M_VC, coll); PL.tag_pit(o1)
+    o2 = pst.build('pit_path_steel', M_ST, coll); PL.tag_pit(o2)
 
     # ---------------------------------------------------------------- write meshes + plan
     vc.build('fix_path_site_vc', M_VC, coll)

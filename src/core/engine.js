@@ -20,7 +20,7 @@ const LIGHT = {
 LIGHT.high = LIGHT.med;
 
 export function createEngine(canvas, data) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true, stencil: true }); // stencil: ctx.pits ground openings
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -181,21 +181,105 @@ export function createEngine(canvas, data) {
 
   // ---------- walkable surfaces (stairs, plazas, bridges, platforms) ----------
   // Each: {poly, y} flat, or {poly, fn(x,z)->y}. Player stands on highest surface below head that is <= feet + stepHeight.
-  const surfaces = [];
+  // Pits (sunken stairwells / forecourts below grade): inside a pit polygon the floor is the pit's height (may be
+  // negative) instead of the ground at 0, and ground-layer surfaces (y < GROUND_Y, i.e. paving at grade) are ignored
+  // there; anything higher (a bridge, a landing over the pit) still counts. Pit walls need their own colliders.
+  const surfaces = [], pitSurfaces = [];
+  const GROUND_Y = 0.3;
+  const surfY = (s, x, z) => {
+    const b = s.bb;
+    if (x < b.minX || x > b.maxX || z < b.minZ || z > b.maxZ || !pointInPoly(x, z, s.poly)) return null;
+    return s.fn ? s.fn(x, z) : s.y;
+  };
   const walkable = {
     addFlat(poly, y) { surfaces.push({ poly, y, bb: bbox(poly) }); },
     addFn(poly, fn) { surfaces.push({ poly, fn, bb: bbox(poly) }); },
+    /** pit floor: yOrFn = number or fn(x,z) -> y (stairs down); overlapping pits: the highest wins */
+    addPit(poly, yOrFn) { pitSurfaces.push(typeof yOrFn === 'function' ? { poly, fn: yOrFn, bb: bbox(poly) } : { poly, y: yOrFn, bb: bbox(poly) }); },
     heightAt(x, z, maxY = Infinity) {
-      let best = 0;
+      let best = 0, inPit = false;
+      for (const s of pitSurfaces) {
+        const y = surfY(s, x, z);
+        if (y === null) continue;
+        if (!inPit || y > best) best = y;
+        inPit = true;
+      }
       for (const s of surfaces) {
-        const b = s.bb;
-        if (x < b.minX || x > b.maxX || z < b.minZ || z > b.maxZ) continue;
-        if (!pointInPoly(x, z, s.poly)) continue;
-        const y = s.fn ? s.fn(x, z) : s.y;
+        const y = surfY(s, x, z);
+        if (y === null || (inPit && y < GROUND_Y)) continue;
         if (y <= maxY && y > best) best = y;
       }
       return best;
     },
+  };
+
+  // ---------- pits: visual openings in the ground (stencil) ----------
+  // ctx.pits.add(poly): an invisible mask drawn first writes stencil 1 over the opening; every flat ground-layer mesh
+  // (world bbox max y < GROUND_Y) that overlaps an opening is drawn with stencil test NotEqual 1, so the
+  // ground is cut out there and the pit interior below grade shows. Pit interiors (objects named pit_* in a GLB, or
+  // userData.pit = true anywhere up the parent chain) are never cut. Meshes are (re)classified lazily before a
+  // render whenever the scene's top-level child count or the pit list changed.
+  const pitGroup = new THREE.Group();
+  pitGroup.name = 'pits';
+  scene.add(pitGroup);
+  const pitMaskMat = new THREE.MeshBasicMaterial({
+    colorWrite: false, depthWrite: false, depthTest: false, side: THREE.DoubleSide,
+    stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp,
+  });
+  const pitBoxes = [];
+  let pitSig = '';
+  const isPitObj = (o) => { for (let p = o; p; p = p.parent) if (p.userData.pit || /^pit_/i.test(p.name || '')) return true; return false; };
+  // the stencil test is GL state, not part of the shader program: switch it on around this mesh's draw calls only
+  // (materials stay shared and untouched for every other mesh, no recompiles)
+  const saved = [];
+  function cutBefore(r, s, c, g, m) {
+    saved.push(m.stencilWrite, m.stencilFunc, m.stencilRef, m.stencilFail, m.stencilZFail, m.stencilZPass);
+    m.stencilWrite = true; m.stencilFunc = THREE.NotEqualStencilFunc; m.stencilRef = 1;
+    m.stencilFail = m.stencilZFail = m.stencilZPass = THREE.KeepStencilOp;
+  }
+  function cutAfter(r, s, c, g, m) {
+    if (saved.length < 6) return;
+    [m.stencilWrite, m.stencilFunc, m.stencilRef, m.stencilFail, m.stencilZFail, m.stencilZPass] = saved.splice(-6, 6);
+  }
+  const flagCut = (o) => {
+    if (o.userData.pitCut) return;
+    o.userData.pitCut = true;
+    const b0 = o.onBeforeRender, a0 = o.onAfterRender;
+    o.onBeforeRender = function (...a) { b0.apply(this, a); cutBefore(...a); };
+    o.onAfterRender = function (...a) { cutAfter(...a); a0.apply(this, a); };
+  };
+  const _bb = new THREE.Box3();
+  function syncPits() {
+    const sig = pitBoxes.length + ':' + scene.children.length;
+    if (!pitBoxes.length || sig === pitSig) return;
+    pitSig = sig;
+    scene.updateMatrixWorld();
+    scene.traverse((o) => {
+      if (!o.isMesh || o.parent === pitGroup || !o.geometry || !o.material) return;
+      if (o.userData.pitCut) return;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      if (o.isInstancedMesh) { if (!o.boundingBox) o.computeBoundingBox(); _bb.copy(o.boundingBox); } else _bb.copy(o.geometry.boundingBox);
+      _bb.applyMatrix4(o.matrixWorld);
+      if (_bb.max.y >= GROUND_Y || _bb.isEmpty()) return;
+      if (!pitBoxes.some((b) => _bb.max.x >= b.minX && _bb.min.x <= b.maxX && _bb.max.z >= b.minZ && _bb.min.z <= b.maxZ)) return;
+      if (isPitObj(o)) return;
+      flagCut(o);
+    });
+  }
+  const pits = {
+    /** opening polygon [[x,z],...] at grade (y = 0) */
+    add(poly, { y = 0.005 } = {}) {
+      const shape = new THREE.Shape(poly.map(([x, z]) => new THREE.Vector2(x, -z)));
+      const g = new THREE.ShapeGeometry(shape);
+      g.rotateX(-Math.PI / 2); g.translate(0, y, 0);
+      const m = new THREE.Mesh(g, pitMaskMat);
+      m.renderOrder = -1e6; m.castShadow = m.receiveShadow = false; m.userData.pit = true;
+      pitGroup.add(m);
+      pitBoxes.push(bbox(poly));
+      pitSig = '';
+      return m;
+    },
+    sync: syncPits,
   };
 
   // ---------- labels / locations ----------
@@ -234,7 +318,11 @@ export function createEngine(canvas, data) {
     if (post) post.setSize(window.innerWidth, window.innerHeight);
   });
 
-  const ctx = { THREE, renderer, scene, camera, sky, sun, hemi, time, colliders, walkable, labels, onUpdate, updaters, data, quality };
+  const ctx = { THREE, renderer, scene, camera, sky, sun, hemi, time, colliders, walkable, pits, labels, onUpdate, updaters, data, quality };
+  { // classify ground meshes for pit openings before each render of the main scene (cheap when nothing changed)
+    const render0 = renderer.render.bind(renderer);
+    renderer.render = (s, c) => { if (s === scene) syncPits(); return render0(s, c); };
+  }
   // ---------- post chain: ctx.post.render(dt) replaces renderer.render(scene, camera) in the frame loop ----------
   // Until main.js calls ctx.post.render(), the plain renderer.render(scene, camera) call from the loop is routed
   // through the chain (guarded against re-entry; any other scene/camera, e.g. PMREM, passes straight through).

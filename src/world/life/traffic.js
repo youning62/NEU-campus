@@ -505,6 +505,9 @@ export function buildTraffic(ctx, opts = {}) {
     const a = r.p[k - 1], b = r.p[k]; crossGrid.add((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, { a, b });
   }
   const stops = (ctx.data.stops || []).map((st) => [st.x, st.z]).filter((q) => isFinite(q[0]));
+  // Huntington campus side along Krentzman Quad / Dodge Hall (owner photo 5): travel lane + red bus lane, no parking.
+  // Quad frame (origin Ell Hall doors, t toward Huntington): carriageway t 59..73, x ~10..125
+  const noParkCampus = (x, z) => { const dx = x - 87.85, dz = z + 8.7, sq = dx * 0.88 - dz * 0.474, tq = -dx * 0.474 - dz * 0.88; return tq > 58 && tq < 74 && sq > -52 && sq < 78; };
   const parkTypes = [['sedan', 110], ['suv', 90], ['hatch', 60], ['van', 8], ['pickup', 14]];
   for (const e of edges) {
     const w = e.way;
@@ -525,6 +528,7 @@ export function buildTraffic(ctx, opts = {}) {
         if (R() < 0.72) {
           samplePath(path, sc * path.len / e.len, 0, tmp);
           let ok = Math.hypot(tmp.x, tmp.z) < 1200 && !(ctx.footprints && ctx.footprints.at && ctx.footprints.at(tmp.x, tmp.z));
+          if (ok && w.name === 'Huntington Avenue' && noParkCampus(tmp.x, tmp.z)) ok = false;
           if (ok) crossGrid.query(tmp.x, tmp.z, 30, (sg) => { if (ok && distToSeg(tmp.x, tmp.z, sg.a[0], sg.a[1], sg.b[0], sg.b[1]) < 4.5) ok = false; });
           if (ok) for (const st of stops) if (Math.abs(st[0] - tmp.x) < 14 && Math.abs(st[1] - tmp.z) < 14) { ok = false; break; }
           if (ok) segGrid.query(tmp.x, tmp.z, 40, (sg) => {

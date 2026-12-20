@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { Kit, nightLit, frameBox, frame } from './_kit/index.js';
 import PATH from './_site/blackman-path.json';
 import { keepOut } from './_site/lib.js';
+import { sunkenPits } from './_site/pits.js';
 
 export const meta = {
   name: 'Blackman Auditorium', zh: '布莱克曼礼堂', region: 'core',
@@ -192,6 +193,7 @@ function corridor(ctx) {
       });
     }
   }
+  sunkenPits(ctx, PATH.pits);
   for (const c of PATH.coll) {
     if (c.circle) ctx.colliders.addCircle(c.circle[0], c.circle[1], c.circle[2], c.y0, c.y1);
     else ctx.colliders.addPolyline(c.pts, c.y0, c.y1);
@@ -199,3 +201,4 @@ function corridor(ctx) {
   // beds: greenery plants its LiDAR crowns there (opt-in); stairs, terrace and the main walk keep trees out
   keepOut(ctx, [...PATH.koTrees.map((p) => { const k = p.slice(); k.trees = 'greenery'; return k; }), ...PATH.ko]);
 }
+

@@ -279,12 +279,18 @@ export async function build(ctx) {
       const A = [58.4, 142.8], U = [0.476, 0.880], N = [-0.880, 0.476];
       const P = (u, d) => [A[0] + U[0] * u + N[0] * d, A[1] + U[1] * u + N[1] * d];
       const LAND = 0.9, RUN = 0.30, NS = 7, RISE = T / NS;
-      ctx.walkable.addFn([P(-5.5, 0), P(16.9, 0), P(16.9, LAND + NS * RUN), P(-5.5, LAND + NS * RUN)], (x, z) => {
+      ctx.walkable.addFn([P(-6.0, 0), P(16.9, 0), P(16.9, LAND + NS * RUN), P(-6.0, LAND + NS * RUN)], (x, z) => {
         const d = (x - A[0]) * N[0] + (z - A[1]) * N[1] - LAND;
         return d <= 0 ? T : Math.max(0, T - Math.ceil(d / RUN) * RISE);
       });
       ctx.colliders.addPolygon([P(17.1, 0.1), P(20.7, 0.1), P(20.7, 2.6), P(17.1, 2.6)], 0, 0.95);
-      ctx.colliders.addPolygon([P(-6.0, 0), P(-5.5, 0), P(-5.5, LAND + NS * RUN), P(-6.0, LAND + NS * RUN)], 0, T + 0.45);
+      // the flight wraps the corner up to the corner-block (eC) doors (photo14)
+      const A2 = [61.4, 134.2], U2 = [-0.869, 0.494], N2 = [-0.494, -0.869];
+      const Q = (u, d) => [A2[0] + U2[0] * u + N2[0] * d, A2[1] + U2[1] * u + N2[1] * d];
+      ctx.walkable.addFn([Q(0.4, -2.2), Q(6.3, -2.2), Q(6.3, -0.47), Q(7.64, -0.47), Q(7.64, 0), Q(9.75, 0), Q(9.75, NS * RUN), Q(0.4, NS * RUN)], (x, z) => {
+        const d = (x - A2[0]) * N2[0] + (z - A2[1]) * N2[1];
+        return d <= 0 ? T : Math.max(0, T - Math.ceil(d / RUN) * RISE);
+      });
     }
     // e2: (69.0,162.4) -> (72.6,169.5): "Snell Library Classrooms" door under an overhang (ref 03)
     const e2 = E(main, [69.0, 162.4], [72.6, 169.5]);

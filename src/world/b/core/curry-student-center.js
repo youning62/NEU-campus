@@ -120,22 +120,29 @@ export async function build(ctx) {
   // ---------------------------------------------------------------- NW entrance corner
   // canopy-wall block (edge 1, u = 2.3 face): sliding doors in a precast surround, red / silver canopy
   {
+    // owner photo 2 (2026-12): the doors open onto a SUNKEN forecourt, 0.85 m below the corridor (fan stair down to it,
+    // modelled as pit_curry_* in site-core-paths.blend), so the whole entrance group sits PIT lower
+    const PIT = 0.85, g = G - PIT;
     const F = E1.F[iE1], s = E1.sOf(iE1, ...W(2.3, 52.0)), dw = 3.4, dh = 3.2;
-    E1.opening(iE1, s - dw / 2, s + dw / 2, G, G + dh, { depth: 0.35, reveal: conc });
-    for (const [a, b] of [[s - dw / 2, s], [s, s + dw / 2]]) K.glass(F, a, b, G, G + 2.35, -0.35, 'door2', true);
-    K.glass(F, s - dw / 2, s + dw / 2, G + 2.35, G + dh, -0.35, 'storeAlu', true);
+    E1.opening(iE1, s - dw / 2, s + dw / 2, Math.max(0, g), g + dh, { depth: 0.35, reveal: conc });
+    for (const [a, b] of [[s - dw / 2, s], [s, s + dw / 2]]) K.glass(F, a, b, g, g + 2.35, -0.35, 'door2', true);
+    K.glass(F, s - dw / 2, s + dw / 2, g + 2.35, g + dh, -0.35, 'storeAlu', true);
     const cb = K.bk(conc);
-    frameBox(cb, F, s - dw / 2 - 0.9, s - dw / 2, 0, G + dh + 0.1, -0.01, 0.18);
-    frameBox(cb, F, s + dw / 2, s + dw / 2 + 1.0, 0, G + dh + 0.1, -0.01, 0.18);
+    frameBox(cb, F, s - dw / 2 - 0.9, s - dw / 2, -PIT, g + dh + 0.1, -0.01, 0.18);
+    frameBox(cb, F, s + dw / 2, s + dw / 2 + 1.0, -PIT, g + dh + 0.1, -0.01, 0.18);
+    // reveal below grade (the wall mass starts at y = 0): jambs + threshold behind the sunken doors
+    frameBox(cb, F, s - dw / 2 - 0.02, s - dw / 2, -PIT, 0.02, -0.36, 0.0);
+    frameBox(cb, F, s + dw / 2, s + dw / 2 + 0.02, -PIT, 0.02, -0.36, 0.0);
+    frameBox(cb, F, s - dw / 2, s + dw / 2, -PIT - 0.05, -PIT + 0.005, -0.36, 0.0);
     // canopy: left 2.7 m perforated silver ("Curry"), right 2.9 m red ("Student Center"), 1.1 m deep fascia, sloped top
-    const c0 = s - dw / 2 - 0.9, c1 = c0 + 5.6, cm = c0 + 2.7, y0 = 3.35, y1 = 4.45, D = 1.4;
+    const c0 = s - dw / 2 - 0.9, c1 = c0 + 5.6, cm = c0 + 2.7, y0 = 3.35 - PIT, y1 = 4.45 - PIT, D = 1.4;
     frameBox(K.bk(alu), F, c0, cm, y0, y1, 0, D);
     frameBox(K.bk(red), F, cm, c1, y0, y1, 0, D);
     K.sign(F, (c0 + cm) / 2, (y0 + y1) / 2 + 0.03, 'Curry', { h: 0.42, color: '#ffffff', font: 'Helvetica, Arial, sans-serif', weight: 'bold', d: D + 0.02, glow: true });
     K.sign(F, (cm + c1) / 2, (y0 + y1) / 2, 'Student Center', { h: 0.3, color: '#ffffff', font: '"Segoe UI", Helvetica, Arial, sans-serif', weight: 'normal', d: D + 0.02, glow: true });
     // wall sconce right of the doors + down-lights in the canopy soffit
-    K.box(dark, F, s + dw / 2 + 1.15, s + dw / 2 + 1.45, 2.3, 2.75, 0, 0.14);
-    K.box(lamp, F, s + dw / 2 + 1.17, s + dw / 2 + 1.43, 2.32, 2.4, 0.01, 0.15);
+    K.box(dark, F, s + dw / 2 + 1.15, s + dw / 2 + 1.45, 2.3 - PIT, 2.75 - PIT, 0, 0.14);
+    K.box(lamp, F, s + dw / 2 + 1.17, s + dw / 2 + 1.43, 2.32 - PIT, 2.4 - PIT, 0.01, 0.15);
     for (const o of [-1.2, 0, 1.2]) K.box(lamp, F, s + o - 0.12, s + o + 0.12, y0 - 0.01, y0, 0.6, 0.84);
     // coping on the low parapet
     frameBox(K.bk(dark), F, -0.05, F.L, 9.9, 10.05, -0.01, 0.06);

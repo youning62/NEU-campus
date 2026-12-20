@@ -10,15 +10,15 @@ import { rng, canvasTexture } from '../../../core/util.js';
 
 // reference size of each archetype's geometry: crown width W0 (m), total height H0 (m)
 // lumps: crown blobs; cy/rx/ry crown ellipsoid; trunk: clear trunk height, radius
-export const ARCH = [ // W0 x H0 = the Blender models' normalised crown width x height (make_trees2_blend.py SP)
-  /*0 locust */ { W0: 11, H0: 11, trunkH: 2.6, trunkR: 0.2, cy: 7.4, rx: 4.6, ry: 2.8, lumps: 8, lr: 1.6, cards: 130, cardS: 1.25, flat: 0.75, bark: 0x5e5248 },
-  /*1 plane  */ { W0: 12, H0: 14, trunkH: 2.8, trunkR: 0.3, cy: 8.8, rx: 5.2, ry: 4.4, lumps: 8, lr: 2.3, cards: 120, cardS: 1.6, bark: 0x8a8275, mottled: true },
-  /*2 upright*/ { W0: 9, H0: 14, trunkH: 1.8, trunkR: 0.24, cy: 7.8, rx: 3.9, ry: 5.6, lumps: 8, lr: 1.9, cards: 100, cardS: 1.4, taper: true, bark: 0x6b6259 },
-  /*3 oval   */ { W0: 8.5, H0: 12, trunkH: 2.2, trunkR: 0.24, cy: 7.3, rx: 3.8, ry: 4.4, lumps: 8, lr: 2.0, cards: 110, cardS: 1.5, bark: 0x6e6358 },
-  /*4 vase   */ { W0: 11, H0: 12.5, trunkH: 2.2, trunkR: 0.26, cy: 8.6, rx: 5.0, ry: 3.6, lumps: 8, lr: 1.9, cards: 120, cardS: 1.45, vase: true, bark: 0x7a7066 },
-  /*5 small  */ { W0: 6.5, H0: 6, trunkH: 1.3, trunkR: 0.15, cy: 3.9, rx: 3.0, ry: 2.0, lumps: 6, lr: 1.3, cards: 80, cardS: 1.1, bark: 0x5a4a40 },
-  /*6 conifer*/ { W0: 5.5, H0: 13, trunkH: 0.8, trunkR: 0.24, conifer: true, bark: 0x5b4a3e },
-  /*7 oak    */ { W0: 15, H0: 12.5, trunkH: 2.6, trunkR: 0.38, cy: 8.2, rx: 6.8, ry: 3.6, lumps: 9, lr: 2.5, cards: 120, cardS: 1.7, flat: 0.8, bark: 0x5f574e },
+export const ARCH = [ // W0 x H0 = the Blender models' crown width x total height (r4: research/streets/greenery/make_trees3.py)
+  /*0 locust */ { W0: 13.1, H0: 13.35, trunkH: 2.6, trunkR: 0.2, cy: 7.4, rx: 4.6, ry: 2.8, lumps: 8, lr: 1.6, cards: 130, cardS: 1.25, flat: 0.75, bark: 0x5e5248 },
+  /*1 plane  */ { W0: 13.7, H0: 15.9, trunkH: 2.8, trunkR: 0.3, cy: 8.8, rx: 5.2, ry: 4.4, lumps: 8, lr: 2.3, cards: 120, cardS: 1.6, bark: 0x8a8275, mottled: true },
+  /*2 upright*/ { W0: 10.8, H0: 13.4, trunkH: 1.8, trunkR: 0.24, cy: 7.8, rx: 3.9, ry: 5.6, lumps: 8, lr: 1.9, cards: 100, cardS: 1.4, taper: true, bark: 0x6b6259 },
+  /*3 oval   */ { W0: 12.5, H0: 14.1, trunkH: 2.2, trunkR: 0.24, cy: 7.3, rx: 3.8, ry: 4.4, lumps: 8, lr: 2.0, cards: 110, cardS: 1.5, bark: 0x6e6358 },
+  /*4 vase   */ { W0: 13.0, H0: 14.8, trunkH: 2.2, trunkR: 0.26, cy: 8.6, rx: 5.0, ry: 3.6, lumps: 8, lr: 1.9, cards: 120, cardS: 1.45, vase: true, bark: 0x7a7066 },
+  /*5 small  */ { W0: 8.2, H0: 7.6, trunkH: 1.3, trunkR: 0.15, cy: 3.9, rx: 3.0, ry: 2.0, lumps: 6, lr: 1.3, cards: 80, cardS: 1.1, bark: 0x5a4a40 },
+  /*6 conifer*/ { W0: 6.6, H0: 14.2, trunkH: 0.8, trunkR: 0.24, conifer: true, bark: 0x5b4a3e },
+  /*7 oak    */ { W0: 16.7, H0: 15.3, trunkH: 2.6, trunkR: 0.38, cy: 8.2, rx: 6.8, ry: 3.6, lumps: 9, lr: 2.5, cards: 120, cardS: 1.7, flat: 0.8, bark: 0x5f574e },
   /*8 willow */ { W0: 14, H0: 13, trunkH: 2.4, trunkR: 0.42, cy: 7.0, rx: 6.2, ry: 5.2, lumps: 9, lr: 2.4, cards: 120, cardS: 1.2, weep: true, bark: 0x6a5e50 },
 ];
 
@@ -158,21 +158,51 @@ export function buildArch(i, lod) {
 }
 
 // ---------------------------------------------------------------- materials
-/** atlas 512x256: left = opaque mottle (crowns, bark), right = alpha leaf cluster (cards) */
+/** atlas 512x512: left = opaque mottle (crown cores, bark), right = two alpha leaf sprays (cards: top / bottom cell).
+ * r4 (photo-fix): sprays are open twig fans of small leaflets with sky gaps (compound-leaf / small-leaf street trees),
+ * not a solid disc; neutral grey (the species tint colours them), lighter leaf tops, darker undersides. */
 function atlasTexture() {
-  return canvasTexture(512, 256, (g, w, h) => {
+  return canvasTexture(512, 512, (g, w, h) => {
     g.clearRect(0, 0, w, h);
-    g.fillStyle = '#c4c4c4'; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = '#c4c4c4'; g.fillRect(0, 0, 256, 512);
     const r = rng(77);
-    for (let i = 0; i < 2600; i++) {
-      const x = r() * 256, y = r() * 256, l = 120 + r() * 135;
+    for (let i = 0; i < 5200; i++) {
+      const x = r() * 256, y = r() * 512, l = 120 + r() * 135;
       g.fillStyle = `rgb(${l | 0},${l | 0},${l * 0.96 | 0})`;
       g.save(); g.translate(x, y); g.rotate(r() * 6.28); g.beginPath(); g.ellipse(0, 0, 3 + r() * 3, 1.6 + r() * 1.4, 0, 0, 6.283); g.fill(); g.restore();
     }
-    for (let i = 0; i < 340; i++) {
-      const ang = r() * 6.283, rr = Math.sqrt(r()) * 104, x = 384 + Math.cos(ang) * rr, y = 128 + Math.sin(ang) * rr, l = 150 + r() * 105;
-      g.fillStyle = `rgb(${l * 0.95 | 0},${l | 0},${l * 0.85 | 0})`;
-      g.save(); g.translate(x, y); g.rotate(r() * 6.28); g.beginPath(); g.ellipse(0, 0, 8 + r() * 5, 3.5 + r() * 2.5, 0, 0, 6.283); g.fill(); g.restore();
+    // bark strip (u 0.005-0.055, the r4 Blender templates' trunks / limbs): low-contrast vertical fissures
+    g.fillStyle = '#b4b2ae'; g.fillRect(0, 0, 30, 512);
+    for (let i = 0; i < 260; i++) {
+      const x = r() * 30, y = r() * 512, l = 140 + r() * 70;
+      g.fillStyle = `rgb(${l | 0},${l * 0.98 | 0},${l * 0.95 | 0})`; g.fillRect(x, y, 1.5 + r() * 2.5, 12 + r() * 40);
+    }
+    for (const cy of [128, 384]) {
+      const cx = 384;
+      // twigs fanning out from a point below the cell centre; leaflets along each twig, gaps between twigs
+      const nt = 9 + Math.floor(r() * 3);
+      for (let t = 0; t < nt; t++) {
+        const ang = -Math.PI / 2 + (t / (nt - 1) - 0.5) * 2.9 + (r() - 0.5) * 0.25, len = 70 + r() * 45;
+        const x0 = cx + (r() - 0.5) * 20, y0 = cy + 40 + (r() - 0.5) * 16;
+        const bend = (r() - 0.5) * 0.5;
+        g.strokeStyle = 'rgb(118,112,100)'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(x0, y0);
+        const pts = [];
+        for (let k = 1; k <= 8; k++) { const u = k / 8, a2 = ang + bend * u; pts.push([x0 + Math.cos(a2) * len * u, y0 + Math.sin(a2) * len * u, a2]); }
+        for (const [px, py] of pts) g.lineTo(px, py);
+        g.stroke();
+        for (let k = 1; k < pts.length; k++) {
+          const [px, py, a2] = pts[k];
+          for (const side of [-1, 1]) {
+            if (r() < 0.12) continue; // a missing leaflet now and then
+            const la = a2 + side * (0.75 + r() * 0.45), L = 11 + r() * 6 - k * 0.4, Wd = 4.6 + r() * 1.8;
+            const lx = px + Math.cos(la) * L * 0.55, ly = py + Math.sin(la) * L * 0.55;
+            const l = 165 + r() * 80, top = Math.sin(la) < 0 ? 1 : 0.9; // leaflets pointing up catch more light
+            g.fillStyle = `rgb(${l * top | 0},${l * top | 0},${l * top * 0.97 | 0})`;
+            g.save(); g.translate(lx, ly); g.rotate(la); g.beginPath(); g.ellipse(0, 0, L * 0.55, Wd * 0.55, 0, 0, 6.283); g.fill(); g.restore();
+          }
+          if (k === pts.length - 1) { const l = 190 + r() * 60; g.fillStyle = `rgb(${l | 0},${l | 0},${l * 0.97 | 0})`; g.save(); g.translate(px + Math.cos(a2) * 6, py + Math.sin(a2) * 6); g.rotate(a2); g.beginPath(); g.ellipse(0, 0, 8, 3.2, 0, 0, 6.283); g.fill(); g.restore(); }
+        }
+      }
     }
   }, { srgb: true });
 }
@@ -198,7 +228,12 @@ const tintVertex = (sh) => {
 };
 export function treeMaterial() {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, map: atlasTexture(), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.82, metalness: 0 });
-  m.onBeforeCompile = tintVertex;
+  // r4: leaf cards carry crown normals (out of the crown); keep them on both faces (no back-face flip), so a card seen
+  // from behind is lit like the crown around it instead of going dark
+  m.onBeforeCompile = (sh) => {
+    tintVertex(sh);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n  normal = normalize( vNormal );');
+  };
   m.customProgramCacheKey = () => 'greenery-tree';
   return m;
 }
@@ -229,12 +264,27 @@ function impostorAtlas() {
         }
         continue;
       }
-      const C = crownCenters(a, r, a.lumps);
-      for (let k = 0; k < 520; k++) {
-        const c = C[Math.floor(r() * C.length)], ang = r() * 6.283, rr = Math.sqrt(r()) * a.lr * 1.15;
-        const x = c[0] + Math.cos(ang) * rr, y = c[1] + Math.sin(ang) * rr * (a.flat ? 0.8 : 1);
-        const t = THREE.MathUtils.clamp((y - (a.cy - a.ry)) / (2 * a.ry), 0, 1);
-        blob(X(x), Y(y), a.vase || i === 0 ? 4.5 : 6, a.vase || i === 0 ? 4 : 5.5, (95 + 120 * t) * (0.75 + r() * 0.3) * (x < 0 ? 1.06 : 0.94));
+      // r4: silhouette of the Blender templates (make_trees3.py): clear trunk forking at ~0.2 H into leaning limbs,
+      // broad open crown from ~0.25 H to the top filling the full W0, built of leaf clusters with sky gaps
+      const base = (i === 5 ? 0.3 : 0.24) * a.H0, cyc = (base + a.H0) / 2, ryc = (a.H0 - base) / 2, rxc = a.W0 / 2;
+      const fork = base * 0.8;
+      g.strokeStyle = '#4a4038'; g.lineCap = 'round';
+      for (let k = 0; k < 4; k++) { const tx = (k / 3 - 0.5) * rxc * 1.1; g.lineWidth = 3; g.beginPath(); g.moveTo(X(0), Y(fork)); g.lineTo(X(tx), Y(cyc + ryc * 0.1)); g.stroke(); }
+      const shp = (dx, dy) => i === 4 ? 0.62 + 0.42 * (dy * 0.5 + 0.5) : i === 2 ? 1 - 0.32 * Math.max(0, dy) ** 1.5 : 1 - 0.15 * Math.max(0, dy) ** 2;
+      const CL = [];
+      for (let k = 0; k < 60 && CL.length < 22; k++) {
+        const ang = r() * 6.283, dx = Math.cos(ang), dy = Math.sin(ang), d = 0.35 + 0.55 * Math.sqrt(r()), f = shp(dx, dy) * d;
+        if (dy < -0.6) continue;
+        const cx = dx * rxc * f, cy = cyc + dy * ryc * f;
+        if (CL.some(([x, y]) => Math.hypot((x - cx) * sx, (y - cy) * sy) < 15)) continue;
+        CL.push([cx, cy]);
+      }
+      for (const [cx, cy] of CL) {
+        const t = THREE.MathUtils.clamp((cy - base) / (2 * ryc), 0, 1), cr = 13 + r() * 6;
+        for (let k = 0; k < 34; k++) {
+          const ang = r() * 6.283, rr = Math.sqrt(r()) * cr;
+          blob(X(cx) + Math.cos(ang) * rr, Y(cy) + Math.sin(ang) * rr * 0.85, 3.2 + r() * 1.6, 2.6 + r() * 1.4, (110 + 115 * t) * (0.78 + r() * 0.3) * (cx < 0 ? 1.05 : 0.95));
+        }
       }
     }
   }, { srgb: true });

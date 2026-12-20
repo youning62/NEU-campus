@@ -182,7 +182,10 @@ export async function build(ctx) {
     const i = lk.edgeNear(x, z), F = lk.F[i], c = F.L / 2;
     lk.opening(i, 0.8, c - 1.2, 0.15, 3.4, { type: 'storeAlu', depth: 0.15 });
     lk.opening(i, c + 1.2, F.L - 0.8, 0.15, 3.4, { type: 'storeAlu', depth: 0.15 });
-    lk.door(i, c, 2.0, 2.5, { y: 0.15, type: 'door2', depth: 0.3, transom: [0.4, 'alu2x1'] });
+    // quad end: the entrance is down a sunken stair near Hayden (owner photo 9; modelled with the corridor pits in
+    // blackman-auditorium.blend, pit_path_*), so the middle bay here is glazed like its neighbours
+    if (x > 50) lk.opening(i, c - 1.0, c + 1.0, 0.15, 3.4, { type: 'storeAlu', depth: 0.15 });
+    else lk.door(i, c, 2.0, 2.5, { y: 0.15, type: 'door2', depth: 0.3, transom: [0.4, 'alu2x1'] });
     lk.band(3.6, 3.8, 0.04, stone, { edges: [i] });
   }
   lk.roof({ parapet: 0.4, mat: roofM, coping: { mat: dark, h: 0.08, d: 0.04 } });
