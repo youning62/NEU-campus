@@ -68,16 +68,27 @@ def stair1(bk, G, M, floors):
     def P3(u, n, y):
         x, z = fr(u, n); return (x, y, z)
 
-    def bal(axis, c, a0, a1, y, side):
-        """Slab-edge balustrade (r1 look, image 1): white curb 0.12 x 0.10, frameless clear glass to 1.02 m, stainless top rail to 1.07 m.
-        axis 'n': along n at u = c, the curb on the slab side (side = -1 -> toward -u); axis 'u': along u at n = c."""
-        def R(name, mat, s0, s1, o0, o1, ya, yb_):
-            lo, hi = sorted((c + side * o0, c + side * o1))
-            if axis == 'n': frect(name, mat, lo, hi, s0, s1, ya, yb_)
-            else: frect(name, mat, s0, s1, lo, hi, ya, yb_)
-        R(K.uid('VC_oc_'), m_white, a0, a1, 0.0, 0.12, y - 0.005, y + 0.10)
-        R(K.uid('VC_bg_'), m_glass, a0, a1, 0.05, 0.07, y + 0.10, y + 1.02)
-        R(K.uid('VC_br_'), m_steel, a0, a1, 0.035, 0.085, y + 1.02, y + 1.07)
+    def loops(uc, na, nb, y, yt):
+        """Stylised etched loop graphic (NEU News 2022 photos, photo 4): two white looping lines (prolate trochoids) along the glass plane
+        u = uc, as thin double-sided quad ribbons (2 tris per segment)."""
+        V, F_ = [], []
+        L = nb - na
+        for (ym, r, k, ph) in ((y + 1.0, 0.45, 3, 0.0), (y + 2.2, 0.6, 2, 1.7)):
+            ym = min(ym, yt - r - 0.1)
+            if ym - r < y + 0.2: continue
+            m = 15 * k
+            v = L / (2 * math.pi * k + 2 * r)        # advance per radian so the curve spans na..nb
+            prev = None
+            for j in range(m + 1):
+                t = 2 * math.pi * k * j / m + ph
+                n_ = na + r + v * (t - ph) - r * math.sin(t) * 1.4
+                yy = ym + r * math.cos(t)
+                n_ = min(max(n_, na), nb)
+                b = len(V)
+                V += [P3(uc, n_, yy - 0.015), P3(uc, n_, yy + 0.015)]
+                if prev is not None: F_.append((prev, prev + 1, b + 1, b))
+                prev = b
+        if F_: mesh(K.uid('VC_loop_'), m_white, V, F_)
 
     def flight(tag, ua, ub, n_start, sgn, y0):
         """Visible flight (solid stepped profile, sloped soffit), nosings, STAIR_ ramp. sgn=-1 runs towards -n."""
@@ -136,18 +147,27 @@ def stair1(bk, G, M, floors):
         # ---- long edges: invisible full-storey COL_ (balustrade + stair side), so nobody enters or leaves the stair sideways
         frect(K.uid('COL_VC_e_'), None, u0 - 0.12, u0, n0, nF, yb, top)
         frect(K.uid('COL_VC_e_'), None, u1, u1 + 0.12, n0, nF, yb, top)
+        # r3.1 (user 2026-12-20: "both sides floor-to-ceiling glass, front fully open"; the white curves in photo 4 are the pattern on the
+        # stair's side glass = the 2022 etched loop): full-height clear glass on both long sides from the floor to the ceiling line of this
+        # storey (the slab-edge fascia above is the next floor's), with a stylised white loop line on it. The COL_VC_e_ above is its collider.
+        yg = top if top_floor else G.Y[ORDER[i + 1]] - 0.76
+        for (c, sd) in ((u0, -1), (u1, +1)):
+            frect(K.uid('VC_sg_'), m_glass, c + sd * 0.03, c + sd * 0.06, n0, nF, y - 0.005, yg)
+            loops(c + sd * 0.025, n0 + 0.1, nF - 0.1, y, yg)
         if bottom:
             # bottom of the stair: stone floor + WALK over the opening (the floor zone stops 0.05 short of G.holes)
             frect(K.uid('VC_ld_'), m_stone, u0 - 0.06, u1 + 0.06, n0, nF + 0.06, yb, y + 0.004)
             frect(K.uid('WALK_VC_'), None, u0, u1, n0, nF + 0.1, y - 0.1, y)
         else:
             # slab opening on this floor: balustrades on both long edges, slab-edge fascia (ceiling below -> floor) on the open edges
-            bal('n', u0, n0, nF, y, -1)
-            bal('n', u1, n0, nF, y, +1)
+            # r3.1: the long sides are full-height glass (side_glass below), so no waist-high balustrade on them
             yc = y - 0.76
             frect(K.uid('VC_fa_'), m_wall, u0 - 0.06, u0 + 0.04, n0, nF, yc, y - 0.005)
             frect(K.uid('VC_fa_'), m_wall, u1 - 0.04, u1 + 0.06, n0, nF, yc, y - 0.005)
-            frect(K.uid('VC_fa_'), m_wall, u0, W_u[1], nF - 0.04, nF + 0.06, yc, y - 0.005)   # front edge over flight A/well (flight B arrives there)
+            # front slab edge over flight A/well (flight B arrives there): same finish as the ceiling of the floor below, so it reads as the
+            # ceiling's edge and not as a header beam between the two glass sides (user: front fully open, no door frame)
+            m_fc = m_ceil if ORDER[i - 1] in ('LL', 'F1') else M.get('ceiling')
+            frect(K.uid('VC_fa_'), m_fc, u0, W_u[1], nF - 0.04, nF + 0.06, yc, y - 0.005)
             # front guard across the well (top floor: across flight A + well, the F3 flights below have no floor to step onto)
             ua = iu0 if top_floor else W_u[0]
             frect(K.uid('VC_oc_'), m_white, ua, W_u[1], nF, nF + 0.12, y - 0.005, y + 0.10)

@@ -36,8 +36,10 @@ def build(bk, G, M):
     BAFFLE_N = 177.8                       # photo 4: the baffle ceiling ends at a dark beam ~2.5 m past the gate line (gates at n ~174.9)
     bz = lobby.intersection(frpoly(-60, 60, 100, BAFFLE_N)).buffer(0)
     ga, gb = P(fu['gates']['line'])
-    gm = K.along(ga, gb, 3.5)
-    RING_C = (gm[0] - N[0] * 1.2, gm[1] - N[1] * 1.2)     # photo 4: ring centre over the first gate lanes next to the help desk, ~1.2 m in front of the gate line
+    # r3.1 (user 2026-12-20: the "column" before the gates is a ROUND help desk, the exit is to its left, no gates there): round yellow desk
+    # on the left end of the gate line, the white LED ring centred over it (photo 4), the exit passage between it and the left (mk161) side.
+    HD_UN, HD_R = (9.3, 174.55), 1.8
+    RING_C = fr(*HD_UN)
     RING_R = 2.65
     hs = unary_union(G.holes(F)) if G.holes(F) else Polygon()
     if G.stair1_bottom() == 'LL' and G.holes(F):
@@ -136,6 +138,8 @@ def build(bk, G, M):
     # ---------------- solid cores / shafts (closed volumes, colliders on every edge) ----------------
     hclip = hs.buffer(0.14, join_style=2) if not hs.is_empty else Polygon()
     for s in tr['solids']:
+        if s['id'] == 'stair1': continue        # r3.1 (user: "the wall in front of the cafe can be removed"): the cafe block is gone; the stair's
+                                                 # orange back wall is now the cafe's back wall (menu boards, back counter, cabinet moved onto it)
         pts = P(s['poly'])
         shp = Polygon(pts).buffer(0).difference(hclip)          # r3: the stair-1 opening moved 0.75 m into the cafe block (r3-notes.md)
         for j, g in enumerate(getattr(shp, 'geoms', [shp])):
@@ -145,13 +149,16 @@ def build(bk, G, M):
             cc = list(g.exterior.coords)
             for a, b in zip(cc, cc[1:]):
                 K.seg_box(K.uid('F1_scol_'), None, a, b, y0, yc, 0.2, col=True)
-    # r3: the cafe block's lobby face is orange like the stair's back wall (photo 4, right side; NEU News 2022 "orange")
-    cb = P([(468, 530), (468, 500)])
-    t_ = (cb[1][0] - cb[0][0], cb[1][1] - cb[0][1]); Lcb = math.hypot(*t_)
-    ncb = (lambda pt: (pt[0] * N[0] + pt[1] * N[1]))
-    s_end = (G.holes(F) and min(ncb(p) for p in hs.exterior.coords) - 0.14) or ncb(cb[1])
-    frac = min(1.0, (s_end - ncb(cb[0])) / (ncb(cb[1]) - ncb(cb[0])))
-    K.seg_box(K.uid('F1_cbo_'), M.get('fab_orange'), cb[0], K.lerp(cb[0], cb[1], frac), y0, yc, 0.03, off=0.0)
+    # r3.1 (user: the orange wall right past the gates in photo 4 is the ELEVATOR wall): orange skin on the faces of the main elevator core
+    # (core_N) that face the stair/gates (the elevator front) and the lobby
+    cpx = [(520, 440), (466, 440), (466, 410), (450, 410), (450, 370)]
+    cpoly = Polygon(P([p for p in next(s_['poly'] for s_ in tr['solids'] if s_['id'] == 'core_N')]))
+    cw = P(cpx)
+    for a_, b_ in zip(cw, cw[1:]):
+        L_ = math.hypot(b_[0] - a_[0], b_[1] - a_[1]); nx_, nz_ = -(b_[1] - a_[1]) / L_, (b_[0] - a_[0]) / L_
+        m_ = ((a_[0] + b_[0]) / 2 + nx_ * 0.3, (a_[1] + b_[1]) / 2 + nz_ * 0.3)
+        sg_ = -1 if cpoly.contains(Point(m_)) else 1
+        K.seg_box(K.uid('F1_elor_'), M.get('fab_orange'), a_, b_, y0, yc, 0.02, off=sg_ * 0.012)
 
     # ---------------- glass group-study rooms (130H-130V) ----------------
     for r in tr['glass_rooms']:
@@ -199,32 +206,25 @@ def build(bk, G, M):
             box_rot(bk, 'F1_lt_', M.get('light'), x, z, 0.12, 2.2, yc - 0.04, yc, ROT)
 
     # ---------------- furniture & fittings (plan positions) ----------------
-    # Help & Information Desk (r3, user 2026-12-20 + photo 4): ONE curved glossy-yellow desk with a white top that wraps the whole corner left of
-    # the gates (east face + north corner of the Staff Area 150 block), from the left end of the gate line around to the study-area side. It replaces
-    # the r2 straight white counter (plan help_desk) and the white block of the research desk (plan research_desk arc centre px 318,410), both
-    # inside the arc. Circle through the gate-line end (frame u 12.9, n 175.6) and the far end past the corner (18.4, 187.3), R 8 m, so the
-    # staff side keeps >= 2 m behind the corner and the F2-grid column at plan F2 px (345,482) stands inside the desk (photo: column behind it).
-    HD_C, HD_R = (19.92, 179.44), 8.0
-    a1, a2 = math.radians(209.0), math.radians(101.0)
-    col_hd = G.w('F2', (345, 482))
+    # Help & Information Desk (r3.1, user 2026-12-20: a ROUND desk under the ring, the exit to its left; photo 4: glossy yellow front, glass/white
+    # top, Dell monitors facing the staff). Ring counter Ø 3.6 m, 1.0 m high, with a staff opening toward the library side (+n). It replaces the r2
+    # straight white counter (plan help_desk) and the white research-desk block (plan research_desk); both stay removed.
+    a1, a2 = math.radians(110.0), math.radians(110.0 + 320.0)
     nseg = 24
-    def hp(r, th): return fr(HD_C[0] + r * math.cos(th), HD_C[1] + r * math.sin(th))
+    def hp(r, th): return fr(HD_UN[0] + r * math.cos(th), HD_UN[1] + r * math.sin(th))
     ths = [a1 + (a2 - a1) * k / nseg for k in range(nseg + 1)]
     for k in range(nseg):
         t0, t1 = ths[k], ths[k + 1]
-        tm0, tm1 = t0 + (t1 - t0) * -0.02, t1 + (t1 - t0) * 0.02
-        # seg_box(a->b) left normal: a->b runs with decreasing angle, so the left normal points away from the centre (lobby side)
+        tm0, tm1 = t0 - (t1 - t0) * 0.03, t1 + (t1 - t0) * 0.03
         K.seg_box(K.uid('F1_hd_'), M.get('fab_yellow'), hp(HD_R - 0.03, tm0), hp(HD_R - 0.03, tm1), y0, y0 + 1.0, 0.06)
         K.seg_box(K.uid('F1_hdt_'), M.get('desk_white'), hp(HD_R - 0.14, tm0), hp(HD_R - 0.14, tm1), y0 + 1.0, y0 + 1.04, 0.36)
         K.seg_box(K.uid('F1_hdk_'), M.get('frame'), hp(HD_R - 0.07, tm0), hp(HD_R - 0.07, tm1), y0, y0 + 0.08, 0.1)
         K.seg_box(K.uid('F1_hdc_'), None, hp(HD_R - 0.2, t0), hp(HD_R - 0.2, t1), y0, y0 + 1.05, 0.4, col=True)
-        mid = hp(HD_R - 0.65, (t0 + t1) / 2)
-        if math.hypot(mid[0] - col_hd[0], mid[1] - col_hd[1]) > 0.75:     # staff worktop (skipped around the column)
-            K.seg_box(K.uid('F1_hdw_'), M.get('desk_white'), hp(HD_R - 0.65, tm0), hp(HD_R - 0.65, tm1), y0 + 0.72, y0 + 0.76, 0.66)
-    for th in (a1, a2):                    # end panels
-        K.seg_box(K.uid('F1_hde_'), M.get('fab_yellow'), hp(HD_R - 1.0, th), hp(HD_R, th), y0, y0 + 1.0, 0.06, col=True)
-    for th in (math.radians(192), math.radians(170), math.radians(140), math.radians(118)):   # monitors facing the staff (photo: Dell screens)
-        c0, c1 = hp(HD_R - 0.45, th + 0.04), hp(HD_R - 0.45, th - 0.04)
+        K.seg_box(K.uid('F1_hdw_'), M.get('desk_white'), hp(HD_R - 0.6, tm0), hp(HD_R - 0.6, tm1), y0 + 0.72, y0 + 0.76, 0.56)
+    for th in (a1, a2):                    # end panels at the staff opening
+        K.seg_box(K.uid('F1_hde_'), M.get('fab_yellow'), hp(HD_R - 0.9, th), hp(HD_R, th), y0, y0 + 1.0, 0.06, col=True)
+    for th in (math.radians(200), math.radians(250), math.radians(300)):   # monitors facing the staff
+        c0, c1 = hp(HD_R - 0.45, th + 0.12), hp(HD_R - 0.45, th - 0.12)
         K.seg_box(K.uid('F1_hdm_'), M.get('black'), c0, c1, y0 + 1.1, y0 + 1.44, 0.03)
         cm = hp(HD_R - 0.47, th)
         K.cyl(K.uid('F1_hdms_'), M.get('black'), cm[0], cm[1], 0.03, 0.03, y0 + 1.04, y0 + 1.1, 6)
@@ -233,17 +233,16 @@ def build(bk, G, M):
     # Flaps have no collider (they open for the player); the pedestals do.
     L = math.hypot(gb[0] - ga[0], gb[1] - ga[1])
     gt = ((gb[0] - ga[0]) / L, (gb[1] - ga[1]) / L)
-    gp0, gp1 = [G.w(F, (x, 500)) for x in fu['gates']['gap'][0]]
-    s_gap0 = math.hypot(gp0[0] - ga[0], gp0[1] - ga[1]); s_gap1 = math.hypot(gp1[0] - ga[0], gp1[1] - ga[1])
-    ss, s = [], 0.45
-    while s < L - 0.25:
-        if s_gap0 - 0.1 < s < s_gap1 + 0.1:
-            s = s_gap1 + 0.1; ss.append(s); s += 1.0; continue
-        ss.append(s); s += 1.0
-    if ss and s_gap0 - 0.1 > ss[0]:
-        ss.append(s_gap0 - 0.1); ss.sort()
+    # r3.1 (user: 6 gates; right of the last one a wall that continues from the stair's side-glass line): 7 pedestals (6 lanes, 1.0 m pitch)
+    # starting at the desk's right edge, then a full-height wall along the gate line to the stair's lobby-side glass. No gates left of the desk.
+    ut = gt[0] * U[0] + gt[1] * U[1]                      # du per metre along the line (~ -1)
+    u_ga = ga[0] * U[0] + ga[1] * U[1]
+    s_desk = (HD_UN[0] - HD_R - u_ga) / ut                # gate-line distance of the desk's right edge
+    ss = [s_desk + 0.12 + k * 1.0 for k in range(7)]
+    s_wall_end = (-3.64 - u_ga) / ut                      # the stair's lobby-side glass (u1 + 0.06)
     gnm = (-gt[1], gt[0])                  # left normal of the gate line
     def gpt(s_, o_): return (ga[0] + gt[0] * s_ + gnm[0] * o_, ga[1] + gt[1] * s_ + gnm[1] * o_)
+    K.seg_box(K.uid('F1_gw_'), M.get('wall'), gpt(ss[-1] + 0.1, 0), gpt(s_wall_end, 0), y0, yc, 0.2, col=True)
     for j, s_ in enumerate(ss):
         K.seg_box(K.uid('F1_gate_'), M.get('steel'), gpt(s_ - 0.08, 0), gpt(s_ + 0.08, 0), y0, y0 + 1.0, 1.3, col=True)
         K.seg_box(K.uid('F1_gatet_'), M.get('black'), gpt(s_ - 0.085, 0), gpt(s_ + 0.085, 0), y0 + 1.0, y0 + 1.02, 1.32)
@@ -255,7 +254,7 @@ def build(bk, G, M):
             K.seg_box(K.uid('F1_gatg_'), M.get('glass'), gpt(s_ + 0.08, 0.1), gpt(s_ + 0.08 + w, 0.1), y0 + 0.25, y0 + 1.1, 0.015)
             K.seg_box(K.uid('F1_gatg_'), M.get('glass'), gpt(ss[j + 1] - 0.08 - w, 0.1), gpt(ss[j + 1] - 0.08, 0.1), y0 + 0.25, y0 + 1.1, 0.015)
     # dark charcoal round columns (photo 4) on the structural grid assumed by the F2 zone (plan_f2.json columns: F2 px (415,482), (415,412)
-    # stand in the F1 lobby beyond the gates, (345,482) inside the help desk). Same world positions as the F2 columns (they stack).
+    # stand in the F1 lobby beyond the gates, (345,482) left of the gates, past the gate line; photo 4: a column behind the desk). Same world positions as the F2 columns (they stack).
     for p in [(415, 482), (415, 412), (345, 482)]:
         q = G.w('F2', p)
         K.cyl(K.uid('F1_lcol_'), M.get('frame'), q[0], q[1], 0.33, 0.33, y0, yc, 16)
@@ -272,7 +271,7 @@ def build(bk, G, M):
         K.seg_box(K.uid('F1_cafe_'), blue, a, b, y0 + 0.08, y0 + 0.98, 0.55, col=True, off=0.27)
         K.seg_box(K.uid('F1_cafek_'), M.get('fab_yellow'), a, b, y0, y0 + 0.08, 0.5, off=0.27)
         K.seg_box(K.uid('F1_cafet_'), M.get('desk_white'), a, b, y0 + 0.98, y0 + 1.03, 0.65, off=0.27)
-    can = orient(Polygon(arcw).buffer(0.9, join_style=1).difference(Polygon(P(tr['solids'][[s_['id'] for s_ in tr['solids']].index('stair1')]['poly']))).buffer(0), 1)
+    can = orient(Polygon(arcw).buffer(0.9, join_style=1).difference(frpoly(-60, 60, 170.75, 400)).buffer(0), 1)   # r3.1: canopy as before (it ended at the removed block face)
     K.slab('F1_cafecan', blue, list(can.simplify(0.05).exterior.coords), y0 + 2.95, y0 + 3.25)
     for k in (3, 8, 13):
         q = G.w(F, (cx_ + (rx_ - 8) * math.cos(math.pi * k / 16), cy_ + (ry_ - 8) * math.sin(math.pi * k / 16)))
@@ -281,7 +280,7 @@ def build(bk, G, M):
     for k in range(1, 16, 3):
         q = G.w(F, (cx_ + (rx_ + 2) * math.cos(math.pi * k / 16), cy_ + (ry_ + 2) * math.sin(math.pi * k / 16)))
         K.cyl(K.uid('F1_cafedl_'), M.get('light'), q[0], q[1], 0.09, 0.09, y0 + 2.93, y0 + 2.95, 8)
-    bw = P([(470, 531), (514, 531)])          # back wall face of the stair-1 block (faces the entrance, +py)
+    bw = [fr(-3.3, 173.69), fr(-9.0, 173.69)]   # r3.1: the stair's orange back wall (faces the entrance); the cafe block in front of it is removed
     for s0 in (0.15, 0.4, 0.65):
         a = K.lerp(bw[0], bw[1], s0 - 0.11); b = K.lerp(bw[0], bw[1], s0 + 0.11)
         K.seg_box(K.uid('F1_cafemb_'), M.get('frame'), a, b, y0 + 1.9, y0 + 2.6, 0.04, off=0.03)

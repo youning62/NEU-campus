@@ -112,3 +112,35 @@ Full export: **159,483 visible tris** (r2 157,675), **22 materials** (+`led_gree
 | `r3_sections.png` | top-down: plan sections of the GLB at floor + 0.6 m, LL–F4, around the stair (u right, n up) |
 Before views: `.agent/snell-r3/pre_ent.png`, `pre_hd.png`, `sec_pre.png`.
 Game-only copies committed next to this file: `r3-entrance.png`, `r3-helpdesk.png`, `r3-stair-f1-elevators.png`, `r3-stair-f2.png`.
+
+# r3.1 (2026-12-20): fixes after the user's answers
+User answers: the orange wall in photo 4 is the elevator wall and the white curves are the pattern on the stair's side glass (stair orientation
+is correct); 6 gates, with a wall continuing the stair's side-glass line to their right; the "column" before the gates is a ROUND help desk
+with the exit to its left (no gates there); LL under the stair is a closed white wall. Later request: remove the wall in front of the café.
+
+| item | r3.1 |
+|---|---|
+| stair side glass (every storey, LL–F4) | both long sides are full-height glass (`VC_sg_`, from the floor to the next floor's fascia, or to the cap on F4) with a stylised white loop graphic (`VC_loop_`: two trochoid lines, at about 1.0 m and 2.2 m above the floor; stylised, not traced). Colliders unchanged (`COL_VC_e_`, full storey). The waist balustrades on the sides were removed. |
+| stair front | open: no glass, door, frame or header. Only the waist-high glass guard across the well remains (`COL_VC_g_`); the thin front fascia (slab edge) now uses the ceiling colour so it does not read as a door header. Opening, flight width, well and elevator distance are the same as r3. |
+| orange | the elevator core faces toward the lobby and gates are orange (`F1_elor_`, plan px path (520,440)…(450,370)). The café block's orange face was reverted (the block is gone, see below). The stair's back wall stays orange. Upper-floor elevator walls are unchanged. |
+| help desk | round, Ø 3.6 m, 1.0 m high, centre frame (u 9.3, n 174.55), at the right (+u) end of the gate line. Yellow front, white top, black kick, 3 monitors, 320° ring with a staff opening toward the library. The white LED ring is centred over it. The r2 white counter and white cube stay removed. |
+| exit passage | between the desk (u 11.1) and the side wall of the lobby (u ~15), no gates |
+| gates | 7 pedestals = **6 lanes** at 1.0 m pitch, starting 0.12 m from the desk edge (lane centres u 6.88 … 1.88). After the last pedestal, a full-height white wall (`F1_gw_` + COL) runs along the gate line to the stair's lobby-side glass (u −3.64), so the gate line is closed. No other gates. |
+| lobby columns | none in front of the gates; the 3 charcoal columns all stand past the gate line (unchanged) |
+| café (Equator) | the block in front of it (plan solid `stair1`, px 468–518 × 500–530) was removed, so the café is open to the lobby. The counter, canopy, pendants and menu boards stay; the menu boards, back counter, espresso machine and cabinet now sit on the stair's orange back wall (n 173.7). The floor, walk tiles and ceiling were already continuous under the block (they don't subtract plan solids), so there are no gaps. Removing it does not open the lobby into the stair: the orange back wall and `COL_VC_e_` close it, and the gate wall reaches the stair glass. |
+| LL | unchanged (closed white wall under the stair) |
+
+Note: the round desk sits at the gate line under the ring (photo 4). The image-3 corner (right of the entrance) is therefore no longer a desk; it is the open area in front of the exit passage.
+
+## r3.1 walk test (ALL PASS, 42 checks)
+Added: entrance → each of the 6 gate lanes → lobby; entrance → exit passage (u 12, no gates) → lobby; entrance → café counter front and → behind
+the counter (former block area). Added negatives: through the gate wall (u −1, u 0.5) and through the help desk. All r3 stair tests (F1↔F4, F1↔LL,
+elevator lobbies, side/front negatives on every floor) still pass with the full-height glass.
+
+## r3.1 budget
+**160,059 visible tris** (the loop graphic adds ~1.3k after it was simplified to 15 segments per loop), **22 materials**, GLB **3249 KiB**.
+
+## r3.1 shots (`.agent/snell-r3/final31/`, full build `.agent/snell-r3/full`; no new page errors)
+`r31_entrance`, `r31_photo4`, `r31_helpdesk` (from the image-3 corner, now open), `r31_stair_f1_lobby` (gate wall + stair glass edge),
+`r31_cafe`, `r31_stair_f2` (side glass with loops, open front). Committed game-only copies: `r31-entrance-desk-gates.png`, `r31-cafe.png`,
+`r31-stair-f2-glass.png`.
