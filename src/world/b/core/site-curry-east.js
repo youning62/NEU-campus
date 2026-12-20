@@ -1,5 +1,5 @@
 // The sunken service lane east of Blackman / Ell between Richards Hall and the Curry Student Center east entrance:
-// the concrete ramp from the Ell-Dodge-Mugar plaza down past Mugar's light well into the brick-paved yard behind
+// the concrete ramp from the Ell-Dodge-Mugar plaza down past Mugar's basement green roof into the brick-paved yard behind
 // Blackman (loading dock + stair), the court between Mugar's south wing and Curry (gravel bed + boulders, accessible
 // pad, red-awning lower door, flower island), the Curry east entrance canopy with its podium + stair, and the asphalt
 // drive climbing back to grade beside the Science Quad (tent pavilion) towards Robinson / the Sculpture Park.
@@ -57,6 +57,7 @@ export async function build(ctx) {
     if (inPoly(x, z, P.land.poly)) return P.land.y;
     if (inPoly(x, z, P.r1.poly)) return along(P.r1, x, z);
     if (inPoly(x, z, P.r2.poly)) return along(P.r2, x, z);
+    if (inPoly(x, z, P.wellStair.poly)) return stepY(P.wellStair, x, z);
     if (inPoly(x, z, P.well.poly)) return P.well.y;
     if (inPoly(x, z, P.dock.poly)) return P.dock.y;
     if (inPoly(x, z, P.dockStair.poly)) return stepY(P.dockStair, x, z);

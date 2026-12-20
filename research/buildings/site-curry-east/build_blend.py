@@ -270,6 +270,19 @@ def rrect(c, u, along, across, r, n=4):
 
 F = P.field
 H = P.height
+def HS(x, z): return P.height(x, z) if P.inside((x, z), P.MASK) else 0.0      # ground: pit floor inside the mask, 0 outside
+def hedgecol(x, z, y, r, h, mat='hedge'):
+    """clipped hedge-tree / juniper column: two overlapping ellipsoids (photo cur1 / cur2)"""
+    sphere(pl(mat), (x, y + h * 0.42, z), r, nu=9, nv=6, sy=h * 0.42 / r)
+    sphere(pl(mat + '2' if mat == 'hedge' else mat), (x + 0.15, y + h * 0.6, z - 0.1), r * 0.82, nu=8, nv=5, sy=h * 0.4 / (r * 0.82))
+def galvrail(a, b, ya, yb, h=1.07, n=3, posts=2.0):
+    for k in range(n):
+        yy = 0.15 + (h - 0.15) * k / (n - 1)
+        beam(pl('galv'), (a[0], ya + yy, a[1]), (b[0], yb + yy, b[1]), 0.05)
+    L_ = math.dist(a, b); m = max(1, int(round(L_ / posts)))
+    for i in range(m + 1):
+        t = i / m; x, z = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t; y = ya + (yb - ya) * t
+        beam(pl('galv'), (x, y, z), (x, y + h + 0.03, z), 0.055)
 
 # ================================================================== 1. pit floor (brick) + asphalt overlays
 MASK = [tuple(p) for p in P.MASK]; WELL = [tuple(p) for p in P.WELL]
@@ -332,9 +345,13 @@ r2w = (R2W[0], R2W[3])
 vwall('ce_conc', r2w[0], r2w[1], F, lambda x, z: r2y(x, z) + 0.08, P.W2)
 BED2 = [tuple(P.R2[1]), tuple(P.R2[2]), tuple(P.R2[3]), tuple(P.R2[4]), R2W[1]]
 surf(pl('mulch'), BED2, r2y, 0.06, maxe=2.0)
-for k in range(9):
-    t = (k + 0.5) / 9; c = P.lerp(P.B, P.C2, t); q = P.add(c, P.W2, -2.2)
-    lump(pl('plant' if k % 2 else 'plant2'), q[0], r2y(*q) + 0.05, q[1], 0.9, 0.9)
+for k in range(10):
+    t = (k + 0.5) / 10; c = P.lerp(P.B, P.C2, t); q = P.add(c, P.W2, -2.3)
+    hedgecol(q[0], q[1], r2y(*q) + 0.05, 1.15, 5.2 + 0.4 * (k % 3))
+# yard side of R2 (behind the board fence): a second row of hedge-trees (photo cur2 right)
+for k in range(7):
+    t = 0.08 + k * 0.13; c = P.lerp(P.B, P.C2, t); q = P.add(c, P.W2, P.RW + 1.9)
+    hedgecol(q[0], q[1], F(*q), 1.35, 5.6 + 0.5 * (k % 2))
 # sett strip on R2's west edge (photo cur2), outside the rail
 SETT = [R2W[0], P.add(P.B, P.W2, P.RW - 0.6), P.add(P.C2, P.W2, P.RW - 0.6), R2W[3]]
 surf(pl('sett'), SETT, r2y, 0.006)
@@ -367,33 +384,44 @@ JB = [P.add(P.lerp(r1s[0], r1s[1], 0.15), (0, 0)), P.add(P.lerp(r1s[0], r1s[1], 
       P.add(P.lerp(r1s[0], r1s[1], 0.92), P.N1, -2.4), P.add(P.lerp(r1s[0], r1s[1], 0.15), P.N1, -2.4)]
 surf(pl('mulch'), JB, F, 0.08, maxe=2.0)
 for k in range(5):
-    q = P.add(P.lerp(r1s[0], r1s[1], 0.2 + 0.17 * k), P.N1, -1.6)
-    lump(pl('plant3'), q[0], F(*q), q[1], 1.0, 1.2)
+    q = P.add(P.lerp(r1s[0], r1s[1], 0.2 + 0.17 * k), P.N1, -1.5)
+    hedgecol(q[0], q[1], F(*q), 1.25, 6.4 + 0.5 * (k % 2), 'rhodo')
 
-# ================================================================== 4. light well (gravel, condenser, rusty pipes, basement windows)
-surf('ce_gravel', WELL, lambda x, z: P.WELL_Y, 0.0, sc=2.0)
+# ================================================================== 4. Mugar basement green roof (photo cur1): sedum + grasses, galvanized pipe
+# rails, steel stair from the plaza down to a basement door in Mugar's face
+WY = P.WELL_Y
+surf(pl('sedum'), WELL, lambda x, z: WY, 0.0, maxe=1.2)
+for k in range(28):
+    c = P.lerp(WELL[5], WELL[2], R.uniform(0.1, 0.9)); c = P.add(c, P.unit(WELL[5], WELL[4]), R.uniform(-2.5, 3.5))
+    if P.inside(c, WELL) and not P.inside(c, P.WSTAIR['poly']):
+        lump(pl(['sedum2', 'grass', 'hosta'][k % 3]), c[0], WY, c[1], R.uniform(0.35, 0.7), R.uniform(0.12, 0.35))
 for (i, top) in ((3, 0.03), (4, 0.10), (5, 0.10)):
     a, b = WELL[i], WELL[(i + 1) % len(WELL)]; o = outn(WELL, i); inw = (-o[0], -o[1])
-    vwall(pl('mugar') if i == 3 else 'ce_conc', a, b, P.WELL_Y, top, inw)
-vwall('ce_conc', WELL[2], WELL[3], P.WELL_Y, P.Y_B + 0.08, (-outn(WELL, 2)[0], -outn(WELL, 2)[1]))
-# basement windows in Mugar's wall below grade (photo cur1)
-a, b = WELL[3], WELL[4]; inw = (-outn(WELL, 3)[0], -outn(WELL, 3)[1])
-for t in (0.2, 0.5, 0.8):
-    c = P.lerp(a, b, t); u = P.unit(a, b)
-    q0, q1 = P.add(P.add(c, u, -0.9), inw, 0.03), P.add(P.add(c, u, 0.9), inw, 0.03)
-    mb('glass_ce').add([(q0[0], -1.85, q0[1]), (q1[0], -1.85, q1[1]), (q1[0], -0.75, q1[1]), (q0[0], -0.75, q0[1])], [(0, 0)] * 4, (inw[0], 0, inw[1]))
-    for (yy, h) in ((-1.95, 0.1), (-0.75, 0.1)):
-        box(pl('black'), (c[0] + inw[0] * 0.04, yy, c[1] + inw[1] * 0.04), (1.9, h, 0.06), math.atan2(-u[1], u[0]))
-# condenser unit + pipes
+    vwall(pl('mugar') if i == 3 else 'ce_conc', a, b, WY - 0.05, top, inw)
+vwall('ce_conc', WELL[2], WELL[3], WY - 0.05, P.Y_B + 0.08, (-outn(WELL, 2)[0], -outn(WELL, 2)[1]))
+# steel stair (galvanized stringers + treads) and the basement door at its foot
+ws = P.WSTAIR; wa, wn, wo = tuple(ws['a']), tuple(ws['wn']), tuple(ws['o'])
+for k in range(1, ws['n'] + 1):
+    q0 = P.add(wo, wa, (k - 1) * ws['run']); yk = -ws['rise'] * k
+    box(pl('galv'), (*P.add(P.add(q0, wa, ws['run'] / 2), wn, 0.5),)[:0] or (P.add(P.add(q0, wa, ws['run'] / 2), wn, 0.5)[0], yk - 0.04, P.add(P.add(q0, wa, ws['run'] / 2), wn, 0.5)[1]),
+        (ws['run'], 0.04, 1.0), math.atan2(-wa[1], wa[0]))
+endW = P.add(wo, wa, ws['n'] * ws['run'])
+for t in (0.02, 0.98):
+    s0, s1 = P.add(wo, wn, t), P.add(endW, wn, t)
+    beam(pl('galv'), (s0[0], -0.05, s0[1]), (s1[0], WY - 0.05, s1[1]), 0.06)
+galvrail(P.add(wo, wn, 1.02), P.add(endW, wn, 1.02), 0.0, WY)
+dq = P.add(P.add(endW, wa, 0.9), wn, 0.03)
+box(pl('door'), (dq[0], WY, dq[1]), (1.0, 2.15, 0.06), math.atan2(-wa[1], wa[0]))
+box(pl('black'), (dq[0], WY + 2.15, dq[1]), (1.2, 0.12, 0.1), math.atan2(-wa[1], wa[0]))
+# small white cabinet + rusty pipes on the roof
 cw = P.lerp(WELL[5], WELL[0], 0.5); cw = P.add(cw, P.unit(WELL[5], WELL[1]), 1.4)
-box(pl('unit'), (cw[0], P.WELL_Y, cw[1]), (1.0, 1.05, 0.9), 0.2)
-cyl(pl('unit_d'), cw[0], cw[1], 0.38, P.WELL_Y + 1.05, P.WELL_Y + 1.08, n=12)
-for t, yy in ((0.3, 0.0), (0.65, 0.0)):
+box(pl('unit'), (cw[0], WY, cw[1]), (0.8, 0.9, 0.6), 0.2)
+for t in (0.3, 0.65):
     c = P.add(P.lerp(WELL[4], WELL[5], t), P.unit(WELL[4], WELL[1]), 0.18)
-    beam(pl('rust'), (c[0], P.WELL_Y, c[1]), (c[0], 0.6, c[1]), 0.14)
+    beam(pl('rust'), (c[0], WY, c[1]), (c[0], 0.6, c[1]), 0.14)
     beam(pl('rust'), (c[0], 0.55, c[1]), (c[0] + 0.25, 0.55, c[1] + 0.25), 0.12)
-# black picket along the plaza edges of the well
-picket(WELL[4], WELL[5], 0.10); picket(WELL[5], WELL[0], 0.10)
+# galvanized pipe rails on the plaza edges (gap at the stair head)
+galvrail(P.add(WELL[4], P.unit(WELL[4], WELL[5]), 1.3), WELL[5], 0.10, 0.10); galvrail(WELL[5], WELL[0], 0.10, 0.10)
 
 # ================================================================== 5. Blackman loading dock + stair, dumpsters
 DOCK = [tuple(p) for p in P.DOCK]
@@ -517,7 +545,7 @@ uT = P.unit((176.0, 50.0), (217.0, 28.0)); vT = (uT[1], -uT[0])            # vT 
 TC = (178.6, 44.6)
 def T(s, t): return (TC[0] + uT[0] * s + vT[0] * t, TC[1] + uT[1] * s + vT[1] * t)
 TER = [T(-6.2, -3.6), T(6.2, -3.6), T(6.2, 4.6), T(-6.2, 4.6)]
-TY = 0.35
+TY = 0.2
 prism(pl('granite'), TER, -0.05, TY, top=False)
 surf(pl('mulch'), TER, lambda x, z: TY, 0.0, maxe=3.0)
 TW = [T(-4.6, -2.4), T(4.6, -2.4), T(4.6, 3.4), T(-4.6, 3.4)]
@@ -574,6 +602,51 @@ def chair(x, z, yaw):
 chair(167.4, 61.6, 0.6); chair(168.6, 61.0, 0.2)
 
 
+# ================================================================== 10. planting beds: Robinson's quad corner (cur4), plaza by Ell (cur6)
+RC = (177.6, 61.8); RU = (0.8818, -0.4715); RN = (-0.4715, -0.8818)
+def rb(s_, t_): return (RC[0] + RU[0] * s_ + RN[0] * t_, RC[1] + RU[1] * s_ + RN[1] * t_)
+RBED = [rb(-0.4, 0.2), rb(10.5, 0.2), rb(10.5, 4.4), rb(-0.4, 4.4)]
+surf(pl('mulch'), RBED, lambda x, z: HS(x, z) + 0.12, 0.0, maxe=2.0)
+curb_ring(RBED, max(HS(*p) for p in RBED) + 0.0, h=0.15)
+for k in range(11):
+    q = rb(0.4 + k * 0.95, 1.0 + (k % 3) * 1.1); y = HS(*q) + 0.1
+    lump(pl('rhodo' if k % 3 else 'plant3'), q[0], y, q[1], 0.95 + 0.25 * (k % 2), 1.5 + 0.3 * (k % 3))
+for k in range(6):
+    q = rb(0.2 + k * 1.9, 3.8); lump(pl('hosta' if k % 2 else 'plant2'), q[0], HS(*q) + 0.1, q[1], 0.5, 0.45)
+# Japanese maple (red, low and wide)
+mq = rb(7.6, 2.2); my = HS(*mq) + 0.1
+beam(pl('wood_d'), (mq[0], my, mq[1]), (mq[0] + 0.2, my + 1.4, mq[1]), 0.14)
+for (dx, dz, dy, r) in ((0, 0, 1.9, 1.2), (0.8, 0.4, 1.7, 0.9), (-0.7, -0.3, 1.8, 0.95), (0.1, -0.7, 2.3, 0.8)):
+    sphere(pl('maple'), (mq[0] + dx, my + dy, mq[1] + dz), r, nu=8, nv=5, sy=0.55)
+# accessible-parking sign at the curb
+sq = rb(2.0, 4.6); sy0 = HS(*sq)
+beam(pl('black'), (sq[0], sy0, sq[1]), (sq[0], sy0 + 2.2, sq[1]), 0.05)
+box(pl('signblue'), (sq[0] + RN[0] * 0.04, sy0 + 1.7, sq[1] + RN[1] * 0.04), (0.3, 0.45, 0.02), math.atan2(-RU[1], RU[0]))
+# plaza beds north of the ramp top (cur6): curbed bed with shrubs, hostas and grasses round a tree; shrub strip on Ell's east face
+PB = rrect((120.4, -9.9), P.U1, 5.0, 2.8, 0.6)
+surf(pl('mulch'), PB, lambda x, z: 0.14, 0.0, maxe=1.5); curb_ring(PB, 0.0, h=0.18)
+for k in range(12):
+    a = k * 2.4; rr = 0.6 + (k % 3) * 0.5
+    q = P.add(P.add((120.4, -9.9), P.U1, math.cos(a) * rr * 1.5), P.N1, math.sin(a) * rr * 0.65)
+    lump(pl(['plant', 'hosta', 'grass', 'plant3'][k % 4]), q[0], 0.14, q[1], 0.45 + 0.15 * (k % 2), 0.5 + 0.35 * (k % 3))
+def ellx(z): return P.ell_x(z)
+EB = [(ellx(-7.6) + 0.25, -7.6), (ellx(-7.6) + 2.0, -7.6), (ellx(-16.5) + 2.0, -16.5), (ellx(-16.5) + 0.25, -16.5)]
+surf(pl('mulch'), EB, lambda x, z: 0.14, 0.0, maxe=1.5); curb_ring(EB, 0.0, h=0.18)
+for k in range(9):
+    z = -8.3 - k * 0.95; q = (ellx(z) + 1.05 + 0.3 * (k % 2), z)
+    lump(pl(['plant3', 'plant', 'hosta', 'grass', 'plant2'][k % 5]), q[0], 0.14, q[1], 0.6 + 0.15 * (k % 2), 0.7 + 0.5 * ((k + 1) % 3))
+
+# ================================================================== 11. guard booth beside the lane (cur5): blue cab, white trim, windows
+GB0 = (195.0, 87.0); gy = math.atan2(-RU[1], RU[0])
+box(pl('booth_w'), (GB0[0], 0.0, GB0[1]), (2.1, 0.35, 2.1), gy)
+box(pl('booth'), (GB0[0], 0.35, GB0[1]), (1.9, 2.25, 1.9), gy)
+for (su, sv) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+    d = (RU[0] * su + RN[0] * sv, RU[1] * su + RN[1] * sv); c = P.add(GB0, d, 0.955)
+    yaw = math.atan2(-RU[1], RU[0]) + (math.pi / 2 if su else 0)
+    box('glass_ce', (c[0], 1.25, c[1]), (1.4, 0.95, 0.02), yaw)
+    box(pl('booth_w'), (c[0], 1.15, c[1]), (1.55, 0.1, 0.04), yaw); box(pl('booth_w'), (c[0], 2.2, c[1]), (1.55, 0.1, 0.04), yaw)
+box(pl('booth_w'), (GB0[0], 2.6, GB0[1]), (2.4, 0.22, 2.4), gy)
+
 # ================================================================== colliders / trees / labels -> props.json (JS reads it)
 import json
 COL = []
@@ -588,7 +661,10 @@ for i in (14, 15, 16):
     a, b = FLOOR[i], FLOOR[i + 1]
     if -F(*a) > 0.45 or -F(*b) > 0.45: cline([a, b], -3.0, 1.1)
 # light well: plaza edges (picket), Mugar wall, landing / bed edge
-for (i, top) in ((3, 0.0), (4, 1.1), (5, 1.1)): cline([WELL[i], WELL[(i + 1) % len(WELL)]], -3.0, top)
+cline([WELL[3], WELL[4]], -3.0, 0.0); cline([P.add(WELL[4], P.unit(WELL[4], WELL[5]), 1.3), WELL[5]], -3.0, 1.1); cline([WELL[5], WELL[0]], -3.0, 1.1)
+cline([P.add(wo, wn, 1.02), P.add(endW, wn, 1.02)], -3.0, 1.0)
+cpoly([P.add(P.add(GB0, RU, s1), RN, s2) for (s1, s2) in ((-1.05, -1.05), (1.05, -1.05), (1.05, 1.05), (-1.05, 1.05))], -0.5, 2.8)
+cpoly(RBED, -0.5, 0.9); cpoly(EB, -0.5, 0.9); cpoly(PB, -0.5, 0.9)
 cline([WELL[0], R1[1]], -3.0, 1.0); cline([LAND[0], LAND[1]], -3.0, 0.9); cline([LAND[1], WELL[3]], -3.0, 1.0)
 # ramp rails / sides
 cline([R1[0], R1[1]], -3.0, 1.0); cline([R1[3], R1[2]], -3.0, 1.0)
@@ -638,12 +714,7 @@ WALK = {'terrace': [[round(a, 3), round(b, 3)] for (a, b) in TER], 'terraceY': T
 TREES = []
 def tree(x, z, a, h, d, y=None):
     TREES.append({'x': round(x, 2), 'z': round(z, 2), 'y': round(F(x, z) if y is None else y, 2), 'a': a, 'h': h, 'd': d})
-for t in (0.3, 0.55, 0.8):
-    q = P.add(P.lerp(r1s[0], r1s[1], t), P.N1, -1.6); tree(q[0], q[1], 'spruce', 6.5, 2.6)
-for k in range(4):
-    q = P.add(P.lerp(P.B, P.C2, 0.15 + 0.22 * k), P.W2, -2.4); tree(q[0], q[1], 'cherry', 5.5, 4.0, r2y(*q) + 0.05)
-for k in range(3):
-    q = P.add(P.lerp(P.B, P.C2, 0.3 + 0.25 * k), P.W2, P.RW + 2.6); tree(q[0], q[1], 'cherry', 5.0, 3.6)
+tree(120.4, -9.9, 'zelkova', 9.0, 7.0, 0.14)
 q = P.add(P.lerp(P.MUG_W1, P.MUG_W2, 0.5), n1, 1.5); tree(q[0], q[1], 'linden', 12.0, 9.0, -P.D + 0.06)
 tree(169.8, 43.0, 'honeylocust', 15.0, 14.0)
 props = {'colliders': COL, 'walk': WALK, 'trees': TREES,

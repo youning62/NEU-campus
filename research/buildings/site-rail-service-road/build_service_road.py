@@ -23,7 +23,7 @@ nR = lambda a: interp_n(road, a)
 nW = lambda a: interp_n(wall, a)
 
 C = {k: hexcol(v) for k, v in dict(
-    concrete='#a9a7a1', cutwall='#77756f', concreteW='#d9d8d3', curb='#a5a39d', walk='#808079', alu='#a9adae', doorred='#5d2a2a', mulch='#4a3426', dark='#2a2c2d', steel='#5b5f60', roof='#77787a',
+    concrete='#a9a7a1', cutwall='#77756f', concreteW='#d9d8d3', curb='#a5a39d', walk='#808079', alu='#a9adae', doorred='#5d2a2a', mulch='#4a3426', brick='#8a4a3e', mapboard='#d9d4c8', dark='#2a2c2d', steel='#5b5f60', roof='#77787a',
     coping='#c9c9c4', white='#ecebe6', shingle='#5a5c5e', orange='#e8641e', orangeW='#f2f2ee', screen='#22352b', soil='#3e2c20',
     bollard='#1d1f20', glassD='#1d2a30', louver='#7b7e7f', yellow='#e0b322', redsign='#b5262b').items()}
 
@@ -114,7 +114,7 @@ def panel(key, s, w, y0, y1, off, col=(1, 1, 1, 1), depth=0.04):
 DOORS = []
 k = 0
 s = 6.0
-while s < L_f - 4.0:
+while s < L_f - 8.5:
     if k % 4 == 3:  # louvre + solid bay
         panel('props', s, 2.6, 3.4, 4.6, 0.02, C['louver'], 0.05)
         for yy in frange(3.5, 4.5, 0.2):
@@ -167,6 +167,21 @@ A.beam('props', (ST_A1 + 0.62, 5.15, n_land0), (ST_A1 + 0.62, 5.15, n_land1), 0.
 A.box('props', ST_A1 + 0.6, ST_A1 + 0.66, 4.2, 5.15, n_land0, n_land0 + 0.06, C['steel'])
 # door at the landing (into the wing end wall) + a "map" display case at the foot (rug3 left: wayfinding board)
 A.box('glass', W_A1 - 0.03, W_A1 + 0.02, 4.2, 6.4, n_land0 + 0.2, n_land1 - 0.3)
+# NE end at grade (rug3): the end wall is taken by the stair, so the storefront + door + wayfinding map case sit on the
+# last straight facade bay before the rounded corner; red-brick pad in front of the stair foot
+sx, w = L_f - 2.0, 3.0
+panel('glass', sx, w, 0.3, 3.0, 0.02, depth=0.03)
+for j in range(4):
+    panel('props', sx - w / 2 + j * w / 3, 0.09, 0.25, 3.05, 0.05, C['alu'], 0.08)
+for yy in (0.25, 1.1, 2.2, 3.0):
+    panel('props', sx, w + 0.09, yy, yy + 0.07, 0.05, C['alu'], 0.08)
+panel('props', sx, 0.95, 0.0, 2.2, 0.06, C['alu'], 0.02)
+DOORS.append(fac_at(sx)[0])
+panel('props', sx - w / 2 - 1.3, 1.1, 0.9, 2.3, 0.02, C['dark'], 0.1)
+panel('props', sx - w / 2 - 1.3, 0.94, 1.0, 2.2, 0.12, C['mapboard'], 0.01)
+panel('props', sx - w / 2 - 2.4, 0.4, 1.3, 1.9, 0.02, C['yellow'], 0.03)
+A.flat('props', [(W_A1 + 0.02, nc - 1.0), (W_A1 + 6.5, nc - 1.0), (W_A1 + 6.5, n_land1), (W_A1 + 0.02, n_land1)], 0.165, C['brick'])
+
 # lamp pole by the stair top (rug3)
 A.cyl('props', ST_A1 + 1.2, n_land1 - 2.5, 0.0, 7.5, 0.09, C['dark'])
 A.box('props', ST_A1 + 1.0, ST_A1 + 1.6, 7.3, 7.55, n_land1 - 3.1, n_land1 - 2.4, C['dark'])

@@ -52,9 +52,15 @@ R2_WALK = [R(add(B, W2, RW)), R(add(B, W2, -RW)), R(add(C2, W2, -RW)), R(add(C2,
 # light well north of R1 (gravel, condenser, basement windows on Mugar), plaza edge at z ~ -10
 def r1n_at(x):
     t = (x - A[0]) / (B[0] - A[0]); return add(lerp(A, B, t), N1, RW)
-WELL_Y = -2.4
+WELL_Y = -0.9                                  # planted green roof over Mugar's basement (photo cur1)
 WELL = [R(r1n_at(123.8)), LAND[0], LAND[1], R(r2_e(tuple(LAND[1]))), R((mug_w(-11.0), -11.0)), R((123.8, -10.0))]
 # R2 walk + its east planting bed up to Mugar's west face (incl. the corner east of the landing)
+# steel stair from the plaza down to Mugar's basement door on the green roof (photo cur1): along Mugar's face from WELL[4]
+_wa = unit(tuple(WELL[4]), tuple(WELL[3])); _wn = (-_wa[1], _wa[0])
+if (_wn[0] * (WELL[1][0] - WELL[4][0]) + _wn[1] * (WELL[1][1] - WELL[4][1])) < 0: _wn = (-_wn[0], -_wn[1])
+_wo = add(add(tuple(WELL[4]), _wa, 0.15), _wn, 0.15); _wn_, _wrun = 5, 0.28
+WSTAIR = {'poly': [R(_wo), R(add(_wo, _wa, _wn_ * _wrun)), R(add(add(_wo, _wa, _wn_ * _wrun), _wn, 1.0)), R(add(_wo, _wn, 1.0))],
+          'o': R(_wo), 'a': [round(_wa[0], 5), round(_wa[1], 5)], 'run': _wrun, 'n': _wn_, 'y0': 0.0, 'rise': round(-WELL_Y / _wn_, 4), 'wn': [round(_wn[0], 5), round(_wn[1], 5)]}
 R2 = [R(add(B, W2, RW)), LAND[1], WELL[3], R(r2_e(add(C2, W2, -RW))), R(add(C2, W2, -RW)), R(add(C2, W2, RW))]
 
 # ------------------------------------------------------------------ Blackman loading dock (doors at v 23.7 and 44.5)
@@ -67,7 +73,7 @@ DOCK_ST = {'n': 7, 'run': 0.3}             # stair at the dock's north end, desc
 DOCK_STAIR = [R(blk(DOCK_S0 - 7 * 0.3, 0.2)), R(blk(DOCK_S0, 0.2)), R(blk(DOCK_S0, DOCK_W)), R(blk(DOCK_S0 - 7 * 0.3, DOCK_W))]
 
 # ------------------------------------------------------------------ CORE (flat -D) and MASK (stencil-cut pit outline)
-CORE = [(112.0, -9.0), (130.0, -13.5), (150.5, 22.0), MUG_W2, MUG_W3, (164.6, 31.6), (165.4, 39.6), ANX_NE, ANX_NW,
+CORE = [(112.0, -9.0), (130.0, -13.5), (150.5, 22.0), MUG_W2, MUG_W3, (164.6, 31.6), (162.6, 39.2), ANX_NE, ANX_NW,
         CUR_NE, CUR_N1, BLK_SE, (112.0, 0.0)]
 LAWN_SQ = [(168.0, 37.0), (168.0, 38.0), (174.0, 50.0), (176.0, 50.0)]   # Science Quad lawn W corner chain (OSM)
 def lawn_n(x): return 37.0 + (29.0 - 37.0) * (x - 168.0) / (183.0 - 168.0)
@@ -115,6 +121,7 @@ def height(x, z):
     if inside(p, LAND): return Y_B
     if inside(p, R1): return r1_y(x, z)
     if inside(p, R2): return r2_y(x, z)
+    if inside(p, WSTAIR['poly']): return stair_y(WSTAIR, x, z)
     if inside(p, WELL): return WELL_Y
     if inside(p, DOCK): return 0.0
     if inside(p, DOCK_STAIR): return dock_stair_y(x, z)
@@ -155,7 +162,7 @@ if __name__ == '__main__':
     plan = {'D': D, 'L': L, 'core': [R(p) for p in CORE], 'mask': MASK, 'faces': FACES,
             'r1': {'poly': R1, 'a': R(A), 'b': R(B), 'y0': Y_A, 'y1': Y_B}, 'land': {'poly': LAND, 'y': Y_B},
             'r2': {'poly': R2, 'a': R(B), 'b': R(C2), 'y0': Y_B, 'y1': Y_C}, 'well': {'poly': WELL, 'y': WELL_Y},
-            'dock': {'poly': DOCK, 'y': 0.0}, 'dockStair': {'poly': DOCK_STAIR, 'o': R(blk(DOCK_S0)), 'a': [round(-BU[0], 5), round(-BU[1], 5)],
+            'wellStair': WSTAIR, 'dock': {'poly': DOCK, 'y': 0.0}, 'dockStair': {'poly': DOCK_STAIR, 'o': R(blk(DOCK_S0)), 'a': [round(-BU[0], 5), round(-BU[1], 5)],
                                                             'run': DOCK_ST['run'], 'n': DOCK_ST['n'], 'y0': 0.0, 'rise': round(D / DOCK_ST['n'], 4)},
             'podiums': PODIUMS, 'stairs': STAIRS, 'drive': [R(p) for p in DRIVE], 'driveW': DRIVE_W}
     out = os.path.join(REPO, 'src/world/b/core/_site-curry-east/plan.json')
@@ -168,7 +175,8 @@ if __name__ == '__main__':
          'D': D, 'L': L, 'core': [R(p) for p in CORE], 'mask': MASK,
          'profile_drive': [[R(p), round(height(*p), 3)] for p in [(152, 33), (163, 41), (166, 47), (168, 52), (170, 57), (173, 62), (178, 72), (188, 90), (195, 103)]],
          'profile_ramp': [[R(p), round(height(*p), 3)] for p in [A, lerp(A, B, 0.5), B, lerp(B, C2, 0.5), C2]],
-         'profile_quad_north_road': [[R(p), round(height(*p), 3)] for p in [(165, 33), (170, 31), (175, 28), (180, 27), (183, 26)]]}
+         'profile_quad_north_road': [[R(p), round(height(*p), 3)] for p in [(165, 33), (170, 31), (175, 28), (180, 27), (183, 26)]],
+         'profile_tent_edge': [[R(p), round(height(*p), 3)] for p in [(168, 38), (170, 42), (172, 46), (174, 50)]]}
     xs = [x * 0.5 for x in range(220, 380)]; zs = [z * 0.5 for z in range(-30, 140)]
     g['grid'] = {'x0': xs[0], 'z0': zs[0], 'step': 0.5, 'nx': len(xs), 'nz': len(zs),
                  'y': [[round(height(x, z), 2) if inside((x, z), MASK) else 0 for x in xs] for z in zs]}
@@ -185,7 +193,9 @@ PAL = {'granite': '#a7a39b', 'granite_d': '#8d8a84', 'conc': '#b9b4ab', 'conc_d'
        'blue': '#2a63b0', 'white': '#ecebe6', 'unit': '#c9cbc8', 'unit_d': '#7d8082', 'rust': '#8a4b2c',
        'bronze': '#5f5247', 'dumpster': '#2f4a3a', 'sett': '#6f6c68', 'ivy': '#355a2a', 'ivy2': '#4a7034',
        'boulder': '#9a958c', 'boulder2': '#86817a', 'egg': '#2c2b2a', 'chair': '#c23b2e', 'booth': '#2f62b5',
-       'booth_w': '#e8e8e4', 'tent': '#f1f1ee', 'tentframe': '#c9cacc', 'black': '#1d1f21', 'lamp': '#e8dcc0'}
+       'booth_w': '#e8e8e4', 'tent': '#f1f1ee', 'tentframe': '#c9cacc', 'black': '#1d1f21', 'lamp': '#e8dcc0',
+       'galv': '#9ea3a6', 'sedum': '#7d8f45', 'sedum2': '#9a8a4c', 'hosta': '#7fa654', 'grass': '#a7a466', 'hedge': '#4c7a35',
+       'hedge2': '#5b8a3d', 'rhodo': '#35603a', 'maple': '#8e2b24', 'signblue': '#1f4fa0', 'door': '#4d5a60'}
 PAL_KEYS = list(PAL.keys())
 def pal_uv(name):
     i = PAL_KEYS.index(name); return ((i % 16 + 0.5) / 16.0, 1 - (i // 16 + 0.5) / 16.0)
