@@ -1,5 +1,8 @@
 # Snell stair fix (user feedback "the stair is not in a stairwell"), lead, 2026-12-19
 
+> **Superseded by r3 (2026-12-20): `r3-notes.md`.** Open stair in a slab opening on every floor (LL..F4), no glass enclosure/door/frame anywhere,
+> flights 2.2 m, well 1.4 m, front edge 3.7 m from the F1 elevators. The r2/r1 text below is kept as history.
+
 ## r2 (CURRENT): user answer "两侧是落地玻璃，但是正面完全敞开" (two sides floor-to-ceiling glass, front completely open)
 - **Front = the n1 face (toward the main elevators).** The F1 map draws the Stair-1 box with lines on its lobby (west, plan x≈470–475) and
   passage (east, x≈517) sides, the café block at the south end, and leaves the north end open toward the elevators. You reach it from the gates by

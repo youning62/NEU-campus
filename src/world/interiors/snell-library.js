@@ -26,7 +26,7 @@ registerInterior({
     { label: 'Snell Library (west entrance, classrooms)', zh: '斯内尔图书馆 西门（教室）', radius: 3,
       out: { x: 76.85, y: T, z: 171.16, yaw: 2.108 }, in: { x: 79.97, y: T, z: 171.32, yaw: -1.034 } },
     // [E] elevators (coordinator-approved 2026-12-19; poses from ll_vc, plan_ll_vc.json "teleports"): `out` = F1, `in` = Lower Level.
-    // radius 1.0: the main-elevator points are 1.1 m from the stair-1 door. doors.js needs |dy| < 3, so F1 (1.1) and LL (-3.0) never cross-trigger.
+    // radius 1.0: the main-elevator points stand in the elevator lobby, ~2.7 m from the stair-1 opening (r3). doors.js needs |dy| < 3, so F1 (1.1) and LL (-3.0) never cross-trigger.
     // Known cosmetic limit: doors.js words the prompts "Enter/Exit Snell Library"; the label below names the elevator.
     { label: 'Elevator: Lower Level (B)', zh: '电梯：地下层', radius: 1.0,
       out: { x: 83.92, y: T, z: 160.72, yaw: -1.051 }, in: { x: 83.92, y: -3.0, z: 160.72, yaw: -1.051 } },
@@ -99,8 +99,8 @@ function belowGrade(W) {
 
 // (ll_vc, merged by the lead 2026-12-19; lane-A request #15 would make it unnecessary.) Main Stairwell 1 continues to the Lower Level (-3.0). The terrain layers (ground-*, y ~0) run through the shaft, so from the F1 landing
 // and the LL->F1 flight (eye above 0) the player would see grass at y 0 instead of the LL flights. Discard the ground fragments inside
-// the shaft rectangle (plan_vc.json slab_holes_world, outer face of the shaft walls; the walls hide the cut edges). Nothing else changes.
-const SHAFT1 = [[78.851, 156.041], [83.452, 153.41], [86.48, 158.705], [81.879, 161.336]];
+// the stair-1 slab opening (plan_vc.json slab_holes_world; r3: open stair, the slab-edge fascia hides the cut edges). Nothing else changes.
+const SHAFT1 = [[77.958, 155.687], [83.08, 152.759], [85.338, 156.709], [80.217, 159.637]];   // r3 open-stair slab opening (plan_vc.json)
 function clipGroundOverShaft(ctx, quad) {
   const q = quad.map(([x, z]) => new ctx.THREE.Vector2(x, z));
   ctx.scene.traverse((o) => {

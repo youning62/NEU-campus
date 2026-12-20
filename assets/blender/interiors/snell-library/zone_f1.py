@@ -16,6 +16,7 @@ def build(bk, G, M):
     P = lambda pts: G.poly(F, pts)
     env = orient(G.envelope(F), 1)
     U, N, ROT = G.U, G.N, G.ROT
+    fu = tr['furniture']
 
     # ---------------- double-height voids published by F2 (plan_f2.json voids_world): F1 is open to the F2 ceiling there ----------------
     import json
@@ -25,23 +26,67 @@ def build(bk, G, M):
     yf2 = G.Y['F2']
 
     # ---------------- floor, walkable, ceiling ----------------
-    stone = unary_union([Polygon(P(tr['public_grey'])), Polygon(P(tr['lobby']))]).intersection(env).buffer(0)
-    carpet = env.difference(stone).buffer(0)
+    # r3 (2026-12-20, user photo 4 of today's entrance): the entrance lobby (plan "lobby" polygon, entrance doors -> gates -> Hub) has a large
+    # grey floor tile and a dark acoustic-baffle ceiling with a white LED ring over the gate area; the rest of the public stone stays.
+    def fr(u, n): return (U[0] * u + N[0] * n, U[1] * u + N[1] * n)
+    def frpoly(u0_, u1_, n0_, n1_): return Polygon([fr(u0_, n0_), fr(u1_, n0_), fr(u1_, n1_), fr(u0_, n1_)])
+    lobby = Polygon(P(tr['lobby'])).intersection(env).buffer(0)
+    stone = Polygon(P(tr['public_grey'])).intersection(env).difference(lobby).buffer(0)
+    carpet = env.difference(stone).difference(lobby).buffer(0)
+    BAFFLE_N = 177.8                       # photo 4: the baffle ceiling ends at a dark beam ~2.5 m past the gate line (gates at n ~174.9)
+    bz = lobby.intersection(frpoly(-60, 60, 100, BAFFLE_N)).buffer(0)
+    ga, gb = P(fu['gates']['line'])
+    gm = K.along(ga, gb, 3.5)
+    RING_C = (gm[0] - N[0] * 1.2, gm[1] - N[1] * 1.2)     # photo 4: ring centre over the first gate lanes next to the help desk, ~1.2 m in front of the gate line
+    RING_R = 2.65
+    hs = unary_union(G.holes(F)) if G.holes(F) else Polygon()
     if G.stair1_bottom() == 'LL' and G.holes(F):
-        # LL round (lead): stair 1 continues down to the Lower Level (zone_ll_vc), so the F1 slab is open over the whole shaft;
-        # zone_vc then builds the F1 floor landing itself (as on F2/F3). Holes need slab_shape (K.slab cannot do holes).
-        sh = unary_union(G.holes(F))
-        K.slab_shape('F1_floor_c', M.get('floor_carpet'), carpet.difference(sh), y0 - G.SLAB, y0, min_area=0.5)
-        K.slab_shape('F1_floor_s', M.get('floor_stone'), stone.difference(sh), y0 - G.SLAB, y0 + 0.004, min_area=0.5)
+        # LL round (lead): stair 1 continues down to the Lower Level (zone_ll_vc), so the F1 slab is open over the whole opening.
+        K.slab_shape('F1_floor_c', M.get('floor_carpet'), carpet.difference(hs), y0 - G.SLAB, y0, min_area=0.5)
+        K.slab_shape('F1_floor_s', M.get('floor_stone'), stone.difference(hs), y0 - G.SLAB, y0 + 0.004, min_area=0.5)
+        K.slab_shape('F1_floor_g', M.get('core'), lobby.difference(hs), y0 - G.SLAB, y0 + 0.004, min_area=0.5)
     else:
         for i, g in enumerate(getattr(carpet, 'geoms', [carpet])):
             if g.area > 0.5: K.slab(f'F1_floor_c{i}', M.get('floor_carpet'), list(orient(g, 1).exterior.coords), y0 - G.SLAB, y0)
-        for i, g in enumerate(getattr(stone, 'geoms', [stone])):
-            if g.area > 0.5: K.slab(f'F1_floor_s{i}', M.get('floor_stone'), list(orient(g, 1).exterior.coords), y0 - G.SLAB, y0 + 0.004)
-    K.walk_tiles('F1_', env.difference(unary_union(G.holes(F)) if G.holes(F) else Polygon()), y0, U, N)
+        K.slab_shape('F1_floor_s', M.get('floor_stone'), stone, y0 - G.SLAB, y0 + 0.004, min_area=0.5)
+        K.slab_shape('F1_floor_g', M.get('core'), lobby, y0 - G.SLAB, y0 + 0.004, min_area=0.5)
+    # tile joints of the lobby (large-format tile, ~1.2 m module in the photo)
+    from shapely.geometry import LineString
+    import numpy as np
+    lb_in = lobby.difference(hs.buffer(0.1)).buffer(-0.05)
+    for k in np.arange(-40, 40, 1.2):
+        for ln in (LineString([fr(k, 150), fr(k, 200)]), LineString([fr(-30, 170 + k), fr(40, 170 + k)])):
+            g = ln.intersection(lb_in)
+            for q in getattr(g, 'geoms', [g]):
+                if q.is_empty or q.geom_type != 'LineString' or q.length < 0.3: continue
+                cc = list(q.coords)
+                K.seg_box(K.uid('F1_tj_'), M.get('frame'), cc[0], cc[-1], y0 + 0.003, y0 + 0.007, 0.012)
+    K.walk_tiles('F1_', env.difference(hs), y0, U, N)
     if not os.environ.get('SNELL_NOCEIL'):   # diagnostic top-down builds hide ceilings
         hl = unary_union(G.holes(F) + G.holes('F2')) if (G.holes(F) or G.holes('F2')) else Polygon()
-        K.slab_shape('F1_ceiling_', M.get('ceiling_lt'), env.difference(hl).difference(voids), yc, yc + 0.12)   # open over stair 1 (VC) + F2 voids
+        K.slab_shape('F1_ceiling_', M.get('ceiling_lt'), env.difference(hl).difference(voids).difference(bz), yc, yc + 0.12)   # open over stair 1 (VC) + F2 voids
+        K.slab_shape('F1_ceild_', M.get('ceiling'), bz.difference(hl), yc, yc + 0.12)
+    # ---- entrance ceiling (photo 4): long dark acoustic baffles parallel to the gate line, downlights between them, and a large white
+    # ring with a glowing LED ring and a dark recessed centre over the gate area
+    from shapely.geometry import Point
+    ring = Point(RING_C).buffer(RING_R, 8)
+    bz_in = bz.buffer(-0.15)
+    for nn in np.arange(160.7, BAFFLE_N - 0.2, 0.5):
+        g = LineString([fr(-40, nn), fr(40, nn)]).intersection(bz_in).difference(ring.buffer(0.1))
+        for q in getattr(g, 'geoms', [g]):
+            if q.is_empty or q.geom_type != 'LineString' or q.length < 0.4: continue
+            cc = list(q.coords)
+            K.seg_box(K.uid('F1_baf_'), M.get('core'), cc[0], cc[-1], yc - 0.32, yc - 0.02, 0.05)
+    for uu in np.arange(-3.0, 14.0, 2.4):
+        for nn in np.arange(160.7 + 0.25 + 0.5 * 2, BAFFLE_N - 0.5, 0.5 * 5):
+            q = fr(uu, nn)
+            if not bz_in.contains(Point(q)) or ring.buffer(0.4).contains(Point(q)): continue
+            box_rot(None, 'F1_dl_', M.get('light'), q[0], q[1], 0.16, 0.16, yc - 0.03, yc, ROT)
+    ry = yc - 0.75                         # ring underside ~2.6 m above the floor (photo: below the baffles)
+    K.slab_shape('F1_ring_', M.get('desk_white'), ring.difference(Point(RING_C).buffer(1.95, 8)), ry, ry + 0.32)
+    K.slab_shape('F1_ringl_', M.get('light'), Point(RING_C).buffer(2.18, 8).difference(Point(RING_C).buffer(2.0, 8)), ry - 0.01, ry)
+    K.slab_shape('F1_ringw_', M.get('desk_white'), Point(RING_C).buffer(1.95, 8).difference(Point(RING_C).buffer(1.9, 8)), ry, yc - 0.15)
+    K.cyl(K.uid('F1_ringc_'), M.get('core'), RING_C[0], RING_C[1], 1.92, 1.92, yc - 0.2, yc - 0.15, 32)
 
     # ---------------- perimeter: exterior shell inside face, with windows / recess glazing ----------------
     c = list(env.exterior.coords)
@@ -89,13 +134,24 @@ def build(bk, G, M):
         K.wall('F1_p_', M.get('wall'), P(wdef['pts']), y0, yc, t=wdef.get('t', 0.15))
 
     # ---------------- solid cores / shafts (closed volumes, colliders on every edge) ----------------
+    hclip = hs.buffer(0.14, join_style=2) if not hs.is_empty else Polygon()
     for s in tr['solids']:
         pts = P(s['poly'])
-        shp = orient(Polygon(pts).buffer(0), 1)
-        K.slab(f"F1_solid_{s['id']}", M.get('wall'), list(shp.exterior.coords), y0, yc)
-        cc = list(shp.exterior.coords)
-        for a, b in zip(cc, cc[1:]):
-            K.seg_box(K.uid('F1_scol_'), None, a, b, y0, yc, 0.2, col=True)
+        shp = Polygon(pts).buffer(0).difference(hclip)          # r3: the stair-1 opening moved 0.75 m into the cafe block (r3-notes.md)
+        for j, g in enumerate(getattr(shp, 'geoms', [shp])):
+            if g.area < 0.05: continue
+            g = orient(g, 1)
+            K.slab(f"F1_solid_{s['id']}{'' if j == 0 else j}", M.get('wall'), list(g.exterior.coords), y0, yc)
+            cc = list(g.exterior.coords)
+            for a, b in zip(cc, cc[1:]):
+                K.seg_box(K.uid('F1_scol_'), None, a, b, y0, yc, 0.2, col=True)
+    # r3: the cafe block's lobby face is orange like the stair's back wall (photo 4, right side; NEU News 2022 "orange")
+    cb = P([(468, 530), (468, 500)])
+    t_ = (cb[1][0] - cb[0][0], cb[1][1] - cb[0][1]); Lcb = math.hypot(*t_)
+    ncb = (lambda pt: (pt[0] * N[0] + pt[1] * N[1]))
+    s_end = (G.holes(F) and min(ncb(p) for p in hs.exterior.coords) - 0.14) or ncb(cb[1])
+    frac = min(1.0, (s_end - ncb(cb[0])) / (ncb(cb[1]) - ncb(cb[0])))
+    K.seg_box(K.uid('F1_cbo_'), M.get('fab_orange'), cb[0], K.lerp(cb[0], cb[1], frac), y0, yc, 0.03, off=0.0)
 
     # ---------------- glass group-study rooms (130H-130V) ----------------
     for r in tr['glass_rooms']:
@@ -133,40 +189,77 @@ def build(bk, G, M):
     solids = unary_union([Polygon(P(s["poly"])).buffer(0.5) for s in tr["solids"]] + [h.buffer(0.3) for h in G.holes(F)] + [voids.buffer(0.3)])   # r3: no lights/tables in the stair-1 shaft or under F2 voids
     inner = env.buffer(-0.8)
     lt_open = unary_union([h for h in G.holes(F)] + [voids]).buffer(0.2)   # the whole 2.2 m strip (not just its centre) stays clear of shaft/voids
-    import numpy as np
     us = [p[0] * U[0] + p[1] * U[1] for p in env.exterior.coords]
     ns = [p[0] * N[0] + p[1] * N[1] for p in env.exterior.coords]
     for u in np.arange(min(us) + 1.5, max(us), 3.2):
         for nn in np.arange(min(ns) + 1.5, max(ns), 3.0):
             x, z = U[0] * u + N[0] * nn, U[1] * u + N[1] * nn
-            from shapely.geometry import Point
             pt = Point(x, z)
-            if not inner.contains(pt) or solids.contains(pt) or lt_open.intersects(pt.buffer(1.15)): continue
+            if not inner.contains(pt) or solids.contains(pt) or lt_open.intersects(pt.buffer(1.15)) or bz.buffer(0.3).contains(pt): continue
             box_rot(bk, 'F1_lt_', M.get('light'), x, z, 0.12, 2.2, yc - 0.04, yc, ROT)
 
     # ---------------- furniture & fittings (plan positions) ----------------
-    fu = tr['furniture']
-    # Help & Information Desk: curved white counter (two facets) with a teal fascia
-    hd = P(fu['help_desk']['poly'])
-    a = ((hd[0][0] + hd[1][0]) / 2, (hd[0][1] + hd[1][1]) / 2); b = ((hd[2][0] + hd[3][0]) / 2, (hd[2][1] + hd[3][1]) / 2)
-    K.seg_box(K.uid('F1_desk_'), M.get('desk_white'), a, b, y0, y0 + 1.05, 0.9, col=True)
-    K.seg_box(K.uid('F1_deskf_'), M.get('sign'), a, b, y0 + 0.75, y0 + 0.95, 0.02, off=0.46)
-    K.seg_box(K.uid('F1_deskt_'), M.get('wood'), a, b, y0 + 1.05, y0 + 1.1, 1.0)
-    # Research help desk: small round desk
-    rc = G.w(F, fu['research_desk']['arc_center'])
-    box_rot(bk, 'F1_rdesk_', M.get('desk_white'), rc[0], rc[1], 1.6, 0.8, y0, y0 + 0.76, ROT + 0.6, col=True)
-    # Access Point gates: posts along the line, opening where the access point is
-    ga, gb = P(fu['gates']['line'])
+    # Help & Information Desk (r3, user 2026-12-20 + photo 4): ONE curved glossy-yellow desk with a white top that wraps the whole corner left of
+    # the gates (east face + north corner of the Staff Area 150 block), from the left end of the gate line around to the study-area side. It replaces
+    # the r2 straight white counter (plan help_desk) and the white block of the research desk (plan research_desk arc centre px 318,410), both
+    # inside the arc. Circle through the gate-line end (frame u 12.9, n 175.6) and the far end past the corner (18.4, 187.3), R 8 m, so the
+    # staff side keeps >= 2 m behind the corner and the F2-grid column at plan F2 px (345,482) stands inside the desk (photo: column behind it).
+    HD_C, HD_R = (19.92, 179.44), 8.0
+    a1, a2 = math.radians(209.0), math.radians(101.0)
+    col_hd = G.w('F2', (345, 482))
+    nseg = 24
+    def hp(r, th): return fr(HD_C[0] + r * math.cos(th), HD_C[1] + r * math.sin(th))
+    ths = [a1 + (a2 - a1) * k / nseg for k in range(nseg + 1)]
+    for k in range(nseg):
+        t0, t1 = ths[k], ths[k + 1]
+        tm0, tm1 = t0 + (t1 - t0) * -0.02, t1 + (t1 - t0) * 0.02
+        # seg_box(a->b) left normal: a->b runs with decreasing angle, so the left normal points away from the centre (lobby side)
+        K.seg_box(K.uid('F1_hd_'), M.get('fab_yellow'), hp(HD_R - 0.03, tm0), hp(HD_R - 0.03, tm1), y0, y0 + 1.0, 0.06)
+        K.seg_box(K.uid('F1_hdt_'), M.get('desk_white'), hp(HD_R - 0.14, tm0), hp(HD_R - 0.14, tm1), y0 + 1.0, y0 + 1.04, 0.36)
+        K.seg_box(K.uid('F1_hdk_'), M.get('frame'), hp(HD_R - 0.07, tm0), hp(HD_R - 0.07, tm1), y0, y0 + 0.08, 0.1)
+        K.seg_box(K.uid('F1_hdc_'), None, hp(HD_R - 0.2, t0), hp(HD_R - 0.2, t1), y0, y0 + 1.05, 0.4, col=True)
+        mid = hp(HD_R - 0.65, (t0 + t1) / 2)
+        if math.hypot(mid[0] - col_hd[0], mid[1] - col_hd[1]) > 0.75:     # staff worktop (skipped around the column)
+            K.seg_box(K.uid('F1_hdw_'), M.get('desk_white'), hp(HD_R - 0.65, tm0), hp(HD_R - 0.65, tm1), y0 + 0.72, y0 + 0.76, 0.66)
+    for th in (a1, a2):                    # end panels
+        K.seg_box(K.uid('F1_hde_'), M.get('fab_yellow'), hp(HD_R - 1.0, th), hp(HD_R, th), y0, y0 + 1.0, 0.06, col=True)
+    for th in (math.radians(192), math.radians(170), math.radians(140), math.radians(118)):   # monitors facing the staff (photo: Dell screens)
+        c0, c1 = hp(HD_R - 0.45, th + 0.04), hp(HD_R - 0.45, th - 0.04)
+        K.seg_box(K.uid('F1_hdm_'), M.get('black'), c0, c1, y0 + 1.1, y0 + 1.44, 0.03)
+        cm = hp(HD_R - 0.47, th)
+        K.cyl(K.uid('F1_hdms_'), M.get('black'), cm[0], cm[1], 0.03, 0.03, y0 + 1.04, y0 + 1.1, 6)
+    # Access gates (r3, photo 4): slim stainless speed-gate pedestals (~0.16 x 1.3 x 1.0 m), black glass top, a black strip with a green
+    # arrow light on each end and clear glass flaps meeting in the middle of each ~0.85 m lane, along the plan gate line; the plan's access gap stays open.
+    # Flaps have no collider (they open for the player); the pedestals do.
     L = math.hypot(gb[0] - ga[0], gb[1] - ga[1])
+    gt = ((gb[0] - ga[0]) / L, (gb[1] - ga[1]) / L)
     gp0, gp1 = [G.w(F, (x, 500)) for x in fu['gates']['gap'][0]]
     s_gap0 = math.hypot(gp0[0] - ga[0], gp0[1] - ga[1]); s_gap1 = math.hypot(gp1[0] - ga[0], gp1[1] - ga[1])
-    s = 0.3
-    while s < L - 0.2:
-        if not (s_gap0 - 0.3 < s < s_gap1 + 0.3):
-            K.seg_box(K.uid('F1_gate_'), M.get('steel'), K.along(ga, gb, s - 0.1), K.along(ga, gb, s + 0.1), y0, y0 + 1.0, 0.9, col=True)
-            K.seg_box(K.uid('F1_gatet_'), M.get('light'), K.along(ga, gb, s - 0.1), K.along(ga, gb, s + 0.1), y0 + 1.0, y0 + 1.03, 0.9)
-            K.seg_box(K.uid('F1_gatg_'), M.get('glass'), K.along(ga, gb, s + 0.1), K.along(ga, gb, s + 0.55), y0 + 0.4, y0 + 1.1, 0.02)
-        s += 0.75
+    ss, s = [], 0.45
+    while s < L - 0.25:
+        if s_gap0 - 0.1 < s < s_gap1 + 0.1:
+            s = s_gap1 + 0.1; ss.append(s); s += 1.0; continue
+        ss.append(s); s += 1.0
+    if ss and s_gap0 - 0.1 > ss[0]:
+        ss.append(s_gap0 - 0.1); ss.sort()
+    gnm = (-gt[1], gt[0])                  # left normal of the gate line
+    def gpt(s_, o_): return (ga[0] + gt[0] * s_ + gnm[0] * o_, ga[1] + gt[1] * s_ + gnm[1] * o_)
+    for j, s_ in enumerate(ss):
+        K.seg_box(K.uid('F1_gate_'), M.get('steel'), gpt(s_ - 0.08, 0), gpt(s_ + 0.08, 0), y0, y0 + 1.0, 1.3, col=True)
+        K.seg_box(K.uid('F1_gatet_'), M.get('black'), gpt(s_ - 0.085, 0), gpt(s_ + 0.085, 0), y0 + 1.0, y0 + 1.02, 1.32)
+        for sg_ in (-1, 1):                # black glass strip on each end face with the green arrow light (photo)
+            K.seg_box(K.uid('F1_gatep_'), M.get('black'), gpt(s_ - 0.035, sg_ * 0.652), gpt(s_ + 0.035, sg_ * 0.652), y0 + 0.15, y0 + 0.95, 0.012)
+            K.seg_box(K.uid('F1_gatea_'), M.get('led_green'), gpt(s_ - 0.025, sg_ * 0.662), gpt(s_ + 0.025, sg_ * 0.662), y0 + 0.68, y0 + 0.8, 0.012)
+        if j + 1 < len(ss) and ss[j + 1] - s_ < 1.05:       # flaps into the lane to the next pedestal
+            w = (ss[j + 1] - s_ - 0.16 - 0.04) / 2
+            K.seg_box(K.uid('F1_gatg_'), M.get('glass'), gpt(s_ + 0.08, 0.1), gpt(s_ + 0.08 + w, 0.1), y0 + 0.25, y0 + 1.1, 0.015)
+            K.seg_box(K.uid('F1_gatg_'), M.get('glass'), gpt(ss[j + 1] - 0.08 - w, 0.1), gpt(ss[j + 1] - 0.08, 0.1), y0 + 0.25, y0 + 1.1, 0.015)
+    # dark charcoal round columns (photo 4) on the structural grid assumed by the F2 zone (plan_f2.json columns: F2 px (415,482), (415,412)
+    # stand in the F1 lobby beyond the gates, (345,482) inside the help desk). Same world positions as the F2 columns (they stack).
+    for p in [(415, 482), (415, 412), (345, 482)]:
+        q = G.w('F2', p)
+        K.cyl(K.uid('F1_lcol_'), M.get('frame'), q[0], q[1], 0.33, 0.33, y0, yc, 16)
+        K.box('COL_' + K.uid('F1_lcolc_'), None, q[0] - 0.33, q[0] + 0.33, y0, yc, q[1] - 0.33, q[1] + 0.33)
     # Café = Equator Coffees at Snell Library (F1-fix, zone-f1-fix.md; NEU News 2024-10-16 photos): curved blue counter with a yellow
     # kick strip and white top in front of the stair-1 back block (map "Café", right of the gates when entering), blue canopy soffit with
     # downlights and pendants, black menu boards on the back wall, tall blue cabinet with the "EQUATOR COFFEES / AT SNELL LIBRARY" sign.
@@ -341,7 +434,7 @@ def build(bk, G, M):
                         box_rot(bk, 'F1_ch_', col, cx, cz, 0.45, 0.45, y0 + 0.42, y0 + 0.47, ROT)
                         bx, bz = cx + N[0] * sg * 0.2, cz + N[1] * sg * 0.2
                         box_rot(bk, 'F1_chb_', col, bx, bz, 0.45, 0.05, y0 + 0.47, y0 + 0.85, ROT)
-    tables(tr['open_study'], 1.6, 0.9, 3.6, 3.2, 1.6, M.get('wood'))
+    tables(tr['open_study'], 1.6, 0.9, 3.9, 3.2, 1.6, M.get('wood'))   # r3: 3.6 -> 3.9 m pitch along U (triangle budget for the entrance rework)
     # classrooms (r3): whiteboard on the inside face of the room's first traced wall (the plan-top wall, no door on the map), all
     # desks in rows facing it (chairs on the side away from the board). Board = white panel in a dark frame with a marker tray.
     for k, poly in tr['classrooms'].items():

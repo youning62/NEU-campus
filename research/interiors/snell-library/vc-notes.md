@@ -1,3 +1,5 @@
+> **r3 (2026-12-20)**: Main Stairwell 1 rebuilt as an open stair (zone_vc.stair1, used by zone_ll_vc too); `stair1_shaft_frame` is now the slab opening. See `r3-notes.md`; the shaft/enclosure description below is r1/r2 history.
+
 # **READY FOR REVIEW (r2)** — fix 1 of review-vc.md done: the outside stair-1 plaque now reads "STAIR 1" + the floor number (1–4) on every floor
 (the number was hard-coded "1" and the r1 F2 shot predated the text fix). Re-shot: `.agent/snell-library-vc/F{2,3,4}_dooro.png` (sheet `r2_plaques.png`).
 Full main-script run done after the fix (6 zones, VC 4,997 tris). Lead decisions noted: F4 void closed, one shaft accepted, LL next round.

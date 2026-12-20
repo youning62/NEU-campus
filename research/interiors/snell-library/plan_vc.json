@@ -1,11 +1,14 @@
 {
  "about": "Zone VC (vertical circulation) data. Plan pixels per floor (official NEU maps, reference only). stair1_shaft_frame is in the building frame (u = p.U, n = p.N with G.U/G.N); slab_holes_world and stair1_shaft_plan_px are generated from it (scratch mkholes.py logic, reproduced in vc-notes.md). Floor zones subtract G.holes(floor) from slab, WALK tiles and ceiling.",
  "stair1_shaft_frame": {
-  "u0": -9.0,
+  "u0": -9.6,
   "u1": -3.7,
-  "n0": 174.6,
-  "n1": 180.7,
-  "note": "outer face of the enclosure walls; walls 0.2 m inside this rect; door in the n1 wall (toward the elevators) at u -8.6..-7.0"
+  "n0": 173.85,
+  "n1": 178.4,
+  "flight_w": 2.2,
+  "well": 1.4,
+  "edge": 0.05,
+  "note": "r3 (2026-12-20, user on site: no stairwell anywhere, open stair in a floor opening; flights, well and the distance to the elevators were too small). This rect is the SLAB OPENING on every floor (LL..F4), not an enclosure: u0 = passage side, u1 = lobby side, n0 = cafe/back end (orange wall), n1 = front edge = foot of flight A (open to the elevator lobby). r2 was u -9.0..-3.7, n 174.6..180.7 (enclosure outer faces, door in the n1 wall)."
  },
  "elevators_main": {
   "F1": {
@@ -346,80 +349,80 @@
   "F1": [
    [
     [
-     78.851,
-     156.041
+     77.958,
+     155.687
     ],
     [
-     83.452,
-     153.41
+     83.08,
+     152.759
     ],
     [
-     86.48,
-     158.705
+     85.338,
+     156.709
     ],
     [
-     81.879,
-     161.336
+     80.217,
+     159.637
     ]
    ]
   ],
   "F2": [
    [
     [
-     78.851,
-     156.041
+     77.958,
+     155.687
     ],
     [
-     83.452,
-     153.41
+     83.08,
+     152.759
     ],
     [
-     86.48,
-     158.705
+     85.338,
+     156.709
     ],
     [
-     81.879,
-     161.336
+     80.217,
+     159.637
     ]
    ]
   ],
   "F3": [
    [
     [
-     78.851,
-     156.041
+     77.958,
+     155.687
     ],
     [
-     83.452,
-     153.41
+     83.08,
+     152.759
     ],
     [
-     86.48,
-     158.705
+     85.338,
+     156.709
     ],
     [
-     81.879,
-     161.336
+     80.217,
+     159.637
     ]
    ]
   ],
   "F4": [
    [
     [
-     78.851,
-     156.041
+     77.958,
+     155.687
     ],
     [
-     83.452,
-     153.41
+     83.08,
+     152.759
     ],
     [
-     86.48,
-     158.705
+     85.338,
+     156.709
     ],
     [
-     81.879,
-     161.336
+     80.217,
+     159.637
     ]
    ]
   ]
@@ -427,74 +430,74 @@
  "stair1_shaft_plan_px": {
   "F1": [
    [
-    513.2,
-    499.1
+    518.1,
+    504.9
    ],
    [
-    472.5,
-    500.3
+    472.7,
+    506.2
    ],
    [
-    470.9,
-    452.4
+    471.5,
+    470.4
    ],
    [
-    511.7,
-    451.2
+    516.9,
+    469.1
    ]
   ],
   "F2": [
    [
-    517.6,
-    495.5
+    522.4,
+    501.3
    ],
    [
-    476.1,
-    496.5
+    476.3,
+    502.4
    ],
    [
-    474.6,
-    447.9
+    475.2,
+    466.2
    ],
    [
-    516.1,
-    446.9
+    521.3,
+    465.1
    ]
   ],
   "F3": [
    [
-    523.4,
-    499.8
+    528.3,
+    505.6
    ],
    [
-    482.0,
-    500.8
+    482.2,
+    506.8
    ],
    [
-    480.3,
-    452.4
+    480.9,
+    470.7
    ],
    [
-    521.7,
-    451.4
+    527.0,
+    469.5
    ]
   ],
   "F4": [
    [
-    557.0,
-    536.4
+    562.2,
+    542.7
    ],
    [
-    513.0,
-    537.6
+    513.2,
+    544.0
    ],
    [
-    511.1,
-    485.5
+    511.8,
+    505.1
    ],
    [
-    555.2,
-    484.4
+    560.9,
+    503.9
    ]
   ]
  }
