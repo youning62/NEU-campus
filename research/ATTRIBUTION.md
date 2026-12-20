@@ -2488,6 +2488,31 @@
 - Mapillary image 5559232160967715 (2026-11-23) — https://www.mapillary.com/app/?pKey=5559232160967715 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-beatty facade 1
 - Mapillary image 152559280085353 (2017-10-10) — https://www.mapillary.com/app/?pKey=152559280085353 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-beatty facade 7
 - Mapillary image 1637306059791667 (2017-10-03) — https://www.mapillary.com/app/?pKey=1637306059791667 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-beatty facade 7
+
+## interiors/curry-student-center (lane B)
+- OpenStreetMap contributors (ODbL), via src/data/osm.json: food-court vendor POIs (Chaat House, Popeyes, Kigo Kitchen, Burger 373, Tu Taco, Sweet Tomatoes Pizza, the Market, Starbucks) and indoor footways — vendor row positions in research/interiors/curry-student-center/plan.json.
+- Northeastern University Event Venues, https://eventvenues.sites.northeastern.edu/multi-use-event-spaces/ and /performance-spaces/ — venue facts (Indoor Quad pit + upper level, West Addition first floor + mezzanine, afterHOURS ground floor). Text facts only; venue packets (PDF) reference only, not committed.
+- NEU News, "Switching to reusable containers at Curry Student Center" (2026-01-30, photos Alyssa Stone/Northeastern University) and "Through the glass" (2024-08-06) — interior reference photos for colours/materials, REFERENCE ONLY (not committed, not embedded).
+
+## Lane B: Ell Hall interior (research/interiors/ell-hall/)
+- Northeastern Global News, "The legend of the Husky statue" (2022-04-01), photos by Matthew Modoono / Northeastern University
+  (040122_MM_Ell_Hall_Husky_003.jpg, _009.jpg): **reference only** (dimensions and colours of the lobby, steps, Blackman doors
+  and King Husky); not committed, not embedded.
+- Wikimedia Commons, File:Blackman Auditorium, Northeastern University, Boston, MA..jpg, DethWench, CC BY-SA 3.0: palette reference
+  (auditorium hall).
+- Northeastern Event Venues pages (eventvenues.sites.northeastern.edu): Blackman capacity and levels; Ell Hall floor 2 spaces (facts only).
+
+### Curry Student Center interior (lane B, reference only)
+- Northeastern University Event Venues, official venue packets (eventvenues.sites.northeastern.edu/files/…): Indoor_Quad_Packet.pdf
+  (2026/02), West_Addition_Packet.pdf (2026/04), Afterhours_Packet.pdf (2024/10), 2nd_Floor_Suites_Packet.pdf, Ballroom_Packet.pdf,
+  Ballroom-CSC_Layouts.pdf, Indoor_Quad_Packet-no-setup-diagrams.pdf, Curry_General_Cost_Packet…pdf. © Northeastern University:
+  **reference only**. Set-up diagrams traced into plan coordinates (research/interiors/curry-student-center/trace.py → plan.json);
+  the PDFs/images are kept git-ignored under research/raw/, never committed or embedded. Facts (capacities, dimensions) cited in brief.md.
+- Event Venues page photos (West_Addition_Curry, neu_m041v018x, curry-sabo, afterHOURS, neu_87221, CSC_Entrance_1), © Northeastern
+  University: **reference only** (layout, colours, materials of the West Addition, Indoor Quad pit/atrium, Starbucks/afterHOURS).
+- NEU News 2026-01-30 "Switching to reusable containers at Curry Student Center" (Alyssa Stone) and 2024-08-06 "Through the glass":
+  **reference only** (food court colours and fixtures).
+- BPDA 3D Smart Model (PDDL) and OpenStreetMap (ODbL): atrium/penthouse heights, vendor/Starbucks POIs, indoor footways.
 - Mapillary image 3541051942729799 (2026-11-23) — https://www.mapillary.com/app/?pKey=3541051942729799 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-beatty facade 0
 - Mapillary image 4415362405381615 (2026-11-04) — https://www.mapillary.com/app/?pKey=4415362405381615 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-beatty facade 0
 - Mapillary image 2025965861419157 (2026-11-23) — https://www.mapillary.com/app/?pKey=2025965861419157 — CC-BY-SA 4.0, Mapillary contributors — ref for wit-beatty facade 0
@@ -2695,6 +2720,13 @@ Research references only (nothing embedded in the game):
 - Mapillary image 1242629119916240 (2023-03-24) — https://www.mapillary.com/app/?pKey=1242629119916240 — CC-BY-SA 4.0, Mapillary contributors — ref for symphony-plaza-east-shops facade 2
 - Mapillary image 3331556707037098 (2026-11-23) — https://www.mapillary.com/app/?pKey=3331556707037098 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-971-981 facade 2
 - Mapillary image 880253375864870 (2017-10-10) — https://www.mapillary.com/app/?pKey=880253375864870 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-971-981 facade 3
+
+- Curry Student Center interior (lane B, r4, 2026-12-19): YouVisit Northeastern virtual tour 360° panoramas (https://www.youvisit.com/tour/northeastern/80086), © YouVisit / Northeastern University, used as modelling reference only; no panorama pixels are committed or embedded in the game.
+- Marino Recreation Center interior (lane B, 2026-12-19):
+  - Layout reference: Northeastern University Recreation "Emergency Action Plan — Marino Center" floor diagrams (https://recreation.northeastern.edu/files/2024/10/Marino-EAP.pdf, p.10; 2023 edition also consulted), © Northeastern University.
+  - Visual reference: YouVisit Northeastern virtual tour 360° panoramas (https://www.youvisit.com/tour/northeastern/80086), © YouVisit / Northeastern University.
+  - Visual reference: NEU News photos (marino_1400 by Matthew Modoono; 092024_AS_Kristen-Puntier_001 by Alyssa Stone), © Northeastern University.
+  - All of these were used as modelling reference only. None of their pixels are committed or embedded.
 - 407-huntington (Blender model, assets/blender/westvillage/407-huntington.blend): massing/heights/roof units from BPDA 3D Smart Model BOS-FTFZ3-ESNQT-K6UBH (PDDL); aerial check BPDA 2023 ortho (PDDL) and Esri World Imagery (reference only, not embedded); facades from the Mapillary images listed above for 407-huntington (CC-BY-SA 4.0, reference only, no image embedded).
 - Mapillary image 4420644941298658 (2017-10-10) — https://www.mapillary.com/app/?pKey=4420644941298658 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-971-981/m971 facade 0
 - Mapillary image 2612588629245285 (2026-11-23) — https://www.mapillary.com/app/?pKey=2612588629245285 — CC-BY-SA 4.0, Mapillary contributors — ref for tremont-971-981/m971 facade 1

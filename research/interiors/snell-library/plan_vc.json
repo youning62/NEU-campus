@@ -1,0 +1,504 @@
+{
+ "about": "Zone VC (vertical circulation) data. Plan pixels per floor (official NEU maps, reference only). stair1_shaft_frame is in the building frame (u = p.U, n = p.N with G.U/G.N); slab_holes_world and stair1_shaft_plan_px are generated from it (scratch mkholes.py logic, reproduced in vc-notes.md). Floor zones subtract G.holes(floor) from slab, WALK tiles and ceiling.",
+ "stair1_shaft_frame": {
+  "u0": -9.6,
+  "u1": -3.7,
+  "n0": 173.85,
+  "n1": 178.4,
+  "flight_w": 2.2,
+  "well": 1.4,
+  "edge": 0.05,
+  "note": "r3 (2026-12-20, user on site: no stairwell anywhere, open stair in a floor opening; flights, well and the distance to the elevators were too small). This rect is the SLAB OPENING on every floor (LL..F4), not an enclosure: u0 = passage side, u1 = lobby side, n0 = cafe/back end (orange wall), n1 = front edge = foot of flight A (open to the elevator lobby). r2 was u -9.0..-3.7, n 174.6..180.7 (enclosure outer faces, door in the n1 wall)."
+ },
+ "elevators_main": {
+  "F1": {
+   "face": [
+    [
+     476,
+     440
+    ],
+    [
+     518,
+     440
+    ]
+   ],
+   "out": [
+    0,
+    1
+   ],
+   "cars": [
+    486,
+    505
+   ]
+  },
+  "F2": {
+   "face": [
+    [
+     475,
+     430
+    ],
+    [
+     515,
+     430
+    ]
+   ],
+   "out": [
+    0,
+    1
+   ],
+   "cars": [
+    486,
+    505
+   ]
+  },
+  "F3": {
+   "face": [
+    [
+     480,
+     425
+    ],
+    [
+     520,
+     425
+    ]
+   ],
+   "out": [
+    0,
+    1
+   ],
+   "cars": [
+    489,
+    508
+   ]
+  },
+  "F4": {
+   "face": [
+    [
+     512,
+     434
+    ],
+    [
+     552,
+     434
+    ]
+   ],
+   "out": [
+    0,
+    1
+   ],
+   "cars": [
+    524,
+    544
+   ]
+  }
+ },
+ "elevator_stair4": {
+  "F1": {
+   "face": [
+    [
+     220,
+     438
+    ],
+    [
+     220,
+     455
+    ]
+   ],
+   "out": [
+    -1,
+    0
+   ]
+  },
+  "F2": {
+   "face": [
+    [
+     220,
+     430
+    ],
+    [
+     220,
+     450
+    ]
+   ],
+   "out": [
+    -1,
+    0
+   ]
+  },
+  "F3": {
+   "face": [
+    [
+     222,
+     433
+    ],
+    [
+     222,
+     452
+    ]
+   ],
+   "out": [
+    -1,
+    0
+   ]
+  },
+  "F4": {
+   "face": [
+    [
+     240,
+     463
+    ],
+    [
+     240,
+     483
+    ]
+   ],
+   "out": [
+    -1,
+    0
+   ]
+  }
+ },
+ "emergency_stair_doors": {
+  "F1": {
+   "2": {
+    "line": [
+     [
+      514,
+      681
+     ],
+     [
+      538,
+      681
+     ]
+    ],
+    "out": [
+     0,
+     -1
+    ]
+   },
+   "3": {
+    "line": [
+     [
+      512,
+      142
+     ],
+     [
+      523,
+      142
+     ]
+    ],
+    "out": [
+     0,
+     1
+    ]
+   }
+  },
+  "F2": {
+   "2": {
+    "line": [
+     [
+      532,
+      679
+     ],
+     [
+      544,
+      679
+     ]
+    ],
+    "out": [
+     0,
+     -1
+    ]
+   },
+   "3": {
+    "line": [
+     [
+      519,
+      156
+     ],
+     [
+      529,
+      156
+     ]
+    ],
+    "out": [
+     0,
+     1
+    ]
+   },
+   "4": {
+    "line": [
+     [
+      203,
+      437
+     ],
+     [
+      203,
+      447
+     ]
+    ],
+    "out": [
+     1,
+     0
+    ]
+   }
+  },
+  "F3": {
+   "2": {
+    "line": [
+     [
+      539,
+      683
+     ],
+     [
+      551,
+      683
+     ]
+    ],
+    "out": [
+     0,
+     -1
+    ]
+   },
+   "3": {
+    "line": [
+     [
+      527,
+      151
+     ],
+     [
+      538,
+      151
+     ]
+    ],
+    "out": [
+     0,
+     1
+    ]
+   },
+   "4": {
+    "line": [
+     [
+      207,
+      442
+     ],
+     [
+      207,
+      452
+     ]
+    ],
+    "out": [
+     1,
+     0
+    ]
+   }
+  },
+  "F4": {
+   "2": {
+    "line": [
+     [
+      583,
+      732
+     ],
+     [
+      595,
+      732
+     ]
+    ],
+    "out": [
+     0,
+     -1
+    ]
+   },
+   "3": {
+    "line": [
+     [
+      537,
+      174
+     ],
+     [
+      546,
+      174
+     ]
+    ],
+    "out": [
+     0,
+     1
+    ]
+   },
+   "4": {
+    "line": [
+     [
+      227,
+      470
+     ],
+     [
+      227,
+      482
+     ]
+    ],
+    "out": [
+     1,
+     0
+    ]
+   }
+  }
+ },
+ "void": "none built: see vc-notes.md (photo 4th-Floor-2 shows a glass-balustraded opening under the ridge skylight, but no map shows its outline)",
+ "slab_holes_world": {
+  "F1": [
+   [
+    [
+     77.958,
+     155.687
+    ],
+    [
+     83.08,
+     152.759
+    ],
+    [
+     85.338,
+     156.709
+    ],
+    [
+     80.217,
+     159.637
+    ]
+   ]
+  ],
+  "F2": [
+   [
+    [
+     77.958,
+     155.687
+    ],
+    [
+     83.08,
+     152.759
+    ],
+    [
+     85.338,
+     156.709
+    ],
+    [
+     80.217,
+     159.637
+    ]
+   ]
+  ],
+  "F3": [
+   [
+    [
+     77.958,
+     155.687
+    ],
+    [
+     83.08,
+     152.759
+    ],
+    [
+     85.338,
+     156.709
+    ],
+    [
+     80.217,
+     159.637
+    ]
+   ]
+  ],
+  "F4": [
+   [
+    [
+     77.958,
+     155.687
+    ],
+    [
+     83.08,
+     152.759
+    ],
+    [
+     85.338,
+     156.709
+    ],
+    [
+     80.217,
+     159.637
+    ]
+   ]
+  ]
+ },
+ "stair1_shaft_plan_px": {
+  "F1": [
+   [
+    518.1,
+    504.9
+   ],
+   [
+    472.7,
+    506.2
+   ],
+   [
+    471.5,
+    470.4
+   ],
+   [
+    516.9,
+    469.1
+   ]
+  ],
+  "F2": [
+   [
+    522.4,
+    501.3
+   ],
+   [
+    476.3,
+    502.4
+   ],
+   [
+    475.2,
+    466.2
+   ],
+   [
+    521.3,
+    465.1
+   ]
+  ],
+  "F3": [
+   [
+    528.3,
+    505.6
+   ],
+   [
+    482.2,
+    506.8
+   ],
+   [
+    480.9,
+    470.7
+   ],
+   [
+    527.0,
+    469.5
+   ]
+  ],
+  "F4": [
+   [
+    562.2,
+    542.7
+   ],
+   [
+    513.2,
+    544.0
+   ],
+   [
+    511.8,
+    505.1
+   ],
+   [
+    560.9,
+    503.9
+   ]
+  ]
+ }
+}

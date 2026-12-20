@@ -7,6 +7,7 @@ import { createFootprints } from './core/footprints.js';
 import { MODULES as LEGACY_MODULES } from './world/index.js';
 import { ENTRIES as BUILDING_ENTRIES } from './world/b/_registry.js';
 import { ENTRIES as SHOPBLOCK_ENTRIES } from './world/shopblocks/_registry.js';
+import { initLaneB } from './ui/laneB.js'; // [LANE B]
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { GLB } from './world/b/_glb.js';
 import { addGLB } from './world/lib/glb.js';
@@ -188,6 +189,7 @@ async function start() {
     player.teleport(72, -40, null, (175 * Math.PI) / 180); // Krentzman Quad, facing Ell Hall
   }
   if (q.has('nohud')) document.getElementById('hud').style.display = 'none';
+  await initLaneB(ctx, player, hud); // [LANE B]
 
   loading.style.opacity = 0;
   setTimeout(() => loading.remove(), 600);

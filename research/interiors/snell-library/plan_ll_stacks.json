@@ -1,0 +1,713 @@
+{
+ "about": "ll_stacks (LL stacks/furniture specialist). LL plan px of research/raw/interiors/snell-library/plan-Lower-Level.png (896x746), mapped with G.w('LL', p). Ranges: centre x and y-extent of every magenta bar of the map (BFS on the magenta ink, 2026-12-19): Library Stacks 19 bars (the brief's '17' is a miscount), Reference/Periodicals 9 bars. Image +y = building -N, image +x = building -U, so ranges run along N. Map bars are ~6 px (0.78 m) wide; the ranges are built 0.56 m deep (2 x 0.26 m shelves + 0.04 m spine) on the map centres, which leaves 0.92 m aisles at the map pitch (1.48 m). wall_shelves: a->b = shelf BACK line (inner face of the map wall line), face = image direction the books face. Snapped at build time to the ll_shell colliders (back 0.03 m off the wall).",
+ "range": {
+  "depth": 0.56,
+  "height": 2.22,
+  "levels": 7,
+  "bay": 0.9
+ },
+ "ranges": [
+  {
+   "id": "LS01",
+   "x": 287.59,
+   "y0": 178,
+   "y1": 203,
+   "row": "stacks",
+   "map_x": 288
+  },
+  {
+   "id": "LS02",
+   "x": 298.89,
+   "y0": 178,
+   "y1": 203,
+   "row": "stacks",
+   "map_x": 299
+  },
+  {
+   "id": "LS03",
+   "x": 310.19,
+   "y0": 178,
+   "y1": 203,
+   "row": "stacks",
+   "map_x": 310
+  },
+  {
+   "id": "LS04",
+   "x": 321.49,
+   "y0": 178,
+   "y1": 203,
+   "row": "stacks",
+   "map_x": 321.5
+  },
+  {
+   "id": "LS05",
+   "x": 332.79,
+   "y0": 178,
+   "y1": 203,
+   "row": "stacks",
+   "map_x": 333
+  },
+  {
+   "id": "LS06",
+   "x": 344.09,
+   "y0": 178,
+   "y1": 203,
+   "row": "stacks",
+   "map_x": 344
+  },
+  {
+   "id": "LS07",
+   "x": 355.4,
+   "y0": 178,
+   "y1": 203,
+   "row": "stacks",
+   "map_x": 355.5
+  },
+  {
+   "id": "LS08",
+   "x": 366.7,
+   "y0": 178,
+   "y1": 203,
+   "row": "stacks",
+   "map_x": 367
+  },
+  {
+   "id": "LS09",
+   "x": 378.0,
+   "y0": 178,
+   "y1": 203,
+   "row": "stacks",
+   "map_x": 378
+  },
+  {
+   "id": "LS10",
+   "x": 389.3,
+   "y0": 178,
+   "y1": 203,
+   "row": "stacks",
+   "map_x": 389
+  },
+  {
+   "id": "LS11",
+   "x": 400.6,
+   "y0": 178,
+   "y1": 203,
+   "row": "stacks",
+   "map_x": 400
+  },
+  {
+   "id": "LS12",
+   "x": 411.9,
+   "y0": 178,
+   "y1": 203,
+   "row": "stacks",
+   "map_x": 412
+  },
+  {
+   "id": "LS13",
+   "x": 423.21,
+   "y0": 178,
+   "y1": 203,
+   "row": "stacks",
+   "map_x": 423
+  },
+  {
+   "id": "LS14",
+   "x": 434.51,
+   "y0": 178,
+   "y1": 203,
+   "row": "stacks",
+   "map_x": 435
+  },
+  {
+   "id": "LS15",
+   "x": 445.81,
+   "y0": 178,
+   "y1": 203,
+   "row": "stacks",
+   "map_x": 446
+  },
+  {
+   "id": "LS16",
+   "x": 457.11,
+   "y0": 178,
+   "y1": 203,
+   "row": "stacks",
+   "map_x": 456.5
+  },
+  {
+   "id": "LS17",
+   "x": 468.41,
+   "y0": 178,
+   "y1": 203,
+   "row": "stacks",
+   "map_x": 468
+  },
+  {
+   "id": "LS18",
+   "x": 479.71,
+   "y0": 178,
+   "y1": 203,
+   "row": "stacks",
+   "map_x": 480.5
+  },
+  {
+   "id": "LS19",
+   "x": 491.02,
+   "y0": 178,
+   "y1": 203,
+   "row": "stacks",
+   "map_x": 491.5
+  },
+  {
+   "id": "RP01",
+   "x": 400.6,
+   "y0": 139,
+   "y1": 167,
+   "row": "refper",
+   "map_x": 400
+  },
+  {
+   "id": "RP02",
+   "x": 411.9,
+   "y0": 139,
+   "y1": 167,
+   "row": "refper",
+   "map_x": 412
+  },
+  {
+   "id": "RP03",
+   "x": 423.21,
+   "y0": 139,
+   "y1": 167,
+   "row": "refper",
+   "map_x": 423.5
+  },
+  {
+   "id": "RP04",
+   "x": 434.51,
+   "y0": 139,
+   "y1": 167,
+   "row": "refper",
+   "map_x": 434
+  },
+  {
+   "id": "RP05",
+   "x": 445.81,
+   "y0": 139,
+   "y1": 167,
+   "row": "refper",
+   "map_x": 445.5
+  },
+  {
+   "id": "RP06",
+   "x": 457.11,
+   "y0": 139,
+   "y1": 167,
+   "row": "refper",
+   "map_x": 457
+  },
+  {
+   "id": "RP07",
+   "x": 468.41,
+   "y0": 139,
+   "y1": 167,
+   "row": "refper",
+   "map_x": 468.5
+  },
+  {
+   "id": "RP08",
+   "x": 479.71,
+   "y0": 139,
+   "y1": 167,
+   "row": "refper",
+   "map_x": 480
+  },
+  {
+   "id": "RP09",
+   "x": 491.02,
+   "y0": 139,
+   "y1": 167,
+   "row": "refper",
+   "map_x": 491
+  }
+ ],
+ "wall_shelves": [
+  {
+   "id": "periodicals_N",
+   "a": [
+    448,
+    104.6
+   ],
+   "b": [
+    500,
+    104.6
+   ],
+   "face": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "reference_N",
+   "a": [
+    388,
+    123.9
+   ],
+   "b": [
+    445,
+    123.9
+   ],
+   "face": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "step_320",
+   "a": [
+    319.6,
+    143
+   ],
+   "b": [
+    319.6,
+    161.5
+   ],
+   "face": [
+    1,
+    0
+   ]
+  },
+  {
+   "id": "upper_left_N",
+   "a": [
+    267,
+    163.4
+   ],
+   "b": [
+    318,
+    163.4
+   ],
+   "face": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "left",
+   "a": [
+    262.6,
+    170
+   ],
+   "b": [
+    262.6,
+    206
+   ],
+   "face": [
+    1,
+    0
+   ]
+  },
+  {
+   "id": "favat",
+   "a": [
+    280,
+    221.6
+   ],
+   "b": [
+    380,
+    221.6
+   ],
+   "face": [
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "oversize",
+   "a": [
+    445,
+    227.6
+   ],
+   "b": [
+    500,
+    227.6
+   ],
+   "face": [
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "boston_books",
+   "a": [
+    442.6,
+    234
+   ],
+   "b": [
+    442.6,
+    303
+   ],
+   "face": [
+    -1,
+    0
+   ]
+  }
+ ],
+ "carrels": [
+  {
+   "p": [
+    394.5,
+    213.5
+   ],
+   "face": [
+    0,
+    1
+   ],
+   "set": "aisle_end"
+  },
+  {
+   "p": [
+    406,
+    213.5
+   ],
+   "face": [
+    0,
+    1
+   ],
+   "set": "aisle_end"
+  },
+  {
+   "p": [
+    417.5,
+    213.5
+   ],
+   "face": [
+    0,
+    1
+   ],
+   "set": "aisle_end"
+  },
+  {
+   "p": [
+    429,
+    213.5
+   ],
+   "face": [
+    0,
+    1
+   ],
+   "set": "aisle_end"
+  },
+  {
+   "p": [
+    328,
+    144.5
+   ],
+   "face": [
+    0,
+    -1
+   ],
+   "set": "perimeter",
+   "snap": true
+  },
+  {
+   "p": [
+    337,
+    144.5
+   ],
+   "face": [
+    0,
+    -1
+   ],
+   "set": "perimeter",
+   "snap": true
+  },
+  {
+   "p": [
+    346,
+    144.5
+   ],
+   "face": [
+    0,
+    -1
+   ],
+   "set": "perimeter",
+   "snap": true
+  },
+  {
+   "p": [
+    355,
+    144.5
+   ],
+   "face": [
+    0,
+    -1
+   ],
+   "set": "perimeter",
+   "snap": true
+  },
+  {
+   "p": [
+    364,
+    144.5
+   ],
+   "face": [
+    0,
+    -1
+   ],
+   "set": "perimeter",
+   "snap": true
+  },
+  {
+   "p": [
+    373,
+    144.5
+   ],
+   "face": [
+    0,
+    -1
+   ],
+   "set": "perimeter",
+   "snap": true
+  }
+ ],
+ "carrels_note": "face = image direction of the back panel (the sitter faces it). aisle_end: photo snell-zoom, a wood carrel + wood slat chair closes the aisle at the S (open) end of the 4 aisles that run through both rows; perimeter: a row of carrels with their backs on the N wall of the pocket (snap: pushed back to 0.03 m off the shell wall)",
+ "aisle_books": {
+  "418.0": "detail"
+ },
+ "aisle_books_note": "book density per aisle (aisle centre px x): 'detail' = individual spines 2.5-8 cm with top quads below 1 m (the compare aisle, on the walk from the elevators to the aisle-end carrels); every other face 'coarse' = 2-4 colour blocks (0.18-0.45 m) per 0.8 m bay, front quads only (tri budget)",
+ "wall_shelves_note": "a->b = shelf back line in px, face = image direction the books face. The map draws the stacks' N wall at y 124 (x 385-502), x 382 and y 164 (x 263-385), but ll_shell follows the sawtooth footprint (G.envelope): N wall at y 104.6 (x 446-506), 123.9 (x 386-447), 140.7 (x 318-383), 163.4 (x 265-321). The wall shelving follows the real walls (Reference/Periodicals on the N wall as on the map); the 3 m pocket N of LS04-LS09 (x 321-382, y 141-178) gets perimeter carrels instead. Snapped at build time to the nearest ll_shell collider behind (<= 4 m), back 0.03 m off the wall face.",
+ "lights_extra_x": [
+  274,
+  497
+ ],
+ "lights_note": "aisle troffer rows run along every aisle centre line (and x 274, 497) across the whole stacks_area (plan_ll.json) inside G.envelope('LL'), clipped 0.4 m off its edge",
+ "open_tables": [
+  {
+   "p": [
+    400,
+    241
+   ],
+   "a": 0
+  },
+  {
+   "p": [
+    400,
+    263
+   ],
+   "a": 0
+  },
+  {
+   "p": [
+    400,
+    285
+   ],
+   "a": 0
+  },
+  {
+   "p": [
+    400,
+    307
+   ],
+   "a": 0
+  }
+ ],
+ "open_tables_note": "4-seat wood tables (F1 open-study style) in a column W of the 4.3 m walkway from the elevator lobby to the stacks (x 410-440 kept clear)",
+ "fixtures": {
+  "self_checkout": {
+   "p": [
+    444,
+    377
+   ],
+   "face": [
+    -1,
+    0
+   ]
+  },
+  "water_fountain": {
+   "p": [
+    444,
+    361
+   ],
+   "face": [
+    -1,
+    0
+   ]
+  },
+  "note": "map icons at x 447-460, y 330-360 sit in front of the restroom block W face (x 458), where ll_shell put both restroom doors (y 327.5-348). Moved 1.5-3 m S onto the W face of the elevator core (F1 core_N, LL px x 447, y 349-389), facing the open area; snapped 0.04 m off the core, >= 0.95 m from the restroom doors"
+ },
+ "rooms": {
+  "classroom": [
+   "013",
+   "015",
+   "017",
+   "041",
+   "043",
+   "045",
+   "047",
+   "049",
+   "031",
+   "033",
+   "035",
+   "037",
+   "039"
+  ],
+  "instruction": [
+   "077",
+   "079"
+  ],
+  "group": [
+   "072",
+   "091",
+   "092"
+  ],
+  "seminar": [
+   "012"
+  ],
+  "archives": [
+   "002"
+  ],
+  "note": "room polygons/doors from plan_ll.json (ll_shell). classroom: white 2-seat tables in rows facing a whiteboard on the wall farthest from the door (F1 107 style); instruction: same rows + projection screen; group: one table + chairs + wall screen; 012 (no label on the map): seminar/reading room, 4-seat wood tables (assumption)"
+ },
+ "archives": {
+  "counter": {
+   "a": [
+    545,
+    146.5
+   ],
+   "b": [
+    612,
+    146.5
+   ],
+   "face": [
+    0,
+    1
+   ],
+   "monitors": 5
+  },
+  "tables": [
+   {
+    "a": [
+     556,
+     171
+    ],
+    "b": [
+     604,
+     171
+    ]
+   },
+   {
+    "a": [
+     556,
+     195
+    ],
+    "b": [
+     604,
+     195
+    ]
+   }
+  ],
+  "carts": [
+   {
+    "p": [
+     540,
+     164
+    ],
+    "a": 90
+   },
+   {
+    "p": [
+     540,
+     186
+    ],
+    "a": 90
+   },
+   {
+    "p": [
+     612,
+     214
+    ],
+    "a": 0
+   }
+  ],
+  "accent": {
+   "a": [
+    627,
+    146.5
+   ],
+   "b": [
+    627,
+    228.5
+   ],
+   "face": [
+    -1,
+    0
+   ]
+  },
+  "leds": [
+   [
+    [
+     534,
+     153
+    ],
+    [
+     621,
+     201
+    ]
+   ],
+   [
+    [
+     538,
+     224
+    ],
+    [
+     617,
+     151
+    ]
+   ],
+   [
+    [
+     566,
+     149
+    ],
+    [
+     596,
+     226
+    ]
+   ],
+   [
+    [
+     531,
+     186
+    ],
+    [
+     624,
+     170
+    ]
+   ],
+   [
+    [
+     580,
+     148
+    ],
+    [
+     622,
+     212
+    ]
+   ],
+   [
+    [
+     533,
+     210
+    ],
+    [
+     575,
+     150
+    ]
+   ]
+  ],
+  "note": "photo neu_4f233p611 (through the glass front): monitors on a counter along the wall left of the view (N wall), long dark tables with grey chairs, Iron Mountain boxes (white, grey lids) on carts just behind the glass, mustard accent wall on the far (E) wall, linear LEDs crossing at angles"
+ },
+ "ranges_note": "x = uniform lattice 287.59 + k*11.302 px (least squares over the 28 map bar centres 'map_x'; lower row k 0-18, upper row k 10-18, aligned as on the map). Max deviation from the map 0.79 px (0.10 m). The map pitch varies 10.5-12.5 px; at 10.5 px the aisle would be 0.81 m (< 0.9 m walk criterion), the lattice gives 1.48 m pitch = 0.92 m clear aisles everywhere."
+}
