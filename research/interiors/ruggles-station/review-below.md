@@ -18,3 +18,37 @@ Accepted measurements, now the reference poses for the compares:
 - photo (1) camera (55.5, 18.4) looking SW, eye 1.86 m;
 - lower busway photo looks SE, not NE;
 - View under concourse camera ≈ (−12, 97) looking NE.
+
+---
+# Review Z3 below, round 1 (lead, 2026-12-21): FIX LIST (3 items, all about walkability below 0); the visuals are ACCEPTED
+
+**Visuals: accepted.** The compare with OL platform (1) Aug 2018 (`compare/below-ol1-2018.png`) matches well:
+- ceiling height, edge strips, coves, mesh-lined walls, light well W1 and the map frame are within ~2 % of the frame;
+- July 2025 NE end: W2 and the deck-end arches are right.
+
+2.3k tris and 4 materials. The CR ceiling without a photo ("same style") is accepted.
+
+The light-well discs read pale blue instead of the photo's yellow-green. That is the shared `light` key, so it is not a fix for you. The 0.4 m drum depth (kept under the y 0 terrain) is accepted.
+
+**Your flags, decided:**
+- **greenline's −0.9 soffit (#30)**, its covered section being wider than the deck (U −30.6..76.3), the OL platform stopping at U 68.2, and the missing OL/CR divider: all lane-A / greenline items, now in requests.md #35. Do not work around them. Your SE OL wall stays.
+- **Engine below 0 (#14).** Confirmed: `walkable.heightAt()` starts at 0.
+  - The lead adds a contained `belowGrade()` wrapper to `src/world/interiors/ruggles-station.js`, the same as Snell's, scoped to the station footprint. It is already written, and goes live at the first shared export.
+  - It only knows about surfaces that **our GLB** adds below 0. greenline's platforms stay invisible to it.
+  - `walktest.py` now uses exactly these semantics: engine with best = 0, plus the wrapper over the .blend's own below-0 helpers. `--no-below` gives the bare engine.
+  - So the platforms need our own WALK_. This **reverses** the brief's "no WALK_ over greenline's platform".
+
+## Fixes
+1. **WALK_ over the platforms at `G.Y('P')`** (top exactly at −4.45, so it is co-planar with greenline's visible platform and nothing z-fights, because WALK_ is invisible). Use `K.walk_fill` on the plan.json platform polygons converted to (U, V) (`G.UV` of `G.PLAN['platforms'][i]['poly']`):
+   - **OL island** ('Ruggles - Orange Line', both the building_passage part and the open SW part): the whole polygon from its SW end (U ≈ −57, where Z2's S_OLEXIT starts) to its NE end at U 68.2.
+   - **CR island** ('Ruggles - Commuter Rail - Tracks 1 & 3' building_passage polygons), U ≤ 68.2: Z2's S_CR lands on it at (−1.4, 38.0).
+   - Name them `WALK_BD_olplat_*` and `WALK_BD_crplat_*`.
+2. **COL_ along every edge of those WALK_ areas** (`COL_BD_platedge_*`, from y P − 1.0 to P + 1.2, 0.15 thick, just outside the polygon edge). This covers both long platform edges and the NE / SW end caps. Leave gaps only where a Z2 flight leaves a platform: S_OLEXIT at the SW end, and the S_CR / OL flights, which start on the platform anyway (no gap needed there).
+   - Without these, a player stepping off the platform finds the engine's 0 under the tracks and is snapped up 4.45 m.
+   - They are invisible; real riders cannot enter the trackbed either.
+3. **Walk test**: write `research/interiors/ruggles-station/below-routes.json` and paste the SUMMARY:
+   - routes: the OL island from (−50, 21) to (66, 21) at y0 −4.45, want −4.45; the CR island under the deck from (0, 38.5) to (60, 38.5);
+   - guards: from (20, 21) walk toward (20, 12) (NW track), and from (20, 21) toward (20, 30) (SE track). Both must stay blocked with v in [15.6, 26] and y −4.45. Add the same pair for the CR island.
+   - Run it with `--ignore=FX` if needed: the fit-out signs carry no colliders on the platform except the map-frame posts.
+
+When done, put READY FOR REVIEW back on line 1 with a "round 1" section.

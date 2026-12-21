@@ -6,12 +6,12 @@ STAIR_ / COL_ helpers of an exported .blend and replays the game's walk physics,
 (src/core/engine.js walkable.heightAt + colliders.resolve; src/core/player.js walk update: radius 0.35, step-up 0.55,
 snap-down 0.25).
 
-The surroundings the interior relies on are added synthetically (an approximation of lane A + greenline, positions from
-plan.json):
-- ground at y 0 outside the track cut;
-- top of rail G.Y('T') inside the cut (V 11..47, U -60..100);
-- greenline's platforms (OSM polygons in plan.json, 'building_passage' or not) at G.Y('P');
-- lane A's bus platforms at G.Y('B').
+Height semantics = the game's: engine walkable.heightAt() starts at best = 0, so no surface below 0 counts (lane-A
+request #14), PLUS the station's own belowGrade() wrapper (planned for src/world/interiors/ruggles-station.js, same as Snell's):
+where the engine finds nothing above 0, the highest of THIS interior's own below-0 surfaces (WALK_/STAIR_ in the .blend)
+<= maxY answers. greenline's platforms at -4.45 are therefore NOT walkable unless the .blend carries WALK_ over them (Z3).
+Synthetic surroundings (lane A): lane A's bus platforms at G.Y('B') (above 0, engine-visible). `--no-below` replays the
+engine without the wrapper.
 
 Usage:
   python3 -I research/interiors/ruggles-station/walktest.py <exported.blend> <routes.json> [--ignore=PFX1,PFX2]
@@ -28,6 +28,7 @@ import bpy, mathutils
 blend, routes_path = sys.argv[1], sys.argv[2]
 ignore = [a.split('=', 1)[1].split(',') for a in sys.argv[3:] if a.startswith('--ignore=')]
 ignore = [x for x in (ignore[0] if ignore else []) if x]
+WRAP = '--no-below' not in sys.argv
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
 sys.path.insert(0, os.path.join(ROOT, 'assets/blender/interiors/ruggles-station'))
 bpy.ops.wm.open_mainfile(filepath=blend)
@@ -67,11 +68,10 @@ for o in bpy.data.objects:
             return f
         surfaces.append((poly, mk(), n))
 
-# synthetic surroundings (lane A / greenline)
+# synthetic surroundings (lane A bus platforms only; greenline's are invisible to the engine, see the docstring)
 for p in G.PLAN['platforms']:
-    y = G.Y('B') if 'Bus' in (p['name'] or '') else G.Y('P')
-    surfaces.append(([tuple(q) for q in p['poly']], (lambda yy: (lambda x, z: yy))(y), 'ENV_' + (p['name'] or 'platform')))
-CUT = [G.W(-60, 11), G.W(100, 11), G.W(100, 47), G.W(-60, 47)]
+    if 'Bus' in (p['name'] or ''):
+        surfaces.append(([tuple(q) for q in p['poly']], (lambda yy: (lambda x, z: yy))(G.Y('B')), 'ENV_' + p['name']))
 
 def pip(x, z, poly):
     ins = False; n = len(poly)
@@ -81,12 +81,14 @@ def pip(x, z, poly):
     return ins
 
 def heightAt(x, z, maxY=1e9):
-    best = G.Y('T') if pip(x, z, CUT) else G.Y('grade')
+    best = 0.0; below = None
     for poly, f, n in surfaces:
         if not pip(x, z, poly): continue
         y = f(x, z)
         if y <= maxY and y > best: best = y
-    return best
+        if WRAP and y < 0 and not n.startswith('ENV_') and y <= maxY and (below is None or y > below): below = y
+    if best > 0 or below is None: return best
+    return below
 
 def resolve(p, R=0.35, h=1.8):
     for _ in range(3):

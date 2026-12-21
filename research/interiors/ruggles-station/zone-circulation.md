@@ -83,3 +83,9 @@ A flight must land on an existing walkable (greenline platform, lane A bus platf
 - Z3 builds the OL hall and CR ceilings at `G.Y('P') + 4.0` (= −0.45), with rectangular holes over the C→P flights (`HOLES` in zone_below.py). The holes are sized for game runs of about 16 m, ending where a flight is 2.1 m below the ceiling.
 - **Z2 lines each C→P well** with `M['concrete']` from the deck soffit 3.8 down to −0.45 on those rectangles. Z3 adds no plenum liners.
 - If your flight widths or runs differ, write the new footprints at the top of circulation-notes.md. The lead passes them to Z3.
+
+## Lead update 2026-12-21 (below grade)
+- Flights that go below 0 (every C→P flight and S_OLEXIT) work in the game only through the station's `belowGrade()` wrapper (#14).
+- Your STAIR_ ramps need nothing special: the wrapper and walktest.py pick up any of our helpers below 0.
+- Every flight's bottom must meet Z3's `WALK_BD_olplat_*` / `WALK_BD_crplat_*` (top at G.Y('P')) within 0.05 m, not greenline's platform, which the engine cannot see.
+- If a flight foot falls outside the platform polygon, tell the lead.

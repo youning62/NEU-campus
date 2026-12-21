@@ -45,7 +45,7 @@ earlier zones by name but must not depend on them existing.
 | `F` | 0.0 | Forsyth lobby |
 | `B` | 0.25 | lower busway berths (lane A's bus platforms); bus lanes 0.0 |
 | `grade` | 0.0 | Forsyth St, Ruggles St, SE plaza (flat in the game) |
-| `P` | **−4.45** | track platforms: follows greenline's walkable platforms (real −1.4, request #34). Use `G.Y('P')`, never a literal |
+| `P` | **−4.45** | track platforms: at greenline's platform height (real −1.4, request #34). The engine ignores surfaces below 0 (#14): our own WALK_ over the platforms (Z3) + the runtime `belowGrade()` wrapper make them walkable. Use `G.Y('P')`, never a literal |
 | `T` | −5.6 | top of rail (greenline) |
 | `soffit_gl` | −0.9 | greenline's flat soffit over the covered tracks (in the way; #30) |
 | `roof_soffit` / `vault_spring` / `vault_crest` | 7.8 / 9.0 / 15.6 | lane A today (real ~8.4 / 11.05 / 17.5; #33) |

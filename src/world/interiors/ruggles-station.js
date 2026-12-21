@@ -39,7 +39,62 @@ registerInterior({
   floorY: C,
   doors: LIVE ? DOORS : [],
   async build(ctx, group) {
-    // stub: replaced by `loadInteriorGLB(ctx, group, b64)` (import b64 from './_glb/ruggles-station.glb.js') at the first export
+    // stub: at the first shared export the lead replaces the line below with
+    //   const below = belowGrade(ctx.walkable, FOOTPRINT);
+    //   try { group.userData.stats = await loadInteriorGLB(ctx, group, b64); } finally { below.stop(); }
+    // (import { loadInteriorGLB } from './glb.js'; import b64 from './_glb/ruggles-station.glb.js')
     group.userData.stats = { stub: true };
   },
 });
+
+// Below-grade support (same contained workaround as Snell's, lane-A request #14). The engine's walkable.heightAt() starts
+// from 0 (`let best = 0`), so the track platforms (-4.45) and the lower halves of the C->P stairs could never be stood on.
+// While the GLB loads, belowGrade() records THIS interior's own surfaces that reach below 0 (Z3's WALK_ over greenline's
+// platforms, Z2's STAIR_ ramps), keeps only those inside the station footprint, and afterwards answers for them only where
+// the engine finds nothing above 0: heightAt = engine result if > 0, else the highest recorded surface <= maxY, else the
+// engine result. Nothing changes outside FOOTPRINT. Remove it once #14 lands. Tested offline by
+// research/interiors/ruggles-station/walktest.py (same semantics).
+// FOOTPRINT: the track cut + station in plan (U, V) U -90..100, V 5..60 -> world (georef.W), (georef.W of the 4 corners).
+const FOOTPRINT = [[-113.59, 430.03], [14.48, 289.68], [55.1, 326.76], [-72.97, 467.1]];
+function belowGrade(W, footprint) {
+  const list = [], addFlat = W.addFlat, addFn = W.addFn;
+  const inPoly = (x, z, p) => {
+    let c = false;
+    for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+      if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c;
+    }
+    return c;
+  };
+  const bb = (poly) => {
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const [x, z] of poly) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z); }
+    return { minX, maxX, minZ, maxZ };
+  };
+  const inside = (poly) => poly.every(([x, z]) => inPoly(x, z, footprint));
+  W.addFlat = function (poly, y) { if (y < 0 && inside(poly)) list.push({ poly, y, bb: bb(poly) }); return addFlat.call(this, poly, y); };
+  W.addFn = function (poly, fn) {
+    if (inside(poly) && poly.some(([x, z]) => fn(x, z) < 0)) list.push({ poly, fn, bb: bb(poly) });
+    return addFn.call(this, poly, fn);
+  };
+  return {
+    get count() { return list.length; },
+    stop() {
+      W.addFlat = addFlat; W.addFn = addFn;
+      if (!list.length || W.__rugglesBelowGrade) return;
+      const heightAt = W.heightAt;
+      W.__rugglesBelowGrade = true;
+      W.heightAt = function (x, z, maxY = Infinity) {
+        const h = heightAt.call(this, x, z, maxY);
+        if (h > 0) return h;
+        let best = null;
+        for (const s of list) {
+          const b = s.bb;
+          if (x < b.minX || x > b.maxX || z < b.minZ || z > b.maxZ || !inPoly(x, z, s.poly)) continue;
+          const y = s.fn ? s.fn(x, z) : s.y;
+          if (y <= maxY && (best === null || y > best)) best = y;
+        }
+        return best === null ? h : best;
+      };
+    },
+  };
+}

@@ -287,3 +287,15 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
     + GTFS: 36 risers from the concourse at NAVD88 7.6 to the OL and CR platforms): platform tops NAVD88 ≈1.6 → game −1.4 ± 0.4
     (greenline −4.45); top of rail ≈0.5 → −2.5 (greenline −5.6). The Track 2 ramp from the lower busway (y 0) to its platform is
     only ~1.1 m. Not blocking: lane B can build against the current −4.45 and re-target later. Ruggles lead, phase 2, 2026-12-21.
+35. (ruggles-station, owner of `src/world/greenline/corridor.js`, FYI / low; follows #30 and #34) **Ruggles covered section vs the
+    station deck.** Found by the Z3 (below-deck) specialist, shots in `.agent/ruggles-below/`:
+    (a) greenline's flat soffit at −0.9 hides lane B's OL / CR hall ceilings (P + 4.0 = −0.45), the two light wells and the stair
+    wells (#30);
+    (b) the covered section runs U −30.6..76.3 (lane-A frame), wider than the real deck U 1.5..68.1, so its soffit and the NE
+    headwall at U ≈ 76 show past the deck ends;
+    (c) the OL platform polygon stops at U 68.2, but the real island (and its glazed shelter at U ≈ 75–80) continues NE into
+    the open cut;
+    (d) there is one open cut with no wall between the OL and CR tracks; lane B builds that wall under the deck;
+    (e) greenline's platforms at −4.45 are not walkable in the engine (request #14). Lane B covers its own part of the station with
+    WALK_ helpers plus a contained belowGrade() wrapper in src/world/interiors/ruggles-station.js (as Snell does).
+    Ruggles lead, 2026-12-21.

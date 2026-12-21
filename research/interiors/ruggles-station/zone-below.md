@@ -51,3 +51,8 @@ Not in scope:
    - View under concourse at Ruggles station, September 2025.jpg (CC BY-SA 4.0) at "27.4,0.00,416.5,318,0".
 2. Walk test: the full OL island under the deck, no new obstacles in the platform walking path (≥ 2.5 m clear beside the stair wells); the busway lanes are walkable around the piers.
 3. Within 30k tris.
+
+## Lead update 2026-12-21 (round 1, see review-below.md)
+The engine ignores surfaces below 0 (#14), so **Z3 now adds WALK_ over greenline's OL and CR islands at G.Y('P')**, with COL_ on
+their edges. This replaces "no WALK_ over greenline's platform" above. The runtime wrapper `belowGrade()` in ruggles-station.js
+makes these WALK_ (and Z2's below-0 STAIR_) count. walktest.py uses the same semantics.
