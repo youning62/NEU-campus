@@ -14,7 +14,7 @@ import PROPS from './_site-curry-east/props.json';
 
 export const meta = {
   name: 'Curry east service lane', zh: '柯里学生中心东侧下沉服务道', region: 'core',
-  sources: ['owner photos cur1-cur6 + curryrear1 (reference only)', 'research/regions/core-aerial.jpg (rear quad sphere)', 'osm:footway / service ways east of Blackman, Science Quad, Sculpture Park',
+  sources: ['owner photos cur1-cur6 + curryrear1 (reference only)', 'Northeastern News: Curry koi pond (2016-2025 items, 2023 Mather & Page re-landscape, Koi Pond Orb)', 'research/regions/core-aerial.jpg (rear quad sphere)', 'osm:footway / service ways east of Blackman, Science Quad, Sculpture Park',
     'building modules ell-hall / blackman-auditorium / curry-student-center / mugar-life-sciences (face lines)'],
 };
 export const replaces = [];
@@ -84,6 +84,19 @@ export async function build(ctx) {
   const wk = PROPS.walk;
   W.addFlat(wk.terrace, wk.terraceY);
   W.addFn(wk.ramp, (x, z) => Math.max(0, wk.terraceY - ((x - wk.rampO[0]) * wk.rampDir[0] + (z - wk.rampO[1]) * wk.rampDir[1]) * wk.rampSlope));
+  // ---- curryrear r2: the rear quad's walk heights = its visible surfaces (brick / asphalt 0.07, raised lawn 0.12, bed +
+  // island 0.15), so feet no longer sink into the paving
+  const wr = wk.rear;
+  for (const p of wr.pave) W.addFlat(p, wr.yPave);
+  for (const p of wr.lawn) W.addFlat(p, wr.yLawn);
+  for (const p of wr.bed) W.addFlat(p, wr.yBed);
+  // ---- the koi pond between Curry and Robinson: ground cut over the water (stencil), the basin is a pit (bed height), the
+  // coping stones are walkable at their top; a closed collider just inside the coping (props colliders) keeps the player
+  // out of the water. No OSM footway crosses the strip, so pedestrians never route through it.
+  const pd = wk.pond;
+  if (ctx.pits) ctx.pits.add(pd.mask);
+  W.addPit(pd.mask, pd.yBed);
+  W.addFlat(pd.cope, pd.yCope);
 
   // ---- trees: greenery plants the site trees; keep its data / fill trees out of the sunken lane (they'd float at 0)
   ctx.siteKeepOut = ctx.siteKeepOut || [];

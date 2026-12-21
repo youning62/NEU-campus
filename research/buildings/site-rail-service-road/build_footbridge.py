@@ -143,15 +143,8 @@ rail(L2[0] + 0.08, A_TOP, A_TURN, h2)
 rail(L2[1] - 0.08, A_TOP, A_TURN, h2)
 rail(L1[0] + 0.08, A_MID, A_ST, hS1, (0.9,))
 rail(L2[1] - 0.08, A_MID, A_ST, hS2, (0.9,))
-# light poles on the SE parapet (rug9)
+# curryrear r2: NO light poles on the ramp parapet -- the owner confirms the footbridge has no lights at all
 POLES = []
-for a in (64.0, 78.0, 90.0):
-    y0 = se_top(a)
-    A.cyl('props', a, PSE[1] + 0.12, y0, y0 + 5.2, 0.08, C['dark'])
-    A.beam('props', (a, y0 + 5.15, PSE[1] + 0.12), (a, y0 + 5.15, PSE[0] - 1.0), 0.08, 0.08, C['dark'])
-    A.box('props', a - 0.22, a + 0.22, y0 + 4.95, y0 + 5.12, PSE[0] - 1.25, PSE[0] - 0.65, C['dark'])
-    A.box('lamp', a - 0.18, a + 0.18, y0 + 4.92, y0 + 4.95, PSE[0] - 1.2, PSE[0] - 0.7)
-    POLES.append(a)
 
 # ------------------------------------------------------------------ the span (steel through-girder, deck at 3.6)
 N0, N1 = PSE[1] - 0.3, 247.5
@@ -180,9 +173,7 @@ for (ap, sgn) in ((GA[0] + 0.15, 1), (GB[1] - 0.15, -1)):
     SCR.append(ap)
 for ar in (BR_A0 + 0.06, BR_A1 - 0.06):                                                  # inside handrails
     A.beam('props', (ar, HT + 0.9, N0), (ar, HT + 0.9, N1), 0.05, 0.05, C['rail'])
-for n in (N0 + 7.0, N1 - 7.0):                                                           # deck lights under the screens
-    A.box('lamp', BR_A0 + 0.1, BR_A0 + 0.5, 6.25, 6.28, n - 0.4, n + 0.4)
-    A.box('lamp', BR_A1 - 0.5, BR_A1 - 0.1, 6.25, 6.28, n - 0.4, n + 0.4)
+# (curryrear r2: deck lights under the screens removed -- the bridge has no lights; the mesh cage stays)
 
 # ------------------------------------------------------------------ garage end: landing at the stair/elevator tower
 GL_A0, GL_A1, GL_N0, GL_N1 = 52.0, 64.5, 247.5, 252.8
@@ -261,11 +252,7 @@ for n in (CS_N[0] + 0.04,):
             A.box('props', a - 0.03, a + 0.03, y, y + 1.05, n - 0.03, n + 0.03, C['rail'])
 for (p, q) in GR:
     guard_rail(p, q, HT)
-# lamps on the garage landing
-for a in (GL_A0 + 0.4, GL_A1 - 0.4):
-    A.cyl('props', a, GL_N1 - 0.4, HT, HT + 4.2, 0.07, C['dark'])
-    A.box('props', a - 0.2, a + 0.2, HT + 4.05, HT + 4.25, GL_N1 - 1.1, GL_N1 - 0.3, C['dark'])
-    A.box('lamp', a - 0.16, a + 0.16, HT + 4.02, HT + 4.05, GL_N1 - 1.05, GL_N1 - 0.35)
+# (curryrear r2: garage-landing lamps removed -- owner: the footbridge has no lights)
 
 A.box('props', FB[0] - 1.5, FB[0], -6.05, YP, *CS_N, C['conc'])   # QA rail: landing at the platform end (pit floor)
 objs = A.flush(mats, 'fb')
