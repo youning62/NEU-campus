@@ -15,6 +15,7 @@ import '../world/interiors/ell-hall.js';
 import '../world/interiors/isec.js';
 import '../world/interiors/exp.js';
 import '../world/interiors/marino-center.js';
+import '../world/interiors/ruggles-station.js';
 
 export async function initLaneB(ctx, player, hud) {
   ctx.laneB = { currentInterior: null, groups: new Map() };
