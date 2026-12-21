@@ -299,3 +299,11 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
     (e) greenline's platforms at −4.45 are not walkable in the engine (request #14). Lane B covers its own part of the station with
     WALK_ helpers plus a contained belowGrade() wrapper in src/world/interiors/ruggles-station.js (as Snell does).
     Ruggles lead, 2026-12-21.
+36. (ruggles-station, lane A `src/world/b/columbus/ruggles-station.js`; together with #30/#31/#33, after user confirmation)
+    **The Ruggles upper level has no glass walls (user, 2026-12-21, with 5 reference photos).** Lane A puts `rgGlazing` walls from
+    0 to ROOF_B on the concourse faces (U 1.5 SW, V 48 SE, U 68.1 NE), on the NW wing strip (4.0–6.6), and from 0 to VSPR on the
+    SE extension sides and SE end (l0-l1, r0-r1, l1-r1). From inside, every one of these reads as glass. In the user's photos the
+    sides are open steel frames with blue trusses and sloped clerestory skylights, and the SE end is an open portal under the
+    fan lunette with a relief or mural band. Please replace the glazing ABOVE C (4.6) with open frames (posts and beams only).
+    Keep the fan lunette and the skylights. The glazed vault over the SE extension stays (photo upper-02). Lane B builds the guard
+    rails at the C edges. The matching colliders are the ones #30/#31/#33 already ask to open. Ruggles lead, r2, 2026-12-21.
