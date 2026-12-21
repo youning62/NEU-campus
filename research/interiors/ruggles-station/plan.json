@@ -1,52 +1,96 @@
 {
  "slug": "ruggles-station",
  "frame": "world x east, z south, m; origin 42.3398N 71.0892W; uv = lane-A local frame (uv.py)",
- "status": "research phase; geometry marked est:true is an estimate from photos/OSM, not a traced official plan (none found)",
+ "status": "research phase 2 (pre-2025 state); positions of circulation from MBTA GTFS (+-3 m); est:true = estimate from photos/OSM, no official plan found",
  "georef": {
   "laneA_vs_osm_footprint_rms_m": 0.0,
   "osm_walkway_vs_laneA_vault_axis_rms_m": 1.554,
   "osm_tracks_vs_U_axis_rms_m": 0.367,
+  "gtfs_vs_osm_elevators_m": {
+   "E851": 1.3,
+   "E850": 12.4,
+   "E848": 2.7,
+   "E728": 1.6,
+   "E849": 6.1
+  },
+  "gtfs_vs_osm_elevators_rms_m": 6.36,
   "n": [
    9,
    5,
-   13
+   13,
+   5
   ]
  },
  "levels": {
   "C": {
-   "name": "Concourse (upper level): passage, fare gates, shops, upper busway",
-   "y_game_optionA": 4.0,
-   "y_real_est": 3.0,
-   "range": [
-    2.5,
-    4.5
-   ]
-  },
-  "B": {
-   "name": "Lower busway (bus platforms A/B)",
-   "y_game": 0.0,
-   "y_real_est": -1.5,
-   "range": [
-    -2.5,
-    0.0
-   ]
-  },
-  "P": {
-   "name": "Track platforms (Orange Line island, CR island tracks 1/3, CR side platform track 2)",
-   "y_game": -4.45,
-   "y_real_est": -4.45,
-   "range": [
-    -5.0,
-    -3.5
-   ]
-  },
-  "T": {
-   "name": "Rails (top of rail)",
-   "y_game": -5.6
+   "name": "Upper level (GTFS level_1_ground): concourse/lobby, OL fare gates, shops, AND the upper busway (drop-off) along the NW side",
+   "navd88": 7.6,
+   "tol": 0.3,
+   "y_game": 4.6,
+   "src": "BPDA terrain 7.57-7.64 on the deck at V 0-6; = Forsyth 3.0 + 27 risers; = lower busway 2.7 + 29 risers; = Columbus plaza 4.7 + 17 risers"
   },
   "F": {
-   "name": "Forsyth St entrance lobby (street level, NW)",
-   "y_game": 0.0
+   "name": "Forsyth St entrance lobby (street level, under the upper busway deck)",
+   "navd88": 3.0,
+   "tol": 0.3,
+   "y_game": 0.0,
+   "src": "grounds of Ryder 2.9 / ISEC 2.85 / LLS4J 3.4 (BPDA catalog Z_max - game height)"
+  },
+  "B": {
+   "name": "Lower busway (berths A1-A4, B1-B5; GTFS level_ground)",
+   "navd88": 2.7,
+   "tol": 0.3,
+   "y_game": -0.3,
+   "y_game_rec": 0.0,
+   "src": "BPDA terrain 2.9-3.45 at the SE edge; concourse 7.6 - 29 risers"
+  },
+  "P": {
+   "name": "Track platforms (OL island; CR island tracks 1/3; CR side platform track 2), high-level",
+   "navd88": 1.6,
+   "tol": 0.4,
+   "y_game": -1.4,
+   "y_game_current_greenline": -4.45,
+   "src": "concourse 7.6 - 36 risers (OL N/S, CR stairs); BPDA platform objects 2.2-2.7; OSM platform height 4 ft"
+  },
+  "T": {
+   "name": "Top of rail",
+   "navd88": 0.5,
+   "tol": 0.4,
+   "y_game": -2.5,
+   "y_game_current_greenline": -5.6,
+   "src": "BPDA terrain 0.4-0.9 in the cut (ballast); platform - ~1.1 m"
+  },
+  "R": {
+   "name": "Ruggles St at the OL exit-only gates (GTFS level_1_in_street)",
+   "navd88": 6.3,
+   "tol": 0.4,
+   "y_game": 3.3,
+   "src": "OL platform 1.6 + 28 risers (4.8 m)"
+  },
+  "S": {
+   "name": "SE (Columbus Ave / Melnea Cass) plaza at the foot of the 17-riser stair",
+   "navd88": 4.8,
+   "tol": 0.4,
+   "y_game": 1.8,
+   "src": "BPDA terrain 4.9-5.35 at V~111; concourse 7.6 - 17 risers"
+  },
+  "roof": {
+   "name": "main flat roof top / vault springing / vault crest (BPDA)",
+   "navd88": [
+    12.53,
+    14.05,
+    20.5
+   ],
+   "y_game": [
+    9.5,
+    11.05,
+    17.5
+   ],
+   "laneA_current": [
+    9.0,
+    9.0,
+    15.6
+   ]
   }
  },
  "concourse": {
@@ -70,30 +114,78 @@
     ]
    ],
    "level": "C",
-   "src": "lane-A enclosure + main-level photos; deck over OL + CR tracks",
+   "src": "lane-A enclosure; GTFS lobby nodes at V 17-42; deck over OL + CR tracks",
    "est": true
   },
-  "nw_strip": {
+  "upper_busway": {
    "poly": [
     [
-     -52.29,
-     362.1
+     -74.01,
+     379.24
     ],
     [
-     -5.1,
-     310.4
+     -8.43,
+     307.36
     ],
     [
      1.18,
      316.13
     ],
     [
-     -46.01,
-     367.83
+     -64.41,
+     388.0
     ]
    ],
    "level": "C",
-   "src": "clerestory at concourse level inside the NW wing (photo Forsyth exit); extent unknown",
+   "use": "road (drop-off, stop 17861 at (48.2,4.9)), door-rugg-upper at (42.6,4.3); NOT walkable concourse",
+   "src": "GTFS level_1_ground + Wikipedia (\"north (upper) part of the busway is level with the concourse\"); lane-A NW wing = its screen wall + canopy",
+   "est": true
+  },
+  "upper_busway_turn": {
+   "poly": [
+    [
+     -8.43,
+     307.36
+    ],
+    [
+     9.23,
+     288.01
+    ],
+    [
+     18.98,
+     296.91
+    ],
+    [
+     1.32,
+     316.26
+    ]
+   ],
+   "level": "C",
+   "use": "busway continues NE, then (likely) turns SE over the tracks on the busway bridge and ramps down to the lower busway",
+   "src": "clockwise busway (Wikipedia); Track 2 platform passes under the \"busway bridge\"; NOT verified",
+   "est": true
+  },
+  "busway_landing": {
+   "poly": [
+    [
+     -13.08,
+     383.67
+    ],
+    [
+     12.54,
+     355.6
+    ],
+    [
+     18.45,
+     360.99
+    ],
+    [
+     -7.17,
+     389.06
+    ]
+   ],
+   "level": "C",
+   "src": "GTFS tops of escalator 135 (24.5,51.3), elevator 848 (38.3,54.9), bus A stairs (44.2,50.8)",
    "est": true
   },
   "bridge_over_busway": {
@@ -116,7 +208,7 @@
     ]
    ],
    "level": "C",
-   "src": "OSM concourse footway under the vault + 1979 section SAI-SK-A-025; bridge over bus platforms A/B",
+   "src": "OSM concourse footway under the vault + 1979 section SAI-SK-A-025; GTFS bus B stair top (30.1,71.7), elevator 728 (14.5,71.5)",
    "est": true
   },
   "se_extension": {
@@ -139,390 +231,644 @@
     ]
    ],
    "level": "C",
-   "src": "lane-A SE extension; photo View under concourse (Sep 2025), South entrance (Jul 2021)",
+   "src": "lane-A SE extension; GTFS Columbus stairs top (-0.7,113.5) on the vault axis (Uc(113.5) = 0.0)",
    "est": true
   },
   "forsyth_lobby": {
    "poly": [
     [
-     -20.7,
-     314.44
+     -25.26,
+     318.4
     ],
     [
-     -11.6,
-     304.47
+     -12.12,
+     303.99
     ],
     [
      1.18,
      316.13
     ],
     [
-     -7.92,
-     326.1
+     -11.97,
+     330.53
     ]
    ],
    "level": "F",
-   "src": "OSM subway_entrance (67.2,-4.2) + tunnel footway + 2 steps ways; photo Forsyth exit",
+   "src": "GTFS door-rugg-forsyth (62.5,-5.0), stair/escalator/elevator bottoms at V 5-10; under the upper busway deck",
+   "est": true
+  },
+  "nu_studio": {
+   "poly": [
+    [
+     -43.14,
+     345.41
+    ],
+    [
+     -21.57,
+     321.77
+    ],
+    [
+     -11.97,
+     330.53
+    ],
+    [
+     -33.54,
+     354.17
+    ]
+   ],
+   "level": "F",
+   "use": "Northeastern architecture studio under the upper busway, next to the Forsyth entrance: closed, no interior",
+   "src": "Wikipedia (Dezeen 2016); extent NOT FOUND",
    "est": true
   }
  },
  "vertical": [
   {
-   "id": "V1",
-   "what": "Forsyth stair",
+   "id": "S_FORSYTH",
+   "kind": "stair",
+   "risers": 27,
    "from": "F",
    "to": "C",
    "uv_bottom": [
-    60.6,
-    6.6
+    57.3,
+    5.0
    ],
    "uv_top": [
-    57.6,
-    13.3
+    52.3,
+    13.8
    ],
    "width": 2.5,
-   "src": "OSM steps (60.6,6.6)-(61.0,8.1)-(59.3,12.1)-(57.6,13.3); photo Forsyth exit (right)",
+   "src": "GTFS pathways; OSM steps",
+   "rise_m": 4.59,
    "xz_top": [
-    -7.97,
-    326.6
+    -11.18,
+    330.85
    ],
    "xz_bottom": [
-    -10.9,
-    319.86
+    -14.31,
+    321.22
    ]
   },
   {
-   "id": "V2",
-   "what": "Forsyth escalator (up and/or down; photo shows one down)",
+   "id": "ESC138",
+   "kind": "escalator",
+   "dir": "up (F -> C), 21 s",
    "from": "F",
    "to": "C",
    "uv_bottom": [
-    60.6,
-    6.6
+    58.5,
+    6.9
    ],
    "uv_top": [
-    57.2,
-    11.3
+    54.4,
+    14.6
    ],
    "width": 1.2,
-   "src": "OSM steps (60.6,6.6)-(59.1,7.4)-(57.2,11.3); photo Forsyth exit (left)",
+   "src": "GTFS; OSM conveying=forward incline=up",
    "xz_top": [
-    -9.72,
-    325.54
+    -9.17,
+    329.84
    ],
    "xz_bottom": [
-    -10.9,
-    319.86
+    -12.09,
+    321.62
    ]
   },
   {
    "id": "E851",
-   "what": "elevator 851 Forsyth St <-> upper lobby",
+   "kind": "elevator",
    "from": "F",
    "to": "C",
    "uv": [
-    59.0,
-    9.5
+    58.9,
+    10.3
    ],
-   "src": "MBTA elevator list; photo Forsyth exit (centre, between escalator and stair)",
-   "est": true,
+   "src": "GTFS (Forsyth St <-> upper lobby, 50 s)",
    "xz": [
-    -9.84,
-    323.0
+    -9.31,
+    323.61
    ]
   },
   {
-   "id": "V3",
-   "what": "Orange Line stair + escalator 136 (platform -> upper lobby)",
+   "id": "S_OLN",
+   "kind": "stair",
+   "risers": 36,
    "from": "P",
    "to": "C",
-   "uv_top": [
-    31.5,
-    20.2
-   ],
    "uv_bottom": [
-    31.4,
-    15.1
+    35.1,
+    22.3
    ],
-   "width": 5.0,
-   "src": "OSM footway (53.3,20.7)-(31.5,20.2), tunnel (31.5,20.2)-(31.4,15.1); photo OL platform 2018 (1); exact run direction NOT FOUND",
-   "est": true,
+   "uv_top": [
+    24.5,
+    22.6
+   ],
+   "width": 2.5,
+   "src": "GTFS; descends NE from the paid lobby",
+   "rise_m": 6.12,
    "xz_top": [
-    -20.47,
-    350.53
+    -23.41,
+    357.32
    ],
    "xz_bottom": [
-    -24.3,
-    347.16
+    -16.49,
+    349.28
+   ]
+  },
+  {
+   "id": "ESC137",
+   "kind": "escalator",
+   "dir": "up (P -> C), 28 s",
+   "from": "P",
+   "to": "C",
+   "uv_bottom": [
+    34.6,
+    20.3
+   ],
+   "uv_top": [
+    24.8,
+    20.5
+   ],
+   "width": 1.2,
+   "src": "GTFS; beside S_OLN",
+   "xz_top": [
+    -24.76,
+    355.68
+   ],
+   "xz_bottom": [
+    -18.3,
+    348.3
+   ]
+  },
+  {
+   "id": "S_OLS",
+   "kind": "stair",
+   "risers": 36,
+   "from": "P",
+   "to": "C",
+   "uv_bottom": [
+    2.5,
+    21.5
+   ],
+   "uv_top": [
+    11.7,
+    21.0
+   ],
+   "width": 2.5,
+   "src": "GTFS; descends SW from the paid lobby",
+   "rise_m": 6.12,
+   "xz_top": [
+    -33.22,
+    365.69
+   ],
+   "xz_bottom": [
+    -39.06,
+    372.82
+   ]
+  },
+  {
+   "id": "ESC136",
+   "kind": "escalator",
+   "dir": "up (P -> C), 28 s",
+   "from": "P",
+   "to": "C",
+   "uv_bottom": [
+    2.2,
+    23.5
+   ],
+   "uv_top": [
+    11.8,
+    23.3
+   ],
+   "width": 1.2,
+   "src": "GTFS; beside S_OLS",
+   "xz_top": [
+    -31.46,
+    367.17
+   ],
+   "xz_bottom": [
+    -37.78,
+    374.39
    ]
   },
   {
    "id": "E850",
-   "what": "elevator 850 Orange Line",
+   "kind": "elevator",
    "from": "P",
    "to": "C",
    "uv": [
-    45.0,
-    21.0
+    19.3,
+    18.1
    ],
-   "src": "MBTA list; photos OL elevator on concourse / at platform (Jul 2021); position NOT FOUND",
-   "est": true,
+   "src": "GTFS (OL platform <-> lobby, 76 s); inside the paid area",
    "xz": [
-    -10.78,
-    341.09
+    -30.24,
+    358.12
    ]
   },
   {
-   "id": "V4",
-   "what": "Commuter rail tracks 1&3 stair",
+   "id": "S_CR",
+   "kind": "stair",
+   "risers": 36,
    "from": "P",
    "to": "C",
-   "uv_top": [
-    34.0,
-    38.3
-   ],
    "uv_bottom": [
-    24.0,
-    38.3
+    -1.4,
+    38.0
+   ],
+   "uv_top": [
+    12.7,
+    37.2
    ],
    "width": 3.0,
-   "src": "OSM footway (42.6,39.4)-(25.5,39.3), tunnel (25.5,39.3)-(25.1,41.3); photo Track 1 and 3 Jul 2025 (from the top, looking SW)",
-   "est": true,
+   "src": "GTFS; descends SW to the CR island platform (tracks 1/3)",
+   "rise_m": 6.12,
    "xz_top": [
-    -5.41,
-    360.88
+    -20.58,
+    375.87
    ],
    "xz_bottom": [
-    -12.15,
-    368.27
+    -29.5,
+    386.83
    ]
   },
   {
    "id": "E849",
-   "what": "elevator 849 commuter rail",
+   "kind": "elevator",
    "from": "P",
    "to": "C",
    "uv": [
-    40.0,
-    38.3
+    19.5,
+    37.7
    ],
-   "src": "MBTA list; photo CR platform elevator at lobby (Nov 2020); position NOT FOUND",
-   "est": true,
+   "src": "GTFS (CR tracks 1&3, 50 s)",
    "xz": [
-    -1.37,
-    356.45
+    -15.63,
+    371.19
    ]
   },
   {
-   "id": "V5",
-   "what": "stair to bus platform A",
+   "id": "S_BUSA",
+   "kind": "stair",
+   "risers": 29,
    "from": "B",
    "to": "C",
-   "uv_top": [
-    35.0,
-    52.7
-   ],
    "uv_bottom": [
-    26.4,
-    53.3
+    49.2,
+    50.9
+   ],
+   "uv_top": [
+    44.2,
+    50.8
    ],
    "width": 2.5,
-   "src": "OSM steps (35.0,52.7)-(26.4,53.3)-(26.3,55.7)",
-   "xz_top": [
-    5.9,
-    369.85
-   ],
-   "xz_bottom": [
-    0.54,
-    376.61
-   ]
-  },
-  {
-   "id": "V6",
-   "what": "stair to bus platform B",
-   "from": "B",
-   "to": "C",
-   "uv_top": [
-    24.3,
-    72.2
-   ],
-   "uv_bottom": [
-    31.5,
-    72.3
-   ],
-   "width": 2.5,
-   "src": "OSM steps (24.3,72.2)-(31.5,72.3)",
-   "xz_top": [
-    13.09,
-    390.9
-   ],
-   "xz_bottom": [
-    18.02,
-    385.65
-   ]
-  },
-  {
-   "id": "E728",
-   "what": "elevator 728 busway (photo: from the concourse, sign ELEVATOR BUSWAY)",
-   "from": "B",
-   "to": "C",
-   "uv": [
-    36.0,
-    57.0
-   ],
-   "src": "MBTA list; photo Elevator 728 Jun 2025; position NOT FOUND",
+   "src": "GTFS (bus2stairs = A berths); top-bottom only 5 m apart for 29 risers -> probably a dog-leg with a landing",
    "est": true,
-   "xz": [
-    9.75,
-    372.01
+   "rise_m": 4.93,
+   "xz_top": [
+    10.7,
+    361.77
+   ],
+   "xz_bottom": [
+    14.14,
+    358.15
+   ]
+  },
+  {
+   "id": "ESC135",
+   "kind": "escalator",
+   "dir": "up (B -> C), 24 s",
+   "from": "B",
+   "to": "C",
+   "uv_bottom": [
+    13.9,
+    51.6
+   ],
+   "uv_top": [
+    24.5,
+    51.3
+   ],
+   "width": 1.2,
+   "src": "GTFS (A berths escalator); descends SW",
+   "xz_top": [
+    -2.21,
+    376.66
+   ],
+   "xz_bottom": [
+    -9.14,
+    384.69
    ]
   },
   {
    "id": "E848",
-   "what": "elevator 848 busway",
+   "kind": "elevator",
    "from": "B",
    "to": "C",
    "uv": [
-    22.0,
-    70.0
+    38.3,
+    54.9
    ],
-   "src": "MBTA list; photos busway elevator Dec 2019 / Jul 2021; position NOT FOUND",
-   "est": true,
+   "src": "GTFS (A berths, 60 s; new 2021)",
    "xz": [
-    9.91,
-    391.11
+    9.75,
+    368.89
    ]
   },
   {
-   "id": "V7",
-   "what": "SE (Columbus Ave) entrance steps, two flights ~2.5 m",
-   "from": "street SE",
+   "id": "S_BUSB",
+   "kind": "stair",
+   "risers": 29,
+   "from": "B",
    "to": "C",
-   "uv_top": [
-    1.5035000000000025,
-    110.7
-   ],
    "uv_bottom": [
-    -2.535589999999999,
-    118.0
+    42.6,
+    71.3
    ],
-   "width": 12.0,
-   "src": "photo South entrance Jul 2021; closed/rebuilt 2025-2026",
-   "est": true,
+   "uv_top": [
+    30.1,
+    71.7
+   ],
+   "width": 2.5,
+   "src": "GTFS (bus1stairs = B berths); descends NE",
+   "rise_m": 4.93,
    "xz_top": [
-    26.16,
-    433.69
+    16.63,
+    386.28
    ],
    "xz_bottom": [
-    28.83,
-    441.59
+    24.76,
+    376.77
    ]
   },
   {
-   "id": "V8",
-   "what": "Orange Line exit-only stair to Ruggles St (south end, high turnstile)",
-   "from": "P",
-   "to": "Ruggles St",
+   "id": "E728",
+   "kind": "elevator",
+   "from": "B",
+   "to": "C",
    "uv": [
-    -57.0,
-    21.0
+    14.5,
+    71.5
    ],
-   "src": "photos Ruggles Orange Line exit 2012, Ruggles St exit Apr 2025; OSM platform SW end U -56.9",
-   "est": true,
+   "src": "GTFS (B berths, 54 s)",
    "xz": [
-    -79.53,
-    416.44
+    5.97,
+    397.66
    ]
   },
   {
-   "id": "V9",
-   "what": "ramp busway -> Track 2 side platform (SW end of Track 2 platform)",
+   "id": "S_COLUMBUS",
+   "kind": "stair",
+   "risers": 17,
+   "from": "S",
+   "to": "C",
+   "uv_bottom": [
+    -2.4,
+    111.6
+   ],
+   "uv_top": [
+    -0.7,
+    113.5
+   ],
+   "width": 12.0,
+   "src": "GTFS (17 risers, 2 flights in photos); pre-2025 state (rebuilt from Feb 2026)",
+   "est": true,
+   "rise_m": 2.89,
+   "xz_top": [
+    26.75,
+    437.2
+   ],
+   "xz_bottom": [
+    24.2,
+    437.18
+   ]
+  },
+  {
+   "id": "S_OLEXIT",
+   "kind": "stair",
+   "risers": 28,
+   "from": "P",
+   "to": "R",
+   "uv_bottom": [
+    -56.6,
+    22.1
+   ],
+   "uv_top": [
+    -78.2,
+    21.7
+   ],
+   "width": 3.0,
+   "src": "GTFS; exit-only high turnstiles at the top (Ruggles St)",
+   "rise_m": 4.76,
+   "xz_top": [
+    -93.3,
+    432.57
+   ],
+   "xz_bottom": [
+    -78.45,
+    416.89
+   ]
+  },
+  {
+   "id": "RAMP_T2",
+   "kind": "ramp",
    "from": "B",
    "to": "P",
-   "uv": [
-    70.5,
-    53.7
+   "uv_top": [
+    70.7,
+    53.3
    ],
-   "src": "OSM footway (93.0,53.6)-(70.5,53.7)-(68.1,54.8); photo Ramp to Track 2 (Jul 2021)",
-   "xz": [
-    30.57,
-    344.3
+   "uv_bottom": [
+    92.1,
+    51.8
+   ],
+   "width": 2.5,
+   "src": "GTFS + OSM; 2021 Track 2 side platform (part of the pre-2025 state)",
+   "xz_top": [
+    30.41,
+    343.88
+   ],
+   "xz_bottom": [
+    43.72,
+    327.06
    ]
   }
  ],
  "fare_gates": [
   {
-   "id": "G_CR",
-   "what": "commuter rail fare gates (installed Jun 2026, 4-5 gates) beside Dunkin', toward Tracks 1&3 / Track 2",
+   "id": "G_OL",
+   "what": "Orange Line fare gate array (7 gates incl. 2 wide) + MBTA fare vending machines on the unpaid side; paid side = OL lobby with ESC136/137, S_OLN/S_OLS, E850",
    "uv": [
-    36.0,
-    44.0
+    29.0,
+    28.6
    ],
-   "src": "Commons CR fare gates (1)(2) Jun 2026; Dunkin POI (32.7,44.5)",
+   "faces": "unpaid side to the SE / the main concourse; paid lobby to the NW over the OL platform",
+   "src": "GTFS paid/unpaid node; OSM vending_machine n6234252722; gate count from an MBTA notice (search snippet)",
    "est": true,
    "xz": [
-    0.15,
-    363.25
+    -15.95,
+    358.04
    ]
   },
   {
-   "id": "G_OL",
-   "what": "Orange Line fare gate array (7 gates, 2 wide), position NOT FOUND",
-   "uv": null,
-   "src": "MBTA notice via search snippet; photos main level 2012 / interior Mar 2025 show ORANGE LINE signs over openings at U~30-55, V~20-28"
+   "id": "G_OLEXIT",
+   "what": "OL exit-only high turnstiles at Ruggles St",
+   "uv": [
+    -78.2,
+    21.7
+   ],
+   "src": "GTFS",
+   "xz": [
+    -93.3,
+    432.57
+   ]
   }
+ ],
+ "shops": [
+  {
+   "name": "Dunkin'",
+   "uv": [
+    32.7,
+    44.5
+   ],
+   "src": "OSM n7176068705",
+   "xz": [
+    -1.71,
+    366.02
+   ]
+  },
+  {
+   "name": "Ruggles Pizza & Cafe (convenience)",
+   "uv": [
+    62.0,
+    38.1
+   ],
+   "src": "OSM n2295057139",
+   "xz": [
+    13.31,
+    340.06
+   ]
+  },
+  {
+   "name": "Bank of America ATM",
+   "uv": [
+    39.5,
+    16.5
+   ],
+   "src": "OSM n2296954633",
+   "xz": [
+    -17.81,
+    342.12
+   ]
+  },
+  {
+   "name": "Bank of America ATM",
+   "uv": [
+    55.8,
+    18.8
+   ],
+   "src": "OSM n2296954639",
+   "xz": [
+    -5.12,
+    331.63
+   ]
+  },
+  {
+   "name": "MBTA fare vending machines",
+   "uv": [
+    38.0,
+    19.4
+   ],
+   "src": "OSM n6234252722",
+   "xz": [
+    -16.68,
+    345.19
+   ]
+  },
+  {
+   "name": "Transit Police booth (glazed kiosk)",
+   "uv": [
+    50.0,
+    22.0
+   ],
+   "src": "photo only (vault, Forsyth end); position NOT FOUND",
+   "est": true,
+   "xz": [
+    -6.67,
+    338.07
+   ]
+  }
+ ],
+ "excluded_post2025": [
+  "CR fare gates N (34.6,34.8) and S (32.3,41.9), Aug 2026",
+  "Columbus Ave entrance reconstruction (Feb 2026-)",
+  "CR island platform NE half rebuild (2026-27)",
+  "new OL ramp + NE fare gates (phase 2, not built)",
+  "footbridge lower busway -> CR island (phase 2)"
  ],
  "openings": [
   {
-   "what": "Forsyth St doors (NW)",
+   "what": "Forsyth St doors (NW, street level F)",
    "uv": [
-    68.3,
-    4.45
+    62.5,
+    -5.0
    ],
-   "faces": "NW, Forsyth St circle / Centennial Common",
-   "laneA": "glazed bay at U 68.3 (bay(68.3,4.45,6.0,3.45)), collider closed",
+   "faces": "NW, Forsyth St / Centennial Common",
+   "laneA": "glazed bay at U 68.3, collider closed",
    "xz": [
-    -7.3,
-    312.73
+    -18.19,
+    310.64
    ]
   },
   {
-   "what": "upper busway opening (NE face of the concourse)",
+   "what": "concourse <-> upper busway doors (NW face of the main deck, level C)",
    "uv": [
-    68.1,
-    30.0
+    42.6,
+    4.3
    ],
-   "faces": "NE, upper busway on the busway bridge",
-   "laneA": "glazed wall 0-7.8 + closed collider",
+   "faces": "NW, onto the upper busway kerb",
+   "laneA": "inside the NW wing; no opening",
    "xz": [
-    11.44,
-    330.1
+    -24.73,
+    331.61
    ]
   },
   {
-   "what": "SE entrance (Columbus Ave / Melnea Cass)",
+   "what": "SE entrance (Columbus Ave / Melnea Cass), open end of the vault",
    "uv": [
-    1.5035000000000025,
-    110.7
+    -0.7,
+    113.5
    ],
    "faces": "SE",
    "laneA": "glazed end wall 0-9 + closed collider",
    "xz": [
-    26.16,
-    433.69
+    26.75,
+    437.2
    ]
   },
   {
-   "what": "concourse SW face (Orange Line canopy side)",
+   "what": "Ruggles St OL exit",
    "uv": [
-    1.5,
-    30.0
+    -81.4,
+    22.0
    ],
    "faces": "SW",
-   "laneA": "glazed wall 0-7.8; probably glazed in reality too (no door known)",
+   "laneA": "outside the station footprint",
    "xz": [
-    -33.45,
-    379.29
+    -95.24,
+    435.14
+   ]
+  },
+  {
+   "what": "lower busway \"Columbus Ave, Buses\" pedestrian access",
+   "uv": [
+    -1.2,
+    59.8
+   ],
+   "faces": "SW",
+   "laneA": "open",
+   "xz": [
+    -13.26,
+    401.37
    ]
   }
  ],

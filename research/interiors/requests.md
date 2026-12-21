@@ -272,3 +272,18 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
     December 2025", "Busway bridge and side platform…, September 2025") suggest a bus road at concourse level with frosted
     noise walls and white tube frames, i.e. the upper busway that crosses the tracks on the busway bridge. Question Q3 in
     structure.md; no change until the user answers. Ruggles lead, 2026-12-21.
+33. (ruggles-station, lane A `src/world/b/columbus/ruggles-station.js`; supersedes the y = +4.0 in #30, same "after user confirmation"
+    condition) **Ruggles heights from BPDA absolute NAVD88 + MBTA GTFS riser counts** (research/interiors/ruggles-station/structure.md §1).
+    Grade (Forsyth St / lower busway) = NAVD88 3.0 = game 0. Concourse AND upper busway floor = 7.6 → **y +4.6** (27 risers from
+    Forsyth, 29 from the lower busway). BPDA tops: main roof 12.53 (+9.5; lane A 9.0), vault springing 14.05 (+11.05; lane A 9.0),
+    vault crest 20.5–21.25 (+17.5..18.25; lane A 15.6), NW wing roof 14.37 (+11.4; lane A 8.5), NE block roof 14.21 (+11.2; lane A 7.0).
+    Lane A's BPDA heights were taken over terrain that under the station is the deck / the cut. Requested: raise the vault ~2.05 m,
+    the NW wing and NE block roofs to ~11.4 / 11.2, optionally the main roof soffit 7.8 → ~8.4 (headroom over a +4.6 floor).
+    The NW wing (V 0..13) is the **upper busway** (bus road at +4.6, GTFS stop 17861 at U 48, V 5; Wikipedia: "north (upper)
+    part of the busway is level with the concourse"); the glass block is its screen wall, the white tubes its canopy. Under it
+    at y 0: Forsyth lobby (U 52..71.5) and the NU architecture studio (closed). The upper-busway road surface at +4.6 and its
+    ramp from Ruggles St (+3.3 at the OL exit) are exterior (lane A). Ruggles lead, phase 2, 2026-12-21.
+34. (ruggles-station, owner of `src/world/greenline/corridor.js`, FYI / low) **Ruggles cut is ~3 m too deep.** Real (BPDA terrain
+    + GTFS: 36 risers from the concourse at NAVD88 7.6 to the OL and CR platforms): platform tops NAVD88 ≈1.6 → game −1.4 ± 0.4
+    (greenline −4.45); top of rail ≈0.5 → −2.5 (greenline −5.6). The Track 2 ramp from the lower busway (y 0) to its platform is
+    only ~1.1 m. Not blocking: lane B can build against the current −4.45 and re-target later. Ruggles lead, phase 2, 2026-12-21.
