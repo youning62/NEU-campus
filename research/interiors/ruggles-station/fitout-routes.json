@@ -367,20 +367,165 @@
   }
  },
  {
-  "name": "[needs Z1 floor] guard FVM wall",
+  "name": "r2 guard: FVM row fronts (photo 04) stay blocked",
   "y0": 4.6,
   "guard": [
    [
-    41.0,
-    19.7
+    41.5,
+    27.0
    ],
    [
-    34.0,
-    19.7
+    36.0,
+    27.0
    ]
   ],
   "keep": {
-   "u_min": 37.9
+   "u_min": 39.0
   }
+ },
+ {
+  "name": "r2 guard: CS booth stays blocked",
+  "y0": 4.6,
+  "guard": [
+   [
+    42.5,
+    32.1
+   ],
+   [
+    36.0,
+    32.1
+   ]
+  ],
+  "keep": {
+   "u_min": 39.9
+  }
+ },
+ {
+  "name": "r2 vault -> FVM fronts -> around the CS booth -> OL gate 3 -> paid side",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    45.0,
+    22.0
+   ],
+   [
+    41.0,
+    24.0
+   ],
+   [
+    39.7,
+    26.6
+   ],
+   [
+    41.2,
+    31.0
+   ],
+   [
+    42.0,
+    34.5
+   ],
+   [
+    33.0,
+    33.5
+   ],
+   [
+    29.3,
+    31.5
+   ],
+   [
+    29.3,
+    25.5
+   ]
+  ]
+ },
+ {
+  "name": "r2 vault -> Dunkin' queue entrance -> front window",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    44.0,
+    33.0
+   ],
+   [
+    37.5,
+    37.5
+   ],
+   [
+    36.3,
+    39.6
+   ],
+   [
+    36.25,
+    42.5
+   ]
+  ]
+ },
+ {
+  "name": "r2 vault past Dunkin', totem and boards -> bridge -> SE extension",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    46.0,
+    30.0
+   ],
+   [
+    40.0,
+    41.0
+   ],
+   [
+    35.0,
+    47.0
+   ],
+   [
+    34.6,
+    50.5
+   ],
+   [
+    33.0,
+    54.0
+   ],
+   [
+    31.0,
+    57.5
+   ],
+   [
+    30.0,
+    66.0
+   ],
+   [
+    27.5,
+    72.0
+   ],
+   [
+    12.0,
+    92.0
+   ]
+  ]
+ },
+ {
+  "name": "r2 vault -> NE arcade shutter fronts (photos 03/05) and back",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    46.0,
+    26.0
+   ],
+   [
+    53.4,
+    27.5
+   ],
+   [
+    51.0,
+    33.0
+   ],
+   [
+    46.0,
+    36.0
+   ]
+  ]
  }
 ]

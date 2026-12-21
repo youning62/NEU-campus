@@ -23,10 +23,10 @@ const DOORS = [
   { label: 'Forsyth St entrance (Northeastern)', zh: '福赛斯街入口（东北大学）', out: { x: -8.66, y: 0.0, z: 311.48, yaw: -2.31 }, in: { x: -4.67, y: 0.0, z: 315.12, yaw: 2.402 }, radius: 3 },
   // concourse doors to the upper busway: main-deck NW face V 13 at U 42.6 (GTFS door-rugg-upper)
   { label: 'Upper busway (drop-off)', zh: '上层公交道（接送区）', out: { x: -20.15, y: C, z: 335.79, yaw: -2.31 }, in: { x: -16.46, y: C, z: 339.16, yaw: -2.31 }, radius: 2.5 },
-  // stair to the lower busway A berths (side platform): platform past the foot (U 55.0, V 51.5) -> top landing (42.0, 52.0)
-  { label: 'Lower busway, berths A1-A4', zh: '下层公交道 A 站台', out: { x: 18.49, y: B, z: 354.27, yaw: 2.402 }, in: { x: 10.1, y: C, z: 364.21, yaw: -0.74 }, radius: 2.5 },
-  // stair to the lower busway B berths (centre platform): foot (44.6, 72.6) -> top on the bridge (28.0, 71.7)
-  { label: 'Lower busway, berths B1-B5', zh: '下层公交道 B 站台', out: { x: 27.07, y: B, z: 376.17, yaw: 2.402 }, in: { x: 15.21, y: C, z: 387.83, yaw: 0.381 }, radius: 2.5 },
+  // r2: S_BUSA leaves the busway landing's NE edge perpendicular to the vault: platform A (51.54, 54.99) -> deck (40.84, 49.07)
+  { label: 'Lower busway, berths A1-A4', zh: '下层公交道 A 站台', out: { x: 18.74, y: B, z: 359.17, yaw: 1.897 }, in: { x: 7.15, y: C, z: 363.09, yaw: -2.816 }, radius: 2.5 },
+  // r2: S_BUSB leaves the bridge's NE edge perpendicular to the vault: platform B (41.41, 73.29) -> bridge (30.72, 67.37)
+  { label: 'Lower busway, berths B1-B5', zh: '下层公交道 B 站台', out: { x: 25.43, y: B, z: 378.99, yaw: 1.896 }, in: { x: 13.85, y: C, z: 382.9, yaw: 0.326 }, radius: 2.5 },
   // Columbus Ave / Melnea Cass (SE) entrance: plaza beyond the foot of S_COLUMBUS (1.72, 121.5) -> SE extension near its head (1.72, 108.5)
   { label: 'Columbus Ave entrance', zh: '哥伦布大道入口', out: { x: 34.29, y: 0.0, z: 440.81, yaw: 0.831 }, in: { x: 24.68, y: C, z: 432.04, yaw: 0.831 }, radius: 3 },
   // Orange Line exit-only stair at Ruggles St: street (-82.5, 22.0) -> OL platform SW end (-54.5, 22.1)

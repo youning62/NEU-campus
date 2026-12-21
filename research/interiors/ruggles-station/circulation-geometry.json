@@ -272,15 +272,44 @@
   "s_end": 7.97,
   "s_ramp_end": 8.25,
   "top_uv": [
-   44.2,
-   51.3
+   42.15,
+   49.8
   ],
   "foot_uv": [
-   52.17,
-   51.46
+   49.13,
+   53.66
   ],
   "width": 2.5,
-  "top_vs_node_m": 0.5
+  "foot_margin_m": 1.38,
+  "laneA_col_clear_m": 0.11,
+  "girder_headroom_m": 2.44,
+  "rel_axis_deg": 90.0,
+  "top_vs_node_m": 2.28
+ },
+ "well_BUSA": {
+  "rect_uv": [
+   [
+    42.832,
+    48.575
+   ],
+   [
+    50.182,
+    52.642
+   ],
+   [
+    48.827,
+    55.092
+   ],
+   [
+    41.477,
+    51.025
+   ]
+  ],
+  "dir": [
+   0.875,
+   0.4841
+  ],
+  "open_edge": "p3-p0 (head)"
  },
  "ESC135": {
   "s0": 0.0,
@@ -288,14 +317,43 @@
   "s_inc1": 8.334,
   "s_end": 9.134,
   "top_uv": [
-   24.5,
-   51.8
+   22.6,
+   60.0
   ],
   "foot_uv": [
-   15.37,
-   52.06
+   14.61,
+   55.58
   ],
-  "top_vs_node_m": 0.5
+  "foot_margin_m": 1.23,
+  "laneA_col_clear_m": 1.29,
+  "girder_headroom_m": 2.12,
+  "rel_axis_deg": 90.0,
+  "top_vs_node_m": 8.91
+ },
+ "well_ESC135": {
+  "rect_uv": [
+   [
+    22.141,
+    60.831
+   ],
+   [
+    13.886,
+    56.264
+   ],
+   [
+    14.806,
+    54.601
+   ],
+   [
+    23.061,
+    59.169
+   ]
+  ],
+  "dir": [
+   -0.875,
+   -0.4841
+  ],
+  "open_edge": "p3-p0 (head)"
  },
  "S_BUSB": {
   "n": 26,
@@ -308,15 +366,44 @@
   "s_end": 7.97,
   "s_ramp_end": 8.25,
   "top_uv": [
-   30.1,
-   71.7
+   32.03,
+   68.1
   ],
   "foot_uv": [
-   38.07,
-   71.45
+   39.0,
+   71.96
   ],
   "width": 2.5,
-  "top_vs_node_m": 0.0
+  "foot_margin_m": 2.83,
+  "laneA_col_clear_m": 0.14,
+  "girder_headroom_m": 99.0,
+  "rel_axis_deg": 90.0,
+  "top_vs_node_m": 4.08
+ },
+ "well_BUSB": {
+  "rect_uv": [
+   [
+    32.707,
+    66.875
+   ],
+   [
+    40.057,
+    70.942
+   ],
+   [
+    38.701,
+    73.392
+   ],
+   [
+    31.351,
+    69.325
+   ]
+  ],
+  "dir": [
+   0.875,
+   0.4841
+  ],
+  "open_edge": "p3-p0 (head)"
  },
  "E850": {
   "c": [
@@ -377,6 +464,7 @@
    119.7
   ],
   "width": 12.0,
+  "rel_axis_deg": 29.0,
   "top_vs_node_m": 4.01
  },
  "S_OLEXIT": {
@@ -401,6 +489,19 @@
   "top_vs_node_m": 0.5
  },
  "_variant": {
-  "FORSYTH_STAIR": "photo"
+  "FORSYTH_STAIR": "photo",
+  "COLUMBUS": "photo"
+ },
+ "_frame": {
+  "vault_axis_uv": [
+   -0.4841,
+   0.875
+  ],
+  "perp_ne_uv": [
+   0.875,
+   0.4841
+  ],
+  "deck_edge_u_off": 6.955,
+  "note": "r2: well_BUSA / well_ESC135 / well_BUSB rect_uv = Z1 deck holes + guard lines (p0-p1-p2-p3 guarded where deck exists, head edge p3-p0 open)"
  }
 }

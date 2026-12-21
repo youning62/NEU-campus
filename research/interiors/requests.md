@@ -307,3 +307,6 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
     fan lunette with a relief or mural band. Please replace the glazing ABOVE C (4.6) with open frames (posts and beams only).
     Keep the fan lunette and the skylights. The glazed vault over the SE extension stays (photo upper-02). Lane B builds the guard
     rails at the C edges. The matching colliders are the ones #30/#31/#33 already ask to open. Ruggles lead, r2, 2026-12-21.
+    #36 addendum (r2): shell-r2 measured the clerestory skylight band beside the vault as 4.3 ± 1 m wide (Commons "Ruggles Station
+    seen from International Village", CC BY-SA 4.0). Please cut that strip out of the main roof slab (7.8..9.0) along both vault
+    sides, V 13..89.8, so the sloped skylights can be built (the same roof also appears in #33).

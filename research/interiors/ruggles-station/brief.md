@@ -74,3 +74,15 @@ The coordinator spawns one specialist per zone. The lead then reviews `<zone>-no
   - the SE extension end.
 
   As a result, the Forsyth lobby is a dead end, and so are the SW flights (S_OLS, ESC136, S_CR), the bus stairs from the concourse side, and S_COLUMBUS. All doors work. The concourse ↔ S_OLN/ESC137 ↔ OL island ↔ OL exit chain is connected.
+
+## Status 2026-12-21: r2 upper level exported (r2-upper-brief.md)
+- circulation-r2, shell-r2 and fitout-r2 were all accepted at r2 (review-*.md).
+- Two-pass export: 48,033 tris, 20 materials, 2.77 MB. Walk test: 112/112.
+- Changes:
+  - no glass in lane B's upper level;
+  - corrugated light vault, pendants, clerestory bands, mural band at the SE portal;
+  - Dunkin' Donuts kiosk off the walkway;
+  - oars, shutters, totems, display boards;
+  - bus stairs perpendicular to the vault;
+  - new bus_a / bus_b door anchors.
+- Open with the user: Q-r2-A (Forsyth), Q-r2-B (CR), Q-r2-C (Columbus), photo 04/05 placement, Q1 (gates). Lane A: #30/#31/#33/#36.

@@ -230,144 +230,6 @@
   ]
  },
  {
-  "name": "S_BUSA down: C <-> lower busway B",
-  "y0": 4.6,
-  "want": 0.25,
-  "pts": [
-   [
-    42.7,
-    51.27
-   ],
-   [
-    44.2,
-    51.3
-   ],
-   [
-    52.17,
-    51.46
-   ],
-   [
-    53.67,
-    51.49
-   ]
-  ]
- },
- {
-  "name": "S_BUSA up: C <-> lower busway B",
-  "y0": 0.25,
-  "want": 4.6,
-  "pts": [
-   [
-    53.67,
-    51.49
-   ],
-   [
-    52.17,
-    51.46
-   ],
-   [
-    44.2,
-    51.3
-   ],
-   [
-    42.7,
-    51.27
-   ]
-  ]
- },
- {
-  "name": "ESC135 down: C <-> lower busway B",
-  "y0": 4.6,
-  "want": 0.25,
-  "pts": [
-   [
-    26.0,
-    51.76
-   ],
-   [
-    24.5,
-    51.8
-   ],
-   [
-    15.37,
-    52.06
-   ],
-   [
-    13.87,
-    52.1
-   ]
-  ]
- },
- {
-  "name": "ESC135 up: C <-> lower busway B",
-  "y0": 0.25,
-  "want": 4.6,
-  "pts": [
-   [
-    13.87,
-    52.1
-   ],
-   [
-    15.37,
-    52.06
-   ],
-   [
-    24.5,
-    51.8
-   ],
-   [
-    26.0,
-    51.76
-   ]
-  ]
- },
- {
-  "name": "S_BUSB down: C <-> lower busway B",
-  "y0": 4.6,
-  "want": 0.25,
-  "pts": [
-   [
-    28.6,
-    71.75
-   ],
-   [
-    30.1,
-    71.7
-   ],
-   [
-    38.07,
-    71.45
-   ],
-   [
-    39.57,
-    71.4
-   ]
-  ]
- },
- {
-  "name": "S_BUSB up: C <-> lower busway B",
-  "y0": 0.25,
-  "want": 4.6,
-  "pts": [
-   [
-    39.57,
-    71.4
-   ],
-   [
-    38.07,
-    71.45
-   ],
-   [
-    30.1,
-    71.7
-   ],
-   [
-    28.6,
-    71.75
-   ]
-  ]
- },
- {
   "name": "S_FORSYTH down: C <-> Forsyth lobby F",
   "y0": 4.6,
   "want": 0.0,
@@ -851,6 +713,344 @@
   ],
   "keep": {
    "u_max": 7.8
+  }
+ },
+ {
+  "name": "S_BUSA down: vault walkway -> head -> lower busway B (r2 sideways)",
+  "y0": 4.6,
+  "want": 0.25,
+  "pts": [
+   [
+    36.83,
+    46.86
+   ],
+   [
+    40.84,
+    49.07
+   ],
+   [
+    42.15,
+    49.8
+   ],
+   [
+    49.13,
+    53.66
+   ],
+   [
+    50.69,
+    54.52
+   ]
+  ]
+ },
+ {
+  "name": "S_BUSA up: lower busway B -> head -> vault walkway (r2 sideways)",
+  "y0": 0.25,
+  "want": 4.6,
+  "pts": [
+   [
+    50.69,
+    54.52
+   ],
+   [
+    49.13,
+    53.66
+   ],
+   [
+    42.15,
+    49.8
+   ],
+   [
+    40.84,
+    49.07
+   ],
+   [
+    36.83,
+    46.86
+   ]
+  ]
+ },
+ {
+  "name": "guard: S_BUSA mid-run, sideways +n (r2)",
+  "y0": 3.58,
+  "guard": [
+   [
+    43.64,
+    50.62
+   ],
+   [
+    40.73,
+    55.87
+   ]
+  ],
+  "keep": {
+   "v_max": 52.24,
+   "v_min": 49.0
+  }
+ },
+ {
+  "name": "guard: S_BUSA mid-run, sideways -n (r2)",
+  "y0": 3.58,
+  "guard": [
+   [
+    43.64,
+    50.62
+   ],
+   [
+    46.54,
+    45.37
+   ]
+  ],
+  "keep": {
+   "v_max": 52.24,
+   "v_min": 49.0
+  }
+ },
+ {
+  "name": "ESC135 down: vault walkway -> head -> lower busway B (r2 sideways)",
+  "y0": 4.6,
+  "want": 0.25,
+  "pts": [
+   [
+    27.93,
+    62.95
+   ],
+   [
+    23.91,
+    60.73
+   ],
+   [
+    22.6,
+    60.0
+   ],
+   [
+    14.61,
+    55.58
+   ],
+   [
+    12.77,
+    54.56
+   ]
+  ]
+ },
+ {
+  "name": "ESC135 up: lower busway B -> head -> vault walkway (r2 sideways)",
+  "y0": 0.25,
+  "want": 4.6,
+  "pts": [
+   [
+    12.77,
+    54.56
+   ],
+   [
+    14.61,
+    55.58
+   ],
+   [
+    22.6,
+    60.0
+   ],
+   [
+    23.91,
+    60.73
+   ],
+   [
+    27.93,
+    62.95
+   ]
+  ]
+ },
+ {
+  "name": "guard: ESC135 mid-run, sideways +n (r2)",
+  "y0": 2.86,
+  "guard": [
+   [
+    19.26,
+    58.15
+   ],
+   [
+    22.17,
+    52.9
+   ]
+  ],
+  "keep": {
+   "v_max": 59.12,
+   "v_min": 57.19
+  }
+ },
+ {
+  "name": "guard: ESC135 mid-run, sideways -n (r2)",
+  "y0": 2.86,
+  "guard": [
+   [
+    19.26,
+    58.15
+   ],
+   [
+    16.36,
+    63.4
+   ]
+  ],
+  "keep": {
+   "v_max": 59.12,
+   "v_min": 57.19
+  }
+ },
+ {
+  "name": "guard: ESC135 deck edge beside the head +n, outward (r2)",
+  "y0": 4.6,
+  "guard": [
+   [
+    24.0,
+    59.12
+   ],
+   [
+    19.8,
+    56.79
+   ]
+  ],
+  "keep": {
+   "y": 4.6
+  }
+ },
+ {
+  "name": "guard: ESC135 deck edge beside the head -n, outward (r2)",
+  "y0": 4.6,
+  "guard": [
+   [
+    22.6,
+    61.66
+   ],
+   [
+    18.4,
+    59.33
+   ]
+  ],
+  "keep": {
+   "y": 4.6
+  }
+ },
+ {
+  "name": "S_BUSB down: vault walkway -> head -> lower busway B (r2 sideways)",
+  "y0": 4.6,
+  "want": 0.25,
+  "pts": [
+   [
+    26.71,
+    65.15
+   ],
+   [
+    30.72,
+    67.37
+   ],
+   [
+    32.03,
+    68.1
+   ],
+   [
+    39.0,
+    71.96
+   ],
+   [
+    40.56,
+    72.82
+   ]
+  ]
+ },
+ {
+  "name": "S_BUSB up: lower busway B -> head -> vault walkway (r2 sideways)",
+  "y0": 0.25,
+  "want": 4.6,
+  "pts": [
+   [
+    40.56,
+    72.82
+   ],
+   [
+    39.0,
+    71.96
+   ],
+   [
+    32.03,
+    68.1
+   ],
+   [
+    30.72,
+    67.37
+   ],
+   [
+    26.71,
+    65.15
+   ]
+  ]
+ },
+ {
+  "name": "guard: S_BUSB mid-run, sideways +n (r2)",
+  "y0": 3.58,
+  "guard": [
+   [
+    33.52,
+    68.92
+   ],
+   [
+    30.61,
+    74.17
+   ]
+  ],
+  "keep": {
+   "v_max": 70.54,
+   "v_min": 67.31
+  }
+ },
+ {
+  "name": "guard: S_BUSB mid-run, sideways -n (r2)",
+  "y0": 3.58,
+  "guard": [
+   [
+    33.52,
+    68.92
+   ],
+   [
+    36.42,
+    63.67
+   ]
+  ],
+  "keep": {
+   "v_max": 70.54,
+   "v_min": 67.31
+  }
+ },
+ {
+  "name": "guard: S_BUSB deck edge beside the head +n, outward (r2)",
+  "y0": 4.6,
+  "guard": [
+   [
+    30.29,
+    69.59
+   ],
+   [
+    34.49,
+    71.92
+   ]
+  ],
+  "keep": {
+   "y": 4.6
+  }
+ },
+ {
+  "name": "guard: S_BUSB deck edge beside the head -n, outward (r2)",
+  "y0": 4.6,
+  "guard": [
+   [
+    32.37,
+    65.83
+   ],
+   [
+    36.57,
+    68.16
+   ]
+  ],
+  "keep": {
+   "y": 4.6
   }
  }
 ]

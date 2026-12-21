@@ -44,3 +44,19 @@ No geometry was wrong. The lead re-pathed these routes, tagged `[lead re-path 12
 ### Residuals (not blocking)
 - The Forsyth landing and parapets are simpler than the photo (no tile cladding on the stair-side parapet).
 - The deck SE end at V 110.3 is entirely the head of the wide S_COLUMBUS stair, so a "guard" there walks down the stair. This is intended.
+
+## Round r2 (2026-12-21, lead): ACCEPT
+
+The zone is frozen again. Check build: lead two-pass 4-zone scratch `.agent/ruggles-lead/r2`, then the shared export.
+- 48,033 tris, 20 materials, GLB 2.77 MB.
+- Walk test on the exported .blend: shell 25/25, below 13/13, fitout 28/28, circulation 46/46 (112/112).
+
+Rulings:
+- **Bus flights:** S_BUSA, ESC135 and S_BUSB at 90° to the vault are accepted.
+- **ESC135 and S_BUSB heads** are 8.9 m and 4.1 m from GTFS. Accepted: platform A's extent, lane A's bus-level columns (17, 54) and (36, 72.4), and the Z3 girder force them. If lane A moves those columns, `place()` re-solves.
+- **Door anchors applied** in georef.py and ruggles-station.js:
+  - out points as proposed;
+  - **bus_a in faces SE down the bridge** (NW is lane A's V 48 glass 1 m away, and SW is a display board);
+  - **bus_b in faces NW up the vault**.
+- **Q-r2-C (Columbus):** stays straight, per the July 2021 photo. Same status as Q-r2-A (Forsyth) and Q-r2-B (CR): with the user. The `VC_COLUMBUS=side` variant stays off.
+- **Stale shell routes:** taken by shell-r2.

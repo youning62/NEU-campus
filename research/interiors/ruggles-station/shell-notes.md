@@ -1,4 +1,22 @@
-READY FOR REVIEW (r2) (Z1 shell, 2026-12-21). r2 applies review-shell.md fixes 1-3: ribs on every 3 m section
+READY FOR REVIEW (r2) (Z1 shell-r2, upper-level rework from the user photos, 2026-12-21). Section "r2 (shell-r2)" at the end.
+No glass left in SH_ (checked per material in the .blend). Shell **18,952 visible tris** (r1 25,568: −6.6k; budget +25k), 4-zone
+scratch build 48,033 tris / 20 materials / **2.77 MB** GLB. Walk test on the 4-zone build: shell 25/25 with `--ignore=FX`
+(23/25 raw: both failures stop on fitout-r2's in-progress Dunkin' queue belts `COL_FX_belt_*`), circulation 46/46, below 13/13.
+
+## shell-r2 questions / requests to the lead (top)
+- **R2-1 clerestory width (photo-derived, ±1 m, please confirm or give a source).** Satellite hosts (Esri, Google tiles) are
+  blocked by the proxy. I measured the glazed band in the Commons photo "Ruggles Station seen from International Village"
+  (CC BY-SA 4.0): the band's white cross member at the V 48 roof joint spans 4.3 m in U, scaled with lane A's 7 m roof
+  pyramid in the same photo → `CLR_W = 4.3`. Its rise (~1.6 m) cannot be built: lane A's roof slab fills 7.8..9.0 outside
+  the vault band (#33), so the slope is folded into a raked light band at the band edge + a flat light band (see r2 below).
+  **Lane A request (add to #33): cut a 4.3 m clerestory strip out of the main roof along both vault sides (V 13..89.8).**
+- **R2-2 SE end:** S_COLUMBUS is still the straight r1 flight (circulation Q-r2-C). My SE-end and SE-side guards are clipped by
+  whatever flight footprints Z2 publishes, so if `COLUMBUS='side'` is chosen they follow on the next build with no code change.
+- **R2-3 for fitout-r2 (FYI):** its route "r2 vault -> FVM fronts ..." stops on the r1 column `SH_col_29_sa` at (40.1, 29.05),
+  and "r2 vault past Dunkin' ... SE extension" on the E848 shaft colliders (r1 geometry, unchanged): reroute or keep 0.7 m off.
+- Lane A glass still visible in my shots: SE-extension side glazing/vault (correct: lane A's glazed vault, upper-02) and the
+  concourse faces (#30/#36) seen past the open bays.
+
 (`RIB_STEP = 3`, twin columns stay on the 6 m stations, `COL_STEP = 6`); solid 1.1 m `grille` parapets with stainless caps
 around the Forsyth well (COL_ unchanged); vault and Forsyth-head compares re-shot with the new `vault_panel`.
 Stats (shell-only scratch run, r2): **25,568 visible tris** (r1 19,240; the ribs add +6.3k; budget 45k), 12 materials,
@@ -170,3 +188,65 @@ My own check of the shell-only build (`walk_C.png`):
 - #33 the vault springs 4.4 m above C. My ribs and panels follow lane A (9.0 / 15.6) and the columns stop at 9.0.
 - The S_COLUMBUS flights run through lane A's glazed SE end wall at V 110.7 (#31).
 - The upper-busway door's `out` anchor (42.6, 10.5) is on lane A's road, beyond my kerb (V ≥ 11.5).
+
+
+---
+# r2 (shell-r2, 2026-12-21): upper level redone from the user photos upper-01..05
+
+Inputs: `r2-upper-brief.md` §3 Z1, the five user photos (reference only, not committed), Commons "Ruggles Station seen from
+International Village" (CC BY-SA 4.0) for the clerestory. `circulation-geometry.json` FINAL r2 (18:28) read; final build done twice
+(two-pass) after it.
+
+## Changes in `zone_shell.py`
+1. **No glass at C** (brief Z1.1). Removed every `glass` use:
+   - main-deck SW/NE faces, Forsyth-head sides, NW face V 13: `open_bays()` = blue `steel_green` posts every 3 m + head beam
+     (r1 heights: C+2.4 on the U faces, 7.7 elsewhere) + **bar guard**; the NW face keeps the open door bay at `G.DOORS['upper_busway']`
+     (stainless frame kept, glass transom deleted). Colliders exactly as r1 (same `_guard_col` lines/heights).
+   - all r1 glass rails (main-deck SE edge, landing edges, OL/CR/bus wells): `bars()` = `grille` vertical bars every 0.3 m,
+     bottom rail, stainless top rail at 1.07 m; COL_ as r1. Forsyth well keeps the dark parapet.
+   - bridge sides: `rail(kind='grid')` = light concrete kerb 0.45 m + dark grid (verticals 0.75 m, rails 1.07/1.6/2.1/2.6) +
+     blue posts every 3 m (upper-01, Wind Tunnel 2015); COL_ 2.6 m as r1.
+   - SE extension sides and SE end (drop to the plaza): new visible bar guards on the r1 COL_ lines.
+2. **Flights from Z2 (generic)**: every C-level flight in the json besides the OL/CR/Forsyth groups uses its published
+   `well_<id>` (`well_BUSA` for `S_BUSA` ...) else an oriented rect. A rect that really overlaps the deck is a hole with 3-side
+   bar guards (head edge p3-p0 open): BUSA, ESC135 (it crosses the landing). One that only touches the edge (BUSB at the NE bridge
+   edge) cuts no deck; all guards (bridge grid, SE sides/end, fascia) are clipped 0.3 m around every footprint, and columns keep
+   0.9 m off it. ESC135 / S_BUSB heads at the deck edge are open (walk-tested).
+3. **Vault skin** (Z1.2): `vault_panel` (now light) only VA..89.8 (**dropped over the SE extension**, lane A's glazed vault reads,
+   upper-02); 39 fine longitudinal corrugation lines (`fascia`); thin white diagonal bracing (zigzag) in every rib bay; ribs
+   lightened (white outer arch + thin inner chord/web, upper-01/03); **twin-globe pendants** (`stainless` stem/arm, 2 `light`
+   globes r 0.35) on the ridge every 7.5 m in V (8.6 m along the axis), VA..VB (upper-02 shows them in the glazed part too).
+4. **Clerestory** (Z1.3, `_clerestory`): both sides, V 13..89.8 (lane A's main roof): raked `light` band in the gap between
+   our ceiling (7.75) and the springing (9.0) at the band edge; flat `light` band U-offset 7.35..11.65 (`CLR_W` 4.3, R2-1) just
+   under lane A's soffit, blue pane mullions; blue truss across it at every rib station (3 m), strutted to the column-line
+   springing; blue edge girder at the band's outer edge with fluorescent `light` strips (upper-05 junction). No `glass`.
+5. **Flat truss ceiling** (Z1.6): stays outside vault + clerestory; girders 0.45 m deep (r1 0.7; only 3.1 m above C under #33)
+   with 2.4 m fluorescent strips every 3 m under each girder. r1's illustrative 3 m skylight bands across the deck **removed**
+   (no source; upper-04/05 show an unlit flat truss ceiling); lane A's two pyramid skylights kept.
+6. **SE end mural** (Z1.4): `concrete` band U Uc±6.8 at V 110.58, from springing−1.4 (`MURAL_H`: upper-02 band/(band+portal)
+   = 0.31, scaled into lane A's 4.4 m) to the springing, with 22 coloured relief blocks (cs_green / blue / white / orange /
+   yellow / pink; fixed rhythm = texture stand-in) and a blue lip. The portal below stays open (no fake wall; #36).
+7. Columns unchanged (light blue-grey `stainless`, twin, upper-01/03 match).
+8. **Budget**: thin members (bars, grids, truss webs, bracing, corrugation, mullions) are single quads (`_strips`, 2 tris,
+   double-sided palette) instead of boxes: shell 18,952 tris, 15 materials, shell-only GLB 1.07 MB (r1 1.43 MB).
+
+## Photo poses and compares (`research/raw/interiors/ruggles-station/compare/shell-r2-upper-0N.png`, raw only: they contain
+the user's photos; game shots in `.agent/ruggles-shell-r2/`). Camera "x,y,z,yaw,pitch,vfov", feet y = C.
+| photo | pose | status / reading |
+|---|---|---|
+| upper-03 | **solved**: (53.01, 14.0) → "-10.55,4.6,330.46,214,24,90" (760×763) | vanishing point (0.63 of width) and the near SW twin columns line up within ~1 m; brief est (55, 16.5) yaw 198.7 put the VP at the centre. Vault skin, white ribs, blue clerestory trusses + bright bands both sides, columns, lamps match. Vault ~2 m lower than real (#33). |
+| upper-01 | brief est (41.5, 38.5) "-0.21,4.6,355.48,198.7,5,42.7" | pose is fitout-r2's (the photo looks taken on the bridge: grid bays + bench left). Rib rhythm/pairs, light skin, lamps, grey fascia band and blue clerestory at top left match. |
+| upper-02 | (11.67, 86.0) "14.77,4.6,409.53,198.7,20,59" (under the end of the skin, as the photo: solid skin top right) | solid skin ends at 89.8, glazed SE extension, pendants continuing, mural band over the open portal under the fan. Lane A's side glazing (#36) differs. |
+| upper-05 | pose unsolved (fitout-r2); junction shot (Uc(36)−2, 36) "-2.50,4.6,354.28,310,18,62" | column-line springing → blue longitudinal truss → fascia → bright clerestory with blue trusses → flat truss ceiling, as in the photo. |
+
+## Walk test (4-zone scratch `.agent/ruggles-shell-r2/all/ruggles-station.blend`, final two-pass build)
+```
+shell-routes.json        23/25 raw; 25/25 with --ignore=FX (fails: 'C: head -> ... SE end', 'C: main deck tour' stop at
+                         (37.9, 42.3) on COL_FX_belt_0/1/3 = fitout-r2's in-progress Dunkin' queue belts)
+circulation-routes.json  46/46
+below-routes.json        13/13
+fitout-routes.json       26/28 (its two new r2 routes; R2-3)
+```
+`shell-routes.json` r2 edits: the three bus routes rewritten from the published heads/feet (circulation's verified waypoints,
+starting on the vault walkway / main deck so they cross my edge gaps); "landing ends" re-pathed around the new S_BUSA well;
++3 guards (bridge NE side SE of the S_BUSB gap, bridge SW side SE of the ESC135 gap, SE-extension NE bars).

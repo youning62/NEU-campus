@@ -170,10 +170,10 @@ DOORS = {
                   'src': 'lane A glazed bay U 68.3 (facade V 4.45); GTFS door-rugg-forsyth; stair foot (57.3, 5.0)'},
     'upper_busway': {'out': (42.6, 10.5, 4.6), 'in': (42.6, 15.5, 4.6), 'face_out': (0, 1), 'face_in': (0, 1),
                   'src': 'GTFS door-rugg-upper (42.6, 4.3) projected onto the main-deck NW face V 13 (lane A); Q4 open'},
-    'bus_a':     {'out': (55.0, 51.5, 0.25), 'in': (42.0, 52.0, 4.6), 'face_out': (-1, 0), 'face_in': (1, 0),  # out: 2.8 m past the built foot (lead, export)
-                  'src': 'GTFS S_BUSA bottom (49.2, 50.9) / top (44.2, 50.8); A berths side platform'},
-    'bus_b':     {'out': (44.6, 72.6, 0.25), 'in': (28.0, 71.7, 4.6), 'face_out': (-1, 0), 'face_in': (0.4833, -1),
-                  'src': 'GTFS S_BUSB bottom (42.6, 71.3) / top (30.1, 71.7); B berths centre platform'},
+    'bus_a':     {'out': (51.54, 54.99, 0.25), 'in': (40.84, 49.07, 4.6), 'face_out': (-0.8751, -0.4839), 'face_in': (-0.5533, 1),  # in faces down the vault (SE, bridge): NW is lane A's V 48 glass, SW a board
+                  'src': 'r2: S_BUSA perpendicular to the vault (circulation-r2 notes, request 5); out 2.75 m past the foot on platform A'},
+    'bus_b':     {'out': (41.41, 73.29, 0.25), 'in': (30.72, 67.37, 4.6), 'face_out': (-0.8748, -0.4845), 'face_in': (0.5533, -1),  # in faces up the vault (NW)
+                  'src': 'r2: S_BUSB perpendicular to the vault (circulation-r2 notes, request 5); out 2.75 m past the foot on platform B'},
     'columbus':  {'out': (1.72, 121.5, 0.0), 'in': (1.72, 108.5, 4.6), 'face_out': (0, -1), 'face_in': (0, -1),
                   'src': 'built S_COLUMBUS (Z2) top (1.72, 110.3) / foot (1.72, 119.7); 4.0 m off GTFS (review-circulation r1); SE extension end V 110.7'},
     'ol_exit':   {'out': (-82.5, 22.0, 0.0), 'in': (-54.5, 22.1, -4.45), 'face_out': (1, 0), 'face_in': (1, 0),

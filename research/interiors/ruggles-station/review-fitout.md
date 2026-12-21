@@ -93,3 +93,18 @@ User Q1 (gate-line orientation and paid-area extent) stays open in structure.md 
 - **Residual (noted, no change):** in the shop-row photo the stainless wall / NO ROLLER BLADING column is on the left; in the model the FVM wall falls on the right. There is no source to move anything, so it stays an open item together with user Q1 (gate line / paid area).
 
 Zone Z4 is ACCEPTED. `zone_fitout.py` is **frozen**; any later change goes through the lead.
+
+## Round r2 (2026-12-21, lead): ACCEPT
+
+The zone is frozen again. Check build: lead two-pass 4-zone scratch `.agent/ruggles-lead/r2`, then the shared export.
+- 48,033 tris, 20 materials, GLB 2.77 MB.
+- Walk test on the exported .blend: shell 25/25, below 13/13, fitout 28/28, circulation 46/46 (112/112).
+
+Rulings:
+- **Q1 (photo 04 FVM bank and CS booth) and Q2 (photo 05 long sign):** accepted as LOW-confidence placements.
+  - The lead tried once more. Photo 05's sign arrows (← NORTHEASTERN = NW, BUSWAY → = SE) imply the camera faces roughly NE (+U).
+  - The paver seam (warm vault brick left, grey deck right) puts the camera just SW of the vault band.
+  - Trial poses at (15, 35) and (18, 36), yaw 326–334, did not reproduce the shutter arcade. Still unsolved; listed as a user question.
+- **Q3:** applied to shell-routes.json.
+- **Q4** (visual-only belts), **Q5** (totem 2 at axis − 3.5), **Q6** (Dunkin' depth and length NOT FOUND), **Q7** (photo era conflicts, kept): accepted.
+- **Photo 01 compare:** matches. Dunkin' now sits off the walkway, facing NE.

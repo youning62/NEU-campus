@@ -11,6 +11,9 @@ Sources per element (details and open questions in shell-notes.md):
   vault          lane A's barrel (Uc(V) +- VH, springing / crest G.Y), ribs on lane A's rib stations (every 6 m in V)
   columns        twin columns at the vault rib feet (arches July 2025, Wind Tunnel 2015, main level 2012)
   lobby          brief: U 52..71.5, V 4.6..13, doors at lane A's bay U 68.3, ceiling 3.6
+r2 (research/interiors/ruggles-station/r2-upper-brief.md §3 Z1; user photos upper-01..05, 2026-12-21): NO glass at C (open
+blue-steel bays + bar guards), light corrugated vault skin with bracing and twin-globe pendants, clerestory skylight bands
+(Commons International Village photo), fluorescent strips, no skin over the SE extension, mural band at the SE end.
 """
 import math
 
@@ -33,6 +36,14 @@ COL_STEP = 6.0           # twin columns on every other rib (V = VA + 6 k), as th
 VA, VB = 5.5, 110.7      # lane A vault ends (src/world/b/columbus/ruggles-station.js VA / VB)
 SE_END = 110.3           # SE extension end (brief / plan.json se_extension)
 VRISE = 6.6              # lane A vault rise (crest - springing)
+# r2 (user photos 2026-12-21; derivations in shell-notes.md "r2")
+CLR_W = 4.3              # clerestory skylight band, U-width outside the vault band (Commons "Ruggles Station seen from
+                         # International Village": the glazed band's cross member at V 48 spans 4.3 m in U, scaled with lane
+                         # A's 7 m roof pyramid in the same photo; +-1 m)
+LAMP_STEP = 7.5          # twin-globe pendants on the ridge every 7.5 m in V = 8.6 m along the axis (brief "about every 9 m";
+                         # upper-01 shows ~2.5 rib bays between lamps)
+MURAL_H = 1.4            # SE-end mural band height: upper-02 band / (band + portal opening) = 0.31 of the springing height
+                         # above C, scaled into lane A's 4.4 m (request #33)
 
 _G = _M = _K = _bk = None
 
@@ -119,6 +130,33 @@ def _beams(name, mat, segs, w=0.2, h=0.2):
     if mat is not None: me.materials.append(mat)
     return o
 
+def _strips(name, mat, segs, w, normal=None):
+    """r2 budget helper: one flat quad (2 tris, double-sided material) per member instead of a 4-sided box (8 tris).
+    Each member lies in the plane with normal `normal` (plan/height vector (du, dv, dy)); items may carry their own
+    normal as a 3rd element. Used for truss webs, bars and other thin members seen roughly face-on."""
+    import bpy, bmesh
+    G = _G
+    def bl(vec):                          # plan/height vector -> Blender vector
+        du, dv, dy = vec
+        dx = du * G.TU[0] + dv * G.NV[0]; dz = du * G.TU[1] + dv * G.NV[1]
+        return (dx, -dz, dy)
+    me = bpy.data.meshes.new(name); o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o)
+    bm = bmesh.new()
+    for it in segs:
+        a, b = it[0], it[1]; n = bl(it[2] if len(it) > 2 else normal)
+        ax, az = G.W(a[0], a[1]); bx, bz = G.W(b[0], b[1])
+        A = (ax, -az, a[2]); B = (bx, -bz, b[2])
+        d = [B[i] - A[i] for i in range(3)]
+        sv = (d[1] * n[2] - d[2] * n[1], d[2] * n[0] - d[0] * n[2], d[0] * n[1] - d[1] * n[0])
+        L = math.sqrt(sum(c * c for c in sv))
+        if L < 1e-6: continue
+        sv = [c / L * w / 2 for c in sv]
+        q = [bm.verts.new(tuple(P[k] + sg * sv[k] for k in range(3))) for P, sg in ((A, -1), (B, -1), (B, 1), (A, 1))]
+        bm.faces.new(q)
+    bm.to_mesh(me); bm.free()
+    if mat is not None: me.materials.append(mat)
+    return o
+
 def _cyl(name, mat, u, v, y0, y1, r=COL_R, n=12):
     G = _G
     poly = [(u + r * math.cos(2 * math.pi * k / n), v + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
@@ -183,25 +221,39 @@ def slab_geom(name, mat, geom, y0, y1):
         K.slab(f'{name}_{i}', mat, outer, holes, y0, y1)
 
 
-# ---------------------------------------------------------------- glazed walls / rails
-def glazing(name, pts, y0, y1, mull=3.0, col=True, col_h=None):
-    """glass ribbon + stainless mullions every `mull` m + sill / head members; COL_ along it"""
-    G, M, K = _G, _M, _K
-    K.ribbon(f'{name}_glass', M['glass'], pts, y0, y1)
+# ---------------------------------------------------------------- open bays / guards (r2: NO glass anywhere at C)
+def bars(name, pts, y, h=1.07, step=0.3):
+    """vertical-bar balustrade (r2 brief §3 Z1.1): `grille` bars every ~0.3 m + bottom rail, stainless top rail; visible only"""
+    M, K = _M, _K
+    segs, tops = [], []
+    for a, b in zip(pts, pts[1:]):
+        if math.hypot(b[0] - a[0], b[1] - a[1]) < 1e-3: continue
+        n = (-(b[1] - a[1]), b[0] - a[0], 0.0)                     # the guard's vertical plane
+        segs.append(((a[0], a[1], y + 0.1), (b[0], b[1], y + 0.1), n))
+        tops.append(((a[0], a[1], y + h - 0.03), (b[0], b[1], y + h - 0.03)))
+        for (u, v) in K.resample([a, b], step):
+            segs.append(((u, v, y), (u, v, y + h - 0.05), n))
+    if segs: _strips(f'{name}_bars', M['grille'], segs, 0.035)
+    if tops: _beams(f'{name}_top', M['stainless'], tops, 0.07, 0.05)
+
+def open_bays(name, pts, y0, y1, post=3.0, guard=True, col=True, col_h=None):
+    """open bay frame: blue steel posts every `post` m + head beam at y1 (+ bar guard 1.07); COL_ along it as r1"""
+    M, K = _M, _K
     segs = []
     for a, b in zip(pts, pts[1:]):
-        segs.append(((a[0], a[1], y0 + 0.05), (b[0], b[1], y0 + 0.05)))
-        segs.append(((a[0], a[1], y1 - 0.05), (b[0], b[1], y1 - 0.05)))
-    for (u, v) in K.resample(pts, mull):
+        segs.append(((a[0], a[1], y1 - 0.12), (b[0], b[1], y1 - 0.12)))
+    for (u, v) in K.resample(pts, post):
         segs.append(((u, v, y0), (u, v, y1)))
-    _beams(f'{name}_frame', M['stainless'], segs, 0.1, 0.1)
+    _beams(f'{name}_frame', M['steel_green'], segs, 0.2, 0.24)
+    if guard: bars(f'{name}_guard', pts, y0)
     if col:
         for i, (a, b) in enumerate(zip(pts, pts[1:])):
             if math.hypot(b[0] - a[0], b[1] - a[1]) < 1e-3: continue
             _guard_col(f'{name}_{i}', a, b, y0, col_h if col_h else y1)
 
-def rail(name, pts, y, h=1.07, kind='glass'):
-    """1.07 m guard: glass infill + stainless top rail and posts (kind='glass'), or framed mesh panel (kind='mesh')"""
+def rail(name, pts, y, h=1.07, kind='bars'):
+    """guards: 'bars' 1.07 m vertical-bar balustrade (r2, replaces r1's glass rails), 'grid' tall grid-framed bays on a low
+    kerb (bridge sides, user photo upper-01; r1 had glass infill), 'parapet' solid dark-tile parapet (Forsyth well)"""
     M, K = _M, _K
     if kind == 'parapet':
         # solid parapet clad in dark tile with a stainless cap (Forsyth July 2021 photo; lead review r1)
@@ -209,26 +261,28 @@ def rail(name, pts, y, h=1.07, kind='glass'):
             if math.hypot(b[0] - a[0], b[1] - a[1]) < 1e-3: continue
             _seg_c(f'{name}_wall_{i}', M['grille'], a, b, 0.2, y, y + h - 0.05)
             _seg_c(f'{name}_cap_{i}', M['stainless'], a, b, 0.26, y + h - 0.05, y + h)
-            _guard_col(f'{name}_{i}', a, b, y, y + h)
-        return
-    if kind == 'glass':
-        K.rail(name, pts, y, h=h, glass=M['glass'], top=M['stainless'], post=M['stainless'], post_step=1.5, col=False)
-        for i, (a, b) in enumerate(zip(pts, pts[1:])):
-            if math.hypot(b[0] - a[0], b[1] - a[1]) < 1e-3: continue
-            _guard_col(f'{name}_{i}', a, b, y, y + h)
+    elif kind == 'bars':
+        bars(name, pts, y, h)
     else:
-        # bridge sides: framed panels (Wind Tunnel Feb 2015): dark frames, posts every 1.5 m, mid rails, see-through infill
-        K.ribbon(f'{name}_mesh', M['glass'], pts, y + 0.1, y + h - 0.05)
-        segs = []
-        for a, b in zip(pts, pts[1:]):
-            for yy in (y + 0.1, y + 1.07, y + h - 0.05):
-                segs.append(((a[0], a[1], yy), (b[0], b[1], yy)))
-        for (u, v) in K.resample(pts, 1.5):
-            segs.append(((u, v, y), (u, v, y + h)))
-        _beams(f'{name}_frame', M['grille'], segs, 0.08, 0.08)
+        # bridge sides (user photo upper-01, Wind Tunnel 2015): light-grey kerb wall ~0.45 m, then a grid of dark bars
+        # (verticals ~0.75 m, rails at 1.07 / 1.6 / 2.1 / top) up to h; blue posts every 3 m. Open: no panes.
+        KERB = 0.45
+        segs, posts = [], []
         for i, (a, b) in enumerate(zip(pts, pts[1:])):
             if math.hypot(b[0] - a[0], b[1] - a[1]) < 1e-3: continue
-            _guard_col(f'{name}_{i}', a, b, y, y + h)
+            _seg_c(f'{name}_kerb_{i}', M['concrete'], a, b, 0.2, y, y + KERB)
+            n = (-(b[1] - a[1]), b[0] - a[0], 0.0)
+            for yy in (y + KERB, y + 1.07, y + 1.6, y + 2.1, y + h - 0.04):
+                segs.append(((a[0], a[1], yy), (b[0], b[1], yy), n))
+            for (u, v) in K.resample([a, b], 0.75):
+                segs.append(((u, v, y + KERB), (u, v, y + h), n))
+            for (u, v) in K.resample([a, b], 3.0):
+                posts.append(((u, v, y + KERB), (u, v, y + h + 0.1)))
+        _strips(f'{name}_grid', M['grille'], segs, 0.05)
+        _beams(f'{name}_post', M['steel_green'], posts, 0.14, 0.14)
+    for i, (a, b) in enumerate(zip(pts, pts[1:])):
+        if math.hypot(b[0] - a[0], b[1] - a[1]) < 1e-3: continue
+        _guard_col(f'{name}_{i}', a, b, y, y + h)
 
 
 # ================================================================ build
@@ -270,11 +324,30 @@ def build(bk, G, M, K):
         'OLN': zwell('OLN', [fl('S_OLN'), fl('ESC137')]),
         'OLS': zwell('OLS', [fl('S_OLS'), fl('ESC136')]),
         'CR': zwell('CR', [fl('S_CR')]),
-        'ESC135': orect([fl('ESC135')]),
-        'BUSA': orect([fl('S_BUSA')]),
-        'BUSB': orect([fl('S_BUSB')]),
         'FOR': orect([fl('S_FORSYTH'), fl('ESC138')]),
     }
+    # every other C-level flight Z2 publishes (r2: the bus and Columbus flights are being turned sideways by
+    # circulation-r2 and may be renamed / split): a published well_<id> rect wins, else an oriented rect around the flight.
+    # Holes are cut only where the rect overlaps the deck (a head eating the deck edge); the guards are clipped by the
+    # whole footprint (`fp`) so every flight leaves its edge through a gap.
+    grouped = {'S_OLN', 'ESC137', 'S_OLS', 'ESC136', 'S_CR', 'S_FORSYTH', 'ESC138', 'S_OLEXIT'}
+    fp = []
+    recs = {v['id']: {'top_uv': v['uv_top'], 'foot_uv': v['uv_bottom'], 'width': v['width']}
+            for v in G.PLAN['vertical'] if v.get('uv_top') and v.get('uv_bottom')} if not z2 else {}
+    recs.update(z2)
+    for vid, r in sorted(recs.items()):
+        if vid in grouped or not isinstance(r, dict) or 'top_uv' not in r or 'foot_uv' not in r: continue
+        if floor0.distance(Point(r['top_uv'])) > 1.5: continue          # not a C-level head
+        try: w = r.get('width') or vb(vid)['width']
+        except StopIteration: w = 1.2                                   # escalator default (plan.json ESC widths)
+        wrec = z2.get('well_' + vid) or z2.get('well_' + vid.replace('S_', '', 1)) or {}   # well_BUSA for S_BUSA ...
+        rect = wrec.get('rect_uv')
+        p = [tuple(q) for q in rect] if rect else orect([(tuple(r['top_uv']), tuple(r['foot_uv']), w)])[0]
+        if Polygon(p).intersection(floor0.buffer(-0.3)).area > 0.5:    # (a 0.15 m top-margin sliver is not a hole)
+            wells[vid] = (p, _unit(r['foot_uv'][0] - r['top_uv'][0], r['foot_uv'][1] - r['top_uv'][1]))
+        else:
+            fp.append(Polygon(p))
+    stats['flights'] = sorted(k for k in wells) + ['(edge) %d' % len(fp)]
     shafts = {e: square(tuple(z2.get(e, {}).get('c', G.node(f'node-{e[1:]}-{"top" if e == "E851" else "lobby"}'))), SHAFT)
               for e in ('E850', 'E849', 'E848', 'E728', 'E851')}
     holes = unary_union([Polygon(p) for p, d in wells.values()] + [Polygon(p) for p in shafts.values()])
@@ -293,17 +366,18 @@ def build(bk, G, M, K):
     stats['walk_C'] = nw
 
     # where edge guards may stand: the plan polygons are ~0.05 m inside Uc +- 7.0 (rounded xz), holes cut the guards
-    keep = floor0.buffer(0.1).difference(holes.buffer(0.3, join_style=2))   # 0.3 m clear of flight tops (outward COL corners)
+    keep = floor0.buffer(0.1).difference(unary_union([holes] + fp).buffer(0.3, join_style=2))   # 0.3 m clear of flight tops (outward COL corners)
 
     # ------------------------------------------------------------ edges
     Uc = G.Uc
-    # SW (U 1.5) and NE (U 68.1) faces of the main deck: glass to 2.4 m (Q3 open) above C
+    # SW (U 1.5) and NE (U 68.1) faces of the main deck (r1: glass to 2.4 m; r2: open bays, user: no glass at C)
     (mu0, mv0), (mu1, _), (_, mv1) = (1.5, 13.0), (68.1, 13.0), (0, 48.0)
     md = G.area('main_deck'); mu0 = min(p[0] for p in md); mu1 = max(p[0] for p in md)
     mv0 = min(p[1] for p in md); mv1 = max(p[1] for p in md)
+    # r2: open bays (blue posts every 3 m = every other r1 mullion, head beam at r1's C + 2.4) + bar guard; COL_ as r1
     for tag, u in (('sw', mu0), ('ne', mu1)):
         for i, l in enumerate(clip_line([(u, mv0), (u, mv1)], keep)):
-            glazing(f'SH_edge_{tag}_{i}', l, C, C + 2.4, mull=1.5)
+            open_bays(f'SH_edge_{tag}_{i}', l, C, C + 2.4)
     # SE edge of the main deck outside the landing
     ld = G.area('busway_landing'); lu0 = min(p[0] for p in ld); lu1 = max(p[0] for p in ld); lv1 = max(p[1] for p in ld)
     for i, l in enumerate(clip_line([(mu0, mv1), (lu0, mv1)], keep) + clip_line([(lu1, mv1), (mu1, mv1)], keep)):
@@ -322,29 +396,39 @@ def build(bk, G, M, K):
     for sgn, tag in ((-1, 'sw'), (1, 'ne')):
         line = [(Uc(lv1) + sgn * BAND, lv1), (Uc(bv1) + sgn * BAND, bv1)]
         for l in clip_line(line, keep.difference(gap728) if sgn < 0 else keep):
-            rail(f'SH_bridge_{tag}_{k}', l, C, h=2.6, kind='mesh'); k += 1
+            rail(f'SH_bridge_{tag}_{k}', l, C, h=2.6, kind='grid'); k += 1
     # E728 stub ends
     for vv in (n728[1] - SHAFT / 2, n728[1] + SHAFT / 2):
         _guard_col(f'SH_e728stub_{int(vv * 10)}', (n728[0] + SHAFT / 2 - 0.1, vv), (Uc(vv) - BAND + 0.3, vv), C, C + 1.1)
     # SE extension sides (lane A glazes them at +-7.35): colliders only, 2 m; SE end outside the stair (Uc +- 6)
+    # r2: + visible bar guards (lane A's side glazing is request #36; drop to the plaza). Lines are clipped by every flight
+    # footprint (`keep`), so sideways Columbus flights (circulation-r2) and the straight r1 one both get their gaps.
+    k = 0
     for sgn in (-1, 1):
-        _guard_col(f'SH_se_side_{sgn + 1}', (Uc(bv1) + sgn * BAND, bv1), (Uc(SE_END) + sgn * BAND, SE_END), C, C + 2.0)
-        _guard_col(f'SH_se_end_{sgn + 1}', (Uc(SE_END) + sgn * 6.0, SE_END), (Uc(SE_END) + sgn * BAND, SE_END), C, C + 2.0)
+        for l in clip_line([(Uc(bv1) + sgn * BAND, bv1), (Uc(SE_END) + sgn * BAND, SE_END)], keep):
+            bars(f'SH_se_side_{k}', l, C)
+            for i, (a, b) in enumerate(zip(l, l[1:])): _guard_col(f'SH_se_side_{k}_{i}', a, b, C, C + 2.0)
+            k += 1
+    for l in clip_line([(Uc(SE_END) - BAND, SE_END), (Uc(SE_END) + BAND, SE_END)], keep):
+        bars(f'SH_se_end_{k}', l, C)
+        for i, (a, b) in enumerate(zip(l, l[1:])): _guard_col(f'SH_se_end_{k}_{i}', a, b, C, C + 2.0)
+        k += 1
     # Forsyth head: glazed sides (photo Forsyth July 2021: glazing + mesh), collider at the fan window (lane A's)
+    # r2: open bays + bar guard (no glass); COL_ as r1 (lane A's upper busway road lies outside)
     for sgn, tag in ((-1, 'sw'), (1, 'ne')):
-        glazing(f'SH_head_{tag}', [(Uc(VA) + sgn * BAND, VA), (Uc(13.0) + sgn * BAND, 13.0)], C, ROOF - 0.1)
+        open_bays(f'SH_head_{tag}', [(Uc(VA) + sgn * BAND, VA), (Uc(13.0) + sgn * BAND, 13.0)], C, ROOF - 0.1)
     _guard_col('SH_head_fan', (Uc(VA) - BAND, VA), (Uc(VA) + BAND, VA), C, C + 2.5)
 
     # NW face V 13 toward the upper busway: glazing with a door pair at the upper-busway anchor (G.DOORS)
     du = G.DOORS['upper_busway']['in'][0]; DW = 2.0
     hu0, hu1 = Uc(13.0) - BAND, Uc(13.0) + BAND
+    # r2: open bays (posts every 3 m, head beam under the ceiling) + bar guard, open door bay at the anchor; COL_ as r1
     for i, seg in enumerate([[(mu0, mv0), (du - DW / 2, mv0)], [(du + DW / 2, mv0), (hu0, mv0)], [(hu1, mv0), (mu1, mv0)]]):
-        glazing(f'SH_nw_{i}', seg, C, ROOF - 0.1)
+        open_bays(f'SH_nw_{i}', seg, C, ROOF - 0.1)
     # door frame + transom above the pair
     _beams('SH_nw_door', M['stainless'], [((du - DW / 2, mv0, C), (du - DW / 2, mv0, C + 2.4)),
                                           ((du + DW / 2, mv0, C), (du + DW / 2, mv0, C + 2.4)),
                                           ((du - DW / 2, mv0, C + 2.4), (du + DW / 2, mv0, C + 2.4))], 0.15, 0.15)
-    K.ribbon('SH_nw_door_transom', M['glass'], [(du - DW / 2, mv0), (du + DW / 2, mv0)], C + 2.45, ROOF - 0.1)
     # kerb strip outside (V 11.5..13, U 20..68) minus the Forsyth head; COL_ at its outer edge
     kerb = Polygon([(20.0, 11.5), (68.0, 11.5), (68.0, mv0), (20.0, mv0)]).difference(head.buffer(0.05))
     slab_geom('SH_kerb', M['concrete'], kerb, C - DECK, C)
@@ -364,7 +448,7 @@ def build(bk, G, M, K):
         others = unary_union([Polygon(q) for w2, (q, _) in wells.items() if w2 != wid] + [Polygon(q) for q in shafts.values()])
         for l in clip_line([p[0], p[1], p[2], p[3]], floor0.buffer(0.1).difference(others)):
             if wid == 'FOR': rail(f'SH_well_{wid}_{k}', l, C, h=1.1, kind='parapet')
-            else: rail(f'SH_well_{wid}_{k}', l, C)
+            else: rail(f'SH_well_{wid}_{k}', l, C, kind='bars')
             k += 1
     for e, sq in shafts.items():
         others = unary_union([Polygon(q) for q, _ in wells.values()] + [Polygon(q) for e2, q in shafts.items() if e2 != e])
@@ -382,7 +466,7 @@ def build(bk, G, M, K):
     cstations = [V for V in ribs if abs(((V - VA) / COL_STEP) - round((V - VA) / COL_STEP)) < 1e-6]
     ncol = 0
     colk = floor.buffer(0.01)
-    wellg = unary_union([Polygon(p) for p, d in wells.values()])
+    wellg = unary_union([Polygon(p) for p, d in wells.values()] + fp)
     for Vr in cstations:
         if Vr > bv1: continue                                   # SE extension: lane A's posts (notes)
         for sgn in (-1, 1):
@@ -409,7 +493,7 @@ def build(bk, G, M, K):
             segs.append(((a[0], a[1], yb), (b[0], b[1], yb)))
             if i % 2 == 0: segs.append(((a[0], a[1], yb), (b[0], b[1], yt)))
             else: segs.append(((a[0], a[1], yt), (b[0], b[1], yb)))
-    _beams('SH_vault_truss', M['steel_green'], segs, 0.18, 0.18)
+    _strips('SH_vault_truss', M['steel_green'], segs, 0.18, (1.0, 0.5533, 0.0))
 
     # fascia beams along the vault column lines over the main deck + landing (main level 2012, March 2025 2)
     for sgn, tag in ((-1, 's'), (1, 'n')):
@@ -418,21 +502,32 @@ def build(bk, G, M, K):
             for j, (p, q) in enumerate(zip(l, l[1:])):
                 _seg_c(f'SH_fascia_{tag}_{i}_{j}', M['fascia'], p, q, 0.6, C + 2.9, C + 3.4)
 
-    # ------------------------------------------------------------ vault ceiling: dark panels + white arched truss ribs
-    _vault_panels(G, M, SPR)
-    segs = []
-    NS = 16; Ro, Ri = G.VH - 0.2, G.VH - 0.8; ro, ri = VRISE - 0.2, VRISE - 0.8
+    # ------------------------------------------------------------ vault ceiling: light corrugated skin + white arched truss ribs
+    # r2: the skin stops at the bridge end V 89.8: the SE extension shows lane A's glazed vault (user photo upper-02)
+    _vault_panels(G, M, SPR, bv1)
+    _vault_r2(G, M, SPR, ribs, bv1)
+    # r2: lighter ribs (user photos upper-01/03: a white arch member with a thin inner chord and web, not a deep truss)
+    segs, thin = [], []
+    NS = 16; Ro, Ri = G.VH - 0.2, G.VH - 0.6; ro, ri = VRISE - 0.2, VRISE - 0.6
     for Vr in ribs:
         po = [(Uc(Vr) + Ro * math.cos(math.pi * k / NS), Vr, SPR + ro * math.sin(math.pi * k / NS)) for k in range(NS + 1)]
         pi_ = [(Uc(Vr) + Ri * math.cos(math.pi * k / NS), Vr, SPR + ri * math.sin(math.pi * k / NS)) for k in range(NS + 1)]
         for k in range(NS):
-            segs.append((po[k], po[k + 1])); segs.append((pi_[k], pi_[k + 1]))
-            segs.append((po[k], pi_[k + 1]) if k % 2 == 0 else (pi_[k], po[k + 1]))
+            segs.append((po[k], po[k + 1])); thin.append((pi_[k], pi_[k + 1]))
+            thin.append((po[k], pi_[k + 1]) if k % 2 == 0 else (pi_[k], po[k + 1]))
     _beams('SH_vault_ribs', M['steel_white'], segs, 0.2, 0.22)
+    _strips('SH_vault_ribs_web', M['steel_white'], thin, 0.08, (0.0, 1.0, 0.0))
 
-    # ------------------------------------------------------------ main-deck truss ceiling (outside the vault band)
-    ceil = main.difference(band(VA - 1, SE_END + 1, G.VH))
+    # ------------------------------------------------------------ clerestory skylight bands along both vault sides (r2)
+    rv0 = mv0                                                     # lane A's main roof RV0 = 13 = main-deck NW face
+    _clerestory(G, M, SPR, CEIL, rv0, bv1, ribs)
+
+    # ------------------------------------------------------------ main-deck truss ceiling (outside vault + clerestory band)
+    ceil = main.difference(band(VA - 1, SE_END + 1, G.VH + CLR_W))
     _ceiling(G, M, ceil, CEIL, mu0, mu1, mv0, mv1)
+
+    # ------------------------------------------------------------ SE end: mural band over the open portal (r2, upper-02)
+    _mural(G, M, SPR)
 
     # ------------------------------------------------------------ Forsyth lobby (F)
     _lobby(G, M, K, F, wells['FOR'][0], shafts['E851'])
@@ -447,13 +542,14 @@ def _z2(G):
         return {}
 
 
-def _vault_panels(G, M, SPR):
-    """dark perforated panels 0.1 m inside lane A's vault (sections at constant V like lane A), double-sided"""
+def _vault_panels(G, M, SPR, vend):
+    """light corrugated metal skin 0.1 m inside lane A's vault (sections at constant V like lane A), double-sided,
+    VA .. vend (r2: the bridge end V 89.8; the SE extension is lane A's glazed vault, user photo upper-02)"""
     import bpy, bmesh
     NS = 16; R = G.VH - 0.1; rise = VRISE - 0.1
     Vs = []; V = VA + 0.1
-    while V < VB - 0.1: Vs.append(V); V += 3.0
-    Vs.append(VB - 0.1)
+    while V < vend - 0.1: Vs.append(V); V += 3.0
+    Vs.append(vend)
     me = bpy.data.meshes.new('SH_vault_panels'); o = bpy.data.objects.new('SH_vault_panels', me)
     bpy.context.collection.objects.link(o)
     bm = bmesh.new(); rows = []
@@ -475,28 +571,180 @@ def _vault_panels(G, M, SPR):
     me.materials.append(M['vault_panel'])
 
 
+def _globes(name, mat, centres, r):
+    """low-poly spheres (icosphere, 1 subdivision = 80 tris) at plan/height centres (u, v, y)"""
+    import bpy, bmesh
+    from mathutils import Matrix
+    G = _G
+    me = bpy.data.meshes.new(name); o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o)
+    bm = bmesh.new()
+    for (u, v, y) in centres:
+        x, z = G.W(u, v)
+        bmesh.ops.create_icosphere(bm, subdivisions=1, radius=r, matrix=Matrix.Translation((x, -z, y)))
+    bm.to_mesh(me); bm.free()
+    me.materials.append(mat)
+    return o
+
+
+def _vault_r2(G, M, SPR, ribs, vend):
+    """r2 vault details (user photos upper-01 / upper-03): fine longitudinal corrugation lines on the light skin, thin white
+    diagonal truss bracing between the ribs, twin-globe pendant lamps on the ridge."""
+    Uc = G.Uc
+    R = G.VH - 0.13; rise = VRISE - 0.13
+    # corrugation: straight lines along the (skewed) barrel at fixed arc parameter (u = Uc(V) + R cos t is linear in V)
+    segs = []
+    NL = 40
+    for i in range(1, NL):
+        t = math.pi * i / NL
+        a = (Uc(VA + 0.1) + R * math.cos(t), VA + 0.1, SPR + rise * math.sin(t))
+        b = (Uc(vend) + R * math.cos(t), vend, SPR + rise * math.sin(t))
+        segs.append((a, b, (math.cos(t), 0.0, math.sin(t))))
+    _strips('SH_vault_corr', M['fascia'], segs, 0.05)
+    # diagonal bracing in each skin bay (between consecutive ribs up to vend): zigzag of thin white tubes on the rib's
+    # outer chord radius at every other arc station (upper-01: V / X tubes from rib to rib)
+    NS = 16; Ro = G.VH - 0.25; ro = VRISE - 0.25
+    P = lambda V, k: (Uc(V) + Ro * math.cos(math.pi * k / NS), V, SPR + ro * math.sin(math.pi * k / NS))
+    segs = []
+    rb = [VA + 0.1] + [V for V in ribs if V < vend] + [vend]
+    for j, (v0, v1) in enumerate(zip(rb, rb[1:])):
+        if v1 - v0 < 1.0: continue
+        for k in range(2, NS - 1, 2):
+            t = math.pi * (k + 0.5) / NS; nr = (math.cos(t), 0.0, math.sin(t))
+            if (k // 2 + j) % 2: segs.append((P(v0, k), P(v1, k + 1), nr))
+            else: segs.append((P(v0, k + 1), P(v1, k), nr))
+    _strips('SH_vault_brace', M['steel_white'], segs, 0.08)
+    # twin-globe pendants under the crest (stem + cross arm stainless, two `light` globes across the axis)
+    crest = SPR + VRISE - 0.1
+    stems, globes = [], []
+    V = VA + LAMP_STEP / 2
+    while V < VB - 1.0:                    # the pendants continue under the glazed SE extension (upper-02)
+        u = Uc(V); yb = crest - 1.6
+        stems.append(((u, V, crest), (u, V, yb)))
+        stems.append(((u - 0.42, V, yb), (u + 0.42, V, yb)))
+        globes += [(u - 0.42, V, yb - 0.35), (u + 0.42, V, yb - 0.35)]
+        V += LAMP_STEP
+    _beams('SH_lamp_stems', M['stainless'], stems, 0.06, 0.06)
+    _globes('SH_lamp_globes', M['light'], globes, 0.35)
+
+
+def _clerestory(G, M, SPR, CEIL, v0, v1, ribs):
+    """sloped clerestory skylights along both vault sides (Commons International Village photo; user photos upper-01/03/05),
+    fitted under lane A's roof (#33: the real band rises ~1.6 m from the flat roof to the vault springing; lane A's roof slab
+    fills 7.8..9.0 outside the vault band, so the sloped glass would be hidden there):
+      - a slightly raked light band in the 1.3 m gap between our ceiling (CEIL) and the springing at the band edge,
+      - a flat light band CLR_W wide outside the band edge just under lane A's soffit,
+      - blue steel trusses across it at every rib station, strutted to the column tops; blue mullions;
+      - an edge girder with fluorescent strips where the band meets the flat truss ceiling (upper-05 junction).
+    Skylight surfaces use `light` (emissive), never `glass` (r2 brief)."""
+    K = _K
+    Uc = G.Uc; VH = G.VH
+    ysk = CEIL + 0.045                       # flat skylight plane (our flat ceiling plane is CEIL+0.02..+0.06)
+    rows = [VH - 0.05 + CLR_W * f for f in (0.0, 0.25, 0.5, 0.75)]
+    trus, mull, edge, strips = [], [], [], []
+    for sgn, tag in ((-1, 's'), (1, 'n')):
+        # raked band: bottom on the band edge just under lane A's soffit, top 0.1 m inside at the springing
+        lo = [(Uc(v0) + sgn * VH, v0), (Uc(v1) + sgn * VH, v1)]
+        hi = [(Uc(v0) + sgn * (VH - 0.1), v0), (Uc(v1) + sgn * (VH - 0.1), v1)]
+        _raked(f'SH_clr_rake_{tag}', M['light'], lo, CEIL + 0.05, hi, SPR - 0.02)
+        # flat band
+        poly = [(Uc(v0) + sgn * VH, v0), (Uc(v1) + sgn * VH, v1), (Uc(v1) + sgn * (VH + CLR_W), v1), (Uc(v0) + sgn * (VH + CLR_W), v0)]
+        K.slab(f'SH_clr_sky_{tag}', M['light'], poly, [], ysk - 0.01, ysk + 0.005)
+        # mullions along the band (pane rows; Commons photo shows ~6 pane rows across) + rake mullions every 1.5 m
+        for off in rows[1:]:
+            mull.append(((Uc(v0) + sgn * off, v0, ysk - 0.03), (Uc(v1) + sgn * off, v1, ysk - 0.03), (0.0, 0.0, 1.0)))
+        n = int((v1 - v0) / 1.5)
+        for i in range(n + 1):
+            V = v0 + (v1 - v0) * i / n
+            mull.append(((Uc(V) + sgn * VH, V, CEIL + 0.05), (Uc(V) + sgn * (VH - 0.1), V, SPR - 0.02), (1.0, 0.5533, 0.0)))
+        # trusses across the band at every rib station (constant V, like the ribs and lane A's sections)
+        for V in ribs:
+            if not (v0 + 0.3 < V < v1 - 0.3): continue
+            u = lambda off: Uc(V) + sgn * off
+            yt, yb = CEIL - 0.02, CEIL - 0.47
+            trus.append(((u(COL_OFF), V, SPR - 0.1), (u(VH), V, yt)))          # strut from the column-line springing
+            trus.append(((u(COL_OFF), V, SPR - 0.1), (u(VH), V, yb)))
+            trus.append(((u(VH), V, yt), (u(VH + CLR_W), V, yt)))
+            trus.append(((u(VH), V, yb), (u(VH + CLR_W), V, yb + 0.25)))
+            m = 4
+            for j in range(m):
+                o0 = VH + CLR_W * j / m; o1 = VH + CLR_W * (j + 1) / m
+                b0 = yb + 0.25 * j / m; b1 = yb + 0.25 * (j + 1) / m
+                trus.append(((u(o0), V, b0), (u(o1), V, yt)) if j % 2 == 0 else ((u(o0), V, yt), (u(o1), V, b1)))
+        # edge girder on the band's outer edge + fluorescent strips under it (upper-05: yellow strips along the junction)
+        eo = VH + CLR_W
+        edge.append(((Uc(v0) + sgn * eo, v0, CEIL - 0.22), (Uc(v1) + sgn * eo, v1, CEIL - 0.22)))
+        L = (v1 - v0) * math.hypot(0.5533, 1.0); n = int(L / 3.0)
+        for i in range(n):
+            a = v0 + (v1 - v0) * (i + 0.1) / n; b = v0 + (v1 - v0) * (i + 0.9) / n
+            strips.append(((Uc(a) + sgn * eo, a, CEIL - 0.49), (Uc(b) + sgn * eo, b, CEIL - 0.49)))
+    _strips('SH_clr_truss', M['steel_green'], trus, 0.14, (0.0, 1.0, 0.0))
+    _strips('SH_clr_mull', M['steel_green'], mull, 0.08)
+    _beams('SH_clr_edge', M['steel_green'], edge, 0.3, 0.44)
+    _beams('SH_clr_strips', M['light'], strips, 0.16, 0.06)
+
+
+def _raked(name, mat, lo, ylo, hi, yhi):
+    """quad strip between polyline lo at ylo and polyline hi at yhi (plan points)"""
+    import bpy, bmesh
+    G = _G
+    me = bpy.data.meshes.new(name); o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o)
+    bm = bmesh.new()
+    A = [bm.verts.new((G.W(u, v)[0], -G.W(u, v)[1], ylo)) for u, v in lo]
+    B = [bm.verts.new((G.W(u, v)[0], -G.W(u, v)[1], yhi)) for u, v in hi]
+    for i in range(len(lo) - 1):
+        bm.faces.new((A[i], A[i + 1], B[i + 1], B[i]))      # palette materials are double-sided in the GLB
+    bm.to_mesh(me); bm.free()
+    me.materials.append(mat)
+    return o
+
+
+def _mural(G, M, SPR):
+    """SE end (V 110.7, lane A's end wall / fan lunette): a coloured relief band over the open portal (user photo upper-02:
+    green / teal / red / yellow / white relief across the full portal width under the fan). Band height MURAL_H under the
+    springing; the opening below stays open (lane A's SE-end glazing is request #36; no fake wall)."""
+    Uc = G.Uc; VH = G.VH
+    V = VB - 0.12; u0, u1 = Uc(V) - VH + 0.55, Uc(V) + VH - 0.55       # inside lane A's 1.0 m end piers
+    y0, y1 = SPR - MURAL_H, SPR - 0.02
+    _seg_c('SH_mural_back', M['concrete'], (u0, V), (u1, V), 0.12, y0, y1)
+    _seg_c('SH_mural_lip', M['steel_green'], (u0, V - 0.1), (u1, V - 0.1), 0.08, y0 - 0.12, y0)
+    # relief: a run of overlapping coloured blocks (fixed rhythm, not sampled positions: it is a texture stand-in)
+    cols = ['cs_green', 'steel_green', 'sign_white', 'mbta_orange', 'cs_green', 'tactile', 'steel_green', 'dd_pink',
+            'cs_green', 'sign_white', 'tactile', 'cs_green', 'mbta_orange', 'steel_green', 'cs_green', 'sign_white']
+    n = 22; L = u1 - u0
+    for i in range(n):
+        f = (i + 0.5) / n; w = L / n * (1.3 + 0.4 * math.sin(i * 1.7))
+        c = u0 + L * f; hb = MURAL_H * (0.45 + 0.35 * abs(math.sin(i * 2.3)))
+        yb = y0 + 0.1 + (MURAL_H - 0.2 - hb) * (0.5 + 0.5 * math.sin(i * 0.9))
+        d = 0.1 + 0.08 * (i % 3)
+        _seg_c(f'SH_mural_{i}', M[cols[i % len(cols)]], (max(u0, c - w / 2), V - 0.06 - d / 2),
+               (min(u1, c + w / 2), V - 0.06 - d / 2), d, yb, yb + hb)
+
+
 def _ceiling(G, M, region, y, u0, u1, v0, v1):
-    """dark ceiling plane with skylights at lane A's two roof pyramids, Warren girders along V, purlins along U"""
+    """flat ceiling plane with skylights at lane A's two roof pyramids, Warren girders along V with fluorescent strips under
+    them (r2: user photos upper-04 / upper-05), purlins along U. r2 drops r1's illustrative 3 m skylight bands across the
+    deck: upper-04/05 show an unlit flat truss ceiling there; the real skylights are the clerestory bands (_clerestory)."""
     K = _K
     sky = [Polygon(square(c, 7.0)) for c in ((17.3, 20.2), (17.1, 40.7))]   # lane A skylight pyramids (BPDA 13.5 m tops)
-    # skylight bands between the girders (main level 2012 / March 2025 2 photos: glazed roof strips between trusses)
-    U = u0 + 6.0
-    while U < u1 - 1.0:
-        sky.append(Polygon([(U - 1.5, v0), (U + 1.5, v0), (U + 1.5, v1), (U - 1.5, v1)])); U += 6.0
     skyg = unary_union(sky).intersection(region)
     slab_geom('SH_ceil', M['vault_panel'], region.difference(skyg), y + 0.02, y + 0.06)
     slab_geom('SH_ceil_sky', M['light'], skyg, y + 0.03, y + 0.05)
-    segs = []
-    yb, yt = y - 0.75, y - 0.05
+    segs, strips, web = [], [], []
+    yb, yt = y - 0.5, y - 0.05            # r2: 0.45 m deep (r1 0.7): the deck is only 3.1 m under lane A's soffit (#33)
     U = u0 + 3.0
     while U < u1 - 1.0:                  # girders every 6 m (illustrative spacing, notes)
         for l in clip_line([(U, v0 + 0.2), (U, v1 - 0.2)], region, 1.0):
             a, b = l[0], l[-1]; L = math.hypot(b[0] - a[0], b[1] - a[1]); n = max(2, int(L / 1.5))
+            ns = int(L / 3.0)               # fluorescent fixtures 2.4 m long every 3 m under the bottom chord
+            for i in range(ns):
+                p = (a[0] + (b[0] - a[0]) * (i + 0.1) / ns, a[1] + (b[1] - a[1]) * (i + 0.1) / ns)
+                q = (a[0] + (b[0] - a[0]) * (i + 0.9) / ns, a[1] + (b[1] - a[1]) * (i + 0.9) / ns)
+                strips.append(((p[0], p[1], yb - 0.08), (q[0], q[1], yb - 0.08)))
             pts = [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(n + 1)]
             segs.append(((a[0], a[1], yt), (b[0], b[1], yt))); segs.append(((a[0], a[1], yb), (b[0], b[1], yb)))
             for i in range(n):
                 p, q = pts[i], pts[i + 1]
-                segs.append(((p[0], p[1], yb), (q[0], q[1], yt)) if i % 2 == 0 else ((p[0], p[1], yt), (q[0], q[1], yb)))
+                web.append(((p[0], p[1], yb), (q[0], q[1], yt)) if i % 2 == 0 else ((p[0], p[1], yt), (q[0], q[1], yb)))
         U += 6.0
     V = v0 + 2.5
     while V < v1 - 0.5:                  # purlins every 2.5 m
@@ -504,6 +752,8 @@ def _ceiling(G, M, region, y, u0, u1, v0, v1):
             segs.append(((l[0][0], l[0][1], yt - 0.02), (l[-1][0], l[-1][1], yt - 0.02)))
         V += 2.5
     _beams('SH_ceil_truss', M['steel_green'], segs, 0.16, 0.2)
+    _strips('SH_ceil_web', M['steel_green'], web, 0.14, (1.0, 0.0, 0.0))
+    if strips: _beams('SH_ceil_strips', M['light'], strips, 0.16, 0.06)
 
 
 def _lobby(G, M, K, F, wfor, e851):

@@ -13,12 +13,17 @@ Sources per element (details, photo readings and open questions in circulation-n
                  July 2021), E728 tiled / concrete (Elevator 728 June 2025); doors from the OSM footways at each level
   wells          liners from the deck soffit (C - deck) down to the OL / CR hall ceiling (P + 4.0, Z3) on Z3's ceiling
                  HOLES rectangles (zone_below.py, lead update 2026-12-21), clipped at the deck SW edge U 1.5 (open there)
+r2 (r2-upper-brief.md, user 2026-12-21): S_BUSA / ESC135 / S_BUSB run perpendicular to the vault axis from the band's deck
+edges (place(): nearest V to the GTFS top node that lands on the lane A platform, clears lane A's columns and Z3's girders);
+S_COLUMBUS stays on the photo (Q-r2-C, VC_COLUMBUS=side option); OL / CR / Forsyth unchanged.
 Forsyth order (lead update 2026-12-21, July 2021 photo, OSM ways 677137795 / 301735117): ESC138 SW (GTFS line), E851
 middle (GTFS node), S_FORSYTH NE of E851. FORSYTH_STAIR 'photo' (default) | 'gtfs' (legacy GTFS stair line, rejected).
 """
 import json, math, pathlib
 
 FORSYTH_STAIR = __import__('os').environ.get('VC_FORSYTH', 'photo')   # env override for scratch compares only
+COLUMBUS = __import__('os').environ.get('VC_COLUMBUS', 'photo')        # r2: 'photo' (default) | 'side' (Q-r2-C option)
+COLUMBUS_SIDE_V = 104.0   # 'side' option only: head V on the SE extension's SW edge. NO SOURCE (placeholder, Q-r2-C)
 
 GOING = 0.28          # brief: going 0.28-0.30
 MAXR = 18             # brief: intermediate landing every <= 18 risers
@@ -351,6 +356,128 @@ def liner(wid, fr, s0, s1, l0, l1, y0, y1, ends=(True, True)):
     mats.flush()
 
 
+# =================================================================== r2 sideways flights (vault frame, platforms)
+def vault_frame(G):
+    """vault axis unit vector toward the SE (from G.Uc), its NE / SW perpendiculars, and the deck edge offset in U
+    (plan.json bridge_over_busway vertices: U - Uc(V) = +-6.95; lane A glass line +-7.35 stays outside it)"""
+    ax = unit(G.Uc(1.0) - G.Uc(0.0), 1.0)
+    ne = (ax[1], -ax[0]); sw = (-ne[0], -ne[1])
+    offs = [u - G.Uc(v) for u, v in G.area('bridge_over_busway')]
+    return ax, ne, sw, round((max(offs) - min(offs)) / 2, 3)
+
+def edge_pt(G, v, off):
+    return (G.Uc(v) + off, v)
+
+def platform(G, key):
+    """lane A bus platform polygons (plan.json 'platforms', the walk test's ENV floors at G.Y('B')) in (U, V)"""
+    return [[G.UV(*q) for q in p['poly']] for p in G.PLAN['platforms'] if key in (p['name'] or '')]
+
+def _margin(pt, polys):
+    """distance inside the nearest containing polygon (negative = outside all)"""
+    best = None
+    for poly in polys:
+        n = len(poly)
+        d = min(_segd(pt, poly[i], poly[(i + 1) % n]) for i in range(n))
+        if _G.pip(pt[0], pt[1], poly): best = d if best is None else max(best, d)
+    if best is not None: return best
+    return -min(min(_segd(pt, poly[i], poly[(i + 1) % len(poly)]) for i in range(len(poly))) for poly in polys)
+
+def _segd(p, a, b):
+    ex, ey = b[0] - a[0], b[1] - a[1]; L2 = ex * ex + ey * ey or 1e-9
+    t = max(0.0, min(1.0, ((p[0] - a[0]) * ex + (p[1] - a[1]) * ey) / L2))
+    return math.hypot(p[0] - a[0] - ex * t, p[1] - a[1] - ey * t)
+
+def foot_margin(fr, s_a, length, hw, polys):
+    """smallest inside-margin of the foot rectangle s_a .. s_a + length, lateral +-hw, on the platform polygons"""
+    pts = [fr.p(s_a + length * i / 4, hw * j / 2) for i in range(5) for j in (-2, -1, 0, 1, 2)]
+    return round(min(_margin(q, polys) for q in pts), 2)
+
+LANE_A_COL_R = 0.45    # lane A's bus-level concrete columns: collider circle r 0.45 (cylinder r 0.42), 0 .. busway roof
+
+def lane_a_columns(G):
+    """lane A's round concrete columns on the bus platforms (READ ONLY source: src/world/b/columbus/ruggles-station.js
+    'const cols = [[U, V], ...]'); they are solid in the game, so no flight may cross them"""
+    import re
+    try:
+        js = (G.ROOT / 'src/world/b/columbus/ruggles-station.js').read_text()
+        return [tuple(c) for c in json.loads(re.search(r'const cols = (\[\[.*?\]\]);', js).group(1))]
+    except Exception as e:
+        print('[zone circulation] WARNING lane A columns not read:', e); return []
+
+def col_clear(fr, s_lo, s_hi, hw, cols):
+    """smallest lateral clearance (m) between the flight band (s_lo..s_hi, +-hw) and a lane A column surface
+    (negative = the column stands in the flight); columns outside the run (plus their radius) are ignored"""
+    best = 99.0
+    for c in cols:
+        sq, lq = fr.sl(c)
+        if s_lo - LANE_A_COL_R <= sq <= s_hi + LANE_A_COL_R:
+            best = min(best, abs(lq) - hw - LANE_A_COL_R)
+    return round(best, 2)
+
+def solve_head_v(mk, v0, ok):
+    """head V nearest to v0 (the GTFS top node's V), searched both ways in 0.05 m steps, for which ok(frame) holds"""
+    for i in range(800):
+        for v in ((v0,) if i == 0 else (v0 + 0.05 * i, v0 - 0.05 * i)):
+            if ok(mk(v)): return round(v, 2)
+    raise RuntimeError('no head V satisfies the platform / lane A column / headroom constraints')
+
+def stair_pitch(y_top, y_bot):
+    """pitch (feet) line of stair() for a C..B flight without building it: same riser count, flights and landings"""
+    n = max(1, round((y_top - y_bot) / _G.RISER)); r = (y_top - y_bot) / n; segs = []; s = 0.0; y = y_top
+    fl = split(n)
+    for i, m in enumerate(fl):
+        segs.append((s, s + (m - 1) * GOING, y, y - m * r)); s += (m - 1) * GOING; y -= m * r
+        if i < len(fl) - 1: s += LAND
+    def f(sq):
+        for sa, sb, ya, yb in segs:
+            if sq <= sb + GOING: return max(yb, ya - max(0.0, sq - sa) * r / GOING) if sq >= sa else ya
+        return y_bot
+    return f, s + GOING
+
+def deck_girders(G):
+    """Z3's downstand girders under the busway landing's free edges (zone_below.py 'g_land_*': GIRDER_D below the deck
+    soffit, GIRDER_W wide, inside the edge); read-only. Returns [(band polygon (U, V), bottom y)]"""
+    try:
+        import zone_below as Z3; gd, gw = Z3.GIRDER_D, Z3.GIRDER_W
+    except Exception:
+        gd, gw = 0.6, 0.8
+    yb = G.Y('C') - G.Y('deck') - gd
+    land = G.area('busway_landing'); br = G.area('bridge_over_busway')
+    lu0, lu1 = min(p[0] for p in land), max(p[0] for p in land); lv0, lv1 = min(p[1] for p in land), max(p[1] for p in land)
+    offs = [u - G.Uc(v) for u, v in br]; bsw, bne = G.Uc(lv1) + min(offs), G.Uc(lv1) + max(offs)
+    bands = [[(lu0, lv1 - gw), (bsw, lv1 - gw), (bsw, lv1), (lu0, lv1)], [(bne, lv1 - gw), (lu1, lv1 - gw), (lu1, lv1), (bne, lv1)],
+             [(lu0, lv0), (lu0 + gw, lv0), (lu0 + gw, lv1), (lu0, lv1)], [(lu1 - gw, lv0), (lu1, lv0), (lu1, lv1), (lu1 - gw, lv1)]]
+    return [(q, yb) for q in bands]
+
+def head_clear(fr, pitch, s_end, hw, girders):
+    """smallest headroom (m) under Z3's landing girders along the flight (99 if it passes under none)"""
+    best = 99.0
+    for i in range(int(s_end / 0.1) + 1):
+        sq = i * 0.1
+        for l in (-hw, 0.0, hw):
+            q = fr.p(sq, l)
+            for poly, yb in girders:
+                if _G.pip(q[0], q[1], poly): best = min(best, yb - pitch(sq))
+    return round(best, 2)
+
+def well_rect(fr, s0, s1, hl):
+    """deck hole / guard rect for Z1 (shell): [head -n, foot -n, foot +n, head +n]; the head edge p3 -> p0 stays open"""
+    q = [fr.p(s0, -hl), fr.p(s1, -hl), fr.p(s1, hl), fr.p(s0, hl)]
+    return {'rect_uv': [[round(c, 3) for c in p] for p in q], 'dir': [round(c, 4) for c in fr.d], 'open_edge': 'p3-p0 (head)'}
+
+def head_wings(sid, fr, l_in, l_out, y):
+    """short guards along the deck edge either side of a head (closes the gap to Z1's edge rail, cut 0.3 m past the
+    well rect): COL_ 0.12 m thick on the outside of the edge + a visible stainless rail and end post"""
+    mats = Mats(f'VC_{sid}_wing')
+    for sg in (-1, 1):
+        a, b = fr.p(0.0, sg * l_in), fr.p(0.0, sg * l_out)
+        _G.useg(f'COL_VC_{sid}_wing_{sg + 1}', None, a, b, 0.12, y - 0.1, y + RAIL_H, side=-sg)
+        mats['stainless'].beam((*fr.p(0.04, sg * l_in), y + 1.0), (*fr.p(0.04, sg * l_out), y + 1.0), 0.05, 0.05)
+        mats['stainless'].beam((*fr.p(0.04, sg * l_out), y + 0.5), (*fr.p(0.041, sg * l_out), y + 0.5), 0.05, 1.0)
+        mats['stainless'].beam((*fr.p(0.04, sg * l_in), y + 0.5), (*fr.p(0.041, sg * l_in), y + 0.5), 0.05, 1.0)
+    mats.flush()
+
+
 # =================================================================== build
 def build(bk, G, M, K):
     global _G, _M, _K
@@ -448,22 +575,60 @@ def build(bk, G, M, K):
     s_st = next(sq / 20 for sq in range(0, 2000) if st['pitch'](sq / 20) <= y_ceil - HEAD)
     geo['well_CR'] = well('CR', [frS.p(s_st, 0)[0]])
 
-    # ---------------------------------------------------------------- busway (C -> B 0.25)
-    # S_BUSA: straight, 2 flights, descending +U along platform A's NW edge (lane A polygon edge V 50.9 at U 44..52);
-    # centre moved +0.5 m (max allowed) toward platform A; the strip still outside the platform gets a WALK_ pad at B
-    d = pair_dir(('node-rugg-bus2stairs-lobby', 'node-rugg-bus2stairs-busway'))
-    t = node('node-rugg-bus2stairs-lobby'); frS = Fr((t[0], t[1] + 0.5), d)
-    geo['S_BUSA'] = stair('S_BUSA', frS, 0.0, C, B, W('S_BUSA', 2.5), sides=('wall', 'rail'), tread='concrete', side_mat='concrete',
-                          foot_pad=1.2)
-    pad = Mats('VC_S_BUSA_pad'); se_ = geo['S_BUSA']['s_end']; hwa = W('S_BUSA', 2.5) / 2
-    pad['concrete'].box(frS, se_, se_ + GOING + 1.2, -hwa, hwa, GR, B)
-    pad.flush()
-    # ESC135: centre +0.5 m toward platform A (the step band then lands on it)
-    d = pair_dir(('node-135-lobby', 'node-135-busway'))
-    t = node('node-135-lobby'); geo['ESC135'] = escalator('ESC135', Fr((t[0], t[1] + 0.5), d), 0.0, C, B)
-    d = pair_dir(('node-rugg-bus1stairs-lobby', 'node-rugg-bus1stairs-busway'))
-    geo['S_BUSB'] = stair('S_BUSB', Fr(node('node-rugg-bus1stairs-lobby'), d), 0.0, C, B, W('S_BUSB', 2.5), sides=('rail', 'rail'),
-                          tread='concrete')
+    # ---------------------------------------------------------------- busway (C -> B 0.25), r2: SIDEWAYS
+    # User 2026-12-21 (r2-upper-brief.md 0.3 / 3 Z2): no flight on the upper level runs parallel to the vault walkway except
+    # the OL pairs; the bus flights leave sideways, perpendicular to the vault axis (G.Uc), opening to both sides.
+    # Bearing = vault axis +- 90 deg (lead table 2); positions: GTFS top nodes, plan.json deck polygons (bridge edge) and
+    # lane A's bus platform polygons (plan.json 'platforms', the walk-test ENV floors). See circulation-notes.md r2.
+    ax, ne, sw, edge_off = vault_frame(G)
+    platA, platB = platform(G, 'Platform A'), platform(G, 'Platform B')
+    cols = lane_a_columns(G)
+    girders = deck_girders(G)
+    NEED_FOOT, NEED_COL = 0.35, 0.1     # foot rectangle inside the platform by the player radius; 0.1 m past a column
+
+    def place(sid, v0, off, d, run, foot_len, hw, plat, pitch):
+        """head on the deck edge U = Uc(V) + off, descending along d; V nearest to the GTFS top node's V (v0) such that
+        the foot rectangle is on the lane A platform, the run clears lane A's columns and has HEAD under Z3's girders"""
+        ok = lambda fr: (foot_margin(fr, run, foot_len, hw, plat) >= NEED_FOOT and
+                         col_clear(fr, 0.0, run + foot_len, hw, cols) >= NEED_COL and
+                         head_clear(fr, pitch, run, hw, girders) >= HEAD)
+        fr = Fr(edge_pt(G, solve_head_v(lambda v: Fr(edge_pt(G, v, off), d), v0, ok), off), d)
+        return fr, {'foot_margin_m': foot_margin(fr, run, foot_len, hw, plat),
+                    'laneA_col_clear_m': col_clear(fr, 0.0, run + foot_len, hw, cols),
+                    'girder_headroom_m': head_clear(fr, pitch, run, hw, girders)}
+
+    pst, run_st = stair_pitch(C, B)
+    # S_BUSA: NE side, head on the NE deck edge of the vault band (inside the busway landing, plan.json U 12..50, V 48..56).
+    # Nearest to GTFS node-rugg-bus2stairs-lobby V 50.8 is V ~50: lane A's column (46, 54) stands in the run for heads
+    # V 50.1..53 and the 1.5 m foot landing leaves platform A for heads past V ~51.2.
+    hwS = W('S_BUSA', 2.5) / 2
+    frA, chkA = place('S_BUSA', node('node-rugg-bus2stairs-lobby')[1], edge_off, ne, run_st, 1.5, hwS, platA, pst)
+    geo['S_BUSA'] = stair('S_BUSA', frA, 0.0, C, B, 2 * hwS, sides=('rail', 'rail'), tread='concrete')
+    geo['S_BUSA'].update(chkA)
+    geo['well_BUSA'] = well_rect(frA, 0.0, run_st + 0.15, hwS + 0.15)
+    # ESC135: SW side, head on the SW deck edge. Nearest to GTFS node-135-lobby V 51.3: the foot walk-off (comb + 0.6 m,
+    # 1.6 m wide) is on platform A only for heads V >= 56.95, lane A's column (17, 54) stands in the run up to V ~59, and
+    # the run passes under Z3's girder on the landing SE edge (V 56) with HEAD only from V ~60.
+    esc_run = ESC_FLAT + (C - B) / math.tan(ESC_ANG) + ESC_FLAT
+    t30 = math.tan(ESC_ANG)
+    pes = lambda sq: C if sq <= ESC_FLAT else max(B, C - (sq - ESC_FLAT) * t30)
+    frE, chkE = place('ESC135', node('node-135-lobby')[1], -edge_off, sw, esc_run, 0.6, ESC_W / 2, platA, pes)
+    geo['ESC135'] = escalator('ESC135', frE, 0.0, C, B)
+    geo['ESC135'].update(chkE)
+    geo['well_ESC135'] = well_rect(frE, 0.0, esc_run + 0.3, ESC_W / 2 + 0.15)
+    head_wings('ESC135', frE, ESC_STEP / 2 + 0.15, ESC_W / 2 + 0.6, C)
+    # S_BUSB: NE side of the bridge, head on the NE deck edge. Nearest to GTFS node-rugg-bus1stairs-lobby V 71.7: the
+    # foot landing is on platform B only for heads V <= 70.55, and lane A's column (36, 72.4) stands in the run for
+    # heads V ~68.2..71.3
+    hwB = W('S_BUSB', 2.5) / 2
+    frB, chkB = place('S_BUSB', node('node-rugg-bus1stairs-lobby')[1], edge_off, ne, run_st, 1.5, hwB, platB, pst)
+    geo['S_BUSB'] = stair('S_BUSB', frB, 0.0, C, B, 2 * hwB, sides=('rail', 'rail'), tread='concrete')
+    geo['S_BUSB'].update(chkB)
+    geo['well_BUSB'] = well_rect(frB, 0.0, run_st + 0.15, hwB + 0.15)
+    head_wings('S_BUSB', frB, hwB - 0.04, hwB + 0.6, C)
+    for k in ('S_BUSA', 'ESC135', 'S_BUSB'):
+        f = {'S_BUSA': frA, 'ESC135': frE, 'S_BUSB': frB}[k]
+        geo[k]['rel_axis_deg'] = round(math.degrees(math.acos(abs(f.d[0] * ax[0] + f.d[1] * ax[1]))), 1)
 
     # ---------------------------------------------------------------- elevators C <-> P / B
     geo['E850'] = elevator('E850', node('node-850-lobby'), (1, 0), [P, C], {C: (0, 1), P: (-1, 0)})
@@ -472,22 +637,40 @@ def build(bk, G, M, K):
     geo['E728'] = elevator('E728', node('node-728-lobby'), (1, 0), [B, C], {C: (1, 0), B: (-1, 0)}, style='tile')
 
     # ---------------------------------------------------------------- S_COLUMBUS (grade -> C), SE extension end
-    v_end = max(p[1] for p in G.area('se_extension'))
-    u_top = G.Uc(v_end)
-    frC = Fr((u_top, v_end), (0.0, 1.0))
-    # photo (South entrance July 2021): upper flight ~8 + landing + lower ~9 real risers -> 13 + 14 in the game
-    n_c = round((C - GR) / G.RISER)
-    geo['S_COLUMBUS'] = stair('S_COLUMBUS', frC, 0.0, C, GR, 12.0, sides=('kerb', 'kerb'), tread='concrete', side_mat='concrete',
-                              land=2.4, flights=[n_c // 2, n_c - n_c // 2], nosing=False)
-    # centre handrail (visual only; no COL so the 12 m flight stays one walkway)
-    cmat = Mats('VC_S_COLUMBUS_mid'); pc = geo['S_COLUMBUS']['pitch']
-    for kind, sa, sb, ya, yb, m in geo['S_COLUMBUS']['segs']:
-        if kind != 'flight': continue
-        se = sb + GOING
-        cmat['stainless'].beam((*frC.p(sa + 0.15), pc(sa + 0.15) + 0.9), (*frC.p(se - 0.15), pc(se - 0.15) + 0.9), 0.05, 0.05)
-        for sq in (sa + 0.15, se - 0.15):
-            cmat['stainless'].beam((*frC.p(sq), pc(sq) + 0.45), (*frC.p(sq + 0.001), pc(sq) + 0.45), 0.05, 0.9)
-    cmat.flush()
+    # r2: COLUMBUS='photo' (default) keeps the r1 flight: the South entrance July 2021 photo (Commons, CC BY-SA 4.0) shows
+    # the pre-2025 stair descending straight out of the SE portal, and OSM has no pre-2025 steps at the SE end (only
+    # the 2026 construction footway, again straight out along the axis). Turning it sideways has no source (Q-r2-C,
+    # circulation-notes.md r2). COLUMBUS='side' (env VC_COLUMBUS=side, scratch only) builds the sideways option on the
+    # SW side (the NE side is 8 m from the Renaissance garage, OSM way 301680529: too close for a 9.7 m run) at the
+    # UNSOURCED head V COLUMBUS_SIDE_V, for the lead to compare.
+    if COLUMBUS == 'side':
+        ax, ne, sw, edge_off = vault_frame(G)
+        frC = Fr(edge_pt(G, COLUMBUS_SIDE_V, -edge_off), sw)
+        n_c = round((C - GR) / G.RISER)
+        geo['S_COLUMBUS'] = stair('S_COLUMBUS', frC, 0.0, C, GR, 3.0, sides=('rail', 'rail'), tread='concrete',
+                                  land=1.5, flights=[n_c // 2, n_c - n_c // 2], foot_pad=1.5)
+        geo['well_COLUMBUS'] = well_rect(frC, 0.0, geo['S_COLUMBUS']['s_end'] + GOING + 0.15, 1.65)
+        head_wings('S_COLUMBUS', frC, 1.46, 2.1, C)
+        geo['S_COLUMBUS']['rel_axis_deg'] = round(math.degrees(math.acos(abs(frC.d[0] * ax[0] + frC.d[1] * ax[1]))), 1)
+    else:
+        v_end = max(p[1] for p in G.area('se_extension'))
+        u_top = G.Uc(v_end)
+        frC = Fr((u_top, v_end), (0.0, 1.0))
+        # photo (South entrance July 2021): upper flight ~8 + landing + lower ~9 real risers -> 13 + 14 in the game
+        n_c = round((C - GR) / G.RISER)
+        geo['S_COLUMBUS'] = stair('S_COLUMBUS', frC, 0.0, C, GR, 12.0, sides=('kerb', 'kerb'), tread='concrete', side_mat='concrete',
+                                  land=2.4, flights=[n_c // 2, n_c - n_c // 2], nosing=False)
+        # centre handrail (visual only; no COL so the 12 m flight stays one walkway)
+        cmat = Mats('VC_S_COLUMBUS_mid'); pc = geo['S_COLUMBUS']['pitch']
+        for kind, sa, sb, ya, yb, m in geo['S_COLUMBUS']['segs']:
+            if kind != 'flight': continue
+            se = sb + GOING
+            cmat['stainless'].beam((*frC.p(sa + 0.15), pc(sa + 0.15) + 0.9), (*frC.p(se - 0.15), pc(se - 0.15) + 0.9), 0.05, 0.05)
+            for sq in (sa + 0.15, se - 0.15):
+                cmat['stainless'].beam((*frC.p(sq), pc(sq) + 0.45), (*frC.p(sq + 0.001), pc(sq) + 0.45), 0.05, 0.9)
+        cmat.flush()
+        ax = vault_frame(G)[0]
+        geo['S_COLUMBUS']['rel_axis_deg'] = round(math.degrees(math.acos(abs(frC.d[0] * ax[0] + frC.d[1] * ax[1]))), 1)
 
     # ---------------------------------------------------------------- S_OLEXIT (P -> grade at Ruggles St), outside the station
     top = node('node-rugg-olexit-farepaid'); bot = node('node-rugg-olexit-platform')
@@ -541,8 +724,14 @@ def build(bk, G, M, K):
     for k, nid in tops.items():
         t = out[k]['top_uv']; nn = node(nid)
         out[k]['top_vs_node_m'] = round(math.hypot(t[0] - nn[0], t[1] - nn[1]), 2)
-    out['_variant'] = {'FORSYTH_STAIR': FORSYTH_STAIR}
-    p = pathlib.Path(G.RDIR) / 'circulation-geometry.json'
+    out['_variant'] = {'FORSYTH_STAIR': FORSYTH_STAIR, 'COLUMBUS': COLUMBUS}
+    ax, ne, sw, edge_off = vault_frame(G)
+    out['_frame'] = {'vault_axis_uv': [round(c, 4) for c in ax], 'perp_ne_uv': [round(c, 4) for c in ne],
+                     'deck_edge_u_off': edge_off, 'note': 'r2: well_BUSA / well_ESC135 / well_BUSB rect_uv = Z1 deck holes'
+                     ' + guard lines (p0-p1-p2-p3 guarded where deck exists, head edge p3-p0 open)'}
+    # env-variant scratch builds (VC_FORSYTH / VC_COLUMBUS) must not overwrite the json Z1 reads
+    variant = FORSYTH_STAIR != 'photo' or COLUMBUS != 'photo'
+    p = pathlib.Path(G.RDIR) / ('circulation-geometry-variant.json' if variant else 'circulation-geometry.json')
     p.write_text(json.dumps(out, indent=1, default=lambda o: list(o) if isinstance(o, tuple) else str(o)))
     for k, v in out.items():
         if k.startswith('_'): continue

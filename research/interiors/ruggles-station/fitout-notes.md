@@ -1,4 +1,77 @@
-DONE (r3) (Z4 fit-out, prefix FX_, 2026-12-21; accepted by the lead in review-fitout.md round 2)
+READY FOR REVIEW (r2) (Z4 fit-out, prefix FX_, 2026-12-21; fitout-r2 from r2-upper-brief.md §3 Z4 and the user photos upper-01..05)
+
+## r2: questions / requests to the lead (top)
+1. **Photo 04 (FVMs + customer-service booth) is NOT fully solved: low confidence.**
+   - Constraints used: the well parapet continues the row line right of the nearest FVM, and the Dunkin' sign is at the far left, 21.8° left of the view (f 1272 px, solved from the 5.8 m row length).
+   - Only one layout satisfies both: the row's back is on the OLN well NE end line (U 38.5), from V 24.4 to SE, fronts +U, booth at the far end. The Dunkin' bearing then matches within 3°.
+   - The pose this gives, (44.1, 23.1) yaw 178, lands **in the SW vault column row** (shot `c04.png`: a twin column fills the frame). The photo shows a flat truss ceiling and no column, so the pose and the layout disagree by about 1–2 m.
+   - The ESC137-head alternative (camera (28.0, 15.9) yaw 164) puts the well parapet 4 m off, so I rejected it. The OSM node (38.0, 19.4) is 5–10 m NW of the built row.
+   - Please confirm, or give another photo or source for the FVM bank.
+2. **Photo 05 is NOT solved.** The direction is consistent (camera on the main deck SW of the vault, looking SE along the SW column row: vault top-left, flat ceiling right, Dunkin' right-middle, sign arrows NW/SE). But the pose I tried (`c05.png`) does not match.
+   - So the long "← NORTHEASTERN UNIV / COMMUTER RAIL / ORANGE LINE / BUSWAY →" sign sits on the SW fascia at V 30 (`SIGN05_V`), facing SW, **with no position source**. Please accept or give a V.
+3. **The shell route "C: main deck tour SW->NE (around the wells)" fails on fit-out.**
+   - Its waypoint (58, 28) lies behind the photo-05 shuttered arcade (NE side of the vault, V 24.5–38).
+   - Its waypoint (40, 28) sits 0.4 m from the FVM fronts and the SW column `SH_col_29`.
+   - A re-path that passes on this build: `[[25,33],[37.5,39.5],[37.5,45],[58,45],[48,40],[50,22],[42.0,25.0],[42.5,33.5],[33,33.5],[25,33]]`. Lead: please re-path (shell-routes.json is not mine).
+4. **Queue belts are visual-only (no COL_).** The photo-01 stanchion line crosses the shell walkway routes (coordinator 2026-12-21), so it keeps its photo position without colliders.
+5. **Totem 2 (photo 02)** is placed at axis − 3.5 at V 96.4 (the brief's "SW side"). The rough single-photo fix was axis + 0.5, which blocks the shell SE-extension route. Pose P02 (pitch 20–25) is unsolved.
+6. **Dunkin' depth (4 m) and length (6 m) are NOT FOUND.** Only the front U, the SE end and the orientation are measured.
+   - The kiosk encloses the SW twin columns at V 41.05/41.95 (U 33.4/32.9); they rise through its roof.
+   - The arcade depth is set to 2 m (NOT FOUND).
+7. **Photo era conflicts (FYI).** Photo 01 shows no oars; photo 03 shows no police booth where the arches-2025 calibration put it. I kept both, per the brief.
+
+## r2: what changed (zone_fitout.py)
+| item | built | source |
+|---|---|---|
+| Dunkin' kiosk | Rebuilt **square to the main-deck grid**: front U 35.6, faces +U (NE). Footprint U 31.6–35.6, V 38.5–44.5, plus a SE corner pilaster to U 36.2. White walls, stainless kick, window band (small panes), and lit signs (orange rim, orange "DUNKIN'", `dd_pink` "DONUTS", cup logo) on the NE front and the NW face. Queue stanchions and belts; WELCOME TO THE BAKERY sign. The r1 box (front facing NW, to V 47.6) is gone. | Photo 01 at pose P01: the base line back-projects to (35.57, 44.31) / (35.56, 42.75), so U is constant. Stanchions st1..st3 at (38.53, 42.81), (37.56, 42.69), (37.24, 41.55). OSM n7176068705 (32.7, 44.5) lies inside. The NW sign is from photos 03/05 (sign face-on from the NW). |
+| FVMs + CS booth | 6 freestanding FVMs (0.9 × 0.7 × 1.95, stainless, light strip, "T Tickets", `cs_green` screen) on U 38.5–39.2, V 24.4–30.3, facing +U. Round booth r 1.2, H 2.6, white, with a `cs_green` base band, green CUSTOMER SERVICE sign band and one window, at (38.85, 31.85). Two "> ENTER" signs over the gate array. ATM 1 is now a freestanding pylon at OSM (39.5, 16.5). `FX_fvm_wall` / `FX_cs_*` are removed. | Photo 04 (Q1 above) |
+| Oars | 56 oars, 3.6 m shaft and 1.0 × 0.24 blade (the brief's 0.8 × 0.15 read too thin in the game). Colours: blue/teal = `steel_green`, orange, red = `dd_pink`, white, black-white stripes. Hung V 10–50, ±4 m off the axis, at many plan angles, tilts 15–55°. Lowest point ≥ C + 4.0 (checked in code). One wire each. The r1 tubes are removed. | Photos 03/05; brief |
+| Shutters | NE arcade of 3 shuttered units under a low concrete soffit along the vault, front at Uc + 8.2, V 24.5–38 (SE of the police booth). The r1 NE row (Pizza + 2 units) is now all shuttered; the Pizza fascia sign is kept. | Photo 05: 3 shutters behind the NE column row, monolith in front. Photo 03: NE shutters under a low soffit. |
+| Totems | OL map totem (black frame, orange ORANGE LINE / RUGGLES bands both sides, map panel, 2.4 m). Totem 1 at (41.6, 44.1), panel along the axis, facing SW. Totem 2 at axis − 3.5, V 96.4, facing NW. | Photo 01: far post base (41.34, 44.80). Photo 02 (Q5). |
+| Display boards | 3 dark-framed boards (≤ 4.5 × 2.3 grey panels) along the axis at axis + 2.5: (38.79, 48.49)–(36.15, 52.70), (34.31, 55.65)–(31.78, 59.70), and from (28.04, 66.65). | Photo 01 post bases |
+| Benches | The r1 bridge benches are kept. The first bay moves to V 56.0 (photo-01 bench at (39.84, 56.01)). Benches and bins within 1.5 m of a Z2 head or C door are skipped automatically, reading `circulation-geometry.json` at build: bench 1_1 (S_BUSB) and bin 3 (ESC135) are dropped. | Photo 01; circulation-r2 json |
+| Signs | COLUMBUS AVE. / BUSES, white with arrow blocks, at (33.93, 48.58), bottom C + 3.8. Yellow BUSES / ROUTES (`tactile`) at (42.93, 49.41) and (31.34, 53.12), C + 3.4. The long photo-05 sign on the SW fascia (Q2). Kept from r1: ORANGE LINE, COMMUTER RAIL, NORTHEASTERN / FORSYTH ST, bus countdown screens. Removed: the r1 EXIT TO STREET / COLUMBUS AVE and the white BUSES / ROUTES pair. | Photo 01, back-projected along the ray with an assumed sign width |
+| Unchanged | Gates, end panels, police booth, ATM 2 (now via `atm_pylon`), monolith, OL platform signs, OL exit cage | r1–r3 |
+
+All positions come from plan.json, OSM, GTFS, georef, or photo back-projection. Every built footprint is checked for ≥ 1.5 m from Z2 heads and C doors (`_clear`). None of the kept items warns.
+
+## r2: camera poses (shot y = feet height, eye + 1.7; vfov for 960 × 540)
+- **P01** (upper-01): "-0.21,4.6,355.48,206.7,0,44.5" = (41.5, 38.5) on the axis.
+  - The yaw is 8° left of the axis: the axis vanishing point is at x 1180/2000. hfov 72 from the end lunette width.
+  - Horizon y ≈ 590 from the far floor, so pitch ≈ 0.
+  - Check: the left column row back-projects about 5.7 m off the axis (shell: 5.78).
+- **P03** (upper-03): "-7.36,4.6,330.67,205,17,88" (720 × 720), the brief's estimate with yaw +6°. Not refined.
+- **P04** (upper-04): (44.1, 23.1) yaw 178.3, pitch 3.5, vfov 36.7, solved analytically. It collides with a vault column (Q1). Shot `c04.png` at (44.3, 22.3).
+- **P05**: unsolved (Q2).
+- **P02**: brief estimate, "21.01,4.6,411.59,198.7,22,55.4" (960 × 720).
+
+## r2: compares (side by side; photo left, game right; reference photos, so kept in research/raw and .agent only)
+`research/raw/interiors/ruggles-station/compare/fitout-r2-upper-{01,02,03,04,05}.png` (copies of `.agent/ruggles-fitout-r2/c0N.png`).
+- **01: matches.**
+  - Dunkin' front edge, sign and window band, stanchions and the WELCOME sign land on the photo's within about 20 px of 960.
+  - The display boards line up. The COLUMBUS / BUSES sign is in the same place, but lower (lane A vault #33).
+  - The totem is at the left foreground as in the photo.
+- **03:** the oars fill the vault from the Forsyth end, and the shuttered arcade is on the left. The r1 Forsyth sign (white back) hangs in the foreground. The police booth hides the far Dunkin'.
+- **04, 05: do not match** (Q1, Q2).
+- **02:** the totem is in the right foreground. The pose is only roughly the photo's.
+
+## r2: walk test (4-zone scratch build `.agent/ruggles-fitout-r2/b/ruggles-station.blend`, final shell-r2 + circulation-r2 files on disk)
+```
+fitout-routes.json       SUMMARY 28 / 28 passed; []
+shell-routes.json        SUMMARY 24 / 25 passed; ['C: main deck tour SW->NE (around the wells) [lead re-path 12-21]']   (Q3; re-path passes)
+circulation-routes.json  SUMMARY 46 / 46 passed; []
+below-routes.json        SUMMARY 13 / 13 passed; []
+```
+`fitout-routes.json` changes:
+- removed the FVM-wall guard;
+- added guards for the FVM row and the CS booth;
+- added routes: vault → FVM fronts → around the booth → gate 3 → paid side; vault → Dunkin' queue → window; vault past Dunkin', totem and boards → bridge → SE extension; vault → NE arcade fronts.
+
+## r2: stats
+- Fit-out only: **14,985 visible tris** (r1 9.1k: +5.9k, within the +20k allowance), 16 materials (palette keys only, none added), 44 COL_, GLB 0.84 MB.
+- 4-zone scratch: 48.0k tris, 20 materials, **GLB 2.77 MB** (< 3 MB).
+
+r1-r3 history: DONE (r3) (Z4 fit-out, prefix FX_, 2026-12-21; accepted by the lead in review-fitout.md round 2)
 
 ## Round 3 (review-fitout.md round 2, 2 fixes) -> DONE
 1. **Arches re-calibration** (f 400 px):

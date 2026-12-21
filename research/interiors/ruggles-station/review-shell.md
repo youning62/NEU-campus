@@ -34,3 +34,16 @@ Not a fix, noted: the floors read blue-grey under the game's sky light, where th
 - 25.6k tris (budget 45k), 12 materials, walk test 21/21 on shell + circulation.
 
 Zone Z1 is ACCEPTED. `zone_shell.py` is **frozen**; any later change goes through the lead.
+
+## Round r2 (2026-12-21, lead): ACCEPT
+
+The zone is frozen again. Check build: lead two-pass 4-zone scratch `.agent/ruggles-lead/r2`, then the shared export.
+- 48,033 tris, 20 materials, GLB 2.77 MB.
+- Walk test on the exported .blend: shell 25/25, below 13/13, fitout 28/28, circulation 46/46 (112/112).
+
+Rulings:
+- **R2-1 clerestory width 4.3 ± 1 m:** accepted from the Commons photo measurement. The lane A ask is appended to request #36 (addendum).
+- **R2-2:** OK.
+- **R2-3:** resolved; fitout-r2 routes pass.
+- **No glass in SH_:** confirmed. The remaining visible glass is lane A's (#36) or small shopfront and booth panes.
+- **Main deck tour route:** the lead re-pathed it with fitout's proposal (`[lead re-path r2]`, tmax 80).
