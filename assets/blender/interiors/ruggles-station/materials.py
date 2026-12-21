@@ -16,7 +16,7 @@ PALETTE = {
     'fascia':      ('#a09ba0', 0.5, 0.4, None, 1.0, 'shop-front fascia / sign beam (main level, #9f9a9f)'),
     'steel_green': ('#6f7564', 0.6, 0.3, None, 1.0, 'painted grey-green roof trusses and purlins (main level, sampled #4e503f in shade)'),
     'steel_white': ('#e8e8e4', 0.5, 0.2, None, 1.0, 'white arched vault ribs, white tube members'),
-    'vault_panel': ('#3a332e', 0.8, 0.3, None, 1.0, 'dark perforated metal ceiling panels between the vault ribs (#261d18 in shade)'),
+    'vault_panel': ('#7d7873', 0.7, 0.4, None, 1.0, 'metal ceiling panels between the vault ribs: lit mid grey in arches July 2025 / interior March 2025 (~#8a8a86 lit; #261d18 in shade); r1 #3a332e rendered black (shell Q4)'),
     'grille':      ('#2c2a2b', 0.7, 0.4, None, 1.0, 'black metal grille ceiling over the OL platform, black fences, rail posts (#2c2a2b)'),
     'shutter':     ('#9a9a96', 0.6, 0.5, None, 1.0, 'ribbed roll-down shop shutters (interior March 2025)'),
     'mbta_orange': ('#ed8b00', 0.5, 0.0, None, 1.0, 'MBTA Orange Line colour: sign panels, shelter panels'),

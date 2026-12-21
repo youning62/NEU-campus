@@ -89,3 +89,8 @@ A flight must land on an existing walkable (greenline platform, lane A bus platf
 - Your STAIR_ ramps need nothing special: the wrapper and walktest.py pick up any of our helpers below 0.
 - Every flight's bottom must meet Z3's `WALK_BD_olplat_*` / `WALK_BD_crplat_*` (top at G.Y('P')) within 0.05 m, not greenline's platform, which the engine cannot see.
 - If a flight foot falls outside the platform polygon, tell the lead.
+
+## Lead update 2026-12-21 (from the shell review)
+**Forsyth flight order:** the July 2021 photo (from the head, looking NW) shows **ESC138 on the left (SW side) and S_FORSYTH on the
+right (NE side)**. GTFS has them the other way round, but its points are only 1.5 m apart, inside its ±3 m. Follow the photo.
+Z1's well rect covers both flights.

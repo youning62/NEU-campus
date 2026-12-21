@@ -82,3 +82,14 @@ All 5 round-1 fixes are verified in the notes and compares:
    - Note the final pose.
 
 User Q1 (gate-line orientation and paid-area extent) stays open in structure.md §7. Nothing more to do on it for now.
+
+---
+# Review Z4 fit-out, round 3 (lead, 2026-12-21): **ACCEPT**
+
+- Re-ran on a lead scratch build of shell + below + fitout (`.agent/ruggles-lead/r_sbf`): `fitout-routes.json` **23 / 23**.
+  The build prints the booth shift (0.8 m SE, gap 1.5 m).
+  Combined so far: 30.6k tris, 18 materials, GLB 1.79 MB.
+- The s2 arches compare matches. The s3 pose "12.82,4.60,346.39,138,0" is accepted.
+- **Residual (noted, no change):** in the shop-row photo the stainless wall / NO ROLLER BLADING column is on the left; in the model the FVM wall falls on the right. There is no source to move anything, so it stays an open item together with user Q1 (gate line / paid area).
+
+Zone Z4 is ACCEPTED. `zone_fitout.py` is **frozen**; any later change goes through the lead.

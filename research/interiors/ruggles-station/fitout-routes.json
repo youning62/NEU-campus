@@ -1,0 +1,369 @@
+[
+ {
+  "name": "OL exit cage gap A out (platform side -> street)",
+  "y0": 0.0,
+  "want": 0.0,
+  "pts": [
+   [
+    -76.5,
+    20.9
+   ],
+   [
+    -84.0,
+    20.9
+   ]
+  ]
+ },
+ {
+  "name": "OL exit cage gap A in (street -> stair top)",
+  "y0": 0.0,
+  "want": 0.0,
+  "pts": [
+   [
+    -84.0,
+    20.9
+   ],
+   [
+    -76.5,
+    20.9
+   ]
+  ]
+ },
+ {
+  "name": "OL exit cage gap B out (platform side -> street)",
+  "y0": 0.0,
+  "want": 0.0,
+  "pts": [
+   [
+    -76.5,
+    22.5
+   ],
+   [
+    -84.0,
+    22.5
+   ]
+  ]
+ },
+ {
+  "name": "OL exit cage gap B in (street -> stair top)",
+  "y0": 0.0,
+  "want": 0.0,
+  "pts": [
+   [
+    -84.0,
+    22.5
+   ],
+   [
+    -76.5,
+    22.5
+   ]
+  ]
+ },
+ {
+  "name": "OL island SW->NE past signs + shelter panel",
+  "y0": -4.45,
+  "want": -4.45,
+  "pts": [
+   [
+    -5,
+    20.0
+   ],
+   [
+    10,
+    20.0
+   ],
+   [
+    40,
+    20.0
+   ],
+   [
+    60,
+    20.0
+   ]
+  ]
+ },
+ {
+  "name": "OL island NE->SW",
+  "y0": -4.45,
+  "want": -4.45,
+  "pts": [
+   [
+    60,
+    22.0
+   ],
+   [
+    40,
+    22.0
+   ],
+   [
+    0,
+    22.0
+   ],
+   [
+    -5,
+    22.0
+   ]
+  ]
+ },
+ {
+  "name": "[needs Z1 floor] gate 0 unpaid->paid",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    26.15,
+    31.5
+   ],
+   [
+    26.15,
+    25.5
+   ]
+  ]
+ },
+ {
+  "name": "[needs Z1 floor] gate 0 paid->unpaid",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    26.15,
+    25.5
+   ],
+   [
+    26.15,
+    31.5
+   ]
+  ]
+ },
+ {
+  "name": "[needs Z1 floor] gate 1 unpaid->paid",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    27.35,
+    31.5
+   ],
+   [
+    27.35,
+    25.5
+   ]
+  ]
+ },
+ {
+  "name": "[needs Z1 floor] gate 1 paid->unpaid",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    27.35,
+    25.5
+   ],
+   [
+    27.35,
+    31.5
+   ]
+  ]
+ },
+ {
+  "name": "[needs Z1 floor] gate 2 unpaid->paid",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    28.4,
+    31.5
+   ],
+   [
+    28.4,
+    25.5
+   ]
+  ]
+ },
+ {
+  "name": "[needs Z1 floor] gate 2 paid->unpaid",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    28.4,
+    25.5
+   ],
+   [
+    28.4,
+    31.5
+   ]
+  ]
+ },
+ {
+  "name": "[needs Z1 floor] gate 3 unpaid->paid",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    29.3,
+    31.5
+   ],
+   [
+    29.3,
+    25.5
+   ]
+  ]
+ },
+ {
+  "name": "[needs Z1 floor] gate 3 paid->unpaid",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    29.3,
+    25.5
+   ],
+   [
+    29.3,
+    31.5
+   ]
+  ]
+ },
+ {
+  "name": "[needs Z1 floor] gate 4 unpaid->paid",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    30.2,
+    31.5
+   ],
+   [
+    30.2,
+    25.5
+   ]
+  ]
+ },
+ {
+  "name": "[needs Z1 floor] gate 4 paid->unpaid",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    30.2,
+    25.5
+   ],
+   [
+    30.2,
+    31.5
+   ]
+  ]
+ },
+ {
+  "name": "[needs Z1 floor] gate 5 unpaid->paid",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    31.1,
+    31.5
+   ],
+   [
+    31.1,
+    25.5
+   ]
+  ]
+ },
+ {
+  "name": "[needs Z1 floor] gate 5 paid->unpaid",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    31.1,
+    25.5
+   ],
+   [
+    31.1,
+    31.5
+   ]
+  ]
+ },
+ {
+  "name": "[needs Z1 floor] gate 6 unpaid->paid",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    32.0,
+    31.5
+   ],
+   [
+    32.0,
+    25.5
+   ]
+  ]
+ },
+ {
+  "name": "[needs Z1 floor] gate 6 paid->unpaid",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    32.0,
+    25.5
+   ],
+   [
+    32.0,
+    31.5
+   ]
+  ]
+ },
+ {
+  "name": "[needs Z1 floor] guard SW end panel",
+  "y0": 4.6,
+  "guard": [
+   [
+    24.6,
+    26.0
+   ],
+   [
+    24.6,
+    31.0
+   ]
+  ],
+  "keep": {
+   "v_max": 28.6
+  }
+ },
+ {
+  "name": "[needs Z1 floor] guard NE end panel",
+  "y0": 4.6,
+  "guard": [
+   [
+    33.05,
+    26.0
+   ],
+   [
+    33.05,
+    31.0
+   ]
+  ],
+  "keep": {
+   "v_max": 28.6
+  }
+ },
+ {
+  "name": "[needs Z1 floor] guard FVM wall",
+  "y0": 4.6,
+  "guard": [
+   [
+    41.0,
+    19.7
+   ],
+   [
+    34.0,
+    19.7
+   ]
+  ],
+  "keep": {
+   "u_min": 37.9
+  }
+ }
+]

@@ -69,7 +69,8 @@ changes (for example P after #34), the lead changes georef and every zone follow
 Build to the correct heights anyway. Record every visual clash in your notes with a shot. Do not edit lane-A or greenline files.
 - **#30 / #31: solid station boxes.** Lane A's concourse enclosure (U 1.5..68.1, V 13..48), SE extension and NW wing are
   closed colliders from y 0 to 7.8 / 9 / 8.5, with glazing from y 0. Today the player cannot enter them in the game, and
-  `--only=...,ruggles-station` does NOT drop lane A (its module `b/columbus/ruggles-station.js` has the same name). So **walk
+  `--only=...,ruggles-station` does NOT drop lane A (its module `b/columbus/ruggles-station.js` has the same name).
+  For in-game shots without lane A, use `--only=ground,greenline`: interiors are never stubbed, so ours still loads (shell Q5). So **walk
   tests use `walktest.py` on your exported .blend** (see below), not the game, until lane A opens them.
 - **#30 greenline soffit −0.9** covers the OL / CR stair wells and hides the OL hall ceiling. Build through it. Note the clash.
 - **#33 roofs / vault too low.** The vault springs 4.4 m above C instead of 6.45. Keep every interior object under lane A's
