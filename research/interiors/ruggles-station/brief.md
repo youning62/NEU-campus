@@ -86,3 +86,13 @@ The coordinator spawns one specialist per zone. The lead then reviews `<zone>-no
   - bus stairs perpendicular to the vault;
   - new bus_a / bus_b door anchors.
 - Open with the user: Q-r2-A (Forsyth), Q-r2-B (CR), Q-r2-C (Columbus), photo 04/05 placement, Q1 (gates). Lane A: #30/#31/#33/#36.
+
+## User decisions (2026-12-21, relayed by the coordinator)
+- **Keep all stairs as the photos show them.**
+  - Q-r2-A: Forsyth S_FORSYTH and ESC138 stay straight out of the NW end.
+  - Q-r2-B: S_CR keeps its current bearing.
+  - Q-r2-C: S_COLUMBUS stays straight out of the SE end (`VC_COLUMBUS=side` stays off).
+- The SE-extension totem must not block the walkway; it now stands against the SW rail, turned 90°.
+- The walkway width on either side of the photo-01 display boards must be equal; the boards are now on the vault axis.
+- Every item gets a "does it make sense" check: no blocking, signs readable from where people come, no blank faces.
+- r2.1 exported 2026-12-21: 50,369 tris, 20 materials, GLB 2.94 MB, walk test 114/114.

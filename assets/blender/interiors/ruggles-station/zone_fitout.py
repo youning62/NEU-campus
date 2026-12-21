@@ -58,8 +58,9 @@ def _panel(name, mat, c, wdir, w, y0, y1, t=0.06):
     return G.useg(name, mat, a, b, t, y0, y1, side=1)
 
 
-def _sign(name, c, face, lines, w, y0, panel_mat, text_mat, size=0.26, both=False, back_lines=None, hang=True, t=0.06, ceil=None):
-    """hanging sign: panel centred at plan point c, readable from plan direction `face` (unit), `lines` top->bottom."""
+def _sign(name, c, face, lines, w, y0, panel_mat, text_mat, size=0.26, both=True, back_lines=None, hang=True, t=0.06, ceil=None):
+    """hanging sign: panel centred at plan point c, readable from plan direction `face` (unit), `lines` top->bottom.
+    Lead r2.1: double-sided by default (MBTA hanging signs are; a blank white back read as a missing sign)."""
     fu, fv = _unit(*face)
     wdir = (fv, -fu)                         # panel width direction (perpendicular to the facing)
     lh = size * 1.25
@@ -239,14 +240,19 @@ def _cyl_at(name, mat, u, v, r, y0, y1, n=16):
 
 
 # --------------------------------------------------------------------------------------- 2. Dunkin' kiosk (photo 01)
-DD_FRONT_U = 35.6   # photo 01 at pose P01 (notes): kiosk base line back-projects to U 35.57 / 35.56 at V 44.31 / 42.75
+# r2.1: P01_DU = lateral re-calibration of the photo-01 camera. The NE bench in photo 01 back-projects to (39.84, 56.01),
+# i.e. axis + 8.08 U, but that bench stands against the plan.json bridge edge (axis + 6.95 - 0.55 - 0.25 = + 6.15 ... + 6.4);
+# a camera translation shifts every back-projected floor point by the same vector, so every photo-01 point moves by
+# -1.70 U (the bench offset 8.08 -> 6.38). This is also what the user saw: the walkway left of the boards was too narrow.
+P01_DU = -1.70
+DD_FRONT_U = 35.6 + P01_DU   # photo 01: kiosk base line back-projects to U 35.57 / 35.56 at V 44.31 / 42.75 (+ P01_DU)
                     # (constant U: the kiosk is square to the main-deck grid, its front faces +U = NE onto the walkway)
 DD_V1 = 44.5        # SE end: far corner of the front at V 44.3 in photo 01; OSM n7176068705 V 44.5
 DD_DEPTH = 4.0      # NOT FOUND (back not visible in any photo): 4 m puts OSM n7176068705 (U 32.7) inside the kiosk
 DD_LEN = 6.0        # NOT FOUND exactly: photo 01 shows the front from V 44.5 to past the frame edge (V < 42.0);
                     # 6 m keeps the NW face (sign seen face-on in photos 03 / 05) NW of every photo-01 front point
 DD_H = 3.0
-QUEUE = [(38.53, 42.81), (37.56, 42.69), (37.24, 41.55), (37.0, 40.3)]   # photo 01 stanchion bases st1..st3 (+1 NW)
+QUEUE = [(u + P01_DU, v) for u, v in ((38.53, 42.81), (37.56, 42.69), (37.24, 41.55), (37.0, 40.3))]   # photo 01 st1..st3 (+1 NW)
 
 
 def dunkin():
@@ -300,9 +306,17 @@ def dunkin():
 
 
 # ------------------------------------------------------------- 3. fare vending machines + round customer-service booth (photo 04)
-FVM_U = 38.5        # row back line = the NE end of the OLN well (circulation-geometry well_OLN U 38.44): photo 04 shows
-                    # the well parapet continuing the row line right of the nearest machine
-FVM_V0 = 24.4       # nearest machine just SE of the well corner (V 24.2); the row recedes SE (photo 04, solved pose P04)
+# r2.1: the r2 row (U 38.5, V 24-30, facing +U) stood where photo 04 / Commons 'Ruggles station interior March 2025 2'
+# show open floor. Both photos put the bank and the round booth SW of the SW vault column row, between the OL gates and
+# Dunkin' (booth ~33 deg right of the view, nearer than the Dunkin' sign; ENTER signs behind the booth in photo 04).
+FVM_V0 = 27.5       # back line V 27.5-32.6: behind the twin columns at V 29.05 / 29.95 (0.3 m clear), ending 0.9 m NW of the
+                    # lead's main-deck tour crossing of the column row at V 33.5 (shell-routes.json); photo 04: the row
+                    # starts beyond the OLN well end (V 24.2) and recedes SE toward the booth and Dunkin'
+FVM_OFF = -7.3      # back line at axis - 7.3 U: 0.6 m behind the SW column row (axis - 6.6), the machines face SW onto
+                    # the unpaid gate-approach floor (reachable from the vault through the V 24-30 and V 35.5-38.5 gaps)
+CS_C = (33.0, 35.4) # round booth at the SE end of the bank, between the gates and Dunkin' (photo 04: beyond the machines,
+                    # ENTER signs behind it, Dunkin' sign beyond it; March 2025 2: nearer than the Dunkin' sign, right of
+                    # the view); 1.9 m from Dunkin's NW face, 0.7 m clear of the tour line V 33.5, 5.6 m from the gate line
 FVM_N, FVM_W, FVM_GAP, FVM_D, FVM_H = 6, 0.9, 0.08, 0.7, 1.95
 
 
@@ -317,24 +331,32 @@ def fvm_cs():
         (M['light'], -0.4, 0.4, 1.76, 1.84, FVM_D / 2 - 0.08, FVM_D / 2 + 0.01),                          # light strip
     ])
     p = FVM_W + FVM_GAP
+    face = (-AXN[0], -AXN[1])
+    back0 = (G.Uc(FVM_V0) + FVM_OFF, FVM_V0)
+    def at(t, d):                       # t along the row (m, SE), d in front of the back line (m, SW)
+        return (back0[0] + AX[0] * t + face[0] * d, back0[1] + AX[1] * t + face[1] * d)
     for i in range(FVM_N):
-        v = FVM_V0 + FVM_W / 2 + i * p
-        _inst(f'FX_fvm_{i}', fvm, FVM_U + FVM_D / 2, v, C, face=(1, 0))
-        G.utext(f'FX_fvm_{i}_t', M['sign_dark'], 'T Tickets', FVM_U + FVM_D + 0.015, v + 0.12, C + 1.68, (1, 0), 0.06, depth=0)
-    v_end = FVM_V0 + FVM_N * p - FVM_GAP
-    G.ubox('COL_FX_fvm_row', None, FVM_U, FVM_U + FVM_D, C, C + FVM_H, FVM_V0, v_end)
-    _clear('fvm row', [(FVM_U, FVM_V0), (FVM_U + FVM_D, FVM_V0), (FVM_U + FVM_D, v_end), (FVM_U, v_end)])
-    # round booth at the far end of the row (photo 04): r 1.2, H 2.6, white, cs_green base band, sign band, one window
-    R = 1.2; bu, bv = FVM_U + FVM_D / 2, v_end + 0.35 + R
+        c = at(FVM_W / 2 + i * p, FVM_D / 2)
+        _inst(f'FX_fvm_{i}', fvm, c[0], c[1], C, face=face)
+        t = at(FVM_W / 2 + i * p - 0.12, FVM_D + 0.015)
+        G.utext(f'FX_fvm_{i}_t', M['sign_dark'], 'T Tickets', t[0], t[1], C + 1.68, face, 0.06, depth=0)
+    L = FVM_N * p - FVM_GAP
+    rc = at(L / 2, FVM_D / 2)
+    _col_box('FX_fvm_row', rc, AX, L, FVM_D, C, C + FVM_H)
+    _clear('fvm row', _rect(rc, AX, L, FVM_D))
+    print(f'[zone fitout] fvm row centre {rc[0]:.2f},{rc[1]:.2f} ends {at(0, 0)} {at(L, 0)}')
+    # round booth (photo 04): r 1.2, H 2.6, white, cs_green base band, sign band, one window facing the vault (NE)
+    R = 1.2; bu, bv = CS_C
     _cyl_at('FX_cs_booth', M['steel_white'], bu, bv, R, C, C + 2.6)
     _cyl_at('FX_cs_band', M['cs_green'], bu, bv, R + 0.01, C + 0.12, C + 0.3)
     _cyl_at('FX_cs_roof', M['stainless'], bu, bv, R + 0.06, C + 2.6, C + 2.72)
-    f = (1.0, 0.0); wd = (0.0, -1.0)
-    _panel('FX_cs_sign', M['cs_green'], (bu + R + 0.02, bv), wd, 1.7, C + 2.12, C + 2.48, t=0.04)
-    G.utext('FX_cs_sign_t', M['sign_white'], 'CUSTOMER SERVICE', bu + R + 0.05, bv, C + 2.22, f, 0.14, depth=0)
-    _panel('FX_cs_window', M['sign_dark'], (bu + R - 0.05, bv), wd, 0.9, C + 1.0, C + 1.95, t=0.12)
-    _panel('FX_cs_glass', M['glass'], (bu + R + 0.03, bv), wd, 0.9, C + 1.0, C + 1.95, t=0.01)
-    G.utext('FX_cs_t1', M['sign_dark'], 'RUGGLES INFORMATION CENTER', bu + R + 0.02, bv, C + 0.6, f, 0.07, depth=0)
+    f = (AXN[0], AXN[1]); wd = (f[1], -f[0])
+    def o(d): return (bu + f[0] * d, bv + f[1] * d)
+    _panel('FX_cs_sign', M['cs_green'], o(R + 0.02), wd, 1.7, C + 2.12, C + 2.48, t=0.04)
+    G.utext('FX_cs_sign_t', M['sign_white'], 'CUSTOMER SERVICE', *o(R + 0.05), C + 2.22, f, 0.14, depth=0)
+    _panel('FX_cs_window', M['sign_dark'], o(R - 0.05), wd, 0.9, C + 1.0, C + 1.95, t=0.12)
+    _panel('FX_cs_glass', M['glass'], o(R + 0.03), wd, 0.9, C + 1.0, C + 1.95, t=0.01)
+    G.utext('FX_cs_t1', M['sign_dark'], 'RUGGLES INFORMATION CENTER', *o(R + 0.02), C + 0.6, f, 0.07, depth=0)
     _col_box('FX_cs_booth', (bu, bv), (0, 1), 2 * R, 2 * R, C, C + 2.72)
     _clear('cs booth', _rect((bu, bv), (0, 1), 2 * R, 2 * R))
     # "ENTER" signs over the gate array (photo 04: dark panel, white ENTER, behind the booth)
@@ -485,22 +507,30 @@ def _totem(name, c, face):
 def totems():
     # photo 01: far post base back-projects to (41.34, 44.80); panel parallel to the vault axis, face toward the walkway (SW);
     # centre 0.8 m nearer the camera (NW) along the axis
-    far = (41.34, 44.80)
+    far = (41.34 + P01_DU, 44.80)      # r2.1: + P01_DU (photo-01 camera re-calibration)
     _totem('FX_totem_1', (far[0] - AX[0] * 0.85, far[1] - AX[1] * 0.85), (-AXN[0], -AXN[1]))
     # photo 02: right foreground, panel square to the view (faces NW); 6 m ahead and 1.8 m right of the pose P02
     # (pose P02 unsolved, pitch 20-25: the rough fix (9.92, 96.38) is axis + 0.5; the brief reads the photo as the SW side,
     # which also keeps the shell's SE-extension route open -> axis - 3.5 at the same V)
-    _totem('FX_totem_2', (G.Uc(96.38) - 3.5, 96.38), (-AX[0], -AX[1]))
+    # r2.1 (user): broadside it blocked the extension -> turned 90 deg, face parallel to the walkway, against the SW side
+    # rail (plan.json se_extension edge axis - 6.95 U): centre axis - 6.55 U, map facing the walkway (NE). Moved along the
+    # axis to V 98.5 so it stands between the twin columns at V 95.95 / 101.05 (the 2.4 m panel spans V 97.45-99.55)
+    _totem('FX_totem_2', (G.Uc(98.5) - 6.55, 98.5), (AXN[0], AXN[1]))
 
 
 # ----------------------------------------------------------------------------- 7. freestanding display boards (photo 01)
-BOARDS = [((38.79, 48.49), (36.15, 52.70)),     # photo 01 base points of board 1 (both posts)
-          ((34.31, 55.65), (31.78, 59.70)),     # board 2 (both posts)
-          ((28.04, 66.65), None)]               # board 3 (near post only; same length along the axis as 1 / 2)
+# r2.1 (user: "the walkway either side of the boards should be the same width"): photo 01 shows the boards in the middle
+# of the bridge walkway. The bridge (plan.json bridge_over_busway) is symmetric about the vault axis (+- 6.95 U), the
+# re-calibrated photo-01 base points sit at axis + 0.35 ... + 1.16 U and the image-row ratio method gives axis - 0.5 ... - 0.9
+# -> the boards stand ON the axis; their along-axis positions (V of the photo-01 base points) are kept.
+BOARDS_V = [(48.49, 52.70),     # photo 01 board 1 (V of both posts)
+            (55.65, 59.70),     # board 2 (both posts)
+            (66.65, None)]      # board 3 (near post only; 4.5 m along the axis)
 
 
 def boards():
-    for k, (a, b) in enumerate(BOARDS):
+    for k, (va, vb) in enumerate(BOARDS_V):
+        a = (G.Uc(va), va); b = None if vb is None else (G.Uc(vb), vb)
         if b is None:
             b = (a[0] + AX[0] * 4.5, a[1] + AX[1] * 4.5)
         c = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
@@ -528,7 +558,7 @@ def signage():
     sv = fv + 4.5
     _sign('FX_sign_forsyth', (G.Uc(sv), sv), AX, ['NORTHEASTERN', 'FORSYTH ST'], 3.4, Y0 - 0.3, M['sign_white'], M['sign_dark'], size=0.24)
     # photo 01: white "COLUMBUS AVE. / BUSES" with down arrows, back-projected (12.6 m, sign 2.2 m wide) to (33.93, 48.58)
-    c = (33.93, 48.58)
+    c = (33.93 + P01_DU, 48.58)     # r2.1: + P01_DU (photo-01 camera re-calibration)
     _sign('FX_sign_columbus', c, back, ['  COLUMBUS AVE.', '  BUSES'], 2.3, YCOL, M['sign_white'], M['sign_dark'], size=0.22)
     wd = (back[1], -back[0])
     for i in range(2):
@@ -559,7 +589,10 @@ def signage():
         c = (G.Uc(lv) + AXN[0] * s * 1.6, lv + AXN[1] * s * 1.6)
         wd = (back[1], -back[0])
         _panel(f'FX_busscreen_{k}', M['sign_dark'], c, wd, 1.3, C + 2.6, C + 3.35, t=0.12)
-        _panel(f'FX_busscreen_{k}_face', M['light'], (c[0] + back[0] * 0.065, c[1] + back[1] * 0.065), wd, 1.15, C + 2.68, C + 3.27, t=0.005)
+        # lead r2.1 "makes sense" fix: a blank emissive white face read as an empty light box -> dark screen with amber rows
+        for j, txt in enumerate(('22  ASHMONT   3 min', '28  MATTAPAN  6 min', '15  KANE SQ  11 min')):
+            G.utext(f'FX_busscreen_{k}_t{j}', M['tactile'], txt, c[0] + back[0] * 0.07, c[1] + back[1] * 0.07,
+                    C + 3.12 - 0.17 * j, back, 0.11, depth=0)
         _rod(f'FX_busscreen_{k}_rod', c[0], c[1], C + 3.35)
 
 

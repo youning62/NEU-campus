@@ -1,4 +1,49 @@
-READY FOR REVIEW (r2) (Z4 fit-out, prefix FX_, 2026-12-21; fitout-r2 from r2-upper-brief.md §3 Z4 and the user photos upper-01..05)
+READY FOR REVIEW (r2.1) (Z4 fit-out, prefix FX_, 2026-12-21; user feedback on r2: "keep it like the photos", totem 2 blocks the way, walkway left of the boards too narrow)
+
+## r2.1: questions / requests to the lead (top)
+1. **No shell request for the board widths.** The cause was mine, not the shell. plan.json bridge_over_busway is symmetric about the vault axis (+-6.95 U at V 52-88), and so is the shell.
+   - What was wrong: the photo-01 camera pose was wrong sideways. Every photo-01 floor point came out about 1.7 U too far NE.
+   - How I measured it: the NE bench in photo 01 back-projects to axis +8.08 U, but it stands against the bridge rail at about axis +6.38. A camera translation moves all floor points by the same vector, so P01_DU = -1.70 U applies to every photo-01 item.
+   - Corrected photo-01 pose: (39.8, 38.5) = world "-1.36,4.6,356.73,206.7,0,44.5".
+2. **The FVM / CS booth order along the row is still uncertain (low confidence).**
+   - Photo 04 and Commons "Ruggles station interior March 2025 2" (c4) both put the bank and the round booth SW of the SW vault column row, on the unpaid floor between the OL gates and Dunkin'. That is how they are now built.
+   - c4 may show the booth NEARER the gates than the machines; photo 04 reads the other way. I kept the photo-04 order (row NW, booth SE).
+   - A swap needs a solved c4 pose, which I could not get. The compare from my best-guess c4 pose is `research/raw/interiors/ruggles-station/compare/fitout-r2.1-commons-march2025-2.png`, and it does not match the photo well.
+3. **Photo-05 long sign** (NORTHEASTERN UNIV / COMMUTER RAIL / ORANGE LINE / BUSWAY): still SW fascia, V 30 (pose unsolved). c4 confirms it is on the SW column-row fascia facing SW, so its readers are people coming from the gates.
+4. **Pre-2025 fare-gate line:** no new source found, so it is unchanged (GTFS node).
+5. **Web search (2026-12-21):**
+   - Commons: the API rate-limited my requests ("too many requests"). The 38 Commons files already in `research/raw/interiors/ruggles-station/commons/img/` were re-checked; Ruggles_main_level.JPG and ..._March_2025_2.jpg are the useful ones.
+   - Web search found only text pages, no layout photos: https://mbta.com/stops/place-rugg, https://www.mbta.com/projects/commuter-rail-station-fare-gates, https://en.wikipedia.org/wiki/Ruggles_station.
+   - Yelp, Google and Flickr pages were not reachable as images. `web-2026-12-21/` is still empty.
+
+## r2.1: what changed (zone_fitout.py) and the "does it make sense" pass
+| item | r2 | r2.1 | why |
+|---|---|---|---|
+| photo-01 items | pose (41.5, 38.5) | every point + P01_DU (-1.70 U) | calibrated on the bench at the plan rail (above) |
+| Dunkin' kiosk | front U 35.6 | front U 33.9 (V 38.5-44.5) | P01_DU. The front is now close to the SW column row, as c4 shows; the twin columns at V 41.05 / 41.95 sit inside the kiosk (photo 04: column with plates next to the Dunkin' sign) |
+| queue stanchions, COLUMBUS AVE sign, totem 1 | photo-01 points | + P01_DU | same calibration; totem 1 now at axis +1.2 U, NW of the boards and clear of the queue |
+| display boards 1-3 | axis +2.0 ... +2.9 U | ON the vault axis, same V (48.5-52.7, 55.7-59.7, 66.7-70.6) | user: equal walkway width on both sides. Now about 6.0 m clear each side to the bridge edges (the benches are symmetric) |
+| totem 2 (SE ext.) | axis -3.5 U at V 96.4, broadside (face -AX) | turned 90 deg: face +AXN (toward the walkway), centre axis -6.55 U (against the SW rail at -6.95), V 98.5 between twin columns 95.95 / 101.05 | user: it blocked the walkway |
+| FVM bank (6) | U 38.5 V 24-30 facing +U (where photo 04 / c4 show open floor) | back line axis -7.3 U, V 27.5-32.6, facing SW onto the unpaid gate-approach floor | photo 04 + c4. Reachable from the vault NW of the bank (V 24-27.5) and SE of it (V 33-38.5); it ends 0.9 m NW of the lead's main-deck tour line V 33.5 |
+| CS booth | (38.85, 31.85) | (33.0, 35.4), window and sign facing NE (vault) | between the gates and Dunkin', 1.9 m from Dunkin' NW face, 5.6 m from the gate line, clear of the tour |
+| ENTER signs, ATM 1/2, police booth, arcade, monolith, oars, benches, bins | - | unchanged | checked: none blocks a route or head. The clearance check still skips bench 1_1 (S_BUSB) and bin 3 (ESC135) automatically |
+| FORSYTH sign | - | unchanged | it faces SE, toward people walking NW to Forsyth, who are its readers |
+
+Shell result: the main-deck tour that failed in r2 now passes (the r2 FVM row and booth were on its line).
+
+## r2.1: compares (git-ignored)
+- `research/raw/interiors/ruggles-station/compare/fitout-r2.1-upper-01.png`: corrected pose. Totem left, boards centred with walkway on both sides, Dunkin' and queue right.
+- `.../fitout-r2.1-upper-01-oldpose.png`: the r2 pose, for comparison.
+- `.../fitout-r2.1-commons-march2025-2.png`: best-guess c4 pose "-11.66,4.6,345.03,213.7,0,58.4".
+
+## r2.1: build + walk test (scratch `.agent/ruggles-fitout-r2/b`, shell + circulation + below + fitout)
+- [stats] visible tris 48033, materials 20; GLB 2.77 MB. Fit-out tris are unchanged from r2.
+- fitout-routes.json: SUMMARY 30 / 30 passed (records 22-26 rewritten, 2 added: NE strip of the boards, SW rail past totem 2)
+- shell-routes.json: SUMMARY 25 / 25 passed
+- circulation-routes.json: SUMMARY 46 / 46 passed
+- below-routes.json: SUMMARY 13 / 13 passed
+
+r2 history: READY FOR REVIEW (r2) (Z4 fit-out, prefix FX_, 2026-12-21; fitout-r2 from r2-upper-brief.md §3 Z4 and the user photos upper-01..05)
 
 ## r2: questions / requests to the lead (top)
 1. **Photo 04 (FVMs + customer-service booth) is NOT fully solved: low confidence.**

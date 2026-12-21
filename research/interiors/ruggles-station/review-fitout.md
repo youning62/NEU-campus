@@ -108,3 +108,22 @@ Rulings:
 - **Q3:** applied to shell-routes.json.
 - **Q4** (visual-only belts), **Q5** (totem 2 at axis − 3.5), **Q6** (Dunkin' depth and length NOT FOUND), **Q7** (photo era conflicts, kept): accepted.
 - **Photo 01 compare:** matches. Dunkin' now sits off the walkway, facing NE.
+
+## Round r2.1 (2026-12-21, lead): ACCEPT, with two small lead polish edits after the freeze
+
+Checked against the user's rulings:
+- **(b) Totem 2** is turned 90° against the SW rail. The SE-extension walkway is clear (shot `ruggles-r21-se-totem`).
+- **(c) Photo-01 boards** are on the vault axis, with about 6 m clear on each side. The corrected P01 compare matches (`ruggles-r21-compare-p01`).
+- **(d) "Does it make sense" pass:**
+  - FVM bank and CS booth now sit SW of the SW column row (photo 04 plus Commons March 2025 2). Accepted at low confidence; the web researcher may refine it.
+  - Dunkin' front at U 33.9: OK.
+
+Lead edits in `zone_fitout.py`, from my own "does it make sense" pass on the shots:
+1. `_sign()` is double-sided by default. The blank white back of the NORTHEASTERN / FORSYTH ST sign read as a missing sign in the photo-03 view.
+2. Bus countdown screens: the blank emissive white face is replaced by a dark screen with three amber departure rows.
+
+These add 2.3k tris (now 50,369). The GLB is 2.94 MB, close to the 3 MB cap: any further text must stay at `res=2`, or something else must be cut.
+
+Walk test on the exported model: shell 25/25, below 13/13, fitout 30/30, circulation 46/46.
+
+Open, cosmetic: the OL totem map panels are plain white.
