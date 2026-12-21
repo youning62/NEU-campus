@@ -14,10 +14,16 @@ import PROPS from './_site-curry-east/props.json';
 
 export const meta = {
   name: 'Curry east service lane', zh: '柯里学生中心东侧下沉服务道', region: 'core',
-  sources: ['owner photos cur1-cur6 (reference only)', 'osm:footway / service ways east of Blackman, Science Quad, Sculpture Park',
+  sources: ['owner photos cur1-cur6 + curryrear1 (reference only)', 'research/regions/core-aerial.jpg (rear quad sphere)', 'osm:footway / service ways east of Blackman, Science Quad, Sculpture Park',
     'building modules ell-hall / blackman-auditorium / curry-student-center / mugar-life-sciences (face lines)'],
 };
 export const replaces = [];
+// curryrear pass: the two short OSM footways across the rebuilt rear quad (Curry south-east, by the footbridge stair) are
+// repaved here (brick plaza + crosswalk), so ground must not draw them under the new paving
+export const hidesRoads = [
+  { near: [179.0, 106.0], near2: [187.0, 107.0], r: 1.5 },
+  { near: [187.0, 107.0], near2: [193.0, 112.0], r: 1.5 },
+];
 
 const inPoly = (x, z, p) => {
   let c = false;
@@ -82,7 +88,7 @@ export async function build(ctx) {
   // ---- trees: greenery plants the site trees; keep its data / fill trees out of the sunken lane (they'd float at 0)
   ctx.siteKeepOut = ctx.siteKeepOut || [];
   ctx.siteKeepOut.push(P.mask);
-  for (const k of PROPS.keepOut || []) ctx.siteKeepOut.push(k);   // Robinson corner bed (cur4): no streetscape lamp / scatter in it
+  for (const k of PROPS.keepOut || []) ctx.siteKeepOut.push(k);   // Robinson corner bed (cur4) + the rear quad (curryrear): no scatter
   ctx.siteTrees = ctx.siteTrees || [];
   for (const t of PROPS.trees) ctx.siteTrees.push(t);
 

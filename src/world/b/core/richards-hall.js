@@ -25,6 +25,7 @@ const PAR = 0.7;                        // parapet height above the roof membran
 const FFL = [2.0, 5.7, 9.4, 13.1];      // main floor levels (basement half below grade)
 const STRIP_TOP = 17.4;
 const TR = 0.28;                        // half height of the metal transom at each floor line in the strips
+const G = 0.15, TER = 1.75;             // quad paving top; main-entrance landing / door sill (10 risers of 0.16)
 
 // OSM w29942264 (game coords)
 const POLY = [[28.7, 28.2], [19.3, 11.7], [34.6, 2.9], [30.9, -3.8], [28.2, -8.4], [26.5, -11.5], [22.8, -18.0],
@@ -136,13 +137,21 @@ export async function build(ctx) {
     const flip = Math.hypot(F.a[0] - 60.7, F.a[1] - 9.9) > 5;   // x measured from the south end (60.7, 9.9)
     const first = flip ? F.L - 2.1 - 17 * 3.4 : 2.1;
     const ROWS = [[2.95, 5.3, 'steelB2x5'], [5.85, 9.1, 'steelB2x5'], [9.6, 12.8, 'steelB2x5'], [13.3, 17.2, 'steelB2x5']];
+    // fronts pass 2026-12-21 (owner photos 3/4, OSM steps w/ quad foot at (55.2,-23.2)): the main entrance is the three
+    // central bays (k 7-9) at the main-floor landing TER, reached by a wide granite stair; the ramp runs south (left
+    // seen from the quad). Stair, ramp, cheek walls, rails and lanterns are Blender (fronts_rich_* in richards-hall.blend);
+    // the door bays' strips start at the 2nd floor, and the basement windows behind the stair/ramp (k 7-13) are dropped.
     for (let k = 0; k < 17; k++) {
       const c = first + (k + 0.5) * 3.4;
-      m.strip(E.quad, c - 1.075, c + 1.075, 2.95, 17.2, ROWS, { spandrel: frameM, depth: 0.2 });
-      if (k !== 8) basementWin(E.quad, c - 0.95, c + 0.95);
+      const door = k >= 7 && k <= 9;
+      m.strip(E.quad, c - 1.075, c + 1.075, door ? 5.85 : 2.95, 17.2, door ? ROWS.slice(1) : ROWS, { spandrel: frameM, depth: 0.2 });
+      if (k < 7 || k > 13) basementWin(E.quad, c - 0.95, c + 0.95);
     }
     const sDoor = first + 8.5 * 3.4;
-    m.door(E.quad, sDoor, 1.9, 2.5, { y: 0.15, type: 'door2', depth: 0.4, surround: { mat: stone, w: 0.3, d: 0.1, top: 0.15 } });
+    // centre: tall glazed door + transom in a broad limestone frame; sides: door + transom with a narrow surround
+    m.door(E.quad, sDoor, 2.0, 3.4, { y: TER, type: 'door2', depth: 0.4, transom: [1.0, 'alu2x1'], surround: { mat: stone, w: 0.4, d: 0.12, top: 0.6 } });
+    for (const ds of [-3.4, 3.4]) m.door(E.quad, sDoor + ds, 1.7, 2.9, { y: TER, type: 'door2', depth: 0.35, transom: [0.6, 'alu2x1'], surround: { mat: stone, w: 0.25, d: 0.1, top: 0.3 } });
+    frontStair(ctx, F, sDoor);
   }
 
   // ---- court facades 4/5/6 (facade-court.json)
@@ -193,4 +202,40 @@ export async function build(ctx) {
   K.collide();
   K.label({ name: 'Richards Hall', zh: '理查兹楼', teleport: { x: 86, z: -30, yaw: 110 } });
   K.finish();
+}
+
+/**
+ * Quad (main) entrance stair + double-back ramp: walkable + colliders only (geometry: fronts_rich_* in
+ * assets/blender/core/richards-hall.blend, built by .agent/fronts/rich_stair.py; keep the numbers in step).
+ * Frame: u along the facade from the centre door (+u = south), d outward. 10 risers 0.16 / 0.40 from the quad to a 3.0 m
+ * landing at the three doors, 10.8 m between 0.6 m sloping granite cheek walls; ramp 1:12 south along the wall: upper
+ * lane d 0-1.8 from the landing (u 8.0) down to a turn landing (u 17.6-19.4, 0.95), lower lane d 2.2-3.7 back to grade at u 8.0.
+ */
+function frontStair(ctx, F, sC) {
+  const HW = 5.4, CW = 0.6, LAND = 3.0, RISE = 0.16, RUN = 0.40, N = 10, dEnd = LAND + N * RUN;
+  const RS0 = 8.0, RS1 = 17.6, TURN1 = 19.4, MIDH = TER - (RS1 - RS0) / 12;
+  // F runs from the south corner (60.7, 9.9) northward, so u = sC - s puts +u to the south
+  const quad = (a, b, d0, d1) => [F.P(sC - a, 0, d0), F.P(sC - b, 0, d0), F.P(sC - b, 0, d1), F.P(sC - a, 0, d1)].map((p) => [p[0], p[2]]);
+  const loc = (x, z) => [sC - ((x - F.a[0]) * F.t[0] + (z - F.a[1]) * F.t[1]), (x - F.a[0]) * F.n[0] + (z - F.a[1]) * F.n[1]];
+  ctx.walkable.addFn(quad(-HW - CW, HW, 0, dEnd + 0.05), (x, z) => {
+    const [u, d] = loc(x, z);
+    if (d <= LAND) return TER;
+    if (u >= -HW) return Math.max(G, TER - Math.ceil((d - LAND) / RUN - 1e-6) * RISE);
+    return 0;
+  });
+  ctx.walkable.addFn(quad(HW, TURN1, 0, 3.7), (x, z) => {
+    const [u, d] = loc(x, z);
+    if (d <= 1.8) return u <= RS0 ? TER : u <= RS1 ? TER - (u - RS0) / 12 : MIDH;
+    if (u > RS1) return MIDH;
+    if (d >= 2.2 && u >= RS0) return MIDH - (RS1 - u) / 12;
+    return 0;
+  });
+  // cheek walls (sloping parapets 0.45 m over the nosings), ramp divider / guard / end walls
+  for (const [a, b, d0] of [[-HW - CW, -HW, 0], [HW, HW + CW, 2.2]]) {
+    ctx.colliders.addPolygon(quad(a, b, d0, LAND + 5 * RUN), 0, TER + 0.5);
+    ctx.colliders.addPolygon(quad(a, b, LAND + 5 * RUN, dEnd + 0.15), 0, 1.4);
+  }
+  ctx.colliders.addPolygon(quad(HW, RS1, 1.8, 2.2), 0, TER + 0.95);
+  ctx.colliders.addPolygon(quad(RS0, TURN1 + 0.2, 3.7, 3.9), 0, MIDH + 0.95);
+  ctx.colliders.addPolygon(quad(TURN1, TURN1 + 0.2, 0, 3.9), 0, MIDH + 0.95);
 }

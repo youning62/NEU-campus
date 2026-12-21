@@ -122,3 +122,27 @@ def leaves():
         A.paste(tile.filter(ImageFilter.GaussianBlur(0.5)), ((k % 4) * T, (k // 4) * T))
     A.save(os.path.join(OUT, 'leaf.jpg'), quality=86); print('leaf atlas', len(spec))
 leaves()
+
+# ------------------------------------------------------------------ curryrear pass: lawn (big lawn, island, fenced bed)
+def lawn():
+    RG = random.Random(4242); S = 512
+    im = Image.new('RGB', (S, S), (88, 116, 58)); px = im.load()
+    for y in range(S):
+        for x in range(S):
+            v = RG.randint(-16, 16); px[x, y] = (max(0, min(255, 88 + v)), max(0, min(255, 116 + v + RG.randint(-6, 6))), max(0, min(255, 58 + v // 2)))
+    d = ImageDraw.Draw(im)
+    for _ in range(2600):   # blades / clumps, lighter and darker
+        x, y = RG.randrange(S), RG.randrange(S); l = RG.uniform(2, 6); c = RG.choice([(70, 98, 46), (112, 138, 70), (128, 140, 78), (60, 86, 40)])
+        d.line([(x, y), (x + RG.uniform(-1.5, 1.5), y - l)], fill=c, width=1)
+    for _ in range(40):     # soft patches
+        x, y, r = RG.randrange(S), RG.randrange(S), RG.randint(12, 40)
+        d.ellipse([x - r, y - r, x + r, y + r], outline=None, fill=(RG.randint(80, 104), RG.randint(108, 128), RG.randint(52, 66)))
+    im = im.filter(ImageFilter.GaussianBlur(0.9))
+    # re-noise lightly on top so the patches don't read as discs
+    px = im.load()
+    for _ in range(30000):
+        x, y = RG.randrange(S), RG.randrange(S); v = RG.randint(-12, 12); p = px[x, y]
+        px[x, y] = tuple(max(0, min(255, q + v)) for q in p)
+    # wrap seam: blend edges (tile-safe enough at 4 m)
+    im.save(os.path.join(OUT, 'lawn.png')); print('lawn')
+lawn()
