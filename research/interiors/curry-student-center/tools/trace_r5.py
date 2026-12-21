@@ -76,10 +76,16 @@ COLUMNS = {
 # walls: kind solid = full height opaque + collider; the 'h' key = top (default: ceiling of that zone)
 WALLS = {
     # long corridor (photos 08/09) and its north end
-    'corr_n_bookstore': {'px': [[25, 397], [100, 397]], 'kind': 'storefront', 'note': 'dashed = glazing; BOOKSTORE (photo 08)'},
-    'corr_n_opening':   {'px': [[-17, 397], [25, 397]], 'kind': 'closed_opening', 'note': 'red-framed opening to the corridor beyond (photo 08 left), closed in game'},
-    'corr_e_info':      {'px': [[100, 397], [100, 530], [80, 542]], 'kind': 'solid'},
-    'party_liner':      {'px': [[-17, 397], [-17, 1030]], 'kind': 'solid', 'note': 'x -17 = v 57.2: just inside the exterior party wall (v 57.4-57.8); plan cut at x 0'},
+    # long corridor (photos 08/09; r5.1 user walk-through): diamond entrance -> corridor along the north party wall ->
+    # exit vestibule at the east end (dashed = glazing), facing Mugar Life Sciences. The corridor's north side (NU tunnel
+    # portal to Ell Hall, Campus Store, info desk + map walls) is beyond the plan's cut edge x 0: placed on the party liner.
+    'corr_ne':      {'px': [[-17, 405], [25, 405]], 'kind': 'solid', 'note': 'south wall of the grey service room (px 0-28 x 255-405)'},
+    'exit_inner':   {'px': [[25, 405], [100, 405]], 'kind': 'glass_screen', 'note': 'dashed: glass screen corridor | exit vestibule, doorway in the middle'},
+    'exit_outer':   {'px': [[25, 232], [100, 232]], 'kind': 'exterior_glass', 'note': 'dashed: exterior glazing facing east (Mugar), exit door'},
+    'exit_vest_n':  {'px': [[25, 405], [25, 232]], 'kind': 'solid', 'doors_px_y': [[307, 353]], 'note': 'closed double door to the grey service room'},
+    'exit_vest_s':  {'px': [[100, 397], [100, 232]], 'kind': 'solid', 'doors_px_y': [[317, 337]], 'note': 'closed door to the enclosed NE stair (px 100-183 x 307-432)'},
+    'corr_e_info':  {'px': [[100, 397], [100, 530], [80, 542]], 'kind': 'solid'},
+    'party_liner':  {'px': [[-17, 405], [-17, 1030]], 'kind': 'solid', 'note': 'x -17 = just inside the exterior party wall (v 57.4-57.8); plan cut at x 0'},
     # market (area 5)
     'market_w': {'px': [[80, 542], [73, 577], [73, 828], [100, 853], [135, 843]], 'kind': 'solid'},
     'market_n': {'px': [[80, 542], [255, 542]], 'kind': 'solid'},
@@ -130,11 +136,13 @@ DINING = {
 NW = {
     'diamond_px': [[0, 983], [100, 983], [100, 1087], [0, 1087]],   # glass vestibule of the red-canopy entrance
     'gray_stair_px': [[100, 917], [185, 1090]],                     # 180-deg two-flight stair next to it (enclosed)
-    'switchback_room_px': [[205, 917], [335, 1110]],                # white 'UP' switchback + porch: inside the exterior's open court -> NOT BUILT
+    'switchback_room_px': [[205, 917], [335, 1110]],
+    'ne_stair_px': [[100, 307], [183, 432]],                        # grey enclosed switchback stair by the exit vestibule (closed door)                # white 'UP' switchback + porch: inside the exterior's open court -> NOT BUILT
 }
 
 NOT_FOUND = [
     'east part of the floor beyond y 228 under the PCA logo (closed off)',
+    'corridor north side (tunnel to Ell, Campus Store, info/map walls): beyond the plan cut edge -> placed on the party liner from photos 08/09 + the user walk-through',
     'shop names other than those readable in photos 05/06 (Taco Bell, UBURGER, boost, Kitchen, Popeyes): plain panels',
     'kiosk at px (915-990, 770-830): purpose not readable -> closed white box',
     'switchback stair room + porch (px 205-345, 917-1215): lies in the exterior module\'s open NW court -> not built',
@@ -146,7 +154,7 @@ def overlay():
     from PIL import Image, ImageDraw
     im = Image.open(IMG).convert('RGB'); d = ImageDraw.Draw(im)
     for k, w in WALLS.items():
-        col = {'solid': (0, 90, 255), 'counter': (255, 140, 0), 'storefront': (0, 200, 200), 'closed_opening': (150, 0, 200)}[w['kind']]
+        col = {'solid': (0, 90, 255), 'counter': (255, 140, 0), 'storefront': (0, 200, 200), 'closed_opening': (150, 0, 200), 'glass_screen': (0, 200, 200), 'exterior_glass': (0, 160, 90)}[w['kind']]
         d.line([tuple(p) for p in w['px']], fill=col, width=3)
     for r in COLUMNS.values():
         for x, y in r['px']: d.rectangle([x - 6, y - 6, x + 6, y + 6], outline=(0, 160, 0), width=2)
@@ -169,11 +177,11 @@ CAMERAS = [
     ('04 dining red columns b', (900, 960), 190, 'same band as 02, closer to the H row', 'low'),
     ('05 dining pit + mezzanine', (400, 1120), 0, 'camera on the raised west (left) rim, rails dropping into the pit, bridge + WA glass right, green stair + Taco Bell left', 'medium'),
     ('06 food shops high tables', (400, 700), 0, 'shop counters left (top edge), row-e red columns + bins right, Starbucks at the far end', 'high'),
-    ('08 corridor bookstore info', (45, 640), 270, 'looking east (corridor runs E-W): opening left, BOOKSTORE glass front ahead, i pillar + desk right', 'medium'),
-    ('09 corridor info map wall', (20, 900), 270, 'looking east along the market wall: map wall right, wood counter, white desk far', 'medium'),
-    ('10 Starbucks round counter ramp', (1075, 520), 275, 'round counter ahead, ramp right climbing behind it, booths + windows right', 'medium'),
+    ('08 corridor bookstore info', (69, 769), 180, 'r5.1: looking north at the corridor north wall: tunnel opening left, BOOKSTORE, i pillar, map wall right, white desk front right (user: tunnel -> store -> info on the left walking east)', 'medium'),
+    ('09 corridor info map wall', (36, 427), 90, 'r5.1: from the east end looking west: big circle map wall right (north wall), wood counters + circles wall, white desk + i far', 'medium'),
+    ('10 Starbucks round counter ramp', (1133, 520), 270, 'r5.1: looking east: ring parapet (raised bar platform) left-centre, ramp mouth front, ramp curving right (south) to the back, booths + windows right', 'medium'),
     ('11 Starbucks lounge', (1090, 700), 265, 'purple wall left (x 1022), tan column with TV right (1148, 553), counter far', 'medium'),
-    ('12 Starbucks counter', (1105, 280), 0, 'service counter left running to the south windows (siren on glass)', 'low'),
+    ('12 Starbucks counter', (1089, 325), 0, 'r5.1: on the bar platform aisle looking south: service counter + menu boards left, siren on the south glass ahead right, ramp-top rail ahead', 'medium'),
     ('13 PCA render dining', (560, 1150), 200, 'render: mezzanine across, red columns, folding doors on the WA glass left', 'low'),
 ]
 

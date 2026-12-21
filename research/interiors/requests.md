@@ -230,3 +230,24 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
     (plan px x 462 / 905, y ≈ 1290, ≈ v 16 and v 36), lane A has one door on the west face at v 27.6. Also the WA interior floor
     is raised (rims at y 0.75, 4 risers above the hall): the teleport lands on the rim (in y 0.75); the outside sill is 0.15.
     FYI only unless lane A wants to follow the plan. Curry r5.
+27. (curry-student-center, lane A `src/world/b/core/curry-student-center.js` MAIN polygon edge W(4.8, vN) -> W(4.8, 49),
+    **high priority**, same kind as 22) **Brick face inside the canopy entrance.** The MAIN mass draws its u = 4.8 face (v 49..57.4)
+    as brick facing west, i.e. into the E1 canopy block. The E1 side is already hidden and the colliders skip it, but the brick
+    face stays: entering through the canopy door, the player stands on the vestibule landing (lane B r5.1, u 2.5..4.8) and
+    looks straight at a brick wall where the corridor should be (walkable, but blind). Shot `.agent/curry-r5/r51_c_corridor`
+    (old pose from the landing). Request: hide the MAIN u = 4.8 edge below the E1 top (10.0), as `E1.hideEdges` does on the
+    other side. Curry r5.1, 2026-12-21.
+28. (curry-student-center, lane A, medium) **East exit toward Mugar Life Sciences.** The user: the corridor along the north wall
+    ends at another exit that faces Mugar Life Sciences, with Dodge Hall's ramp going down on its left. The PCA plan has it as
+    a glazed exit vestibule (plan px 25..100 x 232..405 = u 31.0..38.8, v 52.3..55.7) whose exterior glass is at u ≈ 38.8,
+    facing east; north of it a small service room, south of it an enclosed stair. Lane A's main block continues to u 48.9
+    there, with only a 1.0 m steel service door on the u = 48.9 face (v 52.25). Lane B's teleport uses that service door
+    (out world (146.87, 43.78)). Request: either cut the exterior back to the plan (exterior glazing + a glazed double door at
+    u ≈ 38.8, v 53.1..54.7; the strip u 38.8..48.9, v 52.3..55.7 becomes outdoors) or replace the service door with a glazed
+    entrance door; lane B then moves the door's out point. Curry r5.1.
+29. (curry-student-center, lane A + user, low / FYI) **North side of the corridor.** The plan is cut at the corridor's north
+    edge, which georeferences onto lane A's Curry/Blackman party wall (v 57.4..57.8). The user's walk-through puts the NU
+    tunnel to Ell Hall and the Northeastern University Campus Store on the corridor's north side, i.e. inside Blackman's
+    footprint. Lane B built both as fronts on the party wall (tunnel: red portal + closed doors; store: glass front + closed
+    door + shallow display). If the real boundary is further north, the party wall would move; no action unless the user
+    confirms. Curry r5.1.

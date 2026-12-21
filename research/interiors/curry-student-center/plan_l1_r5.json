@@ -437,51 +437,135 @@
   }
  },
  "walls": {
-  "corr_n_bookstore": {
+  "corr_ne": {
+   "px": [
+    [
+     -17,
+     405
+    ],
+    [
+     25,
+     405
+    ]
+   ],
+   "kind": "solid",
+   "note": "south wall of the grey service room (px 0-28 x 255-405)",
+   "uv": [
+    [
+     30.99,
+     57.65
+    ],
+    [
+     30.985,
+     55.748
+    ]
+   ]
+  },
+  "exit_inner": {
    "px": [
     [
      25,
+     405
+    ],
+    [
+     100,
+     405
+    ]
+   ],
+   "kind": "glass_screen",
+   "note": "dashed: glass screen corridor | exit vestibule, doorway in the middle",
+   "uv": [
+    [
+     30.985,
+     55.748
+    ],
+    [
+     30.976,
+     52.351
+    ]
+   ]
+  },
+  "exit_outer": {
+   "px": [
+    [
+     25,
+     232
+    ],
+    [
+     100,
+     232
+    ]
+   ],
+   "kind": "exterior_glass",
+   "note": "dashed: exterior glazing facing east (Mugar), exit door",
+   "uv": [
+    [
+     38.821,
+     55.727
+    ],
+    [
+     38.812,
+     52.33
+    ]
+   ]
+  },
+  "exit_vest_n": {
+   "px": [
+    [
+     25,
+     405
+    ],
+    [
+     25,
+     232
+    ]
+   ],
+   "kind": "solid",
+   "doors_px_y": [
+    [
+     307,
+     353
+    ]
+   ],
+   "note": "closed double door to the grey service room",
+   "uv": [
+    [
+     30.985,
+     55.748
+    ],
+    [
+     38.821,
+     55.727
+    ]
+   ]
+  },
+  "exit_vest_s": {
+   "px": [
+    [
+     100,
      397
     ],
     [
      100,
-     397
+     232
     ]
    ],
-   "kind": "storefront",
-   "note": "dashed = glazing; BOOKSTORE (photo 08)",
-   "uv": [
+   "kind": "solid",
+   "doors_px_y": [
     [
-     31.347,
-     55.747
-    ],
+     317,
+     337
+    ]
+   ],
+   "note": "closed door to the enclosed NE stair (px 100-183 x 307-432)",
+   "uv": [
     [
      31.338,
      52.35
-    ]
-   ]
-  },
-  "corr_n_opening": {
-   "px": [
-    [
-     -17,
-     397
     ],
     [
-     25,
-     397
-    ]
-   ],
-   "kind": "closed_opening",
-   "note": "red-framed opening to the corridor beyond (photo 08 left), closed in game",
-   "uv": [
-    [
-     31.352,
-     57.649
-    ],
-    [
-     31.347,
-     55.747
+     38.812,
+     52.33
     ]
    ]
   },
@@ -520,7 +604,7 @@
    "px": [
     [
      -17,
-     397
+     405
     ],
     [
      -17,
@@ -528,11 +612,11 @@
     ]
    ],
    "kind": "solid",
-   "note": "x -17 = v 57.2: just inside the exterior party wall (v 57.4-57.8); plan cut at x 0",
+   "note": "x -17 = just inside the exterior party wall (v 57.4-57.8); plan cut at x 0",
    "uv": [
     [
-     31.352,
-     57.649
+     30.99,
+     57.65
     ],
     [
      2.682,
@@ -1836,6 +1920,28 @@
      41.792
     ]
    ]
+  },
+  "ne_stair_px": {
+   "px": [
+    [
+     100,
+     307
+    ],
+    [
+     183,
+     432
+    ]
+   ],
+   "uv": [
+    [
+     35.415,
+     52.339
+    ],
+    [
+     29.743,
+     48.595
+    ]
+   ]
   }
  },
  "cameras": [
@@ -1926,43 +2032,43 @@
   {
    "image": "08 corridor bookstore info",
    "px": [
-    45,
-    640
+    69,
+    769
    ],
    "uv": [
-    20.339,
-    54.87
+    14.493,
+    53.799
    ],
-   "yaw_img_deg": 270,
-   "features": "looking east (corridor runs E-W): opening left, BOOKSTORE glass front ahead, i pillar + desk right",
+   "yaw_img_deg": 180,
+   "features": "r5.1: looking north at the corridor north wall: tunnel opening left, BOOKSTORE, i pillar, map wall right, white desk front right (user: tunnel -> store -> info on the left walking east)",
    "confidence": "medium"
   },
   {
    "image": "09 corridor info map wall",
    "px": [
-    20,
-    900
+    36,
+    427
    ],
    "uv": [
-    8.565,
-    56.034
+    29.987,
+    55.252
    ],
-   "yaw_img_deg": 270,
-   "features": "looking east along the market wall: map wall right, wood counter, white desk far",
+   "yaw_img_deg": 90,
+   "features": "r5.1: from the east end looking west: big circle map wall right (north wall), wood counters + circles wall, white desk + i far",
    "confidence": "medium"
   },
   {
    "image": "10 Starbucks round counter ramp",
    "px": [
-    1075,
+    1133,
     520
    ],
    "uv": [
-    25.65,
-    8.204
+    25.643,
+    5.577
    ],
-   "yaw_img_deg": 275,
-   "features": "round counter ahead, ramp right climbing behind it, booths + windows right",
+   "yaw_img_deg": 270,
+   "features": "r5.1: looking east: ring parapet (raised bar platform) left-centre, ramp mouth front, ramp curving right (south) to the back, booths + windows right",
    "confidence": "medium"
   },
   {
@@ -1982,16 +2088,16 @@
   {
    "image": "12 Starbucks counter",
    "px": [
-    1105,
-    280
+    1089,
+    325
    ],
    "uv": [
-    36.517,
-    6.816
+    34.481,
+    7.546
    ],
    "yaw_img_deg": 0,
-   "features": "service counter left running to the south windows (siren on glass)",
-   "confidence": "low"
+   "features": "r5.1: on the bar platform aisle looking south: service counter + menu boards left, siren on the south glass ahead right, ramp-top rail ahead",
+   "confidence": "medium"
   },
   {
    "image": "13 PCA render dining",
@@ -2010,6 +2116,7 @@
  ],
  "not_found": [
   "east part of the floor beyond y 228 under the PCA logo (closed off)",
+  "corridor north side (tunnel to Ell, Campus Store, info/map walls): beyond the plan cut edge -> placed on the party liner from photos 08/09 + the user walk-through",
   "shop names other than those readable in photos 05/06 (Taco Bell, UBURGER, boost, Kitchen, Popeyes): plain panels",
   "kiosk at px (915-990, 770-830): purpose not readable -> closed white box",
   "switchback stair room + porch (px 205-345, 917-1215): lies in the exterior module's open NW court -> not built",

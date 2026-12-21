@@ -19,6 +19,51 @@ Pipeline:
 - `assets/blender/interiors/curry-student-center/zone_l1.py` builds L1 from `plan_l1_r5.json`.
 - `assets/blender/interiors/curry-student-center.py` runs the build (`ZONES = ['l1']`) and exports the GLB and `glb.js`.
 
+## r5.1 changes (user answers, 2026-12-21)
+
+- **Stairs (Q1).** Every stair is the one the PCA plan draws, and nothing else:
+  - the green glass stair (flight, landing, flight; gated at the top);
+  - the grey enclosed two-flight stair next to the canopy diamond (ends at a closed door at 4.3);
+  - the SW enclosed stair (closed);
+  - the grey enclosed stair beside the new exit vestibule (closed door);
+  - the Starbucks stair;
+  - the WA steps and ramp drawn as "DN".
+  - The r5 left-rim steps were inferred, not drawn on the plan, so they are **removed**.
+  - The plan's switchback "UP" room in the NW court is still not built: it lies in lane A's open court.
+- **Library-side dining (Q2).** The raised dining zone on the Snell Library side is the plan's **south wing of the West Addition**: rim_r, plan px x 892–1025, y 1097–1238, uv u −4.3..−2.1, v 10.75..16.3.
+  - Snell's NW wing is south-west of it (world x 87–115, z 112–134), visible through the WA glass in `r51_c_rim_lib.png`.
+  - It sits at RIM 0.75, 4 risers above the pit at L1, with the steps where r5 had them (toward the band at the H row) and guards on the other edges.
+  - The pit is the plan's red dashed rectangle. The north rim and the street-door bump stay raised too (photo 05 is taken from a raised zone; the bump has the plan's "DN" line y 1192).
+  - Contradiction noted:
+    - The plan's "DN" labels at the H row (y 1075) and at y 1192 can also be read as the whole West Addition lying *below* the hall, with the bump lowest.
+    - That cannot be built here, because the engine has nothing below y = 0 and all street doors are at 0.15.
+    - The model keeps "pit at hall level, rims and bump 4 steps up". **Question for the user.**
+- **Starbucks (Q3, photo 10, plan).**
+  - **Ring and platform.** The round tan stucco "ring" (plan circle c (1113, 389), r 50 px = 2.27 m) is the **parapet of the raised bar platform**, not a counter. The disc inside it and the whole area behind it are at RIM 0.75: back bar, menu boards, service counter, STARBUCKS pillar.
+  - **Ramp (right).** Seen from the lounge, the right side holds the **accessible curved ramp**, rising from L1 at the ring's west side to RIM at its south side (about 4.7 m, 1:8, 18 chords).
+    - It runs between the ring and an outer tan wall with black handrails on both sides.
+    - The outer wall continues to the south wall as the platform's west edge: the plan's "right arc".
+  - **Stair (left).** On the ring's north side is a **4-riser stair** (v 8.8 to the purple wall) up onto the platform.
+  - **Photo 12.** The ~2 m offset against photo 12 was the camera pose, not the model. Photo 12 is taken on the platform aisle between the service counter and the ring, looking south; pose corrected.
+- **Corridor (Q5, user walk-through + photos 08/09).** Enter at the red-canopy diamond. Inside, a landing at RIM, then 4 steps down through the glass screen into the corridor ("the door with the sunken stairs"; not drawn on the plan).
+  - On the LEFT (north wall), from west to east:
+    1. **NU tunnel portal** (u 6.6–10.0): a red-framed opening with closed doors. The tunnel heads north (+v, NNW) toward Ell Hall, about 60 m away, past Blackman; not built yet.
+    2. **Campus Store** (u 11.0–16.2): glass front, closed double door, BOOKSTORE sign (readable in photo 08), shallow lit display.
+    3. **Info area**: teal "i" pillar (u 16.6–17.5), white info desk in front, teal patterned map wall with a red column, dark circles wall over a maple counter, and the big circular campus map (u 27.8–30.8; stylised).
+  - At the east end: the plan's **exit vestibule**, px 25–100 × 232–405 (u 31.0–38.8, v 52.3–55.7).
+    - An inner glass screen with a doorway, closed doors to the service room (north) and to the enclosed stair (south).
+    - Exterior glass with the exit door, facing east. Outside: Mugar Life Sciences to the NE and Dodge Hall to the left (NNW), consistent with the user.
+    - The model shows daylight behind the exterior glass, because lane A's block continues there.
+  - **Georeference re-check.**
+    - The plan's corridor does run from the diamond (u 0–4.8) along the north party wall to an east-facing exit; the exit at u 38.8 faces Mugar (about 40° off) with Dodge on the left.
+    - **Mismatch 1:** lane A has no door at u 38.8 (its block extends to u 48.9). The exit's teleport `out` uses lane A's NE service door (u 48.9, v 52.25) → request 28.
+    - **Mismatch 2:** the corridor's north side lies on lane A's party wall, so the tunnel and the store have no depth → request 29.
+    - **Mismatch 3:** lane A draws a brick face at u = 4.8 that blinds the view from the canopy landing into the corridor (walkable) → request 27.
+- **Fixes.**
+  - The STARBUCKS letters now fit between the parapet and the canopy.
+  - Chairs now have a seat, back posts, a back panel and 4 legs.
+  - The booths are split around the south door; the siren decal sits on the window glass.
+
 ## Georeference
 
 The fit maps plan px to lane A's local exterior frame. In that frame, u runs ENE along the south facade from the SW corner,
@@ -60,7 +105,7 @@ clipped or snapped to it, and the door teleports use lane A's doors. Lane A requ
 | level | y (m) | what |
 |---|---|---|
 | L1 | 0.15 | food court, hall, dining band, sunken dining pit (plan area 4 dashed rectangle), market, corridor, Starbucks lower floor |
-| RIM | 0.75 | 4 × 0.15 risers above L1: West Addition north/south rims and the "bump" (street-door zone), Starbucks bar platform |
+| RIM | 0.75 | 4 × 0.15 risers above L1: West Addition rims (the south rim = library side) and the "bump" (street-door zone), Starbucks bar platform (inside the ring + behind it), canopy-entrance landing (r5.1) |
 | green stair landing | 2.30 | mid landing; the flight continues to 4.3, ending at a closed glass gate |
 | NW 180° stair | 2.15 / 4.30 | mid landing / top landing with a closed door; shaft ceiling 6.6 |
 | CEIL | 3.9 | underside of the 2nd-floor slab (top 4.3) |
@@ -77,6 +122,8 @@ Why the pit is at L1 and the rims are raised:
 The WA ramp (plan px 362..385 × 1028..1170) climbs from L1 to RIM along the north side of the WA.
 
 ## What was built where (source)
+
+(r5 list. For the corridor, the canopy entrance, Starbucks and the left-rim steps, the r5.1 section above replaces it.)
 
 - **Area 1 (red outline)**: not modelled. Solid walls close it along the plan's walls: the corridor north wall, the market walls, the hall west wall and the shop back walls. *Source: plan.*
 - **Food shops (above area 2)**:
@@ -136,11 +183,12 @@ All doors are lane A's doors. Teleport pairs are out/in, and the yaw is the faci
 
 | door | out (x, y, z) | in (x, y, z) |
 |---|---|---|
-| Main entrance (canopy) | 103.71, 0.15, 67.2 | 105.14, L1, 63.71 (diamond vestibule) |
+| Main entrance (canopy) | 103.71, 0.15, 67.2 | 105.14, RIM, 63.71 (diamond landing, steps down) |
 | Northwest court | 111.13, 0.6, 73.54 | 115.31, L1, 70.63 |
 | South (Snell Quad, Starbucks) | 150.4, 0.15, 102.65 | 149.03, L1, 100.09 |
 | Southwest | 123.42, 0.15, 108.83 | 125.26, L1, 107.5 |
 | West Addition | 103.08, 0.15, 95.22 | 105.55, RIM, 93.9 |
+| East exit (r5.1; toward Mugar) | 146.87, 0.15, 43.78 (lane A NE service door) | 135.03, L1, 48.14 (exit vestibule) |
 
 The elevator door and the upper-floor doors were removed.
 
@@ -161,17 +209,17 @@ Each pose was estimated from the features named in the table, then marked on a c
 | 04 dining red columns b | 900, 960 | — | — | same band as 02, closer to the H row (no separate shot) | low |
 | 05 dining pit + mezzanine | 400, 1120 | 107.77, 0.75, 79.94 | 208 | camera on the raised rim, rails into the pit, bridge + WA glass right | medium |
 | 06 food shops high tables | 400, 700 | 124.56, 0.15, 71.00 | 208 | counters left, e-row columns + bins right, Starbucks far end | high |
-| 08 corridor bookstore info | 45, 640 | 119.40, 0.15, 55.53 | 298 | corridor runs E–W; BOOKSTORE glass ahead, i pillar + desk right | medium |
-| 09 corridor map wall | 20, 900 | 108.48, 0.15, 60.07 | 298 | looking east along the market wall; map wall right, counter, desk far | medium |
-| 10 Starbucks round counter + ramp | 1075, 520 | 146.13, 0.15, 94.15 | 293 | round counter ahead, ramp right climbing behind it, booths + windows | medium |
+| 08 corridor bookstore info | 69, 769 (r5.1) | 114.76, 0.15, 59.24 | 28 | looking north at the corridor's north wall: tunnel opening left, BOOKSTORE, i pillar, map right, desk front right (user walk-through order) | medium |
+| 09 corridor map wall | 36, 427 (r5.1) | 127.73, 0.15, 50.64 | 118 | from the east end looking west: big circle map right (north wall), wood counters + circles wall, desk + i far | medium |
+| 10 Starbucks ring + ramp | 1133, 520 (r5.1) | 147.37, 0.15, 96.47 | 298 | ring parapet left-centre, ramp mouth in front, ramp curving right, booths + windows right | medium |
 | 11 Starbucks lounge | 1090, 700 | 139.25, 0.15, 98.58 | 303 | purple wall left, tan column with TV right, counter far | medium |
-| 12 Starbucks counter | 1105, 280 | 156.36, 0.15, 90.24 | 208 | service counter running to the south windows (siren on glass) | low: the pose lands in the staff aisle of the model |
+| 12 Starbucks counter | 1089, 325 (r5.1) | 154.22, 0.75, 90.56 | 208 | on the platform aisle: service counter + menu boards left, siren on the south glass ahead right | medium (r5 pose was 2 m off, behind the counter) |
 | 13 PCA render dining | 560, 1150 | 109.98, 0.15, 86.98 | 8 | mezzanine across, red columns, folding doors on the WA glass left | low |
 
 Contradictions found:
 
 - **Render 13 vs lane A**: render 13 shows the WA dining open to the main hall under the mezzanine. In the game, lane A draws the main block's west wall (u = 0, v 10.6–41) as a full-height brick wall. It is walkable (no collider), but from the WA side it hides the hall (shots s05 and s13). See request 22.
-- **Photo 12**: the photo's features put the camera at the counter's south end, which in the model is behind the counter. Either the bar platform outline or the pose is off by ≈2 m. **Question for the user.**
+- **Photo 12** (r5): resolved in r5.1, the pose was wrong (see above).
 - **Plan vs lane A**: the plan's entrances disagree with lane A's doors (see the checks above).
 
 ## NOT FOUND / not built
@@ -189,7 +237,7 @@ Contradictions found:
 `research/interiors/curry-student-center/tools/walktest_r5.py <blend> <repo>` replicates the engine's walk update over the
 COL_/WALK_/STAIR_ helpers. It does not include lane A colliders.
 
-**Result: 36 / 36 passed** (log in `.agent/curry-r5/walktest.txt`). It covers:
+**Result r5.1: 44 / 44 passed** (log in `.agent/curry-r5/walktest.txt`; r5 was 36/36). r5.1 adds: canopy landing → steps down → corridor → tunnel portal → store → info → exit vestibule (and back to the landing), the library-side rim steps, Starbucks lounge → ramp (right) → platform, lounge → stair (left) → platform, platform → inside the ring, plus guards for the tunnel door, store glass, exit glass, exit-vestibule doors, the landing screen, the left rim edge (no steps) and the platform north edge. It covers:
 
 - every street door to the hall;
 - shop fronts and aisles;
@@ -210,13 +258,14 @@ Guards check that the counters, glass, rails and closed doors block.
 
 | item | value | limit |
 |---|---|---|
-| visible triangles | 42,008 | ≤ 120k |
+| visible triangles | 54,528 (r5.1; chairs with legs) | ≤ 120k |
 | materials | 21 | ≤ 22 |
-| GLB | 1.50 MB | ≤ 3 MB |
-| helpers | COL 199, WALK 29, STAIR 15 | — |
+| GLB | 1.61 MB | ≤ 3 MB |
+| helpers | COL 214, WALK 33, STAIR 22 | — |
 
 ## Shots (`.agent/curry-r5/`, scratch)
 
 - `s01 s02 s03 s05 s06 s08 s09 s10 s11 s12 s13 .png`: photo-matched.
 - `door_<main|court|south|sw|wa>_<out|in>.png` and `doors_montage.png`.
+- r5.1: `r51_c_corridor` (corridor from just below the canopy steps, looking east), `r51_c_steps` (back toward the canopy landing + steps), `r51_c_tunnel` (tunnel portal), `r51_s08` (store front, photo-08 pose), `r51_s09`, `r51_c_exit_in`, `r51_c_exit_out` (exit from inside / lane A's door outside), `r51_c_rim_lib` (raised library-side dining edge), `r51_s10`, `r51_s12`.
 - The overlay of the traced plan and build section with lane A outlines and doors is in `research/raw/interiors/curry-student-center/r5-overlay.png` (raw).

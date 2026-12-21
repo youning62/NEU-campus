@@ -17,6 +17,8 @@ _A = complex(*J['transform']['a']); _B = complex(*J['transform']['b'])
 SCALE = J['transform']['px_per_m']
 
 L1, RIM, CEIL, SLAB, HIGH = 0.15, 0.75, 3.9, 4.3, 7.0
+VLIN, VF = 57.33, 57.255                 # north corridor liner centre / face (r5.1)
+TUN, STORE = (6.6, 10.0), (11.0, 16.2)     # u ranges on the north wall: tunnel portal to Ell Hall, Campus Store
 RISE, GOING = 0.15, 0.30
 
 def P(x, y):
@@ -166,11 +168,19 @@ def _pcyl(mat, r, y0, y1, n=12, x=0.0, z=0.0):
     o = bpy.context.active_object; o.data.materials.append(mat); return o
 
 def _chair(mat, x, z, out):
-    """low chair at (x, z) whose back is on the side `out` (angle in the xz plane, the direction away from the table)"""
+    """chair at (x, z) whose back is on the side `out` (angle in the xz plane, away from the table): thin seat, two back
+    posts + a back panel, four steel legs (r5.1: reads as a chair, not a box)"""
     r = -out
-    return [bk.box('proto_part', mat, x - 0.23, x + 0.23, 0.42, 0.47, z - 0.23, z + 0.23, rot_y=r, pivot=(x, z)),
-            bk.box('proto_part', mat, x + 0.18, x + 0.23, 0.47, 0.9, z - 0.23, z + 0.23, rot_y=r, pivot=(x, z)),
-            bk.box('proto_part', M['steel'], x - 0.03, x + 0.03, 0.0, 0.42, z - 0.03, z + 0.03)]
+    B = lambda m, x0, x1, y0, y1, z0, z1: bk.box('proto_part', m, x0, x1, y0, y1, z0, z1, rot_y=r, pivot=(x, z))
+    S = M['steel']
+    parts = [B(mat, x - 0.22, x + 0.2, 0.43, 0.47, z - 0.21, z + 0.21),
+             B(mat, x + 0.17, x + 0.21, 0.62, 0.88, z - 0.21, z + 0.21)]
+    for dz in (-0.19, 0.17):
+        parts.append(B(S, x + 0.17, x + 0.2, 0.47, 0.62, z + dz, z + dz + 0.02))
+    for dx in (-0.2, 0.16):
+        for dz in (-0.19, 0.17):
+            parts.append(B(S, x + dx, x + dx + 0.025, 0.0, 0.43, z + dz, z + dz + 0.025))
+    return parts
 
 def build_protos():
     D, S, R = M['dark_metal'], M['steel'], M['neu_red']
@@ -281,10 +291,13 @@ def build(bk_, G_, M_):
                     box('COL_bin', None, u - su / 2 - 0.55, u - su / 2, L1, L1 + 1.0, v - 0.6, v + 0.6)
 
     # ---------------- closed walls (area 1 boundary, market, corridor, Starbucks, SE corner)
-    for k in ('corr_e_info', 'market_w', 'market_n', 'market_e', 'hall_w', 'shops_back_a', 'shops_back_b', 'shops_mid', 'shops_end',
+    for k in ('corr_e_info', 'corr_ne', 'market_w', 'market_n', 'market_e', 'hall_w', 'shops_back_a', 'shops_back_b', 'shops_mid', 'shops_end',
               'sb_top', 'sb_s', 'hall_se', 'sw_vest_w'):
         wall('WL_' + k, M['wall_paint'], wuv(k))
-    wall('WL_party', M['wall_paint'], wuv('party_liner'), t=0.15)
+    # north party liner (r5.1): straight at v 57.33 (face 57.255), inside the exterior's north wall (v 57.41-57.83);
+    # gaps = NU tunnel portal (open, closed door behind) + Campus Store glass front (see build_nw)
+    wall_gaps('WL_party', M['wall_paint'], (2.45, VLIN), (30.99, VLIN),
+              [(TUN[0] - 2.45, TUN[1] - 2.45, 2.9, None, False), (STORE[0] - 2.45, STORE[1] - 2.45, 2.6, M['glass'], True)], t=0.15)
     # Starbucks west wall: purple in the lounge (photo 11)
     a, b = wuv('sb_w'); mid = P(1022, 450)
     wall('WL_sbw', M['wall_paint'], [a, mid, b]); seg('WL_sbw_face', M['purple'], add(mid, (0, -0.11)), add(b, (0, -0.11)), 0.02, L1, CEIL)
@@ -394,17 +407,9 @@ def build_dining(Dn):
     steps('ST_bump', U_STEP_TOP, +1, vbump0 + 0.05, pit_v_n - 0.05, C)
     # right rim: steps DN toward the band (photo 02 riser + rail at H column 883)
     steps('ST_rimr', -0.9 - 4 * GOING, +1, 10.8, pit_v_s - 0.05, C)
-    # left rim: steps DN into the pit on its east edge (photo 05 rails), INFERRED position u -1.6..-3.6
-    for k in range(4):
-        y = RIM - RISE * (k + 1); va = pit_v_n - GOING * k; vb = va - GOING
-        if k < 3:
-            walk('ST_riml', -3.6, -1.6, vb, va, y)
-            box('ST_riml', C, -3.6, -1.6, L1, y, vb, va)
-    for u in (-1.6, -3.6):
-        guard('GR_riml_st', (u, pit_v_n + 0.1), (u, pit_v_n - 4 * GOING), L1 + 0.3)
-    # guards on every other rim edge facing the lower floor
-    guard('GR_riml_e1', (pit_u_top, pit_v_n), (-1.6, pit_v_n), RIM)
-    guard('GR_riml_e2', (-3.6, pit_v_n), (U_STEP_TOP + 0.05, pit_v_n), RIM)
+    # (r5.1: the r5 left-rim steps were inferred, not drawn on the plan -> removed; the north rim is reached by the WA
+    #  ramp and from the bump)
+    guard('GR_riml_e', (pit_u_top, pit_v_n), (U_STEP_TOP + 0.05, pit_v_n), RIM)
     guard('GR_riml_n', (pit_u_top, pit_v_n), (pit_u_top, ramp_v0 - 0.1), RIM)
     guard('GR_ramp_e', (-4.2, ramp_v0 - 0.05), (ramp_u_hi, ramp_v0 - 0.05), L1 + 0.0)
     guard('GR_rimr_w', (-0.9 - 4 * GOING, pit_v_s), (-4.3, pit_v_s), RIM)
@@ -471,78 +476,136 @@ def build_dining(Dn):
     seg('COL_gs_under3', None, (land_u0, sv0 + 0.2), (land_u0, 39.0), 0.1, L1, 2.0)
 
 # ------------------------------------------------------------------ NW: corridor (08/09), canopy vestibule, 180-deg stair
+def W_doors(key):
+    return J['walls'][key].get('doors_px_y', [])
+
 def build_nw(wuv):
+    """r5.1 corridor, after the user's walk-through: enter at the red-canopy 'diamond' (steps down inside) -> on the LEFT
+    (north wall): NU tunnel portal to Ell Hall, Campus Store (BOOKSTORE, photo 08), info desk + map walls (photos 08/09)
+    -> exit vestibule at the east end (plan px 25-100 x 232-405), exterior glass facing Mugar Life Sciences."""
     D = M['floor_dark']
-    # corridor floor (dark carpet, red + grey stripes)
-    cu0, cu1 = P(0, 1027)[0], P(0, 397)[0]
-    cv0, cv1 = P(100, 0)[1], 57.15
-    box('FL_corr', D, cu0, P(0, 853)[0], L1, L1 + 0.006, cv0, cv1)
-    box('FL_corr', D, P(0, 853)[0], P(0, 542)[0], L1, L1 + 0.006, P(73, 0)[1] + 0.1, cv1)
-    box('FL_corr', D, P(0, 542)[0], cu1, L1, L1 + 0.006, cv0, cv1)
-    for k, (u, v, lu, mat) in enumerate([(8.0, 55.0, 2.5, 'neu_red'), (12.5, 53.8, 1.6, 'floor_tile'), (15.0, 55.8, 3.0, 'neu_red'),
-                                         (19.5, 54.5, 2.2, 'floor_tile'), (22.5, 56.0, 2.8, 'neu_red'), (26.0, 54.3, 2.5, 'neu_red'), (28.0, 56.2, 1.6, 'floor_tile')]):
+    cu0 = P(0, 1027)[0]
+    ui, uo = P(0, 405)[0], P(0, 232)[0]                   # exit vestibule inner glass ~31.0, outer glass ~38.8
+    cv0 = P(100, 0)[1]                                     # 52.3
+    vxn = P(25, 0)[1]                                      # vestibule north wall ~55.7
+    box('FL_corr', D, cu0, P(0, 853)[0], L1, L1 + 0.006, cv0, VF)
+    box('FL_corr', D, P(0, 853)[0], P(0, 542)[0], L1, L1 + 0.006, P(73, 0)[1] + 0.1, VF)
+    box('FL_corr', D, P(0, 542)[0], ui, L1, L1 + 0.006, cv0, VF)
+    box('FL_exit', M['floor_tile'], ui, uo, L1, L1 + 0.006, cv0, vxn)
+    for k, (u, v, lu, mat) in enumerate([(8.0, 54.2, 2.5, 'neu_red'), (12.5, 53.8, 1.6, 'floor_tile'), (15.0, 54.6, 3.0, 'neu_red'),
+                                         (19.5, 54.5, 2.2, 'floor_tile'), (22.5, 55.0, 2.8, 'neu_red'), (26.0, 54.3, 2.5, 'neu_red'), (28.0, 53.2, 1.6, 'floor_tile')]):
         box('FL_stripe', M[mat], u - lu / 2, u + lu / 2, L1, L1 + 0.009, v - 0.2, v + 0.2)
-    # dropped white ceiling + red bands along both sides (photos 08/09)
-    box('CE_corr', M['ceiling'], cu0, cu1, 3.3, 3.35, cv0 - 1.0, cv1)
-    for v0, v1 in ((cv1 - 1.0, cv1), (cv0, cv0 + 1.0)):
-        box('CE_corr_red', M['neu_red'], cu0 + 2.0, cu1, 3.0, 3.3, v0, v1)
+    # dropped white ceiling + red bands along both sides (photos 08/09); vestibule ceiling
+    box('CE_corr', M['ceiling'], cu0, ui, 3.3, 3.35, cv0 - 1.0, VLIN)
+    for v0, v1 in ((VF - 1.0, VF), (cv0, cv0 + 1.0)):
+        box('CE_corr_red', M['neu_red'], cu0 + 2.0, ui, 3.0, 3.3, v0, v1)
     for k in range(6):
         u = cu0 + 3.0 + k * 4.2
-        box('CE_corr_strip', M['light'], u - 1.5, u + 1.5, 3.28, 3.3, 55.0, 55.12)
-    # north (= east) end: red-framed closed opening + BOOKSTORE glass front (photo 08)
-    a, b = wuv('corr_n_opening')
-    seg('CO_frame', M['neu_red'], a, add(a, (0, -0.35)), 0.4, L1, 3.0); seg('CO_frame', M['neu_red'], add(b, (0, 0.35)), b, 0.4, L1, 3.0)
-    seg('CO_head', M['neu_red'], a, b, 0.4, 2.6, 3.3)
-    seg('CO_closed', M['floor_dark'], add(a, (0.6, 0)), add(b, (0.6, 0)), 0.1, L1, 2.6)
-    seg('COL_CO_closed', None, a, b, 0.2, L1, 2.6)
-    a, b = wuv('corr_n_bookstore')
-    seg('BK_glass', M['glass'], a, b, 0.05, L1, 2.5); seg('BK_fascia', M['wall_paint'], a, b, 0.2, 2.5, 3.3)
-    seg('COL_BK', None, a, b, 0.2, L1, 2.5)
-    for t in (0.0, 0.33, 0.66, 1.0):
-        p = frac(a, b, t); box('BK_mull', M['steel'], p[0] - 0.04, p[0] + 0.04, L1, 2.5, p[1] - 0.04, p[1] + 0.04)
-    pd = frac(a, b, 0.5)
-    box('BK_door', M['steel'], pd[0] - 0.05, pd[0] + 0.02, L1, 2.2, pd[1] - 0.9, pd[1] + 0.9)
-    box('BK_door_glass', M['glass'], pd[0] - 0.08, pd[0] - 0.05, L1 + 0.1, 2.1, pd[1] - 0.8, pd[1] + 0.8)
-    text('BK_name', M['sign_bg'], 'BOOKSTORE', add(pd, (-0.12, 0)), 2.7, (-1, 0), 0.32)
-    # teal "i" pillar at the corner of the info wall + white info desk (photos 08/09)
-    pi = P(94, 406)
-    box('INFO_pillar', M['teal'], pi[0] - 0.5, pi[0] + 0.5, L1, 3.3, pi[1] - 0.5, pi[1] + 0.5)
-    box('COL_info_pillar', None, pi[0] - 0.5, pi[0] + 0.5, L1, 3.0, pi[1] - 0.5, pi[1] + 0.5)
-    wdisc('INFO_i_disc', M['trim_white'], pi[0], pi[1], 1.85, 0.38, (-1, 0), 0.51)
-    box('INFO_i', M['teal'], pi[0] - 0.53, pi[0] - 0.51, 1.55, 1.95, pi[1] - 0.05, pi[1] + 0.05)
-    box('INFO_i', M['teal'], pi[0] - 0.53, pi[0] - 0.51, 2.02, 2.12, pi[1] - 0.05, pi[1] + 0.05)
-    d0, d1 = P(90, 418), P(90, 525)
-    box('INFO_desk', M['trim_white'], d1[0], d0[0], L1, L1 + 1.1, d0[1] - 0.45, d0[1] + 0.45)
-    box('INFO_desk_cove', M['light'], d1[0], d0[0], L1 + 0.02, L1 + 0.06, d0[1] - 0.47, d0[1] - 0.45)
-    box('COL_info_desk', None, d1[0], d0[0], L1, L1 + 1.1, d0[1] - 0.45, d0[1] + 0.45)
-    # market's west wall (corridor face): grey circle wall + maple counter, then the teal map wall (photo 09)
-    vw = P(73, 0)[1] + 0.11
-    g0, g1 = P(0, 560)[0], P(0, 650)[0]
-    box('INFO_circles', D, g1, g0, L1 + 1.0, 3.0, vw, vw + 0.02)
-    for k in range(7):
-        u = g1 + 0.5 + (g0 - g1 - 1.0) * k / 6; y = 1.6 + 0.5 * (k % 3)
-        wdisc('INFO_ring', M['wall_paint'], u, vw, y, 0.42, (0, 1), 0.025, 12)
-        wdisc('INFO_ring', M['floor_dark'], u, vw, y, 0.36, (0, 1), 0.035, 12)
-    box('INFO_counter', M['wood_light'], g1, g0, L1, L1 + 1.0, vw, vw + 0.65)
-    box('COL_info_counter', None, g1, g0, L1, L1 + 1.0, vw, vw + 0.65)
-    m0, m1 = P(0, 650)[0], P(0, 800)[0]
-    box('MAP_wall', M['teal'], m1, m0, L1, 3.0, vw, vw + 0.02)
-    mc = (m0 + m1) / 2
-    for k in range(16):          # stylised circular campus map: dark disc of street bars (impression only)
-        a = k / 16 * math.pi
-        L = 2.6 * math.sin(math.acos(max(-0.99, min(0.99, (k - 7.5) / 8))))
-        uu = mc + (k - 7.5) / 8 * 1.3
-        box('MAP_disc', M['sign_bg'], uu - 0.09, uu + 0.09, 1.65 - L / 2 * 0.55, 1.65 + L / 2 * 0.55, vw + 0.02, vw + 0.04)
-    for y in (1.2, 1.55, 1.9, 2.25):
-        box('MAP_street', M['wall_paint'], mc - 1.2, mc + 1.2, y, y + 0.03, vw + 0.04, vw + 0.05)
-    # canopy vestibule (plan 'diamond', clipped to the exterior E1 face u 2.3): inner glass screen with a 2.4 m opening
+        box('CE_corr_strip', M['light'], u - 1.5, u + 1.5, 3.28, 3.3, 54.6, 54.72)
+    box('CE_exit', M['ceiling'], ui, uo, 3.0, 3.05, cv0, vxn)
+    # ---- north wall, west -> east (left-hand side walking from the diamond)
+    # (1) NU tunnel portal to Ell Hall: open red-framed portal; the tunnel heads north (+v, toward Ell Hall ~60 m away,
+    #     past Blackman); it is not built yet -> closed double door 0.1 m behind the liner face (exterior wall behind)
+    t0, t1 = TUN
+    for uu in (t0, t1):
+        box('TUN_jamb', M['neu_red'], uu - 0.2, uu + 0.2, L1, 2.9, VF - 0.12, VLIN + 0.06)
+    box('TUN_head', M['neu_red'], t0 - 0.2, t1 + 0.2, 2.9, 3.3, VF - 0.12, VLIN + 0.06)
+    box('TUN_door', M['dark_metal'], t0 + 0.2, t1 - 0.2, L1, 2.9, VLIN + 0.02, VLIN + 0.07)
+    for uu in ((t0 + t1) / 2 - 0.75, (t0 + t1) / 2 + 0.75):
+        box('TUN_door_glass', M['glass'], uu - 0.55, uu + 0.55, L1 + 0.9, 2.5, VLIN + 0.0, VLIN + 0.02)
+    box('TUN_floor', M['floor_dark'], t0 + 0.2, t1 - 0.2, L1, L1 + 0.006, VF, VLIN + 0.02)
+    seg('COL_tun_door', None, (t0, VLIN), (t1, VLIN), 0.2, L1, 3.0)
+    # (2) Campus Store glass front (gap glass in the liner): mullions, closed double door, BOOKSTORE sign (photo 08),
+    #     shallow lit display behind the glass (the exterior party wall is right behind)
+    s0, s1 = STORE
+    box('BK_back', M['light'], s0, s1, L1, 2.6, VLIN + 0.05, VLIN + 0.07)
+    for k in range(4):
+        box('BK_shelf', M['wood'], s0 + 0.2, s1 - 0.2, 0.6 + k * 0.5, 0.64 + k * 0.5, VLIN + 0.035, VLIN + 0.05)
+        for j in range(9):
+            uu = s0 + 0.4 + j * (s1 - s0 - 0.8) / 8
+            if (j + k) % 3: box('BK_goods', M[('neu_red', 'teal', 'sign_bg', 'accent_green')[(j + 2 * k) % 4]], uu - 0.18, uu + 0.18, 0.64 + k * 0.5, 0.92 + k * 0.5, VLIN + 0.035, VLIN + 0.048)
+    for uu in [s0 + (s1 - s0) * t for t in (0.0, 0.25, 0.75, 1.0)]:
+        box('BK_mull', M['steel'], uu - 0.04, uu + 0.04, L1, 2.6, VLIN - 0.06, VLIN + 0.03)
+    um = (s0 + s1) / 2
+    for (x0_, x1_, y0_, y1_) in ((um - 0.95, um - 0.89, L1, 2.25), (um + 0.89, um + 0.95, L1, 2.25), (um - 0.03, um + 0.03, L1, 2.25),
+                                 (um - 0.95, um + 0.95, 2.19, 2.25), (um - 0.95, um + 0.95, 1.05, 1.09)):
+        box('BK_door', M['steel'], x0_, x1_, y0_, y1_, VLIN - 0.07, VLIN - 0.03)
+    box('BK_door_glass', M['glass'], um - 0.85, um + 0.85, L1 + 0.1, 2.15, VLIN - 0.09, VLIN - 0.07)
+    box('BK_fascia', M['wall_paint'], s0 - 0.2, s1 + 0.2, 2.6, 3.0, VF - 0.06, VF)
+    text('BK_name', M['sign_bg'], 'BOOKSTORE', (um - 1.2, VF - 0.07), 2.68, (0, -1), 0.24)
+    # (3) teal "i" pillar + white info desk (photos 08/09)
+    pi0, pi1 = 16.6, 17.5
+    box('INFO_pillar', M['teal'], pi0, pi1, L1, 3.3, VF - 0.9, VF)
+    box('COL_info_pillar', None, pi0, pi1, L1, 3.0, VF - 0.9, VF)
+    wdisc('INFO_i_disc', M['trim_white'], (pi0 + pi1) / 2, VF - 0.9, 1.85, 0.36, (0, -1), 0.01)
+    box('INFO_i', M['teal'], (pi0 + pi1) / 2 - 0.05, (pi0 + pi1) / 2 + 0.05, 1.55, 1.95, VF - 0.93, VF - 0.91)
+    box('INFO_i', M['teal'], (pi0 + pi1) / 2 - 0.05, (pi0 + pi1) / 2 + 0.05, 2.02, 2.12, VF - 0.93, VF - 0.91)
+    d0, d1, dv0, dv1 = 17.9, 22.6, VF - 1.75, VF - 1.05
+    box('INFO_desk', M['trim_white'], d0, d1, L1, L1 + 1.1, dv0, dv1)
+    cyl('INFO_desk_end', M['trim_white'], d0, (dv0 + dv1) / 2, 0.35, L1, L1 + 1.1, 12)
+    box('INFO_desk_cove', M['light'], d0, d1, L1 + 0.02, L1 + 0.06, dv0 - 0.02, dv0)
+    box('COL_info_desk', None, d0 - 0.35, d1, L1, L1 + 1.1, dv0, dv1)
+    # (4) teal patterned map wall with a red column (photo 08)
+    m0, m1 = pi1, 23.2
+    box('MAP_wall', M['teal'], m0, m1, L1, 3.0, VF - 0.03, VF)
+    for k in range(10):
+        uu = m0 + 0.3 + k * (m1 - m0 - 0.6) / 9
+        box('MAP_street', M['wall_paint'], uu - 0.03, uu + 0.03, 0.9 + 0.1 * (k % 3), 2.8, VF - 0.045, VF - 0.03)
+    for y in (1.2, 1.7, 2.3):
+        box('MAP_street', M['wall_paint'], m0 + 0.2, m1 - 0.2, y, y + 0.04, VF - 0.045, VF - 0.03)
+    box('MAP_col', M['neu_red'], 20.4, 21.0, L1, 3.3, VF - 0.35, VF)
+    box('COL_map_col', None, 20.4, 21.0, L1, 3.0, VF - 0.35, VF)
+    # (5) dark circles wall above a maple counter + wood panel (photo 09)
+    g0, g1 = 23.4, 27.2
+    box('INFO_circles', D, g0, g1, L1 + 1.0, 3.0, VF - 0.03, VF)
+    for k in range(6):
+        u = g0 + 0.5 + (g1 - g0 - 1.0) * k / 5; y = 1.6 + 0.5 * (k % 3)
+        wdisc('INFO_ring', M['wall_paint'], u, VF, y, 0.42, (0, -1), 0.035, 12)
+        wdisc('INFO_ring', D, u, VF, y, 0.36, (0, -1), 0.045, 12)
+    box('INFO_counter', M['wood_light'], g0, g1, L1, L1 + 1.0, VF - 0.65, VF)
+    box('COL_info_counter', None, g0, g1, L1, L1 + 1.0, VF - 0.65, VF)
+    box('INFO_woodpanel', M['wood_light'], g1, g1 + 0.6, L1, 3.0, VF - 0.05, VF)
+    # (6) big circular campus map on teal (photo 09; stylised impression only)
+    b0, b1 = 27.8, 30.8
+    box('MAP2_wall', M['teal'], b0, b1, L1, 3.0, VF - 0.03, VF)
+    mc = (b0 + b1) / 2
+    wdisc('MAP2_disc', M['sign_bg'], mc, VF, 1.6, 1.25, (0, -1), 0.04, 20)
+    for y in (1.0, 1.35, 1.7, 2.05):
+        w = math.sqrt(max(0.0, 1.2 ** 2 - (y - 1.6) ** 2))
+        box('MAP2_street', M['wall_paint'], mc - w, mc + w, y, y + 0.03, VF - 0.06, VF - 0.045)
+    for du in (-0.7, 0.0, 0.7):
+        h = math.sqrt(max(0.0, 1.2 ** 2 - du ** 2))
+        box('MAP2_street', M['wall_paint'], mc + du - 0.015, mc + du + 0.015, 1.6 - h, 1.6 + h, VF - 0.06, VF - 0.045)
+    # ---- exit vestibule (plan px 25-100 x 232-405): inner glass screen with a doorway, exterior glass + exit door
+    #      (faces east = Mugar Life Sciences; Dodge Hall's ramp on its left). Daylight panel behind the exterior glass
+    #      (the exterior module continues the building there, see requests.md).
+    a, b = wuv('exit_inner')            # (ui, 55.75) -> (ui, 52.35)
+    wall_gaps('VX_inner', M['steel'], a, b, [(0.0, 1.4, None, M['glass'], True), (1.4, 2.6, 2.6, None, False), (2.6, seglen(a, b), None, M['glass'], True)], y1=3.0, t=0.08)
+    a, b = wuv('exit_outer')
+    wall_gaps('VX_outer', M['steel'], a, b, [(0.0, 1.0, None, M['glass'], True), (1.0, 2.6, 2.4, M['glass'], True), (2.6, seglen(a, b), None, M['glass'], True)], y1=3.0, t=0.08)
+    pd = frac(a, b, 1.8 / seglen(a, b))
+    box('VX_door_bar', M['steel'], pd[0] - 0.1, pd[0] - 0.06, 1.0, 1.05, pd[1] - 0.7, pd[1] + 0.7)
+    box('VX_daylight', M['light'], uo + 0.5, uo + 0.55, L1, 3.0, cv0, vxn)
+    box('VX_exit_sign', M['accent_green'], ui - 0.1, ui - 0.05, 2.65, 2.9, (cv0 + vxn) / 2 - 0.3, (cv0 + vxn) / 2 + 0.3)
+    for key, mat in (('exit_vest_n', M['wood']), ('exit_vest_s', M['wood'])):
+        a, b = wuv(key); L = seglen(a, b)
+        gaps = []
+        for y0_, y1_ in W_doors(key):
+            g = sorted([abs(P(0, y0_)[0] - a[0]), abs(P(0, y1_)[0] - a[0])])
+            gaps.append((g[0], g[1], 2.2, mat, True))
+        wall_gaps('WL_' + key, M['wall_paint'], a, b, gaps, y1=3.0)
+    # ---- canopy vestibule (plan 'diamond', clipped to the exterior E1 face u 2.3): landing 4 risers up (RIM), steps
+    #      down into the corridor through the glass screen's opening (user: "the door with the sunken stairs")
     vu = P(0, 983)[0]
-    seg('VS_glass', M['glass'], (vu, P(100, 0)[1]), (vu, 53.0), 0.04, L1, 3.0)
-    seg('VS_glass', M['glass'], (vu, 55.4), (vu, 57.15), 0.04, L1, 3.0)
-    seg('COL_VS', None, (vu, P(100, 0)[1]), (vu, 53.0), 0.15, L1, 2.5); seg('COL_VS', None, (vu, 55.4), (vu, 57.15), 0.15, L1, 2.5)
-    seg('VS_head', M['steel'], (vu, P(100, 0)[1]), (vu, 57.15), 0.08, 3.0, 3.3)
+    walk('vest', 2.5, vu, 52.0, VF - 0.05, RIM)
+    box('FL_vest', M['floor_tile'], 2.5, vu, L1, RIM, 52.0, VF)
+    steps('ST_vest', vu, +1, 53.0, 55.4, M['floor_tile'])
+    seg('VS_glass', M['glass'], (vu, 51.95), (vu, 53.0), 0.04, L1, 3.0)
+    seg('VS_glass', M['glass'], (vu, 55.4), (vu, VF), 0.04, L1, 3.0)
+    seg('COL_VS', None, (vu, 51.95), (vu, 53.0), 0.15, L1 - 0.6, 2.5); seg('COL_VS', None, (vu, 55.4), (vu, VF), 0.15, L1 - 0.6, 2.5)
+    seg('VS_head', M['steel'], (vu, cv0), (vu, VF), 0.08, 3.0, 3.3)
     # E1 inner liner with the canopy doorway (exterior door v 50.3-53.7; only 51.9-53.7 is clear of the stair)
-    wall_gaps('WL_e1', M['wall_paint'], (2.45, P(100, 0)[1]), (2.45, 57.15), [(0.0, 53.7 - P(100, 0)[1], 3.35, M['glass'], False)], t=0.15)
+    wall_gaps('WL_e1', M['wall_paint'], (2.45, cv0), (2.45, VF), [(0.0, 53.7 - cv0, 3.35, M['glass'], False)], t=0.15)
     # 180-deg two-flight stair next to the canopy entrance (plan grey stair, px 100-185 x 917-1090; clipped to u >= 2.3)
     u0, u1, v0, v1 = 2.35, 7.3, 48.1, 51.9
     wall('NS_wall', M['wall_paint'], [(u1, v0), (u0, v0)], y1=6.6)
@@ -613,45 +676,54 @@ def build_starbucks():
     vWood = P(1150, 0)[1]
     box('FL_sb_carpet', M['wood_light'], uB, uA, L1, L1 + 0.006, vWood, vW)
     box('FL_sb_wood', M['wood'], uB, uA, L1, L1 + 0.006, vS, vWood)
-    # bar platform at RIM (plan: area enclosed by the ring ramp, the right arc and the back wall)
-    plat = [(1135, 228, 1253, 340), (1163, 340, 1253, 392), (1080, 228, 1135, 312)]
-    for x0, y0, x1, y1 in plat:
-        (ua, va), (ub, vb) = P(x0, y0), P(x1, y1)
-        walk('sb_plat', min(ua, ub), max(ua, ub), min(va, vb), max(va, vb), RIM)
-        box('FL_sb_plat', M['wall_paint'], min(ua, ub), max(ua, ub), L1, RIM, min(va, vb), max(va, vb))
-    # inside the counter ring (barista floor) at RIM too
-    cu, cv = P(cx, cy)
-    box('FL_sb_ring', M['wall_paint'], cu - 1.6, cu + 1.6, L1, RIM, cv - 1.6, cv + 1.6)
-    # round counter: tan stucco ring, black top edge, dark tile base (photo 10)
-    N = 20
+    # r5.1 (user + photo 10): the bar platform (RIM) is the raised area behind the ring; the round tan stucco "ring"
+    # (plan circle c (1113,389), r 50 px) is the platform's curved parapet, not a counter. LEFT of the ring (north, seen
+    # from the lounge) a straight stair; RIGHT (south) the accessible curved ramp between the ring and an outer wall that
+    # continues as the platform's west edge to the south wall (the plan's right arc).
+    cu, cv = P(cx, cy); R = rc / SCALE
+    uE = 33.6                                   # platform west edge north/south of the ring
+    vN_ = vW - 0.12                              # platform reaches the purple wall
+    plat = [(uE, uA - 0.05, vS, vN_), (cu, uE, vS, 4.6), (32.3, uE, 4.6, 5.5),
+            (cu - 1.6, uE, cv - 1.6, cv + 1.6), (cu - 2.1, uE, cv - 0.8, cv + 0.8), (cu - 0.8, uE, cv - 2.1, cv + 2.1)]
+    for k, (u0, u1, v0, v1) in enumerate(plat):
+        walk('sb_plat', u0, u1, v0, v1, RIM)
+        if k < 3: box('FL_sb_plat', M['floor_tile'], u0, u1, L1, RIM, v0, v1)
+    cyl('FL_sb_disc', M['floor_tile'], cu, cv, R, L1, RIM, 24)
+    def pol(r, phi):                             # uv polar around the ring centre (phi deg: 0 = +u, 90 = +v)
+        return (cu + r * math.cos(math.radians(phi)), cv + r * math.sin(math.radians(phi)))
+    # ring parapet: phi 25 -> 270 (the half facing the lounge, the stair and the ramp); tan stucco, black cap, tile base
+    N = 16
     for k in range(N):
-        a0 = k * 360 / N; a1 = (k + 1) * 360 / N
-        p0, p1 = ring_pt(rc, a0), ring_pt(rc, a1)
-        seg('SB_counter', M['wood_light'], p0, p1, 0.25, L1, L1 + 1.1)
-        seg('SB_counter_top', M['dark_metal'], p0, p1, 0.32, L1 + 1.1, L1 + 1.16)
-        seg('SB_counter_base', M['floor_dark'], p0, p1, 0.29, L1, L1 + 0.2)
-        seg('COL_sb_counter', None, p0, p1, 0.25, L1, L1 + 1.9)
-    # curved ramp (plan ring between the counter and the outer curved wall, 165 -> 297 deg): L1 -> RIM
-    a0, a1 = S['a0_deg'], S['a1_deg']; NR = 11
+        f0, f1 = 25 + 245 * k / N, 25 + 245 * (k + 1) / N
+        p0, p1 = pol(R, f0), pol(R, f1)
+        seg('SB_ring', M['wood_light'], p0, p1, 0.25, L1, RIM + 0.45)
+        seg('SB_ring_cap', M['dark_metal'], p0, p1, 0.32, RIM + 0.45, RIM + 0.51)
+        seg('SB_ring_base', M['floor_dark'], p0, p1, 0.29, L1, L1 + 0.2)
+        seg('COL_sb_ring', None, p0, p1, 0.25, L1, RIM + 1.8)
+    guard('GR_sb_n', (uE, cv + math.sqrt(R * R - (uE - cu) ** 2)), (uE, 8.8), RIM)
+    # ramp: phi 180 (foot, L1, facing the lounge) -> 270 (top, RIM, onto the platform south of the ring), r R+0.15..3.5
+    r_in, r_out = R + 0.15, ro / SCALE - 0.1
+    rm_, wr = (r_in + r_out) / 2, r_out - r_in
+    NR = 18
     for k in range(NR):
-        t0, t1 = a0 + (a1 - a0) * k / NR, a0 + (a1 - a0) * (k + 1) / NR
-        p0, p1 = ring_pt(rm, t0 - 1.5), ring_pt(rm, t1 + 1.5)
+        f0, f1 = 180 + 90 * k / NR, 180 + 90 * (k + 1) / NR
         y0, y1 = L1 + (RIM - L1) * k / NR, L1 + (RIM - L1) * (k + 1) / NR
-        ramp('sb_ramp', p0, p1, wm + 0.2, y0, y1)
-        seg('SB_ramp', M['wall_paint'], ring_pt(rm, t0), ring_pt(rm, t1), wm + 0.25, L1, y1)
-        q0, q1 = ring_pt(ro, t0), ring_pt(ro, t1)
-        seg('SB_ramp_wall', M['wood_light'], q0, q1, 0.2, L1, y1 + 1.05)
-        seg('SB_ramp_wall_cap', M['dark_metal'], q0, q1, 0.24, y1 + 1.05, y1 + 1.1)
+        ramp('sb_ramp', pol(rm_, f0 - 1.5), pol(rm_, f1 + 1.5), wr + 0.1, y0, y1)
+        seg('SB_ramp', M['floor_tile'], pol(rm_, f0), pol(rm_, f1), wr + 0.1, L1, y1)
+        q0, q1 = pol(r_out + 0.1, f0), pol(r_out + 0.1, f1)
+        seg('SB_ramp_wall', M['wood_light'], q0, q1, 0.2, L1, y1 + 0.5)
+        seg('SB_ramp_wall_cap', M['dark_metal'], q0, q1, 0.24, y1 + 0.5, y1 + 0.53)
         seg('COL_sb_ramp_wall', None, q0, q1, 0.2, L1, y1 + 1.9)
-        for r, d in ((ro - 3, 0), (rc + 3, 0)):
-            h0, h1 = ring_pt(r, t0), ring_pt(r, t1)
-            seg('SB_hand', M['dark_metal'], h0, h1, 0.04, (y0 + y1) / 2 + 0.85, (y0 + y1) / 2 + 0.9)
-    # guard + steps on the platform's south edge (plan right arc + small rect = steps), and the platform's west edge
-    ga, gb = P(1197, 392), P(1253, 395)
-    guard('GR_sb_s', ga, gb, RIM)
-    guard('GR_sb_w', P(1080, 228), P(1080, 305), RIM)
-    su0 = P(0, 392)[0]
-    steps('ST_sb', su0, -1, P(1197, 0)[1], P(1165, 0)[1], M['wall_paint'])
+        for r in (r_in + 0.05, r_out - 0.05):
+            seg('SB_hand', M['dark_metal'], pol(r, f0), pol(r, f1), 0.04, (y0 + y1) / 2 + 0.85, (y0 + y1) / 2 + 0.9)
+    # outer wall continues as the platform's west edge to the south wall (plan right arc)
+    q0, q1 = pol(r_out + 0.1, 270), (cu - 0.05, vS)
+    seg('SB_ramp_wall', M['wood_light'], q0, q1, 0.2, L1, RIM + 0.5)
+    seg('SB_ramp_wall_cap', M['dark_metal'], q0, q1, 0.24, RIM + 0.5, RIM + 0.55)
+    seg('SB_hand', M['dark_metal'], q0, q1, 0.04, RIM + 0.85, RIM + 0.9)
+    seg('COL_sb_platform_w', None, q0, q1, 0.2, L1, RIM + 1.8)
+    # stair LEFT of the ring: 4 risers from the lounge (L1, west) up onto the platform (east), v 8.8 .. purple wall
+    steps('ST_sb', uE, -1, 8.8, vN_, M['floor_tile'])
     # back bar + menu boards (photos 10-12)
     BB = J['sb_bar']
     (ua, va), (ub, vb) = [tuple(p) for p in BB['back_bar']['uv']]
@@ -681,7 +753,7 @@ def build_starbucks():
     # STARBUCKS pillar (navy column at px 1148,382) with vertical letters facing the hall side (-u)
     pu, pv = P(1148, 382)
     for k, ch in enumerate('STARBUCKS'):
-        text('SB_letter', M['sign_text'], ch, (pu - 0.45, pv), 3.2 - k * 0.3, (-1, 0), 0.26, 0.02)
+        text('SB_letter', M['sign_text'], ch, (pu - 0.45, pv), 2.88 - k * 0.19, (-1, 0), 0.16, 0.02)
     # coffered light-wood canopy over the round counter (photos 10, 12)
     for i in range(3):
         for j in range(3):
@@ -713,7 +785,7 @@ def build_starbucks():
         u, v = P(x, y); inst('armchair', u, v, L1, math.pi / 2 * 0 - math.pi / 2)
     for (x, y, m) in ((1075, 585, 'wood_light'), (1075, 635, 'wood')):
         u, v = P(x, y); cyl('SB_pouf', M[m], u, v, 0.4, L1, L1 + 0.42, 12)
-    for (x, y) in ((1100, 470), (1120, 600), (1095, 690), (1170, 690)):
+    for (x, y) in ((1080, 500), (1120, 600), (1095, 690), (1170, 690)):
         u, v = P(x, y); inst('sblow2', u, v, L1, 0.0)
     # TV on the tan column (photo 11)
     cu2, cv2 = P(1148, 553)
@@ -727,8 +799,8 @@ def build_starbucks():
         box('COL_sb_booth%d' % k, None, e0, e1, L1, L1 + 1.2, vS + 0.05, vS + 0.65)
     for u in (b1 + 0.9, 22.9, 28.0, b0 - 0.9):
         inst('sbhigh2', u, vS + 1.6, L1, 0.0)
-    for ang in (115, 135):
-        p = ring_pt(rc + 10, ang)
+    for phi in (145, 130):
+        p = (cu + 2.6 * math.cos(math.radians(phi)), cv + 2.6 * math.sin(math.radians(phi)))
         box('SB_ottoman', M['purple'], p[0] - 0.35, p[0] + 0.35, L1, L1 + 0.42, p[1] - 0.35, p[1] + 0.35)
 
 # ------------------------------------------------------------------ SW door route: stair enclosure + vestibule
