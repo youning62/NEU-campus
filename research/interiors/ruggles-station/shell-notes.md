@@ -1,3 +1,11 @@
+READY FOR REVIEW (r2) (Z1 shell, 2026-12-21). r2 applies review-shell.md fixes 1-3: ribs on every 3 m section
+(`RIB_STEP = 3`, twin columns stay on the 6 m stations, `COL_STEP = 6`); solid 1.1 m `grille` parapets with stainless caps
+around the Forsyth well (COL_ unchanged); vault and Forsyth-head compares re-shot with the new `vault_panel`.
+Stats (shell-only scratch run, r2): **25,568 visible tris** (r1 19,240; the ribs add +6.3k; budget 45k), 12 materials,
+helpers COL_ 123 / WALK_ 235 / STAIR_ 0; scratch GLB 1.43 MB. Walk test (walktest.py, shell + circulation, shell-routes.json):
+**21/21 pass** after r2.
+
+(r1 header follows)
 READY FOR REVIEW (Z1 shell, 2026-12-21). Stats from `[stats]` of the shell-only scratch run: **19,240 visible tris**
 (budget 45k), **12 materials**, all palette keys, helpers COL_ 123 / WALK_ 235 / STAIR_ 0. Shell-only scratch GLB: 1.08 MB.
 

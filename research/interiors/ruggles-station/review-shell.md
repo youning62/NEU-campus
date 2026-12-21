@@ -25,3 +25,12 @@ Lead check: the combined scratch build shell + below + fitout (`.agent/ruggles-l
 3. **Re-shoot** `shell-vault_march2025.png` and `shell-forsyth_head.png` after fixes 1–2 and the new `vault_panel`. Then put READY FOR REVIEW (r2) on line 1.
 
 Not a fix, noted: the floors read blue-grey under the game's sky light, where the photos are warm grey. That is a palette / lighting question for the lead at export.
+
+---
+# Review Z1 shell, round 2 (lead, 2026-12-21): **ACCEPT**
+
+- Ribs on every 3 m section with the twin columns on the 6 m stations: the March 2025 compare now has the right rib rhythm, and the lighter `vault_panel` reads as in the photo.
+- Forsyth well: dark 1.1 m parapets with stainless caps match the July 2021 photo. The flights and E851 are Z2's.
+- 25.6k tris (budget 45k), 12 materials, walk test 21/21 on shell + circulation.
+
+Zone Z1 is ACCEPTED. `zone_shell.py` is **frozen**; any later change goes through the lead.

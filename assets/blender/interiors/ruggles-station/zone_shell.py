@@ -28,7 +28,8 @@ BAND = 7.0               # deck half width in the vault band (plan.json bridge_o
 COL_OFF = 6.6            # vault column centre line: inside the deck edge so the 0.3 m column stays on the deck
 COL_R = 0.3              # column radius (brief: diameter 0.6, 12 sides)
 TWIN = 0.45              # twin columns: +- 0.45 m in V around the rib station (photos: pairs ~1 m apart)
-RIB_STEP = 6.0           # lane A draws a white rib every other 3 m section: V = VA + 6 k
+RIB_STEP = 3.0           # a rib on every lane A 3 m section (lead review r1: March 2025 shows ~2x lane A's rib density)
+COL_STEP = 6.0           # twin columns on every other rib (V = VA + 6 k), as the photos show
 VA, VB = 5.5, 110.7      # lane A vault ends (src/world/b/columbus/ruggles-station.js VA / VB)
 SE_END = 110.3           # SE extension end (brief / plan.json se_extension)
 VRISE = 6.6              # lane A vault rise (crest - springing)
@@ -202,6 +203,14 @@ def glazing(name, pts, y0, y1, mull=3.0, col=True, col_h=None):
 def rail(name, pts, y, h=1.07, kind='glass'):
     """1.07 m guard: glass infill + stainless top rail and posts (kind='glass'), or framed mesh panel (kind='mesh')"""
     M, K = _M, _K
+    if kind == 'parapet':
+        # solid parapet clad in dark tile with a stainless cap (Forsyth July 2021 photo; lead review r1)
+        for i, (a, b) in enumerate(zip(pts, pts[1:])):
+            if math.hypot(b[0] - a[0], b[1] - a[1]) < 1e-3: continue
+            _seg_c(f'{name}_wall_{i}', M['grille'], a, b, 0.2, y, y + h - 0.05)
+            _seg_c(f'{name}_cap_{i}', M['stainless'], a, b, 0.26, y + h - 0.05, y + h)
+            _guard_col(f'{name}_{i}', a, b, y, y + h)
+        return
     if kind == 'glass':
         K.rail(name, pts, y, h=h, glass=M['glass'], top=M['stainless'], post=M['stainless'], post_step=1.5, col=False)
         for i, (a, b) in enumerate(zip(pts, pts[1:])):
@@ -354,7 +363,9 @@ def build(bk, G, M, K):
     for wid, (p, d) in wells.items():
         others = unary_union([Polygon(q) for w2, (q, _) in wells.items() if w2 != wid] + [Polygon(q) for q in shafts.values()])
         for l in clip_line([p[0], p[1], p[2], p[3]], floor0.buffer(0.1).difference(others)):
-            rail(f'SH_well_{wid}_{k}', l, C); k += 1
+            if wid == 'FOR': rail(f'SH_well_{wid}_{k}', l, C, h=1.1, kind='parapet')
+            else: rail(f'SH_well_{wid}_{k}', l, C)
+            k += 1
     for e, sq in shafts.items():
         others = unary_union([Polygon(q) for q, _ in wells.values()] + [Polygon(q) for e2, q in shafts.items() if e2 != e])
         for l in clip_line(sq + [sq[0]], floor0.buffer(0.1).difference(others)):
@@ -368,10 +379,11 @@ def build(bk, G, M, K):
     V = VA + RIB_STEP
     while V < VB - 0.5:
         ribs.append(V); V += RIB_STEP
+    cstations = [V for V in ribs if abs(((V - VA) / COL_STEP) - round((V - VA) / COL_STEP)) < 1e-6]
     ncol = 0
     colk = floor.buffer(0.01)
     wellg = unary_union([Polygon(p) for p, d in wells.values()])
-    for Vr in ribs:
+    for Vr in cstations:
         if Vr > bv1: continue                                   # SE extension: lane A's posts (notes)
         for sgn in (-1, 1):
             for dv in (-TWIN, TWIN):
