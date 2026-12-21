@@ -127,3 +127,18 @@ These add 2.3k tris (now 50,369). The GLB is 2.94 MB, close to the 3 MB cap: any
 Walk test on the exported model: shell 25/25, below 13/13, fitout 30/30, circulation 46/46.
 
 Open, cosmetic: the OL totem map panels are plain white.
+
+## Round r2.2 (2026-12-21, lead): ACCEPT (web photo survey), with lead rulings applied
+Rulings on the specialist's questions:
+1. **Barrier: runs to V 36.0 (survey).** `BARRIER_V1` = 36.0. A paid area must be closed.
+   - The shell route "C: main deck tour" is re-pathed to cross the gate line through the swing aisle (V 33.25).
+   - The fit-out route "around the SE end of the gate barrier" now turns at V 37.
+2. **NW strip route:** renamed "C: NW strip ... paid/unpaid not asserted". No closing barrier was built there, because there is no source for one.
+3. **ATM 1 dropped.** Photo 04 (Hunt News, Sep 2023) shows no ATM beside the machines, and "keep it like the photos" wins over OSM. The call is commented out in `zone_fitout.py`.
+4. **ATM 2 stays at OSM (55.8, 18.8).** Confirmed: the survey's (60, 12) clashes with E851 and the S_FORSYTH head.
+5. **FVM bank and CS booth placement:** accepted. The photo-04 compare matches (booth at the far end, escalator right).
+
+Export (two-pass, glb2js):
+- 49,958 tris, 20 materials, GLB 2.95 MB (2,948,612 bytes; under the 3 MB cap).
+- Walk test on the exported model: shell 25/25, below 13/13, fitout 33/33, circulation 46/46.
+- The CLEARANCE prints for bench 11 and bin 3 are the known auto-skips.

@@ -123,7 +123,11 @@
   "pts": [
    [
     25,
-    33
+    33.25
+   ],
+   [
+    30.5,
+    33.25
    ],
    [
     37.5,
@@ -158,11 +162,15 @@
     33.5
    ],
    [
+    30.5,
+    33.25
+   ],
+   [
     25,
-    33
+    33.25
    ]
   ],
-  "name": "C: main deck tour SW->NE (around the wells) [lead re-path r2]"
+  "name": "C: main deck tour SW->NE (around the wells; through the OL swing aisle) [lead re-path r2.2]"
  },
  {
   "name": "C: landing ends (SW end U 12, U 50 end past the S_BUSA well) [r2]",
@@ -512,7 +520,7 @@
   ]
  },
  {
-  "name": "C: paid NW strip (behind the fare line) [lead 12-21]",
+  "name": "C: NW strip between the NW face and the wells [lead 12-21; paid/unpaid not asserted, r2.2]",
   "y0": 4.6,
   "want": 4.6,
   "pts": [

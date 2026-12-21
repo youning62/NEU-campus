@@ -123,327 +123,6 @@
   "name": "OL island NE->SW [lead re-path 12-21]"
  },
  {
-  "name": "[needs Z1 floor] gate 0 unpaid->paid",
-  "y0": 4.6,
-  "want": 4.6,
-  "pts": [
-   [
-    26.15,
-    31.5
-   ],
-   [
-    26.15,
-    25.5
-   ]
-  ]
- },
- {
-  "name": "[needs Z1 floor] gate 0 paid->unpaid",
-  "y0": 4.6,
-  "want": 4.6,
-  "pts": [
-   [
-    26.15,
-    25.5
-   ],
-   [
-    26.15,
-    31.5
-   ]
-  ]
- },
- {
-  "name": "[needs Z1 floor] gate 1 unpaid->paid",
-  "y0": 4.6,
-  "want": 4.6,
-  "pts": [
-   [
-    27.35,
-    31.5
-   ],
-   [
-    27.35,
-    25.5
-   ]
-  ]
- },
- {
-  "name": "[needs Z1 floor] gate 1 paid->unpaid",
-  "y0": 4.6,
-  "want": 4.6,
-  "pts": [
-   [
-    27.35,
-    25.5
-   ],
-   [
-    27.35,
-    31.5
-   ]
-  ]
- },
- {
-  "name": "[needs Z1 floor] gate 2 unpaid->paid",
-  "y0": 4.6,
-  "want": 4.6,
-  "pts": [
-   [
-    28.4,
-    31.5
-   ],
-   [
-    28.4,
-    25.5
-   ]
-  ]
- },
- {
-  "name": "[needs Z1 floor] gate 2 paid->unpaid",
-  "y0": 4.6,
-  "want": 4.6,
-  "pts": [
-   [
-    28.4,
-    25.5
-   ],
-   [
-    28.4,
-    31.5
-   ]
-  ]
- },
- {
-  "name": "[needs Z1 floor] gate 3 unpaid->paid",
-  "y0": 4.6,
-  "want": 4.6,
-  "pts": [
-   [
-    29.3,
-    31.5
-   ],
-   [
-    29.3,
-    25.5
-   ]
-  ]
- },
- {
-  "name": "[needs Z1 floor] gate 3 paid->unpaid",
-  "y0": 4.6,
-  "want": 4.6,
-  "pts": [
-   [
-    29.3,
-    25.5
-   ],
-   [
-    29.3,
-    31.5
-   ]
-  ]
- },
- {
-  "name": "[needs Z1 floor] gate 4 unpaid->paid",
-  "y0": 4.6,
-  "want": 4.6,
-  "pts": [
-   [
-    30.2,
-    31.5
-   ],
-   [
-    30.2,
-    25.5
-   ]
-  ]
- },
- {
-  "name": "[needs Z1 floor] gate 4 paid->unpaid",
-  "y0": 4.6,
-  "want": 4.6,
-  "pts": [
-   [
-    30.2,
-    25.5
-   ],
-   [
-    30.2,
-    31.5
-   ]
-  ]
- },
- {
-  "name": "[needs Z1 floor] gate 5 unpaid->paid",
-  "y0": 4.6,
-  "want": 4.6,
-  "pts": [
-   [
-    31.1,
-    31.5
-   ],
-   [
-    31.1,
-    25.5
-   ]
-  ]
- },
- {
-  "name": "[needs Z1 floor] gate 5 paid->unpaid",
-  "y0": 4.6,
-  "want": 4.6,
-  "pts": [
-   [
-    31.1,
-    25.5
-   ],
-   [
-    31.1,
-    31.5
-   ]
-  ]
- },
- {
-  "name": "[needs Z1 floor] gate 6 unpaid->paid",
-  "y0": 4.6,
-  "want": 4.6,
-  "pts": [
-   [
-    32.0,
-    31.5
-   ],
-   [
-    32.0,
-    25.5
-   ]
-  ]
- },
- {
-  "name": "[needs Z1 floor] gate 6 paid->unpaid",
-  "y0": 4.6,
-  "want": 4.6,
-  "pts": [
-   [
-    32.0,
-    25.5
-   ],
-   [
-    32.0,
-    31.5
-   ]
-  ]
- },
- {
-  "name": "[needs Z1 floor] guard SW end panel",
-  "y0": 4.6,
-  "guard": [
-   [
-    24.6,
-    26.0
-   ],
-   [
-    24.6,
-    31.0
-   ]
-  ],
-  "keep": {
-   "v_max": 28.6
-  }
- },
- {
-  "name": "[needs Z1 floor] guard NE end panel",
-  "y0": 4.6,
-  "guard": [
-   [
-    33.05,
-    26.0
-   ],
-   [
-    33.05,
-    31.0
-   ]
-  ],
-  "keep": {
-   "v_max": 28.6
-  }
- },
- {
-  "name": "r2.1 guard: FVM bank (SW of the SW column row, facing SW) stays blocked from behind",
-  "y0": 4.6,
-  "guard": [
-   [
-    40.05,
-    31.97
-   ],
-   [
-    36.55,
-    30.03
-   ]
-  ],
-  "keep": {
-   "u_min": 38.4
-  }
- },
- {
-  "name": "r2.1 guard: CS booth (between the gates and Dunkin') stays blocked",
-  "y0": 4.6,
-  "guard": [
-   [
-    33.0,
-    38.0
-   ],
-   [
-    33.0,
-    32.5
-   ]
-  ],
-  "keep": {
-   "v_min": 36.5
-  }
- },
- {
-  "name": "r2.1 vault -> NW of the FVM bank -> FVM fronts -> round the CS booth -> OL gate 3 -> paid side",
-  "y0": 4.6,
-  "want": 4.6,
-  "pts": [
-   [
-    45.0,
-    22.0
-   ],
-   [
-    41.5,
-    24.5
-   ],
-   [
-    38.2,
-    26.2
-   ],
-   [
-    37.8,
-    29.4
-   ],
-   [
-    36.4,
-    33.0
-   ],
-   [
-    35.5,
-    37.2
-   ],
-   [
-    31.0,
-    37.3
-   ],
-   [
-    29.3,
-    33.0
-   ],
-   [
-    29.3,
-    25.5
-   ]
-  ]
- },
- {
   "name": "r2.1 vault -> Dunkin' queue entrance -> front window",
   "y0": 4.6,
   "want": 4.6,
@@ -583,6 +262,368 @@
    [
     0.71,
     104.0
+   ]
+  ]
+ },
+ {
+  "name": "r2.2 gate aisle 0 unpaid->paid (line along V at U 29.0)",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    31.5,
+    26.6
+   ],
+   [
+    26.0,
+    26.6
+   ]
+  ]
+ },
+ {
+  "name": "r2.2 gate aisle 0 paid->unpaid",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    26.0,
+    26.6
+   ],
+   [
+    31.5,
+    26.6
+   ]
+  ]
+ },
+ {
+  "name": "r2.2 gate aisle 1 unpaid->paid (line along V at U 29.0)",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    31.5,
+    27.65
+   ],
+   [
+    26.0,
+    27.65
+   ]
+  ]
+ },
+ {
+  "name": "r2.2 gate aisle 1 paid->unpaid",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    26.0,
+    27.65
+   ],
+   [
+    31.5,
+    27.65
+   ]
+  ]
+ },
+ {
+  "name": "r2.2 gate aisle 2 unpaid->paid (line along V at U 29.0)",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    31.5,
+    28.55
+   ],
+   [
+    26.0,
+    28.55
+   ]
+  ]
+ },
+ {
+  "name": "r2.2 gate aisle 2 paid->unpaid",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    26.0,
+    28.55
+   ],
+   [
+    31.5,
+    28.55
+   ]
+  ]
+ },
+ {
+  "name": "r2.2 gate aisle 3 unpaid->paid (line along V at U 29.0)",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    31.5,
+    29.45
+   ],
+   [
+    26.0,
+    29.45
+   ]
+  ]
+ },
+ {
+  "name": "r2.2 gate aisle 3 paid->unpaid",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    26.0,
+    29.45
+   ],
+   [
+    31.5,
+    29.45
+   ]
+  ]
+ },
+ {
+  "name": "r2.2 gate aisle 4 unpaid->paid (line along V at U 29.0)",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    31.5,
+    30.35
+   ],
+   [
+    26.0,
+    30.35
+   ]
+  ]
+ },
+ {
+  "name": "r2.2 gate aisle 4 paid->unpaid",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    26.0,
+    30.35
+   ],
+   [
+    31.5,
+    30.35
+   ]
+  ]
+ },
+ {
+  "name": "r2.2 gate aisle 5 unpaid->paid (line along V at U 29.0)",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    31.5,
+    31.25
+   ],
+   [
+    26.0,
+    31.25
+   ]
+  ]
+ },
+ {
+  "name": "r2.2 gate aisle 5 paid->unpaid",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    26.0,
+    31.25
+   ],
+   [
+    31.5,
+    31.25
+   ]
+  ]
+ },
+ {
+  "name": "r2.2 gate aisle 6 unpaid->paid (line along V at U 29.0)",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    31.5,
+    32.15
+   ],
+   [
+    26.0,
+    32.15
+   ]
+  ]
+ },
+ {
+  "name": "r2.2 gate aisle 6 paid->unpaid",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    26.0,
+    32.15
+   ],
+   [
+    31.5,
+    32.15
+   ]
+  ]
+ },
+ {
+  "name": "r2.2 swing (accessible) gate unpaid->paid",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    31.5,
+    33.25
+   ],
+   [
+    26.0,
+    33.25
+   ]
+  ]
+ },
+ {
+  "name": "r2.2 swing gate paid->unpaid",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    26.0,
+    33.25
+   ],
+   [
+    31.5,
+    33.25
+   ]
+  ]
+ },
+ {
+  "name": "r2.2 around the SE end of the gate barrier [lead: barrier to V 36.0, r2.2]",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    31.0,
+    34.2
+   ],
+   [
+    30.0,
+    37.0
+   ],
+   [
+    28.0,
+    37.0
+   ],
+   [
+    27.0,
+    34.0
+   ]
+  ]
+ },
+ {
+  "name": "r2.2 guard: gate barrier stays blocked",
+  "y0": 4.6,
+  "guard": [
+   [
+    30.5,
+    34.1
+   ],
+   [
+    27.5,
+    34.1
+   ]
+  ],
+  "keep": {
+   "u_min": 29.0
+  }
+ },
+ {
+  "name": "r2.2 guard: attendant booth stays blocked",
+  "y0": 4.6,
+  "guard": [
+   [
+    31.0,
+    25.0
+   ],
+   [
+    27.0,
+    25.0
+   ]
+  ],
+  "keep": {
+   "u_min": 29.5
+  }
+ },
+ {
+  "name": "r2.2 guard: FVM row (backs on the OLN well end) stays blocked",
+  "y0": 4.6,
+  "guard": [
+   [
+    42.0,
+    21.0
+   ],
+   [
+    38.0,
+    21.0
+   ]
+  ],
+  "keep": {
+   "u_min": 39.2
+  }
+ },
+ {
+  "name": "r2.2 guard: CS booth stays blocked",
+  "y0": 4.6,
+  "guard": [
+   [
+    42.5,
+    25.6
+   ],
+   [
+    37.0,
+    25.6
+   ]
+  ],
+  "keep": {
+   "u_min": 40.5
+  }
+ },
+ {
+  "name": "r2.2 vault -> FVM fronts -> past the CS booth -> OL gate aisle 3 -> paid side",
+  "y0": 4.6,
+  "want": 4.6,
+  "pts": [
+   [
+    46.0,
+    17.0
+   ],
+   [
+    40.3,
+    19.0
+   ],
+   [
+    40.6,
+    23.4
+   ],
+   [
+    41.9,
+    27.6
+   ],
+   [
+    32.0,
+    29.45
+   ],
+   [
+    26.0,
+    29.45
    ]
   ]
  }

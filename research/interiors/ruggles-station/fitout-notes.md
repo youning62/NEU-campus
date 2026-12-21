@@ -1,4 +1,61 @@
-READY FOR REVIEW (r2.1) (Z4 fit-out, prefix FX_, 2026-12-21; user feedback on r2: "keep it like the photos", totem 2 blocks the way, walkway left of the boards too narrow)
+READY FOR REVIEW (r2.2) (Z4 fit-out, prefix FX_, 2026-12-21; web photo survey web-photos-2026-12-21.md, Q1-Q4)
+
+## r2.2: requests / questions to the lead (top)
+1. **FVM bank U.** The survey gives U ~35.5 for the bank. In our frame that point is inside well_OLN (U 24.2-38.44, circulation-geometry.json). I followed the survey's own description instead: the machines' backs are on the NE-end parapet of the OLN well, which puts them at U 38.5-39.2, V 18.4-24.2, facing +U.
+   - The photo-04 compare (Hunt News full-res, Sep 2023) matches this: parapet and escalator right of the nearest machine, the booth at the far end, ENTER / ORANGE LINE beyond.
+   - The CS booth is at (39.4, 25.6). The ATM 1 pylon is at (38.95, 16.0), between OSM (39.5, 16.5) and the survey's (36, 14).
+   - Caveat: photo 04 (2023) shows no ATM directly next to the nearest machine. I left a 1.9 m gap. Delete ATM 1 if the latest state matters more than OSM.
+2. **Gate barrier length.** The survey says the barrier runs SE from the swing gate to about (29, 36). I stopped it at V 34.6 because your shell route "C: main deck tour" leg (25, 33) -> (37.5, 39.5) crosses U 29.0 at V 35.1, i.e. it walks from the paid side to the unpaid side without a gate.
+   - If you re-path that leg through the swing aisle (V 33.25) or a gate aisle, BARRIER_V1 can go to 36.0.
+   - Also: the shell route "C: paid NW strip" (V 14-17, U up to 36) treats the area NW of the well as paid. There is no source for a barrier closing that side, so none was built.
+3. **Gate line U = 29.0.** This is the GTFS node; the survey's value is 27.5 ± 2. My ratio read of the Google crop (gate line about one FVM-row length SW of the well NE end) gives about 32. 29.0 lies between the two estimates, so it is consistent with both.
+4. **ATM 2.** Kept at OSM (55.8, 18.8). The survey's (60, 12) sits between the E851 shaft (58.99, 10.35) and the S_FORSYTH top (60.05, 13.8), less than 1.5 m from both heads.
+5. **Items left out (no position source):**
+   - Restrooms (skipped by request).
+   - Goodnight relief (lane A, SE portal).
+   - NO ROLLER BLADING plate.
+   - Green EXIT signs.
+   - Newsstand beyond the gates (2011).
+6. **Q4 items that already exist:**
+   - Transit Police booth: lead-calibrated position (57.0, 21.7) + 0.8 m. The Markey 2021 photo shows it NE of the vault toward Forsyth, consistent with that position.
+   - Tubman monolith: (49.9, 29.5).
+   - "RUGGLES PIZZA & CAFE" shutter: OSM n2295057139. The John Scott photo shows the monolith in front of the NE shutters; the pizza unit is the OSM one.
+
+## r2.2: what changed (zone_fitout.py) and the common-sense check
+| item | r2.1 | r2.2 | source / check |
+|---|---|---|---|
+| OL fare line | 8 cabinets across V at V 28.6 | 8 cabinets / 7 aisles (0.9 + 6 x 0.6) **along V at U 29.0**, V 25.85-32.75, readers on the +U (unpaid) end | survey Q2; Flickr 54251899550; SubwayNut ruggels6/15. Aisles open (COL_ only on the cabinets) |
+| attendant booth | - | stainless + glazed, U 28.2-29.8, V 24.3-25.75 (OLN well edge to the first cabinet) | survey (28.6, 23.3); ruggels15 |
+| swing gate | - | 1.0 m aisle at V 33.25, post + barred leaf drawn open (no COL_) | Flickr 54251899550 (left end). Centred on the lead's tour line |
+| barrier | glass end panels | 2.0 m steel bar fence (no glass) from the swing post to V 34.6 | survey; Flickr photo shows a tall grid fence. See Q2 above |
+| gate signs | ORANGE LINE across, 2 x "> ENTER" | ORANGE LINE (back: EXIT TO STREET) + ENTER HERE (back: EXIT HERE), facing +U | Flickr / SubwayNut. The unpaid side reads the front, the paid side reads the back |
+| FVM bank (6) | along the SW column row, facing SW | U 38.5-39.2, V 18.4-24.2, facing NE (+U), backs on the OLN well end | survey Q1 + photo 04. Reachable from the vault, which is unpaid |
+| CS booth | (33.0, 35.4) | (39.4, 25.6), window and sign facing NE | Google D-kiosk + photo 04 |
+| ATM 1 | OSM (39.5, 16.5) | (38.95, 16.0), facing +U | survey + Google photo; Q1 caveat |
+| photo-05 sign | V 30.0 | V 33.1 (NW end at the twin column V 29.95), SW fascia, facing SW | survey Q3 + Commons March 2025 2 |
+| COLUMBUS sign | "COLUMBUS AVE. / BUSES" | front "< BUSWAY / < COLUMBUS AVE"; back "^ ORANGE LINE / ^ COMMUTER RAIL / BUSWAY >" | 2022-24 texts: Google Dunkin' corner photos May 2022 (front); Hunt News IMG_3815 Dec 2022 (from the bridge, back) |
+| new hanging signs | - | "COMMUTER RAIL TRACKS 1&3 / ORANGE LINE <" at axis -3.8 m, V 36.5; "BUSWAY / COMMUTER RAIL TRACK 2" at axis +3.8 m, V 34.0. Across the vault, C + 3.3 | Flickr 54251710148 (Jan 2022), John Scott (Nov 2023). V is approximate (NOT FOUND exactly) |
+| Dunkin' | front window | + walk-up counter on the NE face; grilled windows (9 bars + rail) on the NW face under the sign | Google photos May 2022 |
+| budget cuts | - | oars 56 -> 36; 6 FVM "Tickets" texts dropped; CS "RUGGLES INFORMATION CENTER" text dropped; bus screens 3 -> 2 rows; totem 2 back text dropped (its back faces the rail) | GLB was 3.05 MB before the cuts |
+
+Every new sign is ASCII (the game font has no arrow glyphs). Hanging signs have no COL_.
+Common-sense check:
+- Nothing new stands in a gate aisle, a stair/escalator head (no CLEARANCE warnings for new items) or a route.
+- The machines and the CS booth are on the unpaid vault side.
+
+## r2.2: compares (git-ignored, contain web photos)
+- `research/raw/interiors/ruggles-station/compare/fitout-r2.2-photo04-huntnews.png`: pose (44.5, 15.5) = world "-15.18,4.6,337.76,183,-3,48".
+- `.../fitout-r2.2-gateline-flickr54251899550.png`: pose (36.5, 28.8) = world "-10.75,4.6,352.63,138,-3,50".
+  - Swing gate and fence at left, booth at right, as in the photo.
+
+## r2.2: build + walk test (scratch `.agent/ruggles-fitout-r2/b`, shell + circulation + below + fitout)
+- [stats] visible tris 49904, materials 20; GLB 2.95 MB (2945816 bytes; cap 3 MB).
+- fitout-routes.json: SUMMARY 33 / 33 passed. The old across-V gate records were replaced by 7 aisles x 2 directions, the swing gate x 2, a route round the barrier end, guards (barrier, attendant booth, FVM row, CS booth) and a vault -> FVM fronts -> gate aisle 3 route.
+- shell-routes.json: SUMMARY 25 / 25 passed
+- circulation-routes.json: SUMMARY 46 / 46 passed
+- below-routes.json: SUMMARY 13 / 13 passed
+
+r2.1 history: READY FOR REVIEW (r2.1) (Z4 fit-out, prefix FX_, 2026-12-21; user feedback on r2: "keep it like the photos", totem 2 blocks the way, walkway left of the boards too narrow)
 
 ## r2.1: questions / requests to the lead (top)
 1. **No shell request for the board widths.** The cause was mine, not the shell. plan.json bridge_over_busway is symmetric about the vault axis (+-6.95 U at V 52-88), and so is the shell.

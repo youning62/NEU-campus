@@ -136,48 +136,75 @@ def _col_box(name, c, wdir, w, d, y0, y1):
 
 
 # ------------------------------------------------------------------------------------------------------- 1. OL fare gates
-GATE_AISLES = [0.9, 0.9, 0.6, 0.6, 0.6, 0.6, 0.6]   # 7 gates incl. 2 wide (MBTA notice; brief); wide at the SW end (E850 side)
+GATE_AISLES = [0.9, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6]   # 8 cabinets / 7 aisles (Flickr 54251899550 2022, SubwayNut ruggels6 2011)
 CAB_W, CAB_D, CAB_H = 0.30, 1.60, 1.00               # stainless cabinet (CR-gate photos June 2026 show the same MBTA model)
+GATE_U = 29.0        # r2.2: the line runs along V. GTFS node-rugg-farepaid (29.0, 28.6); web survey (Google indoor map, corrected)
+                     # U 27.5 +- 2; my ratio read of the same map (gate line ~6.5 m SW of the OLN well NE end U 38.44) ~ U 32
+SWING_V = 33.25      # accessible swing-gate aisle (SE end, barred leaf, Flickr 54251899550): centred on the lead's main-deck
+                     # tour line (33, 33.5) -> (25, 33), which crosses U 29.0 at V 33.25; the leaf is drawn open (no COL_)
+SWING_W = 1.0
+BOOTH_V = (24.3, 25.75)   # stainless attendant booth at the NW end (web survey (28.6, 23.3); SubwayNut ruggels15: beside the
+                          # well parapet): from the OLN well SE edge (V 24.2) to the first cabinet
+BARRIER_V1 = 36.0    # lead r2.2: survey value; the shell tour now crosses the line through the swing aisle (V 33.25)
+_BARRIER_V1_R22 = 34.6    # barrier continues the line SE (web survey: to ~ (29, 36)); stopped at V 34.6 so the lead's tour leg
+                     # (25, 33) -> (37.5, 39.5), which crosses U 29.0 at V 35.1, still passes (lead request in fitout-notes)
 GATE_V = None
 
 
 def gates():
-    gu, gv = G.node('node-rugg-farepaid')            # (29.0, 28.6) GTFS paid/unpaid node = centre of the line
+    """r2.2: pre-2025 OL fare line = ONE line of 8 stainless cabinets (7 aisles) along V at U = GATE_U, paid side SW (-U).
+    NW end: attendant booth against the OLN well; SE end: barred swing gate, then a barrier. Cabinets face +U (readers at
+    the unpaid end). Aisles stay open (no fare logic in the game)."""
     global GATE_V
-    GATE_V = gv
     span = sum(GATE_AISLES) + CAB_W * (len(GATE_AISLES) + 1)
-    u = gu - span / 2
+    v1 = SWING_V - SWING_W / 2                     # SE end of the cabinet array
+    v0 = v1 - span
+    GATE_V = (v0 + v1) / 2
     cab = _proto('FX_gate_cab', [
         (M['stainless'], -CAB_W / 2, CAB_W / 2, 0, CAB_H, -CAB_D / 2, CAB_D / 2),
         (M['sign_dark'], -0.12, 0.12, CAB_H, CAB_H + 0.02, CAB_D / 2 - 0.35, CAB_D / 2 - 0.05),    # reader top (unpaid end)
         (M['sign_dark'], -0.05, 0.05, CAB_H, CAB_H + 0.28, CAB_D / 2 - 0.55, CAB_D / 2 - 0.45),    # validator post
         (M['mbta_orange'], -CAB_W / 2 - 0.005, CAB_W / 2 + 0.005, CAB_H - 0.08, CAB_H - 0.02, -CAB_D / 2, CAB_D / 2),
     ])
-    pads = {}
-    edges = [u]
-    for i, w in enumerate(GATE_AISLES):
+    edges = [v0]
+    for w in GATE_AISLES:
         edges.append(edges[-1] + CAB_W + w)
-    for i, cu in enumerate(e + CAB_W / 2 for e in edges):
-        _inst(f'FX_gate_cab_{i}', cab, cu, gv, C, face=(0, 1))
-        # COL_ narrower than the cabinet so a 0.6 m aisle stays > 2 x player radius (0.35) wide in the game
-        G.ubox(f'COL_FX_gate_{i}', None, cu - 0.06, cu + 0.06, C, C + CAB_H, gv - CAB_D / 2, gv + CAB_D / 2)
+    for i, e in enumerate(edges):
+        cv = e + CAB_W / 2
+        _inst(f'FX_gate_cab_{i}', cab, GATE_U, cv, C, face=(1, 0))
+        G.ubox(f'COL_FX_gate_{i}', None, GATE_U - CAB_D / 2, GATE_U + CAB_D / 2, C, C + CAB_H, cv - 0.06, cv + 0.06)
+    pads = {}
     for i, w in enumerate(GATE_AISLES):
         if w not in pads:
             pw = w / 2 - 0.03
             pads[w] = _proto(f'FX_gate_pad_{int(w * 100)}', [
                 (M['glass'], -w / 2, -w / 2 + pw, 0.35, 1.25, -0.02, 0.02),
                 (M['glass'], w / 2 - pw, w / 2, 0.35, 1.25, -0.02, 0.02)])
-        _inst(f'FX_gate_pad_{i}', pads[w], edges[i] + CAB_W + w / 2, gv, C)
-    return u, u + span
+        _inst(f'FX_gate_pad_{i}', pads[w], GATE_U, edges[i] + CAB_W + w / 2, C, face=(1, 0))
+    # swing gate: post at the SE side, barred leaf drawn open against the post (parallel to the aisle, on the paid side)
+    pv = SWING_V + SWING_W / 2 + 0.1
+    G.ubox('FX_swing_post', M['stainless'], GATE_U - 0.1, GATE_U + 0.1, C, C + 1.1, pv - 0.1, pv + 0.1)
+    G.ubox('COL_FX_swing_post', None, GATE_U - 0.1, GATE_U + 0.1, C, C + 1.1, pv - 0.1, pv + 0.1)
+    lv = pv - 0.14
+    G.ubox('FX_swing_leaf_top', M['stainless'], GATE_U - 0.1 - SWING_W, GATE_U - 0.1, C + 1.0, C + 1.05, lv - 0.02, lv + 0.02)
+    G.ubox('FX_swing_leaf_bot', M['stainless'], GATE_U - 0.1 - SWING_W, GATE_U - 0.1, C + 0.15, C + 0.2, lv - 0.02, lv + 0.02)
+    for j in range(6):
+        bu = GATE_U - 0.1 - SWING_W + 0.08 + j * (SWING_W - 0.16) / 5
+        G.ubox(f'FX_swing_bar_{j}', M['stainless'], bu - 0.012, bu + 0.012, C + 0.15, C + 1.05, lv - 0.012, lv + 0.012)
+    # attendant booth (stainless, glazed upper half), straddling the line at the NW end
+    bu0, bu1 = GATE_U - 0.8, GATE_U + 0.8
+    G.ubox('FX_gate_booth', M['stainless'], bu0, bu1, C, C + 1.05, BOOTH_V[0], BOOTH_V[1])
+    G.ubox('FX_gate_booth_glass', M['glass'], bu0 + 0.03, bu1 - 0.03, C + 1.05, C + 2.1, BOOTH_V[0] + 0.03, BOOTH_V[1] - 0.03)
+    G.ubox('FX_gate_booth_dark', M['sign_dark'], bu0 + 0.3, bu1 - 0.3, C + 1.05, C + 2.1, BOOTH_V[0] + 0.3, BOOTH_V[1] - 0.3)
+    G.ubox('FX_gate_booth_roof', M['stainless'], bu0 - 0.05, bu1 + 0.05, C + 2.1, C + 2.35, BOOTH_V[0] - 0.05, BOOTH_V[1] + 0.05)
+    G.ubox('COL_FX_gate_booth', None, bu0, bu1, C, C + 2.35, BOOTH_V[0], BOOTH_V[1])
+    return v0, pv + 0.1
 
 
 def paid_fence(g0, g1):
-    """Gate-closing end panels only (review-fitout r1 fix 1): one 1.5 m glass + stainless panel at each end of the
-    8-cabinet array, in line with it. The paid-area extent is NOT FOUND (user Q1), so no further fence is invented."""
-    gv = GATE_V
-    kw = dict(h=1.1, glass=M['glass'], top=M['stainless'], post=M['stainless'], post_step=1.5)
-    K.rail('FX_gate_end_sw', [(g0 - 1.5, gv), (g0, gv)], C, **kw)
-    K.rail('FX_gate_end_ne', [(g1, gv), (g1 + 1.5, gv)], C, **kw)
+    """r2.2: barrier from the swing-gate post SE along the line (web survey: to ~ (29, 36); BARRIER_V1 note)."""
+    # Flickr 54251899550: tall steel grid / mesh fence beyond the swing gate (no glass: user, level C has none)
+    K.rail('FX_gate_barrier', [(GATE_U, g1), (GATE_U, BARRIER_V1)], C, h=2.0, top=M['stainless'], post=M['grille'], post_step=0.12)
 
 
 # ===================================================================================== r2 (fitout-r2, user photos 2026-12-21)
@@ -281,6 +308,14 @@ def dunkin():
         lc = (c[0] + f[0] * 0.26 - wd[0] * (w / 2 - 0.4), c[1] + f[1] * 0.26 - wd[1] * (w / 2 - 0.4))
         _panel(f'FX_dd_sign_{tag}_cup0', M['mbta_orange'], (lc[0] - wd[0] * 0.09, lc[1] - wd[1] * 0.09), wd, 0.18, y0 + 0.14, y0 + h - 0.14, t=0.01)
         _panel(f'FX_dd_sign_{tag}_cup1', M['dd_pink'], (lc[0] + wd[0] * 0.09, lc[1] + wd[1] * 0.09), wd, 0.18, y0 + 0.14, y0 + h - 0.14, t=0.01)
+    # r2.2 (Google photos May 2022): NE face = walk-up window with a counter; NW face = grilled windows under the sign
+    G.ubox('FX_dd_counter', M['stainless'], u1, u1 + 0.4, C + 1.0, C + 1.06, wv0 + 0.3, wv0 + 2.3)
+    nv = v0 - 0.02
+    G.ubox('FX_dd_nw_win', M['sign_dark'], u0 + 0.5, u1 - 0.5, C + 0.95, C + 2.1, nv - 0.02, nv)
+    for j in range(9):
+        gu_ = u0 + 0.5 + j * (u1 - u0 - 1.0) / 8
+        G.ubox(f'FX_dd_grille_{j}', M['grille'], gu_ - 0.02, gu_ + 0.02, C + 0.95, C + 2.1, nv - 0.06, nv - 0.02)
+    G.ubox('FX_dd_grille_h', M['grille'], u0 + 0.5, u1 - 0.5, C + 1.5, C + 1.54, nv - 0.06, nv - 0.02)
     ddsign('ne', (u1, v1 - 0.45 - 1.6), (1, 0))
     ddsign('nw', ((u0 + u1) / 2, v0), (0, -1), w=2.4)
     G.ubox('COL_FX_dunkin', None, u0, u1 + 0.1, C, C + DD_H, v0, v1)
@@ -306,17 +341,15 @@ def dunkin():
 
 
 # ------------------------------------------------------------- 3. fare vending machines + round customer-service booth (photo 04)
-# r2.1: the r2 row (U 38.5, V 24-30, facing +U) stood where photo 04 / Commons 'Ruggles station interior March 2025 2'
-# show open floor. Both photos put the bank and the round booth SW of the SW vault column row, between the OL gates and
-# Dunkin' (booth ~33 deg right of the view, nearer than the Dunkin' sign; ENTER signs behind the booth in photo 04).
-FVM_V0 = 27.5       # back line V 27.5-32.6: behind the twin columns at V 29.05 / 29.95 (0.3 m clear), ending 0.9 m NW of the
-                    # lead's main-deck tour crossing of the column row at V 33.5 (shell-routes.json); photo 04: the row
-                    # starts beyond the OLN well end (V 24.2) and recedes SE toward the booth and Dunkin'
-FVM_OFF = -7.3      # back line at axis - 7.3 U: 0.6 m behind the SW column row (axis - 6.6), the machines face SW onto
-                    # the unpaid gate-approach floor (reachable from the vault through the V 24-30 and V 35.5-38.5 gaps)
-CS_C = (33.0, 35.4) # round booth at the SE end of the bank, between the gates and Dunkin' (photo 04: beyond the machines,
-                    # ENTER signs behind it, Dunkin' sign beyond it; March 2025 2: nearer than the Dunkin' sign, right of
-                    # the view); 1.9 m from Dunkin's NW face, 0.7 m clear of the tour line V 33.5, 5.6 m from the gate line
+# r2.2 (web survey Q1: Google indoor map + Hunt News full-res photo 04, Sep 2023 + Google photo of the BoA pylon):
+# 6 machines in a row along V, facing NE (+U), backs on the parapet/mesh at the NE end of the north OL well (ESC137 /
+# S_OLN). The survey's U 35.5 is the Google value (+3 correction); in our frame the lead's well_OLN NE end is U 38.44
+# (circulation-geometry.json), and U 35.5 lies inside that hole, so the backs go on the well end: U 38.5.
+FVM_U = 38.5         # row back line (well_OLN NE end U 38.44 + 0.06)
+FVM_V1 = 24.2        # SE end of the row = SE corner of the well (photo 04: parapet right of the nearest machine; Google map:
+                     # the fixture ends at the well's SE edge); the row runs NW to V 18.4 (survey 16-22.5 +- 2)
+CS_C = (39.4, 25.6)  # round CS booth just past the SE end, a little NE of the row line (Google D-shaped kiosk; photo 04)
+ATM1_C = (38.95, 16.0)   # BoA pylon NW of the row, 1.9 m gap (photo 04, Sep 2023, shows no ATM right next to the nearest machine) (survey (36, 14) + Google photo; OSM n2296954633 (39.5, 16.5))
 FVM_N, FVM_W, FVM_GAP, FVM_D, FVM_H = 6, 0.9, 0.08, 0.7, 1.95
 
 
@@ -331,41 +364,31 @@ def fvm_cs():
         (M['light'], -0.4, 0.4, 1.76, 1.84, FVM_D / 2 - 0.08, FVM_D / 2 + 0.01),                          # light strip
     ])
     p = FVM_W + FVM_GAP
-    face = (-AXN[0], -AXN[1])
-    back0 = (G.Uc(FVM_V0) + FVM_OFF, FVM_V0)
-    def at(t, d):                       # t along the row (m, SE), d in front of the back line (m, SW)
-        return (back0[0] + AX[0] * t + face[0] * d, back0[1] + AX[1] * t + face[1] * d)
-    for i in range(FVM_N):
-        c = at(FVM_W / 2 + i * p, FVM_D / 2)
-        _inst(f'FX_fvm_{i}', fvm, c[0], c[1], C, face=face)
-        t = at(FVM_W / 2 + i * p - 0.12, FVM_D + 0.015)
-        G.utext(f'FX_fvm_{i}_t', M['sign_dark'], 'T Tickets', t[0], t[1], C + 1.68, face, 0.06, depth=0)
     L = FVM_N * p - FVM_GAP
-    rc = at(L / 2, FVM_D / 2)
-    _col_box('FX_fvm_row', rc, AX, L, FVM_D, C, C + FVM_H)
-    _clear('fvm row', _rect(rc, AX, L, FVM_D))
-    print(f'[zone fitout] fvm row centre {rc[0]:.2f},{rc[1]:.2f} ends {at(0, 0)} {at(L, 0)}')
+    v0 = FVM_V1 - L
+    for i in range(FVM_N):
+        v = v0 + FVM_W / 2 + i * p
+        _inst(f'FX_fvm_{i}', fvm, FVM_U + FVM_D / 2, v, C, face=(1, 0))
+        # r2.2 budget: the 6-cm 'Tickets' header texts dropped (unreadable at game distance; GLB cap)
+    G.ubox('COL_FX_fvm_row', None, FVM_U, FVM_U + FVM_D, C, C + FVM_H, v0, FVM_V1)
+    _clear('fvm row', [(FVM_U, v0), (FVM_U + FVM_D, v0), (FVM_U + FVM_D, FVM_V1), (FVM_U, FVM_V1)])
+    print(f'[zone fitout] fvm row U {FVM_U}-{FVM_U + FVM_D} V {v0:.2f}-{FVM_V1}')
     # round booth (photo 04): r 1.2, H 2.6, white, cs_green base band, sign band, one window facing the vault (NE)
     R = 1.2; bu, bv = CS_C
     _cyl_at('FX_cs_booth', M['steel_white'], bu, bv, R, C, C + 2.6)
     _cyl_at('FX_cs_band', M['cs_green'], bu, bv, R + 0.01, C + 0.12, C + 0.3)
     _cyl_at('FX_cs_roof', M['stainless'], bu, bv, R + 0.06, C + 2.6, C + 2.72)
-    f = (AXN[0], AXN[1]); wd = (f[1], -f[0])
+    f = (1.0, 0.0); wd = (f[1], -f[0])       # window + sign face NE, toward the vault (photo 04)
     def o(d): return (bu + f[0] * d, bv + f[1] * d)
     _panel('FX_cs_sign', M['cs_green'], o(R + 0.02), wd, 1.7, C + 2.12, C + 2.48, t=0.04)
     G.utext('FX_cs_sign_t', M['sign_white'], 'CUSTOMER SERVICE', *o(R + 0.05), C + 2.22, f, 0.14, depth=0)
     _panel('FX_cs_window', M['sign_dark'], o(R - 0.05), wd, 0.9, C + 1.0, C + 1.95, t=0.12)
     _panel('FX_cs_glass', M['glass'], o(R + 0.03), wd, 0.9, C + 1.0, C + 1.95, t=0.01)
-    G.utext('FX_cs_t1', M['sign_dark'], 'RUGGLES INFORMATION CENTER', *o(R + 0.02), C + 0.6, f, 0.07, depth=0)
+    # r2.2 budget: 7-cm 'RUGGLES INFORMATION CENTER' text dropped (GLB cap)
     _col_box('FX_cs_booth', (bu, bv), (0, 1), 2 * R, 2 * R, C, C + 2.72)
     _clear('cs booth', _rect((bu, bv), (0, 1), 2 * R, 2 * R))
-    # "ENTER" signs over the gate array (photo 04: dark panel, white ENTER, behind the booth)
-    gu, gv = G.node('node-rugg-farepaid')
-    for k, s in enumerate((-1, 1)):
-        _sign(f'FX_sign_enter_{k}', (gu + s * 3.15, gv), (0, 1), ['> ENTER'], 1.3, C + 2.5, M['sign_dark'], M['sign_white'], size=0.22)
-    # ATM 1: BoA n2296954633 (39.5, 16.5) lost its host wall -> freestanding pylon facing +U, like ATM 2
-    au, av = [r['uv'] for r in G.PLAN['shops'] if r['name'].startswith('Bank of America')][0]
-    atm_pylon('FX_atm_1', (au, av), (1.0, 0.0))
+    # lead r2.2 ruling: ATM 1 dropped. Photo 04 (Hunt News, Sep 2023) shows no ATM beside the FVM bank; the user rule is 'keep it like the photos'
+    # atm_pylon('FX_atm_1', ATM1_C, (1.0, 0.0))
 
 
 def _atm_proto():
@@ -437,7 +460,7 @@ def shops():
 
 # ------------------------------------------------------------------------------- 5. hanging oars / paddles (photos 03 / 05)
 OAR_V = (10.0, 50.0)   # photo 03: from the Forsyth end; photo 01: none past the bridge; brief: "to past Dunkin'" (V 44.5)
-OAR_N = 56
+OAR_N = 36          # r2.2: 56 -> 36 for the 3 MB GLB cap (coordinator)
 OAR_L = 3.6
 
 
@@ -486,7 +509,7 @@ def oars():
 
 
 # --------------------------------------------------------------------------- 6. Orange Line map totems (photos 01 / 02)
-def _totem(name, c, face):
+def _totem(name, c, face, back=True):
     f = _unit(*face); wd = (f[1], -f[0])
     W_, H_ = 2.4, 2.35          # photo 01: two map panels side by side
     for s in (-1, 1):
@@ -496,7 +519,7 @@ def _totem(name, c, face):
     _panel(name + '_map', M['sign_white'], c, wd, W_ - 0.1, C + 0.55, C + 1.95, t=0.04)
     _panel(name + '_band_t', M['mbta_orange'], c, wd, W_ - 0.1, C + 1.95, C + 2.3, t=0.05)
     _panel(name + '_band_b', M['mbta_orange'], c, wd, W_ - 0.1, C + 0.2, C + 0.55, t=0.05)
-    for q, ff in enumerate((f, (-f[0], -f[1]))):
+    for q, ff in enumerate((f, (-f[0], -f[1])) if back else (f,)):
         o = (c[0] + ff[0] * 0.03, c[1] + ff[1] * 0.03)
         G.utext(f'{name}_t{q}a', M['sign_white'], 'ORANGE LINE', o[0], o[1], C + 2.03, ff, 0.18, depth=0)
         G.utext(f'{name}_t{q}b', M['sign_white'], 'RUGGLES', o[0], o[1], C + 0.27, ff, 0.2, depth=0)
@@ -515,7 +538,7 @@ def totems():
     # r2.1 (user): broadside it blocked the extension -> turned 90 deg, face parallel to the walkway, against the SW side
     # rail (plan.json se_extension edge axis - 6.95 U): centre axis - 6.55 U, map facing the walkway (NE). Moved along the
     # axis to V 98.5 so it stands between the twin columns at V 95.95 / 101.05 (the 2.4 m panel spans V 97.45-99.55)
-    _totem('FX_totem_2', (G.Uc(98.5) - 6.55, 98.5), (AXN[0], AXN[1]))
+    _totem('FX_totem_2', (G.Uc(98.5) - 6.55, 98.5), (AXN[0], AXN[1]), back=False)   # back against the rail: no back text (GLB cap)
 
 
 # ----------------------------------------------------------------------------- 7. freestanding display boards (photo 01)
@@ -550,8 +573,11 @@ def signage():
     gu, gv = G.node('node-rugg-farepaid')
     Y0 = C + 2.45
     back = (-AX[0], -AX[1])                          # read by riders walking SE (toward the busway / Columbus)
-    _sign('FX_sign_ol', (gu, gv), (0, 1), ['ORANGE LINE'], 4.2, Y0, M['mbta_orange'], M['sign_white'], size=0.3,
+    # r2.2: gate line along V -> signs face +U (unpaid readers) with the paid-side text on the back
+    _sign('FX_sign_ol', (GATE_U, GATE_V - 1.6), (1, 0), ['ORANGE LINE'], 3.0, Y0, M['mbta_orange'], M['sign_white'], size=0.3,
           back_lines=['EXIT TO STREET'])
+    _sign('FX_sign_enter', (GATE_U, GATE_V + 1.9), (1, 0), ['ENTER HERE'], 2.6, Y0, M['sign_dark'], M['sign_white'], size=0.26,
+          back_lines=['EXIT HERE'])     # Flickr 54251899550 (unpaid face) / SubwayNut ruggels6 (paid face)
     cu, cv = G.node('node-rugg-crstairs-lobby')
     _sign('FX_sign_cr', (cu + 3.0, cv), (1, 0), ['COMMUTER RAIL', 'ALL TRAINS'], 3.4, Y0 - 0.3, M['cr_purple'], M['sign_white'], size=0.24)
     fu, fv = G.node('node-rugg-forsythstairs-top')
@@ -559,7 +585,11 @@ def signage():
     _sign('FX_sign_forsyth', (G.Uc(sv), sv), AX, ['NORTHEASTERN', 'FORSYTH ST'], 3.4, Y0 - 0.3, M['sign_white'], M['sign_dark'], size=0.24)
     # photo 01: white "COLUMBUS AVE. / BUSES" with down arrows, back-projected (12.6 m, sign 2.2 m wide) to (33.93, 48.58)
     c = (33.93 + P01_DU, 48.58)     # r2.1: + P01_DU (photo-01 camera re-calibration)
-    _sign('FX_sign_columbus', c, back, ['  COLUMBUS AVE.', '  BUSES'], 2.3, YCOL, M['sign_white'], M['sign_dark'], size=0.22)
+    # r2.2: 2022-24 texts (model = latest pre-2025 state). Same sign position (photo 01; Google photos of the Dunkin' corner,
+    # May 2022: "BUSWAY / COLUMBUS AVE" with down-left arrows); its SE face carries the sign Hunt News IMG_3815 (Dec 2022)
+    # shows from the bridge: "ORANGE LINE / COMMUTER RAIL / BUSWAY" (ASCII arrows: the game font has no arrow glyphs)
+    _sign('FX_sign_columbus', c, back, ['  < BUSWAY', '  < COLUMBUS AVE'], 2.3, YCOL, M['sign_white'], M['sign_dark'], size=0.22,
+          back_lines=['^ ORANGE LINE', '^ COMMUTER RAIL', 'BUSWAY >'])
     wd = (back[1], -back[0])
     for i in range(2):
         a = (c[0] + wd[0] * 0.95 + back[0] * 0.04, c[1] + wd[1] * 0.95 + back[1] * 0.04)
@@ -582,6 +612,13 @@ def signage():
     p = at(0.55); _panel('FX_sign05_ol', M['mbta_orange'], (p[0] - fsw[0] * 0.02, p[1] - fsw[1] * 0.02), wsw, 2.0, C + 2.65, C + 2.98, t=0.01)
     G.utext('FX_sign05_t2', M['sign_white'], 'ORANGE LINE', *at(0.55), C + 2.72, fsw, 0.19, depth=0)
     G.utext('FX_sign05_t3', M['sign_dark'], 'BUSWAY  >', *at(2.35), C + 2.72, fsw, 0.19, depth=0)
+    # r2.2: 2022-24 hanging signs over the vault (Flickr 54251710148 Jan 2022 from (57, 12) looking SE; Commons John Scott
+    # Nov 2023): SW side "COMMUTER RAIL TRACKS 1&3 / ORANGE LINE <" over the Dunkin' queue, NE side "BUSWAY / COMMUTER RAIL
+    # TRACK 2" over the shutters. Across the vault (double-sided), hung at C + 3.3 (below the oars). V = NOT FOUND exactly:
+    # both are seen beyond the NW column pair of the bay before Dunkin' -> V 36.5 (SW) / 34.0 (NE).
+    for name, vv, off, lines, mat in (('FX_sign_cr13', 36.5, -3.8, ['COMMUTER RAIL TRACKS 1&3', 'ORANGE LINE <'], M['sign_white']),
+                                      ('FX_sign_tr2', 34.0, 3.8, ['BUSWAY', 'COMMUTER RAIL TRACK 2'], M['sign_white'])):
+        _sign(name, (G.Uc(vv) + AXN[0] * off, vv + AXN[1] * off), AX, lines, 3.2, C + 3.3, mat, M['sign_dark'], size=0.2)
     # bus countdown screens (r1, Wind Tunnel 2015) over the busway landing
     bv = max(p[1] for p in G.area('main_deck')) + 3.0
     lv = bv - 1.5
@@ -590,13 +627,14 @@ def signage():
         wd = (back[1], -back[0])
         _panel(f'FX_busscreen_{k}', M['sign_dark'], c, wd, 1.3, C + 2.6, C + 3.35, t=0.12)
         # lead r2.1 "makes sense" fix: a blank emissive white face read as an empty light box -> dark screen with amber rows
-        for j, txt in enumerate(('22  ASHMONT   3 min', '28  MATTAPAN  6 min', '15  KANE SQ  11 min')):
+        for j, txt in enumerate(('22  ASHMONT   3 min', '28  MATTAPAN  6 min')):   # r2.2 budget: 3 -> 2 rows
             G.utext(f'FX_busscreen_{k}_t{j}', M['tactile'], txt, c[0] + back[0] * 0.07, c[1] + back[1] * 0.07,
                     C + 3.12 - 0.17 * j, back, 0.11, depth=0)
         _rod(f'FX_busscreen_{k}_rod', c[0], c[1], C + 3.35)
 
 
-SIGN05_V = 30.0
+SIGN05_V = 33.1     # r2.2 (survey Q3 + Commons March 2025 2): on the SW-row beam just SE of the twin column V 29.95 (the
+                    # NO ROLLER BLADING column at its NW end), NW of Dunkin', facing SW
 YCOL = None
 
 
@@ -798,4 +836,4 @@ def build(bk_, G_, M_, K_):
     furniture()
     platform()
     ol_exit()
-    print('[zone fitout] built (r2)')
+    print('[zone fitout] built (r2.2)')
