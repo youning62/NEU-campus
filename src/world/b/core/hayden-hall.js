@@ -163,6 +163,10 @@ export async function build(ctx) {
 
   // ------------------------------------------------------------------ colliders, label, finish
   K.collide();
+  // BPDA check 2026-12-21: low block filling the west half of the east court (BPDA roof 6.7-6.8 m over
+  // (59.3,47.1)(66.1,43.5)(75.1,60.4)(68.3,64.0); geometry in hayden-hall.blend, faces tagged fix_bpda_infill,
+  // .agent/bpda-core/scripts/hayden_infill.py). Floor = the sunken ring floor (-1.44).
+  ctx.colliders.addPolygon([[59.0, 47.9], [65.7, 44.1], [75.4, 61.3], [68.7, 65.1]], -1.6, 6.75);
   const Fw = m.F[E.w], tv = Fw.P(Fw.L * 0.55, 0, 26);
   K.label({ name: 'Hayden Hall', zh: '海登楼', teleport: { x: tv[0], z: tv[2], yaw: 299 } });
   K.finish();

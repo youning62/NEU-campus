@@ -1,0 +1,2076 @@
+{
+ "generated_by": "python3 tools/bpda_diff_post.py neu",
+ "derivation": "OSM buildings (non-part, near) with operator=Northeastern University, or whose centroid lies inside the OSM amenity=university \"Northeastern University\" campus polygon(s) (minus holes), plus hand-added NEU buildings outside that polygon (140 The Fenway). Named buildings inside the polygon = high confidence; unnamed ones and YMCA / Hillel / Catholic Center / Hemenway houses / Ruggles = uncertain (not owned by NEU, or unknown). bpda = BPDA models matched to that OSM id in src/data/bpda_campus.js; module = src/world/b|shopblocks module whose `replaces` lists the id (null = legacy campusCore/North/South or the generic extruder).",
+ "count": {
+  "high": 83,
+  "uncertain": 38
+ },
+ "buildings": [
+  {
+   "osm": "w29552323",
+   "name": "140 The Fenway",
+   "addr": "140 Fenway",
+   "confidence": "high",
+   "reason": "140 The Fenway (NEU-owned office/lab building, outside the OSM campus polygon)",
+   "bpda": [
+    "BOS-I75XH-3KY1Y-181AT"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    -210.9,
+    -109.3
+   ]
+  },
+  {
+   "osm": "w88160451",
+   "name": "319 Huntington Ave",
+   "addr": "319 Huntington Avenue",
+   "confidence": "high",
+   "reason": "OSM operator=Northeastern University; inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-0E3V2-DPLAX-2TIH0"
+   ],
+   "module": "b/319-huntington",
+   "region": "north",
+   "module_path": "src/world/b/north/319-huntington.js",
+   "centroid": [
+    101.8,
+    -142.7
+   ]
+  },
+  {
+   "osm": "w88160454",
+   "name": "337 Huntington Avenue",
+   "addr": "337;339 Huntington Avenue",
+   "confidence": "high",
+   "reason": "OSM operator=Northeastern University; inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-0E3V2-DPLAX-2TIH0"
+   ],
+   "module": "b/337-huntington",
+   "region": "north",
+   "module_path": "src/world/b/north/337-huntington.js",
+   "centroid": [
+    36.1,
+    -102.4
+   ]
+  },
+  {
+   "osm": "w29615859",
+   "name": "407 Huntington Avenue",
+   "addr": null,
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-FTFZ3-ESNQT-K6UBH"
+   ],
+   "module": "b/407-huntington",
+   "region": "westvillage",
+   "module_path": "src/world/b/westvillage/407-huntington.js",
+   "centroid": [
+    -203.8,
+    23.7
+   ]
+  },
+  {
+   "osm": "r15644103",
+   "name": "780 Columbus Avenue",
+   "addr": "788 Columbus Avenue",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-EI3Z3-FU70B-3SPNU"
+   ],
+   "module": "b/columbus-780",
+   "region": "columbus",
+   "module_path": "src/world/b/columbus/columbus-780.js",
+   "centroid": [
+    199.2,
+    339.9
+   ]
+  },
+  {
+   "osm": "w87788198",
+   "name": "Asian-American Center",
+   "addr": "109 Hemenway Street",
+   "confidence": "high",
+   "reason": "OSM operator=Northeastern University; inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-J3RN8-TFCCU-NW32R"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    -94.7,
+    -375.7
+   ]
+  },
+  {
+   "osm": "w181014014",
+   "name": "Badger & Rosen SquashBusters Center",
+   "addr": null,
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-V1V6W-B4ZCE-O387S"
+   ],
+   "module": "b/squashbusters",
+   "region": "columbus",
+   "module_path": "src/world/b/columbus/squashbusters.js",
+   "centroid": [
+    269.1,
+    180.5
+   ]
+  },
+  {
+   "osm": "w181029628",
+   "name": "Barletta Natatorium",
+   "addr": null,
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-3IVZN-TXRQJ-7G2NV"
+   ],
+   "module": "b/barletta-natatorium",
+   "region": "westvillage",
+   "module_path": "src/world/b/westvillage/barletta-natatorium.js",
+   "centroid": [
+    -38.9,
+    57.0
+   ]
+  },
+  {
+   "osm": "w240326471",
+   "name": "Behrakis Health Sciences Center",
+   "addr": "30 Leon Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-JWFTR-AK7S5-G3WD6"
+   ],
+   "module": "b/behrakis-center",
+   "region": "westvillage",
+   "module_path": "src/world/b/westvillage/behrakis-center.js",
+   "centroid": [
+    -173.6,
+    321.2
+   ]
+  },
+  {
+   "osm": "w88153153",
+   "name": "Blackman Auditorium",
+   "addr": "346 Huntington Avenue",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-O6UAA-N726P-QWOHX"
+   ],
+   "module": "b/blackman-auditorium",
+   "region": "core",
+   "module_path": "src/world/b/core/blackman-auditorium.js",
+   "centroid": [
+    112.3,
+    37.6
+   ]
+  },
+  {
+   "osm": "w29742597",
+   "name": "Burstein Hall",
+   "addr": null,
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-CLJ5R-VKY3T-HS69X",
+    "BOS-QZZ5E-9UIY4-7WOMX"
+   ],
+   "module": "b/burstein-hall",
+   "region": "westvillage",
+   "module_path": "src/world/b/westvillage/burstein-hall.js",
+   "centroid": [
+    -296.4,
+    135.4
+   ]
+  },
+  {
+   "osm": "w87788191",
+   "name": "Burton Hall",
+   "addr": "165 Hemenway Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-7IXHZ-2DMQX-Z48YR"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    -157.6,
+    -183.1
+   ]
+  },
+  {
+   "osm": "w29572600",
+   "name": "Cabot Physical Education Center",
+   "addr": "400 Huntington Avenue",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-3IVZN-TXRQJ-7G2NV"
+   ],
+   "module": "b/cabot-center",
+   "region": "westvillage",
+   "module_path": "src/world/b/westvillage/cabot-center.js",
+   "centroid": [
+    -40.4,
+    24.9
+   ]
+  },
+  {
+   "osm": "w29600467",
+   "name": "Cahners Hall",
+   "addr": "110 Fenway",
+   "confidence": "high",
+   "reason": "OSM operator=Northeastern University; inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-XMHMD-71UO1-NCSHM"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    -198.4,
+    -189.3
+   ]
+  },
+  {
+   "osm": "w181027878",
+   "name": "Cargill Hall",
+   "addr": "45 Forsyth Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-SNBRF-1BVY7-DTAJY"
+   ],
+   "module": "b/cargill-hall",
+   "region": "westvillage",
+   "module_path": "src/world/b/westvillage/cargill-hall.js",
+   "centroid": [
+    -199.3,
+    94.7
+   ]
+  },
+  {
+   "osm": "w87788195",
+   "name": "Chandler Hall",
+   "addr": "175 Hemenway Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-7IXHZ-2DMQX-Z48YR"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    -169.7,
+    -156.9
+   ]
+  },
+  {
+   "osm": "w29618540",
+   "name": "Churchill Hall",
+   "addr": "380 Huntington Avenue",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-3A2TU-EC3NT-401HH"
+   ],
+   "module": "b/churchill-hall",
+   "region": "core",
+   "module_path": "src/world/b/core/churchill-hall.js",
+   "centroid": [
+    24.5,
+    114.6
+   ]
+  },
+  {
+   "osm": "w29554852",
+   "name": "Columbus Parking Garage",
+   "addr": null,
+   "confidence": "high",
+   "reason": "OSM operator=Northeastern University; inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-V1V6W-B4ZCE-O387S"
+   ],
+   "module": "b/columbus-garage",
+   "region": "columbus",
+   "module_path": "src/world/b/columbus/columbus-garage.js",
+   "centroid": [
+    243.9,
+    173.2
+   ]
+  },
+  {
+   "osm": "w29741410",
+   "name": "Cullinane Hall",
+   "addr": "288 Saint Botolph Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-QY8FY-OEYG7-6Z5PB"
+   ],
+   "module": "b/cullinane-hall",
+   "region": "core",
+   "module_path": "src/world/b/core/cullinane-hall.js",
+   "centroid": [
+    215.2,
+    -29.9
+   ]
+  },
+  {
+   "osm": "w88150271",
+   "name": "Curry Student Center",
+   "addr": "360 Huntington Avenue",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-O6UAA-N726P-QWOHX"
+   ],
+   "module": "b/curry-student-center",
+   "region": "core",
+   "module_path": "src/world/b/core/curry-student-center.js",
+   "centroid": [
+    130.6,
+    77.6
+   ]
+  },
+  {
+   "osm": "w29650811",
+   "name": "Cushing Hall",
+   "addr": "102 Fenway",
+   "confidence": "high",
+   "reason": "OSM operator=Northeastern University; inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-5NMX1-61K3S-B1AUV"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    -185.9,
+    -209.6
+   ]
+  },
+  {
+   "osm": "w29948394",
+   "name": "Dana Research Center",
+   "addr": "110 Forsyth Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-SOXGL-OGXZ7-W8RWJ"
+   ],
+   "module": "b/dana-research-center",
+   "region": "core",
+   "module_path": "src/world/b/core/dana-research-center.js",
+   "centroid": [
+    -12.8,
+    193.5
+   ]
+  },
+  {
+   "osm": "r63926",
+   "name": "Davenport Commons A",
+   "addr": "700 Columbus Avenue",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-QMVG7-AMJYQ-0RIY4",
+    "BOS-UP52D-YQ981-PQ5AC"
+   ],
+   "module": "b/davenport-a",
+   "region": "columbus",
+   "module_path": "src/world/b/columbus/davenport-a.js",
+   "centroid": [
+    378.6,
+    219.7
+   ]
+  },
+  {
+   "osm": "w29624725",
+   "name": "Davenport Commons A",
+   "addr": null,
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-QMVG7-AMJYQ-0RIY4",
+    "BOS-UP52D-YQ981-PQ5AC"
+   ],
+   "module": "b/davenport-a",
+   "region": "columbus",
+   "module_path": "src/world/b/columbus/davenport-a.js",
+   "centroid": [
+    378.6,
+    219.7
+   ]
+  },
+  {
+   "osm": "w29714352",
+   "name": "Davenport Commons B",
+   "addr": "696 Columbus Avenue",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-0MYHM-DMLNL-LNSSB"
+   ],
+   "module": "b/davenport-b",
+   "region": "columbus",
+   "module_path": "src/world/b/columbus/davenport-b.js",
+   "centroid": [
+    411.8,
+    175.9
+   ]
+  },
+  {
+   "osm": "w29944923",
+   "name": "Dodge Hall",
+   "addr": "324 Huntington Avenue",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-5QQUX-O80ZQ-QG14I"
+   ],
+   "module": "b/dodge-hall",
+   "region": "core",
+   "module_path": "src/world/b/core/dodge-hall.js",
+   "centroid": [
+    116.7,
+    -56.2
+   ]
+  },
+  {
+   "osm": "w485216231",
+   "name": "East Village Residence Hall",
+   "addr": "291 Saint Botolph Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-CWR9H-W8FN1-BJQSM",
+    "BOS-WL0TT-K7KFZ-BQVWQ"
+   ],
+   "module": "b/east-village",
+   "region": "east",
+   "module_path": "src/world/b/east/east-village.js",
+   "centroid": [
+    186.2,
+    -72.4
+   ]
+  },
+  {
+   "osm": "w88150272",
+   "name": "Ell Hall",
+   "addr": "346 Huntington Avenue",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-O6UAA-N726P-QWOHX"
+   ],
+   "module": "b/ell-hall",
+   "region": "core",
+   "module_path": "src/world/b/core/ell-hall.js",
+   "centroid": [
+    93.2,
+    2.0
+   ]
+  },
+  {
+   "osm": "w212126995",
+   "name": "Fenway Center",
+   "addr": "77 Saint Stephen Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-E3034-G31ML-BFHCR"
+   ],
+   "module": "b/fenway-center",
+   "region": "north",
+   "module_path": "src/world/b/north/fenway-center.js",
+   "centroid": [
+    107.5,
+    -249.7
+   ]
+  },
+  {
+   "osm": "w29803810",
+   "name": "Forsyth Building",
+   "addr": "70 Forsyth Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-DD3U8-7LK2A-0AJJO"
+   ],
+   "module": "b/forsyth-building",
+   "region": "core",
+   "module_path": "src/world/b/core/forsyth-building.js",
+   "centroid": [
+    -32.8,
+    136.9
+   ]
+  },
+  {
+   "osm": "w29719023",
+   "name": "Gainsborough Parking Garage",
+   "addr": "10 Gainsborough Street",
+   "confidence": "high",
+   "reason": "OSM operator=Northeastern University; inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-5B85I-2701O-P02BT"
+   ],
+   "module": "b/gainsborough-garage",
+   "region": "east",
+   "module_path": "src/world/b/east/gainsborough-garage.js",
+   "centroid": [
+    268.8,
+    -37.3
+   ]
+  },
+  {
+   "osm": "w29865738",
+   "name": "Hayden Hall",
+   "addr": "370 Huntington Avenue",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-VOSCJ-FPURC-JC4OG"
+   ],
+   "module": "b/hayden-hall",
+   "region": "core",
+   "module_path": "src/world/b/core/hayden-hall.js",
+   "centroid": [
+    60.6,
+    57.2
+   ]
+  },
+  {
+   "osm": "w88149478",
+   "name": "Holmes Hall",
+   "addr": "39 Leon Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-ZXZ8N-35VYJ-S0ZB8"
+   ],
+   "module": "b/holmes-hall",
+   "region": "westvillage",
+   "module_path": "src/world/b/westvillage/holmes-hall.js",
+   "centroid": [
+    -132.8,
+    214.5
+   ]
+  },
+  {
+   "osm": "w29650835",
+   "name": "Hurtig Hall",
+   "addr": "334 Huntington Avenue",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-0CCW5-K3Z8C-LU1JV"
+   ],
+   "module": "b/hurtig-hall",
+   "region": "core",
+   "module_path": "src/world/b/core/hurtig-hall.js",
+   "centroid": [
+    249.7,
+    2.6
+   ]
+  },
+  {
+   "osm": "w604056696",
+   "name": "Interdisciplinary Science & Engineering Complex",
+   "addr": "805 Columbus Avenue",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-AI0MX-XI3VR-YVDWE"
+   ],
+   "module": "b/isec",
+   "region": "columbus",
+   "module_path": "src/world/b/columbus/isec.js",
+   "centroid": [
+    174.5,
+    237.3
+   ]
+  },
+  {
+   "osm": "w181005838",
+   "name": "International Village",
+   "addr": "1155 Tremont Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-DRAGL-54J4G-US4FV"
+   ],
+   "module": "b/international-village",
+   "region": "columbus",
+   "module_path": "src/world/b/columbus/international-village.js",
+   "centroid": [
+    3.8,
+    516.3
+   ]
+  },
+  {
+   "osm": "w1373698597",
+   "name": "Jefferson Hall",
+   "addr": "163 Hemenway Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-7IXHZ-2DMQX-Z48YR"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    -150.5,
+    -197.7
+   ]
+  },
+  {
+   "osm": "w181027881",
+   "name": "Kariotis Hall",
+   "addr": "55 Forsyth Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-VQO95-XD3TG-HYTLC"
+   ],
+   "module": "b/kariotis-hall",
+   "region": "westvillage",
+   "module_path": "src/world/b/westvillage/kariotis-hall.js",
+   "centroid": [
+    -136.9,
+    127.4
+   ]
+  },
+  {
+   "osm": "r64929",
+   "name": "Kennedy Hall",
+   "addr": "119 Hemenway Street",
+   "confidence": "high",
+   "reason": "OSM operator=Northeastern University; inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-J3RN8-TFCCU-NW32R"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    -105.0,
+    -344.7
+   ]
+  },
+  {
+   "osm": "w29806084",
+   "name": "Kerr Hall",
+   "addr": "96 Fenway",
+   "confidence": "high",
+   "reason": "OSM operator=Northeastern University; inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-X89B6-O17G4-QO0II"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    -169.1,
+    -230.3
+   ]
+  },
+  {
+   "osm": "w29738909",
+   "name": "Knowles Center",
+   "addr": "416 Huntington Avenue",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-S1RE7-6TTWU-OKXMW"
+   ],
+   "module": "b/knowles-center",
+   "region": "westvillage",
+   "module_path": "src/world/b/westvillage/knowles-center.js",
+   "centroid": [
+    -136.7,
+    68.6
+   ]
+  },
+  {
+   "osm": "w88149480",
+   "name": "Lake Hall",
+   "addr": "43 Leon Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-Y4TEM-ARX42-108SE",
+    "BOS-ZXZ8N-35VYJ-S0ZB8"
+   ],
+   "module": "b/lake-hall",
+   "region": "westvillage",
+   "module_path": "src/world/b/westvillage/lake-hall.js",
+   "centroid": [
+    -132.1,
+    163.2
+   ]
+  },
+  {
+   "osm": "w29945725",
+   "name": "Latinx Student Cultural Center",
+   "addr": "104 Forsyth Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-HW4UZ-AA8KP-H7000"
+   ],
+   "module": "b/latinx-student-cultural-center",
+   "region": "core",
+   "module_path": "src/world/b/core/latinx-student-cultural-center.js",
+   "centroid": [
+    -46.4,
+    181.2
+   ]
+  },
+  {
+   "osm": "w29575663",
+   "name": "Levine Hall and Saint Stephen Street Complex",
+   "addr": null,
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-958PW-9E0B1-ED5Y7"
+   ],
+   "module": "b/levine-hall",
+   "region": "north",
+   "module_path": "src/world/b/north/levine-hall.js",
+   "centroid": [
+    25.2,
+    -145.8
+   ]
+  },
+  {
+   "osm": "w29558523",
+   "name": "Light Hall",
+   "addr": "81;83 Saint Stephen Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-ZWGE6-1QPZL-XD19J"
+   ],
+   "module": "b/st-stephen-97-115",
+   "region": "north",
+   "module_path": "src/world/b/north/st-stephen-97-115.js",
+   "centroid": [
+    86.8,
+    -228.2
+   ]
+  },
+  {
+   "osm": "w665636671",
+   "name": "Lightview",
+   "addr": "742;744 Columbus Avenue",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-WYTYL-PXUAN-ZLU71"
+   ],
+   "module": "b/lightview",
+   "region": "columbus",
+   "module_path": "src/world/b/columbus/lightview.js",
+   "centroid": [
+    302.8,
+    293.1
+   ]
+  },
+  {
+   "osm": "w1373698596",
+   "name": "Loftman Hall",
+   "addr": "157 Hemenway Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-7IXHZ-2DMQX-Z48YR"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    -144.4,
+    -211.3
+   ]
+  },
+  {
+   "osm": "w88147649",
+   "name": "Maureen and Richard J. Egan Engineering and Science Research Center",
+   "addr": null,
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-VGVSI-F9V8E-FM5VY"
+   ],
+   "module": "b/egan-research-center",
+   "region": "core",
+   "module_path": "src/world/b/core/egan-research-center.js",
+   "centroid": [
+    49.5,
+    206.6
+   ]
+  },
+  {
+   "osm": "w29738400",
+   "name": "Melvin Hall",
+   "addr": "90 Fenway",
+   "confidence": "high",
+   "reason": "OSM operator=Northeastern University; inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-SEKXV-6F4VK-IJHHP"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    -159.1,
+    -255.3
+   ]
+  },
+  {
+   "osm": "w29650860",
+   "name": "Meserve Hall",
+   "addr": "35;37 Leon Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-ZXZ8N-35VYJ-S0ZB8"
+   ],
+   "module": "b/meserve-hall",
+   "region": "westvillage",
+   "module_path": "src/world/b/westvillage/meserve-hall.js",
+   "centroid": [
+    -136.9,
+    240.6
+   ]
+  },
+  {
+   "osm": "w29618478",
+   "name": "Mugar Life Sciences Building",
+   "addr": "330 Huntington Avenue",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-3JEA2-ZMSRP-M6ZAF"
+   ],
+   "module": "b/mugar-life-sciences",
+   "region": "core",
+   "module_path": "src/world/b/core/mugar-life-sciences.js",
+   "centroid": [
+    161.1,
+    -9.8
+   ]
+  },
+  {
+   "osm": "w88149479",
+   "name": "Nightingale Hall",
+   "addr": "50 Forsyth Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-Y4TEM-ARX42-108SE",
+    "BOS-ZXZ8N-35VYJ-S0ZB8"
+   ],
+   "module": "b/nightingale-hall",
+   "region": "westvillage",
+   "module_path": "src/world/b/westvillage/nightingale-hall.js",
+   "centroid": [
+    -67.7,
+    185.2
+   ]
+  },
+  {
+   "osm": "w997766227",
+   "name": "Northeastern EXP",
+   "addr": null,
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-V63SN-U44BI-473BL"
+   ],
+   "module": "b/exp",
+   "region": "columbus",
+   "module_path": "src/world/b/columbus/exp.js",
+   "centroid": [
+    127.2,
+    309.2
+   ]
+  },
+  {
+   "osm": "w181027879",
+   "name": "Northeastern University School of Law-Dockser Hall -Nulawlab",
+   "addr": "65 Forsyth Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-VQO95-XD3TG-HYTLC"
+   ],
+   "module": "b/dockser-hall",
+   "region": "westvillage",
+   "module_path": "src/world/b/westvillage/dockser-hall.js",
+   "centroid": [
+    -97.1,
+    129.2
+   ]
+  },
+  {
+   "osm": "w88160448",
+   "name": "ROTC Office",
+   "addr": "335 Huntington Avenue",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-0E3V2-DPLAX-2TIH0"
+   ],
+   "module": "b/rotc-335-huntington",
+   "region": "north",
+   "module_path": "src/world/b/north/rotc-335-huntington.js",
+   "centroid": [
+    49.6,
+    -121.1
+   ]
+  },
+  {
+   "osm": "w29806482",
+   "name": "Raytheon Amphitheater",
+   "addr": null,
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-VGVSI-F9V8E-FM5VY"
+   ],
+   "module": "b/raytheon-amphitheater",
+   "region": "core",
+   "module_path": "src/world/b/core/raytheon-amphitheater.js",
+   "centroid": [
+    -8.6,
+    269.5
+   ]
+  },
+  {
+   "osm": "w29554005",
+   "name": "Rennaissance Park",
+   "addr": "1135 Tremont Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-AXDQP-WRO9T-9JIXD"
+   ],
+   "module": "b/renaissance-park",
+   "region": "columbus",
+   "module_path": "src/world/b/columbus/renaissance-park.js",
+   "centroid": [
+    72.5,
+    463.6
+   ]
+  },
+  {
+   "osm": "w301680529",
+   "name": "Rennaissance Parking Garage",
+   "addr": "835 Columbus Avenue",
+   "confidence": "high",
+   "reason": "OSM operator=Northeastern University; inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-PIYDC-YP7J2-0MC2Q"
+   ],
+   "module": "b/renaissance-garage",
+   "region": "columbus",
+   "module_path": "src/world/b/columbus/renaissance-garage.js",
+   "centroid": [
+    48.5,
+    412.5
+   ]
+  },
+  {
+   "osm": "w29554351",
+   "name": "Reynolds Hall",
+   "addr": "171 Hemenway Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-7IXHZ-2DMQX-Z48YR"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    -165.1,
+    -166.8
+   ]
+  },
+  {
+   "osm": "w29942264",
+   "name": "Richards Hall",
+   "addr": null,
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-VOSCJ-FPURC-JC4OG"
+   ],
+   "module": "b/richards-hall",
+   "region": "core",
+   "module_path": "src/world/b/core/richards-hall.js",
+   "centroid": [
+    30.1,
+    -5.5
+   ]
+  },
+  {
+   "osm": "w29804783",
+   "name": "Robinson Hall",
+   "addr": "336 Huntington Avenue",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-CQO3G-J73IW-IA5Y7"
+   ],
+   "module": "b/robinson-hall",
+   "region": "core",
+   "module_path": "src/world/b/core/robinson-hall.js",
+   "centroid": [
+    204.0,
+    59.3
+   ]
+  },
+  {
+   "osm": "w29871354",
+   "name": "Roger M. and Michelle S. Marino Recreation Center",
+   "addr": "360 Huntington Avenue",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-VNI5T-D8O6L-1GAK0"
+   ],
+   "module": "b/marino-center",
+   "region": "westvillage",
+   "module_path": "src/world/b/westvillage/marino-center.js",
+   "centroid": [
+    -101.8,
+    -38.6
+   ]
+  },
+  {
+   "osm": "r64073",
+   "name": "Rubenstein Hall",
+   "addr": "464 Huntington Avenue",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-QZZ5E-9UIY4-7WOMX"
+   ],
+   "module": "b/rubenstein-hall",
+   "region": "westvillage",
+   "module_path": "src/world/b/westvillage/rubenstein-hall.js",
+   "centroid": [
+    -323.1,
+    157.2
+   ]
+  },
+  {
+   "osm": "w240326474",
+   "name": "Ryder Hall",
+   "addr": "11 Leon Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-DOSNT-53AJ0-5F1NK"
+   ],
+   "module": "b/ryder-hall",
+   "region": "westvillage",
+   "module_path": "src/world/b/westvillage/ryder-hall.js",
+   "centroid": [
+    -106.3,
+    346.4
+   ]
+  },
+  {
+   "osm": "w29574944",
+   "name": "Shillman Hall",
+   "addr": "115 Forsyth Street",
+   "confidence": "high",
+   "reason": "OSM operator=Northeastern University; inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-LLS4J-CR9R8-IYHO5"
+   ],
+   "module": "b/shillman-hall",
+   "region": "westvillage",
+   "module_path": "src/world/b/westvillage/shillman-hall.js",
+   "centroid": [
+    -76.8,
+    256.1
+   ]
+  },
+  {
+   "osm": "w29801640",
+   "name": "Smith Hall",
+   "addr": "129 Hemenway Street",
+   "confidence": "high",
+   "reason": "OSM operator=Northeastern University; inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-J3RN8-TFCCU-NW32R"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    -116.0,
+    -306.7
+   ]
+  },
+  {
+   "osm": "w88147650",
+   "name": "Snell Engineering Center",
+   "addr": null,
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-SOXGL-OGXZ7-W8RWJ"
+   ],
+   "module": "b/snell-engineering-center",
+   "region": "core",
+   "module_path": "src/world/b/core/snell-engineering-center.js",
+   "centroid": [
+    25.4,
+    171.2
+   ]
+  },
+  {
+   "osm": "w29566437",
+   "name": "Snell Library",
+   "addr": "360 Huntington Avenue",
+   "confidence": "high",
+   "reason": "OSM operator=Northeastern University; inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-VISND-88KMX-YAPUJ"
+   ],
+   "module": "b/snell-library",
+   "region": "core",
+   "module_path": "src/world/b/core/snell-library.js",
+   "centroid": [
+    102.8,
+    158.5
+   ]
+  },
+  {
+   "osm": "w181033637",
+   "name": "Speare Hall",
+   "addr": null,
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-IFB09-OZVWE-4WEEK"
+   ],
+   "module": "b/speare-hall",
+   "region": "north",
+   "module_path": "src/world/b/north/speare-hall.js",
+   "centroid": [
+    -36.6,
+    -91.1
+   ]
+  },
+  {
+   "osm": "w181027880",
+   "name": "Stearns Center",
+   "addr": "420 Huntington Avenue",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-TUKM8-4G30H-X96PJ"
+   ],
+   "module": "b/stearns-center",
+   "region": "westvillage",
+   "module_path": "src/world/b/westvillage/stearns-center.js",
+   "centroid": [
+    -177.7,
+    87.5
+   ]
+  },
+  {
+   "osm": "w152566866",
+   "name": "Stetson East",
+   "addr": null,
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-IR2H6-GATAL-CZVEI"
+   ],
+   "module": "b/stetson-east",
+   "region": "north",
+   "module_path": "src/world/b/north/stetson-east.js",
+   "centroid": [
+    -84.4,
+    -169.5
+   ]
+  },
+  {
+   "osm": "w29809231",
+   "name": "Stetson West",
+   "addr": "5 Speare Place",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-IR2H6-GATAL-CZVEI"
+   ],
+   "module": "b/stetson-west",
+   "region": "north",
+   "module_path": "src/world/b/north/stetson-west.js",
+   "centroid": [
+    -112.6,
+    -127.4
+   ]
+  },
+  {
+   "osm": "r11777452",
+   "name": "West Village A North",
+   "addr": "510 Parker Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-XQKI8-9O37T-90SKZ"
+   ],
+   "module": "b/west-village-a-north",
+   "region": "westvillage",
+   "module_path": "src/world/b/westvillage/west-village-a-north.js",
+   "centroid": [
+    -292.6,
+    219.7
+   ]
+  },
+  {
+   "osm": "r11777451",
+   "name": "West Village A South",
+   "addr": "510 Parker Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-XQKI8-9O37T-90SKZ"
+   ],
+   "module": "b/west-village-a-south",
+   "region": "westvillage",
+   "module_path": "src/world/b/westvillage/west-village-a-south.js",
+   "centroid": [
+    -322.9,
+    268.4
+   ]
+  },
+  {
+   "osm": "w29842451",
+   "name": "West Village B",
+   "addr": "460 Parker Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-SP8A4-QJFMG-NTQGS"
+   ],
+   "module": "b/west-village-b",
+   "region": "westvillage",
+   "module_path": "src/world/b/westvillage/west-village-b.js",
+   "centroid": [
+    -239.6,
+    247.8
+   ]
+  },
+  {
+   "osm": "w29621703",
+   "name": "West Village C",
+   "addr": "480 Parker Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-3O828-9M0Z6-YLTSY"
+   ],
+   "module": "b/west-village-c",
+   "region": "westvillage",
+   "module_path": "src/world/b/westvillage/west-village-c.js",
+   "centroid": [
+    -279.6,
+    313.0
+   ]
+  },
+  {
+   "osm": "w29611936",
+   "name": "West Village E",
+   "addr": "10 Leon Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-JWFTR-AK7S5-G3WD6"
+   ],
+   "module": "b/west-village-e",
+   "region": "westvillage",
+   "module_path": "src/world/b/westvillage/west-village-e.js",
+   "centroid": [
+    -206.5,
+    355.7
+   ]
+  },
+  {
+   "osm": "w240326472",
+   "name": "West Village F",
+   "addr": "40A Leon Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-7PRK4-ANC11-PBZSD",
+    "BOS-ZMWU4-UJG6F-BOO55"
+   ],
+   "module": "b/west-village-f",
+   "region": "westvillage",
+   "module_path": "src/world/b/westvillage/west-village-f.js",
+   "centroid": [
+    -192.0,
+    256.5
+   ]
+  },
+  {
+   "osm": "w87905235",
+   "name": "West Village H",
+   "addr": "440 Huntington Avenue",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-49V8I-Y1CI3-3U42Z"
+   ],
+   "module": "b/west-village-h",
+   "region": "westvillage",
+   "module_path": "src/world/b/westvillage/west-village-h.js",
+   "centroid": [
+    -253.8,
+    134.3
+   ]
+  },
+  {
+   "osm": "w181031026",
+   "name": "West Village Parking Garage",
+   "addr": null,
+   "confidence": "high",
+   "reason": "OSM operator=Northeastern University; inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-JWFTR-AK7S5-G3WD6"
+   ],
+   "module": "b/west-village-garage",
+   "region": "westvillage",
+   "module_path": "src/world/b/westvillage/west-village-garage.js",
+   "centroid": [
+    -209.8,
+    340.2
+   ]
+  },
+  {
+   "osm": "w87905237",
+   "name": "West Villlage G",
+   "addr": "450 Parker Street",
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-UXBLK-5UXPR-OPEIY",
+    "BOS-VSTO1-6G61Y-ARONN"
+   ],
+   "module": "b/west-village-g",
+   "region": "westvillage",
+   "module_path": "src/world/b/westvillage/west-village-g.js",
+   "centroid": [
+    -218.1,
+    166.0
+   ]
+  },
+  {
+   "osm": "w29860318",
+   "name": "Willis Hall",
+   "addr": null,
+   "confidence": "high",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon",
+   "bpda": [
+    "BOS-OOVXJ-8K946-MZR9P"
+   ],
+   "module": "b/willis-hall",
+   "region": "westvillage",
+   "module_path": "src/world/b/westvillage/willis-hall.js",
+   "centroid": [
+    -178.7,
+    196.8
+   ]
+  },
+  {
+   "osm": "w29650867",
+   "name": null,
+   "addr": "716 Columbus Avenue",
+   "confidence": "high",
+   "reason": "OSM operator=Northeastern University; inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-HM1OW-OWA0P-0O05O"
+   ],
+   "module": "b/columbus-716",
+   "region": "columbus",
+   "module_path": "src/world/b/columbus/columbus-716.js",
+   "centroid": [
+    337.3,
+    251.8
+   ]
+  },
+  {
+   "osm": "w29867464",
+   "name": "142-148 Hemenway",
+   "addr": "132 Hemenway Street",
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; not NEU-owned or shared/leased (name rule)",
+   "bpda": [
+    "BOS-GIYW2-XSMHS-M0ZD7"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    -85.1,
+    -252.8
+   ]
+  },
+  {
+   "osm": "w181032248",
+   "name": "Catholic Center at Northeastern University",
+   "addr": "68 Saint Stephen Street",
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; not NEU-owned or shared/leased (name rule)",
+   "bpda": [
+    "BOS-B1NTT-DOYH9-NF3M8"
+   ],
+   "module": "b/st-stephen-72-88",
+   "region": "north",
+   "module_path": "src/world/b/north/st-stephen-72-88.js",
+   "centroid": [
+    143.7,
+    -207.3
+   ]
+  },
+  {
+   "osm": "w181032245",
+   "name": "Northeastern University Hillel",
+   "addr": "70 Saint Stephen Street",
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; not NEU-owned or shared/leased (name rule)",
+   "bpda": [
+    "BOS-B1NTT-DOYH9-NF3M8"
+   ],
+   "module": "b/st-stephen-72-88",
+   "region": "north",
+   "module_path": "src/world/b/north/st-stephen-72-88.js",
+   "centroid": [
+    137.6,
+    -204.0
+   ]
+  },
+  {
+   "osm": "r15644099",
+   "name": null,
+   "addr": "21;23 Saint Cyprians Place",
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-EI3Z3-FU70B-3SPNU"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    202.8,
+    355.3
+   ]
+  },
+  {
+   "osm": "r15644100",
+   "name": null,
+   "addr": "40;42 Cunard Street",
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-EI3Z3-FU70B-3SPNU"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    213.5,
+    347.5
+   ]
+  },
+  {
+   "osm": "r15666799",
+   "name": null,
+   "addr": "115 Hemenway Street",
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-J3RN8-TFCCU-NW32R"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    -102.5,
+    -358.4
+   ]
+  },
+  {
+   "osm": "r9668003",
+   "name": null,
+   "addr": null,
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-5VN7I-64E15-3743B"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    75.4,
+    -255.2
+   ]
+  },
+  {
+   "osm": "r9668005",
+   "name": null,
+   "addr": null,
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-5VN7I-64E15-3743B"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    24.0,
+    -268.2
+   ]
+  },
+  {
+   "osm": "r9668007",
+   "name": null,
+   "addr": null,
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-5VN7I-64E15-3743B"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    -23.3,
+    -279.2
+   ]
+  },
+  {
+   "osm": "r9668008",
+   "name": null,
+   "addr": null,
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-5VN7I-64E15-3743B"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    -49.5,
+    -285.3
+   ]
+  },
+  {
+   "osm": "r9668009",
+   "name": null,
+   "addr": "128 Hemenway Street",
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-5VN7I-64E15-3743B"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    -73.2,
+    -295.8
+   ]
+  },
+  {
+   "osm": "w1006562656",
+   "name": null,
+   "addr": null,
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-5VN7I-64E15-3743B"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    -1.2,
+    -273.7
+   ]
+  },
+  {
+   "osm": "w1006562657",
+   "name": null,
+   "addr": null,
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-5VN7I-64E15-3743B"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    49.2,
+    -263.0
+   ]
+  },
+  {
+   "osm": "w1373698595",
+   "name": null,
+   "addr": "153 Hemenway Street",
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-7IXHZ-2DMQX-Z48YR"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    -136.6,
+    -227.6
+   ]
+  },
+  {
+   "osm": "w1373698598",
+   "name": null,
+   "addr": null,
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-70NNW-AJHSZ-QOV7P",
+    "BOS-7IXHZ-2DMQX-Z48YR"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    -121.6,
+    -246.9
+   ]
+  },
+  {
+   "osm": "w181031025",
+   "name": null,
+   "addr": "97 Saint Stephen Street",
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-W3JZM-QIGPB-GXZ9Z"
+   ],
+   "module": "b/st-stephen-97-115",
+   "region": "north",
+   "module_path": "src/world/b/north/st-stephen-97-115.js",
+   "centroid": [
+    28.5,
+    -194.3
+   ]
+  },
+  {
+   "osm": "w181031027",
+   "name": null,
+   "addr": "109 Saint Stephen Street",
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-W3JZM-QIGPB-GXZ9Z"
+   ],
+   "module": "b/st-stephen-97-115",
+   "region": "north",
+   "module_path": "src/world/b/north/st-stephen-97-115.js",
+   "centroid": [
+    16.8,
+    -186.9
+   ]
+  },
+  {
+   "osm": "w181031028",
+   "name": null,
+   "addr": null,
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-W3JZM-QIGPB-GXZ9Z"
+   ],
+   "module": "b/st-stephen-97-115",
+   "region": "north",
+   "module_path": "src/world/b/north/st-stephen-97-115.js",
+   "centroid": [
+    -25.4,
+    -163.4
+   ]
+  },
+  {
+   "osm": "w181031029",
+   "name": null,
+   "addr": "115 Saint Stephen Street",
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-9WZRT-HVUP9-FDKNH",
+    "BOS-W3JZM-QIGPB-GXZ9Z"
+   ],
+   "module": "b/st-stephen-97-115",
+   "region": "north",
+   "module_path": "src/world/b/north/st-stephen-97-115.js",
+   "centroid": [
+    -1.8,
+    -176.9
+   ]
+  },
+  {
+   "osm": "w212127008",
+   "name": null,
+   "addr": null,
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [],
+   "module": "b/fenway-center",
+   "region": "north",
+   "module_path": "src/world/b/north/fenway-center.js",
+   "centroid": [
+    91.4,
+    -241.8
+   ]
+  },
+  {
+   "osm": "w212127240",
+   "name": null,
+   "addr": null,
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-MAVPU-XXSOY-6C29Q"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    -189.2,
+    -29.4
+   ]
+  },
+  {
+   "osm": "w212127764",
+   "name": null,
+   "addr": null,
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-TQVW5-R650C-UNS0R"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    -330.1,
+    194.7
+   ]
+  },
+  {
+   "osm": "w212127775",
+   "name": null,
+   "addr": null,
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-65J3W-SR1ZR-0TLV7"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    -335.3,
+    207.4
+   ]
+  },
+  {
+   "osm": "w29575923",
+   "name": null,
+   "addr": "87 Saint Stephen Street",
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-K01YZ-3SACP-F5PSP"
+   ],
+   "module": "b/st-stephen-97-115",
+   "region": "north",
+   "module_path": "src/world/b/north/st-stephen-97-115.js",
+   "centroid": [
+    65.0,
+    -212.8
+   ]
+  },
+  {
+   "osm": "w29621551",
+   "name": null,
+   "addr": "204 Hemenway Street",
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-W1FL2-BITFD-7RDTM"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    -167.9,
+    -85.7
+   ]
+  },
+  {
+   "osm": "w29650865",
+   "name": null,
+   "addr": "41 Leon Street",
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-BNXHG-R6785-2FYUZ"
+   ],
+   "module": "b/heating-plant",
+   "region": "westvillage",
+   "module_path": "src/world/b/westvillage/heating-plant.js",
+   "centroid": [
+    -104.1,
+    201.8
+   ]
+  },
+  {
+   "osm": "w29650876",
+   "name": null,
+   "addr": "774 Columbus Avenue",
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-N2E3F-DUSNG-T12G6"
+   ],
+   "module": "b/columbus-cunard-rowhouses",
+   "region": "columbus",
+   "module_path": "src/world/b/columbus/columbus-cunard-rowhouses.js",
+   "centroid": [
+    232.7,
+    309.7
+   ]
+  },
+  {
+   "osm": "w29739508",
+   "name": null,
+   "addr": "748 Columbus Avenue",
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-YHMLE-X1WHL-0AYE3"
+   ],
+   "module": "b/tremont-985-995",
+   "region": "columbus",
+   "module_path": "src/world/b/columbus/tremont-985-995.js",
+   "centroid": [
+    281.0,
+    271.2
+   ]
+  },
+  {
+   "osm": "w29859816",
+   "name": null,
+   "addr": "114 Fenway",
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-2D9Z8-ZJI6B-MY4LQ"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    -197.4,
+    -170.5
+   ]
+  },
+  {
+   "osm": "w29871435",
+   "name": null,
+   "addr": null,
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-W1FL2-BITFD-7RDTM",
+    "BOS-WPT3C-8C877-QRKZG"
+   ],
+   "module": null,
+   "region": null,
+   "module_path": null,
+   "centroid": [
+    -174.9,
+    -50.2
+   ]
+  },
+  {
+   "osm": "w405512608",
+   "name": null,
+   "addr": "764;768 Columbus Avenue",
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-N2E3F-DUSNG-T12G6"
+   ],
+   "module": "b/columbus-cunard-rowhouses",
+   "region": "columbus",
+   "module_path": "src/world/b/columbus/columbus-cunard-rowhouses.js",
+   "centroid": [
+    245.4,
+    294.8
+   ]
+  },
+  {
+   "osm": "w405512613",
+   "name": null,
+   "addr": "776;778 Columbus Avenue",
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-N2E3F-DUSNG-T12G6"
+   ],
+   "module": "b/columbus-cunard-rowhouses",
+   "region": "columbus",
+   "module_path": "src/world/b/columbus/columbus-cunard-rowhouses.js",
+   "centroid": [
+    227.5,
+    315.7
+   ]
+  },
+  {
+   "osm": "w405512616",
+   "name": null,
+   "addr": "772 Columbus Avenue",
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-N2E3F-DUSNG-T12G6"
+   ],
+   "module": "b/columbus-cunard-rowhouses",
+   "region": "columbus",
+   "module_path": "src/world/b/columbus/columbus-cunard-rowhouses.js",
+   "centroid": [
+    238.5,
+    306.4
+   ]
+  },
+  {
+   "osm": "w405512918",
+   "name": null,
+   "addr": "752 Columbus Avenue",
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-YHMLE-X1WHL-0AYE3"
+   ],
+   "module": "b/tremont-985-995",
+   "region": "columbus",
+   "module_path": "src/world/b/columbus/tremont-985-995.js",
+   "centroid": [
+    268.2,
+    280.8
+   ]
+  },
+  {
+   "osm": "w405513085",
+   "name": null,
+   "addr": "750 Columbus Avenue",
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-YHMLE-X1WHL-0AYE3"
+   ],
+   "module": "b/tremont-985-995",
+   "region": "columbus",
+   "module_path": "src/world/b/columbus/tremont-985-995.js",
+   "centroid": [
+    274.1,
+    276.4
+   ]
+  },
+  {
+   "osm": "w694291733",
+   "name": null,
+   "addr": null,
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-VOSCJ-FPURC-JC4OG"
+   ],
+   "module": "b/richards-hall",
+   "region": "core",
+   "module_path": "src/world/b/core/richards-hall.js",
+   "centroid": [
+    48.3,
+    23.7
+   ]
+  },
+  {
+   "osm": "w88160449",
+   "name": null,
+   "addr": "331 Huntington Avenue",
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-0E3V2-DPLAX-2TIH0"
+   ],
+   "module": "b/331-huntington",
+   "region": "north",
+   "module_path": "src/world/b/north/331-huntington.js",
+   "centroid": [
+    64.6,
+    -128.3
+   ]
+  },
+  {
+   "osm": "w88160453",
+   "name": null,
+   "addr": "327 Huntington Avenue",
+   "confidence": "uncertain",
+   "reason": "inside the OSM \"Northeastern University\" campus polygon; unnamed in OSM: probably NEU, check",
+   "bpda": [
+    "BOS-0E3V2-DPLAX-2TIH0"
+   ],
+   "module": "b/327-huntington",
+   "region": "north",
+   "module_path": "src/world/b/north/327-huntington.js",
+   "centroid": [
+    82.1,
+    -131.8
+   ]
+  }
+ ]
+}
