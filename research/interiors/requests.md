@@ -204,3 +204,29 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
         plain curtain glass. Request: a door group (frame + leaves, ~2.4 m) there; lane B registers the door (out world
         (-119.75, -46.92)). Also FYI: OSM puts **Forsyth Street** along this side (the street west of the curve/sign wall);
         spec.md/marino-center.js call it "Gainsborough St" (facades 3/4) — Gainsborough is ~350 m east. Marino lead, 2026-12-19.
+
+22. (curry-student-center, lane A `src/world/b/core/curry-student-center.js` line ~62/79, **high priority**) **Main block west
+    wall hides the West Addition dining from inside.** The MAIN mass draws its west edge (u = 0, v 0..41) as full-height brick.
+    The colliders already skip v 10.6..41 (open), but the brick faces are still drawn there, so from the West Addition you see a
+    brick wall instead of the hall, the red H-row columns and the mezzanine (PCA plan + render 13 + photos 02/05 show it open;
+    game shots `.agent/curry-r5/s05.png`, `s13.png`). Request: do not draw the MAIN west face for v 10.6..41 below the pavilion
+    roof (PAV), the same way `pav.hideEdges(u = 0)` already does on the other side; keep it above PAV. Also FYI: the PCA plan
+    draws the West Addition as a T (a "bump" whose glass front is ~u −12.3 around v 20..33; the north and south wings are
+    shallower, ~u −7.4), not lane A's L; the interior is clipped to lane A's L for now. Curry r5, 2026-12-21.
+23. (curry-student-center, lane A, medium) **Canopy entrance position.** The PCA plan puts the red-canopy entrance (the
+    "diamond" vestibule at the NW corner) at about u −0.4..0.9, v 54.0..55.4, i.e. 3.5 m north-west of lane A's canopy door
+    (E1 face u 2.3, v 52). The interior's 180° stair room (u 2.35..7.3, v 48.1..51.9) sits partly behind lane A's door, so the
+    teleport lands in the diamond zone (in = world (105.14, 63.71)). Request: move the canopy door to the E1 face north of v 52.5
+    (centre ≈ v 54), or confirm the current position and lane B will move the stair. Curry r5.
+24. (curry-student-center, lane A, low / FYI) **NW court.** The PCA plan has an enclosed switchback "UP" stair room + porch
+    (plan px 205..345 × 917..1215, ≈ u −2..7, v 41..47) where lane A has the open court notch; the plan's hall → stair-room double
+    door is 2.3 m from lane A's court door (u 7.0, v 42.9). Lane B did not build the stair room; the court door stays. No action
+    needed unless lane A wants to follow the plan. Curry r5.
+25. (curry-student-center, lane A, medium) **South (Starbucks) entrance.** The PCA plan's glazed south entrance is at
+    u ≈ 15.3..21 (centre ≈ 18.5), lane A's south door is at u 25.4 (6.9 m east). The interior glazes both (liner gaps at the plan
+    entrance and at lane A's door u 24.4..26.4) and the teleport uses lane A's door. Request: either add a glazed entrance group
+    at u ≈ 16..21 on the south facade (lane B would move the door), or confirm u 25.4. Curry r5.
+26. (curry-student-center, lane A, low) **West Addition street door.** The plan has the WA doors on the side faces of the bump
+    (plan px x 462 / 905, y ≈ 1290, ≈ v 16 and v 36), lane A has one door on the west face at v 27.6. Also the WA interior floor
+    is raised (rims at y 0.75, 4 risers above the hall): the teleport lands on the rim (in y 0.75); the outside sill is 0.15.
+    FYI only unless lane A wants to follow the plan. Curry r5.
