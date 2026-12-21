@@ -251,3 +251,24 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
     footprint. Lane B built both as fronts on the party wall (tunnel: red portal + closed doors; store: glass front + closed
     door + shallow display). If the real boundary is further north, the party wall would move; no action unless the user
     confirms. Curry r5.1.
+
+30. (ruggles-station, lane A `src/world/b/columbus/ruggles-station.js` + owner of `src/world/greenline/corridor.js`; **not yet: only after the
+    user confirms the structure** in `research/interiors/ruggles-station/structure.md`) **Ruggles concourse is a solid box.**
+    The concourse enclosure (U 1.5..68.1, V 13..48) has glazing from y 0 to 7.8 on the SW / SE / NE faces and a closed collider
+    `[P(1.5,13), P(1.5,48), P(68.1,48), P(68.1,13)]` 0..7.8. In reality the concourse is an upper level (≈ +3 m real; lane B proposes
+    y = +4.0 in the game) bridging the tracks and the lower busway, open at the NE face to the upper busway. Requested, once lane B
+    has the interior: drop that collider; on the SE (V 48) and NE (U 68.1) faces drop the 0..7.8 glazing (lane B builds the
+    concourse edge and the NE opening at y ≈ 4); keep the SW face glazing from y 4.0 up. greenline: the covered-track soffit at
+    -0.9 under U 0..68 needs holes for the Orange Line stair/escalator (≈ U 28..35, V 18..23) and the CR stair (≈ U 22..35,
+    V 36.5..40), or lane B hides it inside its OL hall (to be decided with the zone-3 specialist). Ruggles lead, 2026-12-21.
+31. (ruggles-station, lane A, same condition as 30) **Vault SE extension and NW wing colliders.** (a) SE extension (vault band
+    V 89.8..110.7): glazed walls 0..9, paver floor at 0.16, closed collider 0..9. Real: concourse floor at the upper level with
+    the SE entrance steps up to it; open/parking under the deck. Request: collider and floor removed, glazing from y ≈ 4 up, end
+    wall with a door opening at the top of the steps (lane B builds floor, steps and under-deck). (b) NW wing (wingPoly) collider
+    0..8.5: open it for the Forsyth lobby (U 58..71.5, V −4.3..13) and the Forsyth doors (bay at U 68.3, V 4.45). Ruggles lead.
+32. (ruggles-station, lane A, FYI / verify with the user first) **NE "bridge block" may be the upper busway.** U 71.5..97.7,
+    V 0..13.2 is built as a closed 7 m building (white wall 0..4, glazing 4..6.6, collider 0..7, roof, tubes on posts).
+    Commons photos ("MBTA buses at Ruggles station upper busway, December 2016", "Opening to upper busway at Ruggles station,
+    December 2025", "Busway bridge and side platform…, September 2025") suggest a bus road at concourse level with frosted
+    noise walls and white tube frames, i.e. the upper busway that crosses the tracks on the busway bridge. Question Q3 in
+    structure.md; no change until the user answers. Ruggles lead, 2026-12-21.

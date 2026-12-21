@@ -1,0 +1,2470 @@
+{
+ "slug": "ruggles-station",
+ "frame": "world x east, z south, m; origin 42.3398N 71.0892W; uv = lane-A local frame (uv.py)",
+ "status": "research phase; geometry marked est:true is an estimate from photos/OSM, not a traced official plan (none found)",
+ "georef": {
+  "laneA_vs_osm_footprint_rms_m": 0.0,
+  "osm_walkway_vs_laneA_vault_axis_rms_m": 1.554,
+  "osm_tracks_vs_U_axis_rms_m": 0.367,
+  "n": [
+   9,
+   5,
+   13
+  ]
+ },
+ "levels": {
+  "C": {
+   "name": "Concourse (upper level): passage, fare gates, shops, upper busway",
+   "y_game_optionA": 4.0,
+   "y_real_est": 3.0,
+   "range": [
+    2.5,
+    4.5
+   ]
+  },
+  "B": {
+   "name": "Lower busway (bus platforms A/B)",
+   "y_game": 0.0,
+   "y_real_est": -1.5,
+   "range": [
+    -2.5,
+    0.0
+   ]
+  },
+  "P": {
+   "name": "Track platforms (Orange Line island, CR island tracks 1/3, CR side platform track 2)",
+   "y_game": -4.45,
+   "y_real_est": -4.45,
+   "range": [
+    -5.0,
+    -3.5
+   ]
+  },
+  "T": {
+   "name": "Rails (top of rail)",
+   "y_game": -5.6
+  },
+  "F": {
+   "name": "Forsyth St entrance lobby (street level, NW)",
+   "y_game": 0.0
+  }
+ },
+ "concourse": {
+  "main_deck": {
+   "poly": [
+    [
+     -46.01,
+     367.83
+    ],
+    [
+     -1.12,
+     318.64
+    ],
+    [
+     24.74,
+     342.23
+    ],
+    [
+     -20.15,
+     391.43
+    ]
+   ],
+   "level": "C",
+   "src": "lane-A enclosure + main-level photos; deck over OL + CR tracks",
+   "est": true
+  },
+  "nw_strip": {
+   "poly": [
+    [
+     -52.29,
+     362.1
+    ],
+    [
+     -5.1,
+     310.4
+    ],
+    [
+     1.18,
+     316.13
+    ],
+    [
+     -46.01,
+     367.83
+    ]
+   ],
+   "level": "C",
+   "src": "clerestory at concourse level inside the NW wing (photo Forsyth exit); extent unknown",
+   "est": true
+  },
+  "bridge_over_busway": {
+   "poly": [
+    [
+     -1.45,
+     370.93
+    ],
+    [
+     13.83,
+     416.19
+    ],
+    [
+     23.2,
+     405.92
+    ],
+    [
+     7.92,
+     360.66
+    ]
+   ],
+   "level": "C",
+   "src": "OSM concourse footway under the vault + 1979 section SAI-SK-A-025; bridge over bus platforms A/B",
+   "est": true
+  },
+  "se_extension": {
+   "poly": [
+    [
+     13.83,
+     416.19
+    ],
+    [
+     21.33,
+     438.39
+    ],
+    [
+     30.7,
+     428.12
+    ],
+    [
+     23.2,
+     405.92
+    ]
+   ],
+   "level": "C",
+   "src": "lane-A SE extension; photo View under concourse (Sep 2025), South entrance (Jul 2021)",
+   "est": true
+  },
+  "forsyth_lobby": {
+   "poly": [
+    [
+     -20.7,
+     314.44
+    ],
+    [
+     -11.6,
+     304.47
+    ],
+    [
+     1.18,
+     316.13
+    ],
+    [
+     -7.92,
+     326.1
+    ]
+   ],
+   "level": "F",
+   "src": "OSM subway_entrance (67.2,-4.2) + tunnel footway + 2 steps ways; photo Forsyth exit",
+   "est": true
+  }
+ },
+ "vertical": [
+  {
+   "id": "V1",
+   "what": "Forsyth stair",
+   "from": "F",
+   "to": "C",
+   "uv_bottom": [
+    60.6,
+    6.6
+   ],
+   "uv_top": [
+    57.6,
+    13.3
+   ],
+   "width": 2.5,
+   "src": "OSM steps (60.6,6.6)-(61.0,8.1)-(59.3,12.1)-(57.6,13.3); photo Forsyth exit (right)",
+   "xz_top": [
+    -7.97,
+    326.6
+   ],
+   "xz_bottom": [
+    -10.9,
+    319.86
+   ]
+  },
+  {
+   "id": "V2",
+   "what": "Forsyth escalator (up and/or down; photo shows one down)",
+   "from": "F",
+   "to": "C",
+   "uv_bottom": [
+    60.6,
+    6.6
+   ],
+   "uv_top": [
+    57.2,
+    11.3
+   ],
+   "width": 1.2,
+   "src": "OSM steps (60.6,6.6)-(59.1,7.4)-(57.2,11.3); photo Forsyth exit (left)",
+   "xz_top": [
+    -9.72,
+    325.54
+   ],
+   "xz_bottom": [
+    -10.9,
+    319.86
+   ]
+  },
+  {
+   "id": "E851",
+   "what": "elevator 851 Forsyth St <-> upper lobby",
+   "from": "F",
+   "to": "C",
+   "uv": [
+    59.0,
+    9.5
+   ],
+   "src": "MBTA elevator list; photo Forsyth exit (centre, between escalator and stair)",
+   "est": true,
+   "xz": [
+    -9.84,
+    323.0
+   ]
+  },
+  {
+   "id": "V3",
+   "what": "Orange Line stair + escalator 136 (platform -> upper lobby)",
+   "from": "P",
+   "to": "C",
+   "uv_top": [
+    31.5,
+    20.2
+   ],
+   "uv_bottom": [
+    31.4,
+    15.1
+   ],
+   "width": 5.0,
+   "src": "OSM footway (53.3,20.7)-(31.5,20.2), tunnel (31.5,20.2)-(31.4,15.1); photo OL platform 2018 (1); exact run direction NOT FOUND",
+   "est": true,
+   "xz_top": [
+    -20.47,
+    350.53
+   ],
+   "xz_bottom": [
+    -24.3,
+    347.16
+   ]
+  },
+  {
+   "id": "E850",
+   "what": "elevator 850 Orange Line",
+   "from": "P",
+   "to": "C",
+   "uv": [
+    45.0,
+    21.0
+   ],
+   "src": "MBTA list; photos OL elevator on concourse / at platform (Jul 2021); position NOT FOUND",
+   "est": true,
+   "xz": [
+    -10.78,
+    341.09
+   ]
+  },
+  {
+   "id": "V4",
+   "what": "Commuter rail tracks 1&3 stair",
+   "from": "P",
+   "to": "C",
+   "uv_top": [
+    34.0,
+    38.3
+   ],
+   "uv_bottom": [
+    24.0,
+    38.3
+   ],
+   "width": 3.0,
+   "src": "OSM footway (42.6,39.4)-(25.5,39.3), tunnel (25.5,39.3)-(25.1,41.3); photo Track 1 and 3 Jul 2025 (from the top, looking SW)",
+   "est": true,
+   "xz_top": [
+    -5.41,
+    360.88
+   ],
+   "xz_bottom": [
+    -12.15,
+    368.27
+   ]
+  },
+  {
+   "id": "E849",
+   "what": "elevator 849 commuter rail",
+   "from": "P",
+   "to": "C",
+   "uv": [
+    40.0,
+    38.3
+   ],
+   "src": "MBTA list; photo CR platform elevator at lobby (Nov 2020); position NOT FOUND",
+   "est": true,
+   "xz": [
+    -1.37,
+    356.45
+   ]
+  },
+  {
+   "id": "V5",
+   "what": "stair to bus platform A",
+   "from": "B",
+   "to": "C",
+   "uv_top": [
+    35.0,
+    52.7
+   ],
+   "uv_bottom": [
+    26.4,
+    53.3
+   ],
+   "width": 2.5,
+   "src": "OSM steps (35.0,52.7)-(26.4,53.3)-(26.3,55.7)",
+   "xz_top": [
+    5.9,
+    369.85
+   ],
+   "xz_bottom": [
+    0.54,
+    376.61
+   ]
+  },
+  {
+   "id": "V6",
+   "what": "stair to bus platform B",
+   "from": "B",
+   "to": "C",
+   "uv_top": [
+    24.3,
+    72.2
+   ],
+   "uv_bottom": [
+    31.5,
+    72.3
+   ],
+   "width": 2.5,
+   "src": "OSM steps (24.3,72.2)-(31.5,72.3)",
+   "xz_top": [
+    13.09,
+    390.9
+   ],
+   "xz_bottom": [
+    18.02,
+    385.65
+   ]
+  },
+  {
+   "id": "E728",
+   "what": "elevator 728 busway (photo: from the concourse, sign ELEVATOR BUSWAY)",
+   "from": "B",
+   "to": "C",
+   "uv": [
+    36.0,
+    57.0
+   ],
+   "src": "MBTA list; photo Elevator 728 Jun 2025; position NOT FOUND",
+   "est": true,
+   "xz": [
+    9.75,
+    372.01
+   ]
+  },
+  {
+   "id": "E848",
+   "what": "elevator 848 busway",
+   "from": "B",
+   "to": "C",
+   "uv": [
+    22.0,
+    70.0
+   ],
+   "src": "MBTA list; photos busway elevator Dec 2019 / Jul 2021; position NOT FOUND",
+   "est": true,
+   "xz": [
+    9.91,
+    391.11
+   ]
+  },
+  {
+   "id": "V7",
+   "what": "SE (Columbus Ave) entrance steps, two flights ~2.5 m",
+   "from": "street SE",
+   "to": "C",
+   "uv_top": [
+    1.5035000000000025,
+    110.7
+   ],
+   "uv_bottom": [
+    -2.535589999999999,
+    118.0
+   ],
+   "width": 12.0,
+   "src": "photo South entrance Jul 2021; closed/rebuilt 2025-2026",
+   "est": true,
+   "xz_top": [
+    26.16,
+    433.69
+   ],
+   "xz_bottom": [
+    28.83,
+    441.59
+   ]
+  },
+  {
+   "id": "V8",
+   "what": "Orange Line exit-only stair to Ruggles St (south end, high turnstile)",
+   "from": "P",
+   "to": "Ruggles St",
+   "uv": [
+    -57.0,
+    21.0
+   ],
+   "src": "photos Ruggles Orange Line exit 2012, Ruggles St exit Apr 2025; OSM platform SW end U -56.9",
+   "est": true,
+   "xz": [
+    -79.53,
+    416.44
+   ]
+  },
+  {
+   "id": "V9",
+   "what": "ramp busway -> Track 2 side platform (SW end of Track 2 platform)",
+   "from": "B",
+   "to": "P",
+   "uv": [
+    70.5,
+    53.7
+   ],
+   "src": "OSM footway (93.0,53.6)-(70.5,53.7)-(68.1,54.8); photo Ramp to Track 2 (Jul 2021)",
+   "xz": [
+    30.57,
+    344.3
+   ]
+  }
+ ],
+ "fare_gates": [
+  {
+   "id": "G_CR",
+   "what": "commuter rail fare gates (installed Jun 2026, 4-5 gates) beside Dunkin', toward Tracks 1&3 / Track 2",
+   "uv": [
+    36.0,
+    44.0
+   ],
+   "src": "Commons CR fare gates (1)(2) Jun 2026; Dunkin POI (32.7,44.5)",
+   "est": true,
+   "xz": [
+    0.15,
+    363.25
+   ]
+  },
+  {
+   "id": "G_OL",
+   "what": "Orange Line fare gate array (7 gates, 2 wide), position NOT FOUND",
+   "uv": null,
+   "src": "MBTA notice via search snippet; photos main level 2012 / interior Mar 2025 show ORANGE LINE signs over openings at U~30-55, V~20-28"
+  }
+ ],
+ "openings": [
+  {
+   "what": "Forsyth St doors (NW)",
+   "uv": [
+    68.3,
+    4.45
+   ],
+   "faces": "NW, Forsyth St circle / Centennial Common",
+   "laneA": "glazed bay at U 68.3 (bay(68.3,4.45,6.0,3.45)), collider closed",
+   "xz": [
+    -7.3,
+    312.73
+   ]
+  },
+  {
+   "what": "upper busway opening (NE face of the concourse)",
+   "uv": [
+    68.1,
+    30.0
+   ],
+   "faces": "NE, upper busway on the busway bridge",
+   "laneA": "glazed wall 0-7.8 + closed collider",
+   "xz": [
+    11.44,
+    330.1
+   ]
+  },
+  {
+   "what": "SE entrance (Columbus Ave / Melnea Cass)",
+   "uv": [
+    1.5035000000000025,
+    110.7
+   ],
+   "faces": "SE",
+   "laneA": "glazed end wall 0-9 + closed collider",
+   "xz": [
+    26.16,
+    433.69
+   ]
+  },
+  {
+   "what": "concourse SW face (Orange Line canopy side)",
+   "uv": [
+    1.5,
+    30.0
+   ],
+   "faces": "SW",
+   "laneA": "glazed wall 0-7.8; probably glazed in reality too (no door known)",
+   "xz": [
+    -33.45,
+    379.29
+   ]
+  }
+ ],
+ "platforms": [
+  {
+   "name": "Ruggles - Commuter Rail - Tracks 1 & 3",
+   "passage": "building_passage",
+   "poly": [
+    [
+     -31.0,
+     384.0
+    ],
+    [
+     14.4,
+     332.7
+    ],
+    [
+     15.7,
+     333.8
+    ],
+    [
+     18.6,
+     336.5
+    ],
+    [
+     19.5,
+     337.3
+    ],
+    [
+     -9.2,
+     369.5
+    ],
+    [
+     -26.1,
+     388.3
+    ],
+    [
+     -31.0,
+     384.0
+    ]
+   ]
+  },
+  {
+   "name": "Ruggles - Bus - Platform B",
+   "passage": "",
+   "poly": [
+    [
+     0.2,
+     412.1
+    ],
+    [
+     1.4,
+     410.8
+    ],
+    [
+     21.2,
+     388.8
+    ],
+    [
+     45.9,
+     361.5
+    ],
+    [
+     44.0,
+     359.8
+    ],
+    [
+     42.6,
+     358.5
+    ],
+    [
+     39.2,
+     355.4
+    ],
+    [
+     19.5,
+     377.3
+    ],
+    [
+     -5.3,
+     404.9
+    ],
+    [
+     -6.3,
+     406.1
+    ],
+    [
+     0.2,
+     412.1
+    ]
+   ]
+  },
+  {
+   "name": "Ruggles - Bus - Platform A",
+   "passage": "",
+   "poly": [
+    [
+     26.7,
+     344.0
+    ],
+    [
+     29.8,
+     346.8
+    ],
+    [
+     31.2,
+     348.1
+    ],
+    [
+     -14.0,
+     399.1
+    ],
+    [
+     -16.2,
+     397.2
+    ],
+    [
+     -20.4,
+     402.0
+    ],
+    [
+     -23.1,
+     399.7
+    ],
+    [
+     -18.8,
+     394.9
+    ],
+    [
+     26.7,
+     344.0
+    ]
+   ]
+  },
+  {
+   "name": "Ruggles - Commuter Rail - Track 2",
+   "passage": "",
+   "poly": [
+    [
+     159.0,
+     192.3
+    ],
+    [
+     140.6,
+     212.9
+    ],
+    [
+     129.8,
+     225.0
+    ],
+    [
+     119.4,
+     236.6
+    ],
+    [
+     115.9,
+     240.6
+    ],
+    [
+     106.8,
+     250.7
+    ],
+    [
+     103.3,
+     254.6
+    ],
+    [
+     94.9,
+     264.0
+    ],
+    [
+     88.9,
+     270.7
+    ],
+    [
+     87.3,
+     272.5
+    ],
+    [
+     78.3,
+     282.6
+    ],
+    [
+     68.1,
+     293.9
+    ],
+    [
+     57.1,
+     306.2
+    ],
+    [
+     49.3,
+     314.9
+    ],
+    [
+     42.5,
+     322.5
+    ],
+    [
+     45.6,
+     325.1
+    ],
+    [
+     49.8,
+     320.4
+    ],
+    [
+     54.5,
+     315.1
+    ],
+    [
+     60.9,
+     308.1
+    ],
+    [
+     65.8,
+     302.6
+    ],
+    [
+     73.7,
+     293.8
+    ],
+    [
+     77.0,
+     290.2
+    ],
+    [
+     83.2,
+     283.2
+    ],
+    [
+     90.3,
+     275.3
+    ],
+    [
+     98.4,
+     266.4
+    ],
+    [
+     112.9,
+     250.3
+    ],
+    [
+     134.8,
+     226.0
+    ],
+    [
+     141.8,
+     218.2
+    ],
+    [
+     149.4,
+     209.8
+    ],
+    [
+     162.5,
+     195.4
+    ],
+    [
+     159.0,
+     192.3
+    ]
+   ]
+  },
+  {
+   "name": "Ruggles - Orange Line",
+   "passage": "building_passage",
+   "poly": [
+    [
+     -45.4,
+     371.0
+    ],
+    [
+     -24.3,
+     347.1
+    ],
+    [
+     0.8,
+     320.2
+    ],
+    [
+     5.5,
+     324.5
+    ],
+    [
+     8.2,
+     327.0
+    ],
+    [
+     -37.8,
+     378.1
+    ],
+    [
+     -75.4,
+     420.1
+    ],
+    [
+     -76.4,
+     419.1
+    ],
+    [
+     -77.8,
+     417.8
+    ],
+    [
+     -79.3,
+     416.5
+    ],
+    [
+     -80.6,
+     415.3
+    ],
+    [
+     -81.5,
+     414.5
+    ],
+    [
+     -71.7,
+     402.7
+    ],
+    [
+     -64.9,
+     394.5
+    ],
+    [
+     -61.6,
+     390.5
+    ],
+    [
+     -58.2,
+     386.5
+    ],
+    [
+     -55.6,
+     383.3
+    ],
+    [
+     -50.2,
+     376.8
+    ],
+    [
+     -45.4,
+     371.0
+    ]
+   ]
+  },
+  {
+   "name": "Ruggles - Commuter Rail - Tracks 1 & 3",
+   "passage": "",
+   "poly": [
+    [
+     -26.1,
+     388.3
+    ],
+    [
+     -63.6,
+     430.2
+    ],
+    [
+     -68.7,
+     425.7
+    ],
+    [
+     -31.0,
+     384.0
+    ],
+    [
+     -26.1,
+     388.3
+    ]
+   ]
+  },
+  {
+   "name": "Ruggles - Commuter Rail Tracks 1 and 3",
+   "passage": "building_passage",
+   "poly": [
+    [
+     79.1,
+     261.6
+    ],
+    [
+     80.5,
+     262.9
+    ],
+    [
+     83.6,
+     265.7
+    ],
+    [
+     98.2,
+     249.8
+    ],
+    [
+     93.5,
+     245.5
+    ],
+    [
+     79.1,
+     261.6
+    ]
+   ]
+  },
+  {
+   "name": "Ruggles - Bus - Platform B",
+   "passage": "",
+   "poly": [
+    [
+     -6.3,
+     406.1
+    ],
+    [
+     -7.3,
+     407.2
+    ],
+    [
+     -7.8,
+     407.9
+    ],
+    [
+     -8.0,
+     408.7
+    ],
+    [
+     -8.1,
+     409.6
+    ],
+    [
+     -8.1,
+     410.2
+    ],
+    [
+     -8.0,
+     410.9
+    ],
+    [
+     -7.6,
+     411.7
+    ],
+    [
+     -6.7,
+     412.9
+    ],
+    [
+     -5.8,
+     413.6
+    ],
+    [
+     -4.8,
+     414.0
+    ],
+    [
+     -4.0,
+     414.3
+    ],
+    [
+     -2.9,
+     414.2
+    ],
+    [
+     -2.0,
+     413.9
+    ],
+    [
+     -1.2,
+     413.5
+    ],
+    [
+     -0.6,
+     413.0
+    ],
+    [
+     0.2,
+     412.1
+    ],
+    [
+     -6.3,
+     406.1
+    ]
+   ]
+  },
+  {
+   "name": "Ruggles - Bus - Platform B",
+   "passage": "",
+   "poly": [
+    [
+     39.2,
+     355.4
+    ],
+    [
+     42.6,
+     358.5
+    ],
+    [
+     44.0,
+     359.8
+    ],
+    [
+     45.9,
+     361.5
+    ],
+    [
+     55.7,
+     350.6
+    ],
+    [
+     56.5,
+     349.5
+    ],
+    [
+     57.0,
+     348.5
+    ],
+    [
+     57.2,
+     347.0
+    ],
+    [
+     57.1,
+     345.9
+    ],
+    [
+     56.9,
+     345.3
+    ],
+    [
+     56.4,
+     344.4
+    ],
+    [
+     55.9,
+     343.7
+    ],
+    [
+     55.0,
+     343.1
+    ],
+    [
+     53.8,
+     342.6
+    ],
+    [
+     52.6,
+     342.4
+    ],
+    [
+     51.2,
+     342.7
+    ],
+    [
+     50.0,
+     343.5
+    ],
+    [
+     48.7,
+     344.7
+    ],
+    [
+     39.2,
+     355.4
+    ]
+   ]
+  },
+  {
+   "name": "Ruggles - Commuter Rail Track 2",
+   "passage": "building_passage",
+   "poly": [
+    [
+     42.5,
+     322.5
+    ],
+    [
+     45.6,
+     325.1
+    ],
+    [
+     44.4,
+     326.4
+    ],
+    [
+     29.5,
+     343.3
+    ],
+    [
+     26.3,
+     340.5
+    ],
+    [
+     35.0,
+     330.9
+    ],
+    [
+     42.5,
+     322.5
+    ]
+   ]
+  }
+ ],
+ "tracks": [
+  {
+   "name": "Orange Line",
+   "type": "subway",
+   "tunnel": "yes",
+   "line": [
+    [
+     -96.9,
+     432.3
+    ],
+    [
+     -107.1,
+     446.3
+    ],
+    [
+     -117.9,
+     459.9
+    ],
+    [
+     -323.9,
+     700.8
+    ]
+   ]
+  },
+  {
+   "name": "Orange Line",
+   "type": "subway",
+   "tunnel": "",
+   "line": [
+    [
+     -62.2,
+     388.5
+    ],
+    [
+     -81.7,
+     412.4
+    ],
+    [
+     -96.9,
+     432.3
+    ]
+   ]
+  },
+  {
+   "name": "Northeast Corridor",
+   "type": "rail",
+   "tunnel": "",
+   "line": [
+    [
+     102.5,
+     253.8
+    ],
+    [
+     159.9,
+     189.3
+    ],
+    [
+     251.9,
+     86.6
+    ]
+   ]
+  },
+  {
+   "name": "Northeast Corridor",
+   "type": "rail",
+   "tunnel": "yes",
+   "line": [
+    [
+     -310.3,
+     712.7
+    ],
+    [
+     -75.4,
+     451.8
+    ]
+   ]
+  },
+  {
+   "name": "Northeast Corridor",
+   "type": "rail",
+   "tunnel": "building_passage",
+   "line": [
+    [
+     -22.3,
+     391.7
+    ],
+    [
+     24.2,
+     340.8
+    ]
+   ]
+  },
+  {
+   "name": "Orange Line",
+   "type": "subway",
+   "tunnel": "building_passage",
+   "line": [
+    [
+     0.1,
+     319.6
+    ],
+    [
+     -14.5,
+     334.9
+    ],
+    [
+     -46.7,
+     370.7
+    ],
+    [
+     -62.2,
+     388.5
+    ]
+   ]
+  },
+  {
+   "name": "Northeast Corridor",
+   "type": "rail",
+   "tunnel": "",
+   "line": [
+    [
+     -75.4,
+     451.8
+    ],
+    [
+     -22.3,
+     391.7
+    ]
+   ]
+  },
+  {
+   "name": "Northeast Corridor",
+   "type": "rail",
+   "tunnel": "",
+   "line": [
+    [
+     -24.8,
+     389.5
+    ],
+    [
+     -78.1,
+     449.1
+    ]
+   ]
+  },
+  {
+   "name": "Northeast Corridor",
+   "type": "rail",
+   "tunnel": "",
+   "line": [
+    [
+     -32.5,
+     382.7
+    ],
+    [
+     -34.9,
+     385.5
+    ],
+    [
+     -67.8,
+     422.2
+    ],
+    [
+     -86.5,
+     443.2
+    ]
+   ]
+  },
+  {
+   "name": "Orange Line",
+   "type": "subway",
+   "tunnel": "yes",
+   "line": [
+    [
+     -321.4,
+     703.3
+    ],
+    [
+     -180.1,
+     539.0
+    ],
+    [
+     -167.0,
+     524.1
+    ],
+    [
+     -101.8,
+     453.2
+    ],
+    [
+     -89.1,
+     438.9
+    ]
+   ]
+  },
+  {
+   "name": "Orange Line",
+   "type": "subway",
+   "tunnel": "",
+   "line": [
+    [
+     -89.1,
+     438.9
+    ],
+    [
+     -36.4,
+     379.3
+    ]
+   ]
+  },
+  {
+   "name": "Northeast Corridor",
+   "type": "rail",
+   "tunnel": "building_passage",
+   "line": [
+    [
+     21.4,
+     338.1
+    ],
+    [
+     -24.8,
+     389.5
+    ]
+   ]
+  },
+  {
+   "name": "Northeast Corridor",
+   "type": "rail",
+   "tunnel": "",
+   "line": [
+    [
+     249.1,
+     84.3
+    ],
+    [
+     218.1,
+     118.9
+    ],
+    [
+     184.8,
+     155.8
+    ],
+    [
+     148.5,
+     196.1
+    ],
+    [
+     99.6,
+     251.2
+    ]
+   ]
+  },
+  {
+   "name": "Orange Line",
+   "type": "subway",
+   "tunnel": "building_passage",
+   "line": [
+    [
+     -36.4,
+     379.3
+    ],
+    [
+     7.9,
+     329.3
+    ],
+    [
+     9.1,
+     327.8
+    ]
+   ]
+  },
+  {
+   "name": "Northeast Corridor",
+   "type": "rail",
+   "tunnel": "building_passage",
+   "line": [
+    [
+     13.0,
+     331.4
+    ],
+    [
+     -32.5,
+     382.7
+    ]
+   ]
+  },
+  {
+   "name": "Northeast Corridor",
+   "type": "rail",
+   "tunnel": "yes",
+   "line": [
+    [
+     -78.1,
+     449.1
+    ],
+    [
+     -313.3,
+     710.4
+    ]
+   ]
+  },
+  {
+   "name": "Northeast Corridor",
+   "type": "rail",
+   "tunnel": "yes",
+   "line": [
+    [
+     -86.5,
+     443.2
+    ],
+    [
+     -107.9,
+     468.0
+    ],
+    [
+     -127.0,
+     490.4
+    ],
+    [
+     -205.3,
+     583.0
+    ],
+    [
+     -228.1,
+     609.5
+    ],
+    [
+     -316.4,
+     707.4
+    ]
+   ]
+  },
+  {
+   "name": "Orange Line",
+   "type": "subway",
+   "tunnel": "",
+   "line": [
+    [
+     9.1,
+     327.8
+    ],
+    [
+     73.6,
+     256.6
+    ]
+   ]
+  },
+  {
+   "name": "Orange Line",
+   "type": "subway",
+   "tunnel": "",
+   "line": [
+    [
+     68.2,
+     251.6
+    ],
+    [
+     60.9,
+     258.9
+    ],
+    [
+     56.6,
+     263.1
+    ],
+    [
+     38.7,
+     281.0
+    ],
+    [
+     0.1,
+     319.6
+    ]
+   ]
+  },
+  {
+   "name": "Northeast Corridor",
+   "type": "rail",
+   "tunnel": "",
+   "line": [
+    [
+     78.1,
+     260.7
+    ],
+    [
+     13.0,
+     331.4
+    ]
+   ]
+  },
+  {
+   "name": "Northeast Corridor",
+   "type": "rail",
+   "tunnel": "",
+   "line": [
+    [
+     85.1,
+     267.2
+    ],
+    [
+     21.4,
+     338.1
+    ]
+   ]
+  },
+  {
+   "name": "Northeast Corridor",
+   "type": "rail",
+   "tunnel": "",
+   "line": [
+    [
+     24.2,
+     340.8
+    ],
+    [
+     88.1,
+     269.9
+    ]
+   ]
+  },
+  {
+   "name": "Northeast Corridor",
+   "type": "rail",
+   "tunnel": "",
+   "line": [
+    [
+     99.6,
+     251.2
+    ],
+    [
+     85.1,
+     267.2
+    ]
+   ]
+  },
+  {
+   "name": "Northeast Corridor",
+   "type": "rail",
+   "tunnel": "",
+   "line": [
+    [
+     92.7,
+     244.8
+    ],
+    [
+     78.1,
+     260.7
+    ]
+   ]
+  },
+  {
+   "name": "Orange Line",
+   "type": "subway",
+   "tunnel": "",
+   "line": [
+    [
+     73.6,
+     256.6
+    ],
+    [
+     88.3,
+     240.8
+    ]
+   ]
+  },
+  {
+   "name": "Orange Line",
+   "type": "subway",
+   "tunnel": "",
+   "line": [
+    [
+     83.6,
+     236.4
+    ],
+    [
+     68.2,
+     251.6
+    ]
+   ]
+  },
+  {
+   "name": "Northeast Corridor",
+   "type": "rail",
+   "tunnel": "",
+   "line": [
+    [
+     88.1,
+     269.9
+    ],
+    [
+     102.5,
+     253.8
+    ]
+   ]
+  }
+ ],
+ "ways": [
+  {
+   "type": "steps",
+   "tunnel": "",
+   "layer": "",
+   "line": [
+    [
+     -10.9,
+     319.8
+    ],
+    [
+     -9.5,
+     320.6
+    ],
+    [
+     -7.7,
+     324.5
+    ],
+    [
+     -8.0,
+     326.6
+    ]
+   ],
+   "uv": [
+    [
+     60.6,
+     6.6
+    ],
+    [
+     61.0,
+     8.1
+    ],
+    [
+     59.3,
+     12.1
+    ],
+    [
+     57.6,
+     13.3
+    ]
+   ]
+  },
+  {
+   "type": "footway",
+   "tunnel": "",
+   "layer": "",
+   "line": [
+    [
+     -8.0,
+     326.6
+    ],
+    [
+     -5.4,
+     334.7
+    ],
+    [
+     1.2,
+     355.3
+    ],
+    [
+     5.9,
+     369.8
+    ],
+    [
+     13.1,
+     390.9
+    ]
+   ],
+   "uv": [
+    [
+     57.6,
+     13.3
+    ],
+    [
+     53.3,
+     20.7
+    ],
+    [
+     42.6,
+     39.4
+    ],
+    [
+     35.0,
+     52.7
+    ],
+    [
+     24.3,
+     72.2
+    ]
+   ]
+  },
+  {
+   "type": "footway",
+   "tunnel": "yes",
+   "layer": "-1",
+   "line": [
+    [
+     -14.4,
+     307.7
+    ],
+    [
+     -10.9,
+     319.8
+    ]
+   ],
+   "uv": [
+    [
+     67.2,
+     -4.2
+    ],
+    [
+     60.6,
+     6.6
+    ]
+   ]
+  },
+  {
+   "type": "footway",
+   "tunnel": "yes",
+   "layer": "-1",
+   "line": [
+    [
+     -10.9,
+     319.8
+    ],
+    [
+     -8.7,
+     324.7
+    ]
+   ],
+   "uv": [
+    [
+     60.6,
+     6.6
+    ],
+    [
+     58.5,
+     11.5
+    ]
+   ]
+  },
+  {
+   "type": "steps",
+   "tunnel": "",
+   "layer": "",
+   "line": [
+    [
+     -10.9,
+     319.8
+    ],
+    [
+     -11.3,
+     321.5
+    ],
+    [
+     -9.7,
+     325.5
+    ],
+    [
+     -8.0,
+     326.6
+    ]
+   ],
+   "uv": [
+    [
+     60.6,
+     6.6
+    ],
+    [
+     59.1,
+     7.4
+    ],
+    [
+     57.2,
+     11.3
+    ],
+    [
+     57.6,
+     13.3
+    ]
+   ]
+  },
+  {
+   "type": "footway",
+   "tunnel": "",
+   "layer": "",
+   "line": [
+    [
+     -8.7,
+     324.7
+    ],
+    [
+     -8.0,
+     326.6
+    ]
+   ],
+   "uv": [
+    [
+     58.5,
+     11.5
+    ],
+    [
+     57.6,
+     13.3
+    ]
+   ]
+  },
+  {
+   "type": "footway",
+   "tunnel": "",
+   "layer": "",
+   "line": [
+    [
+     44.4,
+     326.4
+    ],
+    [
+     45.7,
+     327.6
+    ],
+    [
+     30.6,
+     344.3
+    ],
+    [
+     29.8,
+     346.8
+    ]
+   ],
+   "uv": [
+    [
+     93.0,
+     51.9
+    ],
+    [
+     93.0,
+     53.6
+    ],
+    [
+     70.5,
+     53.7
+    ],
+    [
+     68.1,
+     54.8
+    ]
+   ]
+  },
+  {
+   "type": "footway",
+   "tunnel": "",
+   "layer": "",
+   "line": [
+    [
+     67.9,
+     354.9
+    ],
+    [
+     62.0,
+     351.5
+    ],
+    [
+     57.0,
+     348.5
+    ]
+   ],
+   "uv": [
+    [
+     87.8,
+     88.4
+    ],
+    [
+     86.4,
+     81.8
+    ],
+    [
+     85.2,
+     76.1
+    ]
+   ]
+  },
+  {
+   "type": "footway",
+   "tunnel": "yes",
+   "layer": "",
+   "line": [
+    [
+     11.1,
+     368.2
+    ],
+    [
+     16.8,
+     374.4
+    ],
+    [
+     19.5,
+     377.3
+    ],
+    [
+     22.6,
+     380.5
+    ]
+   ],
+   "uv": [
+    [
+     39.7,
+     55.4
+    ],
+    [
+     39.0,
+     63.8
+    ],
+    [
+     38.7,
+     67.8
+    ],
+    [
+     38.4,
+     72.2
+    ]
+   ]
+  },
+  {
+   "type": "footway",
+   "tunnel": "yes",
+   "layer": "",
+   "line": [
+    [
+     -14.0,
+     397.0
+    ],
+    [
+     -7.9,
+     402.5
+    ],
+    [
+     -5.3,
+     404.9
+    ]
+   ],
+   "uv": [
+    [
+     1.5,
+     56.3
+    ],
+    [
+     1.6,
+     64.5
+    ],
+    [
+     1.6,
+     68.1
+    ]
+   ]
+  },
+  {
+   "type": "footway",
+   "tunnel": "",
+   "layer": "",
+   "line": [
+    [
+     5.9,
+     369.8
+    ],
+    [
+     9.0,
+     366.4
+    ]
+   ],
+   "uv": [
+    [
+     35.0,
+     52.7
+    ],
+    [
+     39.6,
+     52.7
+    ]
+   ]
+  },
+  {
+   "type": "footway",
+   "tunnel": "yes",
+   "layer": "-1",
+   "line": [
+    [
+     7.5,
+     397.2
+    ],
+    [
+     -2.1,
+     407.8
+    ]
+   ],
+   "uv": [
+    [
+     15.9,
+     72.3
+    ],
+    [
+     1.6,
+     72.4
+    ]
+   ]
+  },
+  {
+   "type": "footway",
+   "tunnel": "",
+   "layer": "",
+   "line": [
+    [
+     1.2,
+     355.3
+    ],
+    [
+     -10.4,
+     367.9
+    ]
+   ],
+   "uv": [
+    [
+     42.6,
+     39.4
+    ],
+    [
+     25.5,
+     39.3
+    ]
+   ]
+  },
+  {
+   "type": "footway",
+   "tunnel": "",
+   "layer": "",
+   "line": [
+    [
+     -5.4,
+     334.7
+    ],
+    [
+     -20.5,
+     350.5
+    ]
+   ],
+   "uv": [
+    [
+     53.3,
+     20.7
+    ],
+    [
+     31.5,
+     20.2
+    ]
+   ]
+  },
+  {
+   "type": "footway",
+   "tunnel": "yes",
+   "layer": "-1",
+   "line": [
+    [
+     -2.1,
+     407.8
+    ],
+    [
+     -5.3,
+     404.9
+    ]
+   ],
+   "uv": [
+    [
+     1.6,
+     72.4
+    ],
+    [
+     1.6,
+     68.1
+    ]
+   ]
+  },
+  {
+   "type": "steps",
+   "tunnel": "",
+   "layer": "",
+   "line": [
+    [
+     5.9,
+     369.8
+    ],
+    [
+     0.5,
+     376.6
+    ],
+    [
+     2.3,
+     378.3
+    ]
+   ],
+   "uv": [
+    [
+     35.0,
+     52.7
+    ],
+    [
+     26.4,
+     53.3
+    ],
+    [
+     26.3,
+     55.7
+    ]
+   ]
+  },
+  {
+   "type": "footway",
+   "tunnel": "yes",
+   "layer": "-1",
+   "line": [
+    [
+     29.8,
+     346.8
+    ],
+    [
+     11.1,
+     368.2
+    ],
+    [
+     2.3,
+     378.3
+    ],
+    [
+     -14.0,
+     397.0
+    ],
+    [
+     -15.0,
+     398.2
+    ]
+   ],
+   "uv": [
+    [
+     68.1,
+     54.8
+    ],
+    [
+     39.7,
+     55.4
+    ],
+    [
+     26.3,
+     55.7
+    ],
+    [
+     1.5,
+     56.3
+    ],
+    [
+     -0.0,
+     56.4
+    ]
+   ]
+  },
+  {
+   "type": "footway",
+   "tunnel": "yes",
+   "layer": "-1",
+   "line": [
+    [
+     9.0,
+     366.4
+    ],
+    [
+     11.1,
+     368.2
+    ]
+   ],
+   "uv": [
+    [
+     39.6,
+     52.7
+    ],
+    [
+     39.7,
+     55.4
+    ]
+   ]
+  },
+  {
+   "type": "footway",
+   "tunnel": "yes",
+   "layer": "-1",
+   "line": [
+    [
+     -10.4,
+     367.9
+    ],
+    [
+     -9.2,
+     369.5
+    ]
+   ],
+   "uv": [
+    [
+     25.5,
+     39.3
+    ],
+    [
+     25.1,
+     41.3
+    ]
+   ]
+  },
+  {
+   "type": "footway",
+   "tunnel": "yes",
+   "layer": "-1",
+   "line": [
+    [
+     -20.5,
+     350.5
+    ],
+    [
+     -24.3,
+     347.1
+    ]
+   ],
+   "uv": [
+    [
+     31.5,
+     20.2
+    ],
+    [
+     31.4,
+     15.1
+    ]
+   ]
+  },
+  {
+   "type": "footway",
+   "tunnel": "",
+   "layer": "",
+   "line": [
+    [
+     13.1,
+     390.9
+    ],
+    [
+     7.5,
+     397.2
+    ]
+   ],
+   "uv": [
+    [
+     24.3,
+     72.2
+    ],
+    [
+     15.9,
+     72.3
+    ]
+   ]
+  },
+  {
+   "type": "steps",
+   "tunnel": "",
+   "layer": "",
+   "line": [
+    [
+     13.1,
+     390.9
+    ],
+    [
+     18.0,
+     385.6
+    ]
+   ],
+   "uv": [
+    [
+     24.3,
+     72.2
+    ],
+    [
+     31.5,
+     72.3
+    ]
+   ]
+  },
+  {
+   "type": "footway",
+   "tunnel": "yes",
+   "layer": "-1",
+   "line": [
+    [
+     18.0,
+     385.6
+    ],
+    [
+     22.6,
+     380.5
+    ],
+    [
+     42.6,
+     358.5
+    ]
+   ],
+   "uv": [
+    [
+     31.5,
+     72.3
+    ],
+    [
+     38.4,
+     72.2
+    ],
+    [
+     68.1,
+     72.2
+    ]
+   ]
+  },
+  {
+   "type": "footway",
+   "tunnel": "",
+   "layer": "",
+   "line": [
+    [
+     42.6,
+     358.5
+    ],
+    [
+     53.5,
+     346.3
+    ],
+    [
+     57.0,
+     348.5
+    ]
+   ],
+   "uv": [
+    [
+     68.1,
+     72.2
+    ],
+    [
+     84.5,
+     72.0
+    ],
+    [
+     85.2,
+     76.1
+    ]
+   ]
+  }
+ ],
+ "pois": [
+  {
+   "name": "Ruggles Pizza & Cafe",
+   "kind": "shop=convenience",
+   "xz": [
+    13.3,
+    340.0
+   ],
+   "uv": [
+    62.0,
+    38.0
+   ]
+  },
+  {
+   "name": "Bank of America",
+   "kind": "amenity=atm",
+   "xz": [
+    -17.8,
+    342.1
+   ],
+   "uv": [
+    39.5,
+    16.5
+   ]
+  },
+  {
+   "name": "Bank of America",
+   "kind": "amenity=atm",
+   "xz": [
+    -5.1,
+    331.6
+   ],
+   "uv": [
+    55.8,
+    18.8
+   ]
+  },
+  {
+   "name": "Dunkin'",
+   "kind": "amenity=fast_food",
+   "xz": [
+    -1.7,
+    366.0
+   ],
+   "uv": [
+    32.7,
+    44.5
+   ]
+  },
+  {
+   "name": "Ruggles",
+   "kind": "stop",
+   "xz": [
+    -81.7,
+    412.4
+   ],
+   "uv": [
+    -55.5,
+    16.7
+   ]
+  },
+  {
+   "name": "",
+   "kind": "subway_entrance",
+   "xz": [
+    -14.4,
+    307.7
+   ],
+   "uv": [
+    67.2,
+    -4.2
+   ]
+  },
+  {
+   "name": "Ruggles",
+   "kind": "stop",
+   "xz": [
+    7.9,
+    329.3
+   ],
+   "uv": [
+    66.3,
+    26.8
+   ]
+  },
+  {
+   "name": "Ruggles",
+   "kind": "stop",
+   "xz": [
+    -67.8,
+    422.2
+   ],
+   "uv": [
+    -53.3,
+    33.5
+   ]
+  }
+ ]
+}
