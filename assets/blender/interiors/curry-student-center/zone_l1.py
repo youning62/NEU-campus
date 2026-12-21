@@ -611,15 +611,13 @@ def build_nw(wuv):
             g = sorted([abs(P(0, y0_)[0] - a[0]), abs(P(0, y1_)[0] - a[0])])
             gaps.append((g[0], g[1], 2.2, mat, True))
         wall_gaps('WL_' + key, M['wall_paint'], a, b, gaps, y1=3.0)
-    # ---- canopy vestibule (plan 'diamond', clipped to the exterior E1 face u 2.3): landing 4 risers up (RIM), steps
-    #      down into the corridor through the glass screen's opening (user: "the door with the sunken stairs")
+    # ---- canopy vestibule (plan 'diamond', clipped to the exterior E1 face u 2.3). r5.3: flat at L1 (the user: no stairs
+    #      inside the canopy door; lane A handles that entrance), glass screen with the 2.4 m opening into the corridor
     vu = P(0, 983)[0]
-    walk('vest', 2.5, vu, 52.0, VF - 0.05, RIM)
-    box('FL_vest', M['floor_tile'], 2.5, vu, L1, RIM, 52.0, VF)
-    steps('ST_vest', vu, +1, 53.0, 55.4, M['floor_tile'])
+    box('FL_vest', M['floor_dark'], 2.5, vu, L1, L1 + 0.006, 52.0, VF)
     seg('VS_glass', M['glass'], (vu, 51.95), (vu, 53.0), 0.04, L1, 3.0)
     seg('VS_glass', M['glass'], (vu, 55.4), (vu, VF), 0.04, L1, 3.0)
-    seg('COL_VS', None, (vu, 51.95), (vu, 53.0), 0.15, L1 - 0.6, 2.5); seg('COL_VS', None, (vu, 55.4), (vu, VF), 0.15, L1 - 0.6, 2.5)
+    seg('COL_VS', None, (vu, 51.95), (vu, 53.0), 0.15, L1, 2.5); seg('COL_VS', None, (vu, 55.4), (vu, VF), 0.15, L1, 2.5)
     seg('VS_head', M['steel'], (vu, cv0), (vu, VF), 0.08, 3.0, 3.3)
     # E1 inner liner with the canopy doorway (exterior door v 50.3-53.7; only 51.9-53.7 is clear of the stair)
     wall_gaps('WL_e1', M['wall_paint'], (2.45, cv0), (2.45, VF), [(0.0, 53.7 - cv0, 3.35, M['glass'], False)], t=0.15)

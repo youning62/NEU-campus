@@ -2,7 +2,7 @@
 // the PCA ground-floor plan the user supplied (traced + georeferenced in research/interiors/curry-student-center/plan_l1_r5.json,
 // notes in r5-l1-notes.md). Level table: L1 0.15 = food court, hall, dining band, sunken dining pit, market, corridor,
 // Starbucks lower floor; RIM 0.75 = street level inside (4 steps above L1): West Addition rims + bump, Starbucks bar
-// platform. r5.1: corridor rebuilt from the user's walk-through (diamond steps, tunnel portal to Ell, Campus Store, info
+// platform. r5.1: corridor rebuilt from the user's walk-through (tunnel portal to Ell, Campus Store, info
 // desk, east exit), Starbucks raised platform + ring parapet + stair (left) / ramp (right). Upper floors, the elevator and the Gallery 360 link are not built in r5 (2nd floor comes later).
 // Geometry: Blender generator assets/blender/interiors/curry-student-center.py (zone_l1.py), GLB embedded as base64.
 // Door `out` points stand outside the exterior module's doors (src/world/b/core/curry-student-center.js, read only);
@@ -24,9 +24,9 @@ registerInterior({
   cullRadius: 110,
   floorY: L1,
   doors: [
-    // canopy door (exterior E1 face u 2.3, v 52) -> plan "diamond" vestibule landing (u 3.9, v 54.4) at RIM; steps down
-    // into the corridor (r5.1, user: "the door with the sunken stairs")
-    { label: 'Main entrance (Curry canopy)', zh: '主入口（红色雨棚）', out: { x: 103.71, y: SILL, z: 67.2, yaw: -1.079 }, in: { x: 105.14, y: RIM, z: 63.71, yaw: -1.079 }, radius: 3 },
+    // canopy door (exterior E1 face u 2.3, v 52) -> plan "diamond" vestibule (u 3.9, v 54.4), flat corridor floor at L1
+    // (r5.3: no stairs inside the door; lane A handles that entrance)
+    { label: 'Main entrance (Curry canopy)', zh: '主入口（红色雨棚）', out: { x: 103.71, y: SILL, z: 67.2, yaw: -1.079 }, in: { x: 105.14, y: L1, z: 63.71, yaw: -1.079 }, radius: 3 },
     // NW court door (exterior u 7.0, v 42.9, landing 0.6) -> hall band north of the dining (u 9.6, v 43.5)
     { label: 'Northwest court entrance', zh: '西北庭院入口', out: { x: 111.13, y: COURT, z: 73.54, yaw: -1.079 }, in: { x: 115.31, y: L1, z: 70.63, yaw: -1.079 }, radius: 2.5 },
     // south door (exterior u 25.4) -> Starbucks lower floor (u 25.4, v 1.6)

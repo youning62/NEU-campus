@@ -125,8 +125,8 @@ def arc(a0, a1, n=8, r=65, c=(1113, 389)):
     return out
 L1, RIM = 0.15, 0.75
 # street doors -> 1st floor (in points of src/world/interiors/curry-student-center.js)
-route('canopy door -> landing -> steps DN -> corridor', [(3.9, 54.4), (4.4, 54.2), (6.5, 54.2), (8.0, 54.6), (28.0, 54.6)], RIM, L1)
-route('canopy door -> steps DN -> band -> hall', [(3.9, 54.4), (4.4, 54.2), (6.5, 54.2), (8.5, 54.0), (9.3, 47.0), (12.0, 30.0)], RIM, L1)
+route('canopy door -> flat into the corridor (r5.3)', [(3.9, 54.4), (4.4, 54.2), (6.5, 54.2), (8.0, 54.6), (28.0, 54.6)], L1, L1)
+route('canopy door -> corridor -> band -> hall', [(3.9, 54.4), (4.4, 54.2), (6.5, 54.2), (8.5, 54.0), (9.3, 47.0), (12.0, 30.0)], L1, L1)
 route('NW court door -> band -> hall', [(9.6, 43.5), (10.5, 38.0), (12.0, 25.0)], L1, L1)
 route('SW door -> enclosure -> vestibule -> hall', [(0.95, 6.3), (0.95, 9.6), (7.9, 9.6), (9.6, 9.6), (10.5, 12.8)], L1, L1)
 route('south door -> Starbucks lower floor', [(25.4, 0.45), (25.4, 5.0), (22.0, 7.0)], L1, L1)
@@ -139,7 +139,7 @@ route('green stair: hall -> flight 1 -> landing', [(10.0, 35.45), (5.0, 35.45), 
 route('green stair landing -> back down', [(4.2, 35.45), (9.8, 35.45)], 2.30, L1)
 route('canopy 180-deg stair -> 2nd-floor landing', [(9.0, 50.9), (6.9, 50.9), (3.0, 50.9), (3.0, 49.0), (6.9, 49.0)], L1, 4.3)
 route('corridor: tunnel portal -> store -> info -> exit vestibule', [(6.5, 54.6), (8.3, 56.6), (13.6, 56.8), (16.0, 54.6), (30.0, 54.6), (31.5, 53.75), (37.6, 54.0)], L1, L1)
-route('east exit door (in) -> corridor -> canopy landing', [(37.6, 54.0), (31.5, 53.75), (30.0, 54.6), (6.5, 54.2), (4.0, 54.2)], L1, RIM)
+route('east exit door (in) -> corridor -> canopy landing', [(37.6, 54.0), (31.5, 53.75), (30.0, 54.6), (6.5, 54.2), (4.0, 54.2)], L1, L1)
 route('band -> market', [(9.5, 47.0), (13.0, 48.2), (18.0, 48.2)], L1, L1)
 route('corridor (r5.2 width): south side -> ATM recess -> exit', [(6.5, 54.2), (12.5, 50.8), (27.6, 50.8), (28.4, 52.2), (30.5, 53.8), (31.5, 53.75), (37.6, 54.0)], L1, L1)
 route('hall aisle along the column row', [(14.4, 38.0), (14.4, 16.5)], L1, L1)
@@ -166,7 +166,7 @@ guard('tunnel portal: closed door', (8.3, 55.5), (8.3, 59.0), L1, lambda u, v, y
 guard('Campus Store: glass front', (13.6, 55.0), (13.6, 59.0), L1, lambda u, v, y: v < 57.35)
 guard('exit vestibule: exterior glass', (36.0, 54.0), (41.0, 54.0), L1, lambda u, v, y: u < 38.8)
 guard('exit vestibule: closed north door', (34.4, 54.5), (34.4, 57.5), L1, lambda u, v, y: v < 55.75)
-guard('canopy landing: glass screen', (4.0, 52.5), (7.0, 52.5), RIM, lambda u, v, y: u < 4.9 and abs(y - RIM) < 0.05)
+guard('canopy vestibule: glass screen', (4.0, 52.5), (7.0, 52.5), L1, lambda u, v, y: u < 4.9)
 guard('left rim edge (no steps, r5.1)', (-2.6, 31.0), (-2.6, 37.5), L1, lambda u, v, y: v < 35.3 and abs(y - L1) < 0.05)
 guard('Starbucks platform north guard', (34.2, 8.2), (31.0, 8.2), RIM, lambda u, v, y: u > 33.4 and abs(y - RIM) < 0.05)
 guard('Starbucks west wall', (25.0, 6.0), (25.0, 14.0), L1, lambda u, v, y: v < 10.5)

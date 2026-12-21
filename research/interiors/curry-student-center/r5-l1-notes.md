@@ -19,6 +19,20 @@ Pipeline:
 - `assets/blender/interiors/curry-student-center/zone_l1.py` builds L1 from `plan_l1_r5.json`.
 - `assets/blender/interiors/curry-student-center.py` runs the build (`ZONES = ['l1']`) and exports the GLB and `glb.js`.
 
+## r5.3 (user, 2026-12-21): no stairs inside the canopy door
+
+- **Removed the canopy steps.** The r5.1 raised landing and 4 steps down inside the canopy diamond are gone. The user says there are no stairs there, and lane A's agent handles that entrance.
+  - The vestibule is now flat at L1, with the same dark carpet as the corridor, and runs straight through the glass screen's 2.4 m opening into the corridor.
+  - Removed helpers: `WALK_vest` and the three `WALK_ST_vest` treads. The screen colliders now start at L1.
+- **Door.** The canopy door's `in` point is at the same spot, (105.14, 63.71), now at y = L1.
+- **Unchanged.** The enclosed two-flight stair next to the diamond (drawn on the plan) and everything else stay as they were.
+- **Walk test 47/47.** The canopy door leads flat into the corridor and on to the hall, and the east exit route leads back to the canopy door at L1.
+- **Budget.** 58,760 visible tris, 21 materials, GLB 1.85 MB.
+- **Shots** in `.agent/curry-r5/`:
+  - `r53_canopy_in` is taken just inside the door looking east. It still shows only lane A's brick face at u = 4.8 (request 27).
+  - `r53_canopy_in_b` is taken just past the screen, looking east along the corridor.
+  - `r53_canopy_back` looks back at the vestibule; the floor is flat.
+
 ## r5.2 changes (user, 2026-12-21): wider corridor + Bank of America ATM
 
 - **Corridor width.** Widened on the south (market) side only; the north side is lane A's party wall with Blackman.
