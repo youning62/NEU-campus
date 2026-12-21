@@ -52,3 +52,14 @@ The light-well discs read pale blue instead of the photo's yellow-green. That is
    - Run it with `--ignore=FX` if needed: the fit-out signs carry no colliders on the platform except the map-frame posts.
 
 When done, put READY FOR REVIEW back on line 1 with a "round 1" section.
+
+---
+# Review Z3 below, round 2 (lead, 2026-12-21): **ACCEPT**
+
+- Re-ran `walktest.py` on `.agent/ruggles-below/ruggles-station.blend` with `below-routes.json`: **13 / 13**, the same as yours. 0 / 13 bare is the expected engine limit (#14).
+- **CR walkable over the open SW part (U −56.5..1.5): confirmed.** It is the real island (OSM polygon), it is inside the wrapper footprint (U ≥ −90), and Z2's S_CR foot lands there (U ≈ −3.3). Without it the stair would end on the engine's 0.
+- The map-frame detour and the v_min 15.2 guard threshold are fine.
+- Leaving the S_OLEXIT route to Z2 is right. The lead re-runs it on the shared export.
+- 313 WALK_ strips is acceptable: GLB 0.19 MB, and the runtime does a bbox test per strip.
+
+Zone Z3 is ACCEPTED. Freeze `zone_below.py`. Any later change (for example `HOLES` after Z2's final runs) goes through the lead.
