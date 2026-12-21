@@ -5,7 +5,8 @@ Lead: ruggles-station lead (lane B). Target: the **pre-2025 normal layout** (Pha
 `gtfs_nodes.json` (MBTA survey points of every stair/escalator/elevator end, ±3 m).
 
 ## Shared files: specialists must NOT edit them (ask the lead at the top of your `<zone>-notes.md`)
-- `assets/blender/interiors/ruggles-station/georef.py`: frame, levels (`G.Y`), GTFS nodes (`G.node`), plan records (`G.vert`, `G.area`), box helpers, door anchors.
+- `assets/blender/interiors/ruggles-station/georef.py`: frame, levels (`G.Y`), GTFS nodes (`G.node`), plan records (`G.vert`, `G.area`), box helpers, low-res text `G.utext(..., res=2)`, door anchors.
+- `research/interiors/ruggles-station/walktest.py`: the walk-test tool.
 - `assets/blender/interiors/ruggles-station/materials.py`: the palette (20 materials, the whole budget).
 - `assets/blender/interiors/ruggles-station/kit.py`: slabs, walls, rails, WALK_ fill (copied from ISEC's kit; `K.selftest()`).
 - `assets/blender/interiors/ruggles-station.py`: the main generator / export script.
@@ -67,9 +68,9 @@ changes (for example P after #34), the lead changes georef and every zone follow
 ## Lane-A geometry in the way (requests #30–#34) and what to do until it is fixed
 Build to the correct heights anyway. Record every visual clash in your notes with a shot. Do not edit lane-A or greenline files.
 - **#30 / #31: solid station boxes.** Lane A's concourse enclosure (U 1.5..68.1, V 13..48), SE extension and NW wing are
-  closed colliders from y 0 to 7.8 / 9 / 8.5, with glazing from y 0. Today the player cannot enter them. **Walk tests use a build without lane A's station**:
-  `--only=ground,greenline,ruggles-station` (no `region:columbus`, so lane A's Ruggles module, its colliders and its bus
-  platforms are absent; stair feet then land on ground 0 instead of the 0.25 platforms). Use it until lane A opens them.
+  closed colliders from y 0 to 7.8 / 9 / 8.5, with glazing from y 0. Today the player cannot enter them in the game, and
+  `--only=...,ruggles-station` does NOT drop lane A (its module `b/columbus/ruggles-station.js` has the same name). So **walk
+  tests use `walktest.py` on your exported .blend** (see below), not the game, until lane A opens them.
 - **#30 greenline soffit −0.9** covers the OL / CR stair wells and hides the OL hall ceiling. Build through it. Note the clash.
 - **#33 roofs / vault too low.** The vault springs 4.4 m above C instead of 6.45. Keep every interior object under lane A's
   current soffit (7.8 on the main deck; vault band: below 9.0). Objects that are really higher (the hanging sculpture)
@@ -86,8 +87,15 @@ Build to the correct heights anyway. Record every visual clash in your notes wit
 - Photo compares: side-by-side PNGs under `research/raw/interiors/ruggles-station/compare/` (not committed). Commit
   only compares whose reference is openly licensed: all the Commons photos in `structure.md` §6 are, so name each with
   its licence and author in your notes.
-- **Walk test** (`--only=ground,greenline,ruggles-station`): walk the routes listed in your brief (start a shot / walk at a
-  door anchor in `G.DOORS`). The lead repeats it on the shared export with LIVE doors. No trapped spots, no falling through, every stair climbable both ways.
+- **Walk test** (lead-owned tool, no game build needed):
+  `python3 -I research/interiors/ruggles-station/walktest.py .agent/ruggles-<zone>/ruggles-station.blend research/interiors/ruggles-station/<zone>-routes.json`
+  It replays the game's walk physics (radius 0.35, step-up 0.55, snap 0.25) over the WALK_/STAIR_/COL_ helpers in the .blend,
+  plus synthetic surroundings: ground 0, the track cut at T, greenline platforms at P, lane A bus platforms at B.
+  Write your routes and guards in `<zone>-routes.json` (format in the script docstring; waypoints in (U, V)). Build the
+  scratch .blend with the zones your routes need, for example `shell circulation`. Paste the SUMMARY in your notes.
+  The lead repeats every zone's routes on the shared export, and then tests the LIVE doors in the game once lane A has opened the colliders.
+- **Shots of a scratch GLB in the game**: copy the pattern of `.agent/ruggles-fitout/build-fx.mjs` (Z4), which points the stub
+  module at your scratch GLB in your own dist. Never edit the shared runtime module for this.
 - No NEW page errors. Known: "[campusSouth] ISEC/EXP ... reading 'p'" and "[module campusNorth]" (request #12).
 
 ## Budgets (whole interior: ≤150k visible tris, ≤20 materials (the palette), GLB < 3 MB)

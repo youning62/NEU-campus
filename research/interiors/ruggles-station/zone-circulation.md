@@ -78,3 +78,8 @@ A flight must land on an existing walkable (greenline platform, lane A bus platf
 
    No snagging at flight ends (≤ 0.05 m step), no walking off a flight side.
 4. Within 40k tris.
+
+## Lead update 2026-12-21 (agreed with Z3, see below-notes.md Q5 / review-below.md)
+- Z3 builds the OL hall and CR ceilings at `G.Y('P') + 4.0` (= −0.45), with rectangular holes over the C→P flights (`HOLES` in zone_below.py). The holes are sized for game runs of about 16 m, ending where a flight is 2.1 m below the ceiling.
+- **Z2 lines each C→P well** with `M['concrete']` from the deck soffit 3.8 down to −0.45 on those rectangles. Z3 adds no plenum liners.
+- If your flight widths or runs differ, write the new footprints at the top of circulation-notes.md. The lead passes them to Z3.

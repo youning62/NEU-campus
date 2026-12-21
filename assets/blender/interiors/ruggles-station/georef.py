@@ -21,7 +21,7 @@ Zone scripts get this module as `G` in build(bk, G, M, K) and should only use:
   G.useg(name, mat, a, b, t, y0, y1, side=1)      oriented wall box along a->b (any angle; valid for COL_)
   G.useg_dir(name, mat, a, b, w, y0, y1)          STAIR_ ramp rising from a to b, width w (any angle)
   G.uprism(name, mat, poly_uv, y0, y1)           vertical prism (VISIBLE ONLY: never for COL_/WALK_)
-  G.utext(name, mat, text, u, v, y, facing, size)  extruded text readable from plan direction `facing`
+  G.utext(name, mat, text, u, v, y, facing, size, res=2)  low-res extruded text readable from plan direction `facing`
   G.pip(u, v, poly);  G.ROT;  G.yaw_of(du, dv)
 """
 import json, math, pathlib
@@ -132,11 +132,13 @@ def useg_dir(name, mat, a, b, w, y0, y1):
 def uprism(name, mat, poly_uv, y0, y1):
     return _bk.prism(name, mat, [W(u, v) for u, v in poly_uv], y0, y1)
 
-def utext(name, mat, text, u, v, y, facing, size, depth=0.02, align='CENTER'):
+def utext(name, mat, text, u, v, y, facing, size, depth=0.02, align='CENTER', res=2):
+    """Low-res extruded text: curve resolution `res` (Blender default 12 cost ~18k tris for Z4's signs; 2 gives ~5k)."""
     import bpy
     bpy.ops.object.text_add(location=(0, 0, 0))
     o = bpy.context.active_object
     o.data.body = text; o.data.size = size; o.data.extrude = depth / 2
+    o.data.resolution_u = res; o.data.bevel_depth = 0.0
     o.data.align_x = align; o.data.align_y = 'BOTTOM'
     if mat is not None: o.data.materials.append(mat)
     bpy.ops.object.convert(target='MESH')
