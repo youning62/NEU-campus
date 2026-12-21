@@ -9,6 +9,6 @@ PUSHED_BY: lane A (main session, final handoff)
 - Render realism r2 (core loop) is done: `?q=high`, with images in research/render/*-r2.png.
 
 ## Lane B
-(branch lane-b/interiors; summary in LANE_B_HANDOFF.md) **Ready to merge: Ell Hall, ISEC, EXP, Marino Center, Curry Student Center (r4.2: L1 food/afterHOURS, canopy U-stair to the 2nd floor, Indoor Quad, West Addition, Gallery 360 link) — ACCEPTED.** **Do NOT merge Snell Library** (reopened 2026-12-20 on user feedback: main stair open on every floor and wider, entrance lobby per photo, curved help desk).
-Next: Ruggles, Cabot.
+(branch lane-b/interiors; summary in LANE_B_HANDOFF.md) **Ready to merge: Ell Hall, ISEC, EXP, Marino Center, Snell Library (r3.1: open main stair on every floor, lobby per photo, round help desk, 6 gates), Curry Student Center (r5.3: 1st floor only, rebuilt from the PCA ground-floor plan; 2nd floor pending), Ruggles Station (first export, pre-2025 layout; through-routes across lane A's station outlines blocked until requests #30/#31/#33).**
+Next: Cabot Center, Curry 2nd floor.
 Lane-A requests open: see research/interiors/requests.md.

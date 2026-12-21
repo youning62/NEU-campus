@@ -1,31 +1,34 @@
 // Lane B interior: Ruggles Station (MBTA Orange Line / Commuter Rail / bus hub), pre-2025 layout (before the Phase II works).
-// STUB (2026-12-21, planning step): no geometry yet. Zones Z1 shell / Z2 circulation / Z3 below deck / Z4 fit-out are being
-// modelled in assets/blender/interiors/ruggles-station/ (generator assets/blender/interiors/ruggles-station.py; briefs in
-// research/interiors/ruggles-station/zone-*.md). Levels (research/interiors/ruggles-station/structure.md, phase 2):
-// upper level C (concourse + upper busway) y +4.6; Forsyth lobby and lower busway at 0 (bus platforms 0.25); track
-// platforms follow greenline's walkable -4.45 (real -1.4, request #34).
-// Door anchors are computed by assets/blender/interiors/ruggles-station/georef.py (DOORS / door_world, plan (U, V) in the
-// comments). They stay UNREGISTERED (LIVE = false) until the Z1/Z2 geometry is exported and lane A has opened its solid
-// station colliders (requests #30, #31, #33): today every `in` point except the OL exit sits inside a lane-A collider with
-// no floor at +4.6, so a teleport would trap or drop the player. The lead flips LIVE and switches build() to the GLB.
+// Geometry: assets/glb/interiors/ruggles-station.glb (generator assets/blender/interiors/ruggles-station.py, zones Z1 shell /
+// Z2 circulation / Z3 below deck / Z4 fit-out; briefs and reviews in research/interiors/ruggles-station/). First shared export
+// 2026-12-21: 48.3k tris, 20 materials. Levels (structure.md, phase 2): upper level C (concourse + upper busway) y +4.6;
+// Forsyth lobby and lower busway at 0 (bus platforms 0.25); track platforms follow greenline's walkable -4.45 (real -1.4, #34).
+// Door anchors come from assets/blender/interiors/ruggles-station/georef.py (DOORS / door_world; plan (U, V) in the comments).
+// KNOWN LIMIT until lane A lands requests #30/#31/#33: lane A's station outlines are still collider segments (concourse
+// U 1.5 / V 13 / V 48 / U 68.1 faces 0..7.8, wing 0..8.5, SE extension end 0..9). Every door works and the concourse,
+// S_OLN/ESC137, the OL island and the OL exit are connected, but walking ACROSS those outlines is blocked: S_FORSYTH/ESC138
+// at V 13 (the Forsyth lobby is a dead end), the SW flights S_OLS/ESC136/S_CR at U 1.5, the concourse SE face toward the
+// bus stairs and the bridge at V 48, and S_COLUMBUS at the SE end wall.
 import { registerInterior } from './registry.js';
+import { loadInteriorGLB } from './glb.js';
+import b64 from './_glb/ruggles-station.glb.js';
 
-const LIVE = false;
+const LIVE = true;
 const C = 4.6;      // upper level (concourse)
 const B = 0.25;     // lower busway berths (lane A bus platforms)
 const P = -4.45;    // track platforms (greenline)
 
 const DOORS = [
-  // Forsyth St doors: lane A glazed bay U 68.3 (facade V 4.45) -> street-level lobby at the foot of the stair (U 65.0, V 7.0)
-  { label: 'Forsyth St entrance (Northeastern)', zh: '福赛斯街入口（东北大学）', out: { x: -8.66, y: 0.0, z: 311.48, yaw: -2.31 }, in: { x: -7.64, y: 0.0, z: 316.88, yaw: 2.157 }, radius: 3 },
+  // Forsyth St doors: lane A glazed bay U 68.3 (facade V 4.45) -> street-level lobby, open floor NE of the flights (U 68.3, V 8.0)
+  { label: 'Forsyth St entrance (Northeastern)', zh: '福赛斯街入口（东北大学）', out: { x: -8.66, y: 0.0, z: 311.48, yaw: -2.31 }, in: { x: -4.67, y: 0.0, z: 315.12, yaw: 2.402 }, radius: 3 },
   // concourse doors to the upper busway: main-deck NW face V 13 at U 42.6 (GTFS door-rugg-upper)
   { label: 'Upper busway (drop-off)', zh: '上层公交道（接送区）', out: { x: -20.15, y: C, z: 335.79, yaw: -2.31 }, in: { x: -16.46, y: C, z: 339.16, yaw: -2.31 }, radius: 2.5 },
-  // stair to the lower busway A berths (side platform): foot (U 50.6, V 52.6) -> top landing (42.0, 52.0)
-  { label: 'Lower busway, berths A1-A4', zh: '下层公交道 A 站台', out: { x: 16.34, y: B, z: 358.26, yaw: 2.402 }, in: { x: 10.1, y: C, z: 364.21, yaw: 0.831 }, radius: 2.5 },
+  // stair to the lower busway A berths (side platform): platform past the foot (U 55.0, V 51.5) -> top landing (42.0, 52.0)
+  { label: 'Lower busway, berths A1-A4', zh: '下层公交道 A 站台', out: { x: 18.49, y: B, z: 354.27, yaw: 2.402 }, in: { x: 10.1, y: C, z: 364.21, yaw: -0.74 }, radius: 2.5 },
   // stair to the lower busway B berths (centre platform): foot (44.6, 72.6) -> top on the bridge (28.0, 71.7)
   { label: 'Lower busway, berths B1-B5', zh: '下层公交道 B 站台', out: { x: 27.07, y: B, z: 376.17, yaw: 2.402 }, in: { x: 15.21, y: C, z: 387.83, yaw: 0.381 }, radius: 2.5 },
-  // Columbus Ave / Melnea Cass (SE) entrance stair on the vault axis: plaza (Uc(120), 120) -> SE extension (Uc(106), 106)
-  { label: 'Columbus Ave entrance', zh: '哥伦布大道入口', out: { x: 29.56, y: 0.0, z: 443.76, yaw: 0.326 }, in: { x: 24.44, y: C, z: 428.6, yaw: 0.326 }, radius: 3 },
+  // Columbus Ave / Melnea Cass (SE) entrance: plaza beyond the foot of S_COLUMBUS (1.72, 121.5) -> SE extension near its head (1.72, 108.5)
+  { label: 'Columbus Ave entrance', zh: '哥伦布大道入口', out: { x: 34.29, y: 0.0, z: 440.81, yaw: 0.831 }, in: { x: 24.68, y: C, z: 432.04, yaw: 0.831 }, radius: 3 },
   // Orange Line exit-only stair at Ruggles St: street (-82.5, 22.0) -> OL platform SW end (-54.5, 22.1)
   { label: 'Ruggles St (Orange Line exit)', zh: '拉格尔斯街（橙线出口）', out: { x: -95.98, y: 0.0, z: 435.95, yaw: -0.74 }, in: { x: -77.03, y: P, z: 415.33, yaw: -0.74 }, radius: 2.5 },
 ];
@@ -39,11 +42,8 @@ registerInterior({
   floorY: C,
   doors: LIVE ? DOORS : [],
   async build(ctx, group) {
-    // stub: at the first shared export the lead replaces the line below with
-    //   const below = belowGrade(ctx.walkable, FOOTPRINT);
-    //   try { group.userData.stats = await loadInteriorGLB(ctx, group, b64); } finally { below.stop(); }
-    // (import { loadInteriorGLB } from './glb.js'; import b64 from './_glb/ruggles-station.glb.js')
-    group.userData.stats = { stub: true };
+    const below = belowGrade(ctx.walkable, FOOTPRINT);
+    try { group.userData.stats = await loadInteriorGLB(ctx, group, b64); } finally { below.stop(); }
   },
 });
 

@@ -51,3 +51,26 @@ Common rules are in `zone-common.md`. The total is 150k tris and 20 materials.
 
 ## Next step
 The coordinator spawns one specialist per zone. The lead then reviews `<zone>-notes.md` and writes `review-<zone>.md`. When every zone is ACCEPTED, the lead does the full export, glb2js, `LIVE = true`, build, door shots and walk test.
+
+## Status 2026-12-21: first shared export (all four zones ACCEPT)
+- Verdicts:
+
+| zone | review | verdict |
+|---|---|---|
+| Z1 shell | review-shell.md | r2 ACCEPT |
+| Z2 circulation | review-circulation.md | r1 ACCEPT |
+| Z3 below | review-below.md | r2 ACCEPT, plus a lead OLN hole +1.0 m |
+| Z4 fit-out | review-fitout.md | r3 ACCEPT |
+
+- Export:
+  - `python3 -I assets/blender/interiors/ruggles-station.py`, run twice. Pass 1 refreshes `circulation-geometry.json`, which the shell reads.
+  - Results: 48,274 tris, 20 materials, GLB 2.77 MB. COL_ 382 / WALK_ 576 / STAIR_ 23. glb2js produced `_glb/ruggles-station.glb.js`.
+- Runtime: `ruggles-station.js` sets LIVE = true and loads the GLB inside `belowGrade()`.
+  - Door anchors were moved off colliders: Forsyth in (68.3, 8.0), bus A out (55.0, 51.5), Columbus (1.72, 121.5 / 108.5).
+- Walk test on the exported .blend: 94/94 (shell 22, below 13, fitout 23, circulation 36). 12 stale routes were re-pathed by the lead (see review-circulation.md).
+- Known limit until lane A lands #30/#31/#33: lane A's station outlines are still collider segments. Walking is blocked across:
+  - the concourse faces U 1.5, V 13, V 48 and U 68.1;
+  - the wing;
+  - the SE extension end.
+
+  As a result, the Forsyth lobby is a dead end, and so are the SW flights (S_OLS, ESC136, S_CR), the bus stairs from the concourse side, and S_COLUMBUS. All doors work. The concourse ↔ S_OLN/ESC137 ↔ OL island ↔ OL exit chain is connected.

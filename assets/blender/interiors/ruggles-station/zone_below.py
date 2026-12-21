@@ -108,6 +108,8 @@ def build(bk, G, M, K):
         'CR': flight_hole(['node-rugg-crstairs-lobby'], -1, [wid('S_CR', 3.0) + 0.3], ['node-rugg-crstairs-platform']),
         'E849': shaft_hole('node-849-lobby'),
     }
+    # lead change 2026-12-21 (review-circulation r1): OLN flights reach 2.1 m headroom only at U 38.2 -> open the hole 1.0 m further NE
+    HOLES['OLN'] = (HOLES['OLN'][0], HOLES['OLN'][1] + 1.0, HOLES['OLN'][2], HOLES['OLN'][3])
     print('[zone below] ceiling holes (U0, U1, V0, V1):', {k: tuple(round(x, 2) for x in h) for k, h in HOLES.items()})
 
     # ------------------------------------------------------------------ ceilings as cells (no mesh holes except round wells)

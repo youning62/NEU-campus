@@ -63,3 +63,7 @@ When done, put READY FOR REVIEW back on line 1 with a "round 1" section.
 - 313 WALK_ strips is acceptable: GLB 0.19 MB, and the runtime does a bbox test per strip.
 
 Zone Z3 is ACCEPTED. Freeze `zone_below.py`. Any later change (for example `HOLES` after Z2's final runs) goes through the lead.
+
+## Lead change after freeze (2026-12-21, review-circulation r1)
+- `HOLES['OLN']` U1 was extended by 1.0 m (37.44 → 38.44). S_OLN and ESC137 only get 2.1 m headroom under the hall ceiling at U 38.2 / 38.0.
+- The 13 below routes still pass after three stale routes were re-pathed around the final flight feet and E849.

@@ -1,21 +1,20 @@
 [
  {
-  "name": "OL exit cage gap A out (platform side -> street)",
   "y0": 0.0,
   "want": 0.0,
   "pts": [
    [
-    -76.5,
+    -78.3,
     20.9
    ],
    [
     -84.0,
     20.9
    ]
-  ]
+  ],
+  "name": "OL exit cage gap A out (platform side -> street) [lead re-path 12-21]"
  },
  {
-  "name": "OL exit cage gap A in (street -> stair top)",
   "y0": 0.0,
   "want": 0.0,
   "pts": [
@@ -24,28 +23,28 @@
     20.9
    ],
    [
-    -76.5,
+    -78.3,
     20.9
    ]
-  ]
+  ],
+  "name": "OL exit cage gap A in (street -> stair top) [lead re-path 12-21]"
  },
  {
-  "name": "OL exit cage gap B out (platform side -> street)",
   "y0": 0.0,
   "want": 0.0,
   "pts": [
    [
-    -76.5,
+    -78.3,
     22.5
    ],
    [
     -84.0,
     22.5
    ]
-  ]
+  ],
+  "name": "OL exit cage gap B out (platform side -> street) [lead re-path 12-21]"
  },
  {
-  "name": "OL exit cage gap B in (street -> stair top)",
   "y0": 0.0,
   "want": 0.0,
   "pts": [
@@ -54,10 +53,11 @@
     22.5
    ],
    [
-    -76.5,
+    -78.3,
     22.5
    ]
-  ]
+  ],
+  "name": "OL exit cage gap B in (street -> stair top) [lead re-path 12-21]"
  },
  {
   "name": "OL island SW->NE past signs + shelter panel",
@@ -83,27 +83,44 @@
   ]
  },
  {
-  "name": "OL island NE->SW",
   "y0": -4.45,
   "want": -4.45,
+  "tmax": 60,
   "pts": [
    [
     60,
+    22
+   ],
+   [
+    50,
+    23
+   ],
+   [
+    46,
+    24.9
+   ],
+   [
+    23,
+    24.9
+   ],
+   [
+    22,
     22.0
    ],
    [
-    40,
+    16.5,
     22.0
    ],
    [
-    0,
-    22.0
+    15,
+    19.2
    ],
    [
     -5,
-    22.0
+    19.2
    ]
-  ]
+  ],
+  "name": "OL island NE->SW [lead re-path 12-21]"
  },
  {
   "name": "[needs Z1 floor] gate 0 unpaid->paid",
