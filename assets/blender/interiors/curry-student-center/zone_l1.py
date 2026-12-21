@@ -19,6 +19,11 @@ SCALE = J['transform']['px_per_m']
 L1, RIM, CEIL, SLAB, HIGH = 0.15, 0.75, 3.9, 4.3, 7.0
 VLIN, VF = 57.33, 57.255                 # north corridor liner centre / face (r5.1)
 TUN, STORE = (6.6, 10.0), (11.0, 16.2)     # u ranges on the north wall: tunnel portal to Ell Hall, Campus Store
+# r5.2 widened corridor: south (market) side moved from v 53.53 (plan x 73) to a wall centred on v 50.2 (face 50.3),
+# just clear of the market column row (v 49.67 +- 0.375); clear width 3.62 -> 6.96 m between u 11.3 and 28.6. The plan's
+# angled wall facing the canopy entrance (plan px (100,530)-(80,542)) is rebuilt at the new step back to the plan's corridor
+# line v 52.33 (u 28.6 -> 30.0, just west of the NE stair room) and carries the Bank of America ATM.
+VS2, U_W, U_A, U_B = 50.2, 11.3, 28.6, 30.0
 RISE, GOING = 0.15, 0.30
 
 def P(x, y):
@@ -291,7 +296,12 @@ def build(bk_, G_, M_):
                     box('COL_bin', None, u - su / 2 - 0.55, u - su / 2, L1, L1 + 1.0, v - 0.6, v + 0.6)
 
     # ---------------- closed walls (area 1 boundary, market, corridor, Starbucks, SE corner)
-    for k in ('corr_e_info', 'corr_ne', 'market_w', 'market_n', 'market_e', 'hall_w', 'shops_back_a', 'shops_back_b', 'shops_mid', 'shops_end',
+    # r5.2: corridor south side (market west wall) + market north wall clipped; corr_e_info shortened (see VS2)
+    wall('WL_corr_s', M['wall_paint'], [(U_W, VS2), (U_A, VS2)])
+    wall('WL_corr_e_info', M['wall_paint'], [(U_B, 52.33), wuv('corr_e_info')[0]])
+    wall('WL_market_n', M['wall_paint'], [(wuv('market_n')[0][0], VS2 - 0.1), wuv('market_n')[1]])
+    wall('WL_market_wend', M['wall_paint'], [(U_W, VS2), wuv('market_w')[-1]])
+    for k in ('corr_ne', 'market_e', 'hall_w', 'shops_back_a', 'shops_back_b', 'shops_mid', 'shops_end',
               'sb_top', 'sb_s', 'hall_se', 'sw_vest_w'):
         wall('WL_' + k, M['wall_paint'], wuv(k))
     # north party liner (r5.1): straight at v 57.33 (face 57.255), inside the exterior's north wall (v 57.41-57.83);
@@ -321,6 +331,7 @@ def build(bk_, G_, M_):
     build_shops(wuv)
     build_dining(Dn)
     build_nw(wuv)
+    build_atm()
     build_market()
     build_starbucks()
     build_sw()
@@ -488,20 +499,26 @@ def build_nw(wuv):
     ui, uo = P(0, 405)[0], P(0, 232)[0]                   # exit vestibule inner glass ~31.0, outer glass ~38.8
     cv0 = P(100, 0)[1]                                     # 52.3
     vxn = P(25, 0)[1]                                      # vestibule north wall ~55.7
-    box('FL_corr', D, cu0, P(0, 853)[0], L1, L1 + 0.006, cv0, VF)
-    box('FL_corr', D, P(0, 853)[0], P(0, 542)[0], L1, L1 + 0.006, P(73, 0)[1] + 0.1, VF)
-    box('FL_corr', D, P(0, 542)[0], ui, L1, L1 + 0.006, cv0, VF)
+    box('FL_corr', D, cu0, U_W, L1, L1 + 0.006, cv0, VF)
+    box('FL_corr', D, U_W, U_B, L1, L1 + 0.006, VS2 + 0.1, VF)
+    box('FL_corr', D, U_B, ui, L1, L1 + 0.006, cv0, VF)
     box('FL_exit', M['floor_tile'], ui, uo, L1, L1 + 0.006, cv0, vxn)
-    for k, (u, v, lu, mat) in enumerate([(8.0, 54.2, 2.5, 'neu_red'), (12.5, 53.8, 1.6, 'floor_tile'), (15.0, 54.6, 3.0, 'neu_red'),
-                                         (19.5, 54.5, 2.2, 'floor_tile'), (22.5, 55.0, 2.8, 'neu_red'), (26.0, 54.3, 2.5, 'neu_red'), (28.0, 53.2, 1.6, 'floor_tile')]):
+    for k, (u, v, lu, mat) in enumerate([(8.0, 54.2, 2.5, 'neu_red'), (12.5, 52.0, 1.6, 'floor_tile'), (15.0, 54.6, 3.0, 'neu_red'),
+                                         (17.5, 51.4, 2.2, 'neu_red'), (19.5, 53.0, 2.2, 'floor_tile'), (22.5, 55.2, 2.8, 'neu_red'),
+                                         (24.0, 51.2, 2.5, 'floor_tile'), (26.0, 53.4, 2.5, 'neu_red'), (29.0, 55.0, 1.6, 'floor_tile')]):
         box('FL_stripe', M[mat], u - lu / 2, u + lu / 2, L1, L1 + 0.009, v - 0.2, v + 0.2)
-    # dropped white ceiling + red bands along both sides (photos 08/09); vestibule ceiling
-    box('CE_corr', M['ceiling'], cu0, ui, 3.3, 3.35, cv0 - 1.0, VLIN)
-    for v0, v1 in ((VF - 1.0, VF), (cv0, cv0 + 1.0)):
-        box('CE_corr_red', M['neu_red'], cu0 + 2.0, ui, 3.0, 3.3, v0, v1)
+    # dropped white ceiling + red bands along both sides (photos 08/09), following the r5.2 width; vestibule ceiling
+    box('CE_corr', M['ceiling'], cu0, U_W, 3.3, 3.35, cv0 - 1.0, VLIN)
+    box('CE_corr', M['ceiling'], U_W, U_B, 3.3, 3.35, VS2, VLIN)
+    box('CE_corr', M['ceiling'], U_B, ui, 3.3, 3.35, cv0 - 1.0, VLIN)
+    box('CE_corr_red', M['neu_red'], cu0 + 2.0, ui, 3.0, 3.3, VF - 1.0, VF)
+    for u0_, u1_, v0_ in ((cu0 + 2.0, U_W, cv0), (U_W, U_A, VS2 + 0.1), (U_B, ui, cv0)):
+        box('CE_corr_red', M['neu_red'], u0_, u1_, 3.0, 3.3, v0_, v0_ + 1.0)
     for k in range(6):
         u = cu0 + 3.0 + k * 4.2
-        box('CE_corr_strip', M['light'], u - 1.5, u + 1.5, 3.28, 3.3, 54.6, 54.72)
+        rows = (52.6, 55.2) if U_W + 1.5 < u < U_A - 1.5 else (54.6,)
+        for vr in rows:
+            box('CE_corr_strip', M['light'], u - 1.5, u + 1.5, 3.28, 3.3, vr, vr + 0.12)
     box('CE_exit', M['ceiling'], ui, uo, 3.0, 3.05, cv0, vxn)
     # ---- north wall, west -> east (left-hand side walking from the diamond)
     # (1) NU tunnel portal to Ell Hall: open red-framed portal; the tunnel heads north (+v, toward Ell Hall ~60 m away,
@@ -642,13 +659,16 @@ def build_market():
     MF = J['market_fix']
     f = lambda k: [tuple(p) for p in MF[k]['uv']]
     a, b = f('shelf_long')
+    a = frac(a, b, (a[1] - (VS2 - 1.0)) / (a[1] - b[1]))        # r5.2: clipped behind the moved corridor wall
     L = seglen(a, b); n = int(L / 1.25)
     for k in range(n):
         p = frac(a, b, (k + 0.5) / n); e = unit(a, b)
         inst('shelf', p[0], p[1], L1, math.atan2(e[1], e[0]))
     seg('COL_mk_shelf', None, a, b, 0.6, L1, 1.8)
+    MOVED = {'display_c1': ((19.5, 47.4), (20.9, 48.9)), 'display_c2': ((16.4, 46.3), (17.8, 47.2)),
+             'counter_l': ((14.2, 48.3), (16.0, 49.1))}          # r5.2: shifted out of the widened corridor
     for key in ('display_c1', 'display_c2', 'counter_l'):
-        (ua, va), (ub, vb) = f(key)
+        (ua, va), (ub, vb) = MOVED[key]
         box('MK_' + key, M['wood'] if key != 'counter_l' else M['wall_paint'], min(ua, ub), max(ua, ub), L1, L1 + 0.95, min(va, vb), max(va, vb))
         box('MK_top', M['steel'], min(ua, ub), max(ua, ub), L1 + 0.95, L1 + 0.98, min(va, vb), max(va, vb))
         box('COL_mk', None, min(ua, ub), max(ua, ub), L1, L1 + 1.0, min(va, vb), max(va, vb))
@@ -658,10 +678,11 @@ def build_market():
     seg('MK_checkout_top', M['steel'], P(222, 734), P(240, 818), 1.05, L1 + 1.0, L1 + 1.04)
     seg('COL_mk_checkout', None, P(222, 734), P(240, 818), 1.0, L1, L1 + 1.0)
     # wall shelving along the market's inner west + north walls
-    for (x, y) in ((95, 600), (95, 630), (95, 690), (95, 740), (95, 770)):
-        u, v = P(x, y); inst('shelf', u, v, L1, math.pi / 2)
-    for (x, y) in ((110, 555), (140, 555)):
-        u, v = P(x, y); inst('shelf', u, v, L1, 0.0)
+    for u in (15.37, 18.65, 21.75):                              # r5.2: against the new wall, between the columns
+        inst('shelf', u, VS2 - 0.45, L1, 0.0)
+        box('COL_mk_wshelf', None, u - 0.6, u + 0.6, L1, 1.8, VS2 - 0.75, VS2 - 0.1)
+    for v in (48.4, 47.0):
+        inst('shelf', 24.3, v, L1, math.pi / 2)
 
 # ------------------------------------------------------------------ Starbucks (light-green area; photos 10-12)
 def build_starbucks():
@@ -804,6 +825,43 @@ def build_starbucks():
         box('SB_ottoman', M['purple'], p[0] - 0.35, p[0] + 0.35, L1, L1 + 0.42, p[1] - 0.35, p[1] + 0.35)
 
 # ------------------------------------------------------------------ SW door route: stair enclosure + vestibule
+def build_atm():
+    """r5.2: angled wall at the corridor's east end facing back toward the red-canopy entrance (plan px (100,530)-(80,542),
+    rebuilt at the widened corridor's step-back) with a Bank of America ATM (user request): recessed niche, stainless frame,
+    screen, keypad shelf, card slot, navy/red header with the name and a simple flag-like mark."""
+    A, B = (U_A, VS2), (U_B, 52.33)
+    L = seglen(A, B); d = unit(A, B); n = (-d[1], d[0])          # n points into the corridor (-u, +v: toward the canopy)
+    if n[0] > 0: n = (-n[0], -n[1])
+    pt = lambda sx, dn: (A[0] + d[0] * sx + n[0] * dn, A[1] + d[1] * sx + n[1] * dn)
+    def pbox(name, mat, s0, s1, d0, d1, y0, y1):                  # box aligned with the wall: along s, across d
+        return seg(name, mat, pt(s0, (d0 + d1) / 2), pt(s1, (d0 + d1) / 2), d1 - d0, y0, y1)
+    sc = L / 2; s0, s1 = sc - 0.5, sc + 0.5
+    wall_gaps('WL_atm', M['wall_paint'], A, B, [(s0, s1, 2.45, None, False)])
+    pbox('COL_atm', None, s0, s1, -0.35, 0.05, L1, 2.45)
+    # niche: back, sides, floor plate, stainless frame
+    pbox('ATM_niche', M['steel'], s0, s1, -0.36, -0.32, L1, 2.45)
+    for sx in (s0, s1 - 0.04):
+        pbox('ATM_niche', M['steel'], sx, sx + 0.04, -0.36, 0.1, L1, 2.45)
+    pbox('ATM_niche', M['steel'], s0, s1, -0.36, 0.1, 2.41, 2.45)
+    for (a0, a1, y0, y1) in ((s0 - 0.08, s0, L1, 2.53), (s1, s1 + 0.08, L1, 2.53), (s0 - 0.08, s1 + 0.08, 2.45, 2.53)):
+        pbox('ATM_frame', M['steel'], a0, a1, 0.1, 0.14, y0, y1)
+    # ATM: lower cabinet, upper fascia, screen, keypad shelf + pad, card slot
+    pbox('ATM_body', M['dark_metal'], s0 + 0.06, s1 - 0.06, -0.32, -0.05, L1, 1.0)
+    pbox('ATM_body', M['steel'], s0 + 0.06, s1 - 0.06, -0.32, -0.15, 1.0, 2.1)
+    pbox('ATM_screen', M['accent_mint'], sc - 0.25, sc + 0.25, -0.15, -0.13, 1.38, 1.76)
+    pbox('ATM_screen_bezel', M['sign_bg'], sc - 0.3, sc + 0.3, -0.16, -0.15, 1.33, 1.81)
+    pbox('ATM_shelf', M['steel'], s0 + 0.08, s1 - 0.08, -0.32, 0.08, 1.0, 1.05)
+    pbox('ATM_keypad', M['sign_bg'], sc - 0.13, sc + 0.13, -0.12, 0.04, 1.05, 1.07)
+    pbox('ATM_slot', M['dark_metal'], sc + 0.18, sc + 0.34, -0.15, -0.12, 1.2, 1.25)
+    pbox('ATM_slot_light', M['accent_green'], sc + 0.18, sc + 0.34, -0.12, -0.115, 1.255, 1.27)
+    pbox('ATM_cash', M['sign_bg'], sc - 0.2, sc + 0.2, -0.15, -0.13, 1.12, 1.16)
+    # header: navy panel with a red stripe, the name (given by the user) and a simple flag-like mark (stacked bars)
+    pbox('ATM_header', M['navy'], s0 - 0.25, s1 + 0.25, 0.1, 0.16, 2.55, 3.0)
+    pbox('ATM_header_red', M['neu_red'], s0 - 0.25, s1 + 0.25, 0.1, 0.17, 2.55, 2.61)
+    for k, mat in enumerate(('neu_red', 'trim_white', 'neu_red')):
+        pbox('ATM_flag', M[mat], s0 - 0.18, s0 + 0.02, 0.16, 0.175, 2.7 + k * 0.07, 2.75 + k * 0.07)
+    text('ATM_name', M['sign_text'], 'Bank of America', pt(sc + 0.12, 0.18), 2.7, n, 0.12)
+
 def build_sw():
     u0, u1, v0, v1 = 0.3, P(0, 920)[0], P(1130, 0)[1], P(1025, 0)[1]
     vd0, vd1 = 8.9, v1 - 0.2

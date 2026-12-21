@@ -19,6 +19,41 @@ Pipeline:
 - `assets/blender/interiors/curry-student-center/zone_l1.py` builds L1 from `plan_l1_r5.json`.
 - `assets/blender/interiors/curry-student-center.py` runs the build (`ZONES = ['l1']`) and exports the GLB and `glb.js`.
 
+## r5.2 changes (user, 2026-12-21): wider corridor + Bank of America ATM
+
+- **Corridor width.** Widened on the south (market) side only; the north side is lane A's party wall with Blackman.
+  - **Middle section** (u 11.3–28.6, where the market faced the corridor):
+    - Old: the south wall was the plan's market west wall (px x 73, v 53.53). Clear width **3.62 m** to the north wall face (v 57.255).
+    - New: the wall is centred on v 50.2 (face 50.3). Clear width **6.96 m (×1.92)**.
+    - Limit: the market column row (plan px x 160, v 49.67 ± 0.375, kept) stops it reaching a full ×2.
+    - The info desk takes about 1.7 m of the width at u 17.9–22.6.
+  - **West end** (u 2.7–11.3): still 4.95 m. It is bounded by the enclosed stair next to the canopy diamond, which must stay. It is open to the band at u 7.3–11.3.
+  - **East end** (u 30.0–31.0, in front of the exit vestibule): still 4.95 m. It is bounded by the plan's enclosed NE stair room (px 100–183 × 307–432) and the vestibule.
+  - The canopy landing and steps, and the exit vestibule's doorway, connect unchanged.
+  - Market changes:
+    - shrunk to v 45.3–50.1;
+    - the long shelf line is clipped behind the new wall;
+    - display islands and the small counter are moved inside;
+    - wall shelves are placed between the columns.
+  - The market's west-end entrance from the band is unchanged.
+  - Floor stripes, the south red ceiling band and the light lines follow the new width: two light rows in the wide part.
+- **ATM recess.**
+  - Plan: the corridor's south-side recess at its east end is px x 73–100 × y 397–542. Its angled wall facing back toward the canopy entrance is the segment **px (100,530) → (80,542)**, uv (25.3, 52.3) → (24.8, 53.2).
+  - Widening the corridor turns the whole market side into the wider part. So the angled wall is rebuilt where the wide part steps back to the plan's corridor line v 52.33: uv (28.6, 50.2) → (30.0, 52.33), 2.55 m long, just west of the NE stair room.
+  - Its face points to (−u, +v), toward the red-canopy entrance.
+- **Bank of America ATM** (name given by the user), built into that wall:
+  - a 1.0 m wide niche, 0.36 m deep, with a stainless frame;
+  - a lower cabinet and a steel fascia;
+  - a lit screen with bezel, a keypad shelf with a keypad, a card slot with a light, and a cash slot;
+  - a navy header with a red stripe, the white text "Bank of America" and a simple stacked red/white bar mark (no logo copy).
+  - The niche has a collider.
+- **Walk test 47/47:**
+  - the corridor along its new south side, through the ATM recess, to the exit vestibule;
+  - the moved market wall blocks;
+  - the ATM niche and the angled wall block.
+- **Budget:** 59,024 visible tris, 21 materials, GLB 1.86 MB.
+- **Shots** in `.agent/curry-r5/`: `r52_c_corridor` (same pose as `r51_c_corridor`), `r52_s09` (same as `r51_s09`), `r52_c_atm` (the ATM recess from the corridor).
+
 ## r5.1 changes (user answers, 2026-12-21)
 
 - **Stairs (Q1).** Every stair is the one the PCA plan draws, and nothing else:
