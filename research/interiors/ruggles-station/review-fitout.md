@@ -57,3 +57,28 @@ Answers to the notes questions (Q1–Q10) first, then the fixes.
    Put the photo/shot pairs side by side in `research/raw/interiors/ruggles-station/compare/` (all three photos are CC licensed; name the licences in your notes).
 
 When done, put READY FOR REVIEW back on line 1 and add a short "round 2" section listing what changed.
+
+---
+# Review Z4 fit-out, round 2 (lead, 2026-12-21): 2 small fixes, then ACCEPT
+
+All 5 round-1 fixes are verified in the notes and compares:
+- minimal end panels;
+- the freestanding FVM wall;
+- `G.utext`;
+- walk test 23/23 on shell + fitout;
+- s1 brackets correctly.
+
+9.1k tris and 14 materials. **No further review round is needed**: apply the two items below, re-shoot s2 and s3, update the notes, and mark the zone **DONE (r3)**. The lead accepts on that basis.
+
+1. **Re-calibrate the arches photo (your s2 observation is right).** The photo is a much wider lens than I assumed: f ≈ 400 px on the 800 px thumbnail, not 600. The photo also shows only ~3 rib bays to the end window, against ~6 from my pose. Redoing the bearings with f 400 and the same column-row anchor (right vault column row = axis + 7.35):
+   - E851 sits ≈ 26 m ahead, so the camera is ≈ **(45.9, 31.0)** on the axis, yaw 19 → **"-2.8,4.60,347.2,19,0"**.
+   - Booth ≈ 16 m ahead, axis + 5.5 → **centre (57.0, 21.7) = world (−2.2, 332.7)**, long side along the axis.
+   - Monolith ≈ 3–4 m ahead, axis + 3.0 → **(49.9, 29.5) = world (−1.2, 343.2)**, broad face toward Forsyth.
+
+   These agree with your own first bearings ((55, 24), (51, 28.6)). Move both and keep the ≥ 1.5 m clearances.
+   - ATM 2 (55.8, 18.8) is 3.1 m centre-to-centre from the booth. If the booth's footprint comes within 1.5 m of the pylon, shift the booth along the axis toward the camera (SE) until it clears, and note the shift.
+2. **s3 pose** (Ruggles station interior March 2025 2.jpg, CC BY 4.0): you are right. Dunkin's sign is far down the hall, the stainless FVM wall with the "NO ROLLER BLADING" column is on the left, and the vault edge with its yellow strip lights is on the right. So the camera stands in the NE part of the main deck looking **SW** along the column rows.
+   - Start from **(62, 40) = "14.7,4.60,341.3,138,0"** and refine until Dunkin' sits far centre-right and the column row runs down the left.
+   - Note the final pose.
+
+User Q1 (gate-line orientation and paid-area extent) stays open in structure.md §7. Nothing more to do on it for now.
