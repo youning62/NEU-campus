@@ -336,7 +336,8 @@ def main():
     bx, _, bz = A.P(8.4, -2.75)
     bench(bx, bz, (A.c[0], A.c[1]))   # west edge of the walk in front of W1, facing the path (east)
     # round black picnic tables with 4 attached seats in Hayden's court (photo 10 left behind)
-    for (s, t) in ((19.5, -14.0), (24.0, -15.5), (28.5, -14.0)):
+    # BPDA check 2026-12-21: t +3.5 (was -14.0/-15.5/-14.0): the west half of the court is the BPDA infill block (hayden-hall)
+    for (s, t) in ((19.5, -10.5), (24.0, -12.0), (28.5, -10.5)):
         x, _, z = A.P(s, t)
         beam(st, (x, 0, z), (x, 0.72, z), 0.08, BLACK)
         for k in range(10):

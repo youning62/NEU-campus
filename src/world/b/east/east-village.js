@@ -134,7 +134,10 @@ export async function build(ctx) {
   };
   // St Botolph frame (facade 4) for placing the entrance features
   const F4 = edgeFrame([184.5, -58.4], [226.1, -81.7]);
-  const BAYF = 4.2, BAYY = 5.6; // photos: entry glass bay sits ~flush with the tan face above the canopy (OSM has it 4 m back)
+  // BPDA check 2026-12-21: BPDA BOS-WL0TT (roof 61.6-61.8 m) has the entry bay 3.1 m behind the tan St Botolph face for its
+  // full height (OSM: 4.1 m); it was brought flush (+4.2 m) here. Now +1.0 m from OSM = BPDA (front at d = -3.1).
+  // Blender: .agent/bpda-core/scripts/ev_bay_setback.py moved the bay front / soffit / roof cap / west side wall.
+  const BAYF = 1.0, BAYY = 5.6;
 
   // ------------------------------------------------------------------ helpers
   const floorY = (k) => G + k * FH;      // k = 0 -> floor 2
@@ -292,9 +295,9 @@ export async function build(ctx) {
     const [cx, , cz] = P3(E, -3.2, 0, 3.6);
     const nc = B.acc('paint').u.length; B.cyl('paint', cx, cz, 0.15, cy, 0.34, 0.34, 14, false); K.repaint(B, P('#c4c8cb'), nc);
     ctx.colliders.addCircle(cx, cz, 0.38, 0, cy);
-    // glass bay brought forward: front face above the canopy, soffit, roof, east return
+    // glass bay (BPDA setback): front face above the canopy, soffit, roof, east return
     {
-      const u0 = -18.56, u1 = -0.05, d = 0.1;
+      const u0 = -18.56, u1 = -0.05, d = -3.1;   // BPDA: bay face 3.1 m behind the tan face
       const xz = (p) => [p[0], p[2]], FE = edgeFrame(xz(P3(E, u0, 0, d)), xz(P3(E, u1, 0, d)));
       curtainFace(FE, BAYY, TOP, 'evBayGlass', 1.5);
       K.pq(B, P(C.soffit), P3(E, u0, BAYY, -4.1), P3(E, u1, BAYY, -4.1), P3(E, u1, BAYY, d), P3(E, u0, BAYY, d), [0, -1, 0]);

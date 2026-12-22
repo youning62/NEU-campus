@@ -93,8 +93,8 @@ export async function build(ctx) {
   // wall lanterns on the 4 piers flanking the entrance bays
   for (let k = 3; k <= 6; k++) lantern(K, FN, cK(k) + PITCH / 2, 5.0, dark, lamp);
 
-  // ---- entrance terrace, steps, cheek blocks, rails
-  entranceSteps(ctx, K, FN, MID, stone, dark);
+  // ---- entrance landing, steps, cheek blocks, rails: Blender (fronts_ell_stair_*); walkable + colliders here
+  entranceSteps(ctx, K, FN, MID);
 
   // ---- end facades: plain 5.2 m brick at the north (front) corner, then 4 strips 2.4 m at 3.8 m pitch.
   // East confirmed by Mapillary 1217269238691616 (2019, from the Forsyth St lane); west by Commons aerial 01.
@@ -169,57 +169,37 @@ function lantern(K, F, s, y, frameMat, glassMat) {
   K.box(frameMat, F, s - 0.04, s + 0.04, y - 0.38, y - 0.26, 0.32, 0.4);         // finial
 }
 
-/** granite terrace + 9 steps + two-tier cheek blocks + 3 handrails, walkable */
-function entranceSteps(ctx, K, F, mid, stone, rail) {
-  const half = 5.5, LAND = 2.6, RISE = 0.16, RUN = 0.35, N = 9;
-  const s0 = mid - half, s1 = mid + half;
-  frameBox(K.bk(stone), F, s0, s1, 0, TER, 0, LAND, { bottom: false });
-  for (let j = 1; j <= N; j++) frameBox(K.bk(stone), F, s0, s1, 0, TER - j * RISE, LAND + (j - 1) * RUN, LAND + j * RUN, { bottom: false });
+/**
+ * Main entrance stair (fronts pass 2026-12-21; geometry = fronts_ell_stair_* in assets/blender/core/ell-hall.blend, built by
+ * .agent/fronts/ell_stair.py). Owner photo 4 + Commons aerial from the NW: 10 granite risers (0.16 / 0.42 run) from the
+ * plaza to a 1.9 m landing at the doors, 11.2 m between two-tier cheek blocks 1.4 m wide (rear block TER+0.8 m, low front
+ * block 1.25 m with a rounded outer nose); the 3 lowest treads sweep round the front blocks. Here: walkable + colliders only.
+ */
+function entranceSteps(ctx, K, F, mid) {
+  const HALF = 5.6, CW = 1.4, LAND = 1.9, RISE = 0.16, RUN = 0.42, N = 10, REAR = 2.3, WRAP0 = 7;
+  const FRONT_END = LAND + WRAP0 * RUN, BLK_H = 1.33, REAR_H = TER + 0.9;
   const dEnd = LAND + N * RUN;
   const quad = (a, b, d0, d1) => [F.P(a, 0, d0), F.P(b, 0, d0), F.P(b, 0, d1), F.P(a, 0, d1)].map((p) => [p[0], p[2]]);
-  // photo-fix r2 (owner photo 4): the Blender model (fix_ell_stair_*) has the 3 lowest treads wrapping round the
-  // cheek blocks (out to half + 1.1 + k*RUN, back to d 3.4) and a lower front cheek block with a rounded nose.
-  const CW = 1.1, WRAP0 = 3.4, NOSE = 4.7;
-  const wrapW = (j) => half + CW + (j - 6) * RUN;
-  ctx.walkable.addFn(quad(s0 - CW - 3 * RUN, s1 + CW + 3 * RUN, 0, dEnd + 0.05), (x, z) => {
+  const wrapW = (j) => HALF + CW + (j - WRAP0) * RUN;
+  // rounded-rect test for the wrapped treads (outer front corners radius r)
+  const inRR = (sa, d, w, d1, r) => {
+    if (sa > w || d > d1 || d < REAR) return false;
+    if (sa <= w - r || d <= d1 - r) return true;
+    return Math.hypot(sa - (w - r), d - (d1 - r)) <= r;
+  };
+  ctx.walkable.addFn(quad(mid - wrapW(N) - 0.1, mid + wrapW(N) + 0.1, 0, dEnd + 0.05), (x, z) => {
     const d = (x - F.a[0]) * F.n[0] + (z - F.a[1]) * F.n[1];
     const sa = Math.abs((x - F.a[0]) * F.t[0] + (z - F.a[1]) * F.t[1] - mid);
-    if (d <= LAND && sa <= half + CW) return TER;
-    if (sa <= half) return Math.max(G, TER - Math.ceil((d - LAND) / RUN) * RISE);
-    for (let j = 7; j <= N; j++) if (sa <= wrapW(j) && d >= WRAP0 && d <= LAND + j * RUN) return TER - j * RISE;
-    return G;
+    if (d <= LAND && sa <= HALF + CW) return TER;
+    if (sa <= HALF) return Math.max(G, TER - Math.ceil((d - LAND) / RUN - 1e-6) * RISE);
+    for (let j = WRAP0 + 1; j <= N; j++) if (inRR(sa, d, wrapW(j), LAND + j * RUN, 0.75 + (j - WRAP0) * RUN)) return TER - j * RISE;
+    return 0;
   });
-  // cheek blocks: tall rear block along the landing (0..3.4) + lower front block with a rounded nose
-  for (const [a, b] of [[s0 - CW, s0], [s1, s1 + CW]]) {
-    frameBox(K.bk(stone), F, a, b, 0, TER + 0.85, 0, WRAP0, { bottom: false });
-    frameBox(K.bk(stone), F, a + 0.05, b - 0.05, TER + 0.85, TER + 0.95, -0.02, WRAP0 + 0.05, { bottom: false });
-    frameBox(K.bk(stone), F, a, b, 0, 1.45, WRAP0, NOSE + CW / 2, { bottom: false });
-    ctx.colliders.addPolygon(quad(a, b, 0, WRAP0), 0, TER + 0.95);
-    ctx.colliders.addPolygon(quad(a, b, WRAP0, NOSE + CW / 2), 0, 1.45);
+  // cheek blocks: tall rear block on the landing, low front block with a rounded nose
+  for (const [a, b] of [[mid - HALF - CW, mid - HALF], [mid + HALF, mid + HALF + CW]]) {
+    ctx.colliders.addPolygon(quad(a, b, 0, REAR), 0, REAR_H);
+    ctx.colliders.addPolygon(quad(a, b, REAR, FRONT_END - 0.3), 0, BLK_H);
   }
-  // handrails: pipe rails down the stair (posts at both ends)
-  const bk = K.bk(rail);
-  for (const off of [-3.7, 0, 3.7]) {
-    const s = mid + off, dA = LAND - 0.3, dB = dEnd - 0.1;
-    const yA = TER + 0.9, yB = G + 0.9 + RISE;
-    bk.add(bar(F, s, dA, yA, dB, yB, 0.05));
-    bk.add(bar(F, s, dA - 0.9, yA, dA, yA, 0.05));
-    for (const [d, y0, y1] of [[dA - 0.9, TER, yA], [dA + 0.15, TER, yA], [dB, G + RISE * 0.0, yB]]) {
-      const p = F.P(s, 0, d);
-      const g = new THREE.CylinderGeometry(0.025, 0.025, y1 - y0, 6); g.translate(p[0], (y0 + y1) / 2, p[2]); bk.add(g);
-    }
-  }
-}
-
-/** thin square bar in edge frame F from (d0,y0) to (d1,y1) at s */
-function bar(F, s, d0, y0, d1, y1, r) {
-  const dd = d1 - d0, dy = y1 - y0, L = Math.hypot(dd, dy);
-  const g = new THREE.BoxGeometry(r, r, L);
-  g.rotateX(-Math.atan2(dy, dd));
-  g.rotateY(F.angle);
-  const p = F.P(s, (y0 + y1) / 2, (d0 + d1) / 2);
-  g.translate(p[0], p[1], p[2]);
-  return g;
 }
 
 /** US flag hanging from the pole, parallel to the front (canvas texture, both sides) */

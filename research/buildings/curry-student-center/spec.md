@@ -94,3 +94,17 @@ north side = party wall with Blackman Auditorium (v 57.4..58.1).
 - **North**: party wall with Blackman (Blackman hides its side), plain brick.
 - Colours (sunlit): brick #cccbc6 (mortar #d8d7d2), granite/concrete #c3bfb7 speckled, aluminium #b5b9bc, dark metal
   #2d3033, canopy red #cf3b2c, terrace deck #8a6c4f, roof #d3d2cd, PV #2c3646.
+
+### Facade pass 2026-12-21 (curry-facade): Blender model
+Geometry now in `build_blend.py` (-> assets/blender/core/curry-student-center.blend -> .glb); the JS keeps colliders, the
+court-entrance walkable, label, `PIT` and a `DOORS` table. South (rail / rear quad) facade from owner photo curryrear1
+(dusk, from the footbridge) + 360 cur5 (SE corner):
+| element | (u, v) / y |
+|---|---|
+| arcade | v 0..3.0, floor 0.15, soffit 4.0; 10 square columns 0.7 m at u = 0.35 + 5.52k; storefront glazing per bay; S door u 25.4 |
+| balcony | parapet band 4.0-5.4 flush with the columns; 2nd-floor wall recessed to v 1.5, ribbon windows 4.95-7.35 |
+| upper block | v 0, 7.8-17.3, pairs of 1.0 m strips (bay centre +-1.05), lights 8.5-10.4 / 11.7-13.6 / 14.9-16.3, dark spandrels |
+| SE wrap | arcade + balcony continue on the east face v 0..5.6 (2nd column at v 4.9-5.6) |
+| stepped top | central high box 21.0 (BPDA) set back 5.8 m; clerestory band 18.4-19.9 on its south face (assumed) |
+| railing | arcade edge u < 33.5 (sunken walk below is up to 1.6 m lower), gap at the S door stoop |
+East face: same strips on a 2.6 m pitch (s 2.2..33.4), 2nd-floor punched windows, 4 ground windows, service door.

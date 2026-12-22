@@ -377,6 +377,12 @@ export async function build(ctx) {
   B.roofUnits([[-88.4, 245.0, 1.6, 1.2, 1.0, 0], [-78.0, 246.0, 1.2, 1.2, 0.9, 0]], TOP, 'mech');
   B.cyl(0.65, 0.65, 4.2, -108.6, WING, 245.9, 16, 'shPrecast');
 
+  // ================================================================ 6. yard infill (BPDA check 2026-12-21): BPDA BOS-LLS4J-CR9R8-IYHO5 has a
+  // one-storey part (roof 4.9-5.0 m) filling the inner corner of the L with a diagonal NW face (-101.5,241.1)->(-87.7,229.6).
+  // GLB: object fix_shillman_yard_infill (brick, precast base + coping, two service doors). Here: ?noglb massing + collider.
+  const YARD = [[-101.55, 241.1], [-87.7, 229.6], [-83.3, 229.6], [-83.6, 240.9], [-89.2, 240.7], [-89.5, 246.3], [-101.75, 245.6]];
+  B.prism(YARD, 0, 5.0, 'shBrick', 'roofMembrane');
+
   // ================================================================ flush, colliders, label
   A.flushTo(B);
   const r = B.flush();
@@ -386,6 +392,7 @@ export async function build(ctx) {
   const gpoly = [...inner, E(239.0), NE, NW, [-84.1, 240.9], [-89.5, 240.6], [-89.8, 246.0], WN, WS, S(-98)];
   ctx.colliders.addPolygon(gpoly, 0, COL_H);
   ctx.colliders.addPolygon(ring, COL_H, TOP);
+  ctx.colliders.addPolygon(YARD, 0, 5.0);
   K.label({ name: 'Shillman Hall', zh: '希尔曼楼', poly: ring, teleport: { x: -46, z: 291, yaw: 41 } });
   console.log('[b/westvillage/shillman-hall]', 'draw calls', r.drawCalls, 'tris', Math.round(r.tris));
 }

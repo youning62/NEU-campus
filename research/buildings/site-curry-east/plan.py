@@ -204,7 +204,12 @@ PAL = {'granite': '#a7a39b', 'granite_d': '#8d8a84', 'conc': '#b9b4ab', 'conc_d'
        'boulder': '#9a958c', 'boulder2': '#86817a', 'egg': '#2c2b2a', 'chair': '#c23b2e', 'booth': '#2f62b5',
        'booth_w': '#e8e8e4', 'tent': '#f1f1ee', 'tentframe': '#c9cacc', 'black': '#1d1f21', 'lamp': '#e8dcc0',
        'galv': '#9ea3a6', 'sedum': '#7d8f45', 'sedum2': '#9a8a4c', 'hosta': '#7fa654', 'grass': '#a7a466', 'hedge': '#4c7a35',
-       'hedge2': '#5b8a3d', 'rhodo': '#35603a', 'maple': '#8e2b24', 'signblue': '#1f4fa0', 'door': '#4d5a60'}
+       'hedge2': '#5b8a3d', 'rhodo': '#35603a', 'maple': '#8e2b24', 'signblue': '#1f4fa0', 'door': '#4d5a60',
+       # curryrear r2: koi pond (Goshen stone, koi colours, pond bed, lilies, horsetail, fire pit)
+       'goshen': '#8e8a7b', 'goshen2': '#7b7869', 'goshen3': '#a09a86', 'pondbed': '#1b211b', 'pondwall': '#2a2e29',
+       'koi_o': '#ff7417', 'koi_w': '#f1ede4', 'koi_r': '#e23a1e', 'koi_g': '#f6bb2c', 'koi_k': '#1e1e1f',
+       'lily': '#3f6b2c', 'lily2': '#55803a', 'lilyfl': '#f2d3dc', 'horsetail': '#5f7f3a', 'moss': '#4d6a2c', 'firepit': '#3f3d3a',
+       'foam': '#dfe7e6', 'adirondack': '#c4352b'}
 PAL_KEYS = list(PAL.keys())
 def pal_uv(name):
     i = PAL_KEYS.index(name); return ((i % 16 + 0.5) / 16.0, 1 - (i // 16 + 0.5) / 16.0)

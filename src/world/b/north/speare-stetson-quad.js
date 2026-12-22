@@ -38,7 +38,13 @@ export const hidesRoads = [
 const O = [-71.7, -96.6], NE = [-19.0, -125.2];
 const _L = Math.hypot(NE[0] - O[0], NE[1] - O[1]);
 const T = [(NE[0] - O[0]) / _L, (NE[1] - O[1]) / _L], N = [T[1], -T[0]];        // N = north (away from Speare)
-const U = (u, v) => [O[0] + T[0] * u + N[0] * v, O[1] + T[1] * u + N[1] * v];
+// Speare Hall was moved from its OSM outline onto the BPDA 3D Smart Model (speare-hall.js SHIFT): its north face now
+// lies SPEARE_DV metres north of the frame's v = 0. The south band (beds, retaining walls, brick apron; v 0.25..11) is
+// squeezed so it starts at the moved face; the sidewalks (v >= 11), Speare Place and everything north are unchanged.
+const SPEARE_SHIFT = [-3.0, -0.1];
+const SPEARE_DV = N[0] * SPEARE_SHIFT[0] + N[1] * SPEARE_SHIFT[1];
+const warpV = (v) => (v < 0.25 || v >= 11 ? v : v + SPEARE_DV * (11 - v) / (11 - 0.25));
+const U = (u, v0) => { const v = warpV(v0); return [O[0] + T[0] * u + N[0] * v, O[1] + T[1] * u + N[1] * v]; };
 const UL = (pts) => pts.map(([u, v]) => U(u, v));
 const STEM0 = [-66.03, -141.97], STEM_DIR = [-0.7699, -0.6382];   // stetson-east court drive start + its direction
 const COURT = [[17.83, 31.17], [40.13, 46.49]];                   // Stetson East court line (W_SE -> E_SW) in u,v

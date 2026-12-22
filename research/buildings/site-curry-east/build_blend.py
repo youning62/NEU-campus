@@ -674,9 +674,11 @@ lamp(*T(-6.8, -3.2), HS(*T(-6.8, -3.2)))   # QA: was floating 0.17 m above the d
 # ================================================================== 9. Sculpture Park: egg sculpture, chain-and-post fence, red chairs
 # QA pass (photo cur5 refit, camera (185.5, 92.2) at the lawn nose): the dark egg stands WSW of the nose on the big lawn
 # north of the diagonal brick path, ~16 m away (bearing -58 deg from the lane axis), not in the middle of the lawn strip
-EGG = (170.5, 98.0)
-cyl(pl('granite'), EGG[0], EGG[1], 1.0, 0.0, 0.25, n=16)
-sphere(pl('egg'), (EGG[0], 0.25 + 1.05, EGG[1]), 0.62, nu=18, nv=12, sy=1.7)
+# curryrear pass (owner photo curryrear1 from the footbridge + aerial): it is a black granite SPHERE (~2 m) on a low dark
+# round pedestal, on the big lawn in front of Curry's south face near the SE corner -> built in section 12 (RR['sphere'])
+import json as _json
+RR = _json.load(open(os.path.join(HERE, 'rear.json')))
+EGG = tuple(RR['sphere']['c'])
 for k in range(13):
     z0 = 63.5 + k * 2.0; z1 = z0 + 2.0
     a = (P.sp_x(z0) - 0.7, z0); b = (P.sp_x(z1) - 0.7, z1)
@@ -687,7 +689,9 @@ b = (P.sp_x(89.5) - 0.7, 89.5); beam(pl('black'), (b[0], 0.0, b[1]), (b[0], 0.62
 def chair(x, z, yaw):
     box(pl('chair'), (x, 0.0, z), (0.7, 0.42, 0.75), yaw)
     box(pl('chair'), (x + math.sin(yaw) * 0.42, 0.35, z + math.cos(yaw) * 0.42), (0.7, 0.75, 0.1), yaw)
-CHAIRS = [(167.4, 61.6, 0.6), (168.6, 61.0, 0.2), (173.4, 84.6, 2.6), (174.6, 83.9, 2.2)]
+# curryrear r2: the two chairs that stood in the strip south end (173.4, 84.6) / (174.6, 83.9) were in what is really the
+# koi pond -> removed; the pond's Adirondack chairs (+ fire pit) on its east bank are built in section 13
+CHAIRS = [(167.4, 61.6, 0.6), (168.6, 61.0, 0.2)]
 for (x_, z_, a_) in CHAIRS: chair(x_, z_, a_)
 
 
@@ -758,6 +762,200 @@ for (su, sv) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
     box(pl('booth_w'), (c[0], 1.15, c[1]), (1.55, 0.1, 0.04), yaw); box(pl('booth_w'), (c[0], 2.2, c[1]), (1.55, 0.1, 0.04), yaw)
 box(pl('booth_w'), (GB0[0], 2.6, GB0[1]), (2.4, 0.22, 2.4), gy)
 
+
+# ================================================================== 12. Curry rear quad from the footbridge (owner photo curryrear1)
+# Layout from rear.py (photo back-projection snapped to OSM + aerial): brick plaza + curving brick walks with granite curbs,
+# the raised big lawn (sphere sculpture, two small white signs), the round lawn island with a tree, the long fenced planted
+# bed with a black iron fence, the asphalt drive end + the asphalt apron / brick crosswalk on the rail-side service road,
+# and many short black bollard path lights. All at grade (this corner of the ring is at y 0, see grade.json / site-ell-ring).
+YP, YL, YB = RR['yPave'], RR['yLawn'], RR['yBed']
+def tri_list(mat, ts, y, sc=2.4):
+    m = mb(mat)
+    for t in ts:
+        pts = [(p[0], y, p[1]) for p in t]
+        if (pts[1][0] - pts[0][0]) * (pts[2][2] - pts[0][2]) - (pts[1][2] - pts[0][2]) * (pts[2][0] - pts[0][0]) < 0: pts = [pts[0], pts[2], pts[1]]
+        m.add(pts, [(p[0] / sc, -p[2] / sc) for p in pts], (0, 1, 0))
+tri_list('ce_brick', RR['brick'], YP)
+tri_list('ce_asph', RR['asph'], YP - 0.004, sc=4.0)
+tri_list('ce_lawn', RR['lawn'], YL, sc=4.0)
+tri_list('ce_lawn', RR['bed'], YB, sc=4.0)
+tri_list('ce_lawn', RR['isl'], YB, sc=4.0)
+# skirts: close the 2-7 cm step where the new paving meets the older ground layers
+for group in RR['zoneOutline']:
+    for poly in group:
+        n_ = len(poly)
+        for i in range(n_):
+            a, b = poly[i], poly[(i + 1) % n_]; o = outn(poly, i)
+            wall(pl('granite_d'), a, b, -0.02, YP, o)
+# granite curbs: lawn front / east edge (open polyline), island + bed rings (closed)
+def curb_line(pts, ytop, ybot=0.0, w=0.16, inner=1):
+    for a, b in zip(pts[:-1], pts[1:]):
+        dx, dz = b[0] - a[0], b[1] - a[1]; l = math.hypot(dx, dz) or 1
+        nx, nz = -dz / l * w * inner, dx / l * w * inner
+        prism(pl('granite'), [a, b, (b[0] + nx, b[1] + nz), (a[0] + nx, a[1] + nz)], ybot, ytop, top=True)
+LC = [tuple(p) for p in RR['lawnCurb']]
+# the lawn lies to the left or right of the curb polyline: put the curb strip on the lawn side
+_lp = RR['lawnPoly']
+def _pin(p, poly):
+    c = False
+    for i in range(len(poly)):
+        a, b = poly[i], poly[i - 1]
+        if (a[1] > p[1]) != (b[1] > p[1]) and p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]: c = not c
+    return c
+_m = P.lerp(LC[len(LC) // 2], LC[len(LC) // 2 + 1], 0.5); _d = P.unit(LC[len(LC) // 2], LC[len(LC) // 2 + 1])
+_side = 1 if _pin((_m[0] - _d[1] * 0.4, _m[1] + _d[0] * 0.4), _lp) else -1
+curb_line(LC, YL + 0.05, 0.0, inner=_side)
+for key in ('islPoly', 'bedPoly'):
+    poly = [tuple(p) for p in RR[key]]
+    curb_ring(poly, YB, h=0.04, w=0.16)
+    for i in range(len(poly)):
+        a, b = poly[i], poly[(i + 1) % len(poly)]; o = outn(poly, i)
+        wall(pl('granite'), a, b, 0.0, YB + 0.04, o)
+# lawn sides where there is no curb strip (ell-ring strip edge, north seam): granite edge face, as the photo's curbs
+lp = [tuple(p) for p in _lp]
+for i in range(len(lp)):
+    a, b = lp[i], lp[(i + 1) % len(lp)]
+    wall(pl('granite'), a, b, 0.0, YL, outn(lp, i))
+# flush granite strips framing the crosswalk
+for a, b in RR['flushCurbs']:
+    dx, dz = b[0] - a[0], b[1] - a[1]; l = math.hypot(dx, dz); nx, nz = -dz / l * 0.09, dx / l * 0.09
+    flat(pl('granite'), [(a[0] - nx, a[1] - nz), (b[0] - nx, b[1] - nz), (b[0] + nx, b[1] + nz), (a[0] + nx, a[1] + nz)], YP + 0.006)
+# the sphere: black granite ball ~2 m on a low dark pedestal (photo)
+S_ = RR['sphere']; sc_ = S_['c']
+cyl(pl('black'), sc_[0], sc_[1], S_['ped_r'], YL - 0.02, YL + S_['ped_h'], n=28)
+cyl(pl('egg'), sc_[0], sc_[1], S_['ped_r'] * 0.8, YL + S_['ped_h'], YL + S_['ped_h'] + 0.04, n=24)
+sphere(pl('egg'), (sc_[0], YL + S_['ped_h'] + S_['r'] * 0.97, sc_[1]), S_['r'], nu=28, nv=16)
+# short black bollard path lights: post + lit lens band + cap
+def path_light(x, z, y, h=0.8, r=0.1):
+    cyl(pl('black'), x, z, r, y, y + h - 0.2, n=10)
+    cyl(pl('lamp'), x, z, r * 0.92, y + h - 0.2, y + h - 0.06, n=10)
+    cyl(pl('black'), x, z, r * 1.05, y + h - 0.06, y + h, n=10)
+for (x, z, y) in RR['bollards']: path_light(x, z, y)
+# black iron picket fence around the bed (1.0 m, posts every ~2 m)
+FP = [tuple(p) for p in RR['fence']]
+segs = []; acc = 0.0; last = FP[0]
+for p in FP[1:]:
+    acc += math.dist(last, p); last = p
+    if acc >= 1.9: segs.append(p); acc = 0.0
+pts_ = [FP[0]] + segs + ([FP[-1]] if segs and segs[-1] != FP[-1] else [])
+for a, b in zip(pts_[:-1], pts_[1:]): picket(a, b, YB, YB, h=1.0, gap=0.14)
+# two small white signs on the lawn (text not readable in the photo: blank panels on dark posts)
+sn = RR['signN']; st_ = (-sn[1], sn[0]); syaw = math.atan2(-st_[1], st_[0])
+for (x, z) in RR['signs']:
+    for k in (-0.32, 0.32): beam(pl('black'), (x + st_[0] * k, YL, z + st_[1] * k), (x + st_[0] * k, YL + 0.85, z + st_[1] * k), 0.035)
+    box(pl('white'), (x + sn[0] * 0.03, YL + 0.3, z + sn[1] * 0.03), (0.9, 0.55, 0.03), syaw)
+
+
+# ================================================================== 13. the koi pond (curryrear r2, owner: the strip is a pond with fish)
+# rear.json['pond'] (rear.py): sunken basin (dark walls + bed), translucent water surface (material ce_water -- NOT
+# 'glass*', so the GLB loader gives it no emissive wash), Goshen-stone coping slab ring, a small boulder waterfall at the
+# north end, waterlilies / lotus, 13 low-poly koi just under the surface, bank plantings (moss, horsetail, perennials),
+# Adirondack chairs + a fire pit + two stone sitting slabs on the east bank. Everything is named pit_* (never stencil-cut).
+PD = RR['pond']; WAT = [tuple(p) for p in PD['water']]; YW, YPB, YC = PD['yWater'], PD['yBed'], PD['yCope']
+# basin: walls from the coping underside down to the bed, bed, water surface
+for i in range(len(WAT)):
+    a, b = WAT[i], WAT[(i + 1) % len(WAT)]; o = outn(WAT, i)
+    wall(pl('pondwall'), a, b, YPB, YC - 0.12, (-o[0], -o[1]))
+flat(pl('pondbed'), WAT, YPB)
+surf('ce_water', WAT, lambda x, z: YW, sc=3.0, maxe=2.5)
+# a few dark rocks on the bed
+RPD = random.Random(515)
+for k in range(14):
+    q = (RPD.uniform(159, 174), RPD.uniform(61, 85))
+    if _pin(q, WAT): lump(pl('boulder2'), q[0], YPB, q[1], RPD.uniform(0.18, 0.4), RPD.uniform(0.12, 0.25))
+# coping: Goshen-stone flagstones (dry-laid, ~15 cm thick, overhanging the water by 10 cm)
+for sl in PD['slabs']:
+    prism(pl(sl['c']), [tuple(p) for p in sl['p']], YW + 0.04, sl['y'])
+# waterfall: stacked boulders on the bank + two falling sheets (water material) + foam where they land
+wf = PD['falls']; fd = PD['fallDir']; ux, uz = PD['n']
+for (dd, du, r, h, yb) in ((0.9, 0.0, 0.75, 0.55, 0.0), (1.5, -0.6, 0.6, 0.45, 0.0), (1.4, 0.7, 0.55, 0.5, 0.0), (1.2, 0.1, 0.5, 0.45, 0.45),
+                           (0.3, -0.9, 0.45, 0.35, -0.05), (0.35, 0.95, 0.45, 0.3, -0.05), (1.8, 0.0, 0.5, 0.6, 0.0)):
+    x_, z_ = wf[0] - fd[0] * dd + ux * du, wf[1] - fd[1] * dd + uz * du
+    lump(pl('goshen2' if dd > 1 else 'goshen'), x_, yb, z_, r, h)
+for (dd, w_, ytop) in ((0.55, 0.55, 0.42), (0.05, 0.75, 0.12)):
+    x_, z_ = wf[0] - fd[0] * dd, wf[1] - fd[1] * dd
+    a, b = (x_ - ux * w_ / 2, z_ - uz * w_ / 2), (x_ + ux * w_ / 2, z_ + uz * w_ / 2)
+    wall('ce_water', a, b, YW, ytop, fd)
+    wall(pl('foam'), (a[0] + fd[0] * 0.02, a[1] + fd[1] * 0.02), (b[0] + fd[0] * 0.02, b[1] + fd[1] * 0.02), YW + 0.005, YW + 0.06, fd)
+for k in range(6):
+    x_, z_ = wf[0] + fd[0] * (0.15 + 0.12 * k) + ux * RPD.uniform(-0.35, 0.35), wf[1] + fd[1] * (0.15 + 0.12 * k) + uz * RPD.uniform(-0.35, 0.35)
+    cyl(pl('foam'), x_, z_, RPD.uniform(0.12, 0.22), YW, YW + 0.012, n=8)
+# waterlilies (notched round pads, a few pink-white flowers) and two lotus leaves standing above the water
+for (x_, z_, r_, a_, fl) in PD['lilies']:
+    cyl(pl('lily' if r_ < 0.26 else 'lily2'), x_, z_, r_, YW + 0.004, YW + 0.012, n=10, a0=a_, a1=a_ + 5.8, caps=True)
+    if fl:
+        for k in range(5):
+            t = a_ + k * 1.2566
+            beam(pl('lilyfl'), (x_, YW + 0.03, z_), (x_ + 0.09 * math.cos(t), YW + 0.1, z_ + 0.09 * math.sin(t)), 0.05)
+for (x_, z_, r_, a_, fl) in PD['lilies'][:: 7]:
+    beam(pl('horsetail'), (x_ + 0.3, YW, z_), (x_ + 0.3, YW + 0.55, z_), 0.02)
+    cyl(pl('lily2'), x_ + 0.3, z_, 0.3, YW + 0.53, YW + 0.6, n=10, r1=0.36)
+# koi: low-poly spindle body (6 rings x 6 sides, colour per ring section) + forked tail + two pectoral fins
+def koi(x, z, yaw, L, y, cols, bend):
+    fx, fz = math.sin(yaw), math.cos(yaw); sx, sz = fz, -fx
+    rings = [(-0.5, 0.0), (-0.38, 0.06), (-0.12, 0.11), (0.12, 0.12), (0.34, 0.09), (0.5, 0.0)]   # (s along L, radius / L)
+    def P(sv, ang, rr):
+        b = bend * (sv + 0.5) ** 2 * L * 0.25          # body curve (swimming pose)
+        return (x + fx * sv * L + sx * (math.cos(ang) * rr * L * 0.85 + b), y + math.sin(ang) * rr * L * 0.75, z + fz * sv * L + sz * (math.cos(ang) * rr * L * 0.85 + b))
+    n_ = 6
+    for i in range(len(rings) - 1):
+        col_ = cols[min(len(cols) - 1, i * len(cols) // (len(rings) - 1))]
+        (s0, r0), (s1, r1) = rings[i], rings[i + 1]
+        for j in range(n_):
+            a0_, a1_ = 2 * math.pi * j / n_, 2 * math.pi * (j + 1) / n_
+            ctr = P((s0 + s1) / 2, (a0_ + a1_) / 2, 0.2)
+            mid = P((s0 + s1) / 2, (a0_ + a1_) / 2, 0.0)
+            pts = [P(s0, a0_, r0), P(s0, a1_, r0), P(s1, a1_, r1), P(s1, a0_, r1)]
+            if r0 == 0: pts = [pts[0], pts[2], pts[3]]
+            elif r1 == 0: pts = pts[:3]
+            mb(col_).add(pts, [(0, 0)] * len(pts), sub(ctr, mid))
+    tail = cols[0]; tb = P(-0.5, 0, 0.0)
+    for side in (1, -1):
+        t1 = (tb[0] - fx * L * 0.22 + sx * side * L * 0.13, y + side * 0.002, tb[2] - fz * L * 0.22 + sz * side * L * 0.13)
+        t2 = (tb[0] - fx * L * 0.12, y, tb[2] - fz * L * 0.12)
+        mb(tail).add([tb, t1, t2], [(0, 0)] * 3, (0, 1, 0)); mb(tail).add([tb, t2, t1], [(0, 0)] * 3, (0, -1, 0))
+    for side in (1, -1):
+        pa = P(0.18, 0, 0.0); pb = (pa[0] + sx * side * L * 0.16 - fx * L * 0.08, y - 0.01, pa[2] + sz * side * L * 0.16 - fz * L * 0.08)
+        pc = (pa[0] - fx * L * 0.1, y - 0.005, pa[2] - fz * L * 0.1)
+        mb(cols[0]).add([pa, pb, pc], [(0, 0)] * 3, (0, 1, 0)); mb(cols[0]).add([pa, pc, pb], [(0, 0)] * 3, (0, -1, 0))
+for (x_, z_, yaw_, L_, y_, ci, bend_) in PD['fish']:
+    koi(x_, z_, yaw_, L_, y_, [pl(c) for c in PD['fishCols'][ci]], bend_)
+# bank plantings: moss cushions, low perennials (leaf blobs), horsetail clumps (thin upright stems)
+RB = random.Random(616)
+for (x_, z_, kind) in PD['bank']:
+    if kind == 'moss': lump(pl('moss'), x_, 0.0, z_, RB.uniform(0.35, 0.55), 0.12)
+    elif kind == 'herb': shrub(RB.choice(['hosta', 'grass', 'flowers', 'hosta']), x_, 0.0, z_, RB.uniform(0.35, 0.55), RB.uniform(0.35, 0.6), n=1)
+    else:
+        for k in range(16):
+            a = RB.uniform(0, 6.283); rr = RB.uniform(0, 0.35); h_ = RB.uniform(0.45, 0.85)
+            bx, bz = x_ + math.cos(a) * rr, z_ + math.sin(a) * rr
+            beam(pl('horsetail'), (bx, 0.0, bz), (bx + RB.uniform(-0.05, 0.05), h_, bz + RB.uniform(-0.05, 0.05)), 0.018)
+# Adirondack chairs (red, slatted sloped back, wide flat arms) facing the water + fire pit + Goshen sitting slabs
+def adirondack(x, z, yaw):
+    fx, fz = -math.sin(yaw), -math.cos(yaw)         # facing (back is toward +(sin, cos) as in chair())
+    sxx, szz = fz, -fx
+    L = lambda f, s_, y: (x + fx * f + sxx * s_, y, z + fz * f + szz * s_)
+    for s_ in (-0.3, 0.3):                            # side rails / legs
+        beam(pl('adirondack'), L(0.35, s_, 0.0), L(0.35, s_, 0.55), 0.05)
+        beam(pl('adirondack'), L(-0.3, s_, 0.0), L(-0.3, s_, 0.3), 0.05)
+        beam(pl('adirondack'), L(0.4, s_ * 1.15, 0.58), L(-0.25, s_ * 1.15, 0.58), 0.13)     # arm
+    for k in range(5):                                # seat slats (sloping back)
+        f = 0.32 - k * 0.12
+        beam(pl('adirondack'), L(f, -0.3, 0.36 - k * 0.02), L(f, 0.3, 0.36 - k * 0.02), 0.07)
+    for k in range(6):                                # back slats, reclined
+        s_ = -0.27 + k * 0.108
+        beam(pl('adirondack'), L(-0.22, s_, 0.3), L(-0.58, s_ * 1.1, 1.0), 0.075)
+    beam(pl('adirondack'), L(-0.42, -0.34, 0.66), L(-0.42, 0.34, 0.66), 0.05)
+for (x_, z_, yaw_) in PD['chairs']: adirondack(x_, z_, yaw_)
+for (x_, z_) in PD['firepits']:
+    cyl(pl('firepit'), x_, z_, 0.52, 0.0, 0.38, n=16, r1=0.58)
+    cyl(pl('black'), x_, z_, 0.42, 0.3, 0.385, n=16)
+    for k in range(5):
+        a = k * 1.2566; lump(pl('wood_d'), x_ + 0.15 * math.cos(a), 0.36, z_ + 0.15 * math.sin(a), 0.13, 0.08)
+for (x_, z_, yaw_, w_) in PD['seats']:
+    box(pl('goshen2'), (x_, 0.0, z_), (w_, 0.42, 0.62), yaw_)
+    box(pl('goshen'), (x_, 0.42, z_), (w_ + 0.12, 0.06, 0.7), yaw_)
+
 # ================================================================== colliders / trees / labels -> props.json (JS reads it)
 import json
 COL = []
@@ -816,10 +1014,21 @@ for i in range(4):
 for (p0, p1) in ((RA0, P.add(RA0, ru, rlen)), (RA1, P.add(RA1, ru, rlen))): cline([p0, p1], -0.5, 1.2)
 q = T(-6.8, -3.2); ccirc(q[0], q[1], 0.15, -0.5, 3.0)
 # Sculpture Park: egg, chain fence, chairs
-ccirc(EGG[0], EGG[1], 1.0, 0.0, 2.5)
+ccirc(EGG[0], EGG[1], RR['sphere']['ped_r'], 0.0, 2.6)
+# curryrear: bed fence, bollard lights, signs
+cline([tuple(p) for p in RR['fence']], 0.0, 1.15)
+for (x_, z_, y_) in RR['bollards']: ccirc(x_, z_, 0.13, 0.0, y_ + 0.8)
+for (x_, z_) in RR['signs']: ccirc(x_, z_, 0.45, 0.0, 0.95)
 cline([(P.sp_x(63.5) - 0.7, 63.5), (P.sp_x(89.5) - 0.7, 89.5)], 0.0, 0.62)
 for (x, z, _a) in CHAIRS: ccirc(x, z, 0.4, 0.0, 0.8)
 ccirc(LQ[0], LQ[1], 0.15, -0.5, 3.0); ccirc(sq[0], sq[1], 0.08, -0.5, 2.3)
+# curryrear r2: koi pond -- a closed wall just inside the coping (you can stand on the stones, not step into the water),
+# waterfall boulders, chairs, fire pit, sitting slabs
+cline([tuple(p) for p in PD['coll']], -1.5, 1.1)
+ccirc(wf[0] - fd[0] * 1.2, wf[1] - fd[1] * 1.2, 1.3, -0.5, 1.0)
+for (x_, z_, _y) in PD['chairs']: ccirc(x_, z_, 0.42, 0.0, 0.9)
+for (x_, z_) in PD['firepits']: ccirc(x_, z_, 0.6, 0.0, 0.45)
+for (x_, z_, _y, w_) in PD['seats']: ccirc(x_, z_, 0.4, 0.0, 0.25)
 # walkables outside the pit: tent terrace + its ramp
 WALK = {'terrace': [[round(a, 3), round(b, 3)] for (a, b) in TER], 'terraceY': TY,
         'ramp': [[round(a, 3), round(b, 3)] for (a, b) in RP], 'rampO': [round(RA0[0], 3), round(RA0[1], 3)], 'rampDir': [round(ru[0], 4), round(ru[1], 4)], 'rampSlope': 0.08}
@@ -830,7 +1039,10 @@ def tree(x, z, a, h, d, y=None):
 tree(120.4, -9.9, 'zelkova', 9.0, 7.0, 0.14)
 q = cq(9.8, 0.5); tree(q[0], q[1], 'linden', 12.0, 9.0, -P.D + 0.06)   # cur3: big tree at the white wall behind the pad
 tree(169.8, 43.0, 'honeylocust', 15.0, 14.0)
-props = {'colliders': COL, 'walk': WALK, 'trees': TREES, 'keepOut': [[[round(a, 3), round(b, 3)] for (a, b) in RBED]],
+for t_ in RR['trees']: tree(t_['x'], t_['z'], t_['a'], t_['h'], t_['d'], t_['y'])
+WALK['rear'] = RR['walk']
+WALK['pond'] = {'water': PD['water'], 'mask': PD['mask'], 'yBed': YPB, 'cope': PD['cope'], 'yCope': YC}
+props = {'colliders': COL, 'walk': WALK, 'trees': TREES, 'keepOut': [[[round(a, 3), round(b, 3)] for (a, b) in RBED], RR['zone'], PD['cope']],
          'labels': {'court': [154.5, 31.0], 'entrance': [round(P.anx(6.0, 4.5)[0], 2), round(P.anx(6.0, 4.5)[1], 2)], 'ramp': [127.0, -3.5], 'tent': [round(TC[0], 2), round(TC[1], 2)]}}
 OUTP = os.path.join(P.REPO, 'src', 'world', 'b', 'core', '_site-curry-east', 'props.json')
 json.dump(props, open(OUTP, 'w'), separators=(',', ':'))
@@ -868,6 +1080,9 @@ MATS = {
     'glass_ce': material('glass_ce', '#2c3a42', 0.08, 0.3),
     'glass_ce_tent': material('glass_ce_tent', '#e9ecea', 0.3, 0.0, alpha=0.55),
     'ce_leaf': material('ce_leaf', '#ffffff', 0.85, image='leaf.jpg'),
+    'ce_lawn': material('ce_lawn', '#ffffff', 0.95, image='lawn.png'),
+    # pond water: dark green, glossy, see-through to the koi (not 'glass*': no emissive wash from the loader)
+    'ce_water': material('ce_water', '#2b4436', 0.06, 0.0, alpha=0.4),
 }
 # merge every palette colour into one mesh with uvs on its swatch
 pal = MB()

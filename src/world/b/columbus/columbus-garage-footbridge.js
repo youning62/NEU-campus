@@ -8,7 +8,8 @@ import COLL from './_columbus-garage-footbridge/coll.json';
 export const meta = {
   name: 'Columbus Garage Footbridge', zh: '哥伦布停车楼铁路人行桥', region: 'columbus',
   sources: ['osm:bridge=yes footway (195,114)-(216,133) + steps/ramp/walkway ways', 'owner 360 photos rug8, rug9 (reference only)',
-    'bostonplans.org Northeastern IMP (overpass at the Columbus Garage, across from 716 Columbus Ave)'],
+    'bostonplans.org Northeastern IMP (overpass at the Columbus Garage, across from 716 Columbus Ave)',
+    'owner (curryrear r2): chain-link / wire mesh on both sides of the span, NO lights anywhere on the bridge'],
 };
 export const replaces = [];
 // the OSM bridge / ramp / stair / walkway ways are rebuilt here (ground must not pave them at grade)
@@ -20,6 +21,23 @@ export const hidesRoads = [
 ];
 
 const S2 = Math.SQRT2;
+/** convex polygon grown outward by d (edges offset, corners re-intersected) */
+function grow(poly, d) {
+  const n = poly.length; let A = 0;
+  for (let i = 0; i < n; i++) { const [x0, z0] = poly[i], [x1, z1] = poly[(i + 1) % n]; A += x0 * z1 - x1 * z0; }
+  const sg = A > 0 ? 1 : -1;
+  const L = poly.map(([x0, z0], i) => {
+    const [x1, z1] = poly[(i + 1) % n], dx = x1 - x0, dz = z1 - z0, l = Math.hypot(dx, dz) || 1;
+    const nx = (sg * dz) / l, nz = (-sg * dx) / l;
+    return [x0 + nx * d, z0 + nz * d, dx, dz];
+  });
+  return L.map((b, i) => {
+    const a = L[(i + n - 1) % n], den = a[2] * b[3] - a[3] * b[2];
+    if (Math.abs(den) < 1e-9) return [b[0], b[1]];
+    const t = ((b[0] - a[0]) * b[3] - (b[1] - a[1]) * b[2]) / den;
+    return [a[0] + a[2] * t, a[1] + a[3] * t];
+  });
+}
 
 export async function build(ctx) {
   for (const [poly, y0, y1] of COLL.polys) ctx.colliders.addPolygon(poly, y0, y1);
@@ -34,6 +52,12 @@ export async function build(ctx) {
     });
   }
   for (const [poly, y] of COLL.walkFlat) ctx.walkable.addFlat(poly, y);
+  // curryrear r2: no streetscape scatter (street / acorn lamps, trees, furniture) on or under the bridge, its ramps, stairs
+  // and landings: two ground acorn lamps stood in the rail cut right under the deck and poked up through it (the owner:
+  // the footbridge has no lights). Footprints grown 1 m to cover the girders and the mesh cage.
+  ctx.siteKeepOut = ctx.siteKeepOut || [];
+  for (const w of COLL.walkA) ctx.siteKeepOut.push(grow(w.poly, 1.0));
+  for (const [poly] of COLL.walkFlat) ctx.siteKeepOut.push(grow(poly, 1.0));
   // flights down into the cut to the Track 2 platform end: a pit (below grade), profile [a, y] piecewise linear in a
   for (const pt of COLL.pits || []) {
     const P = pt.prof;
