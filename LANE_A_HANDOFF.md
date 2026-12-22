@@ -114,6 +114,6 @@ unless the owner asks. The accepted buildings are ready to merge per `LANE_B_HAN
 12. **Owner-photo compares start with a locator sheet.** Before shooting the game, fix the camera pose on the aerial:
     `python3 tools/photo-locate.py --photo <photo> --cam x,z,yaw,hfov --mark x,z,label ... --out <slug>/refs/locate-<id>.png`
     (BPDA 2023 ortho on the left with the camera dot and view wedge, the photo on the right). Mark at least two
-    landmarks you matched in the photo. The game shot must use exactly that pose (eye height about 1.5 m). The sheet
+    landmarks you matched in the photo. The game shot must use exactly that pose. NOTE: the y in shot.mjs `x,y,z,...` is the FEET height (player.teleport), not the eye: pass the ground level there (y > 3 switches to fly mode); the camera then sits at normal eye height. Pass the photo hfov as the 6th value (phone ultra-wide is about 100 deg horizontal). The sheet
     and the compare embed the owner photo, so both stay in the gitignored `refs/` folder. Then list, element by
     element, what matches and what does not, before reporting.
