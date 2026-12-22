@@ -1,0 +1,1330 @@
+{
+ "source": "MBTA GTFS (https://cdn.mbta.com/MBTA_GTFS.zip), feed_version Winter 2027 2026-12-17; MBTA developer license, attribution required",
+ "note": "positions are MBTA survey points, +-3 m; uv = lane-A frame (uv.py). The CR fare gates (node-rugg-cr*gate*) date from Aug 2026 and are NOT part of the pre-2025 model.",
+ "nodes": {
+  "place-rugg": {
+   "name": "Ruggles",
+   "level_id": "",
+   "type": 1,
+   "lat": 42.336377,
+   "lon": -71.088961,
+   "xz": [
+    19.7,
+    381.0
+   ],
+   "uv": [
+    36.0,
+    70.4
+   ]
+  },
+  "17861": {
+   "name": "Ruggles - Upper Busway",
+   "level_id": "level_1_ground",
+   "type": 0,
+   "lat": 42.336855,
+   "lon": -71.089449,
+   "xz": [
+    -20.5,
+    327.8
+   ],
+   "uv": [
+    48.2,
+    4.9
+   ]
+  },
+  "17862": {
+   "name": "Ruggles - Lower Busway Berth A1",
+   "level_id": "level_ground",
+   "type": 0,
+   "lat": 42.33623,
+   "lon": -71.089359,
+   "xz": [
+    -13.1,
+    397.4
+   ],
+   "uv": [
+    1.8,
+    57.3
+   ]
+  },
+  "17863": {
+   "name": "Ruggles - Lower Busway Berth A2",
+   "level_id": "level_ground",
+   "type": 0,
+   "lat": 42.336359,
+   "lon": -71.08922,
+   "xz": [
+    -1.6,
+    383.1
+   ],
+   "uv": [
+    20.2,
+    56.0
+   ]
+  },
+  "17865": {
+   "name": "Ruggles - Lower Busway Berth A3",
+   "level_id": "level_ground",
+   "type": 0,
+   "lat": 42.336496,
+   "lon": -71.089015,
+   "xz": [
+    15.2,
+    367.8
+   ],
+   "uv": [
+    42.8,
+    58.2
+   ]
+  },
+  "17866": {
+   "name": "Ruggles - Lower Busway Berth A4",
+   "level_id": "level_ground",
+   "type": 0,
+   "lat": 42.336638,
+   "lon": -71.088853,
+   "xz": [
+    28.6,
+    352.0
+   ],
+   "uv": [
+    63.5,
+    57.4
+   ]
+  },
+  "17867": {
+   "name": "Ruggles - Lower Busway Berth B1",
+   "level_id": "level_ground",
+   "type": 0,
+   "lat": 42.336109,
+   "lon": -71.089188,
+   "xz": [
+    1.0,
+    410.9
+   ],
+   "uv": [
+    1.4,
+    76.7
+   ]
+  },
+  "17868": {
+   "name": "Ruggles - Lower Busway Berth B2",
+   "level_id": "level_ground",
+   "type": 0,
+   "lat": 42.336257,
+   "lon": -71.089009,
+   "xz": [
+    15.7,
+    394.4
+   ],
+   "uv": [
+    23.5,
+    76.5
+   ]
+  },
+  "17869": {
+   "name": "Ruggles - Lower Busway Berth B3",
+   "level_id": "level_ground",
+   "type": 0,
+   "lat": 42.3364,
+   "lon": -71.088835,
+   "xz": [
+    30.0,
+    378.5
+   ],
+   "uv": [
+    44.9,
+    76.4
+   ]
+  },
+  "17870": {
+   "name": "Ruggles - Lower Busway Berth B4",
+   "level_id": "level_ground",
+   "type": 0,
+   "lat": 42.336479,
+   "lon": -71.08874,
+   "xz": [
+    37.9,
+    369.7
+   ],
+   "uv": [
+    56.7,
+    76.2
+   ]
+  },
+  "17871": {
+   "name": "Ruggles - Lower Busway Berth B5",
+   "level_id": "level_ground",
+   "type": 0,
+   "lat": 42.336539,
+   "lon": -71.088668,
+   "xz": [
+    43.8,
+    363.0
+   ],
+   "uv": [
+    65.6,
+    76.1
+   ]
+  },
+  "70010": {
+   "name": "Ruggles - Orange Line - Forest Hills",
+   "level_id": "level_0_orange_platform",
+   "type": 0,
+   "lat": 42.33649,
+   "lon": -71.089684,
+   "xz": [
+    -39.8,
+    368.5
+   ],
+   "uv": [
+    5.2,
+    18.0
+   ]
+  },
+  "70011": {
+   "name": "Ruggles - Orange Line - Oak Grove",
+   "level_id": "level_0_orange_platform",
+   "type": 0,
+   "lat": 42.336451,
+   "lon": -71.089635,
+   "xz": [
+    -35.8,
+    372.8
+   ],
+   "uv": [
+    4.7,
+    23.9
+   ]
+  },
+  "NEC-2265": {
+   "name": "Ruggles - Commuter Rail",
+   "level_id": "level_1_ground",
+   "type": 0,
+   "lat": 42.336608,
+   "lon": -71.089208,
+   "xz": [
+    -0.7,
+    355.3
+   ],
+   "uv": [
+    41.3,
+    38.1
+   ]
+  },
+  "NEC-2265-01": {
+   "name": "Ruggles - Commuter Rail - Track 1",
+   "level_id": "level_0_cr_platform",
+   "type": 0,
+   "lat": 42.336339,
+   "lon": -71.089517,
+   "xz": [
+    -26.1,
+    385.3
+   ],
+   "uv": [
+    2.0,
+    39.5
+   ]
+  },
+  "NEC-2265-02": {
+   "name": "Ruggles - Commuter Rail - Track 2",
+   "level_id": "level_0_cr_platform",
+   "type": 0,
+   "lat": 42.337659,
+   "lon": -71.087737,
+   "xz": [
+    120.4,
+    238.3
+   ],
+   "uv": [
+    209.3,
+    48.6
+   ]
+  },
+  "NEC-2265-03": {
+   "name": "Ruggles - Commuter Rail - Track 3",
+   "level_id": "level_0_cr_platform",
+   "type": 0,
+   "lat": 42.336368,
+   "lon": -71.089554,
+   "xz": [
+    -29.1,
+    382.0
+   ],
+   "uv": [
+    2.4,
+    35.1
+   ]
+  },
+  "door-rugg-buses": {
+   "name": "Columbus Ave, Buses",
+   "level_id": "level_ground",
+   "type": 2,
+   "lat": 42.336194,
+   "lon": -71.089361,
+   "xz": [
+    -13.2,
+    401.4
+   ],
+   "uv": [
+    -1.2,
+    59.8
+   ]
+  },
+  "door-rugg-columbus": {
+   "name": "Columbus Ave, Tremont St",
+   "level_id": "level_in_street",
+   "type": 2,
+   "lat": 42.335873,
+   "lon": -71.088906,
+   "xz": [
+    24.2,
+    437.2
+   ],
+   "uv": [
+    -2.4,
+    111.6
+   ]
+  },
+  "door-rugg-forsyth": {
+   "name": "Northeastern, Forsyth St",
+   "level_id": "level_in_street",
+   "type": 2,
+   "lat": 42.33701,
+   "lon": -71.089421,
+   "xz": [
+    -18.2,
+    310.6
+   ],
+   "uv": [
+    62.5,
+    -5.0
+   ]
+  },
+  "door-rugg-ruggles": {
+   "name": "Ruggles St",
+   "level_id": "level_1_in_street",
+   "type": 2,
+   "lat": 42.335891,
+   "lon": -71.090358,
+   "xz": [
+    -95.3,
+    435.1
+   ],
+   "uv": [
+    -81.4,
+    22.0
+   ]
+  },
+  "door-rugg-track2": {
+   "name": "Columbus Ave (Commuter Rail - Track 2)",
+   "level_id": "level_in_street",
+   "type": 2,
+   "lat": 42.338187,
+   "lon": -71.087078,
+   "xz": [
+    174.6,
+    179.6
+   ],
+   "uv": [
+    289.3,
+    49.1
+   ]
+  },
+  "door-rugg-upper": {
+   "name": "Upper Busway",
+   "level_id": "level_1_ground",
+   "type": 2,
+   "lat": 42.336821,
+   "lon": -71.089501,
+   "xz": [
+    -24.8,
+    331.6
+   ],
+   "uv": [
+    42.6,
+    4.3
+   ]
+  },
+  "node-135-busway": {
+   "name": "Ruggles - Bottom of Lower A berths escalator",
+   "level_id": "level_ground",
+   "type": 3,
+   "lat": 42.336344,
+   "lon": -71.089311,
+   "xz": [
+    -9.1,
+    384.7
+   ],
+   "uv": [
+    13.9,
+    51.6
+   ]
+  },
+  "node-135-lobby": {
+   "name": "Ruggles - Top of Lower Busway A berths escalator",
+   "level_id": "level_1_ground",
+   "type": 3,
+   "lat": 42.336416,
+   "lon": -71.089227,
+   "xz": [
+    -2.2,
+    376.7
+   ],
+   "uv": [
+    24.5,
+    51.3
+   ]
+  },
+  "node-136-lobby": {
+   "name": "Ruggles - Top of Orange Line south platform escalator",
+   "level_id": "level_1_ground",
+   "type": 3,
+   "lat": 42.336502,
+   "lon": -71.089582,
+   "xz": [
+    -31.4,
+    367.1
+   ],
+   "uv": [
+    11.8,
+    23.3
+   ]
+  },
+  "node-136-platform": {
+   "name": "Ruggles - Bottom of Orange Line south platform escalator",
+   "level_id": "level_0_orange_platform",
+   "type": 3,
+   "lat": 42.336437,
+   "lon": -71.089659,
+   "xz": [
+    -37.8,
+    374.4
+   ],
+   "uv": [
+    2.2,
+    23.5
+   ]
+  },
+  "node-137-lobby": {
+   "name": "Ruggles - Top of Orange Line north platform escalator",
+   "level_id": "level_1_ground",
+   "type": 3,
+   "lat": 42.336605,
+   "lon": -71.089501,
+   "xz": [
+    -24.8,
+    355.7
+   ],
+   "uv": [
+    24.8,
+    20.5
+   ]
+  },
+  "node-137-platform": {
+   "name": "Ruggles - Bottom of Orange Line north platform escalator",
+   "level_id": "level_0_orange_platform",
+   "type": 3,
+   "lat": 42.336671,
+   "lon": -71.089422,
+   "xz": [
+    -18.3,
+    348.3
+   ],
+   "uv": [
+    34.6,
+    20.3
+   ]
+  },
+  "node-138-bottom": {
+   "name": "Ruggles - Bottom of Forsyth Street entrance escalator",
+   "level_id": "level_in_street",
+   "type": 3,
+   "lat": 42.336911,
+   "lon": -71.089347,
+   "xz": [
+    -12.1,
+    321.6
+   ],
+   "uv": [
+    58.5,
+    6.9
+   ]
+  },
+  "node-138-top": {
+   "name": "Ruggles - Top of Forsyth Street entrance escalator",
+   "level_id": "level_1_ground",
+   "type": 3,
+   "lat": 42.336837,
+   "lon": -71.089312,
+   "xz": [
+    -9.2,
+    329.8
+   ],
+   "uv": [
+    54.4,
+    14.6
+   ]
+  },
+  "node-728-lobby": {
+   "name": "Ruggles - Top of Lower Busway B berths elevator",
+   "level_id": "level_1_ground",
+   "type": 3,
+   "lat": 42.336228,
+   "lon": -71.089127,
+   "xz": [
+    6.0,
+    397.6
+   ],
+   "uv": [
+    14.5,
+    71.5
+   ]
+  },
+  "node-728-street": {
+   "name": "Ruggles - Bottom of Lower Busway B berths elevator",
+   "level_id": "level_ground",
+   "type": 3,
+   "lat": 42.336228,
+   "lon": -71.089127,
+   "xz": [
+    6.0,
+    397.6
+   ],
+   "uv": [
+    14.5,
+    71.5
+   ]
+  },
+  "node-848-busway": {
+   "name": "Ruggles - Bottom of Lower Busway A berths elevator",
+   "level_id": "level_ground",
+   "type": 3,
+   "lat": 42.336486,
+   "lon": -71.089081,
+   "xz": [
+    9.8,
+    368.9
+   ],
+   "uv": [
+    38.3,
+    54.9
+   ]
+  },
+  "node-848-lobby": {
+   "name": "Ruggles - Top of Lower Busway A berths elevator",
+   "level_id": "level_1_ground",
+   "type": 3,
+   "lat": 42.336486,
+   "lon": -71.089081,
+   "xz": [
+    9.8,
+    368.9
+   ],
+   "uv": [
+    38.3,
+    54.9
+   ]
+  },
+  "node-849-lobby": {
+   "name": "Ruggles - Top of Commuter Rail (Tracks 1 & 3) platform elevator",
+   "level_id": "level_1_ground",
+   "type": 3,
+   "lat": 42.336466,
+   "lon": -71.08939,
+   "xz": [
+    -15.6,
+    371.1
+   ],
+   "uv": [
+    19.5,
+    37.7
+   ]
+  },
+  "node-849-platform": {
+   "name": "Ruggles - Bottom of Commuter Rail (Tracks 1 & 3) platform elevator",
+   "level_id": "level_0_cr_platform",
+   "type": 3,
+   "lat": 42.336466,
+   "lon": -71.08939,
+   "xz": [
+    -15.6,
+    371.1
+   ],
+   "uv": [
+    19.5,
+    37.7
+   ]
+  },
+  "node-850-lobby": {
+   "name": "Ruggles - Top of Orange Line platform elevator",
+   "level_id": "level_1_ground",
+   "type": 3,
+   "lat": 42.336583,
+   "lon": -71.089568,
+   "xz": [
+    -30.3,
+    358.1
+   ],
+   "uv": [
+    19.3,
+    18.1
+   ]
+  },
+  "node-850-platform": {
+   "name": "Ruggles - Bottom of Orange Line platform elevator",
+   "level_id": "level_0_orange_platform",
+   "type": 3,
+   "lat": 42.336583,
+   "lon": -71.089568,
+   "xz": [
+    -30.3,
+    358.1
+   ],
+   "uv": [
+    19.3,
+    18.1
+   ]
+  },
+  "node-851-bottom": {
+   "name": "Ruggles - Bottom of Forsyth Street entrance elevator",
+   "level_id": "level_in_street",
+   "type": 3,
+   "lat": 42.336893,
+   "lon": -71.089313,
+   "xz": [
+    -9.3,
+    323.6
+   ],
+   "uv": [
+    58.9,
+    10.3
+   ]
+  },
+  "node-851-top": {
+   "name": "Ruggles - Top of Forsyth Street entrance elevator",
+   "level_id": "level_1_ground",
+   "type": 3,
+   "lat": 42.336893,
+   "lon": -71.089313,
+   "xz": [
+    -9.3,
+    323.6
+   ],
+   "uv": [
+    58.9,
+    10.3
+   ]
+  },
+  "node-rugg-bus1crosswalk-1": {
+   "name": "Ruggles - Lower Busway Crosswalk A1 to B1, B side (same as B1)",
+   "level_id": "level_ground",
+   "type": 3,
+   "lat": 42.336111,
+   "lon": -71.089194,
+   "xz": [
+    0.5,
+    410.7
+   ],
+   "uv": [
+    1.2,
+    76.2
+   ]
+  },
+  "node-rugg-bus1crosswalk-2": {
+   "name": "Ruggles - Lower Busway Crosswalk A3 to B3, B side (same as B3)",
+   "level_id": "level_ground",
+   "type": 3,
+   "lat": 42.336489,
+   "lon": -71.089085,
+   "xz": [
+    9.5,
+    368.6
+   ],
+   "uv": [
+    38.3,
+    54.5
+   ]
+  },
+  "node-rugg-bus1stairs-busway": {
+   "name": "Ruggles - Bottom of Lower Busway B berths stairs",
+   "level_id": "level_ground",
+   "type": 3,
+   "lat": 42.336415,
+   "lon": -71.088899,
+   "xz": [
+    24.8,
+    376.8
+   ],
+   "uv": [
+    42.6,
+    71.3
+   ]
+  },
+  "node-rugg-bus1stairs-lobby": {
+   "name": "Ruggles - Top of Lower Busway B berths stairs",
+   "level_id": "level_1_ground",
+   "type": 3,
+   "lat": 42.33633,
+   "lon": -71.088998,
+   "xz": [
+    16.6,
+    386.3
+   ],
+   "uv": [
+    30.1,
+    71.7
+   ]
+  },
+  "node-rugg-bus2stairs-busway": {
+   "name": "Ruggles - Bottom of Lower Busway A berths stairs",
+   "level_id": "level_ground",
+   "type": 3,
+   "lat": 42.336583,
+   "lon": -71.089028,
+   "xz": [
+    14.2,
+    358.1
+   ],
+   "uv": [
+    49.2,
+    50.9
+   ]
+  },
+  "node-rugg-bus2stairs-lobby": {
+   "name": "Ruggles - Top of Lower Busway A Berths stairs",
+   "level_id": "level_1_ground",
+   "type": 3,
+   "lat": 42.33655,
+   "lon": -71.08907,
+   "xz": [
+    10.7,
+    361.8
+   ],
+   "uv": [
+    44.2,
+    50.8
+   ]
+  },
+  "node-rugg-columbusstairs-top": {
+   "name": "Ruggles - Top of Columbus Street entrance stairs",
+   "level_id": "level_1_ground",
+   "type": 3,
+   "lat": 42.335872,
+   "lon": -71.088875,
+   "xz": [
+    26.7,
+    437.3
+   ],
+   "uv": [
+    -0.7,
+    113.5
+   ]
+  },
+  "node-rugg-crnorthgate-farepaid": {
+   "name": "Ruggles - Paid side of Commuter Rail (Tracks 1 & 3) north faregates",
+   "level_id": "level_1_ground",
+   "type": 3,
+   "lat": 42.336583,
+   "lon": -71.089292,
+   "xz": [
+    -7.6,
+    358.1
+   ],
+   "uv": [
+    34.6,
+    34.8
+   ]
+  },
+  "node-rugg-crnorthgate-fareunpaid": {
+   "name": "Ruggles - Unpaid side of Commuter Rail (Tracks 1 & 3) north faregates",
+   "level_id": "level_1_ground",
+   "type": 3,
+   "lat": 42.336583,
+   "lon": -71.089292,
+   "xz": [
+    -7.6,
+    358.1
+   ],
+   "uv": [
+    34.6,
+    34.8
+   ]
+  },
+  "node-rugg-crsouthgate-farepaid": {
+   "name": "Ruggles - Paid side of Commuter Rail (Tracks 1 & 3) south faregates",
+   "level_id": "level_1_ground",
+   "type": 3,
+   "lat": 42.336525,
+   "lon": -71.089247,
+   "xz": [
+    -3.9,
+    364.6
+   ],
+   "uv": [
+    32.3,
+    41.9
+   ]
+  },
+  "node-rugg-crsouthgate-fareunpaid": {
+   "name": "Ruggles - Unpaid side of Commuter Rail (Tracks 1 & 3) south faregates",
+   "level_id": "level_1_ground",
+   "type": 3,
+   "lat": 42.336525,
+   "lon": -71.089247,
+   "xz": [
+    -3.9,
+    364.6
+   ],
+   "uv": [
+    32.3,
+    41.9
+   ]
+  },
+  "node-rugg-crstairs-lobby": {
+   "name": "Ruggles - Top of Commuter Rail (Tracks 1 & 3) platform stairs",
+   "level_id": "level_1_ground",
+   "type": 3,
+   "lat": 42.336423,
+   "lon": -71.08945,
+   "xz": [
+    -20.6,
+    375.9
+   ],
+   "uv": [
+    12.7,
+    37.2
+   ]
+  },
+  "node-rugg-crstairs-platform": {
+   "name": "Ruggles - Bottom of Commuter Rail (Tracks 1 & 3) platform stairs",
+   "level_id": "level_0_cr_platform",
+   "type": 3,
+   "lat": 42.336325,
+   "lon": -71.089559,
+   "xz": [
+    -29.5,
+    386.8
+   ],
+   "uv": [
+    -1.4,
+    38.0
+   ]
+  },
+  "node-rugg-farepaid": {
+   "name": "Ruggles - Paid side of Orange Line faregates",
+   "level_id": "level_1_ground",
+   "type": 3,
+   "lat": 42.336584,
+   "lon": -71.089394,
+   "xz": [
+    -16.0,
+    358.0
+   ],
+   "uv": [
+    29.0,
+    28.6
+   ]
+  },
+  "node-rugg-fareunpaid": {
+   "name": "Ruggles - Unpaid side of Orange Line faregates",
+   "level_id": "level_1_ground",
+   "type": 3,
+   "lat": 42.336584,
+   "lon": -71.089394,
+   "xz": [
+    -16.0,
+    358.0
+   ],
+   "uv": [
+    29.0,
+    28.6
+   ]
+  },
+  "node-rugg-forsythstairs-bottom": {
+   "name": "Ruggles - Bottom of Forsyth Street entrance stairs",
+   "level_id": "level_in_street",
+   "type": 3,
+   "lat": 42.336914,
+   "lon": -71.089374,
+   "xz": [
+    -14.3,
+    321.3
+   ],
+   "uv": [
+    57.3,
+    5.0
+   ]
+  },
+  "node-rugg-forsythstairs-top": {
+   "name": "Ruggles - Top of Forsyth Street entrance stairs",
+   "level_id": "level_1_ground",
+   "type": 3,
+   "lat": 42.336828,
+   "lon": -71.089336,
+   "xz": [
+    -11.2,
+    330.8
+   ],
+   "uv": [
+    52.3,
+    13.8
+   ]
+  },
+  "node-rugg-olexit-farepaid": {
+   "name": "Ruggles - Paid side of exit-only gates",
+   "level_id": "level_1_ground",
+   "type": 3,
+   "lat": 42.335914,
+   "lon": -71.090334,
+   "xz": [
+    -93.3,
+    432.6
+   ],
+   "uv": [
+    -78.2,
+    21.7
+   ]
+  },
+  "node-rugg-olexit-fareunpaid": {
+   "name": "Ruggles - Unpaid side of exit-only gates",
+   "level_id": "level_1_ground",
+   "type": 3,
+   "lat": 42.335914,
+   "lon": -71.090334,
+   "xz": [
+    -93.3,
+    432.6
+   ],
+   "uv": [
+    -78.2,
+    21.7
+   ]
+  },
+  "node-rugg-olexit-platform": {
+   "name": "Ruggles - Bottom of Orange Line Ruggles Street exit stairs",
+   "level_id": "level_0_orange_platform",
+   "type": 3,
+   "lat": 42.336055,
+   "lon": -71.090153,
+   "xz": [
+    -78.4,
+    416.9
+   ],
+   "uv": [
+    -56.6,
+    22.1
+   ]
+  },
+  "node-rugg-olnstairs-lobby": {
+   "name": "Ruggles - Top of Orange Line north platform stairs",
+   "level_id": "level_1_ground",
+   "type": 3,
+   "lat": 42.33659,
+   "lon": -71.089485,
+   "xz": [
+    -23.5,
+    357.3
+   ],
+   "uv": [
+    24.5,
+    22.6
+   ]
+  },
+  "node-rugg-olnstairs-platform": {
+   "name": "Ruggles - Bottom of Orange Line north platform stairs",
+   "level_id": "level_0_orange_platform",
+   "type": 3,
+   "lat": 42.336662,
+   "lon": -71.0894,
+   "xz": [
+    -16.5,
+    349.3
+   ],
+   "uv": [
+    35.1,
+    22.3
+   ]
+  },
+  "node-rugg-olsstairs-lobby": {
+   "name": "Ruggles - Top of Orange Line south platform stairs",
+   "level_id": "level_1_ground",
+   "type": 3,
+   "lat": 42.336515,
+   "lon": -71.089604,
+   "xz": [
+    -33.2,
+    365.7
+   ],
+   "uv": [
+    11.7,
+    21.0
+   ]
+  },
+  "node-rugg-olsstairs-platform": {
+   "name": "Ruggles - Bottom of Orange Line south platform stairs",
+   "level_id": "level_0_orange_platform",
+   "type": 3,
+   "lat": 42.336451,
+   "lon": -71.089675,
+   "xz": [
+    -39.1,
+    372.8
+   ],
+   "uv": [
+    2.5,
+    21.5
+   ]
+  },
+  "node-rugg-track2ramp-bottom": {
+   "name": "Ruggles - Bottom of Commuter Rail (Track 2) ramp",
+   "level_id": "level_0_cr_platform",
+   "type": 3,
+   "lat": 42.336862,
+   "lon": -71.088668,
+   "xz": [
+    43.8,
+    327.1
+   ],
+   "uv": [
+    92.1,
+    51.8
+   ]
+  },
+  "node-rugg-track2ramp-top": {
+   "name": "Ruggles - Top of Commuter Rail (Track 2) ramp",
+   "level_id": "level_ground",
+   "type": 3,
+   "lat": 42.336711,
+   "lon": -71.088831,
+   "xz": [
+    30.4,
+    343.9
+   ],
+   "uv": [
+    70.7,
+    53.3
+   ]
+  }
+ },
+ "pathways": [
+  {
+   "id": "rugg-034",
+   "from": "door-rugg-columbus",
+   "to": "node-rugg-columbusstairs-top",
+   "mode": "stairs",
+   "bidirectional": false,
+   "stair_count": "17",
+   "signposted_as": "Ruggles"
+  },
+  {
+   "id": "rugg-059",
+   "from": "node-135-busway",
+   "to": "node-135-lobby",
+   "mode": "escalator",
+   "bidirectional": false,
+   "traversal_time": "24",
+   "facility_id": "135"
+  },
+  {
+   "id": "rugg-076",
+   "from": "node-136-platform",
+   "to": "node-136-lobby",
+   "mode": "escalator",
+   "bidirectional": false,
+   "traversal_time": "28",
+   "facility_id": "136"
+  },
+  {
+   "id": "rugg-079",
+   "from": "node-137-platform",
+   "to": "node-137-lobby",
+   "mode": "escalator",
+   "bidirectional": false,
+   "traversal_time": "28",
+   "facility_id": "137"
+  },
+  {
+   "id": "rugg-080",
+   "from": "node-138-bottom",
+   "to": "node-138-top",
+   "mode": "escalator",
+   "bidirectional": false,
+   "traversal_time": "21",
+   "facility_id": "138",
+   "signposted_as": "Orange Line | Commuter Rail | Busway | Elevators"
+  },
+  {
+   "id": "rugg-096",
+   "from": "node-848-busway",
+   "to": "node-848-lobby",
+   "mode": "elevator",
+   "bidirectional": false,
+   "traversal_time": "60",
+   "facility_id": "848",
+   "signposted_as": "Lobby"
+  },
+  {
+   "id": "rugg-097",
+   "from": "node-848-lobby",
+   "to": "node-848-busway",
+   "mode": "elevator",
+   "bidirectional": false,
+   "traversal_time": "60",
+   "facility_id": "848",
+   "signposted_as": "Platform"
+  },
+  {
+   "id": "rugg-117",
+   "from": "node-849-lobby",
+   "to": "node-849-platform",
+   "mode": "elevator",
+   "bidirectional": false,
+   "traversal_time": "50",
+   "facility_id": "849",
+   "signposted_as": "Platform"
+  },
+  {
+   "id": "rugg-121",
+   "from": "node-849-platform",
+   "to": "node-849-lobby",
+   "mode": "elevator",
+   "bidirectional": false,
+   "traversal_time": "50",
+   "facility_id": "849",
+   "signposted_as": "Lobby"
+  },
+  {
+   "id": "rugg-125",
+   "from": "node-850-lobby",
+   "to": "node-850-platform",
+   "mode": "elevator",
+   "bidirectional": false,
+   "traversal_time": "76",
+   "facility_id": "850",
+   "signposted_as": "Platform"
+  },
+  {
+   "id": "rugg-129",
+   "from": "node-850-platform",
+   "to": "node-850-lobby",
+   "mode": "elevator",
+   "bidirectional": false,
+   "traversal_time": "76",
+   "facility_id": "850",
+   "signposted_as": "Lobby"
+  },
+  {
+   "id": "rugg-131",
+   "from": "node-851-bottom",
+   "to": "node-851-top",
+   "mode": "elevator",
+   "bidirectional": false,
+   "traversal_time": "50",
+   "facility_id": "851",
+   "signposted_as": "Lobby"
+  },
+  {
+   "id": "rugg-133",
+   "from": "node-851-top",
+   "to": "node-851-bottom",
+   "mode": "elevator",
+   "bidirectional": false,
+   "traversal_time": "50",
+   "facility_id": "851",
+   "signposted_as": "Street"
+  },
+  {
+   "id": "rugg-143",
+   "from": "node-rugg-bus1stairs-busway",
+   "to": "node-rugg-bus1stairs-lobby",
+   "mode": "stairs",
+   "bidirectional": false,
+   "stair_count": "29"
+  },
+  {
+   "id": "rugg-144",
+   "from": "node-rugg-bus1stairs-lobby",
+   "to": "node-rugg-bus1stairs-busway",
+   "mode": "stairs",
+   "bidirectional": false,
+   "stair_count": "-29"
+  },
+  {
+   "id": "rugg-154",
+   "from": "node-rugg-bus2stairs-busway",
+   "to": "node-rugg-bus2stairs-lobby",
+   "mode": "stairs",
+   "bidirectional": false,
+   "stair_count": "29"
+  },
+  {
+   "id": "rugg-155",
+   "from": "node-rugg-bus2stairs-lobby",
+   "to": "node-rugg-bus2stairs-busway",
+   "mode": "stairs",
+   "bidirectional": false,
+   "stair_count": "-29"
+  },
+  {
+   "id": "rugg-170",
+   "from": "node-rugg-columbusstairs-top",
+   "to": "door-rugg-columbus",
+   "mode": "stairs",
+   "bidirectional": false,
+   "stair_count": "-17"
+  },
+  {
+   "id": "rugg-173",
+   "from": "node-rugg-crstairs-lobby",
+   "to": "node-rugg-crstairs-platform",
+   "mode": "stairs",
+   "bidirectional": false,
+   "stair_count": "-36"
+  },
+  {
+   "id": "rugg-176",
+   "from": "node-rugg-crstairs-platform",
+   "to": "node-rugg-crstairs-lobby",
+   "mode": "stairs",
+   "bidirectional": false,
+   "stair_count": "36",
+   "signposted_as": "Exit"
+  },
+  {
+   "id": "rugg-188",
+   "from": "node-rugg-fareunpaid",
+   "to": "node-rugg-farepaid",
+   "mode": "fare_gate",
+   "bidirectional": false
+  },
+  {
+   "id": "rugg-189",
+   "from": "node-rugg-farepaid",
+   "to": "node-rugg-fareunpaid",
+   "mode": "exit_gate",
+   "bidirectional": false
+  },
+  {
+   "id": "rugg-191",
+   "from": "node-rugg-forsythstairs-bottom",
+   "to": "node-rugg-forsythstairs-top",
+   "mode": "stairs",
+   "bidirectional": false,
+   "stair_count": "27",
+   "signposted_as": "Orange Line | Commuter Rail | Busway | Elevators"
+  },
+  {
+   "id": "rugg-195",
+   "from": "node-rugg-forsythstairs-top",
+   "to": "node-rugg-forsythstairs-bottom",
+   "mode": "stairs",
+   "bidirectional": false,
+   "stair_count": "-27"
+  },
+  {
+   "id": "rugg-196",
+   "from": "node-rugg-olexit-platform",
+   "to": "node-rugg-olexit-farepaid",
+   "mode": "stairs",
+   "bidirectional": false,
+   "stair_count": "28"
+  },
+  {
+   "id": "rugg-197",
+   "from": "node-rugg-olexit-farepaid",
+   "to": "node-rugg-olexit-fareunpaid",
+   "mode": "exit_gate",
+   "bidirectional": false
+  },
+  {
+   "id": "rugg-203",
+   "from": "node-rugg-olnstairs-lobby",
+   "to": "node-rugg-olnstairs-platform",
+   "mode": "stairs",
+   "bidirectional": false,
+   "stair_count": "-36"
+  },
+  {
+   "id": "rugg-206",
+   "from": "node-rugg-olnstairs-platform",
+   "to": "node-rugg-olnstairs-lobby",
+   "mode": "stairs",
+   "bidirectional": false,
+   "stair_count": "36"
+  },
+  {
+   "id": "rugg-208",
+   "from": "node-rugg-olsstairs-lobby",
+   "to": "node-rugg-olsstairs-platform",
+   "mode": "stairs",
+   "bidirectional": false,
+   "stair_count": "-36"
+  },
+  {
+   "id": "rugg-211",
+   "from": "node-rugg-olsstairs-platform",
+   "to": "node-rugg-olsstairs-lobby",
+   "mode": "stairs",
+   "bidirectional": false,
+   "stair_count": "36"
+  },
+  {
+   "id": "rugg-224",
+   "from": "node-rugg-olexit-farepaid",
+   "to": "node-rugg-olexit-platform",
+   "mode": "stairs",
+   "bidirectional": false,
+   "stair_count": "-28"
+  },
+  {
+   "id": "rugg-261",
+   "from": "node-728-street",
+   "to": "node-728-lobby",
+   "mode": "elevator",
+   "bidirectional": false,
+   "traversal_time": "54",
+   "facility_id": "728",
+   "signposted_as": "Lobby"
+  },
+  {
+   "id": "rugg-262",
+   "from": "node-728-lobby",
+   "to": "node-728-street",
+   "mode": "elevator",
+   "bidirectional": false,
+   "traversal_time": "54",
+   "facility_id": "728",
+   "signposted_as": "Street"
+  },
+  {
+   "id": "rugg-448",
+   "from": "node-rugg-crsouthgate-farepaid",
+   "to": "node-rugg-crsouthgate-fareunpaid",
+   "mode": "exit_gate",
+   "bidirectional": false
+  },
+  {
+   "id": "rugg-449",
+   "from": "node-rugg-crsouthgate-fareunpaid",
+   "to": "node-rugg-crsouthgate-farepaid",
+   "mode": "fare_gate",
+   "bidirectional": false
+  },
+  {
+   "id": "rugg-450",
+   "from": "node-rugg-crnorthgate-farepaid",
+   "to": "node-rugg-crnorthgate-fareunpaid",
+   "mode": "exit_gate",
+   "bidirectional": false
+  },
+  {
+   "id": "rugg-451",
+   "from": "node-rugg-crnorthgate-fareunpaid",
+   "to": "node-rugg-crnorthgate-farepaid",
+   "mode": "fare_gate",
+   "bidirectional": false
+  }
+ ]
+}

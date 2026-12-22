@@ -1,4 +1,4 @@
-"""Curry Student Center interior generator (OWNED BY THE CURRY LEAD). Run:  python3 -I assets/blender/interiors/curry-student-center.py [zone ...]
+"""Curry Student Center interior generator (r5: 1st floor only, rebuilt from the PCA ground-floor plan). Run:  python3 -I assets/blender/interiors/curry-student-center.py [zone ...]
 
 Imports georef (plan -> world), materials (palette) and every zone module in ZONES, calls zone.build(bk, G, M),
 then exports assets/blender/interiors/curry-student-center.blend + assets/glb/interiors/curry-student-center.glb and
@@ -15,7 +15,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 HERE = ROOT / 'assets/blender/interiors/curry-student-center'
 sys.path[:0] = [str(HERE), str(ROOT / 'research/interiors/tools')]
 SLUG = 'curry-student-center'
-ZONES = ['shell', 'quad', 'atrium', 'foodcourt', 'addition', 'circulation', 'elllink']   # zone_<name>.py, built in this order (r3: + elllink)
+ZONES = ['l1']   # r5: one module, the user's 1st floor only (zone_l1.py, from the PCA plan); r1-r4 zones retired (git history)
 
 import bpy, bkit, georef as G, materials
 

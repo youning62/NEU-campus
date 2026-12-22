@@ -204,3 +204,109 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
         plain curtain glass. Request: a door group (frame + leaves, ~2.4 m) there; lane B registers the door (out world
         (-119.75, -46.92)). Also FYI: OSM puts **Forsyth Street** along this side (the street west of the curve/sign wall);
         spec.md/marino-center.js call it "Gainsborough St" (facades 3/4) — Gainsborough is ~350 m east. Marino lead, 2026-12-19.
+
+22. (curry-student-center, lane A `src/world/b/core/curry-student-center.js` line ~62/79, **high priority**) **Main block west
+    wall hides the West Addition dining from inside.** The MAIN mass draws its west edge (u = 0, v 0..41) as full-height brick.
+    The colliders already skip v 10.6..41 (open), but the brick faces are still drawn there, so from the West Addition you see a
+    brick wall instead of the hall, the red H-row columns and the mezzanine (PCA plan + render 13 + photos 02/05 show it open;
+    game shots `.agent/curry-r5/s05.png`, `s13.png`). Request: do not draw the MAIN west face for v 10.6..41 below the pavilion
+    roof (PAV), the same way `pav.hideEdges(u = 0)` already does on the other side; keep it above PAV. Also FYI: the PCA plan
+    draws the West Addition as a T (a "bump" whose glass front is ~u −12.3 around v 20..33; the north and south wings are
+    shallower, ~u −7.4), not lane A's L; the interior is clipped to lane A's L for now. Curry r5, 2026-12-21.
+23. (curry-student-center, lane A, medium) **Canopy entrance position.** The PCA plan puts the red-canopy entrance (the
+    "diamond" vestibule at the NW corner) at about u −0.4..0.9, v 54.0..55.4, i.e. 3.5 m north-west of lane A's canopy door
+    (E1 face u 2.3, v 52). The interior's 180° stair room (u 2.35..7.3, v 48.1..51.9) sits partly behind lane A's door, so the
+    teleport lands in the diamond zone (in = world (105.14, 63.71)). Request: move the canopy door to the E1 face north of v 52.5
+    (centre ≈ v 54), or confirm the current position and lane B will move the stair. Curry r5.
+24. (curry-student-center, lane A, low / FYI) **NW court.** The PCA plan has an enclosed switchback "UP" stair room + porch
+    (plan px 205..345 × 917..1215, ≈ u −2..7, v 41..47) where lane A has the open court notch; the plan's hall → stair-room double
+    door is 2.3 m from lane A's court door (u 7.0, v 42.9). Lane B did not build the stair room; the court door stays. No action
+    needed unless lane A wants to follow the plan. Curry r5.
+25. (curry-student-center, lane A, medium) **South (Starbucks) entrance.** The PCA plan's glazed south entrance is at
+    u ≈ 15.3..21 (centre ≈ 18.5), lane A's south door is at u 25.4 (6.9 m east). The interior glazes both (liner gaps at the plan
+    entrance and at lane A's door u 24.4..26.4) and the teleport uses lane A's door. Request: either add a glazed entrance group
+    at u ≈ 16..21 on the south facade (lane B would move the door), or confirm u 25.4. Curry r5.
+26. (curry-student-center, lane A, low) **West Addition street door.** The plan has the WA doors on the side faces of the bump
+    (plan px x 462 / 905, y ≈ 1290, ≈ v 16 and v 36), lane A has one door on the west face at v 27.6. Also the WA interior floor
+    is raised (rims at y 0.75, 4 risers above the hall): the teleport lands on the rim (in y 0.75); the outside sill is 0.15.
+    FYI only unless lane A wants to follow the plan. Curry r5.
+27. (curry-student-center, lane A `src/world/b/core/curry-student-center.js` MAIN polygon edge W(4.8, vN) -> W(4.8, 49),
+    **high priority**, same kind as 22) **Brick face inside the canopy entrance.** The MAIN mass draws its u = 4.8 face (v 49..57.4)
+    as brick facing west, i.e. into the E1 canopy block. The E1 side is already hidden and the colliders skip it, but the brick
+    face stays: entering through the canopy door, the player stands on the vestibule landing (lane B r5.1, u 2.5..4.8) and
+    looks straight at a brick wall where the corridor should be (walkable, but blind). Shot `.agent/curry-r5/r51_c_corridor`
+    (old pose from the landing). Request: hide the MAIN u = 4.8 edge below the E1 top (10.0), as `E1.hideEdges` does on the
+    other side. Curry r5.1, 2026-12-21.
+28. (curry-student-center, lane A, medium) **East exit toward Mugar Life Sciences.** The user: the corridor along the north wall
+    ends at another exit that faces Mugar Life Sciences, with Dodge Hall's ramp going down on its left. The PCA plan has it as
+    a glazed exit vestibule (plan px 25..100 x 232..405 = u 31.0..38.8, v 52.3..55.7) whose exterior glass is at u ≈ 38.8,
+    facing east; north of it a small service room, south of it an enclosed stair. Lane A's main block continues to u 48.9
+    there, with only a 1.0 m steel service door on the u = 48.9 face (v 52.25). Lane B's teleport uses that service door
+    (out world (146.87, 43.78)). Request: either cut the exterior back to the plan (exterior glazing + a glazed double door at
+    u ≈ 38.8, v 53.1..54.7; the strip u 38.8..48.9, v 52.3..55.7 becomes outdoors) or replace the service door with a glazed
+    entrance door; lane B then moves the door's out point. Curry r5.1.
+29. (curry-student-center, lane A + user, low / FYI) **North side of the corridor.** The plan is cut at the corridor's north
+    edge, which georeferences onto lane A's Curry/Blackman party wall (v 57.4..57.8). The user's walk-through puts the NU
+    tunnel to Ell Hall and the Northeastern University Campus Store on the corridor's north side, i.e. inside Blackman's
+    footprint. Lane B built both as fronts on the party wall (tunnel: red portal + closed doors; store: glass front + closed
+    door + shallow display). If the real boundary is further north, the party wall would move; no action unless the user
+    confirms. Curry r5.1.
+
+30. (ruggles-station, lane A `src/world/b/columbus/ruggles-station.js` + owner of `src/world/greenline/corridor.js`; **not yet: only after the
+    user confirms the structure** in `research/interiors/ruggles-station/structure.md`) **Ruggles concourse is a solid box.**
+    The concourse enclosure (U 1.5..68.1, V 13..48) has glazing from y 0 to 7.8 on the SW / SE / NE faces and a closed collider
+    `[P(1.5,13), P(1.5,48), P(68.1,48), P(68.1,13)]` 0..7.8. In reality the concourse is an upper level (≈ +3 m real; lane B proposes
+    y = +4.0 in the game) bridging the tracks and the lower busway, open at the NE face to the upper busway. Requested, once lane B
+    has the interior: drop that collider; on the SE (V 48) and NE (U 68.1) faces drop the 0..7.8 glazing (lane B builds the
+    concourse edge and the NE opening at y ≈ 4); keep the SW face glazing from y 4.0 up. greenline: the covered-track soffit at
+    -0.9 under U 0..68 needs holes for the Orange Line stair/escalator (≈ U 28..35, V 18..23) and the CR stair (≈ U 22..35,
+    V 36.5..40), or lane B hides it inside its OL hall (to be decided with the zone-3 specialist). Ruggles lead, 2026-12-21.
+31. (ruggles-station, lane A, same condition as 30) **Vault SE extension and NW wing colliders.** (a) SE extension (vault band
+    V 89.8..110.7): glazed walls 0..9, paver floor at 0.16, closed collider 0..9. Real: concourse floor at the upper level with
+    the SE entrance steps up to it; open/parking under the deck. Request: collider and floor removed, glazing from y ≈ 4 up, end
+    wall with a door opening at the top of the steps (lane B builds floor, steps and under-deck). (b) NW wing (wingPoly) collider
+    0..8.5: open it for the Forsyth lobby (U 58..71.5, V −4.3..13) and the Forsyth doors (bay at U 68.3, V 4.45). Ruggles lead.
+32. (ruggles-station, lane A, FYI / verify with the user first) **NE "bridge block" may be the upper busway.** U 71.5..97.7,
+    V 0..13.2 is built as a closed 7 m building (white wall 0..4, glazing 4..6.6, collider 0..7, roof, tubes on posts).
+    Commons photos ("MBTA buses at Ruggles station upper busway, December 2016", "Opening to upper busway at Ruggles station,
+    December 2025", "Busway bridge and side platform…, September 2025") suggest a bus road at concourse level with frosted
+    noise walls and white tube frames, i.e. the upper busway that crosses the tracks on the busway bridge. Question Q3 in
+    structure.md; no change until the user answers. Ruggles lead, 2026-12-21.
+33. (ruggles-station, lane A `src/world/b/columbus/ruggles-station.js`; supersedes the y = +4.0 in #30, same "after user confirmation"
+    condition) **Ruggles heights from BPDA absolute NAVD88 + MBTA GTFS riser counts** (research/interiors/ruggles-station/structure.md §1).
+    Grade (Forsyth St / lower busway) = NAVD88 3.0 = game 0. Concourse AND upper busway floor = 7.6 → **y +4.6** (27 risers from
+    Forsyth, 29 from the lower busway). BPDA tops: main roof 12.53 (+9.5; lane A 9.0), vault springing 14.05 (+11.05; lane A 9.0),
+    vault crest 20.5–21.25 (+17.5..18.25; lane A 15.6), NW wing roof 14.37 (+11.4; lane A 8.5), NE block roof 14.21 (+11.2; lane A 7.0).
+    Lane A's BPDA heights were taken over terrain that under the station is the deck / the cut. Requested: raise the vault ~2.05 m,
+    the NW wing and NE block roofs to ~11.4 / 11.2, optionally the main roof soffit 7.8 → ~8.4 (headroom over a +4.6 floor).
+    The NW wing (V 0..13) is the **upper busway** (bus road at +4.6, GTFS stop 17861 at U 48, V 5; Wikipedia: "north (upper)
+    part of the busway is level with the concourse"); the glass block is its screen wall, the white tubes its canopy. Under it
+    at y 0: Forsyth lobby (U 52..71.5) and the NU architecture studio (closed). The upper-busway road surface at +4.6 and its
+    ramp from Ruggles St (+3.3 at the OL exit) are exterior (lane A). Ruggles lead, phase 2, 2026-12-21.
+34. (ruggles-station, owner of `src/world/greenline/corridor.js`, FYI / low) **Ruggles cut is ~3 m too deep.** Real (BPDA terrain
+    + GTFS: 36 risers from the concourse at NAVD88 7.6 to the OL and CR platforms): platform tops NAVD88 ≈1.6 → game −1.4 ± 0.4
+    (greenline −4.45); top of rail ≈0.5 → −2.5 (greenline −5.6). The Track 2 ramp from the lower busway (y 0) to its platform is
+    only ~1.1 m. Not blocking: lane B can build against the current −4.45 and re-target later. Ruggles lead, phase 2, 2026-12-21.
+35. (ruggles-station, owner of `src/world/greenline/corridor.js`, FYI / low; follows #30 and #34) **Ruggles covered section vs the
+    station deck.** Found by the Z3 (below-deck) specialist, shots in `.agent/ruggles-below/`:
+    (a) greenline's flat soffit at −0.9 hides lane B's OL / CR hall ceilings (P + 4.0 = −0.45), the two light wells and the stair
+    wells (#30);
+    (b) the covered section runs U −30.6..76.3 (lane-A frame), wider than the real deck U 1.5..68.1, so its soffit and the NE
+    headwall at U ≈ 76 show past the deck ends;
+    (c) the OL platform polygon stops at U 68.2, but the real island (and its glazed shelter at U ≈ 75–80) continues NE into
+    the open cut;
+    (d) there is one open cut with no wall between the OL and CR tracks; lane B builds that wall under the deck;
+    (e) greenline's platforms at −4.45 are not walkable in the engine (request #14). Lane B covers its own part of the station with
+    WALK_ helpers plus a contained belowGrade() wrapper in src/world/interiors/ruggles-station.js (as Snell does).
+    Ruggles lead, 2026-12-21.
+36. (ruggles-station, lane A `src/world/b/columbus/ruggles-station.js`; together with #30/#31/#33, after user confirmation)
+    **The Ruggles upper level has no glass walls (user, 2026-12-21, with 5 reference photos).** Lane A puts `rgGlazing` walls from
+    0 to ROOF_B on the concourse faces (U 1.5 SW, V 48 SE, U 68.1 NE), on the NW wing strip (4.0–6.6), and from 0 to VSPR on the
+    SE extension sides and SE end (l0-l1, r0-r1, l1-r1). From inside, every one of these reads as glass. In the user's photos the
+    sides are open steel frames with blue trusses and sloped clerestory skylights, and the SE end is an open portal under the
+    fan lunette with a relief or mural band. Please replace the glazing ABOVE C (4.6) with open frames (posts and beams only).
+    Keep the fan lunette and the skylights. The glazed vault over the SE extension stays (photo upper-02). Lane B builds the guard
+    rails at the C edges. The matching colliders are the ones #30/#31/#33 already ask to open. Ruggles lead, r2, 2026-12-21.
+    #36 addendum (r2): shell-r2 measured the clerestory skylight band beside the vault as 4.3 ± 1 m wide (Commons "Ruggles Station
+    seen from International Village", CC BY-SA 4.0). Please cut that strip out of the main roof slab (7.8..9.0) along both vault
+    sides, V 13..89.8, so the sloped skylights can be built (the same roof also appears in #33).

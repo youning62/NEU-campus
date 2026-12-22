@@ -1,0 +1,2126 @@
+{
+ "version": "r5-l1",
+ "image": "research/raw/interiors/curry-student-center/user-2026-12-21/07-PCA-ground-floor-plan.jpg",
+ "image_size": [
+  1280,
+  1388
+ ],
+ "transform": {
+  "kind": "similarity (least squares, 5 control points)",
+  "px_per_m": 22.078,
+  "rotation_deg": -90.152,
+  "a": [
+   -0.00012007146952544098,
+   -0.045293345067136045
+  ],
+  "b": [
+   49.331876541728356,
+   56.831782404629536
+  ],
+  "formula": "u + i v = a * (x - i y) + b",
+  "rms_m": 0.612,
+  "control": [
+   {
+    "name": "WA north glass side meets the main west face",
+    "px": [
+     343,
+     1078
+    ],
+    "uv_fit": [
+     0.464,
+     41.426
+    ],
+    "uv_exterior": [
+     0.0,
+     41.0
+    ],
+    "err_m": 0.63
+   },
+   {
+    "name": "WA south glass side meets the main west face",
+    "px": [
+     1025,
+     1078
+    ],
+    "uv_fit": [
+     0.383,
+     10.536
+    ],
+    "uv_exterior": [
+     0.0,
+     10.6
+    ],
+    "err_m": 0.39
+   },
+   {
+    "name": "main SW corner (south facade x west face below the SW stair)",
+    "px": [
+     1253,
+     1090
+    ],
+    "uv_fit": [
+     -0.188,
+     0.21
+    ],
+    "uv_exterior": [
+     0.0,
+     0.0
+    ],
+    "err_m": 0.28
+   },
+   {
+    "name": "SW door (exit door of the SW stair enclosure) = exterior SW door",
+    "px": [
+     1117,
+     1092
+    ],
+    "uv_fit": [
+     -0.263,
+     6.37
+    ],
+    "uv_exterior": [
+     0.0,
+     6.0
+    ],
+    "err_m": 0.45
+   },
+   {
+    "name": "WA west front (bump glass) centre = exterior WA west face",
+    "px": [
+     683,
+     1350
+    ],
+    "uv_fit": [
+     -11.896,
+     26.059
+    ],
+    "uv_exterior": [
+     -11.5,
+     27.0
+    ],
+    "err_m": 1.02
+   }
+  ],
+  "checks": [
+   {
+    "name": "canopy entrance (plan \"diamond\" outer glass, centre) vs exterior canopy door",
+    "px": [
+     50,
+     1087
+    ],
+    "uv_fit": [
+     0.092,
+     54.698
+    ],
+    "uv_exterior": [
+     2.3,
+     52.0
+    ],
+    "err_m": 3.49
+   },
+   {
+    "name": "plan double door hall -> NW stair room vs exterior NW court door",
+    "px": [
+     297,
+     885
+    ],
+    "uv_fit": [
+     9.212,
+     43.486
+    ],
+    "uv_exterior": [
+     7.0,
+     42.9
+    ],
+    "err_m": 2.29
+   },
+   {
+    "name": "plan south entrance gap (Starbucks) vs exterior south door",
+    "px": [
+     1253,
+     677
+    ],
+    "uv_fit": [
+     18.518,
+     0.161
+    ],
+    "uv_exterior": [
+     25.4,
+     0.0
+    ],
+    "err_m": 6.88
+   },
+   {
+    "name": "plan WA south side door (bump) vs exterior WA door (west face)",
+    "px": [
+     905,
+     1290
+    ],
+    "uv_fit": [
+     -9.205,
+     15.996
+    ],
+    "uv_exterior": [
+     -11.5,
+     27.6
+    ],
+    "err_m": 11.83
+   }
+  ]
+ },
+ "columns": {
+  "row_e": {
+   "size_m": [
+    0.85,
+    0.85
+   ],
+   "px": [
+    [
+     352,
+     725
+    ],
+    [
+     485,
+     725
+    ],
+    [
+     617,
+     725
+    ],
+    [
+     750,
+     725
+    ],
+    [
+     883,
+     725
+    ],
+    [
+     1017,
+     725
+    ]
+   ],
+   "uv": [
+    [
+     16.452,
+     40.976
+    ],
+    [
+     16.436,
+     34.952
+    ],
+    [
+     16.42,
+     28.973
+    ],
+    [
+     16.404,
+     22.949
+    ],
+    [
+     16.388,
+     16.925
+    ],
+    [
+     16.372,
+     10.856
+    ]
+   ]
+  },
+  "row_m": {
+   "size_m": [
+    0.85,
+    0.85
+   ],
+   "px": [
+    [
+     352,
+     897
+    ],
+    [
+     485,
+     897
+    ],
+    [
+     617,
+     897
+    ],
+    [
+     750,
+     897
+    ],
+    [
+     883,
+     897
+    ],
+    [
+     1017,
+     897
+    ]
+   ],
+   "uv": [
+    [
+     8.661,
+     40.996
+    ],
+    [
+     8.646,
+     34.972
+    ],
+    [
+     8.63,
+     28.993
+    ],
+    [
+     8.614,
+     22.969
+    ],
+    [
+     8.598,
+     16.945
+    ],
+    [
+     8.582,
+     10.876
+    ]
+   ]
+  },
+  "row_H": {
+   "size_m": [
+    1.6,
+    1.0
+   ],
+   "px": [
+    [
+     352,
+     1075
+    ],
+    [
+     485,
+     1075
+    ],
+    [
+     617,
+     1075
+    ],
+    [
+     750,
+     1075
+    ],
+    [
+     883,
+     1075
+    ],
+    [
+     1015,
+     1075
+    ]
+   ],
+   "uv": [
+    [
+     0.599,
+     41.018
+    ],
+    [
+     0.583,
+     34.994
+    ],
+    [
+     0.567,
+     29.015
+    ],
+    [
+     0.551,
+     22.991
+    ],
+    [
+     0.536,
+     16.967
+    ],
+    [
+     0.52,
+     10.988
+    ]
+   ]
+  },
+  "market": {
+   "size_m": [
+    0.75,
+    0.75
+   ],
+   "px": [
+    [
+     160,
+     568
+    ],
+    [
+     218,
+     555
+    ],
+    [
+     160,
+     642
+    ],
+    [
+     160,
+     712
+    ],
+    [
+     220,
+     725
+    ],
+    [
+     160,
+     787
+    ],
+    [
+     218,
+     898
+    ]
+   ],
+   "uv": [
+    [
+     23.586,
+     49.653
+    ],
+    [
+     24.168,
+     47.024
+    ],
+    [
+     20.234,
+     49.662
+    ],
+    [
+     17.064,
+     49.67
+    ],
+    [
+     16.468,
+     46.954
+    ],
+    [
+     13.667,
+     49.679
+    ],
+    [
+     8.632,
+     47.066
+    ]
+   ]
+  },
+  "starbucks": {
+   "size_m": [
+    0.8,
+    0.8
+   ],
+   "px": [
+    [
+     1148,
+     382
+    ],
+    [
+     1148,
+     553
+    ]
+   ],
+   "uv": [
+    [
+     31.892,
+     4.881
+    ],
+    [
+     24.147,
+     4.901
+    ]
+   ]
+  }
+ },
+ "walls": {
+  "corr_ne": {
+   "px": [
+    [
+     -17,
+     405
+    ],
+    [
+     25,
+     405
+    ]
+   ],
+   "kind": "solid",
+   "note": "south wall of the grey service room (px 0-28 x 255-405)",
+   "uv": [
+    [
+     30.99,
+     57.65
+    ],
+    [
+     30.985,
+     55.748
+    ]
+   ]
+  },
+  "exit_inner": {
+   "px": [
+    [
+     25,
+     405
+    ],
+    [
+     100,
+     405
+    ]
+   ],
+   "kind": "glass_screen",
+   "note": "dashed: glass screen corridor | exit vestibule, doorway in the middle",
+   "uv": [
+    [
+     30.985,
+     55.748
+    ],
+    [
+     30.976,
+     52.351
+    ]
+   ]
+  },
+  "exit_outer": {
+   "px": [
+    [
+     25,
+     232
+    ],
+    [
+     100,
+     232
+    ]
+   ],
+   "kind": "exterior_glass",
+   "note": "dashed: exterior glazing facing east (Mugar), exit door",
+   "uv": [
+    [
+     38.821,
+     55.727
+    ],
+    [
+     38.812,
+     52.33
+    ]
+   ]
+  },
+  "exit_vest_n": {
+   "px": [
+    [
+     25,
+     405
+    ],
+    [
+     25,
+     232
+    ]
+   ],
+   "kind": "solid",
+   "doors_px_y": [
+    [
+     307,
+     353
+    ]
+   ],
+   "note": "closed double door to the grey service room",
+   "uv": [
+    [
+     30.985,
+     55.748
+    ],
+    [
+     38.821,
+     55.727
+    ]
+   ]
+  },
+  "exit_vest_s": {
+   "px": [
+    [
+     100,
+     397
+    ],
+    [
+     100,
+     232
+    ]
+   ],
+   "kind": "solid",
+   "doors_px_y": [
+    [
+     317,
+     337
+    ]
+   ],
+   "note": "closed door to the enclosed NE stair (px 100-183 x 307-432)",
+   "uv": [
+    [
+     31.338,
+     52.35
+    ],
+    [
+     38.812,
+     52.33
+    ]
+   ]
+  },
+  "corr_e_info": {
+   "px": [
+    [
+     100,
+     397
+    ],
+    [
+     100,
+     530
+    ],
+    [
+     80,
+     542
+    ]
+   ],
+   "kind": "solid",
+   "uv": [
+    [
+     31.338,
+     52.35
+    ],
+    [
+     25.314,
+     52.366
+    ],
+    [
+     24.773,
+     53.273
+    ]
+   ]
+  },
+  "party_liner": {
+   "px": [
+    [
+     -17,
+     405
+    ],
+    [
+     -17,
+     1030
+    ]
+   ],
+   "kind": "solid",
+   "note": "x -17 = just inside the exterior party wall (v 57.4-57.8); plan cut at x 0",
+   "uv": [
+    [
+     30.99,
+     57.65
+    ],
+    [
+     2.682,
+     57.725
+    ]
+   ]
+  },
+  "market_w": {
+   "px": [
+    [
+     80,
+     542
+    ],
+    [
+     73,
+     577
+    ],
+    [
+     73,
+     828
+    ],
+    [
+     100,
+     853
+    ],
+    [
+     135,
+     843
+    ]
+   ],
+   "kind": "solid",
+   "uv": [
+    [
+     24.773,
+     53.273
+    ],
+    [
+     23.189,
+     53.595
+    ],
+    [
+     11.82,
+     53.625
+    ],
+    [
+     10.685,
+     52.405
+    ],
+    [
+     11.133,
+     50.818
+    ]
+   ]
+  },
+  "market_n": {
+   "px": [
+    [
+     80,
+     542
+    ],
+    [
+     255,
+     542
+    ]
+   ],
+   "kind": "solid",
+   "uv": [
+    [
+     24.773,
+     53.273
+    ],
+    [
+     24.752,
+     45.347
+    ]
+   ]
+  },
+  "market_e": {
+   "px": [
+    [
+     255,
+     542
+    ],
+    [
+     255,
+     598
+    ],
+    [
+     267,
+     600
+    ],
+    [
+     247,
+     710
+    ],
+    [
+     262,
+     715
+    ],
+    [
+     262,
+     828
+    ]
+   ],
+   "kind": "solid",
+   "uv": [
+    [
+     24.752,
+     45.347
+    ],
+    [
+     22.216,
+     45.354
+    ],
+    [
+     22.124,
+     44.811
+    ],
+    [
+     17.144,
+     45.73
+    ],
+    [
+     16.916,
+     45.051
+    ],
+    [
+     11.798,
+     45.064
+    ]
+   ]
+  },
+  "hall_w": {
+   "px": [
+    [
+     262,
+     720
+    ],
+    [
+     300,
+     720
+    ],
+    [
+     300,
+     542
+    ],
+    [
+     255,
+     542
+    ]
+   ],
+   "kind": "solid",
+   "note": "red-outlined block west of the shops",
+   "uv": [
+    [
+     16.689,
+     45.051
+    ],
+    [
+     16.685,
+     43.33
+    ],
+    [
+     24.747,
+     43.309
+    ],
+    [
+     24.752,
+     45.347
+    ]
+   ]
+  },
+  "shops_front_a": {
+   "px": [
+    [
+     300,
+     612
+    ],
+    [
+     345,
+     612
+    ],
+    [
+     415,
+     614
+    ],
+    [
+     420,
+     660
+    ],
+    [
+     488,
+     670
+    ],
+    [
+     606,
+     703
+    ],
+    [
+     700,
+     696
+    ],
+    [
+     752,
+     690
+    ]
+   ],
+   "kind": "counter",
+   "uv": [
+    [
+     21.576,
+     43.317
+    ],
+    [
+     21.571,
+     41.279
+    ],
+    [
+     21.472,
+     38.109
+    ],
+    [
+     19.388,
+     37.888
+    ],
+    [
+     18.927,
+     34.809
+    ],
+    [
+     17.418,
+     29.468
+    ],
+    [
+     17.724,
+     25.21
+    ],
+    [
+     17.989,
+     22.854
+    ]
+   ]
+  },
+  "shops_front_b": {
+   "px": [
+    [
+     770,
+     600
+    ],
+    [
+     1000,
+     612
+    ]
+   ],
+   "kind": "counter",
+   "uv": [
+    [
+     22.063,
+     22.028
+    ],
+    [
+     21.492,
+     11.612
+    ]
+   ]
+  },
+  "shops_back_a": {
+   "px": [
+    [
+     300,
+     557
+    ],
+    [
+     345,
+     557
+    ],
+    [
+     415,
+     559
+    ],
+    [
+     420,
+     605
+    ],
+    [
+     488,
+     615
+    ],
+    [
+     606,
+     648
+    ],
+    [
+     700,
+     641
+    ],
+    [
+     752,
+     635
+    ]
+   ],
+   "kind": "solid",
+   "uv": [
+    [
+     24.067,
+     43.311
+    ],
+    [
+     24.062,
+     41.272
+    ],
+    [
+     23.963,
+     38.102
+    ],
+    [
+     21.879,
+     37.881
+    ],
+    [
+     21.418,
+     34.802
+    ],
+    [
+     19.909,
+     29.462
+    ],
+    [
+     20.215,
+     25.203
+    ],
+    [
+     20.48,
+     22.847
+    ]
+   ]
+  },
+  "shops_back_b": {
+   "px": [
+    [
+     770,
+     545
+    ],
+    [
+     1000,
+     557
+    ]
+   ],
+   "kind": "solid",
+   "uv": [
+    [
+     24.555,
+     22.021
+    ],
+    [
+     23.983,
+     11.605
+    ]
+   ]
+  },
+  "shops_mid": {
+   "px": [
+    [
+     752,
+     690
+    ],
+    [
+     770,
+     600
+    ],
+    [
+     770,
+     545
+    ],
+    [
+     752,
+     635
+    ]
+   ],
+   "kind": "solid",
+   "note": "thick diagonal wall at x 730-770",
+   "uv": [
+    [
+     17.989,
+     22.854
+    ],
+    [
+     22.063,
+     22.028
+    ],
+    [
+     24.555,
+     22.021
+    ],
+    [
+     20.48,
+     22.847
+    ]
+   ]
+  },
+  "shops_end": {
+   "px": [
+    [
+     1000,
+     612
+    ],
+    [
+     1022,
+     640
+    ],
+    [
+     1022,
+     557
+    ],
+    [
+     1000,
+     557
+    ]
+   ],
+   "kind": "solid",
+   "uv": [
+    [
+     21.492,
+     11.612
+    ],
+    [
+     20.221,
+     10.619
+    ],
+    [
+     23.981,
+     10.609
+    ],
+    [
+     23.983,
+     11.605
+    ]
+   ]
+  },
+  "sb_w": {
+   "px": [
+    [
+     1022,
+     228
+    ],
+    [
+     1022,
+     780
+    ]
+   ],
+   "kind": "solid",
+   "note": "purple lounge wall (photo 11)",
+   "uv": [
+    [
+     38.882,
+     10.569
+    ],
+    [
+     13.88,
+     10.636
+    ]
+   ]
+  },
+  "sb_diag": {
+   "px": [
+    [
+     1022,
+     780
+    ],
+    [
+     1090,
+     860
+    ]
+   ],
+   "kind": "solid",
+   "door_px": [
+    [
+     1035,
+     795
+    ],
+    [
+     1070,
+     836
+    ]
+   ],
+   "note": "double doors hall -> Starbucks",
+   "uv": [
+    [
+     13.88,
+     10.636
+    ],
+    [
+     10.249,
+     7.565
+    ]
+   ]
+  },
+  "sb_s": {
+   "px": [
+    [
+     1090,
+     860
+    ],
+    [
+     1150,
+     832
+    ],
+    [
+     1150,
+     740
+    ],
+    [
+     1253,
+     740
+    ]
+   ],
+   "kind": "solid",
+   "note": "restroom block",
+   "uv": [
+    [
+     10.249,
+     7.565
+    ],
+    [
+     11.51,
+     4.844
+    ],
+    [
+     15.677,
+     4.833
+    ],
+    [
+     15.664,
+     0.168
+    ]
+   ]
+  },
+  "sb_top": {
+   "px": [
+    [
+     1022,
+     228
+    ],
+    [
+     1253,
+     228
+    ]
+   ],
+   "kind": "solid",
+   "note": "beyond: hidden by the PCA logo (NOT FOUND), closed",
+   "uv": [
+    [
+     38.882,
+     10.569
+    ],
+    [
+     38.855,
+     0.107
+    ]
+   ]
+  },
+  "band_s": {
+   "px": [
+    [
+     185,
+     917
+    ],
+    [
+     213,
+     917
+    ],
+    [
+     213,
+     893
+    ],
+    [
+     345,
+     893
+    ]
+   ],
+   "kind": "solid",
+   "doors_px_x": [
+    [
+     252,
+     280
+    ],
+    [
+     305,
+     335
+    ]
+   ],
+   "note": "double doors (closed glass): the switchback stair room behind lies in the exterior open court",
+   "uv": [
+    [
+     7.776,
+     48.563
+    ],
+    [
+     7.772,
+     47.294
+    ],
+    [
+     8.859,
+     47.292
+    ],
+    [
+     8.843,
+     41.313
+    ]
+   ]
+  },
+  "wa_n_liner": {
+   "px": [
+    [
+     343,
+     893
+    ],
+    [
+     343,
+     1028
+    ]
+   ],
+   "kind": "solid",
+   "note": "inside the exterior main edge (7,41)-(0,41)",
+   "uv": [
+    [
+     8.844,
+     41.403
+    ],
+    [
+     2.729,
+     41.42
+    ]
+   ]
+  },
+  "hall_se": {
+   "px": [
+    [
+     1090,
+     860
+    ],
+    [
+     1090,
+     885
+    ],
+    [
+     1060,
+     885
+    ]
+   ],
+   "kind": "solid",
+   "uv": [
+    [
+     10.249,
+     7.565
+    ],
+    [
+     9.116,
+     7.568
+    ],
+    [
+     9.12,
+     8.927
+    ]
+   ]
+  },
+  "sw_vest_w": {
+   "px": [
+    [
+     1030,
+     885
+    ],
+    [
+     1025,
+     885
+    ],
+    [
+     1025,
+     1078
+    ]
+   ],
+   "kind": "solid",
+   "uv": [
+    [
+     9.124,
+     10.286
+    ],
+    [
+     9.124,
+     10.512
+    ],
+    [
+     0.383,
+     10.536
+    ]
+   ]
+  },
+  "kiosk": {
+   "px": [
+    [
+     915,
+     770
+    ],
+    [
+     990,
+     770
+    ],
+    [
+     990,
+     830
+    ],
+    [
+     915,
+     830
+    ],
+    [
+     915,
+     770
+    ]
+   ],
+   "kind": "solid",
+   "h": 2.6,
+   "uv": [
+    [
+     14.346,
+     15.481
+    ],
+    [
+     14.337,
+     12.084
+    ],
+    [
+     11.62,
+     12.091
+    ],
+    [
+     11.629,
+     15.488
+    ],
+    [
+     14.346,
+     15.481
+    ]
+   ]
+  }
+ },
+ "sb_ring": {
+  "c_px": [
+   1113,
+   389
+  ],
+  "r_counter_px": 50,
+  "r_ramp_out_px": 80,
+  "a0_deg": 165,
+  "a1_deg": 297,
+  "note": "image angles (0 = +x, 90 = +y down); ramp climbs clockwise from the west side to the bar platform",
+  "c_uv": [
+   31.579,
+   6.467
+  ],
+  "r_counter_m": 2.265,
+  "r_ramp_out_m": 3.623
+ },
+ "sb_platform": {
+  "px": [
+   [
+    1050,
+    228
+   ],
+   [
+    1253,
+    228
+   ],
+   [
+    1253,
+    395
+   ],
+   [
+    1163,
+    392
+   ],
+   [
+    1143,
+    330
+   ],
+   [
+    1060,
+    300
+   ]
+  ],
+  "uv": [
+   [
+    38.879,
+    9.301
+   ],
+   [
+    38.855,
+    0.107
+   ],
+   [
+    31.291,
+    0.127
+   ],
+   [
+    31.437,
+    4.203
+   ],
+   [
+    34.248,
+    5.101
+   ],
+   [
+    35.617,
+    8.857
+   ]
+  ]
+ },
+ "sb_bar": {
+  "back_bar": {
+   "px": [
+    [
+     1137,
+     233
+    ],
+    [
+     1250,
+     250
+    ]
+   ],
+   "uv": [
+    [
+     38.642,
+     5.361
+    ],
+    [
+     37.858,
+     0.245
+    ]
+   ]
+  },
+  "service": {
+   "px": [
+    [
+     1135,
+     270
+    ],
+    [
+     1248,
+     300
+    ]
+   ],
+   "uv": [
+    [
+     36.966,
+     5.456
+    ],
+    [
+     35.594,
+     0.342
+    ]
+   ]
+  }
+ },
+ "sb_entry": {
+  "px": [
+   [
+    1253,
+    615
+   ],
+   [
+    1253,
+    740
+   ]
+  ],
+  "uv": [
+   [
+    21.326,
+    0.153
+   ],
+   [
+    15.664,
+    0.168
+   ]
+  ]
+ },
+ "market_fix": {
+  "shelf_long": {
+   "px": [
+    [
+     90,
+     567
+    ],
+    [
+     225,
+     598
+    ]
+   ],
+   "uv": [
+    [
+     23.64,
+     52.823
+    ],
+    [
+     22.219,
+     46.713
+    ]
+   ]
+  },
+  "display_c1": {
+   "px": [
+    [
+     135,
+     628
+    ],
+    [
+     180,
+     658
+    ]
+   ],
+   "uv": [
+    [
+     20.871,
+     50.793
+    ],
+    [
+     19.507,
+     48.758
+    ]
+   ]
+  },
+  "display_c2": {
+   "px": [
+    [
+     152,
+     695
+    ],
+    [
+     168,
+     733
+    ]
+   ],
+   "uv": [
+    [
+     17.835,
+     50.031
+    ],
+    [
+     16.112,
+     49.311
+    ]
+   ]
+  },
+  "counter_l": {
+   "px": [
+    [
+     80,
+     785
+    ],
+    [
+     135,
+     830
+    ]
+   ],
+   "uv": [
+    [
+     13.767,
+     53.303
+    ],
+    [
+     11.722,
+     50.817
+    ]
+   ]
+  },
+  "checkout": {
+   "px": [
+    [
+     205,
+     727
+    ],
+    [
+     262,
+     822
+    ]
+   ],
+   "uv": [
+    [
+     16.379,
+     47.634
+    ],
+    [
+     12.069,
+     45.064
+    ]
+   ]
+  }
+ },
+ "dining": {
+  "pit_px": {
+   "px": [
+    [
+     477,
+     1097
+    ],
+    [
+     892,
+     1192
+    ]
+   ],
+   "uv": [
+    [
+     -0.412,
+     35.359
+    ],
+    [
+     -4.765,
+     16.573
+    ]
+   ]
+  },
+  "bump_px": {
+   "px": [
+    [
+     462,
+     1192
+    ],
+    [
+     905,
+     1350
+    ]
+   ],
+   "uv": [
+    [
+     -4.713,
+     36.049
+    ],
+    [
+     -11.923,
+     16.003
+    ]
+   ]
+  },
+  "rim_l_px": {
+   "px": [
+    [
+     345,
+     1097
+    ],
+    [
+     477,
+     1238
+    ]
+   ],
+   "uv": [
+    [
+     -0.396,
+     41.337
+    ],
+    [
+     -6.799,
+     35.376
+    ]
+   ]
+  },
+  "rim_r_px": {
+   "px": [
+    [
+     892,
+     1097
+    ],
+    [
+     1025,
+     1238
+    ]
+   ],
+   "uv": [
+    [
+     -0.462,
+     16.562
+    ],
+    [
+     -6.864,
+     10.555
+    ]
+   ]
+  },
+  "ramp_px": {
+   "px": [
+    [
+     362,
+     1028
+    ],
+    [
+     385,
+     1170
+    ]
+   ],
+   "uv": [
+    [
+     2.727,
+     40.559
+    ],
+    [
+     -3.708,
+     39.534
+    ]
+   ]
+  },
+  "mezz_outer_px": {
+   "px": [
+    [
+     342,
+     922
+    ],
+    [
+     1022,
+     1067
+    ]
+   ],
+   "uv": [
+    [
+     7.53,
+     41.452
+    ],
+    [
+     0.881,
+     10.67
+    ]
+   ]
+  },
+  "mezz_inner_px": {
+   "px": [
+    [
+     387,
+     922
+    ],
+    [
+     977,
+     1020
+    ]
+   ],
+   "uv": [
+    [
+     7.525,
+     39.414
+    ],
+    [
+     3.015,
+     12.703
+    ]
+   ]
+  },
+  "green_stair_px": {
+   "flight1": {
+    "px": [
+     [
+      455,
+      880
+     ],
+     [
+      470,
+      967
+     ]
+    ],
+    "uv": [
+     [
+      9.419,
+      36.329
+     ],
+     [
+      5.477,
+      35.66
+     ]
+    ]
+   },
+   "landing": {
+    "px": [
+     [
+      440,
+      967
+     ],
+     [
+      495,
+      1008
+     ]
+    ],
+    "uv": [
+     [
+      5.48,
+      37.019
+     ],
+     [
+      3.617,
+      34.533
+     ]
+    ]
+   },
+   "flight2": {
+    "px": [
+     [
+      387,
+      980
+     ],
+     [
+      478,
+      1005
+     ]
+    ],
+    "uv": [
+     [
+      4.898,
+      39.421
+     ],
+     [
+      3.755,
+      35.302
+     ]
+    ]
+   }
+  }
+ },
+ "nw": {
+  "diamond_px": {
+   "px": [
+    [
+     0,
+     983
+    ],
+    [
+     100,
+     983
+    ],
+    [
+     100,
+     1087
+    ],
+    [
+     0,
+     1087
+    ]
+   ],
+   "uv": [
+    [
+     4.809,
+     56.95
+    ],
+    [
+     4.797,
+     52.42
+    ],
+    [
+     0.086,
+     52.433
+    ],
+    [
+     0.098,
+     56.962
+    ]
+   ]
+  },
+  "gray_stair_px": {
+   "px": [
+    [
+     100,
+     917
+    ],
+    [
+     185,
+     1090
+    ]
+   ],
+   "uv": [
+    [
+     7.786,
+     52.413
+    ],
+    [
+     -0.06,
+     48.583
+    ]
+   ]
+  },
+  "switchback_room_px": {
+   "px": [
+    [
+     205,
+     917
+    ],
+    [
+     335,
+     1110
+    ]
+   ],
+   "uv": [
+    [
+     7.773,
+     47.657
+    ],
+    [
+     -0.984,
+     41.792
+    ]
+   ]
+  },
+  "ne_stair_px": {
+   "px": [
+    [
+     100,
+     307
+    ],
+    [
+     183,
+     432
+    ]
+   ],
+   "uv": [
+    [
+     35.415,
+     52.339
+    ],
+    [
+     29.743,
+     48.595
+    ]
+   ]
+  }
+ },
+ "cameras": [
+  {
+   "image": "01 exterior glass dining",
+   "px": [
+    683,
+    1700
+   ],
+   "uv": [
+    -27.749,
+    26.101
+   ],
+   "yaw_img_deg": 270,
+   "features": "WA front glass, 4 round front columns, CURRY STUDENT CENTER band",
+   "confidence": "high"
+  },
+  {
+   "image": "02 dining red columns",
+   "px": [
+    975,
+    1000
+   ],
+   "uv": [
+    3.921,
+    12.791
+   ],
+   "yaw_img_deg": 180,
+   "features": "H-row columns left, row-m columns right, bridge above left, F1 edge glass right, green stair far end, raised right rim + riser at H column 883",
+   "confidence": "medium"
+  },
+  {
+   "image": "03 green glass stair",
+   "px": [
+    560,
+    830
+   ],
+   "uv": [
+    11.671,
+    31.567
+   ],
+   "yaw_img_deg": 150,
+   "features": "stair foot near row-m column 485, gallery glass behind, WA glass far right",
+   "confidence": "medium"
+  },
+  {
+   "image": "04 dining red columns b",
+   "px": [
+    900,
+    960
+   ],
+   "uv": [
+    5.742,
+    16.183
+   ],
+   "yaw_img_deg": 190,
+   "features": "same band as 02, closer to the H row",
+   "confidence": "low"
+  },
+  {
+   "image": "05 dining pit + mezzanine",
+   "px": [
+    400,
+    1120
+   ],
+   "uv": [
+    -1.445,
+    38.849
+   ],
+   "yaw_img_deg": 0,
+   "features": "camera on the raised west (left) rim, rails dropping into the pit, bridge + WA glass right, green stair + Taco Bell left",
+   "confidence": "medium"
+  },
+  {
+   "image": "06 food shops high tables",
+   "px": [
+    400,
+    700
+   ],
+   "uv": [
+    17.579,
+    38.798
+   ],
+   "yaw_img_deg": 0,
+   "features": "shop counters left (top edge), row-e red columns + bins right, Starbucks at the far end",
+   "confidence": "high"
+  },
+  {
+   "image": "08 corridor bookstore info",
+   "px": [
+    69,
+    769
+   ],
+   "uv": [
+    14.493,
+    53.799
+   ],
+   "yaw_img_deg": 180,
+   "features": "r5.1: looking north at the corridor north wall: tunnel opening left, BOOKSTORE, i pillar, map wall right, white desk front right (user: tunnel -> store -> info on the left walking east)",
+   "confidence": "medium"
+  },
+  {
+   "image": "09 corridor info map wall",
+   "px": [
+    36,
+    427
+   ],
+   "uv": [
+    29.987,
+    55.252
+   ],
+   "yaw_img_deg": 90,
+   "features": "r5.1: from the east end looking west: big circle map wall right (north wall), wood counters + circles wall, white desk + i far",
+   "confidence": "medium"
+  },
+  {
+   "image": "10 Starbucks round counter ramp",
+   "px": [
+    1133,
+    520
+   ],
+   "uv": [
+    25.643,
+    5.577
+   ],
+   "yaw_img_deg": 270,
+   "features": "r5.1: looking east: ring parapet (raised bar platform) left-centre, ramp mouth front, ramp curving right (south) to the back, booths + windows right",
+   "confidence": "medium"
+  },
+  {
+   "image": "11 Starbucks lounge",
+   "px": [
+    1090,
+    700
+   ],
+   "uv": [
+    17.496,
+    7.546
+   ],
+   "yaw_img_deg": 265,
+   "features": "purple wall left (x 1022), tan column with TV right (1148, 553), counter far",
+   "confidence": "medium"
+  },
+  {
+   "image": "12 Starbucks counter",
+   "px": [
+    1089,
+    325
+   ],
+   "uv": [
+    34.481,
+    7.546
+   ],
+   "yaw_img_deg": 0,
+   "features": "r5.1: on the bar platform aisle looking south: service counter + menu boards left, siren on the south glass ahead right, ramp-top rail ahead",
+   "confidence": "medium"
+  },
+  {
+   "image": "13 PCA render dining",
+   "px": [
+    560,
+    1150
+   ],
+   "uv": [
+    -2.823,
+    31.606
+   ],
+   "yaw_img_deg": 200,
+   "features": "render: mezzanine across, red columns, folding doors on the WA glass left",
+   "confidence": "low"
+  }
+ ],
+ "not_found": [
+  "east part of the floor beyond y 228 under the PCA logo (closed off)",
+  "corridor north side (tunnel to Ell, Campus Store, info/map walls): beyond the plan cut edge -> placed on the party liner from photos 08/09 + the user walk-through",
+  "shop names other than those readable in photos 05/06 (Taco Bell, UBURGER, boost, Kitchen, Popeyes): plain panels",
+  "kiosk at px (915-990, 770-830): purpose not readable -> closed white box",
+  "switchback stair room + porch (px 205-345, 917-1215): lies in the exterior module's open NW court -> not built",
+  "WA bump side doors (px 462/905, y 1268-1310): no exterior door there -> not built",
+  "what is inside area 1 (red outline): not modelled by request"
+ ]
+}
