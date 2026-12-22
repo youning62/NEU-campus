@@ -1,0 +1,260 @@
+{
+ "frame": {
+  "origin_world": [
+   -38.2,
+   -9.1
+  ],
+  "TU": [
+   -0.8688815010759081,
+   0.49502013806316675
+  ],
+  "NV": [
+   0.4923833460838891,
+   0.8703784467111034
+  ],
+  "note": "W(u,v) = origin + u*TU + v*NV; left-handed in plan view"
+ },
+ "levels": {
+  "grade": 0.15,
+  "cage": 0.15,
+  "l1": 0.79,
+  "l2": null,
+  "cage_eave_in": 10.8,
+  "annex_roof": 7.8
+ },
+ "lines": {
+  "hall_foot": [
+   [
+    -0.0,
+    0.0
+   ],
+   [
+    57.775,
+    0.0
+   ],
+   [
+    57.729,
+    50.752
+   ],
+   [
+    -0.0,
+    52.54
+   ]
+  ],
+  "hall_ui": [
+   [
+    0.3,
+    0.3
+   ],
+   [
+    57.475,
+    0.3
+   ],
+   [
+    57.429,
+    50.461
+   ],
+   [
+    0.3,
+    52.231
+   ]
+  ],
+  "annex_foot": [
+   [
+    -0.0,
+    40.212
+   ],
+   [
+    -7.752,
+    40.14
+   ],
+   [
+    -18.543,
+    40.189
+   ],
+   [
+    -18.5,
+    53.262
+   ],
+   [
+    57.731,
+    53.335
+   ],
+   [
+    57.729,
+    50.752
+   ],
+   [
+    -0.0,
+    52.54
+   ]
+  ],
+  "annex_notch": [
+   [
+    -0.0,
+    40.212
+   ],
+   [
+    -7.752,
+    40.14
+   ],
+   [
+    -18.543,
+    40.189
+   ],
+   [
+    -18.5,
+    53.262
+   ],
+   [
+    0.0,
+    53.28
+   ],
+   [
+    -0.0,
+    52.54
+   ]
+  ],
+  "annex_notch_ui": [
+   [
+    -0.3,
+    40.509
+   ],
+   [
+    -7.753,
+    40.44
+   ],
+   [
+    -18.242,
+    40.488
+   ],
+   [
+    -18.201,
+    52.962
+   ],
+   [
+    -0.3,
+    52.98
+   ],
+   [
+    -0.3,
+    52.54
+   ]
+  ]
+ },
+ "rooms": [
+  {
+   "id": "cage",
+   "poly": [
+    [
+     0.3,
+     0.3
+    ],
+    [
+     57.475,
+     0.3
+    ],
+    [
+     57.429,
+     50.461
+    ],
+    [
+     0.3,
+     52.231
+    ]
+   ],
+   "y": "cage",
+   "conf": "exterior+eap",
+   "src": "EAP-Cabot-Cage p2 (\"Cage\", floor 1); huntnews CabotTrack_01_23_2026 (track + turf + nets inside the glass hall); NGN 2022-05 testing photos",
+   "note": "the whole glazed hall = one volume; its SE side is a solid wall with a door to the hallway (NGN 041122_AS_Cabot_Testing_07)"
+  },
+  {
+   "id": "annex_l1",
+   "poly": [
+    [
+     -0.3,
+     40.509
+    ],
+    [
+     -7.753,
+     40.44
+    ],
+    [
+     -18.242,
+     40.488
+    ],
+    [
+     -18.201,
+     52.962
+    ],
+    [
+     -0.3,
+     52.98
+    ],
+    [
+     -0.3,
+     52.54
+    ]
+   ],
+   "y": "l1",
+   "conf": "exterior+eap",
+   "src": "EAP F1: entrance 1 -> hallway -> main office, 2 stair arrows north of the office; partition positions NOT known",
+   "note": "lobby/vestibule + main office + stairs inside; the internal walls are ASK (keep the room open, one desk max)"
+  }
+ ],
+ "doors": [
+  {
+   "id": "quad_main",
+   "label": "Main entrance (Cabot Quad)",
+   "zh": "\u4e3b\u5165\u53e3\uff08\u5361\u4f2f\u7279\u5e7f\u573a\uff09",
+   "conf": "exterior+photo",
+   "c": [
+    -2.865,
+    40.234
+   ],
+   "w": 1.9,
+   "n": [
+    0.0,
+    -1.0
+   ],
+   "out": [
+    -2.865,
+    38.034
+   ],
+   "in": [
+    -2.865,
+    41.834
+   ],
+   "y_out": 0.15,
+   "y": "l1",
+   "src": "exterior annex door (cabot-center.js dr0..dr1, world (-15.9, 24.5)); photo: granite-clad annex face with GODFREY LOWELL CABOT lettering, 4 steps + ramp, door group of ~4 glazed pairs WIDER than the exterior's 1.9 m door (sv_2024-09_TEbbDY_h206, huntnews Cabot.jpeg); exact door-group extent: shell specialist measures"
+  },
+  {
+   "id": "cage_quad_service",
+   "label": null,
+   "conf": "photo",
+   "face": "hall NE (u = 0)",
+   "v_range": [
+    8.0,
+    22.0
+   ],
+   "open": false,
+   "src": "3 grey steel door pairs at grade in the brick base (sv_2024-09_X1Jb_h200/h230/h260); positions to measure (rough ray cast v 10-20); closed doors only"
+  },
+  {
+   "id": "cage_hall_door",
+   "conf": "eap+photo",
+   "face": "hall SE wall (v = 52.5 side)",
+   "open": true,
+   "src": "EAP F1 (Cage door off the hallway, AED by it); NGN 041122_AS_Cabot_Testing_07 (door in the tall solid wall); POSITION ASK"
+  }
+ ],
+ "not_found": [
+  "metric floor plan of any floor (only the schematic EAP maps; Google Maps has no indoor map for Cabot)",
+  "internal partitions of the annex (lobby / main office / stair positions)",
+  "where the F1 hallway runs between the Cage and Barletta (the exterior strip along the SE face is only 0.7-2.6 m wide)",
+  "stair type/size and the floor-2 level",
+  "Solomon Court position: EAP puts it on floor 2 SE of the Cage, which is inside lane A's Barletta 15.3 m block (assumption to confirm)",
+  "track layout (lane count, oval vs straights) and infield extents in the Cage"
+ ]
+}

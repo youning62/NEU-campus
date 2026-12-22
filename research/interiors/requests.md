@@ -337,3 +337,16 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
     Husky** is still in the game (2026-12-22 build, `research/raw/interiors/ell-tunnel/game/ell_lobby_e.png` shows two statues).
     The lobby is being reworked from new user photos in r3; please retire the exterior statue's geometry (keep the label/teleport
     if wanted) before that review. Ell lead, r3, 2026-12-22.
+41. (cabot-center, lane A `src/world/b/westvillage/cabot-center.js` + baked `assets/glb/westvillage/cabot-center.glb`) **Cabot
+    interior: open the colliders and fix the quad entrance.** (a) `ctx.colliders.addPolygon(HALL, 0, RIDGE)` and
+    `ctx.colliders.addPolygon(ANNEXP, 0, ANNEX_H)` fill the whole Cage and annex: please replace them with edge colliders
+    along the facades, with a gap at the quad entrance (annex north face, plan u ≈ −10..−3.5 of the interior frame, i.e. around
+    the existing door at world (-15.9, 24.5); exact jambs follow from the shell specialist). (b) The annex north face is
+    granite-panel cladding with the lettering "GODFREY LOWELL CABOT / PHYSICAL EDUCATION CENTER" over a buff brick base,
+    a recessed glazed door group (~4 door pairs + side lights, wider than the modelled 1.9 m door), **4 granite steps + a
+    landing at ≈ +0.64 m** and a ramp with black rails running along the hall's NE face (huntnewsnu.com 2024/03 Cabot.jpeg,
+    Google Street View trekker 2024-09 panos TEbbDYQiPogTZtGCntoiKQ / NJYEkn2G8U9MfLHE_JYf6g). The interior lobby floor is at
+    0.79 to match. (c) FYI: the hall's NE brick base has 3 grey steel door pairs at grade (Street View X1JbOKGpWNkw56Em_2NP8w).
+    (d) FYI for later (Solomon Court, not yet scheduled): the EAP maps put Solomon Court on floor 2 SE of the Cage, which by
+    topology is the 15.3 m block that `barletta-natatorium.js` models as the pool hall; to be confirmed with the user first.
+    Cabot lead, 2026-12-22.
