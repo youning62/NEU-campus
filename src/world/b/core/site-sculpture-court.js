@@ -28,10 +28,20 @@ export const replaces = [];
 const NAME = 'site-sculpture-court';
 const DY = PLAN.DY;
 
-/** dock surface height (ramp: linear from 0 at the top edge to DY at the bottom; floor: DY) */
+/** signed distance of p from line a-b, positive on ref's side */
+function sd(a, b, x, z, ref) {
+  const nx = -(b[1] - a[1]), nz = b[0] - a[0], L = Math.hypot(nx, nz);
+  const v = ((x - a[0]) * nx + (z - a[1]) * nz) / L, r = (ref[0] - a[0]) * nx + (ref[1] - a[1]) * nz;
+  return r > 0 ? v : -v;
+}
+/** dock surface height. Ramp: ruled surface, 0 on the drive-edge chord top[0]-top[1], DY on the bottom line bot[0]-bot[1]
+ *  (same formula as .agent/site-core/court_plan.py / bl/court_build.py); floor: DY */
 function pitY(x, z) {
-  const R = PLAN.ramp, [t0] = R.top;
-  if (pip(x, z, R.poly)) { const s = (x - t0[0]) * R.d[0] + (z - t0[1]) * R.d[1]; return Math.max(DY, Math.min(0, (DY * s) / R.len)); }
+  const R = PLAN.ramp, [t0, t1] = R.top, [b0, b1] = R.bot;
+  if (pip(x, z, R.poly)) {
+    const s1 = sd(t0, t1, x, z, b0), s2 = sd(b0, b1, x, z, t0);
+    return DY * (s1 <= 0 ? 0 : s2 <= 0 ? 1 : s1 / (s1 + s2));
+  }
   return DY;
 }
 
@@ -43,6 +53,7 @@ export async function build(ctx) {
   // canvas textures are restored by name): path asphalt, brick bands / plazas, granite bed curbs
   const pave = K.reg(MAT.pave(), { shadow: false }), asph = K.reg(MAT.asphalt(), { shadow: false }), granite = K.reg(MAT.granite());
   slab(K, asph, PLAN.asphalt, 0.07, { sides: false });
+  slab(K, asph, PLAN.landing || [], 0.07, { sides: false });   // bridge-stair landing
   slab(K, pave, PLAN.bands.concat(PLAN.plaza), 0.072, { sides: false });
   for (const b of PLAN.beds) curb(K, granite, b, { w: 0.2, y: 0.17, off: 0.1 });
 
@@ -51,9 +62,11 @@ export async function build(ctx) {
   for (const [x, z] of pr.bollards) C.addCircle(x, z, 0.13, 0, 1.0, 6);
   for (const [x, z] of pr.tables) C.addCircle(x, z, 0.5, 0, 0.75, 8);
   for (const [x, z, r] of pr.drums) C.addCircle(x, z, r + 0.05, 0, 0.54, 12);
+  for (const [x, z, r, h] of pr.piers || []) C.addCircle(x, z, r, 0, h, 12);
   for (const [[x, z], a] of pr.bigbelly) C.addBox(x, z, 1.4, 0.7, -a, 0, 1.3);
   for (const [[x, z], a] of pr.benches) C.addBox(x, z, 1.85, 0.6, -a, 0, 0.5);
-  { const s = pr.seatwall, n = 18, arc = []; for (let i = 0; i <= n; i++) { const t = s.a0 + ((s.a1 - s.a0) * i) / n; arc.push([s.c[0] + Math.cos(t) * s.r, s.c[1] + Math.sin(t) * s.r]); } C.addPolyline(arc, 0, 0.46); }
+  C.addPolyline(pr.seatwall.pts, 0, 0.46);                                             // curved granite seat wall (island 15)
+  for (const [k, x, z, , r] of pr.trees || []) C.addCircle(x, z, k === 'conifer' ? Math.max(0.15, r * 0.12) : k === 'multi' || k === 'birch' ? 0.45 : r + 0.05, 0, 4.0, 8);   // trunks
   C.addCircle(pr.sphere.c[0], pr.sphere.c[1], pr.sphere.basin, 0, 0.4, 20);
   C.addCircle(pr.sphere.c[0], pr.sphere.c[1], pr.sphere.r, 0, 3.0, 12);
   C.addCircle(pr.harp[0], pr.harp[1], 0.66, 0, 2.0, 12);
@@ -70,19 +83,20 @@ export async function build(ctx) {
   { const [[a, b], [c, d]] = pr.barrier; C.addPolyline([[a, b], [c, d]], 0, 1.1); }
 
   // ------------------------------------------------ sunken dock: fences / rails at grade, walls + vehicles in the pit
-  C.addPolyline(PLAN.pitN, 0, 1.25);
+  C.addPolyline(PLAN.pitNfence || PLAN.pitN, 0, 1.25);
   C.addPolyline(PLAN.pitS, 0, 1.25);
   { const p = PLAN.pit, top = PLAN.ramp.top, ring = p.concat([p[0]]);
     for (let i = 0; i < p.length; i++) {
       const a = ring[i], b = ring[i + 1], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
       const onTop = Math.abs((m[0] - top[0][0]) * (top[1][1] - top[0][1]) - (m[1] - top[0][1]) * (top[1][0] - top[0][0])) / Math.hypot(top[1][0] - top[0][0], top[1][1] - top[0][1]) < 0.05;
-      if (!onTop) C.addPolyline([a, b], DY - 1, 0);                                       // retaining walls / dock wall
+      if (!onTop && !(pip(a[0], a[1], PLAN.ramp.poly) && pip(b[0], b[1], PLAN.ramp.poly) && pitY(a[0], a[1]) > -0.03 && pitY(b[0], b[1]) > -0.03)) C.addPolyline([a, b], DY - 1, 0);                                       // retaining walls / dock wall
     } }
-  const tBox = (x, z, a, len, w, off) => C.addBox(x + Math.cos(a) * off, z + Math.sin(a) * off, len, w, -a, DY, DY + 3.5);
-  for (const [x, z, a] of pr.trucks) tBox(x, z, a, 7.0, 2.45, -0.2);
-  { const [x, z, a] = pr.compactor; tBox(x, z, a, 3.7, 2.2, 0); }
+  // vehicles parked nose-up on the lower ramp (base height = ramp surface at the centre; the tilt is small)
+  const tBox = (x, z, a, by, len, w, off) => C.addBox(x + Math.cos(a) * off, z + Math.sin(a) * off, len, w, -a, by - 0.4, by + 3.7);
+  for (const [x, z, a, by] of pr.trucks) tBox(x, z, a, by, 7.0, 2.45, -0.2);
+  { const [x, z, a, by] = pr.compactor; tBox(x, z, a, by, 3.7, 2.2, 0); }
   for (const [x, z, a] of pr.chillers) C.addBox(x, z, 3.0, 2.35, -a, DY, DY + 3.8);
-  C.addPolyline([[152.6, 126.9], [154.2, 131.3]], DY, DY + 2.05);
+  C.addPolyline(pr.scrim, DY, DY + 2.05);                                           // scrim fence + banner
   // walkable: the ramp and the dock floor sit below the ground plane; the engine's walkable.heightAt never returns
   // less than 0, so inside the pit outline the surface height comes from here (wrapper, pit polygon only)
   ctx.walkable.addFn(PLAN.ramp.poly, pitY);
@@ -117,11 +131,12 @@ export async function build(ctx) {
   });
 
   // ------------------------------------------------ keep-outs: paved parts block legacy scatter + greenery; lawns,
-  // beds and the planted fill are flagged so greenery plants its LiDAR / inventory trees there
-  const block = [PLAN.pit, PLAN.pond, PLAN.patio, ...PLAN.asphalt.map((p) => p.o), ...PLAN.bands.map((p) => p.o), ...PLAN.plaza.map((p) => p.o), ...PLAN.apron.map((p) => p.o)];
+  // lawns are flagged so greenery plants its LiDAR / inventory trees there; beds / fill carry the GLB's hand-modelled trees
+  const block = [PLAN.pit, PLAN.pond, PLAN.patio, ...PLAN.asphalt.map((p) => p.o), ...PLAN.bands.map((p) => p.o), ...PLAN.plaza.map((p) => p.o), ...PLAN.apron.map((p) => p.o), ...(PLAN.landing || []).map((p) => p.o)];
   keepOut(ctx, block);
   const flag = (r) => { const k = r.slice(); k.trees = 'greenery'; return k; };
-  keepOut(ctx, [...PLAN.lawns, ...PLAN.beds, ...PLAN.fill.map((p) => p.o)].map(flag));
+  keepOut(ctx, PLAN.lawns.map(flag));
+  keepOut(ctx, [...PLAN.beds, ...PLAN.fill.map((p) => p.o)]);   // islands / planting: hand-modelled trees (GLB), no LiDAR crowns
   ctx.labels.add({ name: 'Snell Library loading dock', zh: '斯内尔图书馆装卸区', poly: PLAN.floor, kind: 'area', priority: 1 });
   K.finish();
 }
