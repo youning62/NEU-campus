@@ -115,7 +115,8 @@ export async function build(ctx) {
     const GK = G.slice(); GK.trees = 'greenery';                                   // greenery plants LiDAR crowns (opt-in)
     keepOut(ctx, [GK, EGAN.land]);
   }
-  keepOut(ctx, [DATA.sq.lawn, DATA.sp.lawn, ellipse(HP[0], HP[1], HP_R + 2, HP_R + 2, 0, 24)]);
+  // (Sculpture Park keep-outs: site-sculpture-court.js, which flags its lawns / beds for greenery)
+  keepOut(ctx, [DATA.sq.lawn, ellipse(HP[0], HP[1], HP_R + 2, HP_R + 2, 0, 24)]);
   // compass-rose planting beds: greenery plants LiDAR crowns there (opt-in, as Centennial's oval / Krentzman's park)
   keepOut(ctx, DATA.hp.beds.map((b) => { const k = b.slice(); k.trees = 'greenery'; return k; }));
   void bollard;

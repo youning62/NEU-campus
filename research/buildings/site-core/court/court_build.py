@@ -1,0 +1,538 @@
+"""Headless: build assets/blender/core/site-sculpture-court.blend from src/world/b/core/_site/court-plan.json.
+blender -b --python .agent/site-core/bl/court_build.py
+Game coords (x east, z south, y up) -> Blender (x, -z, y)."""
+import bpy, bmesh, json, math, random, sys
+sys.path.append("/usr/local/lib/python3.13/site-packages")
+import numpy as np
+from mathutils import Vector
+from mathutils.geometry import tessellate_polygon
+
+REPO = '/home/user/neu-campus'
+P = json.load(open(REPO + '/src/world/b/core/_site/court-plan.json'))
+OUT = REPO + '/assets/blender/core/site-sculpture-court.blend'
+SRC = REPO + '/assets/blender/core/site-core-paths.blend'
+DY = P['DY']
+rnd = random.Random(11)
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+# ------------------------------------------------------------------ materials
+with bpy.data.libraries.load(SRC, link=False) as (src, dst):
+    dst.materials = ['site-brick-pave', 'site-asphalt-walk', 'stone:#b3b0a8:1.5:0.35:0.8:null']
+MB, MA, MG = [bpy.data.materials[n] for n in ('site-brick-pave', 'site-asphalt-walk', 'stone:#b3b0a8:1.5:0.35:0.8:null')]
+
+def srgb2lin(c):
+    c = c / 255.0 if c > 1 else c
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+def hexcol(h):
+    h = h.lstrip('#'); return tuple(srgb2lin(int(h[i:i + 2], 16)) for i in (0, 2, 4)) + (1.0,)
+
+def vcol(h):
+    h = h.lstrip('#'); return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)) + (1.0,)   # bmesh byte colours take sRGB
+def mat_vc(name, met, rough, tex=None):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree
+    b = nt.nodes['Principled BSDF']; b.inputs['Metallic'].default_value = met; b.inputs['Roughness'].default_value = rough
+    ca = nt.nodes.new('ShaderNodeVertexColor'); ca.layer_name = 'Col'
+    if tex is None:
+        nt.links.new(ca.outputs['Color'], b.inputs['Base Color'])
+    else:
+        ti = nt.nodes.new('ShaderNodeTexImage'); ti.image = tex
+        mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs['Factor'].default_value = 1.0
+        nt.links.new(ti.outputs['Color'], mx.inputs['A']); nt.links.new(ca.outputs['Color'], mx.inputs['B'])
+        nt.links.new(mx.outputs['Result'], b.inputs['Base Color'])
+    return m
+# speckle texture (neutral, mean ~0.85) for the tinted ground / planting / concrete material
+N = 256
+g = np.random.default_rng(5)
+base = 0.95 + 0.06 * g.standard_normal((N, N))
+for k in (4, 16):
+    lo = g.standard_normal((N // k, N // k)); base += 0.05 * np.kron(lo, np.ones((k, k)))
+base = np.clip(base, 0.55, 1.0)
+img = bpy.data.images.new('court_speckle', N, N, alpha=False)
+px = np.dstack([base, base, base, np.ones_like(base)]).astype(np.float32)
+img.pixels.foreach_set(px.ravel()); img.pack()
+MT = mat_vc('court-tint', 0.0, 0.92, img)
+MV = mat_vc('court-vc', 0.0, 0.7)
+MM = mat_vc('court-metal', 0.75, 0.35)
+ML = bpy.data.materials.new('lamp-court'); ML.use_nodes = True
+lb = ML.node_tree.nodes['Principled BSDF']; lb.inputs['Base Color'].default_value = hexcol('#f6efdc'); lb.inputs['Emission Color'].default_value = hexcol('#ffd9a0'); lb.inputs['Emission Strength'].default_value = 1.0; lb.inputs['Roughness'].default_value = 0.3
+simg = bpy.data.images.load(REPO + '/.agent/site-core/court_signs.png'); simg.pack()
+MS = bpy.data.materials.new('court-signs'); MS.use_nodes = True
+sb = MS.node_tree.nodes['Principled BSDF']; st = MS.node_tree.nodes.new('ShaderNodeTexImage'); st.image = simg
+MS.node_tree.links.new(st.outputs['Color'], sb.inputs['Base Color']); sb.inputs['Roughness'].default_value = 0.8
+
+# ------------------------------------------------------------------ mesh buckets
+class Bucket:
+    def __init__(s, name, mat, uvmode='world'):
+        s.name, s.mat, s.uvmode = name, mat, uvmode
+        s.bm = bmesh.new(); s.col = s.bm.loops.layers.color.new('Col'); s.uv = s.bm.loops.layers.uv.new('UVMap')
+    def face(s, vs, col, uvs=None):
+        bv = [s.bm.verts.new(v) for v in vs]
+        try: f = s.bm.faces.new(bv)
+        except ValueError: return None
+        for i, l in enumerate(f.loops):
+            l[s.col] = col
+            if uvs is not None: l[s.uv].uv = uvs[i]
+            elif s.uvmode == 'world':
+                co = l.vert.co
+                # walls: use the horizontal run + height
+                l[s.uv].uv = (co.x, 1 - co.y)
+        return f
+    def finish(s, coll):
+        bmesh.ops.remove_doubles(s.bm, verts=s.bm.verts, dist=0.0005)
+        me = bpy.data.meshes.new(s.name); s.bm.to_mesh(me); me.materials.append(s.mat)
+        ob = bpy.data.objects.new(s.name, me); coll.objects.link(ob)
+        if me.color_attributes:
+            me.color_attributes.active_color = me.color_attributes['Col']; me.color_attributes.render_color_index = me.color_attributes.find('Col')
+        return ob
+
+BK = {k: Bucket('site-sculpture-court:' + k, m) for k, m in (('brick', MB), ('asphalt', MA), ('granite', MG), ('tint', MT), ('vc', MV), ('metal', MM), ('lamp', ML), ('signs', MS))}
+W = lambda x, z, y: Vector((x, -z, y))
+WHITE = (1, 1, 1, 1)
+
+def tris_of(rings):
+    """rings: list of [ [x,z],... ] (outer first, holes after) -> list of triangles (each 3 [x,z])"""
+    loops = [[Vector((p[0], p[1], 0)) for p in r] for r in rings]
+    T = tessellate_polygon(loops)
+    flat = [p for r in rings for p in r]
+    return [(flat[a], flat[b], flat[c]) for a, b, c in T]
+def area2(r): return sum(r[i][0] * r[(i + 1) % len(r)][1] - r[(i + 1) % len(r)][0] * r[i][1] for i in range(len(r))) / 2
+def flat(bk, rings, y, col=WHITE):
+    for a, b, c in tris_of(rings):
+        va, vb, vc = W(a[0], a[1], y), W(b[0], b[1], y), W(c[0], c[1], y)
+        n = (vb - va).cross(vc - va)
+        bk.face([va, vb, vc] if n.z > 0 else [va, vc, vb], col)
+def walls(bk, r, y0, y1, col=WHITE, outward=True, uvw=True):
+    """vertical faces along closed ring r, normals outward (ring orientation-independent)"""
+    s = 1 if area2(r) > 0 else -1     # game xz area>0 means clockwise in Blender(x,-z)? handle via normal check
+    n = len(r); acc = 0.0
+    for i in range(n):
+        a, b = r[i], r[(i + 1) % n]
+        L = math.dist(a, b)
+        if L < 1e-4: continue
+        vs = [W(a[0], a[1], y0), W(b[0], b[1], y0), W(b[0], b[1], y1), W(a[0], a[1], y1)]
+        nrm = (vs[1] - vs[0]).cross(vs[3] - vs[0])
+        # outward test: centroid side
+        cx = sum(p[0] for p in r) / n; cz = sum(p[1] for p in r) / n
+        mid = W((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0); cen = W(cx, cz, 0)
+        out = (mid - cen); out.z = 0
+        want_out = outward
+        if (nrm.dot(out) > 0) != want_out: vs = vs[::-1]
+        uvs = [(acc, y0), (acc + L, y0), (acc + L, y1), (acc, y1)] if vs[0] == W(a[0], a[1], y0) else [(acc, y1), (acc + L, y1), (acc + L, y0), (acc, y0)]
+        bk.face(vs, col, uvs if uvw else None); acc += L
+def slab(bk, poly, y0, y1, col=WHITE, sides=True):
+    rings = [poly['o']] + poly.get('h', []) if isinstance(poly, dict) else [poly]
+    flat(bk, rings, y1, col)
+    if sides:
+        walls(bk, rings[0], y0, y1, col, True)
+        for h in rings[1:]: walls(bk, h, y0, y1, col, False)
+def box(bk, cx, cz, y0, w, d, h, yaw=0.0, col=WHITE, uv=None, faces='all'):
+    c, s = math.cos(yaw), math.sin(yaw)
+    def P(u, v, y): return W(cx + u * c - v * s, cz + u * s + v * c, y)
+    hw, hd = w / 2, d / 2
+    v = [P(-hw, -hd, y0), P(hw, -hd, y0), P(hw, hd, y0), P(-hw, hd, y0), P(-hw, -hd, y0 + h), P(hw, -hd, y0 + h), P(hw, hd, y0 + h), P(-hw, hd, y0 + h)]
+    F = {'bottom': (0, 1, 2, 3), 'top': (4, 7, 6, 5), 'f0': (0, 4, 5, 1), 'f1': (1, 5, 6, 2), 'f2': (2, 6, 7, 3), 'f3': (3, 7, 4, 0)}
+    for k, q in F.items():
+        if faces != 'all' and k not in faces: continue
+        vs = [v[i] for i in q]
+        nrm = (vs[1] - vs[0]).cross(vs[2] - vs[0]); ctr = sum(v, Vector()) / 8; fc = sum(vs, Vector()) / 4
+        if nrm.dot(fc - ctr) < 0: vs = vs[::-1]
+        bk.face(vs, col, uv[k] if (uv and k in uv) else None)
+def cyl(bk, cx, cz, y0, r0, r1, h, seg=12, col=WHITE, top=True, bottom=False, sx=1.0):
+    pts = [(math.cos(2 * math.pi * i / seg), math.sin(2 * math.pi * i / seg)) for i in range(seg)]
+    for i in range(seg):
+        a, b = pts[i], pts[(i + 1) % seg]
+        vs = [W(cx + a[0] * r0 * sx, cz + a[1] * r0, y0), W(cx + b[0] * r0 * sx, cz + b[1] * r0, y0), W(cx + b[0] * r1 * sx, cz + b[1] * r1, y0 + h), W(cx + a[0] * r1 * sx, cz + a[1] * r1, y0 + h)]
+        nrm = (vs[1] - vs[0]).cross(vs[3] - vs[0]); out = W(cx + (a[0] + b[0]) / 2, cz + (a[1] + b[1]) / 2, 0) - W(cx, cz, 0); out.z = 0
+        if nrm.dot(out) < 0: vs = vs[::-1]
+        bk.face(vs, col)
+    if top and r1 > 0:
+        vs = [W(cx + p[0] * r1 * sx, cz + p[1] * r1, y0 + h) for p in pts]
+        if ((vs[1] - vs[0]).cross(vs[2] - vs[0])).z < 0: vs = vs[::-1]
+        bk.face(vs, col)
+    if bottom:
+        vs = [W(cx + p[0] * r0 * sx, cz + p[1] * r0, y0) for p in pts]
+        if ((vs[1] - vs[0]).cross(vs[2] - vs[0])).z > 0: vs = vs[::-1]
+        bk.face(vs, col)
+def sphere(bk, cx, cz, cy, r, seg=12, rings=8, col=WHITE, sy=1.0, jitter=0.0, sx=1.0, sz=1.0):
+    V = []
+    for j in range(rings + 1):
+        t = math.pi * j / rings; row = []
+        for i in range(seg):
+            p = 2 * math.pi * i / seg; k = 1 + (rnd.uniform(-jitter, jitter) if 0 < j < rings else 0)
+            row.append(W(cx + r * k * sx * math.sin(t) * math.cos(p), cz + r * k * sz * math.sin(t) * math.sin(p), cy + r * k * sy * math.cos(t)))
+        V.append(row)
+    ctr = W(cx, cz, cy)
+    for j in range(rings):
+        for i in range(seg):
+            q = [V[j][i], V[j][(i + 1) % seg], V[j + 1][(i + 1) % seg], V[j + 1][i]]
+            if j == 0: q = [V[0][i], V[1][(i + 1) % seg], V[1][i]]
+            elif j == rings - 1: q = [V[j][i], V[j][(i + 1) % seg], V[j + 1][i]]
+            nrm = (q[1] - q[0]).cross(q[2] - q[0])
+            if nrm.dot(sum(q, Vector()) / len(q) - ctr) < 0: q = q[::-1]
+            bk.face(q, col)
+def tube(bk, pts, r, col=WHITE, seg=6):
+    """polyline of (x,z,y) -> thin prism segments"""
+    for i in range(len(pts) - 1):
+        a, b = Vector(W(*pts[i][:2], pts[i][2])), Vector(W(*pts[i + 1][:2], pts[i + 1][2]))
+        d = (b - a); L = d.length
+        if L < 1e-4: continue
+        d.normalize(); up = Vector((0, 0, 1)) if abs(d.z) < 0.95 else Vector((1, 0, 0))
+        u = d.cross(up).normalized(); v = d.cross(u).normalized()
+        ring_a = [a + (u * math.cos(2 * math.pi * k / seg) + v * math.sin(2 * math.pi * k / seg)) * r for k in range(seg)]
+        ring_b = [p + (b - a) for p in ring_a]
+        for k in range(seg):
+            q = [ring_a[k], ring_a[(k + 1) % seg], ring_b[(k + 1) % seg], ring_b[k]]
+            mid = sum(q, Vector()) / 4; ax = a + d * ((mid - a).dot(d))
+            if ((q[1] - q[0]).cross(q[3] - q[0])).dot(mid - ax) < 0: q = q[::-1]
+            bk.face(q, col)
+def shapely_ring_offset(r, w):
+    from shapely.geometry import Polygon
+    g = Polygon(r).buffer(w, join_style=2, mitre_limit=3)
+    if g.geom_type != 'Polygon': g = max(g.geoms, key=lambda q: q.area)
+    return [list(p) for p in list(g.exterior.coords)[:-1]]
+def curb_ring(bk, r, w, y0, y1, outward=True, col=WHITE):
+    """granite curb band hugging ring r (outside if outward), top y1"""
+    from shapely.geometry import Polygon
+    A = Polygon(r).buffer(0)
+    B = A.buffer(w, join_style=2, mitre_limit=3) if outward else A
+    C = A if outward else A.buffer(-w, join_style=2, mitre_limit=3)
+    band = B.difference(C)
+    for q in ([band] if band.geom_type == 'Polygon' else list(band.geoms)):
+        rings = [[list(p) for p in list(q.exterior.coords)[:-1]]] + [[list(p) for p in list(h.coords)[:-1]] for h in q.interiors]
+        flat(bk, rings, y1, col)
+        walls(bk, rings[0], y0, y1, col, True)
+        for h in rings[1:]: walls(bk, h, y0, y1, col, False)
+def curb_line(bk, pts, w, y0, y1, side=0.0, col=WHITE):
+    from shapely.geometry import LineString
+    L = LineString(pts)
+    if side: L = L.parallel_offset(abs(side), 'left' if side > 0 else 'right', join_style=2)
+    g = L.buffer(w / 2, cap_style=2, join_style=2)
+    if g.is_empty: return
+    for q in ([g] if g.geom_type == 'Polygon' else list(g.geoms)):
+        r = [list(p) for p in list(q.exterior.coords)[:-1]]
+        flat(bk, [r], y1, col); walls(bk, r, y0, y1, col, True)
+
+C = {k: vcol(v) for k, v in dict(lawn='#86a456', mulch='#6f513a', fill='#8f8a62', conc='#dedbd3', flag='#b5b0a5', shrub='#4b6e3c', yew='#3d5e32',
+     rock='#a59f94', rock2='#8a847a', black='#1c1d1e', white='#e8e8e4', bench='#eeeeea', bronze='#5f8f78', bronze2='#4f7c66', red='#b4262c',
+     sphere='#1a1a1b', ped='#e6e4de', basin='#3a3936', booth='#a3a7a9', slate='#4a4d52', orange='#f06a14', truck='#f2f2ef', cab='#e9e9e5',
+     glass='#2a3038', tyre='#151515', dockwall='#d0cdc4', door='#6e7072', bumper='#141414', chill='#efefec', fan='#2c2e30', frame='#dcdcd6',
+     scrim='#202022', wood='#7a5a3a', water='#203a3a', galv='#a6aaad', stain='#c9ccd0', post='#202020', pond_edge='#7d776c', bigbelly='#3a3f44').items()}
+
+# ================================================================== court surfaces (at grade)
+YA, YB, YP, YL, YBED, YCURB = 0.07, 0.072, 0.072, 0.08, 0.12, 0.17
+for p in P['asphalt']: slab(BK['asphalt'], p, 0.0, YA)
+for p in P['bands']: slab(BK['brick'], p, 0.0, YB)
+for p in P['plaza']: slab(BK['brick'], p, 0.0, YP)
+for p in P['apron']: slab(BK['tint'], p, 0.0, YA, C['conc'])
+for p in P['fill']: slab(BK['tint'], p, 0.0, 0.09, C['fill'])
+for r in P['lawns']:
+    slab(BK['tint'], r, 0.0, YL, C['lawn']); curb_ring(BK['granite'], r, 0.15, 0.0, YCURB - 0.03, True)
+for r in P['beds']:
+    slab(BK['tint'], r, 0.0, YBED, C['mulch']); curb_ring(BK['granite'], r, 0.2, 0.0, YCURB, True)
+# path curbs (granite, both edges of the brick bands)
+from shapely.geometry import LineString as _LS
+for key in ('main', 'branch'):
+    off = P['AW'] / 2 + P['BW'] + 0.1
+    for sd in (1, -1):
+        L = _LS(P[key]).parallel_offset(off, 'left' if sd > 0 else 'right', join_style=1)
+        segs = [L] if L.geom_type == 'LineString' else list(L.geoms)
+        for sg in segs:
+            from shapely.geometry import Polygon as _PG
+            g = sg.buffer(0.1, cap_style=2).intersection(_PG(P['court'])).difference(_PG(P['pit']).buffer(0.3))
+            for q in ([g] if g.geom_type == 'Polygon' else [h for h in getattr(g, 'geoms', []) if h.geom_type == 'Polygon']):
+                if q.area < 0.05: continue
+                r = [list(p) for p in list(q.exterior.coords)[:-1]]
+                flat(BK['granite'], [r], YCURB - 0.04, WHITE); walls(BK['granite'], r, 0.0, YCURB - 0.04, WHITE, True)
+# pond: dark water below a stacked-stone edge, patio flagstones
+pond = P['pond']
+slab(BK['metal'], pond, 0.0, 0.02, C['water'], sides=False)
+for i, (x, z) in enumerate(pond):
+    if i % 1 == 0:
+        sphere(BK['tint'], x, z, 0.12, 0.32 + rnd.uniform(-0.06, 0.1), 7, 4, C['pond_edge'] if i % 3 else C['rock2'], sy=0.55, jitter=0.15)
+for x, z in [(pond[i][0] * 0.82 + sum(p[0] for p in pond) / len(pond) * 0.18 + rnd.uniform(-0.3, 0.3), pond[i][1] * 0.82 + sum(p[1] for p in pond) / len(pond) * 0.18) for i in range(0, len(pond), 3)]:
+    sphere(BK['tint'], x, z, 0.32, 0.28, 7, 4, C['rock'], sy=0.5, jitter=0.18)
+pat = P['patio']; slab(BK['tint'], pat, 0.0, 0.095, C['flag'])
+pcx, pcz = sum(p[0] for p in pat) / len(pat), sum(p[1] for p in pat) / len(pat)
+for k in range(9):   # flagstone joints: slightly darker irregular stones
+    a = rnd.uniform(0, 6.28); rr = rnd.uniform(0.2, 1.4); x, z = pcx + math.cos(a) * rr * 1.2, pcz + math.sin(a) * rr * 0.9
+    cyl(BK['tint'], x, z, 0.095, 0.42, 0.42, 0.006, 7, vcol('#a39e92'), top=True)
+for x, z, r in P['props']['boulders']: sphere(BK['tint'], x, z, r * 0.3, r, 8, 5, C['rock'], sy=0.62, jitter=0.2)
+
+# ================================================================== props (at grade)
+pr = P['props']
+# bollard lights: black ribbed column 0.95 m, lens band + cap
+for x, z in pr['bollards']:
+    cyl(BK['vc'], x, z, 0.0, 0.11, 0.11, 0.72, 10, C['black'], top=False)
+    for k in range(4): cyl(BK['vc'], x, z, 0.08 + k * 0.15, 0.118, 0.118, 0.05, 10, C['black'], top=False)
+    cyl(BK['lamp'], x, z, 0.72, 0.105, 0.105, 0.14, 10, WHITE, top=False)
+    cyl(BK['vc'], x, z, 0.86, 0.125, 0.09, 0.08, 10, C['black'])
+# cafe tables (black mesh) + 4 chairs
+for x, z in pr['tables']:
+    cyl(BK['vc'], x, z, 0.72, 0.45, 0.45, 0.03, 14, C['black'])
+    cyl(BK['vc'], x, z, 0.0, 0.04, 0.04, 0.72, 6, C['black'], top=False); cyl(BK['vc'], x, z, 0.0, 0.25, 0.2, 0.03, 10, C['black'])
+    for k in range(4):
+        a = k * math.pi / 2 + 0.4; cx, cz = x + math.cos(a) * 0.72, z + math.sin(a) * 0.72
+        box(BK['vc'], cx, cz, 0.44, 0.44, 0.44, 0.03, a, C['black'])
+        bx, bz = x + math.cos(a) * 0.95, z + math.sin(a) * 0.95
+        box(BK['vc'], bx, bz, 0.47, 0.03, 0.42, 0.42, a, C['black'])
+        for du in (-0.18, 0.18):
+            for dv in (-0.18, 0.18):
+                lx = cx + math.cos(a) * du - math.sin(a) * dv; lz = cz + math.sin(a) * du + math.cos(a) * dv
+                box(BK['vc'], lx, lz, 0.0, 0.025, 0.025, 0.44, a, C['black'], faces=('f0', 'f1', 'f2', 'f3'))
+# brick drums with granite caps
+for x, z, r in pr['drums']:
+    cyl(BK['brick'], x, z, 0.0, r, r, 0.42, 20, WHITE, top=False)
+    cyl(BK['granite'], x, z, 0.42, r + 0.05, r + 0.05, 0.12, 20, WHITE)
+# BigBelly bins (pairs)
+for (x, z), a in pr['bigbelly']:
+    for k in (-0.36, 0.36):
+        bx, bz = x + math.cos(a) * k, z + math.sin(a) * k
+        box(BK['vc'], bx, bz, 0.0, 0.64, 0.66, 1.25, a, C['bigbelly'])
+        box(BK['vc'], bx, bz, 1.25, 0.6, 0.62, 0.05, a, C['black'])
+# white slatted metal benches
+for (x, z), a in pr['benches']:
+    for k in range(5): box(BK['vc'], x - math.sin(a) * (0.05 * k - 0.1) * 0 + 0, z, 0.0, 0, 0, 0, a, C['bench'], faces=())
+    c, s = math.cos(a), math.sin(a)
+    for k in range(5):   # seat slats
+        dv = -0.2 + k * 0.1; box(BK['vc'], x - s * dv, z + c * dv, 0.44, 1.8, 0.06, 0.03, a, C['bench'])
+    for k in range(4):   # back slats (leaning)
+        dv = 0.3 + k * 0.012; box(BK['vc'], x - s * dv, z + c * dv, 0.52 + k * 0.1, 1.8, 0.04, 0.06, a, C['bench'])
+    for du in (-0.8, 0.8):
+        box(BK['vc'], x + c * du, z + s * du, 0.0, 0.05, 0.55, 0.44, a, C['bench']); box(BK['vc'], x + c * du + (-s) * 0.32, z + s * du + c * 0.32, 0.0, 0.05, 0.05, 0.9, a, C['bench'])
+        box(BK['vc'], x + c * du - s * 0.05, z + s * du + c * 0.05, 0.62, 0.05, 0.5, 0.04, a, C['bench'])
+# curved granite seat wall (plaza B)
+sw = pr['seatwall']; cx, cz = sw['c']; n = 18
+arc = [(cx + math.cos(sw['a0'] + (sw['a1'] - sw['a0']) * i / n) * sw['r'], cz + math.sin(sw['a0'] + (sw['a1'] - sw['a0']) * i / n) * sw['r']) for i in range(n + 1)]
+curb_line(BK['granite'], arc, 0.45, 0.0, 0.46)
+# sculptures (stylised impressions)
+s_ = pr['sphere']; x, z = s_['c']
+cyl(BK['tint'], x, z, 0.0, s_['basin'], s_['basin'], 0.32, 32, C['basin']); cyl(BK['metal'], x, z, 0.32, s_['basin'] - 0.25, s_['basin'] - 0.25, 0.005, 32, C['water'])
+cyl(BK['vc'], x, z, 0.3, 0.55, 0.45, 0.45, 16, C['basin'])
+sphere(BK['vc'], x, z, 0.45 + s_['r'] * 0.98, s_['r'], 24, 14, C['sphere'])
+for x, z, a in pr['plaques']:
+    box(BK['granite'], x, z, 0.0, 0.5, 0.35, 0.32, a, WHITE); box(BK['vc'], x, z + 0.0, 0.32, 0.36, 0.22, 0.012, a, C['bronze2'])
+x, z, a = pr['red_steel']   # red steel: disc + struts + spikes
+c, s = math.cos(a), math.sin(a)
+tube(BK['vc'], [(x, z, 0.0), (x + c * 0.3, z + s * 0.3, 2.6)], 0.035, C['red']); tube(BK['vc'], [(x - c * 0.4, z - s * 0.2, 0.0), (x + c * 0.1, z + s * 0.1, 2.0)], 0.035, C['red'])
+tube(BK['vc'], [(x + c * 0.4, z + s * 0.1, 0.0), (x + c * 0.25, z + s * 0.2, 2.3)], 0.03, C['red'])
+for k in range(10):
+    t = 2 * math.pi * k / 10; dx, dy = math.cos(t) * 0.55, math.sin(t) * 0.55
+    nx, ny = math.cos(t + 2 * math.pi / 10) * 0.55, math.sin(t + 2 * math.pi / 10) * 0.55
+    ctr = W(x - c * 0.25, z - s * 0.25, 1.45)
+    va = ctr + Vector((dx * -s * 0 + dx * c * 0.15, dx * s * 0.15 + dx * c * 0, dy)) ; va = W(x - c * 0.25 + dx * (-s), z - s * 0.25 + dx * c, 1.45 + dy)
+    vb = W(x - c * 0.25 + nx * (-s), z - s * 0.25 + nx * c, 1.45 + ny)
+    BK['vc'].face([ctr, va, vb], C['red']); BK['vc'].face([ctr, vb, va], C['red'])
+tube(BK['vc'], [(x + c * 0.3, z + s * 0.3, 2.6), (x + c * 0.1, z + s * 0.4, 2.95)], 0.05, C['red'])
+x, z, a = pr['harp']    # green bronze figure with harp on a round white pedestal
+cyl(BK['vc'], x, z, 0.0, 0.62, 0.62, 0.75, 20, C['ped']); cyl(BK['vc'], x, z, 0.75, 0.66, 0.66, 0.06, 20, C['ped'])
+cyl(BK['vc'], x, z, 0.81, 0.32, 0.22, 0.55, 10, C['bronze'])                 # seated lap / drape
+sphere(BK['vc'], x, z, 1.55, 0.2, 10, 6, C['bronze'], sy=1.6); sphere(BK['vc'], x + 0.03, z, 1.95, 0.11, 8, 6, C['bronze'])
+hx, hz = x + math.cos(a) * 0.35, z + math.sin(a) * 0.35
+tube(BK['vc'], [(hx, hz, 0.85), (hx + 0.05, hz, 1.75), (hx - math.cos(a) * 0.3, hz - math.sin(a) * 0.3, 1.9)], 0.035, C['bronze2'])
+tube(BK['vc'], [(hx, hz, 0.85), (hx - math.cos(a) * 0.35, hz - math.sin(a) * 0.35, 1.0), (hx - math.cos(a) * 0.3, hz - math.sin(a) * 0.3, 1.9)], 0.03, C['bronze2'])
+x, z, a = pr['reclining']   # reclining figure on the lawn
+c, s = math.cos(a), math.sin(a)
+sphere(BK['vc'], x, z, 0.28, 0.42, 12, 7, C['bronze'], sy=0.55, sx=1.9, sz=0.8)
+sphere(BK['vc'], x + c * 0.75, z + s * 0.75, 0.55, 0.16, 8, 6, C['bronze']); sphere(BK['vc'], x - c * 0.55, z - s * 0.55, 0.4, 0.22, 8, 6, C['bronze2'], sy=1.4)
+x, z, a = pr['twist']   # stainless twisted piece on a black plinth
+box(BK['vc'], x, z, 0.0, 0.7, 0.7, 1.1, 0.3, C['black'])
+pts = [(x + 0.18 * math.cos(t * 2.4), z + 0.18 * math.sin(t * 2.4), 1.1 + t * 0.32) for t in [k * 0.25 for k in range(9)]]
+tube(BK['metal'], pts, 0.07, C['stain'], 8); tube(BK['metal'], [(x - p[0] + x, z - p[1] + z, p[2]) for p in pts], 0.06, C['stain'], 8)
+# Adirondack chairs
+for (x, z), a, col in pr['adirondack']:
+    cc = vcol(col); c, s = math.cos(a), math.sin(a)
+    for k in range(5): box(BK['vc'], x + c * (-0.3 + k * 0.15) * 0, z, 0, 0, 0, 0, a, cc, faces=())
+    box(BK['vc'], x, z, 0.32, 0.72, 0.62, 0.04, a, cc)                                         # seat
+    box(BK['vc'], x - s * -0.36, z + c * -0.36, 0.36, 0.72, 0.05, 0.7, a, cc)                  # back (towards -v)
+    for du in (-0.4, 0.4): box(BK['vc'], x + c * du, z + s * du, 0.58, 0.12, 0.8, 0.03, a, cc); box(BK['vc'], x + c * du, z + s * du, 0.0, 0.05, 0.7, 0.58, a, cc)
+# chain-post fence (black posts every ~2 m, chain as thin tube) along the branch walk
+cp = pr['chainfence']
+for i in range(0, len(cp), 4): cyl(BK['vc'], cp[i][0], cp[i][1], 0.0, 0.035, 0.035, 0.75, 6, C['post'])
+for i in range(0, len(cp) - 4, 4):
+    a, b = cp[i], cp[i + 4]
+    tube(BK['vc'], [(a[0], a[1], 0.62), ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0.5), (b[0], b[1], 0.62)], 0.012, C['post'], 4)
+# shrubs (yews / rhododendrons; some with string lights)
+for x, z, r, h, lit in pr['shrubs']:
+    col = C['yew'] if rnd.random() < 0.45 else C['shrub']
+    sphere(BK['tint'], x, z, YBED + h * 0.45, r, 9, 6, col, sy=h / r * 0.55, jitter=0.18)
+    if lit:
+        for k in range(10):
+            t, p = rnd.uniform(0.3, 1.4), rnd.uniform(0, 6.28)
+            lx, lz, ly = x + r * 1.02 * math.sin(t) * math.cos(p), z + r * 1.02 * math.sin(t) * math.sin(p), YBED + h * 0.45 + h * 0.55 * 1.02 * math.cos(t)
+            box(BK['lamp'], lx, lz, ly, 0.035, 0.035, 0.035, 0, WHITE)
+
+# ================================================================== guard booth + ramp-top dressing (at grade)
+x, z, a = pr['booth']; c, s = math.cos(a), math.sin(a)
+box(BK['tint'], x, z, 0.0, 2.2, 1.8, 2.45, a, C['booth'])
+box(BK['vc'], x, z, 2.45, 2.5, 2.1, 0.08, a, C['slate'])
+for k in range(4):   # hipped slate roof as a stepped pyramid
+    box(BK['vc'], x, z, 2.53 + k * 0.11, 2.4 - k * 0.5, 2.0 - k * 0.42, 0.11, a, C['slate'])
+for sd in (1, -1):   # windows (dark glass, lit at night via a small inner lamp panel)
+    box(BK['vc'], x - s * 0.91 * sd, z + c * 0.91 * sd, 1.0, 1.2, 0.04, 0.9, a, C['glass'])
+box(BK['lamp'], x, z, 2.3, 0.5, 0.3, 0.04, a, WHITE)
+box(BK['vc'], x + c * 1.11, z + s * 1.11, 0.0, 0.04, 0.9, 2.05, a, C['door'])
+for x, z in pr['delineators']:
+    cyl(BK['vc'], x, z, 0.0, 0.16, 0.16, 0.05, 8, C['black']); cyl(BK['vc'], x, z, 0.05, 0.05, 0.04, 1.0, 8, C['orange'])
+    cyl(BK['vc'], x, z, 0.75, 0.052, 0.052, 0.08, 8, C['white'], top=False)
+(bx0, bz0), (bx1, bz1) = pr['barrier']   # orange mesh barrier panel on feet
+L = math.dist((bx0, bz0), (bx1, bz1)); a = math.atan2(bz1 - bz0, bx1 - bx0)
+box(BK['vc'], (bx0 + bx1) / 2, (bz0 + bz1) / 2, 0.1, L, 0.04, 1.0, a, C['orange'])
+for t in (0.05, 0.95): box(BK['vc'], bx0 + (bx1 - bx0) * t, bz0 + (bz1 - bz0) * t, 0.0, 0.1, 0.6, 0.08, a, C['black'])
+x, z, a = pr['roadsign']   # ROAD CLOSED AHEAD diamond on a stand
+c, s = math.cos(a), math.sin(a)
+tube(BK['vc'], [(x, z, 0.0), (x, z, 1.2)], 0.025, C['black'])
+for k in (-1, 1): tube(BK['vc'], [(x, z, 0.15), (x + c * 0.4 * k, z + s * 0.4 * k, 0.0)], 0.02, C['black'])
+h = 0.9 / 2
+q = [W(x - s * 0.0 + c * -h, z + s * -h, 1.15 + h), W(x + c * -h, z + s * -h, 1.15 - h), W(x + c * h, z + s * h, 1.15 - h), W(x + c * h, z + s * h, 1.15 + h)]
+uvf = [(0.0, 0.5), (0.0, 0.0), (0.25, 0.0), (0.25, 0.5)]
+BK['signs'].face(q, WHITE, uvf); BK['signs'].face(q[::-1], WHITE, [(0.52, 0.1)] * 4)
+
+# ================================================================== the sunken dock (floor at DY), ramp, walls, rails, fences
+ramp = P['ramp']; floor = P['floor']; pit = P['pit']
+(t0, t1), (b0, b1) = ramp['top'], ramp['bot']
+def ramp_y(x, z):
+    dx, dz = ramp['d']; L = ramp['len']
+    s = (x - t0[0]) * dx + (z - t0[1]) * dz
+    return max(DY, min(0.0, DY * s / L))
+# floor (concrete), ramp (concrete, grooved look via darker stripes)
+flat(BK['tint'], [floor], DY, C['conc'])
+rq = [t0, t1, b1, b0]
+vs = [W(p[0], p[1], ramp_y(*p)) for p in rq]
+if ((vs[1] - vs[0]).cross(vs[2] - vs[0])).z < 0: vs = vs[::-1]
+BK['tint'].face(vs, vcol('#d8d5cd'))
+for k in range(1, 18):   # transverse grooves
+    f = k / 18.0
+    a = (t0[0] + (b0[0] - t0[0]) * f, t0[1] + (b0[1] - t0[1]) * f); b = (t1[0] + (b1[0] - t1[0]) * f, t1[1] + (b1[1] - t1[1]) * f)
+    y = ramp_y(*a) + 0.004; dx, dz = ramp['d']
+    q = [W(a[0], a[1], y), W(b[0], b[1], y), W(b[0] + dx * 0.12, b[1] + dz * 0.12, y - 0.014), W(a[0] + dx * 0.12, a[1] + dz * 0.12, y - 0.014)]
+    if ((q[1] - q[0]).cross(q[2] - q[0])).z < 0: q = q[::-1]
+    BK['tint'].face(q, vcol('#8f8c85'))
+# retaining walls: inner faces of the pit perimeter from the local floor/ramp level up to grade, + coping
+from shapely.geometry import Polygon as SP, Point as SPt, LineString as SL
+PIT = SP(pit); SNELLF = SL([(139.7, 132.5), (149.5, 151.7)])
+pr_ = pit + [pit[0]]
+for i in range(len(pit)):
+    a, b = pr_[i], pr_[i + 1]
+    mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+    if SL([t0, t1]).distance(SPt(mid)) < 0.05: continue                     # ramp top: open
+    on_facade = SNELLF.distance(SPt(mid)) < 0.3
+    n = max(1, int(math.dist(a, b) / 1.0))
+    for k in range(n):
+        p0 = (a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n); p1 = (a[0] + (b[0] - a[0]) * (k + 1) / n, a[1] + (b[1] - a[1]) * (k + 1) / n)
+        y0a, y0b = (ramp_y(*p0) if SP(ramp['poly']).buffer(0.05).contains(SPt(p0)) else DY), (ramp_y(*p1) if SP(ramp['poly']).buffer(0.05).contains(SPt(p1)) else DY)
+        q = [W(p0[0], p0[1], y0a), W(p1[0], p1[1], y0b), W(p1[0], p1[1], 0.0), W(p0[0], p0[1], 0.0)]
+        # face must point into the pit
+        cen = SP(pit).representative_point(); inside = W(mid[0], mid[1], 0) + (W(cen.x, cen.y, 0) - W(mid[0], mid[1], 0)).normalized() * 0.1
+        nrm = (q[1] - q[0]).cross(q[3] - q[0]); toward = W(cen.x, cen.y, 0) - W(mid[0], mid[1], 0); toward.z = 0
+        if nrm.dot(toward) < 0: q = q[::-1]
+        BK['tint'].face(q, C['dockwall'] if on_facade else vcol('#d0cdc4'))
+    if not on_facade:   # coping (granite) on the wall top, outside the pit edge
+        dx, dz = b[0] - a[0], b[1] - a[1]; L = math.hypot(dx, dz) or 1
+        nx, nz = dz / L, -dx / L
+        if PIT.contains(SPt(mid[0] + nx * 0.2, mid[1] + nz * 0.2)): nx, nz = -nx, -nz
+        q = [W(a[0], a[1], 0.15), W(b[0], b[1], 0.15), W(b[0] + nx * 0.3, b[1] + nz * 0.3, 0.15), W(a[0] + nx * 0.3, a[1] + nz * 0.3, 0.15)]
+        if ((q[1] - q[0]).cross(q[2] - q[0])).z < 0: q = q[::-1]
+        BK['granite'].face(q, WHITE)
+        q2 = [W(a[0], a[1], 0.0), W(b[0], b[1], 0.0), W(b[0], b[1], 0.15), W(a[0], a[1], 0.15)]
+        nrm = (q2[1] - q2[0]).cross(q2[3] - q2[0]); tw = W(-nx, -nz, 0) - W(0, 0, 0)
+        if nrm.dot(Vector((-nx, nz, 0))) < 0: q2 = q2[::-1]
+        BK['granite'].face(q2, WHITE)
+# loading-dock wall on the Snell facade: concrete, 3 dark roll-up doors with black bumpers
+fa = P['props']['facade']['a']; fu = P['props']['facade']['u']; fp = P['props']['facade']['p']
+def Fp(s_, t_): return (fa[0] + fu[0] * s_ + fp[0] * t_, fa[1] + fu[1] * s_ + fp[1] * t_)
+fyaw = math.atan2(fu[1], fu[0])
+for s_ in P['props']['dockdoors']:
+    cx_, cz_ = Fp(s_, 0.03)
+    box(BK['vc'], cx_, cz_, DY + 0.0, 3.0, 0.04, 2.3, fyaw, C['door'])
+    for k in range(8): box(BK['vc'], cx_, cz_, DY + 0.25 + k * 0.27, 3.0, 0.06, 0.02, fyaw, vcol('#5c5e60'))
+    for sd in (-1.7, 1.7):
+        bx_, bz_ = Fp(s_ + sd, 0.15); box(BK['vc'], bx_, bz_, DY + 0.3, 0.25, 0.3, 0.6, fyaw, C['bumper'])
+    lx, lz = Fp(s_, 0.15); box(BK['lamp'], lx, lz, DY + 2.45, 0.35, 0.12, 0.1, fyaw, WHITE)
+# box trucks (white cab-over), compactor, chiller block on a steel stand, temporary banner fence
+def truck(x, z, a):
+    c, s = math.cos(a), math.sin(a)
+    def T(u, v): return (x + c * u - s * v, z + s * u + c * v)
+    # u along the truck (front = +u, away from the dock wall), v across
+    bx_, bz_ = T(-1.0, 0); box(BK['vc'], bx_, bz_, DY + 0.85, 4.9, 2.4, 2.55, a, C['truck'])          # box body
+    cx_, cz_ = T(2.35, 0); box(BK['vc'], cx_, cz_, DY + 0.65, 1.7, 2.1, 1.85, a, C['cab'])           # cab
+    wx, wz = T(3.21, 0); box(BK['vc'], wx, wz, DY + 1.55, 0.02, 1.8, 0.75, a, C['glass'])            # windscreen
+    for sd in (-1, 1):
+        sx_, sz_ = T(2.55, sd * 1.06); box(BK['vc'], sx_, sz_, DY + 1.55, 0.9, 0.02, 0.6, a, C['glass'])
+        gx, gz = T(3.2, sd * 0.7); box(BK['vc'], gx, gz, DY + 0.8, 0.06, 0.35, 0.18, a, vcol('#d9d4c0'))
+    fx, fz = T(-0.2, 0); box(BK['vc'], fx, fz, DY + 0.45, 6.6, 1.0, 0.4, a, C['black'])               # chassis
+    for u in (2.3, -0.6, -1.55):
+        for sd in (-1, 1):
+            wx, wz = T(u, sd * 0.98)
+            # wheel: short cylinder across v
+            cxw, czw = wx, wz; r = 0.42
+            for k in range(10):
+                t = 2 * math.pi * k / 10; t2 = 2 * math.pi * (k + 1) / 10
+                p = [(math.cos(t) * r, math.sin(t) * r), (math.cos(t2) * r, math.sin(t2) * r)]
+                vv = [W(*T(u + p[0][0], sd * 0.98 - 0.15 * 1), DY + 0.42 + p[0][1]), W(*T(u + p[1][0], sd * 0.98 - 0.15), DY + 0.42 + p[1][1]),
+                      W(*T(u + p[1][0], sd * 0.98 + 0.15), DY + 0.42 + p[1][1]), W(*T(u + p[0][0], sd * 0.98 + 0.15), DY + 0.42 + p[0][1])]
+                ctr = W(*T(u, sd * 0.98), DY + 0.42)
+                if ((vv[1] - vv[0]).cross(vv[3] - vv[0])).dot(sum(vv, Vector()) / 4 - ctr) < 0: vv = vv[::-1]
+                BK['vc'].face(vv, C['tyre'])
+            for sv in (-0.15, 0.15):
+                ring_ = [W(*T(u + math.cos(2 * math.pi * k / 10) * 0.42, sd * 0.98 + sv), DY + 0.42 + math.sin(2 * math.pi * k / 10) * 0.42) for k in range(10)]
+                ctr = W(*T(u, sd * 0.98 + sv * 2), DY + 0.42)
+                if ((ring_[1] - ring_[0]).cross(ring_[2] - ring_[0])).dot(sum(ring_, Vector()) / 10 - ctr) < 0: ring_ = ring_[::-1]
+                BK['vc'].face(ring_, C['tyre'] if abs(sd * 0.98 + sv) < 0.98 else vcol('#9a9a9a'))
+for x, z, a in P['props']['trucks']: truck(x, z, a)
+x, z, a = P['props']['compactor']
+box(BK['vc'], x, z, DY, 3.6, 2.1, 1.75, a, vcol('#18191a')); box(BK['vc'], x, z, DY + 1.75, 3.2, 1.9, 0.25, a, vcol('#222324'))
+c, s = math.cos(a), math.sin(a); box(BK['vc'], x - c * 1.2, z - s * 1.2, DY + 1.75, 1.0, 2.0, 0.7, a, vcol('#1d1e1f'))
+for x, z, a in P['props']['chillers']:
+    c, s = math.cos(a), math.sin(a)
+    for du in (-1.3, 1.3):
+        for dv in (-1.0, 1.0):
+            box(BK['vc'], x + c * du - s * dv, z + s * du + c * dv, DY, 0.12, 0.12, 1.2, a, C['frame'])
+    box(BK['vc'], x, z, DY + 1.1, 2.95, 2.3, 0.12, a, C['frame'])
+    box(BK['vc'], x, z, DY + 1.22, 2.95, 2.3, 2.45, a, C['chill'])
+    for sd in (-1, 1): box(BK['vc'], x - s * sd * 1.16, z + c * sd * 1.16, DY + 1.45, 2.7, 0.03, 1.8, a, C['fan'])   # coil faces
+    for du in (-0.72, 0.72): cyl(BK['vc'], x + c * du, z + s * du, DY + 3.67, 0.5, 0.5, 0.06, 12, C['fan'])
+# temporary scrim fence + banner in front of the chillers (faces the ramp)
+fx0, fz0 = 152.6, 126.9; fx1, fz1 = 154.2, 131.3
+L = math.dist((fx0, fz0), (fx1, fz1)); a = math.atan2(fz1 - fz0, fx1 - fx0)
+box(BK['vc'], (fx0 + fx1) / 2, (fz0 + fz1) / 2, DY, L, 0.03, 2.0, a, C['scrim'])
+for t in (0, 0.5, 1): cyl(BK['vc'], fx0 + (fx1 - fx0) * t, fz0 + (fz1 - fz0) * t, DY, 0.03, 0.03, 2.05, 6, vcol('#808284'))
+c, s = math.cos(a), math.sin(a); nx, nz = s, -c                  # banner on the ramp side (+x)
+if nx < 0: nx, nz = -nx, -nz
+q = [W(fx0 + nx * 0.03, fz0 + nz * 0.03, DY + 0.3), W(fx1 + nx * 0.03, fz1 + nz * 0.03, DY + 0.3), W(fx1 + nx * 0.03, fz1 + nz * 0.03, DY + 1.8), W(fx0 + nx * 0.03, fz0 + nz * 0.03, DY + 1.8)]
+uvb = [(0.0, 0.5), (0.68, 0.5), (0.68, 1.0), (0.0, 1.0)]
+if ((q[1] - q[0]).cross(q[3] - q[0])).dot(Vector((nx, -nz, 0))) < 0: q = [q[1], q[0], q[3], q[2]]; uvb = [uvb[1], uvb[0], uvb[3], uvb[2]]
+BK['signs'].face(q, WHITE, uvb)
+# galvanised pipe rails on top of the ramp side walls; black picket fence on the floor edges at grade
+def rail_line(pts):
+    for i in range(len(pts) - 1):
+        a, b = pts[i], pts[i + 1]; L = math.dist(a, b); n = max(1, int(L / 1.8))
+        for k in range(n + 1):
+            p = (a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n); tube(BK['metal'], [(p[0], p[1], 0.15), (p[0], p[1], 1.07)], 0.024, C['galv'])
+        for y in (1.07, 0.6): tube(BK['metal'], [(a[0], a[1], y), (b[0], b[1], y)], 0.024, C['galv'])
+def picket(pts, h=1.2):
+    for i in range(len(pts) - 1):
+        a, b = pts[i], pts[i + 1]; L = math.dist(a, b); n = max(1, int(L / 0.13))
+        for k in range(n + 1):
+            p = (a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n)
+            box(BK['vc'], p[0], p[1], 0.15, 0.018, 0.018, h, 0, C['black'], faces=('f0', 'f1', 'f2', 'f3', 'top'))
+        for y in (0.3, h + 0.05):
+            aa = math.atan2(b[1] - a[1], b[0] - a[0]); box(BK['vc'], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, y, L, 0.03, 0.04, aa, C['black'])
+        if i % 3 == 0: box(BK['vc'], a[0], a[1], 0.15, 0.06, 0.06, h + 0.15, 0, C['black'])
+pN, pS = P['pitN'], P['pitS']
+rampN = [p for p in pN if SP(ramp['poly']).buffer(0.05).contains(SPt(p))]
+floorN = [p for p in pN if not SP(ramp['poly']).buffer(0.05).contains(SPt(p)) or p == pN[1]]
+rail_line(rampN if len(rampN) >= 2 else pN[:2])
+picket([p for p in pN[1:]])
+rampS = [p for p in pS if SP(ramp['poly']).buffer(0.05).contains(SPt(p))]
+rail_line(rampS if len(rampS) >= 2 else pS[-2:])
+picket([p for p in pS if not SP(ramp['poly']).buffer(0.05).contains(SPt(p))] + ([rampS[0]] if rampS else []))
+
+# ------------------------------------------------------------------ finish + save
+coll = bpy.context.scene.collection
+for k, b in BK.items(): b.finish(coll)
+# MB/MA/MG keep the site-core-paths material names: glb.js restores their texture colour space from the JS fallback
+tot = 0
+for o in coll.objects:
+    o.data.calc_loop_triangles(); t = len(o.data.loop_triangles); tot += t; print('OBJ', o.name, t)
+print('TOTAL tris', tot)
+bpy.ops.wm.save_as_mainfile(filepath=OUT, compress=True)

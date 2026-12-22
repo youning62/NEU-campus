@@ -16,51 +16,52 @@ import g13 from '../../../assets/glb/core/husky-statue.glb';
 import g14 from '../../../assets/glb/core/latinx-student-cultural-center.glb';
 import g15 from '../../../assets/glb/core/mugar-life-sciences.glb';
 import g16 from '../../../assets/glb/core/site-core-paths.glb';
-import g17 from '../../../assets/glb/east/east-village.glb';
-import g18 from '../../../assets/glb/east/hastings-hall.glb';
-import g19 from '../../../assets/glb/east/huntington-270-280.glb';
-import g20 from '../../../assets/glb/east/mass-ave-352-374.glb';
-import g21 from '../../../assets/glb/east/matthews-arena-site.glb';
-import g22 from '../../../assets/glb/east/nec-gainsborough-33.glb';
-import g23 from '../../../assets/glb/east/nec-slpc.glb';
-import g24 from '../../../assets/glb/east/symphony-plaza-east.glb';
-import g25 from '../../../assets/glb/fenway/evans-way-tudbury.glb';
-import g26 from '../../../assets/glb/fenway/gardner-museum.glb';
-import g27 from '../../../assets/glb/fenway/ward-st-headworks.glb';
-import g28 from '../../../assets/glb/fenway/wit-annex.glb';
-import g29 from '../../../assets/glb/fenway/wit-beatty.glb';
-import g30 from '../../../assets/glb/fenway/wit-ceis.glb';
-import g31 from '../../../assets/glb/fenway/wit-ira-allen.glb';
-import g32 from '../../../assets/glb/fenway/wit-tansey.glb';
-import g33 from '../../../assets/glb/north/309-311-huntington.glb';
-import g34 from '../../../assets/glb/north/313-315-huntington.glb';
-import g35 from '../../../assets/glb/north/fenway-center.glb';
-import g36 from '../../../assets/glb/north/gainsborough-50-58.glb';
-import g37 from '../../../assets/glb/north/levine-hall.glb';
-import g38 from '../../../assets/glb/westvillage/407-huntington.glb';
-import g39 from '../../../assets/glb/westvillage/barletta-natatorium.glb';
-import g40 from '../../../assets/glb/westvillage/burstein-hall.glb';
-import g41 from '../../../assets/glb/westvillage/cabot-center.glb';
-import g42 from '../../../assets/glb/westvillage/cargill-hall.glb';
-import g43 from '../../../assets/glb/westvillage/dockser-hall.glb';
-import g44 from '../../../assets/glb/westvillage/heating-plant.glb';
-import g45 from '../../../assets/glb/westvillage/holmes-hall.glb';
-import g46 from '../../../assets/glb/westvillage/kariotis-hall.glb';
-import g47 from '../../../assets/glb/westvillage/lake-hall.glb';
-import g48 from '../../../assets/glb/westvillage/meserve-hall.glb';
-import g49 from '../../../assets/glb/westvillage/nightingale-hall.glb';
-import g50 from '../../../assets/glb/westvillage/rubenstein-hall.glb';
-import g51 from '../../../assets/glb/westvillage/ryder-hall.glb';
-import g52 from '../../../assets/glb/westvillage/shillman-hall.glb';
-import g53 from '../../../assets/glb/westvillage/stearns-center.glb';
-import g54 from '../../../assets/glb/westvillage/west-village-garage.glb';
-import g55 from '../../../assets/glb/shopblocks/huntington-263-289-north.glb';
-import g56 from '../../../assets/glb/shopblocks/sb-gainsborough-corner.glb';
-import g57 from '../../../assets/glb/shopblocks/sb-huntington-303-315.glb';
-import g58 from '../../../assets/glb/shopblocks/symphony-plaza-east-shops.glb';
-import g59 from '../../../assets/glb/shopblocks/symphony-plaza-west-shops.glb';
-import g60 from '../../../assets/glb/shopblocks/tremont-971-981.glb';
-import g61 from '../../../assets/glb/shopblocks/tremont-east-980-1012.glb';
+import g17 from '../../../assets/glb/core/site-sculpture-court.glb';
+import g18 from '../../../assets/glb/east/east-village.glb';
+import g19 from '../../../assets/glb/east/hastings-hall.glb';
+import g20 from '../../../assets/glb/east/huntington-270-280.glb';
+import g21 from '../../../assets/glb/east/mass-ave-352-374.glb';
+import g22 from '../../../assets/glb/east/matthews-arena-site.glb';
+import g23 from '../../../assets/glb/east/nec-gainsborough-33.glb';
+import g24 from '../../../assets/glb/east/nec-slpc.glb';
+import g25 from '../../../assets/glb/east/symphony-plaza-east.glb';
+import g26 from '../../../assets/glb/fenway/evans-way-tudbury.glb';
+import g27 from '../../../assets/glb/fenway/gardner-museum.glb';
+import g28 from '../../../assets/glb/fenway/ward-st-headworks.glb';
+import g29 from '../../../assets/glb/fenway/wit-annex.glb';
+import g30 from '../../../assets/glb/fenway/wit-beatty.glb';
+import g31 from '../../../assets/glb/fenway/wit-ceis.glb';
+import g32 from '../../../assets/glb/fenway/wit-ira-allen.glb';
+import g33 from '../../../assets/glb/fenway/wit-tansey.glb';
+import g34 from '../../../assets/glb/north/309-311-huntington.glb';
+import g35 from '../../../assets/glb/north/313-315-huntington.glb';
+import g36 from '../../../assets/glb/north/fenway-center.glb';
+import g37 from '../../../assets/glb/north/gainsborough-50-58.glb';
+import g38 from '../../../assets/glb/north/levine-hall.glb';
+import g39 from '../../../assets/glb/westvillage/407-huntington.glb';
+import g40 from '../../../assets/glb/westvillage/barletta-natatorium.glb';
+import g41 from '../../../assets/glb/westvillage/burstein-hall.glb';
+import g42 from '../../../assets/glb/westvillage/cabot-center.glb';
+import g43 from '../../../assets/glb/westvillage/cargill-hall.glb';
+import g44 from '../../../assets/glb/westvillage/dockser-hall.glb';
+import g45 from '../../../assets/glb/westvillage/heating-plant.glb';
+import g46 from '../../../assets/glb/westvillage/holmes-hall.glb';
+import g47 from '../../../assets/glb/westvillage/kariotis-hall.glb';
+import g48 from '../../../assets/glb/westvillage/lake-hall.glb';
+import g49 from '../../../assets/glb/westvillage/meserve-hall.glb';
+import g50 from '../../../assets/glb/westvillage/nightingale-hall.glb';
+import g51 from '../../../assets/glb/westvillage/rubenstein-hall.glb';
+import g52 from '../../../assets/glb/westvillage/ryder-hall.glb';
+import g53 from '../../../assets/glb/westvillage/shillman-hall.glb';
+import g54 from '../../../assets/glb/westvillage/stearns-center.glb';
+import g55 from '../../../assets/glb/westvillage/west-village-garage.glb';
+import g56 from '../../../assets/glb/shopblocks/huntington-263-289-north.glb';
+import g57 from '../../../assets/glb/shopblocks/sb-gainsborough-corner.glb';
+import g58 from '../../../assets/glb/shopblocks/sb-huntington-303-315.glb';
+import g59 from '../../../assets/glb/shopblocks/symphony-plaza-east-shops.glb';
+import g60 from '../../../assets/glb/shopblocks/symphony-plaza-west-shops.glb';
+import g61 from '../../../assets/glb/shopblocks/tremont-971-981.glb';
+import g62 from '../../../assets/glb/shopblocks/tremont-east-980-1012.glb';
 export const GLB = {
   'b/columbus-716': g0,
   'b/columbus-cunard-rowhouses': g1,
@@ -79,49 +80,50 @@ export const GLB = {
   'b/latinx-student-cultural-center': g14,
   'b/mugar-life-sciences': g15,
   'b/site-core-paths': g16,
-  'b/east-village': g17,
-  'b/hastings-hall': g18,
-  'b/huntington-270-280': g19,
-  'b/mass-ave-352-374': g20,
-  'b/matthews-arena-site': g21,
-  'b/nec-gainsborough-33': g22,
-  'b/nec-slpc': g23,
-  'b/symphony-plaza-east': g24,
-  'b/evans-way-tudbury': g25,
-  'b/gardner-museum': g26,
-  'b/ward-st-headworks': g27,
-  'b/wit-annex': g28,
-  'b/wit-beatty': g29,
-  'b/wit-ceis': g30,
-  'b/wit-ira-allen': g31,
-  'b/wit-tansey': g32,
-  'b/309-311-huntington': g33,
-  'b/313-315-huntington': g34,
-  'b/fenway-center': g35,
-  'b/gainsborough-50-58': g36,
-  'b/levine-hall': g37,
-  'b/407-huntington': g38,
-  'b/barletta-natatorium': g39,
-  'b/burstein-hall': g40,
-  'b/cabot-center': g41,
-  'b/cargill-hall': g42,
-  'b/dockser-hall': g43,
-  'b/heating-plant': g44,
-  'b/holmes-hall': g45,
-  'b/kariotis-hall': g46,
-  'b/lake-hall': g47,
-  'b/meserve-hall': g48,
-  'b/nightingale-hall': g49,
-  'b/rubenstein-hall': g50,
-  'b/ryder-hall': g51,
-  'b/shillman-hall': g52,
-  'b/stearns-center': g53,
-  'b/west-village-garage': g54,
-  'shopblocks/huntington-263-289-north': g55,
-  'shopblocks/sb-gainsborough-corner': g56,
-  'shopblocks/sb-huntington-303-315': g57,
-  'shopblocks/symphony-plaza-east-shops': g58,
-  'shopblocks/symphony-plaza-west-shops': g59,
-  'shopblocks/tremont-971-981': g60,
-  'shopblocks/tremont-east-980-1012': g61,
+  'b/site-sculpture-court': g17,
+  'b/east-village': g18,
+  'b/hastings-hall': g19,
+  'b/huntington-270-280': g20,
+  'b/mass-ave-352-374': g21,
+  'b/matthews-arena-site': g22,
+  'b/nec-gainsborough-33': g23,
+  'b/nec-slpc': g24,
+  'b/symphony-plaza-east': g25,
+  'b/evans-way-tudbury': g26,
+  'b/gardner-museum': g27,
+  'b/ward-st-headworks': g28,
+  'b/wit-annex': g29,
+  'b/wit-beatty': g30,
+  'b/wit-ceis': g31,
+  'b/wit-ira-allen': g32,
+  'b/wit-tansey': g33,
+  'b/309-311-huntington': g34,
+  'b/313-315-huntington': g35,
+  'b/fenway-center': g36,
+  'b/gainsborough-50-58': g37,
+  'b/levine-hall': g38,
+  'b/407-huntington': g39,
+  'b/barletta-natatorium': g40,
+  'b/burstein-hall': g41,
+  'b/cabot-center': g42,
+  'b/cargill-hall': g43,
+  'b/dockser-hall': g44,
+  'b/heating-plant': g45,
+  'b/holmes-hall': g46,
+  'b/kariotis-hall': g47,
+  'b/lake-hall': g48,
+  'b/meserve-hall': g49,
+  'b/nightingale-hall': g50,
+  'b/rubenstein-hall': g51,
+  'b/ryder-hall': g52,
+  'b/shillman-hall': g53,
+  'b/stearns-center': g54,
+  'b/west-village-garage': g55,
+  'shopblocks/huntington-263-289-north': g56,
+  'shopblocks/sb-gainsborough-corner': g57,
+  'shopblocks/sb-huntington-303-315': g58,
+  'shopblocks/symphony-plaza-east-shops': g59,
+  'shopblocks/symphony-plaza-west-shops': g60,
+  'shopblocks/tremont-971-981': g61,
+  'shopblocks/tremont-east-980-1012': g62,
 };
