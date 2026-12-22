@@ -90,7 +90,7 @@ EDGE_N = (EDGE_K[0] + EDGE_U[0] * _t, EDGE_K[1] + EDGE_U[1] * _t)
 # ------------------------------------------------------------------ granite stair (OSM steps (135.9,254.3)->(158.1,260.1)), two flights + landing
 ST_A = (135.9, 254.3); _d = (158.1 - 135.9, 260.1 - 254.3); _l = math.hypot(*_d)
 ST_U = (_d[0] / _l, _d[1] / _l); ST_N = (ST_U[1], -ST_U[0])            # ST_N = left of descent = north side
-ST_W = 5.0; NRISE = 13; RISE = (H_UP - Y_PL) / (2 * NRISE); TREAD = 0.31
+ST_W = 6.0; NRISE = 13; RISE = (H_UP - Y_PL) / (2 * NRISE); TREAD = 0.31   # ST_W: owner photo 12 (wider than the 5 m OSM guess)
 ST_END = 22.6; ST_F2 = ST_END - NRISE * TREAD; ST_LAND = 3.5; ST_F1E = ST_F2 - ST_LAND; ST_TOP = ST_F1E - NRISE * TREAD
 def st(s, d=0.0): return (ST_A[0] + ST_U[0] * s + ST_N[0] * d, ST_A[1] + ST_U[1] * s + ST_N[1] * d)
 def stair_y(s):
@@ -134,6 +134,17 @@ TERRACE = Polygon(TERR_EDGE + _span(F_IN, FI0, FI1)[::-1]).buffer(0)
 TERRACE = TERRACE.difference(RAMP.buffer(1.2))
 TERRACE = max(TERRACE.geoms, key=lambda g: g.area) if isinstance(TERRACE, MultiPolygon) else TERRACE
 TERRACE = TERRACE.buffer(-0.7, join_style=2).buffer(0.7, join_style=1)   # opening: drops the spikes left by the ramp cut (smooth rail line)
+# owner photo 14 (rail sweeps across the view from bottom-left to the right, tables inside the curve): the terrace's
+# outer edge bows out toward the ramp and follows its curve ~2.6 m off the ramp's SW edge (max 6.8 m out from EXP's
+# face), so the rail line is convex instead of the straight 3.6 m offset. The 2023 ortho shows EXP under construction
+# with the terrace in shadow, so the exact line is taken from the photo.
+RAMP_GAP = 2.6
+_BULGE = Polygon(_span(offset(EXP_F, 6.8), FI0, FI1) + _span(F_IN, FI0, FI1)[::-1]).buffer(0).difference(RAMP.buffer(RAMP_GAP))
+_BULGE = max(_BULGE.geoms, key=lambda g: g.area) if isinstance(_BULGE, MultiPolygon) else _BULGE
+TERRACE = unary_union([TERRACE, _BULGE]).buffer(3.0, join_style=1).buffer(-3.0, join_style=1)   # closing: smooth the junctions
+TERRACE = TERRACE.intersection(Polygon(_span(offset(EXP_F, 6.8), FI0, FI1) + _span(F_IN, FI0, FI1)[::-1]).buffer(0)).difference(RAMP.buffer(1.2))
+TERRACE = max(TERRACE.geoms, key=lambda g: g.area) if isinstance(TERRACE, MultiPolygon) else TERRACE
+TERRACE = TERRACE.buffer(-0.7, join_style=2).buffer(0.7, join_style=1)
 
 # ------------------------------------------------------------------ lower passage (OSM tunnel footway (161.3,265.8) -> (151.3,280.6)) to EXP's lower door
 TUN_A = (161.9, 264.95); TUN_DOOR = (151.3 - NE_N[0] * 1.8, 280.6 - NE_N[1] * 1.8)

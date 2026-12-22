@@ -156,26 +156,36 @@ function perfTextures() { // "barcode" perforation (random vertical rectangles),
   }, { repeat: [1, 1], srgb: false });
   return { map, em };
 }
-function deckTexture() { // mid-grey concrete pavers (0.6 x 0.3 m running bond, subtle joints) + light/dark dotted
-  // decorative strip inside each parapet curb. u: 0..1 = full deck width (5 m), v: 5 m along the deck.
+function wireMeshTexture() { // stainless rope mesh (owner photos 22 / 24): diamond cells ~0.1 x 0.07 m with slightly wavy
+  // wires; the gaps keep a faint tint so the mesh reads as a grey haze at distance. UV = metres (1 tile = 1 m).
+  return canvasTexture(256, 256, (g, w, h) => {
+    g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(200,204,206,0.10)'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(214,218,220,1)'; g.lineWidth = 2.2; g.lineCap = 'round';
+    const nx = 10, ny = 14, cw = w / nx, ch = h / ny;
+    for (let i = -1; i <= nx; i++) for (let j = 0; j < ny; j++) {
+      const x = i * cw + (j % 2 ? cw / 2 : 0), y = j * ch;
+      g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + cw * 0.32, y + ch * 0.42, x + cw / 2, y + ch); g.stroke();
+      g.beginPath(); g.moveTo(x + cw, y); g.quadraticCurveTo(x + cw * 0.68, y + ch * 0.42, x + cw / 2, y + ch); g.stroke();
+    }
+  }, { repeat: [1, 1] });
+}
+/** box panel whose side faces get UVs in metres (for the wire mesh) */
+function meshPanel(x, y, z, w, h, t, ang) {
+  const g = panel(x, y, z, w, h, t, ang), u = g.attributes.uv;
+  for (let k = 0; k < u.count; k++) u.setXY(k, u.getX(k) * w, u.getY(k) * h);
+  return g;
+}
+function deckTexture() { // plain light concrete pavers (0.6 x 0.3 m running bond, fine joints; owner photo 21 shows no
+  // edge strip). u: 0..1 = full deck width (5 m), v: 5 m along the deck.
   return canvasTexture(512, 512, (g, w, h) => {
     const r = rng(5), px = w / W;   // px per metre
-    g.fillStyle = '#8e9193'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#a3a3a0'; g.fillRect(0, 0, w, h);
     const rowH = 0.3 * px, pw = 0.6 * px;
     for (let row = 0; row * rowH < h; row++) {
       const y = row * rowH, o = row % 2 ? pw / 2 : 0;
-      for (let x = -o; x < w; x += pw) { const v = 135 + r() * 16; g.fillStyle = `rgb(${v},${v + 3},${v + 5})`; g.fillRect(x + 1, y + 1, pw - 2, rowH - 2); }
+      for (let x = -o; x < w; x += pw) { const v = 178 + r() * 14; g.fillStyle = `rgb(${v + 2},${v + 1},${v - 2})`; g.fillRect(x + 1, y + 1, pw - 2, rowH - 2); }
     }
     for (let i = 0; i < 6000; i++) { const v = 110 + r() * 70; g.fillStyle = `rgba(${v},${v},${v},0.12)`; g.fillRect(r() * w, r() * h, 1.5, 1.5); }
-    // dotted decorative strip, 0.4 m wide, just inside the 0.5 m curbs
-    const sq = 0.1 * px;
-    for (const d0 of [0.55, W - 0.95]) {
-      const x0 = d0 * px;
-      for (let i = 0; i < 4; i++) for (let j = 0; j * sq < h; j++) {
-        g.fillStyle = (i + j) % 2 ? '#a9abad' : '#6f7275';
-        g.fillRect(x0 + i * sq + 0.5, j * sq + 0.5, sq - 1, sq - 1);
-      }
-    }
   }, { repeat: [1, 1] });
 }
 
@@ -250,6 +260,9 @@ export async function build(ctx) {
   const finMat = new THREE.MeshStandardMaterial({ color: 0x5e3421, roughness: 0.65, metalness: 0.2, side: THREE.DoubleSide, emissive: 0xffb866, emissiveMap: upGlowTexture(), emissiveIntensity: 0 });
   nightGlow(ctx, finMat, 0.9);
   K.defMat('cortenFin', finMat);
+  // fin glazing: thin clear pane with a faint sky reflection (owner photo 21)
+  K.defMat('finGlass', new THREE.MeshStandardMaterial({ color: 0xe4f0f4, transparent: true, opacity: 0.42, roughness: 0.08, metalness: 0.0, side: THREE.DoubleSide, depthWrite: false }));
+  K.defMat('wireMesh', new THREE.MeshStandardMaterial({ map: wireMeshTexture(), color: 0xffffff, transparent: true, roughness: 0.4, metalness: 0.6, side: THREE.DoubleSide, depthWrite: false }));
   // smooth weathered sheet for the west wall (owner photo 21: one continuous curved plate, no mottling)
   K.defMat('cortenSheet', new THREE.MeshStandardMaterial({ color: 0x9a5530, roughness: 0.6, metalness: 0.3, side: THREE.DoubleSide }));
   const pt = perfTextures();
@@ -362,16 +375,37 @@ export async function build(ctx) {
   const qE = Q[near(ELEV_C[0] - ELEV_V[0] * 3.5, ELEV_C[1] - ELEV_V[1] * 3.5)], sElev = qE.s;
   const innerOpen = (s) => Math.abs(s - sElev) < 1.25;
   const outerOpen = () => false;
+  // owner photos 22 / 24: on the Snell (east) side of the north landing, from the stair head to the elevator landing,
+  // the guard is stainless rails with rope-mesh infill (continuing the stair's east guard), not Cor-Ten panels
+  const meshGuard = (s) => s < sElev - 1.25 && typeAt(IN, s) === 'low';
+  {
+    const sM = sElev - 1.25, Qm = Q.filter((q) => q.s >= 0.1 && q.s <= sM), n = Qm.length - 1, d = IN * (HW - 0.3);
+    if (n > 0) {
+      K.add('wireMesh', strip(Qm, 0, n, d, (q) => q.y + 0.12, (q) => q.y + 1.0));
+      for (let i = 0; i < n; i++) {
+        const a = off(Qm[i], d), b = off(Qm[i + 1], d);
+        for (const hy of [1.07, 0.1]) K.add('aluminum', bar([a[0], Qm[i].y + hy, a[1]], [b[0], Qm[i + 1].y + hy, b[1]], hy > 1 ? 0.06 : 0.04));
+      }
+      for (let i = 0; i <= n; i += Math.max(1, Math.round(1.5 / (Qm[1].s - Qm[0].s)))) { const p = off(Qm[i], d); K.add('aluminum', bar([p[0], Qm[i].y, p[1]], [p[0], Qm[i].y + 1.07, p[1]], 0.05)); }
+      { const p = off(Qm[n], d); K.add('aluminum', bar([p[0], Qm[n].y, p[1]], [p[0], Qm[n].y + 1.07, p[1]], 0.05)); }
+    }
+  }
   for (const sd of [-1, 1]) {
     let s = 0.6, k = 0;
     while (s < S - 0.3) {
       if (sd === OUT && outerOpen(s)) { s += 0.5; continue; }
       if (sd === IN && innerOpen(s)) { s += 0.25; continue; }
+      if (sd === IN && meshGuard(s)) { s += 0.25; continue; }
       const type = typeAt(sd, s), T = TYPES[type];
       if (type === 'fin') {
         const q = qAt(s), ang = Math.atan2(q.tz, q.tx), h = T.h + Math.sin(s * 0.21) * 0.06;
         const [x, z] = off(q, sd * (HW - T.inset));
         K.add('cortenFin', panel(x, q.y + T.base, z, T.w, h, 0.025, ang - T.cant * sd, T.tilt * sd));
+        // owner photo 21: a clear glass pane in each bay, canted like the blades (sawtooth glazing that catches the sky)
+        if (s + T.pitch < S - 0.3 && !(sd === IN && innerOpen(s + T.pitch / 2))) {
+          const q2 = qAt(s + T.pitch / 2), [x2, z2] = off(q2, sd * (HW - T.inset - 0.05));   // deck side of the blades
+          K.add('finGlass', panel(x2, q2.y + T.base + 0.05, z2, T.w * 1.15, h - 0.12, 0.012, Math.atan2(q2.tz, q2.tx) - T.cant * sd * 0.45, T.tilt * sd));
+        }
         s += T.pitch;
       } else {
         let s1 = Math.min(S - 0.1, s + T.pitch);
@@ -390,7 +424,7 @@ export async function build(ctx) {
       const iO0 = near(qAt(sElev - 1.25).x, qAt(sElev - 1.25).z), iO1 = near(qAt(sElev + 1.25).x, qAt(sElev + 1.25).z);
       for (const [a, b] of (sd === IN ? [[f[0], Math.max(f[0], iO0)], [Math.min(f[1], iO1), f[1]]] : [f])) {
         if (b <= a) continue;
-        K.add('glassRail', strip(Q, a, b, sd * (HW - 0.06), (q) => q.y + 0.12, (q) => q.y + 2.62));   // full-height clear glass
+        K.add('finGlass', strip(Q, a, b, sd * (HW - 0.06), (q) => q.y + 0.12, (q) => q.y + 2.62));   // full-height clear glass
         K.add('corten', strip(Q, a, b, sd * (HW - 0.05), (q) => q.y + 2.62, (q) => q.y + 2.7)); // top channel
       }
     }
@@ -467,12 +501,12 @@ export async function build(ctx) {
       K.add('graniteJ', strip(Qs, 0, n, CW / 2, () => 0, (q) => q.y, { uScale: 2, vScale: 2 }));
       K.add('graniteJ', band(Qs, 0, n, -CW / 2, CW / 2, (q) => q.y, false, 2));
       K.add('graniteJ', panel(a[0], 0, a[1], 0.02, Qs[0].y, CW, ang));
-      // Cor-Ten parapet with the laser-cut pattern on top of the cheek wall + rust cap
-      if (nx * sd > 0) { // east side only: the west side has just the low granite cheek + stainless rail (Commons photo)
-        K.add('perf', strip(Qs, 0, n, 0, (q) => q.y, (q) => q.y + 1.0, { uScale: 1.6, vScale: 1.6 }));
-        K.add('corten', band(Qs, 0, n, -0.06, 0.06, (q) => q.y + 1.0, false, 2));
-        K.add('corten', strip(Qs, 0, n, -0.06, (q) => q.y + 0.9, (q) => q.y + 1.0));
-        K.add('corten', strip(Qs, 0, n, 0.06, (q) => q.y + 0.9, (q) => q.y + 1.0));
+      // stainless guard with mesh infill on top of the cheek wall (owner photo 22), east side; the west side has
+      // the low granite cheek + wall-mounted handrail only
+      if (nx * sd > 0) {
+        K.add('wireMesh', strip(Qs, 0, n, 0, (q) => q.y + 0.06, (q) => q.y + 0.98));
+        for (let i = 0; i < n; i++) K.add('aluminum', bar([Qs[i].x, Qs[i].y + 1.02, Qs[i].z], [Qs[i + 1].x, Qs[i + 1].y + 1.02, Qs[i + 1].z], 0.05));
+        for (let i = 0; i <= n; i += 4) K.add('aluminum', panel(Qs[i].x, Qs[i].y, Qs[i].z, 0.04, 1.02, 0.04, ang));
       }
       ctx.colliders.addPolyline([[STAIR_FOOT[0] + nx * sd * SW / 2, STAIR_FOOT[1] + nz * sd * SW / 2], [top[0] + nx * sd * SW / 2, top[1] + nz * sd * SW / 2]], 0, Y_NORTH + 1.3);
     }
@@ -500,6 +534,9 @@ export async function build(ctx) {
     const face = (u, v, y, w, h, mat, d = 0.03) => { const [x, z] = ELEV_PT(u, v); const along = Math.abs(u) > Math.abs(v) ? ang + Math.PI / 2 : ang; K.add(mat, panel(x, y, z, w, h, d, along)); };
     face(ELEV_L / 2 + 0.02, -0.7, Y_NORTH + 0.4, 0.55, ELEV_H - Y_NORTH - 1.0, 'glassDarkSolid');
     face(-ELEV_L / 2 - 0.02, -0.7, 0.6, 0.55, ELEV_H - 1.4, 'glassDarkSolid');
+    // full-height glazed slot at the north end of the deck-level (west) face, stainless frame (owner photo 24)
+    face(-ELEV_L / 2 + 0.62, -ELEV_W / 2 - 0.02, Y_NORTH - 0.6, 0.95, ELEV_H - Y_NORTH + 0.45, 'aluminum', 0.05);
+    face(-ELEV_L / 2 + 0.62, -ELEV_W / 2 - 0.05, Y_NORTH - 0.55, 0.75, ELEV_H - Y_NORTH + 0.35, 'glassDarkSolid', 0.03);
     face(0.0, -ELEV_W / 2 - 0.02, Y_NORTH, 1.5, 2.45, 'aluminum', 0.05);       // deck-level door frame (west face)
     face(0.0, -ELEV_W / 2 - 0.05, Y_NORTH + 0.05, 1.1, 2.25, 'glassDarkSolid', 0.03);
     face(-ELEV_L / 2 - 0.02, 0.6, 0, 1.5, 2.45, 'aluminum', 0.05);             // grade door frame (north face)
@@ -507,16 +544,16 @@ export async function build(ctx) {
     ctx.colliders.addPolygon(ELEVATOR_FOOTPRINT, 0, ELEV_H + 0.15);
     // grate landing from the deck edge to the door: dark grating slab on two steel stringers, mesh-infill rails
     const e0 = off(qE, IN * (HW - 0.3)), dIn = ELEV_PT(0, -ELEV_W / 2);
-    const lx = dIn[0] - e0[0], lz = dIn[1] - e0[1], LL = Math.hypot(lx, lz), lang = Math.atan2(lz, lx), cx = (e0[0] + dIn[0]) / 2, cz = (e0[1] + dIn[1]) / 2, LW = 2.3;
+    const lx = dIn[0] - e0[0], lz = dIn[1] - e0[1], LL = Math.hypot(lx, lz), lang = Math.atan2(lz, lx), cx = (e0[0] + dIn[0]) / 2, cz = (e0[1] + dIn[1]) / 2, LW = 3.0;   // owner photo 24: landing as wide as the door bay, tall mesh guards
     K.add('metalDark', panel(cx, Y_NORTH - 0.06, cz, LL, 0.06, LW, lang));
     for (let k = 0; k < LL / 0.12; k++) { const t = -LL / 2 + 0.06 + k * 0.12; K.add('aluminum', panel(cx + Math.cos(lang) * t, Y_NORTH - 0.005, cz + Math.sin(lang) * t, 0.02, 0.01, LW - 0.05, lang)); }
     const nx = -Math.sin(lang), nz = Math.cos(lang);
     for (const sd of [-1, 1]) {
       const a0 = [e0[0] + nx * sd * (LW / 2 - 0.05), e0[1] + nz * sd * (LW / 2 - 0.05)], a1 = [dIn[0] + nx * sd * (LW / 2 - 0.05), dIn[1] + nz * sd * (LW / 2 - 0.05)];
       K.add('metalDark', panel((a0[0] + a1[0]) / 2, Y_NORTH - 0.45, (a0[1] + a1[1]) / 2, LL, 0.4, 0.12, lang));
-      for (const hy of [1.07, 0.1]) K.add('aluminum', bar([a0[0], Y_NORTH + hy, a0[1]], [a1[0], Y_NORTH + hy, a1[1]], hy > 1 ? 0.05 : 0.04));
+      for (const hy of [1.07, 0.1]) K.add('aluminum', bar([a0[0], Y_NORTH + hy, a0[1]], [a1[0], Y_NORTH + hy, a1[1]], hy > 1 ? 0.06 : 0.04));
       for (const p of [a0, a1]) K.add('aluminum', bar([p[0], Y_NORTH, p[1]], [p[0], Y_NORTH + 1.07, p[1]], 0.05));
-      K.add('glassRail', panel((a0[0] + a1[0]) / 2, Y_NORTH + 0.12, (a0[1] + a1[1]) / 2, LL, 0.93, 0.01, lang));   // stainless mesh infill
+      K.add('wireMesh', meshPanel((a0[0] + a1[0]) / 2, Y_NORTH + 0.12, (a0[1] + a1[1]) / 2, LL, 0.93, 0.01, lang));   // stainless mesh infill
       ctx.colliders.addPolyline([a0, a1], Y_NORTH - 0.5, Y_NORTH + 1.2);
     }
     ctx.walkable.addFlat([[e0[0] + nx * LW / 2, e0[1] + nz * LW / 2], [dIn[0] + nx * LW / 2, dIn[1] + nz * LW / 2], [dIn[0] - nx * LW / 2, dIn[1] - nz * LW / 2], [e0[0] - nx * LW / 2, e0[1] - nz * LW / 2]], Y_NORTH);

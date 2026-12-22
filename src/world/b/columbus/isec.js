@@ -177,7 +177,7 @@ export async function build(ctx) {
   nightGlow(ctx, glassMat, 1.0);
   K.defMat('isecGlass', glassMat);
   // screen fins / frames: charcoal anodised aluminium (reads warm dark grey in sun)
-  K.defMat('isecFin', new THREE.MeshStandardMaterial({ color: 0x8c7c68, roughness: 0.35, metalness: 0.6 }));
+  K.defMat('isecFin', new THREE.MeshStandardMaterial({ color: 0x4b4741, roughness: 0.4, metalness: 0.6 }));   // dark bronze-grey (owner photos 04/08/12)
   // drum upper glazing: clear (the slab edges and wood soffits behind it must read through the fin screen)
   K.defMat('isecAtrGlass', new THREE.MeshStandardMaterial({ color: 0x7d95a3, roughness: 0.05, metalness: 0.35, transparent: true, opacity: 0.32, depthWrite: false, envMapIntensity: 1.4 }), { cast: false });
   // warm wood soffits inside the atrium (glow softly at night like lit ceilings)
@@ -606,7 +606,10 @@ export async function build(ctx) {
   }
 
   // ---------------------------------------------------------------- plaza bits: granite benches (f6 photo) at the SE corner
-  for (const [x, z, a] of [[221.2, 272.0, -0.71], [226.0, 268.0, -0.71], [196.5, 268.5, 0.1]]) K.box(2.6, 0.5, 0.75, x, 0.15, z, a, 'granite');
+  // the two Columbus Ave blocks that stood on the bike path (221.2,272.0 / 226.0,268.0) are gone: owner photo 01 shows
+  // one long zig-zag cast-stone bench on the setts between the face and the bike path instead, which the
+  // isec-exp-landscape site GLB models (site-isec-exp, sef frame a 0.8-8.4, o 3.9-4.6)
+  for (const [x, z, a] of [[196.5, 268.5, 0.1]]) K.box(2.6, 0.5, 0.75, x, 0.15, z, a, 'granite');
 
   // ---------------------------------------------------------------- flush, colliders, label
   A.flush();

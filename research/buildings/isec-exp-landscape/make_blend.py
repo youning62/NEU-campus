@@ -55,6 +55,15 @@ for a in D['acc']:
     me.materials.append(MATS[name])
     ob = bpy.data.objects.new(OBJN[name], me); coll.objects.link(ob)
     print(f'{OBJN[name]}: {len(me.polygons)} polys')
+# trees / conifers / shrubs from the shared kit (two materials for all planting); game (x, y, z) -> Blender (x, -z, y)
+sys.path.insert(0, os.path.join(REPO, 'tools', 'blender')); import treekit
+kb = treekit.Batch('planting_trees_shrubs')
+for p in D.get('plants', []):
+    t, x, y, z, seed = p[:5]; loc = (x, -z, y)
+    if t == 'tree': kb.bare_tree(seed, p[5], p[6], p[7], loc=loc, bark=p[8])
+    elif t == 'conifer': kb.conifer(seed, p[5], p[6], loc=loc)
+    else: kb.shrub(seed, p[5], p[6], loc=loc)
+kb.build(coll); print(f'planting: {len(D.get("plants", []))} plants, {kb.tris} tris')
 os.makedirs(os.path.dirname(BLEND), exist_ok=True)
 bpy.ops.wm.save_as_mainfile(filepath=BLEND, compress=True)
 print('SAVED', BLEND)

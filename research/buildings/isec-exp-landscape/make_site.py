@@ -24,7 +24,7 @@ from geom import ne_pt, e_pt, NE_T, NE_N, E_T, E_N, EXP_F, offset as eoff
 R = random.Random(805)
 P = dict(paveL='#cfcac0', paveM='#a5a29c', paveD='#68696c', sett='#9d9c99', settL='#8e8c87', upPave='#b9b5ac', upPave2='#a29f98',
          terr='#6a6967', terr2='#5f5e5c', granite='#aaa69e', graniteD='#8c8984', board='#a8a49b', boardD='#8f8b83', corten='#7a3f22',
-         cortenD='#5e3019', mulch='#3d2e24', stone='#a8a296', stoneD='#7f7a71', shrub='#33482a', shrub2='#465a31', shrubB='#5d4c37', grass='#a89564',
+         cortenD='#5e3019', mulch='#594632', stone='#a8a296', stoneD='#7f7a71', shrub='#33482a', shrub2='#465a31', shrubB='#5d4c37', grass='#a89564',
          grass2='#8d7e57', bark='#5a524b', red='#9c2b2b', steel='#b8bcbe', black='#1c1d1f', cafe='#4a4d50', ybench='#d2cdc3', bronze='#3a3029', canopy='#161718',
          bin='#59626a', blue='#1f5fbf', pink='#d98aa6', soil='#4a3a2c', concrete='#b4b0a7', larch='#8c7440')
 ground, paint, steel, meshm, sign, lamp = A('iex_ground'), A('iex_paint'), A('iex_steel'), A('iex_mesh'), A('iex_sign'), A('lampIex')
@@ -77,12 +77,12 @@ bank_e_h = blend([(RAMP_NE, lambda x, z: ramp_h(x, z) + 0.3), (ST_S_EDGE, lambda
 STRIP = Polygon([RP.off(t, -RAMP_W / 2) for t in NR_T] + [e_pt(23.0, 0.4), e_pt(12.0, 0.4), e_pt(0.0, 0.4), ne_pt(43.0, 0.4), ne_pt(20.0, 0.4), ne_pt(10.0, 3.0)]).buffer(0)
 STRIP = STRIP.difference(TERRACE).difference(EXP.buffer(0.4)).difference(RAMP)
 STRIP = max(polys_of(STRIP), key=lambda g: g.area)
-def strip_h(x, z): return ramp_h(x, z) + 0.35
+def strip_h(x, z): return ramp_h(x, z) + 0.15      # photo 19: low steel-edged bed beside the ramp head
 # planted slope between the stair and the drum
 UP_EDGE_SLOPE = LineString([(153.6, 238.6), (149.3, 244.0), (147.9, 250.0), st(ST_TOP, ST_W / 2 + 0.4)])
 SLOPE_BOT = LineString([st(ST_END, ST_W / 2 + 0.4), (161.0, 259.6), (166.4, 256.0), (170.0, 252.0)])
-slope_h = blend([(UP_EDGE_SLOPE, lambda x, z: H_UP + 0.15), (SLOPE_BOT, lambda x, z: 0.5),
-                 (ST_N_EDGE, lambda x, z: stair_pitch((x - ST_A[0]) * ST_U[0] + (z - ST_A[1]) * ST_U[1]) + 0.3)], p=1.6)
+slope_h = blend([(UP_EDGE_SLOPE, lambda x, z: H_UP), (SLOPE_BOT, lambda x, z: 0.3),       # photo 12: low granite kerb at the foot
+                 (ST_N_EDGE, lambda x, z: stair_pitch((x - ST_A[0]) * ST_U[0] + (z - ST_A[1]) * ST_U[1]) + 0.12)], p=1.6)
 # rain garden: sunken cells east of the ramp; planted west part beside EXP's E face / the ramp foot
 RAIN_E = RAIN_OSM.difference(RAMP.buffer(1.3)).difference(BANK_E)
 RAIN_E = max(polys_of(RAIN_E), key=lambda g: g.representative_point().x)
@@ -302,7 +302,10 @@ top_surface(ground, inner.difference(runnel), lambda x, z: 0.06, hexc(P['mulch']
 col_poly(RAIN_E, 1.2)
 col_poly(RAIN_W, 1.3)
 
-# ================================================================== 6. planting (low shrubs, grasses; trees come from greenery)
+# ================================================================== 6. planting
+# Trees, conifers and shrubs are built in Blender by the shared kit tools/blender/treekit.py (make_blend.py reads
+# 'plants' from mesh.json): fine twig-card silhouettes, two materials for all of them. Only grass clumps stay here.
+PLANTS = []
 def scatter(g, density, yf, kinds, seed):
     rr = random.Random(seed); x0, z0, x1, z1 = g.bounds; n = int(g.area * density)
     tries = 0; placed = 0
@@ -310,8 +313,9 @@ def scatter(g, density, yf, kinds, seed):
         tries += 1; x, z = rr.uniform(x0, x1), rr.uniform(z0, z1)
         if not g.contains(Point(x, z)): continue
         y = yf(x, z); kd = rr.random()
-        if kd < kinds[0]:
-            s = rr.uniform(0.35, 0.7); blob(ground, x, y - 0.05, z, s, s * rr.uniform(0.75, 0.95), s * rr.uniform(0.85, 1.1), jit(rr.choice([P['shrub'], P['shrub'], P['shrub2'], P['shrubB']]), 0.1, rr), seg=9, rings=4, seed=rr.randint(0, 9999))
+        if kd < kinds[0]:   # winter shrubs: evergreen boxwood / rhodo and bare twiggy deciduous ones (photos 12/15/17)
+            k = rr.random(); kind = 'boxwood' if k < 0.45 else ('rhodo' if k < 0.62 else 'winter_bare')
+            PLANTS.append(['shrub', round(x, 2), round(y - 0.04, 2), round(z, 2), rr.randint(0, 99999), kind, round(rr.uniform(0.55, 1.05) * (1.25 if kind == 'winter_bare' else 1.0), 2)])
         else:
             tuft(ground, x, y, z, rr.uniform(0.2, 0.32), rr.uniform(0.3, 0.55), jit(rr.choice([P['grass'], P['grass2']]), 0.08, rr), seed=rr.randint(0, 9999), blades=9)
         placed += 1
@@ -324,50 +328,27 @@ scatter(inner.difference(runnel.buffer(0.2)), 0.4, lambda x, z: 0.06, (0.55,), 4
 scatter(RAIN_W.buffer(-0.3), 0.3, lambda x, z: 0.42, (0.7,), 5)
 scatter(BANK_E.buffer(-0.5).difference(TUNNEL.buffer(0.3)), 0.22, bank_e_h, (0.8,), 6)
 scatter(BANK_E.buffer(-0.5).intersection(TUNNEL.buffer(0.3)), 0.22, bank_e_h, (0.8,), 61)
-scatter(STRIP.buffer(-0.4), 0.22, strip_h, (0.8,), 7)
+scatter(STRIP.buffer(-0.4), 0.4, strip_h, (0.8,), 7)          # photo 14: dense shrubs under the terrace rail
 scatter(SLOPE.buffer(-0.5).difference(ISEC.buffer(-0.5)), 0.2, slope_h, (0.8,), 8)
+# owner photo 19: low steel-edged bed along EXP's glass from the ramp head to the entrance canopy (groundcover + shrubs)
+FBED = Polygon([ne_pt(s, -4.1) for s in (6.0, 17.5)] + [ne_pt(17.5 - k * 0.5, -4.0 + 2.6 * math.sin(math.pi * (11.5 - k * 0.5) / 11.5) ** 0.5) for k in range(24)]).buffer(0)
+FBED = FBED.intersection(TERRACE.buffer(-0.05))
+if not FBED.is_empty:
+    solid(ground, FBED.difference(FBED.buffer(-0.08)), H_UP, H_UP + 0.15, hexc(P['canopy']))
+    solid(ground, FBED.buffer(-0.08), H_UP, H_UP + 0.1, hexc(P['mulch']), sides=False)
+    scatter(FBED.buffer(-0.3), 0.6, lambda x, z: H_UP + 0.1, (0.6,), 30)
+    col_poly(FBED, H_UP + 0.9, H_UP)
 for i, b in enumerate(UBEDS): scatter(b.buffer(-0.3), 0.35, lambda x, z: H_UP + 0.5, (0.75,), 20 + i)
 
-# ---- hand-modelled bare young trees, multi-stem shrubs and the larch (all in the GLB; greenery places none here)
-def _nrm(v): l = math.sqrt(sum(c * c for c in v)) or 1; return tuple(c / l for c in v)
-def _branch(rr, p, d, L, r, lv, col):
-    e = (p[0] + d[0] * L, p[1] + d[1] * L, p[2] + d[2] * L)
-    cyl(ground, p, e, r, col, n=5 if r > 0.035 else 3, caps=False)
-    if lv == 0: return
-    kids = 3 if lv >= 2 else 2
-    for k in range(kids):
-        a = rr.uniform(0, 2 * math.pi); sp = rr.uniform(0.45, 0.8)
-        nd = _nrm((d[0] + math.cos(a) * sp, d[1] + 0.25, d[2] + math.sin(a) * sp))
-        _branch(rr, e, nd, L * rr.uniform(0.55, 0.7), max(0.008, r * 0.58), lv - 1, col)
-    if lv >= 2:   # leader continues
-        _branch(rr, e, _nrm((d[0] * 0.6, 1.0, d[2] * 0.6)), L * 0.7, max(0.008, r * 0.7), lv - 1, col)
+# ---- trees (treekit specs; greenery places none in the site). Colliders on the trunks.
 TREES = []
-def bare_tree(x, y, z, h, seed, r0=0.075):
-    rr = random.Random(seed); col = jit(P['bark'], 0.06, rr)
-    lean = (rr.uniform(-0.06, 0.06), 1.0, rr.uniform(-0.06, 0.06)); hb = h * rr.uniform(0.34, 0.42)
-    top = (x + lean[0] * hb, y + hb, z + lean[2] * hb)
-    cyl(ground, (x, y - 0.1, z), top, r0, col, n=6, caps=False)
-    for k in range(4):
-        a = k * math.pi / 2 + rr.uniform(-0.4, 0.4)
-        _branch(rr, top, _nrm((math.cos(a) * 0.55, 1.0, math.sin(a) * 0.55)), (h - hb) * 0.42, r0 * 0.55, 2, col)
-    _branch(rr, top, (0, 1, 0), (h - hb) * 0.5, r0 * 0.65, 2, col)
-    TREES.append((round(x, 2), round(z, 2), round(h, 1))); col_circle(x, z, r0 + 0.05, y + 3.0, 0.0)
-def multistem(x, y, z, h, seed):
-    rr = random.Random(seed); col = jit(P['bark'], 0.08, rr)
-    for k in range(6):
-        a = k * math.pi / 3 + rr.uniform(-0.3, 0.3)
-        _branch(rr, (x, y, z), _nrm((math.cos(a) * 0.35, 1.0, math.sin(a) * 0.35)), h * 0.45, 0.025, 2, col)
-def cone(x, y0, z, r, h, col, n=9):
-    V = [(x + r * math.cos(2 * math.pi * k / n), y0, z + r * math.sin(2 * math.pi * k / n)) for k in range(n)] + [(x, y0 + h, z)]
-    F = [[k, n, (k + 1) % n] for k in range(n)]
-    q = F[0]; nn = cross(sub(V[q[1]], V[q[0]]), sub(V[q[2]], V[q[0]]))
-    if dot(nn, sub(V[q[0]], (x, y0, z))) < 0: F = [f[::-1] for f in F]
-    ground.mesh(V, F, col, smooth=True)
+def bare_tree(x, y, z, h, seed, dbh=0.08, form='oval', bark=None):
+    PLANTS.append(['tree', round(x, 2), round(y, 2), round(z, 2), seed, round(h, 2), dbh, form, bark])
+    TREES.append((round(x, 2), round(z, 2), round(h, 1))); col_circle(x, z, dbh / 2 + 0.06, y + 3.0, 0.0)
+def multistem(x, y, z, h, seed):   # photo 15: bare multi-stem shrub (serviceberry-like)
+    PLANTS.append(['tree', round(x, 2), round(y, 2), round(z, 2), seed, round(h, 2), 0.05, 'multistem', '#6b5d52'])
 def larch(x, y, z, h, seed):
-    rr = random.Random(seed)
-    cyl(ground, (x, y - 0.1, z), (x, y + h, z), 0.09, hexc(P['bark']), n=6, caps=False)
-    for k in range(5):   # drooping golden-brown tiers, narrowing upward
-        f = k / 5; cone(x + rr.uniform(-0.1, 0.1), y + 0.8 + f * h * 0.78, z + rr.uniform(-0.1, 0.1), 1.7 * (1 - f) + 0.35, h * 0.3, jit(P['larch'], 0.06, rr))
+    PLANTS.append(['conifer', round(x, 2), round(y, 2), round(z, 2), seed, round(h, 2), 'larch_gold'])
     TREES.append((round(x, 2), round(z, 2), round(h, 1))); col_circle(x, z, 0.15, y + 3.0, 0.0)
 def spots(g, n, seed, gap=3.5, inset=0.8):
     rr = random.Random(seed); g2 = g.buffer(-inset); out = []; x0, z0, x1, z1 = g2.bounds; tries = 0
@@ -376,23 +357,23 @@ def spots(g, n, seed, gap=3.5, inset=0.8):
         if g2.contains(Point(x, z)) and all(math.hypot(x - a, z - b) > gap for a, b in out): out.append((x, z))
     return out
 _seed = [100]
-def trees_in(g, n, hf, hr, gap=3.5, kind=bare_tree):
+def trees_in(g, n, hf, hr, gap=3.5, kind=bare_tree, **kw):
     for x, z in spots(g, n, _seed[0], gap):
-        _seed[0] += 1; rr = random.Random(_seed[0]); kind(x, hf(x, z), z, rr.uniform(*hr), _seed[0])
-trees_in(SLOPE.difference(ISEC.buffer(1.0)), 4, slope_h, (3.2, 4.2), 4.5)        # photo 12: thin young trees on the bank
-trees_in(BANK_E.difference(TUNNEL.buffer(0.5)), 3, bank_e_h, (3.8, 5.0), 4.0)     # photo 17
-trees_in(STRIP, 3, strip_h, (4.0, 5.0), 6.0)                                      # photo 17/19
-trees_in(STRIP, 4, strip_h, (2.2, 2.8), 3.0, kind=multistem)                      # photo 15: bare multi-stem shrubs
-trees_in(DRUM_BED, 3, lambda x, z: 0.32, (4.5, 6.0), 6.0)                         # photo 04/05
-trees_in(RAIN_W, 2, lambda x, z: 0.42, (4.0, 5.0), 4.0)
-trees_in(HALFMOON, 3, lambda x, z: 0.5, (6.0, 7.5), 4.5)                          # photo 03: taller bare trees by the bike path
-trees_in(ISEC_SE_BED, 1, lambda x, z: 0.32, (4.5, 5.5))
-for b in UBEDS: trees_in(b, 1, lambda x, z: H_UP + 0.5, (4.0, 5.0))               # upper corten beds
-for i, (c, r0) in enumerate(zip(SETT_C, (0.4, 1.1, 0.2))):                         # photos 04/06: a young tree in each sett circle
-    a = r0 + math.pi / 3 + 0.45; bare_tree(c[0] + math.cos(a) * 2.85, Y_PL, c[1] + math.sin(a) * 2.85, 5.2 + 0.4 * i, 300 + i)   # clear of the stools
-bare_tree(*(lambda p: (p[0], Y_PL, p[1]))((216.7 + 0.7614 * 6.0 + 0.6494 * 4.4, 267.3 - 0.6494 * 6.0 + 0.7614 * 4.4)), 5.5, 310)  # photo 01 setts tree
+        _seed[0] += 1; rr = random.Random(_seed[0]); kind(x, hf(x, z), z, rr.uniform(*hr), _seed[0], **kw)
+trees_in(SLOPE.difference(ISEC.buffer(1.0)), 4, slope_h, (3.2, 4.2), 4.5, dbh=0.06)              # photo 12: thin young trees on the bank
+trees_in(BANK_E.difference(TUNNEL.buffer(0.5)), 3, bank_e_h, (3.8, 5.0), 4.0, dbh=0.07)           # photo 17
+trees_in(STRIP, 3, strip_h, (4.0, 5.0), 6.0, dbh=0.07)                                            # photo 17/19
+trees_in(STRIP, 4, strip_h, (2.2, 2.8), 3.0, kind=multistem)                                      # photo 15: bare multi-stem shrubs
+trees_in(DRUM_BED, 3, lambda x, z: 0.32, (4.5, 6.0), 6.0, dbh=0.1)                               # photo 04/05
+trees_in(RAIN_W, 2, lambda x, z: 0.42, (4.0, 5.0), 4.0, dbh=0.08, form='multistem', bark='#d6d2c8')   # birch clumps
+trees_in(HALFMOON, 3, lambda x, z: 0.5, (6.5, 8.0), 4.5, dbh=0.2, form='vase')                   # photo 03: honey-locust-like street trees
+trees_in(ISEC_SE_BED, 1, lambda x, z: 0.32, (4.5, 5.5), dbh=0.09)
+for b in UBEDS: trees_in(b, 1, lambda x, z: H_UP + 0.5, (4.0, 5.0), dbh=0.08)                    # upper corten beds
+for i, (c, r0) in enumerate(zip(SETT_C, (0.4, 1.1, 0.2))):                                         # photos 04/06: a young tree in each sett circle
+    a = r0 + math.pi / 3 + 0.45; bare_tree(c[0] + math.cos(a) * 2.85, Y_PL, c[1] + math.sin(a) * 2.85, 5.4 + 0.4 * i, 300 + i, dbh=0.11)   # clear of the stools
+bare_tree(*(lambda p: (p[0], Y_PL, p[1]))((216.7 + 0.7614 * 6.0 + 0.6494 * 4.4, 267.3 - 0.6494 * 6.0 + 0.7614 * 4.4)), 5.5, 310, dbh=0.12)  # photo 01 setts tree
 _lp = nearest_points(RAIN_E.buffer(-1.0), Point(174.5, 292.5))[0]; larch(_lp.x, 0.06, _lp.y, 6.5, 320)   # photos 02/05
-print('trees', len(TREES))
+print('trees', len(TREES), 'plants', len(PLANTS))
 
 
 # ================================================================== 7. furniture, lights, signs, sculpture
@@ -431,9 +412,14 @@ def cafe_set(x, z, a, bar=False, y0=Y_PL):
 for (x, z, a) in [(169.4, 262.2, 0.3), (171.8, 263.6, 1.2), (174.2, 264.4, 2.0)]:
     cafe_set(x, z, a)
 # EXP terrace: bar tables along the rail, cafe sets under the overhang
-for s, d, bar in [(7, 2.5, False), (11, 2.5, False), (15, 2.5, False), (28, 2.5, False), (32, 2.5, False), (36, 2.5, False), (39.5, 2.3, False),
-                  (8, -2.2, True), (12.5, -2.2, True), (29, -2.2, True), (33.5, -2.2, True), (38, -2.2, True)]:
+# (owner photo 19: none north of the entrance canopy, where the walk runs past a planted bed along the glass)
+for s, d, bar in [(28, 2.5, False), (32, 2.5, False), (36, 2.5, False), (39.5, 2.3, False),
+                  (29, -2.2, True), (33.5, -2.2, True), (38, -2.2, True)]:
     x, z = ne_pt(s, d); cafe_set(x, z, s * 0.7, bar=bar, y0=H_UP)
+# owner photo 14: more round cafe sets out in the bulge of the curved terrace edge (only where the slab is wide)
+for s, d in [(20, 5.0), (24, 5.4), (27.5, 5.2), (31, 4.9), (34.5, 4.6), (22, 7.6), (26, 7.8)]:
+    x, z = ne_pt(s, d)
+    if TERRACE.buffer(-1.2).contains(Point(x, z)): cafe_set(x, z, s * 1.3, y0=H_UP)
 # bollards by the terrace doors (dark, stainless cap)
 for s in (17.0, 19.0, 22.0, 24.0):
     x, z = ne_pt(s, 3.0); cyl(paint, (x, H_UP, z), (x, H_UP + 0.9, z), 0.1, hexc('#2a2c2e'), n=10); col_circle(x, z, 0.12, H_UP + 1.0, H_UP)
@@ -620,6 +606,6 @@ for k in range(-2, 3):                               # diamond (woven stainless 
     dm.line([(k * 64 + 64, 0), (k * 64 - 64, 128)], fill=(205, 208, 210, 255), width=3)
 mt.save(os.path.join(WORK, 'tex', 'iex-mesh.png'))
 
-json.dump({'acc': [a.dump() for a in ACC.values() if a.f]}, open(os.path.join(WORK, 'mesh.json'), 'w'), separators=(',', ':'))
+json.dump({'acc': [a.dump() for a in ACC.values() if a.f], 'plants': PLANTS}, open(os.path.join(WORK, 'mesh.json'), 'w'), separators=(',', ':'))
 print({a.name: a.tris() for a in ACC.values()}, 'total', sum(a.tris() for a in ACC.values()))
 print('colliders', {k: len(v) for k, v in L['colliders'].items()}, 'walk', {k: len(v) for k, v in L['walk'].items()}, 'ko', len(L['keepout']['flag']), len(L['keepout']['hard']))
