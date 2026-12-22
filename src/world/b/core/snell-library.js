@@ -233,6 +233,7 @@ export async function build(ctx) {
     const e = E(ent, [83.5, 127.3], [68.2, 136.3]);
     // double-height void (0..SOFFIT) and, right of it, the floor-2-high opening in front of the Lower Level vestibule;
     // void, U-shaped floor-2 glazing, columns, steps and the #LIKEAHUSKY column are modelled in the .blend
+    openGround(ent, W([31.2, 0]), W([33.7, 0]), F2S);   // arcade bay west of the void pier (owner photo snell-47)
     openGround(ent, W([33.7, 0]), W([46.7, 0]), SOFFIT);
     openGround(ent, W([46.7, 0]), [68.2, 136.3], F2S);
     // pier faces flanking the void (slightly projecting); the right pier is a free column below the soffit
