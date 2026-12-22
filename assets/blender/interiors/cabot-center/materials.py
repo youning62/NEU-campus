@@ -20,7 +20,7 @@ PALETTE = {
     'steel_dark':   ('#2f3236', 0.5, 0.6, None, 1.0, 'dark steel: mullions (kit.glazing), door frames, rails, batting-cage frames'),
     'bronze':       ('#7d6c58', 0.5, 0.5, None, 1.0, 'bronze curtain-wall frames seen from inside (= exterior BRONZE)'),
     'glass':        ('#bcd3dc', 0.05, 0.0, None, 0.22, 'inner skin of the hall curtain wall, glazed entrance doors'),
-    'net':          ('#202224', 0.9, 0.0, None, 0.45, 'black nylon netting: batting cages, hanging divider nets, window nets (CabotTrack 2026)'),
+    'net':          ('#202224', 0.9, 0.0, None, 0.2, 'black nylon netting: batting cages, hanging divider nets, window nets (CabotTrack 2026)'),
     'pad_red':      ('#b3202c', 0.8, 0.0, None, 1.0, 'NEU red: wall pads, banners, red accents (CabotTrack 2026, Solomon refs)'),
     'door_grey':    ('#8e949a', 0.6, 0.3, None, 1.0, 'grey steel door pairs in the hall NE wall (sv_2024-09_X1Jb_h230) + inner doors'),
     'wood':         ('#c39457', 0.5, 0.0, None, 1.0, 'front-desk top / wood trim (shared with a later Solomon Court maple floor)'),

@@ -94,10 +94,21 @@ plan = {
          'c': UV((-15.9, 24.5)), 'w': 1.9, 'n': (0.0, -1.0),
          'out': (UV((-15.9, 24.5))[0], round(UV((-15.9, 24.5))[1] - 2.2, 3)), 'in': (UV((-15.9, 24.5))[0], round(UV((-15.9, 24.5))[1] + 1.6, 3)),
          'y_out': GRADE, 'y': 'l1',
+         'group_u_real': [-10.8, -3.4], 'head_real': 3.0,
+         'exterior_openings': {'ribbon_u': [-9.04, -0.6], 'door_u': [-3.79, -1.89]},
          'src': 'exterior annex door (cabot-center.js dr0..dr1, world (-15.9, 24.5)); photo: granite-clad annex face with GODFREY LOWELL CABOT lettering, 4 steps + ramp, '
                 'door group of ~4 glazed pairs WIDER than the exterior\'s 1.9 m door (sv_2024-09_TEbbDY_h206, huntnews Cabot.jpeg); exact door-group extent: shell specialist measures'},
-        {'id': 'cage_quad_service', 'label': None, 'conf': 'photo', 'face': 'hall NE (u = 0)', 'v_range': [8.0, 22.0], 'open': False,
-         'src': '3 grey steel door pairs at grade in the brick base (sv_2024-09_X1Jb_h200/h230/h260); positions to measure (rough ray cast v 10-20); closed doors only'},
+        {'id': 'cage_quad_service', 'label': 'Cage door (Cabot Quad)', 'zh': '跑道馆侧门（卡伯特广场）', 'conf': 'photo', 'face': 'hall NE (u = 0)', 'open': False,
+         'groups': [{'v': [12.0, 15.0], 'leaves': 3, 'h': 2.2}, {'v': [16.85, 19.85], 'leaves': 3, 'h': 2.2}],
+         'pier': [15.0, 16.85],
+         'c': (0.0, 18.35), 'n': (-1.0, 0.0), 'out': (-2.0, 18.35), 'in': (2.0, 18.35), 'y_out': GRADE, 'y': 'cage',
+         'teleport': 'registered as the Cage door (lead r1 review): the only sourced opening between the quad and the Cage',
+         'src': 'shell specialist r1 (shell-notes ASK 5): 2 groups of 3 grey steel leaves, both jambs ray-cast from Street View X1Jb '
+                'h200/h230/h260 in 2 headings each (f 381 px), relative residual <= 0.08 m, absolute +-0.5 m (pano GPS); brick pier between'},
+        {'id': 'annex_cage_partition', 'conf': 'photo', 'face': 'hall NE (u = 0), v 40.2..52.5 (wall between the Cage and the annex)',
+         'glazed_y': [4.5, 7.92],
+         'src': 'track26 / ngn09 inside views: this part of the NE wall is glazed from ~4.5 m up (interior windows from the annex upper floor '
+                'into the Cage) above a white wall; it is an INTERIOR partition (the annex hides it from outside), so lane B owns it'},
         {'id': 'cage_hall_door', 'conf': 'eap+photo', 'face': 'hall SE wall (v = 52.5 side)', 'open': True,
          'src': 'EAP F1 (Cage door off the hallway, AED by it); NGN 041122_AS_Cabot_Testing_07 (door in the tall solid wall); POSITION ASK'},
     ],

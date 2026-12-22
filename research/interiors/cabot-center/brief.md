@@ -2,8 +2,9 @@
 
 Slug `cabot-center`. Exterior (READ ONLY): `src/world/b/westvillage/cabot-center.js` + baked GLB
 `assets/glb/westvillage/cabot-center.glb`, spec `research/buildings/cabot-center/spec.md`.
-Status (2026-12-22): **research + georef + zone briefs + shared scripts done; no geometry yet.** Next: coordinator
-spawns one specialist per zone (§5). Round-1 scope = **floor 1 (the entrance level)** only; floor 2 / Solomon Court is
+Status (2026-12-22, r1 review): **shell FIX (3 small items), cage ACCEPT**; first full export 10.9k tris, 18 materials,
+GLB 0.61 MB; runtime module loads the GLB with 2 doors (main entrance + Cage door); circulation / fixtures not started.
+User (via coordinator): continue without asking; missing facts → find sources, otherwise keep conservative. Round-1 scope = **floor 1 (the entrance level)** only; floor 2 / Solomon Court is
 listed as follow-up (§6) because its position is not confirmed and it lies inside lane A's Barletta exterior footprint.
 
 ## 1. Sources
@@ -93,8 +94,8 @@ Common rules: `research/interiors/cabot-center/zone-common.md`. Shared scripts (
 (`--selftest` passes: frame, ubox, ubox_dir, useg side, door numbers).
 
 ## 5. Requests to lane A (appended to research/interiors/requests.md)
-- Hall collider `ctx.colliders.addPolygon(HALL, 0, RIDGE)` and annex collider fill the whole interior → replace with
-  edge colliders + a gap at the quad entrance (and later the Cage doors).
+- ~~Hall/annex colliders fill the interior~~ — wrong: engine polygon colliders are edge segments only (corrected in the
+  #41 addendum). Addendum also forwards the measured door group (u −10.8..−3.4) and the 2 × 3 NE steel leaves.
 - Quad entrance: the exterior shows a flat masonry face with a 1.9 m door at grade; the real face is granite-panel with
   the lettering, a wider glazed door group, 4 granite steps + landing (~0.64 m) and the ramp along the hall NE face.
 
@@ -127,3 +128,18 @@ Common rules: `research/interiors/cabot-center/zone-common.md`. Shared scripts (
 Coordinator: spawn 4 specialists from the zone briefs (shell first or in parallel; cage/circulation/fixtures do not depend
 on shell geometry, only on plan.json). Ask the user §7 Q1–Q6. Register `src/world/interiors/cabot-center.js` in
 `src/ui/laneB.js` only after the first full export (the stub's build() is empty until then; header says how to switch).
+
+## 10. Round-1 review (2026-12-22)
+| zone | verdict | file |
+|---|---|---|
+| shell | FIX: partition glazing 4.5–7.92 on the annex/Cage wall (`annex_cage_partition`), read NE doors from plan.json | `review-shell.md` |
+| cage | ACCEPT (palette notes for the fixtures zone) | `review-cage.md` |
+Lead decisions: (1) the NE-face part behind the annex is an interior partition → lane B models its glazing (photos
+track26/ngn09), no lane-A request; (2) `cage_quad_service` = 2 groups × 3 leaves (v 12.0–15.0, 16.85–19.85); the second
+group is registered as the **Cage door** (out (-27.43, 0.15, 5.88) → in (-30.9, 0.15, 7.86), yaw 2.089) because the
+annex↔Cage link has no source; (3) the real entrance door group u −10.8..−3.4 is stored in plan.json (`group_u_real`)
+and forwarded to lane A; the interior keeps the exterior's openings until lane A moves them.
+Integration check: scratch bundle with the laneB import injected (`.agent/cabot-center-lead/build_cab.mjs`, exterior GLB
+on): both door `in` points stand on WALK_ (0.79 / 0.15), not trapped (walk test 21/21, `tools/walktest_cabot.py <blend>
+<repo>`), no z-fighting, interior invisible from the quad. → **OK to register in src/ui/laneB.js.** Known cosmetic gap:
+the exterior shows no doors at the Cage door `out` point (request #41 addendum c).

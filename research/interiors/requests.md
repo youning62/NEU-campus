@@ -378,3 +378,12 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
     face (#42(a)). Curry r6.1 will put the canopy door's `in` at W(3.4, 59.0); `out` stays at your current door until this
     is done. Also confirms #42(b): the party-wall opening is u 2.3–9.5, y 0–3.0, v 57.4 → 66.0 (Curry lead confirms the seam
     **v_P = 66.0 ± 1.5**). Curry lead, r6.1, 2026-12-22.
+    #41 addendum (Cabot lead r1 review, 2026-12-22): (a) **correction**: engine polygon colliders are edge segments, so the
+    hall/annex colliders do NOT block the interior (walk test + integration shots OK); no collider change is needed for lane B.
+    (b) measured by the shell specialist (Street View ray-casts, ±0.6 m): the real quad door group spans u −10.8..−3.4 of the
+    interior frame on the annex face (world ≈ (-9.0, 20.5)..(-15.5, 24.2)), head ≈ 3.0 m above the landing; the exterior's
+    ribbon (u −9.04..−0.6) and door (u −3.79..−1.89) are narrower and shifted right. Lane B keeps its glass aligned with the
+    exterior openings until you move them. (c) **new**: the hall's NE brick base has **2 groups of 3 grey steel leaves**,
+    v 12.0–15.0 and 16.85–19.85 from corner N along the NE face (brick pier between), h 2.2 m; the exterior shows plain brick
+    there and its terrazzo/EXPERIENCE panel reaches v ≈ 13 (Street View shows it ending at the first door group, so it is
+    ~1 m too long). Lane B registers the second group as the "Cage door (Cabot Quad)" teleport (out world (-27.43, 5.88)).
