@@ -111,3 +111,9 @@ unless the owner asks. The accepted buildings are ready to merge per `LANE_B_HAN
    `git merge-base --is-ancestor origin/main HEAD && git push origin HEAD:main`, and `git pull --rebase` first if it is behind.
 10. Respect the scope decisions in §1: detail only for NEU main campus, render only in the core loop.
 11. Update `STATUS.md` and `research/dispatch/_tracker.md` when you push.
+12. **Owner-photo compares start with a locator sheet.** Before shooting the game, fix the camera pose on the aerial:
+    `python3 tools/photo-locate.py --photo <photo> --cam x,z,yaw,hfov --mark x,z,label ... --out <slug>/refs/locate-<id>.png`
+    (BPDA 2023 ortho on the left with the camera dot and view wedge, the photo on the right). Mark at least two
+    landmarks you matched in the photo. The game shot must use exactly that pose (eye height about 1.5 m). The sheet
+    and the compare embed the owner photo, so both stay in the gitignored `refs/` folder. Then list, element by
+    element, what matches and what does not, before reporting.
