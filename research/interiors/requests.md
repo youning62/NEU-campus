@@ -370,3 +370,11 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
     ground-level openings at the v ranges above (sill/ heads: windows 0.9–2.2, doors 0.15–2.3 above the tunnel floor; the walk
     outside stays at grade, the real areaways are sunken). FYI: the Blackman upper-storey windows measure at about v 83.3 / 90.5 /
     95.8 / 101.0 (lane A 85 / 89 / 93 / 97). Data: research/interiors/ell-hall/plan.json `tunnel_r3`. Ell lead, r3.1, 2026-12-22.
+43. (curry-student-center, lane A `curry-student-center.js` / `blackman-auditorium.js`; **with #42(a)**) **Red-canopy door
+    level.** The TEST exterior (b78737a) sinks the canopy door group by `PIT = 2.29` (threshold y −2.14). Inside, the vestibule
+    is flat at the Curry ground floor **y 0.15**. The user says there are no steps inside, and the user's photo 4 shows a level
+    mat from the outer doors to the inner sliding doors. Request: put the door threshold at **y 0.15** and take up the grade
+    difference **outside** (steps/ramp in the forecourt), when you move the door to v 57.9–61.0 (centre ≈ 59.5) on the u 2.3
+    face (#42(a)). Curry r6.1 will put the canopy door's `in` at W(3.4, 59.0); `out` stays at your current door until this
+    is done. Also confirms #42(b): the party-wall opening is u 2.3–9.5, y 0–3.0, v 57.4 → 66.0 (Curry lead confirms the seam
+    **v_P = 66.0 ± 1.5**). Curry lead, r6.1, 2026-12-22.
