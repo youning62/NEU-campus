@@ -224,5 +224,5 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | swc-playground | columbus | a3cbd0c8adab4794c | ACCEPTED 2026-12-22 (90b0e2f) |
 | egan-court-truckdock | core | a4183488aec86f95c | REOPENED 2026-12-22 owner rejected court-15 (asphalt must hug left, curbed island, brick dining) + court-22 (asphalt not green, tall trees, sunken sloped truck ramp) |
 | snell-curry-court | core | a9cdf385d677d0887 | IN PROGRESS: courtyard between the Snell entrance and the Curry entrance (curved granite stairs, ADA ramp, planters, islands); owner photos 2026-12, gitignored |
-| snell-undercroft | core | ad324195e2771237b | IN PROGRESS: open Snell Library's undercroft (it is solid now), entrance steps, ramp, #LIKEAHUSKY column, Lower Level classroom door (the interior stays lane B's); owner photos 2026-12, gitignored |
-| isec-exp-landscape | columbus | af5013c05e0497ff6 | IN PROGRESS 2026-12-22 (owner photos: EXP terrace, bridge link, ISEC planting, Columbus frontage) |
+| snell-undercroft | core | ad324195e2771237b | ROUND 2 (r1 committed 6393e07) |
+| isec-exp-landscape | columbus | af5013c05e0497ff6 | ROUND 2 (r1 rejected in review: parapet heights, plaza layout, terrace pose, toy planting) |
