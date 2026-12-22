@@ -221,7 +221,7 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | westvillage-campus-shops | westvillage | — | OPEN (barely started; simple scope) |
 - HANDOFF 2026-12-20: lane A main session stopped; see LANE_A_HANDOFF.md.
 | columbus-garage-walk | columbus | a3ce0a97723b3f39d | IN PROGRESS: walkable route from the 795 Columbus door to the mesh-caged rail footbridge; vehicle entrance sealed (owner photos 2026-12, gitignored refs) |
-| swc-playground | columbus | a3cbd0c8adab4794c | IN PROGRESS: SW Corridor playground next to SquashBusters plus the Carter Field air dome check (owner photos 2026-12, gitignored refs) |
+| swc-playground | columbus | a3cbd0c8adab4794c | ACCEPTED 2026-12-22 (90b0e2f) |
 | egan-court-truckdock | core | a4183488aec86f95c | IN PROGRESS: courtyard behind Curry/Snell gets one winding path (no stairs), sunken truck dock with trucks, sculptures and pond (owner photos 2026-12, gitignored) |
 | snell-curry-court | core | a9cdf385d677d0887 | IN PROGRESS: courtyard between the Snell entrance and the Curry entrance (curved granite stairs, ADA ramp, planters, islands); owner photos 2026-12, gitignored |
 | snell-undercroft | core | ad324195e2771237b | IN PROGRESS: open Snell Library's undercroft (it is solid now), entrance steps, ramp, #LIKEAHUSKY column, Lower Level classroom door (the interior stays lane B's); owner photos 2026-12, gitignored |
