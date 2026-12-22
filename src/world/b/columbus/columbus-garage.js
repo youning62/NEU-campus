@@ -95,11 +95,18 @@ export async function build(ctx) {
 
   // ---- materials (8 keys + 1 sign page = 9 draw calls)
   K.defMat('cgPrecast', new THREE.MeshStandardMaterial({ map: precastTexture(), roughness: 0.92, metalness: 0 }));
-  K.defMat('cgDeck', new THREE.MeshStandardMaterial({ map: deckTexture(), roughness: 0.95, metalness: 0 }));
+  const deckMap = deckTexture();
+  K.defMat('cgDeck', new THREE.MeshStandardMaterial({ map: deckMap, roughness: 0.95, metalness: 0 }));
+  // covered deck tops: lower albedo + little sky reflection (garage-10: dim grey interior lit by the fixtures)
+  // + a dim emissive from the same map standing in for the fixtures' light (the slabs above now shadow the sun)
+  const deckIn = new THREE.MeshStandardMaterial({ map: deckMap, color: 0xb4afa6, emissiveMap: deckMap, emissive: new THREE.Color(1, 0.97, 0.9), emissiveIntensity: 0.3, roughness: 0.97, metalness: 0, envMapIntensity: 0.6 });
+  ctx.time.onChange((t) => { deckIn.emissiveIntensity = 0.3 - 0.18 * t.night; });
+  K.defMat('cgDeckIn', deckIn);
   const ct = ceilingTextures();
-  const ceil = new THREE.MeshStandardMaterial({ map: ct.map, emissiveMap: ct.emissiveMap, emissive: new THREE.Color(1, 0.95, 0.85), emissiveIntensity: 0.25, roughness: 0.95 });
+  const ceil = new THREE.MeshStandardMaterial({ map: ct.map, emissiveMap: ct.emissiveMap, emissive: new THREE.Color(1, 0.95, 0.85), emissiveIntensity: 0.25, roughness: 0.95, envMapIntensity: 0.4 });
   ctx.time.onChange((t) => { ceil.emissiveIntensity = 0.25 + t.night * 1.15; });
-  K.defMat('cgCeil', ceil, { cast: false });
+  // the slab undersides must cast: the deck tops face the sun and are back-face culled in the shadow pass
+  K.defMat('cgCeil', ceil);
   K.defMat('cgRed', new THREE.MeshStandardMaterial({ map: grilleTexture(), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.6, metalness: 0.3 }), { cast: false });
   const gt = towerGlassTextures();
   const glass = new THREE.MeshStandardMaterial({ map: gt.map, emissiveMap: gt.emissiveMap, emissive: new THREE.Color(1, 0.92, 0.78), emissiveIntensity: 0, roughness: 0.06, metalness: 0.3, envMapIntensity: 1.4, transparent: true, opacity: 0.4, depthWrite: false });
@@ -232,7 +239,7 @@ export async function build(ctx) {
     const rg = ring(s0, s1, d0, d1);
     const du = deckUV(ax), cu = ceilUV(ax);
     A.prism('cgDeck', rg, y - depth, y, {
-      bottom, keyBottom: 'cgCeil',
+      bottom, keyBottom: 'cgCeil', keyTop: y < YO[5] - 0.01 ? 'cgDeckIn' : 'cgDeck',
       uvSide: () => [0.5, 0.5],
       uvCap: (x, z, isTop) => (isTop ? du(x, z) : cu(x, z)),
     });
@@ -242,7 +249,7 @@ export async function build(ctx) {
   for (const r of subtract(OUTER, HOLE_T2)) {
     const [s0, s1, d0, d1, ax] = r;
     const rg = ring(s0, s1, d0, d1), du = deckUV(ax);
-    A.quadN('cgDeck', [0, 1, 0], P3(rg[0], 0.04), P3(rg[1], 0.04), P3(rg[2], 0.04), P3(rg[3], 0.04), du(...rg[0]), du(...rg[1]), du(...rg[2]), du(...rg[3]));
+    A.quadN('cgDeckIn', [0, 1, 0], P3(rg[0], 0.04), P3(rg[1], 0.04), P3(rg[2], 0.04), P3(rg[3], 0.04), du(...rg[0]), du(...rg[1]), du(...rg[2]), du(...rg[3]));
   }
   for (let k = 1; k <= 5; k++) for (const r of subtract(subtract(OUTER, HOLE_T2), HOLE_B)) slab(r, YO[k]);
   // inner ground deck = solid plinth at 1.55 (walls to grade), cut by the entrance ramp and the first crossover ramp
@@ -472,8 +479,34 @@ export async function build(ctx) {
   A.flush();
   const meshes = K.flush(ctx.scene);
   S.build(ctx.scene);
+  lightPools(ctx);
   try { const root = await addGLB(ctx, WALK_GLB); root.userData.module = 'b/columbus-garage'; root.name = 'columbus-garage-walk'; }
   catch (e) { console.error('[columbus-garage walk glb]', e); }
   label(ctx, { name: meta.name, osmName: 'Columbus Parking Garage', zh: meta.zh, poly: POLY, teleport: { x: 268.5, z: 246.5, yaw: (50 * Math.PI) / 180 } });
   return meshes;
+}
+
+// Night: fake pools of light on the floor under the LED pendants (no real lights). One additive mesh, one draw call;
+// soft radial quads at floor level whose opacity follows t.night. Positions shared with the Blender pendants (walk.json).
+function lightPools(ctx) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+  const g = cv.getContext('2d'), grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grd.addColorStop(0, 'rgba(255,244,225,1)'); grd.addColorStop(0.35, 'rgba(255,240,215,0.55)'); grd.addColorStop(1, 'rgba(255,236,205,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const R = 3.4, pos = [], uv = [], idx = [];
+  for (const [s, d, k] of WALK.lights) {
+    const y = (k === 1 ? OFF : F) + 0.045, n = pos.length / 3;
+    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const p = W(s + a * R, d + b * R); pos.push(p[0], y, p[1]); uv.push((a + 1) / 2, (b + 1) / 2); }
+    idx.push(n, n + 2, n + 1, n, n + 3, n + 2);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
+  geo.computeBoundingSphere();
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, side: THREE.DoubleSide, toneMapped: false });
+  const m = new THREE.Mesh(geo, mat); m.name = 'columbus-garage-lightpools'; m.userData.module = 'b/columbus-garage';
+  m.castShadow = false; m.receiveShadow = false; m.renderOrder = 2; m.visible = false;
+  m.matrixAutoUpdate = false; m.updateMatrix();
+  ctx.scene.add(m);
+  ctx.time.onChange((t) => { mat.opacity = 0.42 * t.night; m.visible = t.night > 0.02; });
 }
