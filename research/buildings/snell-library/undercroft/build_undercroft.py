@@ -221,8 +221,8 @@ paving_poly([[31.2, -1.88], [32.7, -1.88], [32.7, 0.0], [31.2, 0.0]], T + 0.004)
 wall_uv((47.8, 0.0), (49.1, 0.0), 0, T, mat='plinth')
 
 # ------------------------------------------------------------------ 2. soffits (floor-2 underside, double-height soffits)
-SOFF2 = [[32.4, 0.6], [33.7, 0.6], [33.7, 0.0], [35.5, 0.0], [35.5, 3.0], [44.9, 3.0], [44.9, 0.0], [49.1, 0.0], [49.1, -0.4], [53.3, -0.45],
-         [55.9, -0.5], [56.0, 4.4], [53.0, 4.4], [53.0, 23.0], [48.0, 23.0], [48.0, 9.5], [41.5, 9.5], [41.5, 6.8], [32.4, 6.8]]
+SOFF2 = [[31.2, 0.0], [35.5, 0.0], [35.5, 3.0], [44.9, 3.0], [44.9, 0.0], [49.1, 0.0], [49.1, -0.4], [53.3, -0.45],
+         [55.9, -0.5], [56.0, 4.4], [53.0, 4.4], [53.0, 23.0], [48.0, 23.0], [48.0, 9.5], [41.5, 9.5], [41.5, 6.8], [31.2, 6.8]]
 p = SOFF2[:] if signed_area(SOFF2) > 0 else SOFF2[::-1]
 poly_face('pre', [B(*q, F2) for q in p], [(q[0], q[1]) for q in p], down=True)
 VOIDH = [[35.5, 0.0], [44.9, 0.0], [44.9, 3.0], [35.5, 3.0]]
@@ -259,9 +259,6 @@ wall_uv((56.0, 23.0), (53.0, 23.0), F2 - 0.02, SOF, mat='pre', flip=True)
 # slab edge band at F2 along the open fronts (void front, porch, arcade)
 for a, b in [((35.5, 0.0), (44.9, 0.0)), ((53.0, 4.4), (53.0, 23.0))]:
     pass
-# left void pier made solid behind the facade plane
-wall_uv((33.7, 0.0), (33.7, 0.6), T, F2, mat='pre')
-wall_uv((33.7, 0.6), (32.4, 0.6), T, F2, mat='pre')
 
 # ------------------------------------------------------------------ 4. library enclosure (storefront, copper panels, doors)
 DOORS = [(d['u'], d['v'], d['w']) for d in PLAN['mainDoors']]
@@ -460,6 +457,48 @@ for r in PLAN['ramps']:
     if r['name'] == 'lowWing':
         obox('stair', (a[0], a[1] - w / 2 - 0.06), (b[0], b[1] - w / 2 - 0.06), 0.12, 0, 0.15, top=True)
 
+
+def blob(cu, cv, y0, rx, ry, rh, tone=0.5, nseg=9, nring=5):
+    """low-poly ellipsoid shrub mass sitting on y0 (flattened bottom), UV = boxwood atlas region"""
+    import random as _r
+    rings = []
+    for k in range(nring + 1):
+        t = k / nring; ph = -0.25 * math.pi + t * 0.75 * math.pi          # from below the equator to the top
+        rr = math.cos(ph); yy = y0 + rh * (0.35 + 0.65 * math.sin(ph)) if k else y0
+        ring = []
+        for j in range(nseg):
+            a = 2 * math.pi * j / nseg
+            jit = 1.0 + 0.12 * math.sin(3 * a + cu * 7.1 + k)          # lumpy outline
+            ring.append((cu + math.cos(a) * rx * rr * jit, cv + math.sin(a) * ry * rr * jit, yy if k else y0))
+        rings.append(ring)
+    top = (cu, cv, y0 + rh)
+    s0 = 0.05 + 0.9 * tone
+    for k in range(nring):
+        for j in range(nseg):
+            j2 = (j + 1) % nseg
+            p = [rings[k][j], rings[k][j2], rings[k + 1][j2], rings[k + 1][j]]
+            uvs = [ruv('boxwood', (s0 + 0.08 * j / nseg) % 1, 0.1 + 0.8 * k / nring), ruv('boxwood', (s0 + 0.08 * (j + 1) / nseg) % 1, 0.1 + 0.8 * k / nring),
+                   ruv('boxwood', (s0 + 0.08 * (j + 1) / nseg) % 1, 0.1 + 0.8 * (k + 1) / nring), ruv('boxwood', (s0 + 0.08 * j / nseg) % 1, 0.1 + 0.8 * (k + 1) / nring)]
+            poly_face('decal', [B(*q) for q in p], uvs)
+    for j in range(nseg):
+        j2 = (j + 1) % nseg
+        poly_face('decal', [B(*rings[nring][j]), B(*rings[nring][j2]), B(*top)], [ruv('boxwood', 0.3, 0.9), ruv('boxwood', 0.4, 0.9), ruv('boxwood', 0.35, 1.0)])
+
+
+def shrubs(u0, u1, v0, v1, y0, big=False, seed=1):
+    import random as _r
+    R = _r.Random(seed)
+    step = 0.95 if big else 0.7
+    nu = max(1, round((u1 - u0) / step)); nv = max(1, round((v1 - v0) / step))
+    for i in range(nu):
+        for j in range(nv):
+            cu = u0 + (i + 0.5) * (u1 - u0) / nu + R.uniform(-0.12, 0.12)
+            cv = v0 + (j + 0.5) * (v1 - v0) / nv + R.uniform(-0.12, 0.12)
+            r = (0.62 if big else 0.45) * R.uniform(0.85, 1.2)
+            h = (0.85 if big else 0.5) * R.uniform(0.8, 1.25)
+            blob(cu, cv, y0, r, r * R.uniform(0.85, 1.15), h, tone=R.random())
+
+
 # ------------------------------------------------------------------ 10. planters
 for pl in PLAN['planters']:
     base = 0.0 if pl['base'] == 'ground' else T
@@ -475,18 +514,9 @@ for pl in PLAN['planters']:
     poly_face('decal', [B(u0 + th, v0 + th, sy), B(u1 - th, v0 + th, sy), B(u1 - th, v1 - th, sy), B(u0 + th, v1 - th, sy)], sl)
     for (a0, a1, b0, b1) in [(u0 + th, u1 - th, v0 + th, v0 + th), (u0 + th, u1 - th, v1 - th, v1 - th)]:
         pass
-    # clipped boxwood hedge (one block, rounded by an inset top)
-    bx = [ruv('boxwood', 0, 0), ruv('boxwood', 1, 0), ruv('boxwood', 1, 1), ruv('boxwood', 0, 1)]
-    hu0, hu1, hv0, hv1 = u0 + th + 0.06, u1 - th - 0.06, v0 + th + 0.06, v1 - th - 0.06
-    hh = sy + (0.6 if pl['kind'] == 'granite' else 0.45)
-    for (a, b2) in [((hu0, hv0), (hu1, hv0)), ((hu1, hv0), (hu1, hv1)), ((hu1, hv1), (hu0, hv1)), ((hu0, hv1), (hu0, hv0))]:
-        wall_uv(a, b2, sy, hh - 0.1, mat='decal', uvs=bx)
-    ins = 0.1
-    q = [(hu0, hv0), (hu1, hv0), (hu1, hv1), (hu0, hv1)]; qi = [(hu0 + ins, hv0 + ins), (hu1 - ins, hv0 + ins), (hu1 - ins, hv1 - ins), (hu0 + ins, hv1 - ins)]
-    for i in range(4):
-        j = (i + 1) % 4
-        poly_face('decal', [B(*q[i], hh - 0.1), B(*q[j], hh - 0.1), B(*qi[j], hh), B(*qi[i], hh)], bx)
-    poly_face('decal', [B(*x, hh) for x in qi], bx)
+    # rounded shrub masses (boxwood / rhododendron clumps, owner photos snell-37/40/42): jittered ellipsoids
+    shrubs(u0 + th, u1 - th, v0 + th, v1 - th, sy, big=(pl['kind'] == 'granite'), seed=len(pl['p']) * 7 + int(u0 * 10))
+
 
 # dark granite block at the right end of the NW stair (against the tower base, ref 02)
 prism('plinth', [(47.8, -2.28), (49.1, -2.28), (49.1, 0.0), (47.8, 0.0)], 0, T + 0.12)
