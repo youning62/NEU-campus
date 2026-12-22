@@ -110,3 +110,18 @@ Blender generator: `research/buildings/snell-library/undercroft/build_undercroft
     - The e3 recess no longer has a north reveal.
   - SW covered ground floor under the e3 south jog and e4, next to the elevator tower. Polygon (61.4,45.7) (65.0,45.6) (65.5,53.3) (61.0,53.3). The 4.5 m depth and the grade floor are estimated.
   - SNELL LIBRARY letters are 0.45 m high. Checks: Commons ref 04 (doors as scale, about 0.47 m) and isec-exp-22.
+- Round 4:
+  - The west café terrace (snell-40) has a low granite slab ceiling at F2 (4.45 m): the soffit polygon now covers u 48–56 for v up to 23. The double-height interior and the long clerestory band are removed. The u 55.5 columns stop at F2.
+  - e1 (u 56 façade, v 4.4–23) is open only to F2. Floor-2 windows sit above it, and pilasters run from F2.
+  - Orange storefront: on the u 48 storefront, every third module is a saturated copper/orange panel; the rest is dark glazing.
+  - Soffit panel texture is twice as fine (UV ×2) on the low soffit, the high soffit and the SW ceiling.
+  - e2 front: a terrace strip to u 61.7, then 7 risers (0.36 m run) down to grade at u 63.86, for v 23–31. Two stainless rails at v 25.6 and 28.4. A granite planter at u 61.6–63.9, v 31–33.1 joins the e3 steps. The podium edge runs u 60.82–61.7 along v 23.
+  - Clearances (world metres), against the moved ISEC ELEVATOR_FOOTPRINT [[71.40,190.80],[72.40,194.47],[75.87,193.52],[74.87,189.86]] and NORTH_LANDING_FOOT (65.5,178.6):
+
+    | Element | To landing foot | To elevator |
+    |---|---|---|
+    | e2 stair + terrace | 9.51 | 19.71 |
+    | e3 north planter | 8.70 | 17.71 |
+    | e3 steps | 8.51 | 11.32 |
+    | SW covered area | 12.55 | 4.47 |
+    | SW piers | — | 4.45 |

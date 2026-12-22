@@ -296,13 +296,13 @@ export async function build(ctx) {
     // steps, ramp, planter in the .blend).
     const e1 = E(main, [61.9, 139.3], [73.1, 160.1]);
     openGround(main, W([56.0, -0.5]), W([56.0, 4.4]), F2S);
-    openGround(main, W([56.0, 4.4]), W([56.0, 23.0]), SOFFIT);
+    openGround(main, W([56.0, 4.4]), W([56.0, 23.0]), F2S);   // low one-storey granite soffit over the cafe terrace (snell-40)
     const sv = (v) => v + 0.55;     // e1 s from plan v
     const piers = [4.4, 10.6, 16.8, 22.55].map(sv);
-    for (let k = 0; k < 3; k++) { const c = (piers[k] + piers[k + 1]) / 2; group(e1, c, 3, 1.3, 1.75, [F3]); group(e1, c, 4, 1.05, 1.5, [F4]); }
+    for (let k = 0; k < 3; k++) { const c = (piers[k] + piers[k + 1]) / 2; group(e1, c, 3, 1.3, 1.75, [F2, F3]); group(e1, c, 4, 1.05, 1.5, [F4]); }
     group(e1, sv(1.9), 1, 1.0, 1, [F2, F3, F4]);
-    for (const sp of piers) K.box(pre, e1.F, e1.s(sp) - 0.45, e1.s(sp) + 0.45, SOFFIT, 17.0, -0.01, 0.07);
-    K.box(pre, e1.F, e1.s(0.0), e1.s(e1.L), SOFFIT - 0.05, SOFFIT + 0.05, -0.01, 0.1);   // soffit edge band
+    for (const sp of piers) K.box(pre, e1.F, e1.s(sp) - 0.45, e1.s(sp) + 0.45, F2S, 17.0, -0.01, 0.07);
+    K.box(pre, e1.F, e1.s(0.0), e1.s(e1.L), F2S - 0.05, F2S + 0.05, -0.01, 0.1);   // soffit edge band
     // jog back out to the e2/e3 line (73.1,160.1) -> (69.6,162.0); open below floor 2 so the arcade runs on into e2
     const eJ = E(main, [73.1, 160.1], [69.6, 162.0]);
     openGround(main, [73.1, 160.1], [69.6, 162.0], F2S);

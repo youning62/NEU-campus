@@ -67,7 +67,7 @@ def new_mat(name, color, rough, metal, image=None, alpha_clip=False):
 TEX = os.path.join(HERE, 'tex')
 NEW = {
     'paving': new_mat('uc-paving', (1, 1, 1), 0.78, 0.0, img(os.path.join(TEX, 'paving.png'), 'uc-paving.png')),
-    'copper': new_mat('uc-copper', (0.66, 0.28, 0.09), 0.5, 0.12),     # warm orange-wood panels (snell-30/40/47)
+    'copper': new_mat('uc-copper', (0.80, 0.24, 0.03), 0.45, 0.05),    # saturated orange-wood panels (snell-30/40/47)
     'steel': new_mat('uc-stainless', (0.80, 0.81, 0.82), 0.38, 0.6),   # light silver wire furniture, racks, rails
     'decal': new_mat('uc-decal', (1, 1, 1), 0.55, 0.0, img(os.path.join(TEX, 'decal.png'), 'uc-decal.png'), alpha_clip=True),
 }
@@ -222,13 +222,14 @@ wall_uv((47.8, 0.0), (49.1, 0.0), 0, T, mat='plinth')
 
 # ------------------------------------------------------------------ 2. soffits (floor-2 underside, double-height soffits)
 SOFF2 = [[31.2, 0.0], [35.5, 0.0], [35.5, 3.0], [44.9, 3.0], [44.9, 0.0], [49.1, 0.0], [49.1, -0.4], [53.3, -0.45],
-         [55.9, -0.5], [56.0, 4.4], [50.9, 4.4], [50.9, 23.0], [56.0, 23.0], [56.5, 23.0], [58.2, 23.0], [58.8, 30.95],
+         [55.9, -0.5], [56.0, 23.0], [56.5, 23.0], [58.2, 23.0], [58.8, 30.95],
          [57.0, 30.93], [57.0, 27.0], [48.0, 27.0], [48.0, 9.5], [38.85, 9.5], [38.85, 6.8], [31.2, 6.8]]
 p = SOFF2[:] if signed_area(SOFF2) > 0 else SOFF2[::-1]
-poly_face('pre', [B(*q, F2) for q in p], [(q[0], q[1]) for q in p], down=True)
+SUV = 2.0    # soffit UV density: precast panels ~1.5 x 1.0 m, finer grain (round-4 review)
+poly_face('pre', [B(*q, F2) for q in p], [(q[0] * SUV, q[1] * SUV) for q in p], down=True)
 VOIDH = [[35.5, 0.0], [44.9, 0.0], [44.9, 3.0], [35.5, 3.0]]
 HIGH = [h['p'] for h in PLAN['high'] if h['name'] != 'void']     # west arcade + e2 colonnade (double height)
-for h in [VOIDH] + HIGH: poly_face('pre', [B(*q, SOF) for q in h], [(q[0], q[1]) for q in h], down=True)
+for h in [VOIDH] + HIGH: poly_face('pre', [B(*q, SOF) for q in h], [(q[0] * SUV, q[1] * SUV) for q in h], down=True)
 
 # ------------------------------------------------------------------ 3. floor-2 faces around the double-height zones
 
@@ -256,7 +257,6 @@ for f in PLAN['floor2Faces']: f2face(f['a'], f['b'], f.get('solid', False))
 # precast faces where the floor-2 side wings and the arcade's south end meet the high zones
 wall_uv((33.7, 0.0), (35.5, 0.0), F2 - 0.02, SOF, mat='pre')
 wall_uv((44.9, 0.0), (46.7, 0.0), F2 - 0.02, SOF, mat='pre')
-wall_uv((56.0, 23.0), (50.9, 23.0), F2 - 0.02, SOF, mat='pre', flip=True)
 wall_uv((60.5, 23.0), (58.2, 23.0), F2 - 0.02, SOF, mat='pre')          # e2 colonnade: inner face of the jog wall
 # podium faces (dark granite) where the e2 colonnade terrace meets grade
 for a, b in PLAN['podium']: wall_uv(tuple(a), tuple(b), 0, T, mat='plinth')
@@ -273,6 +273,7 @@ G0, G1 = T + 0.4, T + 2.85            # glass band; copper below and above (owne
 
 
 def storefront(a, b):
+    orange = abs(a[0] - 48.0) < 0.01 and abs(b[0] - 48.0) < 0.01 and min(a[1], b[1]) >= 9.4   # west cafe arcade
     L = math.hypot(b[0] - a[0], b[1] - a[1]); t = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); nrm = (t[1], -t[0])
     P = lambda s: (a[0] + t[0] * s, a[1] + t[1] * s)
     wall_uv(a, b, T, G0, d=0.02, mat='copper'); wall_uv(a, b, G1, F2, d=0.02, mat='copper')
@@ -292,7 +293,10 @@ def storefront(a, b):
         n = max(1, round((s1 - s0) / 1.5))
         for j in range(n):
             pa, pb = P(s0 + (s1 - s0) * j / n), P(s0 + (s1 - s0) * (j + 1) / n)
-            wall_uv(pa, pb, G0, G1, mat='glass', uvs=[(gu0, gv0), (gu1, gv0), (gu1, gv1), (gu0, gv1)])
+            if orange and j % 3 == 1:   # orange-wood wall panel seen through / between the glazing (snell-40)
+                wall_uv(pa, pb, G0, G1, mat='copper')
+            else:
+                wall_uv(pa, pb, G0, G1, mat='glass', uvs=[(gu0, gv0), (gu1, gv0), (gu1, gv1), (gu0, gv1)])
             obox('dark', pa, pa, 0.0, 0, 0)
         for j in range(n + 1):
             m = P(s0 + (s1 - s0) * j / n)
@@ -508,7 +512,7 @@ def shrubs(u0, u1, v0, v1, y0, big=False, seed=1):
 SWC = PLAN['swCovered']; sy0 = SWC['y']
 paving_poly(SWC['p'], sy0 + 0.01)
 swp = SWC['p'] if signed_area(SWC['p']) > 0 else SWC['p'][::-1]
-poly_face('pre', [B(*q, F2) for q in swp], [(q[0], q[1]) for q in swp], down=True)
+poly_face('pre', [B(*q, F2) for q in swp], [(q[0] * SUV, q[1] * SUV) for q in swp], down=True)
 bu0, bv0, bu1, bv1 = win_uv('black2x2', True)
 (ua, va), (ub, vb) = SWC['p'][4], SWC['p'][3]          # back wall (61.0, 45.7) -> (61.0, 53.3): dark glazing facing +u
 n = max(1, round((vb - va) / 1.6))
