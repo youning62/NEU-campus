@@ -155,29 +155,17 @@ def build(bk, G, M):
         else:
             G.pwalk(f'WALK_CORRIDORS_{cid}', cu0 - 0.1, cu1, cv0, cv1, F)
 
-        # ---- stair core: enclosed box (walls 0.2, plaster), floor, ceiling, one light; closed double door
+        # ---- r3 (stairs specialist): the r2 inferred stair cores (floor, ceiling + cap, light, walls N/S/O and their
+        # colliders) are removed -- the real stairs are zone_stairs.py (research/interiors/ell-hall/stairs-r3-notes.md).
+        # Only the corridor's closed end door stays, in a wall trimmed to the corridor end (v cv0-T .. cv1+T).
         c = Z[core_key]['poly']
-        su0, sv0, su1, sv1 = c[0][0], c[0][1], c[2][0], c[2][1]
-        G.pslab(f'CORRIDORS_core{cid}_floor', M['corridor_floor'], [(su0 + T, sv0 + T), (su1 - T, sv0 + T),
-                (su1 - T, sv1 - T), (su0 + T, sv1 - T)], F); n_tris[0] += 12
-        if not noceil: G.pslab(f'CORRIDORS_core{cid}_ceiling', M['ceiling'], c, YC, t=-0.05); n_tris[0] += 12
-        if not noceil: G.pbox(f'CORRIDORS_core{cid}_ceiling_cap', M['ceiling'], su0, su1, YC + 0.6, YC + 0.9, sv0 - 0.2, sv1 + 0.2); n_tris[0] += 12
-        mu, mv = (su0 + su1) / 2, (sv0 + sv1) / 2
-        box(f'CORRIDORS_core{cid}_light', M['downlight'], mu - 0.3, mu + 0.3, YC - 0.02, YC, mv - 0.6, mv + 0.6)
-        # N/S core walls full length, outer wall (towards the facade end) full; corridor-side wall with the double door
-        wbox('u', f'CORRIDORS_core{cid}_wallN', M['plaster'], su0, su1, Y0, YC, sv0, sv0 + T)
-        wbox('u', f'CORRIDORS_core{cid}_wallS', M['plaster'], su0, su1, Y0, YC, sv1 - T, sv1)
-        G.pcol(f'COL_CORRIDORS_core{cid}_wallN', su0, su1, sv0, sv0 + T, 0, YC)
-        G.pcol(f'COL_CORRIDORS_core{cid}_wallS', su0, su1, sv1 - T, sv1, 0, YC)
-        ou0, ou1 = (su0, su0 + T) if cid == 'W' else (su1 - T, su1)          # outer (facade-end) wall
+        su0, sv0, su1, sv1 = c[0][0], cv0 - T, c[2][0], cv1 + T
         iu0, iu1 = (su1 - T, su1) if cid == 'W' else (su0, su0 + T)          # corridor-side wall
-        wbox('v', f'CORRIDORS_core{cid}_wallO', M['plaster'], sv0 + T, sv1 - T, Y0, YC, ou0, ou1)
-        G.pcol(f'COL_CORRIDORS_core{cid}_wallO', ou0, ou1, sv0, sv1, 0, YC)
         face = iu1 if cid == 'W' else iu0                                     # = corridor end plane (4.2 / 42.24)
         end = next(d for d in doors if d[0] == f'{cid}end')
         op = door(f'{cid}end', 'v', end[3], end[4], iu0, iu1, face, leaves=2, push_bar=True)
         # corridor-side core wall: base only along the corridor face between the corridor walls
-        wall(f'core{cid}_wallI', 'v', sv0 + T, sv1 - T, iu0, iu1, [op], face, base=False)
+        wall(f'core{cid}_wallI', 'v', sv0, sv1, iu0, iu1, [op], face, base=False)
         wbox('v', f'CORRIDORS_{cid}end_base_a', M['dark_marble'], cv0, op[0] - CASE, F, F + 0.1, face,
              face + (0.01 if cid == 'W' else -0.01))
         wbox('v', f'CORRIDORS_{cid}end_base_b', M['dark_marble'], op[1] + CASE, cv1, F, F + 0.1, face,

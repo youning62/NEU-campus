@@ -1,13 +1,481 @@
-"""Ell Hall r3 zone TUNNEL (stub, no geometry yet). Owner: tunnel specialist. Brief: research/interiors/ell-hall/zone-tunnel.md.
+"""Ell Hall r3 zone TUNNEL. Owner: tunnel specialist. Brief: research/interiors/ell-hall/zone-tunnel.md; notes (positions,
+methods, confidence, requests): research/interiors/ell-hall/tunnel-r3-notes.md.
 
-The NU tunnel corridor from Curry's CSC portal (seam: the portal frame's north face, V_PORTAL = PLAN["tunnel_r3"]["portal_v"] ≈ Curry v 66) north along Blackman's west face to the Ell Ground
-Floor junction, with the bookstore glass face (east side, shallow display only), the west-wall windows / EXIT door /
-"Ell Hall" exterior door, the red "BLACKMAN AUDITORIUM" end wall and the stepped soffits with red beams.
-Frame: CURRY plan (u, v) via G.cbox / G.cprism / G.cslab / G.cwalk / G.ccol / G.cstair (georef.py r3 section) south of
-Ell's south face (Curry v 105.45); north of it, inside Ell, use the Ell helpers (G.pbox ...). Floor y = LV['tunnel'].
-Object names: TUN_* (visible), COL_TUN_*, WALK_TUN_*, STAIR_TUN_*.
+The NU tunnel corridor from Curry's CSC portal (seam = the portal frame's north face, V_PORTAL = PLAN tunnel_r3.portal_v,
+Curry v 66, parametric) north along Blackman's west face to the Ell Ground Floor junction:
+- held-open grey double doors in the portal throat (U27);
+- bookstore glass face on the east side (frameless glass + aluminium posts), an open store entrance with a shallow display
+  nook (collider at the backdrop u 7.5), shallow display (<= 1.5 m) behind the glass (U22-U26);
+- west wall from the outside walk (plan.json tunnel_r3.openings, SV): steel-stair window, red "EL -> Ell Hall" panel + bin,
+  EXIT glazed door, windows + radiators, the recessed "Ell Hall" exterior glazed double door (transom letters, grate mat);
+  inside Ell: the CMU pier at Ell's south wall, keypad door, stanchion, red "<- CSC" panel (U22, U23);
+- ceiling 2.7 with 2x4 tile grid + linear LEDs, white cross soffits, a red beam along the store bulkhead (U24-U26);
+  inside Ell the ceiling is 2.40 (<= ground_ceiling_max 2.45, under the foyer / r2 corridors);
+- the junction (Ell frame): the red "BLACKMAN AUDITORIUM <- ->" end wall with the campus map and the oak door (U23) =
+  the Ground corridor's north wall facing the tunnel.
+Frames: CURRY plan (u ENE, v NNW; G.cbox / G.ccol / G.cwalk) south of the Ground corridor; the junction end wall in the
+Ell plan along the Ground corridor axis (helpers below, shared with zone_ground.py).
+Object names: TUN_* (visible), COL_TUN_*, WALK_TUN_*.
+
+This module also holds the small kit both r3 zones use (zone_ground imports it): materials with tn_/gr_ prefixes for
+colours not (yet) in materials.py, flat lettering, wall plates (rings, arrows, panels), and the Ground corridor frame
+(axis from OSM, width from the U29 solve). Every dimension that is not in plan.json is a constant with `# src:`.
 """
+import math, pathlib, sys
 
+HERE = pathlib.Path(__file__).resolve().parent
+if str(HERE) not in sys.path: sys.path.insert(0, str(HERE))
+
+# ------------------------------------------------------------------ levels (plan.json levels, user 2026-12-22)
+# F (floor) = LV['tunnel'] = LV['ground'] = 0.15; CT = LV['tunnel_ceiling'] 2.7; CI = ceiling inside Ell <= 2.45
+CI = 2.40              # src: plan.json ground_ceiling_max 2.45 minus a 0.05 margin; U28/U29 solve: ceiling ~2.3-2.45 (notes)
+
+# ------------------------------------------------------------------ tunnel band (Curry frame)
+U_W = 2.70             # src: plan.json tunnel_r3.band_u (west inner face); U22 solve 2.5-2.7 (notes T2)
+U_G = 6.00             # src: plan.json tunnel_r3.band_u (store glass line)
+U_BACK = 7.50          # src: r3-brief section 5 (display backdrop at u ~7.5, shallow display <= 1.5 m)
+WALL_T = 0.25          # west wall shell (inner face U_W; back face 2.45 stays 0.15 inside Blackman's face 2.30->2.05)
+THROAT_V = 1.60        # src: U27 (grey leaves held open just inside the red portal frame; passage ~1.5 m deep) R
+THROAT_U1 = 5.60       # src: U27 (the throat's east wall is ~0.4 m proud of the glass line; posts of the frame) R
+STORE_OPEN = (67.70, 69.70)   # src: U26 (open store entrance right of the camera just north of the portal, the glass
+                              # door leaf folded at its north side; ~2 m wide) L
+SILL, HEAD = 1.10, 2.35       # src: U25/U26 (window sills above the radiator cabinets, heads just under the soffit) M
+DOOR_H = 2.25                 # src: U24/U25 glazed doors, heads ~2.25 (transom above) M
+V_ELL = 105.45                # src: georef C_ELL_SOUTH_V (Ell's south face)
+# west-wall openings: plan.json tunnel_r3.openings (SV, M/S) + infill windows on the U24-U26 rhythm (L)
+EXTRA_WINDOWS = [(82.75, 83.85), (100.45, 101.55)]   # src: L -- under the SV upper-storey windows v 83.3 / 101.0
+                                                      # (plan.json upper_windows_v_FYI); U25 shows one window between
+                                                      # EXIT and window_a, U24 one north of the "Ell Hall" door
+WINDOW_A_SPLIT = 0.30                                 # src: SV window_a 88.4-92.5 is 4.1 m: two units + mullion (U24) M
+RADIATORS = [(71.65, 73.05), (75.4, 76.4), (79.6, 80.6), (82.6, 84.0), (85.6, 86.6), (88.5, 90.2), (90.7, 92.4),
+             (100.4, 101.6)]   # src: U25 (cabinets below every window + 2 between EXIT and window_a), U26, U24 R
+EL_PANEL = (73.30, 74.90)      # src: U26 (red "EL -> Ell Hall" panel just north of the steel-stair window) L-M
+BIN_V = (74.95, 75.45)         # src: U26 (white recycling bin in front of the panel's north edge) R
+SOFFITS = [THROAT_V, 75.9, 84.6, 93.2, 101.6]   # src: U24-U26 (4 white cross soffits seen between portal and Ell, ~8.6 m
+                                                 # apart; first at the throat header) R  (values are v - V_PORTAL for [0])
+SOFFIT_W, SOFFIT_Y = 0.60, 2.42                  # src: U25 (soffit ~2 tiles deep... drop ~0.3) R
+BEAM_U = (5.00, 5.30)          # src: U24-U26 red beam along the store bulkhead R
+BULK_U = 5.30                  # store bulkhead u 5.30..U_G, bottom 2.38 (U24/U25 white box above the glass) R
+LED_U = (3.80, 3.95)           # src: U26/U22 (LED line left of centre, i.e. west of the axis) R
+LED_L, LED_P = 1.20, 2.44      # src: U22 (1.2 m lights on the 2x4 ft grid, every second tile row) R
+TILE = 0.6096                  # 2 ft
+# inside Ell (Curry v 105.45 .. junction)
+PIER = (104.90, 106.40, 3.00)  # src: U23 (CMU wall face nearly in the plane of the keypad door / CSC panel: all three are seen
+                               # from beside it) -> 0.3 m proud. U22 suggested ~1.2 m (far, small, h-dependent); U23 wins L
+KEYPAD_DOOR = (106.60, 107.50) # src: U22/U23 (white keypad door between pier and CSC panel) L
+CSC_PANEL = (107.85, 110.05)   # src: U22/U23 (red panel ~2.2 m wide right of the keypad door, up to the ceiling) L
+STANCHION_V = (107.25, 108.35) # src: U23 (2 black posts with a belt in front of the panel's south half) R
+POST_W = 0.05                  # aluminium post / channel (U22)
+GLASS_POST_P = 1.85            # src: U22/U24 (post spacing of the frameless glass ~1.8-1.9 m) R
+
+# ------------------------------------------------------------------ Ground corridor frame (Ell plan), shared with ground
+AX_U0, AX_V0, AX_U1, AX_V1 = 4.1, 13.97, 45.7, 14.63   # src: OSM footway layer -1 (r3-brief 3.2) S
+GW = 3.40              # src: U29 solve: walls at -1.30 h / +1.38 h (h 1.45 from the 2.13 m EE door) -> 3.9 m incl. the
+                       # door recess; U28 lockers face to the south wall 2.04 h; ceiling ~6 x 2 ft tiles -> 3.4 +- 0.3 M
+GN = GW / 2
+WALL_GT = 0.20         # partition (plan.json walls.partition)
+U_END_E = 46.04        # Ell east face inner (46.44 - 0.4) (plan.json walls.exterior_inner_offset) S
+U_END_W = 0.40         # Ell west face inner S
+U_FRAME_W = 3.40       # src: U21 (grey door frame where the tunnel junction meets the west vestibule) / U23 (white
+                       # door frame left of the end wall) M -- = the tunnel's west wall line inside Ell (u ~3.6)
+
+def vax(u):
+    """Ell plan v of the Ground corridor axis at Ell u"""
+    return AX_V0 + (u - AX_U0) * (AX_V1 - AX_V0) / (AX_U1 - AX_U0)
+
+
+# ------------------------------------------------------------------ local materials (lead merges them into materials.py)
+LOCAL_MATS = {
+    # name                hex        rough metal emissive alpha   source
+    'tn_glass':        ('#cfdde2', 0.05, 0.0, None, 0.18),   # U22-U26 frameless store glass: clear, reflections only (M['glass'] is the dark lobby door glazing, alpha 0.40)
+    'tn_grey':         ('#a7aaa8', 0.55, 0.1, None, 1.0),    # U30 fire doors / frames (raw #9da2a3), U28 smart lockers (#c4c4c2 lit), aluminium posts, light carpet inserts (U29 #8b877d): one mid grey
+    'gr_blue_paint':   ('#2f78c4', 0.60, 0.0, None, 1.0),    # U28 blue restroom panel (middle half raw #3a86d4) x0.9; = the lead's planned key 'blue_paint'
+    'gr_teal_steel':   ('#1aa3a6', 0.45, 0.2, None, 1.0),    # U30 elevator doors/frame raw #23b2b5 (U31 #1f9fa1) x0.92; = the lead's planned key 'teal_steel'
+}
+def mats(bk, M):
+    """M + the local tn_/gr_ keys (uses the lead's key if materials.py already has it)"""
+    out = dict(M)
+    alias = {'gr_blue_paint': 'blue_paint', 'gr_teal_steel': 'teal_steel'}
+    for k, (h, r, m, e, a) in LOCAL_MATS.items():
+        if alias.get(k) in M: out[k] = M[alias[k]]; continue
+        out[k] = bk.mat('ell_' + k, h, rough=r, metal=m, emissive=e, alpha=a)
+    for k, fb in (('red_paint', 'carpet'), ('tunnel_carpet', 'dark_marble')):   # r3 keys may be missing in old palettes
+        out.setdefault(k, M[fb])
+    return out
+
+
+# ------------------------------------------------------------------ kit (frame-agnostic: f(a, b) -> world (x, z))
+class Kit:
+    def __init__(self, bk, G, prefix):
+        self.bk, self.G, self.p = bk, G, prefix
+        self.tris = 0
+
+    def nm(self, name):
+        for pre in ('COL_', 'WALK_'):
+            if name.startswith(pre): return name if name.startswith(pre + self.p) else pre + self.p + name[len(pre):]
+        return name if name.startswith(self.p) else self.p + name
+
+    # visible prism on 4 corners of a frame rectangle (exact under any frame map, 12 tris)
+    def qbox(self, name, mat, f, a0, a1, b0, b1, y0, y1):
+        self.tris += 12
+        return self.bk.prism(self.nm(name), mat, [f(a0, b0), f(a1, b0), f(a1, b1), f(a0, b1)], y0, y1)
+
+    def _rbox(self, name, f, a0, a1, b0, b1, y0, y1):
+        """rotated (oriented) box from a frame rectangle -- for helpers (glb.js reads their oriented bbox)"""
+        am, bm = (a0 + a1) / 2, (b0 + b1) / 2
+        xa0, za0 = f(a0, bm); xa1, za1 = f(a1, bm); xb0, zb0 = f(am, b0); xb1, zb1 = f(am, b1)
+        la, lb = math.hypot(xa1 - xa0, za1 - za0), math.hypot(xb1 - xb0, zb1 - zb0)
+        cx, cz = f(am, bm)
+        r = -math.atan2(za1 - za0, xa1 - xa0)
+        if a1 < a0: r += math.pi
+        return self.bk.box(name, None, cx - la / 2, cx + la / 2, y0, y1, cz - lb / 2, cz + lb / 2, rot_y=r)
+
+    def col(self, name, f, a0, a1, b0, b1, y0, y1):
+        return self._rbox(self.nm('COL_' + name), f, min(a0, a1), max(a0, a1), min(b0, b1), max(b0, b1), y0, y1)
+
+    def walk(self, name, f, a0, a1, b0, b1, y):
+        return self._rbox(self.nm('WALK_' + name), f, min(a0, a1), max(a0, a1), min(b0, b1), max(b0, b1), y - 0.1, y)
+
+    # wall-plane basis: point (a, b) on a wall whose face normal is side * d f/db ; local x = viewer's right
+    def basis(self, f, a, b, side):
+        x0, z0 = f(a, b); x1, z1 = f(a, b + 1.0)
+        nx, nz = (x1 - x0) * side, (z1 - z0) * side; n = math.hypot(nx, nz); nx, nz = nx / n, nz / n
+        return (x0, z0), (nz, -nx), (nx, nz)
+
+    def plate(self, name, mat, f, a, b, side, polys, y=0.0, off=0.004):
+        """flat polygons (local x right / y up, metres) on a wall plane at (a, b), `off` in front of it"""
+        import bpy, bmesh
+        (x0, z0), (rx, rz), (nx, nz) = self.basis(f, a, b, side)
+        me = bpy.data.meshes.new(self.nm(name)); o = bpy.data.objects.new(self.nm(name), me); bpy.context.collection.objects.link(o)
+        bm = bmesh.new()
+        for poly in polys:
+            vs = [bm.verts.new((x0 + rx * lx + nx * off, -(z0 + rz * lx + nz * off), y + ly)) for lx, ly in poly]
+            bm.faces.new(vs); self.tris += len(poly) - 2
+        bm.to_mesh(me); bm.free()
+        if mat is not None: me.materials.append(mat)
+        return o
+
+    @staticmethod
+    def ring(cx, cy, r0, r1, n=24):
+        """annulus as n quads"""
+        out = []
+        for k in range(n):
+            t0, t1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+            out.append([(cx + r1 * math.cos(t0), cy + r1 * math.sin(t0)), (cx + r1 * math.cos(t1), cy + r1 * math.sin(t1)),
+                        (cx + r0 * math.cos(t1), cy + r0 * math.sin(t1)), (cx + r0 * math.cos(t0), cy + r0 * math.sin(t0))])
+        return out
+
+    @staticmethod
+    def disc(cx, cy, r, n=20):
+        return [[(cx + r * math.cos(2 * math.pi * k / n), cy + r * math.sin(2 * math.pi * k / n)) for k in range(n)]]
+
+    @staticmethod
+    def arrow(cx, cy, L, t, d=1, head=None):
+        """horizontal arrow centred at (cx, cy), length L, stroke t, pointing right (d=+1) or left (d=-1)"""
+        hl = head or 2.2 * t
+        x0, x1 = cx - d * L / 2, cx + d * L / 2
+        xs = x1 - d * hl
+        return [[(x0, cy - t / 2), (xs, cy - t / 2), (xs, cy + t / 2), (x0, cy + t / 2)][::d],
+                [(xs, cy - hl * 0.75), (x1, cy), (xs, cy + hl * 0.75)][::d]]
+
+    @staticmethod
+    def rect(x0, x1, y0, y1):
+        return [[(x0, y0), (x1, y0), (x1, y1), (x0, y1)]]
+
+    def text(self, name, mat, s, f, a, b, side, y, size, align='CENTER', res=2):
+        """flat lettering (no extrusion, coarse curves; r6 Curry pattern) on a wall plane, baseline at height y"""
+        import bpy
+        (x0, z0), (rx, rz), (nx, nz) = self.basis(f, a, b, side)
+        bpy.ops.object.text_add(location=(0, 0, 0))
+        o = bpy.context.active_object
+        o.data.body = s; o.data.size = size; o.data.extrude = 0.0; o.data.resolution_u = res
+        o.data.align_x = align; o.data.align_y = 'BOTTOM'
+        if mat is not None: o.data.materials.append(mat)
+        bpy.ops.object.convert(target='MESH')
+        o = bpy.context.active_object; o.name = self.nm(name)
+        o.rotation_euler = (math.pi / 2, 0, math.atan2(nx, nz)); o.location = (x0 + nx * 0.006, -(z0 + nz * 0.006), y)
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+        self.tris += sum(len(p.vertices) - 2 for p in o.data.polygons)
+        return o
+
+    def join(self, objs, name):
+        import bpy
+        objs = [o for o in objs if o is not None]
+        if len(objs) < 2: return objs[0] if objs else None
+        bpy.ops.object.select_all(action='DESELECT')
+        for o in objs: o.select_set(True)
+        bpy.context.view_layer.objects.active = objs[0]
+        bpy.ops.object.join(); o = bpy.context.view_layer.objects.active; o.name = self.nm(name)
+        return o
+
+
+def _strip_ceilings(prefix):
+    """test only (TG_NOCEIL=1): drop ceiling-level parts for top-down plan shots"""
+    import os, bpy
+    if not os.environ.get('TG_NOCEIL'): return
+    keys = ('ceil', 'tbar', 'soffit', 'beam', 'led_', 'bulkhead', 'header', 'head', 'throat_header', 'vest_light')
+    for o in [o for o in bpy.data.objects if o.name.startswith(prefix) and any(k in o.name for k in keys)]:
+        bpy.data.objects.remove(o, do_unlink=True)
+
+
+def ground_frame(G):
+    """f(a = Ell u, b = offset n from the Ground corridor axis, + = south) -> world (x, z)"""
+    return lambda a, b: G.T(a, vax(a) + b)
+
+def curry_frame(G):
+    """f(a = Curry v, b = Curry u) -> world (x, z)"""
+    return lambda a, b: G.CW(b, a)
+
+def v_north_end(G):
+    """Curry v where the tunnel meets the Ground corridor's south wall face (Ell v = vax + GN), at the band centre"""
+    u_e = G.ell_from_curry((U_W + U_G) / 2, 110.0)[0]
+    return G.curry_from_ell(u_e, vax(u_e) + GN)[1]
+
+
+# ------------------------------------------------------------------ build
 def build(bk, G, M):
-    # r3 skeleton: geometry is added by the tunnel specialist after the user answers the blocking questions in r3-brief.md
+    import bpy
+    M = mats(bk, M)
+    K = Kit(bk, G, 'TUN_')
+    F = G.level('tunnel'); CT = G.level('tunnel_ceiling')
+    VP = G.PLAN['tunnel_r3']['portal_v']                    # V_PORTAL (Curry lead confirms; keep parametric)
+    OP = {o['id']: o for o in G.PLAN['tunnel_r3']['openings']}
+    VN = v_north_end(G)                                       # tunnel's north end (Ground corridor south face)
+    fc = curry_frame(G)
+
+    def cb(name, mat, u0, u1, v0, v1, y0, y1):               # visible Curry-frame box (a = v, b = u)
+        return K.qbox(name, mat, fc, v0, v1, u0, u1, y0, y1)
+
+    def ccol(name, u0, u1, v0, v1, y0=0.0, y1=None):
+        return K.col(name, fc, v0, v1, u0, u1, y0, CT if y1 is None else y1)
+
+    def ceil_at(v):
+        return CT if v < V_ELL + 0.15 else CI
+
+    # ---------------- floor + carpet inserts (U22-U26: dark plank carpet, red + light-grey plank inserts)
+    cb('floor', M['tunnel_carpet'], U_W, U_G, VP + 0.01, VN + 0.02, F - 0.03, F)
+    K.walk('main', fc, VP - 0.05, VN + 0.35, U_W, U_G, F)              # 0.35 into the Ground corridor walkable
+    v = VP + 2.2; k = 0
+    while v < VN - 1.5:          # src: U22/U25/U26 -- red 1x0.25 m planks near the centre line, grey planks off it R
+        uc = 4.25 if k % 2 == 0 else 4.55
+        cb(f'ins_red_{k}', M['red_paint'], uc - 0.125, uc + 0.125, v, v + (1.0 if k % 3 else 1.6), F, F + 0.004)
+        ug = 3.35 if k % 2 == 0 else 5.25
+        cb(f'ins_grey_{k}', M['tn_grey'], ug - 0.125, ug + 0.125, v + 1.3, v + 2.3, F, F + 0.004)
+        v += 3.05; k += 1
+
+    # ---------------- west wall with the openings (Curry u U_W - WALL_T .. U_W)
+    win = [(OP['steel_stair_window']['v'][0], OP['steel_stair_window']['v'][1])]
+    a0, a1 = OP['window_a']['v']; mid = (a0 + a1) / 2
+    win += [(a0, mid - WINDOW_A_SPLIT / 2), (mid + WINDOW_A_SPLIT / 2, a1)] + EXTRA_WINDOWS
+    ex0, ex1 = OP['exit_door']['v']; ed0, ed1 = OP['ell_hall_door']['v']
+    holes = sorted([(a, b, 'win') for a, b in win] + [(ex0, ex1, 'exit'), (ed0, ed1, 'ellhall')])
+    uw0 = U_W - WALL_T
+    cur = VP + 0.02                                            # no visible face at v <= V_PORTAL (Curry's frame)
+    for i, (h0, h1, kind) in enumerate(holes):
+        cb(f'wallW_{i}', M['plaster'], uw0, U_W, cur, h0, F - 0.03, ceil_at(cur) + 0.01)
+        top = HEAD if kind == 'win' else DOOR_H
+        if kind == 'ellhall': top = 2.62                      # door + transom (U24)
+        cb(f'wallW_{i}_head', M['plaster'], uw0, U_W, h0, h1, top, CT + 0.01)
+        if kind == 'win':
+            cb(f'wallW_{i}_sill', M['plaster'], uw0, U_W, h0, h1, F - 0.03, SILL)
+            cb(f'win_{i}_ledge', M['plaster'], U_W - 0.05, U_W + 0.10, h0 - 0.05, h1 + 0.05, SILL - 0.04, SILL)
+            cb(f'win_{i}_glass', M['tn_glass'], 2.50, 2.52, h0, h1, SILL, top)
+            for j, (q0, q1) in enumerate(((h0, h0 + POST_W), (h1 - POST_W, h1))):
+                cb(f'win_{i}_jamb{j}', M['tn_grey'], 2.47, 2.56, q0, q1, SILL, top)
+            cb(f'win_{i}_rail', M['tn_grey'], 2.47, 2.56, h0, h1, (SILL + top) / 2 + 0.15, (SILL + top) / 2 + 0.2)
+        cur = h1
+    cb('wallW_end', M['plaster'], uw0, U_W, cur, VN + 0.02, F - 0.03, CT + 0.01)
+    ccol('wallW', uw0 - 0.1, U_W, VP, VN + 0.3)                       # continuous: exterior doors are not walkable
+
+    # EXIT glazed double door + sidelight (U25), red non-emissive EXIT letters on a white sign box
+    for j, (q0, q1) in enumerate(((ex0, ex0 + 0.06), (ex0 + 0.34, ex0 + 0.40), ((ex0 + 0.40 + ex1) / 2 - 0.02, (ex0 + 0.40 + ex1) / 2 + 0.02), (ex1 - 0.06, ex1))):
+        cb(f'exit_stile{j}', M['tn_grey'], 2.46, 2.58, q0, q1, F, DOOR_H)
+    cb('exit_head', M['tn_grey'], 2.46, 2.58, ex0, ex1, DOOR_H - 0.06, DOOR_H)
+    cb('exit_glass', M['tn_glass'], 2.51, 2.53, ex0, ex1, F, DOOR_H)
+    cb('exit_bar', M['tn_grey'], 2.58, 2.64, ex0 + 0.42, ex1 - 0.08, 1.0, 1.05)
+    cb('exit_sign', M['ceiling'], U_W, U_W + 0.08, (ex0 + ex1) / 2 - 0.17, (ex0 + ex1) / 2 + 0.17, DOOR_H + 0.08, DOOR_H + 0.28)
+    K.text('exit_txt', M['red_paint'], 'EXIT', fc, (ex0 + ex1) / 2, U_W + 0.08, +1, DOOR_H + 0.12, 0.12)
+
+    # "Ell Hall" exterior door (U24): recessed 0.25 (glass at u 2.5), sidelights + pair, transom letters, grate mat
+    sl = 0.62
+    for j, q in enumerate((ed0, ed0 + sl, (ed0 + ed1) / 2, ed1 - sl, ed1)):
+        cb(f'ell_mull{j}', M['tn_grey'], 2.46, 2.58, q - 0.03, q + 0.03, F, 2.62)
+    cb('ell_head', M['tn_grey'], 2.46, 2.58, ed0, ed1, DOOR_H - 0.04, DOOR_H + 0.04)
+    cb('ell_glass', M['tn_glass'], 2.51, 2.53, ed0, ed1, F, 2.62)
+    for j, (q0, q1) in enumerate(((ed0 + sl + 0.08, (ed0 + ed1) / 2 - 0.1), ((ed0 + ed1) / 2 + 0.1, ed1 - sl - 0.08))):
+        cb(f'ell_pull{j}', M['tn_grey'], 2.58, 2.62, q0, q1, 0.98, 1.02)
+    # letters on the transom read from outside: seen mirrored from the tunnel (double-sided material), as in U24
+    K.text('ell_txt', M['red_paint'], 'Ell Hall', fc, (ed0 + ed1) / 2, 2.50, -1, DOOR_H + 0.08, 0.22)
+    cb('ell_mat', M['dark_marble'], U_W - 0.25, U_W + 1.20, ed0, ed1, F - 0.01, F + 0.006)
+    cb('ell_mat_floor', M['dark_marble'], 2.45, U_W, ed0, ed1, F - 0.03, F + 0.006)
+
+    # radiator cabinets (white, dark grille top) U24-U26
+    for i, (r0, r1) in enumerate(RADIATORS):
+        cb(f'rad_{i}', M['ceiling'], U_W, U_W + 0.20, r0, r1, F, F + 0.68)
+        cb(f'rad_{i}_grille', M['tn_grey'], U_W + 0.02, U_W + 0.18, r0 + 0.05, r1 - 0.05, F + 0.68, F + 0.69)
+        ccol(f'rad_{i}', U_W, U_W + 0.20, r0, r1, 0.0, F + 0.7)
+
+    # red "EL -> Ell Hall" panel (U26) + recycling bin
+    p0, p1 = EL_PANEL; pc = (p0 + p1) / 2; pw = p1 - p0
+    cb('el_panel', M['red_paint'], U_W, U_W + 0.02, p0, p1, F + 0.0, CT - 0.02)
+    K.plate('el_ring', M['ceiling'], fc, pc, U_W + 0.02, +1, Kit.ring(0.0, 1.55, 0.36, 0.40), y=0)
+    K.text('el_txt', M['ceiling'], 'EL', fc, pc - 0.02, U_W + 0.02, +1, 1.43, 0.26)
+    K.plate('el_arrow', M['ceiling'], fc, pc, U_W + 0.02, +1, Kit.arrow(0.52, 1.55, 0.22, 0.035, d=+1), y=0)
+    K.text('el_sub', M['ceiling'], 'Ell Hall', fc, pc, U_W + 0.02, +1, 1.0, 0.07)
+    b0, b1 = BIN_V
+    cb('bin', M['ceiling'], U_W + 0.05, U_W + 0.45, b0, b1, F, F + 0.95)
+    cb('bin_top', M['tn_grey'], U_W + 0.05, U_W + 0.45, b0, b1, F + 0.95, F + 0.98)
+    ccol('bin', U_W, U_W + 0.45, b0, b1, 0.0, 1.2)
+
+    # ---------------- portal throat: held-open grey double doors (U27), header soffit
+    t1 = VP + THROAT_V
+    cb('throat_E', M['plaster'], THROAT_U1, U_G + 0.1, VP + 0.02, t1, F - 0.03, CT + 0.01)
+    ccol('throat_E', THROAT_U1, U_G + 0.1, VP - 0.05, t1)
+    cb('throat_header', M['plaster'], U_W, THROAT_U1, VP + 0.02, VP + 0.35, 2.30, CT + 0.01)
+    cb('throat_frameW', M['tn_grey'], U_W, U_W + 0.06, VP + 0.25, VP + 0.35, F, 2.30)
+    cb('throat_frameE', M['tn_grey'], THROAT_U1 - 0.06, THROAT_U1, VP + 0.25, VP + 0.35, F, 2.30)
+    lw = (THROAT_U1 - U_W - 0.12) / 2
+    for j, (ua, ub) in enumerate(((U_W + 0.07, U_W + 0.12), (THROAT_U1 - 0.12, THROAT_U1 - 0.07))):
+        cb(f'throat_leaf{j}', M['tn_grey'], ua, ub, VP + 0.36, VP + 0.36 + min(lw, THROAT_V - 0.45), F + 0.02, 2.22)
+        q = VP + 0.36 + min(lw, THROAT_V - 0.45) / 2
+        cb(f'throat_vision{j}', M['tn_glass'], ua - 0.005, ub + 0.005, q - 0.08, q + 0.08, 1.3, 1.9)
+
+    # ---------------- store side: entrance nook (open, collider at the backdrop), glass face, display
+    s0, s1 = STORE_OPEN
+    cb('nook_floor', M['corridor_floor'], U_G, U_BACK, s0, s1, F - 0.03, F)
+    K.walk('nook', fc, s0, s1, U_G - 0.1, U_BACK - 0.05, F)
+    cb('nook_pierS', M['plaster'], U_G - 0.05, U_G + 0.15, t1, s0, F - 0.03, CT + 0.01)
+    ccol('nook_back', U_BACK, U_BACK + 0.15, s0 - 0.1, s1 + 0.1)
+    ccol('nook_S', U_G, U_BACK + 0.1, t1 - 0.05, s0)
+    ccol('nook_N', U_G, U_BACK + 0.1, s1, s1 + 0.12)
+    # glass door leaf folded open into the store at the nook's north side (U26)
+    cb('door_leaf_glass', M['tn_glass'], U_G + 0.05, U_G + 0.95, s1 - 0.03, s1 - 0.01, F + 0.02, 2.25)
+    cb('door_leaf_stile', M['tn_grey'], U_G + 0.90, U_G + 0.95, s1 - 0.05, s1, F + 0.02, 2.25)
+    # glass face from the nook to the Ground corridor (U22-U26; U23: runs to the junction)
+    g0 = s1
+    cb('glass', M['tn_glass'], U_G - 0.01, U_G + 0.01, g0, VN, F + 0.06, 2.33)
+    cb('glass_sill', M['tn_grey'], U_G - 0.03, U_G + 0.05, g0, VN, F, F + 0.06)
+    cb('glass_head', M['tn_grey'], U_G - 0.03, U_G + 0.05, g0, VN, 2.33, 2.38)
+    n_posts = max(1, round((VN - g0) / GLASS_POST_P))
+    for j in range(n_posts + 1):
+        q = g0 + (VN - g0) * j / n_posts
+        cb(f'glass_post{j}', M['tn_grey'], U_G - 0.03, U_G + 0.04, q - 0.025, q + 0.025, F, 2.38)
+    ccol('glass', U_G - 0.03, U_G + 0.06, g0, VN + 0.05)
+    # bulkhead above the glass (white box, U24/U25) + red beam (south of Ell); inside Ell the ceiling is at CI
+    cb('bulkhead', M['plaster'], BULK_U, U_G + 0.06, g0 - 0.02 if g0 > t1 else t1, V_ELL + 0.15, 2.38, CT + 0.01)
+    cb('bulkhead_nook', M['plaster'], BULK_U, THROAT_U1, VP + 0.35, s1, 2.38, CT + 0.01)
+    cb('nook_header', M['plaster'], THROAT_U1, U_G + 0.06, t1, s1, 2.38, CT + 0.01)
+    # display behind the glass (u U_G .. U_BACK): floor, backdrop, shallow fixtures (R, simple blocks)
+    cb('disp_floor', M['corridor_floor'], U_G + 0.05, U_BACK, g0, VN, F - 0.03, F + 0.02)
+    cb('disp_back', M['plaster'], U_BACK, U_BACK + 0.12, t1, VN, F - 0.03, CT + 0.01)
+    cb('disp_ceiling', M['ceiling'], U_G + 0.05, U_BACK, t1, VN, 2.65, 2.67)
+    _display(K, cb, M, F, g0, VN)
+
+    # ---------------- ceiling: tiles + T-bar grid, cross soffits, red beam, linear LEDs
+    sof = [VP + SOFFITS[0]] + SOFFITS[1:]
+    cb('ceil', M['ceiling'], U_W, BULK_U, VP + 0.02, V_ELL + 0.15, CT, CT + 0.02)
+    cb('ceil_ell', M['ceiling'], U_W, U_G + 0.06, V_ELL + 0.15, VN + 0.02, CI, CT + 0.02)   # step down at Ell's wall line
+    v = VP + 0.35; k = 0
+    while v < V_ELL:
+        cb(f'tbar_{k}', M['tn_grey'], U_W, BEAM_U[0], v, v + 0.025, CT - 0.006, CT); v += 2 * TILE; k += 1
+    for j, uu in enumerate((U_W + 0.66, U_W + 1.27)):
+        cb(f'tbarL_{j}', M['tn_grey'], uu, uu + 0.025, VP + 0.35, V_ELL + 0.15, CT - 0.006, CT)
+    for j, s in enumerate(sof):
+        cb(f'soffit_{j}', M['plaster'], U_W, BULK_U, s - SOFFIT_W / 2, s + SOFFIT_W / 2, SOFFIT_Y, CT + 0.01)
+    edges = [VP + 0.35] + [s for s in sof[1:]]
+    for j in range(len(edges) - 1):     # red beam between consecutive soffits (U24-U26); none north of the last (U22/U23)
+        cb(f'beam_{j}', M['red_paint'], BEAM_U[0], BEAM_U[1], edges[j] + SOFFIT_W / 2, edges[j + 1] - SOFFIT_W / 2, 2.45, CT + 0.01)
+    v = VP + 1.0; k = 0
+    while v + LED_L < VN - 0.3:
+        if all(abs(v + LED_L / 2 - s) > SOFFIT_W / 2 + LED_L / 2 for s in sof) and not (V_ELL - 1.0 < v < V_ELL + 0.4):
+            y = ceil_at(v)
+            cb(f'led_{k}', M['downlight'], LED_U[0], LED_U[1], v, v + LED_L, y - 0.012, y)
+            k += 1
+        v += LED_P
+
+    # ---------------- inside Ell: CMU pier, keypad door, stanchion, "<- CSC" panel (U22/U23)
+    pv0, pv1, pu = PIER
+    cb('pier', M['plaster'], U_W - 0.02, pu, pv0, pv1, F - 0.03, CT + 0.01)
+    ccol('pier', U_W, pu, pv0, pv1)
+    for j in range(1, 12):              # CMU coursing (U22/U23: 8 in blocks), shallow grooves on the pier face
+        cb(f'pier_course{j}', M['tn_grey'], pu, pu + 0.004, pv0, pv1, F + j * 0.2032 - 0.006, F + j * 0.2032)
+    k0, k1 = KEYPAD_DOOR
+    cb('keypad_frame', M['tn_grey'], U_W, U_W + 0.04, k0 - 0.06, k1 + 0.06, F, 2.22)
+    cb('keypad_leaf', M['ceiling'], U_W + 0.04, U_W + 0.07, k0, k1, F + 0.01, 2.16)
+    cb('keypad_pad', M['dark_marble'], U_W + 0.07, U_W + 0.10, k0 + 0.06, k0 + 0.14, 0.95, 1.20)
+    c0, c1 = CSC_PANEL; cc = (c0 + c1) / 2
+    cb('csc_panel', M['red_paint'], U_W, U_W + 0.02, c0, c1, F, CI - 0.01)
+    K.plate('csc_ring', M['ceiling'], fc, cc, U_W + 0.02, +1, Kit.ring(0.18, 1.45, 0.58, 0.64), y=0)
+    K.text('csc_txt', M['ceiling'], 'CSC', fc, cc + 0.18, U_W + 0.02, +1, 1.30, 0.40)
+    K.plate('csc_arrow', M['ceiling'], fc, cc, U_W + 0.02, +1, Kit.arrow(-0.66, 1.45, 0.42, 0.04, d=-1), y=0)
+    K.text('csc_sub', M['ceiling'], 'Curry Student\nCenter', fc, cc + 0.18, U_W + 0.02, +1, 0.52, 0.09)
+    for j, q in enumerate(STANCHION_V):
+        cb(f'stanchion{j}', M['dark_marble'], 3.12, 3.18, q - 0.03, q + 0.03, F, F + 0.95)
+        cb(f'stanchion{j}_base', M['dark_marble'], 3.03, 3.27, q - 0.12, q + 0.12, F, F + 0.03)
+        ccol(f'stanchion{j}', 3.00, 3.30, q - 0.15, q + 0.15, 0.0, 1.1)
+    cb('stanchion_belt', M['dark_marble'], 3.14, 3.16, STANCHION_V[0], STANCHION_V[1], F + 0.84, F + 0.89)
+
+    # ---------------- junction (Ell frame, Ground corridor axis): red end wall + campus map + oak door (U23)
+    fg = ground_frame(G)
+    ue0 = U_FRAME_W + 0.1; ue1 = 7.20                      # end wall span: west door frame .. oak door
+    K.qbox('endwall', M['plaster'], fg, ue0 - 0.1, ue1 + 1.1, -GN - WALL_GT, -GN, F - 0.03, CI + 0.01)
+    K.col('endwall', fg, ue0 - 0.1, ue1 + 1.1, -GN - WALL_GT - 0.1, -GN, 0.0, CI)
+    r0u, r1u = 3.85, 5.90                                   # src: U23 solve (camera on the band centre u ~4.8; glass end
+                                                            # u 6.95 at +100 px from the VP -> 46.5 px/m: panel -45..+50 px) M
+    K.qbox('end_red', M['red_paint'], fg, r0u, r1u, -GN, -GN + 0.02, F, CI - 0.01)
+    rc = (r0u + r1u) / 2
+    K.text('end_txt', M['ceiling'], 'BLACKMAN AUDITORIUM', fg, rc, -GN + 0.02, +1, 1.98, 0.13)
+    K.plate('end_arrowL', M['ceiling'], fg, rc, -GN + 0.02, +1, Kit.arrow(-0.95, 1.86, 0.30, 0.03, d=-1), y=0)
+    K.plate('end_arrowR', M['ceiling'], fg, rc, -GN + 0.02, +1, Kit.arrow(0.95, 1.86, 0.30, 0.03, d=+1), y=0)
+    K.plate('end_map_ring', M['ceiling'], fg, rc, -GN + 0.02, +1, Kit.ring(0, 1.22, 0.40, 0.45), y=0)
+    K.plate('end_map', M['tn_grey'], fg, rc, -GN + 0.025, +1, Kit.disc(0, 1.22, 0.40), y=0)
+    K.plate('end_map_blocks', M['plaster'], fg, rc, -GN + 0.03, +1,
+            Kit.rect(-0.22, -0.05, 1.05, 1.32) + Kit.rect(0.0, 0.25, 1.10, 1.25) + Kit.rect(-0.1, 0.12, 1.35, 1.48), y=0)
+    K.text('end_sub', M['ceiling'], 'Ell Hall  ·  Curry Student Center', fg, rc, -GN + 0.02, +1, 0.62, 0.06)
+    d0, d1 = 6.02, 6.88                                     # src: U23 solve: oak door +60..+95 px -> u 6.1-6.85 (glazed) M
+    K.qbox('oak_frame', M['tn_grey'], fg, d0 - 0.06, d1 + 0.06, -GN, -GN + 0.04, F, 2.22)
+    K.qbox('oak_leaf', M['door_wood'], fg, d0, d1, -GN + 0.04, -GN + 0.07, F + 0.01, 2.16)
+    K.qbox('oak_lite', M['ceiling'], fg, d0 + 0.18, d1 - 0.18, -GN + 0.07, -GN + 0.075, 1.0, 1.95)
+    # junction ceiling (the Ground ceiling covers u >= ue0; the tunnel's last metres are under CI already)
+
+    _strip_ceilings(K.p)
+    print(f'[tunnel] V_PORTAL {VP}  north end v {VN:.2f}  visible tris ~{K.tris}')
     return []
+
+
+def _display(K, cb, M, F, g0, gn):
+    """shallow display behind the glass (U22-U26, store video V2-V4): blocks only, R (visual). u U_G+0.1 .. U_BACK-0.05"""
+    # Snoopy cut-out + merch table (U26, near the nook)
+    cb('disp_snoopy', M['ceiling'], 6.25, 6.30, g0 + 0.8, g0 + 1.3, F, F + 1.25)
+    cb('disp_table0', M['door_wood'], 6.5, 7.3, g0 + 1.6, g0 + 3.2, F + 0.70, F + 0.76)
+    cb('disp_table0_base', M['dark_marble'], 6.8, 7.0, g0 + 2.2, g0 + 2.6, F, F + 0.70)
+    for j in range(3):
+        cb(f'disp_stack0_{j}', (M['red_paint'], M['tn_grey'], M['ceiling'])[j], 6.6, 7.2, g0 + 1.7 + j * 0.5, g0 + 2.1 + j * 0.5, F + 0.76, F + 0.88)
+    # mannequins (U25, v ~77-81)
+    for j, v in enumerate((77.4, 78.3, 79.6)):
+        cb(f'mann{j}_legs', M['tn_grey'], 6.55, 6.85, v - 0.13, v + 0.13, F + 0.05, F + 0.95)
+        cb(f'mann{j}_body', (M['dark_marble'], M['red_paint'], M['dark_marble'])[j], 6.50, 6.90, v - 0.22, v + 0.22, F + 0.95, F + 1.55)
+        cb(f'mann{j}_head', M['plaster'], 6.60, 6.80, v - 0.09, v + 0.09, F + 1.6, F + 1.84)
+        cb(f'mann{j}_cap', M['red_paint'] if j else M['ceiling'], 6.58, 6.82, v - 0.11, v + 0.11, F + 1.80, F + 1.88)
+        cb(f'mann{j}_base', M['dark_marble'], 6.55, 6.85, v - 0.15, v + 0.15, F, F + 0.05)
+    # folded-sweatshirt tables (v ~84-90)
+    for j, v in enumerate((84.5, 87.6)):
+        cb(f'disp_table{j + 1}', M['door_wood'], 6.4, 7.3, v, v + 1.8, F + 0.70, F + 0.76)
+        cb(f'disp_table{j + 1}_legs', M['door_wood'], 6.5, 7.2, v + 0.1, v + 1.7, F, F + 0.70)
+        for i in range(3):
+            cb(f'disp_stack{j + 1}_{i}', (M['red_paint'], M['tn_grey'], M['dark_marble'])[(i + j) % 3], 6.5, 7.2, v + 0.1 + i * 0.58, v + 0.55 + i * 0.58, F + 0.76, F + 0.92)
+    # jersey wood-slat wall with hockey jerseys (U24, v ~93-100)
+    cb('slatwall', M['door_wood'], U_BACK - 0.08, U_BACK - 0.02, 92.8, 100.2, F, 2.45)
+    for j in range(8):
+        cb(f'slat_{j}', M['cherry_slat'] if 'cherry_slat' in M else M['door_wood'], U_BACK - 0.12, U_BACK - 0.08, 92.8, 100.2, F + 0.35 + j * 0.27, F + 0.39 + j * 0.27)
+    for j, v in enumerate((93.3, 94.3, 95.3, 96.3, 97.3, 98.3, 99.3)):
+        col = (M['red_paint'], M['tn_grey'], M['ceiling'], M['red_paint'], M['dark_marble'], M['tn_grey'], M['red_paint'])[j]
+        cb(f'jersey{j}', col, U_BACK - 0.20, U_BACK - 0.13, v, v + 0.72, F + (0.55 if j % 2 else 1.25), F + (1.25 if j % 2 else 2.0))
+    # Windsor chairs (red seats) + plush shelving (U22/U23, v ~101-110)
+    for j, v in enumerate((102.0, 103.4, 106.2)):
+        cb(f'chair{j}_seat', M['red_paint'], 6.4, 6.85, v, v + 0.45, F + 0.43, F + 0.48)
+        cb(f'chair{j}_legs', M['door_wood'], 6.45, 6.8, v + 0.05, v + 0.4, F, F + 0.43)
+        cb(f'chair{j}_back', M['door_wood'], 6.75, 6.85, v, v + 0.45, F + 0.48, F + 1.0)
+    cb('shelf', M['door_wood'], U_BACK - 0.45, U_BACK - 0.05, 107.0, gn - 0.2, F, 2.0)
+    for j in range(4):
+        cb(f'shelf_goods{j}', (M['red_paint'], M['ceiling'])[j % 2], U_BACK - 0.48, U_BACK - 0.44, 107.1, gn - 0.3, F + 0.3 + j * 0.45, F + 0.55 + j * 0.45)
