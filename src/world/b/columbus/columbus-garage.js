@@ -10,9 +10,22 @@
 // grilles in the ground-floor openings; dark picket fence on the roof parapet; glass stair tower with red mullions
 // and a gabled glass roof at the Columbus Ave / NE corner; precast stair/elevator tower on the rail side (22.4 m).
 // BPDA BOS-V1V6W-B4ZCE-O387S: outer roof 16–17 m, inner 18–19.5 m, NW tower 22.5 m, SE tower ~20.5 m.
+// Walk route (owner, 2026-12): door at 795 Columbus Ave (SE face of the glass tower) -> lobby -> ramp up into the 1.55 inner
+// deck along the blue walkway -> rail wing -> crossover ramp B up to the 3.1 outer deck -> vestibule ramp -> rail tower
+// passage at 3.6 -> footbridge (columbus-garage-bridge.js). The vehicle entrance is sealed (gate + collider).
 import { makeKit, signs, label, nightGlow, THREE } from './_kit/index.js';
 import { pointInPoly } from '../../../core/util.js';
 import { makeAcc, precastTexture, deckTexture, ceilingTextures, grilleTexture, towerGlassTextures } from './_columbus-garage/geom.js';
+import { C as WALK, helpers as walkHelpers, yawAlong } from './_columbus-garage/walk.js';
+import { addGLB } from '../../lib/glb.js';
+// Walk-route dressing (Blender: assets/blender/columbus/columbus-garage-walk.blend, generated from _columbus-garage/walk.json):
+// 795 door facade + lobby + red stairs, blue paw-print walkway, signs, double-tee stems, LED pendants, parked cars,
+// rail-tower glazing / vestibule, and the gate that seals the vehicle entrance. Loaded here (not auto-swapped), so the
+// accepted JS deck structure stays and only these parts come from Blender.
+import WALK_GLB from '../../../../assets/glb/columbus/columbus-garage-walk.glb';
+
+/** Teleport pose in front of the pedestrian door at 795 Columbus Ave (looking in, NW). */
+export const DOOR_795 = (() => { const [x, z] = [183.3 + 0.73837 * 91.5 + 0.67442 * 28.05, 184.5 + 0.67442 * 91.5 - 0.73837 * 28.05]; return { x: +x.toFixed(2), y: 0, z: +z.toFixed(2), yaw: +yawAlong(-1, 0).toFixed(3) }; })();
 
 export const meta = {
   name: 'Columbus Parking Garage',
@@ -53,6 +66,7 @@ const HOLE_A = [RAMP_A.s0, RAMP_A.s1, SPLIT_D, RAMP_A.d1];
 const HOLE_B = [RAMP_B.s0, SPLIT_S, RAMP_B.d0, RAMP_B.d1];
 const HOLE_E = [RAMP_E.s0, 34.6, RAMP_E.d0, RAMP_E.d1];
 const HOLE_T2 = [0.3, 2.0, 53.0, 66.8];
+const HOLE_P = [WALK.trench.s0, WALK.trench.s1, WALK.trench.d0, WALK.trench.d1];   // pedestrian ramp lobby -> 1.55 deck
 const TOWER_E = { s0: 82.6, s1: 89.5, d0: 26.6, d1: 32.9, wall: 18.8, apex: 20.6 };   // glass stair tower, SE/NE corner
 const TOWER_N = { s0: -4.1, s1: 2.0, d0: 53.0, d1: 66.8, h: 22.4 };                    // precast stair/elevator tower, rail side
 const ENTR = { a: [230.8, 183.3], b: [237.4, 176.4] };        // vehicle entrance run (inner corner, from Burke St drive)
@@ -201,7 +215,7 @@ export async function build(ctx) {
     }
     // colliders: per spandrel band along the whole edge (ground band leaves the vehicle entrance open)
     const Ys = bays.some((b) => b.type !== 'o') ? YI : YO;
-    if (!e.entrance) ctx.colliders.addPolyline([e.a, e.b], 0, Ys[1] - 0.45);
+    ctx.colliders.addPolyline([e.a, e.b], 0, Ys[1] - 0.45);   // vehicle entrance sealed too (gate in the walk GLB)
     for (let k = 1; k <= 4; k++) {
       ctx.colliders.addPolyline([e.a, e.b], YO[k] - 0.45, YI[k] + 1.45);
     }
@@ -232,7 +246,7 @@ export async function build(ctx) {
   }
   for (let k = 1; k <= 5; k++) for (const r of subtract(subtract(OUTER, HOLE_T2), HOLE_B)) slab(r, YO[k]);
   // inner ground deck = solid plinth at 1.55 (walls to grade), cut by the entrance ramp and the first crossover ramp
-  for (const r of subtract(subtract(INNER, HOLE_A), HOLE_E)) slab(r, YI[0], { bottom: false, depth: YI[0] });
+  for (const r of subtract(subtract(INNER, HOLE_A), HOLE_P)) slab(r, YI[0], { bottom: false, depth: YI[0] });
   for (let k = 1; k <= 5; k++) for (const r of subtract(INNER, HOLE_A)) slab(r, YI[k]);
 
   // sloped ramp slab between (s,d) rectangle corners; h(s,d) -> y
@@ -257,8 +271,18 @@ export async function build(ctx) {
     const y0 = YI[k];
     ramp(RAMP_B.s0, RAMP_B.s1, RAMP_B.d0, RAMP_B.d1, (s) => y0 + OFF * Math.min(1, Math.max(0, (RAMP_B.s1 - s) / (RAMP_B.s1 - RAMP_B.s0))));
   }
-  ramp(RAMP_E.s0, RAMP_E.s1, RAMP_E.d0, RAMP_E.d1, (s) => OFF * Math.min(1, Math.max(0, (RAMP_E.s1 - s) / (RAMP_E.s1 - RAMP_E.s0))), { solid: true });
-  for (const d of [RAMP_E.d0, RAMP_E.d1]) ctx.colliders.addPolyline([W(RAMP_E.s0, d), W(RAMP_E.s1 - 0.5, d)], 0, OFF);
+  // vehicle entrance ramp RAMP_E removed (owner 2026-12: the vehicle entrance is sealed; the inner ground deck is continuous
+  // so the pedestrian walkway crosses where the ramp was). HOLE_E kept for reference.
+  void HOLE_E;
+  // pedestrian ramp from the 795 lobby (grade) up to the 1.55 inner deck, in a trench along the blue walkway
+  {
+    const t = WALK.trench;
+    ramp(t.s0, t.s1, t.d0, t.d1, (s) => OFF * Math.min(1, Math.max(0, (t.s1 - s) / (t.s1 - t.s0))), { solid: true });
+    for (const d of [t.d0, t.d1]) {
+      ctx.colliders.addPolyline([W(t.s0, d), W(t.s1, d)], 0, OFF);
+      ctx.colliders.addPolyline([W(t.s0 + 0.6, d), W(t.s1, d)], OFF, OFF + 1.05);   // pipe railings on the deck edge
+    }
+  }
 
   // split line: barrier walls on both half-decks (gaps at the crossover ramps) + columns
   const splitRuns = [
@@ -360,10 +384,11 @@ export async function build(ctx) {
       A.prism('cgPrecast', ring(ss, ss + 0.6, dd, dd + 0.6), 0, H + 0.1, { bottom: false, uvSide: (i, _a, al, y) => [al / TILE, vPlain(y, 0, H)], uvCap: () => [0.1, 0.1] });
     }
     const outerRing = ring(T.s0, T.s1, T.d0, T.d1);
-    A.prism('cgPrecast', outerRing, 0, 0.4, { bottom: false, uvSide: (i, _a, al, y) => [al / TILE, vBase(y, 0, 0.4)], uvCap: () => [0.1, 0.3] });
+    // base band on the SW / NE faces only (SE = 795 door facade and NW = passage are in the walk GLB)
+    A.prism('cgPrecast', outerRing, 0, 0.4, { bottom: false, top: false, sides: [1, 0, 1, 0], uvSide: (i, _a, al, y) => [al / TILE, vBase(y, 0, 0.4)], uvCap: () => [0.1, 0.3] });
     A.prism('cgPrecast', ring(T.s0 - 0.05, T.s1 + 0.05, T.d0 - 0.05, T.d1 + 0.05), H - 0.5, H, { uvSide: (i, _a, al, y) => [al / TILE, 0.6 + (y - H + 0.5)], uvCap: () => [0.1, 0.1] });
-    face(T.s1, T.d0, T.s1, T.d1, U);                                                   // SE face (Columbus Ave)
-    face(T.s1, T.d1, T.s0, T.d1, N, { panel: [1.6, 5.4, 4.4, 17.6], door: 0.0 + 1.6 }); // NE face: white graphic panel + door
+    // SE face (Columbus Ave, door of 795): glazing, red band, graphics, door -> walk GLB (owner photo garage-7)
+    face(T.s1, T.d1, T.s0, T.d1, N, { panel: [1.6, 5.4, 4.4, 17.6] });                 // NE face: white graphic panel
     face(T.s0, T.d0, T.s1, T.d0, [-N[0], -N[1]]);                                      // SW face (mostly hidden behind deck)
     // gabled glass roof, ridge along s
     {
@@ -393,48 +418,62 @@ export async function build(ctx) {
       // ridge
       A.prism('cgRed', ring(e0, e1, dm - 0.06, dm + 0.06), T.apex - 0.03, T.apex + 0.08, { uvSide: () => red, uvCap: () => red });
     }
-    // switchback stair flights visible through the glass
-    for (let k = 0; k < 11; k++) {
-      const y0 = k * F / 2, y1 = y0 + F / 2;
-      const d0 = k % 2 ? T.d1 - 1.0 : T.d0 + 1.2, d1 = k % 2 ? T.d0 + 1.2 : T.d1 - 1.0;
-      const sa = k % 2 ? T.s0 + 1.0 : T.s1 - 2.4, sb = sa + 1.3;
-      const c = [[sa, d0, y0], [sb, d0, y0], [sb, d1, y1], [sa, d1, y1]].map(([s, d, y]) => { const p = W(s, d); return [p[0], y, p[1]]; });
-      A.quadN('cgDeck', [0, 1, 0], ...c, [0.4, 0], [0.5, 0], [0.5, 0.2], [0.4, 0.2]);
-      A.quadN('cgDeck', [0, -1, 0], ...c.map((p) => [p[0], p[1] - 0.25, p[2]]), [0.4, 0], [0.5, 0], [0.5, 0.2], [0.4, 0.2]);
+    // red switchback stair, lobby floor and NW board wall -> walk GLB (owner photo garage-8)
+    // colliders: walls with the door gap (SE) and the passage gap (NW), stairwell box
+    {
+      const dE = WALK.doorE, pE = WALK.passE, sE = WALK.stairE, top = T.apex;
+      const wl = (a2, b2, y0, y1) => ctx.colliders.addPolyline([W(...a2), W(...b2)], y0, y1);
+      wl([T.s1, T.d0], [T.s1, dE.d0], 0, top); wl([T.s1, dE.d1], [T.s1, T.d1], 0, top); wl([T.s1, dE.d0], [T.s1, dE.d1], dE.h, top);
+      wl([T.s1, T.d1], [T.s0, T.d1], 0, top); wl([T.s0, T.d0], [T.s1, T.d0], 0, top);
+      wl([T.s0, T.d0], [T.s0, pE.d0], 0, top); wl([T.s0, pE.d1], [T.s0, T.d1], 0, top); wl([T.s0, pE.d0], [T.s0, pE.d1], pE.h, top);
+      ctx.colliders.addPolygon(ring(sE.s0, sE.s1, sE.d0, sE.d1), 0, top);
+      for (const d of WALK.bollardsE) { const p = W(T.s1 + 0.75, d); ctx.colliders.addCircle(p[0], p[1], 0.16, 0, 1.05, 6); }
     }
-    for (let k = 1; k <= 11; k++) {
-      const y = k * F / 2; if (y > H - 1) break;
-      const dl = k % 2 ? T.d1 - 1.0 : T.d0 + 1.2;
-      const dA = Math.min(dl, k % 2 ? T.d1 - 0.2 : T.d0 + 0.2), dB = Math.max(dl, k % 2 ? T.d1 - 0.2 : T.d0 + 0.2);
-      slab([T.s0 + 0.6, T.s1 - 0.6, dA, dB, 's'], y, { depth: 0.25 });
-    }
-    ctx.colliders.addPolygon(outerRing, 0, T.apex);
+
   }
 
   // ---------------------------------------------------------------- NW stair/elevator tower (precast, rail side)
   {
     const T = TOWER_N;
     const rg = ring(T.s0, T.s1, T.d0, T.d1);
-    A.prism('cgPrecast', rg, 0, T.h, { uvSide: (i, _a, al, y) => [al / TILE, vPlain(y, 0, T.h)], uvCap: () => [0.15, 0.12], bottom: false });
+    // SW + NE precast faces and the roof; the glazed NW face (garage-13) and the SE wall with the vestibule door are in the walk GLB
+    A.prism('cgPrecast', rg, 0, T.h, { sides: [1, 0, 1, 0], uvSide: (i, _a, al, y) => [al / TILE, vPlain(y, 0, T.h)], uvCap: () => [0.15, 0.12], bottom: false });
     A.prism('cgPrecast', ring(T.s0 - 0.12, T.s1, T.d0 - 0.12, T.d1 + 0.12), T.h - 0.6, T.h, { bottom: true, top: false, uvSide: (i, _a, al, y) => [al / TILE, 0.55 + (y - T.h + 0.6) * 0.6] });
-    // stair glazing strip (centre of the NW face) with red mullions, and a ground-floor door
-    const face = (d0, d1) => {
-      const pa = W(T.s0, d0), pb = W(T.s0, d1);
-      const nrm = [-U[0], -U[1]];
-      const at = (t, o) => [pa[0] + (pb[0] - pa[0]) * t + nrm[0] * o, pa[1] + (pb[1] - pa[1]) * t + nrm[1] * o];
-      const lenF = d1 - d0;
-      A.quadN('cgGlass', [nrm[0], 0, nrm[1]], P3(at(0, 0.02), 0.5), P3(at(1, 0.02), 0.5), P3(at(1, 0.02), T.h - 1.0), P3(at(0, 0.02), T.h - 1.0), [0, 0], [lenF / 1.4, 0], [lenF / 1.4, (T.h - 1.5) / 1.55], [0, (T.h - 1.5) / 1.55]);
-      for (let y = 0.5; y <= T.h - 0.9; y += F / 2) A.prism('aluminum', [at(0, 0.12), at(1, 0.12), at(1, 0.0), at(0, 0.0)], y - 0.04, y + 0.04);
-      for (const t of [0, 0.5, 1]) { const q = at(t, 0.06); K.box(0.09, T.h - 1.5, 0.09, q[0], 0.5, q[1], 0, 'aluminum'); }
-    };
-    face(58.4, 61.4);
-    ctx.colliders.addPolygon(rg, 0, T.h);
+    // colliders: solid below and above the bridge-level passage; passage (vestibule) through the tower at BY
+    {
+      const pN = WALK.passN, BY = WALK.BY, y1 = pN.y1;
+      ctx.colliders.addPolygon(rg, 0, BY - 0.3);
+      ctx.colliders.addPolygon(rg, y1, T.h);
+      const wl = (a2, b2) => ctx.colliders.addPolyline([W(...a2), W(...b2)], BY - 0.3, y1);
+      wl([T.s0, T.d0], [T.s1, T.d0]); wl([T.s1, T.d1], [T.s0, T.d1]);
+      wl([T.s1, T.d0], [T.s1, pN.d0]); wl([T.s1, pN.d1], [T.s1, T.d1]);
+      wl([T.s0, T.d0], [T.s0, pN.d0]); wl([T.s0, pN.d1], [T.s0, T.d1]);
+      wl([T.s0, pN.d0], [T.s1, pN.d0]); wl([T.s0, pN.d1], [T.s1, pN.d1]);
+      ctx.walkable.addFlat(ring(T.s0 - 0.05, T.s1 + 0.05, pN.d0, pN.d1), BY);
+    }
+
+  }
+
+  // ---------------------------------------------------------------- walk route: vestibule ramp, office, barrier, cars
+  {
+    const { slopeS } = walkHelpers(ctx);
+    const vr = WALK.vramp, of = WALK.office;
+    slopeS(vr.s1, vr.s0, vr.d0, vr.d1, YO[1], WALK.BY);
+    ctx.colliders.addPolyline([W(vr.s1 + 0.5, vr.d0 - 0.12), W(vr.s0, vr.d0 - 0.12)], YO[1], WALK.BY + 1.0);   // handrail side
+    ctx.colliders.addPolygon(ring(of.s0, of.s1, of.d0, of.d1), YO[1], YO[1] + 2.7);
+    ctx.colliders.addPolygon(ring(6.2, 6.8, 66.6, 69.6), YO[1], YO[1] + 0.81);
+    for (const [s, d, y, ax] of WALK.cars) {
+      const r = ax === 's' ? ring(s - 2.25, s + 2.25, d - 0.9, d + 0.9) : ring(s - 0.9, s + 0.9, d - 2.25, d + 2.25);
+      ctx.colliders.addPolygon(r, y, y + 1.45);
+    }
   }
 
   // ---------------------------------------------------------------- flush, label
   A.flush();
   const meshes = K.flush(ctx.scene);
   S.build(ctx.scene);
+  try { const root = await addGLB(ctx, WALK_GLB); root.userData.module = 'b/columbus-garage'; root.name = 'columbus-garage-walk'; }
+  catch (e) { console.error('[columbus-garage walk glb]', e); }
   label(ctx, { name: meta.name, osmName: 'Columbus Parking Garage', zh: meta.zh, poly: POLY, teleport: { x: 268.5, z: 246.5, yaw: (50 * Math.PI) / 180 } });
   return meshes;
 }
