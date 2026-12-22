@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { Kit, nightLit, frame } from './_kit/index.js';
 import { getBpdaRaw } from '../../lib/bpda.js';
+import PLAN from './_site/snell-undercroft-plan.json';
 
 export const meta = {
   name: 'Snell Library', zh: '斯内尔图书馆', region: 'core',
@@ -16,18 +17,21 @@ export const meta = {
     'commons:File:Northwest Corner of Snell Library, Northeastern University August 2025.jpg',
     'commons:File:West side of Snell Library, Northeastern University August 2025.jpg',
     'mapillary:4110086665720649',
+    'bpda:ortho-2023', 'neu-arcgis:BikeRacks_Public', 'neu-arcgis:AccessibleEntrance', 'neu-arcgis:BlueLightPhones',
+    'owner-photos:snell-30..47 (reference only, gitignored)',
   ],
 };
 export const replaces = ['w29566437'];
 
 // ---- footprints (game metres) ----
-const TOWER = [[68.2, 136.3], [65.3, 131.7], [64.0, 128.8], [61.2, 128.0], [60.8, 128.3], [59.8, 131.1], [61.4, 134.2], [64.6, 140.2]];
+// tower west/south sides and the main block's west face follow the BPDA massing / 2023 ortho roof edge: the OSM outline
+// also takes in the open terrace and steps in front of the west arcade (~4.5 m), and has a 'corner block' that is open air.
+const TOWER = [[68.2, 136.3], [65.3, 131.7], [64.0, 128.8], [61.2, 128.0], [60.8, 128.3], [59.8, 131.1], [61.1, 132.4], [64.2, 138.1]];
 const NW_WING = [[110.7, 112.0], [112.0, 114.3], [115.1, 119.6], [87.5, 134.2], [83.5, 127.3], [87.0, 125.2], [89.5, 123.7], [109.0, 112.7]];
 const ENTRY = [[83.5, 127.3], [87.5, 134.2], [72.2, 143.2], [68.2, 136.3]];
 const NE_WING = [[139.7, 132.5], [142.1, 137.3], [146.7, 146.3], [149.5, 151.7], [143.0, 154.9], [133.3, 136.0]];
-const CORNER = [[55.6, 137.5], [61.4, 134.2], [64.6, 140.2], [58.4, 142.8]];
 const SW_WING = [[72.3, 194.8], [82.0, 212.9], [89.5, 208.8], [80.3, 190.8]];
-const MAIN = [[89.5, 208.8], [80.3, 190.8], [76.9, 183.8], [80.1, 182.1], [72.6, 169.5], [69.0, 162.4], [58.4, 142.8], [64.6, 140.2], [68.2, 136.3],
+const MAIN = [[89.5, 208.8], [80.3, 190.8], [76.9, 183.8], [80.1, 182.1], [72.6, 169.5], [69.6, 162.0], [73.1, 160.1], [61.9, 139.3], [64.2, 138.1], [68.2, 136.3],
   [72.2, 143.2], [87.5, 134.2], [115.1, 119.6], [125.9, 140.1], [133.3, 136.0], [143.0, 154.9], [144.5, 157.6], [136.9, 161.5],
   [138.1, 164.1], [131.0, 168.1], [131.9, 170.6], [125.6, 173.8], [126.4, 176.5], [120.0, 179.9], [121.8, 182.4], [114.2, 186.4],
   [115.0, 188.8], [107.9, 192.3], [109.2, 194.4], [102.2, 198.1], [103.5, 201.1]];
@@ -38,6 +42,21 @@ const T = 1.1;                 // entry terrace / ground floor level
 const SOFFIT = 7.9;            // double-height colonnade soffit
 const F2 = [6.2, 7.6], F3 = [10.0, 11.7], F4 = [14.8, 16.1], G = [1.7, 4.0];
 const RIB = [9.9, 12.0];
+const F2S = PLAN.levels.F2;    // underside of the floor-2 slab over the covered undercroft
+
+// ---- ground level / open undercroft (plan in ./_site/snell-undercroft-plan.json, geometry in the .blend) ----
+const FR = PLAN.frame;
+/** plan (u, v) -> world [x, z] */
+export const uvToXZ = (u, v) => [FR.o[0] + u * FR.u[0] + v * FR.v[0], FR.o[1] + u * FR.u[1] + v * FR.v[1]];
+const W = (p) => uvToXZ(p[0], p[1]);
+// outward normal, radians (atan2(x, z)): 'NW' = -v (plaza), 'NE' = -u (into the entrance void), 'W' = +u (west terrace)
+const facingYaw = (f) => (f === 'NW' ? Math.atan2(-FR.v[0], -FR.v[1]) : f === 'NE' ? Math.atan2(-FR.u[0], -FR.u[1]) : Math.atan2(FR.u[0], FR.u[1]));
+/** "Snell Library Classrooms | Lower Level" entrance in the undercroft (glass doors, closed), on the vestibule front that
+ *  faces into the entrance void at its west end, right of the blue phone (owner photos snell-30/41/47). The basement classrooms
+ *  behind it are lane B's (interiors); this shell only fixes where the door is. y = floor level, yaw = outward normal. */
+export const LOWER_LEVEL_DOOR = (() => { const d = PLAN.lowerLevelDoor, [x, z] = W(d.uv); return { x, z, y: PLAN.levels.T, w: d.w, h: d.h, yaw: facingYaw(d.facing), label: d.label }; })();
+/** second "Snell Library Classrooms" door of the same lower-level vestibule, on the west terrace (Commons ref 03). */
+export const LOWER_LEVEL_DOOR_WEST = (() => { const d = PLAN.lowerLevelDoorWest, [x, z] = W(d.uv); return { x, z, y: PLAN.levels.T, w: d.w, h: d.h, yaw: facingYaw(d.facing), label: d.label }; })();
 
 function pointInPoly(x, z, p) {
   let c = false;
@@ -70,7 +89,14 @@ export async function build(ctx) {
   const neW = mk(NE_WING, 16.0);
   const swW = mk(SW_WING, 15.6);
   const tow = mk(TOWER, 22.8);
-  const cor = mk(CORNER, 19.4);
+  // open ground storey: wall cut from 0 to y1 between world points p..q on mass m (the undercroft itself is in the .blend)
+  const holes = [];
+  const openGround = (m, p, q, y1) => {
+    const i = m.edgeNear((p[0] + q[0]) / 2, (p[1] + q[1]) / 2), a0 = m.sOf(i, p[0], p[1]), b0 = m.sOf(i, q[0], q[1]);
+    const a = Math.max(0, Math.min(a0, b0)), b = Math.min(m.F[i].L, Math.max(a0, b0));
+    m.opening(i, a, b, 0, y1, { depth: 0.001, type: null });
+    holes.push({ m, i, a, b, y1 });
+  };
 
   // edge + s-mapping helpers: E(m, p, q) -> {i, F, s(u)} where u = metres from world point p toward q along that edge
   const E = (m, p, q) => {
@@ -194,7 +220,7 @@ export async function build(ctx) {
     const L = 31.3, bw = L / 5;
     recess(e, 0.5, L - 0.5, 4.6, 2.6, { two: false, glassG: 'silver2x2' });
     for (let k = 1; k < 5; k++) column(e, k * bw, -1.0, -0.2, T, 4.6, 0.75);
-    rail(e.F, e.s(0.5), e.s(L - 0.5), -0.15, T, T, 1.0);
+    // (terrace rail, ramp and walkable: undercroft plan / .blend)
     for (let k = 0; k < 5; k++) { group(e, (k + 0.5) * bw, 3, 1.3, 1.75, [F2]); group(e, (k + 0.5) * bw, 3, 1.3, 1.75, [F3]); }
     // pier lines (shallow vertical reveals between bays)
     for (let k = 1; k < 5; k++) K.box(pre, e.F, e.s(k * bw) - 0.3, e.s(k * bw) + 0.3, 4.6, 15.3, -0.01, 0.06);
@@ -205,15 +231,13 @@ export async function build(ctx) {
   // --- entrance block: u from (83.5,127.3) toward (68.2,136.3), 17.75 m
   {
     const e = E(ent, [83.5, 127.3], [68.2, 136.3]);
-    entrance(e, 2.4, 15.4, { dep: 5.2, upDep: 3.0, cols: [8.9], colW: 0.85, doors: [[4.4, 2.2], [6.8, 2.2], [11.6, 2.0]] });
-    // pier faces flanking the void (slightly projecting)
+    // double-height void (0..SOFFIT) and, right of it, the floor-2-high opening in front of the Lower Level vestibule;
+    // void, U-shaped floor-2 glazing, columns, steps and the #LIKEAHUSKY column are modelled in the .blend
+    openGround(ent, W([33.7, 0]), W([46.7, 0]), SOFFIT);
+    openGround(ent, W([46.7, 0]), [68.2, 136.3], F2S);
+    // pier faces flanking the void (slightly projecting); the right pier is a free column below the soffit
     K.box(pre, e.F, e.s(1.7), e.s(2.4), 0, 19.0, -0.01, 0.12);
-    K.box(pre, e.F, e.s(15.4), e.s(16.1), 0, 19.0, -0.01, 0.12);
-    const st = steps(e, 1.75, 16.05, 7, T);
-    cheeks(e.F, Math.min(e.s(1.75), e.s(16.05)), Math.max(e.s(1.75), e.s(16.05)), st.run);
-    // central + side handrails down the stair
-    const xz = (p) => [p[0], p[2]];
-    for (const u of [5.0, 11.8]) { const s = e.s(u); const H = frame(xz(e.F.P(s, 0, st.run)), xz(e.F.P(s, 0, 0))); rail(H, 0, H.L, 0, 0.05, T, 0.95); }
+    K.box(pre, e.F, e.s(15.4), e.s(16.1), SOFFIT, 19.0, -0.01, 0.12);
     letters(e.F, e.s(8.9), 8.95, 'SNELL  LIBRARY', 0.55);
     K.box(pre, e.F, e.s(2.4), e.s(15.4), 7.85, 7.95, -0.01, 0.08); // soffit edge band
     ribbon(e, 2.9, 14.9, RIB[0], RIB[1]);
@@ -250,35 +274,34 @@ export async function build(ctx) {
       }
       K.box(pre, F, -0.05, F.L + 0.05, 7.5, 7.9, -0.01, 0.07);
     });
-    // west face of the tower: one window column toward the plaza edge
-    // west face of the tower
-    const eW = E(tow, [59.8, 131.1], [61.4, 134.2]);
-    group(eW, 1.75, 1, 0.9, 1, [F3], 'silver1x1');
-    // NW corner block between tower and west facade (main, ~20 m): window column + single arcade bay (ref 01)
-    const eC = E(cor, [61.4, 134.2], [55.6, 137.5]);
-    recess(eC, 0.4, 6.3, 4.6, 2.2, { two: false, glassG: 'silver2x2' });
-    group(eC, 3.3, 1, 1.0, 1, [F3, F4], 'silver1x1');
+    // west face of the tower (BPDA: (61.1,132.4) -> (64.2,138.1)): one window column
+    const eW = E(tow, [61.1, 132.4], [64.2, 138.1]);
+    group(eW, 3.2, 1, 0.9, 1, [F3, F4], 'silver1x1');
+    // main block's short NW face behind the tower: classroom porch under floor 2 (Commons ref 03, ref 01)
+    openGround(main, [64.2, 138.1], [61.9, 139.3], F2S);
   }
 
   // =============================== W facade (edge 9, toward Snell Engineering) ===============================
   {
-    // e1: (58.14,142.23) -> (69.0,162.4): double-height arcade with columns (ref 04 left part)
-    const e1 = E(main, [58.4, 142.8], [69.0, 162.4]);
-    const eCw = E(cor, [55.6, 137.5], [58.4, 142.8]);
-    group(eCw, 3.15, 1, 1.0, 1, [F2, F3, F4]);
-    const L1 = e1.L;
-    recess(e1, 1.2, L1 - 0.6, SOFFIT, 3.0, {});
-    const nb = 4, bw = (L1 - 1.8) / nb;
-    for (let k = 1; k < nb; k++) column(e1, 1.2 + k * bw, -0.9, -0.1, T, SOFFIT, 0.8);
-    rail(e1.F, e1.s(1.2), e1.s(L1 - 0.6), -0.15, T, T, 1.0);
-    for (let k = 0; k < nb; k++) { group(e1, 1.2 + (k + 0.5) * bw, 3, 1.3, 1.75, [F3]); group(e1, 1.2 + (k + 0.5) * bw, 4, 1.05, 1.5, [F4]); }
-    for (let k = 0; k <= nb; k++) K.box(pre, e1.F, e1.s(1.2 + k * bw) - 0.35, e1.s(1.2 + k * bw) + 0.35, SOFFIT, 17.0, -0.01, 0.07);
-    steps(e1, L1 - 6.2, L1 - 1.4, 7, T);
-    // e2: (69.0,162.4) -> (72.6,169.5): "Snell Library Classrooms" door under an overhang (ref 03)
-    const e2 = E(main, [69.0, 162.4], [72.6, 169.5]);
-    recess(e2, 0.8, 7.2, 4.6, 2.4, { two: false, glassG: 'silver2x2', doors: [[4.0, 2.0]] });
-    steps(e2, 0.8, 7.2, 7, T);
-    K.sign(e2.F, e2.s(4.0), 4.15, 'Snell Library Classrooms', { h: 0.17, color: '#f2f2f0', bg: '#2b2c2e', font: 'Helvetica, Arial, sans-serif', weight: '600', d: -2.35 });
+    // e1: BPDA roof edge (61.9,139.3) -> (73.1,160.1) = the west column line (u = 56 in the plan). Below the soffit the
+    // facade is open: classroom porch (floor 2 above) then three double-height arcade bays (columns, terrace, glazing,
+    // steps, ramp, planter in the .blend).
+    const e1 = E(main, [61.9, 139.3], [73.1, 160.1]);
+    openGround(main, W([56.0, -0.5]), W([56.0, 4.4]), F2S);
+    openGround(main, W([56.0, 4.4]), W([56.0, 23.0]), SOFFIT);
+    const sv = (v) => v + 0.55;     // e1 s from plan v
+    const piers = [4.4, 10.6, 16.8, 22.55].map(sv);
+    for (let k = 0; k < 3; k++) { const c = (piers[k] + piers[k + 1]) / 2; group(e1, c, 3, 1.3, 1.75, [F3]); group(e1, c, 4, 1.05, 1.5, [F4]); }
+    group(e1, sv(1.9), 1, 1.0, 1, [F2, F3, F4]);
+    for (const sp of piers) K.box(pre, e1.F, e1.s(sp) - 0.45, e1.s(sp) + 0.45, SOFFIT, 17.0, -0.01, 0.07);
+    K.box(pre, e1.F, e1.s(0.0), e1.s(e1.L), SOFFIT - 0.05, SOFFIT + 0.05, -0.01, 0.1);   // soffit edge band
+    // jog back out to the e2/e3 line (73.1,160.1) -> (69.6,162.0)
+    const eJ = E(main, [73.1, 160.1], [69.6, 162.0]);
+    group(eJ, 2.0, 1, 1.0, 1, [F3, F4]);
+    // e2: (69.6,162.0) -> (72.6,169.5): single-height overhang bay (owner photo snell-42); no door / sign here
+    // (the "Snell Library Classrooms" door of Commons ref 03 is at the NW corner, in the undercroft plan)
+    const e2 = E(main, [69.6, 162.0], [72.6, 169.5]);
+    recess(e2, 0.8, 7.2, 4.6, 2.4, { two: false, glassG: 'silver2x2' });
     group(e2, 4.0, 3, 1.3, 1.75, [F2, F3]);
     group(e2, 4.0, 4, 1.05, 1.5, [F4]);
     // e3: (72.6,169.5) -> (80.1,182.1): main west entrance with SNELL LIBRARY (ref 04)
@@ -358,7 +381,6 @@ export async function build(ctx) {
   neW.roof({ parapet: 0.9, coping: { mat: pre }, mat: roofM });
   swW.roof({ parapet: 0.9, coping: { mat: pre }, mat: roofM });
   tow.roof({ parapet: 0.7, coping: { mat: pre }, mat: roofM });
-  cor.roof({ parapet: 0.9, coping: { mat: pre }, mat: roofM });
 
   // upper block / skylight ridge / penthouse straight from the BPDA massing (everything above the main roof)
   try {
@@ -405,21 +427,92 @@ export async function build(ctx) {
   }
   const isShared = (m, i) => shared.has(m) && shared.get(m).has(i);
 
-  // colliders: masses (+ columns/steps registered above), outer edges only
+  // colliders: masses (+ columns/steps registered above), outer edges only; an open ground storey (openGround) keeps
+  // only the wall above its head
   for (const m of masses) {
     const mc = cuts.filter((c) => c.m === m);
     m.F.forEach((F, i) => {
       if (isShared(m, i)) return;
       const c = mc.find((q) => q.i === i), p = (s, d = 0) => { const q = F.P(s, 0, d); return [q[0], q[2]]; };
-      if (!c) { ctx.colliders.addPolyline([F.a, F.b], 0, m.y1); return; }
-      ctx.colliders.addPolyline([F.a, p(c.a)], 0, m.y1);
-      ctx.colliders.addPolyline([p(c.b), F.b], 0, m.y1);
-      ctx.colliders.addPolyline([p(c.a), p(c.a, -c.dep), p(c.b, -c.dep), p(c.b)], 0, m.y1);
-      ctx.colliders.addPolyline([p(c.a), p(c.b)], 0, T);
+      if (c) {
+        ctx.colliders.addPolyline([F.a, p(c.a)], 0, m.y1);
+        ctx.colliders.addPolyline([p(c.b), F.b], 0, m.y1);
+        ctx.colliders.addPolyline([p(c.a), p(c.a, -c.dep), p(c.b, -c.dep), p(c.b)], 0, m.y1);
+        ctx.colliders.addPolyline([p(c.a), p(c.b)], 0, T);
+        return;
+      }
+      const hs = holes.filter((h) => h.m === m && h.i === i).sort((x, y) => x.a - y.a);
+      let s0 = 0;
+      for (const h of hs) {
+        if (h.a > s0 + 0.01) ctx.colliders.addPolyline([p(s0), p(h.a)], 0, m.y1);
+        ctx.colliders.addPolyline([p(h.a), p(h.b)], h.y1, m.y1);
+        s0 = Math.max(s0, h.b);
+      }
+      if (F.L > s0 + 0.01) ctx.colliders.addPolyline([p(s0), p(F.L)], 0, m.y1);
     });
   }
+  groundLevel(ctx);
   K.label({ name: 'Snell Library', zh: '斯内尔图书馆', poly: OSM, teleport: { x: 62.0, z: 110.0, yaw: 213 } });
   K.finish();
+}
+
+// ------------------------------------------------------------------------------------------------------------------
+// Ground level: colliders + walkables of the open undercroft, terraces, steps, ramps, planters and rails. The geometry of
+// all of it is in assets/blender/core/snell-library.blend (built from the same plan by
+// research/buildings/snell-library/undercroft/build_undercroft.py). Doors are closed glass; the interior is lane B's.
+function groundLevel(ctx) {
+  const L = PLAN.levels, T0 = L.T, C = ctx.colliders, Wk = ctx.walkable;
+  const toUV = (x, z) => { const dx = x - FR.o[0], dz = z - FR.o[1]; return [dx * FR.u[0] + dz * FR.u[1], dx * FR.v[0] + dz * FR.v[1]]; };
+  const P = (pts) => pts.map(W);
+  const lvl = (k) => (k === 'soffit' ? L.soffit : k === 'F2' ? L.F2 : T0);
+  // terrace level: covered floor + extra terraces (low-wing arcade, ramp landings)
+  Wk.addFlat(P(PLAN.floor), T0);
+  for (const t of PLAN.terraceExtra) Wk.addFlat(P(t.p), T0);
+  Wk.addFlat(P([[31.2, -1.88], [32.7, -1.88], [32.7, 0.0], [31.2, 0.0]]), T0);   // head of the low-wing ramp
+  // straight stairs: n risers from the top edge a..b down along `out`, n-1 treads of `run`
+  for (const st of PLAN.stairs) {
+    const rise = T0 / st.n, Lr = (st.n - 1) * st.run, o = st.out;
+    const q = [st.a, st.b, [st.b[0] + o[0] * Lr, st.b[1] + o[1] * Lr], [st.a[0] + o[0] * Lr, st.a[1] + o[1] * Lr]];
+    Wk.addFn(P(q), (x, z) => {
+      const [u, v] = toUV(x, z), d = (u - st.a[0]) * o[0] + (v - st.a[1]) * o[1];
+      const k = Math.floor(Math.max(0, d) / st.run);
+      return k >= st.n - 1 ? 0 : T0 - (k + 1) * rise;
+    });
+  }
+  for (const c of PLAN.stairCorners) {
+    const rise = T0 / c.n, Lr = (c.n - 1) * c.run;
+    const q = [c.c, [c.c[0] + c.du * Lr, c.c[1]], [c.c[0] + c.du * Lr, c.c[1] + c.dv * Lr], [c.c[0], c.c[1] + c.dv * Lr]];
+    Wk.addFn(P(q), (x, z) => {
+      const [u, v] = toUV(x, z), d = Math.max((u - c.c[0]) * c.du, (v - c.c[1]) * c.dv);
+      const k = Math.floor(Math.max(0, d) / c.run);
+      return k >= c.n - 1 ? 0 : T0 - (k + 1) * rise;
+    });
+  }
+  // ramps: linear y0 (at a) -> y1 (at b), width w centred on a..b
+  for (const r of PLAN.ramps) {
+    const dx = r.b[0] - r.a[0], dv = r.b[1] - r.a[1], len = Math.hypot(dx, dv), t = [dx / len, dv / len], n = [-t[1], t[0]], h = r.w / 2;
+    const q = [[r.a[0] + n[0] * h, r.a[1] + n[1] * h], [r.b[0] + n[0] * h, r.b[1] + n[1] * h], [r.b[0] - n[0] * h, r.b[1] - n[1] * h], [r.a[0] - n[0] * h, r.a[1] - n[1] * h]];
+    Wk.addFn(P(q), (x, z) => { const [u, v] = toUV(x, z), s = Math.max(0, Math.min(len, (u - r.a[0]) * t[0] + (v - r.a[1]) * t[1])); return r.y0 + (r.y1 - r.y0) * s / len; });
+  }
+  // library enclosure (closed glass + doors) and the Lower Level vestibule
+  C.addPolyline(P(PLAN.enclosure), 0, L.F2);
+  C.addPolygon(P(PLAN.vestibule), 0, L.F2);
+  // columns, #LIKEAHUSKY column
+  for (const c of PLAN.columns) {
+    const [u, v] = c.uv, hw = c.w / 2, hd = c.d / 2;
+    C.addPolygon(P([[u - hw, v - hd], [u + hw, v - hd], [u + hw, v + hd], [u - hw, v + hd]]), 0, lvl(c.top));
+  }
+  { const [x, z] = W(PLAN.likeAHusky.uv); C.addCircle(x, z, PLAN.likeAHusky.r, 0, L.soffit, 10); }
+  // podium faces where no stair / ramp meets the terrace
+  C.addPolyline(P([[0.5, 0.0], [18.4, 0.0]]), 0, T0);
+  C.addPolyline(P([[47.8, -2.28], [47.8, 0.0], [49.1, 0.0]]), 0, T0);
+  C.addPolyline(P([[31.2, -1.88], [32.7, -1.88]]), 0, T0);
+  // planters
+  for (const p of PLAN.planters) { const y0 = p.base === 'T' ? T0 : 0; C.addPolygon(P(p.p), y0, (p.base === 'T' ? T0 : T0) + p.h); }
+  // rails (pipe / stainless): low walls the player can't cross
+  for (const r of PLAN.rails) { const top = r.y === 'T' ? T0 : Math.max(r.y0, r.y1); C.addPolyline(P(r.p), 0, top + 1.0); }
+  // bike racks
+  for (const b of PLAN.bikeRacks) C.addPolyline(P([b.a, b.b]), 0, T0 + 0.85);
 }
 
 function addUpper(K, raw, { pre, glassRidge, roofM, yMain }) {

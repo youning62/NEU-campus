@@ -82,3 +82,14 @@ Mapillary images: CC-BY-SA 4.0, Mapillary contributors (ids in file names; see r
 - **SW wing / SSE sawtooth (rail side)** — 8 m facets with 2.5–3.3 m returns; 3-lite groups per facet on every floor, slit on returns.
 - **NE (edges 4–6, service side toward Curry)** — grouped lites per floor, loading dock (roll-up doors) on edge 5.
 
+
+## Ground level / open undercroft (2026-12-22)
+Single source of truth: `src/world/b/core/_site/snell-undercroft-plan.json` (plan frame u along the NW facade, v into the building; origin game (110.7, 112.0)).
+Blender generator: `research/buildings/snell-library/undercroft/build_undercroft.py` (run on the shell exported from the JS module; textures from `make_textures.py`).
+- NW entrance void 13 m wide (u 33.7..46.7), double height to 7.9 m; floor-2 glazing set back 3 m; ground undercroft soffit 4.45 m (3.35 m clear above the 1.1 m terrace).
+- #LIKEAHUSKY column = structural column at u 40.3 on the stair top; back columns u 37.8 / 43.6; 7-riser NW stair (T = 1.1 m).
+- West arcade u 53..56 (roof edge / column line 4.4–4.6 m inside the OSM outline, per BPDA massing + 2023 ortho), columns at v 4.4 / 10.6 / 16.8 / 22.55; 10-riser west stair; boxwood planter + ADA ramp (descending north) at u 56..60.8.
+- "Lower Level" classroom vestibule (lane B owns the basement): door constants `LOWER_LEVEL_DOOR` / `LOWER_LEVEL_DOOR_WEST` exported from snell-library.js.
+- Clear zone kept for the ISEC bridge stair / elevator tower (isec-exp-landscape): u 60.5..80, v 23..52.
+- Located-photo pass (locate-snell-*.png sheets): the "Welcome" doors stand on the back-column line (v = 3), between the pier under the floor-2 U corner (u 35.5) and the back column at u 39.2. The "Lower Level" vestibule front faces into the void at u 45.3, with the phone and red sign at v 2.3, left of the door at v 1.0; the column at the U corner is at (44.9, 3). The NW stair rails are at u 39.9 / 41.1 / 46.2.
+- Bottom edge of the NW entry stair: y = 0.0, from game (81.18, 126.25) to (68.07, 133.74), i.e. v = −2.28, u 32.7..47.8. The plinth block continues to (66.94, 134.39).
