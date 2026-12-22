@@ -220,3 +220,5 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | westvillage-landscape | westvillage | — | OPEN (not started) |
 | westvillage-campus-shops | westvillage | — | OPEN (barely started; simple scope) |
 - HANDOFF 2026-12-20: lane A main session stopped; see LANE_A_HANDOFF.md.
+| columbus-garage-walk | columbus | a3ce0a97723b3f39d | IN PROGRESS: walkable route from the 795 Columbus door to the mesh-caged rail footbridge; vehicle entrance sealed (owner photos 2026-12, gitignored refs) |
+| swc-playground | columbus | a3cbd0c8adab4794c | IN PROGRESS: SW Corridor playground next to SquashBusters plus the Carter Field air dome check (owner photos 2026-12, gitignored refs) |

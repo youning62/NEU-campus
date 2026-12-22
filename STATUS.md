@@ -1,6 +1,6 @@
 # STATUS (heartbeat: update on every push)
 LAST_PUSH_UTC: 2026-12-20
-MAIN_STATE: PAUSED        # lane A main session stopped; a new lane A agent takes over
+MAIN_STATE: ACTIVE        # lane A resumed 2026-12-22 (garage walkthrough + SWC playground)
 PUSHED_BY: lane A (main session, final handoff)
 
 ## Progress
