@@ -2,7 +2,8 @@
 // the PCA ground-floor plan the user supplied (traced + georeferenced in research/interiors/curry-student-center/plan_l1_r5.json,
 // notes in r5-l1-notes.md). Level table: L1 0.15 = food court, hall, dining band, sunken dining pit, market, corridor,
 // Starbucks lower floor; RIM 0.75 = Starbucks bar platform; r6: West Addition rims + bump at 0.45 (2 risers above L1).
-// r6 (2026-12-22): Starbucks south liner follows lane A's 3 m south arcade (storefront v 3.0). r5.1: corridor rebuilt from the user's walk-through (tunnel portal to Ell, Campus Store, info
+// r6 (2026-12-22): Starbucks south liner follows lane A's 3 m south arcade (storefront v 3.0). r6.1: red-canopy vestibule +
+// entry lobby + open CSC portal to Ell's tunnel (seam v 66.0), Starbucks widened to v 13.5 (plan depth), M station, bay names. r5.1: corridor rebuilt from the user's walk-through (tunnel portal to Ell, Campus Store, info
 // desk, east exit), Starbucks raised platform + ring parapet + stair (left) / ramp (right). Upper floors, the elevator and the Gallery 360 link are not built in r5 (2nd floor comes later).
 // Geometry: Blender generator assets/blender/interiors/curry-student-center.py (zone_l1.py), GLB embedded as base64.
 // Door `out` points stand outside the exterior module's doors (src/world/b/core/curry-student-center.js, read only);
@@ -24,9 +25,12 @@ registerInterior({
   cullRadius: 110,
   floorY: L1,
   doors: [
-    // canopy door (exterior E1 face u 2.3, v 52) -> plan "diamond" vestibule (u 3.9, v 54.4), flat corridor floor at L1
-    // (r5.3: no stairs inside the door; lane A handles that entrance)
-    { label: 'Main entrance (Curry canopy)', zh: '主入口（红色雨棚）', out: { x: 103.71, y: SILL, z: 67.2, yaw: -1.079 }, in: { x: 105.14, y: L1, z: 63.71, yaw: -1.079 }, radius: 3 },
+    // canopy door. r6.1 (review-r6.1 §1.3): `in` = the red-canopy vestibule north of the party liner, W(3.4, 59.0), inside
+    // the vestibule triangle (V_ENT 57.9; outer doors v 57.9-61.0 on the west face, request #42), facing +u toward the
+    // diagonal sliding screen -> entry lobby -> corridor / CSC portal to Ell. `out` intentionally STAYS at lane A's current
+    // canopy door (u 1.0, v 52.0) until lane A moves its door north (#42(a)) and raises its door group (#43); then `out`
+    // becomes W(1.0, 59.45) (outside the outer doors) with the same yaw.
+    { label: 'Main entrance (Curry canopy)', zh: '主入口（红色雨棚）', out: { x: 103.71, y: SILL, z: 67.2, yaw: -1.079 }, in: { x: 102.52, y: L1, z: 59.89, yaw: -1.079 }, radius: 3 },
     // NW court door (exterior u 7.0, v 42.9, landing 0.6) -> hall band north of the dining (u 9.6, v 43.5)
     { label: 'Northwest court entrance', zh: '西北庭院入口', out: { x: 111.13, y: COURT, z: 73.54, yaw: -1.079 }, in: { x: 115.31, y: L1, z: 70.63, yaw: -1.079 }, radius: 2.5 },
     // south door (r6: lane A's arcade storefront door u 25.4, v 3.0): out = arcade floor W(25.4, 1.5) at the rail gap of the
