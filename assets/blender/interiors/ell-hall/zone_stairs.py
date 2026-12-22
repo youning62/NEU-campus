@@ -70,21 +70,9 @@ W_LOW_CEIL = 2.60            # src: U20 (low tile ceiling + lit panel over the B
 W_WIN = ((9.45, 10.15), (2.35, 3.45))   # src: U20 window at the top right of the flight (v, y) L -- see notes 2.2
 W_GRND_CEIL = 2.40           # src: zone_tunnel.py CI (ceiling of the west vestibule / junction)
 
-# ------------------------------------------------------------------ local materials (lead: merge into materials.py)
-LOCAL_MATS = {
-    # name         hex        rough metal emissive alpha   source
-    'st_teal':   ('#5f9ea3', 0.45, 0.2, None, 1.0),   # U32 lattice bars raw #57868b / #4f7979, U8 newel #60969c (lit) -> lit greyish turquoise; also the stair-door frame (U8 #576a71 shaded)
-    'st_grey':   ('#bdbab2', 0.85, 0.0, None, 1.0),   # U18 gallery walls raw #968d7d / #7a7262 (warm track light, shade) -> light neutral grey, clearly greyer than 'plaster'
-}
-
-
-def mats(bk, M):
-    out = dict(M)
-    for k, (h, r, m, e, a) in LOCAL_MATS.items():
-        out[k] = bk.mat('ell_' + k, h, rough=r, metal=m, emissive=e, alpha=a)
-    for k, fb in (('red_paint', 'carpet'), ('tunnel_carpet', 'dark_marble')):
-        out.setdefault(k, M[fb])
-    return out
+# ------------------------------------------------------------------ materials
+# r3 integration I-11: the former LOCAL_MATS st_teal / st_grey are merged into materials.py as teal_steel / grey (sources
+# kept there). No local materials here.
 
 
 # ------------------------------------------------------------------ mesh helpers (plan-space vertices (u, y, v))
@@ -231,7 +219,7 @@ class Wall:
 
 # ------------------------------------------------------------------ build
 def build(bk, G, M):
-    M = mats(bk, M)
+    # r3 I-11: all materials come from materials.py (no local keys)
     YB, YL = G.level('ground'), G.level('L2')
     RISE = (YL - YB) / N_RISE
     tris = [0]
@@ -263,7 +251,7 @@ def build_east(G, M, box, flush, YB, YL, RISE):
     U1L = u_up[-1]                                 # "1" landing east edge = top riser 43.80
     vn0, vn1 = E_V0, E_SPINE[0]                    # north strip (upper flight, "1" landing)
     vs0, vs1 = E_SPINE[1], E_V1                    # south strip (lower flight, B landing)
-    car, pl, red, teal, oak = M['tunnel_carpet'], M['plaster'], M['red_paint'], M['st_teal'], M['door_wood']
+    car, pl, red, teal, oak = M['tunnel_carpet'], M['plaster'], M['red_paint'], M['teal_steel'], M['door_wood']
 
     # ---- floors, treads (solid boxes down to the Ground floor), landings
     box('STR_E_floorB', car, E_U0, UB1, YB - 0.10, YB, vs0, E_V1)
@@ -396,11 +384,11 @@ def build_east(G, M, box, flush, YB, YL, RISE):
 
 def build_west(G, M, box, flush, YB, YL, RISE):
     v_r = [W_B_V - GOING * k for k in range(N_RISE)]          # risers (south -> north) 11.25 .. 9.01
-    car, pl, red, grey, oak, blk = M['tunnel_carpet'], M['plaster'], M['red_paint'], M['st_grey'], M['door_wood'], M['dark_marble']
+    car, pl, red, grey, oak, blk = M['tunnel_carpet'], M['plaster'], M['red_paint'], M['grey'], M['door_wood'], M['dark_marble']
     VN = W_GV0 - T                                             # gallery north wall outer face
 
     # ---- B landing, flight, gallery floor block
-    box('STR_W_floorB', M['corridor_floor'], W_U0, W_SU1, YB - 0.10, YB, W_B_V, W_OPEN_V)
+    box('STR_W_floorB', M['step_marble'], W_U0, W_SU1, YB - 0.10, YB, W_B_V, W_OPEN_V)
     box('STR_W_threshB', blk, W_U0, W_SU1, YB - 0.10, YB + 0.006, W_OPEN_V - 0.05, W_OPEN_V + 0.05)
     for k in range(N_RISE - 1):
         box(f'STR_W_step_{k + 1}', car, W_U0, W_SU1, YB - 0.10, YB + (k + 1) * RISE, v_r[k + 1], v_r[k])

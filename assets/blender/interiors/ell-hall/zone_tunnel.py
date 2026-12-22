@@ -17,9 +17,9 @@ Frames: CURRY plan (u ENE, v NNW; G.cbox / G.ccol / G.cwalk) south of the Ground
 Ell plan along the Ground corridor axis (helpers below, shared with zone_ground.py).
 Object names: TUN_* (visible), COL_TUN_*, WALK_TUN_*.
 
-This module also holds the small kit both r3 zones use (zone_ground imports it): materials with tn_/gr_ prefixes for
-colours not (yet) in materials.py, flat lettering, wall plates (rings, arrows, panels), and the Ground corridor frame
+This module also holds the small kit both r3 zones use (zone_ground imports it): flat lettering, wall plates (rings, arrows, panels), and the Ground corridor frame
 (axis from OSM, width from the U29 solve). Every dimension that is not in plan.json is a constant with `# src:`.
+Materials: materials.py only (r3 integration I-11 merged the former tn_/gr_ local keys there).
 """
 import math, pathlib, sys
 
@@ -84,24 +84,9 @@ def vax(u):
     return AX_V0 + (u - AX_U0) * (AX_V1 - AX_V0) / (AX_U1 - AX_U0)
 
 
-# ------------------------------------------------------------------ local materials (lead merges them into materials.py)
-LOCAL_MATS = {
-    # name                hex        rough metal emissive alpha   source
-    'tn_glass':        ('#cfdde2', 0.05, 0.0, None, 0.18),   # U22-U26 frameless store glass: clear, reflections only (M['glass'] is the dark lobby door glazing, alpha 0.40)
-    'tn_grey':         ('#a7aaa8', 0.55, 0.1, None, 1.0),    # U30 fire doors / frames (raw #9da2a3), U28 smart lockers (#c4c4c2 lit), aluminium posts, light carpet inserts (U29 #8b877d): one mid grey
-    'gr_blue_paint':   ('#2f78c4', 0.60, 0.0, None, 1.0),    # U28 blue restroom panel (middle half raw #3a86d4) x0.9; = the lead's planned key 'blue_paint'
-    'gr_teal_steel':   ('#1aa3a6', 0.45, 0.2, None, 1.0),    # U30 elevator doors/frame raw #23b2b5 (U31 #1f9fa1) x0.92; = the lead's planned key 'teal_steel'
-}
-def mats(bk, M):
-    """M + the local tn_/gr_ keys (uses the lead's key if materials.py already has it)"""
-    out = dict(M)
-    alias = {'gr_blue_paint': 'blue_paint', 'gr_teal_steel': 'teal_steel'}
-    for k, (h, r, m, e, a) in LOCAL_MATS.items():
-        if alias.get(k) in M: out[k] = M[alias[k]]; continue
-        out[k] = bk.mat('ell_' + k, h, rough=r, metal=m, emissive=e, alpha=a)
-    for k, fb in (('red_paint', 'carpet'), ('tunnel_carpet', 'dark_marble')):   # r3 keys may be missing in old palettes
-        out.setdefault(k, M[fb])
-    return out
+# ------------------------------------------------------------------ materials
+# r3 integration I-11: the former LOCAL_MATS (tn_glass, tn_grey, gr_blue_paint, gr_teal_steel) are merged into
+# materials.py as store_glass, grey, blue_paint, teal_steel (sources kept there). No local materials here.
 
 
 # ------------------------------------------------------------------ kit (frame-agnostic: f(a, b) -> world (x, z))
@@ -235,7 +220,7 @@ def v_north_end(G):
 # ------------------------------------------------------------------ build
 def build(bk, G, M):
     import bpy
-    M = mats(bk, M)
+    # r3 I-11: all materials come from materials.py (no local keys)
     K = Kit(bk, G, 'TUN_')
     F = G.level('tunnel'); CT = G.level('tunnel_ceiling')
     VP = G.PLAN['tunnel_r3']['portal_v']                    # V_PORTAL (Curry lead confirms; keep parametric)
@@ -260,7 +245,7 @@ def build(bk, G, M):
         uc = 4.25 if k % 2 == 0 else 4.55
         cb(f'ins_red_{k}', M['red_paint'], uc - 0.125, uc + 0.125, v, v + (1.0 if k % 3 else 1.6), F, F + 0.004)
         ug = 3.35 if k % 2 == 0 else 5.25
-        cb(f'ins_grey_{k}', M['tn_grey'], ug - 0.125, ug + 0.125, v + 1.3, v + 2.3, F, F + 0.004)
+        cb(f'ins_grey_{k}', M['grey'], ug - 0.125, ug + 0.125, v + 1.3, v + 2.3, F, F + 0.004)
         v += 3.05; k += 1
 
     # ---------------- west wall with the openings (Curry u U_W - WALL_T .. U_W)
@@ -279,31 +264,31 @@ def build(bk, G, M):
         if kind == 'win':
             cb(f'wallW_{i}_sill', M['plaster'], uw0, U_W, h0, h1, F - 0.03, SILL)
             cb(f'win_{i}_ledge', M['plaster'], U_W - 0.05, U_W + 0.10, h0 - 0.05, h1 + 0.05, SILL - 0.04, SILL)
-            cb(f'win_{i}_glass', M['tn_glass'], 2.50, 2.52, h0, h1, SILL, top)
+            cb(f'win_{i}_glass', M['store_glass'], 2.50, 2.52, h0, h1, SILL, top)
             for j, (q0, q1) in enumerate(((h0, h0 + POST_W), (h1 - POST_W, h1))):
-                cb(f'win_{i}_jamb{j}', M['tn_grey'], 2.47, 2.56, q0, q1, SILL, top)
-            cb(f'win_{i}_rail', M['tn_grey'], 2.47, 2.56, h0, h1, (SILL + top) / 2 + 0.15, (SILL + top) / 2 + 0.2)
+                cb(f'win_{i}_jamb{j}', M['grey'], 2.47, 2.56, q0, q1, SILL, top)
+            cb(f'win_{i}_rail', M['grey'], 2.47, 2.56, h0, h1, (SILL + top) / 2 + 0.15, (SILL + top) / 2 + 0.2)
         cur = h1
     cb('wallW_end', M['plaster'], uw0, U_W, cur, VN + 0.02, F - 0.03, CT + 0.01)
     ccol('wallW', uw0 - 0.1, U_W, VP, VN + 0.3)                       # continuous: exterior doors are not walkable
 
     # EXIT glazed double door + sidelight (U25), red non-emissive EXIT letters on a white sign box
     for j, (q0, q1) in enumerate(((ex0, ex0 + 0.06), (ex0 + 0.34, ex0 + 0.40), ((ex0 + 0.40 + ex1) / 2 - 0.02, (ex0 + 0.40 + ex1) / 2 + 0.02), (ex1 - 0.06, ex1))):
-        cb(f'exit_stile{j}', M['tn_grey'], 2.46, 2.58, q0, q1, F, DOOR_H)
-    cb('exit_head', M['tn_grey'], 2.46, 2.58, ex0, ex1, DOOR_H - 0.06, DOOR_H)
-    cb('exit_glass', M['tn_glass'], 2.51, 2.53, ex0, ex1, F, DOOR_H)
-    cb('exit_bar', M['tn_grey'], 2.58, 2.64, ex0 + 0.42, ex1 - 0.08, 1.0, 1.05)
+        cb(f'exit_stile{j}', M['grey'], 2.46, 2.58, q0, q1, F, DOOR_H)
+    cb('exit_head', M['grey'], 2.46, 2.58, ex0, ex1, DOOR_H - 0.06, DOOR_H)
+    cb('exit_glass', M['store_glass'], 2.51, 2.53, ex0, ex1, F, DOOR_H)
+    cb('exit_bar', M['grey'], 2.58, 2.64, ex0 + 0.42, ex1 - 0.08, 1.0, 1.05)
     cb('exit_sign', M['ceiling'], U_W, U_W + 0.08, (ex0 + ex1) / 2 - 0.17, (ex0 + ex1) / 2 + 0.17, DOOR_H + 0.08, DOOR_H + 0.28)
     K.text('exit_txt', M['red_paint'], 'EXIT', fc, (ex0 + ex1) / 2, U_W + 0.08, +1, DOOR_H + 0.12, 0.12)
 
     # "Ell Hall" exterior door (U24): recessed 0.25 (glass at u 2.5), sidelights + pair, transom letters, grate mat
     sl = 0.62
     for j, q in enumerate((ed0, ed0 + sl, (ed0 + ed1) / 2, ed1 - sl, ed1)):
-        cb(f'ell_mull{j}', M['tn_grey'], 2.46, 2.58, q - 0.03, q + 0.03, F, 2.62)
-    cb('ell_head', M['tn_grey'], 2.46, 2.58, ed0, ed1, DOOR_H - 0.04, DOOR_H + 0.04)
-    cb('ell_glass', M['tn_glass'], 2.51, 2.53, ed0, ed1, F, 2.62)
+        cb(f'ell_mull{j}', M['grey'], 2.46, 2.58, q - 0.03, q + 0.03, F, 2.62)
+    cb('ell_head', M['grey'], 2.46, 2.58, ed0, ed1, DOOR_H - 0.04, DOOR_H + 0.04)
+    cb('ell_glass', M['store_glass'], 2.51, 2.53, ed0, ed1, F, 2.62)
     for j, (q0, q1) in enumerate(((ed0 + sl + 0.08, (ed0 + ed1) / 2 - 0.1), ((ed0 + ed1) / 2 + 0.1, ed1 - sl - 0.08))):
-        cb(f'ell_pull{j}', M['tn_grey'], 2.58, 2.62, q0, q1, 0.98, 1.02)
+        cb(f'ell_pull{j}', M['grey'], 2.58, 2.62, q0, q1, 0.98, 1.02)
     # letters on the transom read from outside: seen mirrored from the tunnel (double-sided material), as in U24
     K.text('ell_txt', M['red_paint'], 'Ell Hall', fc, (ed0 + ed1) / 2, 2.50, -1, DOOR_H + 0.08, 0.22)
     cb('ell_mat', M['dark_marble'], U_W - 0.25, U_W + 1.20, ed0, ed1, F - 0.01, F + 0.006)
@@ -312,7 +297,7 @@ def build(bk, G, M):
     # radiator cabinets (white, dark grille top) U24-U26
     for i, (r0, r1) in enumerate(RADIATORS):
         cb(f'rad_{i}', M['ceiling'], U_W, U_W + 0.20, r0, r1, F, F + 0.68)
-        cb(f'rad_{i}_grille', M['tn_grey'], U_W + 0.02, U_W + 0.18, r0 + 0.05, r1 - 0.05, F + 0.68, F + 0.69)
+        cb(f'rad_{i}_grille', M['grey'], U_W + 0.02, U_W + 0.18, r0 + 0.05, r1 - 0.05, F + 0.68, F + 0.69)
         ccol(f'rad_{i}', U_W, U_W + 0.20, r0, r1, 0.0, F + 0.7)
 
     # red "EL -> Ell Hall" panel (U26) + recycling bin
@@ -324,7 +309,7 @@ def build(bk, G, M):
     K.text('el_sub', M['ceiling'], 'Ell Hall', fc, pc, U_W + 0.02, +1, 1.0, 0.07)
     b0, b1 = BIN_V
     cb('bin', M['ceiling'], U_W + 0.05, U_W + 0.45, b0, b1, F, F + 0.95)
-    cb('bin_top', M['tn_grey'], U_W + 0.05, U_W + 0.45, b0, b1, F + 0.95, F + 0.98)
+    cb('bin_top', M['grey'], U_W + 0.05, U_W + 0.45, b0, b1, F + 0.95, F + 0.98)
     ccol('bin', U_W, U_W + 0.45, b0, b1, 0.0, 1.2)
 
     # ---------------- portal throat: held-open grey double doors (U27), header soffit
@@ -332,41 +317,41 @@ def build(bk, G, M):
     cb('throat_E', M['plaster'], THROAT_U1, U_G + 0.1, VP + 0.02, t1, F - 0.03, CT + 0.01)
     ccol('throat_E', THROAT_U1, U_G + 0.1, VP - 0.05, t1)
     cb('throat_header', M['plaster'], U_W, THROAT_U1, VP + 0.02, VP + 0.35, 2.30, CT + 0.01)
-    cb('throat_frameW', M['tn_grey'], U_W, U_W + 0.06, VP + 0.25, VP + 0.35, F, 2.30)
-    cb('throat_frameE', M['tn_grey'], THROAT_U1 - 0.06, THROAT_U1, VP + 0.25, VP + 0.35, F, 2.30)
+    cb('throat_frameW', M['grey'], U_W, U_W + 0.06, VP + 0.25, VP + 0.35, F, 2.30)
+    cb('throat_frameE', M['grey'], THROAT_U1 - 0.06, THROAT_U1, VP + 0.25, VP + 0.35, F, 2.30)
     lw = (THROAT_U1 - U_W - 0.12) / 2
     for j, (ua, ub) in enumerate(((U_W + 0.07, U_W + 0.12), (THROAT_U1 - 0.12, THROAT_U1 - 0.07))):
-        cb(f'throat_leaf{j}', M['tn_grey'], ua, ub, VP + 0.36, VP + 0.36 + min(lw, THROAT_V - 0.45), F + 0.02, 2.22)
+        cb(f'throat_leaf{j}', M['grey'], ua, ub, VP + 0.36, VP + 0.36 + min(lw, THROAT_V - 0.45), F + 0.02, 2.22)
         q = VP + 0.36 + min(lw, THROAT_V - 0.45) / 2
-        cb(f'throat_vision{j}', M['tn_glass'], ua - 0.005, ub + 0.005, q - 0.08, q + 0.08, 1.3, 1.9)
+        cb(f'throat_vision{j}', M['store_glass'], ua - 0.005, ub + 0.005, q - 0.08, q + 0.08, 1.3, 1.9)
 
     # ---------------- store side: entrance nook (open, collider at the backdrop), glass face, display
     s0, s1 = STORE_OPEN
-    cb('nook_floor', M['corridor_floor'], U_G, U_BACK, s0, s1, F - 0.03, F)
+    cb('nook_floor', M['step_marble'], U_G, U_BACK, s0, s1, F - 0.03, F)
     K.walk('nook', fc, s0, s1, U_G - 0.1, U_BACK - 0.05, F)
     cb('nook_pierS', M['plaster'], U_G - 0.05, U_G + 0.15, t1, s0, F - 0.03, CT + 0.01)
     ccol('nook_back', U_BACK, U_BACK + 0.15, s0 - 0.1, s1 + 0.1)
     ccol('nook_S', U_G, U_BACK + 0.1, t1 - 0.05, s0)
     ccol('nook_N', U_G, U_BACK + 0.1, s1, s1 + 0.12)
     # glass door leaf folded open into the store at the nook's north side (U26)
-    cb('door_leaf_glass', M['tn_glass'], U_G + 0.05, U_G + 0.95, s1 - 0.03, s1 - 0.01, F + 0.02, 2.25)
-    cb('door_leaf_stile', M['tn_grey'], U_G + 0.90, U_G + 0.95, s1 - 0.05, s1, F + 0.02, 2.25)
+    cb('door_leaf_glass', M['store_glass'], U_G + 0.05, U_G + 0.95, s1 - 0.03, s1 - 0.01, F + 0.02, 2.25)
+    cb('door_leaf_stile', M['grey'], U_G + 0.90, U_G + 0.95, s1 - 0.05, s1, F + 0.02, 2.25)
     # glass face from the nook to the Ground corridor (U22-U26; U23: runs to the junction)
     g0 = s1
-    cb('glass', M['tn_glass'], U_G - 0.01, U_G + 0.01, g0, VN, F + 0.06, 2.33)
-    cb('glass_sill', M['tn_grey'], U_G - 0.03, U_G + 0.05, g0, VN, F, F + 0.06)
-    cb('glass_head', M['tn_grey'], U_G - 0.03, U_G + 0.05, g0, VN, 2.33, 2.38)
+    cb('glass', M['store_glass'], U_G - 0.01, U_G + 0.01, g0, VN, F + 0.06, 2.33)
+    cb('glass_sill', M['grey'], U_G - 0.03, U_G + 0.05, g0, VN, F, F + 0.06)
+    cb('glass_head', M['grey'], U_G - 0.03, U_G + 0.05, g0, VN, 2.33, 2.38)
     n_posts = max(1, round((VN - g0) / GLASS_POST_P))
     for j in range(n_posts + 1):
         q = g0 + (VN - g0) * j / n_posts
-        cb(f'glass_post{j}', M['tn_grey'], U_G - 0.03, U_G + 0.04, q - 0.025, q + 0.025, F, 2.38)
+        cb(f'glass_post{j}', M['grey'], U_G - 0.03, U_G + 0.04, q - 0.025, q + 0.025, F, 2.38)
     ccol('glass', U_G - 0.03, U_G + 0.06, g0, VN + 0.05)
     # bulkhead above the glass (white box, U24/U25) + red beam (south of Ell); inside Ell the ceiling is at CI
     cb('bulkhead', M['plaster'], BULK_U, U_G + 0.06, g0 - 0.02 if g0 > t1 else t1, V_ELL + 0.15, 2.38, CT + 0.01)
     cb('bulkhead_nook', M['plaster'], BULK_U, THROAT_U1, VP + 0.35, s1, 2.38, CT + 0.01)
     cb('nook_header', M['plaster'], THROAT_U1, U_G + 0.06, t1, s1, 2.38, CT + 0.01)
     # display behind the glass (u U_G .. U_BACK): floor, backdrop, shallow fixtures (R, simple blocks)
-    cb('disp_floor', M['corridor_floor'], U_G + 0.05, U_BACK, g0, VN, F - 0.03, F + 0.02)
+    cb('disp_floor', M['step_marble'], U_G + 0.05, U_BACK, g0, VN, F - 0.03, F + 0.02)
     cb('disp_back', M['plaster'], U_BACK, U_BACK + 0.12, t1, VN, F - 0.03, CT + 0.01)
     cb('disp_ceiling', M['ceiling'], U_G + 0.05, U_BACK, t1, VN, 2.65, 2.67)
     _display(K, cb, M, F, g0, VN)
@@ -377,9 +362,9 @@ def build(bk, G, M):
     cb('ceil_ell', M['ceiling'], U_W, U_G + 0.06, V_ELL + 0.15, VN + 0.02, CI, CT + 0.02)   # step down at Ell's wall line
     v = VP + 0.35; k = 0
     while v < V_ELL:
-        cb(f'tbar_{k}', M['tn_grey'], U_W, BEAM_U[0], v, v + 0.025, CT - 0.006, CT); v += 2 * TILE; k += 1
+        cb(f'tbar_{k}', M['grey'], U_W, BEAM_U[0], v, v + 0.025, CT - 0.006, CT); v += 2 * TILE; k += 1
     for j, uu in enumerate((U_W + 0.66, U_W + 1.27)):
-        cb(f'tbarL_{j}', M['tn_grey'], uu, uu + 0.025, VP + 0.35, V_ELL + 0.15, CT - 0.006, CT)
+        cb(f'tbarL_{j}', M['grey'], uu, uu + 0.025, VP + 0.35, V_ELL + 0.15, CT - 0.006, CT)
     for j, s in enumerate(sof):
         cb(f'soffit_{j}', M['plaster'], U_W, BULK_U, s - SOFFIT_W / 2, s + SOFFIT_W / 2, SOFFIT_Y, CT + 0.01)
     edges = [VP + 0.35] + [s for s in sof[1:]]
@@ -398,9 +383,9 @@ def build(bk, G, M):
     cb('pier', M['plaster'], U_W - 0.02, pu, pv0, pv1, F - 0.03, CT + 0.01)
     ccol('pier', U_W, pu, pv0, pv1)
     for j in range(1, 12):              # CMU coursing (U22/U23: 8 in blocks), shallow grooves on the pier face
-        cb(f'pier_course{j}', M['tn_grey'], pu, pu + 0.004, pv0, pv1, F + j * 0.2032 - 0.006, F + j * 0.2032)
+        cb(f'pier_course{j}', M['grey'], pu, pu + 0.004, pv0, pv1, F + j * 0.2032 - 0.006, F + j * 0.2032)
     k0, k1 = KEYPAD_DOOR
-    cb('keypad_frame', M['tn_grey'], U_W, U_W + 0.04, k0 - 0.06, k1 + 0.06, F, 2.22)
+    cb('keypad_frame', M['grey'], U_W, U_W + 0.04, k0 - 0.06, k1 + 0.06, F, 2.22)
     cb('keypad_leaf', M['ceiling'], U_W + 0.04, U_W + 0.07, k0, k1, F + 0.01, 2.16)
     cb('keypad_pad', M['dark_marble'], U_W + 0.07, U_W + 0.10, k0 + 0.06, k0 + 0.14, 0.95, 1.20)
     c0, c1 = CSC_PANEL; cc = (c0 + c1) / 2
@@ -428,12 +413,12 @@ def build(bk, G, M):
     K.plate('end_arrowL', M['ceiling'], fg, rc, -GN + 0.02, +1, Kit.arrow(-0.95, 1.86, 0.30, 0.03, d=-1), y=0)
     K.plate('end_arrowR', M['ceiling'], fg, rc, -GN + 0.02, +1, Kit.arrow(0.95, 1.86, 0.30, 0.03, d=+1), y=0)
     K.plate('end_map_ring', M['ceiling'], fg, rc, -GN + 0.02, +1, Kit.ring(0, 1.22, 0.40, 0.45), y=0)
-    K.plate('end_map', M['tn_grey'], fg, rc, -GN + 0.025, +1, Kit.disc(0, 1.22, 0.40), y=0)
+    K.plate('end_map', M['grey'], fg, rc, -GN + 0.025, +1, Kit.disc(0, 1.22, 0.40), y=0)
     K.plate('end_map_blocks', M['plaster'], fg, rc, -GN + 0.03, +1,
             Kit.rect(-0.22, -0.05, 1.05, 1.32) + Kit.rect(0.0, 0.25, 1.10, 1.25) + Kit.rect(-0.1, 0.12, 1.35, 1.48), y=0)
     K.text('end_sub', M['ceiling'], 'Ell Hall  ·  Curry Student Center', fg, rc, -GN + 0.02, +1, 0.62, 0.06)
     d0, d1 = 6.02, 6.88                                     # src: U23 solve: oak door +60..+95 px -> u 6.1-6.85 (glazed) M
-    K.qbox('oak_frame', M['tn_grey'], fg, d0 - 0.06, d1 + 0.06, -GN, -GN + 0.04, F, 2.22)
+    K.qbox('oak_frame', M['grey'], fg, d0 - 0.06, d1 + 0.06, -GN, -GN + 0.04, F, 2.22)
     K.qbox('oak_leaf', M['door_wood'], fg, d0, d1, -GN + 0.04, -GN + 0.07, F + 0.01, 2.16)
     K.qbox('oak_lite', M['ceiling'], fg, d0 + 0.18, d1 - 0.18, -GN + 0.07, -GN + 0.075, 1.0, 1.95)
     # junction ceiling (the Ground ceiling covers u >= ue0; the tunnel's last metres are under CI already)
@@ -450,10 +435,10 @@ def _display(K, cb, M, F, g0, gn):
     cb('disp_table0', M['door_wood'], 6.5, 7.3, g0 + 1.6, g0 + 3.2, F + 0.70, F + 0.76)
     cb('disp_table0_base', M['dark_marble'], 6.8, 7.0, g0 + 2.2, g0 + 2.6, F, F + 0.70)
     for j in range(3):
-        cb(f'disp_stack0_{j}', (M['red_paint'], M['tn_grey'], M['ceiling'])[j], 6.6, 7.2, g0 + 1.7 + j * 0.5, g0 + 2.1 + j * 0.5, F + 0.76, F + 0.88)
+        cb(f'disp_stack0_{j}', (M['red_paint'], M['grey'], M['ceiling'])[j], 6.6, 7.2, g0 + 1.7 + j * 0.5, g0 + 2.1 + j * 0.5, F + 0.76, F + 0.88)
     # mannequins (U25, v ~77-81)
     for j, v in enumerate((77.4, 78.3, 79.6)):
-        cb(f'mann{j}_legs', M['tn_grey'], 6.55, 6.85, v - 0.13, v + 0.13, F + 0.05, F + 0.95)
+        cb(f'mann{j}_legs', M['grey'], 6.55, 6.85, v - 0.13, v + 0.13, F + 0.05, F + 0.95)
         cb(f'mann{j}_body', (M['dark_marble'], M['red_paint'], M['dark_marble'])[j], 6.50, 6.90, v - 0.22, v + 0.22, F + 0.95, F + 1.55)
         cb(f'mann{j}_head', M['plaster'], 6.60, 6.80, v - 0.09, v + 0.09, F + 1.6, F + 1.84)
         cb(f'mann{j}_cap', M['red_paint'] if j else M['ceiling'], 6.58, 6.82, v - 0.11, v + 0.11, F + 1.80, F + 1.88)
@@ -463,13 +448,13 @@ def _display(K, cb, M, F, g0, gn):
         cb(f'disp_table{j + 1}', M['door_wood'], 6.4, 7.3, v, v + 1.8, F + 0.70, F + 0.76)
         cb(f'disp_table{j + 1}_legs', M['door_wood'], 6.5, 7.2, v + 0.1, v + 1.7, F, F + 0.70)
         for i in range(3):
-            cb(f'disp_stack{j + 1}_{i}', (M['red_paint'], M['tn_grey'], M['dark_marble'])[(i + j) % 3], 6.5, 7.2, v + 0.1 + i * 0.58, v + 0.55 + i * 0.58, F + 0.76, F + 0.92)
+            cb(f'disp_stack{j + 1}_{i}', (M['red_paint'], M['grey'], M['dark_marble'])[(i + j) % 3], 6.5, 7.2, v + 0.1 + i * 0.58, v + 0.55 + i * 0.58, F + 0.76, F + 0.92)
     # jersey wood-slat wall with hockey jerseys (U24, v ~93-100)
     cb('slatwall', M['door_wood'], U_BACK - 0.08, U_BACK - 0.02, 92.8, 100.2, F, 2.45)
     for j in range(8):
-        cb(f'slat_{j}', M['cherry_slat'] if 'cherry_slat' in M else M['door_wood'], U_BACK - 0.12, U_BACK - 0.08, 92.8, 100.2, F + 0.35 + j * 0.27, F + 0.39 + j * 0.27)
+        cb(f'slat_{j}', M['mahogany'] if 'cherry_slat' in M else M['door_wood'], U_BACK - 0.12, U_BACK - 0.08, 92.8, 100.2, F + 0.35 + j * 0.27, F + 0.39 + j * 0.27)
     for j, v in enumerate((93.3, 94.3, 95.3, 96.3, 97.3, 98.3, 99.3)):
-        col = (M['red_paint'], M['tn_grey'], M['ceiling'], M['red_paint'], M['dark_marble'], M['tn_grey'], M['red_paint'])[j]
+        col = (M['red_paint'], M['grey'], M['ceiling'], M['red_paint'], M['dark_marble'], M['grey'], M['red_paint'])[j]
         cb(f'jersey{j}', col, U_BACK - 0.20, U_BACK - 0.13, v, v + 0.72, F + (0.55 if j % 2 else 1.25), F + (1.25 if j % 2 else 2.0))
     # Windsor chairs (red seats) + plush shelving (U22/U23, v ~101-110)
     for j, v in enumerate((102.0, 103.4, 106.2)):

@@ -27,7 +27,11 @@
   "tunnel_ceiling": 2.7,
   "tunnel_ceiling_src": "r3 estimate from U22-U26 (2x4 ft tile ceiling, door heads ~2.1 m read against the ceiling); soffit steps with red beams drop below it",
   "ground_ceiling_max": 2.45,
-  "ground_ceiling_max_src": "r3 game constraint: under the foyer / r2 corridor floors at 2.575 (slab 0.125); everything at Ground level inside Ell stays below it"
+  "ground_ceiling_max_src": "r3 game constraint: under the foyer / r2 corridor floors at 2.575 (slab 0.125); everything at Ground level inside Ell stays below it",
+  "ground_corridor_ceiling": 2.4,
+  "ground_corridor_ceiling_src": "r3 ground specialist (ground-r3-notes section 2, accepted review-ground-r3 ruling 6): U29 ceiling-wall lines give Hc 2.25-2.45 -> 2.40 (<= ground_ceiling_max 2.45)",
+  "passage_ceiling": 4.95,
+  "passage_ceiling_src": "r3 integration I-5 / I-1 addendum: the E-W passages + elevator lobby at L2 1.75 must stay <= foyer 2.575 + 2.4 = 4.975 (binding) and U10 reads lower than the lobby tiles (5.40) -> 4.95, the highest tile plane under the bound (L); bulkhead 0.45 at each lobby side opening"
  },
  "walls": {
   "exterior_inner_offset": 0.4,
@@ -79,7 +83,34 @@
    ],
    "floor": "L2",
    "ceiling": "lobby_ceiling",
-   "side_openings": [],
+   "side_openings": [
+    {
+     "side": "W",
+     "wall_u": 17.37,
+     "v": [
+      6.15,
+      10.0
+     ],
+     "y": [
+      1.75,
+      4.95
+     ],
+     "to": "west passage -> print gallery doors v 6.80-8.40 on u 4.60-4.80 (west stair head)"
+    },
+    {
+     "side": "E",
+     "wall_u": 29.07,
+     "v": [
+      6.15,
+      10.0
+     ],
+     "y": [
+      1.75,
+      4.95
+     ],
+     "to": "east passage -> elevator lobby (east end u 45.84) -> Stair 1 hall \"1\" door u 42.64-43.64 on v 9.75"
+    }
+   ],
    "statue": {
     "u": 23.22,
     "v": 4.82,
@@ -93,7 +124,7 @@
     "dog_h": 1.4
    },
    "src": "width = the 3 entrance bays (ext strips k 4..6, u 17.37..29.07); depth to the Blackman steps (ext DB = 10); photo003 shows the steps running past both image edges (> 8.3 m wide at the door wall)",
-   "side_openings_src": "none: no evidence of lobby side openings; the E-W circulation runs behind the Blackman doors (see corridor_w/e)"
+   "side_openings_src": "r3 (2026-12-22): user photos U10/U15/U17 show open passages on both sides of the lobby south of the slat wall (SLAT_V1 6.15) to the door wall v 10.0; replaces the r1 \"none\" ruling. Built by zone_lobby.py r3_passages (integration I-1), ceiling 4.95 (levels.passage_ceiling, L)"
   },
   "blackman_steps": {
    "u0": 17.37,
@@ -439,6 +470,83 @@
    ],
    "src": "SV sKdpKY h62: basement window in a sunken areaway on Ell's west face, next to the tunnel junction -> candidate for the west stair's window (U20)",
    "conf": "M (position) / L (that it is the stair's)"
+  },
+  "store_glass_end_v": 110.67,
+  "store_glass_end_v_src": "U23 (the store glass runs on to the cross corridor; the Ell directory lists the Bookstore on Ell's Ground Floor), conf M; review-tunnel-r3 ruling 6 (110.67, not 105.45)",
+  "ground_corridor": {
+   "_doc": "Ell Ground Floor ('B') corridor, Ell plan frame (u, v); r3 ground zone (zone_ground.py), accepted in review-ground-r3",
+   "u": [
+    3.4,
+    46.04
+   ],
+   "axis_v": [
+    [
+     4.1,
+     13.97
+    ],
+    [
+     45.7,
+     14.63
+    ]
+   ],
+   "axis_src": "OSM NEU tunnel footway (layer -1), conf S",
+   "width": 3.4,
+   "width_src": "U29 solve (walls -1.30 h / +1.38 h, h 1.45 from the 2.13 m door) + U28 (locker face to the south wall 2.96 + lockers 0.45), conf M +-0.3",
+   "ceiling": 2.4,
+   "u_src": "west end = the junction frame u 3.40 (U21); east end = Ell's east inner face 46.04 (closed double door toward Dodge / Mugar)"
+  },
+  "elevator": {
+   "u": [
+    43.1,
+    44.7
+   ],
+   "wall": "S",
+   "conf": "L",
+   "src": "r3 integration I-9 (review-ground-r3 ruling 2): on the Ground corridor's SOUTH wall facing the B opening of Stair 1's lower ramp (u 43.10-44.78); U30 (looking west: elevator on the left = south) + U31 (at B looking up the east-rising flight: elevator on the right = south, beside the foot); width 1.60 from the U30 solve"
+  },
+  "stair_handover": {
+   "_doc": "binding interface lines of the stairs zone (stairs-r3-notes section 1, review-stairs-r3 ruling 1); y = floor",
+   "E_top": {
+    "door_u": [
+     42.64,
+     43.64
+    ],
+    "wall_v": 9.75,
+    "wall_u": [
+     42.24,
+     46.04
+    ],
+    "y": 1.75,
+    "note": "Stair 1 hall 'door 1' in its north wall v 9.75-9.95; the elevator lobby (lobby zone) is north of v 9.75 with its east end u <= 46.04 and a walkable to v >= 9.80 over the door"
+   },
+   "E_bottom": {
+    "v": 12.9,
+    "u": [
+     42.44,
+     43.52
+    ],
+    "y": 0.15
+   },
+   "W_top": {
+    "door_v": [
+     6.8,
+     8.4
+    ],
+    "wall_u": [
+     4.6,
+     4.8
+    ],
+    "y": 1.75,
+    "note": "print-gallery doors in its east wall; the west passage (lobby zone) floor reaches u <= 4.80"
+   },
+   "W_bottom": {
+    "v": 12.23,
+    "u": [
+     0.6,
+     2.0
+    ],
+    "y": 0.15
+   }
   }
  }
 }

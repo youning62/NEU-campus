@@ -1,4 +1,5 @@
-// Lane B interior: Ell Hall (ell-hall) -- lobby, Blackman Auditorium foyer, main corridors (level 2 = entrance level).
+// Lane B interior: Ell Hall (ell-hall) -- lobby, Blackman Auditorium foyer, main corridors (level 2 = entrance level),
+// r3: NU tunnel from the Curry portal, Ground Floor corridor (0.15) and the two stairs up to the lobby (1.75).
 // Geometry: Blender generator assets/blender/interiors/ell-hall.py (zones in assets/blender/interiors/ell-hall/), placed
 // with the georeference in assets/blender/interiors/ell-hall/georef.py; brief: research/interiors/ell-hall/brief.md.
 // Door poses below are georef.door_pose() outputs (plan u 23.22 = centre entrance; out v -2.2 on the terrace, in v 1.6).
@@ -34,6 +35,31 @@ registerInterior({
       out: { x: 90.25, y: 1.75, z: -12.48, yaw: 0.466 },
       in: { x: 91.96, y: 1.76, z: -9.1, yaw: 3.608 },
       radius: 1.8,
+    },
+    // r3 tunnel doors on Blackman's west face (research/interiors/ell-hall/r3-brief.md section 7; R3-D0, the CSC portal at
+    // Curry v ~66, is a walk-through, no door). Poses = georef.door_pose_c(0.8, v, 0, '-u') outside (walk grade y 0)
+    // on the west walk, door_pose_c(4.35, v, 0.15, '+v') inside the tunnel (Curry frame; v from the Street View / OSM west-wall solve)
+    {
+      label: 'Tunnel door "Ell Hall" (Blackman west side)', zh: '隧道门 “Ell Hall”（Blackman 西侧）',
+      out: { x: 82.89, y: 0, z: 28.78, yaw: 2.063 },
+      in: { x: 86.02, y: 0.15, z: 27.1, yaw: 0.492 },
+      radius: 1.5,
+    },
+    {
+      label: 'Tunnel exit (Blackman west side)', zh: '隧道出口（Blackman 西侧）',
+      out: { x: 91.18, y: 0, z: 44.24, yaw: 2.063 },
+      in: { x: 94.31, y: 0.15, z: 42.57, yaw: 0.492 },
+      radius: 1.5,
+    },
+    // TEMPORARY seam door (lead, 2026-12-22): lane A's exterior colliders (Blackman K.collide north edge + Ell's south-face
+    // ring, y 0-19.5) close the tunnel at the Blackman/Ell seam, Curry v 105.45 (requests.md #38/#39, re-pinged in #44).
+    // Remove this door once those openings are cut. Poses = door_pose_c(4.35, 104.4, 0.15, '-v') on the Blackman side,
+    // door_pose_c(4.35, 106.5, 0.15, '+v') on the Ell side.
+    {
+      label: 'Tunnel → Ell Hall Ground Floor', zh: '隧道 → 埃尔楼地下层',
+      out: { x: 81.91, y: 0.15, z: 19.43, yaw: 3.634 },
+      in: { x: 80.92, y: 0.15, z: 17.58, yaw: 0.492 },
+      radius: 1.2,
     },
   ],
   async build(ctx, group) {

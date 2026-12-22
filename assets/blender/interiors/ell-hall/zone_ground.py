@@ -18,9 +18,11 @@ import zone_tunnel as ZT   # noqa: E402  (shared r3 kit + corridor frame; both f
 
 GN, WT, CI = ZT.GN, ZT.WALL_GT, ZT.CI
 # ---- positions along the corridor (Ell u). Method + error per item: ground-r3-notes.md section 2
-U30_SHIFT = 2.00               # the U30 group (elevator, fire doors, wood door, FedEx, locker unit C) is anchored on the
-                               # stairs zone's Stair 1 hall (north side, u 42.24-46.04, zone_stairs E_WU0): the FedEx box
-                               # ends 0.9 m west of the hall wall (U31: Stair 1 foot beside the elevator) L
+ELEV_SHIFT = 3.20              # r3 integration I-9 (review-ground-r3 ruling 2, r3-integration.md I-9): the elevator moves to the
+                               # SOUTH wall opposite the Stair 1 foot / B opening of the east lower ramp (u 43.10-44.78; U31: the
+                               # elevator is on the right = south, directly beside the foot; U30: elevator on the left = south).
+                               # ELEV_SHIFT = 43.10 - 39.90 replaces the ground specialist's U30_SHIFT (2.00) for the U30 items
+                               # FIRE_U and locker unit C, as the I-9 list says. L
 U29_CAM = 31.0                 # src: U29 camera station (solved: EE door 4.8-5.7 m ahead, h 1.45 m, f 1560 px) L (+-2.5)
 BLUE_PANEL = (7.60, 9.60)      # src: U28 order (first panel east of the junction, 2.0 m wide by its pictogram) L
 WORK_DOOR = (10.00, 10.90)     # src: U28 (open door with the yellow cart; modelled closed) L
@@ -28,18 +30,27 @@ REPRO_PANEL = (11.20, 13.80)   # src: U28 (red panel, 2.6 m: 1.3x the 0.9 m door
 COPY_DOOR = (14.00, 15.00)     # src: U29 solve: dark door base row 300/563 -> Z 17 m -> u 14 (+-2) L
 SERVICE_WIN = (18.00, 20.80)   # src: U29 solve: window between the Men panel's far edge (Z 9.7) and Z ~13 L
 MEN_PANEL = (21.30, 25.60)     # src: U29 solve: panel bottom edge Z 5.4..9.7 m from the camera L-M
-LOCKERS = [(9.00, 18.50), (19.70, 24.50), (34.60 + U30_SHIFT, 35.80 + U30_SHIFT)]   # src: U29 solve run B Z 6.5..11.3; run A = U28 near-right run
+LOCKERS = [(9.00, 18.50), (19.70, 24.50), (34.60 + ELEV_SHIFT, 35.80 + ELEV_SHIFT)]   # src: U29 solve run B Z 6.5..11.3; run A = U28 near-right run
                                                           # (8-10 m, tunnel-research 3); unit C = U30 right of the fire doors
+                                                          # (I-9: 37.80-39.00, 0.10 clear of the fire-door stub at 39.10)
 LOCKER_D, LOCKER_H, LOCKER_COL = 0.45, 2.10, 0.60   # src: U28 (deep smart lockers to ~2.1 m, ~0.6 m columns) M
 LOCKER_ROWS = (0.62, 1.10, 1.58)                    # src: U28 (4 tiers of doors) R
 EE_DOOR = (25.30, 26.20)       # src: U29 solve: door bottom corners Z 4.8 / 5.7 m (this pair also fixes f*h) M (relative)
-FIRE_U = 36.00 + U30_SHIFT     # src: U30 solve: leaves' foot row 340/563 -> Z 4.3 m (ultrawide f ~750 px, h 1.45) from a
-                               # camera ~1.9 m east of the elevator's west jamb -> 1.6 m west of it L-M (relative)
+FIRE_U = 36.00 + ELEV_SHIFT    # src: U30 solve: leaves' foot row 340/563 -> Z 4.3 m (ultrawide f ~750 px, h 1.45) from a
+                               # camera ~1.9 m east of the elevator's west jamb -> 1.6 m west of it L-M (relative); r3 I-9:
+                               # + ELEV_SHIFT (was + U30_SHIFT) -> 39.20; stubs u 39.10-39.30 clear of locker unit C (<= 39.00)
 FIRE_STUB = 0.42               # src: U30 (wall stubs each side of the frame, the opening ~2.5 m) R
 FIRE_LEAF = 1.00               # src: U30 (leaves ~1 m, held open ~90 deg toward the camera) R
-ELEVATOR = (39.90, 41.50)      # src: U30 solve: door jambs Z 1.9 / 2.8 m (consistent with a 0.9-1.1 m car door) M (relative)
-MEN_DOOR = (39.30, 40.20)      # src: U30 solve: far jamb Z 3.3 m -> 0.5 m west of the elevator's west jamb L-M
-FEDEX = (40.60, 41.35)         # src: U30 (FedEx box nearest the camera on the right, against the north wall) L
+ELEVATOR = (43.10, 44.70)      # r3 I-9 (review-ground-r3 ruling 2): SOUTH wall facing the B opening of the east lower ramp
+                               # (u 43.10-44.78, zone_stairs E_LOW ramp); width 1.60 kept from the U30 solve (door jambs Z 1.9 /
+                               # 2.8 m, was 39.90-41.50). Sources U30 (left = south) + U31 (right of the Stair 1 foot) L
+MEN_DOOR = (39.30, 40.20)      # src: U30 solve: far jamb Z 3.3 -> 0.5 m west of the (old) elevator's west jamb L-M. r3 I-9: NOT
+                               # moved by ELEV_SHIFT: it is a NORTH-wall front, and + 3.20 (42.50-43.40) would fall into the
+                               # Stair 1 hall's B opening (no north wall at u 42.44-43.52); kept east of the fire doors and west
+                               # of FedEx, i.e. the U30 order on the right (locker C, fire doors, MEN, FedEx) is unchanged.
+                               # Its frame's west casing tucks 6 cm into the fire-door stub (hidden)
+FEDEX = (40.60, 41.35)         # src: U30 (FedEx box nearest the camera on the right, against the north wall) L. r3 I-9: stays on
+                               # the north wall west of the Stair 1 hall wall (u < 42.24), as the review rules
 STAIR1_HALL = (42.24, 46.04)   # stairs zone (zone_stairs.py E_WU0..E_WU1): Stair 1 hall NORTH of the corridor, its west
                                # wall, corridor-side half wall and bulkhead are the stairs zone's -> no ground north wall here
 STAIRW_OPEN = (0.60, 2.20)     # stairs zone (W_U0..W_SU1 + red wall): west flight rises north off the vestibule's north face
@@ -51,7 +62,7 @@ LED_P, LED_L = 2.44, 1.20      # src: U29 (1.2 m linear LEDs on the axis, every 
 
 
 def build(bk, G, M):
-    M = ZT.mats(bk, M)
+    # r3 I-11: all materials come from materials.py (no local keys)
     K = ZT.Kit(bk, G, 'GND_')
     F = G.level('ground')
     f = ZT.ground_frame(G)
@@ -69,14 +80,14 @@ def build(bk, G, M):
 
     # ---------------- floor, carpet inserts, walkables
     box('floor', M['tunnel_carpet'], UF, UE, -GN, GN, F - 0.03, F)
-    box('vest_floor', M['corridor_floor'], UW, UF, -GN, GN, F - 0.03, F)      # U21/U20: sealed concrete
+    box('vest_floor', M['step_marble'], UW, UF, -GN, GN, F - 0.03, F)      # U21/U20: sealed concrete
     K.walk('corr', f, UF - 0.1, UE, -GN, GN, F)
     K.walk('vest', f, UW, UF + 0.05, -GN, GN, F)
     u = 8.6; k = 0
     while u < UE - 2.0:            # src: U28/U29/U30 -- red planks on the axis, light-grey planks off it R
         box(f'ins_red_{k}', M['red_paint'], u, u + (2.0 if k % 3 == 0 else 1.0), -0.125 + 0.05 * (k % 2), 0.125 + 0.05 * (k % 2), F, F + 0.004)
         nb = -0.62 if k % 2 else 0.58
-        box(f'ins_grey_{k}', M['tn_grey'], u + 1.55, u + 2.75, nb - 0.125, nb + 0.125, F, F + 0.004)
+        box(f'ins_grey_{k}', M['grey'], u + 1.55, u + 2.75, nb - 0.125, nb + 0.125, F, F + 0.004)
         u += 3.0; k += 1
     box('ins_red_junction', M['red_paint'], 3.70, 8.20, -1.05, -0.80, F, F + 0.004)   # U23: red line across the end
 
@@ -86,9 +97,9 @@ def build(bk, G, M):
     box('ceil_E', M['ceiling'], STAIR1_HALL[0], UE, -GN, GN + WT, CI, CI + 0.03)     # stairs' bulkhead over the hall side
     u = UF + 0.3; k = 0
     while u < UE:
-        box(f'tbar_{k}', M['tn_grey'], u, u + 0.025, -GN, GN, CI - 0.006, CI); u += 2 * ZT.TILE; k += 1
+        box(f'tbar_{k}', M['grey'], u, u + 0.025, -GN, GN, CI - 0.006, CI); u += 2 * ZT.TILE; k += 1
     for j, n in enumerate((-1.22, -0.61, 0.61, 1.22)):
-        box(f'tbarL_{j}', M['tn_grey'], UF + 0.3, UE, n, n + 0.025, CI - 0.006, CI)
+        box(f'tbarL_{j}', M['grey'], UF + 0.3, UE, n, n + 0.025, CI - 0.006, CI)
     u = 8.0; k = 0
     while u + LED_L < UE - 0.3:
         if all(abs(u + LED_L / 2 - b) > 0.8 for b in BEAMS_U):
@@ -118,11 +129,11 @@ def build(bk, G, M):
     _double_door(K, box, M, F, 'westdoor', UW + 0.02, +1, WEST_DOOR, closed=True)
     # grey door frame between the junction and the vestibule (U21: one leaf held open against the north wall)
     for j, (n0, n1) in enumerate(((-GN, -GN + 0.12), (GN - 0.12, GN))):
-        box(f'frame_post{j}', M['tn_grey'], UF - 0.1, UF + 0.1, n0, n1, F, CI)
+        box(f'frame_post{j}', M['grey'], UF - 0.1, UF + 0.1, n0, n1, F, CI)
         col(f'frame_post{j}', UF - 0.1, UF + 0.1, n0, n1)
-    box('frame_head', M['tn_grey'], UF - 0.1, UF + 0.1, -GN, GN, 2.18, CI)
-    box('frame_leaf', M['tn_grey'], UF - 1.02, UF - 0.12, -GN + 0.02, -GN + 0.07, F + 0.02, 2.14)
-    box('frame_leaf_vision', M['tn_glass'], UF - 0.45, UF - 0.30, -GN + 0.015, -GN + 0.075, 1.35, 1.9)
+    box('frame_head', M['grey'], UF - 0.1, UF + 0.1, -GN, GN, 2.18, CI)
+    box('frame_leaf', M['grey'], UF - 1.02, UF - 0.12, -GN + 0.02, -GN + 0.07, F + 0.02, 2.14)
+    box('frame_leaf_vision', M['store_glass'], UF - 0.45, UF - 0.30, -GN + 0.015, -GN + 0.075, 1.35, 1.9)
 
     # ---------------- south side fronts (wall faces at n = +GN, facing north: side -1)
     S = GN
@@ -131,15 +142,15 @@ def build(bk, G, M):
         box(tag, mat, u0, u1, n - 0.02 if side > 0 else n, n if side > 0 else n + 0.02, y0, y1)
     def door(tag, u0, u1, leaf_mat, side, frame_mat=None, lite=None):
         n = S if side > 0 else -GN; d = -1 if side > 0 else +1          # d: into the corridor
-        fm = frame_mat or M['tn_grey']
+        fm = frame_mat or M['grey']
         box(f'{tag}_frame', fm, u0 - 0.06, u1 + 0.06, n, n + d * 0.04, F, 2.22)
         box(f'{tag}_leaf', leaf_mat, u0, u1, n + d * 0.04, n + d * 0.07, F + 0.01, 2.16)
         if lite:
             box(f'{tag}_lite', lite, u0 + 0.15, u1 - 0.15, n + d * 0.07, n + d * 0.075, 1.15, 1.95)
-        box(f'{tag}_handle', M['tn_grey'], u1 - 0.16, u1 - 0.06, n + d * 0.07, n + d * 0.11, 0.98, 1.03)
+        box(f'{tag}_handle', M['grey'], u1 - 0.16, u1 - 0.06, n + d * 0.07, n + d * 0.11, 0.98, 1.03)
     fs = -1          # wall plates on the south wall face north (-n)
     # blue restroom panel (U28): women / all-gender figures + arrow
-    panel('blue', M['gr_blue_paint'], *BLUE_PANEL)
+    panel('blue', M['blue_paint'], *BLUE_PANEL)
     bc = sum(BLUE_PANEL) / 2
     K.plate('blue_figs', M['ceiling'], f, bc, S - 0.02, fs,
             Kit_figure(-0.35, 0.55, 1.45) + Kit_figure(0.25, 0.55, 1.45, skirt=True) + ZT.Kit.arrow(0.75, 1.10, 0.30, 0.045, d=+1), y=0)
@@ -162,31 +173,31 @@ def build(bk, G, M):
             Kit_figure(-0.35, 0.45, 1.65) + Kit_wheelchair(0.45, 0.45, 1.55) + ZT.Kit.arrow(-1.35, 0.95, 0.45, 0.06, d=-1), y=0)
     # elevator "EL" (U30/U31): teal frame + doors, ring + EL + up arrow
     e0, e1 = ELEVATOR; ec = (e0 + e1) / 2
-    box('elev_frame', M['gr_teal_steel'], e0, e1, S - 0.05, S, F, 2.38)
-    box('elev_doors', M['gr_teal_steel'], e0 + 0.22, e1 - 0.22, S - 0.07, S - 0.05, F, 2.18)
-    box('elev_split', M['tn_grey'], ec - 0.008, ec + 0.008, S - 0.075, S - 0.07, F, 2.18)
+    box('elev_frame', M['teal_steel'], e0, e1, S - 0.05, S, F, 2.38)
+    box('elev_doors', M['teal_steel'], e0 + 0.22, e1 - 0.22, S - 0.07, S - 0.05, F, 2.18)
+    box('elev_split', M['grey'], ec - 0.008, ec + 0.008, S - 0.075, S - 0.07, F, 2.18)
     K.plate('elev_ring', M['ceiling'], f, ec, S - 0.075, fs, ZT.Kit.ring(0, 1.18, 0.34, 0.38), y=0)
     K.text('elev_txt', M['ceiling'], 'EL', f, ec, S - 0.075, fs, 1.06, 0.24)
     K.plate('elev_up', M['ceiling'], f, ec, S - 0.075, fs, [[(-0.02, 1.62), (0.02, 1.62), (0.02, 1.88), (-0.02, 1.88)],
                                                             [(-0.12, 1.84), (0.0, 1.98), (0.12, 1.84)]], y=0)
-    box('elev_btn', M['tn_grey'], e1 + 0.12, e1 + 0.24, S - 0.03, S, 0.95, 1.30)
+    box('elev_btn', M['grey'], e1 + 0.12, e1 + 0.24, S - 0.03, S, 0.95, 1.30)
 
     # ---------------- north side fronts (wall faces at n = -GN, facing south: side +1)
     door('eedoor', *EE_DOOR, M['door_wood'], -1, lite=M['glass'])
     box('ee_plate', M['dark_marble'], EE_DOOR[0] - 0.42, EE_DOOR[0] - 0.12, -GN, -GN + 0.02, 1.45, 1.68)
-    box('ee_reader', M['tn_grey'], EE_DOOR[1] + 0.1, EE_DOOR[1] + 0.18, -GN, -GN + 0.04, 1.0, 1.15)
+    box('ee_reader', M['grey'], EE_DOOR[1] + 0.1, EE_DOOR[1] + 0.18, -GN, -GN + 0.04, 1.0, 1.15)
     door('mendoor', *MEN_DOOR, M['door_wood'], -1)
     box('men_sign', M['dark_marble'], MEN_DOOR[0] + 0.15, MEN_DOOR[1] - 0.15, -GN, -GN + 0.02, 2.24, 2.36)
     K.text('men_sign_txt', M['ceiling'], 'MEN', f, sum(MEN_DOOR) / 2, -GN + 0.02, +1, 2.265, 0.07)
     x0, x1 = FEDEX
     box('fedex', M['ceiling'], x0, x1, -GN, -GN + 0.62, F, F + 1.08)
-    box('fedex_top', M['gr_blue_paint'], x0 - 0.02, x1 + 0.02, -GN, -GN + 0.66, F + 1.02, F + 1.16)
+    box('fedex_top', M['blue_paint'], x0 - 0.02, x1 + 0.02, -GN, -GN + 0.66, F + 1.02, F + 1.16)
     K.text('fedex_txt', M['red_paint'], 'FedEx', f, (x0 + x1) / 2, -GN + 0.62, +1, F + 0.55, 0.13)
     col('fedex', x0, x1, -GN, -GN + 0.66, 0.0, 1.4)
     # lockers: one joined mesh (bodies, top fillers, door seams)
     parts = []
     for i, (l0, l1) in enumerate(LOCKERS):
-        parts.append(box(f'lk{i}_body', M['tn_grey'], l0, l1, -GN, -GN + LOCKER_D, F, F + LOCKER_H))
+        parts.append(box(f'lk{i}_body', M['grey'], l0, l1, -GN, -GN + LOCKER_D, F, F + LOCKER_H))
         n_face = -GN + LOCKER_D
         nc = max(1, round((l1 - l0) / LOCKER_COL))
         for c in range(1, nc):
@@ -203,11 +214,11 @@ def build(bk, G, M):
         box(f'fire_stub{j}', M['plaster'], fu - 0.1, fu + 0.1, n0, n1, F - 0.03, CI + 0.01)
         col(f'fire_stub{j}', fu - 0.1, fu + 0.1, n0, n1)
     box('fire_head', M['plaster'], fu - 0.1, fu + 0.1, -GN, GN, 2.15, CI + 0.01)
-    box('fire_frame', M['tn_grey'], fu - 0.11, fu + 0.11, -GN + FIRE_STUB, GN - FIRE_STUB, 2.12, 2.16)
+    box('fire_frame', M['grey'], fu - 0.11, fu + 0.11, -GN + FIRE_STUB, GN - FIRE_STUB, 2.12, 2.16)
     for j, nh in enumerate((-GN + FIRE_STUB + 0.03, GN - FIRE_STUB - 0.03)):
         nn = (nh, nh + 0.05) if j == 0 else (nh - 0.05, nh)
-        box(f'fire_leaf{j}', M['tn_grey'], fu + 0.11, fu + 0.11 + FIRE_LEAF, nn[0], nn[1], F + 0.02, 2.10)
-        box(f'fire_leaf{j}_vision', M['tn_glass'], fu + 0.55, fu + 0.75, nn[0] - 0.005, nn[1] + 0.005, 1.2, 1.85)
+        box(f'fire_leaf{j}', M['grey'], fu + 0.11, fu + 0.11 + FIRE_LEAF, nn[0], nn[1], F + 0.02, 2.10)
+        box(f'fire_leaf{j}_vision', M['store_glass'], fu + 0.55, fu + 0.75, nn[0] - 0.005, nn[1] + 0.005, 1.2, 1.85)
         col(f'fire_leaf{j}', fu + 0.11, fu + 0.11 + FIRE_LEAF, nn[0], nn[1], 0.0, 2.1)
     # EXIT signs (U21/U25 style: white box, red letters) over the end doors
     for tag, uu, side in (('exitE', UE - 0.02, -1), ('exitW', UW + 0.02, +1)):
@@ -221,12 +232,12 @@ def build(bk, G, M):
 def _double_door(K, box, M, F, tag, u_face, d, span, closed=True):
     """grey steel double door on an end wall (face at u_face, leaves proud toward +d u), with wired-glass vision panels"""
     n0, n1 = span; nm = (n0 + n1) / 2
-    box(f'{tag}_frame', M['tn_grey'], *sorted((u_face, u_face + d * 0.04)), n0 - 0.06, n1 + 0.06, F, 2.22)
+    box(f'{tag}_frame', M['grey'], *sorted((u_face, u_face + d * 0.04)), n0 - 0.06, n1 + 0.06, F, 2.22)
     for j, (a, b) in enumerate(((n0, nm - 0.005), (nm + 0.005, n1))):
-        box(f'{tag}_leaf{j}', M['tn_grey'], *sorted((u_face + d * 0.04, u_face + d * 0.08)), a, b, F + 0.01, 2.16)
+        box(f'{tag}_leaf{j}', M['grey'], *sorted((u_face + d * 0.04, u_face + d * 0.08)), a, b, F + 0.01, 2.16)
         c = (a + b) / 2
-        box(f'{tag}_vision{j}', M['tn_glass'], *sorted((u_face + d * 0.08, u_face + d * 0.085)), c - 0.1, c + 0.1, 1.25, 1.85)
-        box(f'{tag}_bar{j}', M['tn_grey'], *sorted((u_face + d * 0.08, u_face + d * 0.13)), a + 0.08, b - 0.08, 0.98, 1.04)
+        box(f'{tag}_vision{j}', M['store_glass'], *sorted((u_face + d * 0.08, u_face + d * 0.085)), c - 0.1, c + 0.1, 1.25, 1.85)
+        box(f'{tag}_bar{j}', M['grey'], *sorted((u_face + d * 0.08, u_face + d * 0.13)), a + 0.08, b - 0.08, 0.98, 1.04)
 
 
 def Kit_figure(cx, y0, h, skirt=False):

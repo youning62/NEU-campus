@@ -63,6 +63,8 @@ def build(bk, G, M):
     F = G.level('foyer') + 0.01          # corridor floor = foyer floor (no step at the side openings)
     YC = G.level('corridor_ceiling')
     Y0 = F - 0.02                        # bottom of walls (= bottom of the floor slab)
+    YCB = G.level('foyer') - 0.2         # r3 integration I-10: collider base = this zone's floor - 0.2 (2.375), never y 0:
+                                         # the walls stand over the Ground corridor / tunnel junction / stair wells (0.15)
     n_tris = [0]
 
     def box(name, mat, u0, u1, y0, y1, v0, v1):
@@ -133,7 +135,7 @@ def build(bk, G, M):
         (cu0, cv0), (cu1, _), (_, cv1) = z['poly'][0], z['poly'][1], z['poly'][2]
         lo, hi = _span(G, cid)
         # floor (exact corridor poly; starts at the foyer side wall plane), dropped ceiling, light panels
-        G.pslab(f'CORRIDORS_{cid}_floor', M['corridor_floor'], z['poly'], F); n_tris[0] += 12
+        G.pslab(f'CORRIDORS_{cid}_floor', M['step_marble'], z['poly'], F); n_tris[0] += 12
         if not noceil: G.pslab(f'CORRIDORS_{cid}_ceiling', M['ceiling'], [(lo, cv0 - T), (hi, cv0 - T), (hi, cv1 + T), (lo, cv1 + T)],
                 YC, t=-0.05); n_tris[0] += 12
         # hidden shadow cap 0.6 m above the ceiling, overhanging the walls (lead fix, review-corridors.md: the ceiling slab's
@@ -144,7 +146,7 @@ def build(bk, G, M):
         for side, n0, n1, face in (('N', cv0 - T, cv0, cv0), ('S', cv1, cv1 + T, cv1)):
             ops = [door(f'{d[0]}', 'u', d[2], d[4], n0, n1, face) for d in my if d[1] == side]
             wall(f'{cid}_wall{side}', 'u', lo, hi, n0, n1, ops, face)
-            G.pcol(f'COL_CORRIDORS_{cid}_wall{side}', lo, hi, n0, n1, 0, YC)
+            G.pcol(f'COL_CORRIDORS_{cid}_wall{side}', lo, hi, n0, n1, YCB, YC)   # I-10: base 2.375
         uu = sorted(d[2] for d in my if d[1] == 'N')
         for i, u in enumerate(uu):          # 0.6 x 1.2 m light panels on the centre line, one per bay (3.85 m)
             box(f'CORRIDORS_{cid}_light_{i}', M['downlight'], u - 0.6, u + 0.6, YC - 0.02, YC, (cv0 + cv1) / 2 - 0.3,
@@ -170,5 +172,5 @@ def build(bk, G, M):
              face + (0.01 if cid == 'W' else -0.01))
         wbox('v', f'CORRIDORS_{cid}end_base_b', M['dark_marble'], op[1] + CASE, cv1, F, F + 0.1, face,
              face + (0.01 if cid == 'W' else -0.01))
-        G.pcol(f'COL_CORRIDORS_{cid}_end', iu0, iu1, sv0, sv1, 0, YC)       # closed doors: full collider
+        G.pcol(f'COL_CORRIDORS_{cid}_end', iu0, iu1, sv0, sv1, YCB, YC)     # closed doors: full collider (I-10: base 2.375)
     print(f'[corridors] doors {[(d[0], d[2]) for d in doors]}  ~visible tris {n_tris[0]}')

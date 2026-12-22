@@ -387,3 +387,19 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
     v 12.0–15.0 and 16.85–19.85 from corner N along the NE face (brick pier between), h 2.2 m; the exterior shows plain brick
     there and its terrazzo/EXPERIENCE panel reaches v ≈ 13 (Street View shows it ending at the first door group, so it is
     ~1 m too long). Lane B registers the second group as the "Cage door (Cabot Quad)" teleport (out world (-27.43, 5.88)).
+44. (ell-hall r3, lane A `blackman-auditorium.js` / `ell-hall.js` / `husky-statue.js`; **re-ping of #38(a), #39 and
+    #11/#40 with measured segments**, lead, 2026-12-22)
+    - **Problem.** Ell r3 tunnel is complete on the lane B side. A full lane-b/interiors game build passes 15/15 interior
+      routes once the 5 segments below are switched off. With them on, it passes only 12/15:
+      - the two end-to-end tunnel routes stop at world (81.58, 18.80) = Curry (4.36, 105.09), the Blackman/Ell seam;
+      - one lobby route stops at the duplicate husky.
+    - **Blocking segments** (traced to their `addSeg` call stacks):
+      - (a) `blackman-auditorium.js:155` `K.collide()`: the north edge (114.92, 0.36)–(79.39, 19.59), y 0–7.8. Ask: open
+        it at Curry u 2.7–6.0 (world (79.96, 19.28)–(82.87, 17.73)), y 0–3.0. This is #38(a) at the seam.
+      - (b) `ell-hall.js:254` `vestibule()` ring polyline: the south edge (76.6, 21.1)–(117.8, −1.2), y 0–19.5. Ask: a gap
+        over the same Curry u 2.7–6.0 at v 105.45, y 0–3.0. This is #39 (Ell u 3.4–7.2).
+      - (c) `husky-statue.js:62` `addBox` at about (91.3, −2.1), y 1.75–3.35, inside the Ell lobby. This is the duplicate of
+        lane B's King Husky (#11/#40). Ask: remove the statue and its collider. Lane B already models the statue, at
+        Ell (23.22, 4.82).
+    - **Workaround.** Until (a) and (b) are done, `src/world/interiors/ell-hall.js` has a temporary teleport "Tunnel → Ell
+      Hall Ground Floor" across the seam (Curry v 104.4 ↔ 106.5). It will be removed when the gap is cut.
