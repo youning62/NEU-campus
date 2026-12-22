@@ -162,6 +162,98 @@ def blackman_u(bu):
     q = (a[0] + (b[0] - a[0]) * bu / _BL_UW, a[1] + (b[1] - a[1]) * bu / _BL_UW)
     return math.dist(_SW, q) / math.dist(_SW, _SE) * L
 
+# ---------------------------------------------------------------- r3: Curry plan frame for the NU tunnel (zone_tunnel)
+# The tunnel corridor Curry -> Ell runs along Blackman's west face, OUTSIDE Ell's footprint, where the bilinear T()
+# would only extrapolate. It is modelled in the Curry plan frame instead (u ENE along Curry's south facade, v NNW), the
+# same orthonormal frame as lane A's curry-student-center.js W(u, v) and assets/blender/interiors/curry-student-center/
+# georef.py; Blackman's frame is Curry's shifted to within 0.3 deg (stacking.md E11). Source of the constants:
+# src/world/b/core/curry-student-center.js (O, TU, NV), read only. Brief: research/interiors/ell-hall/r3-brief.md.
+C_O, C_TU, C_NV = (127.4, 113.5), (0.8813619, -0.47244174), (-0.47244174, -0.8813619)
+C_ROT_U = -math.atan2(C_TU[1], C_TU[0])     # bkit rot_y of the Curry +u axis
+C_PARTY_V = 57.4                            # Curry north party wall (lane A vN(2.3)); the r3 Curry | Ell seam
+C_ELL_SOUTH_V = 105.45                      # Ell's south face in Curry v (bookstore-research.md LA)
+
+def CW(u, v):
+    """Curry plan (u, v) -> world (x, z)"""
+    return (C_O[0] + C_TU[0] * u + C_NV[0] * v, C_O[1] + C_TU[1] * u + C_NV[1] * v)
+
+def C_inv(x, z):
+    """world (x, z) -> Curry plan (u, v)"""
+    dx, dz = x - C_O[0], z - C_O[1]
+    return (dx * C_TU[0] + dz * C_TU[1], dx * C_NV[0] + dz * C_NV[1])
+
+def T_inv(x, z, it=30):
+    """world (x, z) -> Ell plan (u, v) (Newton on the bilinear T)"""
+    u, v = L / 2, D / 2
+    for _ in range(it):
+        X, Z = T(u, v); h = 1e-4
+        au = ((T(u + h, v)[0] - X) / h, (T(u + h, v)[1] - Z) / h)
+        av = ((T(u, v + h)[0] - X) / h, (T(u, v + h)[1] - Z) / h)
+        det = au[0] * av[1] - au[1] * av[0]; ex, ez = x - X, z - Z
+        u += (ex * av[1] - ez * av[0]) / det; v += (au[0] * ez - au[1] * ex) / det
+    return (u, v)
+
+def ell_from_curry(u, v):
+    return T_inv(*CW(u, v))
+
+def curry_from_ell(u, v):
+    return C_inv(*T(u, v))
+
+def cbox(name, material, u0, u1, y0, y1, v0, v1):
+    """box spanning Curry plan [u0,u1] x [v0,v1], world height [y0,y1] (orthonormal frame: no scale correction)"""
+    x, z = CW((u0 + u1) / 2, (v0 + v1) / 2)
+    w, d = abs(u1 - u0), abs(v1 - v0)
+    return bk.box(name, material, x - w / 2, x + w / 2, y0, y1, z - d / 2, z + d / 2, rot_y=C_ROT_U)
+
+def cprism(name, material, poly_uv, y0, y1):
+    return bk.prism(name, material, [CW(u, v) for u, v in poly_uv], y0, y1)
+
+def cslab(name, material, poly_uv, y, t=0.02):
+    return cprism(name, material, poly_uv, y - t, y) if t > 0 else cprism(name, material, poly_uv, y, y - t)
+
+def cwalk(name, u0, u1, v0, v1, y):
+    return cbox(name if name.startswith('WALK_') else 'WALK_' + name, None, u0, u1, y - 0.1, y, v0, v1)
+
+def ccol(name, u0, u1, v0, v1, y0, y1):
+    return cbox(name if name.startswith('COL_') else 'COL_' + name, None, u0, u1, y0, y1, v0, v1)
+
+def cstair(name, u0, u1, v0, v1, y0, y1, up='+v'):
+    """invisible STAIR_ ramp in the Curry frame rising toward plan direction up ('+v','-v','+u','-u')"""
+    x, z = CW((u0 + u1) / 2, (v0 + v1) / 2)
+    d = {'+u': C_TU, '-u': (-C_TU[0], -C_TU[1]), '+v': C_NV, '-v': (-C_NV[0], -C_NV[1])}[up]
+    rise_len, across = (abs(v1 - v0), abs(u1 - u0)) if up in ('+v', '-v') else (abs(u1 - u0), abs(v1 - v0))
+    return bk.box(name if name.startswith('STAIR_') else 'STAIR_' + name, None,
+                  x - rise_len / 2, x + rise_len / 2, y0, y1, z - across / 2, z + across / 2, rot_y=-math.atan2(d[1], d[0]))
+
+def door_pose_c(u, v, y, facing='+v'):
+    """{x,y,z,yaw} in the Curry frame (yaw radians, game convention: 0 = north/-z, +pi/2 = west)"""
+    d = {'+u': C_TU, '-u': (-C_TU[0], -C_TU[1]), '+v': C_NV, '-v': (-C_NV[0], -C_NV[1])}[facing]
+    x, z = CW(u, v)
+    return {'x': round(x, 2), 'y': round(y, 2), 'z': round(z, 2), 'yaw': round(math.atan2(-d[0], -d[1]) % (2 * math.pi), 3)}
+
+def selftest_frames():
+    """pure-python frame checks for r3 (no bpy): returns list of (name, ok, detail)"""
+    out = []
+    # 1. Curry frame orthonormal
+    dot = C_TU[0] * C_NV[0] + C_TU[1] * C_NV[1]; n = math.hypot(*C_TU) * math.hypot(*C_NV)
+    out.append(('curry frame orthonormal', abs(dot) < 1e-6 and abs(n - 1) < 1e-6, f'dot {dot:.2e} |TU||NV| {n:.6f}'))
+    # 2. round trips
+    e = max(math.dist(C_inv(*CW(u, v)), (u, v)) for u, v in ((0, 0), (3, 60), (6, 110)))
+    out.append(('Curry W/W^-1 round trip', e < 1e-6, f'{e:.2e} m'))
+    e = max(math.dist(T_inv(*T(u, v)), (u, v)) for u, v in ((2, 2), (4.1, 14), (40, 18)))
+    out.append(('Ell T/T^-1 round trip', e < 1e-4, f'{e:.2e} m'))
+    # 3. Ell's south face = Curry v 105.45 (Blackman/Ell seam, LA): Ell v of Curry (u 2.7..6.0, 105.45) ~ 20.9
+    vs = [ell_from_curry(u, C_ELL_SOUTH_V)[1] for u in (2.7, 4.35, 6.0)]
+    out.append(('Curry v 105.45 lies on Ell south face (v ~ 20.9)', all(abs(v - D) < 0.1 for v in vs), ', '.join(f'{v:.3f}' for v in vs)))
+    # 4. OSM tunnel junction (77.2, 12.9) -> Ell (4.12, 13.97), Curry (3.28, 112.38) (tunnel-research.md section 2)
+    eu, ev = T_inv(77.2, 12.9); cu, cv = C_inv(77.2, 12.9)
+    ok = abs(eu - 4.12) < 0.05 and abs(ev - 13.97) < 0.05 and abs(cu - 3.28) < 0.05 and abs(cv - 112.38) < 0.05
+    out.append(('OSM junction in both frames', ok, f'Ell ({eu:.2f}, {ev:.2f}) Curry ({cu:.2f}, {cv:.2f})'))
+    # 5. inward door yaw along Curry +v points NNW (yaw between 0 and 90 deg, i.e. north-west quadrant)
+    y = math.degrees(door_pose_c(4.35, 60, 0.15, '+v')['yaw'])
+    out.append(('Curry +v door yaw is NNW', 0 < y < 90, f'{y:.1f} deg'))
+    return out
+
 if __name__ == '__main__':
     print('bilinear T residuals m:', ', '.join(f'{e:.3f}' for e in residuals(T)))
     r = residuals()

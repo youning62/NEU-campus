@@ -310,3 +310,30 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
     #36 addendum (r2): shell-r2 measured the clerestory skylight band beside the vault as 4.3 ± 1 m wide (Commons "Ruggles Station
     seen from International Village", CC BY-SA 4.0). Please cut that strip out of the main roof slab (7.8..9.0) along both vault
     sides, V 13..89.8, so the sloped skylights can be built (the same roof also appears in #33).
+
+37. (ell-hall r3 + curry-student-center, lane A `src/world/b/core/curry-student-center.js`, **high priority once the user confirms
+    Q2**) **Open Curry's north party wall at the NU tunnel portal.** The tunnel to Ell Hall leaves Curry through the red CSC portal
+    straight north of the red-canopy entrance (user photos 27/33, research/interiors/curry-student-center/bookstore-research.md
+    §4.2). The portal straddles E1's north edge (u 2.3-4.8, y 0-10) and MAIN's north edge (u 4.8-..., y 0-17.3), both drawn as
+    brick and both carrying edge colliders. Request: on both edges, cut the collider and hide the render for **Curry u 2.6-6.1,
+    y 0-3.0** (world W(2.6, vN) = (102.57, 61.68) -> W(6.1, vN) = (105.63, 59.98)); keep everything above 3.0. Exact jambs follow
+    the user's answer (r3-brief Q2); lane B will update this entry if they move. The interior brings the portal frame (Curry) and
+    the tunnel walls (Ell). Ell lead, r3, 2026-12-22 (research/interiors/ell-hall/r3-brief.md §6 A1).
+38. (ell-hall r3, lane A `src/world/b/core/blackman-auditorium.js`) **NU tunnel along Blackman's west face.** The public tunnel Curry ->
+    Ell runs inside Blackman's ground floor along its west face (Curry u 2.7-6.0 = Blackman u 0.4-3.7, the whole length v 0-48,
+    floor 0.15, ceiling 2.7), with the bookstore east of it (OSM footway tunnel=yes layer -1; user photos 22-27). (a) The base
+    mass `K.collide()` polygon fills the footprint y 0-7.8: please exclude **Blackman u 0-3.8, v 0-48, y 0-3.0** from the
+    collider (keep the west-face edge collider as a polyline, with gaps only where lane B registers doors). (b) Later, after the
+    user's pace counts (r3-brief Q2): ground-level openings in the west facade (windows with radiators, the EXIT glazed double door
+    to a sunken stairwell, the "Ell Hall" glazed double door with transom lettering; Street View puts the latter at about Curry
+    v 95-99 = Blackman v 6.5-10.5, ±5 m); lane B will send exact s-positions. (c) FYI: lane A's glazed west vestibule (BPDA box
+    Blackman v 25.6-30.1, 2.3 m deep) has no counterpart in the user photos yet (EXIT stairwell? steel-stair door?); please keep
+    it until (b) and then reconcile. Ell lead, r3, 2026-12-22.
+39. (ell-hall r3, lane A `src/world/b/core/ell-hall.js` `vestibule()` ring collider) **Tunnel gap in Ell's south face.** The tunnel
+    enters Ell's ground floor through the south face at Ell plan u 3.4-7.2 (world (79.62, 19.47) -> (82.99, 17.64)). The ring
+    polyline collider (y 0-TOP) closes it. Request: a gap there for **y 0-3.0** (the same mechanism as the 3 front-door gaps).
+    Ell lead, r3, 2026-12-22.
+40. (ell-hall, lane A `src/world/b/core/husky-statue.js` + `assets/glb/core/husky-statue.glb`) **Re-ping of #11: duplicate King
+    Husky** is still in the game (2026-12-22 build, `research/raw/interiors/ell-tunnel/game/ell_lobby_e.png` shows two statues).
+    The lobby is being reworked from new user photos in r3; please retire the exterior statue's geometry (keep the label/teleport
+    if wanted) before that review. Ell lead, r3, 2026-12-22.

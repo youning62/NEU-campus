@@ -17,7 +17,15 @@
   "corridor_ceiling": 5.4,
   "corridor_ceiling_src": "inferred: ~2.85 m above the foyer level",
   "foyer_ceiling": 5.4,
-  "foyer_ceiling_src": "inferred"
+  "foyer_ceiling_src": "inferred",
+  "ground": 0.15,
+  "ground_src": "r3 option A (PENDING USER, r3-brief.md section 4): Ell Ground Floor ('B') flush with Curry L1 0.15 and the tunnel; real = one storey (~4.1 m) under the lobby; game-compressed like Curry's link_drop",
+  "tunnel": 0.15,
+  "tunnel_src": "r3: = Curry L1 (r5-l1-notes level table); U22/U27/U33 show no step or ramp from Curry to Ell",
+  "tunnel_ceiling": 2.7,
+  "tunnel_ceiling_src": "r3 estimate from U22-U26 (2x4 ft tile ceiling, door heads ~2.1 m read against the ceiling); soffit steps with red beams drop below it",
+  "ground_ceiling_max": 2.45,
+  "ground_ceiling_max_src": "r3 game constraint: under the foyer / r2 corridor floors at 2.575 (slab 0.125); everything at Ground level inside Ell stays below it"
  },
  "walls": {
   "exterior_inner_offset": 0.4,
