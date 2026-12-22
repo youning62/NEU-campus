@@ -12,9 +12,9 @@ Owner: stairs specialist. Reviewer: Ell Hall lead. Read first:
 - scratch `.agent/ell-hall-stairs/`.
 
 ## What
-The two stairs between the lobby level (L2 1.75) and the Ground corridor (0.15), both game-compressed (option A, PENDING
-Q1):
-- **East = Stair 1.**
+The two stairs between the lobby level (L2 1.75) and the Ground corridor (0.15), both game-compressed to 9 risers
+(final, r3-brief §4: Ground = Curry per the user; the lobby stays 1.75):
+- **East = Stair 1** (user: facing the Blackman steps, the elevator and Stair 1 are on the left = east).
   - Layout: U-turn, 5 + 4 risers × 0.178 around a half landing at ≈ 1.04, treads 0.28.
   - Ground end ("B"): beside the elevator. The elevator is to the right when facing up the flight (U31). The silver
     "STAIR 1 · B" sign is there.
@@ -22,7 +22,7 @@ Q1):
     up to floor 2 also shows; build it as 2–3 risers to a closed door.
   - Finishes: dark carpet treads, turquoise X-lattice balustrade, oak handrail, red walls with the big "TU Northeastern
     Tunnels" / "EL" stair graphics and EXIT (U8, U31, U32).
-- **West stair.**
+- **West stair** (user: the print-gallery stair is the one on the Richards side = west).
   - Layout: one straight flight of 9 × 0.178.
   - Ground end: black "B" sign at the tunnel junction (U20).
   - Lobby end: the **print gallery** (framed natural-history prints, track lights, black double doors held open, U18) opens
@@ -31,12 +31,16 @@ Q1):
 
 ## Geometry
 - **Frame:** Ell plan; `G.pstair(name, u0, u1, v0, v1, y0, y1, up)` for each flight; `G.pwalk` for landings.
-- **Positions: PENDING-USER** Q3 (west) and Q4 (east).
-  - Until then, build both stairs as parametric functions `stair_east(u0, v0, orient)` and `stair_west(u0, v0, orient)` and
-    test them in scratch at the r2 core sites (u 0.4–4.2 / 42.24–46.04 × v 10–18.5). Those sites are a test stand-in, not a
-    position.
+- **Positions (no plan exists; the user will not be asked):** build `stair_east(u0, v0, orient)` and
+  `stair_west(u0, v0, orient)` and place them inside these envelopes by camera solves (note the method, tag M/L):
+  - west: between Ell's west face (u 0.4) and the tunnel (u ≈ 3.8), v ≈ 11–20.5, foot "B" opening onto the junction square
+    (OSM (4.12, 13.97)); the basement window in the sunken areaway on Ell's west face at Ell v ≈ 15.0–16.3 (Street View
+    sKdpKY, `plan.json tunnel_r3.ell_west_areaway_window`) is the candidate for the window in U20: if the U20 solve agrees,
+    it fixes the flight. U19/U20 give the flight direction;
+  - east: Ell u ≈ 38–46, v ≈ 10–20.5, the elevator on the Ground corridor's south side with Stair 1 beside it (U30/U31) and
+    the elevator lobby at the east end of the lobby passage (U9/U10).
 - **Ends:**
-  - Each stair's Ground end must meet the ground zone corridor (v ≈ 12.5–16, PENDING width).
+  - Each stair's Ground end must meet the ground zone corridor (v ≈ 12.5–16, width from the ground specialist).
   - Its lobby end must meet the lobby zone's E–W passage at 1.75.
   - Write the exact handover lines (u, v, y) at the top of `stairs-notes.md` for the lobby and ground specialists.
 - **Clearance:** headroom ≥ 2.1 m over every tread, considering the lobby slab (1.75, slab ~0.3) and the foyer (2.575).

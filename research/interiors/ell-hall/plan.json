@@ -19,7 +19,7 @@
   "foyer_ceiling": 5.4,
   "foyer_ceiling_src": "inferred",
   "ground": 0.15,
-  "ground_src": "r3 option A (PENDING USER, r3-brief.md section 4): Ell Ground Floor ('B') flush with Curry L1 0.15 and the tunnel; real = one storey (~4.1 m) under the lobby; game-compressed like Curry's link_drop",
+  "ground_src": "r3 FINAL (user 2026-12-22: 'ELL 地下层和 Curry 是一样高的'): Ell Ground Floor ('B') = Curry L1 0.15 = tunnel. The lobby stays at L2 1.75 (lane A terrace, 10 front risers); real lobby is ~4.1 m above Ground because the quad is ~2.5 m above the Blackman-side walk, which the flat game ground cannot show -> the two Ell stairs are game-compressed to 9 risers (r3-brief section 4)",
   "tunnel": 0.15,
   "tunnel_src": "r3: = Curry L1 (r5-l1-notes level table); U22/U27/U33 show no step or ramp from Curry to Ell",
   "tunnel_ceiling": 2.7,
@@ -352,5 +352,91 @@
   ],
   "entrance_doors": "N1/N2/N3 at u 19.37/23.22/27.07, v 0.3 == exterior FN.P(s, d=-0.3) (georef prints both)",
   "axis_check": "Blackman auditorium axis (BPDA) u 23.12 vs lobby axis 23.22 (photo003: statue centred on the middle Blackman doors)"
+ },
+ "tunnel_r3": {
+  "_doc": "r3 lead, 2026-12-22. CURRY plan frame (u ENE, v NNW; georef.CW). West-facade openings of the NU tunnel measured from Google Street View trekker panoramas 2024-09 (metadata + 640px fov90 views at headings 25/62/100, research/raw/interiors/ell-hall/sv-r3/, reference only) by intersecting feature bearings with Blackman's west face u 2.30->2.05. Calibration: Ell's SW corner (OSM 105.44) measured 105.80 (+0.36). conf: S = 2+ panos agree within 0.5 m; M = one pano / partly hidden; L = inference.",
+  "west_face_u": [
+   2.3,
+   2.05
+  ],
+  "band_u": [
+   2.7,
+   6.0
+  ],
+  "band_src": "OSM tunnel centre u 3.28-3.46; width 3.3 +-0.5 from photo proportions (U22/U27)",
+  "canopy_entrance_door_v": [
+   57.9,
+   61.0
+  ],
+  "canopy_entrance_src": "SV AaDcbz h62 jambs (box face u ~1.0) + h100 agree; OSM entrance vertex of Blackman w88153153 at (2.3, 58.7) + OSM steps (-7.4,54.7)->(2.3,58.7). conf M. Lane A's door is at v 52 (request #41)",
+  "portal_v": 66.0,
+  "portal_v_range": [
+   64.0,
+   68.0
+  ],
+  "portal_src": "U33: from the portal the vestibule inner sliding doors are ~5-7 m south, with the outer door on the west side; inner doors ~ north side of the canopy box (v ~61) -> portal ~66 +-2. Cross-check: U26 (just north of the portal) sees the exterior steel stair, whose foot door is at v 72.3. conf L-M; the Curry lead confirms (r3-brief section 5)",
+  "openings": [
+   {
+    "id": "steel_stair_window",
+    "v": [
+     71.8,
+     72.9
+    ],
+    "src": "SV yLthAM h62: door at the foot of the exterior steel stair; from inside U26 shows a window with that stair outside -> tunnel window here",
+    "conf": "M"
+   },
+   {
+    "id": "exit_door",
+    "v": [
+     77.4,
+     78.9
+    ],
+    "src": "SV XWrDsU h62 + h100 (behind trees): glazed door in a sunken areaway, black rail to v 75.3; = U25 EXIT double door to an outside sunken stairwell; also = lane A's glazed west vestibule box at v 75.35-79.85",
+    "conf": "M"
+   },
+   {
+    "id": "window_a",
+    "v": [
+     88.4,
+     92.5
+    ],
+    "src": "SV NnL6ti h62: ground-level window (top near walk level); other ground windows hidden by planting",
+    "conf": "M"
+   },
+   {
+    "id": "ell_hall_door",
+    "v": [
+     94.0,
+     97.4
+    ],
+    "src": "SV NnL6ti h62, jqewVN h62 + h100 agree within 0.4 m: sunken glazed double door + sidelights, 'Ell Hall' on the transom, steps down with rails = U24",
+    "conf": "S"
+   },
+   {
+    "id": "ell_sw_corner",
+    "v": 105.44,
+    "src": "OSM w88150272; SV check 105.80",
+    "conf": "S"
+   }
+  ],
+  "upper_windows_v_FYI": [
+   83.3,
+   90.5,
+   95.8,
+   101.0
+  ],
+  "upper_windows_src": "SV NnL6ti/jqewVN h62 (Blackman upper storey, lane A has v 85/89/93/97: FYI only)",
+  "ell_west_areaway_window": {
+   "ell_uv": [
+    -0.18,
+    15.59
+   ],
+   "curry_v": [
+    110.1,
+    111.4
+   ],
+   "src": "SV sKdpKY h62: basement window in a sunken areaway on Ell's west face, next to the tunnel junction -> candidate for the west stair's window (U20)",
+   "conf": "M (position) / L (that it is the stair's)"
+  }
  }
 }

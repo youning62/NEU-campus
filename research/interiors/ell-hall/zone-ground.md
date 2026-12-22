@@ -29,14 +29,17 @@ Stair 1 itself belongs to the stairs zone. Ground leaves its opening.
 - **Axis:** OSM v 13.97 (u 4.1) → 14.63 (u 45.7), a straight line. Width ≈ 3.0 ± 0.5: count the 2×4 ft ceiling tiles across in
   U28 / U29 and write the result into your notes. The lead puts it into plan.json.
 - **Levels:**
-  - floor `LV['ground']` 0.15 (option A, PENDING Q1);
+  - floor `LV['ground']` 0.15 (user-confirmed: Ell Ground = Curry);
   - ceiling ≤ `LV['ground_ceiling_max']` 2.45 (the foyer and r2 corridors sit above at 2.575).
-- **Room order:** known (tunnel-research §3); metres are PENDING-USER Q4.
+- **Room order:** known (tunnel-research §3). Metres: no official plan exists (r3-brief §8) and the user will not be asked;
+  derive them by camera solves of U28–U31 (2×4 ft ceiling tiles, carpet planks, the 0.9 m door leaves as scale) between the
+  junction (Ell u ≈ 7.1, the tunnel's east edge) and the Stair 1 / elevator envelope (Ell u ≈ 38–46, south side; stairs zone).
+  Write each position with its method and tag (M/L) in `ground-notes.md`; the lead copies accepted values to plan.json.
   - Build the wall kit parametrically: door set, graphic panel, locker run, fire-door pair, elevator front.
-  - Place it in scratch only until Q4 is answered.
   - The north wall is a closed wall line. Every door is closed except the fire-door pair (held open).
 - **Junction with the tunnel zone:** at Ell u ≈ 3–7, v ≈ 12.5–16.
-  - The lead fixes the boundary after Q3 (where the west stair and the "BLACKMAN AUDITORIUM" end wall are).
+  - Boundary: the junction square Ell u 2.7–7.1 belongs to the tunnel zone (with the red end wall); the west branch fire doors
+    (toward Hayden/Richards, OSM line leaving the west face at Ell v 13.93) are ground's, west of it.
   - Leave a clean opening; the walkables overlap 5 cm.
 - **Clearance:** nothing above 2.45 inside Ell. The lobby (1.75) is above the north rooms, so north-side doors are fronts
   only, with no rooms behind them.

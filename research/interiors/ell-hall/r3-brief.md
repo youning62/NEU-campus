@@ -1,6 +1,7 @@
 # Ell Hall r3 brief: NU tunnel Curry → Ell, Ell Ground Floor, two stairs, lobby rework
 
-Lead: Ell Hall lead (lane B), 2026-12-22. Status: **brief + skeleton only. No geometry has been built.**
+Lead: Ell Hall lead (lane B), 2026-12-22. Status: **r3.1: the user's answers are in (§8). Brief + skeleton; no geometry has
+been built yet. Every zone can start (§9).**
 Research inputs:
 - `tunnel-research.md` (this folder): sources TMAP, NGN16b/21/26, U8–U33, G-ELL.
 - `../curry-student-center/bookstore-research.md`: sources V2–V5, GM-*, SV, OSM, LA, r5.
@@ -10,12 +11,12 @@ The user's request (verbatim): "这里是从 Student Center 入口走 Tunnel 走
 Tunnel……先去把这部分的 Tunnel 给做好，包括 ELL 号的大厅。"
 
 Rules carried over from the research:
-- **No guessed positions.** Every position below has a source, or it is marked **PENDING-USER** (question Q-x in §8), or
-  **NOT FOUND** (no source and nothing blocks on it).
+- **No guessed positions.** Every position below has a source and a confidence tag (S / M / L), or it is marked
+  **NOT FOUND**. The user will not be asked again (§8).
 - The user photos (U*), the store videos and every Google / Street View / NGN image are **reference only**. They stay under
   `research/raw/**`, are never committed and never embedded in the game. Specialists do **not** call any Google API. If a
   script ever needs the key, it is referenced only as `$GOOGLE_MAPS_API_KEY` and never printed or written to a file.
-  r3 needs no new Google calls.
+  r3.1 used Street View once, with the coordinator's approval (§11.4); specialists make no Google calls.
 
 ## 1. Scope
 
@@ -47,7 +48,8 @@ Rules carried over from the research:
 Confidence:
 - **S** = sourced, metric.
 - **R** = relative order only (no metres).
-- **P** = PENDING-USER (§8).
+- **L** = low: an envelope or a single indirect source; the specialist refines it by a camera solve and notes the method.
+- **M** = medium: one direct measurement (Street View bearing, photo proportion).
 - **NF** = NOT FOUND; a stand-in is allowed and is marked in the zone file.
 
 ### 3.1 Tunnel (Curry frame unless noted)
@@ -55,15 +57,16 @@ Confidence:
 | item | value | source | conf. |
 |---|---|---|---|
 | Floor | y 0.15, flat from Curry to the Ell Ground | U22, U27, U33 (no step or ramp); r5 level table | S |
-| South end / seam | v 57.4 (Curry north party wall, lane A `vN(2.3)`) | lane A curry-student-center.js; r5 | S |
+| Red-canopy entrance doors (Curry's, for reference) | west face, v 57.9–61.0 | SV AaDcbz (2 headings) + OSM entrance vertex (2.3, 58.7) and OSM steps; lane A has v 52 (request #42) | M |
+| South end / seam = CSC portal | **v ≈ 66 ± 2** (`plan.json tunnel_r3.portal_v`), u ≈ 2.7–6.0 | U33 (portal 5–7 m north of the vestibule's inner doors) + the entrance above; cross-check U26 ↔ steel-stair window v 72.3 | L–M (the Curry lead confirms, §5) |
 | Corridor band | west inner face u 2.7, east = store glass u ≈ 6.0 (width 3.3 ± 0.5) | OSM centre line u 3.28–3.46; Blackman west face u 2.30 → 2.05 (LA); width from photo proportions (U22, U27) | position S, width **R/±0.5** |
-| CSC portal (opening in Curry's wall) | u ≈ 2.7–6.0, i.e. straight on to the corridor. r5.1 has it at u 6.6–10.0 | U27 (the portal frames the corridor straight on), U33 (looking back: vestibule straight ahead), OSM | **P (Q2)** |
+| CSC portal across | u ≈ 2.7–6.0, i.e. straight on to the corridor. r5.1 has it at u 6.6–10.0 on v 57.4 | U27, U33, OSM | M |
 | Held-open grey double doors in the portal | just north of the frame | U27 | R |
-| Red "EL → Ell Hall" panel + recycling bin (west wall); store glass door (east, opposite) | a few metres north of the portal | U26, GM-H, V2-05..07 | **P (Q2)** |
-| West wall from south to north: radiators + windows; EXIT glazed double door to a sunken stairwell (U25); window with the exterior steel stair outside (U26; SV yLth ≈ v 69); "Ell Hall" glazed exterior double door, transom letters, grate mat (U24; SV ≈ v 95–99 ± 5); white CMU, keypad door, stanchion, "← CSC" panel (U22, U23) | order **R**; SV metres ±5 | U22–U26, SV (trekker GPS) | **P (Q2)** |
-| Store glass face | u ≈ 6.0, from the portal to the store's north end ≈ v 100–105 | U22–U26, U23 (glass ends near the end wall) | position R; north end **P (Q2)** |
+| Red "EL → Ell Hall" panel + recycling bin (west wall); store glass door (east, opposite) | just north of the steel-stair window (v ≈ 73–76) | U26 (window, then EL panel), GM-H, V2-05..07 | L–M |
+| West wall openings (`plan.json tunnel_r3.openings`, from the outside walk, as the user asked) | window at the steel-stair foot v 71.8–72.9; **EXIT** glazed double door v 77.4–78.9 (U25); window v 88.4–92.5 (more windows + radiators in between, hidden by planting outside: space them on the U24–U26 rhythm); **"Ell Hall"** glazed double door + sidelights v 94.0–97.4 (U24, transom letters, grate mat); then white CMU, keypad door, stanchion, "← CSC" panel (U22, U23) | SV trekker 2024-09 bearings on 6 panos, calibrated on Ell's SW corner (+0.36 m); the Ell Hall door agrees across 3 views within 0.4 m | S (Ell Hall door), M (others) |
+| Store glass face | u ≈ 6.0, from the portal to the store's north end; the end: build to Ell's south face v 105.45 (the store is in Blackman's footprint; U23 shows the glass running almost to the end wall) | U22–U26, U23, OSM | M |
 | Shallow display behind the glass | ≤ 1.5 m deep: Windsor chairs, jersey wood-slat wall, mannequins, Snoopy, folded-sweatshirt tables (simple blocks) | U22–U26, V2–V4 | R (visual) |
-| Junction / end | the tunnel meets the Ground corridor at Ell (4.12, 13.97) (OSM). The end wall is red "BLACKMAN AUDITORIUM ← →" with a campus map, an oak door on its right, and carpet stripes turning | OSM, U23, TMAP | position S (OSM ± corridor width); wall face **P (Q3)** |
+| Junction / end | the tunnel meets the Ground corridor at Ell (4.12, 13.97) (OSM). The end wall is red "BLACKMAN AUDITORIUM ← →" with a campus map, an oak door on its right, and carpet stripes turning: it is the Ground corridor's north wall facing the tunnel (west = Richards side, east = Ell Ground / Stair 1) | OSM, U23, TMAP, user (west stair on the Richards side) | M |
 | Ceiling | 2.7, 2×4 tile + linear LEDs; soffit steps, each with a red beam | U22–U26 | count/positions **R** |
 | Carpet | dark-grey linear plank; red + light-grey plank inserts; red strips along the centre | U22–U30 | S (visual) |
 
@@ -73,9 +76,9 @@ Confidence:
 |---|---|---|---|
 | Axis | OSM v 13.97 (u 4.1) → 14.63 (u 45.7) | OSM footway layer −1 | S |
 | Width | ≈ 3.0 ± 0.5 (check by counting the 2×4 ft tiles in U28/U29) | photos | R |
-| Floor / ceiling | 0.15 / ≤ 2.45 (below the foyer slab 2.575, plan.json `ground_ceiling_max`) | option A, §4 | P (Q1) |
-| Room order west → east | **north side:** restrooms (blue Women / All-gender, red accessible Men "←"); grey smart-locker wall ≈ 8–10 m; FedEx box + wood door. **south side:** "← NU REPROGRAPHICS COPY CENTER" red panel + black glazed door + service window; Enabling Engineering 002 (wood door, vision panel, card reader); elevator "EL" (teal); Stair 1; service room (blue bins) | tunnel-research §3 (U28–U31, U9, TMAP) | order **R**; metres **P (Q4)** |
-| Grey fire-door pair (held open, wired glass) | ≈ 5–8 m west of the elevator (± 3) | U30 | P (Q4) |
+| Floor / ceiling | 0.15 / ≤ 2.45 (below the foyer slab 2.575, plan.json `ground_ceiling_max`) | user (Ground = Curry), §4 | S |
+| Room order west → east | **north side:** restrooms (blue Women / All-gender, red accessible Men "←"); grey smart-locker wall ≈ 8–10 m; FedEx box + wood door. **south side:** "← NU REPROGRAPHICS COPY CENTER" red panel + black glazed door + service window; Enabling Engineering 002 (wood door, vision panel, card reader); elevator "EL" (teal); Stair 1; service room (blue bins) | tunnel-research §3 (U28–U31, U9, TMAP) | order **R**; metres: the specialist derives them by camera solves of U28–U31 (2×4 ft tile and carpet-plank counts) between the junction (u 4.1) and the Stair 1 envelope (§3.3); tag each M/L |
+| Grey fire-door pair (held open, wired glass) | ≈ 5–8 m west of the elevator (± 3); refine by the U30 camera solve | U30 | L |
 | West branch fire doors (closed) toward Hayden / Richards | the branch leaves Ell's west face at Ell (−0.19, 13.93) (OSM) | OSM, U21 | S (line); door position NF |
 | East end | the corridor leaves Ell at u ≈ 45.7 toward Dodge / Mugar → closed doors | OSM, TMAP | S (line) |
 
@@ -83,8 +86,8 @@ Confidence:
 
 | item | value | source | conf. |
 |---|---|---|---|
-| East = Stair 1 | U-turn, 2 flights + half landing; at "B" beside the elevator (elevator to its right when facing the flight, U31); at the lobby, off the elevator lobby at the east end of the E–W passage (U8–U10) | U8–U10, U31, U32, TMAP | form S, position **P (Q4)** |
-| West stair | straight flight; "B" at the tunnel junction; the print gallery (framed natural-history prints, track lights, black double doors held open) at the top, leading into the west passage (poppy painting) | U17–U20, TMAP (stair icon at Ell NW) | form R, position **P (Q3)** |
+| East = Stair 1 | **east side confirmed by the user** (facing the Blackman steps, elevator + Stair 1 are on the left = east). U-turn, 2 flights + half landing; at "B" beside the elevator (elevator to its right when facing the flight, U31), elevator on the corridor's south side (U30, TMAP); at the lobby, off the elevator lobby at the east end of the E–W passage (U8–U10). Envelope: Ell u ≈ 38–46, v ≈ 10–20.5 (east end of the Ground corridor south side; = the r2 core E site); exact place by camera solves of U9/U10/U30/U31 | user, U8–U10, U31, U32, TMAP | side S, position L–M |
+| West stair | **Richards side confirmed by the user** (the print-gallery stair). Straight flight; "B" at the tunnel junction; the print gallery at the top, leading into the west passage (poppy painting). Envelope: between Ell's west face (u 0.4) and the tunnel (u ≈ 3.8), v ≈ 11–20.5, beside the junction (TMAP stair icon at Ell NW; OSM junction (4.12, 13.97)); the sunken-areaway basement window on Ell's west face at Ell v ≈ 15.0–16.3 (SV sKdpKY) is the candidate for its window in U20 | user, U17–U20, TMAP, SV | side S, position M |
 | r2 stair cores W/E (`zone_corridors.py`, u 0.4–4.2 / 42.24–46.04 × v 10–18.5, closed doors) | inferred in r2; roughly at the real stair ends but NOT confirmed | brief.md §3 | retire when the stairs zone lands |
 | Finishes | dark carpet treads; turquoise steel X-lattice balustrade with an oak rail; red walls with the big "TU" / "EL" stair graphics; silver "STAIR 1 · B" sign; black "B" sign on the west stair | U8, U19, U20, U31, U32 | S (visual) |
 
@@ -98,50 +101,60 @@ Confidence:
 | "BLACKMAN AUDITORIUM" letters | on the soffit over the steps | U15 | R |
 | Side walls | angled-in-plan horizontal cherry slats (fire-alarm / FDC / lattice-grille inserts) both sides, beside the entrance | U10, U15, U16 | form S; angle and extent **R** |
 | Glass office with red chairs | north-east of the lobby, east side | U15, U16 | R |
-| E–W passage in front of the Blackman steps | at L2 1.75, through openings in both side walls; east to the elevator lobby + Stair 1 hall (directory panel, patterned elevator, "Men's Restroom Lower Level ↘"); west to the poppy passage + print gallery | U9, U10, U17–U19 | topology S; widths and openings **P (Q4/Q3)** |
+| E–W passage in front of the Blackman steps | at L2 1.75, through openings in both side walls; east (left when facing the steps, user) to the elevator lobby + Stair 1 hall (directory panel, patterned elevator, "Men's Restroom Lower Level ↘"); west to the poppy passage + print gallery | user, U9, U10, U17–U19 | topology S; opening widths from U10/U15/U16/U17 camera solves, M |
 | Husky colour | warm golden bronze, polished nose (r2 is too dark) | U11–U14 | S (visual) |
 | Piers | lit digital screens on the piers | U10, U15 | R |
 
-## 4. Levels: option A (recommended by the researcher; **PENDING-USER, Q1**)
+## 4. Levels: FINAL (user 2026-12-22)
+
+User: "ELL 地下层和 Curry 是一样高的。所以 ELL 的1楼其实是相当于有2楼这么高，因为它正门那边有台阶。"
 
 | level | y | note |
 |---|---|---|
-| Tunnel, Ell Ground ("B"), bookstore floor | **0.15** | flush with Curry L1 (r5). Real: flat Curry → Ell (U22, U27, U33) |
-| Ell lobby (directory "First Floor"; r2 called it "level 2") | 1.75 | unchanged (lane A terrace) |
-| Foyer / r2 corridors W/E | 2.575 | unchanged; the Ground corridor runs underneath → Ground ceiling ≤ 2.45 |
+| Tunnel, Ell Ground ("B"), bookstore floor | **0.15** | = Curry L1 (user, U22/U27/U33) |
+| Ell lobby (directory "First Floor"; r2 called it "level 2") | **1.75, unchanged** | lane A terrace TER = G + 1.6 with 10 front risers (lane A spec.md; Commons/Mapillary photos) |
+| Foyer / r2 corridors W/E | 2.575 | unchanged; Ground ceiling ≤ 2.45 under them |
 
-- Both Ell stairs rise 1.6 m: **9 risers × 0.178 m, going 0.28 m**.
-  - East: a U-turn, 5 + 4 risers around a half landing at ≈ 1.04.
-  - West: one straight flight of 9.
-- Real: 2 × ≈ 12 risers ≈ 4.1 m. This is a documented game compromise (like Curry's `link_drop`).
-- Option B (Ground at −2.35 under `belowGrade()`, with a ramp somewhere in the tunnel) is rejected: no source shows a ramp, and
-  it needs a 55 m ground clip.
-- If the user rejects A, only the stairs zone and the floor `y` values change. The plan layout is unaffected.
+**Why the lobby is not raised to the real ≈ 4.25 (checked against lane A, read only):**
+- Real: lobby ≈ Ground + 4.1 m (2 × ≈ 12 risers, U31). Of this, ≈ 1.6 m is the front steps above Krentzman Quad (lane A, photos)
+  and ≈ 2.5 m is the quad standing above the tunnel level. Evidence of the latter: Ell's front has basement windows at grade
+  (lane A spec.md); on the Blackman side every ground-level opening is **sunken below the walk** (SV: the canopy forecourt steps
+  down, the EXIT areaway, the "Ell Hall" door with steps down, the areaway on Ell's west face).
+- The game ground is one flat plane (y 0/0.15; walkables below 0 are ignored, request #14). The 2.5 m grade difference cannot
+  exist, so the full storey can only come from raising Ell's terrace to ≈ 4.25: ≈ 26 front risers and a ≈ 9 m deep stair onto
+  the quad, which every exterior photo contradicts, and the lobby, foyer, Blackman doors and lane A's facade strip rows
+  (2.5–4.3 / 4.5–8.2) would all have to move. **Not recommended. No lane A request.**
+- So: lobby 1.75 (the lobby specialist's 1.75 work stands), Ground 0.15, and both Ell stairs rise 1.6 m: **9 risers × 0.178 m,
+  going 0.28 m.** East Stair 1: U-turn, 5 + 4 risers around a half landing at ≈ 1.04 (keeps the real two-flight look, U31/U32).
+  West stair: one straight flight of 9. This is the documented game compromise (like Curry's `link_drop`); the exterior
+  "sunken" doors on the Blackman side are at grade in the game.
 
 ## 5. Seam with Curry (interface for the Curry lead)
 
-**Ownership (proposal).** The seam plane is **Curry v 57.40** (the party wall / lane A collider line):
+**Ownership (proposal, r3.1).** The seam plane is **the north face of the CSC portal frame, v_P** (`plan.json tunnel_r3.portal_v`, working value **66 ± 2**, see §3.1; r3.0 assumed the party wall v 57.40):
 
 | piece | owner |
 |---|---|
-| CSC portal **frame**: red jambs + header with the red LED strip, in Curry's corridor north wall, v ≤ 57.40 | **Curry** |
+| CSC portal **frame**: red jambs + header with the red LED strip, v ≤ v_P | **Curry** |
 | The entry lobby (门斗小厅) between the red-canopy vestibule's inner sliding doors and the portal: CSC wall + "TU Tunnels Key" (U33), the large painting, carpet | **Curry** |
 | The BOOKSTORE Curry-side door + sign in the same north wall, east of the portal | **Curry** |
-| Everything at v > 57.40 west of the store's east glass line: the held-open grey door leaves, the corridor, the store glass face + shallow display, the Ell Ground/stairs/lobby | **ell-hall** |
+| Everything at v > v_P west of the store's east glass line: the held-open grey door leaves, the corridor, the store glass face + shallow display, the Ell Ground/stairs/lobby | **ell-hall** |
 | Bookstore interior (behind the shallow display), later | **Curry** (Ell's display gets a backdrop at u ≈ 7.5 that Curry's store later replaces; it can be removed then) |
 
-**Asks to the Curry lead (Curry r5.4; no ell-hall file depends on them before the user answers Q2):**
-1. **Move the tunnel portal** from u 6.6–10.0 to **u ≈ 2.7–6.0**, straight on to the corridor (U27, U33).
-   - Exact jambs: Q2.
+**Asks to the Curry lead (Curry r5.4). The tunnel zone keeps its south end parametric (`V_PORTAL` constant) until the Curry lead confirms v_P:**
+0. **New evidence (request #42):** the red-canopy entrance doors are at v 57.9–61.0 on the west face (Street View + OSM), not at
+   r5's diamond (v ≈ 49–57, PCA plan) or lane A's v 52. With photo 33 (portal 5–7 m north of the inner sliding doors; the corridor
+   to the east leaves between them, photo 33 left), the entry lobby is ≈ v 61–66, i.e. north of the party wall, inside Blackman's
+   footprint. Please re-check the PCA plan's north band against this and confirm v_P (or give a better value).
+1. **Move the tunnel portal** from u 6.6–10.0 to **u ≈ 2.7–6.0**, straight on to the corridor (U27, U33), at v_P.
    - Make it an **open walk-through**: no closed leaves, no `COL_` across it. The r5.1 walk-test guard "tunnel door blocks" becomes
      "portal passes".
-   - Curry's walkable must reach v 57.40. The Ell `WALK_TUN_` starts at v 57.35 (5 cm overlap).
+   - Curry's walkable must reach v_P. The Ell `WALK_TUN_` starts at v_P − 0.05 (5 cm overlap).
 2. **Move the BOOKSTORE Curry-side front** to start just east of the portal (photo 27: the BOOKSTORE door is directly right of
-   the portal; about u 6.3–9, NOT measured → Q2).
+   the portal; about u 6.3–9, not measured; the store's interior is Curry's).
    - The current front at u 11.0–16.2 is then free for the r5.2 info area or a plain wall.
    - Keep the store door closed until Curry builds the store interior.
-3. Keep the corridor north wall's **interior face at v 57.255** everywhere else. Ell's tunnel walls start at v 57.40, so
-   nothing is coplanar.
+3. Ell's tunnel walls start at v_P, so nothing is coplanar with the portal frame.
 4. Lighting / culling: both interiors use `cullRadius` 110.
    - Ell centre (92.5, 0.6) → portal (104.5, 60.9): 61 m.
    - Curry centre (128, 82) → Ell lobby: 94 m; → Ell Ground east end: 90 m.
@@ -153,8 +166,8 @@ Lane A (all read-only for lane B; new requests #37–#40 in `../requests.md`):
 
 | # | what blocks | where | request |
 |---|---|---|---|
-| A1 | Curry north party wall: **collider** (outer-edge polylines, y 0–17.3 on MAIN, y 0–10 on E1) and **rendered brick** across the portal. The portal (u 2.7–6.0) straddles E1's north edge (u 2.3–4.8) and MAIN's (u 4.8–…) | world (102.66, 61.63) → (105.57, 60.08) | **#37**: cut the collider and hide the render for u 2.6–6.1, y 0–3.0 (exact jambs after Q2) |
-| A2 | Blackman **base mass polygon collider** (K.collide → addPolygon over the whole footprint, y 0–7.8) fills the tunnel and store volume. The west facade is blank brick at ground level, so the tunnel's windows, EXIT door and "Ell Hall" door look out onto brick. Lane A's glazed west vestibule (Blackman v 25.6–30.1 = Curry v 75.35–79.85, 2.3 m deep, BPDA 3 m box) is not reconciled with the photos (EXIT stairwell? steel stair door?) | Blackman u 0–~3.8 (Curry u 2.3–6.1), v 0–48, y 0–3 | **#38**: open the collider for the tunnel strip; later, ground-level openings on the west facade at the positions lane B sends after Q2; reconcile the vestibule |
+| A1 | Curry north party wall: **collider** (outer-edge polylines, y 0–17.3 on MAIN, y 0–10 on E1) and **rendered brick** where Curry's entry lobby (r3.1: v ≈ 57.4–66) crosses it, E1's north edge (u 2.3–4.8) and MAIN's (u 4.8–…) | world (102.66, 61.63) → (105.57, 60.08) | **#37**, revised by **#42(b)**: open it where Curry's entry lobby crosses v 57.4 (u 2.3–≈9.5, y 0–3.0) |
+| A2 | Blackman **base mass polygon collider** (K.collide → addPolygon over the whole footprint, y 0–7.8) fills the tunnel and store volume. The west facade is blank brick at ground level, so the tunnel's windows, EXIT door and "Ell Hall" door look out onto brick. Lane A's glazed west vestibule (Blackman v 25.6–30.1 = Curry v 75.35–79.85, 2.3 m deep, BPDA 3 m box) is not reconciled with the photos (EXIT stairwell? steel stair door?) | Blackman u 0–~3.8 (Curry u 2.3–6.1), v 0–48, y 0–3 | **#38** + **#42(c, d)**: open the collider for the tunnel strip and the entry lobby; ground-level openings at the measured v ranges; lane A's vestibule = the sunken EXIT (v 75.35–79.85 vs measured 75.3–78.9) |
 | A3 | Ell exterior **ring collider** on the south face (y 0–17) closes the tunnel where it enters Ell | Ell south face, Ell u 3.4–7.2 (world (79.62, 19.47) → (82.99, 17.64)) | **#39**: collider gap y 0–3.0 |
 | A4 | Lane A's duplicate King Husky (`husky-statue.js` + `assets/glb/core/husky-statue.glb`) is still in the game (G-ELL `ell_lobby_e.png`) | Ell lobby | **#40**: re-ping of #11 before the lobby rework is reviewed |
 
@@ -173,50 +186,37 @@ Only the first row is ready to register. The others wait for positions.
 
 | id | door | out | in | status |
 |---|---|---|---|---|
-| R3-D0 | Curry CSC portal | — | — | **no door: walk-through** (§5.4). Fallback, only if the runtime needs an explicit switch: out = `door_pose_c(4.35, 56.5, 0.15, '-v')` = (104.54, 0.15, 61.65, yaw 3.634); in = `door_pose_c(4.35, 58.2, 0.15, '+v')` = (103.74, 0.15, 60.15, yaw 0.492) |
-| R3-D1 | "Ell Hall" tunnel-level exterior door (U24) on Blackman's west face | path west of Blackman, Curry u ≈ 1.0, facing west | Curry u ≈ 3.6, facing ±v along the corridor (not at the store glass) | P (Q2) + lane A #38 opening |
-| R3-D2 | EXIT double door to the sunken stairwell (U25) | outside, Curry u ≈ 1.0 | inside the tunnel, facing along the corridor | P (Q2) + #38; optional (it is an exit) |
+| R3-D0 | Curry CSC portal | — | — | **no door: walk-through** (§5.4). Fallback, only if the runtime needs an explicit switch: `door_pose_c(4.35, v_P − 1.5, 0.15, '-v')` / `door_pose_c(4.35, v_P + 1.2, 0.15, '+v')` |
+| R3-D1 | "Ell Hall" tunnel-level exterior door (U24) on Blackman's west face, v 94.0–97.4 | `door_pose_c(0.8, 95.7, 0.15, '-u')` (on the walk, facing west) | `door_pose_c(4.35, 95.7, 0.15, '+v')` (in the tunnel, facing north along it) | ready; needs #38/#42 opening for the glass to read |
+| R3-D2 | EXIT double door to the sunken areaway (U25), v 77.4–78.9 | `door_pose_c(0.8, 78.15, 0.15, '-u')` | `door_pose_c(4.35, 78.15, 0.15, '+v')` | optional (an exit) |
 | R3-D3 | Ground corridor ends: west fire doors (Hayden / Richards) and east (Dodge / Mugar) | — | — | closed doors, no teleport (out of scope) |
 
 Existing doors: the 3 lobby entrances are unchanged.
 
-## 8. Blocking questions for the user (merged and deduplicated from tunnel-research T1–T5 and bookstore Q1–Q5)
+## 8. User answers (2026-12-22) and what replaced the open questions
 
-Only the questions that block modelling are kept. Dropped:
-- T4 (whose office): a naming question.
-- Q3 / Q4 (store width, zone order): Curry's later work.
-- Q5 (third store door): it only affects a door in the glass, which can be added later.
+User (verbatim): "ELL 地下层和 Curry 是一样高的。所以 ELL 的1楼其实是相当于有2楼这么高，因为它正门那边有台阶。第二个问题，你自己看，它边上外面不是有路吗？你跟
+边上那个路对应起来。反正只需要做到和最后 ELL 号的楼梯连接起来就可以了。顶上挂鱼类版画的就是在……那个楼梯是靠近 Richard 一侧的楼梯，然后大厅面对 Blackman 台阶时，对，电梯和1号
+楼梯都是在左边的。其他的你不要问我，你自己去找设计图，或者说俯瞰图。"
 
-- **Q1 (levels, = T5).** May the tunnel and Ell's Ground floor stay level with Curry's ground floor (0.15), with Ell's two
-  stairs shortened in the game to about 9 steps (option A, §4)?
-- **Q2 (tunnel west wall, = Q1 + the tunnel half of T3).** Walking north from the BOOKSTORE door: about how many paces to each
-  of these?
-  - the tunnel door frame (is the frame directly to the left of the BOOKSTORE door?);
-  - the "EL → Ell Hall" red panel / the store's glass door;
-  - the EXIT glass door (sunken stairwell);
-  - the "Ell Hall" glass exterior door;
-  - the end of the store glass;
-  - the red "BLACKMAN AUDITORIUM" end wall.
-- **Q3 (west stair, = T2 / Q2).** Is the stair with the fish prints at the top the one at the north end of the tunnel? When
-  you face the red "BLACKMAN AUDITORIUM" wall, is it on the left (west, toward Richards / Hayden), and is that the
-  "Richards stair"?
-- **Q4 (east stair and the Ground corridor, = T1 + T3).** In the lobby, facing the Blackman steps: is the elevator + Stair 1
-  on the left (east) and the print-gallery stair on the right (west)? About how many paces from the steps to each? Downstairs,
-  about how many paces is it from the "BLACKMAN AUDITORIUM" wall east to the elevator, and is the grey fire-door pair nearer
-  the elevator or the copy center?
+| was | answer / replacement |
+|---|---|
+| Q1 levels | Ground = Curry L1 0.15 (**S**). Lobby height: §4 (stays 1.75, no lane A request) |
+| Q2 tunnel west wall | **aligned to the outside walk** as asked: Street View trekker 2024-09 (6 panos, 3 headings, bearings onto Blackman's west face, calibrated on Ell's SW corner) + OSM (entrance vertex, steps). `plan.json tunnel_r3`. Scope: up to the Ell stairs |
+| Q3 west stair | the print-gallery stair is the **Richards-side (west)** stair (**S**); position envelope from TMAP + OSM + SV (§3.3) |
+| Q4 east stair / Ground metres | elevator + Stair 1 are on the **left = east** facing the Blackman steps (**S**). Metres: by camera solves of the user photos within the envelopes of §3.2/§3.3 (no official plan of Ell's Ground or First floor was found: brief.md §1 sources; the DRS item neu:169180 is HTTP 403; the campus-map host is blocked) |
+| store width / zones | not in Ell's scope (glass face + shallow display only); left to the Curry lead |
 
-What can start before the answers (the zone files say so): materials, the lobby floor / ceiling / letters / slat-wall
-look, the husky colour, the tunnel's section (carpet, soffits, glass face module), the corridor wall graphics, and the stair
-kit (balustrade, treads, graphics) as parametric pieces with placeholder positions **kept in scratch, not exported**.
+**No open user questions remain.** Remaining uncertainty is tagged in each table (S / M / L) and in plan.json `tunnel_r3`.
 
 ## 9. Zones
 
 | zone | brief | owned files | depends on |
 |---|---|---|---|
-| tunnel | `zone-tunnel.md` | `assets/blender/interiors/ell-hall/zone_tunnel.py`, `tunnel-notes.md`, `.agent/ell-hall-tunnel/` | Q1, Q2, Q3; Curry r5.4; #37–#39 |
-| ground | `zone-ground.md` | `zone_ground.py`, `ground-notes.md`, `.agent/ell-hall-ground/` | Q1, Q4 |
-| stairs | `zone-stairs.md` | `zone_stairs.py` (+ the core{W,E} block of `zone_corridors.py`), `stairs-notes.md`, `.agent/ell-hall-stairs/` | Q1, Q3, Q4 |
-| lobby | `zone-lobby.md` (r3 section at the top) | `zone_lobby.py`, `lobby-notes.md` (r3 section), `.agent/ell-hall-lobby/` | Q4 (passage openings only); #40 |
+| tunnel | `zone-tunnel.md` | `assets/blender/interiors/ell-hall/zone_tunnel.py`, `tunnel-notes.md`, `.agent/ell-hall-tunnel/` | **can start**; south end `V_PORTAL` parametric until the Curry lead confirms v_P; lane A #37–#39/#42 for integration only |
+| ground | `zone-ground.md` | `zone_ground.py`, `ground-notes.md`, `.agent/ell-hall-ground/` | **can start** (metres by camera solve) |
+| stairs | `zone-stairs.md` | `zone_stairs.py` (+ the core{W,E} block of `zone_corridors.py`), `stairs-notes.md`, `.agent/ell-hall-stairs/` | **can start** (sides confirmed; positions within envelopes) |
+| lobby | `zone-lobby.md` (r3 section at the top) | `zone_lobby.py`, `lobby-notes.md` (r3 section), `.agent/ell-hall-lobby/` | **continue at 1.75**; #40 |
 
 **Lead-owned (r3):**
 - `georef.py` (r3 Curry-frame helpers added);
@@ -274,7 +274,7 @@ kit (balustrade, treads, graphics) as parametric pieces with placeholder positio
   | lobby | `LOBBY_*` (unchanged) | |
 
 - Every dimension not in plan.json is a named constant at the top of the zone file with `# src:` (photo id, OSM,
-  or `PENDING-USER Qn` with the stand-in value). A PENDING constant must not ship in the shared export until the lead
+  or `ENVELOPE` with the stand-in value). An ENVELOPE constant must not ship in the shared export until the lead
   accepts it.
 - Photos are only in `research/raw/interiors/ell-tunnel/user-2026-12-22/` (U8–U33) and
   `research/raw/interiors/curry-student-center/bookstore-video-2026-12-22/` (store frames, reference only). Compares
@@ -283,13 +283,9 @@ kit (balustrade, treads, graphics) as parametric pieces with placeholder positio
 
 ## 11. Next step
 
-1. The coordinator asks the user Q1–Q4 (§8).
-2. Lane A gets #37–#40.
-3. The Curry lead gets §5.
-4. Then the lead:
-   - adds the r3 materials;
-   - ports `compact()`;
-   - writes the answered positions into plan.json (`zones.tunnel`, `zones.ground`, `zones.stair_e`, `zones.stair_w`,
-     `zones.lobby_passage`);
-   - posts the zone briefs to the coordinator for specialists.
-5. Specialists can start the parametric kits in scratch now (§8, last paragraph).
+1. The coordinator forwards §5 (with the new entrance evidence) to the Curry lead and #42 to lane A.
+2. The lead adds the r3 materials and ports `compact()` before the first shared r3 export.
+3. Specialists start (§9). Stand-in positions are tagged in the zone files; anything tagged L needs a camera-solve note before
+   the shared export.
+4. Street View use (coordinator-approved for this round): metadata + 24 static views, key only via `$GOOGLE_MAPS_API_KEY`,
+   images under `research/raw/interiors/ell-hall/sv-r3/` (git-ignored, never committed or embedded).

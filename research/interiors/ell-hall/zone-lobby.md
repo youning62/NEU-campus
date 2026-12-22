@@ -34,8 +34,10 @@ Read `r3-brief.md` §3.4, §6, §10 and `tunnel-research.md` §7. The source is 
    east from the west passage).
    - It reaches the elevator lobby + Stair 1 door at the east end (U9, U10: patterned elevator wrap, directory panel, "Men's
      Restroom Lower Level ↘") and the poppy-painting passage + print gallery at the west end (U17, U18).
-   - **Opening widths and how far the passage runs are PENDING-USER Q4 / Q3.** Build the openings parametrically. The handover
-     lines to the stairs zone come from `stairs-notes.md`.
+   - Sides are user-confirmed: east (left when facing the steps) = elevator + Stair 1; west = the print-gallery stair (Richards
+     side). Opening widths and how far the passage runs: camera solves of U10/U15/U16/U17 (tag M/L). The handover lines to
+     the stairs zone come from `stairs-notes.md`.
+   - Level: the lobby **stays at 1.75** (r3-brief §4); your 1.75 work stands.
 5. **Glass-walled office** with red chairs at the north-east (east side) of the lobby (U15, U16).
 6. **King Husky colour:** warm golden bronze with a polished nose (U11–U14). This is a value change of `bronze` in materials.py,
    which the lead makes. Ask for it in your notes; do not change the mesh unless U11–U14 show a shape error.

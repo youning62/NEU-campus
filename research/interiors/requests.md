@@ -350,3 +350,23 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
     (d) FYI for later (Solomon Court, not yet scheduled): the EAP maps put Solomon Court on floor 2 SE of the Cage, which by
     topology is the 15.3 m block that `barletta-natatorium.js` models as the pool hall; to be confirmed with the user first.
     Cabot lead, 2026-12-22.
+
+42. (ell-hall r3 + curry-student-center, lane A `curry-student-center.js` / `blackman-auditorium.js`; **updates #23, #37, #38**)
+    **The red-canopy entrance and the tunnel portal are further north than modelled.** Measured on Google Street View trekker
+    panoramas 2024-09 (AaDcbz…, yLthAM…, XWrDsU…, NnL6ti…, jqewVN…, sKdpKY…; reference only; bearings intersected with
+    Blackman's west face, calibrated on Ell's SW corner: +0.36 m) and OSM (Blackman w88153153 has an entrance vertex at Curry
+    (2.3, 58.7); OSM steps (-7.4, 54.7) -> (2.3, 58.7)). In the Curry frame (W(u, v) of curry-student-center.js):
+    - red-canopy entrance doors: **v 57.9–61.0** on the west face (lane A: v 52, #23 asked for ~54). It sits at the Curry/Blackman
+      joint, mostly in Blackman's footprint;
+    - tunnel portal (user photo 33: 5–7 m north of the vestibule's inner doors): **v ≈ 66 ± 2** (Curry's entry lobby therefore
+      spans about v 57.4–66 inside Blackman's footprint);
+    - Blackman west face at tunnel level (floor 0.15): window at the steel-stair foot v 71.8–72.9; EXIT glazed double door in a
+      sunken areaway v 77.4–78.9 (rail from 75.3) = lane A's glazed west vestibule box (v 75.35–79.85, keep it, make it the
+      sunken EXIT); window v 88.4–92.5 (others hidden by planting); **"Ell Hall" sunken glazed door group v 94.0–97.4**.
+    Requests: (a) #23: move the canopy door to v ≈ 59.5 (centre), u 2.3 face; (b) #37 becomes: open Curry's north party wall
+    collider/render only where Curry's entry lobby crosses v 57.4 (u 2.3–≈9.5, y 0–3.0; exact width from the Curry lead); the
+    portal itself is in Blackman; (c) #38(a): exclude Blackman u 0–3.8 (Curry u 2.3–6.1) for v 0–48 AND Blackman u 0–≈7.2
+    (Curry u 2.3–≈9.5) for Blackman v 39.5–48 (= Curry v 57.4–66, the entry lobby) from the base collider, y 0–3.0; (d) #38(b):
+    ground-level openings at the v ranges above (sill/ heads: windows 0.9–2.2, doors 0.15–2.3 above the tunnel floor; the walk
+    outside stays at grade, the real areaways are sunken). FYI: the Blackman upper-storey windows measure at about v 83.3 / 90.5 /
+    95.8 / 101.0 (lane A 85 / 89 / 93 / 97). Data: research/interiors/ell-hall/plan.json `tunnel_r3`. Ell lead, r3.1, 2026-12-22.
