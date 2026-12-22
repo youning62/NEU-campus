@@ -14,6 +14,8 @@
   "foyer_src": "photo003: 5 risers x 0.165 above L2 (lobby landing level)",
   "lobby_ceiling": 6.4,
   "lobby_ceiling_src": "ext: entrance-bay panel top 6.6 / vestibule ceiling 6.4 (inferred)",
+  "lobby_tile_ceiling": 5.4,
+  "lobby_tile_ceiling_src": "r3 lobby specialist: U15 solve gives 5.24 +-0.2 (tiles meet the door wall 153 px above the landing vs 141 px for the 2.45 m door); set to 5.40 so the FIXTURES EXIT signs (top 5.36) fit under it. lobby_ceiling 6.4 stays the structural top (coffers rise into it)",
   "corridor_ceiling": 5.4,
   "corridor_ceiling_src": "inferred: ~2.85 m above the foyer level",
   "foyer_ceiling": 5.4,

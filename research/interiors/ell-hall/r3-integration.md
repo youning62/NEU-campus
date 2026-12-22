@@ -1,0 +1,92 @@
+# Ell Hall r3 integration pass: one specialist, after stairs, tunnel and ground are ACCEPTED
+
+Lead list, 2026-12-22. One specialist does all items in one pass, so that only one person edits `zone_lobby.py` and
+`zone_fixtures.py`.
+
+**Owned files during the pass:**
+- `zone_lobby.py`;
+- the `FIXTURES_lobby_light_*` block of `zone_fixtures.py`;
+- the `bronze` value in `materials.py`;
+- `integration-notes.md`;
+- scratch `.agent/ell-hall-integration/`.
+
+Before starting, read: `review-lobby-r3.md`, `lobby-r3-notes.md` ("Not done"), and `stairs-notes.md` (the handover lines at
+the top). The stairs, tunnel and ground reviews may add items below (I-8 onward).
+
+**Rules.**
+- Blender: `flock /tmp/neu-blender.lock python3 -I assets/blender/interiors/ell-hall.py --out=.agent/ell-hall-integration <zones>`.
+  The lead runs the shared export.
+- Shots: `SHOT_SLOTS=1`.
+- No git write commands.
+
+## Lobby items (from the r3 lobby review)
+
+### I-1. E–W passage openings in both lobby side walls, at L2 1.75
+- Sides are user-confirmed: east (left when facing the Blackman steps) leads to the elevator lobby and Stair 1; west leads to
+  the poppy passage and the print-gallery stair (Richards side).
+- **East opening:**
+  - extent on u 29.07: from the slat wall's south end v ≈ 6.15 (±0.7) to the door-wall line v 10.0;
+  - remove the r2 east wall, its panelling and `COL_LOBBY_sideE` over that span;
+  - wrap the slats round the corner to form a "column" end (U10);
+  - turn the dark floor border east;
+  - the east screen stays on the door-wall line.
+- **West opening:**
+  - its north end cannot be measured from the photos. Start from the mirror of the east opening (v 6.15–10.0, tag L), then
+    check it against a U17 solve (looking east along the west passage: poppy painting on the north wall, a tall mahogany
+    pier at the west wall's south end).
+- **Passage floor, walls and ceiling outside the lobby box** run from the openings to the stairs zone's handover lines (top of
+  `stairs-notes.md`):
+  - east: to the elevator lobby (U9: patterned elevator wrap, directory, wood door, black door into the Stair 1 hall);
+  - west: to the print gallery.
+  - Width: from U10 / U17 solves; tag M or L.
+  - Stay at v < 10.3. The foyer (2.575) starts there.
+- Colliders on the new walls. Walkables are continuous at 1.75 (5 cm overlaps).
+
+### I-2. Narrow the Blackman steps to the end rails
+- Steps at u 18.73–27.71 (rails 23.22 ± 4.49), at the same time as I-1.
+- Give each step end a finished face: dark marble first riser, light marble.
+- The floor continues past the ends.
+- The STAIR helper is narrowed to match. Add a collider at each step end only where a wall stands; the passage side stays open.
+
+### I-3. West screen and directory panels
+- West screen: on the door-wall line continued west, u ≈ 13 (U15 back-projection), in the west passage. Same kit as the
+  east screen.
+- Directory panels:
+  - one in the elevator lobby (U9);
+  - one on the west passage's south wall (U15 / U17).
+  - Use `r3_directory()` with `DIRECTORY_POS` set for each.
+
+### I-4. Delete the `FIXTURES_lobby_light_*` block in `zone_fixtures.py`
+- These 13 downlights sit above the 5.40 tile ceiling.
+- Keep the EXIT signs (their top is 5.36, below the tiles).
+- Keep the 15 lobby-owned `LOBBY_downlight_*`.
+
+### I-5. Ceiling heights
+- Use `levels.lobby_tile_ceiling` (plan.json, 5.40) instead of the zone constant `TILE_Y`.
+- In the passages, use a suspended tile ceiling at the same 5.40 unless U10 / U17 show it lower (U10 reads lower: measure it).
+
+### I-6. King Husky tone
+- U13 shows a dark brown bronze with gold highlights and a polished nose. The game renders a light, flat orange-tan.
+- Darken the `bronze` base so the rendered body median at h14 lands near U13's body mid (#574012 ± 15 %). Keep metal at about
+  0.35 and the nose in brass.
+- Check the result in the husky compare and in a night shot.
+
+### I-7. Depth verification (test only; no geometry change unless the lead decides)
+- Re-solve U15 with the focal length fixed to the iPhone 0.5× lens (hfov ≈ 108° on the 16:9 frame) and the camera
+  constrained to the mat (v 0.4–1.9). Use more points off the door-wall plane:
+  - the east step-end rail (u 27.71);
+  - the slat wedge foot (v 1.50);
+  - the office glass edge (v 2.5);
+  - the coffer corners.
+- Run it twice: once with the door wall at v 10.0, once at v 12.0.
+- Report both residuals. The lead moves the door wall only if v 12 is clearly better (< ½ of the residual at v 10). Moving
+  it would also move the foyer's north edge.
+
+## Acceptance for the whole pass
+1. **Walk test** (`.agent/ell-r3/walk.mjs` routes plus new ones):
+   - every entrance → lobby → both passages → both stair heads → down to the Ground corridor → tunnel → Curry's portal;
+   - the r2 foyer routes still pass;
+   - no drops or trapped spots.
+2. **Compares** at the U15, U16, U10, U17 and U13 poses show the passage openings, the narrowed steps and the husky tone.
+3. **Budget:** Ell GLB < 3 MB (now 659 KiB plus the tunnel / ground / stairs shares); ≤ 20 materials once the zones' local
+   `tn_` / `gr_` / `st_` materials are merged into `materials.py` by the lead.

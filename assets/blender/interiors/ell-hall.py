@@ -4,6 +4,7 @@ Run (always through the shared Blender lock):
   flock /tmp/neu-blender.lock python3 -I assets/blender/interiors/ell-hall.py --out=.agent/ell-hall-<zone> lobby tunnel
                                                                                   partial build -> scratch dir only
   flock /tmp/neu-blender.lock python3 -I assets/blender/interiors/ell-hall.py --selftest     frames + every zone builds, no export
+  --no-compact (with --out=): skip compact() for a size comparison
 Builds every zone in assets/blender/interiors/ell-hall/zone_*.py (ZONES), exports assets/blender/interiors/ell-hall.blend +
 assets/glb/interiors/ell-hall.glb and regenerates src/world/interiors/_glb/ell-hall.glb.js. A partial zone list without
 --out= is refused (the committed GLB must always be a full build). r3 (2026-12-22): + tunnel, ground, stairs zones
@@ -33,6 +34,51 @@ def stats():
             tris += sum(len(p.vertices) - 2 for p in o.data.polygons)
     used = {s.material.name for o in bpy.data.objects if o.type == 'MESH' for s in o.material_slots if s.material}
     return tris, used
+
+HELPER = ('COL_', 'WALK_', 'STAIR_')
+
+def compact():
+    """GLB size (r3, ported from assets/blender/interiors/curry-student-center.py compact(), lead-approved): per-object
+    nodes cost most of the glTF JSON. The runtime (src/world/interiors/glb.js) merges visible meshes per material and reads
+    helpers only through their geometry bbox x matrixWorld, so:
+    (1) every visible single-user object is baked (modifiers, transform) and joined into ONE multi-material mesh
+    'ELL_visual' (linked duplicates stay separate nodes sharing one mesh);
+    (2) every helper keeps its name but gets one shared unit-cube mesh, its bbox folded into the object matrix.
+    Run only on the export copy: the .blend is saved before, with the un-joined, named objects."""
+    import bpy
+    from mathutils import Matrix, Vector
+    dg = bpy.context.evaluated_depsgraph_get()
+    vis = [o for o in bpy.data.objects if o.type in ('MESH', 'CURVE', 'FONT', 'SURFACE', 'META') and not o.name.startswith(HELPER)
+           and not (o.type == 'MESH' and o.data.users > 1 and not o.modifiers)]
+    baked = []
+    for o in vis:
+        me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=False, depsgraph=dg)
+        if not me.polygons:
+            bpy.data.meshes.remove(me); continue
+        for i, slot in enumerate(o.material_slots):
+            if slot.link == 'OBJECT' and i < len(me.materials): me.materials[i] = slot.material
+        me.transform(o.matrix_world)
+        n = bpy.data.objects.new('ELL_part', me); bpy.context.collection.objects.link(n); baked.append(n)
+    for o in vis: bpy.data.objects.remove(o, do_unlink=True)
+    if baked:
+        bpy.ops.object.select_all(action='DESELECT')
+        for n in baked: n.select_set(True)
+        bpy.context.view_layer.objects.active = baked[0]
+        bpy.ops.object.join()
+        j = bpy.context.view_layer.objects.active; j.name = j.data.name = 'ELL_visual'
+    cube = bpy.data.meshes.new('ELL_unit_cube')
+    cube.from_pydata([(x, y, z) for x in (-.5, .5) for y in (-.5, .5) for z in (-.5, .5)], [],
+                     [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)])
+    for o in [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith(HELPER)]:
+        vs = [v.co for v in o.data.vertices]
+        if not vs: continue
+        lo = Vector([min(v[i] for v in vs) for i in range(3)]); hi = Vector([max(v[i] for v in vs) for i in range(3)])
+        size = [max(hi[i] - lo[i], 1e-3) for i in range(3)]
+        mw = o.matrix_world @ Matrix.Translation((lo + hi) / 2) @ Matrix.Diagonal((*size, 1.0))
+        o.parent = None; o.data = cube; o.matrix_world = mw
+    for me in [m for m in bpy.data.meshes if m.users == 0]: bpy.data.meshes.remove(me)
+    for me in bpy.data.meshes:          # flat colours, no textures: drop UV maps so the exporter writes no TEXCOORD
+        while me.uv_layers: me.uv_layers.remove(me.uv_layers[0])
 
 def selftest():
     """r3 skeleton check: frames (pure python) + Curry-frame helpers in bpy + every zone module builds. No export."""
@@ -86,11 +132,16 @@ def main(argv):
     if out:
         p = pathlib.Path(out); p.mkdir(parents=True, exist_ok=True)
         bpy.ops.wm.save_as_mainfile(filepath=str(p / 'ell-hall.blend'))
+        if '--no-compact' not in argv: compact()
         glb = p / 'ell-hall.glb'
         bpy.ops.export_scene.gltf(filepath=str(glb), export_format='GLB', export_yup=True, export_apply=True, export_extras=False)
         print('[ell-hall] scratch glb', glb, glb.stat().st_size // 1024, 'KiB')
         return
-    bk.export('ell-hall', str(ROOT))
+    # r3: the .blend keeps the un-joined, named objects; only the GLB is compacted (compact(), from Curry)
+    bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / 'assets/blender/interiors/ell-hall.blend'))
+    compact()
+    bpy.ops.export_scene.gltf(filepath=str(ROOT / 'assets/glb/interiors/ell-hall.glb'), export_format='GLB',
+                              export_yup=True, export_apply=True, export_extras=False)
     subprocess.run([sys.executable, '-I', str(ROOT / 'research/interiors/tools/glb2js.py'), 'ell-hall'], check=True)
     size = (ROOT / 'assets/glb/interiors/ell-hall.glb').stat().st_size
     print('[ell-hall] glb', size // 1024, 'KiB', '(OVER the 3 MB budget!)' if size > GLB_BUDGET else '')

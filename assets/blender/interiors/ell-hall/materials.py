@@ -1,7 +1,7 @@
 """Ell Hall interior palette (owner: materials/lighting/signage specialist).
 
 All zones take their materials from here: M = materials.palette(bk) -> dict name -> bpy material. Keep the total at
-<= 16 materials (the runtime merges geometry per material, one draw call each). Names are STABLE (zones use M['name']):
+<= 20 materials (r3; the runtime merges geometry per material, one draw call each). Names are STABLE (zones use M['name']):
 never rename or remove a key, only change values or add keys.
 
 r1 calibration (materials specialist; table with sample boxes in research/interiors/ell-hall/zone-materials.md and
@@ -18,14 +18,14 @@ photo's cool-toned shadows and are set from the crops (noted). Emissive hex is u
 
 PALETTE = {
     # name            hex        rough metal  emissive    alpha   source (raw -> corrected -> game)
-    'floor_marble':  ('#bba66c', 0.30, 0.0, None,      1.0),   # photo003 floor box 60,600,1240,840: raw #c59b49 -> #b19e66; game x1.05 (brightest surface in the photo); honey-beige marble tiles
+    'floor_marble':  ('#d8b98a', 0.30, 0.0, None,      1.0),   # r3 (lobby specialist): user photos U15/U16/U10 beige limestone tiles (median boxes p15 700,700,1300,800 raw #b4a082, p16 #af9875, p10 #bdac91, warm 3000 K light). Game test (h14, U15 pose): albedo #c2b294 rendered #9c968d (R .80 G .85 B .95 of albedo, cool sky fill) -> albedo set so it renders ~#b4a082; was r1 #bba66c from NGN photo003 (warm-graded, too yellow vs U15)
     'step_marble':   ('#bdb4aa', 0.30, 0.0, None,      1.0),   # photo003 treads 50,395,1240,410 raw #c7aa98 -> #b7aea6, risers 50,420,1240,440 raw #b89d8c -> #a9a099; game = tread +3% (light grey-veined marble)
     'dark_marble':   ('#12191a', 0.15, 0.0, None,      1.0),   # photo003 base band 150,505,480,522 raw #060c18 -> #080c15; plinth face raw #193d62 is the blue entrance reflection on polished stone; crop: black with green veins -> near-black, slight green, polished
     'mahogany':      ('#a65c38', 0.40, 0.0, None,      1.0),   # photo003 piers 350,90,430,300 raw #ce5b29 -> #a8623f and 860,90,940,300 raw #d16d49 -> #af735c (both spot-lit); game = the darker (left) pier
     'mahogany_dark': ('#5e2f20', 0.40, 0.0, None,      1.0),   # photo003 door stile 490,40,505,280 raw #883720 -> #6e3c2d (partly lit); game x0.85
     'brass':         ('#ffbc62', 0.45, 0.2, None,      1.0),   # photo003 kick plate 1120,295,1250,330 raw #bd9245 -> #a99460, rail 352,320,362,480 raw #e0b787 -> #ccbb9d. r2: low metal (0.2) + bright warm base so the kick plates render #9c7538 at h14 (photo view, current fill); metal 0.9 rendered olive #674e1f
     'glass':         ('#1c2428', 0.05, 0.3, None,      0.40),  # photo003 door glazing 40,40,150,140 raw #000000 (clipped black: dark foyer behind); kept dark, alpha 0.40 so the foyer downlights read through
-    'bronze':        ('#6a4528', 0.45, 0.5, None,      1.0),   # photo003 body 600,300,690,480 raw #2b170a; photo009 crown 560,240,700,300 raw #915b0c, nose 520,600,620,700 raw #aa6a28. r2: metal 0.5 (gets the full interior fill, was black at night); renders #25150a at h14
+    'bronze':        ('#9a7440', 0.42, 0.35, None,     1.0),   # r3 (lobby specialist, brief 3.4 'warm golden bronze'): user photos U11-U14: body midtone p11 420,700,620,1300 raw #574012, highlight (q.85) #9a7a3c, crown/back golden; r2 #6a4528 metal 0.5 rendered #25150a (too dark brown). Lighter golden base, lower metal so the fill light shows the colour
     'plaster':       ('#e6dfd2', 0.85, 0.0, None,      1.0),   # inferred: no photo of the lobby walls above the panelling (photo003 cuts off at the door heads); light warm plaster
     'ceiling':       ('#efebe3', 0.90, 0.0, None,      1.0),   # inferred (ceilings out of frame); photo003 foyer ceiling through the glass reads light
     'downlight':     ('#fff6e8', 0.30, 0.0, '#ffe2bc', 1.0),   # photo003 light panel through the door glass 690,175,715,200 raw #fbf7f2 (clipped); warm-white 3000-3500 K: emissive linear #ffe2bc = sRGB #fff3e0
@@ -33,6 +33,10 @@ PALETTE = {
     'door_wood':     ('#9a6a42', 0.55, 0.0, None,      1.0),   # inferred (classroom/office doors); DethWench light-wood seat arms read #a77e5a under tungsten
     'carpet':        ('#7a3038', 0.95, 0.0, None,      1.0),   # inferred (no foyer photo); seat red in DethWench 430,610,520,650 raw #a62236 -> darker carpet tone; r2: lightened to the lead's #7a3038 (rendered #2a0f12 read as a hole)
     'sign_exit':     ('#0a4a26', 0.50, 0.0, '#046a20', 1.0),   # DethWench (CC BY-SA 3.0) EXIT signs 948,162,960,176 raw #2fbf81, 342,202,354,212 raw #2bdf8c. r2: emissive linear #046a20 renders #40bb74 (h14) / #2ab268 (h22); #08b848 washed out to pale mint
+    # ---- r3 keys (lobby specialist; r3-brief.md section 9 list; blue_paint / teal_steel left to the lead / tunnel zone)
+    'cherry_slat':   ('#b0592c', 0.50, 0.0, None,      1.0),   # r3: U10 slat column lit faces (p10 60,200,330,250 upper half of the pixels raw #924320; p15 slats #763311 in shade) -> lit cherry, more orange than 'mahogany'
+    'red_paint':     ('#b8322a', 0.60, 0.0, None,      1.0),   # r3: U29 red wall panel (saturated red pixels, middle half raw #da4332; U28 #d53c26) -> x0.85 (LED-lit panel reads brighter than the paint); also the lobby office's red chairs (U15 raw #7b2620 in shade)
+    'tunnel_carpet': ('#4a433c', 0.95, 0.0, None,      1.0),   # r3: U29 floor centre-bottom (40-60 % x, bottom 15 %) raw #534a42, U28 #48413a -> dark grey plank carpet; also the lobby entrance mats (U15 raw #383d43)
 }
 
 # Game-light compensation (r1). The runtime lights interiors only with the sky hemisphere light + sky environment (cool,
