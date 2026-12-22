@@ -1,7 +1,10 @@
 """Routes for walk_game_r3_int.mjs (the in-game check with the real walkable.heightAt / colliders.resolve):
-prints JSON {name: {start_y, want, pts: [[x, z], ...]}} in world coordinates.  python3 -I routes_r3_int.py <repo>"""
+prints JSON {name: {start_y, want, pts: [[x, z], ...]}} in world coordinates.  python3 -I routes_r3_int.py <repo>
+With --probe: prints the r6.2 seam probe instead: {samples: [[u, v, x, z], ...], eu: [dx, dz], ev: [dx, dz]} (Curry plan
+u in {2.9, 4.35, 5.5}, v 67.0 .. 70.0 every 0.1; eu / ev = world unit vectors of +u / +v), r6.2-brief E4."""
 import sys, json
-repo = sys.argv[1] if len(sys.argv) > 1 else '.'
+args = [a for a in sys.argv[1:] if not a.startswith('--')]
+repo = args[0] if args else '.'
 sys.path.insert(0, repo + '/assets/blender/interiors/ell-hall')
 import georef as G
 import zone_tunnel as ZT
@@ -31,4 +34,19 @@ R['r2 foyer -> corridor W'] = (2.585, 2.585, [P(23.22, 11.5), P(12.0, 14.3), P(5
 R['r2 foyer -> corridor E'] = (2.585, 2.585, [P(23.22, 11.5), P(34.0, 14.3), P(41.5, 14.3)])
 R['Ground junction -> east end (corridor clear of the r2 colliders)'] = (0.15, 0.15, [E(5.0, 0.0), E(20.0, 0.0), E(45.3, 0.0)])
 R['Ground junction -> west vestibule'] = (0.15, 0.15, [E(5.0, 0.0), E(3.4, -0.2), E(1.2, -0.6)])
+# r6.2 (r6.2-brief E4): cross-seam route Curry red-canopy entrance -> vestibule inner sliding opening -> entry lobby ->
+# CSC portal (seam VP = tunnel_r3.portal_v 68.5) -> tunnel -> v 100 -> back. Curry plan points from the brief; the Curry
+# constants behind them are V_ENT 57.40 (Curry r6.2, entrance-r6.2-research.md section 0) and V_P 68.5. Needs the r6.2 Curry
+# GLB (canopy door / screen / lobby / WALK_lobby to 68.5). Stays south of the Blackman/Ell seam (lane A #44 block,
+# temporary teleport at v 104.4).
+XSEAM = [C(3.4, 60.05), C(4.9, 60.3), C(5.87, 60.35), C(6.75, 61.15), C(4.35, 66.0), C(4.35, VP + 3.0), C(4.35, 100.0)]
+R['r6.2 CROSS-SEAM Curry canopy -> inner sliding opening -> lobby -> portal -> tunnel v 100'] = (0.15, 0.15, XSEAM)
+R['r6.2 CROSS-SEAM reverse: tunnel v 100 -> portal -> lobby -> inner sliding opening -> canopy'] = (0.15, 0.15, list(reversed(XSEAM)))
+if '--probe' in sys.argv:
+    import math
+    x0, z0 = C(4.35, 68.0); xu, zu = C(5.35, 68.0); xv, zv = C(4.35, 69.0)
+    nu = math.hypot(xu - x0, zu - z0); nv = math.hypot(xv - x0, zv - z0)
+    smp = [[u, round(67.0 + i * 0.1, 2)] + [round(q, 4) for q in C(u, 67.0 + i * 0.1)] for u in (2.9, 4.35, 5.5) for i in range(31)]
+    print(json.dumps({'samples': smp, 'eu': [(xu - x0) / nu, (zu - z0) / nu], 'ev': [(xv - x0) / nv, (zv - z0) / nv]}))
+    sys.exit(0)
 print(json.dumps({k: {'y0': a, 'want': b, 'pts': [[round(x, 3), round(z, 3)] for x, z in pts]} for k, (a, b, pts) in R.items()}))

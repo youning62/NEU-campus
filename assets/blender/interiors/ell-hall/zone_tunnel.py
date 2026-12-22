@@ -2,7 +2,7 @@
 methods, confidence, requests): research/interiors/ell-hall/tunnel-r3-notes.md.
 
 The NU tunnel corridor from Curry's CSC portal (seam = the portal frame's north face, V_PORTAL = PLAN tunnel_r3.portal_v,
-Curry v 66, parametric) north along Blackman's west face to the Ell Ground Floor junction:
+Curry v 68.5 since r6.2 (was 66), parametric) north along Blackman's west face to the Ell Ground Floor junction:
 - held-open grey double doors in the portal throat (U27);
 - bookstore glass face on the east side (frameless glass + aluminium posts), an open store entrance with a shallow display
   nook (collider at the backdrop u 7.5), shallow display (<= 1.5 m) behind the glass (U22-U26);
@@ -37,8 +37,9 @@ U_BACK = 7.50          # src: r3-brief section 5 (display backdrop at u ~7.5, sh
 WALL_T = 0.25          # west wall shell (inner face U_W; back face 2.45 stays 0.15 inside Blackman's face 2.30->2.05)
 THROAT_V = 1.60        # src: U27 (grey leaves held open just inside the red portal frame; passage ~1.5 m deep) R
 THROAT_U1 = 5.60       # src: U27 (the throat's east wall is ~0.4 m proud of the glass line; posts of the frame) R
-STORE_OPEN = (67.70, 69.70)   # src: U26 (open store entrance right of the camera just north of the portal, the glass
-                              # door leaf folded at its north side; ~2 m wide) L
+STORE_OPEN = (1.70, 3.70)     # src: U26 (open store entrance right of the camera just north of the portal, the glass
+                              # door leaf folded at its north side; ~2 m wide) L. r6.2 (brief E2): VP-relative offsets
+                              # (r3 absolute 67.70-69.70 = VP 66 + 1.70 .. + 3.70) -> VP 68.5: 70.20-72.20
 SILL, HEAD = 1.10, 2.35       # src: U25/U26 (window sills above the radiator cabinets, heads just under the soffit) M
 DOOR_H = 2.25                 # src: U24/U25 glazed doors, heads ~2.25 (transom above) M
 V_ELL = 105.45                # src: georef C_ELL_SOUTH_V (Ell's south face)
@@ -326,7 +327,7 @@ def build(bk, G, M):
         cb(f'throat_vision{j}', M['store_glass'], ua - 0.005, ub + 0.005, q - 0.08, q + 0.08, 1.3, 1.9)
 
     # ---------------- store side: entrance nook (open, collider at the backdrop), glass face, display
-    s0, s1 = STORE_OPEN
+    s0, s1 = VP + STORE_OPEN[0], VP + STORE_OPEN[1]
     cb('nook_floor', M['step_marble'], U_G, U_BACK, s0, s1, F - 0.03, F)
     K.walk('nook', fc, s0, s1, U_G - 0.1, U_BACK - 0.05, F)
     cb('nook_pierS', M['plaster'], U_G - 0.05, U_G + 0.15, t1, s0, F - 0.03, CT + 0.01)

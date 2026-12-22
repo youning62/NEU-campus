@@ -9,6 +9,9 @@ Level table (r5-l1-notes.md):
 Everything north/east of the shop counters inside the user's red outline (area 1) is closed by solid walls.
 r6 (2026-12-22, review-r6-photos.md, notes r6-l1-notes.md): _join fix, Starbucks liner on lane A's south arcade (v 3.27),
 WA 2 risers (WA_RIM 0.45) + wood ceiling, food-court grilles/signs, market + vestibule looks.
+r6.2 (2026-12-22, r6.2-brief.md Task C, entrance-r6.2-research.md, notes r6.2-notes.md): red-canopy entrance rebuilt on
+V_ENT 57.40 (outer doors 58.4-61.7, screen polyline of photo 4), lobby open east (Crossroads desk + purple wall, red backdrop
+u 13), liner opening u 9.2-12.8, seam V_P 68.5; chairs 6 boxes (budget).
 """
 import json, math, pathlib
 import bpy
@@ -36,19 +39,30 @@ GRILLE_U, GRILLE_TOP = 16.40, 3.1          # r6 §2.1: storefront grille line = 
 S_DOOR = (24.3, 26.5)                     # lane A S door glazing (u 25.4 +- 1.1)
 VLIN, VF = 57.33, 57.255                 # north corridor liner centre / face (r5.1)
 # r6.1 (review-r6.1 §1): the red-canopy entry group north of the party liner, parametric on ONE constant V_ENT = the
-# vestibule's south wall (outer doors v V_ENT .. V_ENT + 3.1 on the west face, request #42 / Ell r3-brief §3.1: Street View +
-# OSM entrance vertex (2.3, 58.7)). Shift the whole group by editing V_ENT only. V_P = seam with Ell (north face of the CSC
-# portal frame, Ell r3-brief §5; Ell's WALK_TUN_ starts at V_P - 0.05); nothing of Curry stands north of V_P.
-V_ENT = 57.9
-V_P = 66.0
-ENT_D = 3.1                               # outer doors / vestibule depth along v (57.9-61.0)
-OPEN_U = (6.0, 9.5)                       # party-liner opening lobby <-> corridor (#42(b), photos 4/8)
-LOBBY_U1 = 9.5                            # lobby east wall (white, plain)
+# vestibule's south wall. V_P = seam with Ell (north face of the CSC portal frame; Ell's WALK_TUN_ starts at V_P - 0.05);
+# nothing of Curry stands north of V_P.
+# r6.2 (r6.2-brief C1, entrance-r6.2-research.md = "report"): every entry position is relative to V_ENT.
+V_ENT = 57.40                             # src: report §0/§2/§3, brief R1 (SV joint 57.2, OSM joint 57.38, photo 4; = liner N face)
+V_P = 68.5                                # src: report §5, brief R11 (= Ell tunnel_r3.portal_v; ONE value on both sides)
+PORTAL_V0 = V_P - 1.1                     # src: report §5.2 (frame ~1.1 deep), brief R12
+DOOR_V = (V_ENT + 0.97, V_ENT + 4.27)     # src: report §2.2/§3.2, brief R2: outer door group jamb to jamb (58.37-61.67)
+SLIDE_V = (V_ENT + 1.94, V_ENT + 3.36)    # src: brief R2: outer sliding opening (SV leaf fractions 27.6/43.0/29.4 %)
+PIER_S_V = (V_ENT, V_ENT + 0.97)          # src: brief R2 / C1: S pier (south edge = Curry/Blackman joint)
+PIER_N_V = (V_ENT + 4.27, V_ENT + 5.1)    # src: brief C1: N pier (= NW stone pier box u 2.45-3.55)
+OPEN_U = (9.2, 12.8)                      # src: brief R8 (west end photos 4+8: filler wall up to u 9.0; east end L)
+EAST_U = 13.0                             # src: L (brief R9): east backdrop of the open view, v V_ENT .. V_ENT + 5.6
+XR_U = 11.5                               # src: report §4 / brief R10: purple Campus Crossroads wall face (faces -u)
+XR_V0 = V_ENT + 5.6                       # src: report §4 (purple wall visible from V+5.6) / brief R9-R10 band split
 PORTAL_U = (2.7, 6.0)                     # CSC portal opening = Ell's tunnel band (Ell plan.json tunnel_r3.band_u)
-PORTAL_V0 = V_P - 1.2                     # portal frame depth v 64.8-66.0 (photo 8)
-LOBBY_CEIL, VEST_CEIL = 2.7, 3.3          # lobby = Ell tunnel ceiling (r3-brief §3.1); vestibule (photo 4)
+LOBBY_CEIL, VEST_CEIL = 2.7, 3.3          # lobby = Ell tunnel ceiling; vestibule (photo 4); brief R13: no change
 PORTAL_HEAD = 2.6                         # underside of the red header (opening 2.45 m clear; Ell's throat header is 2.30)
-SCREEN = ((5.8, V_ENT), (2.7, V_ENT + ENT_D))   # IF-1 inner sliding screen, diagonal SE -> NW (photos 4 + 8)
+# src: report §3.3 / brief R3 + C1: inner screen polyline, SE -> NW (vestibule on its -u / south-west side)
+SCR_PIER_SE = (6.95, 7.35, V_ENT, V_ENT + 0.3)          # SE stone pier box (centre (7.15, V))
+SCR_ELEV = ((7.0, V_ENT + 0.3), (7.0, V_ENT + 1.70))    # fixed frontal ELEVATORS leaf (faces -u)
+SCR_UNIT = ((7.02, V_ENT + 1.70), (4.71, V_ENT + 4.19)) # 4-leaf bi-part sliding unit, 3.40 m
+SCR_OPEN_W = 1.70                                       # src: L (brief R3): clear opening of a 4-leaf 3.40 m unit, centred
+SCR_FIX = ((4.71, V_ENT + 4.19), (4.30, V_ENT + 4.24), (3.52, V_ENT + 4.55))   # N fixed glass
+SCR_PIER_NW = (2.45, 3.55, V_ENT + 4.27, V_ENT + 5.1)   # NW stone pier box
 # r5.2 widened corridor: south (market) side moved from v 53.53 (plan x 73) to a wall centred on v 50.2 (face 50.3),
 # just clear of the market column row (v 49.67 +- 0.375); clear width 3.62 -> 6.96 m between u 11.3 and 28.6. The plan's
 # angled wall facing the canopy entrance (plan px (100,530)-(80,542)) is rebuilt at the new step back to the plan's corridor
@@ -230,15 +244,14 @@ def _pcyl(mat, r, y0, y1, n=12, x=0.0, z=0.0):
     o = bpy.context.active_object; o.data.materials.append(mat); return o
 
 def _chair(mat, x, z, out):
-    """chair at (x, z) whose back is on the side `out` (angle in the xz plane, away from the table): thin seat, two back
-    posts + a back panel, four steel legs (r5.1: reads as a chair, not a box)"""
+    """chair at (x, z) whose back is on the side `out` (angle in the xz plane, away from the table): thin seat, one back
+    panel, four steel legs (r5.1: reads as a chair, not a box). r6.2 C0(a): the two back posts are merged into the back
+    panel (one box y 0.47-0.88): 8 -> 6 boxes, -24 tris per chair (~194 chairs)"""
     r = -out
     B = lambda m, x0, x1, y0, y1, z0, z1: bk.box('proto_part', m, x0, x1, y0, y1, z0, z1, rot_y=r, pivot=(x, z))
     S = M['steel']
     parts = [B(mat, x - 0.22, x + 0.2, 0.43, 0.47, z - 0.21, z + 0.21),
-             B(mat, x + 0.17, x + 0.21, 0.62, 0.88, z - 0.21, z + 0.21)]
-    for dz in (-0.19, 0.17):
-        parts.append(B(S, x + 0.17, x + 0.2, 0.47, 0.62, z + dz, z + dz + 0.02))
+             B(mat, x + 0.17, x + 0.21, 0.47, 0.88, z - 0.21, z + 0.21)]
     for dx in (-0.2, 0.16):
         for dz in (-0.19, 0.17):
             parts.append(B(S, x + dx, x + dx + 0.025, 0.0, 0.43, z + dz, z + dz + 0.025))
@@ -743,12 +756,11 @@ def build_nw(wuv):
     box('COL_info_desk', None, d0 - 0.35, d1, L1, L1 + 1.1, dv0, dv1)
     # (4) teal patterned map wall with a red column (photo 08)
     m0, m1 = pi1, 23.2
-    # r6 §4.4 (photo 4): the part behind the info desk (u 17.5-20.4) is a purple "Campus Crossroads" wall; the teal
-    # patterned map wall stays east of the red column
+    # r6.2 (brief R16, report §4): r6's purple "Campus Crossroads" here (u 17.5-20.4) is refuted by the photo-4 re-solve;
+    # this part returns to the teal map wall (photos 08/09; material swap only). The "Campus / Crossroads" letters moved to
+    # the lobby's purple wall (build_entry)
     mc0 = 21.0
-    box('MAP_xroads', M['purple'], m0, 20.4, L1, 3.0, VF - 0.03, VF)
-    text('MAP_xroads_t', M['sign_text'], 'Campus', ((m0 + 20.4) / 2, VF - 0.04), 2.25, (0, -1), 0.24, 0.015)
-    text('MAP_xroads_t', M['sign_text'], 'Crossroads', ((m0 + 20.4) / 2, VF - 0.04), 1.95, (0, -1), 0.24, 0.015)
+    box('MAP_xroads', M['teal'], m0, 20.4, L1, 3.0, VF - 0.03, VF)
     box('MAP_wall', M['teal'], mc0, m1, L1, 3.0, VF - 0.03, VF)
     for k in range(4):
         uu = mc0 + 0.3 + k * (m1 - mc0 - 0.6) / 3
@@ -838,126 +850,173 @@ def prism(name, mat, poly, y0, y1):
     return G.uprism(nm(name), mat, poly, y0, y1)
 
 def build_entry():
-    """Red-canopy entrance north of the party liner (review-r6.1 §1.2), all positions relative to V_ENT (one-constant shift):
-    vestibule triangle (outer doors on the west face u 2.45, v V_ENT..+3.1; beige brick south wall with the bronze plaque;
-    ribbed mat) -> diagonal inner sliding screen SCREEN (photo 4: ahead + oblique entering east; photo 8: sliding doors
-    ahead, the fixed leaf on their right receding west) -> entry lobby u 2.7-9.5 up to the seam V_P (CSC wall + tunnels key,
-    painting, plank carpet, 2.7 tile ceiling) -> open red CSC portal frame u 2.7-6.0, v 64.8-66.0 (no collider across it:
-    Ell's held-open grey leaves are north of V_P). Lobby <-> corridor through the liner opening OPEN_U. BOOKSTORE Curry
-    door (closed) in the lobby's north wall u 6.3-9.0."""
-    e = V_ENT; vn = e + ENT_D; S = M['steel']
-    # ---- vestibule south wall: solid mass between the party liner and V_ENT (u 2.45-6.6; its east end is the stub with
-    #      the bottle filler, facing the lobby); beige brick face u 2.45-5.6 toward the vestibule (photo 4 right wall)
-    if e > VLIN + 0.05:
-        box('EN_mass', M['wall_paint'], 2.45, 6.6, L1, VEST_CEIL, VLIN, e)
-        box('COL_EN_mass', None, 2.45, 6.6, L1, VEST_CEIL, VLIN - 0.05, e)
-    box('EN_brick', M['wood_light'], 2.45, 5.62, L1, VEST_CEIL, e, e + 0.03)
+    """Red-canopy entrance north of the party liner, r6.2 (r6.2-brief Task C; entrance-r6.2-research.md = "report"). All
+    positions relative to V_ENT (57.40 = the party liner's north face): vestibule (outer doors DOOR_V on the west face between
+    a S and a N stone pier; beige brick south wall + plaque on v = V_ENT; ribbed mat) -> inner screen polyline (SE pier,
+    frontal ELEVATORS leaf, 4-leaf sliding unit with a 1.70 m opening, N fixed glass, NW pier; report §3.3) -> entry lobby
+    (band A u ..EAST_U for v V..V+5.6 open east to a red backdrop; band B u ..XR_U to V_P) with the Campus Crossroads desk
+    and purple wall (report §4), the CSC west wall (report §5.2) and the open red CSC portal frame PORTAL_V0..V_P (no
+    collider across u 2.7-6.0). Lobby <-> corridor through the liner opening OPEN_U; bottle filler on the liner's north face."""
+    e = V_ENT; S = M['steel']
+    # ---- (r6.2 C2: the r6.1 south mass + stub and its EN_filler are gone: the brick is on the liner's north face)
+    # beige brick face u 2.45-6.95 on v = V (src: report §3.3, photo 4 right wall up to the SE pier) + joints every 0.3
+    # (C0 reserve (c) not needed: (a) alone pays for r6.2)
+    box('EN_brick', M['wood_light'], 2.45, SCR_PIER_SE[0], L1, VEST_CEIL, e, e + 0.03)
     for k in range(int((VEST_CEIL - L1) / 0.3)):
         y = L1 + 0.3 * (k + 1)
-        box('EN_brick_joint', M['wall_paint'], 2.45, 5.62, y - 0.012, y, e + 0.03, e + 0.036)
-    pu = 4.6                                   # bronze-framed plaque (photo 4 right wall; photo 8 through the doors)
-    box('EN_plaque_frame', M['wood'], pu - 0.45, pu + 0.45, 1.3, 2.5, e + 0.03, e + 0.07)
-    box('EN_plaque', M['wall_paint'], pu - 0.38, pu + 0.38, 1.38, 2.42, e + 0.07, e + 0.075)
+        box('EN_brick_joint', M['wall_paint'], 2.45, SCR_PIER_SE[0], y - 0.012, y, e + 0.03, e + 0.036)
+    pu = 4.95                                  # src: report §3.3 / brief R4: bronze-framed plaque centre u 4.95, y 1.3-2.6
+    box('EN_plaque_frame', M['wood'], pu - 0.39, pu + 0.39, 1.3, 2.6, e + 0.03, e + 0.07)
+    box('EN_plaque', M['wall_paint'], pu - 0.32, pu + 0.32, 1.38, 2.52, e + 0.07, e + 0.075)
     for k in range(7):
-        y = 2.25 - 0.11 * k
-        box('EN_plaque_line', M['floor_dark'], pu - 0.28 + 0.04 * (k % 2), pu + 0.28 - 0.04 * (k % 2), y, y + 0.025, e + 0.075, e + 0.078)
-    # blue bottle filler on the stub u 6.0-6.6, facing the lobby (+v) (photo 8 left)
-    box('EN_filler', M['navy'], 6.1, 6.5, L1 + 0.75, L1 + 1.85, e, e + 0.14)
-    box('EN_filler_basin', M['dark_metal'], 6.12, 6.48, L1 + 0.75, L1 + 0.82, e + 0.14, e + 0.3)
-    box('EN_filler_screen', M['light'], 6.2, 6.4, L1 + 1.45, L1 + 1.7, e + 0.14, e + 0.145)
-    # ---- stone piers at both ends of the screen (photo 4: where it meets the brick; photo 8: right of the fixed leaf)
-    (sa, sb) = SCREEN
-    for (u0, u1, v0, v1) in ((sa[0] - 0.2, sa[0] + 0.2, e, e + 0.4), (2.45, sb[0] + 0.25, sb[1] - 0.25, sb[1] + 0.2)):
-        box('EN_pier', M['floor_tile'], u0, u1, L1, VEST_CEIL, v0, v1)
-        box('COL_EN_pier', None, u0, u1, L1, VEST_CEIL, v0, v1)
-    # ---- vestibule floor (dark brown ribbed mat, photo 4) + ceiling 3.3 with recessed downlights
-    tri = [(2.45, e), (sa[0], e), (sb[0], sb[1]), (2.45, sb[1])]
-    vmax = lambda u: min(vn, e + (sa[0] - u) * (sb[1] - e) / (sa[0] - sb[0]))
-    prism('EN_mat', M['wood'], tri, L1 - 0.05, L1 + 0.006)
-    uu = 2.51
-    while uu < sa[0] - 0.08:
-        box('EN_mat_rib', M['floor_dark'], uu - 0.03, uu + 0.03, L1, L1 + 0.012, e + 0.05, vmax(uu + 0.03) - 0.05)
+        y = 2.35 - 0.12 * k
+        box('EN_plaque_line', M['floor_dark'], pu - 0.24 + 0.04 * (k % 2), pu + 0.24 - 0.04 * (k % 2), y, y + 0.025, e + 0.075, e + 0.078)
+    # ---- inner screen (src: report §3.3, brief R3/C1) incl. the SE + NW stone piers
+    build_screen()
+    # ---- vestibule floor (dark brown ribbed mat, photo 4) + ceiling 3.3: polygon brick -> screen vestibule side -> NW pier
+    (eu0, ev0), (eu1, ev1) = SCR_ELEV
+    vest = [(2.45, e), (SCR_PIER_SE[0], e), (SCR_PIER_SE[0], ev0), (eu0 - 0.03, ev0), (eu1 - 0.03, ev1),
+            SCR_UNIT[1], SCR_FIX[1], SCR_FIX[2], (SCR_PIER_NW[1], SCR_PIER_NW[2]), (2.45, SCR_PIER_NW[2])]
+    prism('EN_mat', M['wood'], vest, L1 - 0.05, L1 + 0.006)
+    def vmax(u):                               # vestibule north edge (screen vestibule side) at u
+        if u >= SCR_UNIT[1][0]:
+            (a0, b0), (a1, b1) = SCR_UNIT[0], SCR_UNIT[1]; return b0 + (u - a0) * (b1 - b0) / (a1 - a0)
+        if u >= SCR_FIX[1][0]:
+            (a0, b0), (a1, b1) = SCR_FIX[0], SCR_FIX[1]; return b0 + (u - a0) * (b1 - b0) / (a1 - a0)
+        if u >= SCR_PIER_NW[1]:
+            (a0, b0), (a1, b1) = SCR_FIX[1], SCR_FIX[2]; return b0 + (u - a0) * (b1 - b0) / (a1 - a0)
+        return SCR_PIER_NW[2]
+    uu = 2.55
+    while uu < SCR_ELEV[0][0] - 0.1:           # ribs every 0.2 (photo 4; C0 reserve (b) not needed)
+        box('EN_mat_rib', M['floor_dark'], uu - 0.03, uu + 0.03, L1, L1 + 0.012, e + 0.05, min(vmax(uu - 0.03), vmax(uu + 0.03)) - 0.08)
         uu += 0.2
-    prism('EN_vest_ceil', M['ceiling'], tri, VEST_CEIL, VEST_CEIL + 0.05)
-    for (u, v) in ((3.2, e + 0.7), (4.6, e + 0.6), (3.1, e + 2.0)):
-        inst('dl', u, v, VEST_CEIL - 0.02)
-    # ---- west wall with the glazed outer doors (photo 4; the teleport is the door, so the collider runs through)
+    prism('EN_vest_ceil', M['ceiling'], vest, VEST_CEIL, VEST_CEIL + 0.05)
+    # src: report §3.3 downlights (Z, X) from the photo-4 camera (1.19, V+2.94) -> plan (1.19 + Z, V + 2.94 - X)
+    for (Z, X) in ((3.4, 1.9), (4.5, 1.9), (3.6, 0.3)):
+        inst('dl', 1.19 + Z, e + 2.94 - X, VEST_CEIL - 0.02)
+    # ---- west wall: S pier (stone) | outer door group DOOR_V (glass) | N pier = the NW pier box (src: brief R2, C1/C2)
     ow = 2.42
-    box('EN_out_glass', M['glass'], ow - 0.02, ow + 0.02, L1, VEST_CEIL, e, vn)
-    for v in (e + 0.05, e + 0.8, e + 1.55, e + 2.3, vn - 0.05):
+    box('EN_pier_s', M['floor_tile'], 2.38, 2.55, L1, VEST_CEIL, PIER_S_V[0], PIER_S_V[1])
+    box('EN_out_glass', M['glass'], ow - 0.02, ow + 0.02, L1, VEST_CEIL, DOOR_V[0], DOOR_V[1])
+    for v in (DOOR_V[0] + 0.05, SLIDE_V[0], (SLIDE_V[0] + SLIDE_V[1]) / 2, SLIDE_V[1], DOOR_V[1] - 0.05):
         box('EN_out_mull', S, ow - 0.05, ow + 0.05, L1, VEST_CEIL, v - 0.05, v + 0.05)
     for y in (L1, 2.45):
-        box('EN_out_rail', S, ow - 0.05, ow + 0.05, y, y + 0.1, e, vn)
-    for v in (e + 1.15, e + 1.95):            # STANLEY "automatic caution door" decals on the two leaves
+        box('EN_out_rail', S, ow - 0.05, ow + 0.05, y, y + 0.1, DOOR_V[0], DOOR_V[1])
+    lw = (SLIDE_V[1] - SLIDE_V[0]) / 2
+    for v in (SLIDE_V[0] + lw / 2, SLIDE_V[1] - lw / 2):   # STANLEY caution decals + push bars on the two sliding leaves
         wdisc('EN_decal', M['wood_light'], ow, v, 1.55, 0.17, (1, 0), 0.025, 12)
-        box('EN_out_bar', S, ow + 0.03, ow + 0.07, 1.0, 1.04, v - 0.3, v + 0.3)
-    seg('COL_EN_outer', None, (2.45, e - 0.05), (2.45, vn), 0.2, L1, VEST_CEIL)
-    # ---- inner screen (IF-1): 2.4 m sliding opening centred on the diagonal, leaves drawn open, ELEVATORS on the SE leaf
-    Ls = seglen(sa, sb)                        # 4.38 m; opening centred, 2.4 m wide (review-r6.1: along 0.95-3.35 of 4.35)
-    d0, d1 = e + ENT_D * (Ls / 2 - 1.2) / Ls, e + ENT_D * (Ls / 2 + 1.2) / Ls
-    build_screen(SCREEN, (d0, d1))
-    # ---- lobby: floor (dark-grey plank carpet, dark + red strips: photo 8), walkable, ceiling (2x4 tile + LEDs)
-    lob = [(sa[0], e), (LOBBY_U1, e), (LOBBY_U1, V_P), (PORTAL_U[0], V_P), (PORTAL_U[0], vn)]
+        box('EN_out_bar', S, ow + 0.03, ow + 0.07, 1.0, 1.04, v - 0.25, v + 0.25)
+    seg('COL_EN_outer', None, (2.45, e - 0.05), (2.45, PIER_N_V[1]), 0.2, L1, VEST_CEIL)
+    # ---- lobby floor (dark-grey plank carpet, photo 8) + ceiling: band A u screen..EAST_U, v V..XR_V0 (open east, src:
+    #      report §4 + L R9); band B u 2.7..XR_U, v XR_V0..V_P (src: L R10); liner-opening strip u OPEN_U, v VF..V
+    lob = [(SCR_PIER_SE[1], e), (EAST_U, e), (EAST_U, XR_V0), (XR_U, XR_V0), (XR_U, V_P), (PORTAL_U[0], V_P),
+           (PORTAL_U[0], SCR_PIER_NW[3]), SCR_FIX[2], SCR_FIX[1], SCR_UNIT[1], SCR_UNIT[0], (SCR_ELEV[0][0], SCR_PIER_SE[3]),
+           (SCR_PIER_SE[1], SCR_PIER_SE[3])]
     prism('EN_lobby_floor', M['floor_dark'], lob, L1 - 0.05, L1 + 0.006)
-    box('EN_lobby_floor', M['floor_dark'], 6.6, LOBBY_U1, L1 - 0.05, L1 + 0.006, VF, e)
-    for (u0, u1, v0, v1, m) in ((3.6, 6.4, e + 3.75, e + 3.95, 'neu_red'), (3.3, 5.6, e + 5.1, e + 5.3, 'sign_bg'),
-                                (6.8, 8.9, e + 1.2, e + 1.4, 'neu_red'), (4.3, 4.5, e + 6.0, V_P - 0.05, 'neu_red'),
+    box('EN_lobby_floor', M['floor_dark'], OPEN_U[0], OPEN_U[1], L1 - 0.05, L1 + 0.006, VF, e)
+    # carpet strips (photo 8): the r6.1 strips kept relative to V, clipped to the new lobby outline
+    for (u0, u1, v0, v1, m) in ((5.3, 6.4, e + 3.75, e + 3.95, 'neu_red'), (3.6, 5.6, e + 5.1, e + 5.3, 'sign_bg'),
+                                (7.1, 8.9, e + 1.2, e + 1.4, 'neu_red'), (4.3, 4.5, e + 6.0, V_P - 0.05, 'neu_red'),
                                 (7.0, 8.6, e + 6.6, e + 6.8, 'sign_bg')):
         box('EN_carpet_strip', M[m], u0, u1, L1, L1 + 0.009, v0, v1)
-    walk('lobby', 2.45, LOBBY_U1, VF - 0.05, V_P, L1)
+    # walkable rectangles (may run under walls: colliders decide); band B reaches v = V_P exactly (seam, Ell from V_P - 0.05)
+    walk('lobby', 2.45, EAST_U + 0.05, VF - 0.05, XR_V0 + 0.05, L1)
+    walk('lobby', 2.45, XR_U + 0.2, XR_V0, V_P, L1)
     prism('EN_lobby_ceil', M['ceiling'], lob, LOBBY_CEIL, LOBBY_CEIL + 0.05)
-    box('EN_lobby_ceil', M['ceiling'], 6.6, LOBBY_U1, LOBBY_CEIL, LOBBY_CEIL + 0.05, VF, e)
-    for k in range(1, 6):                      # T-bar grid (2 x 4 ft tiles)
+    # T-bar grid (2 x 4 ft tiles) re-spaced over the longer lobby: rows along u every 1.22 m, two cross bars per band
+    def u_screen(v):                           # lobby-side u of the screen at v (band A west edge)
+        if v <= SCR_UNIT[0][1]: return SCR_ELEV[0][0]
+        if v <= SCR_UNIT[1][1]:
+            (a0, b0), (a1, b1) = SCR_UNIT[0], SCR_UNIT[1]; return a0 + (v - b0) * (a1 - a0) / (b1 - b0)
+        return PORTAL_U[0]
+    for k in range(1, 9):
         v = e + 1.22 * k
-        box('EN_tbar', M['floor_tile'], PORTAL_U[0], LOBBY_U1, LOBBY_CEIL - 0.006, LOBBY_CEIL, v - 0.012, v + 0.012)
-    for k in (2, 4):
-        u = PORTAL_U[0] + 1.22 * k
-        box('EN_tbar', M['floor_tile'], u - 0.012, u + 0.012, LOBBY_CEIL - 0.006, LOBBY_CEIL, max(e, vmax(u) if u < sa[0] else e), PORTAL_V0)
-    for v in (e + 3.0, e + 5.4):               # linear LED lights (photo 8)
-        box('EN_led', M['light'], 3.3, 8.9, LOBBY_CEIL - 0.02, LOBBY_CEIL - 0.006, v - 0.05, v + 0.05)
-    # ---- lobby west wall (CSC wall), faces +u: white field with the painting, then red with the CSC roundel, the
-    #      "TU Northeastern Tunnels Key" (11 rows of short white bars, no text) and a fire pull (photo 8)
-    vr0 = e + 5.1
-    box('EN_wall_w', M['wall_paint'], 2.45, PORTAL_U[0], L1, LOBBY_CEIL, vn, vr0)
-    box('EN_wall_w', M['neu_red'], 2.45, PORTAL_U[0], L1, LOBBY_CEIL, vr0, V_P)
-    box('EN_wall_w_base', M['sign_bg'], PORTAL_U[0], PORTAL_U[0] + 0.015, L1, L1 + 0.1, vn, V_P)
-    box('COL_EN_wall_w', None, 2.45, PORTAL_U[0], L1, LOBBY_CEIL, vn - 0.05, V_P)
+        if v >= PORTAL_V0 - 0.2: break
+        u0 = u_screen(v) + 0.05 if v < SCR_PIER_NW[3] else PORTAL_U[0]
+        box('EN_tbar', M['floor_tile'], u0, EAST_U if v < XR_V0 else XR_U, LOBBY_CEIL - 0.006, LOBBY_CEIL, v - 0.012, v + 0.012)
+    for (u, v0, v1) in ((9.6, e, XR_V0), (12.0, e, XR_V0), (5.14, e + 4.6, PORTAL_V0), (7.58, e + 2.2, PORTAL_V0)):
+        box('EN_tbar', M['floor_tile'], u - 0.012, u + 0.012, LOBBY_CEIL - 0.006, LOBBY_CEIL, v0, v1)
+    # linear LED lights (photo 8): cross lines along u; the photo-8 bulkhead ends at V+8.4 (src: report §5.2) -> last at V+8.4
+    for (u0, u1, v) in ((7.6, 12.8, e + 2.9), (3.0, 8.6, e + 6.0), (3.0, 8.6, e + 8.4)):
+        box('EN_led', M['light'], u0, u1, LOBBY_CEIL - 0.02, LOBBY_CEIL - 0.006, v - 0.05, v + 0.05)
+    # ---- bottle filler on the liner's north face (v = V), centred u 8.05, facing +v (src: brief R8; same parts as r6.1)
+    fu = 8.05
+    box('EN_filler', M['navy'], fu - 0.2, fu + 0.2, L1 + 0.75, L1 + 1.85, e, e + 0.14)
+    box('EN_filler_basin', M['dark_metal'], fu - 0.18, fu + 0.18, L1 + 0.75, L1 + 0.82, e + 0.14, e + 0.3)
+    box('EN_filler_screen', M['light'], fu - 0.1, fu + 0.1, L1 + 1.45, L1 + 1.7, e + 0.14, e + 0.145)
+    # ---- east backdrop (src: L, brief R9): flat red card at u EAST_U facing -u (photo 4: red/orange/pink-lit walls beyond
+    #      u 13; the real extent is NOT FOUND) + a short red return at v XR_V0 closing the corner to the purple wall (L)
+    box('EN_east', M['neu_red'], EAST_U, EAST_U + 0.1, L1, LOBBY_CEIL, e, XR_V0 + 0.2)
+    box('COL_EN_east', None, EAST_U, EAST_U + 0.2, L1, LOBBY_CEIL, e - 0.1, XR_V0 + 0.2)
+    box('EN_east', M['neu_red'], XR_U + 0.2, EAST_U, L1, LOBBY_CEIL, XR_V0, XR_V0 + 0.2)
+    box('COL_EN_east', None, XR_U + 0.2, EAST_U, L1, LOBBY_CEIL, XR_V0, XR_V0 + 0.2)
+    # ---- Campus Crossroads (src: report §4 desk front points + brief R10 L north end V+7.6 / depth 0.7 / h 1.05)
+    front = [(9.97, e + 5.14), (9.09, e + 5.39), (8.86, e + 5.66), (8.86, e + 7.6)]
+    desk = front + [(u + 0.7, v) for (u, v) in front[::-1]]
+    prism('EN_xr_desk', M['trim_white'], desk, L1, L1 + 1.05)
+    box('EN_xr_desk_cove', M['light'], 8.84, 8.86, L1 + 0.02, L1 + 0.06, e + 5.66, e + 7.6)
+    box('COL_EN_xr_desk', None, 8.86, 9.56, L1, L1 + 1.05, e + 5.5, e + 7.6)
+    for a, b in zip(front, front[1:3]):
+        seg('COL_EN_xr_desk', None, a, b, 0.2, L1, L1 + 1.05)
+    seg('COL_EN_xr_desk', None, (9.97, e + 5.24), (10.67, e + 5.24), 0.2, L1, L1 + 1.05)
+    # purple wall u XR_U..+0.2, v XR_V0 .. V_P - 0.2 (src: report §4 u 11.5 +- 1.5, brief R10 L ends), faces -u
+    box('EN_xr_wall', M['purple'], XR_U, XR_U + 0.2, L1, LOBBY_CEIL, XR_V0, V_P - 0.2)
+    box('COL_EN_xr_wall', None, XR_U, XR_U + 0.2, L1, LOBBY_CEIL, XR_V0, V_P - 0.2)
+    xc = (front[0][1] + front[3][1]) / 2        # centred over the desk (brief C3); the r6 letters moved here (R16)
+    text('MAP_xroads_t', M['sign_text'], 'Campus', (XR_U - 0.01, xc), 2.25, (-1, 0), 0.24, 0.015)
+    text('MAP_xroads_t', M['sign_text'], 'Crossroads', (XR_U - 0.01, xc), 1.95, (-1, 0), 0.24, 0.015)
+    # ---- lobby west wall (CSC wall, faces +u at u 2.7; src: report §5.2/§5.3, brief R12)
     uf = PORTAL_U[0]
-    p0, p1 = e + 3.55, e + 4.75                # painting: white field + a tall framed canvas, abstract (no copy)
+    w_st, w_wh, w_rd = e + 5.1, e + 5.85, e + 8.4
+    box('EN_wall_w', M['floor_tile'], 2.45, uf, L1, LOBBY_CEIL, w_st, w_wh)        # NW stone pier face V+5.1 .. V+5.85
+    box('EN_wall_w', M['wall_paint'], 2.45, uf, L1, LOBBY_CEIL, w_wh, w_rd)        # white V+5.85 .. V+8.4
+    box('EN_wall_w', M['neu_red'], 2.45, uf, L1, LOBBY_CEIL, w_rd, V_P)            # red V+8.4 .. V_P (portal jamb face inside)
+    box('EN_wall_w_base', M['sign_bg'], uf, uf + 0.015, L1, L1 + 0.1, w_wh, V_P)
+    box('COL_EN_wall_w', None, 2.45, uf, L1, LOBBY_CEIL, SCR_PIER_NW[3] - 0.05, V_P)
+    p0, p1 = e + 5.95, e + 7.7                 # painting (src: report §5.2): white field + tall framed canvas, abstract
     box('EN_paint_frame', M['dark_metal'], uf, uf + 0.03, 0.85, 2.6, p0, p1)
     box('EN_paint_canvas', M['trim_white'], uf + 0.03, uf + 0.04, 0.9, 2.55, p0 + 0.05, p1 - 0.05)
-    for (y0, y1, w0, w1, m) in ((1.0, 1.55, 0.45, 0.62, 'sign_bg'), (1.55, 2.1, 0.35, 0.75, 'neu_red'),
-                                (1.75, 2.0, 0.55, 0.95, 'teal'), (2.1, 2.4, 0.42, 0.66, 'sign_bg'), (1.3, 1.5, 0.6, 0.8, 'accent_green')):
+    for (y0, y1, w0, w1, m) in ((1.0, 1.55, 0.6, 0.85, 'sign_bg'), (1.55, 2.1, 0.45, 1.05, 'neu_red'),
+                                (1.75, 2.0, 0.8, 1.35, 'teal'), (2.1, 2.4, 0.55, 0.95, 'sign_bg'), (1.3, 1.5, 0.9, 1.2, 'accent_green')):
         box('EN_paint_mark', M[m], uf + 0.04, uf + 0.045, y0, y1, p0 + w0, p0 + w1)
-    rc = e + 6.15                              # CSC roundel
+    rc = e + 9.2                               # CSC roundel Ø 1.24, centre V+9.2 (src: brief R12)
     wdisc('EN_csc_disc', M['trim_white'], uf, rc, 1.65, 0.62, (1, 0), 0.01, 24)
     text('EN_csc', M['neu_red'], 'CSC', (uf + 0.025, rc), 1.48, (1, 0), 0.36)
     for (y, w) in ((0.88, 0.22), (0.76, 0.5)):   # "You are in / Curry Student Center" (small: white lines, budget)
         box('EN_csc_sub', M['sign_text'], uf, uf + 0.012, y, y + 0.05, rc - w, rc + w)
-    k0 = e + 7.1                               # tunnels key: header + 11 rows (ring + short bar)
+    k0 = PORTAL_V0 + 0.1                       # tunnels key + fire pull on the jamb face inside the frame (src: brief R12)
     box('EN_key_head', M['trim_white'], uf, uf + 0.012, 2.4, 2.46, k0, k0 + 0.75)
     for k in range(11):
         y = 2.3 - 0.085 * k
         box('EN_key_bar', M['trim_white'], uf, uf + 0.012, y + 0.015, y + 0.035, k0 + 0.1, k0 + 0.35 + 0.08 * (k % 3))
-    box('EN_firepull', M['neu_red'], uf, uf + 0.08, L1 + 1.05, L1 + 1.3, k0 + 0.3, k0 + 0.45)
-    box('EN_firepull_label', M['trim_white'], uf + 0.08, uf + 0.085, L1 + 1.18, L1 + 1.26, k0 + 0.32, k0 + 0.43)
-    # ---- bins in front of the NW fixed leaf, by the stone pier (photo 8): white N bin + black bin
-    for (u, v, m) in ((3.62, e + 2.85, 'trim_white'), (3.2, e + 3.3, 'sign_bg')):
-        box('EN_bin', M[m], u - 0.2, u + 0.2, L1, L1 + 1.0, v - 0.2, v + 0.2)
-        box('COL_EN_bin', None, u - 0.2, u + 0.2, L1, L1 + 1.0, v - 0.2, v + 0.2)
-    box('EN_bin_slot', M['sign_bg'], 3.47, 3.77, L1 + 0.85, L1 + 0.9, e + 3.05, e + 3.06)
-    box('EN_bin_logo', M['neu_red'], 3.5, 3.74, L1 + 0.4, L1 + 0.7, e + 3.05, e + 3.06)
-    # ---- red CSC portal frame (photo 8): east jamb + header (red LED strip underneath); open, no collider across it
+    box('EN_firepull', M['neu_red'], uf, uf + 0.08, L1 + 1.05, L1 + 1.3, k0 + 0.6, k0 + 0.75)
+    box('EN_firepull_label', M['trim_white'], uf + 0.08, uf + 0.085, L1 + 1.18, L1 + 1.26, k0 + 0.62, k0 + 0.73)
+    # ---- bins (src: L, brief R15): white N bin + black bin on the lobby side of the N fixed glass, >= 0.15 m clear of
+    #      glass and pier, outside the opening's 0.6 m approach zone; oriented with the glass. + optional black bin (report §4)
+    ga, gb = SCR_FIX[1], SCR_FIX[2]; ge = unit(ga, gb); gn = (-ge[1], ge[0])
+    if gn[1] < 0: gn = (-gn[0], -gn[1])
+    for (s_, m) in ((0.07, 'trim_white'), (0.48, 'sign_bg')):
+        c = add(add(ga, ge, s_), gn, 0.42)
+        a_, b_ = add(c, ge, -0.2), add(c, ge, 0.2)
+        seg('EN_bin', M[m], a_, b_, 0.4, L1, L1 + 1.0)
+        seg('COL_EN_bin', None, a_, b_, 0.4, L1, L1 + 1.0)
+        if m == 'trim_white':                  # slot + red N logo on the lobby face
+            f = add(c, gn, 0.205)
+            seg('EN_bin_slot', M['sign_bg'], add(f, ge, -0.15), add(f, ge, 0.15), 0.01, L1 + 0.85, L1 + 0.9)
+            seg('EN_bin_logo', M['neu_red'], add(f, ge, -0.12), add(f, ge, 0.12), 0.01, L1 + 0.4, L1 + 0.7)
+    box('EN_bin', M['sign_bg'], 7.1, 7.5, L1, L1 + 1.0, e + 0.9, e + 1.3)       # src: report §4 (7.3, V+1.1), optional
+    box('COL_EN_bin', None, 7.1, 7.5, L1, L1 + 1.0, e + 0.9, e + 1.3)
+    # ---- red CSC portal frame PORTAL_V0..V_P (photo 8): east jamb + header (red LED strips); open, no collider across it
     ju = PORTAL_U[1]
     box('EN_portal_jamb', M['neu_red'], ju, ju + 0.25, L1, LOBBY_CEIL, PORTAL_V0, V_P)
     box('COL_EN_portal_jamb', None, ju, ju + 0.25, L1, LOBBY_CEIL, PORTAL_V0, V_P)
     box('EN_portal_head', M['neu_red'], PORTAL_U[0], ju + 0.25, PORTAL_HEAD, LOBBY_CEIL + 0.04, PORTAL_V0, V_P)
     box('EN_portal_led', M['light'], PORTAL_U[0] + 0.05, ju - 0.05, PORTAL_HEAD - 0.012, PORTAL_HEAD, PORTAL_V0 + 0.08, PORTAL_V0 + 0.14)
     box('EN_portal_led', M['light'], PORTAL_U[0] + 0.05, ju - 0.05, PORTAL_HEAD - 0.012, PORTAL_HEAD, V_P - 0.14, V_P - 0.08)
-    # ---- lobby north wall (south face V_P - 0.2) with the closed BOOKSTORE Curry door u 6.3-9.0 + sign (photo 27, U27)
+    # ---- lobby north wall (south face V_P - 0.2), u 6.25 .. purple wall (11.7), closed BOOKSTORE Curry door u 6.3-9.0
     nf = V_P - 0.2
-    box('EN_wall_n', M['wall_paint'], ju + 0.25, LOBBY_U1 + 0.2, L1, LOBBY_CEIL, nf, V_P)
-    box('COL_EN_wall_n', None, ju + 0.25, LOBBY_U1 + 0.2, L1, LOBBY_CEIL, nf, V_P)
+    box('EN_wall_n', M['wall_paint'], ju + 0.25, XR_U + 0.2, L1, LOBBY_CEIL, nf, V_P)
+    box('COL_EN_wall_n', None, ju + 0.25, XR_U + 0.2, L1, LOBBY_CEIL, nf, V_P)
     b0, b1 = 6.3, 9.0; bm = (b0 + b1) / 2
     box('EN_bk_back', M['sign_bg'], b0, b1, L1, 2.3, nf - 0.01, nf)
     box('EN_bk_glass', M['glass'], b0, b1, L1, 2.3, nf - 0.07, nf - 0.05)
@@ -969,43 +1028,56 @@ def build_entry():
         box('EN_bk_pull', S, u - 0.02, u + 0.02, 0.9, 1.5, nf - 0.13, nf - 0.09)
     box('EN_bk_fascia', M['wall_paint'], b0 - 0.1, b1 + 0.1, 2.3, LOBBY_CEIL, nf - 0.05, nf)
     text('EN_bk_name', M['sign_bg'], 'BOOKSTORE', (bm, nf - 0.055), 2.38, (0, -1), 0.22)
-    # ---- lobby east wall (white, plain)
-    box('EN_wall_e', M['wall_paint'], LOBBY_U1, LOBBY_U1 + 0.2, L1, LOBBY_CEIL, VF, V_P)
-    box('COL_EN_wall_e', None, LOBBY_U1, LOBBY_U1 + 0.2, L1, LOBBY_CEIL, VF - 0.1, V_P)
-    # header over the liner opening seen from the lobby (wall from the lobby ceiling up is the liner itself)
+    # (r6.2: the r6.1 lobby east wall EN_wall_e / COL_EN_wall_e at u 9.5 is removed: brief R6, report §4)
 
-def build_screen(inner_line, door_span):
-    """Inner glass screen (IF-1, r6 build_vestibule generalised to any line with monotonic v): `inner_line` (plan uv, south
-    end first), `door_span` = v range of the 2.4 m sliding opening on it. 2 fixed glass leaves with frames + colliders;
-    2 sliding leaves drawn OPEN, parked 0.1 m in front of the fixed ones (vestibule side), no collider in the doorway;
-    operator head, glass transom, red exit sign, blue ELEVATORS sign on the SE fixed leaf facing the vestibule."""
-    a, b = inner_line
-    L = seglen(a, b); e = unit(a, b); nrm = (-e[1], e[0])           # nrm points to the vestibule side (-u)
+def build_screen():
+    """Inner glass screen (r6.2, report §3.3): SE stone pier | frontal ELEVATORS leaf along u 7.0 | 4-leaf bi-part sliding
+    unit SCR_UNIT (2 fixed end leaves + 2 sliding leaves drawn OPEN, parked 0.1 m in front of the fixed ones on the
+    vestibule side; 1.70 m clear opening centred, no collider in it) | N fixed glass SCR_FIX | NW stone pier. Colliders on
+    every fixed leaf and both piers; operator head + transom + red exit sign over the opening; blue ELEVATORS sign on the
+    frontal leaf facing -u (photo 4: "ELEVATORS / Student Center -> / Ell Building & Blackman Auditorium <-")."""
+    S = M['steel']; HEAD = 2.3
+    for nmx, (u0, u1, v0, v1) in (('se', SCR_PIER_SE), ('nw', SCR_PIER_NW)):
+        box('EN_pier', M['floor_tile'], u0, u1, L1, VEST_CEIL, v0, v1)
+        box('COL_EN_pier', None, u0, u1, L1, VEST_CEIL, v0, v1)
+    def fixed(a, b):
+        seg('VS_glass', M['glass'], a, b, 0.04, L1, 3.0)
+        seg('COL_VS', None, a, b, 0.15, L1, 2.5)
+        seg('VS_frame', S, a, b, 0.1, L1, L1 + 0.1)
+    def post(p):
+        box('VS_frame', S, p[0] - 0.04, p[0] + 0.04, L1, 3.0, p[1] - 0.04, p[1] + 0.04)
+    # frontal ELEVATORS leaf
+    a, b = SCR_ELEV
+    fixed(a, b); post(b)
+    sv = (a[1] + b[1]) / 2; su = a[0] - 0.03
+    box('VS_elev_sign', M['navy'], su - 0.01, su, 1.45, 1.85, sv - 0.2, sv + 0.2)
+    text('VS_elev_t', M['sign_text'], 'ELEVATORS', (su - 0.012, sv), 1.75, (-1, 0), 0.07, 0.005)
+    box('VS_elev_icon', M['sign_text'], su - 0.012, su - 0.011, 1.5, 1.68, sv - 0.06, sv + 0.06)
+    # sliding unit
+    a, b = SCR_UNIT; L = seglen(a, b); eu = unit(a, b); nrm = (-eu[1], eu[0])   # nrm -> vestibule side (-u)
     if nrm[0] > 0: nrm = (-nrm[0], -nrm[1])
-    at = lambda vv, off=0.0: add(frac(a, b, (vv - a[1]) / (b[1] - a[1])), nrm, off)
-    d0, d1 = door_span; HEAD = 2.3
-    for (s0, s1) in ((a[1], d0), (d1, b[1])):
-        seg('VS_glass', M['glass'], at(s0), at(s1), 0.04, L1, 3.0)
-        seg('COL_VS', None, at(s0), at(s1), 0.15, L1, 2.5)
-        for vv in (s0, s1):
-            seg('VS_frame', M['steel'], at(vv - 0.03), at(vv + 0.03), 0.1, L1, 3.0)
-        seg('VS_frame', M['steel'], at(s0), at(s1), 0.1, L1, L1 + 0.1)
-    w = (d1 - d0) / 2
-    for (s0, s1) in ((d0 - w + 0.05, d0 + 0.05), (d1 - 0.05, d1 + w - 0.05)):
-        seg('VS_slide', M['glass'], at(s0, 0.1), at(s1, 0.1), 0.03, L1 + 0.02, HEAD)
-        for vv in (s0 + 0.02, s1 - 0.02):
-            seg('VS_slide_frame', M['steel'], at(vv - 0.02, 0.1), at(vv + 0.02, 0.1), 0.05, L1 + 0.02, HEAD)
-        seg('VS_slide_frame', M['steel'], at(s0, 0.1), at(s1, 0.1), 0.05, HEAD - 0.06, HEAD)
-        seg('VS_slide_frame', M['steel'], at(s0, 0.1), at(s1, 0.1), 0.05, L1 + 0.02, L1 + 0.1)
-    seg('VS_operator', M['steel'], at(max(a[1], d0 - w)), at(min(b[1], d1 + w)), 0.2, HEAD, HEAD + 0.2)
-    seg('VS_transom', M['glass'], at(d0), at(d1), 0.04, HEAD + 0.2, 3.0)
-    vm = (d0 + d1) / 2
-    seg('VS_exit', M['neu_red'], at(vm - 0.14, 0.06), at(vm + 0.14, 0.06), 0.03, HEAD + 0.35, HEAD + 0.55)
-    seg('VS_head', M['steel'], a, b, 0.08, 3.0, VEST_CEIL)
-    sv = (a[1] + d0) / 2
-    seg('VS_elev_sign', M['navy'], at(sv - 0.2, 0.03), at(sv + 0.2, 0.03), 0.01, 1.45, 1.85)
-    text('VS_elev_t', M['sign_text'], 'ELEVATORS', at(sv, 0.04), 1.75, nrm, 0.07, 0.005)
-    seg('VS_elev_icon', M['sign_text'], at(sv - 0.06, 0.04), at(sv + 0.06, 0.04), 0.005, 1.5, 1.68)
+    at = lambda s, off=0.0: add(add(a, eu, s), nrm, off)
+    s0, s1 = L / 2 - SCR_OPEN_W / 2, L / 2 + SCR_OPEN_W / 2
+    for (f0, f1) in ((0.0, s0), (s1, L)):
+        fixed(at(f0), at(f1)); post(at(f1 if f0 == 0.0 else f0))
+    w = SCR_OPEN_W / 2
+    for (q0, q1) in ((s0 - w + 0.05, s0 + 0.05), (s1 - 0.05, s1 + w - 0.05)):
+        seg('VS_slide', M['glass'], at(q0, 0.1), at(q1, 0.1), 0.03, L1 + 0.02, HEAD)
+        for qq in (q0 + 0.02, q1 - 0.02):
+            seg('VS_slide_frame', S, at(qq - 0.02, 0.1), at(qq + 0.02, 0.1), 0.05, L1 + 0.02, HEAD)
+        seg('VS_slide_frame', S, at(q0, 0.1), at(q1, 0.1), 0.05, HEAD - 0.06, HEAD)
+        seg('VS_slide_frame', S, at(q0, 0.1), at(q1, 0.1), 0.05, L1 + 0.02, L1 + 0.1)
+    seg('VS_operator', S, at(0.0), at(L), 0.2, HEAD, HEAD + 0.2)
+    seg('VS_transom', M['glass'], at(s0), at(s1), 0.04, HEAD + 0.2, 3.0)
+    seg('VS_exit', M['neu_red'], at(L / 2 - 0.14, 0.06), at(L / 2 + 0.14, 0.06), 0.03, HEAD + 0.35, HEAD + 0.55)
+    # N fixed glass
+    for p, q in zip(SCR_FIX, SCR_FIX[1:]):
+        fixed(p, q)
+    post(SCR_FIX[1])
+    # head band over the whole polyline
+    for p, q in zip((SCR_ELEV[0], SCR_ELEV[1]) + SCR_FIX[:-1], (SCR_ELEV[1], SCR_UNIT[0]) + SCR_FIX[1:]):
+        if seglen(p, q) > 1e-3: seg('VS_head', S, p, q, 0.08, 3.0, VEST_CEIL)
+    seg('VS_head', S, SCR_UNIT[0], SCR_UNIT[1], 0.08, 3.0, VEST_CEIL)
 
 # ------------------------------------------------------------------ market (area 5)
 def wuv_market_n_face():

@@ -9,7 +9,7 @@ walkable.heightAt (max surface <= y + 0.55, ground 0), colliders.resolve (R 0.35
 
 Part A = the lead's 24 checks of walktest_tg.py (routes + guards), with the I-9 guards moved to the new elevator group
 (fire-door leaf u 39.31-40.31, elevator u 43.10-44.70). Part B = the integration routes: the end-to-end line
-Curry portal frame (tunnel start, v 65.96) -> tunnel -> Ell Ground corridor -> Stair 1 -> elevator lobby -> east passage
+Curry portal frame (tunnel start, VP - 0.04; VP = plan.json tunnel_r3.portal_v, 68.5 since r6.2) -> tunnel -> Ell Ground corridor -> Stair 1 -> elevator lobby -> east passage
 -> lobby -> west passage -> print gallery -> west stair -> Ground, its reverse, every entrance -> both passages / foyer,
 the r2 foyer + corridor routes, and guards on the new walls. Every route also reports the largest free fall (a drop is a
 fall > 0.30 m; stairs and ramps snap, so a pass has none) and the lowest height reached on it.
@@ -128,10 +128,10 @@ route('portal (V_P-0.04) -> tunnel -> Ell south face -> junction', [C(4.35, VP -
 route('junction -> Ground east -> elevator -> Stair 1 foot', [E(5.0, 0.0), E(20.0, 0.3), E(37.5, 0.0), E(39.0, 0.2), E(40.7, 1.1), E(42.9, -1.2)])
 route('junction -> west vestibule (fire doors)', [E(5.0, 0.0), E(3.4, -0.2), E(1.2, -0.6)])
 route('Ground east end -> back to portal', [E(45.3, 0.0), E(20.0, 0.0), E(5.0, 0.0), C(4.4, 105.0), C(4.4, VP + 0.3)])
-route('tunnel -> store nook (open entrance) -> back', [C(4.35, 70.0), C(7.0, 68.7), C(4.4, 68.7)])
+route('tunnel -> store nook (open entrance) -> back', [C(4.35, VP + 3.5), C(7.0, VP + 2.7), C(4.4, VP + 2.7)])   # r6.2: VP-relative (STORE_OPEN = VP + 1.70 .. + 3.70)
 guard('store glass blocks', C(5.4, 85.0), C(8.0, 85.0), lambda x, z: cu(x, z)[0] < 6.0)
 guard('store glass blocks (inside Ell)', C(5.4, 108.0), C(8.0, 108.0), lambda x, z: cu(x, z)[0] < 6.0)
-guard('nook backdrop blocks', C(6.6, 68.7), C(9.5, 68.7), lambda x, z: cu(x, z)[0] < 7.5)
+guard('nook backdrop blocks', C(6.6, VP + 2.7), C(9.5, VP + 2.7), lambda x, z: cu(x, z)[0] < 7.5)
 guard('"Ell Hall" exterior door blocks', C(4.0, 95.7), C(0.5, 95.7), lambda x, z: cu(x, z)[0] > 2.7)
 guard('EXIT door blocks', C(4.0, 78.15), C(0.5, 78.15), lambda x, z: cu(x, z)[0] > 2.7)
 guard('west wall blocks (window)', C(4.0, 90.0), C(0.5, 90.0), lambda x, z: cu(x, z)[0] > 2.7)

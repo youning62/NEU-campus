@@ -398,16 +398,16 @@
   ],
   "band_src": "OSM tunnel centre u 3.28-3.46; width 3.3 +-0.5 from photo proportions (U22/U27)",
   "canopy_entrance_door_v": [
-   57.9,
-   61.0
+   58.4,
+   61.7
   ],
-  "canopy_entrance_src": "SV AaDcbz h62 jambs (box face u ~1.0) + h100 agree; OSM entrance vertex of Blackman w88153153 at (2.3, 58.7) + OSM steps (-7.4,54.7)->(2.3,58.7). conf M. Lane A's door is at v 52 (request #41)",
-  "portal_v": 66.0,
+  "canopy_entrance_src": "Curry r6.2 research (entrance-r6.2-research.md §0 / §2): outer door group V_ENT+0.97 .. V_ENT+4.27 with V_ENT 57.40 (SV joint + piers, OSM joint vertex, photo 4; SV leaf fractions 27.6/43.0/29.4 %); r6.2-brief R1/R2. conf M. (r3: 57.9-61.0 from SV AaDcbz h62/h100 + OSM w88153153.) Lane A's door is at v 52 (request #41)",
+  "portal_v": 68.5,
   "portal_v_range": [
-   64.0,
-   68.0
+   67.2,
+   69.8
   ],
-  "portal_src": "U33: from the portal the vestibule inner sliding doors are ~5-7 m south, with the outer door on the west side; inner doors ~ north side of the canopy box (v ~61) -> portal ~66 +-2. Cross-check: U26 (just north of the portal) sees the exterior steel stair, whose foot door is at v 72.3. conf L-M; the Curry lead confirms (r3-brief section 5)",
+  "portal_src": "Curry r6.2 research (entrance-r6.2-research.md §5): photo 8 solve, v_P − V_ENT = 11.1 ± 1.0, V_ENT 57.40 (SV + OSM + photo 4); r6.2-brief R11. conf M",
   "openings": [
    {
     "id": "steel_stair_window",

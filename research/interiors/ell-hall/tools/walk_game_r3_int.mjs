@@ -3,11 +3,15 @@
 //   node .agent/ell-r3/sbuild.mjs --out=<dist> --only=ground,buildings,ell-hall,blackman-auditorium,curry-student-center --glb=<scratch>/ell-hall.glb
 //   node research/interiors/ell-hall/tools/walk_game_r3_int.mjs <dist>
 // A route passes when it reaches its last point (< 0.15 m) at the wanted height with no fall > 0.30 m and no block.
+// r6.2 seam probe (r6.2-brief E4): walkable.heightAt + colliders.resolve (player radius 0.35, h 1.8) at Curry u 2.9 / 4.35 / 5.5,
+// v 67.0 .. 70.0 every 0.1 (routes_r3_int.py --probe). Floor must be 0.15 +- 0.02; the push is reported as its +u / +v
+// components (a side wall 0.2 m away pushes along u; a collider across the opening would push along v). Pass rule below.
 import { createRequire } from 'module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import path from 'path'; import fs from 'fs'; import { execFileSync } from 'child_process';
 const dir = process.argv[2];
 const routes = JSON.parse(execFileSync('python3', ['-I', 'research/interiors/ell-hall/tools/routes_r3_int.py', '.']).toString());
+const probe = JSON.parse(execFileSync('python3', ['-I', 'research/interiors/ell-hall/tools/routes_r3_int.py', '.', '--probe']).toString());
 const LOCKDIR = '/tmp/neu-shot-slots'; fs.mkdirSync(LOCKDIR, { recursive: true }); let slot = null;
 while (slot === null) { const f = `${LOCKDIR}/slot0`; try { fs.writeFileSync(f, String(process.pid), { flag: 'wx' }); slot = f; } catch {} if (slot === null) await new Promise((r) => setTimeout(r, 3000)); }
 process.on('exit', () => { try { fs.rmSync(slot, { force: true }); } catch {} });
@@ -40,6 +44,36 @@ const res = await page.evaluate((routes) => {
   }
   return out;
 }, routes);
+const pr = await page.evaluate(({ samples, eu, ev }) => {
+  const { walkable, colliders } = window.__ctx;
+  const rows = [];
+  for (const [u, v, x, z] of samples) {
+    const y = walkable.heightAt(x, z, 0.15 + 0.55);
+    const rr = {};
+    for (const R of [0.35, 0.05]) {
+      const p = { x, y, z }; colliders.resolve(p, R, 1.8);
+      const dx = p.x - x, dz = p.z - z; rr[R] = [dx * eu[0] + dz * eu[1], dx * ev[0] + dz * ev[1]];
+    }
+    rows.push({ u, v, y, pu: rr[0.35][0], pv: rr[0.35][1], pu5: rr[0.05][0], pv5: rr[0.05][1] });
+  }
+  return rows;
+}, probe);
+const PU = [...new Set(pr.map((r) => r.u))];
+let probeOk = true;
+for (const u of PU) {
+  const rs = pr.filter((r) => r.u === u); const ys = rs.map((r) => r.y);
+  const mx = (k) => Math.max(...rs.map((r) => Math.abs(r[k])));
+  // pass: floor 0.15 +- 0.02 and no collider at the sample point (R 0.05 push 0); on the centre line also no push at the
+  // player radius. At u 2.9 / 5.5 the side walls (u 2.7, throat_E 5.6, Curry's portal jambs) are < 0.35 away, so a
+  // player-radius push there is wall clearance (reported, not a failure).
+  const ok = ys.every((y) => Math.abs(y - 0.15) <= 0.02) && mx('pu5') < 1e-6 && mx('pv5') < 1e-6 && (u !== 4.35 || (mx('pu') < 1e-6 && mx('pv') < 1e-6));
+  probeOk = probeOk && ok;
+  console.log(`SEAM PROBE u ${u}: v ${rs[0].v}..${rs[rs.length - 1].v} n ${rs.length} floor min ${Math.min(...ys).toFixed(3)} max ${Math.max(...ys).toFixed(3)}` +
+    ` | push R0.35 max |u| ${mx('pu').toFixed(3)} |v| ${mx('pv').toFixed(3)} | push R0.05 max |u| ${mx('pu5').toFixed(3)} |v| ${mx('pv5').toFixed(3)} ${ok ? 'OK' : 'FAIL'}`);
+  const pushed = rs.filter((r) => Math.abs(r.pu) > 1e-6).map((r) => r.v);
+  if (pushed.length) console.log(`   R0.35 u-push at v ${pushed[0]}..${pushed[pushed.length - 1]} (${pushed.length} samples)`);
+}
+console.log(`SEAM PROBE ${probeOk ? 'CLEAN' : 'FAIL'}`);
 let n = 0; for (const [k, v] of Object.entries(res)) { if (v.ok) n++; console.log(`${v.ok ? 'OK  ' : 'FAIL'} ${k}  ${JSON.stringify(v)}`); }
 console.log(`GAME WALK SUMMARY ${n} / ${Object.keys(res).length}`); console.log('pageerrors', errs);
 await browser.close();

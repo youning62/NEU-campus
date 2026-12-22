@@ -1,0 +1,106 @@
+"""r3 tunnel+ground walk test (lead; committed copy of .agent/ell-r3-tg/walktest_tg.py, r6.2: nook route/guard lines VP-relative). Engine replica copied from research/interiors/curry-student-center/tools/walktest_r5.py
+(walkable.heightAt with ground 0, colliders.resolve R 0.35, player walk update).  python3 -I walktest_tg.py <blend> <repo>"""
+import sys, math, os
+import bpy, mathutils
+blend, repo = sys.argv[1], sys.argv[2]
+sys.path.insert(0, repo + '/assets/blender/interiors/ell-hall')
+bpy.ops.wm.open_mainfile(filepath=blend)
+import georef as G
+import zone_tunnel as ZT
+surfaces, segs = [], []
+for o in bpy.data.objects:
+    if o.type != 'MESH' or not o.name.startswith(('COL_', 'WALK_', 'STAIR_')): continue
+    n = o.name; vs = [v.co for v in o.data.vertices]
+    lx = [v.x for v in vs]; ly = [v.y for v in vs]; lz = [v.z for v in vs]; mw = o.matrix_world
+    cl = mathutils.Vector(((min(lx) + max(lx)) / 2, (min(ly) + max(ly)) / 2, (min(lz) + max(lz)) / 2)); cw = mw @ cl
+    cx, cz = cw.x, -cw.y; ax = mw.to_3x3() @ mathutils.Vector((1, 0, 0)); rot = math.atan2(ax.y, ax.x); sc = mw.to_scale()
+    w, d = (max(lx) - min(lx)) * sc.x, (max(ly) - min(ly)) * sc.y
+    ysw = [(mw @ mathutils.Vector((x, y, z))).z for x in (min(lx), max(lx)) for y in (min(ly), max(ly)) for z in (min(lz), max(lz))]
+    y0, y1 = min(ysw), max(ysw); c, s = math.cos(rot), math.sin(rot)
+    poly = [(cx + u * c + v * s, cz - u * s + v * c) for u, v in ((-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2))]
+    if n.startswith('COL_'):
+        for i in range(4): a, b = poly[i], poly[(i + 1) % 4]; segs.append((a[0], a[1], b[0], b[1], y0, y1, n))
+    elif n.startswith('WALK_'): surfaces.append((poly, (lambda yy: (lambda x, z: yy))(y1), n))
+    else:
+        def mk(cx=cx, cz=cz, c=c, s=s, w=w, y0=y0, y1=y1):
+            def f(x, z):
+                u = (x - cx) * c - (z - cz) * s; t = min(1, max(0, u / w + 0.5)); return y0 + t * (y1 - y0)
+            return f
+        surfaces.append((poly, mk(), n))
+def pip(x, z, poly):
+    ins = False; n = len(poly)
+    for i in range(n):
+        (a, b), (c_, d_) = poly[i], poly[(i + 1) % n]
+        if (b > z) != (d_ > z) and x < a + (z - b) * (c_ - a) / (d_ - b): ins = not ins
+    return ins
+def heightAt(x, z, maxY=1e9):
+    best = 0.0
+    for poly, f, n in surfaces:
+        if pip(x, z, poly):
+            y = f(x, z)
+            if best < y <= maxY: best = y
+    return best
+def resolve(p, R=0.35, h=1.8):
+    for it in range(3):
+        moved = False
+        for (x1, z1, x2, z2, y0, y1, n) in segs:
+            if p[1] + h < y0 or p[1] + 0.3 > y1: continue
+            ex, ez = x2 - x1, z2 - z1; L2 = ex * ex + ez * ez or 1e-9
+            t = max(0, min(1, ((p[0] - x1) * ex + (p[2] - z1) * ez) / L2)); qx, qz = x1 + ex * t, z1 + ez * t
+            dx, dz = p[0] - qx, p[2] - qz; d2 = dx * dx + dz * dz
+            if d2 < R * R:
+                d = math.sqrt(d2) or 1e-6; push = R - d; p[0] += dx / d * push; p[2] += dz / d * push; moved = True
+        if not moved: break
+def walk(pts, y, tmax=40):
+    x, z = pts[0]; p = [x, y, z]; vel = [0, 0, 0]; tr = []; dt = 1 / 60; t = 0
+    for tx, tz in pts[1:]:
+        while t < tmax:
+            dx, dz = tx - p[0], tz - p[2]; dist = math.hypot(dx, dz)
+            if dist < 0.08: break
+            wx, wz = dx / dist, dz / dist; k = 1 - math.exp(-dt * 12)
+            vel[0] += (wx * 4.2 - vel[0]) * k; vel[2] += (wz * 4.2 - vel[2]) * k; vel[1] -= 14 * dt
+            p[0] += vel[0] * dt; p[2] += vel[2] * dt; p[1] += vel[1] * dt
+            fl = heightAt(p[0], p[2], p[1] + 0.55); og = False
+            if p[1] <= fl: p[1] = fl; vel[1] = 0; og = True
+            elif p[1] - fl < 0.25 and vel[1] <= 0: p[1] = fl; vel[1] = 0; og = True
+            resolve(p); tr.append((p[0], p[2], p[1], og)); t += dt
+    return tr, t
+C = lambda u, v: G.CW(u, v)
+E = lambda u, n: G.T(u, ZT.vax(u) + n)
+out = {}
+def route(name, pts, want=0.15):
+    tr, t = walk(pts, 0.15); x, z, y, _ = tr[-1]; tx, tz = pts[-1]
+    miss = math.hypot(x - tx, z - tz); ymin = min(q[2] for q in tr)
+    ok = miss < 0.15 and abs(y - want) < 0.02 and ymin > 0.13 and t < 39.9
+    print(f'{name:52s} end miss {miss:5.2f} m  y {y:4.2f} ymin {ymin:4.2f} t {t:5.1f}s {"OK" if ok else "FAIL"}'); out[name] = ok
+def guard(name, a, b, cond):
+    tr, t = walk([a, b], 0.15, tmax=4); x, z, y, _ = tr[-1]
+    ok = cond(x, z); print(f'{name:52s} {"blocked OK" if ok else "ESCAPED"}'); out[name] = ok
+VP = G.PLAN['tunnel_r3']['portal_v']
+cu = lambda x, z: G.C_inv(x, z)
+route('portal (V_P-0.04) -> tunnel -> Ell south face -> junction', [C(4.35, VP - 0.04), C(4.35, 90.0), C(4.35, 105.45), C(4.6, 110.0), E(5.0, 0.0)])
+route('junction -> Ground east -> elevator -> Stair 1 foot', [E(5.0, 0.0), E(20.0, 0.3), E(37.5, 0.0), E(39.0, 0.2), E(40.7, 1.1), E(42.9, -1.2)])
+route('junction -> west vestibule (fire doors)', [E(5.0, 0.0), E(3.4, -0.2), E(1.2, -0.6)])
+route('Ground east end -> back to portal', [E(45.3, 0.0), E(20.0, 0.0), E(5.0, 0.0), C(4.4, 105.0), C(4.4, VP + 0.3)])
+route('tunnel -> store nook (open entrance) -> back', [C(4.35, VP + 3.5), C(7.0, VP + 2.7), C(4.4, VP + 2.7)])
+guard('store glass blocks', C(5.4, 85.0), C(8.0, 85.0), lambda x, z: cu(x, z)[0] < 6.0)
+guard('store glass blocks (inside Ell)', C(5.4, 108.0), C(8.0, 108.0), lambda x, z: cu(x, z)[0] < 6.0)
+guard('nook backdrop blocks', C(6.6, VP + 2.7), C(9.5, VP + 2.7), lambda x, z: cu(x, z)[0] < 7.5)
+guard('"Ell Hall" exterior door blocks', C(4.0, 95.7), C(0.5, 95.7), lambda x, z: cu(x, z)[0] > 2.7)
+guard('EXIT door blocks', C(4.0, 78.15), C(0.5, 78.15), lambda x, z: cu(x, z)[0] > 2.7)
+guard('west wall blocks (window)', C(4.0, 90.0), C(0.5, 90.0), lambda x, z: cu(x, z)[0] > 2.7)
+guard('end wall blocks (north)', E(5.0, 0.0), E(5.0, -4.0), lambda x, z: G.T_inv(x, z)[1] > ZT.vax(5.0) - ZT.GN - 0.01)
+guard('lockers block', E(14.0, 0.0), E(14.0, -3.0), lambda x, z: G.T_inv(x, z)[1] > ZT.vax(14.0) - ZT.GN + 0.45)
+guard('elevator (south wall) blocks', E(40.7, 0.0), E(40.7, 3.0), lambda x, z: G.T_inv(x, z)[1] < ZT.vax(40.7) + ZT.GN)
+guard('south wall closed at the east end', E(44.0, 0.0), E(44.0, 3.0), lambda x, z: G.T_inv(x, z)[1] < ZT.vax(44.0) + ZT.GN)
+guard('vestibule south side closed', E(1.5, 0.0), E(1.5, 3.0), lambda x, z: G.T_inv(x, z)[1] < ZT.vax(1.5) + ZT.GN)
+guard('EE door (closed) blocks', E(25.7, 0.0), E(25.7, -3.0), lambda x, z: G.T_inv(x, z)[1] > ZT.vax(25.7) - ZT.GN)
+guard('copy door (closed) blocks', E(14.5, 0.0), E(14.5, 3.0), lambda x, z: G.T_inv(x, z)[1] < ZT.vax(14.5) + ZT.GN)
+guard('east end doors block', E(44.5, 0.0), E(48.0, 0.0), lambda x, z: G.T_inv(x, z)[0] < ZT.U_END_E)
+guard('west fire doors block', E(1.5, -0.6), E(-2.0, -0.6), lambda x, z: G.T_inv(x, z)[0] > ZT.U_END_W)
+guard('fire-door leaf blocks (side)', E(38.6, 0.0), E(38.6, -3.0), lambda x, z: G.T_inv(x, z)[1] > ZT.vax(38.6) - ZT.GN + 0.42)
+guard('FedEx box blocks', E(41.0, 0.0), E(41.0, -3.0), lambda x, z: G.T_inv(x, z)[1] > ZT.vax(41.0) - ZT.GN + 0.6)
+if any(n.startswith('WALK_STR') or n.startswith('STAIR_STR') for *_, n in segs) or any(n.startswith(('WALK_STR', 'STAIR_STR')) for _, _, n in surfaces):
+    route('[+stairs] Stair 1: corridor -> B -> half landing -> lobby 1.75', [E(41.0, 0.0), E(43.0, -1.0), E(43.1, -2.4), G.T(45.2, 12.0), G.T(45.2, 10.5), G.T(43.0, 10.6)], want=1.75)
+    route('[+stairs] west stair: junction -> vestibule -> B -> gallery 1.75', [E(5.0, 0.0), E(2.6, 0.0), E(1.3, -0.5), G.T(1.3, 11.5), G.T(1.3, 8.0)], want=1.75)
+print('SUMMARY', sum(out.values()), '/', len(out), 'passed;', [k for k, v in out.items() if not v])
