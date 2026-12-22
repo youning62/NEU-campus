@@ -95,3 +95,18 @@ Blender generator: `research/buildings/snell-library/undercroft/build_undercroft
 - Bottom edge of the NW entry stair: y = 0.0, from game (81.18, 126.25) to (68.07, 133.74), i.e. v = −2.28, u 32.7..47.8. The plinth block continues to (66.94, 134.39).
 - Round 2: a low concrete planter wall (top at T + 0.75) splits the west stair at u 55.05..59.95, v 6.05..8.55. Sources: the BPDA 2023 ortho shows a light block about 4.9 × 2.5 m there, and owner photo snell-40 shows the wall between the café terrace and the stair. The middle stair rail (v 7.6) is gone. The hedges are rounded boxwood/rhododendron masses instead of a flat box.
 - Open question, not modelled: owner photos snell-42 and isec-exp-22 suggest that the e1–e2–e3 frontage is a continuous colonnade on the terrace. In the game, e2 is a plinth plus a glazed recess. The photos also suggest a deep, dark covered ground floor under the SW wing next to the elevator tower. The roof hides both from the ortho, so neither the ortho nor BPDA massing can confirm the depth.
+- Round 3:
+  - West arcade (snell-40, located by the storefront vanishing point plus columns):
+    - The inner column line moved from u 52.8 to 50.6, and the floor-2 face from u 53 to 50.9. The storefront at u 48 now sits about 2.4 m behind the column line instead of 4.8 m.
+    - The bike rack sits on the terrace edge (u 55.85). The south concrete planter is removed.
+    - A low concrete wall at v 6.05–6.6 closes the café toward the porch racks.
+    - More café tables were added.
+    - The storefront has warm orange-wood panels and dark glazing. The furniture is light silver.
+  - The enclosure jog at u 41.5 is removed (snell-30): the storefront runs straight along v = 9.5 from u 38.85 to 48.
+  - e2 is a double-height colonnade continuous with the arcade, the jog and the e3 entrance:
+    - Terrace at T; columns at the jog corner and at v 25.7.
+    - High strip to the soffit; floor-2 glazing at u ≈ 58.2–58.8.
+    - Enclosure along v 27 and u 57, meeting the e3 doors line.
+    - The e3 recess no longer has a north reveal.
+  - SW covered ground floor under the e3 south jog and e4, next to the elevator tower. Polygon (61.4,45.7) (65.0,45.6) (65.5,53.3) (61.0,53.3). The 4.5 m depth and the grade floor are estimated.
+  - SNELL LIBRARY letters are 0.45 m high. Checks: Commons ref 04 (doors as scale, about 0.47 m) and isec-exp-22.

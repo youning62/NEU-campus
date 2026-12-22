@@ -67,8 +67,8 @@ def new_mat(name, color, rough, metal, image=None, alpha_clip=False):
 TEX = os.path.join(HERE, 'tex')
 NEW = {
     'paving': new_mat('uc-paving', (1, 1, 1), 0.78, 0.0, img(os.path.join(TEX, 'paving.png'), 'uc-paving.png')),
-    'copper': new_mat('uc-copper', (0.50, 0.20, 0.08), 0.42, 0.55),
-    'steel': new_mat('uc-stainless', (0.60, 0.61, 0.62), 0.32, 0.85),
+    'copper': new_mat('uc-copper', (0.66, 0.28, 0.09), 0.5, 0.12),     # warm orange-wood panels (snell-30/40/47)
+    'steel': new_mat('uc-stainless', (0.80, 0.81, 0.82), 0.38, 0.6),   # light silver wire furniture, racks, rails
     'decal': new_mat('uc-decal', (1, 1, 1), 0.55, 0.0, img(os.path.join(TEX, 'decal.png'), 'uc-decal.png'), alpha_clip=True),
 }
 col = bpy.data.collections.get(SLUG)
@@ -222,12 +222,13 @@ wall_uv((47.8, 0.0), (49.1, 0.0), 0, T, mat='plinth')
 
 # ------------------------------------------------------------------ 2. soffits (floor-2 underside, double-height soffits)
 SOFF2 = [[31.2, 0.0], [35.5, 0.0], [35.5, 3.0], [44.9, 3.0], [44.9, 0.0], [49.1, 0.0], [49.1, -0.4], [53.3, -0.45],
-         [55.9, -0.5], [56.0, 4.4], [53.0, 4.4], [53.0, 23.0], [48.0, 23.0], [48.0, 9.5], [41.5, 9.5], [41.5, 6.8], [31.2, 6.8]]
+         [55.9, -0.5], [56.0, 4.4], [50.9, 4.4], [50.9, 23.0], [56.0, 23.0], [56.5, 23.0], [58.2, 23.0], [58.8, 30.95],
+         [57.0, 30.93], [57.0, 27.0], [48.0, 27.0], [48.0, 9.5], [38.85, 9.5], [38.85, 6.8], [31.2, 6.8]]
 p = SOFF2[:] if signed_area(SOFF2) > 0 else SOFF2[::-1]
 poly_face('pre', [B(*q, F2) for q in p], [(q[0], q[1]) for q in p], down=True)
 VOIDH = [[35.5, 0.0], [44.9, 0.0], [44.9, 3.0], [35.5, 3.0]]
-ARCH = [[53.0, 4.4], [56.0, 4.4], [56.0, 23.0], [53.0, 23.0]]
-for h in (VOIDH, ARCH): poly_face('pre', [B(*q, SOF) for q in h], [(q[0], q[1]) for q in h], down=True)
+HIGH = [h['p'] for h in PLAN['high'] if h['name'] != 'void']     # west arcade + e2 colonnade (double height)
+for h in [VOIDH] + HIGH: poly_face('pre', [B(*q, SOF) for q in h], [(q[0], q[1]) for q in h], down=True)
 
 # ------------------------------------------------------------------ 3. floor-2 faces around the double-height zones
 
@@ -255,14 +256,17 @@ for f in PLAN['floor2Faces']: f2face(f['a'], f['b'], f.get('solid', False))
 # precast faces where the floor-2 side wings and the arcade's south end meet the high zones
 wall_uv((33.7, 0.0), (35.5, 0.0), F2 - 0.02, SOF, mat='pre')
 wall_uv((44.9, 0.0), (46.7, 0.0), F2 - 0.02, SOF, mat='pre')
-wall_uv((56.0, 23.0), (53.0, 23.0), F2 - 0.02, SOF, mat='pre', flip=True)
+wall_uv((56.0, 23.0), (50.9, 23.0), F2 - 0.02, SOF, mat='pre', flip=True)
+wall_uv((60.5, 23.0), (58.2, 23.0), F2 - 0.02, SOF, mat='pre')          # e2 colonnade: inner face of the jog wall
+# podium faces (dark granite) where the e2 colonnade terrace meets grade
+for a, b in PLAN['podium']: wall_uv(tuple(a), tuple(b), 0, T, mat='plinth')
 # slab edge band at F2 along the open fronts (void front, porch, arcade)
-for a, b in [((35.5, 0.0), (44.9, 0.0)), ((53.0, 4.4), (53.0, 23.0))]:
+for a, b in [((35.5, 0.0), (44.9, 0.0)), ((50.9, 4.4), (50.9, 23.0))]:
     pass
 
 # ------------------------------------------------------------------ 4. library enclosure (storefront, copper panels, doors)
 DOORS = [(d['u'], d['v'], d['w']) for d in PLAN['mainDoors']]
-GW = 'black1x1'
+GW = 'alu1x1'        # tall dark glazing with sky/tree reflections (owner photos snell-30/40)
 gu0, gv0, gu1, gv1 = win_uv(GW, True)
 du0, dv0, du1, dv1 = win_uv('silver1x1', True)
 G0, G1 = T + 0.4, T + 2.85            # glass band; copper below and above (owner photos snell-30/41/47)
@@ -324,7 +328,7 @@ enc = PLAN['enclosure']
 solid = PLAN['enclosureSolid']
 for i in range(len(enc) - 1):
     a, b = enc[i], enc[i + 1]
-    if [a, b] == solid: wall_uv(a, b, T, F2 + 0.01, mat='pre'); continue
+    if solid and [a, b] == solid: wall_uv(a, b, T, F2 + 0.01, mat='pre'); continue
     storefront(a, b)
 
 # ------------------------------------------------------------------ 5. Lower Level vestibule
@@ -391,9 +395,9 @@ def chamfer_col(u, v, w, d, y0, y1, c=0.08, mat='pre'):
 
 
 for cdef in PLAN['columns']:
-    u, v = cdef['uv']; w, d = cdef['w'], cdef['d']; top = SOF if cdef['top'] == 'soffit' else F2
-    box('plinth', u - w / 2 - 0.05, u + w / 2 + 0.05, v - d / 2 - 0.05, v + d / 2 + 0.05, T, T + 0.42)
-    chamfer_col(u, v, w, d, T + 0.42, top)
+    u, v = cdef['uv']; w, d = cdef['w'], cdef['d']; top = SOF if cdef['top'] == 'soffit' else F2; y0 = cdef.get('y0', T)
+    box('plinth', u - w / 2 - 0.05, u + w / 2 + 0.05, v - d / 2 - 0.05, v + d / 2 + 0.05, y0, y0 + 0.42)
+    chamfer_col(u, v, w, d, y0 + 0.42, top)
     if cdef['top'] == 'soffit':   # capital block where the double-height column meets the soffit beam
         box('pre', u - w / 2 - 0.08, u + w / 2 + 0.08, v - d / 2 - 0.08, v + d / 2 + 0.08, SOF - 0.5, SOF, top=False)
 
@@ -499,12 +503,30 @@ def shrubs(u0, u1, v0, v1, y0, big=False, seed=1):
             blob(cu, cv, y0, r, r * R.uniform(0.85, 1.15), h, tone=R.random())
 
 
+# ------------------------------------------------------------------ 9b. SW covered ground floor (e3 south jog + e4, next to the
+# elevator tower; owner photos snell-42 / isec-exp-22). Depth and grade floor are estimated.
+SWC = PLAN['swCovered']; sy0 = SWC['y']
+paving_poly(SWC['p'], sy0 + 0.01)
+swp = SWC['p'] if signed_area(SWC['p']) > 0 else SWC['p'][::-1]
+poly_face('pre', [B(*q, F2) for q in swp], [(q[0], q[1]) for q in swp], down=True)
+bu0, bv0, bu1, bv1 = win_uv('black2x2', True)
+(ua, va), (ub, vb) = SWC['p'][4], SWC['p'][3]          # back wall (61.0, 45.7) -> (61.0, 53.3): dark glazing facing +u
+n = max(1, round((vb - va) / 1.6))
+for k in range(n):
+    wall_uv((ua, va + (vb - va) * k / n), (ua, va + (vb - va) * (k + 1) / n), sy0, sy0 + 3.1, mat='glass', uvs=[(bu0, bv0), (bu1, bv0), (bu1, bv1), (bu0, bv1)])
+wall_uv((ua, va), (ua, vb), sy0 + 3.1, F2, mat='pre')
+wall_uv(tuple(SWC['p'][3]), tuple(SWC['p'][2]), sy0, F2, mat='pre')      # south end wall, faces north
+for (lu, lv) in [(62.4, 47.6), (62.6, 51.2), (64.0, 48.0), (64.2, 51.6)]:
+    box('lamp', lu - 0.2, lu + 0.2, lv - 0.2, lv + 0.2, F2 - 0.03, F2, top=False, bottom=True)
+
+
 # ------------------------------------------------------------------ 10. planters
 for pl in PLAN['planters']:
     base = 0.0 if pl['base'] == 'ground' else T
     top = (T if pl['base'] == 'ground' else T) + pl['h']
     mat = 'stair' if pl['kind'] == 'granite' else 'pre'
     p = pl['p']; u0 = min(q[0] for q in p); u1 = max(q[0] for q in p); v0 = min(q[1] for q in p); v1 = max(q[1] for q in p)
+    if pl['kind'] == 'wall': prism(mat, p, base, top, top=True); continue     # plain low wall, no soil / shrubs
     prism(mat, p, base, top, top=False)
     th = 0.18
     for (a0, a1, b0, b1) in [(u0, u1, v0, v0 + th), (u0, u1, v1 - th, v1), (u0, u0 + th, v0, v1), (u1 - th, u1, v0, v1)]:
@@ -704,19 +726,20 @@ for rk in PLAN['bikeRacks']:
     for k in range(n):
         s = (k + 0.5) / n; put('rack', a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s, T, ang)
 # bikes across the racks (owner photos: many bikes at the back of the void and the west arcade) + one scooter
-for (u, v, a) in [(39.0, 6.2, 1.57), (40.0, 6.2, 1.57), (43.0, 8.9, 1.57), (44.3, 8.9, 1.57), (45.6, 8.9, 1.57), (50.2, 5.0, 1.57), (51.6, 5.0, 1.57),
-                  (52.7, 5.0, 1.57), (48.6, 18.3, 0.0), (48.6, 19.8, 0.0)]:
+for (u, v, a) in [(45.3, 8.9, 1.57), (46.2, 8.9, 1.57), (47.0, 8.9, 1.57), (50.2, 5.0, 1.57), (51.6, 5.0, 1.57), (52.7, 5.0, 1.57)]:
     put('bike', u, v, T, a)
-put('scooter', 48.7, 20.8, T, 0.2)
+put('scooter', 44.3, 8.75, T, 0.2)
 # downlights: 3 m grid under the floor-2 soffit and the double-height soffits
 for gu in [x * 3.0 + 1.5 for x in range(10, 20)]:
-    for gv in [y * 3.0 + 1.5 for y in range(-1, 8)]:
+    for gv in [y * 3.0 + 1.5 for y in range(-1, 11)]:
         if pip(gu, gv, SOFF2) and not pip(gu, gv, VE): put('downlight', gu, gv, F2 - 0.012)
-for zone in (VOIDH, ARCH):
+for zone in [VOIDH] + HIGH:
     u0 = min(q[0] for q in zone); u1 = max(q[0] for q in zone); v0 = min(q[1] for q in zone); v1 = max(q[1] for q in zone)
     nu = max(1, round((u1 - u0) / 3)); nv = max(1, round((v1 - v0) / 3))
     for i in range(nu):
-        for j in range(nv): put('downlight', u0 + (i + 0.5) * (u1 - u0) / nu, v0 + (j + 0.5) * (v1 - v0) / nv, SOF - 0.012)
+        for j in range(nv):
+            pu, pv = u0 + (i + 0.5) * (u1 - u0) / nu, v0 + (j + 0.5) * (v1 - v0) / nv
+            if pip(pu, pv, zone): put('downlight', pu, pv, SOF - 0.012)
 # flowers on top of the #LIKEAHUSKY column (stylised discs, facing the plaza)
 for i, (da, y, rr) in enumerate([(-0.5, 6.25, 0.5), (0.35, 6.75, 0.52), (-0.15, 7.25, 0.48), (0.6, 5.85, 0.5), (-0.75, 7.0, 0.46)]):
     put(f'flower{i % 4}', hu + math.sin(da) * rr, hv - math.cos(da) * rr, y, da)
