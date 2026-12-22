@@ -215,7 +215,7 @@ def curb_line(bk, pts, w, y0, y1, side=0.0, col=WHITE):
 C = {k: vcol(v) for k, v in dict(lawn='#86a456', mulch='#6f513a', fill='#8f8a62', conc='#dedbd3', flag='#b5b0a5', shrub='#4b6e3c', yew='#3d5e32',
      rock='#a59f94', rock2='#8a847a', black='#1c1d1e', white='#e8e8e4', bench='#eeeeea', bronze='#5f8f78', bronze2='#4f7c66', red='#b4262c',
      sphere='#1a1a1b', ped='#e6e4de', basin='#3a3936', booth='#a3a7a9', slate='#4a4d52', orange='#f06a14', truck='#f2f2ef', cab='#e9e9e5',
-     glass='#2a3038', tyre='#151515', dockwall='#d0cdc4', wasph='#9d978f', pasph='#6e6a66', bark='#5a524a', birchb='#dcd8cf', needle='#2f4a2e', needle2='#3a5636', rbark='#7a5a44', door='#6e7072', bumper='#141414', chill='#efefec', fan='#2c2e30', frame='#dcdcd6',
+     glass='#2a3038', tyre='#151515', dockwall='#d0cdc4', wasph='#c2ab98', rasph='#c8ae99', pasph='#6e6a66', bark='#5a524a', birchb='#dcd8cf', needle='#2f4a2e', needle2='#3a5636', rbark='#7a5a44', door='#6e7072', bumper='#141414', chill='#efefec', fan='#2c2e30', frame='#dcdcd6',
      scrim='#202022', wood='#7a5a3a', water='#203a3a', galv='#a6aaad', stain='#c9ccd0', post='#202020', pond_edge='#7d776c', bigbelly='#3a3f44').items()}
 
 # ================================================================== court surfaces (at grade)
@@ -350,13 +350,18 @@ def redwood(x, z, y0, h, r):
         for j in range(3):
             a = k * 2.4 + j * 2.09
             branch(BK['vc'], x, z, yb, a, 0.12, L, 0.045 * (1 - f) + 0.012, C['rbark'], 1, 2)
-for k, x, z, h, r in pr.get('trees', []):
+# round 3: shared campus tree kit (tools/blender/treekit.py): fine twig-card crowns, drooping conifer cards, rhodo /
+# boxwood shrubs; one object, two materials (bark + alpha-clipped twig atlas)
+sys.path.insert(0, REPO + '/tools/blender'); import treekit
+KB = treekit.Batch('site-sculpture-court:trees')
+for ti, (k, x, z, h, r) in enumerate(pr.get('trees', [])):
     y0 = YBED if any(_SP(b).contains(SPt(x, z)) for b in P['beds']) else 0.0
-    if k == 'decid': decid(x, z, y0, h, r, C['bark'])
-    elif k == 'multi': multi(x, z, y0, h, r, C['bark'])
-    elif k == 'birch': multi(x, z, y0, h, r, C['birchb'])
-    elif k == 'conifer': conifer(x, z, y0, h, r)
-    elif k == 'redwood': redwood(x, z, y0, h, r)
+    loc = (x, -z, y0); sd = 100 + ti
+    if k == 'decid': KB.bare_tree(sd, h, dbh=min(0.7, 2 * r * (1.0 if r >= 0.3 else 1.1)), form='oval', loc=loc)
+    elif k == 'multi': KB.bare_tree(sd, h, dbh=0.13, form='multistem', loc=loc, bark='#8f8a83')
+    elif k == 'birch': KB.bare_tree(sd, h, dbh=0.1, form='multistem', loc=loc, bark='#d8d4cc')
+    elif k == 'conifer': KB.conifer(sd, h, kind='yew' if h < 3.5 else ('fir' if ti % 2 else 'spruce'), loc=loc)
+    elif k == 'redwood': KB.conifer(sd, h, kind='larch_gold', loc=loc)
 # sculptures (stylised impressions)
 s_ = pr['sphere']; x, z = s_['c']
 cyl(BK['tint'], x, z, 0.0, s_['basin'], s_['basin'], 0.32, 32, C['basin']); cyl(BK['metal'], x, z, 0.32, s_['basin'] - 0.25, s_['basin'] - 0.25, 0.005, 32, C['water'])
@@ -405,14 +410,16 @@ for i in range(0, len(cp) - 4, 4):
     a, b = cp[i], cp[i + 4]
     tube(BK['vc'], [(a[0], a[1], 0.62), ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0.5), (b[0], b[1], 0.62)], 0.012, C['post'], 4)
 # shrubs (yews / rhododendrons; some with string lights)
-for x, z, r, h, lit in pr['shrubs']:
-    col = C['yew'] if rnd.random() < 0.45 else C['shrub']
-    sphere(BK['tint'], x, z, YBED + h * 0.45, r, 9, 6, col, sy=h / r * 0.55, jitter=0.18)
-    if lit:
-        for k in range(10):
-            t, p = rnd.uniform(0.3, 1.4), rnd.uniform(0, 6.28)
-            lx, lz, ly = x + r * 1.02 * math.sin(t) * math.cos(p), z + r * 1.02 * math.sin(t) * math.sin(p), YBED + h * 0.45 + h * 0.55 * 1.02 * math.cos(t)
-            box(BK['lamp'], lx, lz, ly, 0.035, 0.035, 0.035, 0, WHITE)
+for si, (x, z, r, h, lit) in enumerate(pr['shrubs']):
+    kind = 'rhodo' if (lit or rnd.random() < 0.4) else 'boxwood'
+    size = max(0.8, h * (1.25 if kind == 'rhodo' else 1.0))
+    KB.shrub(500 + si, kind=kind, size=size, loc=(x, -z, YBED))
+    if lit:   # warm string-light dots on the outside of the mass
+        rx = size * 0.75
+        for k in range(16):
+            t, p = rnd.uniform(0.35, 1.45), rnd.uniform(0, 6.28)
+            lx, lz, ly = x + rx * math.sin(t) * math.cos(p), z + rx * math.sin(t) * math.sin(p), YBED + size * 0.5 + size * 0.5 * math.cos(t)
+            box(BK['lamp'], lx, lz, ly, 0.04, 0.04, 0.04, 0, WHITE)
 
 # ================================================================== guard booth + ramp-top dressing (at grade)
 x, z, a = pr['booth']; c, s = math.cos(a), math.sin(a)
@@ -453,7 +460,7 @@ def ramp_y(x, z):
     t = 0.0 if s1 <= 0 else 1.0 if s2 <= 0 else s1 / (s1 + s2)
     return DY * t
 # dock floor + ramp: worn light-grey asphalt (owner: court-22 is asphalt, not concrete / turf)
-flat(BK['tint'], [floor], DY, C['wasph'])
+flat(BK['tint'], [floor], DY, C['rasph'])
 NI, NJ = 16, 4
 G = [[None] * (NJ + 1) for _ in range(NI + 1)]
 for i in range(NI + 1):
@@ -467,12 +474,12 @@ for i in range(NI):
         for tri in ((G[i][j], G[i + 1][j], G[i + 1][j + 1]), (G[i][j], G[i + 1][j + 1], G[i][j + 1])):
             vs = list(tri)
             if ((vs[1] - vs[0]).cross(vs[2] - vs[0])).z < 0: vs = vs[::-1]
-            BK['tint'].face(vs, C['wasph'] if (i % 4) else vcol('#77746f'))
+            BK['tint'].face(vs, C['rasph'])
 # flat sliver between the chord and the (curved) drive edge
 from shapely.geometry import Polygon as _SP
 _sl = _SP(ramp['poly']).difference(_SP([t0, t1, b1, b0]).buffer(0.003))
 for q in ([_sl] if _sl.geom_type == 'Polygon' else list(getattr(_sl, 'geoms', []))):
-    if q.geom_type == 'Polygon' and q.area > 0.01: flat(BK['tint'], [[list(p) for p in list(q.exterior.coords)[:-1]]], 0.0, C['wasph'])
+    if q.geom_type == 'Polygon' and q.area > 0.01: flat(BK['tint'], [[list(p) for p in list(q.exterior.coords)[:-1]]], 0.0, C['rasph'])
 # retaining walls: inner faces of the pit perimeter from the local floor/ramp level up to grade, + coping
 from shapely.geometry import Polygon as SP, Point as SPt, LineString as SL
 PIT = SP(pit); SNELLF = SL([(139.7, 132.5), (149.5, 151.7)])
@@ -518,34 +525,50 @@ for s_ in P['props']['dockdoors']:
     lx, lz = Fp(s_, 0.15); box(BK['lamp'], lx, lz, DY + 2.45, 0.35, 0.12, 0.1, fyaw, WHITE)
 # box trucks (white cab-over), compactor, chiller block on a steel stand, temporary banner fence
 def truck(x, z, a, DY, bk):
+    """white cab-over box truck (owner photos court-22/24: Isuzu-type cab, tall white box backed into the dock)"""
     c, s = math.cos(a), math.sin(a)
     def T(u, v): return (x + c * u - s * v, z + s * u + c * v)
-    # u along the truck (front = +u, away from the dock wall), v across
-    bx_, bz_ = T(-1.0, 0); box(bk, bx_, bz_, DY + 0.85, 4.9, 2.4, 2.55, a, C['truck'])          # box body
-    cx_, cz_ = T(2.35, 0); box(bk, cx_, cz_, DY + 0.65, 1.7, 2.1, 1.85, a, C['cab'])           # cab
-    wx, wz = T(3.21, 0); box(bk, wx, wz, DY + 1.55, 0.02, 1.8, 0.75, a, C['glass'])            # windscreen
+    def B(u, v, y0, lu, wv, h, col, faces='all'):
+        px, pz = T(u, v); box(bk, px, pz, DY + y0, lu, wv, h, a, col, faces=faces)
+    # u along the truck (front = +u, up the ramp), v across; box 5.4 m, cab 1.9 m
+    B(-1.15, 0, 0.98, 5.4, 2.46, 2.32, C['truck'])                       # box body (top ~3.3 m)
+    B(-1.15, 0, 3.27, 5.44, 2.5, 0.05, vcol('#d8d8d4'))                  # roof rim
+    B(-1.15, 0, 0.92, 5.3, 2.3, 0.08, vcol('#3a3b3c'))                   # box sill / floor rails
+    for sd in (-1, 1): B(-1.15, sd * 1.235, 1.02, 5.36, 0.02, 0.05, vcol('#9a9c9e'))   # rub rails
+    B(1.62, 0, 0.62, 0.08, 2.2, 0.36, C['black'])                        # back of cab / gap shadow
+    B(2.62, 0, 0.55, 1.9, 2.08, 1.15, C['cab'])                          # cab lower
+    B(2.55, 0, 1.70, 1.72, 2.0, 0.92, C['cab'])                          # cab upper (slightly set back)
+    B(2.55, 0, 2.62, 1.6, 1.9, 0.06, C['cab'])                           # cab roof
+    B(3.42, 0, 1.72, 0.03, 1.86, 0.82, C['glass'])                       # windscreen
     for sd in (-1, 1):
-        sx_, sz_ = T(2.55, sd * 1.06); box(bk, sx_, sz_, DY + 1.55, 0.9, 0.02, 0.6, a, C['glass'])
-        gx, gz = T(3.2, sd * 0.7); box(bk, gx, gz, DY + 0.8, 0.06, 0.35, 0.18, a, vcol('#d9d4c0'))
-    fx, fz = T(-0.2, 0); box(bk, fx, fz, DY + 0.45, 6.6, 1.0, 0.4, a, C['black'])               # chassis
-    for u in (2.3, -0.6, -1.55):
+        B(2.7, sd * 1.005, 1.78, 0.95, 0.02, 0.7, C['glass'])            # door windows
+        B(3.0, sd * 1.045, 0.62, 0.02, 0.02, 1.0, vcol('#8c8e90'))       # door seam
+        B(3.6, sd * 0.78, 0.86, 0.04, 0.32, 0.16, vcol('#e8e4cf'))       # headlight
+        B(3.0, sd * 1.22, 1.75, 0.08, 0.06, 0.42, C['black'])            # mirror
+        B(3.0, sd * 1.12, 2.05, 0.05, 0.24, 0.03, C['black'])            # mirror arm
+    B(3.6, 0, 0.62, 0.05, 1.3, 0.42, vcol('#1a1b1c'))                    # grille
+    B(3.64, 0, 0.32, 0.14, 2.06, 0.28, vcol('#4a4c4e'))                  # bumper
+    B(0.6, 0, 0.42, 6.6, 0.9, 0.36, C['black'])                          # chassis rails
+    B(0.9, -0.95, 0.5, 0.9, 0.35, 0.4, vcol('#6a6c6e'))                  # fuel tank
+    for u in (2.55, -1.35, -2.3):
         for sd in (-1, 1):
-            wx, wz = T(u, sd * 0.98)
-            # wheel: short cylinder across v
-            cxw, czw = wx, wz; r = 0.42
-            for k in range(10):
-                t = 2 * math.pi * k / 10; t2 = 2 * math.pi * (k + 1) / 10
-                p = [(math.cos(t) * r, math.sin(t) * r), (math.cos(t2) * r, math.sin(t2) * r)]
-                vv = [W(*T(u + p[0][0], sd * 0.98 - 0.15 * 1), DY + 0.42 + p[0][1]), W(*T(u + p[1][0], sd * 0.98 - 0.15), DY + 0.42 + p[1][1]),
-                      W(*T(u + p[1][0], sd * 0.98 + 0.15), DY + 0.42 + p[1][1]), W(*T(u + p[0][0], sd * 0.98 + 0.15), DY + 0.42 + p[0][1])]
-                ctr = W(*T(u, sd * 0.98), DY + 0.42)
+            r = 0.42; v0 = sd * 0.97
+            ring_o = [(math.cos(2 * math.pi * k / 12) * r, math.sin(2 * math.pi * k / 12) * r) for k in range(12)]
+            for k in range(12):
+                p0, p1 = ring_o[k], ring_o[(k + 1) % 12]
+                vv = [W(*T(u + p0[0], v0 - 0.15), DY + r + p0[1]), W(*T(u + p1[0], v0 - 0.15), DY + r + p1[1]),
+                      W(*T(u + p1[0], v0 + 0.15), DY + r + p1[1]), W(*T(u + p0[0], v0 + 0.15), DY + r + p0[1])]
+                ctr = W(*T(u, v0), DY + r)
                 if ((vv[1] - vv[0]).cross(vv[3] - vv[0])).dot(sum(vv, Vector()) / 4 - ctr) < 0: vv = vv[::-1]
                 bk.face(vv, C['tyre'])
-            for sv in (-0.15, 0.15):
-                ring_ = [W(*T(u + math.cos(2 * math.pi * k / 10) * 0.42, sd * 0.98 + sv), DY + 0.42 + math.sin(2 * math.pi * k / 10) * 0.42) for k in range(10)]
-                ctr = W(*T(u, sd * 0.98 + sv * 2), DY + 0.42)
-                if ((ring_[1] - ring_[0]).cross(ring_[2] - ring_[0])).dot(sum(ring_, Vector()) / 10 - ctr) < 0: ring_ = ring_[::-1]
-                bk.face(ring_, C['tyre'] if abs(sd * 0.98 + sv) < 0.98 else vcol('#9a9a9a'))
+            vo = v0 + sd * 0.15
+            ring_ = [W(*T(u + q[0], vo), DY + r + q[1]) for q in ring_o]
+            if ((ring_[1] - ring_[0]).cross(ring_[2] - ring_[0])).dot(W(*T(0, sd), 0) - W(*T(0, 0), 0)) < 0: ring_ = ring_[::-1]
+            bk.face(ring_, C['tyre'])
+            hub = [W(*T(u + q[0] * 0.55, vo + sd * 0.005), DY + r + q[1] * 0.55) for q in ring_o]
+            if ((hub[1] - hub[0]).cross(hub[2] - hub[0])).dot(W(*T(0, sd), 0) - W(*T(0, 0), 0)) < 0: hub = hub[::-1]
+            bk.face(hub, vcol('#b4b6b8'))
+            B(u, sd * 1.0, 0.86, 1.05, 0.32, 0.06, C['black'])           # wheel arch / mudguard top
 class Tilt:
     """forwards faces to a bucket after pitching them nose-up by `pitch` about the pivot (vehicle on the ramp)"""
     def __init__(self, bk, x, z, y, yaw, pitch):
@@ -607,6 +630,7 @@ picket([p for p in pS if not SP(ramp['poly']).buffer(0.05).contains(SPt(p))] + (
 # ------------------------------------------------------------------ finish + save
 coll = bpy.context.scene.collection
 for k, b in BK.items(): b.finish(coll)
+KB.build(coll); print('treekit tris', KB.tris)
 # MB/MA/MG keep the site-core-paths material names: glb.js restores their texture colour space from the JS fallback
 tot = 0
 for o in coll.objects:

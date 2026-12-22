@@ -119,7 +119,7 @@ export async function build(ctx) {
   let done = false;
   ctx.onUpdate(() => {
     if (done) return;
-    const root = ctx.scene.children.find((o) => o.userData.module === NAME && o.userData.glb);
+    const root = ctx.scene.children.find((o) => (o.userData.module === NAME || o.userData.module === 'b/' + NAME) && o.userData.glb);
     if (!root) return;
     done = true;
     root.traverse((o) => { if (o.isMesh) o.renderOrder = -2; });
