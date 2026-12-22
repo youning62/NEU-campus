@@ -6,16 +6,20 @@
 // What the photos show (and what is modelled):
 //  - weathering-steel (Cor-Ten) structure, NOT white steel: rust box-girder fascia ~1 m deep, rust soffit,
 //    concrete deck with saw-cut joints;
-//  - over the north part and the tracks: tall (~2.75 m) canted rust fins on both sides with clear polycarbonate
-//    behind them and a perforated "barcode" screen band at their base (lit from inside at night), fins up-lit;
+//  - over the north part and the tracks: tall (~2.55 m) dense narrow leaning rust fins on the east side with full-height clear glass
+//    behind them (no screen band), fins up-lit; west side: one smooth curved corten sheet ~2.4-2.6 m with a fold ~1/3 up;
 //  - south landing + curved walkway along the cut to ISEC: low (~1.25 m) canted rust panels with lit slots,
 //    LED strip in the curb at the base of every parapet;
 //  - north end: wide granite grand stair down into the Snell Library courtyard, perforated rust guard on its
 //    east side, stainless handrails (Commons "ISEC Bridge at Snell Library");
-//  - spur + teardrop loop ramp with galvanised pipe railings down to the ISEC / Columbus Ave plaza.
-// Deck profile: 3.6 m at the north landing (bike parking under it), >= 2.8 m above both cut walls of the game's
-// corridor (its wall colliders reach y = 3 and the NEC catenary is at -0.3 / +0.9), then a ~4.5 % ramp down to
-// y = 0.15 at ISEC's west entrance; a stair drops from the south landing to the EXP / Columbus Ave walk.
+//  - north end, Snell (library) side: an elevator tower clad in charcoal metal panels with stainless trim and a slot
+//    window, reached from the deck over a short steel-grate landing with mesh rails (owner photos 2026-12; LiDAR roof).
+// Deck profile (2026-12 rework): measured from the MassGIS / USGS 3DEP 2021 LiDAR bridge-deck returns (class 17):
+// 7.0 m NAVD at the north landing, crest 8.41 m over the tracks, 7.95 m where the deck meets the upper ISEC / EXP plaza
+// (the plaza is 4.5 m above Columbus Ave). Game y = NAVD - local grade datum (Snell plaza 2.85 m at the north end,
+// Columbus Ave 3.42 m at the south end): 4.15 m at the north landing, ~5.2 m crest, 4.55 m at the deck end. The deck
+// now ends on the upper plaza (src/world/b/columbus/site-isec-exp.js builds the plaza, its stair and ramp to Columbus
+// Ave); it no longer runs on along the tracks or ramps down to grade.
 import { makeKit, label, nightGlow, THREE, canvasTexture, rng } from './_kit/index.js';
 
 export const meta = {
@@ -34,38 +38,36 @@ export const meta = {
 };
 export const replaces = [];
 // the bridge footway, its spur, and the north grand stair (steps way starting in the Snell courtyard)
-export const hidesRoads = ['ISEC Pedestrian Bridge', { name: undefined, near: [143.1, 230.5], r: 3 }, { name: undefined, near: [64.8, 175.5], r: 1.5 },
-  { name: undefined, near: [143.1, 230.5], last: true, near2: [143.1, 230.5], r: 1.0 },
-  { name: undefined, near: [130.8, 255.3], near2: [175.3, 317.5], r: 1.0 }];   // EXP–ISEC walk rebuilt as the ramp to Columbus Ave (Mapillary 1513821307467006)   // leftover loop footway (rebuilt as the loop ramp)
+// (the plaza footways south of the deck end are hidden / rebuilt by site-isec-exp.js)
+export const hidesRoads = ['ISEC Pedestrian Bridge', { name: undefined, near: [64.8, 175.5], r: 1.5 }];
 
 // ------------------------------------------------------------------ measured plan / parameters
-const STAIR_FOOT = [64.8, 175.5], STAIR_TOP = [66.9, 184.8];   // OSM steps (north grand stair)
+const STAIR_FOOT = [65.5, 178.6], STAIR_TOP = [67.6, 187.8];   // north grand stair (LiDAR: deck level from z ~187.5, foot at the plaza)
 const W = 5.0;              // deck out-to-out (Esri/BPDA ortho: 4.8–5.3 m)
 const HW = W / 2;
-const Y_NORTH = 3.6;        // north landing deck (bike parking clearance ~2.6 m under the girder; 22 risers)
-const Y_CUT = 2.85;         // deck at the south corridor wall (wall colliders reach y = 3)
-const Y_END = 0.15;         // ISEC west entrance (ISEC ground floor y = 0)
+const Y_NORTH = 4.15;       // north landing deck (LiDAR 7.0 m NAVD over the 2.85 m Snell plaza; 26 risers)
+const Y_END = 4.55;         // deck end = upper ISEC / EXP plaza (LiDAR 7.95-8.0 m NAVD, Columbus Ave 3.42-3.45 m)
+// LiDAR deck-top profile (2021 USGS 3DEP / MassGIS, class 17 returns, median per 2 m cell): [x, z, NAVD m]
+const PROFILE = [[68.6, 191.0, 7.0], [70.6, 197.5, 7.0], [72, 204, 7.37], [75, 210, 7.72], [78, 216, 7.99], [81, 219, 8.15], [84, 222, 8.27],
+  [87, 226, 8.35], [91, 230, 8.40], [95, 234, 8.41], [99, 237.5, 8.37], [105, 241, 8.25], [111, 244.5, 8.08], [115, 246.5, 7.98], [119, 248.0, 7.96], [123.5, 250.8, 7.97]];
+const DATUM_N = 2.85, DATUM_S = 3.42;
 const GIRDER = 0.95;        // girder depth below deck top
 const CUT_N = 318, CUT_S = 361.5;   // game corridor cut walls ~ lines x + z = const (greenline/corridor.js; north wall moved 289 -> ~316-320)
-const NEC_N = 336;                  // north edge of the electrified NEC tracks (x + z): fins + polycarbonate from here
-const RAMP_W = 3.0;
-const PLAZA = [130.8, 255.3], Y_PLAZA = 1.0;   // raised node where loop ramp, apron stair and the Columbus Ave ramp meet
+// deck end: 1.6 m past the OSM corner node (122.0, 250.1) along the last span segment, just clear of the service road
+const DECK_END = [123.45, 250.77];
+// elevator tower beside the north landing, Snell side (LiDAR building returns, roof 11.7 m NAVD; ortho footprint):
+// 3.8 m along the bridge axis x 3.6 m across, roof y = 8.85; the deck-level door faces the deck (west face)
+const ELEV_C = [74.6, 191.9], ELEV_U = [0.262, 0.965], ELEV_V = [0.965, -0.262], ELEV_L = 3.8, ELEV_W = 3.6, ELEV_H = 8.85;
+const ELEV_PT = (u, v) => [+(ELEV_C[0] + ELEV_U[0] * u + ELEV_V[0] * v).toFixed(2), +(ELEV_C[1] + ELEV_U[1] * u + ELEV_V[1] * v).toFixed(2)];
+/** north grand stair bottom point [x, z, y] (Snell plaza grade) — for snell-library.js */
+export const NORTH_LANDING_FOOT = [STAIR_FOOT[0], STAIR_FOOT[1], 0];
+/** elevator tower footprint [[x, z] x4] (corner order), roof y = 8.85 — for snell-library.js */
+export const ELEVATOR_FOOTPRINT = [ELEV_PT(-ELEV_L / 2, -ELEV_W / 2), ELEV_PT(ELEV_L / 2, -ELEV_W / 2), ELEV_PT(ELEV_L / 2, ELEV_W / 2), ELEV_PT(-ELEV_L / 2, ELEV_W / 2)];
+/** deck end on the upper plaza: centre [x, z], deck top y */
+export const BRIDGE_DECK_END = { x: DECK_END[0], z: DECK_END[1], y: Y_END, w: W };
 
 // ------------------------------------------------------------------ path helpers
 const len = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
-function fillet(P, i, R) {
-  const a = P[i - 1], c = P[i], b = P[i + 1];
-  const u = [(a[0] - c[0]) / len(a, c), (a[1] - c[1]) / len(a, c)], v = [(b[0] - c[0]) / len(b, c), (b[1] - c[1]) / len(b, c)];
-  const th = Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1])));
-  const d = Math.min(R / Math.tan(th / 2), len(a, c) * 0.9, len(b, c) * 0.9);
-  const p0 = [c[0] + u[0] * d, c[1] + u[1] * d], p1 = [c[0] + v[0] * d, c[1] + v[1] * d];
-  const out = [];
-  for (let k = 0; k <= 10; k++) { // quadratic Bezier approximates the arc well enough
-    const t = k / 10, m = (1 - t) * (1 - t), n = 2 * t * (1 - t), o = t * t;
-    out.push([m * p0[0] + n * c[0] + o * p1[0], m * p0[1] + n * c[1] + o * p1[1]]);
-  }
-  return [...P.slice(0, i), ...out, ...P.slice(i + 1)];
-}
 function chaikin(P, it = 2) {
   for (let k = 0; k < it; k++) {
     const Q = [P[0]];
@@ -241,15 +243,15 @@ export async function build(ctx) {
   const roads = ctx.data.roads;
   const road = roads.find((r) => r.name === 'ISEC Pedestrian Bridge');
   if (!road) return;
-  const spurRoad = roads.find((r) => r.name === undefined && r.bridge === 'yes' && Math.hypot(r.p[0][0] - 143.1, r.p[0][1] - 230.5) < 3);
-  const loopRoad = roads.find((r) => r.name === undefined && r.p.length > 10 && Math.hypot(r.p[r.p.length - 1][0] - 143.1, r.p[r.p.length - 1][1] - 230.5) < 1);
 
   // ---- materials (8 keys -> 8 draw calls)
   const rust = rustTexture();
   K.defMat('corten', new THREE.MeshStandardMaterial({ map: rust, color: 0xffffff, roughness: 0.82, metalness: 0.2, side: THREE.DoubleSide }));
-  const finMat = new THREE.MeshStandardMaterial({ map: rust, color: 0xffffff, roughness: 0.8, metalness: 0.2, side: THREE.DoubleSide, emissive: 0xffb866, emissiveMap: upGlowTexture(), emissiveIntensity: 0 });
+  const finMat = new THREE.MeshStandardMaterial({ color: 0x5e3421, roughness: 0.65, metalness: 0.2, side: THREE.DoubleSide, emissive: 0xffb866, emissiveMap: upGlowTexture(), emissiveIntensity: 0 });
   nightGlow(ctx, finMat, 0.9);
   K.defMat('cortenFin', finMat);
+  // smooth weathered sheet for the west wall (owner photo 21: one continuous curved plate, no mottling)
+  K.defMat('cortenSheet', new THREE.MeshStandardMaterial({ color: 0x9a5530, roughness: 0.6, metalness: 0.3, side: THREE.DoubleSide }));
   const pt = perfTextures();
   const perfMat = new THREE.MeshStandardMaterial({ map: pt.map, roughness: 0.8, metalness: 0.2, emissive: 0xffd49a, emissiveMap: pt.em, emissiveIntensity: 0, side: THREE.DoubleSide });
   nightGlow(ctx, perfMat, 1.6);
@@ -259,33 +261,38 @@ export async function build(ctx) {
   // shared kit keys: 'glassRail' (polycarbonate behind the fins), 'aluminum' (handrails).
   // LED strips use 'cortenFin' with v = 0 (full emissive of its up-glow map) -> no separate material
 
-  // ---- main path: north landing -> span -> filleted south landing -> walkway to ISEC
+  // ---- main path: north landing -> span -> deck end on the upper ISEC / EXP plaza (the OSM way's corner node; the
+  // OSM way's continuation along the tracks is the upper plaza's edge walk, built by site-isec-exp.js)
   let P = road.p.map((p) => [p[0], p[1]]);
   const iL = P.findIndex((p) => Math.hypot(p[0] - 122, p[1] - 250.1) < 0.5);
   // nudge the first ~25 m 0.5 m west (Snell Library's west wall is within 1 m of the OSM line)
   P = P.map((p, i) => (i < 8 ? [p[0] - 0.5 * (1 - i / 8), p[1]] : p));
-  P = [STAIR_TOP, ...P];
-  P = fillet(P, iL + 1, 6.5);
-  // run into ISEC's west entrance: the OSM end node (162.2,220.5) is the entrance in ISEC's facade notch
-  const END = P[P.length - 1], PRE = P[P.length - 2], el = len(PRE, END);
-  P[P.length - 1] = [END[0] - (END[0] - PRE[0]) / el * 0.1, END[1] - (END[1] - PRE[1]) / el * 0.1];
+  P = [STAIR_TOP, ...P.slice(0, iL + 1), DECK_END];
   P = chaikin(P, 2);
   const Q = resample(P, 1.0);
   const N = Q.length, S = Q[N - 1].s;
   const near = (x, z) => { let bi = 0, bd = Infinity; for (let i = 0; i < N; i++) { const d = (Q[i].x - x) ** 2 + (Q[i].z - z) ** 2; if (d < bd) { bd = d; bi = i; } } return bi; };
-  const sA = Q[near(69.1 - 0.5, 193.3)].s;          // end of the flat north landing
+  const sA = Q[near(69.1 - 0.5, 193.3)].s;          // end of the north landing's head (stair side)
   const iLand = near(122, 250.1);
   // last sample whose deck edges are still over / at the south cut wall
   let iCut = 0;
   for (let i = 0; i < N; i++) { const l = off(Q[i], -HW), r = off(Q[i], HW); if (Math.min(l[0] + l[1], r[0] + r[1]) < CUT_S && i < iLand) iCut = i; }
   const sCut = Q[iCut].s + 1.0;
-  const yAt = (s) => (s <= sA ? Y_NORTH : s <= sCut ? Y_NORTH + (Y_CUT - Y_NORTH) * (s - sA) / (sCut - sA) : Y_CUT + (Y_END - Y_CUT) * (s - sCut) / (S - sCut));
+  // LiDAR profile -> game y (datum: Snell plaza at the north landing, Columbus Ave grade at the deck end)
+  const PS = PROFILE.map(([x, z, h]) => [Q[near(x, z)].s, h]).sort((a, b) => a[0] - b[0]);
+  PS[0][0] = 0; PS[PS.length - 1][0] = S;
+  const sFlat = PS[1][0];
+  const navd = (s) => { for (let k = 1; k < PS.length; k++) if (s <= PS[k][0]) return PS[k - 1][1] + (PS[k][1] - PS[k - 1][1]) * (s - PS[k - 1][0]) / ((PS[k][0] - PS[k - 1][0]) || 1); return PS[PS.length - 1][1]; };
+  const datum = (s) => DATUM_N + (DATUM_S - DATUM_N) * Math.max(0, Math.min(1, (s - sFlat) / (S - sFlat)));
+  const yAt = (s) => navd(s) - datum(s);
   for (const q of Q) q.y = yAt(q.s);
-  const grade = ((Y_CUT - Y_END) / (S - sCut) * 100).toFixed(1);
+  // light smoothing of the piecewise-linear profile (keeps the flat landing and the end level)
+  { const ys = Q.map((q) => q.y); for (let i = 1; i < N - 1; i++) if (Q[i].s > sFlat + 1 && Q[i].s < S - 1.5) Q[i].y = (ys[i - 1] + 2 * ys[i] + ys[i + 1]) / 4; }
+  const yMax = Math.max(...Q.map((q) => q.y));
   const sLand = Q[iLand].s;
-  // which side is the cut / inner side of the turn at the landing (left turn -> -1)
-  const tIn = Q[Math.max(0, iLand - 8)], tOut = Q[Math.min(N - 1, iLand + 8)];
-  const IN = Math.sign(tIn.tx * tOut.tz - tIn.tz * tOut.tx) < 0 ? -1 : 1, OUT = -IN;
+  // IN = east side (Snell side at the north end, then over the tracks: fins + glazing), OUT = west side (solid wall)
+  const q10 = Q[Math.min(N - 1, 10)];
+  const IN = off(q10, 1)[0] > q10.x ? 1 : -1, OUT = -IN;
 
   // ---- deck slab, soffit, fascia girders
   const yTop = (q) => q.y, yBot = (q) => (q.y - GIRDER < 0.9 ? 0.0 : q.y - GIRDER);
@@ -302,28 +309,24 @@ export async function build(ctx) {
   {
     const a = Q[0], l = off(a, -HW), r = off(a, HW);
     K.add('corten', strip([{ ...a, x: l[0], z: l[1], nx: -a.tx, nz: -a.tz, s: 0 }, { ...a, x: r[0], z: r[1], nx: -a.tx, nz: -a.tz, s: W }], 0, 1, 0, (q) => Y_NORTH - GIRDER, () => Y_NORTH - 0.01));
+    // girder end face at the deck end (seen from the service road below; the deck top meets the plaza flush)
+    const e = Q[N - 1], el = off(e, -HW), er = off(e, HW);
+    K.add('corten', strip([{ ...e, x: el[0], z: el[1], nx: e.tx, nz: e.tz, s: 0 }, { ...e, x: er[0], z: er[1], nx: e.tx, nz: e.tz, s: W }], 0, 1, 0, () => e.y - GIRDER, () => e.y - 0.02));
   }
 
-  // ---- parapets. West/outer side of the span: tall near-solid wall of large, slightly canted panels over a
-  // perforated base band (Commons 54954549020, "ISEC Bridge 01"); east/cut side: canted panels with glass slits on
-  // the north part, tall narrow fins with clear polycarbonate over the tracks ("ISEC Bridge 02"); both sides drop to
-  // low canted panels at the south landing / walkway ("ISEC Pedestrian Bridge 01-05").
-  let sFin = sA;   // east side: wide canted panels with glass slits, then narrow fins + polycarbonate over the NEC tracks
-  for (const q of Q) { const p = off(q, IN * HW); if (p[0] + p[1] > NEC_N) { sFin = Math.max(sA + 2, q.s); break; } }
-  const sWallEnd = sCut - 6;
-  const typeAt = (sd, s) => {
-    if (s < sA - 0.5) return 'low';
-    if (sd === OUT) return s <= sWallEnd ? 'wall' : 'low';
-    return s < sFin ? 'mid' : s <= sCut + 1.5 ? 'fin' : 'low';
-  };
+  // ---- parapets (owner photos 2026-12, Commons 54954549020 / "ISEC Bridge 01-02"): west/outer side = one tall
+  // (~2.2-2.5 m), solid, gently curving Cor-Ten wall of large slightly canted plates from the north landing to the deck
+  // end; east side (Snell side, then over the tracks) = tall narrow canted fins with clear glazing behind, also to the
+  // deck end, where the fins finish at the plaza. Low panels only at the stair head.
+  const typeAt = (sd, s) => (s < sA - 0.5 ? 'low' : sd === OUT ? 'wall' : 'fin');
   // wall/mid/low = warped plates: ruled surface between the base line and an outward-leaning (12°) top line whose
   // height sweeps smoothly along the span; alternate plates sit 4 cm proud and overlap 6 cm (vertical seams).
   // fin = narrow canted plates over the NEC tracks, all canted the same way (sawtooth in "ISEC Bridge 01/02").
   const LEAN = Math.tan(0.21);
   const TYPES = {
-    wall: { pitch: 1.95, base: 0.86, inset: 0.15, hf: (s) => 1.85 + 0.32 * Math.sin(s * 0.27 + 0.7) + 0.12 * Math.sin(s * 0.71) },
+    wall: { pitch: 1.95, base: 0.12, inset: 0.15, fold: true, hf: (s) => 2.38 + 0.25 * Math.max(0, 1 - s / 60) + 0.06 * Math.sin(s * 0.11 + 0.7) },
     mid: { pitch: 1.45, base: 0.2, inset: 0.3, hf: (s) => 1.95 + 0.22 * Math.sin(s * 0.37 + 1.9) },
-    fin: { w: 1.15, pitch: 0.62, h: 2.75, base: 0.2, cant: 0.45, inset: 0.45 },
+    fin: { w: 0.16, pitch: 0.22, h: 2.55, base: 0.12, cant: 0.9, tilt: 0.09, inset: 0.22 },   // dense narrow leaning blades, ~0.3 m apart, glass between (owner photo 21)
     low: { pitch: 1.5, base: 0.2, inset: 0.3, hf: (s) => 1.22 + 0.1 * Math.sin(s * 0.45) },
   };
   const qAt = (s) => {
@@ -337,33 +340,38 @@ export async function build(ctx) {
     for (let k = 0; k <= n; k++) {
       const s = s0 + (s1 - s0) * k / n, q = qAt(s), h = T.hf(s), d0 = HW - T.inset + seam;
       const b = off(q, sd * d0), t = off(q, sd * (d0 + h * LEAN));
-      rows.push([[b[0], q.y + T.base, b[1]], [t[0], q.y + T.base + h, t[1]], k / n]);
+      if (T.fold) { // horizontal fold ~1/3 up: lower band leans out, upper sheet near-vertical
+        const hk = h * 0.34, dk = d0 + hk * 0.55, kk = off(q, sd * dk), tt = off(q, sd * (dk + (h - hk) * 0.09));
+        rows.push([[b[0], q.y + T.base, b[1]], [kk[0], q.y + T.base + hk, kk[1]], k / n, [tt[0], q.y + T.base + h, tt[1]]]);
+      } else rows.push([[b[0], q.y + T.base, b[1]], [t[0], q.y + T.base + h, t[1]], k / n]);
     }
-    for (let k = 0; k < n; k++) {
-      const [a0, a1, ua] = rows[k], [b0, b1, ub] = rows[k + 1];
+    const segs = T.fold ? [[0, 1], [1, 3]] : [[0, 1]];
+    for (const [i0, i1] of segs) for (let k = 0; k < n; k++) {
+      const a0 = rows[k][i0], a1 = rows[k][i1], ua = rows[k][2], b0 = rows[k + 1][i0], b1 = rows[k + 1][i1], ub = rows[k + 1][2];
       const ex = b0[0] - a0[0], ey = b0[1] - a0[1], ez = b0[2] - a0[2], fx = a1[0] - a0[0], fy = a1[1] - a0[1], fz = a1[2] - a0[2];
       let nx = ey * fz - ez * fy, ny = ez * fx - ex * fz, nz = ex * fy - ey * fx; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
       pos.push(...a0, ...b0, ...b1, ...a0, ...b1, ...a1);
       uv.push(ua, 0, ub, 0, ub, 1, ua, 0, ub, 1, ua, 1);
       for (let m = 0; m < 6; m++) nrm.push(nx, ny, nz);
     }
-    K.add('cortenFin', geo(pos, nrm, uv));
+    K.add(T.fold ? 'cortenSheet' : 'cortenFin', geo(pos, nrm, uv));
     // top edge lip (plate thickness reads from below / along the span)
-    K.add('corten', geo(...(() => { const p = [], nn = [], u = []; for (let k = 0; k < n; k++) { const a = rows[k][1], b = rows[k + 1][1]; p.push(a[0], a[1], a[2], b[0], b[1], b[2], b[0], b[1] - 0.03, b[2], a[0], a[1], a[2], b[0], b[1] - 0.03, b[2], a[0], a[1] - 0.03, a[2]); for (let m = 0; m < 6; m++) nn.push(0, 1, 0); u.push(0, 0, 1, 0, 1, 0.1, 0, 0, 1, 0.1, 0, 0.1); } return [p, nn, u]; })()));
+    K.add('corten', geo(...(() => { const p = [], nn = [], u = []; for (let k = 0; k < n; k++) { const a = rows[k][T.fold ? 3 : 1], b = rows[k + 1][T.fold ? 3 : 1]; p.push(a[0], a[1], a[2], b[0], b[1], b[2], b[0], b[1] - 0.03, b[2], a[0], a[1], a[2], b[0], b[1] - 0.03, b[2], a[0], a[1] - 0.03, a[2]); for (let m = 0; m < 6; m++) nn.push(0, 1, 0); u.push(0, 0, 1, 0, 1, 0.1, 0, 0, 1, 0.1, 0, 0.1); } return [p, nn, u]; })()));
   };
-  const spurS = spurRoad ? Q[near(spurRoad.p[spurRoad.p.length - 1][0], spurRoad.p[spurRoad.p.length - 1][1])].s : -1;
-  // apron stair opening on the outer side of the landing; spur opening
-  const sStairApron = sLand + 1.0;
-  const outerOpen = (s) => (Math.abs(s - sStairApron) < 3.0) || (spurS > 0 && Math.abs(s - spurS) < 2.1);
+  // east-side opening onto the elevator's grate landing (door centre projected on the path)
+  const qE = Q[near(ELEV_C[0] - ELEV_V[0] * 3.5, ELEV_C[1] - ELEV_V[1] * 3.5)], sElev = qE.s;
+  const innerOpen = (s) => Math.abs(s - sElev) < 1.25;
+  const outerOpen = () => false;
   for (const sd of [-1, 1]) {
     let s = 0.6, k = 0;
-    while (s < S - 0.5) {
+    while (s < S - 0.3) {
       if (sd === OUT && outerOpen(s)) { s += 0.5; continue; }
+      if (sd === IN && innerOpen(s)) { s += 0.25; continue; }
       const type = typeAt(sd, s), T = TYPES[type];
       if (type === 'fin') {
-        const q = qAt(s), ang = Math.atan2(q.tz, q.tx), h = T.h + Math.sin(s * 0.21) * 0.12;
+        const q = qAt(s), ang = Math.atan2(q.tz, q.tx), h = T.h + Math.sin(s * 0.21) * 0.06;
         const [x, z] = off(q, sd * (HW - T.inset));
-        K.add('cortenFin', panel(x, q.y + T.base, z, T.w, h, 0.03, ang - T.cant * sd, sd * 0.1));
+        K.add('cortenFin', panel(x, q.y + T.base, z, T.w, h, 0.025, ang - T.cant * sd, T.tilt * sd));
         s += T.pitch;
       } else {
         let s1 = Math.min(S - 0.1, s + T.pitch);
@@ -376,16 +384,18 @@ export async function build(ctx) {
   // perforated base band under the west wall; perforated band + polycarbonate + top channel behind the NEC fins
   const run = (sd, type) => { let a = -1, b = -1; for (let i = 0; i < N; i++) if (typeAt(sd, Q[i].s) === type) { if (a < 0) a = i; b = i; } return a < 0 ? null : [a, Math.min(N - 1, b + 1)]; };
   for (const sd of [-1, 1]) {
-    const r = run(sd, 'wall');
-    if (r) K.add('perf', strip(Q, r[0], r[1], sd * (HW - 0.15), (q) => q.y + 0.22, (q) => q.y + 0.88, { uScale: 1.6, vScale: 1.6 }));
     const f = run(sd, 'fin');
     if (f) {
-      K.add('perf', strip(Q, f[0], f[1], sd * (HW - 0.1), (q) => q.y + 0.22, (q) => q.y + 1.0, { uScale: 1.6, vScale: 1.6 }));
-      K.add('glassRail', strip(Q, f[0], f[1], sd * (HW - 0.1), (q) => q.y + 1.0, (q) => q.y + 2.85));
-      K.add('corten', strip(Q, f[0], f[1], sd * (HW - 0.08), (q) => q.y + 2.85, (q) => q.y + 2.93)); // top channel
+      // split around the elevator opening
+      const iO0 = near(qAt(sElev - 1.25).x, qAt(sElev - 1.25).z), iO1 = near(qAt(sElev + 1.25).x, qAt(sElev + 1.25).z);
+      for (const [a, b] of (sd === IN ? [[f[0], Math.max(f[0], iO0)], [Math.min(f[1], iO1), f[1]]] : [f])) {
+        if (b <= a) continue;
+        K.add('glassRail', strip(Q, a, b, sd * (HW - 0.06), (q) => q.y + 0.12, (q) => q.y + 2.62));   // full-height clear glass
+        K.add('corten', strip(Q, a, b, sd * (HW - 0.05), (q) => q.y + 2.62, (q) => q.y + 2.7)); // top channel
+      }
     }
   }
-  const tallRange = [Math.max(0, sA - 0.5), sCut + 1.5];
+  const tallRange = [Math.max(0, sA - 0.5), S];
   // parapet colliders (per side, per 6 m chunk, with the chunk's y range) — openings left out
   for (const sd of [-1, 1]) {
     let run = [];
@@ -400,7 +410,7 @@ export async function build(ctx) {
       }
       run = [];
     };
-    for (const q of Q) { if (sd === OUT && outerOpen(q.s)) { flushRun(); continue; } run.push(q); }
+    for (const q of Q) { if ((sd === OUT && outerOpen(q.s)) || (sd === IN && innerOpen(q.s))) { flushRun(); continue; } run.push(q); }
     flushRun();
   }
   // walkable deck (chunks of 6 samples, height by projection on the chunk's centreline)
@@ -431,14 +441,14 @@ export async function build(ctx) {
   };
   // north part (outside the cut: deck edges with x + z < CUT_N), ~12 m bays up to the north trench wall
   for (const s of [4.5, sA + 3.0, sA + 15.0, sA + 27.0]) { const q = Q[Math.round(s / (S / (N - 1)))]; const l = off(q, -HW), r = off(q, HW); if (Math.max(l[0] + l[1], r[0] + r[1]) < CUT_N - 1) pierAt(s); }
-  for (let s = sCut + 3.0; s < S; s += 11) pierAt(s, 3.0);
+  for (let s = sCut + 3.0; s < S - 2; s += 11) pierAt(s, 3.0);
 
-  // ---- north grand stair to the Snell Library courtyard: two granite flights of 11 risers with a granite landing,
+  // ---- north grand stair to the Snell Library courtyard: two granite flights of 13 risers with a granite landing,
   // solid granite cheek walls down to grade, Cor-Ten perforated parapets on both sides, stainless side + centre rails
   {
     const top = [Q[0].x, Q[0].z];
     const dx = top[0] - STAIR_FOOT[0], dz = top[1] - STAIR_FOOT[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, nx = -uz, nz = ux;
-    const NR = 22, NF = 11, LL = 1.6, rise = Y_NORTH / NR, tread = (L - LL) / NR, SW = 6.2, ang = Math.atan2(uz, ux), CW = 0.4;
+    const NR = 26, NF = 13, LL = 1.6, rise = Y_NORTH / NR, tread = (L - LL) / NR, SW = 6.2, ang = Math.atan2(uz, ux), CW = 0.4;
     const along = (k) => (k < NF ? k * tread : LL + k * tread);             // start of tread k along the run
     for (let k = 0; k < NR; k++) K.add('graniteJ', panel(STAIR_FOOT[0] + ux * (along(k) + tread / 2), 0, STAIR_FOOT[1] + uz * (along(k) + tread / 2), tread + 0.02, (k + 1) * rise, SW, ang));
     const lc = NF * tread + LL / 2; // landing (solid to grade)
@@ -475,105 +485,41 @@ export async function build(ctx) {
     }
   }
 
-  // ---- apron stair from the south landing down to the EXP / Columbus Ave walk (toward OSM node 130.8,255.3)
+  // ---- elevator tower beside the north landing (Snell side; owner photos 2026-12): charcoal metal panels with
+  // stainless corner trim and a tall slot window, stainless doors at deck level (facing the deck, over a steel-grate
+  // landing with stainless/mesh rails) and at grade (facing the Snell plaza, north). Decor only: no lift.
   {
-    const qa = Q[Math.round(sStairApron / (S / (N - 1)))];
-    const head = off(qa, OUT * HW);
-    const tgt = [130.8, 255.3];
-    let ux = tgt[0] - head[0], uz = tgt[1] - head[1]; const L0 = Math.hypot(ux, uz); ux /= L0; uz /= L0;
-    const nx = -uz, nz = ux, y0 = qa.y, NR = Math.max(2, Math.round((y0 - Y_PLAZA) / 0.165)), rise = (y0 - Y_PLAZA) / NR, tread = 0.33, SW = 5.6, L = NR * tread, ang = Math.atan2(uz, ux);
-    for (let k = 0; k < NR; k++) {
-      const c = (k + 0.5) * tread, h = y0 - k * rise;
-      K.add('graniteJ', panel(head[0] + ux * c, 0, head[1] + uz * c, tread + 0.02, h, SW, ang));
-    }
-    const poly = [[head[0] + nx * SW / 2 - ux * 0.6, head[1] + nz * SW / 2 - uz * 0.6], [head[0] + nx * SW / 2 + ux * L, head[1] + nz * SW / 2 + uz * L], [head[0] - nx * SW / 2 + ux * L, head[1] - nz * SW / 2 + uz * L], [head[0] - nx * SW / 2 - ux * 0.6, head[1] - nz * SW / 2 - uz * 0.6]];
-    ctx.walkable.addFn(poly, (x, z) => { const t = (x - head[0]) * ux + (z - head[1]) * uz; return t < 0 ? y0 : t >= L ? Y_PLAZA : y0 - Math.floor(t / tread) * rise; });
+    K.defMat('elevPanel', new THREE.MeshStandardMaterial({ color: 0x4c5054, roughness: 0.5, metalness: 0.55 }));
+    const ang = Math.atan2(ELEV_U[1], ELEV_U[0]);           // heading of the long (bridge-axis) side
+    K.add('elevPanel', panel(ELEV_C[0], 0, ELEV_C[1], ELEV_L, ELEV_H, ELEV_W, ang));
+    // roof cap + stainless trims: vertical corner angles, horizontal panel joints
+    K.add('aluminum', panel(ELEV_C[0], ELEV_H, ELEV_C[1], ELEV_L + 0.08, 0.12, ELEV_W + 0.08, ang));
+    for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const [x, z] = ELEV_PT(u * ELEV_L / 2, v * ELEV_W / 2); K.add('aluminum', panel(x, 0, z, 0.09, ELEV_H, 0.09, ang)); }
+    for (let y = 1.4; y < ELEV_H - 0.5; y += 2.4) K.add('aluminum', panel(ELEV_C[0], y, ELEV_C[1], ELEV_L + 0.03, 0.025, ELEV_W + 0.03, ang));
+    // slot windows (north and south faces) and the two door sets
+    const face = (u, v, y, w, h, mat, d = 0.03) => { const [x, z] = ELEV_PT(u, v); const along = Math.abs(u) > Math.abs(v) ? ang + Math.PI / 2 : ang; K.add(mat, panel(x, y, z, w, h, d, along)); };
+    face(ELEV_L / 2 + 0.02, -0.7, Y_NORTH + 0.4, 0.55, ELEV_H - Y_NORTH - 1.0, 'glassDarkSolid');
+    face(-ELEV_L / 2 - 0.02, -0.7, 0.6, 0.55, ELEV_H - 1.4, 'glassDarkSolid');
+    face(0.0, -ELEV_W / 2 - 0.02, Y_NORTH, 1.5, 2.45, 'aluminum', 0.05);       // deck-level door frame (west face)
+    face(0.0, -ELEV_W / 2 - 0.05, Y_NORTH + 0.05, 1.1, 2.25, 'glassDarkSolid', 0.03);
+    face(-ELEV_L / 2 - 0.02, 0.6, 0, 1.5, 2.45, 'aluminum', 0.05);             // grade door frame (north face)
+    face(-ELEV_L / 2 - 0.05, 0.6, 0.05, 1.1, 2.25, 'glassDarkSolid', 0.03);
+    ctx.colliders.addPolygon(ELEVATOR_FOOTPRINT, 0, ELEV_H + 0.15);
+    // grate landing from the deck edge to the door: dark grating slab on two steel stringers, mesh-infill rails
+    const e0 = off(qE, IN * (HW - 0.3)), dIn = ELEV_PT(0, -ELEV_W / 2);
+    const lx = dIn[0] - e0[0], lz = dIn[1] - e0[1], LL = Math.hypot(lx, lz), lang = Math.atan2(lz, lx), cx = (e0[0] + dIn[0]) / 2, cz = (e0[1] + dIn[1]) / 2, LW = 2.3;
+    K.add('metalDark', panel(cx, Y_NORTH - 0.06, cz, LL, 0.06, LW, lang));
+    for (let k = 0; k < LL / 0.12; k++) { const t = -LL / 2 + 0.06 + k * 0.12; K.add('aluminum', panel(cx + Math.cos(lang) * t, Y_NORTH - 0.005, cz + Math.sin(lang) * t, 0.02, 0.01, LW - 0.05, lang)); }
+    const nx = -Math.sin(lang), nz = Math.cos(lang);
     for (const sd of [-1, 1]) {
-      const ox = nx * sd * SW / 2, oz = nz * sd * SW / 2;
-      const a = [head[0] + ox, head[1] + oz], b = [head[0] + ox + ux * L, head[1] + oz + uz * L];
-      K.add('corten', panel((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, L, y0 + 0.2, 0.06, ang)); // rust cheek walls
-      K.add('aluminum', bar([a[0] - nx * sd * 0.25, y0 + 0.9, a[1] - nz * sd * 0.25], [b[0] - nx * sd * 0.25, 0.9, b[1] - nz * sd * 0.25], 0.05));
-      ctx.colliders.addPolyline([a, b], 0, y0 + 1.0);
+      const a0 = [e0[0] + nx * sd * (LW / 2 - 0.05), e0[1] + nz * sd * (LW / 2 - 0.05)], a1 = [dIn[0] + nx * sd * (LW / 2 - 0.05), dIn[1] + nz * sd * (LW / 2 - 0.05)];
+      K.add('metalDark', panel((a0[0] + a1[0]) / 2, Y_NORTH - 0.45, (a0[1] + a1[1]) / 2, LL, 0.4, 0.12, lang));
+      for (const hy of [1.07, 0.1]) K.add('aluminum', bar([a0[0], Y_NORTH + hy, a0[1]], [a1[0], Y_NORTH + hy, a1[1]], hy > 1 ? 0.05 : 0.04));
+      for (const p of [a0, a1]) K.add('aluminum', bar([p[0], Y_NORTH, p[1]], [p[0], Y_NORTH + 1.07, p[1]], 0.05));
+      K.add('glassRail', panel((a0[0] + a1[0]) / 2, Y_NORTH + 0.12, (a0[1] + a1[1]) / 2, LL, 0.93, 0.01, lang));   // stainless mesh infill
+      ctx.colliders.addPolyline([a0, a1], Y_NORTH - 0.5, Y_NORTH + 1.2);
     }
-  }
-  // raised plaza node (granite-edged, paved) + ramp along the EXP–ISEC walk down to Columbus Ave grade
-  {
-    const RN = 3.4, ring = [];
-    for (let k = 0; k < 24; k++) ring.push([PLAZA[0] + Math.cos(k / 24 * Math.PI * 2) * RN, PLAZA[1] + Math.sin(k / 24 * Math.PI * 2) * RN]);
-    const disc = new THREE.CircleGeometry(RN, 24); disc.rotateX(-Math.PI / 2); disc.translate(PLAZA[0], Y_PLAZA, PLAZA[1]);
-    const du = disc.attributes.uv; for (let k = 0; k < du.count; k++) du.setXY(k, 0.3 + du.getX(k) * 0.4, du.getY(k) * 0.4);
-    K.add('deck', disc);
-    const rq = ring.concat([ring[0]]).map((p, k, A) => { const b = A[Math.min(A.length - 1, k + 1)], a = A[Math.max(0, k - 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return { x: p[0], z: p[1], s: k * 0.9, y: Y_PLAZA, tx: (b[0] - a[0]) / l, tz: (b[1] - a[1]) / l, nx: -(b[1] - a[1]) / l, nz: (b[0] - a[0]) / l }; });
-    K.add('graniteJ', strip(rq, 0, rq.length - 1, 0, () => 0, () => Y_PLAZA + 0.02, { uScale: 2, vScale: 2 }));
-    ctx.walkable.addFlat(ring, Y_PLAZA);
-    // stainless edge railing (same as the ramps), open where the loop ramp, apron stair and Columbus ramp arrive
-    {
-      const gaps = [];
-      const dirTo = (p) => Math.atan2(p[1] - PLAZA[1], p[0] - PLAZA[0]);
-      if (loopRoad) gaps.push(dirTo(loopRoad.p[1]));
-      const cw0 = roads.find((r) => r.name === undefined && Math.hypot(r.p[0][0] - PLAZA[0], r.p[0][1] - PLAZA[1]) < 1 && Math.hypot(r.p[r.p.length - 1][0] - 175.3, r.p[r.p.length - 1][1] - 317.5) < 1);
-      if (cw0) gaps.push(dirTo(cw0.p[2] || cw0.p[1]));
-      gaps.push(dirTo(off(Q[Math.round((sLand + 1.0) / (S / (N - 1)))], OUT * HW)));
-      const open = (a) => gaps.some((g) => Math.abs(Math.atan2(Math.sin(a - g), Math.cos(a - g))) < 0.5);
-      const RR = RN - 0.1;
-      let runPts = [];
-      const flushR = () => { if (runPts.length > 1) ctx.colliders.addPolyline(runPts, 0, Y_PLAZA + 1.1); runPts = []; };
-      for (let k = 0; k <= 48; k++) {
-        const a = k / 48 * Math.PI * 2;
-        if (open(a)) { flushR(); continue; }
-        const p = [PLAZA[0] + Math.cos(a) * RR, PLAZA[1] + Math.sin(a) * RR];
-        if (runPts.length) { const q = runPts[runPts.length - 1]; for (const hy of [1.07, 0.55]) K.add('aluminum', bar([q[0], Y_PLAZA + hy, q[1]], [p[0], Y_PLAZA + hy, p[1]], hy > 1 ? 0.05 : 0.03)); }
-        if (k % 3 === 0) K.add('aluminum', bar([p[0], Y_PLAZA, p[1]], [p[0], Y_PLAZA + 1.07, p[1]], 0.05));
-        runPts.push(p);
-      }
-      flushR();
-    }
-    const cr = roads.find((r) => r.name === undefined && Math.hypot(r.p[0][0] - PLAZA[0], r.p[0][1] - PLAZA[1]) < 1 && Math.hypot(r.p[r.p.length - 1][0] - 175.3, r.p[r.p.length - 1][1] - 317.5) < 1);
-    if (cr) {
-      const QC0 = resample(chaikin(cr.p.map((p) => [p[0], p[1]]), 2), 0.8);
-      const QC = QC0.filter((q) => q.s >= RN - 0.3 && q.s <= RN + 34);
-      const c0 = QC[0].s, c1 = QC[QC.length - 1].s, n = QC.length, hw = RAMP_W / 2;
-      for (const q of QC) q.y = Y_PLAZA + (0.17 - Y_PLAZA) * (q.s - c0) / (c1 - c0);
-      K.add('deck', band(QC, 0, n - 1, -hw, hw, (q) => q.y, false, W, HW));
-      for (const sd of [-1, 1]) {
-        K.add('graniteJ', strip(QC, 0, n - 1, sd * hw, () => 0, (q) => q.y + 0.08, { uScale: 3, vScale: 3 }));
-        const rail = QC.map((q) => off(q, sd * (hw - 0.08)));
-        for (let k = 0; k < n; k += 2) K.add('aluminum', bar([rail[k][0], QC[k].y, rail[k][1]], [rail[k][0], QC[k].y + 1.07, rail[k][1]], 0.05));
-        for (let k = 0; k < n - 1; k++) for (const hy of [1.07, 0.55]) K.add('aluminum', bar([rail[k][0], QC[k].y + hy, rail[k][1]], [rail[k + 1][0], QC[k + 1].y + hy, rail[k + 1][1]], hy > 1 ? 0.05 : 0.03));
-        ctx.colliders.addPolyline(rail, 0, Y_PLAZA + 1.1);
-      }
-      for (let k = 0; k < n - 1; k += 6) { const seg = QC.slice(k, Math.min(n, k + 7)); ctx.walkable.addFn([...seg.map((q) => off(q, -hw)), ...seg.slice().reverse().map((q) => off(q, hw))], chunkFn(seg)); }
-    }
-  }
-
-  // ---- spur + teardrop loop ramp (galvanised pipe railings) down to the plaza at (130.8, 255.3)
-  if (spurRoad && loopRoad) {
-    const pts = [...spurRoad.p.slice().reverse().map((p) => [p[0], p[1]]), ...loopRoad.p.slice().reverse().slice(1).map((p) => [p[0], p[1]])];
-    const QR0 = resample(chaikin(pts, 2), 0.8);
-    // start where the ramp leaves the walkway's outer edge
-    const iJ = near(pts[0][0], pts[0][1]);
-    const yJ = Q[iJ].y;
-    let k0 = 0;
-    for (let k = 0; k < QR0.length; k++) { const j = near(QR0[k].x, QR0[k].z); if (Math.hypot(QR0[k].x - Q[j].x, QR0[k].z - Q[j].z) > HW - 0.3) { k0 = k; break; } }
-    const QR = QR0.slice(k0);
-    const s0 = QR[0].s, s1 = QR[QR.length - 1].s;
-    for (const q of QR) q.y = yJ + (Y_PLAZA - yJ) * (q.s - s0) / (s1 - s0);
-    const n = QR.length, hw = RAMP_W / 2;
-    K.add('deck', band(QR, 0, n - 1, -hw, hw, (q) => q.y, false, W, HW));
-    for (const sd of [-1, 1]) {
-      K.add('graniteJ', strip(QR, 0, n - 1, sd * hw, () => 0, (q) => q.y + 0.08, { uScale: 3, vScale: 3 }));
-      // galvanised railing: posts every ~1.8 m, top + mid rail
-      const rail = QR.map((q) => off(q, sd * (hw - 0.08)));
-      for (let k = 0; k < n; k += 2) K.add('aluminum', bar([rail[k][0], QR[k].y, rail[k][1]], [rail[k][0], QR[k].y + 1.07, rail[k][1]], 0.05));
-      for (let k = 0; k < n - 1; k++) {
-        for (const hy of [1.07, 0.55]) K.add('aluminum', bar([rail[k][0], QR[k].y + hy, rail[k][1]], [rail[k + 1][0], QR[k + 1].y + hy, rail[k + 1][1]], hy > 1 ? 0.05 : 0.03));
-      }
-      ctx.colliders.addPolyline(rail, 0, Math.max(...QR.map((q) => q.y)) + 1.1);
-    }
-    for (let k = 0; k < n - 1; k += 6) {
-      const seg = QR.slice(k, Math.min(n, k + 7));
-      ctx.walkable.addFn([...seg.map((q) => off(q, -hw)), ...seg.slice().reverse().map((q) => off(q, hw))], chunkFn(seg));
-    }
+    ctx.walkable.addFlat([[e0[0] + nx * LW / 2, e0[1] + nz * LW / 2], [dIn[0] + nx * LW / 2, dIn[1] + nz * LW / 2], [dIn[0] - nx * LW / 2, dIn[1] - nz * LW / 2], [e0[0] - nx * LW / 2, e0[1] - nz * LW / 2]], Y_NORTH);
   }
 
   K.flush(ctx.scene);
@@ -583,5 +529,5 @@ export async function build(ctx) {
   const span = Q.filter((q) => q.s <= sLand + 4);
   const poly = [...span.map((q) => off(q, -HW)), ...span.slice().reverse().map((q) => off(q, HW))];
   label(ctx, { name: meta.name, osmName: 'ISEC Pedestrian Bridge', zh: meta.zh, poly, teleport: { x: tq.x, z: tq.z, yaw: Math.atan2(-tq.tx, -tq.tz) } });
-  console.log(`[isec-bridge] path ${S.toFixed(1)} m, north landing to s=${sA.toFixed(1)}, cut wall s=${sCut.toFixed(1)} y=${yAt(sCut).toFixed(2)}, landing s=${sLand.toFixed(1)} y=${yAt(sLand).toFixed(2)}, ramp ${grade}%`);
+  console.log(`[isec-bridge] path ${S.toFixed(1)} m, flat north landing to s=${sFlat.toFixed(1)} y=${Q[0].y.toFixed(2)}, crest y=${yMax.toFixed(2)}, cut wall s=${sCut.toFixed(1)} y=${yAt(sCut).toFixed(2)}, end y=${Q[N - 1].y.toFixed(2)}; IN side x at elevator ${off(qE, IN * HW)[0].toFixed(1)}`);
 }
