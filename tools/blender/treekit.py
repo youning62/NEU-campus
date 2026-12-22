@@ -4,7 +4,7 @@ Run inside Blender (headless: blender -b --python your_script.py). Everything on
 object with TWO materials for the whole kit:
   treekit_bark  opaque, vertex colour 'Col' (trunks, branches, shrub cores)
   treekit_twig  alpha-clipped, double-sided cards on one shared 1024² atlas 'treekit_atlas' (packed into the .blend)
-                tiles: bare twigs | conifer spray (dark green) | larch spray (gold) | evergreen leaves
+                tiles: bare twigs | conifer spray (dark green) | larch sprays (gold-tan, rusty brown) | evergreen leaves
 So a whole site's planting costs two draw calls.
 
 API
@@ -17,7 +17,11 @@ API
               'columnar'  narrow upright (pear / hornbeam 'Fastigiata')
         dbh: trunk diameter at breast height in m (0.06-0.10 young, 0.3-0.6 mature); scales trunk and limbs.
         bark: optional sRGB hex ('#d8d4cc' for birch); default grey-brown.
-    kb.conifer(seed, height, kind='spruce', loc=...)     kind: 'spruce' | 'fir' | 'larch_gold' | 'yew'
+        crown_base (alias clear_trunk): height in m where branching starts (clear trunk below), e.g. 8.0 for a
+              mature street oak / elm with a 0.6 m trunk; default = the form's own fraction of the height.
+    kb.conifer(seed, height, kind='spruce', loc=...)     kind: 'spruce' | 'fir' | 'larch_gold' | 'larch_winter' | 'yew'
+        larch_gold: open, see-through whorls, muted gold-tan; larch_winter: same form, rusty brown (dawn redwood
+        in winter). Aliases: 'larch' -> larch_gold, 'dawn_redwood' -> larch_winter.
         irregular whorls of drooping, crossed branch cards (no stacked cones).
     kb.shrub(seed, kind='boxwood', size=1.0, loc=...)    kind: 'rhodo' | 'boxwood' | 'winter_bare'; size = height in m
     ob = kb.build(collection=None, name=None)            -> bpy object (one mesh, both materials); returns None if empty
@@ -34,7 +38,8 @@ except ImportError:          # importable outside Blender for the geometry code
     bpy = None
 
 ATLAS = 1024
-TILE = {'twig': (0.0, 0.5, 0.5, 1.0), 'spray': (0.5, 0.5, 1.0, 1.0), 'larch': (0.0, 0.0, 0.5, 0.5), 'leaf': (0.5, 0.0, 1.0, 0.5)}
+TILE = {'twig': (0.0, 0.5, 0.5, 1.0), 'spray': (0.5, 0.5, 1.0, 1.0), 'larch': (0.0, 0.0, 0.25, 0.5), 'larch_w': (0.25, 0.0, 0.5, 0.5),
+        'leaf': (0.5, 0.0, 1.0, 0.5)}   # the two larch tiles are half-width (drawn x-compressed, cards stretch them back)
 
 
 def _lin(hexs):
@@ -62,9 +67,11 @@ def _atlas_pixels():
     img = np.zeros((ATLAS, ATLAS, 4), np.float32)
     T = ATLAS // 2
 
+    TW = [T]                                                # current tile width (half for the larch tiles)
+
     def stamp(ox, oy, x, y, r, col):
         x0, x1, y0, y1 = int(x - r - 1), int(x + r + 2), int(y - r - 1), int(y + r + 2)
-        x0, y0 = max(x0, 0), max(y0, 0); x1, y1 = min(x1, T), min(y1, T)
+        x0, y0 = max(x0, 0), max(y0, 0); x1, y1 = min(x1, TW[0]), min(y1, T)
         if x1 <= x0 or y1 <= y0: return
         yy, xx = np.mgrid[y0:y1, x0:x1]
         m = (xx - x) ** 2 + (yy - y) ** 2 <= r * r
@@ -95,9 +102,14 @@ def _atlas_pixels():
 
     # sprays (conifers): branchlets from the bottom centre fanning up the tile (card 'up' = along the branch),
     # dense short needles either side; tiles 'spray' (dark blue-green) and 'larch' (gold-tan, sparser)
-    def spray(ox, oy, base, var, density, nl):
-        for s in range(5):
-            ang = math.pi / 2 + (s - 2) * 0.28 + rr.uniform(-0.08, 0.08); p = (T / 2 + rr.uniform(-6, 6), T - 6)
+    _line0 = line
+
+    def spray(ox, oy, base, var, density, nl, nb=5, sx=1.0, rn=(1.7, 1.1), fan=0.28):
+        TW[0] = int(T * sx)
+        X = lambda q: (TW[0] / 2 + (q[0] - T / 2) * sx, q[1])          # x-compress about the tile centre
+        def line(ox_, oy_, a, b, r0, r1, col): _line0(ox_, oy_, X(a), X(b), r0, r1, col)
+        for s in range(nb):
+            ang = math.pi / 2 + (s - (nb - 1) / 2) * fan + rr.uniform(-0.08, 0.08); p = (T / 2 + rr.uniform(-6, 6), T - 6)
             L = T * (0.92 if s == 2 else rr.uniform(0.6, 0.8)); pts = [p]; bend = rr.uniform(-0.25, 0.25)
             for k in range(1, 9):
                 a = ang + bend * k / 8; q = pts[-1]; pts.append((q[0] + math.cos(a) * L / 8, q[1] - math.sin(a) * L / 8))
@@ -109,15 +121,19 @@ def _atlas_pixels():
                     nx, ny = -d[1] * side, d[0] * side
                     e = (q[0] + (nx * 0.85 + d[0] * 0.5) * tl, q[1] + (ny * 0.85 + d[1] * 0.5) * tl)
                     c = tuple(max(0, min(1, x + rr.uniform(-var, var))) for x in base)
-                    line(ox, oy, q, e, 1.7, 1.1, c + (1.0,))
+                    line(ox, oy, q, e, rn[0], rn[1], c + (1.0,))
+        TW[0] = T
     spray(T, 0, (0.10, 0.20, 0.10), 0.04, 44, 30)          # spruce / fir: dark blue-green
-    spray(0, T, (0.55, 0.40, 0.16), 0.08, 26, 26)          # larch in early winter: gold-tan, sparser
+    # larch / dawn redwood: open, see-through sprays (few short needles); muted gold-tan (late autumn) and
+    # rusty brown (winter: dawn redwood's russet branchlets)
+    spray(0, T, (0.47, 0.40, 0.27), 0.06, 20, 26, nb=5, sx=0.5, rn=(1.6, 1.0), fan=0.36)
+    spray(T // 2, T, (0.36, 0.24, 0.17), 0.05, 18, 24, nb=5, sx=0.5, rn=(1.6, 1.0), fan=0.36)
 
     # tile 'leaf' (bottom-right): overlapping elliptic evergreen leaves (rhodo / boxwood / yew)
     ox, oy = T, T
     for k in range(1400):
         x, y = rr.uniform(12, T - 12), rr.uniform(12, T - 12)
-        if math.hypot(x - T / 2, y - T / 2) > T * 0.47: continue
+        if math.hypot(x - T / 2, y - T / 2) > T * 0.44: continue          # keeps every leaf inside the tile
         a = rr.uniform(0, math.pi); L, W = rr.uniform(9, 17), rr.uniform(3.5, 6)
         g = rr.uniform(0.75, 1.15); col = (0.09 * g, 0.19 * g, 0.08 * g, 1.0)
         ca, sa = math.cos(a), math.sin(a)
@@ -168,10 +184,12 @@ FORMS = {
     'multistem': (0.10, 4, 22, 0.50, 0.45, 4, 3, 0.9),
     'columnar':  (0.25, 9, 20, 0.25, 0.60, 1, 2, 0.8),
 }
+CONIFER_ALIAS = {'larch': 'larch_gold', 'dawn_redwood': 'larch_winter'}
 CONIFERS = {   # crown base, radius/h, whorl spacing, branches/whorl, droop(deg), tile, profile exponent
     'spruce':     (0.06, 0.22, 0.30, 6, 22, 'spray', 0.95),
     'fir':        (0.08, 0.20, 0.30, 6, 14, 'spray', 1.0),
-    'larch_gold': (0.10, 0.24, 0.36, 6, 30, 'larch', 0.9),
+    'larch_gold':   (0.10, 0.22, 0.42, 5, 30, 'larch', 0.9),     # thin, open whorls (larch / dawn redwood, late autumn)
+    'larch_winter': (0.10, 0.22, 0.42, 5, 30, 'larch_w', 0.9),   # same form, muted rusty brown (winter)
     'yew':        (0.04, 0.30, 0.24, 7, 10, 'leaf', None),
 }
 
@@ -233,9 +251,11 @@ class Batch:
             self.F.append((base + rings * seg + j, base + rings * seg + (j + 1) % seg, top)); self.M.append(0); self.tris += 1
 
     # -- plants
-    def bare_tree(self, seed, height, dbh=0.15, form='oval', loc=(0.0, 0.0, 0.0), bark=None):
+    def bare_tree(self, seed, height, dbh=0.15, form='oval', loc=(0.0, 0.0, 0.0), bark=None, crown_base=None, clear_trunk=None):
         rr = random.Random(seed)
         tf, n1, spread, cw, rise, stems, n2, cardk = FORMS[form]
+        cbase = crown_base if crown_base is not None else clear_trunk
+        if cbase is not None: tf = max(0.04, min(0.8, cbase / height))      # height (m) where branching starts
         bcol = _lin(bark or '#4a433d'); bcol = tuple(c * rr.uniform(0.9, 1.1) for c in bcol)
         r0 = dbh / 2 * 1.15
         crown_r = height * cw * 0.5 * rr.uniform(0.9, 1.1)
@@ -304,6 +324,7 @@ class Batch:
 
     def conifer(self, seed, height, kind='spruce', loc=(0.0, 0.0, 0.0)):
         rr = random.Random(seed)
+        kind = CONIFER_ALIAS.get(kind, kind); larch = kind.startswith('larch')
         cb, rk, sp, nb, droop, tile, ex = CONIFERS[kind]
         R = height * rk * rr.uniform(0.9, 1.1); trunk_r = max(0.05, height * 0.018)
         self._tube([(loc[0], loc[1], loc[2] - 0.1), (loc[0], loc[1], loc[2] + height * 0.5), (loc[0], loc[1], loc[2] + height * 0.97)],
@@ -322,9 +343,10 @@ class Batch:
                 p = (loc[0], loc[1], loc[2] + z + rr.uniform(-0.05, 0.05))
                 side = _n((-math.sin(a), math.cos(a), 0.0))
                 tilt = _n(_add(side, (0, 0, 1), rr.uniform(0.5, 1.1)))         # spray tilted ~30-50 deg: reads from the side and above
-                w = L * (1.0 if kind != 'yew' else 1.1)
+                w = L * (1.1 if kind == 'yew' else 0.85 if larch else 1.0)
                 self._card(p, d, tilt, w, L * 1.08, tile, centered=False)
-                up = _n(_cross(d, side)); self._card(p, d, up, w * 0.85, L, tile, centered=False)   # vertical twin for side views
+                if not larch or rr.random() < 0.7:                                # larches: twin on most branches only
+                    up = _n(_cross(d, side)); self._card(p, d, up, w * 0.85, L, tile, centered=False)   # vertical twin for side views
                 if kind in ('yew', 'spruce') and L > 0.8:
                     self._card(_add(p, d, L * 0.45), d, _n(_add(side, (0, 0, 1), 0.9)), w * 0.7, L * 0.6, tile, centered=False)
             az += rr.uniform(0.4, 1.1); z += sp * rr.uniform(0.8, 1.25)
@@ -376,9 +398,9 @@ class Batch:
         return ob
 
 
-def bare_tree(seed, height, dbh=0.15, form='oval', loc=(0, 0, 0), bark=None, collection=None):
+def bare_tree(seed, height, dbh=0.15, form='oval', loc=(0, 0, 0), bark=None, collection=None, crown_base=None, clear_trunk=None):
     """one tree as its own object (for many plants use a Batch: one object, two draw calls)"""
-    kb = Batch('tree_%d' % seed); kb.bare_tree(seed, height, dbh, form, loc, bark); return kb.build(collection)
+    kb = Batch('tree_%d' % seed); kb.bare_tree(seed, height, dbh, form, loc, bark, crown_base, clear_trunk); return kb.build(collection)
 
 
 def conifer(seed, height, kind='spruce', loc=(0, 0, 0), collection=None):
@@ -390,6 +412,7 @@ def shrub(seed, kind='boxwood', size=1.0, loc=(0, 0, 0), collection=None):
 
 
 if __name__ == '__main__':      # self-test: triangle counts per plant type
+    kb = Batch(); kb.bare_tree(1, 18, 0.6, 'oval', crown_base=8.0); print('bare_tree 18 m crown_base 8', kb.tris)
     for args in [('bare', 5, 0.08, 'oval'), ('bare', 14, 0.45, 'oval'), ('bare', 12, 0.4, 'vase'), ('bare', 6, 0.1, 'multistem'), ('bare', 8, 0.2, 'columnar')]:
         kb = Batch(); kb.bare_tree(1, args[1], args[2], args[3]); print('bare_tree', args[1:], kb.tris)
     for k in CONIFERS:
