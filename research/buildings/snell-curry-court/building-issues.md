@@ -7,11 +7,11 @@ are kept in the gitignored `refs/user-2026-12/` folders and are reference only.
 
 ## Hayden Hall (`hayden-hall.js`)
 
-1. **Missing exterior fire stair, east face (court-25, court-26).** A black painted steel stair, the kind you'd expect
+1. **Missing exterior fire stair, SE-facing facade toward the court (court-25, court-26).** A black painted steel stair, the kind you'd expect
    on a fire escape. It runs from the court up to a landing at the first-floor double door, with a steel balustrade
    on the landing. The flight rises along the facade, from the south end toward the north. A small railed area at
    ground level sits under the landing.
-   - Position: the east facade facing the court's sunken landing, about (89–96, 52–60). This is approximate, from court-25, where the stair is seen NW of the landing.
+   - Position: the facade line (82.0, 57.6) → (91.7, 74.7), about (85–90, 62–69). This is approximate, from the bearing in court-25 (camera on the sunken landing near (100, 62.6)): the stair sits right of centre, west of the camera.
    - The court paving reaches the facade there at walk level, y 0.07. The stair foot should land on that.
 2. **Missing red "N" banners (court-25/26 background).** Red banners with a white "N" are mounted on the facade
    facing the court. Draw them as plain red banners with a white N; don't copy them from the photos.
@@ -35,9 +35,10 @@ are kept in the gitignored `refs/user-2026-12/` folders and are reference only.
 
 ## Snell Library (`snell-library.js`)
 
-7. **Court edge.** The court paving stops 2.3 m in front of the entry front, (83.5, 127.3) → (68.2, 136.3). That is
-   the foot of the entry stair. The bottom step should land on that line at the court's paving height. The court will
-   be raised to the Snell module's final step-bottom height once it is confirmed.
+7. **Court edge (resolved with the Snell owner).** The court now stops at the edge in
+   `_site/snell-undercroft-plan.json`: the NW stair's bottom-step edge (81.18, 126.25) → (68.07, 133.74), the plinth
+   block to (66.94, 134.39) → (68.08, 136.37), and the low-wing ADA ramp (u 18.4–31.2, v −1.95–0). Within 1 m of that
+   edge the court paving tapers from 0.07 down to 0.0, the stair-foot height. No change needed unless the edge moves.
 8. **Distance check (snell-36).** From the centre of the compass rose, at about (82, 99.2), the photo seems to put
    the Snell entry steps about 15–20 m away. In the game they are about 28 m away. Please check the entry stair's
    extent and position against the BPDA ortho. The "SNELL LIBRARY" letters and the #LIKEAHUSKY column belong to
