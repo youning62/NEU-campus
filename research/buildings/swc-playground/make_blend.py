@@ -353,7 +353,7 @@ cyl(paint, (WS[0], 0, WS[1]), (WS[0], 1.55, WS[1]), 0.03, hexc(P['navy']), n=8)
 sc = []
 for k in range(24):
     a = 2 * math.pi * k / 24; sc.append((WS[0] + 0.24 * math.cos(a), 1.25 + 0.24 * math.sin(a), WS[1] - 0.04))
-face(sign, sc, (1, 1, 1, 1), hint=[0, 0, -1], uv=[(0.5 - 0.5 * math.cos(2 * math.pi * k / 24), 0.5 - 0.5 * math.sin(2 * math.pi * k / 24)) for k in range(24)])
+face(sign, sc, (1, 1, 1, 1), hint=[0, 0, -1], uv=[(0.5 - 0.5 * math.cos(2 * math.pi * k / 24), 0.5 + 0.5 * math.sin(2 * math.pi * k / 24)) for k in range(24)])   # face looks north: image u runs toward -x
 face(paint, [(p[0], p[1], p[2] + 0.015) for p in sc], hexc(P['navy']), hint=[0, 0, 1])
 
 # ================================================================== 4. swings: two yellow parabolic arches sharing a V foot, nest swings
