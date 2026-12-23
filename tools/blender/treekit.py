@@ -38,6 +38,10 @@ Seasons (optional, all off by default; the defaults above are unchanged):
         custom prop neuSeason='leaf'). glTF exports it as its own primitive, so the game can hide it in winter and
         swap its texture per season (src/world/lib/seasonal.js: any material named 'leaf_*'). Bark and twig geometry
         are identical to a leaves=False batch (the leaf cards use their own random stream). +~20 % triangles.
+        Per-plant colour key: the leaf cards of one plant (bare_tree / shrub call) share a key k = 0..LEAF_KEYS-1
+        stored as a whole-number offset of U (card U spans k+0.01 .. k+0.99; the image repeats, so it renders the
+        same); the game reads floor(U) for per-tree hue variation (key 0 = untinted; cards made outside a plant
+        call, e.g. by site scripts that drive _limb directly, get key 0).
     kb.bare_tree(..., lod=1)                             cheaper far model: 2 branch levels instead of 3, thinner
         tubes, bigger twig cards (~50 % of the triangles); lod=0 (default) is the normal tree.
 Coordinates are Blender's (Z up, metres); loc is the base of the trunk / shrub. Same seed = same plant.
@@ -216,6 +220,7 @@ def materials():
 
 LEAF_IMG = 512
 LEAF_NAME = 'treekit_leaf_v1'
+LEAF_KEYS = 8                        # per-plant colour keys on leaf cards (U offset, see Seasons)
 
 
 def _leaf_pixels():
@@ -298,6 +303,7 @@ class Batch:
         self.tris = 0; self._tint = None           # (list of tints, Random) while a tinted plant is being built
         self.leaves = bool(leaves); self._lr = random.Random(4049); self._lod = 0
         self._z = (0.0, 1.0)                       # base z and height of the plant being built (leaf-card shading)
+        self._key = 0                              # per-plant leaf colour key (U offset of the leaf cards)
 
     # -- primitives
     def _tube(self, pts, radii, sides, col):
@@ -336,8 +342,8 @@ class Batch:
         b = _add(b, up, -h * 0.06)
         q = [_add(b, s2, -w * k / 2), _add(b, s2, w * k / 2), _add(_add(b, s2, w * k / 2), up, h * k), _add(_add(b, s2, -w * k / 2), up, h * k)]
         z0, hh = self._z; f = 0.82 + 0.3 * max(0.0, min(1.0, (b[2] - z0) / max(hh, 0.1))) + lr.uniform(-0.06, 0.06)
-        base = len(self.V)
-        for v, uv in zip(q, [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]):
+        base = len(self.V); u0, u1 = self._key + 0.01, self._key + 0.99
+        for v, uv in zip(q, [(u0, 0.0), (u1, 0.0), (u1, 1.0), (u0, 1.0)]):
             self.V.append(v); self.UV.append(uv); self.C.append((f, f, f))
         self.F.append((base, base + 1, base + 2, base + 3)); self.M.append(2); self.tris += 2
 
@@ -380,8 +386,9 @@ class Batch:
     # -- plants
     def bare_tree(self, seed, height, dbh=0.15, form='oval', loc=(0.0, 0.0, 0.0), bark=None, crown_base=None, clear_trunk=None, lod=0):
         self._lod = lod; self._z = (loc[2], height)
+        if self.leaves: self._key = self._lr.randrange(LEAF_KEYS)
         try: self._bare_tree(seed, height, dbh, form, loc, bark, crown_base, clear_trunk)
-        finally: self._lod = 0
+        finally: self._lod = 0; self._key = 0
 
     def _bare_tree(self, seed, height, dbh, form, loc, bark, crown_base, clear_trunk):
         rr = random.Random(seed)
@@ -493,8 +500,9 @@ class Batch:
 
     def shrub(self, seed, kind='boxwood', size=1.0, loc=(0.0, 0.0, 0.0), leaf_tint=None):
         self._set_tint(leaf_tint, seed, loc[2], size); self._z = (loc[2], size)
+        if self.leaves and kind == 'winter_bare': self._key = self._lr.randrange(LEAF_KEYS)
         try: self._shrub(seed, kind, size, loc)
-        finally: self._tint = None
+        finally: self._tint = None; self._key = 0
 
     def _shrub(self, seed, kind, size, loc):
         rr = random.Random(seed); h = size; rx = size * rr.uniform(0.55, 0.75) * (1.3 if kind == 'rhodo' else 1.0)
@@ -577,5 +585,6 @@ if __name__ == '__main__':      # self-test: triangle counts per plant type
     keep = [i for i, m in enumerate(b.M) if m != 2]
     assert [b.M[i] for i in keep] == a.M and 2 in b.M
     vb = [b.V[j] for i in keep for j in b.F[i]]; va = [a.V[j] for f in a.F for j in f]; assert vb == va
+    ku = {int(b.UV[b.F[i][0]][0]) for i, m in enumerate(b.M) if m == 2}; assert ku <= set(range(LEAF_KEYS)), ku
     l1 = Batch(); l1.bare_tree(5, 12, 0.35, 'vase', lod=1)
-    print('season leaves: tris', a.tris, '->', b.tris, '; lod1', l1.tris, 'ok')
+    print('season leaves: tris', a.tris, '->', b.tris, 'keys', sorted(ku), '; lod1', l1.tris, 'ok')

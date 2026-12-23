@@ -1,0 +1,63 @@
+{
+ "image": [
+  2000,
+  1125
+ ],
+ "guess": {
+  "x": 75.29,
+  "z": 135.7,
+  "eye": 2.78,
+  "yaw": 300,
+  "pitch": 0,
+  "hfov": 110
+ },
+ "landmarks": [
+  {
+   "name": "void west pier, centre (u only) [photo opening u 32.3]",
+   "x": 83.16,
+   "z": 128.09,
+   "y": 1.1,
+   "u": 200
+  },
+  {
+   "name": "back-left corner column (new plan 32.95,7.5), base",
+   "x": 85.82,
+   "z": 134.86,
+   "y": 1.1,
+   "u": 936,
+   "v": 629
+  },
+  {
+   "name": "back column (new plan 39.8,7.5), base",
+   "x": 79.87,
+   "z": 138.26,
+   "y": 1.1,
+   "u": 1479,
+   "v": 807
+  },
+  {
+   "name": "floor-2 inner corner at the sill (32.6,7.5,5.6)",
+   "x": 86.12,
+   "z": 134.69,
+   "y": 5.6,
+   "u": 929,
+   "v": 293
+  },
+  {
+   "name": "floor-2 left face front end at the sill (33.7,0.2,5.6) [photo opening u 32.3]",
+   "x": 82.67,
+   "z": 128.25,
+   "y": 5.6,
+   "u": 250,
+   "v": 200
+  },
+  {
+   "name": "back column (39.8,7.5) top = F2",
+   "x": 79.87,
+   "z": 138.26,
+   "y": 4.45,
+   "u": 1479,
+   "v": 307
+  }
+ ]
+}

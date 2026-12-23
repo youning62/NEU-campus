@@ -166,11 +166,11 @@ export async function build(ctx) {
     return g;
   };
   // double-height (or single) recessed colonnade/entrance: u0..u1, y T..top, depth dep
-  const recess = (e, u0, u1, top, dep, { glassG = 'silver2x2', glass2 = 'silver2x2', two = true, doors = [], lamps = true } = {}) => {
+  const recess = (e, u0, u1, top, dep, { glassG = 'silver2x2', glass2 = 'silver2x2', two = true, doors = [], lamps = true, reveal = pre } = {}) => {
     const a = Math.min(e.s(u0), e.s(u1)), b = Math.max(e.s(u0), e.s(u1));
     const panes = two ? [[T, 4.3, glassG], [5.1, 6.9, glass2]] : [[T, top - 0.3, glassG]];
     const spandrels = two ? [[4.3, 5.1, pre], [6.9, top, pre]] : [[top - 0.3, top, pre]];
-    e.m.opening(e.i, a, b, T, top, { depth: dep, reveal: pre, panes, spandrels, lit: true });
+    e.m.opening(e.i, a, b, T, top, { depth: dep, reveal, panes, spandrels, lit: true });
     for (const [du, w] of doors) { const s = e.s(du); K.glass(e.F, s - w / 2, s + w / 2, T, T + 2.7, -dep + 0.04, 'door2', true); }
     if (two) K.box(pre, e.F, a, b, 4.3, 5.1, -dep, -dep + 0.35); // floor-2 slab edge
     if (lamps) { const n = Math.max(1, Math.round((b - a) / 3.2)); for (let k = 0; k < n; k++) { const s = a + (k + 0.5) * (b - a) / n; K.box(lamp, e.F, s - 0.2, s + 0.2, top - 0.04, top, -dep * 0.55 - 0.2, -dep * 0.55 + 0.2); } }
@@ -232,7 +232,8 @@ export async function build(ctx) {
   {
     const e = E(nwW, NW_WING[0], [83.5, 127.3]);
     const L = e.L, bw = L / 5;
-    recess(e, 0.5, L - 0.5, 4.6, 2.6, { two: false, glassG: 'silver2x2' });
+    // round 12 (Commons 01/05): the arcade glass 2.6 m back read flush -- dark granite head/jambs and dark glazing
+    recess(e, 0.5, L - 0.5, 4.6, 2.6, { two: false, glassG: 'black2x2', reveal: plinth });
     for (let k = 1; k < 5; k++) column(e, k * bw, -1.0, -0.2, T, 4.6, 0.75);
     // (terrace rail, ramp and walkable: undercroft plan / .blend)
     for (let k = 0; k < 5; k++) { group(e, (k + 0.5) * bw, 3, 1.3, 1.75, [F2]); group(e, (k + 0.5) * bw, 3, 1.3, 1.75, [F3]); }
@@ -247,18 +248,19 @@ export async function build(ctx) {
     const e = E(ent, [83.5, 127.3], [68.2, 136.3]);
     // double-height void (0..SOFFIT) and, right of it, the floor-2-high opening in front of the Lower Level vestibule;
     // void, U-shaped floor-2 glazing, columns, steps and the #LIKEAHUSKY column are modelled in the .blend
-    openGround(ent, W([31.2, 0]), W([33.7, 0]), F2S);   // arcade bay west of the void pier (owner photo snell-47)
-    openGround(ent, W([33.7, 0]), W([46.7, 0]), SOFFIT);
-    openGround(ent, W([46.7, 0]), [68.2, 136.3], F2S);
+    // round 12: void front u 32.3-47.0 (both solved Commons poses; facades.py protects the same opening and builds the
+    // left pier u 31.4-32.3 above F2S; its ground part is the plan's voidWestPier column)
+    openGround(ent, W([31.2, 0]), W([32.3, 0]), F2S);
+    openGround(ent, W([32.3, 0]), W([47.0, 0]), SOFFIT);
+    openGround(ent, W([47.0, 0]), [68.2, 136.3], F2S);
     // pier faces flanking the void (slightly projecting); the right pier is a free column below the soffit
-    K.box(pre, e.F, e.s(1.7), e.s(2.4), 0, 19.0, -0.01, 0.12);
-    K.box(pre, e.F, e.s(15.4), e.s(16.1), SOFFIT, 19.0, -0.01, 0.12);
+    K.box(pre, e.F, e.s(15.7), e.s(16.4), SOFFIT, 19.0, -0.01, 0.12);   // round 12: +0.3 with the void's right edge (u 47.0)
     letters(e.F, e.s(8.9), 8.95, 'SNELL  LIBRARY', 0.55);
-    K.box(pre, e.F, e.s(2.4), e.s(15.4), 7.85, 7.95, -0.01, 0.08); // soffit edge band
+    K.box(pre, e.F, e.s(1.1), e.s(15.8), 7.85, 7.95, -0.01, 0.08); // soffit edge band (u 32.3-47.0)
     ribbon(e, 2.9, 14.9, RIB[0], RIB[1]);
     group(e, 5.6, 4, 1.05, 1.6, [F4], 'silver1x1');
     group(e, 12.2, 4, 1.05, 1.6, [F4], 'silver1x1');
-    group(e, 0.85, 1, 1.0, 1, [F2, F3], 'silver1x1');
+    // (round 12: the F2/F3 lite at s 0.85 is gone -- the left void pier u 31.4-32.3 stands there; its F2 pane left a sliver in the void)
     group(e, 16.9, 1, 0.9, 1, [F3], 'silver1x1');
     // wall-mounted floodlight on the parapet (visible in refs 00/01)
     K.box(dark, e.F, e.s(1.0) - 0.2, e.s(1.0) + 0.2, 19.0, 19.5, 0, 0.3);

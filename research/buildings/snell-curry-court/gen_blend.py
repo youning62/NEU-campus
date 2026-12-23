@@ -82,7 +82,7 @@ for key, data in G.items():
 import sys
 sys.path.insert(0, os.path.join(REPO, 'tools', 'blender'))
 import treekit
-kb = treekit.Batch('court_trees_shrubs_treekit')
+kb = treekit.Batch('court_trees_shrubs_treekit', leaves=True)   # seasons: leaf layer (leaf_treekit)
 for q in json.load(open(os.path.join(REPO, '.agent/scc/plants.json'))):
     loc = (q['x'], -q['z'], q['y'])                    # game -> blender
     tint = q.get('tint')                       # sRGB leaf tint (or list of tints), treekit leaf_tint
