@@ -50,3 +50,19 @@ With only Lightview corners (BPDA/OSM), the best fit at the round-4 spot (153.5,
 | plank paving | dark grey long planks | grey planks | match |
 | ISEC drum / EXP glass | 0-320 / 1165-1280 | 0-270 / 1192-1280 | match |
 | Lightview tower | 420-600 | 472-672 | about 60 px (landmark residual) |
+
+## Round 10
+- **Pose:** eye fixed at 1.5 m above the terrace. A scan with the rail gave 16.6 / 16.0 / 16.2 px at eyes 1.4 / 1.5 / 1.6.
+  - pose_fit: x 152.04, z 278.33, eye 6.05, yaw 263.3, pitch -4.1, hfov 77.2; rms 21.0 px = 1.05 % → OK
+  - shot.mjs: `152.04,4.37,278.33,263.3,-4.1,48.3 --exact` (needs the 05:29 noclip fix: feet sit below the terrace)
+- **Tables:** back-projected from the photo's table-top centres (de-rolled 1183,996 / 1555,715 / 1692,650 / 1872,622) at the new pose. Each set is held only 0.6 m in from the slab edge.
+- **Still unresolved:** for any eye 1.3-1.7 m and rail top 0.8-1.07 m, the tables (and table 2's foot at 1550,855) back-project 0.1-0.5 m from the rail line. So the flat-terrace model and the photo still disagree slightly near the edge.
+- **Lower plaza:** pavers are now #9a9a96 with #7d7d7a banding (paveL / paveM).
+- **Beds:** the lower-plaza beds (DRUM_BED, ISEC_SE_BED, ISEC_SE_BED2) and the rain garden lose their Cor-Ten kerbs. Each now has a 30-40 mm dark steel strip flush with the paving, mulch just below; the rain-garden west block has dark steel sides.
+- **Game check (compare-14, t=16.5):**
+  - near table 642-972 vs photo 600-920
+  - second table 962-1132 vs 920-1070
+  - rail sweep within about 50 px
+  - plaza is now mid-grey and not blown out
+  - beds have no rust edging
+  - the ISEC drum louvres (photo u 0-320) belong to the ISEC building, out of scope

@@ -1,17 +1,20 @@
-pose  x 65.96  z 190.18  eye 5.31  yaw 248.8  pitch 1.2  hfov 61.1
-  tower NW corner (vertical edge)    du     +0  dv    n/a
-  tower SW corner (vertical edge; Snell precast starts behind it) du     -4  dv    n/a
-  VP of tower W-face joints (+U, 3 km) du     +0  dv     +0
-  VP of tower N-face joints (+V, 3 km) du     -0  dv     -0
-  door threshold (leaves centre)     du     +6  dv     -0
-  portal head top centre             du    +13  dv     +1
-  portal N outer edge                du    -11  dv    n/a
-  portal S outer edge                du     -5  dv    n/a
-rms 6.7 px = 0.33 % of width  -> OK
-shot.mjs cam (feet y, vfov for 16:9): 65.96,3.63,190.18,248.8,1.2,36.7
-  note: eye 5.31 m is above a standing eye -- camera on steps/deck, or a vehicle rig; y = feet height
-  project glass screen S post (photo 415-440) u   428  v   367
-  project glass screen N post outer (photo 165) u   157  v   336
-  project landing N guard foot at face LAND_U0 (photo 762,1035) u   776  v   920
-  project landing S guard foot at face LAND_U1 (photo 1265,875) u  1313  v   817
-  project Snell SW wing NW corner, deck level (BPDA) u  1388  v   803
+pose  x 65.98  z 190.22  eye 5.48  yaw 248.9  pitch 0.8  hfov 61.1
+  tower NW corner (vertical edge)    du     -9  dv    n/a
+  tower SW corner (vertical edge; Snell precast starts behind it) du     -5  dv    n/a
+  VP of tower W-face joints (+U, 3 km) du     +5  dv    -13
+  VP of tower N-face joints (+V, 3 km) du     +3  dv    -13
+  door threshold (leaves centre)     du     +2  dv    +30
+  portal head top centre             du    +10  dv    +25
+  portal N outer edge                du    -16  dv    n/a
+  portal S outer edge                du     -6  dv    n/a
+  near guard front post top (LC0, rail 1.07 above the 4.15 landing) du    +26  dv    -40
+  near guard deck-edge post top (LCN) du     -2  dv     +3
+  light-well guard deck-end post top (LC3) du    -10  dv     +4
+rms 20.8 px = 1.04 % of width  -> OK
+shot.mjs cam (feet y, vfov for 16:9): 65.98,3.80,190.22,248.9,0.8,36.7
+  note: eye 5.48 m is above a standing eye -- camera on steps/deck, or a vehicle rig; y = feet height
+  project glass screen S post (photo 415-440) u   416  v   410
+  project glass screen N post outer (photo 165) u   141  v   386
+  project landing N guard foot at face LAND_U0 (photo 762,1035) u   770  v   957
+  project landing S guard foot at face LAND_U1 (photo 1265,875) u  1312  v   838
+  project Snell SW wing NW corner, deck level (BPDA) u  1387  v   822

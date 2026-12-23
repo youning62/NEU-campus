@@ -77,3 +77,25 @@ Game check (refs/compare-24.png):
   - no rust under the guards
   - light-well guard shows the Snell base through it
   - the near guard rail line is still about 60-70 px high (the eye-height caveat from round 8)
+
+## Round 10
+- **Eye refit:** the three guard post tops (LC0, LCN, LC3, rail 1.07 m above the 4.15 landing) are now landmarks, with the eye free. The fit gives an eye 1.33 m above the deck, inside the 1.3-1.8 bound.
+  - pose_fit: x 65.98, z 190.22, eye 5.48, yaw 248.9, pitch 0.8, hfov 61.1; rms 20.8 px = 1.04 % → OK
+  - shot.mjs: `65.98,3.80,190.22,248.9,0.8,36.7 --exact`
+  - Feet 3.80 sit 0.35 m below the deck. Builds made before the 05:29 main.js/player.js noclip fix snapped the camera up onto the deck, so the shot is only right after a rebuild.
+- **Close crop: the north guard.** The near rail with mesh (and a lower round handrail) runs from bottom-left into the landing's front-N corner (LC0, offset 0.8). East of it is an open, dark light well, not deck. The deck now stops at offset 0.8 for s 1.0-4.4, with a fascia face; the mesh guard is moved to offset 0.8 and has a collider. The rust curb no longer runs along the well.
+- **Landing floor:** the grating now sits 12 mm above the deck top (the concrete had covered it) and runs into the portal recess.
+- **Portal:** in the close crop it is a deep stainless-lined recess, not a flat frame. Opening 2.32 x 2.7 m, 0.75 m deep, thin 50 mm lip.
+  - Seen from the north-west, the south return reads as the wide stainless face (seam, call panel).
+  - At the back: two stainless leaves with tall vision glass, then a 0.37 m jamb with the B plate.
+  - The depth checks out: the door-threshold landmark and the leaf centre at 0.75 m depth fall on the same camera ray (0.4 deg apart).
+- **Walls:** matte charcoal #3a3a40, roughness 0.78, no streak map; the joints are kept.
+- **Glass shaft frame:** brushed is now #c2c6ca, roughness 0.28, metalness 1, so the frame reads stainless.
+- **Mesh:** wire is grey #969ba0, 1.8 px, metalness 0.85, roughness 0.38.
+- **Game check (compare-24):**
+  - portal 537-767 vs photo 550-770
+  - B plate 672 vs 665
+  - near-guard corner 767/480 vs 750/505
+  - back guard 477/462 vs 480/462
+  - near rail at the left edge 515 vs 575: about 60 px high close to the camera
+  - landing floor dark grating; walls matte charcoal

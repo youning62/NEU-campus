@@ -3,7 +3,7 @@
   2000,
   1125
  ],
- "note": "photo 24, round 7 (site-photo-match). Tower = isec-bridge.js ELEV_C (74.60,191.90), axes parallel to Snell's SW-wing west wall (BPDA), size L 4.56 x W 4.4 from a joint fit with snell-42's tower roof corners (scratch fitWL; snell-42 pose from research/buildings/snell-library/match/snell-42-pose.json; snell-42 corner residuals +23/-8 and -31/-16 px at W 4.4). Landmarks: tower NW + SW corner edges, vanishing points of the W- and N-face panel joints (3 km far points), door threshold, portal head top and outer edges. Eye free.",
+ "note": "photo 24, round 7 (site-photo-match). Tower = isec-bridge.js ELEV_C (74.60,191.90), axes parallel to Snell's SW-wing west wall (BPDA), size L 4.56 x W 4.4 from a joint fit with snell-42's tower roof corners (scratch fitWL; snell-42 pose from research/buildings/snell-library/match/snell-42-pose.json; snell-42 corner residuals +23/-8 and -31/-16 px at W 4.4). Landmarks: tower NW + SW corner edges, vanishing points of the W- and N-face panel joints (3 km far points), door threshold, portal head top and outer edges. Eye free. Round 10: the three guard post tops are added as landmarks (the round-9 fit put the eye only 1.16 m above the 4.15 deck, so the near rail sat about 100 px high). Eye free; the result must lie in 1.3-1.8 m above the deck.",
  "guess": {
   "x": 65.9,
   "z": 190.2,
@@ -72,6 +72,30 @@
    "z": 194.012,
    "y": 5.5,
    "u": 1200
+  },
+  {
+   "name": "near guard front post top (LC0, rail 1.07 above the 4.15 landing)",
+   "x": 69.22,
+   "z": 191.92,
+   "y": 5.22,
+   "u": 1172,
+   "v": 745
+  },
+  {
+   "name": "near guard deck-edge post top (LCN)",
+   "x": 70.49,
+   "z": 191.23,
+   "y": 5.22,
+   "u": 750,
+   "v": 678
+  },
+  {
+   "name": "light-well guard deck-end post top (LC3)",
+   "x": 69.9,
+   "z": 194.21,
+   "y": 5.22,
+   "u": 1781,
+   "v": 667
   }
  ],
  "project": [

@@ -169,14 +169,14 @@ function wireMeshTexture() { // stainless woven rope mesh, X-Tend style (owner p
   // metre) of thin wire; alpha-tested, so the gaps are fully clear and the mesh reads mostly see-through. UV = metres.
   return canvasTexture(512, 512, (g, w, h) => {
     g.clearRect(0, 0, w, h);
-    g.strokeStyle = 'rgba(205,209,212,1)'; g.lineWidth = 2.0; g.lineCap = 'round';
+    g.strokeStyle = 'rgba(150,155,160,1)'; g.lineWidth = 1.8; g.lineCap = 'round';
     const nx = 14, ny = 30, cw = w / nx, ch = h / ny;   // diamonds 71 mm wide x 67 mm tall (each spans two rows)
     for (let i = -1; i <= nx; i++) for (let j = 0; j < ny; j++) {
       const x = i * cw + (j % 2 ? cw / 2 : 0), y = j * ch;
       g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + cw * 0.32, y + ch * 0.5, x + cw / 2, y + ch); g.stroke();
       g.beginPath(); g.moveTo(x + cw, y); g.quadraticCurveTo(x + cw * 0.68, y + ch * 0.5, x + cw / 2, y + ch); g.stroke();
     }
-    g.fillStyle = 'rgba(205,209,212,1)';   // ferrule crossings
+    g.fillStyle = 'rgba(150,155,160,1)';   // ferrule crossings
     for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) { const x = i * cw + (j % 2 ? cw / 2 : 0), y = j * ch; g.fillRect(x - 2, y - 2, 4, 4); }
   }, { repeat: [1, 1] });
 }
@@ -320,13 +320,13 @@ export async function build(ctx) {
   // owner photo 21: one continuous tall clear glass wall behind the fins (you see through it to the far side)
   K.defMat('finGlass', new THREE.MeshStandardMaterial({ color: 0x9fb6c2, transparent: true, opacity: 0.55, roughness: 0.04, metalness: 0.5, side: THREE.DoubleSide, depthWrite: false }));
   K.defMat('stainless', new THREE.MeshStandardMaterial({ color: 0x74787b, roughness: 0.28, metalness: 0.6 }));   // brushed stainless (rails, elevator portal)
-  K.defMat('wireMesh', new THREE.MeshStandardMaterial({ map: wireMeshTexture(), color: 0xffffff, alphaTest: 0.5, roughness: 0.3, metalness: 0.9, side: THREE.DoubleSide }));   // round 9: alpha-tested thin-wire diamonds
+  K.defMat('wireMesh', new THREE.MeshStandardMaterial({ map: wireMeshTexture(), color: 0xffffff, alphaTest: 0.5, roughness: 0.38, metalness: 0.85, side: THREE.DoubleSide }));   // round 9: alpha-tested thin-wire diamonds
   // smooth weathered sheet for the west wall (owner photo 21: one continuous curved plate, no mottling)
   // round 6 (owner photo 21): rust texture + vertical crimp ripples (normal map)
   K.defMat('cortenStep', new THREE.MeshStandardMaterial({ color: 0x2a140b, roughness: 0.85, metalness: 0.1, side: THREE.DoubleSide }));
   K.defMat('cortenSheet', new THREE.MeshStandardMaterial({ color: 0x8c5030, normalMap: rippleNormalTexture(), normalScale: new THREE.Vector2(1, 1), roughness: 0.72, metalness: 0.15, side: THREE.DoubleSide }));   // round 7: orange rust (#9a5a32 in sun, photo 21), vertical ripples
   // brushed stainless for the elevator portal, doors and slot frame (owner photo 24: bright, deep brushed metal)
-  K.defMat('brushed', new THREE.MeshStandardMaterial({ map: brushedTexture(), color: 0x9a9ea2, roughness: 0.3, metalness: 1.0, envMapIntensity: 1.6 }));   // full metal; base tint keeps it from mirroring the bright sky as white
+  K.defMat('brushed', new THREE.MeshStandardMaterial({ map: brushedTexture(), color: 0xc2c6ca, roughness: 0.28, metalness: 1.0, envMapIntensity: 1.6 }));   // round 10: lighter so the frames read stainless   // full metal; base tint keeps it from mirroring the bright sky as white
   const pt = perfTextures();
   const perfMat = new THREE.MeshStandardMaterial({ map: pt.map, roughness: 0.8, metalness: 0.2, emissive: 0xffd49a, emissiveMap: pt.em, emissiveIntensity: 0, side: THREE.DoubleSide });
   nightGlow(ctx, perfMat, 1.6);
@@ -386,15 +386,26 @@ export async function build(ctx) {
 
   // ---- deck slab, soffit, fascia girders
   const yTop = (q) => q.y, yBot = (q) => (q.y - GIRDER < 0.9 ? 0.0 : q.y - GIRDER);
-  K.add('deck', band(Q, 0, N - 1, -HW, HW, yTop, false, W, HW));
-  K.add('corten', band(Q, 0, N - 1, -HW, HW, (q) => yBot(q) + 0.001, true, 3));
+  // round 10 (owner photo 24 close crop): north of the elevator landing the deck stops ~0.8 m east of the centreline;
+  // beyond it is an open light well down to the undercroft (dark through the mesh), guarded by the rope-mesh guard that
+  // runs into the landing's front-N corner
+  let iV1 = 0; for (let i = 0; i < N; i++) if (Q[i].s <= LAND_S0 + 0.4) iV1 = i;
+  const iV0 = Math.max(0, near(...atS(1.0, 0)) - 0);
+  const dV = IN * LAND_D, dLo = IN > 0 ? -HW : dV, dHi = IN > 0 ? dV : HW;
+  K.add('deck', band(Q, 0, iV0, -HW, HW, yTop, false, W, HW));
+  K.add('deck', band(Q, iV0, iV1, dLo, dHi, yTop, false, W, HW));
+  K.add('deck', band(Q, iV1, N - 1, -HW, HW, yTop, false, W, HW));
+  K.add('corten', band(Q, 0, iV0, -HW, HW, (q) => yBot(q) + 0.001, true, 3));
+  K.add('corten', band(Q, iV0, iV1, dLo, dHi, (q) => yBot(q) + 0.001, true, 3));
+  K.add('corten', band(Q, iV1, N - 1, -HW, HW, (q) => yBot(q) + 0.001, true, 3));
+  K.add('corten', strip(Q, iV0, iV1, dV, yBot, yTop, { uScale: 2.5, vScale: 2.5 }));   // edge face of the deck at the light well
   // the IN-side curb stops at the elevator landing: the light concrete deck runs flush to the grating (owner photo 24)
   const sgn = Math.sign(Q[Math.min(N - 1, near(ELEV_C[0], ELEV_C[1]) + 1)].s - Q[near(ELEV_C[0], ELEV_C[1])].s) || 1;
   let iL0 = 0, iL1 = N - 1; for (let i = 0; i < N; i++) { if (Q[i].s < sL0) iL0 = i; if (Q[N - 1 - i].s > sL1) iL1 = N - 1 - i; }
   const sMesh1 = sL1 + 6;   // end of the light-well mesh guard (see meshGuard below)
   let iM1 = N - 1; for (let i = N - 1; i >= 0; i--) if (Q[i].s >= sMesh1) iM1 = i;
   for (const sd of [-1, 1]) {
-    for (const [i0, i1] of (sd === IN ? [[0, iL0], [iL1, iM1], [iM1, N - 1]] : [[0, N - 1]])) {
+    for (const [i0, i1] of (sd === IN ? [[0, iV0], [iL1, iM1], [iM1, N - 1]] : [[0, N - 1]])) {   // round 10: none along the light well (iV0..iL0)
       if (i1 <= i0) continue;
       if (sd === IN && i0 !== iM1) { K.add('corten', strip(Q, i0, i1, sd * HW, yBot, (q) => q.y + 0.005, { uScale: 2.5, vScale: 2.5 })); continue; }   // round 9: no curb under the mesh guard (photo 24)
       K.add('corten', strip(Q, i0, i1, sd * HW, yBot, (q) => q.y + 0.22, { uScale: 2.5, vScale: 2.5 }));
@@ -484,8 +495,9 @@ export async function build(ctx) {
   // round 9: the 6 m of deck edge along the light well, beyond the elevator landing, is mesh guard too. Photo 24 shows granite and
   // the dark well through the light-well guard, with no rust; the Cor-Ten parapet starts at the standalone plate.
   const meshGuard = (s) => s <= sL0 || (s >= sL1 && s < sMesh1);
-  for (const [sM0, sM] of [[0.1, sL0], [sL1, sMesh1]]) {
-    const Qm = [qAt(sM0 + 0.05), ...Q.filter((q) => q.s > sM0 + 0.3 && q.s <= sM - 0.3), qAt(sM)], n = Qm.length - 1, d = IN * (HW - 0.3);
+  for (const [sM0, sM, dM] of [[Q[iV0].s - 0.05, LAND_S0 + 0.4, LAND_D], [sL1, sMesh1, HW - 0.3]]) {
+    const Qm = [qAt(sM0 + 0.05), ...Q.filter((q) => q.s > sM0 + 0.3 && q.s <= sM - 0.3), qAt(sM)], n = Qm.length - 1, d = IN * dM;
+    { const pl = Qm.map((q) => off(q, d)); ctx.colliders.addPolyline(pl, 0, Qm[0].y + 1.2); }
     if (n > 0) {
       K.add('wireMesh', strip(Qm, 0, n, d, (q) => q.y + 0.12, (q) => q.y + 1.0));
       for (let i = 0; i < n; i++) {
@@ -629,14 +641,14 @@ export async function build(ctx) {
   // plain stainless door at grade (facing the Snell plaza, north). Decor only: no lift.
   {
     // charcoal panels with a slight purple-brown cast and a brushed sheen (photo 24)
-    K.defMat('elevPanel', new THREE.MeshStandardMaterial({ map: brushedTexture(), color: 0x4f4548, roughness: 0.38, metalness: 0.6 }));
+    K.defMat('elevPanel', new THREE.MeshStandardMaterial({ color: 0x3a3a40, roughness: 0.78, metalness: 0.12 }));   // round 10: matte charcoal, no streaks
     K.defMat('elevJoint', new THREE.MeshStandardMaterial({ color: 0x060607, roughness: 0.9, metalness: 0.0 }));
     K.defMat('grating', new THREE.MeshStandardMaterial({ map: gratingTexture(), roughness: 0.6, metalness: 0.5 }));
     K.defMat('bPlate', new THREE.MeshStandardMaterial({ map: bPlateTexture(), roughness: 0.5, metalness: 0.1 }));
     // clear glass of the slot screen: low opacity so the undercroft reads through it, mirror-ish for the sky reflection
     K.defMat('slotGlass', new THREE.MeshStandardMaterial({ color: 0xdfe7ea, transparent: true, opacity: 0.15, roughness: 0.03, metalness: 0.7, side: THREE.DoubleSide, depthWrite: false }));
     const ang = Math.atan2(ELEV_U[1], ELEV_U[0]);           // heading of the long (bridge-axis) side
-    const WV = -ELEV_W / 2, SK = 0.2;                      // deck (west) face line, skin depth (door recess)
+    const WV = -ELEV_W / 2, SK = 0.75;                     // deck (west) face line, portal recess depth (round 10: photo 24's deep stainless-lined recess)
     const bx = (u0, u1, v0, v1, y0, y1, mat) => { const uc = (u0 + u1) / 2, vc = (v0 + v1) / 2; K.add(mat, panel(ELEV_C[0] + ELEV_U[0] * uc + ELEV_V[0] * vc, y0, ELEV_C[1] + ELEV_U[1] * uc + ELEV_V[1] * vc, u1 - u0, y1 - y0, v1 - v0, ang)); };
     const uD = ELEV_DOOR_U, PW = 2.32, PH = 2.7, DW = 1.2, DH = 2.18, JN = 0.12, uP0 = uD - PW / 2, uP1 = uD + PW / 2, uL = uP0 + JN + DW / 2;
     // body: core box + a 0.2 m skin on the deck face with the portal opening cut out (the doors sit in a real recess)
@@ -674,22 +686,41 @@ export async function build(ctx) {
     bx(sU0, sU1, WV - SD / 2, WV + SD / 2, sy0, sy0 + SB, 'brushed');
     bx(sU1, -ELEV_L / 2, WV - SD / 2, WV + SD / 2, sy1 - SB, sy1, 'brushed');
     bx(sU0 + SB, sU1 - SB, WV - 0.006, WV + 0.006, sy0 + SB, sy1 - SB, 'slotGlass');
-    // deck-level portal (photo 24): a flush, deep brushed-stainless frame set into the panels (no projecting header):
-    // narrow north jamb, wide south jamb panel (call button + "B" plate), thin head band whose top lines up with the
-    // panel joint; the stainless leaves with tall narrow vision glass sit 0.2 m back
-    bx(uP0, uP0 + JN, WV - 0.005, WV + SK, Y_NORTH, Y_NORTH + PH, 'brushed');
-    bx(uL + DW / 2, uP1, WV - 0.005, WV + SK, Y_NORTH, Y_NORTH + PH, 'brushed');
-    bx(uP0, uP1, WV - 0.005, WV + SK, Y_NORTH + DH, Y_NORTH + PH, 'brushed');
-    bx(uP0 + JN, uL + DW / 2, WV + SK - 0.01, WV + SK, Y_NORTH, Y_NORTH + DH, 'elevJoint');   // recess back
-    for (const sg of [-1, 1]) {                                                    // two leaves, tall narrow vision glass
-      const l0 = sg < 0 ? uL - DW / 2 : uL + 0.005, l1 = sg < 0 ? uL - 0.005 : uL + DW / 2;
-      bx(l0, l1, WV + SK - 0.04, WV + SK - 0.012, Y_NORTH, Y_NORTH + DH, 'brushed');
-      const gc = (l0 + l1) / 2 - sg * 0.1;
-      bx(gc - 0.075, gc + 0.075, WV + SK - 0.045, WV + SK - 0.04, Y_NORTH + 0.15, Y_NORTH + DH - 0.15, 'glassDarkSolid');
+    // deck-level portal, round 10 (owner photo 24 close crop): the 2.32 m opening is a ~0.75 m deep recess fully lined in
+    // brushed stainless (soffit, both returns, back wall) with a thin stainless lip round the opening. From the photo's
+    // north-west viewpoint the north part of the back is hidden and the south return reads as a wide stainless face
+    // (seam + call button). At the back: two stainless leaves with tall vision glass, then a 0.37 m jamb with the "B" plate.
+    const VB = WV + SK, LIP = 0.05, uJb = uP1 - 0.37, uLf = uJb - 1.24;
+    bx(uP0, uP1, WV, VB, Y_NORTH + PH - 0.02, Y_NORTH + PH, 'brushed');                 // soffit
+    bx(uP0, uP0 + 0.02, WV, VB, Y_NORTH, Y_NORTH + PH, 'brushed');                     // north return
+    bx(uP1 - 0.02, uP1, WV, VB, Y_NORTH, Y_NORTH + PH, 'brushed');                     // south return
+    bx(uP1 - 0.03, uP1 - 0.02, WV + SK * 0.42, WV + SK * 0.42 + 0.006, Y_NORTH, Y_NORTH + PH, 'elevJoint');   // return seam
+    bx(uP0, uLf, VB - 0.02, VB, Y_NORTH, Y_NORTH + PH, 'brushed');                     // back wall north of the leaves
+    bx(uJb, uP1, VB - 0.02, VB, Y_NORTH, Y_NORTH + PH, 'brushed');                     // jamb panel ("B" plate)
+    bx(uLf, uJb, VB - 0.02, VB, Y_NORTH + DH, Y_NORTH + PH, 'brushed');                // transom over the leaves
+    bx(uLf, uJb, VB - 0.01, VB, Y_NORTH, Y_NORTH + DH, 'elevJoint');                   // car behind the leaves (dark)
+    for (const [l0, l1] of [[uLf, uLf + 0.615], [uLf + 0.625, uJb]]) {                 // two leaves, tall vision glass
+      const g0 = Y_NORTH + 0.25, g1 = Y_NORTH + DH - 0.12;                           // leaf frame round a tall glass panel
+      bx(l0, l0 + 0.08, VB - 0.05, VB - 0.03, Y_NORTH, Y_NORTH + DH, 'brushed');
+      bx(l1 - 0.08, l1, VB - 0.05, VB - 0.03, Y_NORTH, Y_NORTH + DH, 'brushed');
+      bx(l0 + 0.08, l1 - 0.08, VB - 0.05, VB - 0.03, Y_NORTH, g0, 'brushed');
+      bx(l0 + 0.08, l1 - 0.08, VB - 0.05, VB - 0.03, g1, Y_NORTH + DH, 'brushed');
+      bx(l0 + 0.08, l1 - 0.08, VB - 0.042, VB - 0.038, g0, g1, 'slotGlass');
+      bx(l0 + 0.08, l1 - 0.08, VB - 0.012, VB - 0.01, g0, g1, 'glassDarkSolid');       // dim car interior behind the glass
     }
-    const uJ = (uL + DW / 2 + uP1) / 2;
-    bx(uJ - 0.03, uJ + 0.03, WV - 0.012, WV - 0.005, Y_NORTH + 1.0, Y_NORTH + 1.1, 'elevJoint');   // call button
-    bx(uJ - 0.06, uJ + 0.06, WV - 0.012, WV - 0.005, Y_NORTH + 1.4, Y_NORTH + 1.52, 'bPlate');     // "B" plate
+    for (const [u0, u1, y0, y1] of [[uP0 - LIP, uP0, Y_NORTH, Y_NORTH + PH + LIP], [uP1, uP1 + LIP, Y_NORTH, Y_NORTH + PH + LIP], [uP0, uP1, Y_NORTH + PH, Y_NORTH + PH + LIP]])
+      bx(u0, u1, WV - 0.02, WV + 0.01, y0, y1, 'brushed');                            // thin outer lip
+    const uBp = (uJb + uP1) / 2;
+    bx(uBp - 0.06, uBp + 0.06, VB - 0.028, VB - 0.02, Y_NORTH + 1.4, Y_NORTH + 1.52, 'bPlate');      // "B" plate
+    bx(uP1 - 0.028, uP1 - 0.02, WV + SK * 0.25 - 0.03, WV + SK * 0.25 + 0.03, Y_NORTH + 0.95, Y_NORTH + 1.15, 'elevJoint');   // call panel on the south return
+    { // the landing grating continues into the recess
+      const a = ELEV_PT(uP0, WV), b = ELEV_PT(uP1, WV), c = ELEV_PT(uP1, VB), d = ELEV_PT(uP0, VB), lang0 = Math.atan2(ELEV_V[1], ELEV_V[0]);
+      const pos = [], uv = [];
+      for (const q of [a, c, b, a, d, c]) { pos.push(q[0], Y_NORTH + 0.012, q[1]); uv.push(q[0] * Math.cos(lang0) + q[1] * Math.sin(lang0), -q[0] * Math.sin(lang0) + q[1] * Math.cos(lang0)); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals();
+      if (g.attributes.normal.getY(0) < 0) { const P_ = g.attributes.position; for (let k = 0; k < P_.count; k += 3) { const t = [P_.getX(k + 1), P_.getY(k + 1), P_.getZ(k + 1)]; P_.setXYZ(k + 1, P_.getX(k + 2), P_.getY(k + 2), P_.getZ(k + 2)); P_.setXYZ(k + 2, ...t); } g.computeVertexNormals(); }
+      K.add('grating', g);
+    }
     face(-ELEV_L / 2 - 0.02, 0.6, 0, 1.5, 2.45, 'stainless', 0.05);                     // grade door frame (north face)
     face(-ELEV_L / 2 - 0.05, 0.6, 0.05, 1.1, 2.25, 'glassDarkSolid', 0.03);
     ctx.colliders.addPolygon(ELEVATOR_FOOTPRINT, 0, ELEV_H + 0.15);
@@ -706,7 +737,8 @@ export async function build(ctx) {
         const cr = (C[k][0] - C[0][0]) * (C[k + 1][1] - C[0][1]) - (C[k][1] - C[0][1]) * (C[k + 1][0] - C[0][0]);
         tri.push(...(cr < 0 ? [0, k, k + 1] : [0, k + 1, k]));
       }
-      for (const k of tri) { pos.push(C[k][0], Y_NORTH - 0.006, C[k][1]); uv.push(C[k][0] * Math.cos(lang) + C[k][1] * Math.sin(lang), -C[k][0] * Math.sin(lang) + C[k][1] * Math.cos(lang)); }
+      for (const k of tri) { pos.push(C[k][0], Y_NORTH + 0.012, C[k][1]);   // round 10: above the deck top (the concrete covered it)
+ uv.push(C[k][0] * Math.cos(lang) + C[k][1] * Math.sin(lang), -C[k][0] * Math.sin(lang) + C[k][1] * Math.cos(lang)); }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals();
       K.add('grating', g);
       const slab = [];   // thin dark steel tray under the grating

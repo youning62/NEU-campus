@@ -194,13 +194,14 @@
   "deck_width": 5.0,
   "length": 87.9,
   "east_side_IN": "normal side -1 (right-hand normal x -1)",
-  "east_parapet": "s<sL0 rope-mesh guard (flat-bar posts, 42 mm tube top rail, no curb); landing opening; rope-mesh guard along the light well for 6 m past the landing; flat 1.2x1.6 Cor-Ten plates to ~(80.5,212.9); then glass panels 1.2 m x 3.8 m on the walkway side with dark cap and rust fins outboard",
-  "west_wall": "folded Cor-Ten, kink 1.0 m, 2.7-3.0 m to s 44, 3.7 m at s 58 (photo 21 camera), 1.5 m at the deck end; orange rust #9a5a32 in sun, vertical ripples; round 9: dark rust step face + 0.08 m drip lip at the kink (photo 21 shadow line)"
+  "east_parapet": "north of the landing the deck stops 0.8 m east of the centreline (open light well), guarded by a rope-mesh guard at offset 0.8 into the landing front-N corner; landing opening (dark bar grating); rope-mesh guard along the light well for 6 m past the landing; flat 1.2x1.6 Cor-Ten plates to ~(80.5,212.9); then glass panels with rust fins outboard",
+  "west_wall": "folded Cor-Ten, kink 1.0 m, 2.7-3.0 m to s 44, 3.7 m at s 58 (photo 21 camera), 1.5 m at the deck end; orange rust #9a5a32 in sun, vertical ripples; round 9: dark rust step face + 0.08 m drip lip at the kink (photo 21 shadow line)",
+  "elevator_portal": "2.32 x 2.7 m opening, 0.75 m deep recess lined in brushed stainless with a thin lip; two stainless leaves (tall vision glass) + 0.37 m jamb with B plate at the back; call panel on the south return; walls matte charcoal #3a3a40"
  },
  "cameras": {
-  "isec-exp-24": "65.96,3.63,190.18,248.8,1.2,36.7",
+  "isec-exp-24": "65.98,3.80,190.22,248.9,0.8,36.7  (round 10: eye 1.33 m above the 4.15 landing, rail tops as landmarks, OK 1.04 %)",
   "isec-exp-21": "96.51,5.19,237.41,242.2,7.5,46.8",
-  "isec-exp-14": "151.85,4.55,277.78,262.9,-4.4,48.6  (OK 1.33 %, photo rolled -3.6 deg: compare de-rolled)"
+  "isec-exp-14": "152.04,4.37,278.33,263.3,-4.1,48.3  (round 10: eye 1.5 m above the terrace, OK 1.05 %, photo rolled -3.6 deg)"
  },
  "exp_terrace": {
   "_note": "round 9: railed slab edge traced from the Esri ortho crop (reference only) and checked on photo 14; plan.py TERR_RAIL",

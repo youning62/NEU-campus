@@ -22,7 +22,8 @@ from plan import *
 from geom import ne_pt, e_pt, NE_T, NE_N, E_T, E_N, EXP_F, offset as eoff
 
 R = random.Random(805)
-P = dict(paveL='#cfcac0', paveM='#a5a29c', paveD='#68696c', sett='#9d9c99', settL='#8e8c87', upPave='#b9b5ac', upPave2='#a29f98',
+P = dict(paveL='#9a9a96', paveM='#7d7d7a',   # round 10 (photo 14): mid-grey pavers + darker banding (was #cfcac0 / #a5a29c)
+         paveD='#68696c', sett='#9d9c99', settL='#8e8c87', upPave='#b9b5ac', upPave2='#a29f98',
          terr='#6a6967', terr2='#5f5e5c', granite='#aaa69e', graniteD='#8c8984', board='#a8a49b', boardD='#8f8b83', corten='#7a3f22',
          cortenD='#5e3019', mulch='#594632', stone='#a8a296', stoneD='#7f7a71', shrub='#33482a', shrub2='#465a31', shrubB='#5d4c37', grass='#a89564',
          grass2='#8d7e57', bark='#5a524b', red='#9c2b2b', steel='#b8bcbe', black='#1c1d1f', cafe='#4a4d50', ybench='#d2cdc3', bronze='#3a3029', canopy='#161718',
@@ -132,7 +133,7 @@ mass(RAMP, lambda x, z: ramp_h(x, z), hexc(P['board']), hexc('#b2aea6'), cell=1.
 mass(BANK_E, bank_e_h, hexc(P['board']), hexc(P['mulch']), cell=1.4)
 mass(STRIP, strip_h, hexc(P['board']), hexc(P['mulch']), cell=1.4)
 solid(ground, SLOPE, 0.0, slope_h, hexc(P['board']), cell=1.4, colTop=hexc(P['mulch']))
-solid(ground, RAIN_W, 0.0, 0.42, hexc(P['corten']), colTop=hexc(P['mulch']))
+solid(ground, RAIN_W, 0.0, 0.42, hexc('#2b2c2d'), colTop=hexc(P['mulch']))   # round 10: dark steel sides, no rust (photo 14)
 for b in UBEDS:
     solid(ground, b, H_UP, H_UP + 0.5, hexc(P['corten']), colTop=hexc(P['mulch']))
 
@@ -305,13 +306,14 @@ def edged_bed(g, top, edge_h, edge_col, soil_col, w=0.18):
     solid(ground, ring, 0.0, edge_h, edge_col)
     solid(ground, g.buffer(-w), 0.0, top, soil_col, top=True, sides=False)
     col_poly(g, edge_h + 0.9)
-edged_bed(DRUM_BED, 0.32, 0.45, hexc(P['corten']), hexc(P['mulch']))
-edged_bed(ISEC_SE_BED, 0.32, 0.45, hexc(P['corten']), hexc(P['mulch']))
-edged_bed(ISEC_SE_BED2, 0.32, 0.45, hexc(P['corten']), hexc(P['mulch']))
+# round 10 (photo 14): soft-edged beds, no rust kerb: a thin dark steel strip flush with the paving, mulch just below
+edged_bed(DRUM_BED, Y_PL - 0.02, Y_PL + 0.015, hexc('#2b2c2d'), hexc(P['mulch']), w=0.03)
+edged_bed(ISEC_SE_BED, Y_PL - 0.02, Y_PL + 0.015, hexc('#2b2c2d'), hexc(P['mulch']), w=0.03)
+edged_bed(ISEC_SE_BED2, Y_PL - 0.02, Y_PL + 0.015, hexc('#2b2c2d'), hexc(P['mulch']), w=0.03)
 edged_bed(HALFMOON, 0.5, 0.6, hexc(P['concrete']), hexc(P['mulch']), w=0.3)        # raised concrete planter by the bike path
 # rain garden: sunken planted cells divided by river-stone runnels, corten edge
-solid(ground, RAIN_E.difference(RAIN_E.buffer(-0.15)), 0.0, 0.35, hexc(P['corten']))
-inner = RAIN_E.buffer(-0.15)
+solid(ground, RAIN_E.difference(RAIN_E.buffer(-0.04)), 0.0, Y_PL + 0.015, hexc('#2b2c2d'))   # round 10: flush dark steel strip (photo 14)
+inner = RAIN_E.buffer(-0.04)
 rc = RAIN_E.centroid
 runs = [LineString([(rc.x + 14 * math.cos(a), rc.y + 14 * math.sin(a)), (rc.x - 14 * math.cos(a), rc.y - 14 * math.sin(a))]) for a in (0.35, 1.45, 2.4)]
 runnel = unary_union([r.buffer(0.35) for r in runs]).intersection(inner)
@@ -338,9 +340,9 @@ def scatter(g, density, yf, kinds, seed):
             tuft(ground, x, y, z, rr.uniform(0.2, 0.32), rr.uniform(0.3, 0.55), jit(rr.choice([P['grass'], P['grass2']]), 0.08, rr), seed=rr.randint(0, 9999), blades=9)
         placed += 1
 # winter planting (owner photos 02/03/05/06/12/15/17): dark mulch, sparse rounded shrubs, a few tan grass clumps
-scatter(DRUM_BED.buffer(-0.4), 0.3, lambda x, z: 0.32, (0.75,), 1)
-scatter(ISEC_SE_BED.buffer(-0.4), 0.3, lambda x, z: 0.32, (0.75,), 2)
-scatter(ISEC_SE_BED2.buffer(-0.3), 0.35, lambda x, z: 0.32, (0.8,), 9)
+scatter(DRUM_BED.buffer(-0.4), 0.3, lambda x, z: Y_PL - 0.02, (0.75,), 1)
+scatter(ISEC_SE_BED.buffer(-0.4), 0.3, lambda x, z: Y_PL - 0.02, (0.75,), 2)
+scatter(ISEC_SE_BED2.buffer(-0.3), 0.35, lambda x, z: Y_PL - 0.02, (0.8,), 9)
 scatter(HALFMOON.buffer(-0.5), 0.25, lambda x, z: 0.5, (0.7,), 3)
 scatter(inner.difference(runnel.buffer(0.2)), 0.4, lambda x, z: 0.06, (0.55,), 4)
 scatter(RAIN_W.buffer(-0.3), 0.3, lambda x, z: 0.42, (0.7,), 5)
@@ -402,10 +404,10 @@ _s0 = _seed[0]   # round 6 (owner photo 14): only 2-3 slim saplings in the strip
 trees_in(STRIP.difference(_ER.buffer(1.0)), 3, strip_h, (3.0, 3.8), 5.0, dbh=0.05)                # photo 17/19 (fewer, slimmer)
 trees_in(STRIP.difference(_ER.buffer(1.0)), 3, strip_h, (2.2, 2.8), 3.0, kind=multistem)          # photo 15: bare multi-stem shrubs
 _seed[0] = _s0 + 14
-trees_in(DRUM_BED, 6, lambda x, z: 0.32, (4.5, 6.5), 4.0, dbh=0.1)                               # photo 04/05
+trees_in(DRUM_BED, 6, lambda x, z: Y_PL - 0.02, (4.5, 6.5), 4.0, dbh=0.1)                               # photo 04/05
 trees_in(RAIN_W, 3, lambda x, z: 0.42, (4.0, 5.0), 3.5, dbh=0.08, form='multistem', bark='#d6d2c8')   # birch clumps
 trees_in(HALFMOON, 4, lambda x, z: 0.5, (6.5, 8.0), 4.0, dbh=0.2, form='vase')                   # photo 03: honey-locust-like street trees
-trees_in(ISEC_SE_BED, 1, lambda x, z: 0.32, (4.5, 5.5), dbh=0.09)
+trees_in(ISEC_SE_BED, 1, lambda x, z: Y_PL - 0.02, (4.5, 5.5), dbh=0.09)
 for b in UBEDS: trees_in(b, 1, lambda x, z: H_UP + 0.5, (4.0, 5.0), dbh=0.08)                    # upper corten beds
 trees_in(_ER, 3, strip_h, (2.6, 3.4), 3.5, dbh=0.04)                                              # photo 14: 2-3 slim saplings in the bed
 for i, (c, r0) in enumerate(zip(SETT_C, (0.4, 1.1, 0.2))):                                         # photos 04/06: a young tree in each sett circle
@@ -471,8 +473,8 @@ for s, d, bar in [(28, 2.5, False), (32, 2.5, False), (36, 2.5, False), (39.5, 2
     if d > 0 and s >= 32: continue          # round 9: replaced along the rail by the photo-14 sets below
     x, z = _off_rail(*ne_pt(s, d)); cafe_set(x, z, s * 0.7, bar=bar, y0=H_UP)
 # round 9, owner photo 14: the four round sets along the rail, back-projected from the photo at the solved pose (table top 0.74 m),
-# then held 1.0-1.2 m in from the slab edge (the photo's tables stand just inside the guard)
-for (x, z), dd in [((153.56, 279.27), 1.0), ((155.5, 281.34), 1.0), ((158.26, 282.42), 1.2), ((159.09, 284.06), 1.2)]:
+# round 10: held only 0.6 m in from the slab edge (clear of the rail); the photo's tables stand right inside the guard
+for (x, z), dd in [((153.8, 278.81), 0.6), ((155.71, 280.52), 0.6), ((157.15, 281.98), 0.65), ((157.88, 283.49), 0.65)]:   # round 10: eye-1.5 pose; only cleared of the rail (0.6 m), see isec-exp-14.md
     x, z = _off_rail(x, z, dd); cafe_set(x, z, x * 1.7, y0=H_UP)
 # owner photo 14: more round cafe sets out in the bulge of the curved terrace edge (only where the slab is wide)
 for s, d in [(20, 5.0), (24, 5.4), (27.5, 5.2), (31, 4.9), (34.5, 4.6), (22, 7.6), (26, 7.8)]:
