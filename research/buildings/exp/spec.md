@@ -77,3 +77,71 @@ so the module uses its own fin/curtain builders on the filleted outlines; the JS
 NW/W facades (track/busway side, facades 0-1) have no street-level imagery: modelled with the same system.
 Roof equipment positions from Esri (leaning; corrected ~3 m). Mapillary pano GPS for f3/f4 is off by 10-20 m
 (the game camera at the stored pose is too close), so compare images use the stored pose plus corrected poses.
+
+## Facade campaign round (2026-12-23): modelled geometry, `facades.py` → `exp.glb`
+
+Script: `research/buildings/exp/facades.py` (headless, idempotent; wipes `exp.blend` and rebuilds it). Export:
+`blender -b assets/blender/columbus/exp.blend --python tools/blender/blend2glb.py -- assets/glb/columbus/exp.glb`.
+The old JS curtain wall was a canvas bitmap (painted mullions, spandrels, lit panes). It is gone: every element below
+is geometry, and there are no textures in the GLB.
+
+### Measurements (BPDA LOD 3 heights + Mapillary f4/f5/f6 close-ups)
+| element | value | source |
+|---|---|---|
+| ground storey | 0–5.0 m, dark glazing 1.8 m behind the blade line, transom 3.3 m, mullions 1.5 m, base rail 0.12 m | BPDA slab 4.5–5; f5_0 (≈160 px storey vs ≈120 px per upper floor, consistent with 5.0/4.5 m) |
+| typical floor | 4.5 m (slabs 5.0, 9.5 … 50.0) | BPDA LOD-3 floor plates |
+| roofs | east wing 34.0, L band 38.5, tower 52.0 m, 0.9 m parapet upstand behind the top blade | BPDA |
+| blades | 0.75 m pitch (6 per floor), 0.55 m deep from the glass, 0.10 m thick, continuous around every fillet, interrupted at the slot with end caps; one blade on each roof edge | f4_1 / f5_0 count (≈30 blades in the lowest ≈22 m) |
+| curtain wall | 1.5 m mullion module (0.07 m face, 0.16 m projection), one glass lite per module per floor, opaque slab-edge spandrel 0.55 m below + 0.35 m above each floor line | f5_0 (vertical mullions behind the blades, dark band per floor) |
+| slot | bright blue glass (#2d4f9e) without blades, ground to 38.5 m, 1.5 m mullions + floor transoms | f4_0, f4_1 |
+| columns | Ø 0.44 m round, every 8.5 m on the line 1.0 m behind the blade line (none within 4.5 m of the slot) | f5_0, f4_1 |
+| entrances | 3 framed glass door groups (Columbus Ave, ISEC terrace level, busway), 0.7 m vestibule recess, transom glass | positions as round 2 (not verified in photos) |
+| ISEC terrace stretch | glazing 4 m back between 4.55 m (site terrace) and the level-2 soffit, columns, return walls | owner photos 2026-12 (round 2) |
+| roof | white membrane (T, L), paver + 14 planting beds + glass guard rail (E), planted edge strips on 34/38.5 m step-backs, 2 skylight domes, 12 exhaust stacks, mesh-screened mech yard with 2 units | Esri aerial (reference only), f6_0 |
+
+Materials (13, plain PBR, honest names): `aluminium_blade`, `aluminium_mullion`, `metal_spandrel_grey`, `glass_curtain_blue`,
+`glassLit_curtain_blue` (45 % of lites, lit at night), `glass_slot_blue`, `glassLit_lobby_dark`, `metal_frame_dark`,
+`roof_membrane_white`, `concrete_paver`, `planting_green`, `glass_guardrail`, `metal_mesh_screen`. Night behaviour via
+`neuNight` extras on the four glass materials.
+
+### Budget
+| | before (JS meshes) | after (GLB) |
+|---|---|---|
+| EXP tris | 36.6k (fins 32.8k) | 42.4k (blades 20.1k, spandrels 7.3k, glass 4.5k, mullions 4.4k, frames/columns/doors 4.3k) |
+| EXP objects / draw calls | 11 | 13 |
+| scene at f6 pose (200.69,2.3,298.56,80.3,16.7) | 417 calls / 1.564M tris | 416 calls / 1.570M tris |
+| scene at f4 stored pose (134.87,2.3,361.61,22.5,25) | 622 / 2.152M | 622 / 2.157M |
+Large building (12 storeys): budget 80k tris. OK.
+
+### Compares (`compare/`, reference | game | 50 % blend; game at 13:00, vfov 70)
+| file | facade | Mapillary id (CC-BY-SA 4.0) | game pose |
+|---|---|---|---|
+| compare-f4-2161323698064939.png | S tower face, blue slot, Columbus wing | 2161323698064939 | 137.5,2.3,367,32,18 (corrected: stored pano GPS is ~6 m off) |
+| compare-f5-2224675538092222.png | Columbus Ave east wing close-up | 2224675538092222 | 161.45,2.3,330.82,38.7,25 (stored) |
+| compare-f6-1131909162569960.png | E face toward ISEC + roof terrace | 1131909162569960 | 200.69,2.3,298.56,80.3,16.7 (stored) |
+| compare-f3-1399562045038239.png | S corner + SW face along the busway | 1399562045038239 | 114,2.3,374,15,18 (corrected; stored 118.31,2.3,366.5,17.1,22.9) |
+| compare-f7-1440930494778264.png | NE face across the ISEC plaza (mostly hidden by trees) | 1440930494778264 | 224.28,2.3,278.87,85.9,7.8 (stored) |
+
+Element check (f4/f5/f6): massing and roof steps ✓; blade rhythm and continuity round the fillets ✓; blades stop at the
+slot ✓; slot height (to the L roof) and colour ✓; dark recessed ground storey with round columns ✓; mullion module
+visible behind the blades (f5) ✓; dark slab band per floor ✓; E-wing roof guard rail and planting (f6) ✓.
+Differences left for phase 2 (materials): real blades read as bright mirror silver (lit tops) and dark undersides; the game
+blades are mid grey. The pano poses carry 6–10 m GPS error, so f4/f3 use corrected poses; remaining perspective
+differences come from the pano reprojection.
+
+### Facades with references
+f2/f3 (SW face, S corner: busway / Columbus Ave), f4 (S tower face + slot), f5 (Columbus Ave east wing), f6 (E face),
+f7 (NE face, partial: trees and ISEC in front).
+
+### Facades WITHOUT usable references (modelled with the same system, not verified)
+- **f0 and f1, the NW and W faces along the MBTA tracks / Ruggles busway** (OSM edges (123.4,261.3)→(107.4,281.2) and
+  (107.4,281.2)→(92.6,309.5)): no Mapillary image has line of sight. Needs an owner photo from the Ruggles station
+  busway, standing about 25 m out from the face near game (78, 283) and facing east-southeast (compass ≈ 118°, game yaw ≈ 242).
+  Open question: is there a vertical recess / different glazing on the W face (f3_0 hints at a dark vertical band near the
+  W corner, top left of the photo)?
+- **NE face ground/terrace level toward ISEC (f7)**: only a distant, tree-covered view. The terrace-level glazing and
+  entrance follow the round-2 owner photos.
+- **Entrances and signage**: no reference shows door positions or lettering legibly. The invented "EXP" /
+  "Northeastern University EXP" lettering of round 2 was **dropped** (rule: signage only from photos). Ask the owner
+  for photos of the Columbus Ave entrance (stand at game ≈ (162, 326), facing NW: compass ≈ 322°, game yaw ≈ 38) and the ISEC-plaza entrance.
+- Roof equipment: from the Esri aerial only (reference only).

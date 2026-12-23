@@ -1,0 +1,11 @@
+## Northeastern EXP (exp) — facade campaign 2026-12-23
+- Northeastern EXP facades (research/buildings/exp/compare/*.png, facades.py): Mapillary 2161323698064939, 2224675538092222, 1131909162569960, 1399562045038239, 1440930494778264 (compares), plus 1828017018343729, 1060517443275790, 1455022156819019 (measurement), CC-BY-SA 4.0, Mapillary contributors; BPDA 3D massing BOS-V63SN-U44BI-473BL and 2023 ortho (PDDL). Esri World Imagery viewed for roof equipment only (not saved).
+- New Mapillary references fetched this round (not yet in research/ATTRIBUTION.md):
+- Mapillary image 4578204132447465 (2026-11-11) — https://www.mapillary.com/app/?pKey=4578204132447465 — CC-BY-SA 4.0, Mapillary contributors — ref for exp facade 2
+- Mapillary image 1842801886959970 (2026-11-11) — https://www.mapillary.com/app/?pKey=1842801886959970 — CC-BY-SA 4.0, Mapillary contributors — ref for exp facade 3
+- Mapillary image 1076596972062411 (2026-10-29) — https://www.mapillary.com/app/?pKey=1076596972062411 — CC-BY-SA 4.0, Mapillary contributors — ref for exp facade 4
+- Mapillary image 1027047914494326 (2020-09-09) — https://www.mapillary.com/app/?pKey=1027047914494326 — CC-BY-SA 4.0, Mapillary contributors — ref for exp facade 4
+- Mapillary image 1109124321578203 (2026-09-14) — https://www.mapillary.com/app/?pKey=1109124321578203 — CC-BY-SA 4.0, Mapillary contributors — ref for exp facade 5
+- Mapillary image 1176013504757689 (2026-11-11) — https://www.mapillary.com/app/?pKey=1176013504757689 — CC-BY-SA 4.0, Mapillary contributors — ref for exp facade 5
+- Mapillary image 266363571852472 (2020-09-09) — https://www.mapillary.com/app/?pKey=266363571852472 — CC-BY-SA 4.0, Mapillary contributors — ref for exp facade 5
+- Mapillary image 376427293671494 (2019-12-07) — https://www.mapillary.com/app/?pKey=376427293671494 — CC-BY-SA 4.0, Mapillary contributors — ref for exp facade 6

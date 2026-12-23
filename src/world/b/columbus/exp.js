@@ -16,6 +16,9 @@
 // E face) the ground storey is buried under the level-2 terrace of the ISEC / EXP upper plaza (y 4.55, built by
 // site-isec-exp.js). There the glazing is recessed 4 m behind the facade under a soffit at the second floor line, with
 // slim columns, and the ISEC-plaza entrance opens onto the terrace; the cut-metal EXP sign is on the site's wall.
+// Facade campaign (2026-12-23): the game geometry is now assets/glb/columbus/exp.glb, built from the same plan by
+// research/buildings/exp/facades.py (real glass lites, mullions, spandrels, blades, door frames; no textures).
+// The meshes below are only the ?noglb fallback; colliders and the label stay authoritative here.
 import { makeKit, signs, label, nightGlow, canvasTexture, THREE } from './_kit/index.js';
 import { pointInPoly as pip } from '../../../core/util.js';
 const pointInPoly = (q, poly) => pip(q[0], q[1], poly);
