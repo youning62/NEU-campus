@@ -9,8 +9,15 @@ A wall frame `E` is a straight chord a->b with unit tangent t and unit OUTWARD n
 (u along t from a, y up, w along n: + = outside the wall plane, - = into the wall).
 All geometry is collected per material and emitted as ONE mesh object per material (one draw call each).
 """
-import bpy, bmesh, math, os, random
-import numpy as np
+import math, os, random
+try:
+    import bpy, bmesh
+except ImportError:      # plain python (landmark helpers)
+    bpy = bmesh = None
+try:
+    import numpy as np
+except ImportError:
+    np = None
 
 # ----------------------------------------------------------------------------------------------- polygon utils
 def point_in_poly(x, z, P):
@@ -211,8 +218,7 @@ class Geo:
         keeps only the inset panel (reveals, glass, flat frame) and a simple sill."""
         zc, zb = y0 >= self.ZC, self.ZB <= y0 < self.ZC
         self.reveal(reveal_mat or wall_mat, e, u0, u1, y0, y1, depth, w)
-        if zc: mv, mh = (), ()
-        elif zb: mh = ()
+        if zb: mh = ()                    # zone C keeps frame + bars as flat strips (white grid reads from the ground)
         self.glazing(e, u0, u1, y0, y1, w - depth, frame_mat, glass_mat, fw, fd, mv, mh, flat_bars=zc)
         if sill:
             ext, h, out = sill.get('ext', 0.05), sill.get('h', 0.06), sill.get('out', 0.05)

@@ -220,10 +220,11 @@ export async function build(ctx) {
   const east7 = clipHalf(clipHalf(P, nIn[0], nIn[1], cNorm), -tE[0], -tE[1], -cCut);
 
   // ---- gateway passage (Parker St -> quad), centred on the facade kink at C_V
-  const HW = 4.3, sA = sV - HW, sB = sV + HW;           // sA = south jamb, sB = north jamb (s grows northward)
+  const HW = 3.3, sA = sV - HW, sB = sV + 3.0;      // gateway jambs (Blender model, pose-fitted f3_1 / f2_0)           // sA = south jamb, sB = north jamb (s grows northward)
   const A1 = OUT.at(sA), A2 = OUT.at(sB);
   let d = [-(A2[1] - A1[1]), A2[0] - A1[0]]; { const l = Math.hypot(d[0], d[1]); d = [d[0] / l, d[1] / l]; }
   { const m = [(A1[0] + A2[0]) / 2 + d[0] * 2, (A1[1] + A2[1]) / 2 + d[1] * 2]; if (!pointInPoly(m[0], m[1], P)) d = [-d[0], -d[1]]; }
+  d = [0.55 / Math.hypot(0.55, 0.835), 0.835 / Math.hypot(0.55, 0.835)];   // measured passage axis (Blender model, f2_0 pose)
   const rayHit = (p) => {
     let best = 1e9;
     for (let i = 0; i < P.length; i++) {
