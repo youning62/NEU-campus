@@ -14,10 +14,24 @@
   "foyer_src": "photo003: 5 risers x 0.165 above L2 (lobby landing level)",
   "lobby_ceiling": 6.4,
   "lobby_ceiling_src": "ext: entrance-bay panel top 6.6 / vestibule ceiling 6.4 (inferred)",
+  "lobby_tile_ceiling": 5.4,
+  "lobby_tile_ceiling_src": "r3 lobby specialist: U15 solve gives 5.24 +-0.2 (tiles meet the door wall 153 px above the landing vs 141 px for the 2.45 m door); set to 5.40 so the FIXTURES EXIT signs (top 5.36) fit under it. lobby_ceiling 6.4 stays the structural top (coffers rise into it)",
   "corridor_ceiling": 5.4,
   "corridor_ceiling_src": "inferred: ~2.85 m above the foyer level",
   "foyer_ceiling": 5.4,
-  "foyer_ceiling_src": "inferred"
+  "foyer_ceiling_src": "inferred",
+  "ground": 0.15,
+  "ground_src": "r3 FINAL (user 2026-12-22: 'ELL 地下层和 Curry 是一样高的'): Ell Ground Floor ('B') = Curry L1 0.15 = tunnel. The lobby stays at L2 1.75 (lane A terrace, 10 front risers); real lobby is ~4.1 m above Ground because the quad is ~2.5 m above the Blackman-side walk, which the flat game ground cannot show -> the two Ell stairs are game-compressed to 9 risers (r3-brief section 4)",
+  "tunnel": 0.15,
+  "tunnel_src": "r3: = Curry L1 (r5-l1-notes level table); U22/U27/U33 show no step or ramp from Curry to Ell",
+  "tunnel_ceiling": 2.7,
+  "tunnel_ceiling_src": "r3 estimate from U22-U26 (2x4 ft tile ceiling, door heads ~2.1 m read against the ceiling); soffit steps with red beams drop below it",
+  "ground_ceiling_max": 2.45,
+  "ground_ceiling_max_src": "r3 game constraint: under the foyer / r2 corridor floors at 2.575 (slab 0.125); everything at Ground level inside Ell stays below it",
+  "ground_corridor_ceiling": 2.4,
+  "ground_corridor_ceiling_src": "r3 ground specialist (ground-r3-notes section 2, accepted review-ground-r3 ruling 6): U29 ceiling-wall lines give Hc 2.25-2.45 -> 2.40 (<= ground_ceiling_max 2.45)",
+  "passage_ceiling": 4.95,
+  "passage_ceiling_src": "r3 integration I-5 / I-1 addendum: the E-W passages + elevator lobby at L2 1.75 must stay <= foyer 2.575 + 2.4 = 4.975 (binding) and U10 reads lower than the lobby tiles (5.40) -> 4.95, the highest tile plane under the bound (L); bulkhead 0.45 at each lobby side opening"
  },
  "walls": {
   "exterior_inner_offset": 0.4,
@@ -69,7 +83,34 @@
    ],
    "floor": "L2",
    "ceiling": "lobby_ceiling",
-   "side_openings": [],
+   "side_openings": [
+    {
+     "side": "W",
+     "wall_u": 17.37,
+     "v": [
+      6.15,
+      10.0
+     ],
+     "y": [
+      1.75,
+      4.95
+     ],
+     "to": "west passage -> print gallery doors v 6.80-8.40 on u 4.60-4.80 (west stair head)"
+    },
+    {
+     "side": "E",
+     "wall_u": 29.07,
+     "v": [
+      6.15,
+      10.0
+     ],
+     "y": [
+      1.75,
+      4.95
+     ],
+     "to": "east passage -> elevator lobby (east end u 45.84) -> Stair 1 hall \"1\" door u 42.64-43.64 on v 9.75"
+    }
+   ],
    "statue": {
     "u": 23.22,
     "v": 4.82,
@@ -83,7 +124,7 @@
     "dog_h": 1.4
    },
    "src": "width = the 3 entrance bays (ext strips k 4..6, u 17.37..29.07); depth to the Blackman steps (ext DB = 10); photo003 shows the steps running past both image edges (> 8.3 m wide at the door wall)",
-   "side_openings_src": "none: no evidence of lobby side openings; the E-W circulation runs behind the Blackman doors (see corridor_w/e)"
+   "side_openings_src": "r3 (2026-12-22): user photos U10/U15/U17 show open passages on both sides of the lobby south of the slat wall (SLAT_V1 6.15) to the door wall v 10.0; replaces the r1 \"none\" ruling. Built by zone_lobby.py r3_passages (integration I-1), ceiling 4.95 (levels.passage_ceiling, L)"
   },
   "blackman_steps": {
    "u0": 17.37,
@@ -344,5 +385,207 @@
   ],
   "entrance_doors": "N1/N2/N3 at u 19.37/23.22/27.07, v 0.3 == exterior FN.P(s, d=-0.3) (georef prints both)",
   "axis_check": "Blackman auditorium axis (BPDA) u 23.12 vs lobby axis 23.22 (photo003: statue centred on the middle Blackman doors)"
+ },
+ "tunnel_r3": {
+  "_doc": "r3 lead, 2026-12-22. CURRY plan frame (u ENE, v NNW; georef.CW). West-facade openings of the NU tunnel measured from Google Street View trekker panoramas 2024-09 (metadata + 640px fov90 views at headings 25/62/100, research/raw/interiors/ell-hall/sv-r3/, reference only) by intersecting feature bearings with Blackman's west face u 2.30->2.05. Calibration: Ell's SW corner (OSM 105.44) measured 105.80 (+0.36). conf: S = 2+ panos agree within 0.5 m; M = one pano / partly hidden; L = inference.",
+  "west_face_u": [
+   2.3,
+   2.05
+  ],
+  "band_u": [
+   2.7,
+   6.0
+  ],
+  "band_src": "OSM tunnel centre u 3.28-3.46; width 3.3 +-0.5 from photo proportions (U22/U27)",
+  "canopy_entrance_door_v": [
+   58.4,
+   61.7
+  ],
+  "canopy_entrance_src": "Curry r6.2 research (entrance-r6.2-research.md §0 / §2): outer door group V_ENT+0.97 .. V_ENT+4.27 with V_ENT 57.40 (SV joint + piers, OSM joint vertex, photo 4; SV leaf fractions 27.6/43.0/29.4 %); r6.2-brief R1/R2. conf M. (r3: 57.9-61.0 from SV AaDcbz h62/h100 + OSM w88153153.) Lane A's door is at v 52 (request #41)",
+  "portal_v": 68.5,
+  "portal_v_range": [
+   67.2,
+   69.8
+  ],
+  "portal_src": "Curry r6.2 research (entrance-r6.2-research.md §5): photo 8 solve, v_P − V_ENT = 11.1 ± 1.0, V_ENT 57.40 (SV + OSM + photo 4); r6.2-brief R11. conf M",
+  "openings": [
+   {
+    "id": "steel_stair_window",
+    "v": [
+     71.8,
+     72.9
+    ],
+    "src": "SV yLthAM h62: door at the foot of the exterior steel stair; from inside U26 shows a window with that stair outside -> tunnel window here",
+    "conf": "M"
+   },
+   {
+    "id": "exit_door",
+    "v": [
+     77.4,
+     78.9
+    ],
+    "src": "SV XWrDsU h62 + h100 (behind trees): glazed door in a sunken areaway, black rail to v 75.3; = U25 EXIT double door to an outside sunken stairwell; also = lane A's glazed west vestibule box at v 75.35-79.85",
+    "conf": "M"
+   },
+   {
+    "id": "window_a",
+    "v": [
+     88.4,
+     92.5
+    ],
+    "src": "SV NnL6ti h62: ground-level window (top near walk level); other ground windows hidden by planting",
+    "conf": "M"
+   },
+   {
+    "id": "ell_hall_door",
+    "v": [
+     94.0,
+     97.4
+    ],
+    "src": "SV NnL6ti h62, jqewVN h62 + h100 agree within 0.4 m: sunken glazed double door + sidelights, 'Ell Hall' on the transom, steps down with rails = U24",
+    "conf": "S"
+   },
+   {
+    "id": "ell_sw_corner",
+    "v": 105.44,
+    "src": "OSM w88150272; SV check 105.80",
+    "conf": "S"
+   }
+  ],
+  "upper_windows_v_FYI": [
+   83.3,
+   90.5,
+   95.8,
+   101.0
+  ],
+  "upper_windows_src": "SV NnL6ti/jqewVN h62 (Blackman upper storey, lane A has v 85/89/93/97: FYI only)",
+  "ell_west_areaway_window": {
+   "ell_uv": [
+    -0.18,
+    15.59
+   ],
+   "curry_v": [
+    110.1,
+    111.4
+   ],
+   "src": "SV sKdpKY h62: basement window in a sunken areaway on Ell's west face, next to the tunnel junction -> candidate for the west stair's window (U20)",
+   "conf": "M (position) / L (that it is the stair's)"
+  },
+  "store_glass_end_v": 110.67,
+  "store_glass_end_v_src": "U23 (the store glass runs on to the cross corridor; the Ell directory lists the Bookstore on Ell's Ground Floor), conf M; review-tunnel-r3 ruling 6 (110.67, not 105.45)",
+  "ground_corridor": {
+   "_doc": "Ell Ground Floor ('B') corridor, Ell plan frame (u, v); r3 ground zone (zone_ground.py), accepted in review-ground-r3",
+   "u": [
+    3.4,
+    46.04
+   ],
+   "axis_v": [
+    [
+     4.1,
+     13.97
+    ],
+    [
+     45.7,
+     14.63
+    ]
+   ],
+   "axis_src": "OSM NEU tunnel footway (layer -1), conf S",
+   "width": 3.4,
+   "width_src": "U29 solve (walls -1.30 h / +1.38 h, h 1.45 from the 2.13 m door) + U28 (locker face to the south wall 2.96 + lockers 0.45), conf M +-0.3",
+   "ceiling": 2.4,
+   "u_src": "west end = the junction frame u 3.40 (U21); east end = Ell's east inner face 46.04 (closed double door toward Dodge / Mugar)"
+  },
+  "elevator": {
+   "u": [
+    43.1,
+    44.7
+   ],
+   "wall": "S",
+   "conf": "L",
+   "src": "r3 integration I-9 (review-ground-r3 ruling 2): on the Ground corridor's SOUTH wall facing the B opening of Stair 1's lower ramp (u 43.10-44.78); U30 (looking west: elevator on the left = south) + U31 (at B looking up the east-rising flight: elevator on the right = south, beside the foot); width 1.60 from the U30 solve"
+  },
+  "stair_handover": {
+   "_doc": "binding interface lines of the stairs zone (stairs-r3-notes section 1, review-stairs-r3 ruling 1); y = floor",
+   "E_top": {
+    "door_u": [
+     42.64,
+     43.64
+    ],
+    "wall_v": 9.75,
+    "wall_u": [
+     42.24,
+     46.04
+    ],
+    "y": 1.75,
+    "note": "Stair 1 hall 'door 1' in its north wall v 9.75-9.95; the elevator lobby (lobby zone) is north of v 9.75 with its east end u <= 46.04 and a walkable to v >= 9.80 over the door"
+   },
+   "E_bottom": {
+    "v": 12.9,
+    "u": [
+     42.44,
+     43.52
+    ],
+    "y": 0.15
+   },
+   "W_top": {
+    "door_v": [
+     6.8,
+     8.4
+    ],
+    "wall_u": [
+     4.6,
+     4.8
+    ],
+    "y": 1.75,
+    "note": "print-gallery doors in its east wall; the west passage (lobby zone) floor reaches u <= 4.80"
+   },
+   "W_bottom": {
+    "v": 12.23,
+    "u": [
+     0.6,
+     2.0
+    ],
+    "y": 0.15
+   }
+  },
+  "throat_r64": {
+   "_doc": "r6.4 E4 (research/interiors/curry-student-center/review-r6.3.md section 2/3; notes research/interiors/ell-hall/r6.4-tunnel-notes.md), values updated in r6.5 (review-o-r2.md #5 / #7 / #8 / #12; notes r6.5-tunnel-notes.md) and r6.6 (research/interiors/curry-student-center/review-r6.5.md H5 / H6 / H9 at h27 = 1.51, r-h-vp-research.md; notes research/interiors/ell-hall/r6.6-tunnel-notes.md). Notes only: the constants live in zone_tunnel.py (DOOR_V, DOOR_HEAD_Y, THROAT_W, THROAT_E, DOOR_POST, HINGE_W/E, LEAF_L, STORE_OPEN). The band (band_u 2.7-6.0, OSM) is NOT changed by r6.6: the throat east face 5.57 is an east nib u 5.57-6.0 from VP to the door line. Tunnel ceiling stays tunnel_ceiling 2.7 (R-Ct NOT FOUND). Supersedes the r3 U27 reading, the r6.4 f 1267 values and the r6.5 values (door line VP+2.30..2.45, east face 6.0, leaves 1.10, head 2.33).",
+   "door_v_rel": [
+    2.14,
+    2.29
+   ],
+   "door_v": [
+    70.64,
+    70.79
+   ],
+   "door_src": "review-r6.5 H9: door line VP + 2.14 (threshold VP + 1.419 h27, h27 = 1.51, r-h-vp-research.md), frame 0.15 deep. Was VP+2.30..2.45 (r6.5, review-o-r2 #7 over h 1.50-1.74) and VP+3.05..3.20 (r6.4, refuted f 1267 solve). conf M",
+   "door_head_y": 2.18,
+   "door_head_src": "review-r6.5 H5: tunnel door head 1.345 h27 = 2.03 above the floor (6'8\", 1.99-2.08; r-h-vp-research.md cue 3) -> y 2.18. Was 2.33 (r6.5, photo 27 ~2.18 m above floor / U27 fit). conf M",
+   "throat_u": [
+    3.1,
+    5.57
+   ],
+   "throat_u_src": "west: review-o-r2 #5, photo 27 re-solve jamb face 3.09 +- 0.03 -> 3.10 (review-r6.5 H10: 3.07 rejected, keep 3.10); east: review-r6.5 H6, east jamb face u 5.57 at h27 1.51 (opening 2.47; 6.0 needs h >= 1.73, excluded) -> east nib u 5.57-6.0 (+0.10 into the wall) VP+0.02..DOOR_V[1], collider u 5.57-6.15 VP-0.05..DOOR_V[1]; north of DOOR_V[1] the east wall stays at band u 6.0. Was 6.0 (r6.5). conf M",
+   "throat_floor": "dark entrance mat u 3.10-5.57, VP+0.01 .. DOOR_V[0] (photo 27); tunnel carpet from DOOR_V[0] (under the frame), carpet inserts from DOOR_V[1] + 0.3",
+   "leaves": "two 1.08 m grey leaves (review-r6.5 H9: half of the 2.16 pair, 1.01 measured) hinged at the inner post faces (u 3.255 / 5.415, v DOOR_V[0]), held open toward Curry, flat, free edges VP+1.06 (photo 8: >= 58 deg off-axis, out of view). Thin colliders u 3.255-3.295 / 5.365-5.415: clear lane 2.07 (>= 2.0, review-r6.5 Ell 3; the >= 2.6 rule is withdrawn). West leaf's 9 deg not modelled (M); east flat = L (#9 rejected). Was 1.10 at u 3.10 / 6.0 (r6.5)",
+   "store_open_v_rel": [
+    3.4,
+    5.4
+   ],
+   "store_open_src": "photo 26: open store entrance opposite the steel-stair window, north of the door line. conf L-M; KEEP (review-o-r2 #12, review-r6.5 Ell 2): plain east wall u 6.0 (nook_pierS / COL nook_S) from DOOR_V[1] 70.79 to 71.90 (1.11 m)",
+   "soffit0": "dropped (the r3 soffit at VP+1.6 has no source in the photo-27 reading; the door head is the white band)",
+   "radiator0": "r6.5: back at its U25 value 71.65-73.05 (r6.4 had moved it to 71.75 out of the old door frame 71.55-71.70)",
+   "door_posts_u": [
+    [
+     3.1,
+     3.255
+    ],
+    [
+     5.415,
+     5.57
+    ]
+   ],
+   "door_posts_src": "review-r6.5 H5 / H9: pair hinge-to-hinge 2.16 (1.432 h27, ~7'0\" pair, 2.12-2.21; r-h-vp-research.md cue 2) between the inner post faces 3.255 / 5.415. conf M"
+  }
  }
 }

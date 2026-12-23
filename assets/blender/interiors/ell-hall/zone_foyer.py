@@ -43,6 +43,9 @@ def build(bk, G, M):
     YT = YC + 0.05                                                # wall tops tuck into the ceiling slab
     YB = YF - 0.01                                                # wall cores start just under the floor top
     VN = V0 + LINING_GAP + LINING_T                               # 10.33 north finish plane (lining face)
+    YCB = G.level(Z['floor']) - 0.2                               # r3 integration I-10: collider base 2.375 (floor - 0.2),
+                                                                  # not y 0: the foyer walls stand over the r3 Ground corridor
+                                                                  # (0.15) and next to the 1.75 passages (own colliders)
 
     def box(name, mat, u0, u1, y0, y1, v0, v1):
         G.pprism(name, M[mat], [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], y0, y1)
@@ -77,7 +80,7 @@ def build(bk, G, M):
     for tag, a, b in (('W', U0, LU0), ('E', LU1, U1)):
         box(f'FOYER_north_{tag}', 'plaster', a, b, YB, YT, V0 - WALL_T, V0)
         G.pcol(f'COL_FOYER_north_{tag}', a - (WALL_T if tag == 'W' else 0), b + (WALL_T if tag == 'E' else 0),
-               V0 - WALL_T, VN, 0, YC)
+               V0 - WALL_T, VN, YCB, YC)
     pw = DR['pair_w']; yh = YF - 0.01 + DR['door_h']             # opening head as the lobby's (landing + door_h)
     cuts = [U0] + sum(([c - pw / 2, c + pw / 2] for c in DR['pairs_u']), []) + [U1]
     l0, l1 = V0 + LINING_GAP, VN
@@ -97,7 +100,7 @@ def build(bk, G, M):
             cu0, cu1 = (ua - 0.15, ub + 0.02) if side == 'W' else (ua - 0.02, ub + 0.15)
             n = max(1, round((b - a) / COL_SEG))      # short pieces: an oriented box long in v is skewed by the georef
             for q in range(n):
-                G.pcol(f'COL_FOYER_side{side}_{k}_{q}', cu0, cu1, a + (b - a) * q / n, a + (b - a) * (q + 1) / n, 0, YC)
+                G.pcol(f'COL_FOYER_side{side}_{k}_{q}', cu0, cu1, a + (b - a) * q / n, a + (b - a) * (q + 1) / n, YCB, YC)
         box(f'FOYER_side{side}_head', 'plaster', ua, ub, YF + SIDE_HEAD, YT, op['v0'], op['v1'])
 
     # ---------------- south wall with the 4 closed auditorium double doors
@@ -110,7 +113,7 @@ def build(bk, G, M):
     wcuts = [U0] + sum(([c - dw / 2 - CASING_W, c + dw / 2 + CASING_W] for c in pairs), []) + [U1]
     for i in range(0, len(wcuts), 2):
         wainscot(f'S{i}', wcuts[i], wcuts[i + 1], 'u', S0, -1)
-    G.pcol('COL_FOYER_south', U0 - WALL_T, U1 + WALL_T, S0 - WAINSCOT_T, S1 + 0.1, 0, YC)
+    G.pcol('COL_FOYER_south', U0 - WALL_T, U1 + WALL_T, S0 - WAINSCOT_T, S1 + 0.1, YCB, YC)
     for j, c in enumerate(pairs):
         a, b = c - dw / 2, c + dw / 2
         box(f'FOYER_south_head_{j}', 'plaster', a, b, YF + dh, YT, S0, S1)

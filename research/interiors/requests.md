@@ -310,3 +310,121 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
     #36 addendum (r2): shell-r2 measured the clerestory skylight band beside the vault as 4.3 ± 1 m wide (Commons "Ruggles Station
     seen from International Village", CC BY-SA 4.0). Please cut that strip out of the main roof slab (7.8..9.0) along both vault
     sides, V 13..89.8, so the sloped skylights can be built (the same roof also appears in #33).
+
+37. (ell-hall r3 + curry-student-center, lane A `src/world/b/core/curry-student-center.js`, **high priority once the user confirms
+    Q2**) **Open Curry's north party wall at the NU tunnel portal.** The tunnel to Ell Hall leaves Curry through the red CSC portal
+    straight north of the red-canopy entrance (user photos 27/33, research/interiors/curry-student-center/bookstore-research.md
+    §4.2). The portal straddles E1's north edge (u 2.3-4.8, y 0-10) and MAIN's north edge (u 4.8-..., y 0-17.3), both drawn as
+    brick and both carrying edge colliders. Request: on both edges, cut the collider and hide the render for **Curry u 2.6-6.1,
+    y 0-3.0** (world W(2.6, vN) = (102.57, 61.68) -> W(6.1, vN) = (105.63, 59.98)); keep everything above 3.0. Exact jambs follow
+    the user's answer (r3-brief Q2); lane B will update this entry if they move. The interior brings the portal frame (Curry) and
+    the tunnel walls (Ell). Ell lead, r3, 2026-12-22 (research/interiors/ell-hall/r3-brief.md §6 A1).
+38. (ell-hall r3, lane A `src/world/b/core/blackman-auditorium.js`) **NU tunnel along Blackman's west face.** The public tunnel Curry ->
+    Ell runs inside Blackman's ground floor along its west face (Curry u 2.7-6.0 = Blackman u 0.4-3.7, the whole length v 0-48,
+    floor 0.15, ceiling 2.7), with the bookstore east of it (OSM footway tunnel=yes layer -1; user photos 22-27). (a) The base
+    mass `K.collide()` polygon fills the footprint y 0-7.8: please exclude **Blackman u 0-3.8, v 0-48, y 0-3.0** from the
+    collider (keep the west-face edge collider as a polyline, with gaps only where lane B registers doors). (b) Later, after the
+    user's pace counts (r3-brief Q2): ground-level openings in the west facade (windows with radiators, the EXIT glazed double door
+    to a sunken stairwell, the "Ell Hall" glazed double door with transom lettering; Street View puts the latter at about Curry
+    v 95-99 = Blackman v 6.5-10.5, ±5 m); lane B will send exact s-positions. (c) FYI: lane A's glazed west vestibule (BPDA box
+    Blackman v 25.6-30.1, 2.3 m deep) has no counterpart in the user photos yet (EXIT stairwell? steel-stair door?); please keep
+    it until (b) and then reconcile. Ell lead, r3, 2026-12-22.
+39. (ell-hall r3, lane A `src/world/b/core/ell-hall.js` `vestibule()` ring collider) **Tunnel gap in Ell's south face.** The tunnel
+    enters Ell's ground floor through the south face at Ell plan u 3.4-7.2 (world (79.62, 19.47) -> (82.99, 17.64)). The ring
+    polyline collider (y 0-TOP) closes it. Request: a gap there for **y 0-3.0** (the same mechanism as the 3 front-door gaps).
+    Ell lead, r3, 2026-12-22.
+40. (ell-hall, lane A `src/world/b/core/husky-statue.js` + `assets/glb/core/husky-statue.glb`) **Re-ping of #11: duplicate King
+    Husky** is still in the game (2026-12-22 build, `research/raw/interiors/ell-tunnel/game/ell_lobby_e.png` shows two statues).
+    The lobby is being reworked from new user photos in r3; please retire the exterior statue's geometry (keep the label/teleport
+    if wanted) before that review. Ell lead, r3, 2026-12-22.
+41. (cabot-center, lane A `src/world/b/westvillage/cabot-center.js` + baked `assets/glb/westvillage/cabot-center.glb`) **Cabot
+    interior: open the colliders and fix the quad entrance.** (a) `ctx.colliders.addPolygon(HALL, 0, RIDGE)` and
+    `ctx.colliders.addPolygon(ANNEXP, 0, ANNEX_H)` fill the whole Cage and annex: please replace them with edge colliders
+    along the facades, with a gap at the quad entrance (annex north face, plan u ≈ −10..−3.5 of the interior frame, i.e. around
+    the existing door at world (-15.9, 24.5); exact jambs follow from the shell specialist). (b) The annex north face is
+    granite-panel cladding with the lettering "GODFREY LOWELL CABOT / PHYSICAL EDUCATION CENTER" over a buff brick base,
+    a recessed glazed door group (~4 door pairs + side lights, wider than the modelled 1.9 m door), **4 granite steps + a
+    landing at ≈ +0.64 m** and a ramp with black rails running along the hall's NE face (huntnewsnu.com 2024/03 Cabot.jpeg,
+    Google Street View trekker 2024-09 panos TEbbDYQiPogTZtGCntoiKQ / NJYEkn2G8U9MfLHE_JYf6g). The interior lobby floor is at
+    0.79 to match. (c) FYI: the hall's NE brick base has 3 grey steel door pairs at grade (Street View X1JbOKGpWNkw56Em_2NP8w).
+    (d) FYI for later (Solomon Court, not yet scheduled): the EAP maps put Solomon Court on floor 2 SE of the Cage, which by
+    topology is the 15.3 m block that `barletta-natatorium.js` models as the pool hall; to be confirmed with the user first.
+    Cabot lead, 2026-12-22.
+
+42. (ell-hall r3 + curry-student-center, lane A `curry-student-center.js` / `blackman-auditorium.js`; **updates #23, #37, #38**)
+    **The red-canopy entrance and the tunnel portal are further north than modelled.** Measured on Google Street View trekker
+    panoramas 2024-09 (AaDcbz…, yLthAM…, XWrDsU…, NnL6ti…, jqewVN…, sKdpKY…; reference only; bearings intersected with
+    Blackman's west face, calibrated on Ell's SW corner: +0.36 m) and OSM (Blackman w88153153 has an entrance vertex at Curry
+    (2.3, 58.7); OSM steps (-7.4, 54.7) -> (2.3, 58.7)). In the Curry frame (W(u, v) of curry-student-center.js):
+    - red-canopy entrance doors: **v 57.9–61.0** on the west face (lane A: v 52, #23 asked for ~54). It sits at the Curry/Blackman
+      joint, mostly in Blackman's footprint;
+    - tunnel portal (user photo 33: 5–7 m north of the vestibule's inner doors): **v ≈ 66 ± 2** (Curry's entry lobby therefore
+      spans about v 57.4–66 inside Blackman's footprint);
+    - Blackman west face at tunnel level (floor 0.15): window at the steel-stair foot v 71.8–72.9; EXIT glazed double door in a
+      sunken areaway v 77.4–78.9 (rail from 75.3) = lane A's glazed west vestibule box (v 75.35–79.85, keep it, make it the
+      sunken EXIT); window v 88.4–92.5 (others hidden by planting); **"Ell Hall" sunken glazed door group v 94.0–97.4**.
+    Requests: (a) #23: move the canopy door to v ≈ 59.5 (centre), u 2.3 face; (b) #37 becomes: open Curry's north party wall
+    collider/render only where Curry's entry lobby crosses v 57.4 (u 2.3–≈9.5, y 0–3.0; exact width from the Curry lead); the
+    portal itself is in Blackman; (c) #38(a): exclude Blackman u 0–3.8 (Curry u 2.3–6.1) for v 0–48 AND Blackman u 0–≈7.2
+    (Curry u 2.3–≈9.5) for Blackman v 39.5–48 (= Curry v 57.4–66, the entry lobby) from the base collider, y 0–3.0; (d) #38(b):
+    ground-level openings at the v ranges above (sill/ heads: windows 0.9–2.2, doors 0.15–2.3 above the tunnel floor; the walk
+    outside stays at grade, the real areaways are sunken). FYI: the Blackman upper-storey windows measure at about v 83.3 / 90.5 /
+    95.8 / 101.0 (lane A 85 / 89 / 93 / 97). Data: research/interiors/ell-hall/plan.json `tunnel_r3`. Ell lead, r3.1, 2026-12-22.
+43. (curry-student-center, lane A `curry-student-center.js` / `blackman-auditorium.js`; **with #42(a)**) **Red-canopy door
+    level.** The TEST exterior (b78737a) sinks the canopy door group by `PIT = 2.29` (threshold y −2.14). Inside, the vestibule
+    is flat at the Curry ground floor **y 0.15**. The user says there are no steps inside, and the user's photo 4 shows a level
+    mat from the outer doors to the inner sliding doors. Request: put the door threshold at **y 0.15** and take up the grade
+    difference **outside** (steps/ramp in the forecourt), when you move the door to v 57.9–61.0 (centre ≈ 59.5) on the u 2.3
+    face (#42(a)). Curry r6.1 will put the canopy door's `in` at W(3.4, 59.0); `out` stays at your current door until this
+    is done. Also confirms #42(b): the party-wall opening is u 2.3–9.5, y 0–3.0, v 57.4 → 66.0 (Curry lead confirms the seam
+    **v_P = 66.0 ± 1.5**). Curry lead, r6.1, 2026-12-22.
+    #41 addendum (Cabot lead r1 review, 2026-12-22): (a) **correction**: engine polygon colliders are edge segments, so the
+    hall/annex colliders do NOT block the interior (walk test + integration shots OK); no collider change is needed for lane B.
+    (b) measured by the shell specialist (Street View ray-casts, ±0.6 m): the real quad door group spans u −10.8..−3.4 of the
+    interior frame on the annex face (world ≈ (-9.0, 20.5)..(-15.5, 24.2)), head ≈ 3.0 m above the landing; the exterior's
+    ribbon (u −9.04..−0.6) and door (u −3.79..−1.89) are narrower and shifted right. Lane B keeps its glass aligned with the
+    exterior openings until you move them. (c) **new**: the hall's NE brick base has **2 groups of 3 grey steel leaves**,
+    v 12.0–15.0 and 16.85–19.85 from corner N along the NE face (brick pier between), h 2.2 m; the exterior shows plain brick
+    there and its terrazzo/EXPERIENCE panel reaches v ≈ 13 (Street View shows it ending at the first door group, so it is
+    ~1 m too long). Lane B registers the second group as the "Cage door (Cabot Quad)" teleport (out world (-27.43, 5.88)).
+44. (ell-hall r3, lane A `blackman-auditorium.js` / `ell-hall.js` / `husky-statue.js`; **re-ping of #38(a), #39 and
+    #11/#40 with measured segments**, lead, 2026-12-22)
+    - **Problem.** Ell r3 tunnel is complete on the lane B side. A full lane-b/interiors game build passes 15/15 interior
+      routes once the 5 segments below are switched off. With them on, it passes only 12/15:
+      - the two end-to-end tunnel routes stop at world (81.58, 18.80) = Curry (4.36, 105.09), the Blackman/Ell seam;
+      - one lobby route stops at the duplicate husky.
+    - **Blocking segments** (traced to their `addSeg` call stacks):
+      - (a) `blackman-auditorium.js:155` `K.collide()`: the north edge (114.92, 0.36)–(79.39, 19.59), y 0–7.8. Ask: open
+        it at Curry u 2.7–6.0 (world (79.96, 19.28)–(82.87, 17.73)), y 0–3.0. This is #38(a) at the seam.
+      - (b) `ell-hall.js:254` `vestibule()` ring polyline: the south edge (76.6, 21.1)–(117.8, −1.2), y 0–19.5. Ask: a gap
+        over the same Curry u 2.7–6.0 at v 105.45, y 0–3.0. This is #39 (Ell u 3.4–7.2).
+      - (c) `husky-statue.js:62` `addBox` at about (91.3, −2.1), y 1.75–3.35, inside the Ell lobby. This is the duplicate of
+        lane B's King Husky (#11/#40). Ask: remove the statue and its collider. Lane B already models the statue, at
+        Ell (23.22, 4.82).
+    - **Workaround.** Until (a) and (b) are done, `src/world/interiors/ell-hall.js` has a temporary teleport "Tunnel → Ell
+      Hall Ground Floor" across the seam (Curry v 104.4 ↔ 106.5). It will be removed when the gap is cut.
+45. (curry-student-center + ell-hall, lane A `curry-student-center.js` / `blackman-auditorium.js`; **updates #42(a)–(c) and
+    #43; #44 is unchanged**; Curry↔Ell seam lead, r6.2, 2026-12-22)
+    - **Re-measured.** Source: `research/interiors/curry-student-center/entrance-r6.2-research.md`, with the lead's rulings in
+      `r6.2-brief.md` §0. Evidence: Street View trekker 2024-09, OSM, and the user's photos 4 and 8. In the Curry frame,
+      W(u, v) of `curry-student-center.js`:
+      - The canopy vestibule's south wall is the Curry/Blackman joint, **v 57.40** (OSM shared vertex (2.31, 57.38)).
+      - The canopy box piers are S v 57.4–58.4 and N v 61.7–62.5.
+      - The **door group is v 58.4–61.7** on the u 2.3 face (centre 60.05). This replaces #42(a)'s 59.5 and #43's 57.9–61.0.
+      - The red CSC portal frame is at **v 67.4–68.5**; the seam to Ell's tunnel is v 68.5, replacing ≈ 66.
+      - Curry's entry lobby is open to the east to at least u 10.3. Lane B models it to u 13.0.
+    - **(a) Canopy door.** Please move the door to v 58.4–61.7, centre **v 60.05**, on the u 2.3 face, i.e. world
+      (101.06, 59.49). Put the threshold at **y 0.15**, as #43 asked, and take the grade outside. Lane B's `in` becomes
+      W(3.4, 60.05) = (102.03, 0.15, 58.97), yaw −1.079. Your `out` can be W(1.0, 60.05) = (99.91, 60.10).
+    - **(b) Opening for the entry lobby.** This replaces the box in #42(b)/(c) and #43, which was u 2.3–9.5, v 57.4–66. Please
+      remove the collider and hide the render, for **y 0–3.0**, wherever lane A geometry lies inside:
+      - **Curry u 2.3–13.2, v 57.4–68.5.** The corners are world (102.31, 61.82), (111.92, 56.67), (106.67, 46.89) and
+        (97.06, 52.04). In Blackman's frame (#42(c) mapping) this is about Blackman u 0–10.9, v 37.0–48.0.
+      - This covers Curry's north party wall (v 57.41–57.83) and Blackman's base `K.collide()` edges inside that box.
+      - **Keep** the Blackman/Curry west face (u 2.3) closed, except the canopy door group of (a).
+      - The opening between the lobby and Curry's corridor is at Curry **u 9.2–12.8** on v 57.33–57.83, world
+        (108.39, 58.56)–(111.56, 56.86). The vestibule's south wall u 2.3–9.2 stays closed.
+    - **(c) FYI.** #38(a) (the tunnel band, Blackman u 0–3.8) and #44(a)/(b) (the Blackman/Ell seam, Curry u 2.7–6.0 at
+      v 105.45) are unchanged. The tunnel now starts at Curry v 68.5 instead of 66.
+    - Lane B is not blocked: the interior is built to these values now. In-game, lane A's edges will block the liner opening
+      and the canopy door until this is done.

@@ -2,6 +2,57 @@
 Owner: lobby specialist. File: `assets/blender/interiors/ell-hall/zone_lobby.py` (r0 shell by the lead already there:
 keep what's good). Reviewer: Ell Hall lead.
 
+## r3 rework (2026-12-22): this section supersedes the r1/r2 text below where they conflict
+
+Read `r3-brief.md` §3.4, §6, §10 and `tunnel-research.md` §7. The source is the user photos U9–U17 in
+`research/raw/interiors/ell-tunnel/user-2026-12-22/`. They are reference only and have **many more views** than photo003.
+
+**Owned:** `zone_lobby.py`, an `## r3` section at the top of `lobby-notes.md`, and the scratch dir `.agent/ell-hall-lobby/`.
+
+**Keep from r2 (positions sourced):**
+- the lobby box u 17.37–29.07 × v 0.4–10.0;
+- the 3 entrance openings;
+- the Blackman steps (5 × 0.165), the 3 door bays + piers, the brass rails;
+- the husky + plinth position;
+- the threshold walkables.
+
+**Change:**
+1. **Floor.**
+   - Beige limestone tiles with a green-black marble border band along the walls (U9, U10, U17). Measure the border width
+     against the 0.33 m tread in U10.
+   - Dark entrance mats inside the 3 doors (U15, U16).
+2. **Ceiling.**
+   - Suspended tile with downlights.
+   - A raised coffer band on the axis (u 23.22) with **3 brass bowl pendants** (U15, U16).
+   - **"BLACKMAN AUDITORIUM"** letters on the soffit over the steps (U15).
+3. **Side walls.**
+   - Replace the closed mahogany side walls with **angled-in-plan horizontal cherry slat walls** beside the entrance on both
+     sides (U10, U15, U16).
+   - Include the fire-alarm / FDC / lattice-grille inserts on the east column (U10).
+   - The angle and extent come from U15 / U16 (relative): note your measurement method.
+4. **E–W passage** at L2 1.75 in front of the Blackman steps, through openings in both side walls (U10 looking east, U17 looking
+   east from the west passage).
+   - It reaches the elevator lobby + Stair 1 door at the east end (U9, U10: patterned elevator wrap, directory panel, "Men's
+     Restroom Lower Level ↘") and the poppy-painting passage + print gallery at the west end (U17, U18).
+   - Sides are user-confirmed: east (left when facing the steps) = elevator + Stair 1; west = the print-gallery stair (Richards
+     side). Opening widths and how far the passage runs: camera solves of U10/U15/U16/U17 (tag M/L). The handover lines to
+     the stairs zone come from `stairs-notes.md`.
+   - Level: the lobby **stays at 1.75** (r3-brief §4); your 1.75 work stands.
+5. **Glass-walled office** with red chairs at the north-east (east side) of the lobby (U15, U16).
+6. **King Husky colour:** warm golden bronze with a polished nose (U11–U14). This is a value change of `bronze` in materials.py,
+   which the lead makes. Ask for it in your notes; do not change the mesh unless U11–U14 show a shape error.
+7. **Lit digital screens** on the piers beside the doors (U10, U15).
+
+**r3 acceptance:**
+- Compares at the U15, U16, U10 and U17 poses: floor border, coffer + pendants, slat walls, passage openings, office. Compares
+  go to `research/raw/…`.
+- Walk test: entrance → lobby → passage → both stair heads, and the r2 route to the foyer still passes.
+- Only one husky is visible. Lane A's duplicate is request #40 / #11; if it is still there, report it, do not hide it.
+- Budget: ≤ +15k tris, ≤ +450 KB.
+
+The r2 text below is kept for its common rules. Blender now runs through `flock /tmp/neu-blender.lock` with `--out=`, and
+shots use `SHOT_SLOTS=1` (r3-brief §10).
+
 ## Status (r1, lead)
 The lobby layout comes from the exterior module (entrances, width) and photo003 (steps, door bays). The official Blackman
 packet (reference only) has no drawing of the lobby but confirms it is the "Ell Hall Lobby" (egress route, no tables or

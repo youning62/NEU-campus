@@ -5,22 +5,15 @@ on the ceiling or flush on a wall, out of the walking volume). Materials: only M
 M['dark_marble'], M['brass'] (emissive only on lights and signs).
 
 Evidence per element:
-- lobby downlights: photo003 (NGN, reference only) shows small round recessed downlights in the Blackman inner lobby
-  ceiling through the door glass, and the two inner mahogany piers lit by a scallop from above (wall-wash row in front
-  of the door wall). The lobby ceiling itself is out of frame: grid positions are INFERRED (on the 3 entrance axes).
+- lobby downlights: removed in r3 (integration I-4); the lobby zone owns its downlights under the 5.40 tile ceiling.
 - EXIT signs: green in Blackman (Commons DethWench photo, CC BY-SA 3.0: green running-man/EXIT signs over the hall's
   doors). Foyer south door pairs + corridor end doors per the zone briefs. Lobby entrance signs: INFERRED (code egress
   signage over the 3 exits; no photo of the lobby's north wall).
 - room-number plaques: INFERRED (no photo of the corridors): small dark plaque with a brass number bar on the latch side
   of every corridor room door, centre 1.5 m above the floor (ADA 703.4.1: 48-60 in to the baseline).
 """
-import math
 
 # ---- dimensions not in plan.json
-DL_R = 0.15           # src: photo003 -- round recessed downlights through the door glass (~0.3 m diameter, inferred size)
-DL_PROUD = 0.012      # lens/trim below the ceiling plane (no coplanar faces with the ceiling)
-WASH_V = 9.3          # src: photo003 -- wall-wash row ~0.7 m in front of the mahogany door wall (v 10.0), lights the piers
-GRID_V = (2.0, 4.6, 7.2)   # src: inferred -- general lobby grid rows, ~2.6 m pitch (foyer brief uses ~2.4 m)
 EXIT_W, EXIT_H, EXIT_T = 0.33, 0.20, 0.06   # src: standard LED EXIT sign (13 x 8 in face); foyer brief 0.35 x 0.15
 EXIT_GAP = 0.15       # sign bottom above the door head/casing
 FOYER_DOOR_H = 2.3    # src: zone-foyer.md (4 double doors 1.8 x 2.3 m)
@@ -29,27 +22,15 @@ PLQ_YC = 1.50         # src: ADA 703.4.1 (tactile sign baseline 48-60 in) -> cen
 PLQ_OFF = 0.10        # gap between the door casing and the plaque (latch side)
 
 
-def _oct(u, v, r):
-    return [(u + r * math.cos(math.pi / 8 + k * math.pi / 4), v + r * math.sin(math.pi / 8 + k * math.pi / 4)) for k in range(8)]
-
-
 def build(bk, G, M):
     Z = G.PLAN['zones']
     n = {'light': 0, 'exit': 0, 'plaque': 0}
 
-    # ---------------- lobby downlights (replace the r0 LOBBY_light_* placeholders; the lead removes those)
-    lob = Z['lobby']; dr = Z['blackman_doors']
-    YC = G.level('lobby_ceiling')
-    us = [e['u'] for e in G.PLAN['entrances']]                       # general grid on the 3 entrance axes
-    pts = [(u, v, f'{i}_{j}') for i, u in enumerate(us) for j, v in enumerate(GRID_V)]
-    pw = dr['pair_w']
-    piers = [(a + b) / 2 for a, b in zip(dr['pairs_u'], dr['pairs_u'][1:])]   # inner piers 21.72 / 24.72
-    u0, u1 = lob['poly'][0][0], lob['poly'][1][0]
-    outer = [(u0 + dr['pairs_u'][0] - pw / 2) / 2, (dr['pairs_u'][-1] + pw / 2 + u1) / 2]       # outer wall panels
-    pts += [(u, WASH_V, f'wash{k}') for k, u in enumerate(sorted(piers + outer))]
-    for u, v, tag in pts:
-        G.pprism(f'FIXTURES_lobby_light_{tag}', M['downlight'], _oct(u, v, DL_R), YC - DL_PROUD, YC)
-        n['light'] += 1
+    # ---------------- lobby downlights: DELETED in the r3 integration pass (I-4, r3-integration.md; review-lobby-r3 ruling 3).
+    # The 13 FIXTURES_lobby_light_* sat at lobby_ceiling 6.4, above the r3 tile ceiling (levels.lobby_tile_ceiling 5.40),
+    # i.e. unseen. The lobby zone builds its own 15 LOBBY_downlight_* on the tile centres. The EXIT signs below stay
+    # (top L2 + 3.61 = 5.36 < 5.40).
+    lob = Z['lobby']
 
     # ---------------- EXIT signs (green, emissive): face-mounted, EXIT_T proud of the wall into the room
     def exit_sign(tag, u, v_face, y0, into):

@@ -1,5 +1,10 @@
 # Ell Hall interior: building brief (lead: Ell Hall lead, lane B)
 
+> **r3 (2026-12-22) in progress:** NU tunnel Curry → Ell, Ell Ground Floor, the two lobby ↔ tunnel stairs and the lobby
+> rework from the user photos: see `r3-brief.md` (zones tunnel / ground / stairs / lobby, open user questions Q1–Q4).
+> Level naming per the Ell directory (U9): the lobby is the **First Floor**, the tunnel level the **Ground Floor** ("B");
+> the "level 2" wording below is r1/r2 text.
+
 Scope: level 2, the entrance level reached from Krentzman Quad (main floor at y 1.75). It covers the **lobby** with King
 Husky, the **Blackman Auditorium foyer** behind the lobby doors, and the **main corridors**.
 Status: **ACCEPTED (r2, 2026-12-18): lobby, foyer, corridors and materials all ACCEPTED by the lead**; packet-constrained layout. The pipeline works end to end (georef → Blender → GLB → runtime →
