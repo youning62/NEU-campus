@@ -28,7 +28,13 @@ const DEPTH = 0.18;
 
 // OSM w29618478 fallback (game coords)
 const POLY0 = [[162.9, 28.1], [198.0, 9.4], [193.4, 0.7], [204.5, -5.2], [183.3, -45.0], [164.4, -34.9], [175.1, -14.8],
-  [158.3, -5.8], [148.1, -24.9], [141.6, -27.2], [133.5, -22.8], [129.0, -14.5], [148.7, 22.5], [157.5, 17.8]];
+  [158.3, -5.8], [148.1, -24.9], [144.0, -22.7], [135.9, -18.15], [129.0, -14.5], [148.7, 22.5], [157.5, 17.8]];
+// The OSM north end has a bump (136.0,-18.2)-(133.5,-22.8)-(141.6,-27.2)-(144.0,-22.7) that is really the St Botolph entrance
+// stair + landing (BPDA ortho, owner photos 87-91; modelled in site-st-botolph-way). The wall is the straight BPDA line
+// A (135.9,-18.15) - B (144.0,-22.7); the OSM polygon is corrected here (and in the .blend, .agent/mugar-life-sciences/bpy/north_wall.py).
+const BUMP = [[133.5, -22.8], [141.6, -27.2]];
+const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.3;
+const fixNorth = (poly) => poly.filter((p) => !BUMP.some((q) => near(p, q))).map((p) => (near(p, [136.0, -18.2]) ? [135.9, -18.15] : p));
 
 export async function build(ctx) {
   const K = new Kit(ctx, 'mugar-life-sciences');
@@ -43,7 +49,7 @@ export async function build(ctx) {
   const lamp = K.reg(lampMat, { shadow: false });
 
   const osm = (ctx.data.buildings || []).find((b) => b.id === 'w29618478');
-  const poly = osm ? osm.p : POLY0;
+  const poly = fixNorth(osm ? osm.p : POLY0);
   const m = K.mass(poly, { y0: 0, y1: TOP, wall: brick });
   m.zone(0, 0.35, stone);                                       // granite / concrete plinth
   m.band(BAND0, BAND1, 0.05, stone);                            // continuous sill band
@@ -126,7 +132,10 @@ export async function build(ctx) {
   run(E(169.75, -24.85), WIDE, PITCH, 2.4, true);               // f5 courtyard (NE wing)
   run(E(166.7, -10.3), WIDE, PITCH, 2.4, true);                 // f6 courtyard (south bar)
   run(E(153.2, -15.35), WIDE, PITCH, 2.4, true);                // f7 courtyard (NW wing)
-  run(E(137.55, -25.0), NARROW, NPITCH, 1.8, false);            // f8 N end of NW wing
+  { // f8 N end of NW wing (wall A-B): 2 narrow strips either side of the St Botolph entrance (way u -25.2 / -31.3; u -29.5..-26.5 clear)
+    const i = E(140.0, -20.4);
+    for (const [x, z] of [[142.73, -21.98], [137.41, -19.00]]) strip(i, m.sOf(i, x, z), NARROW, false);
+  }
   run(E(138.85, 4.0), WIDE, PITCH, 2.4, true);                  // f9 W (Blackman service yard)
   run(E(153.1, 20.15), NARROW, NPITCH, 1.8, false);             // f10
   run(E(160.2, 22.95), NARROW, NPITCH, 1.8, false);             // f11

@@ -111,3 +111,12 @@ Rebuilt headless from scripts in `.agent/mugar-life-sciences/bpy/` (`build.py` â
   â‰ˆ3.6 m at the south end); the world is flat.
 - **No window AC units** (several strips carry them in the 2019 photos); plaque text unreadable, not reproduced.
 - Real panes have cream sash frames; modelled with the kit's bright atlas glass.
+
+### North end corrected (2026-12-23, St Botolph round 4)
+- The OSM bump (136.0,-18.2)-(133.5,-22.8)-(141.6,-27.2)-(144.0,-22.7) is the St Botolph entrance stair + landing (BPDA ortho
+  tread stripes, owner photos 87-91), modelled in `site-st-botolph-way`. The wall is now the straight BPDA line
+  A (135.9,-18.15) - B (144.0,-22.7).
+- .blend: `.agent/mugar-life-sciences/bpy/north_wall.py` (exact boolean cut of the bump from mass/plinth/band/fascia/cap, straight
+  parapet + rings along A-B, f8's 2 narrow strips moved onto A-B at St Botolph way u -25.2 / -31.3 with no ground units:
+  the entrance span u -29.5..-26.5 stays clear), then `merge.py`, `blend2glb.py`.
+- JS: `fixNorth()` corrects the OSM polygon for the fallback mass and the colliders; f8 strips at the same two positions.

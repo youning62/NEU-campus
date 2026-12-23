@@ -264,17 +264,11 @@ export async function build(ctx) {
     for (const u of [0.25, L - 0.25]) { // corner consoles under the corona (refs: SW corner bracket)
       B.boxE(LIME, E, u - 0.22, u + 0.22, SRED.top - 0.65, SRED.top, 0, 0.36, { bottom: true });
     }
-    // entrance at axis 2: three steps + landing, ramp along the wall from the west, rails
+    // entrance at axis 2: three steps + landing. The concrete ramp from the west (a 0.4 .. ud-1.2) and its rail panel were
+    // removed in St Botolph round 4: the galvanised ramp + picket rails are modelled in site-st-botolph-way (owner photos).
     const ud = ax[2];
     B.boxE(LIME, E, ud - 1.2, ud + 1.2, 0, 0.7, 0, 1.3, { bottom: false });
     for (let i = 0; i < 3; i++) B.boxE(LIME, E, ud - 1.2, ud + 1.2, 0, 0.15 + 0.18 * (i + 1), 1.3, 1.3 + (3 - i) * 0.3, { bottom: false });
-    { // ramp 1:12 from u 0.4 up to the landing
-      const a0 = 0.4, a1 = ud - 1.2, sw = [K.paint('#9c978d').u, K.paint('#9c978d').v];
-      const p = (u, y, d) => P3(E, u, y, d);
-      B.quad('paint', p(a0, 0.16, 1.3), p(a1, 0.7, 1.3), p(a1, 0.7, 0.05), p(a0, 0.16, 0.05), sw, sw, sw, sw, [0, 1, 0]);
-      B.quad('paint', p(a0, 0.0, 1.3), p(a1, 0.0, 1.3), p(a1, 0.7, 1.3), p(a0, 0.16, 1.3), sw, sw, sw, sw, [E.nx, 0, E.nz]);
-      railPanel(PE(E, a0, 1.25), PE(E, a1, 1.25), 0.45, 0.9);
-    }
     K.pbox(B, WOOD, E, ud - 0.5, ud + 0.5, 0.7, 3.0, -0.18, -0.12);
     for (const u of ax) if (u !== ud) K.pbox(B, IRON, E, u - 0.12, u + 0.12, 4.6, 4.7, 0, 0.3); // wall lights over openings
   }

@@ -77,3 +77,8 @@ _TODO: architect/year/floors/materials, per-facade bay rhythm, windows, bands, e
 - compare-stbotolph uses mapillary 1217269238691616 at a pose solved from 3 landmarks (Mugar NE corner, Hastings SW
   and SE corners): camera (198.96, 1.7, -56.60), yaw 132.1, vfov 39.7 (hfov 65.4), ref cropped to 16:9.
   game-stbotolph.png is a clean view of the St Botolph end from (163.0, 1.7, -25.5) yaw 27.5 pitch 24.
+
+### St Botolph round 4 (2026-12-23)
+- The concrete ramp from the west and its black rail panels at the entrance were removed (JS + .blend via
+  `.agent/hastings-hall/bpy/remove_west_ramp.py`, GLB re-exported): the owner's photos show a galvanised ramp with picket
+  rails, modelled in `site-st-botolph-way` around the kept landing + 3 steps.

@@ -216,7 +216,7 @@ C = {k: lin(v) for k, v in {
     'white': '#ffffff', 'conc': '#bdb8ae', 'conc2': '#a9a49a', 'concD': '#8f8b84', 'granite': '#9c9a96', 'graniteD': '#4a4b4d',
     'castst': '#c9b8a2', 'pink': '#c99f8e', 'buff': '#c4bbaf', 'black': '#1d1f21', 'steel': '#b9bdc0', 'galv': '#a8adb0',
     'grey': '#7d8184', 'bin': '#8b9094', 'wood': '#7a5a3c', 'wood2': '#8d6b48', 'glassD': '#262b30', 'mulch': '#4a3426',
-    'gravel': '#6e604b', 'asph': '#3e3f41', 'lawn': '#6d7046', 'soil': '#4d3a2b', 'yellow': '#d7b23a', 'red': '#a3242c',
+    'gravel': '#6e604b', 'asph': '#3e3f41', 'lawn': '#bdb55a', 'soil': '#4d3a2b', 'yellow': '#d7b23a', 'red': '#a3242c',
     'pipe': '#8a7f72', 'unit': '#c8cccd', 'dark': '#2b2d2f', 'brickacc': '#7a4a3a', 'paintW': '#e9e6df',
 }.items()}
 
@@ -430,12 +430,16 @@ for k in range(1, NR):
     prism('paint', M(WF, rect(BU0, va, SU0, vb)), Y_WAY - 0.02, y, C['castst'])
     prism('granite', M(WF, rect(BU0 - 0.03, va - 0.02, SU0 + 0.03, vb + 0.02)), y, y + 0.1, C['graniteD'], 3.0)
 col_line(M(WF, [(BU0 + 0.3, SV_TOP), (BU0 + 0.3, SV_FOOT)]), 0, 2.7)
-# east cheek: three big stepped cast-stone blocks (sett tops) stepping down toward the way
+# east cheek: three big stepped cast-stone blocks (sett tops) stepping down toward the way. Round 4: their outer (east)
+# side splays out to WAY (-21.5, 4.0) at the foot -- the near end triangulated from photos 90 (x 620) and 91 (x 100).
+ECH_U1 = -21.55
+eu = lambda v: BU1 + (v - SV_TOP) / (SV_FOOT - SV_TOP) * (ECH_U1 - BU1)
+ech = lambda va, vb, m=0.0, mv=0.0: [(SU1 - m, va - mv), (eu(va - mv) + m, va - mv), (eu(vb + mv) + m, vb + mv), (SU1 - m, vb + mv)]
 for (va, vb, yt) in ((SV_TOP, 2.1, Y_TOP + 0.55), (2.1, 3.0, Y_WAY + 1.45), (3.0, SV_FOOT, Y_WAY + 0.8)):
-    prism('paint', M(WF, rect(SU1, va, BU1, vb)), Y_WAY - 0.02, yt, C['castst'])
-    prism('granite', M(WF, rect(SU1 - 0.03, va - 0.02, BU1 + 0.03, vb + 0.02)), yt, yt + 0.1, C['graniteD'], 3.0)
-    col_poly(M(WF, rect(SU1, va, BU1, vb)), 0, yt + 0.1)
-SB['cheeks'] = [[r2(p) for p in M(WF, rect(BU0, SV_TOP, SU0, SV_FOOT))], [r2(p) for p in M(WF, rect(SU1, SV_TOP, BU1, SV_FOOT))]]
+    prism('paint', M(WF, ech(va, vb)), Y_WAY - 0.02, yt, C['castst'])
+    prism('granite', M(WF, ech(va, vb, 0.03, 0.02)), yt, yt + 0.1, C['graniteD'], 3.0)
+    col_poly(M(WF, ech(va, vb)), 0, yt + 0.1)
+SB['cheeks'] = [[r2(p) for p in M(WF, rect(BU0, SV_TOP, SU0, SV_FOOT))], [r2(p) for p in M(WF, ech(SV_TOP, SV_FOOT))]]
 # 3 black pipe handrails: along the west cheek + two centre rails (posts, sloped rail, returns)
 yst = lambda v: Y_TOP if v <= SV_TOP else max(Y_WAY, Y_TOP - math.ceil((v - SV_TOP) / TREAD - 1e-6) * RISE)
 for u in (SU0 + 0.25, -29.6, -27.1):
@@ -559,7 +563,8 @@ for v in (RV0 + 0.05, RV1 - 0.05):        # returns at the foot
     p = WF(R0 + 0.1, v); q = WF(R0 - 0.25, v)
     bar('metal', (p[0], Y_WAY + 0.92, p[1]), (q[0], Y_WAY + 0.92, q[1]), 0.045, col=C['black'])
     bar('metal', (q[0], Y_WAY, q[1]), (q[0], Y_WAY + 0.92, q[1]), 0.045, col=C['black'])
-# lawn + curved granite curb (stair foot -> west along the deck)
+# lawn + curved granite curb (stair foot -> west along the deck). Round 4: light olive vcol -- the strip lies in Mugar's
+# shadow all day (19 m wall to the south), where the old #6d7046 rendered near-black teal
 CURB = [(BU0, SV_FOOT - 0.05), (-34.5, 3.3), (-36.0, 2.85), (-38.0, 2.45), (-41.0, 2.1), (-44.0, 1.85), (-47.0, 1.62), (-48.6, 1.42), (-49.3, RV1)]
 LAWN = [(-49.3, RV1), (BU0, RV1)] + CURB[:-1]
 LAWNW = M(WF, LAWN)
@@ -656,20 +661,23 @@ areaway(WF, -47.4, -42.5, 8.45, 9.6, 'v1', rail=False, win_step=2.4)
 FN = M(WF, [(-47.4, DV(-47.4)), (-47.4, 8.4), (-42.5, 8.4), (-42.5, DV(-42.5))])
 picket_fence(FN, Y_WAY, 1.1); col_line(FN, 0, 1.2)
 # positions: projections at the solved poses of photos 89 (compactors u 320-575, planter 575-710) and 91 (bed u 1500-2000)
-compactor_pair(WF, -34.2, DV(-34.2) - 1.95, flip=True, col=C['black'])
-planter(WF, -24.4, DV(-24.4) - 0.7)
-planter(WF, -22.8, DV(-22.8) - 0.7)
+compactor_pair(WF, -34.5, DV(-34.5) - 1.95, flip=True, col=C['black'])
+# round 4: planters forward of the bed line (v DV-1.1) and the bed shortened to u -27.0, so both stay visible from the
+# photo-89 camera (x 651 / 665 of 575-710) and the bed starts at photo-91 x ~1510 (photo 1500)
+planter(WF, -25.0, DV(-25.0) - 1.1)
+planter(WF, -23.4, DV(-23.4) - 1.1)
 NORTH_TREES = [WF(-21.5, DV(-21.5) - 0.8)]
-gx0, gz0 = WF(-25.0, 7.0); gx1, gz1 = WF(-25.0, 8.3)                # trench drain grate (photo 91 ~(1440, 970))
+gx0, gz0 = WF(-24.3, 6.9); gx1, gz1 = WF(-24.3, 8.25)               # trench drain grate: north end = photo 91 (1440, 970) on the ground
 bar('metal', (gx0, Y_WAY + 0.004, gz0), (gx1, Y_WAY + 0.004, gz1), 0.16, 0.006, col=C['dark'])
 bx_, bz_ = WF(-22.9, 4.4)                                             # bollard east of the stair foot (photo 90 u~625)
 cyl('metal', bx_, bz_, 0.11, Y_WAY, Y_WAY + 0.95, 10, C['black']); cyl('metal', bx_, bz_, 0.12, Y_WAY + 0.95, Y_WAY + 1.02, 10, C['black'], r1=0.05)
 col_circ(bx_, bz_, 0.13, 0, 1.0)
 for (x, z) in NORTH_TREES: top('metal', [(x + dx, z + dz) for dx, dz in ((-0.6, -0.6), (0.6, -0.6), (0.6, 0.6), (-0.6, 0.6))], Y_WAY + 0.006, C['dark'])
-RB = [(-34.5, DV(-34.5) - 0.05), (-25.2, DV(-25.2) - 0.05), (-25.2, DV(-25.2) - 1.4), (-34.5, DV(-34.5) - 1.4)]
+RB_U1 = -27.0
+RB = [(-34.5, DV(-34.5) - 0.05), (RB_U1, DV(RB_U1) - 0.05), (RB_U1, DV(RB_U1) - 1.4), (-34.5, DV(-34.5) - 1.4)]
 RBW = M(WF, RB)
 prism('granite', RBW, Y_WAY - 0.02, 0.24, C['granite'], has_top=False)
-top('ground', M(WF, [(-34.35, DV(-34.35) - 0.1), (-25.35, DV(-25.35) - 0.1), (-25.35, DV(-25.35) - 1.25), (-34.35, DV(-34.35) - 1.25)]), 0.2, C['mulch'], 0.6)
+top('ground', M(WF, [(-34.35, DV(-34.35) - 0.1), (RB_U1 - 0.15, DV(RB_U1 - 0.15) - 0.1), (RB_U1 - 0.15, DV(RB_U1 - 0.15) - 1.25), (-34.35, DV(-34.35) - 1.25)]), 0.2, C['mulch'], 0.6)
 col_poly(RBW, 0, 0.5)
 # west end, by Dodge's SW corner (photos 87 / 88): curbed bed with a rhododendron + a small ornamental cherry
 RB2 = M(WF, rect(-51.6, 7.9, -48.0, 9.3))
@@ -911,10 +919,14 @@ LOOP = [LOOP_B[0], LOOP_B[1], LOOP_B[2]] + [(26.0, 7.0)] + LOOP_ARC[::-1] + [(26
 LOOPW = M(WF, LOOP)
 SB['loop'] = [r2(p) for p in LOOPW]
 # EV sidewalk: granite curb v 7.0..7.2 (yellow striped u 12..28), brick band, concrete apron v 9.4..face
-SW = [(10.4, 7.0), (31.5, 7.0), (31.5, EV_V(31.5) - 0.06), (10.25, 10.8)]
+# round 4 (curb notch): the curb swings out from u 29.4 to the legacy sidewalk curb at u 31.5 (v 7.85 = St Botolph
+# centreline + 3.5 m), so the raised sidewalk no longer ends in a 0.85 m step face standing in the legacy roadway
+SW_K = (29.4, 31.5, 7.85)
+SW = [(10.4, 7.0), (SW_K[0], 7.0), (SW_K[1], SW_K[2]), (31.5, EV_V(31.5) - 0.06), (10.25, 10.8)]
 SWW = M(WF, SW)
-prism('brick', M(WF, [(10.4, 7.2), (31.5, 7.2), (31.5, EV_V(31.5) - 0.06), (10.25, 10.8)]), 0.0, Y_SW, (1, 1, 1))
-prism('granite', M(WF, rect(10.4, 7.0, 31.5, 7.2)), 0.0, Y_SW, C['granite'])
+prism('brick', M(WF, [(10.4, 7.2), (SW_K[0] - 0.08, 7.2), (SW_K[1], SW_K[2] + 0.2), (31.5, EV_V(31.5) - 0.06), (10.25, 10.8)]), 0.0, Y_SW, (1, 1, 1))
+prism('granite', M(WF, rect(10.4, 7.0, SW_K[0], 7.2)), 0.0, Y_SW, C['granite'])
+prism('granite', M(WF, [(SW_K[0], 7.0), (SW_K[1], SW_K[2]), (SW_K[1], SW_K[2] + 0.2), (SW_K[0] - 0.08, 7.2)]), 0.0, Y_SW, C['granite'])
 top('granite', M(WF, [(10.4, 9.4), (31.5, 9.4), (31.5, EV_V(31.5) - 0.06), (10.25, 10.8)]), Y_SW + 0.004, C['conc'])
 walk_flat(SWW, Y_SW)
 for k in range(int((28 - 12) / 0.6)):            # yellow curb striping (alternating)
@@ -1085,8 +1097,8 @@ for k in range(int(20.0 / 0.75)):
     x, z = WF(1.0 + k * 0.75, 1.75)
     SHRUBS.append(((x, z), 0.14, 'boxwood', 0.95, 600 + k, (0.17, 0.25, 0.13)))
 # north-side rhododendron bed (round 3) + the young columnar tree by the pink planters
-for k in range(7):
-    u = -33.7 + k * 1.3; x, z = WF(u, DV(u) - 0.7 + 0.15 * (k % 2)); SHRUBS.append(((x, z), 0.2, 'rhodo', 1.2 + 0.25 * (k % 3), 700 + k, RHODO))
+for k in range(6):   # round 4: kept low (0.8-1.0) so the pink planters read over / in front of them from the photo-89 camera
+    u = -33.7 + k * 1.2; x, z = WF(u, DV(u) - 0.65 + 0.1 * (k % 2)); SHRUBS.append(((x, z), 0.2, 'rhodo', 0.8 + 0.1 * (k % 3), 700 + k, RHODO))
 for i, (x, z) in enumerate(NORTH_TREES):
     kb.bare_tree(960 + i, 6.0 if i == 0 else 5.0, 0.1 if i == 0 else 0.14, 'columnar' if i == 0 else 'vase', bl(x, z, Y_WAY if i == 0 else 0.2))
     col_circ(x, z, 0.12, 0, 4.0)
@@ -1276,7 +1288,7 @@ plan = {
                  'and OSM only (no street photo). Owner photo requested by the coordinator (round 2).'},
         {'id': 'mugar-entrance-and-stair', 'status': 'pose-fitted (photos 89/90/91, text description only)',
          'note': 'Round 3: stair + landing in the OSM bump, entrance on BPDA wall A-B; positions from match/plan.json and '
-                 'pose_fit; heights / proportions estimated. Mugar module must drop the OSM bump (see report).'},
+                 'pose_fit; heights / proportions estimated. Round 4: the Mugar module dropped the OSM bump (wall A-B).'},
     ],
     'tris': TRIS,
 }

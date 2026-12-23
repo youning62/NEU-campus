@@ -1,11 +1,12 @@
-# site-st-botolph-way round 3: owner's Street View screenshots 87-91 (text only)
+# site-st-botolph-way rounds 3-4: owner's Street View screenshots 87-91 (text only)
 
 The screenshots are Google Street View. Per the skill they are not fetched, saved or embedded here. Everything below
 comes from the lead's text description (pixel u on images about 2000 px wide, image height unknown) and the BPDA ortho.
 Plan: `plan.json` (WAY frame) and `plan-top.png`. Landmark files: `<photo>-lm.json` (from `make_lm.py`).
 Fits: `<photo>-fit.txt` / `<photo>-pose.json`.
-Game shots: `.agent/site-st-botolph-way/s3/sb-87..91.png`. These are a preview build in which the Mugar OSM bump is
-removed, because the Mugar module still has it (see Conflicts).
+Game shots (round 4, REAL build with every GLB, `tools/shot.mjs --exact`, 13 h, 1280x720): `sb-87..91.png` here
+(copies of `.agent/site-st-botolph-way/s5/`). Mugar now ends at wall A-B and Hastings' concrete ramp is gone, so no
+scratch build is needed any more. `mugar-north-wall.png`: the new Mugar north wall (strips either side of the surround).
 
 ## Poses
 | photo | source | camera x, z | yaw | hfov | rms | shot.mjs cam (`--exact`) |
@@ -37,8 +38,9 @@ Game pixels are scaled to the photo's 2000 px width (x × 1.5625).
 | deck guardrail | 1470 to the right edge | ~1460 to the edge | yes |
 | lawn curb from the stair foot down to the right edge | (1150,790) to (2000,1000) | yes, same sweep | yes |
 | white X | 850, v 870 | ~810, v ~860 (of 1125) | yes |
-| compactors (twin, black) | 320-575 | ~367-610 | yes |
-| pink planters | 575-710 | ~616-640 (u -24.4 / -22.8), mostly hidden behind the rhododendrons | partial |
+| compactors (twin, black) | 320-575 | ~328-609 (u -34.5) | yes |
+| pink planters | 575-710 | ~617-680, visible (round 4: u -25.0 / -23.4 at v DV-1.1, bed lowered + shortened to u -27) | yes |
+| lawn strip (deck side) | olive, in shade | light olive-grey, ~(72,85,76) sRGB in Mugar's shadow (was ~(51,65,60)) | yes |
 | vista end of the way | ~900 | ~860 | yes |
 
 ### 90 (at the stair foot, west part, looking E)
@@ -48,7 +50,7 @@ Game pixels are scaled to the photo's 2000 px width (x × 1.5625).
 | sconces | 1195 / 1510 | ~1208 / ~1500 | yes |
 | name panel | 1240-1470 | above the frame (game vfov 50.6; the photo is taller) | position yes, not visible |
 | bottom step E end | 700 | ~688 | yes |
-| east cheek diagonal | 620-950 | ~711-953 | yes (near end +90) |
+| east cheek diagonal | 620-950 | ~637-953 (near end behind a pedestrian; projected 637) | yes |
 | bollard | 625 | added at WAY (-22.9, 4.4) | yes |
 | Hastings, metal porch ramp, galvanised picket rails at far left | far left | ~150-300 | yes |
 
@@ -57,14 +59,15 @@ Game pixels are scaled to the photo's 2000 px width (x × 1.5625).
 |---|---|---|---|
 | door | 700 | ~711 | yes |
 | sconces | 625 / 815 | ~609 / ~809 | yes |
-| stair span | 480-1140 | ~656-1140 | partly (the E cheek top is drawn further right) |
-| east cheek blocks | 100-690 | ~328-734 | no: the photo's near end is about 230 px further left. The cheek blocks probably reach further toward the way than v 3.9. |
+| stair span | 480-1140 | ~500-1140 | yes |
+| east cheek blocks | 100-690 | ~125-734 | yes (round 4: the blocks splay east to WAY (-21.55, 3.9); near end triangulated from photos 90 x 620 + 91 x 100 -> (-21.5, 4.0)) |
 | ramp-deck rails | 980-1220 | ~984-1187 | yes |
 | bike racks | 1210-1260 | ~1220 | yes |
 | end-of-vista light-brick building | ~1280 | ~1265 | yes |
 | north facade from | ~1500 | ~1469 | yes |
-| rhododendron bed | 1500-2000 | ~1406-2000 | yes |
-| trench drain grate | (1440, 970) | ~(1320, 875) | about 6 % off |
+| rhododendron bed | 1500-2000 | ~1453-2000 | yes |
+| trench drain grate | (1440, 970) | ~(1437, 1000) north end (drain now u -24.3, v 6.9-8.25: the photo point solved on the ground) | yes (y within 3 %) |
+| pink planters (not in the lead's list) | - | ~1540-2000, low right | unverified: may be part of what the lead called the bed |
 
 ### 88 (west end, looking along the deck)
 - The ramp deck with black double rails runs from the middle into the distance on the right: yes.
@@ -80,7 +83,21 @@ Game pixels are scaled to the photo's 2000 px width (x × 1.5625).
 - North building corner with the areaway picket fence on the left: yes.
 - Cherry tree and rhododendron on the left: yes.
 
-## Conflicts (other owners)
+## Round 4: other owners' modules (resolved, authorised by the coordinator)
+- Mugar: OSM bump replaced by the straight BPDA wall A (135.9,-18.15) - B (144.0,-22.7) in the .blend
+  (`.agent/mugar-life-sciences/bpy/north_wall.py` -> `merge.py` -> GLB) and in the JS fallback/colliders (`fixNorth`).
+  f8's two narrow strips now sit on A-B at u -25.2 / -31.3; u -29.5..-26.5 (the entrance) is clear.
+- Hastings: the concrete ramp and its rail panels were removed (JS + .blend/GLB via `.agent/hastings-hall/bpy/remove_west_ramp.py`).
+  The landing and 3 steps are kept; they sit inside the galvanised ramp/landing/steps of this module.
+- Curb notch at the East Village loop: the EV curb swings out from u 29.4 to the legacy curb (v 7.85) at u 31.5
+  (`../game-s6_loop.png`).
+
+## Remaining differences
+- 87 / 88: poses from text only (no landmarks), so their checks are qualitative.
+- 89: hfov fixed at 100 (free fit 120); compactor right edge ~+34 px.
+- Heights / proportions of the stair, the cheek blocks and the surround are estimated (photo u only, no image heights).
+
+## Round 3 conflict notes (superseded)
 - Mugar module (`src/world/b/core/mugar-life-sciences.js` and `assets/blender|glb/core/mugar-life-sciences.*`) still
   models the OSM bump C-D as building mass, 19 m tall, with strip windows on its north face (run `f8`, E(137.55,-25.0)).
   The stair and landing are buried inside it.
