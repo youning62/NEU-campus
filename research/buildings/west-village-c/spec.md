@@ -44,3 +44,53 @@
 - The rectified vertical scale gave floors of 3.63 m (5 % over BPDA). Scaled to the BPDA 19.0 m eave.
 - Result (fix r2: #b26a50/#934f3d striped stone, light window frames, private dark glass #34495a + dark mullions, roof braces removed): 11 draw calls, 18.1k tris (built with --only=ground,buildings,west-village-c). Compares: compare-f6-*, compare-f0-*, compare-f5-* (west corner), compare-quad-commons (pose estimated from 3 footprint corners, hfov 66°), compare-aerial; night.png.
 - Open: E face and the tower N face are inferred. The SW mansard profile is unverified: the BPDA 19 m strip might be a terrace with a set-back 6th-storey wall instead. Roof walkways are partial.
+
+## Facade campaign (2026-12-23): real modelled geometry (Blender)
+Script: `facades.py` (headless; rebuilds `assets/blender/westvillage/west-village-c.blend` from scratch, then
+`tools/blender/blend2glb.py` → `assets/glb/westvillage/west-village-c.glb`). Kit: `../west-village-b/wvgeom.py`.
+No photo textures: only a procedural cast-stone course map (0.45 m courses #b26a50 / #9a5844, the lead's r2 colours).
+
+### What is modelled
+- **Punched windows**, all floors, as measured above: W1 1.29 × 1.74, W2 1.84 × 1.74, W3 2.39 × 1.74 (3-light) clear,
+  sill 0.81 m above floor, 0.14 m recess, 0.13 m light-grey precast surround 0.05 m proud, projecting sill
+  (0.1 × 0.1 m, 0.12 m ears), white sash with mullion(s) + transom at 62 %. Ground windows 1.34 × 2.24 with the pale
+  top panel (f6_0) as a separate panel in the frame.
+- **Tall glazed bay** (SW u 12.9–16.8, floors 3–5): 3.5 × 9.1 m opening, 0.25 m precast surround, 4 × 8 grid.
+- **Glazed corner bands** (west corner floors 2–5, tip tower floors 2–7 on SW + SE, NW quad corner): recessed ribbon
+  glass per floor with mullions every ~1.35 m, transom, stone spandrels, projecting light ledge under each band.
+- **Quad corner bay stacks** (quad W end, NW quad corner): 3-light bays with precast ledges per floor and fins
+  projecting 0.45 m.
+- **Storefronts**: dark private glass recessed 0.15 m with dark mullions/transom, light base course, alu head band
+  (quad lounge, tip SW/SE). Recessed quad double door (1.2 m deep) and recessed tower door (0.9 m) with downlights.
+  Maroon door with surround, hood and lamp; grey louvred service door (SE) with louvre blades.
+- **NE glass tower**: curtain wall with silver mullions (Commons photo) and dark glass, frit top band with 5 transoms,
+  floor-line slab, rooftop frit screen 25.5–28 m, canopy 8.2–8.5 m wrapping the NW corner, lobby glazing, **"C"** on a
+  dark square and the **"480 Parker Street Rear"** plaque as 3D text.
+- **Roofline**: coping + dark eave on every run; SW mansard 19.0 → 22.5 m set back 2.5 m with the raised west-corner
+  block end wall; spine mansard 22.5 → 25.5 m; tip tower parapet 25.5 m; roof units and walkways (BPDA ortho).
+
+### Change after the photo check (round 3)
+- Tower mullions silver-grey (Commons photo), glass kept dark (lead r2).
+
+### Compares (`compare/`)
+| file | reference | game pose |
+|---|---|---|
+| compare-quad-commons.png | Commons "Northeastern University West Village C.jpg" (E. Orde, CC BY-SA 4.0; reference panel taken from the round-2 compare because Commons rate-limited the download) | `-293,1.6,284` yaw 218 pitch 10 vfov 66, --exact (ultra-wide photo; pose by eye) |
+| compare-f6-1803686000751436.png | Mapillary 1803686000751436 (CC BY-SA 4.0), SW face | stored pano pose `-296.74,2.3,350.12,326.9,25.0` vfov 70 |
+| compare-f5-1690684856026345.png | Mapillary 1690684856026345, west corner / NW face | `-333.69,2.3,331.26,296.0,14.8` vfov 70 |
+| compare-f0-2364475861127329.png | Mapillary 2364475861127329, tip tower / SE | `-260.81,2.3,367.8,7.1,18.8` vfov 70 |
+Element check: SW face — 5 storeys + raised 6-storey west block, corner bands floors 2–5 at the west corner, 2 single
+windows, tall glazed bay floors 3–5 at u ≈ 15, then W2 ×3 and W3 ×2 columns, ground windows with pale top panels,
+tip tower with a wide column + glazed corner bands, storefront at the tip ✓ (pano GPS puts the game camera ~2 m
+closer). Quad — storefront lounge + recessed double door in the curve, maroon door, bay stack at the W end,
+≈ 10 punched windows per row on the curve, tower with canopy wrapping the corner and the C door ✓. Deviations: tower
+glass is darker than the sunny photo (lead r2 choice); the photo is ultra-wide so the pose is approximate.
+
+### Budget (shot, `--only=ground,west-village-c`, vs ground only)
+Before (JS): +11 draw calls, 18.1k tris. After (GLB): **+15 draw calls, 22.0k tris** (15 materials).
+
+### Facades without a usable reference (not invented beyond a plain continuation of the grid)
+- **E face (Field St footway, ~40 m)**: no imagery; window grid inferred. Owner photo needed (stand on the Field St
+  footway east of C, face west).
+- **N face of the NE tower (18.9 m)**: only Esri + an oblique corner in the Commons photo.
+- **NW face (Tavern Way, 17 m)**: oblique panoramas only (f4/f5); the bay / band layout there is from those.

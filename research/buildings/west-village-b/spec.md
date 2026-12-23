@@ -72,3 +72,56 @@ NE-end light screen box; S tower open-top screen with 2 units.
 - East / north / south facades: window rhythm, the Field St entrance and ground floor are inferred, not observed.
 - Mansard still shows as a thin dark band above the quad coping in the game (BPDA height kept); the photo shows less.
 - Tower middle floors read a bit greyer/darker than the sunset photo.
+
+## Facade campaign (2026-12-23): real modelled geometry (Blender)
+Script: `facades.py` (headless; rebuilds `assets/blender/westvillage/west-village-b.blend` from scratch, then
+`tools/blender/blend2glb.py` → `assets/glb/westvillage/west-village-b.glb`). Shared kit: `wvgeom.py` (also used by WV C).
+No photo textures: the only image is a procedural cast-stone course map (alternating 0.45 m courses, joints).
+
+### What is modelled (all dimensions as in the tables above)
+- **Punched windows** (every bay, every floor): clear 1.35 × 1.6 m glass, 0.14 m recess, 0.15 m light-grey precast
+  surround standing 0.05 m proud, projecting trim sill (0.08 × 0.11 m), white sash frame with a centre mullion + transom
+  at 72 %. Ground windows 1.29 × 2.24 m (0.13 surround). One window column per 2.9–3.4 m chord, on the curve too.
+- **Corner glass bay** (W end × quad, floors 2–6): 5-facet chamfered prism projecting 0.75 m, recessed glass bands
+  2.3 m with mullions every ~1.25 m, stone spandrels, soffit, roof, coping + eave.
+- **Quad ground floor**: maroon service door (recessed, hood, wall lamp), storefront lobby (0.18 m recessed glass,
+  1.25 m mullions, transom 2.8 m, light base course, alu head band), recessed double door with downlight.
+- **Parapet / roofline**: light coping box (21.7–21.9 m) and dark metal eave (21.9–22.25 m) on every chord;
+  set-back mansard 22.3 → 25.5 m; NW louvred mech screen (blades + posts) round a core box; roof units; walkways.
+- **S glass tower**: curtain walls with mullion grids (stair modules 1.15 m with 5 transoms/floor on the left 4.6 m of
+  the W face, 1.55 m lounge modules elsewhere), dark glass at levels 2–3, frit glass above level 6 and the open-top
+  rooftop screen (23.2–28.2 m, frame + mid rail), lobby glazing with recessed double door, floor-line slab edge,
+  8 m canopy wrapping the SW corner + small S canopy, downlights, **"B"** letters and the **"460 Parker Street Rear"**
+  plaque as real 3D text.
+
+### Change after the photo check (round 3)
+- The Commons photo shows open sky directly above the quad eave, so the BPDA 25.5 m inner roof cannot reach within
+  ~8 m of the quad facade (sight line from the quad). The mansard top ring is now ZT (inset 1 m) minus an 8 m buffer
+  of the quad run (`ZT_VIS` in facades.py). Roof units that fell off the inner roof are kept ≤ 0.9 m high.
+
+### Compare
+`compare/compare-quad-commons.png`: Commons "West Village B, Northeastern University.jpg" (Edward Orde, CC BY-SA 4.0)
+vs game at pose `-306,1.7,265` yaw 287, pitch 10, vfov 50.2 (hfov 64, 4:3), `--exact`.
+Element check (photo → game): 6 storeys ✓; corner glass bay stack on the SW corner of the W end ✓; maroon service door
+with hood left of the lobby ✓; storefront lobby along the curve with the double door ≈ 7 m into the curve ✓;
+punched 2-light windows with light surrounds and sills on every floor ✓ (≈ 13 per row between bay and tower, photo
+≈ 13–14); course banding ✓; thin dark eave, nothing visible above it ✓ (after the mansard change); glass tower with a
+canopy at ≈ 8 m, darker glass at levels 2–3, light frit at the top ✓; "B" + plaque right of the tower door ✓.
+Deviations: the tower glass reads cooler/greyer than the sunset photo; the game camera is ~9 % short on the building
+height at the left corner (pose estimate).
+
+### Budget (shot, `--only=ground,west-village-b`, vs ground only)
+Before (JS, atlas windows): +10 draw calls, 11.2k tris. After (GLB): **+14 draw calls, 26.5k tris** (15 materials;
+large building ≤ 80k).
+
+### References per facade
+| facade | reference |
+|---|---|
+| quad / W (concave, incl. tower W face) | Commons photo (above) — modelled from it |
+| W end (18 m, on the quad) | oblique in the Commons photo only |
+| north face (43.5 m, service lane) | **none** (BPDA + ortho only) |
+| NE end (6.8 m), outer E arc, SE straight with the Field St entrance | **none** (Esri/BPDA ortho only; entrance + canopy inferred) |
+| tower S face (19.1 m) and E face (5 m) | **none** (Esri roof view only) |
+Mapillary has nothing usable for B (the two f2 hits on Parker St show WV A, not B). **Owner photos needed** for:
+the north face from the service lane, the east arc + SE face from Field St (where is the main entrance? canopy?), and
+the tower's south face.
