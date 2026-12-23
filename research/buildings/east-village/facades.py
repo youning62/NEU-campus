@@ -82,18 +82,25 @@ def window(E, a, b, y0, y1, dglass=-0.19, dfront=-0.15, fw=0.06, mats=('frame_wh
         g.bar(fm, E, a + fw, b - fw, y0 + transom - 0.03, y0 + transom + 0.03, dglass, dfront - 0.005)
 
 
-def slot(E, u, yb, top=False):
-    """recessed slot: ribbed spandrel + window. Returns the hole rect for the wall."""
+def slot(E, u, yb, top=False, zone='A'):
+    """recessed slot: spandrel + window. Returns the hole rect for the wall.
+    Detail by height (brief 2026-12-23): zone A (floor 2, <= 9.75 m) full detail; zone B (floor 3) frame + main
+    mullion/transom, plain spandrel; zone C (floor 4+) one inset panel: reveal, plain spandrel colour, glass, simple frame."""
     a, b = u - WW / 2, u + WW / 2
     y0 = yb + SP0; ws = yb + SP1; we = ws + (WH_TOP if top else WH)
     g.reveal('precast_tan', E, a, b, y0, we, -REC, 0.0, ('l', 'r', 't'))
     g.reveal('precast_tan', E, a, b, y0, ws, SPD, 0.0, ('b',))
-    # spandrel panel with 5 horizontal ribs (photo: striated orange panel)
     g.quad('spandrel_ribbed', E.P(a, y0, SPD), E.P(b, y0, SPD), E.P(b, ws, SPD), E.P(a, ws, SPD), E.N())
-    for i in range(5):
-        yr = y0 + 0.07 + i * 0.13
-        g.box('spandrel_ribbed', E, a, b, yr, yr + 0.05, SPD, SPD + 0.035, ('front', 'top', 'bottom'))
-    # white sill on the spandrel top, back to the window plane
+    if zone == 'A':   # 5 horizontal ribs (photo: striated orange panel)
+        for i in range(5):
+            yr = y0 + 0.07 + i * 0.13
+            g.box('spandrel_ribbed', E, a, b, yr, yr + 0.05, SPD, SPD + 0.035, ('front', 'top', 'bottom'))
+    if zone == 'C':
+        g.quad('frame_white', E.P(a, ws, -REC), E.P(b, ws, -REC), E.P(b, ws, SPD), E.P(a, ws, SPD), (0, 1, 0))
+        gm = WIN_LIT if rng.random() < 0.5 else WIN_DARK
+        g.quad(gm, E.P(a, ws, -0.19), E.P(b, ws, -0.19), E.P(b, we, -0.19), E.P(a, we, -0.19), E.N())
+        g.ring('frame_white', E, a, b, ws, we, 0.07, -0.15, -0.19)
+        return (a, b, y0, we)
     g.box('frame_white', E, a, b, ws - 0.02, ws + 0.03, -REC, SPD + 0.02, ('front', 'top'))
     window(E, a + 0.02, b - 0.02, ws + 0.03, we)
     return (a, b, y0, we)
@@ -124,7 +131,7 @@ def tan_facade(E, ground='plain', cols=None, u0=0.0, u1=None):
             for i in range(-1, nb + 1):
                 u = first + i * BAY + off
                 if u - WW / 2 > u0 + 0.45 and u + WW / 2 < u1 - 0.45: us.append(u)
-        holes = [slot(E, u, yb, top=(k == NUP - 1)) for u in us]
+        holes = [slot(E, u, yb, top=(k == NUP - 1), zone='A' if k == 0 else 'B' if k == 1 else 'C') for u in us]
         g.wall('precast_tan', E, u0, u1, yb + 0.015, yt - (0.015 if k < NUP - 1 else 0), holes)
     joints(E, u0, u1, [floorY(k) for k in range(NUP)])
     if cols and len(cols) == 2:   # cream strip between the two aligned end columns (Gainsborough view 2017)
@@ -278,28 +285,17 @@ for i in range(3):   # entrance doors in the lobby glass
     g.bar('door_dark', E, u - 0.03, u + 0.03, 0.1, 2.6, -4.10, -4.04)
     for s in (-1, 1): g.bar('alu_mullion', E, u + s * 0.25 - 0.015, u + s * 0.25 + 0.015, 0.9, 1.3, -4.04, -3.98)
 
-# ---------------------------------------------------------------- rooftop: louvred mechanical screen, twin cooling towers, ducts, AHUs
+# ---------------------------------------------------------------- rooftop (zone C, rough massing): mechanical screen, twin cooling towers, ducts, AHUs
 E7 = Frame((214.8, -95.5), (182.5, -79.4))
 if pip(*E7.xz(5, 0.5), MAIN): E7 = E7.flipped()
 y0 = SPINE - 0.4; y1 = y0 + 2.8; ua, ub, da, db = 1.2, 30.5, -8.4, -1.0
 for (p, q, r, s) in ((ua, ub, db - 0.15, db), (ua, ub, da, da + 0.15), (ua, ua + 0.15, da, db), (ub - 0.15, ub, da, db)):
     g.box('mech_screen', E7, p, q, y0, y1, r, s, ('front', 'back', 'left', 'right', 'top'))
-y = y0 + 0.5
-while y < y1 - 0.2:
-    g.box('mech_metal', E7, ua, ub, y, y + 0.1, db, db + 0.06, ('front', 'top', 'bottom')); y += 0.55
 for u in (4.2, 9.0):
     g.box('mech_metal', E7, u - 2.3, u + 2.3, y0, y0 + 3.4, -7.0, -2.4, ('front', 'back', 'left', 'right', 'top'))
-    yy = y0 + 0.4
-    while yy < y0 + 2.6:
-        g.box('mech_screen', E7, u - 2.3, u + 2.3, yy, yy + 0.12, -2.4, -2.36, ('front', 'top')); yy += 0.35
     x, _, z = E7.P(u, 0, -4.7)
-    g.cyl('mech_metal', x, z, y0 + 3.4, y0 + 4.2, 1.85, 18, top=False)
-    g.cyl('fan_dark', x, z, y0 + 3.4, y0 + 3.5, 1.8, 18)
-    g.cyl('mech_screen', x, z, y0 + 3.5, y0 + 3.75, 0.35, 10)
-    for i in range(4):
-        ang = i * math.pi / 4
-        Ef = Frame((x, z), (x + math.cos(ang), z + math.sin(ang)))
-        g.box('mech_screen', Ef, -1.8, 1.8, y0 + 4.1, y0 + 4.2, -0.04, 0.04)
+    g.cyl('mech_metal', x, z, y0 + 3.4, y0 + 4.2, 1.85, 12, top=False)   # zone C: rough massing only
+    g.cyl('fan_dark', x, z, y0 + 3.4, y0 + 3.5, 1.8, 12)
 for (p, q, hh0, hh1, r, s) in ((11.3, 27.0, 0.4, 1.3, -2.2, -1.4), (15.0, 15.9, 0.4, 1.3, -3.0, -2.2), (23.5, 24.4, 0.4, 1.3, -2.5, -2.2), (12, 19, 0, 2.1, -7.5, -3.0), (21, 27.5, 0, 1.8, -6.5, -2.5)):
     g.box('mech_metal', E7, p, q, y0 + hh0, y0 + hh1, r, s, ('front', 'back', 'left', 'right', 'top'))
 

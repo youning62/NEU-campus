@@ -142,3 +142,17 @@ The lead should ask the owner for photos:
 
 Compares: `research/buildings/east-village/compare/compare-*.png`. They are captioned with the Mapillary id, the
 licence and the game pose.
+
+**Detail by height** (lead brief update, 2026-12-23):
+- Zone A (ground storey + floor 2, up to 9.75 m): full detail as above.
+- Zone B (floor 3): slot, frame, centre mullion and transom, sill; plain spandrel panel without ribs.
+- Zone C (floor 4 and up): one inset panel per window.
+  - Precast reveal, plain spandrel colour at its depth, a white sill face, glass and a simple 7 cm white frame ring.
+  - No mullion, transom or ribs.
+  - Bay count, stagger and colours unchanged.
+- Roof plant reduced to rough massing: no louvre blades, fan guards or hubs, and 12-sided fan shrouds.
+
+| | Draw calls | Tris | GLB size |
+|---|---|---|---|
+| Final | 19 | 24.9k | 1.02 MB |
+| Before this round | 12 | 46.2k | 1.63 MB |

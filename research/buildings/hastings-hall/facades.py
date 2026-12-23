@@ -70,6 +70,18 @@ def window_unit(r):
     fw = 0.075                                   # outer frame (brick-mould) width
     g.ring(FR, E, 0, W, y0, y1, fw, 0.10, 0.0)   # frame stands 10 cm proud of the glass, inside the reveal
     ia, ib = fw, W - fw
+    # detail by height (brief 2026-12-23): A < 8 m full sashes and muntins; B 8-12 m frame + meeting rail only;
+    # C > 12 m one inset panel: the frame ring above and the glass, nothing else
+    zone = 'A' if y0 < 8.0 else 'B' if y0 < 12.0 else 'C'
+    if zone == 'C': return
+    if zone == 'B':
+        if H < 2.6:
+            ym = y0 + fw + (H - 2 * fw) * 0.5
+            g.bar(FR, E, ia, ib, ym - 0.035, ym + 0.035, 0.0, 0.085)
+        else:
+            yt = y0 + H * 0.62
+            g.bar(FR, E, ia, ib, yt - 0.05, yt + 0.05, 0.0, 0.09)
+        return
     sw = 0.05                                    # sash stile/rail width
     if H < 2.6:                                  # double-hung: meeting rail at mid height
         ym = y0 + fw + (H - 2 * fw) * 0.5

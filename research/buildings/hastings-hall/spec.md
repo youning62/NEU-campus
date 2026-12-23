@@ -137,3 +137,16 @@ Hastings is large (7 storeys), so the budget is 80k tris and about +15 draw call
 - The lower-sash muntin pattern of the west, red-brick and court windows is assumed equal to the front.
 
 Compares: `research/buildings/hastings-hall/compare/compare-*.png`.
+
+**Detail by height** (lead brief update, 2026-12-23), by the opening's sill height:
+- Zone A (< 8 m: ground floor and floor 2 with the balconettes): full sashes and muntins.
+- Zone B (8-12 m, floor 3): frame ring and meeting rail (or the transom on tall windows) only.
+- Zone C (> 12 m): frame ring and glass only (one inset panel in the brick reveal).
+
+Masonry kept from round 2 as it was, including the cornice dentils and modillions (zone C). A further cut is possible
+there if the lead wants it.
+
+| | Draw calls | Tris | GLB size |
+|---|---|---|---|
+| Final | 14 | 33.3k | 0.51 MB |
+| Before this round | 11 | 18.6k | 0.45 MB |
