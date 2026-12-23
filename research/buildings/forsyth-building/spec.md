@@ -118,3 +118,38 @@ assumed: a few punched windows, service door + roll-up door (garage use). Low ac
 - **S facade: UNVERIFIED** except the blank W ~10 m with the downpipe (f0_1); the openings east of it are assumed.
 - r1 fix: removed the dark "corner quoin strip" on the N face at the NW corner (rendered as a black full-height band;
   photos show the cream wall continuing).
+
+## Facade campaign pass (2026-12-23, cloud session)
+
+- Generator renamed to the campaign standard: **`research/buildings/forsyth-building/facades.py`** (was model.py;
+  shader node now looked up by type). Re-run headless; it reproduces the reviewed r1 geometry exactly
+  (12 meshes, 26,255 tris), so the GLB is byte-identical and only the .blend was re-saved. The r1 model already meets
+  the campaign standard: Boolean-recessed openings in 0.4 m slabs, 3-sash 2F windows with meeting rails,
+  storefront transom panels, pilasters with capitals and rosettes, swept cornices, dentils, acroteria, shells,
+  diamond spandrel reliefs, modelled signs, rooftop units from BPDA.
+- Measurements: unchanged from the tables above (W bay pitch 4.9, pilasters 0.85 × 0.12 proud, 2F sill 5.5 / head
+  7.85, GF glass 1.05–2.75 + transom panel 2.75–3.8; parapets 9.75 / 10.3 / 11.0 m after the 1.07 height scale).
+- Re-checked: a new pose fit of the Commons W photo (9 landmarks, hfov fixed 67°, rms 1.2 %) gives camera
+  (−79.2, 154.5), yaw 300.6, pitch 9.3; pilaster count, bay rhythm, entablature and storefronts line up
+  (`compare/compare-w-forsyth-st-commons.png`).
+- New reference searched: every Mapillary image within 50 m of the E and S faces. **None exists** east of the
+  building; the 2026-11-23 Forsyth St panoramas south of it look at the Latinx Center mural, which hides the S face.
+
+### References per facade
+- **W (Forsyth St):** Commons (Orde 2020), Mapillary 1938768017091305 (2026-11 pano), 638988683632380. Verified.
+- **N (World Series Way):** Mapillary 2101352040515715 (2026-11-23 pano, compare with hand-corrected pose
+  −89, 2.3, 108.5, yaw 252.5; GPS was ~6 m off, inside the Barletta/Dockser street edge). NW wrap verified; east part
+  oblique only.
+- **No reference: E face (57 m, service road / Churchill)** except a distant background glimpse in the Commons
+  Churchill Plaza photo, and **S face (56 m, service drive)** except its W ~10 m. Their openings remain the r1
+  assumption. Photos needed: E face from the Churchill service road facing W; S face from the service drive
+  between Forsyth and the Latinx Center / Dana, facing N.
+- **Open question (N facade):** in pano 2101352040515715 the red fabric awning and the stair with pipe rails
+  overlap the white Barletta Natatorium wall, i.e. they seem to stand in FRONT of it (on the N side of World Series
+  Way or as a free-standing canopy at the junction), not on Forsyth's N wall ~30 m from the NW corner where r1
+  placed them. Left unchanged; please confirm with a photo from World Series Way facing S at the awning.
+
+### Budget (GLB)
+before 12 draw calls / 26,255 tris; after 12 / 26,255 (medium, ≤ 40k: OK).
+Compares: `compare/compare-w-forsyth-st-commons.png`, `compare/compare-n-world-series-way-2101352040515715.png`,
+plus the r1 `compare/compare-nw-corner-f3_4.png` and `compare/compare-s-end-f0_1.png` (same geometry).

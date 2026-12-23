@@ -1,6 +1,6 @@
 # Forsyth Building (70 Forsyth St, NEU) — headless Blender generator.
-# usage: blender -b assets/blender/core/forsyth-building.blend --python .agent/forsyth-building/model.py
-# (or with no .blend: blender -b --python ... -- --new)  Spec: research/buildings/forsyth-building/spec.md
+# usage: blender -b assets/blender/core/forsyth-building.blend --python research/buildings/forsyth-building/facades.py
+# (also works on an empty file). Spec: research/buildings/forsyth-building/spec.md (facade campaign 2026-12-23)
 # Collections: forsyth_src (editable parts with Array / Boolean modifiers, excluded from view layer)
 #              forsyth_export (one baked mesh per material, what blend2glb exports).
 # Axes: X = east, Y = north (= -game z), Z = up, metres.
@@ -47,7 +47,7 @@ def brick_image():
 
 def mat(name, hexcol, rough=0.85, metal=0.0, image=None, emit=None):
     m = bpy.data.materials.new(name); m.use_nodes = True
-    b = m.node_tree.nodes.get('Principled BSDF')
+    b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
     h = hexcol.lstrip('#'); col = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
     lin = [((c + 0.055) / 1.055) ** 2.4 if c > 0.04045 else c / 12.92 for c in col]
     b.inputs['Base Color'].default_value = (*lin, 1)

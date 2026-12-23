@@ -87,3 +87,45 @@ E-face and S-face window counts, roof unit sizes, and the exact grade (the real 
 - The 2019 Mapillary GPS positions are 5-9 m off (the cameras land on the sidewalk next to the garage in game). The compare poses were corrected by hand to the road position visible in each photo:
   144231977684341 -> `221.5,1.7,-72.3,120,3`; 520159972730081 -> `232,1.7,-78,119,3`; 742586306424112 -> `196.5,1.7,-41,207,2`.
 - Budget (r2): GLB 12 meshes / 12 materials (12 draw calls), 32.6k tris, 0.50 MB.
+
+## Facade campaign rebuild (2026-12-23, cloud session)
+
+The r2 generator was never committed (the .blend held only its output), so the building was **rebuilt from a new
+re-runnable script `research/buildings/cullinane-hall/facades.py`** (headless:
+`blender -b assets/blender/core/cullinane-hall.blend --python research/buildings/cullinane-hall/facades.py`, then
+`tools/blender/blend2glb.py`). Opening positions were recovered from the r2 .blend and re-checked on the photos.
+All openings are Boolean recesses in 0.35 m brick wall slabs (parapets are the slab tops), with frames, sashes,
+sills and arch rings modelled; no photo textures (only a procedural running-bond brick map, 2.4 m tile).
+
+### Measurements used (metres; u from the left end of each facade seen from outside)
+| facade | refs | layout |
+|---|---|---|
+| N, St. Botolph (16.6) | 770402320513456, 520159972730081, 144231977684341 (2019-12-08, frontal-oblique) | corner piers 1.05, inner piers 0.85, 3 bays 4.27; piers proud 0.15, limestone bases 0–1.45; GF 3-light 3.3 × 1.7 (sill 1.5, head 3.2, transom 2.85, recess 0.18) in bays 1 and 3; limestone lintel 3.2–3.95 + cap moulding per bay; 2F sill course 4.72–4.85; 2F arched 3.1 wide, sill 4.85, spring 6.8, crown 7.75, 3 lights + dark arched head panel, 3-course rowlock ring 0.45, limestone imposts at the spring; corbel band 9.3–9.6 with brick dentils, limestone cornice 9.6–9.9 (proud 0.3); parapet 11.1 with metal coping; corner piers rise to 11.45 with stone caps (stepped, photo 770402320513456) |
+| N entrance (middle bay) | same | opening 2.8 × 3.2, recess 1.0 with brick reveals; double door + sidelight + transom panel; black "Cullinane Hall" plaque 0.9 × 0.28 at y 4.12; recess lamp |
+| N, pier W of the entrance | 770402320513456 | carved terracotta cartouche 0.54 × 1.0 at y 2.4–3.5; wall-pack lamp on the W bay pier at 3.1 |
+| E, alley (42.25) | 520159972730081 (N end only) | 12 bays at 3.4 from u 1.65; white double-hung 1.1 wide; GF segmental (sill 1.7, spring 3.45, rise 0.15), 2F flat (5.2–7.1) with soldier course; parapets 10.25 (S block, u < 9.2) / 10.6 / 11.1 (last 2.6 m, with cornice return); pipe mast 1.5 m from the NE corner, grade to 15.15 m with a diagonal stay (moved from the roof: the photo shows it reaching the ground) |
+| W, service drive (33.7) | 742586306424112 (oblique) | 11 bays at 3.0 from u 3.36; dark sashes 1.0 wide; GF segmental (1.7, spring 3.3, rise 0.3), 2F arched (5.0, spring 6.62, crown 7.1); two window AC units at the S end (photo) |
+| S-wing N face (10.2) | 742586306424112 (frontal) | windows 0.95 wide at u 1.77, 3.41, 6.95, 8.64; GF 1.85–3.45, 2F 5.1–6.8, shallow segmental heads (rise 0.06); door 4.65–5.65 sill 1.3; concrete plinth to 1.25; landing u 4.3–6.1 (1.25 deep, top 1.3), 8 risers × 0.28 to u 8.34; pipe rails; areaway picket rail u 0.6–4.3; AC units in GF windows 2 and 4; lamp over door |
+| S (29.1), wing W (9.4) | **none** | same window type as the wing N face; S: 8 bays at 3.4 from u 2.65 with a grade door in bay 5; wing W: 2 bays at u 3.0, 6.4 (ASSUMED) |
+| roof | BPDA BOS-QY8FY-OEYG7-6Z5PB, ortho | main roof 9.95 / S block 9.6 with a split parapet wall; HVAC 215.2–220 × −49.7…−44.3 to 11.3 (+ fan shroud 11.65); S unit 221.3–226.5 × −19.6…−13.6 to 11.27; hatch, small exhaust |
+
+Colours unchanged from r2 (brick #6b3d2f with mortar #8a8378, limestone #b8a888, frames #2f3b33, E sashes #d8d4c8,
+metal #3a3c3d, concrete #9d998e, membrane #c4c4bf).
+
+### References per facade
+- **Had references:** N (St. Botolph) — 3 frontal-oblique 2019 photos; E — N end only (first ~4 m); W — one oblique
+  (S end best); S-wing N face — one frontal.
+- **No reference (listed for the owner; not invented beyond the r2 assumption):** **S face (29.1 m, toward Hurtig)**,
+  **S-wing W face (9.4 m)**, **E face south of its N end (~38 m)**. The 2026-11 Mapillary panoramas on St. Botolph
+  St do not reach these (nearest 86 m and aimed at the wrong building). Photos needed: stand on the Hurtig side
+  path south of the building facing N; and in the garage alley E of the building facing W.
+- Also open: the exact W-face window count (11 here, r2 spec said 10 from the Esri lean), the real grade slope
+  down to the S (the game ground is flat), the pipe mast's exact position.
+
+### Budget (GLB, measured on the file)
+| | draw calls (meshes/materials) | tris |
+|---|---|---|
+| before (r2) | 12 | 32,592 |
+| after | 12 | 23,645 |
+Medium building (≤ 40k): OK. Compares: `compare/compare-n-st-botolph-770402320513456.png`,
+`compare/compare-ne-520159972730081.png`, `compare/compare-w-wing-742586306424112.png`.
