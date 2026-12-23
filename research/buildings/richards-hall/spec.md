@@ -103,3 +103,50 @@ FFL ≈ 2.0 / 5.7 / 9.4 / 13.1 m; roof slab ≈ 17.8; parapet top 19.2 m. Contin
   (thin light-grey spandrels ≈ 0.5 m), `steelB2x5`. Base behind the hedge: light band + basement windows (assumed).
 - **Signage:** closest view of the Forsyth entrance (f5_2, 2017) shows a plain limestone surround, dark double door
   with transom, no lettering or plaque. No view of a quad entrance exists. No sign modelled.
+
+## Facade campaign 2026-12-23 (geometry pass) — Blender source of truth
+Generator: `research/buildings/richards-hall/facades.py` (headless, re-runnable; wipes and regenerates every mesh in
+`assets/blender/core/richards-hall.blend`) → `assets/glb/core/richards-hall.glb`. No textures; 10 materials
+(`brick_buff_grey`, `limestone`, `steel_sash_light`, `glassLit_vision`, `obscured_glass_light`, `metal_panel_light`,
+`metal_coping_dark`, `roof_membrane`, `door_bronze_dark`, `panel_penthouse`) = 10 draw calls, ≈ 14.1k tris.
+
+**What is now geometry:** every opening is a real hole in the wall with brick (or limestone) reveals: strips 0.22 m,
+punched windows 0.18 m, basement windows 0.20 m. Each opening has a light-grey steel sash: 75 mm perimeter frame,
+60 mm centre mullion (2 lights), heavy transoms at row changes and light transoms inside rows, all 6 cm proud of the
+glass. Spandrel panels are modelled inside the quad-side strips. Other modelled parts:
+- limestone water table 2.75–2.95 m (6 cm proud), broken at openings that pass through it;
+- limestone frieze band 17.68–18.02 m under the parapet, and limestone corner pilasters 0.6 m wide on both faces of
+  every outer corner (close-up of f3_1 2923687927958872 at the NW corner);
+- brick parapet with inner faces, dark metal coping with a fascia and a soffit, roof membrane at 18.5 m;
+- penthouse 22.5 m with recessed louvre bays, three BPDA rooftop units;
+- louvre panel (angled blades) in Forsyth strip A;
+- Forsyth entrance (f5_1/f5_2 close-ups): recessed dark double door with transom, flat limestone architrave,
+  projecting hood, landing and two steps, steel handrails;
+- link to Hayden with recessed aluminium storefronts and doors at both ends.
+
+**Element check against the references** (compares in `refs/`):
+
+| element | reference | game | status |
+|---|---|---|---|
+| f2 Huntington strip count / pitch | 10 strips, 2.0 m, pitch 3.43 (f2_0, f2_1 rect) | 10 / 2.0 / 3.43 | OK |
+| f2 strip rows (dark vision / light) | 4 storeys + bright top lights (f2_3 close-up) | same rows, 2 lights | OK (pane heights approx.) |
+| f2 brick above strips | ≈1.8 m to the coping | 17.4 → 19.22 with frieze band | OK |
+| f3 Forsyth layout | blank 0–5.8, strips A/B/C, door under B, louvre in A | same | OK |
+| f3 entrance | limestone surround + hood, 2–3 steps, rails (f5_1) | same | OK (door leaf detail approx.) |
+| outer-corner limestone pilasters + frieze band | f3_1 close-up, f5_0 | modelled | OK |
+| f1 quad bays | 17 bays, pitch 3.4 (q1 rect) | 17 | OK; north-end pier width unverified (banner pole) |
+| f1 centre entrance | not visible (hedges/trees) | modelled at bay 8 | ASSUMED (quad cross-walk lamp at x≈33.8 m supports it) |
+| f7 south-wing end | 3 strips, distant/behind trees (f3_0, f7_0) | 3 strips | WEAK reference |
+| court f4/f5/f6 | punched paired windows (crop of f3_0, f6_0) | punched, pitch 3.4 | partial reference |
+| f0 over the link (faces Hayden) | none | punched windows above the link roof | NO REFERENCE |
+| link end fronts | none | aluminium storefronts + door | NO REFERENCE |
+| penthouse / roof units | BPDA + f1_3 distant | BPDA boxes | OK massing; louvres assumed |
+
+Pose of the quad reference: `fetch_pose.py` re-projects pano 1121362114235347 at shot `49.35,2.3,-65.07,175.7,6.7`
+(and 1436880138106297 at `59.70,2.3,-71.02,165.6,5.8`). Mapillary GPS error of 2–5 m shows as offsets in the compares.
+
+**Open questions for the owner:** a photo of facade 0 (seen from the Hayden side, over the link); the link's two
+glazed ends; the quad (facade 1) ground floor and entrance seen from inside Krentzman Quad; a closer photo of
+facade 7 from the court.
+Note: Richards faces Krentzman Quad and the Huntington Ave gateway wall. Centennial Common is about 300 m away, west
+of Forsyth St.
