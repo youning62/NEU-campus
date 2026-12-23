@@ -1,0 +1,118 @@
+{
+ "image": [
+  2000,
+  1125
+ ],
+ "note": "variant of hr-76-lm.json with pitch free and the corner v 585 used (assumes a 1125 px image height)",
+ "fixed": {
+  "eye": 2.5
+ },
+ "guess": {
+  "x": 171.419,
+  "z": 55.747,
+  "eye": 2.5,
+  "yaw": 318,
+  "pitch": -10,
+  "hfov": 72
+ },
+ "landmarks": [
+  {
+   "name": "T2 SW corner, ground (first tent near gable)",
+   "x": 175.306,
+   "z": 47.032,
+   "y": 0.0,
+   "u": 490,
+   "v": 585
+  },
+  {
+   "name": "quad-SW locust trunk (LiDAR)",
+   "x": 175.23,
+   "z": 49.95,
+   "y": 1.0,
+   "u": 760
+  },
+  {
+   "name": "lane vanishing point (far along lane axis)",
+   "x": 725.574,
+   "z": -235.482,
+   "y": 2.5,
+   "u": 1450
+  },
+  {
+   "name": "sign board, centre (plan)",
+   "x": 173.367,
+   "z": 48.393,
+   "y": 1.5,
+   "u": 145
+  },
+  {
+   "name": "bench on the Robinson walk u -4 (plan)",
+   "x": 192.936,
+   "z": 49.39,
+   "y": 0.4,
+   "u": 1875
+  }
+ ],
+ "project": [
+  {
+   "name": "T1 SE corner (tent row end; photo ~1400)",
+   "x": 212.028,
+   "z": 27.696,
+   "y": 2.0
+  },
+  {
+   "name": "T2 SE corner",
+   "x": 185.925,
+   "z": 41.441,
+   "y": 0
+  },
+  {
+   "name": "T2 bed fence SW corner",
+   "x": 174.635,
+   "z": 50.867,
+   "y": 0.5
+  },
+  {
+   "name": "island curb v8.5 at u-10",
+   "x": 184.412,
+   "z": 46.08,
+   "y": 0
+  },
+  {
+   "name": "Robinson curb v14.5 at u-10",
+   "x": 187.207,
+   "z": 51.389,
+   "y": 0
+  },
+  {
+   "name": "Robinson curb at u 10",
+   "x": 204.905,
+   "z": 42.071,
+   "y": 0
+  },
+  {
+   "name": "lamp (plan)",
+   "x": 173.642,
+   "z": 49.774,
+   "y": 2.0
+  },
+  {
+   "name": "smoke sign (plan)",
+   "x": 174.356,
+   "z": 50.358,
+   "y": 0.6
+  },
+  {
+   "name": "bench Robinson u -9.8",
+   "x": 187.804,
+   "z": 52.092,
+   "y": 0.4
+  },
+  {
+   "name": "bench Robinson u 6.8",
+   "x": 202.492,
+   "z": 44.358,
+   "y": 0.4
+  }
+ ]
+}

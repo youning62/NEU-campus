@@ -32,7 +32,7 @@ photo has an inventory and an element-by-element check in `hr-7x.md`. Shots: `..
 
 | pose | view | rms | verdict |
 |---|---|---|---|
-| hr76 | south lane from its WSW mouth, looking ENE | 39.1 px (1.95 %) | CHECK (x, z fixed: the free solve is degenerate) |
+| hr76 | cross-street asphalt at the south lane mouth, looking ENE | 8.1 px (0.41 %) | OK (round 5: x, z, yaw, hfov free; 5 landmarks; pitch 0). Variant hr76_pitch: pitch -16.5, 10.3 px (0.51 %) |
 | hr77 | plaza SE edge, looking back WSW along the south lane at tent 2's gable | 19.0 px (0.95 %) | OK (hfov taken from hr78) |
 | hr78 | south lane by the plaza's SW side, tent 1's west gable head-on | 17.6 px (0.88 %) | OK (x, z fixed on the valley of equal fit) |
 
@@ -40,7 +40,7 @@ Layout changes, all through `plan.json`:
 - plaza centre re-fit, and granite / brick / granite rings;
 - aprons plus two granite steps on the NORTH half of each plaza gable;
 - crescent beds with seat walls and drums on the SOUTH half (SE: tent 1; SW: tent 2, with the hr-77 locust);
-- the SE tree in a pit south of its bed;
+- the SE tree well inside the SE bed; both beds filled to the aprons, the fenced beds and the island curb (round 5);
 - City curbs on both lanes, with a 1.5 m brick band and a 0.5 m brick gutter;
 - south-lane bands plus brick fan aprons and an asphalt tongue at the WSW mouth;
 - fenced lawn beds out to the south curb (1.1 m fence), with jersey blocks on shims;
@@ -50,3 +50,7 @@ Layout changes, all through `plan.json`:
 Removed:
 - the round-2 terrace and crescent;
 - the bulb-out tree: City puts it in the lane, it has no LiDAR, and it is not in hr-76/77/78.
+
+Round 5: hr-76 re-fit with x, z, yaw and hfov free. A camera further out on the cross street fails, with rms 4.5-10 %
+(see `hr-76.md`). The brick fan was pulled in to u -23.9 so that the camera stands on asphalt. The round-3 poses were
+re-shot on the round-5 build.

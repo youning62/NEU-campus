@@ -25,6 +25,6 @@ shot.mjs cam (feet y, vfov for 16:9): 190.19,0.82,44.17,334.5,0.0,59.1
   project SE drum (plan r5.65 a57)     u  1144  v   857
   project steps t1 north end (plan)    u   706  v   716
   project steps t1 south end (plan)    u   860  v   739
-  project SE tree trunk (plan)         u  1371  v   691
+  project SE tree trunk (plan)         u  1372  v   681
   project compactor (plan)             u   745  v   647
   project suv on south lane u 14       u  1980  v   678

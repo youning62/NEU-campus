@@ -3,20 +3,18 @@
   2000,
   1125
  ],
- "note": "x,z fixed at uv(-24,10), the cross-street asphalt at the lane mouth: a free solve collapses onto the locust (degenerate, the camera within 1 m of it); pitch 0 and no v: freeing pitch with the corner v 585 (assumed 1125 px height) solves to -19 deg, i.e. a camera looking down with the horizon near the top of the frame, which contradicts a view up the lane to its vanishing point; grid of fixed positions in match/hr-76.md",
+ "note": "round 5: x, z, yaw, hfov free (eye 2.5, pitch 0); landmarks per the lead: tent corner 490, locust 760, sign board 30-260 (centre 145), lane vanishing 1450, benches 1750-2000 (bench u -4 at 1875). The sign board and benches are plan items placed on hr-76/77 rays in round 4.",
  "fixed": {
   "eye": 2.5,
-  "pitch": 0,
-  "x": 172.723,
-  "z": 53.931
+  "pitch": 0
  },
  "guess": {
-  "x": 172.723,
-  "z": 53.931,
+  "x": 171.419,
+  "z": 55.747,
   "eye": 2.5,
   "yaw": 318,
   "pitch": 0,
-  "hfov": 75
+  "hfov": 72
  },
  "landmarks": [
   {
@@ -27,11 +25,11 @@
    "u": 490
   },
   {
-   "name": "T1 SE corner (tent row end)",
-   "x": 212.028,
-   "z": 27.696,
-   "y": 2.0,
-   "u": 1400
+   "name": "quad-SW locust trunk (LiDAR)",
+   "x": 175.23,
+   "z": 49.95,
+   "y": 1.0,
+   "u": 760
   },
   {
    "name": "lane vanishing point (far along lane axis)",
@@ -41,19 +39,26 @@
    "u": 1450
   },
   {
-   "name": "quad-SW locust trunk (LiDAR)",
-   "x": 175.23,
-   "z": 49.95,
-   "y": 1.0,
-   "u": 760
+   "name": "sign board, centre (plan)",
+   "x": 173.367,
+   "z": 48.393,
+   "y": 1.5,
+   "u": 145
+  },
+  {
+   "name": "bench on the Robinson walk u -4 (plan)",
+   "x": 192.936,
+   "z": 49.39,
+   "y": 0.4,
+   "u": 1875
   }
  ],
  "project": [
   {
-   "name": "T2 SW eave",
-   "x": 175.306,
-   "z": 47.032,
-   "y": 4.5
+   "name": "T1 SE corner (tent row end; photo ~1400)",
+   "x": 212.028,
+   "z": 27.696,
+   "y": 2.0
   },
   {
    "name": "T2 SE corner",
@@ -62,9 +67,9 @@
    "y": 0
   },
   {
-   "name": "fence west end (island SW)",
-   "x": 174.678,
-   "z": 51.206,
+   "name": "T2 bed fence SW corner",
+   "x": 174.635,
+   "z": 50.867,
    "y": 0.5
   },
   {
@@ -86,12 +91,6 @@
    "y": 0
   },
   {
-   "name": "signboard (plan)",
-   "x": 173.367,
-   "z": 48.393,
-   "y": 1.5
-  },
-  {
    "name": "lamp (plan)",
    "x": 173.642,
    "z": 49.774,
@@ -104,15 +103,9 @@
    "y": 0.6
   },
   {
-   "name": "T1 SE eave",
-   "x": 212.028,
-   "z": 27.696,
-   "y": 4.5
-  },
-  {
-   "name": "bench Robinson u -4",
-   "x": 192.936,
-   "z": 49.39,
+   "name": "bench Robinson u -9.8",
+   "x": 187.804,
+   "z": 52.092,
    "y": 0.4
   },
   {

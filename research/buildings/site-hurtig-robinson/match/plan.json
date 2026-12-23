@@ -243,14 +243,14 @@
    "note": null
   },
   {
-   "name": "SE tree pit (hr-78)",
+   "name": "SE crescent bed (hr-78)",
    "uv": [
-    6.3,
-    6.5
+    7.2,
+    6.25
    ],
    "xz": [
-    197.9,
-    36.72
+    198.58,
+    36.08
    ],
    "h": 11.4,
    "spread": 10.5,
@@ -261,7 +261,7 @@
     194.48,
     39.9
    ],
-   "note": "hr-78 trunk u 1370 ray; placed where hr-77 (which shows no trunk near the lens) has it behind the camera; curbed pit in the paving; LiDAR crown centroid (1.79,7.72) lies on the same hr-78 ray"
+   "note": "hr-78 trunk u 1370 ray, well inside the SE bed (round 5); behind the hr-77 camera; LiDAR crown centroid (1.79,7.72) lies on the same hr-78 ray"
   },
   {
    "name": "quad west tip",
@@ -518,12 +518,12 @@
   },
   "hr76": {
    "cam": [
-    172.72,
+    172.16,
     0.82,
-    53.93,
-    317.9,
+    54.53,
+    316.5,
     0.0,
-    46.7
+    45.1
    ],
    "hour": 13,
    "size": [
@@ -531,8 +531,8 @@
     720
    ],
    "exact": true,
-   "scene": "hr-76: south lane mouth on the cross street, looking ENE up the lane; tents left, Robinson benches right",
-   "fit": "match/hr-76-pose.json (rms 39.1 px)"
+   "scene": "hr-76: south lane mouth on the cross-street asphalt, looking ENE up the lane (pitch 0, as briefed)",
+   "fit": "match/hr-76-pose.json (rms 8.1 px)"
   },
   "hr77": {
    "cam": [
@@ -569,6 +569,24 @@
    "exact": true,
    "scene": "hr-78: on the south lane by the plaza SW side, tent-1 west gable head-on; circle left, south lane right, van/AC/cabinets left of the tent",
    "fit": "match/hr-78-pose.json (rms 17.6 px)"
+  },
+  "hr76_pitch": {
+   "cam": [
+    171.73,
+    0.82,
+    54.75,
+    314.7,
+    -16.5,
+    42.4
+   ],
+   "hour": 13,
+   "size": [
+    1280,
+    720
+   ],
+   "exact": true,
+   "scene": "hr-76: south lane mouth on the cross-street asphalt, looking ENE up the lane (variant: pitch solved from the corner v)",
+   "fit": "match/hr-76-pitch-pose.json (rms 10.3 px)"
   }
  },
  "south_lane": {
@@ -581,10 +599,10 @@
   "tongue": {
    "v0": 10.0,
    "v1": 14.0,
-   "u_end": -23.0
+   "u_end": -22.5
   },
-  "fan_u": -25.0,
-  "note": "City planimetric curbs. The asphalt is the ground layer road (not drawn here); this module adds the tent-side granite curb, the 1.5 m brick band, the 0.5 m brick gutter and the brick fan aprons + rounded asphalt tongue at the WSW junction (hr-76)."
+  "fan_u": -23.9,
+  "note": "City planimetric curbs. The asphalt is the ground layer road (not drawn here); this module adds the tent-side granite curb, the 1.5 m brick band, the 0.5 m brick gutter and the brick fan aprons + rounded asphalt tongue at the WSW junction (hr-76). Round 5: fan pulled in to u -23.9 so the hr-76 camera (uv -24.8, 10.3) stands on cross-street asphalt."
  },
  "aprons": {
   "t1": {
@@ -635,7 +653,7 @@
     -13.0,
     57.0
    ],
-   "tree": null,
+   "tree": "SE crescent bed (hr-78)",
    "edge": [
     [
      6.8,
@@ -646,6 +664,22 @@
      5.1
     ],
     [
+     8.1,
+     5.1
+    ],
+    [
+     8.1,
+     8.25
+    ],
+    [
+     5.75,
+     8.25
+    ],
+    [
+     5.75,
+     6.05
+    ],
+    [
      5.3,
      5.8
     ],
@@ -654,14 +688,7 @@
      5.75
     ]
    ],
-   "src": "hr-78: drum u 1150 v 760, steps u 720-880; bed between the seat wall and the apron (the hr-77 camera stands on the paving south of it, uv 5.1,6.4)",
-   "tree_pit": {
-    "uv": [
-     6.3,
-     6.5
-    ],
-    "size": 1.3
-   }
+   "src": "hr-78: drum u 1150, steps u 720-880, tree u 1370 inside the bed; round 5: bed filled to the apron and round the tent-1 SW corner to the curb (no paved gap), west edge kept clear of the hr-77 camera (uv 5.1, 6.4)"
   },
   "sw": {
    "drum": {
@@ -691,16 +718,24 @@
      5.1
     ],
     [
-     -6.45,
+     -6.75,
      5.4
     ],
     [
-     -6.45,
-     7.0
+     -6.75,
+     8.25
     ],
     [
-     -2.55,
-     7.0
+     -3.6,
+     8.25
+    ],
+    [
+     -2.9,
+     7.6
+    ],
+    [
+     -2.5,
+     7.1
     ],
     [
      -2.4,
@@ -715,7 +750,7 @@
      4.75
     ]
    ],
-   "src": "hr-77: drum u 1320 v 840 (ray), tree u 1060 v 800, steps u 1700-1950; outer edge = walkway 4628 west edge (mirror) + island curb"
+   "src": "hr-77: drum u 1320 (ray), tree u 1060 v 800 inside the bed, steps u 1700-1950; round 5: bed filled to the apron and the tent-2 fenced bed and out to the island curb"
   },
   "y": 0.35,
   "curb_y": 0.42,
