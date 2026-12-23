@@ -20,18 +20,20 @@
   "corridor_ceiling_src": "inferred: ~2.85 m above the foyer level",
   "foyer_ceiling": 5.4,
   "foyer_ceiling_src": "inferred",
-  "ground": 0.15,
-  "ground_src": "r3 FINAL (user 2026-12-22: 'ELL 地下层和 Curry 是一样高的'): Ell Ground Floor ('B') = Curry L1 0.15 = tunnel. The lobby stays at L2 1.75 (lane A terrace, 10 front risers); real lobby is ~4.1 m above Ground because the quad is ~2.5 m above the Blackman-side walk, which the flat game ground cannot show -> the two Ell stairs are game-compressed to 9 risers (r3-brief section 4)",
-  "tunnel": 0.15,
-  "tunnel_src": "r3: = Curry L1 (r5-l1-notes level table); U22/U27/U33 show no step or ramp from Curry to Ell",
+  "ground": -2.14,
+  "ground_src": "r6.8 (research/interiors/curry-student-center/r6.8-brief.md §2 / §4 E1, user's fact 2: 'the tunnel floor is 4-5 steps lower than the outside ground on the left; you walk down a few steps to enter the Student Center'): lower-ground datum LG = -2.14 = lane A's canopy door threshold 0.15 - PIT 2.29 (lane A curry-student-center.js PIT = forecourt 0.85 + ring 1.44); the lane A sunken ring (-1.44, the photo-26 walk) is then 4 risers x 0.175 above the floor. Trial (r6.8-trial-notes §0/§1): walkable at -2.14 with the lane B sunkenFloors() lookup. Ell Ground = Curry L1 = tunnel (user 2026-12-22, kept). Lobby L2 1.75 unchanged -> Ground..lobby 3.89 m (the r3 9-riser game compression is undone; real ~4.1 m), stairs 24 x 0.162 (zone_stairs.py, r6.8 E3). The tunnel and ground ZONES are still modelled at the model-local floor sunk_local_floor 0.15 and moved by ground - sunk_local_floor = -2.29 at export (assets/blender/interiors/ell-hall.py SUNK). Was 0.15 (r3 FINAL: r3 FINAL (user 2026-12-22: 'ELL 地下层和 Curry 是一样高的'): Ell Ground Floor ('B') = Curry L1 0.15 = tunnel. The lobby stays at L2 1.75 (lane A terrace, 10 front risers); real lobby is ~4.1 m above Ground because the quad is ~2.5 m above the Blackman-side walk, which the flat game ground cannot show -> the two Ell stairs are game-compressed to 9 risers (r3-brief section 4))",
+  "tunnel": -2.14,
+  "tunnel_src": "r6.8 (r6.8-brief §2 / §4 E1 / E2): = ground = Curry L1 = -2.14 (seam at V_P with no step). Was 0.15 (r3: = Curry L1; U22/U27/U33 show no step or ramp from Curry to Ell)",
   "tunnel_ceiling": 2.7,
-  "tunnel_ceiling_src": "r3 estimate from U22-U26 (2x4 ft tile ceiling, door heads ~2.1 m read against the ceiling); soffit steps with red beams drop below it",
+  "tunnel_ceiling_src": "r3 estimate from U22-U26 (2x4 ft tile ceiling, door heads ~2.1 m read against the ceiling); soffit steps with red beams drop below it. r6.8: MODEL-LOCAL height (tunnel / ground zones are modelled on sunk_local_floor 0.15 and moved by ground - 0.15 = -2.29 at export: world 0.41)",
   "ground_ceiling_max": 2.45,
-  "ground_ceiling_max_src": "r3 game constraint: under the foyer / r2 corridor floors at 2.575 (slab 0.125); everything at Ground level inside Ell stays below it",
+  "ground_ceiling_max_src": "r3 game constraint: under the foyer / r2 corridor floors at 2.575 (slab 0.125); everything at Ground level inside Ell stays below it. r6.8: MODEL-LOCAL height (tunnel / ground zones are modelled on sunk_local_floor 0.15 and moved by ground - 0.15 = -2.29 at export: world 0.16)",
   "ground_corridor_ceiling": 2.4,
-  "ground_corridor_ceiling_src": "r3 ground specialist (ground-r3-notes section 2, accepted review-ground-r3 ruling 6): U29 ceiling-wall lines give Hc 2.25-2.45 -> 2.40 (<= ground_ceiling_max 2.45)",
+  "ground_corridor_ceiling_src": "r3 ground specialist (ground-r3-notes section 2, accepted review-ground-r3 ruling 6): U29 ceiling-wall lines give Hc 2.25-2.45 -> 2.40 (<= ground_ceiling_max 2.45). r6.8: MODEL-LOCAL height (tunnel / ground zones are modelled on sunk_local_floor 0.15 and moved by ground - 0.15 = -2.29 at export: world 0.11)",
   "passage_ceiling": 4.95,
-  "passage_ceiling_src": "r3 integration I-5 / I-1 addendum: the E-W passages + elevator lobby at L2 1.75 must stay <= foyer 2.575 + 2.4 = 4.975 (binding) and U10 reads lower than the lobby tiles (5.40) -> 4.95, the highest tile plane under the bound (L); bulkhead 0.45 at each lobby side opening"
+  "passage_ceiling_src": "r3 integration I-5 / I-1 addendum: the E-W passages + elevator lobby at L2 1.75 must stay <= foyer 2.575 + 2.4 = 4.975 (binding) and U10 reads lower than the lobby tiles (5.40) -> 4.95, the highest tile plane under the bound (L); bulkhead 0.45 at each lobby side opening",
+  "sunk_local_floor": 0.15,
+  "sunk_local_floor_src": "r6.8 E1 (r6.8-brief §4 E1: 'build at the old local heights, then translate by levels.ground - 0.15 before compact()'): model-local floor of the tunnel + ground zones; every literal height in zone_tunnel.py / zone_ground.py is local to it. Read by assets/blender/interiors/ell-hall.py only"
  },
  "walls": {
   "exterior_inner_offset": 0.4,
@@ -572,7 +574,7 @@
     3.4,
     5.4
    ],
-   "store_open_src": "photo 26: open store entrance opposite the steel-stair window, north of the door line. conf L-M; KEEP (review-o-r2 #12, review-r6.5 Ell 2): plain east wall u 6.0 (nook_pierS / COL nook_S) from DOOR_V[1] to VP+3.40 (1.11 m). r6.7: with VP 63.05 this is 65.34-66.45, opening 66.45-68.45; the steel-stair window stays at SV 71.8-72.9, so photo 26's 'opposite' no longer holds (R-SV, r6.7-brief §2)",
+   "store_open_src": "r6.8 E4 (r6.8-brief §1 / §4 E4): ABSOLUTE 71.90-73.90, anchored to the steel-stair window (SV 71.8-72.9) as photo 26 shows (the opening 'roughly opposite the steel-stair window'); the user (r6.8 fact 1): photo 26's opening is the bookstore's SIDE door (main door = photo 27, Curry lobby north wall). Plain east wall u 6.0 (nook_pierS / COL nook_S) from DOOR_V[1] 65.34 to 71.90 (6.56 m). conf L-M. store_open_v_rel is history (r6.4-r6.7 VP-relative: photo 26: open store entrance opposite the steel-stair window, north of the door line. conf L-M; KEEP (review-o-r2 #12, review-r6.5 Ell 2): plain east wall u 6.0 (nook_pierS / COL nook_S) from DOOR_V[1] to VP+3.40 (1.11 m). r6.7: with VP 63.05 this is 65.34-66.45, opening 66.45-68.45; the steel-stair window stays at SV 71.8-72.9, so photo 26's 'opposite' no longer holds (R-SV, r6.7-brief §2))",
    "soffit0": "dropped (the r3 soffit at VP+1.6 has no source in the photo-27 reading; the door head is the white band)",
    "radiator0": "r6.5: back at its U25 value 71.65-73.05 (r6.4 had moved it to 71.75 out of the old door frame 71.55-71.70). r6.7: absolute, unchanged (6.3 m north of the new door line 65.34)",
    "door_posts_u": [
@@ -585,7 +587,11 @@
      5.57
     ]
    ],
-   "door_posts_src": "review-r6.5 H5 / H9: pair hinge-to-hinge 2.16 (1.432 h27, ~7'0\" pair, 2.12-2.21; r-h-vp-research.md cue 2) between the inner post faces 3.255 / 5.415. conf M"
+   "door_posts_src": "review-r6.5 H5 / H9: pair hinge-to-hinge 2.16 (1.432 h27, ~7'0\" pair, 2.12-2.21; r-h-vp-research.md cue 2) between the inner post faces 3.255 / 5.415. conf M",
+   "store_open_v": [
+    71.9,
+    73.9
+   ]
   }
  }
 }

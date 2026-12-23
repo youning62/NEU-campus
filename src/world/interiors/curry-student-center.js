@@ -10,10 +10,15 @@
 // `in` points stand just inside them on the r5 floors (plan (u, v) in comments).
 import { registerInterior } from './registry.js';
 import { loadInteriorGLB } from './glb.js';
+import { sunkenFloors } from './sunken.js';
 import b64 from './_glb/curry-student-center.glb.js';
 
-const L1 = 0.15;   // 1st floor
-const WA_RIM = 0.45; // r6: West Addition rims + bump (2 risers above the pit; photos 6/7 of 2026-12-22)
+// r6.8 C1 (r6.8-brief §2 / §4 C1, the user: "the floor is 4-5 steps below the outside ground"): the whole GLB is exported
+// sunk by DY (= lane A's PIT 2.29), so L1 = -2.14 = lane A's canopy door threshold. Door `out` poses (lane A's outside)
+// are unchanged; every `in.y` follows DY. Floor heights below 0 are answered by sunkenFloors() (sunken.js).
+const DY = -2.29;          // src: r6.8-brief §4 C1 (= DY in assets/blender/interiors/curry-student-center.py)
+const L1 = 0.15 + DY;      // 1st floor, world -2.14
+const WA_RIM = 0.45 + DY;  // r6: West Addition rims + bump (2 risers above the pit; photos 6/7 of 2026-12-22), world -1.84
 const SILL = 0.15; // exterior door threshold (outside)
 const COURT = 0.6; // NW court landing (exterior, outside)
 
@@ -31,6 +36,7 @@ registerInterior({
     // corridor (Crossroads desk / BOOKSTORE / CSC portal to Ell on the left, ATM ahead). `out` intentionally STAYS at lane A's
     // current canopy door (u 1.0, v 52.0) until lane A does request #46(a) (door to v 52.92-56.22, centre 54.57); then
     // `out` becomes W(1.0, 54.57) = (102.50, 64.93) (outside the outer doors) with the same yaw.
+    // r6.8: `in` y = L1 (-2.14, flush with lane A's threshold; the steps down are outside in lane A's forecourt).
     // coordinator fix: `in` moved to W(5.3, V+2.62) — at u 3.4 the player spawned inside lane A's E1 brick block (u 2.3–4.8, #46(a)) and faced a brick wall.
     { label: 'Main entrance (Curry canopy)', zh: '主入口（红色雨棚）', out: { x: 103.71, y: SILL, z: 67.2, yaw: -1.079 }, in: { x: 106.29, y: L1, z: 62.90, yaw: -1.079 }, radius: 3 },
     // NW court door (exterior u 7.0, v 42.9, landing 0.6) -> hall band north of the dining (u 9.6, v 43.5)
@@ -48,7 +54,8 @@ registerInterior({
     { label: 'East exit (toward Mugar Life Sciences)', zh: '东出口（面向 Mugar 生命科学楼）', out: { x: 146.87, y: SILL, z: 43.78, yaw: 2.063 }, in: { x: 135.03, y: L1, z: 48.14, yaw: 2.063 }, radius: 2.5 },
   ],
   async build(ctx, group) {
-    const r = await loadInteriorGLB(ctx, group, b64);
-    group.userData.stats = r;
+    // r6.8 C0/C1: own floors below 0 (engine heightAt starts from 0); see sunken.js
+    const sunk = sunkenFloors(ctx.walkable, 'curry-student-center');
+    try { group.userData.stats = await loadInteriorGLB(ctx, group, b64); } finally { sunk.stop(); }
   },
 });

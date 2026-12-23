@@ -7,6 +7,9 @@ blend, repo = sys.argv[1], sys.argv[2]
 sys.path.insert(0, repo + '/assets/blender/interiors/curry-student-center')
 bpy.ops.wm.open_mainfile(filepath=blend)
 import georef as G
+# r6.8 C1 (r6.8-brief §4 C1): the .blend is in world heights = model-local + DY (read from the generator, no bpy import)
+import re as _re
+DY = float(_re.search(r'^DY\s*=\s*(-?[0-9.]+)', open(repo + '/assets/blender/interiors/curry-student-center.py').read(), _re.M).group(1))
 import zone_l1 as Z          # r6.7 (r6.7-brief §3 C5): entry positions relative to Z.V_ENT / Z.V_P (no hard-coded 57.4 / 68.5)
 E, VP = Z.V_ENT, Z.V_P
 
@@ -55,12 +58,16 @@ def pip(x, z, poly):
     return ins
 
 def heightAt(x, z, maxY=1e9):
-    best = 0.0
+    """r6.8: engine heightAt (implicit 0) wrapped by src/world/interiors/sunken.js sunkenFloors(): inside any own surface
+    the highest own surface <= maxY wins (no lane A surfaces in this offline test, so the engine value is the implicit 0)"""
+    inside, own = False, None
     for poly, f, n in surfaces:
         if not pip(x, z, poly): continue
+        inside = True
         y = f(x, z)
-        if y <= maxY and y > best: best = y
-    return best
+        if y <= maxY and (own is None or y > own): own = y
+    if not inside or own is None: return 0.0
+    return own
 
 def resolve(p, R=0.35, h=1.8):
     for it in range(3):
@@ -125,8 +132,8 @@ def arc(a0, a1, n=8, r=65, c=(1113, 389)):
         t = _m.radians(a0 + (a1 - a0) * k / n); x, y = c[0] + r * _m.cos(t), c[1] + r * _m.sin(t)
         q = A * (x - 1j * y) + B; out.append((q.real, q.imag))
     return out
-L1, RIM = 0.15, 0.75
-WA_RIM = 0.45          # r6: West Addition bump/rims 2 risers above the pit
+L1, RIM = 0.15 + DY, 0.75 + DY      # r6.8: every expected y + DY
+WA_RIM = 0.45 + DY         # r6: West Addition bump/rims 2 risers above the pit
 # street doors -> 1st floor (in points of src/world/interiors/curry-student-center.js)
 # r6.7 (r6.7-brief §3 C3/C5): the canopy door `in` is W(3.4, V+2.62) = W(3.4, 54.57) in the vestibule (V_ENT 51.95); the
 # inner sliding opening (1.70 m, centred on the 4-leaf unit (7.02, V+1.70) -> (4.71, V+4.19)) has its centre at
@@ -139,7 +146,7 @@ route('lobby <-> corridor, no wall at u 8 (r6.7)', [(8.0, 53.0), (8.0, 60.0), (8
 route('vestibule -> slider -> lobby at u 5 (r6.7)', [(5.0, 53.0), (5.87, E + 2.95), (6.75, E + 3.75), (5.3, E + 5.4), (5.3, 61.5)], L1, L1)
 route('old liner line crossed at u 5.3 (r6.7)', [(5.3, 61.5), (5.3, 56.9), (6.6, 55.0), (5.3, 61.5)], L1, L1)
 route('lobby -> corridor east -> lobby (r6.7)', [(6.0, E + 5.6), (12.5, E + 2.6), (6.0, E + 5.6)], L1, L1)
-route('lobby -> OPEN_U -> stair-room door -> 2nd-floor landing (r6.7)', [(8.0, 54.0), (10.3, 52.6), (10.3, 51.0), (9.0, 50.9), (6.9, 50.9), (3.0, 50.9), (3.0, 49.0), (6.9, 49.0)], L1, 4.3)
+route('lobby -> OPEN_U -> stair-room door -> 2nd-floor landing (r6.7)', [(8.0, 54.0), (10.3, 52.6), (10.3, 51.0), (9.0, 50.9), (6.9, 50.9), (3.0, 50.9), (3.0, 49.0), (6.9, 49.0)], L1, 4.3 + DY)
 route('corridor over the old M station (r6.7 M1)', [(9.0, 52.6), (12.0, 51.0), (15.5, 51.0), (20.0, 52.0)], L1, L1)
 route('NW court door -> band -> hall', [(9.6, 43.5), (10.5, 38.0), (12.0, 25.0)], L1, L1)
 route('SW door -> enclosure -> vestibule -> hall', [(0.95, 6.3), (0.95, 9.6), (7.9, 9.6), (9.6, 9.6), (10.5, 12.8)], L1, L1)
@@ -150,9 +157,9 @@ route('band -> library-side (south) rim steps -> rim', [(1.5, 13.5), (-3.5, 13.5
 route('band -> WA ramp -> left rim', [(3.0, 39.8), (-4.6, 39.8), (-7.0, 38.0)], L1, WA_RIM)
 route('left rim -> bump -> WA door', [(-7.0, 38.0), (-7.0, 30.0), (-10.0, 27.6)], WA_RIM, WA_RIM)
 route('pit -> bump steps UP -> bump', [(-2.5, 27.6), (-6.0, 27.6)], L1, WA_RIM)
-route('green stair: hall -> flight 1 -> landing', [(10.0, 35.45), (5.0, 35.45), (4.2, 35.45)], L1, 2.30)
-route('green stair landing -> back down', [(4.2, 35.45), (9.8, 35.45)], 2.30, L1)
-route('canopy 180-deg stair -> 2nd-floor landing', [(9.0, 50.9), (6.9, 50.9), (3.0, 50.9), (3.0, 49.0), (6.9, 49.0)], L1, 4.3)
+route('green stair: hall -> flight 1 -> landing', [(10.0, 35.45), (5.0, 35.45), (4.2, 35.45)], L1, 2.30 + DY)
+route('green stair landing -> back down', [(4.2, 35.45), (9.8, 35.45)], 2.30 + DY, L1)
+route('canopy 180-deg stair -> 2nd-floor landing', [(9.0, 50.9), (6.9, 50.9), (3.0, 50.9), (3.0, 49.0), (6.9, 49.0)], L1, 4.3 + DY)
 route('corridor: lobby -> info -> exit vestibule', [(7.6, 54.6), (8.3, 56.6), (13.6, 56.8), (16.0, 54.6), (30.0, 54.6), (31.5, 53.75), (37.6, 54.0)], L1, L1)
 route('east exit door (in) -> corridor -> slider -> vestibule (r6.7)', [(37.6, 54.0), (31.5, 53.75), (30.0, 54.6), (10.0, 54.6), (6.75, E + 3.75), (5.87, E + 2.95), (4.0, 54.6)], L1, L1)
 route('band -> market (past the r6.7 M counter)', [(9.5, 47.0), (11.0, 47.2), (14.5, 47.6), (18.0, 47.9)], L1, L1)
@@ -214,7 +221,17 @@ guard('outer door S pier (r6.7)', (3.0, E + 0.5), (0.5, E + 0.5), L1, lambda u, 
 guard('outer door N pier (r6.7, from the vestibule)', (3.0, E + 3.9), (3.0, E + 6.0), L1, lambda u, v, y: v < E + 4.27)
 guard('lobby: Crossroads desk', (7.5, E + 6.6), (10.5, E + 6.6), L1, lambda u, v, y: u < 8.9)
 guard('staff zone: purple wall', (10.5, E + 8.6), (13.0, E + 8.6), L1, lambda u, v, y: u < 11.5)
-guard('lobby: BOOKSTORE door closed', (7.6, VP - 2.5), (7.6, VP + 2.5), L1, lambda u, v, y: v < VP - 0.2)
+# r6.8 C2 (r6.8-brief §4 C2/C3): the BOOKSTORE main entrance (u 6.3-9.0) is open; L-shaped foyer behind it
+route('lobby -> BOOKSTORE opening -> foyer back corner -> back (r6.8)', [(7.6, VP - 2.5), (7.65, VP - 0.5), (8.1, VP + 1.4), (9.9, VP + 1.75), (9.9, VP + 3.1), (11.15, VP + 3.1), (11.15, VP + 4.1), (11.15, VP + 3.1), (9.9, VP + 3.1), (9.9, VP + 1.75), (8.1, VP + 1.4), (7.65, VP - 0.5), (7.6, VP - 2.5)], L1, L1)
+_tr, _t = walk((7.6, VP - 2.5), [(7.65, VP - 0.5), (8.1, VP + 1.4), (9.9, VP + 1.75), (9.9, VP + 3.1), (11.15, VP + 3.1), (11.15, VP + 4.1)], y=L1); _u, _v, _y, _ = _tr[-1]
+_ok = math.hypot(_u - 11.15, _v - (VP + 4.1)) < 0.1 and abs(_y - L1) < 0.02 and _t < 19.9
+print(f'{"bookstore foyer back corner reached (r6.8)":38s} end ({_u:6.2f},{_v:6.2f}) y {_y:5.2f} {"OK" if _ok else "FAIL"}'); out['bookstore foyer back corner reached (r6.8)'] = _ok
+route('canopy in -> lobby -> BOOKSTORE foyer (r6.8)', CIN + [(6.0, E + 6.6), (7.6, VP - 1.5), (8.1, VP + 1.4)], L1, L1)
+guard('bookstore: west leaf (open into the lobby)', (5.9, VP - 1.0), (7.5, VP - 1.0), L1, lambda u, v, y: u < 6.3)
+guard('bookstore foyer: north wall (ii)', (11.15, VP + 3.0), (11.15, VP + 6.0), L1, lambda u, v, y: v < VP + 4.5)
+guard('bookstore foyer: west wall (i) keeps Ell band', (6.6, VP + 1.0), (4.0, VP + 1.0), L1, lambda u, v, y: u > 6.25)
+guard('bookstore foyer: east wall', (10.0, VP + 3.0), (13.0, VP + 3.0), L1, lambda u, v, y: u < 11.7)
+guard('bookstore: wood counter', (9.8, VP + 1.4), (11.5, VP + 1.4), L1, lambda u, v, y: u < 10.4)
 guard('lobby: CSC west wall', (4.0, E + 8.6), (1.0, E + 8.6), L1, lambda u, v, y: u > 2.7)
 guard('exit vestibule: exterior glass', (36.0, 54.0), (41.0, 54.0), L1, lambda u, v, y: u < 38.8)
 guard('exit vestibule: closed north door', (34.4, 54.5), (34.4, 57.5), L1, lambda u, v, y: v < 55.75)
@@ -230,8 +247,8 @@ guard('Starbucks S door glass (r6, teleport)', (25.4, 5.5), (25.4, 1.0), L1, lam
 guard('Starbucks ramp top: liner side (r6)', (33.0, 4.3), (33.0, 1.0), RIM, lambda u, v, y: v > 3.3 and abs(y - RIM) < 0.05)
 guard('left rim guard (pit side)', (-1.2, 37.0), (-1.2, 30.0), WA_RIM, lambda u, v, y: v > 34.8 and abs(y - WA_RIM) < 0.05)
 guard('right rim guard (pit side)', (-3.5, 13.0), (-3.5, 20.0), WA_RIM, lambda u, v, y: v < 16.5 and abs(y - WA_RIM) < 0.05)
-guard('ramp side guard', (0.5, 39.8), (0.5, 37.0), 0.3, lambda u, v, y: v > 39.0)
-guard('green stair gate (flight 2)', (4.0, 35.45), (4.0, 38.5), 2.30, lambda u, v, y: v < 36.3 and abs(y - 2.30) < 0.05)
-guard('green stair side (no jump off)', (4.2, 35.45), (4.2, 32.0), 2.30, lambda u, v, y: v > 34.5 and abs(y - 2.30) < 0.05)
+guard('ramp side guard', (0.5, 39.8), (0.5, 37.0), 0.3 + DY, lambda u, v, y: v > 39.0)
+guard('green stair gate (flight 2)', (4.0, 35.45), (4.0, 38.5), 2.30 + DY, lambda u, v, y: v < 36.3 and abs(y - (2.30 + DY)) < 0.05)
+guard('green stair side (no jump off)', (4.2, 35.45), (4.2, 32.0), 2.30 + DY, lambda u, v, y: v > 34.5 and abs(y - (2.30 + DY)) < 0.05)
 guard('ramp outer wall (no entry from the lounge, r6.1)', (27.5, 8.0), (29.3, 8.5), L1, lambda u, v, y: math.hypot(u - 31.58, v - 9.37) > 3.5)
 print('SUMMARY', sum(out.values()), '/', len(out), 'passed;', [k for k, v in out.items() if not v])

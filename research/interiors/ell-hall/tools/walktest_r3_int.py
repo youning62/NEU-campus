@@ -14,6 +14,11 @@ Curry portal frame (tunnel start, VP - 0.04; VP = plan.json tunnel_r3.portal_v, 
 the r2 foyer + corridor routes, and guards on the new walls. Every route also reports the largest free fall (a drop is a
 fall > 0.30 m; stairs and ramps snap, so a pass has none) and the lowest height reached on it.
 Part C = the I-10 collider check (see check_colliders()).
+r6.8 (curry-student-center/r6.8-brief.md §4 E1-E7, notes research/interiors/ell-hall/r6.8-notes.md): tunnel + Ground at
+F = plan.json levels.ground (-2.14); heightAt replicates the lane B wrapper src/world/interiors/sunken.js (inside any own
+surface: the highest own surface <= maxY, the engine's implicit 0 never wins there); STORE_OPEN absolute 71.90-73.90; Stair 1
+rebuilt 12 + 12 (B u 39.50-41.56, "1" door u 40.40-41.30), STAIR 2 scissor 10 + 14 (B -> band A -> half landing -> band B ->
+top landing -> walkway -> gallery); + guards for the new stair walls / well.
 """
 import sys, math
 import bpy, mathutils
@@ -55,12 +60,15 @@ def pip(x, z, poly):
 
 
 def heightAt(x, z, maxY=1e9):
-    best = 0.0
+    """engine walkable.heightAt (best starts at 0) wrapped by src/world/interiors/sunken.js sunkenFloors() (r6.8 C0)"""
+    best, inside, own = 0.0, False, None
     for poly, f, n in surfaces:
         if pip(x, z, poly):
-            y = f(x, z)
+            y = f(x, z); inside = True
             if best < y <= maxY: best = y
-    return best
+            if y <= maxY and (own is None or y > own): own = y
+    if not inside or own is None: return best
+    return best if (best > 0 and best <= maxY and best > own) else own
 
 
 def resolve(p, R=0.35, h=1.8):
@@ -105,7 +113,10 @@ ep = lambda x, z: G.T_inv(x, z)
 out = {}
 
 
-def route(name, pts, want=0.15, y0=0.15, ymin_ok=None, part='A'):
+F = G.level('ground')                       # r6.8: -2.14 (tunnel = Ground = Curry L1)
+
+
+def route(name, pts, want=F, y0=F, ymin_ok=None, part='A'):
     tr, t, mf = walk(pts, y0); x, z, y, _ = tr[-1]; tx, tz = pts[-1]
     miss = math.hypot(x - tx, z - tz); ymin = min(q[2] for q in tr)
     lo = (min(want, y0) - 0.02) if ymin_ok is None else ymin_ok
@@ -115,7 +126,7 @@ def route(name, pts, want=0.15, y0=0.15, ymin_ok=None, part='A'):
     return tr
 
 
-def guard(name, a, b, cond, y0=0.15, part='A'):
+def guard(name, a, b, cond, y0=F, part='A'):
     tr, t, mf = walk([a, b], y0, tmax=4); x, z, y, _ = tr[-1]
     ok = cond(x, z) and mf <= 0.30
     print(f'{part} {name:64s} {"blocked OK" if ok else "ESCAPED"} (end y {y:4.2f}, fall {mf:4.2f})'); out[part + ' ' + name] = ok
@@ -125,13 +136,15 @@ VP = G.PLAN['tunnel_r3']['portal_v']
 L2, LAND = 1.75, 2.585
 # ================================================================ Part A: the lead's walktest_tg.py (24 checks)
 route('portal (V_P-0.04) -> tunnel -> Ell south face -> junction', [C(4.35, VP - 0.04), C(4.35, 90.0), C(4.35, 105.45), C(4.6, 110.0), E(5.0, 0.0)])
-route('junction -> Ground east -> elevator -> Stair 1 foot', [E(5.0, 0.0), E(20.0, 0.3), E(37.5, 0.0), E(39.0, 0.2), E(40.7, 1.1), E(42.9, -1.2)])
+route('junction -> Ground east -> elevator -> Stair 1 foot (r6.8 B opening u 40.30-41.56)', [E(5.0, 0.0), E(20.0, 0.3), E(37.5, 0.0), E(39.0, 0.2), E(43.9, 1.1), E(40.95, -1.0), P(40.95, 12.2)])
 route('junction -> west vestibule (fire doors)', [E(5.0, 0.0), E(3.4, -0.2), E(1.2, -0.6)])
 route('Ground east end -> back to portal', [E(45.3, 0.0), E(20.0, 0.0), E(5.0, 0.0), C(4.4, 105.0), C(4.4, VP + 0.3)])
-route('tunnel -> store nook (open entrance) -> back', [C(4.35, VP + 5.2), C(7.0, VP + 4.4), C(4.4, VP + 4.4)])   # r6.4: STORE_OPEN = VP + 3.40 .. + 5.40 (north of the door line)
+S0, S1 = ZT.STORE_OPEN; SM = (S0 + S1) / 2          # r6.8 E4: absolute 71.90-73.90 (was VP + 3.40 .. 5.40)
+route('tunnel -> store nook (open entrance) -> back', [C(4.35, S1 - 0.2), C(7.0, SM), C(4.4, SM)])
 guard('store glass blocks', C(5.4, 85.0), C(8.0, 85.0), lambda x, z: cu(x, z)[0] < 6.0)
 guard('store glass blocks (inside Ell)', C(5.4, 108.0), C(8.0, 108.0), lambda x, z: cu(x, z)[0] < 6.0)
-guard('nook backdrop blocks', C(6.6, VP + 4.4), C(9.5, VP + 4.4), lambda x, z: cu(x, z)[0] < 7.5)   # r6.4: STORE_OPEN VP + 3.40 .. 5.40
+guard('nook backdrop blocks', C(6.6, SM), C(9.5, SM), lambda x, z: cu(x, z)[0] < 7.5)   # r6.8: STORE_OPEN absolute
+guard('r6.8 the r6.7 opening (VP + 4.4) is plain east wall now', C(5.0, VP + 4.4), C(7.5, VP + 4.4), lambda x, z: cu(x, z)[0] < ZT.U_G)
 # r6.4 E4 (review-r6.3 E4.7): throat nib / east face / held-open leaves + routes through the door line.
 # r6.5 (curry-student-center/review-o-r2.md Ell 5): THROAT_W 3.10; the leaf guards sit at D0 - 0.7 (r6.6: VP + 1.44, inside the leaves).
 D0 = VP + ZT.DOOR_V[0]; D1 = VP + ZT.DOOR_V[1]
@@ -144,18 +157,18 @@ guard('r6.6 west nib blocks (throat, u 3.10)', C(3.6, VP + 0.5), C(2.0, VP + 0.5
 guard('r6.6 east nib throat_nibE blocks (throat, end u < 5.57)', C(5.0, VP + 0.5), C(7.5, VP + 0.5), lambda x, z: cu(x, z)[0] < ZT.THROAT_E)
 guard('r6.6 west leaf blocks a sideways push', C(4.0, D0 - 0.7), C(2.0, D0 - 0.7), lambda x, z: cu(x, z)[0] > ZT.HINGE_W + 0.04)
 guard('r6.6 east leaf blocks a sideways push', C(5.0, D0 - 0.7), C(7.5, D0 - 0.7), lambda x, z: cu(x, z)[0] < ZT.HINGE_E - 0.05)
-guard('r6.5 east wall blocks between the door line and the store opening (nook_S)', C(5.0, (D1 + VP + ZT.STORE_OPEN[0]) / 2),
-      C(7.5, (D1 + VP + ZT.STORE_OPEN[0]) / 2), lambda x, z: cu(x, z)[0] < ZT.U_G)
+guard('r6.5 east wall blocks between the door line and the store opening (nook_S)', C(5.0, (D1 + S0) / 2),
+      C(7.5, (D1 + S0) / 2), lambda x, z: cu(x, z)[0] < ZT.U_G)
 # r6.7 (curry-student-center/r6.7-brief.md §4 E1/E3, notes research/interiors/ell-hall/r6.7-tunnel-notes.md): VP 68.5 -> 63.05.
 # The SV west-wall openings / radiator 0 / EL panel stay absolute: they must stay clear of the (moved) door frame, and the
 # new 5.45 m of tunnel (old VP .. new VP) must be closed on both sides.
 OPN = {o['id']: o for o in G.PLAN['tunnel_r3']['openings']}
 assert OPN['steel_stair_window']['v'][0] > D1 + 0.3, 'steel-stair window must stay north of the door frame'
 assert ZT.RADIATORS[0][0] > D1 + 0.3 and ZT.EL_PANEL[0] > D1 + 0.3, 'radiator 0 / EL panel must stay north of the door frame'
-assert min(a for a, b in ZT.EXTRA_WINDOWS) > VP + ZT.STORE_OPEN[1], 'no infill window in the throat / nook'
+assert min(a for a, b in ZT.EXTRA_WINDOWS) > S1, 'no infill window in the throat / nook'
 for vv in (VP + 3.0, VP + 4.5, VP + 5.2):   # the new segment = VP .. VP + 5.45 (r6.7 shift)
     guard(f'r6.7 west wall blocks in the new segment (v {vv:.2f})', C(4.0, vv), C(0.5, vv), lambda x, z: cu(x, z)[0] > ZT.U_W)
-guard('r6.7 nook north side blocks (east wall from VP + 5.40)', C(5.0, VP + 5.9), C(7.5, VP + 5.9), lambda x, z: cu(x, z)[0] < ZT.U_G)
+guard('r6.7 nook north side blocks (r6.8: store glass from S1 73.90)', C(5.0, S1 + 0.5), C(7.5, S1 + 0.5), lambda x, z: cu(x, z)[0] < ZT.U_G)
 route('r6.7 new segment: portal -> VP + 5.45 (r6.6 VP) -> VP + 8.95 at u 3.6 / 5.0 zigzag -> back', [C(4.35, VP - 0.04), C(3.6, VP + 3.0), C(5.0, VP + 5.45), C(3.6, VP + 8.95), C(4.35, VP + 0.3)])
 for uu in (3.4, 4.35, 5.2):
     route(f'r6.6 portal -> through the door line at u {uu} -> v VP+6 -> back', [C(uu, VP - 0.04), C(uu, VP + 6.0), C(uu, VP + 0.3)])
@@ -172,40 +185,50 @@ guard('copy door (closed) blocks', E(14.5, 0.0), E(14.5, 3.0), lambda x, z: ep(x
 guard('east end doors block', E(44.5, 0.0), E(48.0, 0.0), lambda x, z: ep(x, z)[0] < ZT.U_END_E)
 guard('west fire doors block', E(1.5, -0.6), E(-2.0, -0.6), lambda x, z: ep(x, z)[0] > ZT.U_END_W)
 guard('fire-door leaf blocks (side; I-9 leaf u 39.31-40.31)', E(39.8, 0.0), E(39.8, -3.0), lambda x, z: ep(x, z)[1] > ZT.vax(39.8) - ZT.GN + 0.42)
-guard('FedEx box blocks', E(41.0, 0.0), E(41.0, -3.0), lambda x, z: ep(x, z)[1] > ZT.vax(41.0) - ZT.GN + 0.6)
-route('[+stairs] Stair 1: corridor -> B -> half landing -> lobby 1.75', [E(41.0, 0.0), E(43.0, -1.0), E(43.1, -2.4), P(45.2, 12.0), P(45.2, 10.5), P(43.0, 10.6)], want=L2)
-route('[+stairs] west stair: junction -> vestibule -> B -> gallery 1.75', [E(5.0, 0.0), E(2.6, 0.0), E(1.3, -0.5), P(1.3, 11.5), P(1.3, 8.0)], want=L2)
+guard('FedEx box blocks (r6.8 u 42.60-43.35)', E(43.0, 0.0), E(43.0, -3.0), lambda x, z: ep(x, z)[1] > ZT.vax(43.0) - ZT.GN + 0.6)
+guard('r6.8 Stair 1 white half wall blocks (corridor side, u 44.0)', E(44.0, 0.0), E(44.0, -3.0), lambda x, z: ep(x, z)[1] > ZT.vax(44.0) - ZT.GN)
+guard('r6.8 Stair 1 wall behind MEN blocks (u 39.9)', E(39.9, 0.0), E(39.9, -3.0), lambda x, z: ep(x, z)[1] > ZT.vax(39.9) - ZT.GN)
+# r6.8 E3: Stair 1 12 + 12 (B u 39.50-41.56, opening 40.30-41.56; lower flight south strip v 11.37-12.70 rising east; half
+# landing u 44.64-45.84; upper flight north strip v 9.95-11.25 rising west; "1" landing u 39.50-41.56, door u 40.40-41.30);
+# STAIR 2 10 + 14 (band A u 1.92-3.22 rising north to the half landing v 7.53-8.73 at -0.52, band B u 0.60-1.80 rising south to
+# the top landing v 12.37-13.57, walkway over band A north to the gallery)
+ST1 = [E(41.0, 0.0), E(40.95, -1.0), P(40.95, 12.0), P(45.2, 12.0), P(45.2, 10.6), P(40.85, 10.6)]
+ST2 = [E(5.0, 0.0), E(2.6, 0.0), E(2.57, -1.5), P(2.57, 11.8), P(2.57, 8.2), P(1.2, 8.2), P(1.2, 12.9), P(2.57, 12.9), P(2.57, 9.3), P(2.57, 8.0)]
+route('[+stairs] Stair 1: corridor -> B -> lower flight -> half landing -> upper flight -> "1" landing 1.75', ST1, want=L2)
+route('[+stairs] STAIR 2: junction -> vestibule -> B -> band A -> half landing -> band B -> top landing -> walkway -> gallery 1.75', ST2, want=L2)
+route('[+stairs] Stair 1 back down: "1" landing -> B -> corridor', list(reversed(ST1)), want=F, y0=L2)
+route('[+stairs] STAIR 2 back down: gallery -> walkway -> top landing -> band B -> half landing -> band A -> B -> junction', list(reversed(ST2)), want=F, y0=L2)
 nA = sum(v for k, v in out.items() if k.startswith('A ')); tA = sum(1 for k in out if k.startswith('A '))
 print(f'PART A (lead walktest_tg, full 7-zone build): {nA} / {tA}')
 
 # ================================================================ Part B: integration routes
 # stair legs as plan waypoints (Ell plan); the Stair 1 path is the one of Part A, the west stair runs straight on u 1.3
-ST1_UP = [E(42.0, 0.0), E(43.0, -1.0), E(43.1, -2.4), P(45.2, 12.0), P(45.2, 10.5), P(43.14, 10.6), P(43.14, 9.6), P(43.14, 8.0)]
+ST1_UP = [E(41.0, 0.0), E(40.95, -1.0), P(40.95, 12.0), P(45.2, 12.0), P(45.2, 10.6), P(40.85, 10.6), P(40.85, 9.6), P(40.85, 8.0)]   # r6.8
 ST1_DN = list(reversed(ST1_UP))
-PASS_E = [P(43.14, 8.0), P(36.0, 8.0), P(29.5, 8.0), P(27.0, 6.6)]
+PASS_E = [P(40.85, 8.0), P(36.0, 8.0), P(29.5, 8.0), P(27.0, 6.6)]
 LOBBY_X = [P(27.0, 6.6), P(20.0, 6.6), P(17.0, 7.8)]
-PASS_W = [P(17.0, 7.8), P(10.0, 7.8), P(5.4, 7.6), P(4.3, 7.6), P(1.3, 7.6)]
-WST_DN = [P(1.3, 7.6), P(1.3, 9.0), P(1.3, 11.6), E(1.3, -0.5), E(2.6, 0.0), E(5.0, 0.0)]
-TUN_IN = [C(4.35, VP - 0.04), C(4.35, 90.0), C(4.35, 105.45), C(4.6, 110.0), E(5.0, 0.0), E(20.0, 0.0), E(37.5, 0.0), E(42.0, 0.0)]
+PASS_W = [P(17.0, 7.8), P(10.0, 7.8), P(5.4, 7.6), P(4.3, 7.6), P(2.57, 8.0)]          # r6.8: ends on the gallery over band A
+WST_DN = [P(2.57, 8.0), P(2.57, 12.9), P(1.2, 12.9), P(1.2, 8.2), P(2.57, 8.2), P(2.57, 11.8), E(2.57, -1.5), E(2.6, 0.0), E(5.0, 0.0)]
+TUN_IN = [C(4.35, VP - 0.04), C(4.35, 90.0), C(4.35, 105.45), C(4.6, 110.0), E(5.0, 0.0), E(20.0, 0.0), E(37.5, 0.0), E(41.0, 0.0)]
 B = lambda *legs: [p for i, leg in enumerate(legs) for p in (leg if i == 0 else leg[1:])]
 LINE = B(TUN_IN, ST1_UP, PASS_E, LOBBY_X, PASS_W, WST_DN)
 route('END-TO-END: Curry portal -> tunnel -> Ground -> Stair 1 -> E passage -> lobby -> W passage -> gallery -> W stair -> Ground',
-      LINE, want=0.15, part='B')
+      LINE, want=F, part='B')
 route('END-TO-END reverse: Ground -> W stair -> W passage -> lobby -> E passage -> Stair 1 -> Ground -> tunnel -> portal',
       B(list(reversed(WST_DN)), list(reversed(PASS_W)), list(reversed(LOBBY_X)), list(reversed(PASS_E)), ST1_DN,
-        [E(42.0, 0.0), E(20.0, 0.0), E(5.0, 0.0), C(4.6, 110.0), C(4.4, 105.0), C(4.4, VP + 0.3)]), want=0.15, part='B')
+        [E(41.0, 0.0), E(20.0, 0.0), E(5.0, 0.0), C(4.6, 110.0), C(4.4, 105.0), C(4.4, VP + 0.3)]), want=F, part='B')
 for eid, eu in (('N1', 19.37), ('N2', 23.22), ('N3', 27.07)):
     ent = [P(eu, -0.25), P(eu, 1.5), P(eu, 3.0)]
     route(f'entrance {eid} -> lobby -> W passage -> gallery head (1.75)', ent + [P(19.5 if eu < 25 else 25.5, 6.6), P(17.0, 7.8), P(10.0, 7.8), P(5.4, 7.6), P(3.0, 7.6)],
           want=L2, y0=L2, part='B')
-    route(f'entrance {eid} -> lobby -> E passage -> "1" door (1.75)', ent + [P(26.5 if eu < 25 else 27.07, 6.6), P(29.5, 8.0), P(43.14, 8.0), P(43.14, 9.6), P(43.14, 10.4)],
+    route(f'entrance {eid} -> lobby -> E passage -> "1" door (1.75)', ent + [P(26.5 if eu < 25 else 27.07, 6.6), P(29.5, 8.0), P(40.85, 8.0), P(40.85, 9.6), P(40.85, 10.4)],
           want=L2, y0=L2, part='B')
 route('entrance N3 -> E passage -> Stair 1 down -> Ground -> tunnel -> Curry portal',
-      B([P(27.07, -0.25), P(27.07, 3.0), P(27.07, 6.6)], [P(29.5, 8.0), P(43.14, 8.0)], ST1_DN,
-        [E(42.0, 0.0), E(20.0, 0.0), E(5.0, 0.0), C(4.6, 110.0), C(4.4, 105.0), C(4.4, VP + 0.3)]), want=0.15, y0=L2, part='B')
+      B([P(27.07, -0.25), P(27.07, 3.0), P(27.07, 6.6)], [P(29.5, 8.0), P(40.85, 8.0)], ST1_DN,
+        [E(41.0, 0.0), E(20.0, 0.0), E(5.0, 0.0), C(4.6, 110.0), C(4.4, 105.0), C(4.4, VP + 0.3)]), want=F, y0=L2, part='B')
 route('entrance N1 -> W passage -> gallery -> W stair down -> Ground -> tunnel -> Curry portal',
       B([P(19.37, -0.25), P(19.37, 3.0), P(18.5, 6.6), P(17.0, 7.8)], PASS_W, WST_DN,
-        [E(5.0, 0.0), C(4.6, 110.0), C(4.4, 105.0), C(4.4, VP + 0.3)]), want=0.15, y0=L2, part='B')
+        [E(5.0, 0.0), C(4.6, 110.0), C(4.4, 105.0), C(4.4, VP + 0.3)]), want=F, y0=L2, part='B')
 # r2 foyer routes (each entrance -> steps -> landing -> Blackman doors -> foyer) and on into the foyer-level corridors
 route('r2: N1 -> steps -> landing -> foyer W', [P(19.37, -0.25), P(19.37, 3.0), P(20.22, 7.5), P(20.22, 9.7), P(20.22, 11.5)], want=LAND, y0=L2, part='B')
 route('r2: N2 -> plinth -> steps -> foyer C', [P(23.22, -0.25), P(23.22, 3.0), P(22.4, 4.0), P(22.4, 6.0), P(23.22, 7.5), P(23.22, 9.7), P(23.22, 11.5)], want=LAND, y0=L2, part='B')
@@ -223,6 +246,14 @@ gB('E passage north wall blocks', P(36.0, 8.0), P(36.0, 4.0), lambda x, z: ep(x,
 gB('E passage south wall blocks (foyer)', P(33.0, 8.0), P(33.0, 12.0), lambda x, z: ep(x, z)[1] < 10.0 - 0.3)
 gB('elevator lobby end wall blocks', P(44.5, 8.0), P(48.0, 8.0), lambda x, z: ep(x, z)[0] < 45.84 - 0.3)
 gB('elevator lobby south wall (Stair 1 hall) blocks east of the "1" door', P(45.0, 8.0), P(45.0, 11.0), lambda x, z: ep(x, z)[1] < 9.75 - 0.3)
+gB('r6.8 elevator lobby south wall blocks west of the "1" door (u 39.8)', P(39.8, 8.0), P(39.8, 11.0), lambda x, z: ep(x, z)[1] < 9.75 - 0.3)
+gB('r6.8 E passage end at the jog blocks (u 39.0, v 10.0 face)', P(39.0, 8.0), P(39.0, 11.0), lambda x, z: ep(x, z)[1] < 10.0 - 0.3)
+gB('r6.8 Stair 1 "1" landing: spine holds a landing walker (no drop to B)', P(40.2, 10.6), P(40.2, 12.4), lambda x, z: ep(x, z)[1] < 11.25 - 0.3)
+gB('r6.8 STAIR 2 gallery: north parapet holds a walker over the well', P(1.2, 6.6), P(1.2, 8.6), lambda x, z: ep(x, z)[1] < 7.53 - 0.3)
+gB('r6.8 STAIR 2 walkway: spine parapet holds a walker (no drop into band B)', P(2.57, 10.4), P(0.9, 10.4), lambda x, z: ep(x, z)[0] > 1.92 + 0.3)
+gB('r6.8 STAIR 2 gallery over the half landing: spine-line parapet holds', P(2.57, 8.2), P(0.9, 8.2), lambda x, z: ep(x, z)[0] > 1.92 + 0.3)
+gB('r6.8 STAIR 2 B landing: under the upper flight is closed', P(1.2, 11.8), P(1.2, 9.0), lambda x, z: ep(x, z)[1] > 11.25 - 0.1, y0=F)
+gB('r6.8 STAIR 2 half landing: red end wall blocks (north)', P(2.0, 8.2), P(2.0, 6.0), lambda x, z: ep(x, z)[1] > 7.53 + 0.3, y0=F + 10 * (L2 - F) / 24)
 gB('lobby west wall blocks north of the opening', P(19.0, 3.0), P(15.0, 3.0), lambda x, z: ep(x, z)[0] > 17.37 + 0.3)
 gB('slat wall blocks (east, north of the opening)', P(26.0, 4.0), P(31.0, 4.0), lambda x, z: ep(x, z)[0] < 29.07 - 0.15)
 gB('landing end blocks a passage walker (no clipping into the steps)', P(28.6, 9.6), P(25.5, 9.6), lambda x, z: ep(x, z)[0] > 27.71 + 0.3)
@@ -275,5 +306,39 @@ out['C I-10 no upper-zone collider at v > 9.75 starts below 1.5'] = not strict
 print(f'PART C blocking overlaps with Ground / tunnel / stair-well walkers: {len(hits)}')
 for h in hits: print('   ', h)
 out['C I-10 no upper-zone collider in a Ground/tunnel/stair walker volume'] = not hits
+
+
+# ================================================================ Part D: r6.8 gap scan on the sunken level
+def gap_scan(step=0.1):
+    """r6.8: on the sunken floor a point outside every own WALK_ / STAIR_ helper gets the engine's y 0 from sunken.js, i.e.
+    the player pops up 2.14 m. Every point of the lower-level walk areas (tunnel band, Ground corridor, both stairs + gallery)
+    that is not inside a COL_ box must lie inside some helper. Returns the uncovered points (plan coords)."""
+    cols = [poly for n, poly, y0, y1 in boxes if n.startswith('COL_')]
+    regions = [   # (label, frame fn, a0, a1, b0, b1)
+        ('tunnel throat', lambda a, b: C(a, b), 3.15, 5.52, VP, VP + ZT.DOOR_V[1]),
+        ('tunnel', lambda a, b: C(a, b), 2.75, 5.95, VP + ZT.DOOR_V[1], ZT.v_north_end(G)),
+        ('store nook', lambda a, b: C(a, b), 6.0, ZT.U_BACK - 0.35, S0 + 0.05, S1 - 0.05),   # player radius off the backdrop
+        ('Ground corridor + vestibule', lambda a, b: E(a, b), 0.45, 46.0, -1.68, 1.68),
+        ('Stair 1 hall', lambda a, b: P(a, b), 39.55, 45.80, 9.70, 12.85),
+        ('STAIR 2 + gallery', lambda a, b: P(a, b), 0.65, 3.20, 5.0, 13.55),
+        ('gallery east part', lambda a, b: P(a, b), 3.20, 4.55, 5.0, 9.0),
+    ]
+    miss = []
+    for lab, fr, a0, a1, b0, b1 in regions:
+        na, nb = int(round((a1 - a0) / step)), int(round((b1 - b0) / step))
+        for i in range(na + 1):
+            for k in range(nb + 1):
+                a, b = a0 + (a1 - a0) * i / na, b0 + (b1 - b0) * k / nb
+                x, z = fr(a, b)
+                if any(pip(x, z, poly) for poly, f, n in surfaces): continue
+                if any(pip(x, z, poly) for poly in cols): continue
+                miss.append((lab, round(a, 2), round(b, 2)))
+    return miss
+
+
+gaps = gap_scan()
+print(f'PART D r6.8 gap scan (lower level, 0.1 m grid): {len(gaps)} uncovered walk points')
+for gp in gaps[:40]: print('   ', gp)
+out['D r6.8 no helper gap on the sunken level'] = not gaps
 ok = sum(out.values()); tot = len(out)
 print('SUMMARY', ok, '/', tot, 'passed;', [k for k, v in out.items() if not v])

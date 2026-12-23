@@ -10,6 +10,11 @@ wood door ("MEN"), FedEx box, then the openings of the stairs zone's halls (Stai
 u 0.6-2.2 off the vestibule). Every door is closed except the fire-door pair; north doors are fronts only (no rooms).
 Frame: Ell plan along the OSM corridor axis (zone_tunnel.ground_frame: a = Ell u, b = n offset, + = south).
 Floor y = LV['ground'] 0.15; ceiling CI 2.40 <= ground_ceiling_max 2.45. Object names: GND_*, COL_GND_*, WALK_GND_*.
+r6.8 (curry-student-center/r6.8-brief.md §4 E1 / E3; notes research/interiors/ell-hall/r6.8-notes.md): every height here is
+MODEL-LOCAL to the floor 0.15 (plan.json levels.sunk_local_floor); ell-hall.py (SUNK) builds this zone with LV ground = 0.15
+and moves all of it by levels.ground - 0.15 = -2.29 (world floor -2.14, ceiling 0.11). The Ground elevator front (ELEVATOR)
+moves with it; the L2 elevator (zone_lobby) stays. E3a: the Stair 1 hall reaches west to u 39.30 (STAIR1_HALL), its B opening
+is u 40.30-41.56, FEDEX moves in front of the white half wall; E3b: the STAIR 2 B landing opening widens to u 0.60-3.22.
 """
 import pathlib, sys
 HERE = pathlib.Path(__file__).resolve().parent
@@ -41,7 +46,10 @@ FIRE_U = 36.00 + ELEV_SHIFT    # src: U30 solve: leaves' foot row 340/563 -> Z 4
                                # + ELEV_SHIFT (was + U30_SHIFT) -> 39.20; stubs u 39.10-39.30 clear of locker unit C (<= 39.00)
 FIRE_STUB = 0.42               # src: U30 (wall stubs each side of the frame, the opening ~2.5 m) R
 FIRE_LEAF = 1.00               # src: U30 (leaves ~1 m, held open ~90 deg toward the camera) R
-ELEVATOR = (43.10, 44.70)      # r3 I-9 (review-ground-r3 ruling 2): SOUTH wall facing the B opening of the east lower ramp
+ELEVATOR = (43.10, 44.70)      # r6.8: unchanged; the B opening moved west (40.30-41.56), so U31's "right of the foot" reads
+                               # "ahead-right" from the new B landing (known deviation, r6.8-brief §4 E3a). The front moves
+                               # down with the zone (-2.29): the shaft goes down to the sunken Ground (E3)
+                               # r3 I-9 (review-ground-r3 ruling 2): SOUTH wall facing the B opening of the east lower ramp
                                # (u 43.10-44.78, zone_stairs E_LOW ramp); width 1.60 kept from the U30 solve (door jambs Z 1.9 /
                                # 2.8 m, was 39.90-41.50). Sources U30 (left = south) + U31 (right of the Stair 1 foot) L
 MEN_DOOR = (39.30, 40.20)      # src: U30 solve: far jamb Z 3.3 -> 0.5 m west of the (old) elevator's west jamb L-M. r3 I-9: NOT
@@ -49,11 +57,16 @@ MEN_DOOR = (39.30, 40.20)      # src: U30 solve: far jamb Z 3.3 -> 0.5 m west of
                                # Stair 1 hall's B opening (no north wall at u 42.44-43.52); kept east of the fire doors and west
                                # of FedEx, i.e. the U30 order on the right (locker C, fire doors, MEN, FedEx) is unchanged.
                                # Its frame's west casing tucks 6 cm into the fire-door stub (hidden)
-FEDEX = (40.60, 41.35)         # src: U30 (FedEx box nearest the camera on the right, against the north wall) L. r3 I-9: stays on
-                               # the north wall west of the Stair 1 hall wall (u < 42.24), as the review rules
-STAIR1_HALL = (42.24, 46.04)   # stairs zone (zone_stairs.py E_WU0..E_WU1): Stair 1 hall NORTH of the corridor, its west
-                               # wall, corridor-side half wall and bulkhead are the stairs zone's -> no ground north wall here
-STAIRW_OPEN = (0.60, 2.20)     # stairs zone (W_U0..W_SU1 + red wall): west flight rises north off the vestibule's north face
+FEDEX = (42.60, 43.35)         # src: r6.8-brief §4 E3a -- in front of the Stair 1 white half wall (the old B opening u 42.44-
+                               # 43.52), so U30's order on the right (locker C, fire doors, MEN, FedEx) is kept. L. Was 40.60-41.35
+                               # (U30, r3 I-9: north wall west of the old hall wall 42.24), now the new B opening u 40.30-41.56
+STAIR1_HALL = (39.30, 46.04)   # stairs zone (zone_stairs.py E_WU0..E_WU1): Stair 1 hall NORTH of the corridor, its west
+                               # wall, corridor-side wall (behind MEN), B opening, half wall and bulkhead are the stairs zone's
+                               # -> no ground north wall here. r6.8 E3a (L): hall lengthened west, 42.24 -> 39.30 (wall on the
+                               # line of the fire-door stubs FIRE_U 39.10-39.30)
+STAIRW_OPEN = (0.60, 3.22)     # stairs zone (W_U0 .. W_AU1): the STAIR 2 B landing u 0.60-3.22 off the vestibule's north face
+                               # (r6.8-brief §4 E3b; was 0.60-2.20 = the r3 single flight + red wall). The junction end wall
+                               # starts at u 3.5 (U_JE 8.30 - tunnel end wall, wallN_W 3.22 .. UF + 0.1): clear
 EAST_DOOR = (-0.90, 0.90)      # n span of the closed double door at the east face (Dodge / Mugar), OSM line n ~0 S (line)
 WEST_DOOR = (-1.50, 0.30)      # src: U21 (fire-door pair north of the red wall; OSM branch line at Ell v 13.93 -> n -0.04) M
 VEST_RED = (0.35, GN)          # src: U21 (red wall facing east, south of the passage to the old tunnel) M

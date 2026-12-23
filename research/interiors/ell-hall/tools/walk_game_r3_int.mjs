@@ -6,6 +6,8 @@
 // r6.2 seam probe (r6.2-brief E4): walkable.heightAt + colliders.resolve (player radius 0.35, h 1.8) at Curry u 3.4 / 4.35 / 5.2
 // (r6.6, review-r6.5 Ell 4; r6.4-r6.5: 3.4 / 4.35 / 5.6; was 2.9 / 4.35 / 5.5), v VP - 1.5 .. VP + 3.5 every 0.1 (routes_r3_int.py --probe; r6.7: VP 63.05 -> 61.55 .. 66.55; r6.2-r6.6: 67.0 .. 72.0 at VP 68.5). Floor must be 0.15 +- 0.02; the push is reported as its +u / +v
 // components (a side wall 0.2 m away pushes along u; a collider across the opening would push along v). Pass rule below.
+// r6.8 (r6.8-brief §4 E2 / E7): the floor is plan.json levels.ground (-2.14), read from the probe JSON ('floor'); the routes
+// start / end at it; the game's heightAt is wrapped by src/world/interiors/sunken.js (Curry + Ell).
 import { createRequire } from 'module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import path from 'path'; import fs from 'fs'; import { execFileSync } from 'child_process';
@@ -44,11 +46,12 @@ const res = await page.evaluate((routes) => {
   }
   return out;
 }, routes);
-const pr = await page.evaluate(({ samples, eu, ev }) => {
+const FLOOR = probe.floor ?? 0.15;   // r6.8: plan.json levels.ground (-2.14), from routes_r3_int.py --probe
+const pr = await page.evaluate(({ samples, eu, ev, floor }) => {
   const { walkable, colliders } = window.__ctx;
   const rows = [];
   for (const [u, v, x, z] of samples) {
-    const y = walkable.heightAt(x, z, 0.15 + 0.55);
+    const y = walkable.heightAt(x, z, floor + 0.55);
     const rr = {};
     for (const R of [0.35, 0.05]) {
       const p = { x, y, z }; colliders.resolve(p, R, 1.8);
@@ -67,7 +70,7 @@ for (const u of PU) {
   // player radius. At u 3.4 / 5.2 the side faces (r6.6: west nib / Curry west jamb u 3.10, west leaf collider 3.255-3.295;
   // east nib / Curry east jamb u 5.57, east leaf collider 5.365-5.415; review-r6.5 H6 / H9) are <= 0.35 away, so a
   // player-radius push there is wall clearance (reported, not a failure).
-  const ok = ys.every((y) => Math.abs(y - 0.15) <= 0.02) && mx('pu5') < 1e-6 && mx('pv5') < 1e-6 && (u !== 4.35 || (mx('pu') < 1e-6 && mx('pv') < 1e-6));
+  const ok = ys.every((y) => Math.abs(y - FLOOR) <= 0.02) && mx('pu5') < 1e-6 && mx('pv5') < 1e-6 && (u !== 4.35 || (mx('pu') < 1e-6 && mx('pv') < 1e-6));
   probeOk = probeOk && ok;
   console.log(`SEAM PROBE u ${u}: v ${rs[0].v}..${rs[rs.length - 1].v} n ${rs.length} floor min ${Math.min(...ys).toFixed(3)} max ${Math.max(...ys).toFixed(3)}` +
     ` | push R0.35 max |u| ${mx('pu').toFixed(3)} |v| ${mx('pv').toFixed(3)} | push R0.05 max |u| ${mx('pu5').toFixed(3)} |v| ${mx('pv5').toFixed(3)} ${ok ? 'OK' : 'FAIL'}`);

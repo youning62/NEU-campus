@@ -82,10 +82,11 @@ PASS_V = (6.15, 10.0) # I-1: both side openings + passages: north = the slat wal
                       #      mirror of the east opening (I-1: north end not measurable from the photos) -> tag L both sides
 PASS_E_END = 45.84    # I-1 addendum / stairs-r3-notes section 1: the elevator lobby's east end at u <= 46.04; its end wall is
                       #      u 45.84-46.04, flush with the Stair 1 hall's east wall (zone_stairs E_U1 / E_WU1) S
-PASS_E_SOUTH = (42.24, 46.04, 9.75)   # I-1 addendum (binding): the Stair 1 hall's north wall line v 9.75 over u 42.24-46.04,
-                      #      with the "1" door u 42.64-43.64 (zone_stairs E_WU0, E_WU1, E_WV0, E_DOOR); the stairs zone owns
-                      #      the wall v 9.75-9.95 -> the elevator lobby's south face is v 9.75 there
-E_DOOR1 = (42.64, 43.64)   # the "1" door opening (zone_stairs E_DOOR), floor reaches v >= 9.80 there (I-1 addendum)
+PASS_E_SOUTH = (39.30, 46.04, 9.75)   # I-1 addendum (binding): the Stair 1 hall's north wall line v 9.75 over u 39.30-46.04
+                      #      (zone_stairs E_WU0, E_WU1, E_WV0); the stairs zone owns the wall v 9.75-9.95 -> the elevator
+                      #      lobby's south face is v 9.75 there, the jog from v 10.0 is the hall's west wall at u 39.30.
+                      #      r6.8 E3a (curry-student-center/r6.8-brief.md §4 E3a, L): the hall reaches west to 39.30 (was 42.24)
+E_DOOR1 = (40.40, 41.30)   # the "1" door opening (zone_stairs E_DOOR; r6.8 E3a, was 42.64-43.64), floor reaches v >= 9.80 there
 PASS_W_END = 4.80     # I-1 addendum (binding): the gallery doors v 6.80-8.40 on the gallery east wall u 4.60-4.80
                       #      (zone_stairs W_GU1 + T, W_DOOR); the west passage floor reaches u 4.80, walls stop there
 W_DOOR1 = (6.80, 8.40)
@@ -102,16 +103,18 @@ SCREEN_W_U = (12.64, 13.36)   # I-3: west screen on the door-wall line continued
                       #      same kit / size as the east one (0.72 wide, 1.55 tall); its top 0.20 under the 4.95 passage ceiling
                       #      (U17: the screen top stands clear of the tiles) L
 DIRECTORY_POS = [     # I-3: r3_directory() kit (U9 look), (tag, u centre, v of the wall face, into): into -1 = room on -v
-    ('E', 41.50, 10.0, -1),   # U9: on the elevator lobby's right-hand (south) wall, just west of the Stair 1 "1" door; the
-                      #      wall jogs to v 9.75 at u 42.24 (stairs zone), so the panel goes on the v 10.0 face 0.1 m before
-                      #      the jog (0.95 wide: 41.03-41.98) L
+    ('E', 39.84, 9.75, -1),   # U9: on the elevator lobby's right-hand (south) wall, just west of the Stair 1 "1" door.
+                      #      r6.8 E3a (brief: "DIRECTORY_POS 'E' moves to u ~39.9, still just west of the 1 door"): the wall
+                      #      is the stair hall's north wall (face v 9.75) from the jog at u 39.30; 0.95 wide 39.37-40.31, clear
+                      #      of the door's teal jamb 40.34-40.40 L (was 41.50 on the v 10.0 face)
     ('W', 11.40, 10.0, -1),   # U17 / U15: west passage south wall, west of the mahogany run with the screen (U17 order looking
                       #      east: wood door, directory, bin, mahogany pier + screen) L
 ]
 ELEV_V = (7.45, 8.45) # src: U9 -- patterned elevator ("EL", Welcome header) in the elevator lobby's end wall facing west, door
                       #      ~1.0 x 2.1; centred on the passage band 6.15-9.75 (U10: the elevator closes the passage's east end) L
 ELEV_DOOR_N = (42.70, 43.60)  # src: U9 -- wood door in the left-hand (north) wall of the elevator lobby, roughly opposite the
-                      #      Stair 1 door (U9 shows both near the camera) L
+                      #      Stair 1 door (U9 shows both near the camera) L. r6.8 E3a: kept; the "1" door moved to 40.40-41.30,
+                      #      so "roughly opposite" is now ~2 m off (lead decision L, r6.8-brief §4 E3a)
 
 
 def pmesh(G, name, mat, verts, faces, smooth=False):
@@ -527,15 +530,15 @@ def r3_passages(G, M, box, CB, L2, YB, YT, T, DR):
     zone's handover lines (r3-integration.md I-1 addendum, stairs-r3-notes section 1):
     - west: lobby u 17.37 -> the print gallery's east wall u 4.80 (gallery doors v 6.80-8.40), U17 (poppy painting on the
       north wall, directory + screen on the south wall, mahogany pier at the lobby's west wall end);
-    - east: lobby u 29.07 -> the elevator lobby u 42.24-45.84 (south face = the Stair 1 hall's north wall v 9.75 with the
-      "1" door u 42.64-43.64; elevator in the end wall, wood door in the north wall, directory on the south wall), U9 / U10.
+    - east: lobby u 29.07 -> the elevator lobby u 39.30-45.84 (r6.8; south face = the Stair 1 hall's north wall v 9.75 with the
+      "1" door u 40.40-41.30 (r6.8); elevator in the end wall, wood door in the north wall, directory on the south wall), U9 / U10.
     Floors are built in build() (border bands); here: walls (plaster, dark skirting, mahogany near the lobby on the south
     side), tile ceilings at PASS_CEIL + shadow caps, downlights, elevator front, doors, the poppy painting, colliders
     (base CB = L2 - 0.2, I-10) and walkables (continuous at L2, 5 cm overlaps)."""
     LB = G.PLAN['zones']['lobby']['poly']
     u0, u1 = LB[0][0], LB[1][0]                           # 17.37 / 29.07
     vn, vs = PASS_V                                        # 6.15 / 10.0
-    eu0, eu1, ev = PASS_E_SOUTH                            # 42.24 / 46.04 / 9.75
+    eu0, eu1, ev = PASS_E_SOUTH                            # 39.30 (r6.8) / 46.04 / 9.75
     FL = L2                                                # passage finished floor = the stairs' top landings (1.75)
     YW = PASS_CEIL + 0.03                                  # wall tops tuck into the ceiling slab
     SK = 0.015
@@ -643,7 +646,7 @@ def build(bk, G, M):
     SKO = 0.015 + BORDER_GAP                                 # band offset from a plain passage wall (skirt 1.5 cm proud)
     pn0, pn1 = PASS_V[0] + SKO, PASS_V[0] + SKO + BORDER_W   # passage north band (both passages)
     ps1, ps0 = PASS_V[1] - SKO, PASS_V[1] - SKO - BORDER_W   # passage south band (v 10.0 face)
-    ex, ey = PASS_E_SOUTH[0] - SKO, PASS_E_SOUTH[2] - SKO     # elevator-lobby jog (wall face u 42.24) / south band (face 9.75)
+    ex, ey = PASS_E_SOUTH[0] - SKO, PASS_E_SOUTH[2] - SKO     # elevator-lobby jog (wall face u 39.30, r6.8) / south band (face 9.75)
     eu1 = PASS_E_END - SKO                                   # elevator-lobby end band
     bands = [(bw0, bw0 + BORDER_W, v0, pn1), (be1 - BORDER_W, be1, v0, pn1),            # lobby side bands, to the turn
              (PASS_W_END, bw0 + BORDER_W, pn0, pn1), (PASS_W_END, STEP_U[0], ps0, ps1),   # west passage N / S

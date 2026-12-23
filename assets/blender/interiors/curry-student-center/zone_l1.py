@@ -17,6 +17,9 @@ rigidly by -5.45 (V_ENT 51.95, V_P 63.05): the outer doors are on the corridor's
 party liner u 2.45-11.5 and the red backdrop EN_east are gone (Crossroads desk -> BOOKSTORE -> tunnel portal open to the
 corridor); filler wall on v = V; the "Pickup" M station cube is gone (M counter folded into the market's NW corner);
 market south wall moved to v 41.55 over u 11.8-16.35 (into the hall's north end).
+r6.8 (2026-12-23, r6.8-brief.md §4 C1/C2, notes r6.8-notes.md): every height here stays MODEL-LOCAL (L1 0.15); the generator
+(curry-student-center.py) translates the whole build by DY -2.29 at export (world L1 = -2.14 = lane A's canopy threshold).
+The BOOKSTORE main entrance (u 6.3-9.0) stands open into an L-shaped store foyer north of V_P (build_bk_foyer).
 """
 import json, math, pathlib
 import bpy
@@ -45,7 +48,7 @@ S_DOOR = (24.3, 26.5)                     # lane A S door glazing (u 25.4 +- 1.1
 VLIN, VF = 57.33, 57.255                 # north corridor liner centre / face (r5.1)
 # r6.1 (review-r6.1 §1): the red-canopy entry group north of the party liner, parametric on ONE constant V_ENT = the
 # vestibule's south wall. V_P = seam with Ell (north face of the CSC portal frame; Ell's WALK_TUN_ starts at V_P - 0.05);
-# nothing of Curry stands north of V_P.
+# nothing of Curry stands north of V_P (r6.8 C2: except the bookstore foyer at u >= 6.15; never u 2.7-6.15 = Ell's tunnel band).
 # r6.2 (r6.2-brief C1, entrance-r6.2-research.md = "report"): every entry position is relative to V_ENT.
 # r6.7: the whole entry group (vestibule, lobby, portal) moves rigidly by -5.45 so the outer doors stand on the corridor's
 # west wall WL_e1 (user g2: "the door belongs on the wall I face"); every V/V_P-relative relation of r6.2-r6.6 is kept.
@@ -1116,22 +1119,77 @@ def build_entry():
     box('EN_portal_face', M['wall_paint'], JAMB_E_U + PORTAL_RIM, ju + 0.25, L1, PORTAL_HEAD + PORTAL_RIM, PORTAL_V0 - 0.01, PORTAL_V0)    # src: review-r6.6 §2
     box('EN_portal_led', M['light'], JAMB_W_U + 0.05, JAMB_E_U - 0.05, PORTAL_HEAD - 0.012, PORTAL_HEAD, PORTAL_V0 + 0.08, PORTAL_V0 + 0.14)
     box('EN_portal_led', M['light'], JAMB_W_U + 0.05, JAMB_E_U - 0.05, PORTAL_HEAD - 0.012, PORTAL_HEAD, V_P - 0.14, V_P - 0.08)
-    # ---- lobby north wall (south face V_P - 0.2), u 6.25 .. purple wall (11.7), closed BOOKSTORE Curry door u 6.3-9.0
+    # ---- lobby north wall (south face V_P - 0.2), u 6.25 .. purple wall (11.7), BOOKSTORE Curry door u 6.3-9.0
+    # r6.8 C2 (r6.8-brief §0 fact 1 / §4 C2, the user: photo 27's BOOKSTORE opening is the store's MAIN entrance and stands
+    # open): the closed front (back panel, glass, pulls, middle mullion) is gone; frame + head + fascia + BOOKSTORE sign are
+    # kept; the opening u b0..b1 has no glass and no collider; the wall and its collider are split round it
     nf = V_P - 0.2
-    box('EN_wall_n', M['wall_paint'], ju + 0.25, XR_U + 0.2, L1, RED_CEIL, nf, V_P)   # r6.4: up to the red ceiling
-    box('COL_EN_wall_n', None, ju + 0.25, XR_U + 0.2, L1, LOBBY_CEIL, nf, V_P)
     b0, b1 = 6.3, 9.0; bm = (b0 + b1) / 2
-    box('EN_bk_back', M['sign_bg'], b0, b1, L1, 2.3, nf - 0.01, nf)
-    box('EN_bk_glass', M['glass'], b0, b1, L1, 2.3, nf - 0.07, nf - 0.05)
-    for u in (b0 + 0.04, bm, b1 - 0.04):
+    for (u0, u1) in ((ju + 0.25, b0), (b1, XR_U + 0.2)):                                # src: r6.8-brief §4 C2
+        box('EN_wall_n', M['wall_paint'], u0, u1, L1, RED_CEIL, nf, V_P)
+        box('COL_EN_wall_n', None, u0, u1, L1, LOBBY_CEIL, nf, V_P)
+    box('EN_wall_n', M['wall_paint'], b0, b1, 2.3, RED_CEIL, nf, V_P)                    # head over the opening (soffit at 2.3)
+    for u in (b0 + 0.04, b1 - 0.04):
         box('EN_bk_frame', S, u - 0.04, u + 0.04, L1, 2.3, nf - 0.09, nf - 0.03)
-    for y in (L1, 2.24):
-        box('EN_bk_frame', S, b0, b1, y, y + 0.06, nf - 0.09, nf - 0.03)
-    for u in (bm - 0.25, bm + 0.25):
-        box('EN_bk_pull', S, u - 0.02, u + 0.02, 0.9, 1.5, nf - 0.13, nf - 0.09)
+    box('EN_bk_frame', S, b0, b1, 2.24, 2.3, nf - 0.09, nf - 0.03)
+    box('EN_bk_sill', S, b0 + 0.08, b1 - 0.08, L1, L1 + 0.006, nf - 0.05, V_P)           # flush threshold strip (visual only)
     box('EN_bk_fascia', M['wall_paint'], b0 - 0.1, b1 + 0.1, 2.3, LOBBY_CEIL, nf - 0.05, nf)
     text('EN_bk_name', M['sign_bg'], 'BOOKSTORE', (bm, nf - 0.055), 2.38, (0, -1), 0.22)
+    build_bk_foyer(b0, b1, nf, ju)
     # (r6.2: the r6.1 lobby east wall EN_wall_e / COL_EN_wall_e at u 9.5 is removed: brief R6, report §4)
+
+# r6.8 C2: Campus Store (bookstore) foyer behind the open main entrance (r6.8-brief §4 C2; photo 27: wood counter on the
+# right, dark gondolas, open dark ceiling). L-shaped: (i) u BK_U0..BK_U1 x v V_P..V_P+2.2, (ii) u BK_UL..BK_U1 x
+# v V_P+2.2..V_P+4.5. The "nothing north of V_P" rule is amended to allow u >= 6.15 (never u 2.7-6.15 = Ell's tunnel band).
+BK_U0, BK_UL, BK_U1 = 6.25, 7.65, 11.7          # src: r6.8-brief §4 C2
+BK_D1, BK_D2 = 2.2, 4.5                         # src: r6.8-brief §4 C2 (v offsets from V_P)
+BK_CEIL = 3.3                                   # src: r6.8-brief §4 C2 (ceiling at local 3.3)
+BK_WALL_U0 = 6.15                               # src: r6.8-brief §4 C2 (amended rule: u >= 6.15)
+def build_bk_foyer(b0, b1, nf, ju):
+    S = M['steel']; p = V_P; t = 0.2
+    v1, v2 = p + BK_D1, p + BK_D2
+    # floor + walkable (overlaps the lobby's WALK by 0.05 at the seam)
+    prism('BK_floor', M['floor_tile'], [(BK_U0, p), (BK_U1, p), (BK_U1, v2), (BK_UL, v2), (BK_UL, v1), (BK_U0, v1)], L1 - 0.1, L1)
+    walk('bk_a', BK_U0, BK_U1, p - 0.05, v1, L1)
+    walk('bk_b', BK_UL, BK_U1, v1 - 0.05, v2, L1)
+    # ceiling (dark open ceiling, photo 27) + a dark duct band (src: r6.8-brief §4 C2)
+    prism('BK_ceil', M['dark_metal'], [(BK_U0, p), (BK_U1, p), (BK_U1, v2), (BK_UL, v2), (BK_UL, v1), (BK_U0, v1)], BK_CEIL, BK_CEIL + 0.05)
+    box('BK_duct', M['floor_dark'], BK_U0, BK_U1, BK_CEIL - 0.35, BK_CEIL, p + 1.0, p + 1.45)
+    # walls (wall_paint backdrop) round the L, outside the outline except the west wall (u >= 6.15)
+    for (n_, u0, u1, v0_, v1_) in (('w', BK_WALL_U0, BK_U0, p, v1 + t),           # west of (i)
+                                   ('n1', BK_U0, BK_UL, v1, v1 + t),               # north of (i)
+                                   ('w2', BK_UL - t, BK_UL, v1, v2 + t),           # west of (ii)
+                                   ('n2', BK_UL - t, BK_U1 + t, v2, v2 + t),       # north of (ii)
+                                   ('e', BK_U1, BK_U1 + t, p, v2 + t)):            # east (behind the purple wall line)
+        box('BK_wall_' + n_, M['wall_paint'], u0, u1, L1, BK_CEIL, v0_, v1_)
+        box('COL_BK_wall_' + n_, None, u0, u1, L1, BK_CEIL, v0_, v1_)
+    # red column at the L's inner corner (photo 27: red column cladding, palette neu_red; L)
+    box('BK_col', M['neu_red'], BK_UL - 0.4, BK_UL, L1, BK_CEIL, v1 - 0.2, v1 + 0.2)
+    box('COL_BK_col', None, BK_UL - 0.4, BK_UL, L1, BK_CEIL, v1 - 0.2, v1 + 0.2)
+    # wood counter on the east side (photo 27, right of the door; src: r6.8-brief §4 C2)
+    cu0, cu1, cv0, cv1 = BK_U1 - 1.25, BK_U1 - 0.55, p + 0.6, p + 2.3
+    box('BK_counter', M['wood'], cu0, cu1, L1, L1 + 1.0, cv0, cv1)
+    box('BK_counter_top', M['wood_light'], cu0 - 0.05, cu1 + 0.05, L1 + 1.0, L1 + 1.05, cv0 - 0.05, cv1 + 0.05)
+    box('COL_BK_counter', None, cu0 - 0.05, cu1 + 0.05, L1, L1 + 1.05, cv0 - 0.05, cv1 + 0.05)
+    # 4 dark gondolas (F_shelf, src: r6.8-brief §4 C2: 3-4)
+    for (u, v, yaw) in ((6.95, v1 - 0.35, 0.0), (8.55, v2 - 0.35, 0.0), (9.8, v2 - 0.35, 0.0), (BK_UL + 0.35, v1 + 1.05, math.pi / 2)):
+        inst('shelf', u, v, L1, yaw)
+        if yaw == 0.0: box('COL_BK_shelf', None, u - 0.6, u + 0.6, L1, 1.8, v - 0.3, v + 0.3)
+        else: box('COL_BK_shelf', None, u - 0.3, u + 0.3, L1, 1.8, v - 0.6, v + 0.6)
+    # door leaves (1.35 m each, glass in a steel frame), both swung clear of the opening:
+    # west leaf open into the lobby, hinged at b0 (photo 27, the leaf in front of the store); east leaf open into the
+    # foyer, hinged at b1 (photo 27, right edge; L)
+    lw = (b1 - b0) / 2
+    for (n_, u0, u1, v0_, v1_) in (('w', b0 + 0.02, b0 + 0.08, nf - lw, nf - 0.03), ('e', b1 - 0.08, b1 - 0.02, p + 0.02, p + lw)):
+        box('EN_bk_leaf', M['glass'], u0 + 0.02, u1 - 0.02, L1 + 0.1, 2.15, v0_, v1_)
+        box('EN_bk_leaf_frame', S, u0, u1, L1 + 0.05, L1 + 0.12, v0_, v1_)
+        box('EN_bk_leaf_frame', S, u0, u1, 2.12, 2.2, v0_, v1_)
+        box('EN_bk_leaf_frame', S, u0, u1, L1 + 0.05, 2.2, v0_, v0_ + 0.06)
+        box('EN_bk_leaf_frame', S, u0, u1, L1 + 0.05, 2.2, v1_ - 0.06, v1_)
+        box('COL_EN_bk_leaf_' + n_, None, u0 - 0.03, u1 + 0.03, L1, 2.2, v0_, v1_)
+    # two downlights (light) in the dark ceiling
+    for (u, v) in ((9.6, p + 0.7), (9.6, p + 3.4)):
+        cyl('BK_dl', M['light'], u, v, 0.15, BK_CEIL - 0.02, BK_CEIL, n=8)
 
 def ribbon(name, mat, pts, off, y0, y1):
     """vertical one-quad-per-segment band along the plan polyline pts, offset `off` to the RIGHT of travel (lobby side of
