@@ -86,4 +86,10 @@ inferred from BPDA deck heights), the SW and NW sides of the east tower above th
 **Compares** (`compare/`, `tools/shot.mjs ... --exact`): compare-f2-1647740433512667.png, compare-f2-901412083773275.png,
 compare-f3-2146450875978440.png, compare-f1-1651676373273191.png, compare-f0-2324110795058493.png.
 
-**Budget:** before (JS) 7.5k tris / 8 meshes + 1 sign mesh; after 19.2k tris / 12 meshes + 1 sign mesh.
+**Budget:** before (JS) 7.5k tris / 8 meshes + 1 sign mesh; after 19.2k tris / 12 meshes + 1 sign mesh; after the detail-by-height pass 12.7k tris / 12 meshes + 1.
+
+**Detail by height (lead standard 2026-12-23):** zone A (< 8 m) unchanged (brick bays with bar grilles, storefronts,
+entrance bay, booth, bollards, canopies). Zone B (first punched row, 11.25-12.45 m): recess + frame + main bars (0.35 m).
+Zone C (> 12 m): each punched opening is one dark inset panel in its 0.25 m reveal; no panel joints; mesh screens without
+stiffeners; tower curtain walls keep main mullions only (verticals at 2x spacing, one transom per level); roof screen 5
+louvre slats; drum joints per level. Window counts, proportions and colours unchanged.

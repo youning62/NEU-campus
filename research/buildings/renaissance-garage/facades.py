@@ -127,6 +127,19 @@ def curtain(F, mat_glass, u0, u1, y0, y1, w, mod_w, mod_h, mull=0.06, depth=0.12
         B.ebox(mat, F, u0, u1, w, w + depth, y - mull / 2, y + mull / 2, faces='2,t,b')
 
 
+ZONE_A, ZONE_C = 8.0, 12.0   # detail by height (brief 2026-12-23)
+
+
+def curtain_z(F, mat_glass, u0, u1, y0, y1, w, mod_w, mod_h, mull=0.06, depth=0.12, mat='metal'):
+    """Curtain wall: full mullion grid below ZONE_C, main mullions only above (verticals x2 spacing, one transom per level)."""
+    if y1 <= ZONE_C or y0 >= ZONE_C:
+        hi = y0 >= ZONE_C
+        return curtain(F, mat_glass, u0, u1, y0, y1, w, mod_w * (2 if hi else 1), H if hi else mod_h, mull, depth, mat)
+    yc = y0 + round((ZONE_C - y0) / mod_h) * mod_h
+    curtain(F, mat_glass, u0, u1, y0, yc, w, mod_w, mod_h, mull, depth, mat)
+    curtain(F, mat_glass, u0, u1, yc, y1, w, mod_w * 2, H, mull, depth, mat)
+
+
 def strip(F, mat, ua, ub, y0a, y0b, y1a, y1b, w0, w1, faces='n,-n,y,-y'):
     for f in faces.split(','):
         if f in ('n', '-n'):
@@ -171,12 +184,12 @@ def se_face():
         wall_holes(F, 'precast', u0, u1, 10.2, TOP_SE, wins, 0)
         for h in wins:
             reveal(F, 'precast', h, -0.25, 0)
-            bars(F, h, -0.18, 0.21, mid=True)
+            if h[2] < ZONE_C:
+                bars(F, h, -0.18, 0.35, mid=True)                          # zone B: frame + main bars
+            else:
+                fq(F, 'bars', 'n', h[0], h[1], h[2], h[3], -0.2)            # zone C: one dark inset panel per window
         # precast panel joints: horizontal at each level band, vertical between window columns
-        for y in [hd + 0.42 for hd in WIN_HEAD[:-1]]:
-            hjoint(F, u0, u1, y)
-        for c in cols[:-1]:
-            vjoint(F, c + 1.6, 10.2, TOP_SE - 0.1)
+        hjoint(F, u0, u1, WIN_HEAD[0] + 0.42)                                 # zone B joint only; zone C plain
         if u1 == BAY0:
             box(F, 'precast', u1 - 0.01, u1, 0, TOP_SE, -0.3, 0.0, 't')
     # SW end parapet; roof screen (louvred, slats as geometry) from S0 to the tower
@@ -186,7 +199,7 @@ def se_face():
     for i in range(n + 1):
         ua = S0 + dw * i
         box(F, 'metal', ua - 0.1, ua + 0.1, TOP_SE, SCREEN + 0.05, -0.2, 0.1, 'n,t,-t,y,-n')
-    nsl = 11
+    nsl = 5
     for j in range(nsl):
         y = TOP_SE + 0.15 + (SCREEN - TOP_SE - 0.3) * j / (nsl - 1)
         # inclined slat: front lower edge, back upper edge
@@ -210,12 +223,13 @@ def se_face():
             if k >= 6 and i in (2, 3): continue
             holes.append([m[0], m[1], rowY(k), rowY(k) + 1.75])
     wall_holes(F, 'metal', BAY0, BAY1, DOOR_H + 1.3, TOP_SE, holes, 0.04, back=-0.2)
-    for k in range(1, 8): hjoint(F, BAY0, BAY1, rowY(k) - 0.02, 0.04)
+    for k in range(1, 3): hjoint(F, BAY0, BAY1, rowY(k) - 0.02, 0.04)
     for u in (BAY0 + 0.15, BAY1 - 0.15): vjoint(F, u, DOOR_H + 1.3, TOP_SE, 0.04)
     for h in holes:
         reveal(F, 'metal', h, -0.2, 0.04)
         fq(F, 'mesh', 'n', h[0], h[1], h[2], h[3], -0.16)
         fq(F, 'mesh', '-n', h[0], h[1], h[2], h[3], -0.17)
+        if h[2] >= ZONE_C: continue
         nst = max(1, round((h[1] - h[0]) / 0.55))                      # mesh stiffeners (photo f2_1)
         for i in range(1, nst):
             u = h[0] + (h[1] - h[0]) * i / nst
@@ -260,7 +274,7 @@ def east_tower():
         Lf = F.len
         box(F, 'precast', 0, 0.45, 0, TE['cap'], -0.3, 0.02, 'n,t,-t')
         box(F, 'precast', Lf - 0.45, Lf, 0, TE['cap'], -0.3, 0.02, 'n,t,-t')
-        curtain(F, 'glass', 0.45, Lf - 0.45, 3.3, TE['cap'], -0.1, 1.2, HH, 0.06, 0.1)
+        curtain_z(F, 'glass', 0.45, Lf - 0.45, 3.3, TE['cap'], -0.1, 1.2, HH, 0.06, 0.1)
         for y in [3.3 + HH * k for k in range(1, 40) if 3.3 + HH * k < TE['cap'] - 0.2][1::2]:
             box(F, 'metal', 0.45, Lf - 0.45, y - 0.06, y + 0.06, -0.1, 0.22, 'n,y,-y')    # floor-line caps
         curtain(F, 'store', 0.45, Lf - 0.45, 0.15, 3.05, -0.12, 1.6, 2.9, 0.07, 0.1)
@@ -338,7 +352,7 @@ def sw_face():
     wall_holes(F, 'precast', 0, Lf, 0, TOP_SW, holes, 0)
     for h in holes:
         reveal(F, 'precast', h, -0.3, 0)
-        box(F, 'precast', h[0] - 0.05, h[1] + 0.05, h[2] - 0.08, h[2], 0, 0.05, 'n,y,t,-t')      # sill
+        if h[2] < ZONE_C: box(F, 'precast', h[0] - 0.05, h[1] + 0.05, h[2] - 0.08, h[2], 0, 0.05, 'n,y,t,-t')      # sill (zone A/B)
     for m in range(1, 10): hjoint(F, 0, Lf, H * m + 0.5)
     box(F, 'metal', -0.05, Lf, TOP_SW, TOP_SW + 0.12, -0.35, 0.05, 'n,y')
     # louvred service opening
@@ -354,7 +368,8 @@ def sw_face():
     for i in range(len(pts) - 1):
         G = frame(pts[i], pts[i + 1])
         fq(G, 'precast', 'n', 0, G.len, 0, TOP_SW, 0)
-        for m in range(1, 19): hjoint(G, 0, G.len, HH * m + 0.5)
+        for m in range(1, 19):
+            if HH * m < ZONE_C or m % 2 == 0: hjoint(G, 0, G.len, HH * m + 0.5)
         box(G, 'metal', -0.03, G.len + 0.03, TOP_SW, TOP_SW + 0.12, -0.35, 0.05, 'n,y')
     G = frame(P['d1'], P['k1']); box(G, 'precast', 0, G.len, 0, TOP_SW, -0.3, 0, 'n,y')
 
@@ -369,8 +384,8 @@ def south_tower():
     box(front, 'precast', Lf - pilR, Lf, 0, TS['cap'], -0.3, 0.05, 'n,t,-t')
     for G in (front,):
         for y in [H * m + 0.5 for m in range(1, 11)]:
-            hjoint(G, 0, pil, y, 0.05); hjoint(G, Lf - pilR, Lf, y, 0.05)
-    curtain(front, 'glass', pil, Lf - pilR, 3.6, TS['cap'], -0.1, 1.05, HH, 0.05, 0.1)
+            if y < ZONE_C: hjoint(G, 0, pil, y, 0.05); hjoint(G, Lf - pilR, Lf, y, 0.05)
+    curtain_z(front, 'glass', pil, Lf - pilR, 3.6, TS['cap'], -0.1, 1.05, HH, 0.05, 0.1)
     y = 3.6 + H
     while y < TS['cap']:
         box(front, 'metal', pil, Lf - pilR, y - 0.06, y + 0.06, -0.1, 0.3, 'n,y,-y,t,-t')          # light fins
@@ -385,7 +400,7 @@ def south_tower():
     sides = [frame(P['k2'], P['t1']), frame(P['k1'], P['k2']), frame(ring[3], ring[4]), frame(ring[2], ring[3])]
     for i, G in enumerate(sides):
         if i <= 1:
-            curtain(G, 'glass', 0.2, G.len - 0.2, 3.6, TS['cap'], -0.08, 1.2, HH, 0.05, 0.08)
+            curtain_z(G, 'glass', 0.2, G.len - 0.2, 3.6, TS['cap'], -0.08, 1.2, HH, 0.05, 0.08)
             curtain(G, 'store', 0.2, G.len - 0.2, 0.15, 3.6, -0.1, 1.2, 3.45, 0.06, 0.08)
         else:
             fq(G, 'precast', 'n', 0, G.len, TOP_SW - 0.5, TS['cap'], 0)

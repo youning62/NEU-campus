@@ -90,10 +90,24 @@ def joints(e, t0, t1, y0, y1):
         B.ebox('joint', e, t - 0.012, t + 0.012, 0.0, 0.07, y0 + 0.01, y1 - 0.01, faces='2,1,3')
 
 
+ZONE_A, ZONE_C = 8.0, 12.0        # detail by height (brief 2026-12-23): A full, B simplified, C relief + colour only
+
+
+def simple_profile(yb, yt, back=-0.3):
+    """Zone C: spandrel as a plain extrusion with the projecting cap (reads from the ground)."""
+    return [(back, yb), (0.0, yb), (0.0, yt - 0.2), (0.06, yt - 0.2), (0.06, yt), (back, yt)]
+
+
 def panel(e, t0, t1, y0, y1, kind='sp'):
-    prof = {'sp': spandrel_profile, 'base': base_profile, 'tall': tall_profile}[kind](y0, y1)
+    zone = 'A' if y1 <= ZONE_A + 0.5 else ('B' if y0 < ZONE_C else 'C')
+    if zone == 'C':
+        prof = simple_profile(y0, y1)
+    elif zone == 'B' and kind == 'sp':
+        prof = tall_profile(y0, y1)                    # cap + groove, no lower ledge
+    else:
+        prof = {'sp': spandrel_profile, 'base': base_profile, 'tall': tall_profile}[kind](y0, y1)
     B.sweep('precast', e, t0, t1, prof)
-    # sealant joints sit in front of the main face; only between the groove/ledge lines on spandrels
+    if zone != 'A': return                             # sealant joints only at pedestrian level
     if kind == 'sp': joints(e, t0, t1, y0 + 0.62, y1 - 0.22)
     elif kind == 'base': joints(e, t0, t1, y0, y1 - 0.12)
     else: joints(e, t0, t1, y0, y1 - 0.22)
@@ -226,7 +240,7 @@ def build_fence(fence):
         o = -0.12
         B.seg('dark', e.P(t0, o, y + 1.08), e.P(t1, o, y + 1.08), 0.05, 0.05, faces='sides')
         B.seg('dark', e.P(t0, o, y + 0.12), e.P(t1, o, y + 0.12), 0.04, 0.03, faces='sides')
-        n = max(1, round(ln / 1.5))
+        n = max(1, round(ln / 2.4))
         for k in range(n + 1):
             t = t0 + ln * k / n
             B.ebox('dark', e, t - 0.025, t + 0.025, o - 0.025, o + 0.025, y, y + 1.12, faces='0,1,2,3')
@@ -270,7 +284,7 @@ def build_tower_e():
         y = 0.4
         while y <= H - 0.4:
             B.ebox('alu', e, g0, g1, -0.2, 0.0, y - 0.04, y + 0.04, faces='2,t,b')
-            y += F / 2
+            y += F / 2 if y < ZONE_C else F
         # thin red diagonal braces (one per stair run, alternating) and red edge trims
         k, y = 0, 0.4
         while y + F <= H - 0.4:

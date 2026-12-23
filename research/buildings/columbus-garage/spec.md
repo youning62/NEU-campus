@@ -100,4 +100,8 @@ f7 SW face (1023802734085525, 2026; 265176005293670, 2017).
 **Compares** (`compare/`, game shots with `tools/shot.mjs ... --exact`, feet y = camera height - 1.68):
 compare-f0-1850508149316314.png, compare-f1-885571637978452.png, compare-f7-1023802734085525.png, compare-f7-265176005293670.png.
 
-**Budget:** before (JS) 9.9k tris / 10 meshes (+ kept walk/signs 19.3k / 6); after 23.4k tris / 11 meshes (+ kept unchanged).
+**Budget:** before (JS) 9.9k tris / 10 meshes (+ kept walk/signs 19.3k / 6); after 23.4k tris / 11 meshes (+ kept unchanged); after the detail-by-height pass 18.6k tris / 11 meshes.
+
+**Detail by height (lead standard 2026-12-23):** zone A (< 8 m: base, grilles, first two spandrel rows) keeps the full
+spandrel section and sealant joints; zone B (8-12 m) spandrels keep cap + groove, no joints; zone C (> 12 m) spandrels are
+plain extrusions with the projecting cap, roof fence posts every 2.4 m, stair-tower transoms one per landing above 12 m.
