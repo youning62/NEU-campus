@@ -620,7 +620,13 @@ export async function build(ctx) {
   A.flush();
   const meshes = K.flush(ctx.scene);
   S.build(ctx.scene);
-  ctx.colliders.addPolygon(FULL, 0, 40);
+  // ground storey: the drum's glazing sits ~2-3 m inside the fin screen (walkable soffit, zone A), so the collider follows
+  // the recessed glass line there; above 5.8 m the full outline
+  {
+    const gl = C.map((_, i) => { const p = at3(i, GL + (GL0 - GL) * endW(i), 0); return [p[0], p[2]]; });
+    ctx.colliders.addPolygon([...FULL.slice(0, 11), ...gl, ...FULL.slice(41)], 0, 5.8);
+    ctx.colliders.addPolygon(FULL, 5.8, 40);
+  }
   label(ctx, {
     name: meta.name, osmName: 'Interdisciplinary Science & Engineering Complex', zh: meta.zh, poly: FULL,
     teleport: { x: 190.5, z: 300.0, yaw: 0.05 },

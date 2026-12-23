@@ -264,9 +264,9 @@ def faceted_edge(e, d_corner=None, ground='recess'):
         quad('metal_panel_grey', e.P3(ru0, top, lk(top)), e.P3(ru1, top, lk(top)), e.P3(ru1, top, -GL_IN), e.P3(ru0, top, -GL_IN), (0, -1, 0))
         for uj, sgn in ((ru1, -1),) + (((ru0, 1),) if e is not eNE7 else ()):
             quad('metal_panel_grey', e.P3(uj, full, lk(full)), e.P3(uj, top, lk(top)), e.P3(uj, top, -GL_IN), e.P3(uj, full, -GL_IN), (sgn * e.t[0], 0, sgn * e.t[1]))
-        # mullions every 1.5 m (dark aluminium, 6 cm)
+        # mullions every 1.5 m (dark aluminium, 6 cm): zone A/B only (floors 2-3); zone C ribbons are one inset pane
         u = (math.ceil(ru0 / JOINT)) * JOINT
-        while u < ru1 - 0.1:
+        while k <= 1 and u < ru1 - 0.1:
             s0 = sill(u)
             if top - s0 > 0.3:
                 seg_box('metal_dark', e.P(u - 0.03), e.P(u + 0.03), e.n, s0, top, -GL_IN, -GL_IN + 0.07, ends=True)
@@ -510,9 +510,12 @@ def curtain_edge(e, y0, y1, mod=JOINT, transoms=None, glass='glass_ribbon_blue')
     hint = (e.n[0], 0, e.n[1])
     quad(glass, e.P3(0, y0, -0.1), e.P3(e.L, y0, -0.1), e.P3(e.L, y1, -0.1), e.P3(0, y1, -0.1), hint)
     n = max(1, round(e.L / mod))
+    yz = max(y0, min(y1, 12.0))
     for k in range(n + 1):
         u = e.L * k / n
-        seg_box('metal_dark', e.P(max(0, u - 0.04)), e.P(min(e.L, u + 0.04)), e.n, y0, y1, -0.1, 0.08)
+        if yz > y0: seg_box('metal_dark', e.P(max(0, u - 0.04)), e.P(min(e.L, u + 0.04)), e.n, y0, yz, -0.1, 0.08)
+        if (k % 2 == 0 or k == n) and y1 > yz: seg_box('metal_dark', e.P(max(0, u - 0.04)), e.P(min(e.L, u + 0.04)), e.n, yz, y1, -0.1, 0.08)
+    transoms = [y for y in transoms if y <= 12.0 or any(abs(y - f) < 0.01 for f in FY + [35.4, 37.6])]
     for y in transoms:
         seg_box('metal_dark', e.P(0), e.P(e.L), e.n, y - 0.05, y + 0.05, -0.1, 0.06, ends=False, bottom=True)
 tr = []
@@ -689,9 +692,15 @@ for i in range(0, len(C), MSTEP):
     w = endW(i); t, n = TC[i], NC[i]
     p = C[i]
     a = (p[0] - t[0] * 0.03, p[1] - t[1] * 0.03); b = (p[0] + t[0] * 0.03, p[1] + t[1] * 0.03)
-    seg_box('metal_dark', a, b, n, 5.8, 27.4, GL - 0.02, GL + 0.05, ends=False)
+    seg_box('metal_dark', a, b, n, 5.8, 12.0, GL - 0.02, GL + 0.05, ends=False)   # zone C: none (behind the fins)
     g0 = GL + (GL0 - GL) * w
     seg_box('aluminium_band', a, b, n, 0.0, 5.8, g0 - 0.02, g0 + 0.08, ends=True)
+# zone A: ground-storey transom (2.95 m) and base sill of the recessed drum glazing
+for a_, b_ in zip(ST[:-1], ST[1:]):
+    g0 = GL + (GL0 - GL) * endW(a_); g1 = GL + (GL0 - GL) * endW(b_); nO = (NC[a_][0], 0, NC[a_][1])
+    for y0_, y1_, dd in ((2.92, 3.0, 0.07), (0.0, 0.14, 0.1)):
+        quad('metal_dark', at3(a_, g0 + dd, y0_), at3(b_, g1 + dd, y0_), at3(b_, g1 + dd, y1_), at3(a_, g0 + dd, y1_), nO)
+        quad('metal_dark', at3(a_, g0, y1_), at3(b_, g1, y1_), at3(b_, g1 + dd, y1_), at3(a_, g0 + dd, y1_), (0, 1, 0))
 # solid rolled shoulder behind the fins (25.5 m onto the roof)
 sh = [pq for pq in PROF if pq[1] >= 25.5]
 for a_, b_ in zip(ST[:-1], ST[1:]):
@@ -765,6 +774,13 @@ def door_at(x, z):
         g0 = GL + (GL0 - GL) * endW(i); g1 = GL + (GL0 - GL) * endW(i + 1)
         quad('aluminium_band', at3(i, g0 + 0.15, 2.6), at3(i + 1, g1 + 0.15, 2.6), at3(i + 1, g1 + 0.15, 2.85), at3(i, g0 + 0.15, 2.85), (NC[i][0], 0, NC[i][1]))
         quad('aluminium_band', at3(i, g0 + 0.15, 2.85), at3(i + 1, g1 + 0.15, 2.85), at3(i + 1, g1, 2.85), at3(i, g0, 2.85), (0, 1, 0))
+    # door leaves: stiles at the jambs, the meeting stiles and mid rails (zone A)
+    for i in (i0, bi - 2, bi, bi + 2, i1):
+        g = GL + (GL0 - GL) * endW(i); t, nn = TC[i], NC[i]; p = at3(i, g, 0)
+        seg_box('aluminium_band', (p[0] - t[0] * 0.06, p[2] - t[1] * 0.06), (p[0] + t[0] * 0.06, p[2] + t[1] * 0.06), nn, 0.0, 2.6, 0.0, 0.12)
+    for i in range(i0, i1):
+        g0 = GL + (GL0 - GL) * endW(i); g1 = GL + (GL0 - GL) * endW(i + 1)
+        quad('aluminium_band', at3(i, g0 + 0.1, 1.0), at3(i + 1, g1 + 0.1, 1.0), at3(i + 1, g1 + 0.1, 1.08), at3(i, g0 + 0.1, 1.08), (NC[i][0], 0, NC[i][1]))
     return bi
 door_at(149.0, 231.0)
 cafeI = door_at(181.0, 264.4)

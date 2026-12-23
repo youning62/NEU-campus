@@ -41,7 +41,18 @@ geometry. One mesh per material, 13 materials (honest names for the phase-2 mate
 glassLit_interior, wood_soffit, frit_white, stone_boardformed, roof_membrane_white, mech_grey`.
 
 **Budget** (in-game, module `b/isec`, same pose): before 12 meshes / 12 materials / 71.3k tris (round-2 JS meshes with
-canvas textures) → after 13 meshes / 13 materials / 33.6k tris. Large-building budget 80k: OK; +1 draw call.
+canvas textures) → after 13 meshes / 13 materials / 34.4k tris. Large-building budget 80k: OK; +1 draw call.
+
+### Detail by height (lead standard 4318e11)
+- Zone A (0–8 m, walkable): storefronts with 1.5 m mullions, transoms, sills, soffits; drum ground glazing with transom
+  2.95 m, base sill, door leaves (stiles, mid rail) and door heads at the café and west entries; entrance canopies;
+  stone base with recessed windows; the SE cut-out curtain wall.
+- Zone B (floor 3, 10.4–14.8): NE ribbons keep the 1.5 m mullions; bands as simple boxes.
+- Zone C (above ~12–14.8 m): NE ribbons are one inset pane per band (no mullions); drum curtain mullions stop at 12 m
+  (behind the fins); glass-tower curtain walls keep every 2nd mullion and only floor-line transoms; roof equipment as
+  massing. Fin screen kept in full: it is the facade's relief seen from the ground.
+- Colliders (`isec.js`): 0–5.8 m follows the recessed drum glazing (the soffit under the fin screen is walkable), the
+  full outline from 5.8 m. The 0.5 m storefront recess of the lab block keeps the outline collider (not reachable).
 
 ### Measurements used (m)
 | item | value | source |
