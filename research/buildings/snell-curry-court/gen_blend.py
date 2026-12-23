@@ -84,8 +84,9 @@ import treekit
 kb = treekit.Batch('court_trees_shrubs_treekit')
 for q in json.load(open(os.path.join(REPO, '.agent/scc/plants.json'))):
     loc = (q['x'], -q['z'], q['y'])                    # game -> blender
-    if q['t'] == 'shrub': kb.shrub(q['seed'], q['kind'], q['size'], loc)
-    elif q['t'] == 'conifer': kb.conifer(q['seed'], q['h'], q['kind'], loc)
+    tint = q.get('tint')                       # sRGB leaf tint (or list of tints), treekit leaf_tint
+    if q['t'] == 'shrub': kb.shrub(q['seed'], q['kind'], q['size'], loc, leaf_tint=tint)
+    elif q['t'] == 'conifer': kb.conifer(q['seed'], q['h'], q['kind'], loc, leaf_tint=tint)
     else: kb.bare_tree(q['seed'], q['h'], q['dbh'], q['form'], loc, q.get('bark'), crown_base=q.get('crown_base'))
 ob = kb.build(name='court_trees_shrubs_treekit')
 print('treekit tris', kb.tris)

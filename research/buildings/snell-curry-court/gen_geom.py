@@ -193,6 +193,37 @@ def offset_ring(ring, d):
     return list(g.exterior.coords)[:-1]
 
 
+def wall_run2(mat, a, b, y0fn, y1fn, side, us, vs, step=1.0):
+    """vertical wall a->b whose bottom / top follow y0fn / y1fn(x, z) (split into <= step m pieces)"""
+    L = math.dist(a, b); n = max(1, int(math.ceil(L / step)))
+    for i in range(n):
+        p = (a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n); q = (a[0] + (b[0] - a[0]) * (i + 1) / n, a[1] + (b[1] - a[1]) * (i + 1) / n)
+        u0, u1 = L * i / n, L * (i + 1) / n
+        A0, B0, B1, A1 = (p[0], y0fn(*p), p[1]), (q[0], y0fn(*q), q[1]), (q[0], y1fn(*q), q[1]), (p[0], y1fn(*p), p[1])
+        uv = [(u0 * us, A0[1] * vs), (u1 * us, B0[1] * vs), (u1 * us, B1[1] * vs), (u0 * us, A1[1] * vs)]
+        if side > 0: add_quad(mat, A0, B0, B1, A1, *uv)
+        else: add_quad(mat, B0, A0, A1, B1, uv[1], uv[0], uv[3], uv[2])
+
+
+def ring_wall2(mat, ring, y0fn, y1fn, outward, us, vs):
+    ccw = Polygon(ring).exterior.is_ccw; pts = list(ring) + [ring[0]]
+    for i in range(len(pts) - 1):
+        wall_run2(mat, pts[i], pts[i + 1], y0fn, y1fn, (-1 if ccw else 1) if outward else (1 if ccw else -1), us, vs)
+
+
+def planter_slope(ring, wall_t, soilfn, base):
+    """raised brick planter whose soil / granite cap follow soilfn(x, z) (cap 0.1 above the soil)"""
+    cap_w = wall_t + 0.06; capfn = lambda x, z: soilfn(x, z) + 0.1; wtop = lambda x, z: soilfn(x, z) + 0.01
+    ring_wall2('brickwall', ring, lambda x, z: base, wtop, True, 0.5, 1.0)
+    capo = offset_ring(ring, 0.03); capi = offset_ring(ring, -cap_w)
+    ring_wall2('granite', capo, wtop, capfn, True, 0.66, 0.66)
+    flat_poly_grid('granite', Polygon(capo).difference(Polygon(capi)), capfn, 0.7, lambda x, z: (x / 1.5, -z / 1.5))
+    ring_wall2('granite', capi, soilfn, capfn, False, 0.66, 0.66)
+    soil = Polygon(capi)
+    flat_poly_grid('mulch', soil, soilfn, 1.0, lambda x, z: (x / 3, -z / 3))
+    return soil
+
+
 def planter(ring, wall_t, cap_y, soil_y, brick=True, cap_w=None, open_edges=None, base=0.0):
     """raised planter: brick (or granite) wall inside the ring, granite cap, soil top. Returns the soil polygon."""
     cap_w = cap_w or wall_t + 0.06
@@ -521,8 +552,11 @@ soil['N_BED'] = None
 # north bed: brick wall + granite cap round the rose (arc part), wide granite slab on a low wall along the island walk
 nb = beds['N_BED']
 soil['N_BED'] = planter(N_BED, 0.32, Y0 + 0.5, Y0 + 0.42)
-soil['KIDNEY'] = planter(KIDNEY, 0.32, Y0 + 0.55, Y0 + 0.47)
-soil['SE_BED'] = planter(SE_BED, 0.32, Y0 + 0.6, Y0 + 0.5)
+soil['KIDNEY'] = planter(KIDNEY, 0.32, Y0 + 0.4, Y0 + 0.3)        # low wall + granite cap (snell-36)
+def se_soil(x, z):
+    # SE planter soil follows the walk beside it: ~0.5 m wall to the cap on the lowered Curry walk (court-29), rose side as before
+    return min(Y0, pocket_y(x, z)) + 0.42
+soil['SE_BED'] = planter_slope(SE_BED, 0.32, se_soil, YC - 0.02)
 soil['HB'] = curb(HB, 0.17)
 def island_y(x, z):
     # the island tilts with the walk beside it: rose level on its west side, following the falling east walk (court-28)
@@ -530,7 +564,7 @@ def island_y(x, z):
     # where it drops below campus grade the JS depth cap covers it (plan key capExtra)
     t = min(1.0, max(0.0, (x - 93.6) / 2.0))
     return (Y0 - 0.05) + t * min(0.0, pocket_y(x, z) - 0.03 - (Y0 - 0.05))
-soil['ISLAND'] = curb(ISLAND, 0.2, yfn=island_y)
+soil['ISLAND'] = curb(ISLAND, 0.2, w=0.3, yfn=island_y)          # thick granite curb (court-28)
 soil['NB1'] = curb(NB1, 0.2)
 soil['NB2'] = curb(NB2, 0.18)
 soil['CDB'] = curb(CDB, 0.18)
@@ -560,15 +594,17 @@ for end in (0, 1):
 # path edge walls (the planting either side sits at the planter soil level)
 for o in (-1.0, 1.0):
     a, b = RP(RP_T0, o), RP(RP_T1, o)
-    wall_run('granite', a, b, YP - 0.02, Y0 + 0.6, 1 if o < 0 else -1, (1, 1, 1), 0, 0.66, 0.66)
-    wall_run('granite', b, a, YP - 0.02, Y0 + 0.6, 1 if o < 0 else -1, (1, 1, 1), 0, 0.66, 0.66)
+    _lo = lambda x, z: min(YP, se_soil(x, z)) - 0.05; _hi = lambda x, z: max(YP, se_soil(x, z) + 0.1)
+    wall_run2('granite', a, b, _lo, _hi, 1 if o < 0 else -1, 0.66, 0.66)
+    wall_run2('granite', b, a, _lo, _hi, 1 if o < 0 else -1, 0.66, 0.66)
 for end in (0, 1):
     yb, n = RP_ENDS[end]
     for o in (-1.0, 1.0):
         t0, t1 = (0, RP_T0) if end == 0 else (RP_T1, RL)
         a, b = RP(t0, o), RP(t1, o)
-        wall_run('granite', a, b, yb - 0.02, Y0 + 0.6, 1 if o < 0 else -1, (1, 1, 1), 0, 0.66, 0.66)
-        wall_run('granite', b, a, yb - 0.02, Y0 + 0.6, 1 if o < 0 else -1, (1, 1, 1), 0, 0.66, 0.66)
+        _lo = lambda x, z, yb=yb: min(yb, se_soil(x, z)) - 0.05; _hi = lambda x, z: max(YP, se_soil(x, z) + 0.1)
+        wall_run2('granite', a, b, _lo, _hi, 1 if o < 0 else -1, 0.66, 0.66)
+        wall_run2('granite', b, a, _lo, _hi, 1 if o < 0 else -1, 0.66, 0.66)
 # retaining faces where the beds meet the lowered walk / 4-step stair (hidden under the paving elsewhere)
 def bed_skirt(ring, y_top, mat):
     pts = list(ring) + [ring[0]]; ccw = Polygon(ring).exterior.is_ccw
@@ -577,7 +613,6 @@ def bed_skirt(ring, y_top, mat):
         m = Point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
         if rpath.buffer(0.05).contains(m) or POCKET.union(STAIR2).buffer(1.2).disjoint(m): continue
         wall_run(mat, a, b, YC - 0.02, y_top, -1 if ccw else 1, (1, 1, 1), 0, 0.5 if mat == 'brickwall' else 0.66, 1.0 if mat == 'brickwall' else 0.66)
-bed_skirt(SE_BED, 0.02, 'brickwall')
 # 4-step stair rails (both sides, court-29 far stair)
 _g = STAIR2.intersection(LineString([(ST2_X0 + 0.5, 90), (ST2_X0 + 0.5, 103)])); _zs = sorted(c[1] for g in getattr(_g, 'geoms', [_g]) for c in g.coords)
 for zr in (_zs[0] + 0.3, _zs[-1] - 0.3):
@@ -595,9 +630,38 @@ def boulders_along(ring, n, rmin, rmax, inset, yb, seed):
         g = r.uniform(0.3, 0.4)
         blob('granite', p.x, yb_ - 0.16 * rr / 0.5, p.y, rr * r.uniform(1.0, 1.3), rr * r.uniform(0.38, 0.5), rr * r.uniform(0.7, 0.95), jitter=0.12, sub=1,
              col=(g, g, g * 0.97), seed=seed * 100 + i)
-boulders_along(ISLAND, 34, 0.42, 0.6, 0.55, lambda x, z: island_y(x, z) + 0.16, 1)   # 0.8-1.2 m flat granite slabs lining the curb (court-28)
+def slab(cx, cz, y, L, W, H, ang, tilt, g, seed):
+    """flat granite slab: L along ang (x-z radians), W across, H proud above y (0.12 buried), rolled by tilt about its long axis"""
+    V, F = ICO1; r = random.Random(seed); ca, sa = math.cos(ang), math.sin(ang); ct, st = math.cos(tilt), math.sin(tilt)
+    ry = (H + 0.12) / 0.9; pts, uvs = [], []
+    for v in V:
+        k = 1 + r.uniform(-0.12, 0.12)
+        lx, ly, lz = v[0] * L / 2 * 1.15 * k, (min(max(v[1], -0.35), 0.55) + 0.35) * ry - 0.12, v[2] * W / 2 * 1.15 * k   # flat top + bottom
+        ly, lz = ly * ct - lz * st, lz * ct + ly * st                         # roll: +lz (walk side) goes down
+        pts.append((cx + lx * ca - lz * sa, y + ly, cz + lx * sa + lz * ca))
+        uvs.append((0.05 + 0.9 * (0.5 + math.atan2(v[2], v[0]) / (2 * math.pi)), 0.05 + 0.9 * (0.5 + v[1] * 0.5)))
+    add_tris('granite', pts, [tuple(f) for f in F], uvs, (g, g, g * 0.97))
+def slab_band(ring, yfn, seed):
+    """big flat pale slabs shoulder to shoulder just inside the curb, tilted down to the walk (court-28)"""
+    r = random.Random(seed); P = Polygon(ring)
+    ln = LineString(offset_ring(ring, -0.62) + [offset_ring(ring, -0.62)[0]]); d = 0.0; i = 0
+    while d < ln.length - 0.3:
+        L = r.uniform(0.7, 1.05); W = r.uniform(0.6, 0.85); H = r.uniform(0.22, 0.32)
+        p = ln.interpolate(d + L / 2); a = ln.interpolate(max(0, d + L / 2 - 0.3)); b = ln.interpolate(min(ln.length, d + L / 2 + 0.3))
+        ang = math.atan2(b.y - a.y, b.x - a.x); nx, nz = -math.sin(ang), math.cos(ang)
+        if P.contains(Point(p.x + nx * 0.4, p.y + nz * 0.4)): ang += math.pi          # +local z must face the walk
+        g = r.uniform(0.72, 0.88)
+        slab(p.x, p.y, yfn(p.x, p.y), L, W, H, ang + r.uniform(-0.12, 0.12), r.uniform(0.45, 0.65), g, seed * 1000 + i)
+        d += L * r.uniform(0.82, 0.95); i += 1
+    return i
+print('island slabs', slab_band(ISLAND, lambda x, z: island_y(x, z) + 0.16, 1))
+# brick band (soldier course) on the walk side of the island curb
+_band = Polygon(ISLAND).buffer(0.3, join_style='mitre').difference(Polygon(ISLAND)).intersection(area).difference(STAIR2).difference(CHEEKS2).difference(bedU.difference(Polygon(ISLAND)))
+_iring = LineString(ISLAND + [ISLAND[0]])
+flat_poly_grid('brickwall', _band, lambda x, z: ground_y(x, z) + 0.006, 0.8,
+               lambda x, z: (_iring.distance(Point(x, z)) * 0.5, _iring.project(Point(x, z)) * 0.65))   # bricks across the band
 seg = Polygon(SE_BED[12:] + SE_BED[:1])
-boulders_along(list(seg.exterior.coords)[:-1], 10, 0.38, 0.55, 0.7, Y0 + 0.5, 2)
+boulders_along(list(seg.exterior.coords)[:-1], 10, 0.38, 0.55, 0.7, lambda x, z: se_soil(x, z), 2)
 boulders_along(CDB, 5, 0.25, 0.4, 0.45, Y0 + 0.14, 3)
 boulders_along(list(CB.exterior.coords)[:-1], 5, 0.22, 0.35, 0.4, Y0 + 0.12, 4)
 
@@ -613,6 +677,23 @@ def liri(poly, n, ytop, seed, rmin=0.35, rmax=0.6, edge=0.3):
         if not inner.contains(Point(x, z)): continue
         rr = r.uniform(rmin, rmax)
         blob('foliage', x, (ytop(x, z) if callable(ytop) else ytop) - 0.02, z, rr, 0.22, rr, jitter=0.3, sub=0, uvq=Q_LIRI, seed=seed * 1000 + k); k += 1
+def tufts(poly, n, yfn, seed):
+    """liriope: fountains of thin strap leaves (foliage material, both faces)"""
+    r = random.Random(seed); minx, minz, maxx, maxz = poly.bounds; k = 0; tries = 0; inner = poly.buffer(-0.15)
+    while k < n and tries < n * 80 and not inner.is_empty:
+        tries += 1; x, z = r.uniform(minx, maxx), r.uniform(minz, maxz)
+        if not inner.contains(Point(x, z)): continue
+        y = yfn(x, z) - 0.02; R = r.uniform(0.3, 0.45); k += 1
+        for j in range(26):
+            a = r.uniform(0, 2 * math.pi); h = r.uniform(0.3, 0.45); out = R * r.uniform(0.6, 1.1); w = 0.018
+            ca, sa = math.cos(a), math.sin(a); px, pz = -sa * w, ca * w
+            b0, b1 = (x + px, y, z + pz), (x - px, y, z - pz)
+            m0, m1 = (x + ca * out * 0.45 + px * 0.8, y + h * 0.85, z + sa * out * 0.45 + pz * 0.8), (x + ca * out * 0.45 - px * 0.8, y + h * 0.85, z + sa * out * 0.45 - pz * 0.8)
+            tip = (x + ca * out, y + h * 0.55, z + sa * out)
+            g = r.uniform(0.75, 1.1); col = (0.55 * g, 0.75 * g, 0.42 * g)
+            uv = [(0.1, 0.1), (0.4, 0.1), (0.4, 0.3), (0.1, 0.3), (0.25, 0.45)]
+            P5 = [b0, b1, m1, m0, tip]
+            add_tris('foliage', P5, [(0, 1, 2), (0, 2, 3), (3, 2, 4), (0, 2, 1), (0, 3, 2), (3, 4, 2)], uv, col)
 def shrubs(poly, spacing, kind, ytop, seed, smin, smax, edge=0.5, lit=0.0, avoid=()):
     """jittered grid fill -> touching masses (rhodo width ~1.6 x height)"""
     r = random.Random(seed); inner = poly.buffer(-edge)
@@ -635,7 +716,7 @@ def shrubs(poly, spacing, kind, ytop, seed, smin, smax, edge=0.5, lit=0.0, avoid
             x += spacing
         z += spacing * 0.87
 SE_SOIL = soil['SE_BED'].difference(rpath.buffer(0.3))
-SOIL_Y = {'N_BED': Y0 + 0.42, 'KIDNEY': Y0 + 0.47, 'SE_BED': Y0 + 0.5, 'ISLAND': Y0 + 0.11, 'HB': Y0 + 0.13, 'NB1': Y0 + 0.16,
+SOIL_Y = {'N_BED': Y0 + 0.42, 'KIDNEY': Y0 + 0.3, 'SE_BED': Y0 + 0.42, 'ISLAND': Y0 + 0.11, 'HB': Y0 + 0.13, 'NB1': Y0 + 0.16,
           'NB2': Y0 + 0.14, 'CDB': Y0 + 0.14, 'CB': Y0 + 0.11}
 # trees: LiDAR crowns (greenery data: x, z, height, crown diameter) in / next to the beds, snapped into the nearest bed;
 # species from the photos: birch clump in the island (court-27/28), conifers where the crown is narrow (d/h < 0.34:
@@ -688,9 +769,8 @@ shrubs(soil['HB'], 1.7, 'rhodo', SOIL_Y['HB'], 13, 1.4, 2.0, 0.4, lit=0.3, avoid
 shrubs(soil['NB2'], 1.6, 'rhodo', SOIL_Y['NB2'], 21, 1.2, 1.6, 0.4)
 shrubs(soil['CDB'], 1.4, 'boxwood', SOIL_Y['CDB'], 23, 0.8, 1.1, 0.4)
 # island: low and open (court-27/28): a few winter-bare shrubs and a yew between the boulders, liriope tufts along the curb
-shrubs(soil['ISLAND'].buffer(-0.9), 2.6, 'winter_bare', SOIL_Y['ISLAND'], 14, 0.8, 1.2, 0.3, avoid=tree_trunks)
-PLANTS.append({'t': 'conifer', 'kind': 'yew', 'seed': 77, 'h': 1.3, 'x': 93.6, 'y': SOIL_Y['ISLAND'], 'z': 91.9})
-liri(soil['ISLAND'].intersection(Point(95.2, 93.6).buffer(2.2)), 7, lambda x, z: island_y(x, z) + 0.16, 15, 0.18, 0.28)
+shrubs(soil['ISLAND'].buffer(-1.2), 3.4, 'winter_bare', SOIL_Y['ISLAND'], 14, 0.5, 0.8, 0.3, avoid=tree_trunks)
+tufts(soil['ISLAND'].intersection(Point(95.4, 93.8).buffer(2.0)), 14, lambda x, z: island_y(x, z) + 0.16, 15)
 liri(soil['NB1'], 16, SOIL_Y['NB1'], 20)
 liri(soil['CB'], 6, SOIL_Y['CB'], 22, 0.3, 0.5, 0.25)
 for (x, y, z) in lights:
@@ -710,8 +790,8 @@ for i, (x, z) in enumerate(LAMPS):
 BOLLARDS = [(89.9, 71.3), (86.6, 64.9), (84.6, 58.0), (91.0, 88.9), (94.3, 90.5), (95.9, 94.0), (96.0, 102.6), (101.3, 104.8), (102.0, 71.6), (63.2, 101.0)]
 for x, z in BOLLARDS:
     yb = island_y(x, z) + 0.16 if Polygon(ISLAND).contains(Point(x, z)) else Y0 + 0.16 if Polygon(HB).contains(Point(x, z)) or Polygon(CDB).contains(Point(x, z)) else ground_y(x, z)
-    if Polygon(SE_BED).contains(Point(x, z)): yb = Y0 + 0.5
-    if Polygon(KIDNEY).contains(Point(x, z)): yb = Y0 + 0.47
+    if Polygon(SE_BED).contains(Point(x, z)): yb = se_soil(x, z)
+    if Polygon(KIDNEY).contains(Point(x, z)): yb = SOIL_Y['KIDNEY']
     bollard(x, z, yb)
 BINS = [(86.2, 92.6, 0.6), (86.9, 92.0, 0.6), (97.6, 69.4, -0.48), (92.6, 119.8, -0.52), (93.3, 119.4, -0.52)]
 for x, z, a in BINS:
@@ -732,7 +812,7 @@ def ring_coll(ring, y0, y1, skip_building=None):
         coll([a, b], y0, y1)
 on_hayden = lambda a, b: (a in ((91.7, 74.7), (61.3, 92.1), (58.5, 87.2), (82.0, 57.6))) and (b in ((91.7, 74.7), (61.3, 92.1), (58.5, 87.2), (82.0, 57.6), (82.6, 51.0)))
 ring_coll(N_BED, 0, Y0 + 0.5, on_hayden)
-ring_coll(KIDNEY, 0, Y0 + 0.55)
+ring_coll(KIDNEY, 0, Y0 + 0.4)
 ring_coll(SE_BED, 0, Y0 + 0.6)
 # sunken zone: retaining edges (only block a player standing below grade)
 coll(CHEEK, YL, Y0 + 0.95)
@@ -785,7 +865,7 @@ PL['keepOutPave'] = [rr(q.simplify(0.05).exterior.coords) for q in _ko]
 PL['rose'] = {'c': ROSE_C, 'r': ROSE_R}
 PL['hiddenGrass'] = [[69.4, 105.0], [72.2, 87.2], [90.4, 108.6]]   # OSM landuse=grass centroids drawn by the legacy ground
 os.makedirs(os.path.dirname(PLAN), exist_ok=True)
-PL['capExtra'] = [rr(ISLAND + [ISLAND[0]])]
+PL['capExtra'] = [rr(ISLAND + [ISLAND[0]]), rr(SE_BED + [SE_BED[0]])]   # beds whose soil dips below campus grade
 json.dump(PL, open(PLAN, 'w'), separators=(',', ':'))
 
 # ------------------------------------------------------------------ textures (procedural)
@@ -803,37 +883,31 @@ def tex_pave():   # red / charcoal clay pavers, running bond 0.2 x 0.1 m; 1024 p
             d.rectangle([x0 + j, y0 + j, x0 + bw - j, y0 + bh - j], fill=col)
     a = np.array(im).astype(float); a += np.random.default_rng(3).normal(0, 5, a.shape)
     Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(os.path.join(TEX, 'pave.jpg'), quality=88)
-def tex_rose():   # concentric mid-grey concrete pavers (~0.12 m units, fine dark joints) + muted brick compass star (snell-35/36)
+def tex_rose():   # small grey granite setts (~0.1 m) laid in concentric circles round the rose centre (snell-35/36)
     W = 2048; c = W / 2; S = c / ROSE_R                        # 1 cm / px
     yy, xx = np.mgrid[0:W, 0:W]; dx, dy = (xx - c) / S, (yy - c) / S; r = np.hypot(dx, dy); th = np.arctan2(dy, dx)
-    GREY = np.array([116, 114, 109], float)
-    base = np.zeros((W, W, 3)); base[:] = GREY
-    # paver cells: rings of 0.12 m, ~0.12 m of arc, running bond between rings
-    ring = np.floor(r / 0.12)
-    nseg = np.maximum(6, np.round(2 * np.pi * (ring + 0.5) * 0.12 / 0.12))
-    u = (th + np.pi) / (2 * np.pi) * nseg + (np.mod(ring, 2)) * 0.5
+    SETT = 0.10
+    ring = np.floor(r / SETT)
+    nseg = np.maximum(4, np.round(2 * np.pi * (ring + 0.5)))   # ~0.1 m of arc per sett
+    u = (th + np.pi) / (2 * np.pi) * nseg + np.mod(ring * 0.37, 1.0)   # offset per ring: joints never line up
     cell = np.floor(u)
-    hsh = np.mod(np.sin(ring * 12.9898 + cell * 78.233) * 43758.5453, 1.0)   # per-paver tone
-    base *= (0.86 + 0.26 * hsh)[..., None]
-    # compass star in muted brick: 4 long + 4 short pointed rays from a ring at r 2.6
-    seg = np.mod(th / (np.pi / 4) + 0.5, 1.0) - 0.5
-    k = np.mod(np.round(th / (np.pi / 4)), 2)
-    rmax = np.where(k == 0, 9.6, 6.6)
-    t = np.clip((r - 2.6) / (rmax - 2.6), 0, 1)
-    star = (r > 2.6) & (r < rmax) & (np.abs(seg) < 0.3 * (1 - t))
-    base[star] = (np.array([128, 86, 76]) * (0.88 + 0.22 * hsh[star])[:, None])
-    base[(r > 2.3) & (r < 2.6)] = (84, 80, 77)                 # charcoal ring round the hub
-    base[(r > 6.9) & (r < 7.08)] *= 0.8                        # inlaid ring
-    rng = np.random.default_rng(11)                            # charcoal accent pavers
-    for _ in range(90):
-        rr, tt = rng.uniform(3, 9.8), rng.uniform(-np.pi, np.pi)
-        px, py = int(c + rr * np.cos(tt) * S), int(c + rr * np.sin(tt) * S); h = int(0.06 * S)
-        if not star[py, px]: base[max(0, py - h):py + h, max(0, px - h):px + h] = (70, 68, 66)
-    # joints: dark, ~1.5 cm
-    jr = np.mod(r, 0.12) < 0.016
-    ju = np.mod(u, 1.0) < (0.016 / 0.12)
-    base[jr | ju] *= 0.55
-    base += np.random.default_rng(5).normal(0, 5, (W, W, 1))
+    hsh = np.mod(np.sin(ring * 12.9898 + cell * 78.233) * 43758.5453, 1.0)
+    hs2 = np.mod(np.sin(ring * 39.346 + cell * 11.135) * 24634.6345, 1.0)
+    GREY = np.array([150, 149, 146], float)        # pale grey granite (snell-36)
+    rt = 0.93 + 0.12 * np.mod(np.sin(ring * 3.17) * 917.3, 1.0)   # per-ring tone: the circles read even when mip-blurred
+    base = GREY[None, None, :] * ((0.84 + 0.24 * hsh) * rt)[..., None]
+    base[..., 2] += (hs2 - 0.5) * 10                          # some setts bluish, some warm grey (granite)
+    base[..., 0] -= (hs2 - 0.5) * 6
+    # granite speckle
+    base += np.random.default_rng(3).normal(0, 9, (W, W, 1))
+    # joints ~1 cm, darker grey; sett edges slightly rounded (darker rim)
+    fr, fu = np.mod(r, SETT) / SETT, np.mod(u, 1.0)
+    jr = (fr < 0.22); ju = (fu < 0.1 * (SETT / np.maximum(2 * np.pi * (ring + 0.5) * SETT / nseg, 0.05)))
+    rim = (fr < 0.18) | (fr > 0.92)
+    base[rim] *= 0.92
+    base[ju] = base[ju] * 0.62 + 12
+    base[jr] = base[jr] * 0.36 + 8                            # ring joints read strongest: concentric circles
+    base[r < 0.3] = GREY * 0.95
     base[r > ROSE_R + 0.05] = GREY
     Image.fromarray(np.clip(base, 0, 255).astype(np.uint8)).save(os.path.join(TEX, 'rose.jpg'), quality=90)
 def tex_noise(fn, base, spots, size=512, blur=1.0, seed=1):
@@ -878,9 +952,19 @@ tex_noise('mulch.jpg', (70, 48, 34), [((52, 36, 26), 2400, 3), ((96, 68, 46), 16
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 json.dump(MATS, open(OUT, 'w'))
-json.dump(PLANTS, open(os.path.join(os.path.dirname(OUT), 'plants.json'), 'w'))
 for q in PLANTS:
     if Polygon(ISLAND).contains(Point(q['x'], q['z'])): q['y'] = round(island_y(q['x'], q['z']) + 0.16 - (0.04 if q['t'] == 'shrub' else 0), 3)
+    if Polygon(SE_BED).contains(Point(q['x'], q['z'])): q['y'] = round(se_soil(q['x'], q['z']) - (0.04 if q['t'] == 'shrub' else 0), 3)
+# leaf colour (treekit leaf_tint): mid-dark olive evergreen with light jitter; one sun-yellowed rhododendron at the
+# kidney planter's NE end (snell-36) and one in the north planter by the island walk (court-28)
+OLIVE = (0.27, 0.32, 0.17)      # albedo; the court's shrubs are mostly seen on their shaded north side
+for q in PLANTS:
+    if q['t'] == 'shrub' and q['kind'] in ('rhodo', 'boxwood'): q['tint'] = [OLIVE, OLIVE, (0.35, 0.4, 0.22), (0.21, 0.26, 0.13)]
+for tgt in ((71.5, 103.0), (88.0, 86.6)):
+    qs = [q for q in PLANTS if q['t'] == 'shrub' and q['kind'] == 'rhodo']
+    if qs:
+        q = min(qs, key=lambda q: math.dist((q['x'], q['z']), tgt)); q['tint'] = [OLIVE, (0.4, 0.46, 0.25), (0.62, 0.55, 0.2), (0.66, 0.58, 0.22), (0.55, 0.5, 0.19)]
+json.dump(PLANTS, open(os.path.join(os.path.dirname(OUT), 'plants.json'), 'w'))
 print('plants', len(PLANTS), 'trees', sum(1 for q in PLANTS if q['t'] != 'shrub'))
 tot = 0
 for k, m in MATS.items():
