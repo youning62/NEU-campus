@@ -12,10 +12,10 @@
   "hfov": 69.4
  },
  "fixed": {
-  "eye": 1.6,
-  "hfov": 74.0
+  "hfov": 74.0,
+  "eye": 1.4
  },
- "note": "y in game metres (court paving Y0=0.07; hfov fixed to 74.0 = joint fit of court-27 and court-29 (same phone, no EXIF; scan 60-80 deg: both OK only at 72-80)",
+ "note": "y in game metres (court paving Y0=0.07; hfov fixed to 74.0 = joint fit of court-27 and court-29 (same phone, no EXIF; scan 60-80 deg: both OK only at 72-80) Round 9: stair foot/top added via the 4-step stair N rail ends (the treads are hidden by the island); eye floats. Free eye gives 1.23 (below a 1.3 m physical bound); saved with eye 1.4 (chest-height phone), rms 1.08 %; eye 1.6 gives 1.32 %.",
  "landmarks": [
   {
    "name": "island N tip, curb top outer (plan ISLAND N end)",
@@ -47,6 +47,22 @@
    "y": 22.8,
    "u": 1335,
    "v": 250
+  },
+  {
+   "name": "round 9: 4-step stair N rail, low (east) end at the stair foot, rail top (95.95,94.9) walk -0.6 + 0.9",
+   "x": 95.95,
+   "z": 94.9,
+   "y": 0.3,
+   "u": 467,
+   "v": 797
+  },
+  {
+   "name": "round 9: 4-step stair N rail, high (west) end at the stair top, rail top (94.3,94.9) +0.9",
+   "x": 94.3,
+   "z": 94.9,
+   "y": 0.9,
+   "u": 563,
+   "v": 757
   }
  ],
  "project": [

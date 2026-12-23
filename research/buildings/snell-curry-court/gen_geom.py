@@ -65,7 +65,9 @@ def catmull(pts, n=5):
 # the camera; the tip turns round into the seat drum. The south side runs W outside court-29's left frame edge: the photo
 # shows mulch at (106.7,111.7) (103.9,111.5) (98.7,111.0), so the round-6 narrow tongue and the notch at (98.7,106.8)
 # are gone.
-SE_NE = catmull([(98.2, 98.3), (99.6, 98.8), (100.9, 99.8), (103.1, 102.7), (105.0, 105.5), (106.85, 108.2), (108.3, 109.75),
+# round 9: the path stair's mouth sits in this wall between a brick pier (105.0,106.86) and the round granite drum
+# (106.3,108.4) (court-29 at cap height +0.52), so the curve runs through the mouth chord (105.1,106.75)-(106.3,108.2)
+SE_NE = catmull([(98.2, 98.3), (99.6, 98.8), (100.9, 99.8), (103.1, 102.7), (104.2, 105.1), (105.1, 106.75), (106.3, 108.2), (107.6, 109.1), (108.35, 109.8),
                  (109.35, 110.75), (109.7, 111.5), (109.5, 112.0), (109.1, 112.2)], 5)
 SE_S = catmull([(109.1, 112.2), (108.0, 112.2), (106.5, 112.25), (104.0, 112.45), (101.0, 112.65), (97.5, 113.3), (92.3, 114.2)], 4)
 SE_BED = [(93.0, 99.5), (94.2, 98.6), (96.4, 98.3)] + SE_NE + SE_S[1:-1] + [(92.3, 114.2), (90.1, 115.2), (89.1, 115.1), (87.8, 114.5),
@@ -91,7 +93,12 @@ RAMP_S0, RAMP_S1, RAMP_O0, RAMP_O1 = -3.2, 3.4, 0.25, 1.65
 CHEEK = [(98.65, 66.6), (101.13, 63.66)]   # cheek wall NW face (BPDA wall BOS-JUSAN/127SU), stops short of the ramp
 NBPATH = [(90.9, 57.05), (96.75, 54.05), (99.75, 59.35)]   # walk from the Hayden walk down to the landing (BPDA strip)
 # --- raised path across the SE planter (court-29 near stair / court-28 left stair)
-RPATH = [(93.2, 101.0), (105.4, 107.7)]
+# round 9 (court-29 zoom): the east flight rises SW, square to the wall, from the mouth centre on the wall line; the rails
+# are seen side-on, their top runs continue level ~1 m on the landing; then the path bends W to the rose-side flight
+_MA, _MB = np.array((105.1, 106.75)), np.array((106.3, 108.2))
+RP_F = (_MA + _MB) / 2; _ch = (_MB - _MA) / np.linalg.norm(_MB - _MA); RP_AX = np.array([-_ch[1], _ch[0]])   # into the bed (SW)
+RP_DRUM = tuple(RP_F + _ch * 1.45)                  # round granite drum on the near (Curry-side) cheek
+RPATH = [(93.2, 101.0), tuple(np.round(RP_F + RP_AX * 3.0, 3)), tuple(np.round(RP_F, 3))]
 RPATH_W = 2.0
 
 
@@ -426,7 +433,7 @@ beds = {k: Polygon(v).buffer(0) for k, v in dict(N_BED=N_BED, HB=HB, ISLAND=ISLA
 beds['CB'] = CB
 cheek_poly = LineString(CHEEK).buffer(0.35, single_sided=True)   # wall body on the SE side of its NW face
 bedU = unary_union(list(beds.values()))
-rpath = LineString(RPATH).buffer(RPATH_W / 2, cap_style='flat').intersection(beds['SE_BED'].buffer(0.6))
+rpath = LineString(RPATH).buffer(RPATH_W / 2, cap_style='flat', join_style='mitre').intersection(beds['SE_BED'].buffer(0.6))
 
 # 1) paving at Y0: area minus beds, rose, sunken zone, cheek wall
 # lowered Curry walk + 4-step stair (court-29)
@@ -605,37 +612,62 @@ soil['CDB'] = curb(CDB, 0.18)
 soil['CB'] = curb(list(CB.exterior.coords)[:-1], 0.15)
 # path across the SE planter (YP): 1 riser up from the rose side (west end), 5 risers up from the lowered Curry walk
 # (east end, court-29 near stair), rails, granite edges
-rp = LineString(RPATH); rdir = np.array(RPATH[1]) - np.array(RPATH[0]); rdir /= np.linalg.norm(rdir); rnor = np.array([-rdir[1], rdir[0]])
-RP = lambda t, o: tuple(np.array(RPATH[0]) + rdir * t + rnor * o)
-RL = rp.length
-RP_ENDS = {0: (Y0, round((YP - Y0) / 0.15)), 1: (YC, round((YP - YC) / 0.15))}   # end -> (foot level, risers)
+rp = LineString(RPATH); RL = rp.length
+_SEG = [(np.array(RPATH[i]), np.array(RPATH[i + 1])) for i in range(len(RPATH) - 1)]
+_SL = [float(np.linalg.norm(b - a)) for a, b in _SEG]
+def RP(t, o, seg=None):
+    """point at arc length t along the path, offset o (left normal); seg forces the frame of one leg (flights)"""
+    if seg is None:
+        seg, acc = 0, 0.0
+        while seg < len(_SEG) - 1 and t > acc + _SL[seg]: acc += _SL[seg]; seg += 1
+    acc = sum(_SL[:seg]); a, b = _SEG[seg]; d = (b - a) / _SL[seg]; n = np.array([-d[1], d[0]])
+    return tuple(a + d * (t - acc) + n * o)
+RP_ENDS = {0: (Y0, round((YP - Y0) / 0.15)), 1: (YC, 4)}   # end -> (foot level, risers); east: 4 risers (court-29), 0.1875 m
+RP_RISE = {e: (YP - yb) / n for e, (yb, n) in RP_ENDS.items()}
+RP_SEG = {0: 0, 1: len(_SEG) - 1}
 RP_T0, RP_T1 = RP_ENDS[0][1] / 3, RL - RP_ENDS[1][1] / 3                           # flat path between (treads 1/3 m)
-flat_poly('pave', Polygon([RP(RP_T0, -1), RP(RP_T1, -1), RP(RP_T1, 1), RP(RP_T0, 1)]), lambda x, z: YP)
+_mid = shapely.ops.substring(rp, RP_T0, RP_T1)
+RP_MID = _mid.buffer(RPATH_W / 2, cap_style='flat', join_style='mitre')
+flat_poly('pave', RP_MID, lambda x, z: YP)
 for end in (0, 1):
-    yb, n = RP_ENDS[end]
+    yb, n = RP_ENDS[end]; sg = RP_SEG[end]; rise = RP_RISE[end]
     for k in range(n):
         t0, t1 = (k / 3, (k + 1) / 3) if end == 0 else (RL - (k + 1) / 3, RL - k / 3)
-        yk = yb + (k + 1) * 0.15
-        flat_poly('granite', Polygon([RP(t0, -1), RP(t1, -1), RP(t1, 1), RP(t0, 1)]), lambda x, z, yk=yk: yk, lambda x, z: (x / 1.5, -z / 1.5))
+        yk = yb + (k + 1) * rise
+        flat_poly('granite', Polygon([RP(t0, -1, sg), RP(t1, -1, sg), RP(t1, 1, sg), RP(t0, 1, sg)]), lambda x, z, yk=yk: yk, lambda x, z: (x / 1.5, -z / 1.5))
         tr = t0 if end == 0 else t1
-        a, b = RP(tr, -1), RP(tr, 1)
-        wall_run('granite', a, b, yk - 0.15, yk, 1, (1, 1, 1), 0, 0.66, 0.66)
-        wall_run('granite', b, a, yk - 0.15, yk, 1, (1, 1, 1), 0, 0.66, 0.66)
+        a, b = RP(tr, -1, sg), RP(tr, 1, sg)
+        wall_run('granite', a, b, yk - rise, yk, 1, (1, 1, 1), 0, 0.66, 0.66)
+        wall_run('granite', b, a, yk - rise, yk, 1, (1, 1, 1), 0, 0.66, 0.66)
     L = n / 3
     for o in (-1.05, 1.05):
-        tA, tB = (0.05, L + 0.3) if end == 0 else (RL - L - 0.3, RL - 0.05)
-        rail([RP(tA, o * 0.9), RP(tB, o * 0.9)], lambda x, z, end=end, yb=yb, L=L: yb + (YP - yb) * min(1, max(0, (rp.project(Point(x, z)) if end == 0 else RL - rp.project(Point(x, z))) / L)), 0.9, double=(end == 1))   # east end: looped double rails (court-29)
+        tA, tB = (0.05, L + 0.3) if end == 0 else (RL - L - 1.0, RL - 0.05)     # east: top runs ~1 m level on the landing
+        rail([RP(tA, o * 0.9, sg), RP(tB, o * 0.9, sg)], lambda x, z, end=end, yb=yb, L=L: yb + (YP - yb) * min(1, max(0, (rp.project(Point(x, z)) if end == 0 else RL - rp.project(Point(x, z))) / L)), 0.9, double=(end == 1))   # east end: looped double rails (court-29)
+# round granite drum at the east flight's near cheek (court-29), top at the cap
+_ydr = YC + 0.52
+prism('granite', RP_DRUM[0], RP_DRUM[1], 0.45, YC - 0.05, _ydr, 20, uvs_scale=0.66)
 # path edge walls (the planting either side sits at the planter soil level)
+def _offs(o):
+    """offset polyline of the level path at o (mitred at the bend)"""
+    pts = [RP(RP_T0, o, 0)]
+    for i in range(1, len(RPATH) - 1):                  # mitre joint: intersect the two offset legs
+        a0, a1 = _SEG[i - 1]; b0, b1 = _SEG[i]
+        da = (a1 - a0) / np.linalg.norm(a1 - a0); db = (b1 - b0) / np.linalg.norm(b1 - b0)
+        na, nb = np.array([-da[1], da[0]]), np.array([-db[1], db[0]])
+        pa, pb = a1 + na * o, b0 + nb * o; M = np.array([da, -db]).T
+        tt = np.linalg.solve(M, pb - pa); pts.append(tuple(pa + da * tt[0]))
+    return pts + [RP(RP_T1, o, len(_SEG) - 1)]
 for o in (-1.0, 1.0):
-    a, b = RP(RP_T0, o), RP(RP_T1, o)
     _lo = lambda x, z: min(YP, se_soil(x, z)) - 0.05; _hi = lambda x, z: max(YP, se_soil(x, z) + 0.1)
-    wall_run2('granite', a, b, _lo, _hi, 1 if o < 0 else -1, 0.66, 0.66)
-    wall_run2('granite', b, a, _lo, _hi, 1 if o < 0 else -1, 0.66, 0.66)
+    P_ = _offs(o)
+    for a, b in zip(P_, P_[1:]):
+        wall_run2('granite', a, b, _lo, _hi, 1 if o < 0 else -1, 0.66, 0.66)
+        wall_run2('granite', b, a, _lo, _hi, 1 if o < 0 else -1, 0.66, 0.66)
 for end in (0, 1):
     yb, n = RP_ENDS[end]
     for o in (-1.0, 1.0):
         t0, t1 = (0, RP_T0) if end == 0 else (RP_T1, RL)
-        a, b = RP(t0, o), RP(t1, o)
+        a, b = RP(t0, o, RP_SEG[end]), RP(t1, o, RP_SEG[end])
         _lo = lambda x, z, yb=yb: min(yb, se_soil(x, z)) - 0.05; _hi = lambda x, z: max(YP, se_soil(x, z) + 0.1)
         wall_run2('granite', a, b, _lo, _hi, 1 if o < 0 else -1, 0.66, 0.66)
         wall_run2('granite', b, a, _lo, _hi, 1 if o < 0 else -1, 0.66, 0.66)
@@ -687,26 +719,48 @@ def slab_band(ring, yfn, seed):
         slab(p.x, p.y, yfn(p.x, p.y), L, W, H, ang + r.uniform(-0.12, 0.12), r.uniform(0.45, 0.65), g, seed * 1000 + i)
         d += L * r.uniform(0.82, 0.95); i += 1
     return i
-def boulder(cx, cz, y, size, flat, seed):
-    """rounded glacial boulder: subdivided icosphere, low-frequency noise, squashed, random yaw / tilt, half buried"""
+def _boulder_base(seed, prop, n_cuts, amp, cut):
+    """one distinct boulder shape in a unit box: noisy icosphere, proportions, a few planar facets, flattened crown"""
     V, F = ICO2; r = random.Random(seed)
-    waves = [(np.array([r.gauss(0, 1) for _ in range(3)]), r.uniform(1.5, 3.2), r.uniform(0, 6.3), r.uniform(0.05, 0.11)) for _ in range(5)]
-    rx, rz = size / 2 * r.uniform(1.0, 1.2), size / 2 * r.uniform(0.75, 0.95)
-    ry = size / 2 * (r.uniform(0.5, 0.6) if flat else r.uniform(0.62, 0.8))    # round 8: rounded, 0.35-0.6 m showing (court-28)
-    cut = r.uniform(0.7, 0.9)                                       # only a slightly flattened crown
-    yaw, tx, tz = r.uniform(0, 6.3), r.uniform(-0.3, 0.3), r.uniform(-0.3, 0.3)
-    cy, sy = math.cos(yaw), math.sin(yaw)
-    ycen = y - ry * r.uniform(0.05, 0.2)                            # sits on the mulch, base just hidden (round 8)
-    pts, uvs = [], []
+    waves = [(np.array([r.gauss(0, 1) for _ in range(3)]), r.uniform(1.2, 2.6), r.uniform(0, 6.3), amp * r.uniform(0.6, 1.0)) for _ in range(6)]
+    planes = []
+    for _ in range(n_cuts):
+        nrm = np.array([r.gauss(0, 1), r.uniform(-0.2, 0.9), r.gauss(0, 1)]); nrm /= np.linalg.norm(nrm); planes.append((nrm, r.uniform(0.55, 0.8)))
+    out = []
     for v in V:
         v = np.array(v); k = 1.0 + sum(a * math.sin(f * float(np.dot(v, w / (np.linalg.norm(w) + 1e-9))) * 3 + ph) for w, f, ph, a in waves)
-        lx, ly, lz = v[0] * rx * k, v[1] * ry * k, v[2] * rz * k
-        if ly > cut * ry: ly = cut * ry + (ly - cut * ry) * 0.3
+        q = v * k
+        for nrm, d in planes:                               # split faces: pull points beyond the plane back onto it
+            e = float(np.dot(q, nrm)) - d
+            if e > 0: q = q - nrm * e * 0.9
+        q = q * np.array(prop)
+        if q[1] > cut * prop[1]: q[1] = cut * prop[1] + (q[1] - cut * prop[1]) * 0.3
+        out.append(q)
+    return out
+# round 9: four distinct base shapes (court-28 photo: loaf, split-faced block, tall egg, low wedge), instanced with random
+# scale, mirror, yaw and a small tilt
+BOULDER_BASES = [_boulder_base(11, (1.15, 0.72, 0.85), 0, 0.10, 0.85),     # rounded loaf
+                 _boulder_base(23, (1.05, 0.70, 0.90), 4, 0.06, 0.80),     # split-faced block
+                 _boulder_base(37, (0.95, 0.85, 0.80), 1, 0.12, 0.90),     # tall egg, one fracture face
+                 _boulder_base(41, (1.25, 0.55, 0.95), 2, 0.08, 0.75)]     # low wedge
+def boulder(cx, cz, y, size, flat, seed):
+    """glacial boulder: one of BOULDER_BASES, random scale / mirror / yaw / tilt, sitting on the mulch"""
+    V, F = ICO2; r = random.Random(seed)
+    base = BOULDER_BASES[3 if flat and r.random() < 0.6 else r.randrange(4)]
+    s_ = size / 2; sx, sy_, sz = s_ * r.uniform(0.9, 1.15), s_ * r.uniform(0.85, 1.15), s_ * r.uniform(0.85, 1.1) * (1 if r.random() < 0.5 else -1)
+    yaw, tx, tz = r.uniform(0, 6.3), r.uniform(-0.2, 0.2), r.uniform(-0.2, 0.2)
+    cy, sy = math.cos(yaw), math.sin(yaw)
+    ymin = min(q[1] for q in base) * sy_
+    ycen = y - ymin - sy_ * r.uniform(0.25, 0.4)                    # base hidden in the mulch
+    pts, uvs = [], []
+    for v, q in zip(V, base):
+        lx, ly, lz = q[0] * sx, q[1] * sy_, q[2] * sz
         ly, lz = ly + lz * tz, lz - ly * tz; ly, lx = ly + lx * tx, lx - ly * tx    # small tilt
         pts.append((cx + lx * cy - lz * sy, ycen + ly, cz + lx * sy + lz * cy))
-        uvs.append((0.5 + math.atan2(v[2], v[0]) / (2 * math.pi), 0.5 + v[1] * 0.5))
-    g = r.uniform(0.92, 1.05); warm = r.uniform(0.0, 0.04)          # round 8: pale grey granite (court-28)
-    add_tris('boulder', pts, [tuple(f) for f in F], uvs, (g * (1 + warm), g, g * (1 - warm)))
+        uvs.append((0.5 + math.atan2(v[2], v[0]) / (2 * math.pi) + seed % 7 * 0.13, 0.5 + v[1] * 0.5))
+    tris = [tuple(f) for f in F] if sz > 0 else [(f[0], f[2], f[1]) for f in F]   # mirrored: keep the winding outward
+    g = r.uniform(0.92, 1.08); warm = r.uniform(0.05, 0.1)           # round 9: warm grey (court-28 ~#9c958a)
+    add_tris('boulder', pts, tris, uvs, (g * (1 + warm), g, g * (1 - warm * 1.3)))
 def boulders_edge(ring, yfn, seed, n_target):
     """varied stones (0.5-1.2 m) along the curb: uneven gaps, some touching / overlapping, some laid flat"""
     r = random.Random(seed); ln = LineString(offset_ring(ring, -0.5) + [offset_ring(ring, -0.5)[0]])
@@ -910,20 +964,23 @@ for side in (-0.6, 0.6):
     coll(list(LineString(NBPATH).offset_curve(side).coords), YL, Y0 + 0.2)
 coll(LineString(NBPATH).offset_curve(-0.5).coords[:], YL, Y0 + 1.0)
 # SE planter raised path: its walls are inside the SE_BED collider ring -> open the ring ends with walkables instead
-PL['walk'].append({'kind': 'flat', 'p': [list(RP(RP_T0, -1)), list(RP(RP_T1, -1)), list(RP(RP_T1, 1)), list(RP(RP_T0, 1))], 'y': YP})
+PL['walk'].append({'kind': 'flat', 'p': [list(map(float, q)) for q in list(RP_MID.exterior.coords)[:-1]], 'y': YP})
 for end in (0, 1):
     yb, n = RP_ENDS[end]
     for k in range(n):
         t0, t1 = (k / 3, (k + 1) / 3) if end == 0 else (RL - (k + 1) / 3, RL - k / 3)
-        PL['walk'].append({'kind': 'flat', 'p': [list(RP(t0, -1)), list(RP(t1, -1)), list(RP(t1, 1)), list(RP(t0, 1))], 'y': round(yb + (k + 1) * 0.15, 3), 'pocket': end == 1})
+        sg = RP_SEG[end]
+        PL['walk'].append({'kind': 'flat', 'p': [list(RP(t0, -1, sg)), list(RP(t1, -1, sg)), list(RP(t1, 1, sg)), list(RP(t0, 1, sg))], 'y': round(yb + (k + 1) * RP_RISE[end], 3), 'pocket': end == 1})
     for o in (-1.0, 1.0):
         t0, t1 = (0, RP_T0) if end == 0 else (RP_T1, RL)
-        coll([RP(t0, o * 0.9), RP(t1, o * 0.9)], min(0, yb), YP + 1.0)
+        coll([RP(t0, o * 0.9, RP_SEG[end]), RP(t1, o * 0.9, RP_SEG[end])], min(0, yb), YP + 1.0)
 for o in (-1.0, 1.0):
-    coll([RP(RP_T0, o), RP(RP_T1, o)], YP - 0.1, Y0 + 0.62)
+    P_ = _offs(o)
+    for a, b in zip(P_, P_[1:]): coll([a, b], YP - 0.1, Y0 + 0.62)
+PL['circles'].append({'x': round(RP_DRUM[0], 2), 'z': round(RP_DRUM[1], 2), 'r': 0.45, 'y0': YC, 'y1': round(_ydr, 3)})
 # beds facing the lowered walk: block a player standing below (skipped for players on the rose-level paving)
 ring_coll(ISLAND, YC, Y0 + 0.2)
-PL['rpath'] = {'a': RPATH[0], 'b': RPATH[1], 'w': RPATH_W}
+PL['rpath'] = {'p': [list(map(float, q)) for q in RPATH], 'w': RPATH_W}
 # sunk zone for the JS height override + depth cap (outline incl. a small margin for the cap)
 PL['sunk'] = {'poly': [list(map(lambda v: round(v, 3), q)) for q in list(SUNK.exterior.coords)[:-1]],
               'stair': {'c': SC, 'r0': SR0, 'r1': SR1, 'a0': SA0, 'a1': SA1, 'n': 6},
@@ -1053,7 +1110,7 @@ def tex_boulder():   # mottled grey / white granite: soft cloudy tone + dark mic
     for sc, amp in ((64, 26), (16, 14), (4, 8)):
         n = rng.normal(0, 1, (W // sc + 2, W // sc + 2)); n = np.array(Image.fromarray(((n + 3) * 40).clip(0, 255).astype(np.uint8)).resize((W + 2 * sc, W + 2 * sc), Image.BICUBIC))[sc:sc + W, sc:sc + W]
         base += (n / 120.0 - 1.0) * amp
-    a = np.zeros((W, W, 3)); a[:] = (176, 174, 168); a += base[..., None]          # round 8: pale grey granite (court-28)
+    a = np.zeros((W, W, 3)); a[:] = (170, 159, 143); a += base[..., None]          # round 9: warm grey granite (court-28 ~#9c958a)
     for col, n, rr in (((58, 54, 50), 5000, 1.6), ((190, 186, 176), 2200, 1.8), ((112, 102, 90), 3500, 1.5)):
         xs, ys = rng.integers(0, W, n), rng.integers(0, W, n)
         for x, y in zip(xs, ys):

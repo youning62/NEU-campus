@@ -118,3 +118,29 @@ Projections before modelling (pose at hfov 69.4, the earlier fit):
 | 4 | trees, middle | bare deciduous; the round-7 spruce at u~1020 removed | ok | – | ok | – | ok |
 | 5 | fat leafy trees u~150–500 | **not this module**: streetscape `tree-lindenFar` / `tree-pinoak` at x 25–44 (raycast) | | | | | |
 | 6 | Curry corner (round 7) | ok | ok | ok | ok | 2 columns | ok |
+
+## Round 9: path stair moved to the wall line
+- Zoomed photo: the stair is seen side-on. Its looped double rails run level on the landing (u 530–700) and then slope
+  down to the right. Its mouth sits in the planter wall between a brick pier (far cheek, u~840 v838) and a round granite
+  drum (near cheek, u~745 v872). At cap height +0.52 these back-project to (105.0,106.86) and (106.3,108.4), 2.0 m apart
+  along the wall.
+- New layout (`gen_geom.py` RP_F / RP_AX / RPATH):
+  - The flight rises SW, square to the wall, from the mouth centre (105.70,107.48), with no paved notch in front.
+  - 4 risers of 0.1875 m (photo ~4 to the bed level), treads 1/3 m.
+  - Landing to a bend 3 m in, then W to the old rose-side flight at (93.2,101.0).
+  - Drum r 0.45 at (106.63,108.59), top at the cap.
+  - The SE planter's NE edge now runs through the mouth chord.
+- Refit (eye floats; hfov 74 as before): `pose x 112.83 z 112.46 eye 1.54 yaw 48.1 pitch 5.9`, rms 18.7 px = 0.93 % OK.
+
+  | landmark | du | dv |
+  |---|---|---|
+  | drum | +18 | +21 |
+  | top step | −21 | −17 |
+
+  The brick pier projects to (851,844) against photo (840,838).
+- Rail obliquity: after the move the rails are seen side-on in the game as in the photo. The round-8 ~15° residual is gone,
+  because the flight now runs ~90° to the view instead of ~18°.
+- **Shot caveat.** `--exact` (fly) still clamps the feet to the walkable floor. At this camera the floor is the
+  site-sculpture-court / site-core paving at 0.07 (building-issues 12), not the lowered walk at -0.53. So every court-29
+  game shot has the eye ~0.6–0.7 m too high (game camera y 1.68 measured, wanted ~1.01), and the near field sits
+  ~100–140 px lower than the photo. The plan is checked by projection instead: `refs/overlay-court-29-plan.jpg`.

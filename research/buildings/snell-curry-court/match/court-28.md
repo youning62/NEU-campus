@@ -89,3 +89,10 @@ shot.mjs cam (feet y, vfov for 16:9): 98.94,0.00,85.65,125.9,5.3,73.5
 | 5 | boulders along the curb | big pale rounded stones shoulder to shoulder along the near curb | ok | ok | ok (0.6–1.0 m) | ~10 in view | ok, slightly cooler than the photo |
 | 6 | birch trunks u~410 and u~600–660 (960 px) | both present, trunks read white | ok | ok | ok | 2 groups | ok |
 | – | near island curb | still the round-7 CHECK residual (ultra-wide corner) | | | | | |
+
+## Round 9: boulders
+- Four distinct base shapes (`BOULDER_BASES`: rounded loaf, split-faced block, tall egg, low wedge), each instanced with
+  random scale (±15 %), mirror, yaw and a small tilt.
+- Warm grey: texture base (170,159,143), vertex warmth +5–10 %, aiming at the photo's ~#9c958a.
+- The shot still uses the round-7 refit pose. Fly mode clamps its feet (-0.53) to the floor at -0.04, so the eye is
+  ~0.5 m high here too.

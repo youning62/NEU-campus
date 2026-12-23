@@ -87,3 +87,13 @@ are kept in the gitignored `refs/user-2026-12/` folders and are reference only.
     (2000 px). A raycast says they are `streetscape` `tree-lindenFar` (34.6, 92.5) and `tree-pinoak` (43.6, 90.0), 70–80 m
     away, seen through the court. The owner's winter photos show only bare trees there. Streetscape owner: a winter or bare
     variant, or thinner crowns, there.
+
+15. **Photo-match shots cannot go below the walkable floor (court-28/29).** `--exact` sets `fly=1`. player.js still
+    clamps fly-mode feet to `walkable.heightAt`, so a fitted feet height below the floor is lost:
+    - court-29: wanted -0.67, got 0 (eye 1.68 measured in the page);
+    - court-28: wanted -0.53, got ~-0.04.
+
+    At court-29 the floor is the raised site-core / sculpture-court paving (item 12). The real walk there is the lowered
+    Curry walk. At court-28 the photo's heights put the camera ground ~0.45 below the court, but this module's pocket
+    ramp is only at -0.04 at (98.8,84.5). That may be part of the court-28 near-field residual; check the pocket ramp shape
+    there in a later round.

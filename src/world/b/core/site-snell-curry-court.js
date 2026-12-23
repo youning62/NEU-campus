@@ -11,7 +11,7 @@
 // reached by the 6-riser curved stair, the ramp along the Curry/Blackman wall and the walk down from the Hayden side;
 // lowered Curry walk -0.53 east of the 4-step stair from the rose plaza (court-29; BPDA terrain puts the Curry walk
 // ~0.8 m below the rose), ramping back to grade within 7 m; path across the SE planter at 0.22 (1 riser from the rose
-// side, 5 from the lowered walk).
+// side, 4 from the lowered walk, rising square to the planter wall, then bending W).
 // Below-grade rendering/walking: the engine's walkable floor is clamped at 0 and the legacy ground planes cover y<0, so
 // (1) heightAt is wrapped inside the sunken outline only, and (2) like greenline.js's open cuts, this module's meshes
 // draw at renderOrder -2 and an invisible depth cap (colorWrite off, renderOrder -1) over the sunken outline keeps the

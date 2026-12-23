@@ -61,3 +61,17 @@ Projections and back-projections at this pose (plan changes are marked **changed
 - Lamp 1 (93.9,78.0) and lamp 6 (97.7,86.5) are deleted. Neither appears in court-25, court-27 or court-28 (court-26 and
   court-29 cannot see those spots).
 - Lamp 2 is now at (86.2,85.2), triangulated with court-28. In this view it is about 4 % right of the photo lamp.
+
+## Round 9: refit with the 4-step stair foot and top
+The treads are hidden by the island. The stair's N rail is visible at u 467–563, so its two ends are used as the stair foot
+(95.95,94.9, rail top -0.6+0.9) and top (94.3,94.9, +0.9) landmarks.
+
+| fit | pose | rms | rail low end du |
+|---|---|---|---|
+| eye free | (94.09,76.70) eye 1.23 yaw 162.9 pitch 7.1 | 1.01 % | −38 |
+| eye 1.4 (saved) | (93.99,76.27) yaw 163.2 pitch 6.6 | 1.08 % OK | −32 |
+| eye 1.6 (used for the shot, because fly mode clamps a lower camera to the floor) | (93.86,75.72) yaw 163.6 pitch 6.1 | 1.32 % | −27 |
+
+- The free eye of 1.23 is below a 1.3 m physical bound, so the saved pose fixes eye at 1.4 m.
+- The rail top end fits within 9 px. The low end is ~30 px (~0.4 m at 20 m) left of the photo, so the stair foot agrees
+  within ~0.4 m. No move: this is consistent with round 7's verdict that court-27 and the ortho are right.
