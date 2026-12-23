@@ -13,6 +13,7 @@ import { makeKit, label, signedArea, THREE } from './_kit/index.js';
 import { nightGlow } from './_kit/index.js';
 import { STYLES, blankV, winRects, atlasMaterial } from './_international-village/atlas.js';
 import { textTexture } from '../../../core/util.js';
+import { handTrees } from '../../lib/handTrees.js';
 
 export const meta = {
   name: 'International Village',
@@ -455,21 +456,22 @@ export async function build(ctx) {
     door(F, e.L - 5.0, { w: 3.0, canopy: 3.0 });
   }
 
+  const podiumTrees = [];   // seasonal trees (handTrees after K.flush)
   // ---- podium (P, 5.5): dining-hall roof = landscaped courtyard ------------------------------------------
   K.flat(POLY.P, G0, 'roof');
   {
     const R = (() => { let s = 1155; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })();
-    const crowns = [], planters = [[-12, 520], [-3, 512], [6, 506], [-18, 530], [-8, 532], [2, 524], [10, 516], [-14, 540]];
+    const planters = [[-12, 520], [-3, 512], [6, 506], [-18, 530], [-8, 532], [2, 524], [10, 516], [-14, 540]];
     for (const [x, z] of planters) {
       K.box(4.2, 0.6, 2.2, x, G0, z, -0.71, 'mech');
       for (let k = 0; k < 2; k++) {
-        const g = new THREE.IcosahedronGeometry(1.5 + R() * 0.6, 0);
-        g.scale(1, 1.2, 1); g.translate(x + (k - 0.5) * 2.0 * 0.76, G0 + 2.6 + R() * 0.6, z - (k - 0.5) * 2.0 * 0.65);
-        crowns.push(g);
+        const r = 1.5 + R() * 0.6, yc = G0 + 2.6 + R() * 0.6, tx = x + (k - 0.5) * 2.0 * 0.76, tz = z - (k - 0.5) * 2.0 * 0.65;
+        const g = new THREE.IcosahedronGeometry(r, 0);
+        g.scale(1, 1.2, 1); g.translate(tx, yc, tz);
+        podiumTrees.push({ x: tx, y: G0 + 0.6, z: tz, h: yc + r * 1.1 - G0 - 0.6, w: r * 1.7, crowns: [g] });
       }
       K.box(0.8, 0.4, 0.8, x, G0 + 0.6, z, -0.71, 'hedge');
     }
-    for (const g of crowns) K.add('hedge', g);
   }
 
   // ---- signage: CAFE CROSSING (red vinyl letters on the Tremont glass + over the corner door) ---------------
@@ -501,6 +503,8 @@ export async function build(ctx) {
     K.add(key, g);
   }
   K.flush(ctx.scene);
+  // podium courtyard trees: seasonal (lib/handTrees.js: own mesh, bare in winter), not in the evergreen 'hedge' mesh
+  await handTrees(ctx, podiumTrees, { name: 'columbus:international-village:trees', module: 'international-village', sp: 'zelkova' });
 
   // ---- colliders ---------------------------------------------------------------------------------------------
   const hs = { A: 29.5, J: 30, N8: 8, C: 44.5, D: 63, E: 59, F: 21.5, F2: 16.5, T: 67, P: G0 };

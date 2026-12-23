@@ -7,10 +7,15 @@
 //                    summer full dark green, autumn thinner yellow / orange / red), larch / dawn-redwood tiles
 //                    recoloured (green in spring / summer, russet in autumn); evergreen tiles (spray, leaf) a little
 //                    lighter outside winter. Winter = the original atlas (as exported: bare twigs).
-//                    Skipped in GLB roots that carry 'leaf_' materials (season export: they have real leaf cards).
+//                    Next to a 'leaf_' layer (season export: real leaf cards) the twig tile is cleared outside winter
+//                    (the leaf cards replace the twig cards); only the larch / evergreen tiles change.
 //   leaf_*        (treekit Batch(leaves=True) season export, or any Blender material with that prefix)
-//                 -> hidden in winter; otherwise its map is recoloured per season (texture swap).
+//                 -> hidden in winter; otherwise its map is recoloured per season (texture swap), and each plant
+//                    gets its own hue from its key floor(U) (treekit LEAF_KEYS; uniforms, no extra draw calls).
 //   ground grass  (mesh 'ground-grass', and module meshes named '...:lawn') -> base-colour tint per season.
+//   uc-decal      (Snell undercroft atlas, research/buildings/snell-library/undercroft): its planting regions are all
+//                 evergreen (boxwood / rhododendron masses, treekit spruce spray); like the treekit evergreens they are
+//                 a little lighter outside winter (copy of the atlas with only those regions changed).
 // Streetscape greenery and the campusSouth courtyard trees switch their own instanced trees (they listen to onSeason).
 import * as THREE from 'three';
 import { getSeason, onSeason } from '../../core/season.js';
@@ -83,18 +88,23 @@ function opaquePts(data, w, [x0, y0, x1, y1], stride = 2) {
 const T_RECT = (S) => { const T = S / 2; return { twig: [0, 0, T, T], spray: [T, 0, S, T], larch: [0, T, T / 2, S], larch_w: [T / 2, T, T, S], leaf: [T, T, S, S] }; };
 const atlasCache = new Map();
 /** per-season copy of a treekit atlas texture (null for winter = use the original) */
-export function treekitAtlas(src, s) {
+export function treekitAtlas(src, s, paintTwig = true) {
   if (s === 'winter' || !src?.image?.width) return null;
-  const key = (src.name || src.uuid) + ':' + src.image.width + ':' + s;
+  const key = (src.name || src.uuid) + ':' + src.image.width + ':' + s + (paintTwig ? '' : ':bare');
   if (atlasCache.has(key)) return atlasCache.get(key);
   const t0 = performance.now();
   const { data, w, h, g } = pixelsOf(src.image), Rr = T_RECT(w);
   const scale = w / 1024;
   // twig tile: leaves around the twigs (the twigs stay visible between them)
-  { const [x0, y0, x1, y1] = Rr.twig; g.save(); g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip(); }
-  paintLeaves(g, opaquePts(data, w, Rr.twig), s, 911, { scale, density: 1 });
-  g.restore();
+  if (paintTwig) {
+    { const [x0, y0, x1, y1] = Rr.twig; g.save(); g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip(); }
+    paintLeaves(g, opaquePts(data, w, Rr.twig), s, 911, { scale, density: 1 });
+    g.restore();
+  }
   const out = g.getImageData(0, 0, w, h).data;
+  // under a leaf layer the twig cards are dropped outside winter (the leaf image draws its own twigs): the cards cost
+  // overdraw only, and alpha-clipped texels skip the lighting
+  if (!paintTwig) { const [x0, y0, x1, y1] = Rr.twig; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) out[(y * w + x) * 4 + 3] = 0; }
   // tiles drawn by the original atlas keep their texels; recolour larch tiles, lift evergreens a little
   const tint = (rect, fn) => { const [x0, y0, x1, y1] = rect; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * w + x) * 4; if (out[i + 3] > 127) fn(out, i); } };
   const lum = (d, i) => (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11);
@@ -137,6 +147,59 @@ export function leafMap(src, s) {
   return t;
 }
 
+// per-plant leaf hue (treekit leaf-card key floor(U) = 0..7): [multiplier (sRGB-ish, applied linear), target sRGB hex, mix]
+// The target is the colour an average leaf of that plant shows (keeps the texel's light / dark variation). Key 0 = as is.
+const KEYS = {
+  spring: [[[1, 1, 1]], [[1.08, 1.1, 0.88]], [[0.88, 1, 0.9]], [[1, 1, 1], '#f1ede6', 0.72], [[1, 1.06, 1]], [[1, 1, 1], '#efb3c6', 0.66], [[0.95, 1.05, 0.85]], [[1.04, 1, 0.92]]],
+  summer: [[[1, 1, 1]], [[0.84, 0.94, 0.86]], [[1.12, 1.08, 0.82]], [[0.94, 1, 1.06]], [[1.04, 1.12, 0.9]], [[0.8, 0.88, 0.8]], [[1, 1.04, 0.95]], [[1.14, 1.06, 0.88]]],
+  autumn: [[[1, 1, 1]], [[1, 1, 1], '#bf3a1e', 0.62], [[1, 1, 1], '#e8c43a', 0.6], [[1, 1, 1], '#db7a20', 0.55], [[1, 1, 1], '#8d9030', 0.55], [[1, 1, 1], '#8f4c24', 0.6], [[1, 1, 1], '#ecd04a', 0.45], [[1, 1, 1], '#cc531c', 0.5]],
+};
+const leafU = { uLeafMul: { value: Array.from({ length: 8 }, () => new THREE.Vector3(1, 1, 1)) }, uLeafTgt: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uLeafLum: { value: 0.1 } };
+const _c = new THREE.Color();
+const lumL = (c) => c.r * 0.3 + c.g * 0.59 + c.b * 0.11;
+function setLeafKeys(s) {
+  const K = KEYS[s]; if (!K) return;
+  let L = 0; for (const h of LEAF[s].cols) L += lumL(_c.set(h)); leafU.uLeafLum.value = L / LEAF[s].cols.length;
+  K.forEach(([m, t, a], i) => { leafU.uLeafMul.value[i].set(...m); if (t) { _c.set(t); leafU.uLeafTgt.value[i].set(_c.r, _c.g, _c.b, a); } else leafU.uLeafTgt.value[i].set(0, 0, 0, 0); });
+}
+function patchLeafMaterial(m) {
+  if (m.userData.leafKeys) return; m.userData.leafKeys = true;
+  const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;   // chain (lib/matEnhance.js may have patched it)
+  m.onBeforeCompile = (sh, r) => {
+    if (prev !== THREE.Material.prototype.onBeforeCompile) prev.call(m, sh, r);
+    Object.assign(sh.uniforms, leafU);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vLeafKey;')
+      .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\nvLeafKey = floor(vMapUv.x);\n#else\nvLeafKey = 0.0;\n#endif');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLeafKey;\nuniform vec3 uLeafMul[8];\nuniform vec4 uLeafTgt[8];\nuniform float uLeafLum;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      { int k = int(clamp(vLeafKey + 0.5, 0.0, 7.0)); vec4 tg = uLeafTgt[k];
+        float l = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+        diffuseColor.rgb = mix(diffuseColor.rgb * uLeafMul[k], tg.rgb * (l / max(uLeafLum, 1e-3)), tg.a); }`);
+  };
+  m.customProgramCacheKey = () => (prevKey !== THREE.Material.prototype.customProgramCacheKey ? prevKey.call(m) : '') + '|leafKeys1';
+  m.needsUpdate = true;
+}
+
+// ---------------------------------------------------------------- decal atlases with evergreen planting regions
+// material name -> regions (pixels of a 2048-wide atlas, top-left origin, = the generator's REG)
+const DECAL_EVERGREEN = { 'uc-decal': [[1280, 0, 1792, 256], [256, 784, 496, 1024]] };   // boxwood, spruce
+const decalLive = new Map();   // material -> its current seasonal copy (disposed when replaced)
+function decalVariant(m, src, s) {
+  const old = decalLive.get(m); if (old) { old.dispose(); decalLive.delete(m); }
+  if (s === 'winter' || !src?.image?.width) return null;
+  const { data, w, h } = pixelsOf(src.image), out = new Uint8ClampedArray(data), k = w / 2048;
+  const lift = s === 'spring' ? [1.08, 1.16, 1.02] : [1.06, 1.1, 1.04];
+  for (const [x0, y0, x1, y1] of DECAL_EVERGREEN[m.name]) {
+    for (let y = Math.round(y0 * k); y < Math.round(y1 * k); y++) for (let x = Math.round(x0 * k); x < Math.round(x1 * k); x++) {
+      const i = (y * w + x) * 4; if (out[i + 3] <= 127) continue;
+      out[i] = Math.min(255, out[i] * lift[0]); out[i + 1] = Math.min(255, out[i + 1] * lift[1]); out[i + 2] = Math.min(255, out[i + 2] * lift[2]);
+    }
+  }
+  const t = dataTexture(out, w, h, src); t.name = (src.name || m.name) + '-' + s;
+  decalLive.set(m, t);
+  return t;
+}
+
 // ---------------------------------------------------------------- scene scan
 const orig = new WeakMap();   // material -> its authored map / colour (a re-scan must not take a seasonal copy for it)
 const map0 = (m) => { if (!orig.has(m)) orig.set(m, { map: m.map, color: m.color?.clone() }); return orig.get(m); };
@@ -146,26 +209,32 @@ let applied = null;           // the apply() of the latest scan (earlier scans a
  * GLBs later) and keep them in step with the season. Returns { apply(s), stats }.
  */
 export function installSeasons(ctx) {
-  const twig = new Map(), leafMats = new Map(), grass = new Map();
+  const twig = new Map(), leafMats = new Map(), grass = new Map(), decals = new Map();
   const leafRoots = new Set();
-  // GLB roots that carry season leaf cards (their twig cards stay twigs)
+  // GLB roots that carry season leaf cards (stats only)
   for (const r of ctx.scene.children) { let has = false; r.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (/^leaf_/i.test(m.name || '')) has = true; }); if (has) leafRoots.add(r); }
   for (const r of ctx.scene.children) {
     r.traverse((o) => {
       if (!o.isMesh) return;
       for (const m of [].concat(o.material)) {
         const n = m.name || '';
+        if (DECAL_EVERGREEN[n] && m.map && !decals.has(m)) decals.set(m, map0(m).map);
         if (/^leaf_/i.test(n)) { const e = leafMats.get(m) || leafMats.set(m, { map0: map0(m).map, meshes: new Set() }).get(m); e.meshes.add(o); }
-        else if (/^treekit_twig/.test(n) && m.map && !leafRoots.has(r)) { if (!twig.has(m)) twig.set(m, map0(m).map); }
+        else if (/^treekit_twig/.test(n) && m.map) {   // twig cards with a leaf layer beside them (same treekit object) stay bare twigs
+          const bare = !!o.parent?.children.some((c) => c.isMesh && [].concat(c.material).some((x) => /^leaf_/i.test(x.name || '')));
+          const e = twig.get(m); if (!e) twig.set(m, { map0: map0(m).map, bare }); else e.bare ||= bare;
+        }
       }
       if ((o.name === 'ground-grass' || /:lawn$/.test(o.name)) && !Array.isArray(o.material) && o.material.color && !grass.has(o.material)) grass.set(o.material, map0(o.material).color);
     });
   }
   const apply = (s) => {
-    for (const [m, map0] of twig) { const v = treekitAtlas(map0, s); m.map = v || map0; m.needsUpdate = true; }
+    for (const [m, e] of twig) { const v = treekitAtlas(e.map0, s, !e.bare); m.map = v || e.map0; m.needsUpdate = true; }
+    for (const [m, src] of decals) { m.map = decalVariant(m, src, s) || src; m.needsUpdate = true; }
+    setLeafKeys(s);
     for (const [m, e] of leafMats) {
       const winter = s === 'winter'; for (const o of e.meshes) o.visible = !winter;
-      if (!winter && e.map0) { m.map = leafMap(e.map0, s) || e.map0; m.needsUpdate = true; }
+      if (!winter && e.map0) { patchLeafMaterial(m); m.map = leafMap(e.map0, s) || e.map0; m.needsUpdate = true; }
     }
     const k = GRASS[s];
     for (const [m, c0] of grass) m.color.setRGB(c0.r * k[0], c0.g * k[1], c0.b * k[2]);
@@ -173,7 +242,7 @@ export function installSeasons(ctx) {
   if (!applied) onSeason((s) => applied(s));
   applied = apply;
   apply(getSeason());
-  const stats = { treekitTwig: twig.size, leafMaterials: leafMats.size, leafRoots: leafRoots.size, grass: grass.size };
+  const stats = { treekitTwig: twig.size, twigUnderLeaves: [...twig.values()].filter((e) => e.bare).length, leafMaterials: leafMats.size, leafRoots: leafRoots.size, grass: grass.size, decals: decals.size };
   console.log(`[season] ${getSeason()}: ${JSON.stringify(stats)}`);
   return { apply, stats };
 }

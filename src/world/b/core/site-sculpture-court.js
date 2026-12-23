@@ -66,7 +66,7 @@ export async function build(ctx) {
   for (const [[x, z], a] of pr.bigbelly) C.addBox(x, z, 1.4, 0.7, -a, 0, 1.3);
   for (const [[x, z], a] of pr.benches) C.addBox(x, z, 1.85, 0.6, -a, 0, 0.5);
   C.addPolyline(pr.seatwall.pts, 0, 0.46);                                             // curved granite seat wall (island 15)
-  for (const [k, x, z, , r] of pr.trees || []) C.addCircle(x, z, k === 'conifer' ? Math.max(0.15, r * 0.12) : k === 'multi' || k === 'birch' ? 0.45 : r + 0.05, 0, 4.0, 8);   // trunks
+  for (const [k, x, z, , r] of pr.trees || []) C.addCircle(x, z, k === 'conifer' || k === 'pconifer' ? Math.max(0.15, r * 0.12) : k === 'multi' || k === 'birch' ? 0.45 : r + 0.05, 0, 4.0, 8);   // trunks
   C.addCircle(pr.sphere.c[0], pr.sphere.c[1], pr.sphere.basin, 0, 0.4, 20);
   C.addCircle(pr.sphere.c[0], pr.sphere.c[1], pr.sphere.r, 0, 3.0, 12);
   C.addCircle(pr.harp[0], pr.harp[1], 0.66, 0, 2.0, 12);
