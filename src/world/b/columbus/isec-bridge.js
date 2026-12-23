@@ -149,6 +149,21 @@ function upGlowTexture() { // emissive: bright at the base of a fin, fading upwa
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
   }, { srgb: false, mipmaps: false });
 }
+function stairPerfTexture() { // round 11 (snell-42): Cor-Ten wall of the grand stair, tall rectangular perforations of mixed
+  // widths in close columns, ~45 % open (see-through, alpha-tested). 512 px tile = 2 m (256 px/m), 14 columns of ~0.14 m.
+  const r = rng(43);
+  return canvasTexture(512, 512, (g, w, h) => {
+    g.fillStyle = '#9a5232'; g.fillRect(0, 0, w, h);
+    for (let k = 0; k < 900; k++) { const v = r(); g.fillStyle = `rgba(${110 + v * 60},${50 + v * 30},${24 + v * 14},0.25)`; g.fillRect(r() * w, r() * h, 2 + r() * 14, 2 + r() * 14); }
+    g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000';   // opaque cutter (the mottling fill is 25 % alpha)
+    const cw = w / 14;
+    for (let col = 0; col < 14; col++) {
+      let y = r() * 30;
+      while (y < 490) { const hh = 45 + r() * 140, ww = cw * (0.4 + r() * 0.35); if (y + hh > 506) break; if (r() < 0.85) g.fillRect(col * cw + (cw - ww) * r(), y, ww, hh); y += hh + 10 + r() * 14; }
+    }
+    g.globalCompositeOperation = 'source-over';
+  }, { repeat: [1, 1] });
+}
 function perfTextures() { // "barcode" perforation (random vertical rectangles), holes dark by day / glowing by night
   const r = rng(19), holes = [];
   for (let col = 0; col < 32; col++) {
@@ -165,19 +180,22 @@ function perfTextures() { // "barcode" perforation (random vertical rectangles),
   }, { repeat: [1, 1], srgb: false });
   return { map, em };
 }
-function wireMeshTexture() { // stainless woven rope mesh, X-Tend style (owner photos 22 / 24): large ~70 mm diamonds (14 x 15 per
-  // metre) of thin wire; alpha-tested, so the gaps are fully clear and the mesh reads mostly see-through. UV = metres.
+function wireMeshTexture() { // stainless woven rope mesh, X-Tend style (owner photos 22 / 24): ~70 mm diamonds of thin grey wire
+  // with ferrule dots at the crossings; round 11: crossings jittered per cell (softer, slightly irregular diamonds, like
+  // the hand-tensioned rope mesh), wire darker. Alpha-tested, so the gaps are clear. UV = metres; 512 px tile = 1 m.
   return canvasTexture(512, 512, (g, w, h) => {
     g.clearRect(0, 0, w, h);
-    g.strokeStyle = 'rgba(150,155,160,1)'; g.lineWidth = 1.8; g.lineCap = 'round';
-    const nx = 14, ny = 30, cw = w / nx, ch = h / ny;   // diamonds 71 mm wide x 67 mm tall (each spans two rows)
-    for (let i = -1; i <= nx; i++) for (let j = 0; j < ny; j++) {
-      const x = i * cw + (j % 2 ? cw / 2 : 0), y = j * ch;
-      g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + cw * 0.32, y + ch * 0.5, x + cw / 2, y + ch); g.stroke();
-      g.beginPath(); g.moveTo(x + cw, y); g.quadraticCurveTo(x + cw * 0.68, y + ch * 0.5, x + cw / 2, y + ch); g.stroke();
+    let r = 91; const rnd = () => ((r = (r * 16807) % 2147483647) / 2147483647);
+    const nx = 17, ny = 19, cw = w / nx, ch = h / ny;   // diamonds 59 x 53 mm (round 11: smaller, photo 24 near guard)
+    const J = []; for (let j = 0; j <= ny; j++) { J.push([]); for (let i = 0; i <= nx; i++) J[j].push([(rnd() - 0.5) * cw * 0.26, (rnd() - 0.5) * ch * 0.22]); }
+    const P = (i, j) => { const ii = ((i % nx) + nx) % nx, jj = ((j % ny) + ny) % ny; return [i * cw + (j % 2 ? cw / 2 : 0) + J[jj][ii][0], j * ch + J[jj][ii][1]]; };
+    g.strokeStyle = 'rgba(112,117,122,1)'; g.lineWidth = 1.5; g.lineCap = 'round';
+    for (let j = -1; j <= ny; j++) for (let i = -1; i <= nx; i++) {
+      const a = P(i, j), bl = j % 2 ? P(i, j + 1) : P(i - 1, j + 1), br = j % 2 ? P(i + 1, j + 1) : P(i, j + 1);
+      for (const b of [bl, br]) { g.beginPath(); g.moveTo(a[0], a[1]); g.quadraticCurveTo((a[0] + b[0]) / 2 + (b[0] - a[0]) * 0.2, (a[1] + b[1]) / 2 - (b[1] - a[1]) * 0.06, b[0], b[1]); g.stroke(); }
     }
-    g.fillStyle = 'rgba(150,155,160,1)';   // ferrule crossings
-    for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) { const x = i * cw + (j % 2 ? cw / 2 : 0), y = j * ch; g.fillRect(x - 2, y - 2, 4, 4); }
+    g.fillStyle = 'rgba(150,155,160,1)';   // ferrule dots at the crossings
+    for (let j = 0; j <= ny; j++) for (let i = -1; i <= nx; i++) { const [x, y] = P(i, j); g.beginPath(); g.arc(x, y, 2.4, 0, Math.PI * 2); g.fill(); }
   }, { repeat: [1, 1] });
 }
 function gratingTexture() { // dark steel bar grating (owner photo 24): bearing bars every 30 mm, cross bars every 100 mm. UV = metres.
@@ -331,6 +349,7 @@ export async function build(ctx) {
   const perfMat = new THREE.MeshStandardMaterial({ map: pt.map, roughness: 0.8, metalness: 0.2, emissive: 0xffd49a, emissiveMap: pt.em, emissiveIntensity: 0, side: THREE.DoubleSide });
   nightGlow(ctx, perfMat, 1.6);
   K.defMat('perf', perfMat);
+  K.defMat('stairPerf', new THREE.MeshStandardMaterial({ map: stairPerfTexture(), roughness: 0.8, metalness: 0.15, alphaTest: 0.5, side: THREE.DoubleSide }));
   K.defMat('deck', new THREE.MeshStandardMaterial({ map: deckTexture(), roughness: 0.92, metalness: 0 }));
   K.defMat('graniteJ', new THREE.MeshStandardMaterial({ map: graniteTexture(), roughness: 0.78, metalness: 0 }));
   // shared kit keys: 'glassRail' (polycarbonate behind the fins), 'aluminum' (handrails).
@@ -611,17 +630,35 @@ export async function build(ctx) {
       const a = [STAIR_FOOT[0] + nx * oc, STAIR_FOOT[1] + nz * oc], b = [top[0] + nx * oc, top[1] + nz * oc];
       const Qs = resample([a, b], 0.4).map((q) => ({ ...q, y: Math.max(rise, pitch(q.s)) + 0.2 }));
       const n = Qs.length - 1;
-      // granite cheek wall: both faces + top, from grade; end cap at the foot
-      K.add('graniteJ', strip(Qs, 0, n, -CW / 2, () => 0, (q) => q.y, { uScale: 2, vScale: 2 }));
-      K.add('graniteJ', strip(Qs, 0, n, CW / 2, () => 0, (q) => q.y, { uScale: 2, vScale: 2 }));
-      K.add('graniteJ', band(Qs, 0, n, -CW / 2, CW / 2, (q) => q.y, false, 2));
-      K.add('graniteJ', panel(a[0], 0, a[1], 0.02, Qs[0].y, CW, ang));
-      // stainless guard with mesh infill on top of the cheek wall (owner photo 22), east side; the west side has
-      // the low granite cheek + wall-mounted handrail only
+      // granite cheek wall: both faces + top, from grade; end cap at the foot (east side only: on the west the
+      // perforated Cor-Ten wall runs straight up from the tread ends, snell-42)
+      if (nx * sd > 0) {
+        K.add('graniteJ', strip(Qs, 0, n, -CW / 2, () => 0, (q) => q.y, { uScale: 2, vScale: 2 }));
+        K.add('graniteJ', strip(Qs, 0, n, CW / 2, () => 0, (q) => q.y, { uScale: 2, vScale: 2 }));
+        K.add('graniteJ', band(Qs, 0, n, -CW / 2, CW / 2, (q) => q.y, false, 2));
+        K.add('graniteJ', panel(a[0], 0, a[1], 0.02, Qs[0].y, CW, ang));
+      }
+      // stainless guard with mesh infill on top of the cheek wall (owner photo 22), east side
       if (nx * sd > 0) {
         K.add('wireMesh', strip(Qs, 0, n, 0, (q) => q.y + 0.06, (q) => q.y + 0.98));
         for (let i = 0; i < n; i++) K.add('stainless', tube([Qs[i].x, Qs[i].y + 1.02, Qs[i].z], [Qs[i + 1].x, Qs[i + 1].y + 1.02, Qs[i + 1].z], 0.021, 10));
         { const ga = Math.atan2(Qs[n].z - Qs[0].z, Qs[n].x - Qs[0].x); for (let i = 0; i <= n; i += 4) K.add('stainless', panel(Qs[i].x, Qs[i].y, Qs[i].z, 0.05, 1.02, 0.012, ga)); }   // round 9: flat-bar posts
+      } else {
+        // round 11 (snell-42 photo, pose x 75.69 z 161.38 eye 3.2 yaw 170.1): the west side is a tall perforated Cor-Ten
+        // wall at the tread ends (no granite cheek). Back-projected: its top runs at deck level (~4.25) at the stair head and eases down
+        // to ~2.7 m at the foot, where it drops to grade; in plan it bows slightly outward (convex arc toward the court).
+        const BOW = 0.35, ow = sd * (SW / 2 + 0.03), pw = [];
+        for (let k = 0; k <= 24; k++) { const t = k / 24, bo = ow + sd * BOW * Math.sin(Math.PI * t); pw.push([STAIR_FOOT[0] + dx * t + nx * bo, STAIR_FOOT[1] + dz * t + nz * bo]); }
+        const Qw = resample(pw, 0.4), m = Qw.length - 1;
+        // top: convex arc, nearly level near the head and dropping toward the foot (snell-42); solid 0.6 m Cor-Ten cap
+        // band over the perforated panel, which runs down to grade (the solid stair hides it below the treads)
+        const topY = (s) => 2.7 + (Y_NORTH + 0.1 - 2.7) * Math.sin(Math.PI * Math.min(1, s / L) / 2);
+        const CAP = 0.6, capLo = (q) => topY(q.s) - CAP;
+        K.add('stairPerf', strip(Qw, 0, m, 0, () => 0, capLo, { uScale: 2, vScale: 2, vAbs: true }));
+        for (const d of [-0.015, 0.015]) K.add('cortenSheet', strip(Qw, 0, m, d, capLo, (q) => topY(q.s), { uScale: 2.5, vScale: 2.5 }));   // cap band
+        K.add('cortenSheet', band(Qw, 0, m, -0.015, 0.015, (q) => topY(q.s), false, 1));                                      // top edge
+        K.add('cortenSheet', band(Qw, 0, m, -0.015, 0.015, capLo, false, 1));                                                 // cap underside
+        K.add('cortenSheet', panel(Qw[0].x, 0, Qw[0].z, 0.03, topY(0), 0.06, ang + Math.PI / 2));                             // end at grade
       }
       ctx.colliders.addPolyline([[STAIR_FOOT[0] + nx * sd * SW / 2, STAIR_FOOT[1] + nz * sd * SW / 2], [top[0] + nx * sd * SW / 2, top[1] + nz * sd * SW / 2]], 0, Y_NORTH + 1.3);
     }
@@ -642,6 +679,9 @@ export async function build(ctx) {
   {
     // charcoal panels with a slight purple-brown cast and a brushed sheen (photo 24)
     K.defMat('elevPanel', new THREE.MeshStandardMaterial({ color: 0x3a3a40, roughness: 0.78, metalness: 0.12 }));   // round 10: matte charcoal, no streaks
+    K.defMat('brushedShade', new THREE.MeshStandardMaterial({ map: brushedTexture(), color: 0x585c60, roughness: 0.4, metalness: 1.0, envMapIntensity: 0.3 }));   // round 11: recess lining in shade (photo 24)
+    K.defMat('carDark', new THREE.MeshStandardMaterial({ color: 0x0e1012, roughness: 0.6, metalness: 0.0 }));
+    K.defMat('leafGlass', new THREE.MeshStandardMaterial({ color: 0x9aa4aa, transparent: true, opacity: 0.12, roughness: 0.05, metalness: 0.5, side: THREE.DoubleSide, depthWrite: false }));
     K.defMat('elevJoint', new THREE.MeshStandardMaterial({ color: 0x060607, roughness: 0.9, metalness: 0.0 }));
     K.defMat('grating', new THREE.MeshStandardMaterial({ map: gratingTexture(), roughness: 0.6, metalness: 0.5 }));
     K.defMat('bPlate', new THREE.MeshStandardMaterial({ map: bPlateTexture(), roughness: 0.5, metalness: 0.1 }));
@@ -691,25 +731,25 @@ export async function build(ctx) {
     // north-west viewpoint the north part of the back is hidden and the south return reads as a wide stainless face
     // (seam + call button). At the back: two stainless leaves with tall vision glass, then a 0.37 m jamb with the "B" plate.
     const VB = WV + SK, LIP = 0.05, uJb = uP1 - 0.37, uLf = uJb - 1.24;
-    bx(uP0, uP1, WV, VB, Y_NORTH + PH - 0.02, Y_NORTH + PH, 'brushed');                 // soffit
-    bx(uP0, uP0 + 0.02, WV, VB, Y_NORTH, Y_NORTH + PH, 'brushed');                     // north return
+    bx(uP0, uP1, WV, VB, Y_NORTH + PH - 0.02, Y_NORTH + PH, 'brushedShade');            // soffit (in shade)
+    bx(uP0, uP0 + 0.02, WV, VB, Y_NORTH, Y_NORTH + PH, 'brushedShade');                // north return
     bx(uP1 - 0.02, uP1, WV, VB, Y_NORTH, Y_NORTH + PH, 'brushed');                     // south return
     bx(uP1 - 0.03, uP1 - 0.02, WV + SK * 0.42, WV + SK * 0.42 + 0.006, Y_NORTH, Y_NORTH + PH, 'elevJoint');   // return seam
-    bx(uP0, uLf, VB - 0.02, VB, Y_NORTH, Y_NORTH + PH, 'brushed');                     // back wall north of the leaves
+    bx(uP0, uLf, VB - 0.02, VB, Y_NORTH, Y_NORTH + PH, 'brushedShade');                // back wall north of the leaves
     bx(uJb, uP1, VB - 0.02, VB, Y_NORTH, Y_NORTH + PH, 'brushed');                     // jamb panel ("B" plate)
-    bx(uLf, uJb, VB - 0.02, VB, Y_NORTH + DH, Y_NORTH + PH, 'brushed');                // transom over the leaves
-    bx(uLf, uJb, VB - 0.01, VB, Y_NORTH, Y_NORTH + DH, 'elevJoint');                   // car behind the leaves (dark)
+    bx(uLf, uJb, VB - 0.02, VB, Y_NORTH + DH, Y_NORTH + PH, 'brushedShade');           // transom over the leaves
+    bx(uLf, uJb, VB - 0.01, VB, Y_NORTH, Y_NORTH + DH, 'carDark');                     // car behind the leaves (dark)
     for (const [l0, l1] of [[uLf, uLf + 0.615], [uLf + 0.625, uJb]]) {                 // two leaves, tall vision glass
       const g0 = Y_NORTH + 0.25, g1 = Y_NORTH + DH - 0.12;                           // leaf frame round a tall glass panel
-      bx(l0, l0 + 0.08, VB - 0.05, VB - 0.03, Y_NORTH, Y_NORTH + DH, 'brushed');
-      bx(l1 - 0.08, l1, VB - 0.05, VB - 0.03, Y_NORTH, Y_NORTH + DH, 'brushed');
-      bx(l0 + 0.08, l1 - 0.08, VB - 0.05, VB - 0.03, Y_NORTH, g0, 'brushed');
-      bx(l0 + 0.08, l1 - 0.08, VB - 0.05, VB - 0.03, g1, Y_NORTH + DH, 'brushed');
-      bx(l0 + 0.08, l1 - 0.08, VB - 0.042, VB - 0.038, g0, g1, 'slotGlass');
-      bx(l0 + 0.08, l1 - 0.08, VB - 0.012, VB - 0.01, g0, g1, 'glassDarkSolid');       // dim car interior behind the glass
+      bx(l0, l0 + 0.08, VB - 0.05, VB - 0.03, Y_NORTH, Y_NORTH + DH, 'stainless');
+      bx(l1 - 0.08, l1, VB - 0.05, VB - 0.03, Y_NORTH, Y_NORTH + DH, 'stainless');
+      bx(l0 + 0.08, l1 - 0.08, VB - 0.05, VB - 0.03, Y_NORTH, g0, 'stainless');
+      bx(l0 + 0.08, l1 - 0.08, VB - 0.05, VB - 0.03, g1, Y_NORTH + DH, 'stainless');
+      bx(l0 + 0.08, l1 - 0.08, VB - 0.042, VB - 0.038, g0, g1, 'leafGlass');             // faint reflection
+      bx(l0 + 0.08, l1 - 0.08, VB - 0.012, VB - 0.01, g0, g1, 'carDark');               // dark car interior behind the glass
     }
     for (const [u0, u1, y0, y1] of [[uP0 - LIP, uP0, Y_NORTH, Y_NORTH + PH + LIP], [uP1, uP1 + LIP, Y_NORTH, Y_NORTH + PH + LIP], [uP0, uP1, Y_NORTH + PH, Y_NORTH + PH + LIP]])
-      bx(u0, u1, WV - 0.02, WV + 0.01, y0, y1, 'brushed');                            // thin outer lip
+      bx(u0, u1, WV - 0.02, WV + 0.01, y0, y1, 'stainless');                            // thin outer lip
     const uBp = (uJb + uP1) / 2;
     bx(uBp - 0.06, uBp + 0.06, VB - 0.028, VB - 0.02, Y_NORTH + 1.4, Y_NORTH + 1.52, 'bPlate');      // "B" plate
     bx(uP1 - 0.028, uP1 - 0.02, WV + SK * 0.25 - 0.03, WV + SK * 0.25 + 0.03, Y_NORTH + 0.95, Y_NORTH + 1.15, 'elevJoint');   // call panel on the south return

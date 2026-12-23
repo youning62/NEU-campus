@@ -131,7 +131,11 @@ for a_, b_, c_ in triangulate(TERRACE, 3.0):      # textured plank layer, planks
 # ramp slab (concrete), stair (granite), banks / strip / slope (planted, mulch)
 mass(RAMP, lambda x, z: ramp_h(x, z), hexc(P['board']), hexc('#b2aea6'), cell=1.0)
 mass(BANK_E, bank_e_h, hexc(P['board']), hexc(P['mulch']), cell=1.4)
-mass(STRIP, strip_h, hexc(P['board']), hexc(P['mulch']), cell=1.4)
+mass(STRIP, strip_h, hexc(P['board']), hexc('#7a6248'), cell=1.4)   # round 11 (photo 14): lighter brown mulch under the terrace rail
+# round 11 (photo 14): river-cobble strip along the ramp's edge at the foot of the bed
+_COB = STRIP.intersection(RAMP_SW.buffer(0.55)).difference(RAMP.buffer(0.05))
+if not _COB.is_empty:
+    top_surface(ground, _COB, lambda x, z: strip_h(x, z) + 0.02, hexc(P['stone']), cell=0.25, colf=lambda x, z: jit('#b8b2a6', 0.14))
 solid(ground, SLOPE, 0.0, slope_h, hexc(P['board']), cell=1.4, colTop=hexc(P['mulch']))
 solid(ground, RAIN_W, 0.0, 0.42, hexc('#2b2c2d'), colTop=hexc(P['mulch']))   # round 10: dark steel sides, no rust (photo 14)
 for b in UBEDS:
@@ -445,7 +449,7 @@ def cafe_set(x, z, a, bar=False, y0=Y_PL):
     ht = 1.05 if bar else 0.74; blk = hexc(P['black'])
     cyl(paint, (x, y0, z), (x, y0 + 0.03, z), 0.25, blk, n=10)
     cyl(paint, (x, y0, z), (x, y0 + ht, z), 0.035, blk, n=6, caps=False)
-    cyl(paint, (x, y0 + ht - 0.03, z), (x, y0 + ht, z), 0.36, hexc('#8d8e8f'), n=16)
+    cyl(paint, (x, y0 + ht - 0.03, z), (x, y0 + ht, z), 0.36, hexc('#55585b'), n=16)   # round 11: grey-silver metal top (was reading white)
     col_circle(x, z, 0.4, y0 + ht, y0)
     for k in range(2 if bar else 3):
         b = a + k * 2 * math.pi / (2 if bar else 3)
@@ -474,7 +478,7 @@ for s, d, bar in [(28, 2.5, False), (32, 2.5, False), (36, 2.5, False), (39.5, 2
     x, z = _off_rail(*ne_pt(s, d)); cafe_set(x, z, s * 0.7, bar=bar, y0=H_UP)
 # round 9, owner photo 14: the four round sets along the rail, back-projected from the photo at the solved pose (table top 0.74 m),
 # round 10: held only 0.6 m in from the slab edge (clear of the rail); the photo's tables stand right inside the guard
-for (x, z), dd in [((153.8, 278.81), 0.6), ((155.71, 280.52), 0.6), ((157.15, 281.98), 0.65), ((157.88, 283.49), 0.65)]:   # round 10: eye-1.5 pose; only cleared of the rail (0.6 m), see isec-exp-14.md
+for (x, z), dd in [((153.8, 278.81), 0.4), ((155.71, 280.52), 0.4), ((157.15, 281.98), 0.45), ((157.88, 283.49), 0.45)]:   # round 11: 0.4 m (accept the photo)   # round 10: eye-1.5 pose; only cleared of the rail (0.6 m), see isec-exp-14.md
     x, z = _off_rail(x, z, dd); cafe_set(x, z, x * 1.7, y0=H_UP)
 # owner photo 14: more round cafe sets out in the bulge of the curved terrace edge (only where the slab is wide)
 for s, d in [(20, 5.0), (24, 5.4), (27.5, 5.2), (31, 4.9), (34.5, 4.6), (22, 7.6), (26, 7.8)]:
@@ -672,18 +676,20 @@ for k in range(-8, 9):                               # diamond (woven stainless 
     dm.line([(k * 32 - 32, 0), (k * 32 + 32, 256)], fill=(205, 208, 210, 255), width=2)
     dm.line([(k * 32 + 32, 0), (k * 32 - 32, 256)], fill=(205, 208, 210, 255), width=2)
 mt.save(os.path.join(WORK, 'tex', 'iex-mesh.png'))
-# EXP terrace paving (owner photo 14; round 6): long narrow dark grey stone planks, 0.2 m wide x 1.2-2.0 m, staggered,
-# thin dark joints, small tone variation; 4 m seamless tile (20 rows; planks wrap across the tile edge)
-rt = random.Random(77); tp = Image.new('RGB', (1024, 1024), (66, 67, 69)); dt = ImageDraw.Draw(tp); ppm = 256; RW = 0.2
-for row in range(int(round(4 / RW))):
-    y = row * RW * ppm; x = rt.uniform(0, 1.6) * ppm; x_end = x + 1024
-    while x < x_end:
-        L_ = min(rt.choice((1.2, 1.6, 1.6, 2.0)) * ppm, x_end - x); g = rt.randint(84, 95)
-        if L_ >= 6:
-            for sh in (0, -1024): dt.rectangle([x + sh + 1, y + 1, x + sh + L_ - 2, y + RW * ppm - 2], fill=(g, g + 1, g + 3))
-        x += L_
-for k in range(30000):
-    px_, py_ = rt.randrange(1024), rt.randrange(1024); g = rt.randint(70, 112); tp.putpixel((px_, py_), (g, g, g + 2))
+# EXP terrace paving, round 11 (owner photo 14): grey stone pavers 0.6 x 0.3 m in running bond, visible dark joints, small
+# tone variation; 4 m seamless tile (long side along EXP's NE face)
+rt = random.Random(77); ppm = 256; tp = Image.new('RGB', (1024, 1024), (58, 60, 63)); dt = ImageDraw.Draw(tp)
+PL_, PW_ = 1024 / 7, 1024 / 14          # 0.57 x 0.29 m so the 4 m tile wraps seamlessly in running bond
+for row in range(14):
+    y = row * PW_; off_ = (row % 2) * PL_ / 2; x = -PL_ + off_
+    while x < 1024:
+        g = rt.randint(96, 118)
+        for sy in (0,):
+            for sh in (0, -1024, 1024): dt.rectangle([x + sh + 2, y + sy + 2, x + sh + PL_ - 3, y + sy + PW_ - 3], fill=(g, g + 2, g + 5))
+        x += PL_
+for k in range(40000):
+    px_, py_ = rt.randrange(1024), rt.randrange(1024); c = tp.getpixel((px_, py_))
+    if c[0] > 80: d_ = rt.randint(-10, 10); tp.putpixel((px_, py_), (c[0] + d_, c[1] + d_, c[2] + d_))
 tp.save(os.path.join(WORK, 'tex', 'iex-terrace.png'))
 
 json.dump({'acc': [a.dump() for a in ACC.values() if a.f], 'plants': PLANTS}, open(os.path.join(WORK, 'mesh.json'), 'w'), separators=(',', ':'))

@@ -99,3 +99,9 @@ Game check (refs/compare-24.png):
   - back guard 477/462 vs 480/462
   - near rail at the left edge 515 vs 575: about 60 px high close to the camera
   - landing floor dark grating; walls matte charcoal
+
+Round 11:
+- recess soffit, north return, back wall and transom now in shaded brushed stainless (the white head band is gone)
+- leaves have stainless frames and stiles, faint reflective glass and a dark car interior behind
+- rope mesh: per-cell jitter (about 8 % of a cell), ferrule dots at the crossings, darker wire; no longer reads as chain-link
+- near rail at the left edge still about 60 px high: known residual

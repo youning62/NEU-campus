@@ -66,3 +66,9 @@ With only Lightview corners (BPDA/OSM), the best fit at the round-4 spot (153.5,
   - plaza is now mid-grey and not blown out
   - beds have no rust edging
   - the ISEC drum louvres (photo u 0-320) belong to the ISEC building, out of scope
+
+Round 11:
+- terrace pavers: grey stone running bond about 0.57 x 0.29 m, visible dark joints, mean about #8c8f93
+- table tops grey-silver metal (#55585b) instead of white
+- bed outside the rail: lighter mulch (#7a6248) and a light cobble strip along the ramp edge
+- tables kept at 0.4-0.45 m in from the rail: near table 602-922 vs photo 600-920, second 922-1082 vs 920-1070
