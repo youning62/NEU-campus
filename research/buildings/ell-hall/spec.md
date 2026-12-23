@@ -116,3 +116,95 @@ south, shares the rear wall 79.4,19.6 → 115.0,0.5) and Curry belong to other a
 - The strip glazing is now `steelB2x5` / `steelB2x2` (brighter glass).
 
 - r3 fix: the door leaves are darker transparent glass (#1c2226, 42% opacity), and each transom is a dark bronze2x1 reflective band. The lobby has mahogany panelling and wainscot (the bronze-frame material, now #8c4a2c), doorBronze2 doors with brass kick plates and rails (lamp material), brass stair handrails, a dark marble base band, a warm self-lit floor, and beige stone steps. No new materials (still 12 draw calls).
+
+---
+
+# Facade campaign (2026-12-23): geometry rebuilt in Blender
+
+Source of truth: `research/buildings/ell-hall/facades.py` (headless, idempotent; wipes and rebuilds
+`assets/blender/core/ell-hall.blend`, then `tools/blender/blend2glb.py` writes `assets/glb/core/ell-hall.glb`).
+The JS module keeps colliders, walkables and the label; its meshes are only the `?noglb` fallback.
+Blackman Auditorium is a separate .blend/agent and was not touched.
+
+## What is geometry now (all facades)
+- **Walls** decomposed around every opening (no window bitmaps). Brick = procedural running-bond tile
+  (US modular 203 x 68 mm, 4 x 8 courses, UVs in metres), not a photo.
+- **Strips** (front 8 + entrance 3, W 4, E 4, S 11 top-floor): brick reveals 0.30 m (sides 0.35, south 0.25),
+  stone sill, steel glazing. Detail follows height (campaign standard): zone A (< 8.3 m) perimeter frame
+  + centre mullion + horizontal muntins (2 rows 2.5-4.3, 5 rows 4.5-8.2); zone B (8.4-12.2) frame + centre
+  mullion; zone C (12.4-16.6) one inset glass panel. Grey metal transom bands at 4.3/8.2/12.2/16.6 (0.2 m).
+- **Basement windows** under every outer front strip and every side strip: 1.5 x 1.2 m (0.5-1.7), recess 0.2,
+  stone sill, 2-light sash with transom (refs 02, 01).
+- **Water table**: stone course 2.22-2.50 (= strip sill) along front (stops at the piers flanking the entrance)
+  and both ends.
+- **Entrance bays k = 4..6**: recessed slate-blue panel (TER..6.6) with architrave, bronze double door (1.7 x 3.2)
+  with transom bar, leaf stiles, rails, brass push bars, transparent leaves; a real opening through the wall into
+  the lobby. Granite pier bases (0.9 m) on the 4 entrance piers. 4 black wall lanterns at 5.0 m (glass body, posts,
+  pyramid roof, finial). Brass "ELL HALL" letters on the centre panel (5.46 m) and "346" on the centre transom.
+- **Steps**: granite terrace (2.6 m) + 9 risers 0.16/0.35, two-tier cheek blocks with limestone caps, 3 pipe rails
+  with posts (aerial 01, 2026). Dimensions identical to the JS walkable.
+- **Lobby** behind the doors: 12 x 10.3 m, floor at TER, ceiling 6.4, wainscot, three doors toward Blackman (now
+  walkable + walled in the JS module; King Husky stands in it).
+- **Frieze lettering** "NORTHEASTERN   UNIVERSITY" as real letter faces (Liberation Serif, cap 0.62 m, centre 18.0 m,
+  word extents measured on refs/00: MID-10.28..-0.22 and MID+1.57..+9.68).
+- **Cornice**: light stone band 18.75-19.2 (+0.05), dark metal fascia 19.22-19.5 projecting 0.45 with soffit,
+  metal edge; membrane runs to the edge (aerial 01).
+- **Attic**: setback changed 4.0 -> **3.2 m** (refs/00 attic width gives 2.9 m through perspective; Esri 2.7-3.6),
+  brick to 21.9, stone band to 22.3, metal coping, inner parapet faces, roof at 20.1.
+- **Roof**: bulkhead penthouse east-rear, top lowered 24.6 -> **23.6** (must be hidden behind the attic from the
+  refs/00 pose and still read one storey high in aerial 01); AHU moved west to s 21.3-31.8 (aerial 01: east end
+  ~2 m east of the flagpole) with 4 round fans; copper units, dark units, flagpole 30.5 m, procedural flag.
+
+## Materials (15, honest names for phase 2)
+brick_grey_light, limestone_buff, granite_grey, metal_window_grey, glassLit_window (45 % of panes, lit at night),
+glass_window (dims at night), glass_door (alpha 0.42), panel_slate_blue, metal_black, metal_bronze, metal_brass,
+roof_membrane, lamp_lantern, flag_us, metal_hvac_grey.
+
+## Element check (photo vs game)
+| element | refs | game | status |
+|---|---|---|---|
+| front strips / piers | 11 strips, 2.7 + 1.15 pitch 3.85, corner piers 2.62 (00) | same | match |
+| strip top / frieze | 16.8 / lettering centre 18.0 (00) | same | match |
+| floor transoms | 4 bands (00) | 4 bands | match |
+| pane rows | ~18 rows (00) | zones A/B rows, zone C plain (standard) | by design |
+| entrance | 3 slate panels to 6.6, bronze doors 1.7 x 3.2 + transom (00/02) | same | match |
+| lanterns | 4 at ~5 m on piers (00/02) | same | match |
+| steps | terrace + ~9 risers, cheek blocks two-tier, 3 rails (01) | same | match |
+| water table + basement windows | stone course under strips, basement windows (02) | same | match |
+| cornice | light band + dark edge (00/01) | same | match |
+| attic | brick, stone top band, coping, setback ~3 m (00/01) | 3.2 m | match |
+| roof | penthouse E-rear, AHU behind flagpole, copper units (01) | same | approx (positions +-1 m) |
+| west face | corner pier + 4 deep strips (01, grazing) | 5.2 m corner + 4 strips | approx |
+| east face | plain north corner, strips 2-lights (Mapillary 1217269238691616) | mirrored west | approx; south part hidden in ref |
+| south face above Blackman | no reference | top-floor strips on front rhythm | **unverified** |
+
+## Open questions / missing references
+- **South facade** (above Blackman, 12.4-19.5 m): no image at all. Need a photo from Curry's roof/upper floors or
+  from Forsyth St looking north-west over Blackman.
+- **East facade south half** (hidden behind the neighbour in the only Mapillary image): the side entrance with
+  lantern and steps seen at its base is not modelled; strip count 4 is mirrored from the west. Owner photo wanted:
+  stand in the service lane east of Ell (near the Mugar corner, ~x 135, z 0), face west.
+- **West facade frontal view**: only the grazing aerial. Owner photo wanted: stand on the path west of Ell
+  (~x 50, z 15), face east.
+- Pose note: Mapillary 1217269238691616's stored GPS pose (200.3,-46.8) puts the camera behind the neighbour;
+  the compare uses a re-fitted pose (196,1.7,-58, yaw 111).
+
+## Round 2 (lead review of e2ea73b)
+- **Poses solved** with `site-photo-match/scripts/pose_fit.py` (landmarks: door bottoms, door head, 4 lanterns,
+  frieze letter ends, step foot / building corners): `match/commons00_landmarks.json` → rms 0.21 %
+  (x 56.32 z −61.52 eye 6.88 yaw 210.7 pitch 1.5 hfov 59.0; eye 6.9 m = the photo is perspective-corrected, i.e. a
+  shift-lens view), `match/commons02_landmarks.json` → rms 0.30 % (x 73.10 z −35.54 eye 1.82 yaw 209.3 pitch 9.3
+  hfov 78.4). Game cams: `56.32,5.20,-61.52,210.7,1.5,35.3` (1280×720) and `73.10,0.14,-35.54,209.3,9.3,62.9`
+  (1280×960), `--exact`. Doors, lanterns and lettering now overlay to a few px in both compares; in 02 the trees
+  hide both ends of the facade (the photo's "building edges" are tree crowns).
+- **Strip vs pier width**: measured on the frontal refs/00 (pier spans 24–25 px of a 70 px pitch) and on the solved
+  refs/02: **strip 2.45 m, pier 1.40 m, corner piers 2.74 m** (pitch 3.85 unchanged). Round 1 had 2.70 / 1.15
+  (revision 2 of the old spec): the strips were too WIDE, not too narrow; the photo's strips only look wide because
+  their white grid fills them edge to edge while ours read as grey glass.
+- **Strip head** 16.8 → 17.05 and **cornice** re-split from the solved pose: brick frieze to 18.65, light stone band
+  18.65–18.92, dark metal fascia 18.92–19.5.
+- **Pane grid**: refs/00 column profiles give regular rails every 14.5 px = 0.79 m, ≈ 18 rows over the strip:
+  2 + 5 + 5 + **6** rows (top floor was 5). Sash colour now white-grey `metal_window_light` #cdd1d3.
+- **White grid on floors 3+** (detail-by-height kept): zone B keeps box frame + centre mullion and adds flat pane
+  rails; zone C has flat quads 12 mm in front of the glass (perimeter frame, centre mullion, rails, 0.08 m wide).
+- Tris 8,926 / 15 draw calls for the building (round 1: 8,174 / 15).
