@@ -103,3 +103,57 @@ above the low part; low part: 2 rows of punched windows (alu) + service door.
 | glass | atlas `white2x2` / `white1x2` (light aluminium frames) | sampled #6d959f teal |
 | coping / railings / lanterns | `#2f3133` | |
 | roof membrane | `#d6d5d0` | Esri: white |
+
+## Facade campaign (2026-12-23) — real geometry, supersedes the round-2 heights above
+
+Model: `research/buildings/dodge-hall/facades.py` (headless bpy, rebuilds the whole building) →
+`assets/blender/core/dodge-hall.blend` → `assets/glb/core/dodge-hall.glb`. The JS module keeps colliders, the stair
+walkable, label and the `?noglb` fallback (its stair/landing/sill constants updated to the numbers below).
+No photo textures: 10 materials, plain colours sampled from Commons 2023 (`brick_grey_dodge` carries a small procedural
+running-bond tile, 1.22 × 0.81 m, not a photo).
+
+### How the west facade was measured
+Commons `Dodge Hall Boston MA 2023-06-26 15-19-22.jpg` (1920 px thumb, perspective-corrected ultra-wide). Pose solved
+from the landing row = horizon (eye ≈ landing height), the stair-base row and the 22-row pane pitch:
+camera on the facade axis 19.0 m out, eye 1.9 m, hfov ≈ 120° → game `85.82,0.22,-38.28,299.9,0,101.9` at 1920×1368
+(top 1080 rows = the photo's shifted frame). The game render at that pose overlays the photo's facade outline to a few px,
+so every height below was read off the photo at 29.2 px/m on the facade plane.
+
+| element | value |
+|---|---|
+| quad paving | 0.15 |
+| granite stair | 11 risers × 0.159 (counted), treads 0.33, landing 1.90, landing depth 1.6, width 14.6 |
+| regular strip sills (limestone, 0.12 tall, 6 cm proud) | 2.68 (0.78 above the landing) — round 2 had 3.35, too high |
+| strip heads | 16.90; 22 pane rows of 0.646 |
+| strip | opening 2.36 (0.63 × pitch), reveal 0.20, white alu frame 0.09, paired centre mullion 0.20, rails 0.08 |
+| centre strip | 3.45 wide, 4 columns narrow/wide‖wide/narrow (0.42/1.25/1.25/0.42), 15 rows, 7.08 → 16.90 |
+| strips over side doors | 17 rows, 5.72 → 16.90 |
+| string course (limestone) | 17.05 – 17.30, directly above the heads |
+| brick parapet / dark coping | to 18.20 / 18.20 – 18.45 (photo 18.5–18.65, BPDA eaves 17.8–18.4) |
+| west bays | pitch 3.75, centre gaps 5.22, end piers to strip centre 3.37 (15 openings: 7 + wide centre + 7) |
+| main door | opening 2.6 × 4.2, limestone piers 0.5, head to L1+4.98, cap L1+4.98–5.15 (proj 0.22), storefront 0.42/0.88/0.88/0.42, door head L1+2.72, transom rail L1+3.45, "324" |
+| "DODGE HALL" | serif caps ~0.26 m, centred y = L1+4.59 on the head |
+| side doors (C ± 5.22) | opening 1.75 × 3.15, piers 0.35, head to L1+3.65, cap to L1+3.80; storefront 0.38/0.95/0.38 |
+| lanterns | double-arm black, C ± 2.95, heads ≈ 4.6 – 6.1 |
+| security lights | outboard of each side door (±1.55), y ≈ 5.1 |
+| roof floodlight pole | u ≈ 49.5, 1.2 m behind the parapet, heads ≈ 19.6 |
+
+North (Huntington): 7 strips at 3.72 (rectified Mapillary f2_0), same sill/head system; basement window pairs
+(1.0 × 1.1, y 0.28–1.38) under each strip, down-lights on the piers at ≈1.9, black picket fence 1.0 m out (Mapillary
+2295375257689546). Sill 2.68 is consistent with the f2_0 pano geometry (D ≈ 27 m vs GPS 28.5 m).
+
+### Facades without usable references (modelled by assumption — ask the owner)
+- **South** (az 150, passage toward Ell Hall): no Mapillary, no Commons. Modelled = north without basement windows/fence.
+- **East** (az 60, service alley vs YMCA/Hastings, incl. the notch walls and the 2-storey notch infill): no usable image
+  (Mapillary f1_* from Huntington are blocked by the YMCA; 2019 image 481010269770947 has a wrong pose and does not
+  identify Dodge). Modelled with the same strip system (5 + 6 + 5, 1 on each notch side wall, infill with punched
+  windows and a service door) as in round 2.
+- Roof: penthouses from BPDA (21.5 / 23.1), units from the Esri aerial (reference only); none is visible from the quad.
+
+### Open questions
+- Absolute grade: the game is terrain-flattened; the photo puts the west landing 1.75 m above the quad and the sills
+  0.78 m above the landing. If the quad really is higher than the Huntington sidewalk, the north basement is deeper.
+- Glass: blinds-down panes are a sparse random pattern (`glassLit_blinds_dodge` #5c6f72, close in value to the glass #33403f): 11 % chance per short run below 8 m, 3 % above (about 5 % overall), as in Commons 2023. Not the photo's exact pattern.
+- Detail by height (owner standard): pane rails are full boxes below 8 m, face + soffit at 8–12 m and flat colour lines above 12 m; strip openings, reveals, frames and centre mullions are kept full height so bay/pane counts still read.
+- Brief said "faces the main gate and Centennial Common": in the game Dodge's main (west) facade faces Krentzman Quad and
+  its Huntington gateway; Centennial Common is ~350 m away (behind Ryder/LSCC), not visible from Dodge.
