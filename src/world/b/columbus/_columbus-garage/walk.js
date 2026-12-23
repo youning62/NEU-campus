@@ -13,6 +13,18 @@ const lerpC = (a, b, t) => a + (b - a) * Math.min(1, Math.max(0, t));
 /** player yaw that faces along local direction (ds, dd) */
 export const yawAlong = (ds, dd) => { const fx = U[0] * ds + N[0] * dd, fz = U[1] * ds + N[1] * dd; return Math.atan2(-fx, -fz); };
 
+/**
+ * Frame of the far (Curry-side) straight stair: Q(t, u) -> world [x, z]; t along the flight from the landing edge
+ * (t = 0 at the top point, t = L at the foot), u across (+u = right of a walker going down). h(t) = walking height.
+ */
+export function stairFrame(sf = C.stairF) {
+  const T = W(sf.top[0], sf.top[1]), Fo = sf.foot;
+  const L = Math.hypot(Fo[0] - T[0], Fo[1] - T[1]), a = [(Fo[0] - T[0]) / L, (Fo[1] - T[1]) / L], p = [-a[1], a[0]];
+  const Q = (t, u) => [T[0] + a[0] * t + p[0] * u, T[1] + a[1] * t + p[1] * u];
+  const h = (t) => (t <= sf.land ? BY : t >= L ? 0 : BY * (L - t) / (L - sf.land));
+  return { T, L, a, p, Q, h, tread: (L - sf.land) / (sf.n - 1), rise: BY / sf.n };
+}
+
 export function helpers(ctx) {
   // walkable polygons are padded by PAD so that a player pressed against a side wall (its centre briefly crosses the
   // surface edge before the collider pushes it back) never loses the floor; overlaps between levels > 0.55 m apart are safe

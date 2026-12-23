@@ -5,12 +5,14 @@
 // ortho shows the deck, the long ramp along the garage face and the switchback ramp along the north cut wall.
 // Owner photos 2026-12 (garage-13-bridge-end, court-23/24; gitignored): galvanised mesh cage on concrete parapets with
 // black handrails; tower door with "Route to 716 Columbus Place" signs (modelled in columbus-garage-walk);
-// curved ramp (white pipe rails) down along the garage, stair to the NE; on the Curry side a concrete stair with
-// black pipe rails down to the service drive beside the guard booth (booth + court belong to the site-core module).
+// curved ramp (white pipe rails) down along the garage, stair to the NE; on the Curry side ONE straight concrete
+// flight with black pipe rails on both sides running WSW from the landing past the guard booth's NE side down to the
+// service drive (court-24 + BPDA ortho; booth + court belong to the site-core module), lamp posts at its top-left
+// and at its foot (booth corner).
 // Geometry: assets/blender/columbus/columbus-garage-bridge.blend (generated from _columbus-garage/walk.json).
 // This module keeps walkables, colliders, the label and the constants other modules read.
 import { label } from './_kit/index.js';
-import { C, BY, W, ring, helpers, yawAlong } from './_columbus-garage/walk.js';
+import { C, BY, W, ring, helpers, yawAlong, stairFrame } from './_columbus-garage/walk.js';
 
 export const meta = {
   name: 'Columbus Garage Footbridge',
@@ -22,12 +24,12 @@ export const replaces = [];
 
 /** Deck height of the bridge and both landings (m above grade). */
 export const BRIDGE_DECK_Y = BY;
-/** Bottom of the Curry-side landing stair: on the service drive next to the guard booth (y = grade).
- *  yaw = player yaw looking away from the stair (towards the drive). For the site-core module. */
-export const FAR_STAIR_BOTTOM = (() => {
-  const sf = C.stairF, [x, z] = W((sf.s0b + sf.s1b) / 2, sf.dTop + 0.4);
-  return { x: +x.toFixed(2), y: 0, z: +z.toFixed(2), yaw: +yawAlong(0, 1).toFixed(3) };
-})();
+const SF = stairFrame();
+/** Bottom of the Curry-side landing stair (foot of the last riser): on the service drive at the guard booth's NE
+ *  corner (y = grade). yaw = player yaw looking away from the stair (WSW, down the drive). For the site-core module. */
+export const FAR_STAIR_BOTTOM = { x: C.stairF.foot[0], y: 0, z: C.stairF.foot[1], yaw: +Math.atan2(-SF.a[0], -SF.a[1]).toFixed(3) };
+/** Footprint of the far stair incl. its cheek walls (world polygon), kept free by this module. */
+export const FAR_STAIR_FOOTPRINT = (() => { const w = C.stairF.w / 2 + 0.25; return [SF.Q(-0.6, -w), SF.Q(SF.L, -w), SF.Q(SF.L, w), SF.Q(-0.6, w)].map(([x, z]) => [+x.toFixed(2), +z.toFixed(2)]); })();
 /** Grade-level apron at the stair foot / ramp end (world polygon), kept free by this module. */
 export const FAR_GRADE_APRON = ring(C.gradeF.s0, C.gradeF.s1, C.gradeF.d0, C.gradeF.d1);
 /** Bottom of the garage-side ramp and stair (world x,z; grade). */
@@ -37,6 +39,7 @@ export const GARAGE_STAIR_BOTTOM = W((C.stairG.s0 + C.stairG.s1) / 2, C.stairG.d
 export async function build(ctx) {
   const { flat, slopeD, wall, sideD } = helpers(ctx);
   const { span: sp, landG: lg, rampG: rg, stairG: sg, landF: lf, lane1: l1, turnF: tf, lane2: l2, stairF: sf } = C;
+  const { Q, L: SL, h: sh } = SF;
   const ym = BY / 2;
 
   // ---- span over the cut: deck + cage walls (open below: trains and the cut stay visible/reachable as before)
@@ -60,8 +63,10 @@ export async function build(ctx) {
   flat(lf.s0, lf.s1, lf.d0, lf.d1, BY);
   const F1 = BY + 1.05;
   wall([[lf.s1 - 0.2, lf.d0], [lf.s1 - 0.2, sp.d0 + 0.3]], 0, F1); wall([[lf.s1 - 0.2, sp.d1 - 0.3], [lf.s1 - 0.2, lf.d1]], 0, F1);
-  wall([[lf.s0 + 0.15, sf.dTop], [lf.s0 + 0.15, lf.d1]], 0, F1);
-  wall([[sf.s1a, lf.d0], [lf.s1, lf.d0]], 0, F1);          // stub between the stair and the cut parapet
+  wall([[lf.s0 + 0.15, lf.d0], [lf.s0 + 0.15, lf.d1]], 0, F1);
+  // SW parapet with the opening for the stair (cheek lines cross the edge at sCut[0] / sCut[1])
+  const sCut = stairCut(sf.w / 2 + 0.2);
+  wall([[lf.s0, lf.d0 + 0.15], [sCut[0], lf.d0 + 0.15]], 0, F1); wall([[sCut[1], lf.d0 + 0.15], [lf.s1, lf.d0 + 0.15]], 0, F1);
   // switchback ramp along the cut wall: lane 1 (down to the turn), turn platform, lane 2 (down to grade)
   slopeD(l1.s0, l1.s1, l1.dTop, l1.dBot, BY, ym); flat(tf.s0, tf.s1, tf.d0, tf.d1, ym); slopeD(l2.s0, l2.s1, l2.dTop, l2.dBot, ym, 0);
   sideD(l1.s1 - 0.12, l1.dTop, l1.dBot, BY, ym, 1.1);
@@ -69,24 +74,41 @@ export async function build(ctx) {
   sideD(l2.s0 + 0.12, l2.dTop, l2.dBot, ym, 0, 1.1);
   wall([[tf.s0, tf.d1 - 0.12], [tf.s1, tf.d1 - 0.12]], 0, ym + 1.0);
   wall([[tf.s1 - 0.12, tf.d0], [tf.s1 - 0.12, tf.d1]], 0, ym + 1.0); wall([[tf.s0 + 0.12, tf.d0], [tf.s0 + 0.12, tf.d1]], 0, ym + 1.0);
-  // switchback stair (SW): flight a down to the mid landing, flight b back down to the drive
-  slopeD(sf.s0a, sf.s1a, sf.dTop, sf.dMid0, BY, ym);
-  flat(sf.s0b, sf.s1a, sf.dMid1, sf.dMid0, ym);
-  slopeD(sf.s0b, sf.s1b, sf.dMid0, sf.dTop, ym, 0);
-  sideD(sf.s1a - 0.1, sf.dTop, sf.dMid0, BY, ym, 1.0);
-  wall([[sf.s1b, sf.dMid0], [sf.s1b, sf.dTop], [sf.s0a, sf.dTop], [sf.s0a, sf.dMid0]], 0, BY + 1.0);   // wall between the flights
-  wall([[sf.s0b, sf.dMid1 + 0.1], [sf.s1a, sf.dMid1 + 0.1]], 0, ym + 1.0);
-  wall([[sf.s1a - 0.1, sf.dMid1], [sf.s1a - 0.1, sf.dMid0]], 0, ym + 1.0);
-  sideD(sf.s0b + 0.1, sf.dMid1, sf.dTop, ym, 0, 1.0);
-
+  // ONE straight flight WSW (solid to grade): top platform + n risers down to the foot on the drive
+  {
+    const PAD = 0.3, hw = sf.w / 2;
+    ctx.walkable.addFn([Q(-0.6 - PAD, -hw - PAD), Q(SL + PAD, -hw - PAD), Q(SL + PAD, hw + PAD), Q(-0.6 - PAD, hw + PAD)], (x, z) => {
+      const t = (x - SF.T[0]) * SF.a[0] + (z - SF.T[1]) * SF.a[1]; return sh(t);
+    });
+    for (const u of [-hw - 0.1, hw + 0.1]) {
+      const te = tEdge(u), n = Math.ceil((SL - te) / 1.5);          // from the landing edge to the foot
+      for (let k = 0; k < n; k++) {
+        const t0 = te + (SL - te) * k / n, t1 = te + (SL - te) * (k + 1) / n;
+        ctx.colliders.addPolyline([Q(t0, u), Q(t1, u)], 0, Math.max(sh(t0), sh(t1)) + 1.0);
+      }
+    }
+    // lamp posts (Blender): tall pole from grade at the stair top (left), pole at the foot (left, booth corner)
+    for (const [t, u] of [[sf.land + 0.3, -(hw + 0.5)], [SL - 0.3, -(hw + 0.55)]]) { const [x, z] = Q(t, u); ctx.colliders.addCircle(x, z, 0.12, 0, 4.0, 6); }
+  }
   // keep trees / street furniture off the structures
   ctx.siteKeepOut = ctx.siteKeepOut || [];
   ctx.siteKeepOut.push(ring(lg.s0, lg.s1, lg.d0, lg.d1), ring(rg.s0, rg.s1, rg.dBot, rg.dTop), ring(sg.s0, sg.s1, sg.dTop, sg.dBot),
-    ring(lf.s0, lf.s1, lf.d0, lf.d1), ring(tf.s0, l1.s1, l1.dTop, tf.d1), ring(sf.s0b, sf.s1a, sf.dMid1, sf.dTop), FAR_GRADE_APRON);
+    ring(lf.s0, lf.s1, lf.d0, lf.d1), ring(tf.s0, l1.s1, l1.dTop, tf.d1), FAR_STAIR_FOOTPRINT, FAR_GRADE_APRON);
 
   const mid = W((sp.s0 + sp.s1) / 2, (sp.d0 + sp.d1) / 2);
   label(ctx, { name: meta.name, zh: meta.zh, x: mid[0], z: mid[1], kind: 'landmark', priority: 1,
     poly: ring(sp.s0, sp.s1, sp.d0, sp.d1),
     teleport: { x: mid[0], z: mid[1], y: BY, yaw: yawAlong(1, 0) } });
   return [];
+}
+
+// t where the stair line at offset u crosses the far landing's SW edge (d = landF.d0)
+function tEdge(u) {
+  const { N, O } = C, dAt = (t) => { const [x, z] = SF.Q(t, u); return (x - O[0]) * N[0] + (z - O[1]) * N[1]; };
+  return (C.landF.d0 - dAt(0)) / (dAt(1) - dAt(0));
+}
+// s positions where the stair's lines at u = -off / +off cross the far landing's SW edge, sorted
+function stairCut(off) {
+  const { U, O } = C;
+  return [-off, off].map((u) => { const [x, z] = SF.Q(tEdge(u), u); return (x - O[0]) * U[0] + (z - O[1]) * U[1]; }).sort((a, b) => a - b);
 }
