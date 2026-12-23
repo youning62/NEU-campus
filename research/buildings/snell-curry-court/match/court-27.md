@@ -1,0 +1,58 @@
+# court-27: from the Hayden SE corner looking S over the island to the Snell NW entrance
+
+Owner photo `refs/user-2026-12/court-27.jpg`, 2000x1125, no EXIF. The photo stays in the gitignored refs/ folder.
+
+## Inventory (photo pixels)
+| # | element | photo position | notes |
+|---|---------|----------------|-------|
+| 1 | island granite curb, N tip | (305,1012) | nearest point of the island |
+| 2 | island curb, NW edge | (305,1012) → (800,935) → (1120,838), slightly concave | turns back at the W end |
+| 3 | island curb, E side | (305,1012) → (440,880), steep, recedes | |
+| 4 | boulders, mulch, 2–3 slim birches | u 300–1120 | birch trunks u 700–850 |
+| 5 | black bollard in the island | u 520, base v ~912 | |
+| 6 | BigBelly pair | u 965–1070, base v 815 | about 19 m away (from its height) |
+| 7 | people | u 1140–1350, feet v 815–840 | about 19 m away (from a 1.7 m figure) |
+| 8 | acorn lamp, right | globe (1550,350) | |
+| 9 | granite walk strip, right | (1270,1125) → (1420,800) | |
+| 10 | Snell NW entrance, green sculpture column | u 1018 | |
+| 11 | Snell tower W corner, roof | (1335,250) | |
+| 12 | rhodos and yew bed, right | u 1450–2000 | |
+
+## Pose (pose_fit, `court-27-lm.json` → `court-27-pose.json`)
+```
+pose  x 93.90  z 75.79  eye 1.60  yaw 163.2  pitch 6.0  hfov 74.0
+  island N tip, curb top outer (plan ISLAND N end) du     +9  dv    +24
+  island W end, curb top outer (plan ISLAND (89.0,89.7)) du    -45  dv    -13
+  Snell entrance green sculpture column (75.9,132.4) du     +2  dv    n/a
+  Snell tower W corner, roof (TOWER 22.8 m) du    +19  dv     -7
+rms 28.7 px = 1.43 % of width  -> OK
+shot.mjs cam: 93.90,0.00,75.79,163.2,6.0,45.9  (shot with feet y 0.07 = Y0, --exact)
+```
+- The acorn lamp was dropped as a landmark: plan lamp (86.4,89.6) gave du −228, so it is not the lamp in the photo.
+- hfov is fixed at 74°, the joint fit with court-29.
+- The old pose (91,81,163) is about 6 m too close. At that pose the people and the bin would be 9.6 m away, but their pixel
+  size says about 19 m.
+
+Projections and back-projections at this pose (plan changes are marked **changed**):
+
+| item | finding | action |
+|------|---------|--------|
+| island NW edge / NW end | curb back-projects to (95.13,82.64) → (94.04,83.17) → (92.68,84.0) → (90.89,85.76) → (88.68,88.79). That is within 0.5–0.9 m of the plan, the curb is slightly more concave, and the W end is 0.5 m further W. Inside the curb width. | **NW end needs no change** |
+| island E side, N end | photo curb outer at x 95.1–95.2 for z 83.8–87.3; plan had a 96.0 bulge, which rendered at u≈125 where the photo shows only brick | **changed:** pulled in to x 94.8–94.9; walk-side bulge kept from z 88.4 south (court-28) |
+| bins | photo pair at (88.1,94.1); plan (86.2,92.6) projected +170 px | **changed:** pair moved to (87.75,94.3), (88.45,93.85) |
+| acorn lamp 2 | globe back-projects to (87.6,83.5) at 10 m, globe 4.4 m (size-consistent) | **changed:** moved from (86.4,89.6) into the N planter edge |
+| bollard | photo (94.4,86.8); plan (94.3,90.5) projected 60 px too far | **changed:** moved |
+
+## Check (game `s-c27.png` vs photo, offsets game minus photo)
+| # | element | offset | pos | orient | scale | count | material/colour |
+|---|---------|--------|-----|--------|-------|-------|-----------------|
+| 1 | island N tip | about +7 px | ok | ok | ok | 1 | ok |
+| 2 | island NW edge | the far end shows at about u 980 vs 1120 (−7 %), partly hidden by a lamp post | partial | ok | ok | – | ok |
+| 3 | island E side | ok after the change | ok | ok | ok | – | ok |
+| 4 | boulders, birches | birches about 2 % | ok | – | boulders rounder and puffier than the photo's flat slabs | 3 birches | ok |
+| 5 | bollard | ok | ok | – | ok | 1 | ok |
+| 6 | bins | within 3 % | ok | ok | ok | 2 | ok |
+| 8 | lamp right | covered by the right-hand conifer in game | ? | – | – | – | – |
+| 10/11 | Snell column, tower | within 1 % | ok | ok | ok | – | Snell module |
+| 12 | right bed | conifer much larger and darker than the photo's rhodos | partial | – | too big | – | darker |
+| – | **contradicted by the photo** | lamp 1 (93.9,78.0) stands 2.1 m in front of the camera at u≈597 (dark post mid-frame), and lamp 6 (97.7,86.5) would be at u≈27. Neither is in the photo. Their source photo is not identified. Left in place pending the lead's decision. | | | | | |

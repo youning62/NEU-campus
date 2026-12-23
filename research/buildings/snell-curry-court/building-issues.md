@@ -50,6 +50,23 @@ are kept in the gitignored `refs/user-2026-12/` folders and are reference only.
    NE corner of the kidney planter. They stay when the court module is hidden and disappear when `b/site-core-paths`
    is hidden, so they come from that module (they look like leftover bollards or rail stubs). They are not in the
    photos; please remove them there.
-10. **Curry west glass addition offset (court-29).** The 1.3 m footprint offset in item 5 makes the walk between the
-   SE planter and Curry about 1.3 m narrower than the photo. From the court-29 spot the camera is pressed against the
-   Curry corner column. In the photo the column sits at about 3/4 of the frame width.
+10. **Curry corner (court-29), superseded by the pose_fit solve.** With the camera solved from landmarks (match/court-29-pose.json, rms 1.0 %), the
+   OSM Curry SW corner (109.4, 104.3) lands within 6 px of the photo's corner column. The corner position is fine. What differs
+   is its detail, in `curry-student-center.js` (Curry owner): in the photo the corner pier is a **square** grey-granite
+   column, about 0.9 m square, with a granite soffit band at about 4.5 m. Behind it is a recessed storefront in **dark
+   bronze/black mullions** with clear glass (chairs visible inside; "NOT AN ENTRANCE" decal on the door). A second, round,
+   column stands inside the glass line on the west face. The game has a **round white** column and **blue** glazing with
+   light frames.
+11. **Snell NW-wing NE corner vs court-29 (snell-library.js).** NW_WING runs (109.0, 112.7) → (110.7, 112.0) →
+   (112.0, 114.3). That corner stands 2.7–3.3 m west of the solved court-29 camera, at bearing 72–86°, inside the left
+   third of the frame. The photo shows only the SE planter (granite cap, mulch, shrubs) and trees there, with no wall or
+   plinth. The OSM line and the BPDA ortho roof both put the corner there, so either the ground floor is set back
+   (undercroft or overhang, with the roof edge leaning in the ortho) or the base footprint is 3+ m too far NE. Please
+   check it against a ground photo. A raycast from the camera hits the `#5c5551` plinth stone at (111.1, 112.7).
+12. **Raised paving SE of the court (b/site-core-paths, b/site-sculpture-court).** `site-brick-pave` stands at y 0.26–0.27
+   around (110.6–112.1, 109.0–111.2), and `court-tint` sits at (111.6, 111.1). In court-29 that is a dark-red slab across
+   the foreground. In the photo the walk there is level with the Curry walk, which is the 4-step stair's foot (game YC = −0.53,
+   about 0.6 m below the court). Curry's own base is at 0 there too, so the photo's single walk level is split between
+   three modules.
+13. **Acorn lamp at the Curry corner (court-29, right edge).** A black acorn lamp at about (112, 110) is not in the
+   photo. It is not in this module; it is from site-core-paths or Curry.

@@ -119,7 +119,15 @@ export async function build(ctx) {
     const roots = ctx.scene.children.filter((o) => o.userData.module === MOD && o.userData.glb);
     if (!roots.length) return;
     done = true;
-    for (const r of roots) r.traverse((m) => { if (m.isMesh) m.renderOrder = -2; });
+    // anisotropic filtering on the ground textures so the rose's concentric sett rings read at 5-10 m (snell-35/36)
+    const aniso = Math.min(16, (ctx.renderer && ctx.renderer.capabilities.getMaxAnisotropy()) || 1);
+    for (const r of roots) r.traverse((m) => {
+      if (!m.isMesh) return;
+      m.renderOrder = -2;
+      for (const mt of Array.isArray(m.material) ? m.material : [m.material]) {
+        if (mt.map && /rose|pave|mulch/.test(mt.name)) { mt.map.anisotropy = aniso; mt.map.needsUpdate = true; }
+      }
+    });
     const shape = (ring, holes = []) => { const s = new THREE.Shape(ring.map(([x, z]) => new THREE.Vector2(x, -z))); for (const h of holes) s.holes.push(new THREE.Path(h.map(([x, z]) => new THREE.Vector2(x, -z)))); return s; };
     const shapes = [shape(SP), ...PK.map((q) => shape(q.o, q.h)), ...lowSteps.map((w) => shape(w.p)), ...(PLAN.capExtra || []).map((o) => shape(o))];
     const g = new THREE.ShapeGeometry(shapes).rotateX(-Math.PI / 2).translate(0, L.Y0 - 0.001, 0);

@@ -1,0 +1,65 @@
+# court-29: Curry SW corner, looking NW up the lowered Curry walk
+
+Owner photo `refs/user-2026-12/court-29.jpg`, 2000x1125, no EXIF focal length. The photo stays in the gitignored refs/
+folder; this file has only coordinates and pixel positions.
+
+## Inventory (photo pixels, u right, v down)
+| # | element | photo position | touches / lines up with |
+|---|---------|----------------|-------------------------|
+| 1 | SE planter wall, granite cap on brick, walk side | (250,1110) → (820,890), then a lower stepped wall to (1040,790) | runs from beside the camera to the near stair; brick walk on its right |
+| 2 | round granite seat drum | bottom-left corner, top at v~1065 | end of the planter wall, nearest the camera |
+| 3 | near stair (path across the SE planter), granite treads, 2 stainless rails rising up-left | treads u 620–820, v 830–880; rails (850,840) → (530,740) | cuts through the planter wall |
+| 4 | black bollards | u 440 (v 740–870), u 880 (far) | in the planter / at the far stair |
+| 5 | far 4-step stair with rails, BigBelly beside it | u 940–1100, v 720–790; bin u 1025 | end of the lowered walk |
+| 6 | Curry SW corner pier, square grey granite, soffit band ~4.5 m | u 1500–1630, base v 950, soffit v ~465 | glass storefront both sides |
+| 7 | second (round) column inside the glass line, west face | u 1300–1400, base v 900 | |
+| 8 | storefront, dark mullions, clear glass, chairs, "NOT AN ENTRANCE" | u 1650–2000 | Curry south face |
+| 9 | brick walk (running bond), level with the 4-step stair foot | whole lower right | Curry base sits on it |
+| 10 | Hayden facade in the background, red "N" banner | u 300–1250, v 100–620 | |
+
+## Pose (pose_fit, `court-29-lm.json` → `court-29-pose.json`)
+```
+pose  x 113.28  z 112.55  eye 1.60  yaw 48.5  pitch 5.2  hfov 74.0
+  Curry SW corner column, base (OSM corner) du     +6  dv     -5
+  Curry SW corner column, soffit (BPDA roof 4.5) du    -12  dv    n/a
+  4-step stair foot, centre          du     +1  dv    -17
+  4-step stair top, centre           du     +2  dv    -10
+  SE-planter path east stair foot, centre du     +5  dv    +38
+rms 20.3 px = 1.01 % of width  -> OK
+shot.mjs cam: 113.28,0.00,112.55,48.5,5.2,45.9  (shot at feet y -0.61: landmark y relative to the Curry walk = game YC -0.53)
+```
+- Landmark heights are relative to the Curry walk. A fit with absolute game heights gives Curry base dv −47 and near-stair
+  foot dv +80, which means that in reality the Curry base and the walk share one level, the 4-step stair foot. In the game,
+  Curry and other modules there are at 0.
+- The soffit is used for u only, because its height is uncertain.
+- hfov is fixed at 74°, a joint fit with court-27: an hfov scan from 60° to 80° is OK for both photos only between 72° and 80°.
+- Free hfov with eye 1.6 gives 54°. That fit is also OK, but it puts the camera behind the Snell plinth, so it is rejected.
+
+Projections before modelling (pose at hfov 69.4, the earlier fit):
+- SE planter tip (106.9,106.4) projects to u1059 v929, where the photo shows open walk.
+- The photo's wall is still there at that point: it continues toward the camera.
+- **The plan was wrong.** Back-projecting the cap's walk-side top edge (y +0.45) gives these points:
+
+| point | position | range |
+|-------|----------|-------|
+| cap near | (109.2,111.6) | 3.6 m |
+| cap mid | (108.1,110.3) | 5.3 m |
+| cap end | (107.2,108.5) | 7.1 m |
+| drum top | (108.4,111.9) | 4.0 m |
+
+  This agrees with the BPDA 3D wall outline. SE_BED now has a tongue to (109.3,111.4), and the drum was moved from (102.6,103.9) to (108.6,111.95).
+
+## Check (game `s-c29.png` at the solved pose vs photo; offsets game minus photo, % of width)
+| # | element | offset | pos | orient | scale | count | material/colour |
+|---|---------|--------|-----|--------|-------|-------|-----------------|
+| 1 | planter wall, walk side | diagonal from bottom-left to the near stair, as in the photo; near 3 m hidden behind other modules' raised paving | ok | ok | ok | 1 | ok (brick, granite cap) |
+| 2 | seat drum | hidden behind the site-core-paths slab in game | ok in plan | – | ok | 1 | ok |
+| 3 | near stair + rails | about +4 % u, +4 % v | ok | ok (rises SW, away from the walk) | ok | 2 rails | ok |
+| 4 | bollards | far one ok; near one (u 440) has no counterpart at that spot | partial | – | ok | 1 of 2 | ok |
+| 5 | 4-step stair + rails, bin | within 2 % | ok | ok | ok | ok | ok |
+| 6 | Curry corner pier | about −3 % u | ok | – | ok | 1 | **fail: round white vs square granite** (Curry owner) |
+| 7 | round column inside the glass | not modelled | – | – | – | 0 | Curry owner |
+| 8 | storefront | – | ok | ok | ok | – | **fail: blue glass, light frames vs clear glass, dark mullions** (Curry owner) |
+| 9 | brick walk level | – | – | – | – | – | **fail: raised site-core-paths paving at y 0.27 (building-issues 12)** |
+| 10 | Hayden + trees | ok | ok | ok | ok | – | ok |
+| – | invented | Snell NW-wing plinth fills the left 15 % (building-issues 11); foreign acorn lamp at the right edge (issues 13) | | | | | |

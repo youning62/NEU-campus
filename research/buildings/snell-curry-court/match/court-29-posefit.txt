@@ -1,0 +1,13 @@
+pose  x 113.28  z 112.55  eye 1.60  yaw 48.5  pitch 5.2  hfov 74.0
+  Curry SW corner column, base (OSM corner) du     +6  dv     -5
+  Curry SW corner column, soffit (BPDA roof 4.5) du    -12  dv    n/a
+  4-step stair foot, centre          du     +1  dv    -17
+  4-step stair top, centre           du     +2  dv    -10
+  SE-planter path east stair foot, centre du     +5  dv    +38
+rms 20.3 px = 1.01 % of width  -> OK
+shot.mjs cam (feet y, vfov for 16:9): 113.28,0.00,112.55,48.5,5.2,45.9
+  project Curry 2nd column along west face (3 m) u  1562  v   879
+  project SE-planter path east stair top u   757  v   791
+  project SE planter SE tip            u  1059  v   930
+  project Hayden SE corner, roof       u  1438  v   141
+  project sunken-landing curved stair  u  1876  v   733

@@ -1,0 +1,92 @@
+{
+ "image": [
+  2000,
+  1125
+ ],
+ "guess": {
+  "x": 108.0,
+  "z": 111.5,
+  "eye": 1.6,
+  "yaw": 15,
+  "pitch": 3,
+  "hfov": 100
+ },
+ "landmarks": [
+  {
+   "name": "Curry SW corner column, base (OSM corner)",
+   "x": 109.4,
+   "z": 104.3,
+   "y": 0,
+   "u": 1580,
+   "v": 950
+  },
+  {
+   "name": "Curry SW corner column, soffit (BPDA roof 4.5)",
+   "x": 109.4,
+   "z": 104.3,
+   "y": 4.5,
+   "u": 1570
+  },
+  {
+   "name": "4-step stair foot, centre",
+   "x": 95.65,
+   "z": 96.0,
+   "y": 0,
+   "u": 1040,
+   "v": 790
+  },
+  {
+   "name": "4-step stair top, centre",
+   "x": 94.6,
+   "z": 96.0,
+   "y": 0.6,
+   "u": 1000,
+   "v": 748
+  },
+  {
+   "name": "SE-planter path east stair foot, centre",
+   "x": 105.4,
+   "z": 107.7,
+   "y": 0,
+   "u": 760,
+   "v": 885
+  }
+ ],
+ "project": [
+  {
+   "name": "Curry 2nd column along west face (3 m)",
+   "x": 108.0,
+   "z": 101.7,
+   "y": 0
+  },
+  {
+   "name": "SE-planter path east stair top",
+   "x": 103.94,
+   "z": 106.9,
+   "y": 0.75
+  },
+  {
+   "name": "SE planter SE tip",
+   "x": 106.9,
+   "z": 106.4,
+   "y": 0
+  },
+  {
+   "name": "Hayden SE corner, roof",
+   "x": 91.7,
+   "z": 74.7,
+   "y": 19.0
+  },
+  {
+   "name": "sunken-landing curved stair",
+   "x": 99.5,
+   "z": 62.2,
+   "y": 0
+  }
+ ],
+ "fixed": {
+  "eye": 1.6,
+  "hfov": 74.0
+ },
+ "note": "y relative to the Curry walk datum (game y -0.53 = 4-step stair foot); hfov fixed to 74.0 = joint fit of court-27 and court-29 (same phone, no EXIF; scan 60-80 deg: both OK only at 72-80)"
+}

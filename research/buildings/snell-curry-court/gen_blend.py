@@ -21,12 +21,13 @@ SPEC = {
     'granite':   ('court_granite_steps_curbs_caps_boulders', 'granite.jpg', None, 0.75, 0.0, True, False, None),   # texture x vertex colour (grey boulders)
     'brickwall': ('court_planter_brick_walls', 'brickwall.jpg', None, 0.9, 0.0, False, False, None),
     'mulch':     ('court_bed_mulch', 'mulch.jpg', None, 0.97, 0.0, False, False, None),
+    'boulder':   ('court_glacial_boulders', 'boulder.jpg', None, 0.8, 0.0, True, False, None),     # smooth shaded, texture x vertex colour
     'foliage':   ('court_liriope_groundcover', 'foliage.jpg', None, 0.9, 0.0, False, True, None),
     'metal':     ('court_rails_lamps_bollards_bins', None, (1, 1, 1, 1), 0.38, 0.55, True, True, None),
     'banner':    ('court_banners', None, (1, 1, 1, 1), 0.8, 0.0, True, True, None),
     'lampGlow':  ('court_lamp_globes_bollard_heads_string_lights', None, (0.95, 0.93, 0.86, 1), 0.35, 0.0, False, True, (1.0, 0.82, 0.55)),
 }
-MATNAME = {'pave': 'scc-brick-pave', 'rose': 'scc-rose-pavers', 'granite': 'scc-granite', 'brickwall': 'scc-brick-wall', 'mulch': 'scc-mulch',
+MATNAME = {'pave': 'scc-brick-pave', 'rose': 'scc-rose-pavers', 'granite': 'scc-granite', 'brickwall': 'scc-brick-wall', 'mulch': 'scc-mulch', 'boulder': 'scc-boulder',
            'foliage': 'scc-foliage', 'metal': 'scc-metal', 'banner': 'scc-banner', 'lampGlow': 'lampGlow-scc'}
 
 
@@ -71,7 +72,7 @@ for key, data in G.items():
     if SPEC[key][5]:
         ca = me.color_attributes.new(name='Col', type='FLOAT_COLOR', domain='POINT')
         for i, c in enumerate(data['col']): ca.data[i].color = (c[0], c[1], c[2], 1.0)
-    for p in me.polygons: p.use_smooth = key in ('foliage', 'lampGlow')
+    for p in me.polygons: p.use_smooth = key in ('foliage', 'lampGlow', 'boulder')
     me.materials.append(make_mat(key))
     ob = bpy.data.objects.new(SPEC[key][0], me)
     scene.collection.objects.link(ob)
