@@ -1,0 +1,12 @@
+[
+ {"facade": "f2 SE face (az 150, 44 m long, toward Egan)", "stand": [9, 226], "yaw": 30,
+  "what": "The whole long side of Dana that faces Egan: from the corner nearest Forsyth St on the left to the far corner where it meets Snell Engineering on the right, ground to roofline including the red penthouse edge. Step back or use the 0.5x lens if it does not fit; a second close photo of the ground floor (doors, windows, any base course) is welcome.",
+  "landmark": "On the curving paved path that crosses the red-brick plaza between Dana (light grey brick, 5 storeys, red metal penthouse on the roof) and Egan (white stone panels). Walk in from Forsyth St along that path to about its midpoint, by the black lamp post; Egan is behind you, Dana's long grey wall is in front.",
+  "why": "No photo at all: the window pattern (vertical strips vs. deep slots like the Forsyth St side), the strip count, any entrances or doors at ground level and the base are all guessed (copied from the north-west side).",
+  "priority": "high", "shot": "photo-requests/1.png"},
+ {"facade": "f1 SW face, south end (slot at 24 m behind a tree)", "stand": [-48, 219], "yaw": 296,
+  "what": "The south half of Dana's Forsyth St side: from the entrance canopy to the south corner, ground to roof. Choose a spot where the big lawn tree does not hide the second-to-last tall window slot from the right.",
+  "landmark": "On the east sidewalk of Forsyth St, opposite Dana's entrance with the flat concrete canopy and the ramp with black railings; move a few steps south along the sidewalk until the tree on the lawn no longer blocks the slots near the south corner.",
+  "why": "One window slot (about 24 m from the north-west corner) is hidden by the tree in every photo; its position and whether it has a ground-floor window are inferred.",
+  "priority": "low", "shot": "photo-requests/2.png"}
+]
