@@ -403,6 +403,11 @@ def text_mesh(geo, m, text, e, u, y, h, v=0.03, align='CENTER', extrude=0.01, fo
 
 
 # ------------------------------------------------------------------ facade elements
+# Detail by height (lead brief 2026-12-23): zone A (< 8 m) full detail; zone B (8-12 m) frame + main mullions only;
+# zone C (>= 12 m) one inset dark-glass panel per window (reveal + surround for relief/colour), simple sill box.
+ZONE_B, ZONE_C = 8.0, 12.0
+
+
 def window(g, e, uc, y0, w, h, st):
     """one punched window centred at u=uc, clear opening w x h from sill height y0 (absolute).
     st: dict(surr=mat|None, sw=0.13, sproj=0.05, depth=0.12, rev=mat, frame=mat, fw=0.06, fd=0.07,
@@ -410,6 +415,12 @@ def window(g, e, uc, y0, w, h, st):
              sill=dict(m, h, proj, ext) | None, head=dict(m, h, proj, ext) | None)
     Returns the wall hole (u0, u1, y0, y1) to cut from the wall plane."""
     u0, u1, y1 = uc - w / 2, uc + w / 2, y0 + h
+    if st.get('keep_grid'):
+        pass                         # a single landmark glazing grid (e.g. WV C tall bay) keeps its pattern
+    elif y0 >= ZONE_C and not st.get('keep_mullions'):
+        st = dict(st, zoneC=True)
+    elif y0 >= ZONE_B:
+        st = dict(st, mh=[])
     d = st.get('depth', 0.12); sw = st.get('sw', 0.0) if st.get('surr') else 0.0; sp = st.get('sproj', 0.05)
     if st.get('surr'):
         g.ring_frame(st['surr'], e, u0, u1, y0, y1, sw, 0.0, sp, outer=True, bottom=not st.get('sill'))
@@ -420,8 +431,8 @@ def window(g, e, uc, y0, w, h, st):
     hole = (u0 - sw, u1 + sw, y0 - sw, y1 + sw)
     s = st.get('sill')
     if s:
-        g.box(s['m'], e, u0 - sw - s.get('ext', 0.05), u1 + sw + s.get('ext', 0.05), y0 - sw - s['h'], y0 - sw + (0 if sw else 0.0),
-              -0.0, s['proj'], 'fltrd')
+        g.box(s['m'], e, u0 - sw - s.get('ext', 0.05), u1 + sw + s.get('ext', 0.05), y0 - sw - s['h'], y0 - sw,
+              -0.0, s['proj'], 'ft' if st.get('zoneC') else 'fltrd')
         hole = (hole[0], hole[1], y0 - sw - s['h'] if sw else hole[2], hole[3])
         if sw:   # sill replaces the bottom surround: fill the strip between the sill top and the opening
             g.box(st['surr'], e, u0, u1, y0 - sw, y0, 0.0, sp, 'f')
@@ -437,6 +448,13 @@ def _glazing(g, e, u0, u1, y0, y1, v, st):
     fw, fd = st.get('fw', 0.06), st.get('fd', 0.07)
     lit = g.rng.random() < st.get('litp', 0.3) and st.get('glassLit')
     g.quad(st['glassLit'] if lit else st['glass'], e, u0, u1, y0, y1, v)
+    if st.get('zoneC') or (y0 >= ZONE_C and not st.get('keep_mullions') and not st.get('keep_grid')):
+        fm = st['frame']             # zone C: one inset dark panel + a flat frame ring (colour read), no mullions
+        g.quad(fm, e, u0, u0 + fw, y0, y1, v + 0.01); g.quad(fm, e, u1 - fw, u1, y0, y1, v + 0.01)
+        g.quad(fm, e, u0 + fw, u1 - fw, y0, y0 + fw, v + 0.01); g.quad(fm, e, u0 + fw, u1 - fw, y1 - fw, y1, v + 0.01)
+        return
+    if y0 >= ZONE_B and not st.get('keep_grid'):
+        st = dict(st, mh=[])         # zone B (and ribbon bands in C): frame + main mullions only
     fm = st['frame']
     # frame ring inside the opening (front faces + inner edges)
     g.quad(fm, e, u0, u0 + fw, y0, y1, v + fd); g.quad(fm, e, u1 - fw, u1, y0, y1, v + fd)
@@ -470,10 +488,12 @@ def storefront(g, e, u0, u1, y0, y1, st, mod=1.25, mh=(), doors=()):
     return (u0, u1, y0, y1)
 
 
-def curtain(g, e, u0, u1, y0, y1, st, mod=1.5, rows=(), mw=0.08, mproj=0.12, v=0.0, spandrels=()):
+def curtain(g, e, u0, u1, y0, y1, st, mod=1.5, rows=(), mw=0.08, mproj=0.12, v=0.0, spandrels=(), floors=None):
     """flush curtain wall: glass at v, mullion grid boxes projecting mproj: verticals every ~mod, horizontals at
     absolute heights `rows` (+ y0, y1). spandrels = [(ya, yb)] opaque bands in st['spandrel']."""
     n = max(1, round((u1 - u0) / mod))
+    if floors is not None:           # zone C: transoms dropped, only the floor lines stay
+        rows = [y for y in rows if y < ZONE_C or any(abs(y - f) < 0.02 for f in floors)]
     ys = sorted({y0, y1, *[y for y in rows if y0 < y < y1]})
     us = [u0 + (u1 - u0) * k / n for k in range(n + 1)]
     for j in range(len(ys) - 1):

@@ -111,7 +111,7 @@ Deviations: the tower glass reads cooler/greyer than the sunset photo; the game 
 height at the left corner (pose estimate).
 
 ### Budget (shot, `--only=ground,west-village-b`, vs ground only)
-Before (JS, atlas windows): +10 draw calls, 11.2k tris. After (GLB): **+14 draw calls, 26.5k tris** (15 materials;
+Before (JS, atlas windows): +10 draw calls, 11.2k tris. After (GLB): **+14 draw calls, 22.1k tris** (15 materials;
 large building ≤ 80k).
 
 ### References per facade
@@ -125,3 +125,12 @@ large building ≤ 80k).
 Mapillary has nothing usable for B (the two f2 hits on Parker St show WV A, not B). **Owner photos needed** for:
 the north face from the service lane, the east arc + SE face from Field St (where is the main entrance? canopy?), and
 the tower's south face.
+
+### Detail by height (lead update 2026-12-23, applied in `wvgeom.py`)
+- Zone A (< 8 m: ground floor, floor 2, entrances, storefronts, canopies, lobby glazing): full detail as above.
+- Zone B (8–12 m, floor 3): recessed openings with sash frame + main mullion; transoms dropped.
+- Zone C (>= 12 m): each window = surround + reveal + one inset dark-glass panel + a flat frame ring (the white sashes
+  read from the ground in the photos); no mullions/transoms; sill is a front/top box only. Ribbon bands / bay glazing keep
+  their vertical mullions (they define the bay count) but lose transoms; curtain walls keep floor lines + verticals only;
+  rooftop screens reduced to rough massing (3 rails).
+- Earlier full-detail version (before this update): B 26.5k / C 22.0k tris.

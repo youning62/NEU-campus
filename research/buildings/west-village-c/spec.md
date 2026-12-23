@@ -87,10 +87,19 @@ closer). Quad — storefront lounge + recessed double door in the curve, maroon 
 glass is darker than the sunny photo (lead r2 choice); the photo is ultra-wide so the pose is approximate.
 
 ### Budget (shot, `--only=ground,west-village-c`, vs ground only)
-Before (JS): +11 draw calls, 18.1k tris. After (GLB): **+15 draw calls, 22.0k tris** (15 materials).
+Before (JS): +11 draw calls, 18.1k tris. After (GLB): **+15 draw calls, 18.3k tris** (15 materials).
 
 ### Facades without a usable reference (not invented beyond a plain continuation of the grid)
 - **E face (Field St footway, ~40 m)**: no imagery; window grid inferred. Owner photo needed (stand on the Field St
   footway east of C, face west).
 - **N face of the NE tower (18.9 m)**: only Esri + an oblique corner in the Commons photo.
 - **NW face (Tavern Way, 17 m)**: oblique panoramas only (f4/f5); the bay / band layout there is from those.
+
+### Detail by height (lead update 2026-12-23, applied in `wvgeom.py`)
+- Zone A (< 8 m: ground floor, floor 2, entrances, storefronts, canopies, lobby glazing): full detail as above.
+- Zone B (8–12 m, floor 3): recessed openings with sash frame + main mullion; transoms dropped.
+- Zone C (>= 12 m): each window = surround + reveal + one inset dark-glass panel + a flat frame ring (the white sashes
+  read from the ground in the photos); no mullions/transoms; sill is a front/top box only. Ribbon bands / bay glazing keep
+  their vertical mullions (they define the bay count) but lose transoms; curtain walls keep floor lines + verticals only;
+  rooftop screens reduced to rough massing (3 rails). Exception: the tall glazed bay on the SW face keeps its full 4 × 8 grid (landmark read in f6_0).
+- Earlier full-detail version (before this update): B 26.5k / C 22.0k tris.

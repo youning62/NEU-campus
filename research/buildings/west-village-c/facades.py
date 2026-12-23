@@ -65,7 +65,7 @@ W3 = (2.39, 1.74, 0.81, dict(WST, mv=[1 / 3, 2 / 3]))
 WG = (1.34, 2.24, 1.13, dict(WST, mh=[0.5], toppanel=0.77, litp=0.4))
 WB3 = (2.94, 2.24, 0.63, dict(WST, sw=0.08, depth=0.08, mv=[1 / 3, 2 / 3], mh=[0.3], sill=None))
 SF = dict(rev=DARK, depth=0.15, frame=DARK, fw=0.07, fd=0.08, glass='glass_private', glassLit='glass_private', litp=0, mw=0.08)
-CB = dict(rev=STONE, depth=0.06, frame=FRAME, fw=0.07, fd=0.07, glass='glass_window', glassLit='glassLit_window', litp=0.4, mw=0.07)
+CB = dict(keep_mullions=True, rev=STONE, depth=0.06, frame=FRAME, fw=0.07, fd=0.07, glass='glass_window', glassLit='glassLit_window', litp=0.4, mw=0.07)
 PRIV = dict(glass='glass_private', mull=DARK, spandrel=DARK, litp=0)
 
 # ------------------------------------------------------------------ wall accumulation: spans + holes per edge
@@ -151,8 +151,8 @@ def recess(e, uc, w, h, d, wall_m, y_top=None, door_w=1.8):
 TOWER = dict(PRIV, mull=ALU)      # Commons photo: the tower mullions read silver-grey
 
 
-def glass_run(e, u0, u1, y0, y1, mod, rows=()):
-    curtain(g, e, u0, u1, y0, y1, TOWER, mod=mod, rows=list(rows), mw=0.12, mproj=0.1)
+def glass_run(e, u0, u1, y0, y1, mod, rows=(), floors=None):
+    curtain(g, e, u0, u1, y0, y1, TOWER, mod=mod, rows=list(rows), mw=0.12, mproj=0.1, floors=floors)
 
 
 # ================================================================ SW FACE (Ruggles St; f6_0 rectified)
@@ -167,7 +167,7 @@ strip(sw, 12.8, 16.9, 0, 2, lambda f: WG if f == 0 else W1)
 # tall glazed bay u 12.9-16.8 over floors 3-5: grey precast surround 0.25, gridded glazing
 span(sw, 12.8, 16.9, Y(2), T5)
 hole(sw, window(g, sw, 14.85, Y(2) + 0.4, 3.5, 9.1, dict(WST, sw=0.25, sproj=0.08, depth=0.16, mv=[0.25, 0.5, 0.75],
-                                                             mh=[k / 8 for k in range(1, 8)], litp=0.25, sill=dict(m=TRIM, h=0.1, proj=0.12, ext=0.05))))
+                                                             mh=[k / 8 for k in range(1, 8)], litp=0.25, keep_grid=True, sill=dict(m=TRIM, h=0.1, proj=0.12, ext=0.05))))
 columns(sw, 16.9, U_TIP, 5, [c(18.9, lambda f: W2), c(22.9, lambda f: W2), c(26.8, lambda f: W2), c(30.7, lambda f: W3), c(34.5, lambda f: W3)])
 top(sw, 0, U_BLK, T6, COPE6)
 top(sw, U_BLK, U_TIP, T5, SW_COPE, eave=False)
@@ -216,8 +216,8 @@ tq, tn, te, ti = edge_away(NEI, TQ, TE), edge_away(NEO, NEI, TE), edge_away(TE, 
 tHs = [y for f in range(1, 6) for y in (Y(f) + 1.15, Y(f) + 2.3, Y(f + 1))]
 FRIT = dict(glass='glass_frit', mull=ALU, spandrel=ALU, litp=0)
 for e in (tq, tn, te):
-    glass_run(e, 0, e.len, G, Y(6), 1.5, [y for y in tHs if y < Y(6) - 0.1])
-    curtain(g, e, 0, e.len, Y(6), TOW_TOP, FRIT, mod=1.5, rows=[Y(6) + 3.95 * k for k in (0.18, 0.36, 0.55, 0.74, 0.9)], mw=0.08, mproj=0.08)
+    glass_run(e, 0, e.len, G, Y(6), 1.5, [y for y in tHs if y < Y(6) - 0.1], floors=[Y(f) for f in range(8)])
+    curtain(g, e, 0, e.len, Y(6), TOW_TOP, FRIT, mod=1.5, rows=[Y(6) + 3.95 * 0.5], mw=0.08, mproj=0.08)
     g.box(CAP, e, -0.04, e.len + 0.04, Y(6) - 0.08, Y(6) + 0.06, -0.1, 0.12, 'fltrd')
 glass_run(tn, 0, tn.len, 0, G, 1.35, [2.6]); glass_run(te, 0, te.len, 0, G, 1.35, [2.6])
 uDoor = 3.6

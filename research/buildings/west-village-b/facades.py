@@ -60,7 +60,7 @@ WIN_W, WIN_H, WIN_SILL = 1.35, 1.6, 0.9          # clear glass 1.35 x 1.6 inside
 GWIN_W, GWIN_H, GWIN_SILL = 1.29, 2.24, 0.93     # ground windows (1.55 x 2.5 surround)
 GWIN_ST = dict(WIN_ST, sw=0.13, mh=[0.7], litp=0.4)
 SF_ST = dict(rev=ALU, depth=0.18, frame=ALU, fw=0.07, fd=0.08, glass='glass_window', glassLit='glassLit_window', litp=0.65, mw=0.07)
-BAY_ST = dict(rev=STONE, depth=0.08, frame=FRAME, fw=0.07, fd=0.07, glass='glass_window', glassLit='glassLit_window', litp=0.4, mw=0.07)
+BAY_ST = dict(keep_mullions=True, rev=STONE, depth=0.08, frame=FRAME, fw=0.07, fd=0.07, glass='glass_window', glassLit='glassLit_window', litp=0.4, mw=0.07)
 
 
 def top(e, u0=None, u1=None):
@@ -193,11 +193,12 @@ def floor_rows(y0, y1, fr):
 
 
 uSplit = 4.6
+FLOORS = [Y(f) for f in range(0, 9)]
 twL, twR = tw.sub(0, uSplit), tw.sub(uSplit, tw.len)
 for e_, mod, fr in ((twL, 1.15, [0.18, 0.36, 0.55, 0.74, 0.88]), (twR, 1.55, [0.28, 0.62, 0.9])):
-    curtain(g, e_, 0, e_.len, G, Y(3), TD, mod=mod if e_ is twR else 1.15, rows=floor_rows(G, Y(3), [0.3, 0.9]))
-    curtain(g, e_, 0, e_.len, Y(3), Y(5), TG, mod=mod, rows=floor_rows(Y(3), Y(5), fr))
-    curtain(g, e_, 0, e_.len, Y(5), T_GLASS_TOP, TF, mod=mod, rows=floor_rows(Y(5), T_GLASS_TOP, fr))
+    curtain(g, e_, 0, e_.len, G, Y(3), TD, mod=mod if e_ is twR else 1.15, rows=floor_rows(G, Y(3), [0.3, 0.9]), floors=FLOORS)
+    curtain(g, e_, 0, e_.len, Y(3), Y(5), TG, mod=mod, rows=floor_rows(Y(3), Y(5), fr), floors=FLOORS)
+    curtain(g, e_, 0, e_.len, Y(5), T_GLASS_TOP, TF, mod=mod, rows=floor_rows(Y(5), T_GLASS_TOP, fr), floors=FLOORS)
 # ground lobby (W face): glazing with a double door at u 7.9-9.9
 LOB = dict(rev=ALU, depth=0.12, frame=ALU, fw=0.07, fd=0.08, glass='glass_tower', glassLit='glass_tower', litp=0, mw=0.07)
 storefront(g, tw, 0.0, 7.9, 0.0, G - 0.15, LOB, mod=1.35, mh=[2.5, 3.6])
@@ -205,9 +206,9 @@ storefront(g, tw, 7.9, 9.9, 0.0, G - 0.15, LOB, mod=2.0, mh=[2.5], doors=[(8.9, 
 storefront(g, tw, 9.9, tw.len, 0.0, G - 0.15, LOB, mod=1.35, mh=[2.5, 3.6])
 for e_ in (ts, te):
     storefront(g, e_, 0, e_.len, 0, G - 0.15, LOB, mod=1.35, mh=[2.5, 3.6])
-    curtain(g, e_, 0, e_.len, G, Y(3), TD, mod=1.5, rows=floor_rows(G, Y(3), [0.3, 0.9]))
-    curtain(g, e_, 0, e_.len, Y(3), Y(5), TG, mod=1.5, rows=floor_rows(Y(3), Y(5), [0.28, 0.62, 0.9]))
-    curtain(g, e_, 0, e_.len, Y(5), T_GLASS_TOP, TF, mod=1.5, rows=floor_rows(Y(5), T_GLASS_TOP, [0.28, 0.62, 0.9]))
+    curtain(g, e_, 0, e_.len, G, Y(3), TD, mod=1.5, rows=floor_rows(G, Y(3), [0.3, 0.9]), floors=FLOORS)
+    curtain(g, e_, 0, e_.len, Y(3), Y(5), TG, mod=1.5, rows=floor_rows(Y(3), Y(5), [0.28, 0.62, 0.9]), floors=FLOORS)
+    curtain(g, e_, 0, e_.len, Y(5), T_GLASS_TOP, TF, mod=1.5, rows=floor_rows(Y(5), T_GLASS_TOP, [0.28, 0.62, 0.9]), floors=FLOORS)
 curtain(g, tn, 0, tn.len, ROOF - 0.3, T_GLASS_TOP, TF, mod=1.5, rows=[])
 for e_ in (tw, ts, te):
     g.box(ALU, e_, 0, e_.len, G - 0.15, G + 0.05, 0, 0.1, 'ftd')       # floor-line slab edge over the lobby
@@ -251,12 +252,9 @@ for i in range(4):
     e = edge_out(scr[i], scr[(i + 1) % 4], scr)
     g.quad('mech_light', e, 0, e.len, ROOF, ROOF + 2.6, 0)
     g.quad('mech_light', e, 0, e.len, ROOF, ROOF + 2.6, -0.02, facing=-1)
-    for k in range(1, 9):                                         # louvre blades
-        y = ROOF + 2.6 * k / 9
+    for k in range(1, 4):                                         # louvre blades (rough massing)
+        y = ROOF + 2.6 * k / 4
         g.box(ALU, e, 0, e.len, y - 0.03, y + 0.03, 0, 0.08, 'ftd')
-    for k in range(int(e.len // 1.6) + 1):                        # posts
-        u = min(e.len - 0.05, k * 1.6 + 0.05)
-        g.box(ALU, e, u - 0.05, u + 0.05, ROOF, ROOF + 2.7, 0, 0.1, 'flrt')
 g.gbox('mech_light', c[0], c[1], 3.4, 3.4, ROOF, ROOF + 6.0, r)
 for (u, v, w, d, h) in ((-2.6, 1.2, 2.6, 2.2, 1.6), (2.8, 1.0, 2.4, 3.0, 1.8)):
     pc = q(u, v); g.gbox(ALU, pc[0], pc[1], w, d, ROOF, ROOF + h, r)
@@ -282,8 +280,8 @@ walk((-235.5, 247.5), (-241.5, 262.0), RIDGE + 0.03)
 for i in range(4):
     e = edge_out(NE_SCREEN[i], NE_SCREEN[(i + 1) % 4], NE_SCREEN)
     g.quad('mech_light', e, 0, e.len, ROOF, RIDGE, 0)
-    for k in range(1, 10):
-        y = ROOF + (RIDGE - ROOF) * k / 10
+    for k in range(1, 4):
+        y = ROOF + (RIDGE - ROOF) * k / 4
         g.box(ALU, e, 0, e.len, y - 0.03, y + 0.03, 0, 0.08, 'ftd')
 g.flat('mech_light', NE_SCREEN, ROOF + 1.2)
 
