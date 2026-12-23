@@ -127,8 +127,11 @@ def protect_segments(key, i):
     return [(0, L, T)], 'ext'
 
 
+VOID_U = (32.3, 47.0)    # round 4: NW void front opening in plan u (both solved Commons poses; was 33.7-46.7)
+
+
 def _ent3(e):
-    a, b = e.s_of(W(46.7, 0)), e.s_of(W(33.7, 0))       # NW entrance void (double height to the soffit)
+    a, b = e.s_of(W(VOID_U[1], 0)), e.s_of(W(VOID_U[0], 0))   # NW entrance void (double height to the soffit)
     return [(0, a, F2S), (a, b, SOFFIT), (b, e.L, F2S)]
 
 
@@ -452,9 +455,10 @@ def layouts():
     R.lites(f4[:4], F4, r=0.25, vent=0); R.lites(f4[4:], F4, r=0.25, vent=0)
     R.ribbon(0.95, 16.45, RIB[0], RIB[1], 11, r=0.32, transom=10.37)
     R.pier(0.0, 0.95, F2S, MASSES['ent'][1] - 0.02, 0.12)
-    R.pier(16.50, 17.40, F2S, MASSES['ent'][1] - 0.02, 0.12)
+    pl = R.F.s_of(W(VOID_U[0], 0))                       # round 4: left pier u 31.4-32.3 (Commons 01/05 solved poses)
+    R.pier(pl, min(L, pl + 0.9), F2S, MASSES['ent'][1] - 0.02, 0.12)
     R.pier(8.42, 9.05, 13.6, 17.0, 0.05)                 # pilaster between the two F4 groups
-    s0, s1 = R.F.s_of(W(46.7, 0)), R.F.s_of(W(33.7, 0))
+    s0, s1 = R.F.s_of(W(VOID_U[1], 0)), R.F.s_of(W(VOID_U[0], 0))
     R.band(s0, s1, SOFFIT, SOFFIT + 0.16, 0.08, 'flrb')  # soffit edge
     box('frame', R.F, 16.8, 17.2, MASSES['ent'][1], MASSES['ent'][1] + 0.45, 0.05, 0.35)   # parapet floodlight (refs 00/01/05)
 

@@ -302,3 +302,22 @@ main block has windows above the low-wing roofs (16.6-17.8 kept from JS).
     - the vestibule roof covers u 44.3 to the void's right face.
   - Open, for the facade lane (facades.py hard-codes the opening at u 33.7–46.7): both photos put the void's front opening at u 32.3–47.0. The left pier is 31.4–32.3 in the photos, against the plan's 32.8–33.7. In the compares the game's left void edge sits about 50 px right of the photo's in 05 and 45 px in 01.
   - The photo's slab-edge spandrel bottom reads about 3.9 m at v 7.5, against F2 4.45 in the model; not changed.
+
+### Round 4 (2026-12-23, on undercroft r11; built shell -> build_undercroft.py -> facades.py --shell -> blend2glb)
+- `VOID_U = (32.3, 47.0)`: the protected NW void opening on ent3 now spans s 1.96–16.66 to the 7.9 soffit (was u 33.7–46.7).
+  The left pier moved to u 31.4–32.3 (s 16.66–17.56, F2S to the top, 0.12 proud), and the soffit edge band follows.
+  Still visible in the game: a precast pier face at u 32.3–33.7 (front plane, v ≈ -0.3, from the ground to about 7.9) and the void's
+  side return at u 33.7. Both come from the void front in snell-undercroft-plan.json / build_undercroft.py
+  (u 33.7–46.7, SOFF2W 31.2–33.7). They belong to the undercroft lane, so the visible void edge stays about 50 px right of the photo
+  until that lane moves its front to u 32.3. There is also a sliver of shell F2 glass at u 32.30 (6.2–7.6), now in the protected zone.
+- Peak above the parapet in Commons 05: this is the north gable of the BPDA glazed ridge skylight. Apex at (87.14,143.62) 26.63 m,
+  eaves 24.05/24.99 on the upper-block north wall; the ridge rises to 27.81 m at (102.3,172.2). The JS addUpper builds it straight from
+  the BPDA mesh, and the 2023 ortho/Esri show the glazed ridge running up to that wall. It was kept, with this conflict noted:
+  - The solved 05 pose has the apex 84 px (1280 frame) above the photo's parapet. The photo shows sky, so anything at that bearing
+    has to stay below about 23.8 m. The upper-block roof (25.4) is over that limit too, by about 0.9 m.
+  - The game hides it only because the entrance coping sits at 20.0 (BPDA top 19.0 plus a 1.0 parapet), while the photo
+    landmark is 19.1 (game coping 28 px high). BPDA heights look like parapet tops, and the JS adds the parapet on top.
+  - Open: the parapet convention (site-wide), plus a second view to settle the upper-volume height.
+- The recessed ground floor left of the void, behind square columns, is the NW low-wing arcade (nw3, below the 4.6 head).
+  It belongs to the undercroft lane: its glass is about 2.3 m behind the face, and the pier at u 32.3–33.7 is also theirs.
+- Snell 22 draw calls / 45.1k tris.
