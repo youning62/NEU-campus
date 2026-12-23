@@ -29,7 +29,9 @@ rnd = random.Random(716)
 # ------------------------------------------------------------------ materials (colours from spec.md)
 BRICK = K.mat('brick_buff', '#cbb193', 0.9)
 RED = K.mat('brick_red_spandrel', '#94604f', 0.9)
-STONE = K.mat('castStone_pink', '#ad9785', 0.85)
+STONE = K.mat('castStone_pink', '#7f6a5d', 0.85)            # round 2: darker base (photo ratio ~0.6 of the brick)
+TRIM = K.mat('castStone_light', '#c4ad92', 0.85)          # upper sills, frieze, coping, pier caps (light in the photos)
+STONED = K.mat('castStone_dark', '#5d4f46', 0.85)          # voussoir ring, keystone, jamb bands
 FRAME = K.mat('frame_steel_dkgreen', '#2c3a33', 0.55, 0.3)
 GLASS = K.mat('glass_teal', '#4a7272', 0.12, 0.2)
 LIT = K.mat('glassLit_teal', '#4a7272', 0.12, 0.2)
@@ -93,7 +95,7 @@ def street_facade(a, b, segs, entrance_part=None, glass_block=False, g_sill=2.0,
         holes0.append((c['u'] - c['w'] / 2, c['u'] + c['w'] / 2, g_sill, 4.7, 'win'))
         if glass_block: holes0.append((c['u'] - c['w'] / 2, c['u'] + c['w'] / 2, 0.35, 1.45, 'block'))
         else: holes0.append((c['u'] - c['w'] / 2 + 0.08, c['u'] + c['w'] / 2 - 0.08, 0.3, 1.05, 'grille'))
-    if ent is not None: holes0.append((ent - 1.75, ent + 1.75, 0, 4.3, 'ent'))
+    if ent is not None: holes0.append((ent - 1.75, ent + 1.75, 0, 5.0, 'ent'))
     if svc: holes0.append((svc['u'] - svc['w'] / 2, svc['u'] + svc['w'] / 2, 0, svc['h'], 'svc'))
     K.wall_holes(F, STONE, 0, L, 0, Y['base'], holes0)
     for (ua, ub, ya, yb, kind) in holes0:
@@ -131,77 +133,87 @@ def street_facade(a, b, segs, entrance_part=None, glass_block=False, g_sill=2.0,
     K.wall_holes(F, BRICK, 0, L, Y['course'], Y['top'], holes)
     for (ua, ub, ya, yb, kind) in holes:
         if kind == 'red': K.panel(F, BRICK, RED, ua, ub, ya, yb, 0.03)
-        else: win(F, ua, ub, ya, yb, UP, BRICK, sill=STONE, p=0.35, sill_depth=0.05)
+        else: win(F, ua, ub, ya, yb, UP, BRICK, sill=TRIM, p=0.35, sill_depth=0.05)
     # frieze moulding (2 steps), lettering band, coping; parapet back face
-    K.fbox(F, STONE, -0.06, L + 0.06, Y['frieze'], Y['frieze'] + 0.2, 0, 0.07, 'nud')
-    K.fbox(F, STONE, -0.03, L + 0.03, Y['frieze'] - 0.08, Y['frieze'], 0, 0.035, 'nd')
+    K.fbox(F, TRIM, -0.06, L + 0.06, Y['frieze'], Y['frieze'] + 0.2, 0, 0.07, 'nud')
+    K.fbox(F, TRIM, -0.03, L + 0.03, Y['frieze'] - 0.08, Y['frieze'], 0, 0.035, 'nd')
     K.fbox(F, BRICK, 0, L, Y['roof'], Y['top'], -0.3, 0, 's')
-    K.fbox(F, STONE, -0.05, L + 0.05, Y['top'] - 0.1, Y['top'] + 0.06, -0.35, 0.06, 'nud')
+    K.fbox(F, TRIM, -0.05, L + 0.05, Y['top'] - 0.1, Y['top'] + 0.06, -0.35, 0.06, 'nud')
     # pavilion piers through the parapet, stone caps; crenellated pavilion parapet + diamond ornament
     for (p0, p1) in piers:
         K.fbox(F, BRICK, p0, p1, Y['corn'], Y['pier'], 0, 0.22, 'nlr')
         K.fbox(F, BRICK, p0, p1, Y['top'], Y['pier'], -0.3, 0, 's')
-        K.fbox(F, STONE, p0 - 0.05, p1 + 0.05, Y['pier'], Y['pier'] + 0.14, -0.35, 0.28, 'nlrud')
-        K.fbox(F, STONE, p0 - 0.04, p1 + 0.04, Y['frieze'], Y['frieze'] + 0.2, 0.22, 0.28, 'nlrud')
-        K.fbox(F, STONE, p0 - 0.04, p1 + 0.04, Y['corn'] - 0.35, Y['corn'], 0.22, 0.3, 'nlrud')   # pier base block
+        K.fbox(F, TRIM, p0 - 0.05, p1 + 0.05, Y['pier'], Y['pier'] + 0.14, -0.35, 0.28, 'nlrud')
+        K.fbox(F, TRIM, p0 - 0.04, p1 + 0.04, Y['frieze'], Y['frieze'] + 0.2, 0.22, 0.28, 'nlrud')
+        K.fbox(F, TRIM, p0 - 0.04, p1 + 0.04, Y['corn'] - 0.35, Y['corn'], 0.22, 0.3, 'nlrud')   # pier base block
     for p in parts:
         if p['type'] != 'pav': continue
         i0, i1, m = p['u0'] + 1.4, p['u1'] - 1.4, p['m']
         K.fbox(F, BRICK, i0, i1, Y['top'], Y['pav'], -0.3, 0, 'nsu')
-        K.fbox(F, STONE, i0, i1, Y['pav'], Y['pav'] + 0.08, -0.32, 0.04, 'nud')
+        K.fbox(F, TRIM, i0, i1, Y['pav'], Y['pav'] + 0.08, -0.32, 0.04, 'nud')
         for d in (-0.9, 0, 0.9):
             K.fbox(F, BRICK, m + d - 0.22, m + d + 0.22, Y['pav'] + 0.08, Y['pav'] + 0.42, -0.3, 0, 'nlrsu')
-            K.fbox(F, STONE, m + d - 0.25, m + d + 0.25, Y['pav'] + 0.42, Y['pav'] + 0.48, -0.33, 0.03, 'nlrud')
+            K.fbox(F, TRIM, m + d - 0.25, m + d + 0.25, Y['pav'] + 0.42, Y['pav'] + 0.48, -0.33, 0.03, 'nlrud')
         dy, r = 24.25, 0.3
-        K.fbox(F, STONE, m - 0.02, m + 0.02, dy - 0.02, dy + 0.02, 0, 0.001, 'n')
+        K.fbox(F, TRIM, m - 0.02, m + 0.02, dy - 0.02, dy + 0.02, 0, 0.001, 'n')
         pts = [(m, dy - r), (m + r, dy), (m, dy + r), (m - r, dy)]
-        K.tri_f(F, STONE, pts, 0.05)
+        K.tri_f(F, TRIM, pts, 0.05)
         for i in range(4):   # diamond edges (thickness)
             (u0, y0), (u1, y1) = pts[i], pts[(i + 1) % 4]
             A, B, C, D = F.L(u0, y0, 0), F.L(u1, y1, 0), F.L(u1, y1, 0.05), F.L(u0, y0, 0.05)
-            K.poly3(STONE, [A, B, C, D])
+            K.poly3(TRIM, [A, B, C, D])
     return F, cols, parts
 
 
 def entrance(F, u):
     """arched main entrance (Columbus Ave): segmental arch 3.5 m wide to 4.3 m, voussoir ring, keystone,
     vestibule 1.5 m deep with steps and lit glazed doors, lanterns and roundels each side"""
-    c, crown, rise, D = 1.75, 4.3, 0.7, 1.5
-    Rr = (c * c + rise * rise) / (2 * rise); yc = crown - Rr; a0 = math.asin(c / Rr); seg = 12
+    c, crown, rise, D, RW, RP = 1.75, 4.45, 0.6, 1.5, 0.45, 0.15   # round 2: photo-measured crown / springing, ring width / projection
+    Rr = (c * c + rise * rise) / (2 * rise); yc = crown - Rr; a0 = math.asin(c / Rr); seg = 14
     def arc(k, rad):
         a = -a0 + 2 * a0 * k / seg; return (u + math.sin(a) * rad, yc + math.cos(a) * rad)
+    sp = yc + math.cos(a0) * Rr                  # springing (~3.85)
+    WS = -0.3                                    # fanlight / transom screen depth
     for k in range(seg):
-        p0, p1, q0, q1 = arc(k, Rr), arc(k + 1, Rr), arc(k, Rr + 0.6), arc(k + 1, Rr + 0.6)
-        corner = (u - c, crown) if k < seg / 2 else (u + c, crown)
-        if (p0[1] if k < seg / 2 else p1[1]) < crown: K.tri_f(F, STONE, [corner, p0, p1], 0)
-        K.tri_f(F, STONE, [p0, q0, q1, p1], 0.07)
-        for (pa, pb) in ((p0, q0), (p1, q1)):   # voussoir joints read as small steps
-            pass
+        p0, p1, q0, q1 = arc(k, Rr), arc(k + 1, Rr), arc(k, Rr + RW), arc(k + 1, Rr + RW)
+        corner = (u - c, crown + RW + 0.1) if k < seg / 2 else (u + c, crown + RW + 0.1)
+        K.tri_f(F, STONE, [corner, p0, p1], 0)   # wall infill between the opening box and the arch (behind the ring)
+        K.tri_f(F, STONED, [p0, q0, q1, p1], RP)  # dark voussoir ring
         am = -a0 + 2 * a0 * (k + 0.5) / seg
         N = (-math.sin(am) * F.t[0], -math.cos(am), -math.sin(am) * F.t[1])
-        A, B, C, Dd = F.L(p0[0], p0[1], 0.07), F.L(p1[0], p1[1], 0.07), F.L(p1[0], p1[1], -D), F.L(p0[0], p0[1], -D)
-        K.tri(STONE, A, B, C, N); K.tri(STONE, A, C, Dd, N)
-        # outer edge of the voussoir ring (thickness 0.07)
-        A, B = F.L(q0[0], q0[1], 0), F.L(q1[0], q1[1], 0)
-        K.poly3(STONE, [A, B, F.L(q1[0], q1[1], 0.07), F.L(q0[0], q0[1], 0.07)])
-    K.fbox(F, STONE, u - 0.28, u + 0.28, crown - 0.15, crown + 0.85, 0, 0.12, 'nlrud')     # keystone
-    sp = yc + math.cos(a0) * Rr
-    K.quad(F, STONE, 'r', u - c - 0.001, u - c, 0, sp, -D, 0.07)
-    K.quad(F, STONE, 'l', u + c, u + c + 0.001, 0, sp, -D, 0.07)
-    K.fbox(F, STONE, u - c - 0.14, u - c, 0, sp, 0, 0.07, 'nl')
-    K.fbox(F, STONE, u + c, u + c + 0.14, 0, sp, 0, 0.07, 'nr')
+        A, B, C, Dd = F.L(p0[0], p0[1], RP), F.L(p1[0], p1[1], RP), F.L(p1[0], p1[1], WS), F.L(p0[0], p0[1], WS)
+        K.tri(STONED, A, B, C, N); K.tri(STONED, A, C, Dd, N)          # intrados to the screen
+        K.poly3(STONED, [F.L(q0[0], q0[1], 0), F.L(q1[0], q1[1], 0), F.L(q1[0], q1[1], RP), F.L(q0[0], q0[1], RP)])
+        K.tri(LOBBY, F.L(u, sp, WS), F.L(p0[0], p0[1], WS), F.L(p1[0], p1[1], WS), (F.n[0], 0, F.n[1]))   # fanlight glass
+        if k % 2 == 0 and 0 < k:                  # voussoir joints (shadow lines) + fanlight radial bars
+            K.poly3(STONE, [F.L(p0[0], p0[1], RP + 0.002), F.L(q0[0], q0[1], RP + 0.002), F.L(q0[0] + 0.03, q0[1], RP + 0.002), F.L(p0[0] + 0.03, p0[1], RP + 0.002)])
+    K.quad(F, LOBBY, 'n', u - c, u + c, 3.0, sp, WS, WS)
+    for k in range(seg + 1):                      # white fanlight frame following the intrados
+        if k < seg:
+            p0, p1 = arc(k, Rr - 0.0), arc(k + 1, Rr)
+            r0, r1 = arc(k, Rr - 0.1), arc(k + 1, Rr - 0.1)
+            K.poly3(EIFS, [F.L(r0[0], r0[1], WS + 0.05), F.L(r1[0], r1[1], WS + 0.05), F.L(p1[0], p1[1], WS + 0.05), F.L(p0[0], p0[1], WS + 0.05)])
+    for xx in (u - 0.9, u, u + 0.9):              # fanlight radial / vertical bars
+        K.fbox(F, EIFS, xx - 0.03, xx + 0.03, 3.05, yc + math.sqrt(Rr * Rr - (xx - u) ** 2) - 0.05, WS, WS + 0.05, 'nlr')
+    K.fbox(F, EIFS, u - c, u + c, 2.92, 3.08, WS - 0.05, WS + 0.08, 'nud')     # white transom bar
+    K.fbox(F, EIFS, u - c, u - c + 0.08, 0.16, 3.0, WS - 0.05, WS + 0.05, 'nr')
+    K.fbox(F, EIFS, u + c - 0.08, u + c, 0.16, 3.0, WS - 0.05, WS + 0.05, 'nl')
+    K.fbox(F, STONED, u - 0.3, u + 0.3, crown - 0.1, crown + RW + 0.12, 0, RP + 0.06, 'nlrud')     # keystone
+    K.quad(F, STONE, 'r', u - c - 0.001, u - c, 0, sp, -D, 0.0)
+    K.quad(F, STONE, 'l', u + c, u + c + 0.001, 0, sp, -D, 0.0)
+    for side in (-1, 1):                          # dark stone jamb bands under the springing
+        x = u + side * c
+        K.fbox(F, STONED, min(x, x + side * 0.16), max(x, x + side * 0.16), 0, sp, 0, RP * 0.6, 'nlr')
+    K.quad(F, STONE, 'd', u - c, u + c, 2.92, 2.921, -D, WS)    # vestibule ceiling behind the transom
     K.quad(F, STONE, 'u', u - c, u + c, 0.159, 0.16, -D, 0)
-    for s in range(3):
-        K.fbox(F, STONE, u - c, u + c, 0.16 + s * 0.15, 0.31 + s * 0.15, -D, -0.55 - s * 0.32, 'nu')
+    for s_ in range(3):                           # steps up inside the vestibule
+        K.fbox(F, STONE, u - c, u + c, 0.16 + s_ * 0.15, 0.31 + s_ * 0.15, -D, -0.55 - s_ * 0.32, 'nu')
     yb = 0.61
-    K.quad(F, LOBBY, 'n', u - c, u + c, yb, crown, -D, -D)
+    K.quad(F, LOBBY, 'n', u - c, u + c, yb, 2.92, -D, -D)                     # lit glazed doors at the back
     K.quad(F, FRAME, 'n', u - c, u + c, 0.16, yb, -D - 0.01, -D - 0.01)
     for k in range(5):
-        x = u - c + 2 * c * k / 4; K.fbox(F, FRAME, x - 0.05, x + 0.05, yb, sp, -D, -D + 0.07, 'nlr')
-    for y in (yb + 2.3, sp - 0.05):
-        K.fbox(F, FRAME, u - c, u + c, y - 0.05, y + 0.05, -D, -D + 0.07, 'nud')
-    for k in range(1, 4):
-        x = u - c + 2 * c * k / 4; K.fbox(F, FRAME, x - 0.03, x + 0.03, sp, crown, -D, -D + 0.05, 'nlr')
+        x = u - c + 2 * c * k / 4; K.fbox(F, FRAME, x - 0.05, x + 0.05, yb, 2.92, -D, -D + 0.07, 'nlr')
+    K.fbox(F, FRAME, u - c, u + c, yb + 2.2, yb + 2.3, -D, -D + 0.07, 'nud')
     for s in (-1, 1):   # lanterns on brackets + stone roundels with dark medallions
         x = u + s * 2.45
         K.fbox(F, LOBBY, x - 0.13, x + 0.13, 3.15, 3.6, 0.1, 0.36, 'nlrd')
@@ -239,7 +251,7 @@ street_facade(*edges[10], [dict(type='end', w=5.5), dict(type='grp', w=5.618, n=
 F0, _, _ = street_facade(*edges[11], [dict(type='pav', w=6.85), dict(type='grp', w=5.76, n=5), dict(type='pav', w=6.85)],
                          entrance_part=3)                                                                        # f0 Columbus
 # carved frieze lettering (3D letters set into the band; dark = the shadowed cut) + 716 oval
-K.fbox(F0, STONE, 0.3, F0.len - 0.3, 23.45, 24.55, 0, 0.025, 'nud')   # raised lettering band
+K.fbox(F0, TRIM, 0.3, F0.len - 0.3, 23.45, 24.55, 0, 0.025, 'nud')   # raised lettering band
 K.text(F0, FRAME, 'NORTHEASTERN', 12.0, 23.78, 0.5, d=0.012, w=0.02, width=7.4)
 K.text(F0, FRAME, 'UNIVERSITY', 30.5, 23.78, 0.5, d=0.012, w=0.02, width=6.2)
 ov = [(F0.len - 0.7 + 0.25 * math.cos(t), 1.55 + 0.16 * math.sin(t)) for t in [2 * math.pi * k / 16 for k in range(16)]]
@@ -255,9 +267,9 @@ for i in (2, 3, 4):
             u = (g + 0.5) * gw + d
             for s in SILLS: holes.append((u - 0.72, u + 0.72, s, s + wh(s)))
     K.wall_holes(F, BRICK, 0, F.len, 0, Y['top'], holes)
-    for (ua, ub, ya, yb) in holes: win(F, ua, ub, ya, yb, dict(UP, recess=0.15), BRICK, sill=STONE, p=0.3)
+    for (ua, ub, ya, yb) in holes: win(F, ua, ub, ya, yb, dict(UP, recess=0.15), BRICK, sill=TRIM, p=0.3)
     K.fbox(F, BRICK, 0, F.len, Y['roof'], Y['top'], -0.3, 0, 's')
-    K.fbox(F, STONE, -0.05, F.len + 0.05, Y['top'] - 0.1, Y['top'] + 0.06, -0.35, 0.06, 'nud')
+    K.fbox(F, TRIM, -0.05, F.len + 0.05, Y['top'] - 0.1, Y['top'] + 0.06, -0.35, 0.06, 'nud')
 
 # ------------------------------------------------------------------ SE wing ends + notch faces: cream EIFS, panel joints, louvres
 for i in (1, 5, 6, 7, 8, 9):
@@ -270,14 +282,14 @@ for i in (1, 5, 6, 7, 8, 9):
     while u < L - 1:
         K.fbox(F, EIFS, u - 0.03, u + 0.03, 0, Y['top'], -0.02, 0.0, 'nlr'); u += 4.0
     K.fbox(F, EIFS, 0, L, Y['roof'], Y['top'], -0.3, 0, 's')
-    K.fbox(F, STONE, -0.05, L + 0.05, Y['top'] - 0.1, Y['top'] + 0.06, -0.35, 0.06, 'nud')
+    K.fbox(F, TRIM, -0.05, L + 0.05, Y['top'] - 0.1, Y['top'] + 0.06, -0.35, 0.06, 'nud')
     if i in (1, 9):   # louvres on the court-side third (f2_4), stone plinth
         u0 = L - 3.4 if i == 1 else 0.5; u1 = u0 + 2.8
         for y in (9.6, 13.3, 17.0):
             K.panel(F, EIFS, FRAME, u0, u1, y, y + 1.1, 0.12)
             for k in range(6):
                 K.fbox(F, ROOF, u0 + 0.03, u1 - 0.03, y + 0.1 + k * 0.17, y + 0.16 + k * 0.17, -0.1, -0.02, 'nu')
-        K.fbox(F, STONE, -0.05, L + 0.05, 0, 0.6, 0, 0.05, 'nu')
+        K.fbox(F, TRIM, -0.05, L + 0.05, 0, 0.6, 0, 0.05, 'nu')
 
 # ------------------------------------------------------------------ roof, notch tower, infill, superstructures (BPDA)
 K.flat(ROOF, R, Y['roof'])
@@ -285,7 +297,7 @@ K.prism_walls(EIFS, NOTCH, Y['roof'], 28.8); K.flat(ROOF, NOTCH, 28.8)
 Fi = Frame(INFILL[2], INFILL[1])
 K.quad(Fi, EIFS, 'n', 0, Fi.len, 0, 5.0, 0, 0)
 K.panel(Fi, EIFS, FRAME, Fi.len / 2 - 0.5, Fi.len / 2 + 0.5, 0.15, 2.3, 0.1)
-K.fbox(Fi, STONE, -0.05, Fi.len + 0.05, 4.9, 5.08, -0.3, 0.06, 'nud')
+K.fbox(Fi, TRIM, -0.05, Fi.len + 0.05, 4.9, 5.08, -0.3, 0.06, 'nud')
 K.flat(ROOF, INFILL, 4.95)
 
 

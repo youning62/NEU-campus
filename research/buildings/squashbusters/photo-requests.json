@@ -1,0 +1,44 @@
+[
+ {
+  "facade": "f4/f5 curved east side, ground floor",
+  "stand": [
+   285.0,
+   180.0
+  ],
+  "yaw": 92,
+  "what": "the dark glazed ground floor along the curved east side of SquashBusters and the long low strip window above it, plus where the wall dips (the low 'valley' section) and the tall white box next to the entrance block",
+  "landmark": "on the Southwest Corridor path along the playground fence, east of SquashBusters (the tall silver building beside the Columbus parking garage), opposite the middle of the curved wall",
+  "why": "trees and the playground fence hide the ground floor in every photo; the dip of the wall top and the white box are read off distant panoramas",
+  "priority": "high",
+  "game_shot": "photo-requests/1.png",
+  "shot_cam": "285.0,0,180.0,92,8,70 --exact"
+ },
+ {
+  "facade": "f6/f0 north end",
+  "stand": [
+   268.0,
+   136.0
+  ],
+  "yaw": 192,
+  "what": "the north end of SquashBusters (the side away from the entrance), whole wall from the ground to the roofline",
+  "landmark": "on the service road / sidewalk north of SquashBusters, between it and the playing field, looking south at the building",
+  "why": "no imagery: door, louvre and strip-window positions are assumed",
+  "priority": "med",
+  "game_shot": "photo-requests/2.png",
+  "shot_cam": "268.0,0,136.0,192,16,70 --exact"
+ },
+ {
+  "facade": "f1/f2 SW alley side",
+  "stand": [
+   262.0,
+   206.0
+  ],
+  "yaw": 40,
+  "what": "the south-west side of SquashBusters along the alley next to the Columbus parking garage, whole length",
+  "landmark": "at the mouth of the alley between SquashBusters and the Columbus parking garage, just left of the SquashBusters entrance (by the '795' mural stair tower of the garage); look north-west up the alley along the SquashBusters wall",
+  "why": "no imagery: service doors and louvres are assumed",
+  "priority": "med",
+  "game_shot": "photo-requests/3.png",
+  "shot_cam": "262.0,0,206.0,40,14,70 --exact"
+ }
+]

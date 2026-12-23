@@ -1,0 +1,30 @@
+[
+ {
+  "facade": "f0 rear party wall (SE)",
+  "stand": [
+   200.0,
+   366.0
+  ],
+  "yaw": 330,
+  "what": "the back (south-east) wall of 780 Columbus, as much of it as shows past the neighbouring houses, up to and including the copper top storey",
+  "landmark": "walk down St Cyprians Pl from Columbus Ave along the side of 780 (the green door side); just past the far (south-east) end of the building, stand on the sidewalk and turn left to look back north at the plain brick back wall of 780 and its copper top storey",
+  "why": "no imagery: modelled as plain brick with a coping; windows, vents and the attic are unknown",
+  "priority": "low",
+  "game_shot": "photo-requests/1.png",
+  "shot_cam": "200.0,0,366.0,330,25,70 --exact"
+ },
+ {
+  "facade": "attic setback (all faces)",
+  "stand": [
+   190.0,
+   310.0
+  ],
+  "yaw": 212,
+  "what": "the green copper top storey of 780 from across Columbus Ave, so the set-back from the brick parapet and its windows read",
+  "landmark": "on the north sidewalk of Columbus Ave opposite 780, near the bus stop / Ruggles side, looking up at the copper top storey",
+  "why": "the attic setback depth (0.5 m assumed) and the attic window count are unverified",
+  "priority": "low",
+  "game_shot": "photo-requests/2.png",
+  "shot_cam": "190.0,0,310.0,212,28,70 --exact"
+ }
+]
