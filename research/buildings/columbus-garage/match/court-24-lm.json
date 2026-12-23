@@ -116,70 +116,64 @@
  },
  "project": [
   {
-   "name": "main first riser L",
-   "x": 186.31,
-   "z": 122.05,
+   "name": "main top riser L",
+   "x": 190.28,
+   "z": 119.73,
    "y": 2.34
   },
   {
-   "name": "main first riser R",
-   "x": 185.3,
-   "z": 120.32,
+   "name": "main top riser R",
+   "x": 189.27,
+   "z": 118.0,
    "y": 2.34
   },
   {
-   "name": "foot L",
-   "x": 183.2,
-   "z": 123.86,
+   "name": "main bottom riser L",
+   "x": 187.17,
+   "z": 121.54,
    "y": 0
   },
   {
-   "name": "foot R",
-   "x": 182.2,
-   "z": 122.14,
+   "name": "main bottom riser R",
+   "x": 186.16,
+   "z": 119.82,
    "y": 0
   },
   {
-   "name": "R rail top, foot end",
-   "x": 182.27,
-   "z": 121.97,
-   "y": 1.28
-  },
-  {
-   "name": "R rail top, first riser",
-   "x": 185.24,
-   "z": 120.23,
-   "y": 3.44
-  },
-  {
-   "name": "L rail top, foot end",
-   "x": 183.39,
-   "z": 123.88,
+   "name": "R rail top, bottom end",
+   "x": 186.24,
+   "z": 119.65,
    "y": 1.1
   },
   {
-   "name": "L rail top, first riser",
-   "x": 186.36,
-   "z": 122.14,
+   "name": "R rail top, top riser",
+   "x": 189.21,
+   "z": 117.9,
    "y": 3.44
   },
   {
-   "name": "platform R edge @ cam+1m",
-   "x": 188.86,
-   "z": 118.24,
-   "y": 2.34
+   "name": "L rail top, bottom end",
+   "x": 187.36,
+   "z": 121.56,
+   "y": 1.1
   },
   {
-   "name": "platform L edge @ cam+1m",
-   "x": 189.86,
-   "z": 119.97,
-   "y": 2.34
+   "name": "L rail top, top riser",
+   "x": 190.33,
+   "z": 119.82,
+   "y": 3.44
   },
   {
-   "name": "upper flight bottom riser R",
-   "x": 190.15,
-   "z": 117.48,
-   "y": 2.34
+   "name": "pad end L (foot area)",
+   "x": 183.31,
+   "z": 124.04,
+   "y": 0
+  },
+  {
+   "name": "pad end R (foot area)",
+   "x": 182.09,
+   "z": 121.96,
+   "y": 0
   },
   {
    "name": "lamp2 base",
@@ -193,7 +187,7 @@
    -38.5,
    56.0
   ],
-  "foot": [
+  "foot(pad end)": [
    182.7,
    123.0
   ],
@@ -201,12 +195,10 @@
   "up0": 0.5,
   "upN": 7,
   "yPlat": 2.34,
-  "land": 7.92,
+  "land": 3.32,
   "n": 13,
+  "mainEnd": 6.92,
   "L": 11.516,
-  "camera_on_plan": {
-   "t": 2.82,
-   "u": -0.15
-  }
+  "camera_t": 2.82
  }
 }

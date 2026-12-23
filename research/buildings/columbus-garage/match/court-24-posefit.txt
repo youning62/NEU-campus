@@ -14,15 +14,14 @@ pose  x 190.28  z 118.74  eye 4.09  yaw 95.5  pitch -7.7  hfov 73.2
 rms 28.4 px = 1.42 % of width  -> OK
 shot.mjs cam (feet y, vfov for 16:9): 190.28,2.41,118.74,95.5,-7.7,45.4
   note: eye 4.09 m is above a standing eye -- camera on steps/deck, or a vehicle rig; y = feet height
-  project main first riser L           u   119  v   914
-  project main first riser R           u   720  v   830
-  project foot L                       u   257  v  1075
-  project foot R                       u   601  v  1010
-  project R rail top, foot end         u   615  v   826
-  project R rail top, first riser      u   739  v   551
-  project L rail top, foot end         u   218  v   910
-  project L rail top, first riser      u    50  v   588
-  project platform R edge @ cam+1m     u  1535  v  1881
-  project platform L edge @ cam+1m     u -1107  v  3506  (outside frame)
-  project upper flight bottom riser R  u  8149  v 10369  (outside frame)
+  project main top riser L             u -3134  v  7745  (outside frame)
+  project main top riser R             u  1965  v  2436
+  project main bottom riser L          u   133  v  1814
+  project main bottom riser R          u   804  v  1561
+  project R rail top, bottom end       u   842  v  1290
+  project R rail top, top riser        u  2187  v  1212  (outside frame)
+  project L rail top, bottom end       u    38  v  1527
+  project L rail top, top riser        u -9815  v  6896  (outside frame)
+  project pad end L (foot area)        u   216  v  1083
+  project pad end R (foot area)        u   634  v  1003
   project lamp2 base                   u   599  v   887

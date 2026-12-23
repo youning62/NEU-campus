@@ -137,3 +137,59 @@ about 36 m. The drive slopes down toward the dock.
 Curry: the projected corner falls inside the photo's right half, close to where the photo shows a grey building with a
 dark recessed colonnade. So the building is in the frame in both images. What differs is how it looks: the game shows
 a bright flat facade with windows down to the ground, nearer-looking and unscreened by trees.
+
+## Round 5: proposed layout (main flight starting 0.5 m ahead of the camera), projection gate FAILED, not built
+
+Proposed: platform t 2.3-3.32, main flight of 13 risers (0.18 / 0.30) from t 3.32 to t 6.92, grade pad to the foot
+(182.7, 123.0). Projection at the OK pose:
+
+| item | projected (u,v) |
+|---|---|
+| main top riser R / L | (1965,2436) / off-frame |
+| main bottom riser L / R | (133,1814) / (804,1561), below the frame (frame height 1125) |
+| R / L rail top at the bottom end | (842,1290) / (38,1527), below the frame |
+| pad end L / R (foot area) | (216,1083) / (634,1003) |
+
+The whole flight falls below the frame. With the eye at 4.09 m and pitch -7.7, the frame bottom meets grade about
+7.7 m ahead, and the flight would end 4.1 m ahead. The pad would land exactly where the photo shows steps.
+
+The current layout's bottom riser projects at (257,1075) / (601,1010), matching the photo's steps. The game hides
+those steps because the line of sight to the foot clears the 2.34 m platform edge only at 1.69 m.
+
+Alternative that passes the projection: one shallow stepped descent from just ahead of the camera to the existing
+foot, 13 risers of 0.18 on 0.68 m treads, t 3.32 to 11.52. The lower nosings land at u 190-700, v 980-1180, about
+25-35 px apart (photo: 4 nosings about 42 px apart at v 990-1115). The right rail runs (612,819) to (840,877); this
+part is flatter than the photo's rail, (600,890) to (700,1125).
+
+## Round 6 (last): scan of the main-flight start, 0.30 m treads, foot and bearing kept; result: keep the current layout
+
+Main flight: 13 risers on 0.30 m treads (run 3.6 m), starting `ahead` metres in front of the OK camera (t 2.82). A grade
+pad runs from the bottom riser to the existing foot. Scores at the OK pose:
+- visible: tread edges in frame and not hidden by the platform edge or the steps above them;
+- edge score: mean |dv| of the photo's 4 tread edges (v 990/1035/1075/1115) to the nearest visible one (300 = none);
+- rail score: mean px distance of the photo's right-rail points (700,1125), (650,1000), (600,890) to the projected
+  right rail.
+
+| ahead (m) | start t | bottom riser t | visible edges | their v | edge score | rail score | bottom corners L / R (u,v) |
+|---|---|---|---|---|---|---|---|
+| 1.5 | 4.32 | 7.92 | 0 | - | 300 | 167 | (177,1543) / (734,1371) |
+| 2.0 | 4.82 | 8.42 | 0 | - | 300 | 130 | (193,1443) / (707,1297) |
+| 2.5 | 5.32 | 8.92 | 0 | - | 300 | 111 | (208,1359) / (684,1234) |
+| 3.0 | 5.82 | 9.42 | 0 | - | 300 | 107 | (220,1287) / (664,1179) |
+| 3.5 | 6.32 | 9.92 | 1 | 1071 | 41 | 115 | (230,1225) / (646,1130) |
+| 4.0 | 6.82 | 10.42 | 1 | 991 | 63 | 128 | (239,1171) / (630,1088) |
+| 4.5 | 7.32 | 10.92 | 1 | 928 | 126 | 145 | (247,1124) / (616,1049) |
+| 5.0 | 7.82 | 11.42 | 1 | 877 | 177 | 168 | (254,1082) / (604,1015) |
+| 5.10 (current) | 7.92 | 11.52 | 1 | 868 | 186 | 173 | (255,1074) / (601,1009) |
+
+Why no start works: the eye is 1.75 m above the platform, and a 0.18 / 0.30 flight falls at 0.6. From behind its top
+edge, the treads below are visible only if that edge is less than 1.75 x 0.30 / 0.18 = 2.9 m ahead. Starts that close
+(1.5-2.5 m) put every tread below the frame bottom (v > 1125). Starts further out show only the top edge; the rest is
+hidden behind it.
+
+A start 3.5-4 m ahead matches one photo edge, but the photo shows four, and its rail score (115-128 px) is still far
+off. A 0.9-1.1 m guard on the open side at the platform edge would sit on the same line as the existing right rail,
+so it does not change the rail score.
+
+No start beats the current layout clearly, so the current layout stays (df433e6). The photo's view of four tread edges
+needs a higher eye or a shallower descent than a 0.18 / 0.30 stair allows at this pose.
