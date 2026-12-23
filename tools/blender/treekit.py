@@ -24,6 +24,11 @@ API
         in winter). Aliases: 'larch' -> larch_gold, 'dawn_redwood' -> larch_winter.
         irregular whorls of drooping, crossed branch cards (no stacked cones).
     kb.shrub(seed, kind='boxwood', size=1.0, loc=...)    kind: 'rhodo' | 'boxwood' | 'winter_bare'; size = height in m
+    leaf_tint (optional, shrub() and conifer()): sRGB (r, g, b) 0-1 = mean colour of the evergreen leaf cards, e.g.
+        (0.24, 0.31, 0.16) for a mid-dark olive rhododendron; or a list of such tuples, one picked per card (a few
+        yellowish ones for a sun-bleached shrub). Cards get a little brightness jitter (lighter on top) and the shrub
+        core follows the tint. Omitted = the stock colours (unchanged). Works on the 'leaf' tile (rhodo, boxwood, yew)
+        at any brightness; on the spray / larch tiles it can only darken.
     ob = kb.build(collection=None, name=None)            -> bpy object (one mesh, both materials); returns None if empty
     kb.tris                                              triangle count so far
 Coordinates are Blender's (Z up, metres); loc is the base of the trunk / shrub. Same seed = same plant.
@@ -38,13 +43,25 @@ except ImportError:          # importable outside Blender for the geometry code
     bpy = None
 
 ATLAS = 1024
+ATLAS_NAME = 'treekit_atlas_v2'     # v2: leaf tile drawn brighter, untinted leaf cards carry LEAF_STOCK so they look as before
+LEAF_BASE = (0.72, 0.72, 0.36)      # sRGB mean of the leaf tile (v1 drew 0.09, 0.19, 0.08): light and neutral so that
+                                    # tints (vertex colour = multiplier, exported as 8-bit 0-1) reach yellow-green too
+SPRAY_BASE = (0.10, 0.20, 0.10)
 TILE = {'twig': (0.0, 0.5, 0.5, 1.0), 'spray': (0.5, 0.5, 1.0, 1.0), 'larch': (0.0, 0.0, 0.25, 0.5), 'larch_w': (0.25, 0.0, 0.5, 0.5),
         'leaf': (0.5, 0.0, 1.0, 0.5)}   # the two larch tiles are half-width (drawn x-compressed, cards stretch them back)
 
 
 def _lin(hexs):
     h = hexs.lstrip('#'); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return _lin3(c)
+
+
+def _lin3(c):
     return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
+
+
+def _ratio(target, base): return tuple(a / b for a, b in zip(_lin3(target), _lin3(base)))
+LEAF_STOCK = _ratio((0.09, 0.19, 0.08), LEAF_BASE)     # vertex colour that reproduces the v1 leaf colour
 
 
 def _n(v):
@@ -135,7 +152,7 @@ def _atlas_pixels():
         x, y = rr.uniform(12, T - 12), rr.uniform(12, T - 12)
         if math.hypot(x - T / 2, y - T / 2) > T * 0.44: continue          # keeps every leaf inside the tile
         a = rr.uniform(0, math.pi); L, W = rr.uniform(9, 17), rr.uniform(3.5, 6)
-        g = rr.uniform(0.75, 1.15); col = (0.09 * g, 0.19 * g, 0.08 * g, 1.0)
+        g = rr.uniform(0.75, 1.15); col = (LEAF_BASE[0] * g, LEAF_BASE[1] * g, LEAF_BASE[2] * g, 1.0)
         ca, sa = math.cos(a), math.sin(a)
         x0, x1, y0, y1 = int(x - L), int(x + L + 1), int(y - L), int(y + L + 1)
         yy, xx = np.mgrid[y0:y1, x0:x1]
@@ -162,13 +179,17 @@ def materials():
     twig = bpy.data.materials.get('treekit_twig') or bpy.data.materials.new('treekit_twig')
     twig.use_nodes = True; nt = twig.node_tree; bs = nt.nodes['Principled BSDF']
     bs.inputs['Roughness'].default_value = 0.85; bs.inputs['Metallic'].default_value = 0.0
-    im = bpy.data.images.get('treekit_atlas')
+    im = bpy.data.images.get(ATLAS_NAME)
     if im is None:
-        im = bpy.data.images.new('treekit_atlas', ATLAS, ATLAS, alpha=True)
+        im = bpy.data.images.new(ATLAS_NAME, ATLAS, ATLAS, alpha=True)
         im.pixels.foreach_set(_atlas_pixels().ravel())
         im.file_format = 'PNG'; im.pack()
     tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = im
-    nt.links.new(tx.outputs['Color'], bs.inputs['Base Color'])
+    # atlas x vertex colour 'Col' (white on twig / spray / larch cards; LEAF_STOCK or the leaf_tint on leaf cards)
+    cv = nt.nodes.new('ShaderNodeVertexColor'); cv.layer_name = 'Col'
+    mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs['Factor'].default_value = 1.0
+    nt.links.new(tx.outputs['Color'], mx.inputs['A']); nt.links.new(cv.outputs['Color'], mx.inputs['B'])
+    nt.links.new(mx.outputs['Result'], bs.inputs['Base Color'])
     rd = nt.nodes.new('ShaderNodeMath'); rd.operation = 'ROUND'       # alpha clip (glTF MASK)
     nt.links.new(tx.outputs['Alpha'], rd.inputs[0]); nt.links.new(rd.outputs[0], bs.inputs['Alpha'])
     twig.use_backface_culling = False
@@ -197,7 +218,7 @@ CONIFERS = {   # crown base, radius/h, whorl spacing, branches/whorl, droop(deg)
 class Batch:
     def __init__(self, name='treekit'):
         self.name = name; self.V = []; self.F = []; self.UV = []; self.C = []; self.M = []
-        self.tris = 0
+        self.tris = 0; self._tint = None           # (list of tints, Random) while a tinted plant is being built
 
     # -- primitives
     def _tube(self, pts, radii, sides, col):
@@ -223,10 +244,24 @@ class Batch:
         u0, v0, u1, v1 = TILE[tile]
         b = p if not centered else _add(p, up, -h / 2)
         q = [_add(b, side, -w / 2), _add(b, side, w / 2), _add(_add(b, side, w / 2), up, h), _add(_add(b, side, -w / 2), up, h)]
-        base = len(self.V)
+        base = len(self.V); cc = self._card_col(tile, up, p)
         for v, uv in zip(q, [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]):
-            self.V.append(v); self.UV.append(uv); self.C.append((1.0, 1.0, 1.0))
+            self.V.append(v); self.UV.append(uv); self.C.append(cc)
         self.F.append((base, base + 1, base + 2, base + 3)); self.M.append(1); self.tris += 2
+
+    def _card_col(self, tile, up, p):
+        if tile not in ('leaf', 'spray', 'larch', 'larch_w'): return (1.0, 1.0, 1.0)
+        if self._tint is None: return LEAF_STOCK if tile == 'leaf' else (1.0, 1.0, 1.0)
+        tints, tr, z0, h = self._tint
+        t = tr.choice(tints); k = tr.uniform(0.85, 1.12) * (1.0 + 0.18 * max(0.0, min(1.0, (p[2] - z0) / max(h, 0.1))))
+        base = LEAF_BASE if tile == 'leaf' else SPRAY_BASE
+        c = tuple(x * k for x in _ratio(t, base))
+        return c if tile == 'leaf' else tuple(min(1.0, x) for x in c)
+
+    def _set_tint(self, leaf_tint, seed, z0, h):
+        if leaf_tint is None: self._tint = None; return
+        tints = [tuple(leaf_tint)] if isinstance(leaf_tint[0], (int, float)) else [tuple(t) for t in leaf_tint]
+        self._tint = (tints, random.Random(seed * 7919 + 13), z0, h)
 
     def _cross_cards(self, p, d, size, tile, rr, w=None):
         a, b = _perp(d); r = rr.uniform(0, math.pi)
@@ -322,7 +357,12 @@ class Batch:
                 cd = _n(_add(dd, (0, 0, 0.6)))
                 self._cross_cards(q, cd, size, 'twig', rr)
 
-    def conifer(self, seed, height, kind='spruce', loc=(0.0, 0.0, 0.0)):
+    def conifer(self, seed, height, kind='spruce', loc=(0.0, 0.0, 0.0), leaf_tint=None):
+        self._set_tint(leaf_tint, seed, loc[2], height)
+        try: self._conifer(seed, height, kind, loc)
+        finally: self._tint = None
+
+    def _conifer(self, seed, height, kind, loc):
         rr = random.Random(seed)
         kind = CONIFER_ALIAS.get(kind, kind); larch = kind.startswith('larch')
         cb, rk, sp, nb, droop, tile, ex = CONIFERS[kind]
@@ -352,7 +392,12 @@ class Batch:
             az += rr.uniform(0.4, 1.1); z += sp * rr.uniform(0.8, 1.25)
         self._cross_cards((loc[0], loc[1], loc[2] + height * 0.88), (0, 0, 1), height * 0.14, tile, rr, w=height * 0.08)
 
-    def shrub(self, seed, kind='boxwood', size=1.0, loc=(0.0, 0.0, 0.0)):
+    def shrub(self, seed, kind='boxwood', size=1.0, loc=(0.0, 0.0, 0.0), leaf_tint=None):
+        self._set_tint(leaf_tint, seed, loc[2], size)
+        try: self._shrub(seed, kind, size, loc)
+        finally: self._tint = None
+
+    def _shrub(self, seed, kind, size, loc):
         rr = random.Random(seed); h = size; rx = size * rr.uniform(0.55, 0.75) * (1.3 if kind == 'rhodo' else 1.0)
         if kind == 'winter_bare':
             bcol = _lin('#5a4a3e')
@@ -364,6 +409,8 @@ class Batch:
                 self._cross_cards(_add(loc, d, L * 0.45), d, L * 0.7, 'twig', rr)
             return
         core = _lin('#22331c' if kind == 'boxwood' else '#26381f')
+        if self._tint is not None:                                   # core follows the (first) tint, in shade
+            core = tuple(x * 0.75 for x in _lin3(self._tint[0][0]))
         self._blob((loc[0], loc[1], loc[2] - 0.05), rx * 0.82, h * 0.62, core, seg=8, rings=3, rr=rr)
         n = 18 if kind == 'boxwood' else 14
         for k in range(n):
@@ -403,12 +450,12 @@ def bare_tree(seed, height, dbh=0.15, form='oval', loc=(0, 0, 0), bark=None, col
     kb = Batch('tree_%d' % seed); kb.bare_tree(seed, height, dbh, form, loc, bark, crown_base, clear_trunk); return kb.build(collection)
 
 
-def conifer(seed, height, kind='spruce', loc=(0, 0, 0), collection=None):
-    kb = Batch('conifer_%d' % seed); kb.conifer(seed, height, kind, loc); return kb.build(collection)
+def conifer(seed, height, kind='spruce', loc=(0, 0, 0), collection=None, leaf_tint=None):
+    kb = Batch('conifer_%d' % seed); kb.conifer(seed, height, kind, loc, leaf_tint=leaf_tint); return kb.build(collection)
 
 
-def shrub(seed, kind='boxwood', size=1.0, loc=(0, 0, 0), collection=None):
-    kb = Batch('shrub_%d' % seed); kb.shrub(seed, kind, size, loc); return kb.build(collection)
+def shrub(seed, kind='boxwood', size=1.0, loc=(0, 0, 0), collection=None, leaf_tint=None):
+    kb = Batch('shrub_%d' % seed); kb.shrub(seed, kind, size, loc, leaf_tint=leaf_tint); return kb.build(collection)
 
 
 if __name__ == '__main__':      # self-test: triangle counts per plant type
@@ -419,3 +466,8 @@ if __name__ == '__main__':      # self-test: triangle counts per plant type
         kb = Batch(); kb.conifer(1, 7, k); print('conifer', k, kb.tris)
     for k in ('rhodo', 'boxwood', 'winter_bare'):
         kb = Batch(); kb.shrub(1, k, 1.0); print('shrub', k, kb.tris)
+    # leaf_tint: same geometry as untinted, only the leaf-card colours change; untinted leaf cards reproduce v1
+    a = Batch(); a.shrub(3, 'rhodo', 1.5); b = Batch(); b.shrub(3, 'rhodo', 1.5, leaf_tint=[(0.24, 0.31, 0.16)] * 5 + [(0.55, 0.5, 0.2)])
+    assert a.V == b.V and a.F == b.F and a.tris == b.tris and a.C != b.C
+    v1 = tuple(x * y for x, y in zip(_lin3(LEAF_BASE), LEAF_STOCK)); assert all(abs(x - y) < 1e-9 for x, y in zip(v1, _lin3((0.09, 0.19, 0.08))))
+    c = Batch(); c.conifer(2, 5, 'yew', leaf_tint=(0.2, 0.3, 0.15)); print('shrub rhodo leaf_tint', b.tris, 'yew leaf_tint', c.tris, 'ok')

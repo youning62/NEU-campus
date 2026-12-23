@@ -35,9 +35,11 @@ MATS = {
     'iex_mesh': mat('iex_mesh', 0.4, 0.8, vcol=False, img=os.path.join(T, 'iex-mesh.png'), clip=True, double=True),
     'iex_sign': mat('iex_sign', 0.5, 0.2, vcol=False, img=os.path.join(T, 'iex-signs.png'), clip=True),
     'lampIex': mat('lampIex', 0.4, emit=(1.0, 0.88, 0.66, 1.0)),
+    'iex_terr': mat('iex_terr', 0.85, 0.0, vcol=False, img=os.path.join(T, 'iex-terrace.png')),
 }
 OBJN = {'iex_ground': 'site_paving_walls_stair_beds_planting', 'iex_paint': 'furniture_benches_canopy_hare_signs', 'iex_steel': 'stainless_rails_poles',
-        'iex_mesh': 'rail_mesh_infill', 'iex_sign': 'sign_faces', 'lampIex': 'lamp_heads'}
+        'iex_mesh': 'rail_mesh_infill', 'iex_sign': 'sign_faces', 'lampIex': 'lamp_heads',
+        'iex_terr': 'terrace_stone_planks'}
 coll = bpy.context.scene.collection
 for a in D['acc']:
     name = a['name']

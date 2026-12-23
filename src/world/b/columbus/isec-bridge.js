@@ -45,7 +45,9 @@ export const hidesRoads = ['ISEC Pedestrian Bridge', { name: undefined, near: [6
 const STAIR_FOOT = [65.5, 178.6], STAIR_TOP = [67.6, 187.8];   // north grand stair (LiDAR: deck level from z ~187.5, foot at the plaza)
 const W = 5.0;              // deck out-to-out (Esri/BPDA ortho: 4.8–5.3 m)
 const HW = W / 2;
-const Y_NORTH = 4.15;       // north landing deck (LiDAR 7.0 m NAVD over the 2.85 m Snell plaza; 26 risers)
+const Y_NORTH = 4.15;
+const LAND_W = 1.7;         // elevator landing width at the door (owner photo 24: door bay + jambs)
+const LAND_L = 1.3, LAND_R = 2.1;   // ... flaring at the deck edge to 1.3 m north / 2.1 m south of the door axis (photo 24 guards)       // north landing deck (LiDAR 7.0 m NAVD over the 2.85 m Snell plaza; 26 risers)
 const Y_END = 4.55;         // deck end = upper ISEC / EXP plaza (LiDAR 7.95-8.0 m NAVD, Columbus Ave 3.42-3.45 m)
 // LiDAR deck-top profile (2021 USGS 3DEP / MassGIS, class 17 returns, median per 2 m cell): [x, z, NAVD m]
 const PROFILE = [[68.6, 191.0, 7.0], [70.6, 197.5, 7.0], [72, 204, 7.37], [75, 210, 7.72], [78, 216, 7.99], [81, 219, 8.15], [84, 222, 8.27],
@@ -57,7 +59,7 @@ const CUT_N = 318, CUT_S = 361.5;   // game corridor cut walls ~ lines x + z = c
 const DECK_END = [123.45, 250.77];
 // elevator tower beside the north landing, Snell side (LiDAR building returns, roof 11.7 m NAVD; ortho footprint):
 // 3.8 m along the bridge axis x 3.6 m across, roof y = 8.85; the deck-level door faces the deck (west face)
-const ELEV_C = [74.6, 191.9], ELEV_U = [0.262, 0.965], ELEV_V = [0.965, -0.262], ELEV_L = 3.8, ELEV_W = 3.6, ELEV_H = 8.85;
+const ELEV_C = [73.635, 192.162], ELEV_U = [0.262, 0.965], ELEV_V = [0.965, -0.262], ELEV_L = 3.8, ELEV_W = 3.6, ELEV_H = 8.85;   // round 4 (owner photo 24): moved 1.0 m toward the deck (-ELEV_V) for the short landing; was (74.6, 191.9)
 const ELEV_PT = (u, v) => [+(ELEV_C[0] + ELEV_U[0] * u + ELEV_V[0] * v).toFixed(2), +(ELEV_C[1] + ELEV_U[1] * u + ELEV_V[1] * v).toFixed(2)];
 /** north grand stair bottom point [x, z, y] (Snell plaza grade) — for snell-library.js */
 export const NORTH_LANDING_FOOT = [STAIR_FOOT[0], STAIR_FOOT[1], 0];
@@ -156,18 +158,45 @@ function perfTextures() { // "barcode" perforation (random vertical rectangles),
   }, { repeat: [1, 1], srgb: false });
   return { map, em };
 }
-function wireMeshTexture() { // stainless rope mesh (owner photos 22 / 24): diamond cells ~0.1 x 0.07 m with slightly wavy
-  // wires; the gaps keep a faint tint so the mesh reads as a grey haze at distance. UV = metres (1 tile = 1 m).
-  return canvasTexture(256, 256, (g, w, h) => {
-    g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(200,204,206,0.10)'; g.fillRect(0, 0, w, h);
-    g.strokeStyle = 'rgba(214,218,220,1)'; g.lineWidth = 2.2; g.lineCap = 'round';
-    const nx = 10, ny = 14, cw = w / nx, ch = h / ny;
+function wireMeshTexture() { // stainless rope mesh (owner photos 22 / 24): diagonal diamonds ~40 x 30 mm (about 25 x 35 per
+  // metre), slightly wavy wires; the gaps keep a faint tint so the mesh reads as a grey haze at distance. UV = metres.
+  return canvasTexture(512, 512, (g, w, h) => {
+    g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(200,204,206,0.12)'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(222,226,228,1)'; g.lineWidth = 1.7; g.lineCap = 'round';
+    const nx = 25, ny = 35, cw = w / nx, ch = h / ny;
     for (let i = -1; i <= nx; i++) for (let j = 0; j < ny; j++) {
       const x = i * cw + (j % 2 ? cw / 2 : 0), y = j * ch;
-      g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + cw * 0.32, y + ch * 0.42, x + cw / 2, y + ch); g.stroke();
-      g.beginPath(); g.moveTo(x + cw, y); g.quadraticCurveTo(x + cw * 0.68, y + ch * 0.42, x + cw / 2, y + ch); g.stroke();
+      g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + cw * 0.3, y + ch * 0.45, x + cw / 2, y + ch); g.stroke();
+      g.beginPath(); g.moveTo(x + cw, y); g.quadraticCurveTo(x + cw * 0.7, y + ch * 0.45, x + cw / 2, y + ch); g.stroke();
     }
   }, { repeat: [1, 1] });
+}
+function gratingTexture() { // dark steel bar grating (owner photo 24): bearing bars every 30 mm, cross bars every 100 mm. UV = metres.
+  return canvasTexture(256, 256, (g, w, h) => {
+    g.fillStyle = '#16181a'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#4c5054'; for (let x = 0; x < w; x += w / 33) g.fillRect(x, 0, 2.2, h);
+    g.fillStyle = '#3a3d40'; for (let y = 0; y < h; y += h / 10) g.fillRect(0, y, w, 1.6);
+  }, { repeat: [1, 1] });
+}
+function bPlateTexture() { // the small level plate beside the deck-level elevator door (owner photo 24: white "B" on black)
+  return canvasTexture(64, 64, (g, w, h) => {
+    g.fillStyle = '#111214'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#f2f2f2'; g.font = 'bold 40px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('B', w / 2, h / 2 + 2);
+  });
+}
+/** round tube (CylinderGeometry) between two 3D points */
+function tube(a, b, r = 0.021, seg = 8) {
+  const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), L = d.length();
+  const g = new THREE.CylinderGeometry(r, r, L, seg, 1, false);
+  g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()));
+  g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
+  return g;
+}
+/** flat horizontal plate (top face only) with UVs in metres: centre x,z at height y, size w (along ang) x d */
+function flatPlate(x, y, z, w, d, ang) {
+  const g = new THREE.PlaneGeometry(w, d); g.rotateX(-Math.PI / 2);
+  const u = g.attributes.uv; for (let k = 0; k < u.count; k++) u.setXY(k, u.getX(k) * w, u.getY(k) * d);
+  g.rotateY(-ang); g.translate(x, y, z); return g;
 }
 /** box panel whose side faces get UVs in metres (for the wire mesh) */
 function meshPanel(x, y, z, w, h, t, ang) {
@@ -175,17 +204,16 @@ function meshPanel(x, y, z, w, h, t, ang) {
   for (let k = 0; k < u.count; k++) u.setXY(k, u.getX(k) * w, u.getY(k) * h);
   return g;
 }
-function deckTexture() { // plain light concrete pavers (0.6 x 0.3 m running bond, fine joints; owner photo 21 shows no
-  // edge strip). u: 0..1 = full deck width (5 m), v: 5 m along the deck.
+function deckTexture() { // warm grey broom-finished concrete with sawn joints (owner photo 21: no edge strip, no
+  // tiles). u: 0..1 = full deck width (5 m), v: 5 m along the deck.
   return canvasTexture(512, 512, (g, w, h) => {
     const r = rng(5), px = w / W;   // px per metre
-    g.fillStyle = '#a3a3a0'; g.fillRect(0, 0, w, h);
-    const rowH = 0.3 * px, pw = 0.6 * px;
-    for (let row = 0; row * rowH < h; row++) {
-      const y = row * rowH, o = row % 2 ? pw / 2 : 0;
-      for (let x = -o; x < w; x += pw) { const v = 178 + r() * 14; g.fillStyle = `rgb(${v + 2},${v + 1},${v - 2})`; g.fillRect(x + 1, y + 1, pw - 2, rowH - 2); }
-    }
-    for (let i = 0; i < 6000; i++) { const v = 110 + r() * 70; g.fillStyle = `rgba(${v},${v},${v},0.12)`; g.fillRect(r() * w, r() * h, 1.5, 1.5); }
+    g.fillStyle = '#ad9f8e'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 9000; i++) { const v = 128 + r() * 60; g.fillStyle = `rgba(${v + 6},${v + 2},${v - 4},0.10)`; g.fillRect(r() * w, r() * h, 2, 1.2); }
+    for (let i = 0; i < 260; i++) { const v = 140 + r() * 30; g.fillStyle = `rgba(${v},${v - 3},${v - 8},0.10)`; g.fillRect(0, r() * h, w, 1); }   // broom texture
+    g.strokeStyle = 'rgba(70,66,62,0.55)'; g.lineWidth = 1.4;
+    for (let y = 0; y < h; y += 1.65 * px) { g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * 0.3, y + 0.12 * px, w * 0.7, y + 0.12 * px, w, y); g.stroke(); }   // gently curved sawn joints
+    g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.stroke();
   }, { repeat: [1, 1] });
 }
 
@@ -261,7 +289,9 @@ export async function build(ctx) {
   nightGlow(ctx, finMat, 0.9);
   K.defMat('cortenFin', finMat);
   // fin glazing: thin clear pane with a faint sky reflection (owner photo 21)
-  K.defMat('finGlass', new THREE.MeshStandardMaterial({ color: 0xe4f0f4, transparent: true, opacity: 0.42, roughness: 0.08, metalness: 0.0, side: THREE.DoubleSide, depthWrite: false }));
+  // owner photo 21: one continuous tall clear glass wall behind the fins (you see through it to the far side)
+  K.defMat('finGlass', new THREE.MeshStandardMaterial({ color: 0xa9bcc6, transparent: true, opacity: 0.42, roughness: 0.05, metalness: 0.35, side: THREE.DoubleSide, depthWrite: false }));
+  K.defMat('stainless', new THREE.MeshStandardMaterial({ color: 0x74787b, roughness: 0.28, metalness: 0.6 }));   // brushed stainless (rails, elevator portal)
   K.defMat('wireMesh', new THREE.MeshStandardMaterial({ map: wireMeshTexture(), color: 0xffffff, transparent: true, roughness: 0.4, metalness: 0.6, side: THREE.DoubleSide, depthWrite: false }));
   // smooth weathered sheet for the west wall (owner photo 21: one continuous curved plate, no mottling)
   K.defMat('cortenSheet', new THREE.MeshStandardMaterial({ color: 0x9a5530, roughness: 0.6, metalness: 0.3, side: THREE.DoubleSide }));
@@ -311,13 +341,21 @@ export async function build(ctx) {
   const yTop = (q) => q.y, yBot = (q) => (q.y - GIRDER < 0.9 ? 0.0 : q.y - GIRDER);
   K.add('deck', band(Q, 0, N - 1, -HW, HW, yTop, false, W, HW));
   K.add('corten', band(Q, 0, N - 1, -HW, HW, (q) => yBot(q) + 0.001, true, 3));
+  // the IN-side curb stops at the elevator landing: the light concrete deck runs flush to the grating (owner photo 24)
+  const sE0 = Q[near(ELEV_C[0] - ELEV_V[0] * 3.5, ELEV_C[1] - ELEV_V[1] * 3.5)].s;
+  const sgn = Math.sign(Q[Math.min(N - 1, near(ELEV_C[0], ELEV_C[1]) + 1)].s - Q[near(ELEV_C[0], ELEV_C[1])].s) || 1;
+  let iL0 = 0, iL1 = N - 1; for (let i = 0; i < N; i++) { if (Q[i].s < sE0 - LAND_L) iL0 = i; if (Q[N - 1 - i].s > sE0 + LAND_R) iL1 = N - 1 - i; }
   for (const sd of [-1, 1]) {
-    K.add('corten', strip(Q, 0, N - 1, sd * HW, yBot, (q) => q.y + 0.22, { uScale: 2.5, vScale: 2.5 }));
-    // inner curb face + top (rust channel at the parapet foot), LED strip under its lip
-    K.add('corten', strip(Q, 0, N - 1, sd * (HW - 0.5), yTop, (q) => q.y + 0.22, { uScale: 2.5, vScale: 2.5 }));
-    K.add('corten', band(Q, 0, N - 1, sd * (HW - 0.5), sd * HW, (q) => q.y + 0.22, false, 2.5));
-    { const g = strip(Q, 0, N - 1, sd * (HW - 0.505), (q) => q.y + 0.13, (q) => q.y + 0.19); const u = g.attributes.uv; for (let k = 0; k < u.count; k++) u.setY(k, 0.005); K.add('cortenFin', g); }
+    for (const [i0, i1] of (sd === IN ? [[0, iL0], [iL1, N - 1]] : [[0, N - 1]])) {
+      if (i1 <= i0) continue;
+      K.add('corten', strip(Q, i0, i1, sd * HW, yBot, (q) => q.y + 0.22, { uScale: 2.5, vScale: 2.5 }));
+      // inner curb face + top (rust channel at the parapet foot), LED strip under its lip
+      K.add('corten', strip(Q, i0, i1, sd * (HW - 0.5), yTop, (q) => q.y + 0.22, { uScale: 2.5, vScale: 2.5 }));
+      K.add('corten', band(Q, i0, i1, sd * (HW - 0.5), sd * HW, (q) => q.y + 0.22, false, 2.5));
+      { const g = strip(Q, i0, i1, sd * (HW - 0.505), (q) => q.y + 0.13, (q) => q.y + 0.19); const u = g.attributes.uv; for (let k = 0; k < u.count; k++) u.setY(k, 0.005); K.add('cortenFin', g); }
+    }
   }
+  K.add('corten', strip(Q, iL0, iL1, IN * HW, yBot, yTop, { uScale: 2.5, vScale: 2.5 }));   // fascia under the landing opening
   // north end face of the landing (above the stair head) and the ISEC end
   {
     const a = Q[0], l = off(a, -HW), r = off(a, HW);
@@ -337,9 +375,9 @@ export async function build(ctx) {
   // fin = narrow canted plates over the NEC tracks, all canted the same way (sawtooth in "ISEC Bridge 01/02").
   const LEAN = Math.tan(0.21);
   const TYPES = {
-    wall: { pitch: 1.95, base: 0.12, inset: 0.15, fold: true, hf: (s) => 2.38 + 0.25 * Math.max(0, 1 - s / 60) + 0.06 * Math.sin(s * 0.11 + 0.7) },
+    wall: { pitch: 1.95, base: 0.12, inset: 0.15, fold: true, hf: (s) => 2.6 + 0.3 * Math.max(0, 1 - s / 80) + 0.1 * Math.sin(s * 0.45 + 0.7) + 0.06 * Math.sin(s * 0.17) },   // ~2.8 m near the crest, visibly wavy top (photo 21)
     mid: { pitch: 1.45, base: 0.2, inset: 0.3, hf: (s) => 1.95 + 0.22 * Math.sin(s * 0.37 + 1.9) },
-    fin: { w: 0.16, pitch: 0.22, h: 2.55, base: 0.12, cant: 0.9, tilt: 0.09, inset: 0.22 },   // dense narrow leaning blades, ~0.3 m apart, glass between (owner photo 21)
+    fin: { w: 0.12, pitch: 0.3, h: 2.55, base: 0.12, cant: 0.5, tilt: 0.09, inset: 0.22 },   // dense narrow leaning blades, ~0.3 m apart, glass between (owner photo 21)
     low: { pitch: 1.5, base: 0.2, inset: 0.3, hf: (s) => 1.22 + 0.1 * Math.sin(s * 0.45) },
   };
   const qAt = (s) => {
@@ -373,21 +411,21 @@ export async function build(ctx) {
   };
   // east-side opening onto the elevator's grate landing (door centre projected on the path)
   const qE = Q[near(ELEV_C[0] - ELEV_V[0] * 3.5, ELEV_C[1] - ELEV_V[1] * 3.5)], sElev = qE.s;
-  const innerOpen = (s) => Math.abs(s - sElev) < 1.25;
+  const innerOpen = (s) => s > sElev - LAND_L && s < sElev + LAND_R;
   const outerOpen = () => false;
   // owner photos 22 / 24: on the Snell (east) side of the north landing, from the stair head to the elevator landing,
   // the guard is stainless rails with rope-mesh infill (continuing the stair's east guard), not Cor-Ten panels
-  const meshGuard = (s) => s < sElev - 1.25 && typeAt(IN, s) === 'low';
+  const meshGuard = (s) => s <= sElev - LAND_L && typeAt(IN, s) === 'low';
   {
-    const sM = sElev - 1.25, Qm = Q.filter((q) => q.s >= 0.1 && q.s <= sM), n = Qm.length - 1, d = IN * (HW - 0.3);
+    const sM = sElev - LAND_L, Qm = Q.filter((q) => q.s >= 0.1 && q.s <= sM), n = Qm.length - 1, d = IN * (HW - 0.3);
     if (n > 0) {
       K.add('wireMesh', strip(Qm, 0, n, d, (q) => q.y + 0.12, (q) => q.y + 1.0));
       for (let i = 0; i < n; i++) {
         const a = off(Qm[i], d), b = off(Qm[i + 1], d);
-        for (const hy of [1.07, 0.1]) K.add('aluminum', bar([a[0], Qm[i].y + hy, a[1]], [b[0], Qm[i + 1].y + hy, b[1]], hy > 1 ? 0.06 : 0.04));
+        for (const hy of [1.07, 0.1]) K.add('stainless', tube([a[0], Qm[i].y + hy, a[1]], [b[0], Qm[i + 1].y + hy, b[1]], hy > 1 ? 0.021 : 0.012, hy > 1 ? 10 : 6));
       }
-      for (let i = 0; i <= n; i += Math.max(1, Math.round(1.5 / (Qm[1].s - Qm[0].s)))) { const p = off(Qm[i], d); K.add('aluminum', bar([p[0], Qm[i].y, p[1]], [p[0], Qm[i].y + 1.07, p[1]], 0.05)); }
-      { const p = off(Qm[n], d); K.add('aluminum', bar([p[0], Qm[n].y, p[1]], [p[0], Qm[n].y + 1.07, p[1]], 0.05)); }
+      for (let i = 0; i <= n; i += Math.max(1, Math.round(1.5 / (Qm[1].s - Qm[0].s)))) { const p = off(Qm[i], d); K.add('stainless', tube([p[0], Qm[i].y, p[1]], [p[0], Qm[i].y + 1.07, p[1]], 0.02)); }
+      { const p = off(Qm[n], d); K.add('stainless', tube([p[0], Qm[n].y, p[1]], [p[0], Qm[n].y + 1.07, p[1]], 0.02)); }
     }
   }
   for (const sd of [-1, 1]) {
@@ -401,11 +439,6 @@ export async function build(ctx) {
         const q = qAt(s), ang = Math.atan2(q.tz, q.tx), h = T.h + Math.sin(s * 0.21) * 0.06;
         const [x, z] = off(q, sd * (HW - T.inset));
         K.add('cortenFin', panel(x, q.y + T.base, z, T.w, h, 0.025, ang - T.cant * sd, T.tilt * sd));
-        // owner photo 21: a clear glass pane in each bay, canted like the blades (sawtooth glazing that catches the sky)
-        if (s + T.pitch < S - 0.3 && !(sd === IN && innerOpen(s + T.pitch / 2))) {
-          const q2 = qAt(s + T.pitch / 2), [x2, z2] = off(q2, sd * (HW - T.inset - 0.05));   // deck side of the blades
-          K.add('finGlass', panel(x2, q2.y + T.base + 0.05, z2, T.w * 1.15, h - 0.12, 0.012, Math.atan2(q2.tz, q2.tx) - T.cant * sd * 0.45, T.tilt * sd));
-        }
         s += T.pitch;
       } else {
         let s1 = Math.min(S - 0.1, s + T.pitch);
@@ -421,11 +454,12 @@ export async function build(ctx) {
     const f = run(sd, 'fin');
     if (f) {
       // split around the elevator opening
-      const iO0 = near(qAt(sElev - 1.25).x, qAt(sElev - 1.25).z), iO1 = near(qAt(sElev + 1.25).x, qAt(sElev + 1.25).z);
+      const iO0 = near(qAt(sElev - LAND_L).x, qAt(sElev - LAND_L).z), iO1 = near(qAt(sElev + LAND_R).x, qAt(sElev + LAND_R).z);
       for (const [a, b] of (sd === IN ? [[f[0], Math.max(f[0], iO0)], [Math.min(f[1], iO1), f[1]]] : [f])) {
         if (b <= a) continue;
-        K.add('finGlass', strip(Q, a, b, sd * (HW - 0.06), (q) => q.y + 0.12, (q) => q.y + 2.62));   // full-height clear glass
-        K.add('corten', strip(Q, a, b, sd * (HW - 0.05), (q) => q.y + 2.62, (q) => q.y + 2.7)); // top channel
+        K.add('finGlass', strip(Q, a, b, sd * (HW - 0.06), (q) => q.y + 0.12, (q) => q.y + 2.78));   // continuous clear glass wall, top above head height
+        K.add('corten', strip(Q, a, b, sd * (HW - 0.05), (q) => q.y + 2.78, (q) => q.y + 2.86)); // top channel
+        for (let i = a; i < b; i += Math.max(1, Math.round(1.5 / (Q[1].s - Q[0].s)))) { const [x, z] = off(Q[i], sd * (HW - 0.07)); K.add('metalDark', panel(x, Q[i].y + 0.12, z, 0.03, 2.66, 0.03, 0)); }   // glass joints
       }
     }
   }
@@ -505,8 +539,8 @@ export async function build(ctx) {
       // the low granite cheek + wall-mounted handrail only
       if (nx * sd > 0) {
         K.add('wireMesh', strip(Qs, 0, n, 0, (q) => q.y + 0.06, (q) => q.y + 0.98));
-        for (let i = 0; i < n; i++) K.add('aluminum', bar([Qs[i].x, Qs[i].y + 1.02, Qs[i].z], [Qs[i + 1].x, Qs[i + 1].y + 1.02, Qs[i + 1].z], 0.05));
-        for (let i = 0; i <= n; i += 4) K.add('aluminum', panel(Qs[i].x, Qs[i].y, Qs[i].z, 0.04, 1.02, 0.04, ang));
+        for (let i = 0; i < n; i++) K.add('stainless', tube([Qs[i].x, Qs[i].y + 1.02, Qs[i].z], [Qs[i + 1].x, Qs[i + 1].y + 1.02, Qs[i + 1].z], 0.021, 10));
+        for (let i = 0; i <= n; i += 4) K.add('stainless', tube([Qs[i].x, Qs[i].y, Qs[i].z], [Qs[i].x, Qs[i].y + 1.02, Qs[i].z], 0.02));
       }
       ctx.colliders.addPolyline([[STAIR_FOOT[0] + nx * sd * SW / 2, STAIR_FOOT[1] + nz * sd * SW / 2], [top[0] + nx * sd * SW / 2, top[1] + nz * sd * SW / 2]], 0, Y_NORTH + 1.3);
     }
@@ -519,44 +553,79 @@ export async function build(ctx) {
     }
   }
 
-  // ---- elevator tower beside the north landing (Snell side; owner photos 2026-12): charcoal metal panels with
-  // stainless corner trim and a tall slot window, stainless doors at deck level (facing the deck, over a steel-grate
-  // landing with stainless/mesh rails) and at grade (facing the Snell plaza, north). Decor only: no lift.
+  // ---- elevator tower beside the north landing (Snell side; owner photos 2026-12, photo 24 close-up): large dark
+  // charcoal metal panels with crisp dark joints, a tall glass slot in a stainless frame at the north end of the deck
+  // face, a brushed-stainless portal with stainless/glass sliding doors, call panel and a "B" level plate at deck level
+  // (facing the deck, over a short dark steel-grating landing with round stainless rails and rope-mesh guards), and a
+  // plain stainless door at grade (facing the Snell plaza, north). Decor only: no lift.
   {
-    K.defMat('elevPanel', new THREE.MeshStandardMaterial({ color: 0x4c5054, roughness: 0.5, metalness: 0.55 }));
+    K.defMat('elevPanel', new THREE.MeshStandardMaterial({ color: 0x35373b, roughness: 0.42, metalness: 0.55 }));
+    K.defMat('elevJoint', new THREE.MeshStandardMaterial({ color: 0x121315, roughness: 0.7, metalness: 0.2 }));
+    K.defMat('grating', new THREE.MeshStandardMaterial({ map: gratingTexture(), roughness: 0.6, metalness: 0.5 }));
+    K.defMat('bPlate', new THREE.MeshStandardMaterial({ map: bPlateTexture(), roughness: 0.5, metalness: 0.1 }));
     const ang = Math.atan2(ELEV_U[1], ELEV_U[0]);           // heading of the long (bridge-axis) side
     K.add('elevPanel', panel(ELEV_C[0], 0, ELEV_C[1], ELEV_L, ELEV_H, ELEV_W, ang));
-    // roof cap + stainless trims: vertical corner angles, horizontal panel joints
-    K.add('aluminum', panel(ELEV_C[0], ELEV_H, ELEV_C[1], ELEV_L + 0.08, 0.12, ELEV_W + 0.08, ang));
-    for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const [x, z] = ELEV_PT(u * ELEV_L / 2, v * ELEV_W / 2); K.add('aluminum', panel(x, 0, z, 0.09, ELEV_H, 0.09, ang)); }
-    for (let y = 1.4; y < ELEV_H - 0.5; y += 2.4) K.add('aluminum', panel(ELEV_C[0], y, ELEV_C[1], ELEV_L + 0.03, 0.025, ELEV_W + 0.03, ang));
-    // slot windows (north and south faces) and the two door sets
+    K.add('elevPanel', panel(ELEV_C[0], ELEV_H, ELEV_C[1], ELEV_L + 0.06, 0.1, ELEV_W + 0.06, ang));   // coping
     const face = (u, v, y, w, h, mat, d = 0.03) => { const [x, z] = ELEV_PT(u, v); const along = Math.abs(u) > Math.abs(v) ? ang + Math.PI / 2 : ang; K.add(mat, panel(x, y, z, w, h, d, along)); };
+    // panel joints: ~1.2 m wide x ~1.25 m tall panels on every face (crisp dark 20 mm joints)
+    for (const [fu, fv, len] of [[0, -1, ELEV_L], [0, 1, ELEV_L], [-1, 0, ELEV_W], [1, 0, ELEV_W]]) {
+      const n = Math.max(2, Math.round(len / 1.2));
+      for (let k = 1; k < n; k++) { const t = -len / 2 + k * len / n; face(fv ? t : fu * (ELEV_L / 2 + 0.006), fv ? fv * (ELEV_W / 2 + 0.006) : t, 0, 0.022, ELEV_H, 'elevJoint', 0.012); }
+      for (let y = 1.25; y < ELEV_H - 0.3; y += 1.25) face(fv ? 0 : fu * (ELEV_L / 2 + 0.006), fv ? fv * (ELEV_W / 2 + 0.006) : 0, y, len, 0.022, 'elevJoint', 0.012);
+    }
+    // slot windows (north and south faces)
     face(ELEV_L / 2 + 0.02, -0.7, Y_NORTH + 0.4, 0.55, ELEV_H - Y_NORTH - 1.0, 'glassDarkSolid');
     face(-ELEV_L / 2 - 0.02, -0.7, 0.6, 0.55, ELEV_H - 1.4, 'glassDarkSolid');
-    // full-height glazed slot at the north end of the deck-level (west) face, stainless frame (owner photo 24)
-    face(-ELEV_L / 2 + 0.62, -ELEV_W / 2 - 0.02, Y_NORTH - 0.6, 0.95, ELEV_H - Y_NORTH + 0.45, 'aluminum', 0.05);
-    face(-ELEV_L / 2 + 0.62, -ELEV_W / 2 - 0.05, Y_NORTH - 0.55, 0.75, ELEV_H - Y_NORTH + 0.35, 'glassDarkSolid', 0.03);
-    face(0.0, -ELEV_W / 2 - 0.02, Y_NORTH, 1.5, 2.45, 'aluminum', 0.05);       // deck-level door frame (west face)
-    face(0.0, -ELEV_W / 2 - 0.05, Y_NORTH + 0.05, 1.1, 2.25, 'glassDarkSolid', 0.03);
-    face(-ELEV_L / 2 - 0.02, 0.6, 0, 1.5, 2.45, 'aluminum', 0.05);             // grade door frame (north face)
+    // full-height glazed slot at the north end of the deck-level (west) face, brushed-stainless frame (owner photo 24)
+    const WV = -ELEV_W / 2, uS = -ELEV_L / 2 + 0.5;
+    face(uS, WV - 0.03, Y_NORTH - 0.7, 0.86, ELEV_H - Y_NORTH + 0.5, 'stainless', 0.06);
+    face(uS, WV - 0.07, Y_NORTH - 0.62, 0.7, ELEV_H - Y_NORTH + 0.34, 'glassDarkSolid', 0.03);
+    // deck-level portal: stainless surround (jambs + head) standing proud of the panels, recessed stainless/glass doors
+    const uD = 0.35, PW = 1.62, PH = 2.75, DW = 1.06, DH = 2.2;
+    face(uD - PW / 2 + 0.14, WV - 0.09, Y_NORTH, 0.28, PH, 'stainless', 0.18);         // left jamb
+    face(uD + PW / 2 - 0.14, WV - 0.09, Y_NORTH, 0.28, PH, 'stainless', 0.18);         // right jamb
+    face(uD, WV - 0.09, Y_NORTH + DH + 0.02, PW, PH - DH - 0.02, 'stainless', 0.18);   // head
+    face(uD, WV - 0.1, Y_NORTH + DH + 0.06, PW + 0.06, 0.03, 'elevJoint', 0.2);        // shadow line under the head
+    face(uD, WV - 0.02, Y_NORTH, DW, DH, 'glassDarkSolid', 0.03);                      // door glass (recessed)
+    for (const du of [-DW / 2 + 0.03, -0.015, 0.015, DW / 2 - 0.03]) face(uD + du, WV - 0.035, Y_NORTH, 0.06, DH, 'stainless', 0.02);   // leaf stiles
+    for (const dy of [0, 0.95, DH - 0.08]) face(uD, WV - 0.035, Y_NORTH + dy, DW, 0.08, 'stainless', 0.02);                          // rails / kick plates
+    face(uD + PW / 2 + 0.16, WV - 0.02, Y_NORTH + 0.85, 0.12, 0.34, 'stainless', 0.02); // call panel
+    face(uD + PW / 2 + 0.16, WV - 0.035, Y_NORTH + 1.05, 0.04, 0.04, 'elevJoint', 0.01);
+    face(uD + PW / 2 - 0.14, WV - 0.185, Y_NORTH + 1.45, 0.12, 0.12, 'bPlate', 0.01);    // "B" plate on the right jamb
+    face(-ELEV_L / 2 - 0.02, 0.6, 0, 1.5, 2.45, 'stainless', 0.05);                     // grade door frame (north face)
     face(-ELEV_L / 2 - 0.05, 0.6, 0.05, 1.1, 2.25, 'glassDarkSolid', 0.03);
     ctx.colliders.addPolygon(ELEVATOR_FOOTPRINT, 0, ELEV_H + 0.15);
-    // grate landing from the deck edge to the door: dark grating slab on two steel stringers, mesh-infill rails
-    const e0 = off(qE, IN * (HW - 0.3)), dIn = ELEV_PT(0, -ELEV_W / 2);
-    const lx = dIn[0] - e0[0], lz = dIn[1] - e0[1], LL = Math.hypot(lx, lz), lang = Math.atan2(lz, lx), cx = (e0[0] + dIn[0]) / 2, cz = (e0[1] + dIn[1]) / 2, LW = 3.0;   // owner photo 24: landing as wide as the door bay, tall mesh guards
-    K.add('metalDark', panel(cx, Y_NORTH - 0.06, cz, LL, 0.06, LW, lang));
-    for (let k = 0; k < LL / 0.12; k++) { const t = -LL / 2 + 0.06 + k * 0.12; K.add('aluminum', panel(cx + Math.cos(lang) * t, Y_NORTH - 0.005, cz + Math.sin(lang) * t, 0.02, 0.01, LW - 0.05, lang)); }
+    // short grating landing from the deck edge to the door, flaring toward the deck (photo 24: guards meet the portal
+    // jambs and open out to the deck edge): dark steel bar grating in a perimeter angle on stringers, round 42 mm
+    // stainless top rails, rope-mesh guards
+    const e0 = off(qE, IN * (HW - 0.3)), dIn = ELEV_PT(uD, -ELEV_W / 2 - 0.02);
+    const lx = dIn[0] - e0[0], lz = dIn[1] - e0[1], lang = Math.atan2(lz, lx);
     const nx = -Math.sin(lang), nz = Math.cos(lang);
-    for (const sd of [-1, 1]) {
-      const a0 = [e0[0] + nx * sd * (LW / 2 - 0.05), e0[1] + nz * sd * (LW / 2 - 0.05)], a1 = [dIn[0] + nx * sd * (LW / 2 - 0.05), dIn[1] + nz * sd * (LW / 2 - 0.05)];
-      K.add('metalDark', panel((a0[0] + a1[0]) / 2, Y_NORTH - 0.45, (a0[1] + a1[1]) / 2, LL, 0.4, 0.12, lang));
-      for (const hy of [1.07, 0.1]) K.add('aluminum', bar([a0[0], Y_NORTH + hy, a0[1]], [a1[0], Y_NORTH + hy, a1[1]], hy > 1 ? 0.06 : 0.04));
-      for (const p of [a0, a1]) K.add('aluminum', bar([p[0], Y_NORTH, p[1]], [p[0], Y_NORTH + 1.07, p[1]], 0.05));
-      K.add('wireMesh', meshPanel((a0[0] + a1[0]) / 2, Y_NORTH + 0.12, (a0[1] + a1[1]) / 2, LL, 0.93, 0.01, lang));   // stainless mesh infill
+    // +n points south (deck direction of increasing s at the north end) when looking from the deck at the door
+    const sS = (nz > 0 ? 1 : -1);
+    const C = [[e0[0] - nx * sS * LAND_L, e0[1] - nz * sS * LAND_L], [dIn[0] - nx * sS * LAND_W / 2, dIn[1] - nz * sS * LAND_W / 2],
+               [dIn[0] + nx * sS * LAND_W / 2, dIn[1] + nz * sS * LAND_W / 2], [e0[0] + nx * sS * LAND_R, e0[1] + nz * sS * LAND_R]];   // deck-N, door-N, door-S, deck-S
+    {
+      const cr = (C[1][0] - C[0][0]) * (C[2][1] - C[0][1]) - (C[1][1] - C[0][1]) * (C[2][0] - C[0][0]);
+      const pos = [], uv = [], tri = cr < 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];   // CCW seen from above (y up, z south)
+      for (const k of tri) { pos.push(C[k][0], Y_NORTH - 0.006, C[k][1]); uv.push(C[k][0] * Math.cos(lang) + C[k][1] * Math.sin(lang), -C[k][0] * Math.sin(lang) + C[k][1] * Math.cos(lang)); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals();
+      K.add('grating', g);
+      const slab = [];   // thin dark steel tray under the grating
+      for (const k of tri) slab.push(C[k][0], Y_NORTH - 0.07, C[k][1]);
+      const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(slab, 3)); g2.computeVertexNormals(); K.add('metalDark', g2);
+    }
+    for (let k = 0; k < 4; k++) { const a = C[k], b = C[(k + 1) % 4]; K.add('metalDark', bar([a[0], Y_NORTH - 0.03, a[1]], [b[0], Y_NORTH - 0.03, b[1]], 0.06)); }   // perimeter angle
+    for (const [a0, a1] of [[C[0], C[1]], [C[3], C[2]]]) {
+      const ang2 = Math.atan2(a1[1] - a0[1], a1[0] - a0[0]), L2 = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]);
+      K.add('metalDark', panel((a0[0] + a1[0]) / 2, Y_NORTH - 0.45, (a0[1] + a1[1]) / 2, L2, 0.38, 0.12, ang2));   // stringer
+      K.add('stainless', tube([a0[0], Y_NORTH + 1.07, a0[1]], [a1[0], Y_NORTH + 1.07, a1[1]], 0.021, 10));
+      K.add('stainless', tube([a0[0], Y_NORTH + 0.1, a0[1]], [a1[0], Y_NORTH + 0.1, a1[1]], 0.012));
+      for (const p of [a0, a1]) K.add('stainless', tube([p[0], Y_NORTH, p[1]], [p[0], Y_NORTH + 1.07, p[1]], 0.02));
+      K.add('wireMesh', meshPanel((a0[0] + a1[0]) / 2, Y_NORTH + 0.12, (a0[1] + a1[1]) / 2, L2, 0.93, 0.008, ang2));
       ctx.colliders.addPolyline([a0, a1], Y_NORTH - 0.5, Y_NORTH + 1.2);
     }
-    ctx.walkable.addFlat([[e0[0] + nx * LW / 2, e0[1] + nz * LW / 2], [dIn[0] + nx * LW / 2, dIn[1] + nz * LW / 2], [dIn[0] - nx * LW / 2, dIn[1] - nz * LW / 2], [e0[0] - nx * LW / 2, e0[1] - nz * LW / 2]], Y_NORTH);
+    ctx.walkable.addFlat(C, Y_NORTH);
   }
 
   K.flush(ctx.scene);

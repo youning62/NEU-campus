@@ -28,6 +28,7 @@ P = dict(paveL='#cfcac0', paveM='#a5a29c', paveD='#68696c', sett='#9d9c99', sett
          grass2='#8d7e57', bark='#5a524b', red='#9c2b2b', steel='#b8bcbe', black='#1c1d1f', cafe='#4a4d50', ybench='#d2cdc3', bronze='#3a3029', canopy='#161718',
          bin='#59626a', blue='#1f5fbf', pink='#d98aa6', soil='#4a3a2c', concrete='#b4b0a7', larch='#8c7440')
 ground, paint, steel, meshm, sign, lamp = A('iex_ground'), A('iex_paint'), A('iex_steel'), A('iex_mesh'), A('iex_sign'), A('lampIex')
+terrp = A('iex_terr')     # EXP terrace stone planks (textured, owner photo 14)
 L = {'colliders': {'lines': [], 'circles': [], 'polys': []}, 'walk': {'flat': [], 'path': [], 'steps': []}, 'keepout': {'flag': [], 'hard': []}}
 def rp(p, k=2): return [[round(a, k), round(b, k)] for a, b in p]
 def col_line(pts, y1, y0=0.0): L['colliders']['lines'].append({'p': rp(pts), 'y0': round(y0, 2), 'y1': round(y1, 2)})
@@ -123,6 +124,9 @@ def top_col(x, z):
     return hexc(P['terr']) if TERRACE.contains(Point(x, z)) else hexc(P['upPave'])
 TOP_FILL = TOP
 mass(TOP_FILL, H_UP, jit(P['board'], 0.02), None, cell=3.0, colf=top_col)
+for a_, b_, c_ in triangulate(TERRACE, 3.0):      # textured plank layer, planks along EXP's NE face
+    pts = [(p[0], H_UP + 0.004, p[1]) for p in (a_, b_, c_)]
+    face(terrp, pts, (1, 1, 1), hint=[0, 1, 0], uv=[((p[0] * NE_T[0] + p[1] * NE_T[1]) / 4.0, (p[0] * NE_N[0] + p[1] * NE_N[1]) / 4.0) for p in (a_, b_, c_)])
 # ramp slab (concrete), stair (granite), banks / strip / slope (planted, mulch)
 mass(RAMP, lambda x, z: ramp_h(x, z), hexc(P['board']), hexc('#b2aea6'), cell=1.0)
 mass(BANK_E, bank_e_h, hexc(P['board']), hexc(P['mulch']), cell=1.4)
@@ -181,14 +185,14 @@ def rail(pts3, y0col=0.0, h=1.07, posts=1.6, mesh=True, collide=True):
     """pts3: [(x, ybase, z)] along the edge"""
     if len(pts3) < 2: return
     top = [(x, y + h, z) for x, y, z in pts3]; bot = [(x, y + 0.1, z) for x, y, z in pts3]
-    tube(steel, top, 0.026, hexc(P['steel']), n=6); tube(steel, bot, 0.016, hexc(P['steel']), n=5)
+    # open variant (EXP terrace, owner photos 13/14): one thick round stainless top rail on thin uprights, no infill
+    tube(steel, top, 0.026 if mesh else 0.032, hexc(P['steel']), n=6 if mesh else 8)
+    if mesh: tube(steel, bot, 0.016, hexc(P['steel']), n=5)
     acc = 0.0
     for i, p in enumerate(pts3):
         if i: acc += math.hypot(p[0] - pts3[i - 1][0], p[2] - pts3[i - 1][2])
-        if i == 0 or i == len(pts3) - 1 or acc >= posts:
-            cyl(steel, p, (p[0], p[1] + h, p[2]), 0.022, hexc(P['steel']), n=6, caps=False); acc = 0.0
-    if not mesh:   # open stainless rail (EXP terrace, owner photos 13/14): add a mid rail
-        tube(steel, [(x, y + 0.55, z) for x, y, z in pts3], 0.016, hexc(P['steel']), n=5)
+        if i == 0 or i == len(pts3) - 1 or acc >= (posts if mesh else 1.5):
+            cyl(steel, p, (p[0], p[1] + h, p[2]), 0.022 if mesh else 0.014, hexc(P['steel']), n=6, caps=False); acc = 0.0
     if mesh:
         A_ = [(x, y + 0.12, z) for x, y, z in pts3]; B_ = [(x, y + h - 0.06, z) for x, y, z in pts3]
         u = [0.0]
@@ -338,6 +342,15 @@ if not FBED.is_empty:
     solid(ground, FBED.buffer(-0.08), H_UP, H_UP + 0.1, hexc(P['mulch']), sides=False)
     scatter(FBED.buffer(-0.3), 0.6, lambda x, z: H_UP + 0.1, (0.6,), 30)
     col_poly(FBED, H_UP + 0.9, H_UP)
+# owner photo 14: the bed between the terrace rail and the ramp is a thick mass of bare twiggy shrubs reaching about
+# rail height (they stand on the low strip, so sizes grow with the drop from the terrace)
+_ER = STRIP.intersection(TERRACE.buffer(2.2)).buffer(-0.25)
+_rs = random.Random(91); _n = int(_ER.area * 0.9); _k = 0; _bx = _ER.bounds
+while _k < _n and not _ER.is_empty:
+    x, z = _rs.uniform(_bx[0], _bx[2]), _rs.uniform(_bx[1], _bx[3])
+    if not _ER.contains(Point(x, z)): continue
+    yb = strip_h(x, z); sz = max(0.9, min(2.6, H_UP + 1.0 - yb)) * _rs.uniform(0.8, 1.1)
+    PLANTS.append(['shrub', round(x, 2), round(yb - 0.04, 2), round(z, 2), _rs.randint(0, 99999), 'winter_bare', round(sz, 2)]); _k += 1
 for i, b in enumerate(UBEDS): scatter(b.buffer(-0.3), 0.35, lambda x, z: H_UP + 0.5, (0.75,), 20 + i)
 
 # ---- trees (treekit specs; greenery places none in the site). Colliders on the trunks.
@@ -361,12 +374,12 @@ def trees_in(g, n, hf, hr, gap=3.5, kind=bare_tree, **kw):
     for x, z in spots(g, n, _seed[0], gap):
         _seed[0] += 1; rr = random.Random(_seed[0]); kind(x, hf(x, z), z, rr.uniform(*hr), _seed[0], **kw)
 trees_in(SLOPE.difference(ISEC.buffer(1.0)), 4, slope_h, (3.2, 4.2), 4.5, dbh=0.06)              # photo 12: thin young trees on the bank
-trees_in(BANK_E.difference(TUNNEL.buffer(0.5)), 3, bank_e_h, (3.8, 5.0), 4.0, dbh=0.07)           # photo 17
-trees_in(STRIP, 3, strip_h, (4.0, 5.0), 6.0, dbh=0.07)                                            # photo 17/19
-trees_in(STRIP, 4, strip_h, (2.2, 2.8), 3.0, kind=multistem)                                      # photo 15: bare multi-stem shrubs
-trees_in(DRUM_BED, 3, lambda x, z: 0.32, (4.5, 6.0), 6.0, dbh=0.1)                               # photo 04/05
-trees_in(RAIN_W, 2, lambda x, z: 0.42, (4.0, 5.0), 4.0, dbh=0.08, form='multistem', bark='#d6d2c8')   # birch clumps
-trees_in(HALFMOON, 3, lambda x, z: 0.5, (6.5, 8.0), 4.5, dbh=0.2, form='vase')                   # photo 03: honey-locust-like street trees
+trees_in(BANK_E.difference(TUNNEL.buffer(0.5)), 5, bank_e_h, (3.8, 5.5), 3.5, dbh=0.07)           # photo 17
+trees_in(STRIP, 6, strip_h, (4.0, 5.5), 4.0, dbh=0.07)                                            # photo 17/19
+trees_in(STRIP, 8, strip_h, (2.4, 3.2), 2.2, kind=multistem)                                      # photo 15: bare multi-stem shrubs
+trees_in(DRUM_BED, 6, lambda x, z: 0.32, (4.5, 6.5), 4.0, dbh=0.1)                               # photo 04/05
+trees_in(RAIN_W, 3, lambda x, z: 0.42, (4.0, 5.0), 3.5, dbh=0.08, form='multistem', bark='#d6d2c8')   # birch clumps
+trees_in(HALFMOON, 4, lambda x, z: 0.5, (6.5, 8.0), 4.0, dbh=0.2, form='vase')                   # photo 03: honey-locust-like street trees
 trees_in(ISEC_SE_BED, 1, lambda x, z: 0.32, (4.5, 5.5), dbh=0.09)
 for b in UBEDS: trees_in(b, 1, lambda x, z: H_UP + 0.5, (4.0, 5.0), dbh=0.08)                    # upper corten beds
 for i, (c, r0) in enumerate(zip(SETT_C, (0.4, 1.1, 0.2))):                                         # photos 04/06: a young tree in each sett circle
@@ -392,23 +405,29 @@ for c, r0 in zip(SETT_C, (0.4, 1.1, 0.2)):
         cyl(paint, (x, Y_PL, z), (x, Y_PL + 0.45, z), 0.22, jit(P['ybench'], 0.03), n=10); col_circle(x, z, 0.25, 0.6)
 # cafe tables + chairs by Caffe Strega (drum west / south walk), black metal
 def cafe_set(x, z, a, bar=False, y0=Y_PL):
-    ht = 1.05 if bar else 0.74
-    cyl(paint, (x, y0, z), (x, y0 + 0.03, z), 0.25, hexc(P['cafe']), n=10)
-    cyl(paint, (x, y0, z), (x, y0 + ht, z), 0.035, hexc(P['cafe']), n=6, caps=False)
-    cyl(paint, (x, y0 + ht - 0.03, z), (x, y0 + ht, z), 0.36, hexc(P['cafe']), n=14)
+    """owner photos 04 / 14: black wire(-mesh) bistro chairs (slatted seat + back), round grey table tops on black bases"""
+    ht = 1.05 if bar else 0.74; blk = hexc(P['black'])
+    cyl(paint, (x, y0, z), (x, y0 + 0.03, z), 0.25, blk, n=10)
+    cyl(paint, (x, y0, z), (x, y0 + ht, z), 0.035, blk, n=6, caps=False)
+    cyl(paint, (x, y0 + ht - 0.03, z), (x, y0 + ht, z), 0.36, hexc('#8d8e8f'), n=16)
     col_circle(x, z, 0.4, y0 + ht, y0)
     for k in range(2 if bar else 3):
         b = a + k * 2 * math.pi / (2 if bar else 3)
         cx, cz = x + math.cos(b) * 0.68, z + math.sin(b) * 0.68
         sh = 0.75 if bar else 0.45
         u = (math.cos(b), math.sin(b)); v = (-u[1], u[0])
-        obox(paint, (cx, y0 + sh - 0.04, cz), u, v, 0.42, 0.04, 0.42, hexc(P['cafe']))
-        for su in (-1, 1):
+        for su in (-1, 1):                      # legs (splayed)
             for sv in (-1, 1):
-                px, pz = cx + u[0] * su * 0.18 + v[0] * sv * 0.18, cz + u[1] * su * 0.18 + v[1] * sv * 0.18
-                cyl(paint, (px, y0, pz), (px, y0 + sh - 0.04, pz), 0.014, hexc(P['cafe']), n=4, caps=False)
-        bk = (cx + u[0] * 0.2, cz + u[1] * 0.2)
-        obox(paint, (bk[0], y0 + sh, bk[1]), v, u, 0.42, 0.4, 0.03, hexc(P['cafe']))
+                px, pz = cx + u[0] * su * 0.2 + v[0] * sv * 0.2, cz + u[1] * su * 0.2 + v[1] * sv * 0.2
+                qx, qz = cx + u[0] * su * 0.17 + v[0] * sv * 0.17, cz + u[1] * su * 0.17 + v[1] * sv * 0.17
+                cyl(paint, (px, y0, pz), (qx, y0 + sh, qz), 0.009, blk, n=4, caps=False)
+        for t in (-0.15, -0.075, 0.0, 0.075, 0.15):   # seat slats (front-back)
+            p0 = (cx + v[0] * t - u[0] * 0.19, y0 + sh, cz + v[1] * t - u[1] * 0.19); p1 = (cx + v[0] * t + u[0] * 0.19, y0 + sh, cz + v[1] * t + u[1] * 0.19)
+            cyl(paint, p0, p1, 0.008, blk, n=3, caps=False)
+        bx, bz = cx + u[0] * 0.2, cz + u[1] * 0.2
+        for t in (-0.18, -0.09, 0.0, 0.09, 0.18):     # back: vertical wires, slightly reclined, top bar
+            cyl(paint, (bx + v[0] * t, y0 + sh, bz + v[1] * t), (bx + v[0] * t + u[0] * 0.06, y0 + sh + 0.42, bz + v[1] * t + u[1] * 0.06), 0.008, blk, n=3, caps=False)
+        cyl(paint, (bx - v[0] * 0.2 + u[0] * 0.06, y0 + sh + 0.42, bz - v[1] * 0.2 + u[1] * 0.06), (bx + v[0] * 0.2 + u[0] * 0.06, y0 + sh + 0.42, bz + v[1] * 0.2 + u[1] * 0.06), 0.012, blk, n=4, caps=False)
 for (x, z, a) in [(169.4, 262.2, 0.3), (171.8, 263.6, 1.2), (174.2, 264.4, 2.0)]:
     cafe_set(x, z, a)
 # EXP terrace: bar tables along the rail, cafe sets under the overhang
@@ -563,6 +582,12 @@ def holefree(g, depth=0):
     return out
 L['keepout']['flag'] = [rp(list(g.simplify(0.05).exterior.coords)[:-1]) for g in FLAG]
 L['keepout']['hard'] = [rp(list(g.simplify(0.05).exterior.coords)[:-1]) for g in holefree(HARD)]
+# owner photo 24 (winter): the two unmatched 2024-LiDAR crowns beside the bridge's elevator landing (72.2,187.6 h6.1 /
+# 75.3,185.8 h6.4) render as leafy greenery crowns; they are bare deciduous trees. Keep greenery out and plant them
+# here as bare treekit trees (base at plaza grade).
+for (_x, _z, _h, _sd) in [(72.2, 187.6, 6.1, 9101), (75.3, 185.8, 6.4, 9102)]:
+    L['keepout']['hard'].append(rp(list(Point(_x, _z).buffer(2.6, 8).exterior.coords)[:-1]))
+    PLANTS.append(['tree', _x, 0.0, _z, _sd, _h, 0.16, 'oval', None])
 L['outline'] = rp(list(OUTLINE.simplify(0.2).exterior.coords)[:-1])
 L['upper'] = rp(list(TOP.simplify(0.2).exterior.coords)[:-1])
 L['teleport'] = {'x': 196.0, 'z': 292.0, 'yaw': round(math.atan2(16, 30), 3)}         # radians, 0 = north, + = toward west
@@ -600,11 +625,20 @@ d.text(((x0 + x1) / 2, y0 + 300), 'EXP', font=font(210), fill=(200, 203, 205, 25
 x0, y0, x1, y1 = slot(0.375, 0.0, 0.5, 0.5)         # door glass tile
 d.rectangle([x0, y0, x1, y1], fill=(34, 46, 56, 255)); d.rectangle([x0, y0, x1, y1], outline=(150, 156, 160, 255), width=10)
 at.save(os.path.join(WORK, 'tex', 'iex-signs.png'))
-mt = Image.new('RGBA', (128, 128), (0, 0, 0, 0)); dm = ImageDraw.Draw(mt)
-for k in range(-2, 3):                               # diamond (woven stainless rope mesh): 2 diagonals per tile
-    dm.line([(k * 64 - 64, 0), (k * 64 + 64, 128)], fill=(205, 208, 210, 255), width=3)
-    dm.line([(k * 64 + 64, 0), (k * 64 - 64, 128)], fill=(205, 208, 210, 255), width=3)
+mt = Image.new('RGBA', (256, 256), (0, 0, 0, 0)); dm = ImageDraw.Draw(mt)
+for k in range(-8, 9):                               # diamond (woven stainless rope mesh): 8 diagonals per 0.6 m tile (~75 mm)
+    dm.line([(k * 32 - 32, 0), (k * 32 + 32, 256)], fill=(205, 208, 210, 255), width=2)
+    dm.line([(k * 32 + 32, 0), (k * 32 - 32, 256)], fill=(205, 208, 210, 255), width=2)
 mt.save(os.path.join(WORK, 'tex', 'iex-mesh.png'))
+# EXP terrace paving (owner photo 14): dark grey stone planks ~0.9 x 0.3 m, staggered, fine light joints; 4 m tile
+rt = random.Random(77); tp = Image.new('RGB', (1024, 1024), (96, 97, 99)); dt = ImageDraw.Draw(tp); ppm = 256
+for row in range(int(4 / 0.3) + 1):
+    y = row * 0.3 * ppm; xo = rt.uniform(0, 0.9) * ppm; x = -xo
+    while x < 1024:
+        L_ = rt.choice((0.6, 0.9, 0.9, 1.2)) * ppm; g = rt.randint(78, 104); dt.rectangle([x + 2, y + 2, x + L_ - 2, y + 0.3 * ppm - 2], fill=(g, g + 1, g + 3)); x += L_
+for k in range(30000):
+    px_, py_ = rt.randrange(1024), rt.randrange(1024); g = rt.randint(60, 130); tp.putpixel((px_, py_), (g, g, g + 2))
+tp.save(os.path.join(WORK, 'tex', 'iex-terrace.png'))
 
 json.dump({'acc': [a.dump() for a in ACC.values() if a.f], 'plants': PLANTS}, open(os.path.join(WORK, 'mesh.json'), 'w'), separators=(',', ':'))
 print({a.name: a.tris() for a in ACC.values()}, 'total', sum(a.tris() for a in ACC.values()))
