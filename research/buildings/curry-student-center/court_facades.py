@@ -55,7 +55,7 @@ def srgb(h):
 
 
 def agg_texture(path, w, h, base, pal_scale=1.0, n=26000, radii=(1, 1, 2, 2, 2, 3, 3, 4, 5), seed=7, joints=None,
-                mottle=0.045):
+                mottle=0.045, contrast=1.0, grain=0.05):
     """exposed-aggregate precast / concrete (procedural, NOT a photo): warm grey matrix, low-frequency mottling,
     pebbles. Seamless. joints = (cols, rows, px): running-bond panel grid with recessed (dark) joints px wide and a
     light lower lip; each panel gets a slight tone shift (panel-to-panel colour variation of precast)."""
@@ -67,13 +67,15 @@ def agg_texture(path, w, h, base, pal_scale=1.0, n=26000, radii=(1, 1, 2, 2, 2, 
         fx, fy = rng.integers(1, 5, 2); ph = rng.random(2) * 6.28
         m += np.sin(2 * np.pi * fx * xx + ph[0]) * np.sin(2 * np.pi * fy * yy + ph[1]) / (k + 2)
     img *= (1 + mottle * m / np.abs(m).max())[..., None]
-    img *= (1 + 0.05 * (rng.random((h, w)) - 0.5))[..., None]
+    img *= (1 + grain * (rng.random((h, w)) - 0.5))[..., None]
     pal = np.array([[222, 216, 204], [205, 198, 186], [150, 144, 134], [112, 106, 98], [168, 150, 130], [90, 86, 82]],
                    float) / 255 * pal_scale
     wts = np.array([0.25, 0.25, 0.2, 0.12, 0.1, 0.08])
     cx = rng.integers(0, w, n); cy = rng.integers(0, h, n)
     rr = rng.choice(list(radii), n)
     col = pal[rng.choice(len(pal), n, p=wts)]
+    b0 = np.array(base, float) / 255
+    col = b0 + (col - b0) * contrast                      # contrast < 1: fine-grained, honed stone
     for i in range(n):
         r = rr[i]
         ys = (np.arange(cy[i] - r, cy[i] + r + 1)) % h
@@ -172,16 +174,21 @@ PRE = new_mat('curry-block', (1, 1, 1), 0.85, image=brick_texture(os.path.join(H
 for _old in ('curry-precast',):
     _m = bpy.data.materials.get(_old)
     if _m: bpy.data.materials.remove(_m)
-PIL = new_mat('curry-pilotis', (1, 1, 1), 0.85, image=agg_texture(os.path.join(HERE, 'curry_pilotis.jpg'), 512, 512,
-                                                                  (176, 170, 160), pal_scale=0.92, n=9000,
-                                                                  radii=(1, 1, 2, 2, 3), seed=5))
+# round 9: pilotis + round columns are fine-grained, lighter, smoother stone (review of court-29): low speckle contrast
+PIL = new_mat('curry-pilotis', (1, 1, 1), 0.6, image=agg_texture(os.path.join(HERE, 'curry_pilotis.jpg'), 512, 512,
+                                                                 (184, 179, 171), n=14000, radii=(1, 1, 1, 2),
+                                                                 seed=5, contrast=0.3, grain=0.03, mottle=0.03))
 GLASS = new_mat('glass-curry', srgb('#33404a'), 0.04, 0.6, alpha=0.68, double=True)
 GLASS['neuNight'] = '{"day":["#000000",0],"night":["#ffd49a",0.3],"t0":0,"t1":1}'
 BRICK = bpy.data.materials['brick:#cccbc6:#d8d7d2:0.1:running']
 ALU = bpy.data.materials['metal:#b5b9bc:0.45:0.5']
 DARK = bpy.data.materials['metal:#2d3033:0.5:0.5']
 LAMP = bpy.data.materials['curry-student-center-lamp']
-GRAN = bpy.data.materials['curry-sw-granite']
+# honed grey granite (round columns of the SW pavilion + its slab band / fascia): smooth, fine-grained, light grey
+GRAN = new_mat('curry-sw-granite', (1, 1, 1), 0.35, image=agg_texture(os.path.join(HERE, 'curry_sw_granite.jpg'), 512, 512,
+                                                                      (158, 160, 162), pal_scale=0.9, n=20000,
+                                                                      radii=(1, 1, 1, 2), seed=3, contrast=0.35,
+                                                                      grain=0.04, mottle=0.025))
 RED = bpy.data.materials['flat:#cf3b2c:0.7:0']
 # merges: old name -> (new material, uv scale for the faces moved)
 MERGE = {
@@ -257,6 +264,40 @@ for o in [o for o in bpy.data.objects if o.type == 'MESH']:
 for name in list(MERGE):
     m = bpy.data.materials.get(name)
     if m and m.users == 0: bpy.data.materials.remove(m)
+
+# ------------------------------------------------------------------ 2b. round columns: honed granite, smooth-shaded
+# The SW pavilion / West Addition columns are 0.8-0.84 m cylinders (JS kit + sw_corner.py, 16 sides, flat shaded, part
+# concrete). Owner photo court-29 + Commons refs/06: smooth honed grey granite, round. Detect every 16-gon column
+# (vertical faces ~0.16 m wide whose inward offset by ~0.40 m clusters on one axis), weld its side, shade it smooth
+# and give it the granite. The square court pilotis (court-15/17/22) are separate (curry_court) and stay square.
+n_cyl = 0
+for o in [o for o in bpy.data.objects if o.type == 'MESH' and not o.name.startswith('curry_court')]:
+    me = o.data
+    names = [m.name if m else None for m in me.materials]
+    if not ({CONC.name, GRAN.name} & set(names)): continue
+    bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table()
+    cand = []
+    for f in bm.faces:
+        if names[f.material_index] not in (CONC.name, GRAN.name) or abs(f.normal.z) > 0.02: continue
+        hz = [e for e in f.edges if abs(e.verts[0].co.z - e.verts[1].co.z) < 1e-3]
+        if not hz or not (0.10 < max(e.calc_length() for e in hz) < 0.24): continue
+        c = f.calc_center_median() - f.normal * 0.405
+        cand.append((f, c.x, c.y))
+    clusters = []
+    for f, x, y in cand:
+        for cl in clusters:
+            if (cl[0] - x) ** 2 + (cl[1] - y) ** 2 < 0.12 ** 2: cl[2].append(f); break
+        else: clusters.append([x, y, [f]])
+    cyl_faces = [f for cl in clusters if len({round(math.atan2(f.normal.y, f.normal.x), 2) for f in cl[2]}) >= 10 for f in cl[2]]
+    if cyl_faces:
+        if GRAN.name not in names: me.materials.append(GRAN); names.append(GRAN.name)
+        gi = names.index(GRAN.name)
+        bmesh.ops.remove_doubles(bm, verts=list({v for f in cyl_faces for v in f.verts}), dist=1e-4)
+        for f in [f for f in cyl_faces if f.is_valid]: f.smooth = True; f.material_index = gi
+        n_cyl += sum(1 for cl in clusters if len(cl[2]) >= 10)
+        bm.to_mesh(me); me.update()
+    bm.free()
+print('round columns smoothed (clusters)', n_cyl)
 
 # ------------------------------------------------------------------ 3. new geometry
 for ob in [ob for ob in bpy.data.objects if ob.name.startswith('curry_court')]:
