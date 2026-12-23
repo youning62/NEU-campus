@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Textures for the Snell Library undercroft (packed into the .blend by build_undercroft.py).
   python3 -I research/buildings/snell-library/undercroft/make_textures.py
-Writes tex/paving.png (granite slabs with dark granite bands, 1 tile = 4.8 m) and tex/decal.png (one atlas for
+Writes tex/paving.png (weathered mid-grey granite slabs with darker staining, 1 tile = 4.8 m) and tex/decal.png (one atlas for
 the #LIKEAHUSKY column, stylised flower discs, blue phone, red wall sign, door labels, NO BICYCLE PARKING plates,
 boxwood and soil). Text only as read in the owner photos. Regions are listed in REGIONS (pixels, x0 y0 x1 y1,
 origin top-left) and mirrored in build_undercroft.py."""
@@ -36,9 +36,16 @@ def noise(h, w, scale, amp):
     return (np.asarray(im, np.float32) / 255 - 0.5) * 2 * amp
 
 
+def pnoise(n, scale, amp):
+    """tileable (periodic) value noise, n x n"""
+    k = n // scale; a = rng.normal(0, 1, (k, k)); a3 = np.tile(a, (3, 3))
+    im = Image.fromarray(((a3 - a3.min()) / (np.ptp(a3) + 1e-9) * 255).astype(np.uint8)).resize((3 * n, 3 * n), Image.BICUBIC)
+    return (np.asarray(im, np.float32)[n:2 * n, n:2 * n] / 255 - 0.5) * 2 * amp
+
+
 def paving():
     N = 1024; ppm = N / 4.8
-    base = np.array([186, 181, 175], np.float32)
+    base = np.array([150, 133, 116], np.float32)   # mid-grey weathered granite, warm (snell-40; offsets the cool sky light)
     img = np.ones((N, N, 3), np.float32) * base
     # slabs 1.2 x 0.6 m, running bond rows, each slab its own tone
     sw, sh = int(1.2 * ppm), int(0.6 * ppm)
@@ -49,20 +56,18 @@ def paving():
             t = rng.normal(0, 7)
             img[max(0, y0):min(N, y0 + sh), max(0, x0):min(N, x0 + sw)] += t
     speck = rng.normal(0, 14, (N, N, 1)) * (rng.random((N, N, 1)) < 0.35)
-    img += speck + noise(N, N, 32, 6)[..., None]
+    img += speck + pnoise(N, 32, 6)[..., None]
     # joints
     for r in range(N // sh + 1):
-        img[r * sh:r * sh + 2] = [120, 116, 112]
+        img[r * sh:r * sh + 2] = [92, 89, 86]
         off = (r % 2) * sw // 2
         for c in range(-1, N // sw + 2):
             x = c * sw + off
-            if 0 <= x < N: img[r * sh:min(N, (r + 1) * sh), x:x + 2] = [120, 116, 112]
-    # dark granite bands (0.3 m) along both tile edges -> a 4.8 m grid
-    bw = int(0.3 * ppm)
-    dark = np.array([88, 84, 82], np.float32) + rng.normal(0, 10, (N, bw, 1)) * (rng.random((N, bw, 1)) < 0.5)
-    img[:, :bw] = dark; img[:bw, :] = dark.transpose(1, 0, 2)
-    # a little weathering / salt stains like the photos
-    img += noise(N, N, 96, 10)[..., None]
+            if 0 <= x < N: img[r * sh:min(N, (r + 1) * sh), x:x + 2] = [92, 89, 86]
+    # weathered: darker water / salt staining in large soft blotches (owner photo snell-40); no granite band grid
+    st = pnoise(N, 64, 1.0) + 0.6 * pnoise(N, 32, 1.0)
+    img -= np.clip(st, 0, None)[..., None] * 26
+    img += pnoise(N, 128, 6)[..., None]
     Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).save(os.path.join(OUT, 'paving.png'))
 
 

@@ -181,13 +181,13 @@ export async function build(ctx) {
   // deep two-storey entrance void you can walk into: front plane (fascia above SOFFIT + columns), floor-2 glazing set
   // back upDep on a slab, ground-floor glass/doors dep back under a deep soffit with downlights.
   // openA: no reveal / collider on the u0 side, so the void runs on into the neighbouring open colonnade
-  const entrance = (e, u0, u1, { dep = 5.0, upDep = 3.2, cols = [], colW = 0.85, doors = [], doorType = 'door2', surround = false, glassG = 'alu3x2', openA = false } = {}) => {
+  const entrance = (e, u0, u1, { dep = 5.0, upDep = 3.2, cols = [], colW = 0.85, doors = [], doorType = 'door2', surround = false, glassG = 'alu3x2', openA = false, openB = false } = {}) => {
     const a = Math.min(e.s(u0), e.s(u1)), b = Math.max(e.s(u0), e.s(u1)), F = e.F;
     if (openA) {
       e.m.opening(e.i, a, b, T, SOFFIT, { depth: 0.001, type: null });
       K.glass(F, a, b, T, 4.5, -dep, glassG, true);
       K.box(pre, F, a, b, 4.5, SOFFIT, -dep - 0.02, -dep + 0.01);
-      K.box(pre, F, b, b + 0.3, T, SOFFIT, -dep, 0);                // reveal on the u1 side only
+      if (!openB) K.box(pre, F, b, b + 0.3, T, SOFFIT, -dep, 0);    // reveal on the u1 side only (openB: covered strip runs on)
       K.box(pre, F, a, b, SOFFIT, SOFFIT + 0.3, -dep, 0);           // deep soffit
     } else e.m.opening(e.i, a, b, T, SOFFIT, { depth: dep, reveal: pre, panes: [[T, 4.5, glassG]], spandrels: [[4.5, SOFFIT, pre]], lit: true });
     K.box(pre, F, a, b, 4.45, 5.05, -dep, -upDep);                 // floor-2 slab with upturn
@@ -209,7 +209,7 @@ export async function build(ctx) {
     for (let k = 0; k < Math.max(1, Math.round((b - a) / 3)); k++) { const s = a + (k + 0.5) * (b - a) / Math.max(1, Math.round((b - a) / 3)); K.box(lamp, F, s - 0.18, s + 0.18, 4.42, 4.45, -dep + 0.6, -dep + 0.96); }
     const xz = (q) => [q[0], q[2]];
     ctx.walkable.addFlat([xz(F.P(a, 0, 0.01)), xz(F.P(b, 0, 0.01)), xz(F.P(b, 0, -dep)), xz(F.P(a, 0, -dep))], T);
-    cuts.push({ m: e.m, i: e.i, a, b, dep, openA });
+    cuts.push({ m: e.m, i: e.i, a, b, dep, openA, openB });
     return { a, b };
   };
   // dark granite cheek walls flanking a stair (s0/s1 = stair ends, run = stair depth)
@@ -316,14 +316,21 @@ export async function build(ctx) {
     group(e2, 4.0, 4, 1.05, 1.5, [F4]);
     // e3: (72.6,169.5) -> (80.1,182.1): main west entrance with SNELL LIBRARY (ref 04)
     const e3 = E(main, [72.6, 169.5], [80.1, 182.1]);
-    entrance(e3, 0.0, 11.0, { dep: 4.6, upDep: 2.8, cols: [], doors: [[3.6, 2.3], [7.6, 2.3]], doorType: 'doorBronze2', surround: true, glassG: 'black2x2', openA: true });
-    // massive ~1.2 m square columns on the front plane (ref 04)
-    for (const u of [0.0, 5.6, 11.1]) column(e3, u, -1.25, 0.05, T, SOFFIT, 1.2);
-    K.box(pre, e3.F, e3.s(-0.6), e3.s(0.6), SOFFIT, 20.4, -0.01, 0.12);
-    K.box(pre, e3.F, e3.s(10.5), e3.s(11.7), SOFFIT, 20.4, -0.01, 0.12);
-    const st3 = steps(e3, 2.2, 9.2, 7, T);
-    cheeks(e3.F, Math.min(e3.s(2.2), e3.s(9.2)), Math.max(e3.s(2.2), e3.s(9.2)), st3.run);
-    letters(e3.F, e3.s(5.8), 8.9, 'SNELL  LIBRARY', 0.45);   // ~0.45 m caps (isec-exp-22, snell-36, Commons ref 04)
+    entrance(e3, 0.0, 8.0, { dep: 4.6, upDep: 2.8, cols: [], doors: [[2.4, 2.0], [5.1, 2.0]], doorType: 'doorBronze2', surround: true, glassG: 'black2x2', openA: true, openB: true });
+    // south of the door bay the ground floor stays open under a one-storey canopy up to the jog corner, with floor-2
+    // windows above (owner photo snell-42: low beam + corner pier, dark glazing behind); interior in the .blend
+    // (PLAN.e3SouthCovered), colliders in groundLevel()
+    main.opening(e3.i, Math.min(e3.s(8.0), e3.s(e3.L)), Math.max(e3.s(8.0), e3.s(e3.L)), 0, F2S, { depth: 0.001, type: null });
+    K.box(pre, e3.F, Math.min(e3.s(8.0), e3.s(e3.L)), Math.max(e3.s(8.0), e3.s(e3.L)), F2S - 0.05, F2S + 0.05, -0.01, 0.1);
+    // two massive ~1.2 m square columns flank the doors and the letters (Commons ref 04: no middle column); regular
+    // 7.1 m grid s 0.2 / 7.3 / (14.4 = jog corner). Located from owner photos snell-42 (column at the terrace edge with
+    // the planter in front, none in the 3 m beside the camera) and isec-exp-22 (columns either side of the letters)
+    for (const u of [0.2, 7.3]) column(e3, u, -1.25, 0.05, T, SOFFIT, 1.2);
+    for (const u of [0.2, 7.3]) K.box(pre, e3.F, e3.s(u - 0.6), e3.s(u + 0.6), SOFFIT, 20.4, -0.01, 0.12);
+    // main steps run on from the e2 front flight (plan stairs e2Front, v 23-31) across the door bay; the planter in
+    // front of the s 7.3 column is in the undercroft plan / .blend (south of it: the ISEC landscape planting bed)
+    steps(e3, 0.0, 6.6, 7, T);
+    letters(e3.F, e3.s(3.75), 8.9, 'SNELL  LIBRARY', 0.45);   // ~0.45 m caps, centred on the door bay (ref 04)
     ribbon(e3, 1.0, 10.6, RIB[0], RIB[1]);
     group(e3, 3.1, 4, 1.05, 1.5, [F4]); group(e3, 8.5, 4, 1.05, 1.5, [F4]);
     group(e3, 13.2, 1, 1.0, 1, [F2, F3, F4]);
@@ -450,8 +457,10 @@ export async function build(ctx) {
       const c = mc.find((q) => q.i === i), p = (s, d = 0) => { const q = F.P(s, 0, d); return [q[0], q[2]]; };
       if (c) {
         if (c.a > 0.01) ctx.colliders.addPolyline([F.a, p(c.a)], 0, m.y1);
-        ctx.colliders.addPolyline([p(c.b), F.b], 0, m.y1);
-        ctx.colliders.addPolyline(c.openA ? [p(c.a, -c.dep), p(c.b, -c.dep), p(c.b)] : [p(c.a), p(c.a, -c.dep), p(c.b, -c.dep), p(c.b)], 0, m.y1);
+        // openB: the rest of the edge is open below floor 2 (covered strip; its walls are PLAN colliders)
+        ctx.colliders.addPolyline([p(c.b), F.b], c.openB ? F2S : 0, m.y1);
+        const back = c.openA ? [p(c.a, -c.dep), p(c.b, -c.dep)] : [p(c.a), p(c.a, -c.dep), p(c.b, -c.dep)];
+        ctx.colliders.addPolyline(c.openB ? back : [...back, p(c.b)], 0, m.y1);
         ctx.colliders.addPolyline([p(c.a), p(c.b)], 0, T);
         return;
       }
@@ -524,6 +533,7 @@ function groundLevel(ctx) {
   // e2 colonnade podium, SW covered ground floor (back + end walls)
   for (const [a, b] of PLAN.podium) C.addPolyline(P([a, b]), 0, T0);
   { const q = PLAN.swCovered.p; C.addPolyline(P([q[0], q[4], q[3], q[2]]), 0, L.F2); }
+  { const q = PLAN.e3SouthCovered.p; Wk.addFlat(P(q), T0); C.addPolyline(P([q[0], q[3], q[2]]), 0, L.F2); }
   // planters
   for (const p of PLAN.planters) { const y0 = p.base === 'T' ? T0 : 0; C.addPolygon(P(p.p), y0, (p.base === 'T' ? T0 : T0) + p.h); }
   // rails (pipe / stainless): low walls the player can't cross

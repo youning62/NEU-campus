@@ -125,3 +125,31 @@ Blender generator: `research/buildings/snell-library/undercroft/build_undercroft
     | e3 steps | 8.51 | 11.32 |
     | SW covered area | 12.55 | 4.47 |
     | SW piers | — | 4.45 |
+- Round 5:
+  - e3 column grid, resolving the conflict between snell-42 and isec-exp-22:
+    - snell-42 was re-posed from a terrace-edge line, the ISEC stair foot and top, the elevator tower edges and the pillar: (58.75, 30.75), yaw 170, hfov 82.
+    - In that photo the tall pillar sits about 8 m away at the terrace edge with the planter in front of it, and there is no column within 3 m of the camera.
+    - Commons ref 04 shows two columns flanking the doors and the letters, with no middle column.
+    - In isec-exp-22 the columns sit either side of the letters; the old e3 column predictions there also matched the deep arcade columns at u 55.5.
+    - The BPDA ortho and roof mesh show only the soffit and façade line, not the piers below.
+    - Result: e3 columns at s 0.2 and 7.3 on a regular 7.1 m grid; the jog corner at s 14.4 has a low pier. The invented columns at s 0.0, 5.6 and 11.1 are deleted.
+    - Doors are at s 2.4 and 5.1 (2.0 m wide); the letters are centred at s 3.75.
+  - Steps: the e3 main steps (s 0–6.6) continue the e2 front flight, so the step band runs from v 23 to v 37.6. A centre rail is added at v 34.75. The old e3 south flight is removed; the ISEC planting bed lies there.
+  - Planter: a granite planter with evergreen at v 37.6–40, in front of the s 7.3 column, top about 0.3 m above the terrace (snell-42).
+  - South strip (e3 s 8 to the jog): a one-storey covered strip at terrace level, with an F2 ceiling, dark glazing at u 57, an end wall at the jog, the jog-corner pier, a canopy beam and a guard rail over the planting bed. The high door bay stops at s 8.
+  - Clearances (world metres):
+
+    | Element | To NORTH_LANDING_FOOT | To ELEVATOR_FOOTPRINT |
+    |---|---|---|
+    | e3 steps | 8.46 | 13.57 |
+    | e3 planter | 8.68 | 11.42 |
+    | South strip | 11.10 | 9.05 |
+  - snell-40:
+    - Paving: weathered mid-grey granite with darker stains and no band grid; the texture is tileable.
+    - Storefront: tall dark glass on a low dark base, a narrow orange band above, and a full-height orange panel every fifth module.
+    - Furniture: lighter stainless finish.
+  - snell-30:
+    - The double-height void behind the NW entrance runs in to the column at (47.6, 7) and the library glass at u 38.85, with floor-2 glazing on its faces.
+    - The vestibule front ends at v 2.65 instead of 3.3, with a notch to u 47; the Lower Level doors are unchanged.
+    - The vestibule doors and sidelights are clear glass with a shallow lit vestibule interior behind them.
+    - The other storefronts get a red-brown band above the glass.

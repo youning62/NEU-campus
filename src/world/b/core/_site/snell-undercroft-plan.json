@@ -102,13 +102,38 @@
     ],
     [
      46.7,
+     0.2
+    ],
+    [
+     45.3,
+     0.2
+    ],
+    [
+     45.3,
+     3.3
+    ],
+    [
+     47.6,
+     3.3
+    ],
+    [
+     47.6,
+     7.0
+    ],
+    [
+     38.85,
+     7.0
+    ],
+    [
+     38.85,
      3.0
     ],
     [
      33.7,
      3.0
     ]
-   ]
+   ],
+   "_doc": "double-height void behind the NW entrance, in to the column at (47.6,7) (owner photo snell-30)"
   },
   {
    "name": "e2Colonnade",
@@ -134,14 +159,14 @@
  ],
  "floor2Faces": [
   {
-   "name": "voidBack",
+   "name": "e2High",
    "a": [
-    35.5,
-    3.0
+    58.2,
+    23.0
    ],
    "b": [
-    44.9,
-    3.0
+    58.8,
+    30.95
    ]
   },
   {
@@ -156,25 +181,69 @@
    ]
   },
   {
-   "name": "voidRight",
+   "name": "voidBackW",
    "a": [
-    44.9,
+    35.5,
     3.0
    ],
    "b": [
-    44.9,
-    0.2
+    38.85,
+    3.0
    ]
   },
   {
-   "name": "e2High",
+   "name": "voidWest",
    "a": [
-    58.2,
-    23.0
+    38.85,
+    3.0
    ],
    "b": [
-    58.8,
-    30.95
+    38.85,
+    7.0
+   ]
+  },
+  {
+   "name": "voidSouth",
+   "a": [
+    38.85,
+    7.0
+   ],
+   "b": [
+    47.6,
+    7.0
+   ]
+  },
+  {
+   "name": "voidEast",
+   "a": [
+    47.6,
+    7.0
+   ],
+   "b": [
+    47.6,
+    3.3
+   ]
+  },
+  {
+   "name": "voidVestN",
+   "a": [
+    47.6,
+    3.3
+   ],
+   "b": [
+    45.3,
+    3.3
+   ]
+  },
+  {
+   "name": "voidVestW",
+   "a": [
+    45.3,
+    3.3
+   ],
+   "b": [
+    45.3,
+    0.2
    ]
   }
  ],
@@ -247,8 +316,16 @@
    3.3
   ],
   [
-   45.3,
+   47.0,
    3.3
+  ],
+  [
+   47.0,
+   2.65
+  ],
+  [
+   45.3,
+   2.65
   ]
  ],
  "lowerLevelDoor": {
@@ -454,23 +531,24 @@
    "top": "F2",
    "y0": 0.0,
    "name": "swPier"
+  },
+  {
+   "uv": [
+    60.85,
+    45.2
+   ],
+   "w": 0.9,
+   "d": 0.9,
+   "top": "F2",
+   "name": "e3JogPier",
+   "_doc": "low pier at the e3 / jog corner under the canopy beam (snell-42)"
   }
  ],
  "beams": [
   {
    "a": [
-    33.7,
-    3.0
-   ],
-   "b": [
-    46.7,
-    3.0
-   ]
-  },
-  {
-   "a": [
     43.6,
-    3.0
+    7.0
    ],
    "b": [
     43.6,
@@ -480,7 +558,7 @@
   {
    "a": [
     47.6,
-    4.4
+    3.3
    ],
    "b": [
     47.6,
@@ -489,7 +567,7 @@
   },
   {
    "a": [
-    44.4,
+    47.6,
     4.4
    ],
    "b": [
@@ -535,6 +613,16 @@
    "b": [
     56.0,
     23.0
+   ]
+  },
+  {
+   "a": [
+    38.85,
+    7.0
+   ],
+   "b": [
+    47.6,
+    7.0
    ]
   }
  ],
@@ -801,26 +889,26 @@
   },
   {
    "name": "e3NorthPlanter",
-   "_doc": "granite planter with an evergreen between the e2 and e3 steps (snell-42)",
+   "_doc": "granite planter with an evergreen in the e3 step band, in front of the s 7.3 entrance column (owner photo snell-42: top ~0.3 m above the terrace, beside the column; Commons ref 04: planting outboard of the column)",
    "p": [
     [
      61.6,
-     31.0
+     37.6
     ],
     [
      63.9,
-     31.0
+     37.6
     ],
     [
      63.9,
-     33.1
+     40.0
     ],
     [
      61.6,
-     33.1
+     40.0
     ]
    ],
-   "h": 0.55,
+   "h": 1.4,
    "base": "ground",
    "kind": "granite"
   }
@@ -1021,6 +1109,37 @@
    "y0": 1.1,
    "y1": 0.0,
    "kind": "stainless"
+  },
+  {
+   "p": [
+    [
+     61.65,
+     34.75
+    ],
+    [
+     63.86,
+     34.75
+    ]
+   ],
+   "y0": 1.1,
+   "y1": 0.0,
+   "kind": "stainless",
+   "_doc": "centre rail of the e3 door-bay steps (ref 04)"
+  },
+  {
+   "p": [
+    [
+     61.55,
+     40.0
+    ],
+    [
+     61.42,
+     45.55
+    ]
+   ],
+   "y": "T",
+   "kind": "stainless",
+   "_doc": "guard rail along the e3 south strip edge above the ISEC planting bed (snell-42)"
   }
  ],
  "bikeRacks": [
@@ -1167,6 +1286,16 @@
     61.7,
     23.0
    ]
+  ],
+  [
+   [
+    61.47,
+    39.0
+   ],
+   [
+    61.35,
+    45.67
+   ]
   ]
  ],
  "swCovered": {
@@ -1194,5 +1323,26 @@
    ]
   ],
   "y": 0.0
+ },
+ "e3SouthCovered": {
+  "_doc": "one-storey covered strip south of the e3 door bay (e3 s 8.0 -> jog corner), terrace level, dark glazing at the back (u 57), closed at the jog; owner photo snell-42 (low beam ~F2, corner pier) and Commons ref 04. Depth matches the e3 recess (4.6 m).",
+  "p": [
+   [
+    57.0,
+    39.0
+   ],
+   [
+    61.47,
+    39.0
+   ],
+   [
+    61.35,
+    45.67
+   ],
+   [
+    57.0,
+    45.67
+   ]
+  ]
  }
 }

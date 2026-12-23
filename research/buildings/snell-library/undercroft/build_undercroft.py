@@ -10,7 +10,7 @@ Plan: src/world/b/core/_site/snell-undercroft-plan.json (same file the JS collid
 (u, v) metres in the NW-facade frame; Blender X = east, Y = north (= -game z), Z = up.
 
 Draw calls: generated parts join the shell's existing material objects (precast, dark granite, stair granite, dark
-metal, glass, lamp); new materials are uc-paving, uc-copper, uc-stainless, uc-decal (one object each). Repeated parts
+metal, glass, lamp); new materials are uc-paving, uc-copper, uc-stainless, uc-decal, uc-redbrown, uc-clearglass (one object each). Repeated parts
 (chairs, tables, wave racks, bikes, downlights, column flowers) are instances (Geometry Nodes Instance on Points from
 hidden prototype objects + point clouds), realised at export, so each material is still one mesh."""
 import bpy, bmesh, json, math, os, sys
@@ -65,12 +65,24 @@ def new_mat(name, color, rough, metal, image=None, alpha_clip=False):
 
 
 TEX = os.path.join(HERE, 'tex')
+
+
+def blend_alpha(m, a):
+    bs = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    bs.inputs['Alpha'].default_value = a
+    try: m.surface_render_method = 'BLENDED'
+    except AttributeError: pass
+    if hasattr(m, 'blend_method'): m.blend_method = 'BLEND'
+    return m
 NEW = {
     'paving': new_mat('uc-paving', (1, 1, 1), 0.78, 0.0, img(os.path.join(TEX, 'paving.png'), 'uc-paving.png')),
     'copper': new_mat('uc-copper', (0.80, 0.24, 0.03), 0.45, 0.05),    # saturated orange-wood panels (snell-30/40/47)
-    'steel': new_mat('uc-stainless', (0.80, 0.81, 0.82), 0.38, 0.6),   # light silver wire furniture, racks, rails
+    'steel': new_mat('uc-stainless', (0.78, 0.79, 0.80), 0.22, 0.9),   # light silver stainless wire furniture, racks, rails
+    'clear': new_mat('uc-clearglass', (0.78, 0.82, 0.84), 0.05, 0.0),  # clear door glass, interior visible (snell-30)
+    'rust': new_mat('uc-redbrown', (0.40, 0.13, 0.06), 0.5, 0.1),     # red-brown metal band over the v 9.5 storefront (snell-30)
     'decal': new_mat('uc-decal', (1, 1, 1), 0.55, 0.0, img(os.path.join(TEX, 'decal.png'), 'uc-decal.png'), alpha_clip=True),
 }
+blend_alpha(NEW['clear'], 0.22)
 col = bpy.data.collections.get(SLUG)
 for k, m in NEW.items():
     name = f'{SLUG}:{m.name}'
@@ -221,15 +233,21 @@ paving_poly([[31.2, -1.88], [32.7, -1.88], [32.7, 0.0], [31.2, 0.0]], T + 0.004)
 wall_uv((47.8, 0.0), (49.1, 0.0), 0, T, mat='plinth')
 
 # ------------------------------------------------------------------ 2. soffits (floor-2 underside, double-height soffits)
-SOFF2 = [[31.2, 0.0], [35.5, 0.0], [35.5, 3.0], [44.9, 3.0], [44.9, 0.0], [49.1, 0.0], [49.1, -0.4], [53.3, -0.45],
+# the double-height void behind the NW entrance runs in to the column at (47.6, 7) and the library glass at u 38.85
+# (owner photo snell-30: void edges meet above that column, floor-2 glazing seen above); the vestibule keeps a low roof
+SOFF2W = [[31.2, 0.0], [35.5, 0.0], [35.5, 3.0], [38.85, 3.0], [38.85, 6.8], [31.2, 6.8]]
+SOFF2 = [[38.85, 7.0], [47.6, 7.0], [47.6, 3.3], [45.3, 3.3], [45.3, 0.0], [49.1, 0.0], [49.1, -0.4], [53.3, -0.45],
          [55.9, -0.5], [56.0, 23.0], [56.5, 23.0], [58.2, 23.0], [58.8, 30.95],
-         [57.0, 30.93], [57.0, 27.0], [48.0, 27.0], [48.0, 9.5], [38.85, 9.5], [38.85, 6.8], [31.2, 6.8]]
-p = SOFF2[:] if signed_area(SOFF2) > 0 else SOFF2[::-1]
+         [57.0, 30.93], [57.0, 27.0], [48.0, 27.0], [48.0, 9.5], [38.85, 9.5]]
 SUV = 2.0    # soffit UV density: precast panels ~1.5 x 1.0 m, finer grain (round-4 review)
-poly_face('pre', [B(*q, F2) for q in p], [(q[0] * SUV, q[1] * SUV) for q in p], down=True)
-VOIDH = [[35.5, 0.0], [44.9, 0.0], [44.9, 3.0], [35.5, 3.0]]
+for sp in (SOFF2W, SOFF2):
+    p = sp[:] if signed_area(sp) > 0 else sp[::-1]
+    poly_face('pre', [B(*q, F2) for q in p], [(q[0] * SUV, q[1] * SUV) for q in p], down=True)
+VOIDH = [[35.5, 0.0], [45.3, 0.0], [45.3, 3.3], [47.6, 3.3], [47.6, 7.0], [38.85, 7.0], [38.85, 3.0], [35.5, 3.0]]
 HIGH = [h['p'] for h in PLAN['high'] if h['name'] != 'void']     # west arcade + e2 colonnade (double height)
-for h in [VOIDH] + HIGH: poly_face('pre', [B(*q, SOF) for q in h], [(q[0] * SUV, q[1] * SUV) for q in h], down=True)
+for h in [VOIDH] + HIGH:
+    p = h[:] if signed_area(h) > 0 else h[::-1]
+    poly_face('pre', [B(*q, SOF) for q in p], [(q[0] * SUV, q[1] * SUV) for q in p], down=True)
 
 # ------------------------------------------------------------------ 3. floor-2 faces around the double-height zones
 
@@ -256,7 +274,7 @@ def f2face(a, b, solid=False):
 for f in PLAN['floor2Faces']: f2face(f['a'], f['b'], f.get('solid', False))
 # precast faces where the floor-2 side wings and the arcade's south end meet the high zones
 wall_uv((33.7, 0.0), (35.5, 0.0), F2 - 0.02, SOF, mat='pre')
-wall_uv((44.9, 0.0), (46.7, 0.0), F2 - 0.02, SOF, mat='pre')
+wall_uv((45.3, 0.0), (46.7, 0.0), F2 - 0.02, SOF, mat='pre')
 wall_uv((60.5, 23.0), (58.2, 23.0), F2 - 0.02, SOF, mat='pre')          # e2 colonnade: inner face of the jog wall
 # podium faces (dark granite) where the e2 colonnade terrace meets grade
 for a, b in PLAN['podium']: wall_uv(tuple(a), tuple(b), 0, T, mat='plinth')
@@ -266,7 +284,7 @@ for a, b in [((35.5, 0.0), (44.9, 0.0)), ((50.9, 4.4), (50.9, 23.0))]:
 
 # ------------------------------------------------------------------ 4. library enclosure (storefront, copper panels, doors)
 DOORS = [(d['u'], d['v'], d['w']) for d in PLAN['mainDoors']]
-GW = 'alu1x1'        # tall dark glazing with sky/tree reflections (owner photos snell-30/40)
+GW = 'black1x1'      # tall dark glazing with sky/tree reflections (owner photos snell-30/40)
 gu0, gv0, gu1, gv1 = win_uv(GW, True)
 du0, dv0, du1, dv1 = win_uv('silver1x1', True)
 G0, G1 = T + 0.4, T + 2.85            # glass band; copper below and above (owner photos snell-30/41/47)
@@ -276,9 +294,10 @@ def storefront(a, b):
     orange = abs(a[0] - 48.0) < 0.01 and abs(b[0] - 48.0) < 0.01 and min(a[1], b[1]) >= 9.4   # west cafe arcade
     L = math.hypot(b[0] - a[0], b[1] - a[1]); t = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); nrm = (t[1], -t[0])
     P = lambda s: (a[0] + t[0] * s, a[1] + t[1] * s)
-    wall_uv(a, b, T, G0, d=0.02, mat='copper'); wall_uv(a, b, G1, F2, d=0.02, mat='copper')
-    for y in (G0, G1):   # copper sill / head soffit between panel face and glass
-        q = [a, b, (b[0] - nrm[0] * 0.0, b[1] - nrm[1] * 0.0), a]
+    # cafe (u 48, snell-40): tall dark glass on a low dark base, a narrow orange band above, a few full-height orange
+    # panels; elsewhere (snell-30): dark base, glass band, red-brown band above
+    g0, g1 = (T + 0.12, T + 2.95) if orange else (G0, G1)
+    wall_uv(a, b, T, g0, d=0.02, mat='dark'); wall_uv(a, b, g1, F2, d=0.02, mat='copper' if orange else 'rust')
     # doors on this segment
     ds = []
     for (du, dv, w) in DOORS:
@@ -293,25 +312,26 @@ def storefront(a, b):
         n = max(1, round((s1 - s0) / 1.5))
         for j in range(n):
             pa, pb = P(s0 + (s1 - s0) * j / n), P(s0 + (s1 - s0) * (j + 1) / n)
-            if orange and j % 3 == 1:   # orange-wood wall panel seen through / between the glazing (snell-40)
-                wall_uv(pa, pb, G0, G1, mat='copper')
+            if orange and j % 5 == 2:   # a few full-height orange-wood panels (snell-40)
+                wall_uv(pa, pb, T, F2, d=0.01, mat='copper')
             else:
-                wall_uv(pa, pb, G0, G1, mat='glass', uvs=[(gu0, gv0), (gu1, gv0), (gu1, gv1), (gu0, gv1)])
+                wall_uv(pa, pb, g0, g1, mat='glass', uvs=[(gu0, gv0), (gu1, gv0), (gu1, gv1), (gu0, gv1)])
             obox('dark', pa, pa, 0.0, 0, 0)
         for j in range(n + 1):
             m = P(s0 + (s1 - s0) * j / n)
-            obox('dark', (m[0] - t[0] * 0.03, m[1] - t[1] * 0.03), (m[0] + t[0] * 0.03, m[1] + t[1] * 0.03), 0.08, G0, G1, top=False)
+            obox('dark', (m[0] - t[0] * 0.03, m[1] - t[1] * 0.03), (m[0] + t[0] * 0.03, m[1] + t[1] * 0.03), 0.08, g0, g1, top=False)
     for (s0, s1) in ds:
         door(P(s0), P(s1), welcome=True)
 
 
-def door(pa, pb, h=2.4, welcome=False, label=None, top=F2):
+def door(pa, pb, h=2.4, welcome=False, label=None, top=F2, clear=False):
     """stainless double glass door between plan points pa..pb (front = right side), transom glass up to `top`"""
     L = math.hypot(pb[0] - pa[0], pb[1] - pa[1]); t = ((pb[0] - pa[0]) / L, (pb[1] - pa[1]) / L)
     P = lambda s: (pa[0] + t[0] * s, pa[1] + t[1] * s)
     for k in range(2):
         a, b = P(L * k / 2 + 0.06), P(L * (k + 1) / 2 - 0.06)
-        wall_uv(a, b, T + 0.12, T + h - 0.08, d=-0.03, mat='glass', uvs=[(du0, dv0), (du1, dv0), (du1, dv1), (du0, dv1)])
+        if clear: wall_uv(a, b, T + 0.12, T + h - 0.08, d=-0.03, mat='clear')
+        else: wall_uv(a, b, T + 0.12, T + h - 0.08, d=-0.03, mat='glass', uvs=[(du0, dv0), (du1, dv0), (du1, dv1), (du0, dv1)])
         # push bar
         m = P(L * (k + 0.5) / 2)
         obox('steel', P(L * k / 2 + 0.15), P(L * (k + 1) / 2 - 0.15), 0.05, T + 1.0, T + 1.06)
@@ -353,11 +373,21 @@ for i in range(len(va)):
         dc = LLD['uv'][1]; w = LLD['w']
         for s1, s0 in [(pv - 0.55, dc + w / 2), (dc - w / 2, vlo)]:
             if s1 - s0 < 0.02: continue
-            wall_uv(Q(s1), Q(s0), T + 0.1, T + 2.45, d=-0.03, mat='glass', uvs=[(du0, dv0), (du1, dv0), (du1, dv1), (du0, dv1)])
+            wall_uv(Q(s1), Q(s0), T + 0.1, T + 2.45, d=-0.03, mat='clear')
             obox('steel', Q(s1), Q(s0), 0.1, T, T + 0.1)
         for v in (pv - 0.55, vlo):
             obox('steel', (FU, v + 0.05), (FU, v - 0.05), 0.12, T, F2)
-        door(Q(dc + w / 2), Q(dc - w / 2), h=2.4, top=T + 2.45)
+        door(Q(dc + w / 2), Q(dc - w / 2), h=2.4, top=T + 2.45, clear=True)
+        # shallow vestibule interior seen through the clear doors: inner wall with a second (closed) door pair,
+        # side walls, lit ceiling (the lower-level interior beyond is lane B's)
+        DI = 2.6; vin0, vin1 = vlo, pv - 0.55
+        wall_uv((FU + DI, vin1), (FU + DI, vin0), T, T + 2.75, mat='pre')
+        wall_uv((FU + DI - 0.02, dc + w / 2), (FU + DI - 0.02, dc - w / 2), T + 0.05, T + 2.35, mat='glass', uvs=[(du0, dv0), (du1, dv0), (du1, dv1), (du0, dv1)])
+        wall_uv((FU + DI, vin0), (FU, vin0), T, T + 2.75, mat='pre')
+        wall_uv((FU, vin1), (FU + DI, vin1), T, T + 2.75, mat='pre')
+        cq = [(FU, vin0), (FU + DI, vin0), (FU + DI, vin1), (FU, vin1)]
+        cq = cq if signed_area(cq) > 0 else cq[::-1]
+        poly_face('lamp', [B(*q, T + 2.75) for q in cq], down=True)
         # stainless label band ("Snell Library Classrooms | Lower Level") + transom with letters
         wall_uv(Q(pv - 0.55), Q(vlo), T + 2.45, T + 2.75, d=0.02, mat='decal', uvs=[ruv('label', 0, 0), ruv('label', 1, 0), ruv('label', 1, 1), ruv('label', 0, 1)])
         wall_uv(Q(pv - 0.55), Q(vlo), T + 2.75, F2, d=-0.03, mat='glass', uvs=[(gu0, gv0), (gu1, gv0), (gu1, gv1), (gu0, gv1)])
@@ -370,7 +400,7 @@ for i in range(len(va)):
         wall_uv((53.6, vc + w / 2 + 0.3), (53.6, hi), T, F2, mat='pre')
         for s0, s1 in [(vc - w / 2 - 0.3, vc - w / 2), (vc + w / 2, vc + w / 2 + 0.3)]:
             wall_uv((53.6, s0), (53.6, s1), T, T + 2.45, d=-0.03, mat='glass', uvs=[(du0, dv0), (du1, dv0), (du1, dv1), (du0, dv1)])
-        door((53.6, vc - w / 2), (53.6, vc + w / 2), h=2.4, top=T + 2.45)
+        door((53.6, vc - w / 2), (53.6, vc + w / 2), h=2.4, top=T + 2.45, clear=True)
         wall_uv((53.6, vc - w / 2 - 0.3), (53.6, vc + w / 2 + 0.3), T + 2.45, T + 2.75, d=0.02, mat='decal', uvs=[ruv('label', 0, 0), ruv('label', 1, 0), ruv('label', 1, 1), ruv('label', 0, 1)])
         wall_uv((53.6, vc - w / 2 - 0.3), (53.6, vc + w / 2 + 0.3), T + 2.75, F2, mat='pre')
         continue
@@ -521,6 +551,24 @@ for k in range(n):
 wall_uv((ua, va), (ua, vb), sy0 + 3.1, F2, mat='pre')
 wall_uv(tuple(SWC['p'][3]), tuple(SWC['p'][2]), sy0, F2, mat='pre')      # south end wall, faces north
 for (lu, lv) in [(62.4, 47.6), (62.6, 51.2), (64.0, 48.0), (64.2, 51.6)]:
+    box('lamp', lu - 0.2, lu + 0.2, lv - 0.2, lv + 0.2, F2 - 0.03, F2, top=False, bottom=True)
+
+
+# ------------------------------------------------------------------ 9c. e3 south covered strip (one storey, terrace level)
+paving_poly([[57.0, 31.0], [61.61, 31.0], [61.47, 39.0], [57.0, 39.0]], T + 0.006)   # granite paving in the e3 door bay
+E3S = PLAN['e3SouthCovered']['p']
+paving_poly(E3S, T + 0.004)
+e3p = E3S if signed_area(E3S) > 0 else E3S[::-1]
+poly_face('pre', [B(*q, F2) for q in e3p], [(q[0] * SUV, q[1] * SUV) for q in e3p], down=True)
+(ua, va), (ub, vb) = E3S[0], E3S[3]                      # back (57, 39) -> (57, 45.67): dark glazing facing +u
+n = max(1, round((vb - va) / 1.6))
+for k in range(n):
+    wall_uv((ua, va + (vb - va) * k / n), (ua, va + (vb - va) * (k + 1) / n), T, T + 2.9, mat='glass', uvs=[(bu0, bv0), (bu1, bv0), (bu1, bv1), (bu0, bv1)])
+wall_uv((ua, va), (ua, vb), T + 2.9, F2, mat='pre')
+wall_uv(tuple(E3S[3]), tuple(E3S[2]), T, F2, mat='pre')        # jog end wall, faces north
+wall_uv(tuple(E3S[0]), tuple(E3S[1]), F2 - 0.02, SOF, mat='pre')   # step up from the canopy to the high door bay, faces north
+obox('pre', tuple(E3S[1]), tuple(E3S[2]), 0.5, F2 - 0.55, F2 + 0.005, top=False, bottom=True)   # canopy beam on the front
+for (lu, lv) in [(59.2, 40.6), (59.2, 43.8)]:
     box('lamp', lu - 0.2, lu + 0.2, lv - 0.2, lv + 0.2, F2 - 0.03, F2, top=False, bottom=True)
 
 
@@ -736,7 +784,7 @@ put('scooter', 44.3, 8.75, T, 0.2)
 # downlights: 3 m grid under the floor-2 soffit and the double-height soffits
 for gu in [x * 3.0 + 1.5 for x in range(10, 20)]:
     for gv in [y * 3.0 + 1.5 for y in range(-1, 11)]:
-        if pip(gu, gv, SOFF2) and not pip(gu, gv, VE): put('downlight', gu, gv, F2 - 0.012)
+        if (pip(gu, gv, SOFF2) or pip(gu, gv, SOFF2W)) and not pip(gu, gv, VE): put('downlight', gu, gv, F2 - 0.012)
 for zone in [VOIDH] + HIGH:
     u0 = min(q[0] for q in zone); u1 = max(q[0] for q in zone); v0 = min(q[1] for q in zone); v1 = max(q[1] for q in zone)
     nu = max(1, round((u1 - u0) / 3)); nv = max(1, round((v1 - v0) / 3))
