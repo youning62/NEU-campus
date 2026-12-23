@@ -1,0 +1,13 @@
+{"image": [1280, 1280], "guess": {"x": 54.2, "z": 114.7, "yaw": 236.3, "hfov": 90.3},
+ "u_landmarks": [
+  {"name": "tower WNW far corner", "x": 59.8, "z": 131.1, "u": 1129},
+  {"name": "tower slot corner", "x": 60.8, "z": 128.3, "u": 1017},
+  {"name": "entrance block NE corner", "x": 83.5, "z": 127.3, "u": 525},
+  {"name": "SNELL LIBRARY letters centre", "x": 75.83, "z": 131.81, "u": 700},
+  {"name": "N-face glazing NE jamb", "x": 63.71, "z": 128.72, "u": 900}],
+ "pairs": [
+  {"name": "tower far corner coping (foot plaza 0)", "x": 59.8, "z": 131.1, "y_foot": 0.0, "v_foot": 1188, "v_top": 133, "model": 22.9, "bpda": 22.76},
+  {"name": "entrance coping NE corner (foot terrace 1.1)", "x": 83.5, "z": 127.3, "y_foot": 1.1, "v_foot": 1125, "v_top": 740, "model": 19.1, "bpda": 19.15},
+  {"name": "low wing coping at ent corner (foot terrace 1.1)", "x": 83.5, "z": 127.3, "y_foot": 1.1, "v_foot": 1125, "v_top": 838, "model": 15.9, "bpda": 16.0},
+  {"name": "ent coping above low wing coping (delta)", "x": 83.5, "z": 127.3, "y_foot": 0.0, "v_foot": 838, "v_top": 740, "model": 3.2, "bpda": 3.15}]
+}
