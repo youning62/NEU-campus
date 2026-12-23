@@ -3,9 +3,10 @@ methods, confidence, requests): research/interiors/ell-hall/tunnel-r3-notes.md.
 
 The NU tunnel corridor from Curry's CSC portal (seam = the portal frame's north face, V_PORTAL = PLAN tunnel_r3.portal_v,
 Curry v 68.5 since r6.2 (was 66), parametric) north along Blackman's west face to the Ell Ground Floor junction:
-- the portal throat (dark entrance mat, west nib u 3.10, east face u 6.0) and one grey double door at the door line
-  VP + 2.30 .. 2.45, 1.10 m leaves held open toward Curry flat on the side faces (r6.4: photos 27 / 26 / 8, review-r6.3;
-  r6.5: photo 27 re-solve f 797, curry-student-center/review-o-r2.md #5 / #7 / #8);
+- the portal throat (dark entrance mat, west nib u 3.10, east nib face u 5.57) and one grey double door at the door line
+  VP + 2.14 .. 2.29 (head y 2.18, hinges 2.16 apart), 1.08 m leaves held open toward Curry flat on the post lines
+  (r6.4: photos 27 / 26 / 8, review-r6.3; r6.5: photo 27 re-solve f 797, curry-student-center/review-o-r2.md #5 / #7 / #8;
+  r6.6: h27 1.51, curry-student-center/review-r6.5.md H5 / H6 / H9);
 - bookstore glass face on the east side (frameless glass + aluminium posts), an open store entrance with a shallow display
   nook (collider at the backdrop u 7.5), shallow display (<= 1.5 m) behind the glass (U22-U26);
 - west wall from the outside walk (plan.json tunnel_r3.openings, SV): steel-stair window, red "EL -> Ell Hall" panel + bin,
@@ -39,18 +40,28 @@ U_BACK = 7.50          # src: r3-brief section 5 (display backdrop at u ~7.5, sh
 WALL_T = 0.25          # west wall shell (inner face U_W; back face 2.45 stays 0.15 inside Blackman's face 2.30->2.05)
 # r6.4 E4 (curry-student-center/review-r6.3.md section 2/3): the throat is a plain passage on a dark entrance mat from the
 # portal frame (VP) to ONE held-open double door at the door line; its leaves swing south (toward Curry), flat on the side faces.
-DOOR_V = (2.30, 2.45)  # src: review-o-r2 #7 -- VP-relative door frame (VP + 2.30 .. + 2.45 = 70.80-70.95, frame 0.15 deep):
+DOOR_V = (2.14, 2.29)  # src: review-r6.5 H9 -- door line VP + 2.14 (r-h-vp-research.md: threshold VP + 1.419 h at h27 1.51)
+                       # -> VP + 2.14 .. + 2.29 = 70.64-70.79, frame 0.15 deep. M. r6.5 was (2.30, 2.45), from:
+                       # review-o-r2 #7 -- VP-relative door frame (VP + 2.30 .. + 2.45 = 70.80-70.95, frame 0.15 deep):
                        # photo 27 re-solve (f 797, o-r2-photo27-research.md) threshold VP + 1.419 h = VP + 2.24 (2.13-2.47
                        # over h 1.50-1.74) +- 0.17; the steel-stair window (SV 71.8, its south end cut by the door frame)
                        # and photo 26 (camera north of the door line, no doors in view) are upper bounds only. M
                        # Was (3.05, 3.20) from the refuted f 1267 solve (r6.4, review-r6.3 section 2).
-DOOR_HEAD_Y = 2.33     # src: photo 27 door head ~2.18 m above the floor (lead) / U27 fit 2.23 m -> y 2.33 (review-r6.3 E4.2) M
+DOOR_HEAD_Y = 2.18     # src: review-r6.5 H5 -- tunnel door head 1.345 h27 = 2.03 above the floor (6'8", r-h-vp-research.md
+                       # cue 3, 1.99-2.08) -> y 2.18. M. Was 2.33 (photo 27 ~2.18 m above floor / U27 fit, review-r6.3 E4.2).
 THROAT_W = 3.10        # src: review-o-r2 #5 -- photo 27 re-solve west jamb face 3.09 +- 0.03 (scale-limited 3.07-3.13),
                        # 3.10 mid-bracket, Curry and Ell alike -> west nib / jamb face from VP to the door line. M
                        # Was 3.16 (U27 fit .agent/ell-r63/u27fit.py, retired with the f 1267 solve).
-THROAT_E = 6.00        # r6.5: unchanged (review-o-r2 #10 deferred to R-h). src: photo 8 (the white wall at far left meets the red jamb's inner face in the same plane: no proud
-                       # east wall) + U27 floor points (5.73-5.95, 68.8-70.0 carpet visible) -> flush with Curry's jamb u 6.0 M
-LEAF_L = 1.10          # src: review-o-r2 #8 -- photo 27 re-solve leaf 0.67 h = 1.06 (1.00-1.17) -> 1.10, free edges at
+THROAT_E = 5.57        # src: review-r6.5 H6 -- east jamb face u 5.57 at h27 1.51 (opening 2.47 = 3.10 .. 5.57; 6.0 would
+                       # need h >= 1.73, excluded). The throat gets an east nib u 5.57 .. U_G 6.0 (mirror of the west nib);
+                       # the plan.json band (OSM, u 2.7-6.0) and the east wall north of the door line stay at U_G 6.0. M
+                       # Was 6.00 (r6.5: photo 8 flush wall + U27 floor points 5.73-5.95, superseded by R-h).
+DOOR_POST = 0.155      # src: review-r6.5 H5 / H9 -- posts u 3.10-3.255 / 5.415-5.57: hinge-to-hinge 2.16 (r-h-vp-research.md
+                       # cue 2, 1.432 h27 = 2.16 ~ 7'0" pair, 2.12-2.21). M
+HINGE_W, HINGE_E = THROAT_W + DOOR_POST, THROAT_E - DOOR_POST   # 3.255 / 5.415 (inner post faces = leaf hinges)
+LEAF_L = 1.08          # src: review-r6.5 H9 -- half of the 2.16 pair (1.01 measured at h27 1.51); free edges VP + 1.06
+                       # (photo 8, camera VP + 2.0 looking south: leaves >= 58 deg off-axis, out of its view). M
+                       # r6.5 was 1.10, src: review-o-r2 #8 -- photo 27 re-solve leaf 0.67 h = 1.06 (1.00-1.17) -> 1.10, free edges at
                        # VP + 1.20 (out of photo 8's view: its camera at VP + 1.32 h stands beside / behind them). Both
                        # leaves flat on the side faces: the west leaf's 9 deg is not modelled; east leaf flat = L (#9
                        # rejected, its 20 deg needs a recess no photo shows). M. Was 1.40 (r6.4, f 1267 solve).
@@ -352,36 +363,39 @@ def build(bk, G, M):
     # .. CT); the two LEAF_L grey leaves held open toward Curry, flat on the side faces (east leaf flat = L, see notes).
     # r6.5 (review-o-r2 #5 / #7 / #8, notes research/interiors/ell-hall/r6.5-tunnel-notes.md): THROAT_W 3.10, DOOR_V VP + 2.30
     # .. 2.45, LEAF_L 1.10; everything below follows the constants (nib, posts, hinges, mat, bulkhead, beam, LEDs, nook pier).
+    # r6.6 (review-r6.5 H5 / H6 / H9, notes research/interiors/ell-hall/r6.6-tunnel-notes.md): THROAT_E 5.57 -> east nib
+    # `throat_nibE` u 5.57 .. 6.10 (replaces `throat_wallE` u 6.0-6.1); DOOR_V VP + 2.14 .. 2.29; DOOR_HEAD_Y 2.18; posts
+    # 0.155 wide, leaves (LEAF_L 1.08) hinged at the inner post faces HINGE_W 3.255 / HINGE_E 5.415 (2.16 apart). CT unchanged.
     d0, d1 = VP + DOOR_V[0], VP + DOOR_V[1]
     cb('throat_nibW', M['plaster'], U_W, THROAT_W, VP + 0.02, d1, F - 0.03, CT + 0.01)        # u 2.45-2.70 = wallW behind it
     ccol('throat_nibW', U_W - 0.05, THROAT_W, VP - 0.05, d1)
-    cb('throat_wallE', M['plaster'], THROAT_E, THROAT_E + 0.10, VP + 0.02, d1, F - 0.03, CT + 0.01)
-    ccol('throat_wallE', THROAT_E, THROAT_E + 0.15, VP - 0.05, d1)
+    cb('throat_nibE', M['plaster'], THROAT_E, U_G + 0.10, VP + 0.02, d1, F - 0.03, CT + 0.01)   # src: review-r6.5 H6 (u 5.57-6.10)
+    ccol('throat_nibE', THROAT_E, U_G + 0.15, VP - 0.05, d1)                                      # src: review-r6.5 H6 (u 5.57-6.15)
     cb('throat_mat', M['dark_marble'], THROAT_W, THROAT_E, VP + 0.01, d0, F - 0.03, F)     # dark entrance mat (photo 27)
     cb('throat_ceil', M['ceiling'], BULK_U, THROAT_E, VP + 0.02, d0, CT, CT + 0.02)       # `ceil` stops at BULK_U
     # door frame: grey posts (stops, 0.05 into the opening; no collider in u 3.2-5.95) + white head band
-    cb('door_postW', M['grey'], THROAT_W, THROAT_W + 0.05, d0, d1, F, DOOR_HEAD_Y)   # src: review-o-r2 #5 (u 3.10)
-    cb('door_postE', M['grey'], THROAT_E - 0.05, THROAT_E, d0, d1, F, DOOR_HEAD_Y)
+    cb('door_postW', M['grey'], THROAT_W, HINGE_W, d0, d1, F, DOOR_HEAD_Y)   # src: review-r6.5 H5 / H9 (u 3.10-3.255)
+    cb('door_postE', M['grey'], HINGE_E, THROAT_E, d0, d1, F, DOOR_HEAD_Y)   # src: review-r6.5 H5 / H9 (u 5.415-5.57)
     cb('door_head', M['plaster'], THROAT_W, THROAT_E, d0, d1, DOOR_HEAD_Y, CT + 0.01)
-    for j, (ua, ub) in enumerate(((THROAT_W + 0.10, THROAT_W + 0.50), (THROAT_E - 0.50, THROAT_E - 0.10))):
+    for j, (ua, ub) in enumerate(((HINGE_W + 0.10, HINGE_W + 0.50), (HINGE_E - 0.50, HINGE_E - 0.10))):   # r6.6: follow the posts
         cb(f'door_closer{j}', M['grey'], ua, ub, d0 - 0.07, d0, DOOR_HEAD_Y + 0.03, DOOR_HEAD_Y + 0.12)   # closers (photo 27)
-    # leaves: hinged at (THROAT_W, d0) / (THROAT_E, d0), swung 90 deg south, lying on the side faces; free edge d0 - LEAF_L
+    # leaves: hinged at (HINGE_W, d0) / (HINGE_E, d0), swung 90 deg south, flat against the posts' line; free edge d0 - LEAF_L
     lv0 = d0 - LEAF_L
-    for j, (ua, ub) in enumerate(((THROAT_W, THROAT_W + LEAF_T), (THROAT_E - LEAF_T, THROAT_E))):
+    for j, (ua, ub) in enumerate(((HINGE_W, HINGE_W + LEAF_T), (HINGE_E - LEAF_T, HINGE_E))):
         cb(f'door_leaf{j}', M['grey'], ua, ub, lv0, d0 - 0.01, F + 0.02, DOOR_HEAD_Y - 0.03)
         q = lv0 + LEAF_L * 0.55
         cb(f'door_vision{j}', M['store_glass'], ua - 0.005, ub + 0.005, q - 0.09, q + 0.09, 1.30, 1.95)
         ui = (ub, ub + 0.04) if j == 0 else (ua - 0.04, ua)                                      # push bar near the free edge
         cb(f'door_bar{j}', M['grey'], ui[0], ui[1], lv0 + 0.08, lv0 + 0.95, 1.00, 1.05)
-        cu0, cu1 = (THROAT_W, THROAT_W + 0.04) if j == 0 else (THROAT_E - 0.05, THROAT_E)          # thin; lane 3.14-5.95 (r6.5)
+        cu0, cu1 = (HINGE_W, HINGE_W + 0.04) if j == 0 else (HINGE_E - 0.05, HINGE_E)              # thin; lane 3.295-5.365 = 2.07 (r6.6)
         ccol(f'door_leaf{j}', cu0, cu1, lv0, d0)
 
     # ---------------- store side: entrance nook (open, collider at the backdrop), glass face, display
     s0, s1 = VP + STORE_OPEN[0], VP + STORE_OPEN[1]
     cb('nook_floor', M['step_marble'], U_G, U_BACK, s0, s1, F - 0.03, F)
     K.walk('nook', fc, s0, s1, U_G - 0.1, U_BACK - 0.05, F)
-    cb('nook_pierS', M['plaster'], U_G - 0.05, U_G + 0.15, d1, s0, F - 0.03, CT + 0.01)   # r6.5: d1 70.95 .. s0 71.90 = 0.95 m
-                                                                                           # plain east wall (review-o-r2 Ell 2)
+    cb('nook_pierS', M['plaster'], U_G - 0.05, U_G + 0.15, d1, s0, F - 0.03, CT + 0.01)   # r6.6: d1 70.79 .. s0 71.90 = 1.11 m
+                                                                                           # plain east wall (review-r6.5 Ell 2)
     ccol('nook_back', U_BACK, U_BACK + 0.15, s0 - 0.1, s1 + 0.1)
     ccol('nook_S', U_G, U_BACK + 0.1, d1 - 0.05, s0)
     ccol('nook_N', U_G, U_BACK + 0.1, s1, s1 + 0.12)

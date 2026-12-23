@@ -549,32 +549,43 @@
    }
   },
   "throat_r64": {
-   "_doc": "r6.4 E4 (research/interiors/curry-student-center/review-r6.3.md section 2/3; notes research/interiors/ell-hall/r6.4-tunnel-notes.md), values updated in r6.5 (research/interiors/curry-student-center/review-o-r2.md #5 / #7 / #8 / #12, photo 27 re-solve f 797 in o-r2-photo27-research.md; notes research/interiors/ell-hall/r6.5-tunnel-notes.md). Notes only: the constants live in zone_tunnel.py (DOOR_V, DOOR_HEAD_Y, THROAT_W, THROAT_E, LEAF_L, STORE_OPEN). Supersedes the r3 U27 reading (held-open leaves just inside the frame, east wall 0.4 proud = throat_E u 5.6) and the r6.4 f 1267 values (door line VP+3.05..3.20, west face 3.16, leaves 1.40).",
+   "_doc": "r6.4 E4 (research/interiors/curry-student-center/review-r6.3.md section 2/3; notes research/interiors/ell-hall/r6.4-tunnel-notes.md), values updated in r6.5 (review-o-r2.md #5 / #7 / #8 / #12; notes r6.5-tunnel-notes.md) and r6.6 (research/interiors/curry-student-center/review-r6.5.md H5 / H6 / H9 at h27 = 1.51, r-h-vp-research.md; notes research/interiors/ell-hall/r6.6-tunnel-notes.md). Notes only: the constants live in zone_tunnel.py (DOOR_V, DOOR_HEAD_Y, THROAT_W, THROAT_E, DOOR_POST, HINGE_W/E, LEAF_L, STORE_OPEN). The band (band_u 2.7-6.0, OSM) is NOT changed by r6.6: the throat east face 5.57 is an east nib u 5.57-6.0 from VP to the door line. Tunnel ceiling stays tunnel_ceiling 2.7 (R-Ct NOT FOUND). Supersedes the r3 U27 reading, the r6.4 f 1267 values and the r6.5 values (door line VP+2.30..2.45, east face 6.0, leaves 1.10, head 2.33).",
    "door_v_rel": [
-    2.3,
-    2.45
+    2.14,
+    2.29
    ],
    "door_v": [
-    70.8,
-    70.95
+    70.64,
+    70.79
    ],
-   "door_src": "review-o-r2 #7: photo 27 re-solve threshold VP + 1.419 h = VP+2.24 (2.13-2.47 over h 1.50-1.74), frame 0.15 deep, +-0.17; steel-stair window (SV 71.8, south end cut by the door frame) and photo 26 (camera north of the door line, no doors) are upper bounds only. Was VP+3.05..3.20 (r6.4, refuted f 1267 solve). conf M",
-   "door_head_y": 2.33,
-   "door_head_src": "photo 27: ~2.18 m above the floor (lead) / U27 fit 2.23 m. conf M; r6.5 unchanged (review-o-r2 #11 deferred to R-h: 2.13 at h 1.58)",
+   "door_src": "review-r6.5 H9: door line VP + 2.14 (threshold VP + 1.419 h27, h27 = 1.51, r-h-vp-research.md), frame 0.15 deep. Was VP+2.30..2.45 (r6.5, review-o-r2 #7 over h 1.50-1.74) and VP+3.05..3.20 (r6.4, refuted f 1267 solve). conf M",
+   "door_head_y": 2.18,
+   "door_head_src": "review-r6.5 H5: tunnel door head 1.345 h27 = 2.03 above the floor (6'8\", 1.99-2.08; r-h-vp-research.md cue 3) -> y 2.18. Was 2.33 (r6.5, photo 27 ~2.18 m above floor / U27 fit). conf M",
    "throat_u": [
     3.1,
-    6.0
+    5.57
    ],
-   "throat_u_src": "west: review-o-r2 #5, photo 27 re-solve jamb face 3.09 +- 0.03 (3.07-3.13) -> 3.10, Curry and Ell (was 3.16, retired U27 fit); east: photo 8 (white wall flush with the red jamb's inner face) + U27 floor points, r6.5 unchanged (review-o-r2 #10 east 5.70 deferred to R-h). conf M",
-   "throat_floor": "dark entrance mat VP+0.01 .. DOOR_V[0] (photo 27); tunnel carpet from DOOR_V[0] (under the frame), carpet inserts from DOOR_V[1] + 0.3",
-   "leaves": "two 1.10 m grey leaves hinged at DOOR_V[0] (u 3.10 / 6.0), held open toward Curry, flat on the side faces, free edges VP+1.20 (review-o-r2 #8: photo 27 re-solve 0.67 h = 1.06, 1.00-1.17; west leaf's 9 deg not modelled, M; east flat = L, #9 20 deg rejected until the recess is seen). Was 1.40 (r6.4)",
+   "throat_u_src": "west: review-o-r2 #5, photo 27 re-solve jamb face 3.09 +- 0.03 -> 3.10 (review-r6.5 H10: 3.07 rejected, keep 3.10); east: review-r6.5 H6, east jamb face u 5.57 at h27 1.51 (opening 2.47; 6.0 needs h >= 1.73, excluded) -> east nib u 5.57-6.0 (+0.10 into the wall) VP+0.02..DOOR_V[1], collider u 5.57-6.15 VP-0.05..DOOR_V[1]; north of DOOR_V[1] the east wall stays at band u 6.0. Was 6.0 (r6.5). conf M",
+   "throat_floor": "dark entrance mat u 3.10-5.57, VP+0.01 .. DOOR_V[0] (photo 27); tunnel carpet from DOOR_V[0] (under the frame), carpet inserts from DOOR_V[1] + 0.3",
+   "leaves": "two 1.08 m grey leaves (review-r6.5 H9: half of the 2.16 pair, 1.01 measured) hinged at the inner post faces (u 3.255 / 5.415, v DOOR_V[0]), held open toward Curry, flat, free edges VP+1.06 (photo 8: >= 58 deg off-axis, out of view). Thin colliders u 3.255-3.295 / 5.365-5.415: clear lane 2.07 (>= 2.0, review-r6.5 Ell 3; the >= 2.6 rule is withdrawn). West leaf's 9 deg not modelled (M); east flat = L (#9 rejected). Was 1.10 at u 3.10 / 6.0 (r6.5)",
    "store_open_v_rel": [
     3.4,
     5.4
    ],
-   "store_open_src": "photo 26: open store entrance opposite the steel-stair window, north of the door line. conf L-M; r6.5 KEEP (review-o-r2 #12): plain east wall u 6.0 (nook_pierS / COL nook_S) from DOOR_V[1] 70.95 to 71.90",
+   "store_open_src": "photo 26: open store entrance opposite the steel-stair window, north of the door line. conf L-M; KEEP (review-o-r2 #12, review-r6.5 Ell 2): plain east wall u 6.0 (nook_pierS / COL nook_S) from DOOR_V[1] 70.79 to 71.90 (1.11 m)",
    "soffit0": "dropped (the r3 soffit at VP+1.6 has no source in the photo-27 reading; the door head is the white band)",
-   "radiator0": "r6.5: back at its U25 value 71.65-73.05 (r6.4 had moved it to 71.75 out of the old door frame 71.55-71.70)"
+   "radiator0": "r6.5: back at its U25 value 71.65-73.05 (r6.4 had moved it to 71.75 out of the old door frame 71.55-71.70)",
+   "door_posts_u": [
+    [
+     3.1,
+     3.255
+    ],
+    [
+     5.415,
+     5.57
+    ]
+   ],
+   "door_posts_src": "review-r6.5 H5 / H9: pair hinge-to-hinge 2.16 (1.432 h27, ~7'0\" pair, 2.12-2.21; r-h-vp-research.md cue 2) between the inner post faces 3.255 / 5.415. conf M"
   }
  }
 }

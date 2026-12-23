@@ -182,10 +182,12 @@ guard('market cooler wall (r6)', (22.5, 48.5), (27.0, 48.5), L1, lambda u, v, y:
 guard('glass elevator (r6)', (10.5, 13.8), (16.0, 13.8), L1, lambda u, v, y: u < 11.6)
 guard('ATM angled wall (niche back)', (27.6, 52.0), (30.5, 50.1), L1, lambda u, v, y: (u - 28.6) * 2.13 - (v - 50.2) * 1.4 < 0.0)
 guard('angled wall beside the ATM', (27.8, 50.7), (30.5, 49.5), L1, lambda u, v, y: (u - 28.6) * 2.13 - (v - 50.2) * 1.4 < 0.0)
-# r6.4 C4 / r6.5 portal passes (no collider in u 3.10-6.0; walkable to V_P 68.5) at u 3.4, 4.3, 5.6 (u 3.0 is now in the west jamb)
-for pu_ in (3.4, 4.3, 5.6):
-    guard(f'portal passes at u {pu_} (r6.4, v 68.5)', (pu_, 65.0), (pu_, 68.5), L1, lambda u, v, y: v > 68.35 and abs(y - L1) < 0.02)
+# r6.4 C4 / r6.5 / r6.6 portal passes (no collider in u 3.10-5.57; walkable to V_P 68.5) at u 3.4, 4.35, 5.2 (r6.6: u 5.6
+# is inside the east jamb u 5.57-6.25, review-r6.5 H6 / §3 C5; u 4.35 = Ell seam-probe u)
+for pu_ in (3.4, 4.35, 5.2):
+    guard(f'portal passes at u {pu_} (r6.6, v 68.5)', (pu_, 65.0), (pu_, 68.5), L1, lambda u, v, y: v > 68.35 and abs(y - L1) < 0.02)
 guard('portal: west jamb u 2.7-3.10 (r6.5, review-o-r2 #5)', (3.6, 68.0), (1.0, 68.0), L1, lambda u, v, y: u > 3.10)
+guard('portal: east jamb u 5.57-6.25 (r6.6, review-r6.5 H6)', (5.2, 68.2), (7.0, 68.2), L1, lambda u, v, y: u < 5.57)
 guard('north liner (old store front, plain)', (13.6, 55.0), (13.6, 59.0), L1, lambda u, v, y: v < 57.35)
 guard('vestibule: brick wall (r6.2, liner N face)', (3.4, 60.0), (3.4, 55.0), L1, lambda u, v, y: v > 57.4)
 guard('lobby: filler wall (r6.2, liner N face)', (8.0, 59.0), (8.0, 55.0), L1, lambda u, v, y: v > 57.4)
