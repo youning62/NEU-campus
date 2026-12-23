@@ -1,0 +1,121 @@
+{
+ "image": [
+  2000,
+  1125
+ ],
+ "fixed": {
+  "eye": 1.6,
+  "hfov": 100,
+  "z": 112.0
+ },
+ "guess": {
+  "x": 158,
+  "z": 112,
+  "eye": 1.6,
+  "yaw": 105,
+  "pitch": 3,
+  "hfov": 100
+ },
+ "landmarks": [
+  {
+   "name": "Snell dock-facade N corner fa (139.7,132.5), roof ~20 m",
+   "x": 139.7,
+   "z": 132.5,
+   "y": 20.0,
+   "u": 625,
+   "v": 48
+  },
+  {
+   "name": "Snell dock-facade N corner fa, ground",
+   "x": 139.7,
+   "z": 132.5,
+   "y": 0.0,
+   "u": 640
+  },
+  {
+   "name": "Snell NE facade N end (low wing edge; roof height unknown, u only)",
+   "x": 112.0,
+   "z": 114.3,
+   "y": 15.5,
+   "u": 1385
+  },
+  {
+   "name": "Snell orange bay centre (~5 m)",
+   "x": 113.5,
+   "z": 116.5,
+   "y": 5.0,
+   "u": 1355,
+   "v": 565
+  },
+  {
+   "name": "Curry S corner (OSM vertex 134.4,109.8), building edge",
+   "x": 134.4,
+   "z": 109.8,
+   "y": 12.0,
+   "u": 1497
+  }
+ ],
+ "project": [
+  {
+   "name": "drum base (photo u1580 v1090)",
+   "x": 152.38,
+   "z": 111.67,
+   "y": 0
+  },
+  {
+   "name": "bollard base (photo u1145 v980)",
+   "x": 152.2,
+   "z": 113.43,
+   "y": 0
+  },
+  {
+   "name": "seat wall far end top (photo u1050 v745)",
+   "x": 147.37,
+   "z": 115.67,
+   "y": 0.45
+  },
+  {
+   "name": "multi base (photo u930 v780)",
+   "x": 147.53,
+   "z": 117.35,
+   "y": 0
+  },
+  {
+   "name": "small conifer base (photo u1250 v850)",
+   "x": 149.43,
+   "z": 113.55,
+   "y": 0
+  },
+  {
+   "name": "inner curb near end (photo u1500 v1080)",
+   "x": 153.26,
+   "z": 113.96,
+   "y": 0.15
+  },
+  {
+   "name": "inner curb t0.25 (photo ~u1000 v1000)",
+   "x": 151.21,
+   "z": 115.02,
+   "y": 0.15
+  },
+  {
+   "name": "inner curb t0.6",
+   "x": 148.95,
+   "z": 117.32,
+   "y": 0.15
+  },
+  {
+   "name": "far tip (photo silhouette u760 v850)",
+   "x": 147.08,
+   "z": 120.65,
+   "y": 0.15
+  },
+  {
+   "name": "left white bench (photo u200 v850)",
+   "x": 153.63,
+   "z": 120.88,
+   "y": 0
+  }
+ ],
+ "note": "The building landmarks leave a 1-D family of poses (155.0,109.3)..(156.4,112.5), all OK. z fixed at 112.0 (rms 1.17%): the camera then stands on the brick ~2 m north of the walk's band, which puts the asphalt 2.5-3.5 m left of the camera as in the photo."
+}

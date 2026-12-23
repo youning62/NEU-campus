@@ -175,33 +175,35 @@ LAWN_MAIN = Polygon([(154.0, 113.4), (153.5, 109.0), (155.4, 105.6), (159.4, 103
 # north curb (constant offset = half the asphalt + the brick band), its inner (plaza) edge curves back to a tapering west
 # tip; the curved brick seat wall with a rounded granite cap follows the inner edge from the rounded east end (drum)
 _off15 = AW / 2 + BW + 0.22
-# round 6 (owner): island 15 is ONE continuous quarter-circle bend (~95 deg of arc) on the inside of the crescent bend:
-# outer (path-side) curb concentric with the walk at radius R - (AW/2 + BW + 0.22); ~2.6 m wide mid-arc, tapering to both
-# ends; the near (east, camera court-15) end carries the drum + the curved brick seat wall with its rounded granite cap
-_RR = 8.0; RC15 = _RR - _off15
-H15A, H15B = 124.0, 222.0                          # heading range of the walk alongside the island (bend: 116 -> 240)
-def _w15(t): return 0.9 + 1.8 * math.sin(math.pi * min(1.0, max(0.0, t))) ** 0.7
-def _isl_pt(t, frac):
-    h = math.radians(H15A + (H15B - H15A) * t); r = RC15 - _w15(t) * frac
-    return (round(_CR[0] + r * math.sin(h), 2), round(_CR[1] - r * math.cos(h), 2))
-N15 = 48
+# round 6c (pose_fit, research/buildings/site-core/match/court-15-pose.json: camera 156.18,112.00 yaw 117.5, OK 1.17 %):
+# photo points projected to the ground put the drum at heading 160 / r 11.4 about the walk's first LEFT bend centre _CL,
+# the seat wall along r ~11.1 to heading 125, the bollard (155 deg, r 9.9), the small conifer (142 deg, r 11.3) and the
+# multi-stem tree (119 deg, r 10.0); the band/asphalt edge lands on the walk's outer asphalt edge (r 7.45) within 0.6 m.
+# So island 15 is concentric with that bend on its OUTSIDE: inner curb r 8.55 (just beyond the band), 3.0 m wide over
+# its near half, tapering to a 1.0 m tip at heading 100 (where the walk's R bend begins to cut in); blunt round near end.
+C15 = _CL; RIN15 = 8.85
+H15A, H15B = 160.0, 100.0
+def _w15(t):
+    t = min(1.0, max(0.0, t)); return 2.8 if t < 0.45 else 2.8 - 1.8 * ((t - 0.45) / 0.55) ** 1.2
+def _isl_pt(t, frac):                                # frac 0 = inner (walk side) curb, 1 = outer (plaza / seat wall) edge
+    h = math.radians(H15A + (H15B - H15A) * t); r = RIN15 + _w15(t) * frac
+    return (round(C15[0] - r * math.sin(h), 2), round(C15[1] + r * math.cos(h), 2))
+N15 = 64
 _edge = [_isl_pt(i / N15, 0.0) for i in range(N15 + 1)]; _inner = [_isl_pt(i / N15, 1.0) for i in range(N15 + 1)]
-_ca = Point(_isl_pt(0.0, 0.5)).buffer(_w15(0) / 2, 24); _cb = Point(_isl_pt(1.0, 0.5)).buffer(_w15(1) / 2, 24)
+_ca = Point(_isl_pt(0.0, 0.5)).buffer(_w15(0) / 2, 32); _cb = Point(_isl_pt(1.0, 0.5)).buffer(_w15(1) / 2, 24)
 ISL15 = unary_union([Polygon(_edge + _inner[::-1]).buffer(0), _ca, _cb]).buffer(0.15, join_style=1).buffer(-0.15, join_style=1)
-ARC15 = H15B - H15A
-DRUM15 = _isl_pt(0.0, 0.62)
-_seat, _acc = [], 0.0
-for i in range(2, N15 + 1):
-    q = _isl_pt(i / N15, 1.0); q = (q[0] + (q[0] - _CR[0]) * 0.0, q[1])
-    h = math.radians(H15A + (H15B - H15A) * i / N15); r = RC15 - _w15(i / N15) - 0.05
-    q = (_CR[0] + r * math.sin(h), _CR[1] - r * math.cos(h))
-    if _seat: _acc += math.dist(_seat[-1], q)
-    if _acc > 3.0: break
-    _seat.append(q)
-SEAT15 = _seat
+ARC15 = H15A - H15B
+R15 = RIN15 + 1.5
+ARCLEN15 = R15 * math.radians(ARC15)
+# brick drum at the near end's outer corner, seat wall from it along the outer edge to heading ~125 (photo: ~7 m)
+def _hr(h, r): return (C15[0] - r * math.sin(math.radians(h)), C15[1] + r * math.cos(math.radians(h)))
+DRUM15 = _hr(159.8, 11.3)
+SEAT15 = [_hr(h_, RIN15 + _w15((H15A - h_) / (H15A - H15B)) - 0.3) for h_ in [159 - 2.5 * k for k in range(14)]]
 # ---- island 22 (court-22): long curbed bed between the walk's south curb and the ramp's north edge; blunt east tip
-ISL22 = Polygon([(148.0, 121.8), (148.5, 116.5), (160.0, 114.2), (166.0, 112.8), (170.0, 112.4), (172.4, 112.8), (174.0, 113.6), (174.7, 114.6),
-                 (174.7, 118.2), (150.4, 127.6)]).difference(PIT.buffer(0.3))
+# round 6c (pose_fit court-22-pose.json, camera 177.99,116.90 yaw 90.3, OK 1.02 %): photo points on the ground put the
+# rounded tip curb at x 175.4 between z 115.1 (north, brick band beyond) and 117.4 (south, fence), ~3 m ahead of the camera
+ISL22 = Polygon([(148.0, 121.8), (148.5, 116.5), (160.0, 114.2), (166.0, 112.8), (169.5, 113.4), (171.5, 114.6), (173.6, 114.95), (174.75, 115.25),
+                 (175.35, 115.9), (175.5, 116.7), (175.25, 117.35), (174.4, 117.6), (150.4, 127.6)]).difference(PIT.buffer(0.3))
 BEDS = [
     ISL15,
     ISL22,
@@ -220,6 +222,10 @@ def _main_piece(g, ref):
     g = g.difference(P_RES).intersection(SURF)
     gs = [g] if g.geom_type == 'Polygon' else [q for q in g.geoms if q.geom_type == 'Polygon']
     return min(gs, key=lambda q: q.distance(Point(ref)))
+# round 6b: brick around island 15 (court-15: the island sits in the brick; the camera stands on brick east of its near end).
+# NB the BPDA ortho shows the lawn's west tip reaching ~x 153.5 here; the owner's photo wins (brick court shrinks the lawn)
+PLAZA_I = unary_union([ISL15.buffer(2.2, join_style=1), box(153.0, 108.6, 160.5, 114.2)]).difference(ISL15)
+LAWN_MAIN = LAWN_MAIN.difference(unary_union([ISL15, PLAZA_I]).buffer(0.05))
 LAWNS = [_main_piece(LAWN_MAIN, (165.0, 108.0)), _main_piece(LAWN_N, (174.0, 92.0))]
 LAWNS[0] = LAWNS[0].difference(POND.buffer(0.6)).difference(PATIO.buffer(0.3)).difference(LAWNS[1])
 LAWNS = [g if g.geom_type == 'Polygon' else max(g.geoms, key=lambda q: q.area) for g in LAWNS]
@@ -231,9 +237,9 @@ SSTRIP = ribbon(LineString([along(MAIN, _s0 + k * 0.5) for k in range(int((_s1 -
 # NE brick plaza where the walk ends (ortho: pink paving W of Curry's east side) + paved link from the walk to the drive
 PLAZA_NE = Polygon([(182.4, 84.0), (190.0, 84.0), (191.5, 96.0), (186.5, 99.8), (183.4, 99.4)])
 CONN = Polygon([(175.6, 108.4), (179.6, 105.0), (184.0, 103.2), (188.5, 106.0), (187.0, 110.8), (183.5, 111.6), (177.0, 111.4)])
-plaza = unary_union([PLAZA_A, PLAZA_B, PLAZA_C, SSTRIP, PLAZA_NE]).intersection(SURF).difference(path_all).difference(unary_union(BEDS + LAWNS))
+plaza = unary_union([PLAZA_A, PLAZA_B, PLAZA_C, SSTRIP, PLAZA_NE, PLAZA_I]).intersection(SURF).difference(path_all).difference(unary_union(BEDS + LAWNS))
 # red brick walk wrapping island 22's blunt tip (court-22 foreground), from the ramp fence round to the walk
-_tip = box(172.6, 110.0, 179.0, 117.6)   # brick wraps the north + east faces only (court-22: asphalt apron left of the tip)
+_tip = box(172.0, 110.0, 179.0, 117.0)   # brick wraps the north + east faces only (court-22: asphalt apron left of the tip)
 WRAP = ISL22.buffer(1.5, join_style=1).difference(ISL22).intersection(_tip).intersection(SURF).difference(PIT.buffer(0.05)).difference(DRIVE_M)
 plaza = unary_union([plaza, WRAP.difference(path_all).difference(unary_union(BEDS + LAWNS))])
 apron = unary_union([APRON, CONN]).intersection(SURF).difference(path_all).difference(PIT).difference(unary_union(BEDS + LAWNS).buffer(0.2)).difference(plaza)
@@ -261,9 +267,9 @@ from shapely.ops import nearest_points
 def _in15(p, m=0.4):
     q = nearest_points(ISL15.buffer(-m), Point(p))[0]; return [R2(q.x), R2(q.y)]
 bol = [b for b in bol if math.dist(b, (172.4, 100.9)) > 5.5 and ISL15.distance(Point(b)) > 1.5]   # court-19: no bollard in front of the sphere; one bollard only at island 15
-props['bollards'] = bol + [list(_isl_pt(0.2, 0.22)), [174.1, 116.6]]   # + the island bollards (court-15, court-22)
+props['bollards'] = bol + [list(_isl_pt(0.08, 0.32)), [174.86, 116.97]]   # + the island bollards (court-15, court-22)
 props['tables'] = [[146.3, 115.6], [142.6, 115.3], [139.4, 116.4], [144.8, 112.6], [141.2, 112.3], [137.8, 113.6]]   # court-15: behind the crescent on the brick
-props['drums'] = [[DRUM15[0], DRUM15[1], 0.6], [151.5, 110.2, 0.65], [143.1, 110.9, 0.6]]   # island 15 ends (court-15 / court-13)
+props['drums'] = [[DRUM15[0], DRUM15[1], 0.6]]   # round 6c: the two loose drums (151.5,110.2)/(143.1,110.9) removed: court-15 at the solved pose shows none   # island 15 ends (court-15 / court-13)
 props['bigbelly'] = [[[139.3, 112.9], UA], [[140.0, 112.5], UA], [[176.8, 109.9], 0.4]]
 def bench_by_path(x0, z0, off=2.7):
     s_ = MAIN.project(Point(x0, z0)); x, z = along(MAIN, s_); t = tang(MAIN, s_)
@@ -271,15 +277,16 @@ def bench_by_path(x0, z0, off=2.7):
     if lz < 0: lx, lz = -lx, -lz
     if off < 0: lx, lz, off = -lx, -lz, -off           # negative offset: north side, facing the walk
     return [[R2(x + lx * off), R2(z + lz * off)], math.atan2(-lx, lz)]
-props['benches'] = [bench_by_path(146.4, 123.4, 3.3), bench_by_path(140.6, 127.4, 3.3), bench_by_path(131.0, 127.0, 3.3),
-                    bench_by_path(168.6, 109.0, -3.2), [[155.8, 101.0], UA + math.pi]]
+props['benches'] = [[[153.63, 120.88], math.atan2(-0.886, 0.464)], bench_by_path(146.4, 123.4, 3.3),   # + court-15 left white bench inside the L bend
+                     bench_by_path(140.6, 127.4, 3.3), bench_by_path(131.0, 127.0, 3.3),
+                    ]   # round 6b: both lawn benches (168.6,109) and (155.8,101) removed (court-24 shows none on the lawn)
 props['seatwall'] = {'pts': [list(p) for p in SEAT15]}   # curved granite seat wall closing island 15 on the plaza side
 props['sphere'] = {'c': [172.4, 100.9], 'r': 1.25, 'basin': 1.7}   # BPDA ortho (round 5)
-props['plaques'] = [[174.4, 100.7, UA], [158.2, 121.4, UA], [151.6, 114.4, UA]]
+props['plaques'] = [[174.4, 100.7, UA], [158.2, 121.4, UA], [159.3, 111.3, UA]]   # 3rd by the harp (court-15 shows none on the island side)
 props['red_steel'] = [157.4, 122.0, 0.6]
-props['harp'] = [155.1, 111.4, UA]   # round 6: bearings from court-24 (solved pose) x court-19 intersected
+props['harp'] = [158.6, 111.94, UA]   # round 6c: slid E along the court-24 bearing line (155.1,111.4 is where the court-15 camera stands; court-15 shows no harp)
 props['reclining'] = [159.0, 105.6, UA + 0.4]
-props['twist'] = [150.2, 114.0, 0.0]          # court-14 / court-17: at the lawn's west tip by the dining plaza
+props['twist'] = [152.0, 108.4, 0.0]          # court-14 / court-17: at the lawn's west tip by the dining plaza
 props['adirondack'] = [[[173.8, 97.8], 2.2, '#c22a2a'], [[175.1, 97.4], 2.6, '#3e9a3a'], [[167.0, 95.6], 0.9, '#2fb3b0'], [[168.4, 96.0], 1.3, '#d0283c']]
 props['boulders'] = [[157.6, 98.8, 0.55], [163.9, 95.8, 0.5], [158.4, 96.2, 0.4], [164.6, 98.9, 0.35], [161.2, 99.4, 0.3], [156.8, 97.3, 0.3]]
 # chain-post fence along the branch walk's lawn side (west curb)
@@ -290,13 +297,13 @@ for s in [i * 0.5 for i in range(int(BRANCH.length * 2))]:
 props['chainfence'] = cp[2:-6]
 # tall trees, hand-modelled in the GLB (the greenery LiDAR crowns don't cover these): k = decid | multi | conifer | redwood | birch
 props['trees'] = [
-    ['decid', 170.9, 115.8, 19.0, 0.36],    # court-22: big mature trunk in the island by the ramp (~7 m from the camera)
-    ['dconifer', 172.9, 115.2, 4.6, 1.15],    # court-22: small fir to its right
+    ['decid', 172.3, 116.4, 19.0, 0.36],    # court-22: big mature trunk in the island by the ramp (~7 m from the camera)
+    ['dconifer', 173.0, 115.4, 2.8, 0.8],    # court-22: small ~3 m fir right of (behind) the big trunk
     ['redwood', 169.0, 125.9, 15.0, 0.22],  # court-22: dawn-redwood-like bare cone, left of the ramp top
     ['conifer', 153.4, 124.4, 13.0, 2.6],   # court-22: tall fir behind the trucks (island west end)
     ['decid', 160.6, 121.6, 15.0, 0.25],    # court-22: bare tree in the island
-    ['multi', *_isl_pt(0.5, 0.5), 9.0, 0.07],    # court-15: multi-stem tree in the crescent
-    ['conifer', *_isl_pt(0.72, 0.62), 2.3, 0.6],    # court-15: small conifer in the crescent
+    ['multi', *_isl_pt(0.678, 0.55), 9.0, 0.07],    # court-15: multi-stem tree in the crescent
+    ['conifer', *_isl_pt(0.303, 0.8), 2.3, 0.6],    # court-15: small conifer in the crescent
     ['conifer', 138.3, 128.7, 14.0, 2.5],   # court-15: tall conifers in the planting along Snell
     ['conifer', 135.0, 129.4, 12.0, 2.2], ['conifer', 143.0, 126.8, 12.0, 2.3],   # + a third along the Snell wall (court-15 left)
     ['birch', 136.6, 126.8, 9.5, 0.08], ['decid', 133.0, 122.2, 15.0, 0.26],     # court-15: white-barked birch
@@ -325,24 +332,24 @@ for g in getattr(PLANT_S, 'geoms', [PLANT_S]):
         if any(math.dist((x, z), (s[0], s[1])) < 1.4 for s in shrubs): continue
         if any(math.dist((x, z), (t[1], t[2])) < 1.8 for t in props.get('trees', [])): continue
         r = rnd.uniform(0.8, 1.3); shrubs.append([R2(x), R2(z), R2(r), R2(r * rnd.uniform(1.1, 1.6)), 1 if rnd.random() < 0.5 else 0]); n -= 1
-# round 6 (court-15 left): continuous rhododendron / yew mass on the court side of the dock's north wall (hides the pit,
-# the chillers and the dock extension from the court, as in the photo)
-_acc = 9.0
-for i_, p_ in enumerate(NWALL):
-    if i_: _acc += math.dist(NWALL[i_ - 1][:2], p_[:2])
-    if p_[0] > 153.5 or _acc < 1.7: continue
-    q_ = (p_[4] + p_[6] * 1.1, p_[5] + p_[7] * 1.1)
-    if SURF.buffer(-0.3).contains(Point(q_)) and not path_all.buffer(0.6).contains(Point(q_)):
-        shrubs.append([R2(q_[0]), R2(q_[1]), 1.2, R2(1.9 + 0.4 * (i_ % 3 == 0)), 1 if i_ % 2 else 0]); _acc = 0.0
-_free = SURF.buffer(-0.45).difference(path_all.buffer(0.5)).difference(unary_union(BEDS + LAWNS).buffer(0.4))
-for xi_ in range(9):   # court-15 left: rhodo mass in whatever room is left between the walk and the dock's north wall
-    for zi_ in range(7):
-        q_ = (144.6 + xi_ * 1.0, 121.0 + zi_ * 1.0)
-        if _free.contains(Point(q_)) and all(math.dist(q_, sh[:2]) > 1.1 for sh in shrubs): shrubs.append([q_[0], q_[1], 1.0, 1.9, (xi_ + zi_) % 2])
+# round 6b: the court-15 left-foreground rhodo masses (dock north wall row + grid) removed: open asphalt / bench there
 # island 15 (crescent): mulch with a few low shrubs (round 6)
-for t_, f_ in ((0.14, 0.45), (0.33, 0.3), (0.6, 0.3), (0.86, 0.5), (0.38, 0.75)):
+for t_, f_ in ((0.22, 0.3), (0.5, 0.35), (0.55, 0.8), (0.85, 0.45), (0.1, 0.75)):
     x, z = _isl_pt(t_, f_); shrubs.append([x, z, 0.45, 0.55, 0, 'low'])
 props['shrubs'] = shrubs
+# round 6b: anything (not part of island 15) that the enlarged island now covers is pushed out onto the brick
+_I15K = ISL15.buffer(0.9)
+def _out15(p):                                       # push radially OUT (away from the walk) past the island + 0.9 m
+    if not _I15K.contains(Point(p)): return list(p)
+    v = (p[0] - C15[0], p[1] - C15[1]); n_ = math.hypot(*v); r = n_
+    while _I15K.contains(Point(C15[0] + v[0] / n_ * r, C15[1] + v[1] / n_ * r)): r += 0.1
+    return [R2(C15[0] + v[0] / n_ * (r + 0.1)), R2(C15[1] + v[1] / n_ * (r + 0.1))]
+props['harp'][:2] = _out15(props['harp'][:2]); props['twist'][:2] = _out15(props['twist'][:2])
+props['plaques'] = [_out15(p[:2]) + p[2:] for p in props['plaques']]
+props['tables'] = [_out15(p) for p in props['tables']]
+props['bigbelly'] = [[_out15(p[0]), p[1]] for p in props['bigbelly']]
+props['benches'] = [[_out15(p[0]), p[1]] for p in props['benches']]
+print('island15 arc', ARC15, 'deg, centre-line', round(ARCLEN15, 1), 'm, area', round(BEDS[0].area, 1), 'harp', props['harp'], 'twist', props['twist'])
 
 # ------------------------------------------------------------------ dock props (on the floor, y = DY)
 fa, fb = (139.7, 132.5), (149.5, 151.7)
@@ -383,7 +390,7 @@ props['dockx'] = {'poly': ring(DOCKX), 't': DOCKT, 's0': 3.45, 's1': 20.3, 'top'
 props['facade'] = {'a': fa, 'u': fu, 'p': fp, 'len': R2(math.dist(fa, fb))}
 # two tall chiller trailers (court-24: ~7 m long, white, many top fans), long axis out from the facade, side by side north
 # of the north truck (court-22: their tops show above the banner); temporary scrim fence + banner in front of them
-props['chillers'] = [[R2(F(s_, 5.1)[0]), R2(F(s_, 5.1)[1]), R2(yaw_out)] for s_ in (-0.2, 2.1)]
+props['chillers'] = [[R2(F(s_, 5.1)[0]), R2(F(s_, 5.1)[1]), R2(yaw_out)] for s_ in (-0.2, 2.1)]   # round 6b: cannot move north: the pit's north edge is at the outer chiller's corner already
 props['scrim'] = [[R2(F(s_, 9.2)[0]), R2(F(s_, 9.2)[1])] for s_ in (-1.9, 3.5)]
 for c_ in props['chillers']:
     for du, dv in ((-3.6, -1.25), (-3.6, 1.25), (3.6, -1.25), (3.6, 1.25)):
@@ -399,6 +406,11 @@ props['booth'] = [179.6, 125.0, 1.4]   # round 6: clear of the re-fitted garage 
 props['barrier'] = [[176.8, 124.4], [172.6, 123.4]]          # orange barrier on the drive behind the ROAD CLOSED sign (court-24)
 props['delineators'] = [[172.3, 122.1]] + [[R2(on_ramp(f, 5.0)[0]), R2(on_ramp(f, 5.0)[1])] for f in (0.88, 0.95)]   # at the pier (court-22/24) + two by the banner (court-24)
 props['roadsign'] = [176.6, 123.1, 1.07]
+# round 6b (court-24 re-shot compare): black picket on a granite curb along the drive's RIGHT (Curry-side, west) edge, from the
+# island-22 tip fence down toward the bridge stair; 0.5 m NW of the drive edge (court-22: it starts at the bottom-left of frame)
+# two runs: the island-22 south-curb line carried on to x 177 (court-22: the fence's near end ~2.6 m ahead, 12 deg left), an
+# opening where the court-22 camera stands on the drive edge, then NE along the drive to ~(180.7,112.2) (court-24: 10..36 deg right)
+props['drivefence'] = [[[178.9, 114.5], [179.3, 113.3], [180.65, 112.2]]]   # (a run from the tip toward x 177 was dropped: the court-22 photo shows the fence ending at the tip)
 # round concrete pier at the mouth's south side + granite post at the island-22 corner where the pickets end (court-22/24)
 props['piers'] = [[R2(RT1[0] + 0.15), R2(RT1[1] + 0.35), 0.3, 1.1, 'c'], [170.9, 118.75, 0.3, 1.1, 'c']]   # short concrete bollards either side of the mouth (owner: ~0.6 m dia, 1.1 m)  # ROAD CLOSED AHEAD diamond on the drive, facing the bridge stair (court-24)
 # fences: black picket fence on the pit edge (where it meets the court), galvanised pipe rails on the ramp walls
@@ -427,7 +439,7 @@ if len(south) > len(pit_ring) // 2 + 2: south = seg_ring(RT1, (148.6, 150.0))[::
 _t = (RT0[0] - 174.5) / (RT0[0] - RB0[0]); _pf = [R2(RT0[0] + (RB0[0] - RT0[0]) * _t), R2(RT0[1] + (RB0[1] - RT0[1]) * _t)]
 out = {
     'DY': DY, 'ramp': {'poly': ring(RAMP), 'top': [list(RT0), list(map(R2, RT1))], 'bot': [list(RB0), list(map(R2, RB1))], 'd': d_, 'len': R2(RLEN)},
-    'floor': ring(FLOOR), 'pit': ring(PIT), 'pitN': north, 'pitS': south, 'pitNfence': [_pf] + north[1:], 'tipfence': [[171.3, 118.6], [174.4, 117.55]], 'nwall': NWALL, 'cap': ring(CAP), 'stripOut': [[p[4], p[5]] for p in NWALL],
+    'floor': ring(FLOOR), 'pit': ring(PIT), 'pitN': north, 'pitS': south, 'pitNfence': [_pf] + north[1:], 'tipfence': [[171.3, 118.6], [173.93, 117.88], [175.3, 117.45]], 'nwall': NWALL, 'cap': ring(CAP), 'stripOut': [[p[4], p[5]] for p in NWALL],
     'court': ring(COURT), 'asphalt': rings(asph), 'bands': rings(bands), 'plaza': rings(plaza), 'apron': rings(apron), 'landing': rings(LAND), 'fill': rings(fill),
     'lawns': [ring(g) for g in LAWNS], 'beds': [ring(b) for b in BEDS], 'pond': ring(POND), 'patio': ring(PATIO),
     'main': pts(MAIN), 'branch': pts(BRANCH), 'AW': AW, 'BW': BW,

@@ -1,0 +1,95 @@
+{
+ "image": [
+  2000,
+  1125
+ ],
+ "fixed": {
+  "eye": 1.6,
+  "hfov": 100
+ },
+ "guess": {
+  "x": 178.5,
+  "z": 116.6,
+  "eye": 1.6,
+  "yaw": 90,
+  "pitch": 3,
+  "hfov": 100
+ },
+ "landmarks": [
+  {
+   "name": "Snell dock-facade vertex (146.7,146.3): tall block's S edge (u only)",
+   "x": 146.7,
+   "z": 146.3,
+   "y": 10.0,
+   "u": 207
+  },
+  {
+   "name": "ramp mouth S pier base (171.75,122.85; on the ortho pit corner)",
+   "x": 171.75,
+   "z": 122.85,
+   "y": 0.0,
+   "u": 212,
+   "v": 805
+  },
+  {
+   "name": "ramp mouth N pillar base (170.9,118.75; fence start)",
+   "x": 170.9,
+   "z": 118.75,
+   "y": 0.0,
+   "u": 765,
+   "v": 800
+  },
+  {
+   "name": "reclining figure on the lawn (159.0,105.6) (u only: it sits on a low plinth/mound, base v unreliable)",
+   "x": 159.0,
+   "z": 105.6,
+   "y": 0.0,
+   "u": 1530
+  }
+ ],
+ "project": [
+  {
+   "name": "trunk base (photo u1080 v835)",
+   "x": 172.3,
+   "z": 116.4,
+   "y": 0
+  },
+  {
+   "name": "conifer base (photo u1260 v870)",
+   "x": 173.0,
+   "z": 115.4,
+   "y": 0
+  },
+  {
+   "name": "bollard base (photo u985 v1035)",
+   "x": 174.86,
+   "z": 116.97,
+   "y": 0
+  },
+  {
+   "name": "tip curb front (photo u1100 v1070)",
+   "x": 175.47,
+   "z": 116.57,
+   "y": 0.15
+  },
+  {
+   "name": "tip curb north at x174.8 (photo u1450 v985)",
+   "x": 174.8,
+   "z": 115.32,
+   "y": 0.15
+  },
+  {
+   "name": "fence near end (photo u840 v1080)",
+   "x": 175.3,
+   "z": 117.45,
+   "y": 0.15
+  },
+  {
+   "name": "fence at pillar (photo u765 v800)",
+   "x": 170.9,
+   "z": 118.75,
+   "y": 0
+  }
+ ],
+ "note": "Curry's S corner (134.4,109.8) was tried as a 5th landmark and rejected (-134 px): the building edge at u 1290 is not that OSM vertex (Curry's cantilever / the Snell N wing hide it)."
+}

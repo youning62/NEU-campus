@@ -86,6 +86,7 @@ export async function build(ctx) {
   C.addPolyline(PLAN.stripOut || PLAN.pitNfence || PLAN.pitN, -1.5, 1.25);                      // court side: island curb above the sloping grass strip / rail
   C.addPolyline(PLAN.pitS, 0, 1.25);
   if (PLAN.tipfence) C.addPolyline(PLAN.tipfence, 0, 1.25);
+  if (pr.drivefence) for (const run of pr.drivefence) C.addPolyline(run, 0, 1.25);                                     // round 6b: picket on the drive's west edge
   { const p = PLAN.pit, top = PLAN.ramp.top, ring = p.concat([p[0]]);
     for (let i = 0; i < p.length; i++) {
       const a = ring[i], b = ring[i + 1], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];

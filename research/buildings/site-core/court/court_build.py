@@ -355,7 +355,7 @@ KB = treekit.Batch('site-sculpture-court:trees')
 for ti, (k, x, z, h, r) in enumerate(pr.get('trees', [])):
     y0 = YBED if any(_SP(b).contains(SPt(x, z)) for b in P['beds']) else 0.0
     loc = (x, -z, y0); sd = 100 + ti
-    if k == 'decid' and r >= 0.33: KB.bare_tree(sd, h, dbh=0.72, form='oval', loc=loc, crown_base=8.0, bark='#7d766c')   # court-22 mature trunk ~0.7 m dbh   # court-22 mature trunk: clear to ~8 m
+    if k == 'decid' and r >= 0.33: KB.bare_tree(sd, h, dbh=0.72, form='vase', loc=loc, crown_base=5.5, bark='#4a4038')   # round 6b: dark grey-brown, broad spreading crown   # court-22 mature trunk ~0.7 m dbh   # court-22 mature trunk: clear to ~8 m
     elif k == 'decid': KB.bare_tree(sd, h, dbh=min(0.7, 2 * r * 1.1), form='oval', loc=loc)
     elif k == 'multi':   # court-15: 5-stem clump, light bark (pick a seed whose stem draw gives 5)
         for sd5 in range(sd, sd + 400):
@@ -366,7 +366,7 @@ for ti, (k, x, z, h, r) in enumerate(pr.get('trees', [])):
     elif k == 'conifer': KB.conifer(sd, h, kind='yew' if h < 3.5 else ('fir' if ti % 2 else 'spruce'), loc=loc)
     elif k == 'redwood': KB.conifer(sd, h, kind='dawn_redwood', loc=loc)
     elif k == 'dconifer':   # court-22: dense conical evergreen at the island tip (two overlapping spruce card sets)
-        KB.conifer(sd, h, kind='spruce', loc=loc); KB.conifer(sd + 50, h * 0.92, kind='spruce', loc=(loc[0] + 0.15, loc[1] - 0.1, loc[2]))
+        KB.conifer(sd, h, kind='fir', loc=loc)   # round 6b: one small ~3 m fir
 # sculptures (stylised impressions)
 s_ = pr['sphere']; x, z = s_['c']
 cyl(BK['tint'], x, z, 0.0, s_['basin'], s_['basin'], 0.22, 32, C['basin']); cyl(BK['metal'], x, z, 0.22, s_['basin'] - 0.18, s_['basin'] - 0.18, 0.005, 32, C['water'])
@@ -455,22 +455,48 @@ box(BK['vc'], *BP(0.15, -1.13), YP + 0.62, 0.32, 0.02, 0.08, a, vcol('#c8202a'))
 box(BK['vc'], *BP(1.115, 0.0), YP, 0.03, 0.85, 2.0, a, C['door'])                      # door (+u)
 for sv in (-1, 1): box(BK['vc'], *BP(0.3 * sv, 1.105), YP + 1.1, 0.7, 0.03, 0.7, a, C['glass'])   # small back windows
 box(BK['lamp'], x, z, YP + 2.2, 0.5, 0.3, 0.02, a, WHITE)
-for k in range(5):                                                                    # hip roof, shingles as stepped courses
-    w_ = 2.6 - k * 0.5
-    box(BK['vc'], x, z, YP + 2.32 + k * 0.12, w_, w_, 0.12, a, vcol('#3c3a39' if k % 2 else '#4a4745'))
+# round 6b: smooth hip (pyramid on the square plan) roof, ~25 deg, 0.6 m eave overhang, shingle courses as colour bands
+_ry0, _re, _rh = YP + 2.32, 1.7, 0.8   # court-24 pose fit (garage agent): eave ~1.7 m half-width from centre
+_apex = W(x, z, _ry0 + _rh)
+_cn = [BP(su * _re, sv * _re) for su, sv in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+for i in range(4):
+    pa, pb = _cn[i], _cn[(i + 1) % 4]
+    for k in range(6):
+        t0, t1 = k / 6, (k + 1) / 6
+        def L_(p, t): return Vector((p[0] + (x - p[0]) * t, -(p[1] + (z - p[1]) * t), _ry0 + _rh * t))
+        quad = [L_(pa, t0), L_(pb, t0), L_(pb, t1), L_(pa, t1)] if k < 5 else [L_(pa, t0), L_(pb, t0), _apex]
+        n_ = (quad[1] - quad[0]).cross(quad[2] - quad[0])
+        if n_.z < 0: quad = quad[::-1]
+        BK['vc'].face(quad, vcol('#3d3b3a' if k % 2 else '#4b4846'))
+    eq = [W(pa[0], pa[1], _ry0), W(pb[0], pb[1], _ry0), W(pb[0], pb[1], _ry0 - 0.06), W(pa[0], pa[1], _ry0 - 0.06)]
+    if ((eq[1] - eq[0]).cross(eq[2] - eq[0])).dot(sum(eq, Vector()) / 4 - W(x, z, _ry0)) < 0: eq = eq[::-1]
+    BK['vc'].face(eq, vcol('#333130'))   # eave edge
+sq = [W(*_cn[k], _ry0 - 0.06) for k in range(4)]
+if ((sq[1] - sq[0]).cross(sq[2] - sq[0])).z > 0: sq = sq[::-1]
+BK['vc'].face(sq, vcol('#2e2d2c'))   # soffit
 for x, z in pr['delineators']:
     cyl(BK['vc'], x, z, 0.0, 0.16, 0.16, 0.05, 8, C['black']); cyl(BK['vc'], x, z, 0.05, 0.05, 0.04, 1.0, 8, C['orange'])
     cyl(BK['vc'], x, z, 0.75, 0.052, 0.052, 0.08, 8, C['white'], top=False)
-(bx0, bz0), (bx1, bz1) = pr['barrier']   # orange mesh barrier panel on feet
-L = math.dist((bx0, bz0), (bx1, bz1)); a = math.atan2(bz1 - bz0, bx1 - bx0)
-box(BK['vc'], (bx0 + bx1) / 2, (bz0 + bz1) / 2, 0.1, L, 0.04, 1.0, a, C['orange'])
-for t in (0.05, 0.95): box(BK['vc'], bx0 + (bx1 - bx0) * t, bz0 + (bz1 - bz0) * t, 0.0, 0.1, 0.6, 0.08, a, C['black'])
+(bx0, bz0), (bx1, bz1) = pr['barrier']   # round 6b: open mesh panels in orange tube frames on black feet (court-24)
+L = math.dist((bx0, bz0), (bx1, bz1)); a = math.atan2(bz1 - bz0, bx1 - bx0); npn = max(1, round(L / 2.1))
+MESH = vcol('#3b3b3a')
+for k in range(npn):
+    p0 = (bx0 + (bx1 - bx0) * k / npn, bz0 + (bz1 - bz0) * k / npn); p1 = (bx0 + (bx1 - bx0) * (k + 1) / npn, bz0 + (bz1 - bz0) * (k + 1) / npn)
+    e0 = (p0[0] + (p1[0] - p0[0]) * 0.02, p0[1] + (p1[1] - p0[1]) * 0.02); e1 = (p1[0] - (p1[0] - p0[0]) * 0.02, p1[1] - (p1[1] - p0[1]) * 0.02)
+    tube(BK['vc'], [(e0[0], e0[1], 0.1), (e0[0], e0[1], 1.1), (e1[0], e1[1], 1.1), (e1[0], e1[1], 0.1), (e0[0], e0[1], 0.1)], 0.022, C['orange'], seg=5)
+    for j in range(1, 10):
+        t = j / 10; q_ = (e0[0] + (e1[0] - e0[0]) * t, e0[1] + (e1[1] - e0[1]) * t)
+        box(BK['vc'], q_[0], q_[1], 0.12, 0.008, 0.008, 0.96, a, MESH, faces=('f0', 'f1', 'f2', 'f3'))
+    for yy in (0.35, 0.6, 0.85):
+        box(BK['vc'], (e0[0] + e1[0]) / 2, (e0[1] + e1[1]) / 2, yy, math.dist(e0, e1), 0.008, 0.008, a, MESH, faces=('f0', 'f1', 'top', 'bottom'))
+    for e in (e0, e1): box(BK['vc'], e[0], e[1], 0.0, 0.08, 0.55, 0.1, a, C['black'])
 x, z, a = pr['roadsign']   # ROAD CLOSED AHEAD diamond on a stand
 c, s = math.cos(a), math.sin(a)
-tube(BK['vc'], [(x, z, 0.0), (x, z, 1.2)], 0.025, C['black'])
+SY = 0.62   # round 6c: diamond centre height (court-24 pose fit: the sign projected ~104 px / ~1 m too high)
+tube(BK['vc'], [(x, z, 0.0), (x, z, SY + 0.05)], 0.025, C['black'])
 for k in (-1, 1): tube(BK['vc'], [(x, z, 0.15), (x + c * 0.4 * k, z + s * 0.4 * k, 0.0)], 0.02, C['black'])
 h = 0.9 / 2
-q = [W(x - s * 0.0 + c * -h, z + s * -h, 1.15 + h), W(x + c * -h, z + s * -h, 1.15 - h), W(x + c * h, z + s * h, 1.15 - h), W(x + c * h, z + s * h, 1.15 + h)]
+q = [W(x - s * 0.0 + c * -h, z + s * -h, SY + h), W(x + c * -h, z + s * -h, SY - h), W(x + c * h, z + s * h, SY - h), W(x + c * h, z + s * h, SY + h)]
 uvf = [(0.0, 0.5), (0.0, 0.0), (0.25, 0.0), (0.25, 0.5)]
 BK['signs'].face(q, WHITE, uvf); BK['signs'].face(q[::-1], WHITE, [(0.52, 0.1)] * 4)
 
@@ -667,6 +693,11 @@ def picket(pts, h=1.2):
 pN, pS = P['pitN'], P['pitS']
 rampN = [p for p in pN if SP(ramp['poly']).buffer(0.05).contains(SPt(p))]
 floorN = [p for p in pN if not SP(ramp['poly']).buffer(0.05).contains(SPt(p)) or p == pN[1]]
+for run_ in pr['drivefence']:   # round 6b: drive-edge picket on a granite curb
+    for i in range(len(run_) - 1):
+        (ax_, az_), (bx_, bz_) = run_[i], run_[i + 1]
+        box(BK['granite'], (ax_ + bx_) / 2, (az_ + bz_) / 2, 0.0, math.dist((ax_, az_), (bx_, bz_)) + 0.3, 0.3, 0.15, math.atan2(bz_ - az_, bx_ - ax_), vcol('#b9b6ae'))
+    picket(run_)
 picket(P['tipfence'])   # black picket on island 22's south curb between the mouth's north bollard and the tip (court-22)
 # round 6: black picket along the island's ramp edge (court-22) = the island curb above the court-side grass strip
 picket([(p[4], p[5]) for p in P['nwall'] if p[3] > -0.85])   # where the wall is shallow (court-22 view); cable rail below
