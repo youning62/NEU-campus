@@ -62,3 +62,47 @@ Mapillary images: CC-BY-SA 4.0, Mapillary contributors (ids in file names; see r
 ### Open / to verify on site
 Exact bay counts and entrance positions on every facade, window sash pattern, whether the south facade has a door,
 lettering text/position, penthouse cladding colour. Replace the family system by measured specs when photos exist.
+
+## Facade campaign 2026-12-23: real geometry (Blender)
+
+Source of truth: `research/buildings/hayden-hall/facades.py` (headless, idempotent; shares
+`research/buildings/churchill-hall/facadelib.py`) -> `assets/blender/core/hayden-hall.blend` -> `assets/glb/core/hayden-hall.glb`.
+The old JS import (window-atlas bitmaps) is deleted; all 8 facades are modelled geometry:
+- brick wall with cut openings, 0.28 m reveals, stone strip sills, steel-sash strips (2 columns x 5 rows per storey,
+  floor bands, louvre panels in ~30 % of strips, three glass materials), basement windows (0.20 m reveal, 3 lights +
+  transom, stone sill);
+- limestone plinth 0-0.55, water table 2.05-2.25 (gapped at both doors), string course 17.85-18.0, stone coping at 19.0,
+  parapet back, white roof membrane at 18.45, opaque inner core;
+- f7 main entrance (bay 10 of 15): stoop landing 1.35 m, 9-riser flight, cheek walls, centre rail + posts, bronze double
+  door with transom, stone surround, mullioned light above, two lanterns;
+- f0 side door (bay 4 of 8): double door + transom, stone jambs, slab hood, step, lantern;
+- f6: strips from 6.17 m above the one-storey Richards link (the link is the richards-hall module's);
+- rooftop: brick mechanical penthouse (BPDA 22.5 m) with louvred openings, roof membrane, coping; BPDA unit (22.0 m) and
+  three condenser banks with grilles.
+No lettering (no photo shows any).
+
+### Measurements (all from round 2: OSM w29865738 + BPDA BOS-VOSCJ-FPURC-JC4OG + the Churchill system)
+Pitch 3.75 m, strip 2.15 m, strips 2.3-17.5 m (floor lines 6.1 / 9.9 / 13.7), basement windows 0.7-1.65 x 1.85 m.
+Bays: f7 15, f0 8, f1 4, f5 4, court f2 3 / f3 4 / f4 3, f6 8. Colours: brick #c4c3be / mortar #d3d2cd (procedural map
+`brick_grey_light.jpg`, not a photo), limestone #bdbab2, sash #a3a8ad, roof #d4d3cf, bronze door #5b4631.
+
+### References: NONE for any facade (please ask the owner for photos)
+Mapillary 2026-12-23 (strict + relaxed `--max-dist 120 --max-oblique 75`): 4 images, all far (99-116 m) with Hayden
+hidden behind Richards / other buildings. Commons: no Hayden file. Commons "Northwest Corner of Snell Library ...
+August 2025" (4300streetcar, CC BY 4.0) shows a light-brick strip building with 2-column steel sash far behind trees,
+which may be Hayden's SW corner or Churchill's east end; its pose could not be solved reliably, so it is not used as a
+compare. Every bay count, door, the stoop and the penthouse cladding are therefore UNVERIFIED:
+- **f7 west front** (walkway, 60.6 m): bay count, entrance position, stoop, lanterns.
+- **f0 south** (round plaza, 35 m): bay count, the side door and hood.
+- **f1 / f5 ends**, **court f2-f4** (service yard), **f6 north** above the link.
+Suggested owner photos: from the Forsyth/Churchill walkway looking ENE at f7 (stand ~25 m from the wall near the
+stoop); from the Centennial round plaza looking NNW at f0; from the Curry service court looking WSW into the court.
+
+Game-only views: `compare/game-f7-west-front.png`, `compare/game-aerial-south-east.png`, `compare/game-f0-south-night.png`.
+
+### Budget
+| | draw calls | tris |
+|---|---|---|
+| before (JS kit) | 8 | 4,536 |
+| after (GLB, 10 materials) | 10 | 18,036 (large-building budget 80k) |
+Whole-scene shot pose `-10,25,20,225,-20,60`: 435 -> 437 calls, 1,801,253 -> 1,822,247 tris (both buildings changed).

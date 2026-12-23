@@ -61,3 +61,68 @@ Mapillary images: CC-BY-SA 4.0, Mapillary contributors (ids in file names; see r
   west end (service road). Both unverified, kept modest, with a small "CHURCHILL HALL" plate over the east door.
 - Rooftop: BPDA penthouses A [(25.29,106.92),(31.49,103.81),(33.8,108.18),(27.65,111.44)] and
   B [(22.4,113.94),(25.45,112.41),(26.6,114.59),(23.5,116.14)] to 22.2 m; a few units and a dunnage frame from Esri.
+
+## Facade campaign 2026-12-23: real geometry (Blender)
+
+Source of truth: `research/buildings/churchill-hall/facades.py` (headless, idempotent; helpers shared with Hayden in
+`facadelib.py`) -> `assets/blender/core/churchill-hall.blend` -> `assets/glb/core/churchill-hall.glb`.
+The old JS import (window-atlas bitmaps on flat walls) is deleted; everything is modelled:
+- brick wall with every opening cut, 0.30 m brick reveals (jambs, soffit) and a concrete sill at each strip foot;
+- steel-sash strips: 2 columns x 5 pane rows per storey, 60 mm jambs, 70 mm centre mullion, 40 mm transoms, 0.14 m
+  light metal floor bands, all standing 70 mm proud of the glass; louvre panels (back plate + blades) in the bottom pane
+  row of ~45 % of the strips; glass in three honest materials (sky reflection / dark interior / beige blinds);
+- basement windows: 0.22 m reveal, frame, cross mullion, projecting concrete sill;
+- concrete plinth (0-0.6, +30 mm), concrete sill course (3.25-3.40, +70 mm), brick parapet, metal coping (+50 mm),
+  parapet back face, roof membrane, opaque inner core (solid shadow);
+- rooftop: BPDA penthouses A/B (brick, louvre opening, coping), four units with grilles, dunnage frame + posts, fan drum;
+- doors (unverified, kept from round 2): east end bay 2 double glazed door + transom, concrete surround, slab hood, two
+  lanterns, step; west end bay 3 door, surround, lantern. No lettering (no photo shows any).
+
+### Measurements used (unchanged from the round-2 photo fit, re-checked)
+- 12 strips at 3.84 m on the long facades (first centre 2.9 m from the corners), 4 strips on each end; strip opening 2.30 m.
+- Heights: plinth 0-0.6; basement windows 0.65-2.05 x 2.0 m; sill course 3.25-3.40; strip 3.40-18.75 with floor lines
+  7.25 / 11.10 / 14.95; coping top 19.45 (BPDA 19.4-19.5); roof 18.9; penthouses 22.1 / 22.2.
+- Re-check on the reference (Commons "Churchill Plaza", 720 px crop): 5 pane rows per storey on the nearest strip (row
+  pitch ~19.5 px, floor bands every ~97 px); 2 sash columns; louvres in bottom rows; light frames.
+- Colours: brick #ccc9c4 / mortar #d8d5d0 (procedural running-bond map `brick_grey_light.jpg`, US modular 0.813 x 0.542 m
+  tile, NOT a photo), concrete #c9c5bd, steel sash #b4b6b5, dark metal #3a3d40, roof #66686a.
+
+### Compare (same pose)
+`compare/compare-f0-south-churchill-plaza.png` - Commons "Churchill Plaza, Northeastern University.jpg" (Edward Orde,
+2020, CC BY-SA 4.0) vs game. Pose fitted on the west corner (top/bottom) and 8 strip centres (k = 3..10), residuals <= 3 px:
+`66.19,1.6,121.24,98.72,7.69` vfov 42.8 (`node tools/shot.mjs out.png "66.19,1.6,121.24,98.72,7.69,42.8" 12 720 540 --exact`).
+The full-resolution photo could not be re-fetched (Commons HTTP 429 all session); the reference half is the 720x540 crop
+from the committed round-2 compare.
+
+| element | photo | game | |
+|---|---|---|---|
+| west corner x / coping y | 305 / 160 | 305 / ~163 | OK |
+| strips visible | 11 + 1 beyond the edge | 11 + 1 | OK |
+| strip centres k=3..10 | 364 386 414 446 486 534 600 680 | fit residual <= 3 px | OK |
+| sash columns per strip | 2 | 2 | OK |
+| pane rows per storey | 5 | 5 | OK |
+| louvre panels | bottom rows, scattered | bottom rows, ~45 % of strips | OK |
+| basement windows | one per strip, mullioned | one per strip, cross mullion | OK |
+| sill course / plinth | light concrete | light concrete | OK |
+| parapet + coping | plain brick, thin metal coping | same | OK |
+| glass tone | lower storeys dark + beige blinds, upper sky | same scheme, a little lighter overall | CHECK |
+| strip foot to basement head | ~1.6 m read on the nearest strip | 1.35 m (round-2 full-res fit) | CHECK (read error ~0.2 m) |
+
+Other views (game only, no reference): `compare/game-f1-east-entrance.png`, `compare/game-aerial-north-east.png`,
+`compare/game-aerial-south-west.png`.
+
+### Facades WITHOUT a reference (please ask the owner for photos)
+- **f1 east end** (az 60, faces the compass-rose plaza / Snell): strip count, the door (position, size, hood, lettering).
+- **f2 north** (az 330, walk to Barletta / Hayden): strip count, basement windows, any door.
+- **f3 west end** (az 240, service road): strip count, the service door.
+- Roof equipment is from BPDA + Esri (reference only).
+Mapillary (strict and relaxed `--no-los` runs, 2026-12-23) returns only far images of other buildings; Commons has
+only the plaza photo (f0) and "Northwest Corner of Snell Library ... 2025" (CC BY 4.0), where the building is behind
+trees and the pose could not be resolved.
+
+### Budget
+| | draw calls | tris |
+|---|---|---|
+| before (JS kit) | 9 | 4,282 |
+| after (GLB, 9 materials) | 9 | 11,782 (large-building budget 80k) |
+Whole-scene shot pose `60,40,175,20,-25,60`: 465 -> 467 calls, 1,695,740 -> 1,716,734 tris (both buildings changed).
