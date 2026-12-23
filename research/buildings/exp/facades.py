@@ -40,6 +40,8 @@ SLOT = (134.4, 333.2)                # bright blue glass slot in the Columbus Av
 H_UP, Y2 = 4.55, G + 4.5 - 0.06      # ISEC upper plaza terrace level (site-isec-exp), level-2 soffit
 REC = 4.0                            # terrace-level glazing recess
 TERRACE_A, TERRACE_B = (123.6, 261.2), (162.72, 290.45)
+ZONE_C = G + 2 * FL                 # 14.0 m: floor 4 and up = zone C (detail by height, FACADE_CLOUD_BRIEF.md)
+BLADE_TOP_MAX = 8.0                  # blade top faces only below this (terrace eye level 4.55 + 1.68 m)
 DOORS = [((155.5, 318.5), 6.4, False), ((141.5, 271.5), 6.4, True), ((108.5, 280.5), 4.8, False)]
 
 
@@ -368,7 +370,10 @@ def main():
                 A.quad_v('glassLit_curtain_blue' if lit else 'glass_curtain_blue', a, b, ga, gb)
                 if ga > ya: A.quad_v('metal_spandrel_grey', a, b, ya, ga)
                 if gb < yb: A.quad_v('metal_spandrel_grey', a, b, gb, yb)
-        # mullions: vertical aluminium caps every MOD of arc length, 3 visible faces
+        # mullions: vertical aluminium caps every MOD of arc length, 3 visible faces. Detail by height (brief):
+        # zones A/B only (up to the floor-4 line, ZONE_C); above it the lites, spandrels and blades carry the relief
+        if y0 >= ZONE_C: continue
+        y1 = min(y1, ZONE_C)
         for (x, z, tx, tz, i) in walk(gl, MOD, filt=lambda i, q: ok(i)):
             n = (tz, -tx); hw = MUL_W / 2
             p0 = (x - tx * hw, z - tz * hw); p1 = (x + tx * hw, z + tz * hw)
@@ -408,7 +413,8 @@ def main():
             if dist(p[i], p[j]) < 1e-4: continue
             A.poly('aluminium_blade', [pt(i, -FIN_D, 0), pt(j, -FIN_D, 0), pt(j, 0, 0), pt(i, 0, 0)], (0, -1, 0))
             A.poly('aluminium_blade', [pt(i, 0, 0), pt(j, 0, 0), pt(j, 0, FIN_T), pt(i, 0, FIN_T)], (en[0], 0, en[1]))
-            A.poly('aluminium_blade', [pt(i, -FIN_D, FIN_T), pt(j, -FIN_D, FIN_T), pt(j, 0, FIN_T), pt(i, 0, FIN_T)], (0, 1, 0))
+            if y < BLADE_TOP_MAX:   # tops of higher blades can't be seen from any walkable level
+                A.poly('aluminium_blade', [pt(i, -FIN_D, FIN_T), pt(j, -FIN_D, FIN_T), pt(j, 0, FIN_T), pt(i, 0, FIN_T)], (0, 1, 0))
             for k, other in ((i, (i - 1) % n), (j, j)):
                 if skip and skip(other):      # run interrupted (slot): end cap
                     q, r_ = p[k], p[(k + 1) % n] if k == i else p[(k - 1) % n]

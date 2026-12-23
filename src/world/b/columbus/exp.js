@@ -327,7 +327,7 @@ export async function build(ctx) {
         const t = s / Ls, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t;
         if (distPt([x, z], SLOT) <= 4.5) continue;
         if (inStretch(i)) { K.cyl(0.22, 0.22, Y2 - H_UP, x, H_UP, z, 10, 'metalGrey', true); ctx.colliders.addCircle(x, z, 0.25, H_UP, Y2); }
-        else K.cyl(0.22, 0.22, G - 0.06, x, 0, z, 10, 'metalGrey', true);
+        else { K.cyl(0.22, 0.22, G - 0.06, x, 0, z, 10, 'metalGrey', true); ctx.colliders.addCircle(x, z, 0.25, 0, G); }
       }
       acc = (acc + Ls) % 8.5;
     }

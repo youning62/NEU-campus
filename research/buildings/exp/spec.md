@@ -107,11 +107,21 @@ Materials (13, plain PBR, honest names): `aluminium_blade`, `aluminium_mullion`,
 ### Budget
 | | before (JS meshes) | after (GLB) |
 |---|---|---|
-| EXP tris | 36.6k (fins 32.8k) | 42.4k (blades 20.1k, spandrels 7.3k, glass 4.5k, mullions 4.4k, frames/columns/doors 4.3k) |
+| EXP tris | 36.6k (fins 32.8k) | 34.3k after detail-by-height (blades 13.8k, spandrels 7.3k, glass 4.5k, frames/columns/doors 4.3k, mullions 2.6k); 42.4k before zoning |
 | EXP objects / draw calls | 11 | 13 |
-| scene at f6 pose (200.69,2.3,298.56,80.3,16.7) | 417 calls / 1.564M tris | 416 calls / 1.570M tris |
+| scene at f6 pose (200.69,2.3,298.56,80.3,16.7) | 417 calls / 1.564M tris | 416 calls / 1.570M tris (pre-zoning, same base commit) |
 | scene at f4 stored pose (134.87,2.3,361.61,22.5,25) | 622 / 2.152M | 622 / 2.157M |
 Large building (12 storeys): budget 80k tris. OK.
+
+### Detail by height (lead update 4318e11)
+- Zone A (0–9.5 m: ground storey + floor 2) and the ISEC terrace stretch: full detail. Ground glazing with mullions,
+  transom, base rail, door groups with frames, push bars, vestibule, transom glass, soffit, round columns, all blades
+  with three faces. The ground-storey columns now also have colliders in exp.js (before, only the terrace-stretch ones
+  had them).
+- Zone B (9.5–14 m, floor 3): lites, spandrels and the 1.5 m curtain mullions.
+- Zone C (14 m and up): one glass lite per module per floor between simple spandrel bands. There are no curtain
+  mullions. Blades keep their underside and nose; their top faces are dropped above 8 m, because no walkable level
+  sees them. The blade count and pitch are unchanged.
 
 ### Compares (`compare/`, reference | game | 50 % blend; game at 13:00, vfov 70)
 | file | facade | Mapillary id (CC-BY-SA 4.0) | game pose |
