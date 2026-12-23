@@ -63,3 +63,32 @@ The trees and playground fence hide most of the ground floor.
 **Compare images:** compare-f3-2593308901093698.png, compare-f3-1843198730169160.png (front), compare-f4-2219305359013298.png,
 compare-f5-1790712009736504.png (east), compare-aerial.png (BPDA ortho vs top-down shot), night.png.
 The Mapillary pose yaw is about 6 deg off in the f3 pair, so the game building sits shifted right; the proportions agree.
+
+## Facade campaign (2026-12-23): geometry in Blender
+
+**Files.** `facades.py` (headless, re-runnable, builds `assets/blender/columbus/squashbusters.blend` from scratch; uses
+`../columbus-716/bkit.py`). GLB: `assets/glb/columbus/squashbusters.glb` (first GLB for this building). The JS module now holds
+only the colliders (ground floor follows the recessed lobby line, the 2 entrance columns), label and `replaces`. The canvas
+textures (panels, Kalwall, lobby interior, roof) are gone: panel joints are proud joint strips (1 m horizontal, 4 m vertical),
+the Kalwall clerestory is a translucent-looking glassLit material behind aluminium mullions, the lobby is dark glass with
+mullions, and the fascia lettering "SquashBusters at Northeastern" is 3D letters.
+
+**What is modelled (9 materials):** massing and every opening from the round-2 table (above): L-shaped 14 m wing, 19.3 m hall
+with clerestory bands (south 14.0–18.6 with transom 16.3; east 16.8–18.6) and a small square window, entrance box on 2 round
+columns with the 2.5 m / 1.8 m lobby recess, curtain band (7 modules + 4 round the corner, transom 7.5), stair slot and stair-
+head window, stair treads and stringers behind the glass, frame bands, overhanging top slab, corner mast and canted blade,
+dark glazed ground band with mullions and fascia flashing on the curved east side, service doors with canopies, louvres,
+white copings, soffit, 3 rooftop AHUs with fan stacks, vents.
+
+**Compares** (`compare/`, `tools/shot.mjs --exact`, 13:00):
+- `compare-f3-2593308901093698.png` and `compare-f3-1843198730169160.png` entrance front: box, columns, curtain band and modules,
+  stair slot, lettering band, blade match. The photos are backlit (front in shade), so the game panels read lighter.
+- `compare-f4-2219305359013298.png` curved east side from the SW Corridor (mostly behind trees in the photo).
+
+**Perf** (f3 pose, `--only=ground,buildings` baseline): before (JS) +10 draw calls / +2.8k tris in view; after (GLB) +9 / +6.9k.
+Whole model 7.1k tris (medium, budget 40k).
+
+**References per facade.** Referenced: the entrance front (f3, two frontal 2026 panoramas) and the curved east side (f4/f5,
+distant and behind trees). **No reference** (assumed, ask the owner for photos): the north end (f6, behind the garage / Columbus
+Ave service area), the SW alley side (f1/f2, between the building and the Columbus Garage) and the ground floor of the curved
+east side behind the playground fence and trees.

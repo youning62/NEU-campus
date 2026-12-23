@@ -77,3 +77,38 @@ Windows: steel-look frames with 1 vertical mullion and 1 transom (ground: 2 tran
 
 Final module colours (tuned against the compares): brick #cbb193, spandrel #94604f, stone #ad9785, frame #2f3a3a, glass #5a86a3, lit vestibule #7c6246, EIFS #d3c9b4, roof #d6d6d0.
 Perf at the f0 pose: +10 draw calls, +31.2k tris vs the --only=ground,buildings baseline.
+
+## Facade campaign (2026-12-23): geometry in Blender
+
+**Files.** `facades.py` (headless, re-runnable, builds `assets/blender/columbus/columbus-716.blend` from scratch) uses the
+small kit `bkit.py` in this folder (shared with columbus-780 and squashbusters; it mirrors facadeKit.js frame/quad/fbox/
+wallWithHoles/window). GLB: `assets/glb/columbus/columbus-716.glb`. The JS module now holds only the colliders, label,
+POI claim and `replaces` (no JS geometry). The canvas sign atlas is gone: the frieze lettering, the "716" oval and the
+entrance plaque are real 3D letters (Blender's built-in font).
+
+**What is modelled (all geometry, plain PBR colours, 9 materials):** rusticated cast-stone ground storey (0.6 m courses,
+water table, 2-step base cornice, sill course); every window recessed 0.20 m (ground 0.22 m) with reveals, steel frame,
+mullions/transoms (upper 1 + 1, ground 2 + 2) and projecting cast-stone sills; red brick spandrel panels recessed 0.03 m;
+pavilion piers through the parapet with stone caps and base blocks, crenellated pavilion parapets with stone caps and the
+stone diamond; frieze moulding, raised lettering band, coping; arched entrance (segmental arch, voussoir ring, keystone,
+1.5 m vestibule with 3 steps, glazed doors and transom, lanterns on brackets, roundels); basement grilles (Columbus/Burke)
+and glass-block lights (Benton); Benton service door and exhaust hood; EIFS wing ends with recessed joints and louvres;
+roof, notch tower, court infill, BPDA penthouses with cap flashing, condenser fans, sloped roof-light rows.
+Measurements are unchanged from round 2 (table above).
+
+**Compares** (`compare/`, Mapillary photo vs game at the same pose, `tools/shot.mjs --exact`, feet y = camera height − 1.68, 13:00):
+- `compare-f0-2137180666881827.png` Columbus Ave (f0): bays, groups, spandrel rows, entrance position, parapet piers all match.
+- `compare-f1-1695589658651212.png` Burke St (f1) + Columbus corner.
+- `compare-f7-2405929030236158.png` Benton St (f7), backlit.
+- `compare-f6-272202977940232.png` Benton St from the SE (2017 handheld; GPS pose corrected to 376.5,1.7,258.0,36,13).
+The round-2 `compare-*.png` files in the folder root show the old JS model.
+
+**Perf** (shot at the f0 pose, `--only=ground,buildings` baseline vs + this module): before (JS) +10 draw calls / +35.0k tris;
+after (GLB) +9 draw calls / +41.3k tris. Whole model: 41.6k tris (large building, budget 80k).
+
+**References per facade.**
+- f0 Columbus Ave, f1 Burke St (N part; S part hidden behind Lightview since 2019), f7 Benton St (oblique, backlit), SE end of f6 (2017): referenced.
+- **No reference** (modelled as assumed, please ask the owner for photos): the court faces f3 / f4 / f5 and the notch tower
+  (from inside the light court, off Benton St behind the SE wing ends); the S end of Burke St (f1, behind Lightview); the
+  SE wing end f2 (Burke side; only a 2017 frame noted in round 2, the 2026 panoramas show it only far off); the roof
+  equipment detail (BPDA prints only).
