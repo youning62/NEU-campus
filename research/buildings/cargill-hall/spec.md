@@ -49,6 +49,8 @@ slate #5a5158 / #6a6068, joints #2f2c30, granite #4a484b, portal stone #958f88, 
 glass #28323c (`glassLitCargill`), paving #b4aea4, mural navy #2c3550 / teal #2fa3a0 / orange #d9822b / yellow #e3c02c.
 
 ## Budget (small/medium building)
+- Detail by height (brief 2026-12-23): the whole building is below 9.6 m and walkable around, so all of it is zone A
+  (full detail); nothing was simplified.
 - GLB: 1,734 tris / 10 materials before → **7,114 tris / 13 materials** after.
 - Whole scene at the portal pose (-228.01,2.3,88.44,255.0,10.8): 669 draw calls before → 678 after
   (Stearns Center, also rebuilt, is in view).

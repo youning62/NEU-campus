@@ -116,13 +116,29 @@ def arch_ring(F, sh, t=0.23, proud=0.025, m=None):
 def window(F, uc, w, ys, h, rise=None, key=False, base=False):
     """segmental-arched punched window; returns its outline (hole for the wall)."""
     rise = rise if rise is not None else min(0.22, w * 0.07)
-    sh = Arch(uc - w / 2, uc + w / 2, ys, ys + h, rise, n=8)
+    zone = 'A' if ys < 8.0 else ('B' if ys < 12.0 else 'C')     # detail by height (FACADE_CLOUD_BRIEF, 2026-12-23)
+    if zone == 'C':
+        # floors 4-5: one inset panel at the reveal depth, dark glass, shade colour, simple box sill, keystone kept
+        sh = Arch(uc - w / 2, uc + w / 2, ys, ys + h, rise, n=4)
+        F.reveal(sh.pts(), 0.0, -DEPTH, M['brick'])
+        F.face(sh.pts(), -DEPTH, M['glass'])
+        frac = rng.choice([0.0, 0.15, 0.3, 0.3, 0.5, 0.65])
+        if frac:
+            y0 = ys + h * (1 - frac)
+            F.face([(uc - w / 2, y0), (uc + w / 2, y0), (uc + w / 2, ys + h), (uc, sh.top(uc)), (uc - w / 2, ys + h)],
+                   -DEPTH + 0.01, M['shade'])
+        F.box(uc - w / 2 - 0.08, uc + w / 2 + 0.08, ys - 0.1, ys, -0.05, 0.07, M['stone'], skip='kb')
+        if key:
+            top = sh.top(uc) + 0.23
+            F.box(uc - 0.21, uc + 0.21, top - 0.42, top + 0.08, 0.0, 0.1, M['stone'], skip='kb')
+        return sh.pts()
+    sh = Arch(uc - w / 2, uc + w / 2, ys, ys + h, rise, n=8 if zone == 'A' else 6)
     mu = [uc] if (w >= 2.5 or base) and w >= 1.5 else []
     my = [ys + 0.32 * h] if not base else []
     F.window(sh, DEPTH if not base else 0.22, M['brick'], M['frame'], M['glass'], fw=0.07, fd=0.09,
              mull_u=mu, mull_y=my, mw=0.06,
              sill=(M['stone'], 0.1 if not base else 0.08, 0.07, 0.08))
-    if not base and w >= 1.6 and not mu:
+    if not base and w >= 1.6 and not mu and zone == 'A':
         # lower sash split in two (f8_3, f6_0)
         F.box(uc - 0.03, uc + 0.03, ys + 0.07, ys + 0.32 * h, -DEPTH + 0.04, -DEPTH + 0.09, M['frame'], skip='k')
     if not base:
@@ -131,7 +147,7 @@ def window(F, uc, w, ys, h, rise=None, key=False, base=False):
             y0 = ys + h * (1 - frac)
             F.face([(uc - w / 2 + 0.07, y0), (uc + w / 2 - 0.07, y0), (uc + w / 2 - 0.07, sh.top(uc + w / 2 - 0.07, 0.07)),
                     (uc, sh.top(uc, 0.07)), (uc - w / 2 + 0.07, sh.top(uc - w / 2 + 0.07, 0.07))], -DEPTH + 0.045, M['shade'])
-    top = arch_ring(F, sh)
+    top = arch_ring(F, sh) if zone == 'A' else sh.top(uc) + 0.23
     if key:
         F.box(uc - 0.21, uc + 0.21, top - 0.42, top + 0.08, 0.0, 0.1, M['stone'])
     return sh.pts()

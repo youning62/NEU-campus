@@ -37,7 +37,9 @@ brick #d0cfca, precast band #cdc6b6, plinth #bdb8ad, sign stone #d3cbb9, letters
 (`glassLitStearns`, warm at night), spandrel #26313d, frames/coping #2e3338, roof #c9c9c4, mechanical #9a9da0.
 
 ## Budget (medium building, ≤ 40k tris)
-- GLB: 9,468 tris / 8 materials before → **7,768 tris / 11 materials** after (one mesh, one primitive per material).
+- GLB: 9,468 tris / 8 materials before → **6,648 tris / 11 materials** after (one mesh, one primitive per material).
+- Detail by height (brief 2026-12-23): ground storey, band and the floor-2/3 strip glazing (to 12.2 m) keep floor
+  rails and transoms; floors 4-5 (zone C) keep only the framed strip with coloured spandrel / vision panels.
 - Whole scene at the Huntington pose (-198.17,2.3,49.39,208.2,6.0): 540 draw calls before → 549 after
   (Cargill Hall, also rebuilt and in view, accounts for part of it).
 

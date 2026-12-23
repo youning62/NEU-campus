@@ -123,7 +123,10 @@ for name, (a, b) in faces.items():
             gw = -RECESS + 0.035
             F.quad(u - STRIP_W / 2 + 0.05, u + STRIP_W / 2 - 0.05, max(f0, y0s + 0.05), f0 + SPAND, gw, M['spandrel'])
             F.quad(u - STRIP_W / 2 + 0.05, u + STRIP_W / 2 - 0.05, f0 + SPAND, min(f1, y1s - 0.05), gw, M['glass'])
-            # floor-line rail and spandrel/vision transom
+            # floor-line rail and spandrel/vision transom: zones A/B only (floors 2-3); floors 4-5 (zone C, > 12 m)
+            # keep just the coloured spandrel / vision panels in the framed strip (detail by height, 2026-12-23)
+            if fi >= 2:
+                continue
             if fi > 0:
                 F.box(u - STRIP_W / 2 + 0.05, u + STRIP_W / 2 - 0.05, f0 - 0.06, f0 + 0.06, gw, gw + 0.07, M['frame'], skip='k')
             F.box(u - STRIP_W / 2 + 0.05, u + STRIP_W / 2 - 0.05, f0 + SPAND - 0.035, f0 + SPAND + 0.035, gw, gw + 0.06, M['frame'], skip='k')

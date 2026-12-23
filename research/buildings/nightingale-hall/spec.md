@@ -42,12 +42,20 @@ blender -b assets/blender/westvillage/nightingale-hall.blend --python tools/blen
 - Continuous cast-stone sill course 16.28–16.4 m under the top storey, belt course 19.25–19.45 m over its heads,
   cast-stone plaques in the pavilion parapet.
 
+## Detail by height (brief 2026-12-23)
+- Zone A (basement, F1, F2: window sill < 8 m) and all three entrances: full detail as listed above.
+- Zone B (F3): recessed window with frame ring, meeting rail and the centre mullion where present; sill box; no
+  lower-sash split, no rowlock arch ring (keystones kept).
+- Zone C (F4, F5): one inset segmental panel at the 0.25 m reveal depth with glass and shade colour, box sill,
+  keystones on the pavilion; no frame members. Bands, quoins, coping as simple extrusions.
+
 ## Colours
 brick #704a40, cast stone #c4b9a5, frames #4a3e36, glass #5f717c (`glassLitNightingale`), shades #4b3d33,
 roof #4d4e4f, portal white #d9d9d4, sign charcoal #2f3133, awning #a7424d.
 
 ## Budget (large building, ≤ 80k tris)
-- GLB: 20,385 tris / 8 materials (window atlas texture) before → **48,634 tris / 13 materials** after.
+- GLB: 20,385 tris / 8 materials (window atlas texture) before → 48,634 tris (first pass) → **34,874 tris / 13 materials**
+  after detail-by-height zoning.
 - Whole scene at the portal pose (-57.45,2.3,174.27,123.5,25.0): 319 draw calls before → 324 after.
 
 ## Compares (`compare/`)
