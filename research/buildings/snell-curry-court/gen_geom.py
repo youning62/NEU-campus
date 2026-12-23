@@ -36,11 +36,14 @@ RISE2, RUN2 = 0.15, 0.35  # 4-step stair between the rose plaza and the lowered 
 
 # ------------------------------------------------------------------ plan (game x, z)
 AREA = [(86.0, 48.0), (94.8, 48.0), (101.7, 60.7), (102.3, 61.8), (107.7, 71.9), (100.6, 75.7), (97.9, 82.8), (109.4, 104.3),
-        (111.0, 108.6), (111.43, 112.66), (83.5, 127.3), (81.04, 126.08), (68.28, 133.58),   # round 7: to Snell's NW-wing north face, BPDA outline (3f70285)
+        (112.1, 102.87), (112.1, 112.3), (111.43, 112.66),   # round 11: lowered Curry walk out to x 112.1 (issue 12) (83.5, 127.3), (81.04, 126.08), (68.28, 133.58),   # round 7: to Snell's NW-wing north face, BPDA outline (3f70285)
         (66.2, 131.9), (63.6, 127.3), (60.5, 127.2), (59.0, 129.5), (57.5, 120.0), (55.0, 95.5), (54.6, 88.9), (58.5, 87.2),
         (61.3, 92.1), (91.7, 74.7), (82.0, 57.6)]
+# round 11: N_BED east face moved ~0.3 m west (court-27 back-projection at y 0: bed edge (90.92,80.39)-(88.74,83.28),
+# granite strip outer edge (91.62,80.6)-(89.65,83.55)); a flat granite strip lies between it and the brick paving
+NB_STRIP = ((92.75, 78.2), (91.96, 79.47), (86.31, 87.12))
 ROSE_C, ROSE_R = (82.0, 99.2), 10.0          # concentric paver field (aerial 20 m across; snell-35/36)
-N_BED = [(91.7, 74.7), (93.1, 74.3), (93.3, 75.7), (93.2, 77.0), (92.9, 78.3), (92.3, 79.6), (86.7, 87.3), (85.8, 88.0), (84.8, 88.6),
+N_BED = [(91.7, 74.7), (93.1, 74.3), (93.3, 75.7), (93.2, 77.0), (92.75, 78.2), (91.96, 79.47), (86.31, 87.12), (85.8, 88.0), (84.8, 88.6),
          (83.8, 88.8), (82.0, 88.8), (80.3, 89.0), (78.6, 89.3), (77.0, 90.0), (75.7, 90.9), (74.5, 92.0), (73.5, 93.3), (72.4, 95.0),
          (71.0, 95.7), (65.0, 94.8), (58.1, 93.8), (57.2, 93.5), (56.5, 93.1), (55.9, 92.5), (55.2, 90.2), (58.5, 87.2), (61.3, 92.1)]
 HB = [(91.7, 74.7), (82.0, 57.6), (82.6, 51.0), (84.0, 51.0), (85.1, 56.0), (86.3, 59.5), (86.8, 60.8), (91.7, 68.8), (92.2, 70.0), (93.1, 74.3)]
@@ -68,8 +71,10 @@ def catmull(pts, n=5):
 # round 9: the path stair's mouth sits in this wall between a brick pier (105.0,106.86) and the round granite drum
 # (106.3,108.4) (court-29 at cap height +0.52), so the curve runs through the mouth chord (105.1,106.75)-(106.3,108.2)
 SE_NE = catmull([(98.2, 98.3), (99.6, 98.8), (100.9, 99.8), (103.1, 102.7), (104.2, 105.1), (105.1, 106.75), (106.3, 108.2), (107.6, 109.1), (108.35, 109.8),
-                 (109.35, 110.75), (109.7, 111.5), (109.5, 112.0), (109.1, 112.2)], 5)
-SE_S = catmull([(109.1, 112.2), (108.0, 112.2), (106.5, 112.25), (104.0, 112.45), (101.0, 112.65), (97.5, 113.3), (92.3, 114.2)], 4)
+                 (109.35, 110.75), (109.7, 111.45), (109.55, 111.95), (109.0, 112.3)], 5)
+# round 11: court-29 shows only mulch and the drum left of the tip; the left frame edge ray at cap height passes
+# (108.04,111.96)-(107.1,111.88), so the south return runs ~0.3-0.5 m further south (out of frame), not north
+SE_S = catmull([(109.0, 112.3), (108.3, 112.45), (107.3, 112.6), (106.0, 112.7), (104.0, 112.8), (101.0, 112.9), (97.5, 113.4), (92.3, 114.2)], 4)
 SE_BED = [(93.0, 99.5), (94.2, 98.6), (96.4, 98.3)] + SE_NE + SE_S[1:-1] + [(92.3, 114.2), (90.1, 115.2), (89.1, 115.1), (87.8, 114.5),
           (87.0, 113.8), (86.3, 112.3), (86.2, 111.2), (86.5, 109.7), (87.2, 108.8), (88.5, 107.8), (89.6, 106.8), (90.7, 105.5),
           (91.5, 104.0), (92.2, 102.3), (92.5, 100.7)]
@@ -151,7 +156,7 @@ ST2_Z0, ST2_Z1 = 94.6, 97.4                   # 2.8 m wide between low brick che
 ST2_X1 = ST2_X0 + (ST2_N - 1) * RUN2          # bottom riser; x >= ST2_X1 is the walk at YC
 # flat bottom starts at the stair foot / south of the island: the walk beside the island slopes down to it (court-28:
 # island curb low at the camera, walk falling toward the stair foot)
-F2 = Polygon([(ST2_X1, 93.8), (98.5, 93.0), (101.5, 89.6), (108.8, 103.2), (111.6, 108.8), (107.5, 110.4), (104.5, 110.2), (ST2_X1, 100.8)])
+F2 = Polygon([(ST2_X1, 93.8), (98.5, 93.0), (101.5, 89.6), (108.8, 103.2), (112.1, 102.6), (112.1, 112.35), (111.2, 112.8), (107.5, 110.4), (104.5, 110.2), (ST2_X1, 100.8)])
 PK_RAMP = 7.0
 MASK2 = Polygon([(ST2_X1, 101.0), (ST2_X1, 94.5), (94.5, 94.45), (94.5, 82.7), (93.8, 76.0), (103.0, 74.0), (125.0, 80.0), (125.0, 130.0), (100.0, 130.0), (92.0, 113.5), (93.0, 106.0)])
 # round 7: MASK2 west edge follows the trimmed island (x 94.5), so the walk strip beside it is capped too (court-28 dark wedge)
@@ -500,8 +505,15 @@ for g in getattr(CHEEKS2, 'geoms', [CHEEKS2]):
     for a_, b_ in zip(list(g.exterior.coords)[:-1], list(g.exterior.coords)[1:]):
         coll([a_, b_], YC, Y0 + 0.1)
 # Curry facade plinth along the lowered walk (Curry's walls stop at y=0)
-for a, b in (((97.9, 82.8), (109.4, 104.3)), ((109.4, 104.3), (111.0, 108.6))):
+for a, b in (((97.9, 82.8), (109.4, 104.3)), ((109.4, 104.3), (112.1, 102.87))):
     wall_run('granite', a, b, YC - 0.05, Y0 + 0.01, 1, (1, 1, 1), 0, 0.66, 0.66)
+# round 11: east end of the lowered walk (x 112.1, issue 12): granite face up to grade, facing west, and its collider
+wall_run('granite', (112.1, 102.87), (112.1, 112.3), YC - 0.05, Y0 + 0.01, 1, (1, 1, 1), 0, 0.66, 0.66)
+coll([(112.1, 102.87), (112.1, 112.3)], YC, Y0 + 0.05)
+# round 11: flat granite strip (0.5 m, plus the 0.32 m cap = the photo's 0.7 m pale band) along the N_BED east face (court-27 right side)
+_nbs = LineString(NB_STRIP).offset_curve(-0.25).buffer(0.25, cap_style='flat', join_style='mitre')   # 0.5 m, east of the 0.32 cap
+_nbs = _nbs.intersection(area).difference(bedU).buffer(0)
+flat_poly('granite', _nbs, lambda x, z: Y0 + 0.012, lambda x, z: (x / 1.5, -z / 1.5))
 # rose: concentric pavers + flush granite band
 flat_poly('rose', rose, lambda x, z: Y0 + 0.004, lambda x, z: ((x - ROSE_C[0]) / (2 * ROSE_R) + 0.5, -(z - ROSE_C[1]) / (2 * ROSE_R) + 0.5))
 flat_poly('granite', roseband, lambda x, z: Y0 + 0.004, lambda x, z: (x / 1.5, -z / 1.5))
@@ -771,9 +783,18 @@ def boulders_edge(ring, yfn, seed, n_target):
         a, b = ln.interpolate(max(0, d - 0.2)), ln.interpolate(min(ln.length, d + 0.2)); t = math.atan2(b.y - a.y, b.x - a.x)
         q = (p.x - math.sin(t) * off, p.y + math.cos(t) * off)
         if not P.contains(Point(q)): q = (p.x + math.sin(t) * off, p.y - math.cos(t) * off)
-        boulder(q[0], q[1], yfn(*q), size, r.random() < 0.3, seed * 1000 + i); i += 1
-        walk_side = q[0] > 94.0 or q[1] > 92.8             # the walk / stair side is lined densely (court-27/28; round 8: whole east curb)
-        d += size * r.uniform(0.75, 1.2) * (0.95 if walk_side else 3.4)
+        walk_side = (q[0] > 94.0 and q[1] > 85.5) or q[1] > 92.8   # round 11: east curb south of the N tip + stair side (court-28)
+        if walk_side:                                       # round boulders on the east / stair side only (court-28)
+            boulder(q[0], q[1], yfn(*q), size, r.random() < 0.3, seed * 1000 + i); i += 1
+            d += size * r.uniform(0.75, 1.2) * 0.95
+            continue
+        # round 11: N and W curb: flat pale granite slabs shoulder to shoulder (court-27 island edge)
+        L = size * r.uniform(0.85, 1.15); W = size * r.uniform(0.5, 0.7); H = r.uniform(0.07, 0.13)
+        c = ln.interpolate(d + L / 2); a, b = ln.interpolate(max(0, d + L / 2 - 0.3)), ln.interpolate(min(ln.length, d + L / 2 + 0.3))
+        ang = math.atan2(b.y - a.y, b.x - a.x); nx, nz = -math.sin(ang), math.cos(ang)
+        if P.contains(Point(c.x + nx * 0.4, c.y + nz * 0.4)): ang += math.pi          # +local z faces the walk
+        slab(c.x, c.y, yfn(c.x, c.y) - 0.07, L, W, H, ang + r.uniform(-0.25, 0.25), r.uniform(0.08, 0.22), r.uniform(0.7, 0.84), seed * 1000 + 500 + i); i += 1
+        d += L * r.uniform(0.98, 1.15)
     return i
 print('island boulders', boulders_edge(ISLAND, lambda x, z: island_y(x, z) + 0.16, 5, 25))
 # brick band (soldier course) on the walk side of the island curb
@@ -815,7 +836,7 @@ def tufts(poly, n, yfn, seed):
             uv = [(0.1, 0.1), (0.4, 0.1), (0.4, 0.3), (0.1, 0.3), (0.25, 0.45)]
             P5 = [b0, b1, m1, m0, tip]
             add_tris('foliage', P5, [(0, 1, 2), (0, 2, 3), (3, 2, 4), (0, 2, 1), (0, 3, 2), (3, 4, 2)], uv, col)
-def shrubs(poly, spacing, kind, ytop, seed, smin, smax, edge=0.5, lit=0.0, avoid=()):
+def shrubs(poly, spacing, kind, ytop, seed, smin, smax, edge=0.5, lit=0.0, avoid=(), spread=0.6):
     """jittered grid fill -> touching masses (rhodo width ~1.6 x height)"""
     r = random.Random(seed); inner = poly.buffer(-edge)
     if inner.is_empty: return
@@ -829,7 +850,7 @@ def shrubs(poly, spacing, kind, ytop, seed, smin, smax, edge=0.5, lit=0.0, avoid
                 size = r.uniform(smin, smax)
                 if kind == 'rhodo':      # several overlapping irregular mounds per spot, open between (snell-36)
                     for m in range(r.choice((2, 3, 3))):
-                        a = r.uniform(0, 6.3); o = r.uniform(0.25, 0.6) * size
+                        a = r.uniform(0, 6.3); o = r.uniform(0.25, 0.6) * size * spread / 0.6
                         PLANTS.append({'t': 'shrub', 'kind': 'rhodo', 'seed': seed * 1000 + k * 7 + m, 'size': round(size * r.uniform(0.62, 0.95), 2),
                                        'x': round(px + math.cos(a) * o, 2), 'y': round(ytop - 0.04, 3), 'z': round(pz + math.sin(a) * o, 2)})
                     if r.random() < 0.35:
@@ -895,7 +916,10 @@ PLANTS.append({'t': 'tree', 'form': 'multistem', 'seed': 391, 'h': 9.0, 'dbh': 0
 tree_trunks.append(((92.45, 86.45), 0.9))
 PL['circles'].append({'x': 92.45, 'z': 86.45, 'r': 0.25, 'y0': 0, 'y1': 3.0})
 # dense dark rhododendron masses (snell-35/36, court-27): touching, 1.6-2.4 m tall; string lights on some (court-25..28)
-shrubs(soil['N_BED'], 1.7, 'rhodo', SOIL_Y['N_BED'], 11, 1.6, 2.4, 0.45, lit=0.25, avoid=tree_trunks)
+# round 11: east end (court-27/28 side) capped at 1.0-1.5 m and kept inside the wall; the west end stays 1.6-2.4 (snell-35/36)
+_nb_e = soil['N_BED'].intersection(sbox(84.0, 70.0, 100.0, 95.0)); _nb_w = soil['N_BED'].difference(sbox(84.0, 70.0, 100.0, 95.0))
+shrubs(_nb_w, 1.7, 'rhodo', SOIL_Y['N_BED'], 11, 1.6, 2.4, 0.45, lit=0.25, avoid=tree_trunks)
+shrubs(_nb_e, 1.3, 'rhodo', SOIL_Y['N_BED'], 12, 1.0, 1.5, 1.6, lit=0.25, avoid=tree_trunks, spread=0.3)
 shrubs(soil['KIDNEY'], 1.7, 'rhodo', SOIL_Y['KIDNEY'], 18, 1.6, 2.3, 0.45, lit=0.1, avoid=tree_trunks)
 _se_w = SE_SOIL.intersection(sbox(80, 90, 97.5, 120)); _se_e = SE_SOIL.difference(sbox(80, 90, 97.5, 120))
 shrubs(_se_w, 1.8, 'rhodo', SOIL_Y['SE_BED'], 16, 1.4, 2.1, 0.45, lit=0.15, avoid=tree_trunks)
@@ -937,9 +961,9 @@ for x, z, a in BINS:
     PL['circles'].append({'x': x, 'z': z, 'r': 0.42, 'y0': 0, 'y1': 1.3})
 # round granite seat drum at the SE planter tip (court-29, back-projected from the pose_fit pose: cap top 108.6,112.1)
 # and granite block seat by the Curry door (court-26)
-_DX, _DZ = 108.15, 112.15   # round 8: court-29 drum top back-projects to (108.03,111.57) at +0.45
-_yd = ground_y(_DX, _DZ)
-prism('granite', _DX, _DZ, 0.55, _yd - 0.3, _yd + 0.46, 20, uvs_scale=0.66)
+_DX, _DZ = 108.3, 112.05    # round 11: drum top back-projects to (108.04-108.67, 111.56-111.96) at +0.52; round 8: court-29 drum top back-projects to (108.03,111.57) at +0.45
+_yd = YC + 0.06              # round 11: stands on the lowered walk (top YC+0.52 = the photo's back-projection height); was Y0-based (1.06 m tall)
+prism('granite', _DX, _DZ, 0.55, YC - 0.05, _yd + 0.46, 20, uvs_scale=0.66)
 PL['circles'].append({'x': _DX, 'z': _DZ, 'r': 0.55, 'y0': min(0, _yd), 'y1': round(_yd + 0.46, 3)})
 box('granite', 103.3, 73.9, 1.8, 0.55, Y0 - 0.02, Y0 + 0.45, math.atan2(FLT[1], FLT[0]))
 

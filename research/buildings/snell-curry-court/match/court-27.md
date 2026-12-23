@@ -87,3 +87,20 @@ Shot `r10-c27` at the saved pose (eye 1.4, feet 0.07 + 1.4 - 1.68 = -0.21). Comp
 | 4 | bins, banners, Snell entrance | ok | ok | – | ok | ok | ok |
 | 5 | right side: granite strip and walk, then the planter | **miss**: game rhododendron masses fill the lower right from u~490 (960 px). The photo has open paving and a granite strip to u~720, with the planter only beyond | fail | – | too big | – | ok |
 | – | Snell facade at the left | building module (not this lane) reads bigger and plainer than the photo | | | | | |
+
+## Round 11
+Same pose (1.08 % OK), shot `c27`. Compare: `refs/compare-court-27.png`.
+- Right side: back-projection at y 0 gives the pale band (90.92,80.39)–(91.62,80.6) and (88.74,83.28)–(89.65,83.55), with
+  the shrub front at (89.88,81.1)–(86.86,85.01). The old N_BED face (92.3,79.6)–(86.7,87.3) stood on the band's outer
+  edge, and the shrubs (mound offsets up to 0.6 × size plus 0.85 × size spread) overflowed it by ~1 m. So both were wrong.
+  - N_BED east face moved ~0.3 m west: (92.75,78.2) (91.96,79.47) (86.31,87.12).
+  - A flat 0.5 m granite strip at grade now lies outside the 0.32 m cap, giving 0.8 m of pale band.
+  - The east rhododendrons (x > 84) are now 1.0–1.5 m, with a 1.6 m edge inset and mounds kept within 0.3 × size.
+  - Game band now u 610–740 (960 px) against 610–725 in the photo.
+- Island edge: the N and W curb (and the east curb north of z 85.5) has flat pale granite slabs (L 0.5–1.2, H 0.07–0.13,
+  small tilt to the walk). Round boulders stay on the east curb south of z 85.5 and on the stair side.
+
+| # | element | round 10 | round 11 |
+|---|---|---|---|
+| 2 | island edge stones | round boulders | flat slabs N/W; boulders east (seen behind the tip) |
+| 5 | right side | rhodo masses from u~490 | open paving + band to u~740, planter beyond |

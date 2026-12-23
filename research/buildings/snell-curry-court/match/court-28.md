@@ -113,3 +113,27 @@ shot.mjs cam (feet y, vfov for 16:9): 98.94,0.00,85.65,125.9,5.3,73.5
 | 4 | spruce, right | gone | – | – | – | 0 | – |
 | 5 | 4-step stair + rails, far left | stair top +45 px, foot −29 px | ok | ok | ok | ok | ok |
 | 6 | N-planter rhododendrons, right | game masses ~1.8–2.4 m against ~1–1.5 m in the photo | ok | – | too tall | – | ok |
+
+## Round 11
+Pose unchanged (98.80,84.52, eye 1.56, yaw 126.7, pitch 3.9): 1.55 % **CHECK**, not OK. Compare: `refs/compare-court-28.png`.
+- N-planter rhododendrons on this side are now 1.0–1.5 m (they were 1.6–2.4 m).
+- Near-field pass (curb sweep and boulder line as landmarks). The photo cannot be reconciled with court-27 and the 4-step stair:
+  - At y 0.22 the near curb back-projects to x 96.8 (z 85.3–88.2) and 97.0 (z 90.0). That is 1.5–2 m east of the model
+    curb (94.8–95.95).
+  - The photo's island S end (u455 v843) back-projects to ~(97,90), 4.6 m from the lens. The model S end (96.55,93.75) is
+    9.5 m away and projects to (600,687).
+  - court-27 sees this same east curb at x 95.2–95.4 (z 84–86), within 0.4 m of the model. A +0.75 m shift keeps court-27
+    OK (1.30 %); +1.5 m gives 2.22 % CHECK.
+  - Moving the camera closer (x,z free) breaks the stair bearings (du −97 to −167). Eye 1.8–2.2 or hfov 108–120 gives at
+    best 1.76 %. Adding the S end and the bollard as landmarks gives 1.96–2.42 %. Dropping the stair: (99.15,85.90), 1.96 %.
+  - The S end and the stair foot fall on almost the same bearing and distance (~4.6–4.9 m) in the photo, but are 2.4 m apart
+    in the model. So either the photo's "S end" is the stair's north cheek, or the stair/island relation is off. The BPDA ortho
+    is unreadable under the canopy.
+- Decision: no island or camera move this round. court-27 and the stair bearings (two independent constraints) agree with the
+  model; only the court-28 near field disagrees. Settling it needs a measured tape distance or a ground photo of the island's
+  S end from the east.
+
+| # | element | round 10 | round 11 |
+|---|---|---|---|
+| 1 | island near curb | game curb 4–5 m away, photo 1–2 m | unchanged (see above) |
+| 6 | N-planter rhodos | 1.8–2.4 m | 1.0–1.5 m, matches |

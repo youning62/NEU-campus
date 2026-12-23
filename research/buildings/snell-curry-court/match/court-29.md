@@ -159,3 +159,22 @@ so feet = -0.53 + (1.54 - 1.68). The round-9 shot caveat no longer applies. Comp
 | 4 | Curry corner columns | facade from u~630 against 600 in the photo | ok | ok | ok | 2 | glass reads darker than the photo |
 | 5 | trees, middle | bare; one N-planter spruce at u~340 (kept, snell-35) | ok | – | – | – | – |
 | – | foreign | dark-red raised paving slab at the bottom right (site-core / sculpture-court at 0.07–0.27, building-issues 12); streetscape leafy trees (routed) | | | | | |
+
+## Round 11
+Same pose (0.93 % OK), shot `c29` with feet -0.67. Compare: `refs/compare-court-29.png`; night: `refs/night-court-21h.png`.
+- Issue 12: the lowered walk (YC -0.53) and the court area now run east to x 112.1. AREA goes along Curry's south face
+  (109.4,104.3) → (112.1,102.87), then down x 112.1 to (112.1,112.3), then to Snell (111.43,112.66). F2 (flat YC) covers
+  the same strip. A west-facing granite face (YC to grade) and a collider stand on x 112.1. keepOutPave follows the area,
+  so site-core can clear its fill and paving west of x 112.1.
+- Planter south return: a back-projection against the left frame edge at cap height gives (108.04,111.96)–(107.1,111.88).
+  The photo shows only mulch and the drum there, so the return had to move **south** (out of frame), not north. New tip
+  controls: (109.7,111.45) (109.55,111.95) (109.0,112.3), then the south side (108.3,112.45) (107.3,112.6) … (92.3,114.2).
+- Seat drum: centre (108.15,112.15) → (108.3,112.05). It also stood on grade (y 0.07) inside the bed, so its top was at
+  0.53, 1.06 m above the walk. It now stands on the walk with its top at YC+0.52, the back-projection height.
+
+| # | element | round 10 | round 11 |
+|---|---|---|---|
+| 1b | planter south return | cap visible bottom-left, ~1 m N of the photo | out of frame; only the drum shows, as in the photo |
+| 1c | seat drum | top v~410 (960 px), tall block | top v~500, photo ~515; u 0–100 both |
+| 6 | lowered walk, right | dark-red raised slab (site-core 0.26) from x 111 | this module's walk runs level to x 112.1; foreign paving east of that is site-core's to clear (issue 12) |
+| – | lamp issue 13 | right edge | not in the round-11 frame (still to check in site-core / Curry) |

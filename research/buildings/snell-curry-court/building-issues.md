@@ -80,8 +80,12 @@ are kept in the gitignored `refs/user-2026-12/` folders and are reference only.
    the foreground. In the photo the walk there is level with the Curry walk, which is the 4-step stair's foot (game YC = −0.53,
    about 0.6 m below the court). Curry's own base is at 0 there too, so the photo's single walk level is split between
    three modules.
+   - Round 11: this module's lowered walk (YC) and court area now reach x 112.1, from Curry's south face (112.1,102.87) to
+     (112.1,112.3), and keepOutPave covers it. Site-core / sculpture-court: please clear the brick paving and fill west of
+     x 112.1. This module puts a granite face on x 112.1 from YC to grade; east of it the level is yours.
 13. **Acorn lamp at the Curry corner (court-29, right edge).** A black acorn lamp at about (112, 110) is not in the
    photo. It is not in this module; it is from site-core-paths or Curry.
+   Round 11: not in the round-11 court-29 frame, so it is unconfirmed whether it is gone; please check in the owning module.
 
 14. **Leafy far trees in court-29 (streetscape).** At the court-29 pose, two fat leafy green crowns fill u~150–500
     (2000 px). A raycast says they are `streetscape` `tree-lindenFar` (34.6, 92.5) and `tree-pinoak` (43.6, 90.0), 70–80 m
