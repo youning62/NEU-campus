@@ -125,8 +125,14 @@ export async function build(ctx) {
     const root = ctx.scene.children.find((o) => (o.userData.module === NAME || o.userData.module === 'b/' + NAME) && o.userData.glb);
     if (!root) return;
     done = true;
-    // bed mulch (flat, untextured, raised 0.24 m in island 15) showed shadow-acne stripes in the sun: no shadows on it
-    root.traverse((o) => { if (o.isMesh) { o.renderOrder = -2; if (/^court-mulch/.test(o.material && o.material.name || '')) { o.castShadow = false; o.receiveShadow = false; } } });
+    // bed mulch (bark-chip texture): never casts (thin top layer). It receives shadows, except island 15's raised mulch
+    // ('court-mulch-i15'), which still shows a diagonal acne grid when receiving even with casting off (round 8 test)
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      o.renderOrder = -2;
+      const mn = (o.material && o.material.name) || '';
+      if (/^court-mulch/.test(mn)) { o.castShadow = false; o.receiveShadow = !/^court-mulch-i15/.test(mn); }
+    });
     const sh = new THREE.Shape((PLAN.cap || PLAN.pit).map(([x, z]) => new THREE.Vector2(x, -z)));   // pit + the court-side grass strip
     const g = new THREE.ShapeGeometry(sh).rotateX(-Math.PI / 2).translate(0, 0.12, 0);
     const cap = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
@@ -141,6 +147,10 @@ export async function build(ctx) {
   const flag = (r) => { const k = r.slice(); k.trees = 'greenery'; return k; };
   keepOut(ctx, PLAN.lawns.map(flag));
   keepOut(ctx, [...PLAN.beds, ...PLAN.fill.map((p) => p.o)]);   // islands / planting: hand-modelled trees (GLB), no LiDAR crowns
+  // round 8 (Snell-Curry court-29): the seam between this court's west fill and the Snell-Curry court paving
+  // (keepOutPave[11] stops ~0.85 m short) let streetscape's campus-walk acorn loop drop a lamp at ~(112,110) that the photo
+  // doesn't show; close the seam (campusCore/site.js's lamp loop is not the source: buildSite only runs with ctx.legacyCoreSite)
+  keepOut(ctx, [[[110.4, 108.3], [113.8, 108.3], [113.8, 111.8], [110.4, 111.8]]]);
   ctx.labels.add({ name: 'Snell Library loading dock', zh: '斯内尔图书馆装卸区', poly: PLAN.floor, kind: 'area', priority: 1 });
   K.finish();
 }
