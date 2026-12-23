@@ -9,6 +9,11 @@ Builds every zone in assets/blender/interiors/ell-hall/zone_*.py (ZONES), export
 assets/glb/interiors/ell-hall.glb and regenerates src/world/interiors/_glb/ell-hall.glb.js. A partial zone list without
 --out= is refused (the committed GLB must always be a full build). r3 (2026-12-22): + tunnel, ground, stairs zones
 (research/interiors/ell-hall/r3-brief.md); the lobby rework stays in zone_lobby.py.
+r6.8 E1 (research/interiors/curry-student-center/r6.8-brief.md §2 / §4 E1): the tunnel and Ground floors are on the sunken
+lower-ground datum plan.json levels.ground = levels.tunnel = -2.14. The `SUNK` zones (tunnel, ground) are still MODELLED at the
+model-local floor levels.sunk_local_floor 0.15 (their literal heights are local to it) and every object they create is moved
+by levels.ground - sunk_local_floor = -2.29 right after the zone builds, i.e. before compact() / export and before the .blend is
+saved (one translate, no parametric YB in those zones). The stairs zone builds directly on YB = levels.ground (not moved).
 """
 import importlib.util, math, pathlib, subprocess, sys
 
@@ -21,10 +26,45 @@ import materials        # noqa: E402
 
 ZONES = ['lobby', 'foyer', 'corridors', 'fixtures', 'tunnel', 'ground', 'stairs']   # r3: + tunnel, ground, stairs
 GLB_BUDGET = 3_000_000   # bytes, whole building (LEAD_GUIDE)
+SUNK = ('tunnel', 'ground')   # src: r6.8-brief §4 E1 -- zones built at levels.sunk_local_floor, then moved to levels.ground
+SUNK_MAX_LOCAL = 2.80         # src: r6.8-trial-notes §0 (no tunnel/ground object reaches above 2.80 local: nothing spans
+                              # into the upper floors, so the export-time translate is legal); asserted at every build
 
 def load(name):
     spec = importlib.util.spec_from_file_location(f'zone_{name}', HERE / f'zone_{name}.py')
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
+
+def build_zone(z, M):
+    """build one zone; a SUNK zone sees levels ground / tunnel = sunk_local_floor while it builds, then all its new objects
+    are moved by levels.ground - sunk_local_floor (r6.8 E1). Returns the number of objects created."""
+    import bpy
+    from mathutils import Matrix
+    before = set(bpy.data.objects.keys())
+    if z not in SUNK:
+        load(z).build(bk, G, M)
+        return len(bpy.data.objects) - len(before)
+    world = {k: G.LV[k] for k in ('ground', 'tunnel')}
+    local = G.LV['sunk_local_floor']
+    G.LV.update(ground=local, tunnel=local)
+    try:
+        load(z).build(bk, G, M)
+    finally:
+        G.LV.update(world)
+    dy = world['ground'] - local
+    new = [bpy.data.objects[n] for n in set(bpy.data.objects.keys()) - before]
+    span = []
+    for o in new:
+        if o.type == 'MESH' and o.data.vertices:
+            top = max((o.matrix_world @ v.co).z for v in o.data.vertices)
+            if top > SUNK_MAX_LOCAL: span.append((o.name, round(top, 3)))
+    if span:
+        raise SystemExit(f'[ell-hall] r6.8 E1: {z} objects reach above {SUNK_MAX_LOCAL} local, cannot translate: {span[:8]}')
+    newset = set(new)
+    for o in new:
+        if o.parent in newset: continue
+        o.matrix_world = Matrix.Translation((0, 0, dy)) @ o.matrix_world
+    print(f'[ell-hall] r6.8 E1: zone {z} built at local floor {local}, {len(new)} objects moved by {dy:+.2f}')
+    return len(new)
 
 def stats():
     import bpy
@@ -100,10 +140,9 @@ def selftest():
     for ob in (o, o2): bpy.data.objects.remove(ob, do_unlink=True)
     M = materials.palette(bk)
     for z in ZONES:
-        n0 = len(bpy.data.objects)
         try:
-            load(z).build(bk, G, M)
-            print(f'[selftest] OK   zone {z}: {len(bpy.data.objects) - n0} objects')
+            n = build_zone(z, M)
+            print(f'[selftest] OK   zone {z}: {n} objects')
         except Exception as e:
             import traceback; traceback.print_exc(); ok = False
             print(f'[selftest] FAIL zone {z}: {e!r}')
@@ -124,9 +163,8 @@ def main(argv):
     M = materials.palette(bk)
     import bpy
     for z in zones:
-        n0 = len(bpy.data.objects)
-        load(z).build(bk, G, M)
-        print(f'[ell-hall] zone {z}: {len(bpy.data.objects) - n0} objects')
+        n = build_zone(z, M)
+        print(f'[ell-hall] zone {z}: {n} objects')
     tris, used = stats()
     print(f'[ell-hall] visible tris {tris}, materials used {len(used)}')
     if out:

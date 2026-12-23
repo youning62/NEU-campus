@@ -428,3 +428,110 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
       v 105.45) are unchanged. The tunnel now starts at Curry v 68.5 instead of 66.
     - Lane B is not blocked: the interior is built to these values now. In-game, lane A's edges will block the liner opening
       and the canopy door until this is done.
+46. (curry-student-center + ell-hall seam, lane A `curry-student-center.js` / `blackman-auditorium.js`; **supersedes #45(a)/(b)
+    and the door position in #42(a)/#43**; #44 unchanged. Curry↔Ell seam lead, r6.7, 2026-12-23)
+    - **Why.** The user played `test/merge-a-b` and said that the red-canopy entrance doors belong on the west wall at
+      the Curry corridor's west end, not north of the Curry/Blackman joint. They also said that inside there is no wall
+      between the corridor and the entry lobby, the bookstore and the tunnel portal. Lane B is shifting the whole entry group
+      by −5.45 m in v. Source: `research/interiors/curry-student-center/r6.7-brief.md` §1–§2. The new values, in the Curry
+      frame W(u, v) of `curry-student-center.js`, are `V_ENT` 51.95 (the vestibule's south wall = the stair room's north
+      wall) and seam `V_P` **63.05**.
+    - **(a) Canopy door.** Your door is at `DOORS.canopy` (2.3, 52.0), 3.4 m wide. It overlaps the stair room (v ≤ 51.9).
+      - Please move it to **v 52.92–56.22** on the u 2.3 face, centre **v 54.57** = world (103.65, 64.32). Ends: world
+        (104.43, 65.77) and (102.87, 62.86).
+      - #43 still applies: the inside is flat at y 0.15, so please take the grade up outside.
+      - Lane B `in` = W(3.4, 54.57) = (104.62, 0.15, 63.80), yaw −1.079. Your `out` can be W(1.0, 54.57) = (102.50, 64.93).
+      - The #45(a) position (v 58.4–61.7) is **withdrawn**: keep the u 2.3 face closed there.
+    - **(b) Blackman opening, replacing #45(b).** For y 0–3.0, please remove the colliders and hide the render of any lane A
+      geometry inside Curry **u 2.3–11.7, v 57.4–63.05**. World corners: (102.31, 61.82), (110.59, 57.38), (107.92, 52.40)
+      and (99.64, 56.84).
+      - This box includes Curry's north party wall (v 57.41–57.83) for u 2.3–11.7. The lobby and corridor are now one open
+        space there.
+      - **This party wall is the "grey wall" the user asked to remove** (playtest g1 "we face a grey wall — remove it";
+        g2 "the right wall must not exist"). Lane B has already deleted its own liner (r6.7). What remains in game is
+        **lane A's**:
+        - the **render**: the grey brick Curry/Blackman party wall in your Curry/Blackman GLB, v 57.41–57.83;
+        - the **colliders** in `src/world/b/core/curry-student-center.js`:
+          - **line 48**, the main-block polyline's last segment `[143.1, 39.2] → W(4.8, vN(4.8))`, i.e. u 4.8 → 48.9 along
+            v ≈ 57.42. y YB −3.0 … TOP 17.3.
+          - **line 61**, `wall([W(2.3, 49), [102.3, 61.8], W(4.8, vN(4.8))], YB, 10.0)`. Its second segment is the party
+            edge, u 2.3 → 4.8 at v 57.42. Its first segment is the E1 west face u 2.3, v 49 → 57.42, which is where the
+            door of (a) goes.
+      - Please cut both colliders for **u 2.3–11.7**: open the line-48 segment from u 4.8 to 11.7, and the line-61 party
+        segment whole. In lane B's in-game test (r6.7, 2026-12-23), the two CROSS-SEAM routes stop exactly on them, at
+        Curry (4.67, 57.08) and (6.51, 57.84).
+      - Their y range reaches down to YB −3.0, so this still applies after lane B lowers its floors (r6.8).
+      - The #45(b) area north of v 63.05 (up to 68.5) is no longer Curry lobby. Leave your Blackman geometry there,
+        **except** the tunnel band in (c).
+    - **(c) Tunnel band.** The tunnel now starts at Curry **v 63.05**, not 68.5. #38(a) and #44(a)/(b) are unchanged at the Ell
+      end. Please also open the band **u 2.7–6.0 for v 63.05–68.5**, y 0–3.0. World corners: (99.99, 56.65), (102.90, 55.10),
+      (100.33, 50.29) and (97.42, 51.85).
+    - Lane B is not blocked. Until this is done, your edges block the canopy door and the lobby/tunnel in game. The
+      in-game walk test treats that as a known failure.
+47. (curry-student-center + ell-hall + Ell ring, lane A `curry-student-center.js`, `site-curry-east.js`, `site-ell-ring.js`,
+    `_site-ell-ring/plan.json`; **withdraws #43; widens the y ranges of #38(a), #44(a)/(b), #46(b)/(c); adds (d), (e)**;
+    Curry↔Ell seam lead, r6.8, 2026-12-23)
+    - **Why.** The user (ground truth, 2026-12-23): the tunnel floor is 4–5 steps below the open-air walk on its west side,
+      and you walk down steps to enter the Student Center. Lane B lowers Curry L1, the NU tunnel and Ell Ground to
+      **y −2.14** (ΔY −2.29 = your `PIT`). Evidence and the spike: `research/interiors/curry-student-center/r6.8-brief.md`
+      §2, §9 and `r6.8-trial-notes.md`.
+    - **(a) #43 is withdrawn.** Keep the canopy door threshold at **−2.14** and the forecourt as built (5 risers down from the
+      ring is what the user describes). #46(a) moves the door along v only (v 52.92–56.22); y stays −2.14. Lane B's `in` for
+      that door is now (106.29, −2.14, 62.90) (coordinator fix in r6.7: the #46(a) point W(3.4, …) was inside your E1 block).
+    - **(b) y ranges.** Every opening asked for in #38(a), #44(a)/(b), #46(b) and #46(c) must be open for **y −2.3 … +1.0**,
+      not "y 0–3.0". In the spike these are the only colliders still blocking canopy ↔ lobby ↔ tunnel, both in
+      `src/world/b/core/curry-student-center.js`, both with YB −3:
+      - l.48, the main outer-face polyline's last segment `[143.1, 39.2] → W(4.8, vN(4.8))` (party edge across the lobby);
+      - l.61, `wall([W(2.3, 49), [102.3, 61.8], W(4.8, vN(4.8))], YB, 10.0)` (its party segment).
+      Open them over Curry u 2.3–11.7 as #46(b) asks, or start them at y +1.0 there.
+    - **(c) Colliders that only matter now that the floor is lower.** Spike S found no lane A floor, slab or pit that shows
+      or is walkable inside the interior footprints, and the terrain is not visible from inside. Two collider sets became
+      active at −2.14:
+      - `site-curry-east.js` l.81 (y −3 … −0.3): (143.1, 39.2)–(148.5, 49.4)–(149.9, 48.7), Curry's NE corner / east exit;
+      - `site-ell-ring.js` l.69, ring retaining edges (y −1.64 … 0.25), along Curry's west / court faces, e.g.
+        (111.8, 69.7)–(114.2, 74.1)–(108.0, 77.4); and l.56, the court-door stoop rails (112.1, 75.2)–(109.5, 76.7).
+      Please keep them on or outside Curry's outer face line. Lane B keeps its own helpers inside it.
+      FYI: the #44 colliders (`blackman-auditorium.js` l.158, `ell-hall.js` l.241) start at y 0 and no longer block a player
+      at −2.14. Lane B removes its seam teleport in r6.8. #44(a)/(b) stay open as hygiene only.
+    - **(d) Tunnel west face (Blackman west wall, Curry v 70–100).** The user: "the steps are outside; you come down from the
+      open-air walk and go straight in; the door is level with the tunnel floor."
+      - EXIT door, Curry v 77.4–78.9: replace ring stoop 1 (`_site-ell-ring/plan.json`, o (90.663, 45.177), 10 risers **up**
+        to 0.15) with a **4-riser areaway down**: −1.44 → −2.14 (0.175), with rails.
+      - "Ell Hall" glazed double door, Curry v 94.0–97.4: the same 4-riser areaway down. It has no stoop today.
+      - Cut the shell plinth for the openings: doors with the sill at −2.14 at v 77.4–78.9 and 94.0–97.4; windows with the
+        sill at −1.04 at v 71.8–72.9 (steel-stair window) and 88.4–92.5. Lane B's glass is behind them. Today they look
+        onto your solid plinth. The v positions are lane B's current Street View values; lane B will tell you if its R-SV
+        survey moves them.
+      - Your doors' `out` points then stand at the foot of the areaways. Their `in` (lane B) is at −2.14.
+    - **(e) Curry south (Starbucks) door: confirmed by the user, please act (2026-12-23).**
+      - The user said:
+        - Q1: "from outside you first go up about 5 steps, then inside down about 10 steps";
+        - Q1b: "the walk outside the Starbucks door is the same height as the walk west of the tunnel" (the sunken ring).
+      - So: ring **−1.44** at the stoop foot → **5 risers × 0.16 up** → door sill **−0.64** → (lane B, r6.9) 10 risers × 0.15
+        down inside → L1 −2.14.
+      - What is there today, in the `test/merge-a-b` tree:
+        - `src/world/b/core/site-ell-ring.js` l.35–38 `field()`: the ring floor along Curry's south face is −D only for
+          u ≤ `uFlat` = 12. It then climbs linearly to 0 at `uZero` = 44 (`_site-ell-ring/plan.json`, generated by
+          `research/buildings/site-ell-ring/plan.py`). At the door (u 25.4) it reads **−0.837**.
+        - `_site-ell-ring/plan.json` `stoops[3]` (o (149.787, 101.5), w 3.4, land 1.2, run 0.3, **rise 0.1645, nr 6,
+          top 0.15, floor −0.837**), built by `site-ell-ring.js` l.47–56.
+        - `src/world/b/core/curry-student-center.js`:
+          - l.36 `DOORS.south` [25.4, 3.0], the door at grade 0.15 in the arcade back wall;
+          - l.32 the arcade (`ARC_D` 3.0, floor `G` 0.15, `ARC_TOP` 4.0);
+          - l.53–58 the arcade-edge railing, with its gap at u 25.4 ± 1.75;
+          - the door group render is in `research/buildings/curry-student-center/build_blend.py`.
+      - **Please:**
+        1. **Ring at −1.44 up to the stoop.** Keep the ring flat at −1.44 along Curry's south face to at least u 27.5
+           (the stoop's east edge + 0.4), i.e. `uFlat` ≥ 27.5, then climb to 0 by `uZero` as now. Lane B does not mind how
+           the climb east of the stoop is shaped.
+        2. **Stoop 3 = 5 risers up**: floor −1.44, rise 0.16, nr 5, top **−0.64**, with the same rails.
+        3. **Door at sill −0.64.** Lower the S door group (glazing u 24.3–26.5, frame, threshold) to sill −0.64, and the
+           arcade bay in front of it (u 25.4 ± 1.75, v 0–3.0, between the railing ends) to a landing at −0.64.
+           - Whether the rest of the arcade stays at 0.15 (the bay then needs side steps or rails) or drops with it is
+             your call. The user only described the door chain.
+           - Headroom: ARC_TOP 4.0 is unaffected.
+        4. The door `out` point becomes the bay landing at y −0.64. Lane B's `in` becomes its inside landing at −0.64,
+           W(25.4, 3.9) = (147.94, −0.64, 98.06), yaw 0.492 (r6.9).
+      - Until this lands, lane B keeps the south door as a teleport door (r6.9 builds the inside stair behind it).
+    - **FYI.** The Curry SW, WA, NW court and E doors stay teleport doors at their current thresholds in r6.8. Lane B's `in`
+      points follow its floor.

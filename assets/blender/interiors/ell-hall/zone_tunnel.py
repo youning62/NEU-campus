@@ -2,7 +2,7 @@
 methods, confidence, requests): research/interiors/ell-hall/tunnel-r3-notes.md.
 
 The NU tunnel corridor from Curry's CSC portal (seam = the portal frame's north face, V_PORTAL = PLAN tunnel_r3.portal_v,
-Curry v 68.5 since r6.2 (was 66), parametric) north along Blackman's west face to the Ell Ground Floor junction:
+Curry v 63.05 since r6.7 (r6.2-r6.6 68.5, r3 66), parametric) north along Blackman's west face to the Ell Ground Floor junction:
 - the portal throat (dark entrance mat, west nib u 3.10, east nib face u 5.57) and one grey double door at the door line
   VP + 2.14 .. 2.29 (head y 2.18, hinges 2.16 apart), 1.08 m leaves held open toward Curry flat on the post lines
   (r6.4: photos 27 / 26 / 8, review-r6.3; r6.5: photo 27 re-solve f 797, curry-student-center/review-o-r2.md #5 / #7 / #8;
@@ -16,6 +16,9 @@ Curry v 68.5 since r6.2 (was 66), parametric) north along Blackman's west face t
   inside Ell the ceiling is 2.40 (<= ground_ceiling_max 2.45, under the foyer / r2 corridors);
 - the junction (Ell frame): the red "BLACKMAN AUDITORIUM <- ->" end wall with the campus map and the oak door (U23) =
   the Ground corridor's north wall facing the tunnel.
+r6.8 (curry-student-center/r6.8-brief.md §4 E1/E4/E5, notes research/interiors/ell-hall/r6.8-notes.md): this zone is modelled
+at the model-local floor F = 0.15 (plan.json levels.sunk_local_floor; every literal height here is local to it) and moved
+as a whole by levels.ground - 0.15 = -2.29 at export (ell-hall.py SUNK): world floor -2.14. STORE_OPEN is absolute 71.90-73.90.
 Frames: CURRY plan (u ENE, v NNW; G.cbox / G.ccol / G.cwalk) south of the Ground corridor; the junction end wall in the
 Ell plan along the Ground corridor axis (helpers below, shared with zone_ground.py).
 Object names: TUN_* (visible), COL_TUN_*, WALK_TUN_*.
@@ -30,7 +33,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 if str(HERE) not in sys.path: sys.path.insert(0, str(HERE))
 
 # ------------------------------------------------------------------ levels (plan.json levels, user 2026-12-22)
-# F (floor) = LV['tunnel'] = LV['ground'] = 0.15; CT = LV['tunnel_ceiling'] 2.7; CI = ceiling inside Ell <= 2.45
+# F (floor) = LV['tunnel'] = LV['ground'] = 0.15 MODEL-LOCAL (r6.8: ell-hall.py builds this zone with LV ground/tunnel =
+# sunk_local_floor 0.15 and moves it by -2.29 -> world -2.14); CT = LV['tunnel_ceiling'] 2.7; CI = ceiling inside Ell <= 2.45
 CI = 2.40              # src: plan.json ground_ceiling_max 2.45 minus a 0.05 margin; U28/U29 solve: ceiling ~2.3-2.45 (notes)
 
 # ------------------------------------------------------------------ tunnel band (Curry frame)
@@ -41,7 +45,7 @@ WALL_T = 0.25          # west wall shell (inner face U_W; back face 2.45 stays 0
 # r6.4 E4 (curry-student-center/review-r6.3.md section 2/3): the throat is a plain passage on a dark entrance mat from the
 # portal frame (VP) to ONE held-open double door at the door line; its leaves swing south (toward Curry), flat on the side faces.
 DOOR_V = (2.14, 2.29)  # src: review-r6.5 H9 -- door line VP + 2.14 (r-h-vp-research.md: threshold VP + 1.419 h at h27 1.51)
-                       # -> VP + 2.14 .. + 2.29 = 70.64-70.79, frame 0.15 deep. M. r6.5 was (2.30, 2.45), from:
+                       # -> VP + 2.14 .. + 2.29 = 70.64-70.79 at VP 68.5 (65.19-65.34 at r6.7 VP 63.05), frame 0.15 deep. M. r6.5 was (2.30, 2.45), from:
                        # review-o-r2 #7 -- VP-relative door frame (VP + 2.30 .. + 2.45 = 70.80-70.95, frame 0.15 deep):
                        # photo 27 re-solve (f 797, o-r2-photo27-research.md) threshold VP + 1.419 h = VP + 2.24 (2.13-2.47
                        # over h 1.50-1.74) +- 0.17; the steel-stair window (SV 71.8, its south end cut by the door frame)
@@ -66,13 +70,17 @@ LEAF_L = 1.08          # src: review-r6.5 H9 -- half of the 2.16 pair (1.01 meas
                        # leaves flat on the side faces: the west leaf's 9 deg is not modelled; east leaf flat = L (#9
                        # rejected, its 20 deg needs a recess no photo shows). M. Was 1.40 (r6.4, f 1267 solve).
 LEAF_T = 0.05          # door leaf thickness (L)
-STORE_OPEN = (3.40, 5.40)     # src: photo 26 (open store entrance with the folded glass leaf roughly opposite the steel-stair
-                              # window, camera north of the door line, no doors in view) -> VP + 3.40 .. 5.40 = 71.90-73.90
-                              # (review-r6.3 E4.6; r6.5 KEEP, review-o-r2 #12: photo 26 unaffected; between the new door
-                              # line VP + 2.45 and VP + 3.40 the east wall runs on at u 6.0) L-M. Width ~2 m from U26
-                              # (r3). Was VP + 1.70 .. + 3.70 (U26 alone), superseded.
+STORE_OPEN = (71.90, 73.90)   # src: r6.8-brief §1 / §4 E4 -- ABSOLUTE Curry v (was VP-relative 3.40-5.40 in r6.4-r6.7): the
+                              # bookstore SIDE door (user r6.8 fact 1) of photo 26, anchored to the steel-stair window it
+                              # faces (SV 71.8-72.9, plan.json tunnel_r3.openings), the r6.4 derivation "VP + 3.40 .. 5.40 at
+                              # VP 68.5 = 71.90-73.90" written absolute. Width ~2 m from U26 (r3). nook_pierS / COL nook_S (the
+                              # plain east wall) run from the door line d1 to 71.90. L-M
 SILL, HEAD = 1.10, 2.35       # src: U25/U26 (window sills above the radiator cabinets, heads just under the soffit) M
+                              # r6.8 E1/E5: model-local (floor 0.15): world sill -1.04, 0.40 above lane A's ring walk -1.44
 DOOR_H = 2.25                 # src: U24/U25 glazed doors, heads ~2.25 (transom above) M
+# r6.8 E5 (r6.8-brief §4 E5 / §9 Q3, the user: "the steps are all OUTSIDE ... the door is at the same height as the tunnel"):
+# the EXIT and "Ell Hall" west doors have their glass / mullions / grate mat from F, i.e. the threshold is the tunnel floor
+# (world -2.14), no step or ramp inside. The 4-riser areaways outside are lane A's (request #47(d)).
 V_ELL = 105.45                # src: georef C_ELL_SOUTH_V (Ell's south face)
 # west-wall openings: plan.json tunnel_r3.openings (SV, M/S) + infill windows on the U24-U26 rhythm (L)
 EXTRA_WINDOWS = [(82.75, 83.85), (100.45, 101.55)]   # src: L -- under the SV upper-storey windows v 83.3 / 101.0
@@ -260,6 +268,11 @@ def build(bk, G, M):
     K = Kit(bk, G, 'TUN_')
     F = G.level('tunnel'); CT = G.level('tunnel_ceiling')
     VP = G.PLAN['tunnel_r3']['portal_v']                    # V_PORTAL (Curry lead confirms; keep parametric)
+    # r6.7 (curry-student-center/r6.7-brief.md §2 / §4 E1, notes research/interiors/ell-hall/r6.7-tunnel-notes.md): VP
+    # 68.5 -> 63.05 (entry group rigid shift -5.45). Everything VP-relative follows (throat, door line 65.19-65.34, store
+    # opening 66.45-68.45, nook pier, carpet, LEDs, T-bars, bulkhead, display start). KEPT ABSOLUTE: the SV west-wall
+    # openings (plan.json tunnel_r3.openings), EXTRA_WINDOWS, EL_PANEL, BIN_V, RADIATORS (radiator 0 71.65), SOFFITS,
+    # mannequins / slatwall: photo 26 / 27 relations to them are broken until R-SV (brief §6). Do not "fix" here.
     OP = {o['id']: o for o in G.PLAN['tunnel_r3']['openings']}
     VN = v_north_end(G)                                       # tunnel's north end (Ground corridor south face)
     fc = curry_frame(G)
@@ -391,10 +404,10 @@ def build(bk, G, M):
         ccol(f'door_leaf{j}', cu0, cu1, lv0, d0)
 
     # ---------------- store side: entrance nook (open, collider at the backdrop), glass face, display
-    s0, s1 = VP + STORE_OPEN[0], VP + STORE_OPEN[1]
+    s0, s1 = STORE_OPEN                                        # r6.8 E4: absolute (was VP + 3.40 .. 5.40)
     cb('nook_floor', M['step_marble'], U_G, U_BACK, s0, s1, F - 0.03, F)
     K.walk('nook', fc, s0, s1, U_G - 0.1, U_BACK - 0.05, F)
-    cb('nook_pierS', M['plaster'], U_G - 0.05, U_G + 0.15, d1, s0, F - 0.03, CT + 0.01)   # r6.6: d1 70.79 .. s0 71.90 = 1.11 m
+    cb('nook_pierS', M['plaster'], U_G - 0.05, U_G + 0.15, d1, s0, F - 0.03, CT + 0.01)   # r6.8 E4: d1 65.34 .. s0 71.90 = 6.56 m
                                                                                            # plain east wall (review-r6.5 Ell 2)
     ccol('nook_back', U_BACK, U_BACK + 0.15, s0 - 0.1, s1 + 0.1)
     ccol('nook_S', U_G, U_BACK + 0.1, d1 - 0.05, s0)
