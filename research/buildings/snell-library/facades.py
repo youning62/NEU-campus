@@ -121,7 +121,10 @@ def protect_segments(key, i):
     pt = party_of(key, i)
     if pt:
         if pt[1] > top: return [(0, L, top - ph - 0.05)], 'lower'      # only the parapet / coping zone is ours
-        return [(0, L, pt[1])], 'upper'                                # wall exposed above the neighbour's roof
+        # wall exposed above the neighbour's roof. Round 6: it starts at the neighbour's roof membrane (top - parapet), not at
+        # its coping. The neighbour has no parapet on this line, so starting at the coping left a slot of parapet height,
+        # open to the sky, along every party line (e.g. main over the low wing).
+        return [(0, L, pt[1] - MASSES[pt[0]][2] - 0.05)], 'upper'
     sp = SPECIAL.get((key, i))
     if sp: return sp(e), 'ext'
     return [(0, L, T)], 'ext'
@@ -762,6 +765,103 @@ def write_objects():
         print('[fx]', name, 'tris', sum(len(p.vertices) - 2 for p in me.polygons))
 
 
+# ================================================================== 7. roof heights follow BPDA (round 6)
+def _bpda_roof_tris(lo, hi, poly):
+    """flat-ish BPDA roof triangles (game x, z, y) with all heights in [lo, hi] and centroid inside poly"""
+    V, T = [], []
+    for l in open(os.path.join(HERE, 'bpda.obj')):
+        q = l.split()
+        if not q: continue
+        if q[0] == 'v': V.append(tuple(map(float, q[1:4])))
+        elif q[0] == 'f':
+            t = [V[int(k.split('/')[0]) - 1] for k in q[1:4]]
+            ys = [v[1] for v in t]
+            if min(ys) < lo or max(ys) > hi or max(ys) - min(ys) > 1.6: continue
+            a = (t[1][0] - t[0][0]) * (t[2][2] - t[0][2]) - (t[2][0] - t[0][0]) * (t[1][2] - t[0][2])
+            if abs(a) < 0.5: continue
+            if _pip(sum(v[0] for v in t) / 3, sum(v[2] for v in t) / 3, poly): T.append(t)
+    return T
+
+
+def _surface(T):
+    """BPDA roof height at (x, z): barycentric on the triangle that contains it, else the plane of the nearest one"""
+    def f(x, z):
+        best = None
+        for t in T:
+            (x0, z0, y0), (x1, z1, y1), (x2, z2, y2) = [(v[0], v[2], v[1]) for v in t]
+            d = (z1 - z2) * (x0 - x2) + (x2 - x1) * (z0 - z2)
+            l0 = ((z1 - z2) * (x - x2) + (x2 - x1) * (z - z2)) / d
+            l1 = ((z2 - z0) * (x - x2) + (x0 - x2) * (z - z2)) / d
+            l2 = 1 - l0 - l1
+            y = l0 * y0 + l1 * y1 + l2 * y2
+            if min(l0, l1, l2) >= -1e-6: return y
+            out = -min(l0, l1, l2)
+            if best is None or out < best[0]: best = (out, y)
+        return best[1]
+    return f
+
+
+def _dist_poly(x, z, p):
+    m = 1e9
+    for i in range(len(p)):
+        a, b = p[i], p[(i + 1) % len(p)]
+        ex, ez = b[0] - a[0], b[1] - a[1]; L2 = ex * ex + ez * ez
+        t = max(0, min(1, ((x - a[0]) * ex + (z - a[1]) * ez) / L2))
+        m = min(m, math.hypot(x - a[0] - ex * t, z - a[1] - ez * t))
+    return m
+
+
+def _inside_by(x, z, p, d):
+    """inside p and more than d from its outline"""
+    return _pip(x, z, p) and _dist_poly(x, z, p) > d
+
+
+def warp_roofs():
+    """Round 6 (coordinator decision after the round-5 measurements, Commons 01/04 + BPDA): the main block's roof
+    edge and the NW low wing's top follow the BPDA roof surface instead of one flat height.
+      main: coping top = BPDA (19.1-19.5 on the W/NW faces e1/e2/main-N, about 20.0 on e3, 20.5-20.7 in the E),
+            only ever lowered (delta = min(0, BPDA - 20.5)); every vertex of the main outline zone between 18.6 and
+            21.2 m moves (walls' tops, piers, parapets, copings, the roof membrane, the rooftop units, the upper
+            block's wall feet). Ent, tower, wings keep their heights; the ent coping (19.1) is a floor for main's
+            vertices along the ent party line.
+      nw:   coping top = BPDA, 14.87 at the W end (ent corner) grading to 16.0 at the E end; band 13.5-16.6.
+    Facade objects are rebuilt each run and always warped; shell objects only once (scene flag), so a rerun on an
+    already-warped .blend does not lower them twice."""
+    fM = _surface(_bpda_roof_tris(18.5, 21.0, MAIN))
+    fN = _surface(_bpda_roof_tris(14.0, 16.6, NW_WING))
+    topM = MASSES['main'][1] + 0.1; topN = MASSES['nw'][1] + 0.1; entC = MASSES['ent'][1] + 0.1
+    others_M = [ENTRY, TOWER, NW_WING, NE_WING, SW_WING]
+    scn = bpy.context.scene
+    shell_done = bool(scn.get('neu_fx_roof_warp'))
+    moved = {}
+    for o in bpy.data.objects:
+        if o.type != 'MESH' or not o.name.startswith(SLUG + ':'): continue
+        if ':uc-' in o.name: continue                                   # undercroft lane objects: never touched
+        is_fx = o.name.startswith(SLUG + ':fx-')
+        if not is_fx and shell_done: continue
+        mw = o.matrix_world; mi = mw.inverted(); n = 0
+        for v in o.data.vertices:
+            w = mw @ v.co; x, z, y = w.x, -w.y, w.z
+            dy = 0.0
+            if 18.6 <= y <= 21.2 and _dist_poly(x, z, MAIN) < 0.6 or (18.6 <= y <= 21.2 and _pip(x, z, MAIN)):
+                if any(_inside_by(x, z, P, 0.4) for P in others_M): pass
+                elif _dist_poly(x, z, TOWER) < 0.12: pass                   # tower ledges / walls
+                elif _dist_poly(x, z, ENTRY) < 0.6 and y < 19.3: pass       # ent's own parapet / coping / floodlight
+                else:
+                    d = min(0.0, fM(x, z) - topM)
+                    ny = y + d
+                    if _dist_poly(x, z, ENTRY) < 0.6: ny = max(ny, entC)
+                    dy = ny - y
+            elif 13.5 <= y <= 16.6 and _dist_poly(x, z, NW_WING) < 0.6 or (13.5 <= y <= 16.6 and _pip(x, z, NW_WING)):
+                if not (_inside_by(x, z, MAIN, 0.4) or _inside_by(x, z, ENTRY, 0.4)):
+                    dy = fN(x, z) - topN
+            if abs(dy) > 1e-4:
+                w.z += dy; v.co = mi @ w; n += 1
+        if n: o.data.update(); moved[o.name] = n
+    scn['neu_fx_roof_warp'] = 1
+    print('[fx] roof warp (BPDA) moved vertices', moved, '(shell already warped)' if shell_done else '')
+
+
 # ================================================================== main
 strip_shell()      # idempotent: a second run finds nothing left to delete
 upper_block()
@@ -769,6 +869,7 @@ layouts()
 for R in RUNS.values(): R.wall()
 parapets()
 write_objects()
+warp_roofs()
 bpy.context.scene['neu_facades_shell_stripped'] = 1
 bpy.context.scene['neu_facades'] = 'research/buildings/snell-library/facades.py'
 bpy.ops.wm.save_as_mainfile(filepath=OUT, compress=True)

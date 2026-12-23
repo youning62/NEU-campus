@@ -382,3 +382,19 @@ main block has windows above the low-wing roofs (16.6-17.8 kept from JS).
   - Upper block: with the entrance coping at 19.5 (01), the 05 sightline allows about 24.3 m at the upper block's N wall.
     BPDA 24.16 fits, so the wall is fine. The ridge-skylight N gable (26.6, rising to 27.8) does not fit: to stay hidden it would
     have to be at or below about 24.3 near the wall, or start at least 7-8 m further south. Left as BPDA pending a second view.
+
+### Round 6 (2026-12-23): roof heights follow BPDA (coordinator decision after round 5)
+- Built on undercroft r12: fresh JS shell (export-glb from a build of the 19:51 snell-library.js) -> build_undercroft.py -> facades.py --shell -> blend2glb.
+- `warp_roofs()` in facades.py runs last. It moves vertices only and adds no geometry or draw calls:
+  - Main block: coping top = BPDA roof surface (barycentric on the BPDA roof triangles), and only ever lowered.
+    Results: e1 19.37, e2 19.44, main N face behind ent/low wing about 19.3-19.7, e3 about 19.8. The E side stays at 20.5 (BPDA 20.5-20.7).
+    The band 18.6-21.2 m moves: wall tops, piers, parapets, copings, the roof membrane, the rooftop units, and the upper block's wall feet.
+    Ent, tower and the wings are excluded. The ent coping (19.1) is a floor along the ent party line.
+  - NW low wing: coping = BPDA, 14.87 at the W end (ent corner) to 16.0 at the E end, band 13.5-16.6.
+  - uc-* objects are never touched. Shell objects are warped once (scene flag `neu_fx_roof_warp`); fx objects are warped on every run.
+  - snell-library.js masses stay flat (Kit masses can't slope). The rendered building is the GLB; JS heights only drive colliders and the shell.
+- Fix found while checking: party walls exposed above a lower neighbour now start at the neighbour's roof membrane
+  (top - parapet), not at its coping. Before, there was a slot of parapet height open to the sky along those lines (main over the low wing,
+  main over ent, tower over main). It was visible from the air, and existed since round 1.
+- Skylight ridge left at BPDA (owner photo pending).
+- Snell 22 draw calls / 45.0k tris (unchanged).
