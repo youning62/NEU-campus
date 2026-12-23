@@ -61,8 +61,9 @@ def strip(F, u0, u1, skip=0.0, bands=BANDS):
     F.box(M['frame'], u0, u1, Y_HEAD - 0.05, Y_HEAD, -R, -R + 0.05, 'df')
     F.box(M['frame'], u0, u0 + 0.05, max(SILL, skip), Y_HEAD, -R, -R + 0.05, 'fr')
     F.box(M['frame'], u1 - 0.05, u1, max(SILL, skip), Y_HEAD, -R, -R + 0.05, 'fl')
-    # a slim centre mullion in the vision lites (f1_0, f2_0)
-    F.box(M['frame'], (u0 + u1) / 2 - 0.02, (u0 + u1) / 2 + 0.02, max(SILL, skip), Y_HEAD, -R, -R + 0.04, 'flr')
+    # a slim centre mullion in the vision lites (f1_0, f2_0): zones A/B only (to the floor-3 head, 11.1 m); above,
+    # the strip reads as inset glass / panel with its frame bars (detail by height)
+    F.box(M['frame'], (u0 + u1) / 2 - 0.02, (u0 + u1) / 2 + 0.02, max(SILL, skip), 11.1, -R, -R + 0.04, 'flr')
 
 
 def pier_facade(F, centres, gaps=(), skip=lambda c: 0.0, bands=BANDS):

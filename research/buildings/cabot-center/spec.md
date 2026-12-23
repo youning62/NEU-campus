@@ -99,3 +99,7 @@ before: +10 draw calls, +1,453 tris (old GLB: flat walls, frames as 1-sided stri
 - The hall glass is opaque; the photos show the interior trusses and lights through it (not modelled).
 - The wrap and the mural are printed graphics in reality: modelled as flat coloured tiles (stylised), not images.
 - Compares: Mapillary GPS error 1-3 m; f5_1 is blocked by the station / a train in the game as in the photo.
+
+### Detail by height (lead update 2026-12-23)
+Slim intermediate pane bars only below 8.5 m now; the columns, mullions and transoms of the curtain wall are its
+main structure and stay. Zone A: base, wrap, ledges, annex door and ribbon at full detail. Total now 2,629 tris.

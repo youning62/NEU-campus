@@ -68,3 +68,7 @@ east low band, link S end. These are reached only from the garden side / service
 
 ### Budget (isolated build, same overhead pose)
 before: +11 draw calls, +1,211 tris -> after: +11 draw calls, +2,903 tris (11 materials, GLB 47 KB). Large budget 80k.
+
+### Detail by height (lead update 2026-12-23)
+Pool-hall louvres at 11.8-14.4 m (zone C) are now single inset dark panels in a simple frame, without slats; the
+zone-A work (piers, plinth, door, mural, front block, beam ends at the 10 m slab edge) is unchanged. Total 2,603 tris.

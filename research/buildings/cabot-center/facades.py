@@ -57,7 +57,7 @@ def curtain(F, u0, u1, y0, y1, ledge=True):
     # a few slim intermediate verticals inside panes (f5_3)
     for k in range(n):
         for r in range(ROWS):
-            if random.random() < 0.15:
+            if random.random() < 0.15 and y0 + (r + 1) * dy <= 8.5:   # zone A/B only (detail by height)
                 u = u0 + (k + 0.5) * du
                 F.box(M['steel'], u - 0.025, u + 0.025, y0 + r * dy, y0 + (r + 1) * dy, gd, gd + 0.05, 'flr')
     if ledge:

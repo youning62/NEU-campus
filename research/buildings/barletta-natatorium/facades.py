@@ -98,6 +98,11 @@ def beam_end(F, u, y_top, depth=OH, h0=0.6, h1=0.25, w=0.3):
 
 
 def louvre(F, u0, u1, y0, y1, n=None):
+    if y0 >= 12.0:   # zone C (detail by height): one inset dark panel in a simple frame, no slats
+        F.quad(M['metal'], u0, u1, y0, y1, -0.1)
+        for (a, b, c, d) in [(u0 - 0.05, u0, y0, y1), (u1, u1 + 0.05, y0, y1), (u0 - 0.05, u1 + 0.05, y1, y1 + 0.05), (u0 - 0.05, u1 + 0.05, y0 - 0.05, y0)]:
+            F.box(M['metal'], a, b, c, d, -0.1, 0.03, 'fudlr')
+        return
     F.box(M['metal'], u0, u1, y0, y1, -0.12, -0.1, 'f')
     n = n or max(2, int((y1 - y0) / 0.12))
     for j in range(n):

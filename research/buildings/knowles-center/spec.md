@@ -80,3 +80,7 @@ vestibule detail are from the Esri oblique only) and the south half of the west 
 ### Budget (isolated build, same overhead pose)
 before (JS kit meshes): +12 draw calls, +6,337 tris -> after (GLB): +11 draw calls, +14,117 tris (11 materials,
 GLB 176 KB). Medium budget 40k: fine.
+
+### Detail by height (lead update 2026-12-23)
+Strip centre mullions stop at the floor-3 head (11.1 m). Above that the strips are only inset glass / panel planes
+with their frame bars. The entrance bay, lettering, portal, steps, ramp and rails (zone A) carry most of the triangles.
