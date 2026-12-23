@@ -99,3 +99,73 @@ All windows have:
   - Photos: Meserve is a raised basement + 4 storeys on every reference (Commons 2020, Mapillary 601280170832561 and
     1407864606213979). Holmes clearly steps up above the Meserve coping in the Commons 2020 photo; see
     compare-west-commons.png.
+
+## Facade campaign rebuild (2026-12-23, branch facade/meserve-holmes-lake)
+
+The whole exterior is now rebuilt by a committed, re-runnable headless script:
+`blender -b --factory-startup --python research/buildings/meserve-hall/facades.py`, then
+`tools/blender/blend2glb.py`. The shared kit is `research/buildings/lake-hall/millkit.py` (also used by Holmes and
+Lake). The old generator lived in the git-ignored `.agent/` and was lost; the measurements above are unchanged.
+
+What is modelled (all geometry, no photo textures):
+- Walls cut around every opening (no booleans): 140 window openings with 0.17 m reveals, segmental heads
+  (rise 0.20, basement 0.22), soldier-course arch rings (0.22 m, 0.025 proud), granite sills (0.12 m, 0.06 proud).
+- Window units: bronze frame, head following the arch, double-hung sashes with a meeting rail at 44 %, centre
+  mullion on basement windows, roller blinds in ~30-40 %, window AC units (casing + grille) in ~55 % (west) and
+  ~35 % (east) of F1-F4 windows; ~35 % of panes use the night-lit glass.
+- West: Holmes-end door strip (recessed bronze glazed door + transom, stone lintel and threshold, lantern) and the
+  red NU name plaque "Meserve Hall / 35-37 Leon St" (Mapillary 320000429522241, 2017).
+- South: side door (metal leaf, stone head, landing 1.6 x 1.4 m at 0.55 m, 2 steps west, pipe railing, wall lamp);
+  twin segmental-arched glazed doorways under the red quarter-barrel awning (5.4 m, 2.75-3.6 m, 1.0 m deep,
+  valance, two globe lamps); downspout; two floodlights on the parapet; mural as a 5 mm painted layer
+  (abstract own drawing, real artwork privacy-blurred).
+- East: 14 bays 2 | 6 | 6 split by two chimney pilasters (0.75 x 0.30 m, to 17.3 m, stone caps 17.42 m);
+  areaway parapet wall (u -1.3..11.7, 3.35-3.6 m out, 0.5 m) with railing, matching the module's collider.
+- Roof: membrane deck 16.05 m, parapet inner faces, metal coping 16.45-16.5 m with lip, hatch, two exhaust fans.
+- Materials (12, one draw call each): brick_red_meserve (procedural common-bond map, header every 6th course),
+  stone_granite_meserve, frame_bronze_meserve, glass_window_meserve, glassLit_window_meserve, fabric_blind_meserve,
+  metal_ac_unit_white, roof_membrane_white, metal_coping_grey, fabric_awning_red, lamp_globe_meserve,
+  paint_mural_meserve.
+
+Budget (medium: basement + 4 storeys, 37 m): 41,270 tris → **30,287 tris**; 12 → 12 materials (draw calls).
+Whole-scene same-pose shots before → after: Leon St (-153,1.7,268) 424 → 425 calls, 1.463 M → 1.432 M tris;
+service alley (-122,1.7,265) 567 → 568 calls.
+
+### Detail by height (owner/lead update, commit 4318e11 on main)
+`millkit.zone_of()` picks the detail by sill height. **Zone A** (sill below 8 m, and every door, step and canopy)
+gets everything: frames, sashes, meeting rails, mullions, blinds, AC units with louvre panels, full arch rings and
+sills. **Zone B** (8-12 m) gets the frame, the meeting rail and blinds; AC units are casings only. **Zone C** (12 m
+and up) gets one dark-glass inset panel at the reveal depth per window, AC casings, the arch ring's front face and
+open-bottom sills. Bay and window counts, reveals, bands, cornices and colours are the same in every zone.
+
+### References per facade
+| facade | references | status |
+|---|---|---|
+| West / Leon St | Mapillary 851037878104062 (2026 pano, 8 m), 601280170832561 (2017), 320000429522241 (2017, plaque); Commons "Leon Street in Boston, March 2020" | good |
+| South / plaza | Mapillary 1629599392298434 (2026 pano; mural blurred); Commons "Meserve Hall, Northeastern University" (2008) | good (mural content unknown) |
+| East / alley | Commons "Meserve Hall, Northeastern University" (2008, south 8 bays + both pilasters) | **north 6 bays have no reference** (extrapolated from the south 8) |
+| North | party wall with Holmes Hall | not visible |
+
+### Missing references (please ask the owner)
+- East alley face, the northern 6 bays (stand in the alley east of Meserve near Holmes, ~10 m from the wall, face west).
+- The 2026 mural (stand on the plaza ~20 m south of the wall, face north) — needed only if the artwork should be drawn.
+- The awning valance lettering today (2008 read "College of Arts and Sciences"; 2026 views are hidden by shrubs).
+
+### Compares (`compare/`, photo | game at the same pose via `tools/shot.mjs ... --exact`; bottom strip = 50 % blend)
+Mapillary poses come from `mapillary/mapillary.json` (`shot`), with the camera height converted to feet height
+(pano rigs 2.3 m → feet 0.62; phone/car 1.7 m → 0.02). Where the GPS was visibly off, the nudged pose is the one in
+the caption. Commons photos have no camera location, so their poses were solved by hand against the facade lines.
+
+| file | source | licence | game pose |
+|---|---|---|---|
+| compare-f1_0_851037878104062.png | Mapillary 851037878104062 | CC BY-SA 4.0 | -152.6,0.62,234.74,228.0,21.2,70 (nudged 2 m west) |
+| compare-f1_1_601280170832561.png | Mapillary 601280170832561 | CC BY-SA 4.0 | -150.44,0.02,230.55,174.1,9.5,70 |
+| compare-f2_0_1629599392298434.png | Mapillary 1629599392298434 | CC BY-SA 4.0 | -155.09,0.62,278.91,318.9,6.8,70 |
+| compare-commons-se-2008.png | Commons "Meserve Hall, Northeastern University.jpg" (Piotrus) | CC BY-SA 2.5 | -115.5,0,281,30,9,40 |
+| compare-commons-leon-st-2020.png | Commons "Leon Street in Boston, March 2020.jpg" (Edward Orde) | CC BY-SA 4.0 | -155,0,275.4,343.5,10,40 (720x1080) |
+
+Element check (west, f1_0 / Commons 2020): bays 14 + door strip ✓, rows basement + 4 ✓, segmental heads + brick
+rings ✓, granite sills ✓, AC units ✓, coping line ✓. South (Commons 2008 / f2_0): side door + landing + railing ✓,
+awning over twin arched doors ✓, mural panel extent ✓ (2026), floodlights ✓, downspout ✓. East (Commons 2008):
+2 | 6 grouping and chimney pilasters ✓, areaway railing ✓. Differences: glass reads flatter than the reflective
+photos (phase-2 materials); the 2008 mural ended ~2.5 m short of the SE corner, the 2026 one reaches u 14.93.
