@@ -1,0 +1,59 @@
+{
+ "fit": {
+  "x": 53.59723648722952,
+  "z": 114.39338606074575,
+  "yaw": 236.88651117039683,
+  "hfov": 88.09044605615284
+ },
+ "pairs": [
+  {
+   "name": "tower far corner coping (foot plaza 0)",
+   "x": 59.8,
+   "z": 131.1,
+   "y_foot": 0.0,
+   "v_foot": 1188,
+   "v_top": 133,
+   "model": 22.9,
+   "bpda": 22.76,
+   "depth": 14.322182733660874,
+   "H": 22.835201478979148
+  },
+  {
+   "name": "entrance coping NE corner (foot terrace 1.1)",
+   "x": 83.5,
+   "z": 127.3,
+   "y_foot": 1.1,
+   "v_foot": 1125,
+   "v_top": 740,
+   "model": 19.1,
+   "bpda": 19.15,
+   "depth": 32.09713193008455,
+   "H": 19.775409545924262
+  },
+  {
+   "name": "low wing coping at ent corner (foot terrace 1.1)",
+   "x": 83.5,
+   "z": 127.3,
+   "y_foot": 1.1,
+   "v_foot": 1125,
+   "v_top": 838,
+   "model": 15.9,
+   "bpda": 16.0,
+   "depth": 32.09713193008455,
+   "H": 15.021668934234448
+  },
+  {
+   "name": "ent coping above low wing coping (delta)",
+   "x": 83.5,
+   "z": 127.3,
+   "y_foot": 0.0,
+   "v_foot": 838,
+   "v_top": 740,
+   "model": 3.2,
+   "bpda": 3.15,
+   "depth": 32.09713193008455,
+   "H": 4.753740611689812
+  }
+ ],
+ "abs": []
+}

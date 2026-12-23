@@ -232,6 +232,32 @@ Blender generator: `research/buildings/snell-library/undercroft/build_undercroft
     - the café storefront is angled, (48,9.5) → (49.3,14.3) → (45.7,21.3) → (45.7,28.5), from back-projected curb line, mullion feet and tables;
     - café glass T+0.5..T+2.35 on a granite curb and wood band (the round-9 "3.0 m" was a distance artefact);
     - stainless #b9b6ae.
+- Round 12 (NW void; round 11 notes are under the facade campaign's Round 3):
+  - Void front moved to u 32.3–47.0 to match facades.py VOID_U (both solved Commons poses):
+    - void polygon (32.3,0) (47.0,0) (46.3,7.5) (32.6,7.5); voidLeft starts at (32.3,0.2), voidRight ends at (47.0,0.45);
+    - SOFF2W and the enclosure/floor knee move to (32.4,3.0); the vestibule roof reaches u 47.0;
+    - voidWestPier is now the ground part of the left pier, u 31.4–32.3 (facades.py builds it above F2S);
+    - voidRightPier +0.3 (inner face u 47.0), with the JS pier face above the soffit;
+    - JS: openGround splits at 32.3 / 47.0. The old pier face at s 1.7–2.4 and the F2/F3 lite at s 0.85 are removed (the lite left a 4 cm F2 sliver in the protected opening). The soffit edge band spans u 32.3–47.0.
+  - NW steps (Commons 05): the plan's 7-riser flight (T 1.1 → 0 over v 0 → −2.28, u 32.7–47.8) projects at photo rows 1393 (top) and 1437 (foot), against the photo's 1391 / 1438. About 7–8 nosings are visible, so the levels and riser count already match. It read flat because tread and riser were one grey material; treads and risers now use the warm paving granite.
+  - Void tone (Commons 05; photo vs game, wall/plaza reference ≈ 0.9):
+
+    | spot | photo | game |
+    |---|---|---|
+    | void ceiling | 64,54,45 | 118,108,94 |
+    | back glass | 16,17,13 | 52,61,68 |
+    | spandrel | 74,69,63 | 108,101,97 |
+    | Welcome storefront | 20,22,20 | 54,60,63 |
+
+    - Changed: the void's high ceiling uses the existing dark 'plinth' granite (no new draw call); the red-brown band is halved to (0.20,0.07,0.035).
+    - Low soffits keep uc-soffit, which is matched to snell-30/40/42.
+    - Not changed: glass. The atlas's lit/unlit rows differ only in the night emissive, and core-glass (metalness 0.35, env reflection) is shared. The spandrel 'pre' is also shared. Both are lighting/rendering items.
+  - NW low-wing arcade (JS recess): dark granite head/jambs and black2x2 glazing, so the 2.6 m recess reads.
+  - snell-47 vs the round-11 layout:
+    - Pose fit with depth-independent landmarks (void columns, floor-2 corner, pier): new layout rms 32 px (1.6 %, CHECK; ultrawide, no distortion model). The same pixels assigned to the old v 3 layout give 120 px (6 %, BAD, hfov 157).
+    - The door feet back-project to v 8.0–8.9 at u 33–38.7. That fits the v 9.5 storefront within the pose's error and rules out v 3. No conflict.
+    - Possible refinement: the photo's left door pair sits further left (u ≈ 33) than the plan's (35.2–36.4). Not changed.
+    - Sheet: refs/locate-snell-47-r12.png.
 
 ## Facade campaign 2026-12-23 (exterior above grade)
 Script: `research/buildings/snell-library/facades.py` (headless, re-runnable, idempotent). Order:
@@ -315,9 +341,38 @@ main block has windows above the low-wing roofs (16.6-17.8 kept from JS).
   the BPDA mesh, and the 2023 ortho/Esri show the glazed ridge running up to that wall. It was kept, with this conflict noted:
   - The solved 05 pose has the apex 84 px (1280 frame) above the photo's parapet. The photo shows sky, so anything at that bearing
     has to stay below about 23.8 m. The upper-block roof (25.4) is over that limit too, by about 0.9 m.
-  - The game hides it only because the entrance coping sits at 20.0 (BPDA top 19.0 plus a 1.0 parapet), while the photo
-    landmark is 19.1 (game coping 28 px high). BPDA heights look like parapet tops, and the JS adds the parapet on top.
-  - Open: the parapet convention (site-wide), plus a second view to settle the upper-volume height.
+  - [Corrected in round 5: this was wrong. The game coping is 19.1, not 20.0, and the JS does not add the parapet on top.
+    What showed 28 px above the photo's parapet in 05 is the BPDA upper-block north wall (24.2-25.3) behind it. See Round 5.]
 - The recessed ground floor left of the void, behind square columns, is the NW low-wing arcade (nw3, below the 4.6 head).
   It belongs to the undercroft lane: its glass is about 2.3 m behind the face, and the pier at u 32.3–33.7 is also theirs.
 - Snell 22 draw calls / 45.1k tris.
+
+### Round 5 (2026-12-23): coping / BPDA height check (no geometry change)
+- The JS does not double-count the parapet. Kit `roof()` (src/world/b/core/_kit/building.js) puts the membrane at y1 - parapet
+  and the parapet top at y1; the coping top is y1 + 0.1. facades.py parapets() matches that. Game coping tops:
+  ent 19.1, tower 22.9, low wing 15.9, main (e1/e2/e3) 20.5.
+- Measurements with no BPDA height in the fit (scripts and inputs in match/):
+  - Commons 01 (`measure_heights.py measure-01.json`): u-only plan fit, rms 2.2 px. The tower foot on the plaza is visible.
+    - Tower far-corner coping, foot to top: 22.84 (BPDA 22.76, game 22.9).
+    - Horizon row from the tower foot at eye 1.7 gives 1109, matching the solved cy 1106.
+    - Entrance-block coping at the NE corner: 19.5 (BPDA 19.15, game 19.1).
+    - Low-wing coping where it meets the entrance block: 15.1 (BPDA 14.87 at that vertex, 16.0 at the E end; game 15.9).
+    - Ent-minus-low-wing step at that corner: 4.4 (BPDA 4.3, game 3.2).
+    - Terrace at the corner column foot: 0.9 (T 1.1).
+  - Commons 05 (`measure-05.json`): the u-only fit is degenerate (telephoto, all landmarks at similar depth; it slides to
+    hfov 19 at 97 m), so 05 gives no independent height. Its solved pose used the 19.1 coping as a landmark (circular).
+  - Commons 04 (`measure_on_plane.py measure-04.json`): full pinhole fit to facade features only (letters 8.9,
+    pilasters 9.0, soffit 7.9, F4 head 16.1, ribbon sill 9.92; rms 9.7 px, dv up to 18 px, about ±0.5 m). Copings by ray/wall-plane
+    intersection:
+    - e2: 18.1 / 18.0 (BPDA 19.32, game 20.5);
+    - e1: 18.3 / 18.3 / 18.2 (BPDA 19.2-19.5, game 20.5).
+  - Commons 00/02/03 show no usable coping. The only Mapillary image is the obstructed SSE one.
+- Verdict:
+  - There is no consistent "about 0.9 m lower" across two photos. Tower and entrance block agree with BPDA = coping top (01).
+    The JS parapet convention is correct, so nothing was changed.
+  - Real discrepancies found, each with one photo plus BPDA:
+    1. The main west faces (e1, e2; main mass y1 20.4 everywhere) sit about 1.1 m above BPDA 19.2-19.5. 04 puts them at about 18.2.
+    2. The low wing (y1 15.8) is about 0.8-1.0 m above BPDA 14.87 / 01's 15.1 at its west end (BPDA 16.0 at its E end).
+  - Upper block: with the entrance coping at 19.5 (01), the 05 sightline allows about 24.3 m at the upper block's N wall.
+    BPDA 24.16 fits, so the wall is fine. The ridge-skylight N gable (26.6, rising to 27.8) does not fit: to stay hidden it would
+    have to be at or below about 24.3 near the wall, or start at least 7-8 m further south. Left as BPDA pending a second view.
