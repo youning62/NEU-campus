@@ -26,3 +26,21 @@ The OK is NOT trustworthy. There are 7 observations for 5 free parameters, and t
 
 ## Check
 The compare at this pose (refs/compare-undercroft-snell-40.png) does not line up, so no element-by-element verdict is given. The round-6 material changes (paving, storefront ratio, downlights) were checked visually on the round-5 pose only.
+
+## Round 7 refit (8 landmarks, before any change)
+- The round-6 column IDs were wrong. The tall verticals at u 560-740 are the full-height NW tower piers (BPDA tower outline (59.8,131.1), (61.1,132.4), (64.2,138.1)), not F2 arcade columns.
+- Landmarks used:
+  - pillar (55.5,16.8): base and top (F2)
+  - the 3 tower piers
+  - café far end: u, glass base (T+0.12) and glass top (T+2.5)
+- Result:
+  ```
+  pose  x 70.85  z 161.44  eye 2.78  yaw 355.3  pitch -4.5  hfov 97.8
+  rms 31.5 px = 1.58 % of width  -> CHECK
+  ```
+- The worst residuals are the café far-end glass (dv -69 / +42). Its 230 px glass height reads about 1.9x nearer than the plan's (48,9.5). Either the storefront ends nearer the camera than v 9.5, or the camera stands closer to the café than this pose.
+- Still needed:
+  - door jambs (none are visible in this frame)
+  - planter / parapet corners of the west stair head
+  - storefront mullions with known plan positions
+- No geometry change for snell-40.

@@ -13,9 +13,9 @@
  },
  "landmarks": [
   {
-   "name": "ISEC elevator tower NE corner, roof (isec-bridge.js footprint)",
-   "x": 75.84,
-   "z": 189.59,
+   "name": "ISEC elevator tower NE corner, roof (isec-bridge.js footprint, rotated 12.9 deg, commit 58adaf3)",
+   "x": 75.29,
+   "z": 189.38,
    "y": 8.85,
    "u": 715,
    "v": 172
@@ -91,20 +91,20 @@
   },
   {
    "name": "ISEC elevator tower NW corner, roof (dropped landmark)",
-   "x": 72.37,
-   "z": 190.54,
+   "x": 72.12,
+   "z": 191.07,
    "y": 8.85
   }
  ],
- "_note": "eye fixed: photo taken standing on the e3 terrace (T 1.1 + 1.68). Egan curved-glass north end dropped: OSM rounds that corner coarsely (residual > 100 px in every fit). Tower NW roof corner dropped: -56..-86 px in every fit, i.e. the photo shows the tower face ~0.8-1 m wider than the 3.6 m ISEC footprint (reported to the isec-exp-landscape lane); not a Snell element.",
+ "_note": "eye fixed: photo taken standing on the e3 terrace (T 1.1 + 1.68). Egan curved-glass north end dropped: OSM rounds that corner coarsely (residual > 100 px in every fit). Round 7: tower corners from the rotated ISEC footprint (north face parallel to the SW wing); the NW corner is still -61 px with the rotated footprint (photo face ~270 px wide vs 176 px game, about 1.5x the 3.6 m ISEC face), so it stays dropped and is reported to the isec-exp-landscape lane again; not a Snell element.",
  "fixed": {
   "eye": 2.78
  },
  "dropped": [
   {
-   "name": "ISEC elevator tower NW corner, roof",
-   "x": 72.37,
-   "z": 190.54,
+   "name": "ISEC elevator tower NW corner, roof (rotated footprint)",
+   "x": 72.12,
+   "z": 191.07,
    "y": 8.85,
    "u": 985,
    "v": 215

@@ -180,3 +180,22 @@ Blender generator: `research/buildings/snell-library/undercroft/build_undercroft
     - snell-42: the covered terrace on the left must run deeper than the e3 bay.
     - snell-30: the vestibule pier reads about 1.4x taller than the plan allows.
     - isec-exp-24: the Snell west wall is parallel to the elevator tower in the photo; in the model they differ by 13.6 deg, and the tower orientation is the suspect.
+- Round 7 (site-photo-match first, then geometry):
+  - snell-42, at the pose_fit pose (OK 0.86 %):
+    - The camera stood 0.9 m from the library glass corner (uv 48–57 × 27–31). The photo shows an open covered terrace from the camera toward +v, paving at uv (56,30.5), and the far canopy's floor-2 face above it.
+    - The e3 ground-floor glass now stands 8.5 m behind the BPDA roof edge (u 53.1; entrance dep 8.5), and the high bay reaches 7 m in (upDep 7.0).
+    - The e2/e3 corner of the library glass moved from u 57 to 53.1 (plan enclosure and floor, soffit SOFF2). The covered terrace behind the jog pier now runs u 53.1–61, and a new floor-2 face e3HighN closes the deeper bay.
+    - The bike rack runs across the covered terrace in front of its south glazing.
+    - The ground column at e3 s 0.2 was removed: at that pose it would stand 7.5 m from the camera at 0.61–0.71 of the frame, where the photo shows the open stair. The pilaster above the soffit stays.
+  - Planter, conifer and rails projected at the pose: the planter lands at u 562–819 (photo 650–910), the conifer at 686 (photo ~705), and rails 1–3 within 40–100 px.
+    - The photo has a 4th rail at u 1490–1830, which is not modelled.
+    - Back-projection puts the top step about 1 m inside the face line, with deeper treads (the foot lands near u 66). Moving them would overlap the brick court, so it is left for a coordinated change.
+  - snell-40: the round-6 column IDs were wrong. The tall verticals at u 560–740 are the NW tower piers. The refit gives CHECK 1.58 %; the café far end reads about 1.9x nearer than the plan. No geometry change.
+  - snell-30 vs snell-32 (OK 0.51 %): a lower soffit is ruled out as the cause, and the vestibule is not "1–1.5 m nearer". See match/snell-30.md.
+  - ISEC elevator tower rotated 12.9 deg by its owner (north and south faces now parallel to the SW wing): the light well's north end moved from s −1.63 to s −1.18, where the tower's south face meets the wing's west-wall line. The wing–tower gap is 1.18 m; the tower's west face stands 0.44 m east of the wing's west-wall line.
+  - Walk test: the e3SouthCovered walkable overlaps the e3 bay by 0.4 m (it dropped to y 0 at the seam). e2toDeepBay and coveredTerraceOld now stay at y 1.1.
+  - NW wing north face (owner photo court-29 from the snell-curry-court lane, pose OK 1.01 %): the OSM corner (110.7,112.0) projected at about u 265/2000, on the left edge of the frame; the photo shows only the planter there.
+    - The BPDA Smart Model roof corner (111.43,112.66) agrees with the 2023 ortho roof corner, and at the court-29 pose it projects about 8 deg outside the left edge.
+    - The north face now runs straight from (111.43,112.66) to (83.5,127.3), the corner shared with the entrance block. Before, it was the OSM line with kinks at (109.0,112.7), (89.5,123.7) and (87.0,125.2), 0.3–1.1 m too far north. The NE face is unchanged; it is within 0.3 m of the BPDA line.
+    - The low-wing arcade terrace, its edge rail, the podium collider and the lowWing ramp shift inward with the face: 1.13 m at u 0.5, 0.47 m at u 18.4, 0 at u 31.2. The bay width is now 31.53/5 m.
+    - Overlap: the snell-curry-court court_area stops at the old line ((110.4,111.7) → (83.2,127.2)), so a strip up to 1.1 m wide between it and the new face is left unpaved.

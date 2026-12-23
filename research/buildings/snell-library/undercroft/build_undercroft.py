@@ -240,7 +240,7 @@ wall_uv((47.8, 0.0), (49.1, 0.0), 0, T, mat='plinth')
 SOFF2W = [[31.2, 0.0], [35.5, 0.0], [35.5, 3.0], [38.85, 3.0], [38.85, 6.8], [31.2, 6.8]]
 SOFF2 = [[38.85, 7.0], [47.6, 7.0], [47.6, 3.3], [45.3, 3.3], [45.3, 0.0], [49.1, 0.0], [49.1, -0.4], [53.3, -0.45],
          [55.9, -0.5], [56.0, 23.0], [56.5, 23.0], [58.2, 23.0], [58.8, 30.95],
-         [57.0, 30.93], [57.0, 27.0], [48.0, 27.0], [48.0, 9.5], [38.85, 9.5]]
+         [53.1, 30.93], [53.1, 27.0], [48.0, 27.0], [48.0, 9.5], [38.85, 9.5]]   # round 7: e2/e3 corner glass at u 53.1
 SUV = 2.0    # UV density of precast faces next to the soffits
 SOFT = 3.0   # uc-soffit texture tile (m): 2 x 3 smooth precast panels with fine joints (snell-30)
 for sp in (SOFF2W, SOFF2):
@@ -557,12 +557,12 @@ wall_uv(tuple(SWC['p'][3]), tuple(SWC['p'][2]), sy0, F2, mat='pre')      # south
 
 
 # ------------------------------------------------------------------ 9c. e3 door bay paving + covered terrace behind the jog pier
-paving_poly([[57.0, 31.0], [61.61, 31.0], [61.35, 45.67], [57.0, 45.67]], T + 0.006)   # granite paving, whole e3 bay
-E3S = PLAN['e3SouthCovered']['p']                          # (57,45.67) (61,45.67) (61,50.5) (57,50.5)
+paving_poly([[53.1, 31.0], [61.61, 31.0], [61.35, 45.67], [53.1, 45.67]], T + 0.006)   # granite paving, whole e3 bay (back line u 53.1, round 7)
+E3S = PLAN['e3SouthCovered']['p']                          # (53.1,45.67) (61,45.67) (61,50.5) (53.1,50.5)
 paving_poly(E3S, T + 0.004)
 e3p = E3S if signed_area(E3S) > 0 else E3S[::-1]
 poly_face('soffit', [B(*q, F2) for q in e3p], [(q[0] / SOFT, q[1] / SOFT) for q in e3p], down=True)
-(ua, va), (ub, vb) = E3S[0], E3S[3]                      # back (57, 45.67) -> (57, 50.5): dark glazing facing +u
+(ua, va), (ub, vb) = E3S[0], E3S[3]                      # back (53.1, 45.67) -> (53.1, 50.5): dark glazing facing +u
 n = max(1, round((vb - va) / 1.6))
 for k in range(n):
     wall_uv((ua, va + (vb - va) * k / n), (ua, va + (vb - va) * (k + 1) / n), T, T + 2.9, mat='glass', uvs=[(bu0, bv0), (bu1, bv0), (bu1, bv1), (bu0, bv1)])
@@ -581,7 +581,7 @@ obox('pre', tuple(E3S[0]), tuple(E3S[1]), 0.5, F2 - 0.55, F2 + 0.005, top=False,
 # (owner photo isec-exp-24): south of the elevator landing the deck's east edge stands 1.5-2.7 m off the wing's west wall
 # (BPDA line); the slot drops to basement windows (depth not measured: -2.4 assumed). The photo's mesh guard on the deck is
 # the ISEC landing's own south guard (isec-bridge.js); at grade, under the deck edge, the well gets the same stainless frame
-# with woven wire mesh along its open west edge and both ends. Tower SW corner = s -1.63 on the wall line.
+# with woven wire mesh along its open west edge and both ends. Tower SW corner = s -1.18 on the wall line (ISEC tower rotated parallel to the wing, 58adaf3).
 def XZ2UV(x, z):
     dx, dz = x - 110.7, z - 112.0
     return (-0.8681 * dx + 0.4963 * dz, 0.4963 * dx + 0.8681 * dz)
@@ -591,7 +591,7 @@ LW_A, LW_T = (74.08, 195.67), (0.47067, 0.88231)               # wing NW corner,
 LW_N = (-0.88231, 0.47067)                                     # out of the wing (west, toward the bridge deck)
 LW_D = -2.4
 # deck east edge offset from the wall (isec-bridge.js centreline + 2.5 m), minus 0.15 m clearance under the fascia
-LW_EDGE = [(-1.63, 1.53), (0.0, 1.71), (2.0, 1.92), (4.0, 2.13), (6.0, 2.31), (8.0, 2.46), (10.0, 2.56), (12.0, 2.62), (14.5, 2.67), (17.04, 2.66)]
+LW_EDGE = [(-1.18, 1.58), (0.0, 1.71), (2.0, 1.92), (4.0, 2.13), (6.0, 2.31), (8.0, 2.46), (10.0, 2.56), (12.0, 2.62), (14.5, 2.67), (17.04, 2.66)]
 LW_IN = 0.15
 def lw(s_, o_): return XZ2UV(LW_A[0] + LW_T[0] * s_ + LW_N[0] * o_, LW_A[1] + LW_T[1] * s_ + LW_N[1] * o_)
 def wall2(a, b, y0, y1, **k):
@@ -605,7 +605,7 @@ poly_face('plinth', [B(*q, LW_D) for q in fl]); poly_face('plinth', [B(*q, LW_D)
 for i in range(len(lwOut) - 1):                                # outer retaining wall + coping-free top at grade
     wall2(lwOut[i], lwOut[i + 1], LW_D, 0.0, mat='pre')
 wall2(lwWall[0], lwOut[0], LW_D, 0.0, mat='pre'); wall2(lwWall[-1], lwOut[-1], LW_D, 0.0, mat='pre')
-wall2(lw(-1.63, 0.02), lw(0.0, 0.02), LW_D, 0.0, mat='pre')    # return under the tower / wing gap
+wall2(lw(-1.18, 0.02), lw(0.0, 0.02), LW_D, 0.0, mat='pre')    # return under the tower / wing gap
 WS0, WS1 = 0.0, 17.04
 nb_ = max(1, round((WS1 - WS0) / 1.6))
 for k in range(nb_):                                           # basement windows in the wing wall

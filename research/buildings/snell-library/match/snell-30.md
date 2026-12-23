@@ -25,3 +25,18 @@ The photo is 2000 x 1125, ultrawide, taken in the NW undercroft and looking at t
 
 ## Check
 The game shot at the CHECK pose (refs/compare-undercroft-snell-30.png) does not line up, so no verdict is given.
+
+## Round 7: second photo snell-32 (same vestibule pier, seen from the NW steps)
+pose_fit (snell-32-lm.json): x 73.85, z 128.99, eye 1.75, yaw 184.4, pitch 9.1, hfov 99.2. rms 10.1 px = 0.51 %, OK, but just determined (4 landmarks, 7 observations).
+
+Height:
+- In snell-32 the red-sign pier rises 315 px from floor to beam, while the door frame (plan h 2.4 m) is 268 px, on the same face. So the pier top is about 2.8–2.9 m above the floor.
+- The beam over the vestibule front is therefore 0.15–0.45 m below F2 (3.35 m above T).
+- A lower soffit would make the snell-30 discrepancy worse, not better: that photo shows the pier 1.4x taller than predicted. So "lower soffit" does not explain it.
+
+Position:
+- At the snell-32 pose the plan vestibule corner (45.3,2.65) projects to u 1200; the photo pier edge is at u 1375. The plan door centre projects to 1348; the photo has ~1640.
+- Moving the front 1.25 m nearer the snell-30 camera (u 44.05) projects to 1076, which is further off. So "1–1.5 m nearer" does not hold either.
+- Both cameras (snell-30 looking +u, snell-32 looking +v) see the door face almost frontally. The face is probably turned (diagonal) and/or sits further toward +u/+v than the plan has it.
+
+Decision: neither hypothesis as stated. No vestibule change this round. Next step: a joint fit of snell-30 and snell-32, with the vestibule corner position and face angle as unknowns.

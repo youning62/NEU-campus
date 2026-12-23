@@ -60,11 +60,11 @@
    31.0
   ],
   [
-   57.0,
+   53.1,
    30.93
   ],
   [
-   57.0,
+   53.1,
    27.0
   ],
   [
@@ -245,6 +245,18 @@
     45.3,
     0.2
    ]
+  },
+  {
+   "name": "e3HighN",
+   "a": [
+    58.8,
+    30.95
+   ],
+   "b": [
+    54.6,
+    30.97
+   ],
+   "_doc": "floor-2 face closing the deeper e3 high bay against the e2 corner soffit (round 7)"
   }
  ],
  "enclosure": [
@@ -269,11 +281,11 @@
    27.0
   ],
   [
-   57.0,
+   53.1,
    27.0
   ],
   [
-   57.0,
+   53.1,
    30.93
   ]
  ],
@@ -714,7 +726,7 @@
    "name": "lowWing",
    "a": [
     18.4,
-    -1.0
+    -0.53
    ],
    "b": [
     31.2,
@@ -745,6 +757,10 @@
    "p": [
     [
      0.5,
+     1.13
+    ],
+    [
+     31.2,
      0.0
     ],
     [
@@ -757,7 +773,7 @@
     ],
     [
      0.5,
-     2.6
+     3.73
     ]
    ]
   },
@@ -918,11 +934,11 @@
    "p": [
     [
      0.5,
-     -0.15
+     0.98
     ],
     [
      18.4,
-     -0.15
+     0.32
     ]
    ],
    "y": "T",
@@ -932,7 +948,7 @@
    "p": [
     [
      18.4,
-     -0.12
+     0.35
     ],
     [
      31.2,
@@ -947,7 +963,7 @@
    "p": [
     [
      18.4,
-     -1.88
+     -1.41
     ],
     [
      31.2,
@@ -1207,13 +1223,14 @@
   },
   {
    "a": [
-    58.3,
-    46.4
+    59.0,
+    49.7
    ],
    "b": [
-    58.3,
-    49.6
-   ]
+    60.9,
+    49.7
+   ],
+   "_doc": "row across the covered terrace in front of its south glazing (snell-42 u 90-250 at the pose_fit pose, round 7)"
   }
  ],
  "cafe": {
@@ -1367,10 +1384,10 @@
   "y": 0.0
  },
  "e3SouthCovered": {
-  "_doc": "one-storey covered terrace under the main block behind the jog pier (owner photo snell-42: low canopy with dark glazing and bike racks left of the white jog pier, seen past the tall e3 pillar); terrace level, depth estimated",
+  "_doc": "covered terrace behind the jog pier; back glazing on the e3 ground-floor line u 53.1 (8.5 m behind the BPDA roof edge; owner photo snell-42 at the pose_fit pose, round 7)",
   "p": [
    [
-    57.0,
+    53.1,
     45.67
    ],
    [
@@ -1382,9 +1399,11 @@
     50.5
    ],
    [
-    57.0,
+    53.1,
     50.5
    ]
   ]
- }
+ },
+ "enclosure_doc": "round 7: the e2/e3 corner of the library glass moves from u 57 to u 53.1 (snell-42: open covered terrace from the camera at uv 55.5,26.1 toward +v, paving seen at uv 56,30.5)",
+ "lowWing_doc": "round 7: the NW wing north face moved to the BPDA/ortho roof line (corner uv -0.31,0.94 -> uv 31.2,-0.22; owner photo court-29), so the low-wing arcade terrace, its rail and the lowWing ramp shift inward with it (1.13 m at u 0.5, 0.47 m at u 18.4, 0 at u 31.2)"
 }

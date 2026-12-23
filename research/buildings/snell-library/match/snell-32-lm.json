@@ -1,0 +1,74 @@
+{
+ "image": [
+  2000,
+  1125
+ ],
+ "guess": {
+  "x": 71.26,
+  "z": 127.64,
+  "eye": 1.8,
+  "yaw": 150,
+  "pitch": 5,
+  "hfov": 75
+ },
+ "_note": "snell-32: on the NW entrance steps looking SSE at the #LIKEAHUSKY column and the Lower Level vestibule. Used to settle the snell-30 vestibule question (round 7).",
+ "landmarks": [
+  {
+   "name": "#LIKEAHUSKY column (plan uv 40.3,0.45), base centre",
+   "x": 75.94,
+   "z": 132.39,
+   "y": 1.1,
+   "u": 545,
+   "v": 870
+  },
+  {
+   "name": "column (plan uv 39.2,3.0), base centre",
+   "x": 78.16,
+   "z": 134.06,
+   "y": 1.1,
+   "u": 360,
+   "v": 790
+  },
+  {
+   "name": "column (plan uv 44.9,3.0), base centre",
+   "x": 73.21,
+   "z": 136.89,
+   "y": 1.1,
+   "u": 1138,
+   "v": 782
+  },
+  {
+   "name": "library door pair centre (plan mainDoors uv 37.9,3.0)",
+   "x": 79.29,
+   "z": 133.41,
+   "y": 2.0,
+   "u": 100
+  }
+ ],
+ "project": [
+  {
+   "name": "vestibule corner (plan uv 45.3,2.65), base",
+   "x": 72.69,
+   "z": 136.78,
+   "y": 1.1
+  },
+  {
+   "name": "vestibule corner (plan uv 45.3,2.65), at F2",
+   "x": 72.69,
+   "z": 136.78,
+   "y": 4.45
+  },
+  {
+   "name": "vestibule plan door centre (45.3,1.0), base",
+   "x": 71.87,
+   "z": 135.35,
+   "y": 1.1
+  },
+  {
+   "name": "vestibule corner 1.25 m nearer (44.05,2.65), base",
+   "x": 73.78,
+   "z": 136.16,
+   "y": 1.1
+  }
+ ]
+}

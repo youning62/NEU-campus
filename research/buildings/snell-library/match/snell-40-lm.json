@@ -14,7 +14,7 @@
   "pitch": 0,
   "hfov": 100
  },
- "_note": "camera stands on the terrace (T 1.1). Column positions are the plan's arcade grid (snell-undercroft-plan.json columns, set on the BPDA west face line); the cafe corner is the plan enclosure corner.",
+ "_note": "camera stands on the terrace (T 1.1). Column positions are the plan's arcade grid (snell-undercroft-plan.json columns, set on the BPDA west face line); the cafe corner is the plan enclosure corner. Round 7: the tall verticals at u 560-740 are the NW tower piers (full height, BPDA tower outline), not the F2 arcade columns used in round 6; re-identified and refitted.",
  "landmarks": [
   {
    "name": "outer arcade column (plan uv 55.5,16.8), base centre",
@@ -23,27 +23,6 @@
    "y": 1.1,
    "u": 930,
    "v": 690
-  },
-  {
-   "name": "outer arcade column (plan uv 55.5,10.6), centre",
-   "x": 67.78,
-   "z": 148.75,
-   "y": 3.0,
-   "u": 702
-  },
-  {
-   "name": "outer arcade column (plan uv 55.5,4.4), centre",
-   "x": 64.7,
-   "z": 143.36,
-   "y": 3.0,
-   "u": 625
-  },
-  {
-   "name": "NW corner pier (plan uv 55.5,0.0), centre",
-   "x": 62.52,
-   "z": 139.54,
-   "y": 3.0,
-   "u": 580
   },
   {
    "name": "cafe storefront far end (plan uv 48,9.5)",
@@ -59,6 +38,43 @@
    "y": 4.45,
    "u": 930,
    "v": 285
+  },
+  {
+   "name": "NW tower SW corner pier (TOWER 64.2,138.1, BPDA), full-height edge",
+   "x": 64.2,
+   "z": 138.1,
+   "y": 4.0,
+   "u": 702
+  },
+  {
+   "name": "NW tower west pier (TOWER 61.1,132.4)",
+   "x": 61.1,
+   "z": 132.4,
+   "y": 4.0,
+   "u": 625
+  },
+  {
+   "name": "NW tower NW pier (TOWER 59.8,131.1)",
+   "x": 59.8,
+   "z": 131.1,
+   "y": 4.0,
+   "u": 580
+  },
+  {
+   "name": "cafe storefront far end, glass base (T+0.12)",
+   "x": 73.74,
+   "z": 144.07,
+   "y": 1.22,
+   "u": 1068,
+   "v": 640
+  },
+  {
+   "name": "cafe storefront far end, glass top under the orange band (T+2.5)",
+   "x": 73.74,
+   "z": 144.07,
+   "y": 3.6,
+   "u": 1068,
+   "v": 410
   }
  ],
  "project": [

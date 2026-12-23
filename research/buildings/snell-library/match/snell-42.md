@@ -36,3 +36,42 @@ The pose is 5.6 m north of the round-5 eyeballed pose (74.96,167.85, hfov 82).
 | foreground steps + double rails | 0.35-0.92, running down to the right | 0.35-0.8 | rails and direction match; the game step edge sits further right |
 | left: covered terrace under the floor-2 soffit, white column, bike racks, deep glazing | 0-0.25 | solid floor-2 facade with ground glazing close to the camera | MISMATCH: at the solved pose the e3 bay glazing / one-storey strip is too close. The covered terrace has to run deeper (further NE) than the plan's e3 bay. This needs a geometry change in a later round. |
 | Cor-Ten curved stair parapet | long, 0.5-0.92 | short | ISEC lane |
+
+## Round 7 (geometry changed after the check above)
+- The left third is now an open, deep covered terrace. The camera at uv (55.5,26.1) had stood 0.9 m from the library glass corner.
+  - The ground-floor glass now runs on the u 53.1 line, 8.5 m behind the BPDA roof edge (the coordinator's 8–10 m).
+  - The high bay is 7 m deep. The far canopy's floor-2 face shows above the terrace, as in the photo.
+  - Wave racks sit across the covered terrace (game u 0.04–0.11; photo 0.045–0.125).
+- The e3 s 0.2 ground column was removed. It projected to 0.61–0.71 of the frame, 7.5 m away; the photo shows open stair there.
+- Projection check of the planter and rails (pose_fit "project"):
+
+  | item | projected u | photo u |
+  |---|---|---|
+  | planter top corners | 562–819 | 650–910 |
+  | conifer | 686 (top v 340) | ~705 (top ~300) |
+  | rail v 36.9 | 734→960 | 695→940 |
+  | rail v 34.75 | 896→1133 | 965→1230 |
+  | rail v 32.4 | 1142→1388 | 1170→1410 |
+  | 4th rail | — | 1490→1830 (not modelled) |
+
+  The planter and conifer are present in the model but hidden behind the terrace edge in the game view.
+- Back-projected step nosings (y 1.1 / 0.6 / 0): the top step is ~1 m inside the e3 face line and the treads are deep (foot near u 66). That lowers the bottom-centre view and exposes the planter. Not changed: the foot would move ~2.7 m into the snell-curry-court brick area, so it needs coordination.
+
+## Round 7b: refit against the rotated ISEC tower (commit 58adaf3)
+The tower NE roof corner moved to (75.29,189.38). The NW corner (72.12,191.07) was tried again and is still −61 px (the photo's tower face is about 270 px wide, against 176 px in the game), so it stays dropped and goes back to the ISEC lane.
+```
+pose  x 75.79  z 161.13  eye 2.78  yaw 170.0  pitch -0.9  hfov 61.4
+  ISEC elevator tower NE corner, roof (rotated)   du +16  dv -3
+  ISEC grand stair foot, centre (u only)          du  +6
+  ISEC grand stair top, centre (u only)           du -23
+  Egan curved glass, east end                     du  +3
+  Snell e3 tall pillar, base centre               du  +0  dv -26
+  Snell e3 jog pier, base centre                  du  -5  dv +29
+rms 19.7 px = 0.99 % of width  -> OK
+shot.mjs cam: 75.79,1.10,161.13,170.0,-0.9,37.0   (shot with --exact)
+  project e3 steps top edge, s 0   u 784 v 798
+  project planter NE corner        u 810 v 749
+  project SW wing NW corner, 10 m  u 786 v 181
+  project tower NW corner (dropped) u 910 v 196
+```
+The camera moves 1 m north, to plan uv (54.7,25.3). That is still in the open e3 bay, 1.6 m west of the u 53.1 glass line.

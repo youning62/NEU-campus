@@ -27,7 +27,10 @@ export const replaces = ['w29566437'];
 // tower west/south sides and the main block's west face follow the BPDA massing / 2023 ortho roof edge: the OSM outline
 // also takes in the open terrace and steps in front of the west arcade (~4.5 m), and has a 'corner block' that is open air.
 const TOWER = [[68.2, 136.3], [65.3, 131.7], [64.0, 128.8], [61.2, 128.0], [60.8, 128.3], [59.8, 131.1], [61.1, 132.4], [64.2, 138.1]];
-const NW_WING = [[110.7, 112.0], [112.0, 114.3], [115.1, 119.6], [87.5, 134.2], [83.5, 127.3], [87.0, 125.2], [89.5, 123.7], [109.0, 112.7]];
+// NW wing: NE corner and north face on the BPDA Smart Model / 2023 ortho roof corner (111.43,112.66) -> (83.5,127.3); the OSM
+// line (corner 110.7,112.0, kinks at 109.0,112.7 / 89.5,123.7 / 87.0,125.2) stood 0.3-1.1 m too far N (owner photo court-29,
+// round 7: from the camera at 113.28,112.55 only the planter is visible where the OSM corner stood)
+const NW_WING = [[111.43, 112.66], [115.1, 119.6], [87.5, 134.2], [83.5, 127.3]];
 const ENTRY = [[83.5, 127.3], [87.5, 134.2], [72.2, 143.2], [68.2, 136.3]];
 const NE_WING = [[139.7, 132.5], [142.1, 137.3], [146.7, 146.3], [149.5, 151.7], [143.0, 154.9], [133.3, 136.0]];
 // SW wing: north + west walls on the BPDA Smart Model corners (NW 74.08,195.67 / SW 83.17,212.71, confirmed by the BPDA 2023
@@ -223,10 +226,10 @@ export async function build(ctx) {
   };
 
   // =============================== NW facade (edge 7, plaza) ===============================
-  // --- low wing: u from (110.7,112) toward (83.5,127.3), 31.3 m, 5 bays x 6.26
+  // --- low wing: u from the NE corner (111.43,112.66) toward (83.5,127.3), 31.53 m, 5 bays x 6.31
   {
-    const e = E(nwW, [110.7, 112.0], [83.5, 127.3]);
-    const L = 31.3, bw = L / 5;
+    const e = E(nwW, NW_WING[0], [83.5, 127.3]);
+    const L = e.L, bw = L / 5;
     recess(e, 0.5, L - 0.5, 4.6, 2.6, { two: false, glassG: 'silver2x2' });
     for (let k = 1; k < 5; k++) column(e, k * bw, -1.0, -0.2, T, 4.6, 0.75);
     // (terrace rail, ramp and walkable: undercroft plan / .blend)
@@ -234,7 +237,7 @@ export async function build(ctx) {
     // pier lines (shallow vertical reveals between bays)
     for (let k = 1; k < 5; k++) K.box(pre, e.F, e.s(k * bw) - 0.3, e.s(k * bw) + 0.3, 4.6, 15.3, -0.01, 0.06);
     // NE end of the wing (on edge 6 line)
-    const e2 = E(nwW, [110.7, 112.0], [115.1, 119.6]);
+    const e2 = E(nwW, NW_WING[0], [115.1, 119.6]);
     group(e2, 4.0, 2, 1.3, 1.75, [F2, F3]);
   }
   // --- entrance block: u from (83.5,127.3) toward (68.2,136.3), 17.75 m
@@ -319,12 +322,16 @@ export async function build(ctx) {
     // e3: (72.6,169.5) -> (80.1,182.1): main west entrance with SNELL LIBRARY (ref 04)
     const e3 = E(main, [72.6, 169.5], [80.1, 182.1]);
     // the double-height bay runs the whole e3 face to the jog corner (owner photo snell-42: tall pillar under the high
-    // soffit, the one-storey canopy only beyond the jog pier; Commons ref 04)
-    entrance(e3, 0.0, e3.L, { dep: 4.6, upDep: 2.8, cols: [], doors: [[2.4, 2.0], [5.1, 2.0]], doorType: 'doorBronze2', surround: true, glassG: 'black2x2', openA: true, openB: true });
+    // soffit, the one-storey canopy only beyond the jog pier; Commons ref 04). Round 7 (snell-42 at the pose_fit pose):
+    // the ground-floor glass stands 8.5 m behind the BPDA roof edge (u 53.1) and the high bay reaches 7 m in, so the
+    // floor-2 face above the far canopy shows over the deep covered terrace as in the photo
+    entrance(e3, 0.0, e3.L, { dep: 8.5, upDep: 7.0, cols: [], doors: [[2.4, 2.0], [5.1, 2.0]], doorType: 'doorBronze2', surround: true, glassG: 'black2x2', openA: true, openB: true });
     // two massive ~1.2 m square columns flank the doors and the letters (Commons ref 04: no middle column); regular
     // 7.1 m grid s 0.2 / 7.3 / (14.4 = jog corner). Located from owner photos snell-42 (column at the terrace edge with
     // the planter in front, none in the 3 m beside the camera) and isec-exp-22 (columns either side of the letters)
-    for (const u of [0.2, 7.3]) column(e3, u, -1.25, 0.05, T, SOFFIT, 1.2);
+    // round 7: no ground column at s 0.2 -- at the snell-42 pose_fit pose (OK, 0.86 %) it would stand 7.5 m from the
+    // camera at u 0.61-0.71 of the frame, where the photo shows the open stair; the pilaster above the soffit stays
+    for (const u of [7.3]) column(e3, u, -1.25, 0.05, T, SOFFIT, 1.2);
     for (const u of [0.2, 7.3]) K.box(pre, e3.F, e3.s(u - 0.6), e3.s(u + 0.6), SOFFIT, 20.4, -0.01, 0.12);
     // main steps run on from the e2 front flight (plan stairs e2Front, v 23-31) across the door bay; the planter in
     // front of the s 7.3 column is in the undercroft plan / .blend (south of it: the ISEC landscape planting bed)
@@ -344,13 +351,13 @@ export async function build(ctx) {
 
   // =============================== SW low wing ===============================
   {
-    // west wall: mesh-guarded light well between it and the ISEC deck's east edge, from the tower's SW corner (s -1.63) to
+    // west wall: mesh-guarded light well between it and the ISEC deck's east edge, from the tower's SW corner (s -1.18, tower now parallel to the wing) to
     // the wing's SW corner (owner photo isec-exp-24; well in the .blend, same offsets as its LW_EDGE table)
     {
       const A = [74.08, 195.67], t = [0.47067, 0.88231], n = [-0.88231, 0.47067];
       const at = (s, o) => [A[0] + t[0] * s + n[0] * o, A[1] + t[1] * s + n[1] * o];
-      const edge = [[-1.63, 1.53], [0, 1.71], [2, 1.92], [4, 2.13], [6, 2.31], [8, 2.46], [10, 2.56], [12, 2.62], [14.5, 2.67], [17.04, 2.66]];
-      ctx.colliders.addPolyline([at(-1.63, 0), ...edge.map(([s, d]) => at(s, d - 0.15)), at(17.04, 0)], 0, 1.07);
+      const edge = [[-1.18, 1.58], [0, 1.71], [2, 1.92], [4, 2.13], [6, 2.31], [8, 2.46], [10, 2.56], [12, 2.62], [14.5, 2.67], [17.04, 2.66]];
+      ctx.colliders.addPolyline([at(-1.18, 0), ...edge.map(([s, d]) => at(s, d - 0.15)), at(17.04, 0)], 0, 1.07);
       // the well floor is below grade and the engine's ground planes cover y < 0: as site-snell-curry-court does for its
       // sunken landing, the Snell GLB draws first (renderOrder -2) and an invisible depth cap over the well outline
       // (renderOrder -1, y 0.04) keeps the ground and paving layers off it
@@ -551,13 +558,14 @@ function groundLevel(ctx) {
   }
   { const [x, z] = W(PLAN.likeAHusky.uv); C.addCircle(x, z, PLAN.likeAHusky.r, 0, L.soffit, 10); }
   // podium faces where no stair / ramp meets the terrace
-  C.addPolyline(P([[0.5, 0.0], [18.4, 0.0]]), 0, T0);
+  C.addPolyline(P([[0.5, 1.13], [18.4, 0.47]]), 0, T0);   // low-wing terrace edge on the BPDA north face (round 7)
   C.addPolyline(P([[47.8, -2.28], [47.8, 0.0], [49.1, 0.0]]), 0, T0);
   C.addPolyline(P([[31.2, -1.88], [32.7, -1.88]]), 0, T0);
   // e2 colonnade podium, SW covered ground floor (back + end walls)
   for (const [a, b] of PLAN.podium) C.addPolyline(P([a, b]), 0, T0);
   { const q = PLAN.swCovered.p; C.addPolyline(P([q[0], q[4], q[3], q[2]]), 0, L.F2); }
-  { const q = PLAN.e3SouthCovered.p; Wk.addFlat(P(q), T0); C.addPolyline(P([q[0], q[3], q[2], q[1]]), 0, L.F2); }
+  { const q = PLAN.e3SouthCovered.p; Wk.addFlat(P([[q[0][0], q[0][1] - 0.4], [q[1][0], q[1][1] - 0.4], q[2], q[3]]), T0);   // 0.4 m overlap with the e3 recess floor (no seam drop)
+    C.addPolyline(P([q[0], q[3], q[2], q[1]]), 0, L.F2); }
   // planters
   for (const p of PLAN.planters) { const y0 = p.base === 'T' ? T0 : 0; C.addPolygon(P(p.p), y0, (p.base === 'T' ? T0 : T0) + p.h); }
   // rails (pipe / stainless): low walls the player can't cross
