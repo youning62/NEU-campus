@@ -96,3 +96,20 @@ shot.mjs cam (feet y, vfov for 16:9): 98.94,0.00,85.65,125.9,5.3,73.5
 - Warm grey: texture base (170,159,143), vertex warmth +5–10 %, aiming at the photo's ~#9c958a.
 - The shot still uses the round-7 refit pose. Fly mode clamps its feet (-0.53) to the floor at -0.04, so the eye is
   ~0.5 m high here too.
+
+## Round 10: real shots
+- The walk-relative datum (camera ground -0.45) put the camera 0.5 m under this module's walk once the clamp was gone.
+  So landmark heights are now absolute game heights.
+- Free eye runs away (2.51). Free x,z with eye 1.56 gives (99.09,83.10) at 1.48 %, but that spot is 0.9 m from a Curry
+  stone pier at (98.3,83.4), which would fill the frame centre and does not appear in the photo.
+- Saved: x,z held at (98.80,84.52), eye 1.56: yaw 126.7, pitch 3.9, rms 31.0 px = 1.55 % **CHECK**. Shot `r10-c28`, feet -0.12.
+- Compare: `refs/compare-court-28.png`.
+
+| # | element | result | pos | orient | scale | count | material |
+|---|---|---|---|---|---|---|---|
+| 1 | island near (east) curb | **miss**: the photo curb sweeps from (215,400) to the bottom centre (960 px), with boulders 1–2 m from the lens. The game curb runs almost level at v~400, 4–5 m away | fail | fail | – | 1 | ok |
+| 2 | boulders | warm grey, 4 shapes, along the curb; read farther and smaller than the photo, because of row 1 | ok on the curb | ok | ok | ~10 | ok |
+| 3 | birches u~410, 600–660 | present, white | ok | ok | ok | 2 groups | ok |
+| 4 | spruce, right | gone | – | – | – | 0 | – |
+| 5 | 4-step stair + rails, far left | stair top +45 px, foot −29 px | ok | ok | ok | ok | ok |
+| 6 | N-planter rhododendrons, right | game masses ~1.8–2.4 m against ~1–1.5 m in the photo | ok | – | too tall | – | ok |

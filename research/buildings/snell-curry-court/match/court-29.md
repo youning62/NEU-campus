@@ -144,3 +144,18 @@ Projections before modelling (pose at hfov 69.4, the earlier fit):
   site-sculpture-court / site-core paving at 0.07 (building-issues 12), not the lowered walk at -0.53. So every court-29
   game shot has the eye ~0.6–0.7 m too high (game camera y 1.68 measured, wanted ~1.01), and the near field sits
   ~100–140 px lower than the photo. The plan is checked by projection instead: `refs/overlay-court-29-plan.jpg`.
+
+## Round 10: real shots (fly mode no longer clamps the camera, tools 15e836f)
+Shot `r10-c29` at the round-9 pose, feet -0.67: this photo's landmark heights are relative to the Curry walk (YC -0.53),
+so feet = -0.53 + (1.54 - 1.68). The round-9 shot caveat no longer applies. Compare: `refs/compare-court-29.png`; night:
+`refs/night-court-21h.png`.
+
+| # | element | offset (game minus photo, % width) | pos | orient | scale | count | material |
+|---|---|---|---|---|---|---|---|
+| 1 | SE planter wall, walk side | front edge leaves the frame bottom at u~330 (960 px), as in the photo | ok | ok | ok | 1 | ok |
+| 1b | its south return to the seat drum | visible bottom-left in the game; the photo shows mulch and only the drum there | ~1 m too far N or the return is lower in reality | – | – | – | – |
+| 2 | path stair, rails, drum | rails u 185–430 against 250–410 in the photo; drum within ~2 % | ok | ok (side-on, looped double rails) | ok | 4 risers | ok |
+| 3 | 4-step stair, far | within 2 % | ok | ok | ok | ok | ok |
+| 4 | Curry corner columns | facade from u~630 against 600 in the photo | ok | ok | ok | 2 | glass reads darker than the photo |
+| 5 | trees, middle | bare; one N-planter spruce at u~340 (kept, snell-35) | ok | – | – | – | – |
+| – | foreign | dark-red raised paving slab at the bottom right (site-core / sculpture-court at 0.07–0.27, building-issues 12); streetscape leafy trees (routed) | | | | | |

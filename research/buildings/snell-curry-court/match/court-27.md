@@ -75,3 +75,15 @@ The treads are hidden by the island. The stair's N rail is visible at u 467–56
 - The free eye of 1.23 is below a 1.3 m physical bound, so the saved pose fixes eye at 1.4 m.
 - The rail top end fits within 9 px. The low end is ~30 px (~0.4 m at 20 m) left of the photo, so the stair foot agrees
   within ~0.4 m. No move: this is consistent with round 7's verdict that court-27 and the ortho are right.
+
+## Round 10: real shot
+Shot `r10-c27` at the saved pose (eye 1.4, feet 0.07 + 1.4 - 1.68 = -0.21). Compare: `refs/compare-court-27.png`.
+
+| # | element | result | pos | orient | scale | count | material |
+|---|---|---|---|---|---|---|---|
+| 1 | island outline, N tip and W end | within ~2 % | ok | ok | ok | 1 | ok |
+| 2 | island edge stones | **miss**: the photo shows flat pale slabs along the N and W curb. Since round 9 the game has round boulders there (court-28's east side has round ones) | ok | – | – | ok | shape wrong on this side |
+| 3 | birch clump, centre | white trunks, position ok | ok | ok | ok | ok | ok |
+| 4 | bins, banners, Snell entrance | ok | ok | – | ok | ok | ok |
+| 5 | right side: granite strip and walk, then the planter | **miss**: game rhododendron masses fill the lower right from u~490 (960 px). The photo has open paving and a granite strip to u~720, with the planter only beyond | fail | – | too big | – | ok |
+| – | Snell facade at the left | building module (not this lane) reads bigger and plainer than the photo | | | | | |

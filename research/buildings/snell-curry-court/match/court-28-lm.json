@@ -6,22 +6,24 @@
  "guess": {
   "x": 99.5,
   "z": 88.5,
-  "eye": 1.6,
+  "eye": 1.2,
   "yaw": 140,
   "pitch": 0,
   "hfov": 106
  },
  "fixed": {
-  "eye": 1.6,
-  "hfov": 106.0
+  "hfov": 106.0,
+  "eye": 1.56,
+  "x": 98.8,
+  "z": 84.52
  },
- "note": "y in game metres; camera stands on the lowered walk (feet ~YC -0.53 .. -0.35), eye 1.6 above it: landmark y below are game heights + 0.45 so the eye datum is the walk at -0.45; ultra-wide (0.5x) lens, hfov free; hfov fixed 106 (iPhone 0.5x, free fit 107.6); island S-end curb and stair-top moved to project: with them the fit is BAD (they disagree with the far landmarks by 100+ px -> plan check); round 7: refit with the stair top as a landmark (coordinator), bins moved to project (their plan position came from court-27)",
+ "note": "Round 10: x,z held at the round-7 refit spot (98.80,84.52): the free fit (99.09,83.10, 1.48 %) puts the camera 0.9 m from a Curry stone pier at (98.3,83.4) that would fill the frame centre, which the photo does not show. Round 10: landmark y are absolute game heights; eye is the absolute eye height. Free eye runs away (2.51 m); fixed at 1.56 = the model walk at the camera (~-0.04) + 1.6. The round-7 walk-relative datum (-0.45) put the camera 0.5 m under the model walk once the shot camera stopped clamping. y in game metres; camera stands on the lowered walk (feet ~YC -0.53 .. -0.35), eye 1.6 above it: landmark y below are game heights + 0.45 so the eye datum is the walk at -0.45; ultra-wide (0.5x) lens, hfov free; hfov fixed 106 (iPhone 0.5x, free fit 107.6); island S-end curb and stair-top moved to project: with them the fit is BAD (they disagree with the far landmarks by 100+ px -> plan check); round 7: refit with the stair top as a landmark (coordinator), bins moved to project (their plan position came from court-27)",
  "landmarks": [
   {
    "name": "Snell tower right (W) corner, roof 22.8",
    "x": 61.2,
    "z": 128.0,
-   "y": 23.25,
+   "y": 22.8,
    "u": 830,
    "v": 350
   },
@@ -29,7 +31,7 @@
    "name": "Snell tower left corner, roof 22.8",
    "x": 68.2,
    "z": 136.3,
-   "y": 23.25,
+   "y": 22.8,
    "u": 690,
    "v": 352
   },
@@ -37,14 +39,14 @@
    "name": "Snell green sculpture column",
    "x": 75.9,
    "z": 132.4,
-   "y": 2.5,
+   "y": 2.05,
    "u": 605
   },
   {
    "name": "4-step stair bottom step, centre",
    "x": 95.65,
    "z": 96.0,
-   "y": -0.08,
+   "y": -0.53,
    "u": 430,
    "v": 785
   },
@@ -52,7 +54,7 @@
    "name": "lamp 5 with yellow/red banners (88.9,117.0), globe",
    "x": 88.9,
    "z": 117.0,
-   "y": 4.29,
+   "y": 3.84,
    "u": 452,
    "v": 505
   },
@@ -60,7 +62,7 @@
    "name": "4-step stair top, centre",
    "x": 94.6,
    "z": 96.0,
-   "y": 0.52,
+   "y": 0.07,
    "u": 455,
    "v": 722
   }
