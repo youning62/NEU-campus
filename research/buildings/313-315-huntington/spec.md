@@ -100,6 +100,12 @@ pickets. No photo textures: brick has a 256 px procedural running-bond colour ti
 material is a plain PBR colour with an honest name for the phase-2 pass. The JS module is unchanged (colliders, labels,
 doors, walkable stoops).
 
+Detail by height (brief, 2026-12-23), applied by sill / element height in rowkit (`zone()`): zone A (basement, F1, F2,
+shop storeys, entrances, stoops, storefronts) full detail with lower-sash stiles, blinds, sills with undersides; zone B
+(F3, sills ~8.6 m) frame + mullion + meeting rail, sill/lintel as simple boxes; zone C (F4-F5, sills >= 10.9 m) one
+inset panel per window (dark glass, front-only frame ring, no rails), railings with coarser pickets, cornice brackets as
+single extruded blocks, rustication above 12 m as a flat face with joint strips. Bay/window counts and colours unchanged.
+
 ### Measurements used
 - 315: swell bow u 0.35-7.75 (sagitta 0.9, 7 facets, windows on facets 1/3/5); court mouth u 8.14-12.26; 313: bow u 12.41-16.21 (sag 1.0, 6 facets, windows 1/4) + flat middle with windows at 17.95 / 20.45.
 - Windows 0.85 x 1.65 (bow facets 0.8), sills 5.5 / 8.6 / 11.7 / 14.75, white sashes, stone sills, dark brick soldier heads.
@@ -112,7 +118,7 @@ doors, walkable stoops).
 - **No references (not invented, left as imported; please ask the owner for photos):** Light court interior walls (behind the mouth), rear alley wall with two bows, party walls, roof: no imagery; left as imported.
 
 ### Budget
-Draw calls / tris before 6 / 10.1k (GLB of the JS import), after 20 / 9.5k (one mesh per material; small-building budget 20k).
+Draw calls / tris before 6 / 10.1k (GLB of the JS import), after 20 / 9.0k (one mesh per material; small-building budget 20k).
 
 ### Compares (photo | game at the same pose, `tools/shot.mjs --exact`)
 - `compare/compare-front-964419523137878.png`

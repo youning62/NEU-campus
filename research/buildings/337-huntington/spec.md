@@ -45,6 +45,12 @@ pickets. No photo textures: brick has a 256 px procedural running-bond colour ti
 material is a plain PBR colour with an honest name for the phase-2 pass. The JS module is unchanged (colliders, labels,
 doors, walkable stoops).
 
+Detail by height (brief, 2026-12-23), applied by sill / element height in rowkit (`zone()`): zone A (basement, F1, F2,
+shop storeys, entrances, stoops, storefronts) full detail with lower-sash stiles, blinds, sills with undersides; zone B
+(F3, sills ~8.6 m) frame + mullion + meeting rail, sill/lintel as simple boxes; zone C (F4-F5, sills >= 10.9 m) one
+inset panel per window (dark glass, front-only frame ring, no rails), railings with coarser pickets, cornice brackets as
+single extruded blocks, rustication above 12 m as a flat face with joint strips. Bay/window counts and colours unchanged.
+
 ### Measurements used
 - Window columns as spec (Opera 15, pavilion 3, main 12 incl. the entrance column), 0.95 m wide: basement 0.45 h 0.8, F1 2.9 h 1.75, F2-F5 5.95 / 8.95 / 11.95 / 14.95 h 1.65 (F5 heads under the bed band).
 - **Correction: sashes are dark bronze/black** (close-up 2708429382931344, Opera Place 3797375623758294), not white.
@@ -53,14 +59,14 @@ doors, walkable stoops).
 - Entrance u 8.2 (main): round arch r 0.85, spring 3.6, limestone ring + keystone, jambs, double door, fanlight; 5-step stoop to 0.9 with iron rails; lantern.
 - Balconies: pavilion pair (F2, F5), main pairs at 3.65 / 12.65 (F2, F3, F5) and 20.05 (F2, F5): F2 stone slab on consoles with solid balustrade, upper ones iron rails.
 - Basement areaways: dark sunken floor + iron railing 0.95 m out along all street faces (break at the stoop).
-- Tri budget: lower-sash stiles and sill undersides omitted here (186 windows) to stay under 20k.
+
 
 ### References
 - With references: Mapillary 2401652343704737 / 1458952498926278 (Huntington frontal), 2708429382931344 (entrance), 3797375623758294 / 1499203612104382 (Opera Place), 1618406346153821 / 1143516821715270 (corner), 2261308061096140. (CC-BY-SA 4.0; poses in `mapillary/mapillary.json`).
 - **No references (not invented, left as imported; please ask the owner for photos):** Court walls (edges 4-13), light-well walls, rear NW wall (edge 15), ROTC party wall, roof: no imagery; left as imported. Note: the low-sun frontal 2401652343704737 washes the salmon brick out to buff; colour kept from the overcast close-up + Opera Place.
 
 ### Budget
-Draw calls / tris before 8 / 24.5k (JS meshes), after 22 / 19.9k (one mesh per material; small-building budget 20k).
+Draw calls / tris before 8 / 24.5k (JS meshes), after 22 / 18.6k (one mesh per material; small-building budget 20k).
 
 ### Compares (photo | game at the same pose, `tools/shot.mjs --exact`)
 - `compare/compare-huntington-2401652343704737.png`

@@ -29,7 +29,7 @@ doorm = Mat('wood_door_dark', '#3a2a20', 0.6)
 ac = Mat('metal_ac_unit', '#c9c6bd', 0.5, 0.2)
 lampg = Mat('lamp_lantern', '#ffd9a0', 0.4, emit='#ffd9a0')
 areaway = Mat('concrete_areaway_dark', '#2a2724', 0.95)
-WK = K.Win(frame, glass, glass_lit, trim, ac=ac, seed=337, blind=blind, blind_frac=0.55, stiles=False, sill_faces='ftlr')
+WK = K.Win(frame, glass, glass_lit, trim, ac=ac, seed=337, blind=blind, blind_frac=0.55)
 
 FO = Frame((11.2, -109.6), (25.9, -83.0))     # Opera Place, faces WSW
 FC = Frame((25.9, -83.0), (33.0, -87.1))      # Huntington corner pavilion (1.1 m behind the main front)

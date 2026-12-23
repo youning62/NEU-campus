@@ -12,6 +12,17 @@ import bpy, bmesh, math, os, random
 import numpy as np
 from mathutils import Vector
 
+# ------------------------------------------------------------------------------------------------ detail by height
+# research/FACADE_CLOUD_BRIEF.md "Detail by height": zone A grade..~8 m (+ anything walkable) full detail; zone B floor 3
+# (~8-12 m) recessed opening + frame + main mullions; zone C floor 4+ (>~12 m) one inset panel per window, dark glass,
+# simple frame, simple extrusions. Classified by the window sill / element base height y.
+ZB, ZC = 7.6, 10.9
+
+
+def zone(y):
+    return 'A' if y < ZB else ('B' if y < ZC else 'C')
+
+
 # ------------------------------------------------------------------------------------------------ frames
 class Frame:
     def __init__(self, a, b):
@@ -391,19 +402,24 @@ def dh_window(B, K, F, u, y, w, h, depth=0.2, lights=1, ac=False, sill=True, lin
     sw = gw + 0.035                       # lower sash face
     t = frame_w
     # outer frame (visible faces only)
-    B.box(K.frame, F, u0, u1, y1 - t, y1, gw, fw, 'fd')
-    B.box(K.frame, F, u0, u1, y, y + t, gw, fw, 'ft')
-    B.box(K.frame, F, u0, u0 + t, y, y1, gw, fw, 'fr')
-    B.box(K.frame, F, u1 - t, u1, y, y1, gw, fw, 'fl')
+    zc = zone(y) == 'C'
+    B.box(K.frame, F, u0, u1, y1 - t, y1, gw, fw, 'f' if zc else 'fd')
+    B.box(K.frame, F, u0, u1, y, y + t, gw, fw, 'f' if zc else 'ft')
+    B.box(K.frame, F, u0, u0 + t, y + t, y1 - t, gw, fw, 'f' if zc else 'fr')
+    B.box(K.frame, F, u1 - t, u1, y + t, y1 - t, gw, fw, 'f' if zc else 'fl')
     mull = 0.09
+    z = zone(y)
     cells = []
     for i in range(lights):
         a = u0 + t + (w - 2 * t) * i / lights + (mull / 2 if i else 0)
         b = u0 + t + (w - 2 * t) * (i + 1) / lights - (mull / 2 if i < lights - 1 else 0)
         cells.append((a, b))
-        if i: B.box(K.frame, F, a - mull, a, y, y1, gw, fw, 'flr')
+        if i: B.box(K.frame, F, a - mull, a, y, y1, gw, fw, 'f' if z == 'C' else 'flr')
     ym = y + t + (h - 2 * t) * 0.5
     for a, b in cells:
+        if z == 'C':                                                            # zone C: inset panel, dark glass
+            B.rect(K.glass, F, a, b, y + t, y1 - t, gw)
+            continue
         g = K.g()
         B.rect(g, F, a, b, y + t, y1 - t, gw)
         if K.blind and K.rng.random() < K.blind_frac:                          # roller blind / shade drawn down
@@ -411,14 +427,14 @@ def dh_window(B, K, F, u, y, w, h, depth=0.2, lights=1, ac=False, sill=True, lin
             B.rect(K.blind, F, a, b, yb, y1 - t, gw + 0.006)
         st = 0.045
         B.box(K.frame, F, a, b, ym - 0.025, ym + 0.035, gw, sw, 'ft')           # meeting rail
-        if K.stiles:
-            B.box(K.frame, F, a, a + st, y + t, ym, gw, sw, 'fr')               # lower sash stiles
+        if K.stiles and z == 'A':
+            B.box(K.frame, F, a, a + st, y + t, ym, gw, sw, 'fr')               # lower sash stiles (zone A only)
             B.box(K.frame, F, b - st, b, y + t, ym, gw, sw, 'fl')
     if ac and K.ac:
         aw = min(0.66, w - 0.2)
         B.box(K.ac, F, u - aw / 2, u + aw / 2, y + t, y + t + 0.4, gw - 0.25, gw + 0.22, 'ftlr')
     if sill:
-        B.box(K.sill, F, u0 - sill_ext, u1 + sill_ext, y - sill_h, y, wall_w - 0.02, wall_w + sill_proj, K.sill_faces)
+        B.box(K.sill, F, u0 - sill_ext, u1 + sill_ext, y - sill_h, y, wall_w - 0.02, wall_w + sill_proj, K.sill_faces if zone(y) == 'A' else 'ft')
     if lintel == 'flat':
         B.box(K.lintel, F, u0 - lintel_ext, u1 + lintel_ext, y1, y1 + lintel_h, wall_w - 0.02, wall_w + lintel_proj, 'ft')
     elif lintel == 'key':
@@ -541,6 +557,9 @@ def brackets_along(B, mat, F, u0, u1, y0, y1, proj, pitch=1.05, pair=0.22, w=0.1
         uc = u0 + L * (k + 0.5) / n
         for s in ((-pair / 2, pair / 2) if pair else (0,)):
             u = uc + s
+            if y0 >= ZC:                                                       # zone C: one simple extruded block
+                B.box(mat, F, u - w / 2, u + w / 2, y0 + h * 0.3, y1, 0, proj * 0.8, 'fdlr')
+                continue
             B.box(mat, F, u - w / 2, u + w / 2, y0 + h * 0.45, y1, 0, proj, 'fdlr')        # scroll head under the lip
             B.box(mat, F, u - w / 2 * 0.9, u + w / 2 * 0.9, y0, y0 + h * 0.45, 0, proj * 0.4, 'flr')    # tapering tail
 
@@ -563,7 +582,9 @@ def dentils_along(B, mat, F, u0, u1, y0, y1, proj, pitch=0.2, w=0.1):
 
 # ------------------------------------------------------------------------------------------------ iron / balconies / stoops
 def railing(B, mat, F, u0, u1, y, h=0.95, w=0.0, step=0.15, rail=0.05, returns=None):
-    """iron railing: top + bottom rails, single-quad pickets (double-sided material). returns = depth back to the wall."""
+    """iron railing: top + bottom rails, single-quad pickets (double-sided material). returns = depth back to the wall.
+    Zone C (y >= ZC): pickets at >= 0.25 m (reads the same from the street)."""
+    if y >= ZC: step = max(step, 0.25)
     def run(G, a, b, ww):
         B.box(mat, G, a, b, y + h - rail, y + h, ww - 0.025, ww + 0.025, 'ftdb')
         B.box(mat, G, a, b, y + 0.08, y + 0.11, ww - 0.015, ww + 0.015, 'fb')
@@ -725,9 +746,21 @@ def report(slug):
 
 
 # ------------------------------------------------------------------------------------------------ more helpers
-def rusticated(B, mat, groove_mat, F, u0, u1, y0, y1, ops=(), course=0.5, groove=0.05, proj=0.035):
+def rusticated(B, mat, groove_mat, F, u0, u1, y0, y1, ops=(), course=0.5, groove=0.05, proj=0.035, _split=True):
     """channel-jointed (rusticated) stone: course faces proud by `proj`, horizontal grooves at w=0, step faces.
     Openings cut through; reveals are NOT made here (call reveals() for the whole height)."""
+    if _split and y1 > 12.0 and y0 < 12.0:
+        ysplit = y0 + math.ceil((12.0 - y0) / course - 1e-9) * course
+        rusticated(B, mat, groove_mat, F, u0, u1, y0, min(ysplit, y1), ops, course, groove, proj, _split=False)
+        if ysplit < y1 - 1e-3: rusticated(B, mat, groove_mat, F, u0, u1, ysplit, y1, ops, course, groove, proj, _split=False)
+        return
+    if y0 >= 12.0 - 1e-3:                                                     # zone C: flat face + painted joints
+        wall(B, mat, F, u0, u1, y0, y1, ops, w=0.0, reveal=False)
+        y = y0
+        while y < y1 - 1e-3:
+            wall(B, groove_mat, F, u0, u1, y, min(y1, y + groove), ops, w=0.004, reveal=False)
+            y += course
+        return
     y = y0
     while y < y1 - 1e-3:
         yg = min(y1, y + groove); yc = min(y1, y + course)

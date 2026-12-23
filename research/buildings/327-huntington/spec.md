@@ -63,6 +63,12 @@ pickets. No photo textures: brick has a 256 px procedural running-bond colour ti
 material is a plain PBR colour with an honest name for the phase-2 pass. The JS module is unchanged (colliders, labels,
 doors, walkable stoops).
 
+Detail by height (brief, 2026-12-23), applied by sill / element height in rowkit (`zone()`): zone A (basement, F1, F2,
+shop storeys, entrances, stoops, storefronts) full detail with lower-sash stiles, blinds, sills with undersides; zone B
+(F3, sills ~8.6 m) frame + mullion + meeting rail, sill/lintel as simple boxes; zone C (F4-F5, sills >= 10.9 m) one
+inset panel per window (dark glass, front-only frame ring, no rails), railings with coarser pickets, cornice brackets as
+single extruded blocks, rustication above 12 m as a flat face with joint strips. Bay/window counts and colours unchanged.
+
 ### Measurements used
 - Front 22.05 m; 4 canted 45-degree bays (u 0.75-3.85 / 6.35-9.45 / 13.15-16.25 / 18.5-21.6), projection 0.75.
 - Painted rusticated base 0.2-5.0 (0.5 m courses) with a plain sign fascia 2.0-2.45 + cap; belt 5.0-5.3; orange-red brick above.
@@ -78,7 +84,7 @@ doors, walkable stoops).
 - **No references (not invented, left as imported; please ask the owner for photos):** Light courts (with 331 / 319), rear alley wall, roof, central light well: no imagery; left as imported.
 
 ### Budget
-Draw calls / tris before 7 / 19.3k (JS meshes), after 21 / 16.9k (one mesh per material; small-building budget 20k).
+Draw calls / tris before 7 / 19.3k (JS meshes), after 21 / 15.3k (one mesh per material; small-building budget 20k).
 
 ### Compares (photo | game at the same pose, `tools/shot.mjs --exact`)
 - `compare/compare-front-29775189328752879.png`

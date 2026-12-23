@@ -59,6 +59,12 @@ pickets. No photo textures: brick has a 256 px procedural running-bond colour ti
 material is a plain PBR colour with an honest name for the phase-2 pass. The JS module is unchanged (colliders, labels,
 doors, walkable stoops).
 
+Detail by height (brief, 2026-12-23), applied by sill / element height in rowkit (`zone()`): zone A (basement, F1, F2,
+shop storeys, entrances, stoops, storefronts) full detail with lower-sash stiles, blinds, sills with undersides; zone B
+(F3, sills ~8.6 m) frame + mullion + meeting rail, sill/lintel as simple boxes; zone C (F4-F5, sills >= 10.9 m) one
+inset panel per window (dark glass, front-only frame ring, no rails), railings with coarser pickets, cornice brackets as
+single extruded blocks, rustication above 12 m as a flat face with joint strips. Bay/window counts and colours unchanged.
+
 ### Measurements used
 - Front 15.25 m; canted bays u 0.35-4.95 and 10.6-15.2, projection 0.9 (45-degree facets).
 - **Correction (1693092152394105 close-up): the whole front is channel-jointed cream stone** (0.51 m courses, 4.5 cm joints), not only the base; the earlier cream-brick upper body is replaced.
@@ -73,7 +79,7 @@ doors, walkable stoops).
 - **No references (not invented, left as imported; please ask the owner for photos):** Light courts (with ROTC 335 / 327), rear (4 bows on the alley), roof: no imagery; left as imported.
 
 ### Budget
-Draw calls / tris before 7 / 14.9k (JS meshes), after 20 / 15.8k (one mesh per material; small-building budget 20k).
+Draw calls / tris before 7 / 14.9k (JS meshes), after 20 / 14.5k (one mesh per material; small-building budget 20k).
 
 ### Compares (photo | game at the same pose, `tools/shot.mjs --exact`)
 - `compare/compare-front-1133122639361141.png`
