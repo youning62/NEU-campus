@@ -100,3 +100,6 @@ lvBrick (512² brick map, neuMapSRGB=1), lvStone, lvFrameDark, glassLevine, lvIn
 - **Facades with NO usable reference (owner photos needed):** the NE end wall facing the parking lot (only a distant,
   tree-blocked view, 3600503940111563), the three SE light courts and the SE ends of the rear wings (stand in the
   parking lot / alley south-east of Levine and face north-west), and the roof (bulkheads from BPDA + aerial).
+- **Detail by height (lead update 4318e11):** not re-cut. The r1 mesh is baked per material (no generator in the repo),
+  and its upper-floor windows are already simple 1/1 units; its 33.4k tris are within the 80k budget. If the lead wants
+  zone-C simplification here, the building needs a from-scratch generator like ROTC's.

@@ -119,8 +119,12 @@ def wall(mat, F, u0, u1, y0, y1, ops, d=0.0, reveal=True):
         if oy1 <= y1 + 1e-6: face(rm, [p(b, e, d), p(a, e, d), p(a, e, -dep), p(b, e, -dep)])
         if oy0 >= y0 - 1e-6: face(rm, [p(a, c, d), p(b, c, d), p(b, c, -dep), p(a, c, -dep)])
 
+ZONE_C = 11.0   # detail by height (lead, 2026-12-23): floors 4+ (sill >= 11 m) only need relief + colour from the ground
+
 def window(F, u, y, w, h, ops, dep=RD, lintel=True, sill=True, mid=True, ac=False, trim='limestone'):
-    """1/1 double-hung window: reveal opening, white frame + meeting rail, glass, flat stone lintel, stone sill."""
+    """1/1 double-hung window: reveal opening, white frame + meeting rail, glass, flat stone lintel, stone sill.
+    Zone C (sill >= ZONE_C): inset panel with dark glass and a plain perimeter frame only (no meeting rail, no AC)."""
+    if y >= ZONE_C: mid, ac = False, False
     u0, u1 = u - w / 2, u + w / 2
     ops.append((u0, u1, y, y + h, dep, None))
     g = -dep + 0.06
@@ -394,7 +398,7 @@ def build_front(F):
     for u2 in (5.1, 10.8):
         for y in SILLS[1:]:
             box('limestone', F, u2 - 0.55, u2 + 0.55, y - 0.15, y - 0.03, 0, 0.42, 'b')
-            railing(F, u2 - 0.5, u2 + 0.5, y - 0.03, 0.38, h=0.85, returns_to=0.02)
+            railing(F, u2 - 0.5, u2 + 0.5, y - 0.03, 0.38, h=0.85, returns_to=0.02, step=0.12 if y < ZONE_C else 0.25)
     # basement awnings + lettering (2021 photo: red "ARMY ROTC" with yellow letters; black salon awning "TBL")
     for ua, mat, txt, tm in ((5.4, 'awning_red', 'ARMY ROTC', 'sign_yellow'), (10.6, 'iron_black', 'TBL', 'frame_white')):
         a, b, yy, dd = ua - 0.85, ua + 0.85, 2.55, 1.0

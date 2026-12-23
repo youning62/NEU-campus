@@ -137,3 +137,6 @@ re-bakes `export` with the blend's own `rebake.py` text block, saves and exports
   edge-on), the NW face of the W wing (2017 pano 916079232490201 is 40 m away and blocked), the annex w212127008
   (plain box with a hipped roof, no openings modelled), the lower SW transept wall behind the hedge, and the roof.
   Stand in the parking lot west of the church and face east / north-east for the W wing, annex and NW gable.
+- **Detail by height (lead update 4318e11):** all openings in zone A (doors, aisle windows, narthex) keep full detail.
+  The clerestory and gable windows (zone B/C, sills 7.0–8.5 m) are already single frame rings with main mullions and
+  transoms only (no glazing bars); left as is. Budget 26.8k tris is mostly at ground level (fence, beds, doors).

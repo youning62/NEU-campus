@@ -78,3 +78,7 @@ two small vent boxes.
   court (shared with 337), and the roof (bulkhead/vents placed from BPDA + aerial only). Their windows follow the
   r2 rule (2.6 m rhythm, same floor lines as the front); confirm with photos from the alley behind 331–337
   Huntington (stand in the alley, face south-east) or from upper floors of the neighbours.
+- **Detail by height (lead update 4318e11):** front floors basement–F2 (to ~8 m) and the porch / stoop / awnings / areaway
+  railings are zone A (full detail); F3 (sill 8.6) zone B (frame + meeting rail); F4–F5 (sills 11.5 / 14.4) zone C:
+  inset panel with dark glass and a plain perimeter frame, no meeting rail, no AC units, Juliet railings at half the
+  picket count. Bay/window counts unchanged. Tris 21.1k → 20.4k, still 13 draw calls.
