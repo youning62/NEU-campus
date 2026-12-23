@@ -65,8 +65,9 @@ export async function build(ctx) {
   wall([[lf.s1 - 0.2, lf.d0], [lf.s1 - 0.2, sp.d0 + 0.3]], 0, F1); wall([[lf.s1 - 0.2, sp.d1 - 0.3], [lf.s1 - 0.2, lf.d1]], 0, F1);
   wall([[lf.s0 + 0.15, lf.d0], [lf.s0 + 0.15, lf.d1]], 0, F1);
   // SW parapet with the opening for the stair (cheek lines cross the edge at sCut[0] / sCut[1])
-  const sCut = stairCut(sf.w / 2 + 0.2);
-  wall([[lf.s0, lf.d0 + 0.15], [sCut[0], lf.d0 + 0.15]], 0, F1); wall([[sCut[1], lf.d0 + 0.15], [lf.s1, lf.d0 + 0.15]], 0, F1);
+  const sCut = [sAtEdge(sf.w / 2 + 0.2), sAtEdge(-(sf.w / 2 + 0.2))].sort((a, b) => a - b);
+  if (sCut[0] > lf.s0) wall([[lf.s0, lf.d0 + 0.15], [sCut[0], lf.d0 + 0.15]], 0, F1);
+  wall([[sCut[1], lf.d0 + 0.15], [lf.s1, lf.d0 + 0.15]], 0, F1);
   // switchback ramp along the cut wall: lane 1 (down to the turn), turn platform, lane 2 (down to grade)
   slopeD(l1.s0, l1.s1, l1.dTop, l1.dBot, BY, ym); flat(tf.s0, tf.s1, tf.d0, tf.d1, ym); slopeD(l2.s0, l2.s1, l2.dTop, l2.dBot, ym, 0);
   sideD(l1.s1 - 0.12, l1.dTop, l1.dBot, BY, ym, 1.1);
@@ -74,7 +75,8 @@ export async function build(ctx) {
   sideD(l2.s0 + 0.12, l2.dTop, l2.dBot, ym, 0, 1.1);
   wall([[tf.s0, tf.d1 - 0.12], [tf.s1, tf.d1 - 0.12]], 0, ym + 1.0);
   wall([[tf.s1 - 0.12, tf.d0], [tf.s1 - 0.12, tf.d1]], 0, ym + 1.0); wall([[tf.s0 + 0.12, tf.d0], [tf.s0 + 0.12, tf.d1]], 0, ym + 1.0);
-  // ONE straight flight WSW (solid to grade): top platform + n risers down to the foot on the drive
+  // ONE straight line WSW (solid to grade): deck strip, upper flight (upN risers) to the intermediate platform at yPlat
+  // (court-24 camera spot), platform, main flight (n risers) down to the foot on the drive
   {
     const PAD = 0.3, hw = sf.w / 2;
     ctx.walkable.addFn([Q(-0.6 - PAD, -hw - PAD), Q(SL + PAD, -hw - PAD), Q(SL + PAD, hw + PAD), Q(-0.6 - PAD, hw + PAD)], (x, z) => {
@@ -82,7 +84,7 @@ export async function build(ctx) {
     });
     // cheek colliders run from the landing edge down to where the flight is < 0.5 m high (tEnd): the last steps can be
     // stepped onto from the sides too, so the foot is reachable from the drive in any direction (site-core walk probe)
-    const tEnd = SL - (0.47 / BY) * (SL - sf.land);
+    const tEnd = SL - (0.47 / SF.yP) * (SL - sf.land);
     for (const u of [-hw - 0.1, hw + 0.1]) {
       const te = tEdge(u), n = Math.ceil((tEnd - te) / 1.5);
       for (let k = 0; k < n; k++) {
@@ -111,8 +113,8 @@ function tEdge(u) {
   const { N, O } = C, dAt = (t) => { const [x, z] = SF.Q(t, u); return (x - O[0]) * N[0] + (z - O[1]) * N[1]; };
   return (C.landF.d0 - dAt(0)) / (dAt(1) - dAt(0));
 }
-// s positions where the stair's lines at u = -off / +off cross the far landing's SW edge, sorted
-function stairCut(off) {
-  const { U, O } = C;
-  return [-off, off].map((u) => { const [x, z] = SF.Q(tEdge(u), u); return (x - O[0]) * U[0] + (z - O[1]) * U[1]; }).sort((a, b) => a - b);
+// s position where the stair-frame line at offset u crosses the far landing's SW edge
+function sAtEdge(u) {
+  const { U, O } = C, [x, z] = SF.Q(tEdge(u), u);
+  return (x - O[0]) * U[0] + (z - O[1]) * U[1];
 }

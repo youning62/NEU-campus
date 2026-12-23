@@ -499,7 +499,9 @@ def build_bridge():
     Tx, Tz = W(*sf['top']); Fx, Fz = sf['foot']; SL = math.hypot(Fx - Tx, Fz - Tz)
     ax, az = (Fx - Tx) / SL, (Fz - Tz) / SL; px, pz = -az, ax
     def Q(t, u, y): return (Tx + ax * t + px * u, y, Tz + az * t + pz * u)
-    land, n = sf['land'], sf['n']; tr = (SL - land) / (n - 1); rise = BY / n; hw = sf['w'] / 2
+    land, n = sf['land'], sf['n']; hw = sf['w'] / 2
+    yP = sf.get('yPlat', BY); upN = sf.get('upN', 0); up0 = sf.get('up0', land); up1 = up0 + (upN - 1) * 0.3 if upN else up0
+    tr = (SL - land) / (n - 1); rise = yP / n; urise = (BY - yP) / upN if upN else 0
     def dAt(t, u): x, _, z = Q(t, u, 0); return (x - O[0]) * N[0] + (z - O[1]) * N[1]
     def sAt(t, u): x, _, z = Q(t, u, 0); return (x - O[0]) * U[0] + (z - O[1]) * U[1]
     def tEdge(u): return (lf['d0'] - dAt(0, u)) / (dAt(1, u) - dAt(0, u))
@@ -507,24 +509,45 @@ def build_bridge():
         yt = ytop or (lambda t: y1)
         c = [(t0, u0), (t1, u0), (t1, u1), (t0, u1)]
         mb.hexa(col, [Q(t, u, y0) for t, u in c] + [Q(t, u, yt(t)) for t, u in c])
-    qbox('concW', -0.7, land, -hw, hw, 0, BY)                                        # top platform (into the landing block)
-    for k in range(1, n):                                                            # treads k = 1..n-1, top BY - k*rise
-        qbox('concW', land + (k - 1) * tr, land + k * tr, -hw, hw, 0, BY - k * rise)
-    def nose(t): return BY if t <= land else max(0.0, BY - (t - land) / tr * rise)
+    # deck-level top strip, upper flight (upN risers) down to the intermediate platform (court-24 camera stands on it),
+    # platform, main flight (n risers) down to the foot; all solid to grade
+    qbox('concW', -0.7, up0, -hw, hw, 0, BY)
+    for k in range(1, upN):
+        qbox('concW', up0 + (k - 1) * 0.3, up0 + k * 0.3, -hw, hw, 0, BY - k * urise)
+    qbox('concW', up1, land, -hw, hw, 0, yP)
+    for k in range(1, n):                                                            # treads k = 1..n-1, top yP - k*rise
+        qbox('concW', land + (k - 1) * tr, land + k * tr, -hw, hw, 0, yP - k * rise)
+    def nose(t):
+        if t <= up0: return BY
+        if t < up1: return BY - (math.floor((t - up0) / 0.3) + 1) * urise
+        if t <= land: return yP
+        return max(0.0, yP - (math.floor((t - land) / tr) + 1) * rise)
+    def rail_y(t):                                                                   # smooth handrail line over the nosings
+        if t <= up0: return BY
+        if t < up1: return BY - (BY - yP) * (t - up0) / (up1 - up0)
+        if t <= land: return yP
+        return yP * (SL - t) / (SL - land)
     for sg_ in (-1, 1):                                                              # cheek walls + black pipe rails (2 rails)
         u0, u1 = sg_ * hw, sg_ * (hw + 0.22)
         te = tEdge(sg_ * (hw + 0.11))
-        qbox('concW', te, SL, min(u0, u1), max(u0, u1), 0, None, ytop=lambda t: nose(t) + 0.18)
+        # cheek: piecewise top over the profile (one box per tread so it follows the steps)
+        cuts = sorted(set([te] + [up0 + 0.3 * k for k in range(upN)] + [up1, land] + [land + tr * k for k in range(1, n)] + [SL]))
+        cuts = [c for c in cuts if te <= c <= SL]
+        for ta, tb in zip(cuts, cuts[1:]):
+            yt = max(nose(ta + 1e-4), nose(tb - 1e-4)) + 0.18
+            qbox('concW', ta, tb, min(u0, u1), max(u0, u1), 0, yt)
         uc = sg_ * (hw + 0.11)
-        pts = [(te + 0.15, BY + 0.18), (land, BY + 0.18), (SL - 0.15, 0.18)]
-        for hh in (0.92, 0.5):
+        pts = [(te + 0.15, BY), (up0, BY), (up1, yP), (land, yP), (SL - 0.15, rail_y(SL - 0.15))]
+        for hh in (0.92 + 0.18, 0.5 + 0.18):
             for (ta, ya), (tb, yb) in zip(pts, pts[1:]): mb.seg('black', Q(ta, uc, ya + hh), Q(tb, uc, yb + hh), 0.048)
-        for ta in [te + 0.15 + (land - te - 0.15) * j / 3 for j in range(3)] + [land] + [land + (SL - land) * j / 4 for j in range(1, 5)]:
-            ta = min(ta, SL - 0.15); y = nose(ta) + 0.18
-            mb.seg('black', Q(ta, uc, y), Q(ta, uc, y + 0.92), 0.05)
+        posts = [te + 0.15, up0, (up0 + up1) / 2, up1] + [up1 + (land - up1) * j / 3 for j in (1, 2)] + [land] + [land + (SL - land) * j / 3 for j in (1, 2)] + [SL - 0.15]
+        for ta in posts:
+            y = rail_y(ta)
+            mb.seg('black', Q(ta, uc, y + 0.05), Q(ta, uc, y + 1.10), 0.05)
     # SW parapet of the landing with the stair opening
     cut = sorted(sAt(tEdge(u), u) for u in (-(hw + 0.22), hw + 0.22))
-    par(lf['s0'], cut[0], lf['d0'], lf['d0'] + 0.3); par(cut[1], lf['s1'], lf['d0'], lf['d0'] + 0.3)
+    if cut[0] > lf['s0']: par(lf['s0'], cut[0], lf['d0'], lf['d0'] + 0.3)
+    par(cut[1], lf['s1'], lf['d0'], lf['d0'] + 0.3)
     # lamp posts: one at the stair top on the left (booth side, ~1 m left of the court-24 camera), one at the foot
     l2x, l2z = sf['lamp2']; t2 = (l2x - Tx) * ax + (l2z - Tz) * az; u2 = (l2x - Tx) * px + (l2z - Tz) * pz
     for (t_, u_, y0, y1) in ((sf['lamp1'], -(hw + 0.5), 0.0, BY + 4.3), (t2, u2, 0.0, 4.6)):

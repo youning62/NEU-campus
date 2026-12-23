@@ -25,7 +25,7 @@
  "lane1": {"s0": -40.0, "s1": -37.4, "dTop": 64.0, "dBot": 96.0},
  "turnF": {"s0": -42.8, "s1": -37.4, "d0": 96.0, "d1": 98.6},
  "lane2": {"s0": -42.8, "s1": -40.2, "dTop": 96.0, "dBot": 64.0},
- "stairF": {"top": [-38.5, 56.0], "foot": [182.7, 123.0], "w": 2.0, "land": 5.8, "n": 20, "lamp1": 3.6, "lamp2": [180.1, 123.0], "_note": "ONE straight flight (bearing ~120 deg, WSW-SW) from the far landing SW edge (top, garage frame s,d) down to the foot on the service drive (world x,z), solved from owner photo court-24 (pose ~(189.7,118.6) eye ~5 m, yaw ~95, pitch ~-10, hfov ~75): deck-level platform `land` m, then n risers (0.30 m treads); lamp1 = t of the tall pole left of the platform, lamp2 = world x,z of the pole at the booth NE corner"},
+ "stairF": {"top": [-38.5, 56.0], "foot": [182.7, 123.0], "w": 2.0, "land": 7.92, "n": 13, "yPlat": 2.34, "up0": 0.5, "upN": 7, "lamp1": 3.6, "lamp2": [180.1, 123.0], "_note": "ONE straight line of stairs (bearing ~120 deg, WSW-SW) from the far landing SW edge (top = axis point on the edge, garage frame s,d) to the foot on the service drive (world x,z): deck level up to t = up0, an upper flight of upN risers (0.18 / 0.30) down to an intermediate platform at yPlat (court-24: the photographer stands on it, pose_fit OK pose eye 4.09 m), platform to t = land, then the main flight of n risers (0.18 / 0.30) to the foot. lamp1 = t of the tall pole left of the stair, lamp2 = world x,z of the pole at the booth NE corner"},
  "gradeF": {"s0": -43.0, "s1": -40.1, "d0": 56.0, "d1": 64.0},
  "entrance": {"a": [230.8, 183.3], "b": [237.4, 176.4], "yTop": 2.65},
  "cars": [

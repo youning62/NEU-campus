@@ -21,8 +21,11 @@ export function stairFrame(sf = C.stairF) {
   const T = W(sf.top[0], sf.top[1]), Fo = sf.foot;
   const L = Math.hypot(Fo[0] - T[0], Fo[1] - T[1]), a = [(Fo[0] - T[0]) / L, (Fo[1] - T[1]) / L], p = [-a[1], a[0]];
   const Q = (t, u) => [T[0] + a[0] * t + p[0] * u, T[1] + a[1] * t + p[1] * u];
-  const h = (t) => (t <= sf.land ? BY : t >= L ? 0 : BY * (L - t) / (L - sf.land));
-  return { T, L, a, p, Q, h, tread: (L - sf.land) / (sf.n - 1), rise: BY / sf.n };
+  // optional upper flight (deck -> intermediate platform at yPlat): upN risers from t = up0, 0.30 m treads
+  const yP = sf.yPlat ?? BY, up1 = sf.upN ? sf.up0 + (sf.upN - 1) * 0.3 : -1;
+  const h = (t) => (sf.upN && t <= sf.up0 ? BY : sf.upN && t < up1 ? BY - (BY - yP) * (t - sf.up0) / (up1 - sf.up0)
+    : t <= sf.land ? yP : t >= L ? 0 : yP * (L - t) / (L - sf.land));
+  return { T, L, a, p, Q, h, yP, up1, tread: (L - sf.land) / (sf.n - 1), rise: yP / sf.n, upRise: sf.upN ? (BY - yP) / sf.upN : 0 };
 }
 
 export function helpers(ctx) {
