@@ -49,7 +49,7 @@ const Y_NORTH = 4.15;
 // elevator landing (owner photo 24): the door sits in the south part of the tower's deck face; the grating landing runs
 // along that face from 0.5 m north of the portal to the tower's south corner (where the Snell light well is), with
 // parallel side guards back to the deck edge. Positions are tower-face u (m, +u = south) — see ELEV_PT.
-const ELEV_DOOR_U = 0.33, LAND_U0 = -1.1, LAND_U1 = 1.9;   // round 6: door-surround centre / landing from the photo-24 pose fit (match/isec-exp-24-*.json)
+const ELEV_DOOR_U = 0.06, LAND_U0 = -1.48, LAND_U1 = 2.28;   // round 7: door-surround centre / landing ends from the photo-24 + snell-42 joint fit (match/isec-exp-24.md)
 const Y_END = 4.55;         // deck end = upper ISEC / EXP plaza (LiDAR 7.95-8.0 m NAVD, Columbus Ave 3.42-3.45 m)
 // LiDAR deck-top profile (2021 USGS 3DEP / MassGIS, class 17 returns, median per 2 m cell): [x, z, NAVD m]
 const PROFILE = [[68.6, 191.0, 7.0], [70.6, 197.5, 7.0], [72, 204, 7.37], [75, 210, 7.72], [78, 216, 7.99], [81, 219, 8.15], [84, 222, 8.27],
@@ -61,7 +61,9 @@ const CUT_N = 318, CUT_S = 361.5;   // game corridor cut walls ~ lines x + z = c
 const DECK_END = [123.45, 250.77];
 // elevator tower beside the north landing, Snell side (LiDAR building returns, roof 11.7 m NAVD; ortho footprint):
 // 3.8 m along the bridge axis x 3.6 m across, roof y = 8.85; the deck-level door faces the deck (west face)
-const ELEV_C = [74.60, 191.90], ELEV_U = [0.4707, 0.8823], ELEV_V = [0.8823, -0.4707], ELEV_L = 3.8, ELEV_W = 3.6, ELEV_H = 8.85;   // round 5: back at (74.60, 191.90) — 6-landmark fit of owner photo 24 (rms 12 px vs 76 px at the round-4 spot) and the BPDA 2023 ortho roof; ~2.1 m grating landing, light well between the tower and Snell's wing (BPDA wall)
+const ELEV_C = [74.60, 191.90], ELEV_U = [0.4707, 0.8823], ELEV_V = [0.8823, -0.4707], ELEV_L = 4.56, ELEV_W = 4.4, ELEV_H = 8.85;   // round 7: size from the joint fit of photos 24 (deck face NW->SW 4.7) + snell-42 (north face ~4.4-5.5); ELEV_C kept, 0.79 m clear of Snell's SW wing (BPDA)
+// round 6/7 note: ELEV_U/V rotated 12.9 deg to parallel Snell's SW-wing west wall (BPDA NW 74.08,195.67 -> SW 83.17,212.71)
+   // round 5: back at (74.60, 191.90) — 6-landmark fit of owner photo 24 (rms 12 px vs 76 px at the round-4 spot) and the BPDA 2023 ortho roof; ~2.1 m grating landing, light well between the tower and Snell's wing (BPDA wall)
 const ELEV_PT = (u, v) => [+(ELEV_C[0] + ELEV_U[0] * u + ELEV_V[0] * v).toFixed(2), +(ELEV_C[1] + ELEV_U[1] * u + ELEV_V[1] * v).toFixed(2)];
 /** north grand stair bottom point [x, z, y] (Snell plaza grade) — for snell-library.js */
 export const NORTH_LANDING_FOOT = [STAIR_FOOT[0], STAIR_FOOT[1], 0];
@@ -316,7 +318,7 @@ export async function build(ctx) {
   K.defMat('wireMesh', new THREE.MeshStandardMaterial({ map: wireMeshTexture(), color: 0xffffff, transparent: true, roughness: 0.4, metalness: 0.6, side: THREE.DoubleSide, depthWrite: false }));
   // smooth weathered sheet for the west wall (owner photo 21: one continuous curved plate, no mottling)
   // round 6 (owner photo 21): rust texture + vertical crimp ripples (normal map)
-  K.defMat('cortenSheet', new THREE.MeshStandardMaterial({ map: rust, color: 0xffffff, normalMap: rippleNormalTexture(), normalScale: new THREE.Vector2(1.0, 1.0), roughness: 0.7, metalness: 0.25, side: THREE.DoubleSide }));
+  K.defMat('cortenSheet', new THREE.MeshStandardMaterial({ color: 0x8c5030, normalMap: rippleNormalTexture(), normalScale: new THREE.Vector2(1, 1), roughness: 0.72, metalness: 0.15, side: THREE.DoubleSide }));   // round 7: orange rust (#9a5a32 in sun, photo 21), vertical ripples
   // brushed stainless for the elevator portal, doors and slot frame (owner photo 24: bright, deep brushed metal)
   K.defMat('brushed', new THREE.MeshStandardMaterial({ map: brushedTexture(), color: 0x8e9296, roughness: 0.35, metalness: 1.0 }));   // full metal; base tint keeps it from mirroring the bright sky as white
   const pt = perfTextures();
@@ -400,8 +402,8 @@ export async function build(ctx) {
   // (~2.2-2.5 m), solid, gently curving Cor-Ten wall of large slightly canted plates from the north landing to the deck
   // end; east side (Snell side, then over the tracks) = tall narrow canted fins with clear glazing behind, also to the
   // deck end, where the fins finish at the plaza. Low panels only at the stair head.
-  const typeAt = (sd, s) => (s < sA - 0.5 ? 'low' : sd === OUT ? 'wall' : s < sL1 + 1.2 ? 'low' : s < sPlate1 ? 'plate' : 'fin');
-  const s21 = sOf(86.4, 227.6);   // owner photo 21 camera station (west wall is tallest there)
+  const typeAt = (sd, s) => (s < sA - 0.5 ? 'low' : sd === OUT ? 'wall' : s < sL1 ? 'low' : s < sPlate1 ? 'plate' : 'fin');
+  const s21b = 58, s21 = sOf(86.4, 227.6);   // owner photo 21 camera station (west wall is tallest there)
   function smooth01(t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
   // wall/mid/low = warped plates: ruled surface between the base line and an outward-leaning (12°) top line whose
   // height sweeps smoothly along the span; alternate plates sit 4 cm proud and overlap 6 cm (vertical seams).
@@ -409,11 +411,11 @@ export async function build(ctx) {
   const LEAN = Math.tan(0.21);
   const TYPES = {
     // round 6 (owner photo 21): ~3 m where the photo is taken, sloping to ~1.5 m toward the ISEC end, wavy top, kink ~1 m up
-    wall: { pitch: 1.95, base: 0.12, inset: 0.15, fold: true, hf: (s) => (s < s21 ? 2.7 + 0.3 * Math.min(1, Math.max(0, (s - sA) / (s21 - sA))) : 3.0 - 1.5 * smooth01((s - s21) / (S - s21))) + 0.08 * Math.sin(s * 0.45 + 0.7) + 0.05 * Math.sin(s * 0.17) },
+    wall: { pitch: 1.95, base: 0.12, inset: 0.15, fold: true, foldH: 1.0, hf: (s) => (s < s21 ? 2.7 + 0.3 * Math.min(1, Math.max(0, (s - sA) / (s21 - sA))) : s < s21b ? 3.0 + 0.7 * smooth01((s - s21) / (s21b - s21)) : 3.7 - 2.2 * smooth01((s - s21b) / (S - s21b))) + 0.08 * Math.sin(s * 0.45 + 0.7) + 0.05 * Math.sin(s * 0.17) },   // round 7: >= 3.5 m at the photo-21 camera (s ~58), ~1.5 m at the deck end, kink at 1 m
     // owner photo 24: south of the elevator landing (along Snell's wing) the east side is short, upright, flat rusty plate
-    plate: { pitch: 1.95, base: 0.12, inset: 0.15, lean: 0, hf: () => 1.6 },
+    plate: { pitch: 1.2, base: 0.02, inset: 0.15, lean: 0, hf: () => 1.6 },   // round 7: flat upright 1.2 x 1.6 m plates standing on the deck
     mid: { pitch: 1.45, base: 0.2, inset: 0.3, hf: (s) => 1.95 + 0.22 * Math.sin(s * 0.37 + 1.9) },
-    fin: { w: 0.14, pitch: 0.22, h: 3.3, base: 0.08, cant: 0.75, tilt: 0.02, inset: 0.15 },   // round 6 (photo 21): dark rust blades from the deck to just under the ~3.45 m glass top, dense (almost merging at an angle), tight to the glass
+    fin: { w: 0.14, pitch: 0.4, h: 3.7, base: 0.08, cant: 0.6, tilt: 0.02, inset: 0.06 },   // round 7 (photo 21): rust blades OUTBOARD of the glass, spaced so the 1.2 m glass joints read   // round 6 (photo 21): dark rust blades from the deck to just under the ~3.45 m glass top, dense (almost merging at an angle), tight to the glass
     low: { pitch: 1.5, base: 0.2, inset: 0.3, hf: (s) => 1.22 + 0.1 * Math.sin(s * 0.45) },
   };
   const qAt = (s) => {
@@ -428,7 +430,7 @@ export async function build(ctx) {
       const s = s0 + (s1 - s0) * k / n, q = qAt(s), h = T.hf(s), d0 = HW - T.inset + seam, lean = T.lean ?? LEAN;
       const b = off(q, sd * d0), t = off(q, sd * (d0 + h * lean));
       if (T.fold) { // horizontal fold ~1/3 up: lower band leans out, upper sheet near-vertical
-        const hk = h * 0.34, dk = d0 + hk * 0.55, kk = off(q, sd * dk), tt = off(q, sd * (dk + (h - hk) * 0.09));
+        const hk = T.foldH ?? h * 0.34, dk = d0 + hk * 0.55, kk = off(q, sd * dk), tt = off(q, sd * (dk + (h - hk) * 0.09));
         rows.push([[b[0], q.y + T.base, b[1]], [kk[0], q.y + T.base + hk, kk[1]], k / n, [tt[0], q.y + T.base + h, tt[1]]]);
       } else rows.push([[b[0], q.y + T.base, b[1]], [t[0], q.y + T.base + h, t[1]], k / n]);
     }
@@ -491,10 +493,12 @@ export async function build(ctx) {
     if (f) {
       for (const [a, b] of [f]) {
         if (b <= a) continue;
-        K.add('finGlass', strip(Q, a, b, sd * (HW - 0.06), (q) => q.y + 0.12, (q) => q.y + 3.45));   // tall clear glass panels behind the fins (photo 21)
-        K.add('metalDark', strip(Q, a, b, sd * (HW - 0.05), (q) => q.y + 3.45, (q) => q.y + 3.57)); // dark top cap
-        K.add('metalDark', band(Q, a, b, sd * (HW - 0.11), sd * (HW + 0.01), (q) => q.y + 3.57, false, 1));
-        for (let i = a; i < b; i += Math.max(1, Math.round(1.5 / (Q[1].s - Q[0].s)))) { const [x, z] = off(Q[i], sd * (HW - 0.07)); K.add('metalDark', panel(x, Q[i].y + 0.12, z, 0.03, 3.33, 0.03, 0)); }   // glass panel joints
+        // round 7 (photo 21): clear glass panels (1.2 m x ~3.8 m) on the WALKWAY side, dark top cap; fins stand outboard
+        const GV = HW - 0.32, GT = 3.9;
+        K.add('finGlass', strip(Q, a, b, sd * GV, (q) => q.y + 0.12, (q) => q.y + GT));
+        K.add('metalDark', strip(Q, a, b, sd * (GV - 0.01), (q) => q.y + GT, (q) => q.y + GT + 0.12)); // dark top cap
+        K.add('metalDark', band(Q, a, b, sd * (GV - 0.06), sd * (HW + 0.01), (q) => q.y + GT + 0.12, false, 1));
+        for (let t = Q[a].s + 0.6; t < Q[b].s; t += 1.2) { const q = qAt(t), [x, z] = off(q, sd * (GV - 0.01)); K.add('metalDark', panel(x, q.y + 0.12, z, 0.035, GT - 0.12, 0.035, Math.atan2(q.tz, q.tx))); }   // glass panel joints every 1.2 m
       }
     }
   }
@@ -594,50 +598,68 @@ export async function build(ctx) {
   // (facing the deck, over a short dark steel-grating landing with round stainless rails and rope-mesh guards), and a
   // plain stainless door at grade (facing the Snell plaza, north). Decor only: no lift.
   {
-    K.defMat('elevPanel', new THREE.MeshStandardMaterial({ color: 0x3b3d42, roughness: 0.4, metalness: 0.45 }));
+    // charcoal panels with a slight purple-brown cast and a brushed sheen (photo 24)
+    K.defMat('elevPanel', new THREE.MeshStandardMaterial({ map: brushedTexture(), color: 0x4f4548, roughness: 0.38, metalness: 0.6 }));
     K.defMat('elevJoint', new THREE.MeshStandardMaterial({ color: 0x060607, roughness: 0.9, metalness: 0.0 }));
     K.defMat('grating', new THREE.MeshStandardMaterial({ map: gratingTexture(), roughness: 0.6, metalness: 0.5 }));
     K.defMat('bPlate', new THREE.MeshStandardMaterial({ map: bPlateTexture(), roughness: 0.5, metalness: 0.1 }));
+    // clear glass of the slot screen: low opacity so the undercroft reads through it, mirror-ish for the sky reflection
+    K.defMat('slotGlass', new THREE.MeshStandardMaterial({ color: 0xdfe7ea, transparent: true, opacity: 0.15, roughness: 0.03, metalness: 0.7, side: THREE.DoubleSide, depthWrite: false }));
     const ang = Math.atan2(ELEV_U[1], ELEV_U[0]);           // heading of the long (bridge-axis) side
-    K.add('elevPanel', panel(ELEV_C[0], 0, ELEV_C[1], ELEV_L, ELEV_H, ELEV_W, ang));
+    const WV = -ELEV_W / 2, SK = 0.2;                      // deck (west) face line, skin depth (door recess)
+    const bx = (u0, u1, v0, v1, y0, y1, mat) => { const uc = (u0 + u1) / 2, vc = (v0 + v1) / 2; K.add(mat, panel(ELEV_C[0] + ELEV_U[0] * uc + ELEV_V[0] * vc, y0, ELEV_C[1] + ELEV_U[1] * uc + ELEV_V[1] * vc, u1 - u0, y1 - y0, v1 - v0, ang)); };
+    const uD = ELEV_DOOR_U, PW = 2.32, PH = 2.7, DW = 1.2, DH = 2.18, JN = 0.12, uP0 = uD - PW / 2, uP1 = uD + PW / 2, uL = uP0 + JN + DW / 2;
+    // body: core box + a 0.2 m skin on the deck face with the portal opening cut out (the doors sit in a real recess)
+    bx(-ELEV_L / 2, ELEV_L / 2, WV + SK, -WV, 0, ELEV_H, 'elevPanel');
+    bx(-ELEV_L / 2, uP0, WV, WV + SK, 0, ELEV_H, 'elevPanel');
+    bx(uP1, ELEV_L / 2, WV, WV + SK, 0, ELEV_H, 'elevPanel');
+    bx(uP0, uP1, WV, WV + SK, 0, Y_NORTH, 'elevPanel');
+    bx(uP0, uP1, WV, WV + SK, Y_NORTH + PH, ELEV_H, 'elevPanel');
     K.add('elevPanel', panel(ELEV_C[0], ELEV_H, ELEV_C[1], ELEV_L + 0.06, 0.1, ELEV_W + 0.06, ang));   // coping
     const face = (u, v, y, w, h, mat, d = 0.03) => { const [x, z] = ELEV_PT(u, v); const along = Math.abs(u) > Math.abs(v) ? ang + Math.PI / 2 : ang; K.add(mat, panel(x, y, z, w, h, d, along)); };
-    // panel joints: ~1.2 m wide x ~1.25 m tall panels on every face (crisp near-black 32 mm joints)
+    // panel joints: ~1.15 m wide panels, horizontal joints every 1.46 m on the deck-level datum (photo 24: one joint at
+    // the photographer's eye, ~5.35, the next at the portal head, ~6.81)
+    const JY = []; for (let y = 5.35 - 1.46 * 3; y < ELEV_H - 0.3; y += 1.46) if (y > 0.3) JY.push(y);
     for (const [fu, fv, len] of [[0, -1, ELEV_L], [0, 1, ELEV_L], [-1, 0, ELEV_W], [1, 0, ELEV_W]]) {
-      const n = Math.max(2, Math.round(len / 1.2));
-      for (let k = 1; k < n; k++) { const t = -len / 2 + k * len / n; face(fv ? t : fu * (ELEV_L / 2 + 0.006), fv ? fv * (ELEV_W / 2 + 0.006) : t, 0, 0.032, ELEV_H, 'elevJoint', 0.012); }
-      for (let y = 1.25; y < ELEV_H - 0.3; y += 1.25) face(fv ? 0 : fu * (ELEV_L / 2 + 0.006), fv ? fv * (ELEV_W / 2 + 0.006) : 0, y, len, 0.032, 'elevJoint', 0.012);
+      const n = Math.max(2, Math.round(len / 1.15)), off_ = fv ? Math.abs(WV) + 0.006 : ELEV_L / 2 + 0.006;
+      for (let k = 1; k < n; k++) {
+        const t = -len / 2 + k * len / n;
+        if (fv < 0 && t > uP0 - 0.05 && t < uP1 + 0.05) { face(t, -off_, Y_NORTH + PH, 0.032, ELEV_H - Y_NORTH - PH, 'elevJoint', 0.012); face(t, -off_, 0, 0.032, Y_NORTH, 'elevJoint', 0.012); continue; }
+        face(fv ? t : fu * off_, fv ? fv * off_ : t, 0, 0.032, ELEV_H, 'elevJoint', 0.012);
+      }
+      for (const y of JY) {
+        if (fv < 0 && y > Y_NORTH && y < Y_NORTH + PH) { const a0 = -ELEV_L / 2, a1 = uP0, b0 = uP1, b1 = ELEV_L / 2; face((a0 + a1) / 2, -off_, y, a1 - a0, 0.032, 'elevJoint', 0.012); face((b0 + b1) / 2, -off_, y, b1 - b0, 0.032, 'elevJoint', 0.012); continue; }
+        face(fv ? 0 : fu * off_, fv ? fv * off_ : 0, y, len, 0.032, 'elevJoint', 0.012);
+      }
     }
-    // slot windows (north and south faces)
+    // slot window on the south face
     face(ELEV_L / 2 + 0.02, -0.7, Y_NORTH + 0.4, 0.55, ELEV_H - Y_NORTH - 1.0, 'glassDarkSolid');
-    // tall glazed slot on the NORTH face, next to the NW corner (photo-24 pose fit: it sits left of the corner edge, in
-    // front of the north face): a deep brushed-stainless frame (0.15 m bars) standing 0.2 m proud of the face, clear
-    // glass set in it; from the deck you see the frame's side return and the granite of Snell through / in the glass
-    const UN = -ELEV_L / 2, vS = -0.25, SWd = 1.4, SB = 0.15, SD = 0.2, sy0 = Y_NORTH - 0.7, sy1 = ELEV_H - 0.2;
-    face(UN - SD / 2, vS - SWd / 2 + SB / 2, sy0, SB, sy1 - sy0, 'brushed', SD);   // jambs (west one faces the deck)
-    face(UN - SD / 2, vS + SWd / 2 - SB / 2, sy0, SB, sy1 - sy0, 'brushed', SD);
-    face(UN - SD / 2, vS, sy1 - SB, SWd, SB, 'brushed', SD);                       // head
-    face(UN - SD / 2, vS, sy0, SWd, SB, 'brushed', SD);                            // sill
-    face(UN - SD + 0.06, vS, sy0 + SB, SWd - 2 * SB, sy1 - sy0 - 2 * SB, 'finGlass', 0.012);
-    face(UN - 0.01, vS, sy0 + SB, SWd - 2 * SB, sy1 - sy0 - 2 * SB, 'glassDarkSolid', 0.01);   // back of the slot
-    const WV = -ELEV_W / 2;
-    // deck-level portal (photo 24, pose-fitted): deep brushed-stainless surround 2.17 m wide overall; the stainless
-    // double doors with narrow glass lights sit in its north part, recessed 0.25 m; the wide south jamb panel carries
-    // the call button and the "B" plate
-    const uD = ELEV_DOOR_U, PW = 2.17, PH = 2.75, DW = 1.2, DH = 2.2, FD = 0.27, uL = uD - PW / 2 + 0.14 + DW / 2, JS = PW - 0.14 - DW;
-    face(uD - PW / 2 + 0.07, WV - FD / 2, Y_NORTH, 0.14, PH, 'brushed', FD);         // north jamb (narrow)
-    face(uD + PW / 2 - JS / 2, WV - FD / 2, Y_NORTH, JS, PH, 'brushed', FD);         // south jamb panel (wide)
-    face(uD, WV - FD / 2, Y_NORTH + DH, PW, PH - DH, 'brushed', FD);                 // head
-    face(uD, WV - 0.2, Y_NORTH + PH - 0.32, PW + 0.12, 0.32, 'brushed', 0.4);        // header box
-    face(uL, WV - FD - 0.005, Y_NORTH + DH + 0.04, DW, 0.025, 'elevJoint', 0.01);   // shadow line under the head
-    face(uL, WV - 0.01, Y_NORTH, DW + 0.04, DH, 'elevJoint', 0.02);                  // door recess back
-    for (const sg of [-1, 1]) {                                                    // two stainless leaves, narrow glass light each
-      const lu = uL + sg * DW / 4;
-      face(lu, WV - 0.03, Y_NORTH, DW / 2 - 0.01, DH, 'brushed', 0.025);
-      face(lu - sg * 0.08, WV - 0.045, Y_NORTH + 0.35, 0.16, 1.55, 'glassDarkSolid', 0.01);
+    // tall glass screen in the deck-face plane just north of the tower (photo-24 pose: its posts back-project to
+    // u -2.86 / -3.65 on the deck-face line, 0.58 m clear of the NW corner): deep brushed-stainless frame round clear
+    // glass; the undercroft granite and windows read through it; a stainless head ties it back to the tower
+    const sU0 = -ELEV_L / 2 - 1.37, sU1 = -ELEV_L / 2 - 0.58, SB = 0.15, SD = 0.2, sy0 = Y_NORTH - 0.7, sy1 = ELEV_H - 0.2;
+    bx(sU0, sU0 + SB, WV - SD / 2, WV + SD / 2, sy0, sy1, 'brushed');
+    bx(sU1 - SB, sU1, WV - SD / 2, WV + SD / 2, sy0, sy1, 'brushed');
+    bx(sU0, sU1, WV - SD / 2, WV + SD / 2, sy1 - SB, sy1, 'brushed');
+    bx(sU0, sU1, WV - SD / 2, WV + SD / 2, sy0, sy0 + SB, 'brushed');
+    bx(sU1, -ELEV_L / 2, WV - SD / 2, WV + SD / 2, sy1 - SB, sy1, 'brushed');
+    bx(sU0 + SB, sU1 - SB, WV - 0.006, WV + 0.006, sy0 + SB, sy1 - SB, 'slotGlass');
+    // deck-level portal (photo 24): a flush, deep brushed-stainless frame set into the panels (no projecting header):
+    // narrow north jamb, wide south jamb panel (call button + "B" plate), thin head band whose top lines up with the
+    // panel joint; the stainless leaves with tall narrow vision glass sit 0.2 m back
+    bx(uP0, uP0 + JN, WV - 0.005, WV + SK, Y_NORTH, Y_NORTH + PH, 'brushed');
+    bx(uL + DW / 2, uP1, WV - 0.005, WV + SK, Y_NORTH, Y_NORTH + PH, 'brushed');
+    bx(uP0, uP1, WV - 0.005, WV + SK, Y_NORTH + DH, Y_NORTH + PH, 'brushed');
+    bx(uP0 + JN, uL + DW / 2, WV + SK - 0.01, WV + SK, Y_NORTH, Y_NORTH + DH, 'elevJoint');   // recess back
+    for (const sg of [-1, 1]) {                                                    // two leaves, tall narrow vision glass
+      const l0 = sg < 0 ? uL - DW / 2 : uL + 0.005, l1 = sg < 0 ? uL - 0.005 : uL + DW / 2;
+      bx(l0, l1, WV + SK - 0.04, WV + SK - 0.012, Y_NORTH, Y_NORTH + DH, 'brushed');
+      const gc = (l0 + l1) / 2 - sg * 0.1;
+      bx(gc - 0.075, gc + 0.075, WV + SK - 0.045, WV + SK - 0.04, Y_NORTH + 0.15, Y_NORTH + DH - 0.15, 'glassDarkSolid');
     }
-    face(uL + DW / 2 + 0.25, WV - FD - 0.006, Y_NORTH + 1.05, 0.06, 0.1, 'elevJoint', 0.01);   // call button
-    face(uL + DW / 2 + 0.25, WV - FD - 0.006, Y_NORTH + 1.45, 0.12, 0.12, 'bPlate', 0.01);    // "B" plate on the south jamb panel
+    const uJ = (uL + DW / 2 + uP1) / 2;
+    bx(uJ - 0.03, uJ + 0.03, WV - 0.012, WV - 0.005, Y_NORTH + 1.0, Y_NORTH + 1.1, 'elevJoint');   // call button
+    bx(uJ - 0.06, uJ + 0.06, WV - 0.012, WV - 0.005, Y_NORTH + 1.4, Y_NORTH + 1.52, 'bPlate');     // "B" plate
     face(-ELEV_L / 2 - 0.02, 0.6, 0, 1.5, 2.45, 'stainless', 0.05);                     // grade door frame (north face)
     face(-ELEV_L / 2 - 0.05, 0.6, 0.05, 1.1, 2.25, 'glassDarkSolid', 0.03);
     ctx.colliders.addPolygon(ELEVATOR_FOOTPRINT, 0, ELEV_H + 0.15);

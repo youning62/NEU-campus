@@ -3,11 +3,11 @@
   2000,
   1125
  ],
- "note": "photo 24, round 6 (site-photo-match). Tower frame = isec-bridge.js ELEV_C (74.60,191.90), ELEV_U/V rotated 12.9 deg to parallel Snell's SW-wing west wall (BPDA NW 74.08,195.67 -> SW 83.17,212.71; Snell agent abf82ae). Landmarks: tower NW corner edge, vanishing points of the tower's horizontal panel joints on its W (deck) face and N face (far points 3 km along +U / +V; v = horizon 598, the joint that stays level across the corner), door threshold, door-surround header top and outer edges. Door-surround centre u 0.33 / width 2.17 m solved jointly with the pose (scratch fit24b). Eye free (fits 1.21 m above the deck: phone held low).",
+ "note": "photo 24, round 7 (site-photo-match). Tower = isec-bridge.js ELEV_C (74.60,191.90), axes parallel to Snell's SW-wing west wall (BPDA), size L 4.56 x W 4.4 from a joint fit with snell-42's tower roof corners (scratch fitWL; snell-42 pose from research/buildings/snell-library/match/snell-42-pose.json; snell-42 corner residuals +23/-8 and -31/-16 px at W 4.4). Landmarks: tower NW + SW corner edges, vanishing points of the W- and N-face panel joints (3 km far points), door threshold, portal head top and outer edges. Eye free.",
  "guess": {
-  "x": 66.4,
-  "z": 190.3,
-  "eye": 5.36,
+  "x": 65.9,
+  "z": 190.2,
+  "eye": 5.33,
   "yaw": 249,
   "pitch": 1.2,
   "hfov": 61
@@ -15,99 +15,94 @@
  "landmarks": [
   {
    "name": "tower NW corner (vertical edge)",
-   "x": 72.118,
-   "z": 191.071,
+   "x": 71.586,
+   "z": 190.924,
    "y": 6.5,
    "u": 590
   },
   {
+   "name": "tower SW corner (vertical edge; Snell precast starts behind it)",
+   "x": 73.732,
+   "z": 194.947,
+   "y": 6.0,
+   "u": 1312
+  },
+  {
    "name": "VP of tower W-face joints (+U, 3 km)",
-   "x": 1484.2,
-   "z": 2838.0,
-   "y": 5.36,
+   "x": 1483.7,
+   "z": 2837.8,
+   "y": 5.33,
    "u": 2454,
    "v": 598
   },
   {
    "name": "VP of tower N-face joints (+V, 3 km)",
-   "x": 2719.0,
-   "z": -1221.0,
-   "y": 5.36,
+   "x": 2718.5,
+   "z": -1221.2,
+   "y": 5.33,
    "u": -964,
    "v": 598
   },
   {
    "name": "door threshold (leaves centre)",
-   "x": 73.005,
-   "z": 192.734,
+   "x": 72.48,
+   "z": 192.6,
    "y": 4.15,
    "u": 969,
    "v": 881
   },
   {
-   "name": "door surround header top centre",
-   "x": 73.167,
-   "z": 193.038,
-   "y": 6.9,
+   "name": "portal head top centre",
+   "x": 72.687,
+   "z": 192.988,
+   "y": 6.8500000000000005,
    "u": 1030,
    "v": 240
   },
   {
-   "name": "door surround N outer edge",
-   "x": 72.656,
-   "z": 192.081,
+   "name": "portal N outer edge",
+   "x": 72.141,
+   "z": 191.965,
    "y": 5.5,
    "u": 860
   },
   {
-   "name": "door surround S outer edge",
-   "x": 73.678,
-   "z": 193.996,
+   "name": "portal S outer edge",
+   "x": 73.233,
+   "z": 194.012,
    "y": 5.5,
    "u": 1200
   }
  ],
  "project": [
   {
-   "name": "slot W jamb at face (photo ~430)",
-   "x": 72.867,
-   "z": 190.671,
+   "name": "glass screen S post (photo 415-440)",
+   "x": 71.313,
+   "z": 190.412,
    "y": 6.0
   },
   {
-   "name": "slot W jamb front (photo ~415)",
-   "x": 72.773,
-   "z": 190.494,
+   "name": "glass screen N post outer (photo 165)",
+   "x": 70.941,
+   "z": 189.715,
    "y": 6.0
   },
   {
-   "name": "slot E jamb front (photo ~165-240)",
-   "x": 74.009,
-   "z": 189.835,
-   "y": 6.0
-  },
-  {
-   "name": "landing N guard foot at face, LAND_U0 (photo C1 foot 762,1035)",
-   "x": 72.476,
-   "z": 191.786,
+   "name": "landing N guard foot at face LAND_U0 (photo 762,1035)",
+   "x": 71.945,
+   "z": 191.639,
    "y": 4.15
   },
   {
-   "name": "landing S guard foot at face, LAND_U1 (photo C2 foot 1265,875)",
-   "x": 73.889,
-   "z": 194.433,
+   "name": "landing S guard foot at face LAND_U1 (photo 1265,875)",
+   "x": 73.714,
+   "z": 194.957,
    "y": 4.15
   },
   {
-   "name": "Snell SW wing NW corner, deck level (photo granite edge 1312)",
+   "name": "Snell SW wing NW corner, deck level (BPDA)",
    "x": 74.08,
    "z": 195.67,
-   "y": 4.15
-  },
-  {
-   "name": "Cor-Ten plate start sL1 foot (photo plate 1830-2000)",
-   "x": 70.6,
-   "z": 196.2,
    "y": 4.15
   }
  ]
