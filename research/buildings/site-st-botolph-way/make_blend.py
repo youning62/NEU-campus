@@ -216,19 +216,91 @@ C = {k: lin(v) for k, v in {
     'white': '#ffffff', 'conc': '#bdb8ae', 'conc2': '#a9a49a', 'concD': '#8f8b84', 'granite': '#9c9a96', 'graniteD': '#4a4b4d',
     'castst': '#c9b8a2', 'pink': '#c99f8e', 'buff': '#c4bbaf', 'black': '#1d1f21', 'steel': '#b9bdc0', 'galv': '#a8adb0',
     'grey': '#7d8184', 'bin': '#8b9094', 'wood': '#7a5a3c', 'wood2': '#8d6b48', 'glassD': '#262b30', 'mulch': '#4a3426',
-    'gravel': '#9a907f', 'asph': '#3e3f41', 'lawn': '#6d7046', 'soil': '#4d3a2b', 'yellow': '#d7b23a', 'red': '#a3242c',
+    'gravel': '#6e604b', 'asph': '#3e3f41', 'lawn': '#6d7046', 'soil': '#4d3a2b', 'yellow': '#d7b23a', 'red': '#a3242c',
     'pipe': '#8a7f72', 'unit': '#c8cccd', 'dark': '#2b2d2f', 'brickacc': '#7a4a3a', 'paintW': '#e9e6df',
 }.items()}
 
-Y_WAY, Y_ASPH, Y_SW, Y_COURT = 0.08, 0.095, 0.155, 0.07
+C.update({k: lin(v) for k, v in {'stone': '#b3a891', 'stoneD': '#9d927c', 'bronze': '#3d3a36', 'galv': '#b4b9bc', 'galvD': '#8e9396'}.items()})
+
+# ---------------------------------------------------------------- textures (numpy) computed up front: the asphalt vertex
+# colour is solved so that texture x colour matches the legacy road (ground.js asphaltTexture: sRGB grey ~58, 9 m tile)
+TS = 512
+R = np.random.default_rng(11)
+
+
+def noise(scale, oct=4, S=TS):
+    out = np.zeros((S, S), np.float32)
+    for o in range(oct):
+        n = max(2, int(scale * 2 ** o))
+        g = R.random((n + 1, n + 1)).astype(np.float32); g[-1] = g[0]; g[:, -1] = g[:, 0]
+        ys = np.linspace(0, n, S, endpoint=False); i0 = ys.astype(int); f = ys - i0; f = f * f * (3 - 2 * f)
+        a = g[i0][:, i0] * (1 - f)[None, :] + g[i0][:, i0 + 1] * f[None, :]
+        b = g[i0 + 1][:, i0] * (1 - f)[None, :] + g[i0 + 1][:, i0 + 1] * f[None, :]
+        out += (a * (1 - f)[:, None] + b * f[:, None]) / 2 ** o
+    return out / out.max()
+
+
+def s2l(a): a = np.clip(a, 0, 1); return np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
+
+
+# ground (asphalt / mulch / lawn) texture: legacy-asphalt statistics at 512 px per 4.5 m (same 9 mm texel as the road)
+_n1, _n2 = noise(4, 5), noise(32, 2)
+_g = 0.8 * (1 + (_n1 - _n1.mean()) * 0.45 + (_n2 - _n2.mean()) * 0.24 + (R.random((TS, TS)) - 0.5) * 0.38)
+_sp = R.random((TS, TS))
+_g = np.where(_sp > 0.99, np.minimum(1, _g * 1.65), np.where(_sp < 0.015, _g * 0.7, _g))
+grd = np.clip(_g, 0, 1)[..., None] * np.ones(3)[None, None, :]
+_m = float(s2l(grd[..., 0]).mean())
+C['asph'] = (lin('#3a3a3a')[0] / _m * 1.04, lin('#3a3a3a')[1] / _m * 1.04, lin('#3c3c3c')[2] / _m * 1.04)   # +4 %: matEnhance wear
+ASPH_UV = 1 / 4.5
+
+
+# rock-garden pea gravel: tileable jittered-Voronoi pebbles (colour baked in) + height -> tangent-space normal map
+def pebbles(S=512, G=44, seed=5):
+    rr = np.random.default_rng(seed)
+    jx, jy = rr.random((G, G)), rr.random((G, G))
+    pal = np.array([[0.70, 0.62, 0.50], [0.58, 0.55, 0.50], [0.78, 0.71, 0.60], [0.50, 0.44, 0.36], [0.64, 0.58, 0.48], [0.45, 0.43, 0.41]])
+    pid = rr.integers(0, len(pal), (G, G)); ptone = 0.82 + 0.3 * rr.random((G, G))
+    yy_, xx_ = np.mgrid[0:S, 0:S].astype(np.float32) * G / S
+    ci, cj = np.floor(yy_).astype(int), np.floor(xx_).astype(int)
+    d1 = np.full((S, S), 9.0); d2 = np.full((S, S), 9.0); idi = np.zeros((S, S), int); idj = np.zeros((S, S), int)
+    for di in (-1, 0, 1):
+        for dj in (-1, 0, 1):
+            ii, jj = (ci + di) % G, (cj + dj) % G
+            py, px = ci + di + 0.15 + 0.7 * jy[ii, jj], cj + dj + 0.15 + 0.7 * jx[ii, jj]
+            d = np.hypot(yy_ - py, xx_ - px)
+            closer = d < d1
+            d2 = np.where(closer, d1, np.minimum(d2, d)); idi = np.where(closer, ii, idi); idj = np.where(closer, jj, idj); d1 = np.where(closer, d, d1)
+    edge = np.clip((d2 - d1) / 0.28, 0, 1)
+    h = np.sqrt(np.clip(1 - (d1 / 0.85) ** 2, 0, 1)) * (edge ** 0.5)
+    col = pal[pid[idi, idj]] * ptone[idi, idj][..., None]
+    col = col * (0.62 + 0.38 * h[..., None]) * (0.92 + 0.16 * noise(64, 2, S)[..., None])
+    col = np.where((edge < 0.12)[..., None], np.array([0.26, 0.23, 0.2]) * (0.8 + 0.4 * h[..., None]), col)
+    k = 3.0                                                     # bump strength (height in texels)
+    dx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * 0.5 * k
+    dv = (np.roll(h, 1, 0) - np.roll(h, -1, 0)) * 0.5 * k     # image v runs up = array rows down
+    nrm = np.stack([-dx, -dv, np.ones_like(h)], -1); nrm /= np.linalg.norm(nrm, axis=-1, keepdims=True)
+    return np.clip(col, 0, 1), nrm * 0.5 + 0.5
+
+
+GRAVEL_COL, GRAVEL_NRM = pebbles()
+_gl = s2l(GRAVEL_COL); _gl = _gl * (np.array(C['gravel']) / _gl.reshape(-1, 3).mean(0))[None, None, :]   # mean = C['gravel'] (round 3: #6e604b, darker; sunlit it reads as tan-grey)
+GRAVEL_COL = np.where(_gl <= 0.0031308, _gl * 12.92, 1.055 * np.clip(_gl, 0, 1) ** (1 / 2.4) - 0.055)
+GRAVEL_UV = 0.75          # 1.33 m tile -> ~3 cm pebbles
+
+Y_WAY, Y_ASPH, Y_SW, Y_COURT = 0.08, 0.07, 0.155, 0.07
 PIT = -1.0                                         # areaway floor
 SB = {'paths': [], 'pts': {}}                      # plan-sheet data
 
 # ============================================================================ 1. the brick way (WAY frame)
+RV0_ = -0.4                                        # ramp south edge (round 3)
 EV_V = lambda u: 11.26 + 0.019 * (u - 28.8)        # East Village St Botolph face
-WAY = [(-51.0, -1.3), (-32.9, -1.3), (-32.9, 4.75), (-25.4, 4.75), (-25.4, 3.9), (-23.7, 3.9), (-23.7, -1.15), (-19.1, -1.15),
-       (0.0, 0.0), (0.6, 0.0), (0.6, 0.95), (20.8, 0.95), (20.8, 0.0), (21.4, 0.0), (31.5, 0.0), (31.5, EV_V(31.5) - 0.05),
-       (10.25, 10.85), (7.6, 11.2), (-13.5, 11.35), (-18.55, 10.45), (-47.7, 9.45), (-51.0, 9.35)]
+WAY = [(-56.4, RV0_), (-52.5, RV0_), (-52.5, 1.2), (-33.0, 1.2), (-33.0, 3.9), (-23.5, 3.9), (-23.5, -1.15), (-19.1, -1.15),
+       (0.0, 0.0), (0.6, 0.0), (0.6, 0.95), (20.8, 0.95), (20.8, 0.0), (21.4, 0.0), (26.0, 0.0), (26.0, 2.8)]
+LOOP_ARC = [(14.9 + 2.1 * math.cos(math.radians(a)), 4.9 + 2.1 * math.sin(math.radians(a))) for a in range(270, 89, -15)]
+WAY += LOOP_ARC + [(10.4, 7.0), (10.25, 10.85), (7.6, 11.2), (-13.5, 11.35), (-18.55, 10.45),
+        (-42.5, 9.45 + 5.2 / 29.15), (-42.5, 8.45), (-47.4, 8.45), (-47.4, 9.46), (-47.7, 9.45), (-56.4, 9.3)]
+# (round 3: west end to Ell Hall's east face u -56.6; the ramp / lawn / yard / stair block are cut out; Dodge areaway notch)
+# (round 2: the brick is carved around the drop-off loop so the loop asphalt can sit at the drive level, no overlap)
 WAYW = M(WF, WAY)
 top('brick', WAYW, Y_WAY, uvs=1.0)
 SB['way'] = [r2(p) for p in WAYW]
@@ -244,11 +316,18 @@ def paint_x(F, cu, cv, L=2.6, w=0.3, y=Y_WAY + 0.004, col=C['paintW'], rot=0.0):
     for ang in (45 + rot, -45 + rot):
         a = math.radians(ang); du, dv = math.cos(a) * L / 2, math.sin(a) * L / 2; pu, pv = -math.sin(a) * w / 2, math.cos(a) * w / 2
         top('paint', M(F, [(cu - du - pu, cv - dv - pv), (cu + du - pu, cv + dv - pv), (cu + du + pu, cv + dv + pv), (cu - du + pu, cv - dv + pv)]), y, col)
-paint_x(WF, -7.5, 6.0)
-SB['pts']['white X'] = r2(WF(-7.5, 6.0))
+paint_x(WF, -33.9, 6.2)                            # round 3: photo 89 (u~850, v~870) at the solved pose
+SB['pts']['white X'] = r2(WF(-33.9, 6.2))
 
 # ---------------------------------------------------------------- 1a. areaways (sunken, basement windows) + their rails
 PITS = []
+SIGNS = []   # (key, quad pts game xyz, normal) -> sign atlas material
+def sign_quad(key, F, Fn, u0, u1, v, y0, y1, nv):
+    """vertical sign quad on the line v (frame F, frame normal Fn), facing nv*Fn; text reads left-to-right for the viewer"""
+    n = (Fn[0] * nv, Fn[1] * nv); right = (n[1], -n[0])
+    a, b = F(u0, v), F(u1, v)
+    if (b[0] - a[0]) * right[0] + (b[1] - a[1]) * right[1] < 0: a, b = b, a
+    SIGNS.append((key, [(a[0], y0, a[1]), (b[0], y0, b[1]), (b[0], y1, b[1]), (a[0], y1, a[1])], (n[0], 0, n[1])))
 
 
 def areaway(F, u0, u1, v0, v1, wall_side, rail_side=None, rail=True, rail_h=1.07, win_step=3.0):
@@ -317,136 +396,203 @@ prism('granite', CURB_F4, 0.0, 0.2, C['granite'], 1.0)
 col_line(M(WF, [(0.6, 2.5), (20.8, 2.5)]), 0, 0.9)
 SB['hedge'] = [r2(p) for p in HEDGE_F4]
 
-# ============================================================================ 2. Mugar entrance stair (NW-wing end, faces ENE)
-# landing u -23.7..-22.3 at Y_TOP; 10 risers of 0.16 down to the way (foot at u -19.42); flight v -0.8..3.95;
-# cheek walls (cast stone, granite-sett cap) at v -1.15..-0.8 (against Mugar) and 3.95..4.35; 4 black pipe handrail lines.
+# ============================================================================ 2. Mugar entrance stair (round 3: perpendicular to the way)
+# Round 3 (lead's description of the owner's Street View screenshots 87-91 + BPDA ortho; match/plan.json): the OSM bump
+# C (133.5,-23.05) - D (141.9,-27.25) on Mugar's north side is NOT building but the entrance stair + landing in front of
+# the Mugar wall A (135.9,-18.15) - B (144.0,-22.7) (BPDA). WAY frame: wall v -1.34 (u -33) .. -1.15 (u -23.74); bump
+# front v 3.9. The stair rises from the way (v 3.9) toward the wall (-v = game (0.471, 0.882), SSE): 10 risers of 0.16,
+# 9 treads of 0.30 (v 3.9 -> 1.2), 8.1 m between cheeks (u -32.4..-24.3); top landing v -1.3..1.2 (2.5 m) at 1.68,
+# full block width u -33.0..-23.5. West cheek: stepped cast stone with granite cap; east cheek: three big stepped
+# cast-stone blocks with dark granite-sett tops; 3 black handrails (two centre + one along the west cheek).
 Y_TOP = Y_WAY + 1.6
-NR, RISE, TREAD = 10, 0.16, 0.32
-U_L1 = -22.3                       # landing front edge
-U_FOOT = U_L1 + (NR - 1) * TREAD   # -19.42
-FV0, FV1 = -0.8, 3.95
+NR, RISE, TREAD = 10, 0.16, 0.30
+SU0, SU1 = -32.4, -24.3            # stair between the cheeks
+BU0, BU1 = -33.0, -23.5            # stair block (OSM bump)
+SV_TOP, SV_FOOT = 1.2, 3.9
+WALL_V = lambda u: -1.34 + (u + 33.0) * (0.19 / 9.26)
 for k in range(1, NR):
-    ua, ub = U_L1 + (k - 1) * TREAD, U_L1 + k * TREAD
+    va, vb = SV_TOP + (k - 1) * TREAD, SV_TOP + k * TREAD
     y = Y_TOP - k * RISE
-    poly = M(WF, rect(ua, FV0, ub, FV1))
+    poly = M(WF, rect(SU0, va, SU1, vb))
     prism('granite', poly, Y_WAY - 0.02, y, C['granite'], 1.0)
     walk_flat(poly, y)
-    # nosing shadow line
-    top('paint', M(WF, rect(ua, FV0, ua + 0.03, FV1)), y + 0.002, C['graniteD'])
-# platform (stair landing + ADA ramp landing), u -25.2..-22.3; concrete block on a granite face
-PLAT = [(-23.7, -1.15), (U_L1, -1.15), (U_L1, 6.1), (-25.2, 6.1), (-25.2, 4.75), (-23.7, 4.75)]
-PLATW = M(WF, PLAT)
-prism('granite', PLATW, PIT, Y_TOP, C['conc'], 1.0, tcol=C['conc2'])
-walk_flat(PLATW, Y_TOP)
-SB['stair'] = [r2(p) for p in M(WF, rect(U_L1, FV0, U_FOOT, FV1))]
-SB['platform'] = [r2(p) for p in PLATW]
-
-
-def cheek(v0, v1):
-    """stepped cheek wall: blocks per tread, top 0.95 above the tread, granite-sett cap"""
-    for k in range(0, NR):
-        ua = U_L1 + (k - 1) * TREAD if k > 0 else U_L1 - 0.01
-        ub = U_L1 + k * TREAD if k > 0 else U_L1 + 0.0
-        if k == 0: continue
-        y = Y_TOP - k * RISE + 0.95
-        poly = M(WF, rect(ua, v0, ub, v1))
-        prism('paint', poly, Y_WAY - 0.02, y, C['castst'])
-        prism('granite', M(WF, rect(ua - 0.02, v0 - 0.03, ub + 0.02, v1 + 0.03)), y, y + 0.1, C['graniteD'], 3.0)
-    # end pier at the foot
-    pp = M(WF, rect(U_FOOT, v0 - 0.05, U_FOOT + 0.45, v1 + 0.05))
-    prism('paint', pp, Y_WAY - 0.02, Y_WAY + 0.75, C['castst'])
-    prism('granite', M(WF, rect(U_FOOT - 0.02, v0 - 0.08, U_FOOT + 0.47, v1 + 0.08)), Y_WAY + 0.75, Y_WAY + 0.86, C['graniteD'], 3.0)
-    return M(WF, [(U_L1, (v0 + v1) / 2), (U_FOOT + 0.45, (v0 + v1) / 2)])
-
-
-col_line(cheek(-1.15, -0.8), 0, 2.7)
-col_line(cheek(3.95, 4.35), 0, 2.7)
-# handrails: 4 lines (two on the cheeks' inner faces, two intermediate), sloped, with returns at the top and bottom
-yst = lambda u: Y_TOP if u <= U_L1 else max(Y_WAY, Y_TOP - (u - U_L1) / TREAD * RISE)
-for v in (-0.62, 1.0, 2.45, 3.78):
-    pts = [(U_L1 - 0.3, v), (U_L1 + 0.15, v), (U_FOOT - 0.15, v), (U_FOOT + 0.3, v)]
+    top('paint', M(WF, rect(SU0, vb - 0.03, SU1, vb)), y + 0.002, C['graniteD'])     # nosing shadow line
+LAND = [(BU0, WALL_V(BU0)), (BU1, WALL_V(BU1)), (BU1, SV_TOP), (BU0, SV_TOP)]
+LANDW = M(WF, LAND)
+prism('granite', LANDW, PIT, Y_TOP, C['conc'], 1.0, tcol=C['conc2'])
+walk_flat(LANDW, Y_TOP)
+SB['stair'] = [r2(p) for p in M(WF, rect(SU0, SV_TOP, SU1, SV_FOOT))]
+SB['platform'] = [r2(p) for p in LANDW]
+# west cheek: stepped blocks per tread (top 0.9 above the tread), granite cap, end pier at the foot
+for k in range(1, NR):
+    va, vb = SV_TOP + (k - 1) * TREAD, SV_TOP + k * TREAD
+    y = Y_TOP - k * RISE + 0.9
+    prism('paint', M(WF, rect(BU0, va, SU0, vb)), Y_WAY - 0.02, y, C['castst'])
+    prism('granite', M(WF, rect(BU0 - 0.03, va - 0.02, SU0 + 0.03, vb + 0.02)), y, y + 0.1, C['graniteD'], 3.0)
+col_line(M(WF, [(BU0 + 0.3, SV_TOP), (BU0 + 0.3, SV_FOOT)]), 0, 2.7)
+# east cheek: three big stepped cast-stone blocks (sett tops) stepping down toward the way
+for (va, vb, yt) in ((SV_TOP, 2.1, Y_TOP + 0.55), (2.1, 3.0, Y_WAY + 1.45), (3.0, SV_FOOT, Y_WAY + 0.8)):
+    prism('paint', M(WF, rect(SU1, va, BU1, vb)), Y_WAY - 0.02, yt, C['castst'])
+    prism('granite', M(WF, rect(SU1 - 0.03, va - 0.02, BU1 + 0.03, vb + 0.02)), yt, yt + 0.1, C['graniteD'], 3.0)
+    col_poly(M(WF, rect(SU1, va, BU1, vb)), 0, yt + 0.1)
+SB['cheeks'] = [[r2(p) for p in M(WF, rect(BU0, SV_TOP, SU0, SV_FOOT))], [r2(p) for p in M(WF, rect(SU1, SV_TOP, BU1, SV_FOOT))]]
+# 3 black pipe handrails: along the west cheek + two centre rails (posts, sloped rail, returns)
+yst = lambda v: Y_TOP if v <= SV_TOP else max(Y_WAY, Y_TOP - math.ceil((v - SV_TOP) / TREAD - 1e-6) * RISE)
+for u in (SU0 + 0.25, -29.6, -27.1):
+    pts = [(u, SV_TOP - 0.35), (u, SV_TOP + 0.1), (u, SV_FOOT - 0.1), (u, SV_FOOT + 0.35)]
     ys = [Y_TOP + 0.9, Y_TOP + 0.9, Y_WAY + 0.16 + 0.9, Y_WAY + 0.9]
     P3 = [(WF(*p)[0], y, WF(*p)[1]) for p, y in zip(pts, ys)]
     for i in range(3): bar('metal', P3[i], P3[i + 1], 0.045, col=C['black'])
     for p, y in zip(pts, ys):
-        x, z = WF(*p); bar('metal', (x, yst(p[0]) - 0.02, z), (x, y, z), 0.045, col=C['black'])
-    um = (U_L1 + U_FOOT) / 2; x, z = WF(um, v)
-    bar('metal', (x, yst(um), z), (x, (ys[1] + ys[2]) / 2, z), 0.045, col=C['black'])
-    if v not in (-0.62, 3.78): col_circ(*WF(U_FOOT + 0.3, v), 0.06, 0, 1.0)
-# platform guard rails (north edge, east edge north of the cheek)
-PR_N = M(WF, [(-25.2, 6.05), (U_L1 - 0.05, 6.05), (U_L1 - 0.05, 4.35)])
-pipe_rail(PR_N, Y_TOP, 1.07)
-col_line(PR_N, 0, Y_TOP + 1.1)
-# platform face toward the court corner is the Mugar wall; south edge of the stair landing is the wall too
+        x, z = WF(*p); bar('metal', (x, yst(p[1]) - 0.02, z), (x, y, z), 0.045, col=C['black'])
+    vm = (SV_TOP + SV_FOOT) / 2; x, z = WF(u, vm)
+    bar('metal', (x, yst(vm), z), (x, (ys[1] + ys[2]) / 2, z), 0.045, col=C['black'])
+    if u > SU0 + 0.3: col_circ(*WF(u, SV_FOOT + 0.35), 0.06, 0, 1.0)
+# landing guard rails: east edge (drop to the way) and west edge over the areaway
+PR_E = M(WF, [(BU1 - 0.05, WALL_V(BU1) + 0.05), (BU1 - 0.05, SV_TOP)])
+pipe_rail(PR_E, Y_TOP, 1.07); col_line(PR_E, 0, Y_TOP + 1.1)
+PR_W = M(WF, [(BU0 + 0.05, WALL_V(BU0) + 0.05), (BU0 + 0.05, -0.4)])
+pipe_rail(PR_W, Y_TOP, 1.07); col_line(PR_W, 0, Y_TOP + 1.1)
 
-# ============================================================================ 3. ADA ramp + ramp court + mechanical yard (WAY frame, west end)
-R_U0, R_L0, R_L1, R_U1 = -46.5, -36.6, -35.1, -25.2
-RV0, RV1 = 4.8, 6.1
-SL = (Y_TOP - Y_WAY) / ((R_L0 - R_U0) + (R_U1 - R_L1))
-Y_RL = Y_WAY + SL * (R_L0 - R_U0)
-
-
-def ramp_y(u):
-    if u <= R_L0: return Y_WAY + SL * max(0.0, u - R_U0)
-    if u <= R_L1: return Y_RL
-    return min(Y_TOP, Y_RL + SL * (u - R_L1))
+# ---------------------------------------------------------------- 2a. Mugar entrance on wall A-B (round 3)
+# Tall limestone surround (3.0 m; the lead read ~3.6, pose fits of photos 89/90/91 prefer the sconces 1.75 m off the
+# centre) the full height of the 2-storey glazed entry: bronze double glass doors + sidelight, a large transom window,
+# a projecting header panel with "MUGAR" / "LIFE SCIENCES" / "BUILDING" (the only text), two black cast-iron lantern
+# sconces at ~3.5 m. Centre u -28.0 on the wall (0.54 of A->B; pose fit). Proportions estimated.
+UE = -28.0
+VW = WALL_V(UE) + 0.01
 
 
-for (ua, ub) in [(R_U0, R_L0), (R_L0, R_L1), (R_L1, R_U1)]:
-    pts = [(ua, RV0), (ub, RV0), (ub, RV1), (ua, RV1)]
-    W = M(WF, pts)
-    a = acc('granite'); P = [(W[i][0], ramp_y(pts[i][0]), W[i][1]) for i in range(4)]
-    a.face(P, [(p[0], -p[2]) for p in P], C['conc'], (0, 1, 0))
-    # side faces (north: down to grade; south: down into the areaway where it runs along the bump)
-    for (v, ybot, nsign) in [(RV1, lambda u: Y_WAY - 0.02, 1), (RV0, lambda u: PIT if u > -32.9 else Y_WAY - 0.02, -1)]:
-        n_u = 8;
-        for i in range(n_u):
-            u_a, u_b = ua + (ub - ua) * i / n_u, ua + (ub - ua) * (i + 1) / n_u
-            pa, pb = WF(u_a, v), WF(u_b, v)
-            a.face([(pa[0], ybot(u_a), pa[1]), (pb[0], ybot(u_b), pb[1]), (pb[0], ramp_y(u_b), pb[1]), (pa[0], ramp_y(u_a), pa[1])],
-                   [(u_a, 0), (u_b, 0), (u_b, 1), (u_a, 1)], C['conc2'], (WN[0] * nsign, 0, WN[1] * nsign))
-    if ua == R_L0: walk_flat(W, Y_RL)
-    else: walk_ramp(W, WF(ua, (RV0 + RV1) / 2), WF(ub, (RV0 + RV1) / 2), ramp_y(ua), ramp_y(ub))
-SB['ramp'] = [r2(p) for p in M(WF, rect(R_U0, RV0, R_U1, RV1))]
-# double black steel rails on both sides (top 0.9 + lower 0.7 handrail + bottom kick rail), returns at the foot
-for v in (RV0 + 0.05, RV1 - 0.05):
-    pts = [WF(u, v) for u in np.linspace(R_U0 + 0.1, R_U1, 14)]
-    def yfn(p, v=v):
-        dx, dz = p[0] - 164.4, p[1] + 34.9
-        return ramp_y(dx * WT[0] + dz * WT[1])
-    for t in pts:
-        bar('metal', (t[0], yfn(t), t[1]), (t[0], yfn(t) + 1.0, t[1]), 0.05, col=C['black'])
+def sbox(k, u0, u1, v0, v1, y0, y1, col, tcol=None, bottom=False, F=WF):
+    poly = M(F, rect(u0, v0, u1, v1))
+    prism(k, poly, y0, y1, col, 1.0, tcol=tcol)
+    if bottom: top(k, poly, y0, col, 1.0, down=True)
+    return poly
+
+
+Y_HD0, Y_HD1 = 7.9, 9.1
+for sgn in (-1, 1):
+    ua, ub = sorted((UE + sgn * 1.1, UE + sgn * 1.5))
+    col_poly(sbox('granite', ua, ub, VW, VW + 0.45, Y_TOP - 0.02, Y_HD0, C['stone']), 0, Y_HD0)                          # piers
+    sbox('granite', ua - 0.03, ub + 0.03, VW, VW + 0.5, Y_TOP - 0.02, Y_TOP + 0.4, C['stoneD'])                         # plinths
+sbox('granite', UE - 1.1, UE + 1.1, VW, VW + 0.45, Y_HD0 - 0.15, Y_HD0, C['stoneD'], bottom=True)                    # head soffit
+sbox('granite', UE - 1.62, UE + 1.62, VW, VW + 0.62, Y_HD0, Y_HD1, C['stone'], bottom=True)                           # header panel
+sbox('granite', UE - 1.72, UE + 1.72, VW, VW + 0.72, Y_HD1, Y_HD1 + 0.16, C['stoneD'], bottom=True)                   # cap / cornice
+sign_quad('mugar', WF, WN, UE - 1.5, UE + 1.5, VW + 0.625, Y_HD0 + 0.1, Y_HD1 - 0.1, 1)
+# glazing in the opening (wall plane): double doors (u UE-1.05..UE+0.6) + sidelight, transom bar, big transom window
+GL = C['glassD']
+for (ua, ub) in ((UE - 1.05, UE - 0.23), (UE - 0.21, UE + 0.6)):
+    sbox('metal', ua, ub, VW, VW + 0.06, Y_TOP, Y_TOP + 2.4, C['bronze'])
+    sbox('metal', ua + 0.1, ub - 0.1, VW + 0.06, VW + 0.065, Y_TOP + 0.2, Y_TOP + 2.28, GL)
+    um = (ua + ub) / 2; xa, za = WF(um - 0.25, VW + 0.15); xb, zb = WF(um + 0.25, VW + 0.15)
+    bar('metal', (xa, Y_TOP + 1.02, za), (xb, Y_TOP + 1.02, zb), 0.035, col=C['steel'])
+sbox('metal', UE + 0.62, UE + 1.1, VW, VW + 0.05, Y_TOP, Y_TOP + 2.4, C['bronze'])
+sbox('metal', UE + 0.7, UE + 1.02, VW + 0.05, VW + 0.055, Y_TOP + 0.1, Y_TOP + 2.3, GL)
+sbox('metal', UE - 1.1, UE + 1.1, VW, VW + 0.08, Y_TOP + 2.4, Y_TOP + 2.55, C['bronze'])
+sbox('metal', UE - 1.1, UE + 1.1, VW - 0.01, VW + 0.03, Y_TOP + 2.55, Y_HD0 - 0.15, C['bronze'])
+for (ua, ub) in ((UE - 1.02, UE - 0.4), (UE - 0.34, UE + 0.34), (UE + 0.4, UE + 1.02)):
+    for (ya, yb) in ((Y_TOP + 2.62, 5.9), (5.98, Y_HD0 - 0.22)):
+        sbox('metal', ua, ub, VW + 0.03, VW + 0.035, ya, yb, GL)
+sbox('granite', UE - 1.1, UE + 1.1, VW, VW + 0.4, Y_TOP - 0.02, Y_TOP + 0.02, C['graniteD'])                         # threshold
+col_line([WF(UE - 1.1, VW + 0.05), WF(UE + 1.1, VW + 0.05)], 0, Y_TOP + 2.5)
+
+
+def sconce(u, yc, F=WF, n=WN):
+    """black cast-iron wall lantern: bracket out from the wall (v), hexagonal lit glass ('lamp' material), cap, finial"""
+    xb0, zb0 = F(u, VW + 0.02); xc, zc = F(u, VW + 0.4)
+    bar('metal', (xb0, yc + 0.42, zb0), (xc, yc + 0.42, zc), 0.04, col=C['black'])
+    xm, zm = F(u, VW + 0.25); bar('metal', (xb0, yc + 0.1, zb0), (xm, yc + 0.4, zm), 0.03, col=C['black'])
+    obox('metal', *F(u, VW + 0.03), (n[0], n[1]), 0.04, 0.16, yc + 0.02, yc + 0.5, C['black'])
+    cyl('lamp', xc, zc, 0.11, yc - 0.2, yc + 0.24, 6, (1, 1, 1), has_top=False, r1=0.13)
+    for i in range(6):
+        a = 2 * math.pi * i / 6
+        bar('metal', (xc + 0.112 * math.cos(a), yc - 0.2, zc + 0.112 * math.sin(a)), (xc + 0.132 * math.cos(a), yc + 0.24, zc + 0.132 * math.sin(a)), 0.014, col=C['black'])
+    cyl('metal', xc, zc, 0.17, yc + 0.24, yc + 0.34, 6, C['black'], r1=0.06)
+    cyl('metal', xc, zc, 0.02, yc + 0.34, yc + 0.46, 6, C['black'], has_top=False)
+    cyl('metal', xc, zc, 0.06, yc + 0.46, yc + 0.5, 6, C['black'], r1=0.0)
+    cyl('metal', xc, zc, 0.09, yc - 0.27, yc - 0.2, 6, C['black'], r1=0.12)
+    cyl('metal', xc, zc, 0.02, yc - 0.36, yc - 0.27, 6, C['black'], r1=0.06)
+    SB.setdefault('lamps', []).append(r2((xc, zc)))
+
+
+for u in (UE - 1.75, UE + 1.75): sconce(u, 3.5)
+SB['pts']['Mugar entrance'] = r2(WF(UE, VW))
+
+# ============================================================================ 3. ADA ramp + deck over the areaway + lawn + mechanical yard (round 3)
+# Ramp along Mugar's north face west of the stair: foot (u -52.5, y 0.08) -> landing west side (u -33.0, y 1.68),
+# 1:12.2, v -0.4..1.2. Its upper part (u > -40.8) is a deck over the open areaway along Mugar (dark basement windows),
+# guarded by black steel rails (top + mid, posts 1.8 m). Double black rails both sides. Lawn with a curved granite curb
+# between the deck and the way (curb sweeps from the stair foot to the west). Tall black spear fence on a granite curb
+# round the mechanical yard south of the lower ramp (west of Mugar's west face): red pipes, standpipe, condensers.
+R0, R1, RV0, RV1 = -52.5, BU0, -0.4, 1.2
+ramp_y = lambda u: Y_WAY + (Y_TOP - Y_WAY) * min(1.0, max(0.0, (u - R0) / (R1 - R0)))
+areaway(WF, -40.8, BU0, -1.31, RV0, 'v0', rail=False, win_step=2.6)
+NB = 10
+a = acc('granite')
+for i in range(NB):
+    ua, ub = R0 + (R1 - R0) * i / NB, R0 + (R1 - R0) * (i + 1) / NB
+    pts = [(ua, RV0), (ub, RV0), (ub, RV1), (ua, RV1)]; W = M(WF, pts)
+    a.face([(W[j][0], ramp_y(pts[j][0]), W[j][1]) for j in range(4)], [(p[0], -p[1]) for p in W], C['conc'], (0, 1, 0))
+    for (v, ybot, nsign) in [(RV1, lambda u: Y_WAY - 0.02, 1), (RV0, lambda u: PIT if u > -40.8 else Y_WAY - 0.02, -1)]:
+        pa, pb = WF(ua, v), WF(ub, v)
+        a.face([(pa[0], ybot(ua + 0.01), pa[1]), (pb[0], ybot(ub - 0.01), pb[1]), (pb[0], ramp_y(ub), pb[1]), (pa[0], ramp_y(ua), pa[1])],
+               [(ua, 0), (ub, 0), (ub, 1), (ua, 1)], C['conc2'], (WN[0] * nsign, 0, WN[1] * nsign))
+walk_ramp(M(WF, rect(R0, RV0, R1, RV1)), WF(R0, 0.4), WF(R1, 0.4), Y_WAY, Y_TOP)
+SB['ramp'] = [r2(p) for p in M(WF, rect(R0, RV0, R1, RV1))]
+SB['ramp_dir'] = [r2(WF(R0, 0.4)), r2(WF(R1, 0.4))]
+
+
+def rail_y(p):
+    dx, dz = p[0] - 164.4, p[1] + 34.9
+    return ramp_y(dx * WT[0] + dz * WT[1])
+
+
+for v in (RV0 + 0.05, RV1 - 0.05):        # double black rails (0.92 + 0.7 handrails, 0.12 kick rail), posts 1.8 m
+    pts = [WF(u, v) for u in np.linspace(R0 + 0.1, R1, 12)]
+    for t in pts: bar('metal', (t[0], rail_y(t), t[1]), (t[0], rail_y(t) + 1.0, t[1]), 0.05, col=C['black'])
     for hh in (0.92, 0.7, 0.12):
         for i in range(len(pts) - 1):
             p, q = pts[i], pts[i + 1]
-            bar('metal', (p[0], yfn(p) + hh, p[1]), (q[0], yfn(q) + hh, q[1]), 0.045 if hh > 0.5 else 0.03, col=C['black'])
+            bar('metal', (p[0], rail_y(p) + hh, p[1]), (q[0], rail_y(q) + hh, q[1]), 0.045 if hh > 0.5 else 0.03, col=C['black'])
     col_line(pts, 0, Y_TOP + 1.2)
-# areaway along the bump N face, between Mugar and the ramp
-areaway(WF, -32.9, -25.4, 3.9, 4.75, 'v0', 'v1', rail=False)
-# curbed lawn strip between the ramp and the way
-LAWN_R = M(WF, rect(-45.0, 6.2, -25.4, 6.95))
-prism('ground', LAWN_R, Y_WAY, 0.13, C['lawn'], 0.8)
-prism('granite', M(WF, rect(-45.0, 6.95, -25.4, 7.12)), 0.0, 0.2, C['granite'])
-col_line(M(WF, [(-45.0, 7.0), (-25.4, 7.0)]), 0, 0.6)
-SB['lawn'] = [r2(p) for p in LAWN_R]
-# mechanical yard (u -40.8..-32.9, v -1.3..4.7) behind a tall black wrought-iron spear fence (2.4 m)
-YARD = M(WF, rect(-40.8, -1.3, -32.9, 4.7))
+for v in (RV0 + 0.05, RV1 - 0.05):        # returns at the foot
+    p = WF(R0 + 0.1, v); q = WF(R0 - 0.25, v)
+    bar('metal', (p[0], Y_WAY + 0.92, p[1]), (q[0], Y_WAY + 0.92, q[1]), 0.045, col=C['black'])
+    bar('metal', (q[0], Y_WAY, q[1]), (q[0], Y_WAY + 0.92, q[1]), 0.045, col=C['black'])
+# lawn + curved granite curb (stair foot -> west along the deck)
+CURB = [(BU0, SV_FOOT - 0.05), (-34.5, 3.3), (-36.0, 2.85), (-38.0, 2.45), (-41.0, 2.1), (-44.0, 1.85), (-47.0, 1.62), (-48.6, 1.42), (-49.3, RV1)]
+LAWN = [(-49.3, RV1), (BU0, RV1)] + CURB[:-1]
+LAWNW = M(WF, LAWN)
+prism('ground', LAWNW, Y_WAY - 0.02, 0.14, C['lawn'], 0.8)
+walk_flat(LAWNW, 0.14)
+for i in range(len(CURB) - 1):
+    (ua, va), (ub, vb) = CURB[i], CURB[i + 1]
+    L = math.hypot(ub - ua, vb - va); nu, nv = -(vb - va) / L, (ub - ua) / L
+    if nv < 0: nu, nv = -nu, -nv
+    prism('granite', M(WF, [(ua, va), (ub, vb), (ub + nu * 0.15, vb + nv * 0.15), (ua + nu * 0.15, va + nv * 0.15)]), Y_WAY - 0.02, 0.2, C['granite'], 1.0)
+SB['lawn'] = [r2(p) for p in LAWNW]; SB['curb'] = [r2(WF(*p)) for p in CURB]
+# mechanical yard + spear fence on a granite curb
+YU0, YU1, YV0, YV1 = -52.0, -40.85, -5.5, -0.7
+YARD = M(WF, rect(YU0, YV0, YU1, YV1))
 top('granite', YARD, Y_WAY + 0.02, C['concD'], 0.5)
-SPEAR = M(WF, [(-32.9, 4.72), (-40.8, 4.72), (-40.8, -1.3)])
-picket_fence(SPEAR, Y_WAY, 2.3, gap=0.14, spear=True, rail_ys=(0.15, 2.05))
+SPEAR = M(WF, [(YU1, YV1), (YU0, YV1), (YU0, YV0), (YU1, YV0)])
+for i in range(3):
+    p, q = SPEAR[i], SPEAR[i + 1]; L = math.hypot(q[0] - p[0], q[1] - p[1]); tx, tz = (q[0] - p[0]) / L, (q[1] - p[1]) / L
+    obox('granite', (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (tx, tz), L + 0.3, 0.3, Y_WAY - 0.02, 0.28, C['granite'])
+picket_fence(SPEAR, 0.28, 2.15, gap=0.14, spear=True, rail_ys=(0.12, 1.95))
 col_line(SPEAR, 0, 2.6)
 SB['yard'] = [r2(p) for p in YARD]; SB['spear'] = [r2(p) for p in SPEAR]
-# yard contents: two condensers, a transformer box, pipe runs along the wall + risers, a panel
-for (cu, cv, lu, lv, h, col) in [(-38.6, 1.4, 2.0, 1.2, 1.3, C['unit']), (-35.6, 1.4, 2.0, 1.2, 1.3, C['unit']), (-37.0, 3.6, 1.4, 1.0, 1.6, C['grey'])]:
+for (cu, cv, lu, lv, h, col) in [(-49.6, -3.6, 2.0, 1.2, 1.3, C['unit']), (-46.8, -3.6, 2.0, 1.2, 1.3, C['unit']), (-43.6, -4.2, 1.4, 1.0, 1.6, C['grey'])]:
     x, z = WF(cu, cv); obox('paint', x, z, WT, lu, lv, Y_WAY + 0.02, Y_WAY + h, col)
-    cyl('metal', *WF(cu, cv), 0.45, Y_WAY + h, Y_WAY + h + 0.05, 10, C['dark']) if h < 1.5 else None
-for (vy, r, col) in [(0.55, 0.09, C['pipe']), (1.1, 0.07, C['steel']), (1.6, 0.11, C['pipe'])]:
-    pts = [WF(u, -1.05) for u in (-40.5, -33.2)]
-    bar('metal', (pts[0][0], Y_WAY + vy, pts[0][1]), (pts[1][0], Y_WAY + vy, pts[1][1]), r * 2, col=col, caps=True)
-for u in (-39.5, -36.8, -34.0):
-    p = WF(u, -1.05); bar('metal', (p[0], Y_WAY, p[1]), (p[0], Y_WAY + 2.6, p[1]), 0.16, col=C['pipe'], caps=True)
-    q = WF(u, 0.2); bar('metal', (p[0], Y_WAY + 0.55, p[1]), (q[0], Y_WAY + 0.55, q[1]), 0.14, col=C['pipe'], caps=True)
-p = WF(-33.6, 2.6); obox('paint', p[0], p[1], (WN[0], WN[1]), 0.25, 0.9, Y_WAY + 0.4, Y_WAY + 1.6, C['grey'])
+    if h < 1.5: cyl('metal', x, z, 0.45, Y_WAY + h, Y_WAY + h + 0.05, 10, C['dark'])
+for (vy, r) in [(0.55, 0.09), (1.1, 0.07), (1.6, 0.11)]:          # red pipe runs along Mugar's west face + risers
+    p, q = WF(-41.1, -5.2), WF(-41.1, -1.2)
+    bar('metal', (p[0], Y_WAY + vy, p[1]), (q[0], Y_WAY + vy, q[1]), r * 2, col=C['red'], caps=True)
+for v in (-4.6, -2.9, -1.4):
+    p = WF(-41.1, v); bar('metal', (p[0], Y_WAY, p[1]), (p[0], Y_WAY + 2.6, p[1]), 0.16, col=C['red'], caps=True)
+    q = WF(-43.0, v); bar('metal', (p[0], Y_WAY + 0.55, p[1]), (q[0], Y_WAY + 0.55, q[1]), 0.14, col=C['red'], caps=True)
+sx, sz = WF(-51.2, -1.4)                                             # red standpipe (Siamese) inside the fence
+cyl('metal', sx, sz, 0.09, Y_WAY, Y_WAY + 0.75, 8, C['red']); bar('metal', (sx - 0.18, Y_WAY + 0.7, sz), (sx + 0.18, Y_WAY + 0.7, sz), 0.1, col=C['red'], caps=True)
 col_poly(YARD, 0, 2.6)
 
 
@@ -466,14 +612,14 @@ def planter(F, cu, cv, lu=1.5, lv=0.8, h=0.7, col=C['pink'], rot=None, label=Non
     return (x, z, t, inner)
 
 
-def compactor_pair(F, cu, cv):
-    t = (F(1, 0)[0] - F(0, 0)[0], F(1, 0)[1] - F(0, 0)[1])
+def compactor_pair(F, cu, cv, flip=False, col=None):
+    t = (F(1, 0)[0] - F(0, 0)[0], F(1, 0)[1] - F(0, 0)[1]); sv = -1 if flip else 1
     for du in (-0.36, 0.36):
         x, z = F(cu + du, cv)
-        obox('paint', x, z, t, 0.66, 0.7, Y_WAY, Y_WAY + 1.25, C['bin'], tcol=C['grey'])
-        # solar panel lid (dark) + hopper slot
+        obox('paint', x, z, t, 0.66, 0.7, Y_WAY, Y_WAY + 1.25, col or C['bin'], tcol=C['grey'])
+        # solar panel lid (dark) + hopper slot (on the side facing the way)
         obox('paint', x, z, t, 0.62, 0.62, Y_WAY + 1.25, Y_WAY + 1.29, C['dark'])
-        q = F(cu + du, cv + 0.36); ywall('paint', [F(cu + du - 0.22, cv + 0.356), F(cu + du + 0.22, cv + 0.356)], Y_WAY + 0.85, Y_WAY + 1.05, C['dark'])
+        ywall('paint', [F(cu + du - 0.22, cv + 0.356 * sv), F(cu + du + 0.22, cv + 0.356 * sv)], Y_WAY + 0.85, Y_WAY + 1.05, C['grey'] if col else C['dark'])
     x, z = F(cu, cv)
     COL['boxes'].append({'x': round(x, 2), 'z': round(z, 2), 'w': 1.45, 'd': 0.72, 'a': round(math.atan2(t[1], t[0]), 4), 'y0': 0, 'y1': 1.4})
     SB.setdefault('bins', []).append(r2((x, z)))
@@ -496,22 +642,48 @@ def hoop_racks(F, u0, v, n, pitch=1.0, along='v'):
         SB.setdefault('racks', []).append([r2(a), r2(b)])
 
 
-# ramp court props: hoop racks, mulch bed with shrubs, pink planters, bins, the NO ENTRANCE planter at the junction
-hoop_racks(WF, -50.2, 2.2, 4, 0.95)
-BED_RC = M(WF, rect(-46.2, 0.2, -41.2, 4.5))
-prism('granite', BED_RC, 0.0, 0.18, C['granite'], has_top=False)
-top('ground', BED_RC, 0.15, C['mulch'], 0.6)
-SB['beds'] = [[r2(p) for p in BED_RC]]
-planter(WF, -47.6, 5.45)
-planter(WF, -47.6, 8.6, rot=(WN[0], WN[1]))
+# ramp-foot props (round 3): concrete pad + hoop racks left (north) of the ramp foot, pink planters at the deck foot,
+# the NO ENTRANCE planter (2019 Mapillary) kept on the way
+top('granite', M(WF, rect(-56.2, RV0 - 0.3, R0, 4.4)), Y_WAY + 0.008, C['conc'], 0.8)
+hoop_racks(WF, -55.7, 3.1, 4, 0.9)
+planter(WF, -51.7, 2.05)
+planter(WF, -50.0, 1.95)
 NOENT = planter(WF, -50.2, 6.9, 1.5, 0.8, 0.7)
-compactor_pair(WF, -46.0, -0.5)
+# north side of the way (Dodge's buff-brick base): areaway + black picket fence at the west end, twin black compactors,
+# pink planters + a young columnar tree, rhododendron bed with a granite curb further east
+DV = lambda u: 9.45 + (u + 47.7) / 29.15
+areaway(WF, -47.4, -42.5, 8.45, 9.6, 'v1', rail=False, win_step=2.4)
+FN = M(WF, [(-47.4, DV(-47.4)), (-47.4, 8.4), (-42.5, 8.4), (-42.5, DV(-42.5))])
+picket_fence(FN, Y_WAY, 1.1); col_line(FN, 0, 1.2)
+# positions: projections at the solved poses of photos 89 (compactors u 320-575, planter 575-710) and 91 (bed u 1500-2000)
+compactor_pair(WF, -34.2, DV(-34.2) - 1.95, flip=True, col=C['black'])
+planter(WF, -24.4, DV(-24.4) - 0.7)
+planter(WF, -22.8, DV(-22.8) - 0.7)
+NORTH_TREES = [WF(-21.5, DV(-21.5) - 0.8)]
+gx0, gz0 = WF(-25.0, 7.0); gx1, gz1 = WF(-25.0, 8.3)                # trench drain grate (photo 91 ~(1440, 970))
+bar('metal', (gx0, Y_WAY + 0.004, gz0), (gx1, Y_WAY + 0.004, gz1), 0.16, 0.006, col=C['dark'])
+bx_, bz_ = WF(-22.9, 4.4)                                             # bollard east of the stair foot (photo 90 u~625)
+cyl('metal', bx_, bz_, 0.11, Y_WAY, Y_WAY + 0.95, 10, C['black']); cyl('metal', bx_, bz_, 0.12, Y_WAY + 0.95, Y_WAY + 1.02, 10, C['black'], r1=0.05)
+col_circ(bx_, bz_, 0.13, 0, 1.0)
+for (x, z) in NORTH_TREES: top('metal', [(x + dx, z + dz) for dx, dz in ((-0.6, -0.6), (0.6, -0.6), (0.6, 0.6), (-0.6, 0.6))], Y_WAY + 0.006, C['dark'])
+RB = [(-34.5, DV(-34.5) - 0.05), (-25.2, DV(-25.2) - 0.05), (-25.2, DV(-25.2) - 1.4), (-34.5, DV(-34.5) - 1.4)]
+RBW = M(WF, RB)
+prism('granite', RBW, Y_WAY - 0.02, 0.24, C['granite'], has_top=False)
+top('ground', M(WF, [(-34.35, DV(-34.35) - 0.1), (-25.35, DV(-25.35) - 0.1), (-25.35, DV(-25.35) - 1.25), (-34.35, DV(-34.35) - 1.25)]), 0.2, C['mulch'], 0.6)
+col_poly(RBW, 0, 0.5)
+# west end, by Dodge's SW corner (photos 87 / 88): curbed bed with a rhododendron + a small ornamental cherry
+RB2 = M(WF, rect(-51.6, 7.9, -48.0, 9.3))
+prism('granite', RB2, Y_WAY - 0.02, 0.24, C['granite'], has_top=False)
+top('ground', M(WF, rect(-51.45, 8.05, -48.15, 9.15)), 0.2, C['mulch'], 0.6)
+col_poly(RB2, 0, 0.5)
+NORTH_TREES.append(WF(-50.6, 8.6))
+SB['beds'] = [[r2(p) for p in RBW], [r2(p) for p in RB2]]
 
 # ============================================================================ 4. Mugar courtyard rock garden ("298 St Botolph St")
 CU0, CU1, CV0, CVF, CVB = -19.1, 0.0, -1.15, -19.5, -22.8
 COURT = [(CU0, CV0), (CU1, 0.0), (CU1, -1.6), (-0.9, -1.6), (-0.9, CVF), (CU1, CVF), (CU1, CVB), (CU0, CVB), (CU0, CVF), (-18.2, CVF), (-18.2, -1.6), (CU0, -1.6)]
 COURTW = M(WF, COURT)
-top('ground', COURTW, Y_COURT, C['gravel'], 0.7)
+top('gravel', COURTW, Y_COURT, (1, 1, 1), GRAVEL_UV)   # round 2: own material, pebble colour + normal map
 walk_flat(COURTW, Y_COURT)
 SB['court'] = [r2(p) for p in COURTW]
 prism('granite', M(WF, [(CU0, CV0), (CU1, 0.0), (CU1, -0.18), (CU0, CV0 - 0.18)]), 0.0, Y_WAY + 0.01, C['granite'])   # edge band at the opening
@@ -626,13 +798,6 @@ for du in (-0.42, 0.42):
     x, z = WF(PLQ[0] + du, PLQ[1]); bar('metal', (x, Y_WAY, z), (x, Y_WAY + 1.35, z), 0.05, col=C['black'])
 x, z = WF(*PLQ); obox('paint', x, z, WT, 1.0, 0.05, Y_WAY + 0.75, Y_WAY + 1.3, C['red'])
 col_line(M(WF, [(PLQ[0] - 0.5, PLQ[1]), (PLQ[0] + 0.5, PLQ[1])]), 0, 1.3)
-SIGNS = []   # (key, quad pts game xyz, normal) -> sign atlas material
-def sign_quad(key, F, Fn, u0, u1, v, y0, y1, nv):
-    """vertical sign quad on the line v (frame F, frame normal Fn), facing nv*Fn; text reads left-to-right for the viewer"""
-    n = (Fn[0] * nv, Fn[1] * nv); right = (n[1], -n[0])
-    a, b = F(u0, v), F(u1, v)
-    if (b[0] - a[0]) * right[0] + (b[1] - a[1]) * right[1] < 0: a, b = b, a
-    SIGNS.append((key, [(a[0], y0, a[1]), (b[0], y0, b[1]), (b[0], y1, b[1]), (a[0], y1, a[1])], (n[0], 0, n[1])))
 sign_quad('hastings', WF, WN, PLQ[0] - 0.46, PLQ[0] + 0.46, PLQ[1] - 0.03, Y_WAY + 0.79, Y_WAY + 1.26, -1)
 sign_quad('noentry', WF, WN, -50.2 - 0.7, -50.2 + 0.7, 6.9 - 0.405, Y_WAY + 0.18, Y_WAY + 0.6, -1)
 sign_quad('noentry', WF, WN, -50.2 - 0.7, -50.2 + 0.7, 6.9 + 0.405, Y_WAY + 0.18, Y_WAY + 0.6, 1)
@@ -643,12 +808,107 @@ compactor_pair(WF, 6.3, 10.0)
 # stainless hoop racks on the Mugar side, west part of the court opening
 hoop_racks(WF, -17.6, 0.75, 5, 1.05)
 
+# ---------------------------------------------------------------- 5a. Hastings entrance: galvanised ramp + landing + steps
+# (round 2, owner: galvanised metal with picket rails). Hastings frame ES (hastings-hall.js: edgeFrame(PC, PD), a from the
+# west corner, d out from the wall). It encloses the module's concrete ramp (a 0.4..6.46, d 0.05..1.3, y 0.16 -> 0.7),
+# landing (a 6.46..8.86, d 0..1.3, y 0.7) and 3 steps (to d 2.2; treads 0.69 / 0.51 / 0.33) with >= 3 cm clearance.
+# NOT hidden: the module's black rail panel (quad at d 1.25, y 0.45..1.35) -- it has to go in hastings-hall.js.
+HF, HT, HN = frame((147.1, -38.6), (18.7, -9.8))
+HEP = lambda a, d: HF(a, -d)                      # HN points into Hastings; d is outward
+RA0, RA1, RD0, RD1 = 0.35, 6.43, 0.09, 1.36      # ramp deck
+LA1, LD1 = 8.89, 1.63                            # landing
+Y_RB, Y_RT, Y_PAD = 0.19, 0.75, Y_WAY + 0.03
+yR = lambda a: Y_RB + (Y_RT - Y_RB) * (a - RA0) / (RA1 - RA0)
+HB = lambda pts: [HEP(a, d) for a, d in pts]
+_ga = acc('metal')
+def _quad3(P, col, nh):
+    _ga.face(P, [(0, 0), (1, 0), (1, 1), (0, 1)], col, nh)
+# toe plate (pad -> deck)
+p0, p1, p2, p3 = HEP(0.0, RD0), HEP(RA0, RD0), HEP(RA0, RD1), HEP(0.0, RD1)
+_quad3([(p0[0], Y_PAD + 0.005, p0[1]), (p1[0], Y_RB, p1[1]), (p2[0], Y_RB, p2[1]), (p3[0], Y_PAD + 0.005, p3[1])], C['galv'], (0, 1, 0))
+walk_ramp(HB([(0.0, RD0), (RA0, RD0), (RA0, RD1), (0.0, RD1)]), HEP(0.0, 0.7), HEP(RA0, 0.7), Y_PAD, Y_RB)
+# sloped deck in 6 bays (diamond-plate seams), outer skirt, wall-side return
+NB = 6
+for i in range(NB):
+    a0, a1 = RA0 + (RA1 - RA0) * i / NB, RA0 + (RA1 - RA0) * (i + 1) / NB
+    q = [HEP(a0, RD0), HEP(a1, RD0), HEP(a1, RD1), HEP(a0, RD1)]
+    _quad3([(q[0][0], yR(a0), q[0][1]), (q[1][0], yR(a1), q[1][1]), (q[2][0], yR(a1), q[2][1]), (q[3][0], yR(a0), q[3][1])], C['galv'], (0, 1, 0))
+    s0, s1 = HEP(a0, RD1), HEP(a1, RD1)
+    _quad3([(s0[0], Y_PAD - 0.03, s0[1]), (s1[0], Y_PAD - 0.03, s1[1]), (s1[0], yR(a1), s1[1]), (s0[0], yR(a0), s0[1])], C['galvD'], (-HN[0], 0, -HN[1]))
+    sm = HEP(a1 - 0.02, RD0); se = HEP(a1 - 0.02, RD1)
+    bar('paint', (sm[0], yR(a1) + 0.004, sm[1]), (se[0], yR(a1) + 0.004, se[1]), 0.03, 0.006, col=C['galvD'])
+    for k in range(3):                                   # skirt stiffener ribs
+        aa = a0 + (a1 - a0) * (k + 0.5) / 3; rp = HEP(aa, RD1 + 0.01)
+        bar('metal', (rp[0], Y_PAD, rp[1]), (rp[0], yR(aa) - 0.01, rp[1]), 0.04, 0.02, col=C['galvD'])
+walk_ramp(HB([(RA0, RD0), (RA1, RD0), (RA1, RD1), (RA0, RD1)]), HEP(RA0, 0.7), HEP(RA1, 0.7), Y_RB, Y_RT)
+# landing + two steps (galvanised boxes with darker nosings)
+LAND_H = HB([(RA1, 0.01), (LA1, 0.01), (LA1, LD1), (RA1, LD1)])
+prism('metal', LAND_H, Y_PAD - 0.03, Y_RT, C['galvD'], tcol=C['galv'])
+walk_flat(LAND_H, Y_RT)
+for (d0, d1, y) in ((LD1, LD1 + 0.3, 0.555), (LD1 + 0.3, LD1 + 0.6, 0.36)):
+    st = HB([(RA1, d0), (LA1, d0), (LA1, d1), (RA1, d1)])
+    prism('metal', st, Y_PAD - 0.03, y, C['galvD'], tcol=C['galv']); walk_flat(st, y)
+    na, nb = HEP(RA1, d1 - 0.03), HEP(LA1, d1 - 0.03)
+    bar('paint', (na[0], y + 0.004, na[1]), (nb[0], y + 0.004, nb[1]), 0.05, 0.006, col=C['dark'])
+na, nb = HEP(RA1, LD1 - 0.03), HEP(LA1, LD1 - 0.03)
+bar('paint', (na[0], Y_RT + 0.004, na[1]), (nb[0], Y_RT + 0.004, nb[1]), 0.05, 0.006, col=C['dark'])
+SB['hastings_ramp'] = [r2(p) for p in HB([(0.0, RD0), (LA1, 0.0), (LA1, LD1 + 0.6), (RA1, LD1 + 0.6), (RA1, RD1), (0.0, RD1)])]
+
+
+def picket_rail3(P, h=0.95, pitch=0.12, post_every=1.6, col=C['galv']):
+    """galvanised picket guard rail along 3D base points [(x, ybase, z)]: posts, top + bottom rails, square pickets"""
+    for i in range(len(P) - 1):
+        p, q = P[i], P[i + 1]; L = math.hypot(q[0] - p[0], q[2] - p[2])
+        bar('metal', (p[0], p[1] + h, p[2]), (q[0], q[1] + h, q[2]), 0.045, 0.035, col=col)
+        bar('metal', (p[0], p[1] + 0.1, p[2]), (q[0], q[1] + 0.1, q[2]), 0.035, 0.025, col=col)
+        n = max(1, int(L / pitch))
+        for k in range(1, n):
+            t = k / n; x, yb, z = p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t
+            bar('metal', (x, yb + 0.1, z), (x, yb + h, z), 0.016, col=col)
+        m = max(1, int(round(L / post_every)))
+        for k in range(m + 1):
+            if k == m and i < len(P) - 2: continue
+            t = k / m; x, yb, z = p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t
+            bar('metal', (x, yb - 0.02, z), (x, yb + h + 0.04, z), 0.05, col=col)
+
+
+def hp3(a, d, y): x, z = HEP(a, d); return (x, y, z)
+
+
+# ramp outer rail, turning down the steps' west side; east rail along the landing edge and down the steps
+picket_rail3([hp3(RA0, 1.3, Y_RB), hp3(RA1 + 0.04, 1.3, Y_RT), hp3(RA1 + 0.04, LD1 + 0.05, Y_RT), hp3(RA1 + 0.04, LD1 + 0.55, 0.36)])
+picket_rail3([hp3(LA1 - 0.04, 0.05, Y_RT), hp3(LA1 - 0.04, LD1 + 0.05, Y_RT), hp3(LA1 - 0.04, LD1 + 0.55, 0.36)])
+col_line([HEP(RA0, 1.3), HEP(RA1 + 0.04, 1.3), HEP(RA1 + 0.04, LD1 + 0.6)], 0, 1.9)
+col_line([HEP(LA1 - 0.04, 0.0), HEP(LA1 - 0.04, LD1 + 0.6)], 0, 1.9)
+# wall-side handrail (pipe on brackets) up the ramp
+for a in (RA0 + 0.2, (RA0 + RA1) / 2, RA1 - 0.2):
+    w0, w1 = hp3(a, 0.03, yR(a) + 0.86), hp3(a, 0.16, yR(a) + 0.86); bar('metal', w0, w1, 0.025, col=C['galv'])
+bar('metal', hp3(RA0 - 0.1, 0.16, Y_RB + 0.86), hp3(RA1 + 0.3, 0.16, Y_RT + 0.86 + 0.3 * (Y_RT - Y_RB) / (RA1 - RA0)), 0.04, col=C['galv'])
+
 # ============================================================================ 6. East Village drop-off loop + raised sidewalk (u 8..31.5)
-# asphalt loop: v 2.8..7.0, round west end, joins the street (legacy road from u 28.2) and the Forsyth drive
-LOOP = [(31.5, 2.8)] + [(14.9 + 2.1 * math.cos(math.radians(a)), 4.9 + 2.1 * math.sin(math.radians(a))) for a in range(270, 89, -15)] + [(31.5, 7.0)]
-LOOP = [(31.9, -0.5), (26.0, -0.5), (26.0, 2.8)] + LOOP[1:-1] + [(31.9, 7.0)]
+# asphalt loop: v 2.8..7.0, round west end, joins the street and the Forsyth drive. Round 2 (seam fix): flat at the drive
+# level (0.07) to u 26, then eased down to 0.024 at a cut square to the legacy road segment (187.3,-51.9)->(219.5,-70.9),
+# 0.25 m past its start, so the legacy road (y 0.02) continues it with a 4 mm step and only a 0.25 m overlap; colour and
+# texel size match ground.js's asphaltTexture (see C['asph'] / ASPH_UV)
+def to_way(p): dx, dz = p[0] - 164.4, p[1] + 34.9; return (dx * WT[0] + dz * WT[1], dx * WN[0] + dz * WN[1])
+_rd = (219.5 - 187.3, -70.9 + 51.9); _rl = math.hypot(*_rd); _rd = (_rd[0] / _rl, _rd[1] / _rl)
+_rc = (187.3 + _rd[0] * 0.25, -51.9 + _rd[1] * 0.25)
+def _cut(v):   # point on the cut line (perpendicular to the road) at WAY v
+    a, b = to_way((_rc[0] + _rd[1] * 6, _rc[1] - _rd[0] * 6)), to_way((_rc[0] - _rd[1] * 6, _rc[1] + _rd[0] * 6))
+    t = (v - a[1]) / (b[1] - a[1]); return (a[0] + (b[0] - a[0]) * t, v)
+Y_LEND = 0.024
+LOOP_A = [(26.0, 2.8)] + LOOP_ARC + [(26.0, 7.0)]
+LOOP_B = [(26.0, -0.5), _cut(-0.5), _cut(7.0), (26.0, 7.0), (26.0, 2.8)]
+top('ground', M(WF, LOOP_A), Y_ASPH, C['asph'], ASPH_UV)
+_ub = max(LOOP_B[1][0], LOOP_B[2][0])
+_ly = lambda u: Y_ASPH + (Y_LEND - Y_ASPH) * min(1, max(0, (u - 26.0) / (_ub - 26.0))) ** 0.8
+_pb = M(WF, LOOP_B)
+acc('ground').face([(q[0], _ly(uv[0]), q[1]) for q, uv in zip(_pb, LOOP_B)], [(q[0] * ASPH_UV, -q[1] * ASPH_UV) for q in _pb], C['asph'], (0, 1, 0))
+# brick edge around the loop: 1 cm granite lip face
+_lip = M(WF, [(26.0, 0.0), (26.0, 2.8)] + LOOP_ARC + [(10.4, 7.0)])
+sides('granite', _lip, Y_ASPH - 0.01, Y_WAY, C['granite'], closed=False); sides('granite', _lip[::-1], Y_ASPH - 0.01, Y_WAY, C['granite'], closed=False)
+LOOP = [LOOP_B[0], LOOP_B[1], LOOP_B[2]] + [(26.0, 7.0)] + LOOP_ARC[::-1] + [(26.0, 2.8)]
 LOOPW = M(WF, LOOP)
-top('ground', LOOPW, Y_ASPH, C['asph'], 0.9)
 SB['loop'] = [r2(p) for p in LOOPW]
 # EV sidewalk: granite curb v 7.0..7.2 (yellow striped u 12..28), brick band, concrete apron v 9.4..face
 SW = [(10.4, 7.0), (31.5, 7.0), (31.5, EV_V(31.5) - 0.06), (10.25, 10.8)]
@@ -716,7 +976,7 @@ prism('granite', M(LF, [(L_S0, 4.8), (L_S1, 4.8), (L_S1, 5.0), (L_S0, 5.0)]), 0.
 prism('granite', M(LF, [(1.0, 3.0), (34.0, 3.0), (34.0, 3.2), (1.0, 3.2)]), 0.0, 0.2, C['granite'])
 walk_flat(WALKM, Y_SW)
 DRIVE = M(LF, [(L_S0, 5.0), (L_S0, 10.4), (31.0, 10.4), (36.5, 8.0), (L_S1, 7.3), (L_S1, 5.0)])
-top('ground', DRIVE, 0.07, C['asph'], 0.9)
+top('ground', DRIVE, 0.07, C['asph'], ASPH_UV)
 SB['lane_drive'] = [r2(p) for p in DRIVE]; SB['lane_bed'] = [r2(p) for p in BEDL]; SB['lane_walk'] = [r2(p) for p in WALKM]
 paint_x(LF, 19.0, 7.7, 2.6, 0.3, 0.074)
 SB['pts']['white X (lane)'] = r2(LF(19.0, 7.7))
@@ -824,11 +1084,14 @@ for k in range(12):
 for k in range(int(20.0 / 0.75)):
     x, z = WF(1.0 + k * 0.75, 1.75)
     SHRUBS.append(((x, z), 0.14, 'boxwood', 0.95, 600 + k, (0.17, 0.25, 0.13)))
-# ramp court bed shrubs + pink-planter winter greens + NO ENTRANCE planter
-for k in range(6):
-    x, z = WF(-45.6 + (k % 3) * 1.7, 1.2 + (k // 3) * 2.0); SHRUBS.append(((x, z), 0.15, 'rhodo' if k % 2 else 'boxwood', 0.9, 700 + k, RHODO))
-for i, (x, z, t, inn) in enumerate([]):
-    pass
+# north-side rhododendron bed (round 3) + the young columnar tree by the pink planters
+for k in range(7):
+    u = -33.7 + k * 1.3; x, z = WF(u, DV(u) - 0.7 + 0.15 * (k % 2)); SHRUBS.append(((x, z), 0.2, 'rhodo', 1.2 + 0.25 * (k % 3), 700 + k, RHODO))
+for i, (x, z) in enumerate(NORTH_TREES):
+    kb.bare_tree(960 + i, 6.0 if i == 0 else 5.0, 0.1 if i == 0 else 0.14, 'columnar' if i == 0 else 'vase', bl(x, z, Y_WAY if i == 0 else 0.2))
+    col_circ(x, z, 0.12, 0, 4.0)
+for k, (u, v) in enumerate(((-49.2, 8.4), (-48.7, 8.9))):
+    x, z = WF(u, v); SHRUBS.append(((x, z), 0.2, 'rhodo', 1.3, 720 + k, RHODO))
 # evergreen shrubs along the court's board fence + liriope / grass clumps around the boulders
 for k in range(10):
     u = -16.8 + k * 1.6
@@ -844,35 +1107,20 @@ for i, pp in enumerate(SB.get('planters', [])):
     cx = sum(p[0] for p in pp) / 4; cz = sum(p[1] for p in pp) / 4
     for j in (-0.4, 0.4):
         SHRUBS.append(((cx + WT[0] * j, cz + WT[1] * j), Y_WAY + 0.62, 'boxwood' if j < 0 else 'winter_bare', 0.45, 900 + i * 2 + int(j > 0), (0.2, 0.28, 0.15)))
+    for j, tint in ((-0.15, (0.55, 0.12, 0.25)), (0.15, (0.62, 0.32, 0.08))):     # flowers (owner's views: late summer)
+        SHRUBS.append(((cx + WT[0] * j, cz + WT[1] * j), Y_WAY + 0.62, 'rhodo', 0.35, 950 + i * 2 + int(j > 0), tint))
 for sh in SHRUBS:
     (x, z), y, kind, size, seed = sh[:5]; tint = sh[5] if len(sh) > 5 else None
     kb.shrub(seed, kind, size, bl(x, z, y), leaf_tint=tint if kind != 'winter_bare' else None)
 
 # ============================================================================ textures (numpy -> packed PNGs) + sign atlas
-TS = 512
-
-
-def img(name, arr):
+def img(name, arr, noncolor=False):
     h, w = arr.shape[:2]
     im = bpy.data.images.get(name) or bpy.data.images.new(name, w, h, alpha=False)
+    if noncolor: im.colorspace_settings.name = 'Non-Color'
     a = np.ones((h, w, 4), np.float32); a[..., :3] = np.clip(arr[..., :3], 0, 1)
     im.pixels.foreach_set(a[::-1].ravel()); im.file_format = 'PNG'; im.pack()
     return im
-
-
-R = np.random.default_rng(11)
-
-
-def noise(scale, oct=4):
-    out = np.zeros((TS, TS), np.float32)
-    for o in range(oct):
-        n = max(2, int(scale * 2 ** o))
-        g = R.random((n + 1, n + 1)).astype(np.float32); g[-1] = g[0]; g[:, -1] = g[:, 0]
-        ys = np.linspace(0, n, TS, endpoint=False); i0 = ys.astype(int); f = ys - i0; f = f * f * (3 - 2 * f)
-        a = g[i0][:, i0] * (1 - f)[None, :] + g[i0][:, i0 + 1] * f[None, :]
-        b = g[i0 + 1][:, i0] * (1 - f)[None, :] + g[i0 + 1][:, i0 + 1] * f[None, :]
-        out += (a * (1 - f)[:, None] + b * f[:, None]) / 2 ** o
-    return out / out.max()
 
 
 yy, xx = np.mgrid[0:TS, 0:TS].astype(np.float32) / TS
@@ -893,15 +1141,16 @@ brick = np.where(edge_h[..., None], np.array([0.5, 0.48, 0.45]) * (0.85 + 0.2 * 
 sp = R.random((TS, TS)).astype(np.float32)
 gran = (0.82 + 0.1 * noise(12, 4))[..., None] * np.ones(3)[None, None, :]
 gran = np.where((sp > 0.93)[..., None], gran * 0.55, gran); gran = np.where((sp < 0.05)[..., None], np.minimum(1, gran * 1.18), gran)
-grd = (0.72 + 0.3 * noise(48, 3) + 0.3 * (R.random((TS, TS)) - 0.5))[..., None] * np.ones(3)[None, None, :]
 
 # sign atlas (PIL via the system python; Blender's python has no PIL)
-ATLAS = {'hastings': (0, 0, 512, 256), 'noentry': (512, 0, 1024, 256), 'no': (0, 256, 512, 512), 'no_flat': (512, 256, 1024, 512)}
+ATLAS = {'hastings': (0, 0, 512, 256), 'noentry': (512, 0, 1024, 256), 'no': (0, 256, 512, 512), 'no_flat': (512, 256, 1024, 512),
+         'mugar': (0, 512, 1024, 853)}
+AW, AH = 1024, 1024
 tmp = os.path.join(tempfile.gettempdir(), 'sbw_signs.png')
 code = r'''
 from PIL import Image, ImageDraw, ImageFont
 import sys
-im = Image.new("RGB", (1024, 512), (255, 255, 255)); d = ImageDraw.Draw(im)
+im = Image.new("RGB", (1024, 1024), (255, 255, 255)); d = ImageDraw.Draw(im)
 def F(s, b=True):
     try: return ImageFont.truetype("DejaVuSans-Bold.ttf" if b else "DejaVuSans.ttf", s)
     except OSError: return ImageFont.load_default()
@@ -912,16 +1161,37 @@ d.text((768, 78), "NO ENTRANCE", fill=(170, 25, 30), font=F(62), anchor="mm")
 d.text((768, 172), "EMERGENCY VEHICLES ONLY", fill=(25, 25, 25), font=F(36), anchor="mm")
 d.rectangle([0, 256, 511, 511], fill=(215, 178, 58)); d.text((256, 384), "NO", fill=(240, 240, 235), font=F(190), anchor="mm")
 d.rectangle([512, 256, 1023, 511], fill=(62, 63, 65)); d.text((768, 384), "NO", fill=(230, 228, 220), font=F(200), anchor="mm")
+# carved name panel (Mugar entrance header): stone ground, incised letters in three lines
+import random
+rr = random.Random(7)
+d.rectangle([0, 512, 1023, 853], fill=(168, 158, 138))
+for k in range(7000):
+    x, y = rr.randrange(1024), rr.randrange(512, 853); c = rr.choice([(150, 141, 123), (182, 172, 152), (160, 150, 131)])
+    d.point((x, y), fill=c)
+d.rectangle([6, 518, 1017, 847], outline=(146, 137, 120), width=3)
+for (T, yc) in (("MUGAR", 600), ("LIFE SCIENCES", 684), ("BUILDING", 766)):
+    sz = 74
+    while True:
+        f = F(sz); w = d.textlength(T, font=f) + 0.12 * sz * (len(T) - 1)
+        if w <= 900 or sz < 20: break
+        sz -= 1
+    x = 512 - w / 2
+    for ch in T:
+        d.text((x, yc + 2), ch, fill=(196, 187, 167), font=f, anchor="lm")
+        d.text((x, yc - 1), ch, fill=(118, 110, 95), font=f, anchor="lm")
+        d.text((x, yc), ch, fill=(84, 78, 67), font=f, anchor="lm")
+        x += d.textlength(ch, font=f) + 0.12 * sz
 im.save(sys.argv[1])
 '''
 subprocess.run(['python3', '-c', code, tmp], check=True)
 sim = bpy.data.images.load(tmp); sim.name = PFX + '_signs'; sim.pack()
 for key, P, nrm in SIGNS:
     x0, y0, x1, y1 = ATLAS[key]
-    uv = [(x0 / 1024, 1 - y1 / 512), (x1 / 1024, 1 - y1 / 512), (x1 / 1024, 1 - y0 / 512), (x0 / 1024, 1 - y0 / 512)]
+    uv = [(x0 / AW, 1 - y1 / AH), (x1 / AW, 1 - y1 / AH), (x1 / AW, 1 - y0 / AH), (x0 / AW, 1 - y0 / AH)]
     acc('sign').face(P, uv, (1, 1, 1), nrm)
 
-TEX = {'brick': img(PFX + '_brick', brick), 'granite': img(PFX + '_granite', gran), 'ground': img(PFX + '_ground', grd)}
+TEX = {'brick': img(PFX + '_brick', brick), 'granite': img(PFX + '_granite', gran), 'ground': img(PFX + '_ground', grd),
+       'gravel': img(PFX + '_gravel', GRAVEL_COL), 'gravel_n': img(PFX + '_gravel_normal', GRAVEL_NRM, noncolor=True)}
 
 # ============================================================================ materials + objects
 SPEC = {  # key: (material, object, tex, base, rough, metal, vcol, double)
@@ -931,6 +1201,8 @@ SPEC = {  # key: (material, object, tex, base, rough, metal, vcol, double)
     'paint':   (PFX + '-paint', PFX + '_planters_bins_fence_paint', None, None, 0.7, 0.0, True, True),
     'metal':   (PFX + '-metal', PFX + '_rails_fences_racks_lamps', None, None, 0.45, 0.6, True, False),
     'sign':    (PFX + '-signs', PFX + '_signs', 'sign', None, 0.6, 0.0, False, False),
+    'gravel':  (PFX + '-gravel', PFX + '_rock_garden_gravel', 'gravel', None, 0.95, 0.0, False, False),   # + normal map
+    'lamp':    ('lamp-' + PFX + '-sconce', PFX + '_lamp_sconce_glass', None, '#f2e6cc', 0.3, 0.0, False, False),  # glb.js: lit at night
 }
 TEX['sign'] = sim
 scene = bpy.context.scene
@@ -950,6 +1222,12 @@ def make_mat(key):
             nt.links.new(src, mx.inputs['A']); nt.links.new(cn.outputs['Color'], mx.inputs['B']); src = mx.outputs['Result']
         else: src = cn.outputs['Color']
     if src is not None: nt.links.new(src, bs.inputs['Base Color'])
+    elif base: bs.inputs['Base Color'].default_value = (*lin(base), 1.0)
+    if key == 'gravel':
+        nn = nt.nodes.new('ShaderNodeTexImage'); nn.image = TEX['gravel_n']; nm = nt.nodes.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value = 1.0
+        nt.links.new(nn.outputs['Color'], nm.inputs['Color']); nt.links.new(nm.outputs['Normal'], bs.inputs['Normal'])
+    if key == 'lamp':
+        bs.inputs['Emission Color'].default_value = (*lin('#ffd9a0'), 1.0); bs.inputs['Emission Strength'].default_value = 1.0
     m.use_backface_culling = not dbl
     return m
 
@@ -979,7 +1257,7 @@ bpy.ops.wm.save_as_mainfile(filepath=OUTB, compress=True)
 print('SAVED', OUTB)
 
 # ============================================================================ plan JSON (JS module) + sheet JSON
-AREA_WAY = M(WF, [(-51.5, -23.2), (0.4, -23.2), (0.4, -0.3), (21.4, -0.3), (31.8, -0.6), (31.8, 11.6), (10.2, 11.2), (-13.5, 11.6), (-18.6, 10.7), (-47.7, 9.7), (-51.5, 9.6)])
+AREA_WAY = M(WF, [(-56.5, -23.2), (0.4, -23.2), (0.4, -0.3), (21.4, -0.3), (31.8, -0.6), (31.8, 11.6), (10.2, 11.2), (-13.5, 11.6), (-18.6, 10.7), (-47.7, 9.7), (-56.5, 9.6)])
 AREA_EV = M(WF, [(31.5, EV_V(31.5) - 3.6), (61.8, EV_V(61.8) - 3.6), (61.8, EV_V(61.8)), (31.5, EV_V(31.5))])
 AREA_LANE = M(LF, [(-0.6, 0.0), (44.0, 0.0), (44.0, 7.3), (36.5, 8.1), (33.4, 18.8), (2.8, 19.3), (-0.6, 10.6)])
 AREA_CUL = M(CF, [(1.5, 0.0), (DK1 + 0.6, 0.0), (DK1 + 0.6, 5.8), (1.5, 5.8)])
@@ -992,6 +1270,14 @@ plan = {
     'sink': SINK,
     'colliders': COL, 'walk': WALK,
     'teleport': {'p': r2(WF(-10.0, 5.6)), 'yaw': 118},
+    'unverified': [
+        {'id': 'cullinane-garage-ramp-dock', 'status': 'unverified', 'area': [r2(p) for p in AREA_CUL],
+         'note': 'Garage ramp down to a door in Cullinane east yard + loading dock with dark canopy: a guess from the BPDA ortho '
+                 'and OSM only (no street photo). Owner photo requested by the coordinator (round 2).'},
+        {'id': 'mugar-entrance-and-stair', 'status': 'pose-fitted (photos 89/90/91, text description only)',
+         'note': 'Round 3: stair + landing in the OSM bump, entrance on BPDA wall A-B; positions from match/plan.json and '
+                 'pose_fit; heights / proportions estimated. Mugar module must drop the OSM bump (see report).'},
+    ],
     'tris': TRIS,
 }
 with open(PLAN, 'w') as f: json.dump(plan, f, separators=(',', ':'))

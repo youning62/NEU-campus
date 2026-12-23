@@ -1,0 +1,150 @@
+{
+ "image": [
+  2000,
+  1200
+ ],
+ "fixed": {
+  "eye": 1.6,
+  "pitch": 0
+ },
+ "guess": {
+  "x": 130.47,
+  "z": -24.14,
+  "yaw": 290,
+  "hfov": 90,
+  "eye": 1.6,
+  "pitch": 0
+ },
+ "landmarks": [
+  {
+   "name": "door centre",
+   "x": 140.25,
+   "z": -20.69,
+   "y": 2.88,
+   "u": 1360
+  },
+  {
+   "name": "E sconce",
+   "x": 141.67,
+   "z": -21.73,
+   "y": 3.58,
+   "u": 1195
+  },
+  {
+   "name": "W sconce",
+   "x": 138.59,
+   "z": -20.08,
+   "y": 3.58,
+   "u": 1510
+  },
+  {
+   "name": "name panel E edge",
+   "x": 141.43,
+   "z": -21.66,
+   "y": 7.9,
+   "u": 1240
+  },
+  {
+   "name": "name panel W edge",
+   "x": 138.78,
+   "z": -20.25,
+   "y": 7.9,
+   "u": 1470
+  },
+  {
+   "name": "bottom step E end",
+   "x": 141.13,
+   "z": -26.89,
+   "y": 0.08,
+   "u": 700
+  },
+  {
+   "name": "E cheek front end",
+   "x": 141.46,
+   "z": -27.12,
+   "y": 0.08,
+   "u": 620
+  },
+  {
+   "name": "E cheek back top",
+   "x": 142.76,
+   "z": -24.69,
+   "y": 2.58,
+   "u": 950
+  }
+ ],
+ "project": [
+  {
+   "name": "stair foot E corner",
+   "x": 141.13,
+   "z": -26.89,
+   "y": 0.08
+  },
+  {
+   "name": "stair foot W corner",
+   "x": 133.99,
+   "z": -23.07,
+   "y": 0.08
+  },
+  {
+   "name": "door centre (landing)",
+   "x": 140.29,
+   "z": -20.6,
+   "y": 1.68
+  },
+  {
+   "name": "name panel top centre",
+   "x": 140.11,
+   "z": -20.95,
+   "y": 9.1
+  },
+  {
+   "name": "ramp foot (W end)",
+   "x": 117.91,
+   "z": -10.51,
+   "y": 0.08
+  },
+  {
+   "name": "ramp top (landing W)",
+   "x": 135.11,
+   "z": -19.7,
+   "y": 1.68
+  },
+  {
+   "name": "deck N edge @ landing",
+   "x": 134.73,
+   "z": -20.4,
+   "y": 1.68
+  },
+  {
+   "name": "deck N edge mid",
+   "x": 126.13,
+   "z": -15.81,
+   "y": 0.88
+  },
+  {
+   "name": "white X",
+   "x": 131.58,
+   "z": -24.39,
+   "y": 0.08
+  },
+  {
+   "name": "compactors",
+   "x": 132.47,
+   "z": -26.34,
+   "y": 0.6
+  },
+  {
+   "name": "pink planter N",
+   "x": 138.64,
+   "z": -31.34,
+   "y": 0.4
+  },
+  {
+   "name": "lawn curb W end",
+   "x": 122.24,
+   "z": -14.07,
+   "y": 0.15
+  }
+ ]
+}
