@@ -1,3 +1,6 @@
+// Facade campaign 2026-12-23: geometry is Blender-authored (assets/blender/westvillage/west-village-h.blend -> assets/glb/
+// westvillage/west-village-h.glb, built by research/buildings/west-village-h/facades.py). The meshes below are only the
+// ?noglb fallback; meta, colliders and the label stay here.
 // West Village H (440 Huntington Ave, Huntington Ave x Parker St) — round-2 1:1 module (westvillage region).
 // Spec & measurements: research/buildings/west-village-h/spec.md + facade-*.json.
 // Massing from BPDA BOS-49V8I-Y1CI3-3U42Z (mis-named "West Campus Residence Halls B and C"):
