@@ -1,6 +1,6 @@
 // Screenshot helper: node tools/shot.mjs out.png "x,y,z,yawDeg,pitchDeg" [hours] [width] [height]
 // yawDeg: 0 = look north (-z), 90 = look west, 180 = south, 270 = east. pitchDeg: negative looks down.
-// Options: --wait=ms (extra wait before capture), --q=a=1&b=2 (extra URL params), --dir=.agent/me (the build output dir to load; default dist)
+// Options: --exact (fly mode: keep the exact feet y, e.g. a low-held phone on a deck; use with pose_fit cams), --wait=ms (extra wait before capture), --q=a=1&b=2 (extra URL params), --dir=.agent/me (the build output dir to load; default dist)
 // Prints console errors from the page. Requires `node tools/build.mjs` first.
 import { createRequire } from 'module';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -32,7 +32,7 @@ const errors = [];
 page.on('console', (m) => { if (/GL Driver|GPU stall/.test(m.text())) return; if (m.type() === 'error' || m.type() === 'warning') errors.push(m.type() + ': ' + m.text()); else if (/^\[/.test(m.text())) console.log(m.text()); });
 page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
 const opt = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || `--${k}=${d}`).slice(k.length + 3);
-const url = 'file://' + path.resolve(dirArg, 'dev.html') + `?cam=${cam}&t=${t}&nohud=1` + (opt('q', '') ? '&' + opt('q', '') : '');
+const url = 'file://' + path.resolve(dirArg, 'dev.html') + `?cam=${cam}&t=${t}&nohud=1` + (process.argv.includes('--exact') ? '&fly=1' : '') + (opt('q', '') ? '&' + opt('q', '') : '');
 await page.goto(url, { timeout: 400000 });
 await page.waitForFunction(() => window.__ready === true, null, { timeout: 300000 });
 await page.waitForTimeout(500 + +opt('wait', 0));

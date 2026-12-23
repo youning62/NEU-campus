@@ -71,7 +71,7 @@ Follow `.claude/skills/blender-model/SKILL.md` (headless Blender, the .blend is 
 ## 6. Shoot at the solved pose and compare
 ```bash
 node tools/build.mjs --out=.agent/<slug>
-node tools/shot.mjs .agent/<slug>/<photo>.png "<cam from pose_fit>" 15.5 1280 720 --dir=.agent/<slug>
+node tools/shot.mjs .agent/<slug>/<photo>.png "<cam from pose_fit>" 15.5 1280 720 --dir=.agent/<slug> --exact   # --exact keeps the fitted feet height
 python3 -I .claude/skills/photo-to-model/scripts/compare.py --ref <photo> --game <shot> --out research/buildings/<slug>/refs/compare-<photo>.png --ref-hfov <hfov>
 ```
 Then write the element-by-element check into `match/<photo>.md`: for every inventory element, give its pixel offset
