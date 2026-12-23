@@ -84,6 +84,8 @@ lead's description gives and check against the text description instead.
 Report to the lead: the plan plot, the locator, the compare (refs/ path), the check table, and what still differs.
 Never claim a match you have not checked element by element. The lead sends compares to the owner; agents never
 commit owner photos or anything that embeds them.
+Whenever a question goes to the owner about a photo ("where did you stand for court-15?"), the lead sends that
+photo with the question. The owner does not remember photos by number.
 
 ## Common failures this prevents
 - Stair modelled along the path when it actually rises perpendicular to it, into the building entrance.
@@ -91,3 +93,7 @@ commit owner photos or anything that embeds them.
 - A path that goes straight and then turns, when it is a continuous S.
 - Objects placed from a pose that was itself guessed, so they "match" in one view and are metres off on the aerial.
 - Ramps sunk into the ground, trucks stuck in the floor: check heights against the plan, not just the view.
+- Curvature sign flipped: an island or bed whose arc centre is on the wrong side. Check which side of each curved
+  edge is concave in at least two photos (e.g. a near and a far view) before modelling, and state it in plan.json.
+- A pose that fits numerically (OK rms) while a wall recedes the wrong way. Add vanishing lines and a second photo
+  of the same area as constraints; a pose fitted from one photo with few height landmarks can be a false fit.
