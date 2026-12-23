@@ -74,3 +74,29 @@ frames / rails #2e2924, glass #74818b, roof membrane #d6d5cf.
 
 ## Materials / draw calls
 lvBrick (512² brick map, neuMapSRGB=1), lvStone, lvFrameDark, glassLevine, lvInterior, lvRoof, lampLevine = 7.
+
+## Facade campaign review (2026-12-23): `facades.py`
+- **Result: no geometry change needed.** All exterior facades were already modelled as geometry in r1 (2026-12-18):
+  recessed 1/1 windows with bronze frames, meeting rails, glass over a 0.7 m interior box, keystone lintels and stone
+  sills; raised basement with water table; belt course 11.38–11.60; modillion cornice 13.85–14.52; shaped bay parapets
+  with cartouches; SW corner tower with urns; four arched limestone porches with stoops, lanterns and rails; NE end wall
+  and rear wings / light courts with punched windows, sills and lintels; four roof bulkheads.
+- Checked element by element against the 2026-11-22 St Stephen panos (fresh re-fetch, `--min-len 6`): floors (raised
+  basement + 4), bay rhythm `[entry][bay][flat][bay]` × 4, entry count 4, window widths, belt/cornice/parapet levels and
+  the corner tower all match. Colour reads lighter/redder in the 2017 Opera Pl pano (evening light); the 2026 overcast
+  panos support the current buff #a8835c.
+- `research/buildings/levine-hall/facades.py` (re-runnable): renames the materials to honest names for the phase-2 pass
+  (lvBrick → brick_buff, lvStone → limestone, lvFrameDark → frame_bronze_dark, lvInterior → interior_dark, lvRoof →
+  roof_membrane_white; glassLitLevine and lampLevine keep their night prefixes; custom props such as neuMapSRGB are
+  kept), ensures every mesh has a UV map, saves and exports the GLB. The original from-scratch generator
+  (`.agent/levine-hall/build_blend.py`) was a scratch file and is not in the repo; the .blend is the source of truth.
+- **Budget:** unchanged, 7 draw calls / 33,435 tris (large-building budget 80k). Same-pose scene shot (St Stephen bays
+  pose): 655 → 659 calls (the difference is the new ROTC GLB in view, not Levine), 2.304M → 2.311M tris.
+- **Compares (`compare/`):** ststephen-bays (2229612107912556), ststephen-entries (2369724743802338), ststephen-sw-tower
+  (1607216994046625), ststephen-ne (1812945029953776), operapl-rear (1420733454928728, 2017). All at the stored
+  Mapillary poses with `--exact`.
+- **Facades with references:** St Stephen frontage (5 panos), SW corner tower + Opera Place (2 panos), the SW rear wing
+  end facing Opera Place (2017 pano, oblique).
+- **Facades with NO usable reference (owner photos needed):** the NE end wall facing the parking lot (only a distant,
+  tree-blocked view, 3600503940111563), the three SE light courts and the SE ends of the rear wings (stand in the
+  parking lot / alley south-east of Levine and face north-west), and the roof (bulkheads from BPDA + aerial).

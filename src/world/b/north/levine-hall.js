@@ -1,6 +1,6 @@
 // Levine Hall and Saint Stephen Street Complex (莱文楼及圣斯蒂芬街宿舍) — 106–122 St. Stephen St (NEU residence).
 // GEOMETRY IS AUTHORED IN BLENDER: assets/blender/north/levine-hall.blend -> assets/glb/north/levine-hall.glb
-// (built by .agent/levine-hall/build_blend.py; the GLB replaces the meshes built here; ?noglb shows the plain
+// (built 2026-12-18 by a scratch generator; re-export / material pass: research/buildings/levine-hall/facades.py; the GLB replaces the meshes built here; ?noglb shows the plain
 // OSM-footprint massing below as a fallback). This module owns: replaces, colliders, stoop walkables, keep-outs, label.
 // Research: research/buildings/levine-hall/spec.md. Massing: BPDA BOS-958PW-9E0B1-ED5Y7 (roof 14.5, rear wings 15.0-15.5,
 // four stair/elevator bulkheads 17.0-17.5). Buff-brick 4-storey + raised-basement apartment row (c. 1905) with canted

@@ -1,4 +1,7 @@
 // 335 Huntington Avenue — NEU Army/Navy ROTC (rowhouse apartment building, twin of 331) — round-2 1:1 module.
+// GEOMETRY IS AUTHORED IN BLENDER (facade campaign 2026-12-23): research/buildings/rotc-335-huntington/facades.py ->
+// assets/blender/north/rotc-335-huntington.blend -> assets/glb/north/rotc-335-huntington.glb. The GLB replaces the meshes
+// built below, which stay as the ?noglb fallback; this module still owns colliders, stoop walkables and the label.
 // Spec: research/buildings/rotc-335-huntington/spec.md (+ facade-huntington.json). Massing: BPDA BOS-0E3V2-DPLAX-2TIH0
 // (roof 18.0 m, bay crowns 18.4, central skylight bulkhead to 22.1). Front: cream brick over a rusticated limestone
 // base, two 3-sided swell bays with raised cornice crowns, centre columned porch with balustrade, stone balconies
