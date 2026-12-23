@@ -63,3 +63,21 @@ _TODO: architect/year/floors/materials, per-facade bay rhythm, windows, bands, e
   the ground storey** (6 storeys in all), and the game has the same. The 6-rows count isn't confirmed, so heights are unchanged.
 - GLB note: the kit's canvas detail maps were linear data in JS; glTF reads baseColor maps as sRGB, which darkened
   brick/stone by ~35 %. In the .blend I re-encoded the two images (custom prop `neuLinEnc`) so the GLB matches the JS look.
+
+### Facade campaign (2026-12)
+- **Geometry check.** The .blend (`assets/blender/columbus/davenport-a.blend`) already models every facade as geometry
+  (26.0k tris): recessed double-hung windows (0.13 m reveals, white sash frames + meeting rail, buff sills), paired
+  ground-floor windows, plinth, belt course with lip, three-tier cornice + coping, the curved bow with piers and bands,
+  0.3 m corner pavilions with triple windows, Columbus storefront + lobby recess + canopy, service doors, penthouse.
+  Re-checked against Mapillary f2_0 2215111709108397 (2026-11, Columbus Ave): bay count (2 + bow 4 + 4 brick bays +
+  pavilions), 5 upper window rows over the 4.2 m ground storey, bow position, belt and cornice heights and colours
+  all match (`compare/compare-f2-2215111709108397.png`). No geometry change was needed.
+- **Blender pass.** `research/buildings/davenport-a/facades.py` (headless, idempotent) gives every material an honest
+  name for phase 2: `brick_red`, `brick_grey_brown`, `cast_stone_buff`, `cast_stone_buff_base`, `frame_white`,
+  `storefront_frame_dark`, `metal_panel_penthouse`, `roof_membrane`, `glass_davenport_a`, `glassLit_davenport_a`
+  (custom props neuMapLinear / neuNight kept), objects `da_*`. GLB re-exported; looks identical to `?noglb`.
+- **Budget:** 26.0k tris, 10 draw calls before and after.
+- **Facades without a usable reference (ask the owner):** rear SE face (f0, 40.9 m) and the courtyard faces (no imagery);
+  Davenport St (f1, 65.4 m): this round's fetch found no image facing it (the earlier 2019 f1_1 759905571366278 is
+  oblique); Benton St (f3, 65.3 m): only a 2017 handheld photo (272202977940232) whose stored pose is wrong, so no
+  same-pose compare.

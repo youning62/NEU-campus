@@ -24,6 +24,7 @@ export const meta = {
     'mapillary:2327880937988846', 'mapillary:1895103674823412', 'mapillary:1122941420484226', 'mapillary:208933917734926',
     'mapillary:1608614206984608', 'mapillary:2110422302905543', 'mapillary:2195274501116423', 'mapillary:2120031358634325',
     'mapillary:1137572305419409', 'mapillary:1154485007105531', 'mapillary:2227964774599203', 'mapillary:2543092892880811',
+    'mapillary:1678006500696970',
     'bpda:ortho-2023',
   ],
 };
