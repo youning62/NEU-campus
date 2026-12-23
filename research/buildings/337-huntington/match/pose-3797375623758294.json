@@ -1,0 +1,7 @@
+{"image": [1280, 720], "fixed": {"hfov": 102.45, "eye": 2.3},
+ "guess": {"x": 3.39, "z": -65.79, "eye": 2.3, "yaw": 333.6, "pitch": 5.2},
+ "landmarks": [
+  {"name": "Opera Place rear (NW) end, cornice lip", "x": 11.2, "z": -109.6, "y": 18.0, "u": 505, "v": 227},
+  {"name": "Opera/Huntington corner, cornice lip", "x": 25.9, "z": -83.0, "y": 18.0, "u": 877, "v": 105},
+  {"name": "Opera Place rear end, belt top", "x": 11.2, "z": -109.6, "y": 5.85, "u": 505, "v": 352},
+  {"name": "Opera/Huntington corner, belt top", "x": 25.9, "z": -83.0, "y": 5.85, "u": 877, "v": 332}]}

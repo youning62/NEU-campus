@@ -124,3 +124,7 @@ Draw calls / tris before 6 / 10.1k (GLB of the JS import), after 20 / 9.0k (one 
 - `compare/compare-front-964419523137878.png`
 - `compare/compare-313-oblique-2646988972431086.png`
 - `compare/compare-315-oblique-1783181236104881.png`
+
+### Round 2 (lead review, 2026-12-23)
+- Twin brick darkened #bb7d58 -> #a8704f together with 311 (lead review of 309-311); compares re-shot at the stored
+  poses that passed round 1.

@@ -14,7 +14,7 @@ from rowkit import Frame, Mat, Builder, wall, reveals, rusticated, dh_window, ba
 SLUG = '337-huntington'
 path = K.open_pristine(SLUG)
 
-brick = Mat('brick_salmon_red', '#a2624c', 0.88, brick='#a39484')
+brick = Mat('brick_tan_salmon', '#b38e6e', 0.88, brick='#b0a08c')
 stone = Mat('limestone_buff_rusticated', '#cbb594', 0.8)
 groove = Mat('limestone_buff_joint', '#93826a', 0.9)
 plinth = Mat('limestone_buff_smooth', '#bfae90', 0.75)
