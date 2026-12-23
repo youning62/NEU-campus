@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Textures for the Snell Library undercroft (packed into the .blend by build_undercroft.py).
   python3 -I research/buildings/snell-library/undercroft/make_textures.py
-Writes tex/paving.png (weathered mid-grey granite slabs with darker staining, 1 tile = 4.8 m) and tex/decal.png (one atlas for
+Writes tex/paving.png (warm grey granite slabs with mottled stains, 1 tile = 4.8 m), tex/soffit.png (smooth precast
+soffit panels, 1 tile = 3 m) and tex/decal.png (one atlas for
 the #LIKEAHUSKY column, stylised flower discs, blue phone, red wall sign, door labels, NO BICYCLE PARKING plates,
 boxwood and soil). Text only as read in the owner photos. Regions are listed in REGIONS (pixels, x0 y0 x1 y1,
 origin top-left) and mirrored in build_undercroft.py."""
@@ -27,6 +28,7 @@ REGIONS = {
     'welcome': (832, 400, 1600, 464),    # "Welcome to Snell Library" (alpha)
     'nobike': (1600, 400, 1856, 784),    # NO BICYCLE PARKING plate
     'black': (1900, 420, 1916, 436),
+    'mesh': (1536, 790, 2048, 1024),    # woven stainless wire mesh (alpha), light-well guard (isec-exp-24)
 }
 
 
@@ -44,30 +46,28 @@ def pnoise(n, scale, amp):
 
 
 def paving():
+    """warm mid-grey granite in large slabs, mottled weathering stains, fine low-contrast joints (snell-40 / snell-42)"""
     N = 1024; ppm = N / 4.8
-    base = np.array([150, 133, 116], np.float32)   # mid-grey weathered granite, warm (snell-40; offsets the cool sky light)
+    base = np.array([158, 146, 132], np.float32)   # warm grey; the cool sky light pulls it to neutral in the renders
     img = np.ones((N, N, 3), np.float32) * base
-    # slabs 1.2 x 0.6 m, running bond rows, each slab its own tone
-    sw, sh = int(1.2 * ppm), int(0.6 * ppm)
+    sw, sh = int(1.2 * ppm), int(0.8 * ppm)        # 1.2 x 0.8 m slabs, running bond (4.8 m / 6 rows)
     for r in range(N // sh + 1):
         off = (r % 2) * sw // 2
         for c in range(-1, N // sw + 2):
             x0, y0 = c * sw + off, r * sh
-            t = rng.normal(0, 7)
-            img[max(0, y0):min(N, y0 + sh), max(0, x0):min(N, x0 + sw)] += t
-    speck = rng.normal(0, 14, (N, N, 1)) * (rng.random((N, N, 1)) < 0.35)
-    img += speck + pnoise(N, 32, 6)[..., None]
-    # joints
+            img[max(0, y0):min(N, y0 + sh), max(0, x0):min(N, x0 + sw)] += rng.normal(0, 3.5)
+    speck = rng.normal(0, 9, (N, N, 1)) * (rng.random((N, N, 1)) < 0.3)
+    img += speck + pnoise(N, 32, 4)[..., None]
+    jc = base * 0.82
     for r in range(N // sh + 1):
-        img[r * sh:r * sh + 2] = [92, 89, 86]
+        img[r * sh:r * sh + 1] = jc
         off = (r % 2) * sw // 2
         for c in range(-1, N // sw + 2):
             x = c * sw + off
-            if 0 <= x < N: img[r * sh:min(N, (r + 1) * sh), x:x + 2] = [92, 89, 86]
-    # weathered: darker water / salt staining in large soft blotches (owner photo snell-40); no granite band grid
-    st = pnoise(N, 64, 1.0) + 0.6 * pnoise(N, 32, 1.0)
-    img -= np.clip(st, 0, None)[..., None] * 26
-    img += pnoise(N, 128, 6)[..., None]
+            if 0 <= x < N: img[r * sh:min(N, (r + 1) * sh), x:x + 1] = jc
+    # mottled darker water / salt stains in soft blotches at two scales
+    st = pnoise(N, 128, 1.0) + 0.7 * pnoise(N, 64, 1.0) + 0.4 * pnoise(N, 16, 1.0)
+    img -= np.clip(st, 0, None)[..., None] * 34
     Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).save(os.path.join(OUT, 'paving.png'))
 
 
@@ -81,6 +81,16 @@ def flower(d, box, petals, c_pet, c_mid, c_ring, rot=0.0):
         d.ellipse([px - r, py - r, px + r, py + r], fill=c_pet, outline=(40, 30, 40, 255), width=3)
     d.ellipse([cx - R * 0.42, cy - R * 0.42, cx + R * 0.42, cy + R * 0.42], fill=c_ring, outline=(40, 30, 40, 255), width=3)
     d.ellipse([cx - R * 0.24, cy - R * 0.24, cx + R * 0.24, cy + R * 0.24], fill=c_mid)
+
+
+def soffit():
+    """smooth light precast soffit, 3 x 3 m tile = 2 x 3 panels (1.5 x 1.0 m), fine joints, faint grain (snell-30)"""
+    N = 768; ppm = N / 3.0
+    img = np.ones((N, N, 3), np.float32) * np.array([178, 177, 174], np.float32)
+    img += pnoise(N, 48, 3)[..., None] + rng.normal(0, 2.5, (N, N, 1))
+    for k in range(3): img[int(k * 1.0 * ppm):int(k * 1.0 * ppm) + 2] = [140, 139, 137]
+    for k in range(2): img[:, int(k * 1.5 * ppm):int(k * 1.5 * ppm) + 2] = [140, 139, 137]
+    Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).save(os.path.join(OUT, 'soffit.png'))
 
 
 def decal():
@@ -162,8 +172,17 @@ def decal():
     for k, line in enumerate(['NO', 'BICYCLE', 'PARKING']):
         w = d.textlength(line, font=f6); d.text(((nx0 + nx1 - w) / 2, ny0 + 175 + k * 62), line, font=f6, fill=(20, 20, 20, 255))
     d.rectangle(R['black'], fill=(24, 24, 26, 255))
+    # --- woven wire mesh: wavy diamond strands, ~50 mm openings at 512 px per 1.6 m panel
+    mx0, my0, mx1, my1 = R['mesh']
+    for k in range(-20, 40):
+        for sg in (1, -1):
+            pts = []
+            for yy in range(my0, my1 + 1, 4):
+                x = mx0 + k * 16 + sg * (yy - my0) * 0.55 + 3 * math.sin((yy - my0) / 6.0)
+                if mx0 <= x <= mx1: pts.append((x, yy))
+            if len(pts) > 1: d.line(pts, fill=(196, 199, 202, 255), width=3)
     im.save(os.path.join(OUT, 'decal.png'))
 
 
 if __name__ == '__main__':
-    paving(); decal(); print('wrote', OUT)
+    paving(); soffit(); decal(); print('wrote', OUT)

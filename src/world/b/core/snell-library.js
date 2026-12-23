@@ -30,7 +30,9 @@ const TOWER = [[68.2, 136.3], [65.3, 131.7], [64.0, 128.8], [61.2, 128.0], [60.8
 const NW_WING = [[110.7, 112.0], [112.0, 114.3], [115.1, 119.6], [87.5, 134.2], [83.5, 127.3], [87.0, 125.2], [89.5, 123.7], [109.0, 112.7]];
 const ENTRY = [[83.5, 127.3], [87.5, 134.2], [72.2, 143.2], [68.2, 136.3]];
 const NE_WING = [[139.7, 132.5], [142.1, 137.3], [146.7, 146.3], [149.5, 151.7], [143.0, 154.9], [133.3, 136.0]];
-const SW_WING = [[72.3, 194.8], [82.0, 212.9], [89.5, 208.8], [80.3, 190.8]];
+// SW wing: north + west walls on the BPDA Smart Model corners (NW 74.08,195.67 / SW 83.17,212.71, confirmed by the BPDA 2023
+// ortho roof edge), 1-1.8 m SE of the OSM line; the east corners stay on the MAIN party wall (BPDA N / S edges extended)
+const SW_WING = [[74.08, 195.67], [83.17, 212.71], [89.7, 209.2], [80.91, 192.0]];
 const MAIN = [[89.5, 208.8], [80.3, 190.8], [76.9, 183.8], [80.1, 182.1], [72.6, 169.5], [69.6, 162.0], [73.1, 160.1], [61.9, 139.3], [64.2, 138.1], [68.2, 136.3],
   [72.2, 143.2], [87.5, 134.2], [115.1, 119.6], [125.9, 140.1], [133.3, 136.0], [143.0, 154.9], [144.5, 157.6], [136.9, 161.5],
   [138.1, 164.1], [131.0, 168.1], [131.9, 170.6], [125.6, 173.8], [126.4, 176.5], [120.0, 179.9], [121.8, 182.4], [114.2, 186.4],
@@ -71,7 +73,7 @@ export async function build(ctx) {
   // materials (≤ 12 draw calls incl. glass atlas + signs)
   const pre = K.stone('#aaa9a8', { bw: 3.0, bh: 2.05, speck: 4, vary: 0.035, joint: '#8e8d8c', rough: 0.92 });
   const plinth = K.stone('#5c5551', { bw: 1.2, bh: 0.55, rough: 0.35, vary: 0.04 });
-  const stair = K.stone('#a8978f', { bw: 1.6, bh: 0.16, sizeM: 3.2, vary: 0.05 });
+  const stair = K.stone('#a7a5a1', { bw: 1.6, bh: 0.16, sizeM: 3.2, vary: 0.05 });   // light grey granite (snell-42)
   const dark = K.metal('#2c2d2f', { rough: 0.5, metalness: 0.6 });
   const roofM = K.roofMat('#c9c8c3');
   const lampMat = new THREE.MeshStandardMaterial({ name: 'snell-lamp', color: '#e8e4da', emissive: new THREE.Color('#fff1d0'), emissiveIntensity: 0, roughness: 0.6 });
@@ -316,12 +318,9 @@ export async function build(ctx) {
     group(e2, 4.0, 4, 1.05, 1.5, [F4]);
     // e3: (72.6,169.5) -> (80.1,182.1): main west entrance with SNELL LIBRARY (ref 04)
     const e3 = E(main, [72.6, 169.5], [80.1, 182.1]);
-    entrance(e3, 0.0, 8.0, { dep: 4.6, upDep: 2.8, cols: [], doors: [[2.4, 2.0], [5.1, 2.0]], doorType: 'doorBronze2', surround: true, glassG: 'black2x2', openA: true, openB: true });
-    // south of the door bay the ground floor stays open under a one-storey canopy up to the jog corner, with floor-2
-    // windows above (owner photo snell-42: low beam + corner pier, dark glazing behind); interior in the .blend
-    // (PLAN.e3SouthCovered), colliders in groundLevel()
-    main.opening(e3.i, Math.min(e3.s(8.0), e3.s(e3.L)), Math.max(e3.s(8.0), e3.s(e3.L)), 0, F2S, { depth: 0.001, type: null });
-    K.box(pre, e3.F, Math.min(e3.s(8.0), e3.s(e3.L)), Math.max(e3.s(8.0), e3.s(e3.L)), F2S - 0.05, F2S + 0.05, -0.01, 0.1);
+    // the double-height bay runs the whole e3 face to the jog corner (owner photo snell-42: tall pillar under the high
+    // soffit, the one-storey canopy only beyond the jog pier; Commons ref 04)
+    entrance(e3, 0.0, e3.L, { dep: 4.6, upDep: 2.8, cols: [], doors: [[2.4, 2.0], [5.1, 2.0]], doorType: 'doorBronze2', surround: true, glassG: 'black2x2', openA: true, openB: true });
     // two massive ~1.2 m square columns flank the doors and the letters (Commons ref 04: no middle column); regular
     // 7.1 m grid s 0.2 / 7.3 / (14.4 = jog corner). Located from owner photos snell-42 (column at the terrace edge with
     // the planter in front, none in the 3 m beside the camera) and isec-exp-22 (columns either side of the letters)
@@ -329,11 +328,11 @@ export async function build(ctx) {
     for (const u of [0.2, 7.3]) K.box(pre, e3.F, e3.s(u - 0.6), e3.s(u + 0.6), SOFFIT, 20.4, -0.01, 0.12);
     // main steps run on from the e2 front flight (plan stairs e2Front, v 23-31) across the door bay; the planter in
     // front of the s 7.3 column is in the undercroft plan / .blend (south of it: the ISEC landscape planting bed)
-    steps(e3, 0.0, 6.6, 7, T);
+    steps(e3, 0.0, 9.0, 7, T);   // the low planter sits on the upper treads at s 6.8-9
     letters(e3.F, e3.s(3.75), 8.9, 'SNELL  LIBRARY', 0.45);   // ~0.45 m caps, centred on the door bay (ref 04)
     ribbon(e3, 1.0, 10.6, RIB[0], RIB[1]);
     group(e3, 3.1, 4, 1.05, 1.5, [F4]); group(e3, 8.5, 4, 1.05, 1.5, [F4]);
-    group(e3, 13.2, 1, 1.0, 1, [F2, F3, F4]);
+    group(e3, 13.2, 1, 1.0, 1, [F3, F4]);
     // south jog: (80.1,182.1)->(76.9,183.8) and (76.9,183.8)->(80.3,190.8): plain precast with a few lites
     const e4 = E(main, [76.9, 183.8], [80.3, 190.8]);
     // covered ground floor under the SW part, open to the jog and e4 by the elevator tower (snell-42, isec-exp-22);
@@ -345,12 +344,37 @@ export async function build(ctx) {
 
   // =============================== SW low wing ===============================
   {
-    const eN = E(swW, [80.3, 190.8], [72.3, 194.8]);
-    group(eN, 4.5, 3, 1.3, 1.75, [G, F2, F3]);
-    const eW = E(swW, [72.3, 194.8], [82.0, 212.9]);
-    for (let k = 0; k < 3; k++) group(eW, 3.4 + k * 6.85, 3, 1.3, 1.75, [G, F2, F3]);
-    const eS = E(swW, [82.0, 212.9], [89.5, 208.8]);
-    group(eS, 4.3, 3, 1.3, 1.75, [G, F2, F3]);
+    // west wall: mesh-guarded light well between it and the ISEC deck's east edge, from the tower's SW corner (s -1.63) to
+    // the wing's SW corner (owner photo isec-exp-24; well in the .blend, same offsets as its LW_EDGE table)
+    {
+      const A = [74.08, 195.67], t = [0.47067, 0.88231], n = [-0.88231, 0.47067];
+      const at = (s, o) => [A[0] + t[0] * s + n[0] * o, A[1] + t[1] * s + n[1] * o];
+      const edge = [[-1.63, 1.53], [0, 1.71], [2, 1.92], [4, 2.13], [6, 2.31], [8, 2.46], [10, 2.56], [12, 2.62], [14.5, 2.67], [17.04, 2.66]];
+      ctx.colliders.addPolyline([at(-1.63, 0), ...edge.map(([s, d]) => at(s, d - 0.15)), at(17.04, 0)], 0, 1.07);
+      // the well floor is below grade and the engine's ground planes cover y < 0: as site-snell-curry-court does for its
+      // sunken landing, the Snell GLB draws first (renderOrder -2) and an invisible depth cap over the well outline
+      // (renderOrder -1, y 0.04) keeps the ground and paving layers off it
+      const ring = [...edge.map(([s]) => at(s, 0.02)), ...edge.slice().reverse().map(([s, d]) => at(s, d - 0.15))];
+      let capped = false;
+      ctx.onUpdate(() => {
+        if (capped) return;
+        const roots = ctx.scene.children.filter((o) => o.userData.glb && /snell-library$/.test(o.userData.module || ''));
+        if (!roots.length) return;
+        capped = true;
+        for (const r of roots) r.traverse((m) => { if (m.isMesh) m.renderOrder = -2; });
+        const g = new THREE.ShapeGeometry(new THREE.Shape(ring.map(([x, z]) => new THREE.Vector2(x, -z)))).rotateX(-Math.PI / 2).translate(0, 0.04, 0);   // above site-core-paths' brick (0.028), which still runs to the old OSM wall line
+        const cap = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
+        cap.renderOrder = -1; cap.name = 'snell-library:lightwell-cap'; cap.userData.module = 'snell-library:cap';
+        cap.matrixAutoUpdate = false; cap.updateMatrix(); cap.castShadow = false; cap.receiveShadow = false;
+        ctx.scene.add(cap);
+      });
+    }
+    const eN = E(swW, [80.91, 192.0], [74.08, 195.67]);
+    group(eN, 3.9, 3, 1.3, 1.75, [G, F2, F3]);
+    const eW = E(swW, [74.08, 195.67], [83.17, 212.71]);
+    for (let k = 0; k < 3; k++) group(eW, 3.0 + k * 6.65, 3, 1.3, 1.75, [G, F2, F3]);
+    const eS = E(swW, [83.17, 212.71], [89.7, 209.2]);
+    group(eS, 3.7, 3, 1.3, 1.75, [G, F2, F3]);
   }
 
   // =============================== SSE sawtooth (rail side) ===============================
@@ -533,7 +557,7 @@ function groundLevel(ctx) {
   // e2 colonnade podium, SW covered ground floor (back + end walls)
   for (const [a, b] of PLAN.podium) C.addPolyline(P([a, b]), 0, T0);
   { const q = PLAN.swCovered.p; C.addPolyline(P([q[0], q[4], q[3], q[2]]), 0, L.F2); }
-  { const q = PLAN.e3SouthCovered.p; Wk.addFlat(P(q), T0); C.addPolyline(P([q[0], q[3], q[2]]), 0, L.F2); }
+  { const q = PLAN.e3SouthCovered.p; Wk.addFlat(P(q), T0); C.addPolyline(P([q[0], q[3], q[2], q[1]]), 0, L.F2); }
   // planters
   for (const p of PLAN.planters) { const y0 = p.base === 'T' ? T0 : 0; C.addPolygon(P(p.p), y0, (p.base === 'T' ? T0 : T0) + p.h); }
   // rails (pipe / stainless): low walls the player can't cross

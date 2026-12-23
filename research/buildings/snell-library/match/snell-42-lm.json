@@ -1,0 +1,113 @@
+{
+ "image": [
+  2000,
+  1125
+ ],
+ "guess": {
+  "x": 74.96,
+  "z": 167.85,
+  "eye": 2.78,
+  "yaw": 170,
+  "pitch": 0,
+  "hfov": 82
+ },
+ "landmarks": [
+  {
+   "name": "ISEC elevator tower NE corner, roof (isec-bridge.js footprint)",
+   "x": 75.84,
+   "z": 189.59,
+   "y": 8.85,
+   "u": 715,
+   "v": 172
+  },
+  {
+   "name": "ISEC grand stair foot, centre (STAIR_FOOT) (u only: the centre of a 13-riser flight is not a sharp point vertically)",
+   "x": 65.5,
+   "z": 178.6,
+   "y": 0.0,
+   "u": 1620
+  },
+  {
+   "name": "ISEC grand stair top, centre (STAIR_TOP) (u only: the centre of a 13-riser flight is not a sharp point vertically)",
+   "x": 67.6,
+   "z": 187.8,
+   "y": 4.15,
+   "u": 1230
+  },
+  {
+   "name": "Egan curved glass, east end (OSM 60.3,197.9)",
+   "x": 60.3,
+   "z": 197.9,
+   "y": 6.0,
+   "u": 1380
+  },
+  {
+   "name": "Snell e3 tall pillar, base centre (e3 s 7.3, 0.6 m behind the BPDA face line)",
+   "x": 76.85,
+   "z": 175.46,
+   "y": 1.1,
+   "u": 572,
+   "v": 765
+  },
+  {
+   "name": "Snell e3 jog pier, base centre (plan uv 60.85,45.2)",
+   "x": 80.31,
+   "z": 181.44,
+   "y": 1.1,
+   "u": 305,
+   "v": 655
+  }
+ ],
+ "project": [
+  {
+   "name": "e3 steps top edge, s 0 (terrace edge)",
+   "x": 75.27,
+   "z": 172.0,
+   "y": 1.1
+  },
+  {
+   "name": "planter NE corner (plan uv 63.0,37.8)",
+   "x": 74.85,
+   "z": 176.08,
+   "y": 0.9
+  },
+  {
+   "name": "SW wing NW corner (BPDA), ground",
+   "x": 74.08,
+   "z": 195.67,
+   "y": 0.0
+  },
+  {
+   "name": "SW wing NW corner (BPDA), roof edge 10 m",
+   "x": 74.08,
+   "z": 195.67,
+   "y": 10.0
+  },
+  {
+   "name": "SW wing NW corner (old OSM 72.3,194.8), 10 m",
+   "x": 72.3,
+   "z": 194.8,
+   "y": 10.0
+  },
+  {
+   "name": "ISEC elevator tower NW corner, roof (dropped landmark)",
+   "x": 72.37,
+   "z": 190.54,
+   "y": 8.85
+  }
+ ],
+ "_note": "eye fixed: photo taken standing on the e3 terrace (T 1.1 + 1.68). Egan curved-glass north end dropped: OSM rounds that corner coarsely (residual > 100 px in every fit). Tower NW roof corner dropped: -56..-86 px in every fit, i.e. the photo shows the tower face ~0.8-1 m wider than the 3.6 m ISEC footprint (reported to the isec-exp-landscape lane); not a Snell element.",
+ "fixed": {
+  "eye": 2.78
+ },
+ "dropped": [
+  {
+   "name": "ISEC elevator tower NW corner, roof",
+   "x": 72.37,
+   "z": 190.54,
+   "y": 8.85,
+   "u": 985,
+   "v": 215
+  }
+ ]
+}

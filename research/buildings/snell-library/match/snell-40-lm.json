@@ -1,0 +1,99 @@
+{
+ "image": [
+  2000,
+  1125
+ ],
+ "fixed": {
+  "eye": 2.78
+ },
+ "guess": {
+  "x": 72.0,
+  "z": 163.0,
+  "eye": 2.78,
+  "yaw": 20,
+  "pitch": 0,
+  "hfov": 100
+ },
+ "_note": "camera stands on the terrace (T 1.1). Column positions are the plan's arcade grid (snell-undercroft-plan.json columns, set on the BPDA west face line); the cafe corner is the plan enclosure corner.",
+ "landmarks": [
+  {
+   "name": "outer arcade column (plan uv 55.5,16.8), base centre",
+   "x": 70.86,
+   "z": 154.13,
+   "y": 1.1,
+   "u": 930,
+   "v": 690
+  },
+  {
+   "name": "outer arcade column (plan uv 55.5,10.6), centre",
+   "x": 67.78,
+   "z": 148.75,
+   "y": 3.0,
+   "u": 702
+  },
+  {
+   "name": "outer arcade column (plan uv 55.5,4.4), centre",
+   "x": 64.7,
+   "z": 143.36,
+   "y": 3.0,
+   "u": 625
+  },
+  {
+   "name": "NW corner pier (plan uv 55.5,0.0), centre",
+   "x": 62.52,
+   "z": 139.54,
+   "y": 3.0,
+   "u": 580
+  },
+  {
+   "name": "cafe storefront far end (plan uv 48,9.5)",
+   "x": 73.74,
+   "z": 144.07,
+   "y": 2.0,
+   "u": 1068
+  },
+  {
+   "name": "outer arcade column (plan uv 55.5,16.8), top under the floor-2 beam (F2 4.45)",
+   "x": 70.86,
+   "z": 154.13,
+   "y": 4.45,
+   "u": 930,
+   "v": 285
+  }
+ ],
+ "project": [
+  {
+   "name": "inner column (plan uv 50.6,16.8)",
+   "x": 75.11,
+   "z": 151.7,
+   "y": 1.1
+  },
+  {
+   "name": "cafe storefront at plan v 20 (u 48), base",
+   "x": 79.04,
+   "z": 153.18,
+   "y": 1.1
+  },
+  {
+   "name": "west stair top corner (plan uv 56,-0.5)",
+   "x": 61.84,
+   "z": 139.36,
+   "y": 1.1
+  },
+  {
+   "name": "e2 jog pier (plan uv 59.9,23.6) - near-left column in the photo at u 155-345?",
+   "x": 70.41,
+   "z": 162.22,
+   "y": 3.0
+  }
+ ],
+ "dropped": [
+  {
+   "name": "e2 jog pier (plan uv 59.9,23.6), centre",
+   "x": 70.41,
+   "z": 162.22,
+   "y": 3.0,
+   "u": 250
+  }
+ ]
+}

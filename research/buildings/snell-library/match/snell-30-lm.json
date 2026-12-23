@@ -1,0 +1,93 @@
+{
+ "image": [
+  2000,
+  1125
+ ],
+ "fixed": {
+  "eye": 2.78
+ },
+ "guess": {
+  "x": 77.5,
+  "z": 137.0,
+  "eye": 2.78,
+  "yaw": 135,
+  "pitch": 0,
+  "hfov": 105
+ },
+ "_note": "camera stands on the undercroft floor (T 1.1). Vestibule, column and enclosure corners are plan items (snell-undercroft-plan.json; vestibule front on the BPDA-derived u 45.3 line).",
+ "landmarks": [
+  {
+   "name": "vestibule front / north return corner (plan uv 45.3,2.65), base",
+   "x": 72.69,
+   "z": 136.78,
+   "y": 1.1,
+   "u": 1340,
+   "v": 770
+  },
+  {
+   "name": "vestibule north return, far end (plan uv 47.0,2.65), base",
+   "x": 71.21,
+   "z": 137.63,
+   "y": 1.1,
+   "u": 1195,
+   "v": 705
+  },
+  {
+   "name": "column (plan uv 47.6,7.0), base centre",
+   "x": 72.85,
+   "z": 141.7,
+   "y": 1.1,
+   "u": 952,
+   "v": 735
+  },
+  {
+   "name": "cafe enclosure corner (plan uv 48,9.5), base of glass (u only: its base sits behind the tables)",
+   "x": 73.74,
+   "z": 144.07,
+   "y": 1.1,
+   "u": 725
+  },
+  {
+   "name": "column (plan uv 47.6,7.0), top under the low soffit (F2 4.45)",
+   "x": 72.85,
+   "z": 141.7,
+   "y": 4.45,
+   "u": 952,
+   "v": 428
+  },
+  {
+   "name": "vestibule front / north return corner (plan uv 45.3,2.65), top where the pier meets the low soffit (F2 4.45)",
+   "x": 72.69,
+   "z": 136.78,
+   "y": 4.45,
+   "u": 1340,
+   "v": 395
+  }
+ ],
+ "project": [
+  {
+   "name": "Lower Level door centre (plan uv 45.3,1.0), 1.2 m",
+   "x": 71.88,
+   "z": 135.35,
+   "y": 2.3
+  },
+  {
+   "name": "red sign (plan uv 45.3,2.3), 2.4 m",
+   "x": 72.52,
+   "z": 136.48,
+   "y": 2.4
+  },
+  {
+   "name": "void corner above the column (plan uv 47.6,7.0), F2",
+   "x": 72.85,
+   "z": 141.7,
+   "y": 4.45
+  },
+  {
+   "name": "column (plan uv 44.9,3.0)",
+   "x": 73.21,
+   "z": 136.89,
+   "y": 1.1
+  }
+ ]
+}

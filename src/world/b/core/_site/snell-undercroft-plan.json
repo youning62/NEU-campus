@@ -889,18 +889,18 @@
   },
   {
    "name": "e3NorthPlanter",
-   "_doc": "granite planter with an evergreen in the e3 step band, in front of the s 7.3 entrance column (owner photo snell-42: top ~0.3 m above the terrace, beside the column; Commons ref 04: planting outboard of the column)",
+   "_doc": "low grey granite planter on the upper treads of the e3 steps (top 0.45 m above the terrace, base just above the treads), conifer + bare shrubs, in front of the s 7.3 column (owner photo snell-42; Commons ref 04)",
    "p": [
     [
      61.6,
-     37.6
+     37.8
     ],
     [
-     63.9,
-     37.6
+     63.0,
+     37.8
     ],
     [
-     63.9,
+     63.0,
      40.0
     ],
     [
@@ -908,9 +908,9 @@
      40.0
     ]
    ],
-   "h": 1.4,
-   "base": "ground",
-   "kind": "granite"
+   "h": 0.45,
+   "base": 0.45,
+   "kind": "conifer"
   }
  ],
  "rails": [
@@ -1113,22 +1113,6 @@
   {
    "p": [
     [
-     61.65,
-     34.75
-    ],
-    [
-     63.86,
-     34.75
-    ]
-   ],
-   "y0": 1.1,
-   "y1": 0.0,
-   "kind": "stainless",
-   "_doc": "centre rail of the e3 door-bay steps (ref 04)"
-  },
-  {
-   "p": [
-    [
      61.55,
      40.0
     ],
@@ -1140,6 +1124,54 @@
    "y": "T",
    "kind": "stainless",
    "_doc": "guard rail along the e3 south strip edge above the ISEC planting bed (snell-42)"
+  },
+  {
+   "p": [
+    [
+     61.65,
+     32.4
+    ],
+    [
+     63.86,
+     32.4
+    ]
+   ],
+   "y0": 1.1,
+   "y1": 0.0,
+   "kind": "stainless",
+   "_doc": "stainless double rail down the e3 steps (snell-42, ref 04)"
+  },
+  {
+   "p": [
+    [
+     61.65,
+     34.75
+    ],
+    [
+     63.86,
+     34.75
+    ]
+   ],
+   "y0": 1.1,
+   "y1": 0.0,
+   "kind": "stainless",
+   "_doc": "stainless double rail down the e3 steps (snell-42, ref 04)"
+  },
+  {
+   "p": [
+    [
+     61.65,
+     36.9
+    ],
+    [
+     63.86,
+     36.9
+    ]
+   ],
+   "y0": 1.1,
+   "y1": 0.0,
+   "kind": "stainless",
+   "_doc": "stainless double rail down the e3 steps (snell-42, ref 04)"
   }
  ],
  "bikeRacks": [
@@ -1171,6 +1203,16 @@
    "b": [
     55.85,
     21.9
+   ]
+  },
+  {
+   "a": [
+    58.3,
+    46.4
+   ],
+   "b": [
+    58.3,
+    49.6
    ]
   }
  ],
@@ -1256,7 +1298,7 @@
   "chairsPerTable": 3
  },
  "clearZone": {
-  "_doc": "kept free for the ISEC bridge north stair and the elevator tower (isec-exp-landscape agent): everything west of the e2/e3 facade line (u > 60.5) for v 23..52, and the ground south of v = 23 outside the facade",
+  "_doc": "kept free for the ISEC bridge north stair and the elevator tower (isec-exp-landscape agent): everything west of the e2/e3 facade line (u > 60.5) for v 23..52, and the ground south of v = 23 outside the facade; south edge follows the SW wing north wall on the BPDA line (round 6; was v = 52 on the OSM line)",
   "p": [
    [
     60.5,
@@ -1268,11 +1310,11 @@
    ],
    [
     80.0,
-    52.0
+    54.28
    ],
    [
     60.5,
-    52.0
+    54.81
    ]
   ]
  },
@@ -1325,23 +1367,23 @@
   "y": 0.0
  },
  "e3SouthCovered": {
-  "_doc": "one-storey covered strip south of the e3 door bay (e3 s 8.0 -> jog corner), terrace level, dark glazing at the back (u 57), closed at the jog; owner photo snell-42 (low beam ~F2, corner pier) and Commons ref 04. Depth matches the e3 recess (4.6 m).",
+  "_doc": "one-storey covered terrace under the main block behind the jog pier (owner photo snell-42: low canopy with dark glazing and bike racks left of the white jog pier, seen past the tall e3 pillar); terrace level, depth estimated",
   "p": [
    [
     57.0,
-    39.0
-   ],
-   [
-    61.47,
-    39.0
-   ],
-   [
-    61.35,
     45.67
+   ],
+   [
+    61.0,
+    45.67
+   ],
+   [
+    61.0,
+    50.5
    ],
    [
     57.0,
-    45.67
+    50.5
    ]
   ]
  }

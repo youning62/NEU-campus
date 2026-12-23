@@ -153,3 +153,30 @@ Blender generator: `research/buildings/snell-library/undercroft/build_undercroft
     - The vestibule front ends at v 2.65 instead of 3.3, with a notch to u 47; the Lower Level doors are unchanged.
     - The vestibule doors and sidelights are clear glass with a shallow lit vestibule interior behind them.
     - The other storefronts get a red-brown band above the glass.
+- Round 6:
+  - snell-42:
+    - The "near wall" was the one-storey strip from round 5 (its F2 ceiling and the face stepping up to the high bay, about 8 m away).
+    - The photo shows the tall pillar standing under the high soffit, with the one-storey canopy only beyond the jog pier. So the double-height e3 bay now runs the whole e3 face to the jog (s 0–14.66).
+    - The covered terrace moves behind the jog pier: u 57–61, v 45.67–50.5, terrace level, with an F2 ceiling, dark back glazing, a bike rack and a floor-2 face above the canopy beam.
+    - The white jog pier projects at about 0.15 of the frame width, as in the photo.
+  - Planter: low grey granite on the upper treads of the e3 steps (the steps now run s 0–9), top 0.45 m above the terrace. It holds a narrow conifer and bare shrub stems.
+  - Steps: Snell stair granite is now light grey (#a7a5a1). The e3 steps have stainless double rails at v 32.4, 34.75 and 36.9.
+  - Paving (all terraces): warm grey 1.2 x 0.8 m slabs with fine low-contrast joints and mottled two-scale stains; the cool sky light renders it as neutral mid-grey in shade and light grey in sun.
+  - Café storefront (snell-40): dark glass to T+2.5 (about 70 %), an orange band above (about 1/4 of the height) and two full-height orange panels.
+  - Downlights: small round 0.15 m recessed lights; the one-storey ceilings get them too.
+  - Soffits: a new smooth precast soffit material (uc-soffit, 1.5 x 1.0 m panels, faint grain) on the low and high undercroft soffits and the covered parts.
+  - Vestibule (snell-30): the label band is now 0.16 m high, the transom letters are smaller, and the transom glass is clear.
+  - SW wing outline (round-6 addition): the BPDA Smart Model footprint (NW 74.08,195.67 / NE 81.06,191.92 / SW 83.17,212.71) is confirmed by the BPDA 2023 ortho, where the white roof edge runs through the BPDA corners and the OSM corners fall in shadow.
+    - The north and west walls moved onto it: NW (72.3,194.8) → (74.08,195.67), SW (82.0,212.9) → (83.17,212.71), NE (80.3,190.8) → (80.91,192.0), SE (89.5,208.8) → (89.7,209.2). The east corners stay on the MAIN party-wall line.
+    - The wing wall now clears the ISEC elevator tower by 0.82 m (the OSM wing overlapped it by 1.1 m²).
+    - The undercroft clearZone south edge follows the new north wall: v 52 → v 54.28 / 54.81, world (68.19,198.82)–(85.38,189.61).
+  - Light well (owner photo isec-exp-24): the slot between the wing's west wall and the ISEC deck's east edge, from the tower's SW corner (s −1.63 on the wall line) to the wing's SW corner (s 17.04).
+    - The well is 1.4–2.5 m wide; it stops 0.15 m inside the deck edge, which stands 1.5–2.7 m off the wall.
+    - The floor is at −2.4. The depth is not measured; it is an assumption. Basement windows (−2.15 to −0.45) are set in the wing wall.
+    - The guard is a stainless frame (posts about every 1.25 m, top rail at 1.03–1.08 m) with woven wire mesh along the open west edge and both ends. JS has a matching collider.
+    - The mesh guard on the deck in the photo is the ISEC landing's own south guard (isec-bridge.js).
+    - Because the engine's ground covers y < 0, the Snell GLB draws at renderOrder −2 and an invisible depth cap over the well (y 0.04) keeps the ground layers off it. This is the same method as site-snell-curry-court.
+  - site-photo-match (round 6, after the geometry changes above): inventories, landmark files and pose fits are in match/ (snell-42 OK 0.86 %; snell-40 OK but under-determined and contradicted by the game shot; snell-30 CHECK 1.6-1.8 %; isec-exp-24 uses the ISEC lane's OK fit). Open items:
+    - snell-42: the covered terrace on the left must run deeper than the e3 bay.
+    - snell-30: the vestibule pier reads about 1.4x taller than the plan allows.
+    - isec-exp-24: the Snell west wall is parallel to the elevator tower in the photo; in the model they differ by 13.6 deg, and the tower orientation is the suspect.
