@@ -1,0 +1,7 @@
+## burstein-hall (facade campaign 2026-12-23)
+- Mapillary image 1491050702900014 (2026-11-23) - https://www.mapillary.com/app/?pKey=1491050702900014 - CC-BY-SA 4.0, Mapillary contributors - reference for burstein-hall facade 1 (compare images in research/buildings/burstein-hall/compare/ embed it)
+- Mapillary image 1842807700094143 (2026-11-22) - https://www.mapillary.com/app/?pKey=1842807700094143 - CC-BY-SA 4.0, Mapillary contributors - reference for burstein-hall facade 1 (compare images in research/buildings/burstein-hall/compare/ embed it)
+- Mapillary image 1652459835559070 (2024-03-21) - https://www.mapillary.com/app/?pKey=1652459835559070 - CC-BY-SA 4.0, Mapillary contributors - reference for burstein-hall facade 1 (compare images in research/buildings/burstein-hall/compare/ embed it)
+- Mapillary image 1942538480063290 (2026-11-22) - https://www.mapillary.com/app/?pKey=1942538480063290 - CC-BY-SA 4.0, Mapillary contributors - reference for burstein-hall facade 2 (compare images in research/buildings/burstein-hall/compare/ embed it)
+- Mapillary image 1866739423920087 (2025-11-13) - https://www.mapillary.com/app/?pKey=1866739423920087 - CC-BY-SA 4.0, Mapillary contributors - reference for burstein-hall facade 2 (compare images in research/buildings/burstein-hall/compare/ embed it)
+- Mapillary image 4493440797636557 (2026-11-18) - https://www.mapillary.com/app/?pKey=4493440797636557 - CC-BY-SA 4.0, Mapillary contributors - reference for burstein-hall facade 2 (compare images in research/buildings/burstein-hall/compare/ embed it)

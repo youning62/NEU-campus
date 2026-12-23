@@ -1,6 +1,6 @@
 // Dockser Hall (NEU School of Law), 65 Forsyth St — westvillage region. Spec: research/buildings/dockser-hall/spec.md.
 // GEOMETRY LIVES IN BLENDER: assets/blender/westvillage/dockser-hall.blend -> assets/glb/westvillage/dockser-hall.glb
-// (generated headless from research/buildings/dockser-hall/facade-*.json + pavilion.json).
+// (generated headless by research/buildings/dockser-hall/facades.py from the measurements in spec.md / facade-*.json).
 // Light grey-white brick box (coping 19.1 m, BPDA) wrapped on all four faces by full-height vertical strip windows
 // (1.1 m wide on a 2.5 m module: Forsyth 13, north 10, south 10, west 13), low glass entrance pavilion with a dark
 // fascia roof at the SE corner, raised terrace + stair along the north face, screened mechanical yard and a fan
@@ -18,7 +18,7 @@ export const meta = {
 };
 export const replaces = ['w181027879'];
 
-// Forsyth-aligned frame (must match .agent/dockser-hall/build.py): origin = N corner, u along Forsyth (south), v westward
+// Forsyth-aligned frame (must match research/buildings/dockser-hall/facades.py): origin = N corner, u along Forsyth (south), v westward
 const E0 = [-99.0, 98.9], E1 = [0.4774, 0.8787], E2 = [-0.8787, 0.4774];
 const G = (u, v) => [E0[0] + u * E1[0] + v * E2[0], E0[1] + u * E1[1] + v * E2[1]];
 const UL = 38.6, VL = 31.5, TOP = 19.1;
