@@ -31,3 +31,7 @@ The position is fixed on the deck at station s = 58, 1.5 m west of the centrelin
 - The west wall is tall at the camera and orange-rust. Its kink at 1 m reads weakly.
 - Buildings and the deck end line up.
 - The photo's fins are lit warm by the sun and look more rust-orange; the game fins are darker.
+
+## Round 9
+- **Kink shadow line:** the step face at the west wall's kink is now a separate dark-rust material ('cortenStep', #2a140b). A 0.08 m drip lip hangs from the upper sheet. Shot at t=16.5.
+- **Game check (compare-21):** the kink reads as a continuous dark line along the wall, like the photo's shadow line. There are small dark notches where the alternating plate seams (0.04 m stagger) meet it.

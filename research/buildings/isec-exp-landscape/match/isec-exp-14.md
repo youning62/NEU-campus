@@ -27,3 +27,26 @@ With only Lightview corners (BPDA/OSM), the best fit at the round-4 spot (153.5,
 - **Position:** the camera position is not pinned. In a 0.75 m grid over the terrace, the projected plan terrace edge (plan.py TERRACE, rail top 4.55+1.07) misses the photo's curved rail by at least 65 px RMS, even with the edge inset 1.5 m.
 - **Edge mismatch:** on the Esri crop (reference only) the paved terrace (white in the snow) ends about 1.5 m SW of the plan's railed edge, and the dark band between it and the ramp is the planting bed.
 - **Next step:** redraw the terrace's railed edge from the Esri/BPDA crop (also a site-plan fix), then fit position and rail together.
+
+## Round 9: OK
+- **Terrace edge redrawn:** plan.py TERR_RAIL follows the white paver edge in the Esri crop (reference only). Between x 152.8 and 157.5 the curve's shape comes from this photo's rail, back-projected at the solved pose and moved 0.12 m out to the slab edge. The edge sits about 2 m inside the old bulge line, and the terrace is clipped to it (the slab under EXP's overhang is kept).
+- **Reading of the close crop:** the guard (flat top bar plus a low flat bar about 0.3 m up, on flat posts) stands on the paver edge. The mulch-and-cobble bed lies OUTSIDE the guard, at about ramp level (make_site STRIP), with the ramp beyond. A bed inside the rail was tried and removed.
+- **Pose:** pose_fit OK at 21.1 px = 1.05 %, on de-rolled pixels (roll -3.6 deg). Far landmarks: 4 Lightview corners and 780 Columbus. Near landmarks: 7 rail points, each tied to the point on the rail line nearest its back-projection.
+  - pose x 151.64, z 278.49, eye 6.23 (1.68 above the terrace), yaw 263.3, pitch -4.7, hfov 78.2
+  - shot.mjs: `151.64,4.55,278.49,263.3,-4.7,49.2 --exact`
+- **Cafe sets:** the four sets along the rail are back-projected from the photo (table top at 0.74 m) and held 1.0-1.2 m in from the slab edge. The old set at the camera spot was removed.
+- **Open question:** with a 1.68 m eye, the photo's tables back-project only 0.2-0.7 m inside the rail line, closer than they look. Either the eye is higher, or the tables are lower or smaller than assumed. The rail fit prefers an eye of 1.4-1.7 m.
+
+## Round 9 game check (refs/compare-14.png, photo de-rolled)
+| element | photo | game | verdict |
+|---|---|---|---|
+| terrace rail sweep, bottom-left → right | (0,720) → (1270,400) | (0,720) → (1270,390) | match |
+| low bar along the paver edge | yes | yes (0.3 m) | match |
+| near table | u 600-920 | u 710-1000 | about 100 px right (held off the rail) |
+| second table | u 920-1070 | u 1010-1160 | about 90 px right |
+| bed beyond rail (mulch, cobbles, low shrubs) | brown mulch, cobble strip, low shrubs | dark mulch, boxwood clumps | position matches; game mulch darker, no cobble strip |
+| saplings in the bed | 2-3 slim bare | several bare treekit trees | roughly matches; game has more |
+| ramp + handrail beyond | light band v 540-640 | light band v 530-640 | match |
+| plank paving | dark grey long planks | grey planks | match |
+| ISEC drum / EXP glass | 0-320 / 1165-1280 | 0-270 / 1192-1280 | match |
+| Lightview tower | 420-600 | 472-672 | about 60 px (landmark residual) |

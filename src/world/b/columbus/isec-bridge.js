@@ -165,17 +165,19 @@ function perfTextures() { // "barcode" perforation (random vertical rectangles),
   }, { repeat: [1, 1], srgb: false });
   return { map, em };
 }
-function wireMeshTexture() { // stainless rope mesh (owner photos 22 / 24): diagonal diamonds ~40 x 30 mm (about 25 x 35 per
-  // metre), slightly wavy wires; the gaps keep a faint tint so the mesh reads as a grey haze at distance. UV = metres.
+function wireMeshTexture() { // stainless woven rope mesh, X-Tend style (owner photos 22 / 24): large ~70 mm diamonds (14 x 15 per
+  // metre) of thin wire; alpha-tested, so the gaps are fully clear and the mesh reads mostly see-through. UV = metres.
   return canvasTexture(512, 512, (g, w, h) => {
-    g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(200,204,206,0.12)'; g.fillRect(0, 0, w, h);
-    g.strokeStyle = 'rgba(222,226,228,1)'; g.lineWidth = 1.7; g.lineCap = 'round';
-    const nx = 25, ny = 35, cw = w / nx, ch = h / ny;
+    g.clearRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(205,209,212,1)'; g.lineWidth = 2.0; g.lineCap = 'round';
+    const nx = 14, ny = 30, cw = w / nx, ch = h / ny;   // diamonds 71 mm wide x 67 mm tall (each spans two rows)
     for (let i = -1; i <= nx; i++) for (let j = 0; j < ny; j++) {
       const x = i * cw + (j % 2 ? cw / 2 : 0), y = j * ch;
-      g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + cw * 0.3, y + ch * 0.45, x + cw / 2, y + ch); g.stroke();
-      g.beginPath(); g.moveTo(x + cw, y); g.quadraticCurveTo(x + cw * 0.7, y + ch * 0.45, x + cw / 2, y + ch); g.stroke();
+      g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + cw * 0.32, y + ch * 0.5, x + cw / 2, y + ch); g.stroke();
+      g.beginPath(); g.moveTo(x + cw, y); g.quadraticCurveTo(x + cw * 0.68, y + ch * 0.5, x + cw / 2, y + ch); g.stroke();
     }
+    g.fillStyle = 'rgba(205,209,212,1)';   // ferrule crossings
+    for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) { const x = i * cw + (j % 2 ? cw / 2 : 0), y = j * ch; g.fillRect(x - 2, y - 2, 4, 4); }
   }, { repeat: [1, 1] });
 }
 function gratingTexture() { // dark steel bar grating (owner photo 24): bearing bars every 30 mm, cross bars every 100 mm. UV = metres.
@@ -207,7 +209,7 @@ function brushedTexture() { // brushed stainless: fine vertical streaks, light g
   const c = document.createElement('canvas'); c.width = 128; c.height = 128; const g = c.getContext('2d');
   g.fillStyle = '#c9ccce'; g.fillRect(0, 0, 128, 128);
   let r = 7; const rnd = () => ((r = (r * 16807) % 2147483647) / 2147483647);
-  for (let k = 0; k < 160; k++) { const v = 185 + Math.floor(rnd() * 50); g.fillStyle = `rgba(${v},${v + 2},${v + 4},0.35)`; g.fillRect(Math.floor(rnd() * 128), 0, 1, 128); }
+  for (let k = 0; k < 220; k++) { const v = 150 + Math.floor(rnd() * 100); g.fillStyle = `rgba(${v},${v + 2},${v + 4},0.45)`; g.fillRect(Math.floor(rnd() * 128), 0, 1, 128); }   // round 9: stronger anisotropic-looking streaks
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
 
@@ -318,12 +320,13 @@ export async function build(ctx) {
   // owner photo 21: one continuous tall clear glass wall behind the fins (you see through it to the far side)
   K.defMat('finGlass', new THREE.MeshStandardMaterial({ color: 0x9fb6c2, transparent: true, opacity: 0.55, roughness: 0.04, metalness: 0.5, side: THREE.DoubleSide, depthWrite: false }));
   K.defMat('stainless', new THREE.MeshStandardMaterial({ color: 0x74787b, roughness: 0.28, metalness: 0.6 }));   // brushed stainless (rails, elevator portal)
-  K.defMat('wireMesh', new THREE.MeshStandardMaterial({ map: wireMeshTexture(), color: 0xffffff, transparent: true, roughness: 0.4, metalness: 0.6, side: THREE.DoubleSide, depthWrite: false }));
+  K.defMat('wireMesh', new THREE.MeshStandardMaterial({ map: wireMeshTexture(), color: 0xffffff, alphaTest: 0.5, roughness: 0.3, metalness: 0.9, side: THREE.DoubleSide }));   // round 9: alpha-tested thin-wire diamonds
   // smooth weathered sheet for the west wall (owner photo 21: one continuous curved plate, no mottling)
   // round 6 (owner photo 21): rust texture + vertical crimp ripples (normal map)
+  K.defMat('cortenStep', new THREE.MeshStandardMaterial({ color: 0x2a140b, roughness: 0.85, metalness: 0.1, side: THREE.DoubleSide }));
   K.defMat('cortenSheet', new THREE.MeshStandardMaterial({ color: 0x8c5030, normalMap: rippleNormalTexture(), normalScale: new THREE.Vector2(1, 1), roughness: 0.72, metalness: 0.15, side: THREE.DoubleSide }));   // round 7: orange rust (#9a5a32 in sun, photo 21), vertical ripples
   // brushed stainless for the elevator portal, doors and slot frame (owner photo 24: bright, deep brushed metal)
-  K.defMat('brushed', new THREE.MeshStandardMaterial({ map: brushedTexture(), color: 0x8e9296, roughness: 0.35, metalness: 1.0 }));   // full metal; base tint keeps it from mirroring the bright sky as white
+  K.defMat('brushed', new THREE.MeshStandardMaterial({ map: brushedTexture(), color: 0x9a9ea2, roughness: 0.3, metalness: 1.0, envMapIntensity: 1.6 }));   // full metal; base tint keeps it from mirroring the bright sky as white
   const pt = perfTextures();
   const perfMat = new THREE.MeshStandardMaterial({ map: pt.map, roughness: 0.8, metalness: 0.2, emissive: 0xffd49a, emissiveMap: pt.em, emissiveIntensity: 0, side: THREE.DoubleSide });
   nightGlow(ctx, perfMat, 1.6);
@@ -388,9 +391,12 @@ export async function build(ctx) {
   // the IN-side curb stops at the elevator landing: the light concrete deck runs flush to the grating (owner photo 24)
   const sgn = Math.sign(Q[Math.min(N - 1, near(ELEV_C[0], ELEV_C[1]) + 1)].s - Q[near(ELEV_C[0], ELEV_C[1])].s) || 1;
   let iL0 = 0, iL1 = N - 1; for (let i = 0; i < N; i++) { if (Q[i].s < sL0) iL0 = i; if (Q[N - 1 - i].s > sL1) iL1 = N - 1 - i; }
+  const sMesh1 = sL1 + 6;   // end of the light-well mesh guard (see meshGuard below)
+  let iM1 = N - 1; for (let i = N - 1; i >= 0; i--) if (Q[i].s >= sMesh1) iM1 = i;
   for (const sd of [-1, 1]) {
-    for (const [i0, i1] of (sd === IN ? [[0, iL0], [iL1, N - 1]] : [[0, N - 1]])) {
+    for (const [i0, i1] of (sd === IN ? [[0, iL0], [iL1, iM1], [iM1, N - 1]] : [[0, N - 1]])) {
       if (i1 <= i0) continue;
+      if (sd === IN && i0 !== iM1) { K.add('corten', strip(Q, i0, i1, sd * HW, yBot, (q) => q.y + 0.005, { uScale: 2.5, vScale: 2.5 })); continue; }   // round 9: no curb under the mesh guard (photo 24)
       K.add('corten', strip(Q, i0, i1, sd * HW, yBot, (q) => q.y + 0.22, { uScale: 2.5, vScale: 2.5 }));
       // inner curb face + top (rust channel at the parapet foot), LED strip under its lip
       K.add('corten', strip(Q, i0, i1, sd * (HW - 0.5), yTop, (q) => q.y + 0.22, { uScale: 2.5, vScale: 2.5 }));
@@ -423,7 +429,7 @@ export async function build(ctx) {
     // round 6 (owner photo 21): ~3 m where the photo is taken, sloping to ~1.5 m toward the ISEC end, wavy top, kink ~1 m up
     wall: { pitch: 1.95, base: 0.12, inset: 0.15, fold: true, foldH: 1.0, hf: (s) => (s < s21 ? 2.7 + 0.3 * Math.min(1, Math.max(0, (s - sA) / (s21 - sA))) : s < s21b ? 3.0 + 0.7 * smooth01((s - s21) / (s21b - s21)) : 3.7 - 2.2 * smooth01((s - s21b) / (S - s21b))) + 0.08 * Math.sin(s * 0.45 + 0.7) + 0.05 * Math.sin(s * 0.17) },   // round 7: >= 3.5 m at the photo-21 camera (s ~58), ~1.5 m at the deck end, kink at 1 m
     // owner photo 24: south of the elevator landing (along Snell's wing) the east side is short, upright, flat rusty plate
-    plate: { pitch: 1.2, base: 0.02, inset: 0.15, lean: 0, hf: (s) => (s < sL1 + 6 ? 1.07 : 1.6) },   // round 8: guard-height along the light well (hidden behind its mesh guard in photo 24), 1.6 m beyond   // round 7: flat upright 1.2 x 1.6 m plates standing on the deck
+    plate: { pitch: 1.2, base: 0.02, inset: 0.15, lean: 0, hf: () => 1.6 },   // round 9: the 1.07 m run along the light well is now mesh guard   // round 8: guard-height along the light well (hidden behind its mesh guard in photo 24), 1.6 m beyond   // round 7: flat upright 1.2 x 1.6 m plates standing on the deck
     mid: { pitch: 1.45, base: 0.2, inset: 0.3, hf: (s) => 1.95 + 0.22 * Math.sin(s * 0.37 + 1.9) },
     fin: { w: 0.12, pitch: 0.28, h: 3.7, base: 0.08, cant: 0.6, tilt: 0.02, inset: 0.06 },   // round 8: narrower (0.12 m faces), denser, wall rust   // round 7 (photo 21): rust blades OUTBOARD of the glass, spaced so the 1.2 m glass joints read   // round 6 (photo 21): dark rust blades from the deck to just under the ~3.45 m glass top, dense (almost merging at an angle), tight to the glass
     low: { pitch: 1.5, base: 0.2, inset: 0.3, hf: (s) => 1.22 + 0.1 * Math.sin(s * 0.45) },
@@ -442,10 +448,10 @@ export async function build(ctx) {
       if (T.fold) { // horizontal fold ~1/3 up: lower band leans out, upper sheet near-vertical
         const hk = T.foldH ?? h * 0.34, dk = d0 + hk * 0.55, kk = off(q, sd * dk), tt = off(q, sd * (dk + (h - hk) * 0.09));
         const k2 = off(q, sd * (dk - 0.05));   // round 7: a real 0.05 m step at the kink (the upper sheet stands proud toward the walk)
-        rows.push([[b[0], q.y + T.base, b[1]], [kk[0], q.y + T.base + hk, kk[1]], k / n, [tt[0], q.y + T.base + h, tt[1]], [k2[0], q.y + T.base + hk, k2[1]]]);
+        rows.push([[b[0], q.y + T.base, b[1]], [kk[0], q.y + T.base + hk, kk[1]], k / n, [tt[0], q.y + T.base + h, tt[1]], [k2[0], q.y + T.base + hk, k2[1]], [k2[0], q.y + T.base + hk - 0.08, k2[1]]]);
       } else rows.push([[b[0], q.y + T.base, b[1]], [t[0], q.y + T.base + h, t[1]], k / n]);
     }
-    const segs = T.fold ? [[0, 1], [1, 4], [4, 3]] : [[0, 1]];
+    const segs = T.fold ? [[0, 1], [4, 3]] : [[0, 1]];
     for (const [i0, i1] of segs) for (let k = 0; k < n; k++) {
       const a0 = rows[k][i0], a1 = rows[k][i1], ua = rows[k][2], b0 = rows[k + 1][i0], b1 = rows[k + 1][i1], ub = rows[k + 1][2];
       const ex = b0[0] - a0[0], ey = b0[1] - a0[1], ez = b0[2] - a0[2], fx = a1[0] - a0[0], fy = a1[1] - a0[1], fz = a1[2] - a0[2];
@@ -455,6 +461,17 @@ export async function build(ctx) {
       for (let m = 0; m < 6; m++) nrm.push(nx, ny, nz);
     }
     K.add(T.fold ? 'cortenSheet' : T === TYPES.plate ? 'corten' : 'cortenFin', geo(pos, nrm, uv));
+    if (T.fold) { // round 9 (photo 21 shadow line): dark rust step face at the kink + a 0.08 m drip lip hanging from the upper sheet
+      const p2 = [], n2 = [], u2 = [];
+      for (const [i0, i1] of [[1, 4], [5, 4]]) for (let k = 0; k < n; k++) {
+        const a0 = rows[k][i0], a1 = rows[k][i1], b0 = rows[k + 1][i0], b1 = rows[k + 1][i1];
+        const ex = b0[0] - a0[0], ey = b0[1] - a0[1], ez = b0[2] - a0[2], fx = a1[0] - a0[0], fy = a1[1] - a0[1], fz = a1[2] - a0[2];
+        let nx = ey * fz - ez * fy, ny = ez * fx - ex * fz, nz = ex * fy - ey * fx; const l = Math.hypot(nx, ny, nz) || 1;
+        p2.push(...a0, ...b0, ...b1, ...a0, ...b1, ...a1); u2.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1);
+        for (let m = 0; m < 6; m++) n2.push(nx / l, ny / l, nz / l);
+      }
+      K.add('cortenStep', geo(p2, n2, u2));
+    }
     // top edge lip (plate thickness reads from below / along the span)
     K.add('corten', geo(...(() => { const p = [], nn = [], u = []; for (let k = 0; k < n; k++) { const a = rows[k][T.fold ? 3 : 1], b = rows[k + 1][T.fold ? 3 : 1]; p.push(a[0], a[1], a[2], b[0], b[1], b[2], b[0], b[1] - 0.03, b[2], a[0], a[1], a[2], b[0], b[1] - 0.03, b[2], a[0], a[1] - 0.03, a[2]); for (let m = 0; m < 6; m++) nn.push(0, 1, 0); u.push(0, 0, 1, 0, 1, 0.1, 0, 0, 1, 0.1, 0, 0.1); } return [p, nn, u]; })()));
   };
@@ -464,17 +481,19 @@ export async function build(ctx) {
   const outerOpen = () => false;
   // owner photos 22 / 24: on the Snell (east) side of the north landing, from the stair head to the elevator landing,
   // the guard is stainless rails with rope-mesh infill (continuing the stair's east guard), not Cor-Ten panels
-  const meshGuard = (s) => s <= sL0;
-  {
-    const sM = sL0, Qm = [...Q.filter((q) => q.s >= 0.1 && q.s <= sM - 0.3), qAt(sM)], n = Qm.length - 1, d = IN * (HW - 0.3);
+  // round 9: the 6 m of deck edge along the light well, beyond the elevator landing, is mesh guard too. Photo 24 shows granite and
+  // the dark well through the light-well guard, with no rust; the Cor-Ten parapet starts at the standalone plate.
+  const meshGuard = (s) => s <= sL0 || (s >= sL1 && s < sMesh1);
+  for (const [sM0, sM] of [[0.1, sL0], [sL1, sMesh1]]) {
+    const Qm = [qAt(sM0 + 0.05), ...Q.filter((q) => q.s > sM0 + 0.3 && q.s <= sM - 0.3), qAt(sM)], n = Qm.length - 1, d = IN * (HW - 0.3);
     if (n > 0) {
       K.add('wireMesh', strip(Qm, 0, n, d, (q) => q.y + 0.12, (q) => q.y + 1.0));
       for (let i = 0; i < n; i++) {
         const a = off(Qm[i], d), b = off(Qm[i + 1], d);
         for (const hy of [1.07, 0.1]) K.add('stainless', tube([a[0], Qm[i].y + hy, a[1]], [b[0], Qm[i + 1].y + hy, b[1]], hy > 1 ? 0.021 : 0.012, hy > 1 ? 10 : 6));
       }
-      for (let i = 0; i <= n; i += Math.max(1, Math.round(1.5 / (Qm[1].s - Qm[0].s)))) { const p = off(Qm[i], d); K.add('stainless', tube([p[0], Qm[i].y, p[1]], [p[0], Qm[i].y + 1.07, p[1]], 0.02)); }
-      { const p = off(Qm[n], d); K.add('stainless', tube([p[0], Qm[n].y, p[1]], [p[0], Qm[n].y + 1.07, p[1]], 0.02)); }
+      for (let i = 0; i <= n; i += Math.max(1, Math.round(1.5 / (Qm[1].s - Qm[0].s)))) { const p = off(Qm[i], d); K.add('stainless', panel(p[0], Qm[i].y, p[1], 0.05, 1.07, 0.012, Math.atan2(Qm[i].tz, Qm[i].tx))); }   // flat-bar posts
+      { const p = off(Qm[n], d); K.add('stainless', panel(p[0], Qm[n].y, p[1], 0.05, 1.07, 0.012, Math.atan2(Qm[n].tz, Qm[n].tx))); }
     }
   }
   for (const sd of [-1, 1]) {
@@ -590,7 +609,7 @@ export async function build(ctx) {
       if (nx * sd > 0) {
         K.add('wireMesh', strip(Qs, 0, n, 0, (q) => q.y + 0.06, (q) => q.y + 0.98));
         for (let i = 0; i < n; i++) K.add('stainless', tube([Qs[i].x, Qs[i].y + 1.02, Qs[i].z], [Qs[i + 1].x, Qs[i + 1].y + 1.02, Qs[i + 1].z], 0.021, 10));
-        for (let i = 0; i <= n; i += 4) K.add('stainless', tube([Qs[i].x, Qs[i].y, Qs[i].z], [Qs[i].x, Qs[i].y + 1.02, Qs[i].z], 0.02));
+        { const ga = Math.atan2(Qs[n].z - Qs[0].z, Qs[n].x - Qs[0].x); for (let i = 0; i <= n; i += 4) K.add('stainless', panel(Qs[i].x, Qs[i].y, Qs[i].z, 0.05, 1.02, 0.012, ga)); }   // round 9: flat-bar posts
       }
       ctx.colliders.addPolyline([[STAIR_FOOT[0] + nx * sd * SW / 2, STAIR_FOOT[1] + nz * sd * SW / 2], [top[0] + nx * sd * SW / 2, top[1] + nz * sd * SW / 2]], 0, Y_NORTH + 1.3);
     }
@@ -700,7 +719,7 @@ export async function build(ctx) {
       K.add('metalDark', panel((a0[0] + a1[0]) / 2, Y_NORTH - 0.45, (a0[1] + a1[1]) / 2, L2, 0.38, 0.12, ang2));   // stringer
       K.add('stainless', tube([a0[0], Y_NORTH + 1.07, a0[1]], [a1[0], Y_NORTH + 1.07, a1[1]], 0.021, 10));
       K.add('stainless', tube([a0[0], Y_NORTH + 0.1, a0[1]], [a1[0], Y_NORTH + 0.1, a1[1]], 0.012));
-      for (const p of [a0, a1]) K.add('stainless', tube([p[0], Y_NORTH, p[1]], [p[0], Y_NORTH + 1.07, p[1]], 0.02));
+      for (const p of [a0, a1]) K.add('stainless', panel(p[0], Y_NORTH, p[1], 0.05, 1.07, 0.012, ang2));   // flat-bar posts
       K.add('wireMesh', meshPanel((a0[0] + a1[0]) / 2, Y_NORTH + 0.12, (a0[1] + a1[1]) / 2, L2, 0.93, 0.008, ang2));
       ctx.colliders.addPolyline([a0, a1], Y_NORTH - 0.5, Y_NORTH + 1.2);
     }

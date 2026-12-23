@@ -194,12 +194,48 @@
   "deck_width": 5.0,
   "length": 87.9,
   "east_side_IN": "normal side -1 (right-hand normal x -1)",
-  "east_parapet": "s<sL0 mesh guard; landing opening; flat 1.2x1.6 Cor-Ten plates to ~(80.5,212.9); then glass panels 1.2 m x 3.8 m on the walkway side with dark cap and rust fins outboard (pitch 0.4)",
-  "west_wall": "folded Cor-Ten, kink 1.0 m, 2.7-3.0 m to s 44, 3.7 m at s 58 (photo 21 camera), 1.5 m at the deck end; orange rust #9a5a32 in sun, vertical ripples"
+  "east_parapet": "s<sL0 rope-mesh guard (flat-bar posts, 42 mm tube top rail, no curb); landing opening; rope-mesh guard along the light well for 6 m past the landing; flat 1.2x1.6 Cor-Ten plates to ~(80.5,212.9); then glass panels 1.2 m x 3.8 m on the walkway side with dark cap and rust fins outboard",
+  "west_wall": "folded Cor-Ten, kink 1.0 m, 2.7-3.0 m to s 44, 3.7 m at s 58 (photo 21 camera), 1.5 m at the deck end; orange rust #9a5a32 in sun, vertical ripples; round 9: dark rust step face + 0.08 m drip lip at the kink (photo 21 shadow line)"
  },
  "cameras": {
   "isec-exp-24": "65.96,3.63,190.18,248.8,1.2,36.7",
   "isec-exp-21": "96.51,5.19,237.41,242.2,7.5,46.8",
-  "isec-exp-14": "153.50,4.55,275.00,262.1,-5.3,51.4  (CHECK, not OK)"
+  "isec-exp-14": "151.85,4.55,277.78,262.9,-4.4,48.6  (OK 1.33 %, photo rolled -3.6 deg: compare de-rolled)"
+ },
+ "exp_terrace": {
+  "_note": "round 9: railed slab edge traced from the Esri ortho crop (reference only) and checked on photo 14; plan.py TERR_RAIL",
+  "rail_edge": [
+   [
+    141.5,
+    266.2
+   ],
+   [
+    145.5,
+    269.8
+   ],
+   [
+    150.5,
+    274.4
+   ],
+   [
+    155.5,
+    278.8
+   ],
+   [
+    157.8,
+    281.6
+   ],
+   [
+    159.4,
+    284.0
+   ],
+   [
+    161.0,
+    286.4
+   ]
+  ],
+  "rail": "flat stainless top bar 1.07 m on flat-bar posts, 0.12 m in from the slab edge, no infill",
+  "bed": "1.1 m terrace-level bed inside the rail (steel edge, mulch, cobbles, low groundcover) between the pavers and the rail (make_site.py RBED)",
+  "paving": "dark grey stone planks, long axis along EXP's NE face"
  }
 }

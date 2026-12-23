@@ -198,6 +198,9 @@ def rail(pts3, y0col=0.0, h=1.07, posts=1.6, mesh=True, collide=True):
         quad_strip(steel, R_, L_, hexc(P['steel']), double=True)     # top face
         quad_strip(steel, Lb, L_, hexc(P['steel']), double=True)     # side faces
         quad_strip(steel, Rb, R_, hexc(P['steel']), double=True)
+        # round 9 (photo 14 close crop): a second, low flat bar runs along the paver edge ~0.3 m up
+        lo = [(x, y + 0.3, z) for x, y, z in pts3]
+        quad_strip(steel, [(x, y - 0.04, z) for x, y, z in lo], lo, hexc(P['steel']), double=True)
     acc = 0.0
     for i, p in enumerate(pts3):
         if i: acc += math.hypot(p[0] - pts3[i - 1][0], p[2] - pts3[i - 1][2])
@@ -427,6 +430,14 @@ for c, r0 in zip(SETT_C, (0.4, 1.1, 0.2)):
         x, z = c[0] + math.cos(a) * 2.2, c[1] + math.sin(a) * 2.2
         cyl(paint, (x, Y_PL, z), (x, Y_PL + 0.45, z), 0.22, jit(P['ybench'], 0.03), n=10); col_circle(x, z, 0.25, 0.6)
 # cafe tables + chairs by Caffe Strega (drum west / south walk), black metal
+_TRL = LineString(TERR_RAIL)
+def _off_rail(x, z, dd=1.0):
+    """put (x, z) at least dd in from the terrace rail line, on the terrace side"""
+    n = _TRL.interpolate(_TRL.project(Point(x, z))); i = min(range(len(TERR_RAIL) - 1), key=lambda k: LineString(TERR_RAIL[k:k + 2]).distance(n))
+    (ax, az), (bx, bz) = TERR_RAIL[i], TERR_RAIL[i + 1]; l = math.hypot(bx - ax, bz - az); nx, nz = -(bz - az) / l, (bx - ax) / l
+    if TERRACE.contains(Point(n.x + nx * 0.5, n.y + nz * 0.5)) is False: nx, nz = -nx, -nz
+    side = (x - n.x) * nx + (z - n.y) * nz
+    return (x, z) if side >= dd else (n.x + nx * dd, n.y + nz * dd)
 def cafe_set(x, z, a, bar=False, y0=Y_PL):
     """owner photos 04 / 14: black wire(-mesh) bistro chairs (slatted seat + back), round grey table tops on black bases"""
     ht = 1.05 if bar else 0.74; blk = hexc(P['black'])
@@ -457,7 +468,12 @@ for (x, z, a) in [(169.4, 262.2, 0.3), (171.8, 263.6, 1.2), (174.2, 264.4, 2.0)]
 # (owner photo 19: none north of the entrance canopy, where the walk runs past a planted bed along the glass)
 for s, d, bar in [(28, 2.5, False), (32, 2.5, False), (36, 2.5, False), (39.5, 2.3, False),
                   (29, -2.2, True), (33.5, -2.2, True), (38, -2.2, True)]:
-    x, z = ne_pt(s, d); cafe_set(x, z, s * 0.7, bar=bar, y0=H_UP)
+    if d > 0 and s >= 32: continue          # round 9: replaced along the rail by the photo-14 sets below
+    x, z = _off_rail(*ne_pt(s, d)); cafe_set(x, z, s * 0.7, bar=bar, y0=H_UP)
+# round 9, owner photo 14: the four round sets along the rail, back-projected from the photo at the solved pose (table top 0.74 m),
+# then held 1.0-1.2 m in from the slab edge (the photo's tables stand just inside the guard)
+for (x, z), dd in [((153.56, 279.27), 1.0), ((155.5, 281.34), 1.0), ((158.26, 282.42), 1.2), ((159.09, 284.06), 1.2)]:
+    x, z = _off_rail(x, z, dd); cafe_set(x, z, x * 1.7, y0=H_UP)
 # owner photo 14: more round cafe sets out in the bulge of the curved terrace edge (only where the slab is wide)
 for s, d in [(20, 5.0), (24, 5.4), (27.5, 5.2), (31, 4.9), (34.5, 4.6), (22, 7.6), (26, 7.8)]:
     x, z = ne_pt(s, d)

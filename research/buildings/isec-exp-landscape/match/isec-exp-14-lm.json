@@ -3,52 +3,119 @@
   2000,
   1125
  ],
- "note": "photo 14: on the EXP upper terrace (y 4.55) looking ESE over the ramp / planting bed toward Columbus Ave; Lightview (Columbus block w/ white bands, white 77 m tower, brick S block) centre, ISEC left, EXP glass corner right. Building corners from src/data/osm.json (BPDA-matched). Eye = terrace 4.55 + 1.68. Position fixed at the round-4 locator spot (no reliable near landmark yet: the EXP glass edge on the right is the facade receding, not a corner, and made the fit degenerate along the facade line). Verdict CHECK: the Lightview corner identities need re-checking against BPDA.",
+ "note": "photo 14: on the EXP upper terrace (y 4.55) looking ESE over the ramp / planting bed toward Columbus Ave. The photo is rolled -3.6 deg (pose_fit has no roll), so all pixels are de-rolled about the centre. Far landmarks: Lightview / 780 Columbus corners from src/data/osm.json. Near landmarks: the terrace top rail (1.07 m), redrawn in round 9 along the white paver edge of the Esri ortho crop, with the visible curve shaped from this photo (plan.py TERR_RAIL); each traced photo rail point is tied to the point on the rail line nearest its back-projection (a curve constraint: it fixes the distance and direction to the rail, not the position along it). Rail end points at the frame edges are left out (near-camera end is height-sensitive).",
  "fixed": {
-  "x": 153.5,
-  "z": 275.0,
   "eye": 6.23
  },
  "guess": {
-  "x": 153.5,
-  "z": 275.0,
-  "yaw": 250,
-  "pitch": -8,
-  "hfov": 75
+  "x": 151.73,
+  "z": 278.27,
+  "yaw": 263.1,
+  "pitch": -4.5,
+  "hfov": 77.7
  },
  "landmarks": [
   {
-   "name": "Lightview S block SW corner, roof 59",
+   "name": "Lightview S block SW corner, roof 59 (de-rolled)",
    "x": 299.5,
    "z": 330.2,
    "y": 59.7,
-   "u": 1288,
-   "v": 56
+   "u": 1255.6,
+   "v": 38.9
   },
   {
-   "name": "Lightview Columbus block N corner, roof 28.5",
+   "name": "Lightview Columbus block N corner, roof 28.5 (de-rolled)",
    "x": 292.6,
    "z": 249.7,
    "y": 29.1,
-   "u": 625,
-   "v": 215
+   "u": 603.9,
+   "v": 239.2
   },
   {
-   "name": "Lightview tower W edge (77 m)",
+   "name": "Lightview tower W edge (77 m) (de-rolled)",
    "x": 304.6,
    "z": 263.7,
    "y": 40,
-   "u": 685
+   "u": 685.6
   },
   {
-   "name": "Lightview S block NW edge",
+   "name": "Lightview S block NW edge (de-rolled)",
    "x": 305.3,
    "z": 293.5,
    "y": 40,
-   "u": 988
+   "u": 988.0
+  },
+  {
+   "name": "780 Columbus Ave N corner (left edge of the red brick block) (de-rolled)",
+   "x": 208.4,
+   "z": 321.1,
+   "y": 10,
+   "u": 1754.5
+  },
+  {
+   "name": "terrace top rail, photo px 250,975 (point on the traced rail line nearest its back-projection)",
+   "x": 153.02,
+   "z": 277.86,
+   "y": 5.62,
+   "u": 277.4,
+   "v": 1021.3
+  },
+  {
+   "name": "terrace top rail, photo px 500,880 (point on the traced rail line nearest its back-projection)",
+   "x": 153.34,
+   "z": 278.03,
+   "y": 5.62,
+   "u": 520.9,
+   "v": 910.8
+  },
+  {
+   "name": "terrace top rail, photo px 700,812 (point on the traced rail line nearest its back-projection)",
+   "x": 153.66,
+   "z": 278.22,
+   "y": 5.62,
+   "u": 716.3,
+   "v": 830.3
+  },
+  {
+   "name": "terrace top rail, photo px 900,752 (point on the traced rail line nearest its back-projection)",
+   "x": 154.12,
+   "z": 278.6,
+   "y": 5.62,
+   "u": 912.1,
+   "v": 757.9
+  },
+  {
+   "name": "terrace top rail, photo px 1100,700 (point on the traced rail line nearest its back-projection)",
+   "x": 154.77,
+   "z": 279.14,
+   "y": 5.62,
+   "u": 1108.4,
+   "v": 693.4
+  },
+  {
+   "name": "terrace top rail, photo px 1300,655 (point on the traced rail line nearest its back-projection)",
+   "x": 155.7,
+   "z": 280.05,
+   "y": 5.62,
+   "u": 1305.2,
+   "v": 636.0
+  },
+  {
+   "name": "terrace top rail, photo px 1550,635 (point on the traced rail line nearest its back-projection)",
+   "x": 156.65,
+   "z": 281.54,
+   "y": 5.62,
+   "u": 1553.5,
+   "v": 600.3
   }
  ],
  "project": [
+  {
+   "name": "terrace rail far end (TERR_RAIL[-1])",
+   "x": 159.8,
+   "z": 287.0,
+   "y": 5.62
+  },
   {
    "name": "ramp top centre (RP s=0)",
    "x": 130.8,

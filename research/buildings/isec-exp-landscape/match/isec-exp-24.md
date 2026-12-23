@@ -65,3 +65,15 @@ Game check (refs/compare-24.png):
 - near guard front post: u ≈ 1206 vs 1156 in the photo
 - light-well guard deck end: ≈ 1769 vs 1770
 - plate: ≈ 1862-2000 vs 1830-2000
+
+## Round 9 (materials; same pose, shot at t=16.5)
+- **Rope mesh:** a new canvas texture with 71 mm wide x 67 mm tall diamonds of thin wire and small ferrules. It is alpha-tested (0.5) with metalness 0.9 and roughness 0.3, so it reads see-through like the photo.
+- **Posts and rails:** all guard posts are now flat bars (50 x 12 mm), both at the landing and on the north mesh guard. Top rails stay 42 mm tube.
+- **Rust curb removed:** the rust curb is gone on the near deck edge (stair head to landing) and along the light well; the deck edge is now flush.
+- **Light-well run:** the 6 m along the light well past the landing was a 1.07 m rust parapet, which showed through the light-well guard where the photo shows granite. It is now the same rope-mesh guard. The Cor-Ten parapet starts at the standalone plate.
+- **Brushed stainless:** roughness 0.3, metalness 1, envMapIntensity 1.6, stronger streak texture.
+- **Game check (compare-24):**
+  - mesh diamonds now similar in size and transparency
+  - no rust under the guards
+  - light-well guard shows the Snell base through it
+  - the near guard rail line is still about 60-70 px high (the eye-height caveat from round 8)

@@ -145,6 +145,18 @@ TERRACE = unary_union([TERRACE, _BULGE]).buffer(3.0, join_style=1).buffer(-3.0, 
 TERRACE = TERRACE.intersection(Polygon(_span(offset(EXP_F, 6.8), FI0, FI1) + _span(F_IN, FI0, FI1)[::-1]).buffer(0)).difference(RAMP.buffer(1.2))
 TERRACE = max(TERRACE.geoms, key=lambda g: g.area) if isinstance(TERRACE, MultiPolygon) else TERRACE
 TERRACE = TERRACE.buffer(-0.7, join_style=2).buffer(0.7, join_style=1)
+# round 9 (photo 14 + Esri ortho crop): the railed slab edge is the edge of the white paving in the ortho. The guard (top bar +
+# low bar on flat posts) stands on the paver edge; the planting bed lies OUTSIDE it, at about ramp level (make_site STRIP), which is
+# the grey/dark band in the ortho. This is ~2 m in from the old bulge line. Clip the terrace to the traced line.
+TERR_RAIL = [(141.0, 267.0), (145.0, 270.6), (150.0, 275.3), (152.8, 277.6), (153.7, 278.1), (154.8, 279.0), (155.75, 279.9), (156.7, 281.35),
+             (157.45, 283.05), (158.5, 285.1), (159.8, 287.0)]
+# (x 152.8-157.5: the curve's shape is taken from photo 14's rail, back-projected at the solved pose and moved 0.12 m out to the slab
+# edge. The rest follows the ortho's paver edge.)
+_d0 = (TERR_RAIL[0][0] - TERR_RAIL[1][0], TERR_RAIL[0][1] - TERR_RAIL[1][1]); _d1 = (TERR_RAIL[-1][0] - TERR_RAIL[-2][0], TERR_RAIL[-1][1] - TERR_RAIL[-2][1])
+_e0 = (TERR_RAIL[0][0] + _d0[0] * 3, TERR_RAIL[0][1] + _d0[1] * 3); _e1 = (TERR_RAIL[-1][0] + _d1[0] * 6, TERR_RAIL[-1][1] + _d1[1] * 6)
+TERRACE = TERRACE.difference(Polygon([_e0] + TERR_RAIL + [_e1, (240, _e1[1]), (240, 200), (_e0[0], 200)]).buffer(0).difference(EXP))   # keep the slab under EXP's overhang
+TERRACE = max(TERRACE.geoms, key=lambda g: g.area) if isinstance(TERRACE, MultiPolygon) else TERRACE
+TERRACE = TERRACE.buffer(-0.4, join_style=2).buffer(0.4, join_style=1)
 
 # ------------------------------------------------------------------ lower passage (OSM tunnel footway (161.3,265.8) -> (151.3,280.6)) to EXP's lower door
 TUN_A = (161.9, 264.95); TUN_DOOR = (151.3 - NE_N[0] * 1.8, 280.6 - NE_N[1] * 1.8)
