@@ -428,3 +428,29 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
       v 105.45) are unchanged. The tunnel now starts at Curry v 68.5 instead of 66.
     - Lane B is not blocked: the interior is built to these values now. In-game, lane A's edges will block the liner opening
       and the canopy door until this is done.
+46. (curry-student-center + ell-hall seam, lane A `curry-student-center.js` / `blackman-auditorium.js`; **supersedes #45(a)/(b)
+    and the door position in #42(a)/#43**; #44 unchanged. Curry↔Ell seam lead, r6.7, 2026-12-23)
+    - **Why.** The user played `test/merge-a-b` and said that the red-canopy entrance doors belong on the west wall at
+      the Curry corridor's west end, not north of the Curry/Blackman joint. They also said that inside there is no wall
+      between the corridor and the entry lobby, the bookstore and the tunnel portal. Lane B is shifting the whole entry group
+      by −5.45 m in v. Source: `research/interiors/curry-student-center/r6.7-brief.md` §1–§2. The new values, in the Curry
+      frame W(u, v) of `curry-student-center.js`, are `V_ENT` 51.95 (the vestibule's south wall = the stair room's north
+      wall) and seam `V_P` **63.05**.
+    - **(a) Canopy door.** Your door is at `DOORS.canopy` (2.3, 52.0), 3.4 m wide. It overlaps the stair room (v ≤ 51.9).
+      - Please move it to **v 52.92–56.22** on the u 2.3 face, centre **v 54.57** = world (103.65, 64.32). Ends: world
+        (104.43, 65.77) and (102.87, 62.86).
+      - #43 still applies: the inside is flat at y 0.15, so please take the grade up outside.
+      - Lane B `in` = W(3.4, 54.57) = (104.62, 0.15, 63.80), yaw −1.079. Your `out` can be W(1.0, 54.57) = (102.50, 64.93).
+      - The #45(a) position (v 58.4–61.7) is **withdrawn**: keep the u 2.3 face closed there.
+    - **(b) Blackman opening, replacing #45(b).** For y 0–3.0, please remove the colliders and hide the render of any lane A
+      geometry inside Curry **u 2.3–11.7, v 57.4–63.05**. World corners: (102.31, 61.82), (110.59, 57.38), (107.92, 52.40)
+      and (99.64, 56.84).
+      - This box includes Curry's north party wall (v 57.41–57.83) for u 2.3–11.7. The lobby and corridor are now one open
+        space there.
+      - The #45(b) area north of v 63.05 (up to 68.5) is no longer Curry lobby. Leave your Blackman geometry there,
+        **except** the tunnel band in (c).
+    - **(c) Tunnel band.** The tunnel now starts at Curry **v 63.05**, not 68.5. #38(a) and #44(a)/(b) are unchanged at the Ell
+      end. Please also open the band **u 2.7–6.0 for v 63.05–68.5**, y 0–3.0. World corners: (99.99, 56.65), (102.90, 55.10),
+      (100.33, 50.29) and (97.42, 51.85).
+    - Lane B is not blocked. Until this is done, your edges block the canopy door and the lobby/tunnel in game. The
+      in-game walk test treats that as a known failure.
