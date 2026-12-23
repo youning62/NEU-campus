@@ -8,6 +8,8 @@
 //   front of a recessed red-brick ground storey; precast attic band with "NORTHEASTERN UNIVERSITY". At both ends a
 //   precast pier with a narrow window strip, then a red-brick tower (seal + "ROBERT J. SHILLMAN HALL"). Wings: red brick
 //   with precast bands (base, thick band over the ground storey, two thin bands), sparse white-framed windows.
+// GEOMETRY LIVES IN BLENDER (round 3): research/buildings/shillman-hall/facades.py -> assets/blender/westvillage/shillman-hall.blend
+// -> assets/glb/westvillage/shillman-hall.glb. The geometry below is the ?noglb fallback; colliders and label are live.
 import * as THREE from 'three';
 import { getKit } from './_kit/index.js';
 import { clipLine } from '../../campusSouth/kit.js';
