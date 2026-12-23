@@ -1,0 +1,19 @@
+pose  x 96.51  z 237.41  eye 6.87  yaw 242.2  pitch 7.5  hfov 75.1
+  Lightview S block / tower corner, roof 55 du    +10  dv     +2
+  Lightview tower SE edge (77 m)     du    +13  dv    n/a
+  ISEC SW corner (right silhouette)  du    -24  dv    n/a
+  EXP N corner (left silhouette)     du    -12  dv    n/a
+  bridge W wall end at deck end, base du    +11  dv     -3
+rms 14.9 px = 0.75 % of width  -> OK
+shot.mjs cam (feet y, vfov for 16:9): 96.51,5.19,237.41,242.2,7.5,46.8
+  note: eye 6.87 m is above a standing eye -- camera on steps/deck, or a vehicle rig; y = feet height
+  project deck end centre              u   968  v   840
+  project fin base +4m                 u    27  v  1273
+  project fin/glass top 3.45 +4m       u   119  v   265
+  project W wall base +4m              u  1542  v  1377
+  project fin base +8m                 u   557  v  1036
+  project fin/glass top 3.45 +8m       u   580  v   488
+  project W wall base +8m              u  1338  v  1052
+  project fin base +14m                u   776  v   927
+  project fin/glass top 3.45 +14m      u   783  v   604
+  project W wall base +14m             u  1225  v   929

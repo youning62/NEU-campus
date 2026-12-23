@@ -1,0 +1,118 @@
+{
+ "image": [
+  2000,
+  1125
+ ],
+ "note": "photo 21: on the ISEC bridge span looking SE along the deck toward the deck end; EXP tower right, Lightview (white tower + brick S block) centre-left behind ISEC. Building corners from src/data/osm.json (BPDA-matched footprints); deck end from bridge_path.py (= isec-bridge.js plan). eye = deck y at s~64 (4.98) + 1.68. Position fixed on the deck at station s=58 (of 87.9), 1.5 m west of the centreline: best of an s x offset scan (s 56-76, 0-1.5 m) on landmark rms + the near E curb line (photo: through u300 v1112 and u787 v919).",
+ "fixed": {
+  "x": 96.51,
+  "z": 237.41,
+  "eye": 6.87
+ },
+ "guess": {
+  "yaw": 242,
+  "pitch": 7.5,
+  "hfov": 75
+ },
+ "landmarks": [
+  {
+   "name": "Lightview S block / tower corner, roof 55",
+   "x": 299.5,
+   "z": 330.2,
+   "y": 55.6,
+   "u": 918,
+   "v": 450
+  },
+  {
+   "name": "Lightview tower SE edge (77 m)",
+   "x": 326.3,
+   "z": 316.6,
+   "y": 40,
+   "u": 788
+  },
+  {
+   "name": "ISEC SW corner (right silhouette)",
+   "x": 178.3,
+   "z": 263.1,
+   "y": 12,
+   "u": 786
+  },
+  {
+   "name": "EXP N corner (left silhouette)",
+   "x": 129.2,
+   "z": 259.9,
+   "y": 30,
+   "u": 1155
+  },
+  {
+   "name": "bridge W wall end at deck end, base",
+   "x": 122.26,
+   "z": 252.86,
+   "y": 4.55,
+   "u": 1062,
+   "v": 840
+  }
+ ],
+ "project": [
+  {
+   "name": "deck end centre",
+   "x": 122.54,
+   "z": 250.35,
+   "y": 4.56
+  },
+  {
+   "name": "fin base +4m",
+   "x": 102.03,
+   "z": 236.7,
+   "y": 5.11
+  },
+  {
+   "name": "fin/glass top 3.45 +4m",
+   "x": 102.03,
+   "z": 236.7,
+   "y": 8.56
+  },
+  {
+   "name": "W wall base +4m",
+   "x": 99.22,
+   "z": 240.53,
+   "y": 5.11
+  },
+  {
+   "name": "fin base +8m",
+   "x": 105.2,
+   "z": 238.89,
+   "y": 5.01
+  },
+  {
+   "name": "fin/glass top 3.45 +8m",
+   "x": 105.2,
+   "z": 238.89,
+   "y": 8.46
+  },
+  {
+   "name": "W wall base +8m",
+   "x": 102.63,
+   "z": 242.89,
+   "y": 5.01
+  },
+  {
+   "name": "fin base +14m",
+   "x": 110.2,
+   "z": 241.94,
+   "y": 4.83
+  },
+  {
+   "name": "fin/glass top 3.45 +14m",
+   "x": 110.2,
+   "z": 241.94,
+   "y": 8.28
+  },
+  {
+   "name": "W wall base +14m",
+   "x": 107.88,
+   "z": 246.09,
+   "y": 4.83
+  }
+ ]
+}

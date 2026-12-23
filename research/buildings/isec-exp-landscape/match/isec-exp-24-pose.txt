@@ -1,0 +1,18 @@
+pose  x 66.52  z 190.30  eye 5.34  yaw 248.8  pitch 1.2  hfov 61.1
+  tower NW corner (vertical edge)    du     +8  dv    n/a
+  VP of tower W-face joints (+U, 3 km) du     +1  dv     +0
+  VP of tower N-face joints (+V, 3 km) du     +1  dv     +0
+  door threshold (leaves centre)     du    +11  dv     +8
+  door surround header top centre    du     +4  dv     -9
+  door surround N outer edge         du    -10  dv    n/a
+  door surround S outer edge         du    -19  dv    n/a
+rms 10.9 px = 0.55 % of width  -> OK
+shot.mjs cam (feet y, vfov for 16:9): 66.52,3.66,190.30,248.8,1.2,36.7
+  note: eye 5.34 m is above a standing eye -- camera on steps/deck, or a vehicle rig; y = feet height
+  project slot W jamb at face (photo ~430) u   455  v   413
+  project slot W jamb front (photo ~415) u   403  v   408
+  project slot E jamb front (photo ~165-240) u   220  v   433
+  project landing N guard foot at face, LAND_U0 (photo C1 foot 762,1035) u   784  v   930
+  project landing S guard foot at face, LAND_U1 (photo C2 foot 1265,875) u  1241  v   839
+  project Snell SW wing NW corner, deck level (photo granite edge 1312) u  1429  v   822
+  project Cor-Ten plate start sL1 foot (photo plate 1830-2000) u  2152  v   938  (outside frame)

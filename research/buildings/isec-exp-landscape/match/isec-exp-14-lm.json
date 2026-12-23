@@ -1,0 +1,65 @@
+{
+ "image": [
+  2000,
+  1125
+ ],
+ "note": "photo 14: on the EXP upper terrace (y 4.55) looking ESE over the ramp / planting bed toward Columbus Ave; Lightview (Columbus block w/ white bands, white 77 m tower, brick S block) centre, ISEC left, EXP glass corner right. Building corners from src/data/osm.json (BPDA-matched). Eye = terrace 4.55 + 1.68. Position fixed at the round-4 locator spot (no reliable near landmark yet: the EXP glass edge on the right is the facade receding, not a corner, and made the fit degenerate along the facade line). Verdict CHECK: the Lightview corner identities need re-checking against BPDA.",
+ "fixed": {
+  "x": 153.5,
+  "z": 275.0,
+  "eye": 6.23
+ },
+ "guess": {
+  "x": 153.5,
+  "z": 275.0,
+  "yaw": 250,
+  "pitch": -8,
+  "hfov": 75
+ },
+ "landmarks": [
+  {
+   "name": "Lightview S block SW corner, roof 59",
+   "x": 299.5,
+   "z": 330.2,
+   "y": 59.7,
+   "u": 1288,
+   "v": 56
+  },
+  {
+   "name": "Lightview Columbus block N corner, roof 28.5",
+   "x": 292.6,
+   "z": 249.7,
+   "y": 29.1,
+   "u": 625,
+   "v": 215
+  },
+  {
+   "name": "Lightview tower W edge (77 m)",
+   "x": 304.6,
+   "z": 263.7,
+   "y": 40,
+   "u": 685
+  },
+  {
+   "name": "Lightview S block NW edge",
+   "x": 305.3,
+   "z": 293.5,
+   "y": 40,
+   "u": 988
+  }
+ ],
+ "project": [
+  {
+   "name": "ramp top centre (RP s=0)",
+   "x": 130.8,
+   "z": 255.3,
+   "y": 4.55
+  },
+  {
+   "name": "terrace bed _ER area / ramp head",
+   "x": 158.6,
+   "z": 272.9,
+   "y": 4.55
+  }
+ ]
+}

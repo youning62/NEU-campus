@@ -185,14 +185,24 @@ def rail(pts3, y0col=0.0, h=1.07, posts=1.6, mesh=True, collide=True):
     """pts3: [(x, ybase, z)] along the edge"""
     if len(pts3) < 2: return
     top = [(x, y + h, z) for x, y, z in pts3]; bot = [(x, y + 0.1, z) for x, y, z in pts3]
-    # open variant (EXP terrace, owner photos 13/14): one thick round stainless top rail on thin uprights, no infill
-    tube(steel, top, 0.026 if mesh else 0.032, hexc(P['steel']), n=6 if mesh else 8)
-    if mesh: tube(steel, bot, 0.016, hexc(P['steel']), n=5)
+    # open variant (EXP terrace, owner photo 14 close-up): one flat stainless top bar (~60 x 15 mm) on flat-bar posts,
+    # no infill (the mesh in the photo belongs to the walk's guard beyond)
+    if mesh:
+        tube(steel, top, 0.026, hexc(P['steel']), n=6); tube(steel, bot, 0.016, hexc(P['steel']), n=5)
+    else:
+        L_, R_, Lb, Rb = [], [], [], []
+        for i, (x, y, z) in enumerate(top):
+            a = top[max(0, i - 1)]; b = top[min(len(top) - 1, i + 1)]; dx, dz = b[0] - a[0], b[2] - a[2]; l = math.hypot(dx, dz) or 1
+            nx, nz = -dz / l * 0.03, dx / l * 0.03
+            L_.append((x + nx, y, z + nz)); R_.append((x - nx, y, z - nz)); Lb.append((x + nx, y - 0.015, z + nz)); Rb.append((x - nx, y - 0.015, z - nz))
+        quad_strip(steel, R_, L_, hexc(P['steel']), double=True)     # top face
+        quad_strip(steel, Lb, L_, hexc(P['steel']), double=True)     # side faces
+        quad_strip(steel, Rb, R_, hexc(P['steel']), double=True)
     acc = 0.0
     for i, p in enumerate(pts3):
         if i: acc += math.hypot(p[0] - pts3[i - 1][0], p[2] - pts3[i - 1][2])
         if i == 0 or i == len(pts3) - 1 or acc >= (posts if mesh else 1.5):
-            cyl(steel, p, (p[0], p[1] + h, p[2]), 0.022 if mesh else 0.014, hexc(P['steel']), n=6, caps=False); acc = 0.0
+            cyl(steel, p, (p[0], p[1] + h, p[2]), 0.022 if mesh else 0.02, hexc(P['steel']), n=6 if mesh else 4, caps=False); acc = 0.0
     if mesh:
         A_ = [(x, y + 0.12, z) for x, y, z in pts3]; B_ = [(x, y + h - 0.06, z) for x, y, z in pts3]
         u = [0.0]
@@ -344,14 +354,14 @@ if not FBED.is_empty:
     scatter(FBED.buffer(-0.3), 0.6, lambda x, z: H_UP + 0.1, (0.6,), 30)
     col_poly(FBED, H_UP + 0.9, H_UP)
 # owner photo 14: the bed between the terrace rail and the ramp is a low mulch bed with sparse low bare shrubs
-# (0.5-0.8 m) and a few bare saplings; the ramp and its rail read clearly beyond it
+# (0.5-0.8 m boxwood clumps, round 6) and a few bare saplings; the ramp and its rail read clearly beyond it
 _ER = STRIP.intersection(TERRACE.buffer(2.2)).buffer(-0.25)
 _rs = random.Random(91); _n = int(_ER.area * 0.27); _k = 0; _bx = _ER.bounds
 while _k < _n and not _ER.is_empty:
     x, z = _rs.uniform(_bx[0], _bx[2]), _rs.uniform(_bx[1], _bx[3])
     if not _ER.contains(Point(x, z)): continue
     yb = strip_h(x, z); sz = _rs.uniform(0.5, 0.8)
-    PLANTS.append(['shrub', round(x, 2), round(yb - 0.04, 2), round(z, 2), _rs.randint(0, 99999), 'winter_bare', round(sz, 2)]); _k += 1
+    PLANTS.append(['shrub', round(x, 2), round(yb - 0.04, 2), round(z, 2), _rs.randint(0, 99999), 'boxwood', round(sz, 2)]); _k += 1   # round 6: dark-green low boxwood clumps
 for i, b in enumerate(UBEDS): scatter(b.buffer(-0.3), 0.35, lambda x, z: H_UP + 0.5, (0.75,), 20 + i)
 # owner photo 19: at the ramp head the bed on the ramp's south-west side starts with a clump of ~1.2-1.6 m evergreen
 # shrubs (they hide the ramp's south-west rail from the plaza)
@@ -385,14 +395,16 @@ def trees_in(g, n, hf, hr, gap=3.5, kind=bare_tree, **kw):
         _seed[0] += 1; rr = random.Random(_seed[0]); kind(x, hf(x, z), z, rr.uniform(*hr), _seed[0], **kw)
 trees_in(SLOPE.difference(ISEC.buffer(1.0)), 4, slope_h, (3.2, 4.2), 4.5, dbh=0.06)              # photo 12: thin young trees on the bank
 trees_in(BANK_E.difference(TUNNEL.buffer(0.5)), 5, bank_e_h, (3.8, 5.5), 3.5, dbh=0.07)           # photo 17
-trees_in(STRIP, 6, strip_h, (4.0, 5.5), 4.0, dbh=0.07)                                            # photo 17/19
-trees_in(STRIP, 8, strip_h, (2.4, 3.2), 2.2, kind=multistem)                                      # photo 15: bare multi-stem shrubs
+_s0 = _seed[0]   # round 6 (owner photo 14): only 2-3 slim saplings in the strip; later beds keep their seeds
+trees_in(STRIP.difference(_ER.buffer(1.0)), 3, strip_h, (3.0, 3.8), 5.0, dbh=0.05)                # photo 17/19 (fewer, slimmer)
+trees_in(STRIP.difference(_ER.buffer(1.0)), 3, strip_h, (2.2, 2.8), 3.0, kind=multistem)          # photo 15: bare multi-stem shrubs
+_seed[0] = _s0 + 14
 trees_in(DRUM_BED, 6, lambda x, z: 0.32, (4.5, 6.5), 4.0, dbh=0.1)                               # photo 04/05
 trees_in(RAIN_W, 3, lambda x, z: 0.42, (4.0, 5.0), 3.5, dbh=0.08, form='multistem', bark='#d6d2c8')   # birch clumps
 trees_in(HALFMOON, 4, lambda x, z: 0.5, (6.5, 8.0), 4.0, dbh=0.2, form='vase')                   # photo 03: honey-locust-like street trees
 trees_in(ISEC_SE_BED, 1, lambda x, z: 0.32, (4.5, 5.5), dbh=0.09)
 for b in UBEDS: trees_in(b, 1, lambda x, z: H_UP + 0.5, (4.0, 5.0), dbh=0.08)                    # upper corten beds
-trees_in(_ER, 3, strip_h, (2.2, 3.0), 3.0, dbh=0.04)                                              # photo 14: a few bare saplings in the bed
+trees_in(_ER, 3, strip_h, (2.6, 3.4), 3.5, dbh=0.04)                                              # photo 14: 2-3 slim saplings in the bed
 for i, (c, r0) in enumerate(zip(SETT_C, (0.4, 1.1, 0.2))):                                         # photos 04/06: a young tree in each sett circle
     a = r0 + math.pi / 3 + 0.45; bare_tree(c[0] + math.cos(a) * 2.85, Y_PL, c[1] + math.sin(a) * 2.85, 5.4 + 0.4 * i, 300 + i, dbh=0.11)   # clear of the stools
 bare_tree(*(lambda p: (p[0], Y_PL, p[1]))((216.7 + 0.7614 * 6.0 + 0.6494 * 4.4, 267.3 - 0.6494 * 6.0 + 0.7614 * 4.4)), 5.5, 310, dbh=0.12)  # photo 01 setts tree
@@ -642,14 +654,18 @@ for k in range(-8, 9):                               # diamond (woven stainless 
     dm.line([(k * 32 - 32, 0), (k * 32 + 32, 256)], fill=(205, 208, 210, 255), width=2)
     dm.line([(k * 32 + 32, 0), (k * 32 - 32, 256)], fill=(205, 208, 210, 255), width=2)
 mt.save(os.path.join(WORK, 'tex', 'iex-mesh.png'))
-# EXP terrace paving (owner photo 14): dark grey stone planks ~0.9 x 0.3 m, staggered, fine light joints; 4 m tile
-rt = random.Random(77); tp = Image.new('RGB', (1024, 1024), (96, 97, 99)); dt = ImageDraw.Draw(tp); ppm = 256
-for row in range(int(4 / 0.3) + 1):
-    y = row * 0.3 * ppm; xo = rt.uniform(0, 0.9) * ppm; x = -xo
-    while x < 1024:
-        L_ = rt.choice((0.6, 0.9, 0.9, 1.2)) * ppm; g = rt.randint(78, 104); dt.rectangle([x + 2, y + 2, x + L_ - 2, y + 0.3 * ppm - 2], fill=(g, g + 1, g + 3)); x += L_
+# EXP terrace paving (owner photo 14; round 6): long narrow dark grey stone planks, 0.2 m wide x 1.2-2.0 m, staggered,
+# thin dark joints, small tone variation; 4 m seamless tile (20 rows; planks wrap across the tile edge)
+rt = random.Random(77); tp = Image.new('RGB', (1024, 1024), (66, 67, 69)); dt = ImageDraw.Draw(tp); ppm = 256; RW = 0.2
+for row in range(int(round(4 / RW))):
+    y = row * RW * ppm; x = rt.uniform(0, 1.6) * ppm; x_end = x + 1024
+    while x < x_end:
+        L_ = min(rt.choice((1.2, 1.6, 1.6, 2.0)) * ppm, x_end - x); g = rt.randint(84, 95)
+        if L_ >= 6:
+            for sh in (0, -1024): dt.rectangle([x + sh + 1, y + 1, x + sh + L_ - 2, y + RW * ppm - 2], fill=(g, g + 1, g + 3))
+        x += L_
 for k in range(30000):
-    px_, py_ = rt.randrange(1024), rt.randrange(1024); g = rt.randint(60, 130); tp.putpixel((px_, py_), (g, g, g + 2))
+    px_, py_ = rt.randrange(1024), rt.randrange(1024); g = rt.randint(70, 112); tp.putpixel((px_, py_), (g, g, g + 2))
 tp.save(os.path.join(WORK, 'tex', 'iex-terrace.png'))
 
 json.dump({'acc': [a.dump() for a in ACC.values() if a.f], 'plants': PLANTS}, open(os.path.join(WORK, 'mesh.json'), 'w'), separators=(',', ':'))
