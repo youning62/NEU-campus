@@ -117,3 +117,14 @@ Whole-scene shot pose `-10,25,20,225,-20,60`: 435 -> 437 calls, 1,801,253 -> 1,8
   0.3 m depth; louvres as a flat panel. Bay / strip / column counts and colours unchanged.
 - Roof: unit grilles and penthouse louvre blades removed (plain massing, dark louvre panel).
 Whole-scene numbers are no longer comparable to the round-1 baseline (main moved on); per-building figures above.
+
+### Round 3 (lead review): reference search repeated, photo requests
+- Mapillary, widest sweep (`--per 5 --max-dist 200 --max-oblique 85 --no-los`): 1192 images in the area, 25 picked.
+  None shows Hayden. The Huntington Ave / Krentzman Quad panoramas (44,-62), (15,-45), (-2,-63) see Richards / Ell /
+  the quad, and Hayden stays behind Richards. A game render at the f5 pano pose confirms this. The Forsyth St / Ruggles
+  side images (-52,-7) and (-55,168) see other buildings. Commons search for "Hayden Hall Northeastern" was refused
+  (HTTP 429), and the category listing earlier in the day had no Hayden file.
+- So there is still no photo compare. `photo-requests.json` + `photo-requests/1-5.png` (verified in game with --exact):
+  f7 west front high, f0 south high, f1 / court f2-f4 / f5 med. f6 (north, above the Richards link) has no public
+  standpoint and is not requested.
+- Strips now show the full pane grid on every storey (same change as Churchill). Budget: 10 draw calls, 13,852 tris.

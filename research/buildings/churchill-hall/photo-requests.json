@@ -1,0 +1,41 @@
+[
+ {
+  "facade": "f1 east end (faces Snell Library / Hayden)",
+  "stand": [
+   58.3,
+   95.4
+  ],
+  "yaw": 120,
+  "what": "the whole east end wall of Churchill Hall, ground to roofline, centred on the door; then a close-up of the door with its hood, lamps and any lettering",
+  "landmark": "on the brick walk between Churchill Hall's east end and the SW corner of Hayden Hall, just north of Snell Library's NW corner; face the narrow end wall of Churchill that has the glass door",
+  "why": "no photo: strip count on the end, door position/size/hood, lanterns and lettering are all assumed",
+  "priority": "high",
+  "shot": "photo-requests/1.png"
+ },
+ {
+  "facade": "f2 north side (walk toward Barletta / Hayden)",
+  "stand": [
+   12.2,
+   93.2
+  ],
+  "yaw": 210,
+  "what": "the whole long north wall of Churchill from corner to corner, include the roofline and the basement windows at the bottom",
+  "landmark": "on the walkway north of Churchill Hall, between Churchill and Forsyth/Barletta, about 15 m from the wall, facing south toward Churchill's long north side",
+  "why": "no photo: strip count (12 assumed), any doors or service openings at ground level",
+  "priority": "high",
+  "shot": "photo-requests/2.png"
+ },
+ {
+  "facade": "f3 west end (service road)",
+  "stand": [
+   -4.5,
+   131.1
+  ],
+  "yaw": 300,
+  "what": "the west end wall of Churchill from the ground to the roof, including the service door at the bottom; step back as far as the road allows (wide angle)",
+  "landmark": "on the narrow service road along Churchill Hall's west end (between Churchill and the building to its west), facing east at Churchill's end wall",
+  "why": "no photo: strip count, service door position and form",
+  "priority": "med",
+  "shot": "photo-requests/3.png"
+ }
+]
