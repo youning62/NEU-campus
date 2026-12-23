@@ -139,3 +139,5 @@ plus the canopy), and the NW face from the lane between Cullinane and Hurtig (fa
 (the roof galvanised ducts/stacks alone are 2,352). The zone-C strip frames and louvre rows are kept, because the photo
 shows the light/dark segment rhythm of the strips. Simplifying the roof ducts to rough massing and dropping the strip
 transoms above 12 m would save about 5k tris if the lead wants it.
+
+**Photo requests (lead round 2).** `photo-requests.json` lists every missing or weak facade with a standing spot on a public path (game x,z), the shot.mjs yaw, landmark text and priority. Each spot was checked with a game shot (`photo-requests/<n>.png`, shot.mjs --exact, feet y 0, vfov 60).

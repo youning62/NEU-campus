@@ -1,0 +1,80 @@
+[
+ {
+  "facade": "f0 south face (40 m, on the Science Quad)",
+  "stand": [
+   192.6,
+   41.8
+  ],
+  "yaw": 28,
+  "what": "The whole south wall of Mugar straight on, from the ground to the roof edge: all vertical window strips, the ground floor with any doors, the entrance portal if there is one, and the roofline. Use the 0.5x lens, or take a left half and a right half with overlap.",
+  "landmark": "Science Quad: stand on the south rim of the round paved circle in the middle of the quad, with Robinson Hall (red-brown brick) directly behind you. Mugar is the tall cream-brick building across the circle; face it (north-north-west).",
+  "why": "No photo of this face exists. Strips, entrance portal and ground floor are copied from the NE face, and the portal comes from a BPDA massing sliver only.",
+  "priority": "high",
+  "check": "photo-requests/1.png"
+ },
+ {
+  "facade": "f9 west face (42 m, on the lane by Blackman Auditorium)",
+  "stand": [
+   141.0,
+   31.0
+  ],
+  "yaw": 12,
+  "what": "Look north up the lane so the whole west wall of Mugar recedes on your right: strip count, ground-floor windows, doors and loading doors, roof edge. If you can, add one straight-on shot from the middle of the lane.",
+  "landmark": "South end of the paved lane between Blackman Auditorium (on your left, plain grey concrete) and Mugar (on your right), where the lane opens onto the Science Quad. Face north up the lane, toward Saint Botolph Street.",
+  "why": "No photo of this face. Strip count and ground floor are inferred from the NE face.",
+  "priority": "high",
+  "check": "photo-requests/2.png"
+ },
+ {
+  "facade": "courtyard faces f5 / f6 / f7 (the U open to Saint Botolph Street)",
+  "stand": [
+   156.0,
+   -31.0
+  ],
+  "yaw": 208.6,
+  "what": "Into Mugar's U-shaped courtyard: the three inner walls (left wing, back wall, right wing) with their window strips and ground floors. Use the 0.5x lens to get all three walls in one frame.",
+  "landmark": "Saint Botolph Street, south sidewalk, at the open mouth of Mugar's courtyard (trees, benches and a low black railing inside). It sits between the Mugar entrance stair on Saint Botolph (to your right/west) and the end wall of Mugar's tall north-east wing (to your left). Face south into the courtyard.",
+  "why": "No photo of any courtyard wall. All three are inferred.",
+  "priority": "high",
+  "check": "photo-requests/3.png"
+ },
+ {
+  "facade": "f4 north end wall of the NE wing (21 m, on Saint Botolph Street)",
+  "stand": [
+   175.0,
+   -54.0
+  ],
+  "yaw": 205,
+  "what": "The narrow north end wall straight on: the 6 narrow window strips, the band above the ground floor, the ground-floor windows and the service door near the courtyard corner, the roof edge.",
+  "landmark": "North sidewalk of Saint Botolph Street, at the edge of the East Village entrance canopy, directly across the street from the end wall of Mugar's north-east wing (the wing closest to Forsyth Street). Face across the street (south-south-east).",
+  "why": "Only oblique 2019 photos from the Forsyth lane. The strip widths and ground floor are approximate.",
+  "priority": "med",
+  "check": "photo-requests/4.png"
+ },
+ {
+  "facade": "f1 / f2 south-east short end walls (and the south end of the NE face)",
+  "stand": [
+   209.8,
+   -2.5
+  ],
+  "yaw": 118,
+  "what": "Mugar's south-east corner: the two short end walls that step around the corner, and the south end of the long north-east wall with its ground-floor door and plaque.",
+  "landmark": "The service lane that runs south from Saint Botolph Street between Mugar (right) and Cullinane and Hurtig Halls (left). Walk south to where Mugar's long wall ends and the building steps back. Face west-south-west at that corner.",
+  "why": "No photo of the short end walls. They are inferred.",
+  "priority": "low",
+  "check": "photo-requests/5.png"
+ },
+ {
+  "facade": "f10 / f11 south-west step (small jog beside Blackman)",
+  "stand": [
+   160.1,
+   33.4
+  ],
+  "yaw": 28,
+  "what": "The small stepped corner at the west end of Mugar's south wall, ground floor included.",
+  "landmark": "West side of the Science Quad, between the east end of Blackman Auditorium and the round circle. Face north-north-west at the corner where Mugar's south wall jogs back.",
+  "why": "No photo. It is a short inferred wall.",
+  "priority": "low",
+  "check": "photo-requests/6.png"
+ }
+]

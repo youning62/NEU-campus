@@ -1,0 +1,67 @@
+[
+ {
+  "facade": "SW face (Science Quad side, main entrance with canopy)",
+  "stand": [
+   211.0,
+   18.0
+  ],
+  "yaw": 283,
+  "what": "The whole south-west wall straight on: the vertical window strips (count them), the flat entrance canopy and its columns, the glass vestibule and doors, any signage or lettering, the ground floor, and the roof edge.",
+  "landmark": "East edge of the Science Quad plaza, on the paved walk between Mugar's south-east corner (behind you, to your left) and Hurtig Hall. Hurtig is the plain cream-brick box with thin vertical window strips; its entrance has a flat canopy. Face the entrance (east-north-east).",
+  "why": "No image of this face exists anywhere. The strip count (8), canopy and vestibule come from aerial outlines only, and there is no signage.",
+  "priority": "high",
+  "check": "photo-requests/1.png"
+ },
+ {
+  "facade": "NW face, oblique along the wall",
+  "stand": [
+   252.0,
+   -24.0
+  ],
+  "yaw": 129,
+  "what": "Look along Hurtig's north-west wall from its north end: all strips, the ground floor, any doors, the roof railing.",
+  "landmark": "Footpath between Cullinane Hall (red brick, on your right) and Hurtig Hall (cream brick, on your left), at its north-east end by the parking lot. Face south-west down the path.",
+  "why": "Only the top storey has been seen, over Cullinane's roof (2019). The ground floor and doors are unknown.",
+  "priority": "med",
+  "check": "photo-requests/2.png"
+ },
+ {
+  "facade": "NW face, straight on",
+  "stand": [
+   237.1,
+   -21.2
+  ],
+  "yaw": 208,
+  "what": "Hurtig's north-west wall straight on from as far back as the path allows (0.5x lens): strip spacing and the ground floor.",
+  "landmark": "Same footpath between Cullinane and Hurtig, halfway along, with your back against Cullinane Hall. Face Hurtig (south-south-east).",
+  "why": "As above. This shot gives the strip spacing on this face.",
+  "priority": "med",
+  "check": "photo-requests/3.png"
+ },
+ {
+  "facade": "SE face, ground floor",
+  "stand": [
+   266.1,
+   33.4
+  ],
+  "yaw": 28,
+  "what": "The bottom 6 m of the long south-east wall: where the window strips end at the bottom, the base course, and the service door and wall light near the middle.",
+  "landmark": "Service drive between Hurtig Hall and the Orange Line / Southwest Corridor wall (the playing field is beyond the fence on the other side). Stand opposite the middle of Hurtig's long wall and face it (north-north-west).",
+  "why": "From Columbus Ave the bottom of this face is hidden behind the field fence. The strip bottoms and door are inferred.",
+  "priority": "med",
+  "check": "photo-requests/4.png"
+ },
+ {
+  "facade": "NE face, ground floor",
+  "stand": [
+   288.5,
+   -18.2
+  ],
+  "yaw": 118,
+  "what": "Hurtig's short north-east wall, straight on, ground floor included.",
+  "landmark": "Parking lot north-east of Hurtig Hall (east of the Gainsborough garage). Stand about 20 m from Hurtig's short end wall and face it (west-south-west).",
+  "why": "The upper part is known from a far photo. The ground floor is hidden behind the field fence.",
+  "priority": "low",
+  "check": "photo-requests/5.png"
+ }
+]
