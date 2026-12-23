@@ -311,7 +311,7 @@ flush('f2', F2, tr)
 # ================================================================== FACADE 1: E (garage alley)
 L1 = F1.L
 UE = math.hypot(E4[0] - A1[0], E4[1] - A1[1])        # 9.2: S block / main block split on this face
-TOP_M, TOP_S = 10.6, 10.25
+TOP_M, TOP_S = 10.6, 8.5           # r3: S block parapet from the frontal wing photo (window-width scale), not BPDA
 e_lo = [(1.65 + 3.4 * k - 0.55, 1.65 + 3.4 * k + 0.55, 1.7, 3.45, 0.15) for k in range(12)]
 e_up = [(1.65 + 3.4 * k - 0.55, 1.65 + 3.4 * k + 0.55, 5.2, 7.1, 0.0) for k in range(12)]
 c1 = cutter('f1', e_lo + e_up, F1)
@@ -364,20 +364,22 @@ flush('f3', F3, tr)
 
 # ================================================================== S block windows (F4 frontal ref; F0 / F5 assumed alike)
 def sblock_win(u):
-    return [(u - 0.475, u + 0.475, 1.85, 3.45, 0.06), (u - 0.475, u + 0.475, 5.1, 6.8, 0.06)]
+    # r3 heights above the service-drive sidewalk, read off 742586306424112 at 68 px/m (window width 0.95 m = 65 px):
+    # GF 2.7-4.3, 2F 5.8-7.4, parapet 8.5 (r2 had 1.85-3.5 / 5.1-6.86 / 10.25, which left 3.4 m of brick above the 2F)
+    return [(u - 0.475, u + 0.475, 2.7, 4.24, 0.06), (u - 0.475, u + 0.475, 5.8, 7.34, 0.06)]
 
 # --- F4: N face of the S wing (frontal photo 742586306424112)
 L4 = F4.L
 f4w = []
 for uu in (1.77, 3.41, 6.95, 8.64): f4w += sblock_win(uu)
-DOOR4 = (4.65, 5.65, 1.3, 3.4, 0.06)
+DOOR4 = (4.65, 5.65, 1.3, 3.64, 0.06)
 c4 = cutter('f4', f4w + [DOOR4], F4)
 slab('f4_wall', F4, 0.0, L4, TOP_S, [c4])
 tr = trims(); fr = MB()
 for o in f4w: window(F4, o, fr, 'dh', rec=0.1, rail=(o[2] + o[3]) / 2 + 0.08, trim=tr)
-sash_rect(fr, 4.65, 5.65, 1.3, 3.4, 1, [2.9], d=-0.15, fw=0.08)                    # door leaf with transom
+sash_rect(fr, 4.65, 5.65, 1.3, 3.64, 1, [3.1], d=-0.15, fw=0.08)                    # door leaf with transom
 mbox(fr, 4.73, 5.57, 1.38, 2.15, -0.16, -0.12)                                      # lower door panel
-pane(F4, [(4.73, 2.15), (5.57, 2.15), (5.57, 2.86), (4.73, 2.86)], -0.15)
+pane(F4, [(4.73, 2.15), (5.57, 2.15), (5.57, 3.06), (4.73, 3.06)], -0.15)
 arc_band(tr['brick'], DOOR4, 0.0, 0.22, 0.0, 0.025)
 mbox(tr['conc'], 0.0, L4, 0.0, 1.25, 0.0, 0.05)                                     # tall concrete plinth
 mbox(tr['metal'], 0.0, L4, TOP_S, TOP_S + 0.07, -T - 0.03, 0.05)
@@ -399,9 +401,9 @@ for k in range(NR + 1):
 post(tr['metal'], L0_ + 0.03, 0.6, DY, DY + 1.0); mbox(tr['metal'], L0_ + 0.005, L0_ + 0.055, DY + 0.97, DY + 1.02, 0.05, LD - 0.05)
 for uu in np.arange(0.6, 4.31, 0.12): post(tr['metal'], uu, 1.3, 0.0, 1.1)         # areaway picket rail
 mbox(tr['metal'], 0.6, 4.3, 1.07, 1.12, 1.27, 1.33); mbox(tr['metal'], 0.6, 4.3, 0.1, 0.14, 1.27, 1.33)
-for (uu, y) in [(3.41, 1.85), (8.64, 1.85)]: mbox(tr['unit'], uu - 0.3, uu + 0.3, y + 0.02, y + 0.4, -0.08, 0.3)   # AC units
-mbox(tr['metal'], 5.05, 5.25, 3.55, 3.7, 0.0, 0.14)
-lmp = MB(); mbox(lmp, 5.07, 5.23, 3.53, 3.55, 0.01, 0.12); obj('f4_lamp', lmp, F4, 'lamp')
+for (uu, y) in [(3.41, 2.7), (8.64, 2.7)]: mbox(tr['unit'], uu - 0.3, uu + 0.3, y + 0.02, y + 0.4, -0.08, 0.3)   # AC units
+mbox(tr['metal'], 5.05, 5.25, 3.95, 4.1, 0.0, 0.14)
+lmp = MB(); mbox(lmp, 5.07, 5.23, 3.93, 3.95, 0.01, 0.12); obj('f4_lamp', lmp, F4, 'lamp')
 obj('f4_frames', fr, F4, 'frame')
 flush('f4', F4, tr)
 
@@ -462,12 +464,12 @@ def roof(name, poly_g, y, inset):
     pts = offset_poly(PB, inset)
     me = bpy.data.meshes.new(name); me.from_pydata([(x, yy, y) for x, yy in pts], [], [tuple(range(len(pts)))]); me.update()
     o = bpy.data.objects.new(name, me); SRC.objects.link(o); me.materials.append(M['roof'])
-ROOF_M, ROOF_S = 9.95, 9.6
+ROOF_M, ROOF_S = 9.95, 7.85
 roof('roof_main', MAIN, ROOF_M, T - 0.02)
 roof('roof_south', SOUTH, ROOF_S, T - 0.02)
 # split wall between the two roof fields (E4 -> A4): S-block roof 9.6 / parapet 10.25 vs main roof 9.95 / 10.6
 FS = Fr(E4, A4)
-mb = MB(); mbox(mb, 0.0, FS.L, 8.0, TOP_M, -0.15, 0.15); obj('split_wall', mb, FS, 'brick')
+mb = MB(); mbox(mb, 0.0, FS.L, 7.0, TOP_M, -0.15, 0.15); obj('split_wall', mb, FS, 'brick')
 mb = MB(); mbox(mb, 0.0, FS.L, TOP_M, TOP_M + 0.07, -0.18, 0.18); obj('split_coping', mb, FS, 'metal')
 
 def wbox(mb, x0, x1, z0, z1, y0, y1):
@@ -478,14 +480,14 @@ def wbox(mb, x0, x1, z0, z1, y0, y1):
     mb.f += [tuple(i0[::-1]), tuple(i1)] + [(i0[k], i0[(k + 1) % 4], i1[(k + 1) % 4], i1[k]) for k in range(4)]
 mb = MB()
 wbox(mb, 215.2, 220.0, -49.7, -44.3, ROOF_M, 11.3)      # packaged HVAC unit (Esri + BPDA)
-wbox(mb, 221.3, 226.5, -19.6, -13.6, ROOF_S, 11.2)      # unit on the S roof (BPDA box to 11.27)
+wbox(mb, 221.3, 226.5, -19.6, -13.6, ROOF_S, ROOF_S + 1.6)   # unit on the S roof (BPDA box 1.6 m tall)
 wbox(mb, 208.3, 209.7, -45.7, -44.3, ROOF_M, 10.5)      # roof hatch
-wbox(mb, 228.6, 230.4, -24.0, -22.0, ROOF_S, 10.5)      # small unit / exhaust
+wbox(mb, 228.6, 230.4, -24.0, -22.0, ROOF_S, ROOF_S + 0.9)      # small unit / exhaust
 obj('roof_units', mb, None, 'unit')
 mb = MB()
 wbox(mb, 215.15, 220.05, -49.75, -44.25, 11.3, 11.37); wbox(mb, 216.8, 218.4, -47.8, -46.2, 11.37, 11.65)   # fan shroud
-wbox(mb, 221.25, 226.55, -19.65, -13.55, 11.2, 11.27)
-for (x, z) in [(217.6, -44.0), (223.9, -20.0)]: wbox(mb, x - 0.2, x + 0.2, z - 0.3, z + 0.3, 9.6, 10.8)       # duct drops
+wbox(mb, 221.25, 226.55, -19.65, -13.55, ROOF_S + 1.6, ROOF_S + 1.67)
+wbox(mb, 217.4, 217.8, -44.3, -43.7, ROOF_M, 10.8); wbox(mb, 223.7, 224.1, -20.3, -19.7, ROOF_S, ROOF_S + 1.2)       # duct drops
 obj('roof_unit_tops', mb, None, 'metal')
 
 # ================================================================== bake: one mesh per material -> cullinane_export

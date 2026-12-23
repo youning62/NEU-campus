@@ -1,0 +1,22 @@
+[
+ {"facade": "f2 N face, east part (World Series Way)", "stand": [-39, 102.3], "yaw": 209.7,
+  "what": "the whole north wall from the Forsyth St corner on the right to the service-road corner on the left, ground to roofline; include the red awning, its stair and the chimney behind the parapet",
+  "landmark": "on World Series Way, on the north sidewalk in front of the Barletta Natatorium's south wall, about 25 m east of the Forsyth St intersection, facing the Forsyth Building across the street",
+  "why": "only one distant, blurry 2026-11 panorama: window count/sizes on the east 40 m, the entrance and stair form, and whether the red awning is on Forsyth's wall or a separate canopy at the Barletta side",
+  "priority": "high", "shot": "photo-requests/1.png"},
+ {"facade": "f0 S face (service drive), from the west end", "stand": [-45, 168], "yaw": 288.9,
+  "what": "the south wall seen along its length from the Forsyth St end, ground to parapet, all the way to the east corner",
+  "landmark": "on the service drive behind the Latinx Student Cultural Center (the building with the big mural), just in from Forsyth St, looking east along the back of the Forsyth Building",
+  "why": "no photo of this wall beyond its west 10 m: openings (windows, service door, roll-up door) are guessed",
+  "priority": "high", "shot": "photo-requests/2.png"},
+ {"facade": "f0 S face (service drive), from the east end", "stand": [5, 164], "yaw": 84.3,
+  "what": "the same south wall from the other end, looking west toward Forsyth St; frame the wall from ground to parapet",
+  "landmark": "where the service drive behind Forsyth meets the path between Snell Engineering and Dana Research Center, looking west down the drive",
+  "why": "same as above; a second angle fixes the positions of the openings",
+  "priority": "med", "shot": "photo-requests/3.png"},
+ {"facade": "f1 E face (service road / Churchill Hall)", "stand": [-10, 95], "yaw": 192.5,
+  "what": "the whole east wall seen along its length from the World Series Way end, ground to parapet, including the door with steps",
+  "landmark": "at the corner of World Series Way and the service road between Forsyth and Churchill Hall, on the Forsyth side, looking south down the service road",
+  "why": "no usable photo (only a distant glimpse in the Churchill Plaza Commons photo): the ribbon-window rhythm, ground-floor windows, door and louvre are guessed",
+  "priority": "high", "shot": "photo-requests/4.png"}
+]

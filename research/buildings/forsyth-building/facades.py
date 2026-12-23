@@ -68,8 +68,8 @@ def mat(name, hexcol, rough=0.85, metal=0.0, image=None, emit=None):
 
 IMG = brick_image()
 M = {
-    'wall':  mat('forsyth_paintbrick', '#d9c5ad', 0.88, image=IMG),   # painted brick (sunlit cream / overcast #a29c90)
-    'trim':  mat('forsyth_caststone', '#ddcbb5', 0.8),                 # painted cast stone pilasters / entablature
+    'wall':  mat('forsyth_paintbrick', '#a99b93', 0.88, image=IMG),   # painted brick, greyish-pink (Commons dusk #877d77, r3)
+    'trim':  mat('forsyth_caststone', '#b4a69d', 0.8),                 # painted cast stone, a shade lighter (Commons #8e8177)
     'plinth': mat('forsyth_plinth', '#55504b', 0.85),                  # dark painted base, corner quoin strip
     'frame': mat('forsyth_darkframe', '#2b2b29', 0.5, 0.3),            # window frames, doors, panels, rails, sign plate
     'glass': mat('glassForsyth', '#3b454d', 0.12, 0.35),               # dims at night
@@ -183,6 +183,23 @@ def sash(mb, u0, u1, y0, y1, cols, rows, d=-0.2, fw=0.07, mw=0.05, rails=None):
     for y in ys: mbox(mb, u0, u1, y - mw / 2, y + mw / 2, dd0, dd1)
     return mb
 
+def multisash(mb, u0, u1, y0, y1, cols, fracs, d=-0.2, fw=0.09, mw=0.12, sw=0.06, rw=0.07):
+    """window group of `cols` sashes (Commons photo, r3): outer frame, heavy mullions, a frame around every sash
+    standing 2 cm proud of the glass, and rails at `fracs` of the height inside every sash"""
+    dd0, dd1 = d - 0.03, d + 0.05
+    mbox(mb, u0, u1, y0, y0 + fw, dd0, dd1); mbox(mb, u0, u1, y1 - fw, y1, dd0, dd1)
+    mbox(mb, u0, u0 + fw, y0, y1, dd0, dd1); mbox(mb, u1 - fw, u1, y0, y1, dd0, dd1)
+    a0, a1, b0, b1 = u0 + fw, u1 - fw, y0 + fw, y1 - fw
+    cw = (a1 - a0 - (cols - 1) * mw) / cols
+    for k in range(cols):
+        c0 = a0 + k * (cw + mw); c1 = c0 + cw
+        if k: mbox(mb, c0 - mw, c0, b0, b1, dd0, dd1)
+        mbox(mb, c0, c1, b0, b0 + sw, d - 0.02, d + 0.03); mbox(mb, c0, c1, b1 - sw, b1, d - 0.02, d + 0.03)
+        mbox(mb, c0, c0 + sw, b0, b1, d - 0.02, d + 0.03); mbox(mb, c1 - sw, c1, b0, b1, d - 0.02, d + 0.03)
+        for f in fracs:
+            y = y0 + (y1 - y0) * f; mbox(mb, c0, c1, y - rw / 2, y + rw / 2, d - 0.02, d + 0.035)
+    return mb
+
 def diamond(mb, u, y, r=0.24, d0=0.0, d1=0.035):
     return mb.prism([(u, y - r), (u + r, y), (u, y + r), (u - r, y)], d0, d1)
 
@@ -217,10 +234,11 @@ slab('f3_wall_raised', F3, 7.0, F3.L, HI_TOP, [c_hiA, c_bay])
 
 # --- 2F sashes: 3 sashes, each with a meeting rail at 55 %
 mb = MB()
-for (u0, u1, y0, y1) in [low_open[0], low_open[1], hiA_open[0]]:
-    sash(mb, u0, u1, y0, y1, 3, 1, rails=[y0 + (y1 - y0) * 0.55])
+for (u0, u1, y0, y1) in [low_open[0], low_open[1]]:
+    multisash(mb, u0, u1, y0, y1, 3, [0.56])                      # low section: one meeting rail
+multisash(mb, *hiA_open[0], 3, [0.5, 0.68])                       # raised section: meeting rail + upper light bar
 obj('f3_sash_2F_low_A', mb, F3, 'frame')
-mb = MB(); sash(mb, BAYC0 - bayW / 2, BAYC0 + bayW / 2, 5.5, 7.85, 3, 1, rails=[5.5 + 2.35 * 0.55])
+mb = MB(); multisash(mb, BAYC0 - bayW / 2, BAYC0 + bayW / 2, 5.5, 7.85, 3, [0.5, 0.68])
 obj('f3_sash_2F_bays', mb, F3, 'frame', array=(5, PIT))
 # --- storefronts: dark upper panel row + 4 lights below (bays), 3 tall lights (low section)
 mb = MB(); u0, u1 = BAYC0 - 1.8, BAYC0 + 1.8
@@ -236,9 +254,20 @@ for (a, b) in [(0.75, 3.3), (4.6, 6.85)]:
 mbox(mb, 8.2, 9.6, 2.55, 3.8, -0.62, -0.56); sash(mb, 8.2, 9.6, 0.15, 2.55, 2, 1, d=-0.6, fw=0.09, mw=0.09)
 mbox(mb, 8.2, 8.25, 0.15, 3.8, -0.6, 0.0); mbox(mb, 9.55, 9.6, 0.15, 3.8, -0.6, 0.0)
 mbox(mb, 9.9, 11.0, 2.75, 3.8, -0.22, -0.16); sash(mb, 9.9, 11.0, 1.05, 2.75, 2, 1)
-# low-section door: door leaf + fanlight bars
-sash(mb, 3.4, 4.5, 0.15, 3.0, 1, 1, d=-0.3, fw=0.09); mbox(mb, 3.4, 4.5, 2.95, 3.05, -0.33, -0.26)
-for k in range(1, 4): u = 3.4 + 1.1 * k / 4; mbox(mb, u - 0.02, u + 0.02, 3.05, 3.6, -0.32, -0.27)
+# low-section door: door leaf, semicircular fanlight (r 0.55 springing at 2.95) with radial bars + hub
+sash(mb, 3.4, 4.5, 0.15, 2.95, 1, 1, d=-0.3, fw=0.09); mbox(mb, 3.4, 4.5, 2.9, 3.0, -0.33, -0.26)
+FC, FR_ = (3.95, 2.95), 0.55
+for k in range(1, 6):
+    a = math.pi * k / 6; c, s_ = math.cos(a), math.sin(a)
+    for j in range(4):
+        r0 = 0.12 + j * (FR_ - 0.12) / 4; r1 = r0 + (FR_ - 0.12) / 4
+        u = FC[0] + c * (r0 + r1) / 2; y = FC[1] + s_ * (r0 + r1) / 2
+        mbox(mb, u - 0.022, u + 0.022, y - 0.022, y + 0.022, -0.32, -0.27)
+mb.prism([(FC[0] + 0.12 * math.cos(math.pi * k / 8), FC[1] + 0.12 * math.sin(math.pi * k / 8)) for k in range(9)], -0.33, -0.26)
+for k in range(12):                                               # fanlight frame along the arch
+    a0, a1 = math.pi * k / 12, math.pi * (k + 1) / 12
+    mb.prism([(FC[0] + (FR_ - 0.07) * math.cos(a), FC[1] + (FR_ - 0.07) * math.sin(a)) for a in (a1, a0)] +
+             [(FC[0] + FR_ * math.cos(a), FC[1] + FR_ * math.sin(a)) for a in (a0, a1)], -0.33, -0.26)
 mbox(mb, 3.48, 4.42, 0.35, 1.0, -0.3, -0.26)                    # kick panel
 obj('f3_storefronts_doors', mb, F3, 'frame')
 # glass panes (per window: random lit/unlit at night)
@@ -295,9 +324,23 @@ for u in (2.2, 5.5, 9.5): diamond(mb, u, 4.6, 0.18)
 mbox(mb, 11.95, 12.18, 5.5, 7.85, 0.0, 0.03); mbox(mb, 15.96, 16.19, 5.5, 7.85, 0.0, 0.03)
 for u in (12.065, 16.075):
     for y in (5.9, 6.5, 7.1): diamond(mb, u, y, 0.09, 0.03, 0.05)
-# fanlight hood over the low-section door
-mb.prism([(3.95 + 0.7 * math.cos(math.pi * k / 10), 3.62 + 0.42 * math.sin(math.pi * k / 10)) for k in range(11)], 0.0, 0.1)
 obj('f3_entablature_trim', mb, F3, 'trim')
+# low-section door surround (photo: white casing posts, arched architrave with keystone); wall infill above the arch
+mb = MB()
+mbox(mb, 3.25, 3.4, 0.15, 2.95, 0.0, 0.07); mbox(mb, 4.5, 4.65, 0.15, 2.95, 0.0, 0.07)
+mbox(mb, 3.2, 3.45, 2.85, 3.0, 0.0, 0.09); mbox(mb, 4.45, 4.7, 2.85, 3.0, 0.0, 0.09)       # impost blocks
+for k in range(12):
+    a0, a1 = math.pi * k / 12, math.pi * (k + 1) / 12
+    mb.prism([(FC[0] + 0.55 * math.cos(a), FC[1] + 0.55 * math.sin(a)) for a in (a1, a0)] +
+             [(FC[0] + 0.7 * math.cos(a), FC[1] + 0.7 * math.sin(a)) for a in (a0, a1)], 0.0, 0.07)
+mb.prism([(3.88, 3.45), (4.02, 3.45), (4.06, 3.72), (3.84, 3.72)], 0.0, 0.1)                   # keystone
+obj('f3_door_surround', mb, F3, 'white')
+mb = MB()
+for k in range(12):
+    a0, a1 = math.pi * k / 12, math.pi * (k + 1) / 12
+    p0 = (FC[0] + 0.55 * math.cos(a0), FC[1] + 0.55 * math.sin(a0)); p1 = (FC[0] + 0.55 * math.cos(a1), FC[1] + 0.55 * math.sin(a1))
+    mb.prism([p1, p0, (p0[0], 3.6), (p1[0], 3.6)][::-1], -0.4, 0.0)
+obj('f3_door_arch_infill', mb, F3, 'wall')
 mb = MB(); mbox(mb, BAYC0 - bayW / 2 - 0.08, BAYC0 + bayW / 2 + 0.08, 5.4, 5.5, 0.0, 0.07); diamond(mb, BAYC0, 4.65, 0.24)
 obj('f3_bay_trim', mb, F3, 'trim', array=(5, PIT))
 mb = MB()
@@ -332,7 +375,7 @@ c2a = cutter('f2_low', n2_low, F2); c2b = cutter('f2_plain', n2_win + n2_gf, F2)
 slab('f2_wall_low', F2, LOWU, L2, LOW_TOP, [c2a])
 slab('f2_wall_plain', F2, 0.0, LOWU, PLAIN_TOP, [c2b])
 mb = MB()
-for (a, b, y0, y1) in n2_low[:2]: sash(mb, a, b, y0, y1, 4, 1, rails=[y0 + (y1 - y0) * 0.55])
+for (a, b, y0, y1) in n2_low[:2]: multisash(mb, a, b, y0, y1, 4, [0.56])
 sash(mb, *n2_low[2], 1, 1, rails=[6.45])
 for (a, b, y0, y1) in n2_low[3:5]: mbox(mb, a, b, 2.7, 3.65, -0.22, -0.16); sash(mb, a, b, 0.3, 2.7, 3, 1)
 sash(mb, *n2_low[5], 1, 1, d=-0.3, fw=0.09)
