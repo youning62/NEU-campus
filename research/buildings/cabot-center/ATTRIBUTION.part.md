@@ -1,0 +1,19 @@
+## cabot-center (facade campaign 2026-12-23, research/buildings/cabot-center/)
+- Geometry modelled from Mapillary street-level imagery (CC-BY-SA 4.0, Mapillary contributors), BPDA 3D massing + 2023 ortho (PDDL). Esri imagery viewed for reference only, not stored. No Google imagery.
+- Mapillary image 1079031928513079 — https://www.mapillary.com/app/?pKey=1079031928513079 — CC-BY-SA 4.0, Mapillary contributors — ref for cabot-center facade 0
+- Mapillary image 1699955535174798 — https://www.mapillary.com/app/?pKey=1699955535174798 — CC-BY-SA 4.0, Mapillary contributors — ref for cabot-center facade 0
+- Mapillary image 1840406380616792 — https://www.mapillary.com/app/?pKey=1840406380616792 — CC-BY-SA 4.0, Mapillary contributors — ref for cabot-center facade 0
+- Mapillary image 3736279783151609 — https://www.mapillary.com/app/?pKey=3736279783151609 — CC-BY-SA 4.0, Mapillary contributors — ref for cabot-center facade 0
+- Mapillary image 1153052457275908 — https://www.mapillary.com/app/?pKey=1153052457275908 — CC-BY-SA 4.0, Mapillary contributors — ref for cabot-center facade 2
+- Mapillary image 1630801858038049 — https://www.mapillary.com/app/?pKey=1630801858038049 — CC-BY-SA 4.0, Mapillary contributors — ref for cabot-center facade 3
+- Mapillary image 1172714698426172 — https://www.mapillary.com/app/?pKey=1172714698426172 — CC-BY-SA 4.0, Mapillary contributors — ref for cabot-center facade 3
+- Mapillary image 1714538256852159 — https://www.mapillary.com/app/?pKey=1714538256852159 — CC-BY-SA 4.0, Mapillary contributors — ref for cabot-center facade 3
+- Mapillary image 1092852640477746 — https://www.mapillary.com/app/?pKey=1092852640477746 — CC-BY-SA 4.0, Mapillary contributors — ref for cabot-center facade 3
+- Mapillary image 2327273371146741 — https://www.mapillary.com/app/?pKey=2327273371146741 — CC-BY-SA 4.0, Mapillary contributors — ref for cabot-center facade 4
+- Mapillary image 1164793522565363 — https://www.mapillary.com/app/?pKey=1164793522565363 — CC-BY-SA 4.0, Mapillary contributors — ref for cabot-center facade 4
+- Mapillary image 3797375623758294 — https://www.mapillary.com/app/?pKey=3797375623758294 — CC-BY-SA 4.0, Mapillary contributors — ref for cabot-center facade 4
+- Mapillary image 1798955031189333 — https://www.mapillary.com/app/?pKey=1798955031189333 — CC-BY-SA 4.0, Mapillary contributors — ref for cabot-center facade 4
+- Mapillary image 1666741855092899 — https://www.mapillary.com/app/?pKey=1666741855092899 — CC-BY-SA 4.0, Mapillary contributors — ref for cabot-center facade 5
+- Mapillary image 1156555716743418 — https://www.mapillary.com/app/?pKey=1156555716743418 — CC-BY-SA 4.0, Mapillary contributors — ref for cabot-center facade 5
+- Mapillary image 2073486616648182 — https://www.mapillary.com/app/?pKey=2073486616648182 — CC-BY-SA 4.0, Mapillary contributors — ref for cabot-center facade 5
+- Mapillary image 2345386932881120 — https://www.mapillary.com/app/?pKey=2345386932881120 — CC-BY-SA 4.0, Mapillary contributors — ref for cabot-center facade 5

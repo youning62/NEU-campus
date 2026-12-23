@@ -1,0 +1,11 @@
+## barletta-natatorium (facade campaign 2026-12-23, research/buildings/barletta-natatorium/)
+- Geometry modelled from Mapillary street-level imagery (CC-BY-SA 4.0, Mapillary contributors), BPDA 3D massing + 2023 ortho (PDDL). Esri imagery viewed for reference only, not stored. No Google imagery.
+- Mapillary image 1688078486312962 — https://www.mapillary.com/app/?pKey=1688078486312962 — CC-BY-SA 4.0, Mapillary contributors — ref for barletta-natatorium facade 0
+- Mapillary image 3244220819121483 — https://www.mapillary.com/app/?pKey=3244220819121483 — CC-BY-SA 4.0, Mapillary contributors — ref for barletta-natatorium facade 0
+- Mapillary image 1198040229218443 — https://www.mapillary.com/app/?pKey=1198040229218443 — CC-BY-SA 4.0, Mapillary contributors — ref for barletta-natatorium facade 0
+- Mapillary image 29682248004799599 — https://www.mapillary.com/app/?pKey=29682248004799599 — CC-BY-SA 4.0, Mapillary contributors — ref for barletta-natatorium facade 0
+- Mapillary image 2101352040515715 — https://www.mapillary.com/app/?pKey=2101352040515715 — CC-BY-SA 4.0, Mapillary contributors — ref for barletta-natatorium facade 1
+- Mapillary image 1125412896950164 — https://www.mapillary.com/app/?pKey=1125412896950164 — CC-BY-SA 4.0, Mapillary contributors — ref for barletta-natatorium facade 6
+- Mapillary image 1585568863258805 — https://www.mapillary.com/app/?pKey=1585568863258805 — CC-BY-SA 4.0, Mapillary contributors — ref for barletta-natatorium facade 6
+- Mapillary image 1970260621046716 — https://www.mapillary.com/app/?pKey=1970260621046716 — CC-BY-SA 4.0, Mapillary contributors — ref for barletta-natatorium facade 6
+- Mapillary image 1716768486671014 — https://www.mapillary.com/app/?pKey=1716768486671014 — CC-BY-SA 4.0, Mapillary contributors — ref for barletta-natatorium facade 6
