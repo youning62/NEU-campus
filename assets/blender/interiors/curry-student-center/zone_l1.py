@@ -55,7 +55,7 @@ XR_U = 11.5                               # src: report §4 / brief R10: purple 
 XR_V0 = V_ENT + 5.6                       # src: report §4 (purple wall visible from V+5.6) / brief R9-R10 band split
 PORTAL_U = (2.7, 6.0)                     # CSC portal opening = Ell's tunnel band (Ell plan.json tunnel_r3.band_u)
 LOBBY_CEIL, VEST_CEIL = 2.7, 3.3          # lobby = Ell tunnel ceiling; vestibule (photo 4); brief R13: no change
-PORTAL_HEAD = 2.6                         # underside of the red header (opening 2.45 m clear; Ell's throat header is 2.30)
+PORTAL_HEAD = 2.6                         # underside of the red header (opening 2.45 m clear; r6.3: Ell's 2.30 throat header removed, O-E1)
 # src: report §3.3 / brief R3 + C1: inner screen polyline, SE -> NW (vestibule on its -u / south-west side)
 SCR_PIER_SE = (6.95, 7.35, V_ENT, V_ENT + 0.3)          # SE stone pier box (centre (7.15, V))
 SCR_ELEV = ((7.0, V_ENT + 0.3), (7.0, V_ENT + 1.70))    # fixed frontal ELEVATORS leaf (faces -u)
@@ -1030,6 +1030,30 @@ def build_entry():
     text('EN_bk_name', M['sign_bg'], 'BOOKSTORE', (bm, nf - 0.055), 2.38, (0, -1), 0.22)
     # (r6.2: the r6.1 lobby east wall EN_wall_e / COL_EN_wall_e at u 9.5 is removed: brief R6, report §4)
 
+def ribbon(name, mat, pts, off, y0, y1):
+    """vertical one-quad-per-segment band along the plan polyline pts, offset `off` to the RIGHT of travel (lobby side of
+    the SE -> NW screen polyline), faces turned toward the vestibule (-u side), y0 .. y1. 2 tris per segment."""
+    import bmesh
+    n = len(pts); q = []
+    for i, p in enumerate(pts):    # mitred offset
+        a, b = pts[max(i - 1, 0)], pts[min(i + 1, n - 1)]
+        eu, ev = unit(a, b); q.append((p[0] + ev * off, p[1] - eu * off))
+    me = bpy.data.meshes.new(nm(name)); o = bpy.data.objects.new(me.name, me); bpy.context.collection.objects.link(o)
+    bm = bmesh.new()
+    lo = [bm.verts.new((x, -z, y0)) for x, z in (G.W(u, v) for u, v in q)]
+    hi = [bm.verts.new((x, -z, y1)) for x, z in (G.W(u, v) for u, v in q)]
+    for i in range(n - 1):
+        bm.faces.new((lo[i], lo[i + 1], hi[i + 1], hi[i]))
+    bm.normal_update()
+    cu, cv = sum(p[0] for p in pts) / n - 1.0, sum(p[1] for p in pts) / n - 1.0    # a point on the vestibule side
+    cx, cz = G.W(cu, cv)
+    for f in bm.faces:
+        c = f.calc_center_median(); d = (cx - c.x, -cz - c.y)
+        if f.normal.x * d[0] + f.normal.y * d[1] < 0: f.normal_flip()
+    bm.to_mesh(me); bm.free()
+    if mat is not None: me.materials.append(mat)
+    return o
+
 def build_screen():
     """Inner glass screen (r6.2, report §3.3): SE stone pier | frontal ELEVATORS leaf along u 7.0 | 4-leaf bi-part sliding
     unit SCR_UNIT (2 fixed end leaves + 2 sliding leaves drawn OPEN, parked 0.1 m in front of the fixed ones on the
@@ -1078,6 +1102,14 @@ def build_screen():
     for p, q in zip((SCR_ELEV[0], SCR_ELEV[1]) + SCR_FIX[:-1], (SCR_ELEV[1], SCR_UNIT[0]) + SCR_FIX[1:]):
         if seglen(p, q) > 1e-3: seg('VS_head', S, p, q, 0.08, 3.0, VEST_CEIL)
     seg('VS_head', S, SCR_UNIT[0], SCR_UNIT[1], 0.08, 3.0, VEST_CEIL)
+    # r6.3 O-C1 (review-r6.2 §open points): the glass runs to 3.0 but the lobby ceiling is 2.7, so from the vestibule the
+    # top of EN_lobby_ceil and the void above it showed between 2.7 and 3.0. Opaque head band on the LOBBY side of the
+    # whole polyline, 2.7 .. 3.0 (one quad per segment, 4 x 2 tris per ribbon):
+    # src: photo 4 (through the transom over the sliding unit and the ELEVATORS leaf a red line runs at the lobby ceiling
+    # line, light surface above it) -> red 2.70-2.80, white 2.80-3.00; heights = LOBBY_CEIL .. glass top (review O-C1).
+    band = [SCR_ELEV[0], SCR_ELEV[1], SCR_UNIT[1], SCR_FIX[1], SCR_FIX[2]]   # SCR_UNIT[0] is 2 cm from SCR_ELEV[1]
+    ribbon('VS_band', M['neu_red'], band, 0.05, LOBBY_CEIL, LOBBY_CEIL + 0.1)
+    ribbon('VS_band', M['wall_paint'], band, 0.05, LOBBY_CEIL + 0.1, 3.0)
 
 # ------------------------------------------------------------------ market (area 5)
 def wuv_market_n_face():

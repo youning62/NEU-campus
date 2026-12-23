@@ -37,7 +37,7 @@ registerInterior({
       radius: 1.8,
     },
     // r3 tunnel doors on Blackman's west face (research/interiors/ell-hall/r3-brief.md section 7; R3-D0, the CSC portal at
-    // Curry v ~66, is a walk-through, no door). Poses = georef.door_pose_c(0.8, v, 0, '-u') outside (walk grade y 0)
+    // Curry v 68.5 since r6.2, is a walk-through, no door). Poses = georef.door_pose_c(0.8, v, 0, '-u') outside (walk grade y 0)
     // on the west walk, door_pose_c(4.35, v, 0.15, '+v') inside the tunnel (Curry frame; v from the Street View / OSM west-wall solve)
     {
       label: 'Tunnel door "Ell Hall" (Blackman west side)', zh: '隧道门 “Ell Hall”（Blackman 西侧）',

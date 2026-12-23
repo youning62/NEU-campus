@@ -313,13 +313,16 @@ def build(bk, G, M):
     cb('bin_top', M['grey'], U_W + 0.05, U_W + 0.45, b0, b1, F + 0.95, F + 0.98)
     ccol('bin', U_W, U_W + 0.45, b0, b1, 0.0, 1.2)
 
-    # ---------------- portal throat: held-open grey double doors (U27), header soffit
+    # ---------------- portal throat: held-open grey double doors (U27)
+    # r6.3 O-E1 (curry-student-center/review-r6.2.md, notes curry-student-center/r6.3-notes.md): the 2.30 header
+    # `throat_header` (VP+0.02..0.35) and its grey frame posts `throat_frameW/E` (VP+0.25..0.35) are REMOVED.
+    # src: photo 8 (from the tunnel the nearest things on top are Curry's red header soffit + red LED line, underside 2.60;
+    # no lower white header in front of them) + U27 re-solve (r6.3 notes §1: the strobe and the upper west wall are seen
+    # directly behind the red frame, where the 2.30 header would stand; the white band under the red header is the door
+    # head at the door line ~VP+3.4, not a header at VP). `throat_E` / the leaves: unchanged, see r6.3 notes §1 (U27 conflict).
     t1 = VP + THROAT_V
     cb('throat_E', M['plaster'], THROAT_U1, U_G + 0.1, VP + 0.02, t1, F - 0.03, CT + 0.01)
     ccol('throat_E', THROAT_U1, U_G + 0.1, VP - 0.05, t1)
-    cb('throat_header', M['plaster'], U_W, THROAT_U1, VP + 0.02, VP + 0.35, 2.30, CT + 0.01)
-    cb('throat_frameW', M['grey'], U_W, U_W + 0.06, VP + 0.25, VP + 0.35, F, 2.30)
-    cb('throat_frameE', M['grey'], THROAT_U1 - 0.06, THROAT_U1, VP + 0.25, VP + 0.35, F, 2.30)
     lw = (THROAT_U1 - U_W - 0.12) / 2
     for j, (ua, ub) in enumerate(((U_W + 0.07, U_W + 0.12), (THROAT_U1 - 0.12, THROAT_U1 - 0.07))):
         cb(f'throat_leaf{j}', M['grey'], ua, ub, VP + 0.36, VP + 0.36 + min(lw, THROAT_V - 0.45), F + 0.02, 2.22)
