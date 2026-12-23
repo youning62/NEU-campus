@@ -1,5 +1,6 @@
 // Fenway Center (芬威中心) — 77 St. Stephen St. Former Gothic Revival church, now NEU's event venue.
 // GEOMETRY IS AUTHORED IN BLENDER: assets/blender/north/fenway-center.blend -> assets/glb/north/fenway-center.glb
+// (window pass 2026-12-23: research/buildings/fenway-center/facades.py)
 // (the GLB replaces the meshes built here; ?noglb shows the simple OSM-footprint massing below as a fallback).
 // This module owns: replaces, colliders, label/teleport, night hookup. Research: research/buildings/fenway-center/spec.md.
 // Massing: BPDA BOS-E3034-G31ML-BFHCR (aisle pent roofs 6.0-7.5 m, eaves 13.8 m, ridge 19.17 m).

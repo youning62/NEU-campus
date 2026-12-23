@@ -106,3 +106,37 @@ The tall brick chimney is at its W corner. The W wing is a low brick block with 
   - The gap is paved with granite up to the door. The collider is split at the gap and the siteKeepOut excludes it.
   - The SE plants were mirrored onto the wrong side (m sign); this is fixed.
   - Budget: 12 calls, 29,658 tris, GLB 451 KB.
+
+## Facade campaign pass (2026-12-23): `facades.py`
+Re-runnable: `blender -b assets/blender/north/fenway-center.blend --python research/buildings/fenway-center/facades.py`.
+It rewrites the window-unit meshes of the `src` objects from a parameter table (idempotent), adds new source objects,
+re-bakes `export` with the blend's own `rebake.py` text block, saves and exports the GLB.
+- **Photo findings that changed the model** (Mapillary 1142769168297951 SW side, 1607109350718071 / 1622136152392912
+  NE + SE, 2026-11; 2679279649034795 NE, 2017):
+  - clerestory (10 + 4 on the NW arm), SW aisle (5), NE aisle (3), SE aisle-end, NW gable and SE gable windows are
+    **round-headed** (semicircular), not pointed. Same sills / crowns as before: clerestory 1.5 × (8.4 → 12.8),
+    aisle 1.4 × (2.1/2.2 → 4.3/4.5), SE gable 4.8 × (7.0 → 14.0, 5 lights, transoms 8.1 / 9.2 / 10.3 + springing),
+    NW gable 2.0 × (8.5 → 13.0). Each unit is a semicircular cutter (Boolean on the wall), frame ring + mullion(s) +
+    transoms, glass, projecting arch hood with label stops, stone sill;
+  - NE aisle windows sit under **drop-pointed hoods** (2017 pano);
+  - the **NE transept window keeps a pointed head** (4.4 wide, sill 7.2, springing 12.6, apex 15.6, two-centred,
+    3 mullions, transoms 8.4–12.0), as the 2017 pano 228842205603632 shows pointed lights;
+  - the **SW transept gable has no tall window under the rose**; only a small round-headed slit, 0.5 × (3.4 → 4.6) at
+    s 24.5, low on its SE half (hedges hide the bottom of the wall);
+  - square brownstone **tablets** (0.48 m) on the clerestory pilaster strips at 12.25–12.73, both sides;
+  - two **downpipes** on the SW side (clerestory pilasters 2 and 4, and the aisle wall below them).
+  - Doors (narthex, NE bay 1, NE porch, NW arm) stay pointed, as photographed.
+- **Budget:** 12 draw calls before and after; 29,658 → 26,760 tris (medium budget 40k). Same-pose scene shot (SE
+  front pose): 182 → 182 calls, 1,144,946 → 1,142,048 tris.
+- **Compares (`compare/`):** se-front (1622136152392912), ne-side (1607109350718071), sw-side (1142769168297951).
+  The 2026 pano poses carry 5–10 m GPS error here; the poses were re-solved from 3–5 identified facade points
+  (bearing fit, rms < 1° for se-front, ≈ 3° for ne-side) and are written in each caption. The 2017 NE pano
+  2679279649034795 fits in bearing but not in scale (re-projection FOV unreliable), so it has no compare.
+- **Facades with references:** SE front, NE side, NE porch, NE transept, SW side, SW transept (rose), chimney.
+- **Facades with NO usable reference (owner photos needed):** the NW gable (rear, behind the rowhouses; only seen
+  edge-on), the NW face of the W wing (2017 pano 916079232490201 is 40 m away and blocked), the annex w212127008
+  (plain box with a hipped roof, no openings modelled), the lower SW transept wall behind the hedge, and the roof.
+  Stand in the parking lot west of the church and face east / north-east for the W wing, annex and NW gable.
+- **Detail by height (lead update 4318e11):** all openings in zone A (doors, aisle windows, narthex) keep full detail.
+  The clerestory and gable windows (zone B/C, sills 7.0–8.5 m) are already single frame rings with main mullions and
+  transoms only (no glazing bars); left as is. Budget 26.8k tris is mostly at ground level (fence, beds, doors).
