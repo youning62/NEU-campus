@@ -50,7 +50,7 @@ def tile_image(name, kind, W=512, seed=1):
     return im
 
 
-def mat(name, hexcol, rough=0.85, metal=0.0, image=None, emit=None):
+def mat(name, hexcol, rough=0.85, metal=0.0, image=None, emit=None, vcol=False):
     m = bpy.data.materials.new(name); m.use_nodes = True
     b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
     c = lin(hexcol)
@@ -67,6 +67,15 @@ def mat(name, hexcol, rough=0.85, metal=0.0, image=None, emit=None):
     if emit:
         b.inputs['Emission Color'].default_value = (*lin(emit), 1)
         b.inputs['Emission Strength'].default_value = 0.0
+    if vcol:                                         # baked sky-occlusion shading (COLOR_0), multiplied in
+        vc = m.node_tree.nodes.new('ShaderNodeVertexColor'); vc.layer_name = 'Col'
+        mul = m.node_tree.nodes.new('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'
+        mul.inputs['Factor'].default_value = 1.0
+        src = b.inputs['Base Color'].links[0].from_socket if b.inputs['Base Color'].is_linked else None
+        if src is not None: m.node_tree.links.new(src, mul.inputs[6])
+        else: mul.inputs[6].default_value = (*c, 1)
+        m.node_tree.links.new(vc.outputs['Color'], mul.inputs[7])
+        m.node_tree.links.new(mul.outputs[2], b.inputs['Base Color'])
     m.diffuse_color = (*c, 1)
     return m
 
@@ -109,7 +118,7 @@ def frames(poly_game, y0=0.0):
 class Acc:
     """per-material world-space bmesh accumulator."""
     def __init__(s, mats):
-        s.M = mats; s.bm = {}
+        s.M = mats; s.bm = {}; s.shade = {}     # shade[key] = f(normal) -> brightness, baked into colour attribute 'Col'
 
     def _bm(s, key):
         if key not in s.bm: s.bm[key] = bmesh.new()
@@ -125,8 +134,8 @@ class Acc:
             if n.dot(want) < 0: pts = list(reversed(pts))
         bm = s._bm(key)
         vs = [bm.verts.new(p) for p in pts]
-        try: bm.faces.new(vs)
-        except ValueError: pass
+        try: return bm.faces.new(vs)
+        except ValueError: return None
 
     # ---------- facade-frame primitives (F: Fr) ----------
     def quad(s, key, F, u0, u1, y0, y1, d=0.0, facing=1):
@@ -228,14 +237,18 @@ class Acc:
         for u in us: s.box(frame, F, u - mw / 2, u + mw / 2, c + fw, e - fw, d0, d1 - 0.01, 'flr')
         for y in rails: s.box(frame, F, a + fw, b - fw, y - mw / 2, y + mw / 2, d0, d1 - 0.01, 'ftu')
 
-    def cyl(s, key, cx, cy, r, z0, z1, seg=16, caps=(False, True)):
-        """vertical cylinder at blender (cx, cy)"""
+    def cyl(s, key, cx, cy, r, z0, z1, seg=16, caps=(False, True), smooth=False):
+        """vertical cylinder at blender (cx, cy); smooth: smooth-shaded sides with hard cap edges (round columns)"""
         pts0 = [Vector((cx + r * math.cos(2 * math.pi * k / seg), cy + r * math.sin(2 * math.pi * k / seg), z0)) for k in range(seg)]
         pts1 = [p + Vector((0, 0, z1 - z0)) for p in pts0]
         for k in range(seg):
             j = (k + 1) % seg
             mid = (pts0[k] + pts0[j]) / 2
-            s.face(key, [pts0[k], pts0[j], pts1[j], pts1[k]], Vector((mid.x - cx, mid.y - cy, 0)))
+            f = s.face(key, [pts0[k], pts0[j], pts1[j], pts1[k]], Vector((mid.x - cx, mid.y - cy, 0)))
+            if f is not None and smooth:
+                f.smooth = True
+                for e in f.edges:                       # the two ring edges stay sharp (caps / neighbours flat)
+                    if abs(e.verts[0].co.z - e.verts[1].co.z) < 1e-6: e.smooth = False
         if caps[0]: s.face(key, pts0, Vector((0, 0, -1)))
         if caps[1]: s.face(key, pts1, Vector((0, 0, 1)))
 
@@ -304,6 +317,11 @@ class Acc:
                     elif ax == 0: l[uv].uv = (p.y / uv_scale * (1 if nn.x > 0 else -1), p.z / uv_scale)
                     else: l[uv].uv = (p.x / uv_scale * (-1 if nn.y > 0 else 1), p.z / uv_scale)
             tris += sum(len(f.verts) - 2 for f in bm.faces)
+            if key in s.shade:
+                bm.normal_update(); cl = bm.loops.layers.float_color.new('Col'); fn = s.shade[key]
+                for f in bm.faces:
+                    for l in f.loops:
+                        k = fn(l.vert.normal if f.smooth else f.normal); l[cl] = (k, k, k, 1.0)
             me = bpy.data.meshes.new(f'{slug}:{key}'); bm.to_mesh(me); bm.free()
             me.materials.append(s.M[key])
             o = bpy.data.objects.new(f'{slug}:{key}', me); coll.objects.link(o); n += 1
