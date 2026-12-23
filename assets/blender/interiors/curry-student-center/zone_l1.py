@@ -45,6 +45,13 @@ WA_CEIL, WA_DH_V = 4.2, 35.36
 FRONT_U0, FRONT_CEIL = 13.5, 3.5          # r6 §2.5: lower acoustic ceiling over the shop-front strip (photo 1, +-1 m)
 GRILLE_U, GRILLE_TOP = 16.40, 3.1          # r6 §2.1: storefront grille line = plan row_e column line (u 16.37-16.45)
 S_DOOR = (24.3, 26.5)                     # lane A S door glazing (u 25.4 +- 1.1)
+# r6.9 (r6.9-brief §0/§2, the user's Q1 "outside up ~5, inside down ~10" + Q1b "the walk outside the Starbucks door = the walk
+# west of the tunnel"): the S door sill is 10 x 0.15 above L1 (world -0.64); a landing inside the door, then a straight
+# 10-riser flight on the door axis descending north into the lounge (option A; position NOT photographed -> L)
+S_N, S_RISE, S_GOING = 10, 0.15, 0.28    # src: r6.9-brief §2 S1 (S: user Q1 riser count; rise/going L)
+S_SILL = L1 + S_N * S_RISE                # src: r6.9-brief §2 S1 (local 1.65, world -0.64; S: Q1 + Q1b)
+S_LAND_V = (3.35, 4.55)                   # src: r6.9-brief §2 S2 (landing v SB_VS .. +1.2; L)
+S_FLIGHT_U = (24.50, 26.50)               # src: r6.9-brief §2 S3 (width 2.0, clear of the TV column u <= 24.547; L)
 VLIN, VF = 57.33, 57.255                 # north corridor liner centre / face (r5.1)
 # r6.1 (review-r6.1 §1): the red-canopy entry group north of the party liner, parametric on ONE constant V_ENT = the
 # vestibule's south wall. V_P = seam with Ell (north face of the CSC portal frame; Ell's WALK_TUN_ starts at V_P - 0.05);
@@ -1504,6 +1511,10 @@ def build_starbucks():
     for (x, y) in ((1100, 520), (1180, 520), (1100, 640), (1200, 640), (1060, 700), (1200, 450)):
         u, v = P(x, y); v += SB_DV
         if v > (SB_VN2 - 0.6 if u > SB_UR + 0.3 else vW - 0.6): continue
+        # r6.9 S4 (r6.9-brief §2 S4): no pendant whose bottom (2.88) is lower than tread + 2.10 over the landing / flight
+        if any(S_DOOR[0] - 0.12 - 0.14 < u < S_DOOR[1] + 0.12 + 0.14 and S_LAND_V[0] - 0.14 < vv < S_LAND_V[0] + 0.14 + 1.2 + S_N * S_GOING
+               and 2.88 < s_tread(vv) + 2.10 for vv in (v - 0.14, v, v + 0.14)):
+            print('[r6.9] pendant dropped over the S stair', round(u, 2), round(v, 2)); continue
         cyl('SB_pendant', M['dark_metal'], u, v, 0.14, 2.9, 3.25, 8); cyl('SB_pendant_lamp', M['light'], u, v, 0.12, 2.88, 2.9, 8)
     # south liner (r6 §6.1): follows lane A's arcade back wall at v 3.0: liner centre v 3.27; glass between the brick piers
     # (pier +- 0.35 + 0.25 reveal), 0.15-3.5; lane A's S door u 24.3-26.5 (glass door, collider)
@@ -1512,15 +1523,21 @@ def build_starbucks():
         g0, g1 = max(pa_ + 0.6, uB), min(pb_ - 0.6, uA - 0.2)
         if g1 - g0 < 0.3: continue
         if g0 < S_DOOR[0] < g1:
-            gaps += [(g0 - uB, S_DOOR[0] - uB, 3.5, M['glass'], True), (S_DOOR[0] - uB, S_DOOR[1] - uB, 3.5, M['glass'], True),
+            # r6.9 S6: the door gap is open from S_SILL up (glass door + COL built below); wall_paint infill under the sill
+            gaps += [(g0 - uB, S_DOOR[0] - uB, 3.5, M['glass'], True), (S_DOOR[0] - uB, S_DOOR[1] - uB, 3.5, None, False),
                      (S_DOOR[1] - uB, g1 - uB, 3.5, M['glass'], True)]
         else:
             gaps.append((g0 - uB, g1 - uB, 3.5, M['glass'], True))
     wall_gaps('WL_sb_south', M['wall_paint'], (uB, SB_VL), (uA, SB_VL), gaps, t=0.15)
+    # r6.9 S6 (r6.9-brief §2 S6): sill at S_SILL (local 1.65): wall_paint infill L1 .. S_SILL (behind the landing), glass door +
+    # COL from the sill; frame / head / push bar lifted by S_SILL - L1 (head 2.6 -> 3.5 = glass top: 1.85 m clear, L)
+    seg('WL_sb_south_sill', M['wall_paint'], (S_DOOR[0], SB_VL), (S_DOOR[1], SB_VL), 0.15, L1, S_SILL)
+    seg('WL_sb_south_in', M['glass'], (S_DOOR[0], SB_VL), (S_DOOR[1], SB_VL), 0.05, S_SILL, 3.5)
+    seg('COL_WL_sb_south_door', None, (S_DOOR[0], SB_VL), (S_DOOR[1], SB_VL), 0.2, L1, S_SILL + 2.2)
     for u in S_DOOR + (25.4,):               # door frame (dark aluminium) + push bar
-        box('SB_door_frame', M['dark_metal'], u - 0.04, u + 0.04, L1, 2.6, SB_VL - 0.04, SB_VL + 0.04)
-    box('SB_door_frame', M['dark_metal'], S_DOOR[0], S_DOOR[1], 2.6, 2.66, SB_VL - 0.04, SB_VL + 0.04)
-    box('SB_door_bar', M['steel'], 24.7, 26.1, 1.05, 1.09, SB_VL + 0.04, SB_VL + 0.09)
+        box('SB_door_frame', M['dark_metal'], u - 0.04, u + 0.04, S_SILL, 3.44, SB_VL - 0.04, SB_VL + 0.04)
+    box('SB_door_frame', M['dark_metal'], S_DOOR[0], S_DOOR[1], 3.44, 3.5, SB_VL - 0.04, SB_VL + 0.04)
+    box('SB_door_bar', M['steel'], 24.7, 26.1, S_SILL + 0.9, S_SILL + 0.94, SB_VL + 0.04, SB_VL + 0.09)
     # lounge (photo 11): purple wall decor (red velvet curtain, TV, frames), olive armchairs, poufs, low tables.
     # r6.1 §2: the western leg's wall did not move, so the plan's armchairs / poufs / curtain / TV stay at plan positions;
     # the frames move to the new north wall (v 13.4) east of the return wall; low tables spread over v 4.5-9.0 west of
@@ -1536,9 +1553,13 @@ def build_starbucks():
         u = SB_UR + 0.9 + k * 0.55
         box('SB_frame', M['wood_light'], u - 0.2, u + 0.2, 1.7 + 0.2 * (k % 2), 2.2 + 0.2 * (k % 2), vn2 - 0.04, vn2)
     for (x, y) in ((1040, 560), (1040, 610), (1040, 660)):
-        u, v = P(x, y); inst('armchair', u, v, L1, -math.pi / 2)
+        u, v = P(x, y)
+        if (x, y) == (1040, 560): v += 0.1   # r6.9 S5 (L): 1.27 m clear between the TV column and this armchair
+        inst('armchair', u, v, L1, -math.pi / 2)
     for (x, y, m) in ((1075, 585, 'wood_light'), (1075, 635, 'wood')):
-        u, v = P(x, y); cyl('SB_pouf', M[m], u, v, 0.4, L1, L1 + 0.42, 12)
+        u, v = P(x, y)
+        if (x, y) == (1075, 585): v -= 0.6   # r6.9 S5 (L): clears the stair-foot -> hall-doorway path north of the TV column
+        cyl('SB_pouf', M[m], u, v, 0.4, L1, L1 + 0.42, 12)
     for (u, v) in ((17.2, 5.0), (18.0, 8.0), (26.9, 12.6)):
         inst('sblow2', u, v, L1, 0.0)
     for v in (11.2, 12.4):                     # 2 armchairs against the return wall, facing +u
@@ -1547,16 +1568,98 @@ def build_starbucks():
     cu2, cv2 = SB_COLS[1]
     box('SB_tv2', M['sign_bg'], cu2 - 0.6, cu2 + 0.6, 2.2, 2.9, cv2 + 0.4, cv2 + 0.46)
     # purple booths along the new liner + high white tables with navy stools (photo 10), split at the S door
-    for k, (e0, e1) in enumerate(((19.4, S_DOOR[0] - 0.7), (S_DOOR[1] + 0.7, 29.4))):
+    # r6.9 S4: the booths end 0.10 m short of the landing walls (outer faces S_DOOR -/+ 0.12)
+    for k, (e0, e1) in enumerate(((19.4, S_DOOR[0] - 0.12 - 0.10), (S_DOOR[1] + 0.12 + 0.10, 29.4))):
         box('SB_booth', M['purple'], e0, e1, L1, L1 + 0.45, vS + 0.05, vS + 0.65)
         box('SB_booth_back', M['purple'], e0, e1, L1 + 0.45, L1 + 1.2, vS + 0.05, vS + 0.25)
         box('COL_sb_booth%d' % k, None, e0, e1, L1, L1 + 1.2, vS + 0.05, vS + 0.65)
-    for u in (20.4, 22.6, 27.7):
+    for u in (20.4, 22.6, 28.6):   # r6.9 S4: 27.7 -> 28.6 (stools 27.75: >= 0.9 m from the flight's east wall 26.62; L)
         inst('sbhigh2', u, vS + 1.6, L1, 0.0)
+    build_sdoor_stair()
     # purple wedge ottomans in front of the ring (north-west quadrant)
     for phi in (140, 125):
         p = pol(R + 0.4, phi)
         box('SB_ottoman', M['purple'], p[0] - 0.35, p[0] + 0.35, L1, L1 + 0.42, p[1] - 0.35, p[1] + 0.35)
+
+# ------------------------------------------------------------------ r6.9 Starbucks S door: landing + 10-riser stair
+def s_tread(v):
+    """local height of the S door landing / flight tread at plan v (L1 north of the last riser); r6.9-brief §2 S2/S3"""
+    v0 = S_LAND_V[1]
+    if v <= v0: return S_SILL
+    k = min(S_N, int((v - v0) / S_GOING) + 1)
+    return S_SILL - S_RISE * k
+
+def vprof(name, mat, u0, u1, prof):
+    """r6.9: visible prism = a (v, y) profile polygon extruded along u from u0 to u1 (sloped stair walls, caps, rails)"""
+    import bmesh
+    me = bpy.data.meshes.new(nm(name)); o = bpy.data.objects.new(me.name, me); bpy.context.collection.objects.link(o)
+    bm = bmesh.new()
+    def V(u, v, y):
+        x, z = G.W(u, v); return bm.verts.new((x, -z, y))
+    a = [V(u0, v, y) for v, y in prof]; b = [V(u1, v, y) for v, y in prof]
+    bm.faces.new(a); bm.faces.new(b[::-1])
+    n = len(prof)
+    for i in range(n):
+        j = (i + 1) % n; bm.faces.new((a[i], b[i], b[j], a[j]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
+    if mat is not None: me.materials.append(mat)
+    return o
+
+def build_sdoor_stair():
+    """r6.9-brief §2 S2/S3 option A (L): landing u S_DOOR x v S_LAND_V at S_SILL inside the S door; 10 risers x 0.15 going
+    0.28 on the door axis descending north (+v) from the landing edge v 4.55 (last riser v 7.07) to L1; solid wall_paint
+    stringer walls both sides (also closing the landing's west / east sides, 1.5 m above the lounge) with a dark_metal cap
+    and a steel handrail at 0.9 above the nosing line; the space under the flight is closed (treads are solid from L1).
+    Helpers: WALK_sb_sland (landing) and one sloped STAIR_sb_sflight on the tread-centre line, overlapping the landing and
+    the L1 floor by 0.06 (r6.8 Ell lesson + the sunken.js seam guard). COL along both sides of the landing and the flight."""
+    ua, ub = S_DOOR                       # landing u 24.30-26.50
+    fa, fb = S_FLIGHT_U                   # flight u 24.50-26.50
+    lv0, lv1 = S_LAND_V
+    vend = lv1 + (S_N - 1) * S_GOING      # last riser 7.07
+    T, H = 0.12, 0.9                      # wall thickness, rail height above the nosing (src: r6.9-brief §2 S3, L)
+    nose = lambda v: S_SILL - S_RISE * (v - lv1) / S_GOING          # nosing line (riser k at v 4.55 + 0.28 (k-1))
+    # landing (solid block L1 .. S_SILL) + treads 1..9 (solid from L1: no space under the flight)
+    box('SB_sland', M['floor_tile'], ua, ub, L1, S_SILL, lv0, lv1)
+    for k in range(1, S_N):
+        va = lv1 + (k - 1) * S_GOING; y = S_SILL - S_RISE * k
+        box('SB_stread', M['floor_tile'], fa, fb, L1, y, va, va + S_GOING)
+    for k in range(S_N):                  # steel nosing on every riser edge (landing edge + 9 treads)
+        va = lv1 + k * S_GOING; y = S_SILL - S_RISE * k
+        box('SB_snose', M['steel'], fa, fb, y - 0.02, y + 0.004, va - 0.004, va + 0.03)
+    # stringer walls: east = landing + flight (one profile), west = landing piece + jog at the landing edge + flight piece
+    ytop0, ytop1 = S_SILL + H, nose(vend) + H
+    east = [(lv0, L1), (vend, L1), (vend, ytop1), (lv1, ytop0), (lv0, ytop0)]
+    vprof('SB_swall', M['wall_paint'], ub, ub + T, east)
+    vprof('SB_swall', M['wall_paint'], ua - T, ua, [(lv0, L1), (lv1 + T, L1), (lv1 + T, ytop0), (lv0, ytop0)])
+    vprof('SB_swall', M['wall_paint'], ua, fa, [(lv1, L1), (lv1 + T, L1), (lv1 + T, ytop0), (lv1, ytop0)])
+    vprof('SB_swall', M['wall_paint'], fa - T, fa, [(lv1 + T, L1), (vend, L1), (vend, ytop1), (lv1 + T, nose(lv1 + T) + H)])
+    # dark_metal caps (on the wall tops) + steel handrails on the inner faces
+    def cap(u0, u1, va, vb):
+        ya, yb = (ytop0 if va <= lv1 else nose(va) + H), (ytop0 if vb <= lv1 else nose(vb) + H)
+        vprof('SB_scap', M['dark_metal'], u0, u1, [(va, ya), (vb, yb), (vb, yb + 0.04), (va, ya + 0.04)])
+    for (u0, u1) in ((ub - 0.01, ub + T + 0.01),):
+        cap(u0, u1, lv0, lv1); cap(u0, u1, lv1, vend)
+    cap(ua - T - 0.01, ua + 0.01, lv0, lv1 + T); cap(ua, fa, lv1, lv1 + T); cap(fa - T - 0.01, fa + 0.01, lv1 + T, vend)
+    for (u0, u1, va) in ((ub - 0.05, ub, lv0 + 0.1), (fa, fa + 0.05, lv1 + T)):
+        ya = (S_SILL if va <= lv1 else nose(va)) + H - 0.08
+        vprof('SB_shand', M['steel'], u0, u1, [(va, S_SILL + H - 0.08), (lv1, S_SILL + H - 0.08), (vend, nose(vend) + H - 0.08),
+                                               (vend, nose(vend) + H - 0.04), (lv1, S_SILL + H - 0.04), (va, S_SILL + H - 0.04)]
+              if va < lv1 else [(va, ya), (vend, nose(vend) + H - 0.08), (vend, nose(vend) + H - 0.04), (va, ya + 0.04)])
+    vprof('SB_shand', M['steel'], ua, ua + 0.05, [(lv0 + 0.1, S_SILL + H - 0.08), (lv1, S_SILL + H - 0.08),
+                                                  (lv1, S_SILL + H - 0.04), (lv0 + 0.1, S_SILL + H - 0.04)])
+    # colliders (box AABBs: L1 .. S_SILL + 1.2, so they block from the lounge and from the landing / treads alike)
+    yc = S_SILL + 1.2
+    box('COL_sb_swall_e', None, ub, ub + T, L1, yc, lv0, vend)
+    box('COL_sb_swall_w', None, ua - T, ua, L1, yc, lv0, lv1 + T)
+    box('COL_sb_swall_j', None, ua - T, fa, L1, yc, lv1, lv1 + T)
+    box('COL_sb_swall_wf', None, fa - T, fa, L1, yc, lv1, vend)
+    # walkables: landing (overlaps the liner face 0.08 and the flight 0.06) + sloped flight on the tread-centre line
+    walk('sb_sland', ua, ub, lv0 - 0.08, lv1 + 0.06, S_SILL)
+    yc_ = lambda v: S_SILL - S_RISE * ((v - lv1) / S_GOING + 0.5)   # tread-centre line (= L1 at v 7.21)
+    va_, vb_ = lv1 - 0.06, lv1 + (S_N - 0.5) * S_GOING + 0.06
+    ramp('sb_sflight', ((fa + fb) / 2, vb_), ((fa + fb) / 2, va_), fb - fa, yc_(vb_), yc_(va_))
+    print(f'[r6.9] S stair: landing {ua}-{ub} x {lv0}-{lv1} at {S_SILL:.2f}, flight {fa}-{fb} x {lv1}-{vend:.2f}, '
+          f'STAIR_ v {va_:.2f}-{vb_:.2f} y {yc_(va_):.3f}..{yc_(vb_):.3f}')
 
 # ------------------------------------------------------------------ SW door route: stair enclosure + vestibule
 def build_atm():
