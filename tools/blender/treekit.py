@@ -3,7 +3,7 @@
 Run inside Blender (headless: blender -b --python your_script.py). Everything one batch builds becomes ONE mesh
 object with TWO materials for the whole kit:
   treekit_bark  opaque, vertex colour 'Col' (trunks, branches, shrub cores)
-  treekit_twig  alpha-clipped, double-sided cards on one shared 1024² atlas 'treekit_atlas' (packed into the .blend)
+  treekit_twig  alpha-clipped (cutoff 0.5), double-sided cards on one shared 1024² atlas 'treekit_atlas' (packed into the .blend)
                 tiles: bare twigs | conifer spray (dark green) | larch sprays (gold-tan, rusty brown) | evergreen leaves
 So a whole site's planting costs two draw calls.
 
@@ -43,7 +43,9 @@ except ImportError:          # importable outside Blender for the geometry code
     bpy = None
 
 ATLAS = 1024
-ATLAS_NAME = 'treekit_atlas_v2'     # v2: leaf tile drawn brighter, untinted leaf cards carry LEAF_STOCK so they look as before
+ATLAS_NAME = 'treekit_atlas_v3'     # v2: leaf tile drawn brighter, untinted leaf cards carry LEAF_STOCK so they look as before;
+                                    # v3: lighter grey-brown twigs, tile colour bled into transparent texels (no black mip fringe)
+ALPHA_CUTOFF = 0.5                  # glTF alphaCutoff of treekit_twig (0.3 tested: crowns turn into solid grey clouds)
 LEAF_BASE = (0.72, 0.72, 0.36)      # sRGB mean of the leaf tile (v1 drew 0.09, 0.19, 0.08): light and neutral so that
                                     # tints (vertex colour = multiplier, exported as 8-bit 0-1) reach yellow-green too
 SPRAY_BASE = (0.10, 0.20, 0.10)
@@ -105,7 +107,7 @@ def _atlas_pixels():
     ox, oy = 0, 0
     def twig(p, ang, L, r, lv):
         e = (p[0] + math.cos(ang) * L, p[1] - math.sin(ang) * L)
-        c = 0.17 + rr.uniform(-0.03, 0.03)
+        c = 0.34 + rr.uniform(-0.04, 0.04)                 # light grey-brown winter twigs (dark ones read as black speckle at range)
         line(ox, oy, p, e, r, max(0.9, r * 0.6), (c * 1.05, c * 0.93, c * 0.85, 1.0))
         if lv > 0:
             for k in range(rr.choice((2, 3))):
@@ -113,7 +115,7 @@ def _atlas_pixels():
         else:
             for k in range(rr.randint(2, 4)):   # buds / short spurs
                 q = _lerp2(p, e, rr.uniform(0.3, 1.0)); a2 = ang + rr.uniform(-1.0, 1.0)
-                line(ox, oy, q, (q[0] + math.cos(a2) * 9, q[1] - math.sin(a2) * 9), 0.9, 0.9, (0.2, 0.17, 0.15, 1.0))
+                line(ox, oy, q, (q[0] + math.cos(a2) * 9, q[1] - math.sin(a2) * 9), 0.9, 0.9, (0.36, 0.32, 0.29, 1.0))
     for k in range(5):
         twig((T / 2 + rr.uniform(-20, 20), T - 4), math.pi / 2 + rr.uniform(-0.55, 0.55), T * rr.uniform(0.42, 0.55), 3.2, 4)
 
@@ -159,6 +161,10 @@ def _atlas_pixels():
         u = ((xx - x) * ca + (yy - y) * sa) / L; v = (-(xx - x) * sa + (yy - y) * ca) / W
         m = u * u + v * v <= 1.0
         img[oy + y0:oy + y1, ox + x0:ox + x1][m] = col
+    # bleed each tile's mean colour into its transparent texels: mipmaps then average toward the twig colour, not black
+    for (x0, y0, x1, y1) in ((0, 0, T, T), (T, 0, 2 * T, T), (0, T, T // 2, 2 * T), (T // 2, T, T, 2 * T), (T, T, 2 * T, 2 * T)):
+        sub = img[y0:y1, x0:x1]; m = sub[..., 3] > 0.5
+        if m.any(): sub[~m, :3] = sub[m, :3].mean(axis=0)
     return np.flipud(img)                                   # Blender pixels start at the bottom row
 
 
@@ -190,8 +196,10 @@ def materials():
     mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs['Factor'].default_value = 1.0
     nt.links.new(tx.outputs['Color'], mx.inputs['A']); nt.links.new(cv.outputs['Color'], mx.inputs['B'])
     nt.links.new(mx.outputs['Result'], bs.inputs['Base Color'])
-    rd = nt.nodes.new('ShaderNodeMath'); rd.operation = 'ROUND'       # alpha clip (glTF MASK)
-    nt.links.new(tx.outputs['Alpha'], rd.inputs[0]); nt.links.new(rd.outputs[0], bs.inputs['Alpha'])
+    # alpha clip (glTF MASK, alphaCutoff = ALPHA_CUTOFF) as 1 - (alpha < cutoff)
+    lt = nt.nodes.new('ShaderNodeMath'); lt.operation = 'LESS_THAN'; lt.inputs[1].default_value = ALPHA_CUTOFF
+    iv = nt.nodes.new('ShaderNodeMath'); iv.operation = 'SUBTRACT'; iv.inputs[0].default_value = 1.0
+    nt.links.new(tx.outputs['Alpha'], lt.inputs[0]); nt.links.new(lt.outputs[0], iv.inputs[1]); nt.links.new(iv.outputs[0], bs.inputs['Alpha'])
     twig.use_backface_culling = False
     _MATS['bark'], _MATS['twig'] = bark, twig
     return bark, twig
@@ -291,7 +299,7 @@ class Batch:
         tf, n1, spread, cw, rise, stems, n2, cardk = FORMS[form]
         cbase = crown_base if crown_base is not None else clear_trunk
         if cbase is not None: tf = max(0.04, min(0.8, cbase / height))      # height (m) where branching starts
-        bcol = _lin(bark or '#4a433d'); bcol = tuple(c * rr.uniform(0.9, 1.1) for c in bcol)
+        bcol = _lin(bark or '#6e655d'); bcol = tuple(c * rr.uniform(0.9, 1.1) for c in bcol)
         r0 = dbh / 2 * 1.15
         crown_r = height * cw * 0.5 * rr.uniform(0.9, 1.1)
         for st in range(stems if form != 'multistem' else rr.randint(3, 5)):
@@ -400,7 +408,7 @@ class Batch:
     def _shrub(self, seed, kind, size, loc):
         rr = random.Random(seed); h = size; rx = size * rr.uniform(0.55, 0.75) * (1.3 if kind == 'rhodo' else 1.0)
         if kind == 'winter_bare':
-            bcol = _lin('#5a4a3e')
+            bcol = _lin('#6a5e54')
             for k in range(rr.randint(6, 9)):
                 a = rr.uniform(0, 2 * math.pi); lean = rr.uniform(0.2, 0.55)
                 d = _n((math.cos(a) * lean, math.sin(a) * lean, 1.0)); L = h * rr.uniform(0.7, 1.0)
@@ -410,7 +418,7 @@ class Batch:
             return
         core = _lin('#22331c' if kind == 'boxwood' else '#26381f')
         if self._tint is not None:                                   # core follows the (first) tint, in shade
-            core = tuple(x * 0.75 for x in _lin3(self._tint[0][0]))
+            core = tuple(x * 0.7 for x in _lin3(self._tint[0][0]))
         self._blob((loc[0], loc[1], loc[2] - 0.05), rx * 0.82, h * 0.62, core, seg=8, rings=3, rr=rr)
         n = 18 if kind == 'boxwood' else 14
         for k in range(n):

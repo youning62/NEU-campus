@@ -233,9 +233,10 @@ def edge_rails(g, hf, inset=0.12, drop=0.45, skip=None):
             if run: rail(run, mesh=not _onterr(run))
 
 edge_rails(TOP, lambda x, z: H_UP)
-# ramp: rails on both sides from where it leaves the plaza down to the foot
+# ramp: rails on both sides from where it leaves the plaza down to the foot; owner photo 19: the north-east rail starts
+# ~1.2 m before the slope (along the bed with the 'ramp is for pedestrian traffic only' sign)
 for sd in (1, -1):
-    pts = [(*RP.off(t, sd * (RAMP_W / 2 - 0.12)),) for t in NR_T if t < R_END - 0.4]
+    pts = [(*RP.off(t, sd * (RAMP_W / 2 - 0.12)),) for t in ([R_FLAT - 1.2, R_FLAT - 0.6] if sd > 0 else []) + NR_T if t < R_END - 0.4]
     rail([(x, ramp_h(x, z), z) for x, z in pts])
 
 # ================================================================== 4. Columbus Ave plaza paving: curved light / mid / dark bands
@@ -342,16 +343,25 @@ if not FBED.is_empty:
     solid(ground, FBED.buffer(-0.08), H_UP, H_UP + 0.1, hexc(P['mulch']), sides=False)
     scatter(FBED.buffer(-0.3), 0.6, lambda x, z: H_UP + 0.1, (0.6,), 30)
     col_poly(FBED, H_UP + 0.9, H_UP)
-# owner photo 14: the bed between the terrace rail and the ramp is a thick mass of bare twiggy shrubs reaching about
-# rail height (they stand on the low strip, so sizes grow with the drop from the terrace)
+# owner photo 14: the bed between the terrace rail and the ramp is a low mulch bed with sparse low bare shrubs
+# (0.5-0.8 m) and a few bare saplings; the ramp and its rail read clearly beyond it
 _ER = STRIP.intersection(TERRACE.buffer(2.2)).buffer(-0.25)
-_rs = random.Random(91); _n = int(_ER.area * 0.9); _k = 0; _bx = _ER.bounds
+_rs = random.Random(91); _n = int(_ER.area * 0.27); _k = 0; _bx = _ER.bounds
 while _k < _n and not _ER.is_empty:
     x, z = _rs.uniform(_bx[0], _bx[2]), _rs.uniform(_bx[1], _bx[3])
     if not _ER.contains(Point(x, z)): continue
-    yb = strip_h(x, z); sz = max(0.9, min(2.6, H_UP + 1.0 - yb)) * _rs.uniform(0.8, 1.1)
+    yb = strip_h(x, z); sz = _rs.uniform(0.5, 0.8)
     PLANTS.append(['shrub', round(x, 2), round(yb - 0.04, 2), round(z, 2), _rs.randint(0, 99999), 'winter_bare', round(sz, 2)]); _k += 1
 for i, b in enumerate(UBEDS): scatter(b.buffer(-0.3), 0.35, lambda x, z: H_UP + 0.5, (0.75,), 20 + i)
+# owner photo 19: at the ramp head the bed on the ramp's south-west side starts with a clump of ~1.2-1.6 m evergreen
+# shrubs (they hide the ramp's south-west rail from the plaza)
+_TIP = STRIP.intersection(Point(*RP.off(13.0, -3.2)).buffer(3.5)).buffer(-0.35)
+_rs2 = random.Random(93); _k = 0; _bx = _TIP.bounds if not _TIP.is_empty else None; _tries = 0; _pl = []
+while _bx and _k < 6 and _tries < 2000:
+    _tries += 1; x, z = _rs2.uniform(_bx[0], _bx[2]), _rs2.uniform(_bx[1], _bx[3])
+    if not _TIP.contains(Point(x, z)) or any(math.hypot(x - a, z - c) < 1.1 for a, c in _pl): continue
+    _pl.append((x, z)); PLANTS.append(['shrub', round(x, 2), round(strip_h(x, z) - 0.04, 2), round(z, 2), _rs2.randint(0, 99999), 'boxwood' if _k % 3 else 'rhodo', round(_rs2.uniform(1.2, 1.6), 2)]); _k += 1
+print('ramp-head shrubs', _k)
 
 # ---- trees (treekit specs; greenery places none in the site). Colliders on the trunks.
 TREES = []
@@ -382,6 +392,7 @@ trees_in(RAIN_W, 3, lambda x, z: 0.42, (4.0, 5.0), 3.5, dbh=0.08, form='multiste
 trees_in(HALFMOON, 4, lambda x, z: 0.5, (6.5, 8.0), 4.0, dbh=0.2, form='vase')                   # photo 03: honey-locust-like street trees
 trees_in(ISEC_SE_BED, 1, lambda x, z: 0.32, (4.5, 5.5), dbh=0.09)
 for b in UBEDS: trees_in(b, 1, lambda x, z: H_UP + 0.5, (4.0, 5.0), dbh=0.08)                    # upper corten beds
+trees_in(_ER, 3, strip_h, (2.2, 3.0), 3.0, dbh=0.04)                                              # photo 14: a few bare saplings in the bed
 for i, (c, r0) in enumerate(zip(SETT_C, (0.4, 1.1, 0.2))):                                         # photos 04/06: a young tree in each sett circle
     a = r0 + math.pi / 3 + 0.45; bare_tree(c[0] + math.cos(a) * 2.85, Y_PL, c[1] + math.sin(a) * 2.85, 5.4 + 0.4 * i, 300 + i, dbh=0.11)   # clear of the stools
 bare_tree(*(lambda p: (p[0], Y_PL, p[1]))((216.7 + 0.7614 * 6.0 + 0.6494 * 4.4, 267.3 - 0.6494 * 6.0 + 0.7614 * 4.4)), 5.5, 310, dbh=0.12)  # photo 01 setts tree
@@ -585,9 +596,10 @@ L['keepout']['hard'] = [rp(list(g.simplify(0.05).exterior.coords)[:-1]) for g in
 # owner photo 24 (winter): the two unmatched 2024-LiDAR crowns beside the bridge's elevator landing (72.2,187.6 h6.1 /
 # 75.3,185.8 h6.4) render as leafy greenery crowns; they are bare deciduous trees. Keep greenery out and plant them
 # here as bare treekit trees (base at plaza grade).
+# Round 5: the photo shows no tree in front of the tower's glass slot, so the first crown is kept out but not planted.
 for (_x, _z, _h, _sd) in [(72.2, 187.6, 6.1, 9101), (75.3, 185.8, 6.4, 9102)]:
     L['keepout']['hard'].append(rp(list(Point(_x, _z).buffer(2.6, 8).exterior.coords)[:-1]))
-    PLANTS.append(['tree', _x, 0.0, _z, _sd, _h, 0.16, 'oval', None])
+    if _sd != 9101: PLANTS.append(['tree', _x, 0.0, _z, _sd, _h, 0.16, 'oval', None])
 L['outline'] = rp(list(OUTLINE.simplify(0.2).exterior.coords)[:-1])
 L['upper'] = rp(list(TOP.simplify(0.2).exterior.coords)[:-1])
 L['teleport'] = {'x': 196.0, 'z': 292.0, 'yaw': round(math.atan2(16, 30), 3)}         # radians, 0 = north, + = toward west
