@@ -21,3 +21,9 @@ With only Lightview corners (BPDA/OSM), the best fit at the round-4 spot (153.5,
 - The EXP glass edge is the facade going away from the camera, not a corner. Used as a landmark, it makes the fit slide along the facade line.
 - The snowy 2023 ortho does not show the terrace rail ends or ramp corners clearly; reading them needs the Esri crop (reference only).
 - Next step: landmarks from plan.py (TERRACE outer edge, RP ramp rail ends, planter corners), checked against the Esri crop. Then get an OK fit and re-shoot.
+
+## Round 8 attempt (still not OK)
+- **Roll:** the photo is rolled by about -3.6 deg (measured on the lamp pole at u ~1030). After de-rolling the landmark pixels about the image centre, the far landmarks fit OK: 4 Lightview corners plus the 780 Columbus Ave north corner (OSM r15644103 (208.4,321.1), u 1756) give rms 22.8-23.8 px (1.1-1.2 %) at (153.5,275).
+- **Position:** the camera position is not pinned. In a 0.75 m grid over the terrace, the projected plan terrace edge (plan.py TERRACE, rail top 4.55+1.07) misses the photo's curved rail by at least 65 px RMS, even with the edge inset 1.5 m.
+- **Edge mismatch:** on the Esri crop (reference only) the paved terrace (white in the snow) ends about 1.5 m SW of the plan's railed edge, and the dark band between it and the ramp is the planting bed.
+- **Next step:** redraw the terrace's railed edge from the Esri/BPDA crop (also a site-plan fix), then fit position and rail together.

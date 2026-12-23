@@ -49,7 +49,10 @@ const Y_NORTH = 4.15;
 // elevator landing (owner photo 24): the door sits in the south part of the tower's deck face; the grating landing runs
 // along that face from 0.5 m north of the portal to the tower's south corner (where the Snell light well is), with
 // parallel side guards back to the deck edge. Positions are tower-face u (m, +u = south) — see ELEV_PT.
-const ELEV_DOOR_U = 0.06, LAND_U0 = -1.48, LAND_U1 = 2.28;   // round 7: door-surround centre / landing ends from the photo-24 + snell-42 joint fit (match/isec-exp-24.md)
+const ELEV_DOOR_U = 0.06, LAND_U1 = 1.3;   // round 7/8: door-surround centre; the light-well guard meets the tower face just south of the portal
+// round 8: landing deck-side geometry back-projected from owner photo 24 (pose_fit 0.33 %): the near guard leaves the deck edge at
+// station 4.0 and the open front runs ~0.8 m east of the centreline to the light-well guard's deck end at station 6.85
+const LAND_S0 = 4.0, LAND_S3 = 6.85, LAND_D = 0.8;
 const Y_END = 4.55;         // deck end = upper ISEC / EXP plaza (LiDAR 7.95-8.0 m NAVD, Columbus Ave 3.42-3.45 m)
 // LiDAR deck-top profile (2021 USGS 3DEP / MassGIS, class 17 returns, median per 2 m cell): [x, z, NAVD m]
 const PROFILE = [[68.6, 191.0, 7.0], [70.6, 197.5, 7.0], [72, 204, 7.37], [75, 210, 7.72], [78, 216, 7.99], [81, 219, 8.15], [84, 222, 8.27],
@@ -365,8 +368,15 @@ export async function build(ctx) {
   // path station of a point (projection on the nearest centreline sample's tangent)
   const sOf = (x, z) => { const q = Q[near(x, z)]; return q.s + (x - q.x) * q.tx + (z - q.z) * q.tz; };
   // elevator landing: tower-face corners and the deck-edge stations of its side guards (perpendicular to the face)
-  const LC1 = ELEV_PT(LAND_U0, -ELEV_W / 2 - 0.02), LC2 = ELEV_PT(LAND_U1, -ELEV_W / 2 - 0.02);
-  const sL0 = sOf(LC1[0] - ELEV_V[0] * 1.0, LC1[1] - ELEV_V[1] * 1.0), sL1 = sOf(LC2[0] - ELEV_V[0] * 1.0, LC2[1] - ELEV_V[1] * 1.0);
+  const atS = (s, d) => { const i = Math.max(0, Math.min(N - 2, Math.floor(s / (S / (N - 1))))), a = Q[i], b = Q[i + 1], t = (s - a.s) / ((b.s - a.s) || 1);
+    return [a.x + (b.x - a.x) * t + (a.nx + (b.nx - a.nx) * t) * d, a.z + (b.z - a.z) * t + (a.nz + (b.nz - a.nz) * t) * d]; };
+  const offOf = (x, z) => { const q = Q[near(x, z)]; return ((x - q.x) * q.nx + (z - q.z) * q.nz) * IN; };
+  const LC1 = ELEV_PT(-ELEV_L / 2, -ELEV_W / 2 - 0.02), LC2 = ELEV_PT(LAND_U1, -ELEV_W / 2 - 0.02);
+  const LC0 = atS(LAND_S0 + 0.4, IN * LAND_D), LCN = atS(LAND_S0, IN * (HW - 0.3)), LC3 = atS(LAND_S3, IN * LAND_D);
+  // deck-edge opening: from the near guard to where the light-well guard (LC3 -> LC2) crosses the deck edge
+  const sL0 = LAND_S0;
+  let sL1 = LAND_S3 + 0.5;
+  for (let t = 0; t <= 1; t += 0.02) { const x = LC3[0] + (LC2[0] - LC3[0]) * t, z = LC3[1] + (LC2[1] - LC3[1]) * t; if (offOf(x, z) >= HW - 0.3) { sL1 = sOf(x, z); break; } }
   // owner photo 24: south of the landing, alongside Snell's south-west wing, the east parapet is solid Cor-Ten plate
   // (no fins / glass); the fins and glazing start past the wing's south-west corner
   const sPlate1 = sOf(82.0 - 1.5, 212.9);
@@ -413,9 +423,9 @@ export async function build(ctx) {
     // round 6 (owner photo 21): ~3 m where the photo is taken, sloping to ~1.5 m toward the ISEC end, wavy top, kink ~1 m up
     wall: { pitch: 1.95, base: 0.12, inset: 0.15, fold: true, foldH: 1.0, hf: (s) => (s < s21 ? 2.7 + 0.3 * Math.min(1, Math.max(0, (s - sA) / (s21 - sA))) : s < s21b ? 3.0 + 0.7 * smooth01((s - s21) / (s21b - s21)) : 3.7 - 2.2 * smooth01((s - s21b) / (S - s21b))) + 0.08 * Math.sin(s * 0.45 + 0.7) + 0.05 * Math.sin(s * 0.17) },   // round 7: >= 3.5 m at the photo-21 camera (s ~58), ~1.5 m at the deck end, kink at 1 m
     // owner photo 24: south of the elevator landing (along Snell's wing) the east side is short, upright, flat rusty plate
-    plate: { pitch: 1.2, base: 0.02, inset: 0.15, lean: 0, hf: () => 1.6 },   // round 7: flat upright 1.2 x 1.6 m plates standing on the deck
+    plate: { pitch: 1.2, base: 0.02, inset: 0.15, lean: 0, hf: (s) => (s < sL1 + 6 ? 1.07 : 1.6) },   // round 8: guard-height along the light well (hidden behind its mesh guard in photo 24), 1.6 m beyond   // round 7: flat upright 1.2 x 1.6 m plates standing on the deck
     mid: { pitch: 1.45, base: 0.2, inset: 0.3, hf: (s) => 1.95 + 0.22 * Math.sin(s * 0.37 + 1.9) },
-    fin: { w: 0.14, pitch: 0.4, h: 3.7, base: 0.08, cant: 0.6, tilt: 0.02, inset: 0.06 },   // round 7 (photo 21): rust blades OUTBOARD of the glass, spaced so the 1.2 m glass joints read   // round 6 (photo 21): dark rust blades from the deck to just under the ~3.45 m glass top, dense (almost merging at an angle), tight to the glass
+    fin: { w: 0.12, pitch: 0.28, h: 3.7, base: 0.08, cant: 0.6, tilt: 0.02, inset: 0.06 },   // round 8: narrower (0.12 m faces), denser, wall rust   // round 7 (photo 21): rust blades OUTBOARD of the glass, spaced so the 1.2 m glass joints read   // round 6 (photo 21): dark rust blades from the deck to just under the ~3.45 m glass top, dense (almost merging at an angle), tight to the glass
     low: { pitch: 1.5, base: 0.2, inset: 0.3, hf: (s) => 1.22 + 0.1 * Math.sin(s * 0.45) },
   };
   const qAt = (s) => {
@@ -431,10 +441,11 @@ export async function build(ctx) {
       const b = off(q, sd * d0), t = off(q, sd * (d0 + h * lean));
       if (T.fold) { // horizontal fold ~1/3 up: lower band leans out, upper sheet near-vertical
         const hk = T.foldH ?? h * 0.34, dk = d0 + hk * 0.55, kk = off(q, sd * dk), tt = off(q, sd * (dk + (h - hk) * 0.09));
-        rows.push([[b[0], q.y + T.base, b[1]], [kk[0], q.y + T.base + hk, kk[1]], k / n, [tt[0], q.y + T.base + h, tt[1]]]);
+        const k2 = off(q, sd * (dk - 0.05));   // round 7: a real 0.05 m step at the kink (the upper sheet stands proud toward the walk)
+        rows.push([[b[0], q.y + T.base, b[1]], [kk[0], q.y + T.base + hk, kk[1]], k / n, [tt[0], q.y + T.base + h, tt[1]], [k2[0], q.y + T.base + hk, k2[1]]]);
       } else rows.push([[b[0], q.y + T.base, b[1]], [t[0], q.y + T.base + h, t[1]], k / n]);
     }
-    const segs = T.fold ? [[0, 1], [1, 3]] : [[0, 1]];
+    const segs = T.fold ? [[0, 1], [1, 4], [4, 3]] : [[0, 1]];
     for (const [i0, i1] of segs) for (let k = 0; k < n; k++) {
       const a0 = rows[k][i0], a1 = rows[k][i1], ua = rows[k][2], b0 = rows[k + 1][i0], b1 = rows[k + 1][i1], ub = rows[k + 1][2];
       const ex = b0[0] - a0[0], ey = b0[1] - a0[1], ez = b0[2] - a0[2], fx = a1[0] - a0[0], fy = a1[1] - a0[1], fz = a1[2] - a0[2];
@@ -476,7 +487,7 @@ export async function build(ctx) {
       if (type === 'fin') {
         const q = qAt(s), ang = Math.atan2(q.tz, q.tx), h = T.h + Math.sin(s * 0.21) * 0.06;
         const [x, z] = off(q, sd * (HW - T.inset));
-        K.add('cortenFin', panel(x, q.y + T.base, z, T.w, h, 0.025, ang - T.cant * sd, T.tilt * sd));
+        K.add('cortenSheet', panel(x, q.y + T.base, z, T.w, h, 0.02, ang - T.cant * sd, T.tilt * sd));
         s += T.pitch;
       } else {
         let s1 = Math.min(S - 0.1, s + T.pitch);
@@ -667,10 +678,15 @@ export async function build(ctx) {
     // the deck edge (photo 24): dark steel bar grating in a perimeter angle on stringers, round 42 mm stainless top
     // rails, rope-mesh side guards (parallel, square to the tower face)
     const lang = Math.atan2(ELEV_V[1], ELEV_V[0]);
-    const C = [off(qAt(sL0), IN * (HW - 0.3)), LC1, LC2, off(qAt(sL1), IN * (HW - 0.3))];   // deck-N, door-N, door-S, deck-S
+    // round 8: the landing's deck-side corners sit ~1.7 m in from the deck edge (photo-24 back-projection, pose_fit 0.33 %):
+    // the grating takes the east part of the deck in front of the tower; walkway clear width ~3.3 m here
+    const C = [LC0, LCN, LC1, LC2, LC3];   // front-N, deck-edge-N, tower NW corner, face S of the portal, front-S
     {
-      const cr = (C[1][0] - C[0][0]) * (C[2][1] - C[0][1]) - (C[1][1] - C[0][1]) * (C[2][0] - C[0][0]);
-      const pos = [], uv = [], tri = cr < 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];   // CCW seen from above (y up, z south)
+      const pos = [], uv = [], tri = [];
+      for (let k = 1; k < C.length - 1; k++) {   // fan, each triangle CCW seen from above (y up, z south)
+        const cr = (C[k][0] - C[0][0]) * (C[k + 1][1] - C[0][1]) - (C[k][1] - C[0][1]) * (C[k + 1][0] - C[0][0]);
+        tri.push(...(cr < 0 ? [0, k, k + 1] : [0, k + 1, k]));
+      }
       for (const k of tri) { pos.push(C[k][0], Y_NORTH - 0.006, C[k][1]); uv.push(C[k][0] * Math.cos(lang) + C[k][1] * Math.sin(lang), -C[k][0] * Math.sin(lang) + C[k][1] * Math.cos(lang)); }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals();
       K.add('grating', g);
@@ -678,8 +694,8 @@ export async function build(ctx) {
       for (const k of tri) slab.push(C[k][0], Y_NORTH - 0.07, C[k][1]);
       const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(slab, 3)); g2.computeVertexNormals(); K.add('metalDark', g2);
     }
-    for (let k = 0; k < 4; k++) { const a = C[k], b = C[(k + 1) % 4]; K.add('metalDark', bar([a[0], Y_NORTH - 0.03, a[1]], [b[0], Y_NORTH - 0.03, b[1]], 0.06)); }   // perimeter angle
-    for (const [a0, a1] of [[C[0], C[1]], [C[3], C[2]]]) {
+    for (let k = 0; k < C.length; k++) { const a = C[k], b = C[(k + 1) % C.length]; K.add('metalDark', bar([a[0], Y_NORTH - 0.03, a[1]], [b[0], Y_NORTH - 0.03, b[1]], 0.06)); }   // perimeter angle
+    for (const [a0, a1] of [[LCN, LC0], [LC3, LC2]]) {   // near guard (deck edge -> front post) and the light-well guard
       const ang2 = Math.atan2(a1[1] - a0[1], a1[0] - a0[0]), L2 = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]);
       K.add('metalDark', panel((a0[0] + a1[0]) / 2, Y_NORTH - 0.45, (a0[1] + a1[1]) / 2, L2, 0.38, 0.12, ang2));   // stringer
       K.add('stainless', tube([a0[0], Y_NORTH + 1.07, a0[1]], [a1[0], Y_NORTH + 1.07, a1[1]], 0.021, 10));
@@ -689,6 +705,12 @@ export async function build(ctx) {
       ctx.colliders.addPolyline([a0, a1], Y_NORTH - 0.5, Y_NORTH + 1.2);
     }
     ctx.walkable.addFlat(C, Y_NORTH);
+    // single flat upright Cor-Ten plate (1.2 x 1.6 m) standing on the deck just past the light-well guard (photo 24)
+    {
+      const a = atS(LAND_S3 + 0.08, IN * 0.6), b = atS(LAND_S3 + 1.28, IN * 0.6);
+      K.add('corten', panel((a[0] + b[0]) / 2, Y_NORTH, (a[1] + b[1]) / 2, Math.hypot(b[0] - a[0], b[1] - a[1]), 1.6, 0.012, Math.atan2(b[1] - a[1], b[0] - a[0])));
+      ctx.colliders.addPolyline([a, b], Y_NORTH - 0.5, Y_NORTH + 1.6);
+    }
     console.log(`[isec-bridge] elevator landing corners ${C.map((c) => c.map((v) => v.toFixed(2)).join(',')).join(' ')}`);
   }
 

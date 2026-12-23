@@ -44,3 +44,24 @@ shot.mjs cam (feet y, vfov for 16:9): 65.96,3.63,190.18,248.8,1.2,36.7   (shoot 
 - Tower, glass screen, NW corner, portal and Snell granite are in place. The panel colour now matches.
 - **Open: landing too far east.** The photo's near guard, the light-well guard ends and the plate stand about 1.7 m further west than the model's landing edge. Back-projected from the photo, the guard feet are about 0.8 m east of the bridge centreline, but the model edge is 2.2 m. This changes the deck plan, so it needs an ortho check before modelling.
 - **Open: plate.** The plate row reads long because the model's parapet runs on at the deck edge.
+
+## Round 8: landing moved to the back-projected positions
+Foot points on the deck (y 4.15), back-projected through the pose above (tower u,v / bridge station s / offset east of the centreline):
+
+| point | photo px | xz | s | offset |
+|---|---|---|---|---|
+| near guard back post (on the deck edge) | 762,1035 | 70.41,191.23 | 3.98 | 2.12 |
+| light-well guard, tower end | 1265,875 | 72.20,193.79 | 7.2 | 3.11 (u 0.54, 0.8 m in front of the face) |
+| light-well guard, deck end | 1770,985 | 69.88,194.18 | 6.82 | 0.79 |
+| plate foot, left | 1880,1005 | 69.58,194.27 | 6.81 | 0.47 |
+
+The model now uses these positions:
+- Landing: a pentagon with corners front-N (s 4.4, offset 0.8), deck-edge-N (s 4.0), tower NW corner, tower face at u 1.3 (just south of the portal) and front-S (s 6.85, offset 0.8). Log: 69.22,191.92 70.49,191.23 71.57,190.93 73.25,194.09 69.90,194.21.
+- Guards: the near guard runs deck-edge-N → front-N; the light-well guard runs front-S → face.
+- Plate: a single 1.2 x 1.6 m plate at offset 0.6, s 6.93-8.13.
+- Parapet row beyond the light well: guard height (1.07 m) for 6 m, then 1.6 m.
+
+Game check (refs/compare-24.png):
+- near guard front post: u ≈ 1206 vs 1156 in the photo
+- light-well guard deck end: ≈ 1769 vs 1770
+- plate: ≈ 1862-2000 vs 1830-2000
