@@ -48,3 +48,72 @@ West knee (f5/f6) details:
 - The courtyard faces are mostly hidden by trees.
 - Entrance position on the SE face: I used the visible ground glazing and door. The sign text "WEST VILLAGE G" and its font are not legible in any ref.
 - Ref f13_1 is a 2017 dash-cam phone photo whose GPS and pitch are off. The compare pose was hand-matched: game camera (-141, 1.5, 142), yaw 75, pitch 0, vfov 51, centre-cropped to 4:3.
+
+## Facade campaign (2026-12-23): Blender geometry
+The module's atlas-cell windows (window bitmaps on flat walls) are replaced by modelled geometry. Source: `facades.py`
+(headless, re-runnable; it wipes and rebuilds `assets/blender/westvillage/west-village-g.blend`). The shared kit is
+`wvkit.py`; WV H also uses it. GLB: `assets/glb/westvillage/west-village-g.glb` (0.44 MB). The JS module keeps meta,
+colliders and the label; its meshes are only the `?noglb` fallback.
+
+### What is modelled
+- **Walls:** salmon cast stone `stone_salmon` #c88f72, cut around every opening. The 0.6 m coursing with 1.5 m
+  half-bond joints and a faint two-tone half course is a small procedural tiling map, 2.4 m tile, not a photo.
+- **Windows:** every window is a hole with 0.15 m reveals (ground floor 0.18 m). Each has a glass pane, a white frame
+  ring 0.06 m wide standing 0.05 m proud of the glass, a centre mullion on the 2-light windows, a transom 0.62 m above
+  the sill, and a light cast-stone sill (0.08 × 0.06 m, 0.05 m ears).
+  - Wide 1.5 × 1.95 m, sill 0.7. Narrow 0.8 × 1.95 m. NE end single 1.2 × 2.0 m, sill 0.65.
+  - Ground floor 1.5 × 2.9 m, sill 0.9.
+- **Storefronts:** openings 0–3.95 m set back 0.3 m, with aluminium mullions about every 1.3 m, transoms at 0.35 and
+  3.2 m, and head flashing.
+  - The entrance bay is a recessed double door with a transom at 2.45 m and kick plates.
+  - It sits under a dark 3.2 × 1.4 m canopy with two downlights.
+- **SE bay group:** 3.25 × 2.35 m recess, 0.2 m deep, on floors 2–5, with light-grey reveals, a 0.55 m centre panel,
+  two 2-light windows and an apron. The top floor has a wide window.
+- **West-knee lounge stack:** for each floor, a ribbon opening with mullions every ~1.45 m and a transom, plus a light
+  sill band projecting 0.1 m. The ground storey is storefront under a 0.7 m stone canopy band.
+- **Base:** light cast-stone water table, 0–0.45 m.
+- **Roofline:** stone parapet to 21.45 m with an inner face, light coping 21.45–21.55, dark metal cap to 21.7, and a roof
+  deck at 20.95.
+- **Roof equipment:**
+  - penthouse: mech base to 23.9 and core box to 26.2 (BPDA);
+  - three white duct runs on stands;
+  - 8 vents.
+- **Sign text:** none. "WEST VILLAGE G" is not legible in any reference, so the old invented bronze sign is not
+  modelled.
+
+Materials (11 = draw calls):
+- stone_salmon, precast_trim_light, metal_cap_dark, roof_membrane_dark;
+- frame_white, glass_pale, glassLit_pale (about 38 % of the panes glow at night), panel_grey_light;
+- metal_alu_storefront, metal_mech_grey, lamp_downlight.
+
+### Budget (shot at the G plaza pose (-141, 1.5, 142), yaw 75)
+| | draw calls | tris |
+|---|---|---|
+| before (JS kit + atlas) | 8 | 19.1k |
+| after (GLB) | 11 | 30.6k (limit 80k, large building) |
+Scene total at that pose went from 227 to 230 calls.
+
+### Compares (`compare/`, Mapillary CC-BY-SA 4.0, game pose = stored pano pose, vfov 70, 13:00)
+- `compare-g-ne-1832181398092160.png`: NE end + SE face from the plaza; pose (-141.4, 2.3, 145.58), yaw 106.6, pitch 5.8.
+- `compare-g-se-1886375322711447.png`: SE face + NE end; pose (-143.18, 2.3, 155.18), yaw 94.4, pitch 6.9.
+- `compare-g-knee-1225231756695550.png`: west-knee lounge stack across Parker St (behind WV H's low wing); pose
+  (-293.8, 2.3, 169.8), yaw 254.9, pitch 9.2.
+The 2026-11 pano GPS is 2–5 m off, so the framing shifts. Counts were checked on the photos.
+
+Element check:
+| element | ref | game |
+|---|---|---|
+| storeys | 6 (tall ground) | 6 |
+| NE end window columns | 7 | 7 |
+| SE alternating wide/narrow rhythm, wide corner column | yes | yes |
+| SE bay group, floors 2–5 | 1, light grey | 1 |
+| SE ground storefront along the east half + entrance canopy | yes | yes |
+| knee ribbon stack with sill bands | 1, ~10 m | 1, 11.6 m |
+| roofline: thin dark cap, no mansard | yes | yes |
+| frames white, glass pale | yes | yes |
+
+### Facades with NO usable reference (not invented beyond the typical rhythm; please ask the owner for photos)
+- **Outer NW arc f0–f4** (7 saw-tooth segments facing WV H): no public view, Esri only. Typical rhythm assumed.
+- **Courtyard faces f9–f12 and the notch:** seen only through trees, so the window rhythm is unverified.
+- **SW end f7/f8:** only oblique, distant views.
+- **Entrance:** door position on the SE face and the sign text are not legible.
