@@ -53,3 +53,37 @@ f3_1 → 148.8,2.3,340.2,244,5.5.
 
 Unverified: rear facade (no imagery); exact attic setback; text of the small plaque next to the entrance (unreadable);
 Cunard/St Cyprians upper window x positions are ±0.3 m (oblique frames).
+
+## Facade campaign (2026-12-23): geometry in Blender
+
+**Files.** `facades.py` (headless, re-runnable, builds `assets/blender/columbus/columbus-780.blend` from scratch; uses
+`../columbus-716/bkit.py`). GLB: `assets/glb/columbus/columbus-780.glb` (first GLB for this building). The JS module now
+holds only the collider, label and `replaces`.
+
+**What is modelled (9 materials):** the four facades with the round-2 bay tables (above). Flush brick ground zone and recessed
+brick panels (0.10 m) between piers with reveals; every window recessed 0.16 m with reveals, putty frame, transom and
+meeting rail (double-hung look), projecting cast-stone sill and a flared (trapezoid) cast-stone lintel with a raised centre
+block; continuous cast-stone sill bands per row; water table; 3-course stepped brick corbel; coping and parapet back; basement
+lights with white louvres (Columbus) or green panels (side streets) and cast-stone lintels; arched main entrance (segmental
+cast-stone ring with keystone, arched transom fan, green storefront, roll-down grille, glazed doors); projecting copper bay with
+recessed windows, seam ribs and standing seams; Cunard St green metal-panel bay and St Cyprians green double door with stepped
+lintels; set-back copper attic (0.5 m) with windows, standing seams and cap flashing; roofs; BPDA rooftop units with louvre bands.
+Copper colour lifted to #6f9e9e (between the shaded #5e958a and the overcast #79a3a6 of the photos).
+
+**Compares** (`compare/`, `tools/shot.mjs --exact`, 13:00):
+- `compare-f2-1156530107064964.png` Columbus Ave (pose corrected 177.42,2.3,319.69,217.9,8.3): 6 + narrow + bay + narrow + 6 upper
+  bays, 5 + 6 ground windows, louvred basement lights, arch under the copper bay all match.
+- `compare-f1-1820791735786569.png` Cunard St + Columbus corner (pose 207.6,2.3,296.0,186.5,4.9).
+- `compare-f1-327637648785976.png` Cunard St from the Columbus corner (2017 handheld, pose corrected 208.6,1.7,306.0,206,9): green bay.
+- `compare-f3-1195442339819808.png` St Cyprians Pl + Columbus corner (pose 148.8,2.3,340.2,244,5.5).
+
+**Perf** (f2 pose, `--only=ground,buildings` baseline): before (JS) +9 draw calls / +8.7k tris; after (GLB, detail by height) +9 / whole model 8.8k tris (first GLB round 11.5k).
+
+**References per facade.** Referenced: f2 Columbus Ave (frontal 2026 panoramas), f1 Cunard St and f3 St Cyprians Pl (oblique).
+**No reference:** the rear party wall f0 (SE, against the rowhouses; only its top ~2 m above the rowhouse roofs is visible
+anywhere) and the roof units (BPDA prints only); the attic setback depth is unverified.
+
+**Detail by height (lead update 4318e11).** `bkit.window()` picks the zone from the sill height: A (< 8 m) full detail
+(frame, mullions, transoms, meeting rails, centre blocks); B (8-12 m) recessed opening with frame and vertical mullions,
+simple sill; C (>= 12 m) one inset panel with dark glass and a simple sill/lintel box, no frame or mullions. Roof equipment
+is rough massing only (fans / louvre bands removed). Bay counts and colours unchanged; compares re-shot.
