@@ -1,0 +1,1 @@
+- East Village facades (round 3) rely on Mapillary images 520159972730081, 1629667670566254, 478281833288438, 290048652659298, 770402320513456 (2019-12-08), 1177120214880957, 1631836767910992 (2026-11-23), 303449668023356 (2017-10-11) — https://www.mapillary.com/app/?pKey=<id> — CC-BY-SA 4.0, Mapillary contributors; BPDA 3D massing (PDDL).

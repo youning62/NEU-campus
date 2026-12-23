@@ -64,3 +64,81 @@ Uncertain:
 - Exact arcade bay widths.
 - The entry glass bay looks less set back in photos than the OSM 4 m.
 
+
+### Facade campaign round 3 (2026-12-23): facades as modelled geometry
+
+Script: `research/buildings/east-village/facades.py` (+ `geomkit.py`), headless and re-runnable:
+`blender -b assets/blender/east/east-village.blend --python research/buildings/east-village/facades.py`, then
+`tools/blender/blend2glb.py`. The round-1 objects (canvas-textured precast, a window atlas, curtain-wall bitmaps) sit in
+the hidden collection `src`. Only the BPDA penthouse mesh and the fin lettering are copied from it. Everything else in
+`facades` is rebuilt from the numbers below. There are no photo or window textures: every surface is a plain PBR colour
+with an honest material name.
+
+**Measurements (metres)**
+- Storeys: ground storey 6.4, upper floors 16 x 3.35 (to 60.0). Tan parapet at 61.5; glass spine at 65.5 (BPDA).
+- **Tan precast** (`precast_tan` #e3a970):
+  - A 3 cm x 2 cm horizontal joint groove at every floor line (`precast_joints`).
+  - Cream coping (`precast_coping`) at 61.5 and a parapet inner face.
+- **Window slots**, 1.55 wide, on a 3.1 m bay, **staggered half a bay on alternate floors** (checkerboard). The photo
+  520159972730081 shows this clearly; round 1 had it in spec.json but not in the model.
+  - The slot runs from floor + 0.25 to floor + 3.0 (the top floor to + 3.55). The reveal is 0.22 deep, in precast.
+  - Ribbed spandrel (`spandrel_ribbed` #b47a45), floor + 0.25 to + 0.95: panel face at -0.10 with 5 horizontal ribs
+    (5 cm high, 3.5 cm proud).
+  - White sill on top of the spandrel.
+  - Window (`frame_white`), 2.05 high (the top floor 2.6):
+    - a 6 cm frame ring with a return to the glass at -0.19;
+    - a centre mullion and a low transom 0.55 above the sill.
+  - Glass: about half lit at night (`glassLitRoomWindows`) and half unlit (`glassRoomWindowsDark`).
+  - In total, 432 window units.
+- **East end walls** (8.5 m): two aligned columns 3.5 m apart, with a cream strip between them (2017 view 303449668023356).
+- **Curtain walls**:
+  - Spine: 1.5 m modules. Each floor has a 0.9 m light opaque band (`curtain_panel` #d5d9db) under vision glass, and
+    about 25 % of the columns are fully opaque.
+  - Extruded aluminium mullions (9 cm proud) and transoms, plus a head cap.
+  - The entry bay uses light blue glass (#81b0cd) with the same mullion system.
+- **St Botolph ground storey**:
+  - 6 storefront openings 3.1 wide x 0.5-4.95, with a 0.25 reveal: 3 mullions, sill, transom at 3.95 and head.
+  - Dark plinth 0.5 and a band at 6.1-6.4.
+  - **Arcade** u 33-48.3, 4.4 deep, soffit at 5.4, with soffit lights. **ONE deep granite-clad pier** (u 42.65-44.15,
+    3.1 deep) with galvanised corner angles: corrected from round 1's two piers to match photo 520159972730081.
+  - Set-back storefront with 6 bays and transoms.
+  - Guard booth: cream clapboard with lap lines, white trim, a gable roof and a glazed door.
+- **Entry**:
+  - White fin 0.45 x 3.1, 5.2-22.5, carrying the kept lettering.
+  - Canopy: slab 5.0-5.55 x 8.4 deep with a soffit, 8 downlights, a dark fascia, and a round aluminium column (r 0.34)
+    on a granite base.
+  - Glass bay brought forward above the canopy. 3 dark-framed lobby doors.
+- **Roof**:
+  - Gravel.
+  - Louvred mechanical screen on the spine (u 1.2-30.5): 2.8 high, with louvre blades every 0.55.
+  - Twin cooling towers with intake louvres, fan shrouds, fan discs, hubs and guard bars.
+  - Ducts and 2 AHUs (2023 ortho), and the BPDA penthouse (66-68).
+
+**Budget** (Blender object count = draw calls)
+
+| | Draw calls | Tris | GLB size |
+|---|---|---|---|
+| Before | 12 | 46.2k | 1.63 MB |
+| After | 19 | 45.7k | 1.31 MB |
+
+That is +7 draw calls (11 named surface materials, plus glass lit/unlit, lamps and the sign), within the +15 budget.
+Scene at the Huntington pose: 514 → 521 calls.
+
+**Facades with references**
+- f4, St Botolph (2019-12 Mapillary 520159972730081, 290048652659298, 770402320513456): compare-f4.
+- f3, entry bay, fin and canopy (2019-12 1629667670566254, 478281833288438): compare-f3. The GPS pose was inside Mugar
+  and was re-placed by hand, so the canopy still reads smaller and higher than in the photo. Check the canopy height
+  and depth on a new photo.
+- f7, north glass spine above the YMCA (2026-11 Huntington pano 1177120214880957, also 1631836767910992): compare-f7.
+- f5 and f6, east end, upper floors only (2017-10 303449668023356, oblique, from Mass Ave / Gainsborough).
+
+**Facades WITHOUT usable references.** These are modelled with the same tan pattern and are not invented details.
+The lead should ask the owner for photos:
+- f0: north face of the west wing (30.6 m, faces the YMCA / Hastings roofs). Seen only above about 28 m, from Huntington.
+- f1 and f2: west faces toward Hastings Hall (10 m + 9 m). These face the Hastings roof and light court.
+- Lower ground storey of f5 and f6, the east end at Gainsborough / Mass Ave side: no ground-level photo.
+- Spine ground storey (f7 below the YMCA roofline): hidden from public streets.
+- Rooftop plant: ortho only (no oblique photo).
+
+Compares: `research/buildings/east-village/compare/compare-*.png`. They are captioned with the Mapillary id, the
+licence and the game pose.
