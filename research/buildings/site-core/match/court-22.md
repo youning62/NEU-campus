@@ -54,3 +54,6 @@ Changes:
 | island mulch | dark brown | dark brown chips (in shade in the game at t=14, so darker than the sunlit photo) | yes |
 | trucks / compactor / dock doors | as round 7 | unchanged | as round 7 |
 | chillers + banner | court-22 fit | unchanged (court-24 conflict documented) | as round 7 |
+
+Round 9: the dconifer's dense core is tinted lighter green (leaf_tint (0.20,0.33,0.15)/(0.24,0.37,0.17)).
+It now reads mid-green, close to the photo (panel u 540-640). Nothing else changed.

@@ -66,3 +66,51 @@ its roofline leaves the top of the frame left of u ~300, and its windows get big
 Either the photo shows a part of Snell's east side nearer the court than its footprint, or the court-15 pose family is off on the left.
 The pose uses 4 building landmarks and has a 1-D family. Snell is snell-library.js (not mine), so this goes to the coordinator.
 **Verdict: not a full match** (left building).
+
+## Round 9: the missing left granite building (photo u 0-300). Pose or footprint?
+**a. Ortho (BPDA 2023, aerial.py --bpda --osm):** refs/aerial-court15-left.jpg and refs/aerial-court15-left-annot.jpg
+(camera, the photo's left-edge and u~300 rays, the bench, the back-projected wall base, fa/fb marked).
+- (148-156, 118-128) is tree canopy, the curved walk and beds. It has no straight roof edge and no long building shadow.
+- The only BPDA structures nearby are low:
+  - BOS-90DT0 / BOS-BRCIV: the dock pit walls, -1.3 to 2.7 m.
+  - BOS-629Z0: a curved planter/wall 1.1-2.9 m at (128-142, 118-125).
+- BPDA's Snell (BOS-VISND) matches OSM. NE facade (111.4,112.7)->(126.4,140.7), roofs 18.6/22.9 m with the step at (115.1,119.6).
+  Dock-wing N face (126.4,140.7)->(140.1,133.3), 18.3-22.9 m. East (dock) face from (140.1,133.3) SSE.
+- So there is no evidence for a footprint change.
+
+**b. What the photo's left wall is.** The face at u 0-500 has three horizontal courses: (0,265)-(250,313), (0,305)-(250,347) and (0,148)-(200,200).
+- **Vanishing point:** the courses meet on the horizon (the plinth top, flat at v ~597) at u ≈ 1740-1800.
+  So the wall gets NEARER toward the left and runs into a CONCAVE corner at u ~605 (top v ~35, by the white downpipe).
+- **The face beyond:** it carries 5 storeys of blue windows and is Snell's NE facade. Its roof steps down at u ~1190 (v 155 -> 265),
+  which is BPDA's 22.9/18.6 m step at (115.1,119.6). It ends at u ~1390 with the orange bay below.
+- **Old landmark is wrong:** the corner at u ~605 is the inner corner (126.4,140.7), not the convex corner fa (139.7,132.5) as in court-15-lm.json.
+  At a convex corner the left face would recede to the LEFT. So the left wall should be Snell's dock-wing N face.
+
+**Re-solve** (scratch vpfit.py: points + vanishing points; pose_fit for the points-only runs). Files: match/court-15-r9-lm.json / -r9-pose.json.
+| run | pose | rms | verdict |
+|---|---|---|---|
+| current lm (fa id), for reference | 156.18,112.00 eye 1.6 yaw 117.5 hfov 100 | 1.17 % | OK, but the left wall recedes the wrong way (VP of the N face at u 980, photo 1750) |
+| corrected id (inner corner), points only, hfov 100, eye 1.3 / 1.55 / 1.8 | ~147.5,111.1 yaw 118.4 pitch 7 | 2.83 / 2.82 / 2.82 % | CHECK; the inner corner roof needs dv +115 |
+| same, hfov 106 / 110 / 115 | 143.5 / 141.1 / 138.6, z ~110.9 | 3.32 / 3.73 / 4.34 % | BAD |
+| + both vanishing points (N face u 1750, NE facade ~3900), eye 1.3-1.8, hfov 60-120 free | 155.49,115.64 eye 1.8 yaw 107.6 hfov 97 | 4.37 % | BAD (N-face VP off by ~900 px) |
+| any OSM Snell edge as the near face + its end as the corner + VP (brute force) | best 162.5,140 (outside the court) | >= 5.1 % | BAD |
+| fa id + dock-face VP (H0) / inner-corner id + N-face VP (H1), free | | 8.0 / 8.4 % | BAD |
+
+**Answer:**
+- **No pose within ~1 m works.** At every pose that keeps the right side OK, the modelled dock face lies at u 0-300 but recedes to the LEFT.
+  The photo's wall recedes to the RIGHT with its vanishing point ~41.8 deg right of the view axis.
+- **Implied wall:** at the current pose that is a wall running WNW (yaw ~76) about 12 m from the camera, roughly (154,124) -> (148,122.5).
+  The ortho rules that out.
+- **Footprint change: not proposed.** Neither OSM nor BPDA nor the ortho supports one, so nothing goes to the Snell agent.
+- **What this means:** the court-15 pose is wrong. It rests on a mis-identified corner, and with the identity corrected it no longer reaches OK (2.8 %).
+  The photo also seems nearer to Snell than any pose that fits the right side; the inner-corner roof sits 115 px higher than the model allows.
+- **Caveat:** the court-15 positions (drum, bollard, seat-wall end, small conifer, rhododendron, tables, bins) were placed by projecting at the old pose.
+  They are self-consistent with it but not independently confirmed. Nothing moved this round; a new pose needs more landmarks with heights
+  (e.g. Curry's cantilever soffit, Snell window columns) before relayout.
+
+Round 9 colour: rhododendron leaf_tint (0.19,0.29,0.13)x3 + (0.26,0.35,0.17). It now reads mid-green with lighter cards instead of near-black.
+| element | photo | game r9 | match |
+|---|---|---|---|
+| rhododendron colour | mid green | mid green, lighter cards | yes |
+| left granite building u 0-300 | concave-corner N face | missing; pose problem, see above | no |
+| everything else | as round 8 | unchanged | as round 8 |

@@ -1,5 +1,5 @@
 """Headless: build assets/blender/core/site-sculpture-court.blend from src/world/b/core/_site/court-plan.json.
-blender -b --python .agent/site-core/bl/court_build.py
+blender -b --python research/buildings/site-core/court/court_build.py
 Game coords (x east, z south, y up) -> Blender (x, -z, y)."""
 import bpy, bmesh, json, math, random, sys
 sys.path.append("/usr/local/lib/python3.13/site-packages")
@@ -52,10 +52,29 @@ px = np.dstack([base, base, base, np.ones_like(base)]).astype(np.float32)
 img.pixels.foreach_set(px.ravel()); img.pack()
 MT = mat_vc('court-tint', 0.0, 0.92, img)
 MV = mat_vc('court-vc', 0.0, 0.7)
+# round 8: coarse shredded-bark mulch texture (1 m tile on the world UVs): dark brown chips, varied tones, dark gaps
+NB = 512; gb = np.random.default_rng(23)
+bk_ = np.zeros((NB, NB, 3), np.float32) + np.array([0.13, 0.09, 0.065], np.float32)   # shadowed gaps between chips
+yy, xx = np.mgrid[0:NB, 0:NB]
+for _ in range(4000):   # elongated chips 1.5-5 cm (8-26 px), random orientation, wrap-around
+    cx, cy = gb.uniform(0, NB, 2); L = gb.uniform(8, 26); Wd = L * gb.uniform(0.25, 0.5); a = gb.uniform(0, np.pi)
+    tone = np.array([0.36, 0.25, 0.17]) * gb.uniform(0.55, 1.35) + gb.normal(0, 0.015, 3)
+    if gb.random() < 0.12: tone = np.array([0.52, 0.40, 0.30]) * gb.uniform(0.8, 1.1)    # a few pale weathered chips
+    x0, x1, y0, y1 = int(cx - L) - 1, int(cx + L) + 2, int(cy - L) - 1, int(cy + L) + 2
+    sx_ = np.arange(x0, x1) % NB; sy_ = np.arange(y0, y1) % NB
+    dx = np.arange(x0, x1)[None, :] - cx; dy = np.arange(y0, y1)[:, None] - cy
+    u = dx * np.cos(a) + dy * np.sin(a); v = -dx * np.sin(a) + dy * np.cos(a)
+    m = (u / L) ** 2 + (v / Wd) ** 2 < 0.25
+    shade = (0.85 + 0.3 * (v / Wd))[..., None]                       # a little relief across each chip
+    patch = bk_[np.ix_(sy_, sx_)]; patch[m] = np.clip(tone * shade[m], 0, 1); bk_[np.ix_(sy_, sx_)] = patch
+bimg = bpy.data.images.new('court_barkmulch', NB, NB, alpha=False)
+bimg.pixels.foreach_set(np.dstack([bk_, np.ones((NB, NB), np.float32)]).astype(np.float32).ravel()); bimg.pack()
+MMU = mat_vc('court-mulch', 0.0, 1.0, bimg)   # bed mulch: own mesh so the JS can turn off its shadow casting
+MMU15 = mat_vc('court-mulch-i15', 0.0, 1.0, bimg)   # island 15 alone: receive-shadow acne grid there (JS turns its receiving off)
 MM = mat_vc('court-metal', 0.75, 0.35)
 ML = bpy.data.materials.new('lamp-court'); ML.use_nodes = True
 lb = ML.node_tree.nodes['Principled BSDF']; lb.inputs['Base Color'].default_value = hexcol('#f6efdc'); lb.inputs['Emission Color'].default_value = hexcol('#ffd9a0'); lb.inputs['Emission Strength'].default_value = 1.0; lb.inputs['Roughness'].default_value = 0.3
-simg = bpy.data.images.load(REPO + '/.agent/site-core/court_signs.png'); simg.pack()
+simg = bpy.data.images.load(REPO + '/research/buildings/site-core/court/court_signs.png'); simg.pack()
 MS = bpy.data.materials.new('court-signs'); MS.use_nodes = True
 sb = MS.node_tree.nodes['Principled BSDF']; st = MS.node_tree.nodes.new('ShaderNodeTexImage'); st.image = simg
 MS.node_tree.links.new(st.outputs['Color'], sb.inputs['Base Color']); sb.inputs['Roughness'].default_value = 0.8
@@ -85,7 +104,7 @@ class Bucket:
             me.color_attributes.active_color = me.color_attributes['Col']; me.color_attributes.render_color_index = me.color_attributes.find('Col')
         return ob
 
-BK = {k: Bucket('site-sculpture-court:' + k, m) for k, m in (('brick', MB), ('asphalt', MA), ('granite', MG), ('tint', MT), ('vc', MV), ('metal', MM), ('lamp', ML), ('signs', MS))}
+BK = {k: Bucket('site-sculpture-court:' + k, m) for k, m in (('brick', MB), ('asphalt', MA), ('granite', MG), ('tint', MT), ('vc', MV), ('mulch', MMU), ('mulch15', MMU15), ('metal', MM), ('lamp', ML), ('signs', MS))}
 W = lambda x, z, y: Vector((x, -z, y))
 WHITE = (1, 1, 1, 1)
 
@@ -212,11 +231,11 @@ def curb_line(bk, pts, w, y0, y1, side=0.0, col=WHITE):
         r = [list(p) for p in list(q.exterior.coords)[:-1]]
         flat(bk, [r], y1, col); walls(bk, r, y0, y1, col, True)
 
-C = {k: vcol(v) for k, v in dict(lawn='#86a456', mulch='#6f513a', fill='#8f8a62', conc='#dedbd3', flag='#b5b0a5', shrub='#4b6e3c', yew='#3d5e32',
+C = {k: vcol(v) for k, v in dict(lawn='#86a456', mulch='#ffffff', fill='#8f8a62', conc='#dedbd3', flag='#b5b0a5', shrub='#4b6e3c', yew='#3d5e32',
      rock='#a59f94', rock2='#8a847a', black='#1c1d1e', white='#e8e8e4', bench='#eeeeea', bronze='#5f8f78', bronze2='#4f7c66', red='#b4262c',
      sphere='#1a1a1b', ped='#e6e4de', basin='#3a3936', booth='#a3a7a9', slate='#4a4d52', orange='#f06a14', truck='#f2f2ef', cab='#e9e9e5',
      glass='#2a3038', tyre='#151515', dockwall='#d0cdc4', wasph='#ad9b8b', rasph='#77736f', pasph='#6e6a66', bark='#5a524a', birchb='#dcd8cf', needle='#2f4a2e', needle2='#3a5636', rbark='#7a5a44', door='#6e7072', bumper='#141414', chill='#efefec', fan='#2c2e30', frame='#dcdcd6',
-     scrim='#202022', wood='#7a5a3a', water='#203a3a', galv='#a6aaad', stain='#c9ccd0', post='#202020', pond_edge='#7d776c', bigbelly='#6a6f73').items()}
+     scrim='#202022', wood='#7a5a3a', water='#203a3a', galv='#a6aaad', stain='#c9ccd0', post='#202020', pond_edge='#7d776c', bigbelly='#2b3440').items()}
 
 # ================================================================== court surfaces (at grade)
 YA, YB, YP, YL, YBED, YCURB = 0.07, 0.072, 0.072, 0.08, 0.12, 0.17
@@ -228,8 +247,12 @@ for p in P['apron']: slab(BK['tint'], p, 0.0, YA, C['wasph'])   # worn light-gre
 for p in P['fill']: slab(BK['tint'], p, 0.0, 0.09, C['fill'])
 for r in P['lawns']:
     slab(BK['tint'], r, 0.0, YL, C['lawn']); curb_ring(BK['granite'], r, 0.15, 0.0, YCURB - 0.03, True)
-for r in P['beds']:
-    slab(BK['tint'], r, 0.0, YBED, C['mulch']); curb_ring(BK['granite'], r, 0.2, 0.0, YCURB, True)
+GRAN = vcol('#85827b')   # round 7: granite grey (the stone material under WHITE read as a white slab in court-15)
+for bi_, r in enumerate(P['beds']):
+    if bi_ == 0:   # island 15 (court-15): bold granite curb ~0.3 x 0.3 m, mulch mounded inside it
+        slab(BK['mulch15'], r, 0.0, 0.24, C['mulch'], sides=False); curb_ring(BK['tint'], r, 0.3, 0.0, 0.3, True, GRAN)
+    else:
+        slab(BK['mulch'], r, 0.0, YBED, C['mulch'], sides=False); curb_ring(BK['granite'], r, 0.2, 0.0, YCURB, True)
 # path curbs (granite, both edges of the brick bands)
 from shapely.geometry import LineString as _LS
 for key in ('main', 'branch'):
@@ -263,10 +286,9 @@ for x, z, r in P['props']['boulders']: sphere(BK['tint'], x, z, r * 0.3, r, 8, 5
 pr = P['props']
 # bollard lights: black ribbed column 0.95 m, lens band + cap
 for x, z in pr['bollards']:
-    cyl(BK['vc'], x, z, 0.0, 0.11, 0.11, 0.72, 10, C['black'], top=False)
-    for k in range(4): cyl(BK['vc'], x, z, 0.08 + k * 0.15, 0.118, 0.118, 0.05, 10, C['black'], top=False)
-    cyl(BK['lamp'], x, z, 0.72, 0.105, 0.105, 0.14, 10, WHITE, top=False)
-    cyl(BK['vc'], x, z, 0.86, 0.125, 0.09, 0.08, 10, C['black'])
+    # round 8 (court-22 / court-24): plain dark-grey cylinder, no white lens band, slightly darker cap
+    cyl(BK['vc'], x, z, 0.0, 0.11, 0.11, 0.84, 12, vcol('#4b4e51'), top=False)
+    cyl(BK['vc'], x, z, 0.84, 0.115, 0.10, 0.07, 12, vcol('#36383a'))
 # round black perforated-steel tables with four attached round seats on curved arms (court-15 dining area)
 for x, z in pr['tables']:
     cyl(BK['vc'], x, z, 0.72, 0.48, 0.48, 0.025, 16, C['black'])
@@ -276,9 +298,14 @@ for x, z in pr['tables']:
         tube(BK['vc'], [(x + ca * 0.05, z + sa * 0.05, 0.12), (x + ca * 0.45, z + sa * 0.45, 0.08), (x + ca * 0.78, z + sa * 0.78, 0.2), (x + ca * 0.8, z + sa * 0.8, 0.43)], 0.025, C['black'], 4)
         cyl(BK['vc'], x + ca * 0.8, z + sa * 0.8, 0.43, 0.19, 0.19, 0.025, 12, C['black'])
 # brick drums with granite caps
-for x, z, r in pr['drums']:
-    cyl(BK['brick'], x, z, 0.0, r, r, 0.42, 20, WHITE, top=False)
-    cyl(BK['granite'], x, z, 0.42, r + 0.05, r + 0.05, 0.12, 20, WHITE)
+for x, z, r in pr['drums']:   # round 7 (court-15): fat red-brick drum with a thick domed granite cap (~0.25 m)
+    # round 8 (court-15 crop): almost a cylinder, ~0.88 m: red brick body to 0.60, thick grey granite cap (0.60-0.78 band,
+    # rounded shoulder, low dome to 0.88)
+    cyl(BK['brick'], x, z, 0.0, r, r, 0.60, 28, WHITE, top=False)
+    cyl(BK['tint'], x, z, 0.60, r + 0.04, r + 0.04, 0.18, 28, GRAN, top=False)
+    cyl(BK['tint'], x, z, 0.78, r + 0.04, r * 0.88, 0.05, 28, GRAN, top=False)
+    cyl(BK['tint'], x, z, 0.83, r * 0.88, r * 0.5, 0.04, 28, GRAN, top=False)
+    cyl(BK['tint'], x, z, 0.87, r * 0.5, r * 0.15, 0.01, 28, GRAN, top=True)
 for x, z, r, h, k in pr.get('piers', []):
     cyl(BK['granite'] if k == 'g' else BK['tint'], x, z, 0.0, r, r * 0.96, h, 16, WHITE if k == 'g' else vcol('#b9b3aa'))
 # BigBelly bins (pairs)
@@ -307,10 +334,10 @@ if 'pts' in sw:   # smooth the measured points (Chaikin) -> curved wall closing 
 else:
     cx, cz = sw['c']; n = 18
     arc = [(cx + math.cos(sw['a0'] + (sw['a1'] - sw['a0']) * i / n) * sw['r'], cz + math.sin(sw['a0'] + (sw['a1'] - sw['a0']) * i / n) * sw['r']) for i in range(n + 1)]
-curb_line(BK['brick'], arc, 0.46, 0.0, 0.40)                 # red brick seat-wall body (court-15), ~3 m of arc
-curb_line(BK['granite'], arc, 0.60, 0.38, 0.48)               # thick granite cap overhanging the brick ~7 cm ...
-curb_line(BK['granite'], arc, 0.54, 0.48, 0.53)               # ... rounded off in two steps
-curb_line(BK['granite'], arc, 0.42, 0.53, 0.555)
+curb_line(BK['brick'], arc, 0.46, 0.0, 0.45)                 # red brick seat-wall body (court-15), same height as the drum
+curb_line(BK['tint'], arc, 0.60, 0.45, 0.58, col=GRAN)         # thick grey granite cap (~0.25 m) overhanging the brick ...
+curb_line(BK['tint'], arc, 0.52, 0.58, 0.65, col=GRAN)         # ... rounded off in two steps
+curb_line(BK['tint'], arc, 0.36, 0.65, 0.70, col=GRAN)
 from shapely.geometry import Polygon as _SP, Point as SPt
 # ------------------------------------------------------------------ tall trees (hand-modelled; bare in winter, conifers)
 trnd = random.Random(11)
@@ -355,7 +382,7 @@ KB = treekit.Batch('site-sculpture-court:trees')
 for ti, (k, x, z, h, r) in enumerate(pr.get('trees', [])):
     y0 = YBED if any(_SP(b).contains(SPt(x, z)) for b in P['beds']) else 0.0
     loc = (x, -z, y0); sd = 100 + ti
-    if k == 'decid' and r >= 0.33: KB.bare_tree(sd, h, dbh=0.72, form='vase', loc=loc, crown_base=5.5, bark='#4a4038')   # round 6b: dark grey-brown, broad spreading crown   # court-22 mature trunk ~0.7 m dbh   # court-22 mature trunk: clear to ~8 m
+    if k == 'decid' and r >= 0.33: KB.bare_tree(sd, h, dbh=0.5, form='vase', loc=loc, crown_base=5.5, bark='#675d53')   # round 8: grey-brown bark, ~0.6 m at the base (court-22 / court-24 pale trunk)   # round 6b: dark grey-brown, broad spreading crown   # court-22 mature trunk ~0.7 m dbh   # court-22 mature trunk: clear to ~8 m
     elif k == 'decid': KB.bare_tree(sd, h, dbh=min(0.7, 2 * r * 1.1), form='oval', loc=loc)
     elif k == 'multi':   # court-15: 5-stem clump, light bark (pick a seed whose stem draw gives 5)
         for sd5 in range(sd, sd + 400):
@@ -366,7 +393,7 @@ for ti, (k, x, z, h, r) in enumerate(pr.get('trees', [])):
     elif k == 'conifer': KB.conifer(sd, h, kind='yew' if h < 3.5 else ('fir' if ti % 2 else 'spruce'), loc=loc)
     elif k == 'redwood': KB.conifer(sd, h, kind='dawn_redwood', loc=loc)
     elif k == 'dconifer':   # court-22: dense conical evergreen at the island tip (two overlapping spruce card sets)
-        KB.conifer(sd, h, kind='fir', loc=loc)   # round 6b: one small ~3 m fir
+        KB.conifer(sd, h * 1.05, kind='spruce', loc=loc); KB.conifer(sd + 37, h * 0.85, kind='yew', loc=loc, leaf_tint=[(0.20, 0.33, 0.15), (0.24, 0.37, 0.17)])   # round 8: dense compact ~3 m (pointed spruce + a dense yew-card core); round 9: lighter green core
 # sculptures (stylised impressions)
 s_ = pr['sphere']; x, z = s_['c']
 cyl(BK['tint'], x, z, 0.0, s_['basin'], s_['basin'], 0.22, 32, C['basin']); cyl(BK['metal'], x, z, 0.22, s_['basin'] - 0.18, s_['basin'] - 0.18, 0.005, 32, C['water'])
@@ -417,8 +444,18 @@ for i in range(0, len(cp) - 4, 4):
 # shrubs (yews / rhododendrons; some with string lights)
 for si, sh in enumerate(pr['shrubs']):
     x, z, r, h, lit = sh[:5]
-    if len(sh) > 5:   # low shrubs in the court-15 crescent mulch
+    if len(sh) > 5 and sh[5] == 'low':   # low shrubs in the court-15 crescent mulch
         KB.shrub(500 + si, kind='boxwood', size=0.6, loc=(x, -z, YBED)); continue
+    if len(sh) > 5 and sh[5] == 'bare':  # round 8: low bare twiggy shrubs in the island-22 tip mulch (court-22)
+        KB.shrub(500 + si, kind='winter_bare', size=h, loc=(x, -z, YBED)); continue
+    if len(sh) > 5 and sh[5] == 'rhodo':   # round 8 (court-15): one big rhododendron, string lights
+        kind, size = 'rhodo', h
+        KB.shrub(500 + si, kind=kind, size=size, loc=(x, -z, YBED), leaf_tint=[(0.19, 0.29, 0.13)] * 3 + [(0.26, 0.35, 0.17)])   # round 9: lifted from the stock dark green
+        rx = size * 0.8
+        for k in range(40):
+            t, p = rnd.uniform(0.3, 1.5), rnd.uniform(0, 6.28)
+            box(BK['lamp'], x + rx * math.sin(t) * math.cos(p), z + rx * math.sin(t) * math.sin(p), YBED + size * 0.45 + size * 0.5 * math.cos(t), 0.04, 0.04, 0.04, 0, WHITE)
+        continue
     kind = 'rhodo' if (lit or rnd.random() < 0.4) else 'boxwood'
     size = max(0.8, h * (1.25 if kind == 'rhodo' else 1.0))
     KB.shrub(500 + si, kind=kind, size=size, loc=(x, -z, YBED))
@@ -649,28 +686,29 @@ for x, z, a, by, pitch in P['props']['trucks']:
 x, z, a, by, pitch = P['props']['compactor']; tb = Tilt(BK['vc'], x, z, by, a, pitch)
 box(tb, x, z, by, 3.6, 2.1, 1.75, a, vcol('#18191a')); box(tb, x, z, by + 1.75, 3.2, 1.9, 0.25, a, vcol('#222324'))
 c, s = math.cos(a), math.sin(a); box(tb, x - c * 1.2, z - s * 1.2, by + 1.75, 1.0, 2.0, 0.7, a, vcol('#1d1e1f'))
-for x, z, a in P['props']['chillers']:
+for x, z, a, *_r in P['props']['chillers']:
+    by, pch = (list(_r) + [DY, 0.0])[:2]; tb = Tilt(BK['vc'], x, z, by, a, pch)   # round 7: on the upper ramp, pitched with it
     c, s_ = math.cos(a), math.sin(a)
-    box(BK['vc'], x, z, DY + 0.25, 7.2, 2.3, 0.55, a, vcol('#2a2b2d'))                  # trailer chassis
+    box(tb, x, z, by + 0.25, 7.2, 2.3, 0.55, a, vcol('#2a2b2d'))                  # trailer chassis
     for du in (-2.6, 2.4):
         for dv in (-0.95, 0.95):
-            cyl(BK['vc'], x + c * du - s_ * dv, z + s_ * du + c * dv, DY, 0.4, 0.4, 0.3, 10, C['tyre'], top=False)
-    box(BK['vc'], x, z, DY + 0.8, 7.2, 2.5, 0.12, a, C['frame'])                        # deck
-    box(BK['vc'], x, z, DY + 0.92, 7.0, 2.45, 2.55, a, C['chill'])                     # white chiller housing
+            cyl(tb, x + c * du - s_ * dv, z + s_ * du + c * dv, by, 0.4, 0.4, 0.3, 10, C['tyre'], top=False)
+    box(tb, x, z, by + 0.8, 7.2, 2.5, 0.12, a, C['frame'])                        # deck
+    box(tb, x, z, by + 0.92, 7.0, 2.45, 2.55, a, C['chill'])                     # white chiller housing
     for sd in (-1, 1):
-        box(BK['vc'], x - s_ * sd * 1.235, z + c * sd * 1.235, DY + 1.25, 6.4, 0.03, 1.7, a, C['fan'])   # side coil louvres
-        for k in range(4): box(BK['vc'], x + c * (-2.6 + k * 1.7) - s_ * sd * 1.24, z + s_ * (-2.6 + k * 1.7) + c * sd * 1.24, DY + 1.0, 0.06, 0.03, 2.4, a, vcol('#d6d6d2'))
-    for k in range(4): cyl(BK['vc'], x + c * (-2.55 + k * 1.7), z + s_ * (-2.55 + k * 1.7), DY + 3.47, 0.55, 0.55, 0.12, 12, C['fan'])   # top fans
+        box(tb, x - s_ * sd * 1.235, z + c * sd * 1.235, by + 1.25, 6.4, 0.03, 1.7, a, C['fan'])   # side coil louvres
+        for k in range(4): box(tb, x + c * (-2.6 + k * 1.7) - s_ * sd * 1.24, z + s_ * (-2.6 + k * 1.7) + c * sd * 1.24, by + 1.0, 0.06, 0.03, 2.4, a, vcol('#d6d6d2'))
+    for k in range(4): cyl(tb, x + c * (-2.55 + k * 1.7), z + s_ * (-2.55 + k * 1.7), by + 3.47, 0.55, 0.55, 0.12, 12, C['fan'])   # top fans
     ex, ez = x + c * 3.51, z + s_ * 3.51                                                  # plain end panel facing up the ramp
-    box(BK['vc'], ex, ez, DY + 1.0, 0.02, 2.2, 2.3, a, vcol('#f7f7f4'))
+    box(tb, ex, ez, by + 1.0, 0.02, 2.2, 2.3, a, vcol('#f7f7f4'))
 # temporary scrim fence + banner in front of the chillers (faces the ramp)
 (fx0, fz0), (fx1, fz1) = P['props']['scrim']
-L = math.dist((fx0, fz0), (fx1, fz1)); a = math.atan2(fz1 - fz0, fx1 - fx0)
-box(BK['vc'], (fx0 + fx1) / 2, (fz0 + fz1) / 2, DY, L, 0.03, 2.0, a, C['scrim'])
-for t in (0, 0.5, 1): cyl(BK['vc'], fx0 + (fx1 - fx0) * t, fz0 + (fz1 - fz0) * t, DY, 0.03, 0.03, 2.05, 6, vcol('#808284'))
+SY = sum(P['props'].get('scrimY', [DY, DY])) / 2; L = math.dist((fx0, fz0), (fx1, fz1)); a = math.atan2(fz1 - fz0, fx1 - fx0)
+box(BK['vc'], (fx0 + fx1) / 2, (fz0 + fz1) / 2, SY, L, 0.03, 2.0, a, C['scrim'])
+for t in (0, 0.5, 1): cyl(BK['vc'], fx0 + (fx1 - fx0) * t, fz0 + (fz1 - fz0) * t, SY, 0.03, 0.03, 2.05, 6, vcol('#808284'))
 c, s = math.cos(a), math.sin(a); nx, nz = s, -c                  # banner on the ramp side (+x)
 if nx < 0: nx, nz = -nx, -nz
-q = [W(fx0 + nx * 0.03, fz0 + nz * 0.03, DY + 0.3), W(fx1 + nx * 0.03, fz1 + nz * 0.03, DY + 0.3), W(fx1 + nx * 0.03, fz1 + nz * 0.03, DY + 1.8), W(fx0 + nx * 0.03, fz0 + nz * 0.03, DY + 1.8)]
+q = [W(fx0 + nx * 0.03, fz0 + nz * 0.03, SY + 0.3), W(fx1 + nx * 0.03, fz1 + nz * 0.03, SY + 0.3), W(fx1 + nx * 0.03, fz1 + nz * 0.03, SY + 1.8), W(fx0 + nx * 0.03, fz0 + nz * 0.03, SY + 1.8)]
 uvb = [(0.68, 0.5), (0.0, 0.5), (0.0, 1.0), (0.68, 1.0)]   # u runs right-to-left along fx0->fx1 (text read from the ramp)
 if ((q[1] - q[0]).cross(q[3] - q[0])).dot(Vector((nx, -nz, 0))) < 0: q = [q[1], q[0], q[3], q[2]]; uvb = [uvb[1], uvb[0], uvb[3], uvb[2]]
 BK['signs'].face(q, WHITE, uvb)
