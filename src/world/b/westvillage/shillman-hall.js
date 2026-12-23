@@ -40,7 +40,7 @@ const BRONZE = '#8a6f5c';   // cast seal
 const LETTER = { color: '#3b3530', font: '600 46px Georgia, "Times New Roman", serif' };
 const C = [-93.65, 235.90], R = 30.21, TH0 = 83.24, TH1 = 17.14;     // arc (deg, game x/z)
 const COL_H = 4.0, FAS = 5.4, CW_TOP = 16.3, TOP = 18.5, WING = 17.5, TOWER = 20.5;
-const STOREY = (CW_TOP - FAS) / 3, BAYS = 12, PANES = 3, RECESS = 2.5;
+const STOREY = (CW_TOP - FAS) / 3, BAYS = 9, PANES = 2, RECESS = 2.5;   // round 3: 9 bays x 2 wide panes (Commons 03)
 const BANDS = [[4.7, 5.15, 0.08], [9.4, 9.65, 0.05], [13.6, 13.85, 0.05]];
 const WIN_LV = [[1.4, 3.3], [6.1, 8.0], [10.5, 12.4], [14.6, 16.3]];
 const PIER_LV = [[0.9, 3.7], [5.8, 8.7], [9.5, 12.4], [13.2, 15.9], [16.6, 17.9]];
@@ -237,10 +237,10 @@ export async function build(ctx) {
   const OW = -RECESS;
   rq(A, 'shBrick', RUN, 0, RUN.tot, 0.6, COL_H, OW);
   rq(A, 'shPrecast', RUN, 0, RUN.tot, 0, 0.6, OW + 0.04);
-  const ent0 = 5 * BAY, ent1 = 7 * BAY;
+  const ent0 = 4 * BAY, ent1 = 5 * BAY;
   for (let b = 0; b < BAYS; b++) {
     const s0 = b * BAY;
-    if (b === 5 || b === 6) continue;
+    if (b === 4) continue;
     const wa = s0 + 0.55, wb = s0 + BAY - 0.55, ya = 0.65, yb = 3.25;
     rq(A, litKey(0.6), RUN, wa, wb, ya, yb, OW + 0.03);
     hbar(A, 'shFrame', RUN, wa, wb, ya, ya + 0.08, OW, OW + 0.08); hbar(A, 'shFrame', RUN, wa, wb, yb - 0.08, yb, OW, OW + 0.08);
@@ -255,7 +255,7 @@ export async function build(ctx) {
   for (const s of [ent0 + BAY * 0.5, ent0 + BAY * 1.5]) { const p = RUN.Q(s, OW + 0.15); B.box(1.6, 0.04, 0.3, p[0], 0.15, p[1], 0, 'shPrecast'); }
   // round precast columns at the bay lines (not at the entrance centre line)
   const cols = [];
-  for (let b = 1; b < BAYS; b++) if (b !== 6) cols.push(RUN.Q(b * BAY, -0.55));
+  for (let b = 1; b < BAYS; b++) if (b !== 2) cols.push(RUN.Q(b * BAY, -0.55));   // columns on the bay lines, line 2 empty (Commons 03)
   for (const [x, z] of cols) {
     B.cyl(0.4, 0.4, COL_H, x, 0, z, 16, 'shPrecast');
     B.box(0.95, 0.25, 0.95, x, 0, z, 0, 'shPrecast');

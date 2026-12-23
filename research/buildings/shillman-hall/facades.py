@@ -25,7 +25,11 @@ bkit.reset_scene()
 # ------------------------------------------------------------------ measured constants (spec.md)
 C, R, TH0, TH1 = (-93.65, 235.90), 30.21, 83.24, 17.14                 # arc (deg, game x/z)
 COL_H, FAS, CW_TOP, TOP, WING, TOWER = 4.0, 5.4, 16.3, 18.5, 17.5, 20.5
-STOREY, BAYS, PANES, RECESS = (CW_TOP - FAS) / 3, 12, 3, 2.5
+# round 3 (Commons 'Shillman Hall 03', sunlit; scale from the SW tower: seal 2.6 m = 115 px, arc ~12 % closer):
+# heavy fins (9-10 px) every 2 panes, fin spacing ~4.8 m -> 9 bays x 2 wide panes (2.4 x 1.1 m), 3 pane rows per storey;
+# one 1.8 m 2-light window per bay on the ground floor, a glazed door in bay 0; columns on the bay lines, line 2 empty.
+STOREY, BAYS, PANES, RECESS = (CW_TOP - FAS) / 3, 9, 2, 2.5
+NO_COL = (2,)                                    # bay lines without a column (Commons 03); east half unverified
 BANDS = [(4.7, 5.15, 0.08), (9.4, 9.65, 0.05), (13.6, 13.85, 0.05)]
 WIN_LV = [(1.4, 3.3), (6.1, 8.0), (10.5, 12.4), (14.6, 16.3)]
 PIER_LV = [(0.9, 3.7), (5.8, 8.7), (9.5, 12.4), (13.2, 15.9), (16.6, 17.9)]
@@ -128,23 +132,24 @@ for F in FA.frames:                              # fascia 4.0-5.4, attic 16.3-18
 FA.frames[0].face(g, PC, 'l', 0, 0, COL_H, FAS, OG - OF - 2.4, 0)
 FA.frames[-1].face(g, PC, 'r', FA.frames[-1].len, FA.frames[-1].len, COL_H, FAS, OG - OF - 2.4, 0)
 # lettering (raised dark serif caps): attic and fascia
-fit_letters(lambda s: FA.at(s), 'NORTHEASTERN   UNIVERSITY', FA.tot / 2, 16.95, 1.0, 25 * 1.02 - 0.6, LET)
+fit_letters(lambda s: FA.at(s), 'NORTHEASTERN   UNIVERSITY', FA.tot / 2, 16.95, 1.0, 25 * 1.5 - 0.8, LET)   # ~1.5 m per letter (Commons 03)
 fit_letters(lambda s: FA.at(s), 'SHILLMAN HALL', FA.tot / 2, 4.42, 0.55, 13 * 0.5 - 0.3, LET, depth=0.04)
 
 # recessed ground storey (brick, 2.5 m behind the fascia): one white-framed 3-light window per bay, entrance glazing
 IN = Run(offset_pts(pts, -RECESS))
 IB = IN.tot / BAYS
-ent = (5, 6)
+ent = (4,)                                       # middle bay: entrance storefront (under SHILLMAN HALL)
+door_bays = (0,)                                 # glazed door next to the SW pier (Commons 03)
 for b in range(BAYS):
     for j in range(PANES):
         F = IN.frames[b * PANES + j]
-        if b in ent:                                     # storefront: full-height glass, transoms, door leaves
+        if b in ent or b in door_bays:                   # storefront / door: full-height glass, transom, door leaves
             F.wall(g, BRICK, 0, F.len, COL_H - 0.3, COL_H)
-            opening(g, F, 0, F.len, 0.0, COL_H - 0.3, 0.05, BRICK, 'glassLitShillman', FRAME, 3 if j == 1 else 2, 1,
+            opening(g, F, 0, F.len, 0.0, COL_H - 0.3, 0.05, BRICK, 'glassLitShillman', FRAME, 2, 1,
                     fw=0.05, mw=0.06, rowy=[2.5 / (COL_H - 0.3)], reveal=False)
             continue
-        a = 0.5 if j == 0 else 0.0
-        bb = F.len - 0.5 if j == PANES - 1 else F.len
+        a = F.len - 0.9 if j == 0 else 0.0           # one 1.8 m window per bay, centred on the facet joint (2 lights)
+        bb = 0.9 if j == PANES - 1 else F.len
         F.wall(g, BRICK, 0, F.len, 0.6, COL_H, [(a, bb, 0.65, 3.25)])
         F.box(g, PC, 0, F.len, 0, 0.6, 0, 0.04, 'nu')
         opening(g, F, a, bb, 0.65, 3.25, 0.12, BRICK, glass(0.6), FRAME, 1, 1, fw=0.05 if 0 < j < 2 else 0.07, mw=0.05,
@@ -161,15 +166,15 @@ IN.frames[-1].face(g, BRICK, 'l', IN.frames[-1].len, 0, 0, COL_H, 0, RECESS + OF
 # round precast columns on the bay lines (none on the entrance centre line): lathe profile + square plinth
 PROFILE = [(0.0, 0.25), (0.44, 0.25), (0.46, 0.30), (0.44, 0.38), (0.40, 0.44), (0.40, 3.50), (0.43, 3.58), (0.47, 3.68),
            (0.52, 3.78), (0.52, COL_H)]
-for b in range(1, BAYS):
-    if b == 6:
+for b in range(1, BAYS):                           # columns on the bay lines (the run centre is mid-bay)
+    if b in NO_COL:
         continue
     F, u = RUN.at(b * BAY)
     x, z = F.xz(u, -0.55)
     lathe(g, PC, x, z, PROFILE, n=16)
     Q = Frame((x - 0.475, z), (x + 0.475, z))
     Q.box(g, PC, 0, 0.95, 0, 0.25, -0.475, 0.475, 'nslru')
-for b in range(BAYS):                                   # soffit downlights
+for b in range(BAYS):                                   # soffit downlights, one per bay
     F, u = RUN.at((b + 0.5) * BAY)
     x, z = F.xz(u, -1.2)
     g.poly(LAMP, [(x - 0.17, COL_H - 0.03, z - 0.17), (x + 0.17, COL_H - 0.03, z - 0.17), (x + 0.17, COL_H - 0.03, z + 0.17), (x - 0.17, COL_H - 0.03, z + 0.17)][::-1])
