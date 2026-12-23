@@ -38,6 +38,9 @@ const LOWP = [[-114.8, -118.4], [-113.5, -119.1], [-112.5, -119.7], [-111.2, -11
 
 export async function build(ctx) {
   const B = new Batch();
+  // Bs: entry terrace, steps, pergolas, signs, lamps (kept from JS in the Blender source, see
+  // research/buildings/stetson-west/facades.py); B: the building itself (replaced by the Blender facades when the GLB exists)
+  const Bs = new Batch();
   const S = new Signs(1024, 512);
   const bronze = { font: '600 64px "Helvetica Neue", Arial, sans-serif', fg: '#4a3a2c', h: 76, pad: 8 };
   const sStetson = S.text('STETSON', bronze), sHall = S.text('HALL', bronze), sWest = S.text('WEST', bronze);
@@ -106,28 +109,28 @@ export async function build(ctx) {
     B.box(M.smooth, PF, FW, e0 - 0.35, e0, 0, eT + 0.45, -0.05, 0.6);
     B.box(M.smooth, PF, FW, e1, e1 + 0.35, 0, eT + 0.45, -0.05, 0.6);
     B.box(M.smooth, PF, FW, e0 - 0.35, e1 + 0.35, eT, eT + 0.45, -0.05, 0.6, 'ftdlr');
-    S.quad(B, FW, (e0 + e1) / 2, eT + 0.07, 0.32, sNeu, { w: 0.62 });
-    lamp(B, FW, 8.5, 2.6);
-    lamp(B, FW, 15.4, 2.6);
+    S.quad(Bs, FW, (e0 + e1) / 2, eT + 0.07, 0.32, sNeu, { w: 0.62 });
+    lamp(Bs, FW, 8.5, 2.6);
+    lamp(Bs, FW, 15.4, 2.6);
     wallWithOpenings(B, FW, 0, FW.len, 0, H, ops, { mat: M.smooth, color: WALL, depth: 0.15 });
     top(FW);
     // raised entry terrace (top 0.95) + wide granite steps to the sidewalk, with iron rails
     const TT = 0.95, TD = 3.6;
-    B.box(M.stone, '#9c6a5a', FW, 1.5, 8.0, 0, TT, 0, TD, 'ftlr');
-    B.box(M.stone, '#9c6a5a', FW, 20.0, 23.0, 0, TT, 0, TD, 'ftlr');
+    Bs.box(M.stone, '#9c6a5a', FW, 1.5, 8.0, 0, TT, 0, TD, 'ftlr');
+    Bs.box(M.stone, '#9c6a5a', FW, 20.0, 23.0, 0, TT, 0, TD, 'ftlr');
     ctx.walkable.addFlat([FW.xz(1.5, 0), FW.xz(23, 0), FW.xz(23, TD), FW.xz(1.5, TD)], TT);
-    stoop(B, FW, 14, { y0: 0.15, top: TT, n: 5, wb: 12, tread: 0.32, land: TD, mat: M.stone, color: '#a7a39b', ctx, cheeks: false });
+    stoop(Bs, FW, 14, { y0: 0.15, top: TT, n: 5, wb: 12, tread: 0.32, land: TD, mat: M.stone, color: '#a7a39b', ctx, cheeks: false });
     ctx.colliders.addPolyline([FW.xz(1.5, 0), FW.xz(1.5, TD), FW.xz(8, TD)], 0, TT - 0.4);
     ctx.colliders.addPolyline([FW.xz(20, TD), FW.xz(23, TD), FW.xz(23, 0)], 0, TT - 0.4);
     // grey timber pergolas flanking the entrance (double posts, beams, rafters)
     for (const [p0, p1] of [[2.3, 8.3], [15.8, 22.3]]) {
       const pt = 3.35, pd = 3.3;
       for (const u of [p0, (p0 + p1) / 2, p1]) for (const du of [-0.17, 0.17]) {
-        B.box(M.smooth, PERGOLA, FW, u + du - 0.09, u + du + 0.09, TT, pt, pd - 0.09, pd + 0.09);
+        Bs.box(M.smooth, PERGOLA, FW, u + du - 0.09, u + du + 0.09, TT, pt, pd - 0.09, pd + 0.09);
         const [x, z] = FW.xz(u + du, pd); ctx.colliders.addCircle(x, z, 0.12, TT, pt);
       }
-      for (const w of [pd - 0.17, pd + 0.17]) B.box(M.smooth, PERGOLA, FW, p0 - 0.6, p1 + 0.6, pt - 0.3, pt, w - 0.06, w + 0.06);
-      for (let u = p0 - 0.4; u <= p1 + 0.41; u += 0.6) B.box(M.smooth, PERGOLA, FW, u - 0.05, u + 0.05, pt, pt + 0.22, 0.15, pd + 0.6);
+      for (const w of [pd - 0.17, pd + 0.17]) Bs.box(M.smooth, PERGOLA, FW, p0 - 0.6, p1 + 0.6, pt - 0.3, pt, w - 0.06, w + 0.06);
+      for (let u = p0 - 0.4; u <= p1 + 0.41; u += 0.6) Bs.box(M.smooth, PERGOLA, FW, u - 0.05, u + 0.05, pt, pt + 0.22, 0.15, pd + 0.6);
     }
   }
 
@@ -148,8 +151,8 @@ export async function build(ctx) {
     top(F);
     // "STETSON / HALL / WEST" bronze letters near the W corner
     const uS = idx === 0 ? 1.5 : F.len - 1.5;
-    S.quad(B, F, uS, 2.62, 0.2, sStetson, { w: 0.03 }); S.quad(B, F, uS, 2.34, 0.2, sHall, { w: 0.03 }); S.quad(B, F, uS, 2.06, 0.2, sWest, { w: 0.03 });
-    for (const u of [cs[1] - 0.45, cs[2] - 0.45, cs[2] + 2.95]) lamp(B, F, u, 2.5, { s: 0.6 });
+    S.quad(Bs, F, uS, 2.62, 0.2, sStetson, { w: 0.03 }); S.quad(Bs, F, uS, 2.34, 0.2, sHall, { w: 0.03 }); S.quad(Bs, F, uS, 2.06, 0.2, sWest, { w: 0.03 });
+    for (const u of [cs[1] - 0.45, cs[2] - 0.45, cs[2] + 2.95]) lamp(Bs, F, u, 2.5, { s: 0.6 });
   });
 
   // ---------------------------------------------------------------- E facade of the slab (edge 1 + above the pavilion)
@@ -191,7 +194,7 @@ export async function build(ctx) {
     }
     // mural panel (2026) in bays u 8.3..14.8 below the top transom
     B.quad(M.dark, '#1e2124', F, [[8.3, 0.15, gw], [14.8, 0.15, gw], [14.8, 5.0, gw], [8.3, 5.0, gw]]);
-    S.quad(B, F, 11.55, 1.2, 3.2, sMural, { w: gw + 0.02, wm: 6.0 });
+    S.quad(Bs, F, 11.55, 1.2, 3.2, sMural, { w: gw + 0.02, wm: 6.0 });
     for (const u of mul) B.box(M.metal, MULL, F, u - 0.06, u + 0.06, 0, gT, gw - 0.02, gw + 0.1, 'flr');
     for (const y of [0.15, 2.6, 5.0, gT]) for (const [a, b] of runs) B.box(M.metal, MULL, F, a, b, y - 0.05, y + 0.05, gw - 0.02, gw + 0.1, 'ftd');
     B.box(M.metal, '#c8c23a', F, 0.1, 14.7, 0.55, 0.68, gw - 0.1, gw - 0.04, 'f');            // yellow ledge band inside
@@ -200,7 +203,7 @@ export async function build(ctx) {
     // copper fascia canopy, 1.4 m deep, running across the corner notch to the slab
     B.box(M.metal, COPPER, F, -2.75, F.len + 0.3, LOW - 1.3, LOW + 0.1, -3.0, 1.4, 'fdlr');
     B.quad(M.roof, ROOFC, F, [[-2.75, LOW + 0.1, 1.4], [F.len + 0.3, LOW + 0.1, 1.4], [F.len + 0.3, LOW + 0.1, -3.0], [-2.75, LOW + 0.1, -3.0]]);
-    S.quad(B, F, 0.4, LOW - 1.05, 0.62, sSocial, { w: 1.43 });
+    S.quad(Bs, F, 0.4, LOW - 1.05, 0.62, sSocial, { w: 1.43 });
   }
   // corner notch (Social House entrance) — two short glazed faces with orange frames
   {
@@ -224,8 +227,8 @@ export async function build(ctx) {
     wallWithOpenings(B, F, 0, F.len, 0, LOW, ops, { mat: M.smooth, color: WALL, depth: 0.15 });
     B.box(M.metal, COPPER, F, -0.3, F.len, LOW - 1.3, LOW + 0.1, -0.2, 0.35, 'fdlr');
     B.quad(M.roof, ROOFC, F, [[-0.3, LOW + 0.1, 0.35], [F.len, LOW + 0.1, 0.35], [F.len, LOW + 0.1, -0.2], [-0.3, LOW + 0.1, -0.2]]);
-    S.quad(B, F, 1.4, 3.05, 0.5, sOut, { w: 0.05 });
-    lamp(B, F, 2.65, 2.4, { s: 0.7 });
+    S.quad(Bs, F, 1.4, 3.05, 0.5, sOut, { w: 0.05 });
+    lamp(Bs, F, 2.65, 2.4, { s: 0.7 });
     for (const [a, b] of [[P[6], P[7]], [P[7], P[8]]]) {
       const G = new Frame(a, b);
       wallWithOpenings(B, G, 0, G.len, 0, LOW, [], { mat: M.smooth, color: WALL });
@@ -268,4 +271,5 @@ export async function build(ctx) {
 
   label(ctx, { name: 'Stetson West', zh: '斯泰森西楼', poly: SLAB, view: FW.xz(12, 13), look: FW.xz(12, 0) });
   finish(ctx, B, 'stetson-west');
+  finish(ctx, Bs, 'stetson-west-site');
 }

@@ -1,0 +1,1 @@
+- speare-hall facades (2026-12-23 Blender rebuild): geometry measured from Mapillary panoramas (CC-BY-SA 4.0, Mapillary contributors; ids listed in research/buildings/speare-hall/spec.md and already credited above) and BPDA 3D massing BOS-IFB09-OZVWE-4WEEK (PDDL). Compare images in research/buildings/speare-hall/compare/ embed those Mapillary images (CC-BY-SA 4.0).

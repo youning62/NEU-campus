@@ -95,6 +95,9 @@ function wingWall(B, F, ops, H) {
 export async function build(ctx) {
   const b = ctx.data.buildings.find((x) => x.id === 'w181033637');
   const B = new Batch();
+  // Bs: site / landscape / signs (kept from JS in the Blender source, see research/buildings/speare-hall/facades.py);
+  // B: the building itself (replaced by the Blender facades when the GLB exists)
+  const Bs = new Batch();
 
   // ---- footprint pieces from the OSM ring (OSM outline kept; BPDA sits ~3.4 m W of it, see spec.md)
   const P = b ? b.p : [[-71.7, -96.6], [-58.5, -103.7], [-46.9, -110.0], [-19.0, -125.2], [1.5, -87.7], [-13.9, -79.3], [-24.1, -98.0], [-29.2, -95.2], [-45.5, -86.3], [-44.9, -85.2], [-35.3, -67.6], [-51.2, -59.0]];
@@ -112,15 +115,15 @@ export async function build(ctx) {
   // ---- black canopy / enclosure at the foot of the E wing N end (Speare Place; Mapillary 527064248318455)
   const canopy = (F) => {
     const u0 = F.len * 0.3, u1 = F.len - 0.2, d = 3.2, h = 3.1;
-    B.box(M.metal, '#1c1d1e', F, u0, u1, h, h + 0.3, 0, d + 0.05);                    // roof + fascia
+    Bs.box(M.metal, '#1c1d1e', F, u0, u1, h, h + 0.3, 0, d + 0.05);                    // roof + fascia
     for (const k of [1, -1]) {                                                         // screen walls (both sides visible)
       const ww = d * 1, q = [[u0, 0.15, ww], [u1, 0.15, ww], [u1, h, ww], [u0, h, ww]];
-      B.quad(M.dark, '#18191a', F, k > 0 ? q : [q[1], q[0], q[3], q[2]]);
+      Bs.quad(M.dark, '#18191a', F, k > 0 ? q : [q[1], q[0], q[3], q[2]]);
       const sl = [[u0, 0.15, 0], [u0, 0.15, d], [u0, h, d], [u0, h, 0]], sr = [[u1, 0.15, d], [u1, 0.15, 0], [u1, h, 0], [u1, h, d]];
-      B.quad(M.dark, '#18191a', F, k > 0 ? sr : [sr[1], sr[0], sr[3], sr[2]]);
-      B.quad(M.dark, '#18191a', F, k > 0 ? sl : [sl[1], sl[0], sl[3], sl[2]]);
+      Bs.quad(M.dark, '#18191a', F, k > 0 ? sr : [sr[1], sr[0], sr[3], sr[2]]);
+      Bs.quad(M.dark, '#18191a', F, k > 0 ? sl : [sl[1], sl[0], sl[3], sl[2]]);
     }
-    for (let u = u0; u <= u1 + 0.01; u += (u1 - u0) / Math.round((u1 - u0) / 2.6)) B.box(M.metal, '#1c1d1e', F, u - 0.06, u + 0.06, 0.15, h, d - 0.06, d + 0.06);
+    for (let u = u0; u <= u1 + 0.01; u += (u1 - u0) / Math.round((u1 - u0) / 2.6)) Bs.box(M.metal, '#1c1d1e', F, u - 0.06, u + 0.06, 0.15, h, d - 0.06, d + 0.06);
     ctx.colliders.addPolygon([F.xz(u0, 0), F.xz(u1, 0), F.xz(u1, d + 0.06), F.xz(u0, d + 0.06)], 0, h + 0.3);
   };
 
@@ -200,7 +203,7 @@ export async function build(ctx) {
       for (const m of [u - 0.85, u, u + 0.85]) B.box(M.metal, MULL, F, m - 0.04, m + 0.04, y0, y0 + 2.4, wg, wf, 'f');
       B.box(M.metal, MULL, F, u - r, u + r, y0 + 2.35, y0 + 2.5, wg, wf, 'f');
       B.quad(M.smooth, '#8d8a84', F, [[u - r, y0 + 0.002, -BAY_D], [u + r, y0 + 0.002, -BAY_D], [u + r, y0 + 0.002, 0], [u - r, y0 + 0.002, 0]]);
-      if (isN && (i === 2 || i === 5)) S.quad(B, F, u, y0 + 1.1, 2.6, nBanner, { w: -0.35 });   // red "N" banners
+      if (isN && (i === 2 || i === 5)) S.quad(Bs, F, u, y0 + 1.1, 2.6, nBanner, { w: -0.35 });   // red "N" banners
     });
     wallWithOpenings(B, F, 0, F.len, 0, LOW_H, ops, { mat: M.brick, color: WALL, depth: BAY_D, revealMat: M.smooth, revealColor: '#c9c3b6' });
     B.box(M.smooth, COPING, F, 0, F.len, LOW_H - 0.3, LOW_H + 0.04, -0.3, 0.05, 'ftd');
@@ -209,28 +212,28 @@ export async function build(ctx) {
     if (isN) {   // terrace 0.9 m; 5-riser stair (3 steel handrails) left-centre; ramp rising east to a landing (f7n)
       const D = 2.6, sw = 9.0, uc = us[2] + 1.2, tread = 0.32, sR = uc + sw / 2;
       const ub = sR + 0.4, ut = F.len - 1.7, RW = 1.5, rail = '#5a5e61';
-      B.box(M.stone, PAVE, F, 0, F.len, 0, 0.9, 0, D, 'ftlr');
+      Bs.box(M.stone, PAVE, F, 0, F.len, 0, 0.9, 0, D, 'ftlr');
       ctx.walkable.addFlat([F.xz(0, 0), F.xz(F.len, 0), F.xz(F.len, D), F.xz(0, D)], 0.9);
-      for (let k = 1; k <= 4; k++) B.box(M.stone, PAVE, F, uc - sw / 2, sR, 0, 0.9 - 0.18 * k, D + tread * (k - 1), D + tread * k, 'ftlr');
+      for (let k = 1; k <= 4; k++) Bs.box(M.stone, PAVE, F, uc - sw / 2, sR, 0, 0.9 - 0.18 * k, D + tread * (k - 1), D + tread * k, 'ftlr');
       ctx.walkable.addFn([F.xz(uc - sw / 2, D), F.xz(sR, D), F.xz(sR, D + 4 * tread), F.xz(uc - sw / 2, D + 4 * tread)],
         (x, z) => { const w = wOf(F, [x, z]) - D; return Math.max(0.18, 0.9 - 0.18 * Math.ceil(Math.max(0.001, w) / tread)); });
       for (const uu of [uc - sw / 2 + 0.15, uc, sR - 0.15]) {          // sloped steel handrails + end posts
         const pa = F.p(uu, 1.8, D - 0.3), pb = F.p(uu, 1.08, D + 4 * tread + 0.25);
-        bar(B, pa, pb, 0.05, rail); bar(B, F.p(uu, 0.9, D - 0.3), pa, 0.05, rail); bar(B, F.p(uu, 0, D + 4 * tread + 0.25), pb, 0.05, rail);
+        bar(Bs, pa, pb, 0.05, rail); bar(Bs, F.p(uu, 0.9, D - 0.3), pa, 0.05, rail); bar(Bs, F.p(uu, 0, D + 4 * tread + 0.25), pb, 0.05, rail);
       }
       // ramp in front of the terrace (w D..D+RW), ground at ub -> 0.9 at ut, then a flat landing to the wing wall
       const ry = (u) => 0.9 * Math.min(1, Math.max(0, (u - ub) / (ut - ub)));
-      B.quad(M.stone, PAVE, F, [[ub, 0.02, D + RW], [ut, 0.9, D + RW], [ut, 0.9, D], [ub, 0.02, D]]);
-      B.quad(M.stone, PAVE, F, [[ub, 0, D + RW], [ut, 0, D + RW], [ut, 0.9, D + RW], [ub, 0.02, D + RW]]);
-      B.box(M.stone, PAVE, F, ut, F.len, 0, 0.9, D, D + RW, 'ftl');
+      Bs.quad(M.stone, PAVE, F, [[ub, 0.02, D + RW], [ut, 0.9, D + RW], [ut, 0.9, D], [ub, 0.02, D]]);
+      Bs.quad(M.stone, PAVE, F, [[ub, 0, D + RW], [ut, 0, D + RW], [ut, 0.9, D + RW], [ub, 0.02, D + RW]]);
+      Bs.box(M.stone, PAVE, F, ut, F.len, 0, 0.9, D, D + RW, 'ftl');
       ctx.walkable.addFn([F.xz(ub, D), F.xz(ut, D), F.xz(ut, D + RW), F.xz(ub, D + RW)], (x, z) => ry(uOf(F, [x, z])));
       ctx.walkable.addFlat([F.xz(ut, D), F.xz(F.len, D), F.xz(F.len, D + RW), F.xz(ut, D + RW)], 0.9);
       const pr = (u, w) => F.p(u, ry(u) + 0.95, w);
-      bar(B, pr(ub, D + RW - 0.05), pr(ut, D + RW - 0.05), 0.05, rail);
-      bar(B, pr(ut, D + RW - 0.05), F.p(F.len - 0.1, 1.85, D + RW - 0.05), 0.05, rail);
-      for (let u = ub; u <= F.len - 0.1; u += 1.6) bar(B, F.p(u, ry(u), D + RW - 0.05), F.p(u, ry(u) + 0.95, D + RW - 0.05), 0.045, rail);
-      railing(B, F, 0.1, uc - sw / 2, 0.9, { w: D - 0.08, h: 1.0, step: 0.14, color: rail });
-      railing(B, F, sR, ut, 0.9, { w: D - 0.08, h: 1.0, step: 0.14, color: rail });
+      bar(Bs, pr(ub, D + RW - 0.05), pr(ut, D + RW - 0.05), 0.05, rail);
+      bar(Bs, pr(ut, D + RW - 0.05), F.p(F.len - 0.1, 1.85, D + RW - 0.05), 0.05, rail);
+      for (let u = ub; u <= F.len - 0.1; u += 1.6) bar(Bs, F.p(u, ry(u), D + RW - 0.05), F.p(u, ry(u) + 0.95, D + RW - 0.05), 0.045, rail);
+      railing(Bs, F, 0.1, uc - sw / 2, 0.9, { w: D - 0.08, h: 1.0, step: 0.14, color: rail });
+      railing(Bs, F, sR, ut, 0.9, { w: D - 0.08, h: 1.0, step: 0.14, color: rail });
       ctx.colliders.addPolyline([F.xz(0.1, D), F.xz(uc - sw / 2, D)], 0, 1.9);
       ctx.colliders.addPolyline([F.xz(sR, D), F.xz(ut, D)], 0, 1.9);
       ctx.colliders.addPolyline([F.xz(ub + 1.0, D + RW), F.xz(F.len, D + RW)], 0, 1.9);
@@ -266,38 +269,39 @@ export async function build(ctx) {
     const FY = Dc + 1.5, LY = Dc + 0.6, RAD = 5, x0 = 3.2, x1 = Wc - 3.2;
     const rect = (a, b, c, d) => [C(a, b), C(c, b), C(c, d), C(a, d)];
     const CONC = '#c9c5bb', LAWN = '#5f7a40', BED = '#4a4034', HEDGE = '#3a4f30';
-    flat(B, rect(0, 0, Wc, 2.2), 0.2, M.smooth, CONC);                        // walk in front of the arcade
-    flat(B, rect(1.4, 2.2, x0, FY), 0.2, M.smooth, CONC);                     // W leg
-    flat(B, rect(x1, 2.2, Wc - 1.4, FY), 0.2, M.smooth, CONC);                // E leg
-    flat(B, rect(0, 2.2, 1.4, FY), 0.21, M.smooth, BED);
-    flat(B, rect(Wc - 1.4, 2.2, Wc, FY), 0.21, M.smooth, BED);
+    flat(Bs, rect(0, 0, Wc, 2.2), 0.2, M.smooth, CONC);                        // walk in front of the arcade
+    flat(Bs, rect(1.4, 2.2, x0, FY), 0.2, M.smooth, CONC);                     // W leg
+    flat(Bs, rect(x1, 2.2, Wc - 1.4, FY), 0.2, M.smooth, CONC);                // E leg
+    flat(Bs, rect(0, 2.2, 1.4, FY), 0.21, M.smooth, BED);
+    flat(Bs, rect(Wc - 1.4, 2.2, Wc, FY), 0.21, M.smooth, BED);
     const arc = (cx, cy, a0, a1) => Array.from({ length: 9 }, (_, k) => { const a = a0 + (a1 - a0) * k / 8; return [cx + Math.cos(a) * RAD, cy + Math.sin(a) * RAD]; });
     const lawnXY = [[x0, 2.2], [x1, 2.2], ...arc(x1 - RAD, LY - RAD, 0, Math.PI / 2), ...arc(x0 + RAD, LY - RAD, Math.PI / 2, Math.PI)];
-    flat(B, lawnXY.map(([x, y]) => C(x, y)), 0.22, M.smooth, LAWN);
+    flat(Bs, lawnXY.map(([x, y]) => C(x, y)), 0.22, M.smooth, LAWN);
     const bedXY = [...arc(x0 + RAD, LY - RAD, Math.PI, Math.PI / 2), ...arc(x1 - RAD, LY - RAD, Math.PI / 2, 0), [x1, FY], [x0, FY]];
-    flat(B, bedXY.map(([x, y]) => C(x, y)), 0.21, M.smooth, BED);
+    flat(Bs, bedXY.map(([x, y]) => C(x, y)), 0.21, M.smooth, BED);
     const Fc = new Frame(C(0, FY), C(Wc, FY));                                // court front edge (faces Huntington)
-    B.quad(M.stone, '#b4afa5', Fc, [[0, 0, 0], [Wc, 0, 0], [Wc, 0.22, 0], [0, 0.22, 0]]);
+    Bs.quad(M.stone, '#b4afa5', Fc, [[0, 0, 0], [Wc, 0, 0], [Wc, 0.22, 0], [0, 0.22, 0]]);
     ctx.walkable.addFlat(rect(0, 0, Wc, FY), 0.2);
     for (const [a, b] of [[0.2, 1.2], [Wc - 1.2, Wc - 0.2]]) {                // hedges along the wing walls
-      const Fh = new Frame(C(a, 3.0), C(a, Dc - 1.0)); B.box(M.smooth, HEDGE, Fh, 0, Dc - 4.0, 0.21, 1.05, -(b - a), 0);
+      const Fh = new Frame(C(a, 3.0), C(a, Dc - 1.0)); Bs.box(M.smooth, HEDGE, Fh, 0, Dc - 4.0, 0.21, 1.05, -(b - a), 0);
     }
     // iron fence 1.5 m in front of the wing-end line, from the W wing W corner to the E wing E corner
     const xa = -Math.hypot(...sub(wSE, wSE2)), xb = Wc + Math.hypot(...sub(eSE, eSW));
     const Ff = new Frame(C(xa, FY), C(xb, FY)), off = -xa;
     const runs = [[xa, 1.4], [x0, x1], [Wc - 1.4, xb]];
     for (const [a, b] of runs) {
-      railing(B, Ff, a + off, b + off, 0.15, { w: 0, h: 1.25, step: 0.13 });
-      for (let u = a + off; u <= b + off + 0.01; u += 2.4) B.box(M.metal, '#24221f', Ff, u - 0.04, u + 0.04, 0.15, 1.35, -0.04, 0.04);
-      for (const u of [a + off, b + off]) B.box(M.metal, '#24221f', Ff, u - 0.06, u + 0.06, 0.15, 1.45, -0.06, 0.06);
+      railing(Bs, Ff, a + off, b + off, 0.15, { w: 0, h: 1.25, step: 0.13 });
+      for (let u = a + off; u <= b + off + 0.01; u += 2.4) Bs.box(M.metal, '#24221f', Ff, u - 0.04, u + 0.04, 0.15, 1.35, -0.04, 0.04);
+      for (const u of [a + off, b + off]) Bs.box(M.metal, '#24221f', Ff, u - 0.06, u + 0.06, 0.15, 1.45, -0.06, 0.06);
       ctx.colliders.addPolyline([Ff.xz(a + off), Ff.xz(b + off)], 0, 1.4);
     }
     const Fg = new Frame(C(x0 - 0.05, FY - 0.05), C(x0 - 0.05, FY - 1.75));   // W gate leaf, swung open into the court
-    railing(B, Fg, 0, 1.7, 0.2, { w: 0, h: 1.2, step: 0.13 });
+    railing(Bs, Fg, 0, 1.7, 0.2, { w: 0, h: 1.2, step: 0.13 });
   }
 
   // ---- label + teleport (Speare Place, facing the N arcade / terrace steps)
   const mc = [(mN1[0] + mN2[0]) / 2, (mN1[1] + mN2[1]) / 2];
   label(ctx, { name: 'Speare Hall', zh: '斯皮尔楼', poly: P, view: [mc[0] - nIn[0] * 14, mc[1] - nIn[1] * 14], look: mc });
   finish(ctx, B, 'speare-hall');
+  finish(ctx, Bs, 'speare-hall-site');
 }
