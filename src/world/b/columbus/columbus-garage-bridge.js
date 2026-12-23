@@ -7,8 +7,8 @@
 // black handrails; tower door with "Route to 716 Columbus Place" signs (modelled in columbus-garage-walk);
 // curved ramp (white pipe rails) down along the garage, stair to the NE; on the Curry side ONE straight concrete
 // flight with black pipe rails on both sides running WSW from the landing past the guard booth's NE side down to the
-// service drive (court-24 + BPDA ortho; booth + court belong to the site-core module), lamp posts at its top-left
-// and at its foot (booth corner).
+// service drive (court-24 + BPDA ortho; booth + court belong to the site-core module), lamp posts left of its top
+// platform and at the booth's NE corner. Pose of court-24 solved from landmarks: see research/.../locate-court-24-farstair.png.
 // Geometry: assets/blender/columbus/columbus-garage-bridge.blend (generated from _columbus-garage/walk.json).
 // This module keeps walkables, colliders, the label and the constants other modules read.
 import { label } from './_kit/index.js';
@@ -88,7 +88,8 @@ export async function build(ctx) {
       }
     }
     // lamp posts (Blender): tall pole from grade at the stair top (left), pole at the foot (left, booth corner)
-    for (const [t, u] of [[sf.land + 0.3, -(hw + 0.5)], [SL - 0.3, -(hw + 0.55)]]) { const [x, z] = Q(t, u); ctx.colliders.addCircle(x, z, 0.12, 0, 4.0, 6); }
+    { const [x, z] = Q(sf.lamp1, -(hw + 0.5)); ctx.colliders.addCircle(x, z, 0.12, 0, BY + 4.0, 6); }
+    ctx.colliders.addCircle(sf.lamp2[0], sf.lamp2[1], 0.12, 0, 4.0, 6);
   }
   // keep trees / street furniture off the structures
   ctx.siteKeepOut = ctx.siteKeepOut || [];

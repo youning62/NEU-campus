@@ -519,14 +519,15 @@ def build_bridge():
         pts = [(te + 0.15, BY + 0.18), (land, BY + 0.18), (SL - 0.15, 0.18)]
         for hh in (0.92, 0.5):
             for (ta, ya), (tb, yb) in zip(pts, pts[1:]): mb.seg('black', Q(ta, uc, ya + hh), Q(tb, uc, yb + hh), 0.048)
-        for ta in [te + 0.15, land] + [land + (SL - land) * j / 4 for j in range(1, 5)]:
+        for ta in [te + 0.15 + (land - te - 0.15) * j / 3 for j in range(3)] + [land] + [land + (SL - land) * j / 4 for j in range(1, 5)]:
             ta = min(ta, SL - 0.15); y = nose(ta) + 0.18
             mb.seg('black', Q(ta, uc, y), Q(ta, uc, y + 0.92), 0.05)
     # SW parapet of the landing with the stair opening
     cut = sorted(sAt(tEdge(u), u) for u in (-(hw + 0.22), hw + 0.22))
     par(lf['s0'], cut[0], lf['d0'], lf['d0'] + 0.3); par(cut[1], lf['s1'], lf['d0'], lf['d0'] + 0.3)
     # lamp posts: one at the stair top on the left (booth side, ~1 m left of the court-24 camera), one at the foot
-    for (t_, u_, y0, y1) in ((land + 0.3, -(hw + 0.5), 0.0, BY + 4.3), (SL - 0.3, -(hw + 0.55), 0.0, 4.6)):
+    l2x, l2z = sf['lamp2']; t2 = (l2x - Tx) * ax + (l2z - Tz) * az; u2 = (l2x - Tx) * px + (l2z - Tz) * pz
+    for (t_, u_, y0, y1) in ((sf['lamp1'], -(hw + 0.5), 0.0, BY + 4.3), (t2, u2, 0.0, 4.6)):
         x, _, z = Q(t_, u_, 0); mb.cyl('black', x, z, 0.075, y0, y1, 6)
         mb.seg('black', Q(t_, u_, y1 - 0.05), Q(t_ + 0.05, u_ + 0.35, y1 - 0.05), 0.06)       # short arm over the stair
         mb.hexa('black', [Q(t_ - 0.14, u_ + 0.2, y1 - 0.12), Q(t_ + 0.14, u_ + 0.2, y1 - 0.12), Q(t_ + 0.14, u_ + 0.55, y1 - 0.12), Q(t_ - 0.14, u_ + 0.55, y1 - 0.12),
