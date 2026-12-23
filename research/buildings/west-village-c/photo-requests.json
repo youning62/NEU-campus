@@ -1,0 +1,22 @@
+[
+ {"facade": "f2 east face on the Field St footway (27 m)", "stand": [-244, 312], "yaw": 58.0, "shot": "photo-requests/1.png",
+  "what": "West Village C's long east wall from the glass tower at its north end down toward the south tip, ground floor to roofline",
+  "landmark": "on the Field Street footway between West Village C and the West Village parking garage, opposite the middle of C's east wall, looking west-north-west",
+  "why": "no photo (blocked in every street panorama): window grid, ground-floor doors/service openings and roofline are inferred",
+  "priority": "high"},
+ {"facade": "f1 east face, south part (11 m, near the tip)", "stand": [-251, 327], "yaw": 95.2, "shot": "photo-requests/2.png",
+  "what": "the southern part of C's east wall next to the 7-storey south tip, full height",
+  "landmark": "on the footway between West Village C and West Village E / the garage, near C's south tip, looking west at C",
+  "why": "no photo: where the 7-storey tip block meets the 6-storey wall, windows and ground floor",
+  "priority": "med"},
+ {"facade": "f3 glass tower, north face (19 m)", "stand": [-256, 279.5], "yaw": 168.0, "shot": "photo-requests/3.png",
+  "what": "the north face of C's glass tower, ground to top including the canopy that wraps its west corner",
+  "landmark": "on the paved path between West Village B and West Village C, near B's glass tower, looking south at C's glass tower",
+  "why": "only aerial + an oblique corner: curtain-wall module, ground-floor glazing/doors on this side, canopy extent",
+  "priority": "high"},
+ {"facade": "f5 north-west face on Tavern Way (17 m)", "stand": [-309, 313], "yaw": 253.6, "shot": "photo-requests/4.png",
+  "what": "C's short north-west wall along Tavern Way, full height, including the glazed corner bands at the Ruggles St end and the bay windows at the quad end",
+  "landmark": "on Tavern Way (the walkway between West Village A South and West Village C), level with the middle of C's wall, looking east at C",
+  "why": "seen only obliquely from Ruggles St panoramas: bay/band layout and the raised corner block are from those",
+  "priority": "med"}
+]
