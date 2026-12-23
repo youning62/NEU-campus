@@ -47,7 +47,10 @@ Clad in white granite-aggregate precast panels (about 2.5 x 1.25 m), NOT brick; 
 - Materials (11 draw calls): `precast_granite_white`, `precast_coping_weathered` (coping, joints, sills, NU letters),
   `metal_navy_frame`, `glassEganBlue`, `glassLitEganBlue`, `glassLitEganEntrance`, `metal_bronze_letters`,
   `metal_mech_grey`, `roof_membrane_beige`, `roof_membrane_dark`, `lampEgan`.
-- Budget: before (JS kit) +9 draw calls, 10,041 tris. After (GLB) +11 draw calls, 20,396 tris (large: <= 80k).
+- Budget: before (JS kit) +9 draw calls, 10,041 tris. After (GLB) +11 draw calls, 19,398 tris.
+- Detail by height (owner standard, 2026-12-23), applied in `fkit.py`: zone A (below 8 m and all walkable parts)
+  full detail; zone B (window sill 8-12 m) frame + vertical mullions, no transoms/sash rails; zone C (sill above 12 m)
+  one inset dark-glass panel with a perimeter frame only. Bay and window counts unchanged (large: <= 80k).
 - Old root-level `compare-*.png` files are from the previous (JS) round; this round's compares are in `compare/`.
 
 ### Measurements

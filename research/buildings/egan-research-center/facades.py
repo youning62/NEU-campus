@@ -253,8 +253,8 @@ for F in fkit.frames(COOL):
 A.slab('mech', [tuple(G(p))[:2] for p in COOL], HC - 0.4)
 for du_ in (-1.7, 1.7):
     p = G(L(28 + du_, 4.15))
-    A.cyl('mech', p.x, p.y, 1.45, HC - 0.4, HC + 0.15, 20)
-    A.cyl('frame', p.x, p.y, 1.25, HC + 0.15, HC + 0.19, 20)
+    A.cyl('mech', p.x, p.y, 1.45, HC - 0.4, HC + 0.15, 12)
+    A.cyl('frame', p.x, p.y, 1.25, HC + 0.15, HC + 0.19, 12)
 yR = 23.0 - 0.9
 for k in range(8): p = G(L(38.5 + k * 1.4, 4.0 + (k % 2) * 0.6)); A.cyl('mech', p.x, p.y, 0.28, yR, yR + 2.6, 10)
 for k in range(6): p = G(L(12.0 + k * 1.6, 4.0)); A.cyl('mech', p.x, p.y, 0.25, yR, yR + 2.2, 10)

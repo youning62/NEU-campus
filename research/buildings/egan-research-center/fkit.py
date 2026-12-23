@@ -71,6 +71,9 @@ def mat(name, hexcol, rough=0.85, metal=0.0, image=None, emit=None):
     return m
 
 
+ZB, ZC = 8.0, 12.0     # detail by height (FACADE_CAMPAIGN.md): zone B from ~8 m, zone C from ~12 m (heights above grade)
+
+
 def G(p):
     """game (x, z) -> blender (X, Y)"""
     return Vector((p[0], -p[1], 0.0))
@@ -184,6 +187,13 @@ class Acc:
     def grid(s, F, us, ys, d, frame='frame', glass=None, fw=0.07, mw=0.06, fd=0.08, lit_p=0.45, rows_lit=None):
         """curtain/window grid: glass cells between mullion positions us and transom heights ys (both incl.
         the outer edges), each cell randomly lit; frame bars on every line."""
+        zy = ys[0] + F.y0
+        if zy >= ZC:                                         # zone C: one panel, perimeter frame only
+            us, ys = [us[0], us[-1]], [ys[0], ys[-1]]
+            rows_lit = [rows_lit[0]] if rows_lit else None
+        elif zy >= ZB and len(ys) > 2:                       # zone B: keep mullions, drop transoms
+            rows_lit = [rows_lit[0]] if rows_lit else None
+            ys = [ys[0], ys[-1]]
         for j in range(len(ys) - 1):
             for i in range(len(us) - 1):
                 g = glass or ('glassLit' if (rows_lit[j] if rows_lit else random.random() < lit_p) else 'glass')
@@ -205,6 +215,9 @@ class Acc:
         if glass is None:
             lit = (random.random() < 0.45) if lit is None else lit
             glass = 'glassLit' if lit else 'glass'
+        zy = c + F.y0
+        if zy >= ZC: cols, rails, mullions_u = 1, (), []     # zone C: one inset panel, perimeter frame only
+        elif zy >= ZB: rails = ()                            # zone B: frame + main mullions
         s.quad(glass, F, a, b, c, e, d)
         d0, d1 = d - 0.02, d + fd
         s.box(frame, F, a, b, c, c + fw, d0, d1, 'ft')

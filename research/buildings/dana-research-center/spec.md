@@ -42,7 +42,10 @@ plain brick parapet with a light metal coping, and a red metal-clad mechanical p
 - Materials (one draw call each): `brick_grey_light`, `panel_spandrel_grey`, `frame_dark_alu`, `alu_coping`,
   `concrete_light`, `metal_red_cladding`, `metal_mech_grey`, `roof_membrane_grey`, `roof_membrane_dark`,
   `glassDana`, `glassLitDana`, `lampDana`.
-- Budget: before (JS kit) +11 draw calls, 2,122 tris. After (GLB) +12 draw calls, 6,874 tris (medium/large: <= 80k).
+- Budget: before (JS kit) +11 draw calls, 2,122 tris. After (GLB) +12 draw calls, 6,424 tris.
+- Detail by height (owner standard, 2026-12-23), applied in `fkit.py`: zone A (below 8 m and all walkable parts)
+  full detail; zone B (window sill 8-12 m) frame + vertical mullions, no transoms/sash rails; zone C (sill above 12 m)
+  one inset dark-glass panel with a perimeter frame only. Bay and window counts unchanged (medium/large: <= 80k).
   Measured with `build --only=ground[,dana-research-center]`, shot `15,90,330,0,-40,70`.
 
 ### Measurements
