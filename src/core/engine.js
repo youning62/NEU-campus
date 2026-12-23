@@ -14,8 +14,9 @@ export const CORE_BOX = { minX: -120, maxX: 240, minZ: -130, maxZ: 230 };
 //   fog = FogExp2 density (low) / ground-level density of the height fog (med/high, post.js installHeightFog)
 const LIGHT = {
   low: { hemi: [0.25, 0.45], sun: 2.8, env: 0.12, exposure: [0.55, 0.4], fog: 0.00022 },
-  // less flat fill, more image-based light from the sky (blue-ish shadows, real reflections), stronger sun
-  med: { hemi: [0.2, 0.02], sun: 3.4, env: 0.22, exposure: [0.57, 0.42], fog: 0.00035 },
+  // less flat fill than low, image-based light from the sky (real reflections), stronger sun; shade fill is a neutral
+  // hemi + warm paving bounce (hemi ground, env ground disc) so soffits and building shadows read warm-grey, not blue
+  med: { hemi: [0.2, 0.2], sun: 3.4, env: 0.16, exposure: [0.57, 0.42], fog: 0.00035 },
 };
 LIGHT.high = LIGHT.med;
 
@@ -69,7 +70,18 @@ export function createEngine(canvas, data) {
   const envScene = new THREE.Scene();
   const envSky = new Sky(); envSky.scale.setScalar(1000); envScene.add(envSky);
   if (quality !== 'low') { patchSkyHaze(sky.material, scene.fog.color, 0.8, 0.42); patchSkyHaze(envSky.material, scene.fog.color, 0.5); }
+  // Ground in the environment: sunlit warm-grey paving/granite fills the lower hemisphere of the IBL (radiance set per
+  // time in time.set), so shaded vertical faces, undersides and metal pick up a warm neutral bounce instead of the
+  // blue below-horizon sky continuation. Disc stays inside the env Sky box (half-extent 500).
+  const envGround = new THREE.Mesh(new THREE.CircleGeometry(480, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000 }));
+  envGround.position.y = -3; envScene.add(envGround);
+  // and a less saturated sky in the IBL (30 % toward luminance): unoccluded sky light under soffits read blue-white
+  // on metal and pale surfaces; the visible sky keeps its colour
+  if (quality !== 'low') envSky.material.fragmentShader = envSky.material.fragmentShader.replace('gl_FragColor = vec4( retColor, 1.0 );',
+    'retColor = mix( vec3( dot( retColor, vec3( 0.2126, 0.7152, 0.0722 ) ) ), retColor, 0.7 );\n\t\t\tgl_FragColor = vec4( retColor, 1.0 );');
+  const GROUND_TINT = new THREE.Color().setRGB(1.0, 0.92, 0.8); // linear: granite/concrete paving lit by the sun
   const sunDirV = new THREE.Vector3();
+  const _fogG = new THREE.Color();
   let envRT = null;
   let envScale = L.env;
   const enhancer = quality === 'low' ? null : createMaterialEnhancer({ THREE, scene }, { box: CORE_BOX, sun, sunDir: sunDirV, hq: quality === 'high' });
@@ -98,10 +110,13 @@ export function createEngine(canvas, data) {
       sun.color.setRGB(1, 0.95 - 0.35 * warm, 0.87 - 0.55 * warm);
       sun.intensity = L.sun * day;
       hemi.intensity = L.hemi[0] + L.hemi[1] * day;
-      hemi.color.setRGB(0.55 + 0.26 * day, 0.6 + 0.29 * day, 0.75 + 0.25 * day);
+      hemi.color.setRGB(0.55 + 0.31 * day, 0.6 + 0.28 * day, 0.75 + 0.16 * day);
       renderer.toneMappingExposure = L.exposure[0] + L.exposure[1] * day;
-      if (quality !== 'low') hemi.groundColor.setRGB(0.36 + 0.06 * day, 0.35 + 0.05 * day, 0.31 + 0.04 * day); // darker bounce
+      if (quality !== 'low') hemi.groundColor.setRGB(0.36 + 0.22 * day, 0.35 + 0.16 * day, 0.31 + 0.09 * day); // warm bounce
       scene.fog.color.copy(FOG.day).lerp(FOG.dusk, warm * day * 0.7).lerp(FOG.night, time.night);
+      // paving radiance ~ albedo * E_sun / pi, rescaled by 1/envScale since the whole env is scaled by environmentIntensity
+      envGround.material.color.copy(GROUND_TINT).multiplyScalar(0.25 * sun.intensity * Math.max(time.sunDir.y, 0) / Math.PI / envScale)
+        .add(_fogG.copy(scene.fog.color).multiplyScalar(0.25));
       if (envRT) envRT.dispose();
       envRT = pmrem.fromScene(envScene, 0, 0.1, 2000);
       scene.environment = envRT.texture;
