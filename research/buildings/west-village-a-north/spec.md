@@ -80,3 +80,48 @@ inner facade / roof). f0_*/f1_*/f2_* images of the relaxed pass show A South / P
   Storefront: 0.5 m solid base strip; pale glass (#b0bfc6 storefront, #9cadb8 windows).
 - Round 4: party wall with A South plain up to 22.94 m; window grid floors 8–14 (sills ≥ 23.8 m). Check: check-sw-partywall.png
 - Round 5: walls use the shared region material 'wvBand', entrance drum 'wvSiding' (private wvaStone/wvaSiding removed). Check: check-join-a-south.png
+
+## Facade campaign rebuild (2026-12-23): Blender geometry
+Source of truth is now `assets/blender/westvillage/west-village-a-north.blend`, built from scratch by
+`facades.py` (headless, re-runnable) with the shared toolkit `wvkit.py`; exported to
+`assets/glb/westvillage/west-village-a-north.glb`. The JS module now only supplies colliders, label and teleport.
+Everything is modelled: every window is a recess in the wall (0.20 m reveal; 0.22 m on the ground floor), with a
+light-grey frame ring (0.07 m) standing 0.06 m off the glass, mullions and transoms, and a cast-stone sill. The
+storefront is recessed 0.15 m and has a kick panel, two transoms, a head and its frames. Ledges, bands and caps are
+mitred extrusions along the curved outline. The only images are two procedural stripe maps: the cast-stone courses
+(0.68 m) and the siding lines (0.15 m).
+
+### Measurements used
+| item | value | source |
+|---|---|---|
+| storeys | 14: ground 4.46, typical 3.08, main roof 44.5, cap 47.0 (47.6 over the bay column), penthouse 49.5 | BPDA + pano count (unchanged) |
+| typical window | 1.25 × 1.55, sill 0.85, 2 lights, reveal 0.20 | Mapillary 1151522854154273 |
+| ground punched window | 1.30 × 2.20, sill 0.90, mullion + transom | Mapillary 1151522854154273 |
+| outer arc zones (s from the W corner) | storefront 0-18.0 (3.0 m bays above); wall 18-19; portal 19.0-29.0; dense 2.0 m bays 29-37; east flank 2.6 m bays 37-56.9 | Mapillary 1151522854154273, 1640690657834239 |
+| portal | 10.0 m wide, 10.62 m high (3 storeys), 4.5 m deep. Glass stair s 19.0-22.4 (bowed 0.6 m). Recess s 22.4-26.8 with doors, a grey band and balcony slab at storey 2, and lobby glazing. Salmon jamb return 0.8 m, then a quarter-elliptic grey siding volume (2.2 × 3.7 m) back to the recess wall | f4_0 / f5_1 photos |
+| bay-window column | s 22.0-26.0, 4.0 m wide units (4 lights) with proud light-grey surrounds: storeys 4-6, 7-8, 9-10, 11-12, 13-14 | Mapillary 1151522854154273 |
+| ledges | 0.22 × 0.6 m at 22.94 / 29.10 / 35.26 / 41.42 on the west flank (running on to the bay column) and the east flank; 0.45 m band at 16.72 on the west flank (0.30 m on the east flank) | Mapillary 1640690657834239, 3507112976155620 |
+| brown cap | 44.2 → 47.0, 0.5 m proud, on the outer arc and east end. Stone parapet + coping on the inner arc / SW side | photos + BPDA |
+
+Collider change in the JS: the recess notch now spans s 22.4-26.8. The old drum collider was removed (the siding
+volume is inside the notch's solid part).
+
+### Budget (shot at the f4_0 pose, `--only=ground,<slug>`)
+Before (JS meshes): 11 draw calls, ~13.4k tris. After (GLB): 13 draw calls (13 materials), 33.3k tris
+(large-building budget 80k).
+
+### Compares (photo | game, `shot.mjs --exact`; the label carries the pose)
+- `compare/compare-f4-1151522854154273.png`: outer arc, portal and bay column. The pano pose's pitch is nudged
+  −10° (Mapillary levelling).
+- `compare/compare-f5-1640690657834239.png`: outer arc west flank, portal and storefront. Nudged 3 m back and
+  −14° pitch (GPS error).
+- f6 panos (3507112976155620 / 1695045541966707) show mostly A South's north end: the GPS pose is too far off for a
+  same-pose compare.
+
+### Facades WITHOUT a usable reference (not invented: carried over from the aerial interpretation; please ask the owner for photos)
+- **Inner (concave) arc on the WV quad** (facades 1-2): aerial / Esri only. The glazed end bays with white floor
+  slabs and the punched middle are unverified. The quad entrance that the JS used to show at s ≈ 19 is NOT modelled
+  (its position was never verified): need a photo from the quad, standing about at (-288, 245) and facing NW.
+- **East end** (facade 3, faces ESE onto the plaza): aerial only. Need a photo from about (-255, 228), facing WNW.
+- **SW stub / glazed corner above A South**: seen only obliquely and at a distance.
+- **Roof equipment and penthouse**: BPDA + Esri only.

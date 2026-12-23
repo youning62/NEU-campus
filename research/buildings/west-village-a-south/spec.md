@@ -30,3 +30,50 @@ Module: `src/world/b/westvillage/west-village-a-south.js`. Massing: BPDA BOS-XQK
 - Quad-facing facades only seen from 45–100 m: windows assumed like Parker St.
 - Gateway height (13.0 m) and width (8.6 m) estimated from perspective photos; arch shape approximated as rounded rectangle.
 - Wall uses a private banded texture (A North still uses plain `wvaStone`); the wall still reads a little darker in shade than the photos.
+
+## Facade campaign rebuild (2026-12-23): Blender geometry
+Source of truth is now `assets/blender/westvillage/west-village-a-south.blend`, built from scratch by
+`facades.py` (headless, re-runnable; toolkit `../west-village-a-north/wvkit.py`), exported to
+`assets/glb/westvillage/west-village-a-south.glb`. The JS module is unchanged: it supplies the colliders (the gateway
+passage stays walkable), the label and the teleport.
+Everything is modelled: recessed punched windows (0.20 m reveals; 0.22 m on the ground floor) with frames,
+mullions and sills; paired ground-floor windows (two 2 × 3-light white-framed sashes with a white pier); a recessed
+storefront (kick, transoms, head); glazed corner and column bays with white floor slabs; the gateway, with rounded
+upper corners (R 2.2 wall fillets plus a 0.5 m dark soffit return), siding walls with punched windows, a glazed
+vestibule, a canopy, a dark soffit and downlights; a projecting white-framed 2-storey bay window over the gateway; the
+parapet and dark brown coping (thinned to 0.2 m proud after the f2 compare); the rooftop open screen drum; roof units;
+and NORTHEASTERN / UNIVERSITY as extruded serif letters (DejaVu Serif Bold stands in for the real face) in the
+parapet band.
+
+### Measurements used / changed this round
+| item | value | source |
+|---|---|---|
+| Parker St / quad / east block | 7 storeys: ground 4.46 + 6 × 2.85 → 21.56; parapet 22.45; coping 23.0 | BPDA + count (f3_1) |
+| **Ruggles St strip + rounded SW corner** | **5 storeys** (not 6): ground 4.46 + 4 × 3.56 → 18.70; coping 19.45. 5 window rows are counted in 1900064231183516, 4074988496129514 and 1339451644582604 | changed |
+| 7th storey over the strip | set back 8 m (one storey, 18.70 → 21.56, with punched windows) | as before |
+| **east block (Tavern Way end of Ruggles St)** | full height only for the last **4.4 m** (CUT 29.0 m from the SW corner along the south face; was 7.4 m) | 1900064231183516 (changed) |
+| **Ruggles glazed column** | 3.0 m wide, storeys 3-5, centred **19.0 m** (was 14.5) from the SW corner along the outline; thin 0.45 m ledge at the storey-3 floor ±7 m around it | 1900064231183516 / 4074988496129514 (changed) |
+| gateway | 8.6 m wide, 13.0 m high (storeys 1-4), centred on the Parker St kink (-329.3, 266.2) | as before |
+| windows | single 1.25 × 1.55, double 2.45 × 1.55 (4 lights), sill 0.8. Pattern SDSSDSDSSD per 3.1 m bay | f2_0 / f3_1 |
+
+### Budget (shot `--only=ground,<slug>`)
+Before (JS meshes): 10 draw calls, ~16.5k tris. After (GLB): 12 draw calls (12 materials), 34.7k tris
+(large-building budget 80k).
+
+### Compares (photo | game, `shot.mjs --exact`; the label carries the pose, including the GPS/levelling nudge)
+- `compare/compare-f1-2949916325388792.png`: Parker St north end, storefront and NORTHEASTERN letters (3 m back,
+  −12° pitch)
+- `compare/compare-f2-1475555867882168.png`: gateway and its surroundings (3 m back, −12° pitch)
+- `compare/compare-f3-2652626788521995.png`: Parker St south part, paired ground windows, UNIVERSITY letters
+  (3 m back, −12° pitch)
+- `compare/compare-f4-1900064231183516.png`: Ruggles St (stored pose, no nudge)
+
+### Facades WITHOUT a usable reference (not invented: carried over; please ask the owner for photos)
+- **Quad side** (facades 6-10: the convex arc toward the WV quad, the leg's north face, the gateway's quad end):
+  only far obliques (72-89 m, 8_x / 9_0) and the aerial. Punched windows like Parker St are assumed. Need photos
+  from the quad at about (-300, 280) facing W, and at (-315, 296) facing SW.
+- **Tavern Way** (facade 5, faces ESE): Mapillary 3168858186658119 (stored pose (-304.7, 346.1)) could not be matched to
+  the game at any pose: the facade in it is ~10 m from the camera, not 35 m. The glazed corner bays at both corners come from the far views. Need a photo
+  from Tavern Way at about (-300, 312) facing WNW.
+- **Gateway interior (north wall ground floor) and vestibule detail**: seen only in deep shadow.
+- **Rooftop drum and units**: BPDA + Esri only.
