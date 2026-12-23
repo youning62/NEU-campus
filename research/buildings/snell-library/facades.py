@@ -58,6 +58,7 @@ MASSES = {'main': (MAIN, 20.4, 0.9), 'nw': (NW_WING, 15.8, 0.9), 'ent': (ENTRY, 
 # ------------------------------------------------------------------ vertical structure (spec.md, facade campaign section)
 F2 = (6.05, 7.8); F3 = (10.1, 11.85); F4 = (14.8, 16.1); G = (1.7, 4.0); F5 = (16.6, 17.8)
 RIB = (9.92, 11.89)          # entrance ribbons (Commons ref 05, 37.5 px/m: 9.92-11.89, transom 10.37)
+ZONE_B, ZONE_C = 8.0, 12.0   # detail by height (FACADE_CAMPAIGN.md 2026-12-23): A below 8 m, B 8-12 m, C above 12 m
 J = [9.85, 12.1, 14.35, 16.6, 18.85, 21.1]   # tower horizontal reveals above the 7.5-7.9 base band (refs 01/05)
 
 
@@ -153,6 +154,10 @@ SPECIAL = {
     ('main', 0): _main0,
     ('main', 13): _dock(1.2, 4.8),               # loading dock roll-up door
     ('ne', 5): _dock(1.6, 5.6),                  # second roll-up door
+    # tower faces away from the entrance stair: rebuilt from grade (round 2: grey granite base, not the dark red-brown
+    # shell plinth); the ENE face (0) keeps the undercroft lane's plinth block along it, the W face (6) the porch
+    ('tow', 1): lambda e: [(0, e.L, 0.0)], ('tow', 2): lambda e: [(0, e.L, 0.0)], ('tow', 3): lambda e: [(0, e.L, 0.0)],
+    ('tow', 4): lambda e: [(0, e.L, 0.0)], ('tow', 5): lambda e: [(0, e.L, 0.0)],
 }
 
 
@@ -163,7 +168,7 @@ def protect_at(segs, s):
 
 
 # ================================================================== 1. remove the shell's facade faces
-SHELL_OBJS = ['stone:#aaa9a8:3:2.05:4:#8e8d8c', 'core-glass', 'metal:#2c2d2f:0.5:0.6']
+SHELL_OBJS = ['stone:#aaa9a8:3:2.05:4:#8e8d8c', 'core-glass', 'metal:#2c2d2f:0.5:0.6', 'stone:#5c5551:1.2:0.55:0:null']
 ALL_LINES = [(k, i, EDGES[k][i]) + protect_segments(k, i) for k in MASSES for i in range(len(EDGES[k]))]
 BAND = 0.62
 
@@ -343,12 +348,20 @@ class Run:
         if s1 < s0: s0, s1 = s1, s0
         g = -r
         quad('glass', [F.P(s0, ya, g), F.P(s1, ya, g), F.P(s1, yb, g), F.P(s0, yb, g)], F.N(), [(s0, ya), (s1, ya), (s1, yb), (s0, yb)])
+        hw = hw or mw
+        if ya >= ZONE_C:
+            # zone C (floor 4 up, owner standard 2026-12-23): inset panel with a simple flat frame, no small mullions;
+            # only heavy bars (slab / reveal bars, hw >= 0.1) stay as relief
+            for a, b, c, d in ((s0, s0 + fw, ya, yb), (s1 - fw, s1, ya, yb), (s0 + fw, s1 - fw, yb - fw, yb), (s0 + fw, s1 - fw, ya, ya + fw)):
+                box('frame', F, a, b, c, d, g, g + 0.02, 'f')
+            for y in hs:
+                if hw >= 0.1: box('frame', F, s0 + fw, s1 - fw, y - hw / 2, y + hw / 2, g, g + md, 'ftb')
+            return
         # perimeter frame: front + inner side faces
         box('frame', F, s0, s0 + fw, ya, yb, g, g + fd, 'fr')
         box('frame', F, s1 - fw, s1, ya, yb, g, g + fd, 'fl')
         box('frame', F, s0 + fw, s1 - fw, yb - fw, yb, g, g + fd, 'fb')
         box('frame', F, s0 + fw, s1 - fw, ya, ya + fw, g, g + fd, 'ft')
-        hw = hw or mw
         for y in hs: box('frame', F, s0 + fw, s1 - fw, y - hw / 2, y + hw / 2, g, g + md, 'ftb')
         for s in vs:
             # split around transoms so the bars don't overlap
@@ -363,7 +376,7 @@ class Run:
         """punched window: hole, reveals, frame, narrow vent mullion at vent * width from the left (seen from outside)"""
         self.hole(s0, s1, ya, yb, r, bottom=False)
         w = abs(s1 - s0); lo = min(s0, s1)
-        vs = [lo + w * vent] if vent else []
+        vs = [lo + w * vent] if (vent and ya < ZONE_B) else []     # vent mullion only in zone A
         self.glazing(s0, s1, ya, yb, r - 0.0, vs=vs, hs=[transom] if transom else [])
 
     def group(self, sc, n, w, pitch, rows, r=0.25, vent=0.22, sill=True, transom=None):
@@ -433,20 +446,23 @@ def layouts():
     # glazed base on the N, NNE, WNW faces, ground window on the ENE face, projecting reveals every 2.25 m
     top = MASSES['tow'][1]
     R = run('tow', 3); R.hole(0, R.F.L, T + 0.15, top - 0.35, 0.45)
-    R.glazing(0, R.F.L, T + 0.15, top - 0.35, 0.45, hs=[7.7] + J, fw=0.05, hw=0.12, md=0.06)
-    for i in (1, 2, 4):
+    R.glazing(0, R.F.L, T + 0.15, top - 0.35, 0.45, hs=[4.45, 7.6] + J, fw=0.05, hw=0.12, md=0.06)
+    # round 2 (Commons 01): the base glazing is a two-storey glazed corner set INTO the tower, slightly recessed (0.12),
+    # with granite corner piers (0.3-0.35) left standing at the outer corners; it wraps the slot corner. Slim frames.
+    for i, a_, b_ in ((1, 0.40, 0.30), (2, 0.30, 0.0), (4, 0.0, 0.35)):
         R = run('tow', i); L = R.F.L
-        a, b = (0.05, L) if i != 4 else (0.0, L - 0.05)
-        R.hole(a, b, T + 0.15, 6.9, 0.18, bottom=True)
-        n = 2 if L > 2.4 else 1
-        R.glazing(a, b, T + 0.15, 6.9, 0.18, vs=[a + (b - a) * k / n for k in range(1, n)], hs=[4.45], fw=0.07, mw=0.07, hw=0.32, md=0.10)
+        a, b = a_, L - b_
+        R.hole(a, b, T + 0.15, 6.9, 0.12, bottom=True)
+        n = 2 if (b - a) > 2.2 else 1
+        R.glazing(a, b, T + 0.15, 6.9, 0.12, vs=[a + (b - a) * k / n for k in range(1, n)], hs=[4.45], fw=0.05, mw=0.05, hw=0.22, md=0.06)
     R = run('tow', 0)
     R.hole(0.45, 4.35, T + 0.15, 4.3, 0.2); R.glazing(0.45, 4.35, T + 0.15, 4.3, 0.2, vs=[1.75, 3.05], hs=[3.4], fw=0.07)
     R = run('tow', 6); R.group(3.25, 1, 0.9, 1, [F3, F4], r=0.25, vent=0)
     for i in (0, 1, 2, 4, 5, 6, 7):
         R = run('tow', i); L = R.F.L
         yb0 = 20.4 if i == 7 else 7.5
-        if i != 7: R.band(-0.02, L + 0.02, 6.9 if i in (1, 2, 4) else 7.5, 7.9, 0.07, 'flrtb' if i in (1, 2, 4) else 'flrt')
+        if i != 7: R.band(-0.02, L + 0.02, 7.6 - 0.06, 7.6 + 0.06, 0.05)       # first reveal over the glazed base
+        if i in (1, 2, 4, 5): R.band(-0.02, L + 0.02, 0.0, T, 0.025, 'flrt')     # grey granite base course (round 2: no red-brown plinth)
         for y in J:
             if y > yb0: R.band(-0.02, L + 0.02, y - 0.06, y + 0.06, 0.05)
         R.band(-0.03, L + 0.03, top - 0.35, top - 0.05, 0.06, 'flrb')   # cap band
@@ -618,7 +634,7 @@ def upper_block():
         # wall faces on that plane covering the window: split them at the window rectangle, delete the inside
         def on_plane(f):
             if abs(Vector(f.normal).dot(hz)) < 0.98: return False
-            cc = f.calc_center_median(); return abs(cc.dot(hz) - plane_off) < 0.06
+            cc = f.calc_center_median(); return abs(cc.dot(hz) - plane_off) < 0.12
         for co, no in ((tv * w0, tv), (tv * w1, tv), (Vector((0, 0, y0)), Vector((0, 0, 1))), (Vector((0, 0, y1)), Vector((0, 0, 1)))):
             fs = [f for f in bm.faces if on_plane(f) and _overlap(f, tv, w0 - 0.5, w1 + 0.5)]
             if fs: _bisect(bm, fs, co, no)
@@ -627,7 +643,9 @@ def upper_block():
             if not on_plane(f): continue
             cc = f.calc_center_median(); s = cc.dot(tv)
             if w0 + 1e-3 < s < w1 - 1e-3 and y0 + 1e-3 < cc[2] < y1 - 1e-3: kill.append(f)
-        if not kill: continue
+        if not kill:
+            print('[fx] upper: no BPDA wall behind atlas lite', [round(w0, 2), round(w1, 2), round(plane_off, 2)], '(JS window run extended past the wall; dropped)')
+            continue
         bmesh.ops.delete(bm, geom=kill, context='FACES')
         made.append((w0, w1, plane_off, hz[0], hz[1]))
     bm.to_mesh(me); bm.free(); me.update()
@@ -724,10 +742,7 @@ def write_objects():
 
 
 # ================================================================== main
-if bpy.context.scene.get('neu_facades_shell_stripped') and not SHELL:
-    print('[fx] shell facade faces already stripped on a previous run; skipping step 1 (idempotent)')
-else:
-    strip_shell()
+strip_shell()      # idempotent: a second run finds nothing left to delete
 upper_block()
 layouts()
 for R in RUNS.values(): R.wall()

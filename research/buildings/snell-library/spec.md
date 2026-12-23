@@ -258,7 +258,7 @@ Vocabulary (all openings are holes in the wall with reveals, frames, mullions an
 | W e2/e3 | 7.1 m bays between 1.2 m pilasters (u 0.2 / 7.3 on e3, corner on e2), per bay F3 ribbon 6-7 lites 9.92-11.89 + F4 group of 4 lites 1.0 m at 1.52 | Commons 04, isec-exp-22 |
 | W e1 | piers on column lines v 4.4/10.6/16.8/22.55 (0.9 wide, proud 0.07), per bay 3 lites F2/F3 + 4 lites 1.05 F4, single lites by the porch | JS layout (prior round), Commons 04 (partly hidden) |
 | tower | 0.5 m NW corner face = full-height slot glazing T+0.15-22.45 (reveal 0.45, bars at 7.7 and every reveal); 2-storey glazed base T+0.15-6.9 on the NNE/N/WNW faces with 0.32 m slab bar at 4.45; ENE face one-storey window 0.45-4.35; base band 6.9/7.5-7.9; projecting reveals (0.12 x 0.05) at 9.85 + 2.25 k; cap band | Commons 01/05, snell-34 (slot sits between the N and WNW faces: face-visibility check against refs 01 and 05) |
-| set-back top floor | 86 of the shell's 124 atlas lites (21.5-22.8) cut into the BPDA walls as recessed windows; the other 38 sat on BPDA faces that were not coplanar within 6 cm and were dropped (open question) | BPDA mesh, Esri (reference) |
+| set-back top floor | 90 of the shell's 124 atlas lites (21.5-22.8) cut into the BPDA walls as inset windows (plane tolerance 0.12 m). Round 2 check of the other 34: there is no wall behind them at all, no BPDA face spans 21.5-22.8 at that place (only gable/ridge walls starting at 23.4+, or walls 2-8 m away on other planes). The JS round ran each window row along a wall plane's whole extent, so these lites floated over the main roof. They are dropped, not invented. | BPDA mesh, Esri (reference) |
 | loading dock | roll-up doors (ribbed curtain, guides) main edge 13 s 1.2-4.8 and NE wing edge 5 s 1.6-5.6, canopy | JS layout, no photo |
 | parapets | inner faces 0.3 in, coping 0.1 x 0.37 with drip lip; strip at the roof membrane against taller neighbours | BPDA levels |
 
@@ -270,3 +270,14 @@ service side from the Curry loading court, (3) the SW wing from the ISEC deck lo
 
 Open questions: e1 window grouping (Commons 04 hints at 4-lite groups on F3); NE wing exact bay rhythm; whether the
 main block has windows above the low-wing roofs (16.6-17.8 kept from JS).
+
+### Round 2 (2026-12-23, after lead review of 804abb9)
+- **Poses solved** (`match/`):
+  - Commons 01 and 05 are perspective-corrected (verticals parallel), so `match/pose_shift.py` solves them: a pose_fit variant with pitch 0 and the principal-point row free (shift lens). The game renders a level frame and is cropped.
+  - Commons 01: camera (54.23, 114.67), eye 1.7, yaw 236.3, hfov 90.3, cy 1106. rms 0.70 % = OK (7 landmarks: tower corners, entrance-block corner, low-wing parapet, letters, glazing jamb).
+  - Commons 05: camera (43.44, 87.85), eye 1.7, yaw 215.5, hfov 34.2 (long lens from across the plaza), cy 1370. rms 0.65 % = OK.
+  - Commons 04 is not corrected, so it goes through pose_fit: (62.62, 176.32), eye 1.7, yaw 307.0, pitch 23.3, hfov 85.7. rms 1.17 % = OK. Residuals: the ribbon sill reads 20 px higher in the photo, and the column foot was dropped as a landmark because the stair hides it.
+- **Tower base**: a two-storey glazed corner set into the tower, recessed 0.12. Granite corner piers stand at the outer corners (NNE face 0.40 / 0.30, N face 0.30 at its NE end, WNW face 0.35 at its far end). Slim 0.05 frames, a 0.22 slab bar at 4.45, no projecting band over the glass (a 0.12 reveal ledge at 7.6 like the others). The tower faces NNE/N/slot/WNW/SW now rise from grade in the precast with a 2.5 cm grey granite base course. The dark red-brown shell plinth is removed there; the ENE face keeps the undercroft lane's plinth block along it.
+- **Detail by height** (owner standard): zone A (< 8 m) keeps full frames and vent mullions. Zone B (8-12 m, F3 punched lites and ribbons) keeps frames and the ribbon mullions and transoms, without vent mullions. Zone C (> 12 m: F4, F5, top floor) is a single inset panel with a flat 2 cm frame and no mullions (heavy slot bars stay as relief). Frame tris 10.2k -> 7.5k.
+- **Open (ground level, undercroft lane)**: Commons 04 shows a full-height column at e3 u ≈ 0.2 (left of the doors, x 655-695 px, soffit to the stair top). The undercroft round 7 removed it from snell-42. Worth re-checking against this pose.
+- **Open (massing)**: the tower top. BPDA has a sloped NE wall top (19.2 -> 22.7), and both Commons views show the tower's NE side outline rising toward the slot. The model keeps a flat 22.8 top.
