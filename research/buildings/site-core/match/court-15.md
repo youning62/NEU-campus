@@ -198,3 +198,9 @@ All elements are now sourced from the owner photos (court-14/15/17) and BPDA onl
 | Curry cantilever | soffit + column | other agent's module | n/a |
 
 All elements of this module are yes; Curry (not mine) is excluded.
+
+### Round 12
+- Island 15: the curbed mulch bed fills the whole footprint up to the walk's band, with the curb on the outer edge.
+- Court 89k -> ~88k tris (budget 90k), 12 materials (granite curbs now in the tint bucket; leaf_treekit added).
+
+Final r12 build (smoothed island edge): 85,177 tris, 12 materials (leaf_treekit added; granite folded into court-tint). Shot log: only the pre-existing campusNorth error.

@@ -104,7 +104,14 @@ class Bucket:
             me.color_attributes.active_color = me.color_attributes['Col']; me.color_attributes.render_color_index = me.color_attributes.find('Col')
         return ob
 
-BK = {k: Bucket('site-sculpture-court:' + k, m) for k, m in (('brick', MB), ('asphalt', MA), ('granite', MG), ('tint', MT), ('vc', MV), ('mulch', MMU), ('mulch15', MMU15), ('metal', MM), ('lamp', ML), ('signs', MS))}
+BK = {k: Bucket('site-sculpture-court:' + k, m) for k, m in (('brick', MB), ('asphalt', MA), ('tint', MT), ('vc', MV), ('mulch', MMU), ('mulch15', MMU15), ('metal', MM), ('lamp', ML), ('signs', MS))}
+# round 12: the treekit leaf layer (season system) adds a 13th material; to stay at 12 the granite curbs / plinths go into the
+# tint bucket with a granite vertex colour instead of the shared textured stone material
+class _Recol:
+    def __init__(s, b, col): s.b, s.c = b, col
+    def face(s, vs, col, uvs=None): return s.b.face(vs, s.c if col == WHITE else col, uvs)
+    def finish(s, coll): return None
+BK['granite'] = _Recol(BK['tint'], vcol('#a9a69e'))
 W = lambda x, z, y: Vector((x, -z, y))
 WHITE = (1, 1, 1, 1)
 
@@ -250,7 +257,7 @@ for r in P['lawns']:
 GRAN = vcol('#85827b')   # round 7: granite grey (the stone material under WHITE read as a white slab in court-15)
 for bi_, r in enumerate(P['beds']):
     if bi_ == 0:   # island 15 (court-15): bold granite curb ~0.3 x 0.3 m, mulch mounded inside it
-        slab(BK['mulch15'], r, 0.0, 0.24, C['mulch'], sides=False); curb_ring(BK['tint'], r, 0.3, 0.0, 0.3, True, GRAN)
+        slab(BK['mulch15'], r, 0.0, 0.24, C['mulch'], sides=False); curb_ring(BK['tint'], r, 0.3, 0.0, 0.3, False, GRAN)   # r12: curb inside the footprint (its outer edge = the island outline)
     else:
         slab(BK['mulch'], r, 0.0, YBED, C['mulch'], sides=False); curb_ring(BK['granite'], r, 0.2, 0.0, YCURB, True)
 # path curbs (granite, both edges of the brick bands)
@@ -378,7 +385,7 @@ def redwood(x, z, y0, h, r):
 # round 3: shared campus tree kit (tools/blender/treekit.py): fine twig-card crowns, drooping conifer cards, rhodo /
 # boxwood shrubs; one object, two materials (bark + alpha-clipped twig atlas)
 sys.path.insert(0, REPO + '/tools/blender'); import treekit
-KB = treekit.Batch('site-sculpture-court:trees')
+KB = treekit.Batch('site-sculpture-court:trees', leaves=True)   # r12: season leaf layer (src/world/lib/seasonal.js recolours / hides 'leaf_*')
 for ti, (k, x, z, h, r) in enumerate(pr.get('trees', [])):
     y0 = YBED if any(_SP(b).contains(SPt(x, z)) for b in P['beds']) else 0.0
     loc = (x, -z, y0); sd = 100 + ti

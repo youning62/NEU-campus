@@ -38,3 +38,20 @@ Tables behind the island now at u ~470-510 (photo 470-525): yes. Small conifer f
 Asphalt width at the camera: not widened. The BPDA ortho shows the brick bands ~3.85 m apart centre to centre at x 148-151 (asphalt ~2.95 m),
 so it does not agree with 3.7 m there; the extra width in the photo's bottom row is at x ~148, where the plan's asphalt fan on
 the inside of the bend begins. Remaining: the near bench is hidden behind the shrub mass, and a game character stands in the left foreground.
+
+### Round 12 (owner review of compare-court-17)
+- Right: the planting now runs unbroken to Curry's colonnade. A bed strip in Curry's facade frame runs from u 4.2 (just east of
+  column 0; the bins and tables stay on brick west of it) to u 32.5, with its north edge at v -0.6. That is 0.12 m clear of the
+  columns' front face; the glass at v 2.0 is untouched. It reaches south to the lawn / bed line, and the brick between the lawn
+  curb and the walk stays. The plinth stands in it, and evergreen shrubs fill it.
+- Island: the curbed mulch bed now fills the whole former footprint, including the outer curb ring and the groundcover strip
+  between the island and the walk's band. The granite curb sits inside on the outer edge, and the separate green layer is gone.
+- Far left: a narrow curbed bed (~1.6 m) runs along the dock pit's north edge (x 143-153.5) with a row of five spruces / firs,
+  8.5-11.5 m tall. The white box in front of the left spruce was the dock's chiller trailer top showing over the pit edge. It
+  stays (it is in court-22/24), and the conifers now hide it as in the photo. The white bench on the left is in the photo
+  (u ~110-170 half-width) and stays.
+- NPC: the walkers come from src/world/life.js (not this module), and there is no URL switch to hide them.
+- Seasons: treekit batch exported with leaves=True (third tree material `leaf_treekit`). The granite curbs moved into the tint
+  bucket with a granite vertex colour to stay at 12 materials. court-17 at `?season=summer` shows leafed crowns; `?season=winter` shows them bare.
+
+Final r12 build (smoothed island edge): 85,177 tris, 12 materials (leaf_treekit added; granite folded into court-tint). Shot log: only the pre-existing campusNorth error.

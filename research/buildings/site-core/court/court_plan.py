@@ -259,6 +259,15 @@ BEDS = [
     Polygon([(136.4, 113.3), (137.2, 112.9), (139.0, 113.0), (140.8, 113.4), (140.4, 114.6), (140.7, 115.6), (141.6, 116.2), (140.5, 116.4),
              (138.5, 115.4), (137.0, 114.3)]),   # round 11: ivy bed W of the small lawn (court-17: dark groundcover between the lawn's round west end and the tables)
     Polygon([(141.6, 112.3), (145.0, 111.5), (148.0, 110.6), (150.4, 107.0), (153.5, 108.8), (154.0, 113.4), (156.0, 118.8), (150.5, 119.0), (147.5, 118.4)]),
+    # round 12 (owner, court-17 right): the planting runs on unbroken right up to Curry's colonnade - no paving between bed and
+    # building. Strip in Curry's facade frame (u along the court face from the SW corner (127.4,113.5), v north): from just E of
+    # column 0 (u 3.7, the bins / tables stay on brick W of it) to the pond bed (u ~32.5), north edge v -0.6 (columns' front
+    # face v -0.475; glass at v 2.0 untouched); lawns, the walk and the other beds cut it, the plinth stands in it (court-17)
+    Polygon([(127.4 + u_ * 0.8814 + v_ * -0.4724, 113.5 + u_ * -0.4724 + v_ * -0.8814) for u_, v_ in
+             ((4.2, -0.6), (32.5, -0.6), (32.5, -8.0), (16.0, -7.0), (8.0, -4.2), (4.2, -3.6))]),   # (to the lawn / bed line; the brick between the lawn curb and the walk stays)
+    # round 12 (owner, court-17 far left): narrow curbed bed along the dock pit's north edge with a continuous row of
+    # spruces / firs (court-17: dense conifers left of the walk hide the dock; the white chiller trailer must not show)
+    CAP.buffer(1.6, join_style=2).difference(CAP.buffer(0.05)).intersection(box(143.0, 122.5, 153.5, 128.5)).difference(path_all.buffer(0.15)),
     Polygon([RT1, (174.6, 126.5), (170.0, 133.5), (160.0, 145.5), (152.0, 146.0), RB1]).difference(PIT.buffer(0.25)),   # mulch bank between the ramp's south wall and the drive (court-24)
 ]
 BANK = len(BEDS) - 1
@@ -287,6 +296,10 @@ LAWNS = [g if g.geom_type == 'Polygon' else max(g.geoms, key=lambda q: q.area) f
 BEDS = [b.difference(P_RES).difference(unary_union(LAWNS)) for b in BEDS]
 BEDS = [b if b.geom_type == 'Polygon' else max(b.geoms, key=lambda q: q.area) for b in BEDS]
 BEDS[1] = BEDS[1].buffer(-0.5).buffer(0.5)
+# round 12 (owner, court-17 island): the curbed mulch bed fills the island's whole footprint (the old outer 0.3 m curb ring
+# + the groundcover strip between it and the walk's band); the builder now sets the granite curb INSIDE this outline
+BEDS[0] = BEDS[0].buffer(0.3, join_style=2, mitre_limit=3).difference(path_all).intersection(SURF)
+BEDS[0] = BEDS[0] if BEDS[0].geom_type == 'Polygon' else max(BEDS[0].geoms, key=lambda q: q.area)
 # NE brick plaza where the walk ends (ortho: pink paving W of Curry's east side) + paved link from the walk to the drive
 PLAZA_NE = Polygon([(182.4, 84.0), (190.0, 84.0), (191.5, 96.0), (186.5, 99.8), (183.4, 99.4)])
 CONN = Polygon([(175.6, 108.4), (179.6, 105.0), (184.0, 103.2), (188.5, 106.0), (187.0, 110.8), (183.5, 111.6), (177.0, 111.4)])
@@ -298,6 +311,12 @@ plaza = unary_union([plaza, WRAP.difference(path_all).difference(unary_union(BED
 apron = unary_union([APRON, CONN]).intersection(SURF).difference(path_all).difference(PIT).difference(unary_union(BEDS + LAWNS).buffer(0.2)).difference(plaza)
 # everything else at grade: mulch/groundcover fill (shrub planting) so nothing of the old brick shows
 fill = SURF.difference(unary_union([path_all, plaza, apron, POND, PATIO] + BEDS + LAWNS)).buffer(-0.02).buffer(0.02)
+_fa = fill.intersection(BEDS[0].buffer(1.4, join_style=2))   # the groundcover strip between island 15 and the walk's band
+BEDS[0] = unary_union([BEDS[0], _fa]).buffer(1.0, join_style=1).buffer(-1.0, join_style=1).difference(path_all).intersection(SURF)
+BEDS[0] = BEDS[0] if BEDS[0].geom_type == 'Polygon' else max(BEDS[0].geoms, key=lambda q: q.area)
+BEDS[0] = BEDS[0].buffer(-0.12, join_style=1).buffer(0.12, join_style=1).simplify(0.03).buffer(0)   # smooth the outline (the inward curb follows it)
+plaza = plaza.difference(BEDS[0].buffer(0.01))
+fill = fill.difference(BEDS[0].buffer(0.01)).buffer(-0.02).buffer(0.02)
 
 # ------------------------------------------------------------------ props
 # ------------------------------------------------------------------ bridge landing: asphalt between the service drive and the
@@ -374,6 +393,13 @@ props['trees'] = [
     ['decid', 139.4, 114.2, 17.0, 0.3],     # tall bare tree at the small lawn's west end
     ['decid', 165.6, 130.2, 8.0, 0.12], ['decid', 161.8, 134.6, 8.5, 0.13], ['decid', 158.4, 139.2, 7.5, 0.12],   # young bare trees on the bank (court-24)
 ]
+# round 12: the conifer row in the pit-edge bed (court-17 far left), ~1.9 m apart along the bed's middle
+_LB = BEDS[BANK - 1]
+for _i, _x in enumerate([143.8 + 1.9 * k for k in range(6)]):
+    _cut = _LB.intersection(LineString([(_x, 118.0), (_x, 132.0)]))
+    if _cut.is_empty: continue
+    _zs = [c[1] for g in getattr(_cut, 'geoms', [_cut]) for c in g.coords]
+    props['trees'].append(['conifer', R2(_x), R2((min(_zs) + max(_zs)) / 2), [9.5, 11.0, 8.5, 10.5, 9.0, 11.5][_i], 1.3])
 # shrubs (yews / rhododendron masses; some with string lights)
 shrubs = []
 import random
@@ -384,6 +410,7 @@ for bi, b in enumerate(BEDS):
         tries += 1; x, z = rnd.uniform(minx, maxx), rnd.uniform(minz, maxz)
         if not b.buffer(-0.6).contains(Point(x, z)): continue
         if any(math.dist((x, z), (s[0], s[1])) < 1.3 for s in shrubs): continue
+        if any(math.dist((x, z), (t[1], t[2])) < 1.1 for t in props['trees']) or math.dist((x, z), props['twist'][:2]) < 1.4: continue   # r12: not on trunks / the plinth
         r = rnd.uniform(0.55, 1.05); shrubs.append([R2(x), R2(z), R2(r), R2(r * rnd.uniform(0.9, 1.4)), 1 if rnd.random() < 0.35 else 0]); n -= 1
 PLANT_S = Polygon([(153.6, 123.2), (147.2, 126.0), (144.6, 126.8), (143.6, 125.6), (146.0, 123.0), (152.6, 122.4)]).intersection(SURF).difference(path_all.buffer(0.3)).difference(PIT.buffer(0.5)).difference(plaza.buffer(0.2))   # round 11: E of the bench strip only
 for g in getattr(PLANT_S, 'geoms', [PLANT_S]):

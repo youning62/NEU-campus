@@ -17,9 +17,9 @@ Yaw as `tools/shot.mjs`: 0 north, 90 west, 180 south, 270 east.
 - **Owner's own photos**: keep them only in the gitignored `research/buildings/<slug>/refs/user-2026-12/`. Masters
   are in the PRIVATE repo `youning62/NEU-campus-reference-360` under `owner-photos-2026-12/<area>/`. Anything that
   embeds them (locator sheets, compares) stays in `refs/` and is never committed to the public repo.
-- **Google Street View / Google Maps imagery**: never fetch, save, commit, crop or embed. If the owner sends Street
-  View screenshots, the lead looks at them and writes a text description for you (elements, left-to-right order,
-  rough pixel positions). Work from that text plus aerials. Locator sheets for those use `--no-photo`.
+- **Google Street View / Google Maps imagery**: never fetch, save, commit, crop or embed, and never model from it,
+  not even from a text description of a Street View screenshot. If only Street View shows something, the lead asks
+  the owner to take their own photo there.
 - Aerials: BPDA 2023 ortho (PDDL, the reference for positions) and Esri (sharper, leaning roofs, reference only,
   never committed). Mapillary (CC-BY-SA) may fill gaps.
 
