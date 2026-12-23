@@ -1,0 +1,53 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "hfov": 102.4
+ },
+ "guess": {
+  "x": 266.03,
+  "z": 243.58,
+  "yaw": 87.8
+ },
+ "landmarks": [
+  {
+   "name": "lab S corner, roof 35",
+   "x": 216.7,
+   "z": 267.3,
+   "y": 35.0,
+   "u": 393,
+   "v": 100
+  },
+  {
+   "name": "lab S corner trim (vertical, u only)",
+   "x": 216.7,
+   "z": 267.3,
+   "y": 12.0,
+   "u": 393
+  },
+  {
+   "name": "E corner arc apex, roof 35",
+   "x": 232.66,
+   "z": 252.72,
+   "y": 35.0,
+   "u": 466,
+   "v": 10
+  },
+  {
+   "name": "E corner arc apex (vertical, u only)",
+   "x": 232.66,
+   "z": 252.72,
+   "y": 12.0,
+   "u": 477
+  },
+  {
+   "name": "Columbus garage S corner (vertical, u only; OSM w29554852)",
+   "x": 246.8,
+   "z": 242.5,
+   "y": 8.0,
+   "u": 745
+  }
+ ]
+}

@@ -1,0 +1,80 @@
+[
+ {
+  "facade": "f0 NW end of the lab block (faces the tracks / Ruggles)",
+  "stand": [
+   145.0,
+   180.0
+  ],
+  "yaw": 236,
+  "what": "the whole north-west end wall of ISEC's tall grey block, from the ground (if visible over the track wall) to the roof screen at the top, both corners in frame",
+  "landmark": "on the Ruggles station platform (Orange Line / commuter rail), at its south-east end, looking across the tracks at the tall grey ISEC block",
+  "why": "no street imagery at all: ground storey, windows, stone base and the louvre screen at the top are assumed",
+  "priority": "med",
+  "shot": "photo-requests/1.png"
+ },
+ {
+  "facade": "f1 west side of the round atrium (fin screen) toward Ruggles",
+  "stand": [
+   131.0,
+   248.0
+  ],
+  "yaw": 300,
+  "what": "the west curve of the dark fin-screen 'drum' from the ground to its rolled top, including the glass ground floor and any doors",
+  "landmark": "on the upper plaza right where the pedestrian bridge from Ruggles lands (south end of the bridge), turn half-left toward ISEC's curved dark facade",
+  "why": "every Mapillary view is blocked by EXP: west entry doors, ground-floor glazing and how the fins end are unknown",
+  "priority": "high",
+  "shot": "photo-requests/2.png"
+ },
+ {
+  "facade": "f10 NE glass face at the NW end (behind the Columbus garage)",
+  "stand": [
+   187.1,
+   194.0
+  ],
+  "yaw": 147,
+  "what": "the glass curtain-wall face of ISEC's north-west end and the stone ground floor below it, as much height as fits",
+  "landmark": "walk down the service drive between ISEC and the Columbus Ave parking garage to its far (north-west) end; stand by the garage wall and face ISEC",
+  "why": "only oblique glimpses: mullion grid, ground-floor openings and the top screen are guessed",
+  "priority": "med",
+  "shot": "photo-requests/3.png"
+ },
+ {
+  "facade": "f7 NE corner from Columbus Ave (rounded corner, ribbon windows)",
+  "stand": [
+   262.0,
+   262.0
+  ],
+  "yaw": 62,
+  "what": "the rounded east corner of ISEC with both faces: the Columbus Ave face on the left and the ribbon-window face on the right, full height, ground floor included",
+  "landmark": "on the Columbus Ave sidewalk across from ISEC, opposite the mouth of the service drive beside the parking garage; face back across the avenue at the corner",
+  "why": "the only close views are dash-cam photos that would not pose-solve; need a clean straight-on photo to check the two-storey folds at the corner, ribbon taper and ground-floor glazing",
+  "priority": "high",
+  "shot": "photo-requests/4.png"
+ },
+ {
+  "facade": "f8/f9 service-drive face ground storey",
+  "stand": [
+   240.0,
+   247.0
+  ],
+  "yaw": 46,
+  "what": "the ISEC wall along the service drive: stone base with windows and doors, plus the first two floors of ribbon windows",
+  "landmark": "at the mouth of the service drive off Columbus Ave, between ISEC and the parking garage, on the ISEC-side sidewalk looking down the drive",
+  "why": "stone window/door count and widths are approximate (dash-cam only, winter)",
+  "priority": "high",
+  "shot": "photo-requests/5.png"
+ },
+ {
+  "facade": "f5 lab-block face on the Columbus Ave plaza (SW notch, entrance)",
+  "stand": [
+   204.3,
+   265.4
+  ],
+  "yaw": 312,
+  "what": "the glazed ground floor and entrance doors of the tall block where it meets the round atrium, from the ground to the second-floor band",
+  "landmark": "on the plaza in front of ISEC off Columbus Ave, at the spot between the round dark atrium and the tall grey block; face the glass entrance tucked into the corner",
+  "why": "hidden by trees in every view: door position, canopy and mullion layout are kept from round 2",
+  "priority": "high",
+  "shot": "photo-requests/6.png"
+ }
+]

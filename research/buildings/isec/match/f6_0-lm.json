@@ -1,0 +1,87 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "hfov": 102.4,
+  "pitch": 25.0
+ },
+ "guess": {
+  "x": 237.5,
+  "z": 275.7,
+  "eye": 2.3,
+  "yaw": 38,
+  "pitch": 25
+ },
+ "landmarks": [
+  {
+   "name": "S corner, band 14.8 (cut-out head)",
+   "x": 216.7,
+   "z": 267.3,
+   "y": 14.8,
+   "u": 450,
+   "v": 222
+  },
+  {
+   "name": "S corner, band 19.2",
+   "x": 216.7,
+   "z": 267.3,
+   "y": 19.2,
+   "u": 460,
+   "v": 128
+  },
+  {
+   "name": "S corner, band 23.6",
+   "x": 216.7,
+   "z": 267.3,
+   "y": 23.6,
+   "u": 474,
+   "v": 42
+  },
+  {
+   "name": "SE face arc start, band 19.2",
+   "x": 231.8,
+   "z": 254.4,
+   "y": 19.2,
+   "u": 990,
+   "v": 138
+  },
+  {
+   "name": "SE face arc start, band 14.8",
+   "x": 231.8,
+   "z": 254.4,
+   "y": 14.8,
+   "u": 1018,
+   "v": 234
+  },
+  {
+   "name": "SE face arc start, band 23.6",
+   "x": 231.8,
+   "z": 254.4,
+   "y": 23.6,
+   "u": 965,
+   "v": 56
+  }
+ ],
+ "project": [
+  {
+   "name": "cut-out knee (model x 10.2, y 4.6)",
+   "x": 224.46,
+   "z": 260.68,
+   "y": 4.6
+  },
+  {
+   "name": "cut-out post foot (model x 10.8)",
+   "x": 224.92,
+   "z": 260.29,
+   "y": 0.0
+  },
+  {
+   "name": "cut-out top-right r end (x 6.4, 14.8)",
+   "x": 221.57,
+   "z": 263.15,
+   "y": 14.8
+  }
+ ]
+}
