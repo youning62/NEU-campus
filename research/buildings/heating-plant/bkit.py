@@ -13,6 +13,8 @@ import math
 import bpy
 import bmesh
 
+ZONE_B, ZONE_C = 8.0, 12.0   # detail by height: zone A below 8 m, B floor 3, C above 12 m
+
 
 def hex2rgb(h):
     h = h.lstrip('#')
@@ -220,30 +222,43 @@ class Frame:
             M.quad(m, P(ub, ya, v), P(ub, ya, v - d), P(ua, ya, v - d), P(ua, ya, v))
 
     def window(self, M, mw, mframe, mglass, ua, ub, ya, yb, recess=0.2, fw=0.06, fd=0.05,
-               mv=(), mh=(), sill=None, lintel=None, v=0.0):
+               mv=(), mh=(), sill=None, lintel=None, v=0.0, lod=None):
         """punched window: reveal, glass at the back, frame + mullions (fractions), optional sill/lintel boxes.
-        sill = (material, proud, height, overhang) ; lintel = (material, proud, height, overhang)."""
+        sill = (material, proud, height, overhang) ; lintel = (material, proud, height, overhang).
+        Detail by height (FACADE_CLOUD_BRIEF): lod 'A' (sill below ZONE_B) full detail; 'B' (floor 3) frame + main
+        (vertical) mullions only; 'C' (above ZONE_C) one inset panel: reveal, dark glass, flat frame, no mullions."""
+        if lod is None:
+            lod = 'A' if ya < ZONE_B else 'B' if ya < ZONE_C else 'C'
         r = recess
         self.reveal(M, mw, ua, ub, ya, yb, r, v)
         self.wall(M, mglass, ua, ub, ya, yb, v - r)
         g = v - r
-        self.fbox(M, mframe, ua, ub, ya, ya + fw, g, g + fd, 'nu')
-        self.fbox(M, mframe, ua, ub, yb - fw, yb, g, g + fd, 'nd')
-        self.fbox(M, mframe, ua, ua + fw, ya + fw, yb - fw, g, g + fd, 'nr')
-        self.fbox(M, mframe, ub - fw, ub, ya + fw, yb - fw, g, g + fd, 'nl')
         W, H = ub - ua, yb - ya
-        for f in mv:
-            u = ua + W * f
-            self.fbox(M, mframe, u - fw / 2, u + fw / 2, ya + fw, yb - fw, g, g + fd * 0.9, 'nlr')
-        for f in mh:
-            y = ya + H * f
-            self.fbox(M, mframe, ua + fw, ub - fw, y - fw / 2, y + fw / 2, g, g + fd * 0.9, 'nud')
+        if lod == 'C':
+            e = g + 0.01
+            self.wall(M, mframe, ua, ub, ya, ya + fw, e)
+            self.wall(M, mframe, ua, ub, yb - fw, yb, e)
+            self.wall(M, mframe, ua, ua + fw, ya + fw, yb - fw, e)
+            self.wall(M, mframe, ub - fw, ub, ya + fw, yb - fw, e)
+        else:
+            self.fbox(M, mframe, ua, ub, ya, ya + fw, g, g + fd, 'nu')
+            self.fbox(M, mframe, ua, ub, yb - fw, yb, g, g + fd, 'nd')
+            self.fbox(M, mframe, ua, ua + fw, ya + fw, yb - fw, g, g + fd, 'nr')
+            self.fbox(M, mframe, ub - fw, ub, ya + fw, yb - fw, g, g + fd, 'nl')
+            for f in mv:
+                u = ua + W * f
+                self.fbox(M, mframe, u - fw / 2, u + fw / 2, ya + fw, yb - fw, g, g + fd * 0.9, 'nlr')
+            for f in (mh if lod == 'A' else ()):
+                y = ya + H * f
+                self.fbox(M, mframe, ua + fw, ub - fw, y - fw / 2, y + fw / 2, g, g + fd * 0.9, 'nud')
+        faces = 'nlrud' if lod != 'C' else 'nu'
         if sill:
             sm, proud, sh, ov = sill
-            self.fbox(M, sm, ua - ov, ub + ov, ya - sh, ya, v - 0.02, v + proud, 'nlrud')
+            self.fbox(M, sm, ua - ov, ub + ov, ya - sh, ya, v - 0.02, v + proud, faces)
         if lintel:
             lm, proud, lh, ov = lintel
-            self.fbox(M, lm, ua - ov, ub + ov, yb, yb + lh, v - 0.02, v + proud, 'nlrud')
+            self.fbox(M, lm, ua - ov, ub + ov, yb, yb + lh, v - 0.02, v + proud, faces if lod != 'C' else 'nd')
+        return lod
 
 
 def clear_scene():

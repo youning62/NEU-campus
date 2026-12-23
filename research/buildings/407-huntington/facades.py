@@ -99,7 +99,7 @@ def sash(F, ua, ub, ya, yb, r, arched=False, mullion=False):
     """1-over-1 sash window in a reveal, dark frame + meeting rail; optional round head (ground floor)."""
     if not arched:
         F.window(M, BRICK if ya > SC1 else LIME, DARK, GLASSL if is_lit() else GLASS, ua, ub, ya, yb, recess=r,
-                 fw=0.07, fd=0.05, mh=(0.5,), mv=(0.5,) if mullion else ())
+                 fw=0.07, fd=0.05, mh=(0.5,), mv=(0.5,) if mullion else (), lod=lod_of(ya))
         return
     # round-headed: rectangular part + semicircular head; the arch spandrels are filled by arch_fill()
     w = ub - ua
@@ -137,8 +137,13 @@ def arch_fill(F, m, ua, ub, ys, yb, v=0.0):
     _ = uc
 
 
+def lod_of(ya):
+    """detail by height: floors 1-2 (rows up to 4.7) A, floor 3 (row 7.4) B, floors 4-5 (rows 10.1, 12.9) C."""
+    return 'A' if ya < 7.0 else 'B' if ya < 9.5 else 'C'
+
+
 def sill(F, ua, ub, y, proud=0.06, h=0.08, ov=0.06, m=TRIM):
-    F.fbox(M, m, ua - ov, ub + ov, y - h, y, -0.02, proud, 'nlrud')
+    F.fbox(M, m, ua - ov, ub + ov, y - h, y, -0.02, proud, 'nlrud' if lod_of(y) != 'C' else 'nu')
 
 
 def courses(F, u0, u1, frieze, ext0=0.0, ext1=0.0):
@@ -149,8 +154,8 @@ def courses(F, u0, u1, frieze, ext0=0.0, ext1=0.0):
     if frieze:
         F.wall(M, FRIEZE, u0, u1, FR0, FR1, 0.005)
     # stepped cornice: bed mould, corona, cyma
-    for (y0, y1, d) in ((CO0, CO0 + 0.1, 0.12), (CO0 + 0.1, CO1 - 0.05, CO_D), (CO1 - 0.05, CO1, CO_D - 0.08)):
-        F.fbox(M, TRIM, a - d * (ext0 > 0), b + d * (ext1 > 0), y0, y1, -0.02, d, 'nlrud')
+    for (y0, y1, d) in ((CO0, CO0 + 0.1, 0.12), (CO0 + 0.1, CO1, CO_D)):     # zone C: simple extrusions
+        F.fbox(M, TRIM, a - d * (ext0 > 0), b + d * (ext1 > 0), y0, y1, -0.02, d, 'nlrud' if (ext0 > 0 or ext1 > 0) else 'nud')
     F.fbox(M, BRICK, a, b, CO1, PA1, -0.3, 0.0, 'nsu')
     F.fbox(M, TRIM, a - 0.03, b + 0.03, PA1, PA1 + 0.05, -0.33, 0.03, 'nud')
 
@@ -278,7 +283,7 @@ def fire_escape(F, ua, ub):
         F.fbox(M, DARK, ua, ub, yf + 0.45, yf + 0.48, dep - 0.03, dep, 'nud')         # mid rail
         for s in (ua, ub - 0.04):
             F.fbox(M, DARK, s, s + 0.04, yf + 0.0, yf + 1.0, 0, dep, 'nlru')          # end rails
-        for k in range(int((ub - ua) / 0.6) + 1):
+        for k in (range(int((ub - ua) / 0.6) + 1) if yf < 7.0 else ()):
             uu = ua + k * (ub - ua) / max(1, int((ub - ua) / 0.6))
             F.fbox(M, DARK, uu - 0.012, uu + 0.012, yf, yf + 0.95, dep - 0.03, dep - 0.006, 'nlr')
     for y0, y1 in zip(FLOORS, FLOORS[1:]):                                           # stairs between platforms
@@ -351,8 +356,8 @@ def tower(t, centre, adj, vi):
             F.fbox(M, TRIM, -0.04, F.len + 0.04, TS0, TS1, -0.02, 0.05, 'nlrud')
             if frieze:
                 F.wall(M, FRIEZE, 0, F.len, FR0, FR1, 0.005)
-            for (y0, y1, dd) in ((CO0, CO0 + 0.1, 0.12), (CO0 + 0.1, CO1 - 0.05, CO_D), (CO1 - 0.05, CO1, CO_D - 0.08)):
-                F.fbox(M, TRIM, -dd * 0.3, F.len + dd * 0.3, y0, y1, -0.02, dd, 'nlrud')
+            for (y0, y1, dd) in ((CO0, CO0 + 0.1, 0.12), (CO0 + 0.1, CO1, CO_D)):
+                F.fbox(M, TRIM, -dd * 0.3, F.len + dd * 0.3, y0, y1, -0.02, dd, 'nud')
             F.fbox(M, TRIM, -0.05, F.len + 0.05, top - 0.25, top, -0.02, 0.15, 'nlrud')
     if top > PA1:
         M.ngon_flat(ROOF if t.get('cap') != 'dome' else DARK, pts, top)

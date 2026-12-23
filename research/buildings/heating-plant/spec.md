@@ -25,6 +25,7 @@ Materials: `brick_red`, `concrete_precast_grey`, `steel_sash_grey`, `glass_plant
 `steel_door_green_grey`, `brick_buff_chimney`, `brick_dark_chimney_cap`, `roof_membrane_grey`, `aluminium_jacket`, `lamp_plant`.
 
 ## Budget
+Detail by height: the whole plant is zone A (walls to 9.8 m, windows 1.0-6.8 m), so it keeps full detail.
 Before: GLB with 10 materials (10 draw calls), 3.25k tris. After: 12 materials (12 draw calls), 2.3k tris (small building, limit 20k).
 
 ## References

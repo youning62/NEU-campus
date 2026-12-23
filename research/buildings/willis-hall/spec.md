@@ -66,7 +66,10 @@ by the re-runnable headless script `facades.py` (helper `bkit.py`). The JS modul
 Materials: `paint_white_masonry`, `metal_black_frame`, `glass_willis`, `glassLit_willis`, `blinds_white`,
 `roof_membrane_white`, `metal_grey_mech`, `lamp_willis`.
 
-Budget: before (JS) 8 draw calls, 9.4k tris. After (GLB) 8 draw calls (8 materials), 9.4k tris (medium-large building,
+Detail by height (lead update 2026-12-23): floors 1-2 full detail; floor 3 frame + vertical mullions; floors 4-10 one inset
+panel per window (0.20 m reveal, dark glass, flat frame, no mullions; blinds kept for the colour). Window counts unchanged.
+
+Budget: before (JS) 8 draw calls, 9.4k tris. After (GLB) 8 draw calls (8 materials), 6.9k tris (medium-large building,
 limit 80k). Frame totals at the f2_0 pose: 277 calls before and after.
 
 Compares (`compare/`): f2 east `compare-f2-1503691071673509.png`, wing east end + slot `compare-f1-2402814076789881.png`,

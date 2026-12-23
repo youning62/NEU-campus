@@ -58,10 +58,11 @@ def rhythm(x0, pitch, nN, nar=NARROW, wid=WIDE):
     return out
 
 
-def win(F, ua, ub, ya, yb, t, lit):
+def win(F, ua, ub, ya, yb, t, lit, fi=0):
+    lod = 'A' if fi < 2 else 'B' if fi == 2 else 'C'   # detail by height: floors 1-2 / 3 / 4+
     r = 0.2
     F.window(M, WALL, FRAME, GLASSL if lit else GLASS, ua, ub, ya, yb, recess=r, fw=0.06, fd=0.05,
-             mv=t.get('mv', ()), mh=t.get('mh', ()))
+             mv=t.get('mv', ()), mh=t.get('mh', ()), lod=lod)
     W, H = ub - ua, yb - ya
     g = -r + 0.012
     if t.get('blinds') == 'wide':
@@ -89,7 +90,7 @@ def punched(a, b, floors, cols, lit=0.35, holes=(), y0=0.0, u_end=None):
         F.wall_holes(M, WALL, 0, F.len if u_end is None else u_end(y), y, y + fh, [h[:4] for h in hs])
         for h in hs:
             if h[4]:
-                win(F, h[0], h[1], h[2], h[3], h[4], R.random() < lit)
+                win(F, h[0], h[1], h[2], h[3], h[4], R.random() < lit, fi)
         y += fh
     return F, y
 
@@ -156,7 +157,7 @@ for fi, fh in enumerate(T_FL):
         F.wall_holes(M, WALL, 0, wingU if y < WING_PAR - 0.1 else SL, y, y + fh, [x[:4] for x in hs])
     for x in hs:
         if x[0] < (wingU if y < WING_PAR - 0.1 else SL):
-            win(F, x[0], x[1], x[2], x[3], x[4], R.random() < 0.35)
+            win(F, x[0], x[1], x[2], x[3], x[4], R.random() < 0.35, fi)
     y += fh
 parapet(a, b, ROOF_Y, PAR_TOP)
 

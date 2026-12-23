@@ -58,7 +58,11 @@ The generator is now committed: `facades.py` (helper `bkit.py`) reads `facade-al
 - black **fire escapes** on f1 and f5 (platforms, rails, balusters, stairs, drop ladder); light-grey roof screens on f0/f1;
   elevator penthouse, bulkhead, pyramid skylight, east-wing units.
 
-Budget: before 12 draw calls (12 materials), 34.1k tris. After 12 draw calls, 40.3k tris (large building, limit 80k).
+Detail by height (lead update 2026-12-23): rusticated base, ground + floor-2 windows, entrances, steps, canopy, lowest
+fire-escape platform in full detail; floor 3 windows frame + no meeting rail; floors 4-5 one inset panel per window,
+sills as simple boxes, cornice as two extrusions, upper fire-escape platforms without balusters.
+
+Budget: before 12 draw calls (12 materials), 34.1k tris. After 12 draw calls, 34.6k tris (large building, limit 80k).
 
 Compares (`compare/`): f0 `compare-f0-2678149132644661.png` (frontal) and `compare-f0-1614849194013003.png` (close),
 f1 `compare-f1-29682248004799599.png`, f5 `compare-f5-1162951218809777.png`, f6 `compare-f6-816655991232465.png`,
