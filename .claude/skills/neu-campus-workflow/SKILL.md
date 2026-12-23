@@ -22,6 +22,21 @@ node tools/build.mjs --out=.agent/check && node tools/shot.mjs /tmp/t.png "0,1.7
   or a header.
 
 ## B. Apply: one task, one owner, one loop
+0. **Check cross-lane requests first, every session and every round.** Other agents (mainly Lane B, interiors)
+   file the changes they need from lane A on GitHub:
+   ```
+   git fetch -q origin && git show origin/lane-b/interiors:research/interiors/requests.md
+   ```
+   Numbered items without `[DONE …]` are open. Later items can supersede or withdraw earlier ones ("supersedes
+   #45", "withdraws #43"), so read the whole chain for your building. Some items wait on user confirmation; those
+   stay open until the user confirms.
+
+   If an open item touches files in your scope, do it in this round. Then report it to the lead with the item
+   number and the commit. The lead marks it `[DONE on main <sha>]`. Lane A never edits Lane B's branch, so the lead
+   relays the status to Lane B.
+
+   The item's file and line refs may point at another tree, such as `test/merge-a-b`. Match them by content, not
+   by line number.
 1. **Claim a scope.** One agent owns one building, or one site, or one system. Write it in STATUS.md, or the
    lead assigns it. Only touch your own files:
    - `assets/blender/<region>/<slug>.blend` and `assets/glb/<region>/<slug>.glb`

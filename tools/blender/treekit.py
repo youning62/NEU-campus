@@ -33,13 +33,14 @@ API
     kb.tris                                              triangle count so far
 Seasons (optional, all off by default; the defaults above are unchanged):
     kb = treekit.Batch('site_trees', leaves=True)        season-aware export: every twig card of a deciduous plant
-        (bare_tree, shrub 'winter_bare') gets a leaf-cluster card on top of it, on a THIRD material 'leaf_treekit'
-        (own 512^2 alpha image 'treekit_leaf_v1', summer green; vertex colour = brightness jitter, lighter on top;
+        (bare_tree, shrub 'winter_bare') gets (LEAF_P = 60 %) a hexagonal leaf-clump card in its upper part, on a THIRD
+        material 'leaf_treekit' (alpha-tested MASK, depth write; own 512^2 alpha image 'treekit_leaf_v2', summer green; vertex colour = brightness jitter, lighter on top;
         custom prop neuSeason='leaf'). glTF exports it as its own primitive, so the game can hide it in winter and
         swap its texture per season (src/world/lib/seasonal.js: any material named 'leaf_*'). Bark and twig geometry
-        are identical to a leaves=False batch (the leaf cards use their own random stream). +~20 % triangles.
+        are identical to a leaves=False batch (the leaf cards use their own random stream). ~+25 % triangles, but
+        ~1/3 of the v1 leaf-card area (tight hexagon over a dense clump), so cheap in fill rate.
         Per-plant colour key: the leaf cards of one plant (bare_tree / shrub call) share a key k = 0..LEAF_KEYS-1
-        stored as a whole-number offset of U (card U spans k+0.01 .. k+0.99; the image repeats, so it renders the
+        stored as a whole-number offset of U (card U spans k+0.01 .. k+0.99 of the image; the image repeats, so it renders the
         same); the game reads floor(U) for per-tree hue variation (key 0 = untinted; cards made outside a plant
         call, e.g. by site scripts that drive _limb directly, get key 0).
     kb.bare_tree(..., lod=1)                             cheaper far model: 2 branch levels instead of 3, thinner
@@ -219,38 +220,43 @@ def materials():
 
 
 LEAF_IMG = 512
-LEAF_NAME = 'treekit_leaf_v1'
+LEAF_NAME = 'treekit_leaf_v2'      # v2: dense clump on a hexagonal card (v1: sparse fan on a big quad)
+LEAF_P = 0.6                         # share of twig cards that carry a leaf card
+LEAF_K = (1.0, 1.18)                 # leaf card size / twig card size
+# card outline (uv): hexagon around the clump circle (r 0.45 touches its slanted edges): 75 % of the quad in 4 tris
+LEAF_OCT = [(0.25, 0.0), (0.75, 0.0), (1.0, 0.5), (0.75, 1.0), (0.25, 1.0), (0.0, 0.5)]
 LEAF_KEYS = 8                        # per-plant colour keys on leaf cards (U offset, see Seasons)
 
 
 def _leaf_pixels():
-    """leaf-cluster card image (season export): a fan of thin twigs from the bottom centre (like the twig tile) carrying
-    clusters of small elliptic leaves, summer mid green; transparent texels carry the mean colour (no dark mip fringe).
-    The game repaints this per season (src/world/lib/seasonal.js), Blender shows summer."""
+    """leaf-clump card image (season export, v2): a dense lobed clump of small elliptic leaves inside a circle of
+    radius 0.45 (it fits the hexagonal leaf card, ~62 % of the card opaque against ~22 % of the v1 quad), a few twigs
+    under it; summer mid green, leaves lit toward their tips; transparent texels carry the mean colour (no dark mip
+    fringe). The game repaints it per season (src/world/lib/seasonal.js), Blender shows summer."""
     import numpy as np
-    S = LEAF_IMG; img = np.zeros((S, S, 4), np.float32); rr = random.Random(11)
+    S = LEAF_IMG; img = np.zeros((S, S, 4), np.float32); rr = random.Random(23); c = S / 2; R = 0.45 * S
+    yy, xx = np.mgrid[0:S, 0:S]
 
     def ell(x, y, L, W, a, col):
-        ca, sa = math.cos(a), math.sin(a); R = int(L) + 2
-        x0, x1, y0, y1 = max(0, int(x) - R), min(S, int(x) + R + 1), max(0, int(y) - R), min(S, int(y) + R + 1)
+        ca, sa = math.cos(a), math.sin(a); Rb = int(L) + 2
+        x0, x1, y0, y1 = max(0, int(x) - Rb), min(S, int(x) + Rb + 1), max(0, int(y) - Rb), min(S, int(y) + Rb + 1)
         if x1 <= x0 or y1 <= y0: return
-        yy, xx = np.mgrid[y0:y1, x0:x1]
-        u = ((xx - x) * ca + (yy - y) * sa) / L; v = (-(xx - x) * sa + (yy - y) * ca) / W
-        img[y0:y1, x0:x1][u * u + v * v <= 1.0] = col
-
-    def twig(p, ang, L, r, lv):
-        e = (p[0] + math.cos(ang) * L, p[1] - math.sin(ang) * L); n = max(2, int(L / 1.5))
-        for k in range(n + 1):
-            t = k / n; ell(p[0] + (e[0] - p[0]) * t, p[1] + (e[1] - p[1]) * t, max(1.0, r * (1 - 0.5 * t)), max(1.0, r * (1 - 0.5 * t)), 0, (0.30, 0.26, 0.22, 1.0))
-        if lv > 0:
-            for k in range(2):
-                twig(_lerp2(p, e, rr.uniform(0.4, 0.95)), ang + rr.uniform(-0.8, 0.8), L * rr.uniform(0.45, 0.65), r * 0.65, lv - 1)
-        for k in range(14 if lv == 0 else 5):               # leaf clusters along the outer twigs
-            q = _lerp2(p, e, rr.uniform(0.25, 1.0)); a = ang + rr.uniform(-1.6, 1.6); g = rr.uniform(0.72, 1.12)
-            L2 = rr.uniform(9, 15); off = L2 * 0.8
-            ell(q[0] + math.cos(a) * off, q[1] - math.sin(a) * off, L2, L2 * rr.uniform(0.4, 0.55), -a, (0.20 * g, 0.36 * g, 0.12 * g, 1.0))
-    for k in range(5):
-        twig((S / 2 + rr.uniform(-16, 16), S - 6), math.pi / 2 + rr.uniform(-0.6, 0.6), S * rr.uniform(0.36, 0.5), 3.0, 3)
+        u = ((xx[y0:y1, x0:x1] - x) * ca + (yy[y0:y1, x0:x1] - y) * sa) / L; v = (-(xx[y0:y1, x0:x1] - x) * sa + (yy[y0:y1, x0:x1] - y) * ca) / W
+        m = u * u + v * v <= 1.0
+        sh = (0.85 + 0.25 * np.clip(u, -1, 1))[m]
+        img[y0:y1, x0:x1][m] = np.stack([col[0] * sh, col[1] * sh, col[2] * sh, np.ones_like(sh)], -1)
+    for k in range(6):                                   # twigs from the bottom centre (rows top-down here)
+        a = math.pi / 2 + rr.uniform(-0.9, 0.9); L = R * rr.uniform(0.7, 1.0); n = 60
+        for i in range(n + 1):
+            t = i / n; x = c + math.cos(a) * L * t; y = c + R * 0.95 - math.sin(a) * L * t * 1.1
+            ell(x, y, 3.2 * (1 - 0.6 * t) + 1, 3.2 * (1 - 0.6 * t) + 1, 0, (0.30, 0.26, 0.22))
+    lobes = [(c + math.cos(t) * R * 0.45, c + math.sin(t) * R * 0.42, rr.uniform(0.2, 0.27) * S) for t in [rr.uniform(0, 6.28) for _ in range(5)]] + [(c, c - R * 0.1, 0.24 * S)]
+    for k in range(1300):                                # leaves around the lobe centres, clipped to the circle
+        lx, ly, sg = lobes[k % len(lobes)]; x, y = rr.gauss(lx, sg * 0.55), rr.gauss(ly, sg * 0.55)
+        r = math.hypot(x - c, y - c); th = math.atan2(y - c, x - c)
+        if r > R: continue
+        g = rr.uniform(0.7, 1.15) * (0.9 + 0.2 * (1 - y / S)); L = rr.uniform(10, 17)
+        ell(x, y, L, L * rr.uniform(0.42, 0.55), th + rr.uniform(-0.9, 0.9), (0.20 * g, 0.36 * g, 0.12 * g))
     m = img[..., 3] > 0.5
     if m.any(): img[~m, :3] = img[m, :3].mean(axis=0)
     return np.flipud(img)
@@ -336,16 +342,20 @@ class Batch:
         if tile == 'twig' and self.leaves: self._leaf_card(b, up, side, w, h)
 
     def _leaf_card(self, b, up, side, w, h):
-        """season export: leaf-cluster card over a twig card (same base and plane, a little larger and turned)"""
-        lr = self._lr; k = lr.uniform(1.05, 1.3); t = lr.uniform(-0.35, 0.35)
+        """season export: a hexagonal leaf-clump card in the upper part of a twig card (same plane, turned a little);
+        LEAF_P of the twig cards get one, LEAF_K = its size relative to the twig card. Tight outline: the hexagon
+        (LEAF_OCT) drops the empty image corners, so few transparent texels are rasterised (fill-rate / overdraw)."""
+        lr = self._lr
+        if lr.random() > LEAF_P: return
+        k = lr.uniform(*LEAF_K); t = lr.uniform(-0.35, 0.35)
         n = _cross(up, side); s2 = _n(_add(side, n, t))
-        b = _add(b, up, -h * 0.06)
-        q = [_add(b, s2, -w * k / 2), _add(b, s2, w * k / 2), _add(_add(b, s2, w * k / 2), up, h * k), _add(_add(b, s2, -w * k / 2), up, h * k)]
-        z0, hh = self._z; f = 0.82 + 0.3 * max(0.0, min(1.0, (b[2] - z0) / max(hh, 0.1))) + lr.uniform(-0.06, 0.06)
-        base = len(self.V); u0, u1 = self._key + 0.01, self._key + 0.99
-        for v, uv in zip(q, [(u0, 0.0), (u1, 0.0), (u1, 1.0), (u0, 1.0)]):
-            self.V.append(v); self.UV.append(uv); self.C.append((f, f, f))
-        self.F.append((base, base + 1, base + 2, base + 3)); self.M.append(2); self.tris += 2
+        ctr = _add(b, up, h * lr.uniform(0.5, 0.66)); hw, hh = w * k / 2, h * k / 2
+        z0, zh = self._z; f = 0.82 + 0.3 * max(0.0, min(1.0, (ctr[2] - z0) / max(zh, 0.1))) + lr.uniform(-0.06, 0.06)
+        base = len(self.V); kk = self._key
+        for (u, v) in LEAF_OCT:
+            self.V.append(_add(_add(ctr, s2, (u - 0.5) * 2 * hw), up, (v - 0.5) * 2 * hh))
+            self.UV.append((kk + 0.01 + 0.98 * u, v)); self.C.append((f, f, f))
+        self.F.append(tuple(range(base, base + len(LEAF_OCT)))); self.M.append(2); self.tris += len(LEAF_OCT) - 2
 
     def _card_col(self, tile, up, p):
         if tile not in ('leaf', 'spray', 'larch', 'larch_w'): return (1.0, 1.0, 1.0)

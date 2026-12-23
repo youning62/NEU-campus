@@ -164,6 +164,7 @@ function setLeafKeys(s) {
 }
 function patchLeafMaterial(m) {
   if (m.userData.leafKeys) return; m.userData.leafKeys = true;
+  m.transparent = false; m.depthWrite = true; m.alphaTest = m.alphaTest || 0.5;   // alpha-tested, depth-writing (no blending, no sorting)
   const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;   // chain (lib/matEnhance.js may have patched it)
   m.onBeforeCompile = (sh, r) => {
     if (prev !== THREE.Material.prototype.onBeforeCompile) prev.call(m, sh, r);
