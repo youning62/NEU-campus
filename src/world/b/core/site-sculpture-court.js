@@ -83,19 +83,20 @@ export async function build(ctx) {
   { const [[a, b], [c, d]] = pr.barrier; C.addPolyline([[a, b], [c, d]], 0, 1.1); }
 
   // ------------------------------------------------ sunken dock: fences / rails at grade, walls + vehicles in the pit
-  C.addPolyline(PLAN.pitNfence || PLAN.pitN, 0, 1.25);
+  C.addPolyline(PLAN.stripOut || PLAN.pitNfence || PLAN.pitN, -1.5, 1.25);                      // court side: island curb above the sloping grass strip / rail
   C.addPolyline(PLAN.pitS, 0, 1.25);
+  if (PLAN.tipfence) C.addPolyline(PLAN.tipfence, 0, 1.25);
   { const p = PLAN.pit, top = PLAN.ramp.top, ring = p.concat([p[0]]);
     for (let i = 0; i < p.length; i++) {
       const a = ring[i], b = ring[i + 1], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
       const onTop = Math.abs((m[0] - top[0][0]) * (top[1][1] - top[0][1]) - (m[1] - top[0][1]) * (top[1][0] - top[0][0])) / Math.hypot(top[1][0] - top[0][0], top[1][1] - top[0][1]) < 0.05;
       if (!onTop && !(pip(a[0], a[1], PLAN.ramp.poly) && pip(b[0], b[1], PLAN.ramp.poly) && pitY(a[0], a[1]) > -0.03 && pitY(b[0], b[1]) > -0.03)) C.addPolyline([a, b], DY - 1, 0);                                       // retaining walls / dock wall
     } }
-  // vehicles parked nose-up on the lower ramp (base height = ramp surface at the centre; the tilt is small)
+  // vehicles backed against the dock doors on the flat apron (base height = DY; pitch 0)
   const tBox = (x, z, a, by, len, w, off) => C.addBox(x + Math.cos(a) * off, z + Math.sin(a) * off, len, w, -a, by - 0.4, by + 3.7);
   for (const [x, z, a, by] of pr.trucks) tBox(x, z, a, by, 7.0, 2.45, -0.2);
   { const [x, z, a, by] = pr.compactor; tBox(x, z, a, by, 3.7, 2.2, 0); }
-  for (const [x, z, a] of pr.chillers) C.addBox(x, z, 3.0, 2.35, -a, DY, DY + 3.8);
+  for (const [x, z, a] of pr.chillers) C.addBox(x, z, 7.2, 2.5, -a, DY, DY + 3.6);
   C.addPolyline(pr.scrim, DY, DY + 2.05);                                           // scrim fence + banner
   // walkable: the ramp and the dock floor sit below the ground plane; the engine's walkable.heightAt never returns
   // less than 0, so inside the pit outline the surface height comes from here (wrapper, pit polygon only)
@@ -123,7 +124,7 @@ export async function build(ctx) {
     if (!root) return;
     done = true;
     root.traverse((o) => { if (o.isMesh) o.renderOrder = -2; });
-    const sh = new THREE.Shape(PLAN.pit.map(([x, z]) => new THREE.Vector2(x, -z)));
+    const sh = new THREE.Shape((PLAN.cap || PLAN.pit).map(([x, z]) => new THREE.Vector2(x, -z)));   // pit + the court-side grass strip
     const g = new THREE.ShapeGeometry(sh).rotateX(-Math.PI / 2).translate(0, 0.12, 0);
     const cap = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
     cap.renderOrder = -1; cap.name = NAME + ':depthcap'; cap.matrixAutoUpdate = false; cap.updateMatrix();
