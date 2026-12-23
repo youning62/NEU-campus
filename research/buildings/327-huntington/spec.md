@@ -49,3 +49,43 @@ Rectification scale: the rect shows 331's cream edge at r 0–1.0 m and 319 from
 - Roof: tar `#454543` deck 17.7 with the front parapet to 18.0; rear part simplified (BPDA steps 18.5/19.0 not
   modelled separately); bulkhead 3.6 × 3.6 to 21.2 at (86.5,-126.5); dark light well ≈ (85,-132.5) 4 × 4 m (aerial);
   hatch at (89.8,-136.2).
+
+## Facade campaign 2026-12: street facades rebuilt as Blender geometry
+Street facades rebuilt: Huntington front (edge 3, az 154). Old geometry cut at w = -0.95 m behind the front line (81.1,-111.3)->(100.9,-121.0); deck strip and party-wall stubs in the cut zone rebuilt.
+
+Method: `research/buildings/327-huntington/facades.py` (headless bpy, re-runnable from scratch: it opens the .blend of the
+campaign base commit 709e72f, bisects the old street front out at a cut plane, rebuilds it with the shared row kit
+`research/buildings/303-307-huntington/rowkit.py`, saves the .blend, then `tools/blender/blend2glb.py` exports the GLB).
+Everything on the street front is geometry: recessed openings with inward reveals, window frames, lower sash + meeting
+rail, glass panes at the back of the reveal (`glass_window` / `glassLit_window`, about 40 % lit at night), drawn blinds as
+geometry, stone sills and lintels, mitred string courses, cornices with brackets / modillions, iron railings with real
+pickets. No photo textures: brick has a 256 px procedural running-bond colour tile (not a photo), every other
+material is a plain PBR colour with an honest name for the phase-2 pass. The JS module is unchanged (colliders, labels,
+doors, walkable stoops).
+
+Detail by height (brief, 2026-12-23), applied by sill / element height in rowkit (`zone()`): zone A (basement, F1, F2,
+shop storeys, entrances, stoops, storefronts) full detail with lower-sash stiles, blinds, sills with undersides; zone B
+(F3, sills ~8.6 m) frame + mullion + meeting rail, sill/lintel as simple boxes; zone C (F4-F5, sills >= 10.9 m) one
+inset panel per window (dark glass, front-only frame ring, no rails), railings with coarser pickets, cornice brackets as
+single extruded blocks, rustication above 12 m as a flat face with joint strips. Bay/window counts and colours unchanged.
+
+### Measurements used
+- Front 22.05 m; 4 canted 45-degree bays (u 0.75-3.85 / 6.35-9.45 / 13.15-16.25 / 18.5-21.6), projection 0.75.
+- Painted rusticated base 0.2-5.0 (0.5 m courses) with a plain sign fascia 2.0-2.45 + cap; belt 5.0-5.3; orange-red brick above.
+- Storefront shells (0.2-2.0) in every bay front and both recesses (with doors); small basement windows in the side facets.
+- F1 sill 2.85 h 1.5; F2-F5 sills 5.7 / 8.6 / 11.5 / 14.4, h 1.65, white sashes, flat cream lintels.
+- Centre: F3-F5 pairs at 10.65 / 11.95; F2 paired window under a segmental hood with keystone, on a balustraded stone balcony (u 9.4-13.2, 5.05, consoles).
+- Entrance u 11.3: round arch r 1.1, spring 2.9, reveal 0.8, block-and-start jambs, keystone + cartouche, double door, fanlight, lanterns, 4 steps.
+- Fire escapes: platforms at 5.25 / 8.15 / 11.05 / 13.95 following the bay profile out to 1.35, spans as spec, diagonal recess stairs, stowed drop ladders.
+- Cream bracketed cornices: flat runs from 16.7 (single brackets @0.62, corona proj 0.7); bay crowns 16.9-18.4.
+
+### References
+- With references: Mapillary 29775189328752879 (frontal), 40193735736939983 (entrance + W bays), 1004866105376319, 1691706162633402. (CC-BY-SA 4.0; poses in `mapillary/mapillary.json`).
+- **No references (not invented, left as imported; please ask the owner for photos):** Light courts (with 331 / 319), rear alley wall, roof, central light well: no imagery; left as imported.
+
+### Budget
+Draw calls / tris before 7 / 19.3k (JS meshes), after 21 / 15.3k (one mesh per material; small-building budget 20k).
+
+### Compares (photo | game at the same pose, `tools/shot.mjs --exact`)
+- `compare/compare-front-29775189328752879.png`
+- `compare/compare-entrance-40193735736939983.png`

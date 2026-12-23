@@ -31,3 +31,45 @@ Basement + 5 floors, floor pitch 3.0 m above the base (measure.py floor lines 1.
 
 ## References
 Mapillary (CC-BY-SA 4.0): 3797375623758294, 1499203612104382 (Opera Place), 1618406346153821, 1143516821715270, 2401652343704737, 1458952498926278, 2708429382931344, 2261308061096140 (Huntington). Esri aerial (reference only) + BPDA massing.
+
+## Facade campaign 2026-12: street facades rebuilt as Blender geometry
+Street facades rebuilt: Opera Place (WSW, 30.4 m), Huntington corner pavilion (8.2 m), the 1.1 m jog, Huntington main front (22.7 m). Old geometry cut at w = -0.6 m behind Opera Place (11.2,-109.6)->(25.9,-83.0) and w = -1.75 m behind the Huntington main front (33.5,-86.1)->(53.5,-96.9) (covers the 1.1 m recessed corner pavilion); deck strip and party-wall stubs in the cut zone rebuilt.
+
+Method: `research/buildings/337-huntington/facades.py` (headless bpy, re-runnable from scratch: it opens the .blend of the
+campaign base commit 709e72f, bisects the old street front out at a cut plane, rebuilds it with the shared row kit
+`research/buildings/303-307-huntington/rowkit.py`, saves the .blend, then `tools/blender/blend2glb.py` exports the GLB).
+Everything on the street front is geometry: recessed openings with inward reveals, window frames, lower sash + meeting
+rail, glass panes at the back of the reveal (`glass_window` / `glassLit_window`, about 40 % lit at night), drawn blinds as
+geometry, stone sills and lintels, mitred string courses, cornices with brackets / modillions, iron railings with real
+pickets. No photo textures: brick has a 256 px procedural running-bond colour tile (not a photo), every other
+material is a plain PBR colour with an honest name for the phase-2 pass. The JS module is unchanged (colliders, labels,
+doors, walkable stoops).
+
+Detail by height (brief, 2026-12-23), applied by sill / element height in rowkit (`zone()`): zone A (basement, F1, F2,
+shop storeys, entrances, stoops, storefronts) full detail with lower-sash stiles, blinds, sills with undersides; zone B
+(F3, sills ~8.6 m) frame + mullion + meeting rail, sill/lintel as simple boxes; zone C (F4-F5, sills >= 10.9 m) one
+inset panel per window (dark glass, front-only frame ring, no rails), railings with coarser pickets, cornice brackets as
+single extruded blocks, rustication above 12 m as a flat face with joint strips. Bay/window counts and colours unchanged.
+
+### Measurements used
+- Window columns as spec (Opera 15, pavilion 3, main 12 incl. the entrance column), 0.95 m wide: basement 0.45 h 0.8, F1 2.9 h 1.75, F2-F5 5.95 / 8.95 / 11.95 / 14.95 h 1.65 (F5 heads under the bed band).
+- **Correction: sashes are dark bronze/black** (close-up 2708429382931344, Opera Place 3797375623758294), not white.
+- Smooth buff limestone plinth 0-1.5 with water table, rusticated base 1.5-5.5 (0.5 m courses, 5 cm proud), belt 5.5-5.85, sill courses at 8.85 / 11.85 / 14.85, salmon-red brick to the coping 18.2.
+- Row cornice (331 profile) continuous round the Opera/Huntington corner: bed band 16.75, paired brackets @1.05, moulding, lip 17.75-18.0 proj 0.82.
+- Entrance u 8.2 (main): round arch r 0.85, spring 3.6, limestone ring + keystone, jambs, double door, fanlight; 5-step stoop to 0.9 with iron rails; lantern.
+- Balconies: pavilion pair (F2, F5), main pairs at 3.65 / 12.65 (F2, F3, F5) and 20.05 (F2, F5): F2 stone slab on consoles with solid balustrade, upper ones iron rails.
+- Basement areaways: dark sunken floor + iron railing 0.95 m out along all street faces (break at the stoop).
+
+
+### References
+- With references: Mapillary 2401652343704737 / 1458952498926278 (Huntington frontal), 2708429382931344 (entrance), 3797375623758294 / 1499203612104382 (Opera Place), 1618406346153821 / 1143516821715270 (corner), 2261308061096140. (CC-BY-SA 4.0; poses in `mapillary/mapillary.json`).
+- **No references (not invented, left as imported; please ask the owner for photos):** Court walls (edges 4-13), light-well walls, rear NW wall (edge 15), ROTC party wall, roof: no imagery; left as imported. Note: the low-sun frontal 2401652343704737 washes the salmon brick out to buff; colour kept from the overcast close-up + Opera Place.
+
+### Budget
+Draw calls / tris before 8 / 24.5k (JS meshes), after 22 / 18.6k (one mesh per material; small-building budget 20k).
+
+### Compares (photo | game at the same pose, `tools/shot.mjs --exact`)
+- `compare/compare-huntington-2401652343704737.png`
+- `compare/compare-entrance-2708429382931344.png`
+- `compare/compare-opera-place-3797375623758294.png`
+- `compare/compare-corner-1618406346153821.png`
