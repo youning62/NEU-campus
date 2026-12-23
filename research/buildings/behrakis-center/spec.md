@@ -34,3 +34,39 @@ Commons 01 (evening): warm interior light in many bays, lit soffit downlights, l
 - SW (courtyard) and west faces have no usable street imagery: same curtain wall assumed.
 - Mural is a stylised procedural stand-in (T-rex + splash + colour streaks), not a copy of the artwork.
 - Stair geometry behind the parapet is inferred from f2_0/f3_0 and Commons 01; it isn't walkable (no ramps).
+
+## Facade campaign, Blender geometry (2026-12-23)
+Source of truth is now `assets/blender/westvillage/behrakis-center.blend`, rebuilt by the re-runnable
+`research/buildings/behrakis-center/facades.py` (helpers in `bkit.py`), exported to `assets/glb/westvillage/behrakis-center.glb`.
+The JS module keeps colliders, label and teleport unchanged (same plan math). Only the procedural mural strip and the
+portal sign decals were kept from the JS import; everything else is new modelled geometry, no photo textures.
+
+### Measurements used (plan as above; counts re-checked on f4_0 / f5_0 / f2_0 / f3_0, 2026-11-23)
+| element | value |
+|---|---|
+| curtain wall | 8.5–30.5 m, 10 glass rows (2 per 4.4 m floor), modules ≤1.35 m (40 facets on the arc, 1.35 m on the straights); glass recessed 0.12 m behind 0.07 m silver mullion caps projecting 0.06 m; light transoms 0.06 m, floor transoms 0.16 m (+0.03 proud) |
+| rim | silver coping 30.15–30.62 m, projects 0.14 m |
+| crown | light grille screen 30.6–34.8 m, tilted in by 0.45 m: pickets 0.05 m every ~0.22 m + mid / bottom rails + top cap; dark backer 1.6 m in; penthouse 36.0 m, 6 m in (BPDA) |
+| fascia | 7.2–8.5 m: silver panels per 2 modules (~2.7 m) with 24 mm open joints over a dark backer, drip nose at 8.44–8.54 |
+| soffit | dark grey at 7.2 m between the upper face and the recessed glass; downlights every 4.2 m, 1.3 m in |
+| ground storey | glass 2.6 m behind the upper face, mullions every ≤1.5 m, transoms 3.4 / 5.3 m, granite base 0–0.4 m (0.05 proud) |
+| columns | 8 round, Ø 0.75 m, 0.9 m inside the upper face (5 on the arc at −52 ± 7.4 / 24 / 40.6 deg, 3 on the north face every 8.5 m), base ring Ø 0.86 × 0.12 m |
+| entrance portal | arc chord at −52°, 5.6 m: jambs + 3.45–3.6 m head / sign band, two pairs of glass doors (stiles, kick plates, push bars), granite apron |
+| SE stair parapet | brick wall 0.3 m thick on R+0.3…+0.6, top a continuous slope 1.1 → 6.5 m following the 32-riser stair (f2_0: not stepped), thin dark metal coping; procedural orange running-bond brick `brick_orange.jpg` (own work, numpy) |
+| teal shaft | 1.5 × 2.0 m on the SW face, 8.7 → 24.0 m, silver bands every 3 m, corner posts, cap |
+| materials | glass_blueteal / glassLit_blueteal, glassLit_storefront, glass_teal_shaft, metal_silver_anodised, metal_panel_silver, metal_dark_grey, metal_louvre_light, concrete_grey, granite_grey, brick_orange, lamp_downlight (+ mural_painted_brick, signs) |
+
+### Result
+- Tris: 9,629 (JS) → 30,934 (GLB) — large building, budget 80k. Draw calls: 12 → 14 (12 materials + mural + signs).
+  Frame at the f4_0 pose: 203 calls / 963k tris before, 205 / 985k after.
+- Compares (committed, captioned): `compare/compare-f4-entrance-arc-*`, `compare-f2-leonst-mural-*`, `compare-f3-arc-colonnade-*`, `compare-f5-north-*`.
+  Mapillary GPS is 3–8 m off on f4_0 and f2_0; those two poses were moved (values in the captions).
+- Fascia colour: the f4_0 / f2_0 photos show the fascia panels as light/medium silver, so they are `#9aa5ad`
+  rather than the earlier dark `#4b5157`; the soffit stays dark.
+
+### Facades with references
+Arc / Centennial Common (f2, f3, f4: Mapillary 2026 panos + 2017 perspective), main entrance (f4), SE Leon St end with mural (f1, f2), north (f5, oblique).
+### Facades WITHOUT a usable reference (not invented, same curtain-wall system assumed — please ask the owner)
+- **SW face over the West Village Garage roof courtyard (f0)**: Mapillary views blocked by WV E; needs a photo from the garage-roof courtyard.
+- **West face (f6)**, between the NW corner and WV E: blocked by Willis Hall / WV E; needs a photo from the WV E passage.
+- **Roof / penthouse**: only BPDA + 2023 ortho; louvre/penthouse detail unverified.

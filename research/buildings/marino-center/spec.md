@@ -47,3 +47,37 @@ for massing/letters), 02 Huntington colonnade (Beyond My Ken, GFDL). BPDA model 
 ## Open / unverified
 Facade 1 and most of facade 2 have no close reference; arch-band glazing pattern and the corner lettering text
 ("MARINO CENTER" second line) read from distant photos.
+
+## Facade campaign, Blender geometry (2026-12-23)
+Source of truth is now `assets/blender/westvillage/marino-center.blend`, rebuilt by the re-runnable
+`research/buildings/marino-center/facades.py` (helpers in `bkit.py`), exported to `assets/glb/westvillage/marino-center.glb`.
+The JS module keeps colliders, label and teleport unchanged (same plan). Only the sign decals (`mr-signs`: corner
+lettering, canopy, sign wall, forecourt wall) were kept from the JS import; everything else is modelled geometry.
+
+### Measurements used (spec above; re-checked on f0_1, f0_2, f5_0/f5_1, f4_0, f3_0, 2026-11)
+| element | value |
+|---|---|
+| ashlar | buff precast, 0.6 m courses modelled as 20 mm joints recessed 15 mm (geometry) |
+| rock-faced base | 0.5 m courses, 0.07 m proud, 30 mm deep joints, sloped wash at the top; to 4.0 m (gym, sign wall, end block), 4.6 m (pier), 0.6 m (Gainsborough piers) |
+| parapet / coping | to 14.5 m, light precast coping 0.12 m, projects 0.06 m |
+| curved corner | curtain 4.6–14.0 m, 8 rows (1.175 m), modules ≤1.5 m, glass 0.10 m behind dark mullion caps (0.06 wide, 0.07 proud), heavy sill/head transoms; **slim dark cap 14.0–14.35 m** (f5_1: no buff band over the corner glass); storefront recessed 1.6 m (transom 3.45), dark fascia 4.3–4.62 + soffit, 5 round columns r 0.26 at 0.65 m behind the glass line, granite base |
+| entrance u 4.6–8.3 | doors recessed 1.4 m (transom 2.4), dark canopy box 4.3–8.6 × 2.8 m, 7 louvre blades, 3 downlights, push bars |
+| stone pier u 8.3–10.4 | 0.45 m proud, rock face to 4.6, ashlar to 14.8, cap |
+| colonnade u 10.4–40.0 | storefront (module 1.31, transom 3.45) + curtain 4.6–14.0 (8 rows); 6 round columns r 0.34 at u 10.9 + 5.24k, 1.3 m out, base r 0.42 × 0.15, capital r 0.40 13.3–13.5, tan precast (f0_2); 5 dark fins; glass canopy at 13.65 m, 2.5 m deep, beams every 2.62 m, front edge beam |
+| Gainsborough wing | storefronts 0–3.7 m recessed 0.6 m, mullions ~1.65 m, transom 2.875; ribbon runs at 8.0–9.3 and 12.2–13.4 m recessed 0.4 m, mullions ~1.5 m, sills 0.05 proud; 3 runs per floor |
+| sign wall | pylon 1.0 m wide, 0.35 proud to 17.0 + cap; glass slots (0.9 m modules, transoms every 3.5 m) at E6–E7, u 1.0–3.6 and the last 0.6 m |
+| rear (facade 2) | gym part 0–36.9 m to 17.2 m: base windows 1.1 × 1.1 m at 1.5–2.6 m every 3.6 m, clerestory 1.44 m bays at 13.95–16.05 m, reveals 0.18 m, sills; wing part base windows |
+| roof | white membrane at 14.02; gym vault 17.2 → 19.0 m (24 facets) with seam ribs every ~1.5 m; arch clerestory glass + mullions every 1.5 m, transom 15.6, light arch fascia/eave; stone north gable with verge; sloped skylight 14.6 → 16.7 m with 11 glazing bars; 8 rooftop units |
+| forecourt | granite wall 0.95 m + cap, planting bed 1.7 m + curb (as before) |
+
+### Result
+- Tris: 6,433 (JS) → 17,136 (GLB). Budget 40k (medium) / 80k (large); fits either. Draw calls: 12 → 14 (13 materials + signs).
+  Frame at the f5_0 pose: 203 calls / 1,137k tris before, 205 / 1,148k after.
+- Compares (committed, captioned): `compare/compare-f0-huntington-*`, `compare-f0-colonnade-close-*`, `compare-f5-corner-*`,
+  `compare-f4-sign-wall-*` (pose moved 8 m west for GPS), `compare-f3-gainsborough-*`.
+
+### Facades WITHOUT a usable reference (not invented; please ask the owner)
+- **Facade 1 (east gym side wall, 54 m, service yard)**: only far oblique views (f1_*). It is modelled as plain coursed ashlar with a rock base and no openings.
+- **Facade 2 (rear, 53 m, facing the Stetson West side)**: the f2_* Mapillary picks show Stetson West in the foreground, not Marino. The base windows and clerestory still follow the earlier spec and are unverified.
+- **Vertical joints of the ashlar** (blocks ~1.2 m): only horizontal courses are modelled; f4_0 also shows vertical joints. Check them in the materials pass.
+- Gym vault / roof units: BPDA + ortho only.
