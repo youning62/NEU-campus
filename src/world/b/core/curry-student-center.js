@@ -1,7 +1,8 @@
 // Curry Student Center (1965 + west glass addition), Northeastern University — round-2 1:1 module (core region).
 // Spec & measurements: research/buildings/curry-student-center/spec.md. Massing: BPDA BOS-O6UAA-N726P-QWOHX (shared with
 // Ell + Blackman; only Curry's OSM footprint is modelled) + OSM w88150271. Facades from Commons photos of the NW entrance
-// corner (2008 + 2020) and the west glass addition; south/east facades have no public reference (same vocabulary).
+// corner (2008 + 2020) and the west glass addition; court (south) facade from the owner's site photos (round 7: cantilever,
+// parapet band, pilotis, recessed glass; Blender script research/buildings/curry-student-center/court_facades.py).
 // Local frame: u along the south facade from the SW corner toward ENE, v northward (see spec.md).
 import * as THREE from 'three';
 import { Kit, nightLit, frameBox, frame } from './_kit/index.js';
@@ -13,6 +14,7 @@ export const meta = {
     'commons:File:Curry Student Center, Northeastern University.jpg',
     'commons:File:Curry Student West Addition.jpg',
     'bpda:BOS-O6UAA-N726P-QWOHX', 'bpda:ortho-2023', 'esri:world-imagery (reference only)',
+    'owner site photos 2026-12, court-14..22 / court-29 (local reference only, never committed)',
   ],
 };
 export const replaces = ['w88150271'];
@@ -273,13 +275,28 @@ export async function build(ctx) {
       if (ms.collide === false) continue;
       ms.F.forEach((F, i) => {
         if (ms.hide.has(i) || (ms === m && skip.has(i))) return;
-        if (ms === m && i === iWest) { ctx.colliders.addPolyline([W(0, 0), W(0, 10.6)], ms.y0, ms.y1); return; }
+        if (ms === m && i === iWest) { ctx.colliders.addPolyline([W(0, VG0), W(0, 10.6)], ms.y0, ms.y1); return; }
+        if (ms === m && i === iS) { courtColliders(ctx); return; }
         ctx.colliders.addPolyline([F.a, F.b], ms.y0, ms.y1);
       });
     }
   }
   K.label({ name: 'Curry Student Center', zh: '柯里学生活动中心', teleport: { x: 90.5, z: 95.5, yaw: 298 } });
   K.finish();
+}
+
+// Court (south) facade, round 7 (geometry: research/buildings/curry-student-center/court_facades.py, numbers in spec.md):
+// brick block cantilevered to v = -1.5 from 7.3 m, parapet band v -0.9..2.0 at 3.75-5.25, 9 square pilotis (0.75 m) at
+// u = 3.7 + 4.93k on v = -0.1, ground glass set back to v = 2.0, SE brick volume (v 0.6) + corner pier. The walk under
+// the overhang between the pilotis is open.
+const VG0 = 2.0, VG1 = 0.8, VB = -1.5, COLS = Array.from({ length: 9 }, (_, k) => 3.7 + 4.93 * k);
+function courtColliders(ctx) {
+  const C = ctx.colliders;
+  C.addPolyline([W(0, VG0), W(44.6, VG0), W(44.6, 0.6), W(48.9, 0.6), W(48.9, VB), W(50.4, VB), W(50.4, 0)], 0, TOP);
+  C.addPolyline([W(0, VG1), W(44.6, VG1)], 4.3, 7.3);                                   // upper glass
+  C.addPolyline([W(0, 0), W(0, VB), W(50.4, VB)], 7.3, TOP);                            // cantilevered block
+  C.addPolyline([W(1.2, -0.9), W(44.6, -0.9), W(44.6, VG0), W(1.2, VG0), W(1.2, -0.9)], 3.75, 5.25);   // band
+  for (const c of COLS) C.addPolyline([W(c - 0.375, -0.475), W(c + 0.375, -0.475), W(c + 0.375, 0.275), W(c - 0.375, 0.275), W(c - 0.375, -0.475)], 0, 7.3);
 }
 
 /** aluminium terrace railing along a world polyline, inset t m from the outer face, on top of the fascia */
