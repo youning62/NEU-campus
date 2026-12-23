@@ -92,7 +92,7 @@
    7.5
   ],
   [
-   33.25,
+   32.4,
    3.0
   ],
   [
@@ -105,11 +105,11 @@
    "name": "void",
    "p": [
     [
-     33.7,
+     32.3,
      0.0
     ],
     [
-     46.7,
+     47.0,
      0.0
     ],
     [
@@ -121,7 +121,7 @@
      7.5
     ]
    ],
-   "_doc": "double-height void behind the NW entrance (front opening u 33.7-46.7 on the facade line). Round 11 (Commons 01 + 05 at the facade lane's solved poses, rms 0.70 / 0.65 %): the floor-2 side glazing seen receding on the void's left ends at a back corner that both photos put at (32.6,7.5) (01 x 622 / 05 x 388 -> u 32.58 / 32.57 at v 7.5); the floor-2 back glazing is one plane at v 7.5 from that corner to (46.3,7.5) (05 x 845), with ground columns under its edge at u 39.8 and 44.7 (05 x 624 / 790) and at the corner; the 'Welcome' storefront stands under the floor-2 slab at v 9.5."
+   "_doc": "double-height void behind the NW entrance (front opening u 32.3-47.0 on the facade line, round 12: both solved Commons poses, matching facades.py VOID_U). Round 11 (Commons 01 + 05 at the facade lane's solved poses, rms 0.70 / 0.65 %): the floor-2 side glazing seen receding on the void's left ends at a back corner that both photos put at (32.6,7.5) (01 x 622 / 05 x 388 -> u 32.58 / 32.57 at v 7.5); the floor-2 back glazing is one plane at v 7.5 from that corner to (46.3,7.5) (05 x 845), with ground columns under its edge at u 39.8 and 44.7 (05 x 624 / 790) and at the corner; the 'Welcome' storefront stands under the floor-2 slab at v 9.5."
   },
   {
    "name": "e2Colonnade",
@@ -172,14 +172,14 @@
   {
    "name": "voidLeft",
    "a": [
-    33.7,
+    32.3,
     0.2
    ],
    "b": [
     32.6,
     7.5
    ],
-   "_doc": "round 11: floor-2 left side glazing, splayed out to the back corner (Commons 01/05)"
+   "_doc": "round 11: floor-2 left side glazing, splayed out to the back corner (Commons 01/05); round 12: front end at u 32.3"
   },
   {
    "name": "voidBack",
@@ -200,10 +200,10 @@
     7.5
    ],
    "b": [
-    46.7,
+    47.0,
     0.45
    ],
-   "_doc": "round 11: floor-2 right side glazing (Commons 05 x 845-870)"
+   "_doc": "round 11: floor-2 right side glazing (Commons 05 x 845-870); round 12: front end at u 47.0"
   }
  ],
  "enclosure": [
@@ -212,7 +212,7 @@
    3.0
   ],
   [
-   33.25,
+   32.4,
    3.0
   ],
   [
@@ -343,13 +343,14 @@
  "columns": [
   {
    "uv": [
-    47.25,
+    47.55,
     -0.05
    ],
    "w": 1.15,
    "d": 1.0,
    "top": "soffit",
-   "name": "voidRightPier"
+   "name": "voidRightPier",
+   "_doc": "round 12: inner face at u 47.0 (both Commons poses; was 46.675)"
   },
   {
    "uv": [
@@ -426,13 +427,14 @@
   },
   {
    "uv": [
-    33.25,
+    31.85,
     0.3
    ],
    "w": 0.9,
    "d": 0.6,
    "top": "F2",
-   "name": "voidWestPier"
+   "name": "voidWestPier",
+   "_doc": "round 12: ground part of the left void pier u 31.4-32.3 (facades.py builds it above F2S)"
   },
   {
    "uv": [
@@ -1404,7 +1406,7 @@
    ]
   ]
  },
- "enclosure_doc": "round 7: the e2/e3 corner of the library glass moves from u 57 to u 53.1 (snell-42: open covered terrace from the camera at uv 55.5,26.1 toward +v, paving seen at uv 56,30.5); round 8: the glass between the cafe storefront and the e2/e3 corner moves from v 27 to v 28.5 (snell-40 pose_fit OK 0.62 % puts the camera on the open terrace at uv 51.8,27.5) Round 10 (snell-40 OK pose): the cafe storefront is not on the u 48 grid line. Its floor/curb line and mullion feet back-project to (49.2,14.5) (48.9,15.3) (48.4,16.5) (48.0,17.7) (47.3,19.4) (46.8,20.6) (45.7,21.3), about 27 deg off the column grid, stable for any pitch -4..-7 / eye 2.0..2.8; two tables back-project 1.7-1.9 m in front of that line, inside the old u 48 glass. New line: (48,9.5) -> (49.3,14.3) -> (45.7,21.3), then on the grid at u 45.7 to v 28.5 (beyond the photo's right edge, unverified). Round 11 (Commons 01 + 05 at the facade lane's solved poses, rms 0.70 / 0.65 %): the floor-2 side glazing seen receding on the void's left ends at a back corner that both photos put at (32.6,7.5) (01 x 622 / 05 x 388 -> u 32.58 / 32.57 at v 7.5); the floor-2 back glazing is one plane at v 7.5 from that corner to (46.3,7.5) (05 x 845), with ground columns under its edge at u 39.8 and 44.7 (05 x 624 / 790) and at the corner; the 'Welcome' storefront stands under the floor-2 slab at v 9.5.",
+ "enclosure_doc": "round 7: the e2/e3 corner of the library glass moves from u 57 to u 53.1 (snell-42: open covered terrace from the camera at uv 55.5,26.1 toward +v, paving seen at uv 56,30.5); round 8: the glass between the cafe storefront and the e2/e3 corner moves from v 27 to v 28.5 (snell-40 pose_fit OK 0.62 % puts the camera on the open terrace at uv 51.8,27.5) Round 10 (snell-40 OK pose): the cafe storefront is not on the u 48 grid line. Its floor/curb line and mullion feet back-project to (49.2,14.5) (48.9,15.3) (48.4,16.5) (48.0,17.7) (47.3,19.4) (46.8,20.6) (45.7,21.3), about 27 deg off the column grid, stable for any pitch -4..-7 / eye 2.0..2.8; two tables back-project 1.7-1.9 m in front of that line, inside the old u 48 glass. New line: (48,9.5) -> (49.3,14.3) -> (45.7,21.3), then on the grid at u 45.7 to v 28.5 (beyond the photo's right edge, unverified). Round 11 (Commons 01 + 05 at the facade lane's solved poses, rms 0.70 / 0.65 %): the floor-2 side glazing seen receding on the void's left ends at a back corner that both photos put at (32.6,7.5) (01 x 622 / 05 x 388 -> u 32.58 / 32.57 at v 7.5); the floor-2 back glazing is one plane at v 7.5 from that corner to (46.3,7.5) (05 x 845), with ground columns under its edge at u 39.8 and 44.7 (05 x 624 / 790) and at the corner; the 'Welcome' storefront stands under the floor-2 slab at v 9.5. Round 12: void front u 32.3-47.0 (facade lane VOID_U, both Commons poses); the ground wall under the left floor-2 face starts at (32.4,3.0).",
  "lowWing_doc": "round 7: the NW wing north face moved to the BPDA/ortho roof line (corner uv -0.31,0.94 -> uv 31.2,-0.22; owner photo court-29), so the low-wing arcade terrace, its rail and the lowWing ramp shift inward with it (1.13 m at u 0.5, 0.47 m at u 18.4, 0 at u 31.2)",
  "vestibule_doc": "round 8 (snell-32 + snell-30): the Lower Level doors face NW toward the NW steps, on the vestibule's north face (v 0) between its NE corner pier (u 44.3-45.15, red sign + blue phone) and the void right pier (u 46.68); the vestibule's NE face moves from u 45.3 to 44.3 and is plain precast (the 'north return' seen receding in snell-30). snell-32 pose_fit with this layout: OK 1.46 %; with the old NE-facing door face at u 45.3: BAD 4.58 %.",
  "fanStairs": [

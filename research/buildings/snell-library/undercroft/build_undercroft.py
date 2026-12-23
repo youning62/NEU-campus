@@ -84,7 +84,7 @@ NEW = {
     'steel': new_mat('uc-stainless', (0.485, 0.468, 0.423), 0.45, 0.3),  # brushed stainless furniture, racks, rails: #b9b6ae, slightly warm (round 10, snell-40 table tops)
     'soffit': new_mat('uc-soffit', (1.0, 1.0, 1.0), 0.85, 0.0, img(os.path.join(TEX, 'soffit.png'), 'uc-soffit.png')),   # board-formed concrete, colour from soffit.png (round 9; snell-30/40)
     'clear': new_mat('uc-clearglass', (0.78, 0.82, 0.84), 0.05, 0.0),  # clear door glass, interior visible (snell-30)
-    'rust': new_mat('uc-redbrown', (0.40, 0.13, 0.06), 0.5, 0.1),     # red-brown metal band over the v 9.5 storefront (snell-30)
+    'rust': new_mat('uc-redbrown', (0.20, 0.07, 0.035), 0.6, 0.1),   # red-brown metal band over the v 9.5 storefront (snell-30; round 12: halved, Commons 05 reads it dark in the void's shade)
     'decal': new_mat('uc-decal', (1, 1, 1), 0.55, 0.0, img(os.path.join(TEX, 'decal.png'), 'uc-decal.png'), alpha_clip=True),
 }
 blend_alpha(NEW['clear'], 0.22)
@@ -239,12 +239,12 @@ paving_poly([[31.2, -1.88], [32.7, -1.88], [32.7, 0.0], [31.2, 0.0]], T + 0.004)
 wall_uv((47.8, 0.0), (49.1, 0.0), 0, T, mat='plinth')
 
 # ------------------------------------------------------------------ 2. soffits (floor-2 underside, double-height soffits)
-# the double-height void behind the NW entrance: front u 33.7-46.7, back = floor-2 glazing at v 7.5 (round 11, Commons 01/05)
+# the double-height void behind the NW entrance: front u 32.3-47.0 (round 12; was 33.7-46.7), back = floor-2 glazing at v 7.5 (round 11, Commons 01/05)
 # (owner photo snell-30: void edges meet above that column, floor-2 glazing seen above); the vestibule keeps a low roof
 # round 11 (Commons 01/05): one deep void to the floor-2 back glazing at v 7.5 (left face splayed to (32.6,7.5)), the
 # 'Welcome' storefront at v 9.5 under the floor-2 slab; floor 2 west of the void spans only the arcade bay
-SOFF2W = [[31.2, 0.0], [33.7, 0.0], [33.25, 3.0], [31.2, 3.0]]
-SOFF2 = [[32.6, 7.5], [46.3, 7.5], [46.7, 0.0], [49.1, 0.0], [49.1, -0.4], [53.3, -0.45],
+SOFF2W = [[31.2, 0.0], [32.3, 0.0], [32.4, 3.0], [31.2, 3.0]]   # round 12: void front from u 32.3 (facade lane VOID_U)
+SOFF2 = [[32.6, 7.5], [46.3, 7.5], [47.0, 0.0], [49.1, 0.0], [49.1, -0.4], [53.3, -0.45],
          [55.9, -0.5], [56.0, 23.0], [56.5, 23.0], [58.2, 23.0], [58.8, 30.95],
          [53.1, 30.93], [53.1, 28.5], [45.7, 28.5], [45.7, 21.3], [49.3, 14.3], [48.0, 9.5], [32.6, 9.5]]   # round 7: e2/e3 corner glass at u 53.1; round 8: v 28.5; round 10: angled cafe storefront (snell-40)
 SUV = 2.0    # UV density of precast faces next to the soffits
@@ -254,9 +254,13 @@ for sp in (SOFF2W, SOFF2):
     poly_face('soffit', [B(*q, F2) for q in p], [(q[0] / SOFT, q[1] / SOFT) for q in p], down=True)
 VOIDH = next(h['p'] for h in PLAN['high'] if h['name'] == 'void')
 HIGH = [h['p'] for h in PLAN['high'] if h['name'] != 'void']     # west arcade + e2 colonnade (double height)
+# round 12 (Commons 05): the void ceiling reads (64,54,45) in the photo against a sunlit facade (217,216,212) -- deep
+# shadow the engine light does not make (no occlusion under roofs). The void ceiling takes the dark 'plinth' granite
+# (#5c5551, an existing material: no extra draw call); the low soffits keep uc-soffit (matched to snell-30/40/42)
 for h in [VOIDH] + HIGH:
     p = h[:] if signed_area(h) > 0 else h[::-1]
-    poly_face('soffit', [B(*q, SOF) for q in p], [(q[0] / SOFT, q[1] / SOFT) for q in p], down=True)
+    us = 1.0 if h is VOIDH else SOFT      # stone materials take metre UVs
+    poly_face('plinth' if h is VOIDH else 'soffit', [B(*q, SOF) for q in p], [(q[0] / us, q[1] / us) for q in p], down=True)
 
 # ------------------------------------------------------------------ 3. floor-2 faces around the double-height zones
 
@@ -280,6 +284,8 @@ def f2face(a, b, solid=False):
         poly_face('pre', pts if y == SILL2 else pts[::-1])
 
 
+# round 12: the void's back glass reads near-black in Commons 05 (16,17,13) vs (52,61,68) here, but the atlas's
+# lit/unlit rows only differ at night (emissive) and core-glass is shared: a rendering-lane item, not changed here
 for f in PLAN['floor2Faces']: f2face(f['a'], f['b'], f.get('solid', False))
 # precast faces where the floor-2 side wings and the arcade's south end meet the high zones
 # (round 11: the front-plane panels at u 33.7-35.5 / 45.3-46.7 are gone, the void is open across the whole front)
@@ -435,7 +441,7 @@ wall_uv((u1p, v0p), (u1p, v1p), y0p, y1p, mat='decal', uvs=bl)
 poly_face('decal', [B(u0p, v0p, y1p), B(u1p, v0p, y1p), B(u1p, v1p, y1p), B(u0p, v1p, y1p)], bl)
 box('steel', u0p, u1p, v0p + 0.04, v1p, T, y0p)
 # roof of the vestibule part that stands inside the double-height void (round 11: u 44.3 to the void's right face)
-rq = [(U0, 0.0), (46.7, 0.0), (46.6, 2.65), (U0, 2.65)]
+rq = [(U0, 0.0), (47.0, 0.0), (46.85, 2.65), (U0, 2.65)]
 rq = rq if signed_area(rq) > 0 else rq[::-1]
 poly_face('pre', [B(*q, F2) for q in rq])
 poly_face('soffit', [B(*q, F2 - 0.001) for q in rq], down=True)
@@ -479,12 +485,21 @@ for bm in PLAN['beams']: obox('pre', bm['a'], bm['b'], 0.5, F2 - 0.55, F2 + 0.00
 def stair(a, b, out, n, run, cheeks=False):
     rise = T / n; t = (b[0] - a[0], b[1] - a[1]); L = math.hypot(*t); t = (t[0] / L, t[1] / L)
     q = lambda s, d: (a[0] + t[0] * s + out[0] * d, a[1] + t[1] * s + out[1] * d)
+    fl = (t[1] * out[0] - t[0] * out[1]) < 0
+    # round 12 (Commons 05: the NW flight read as a flat grey wall): warm granite treads and risers in the terrace
+    # paving texture, so the sky light on the treads against the shaded risers draws each step (the photo's bright
+    # nosing lines); the 'stair' prism stays underneath as the body
     for k in range(n - 1):
         y = T - (k + 1) * rise; d0, d1 = k * run, (k + 1) * run
         c = [q(0, d0), q(L, d0), q(L, d1), q(0, d1)]
-        prism('stair', c, 0, y)
+        prism('stair', c, 0, y, top=False)
+        cc = c[:] if signed_area(c) > 0 else c[::-1]
+        poly_face('paving', [B(*p, y) for p in cc], [(p[0] / 4.8, p[1] / 4.8) for p in cc])
+        y0 = 0.0 if k == n - 2 else y - rise
+        ra, rb = q(0, d1 + 0.004), q(L, d1 + 0.004)
+        wall_uv(ra, rb, y0, y, mat='paving', flip=fl, uvs=[(0, y0 / 4.8), (L / 4.8, y0 / 4.8), (L / 4.8, y / 4.8), (0, y / 4.8)])
     # top riser (podium edge) at d = 0
-    wall_uv(q(0, 0), q(L, 0), T - rise, T, mat='stair', flip=(t[1] * out[0] - t[0] * out[1]) < 0)
+    wall_uv(q(0, 0), q(L, 0), T - rise, T, mat='paving', flip=fl, uvs=[(0, (T - rise) / 4.8), (L / 4.8, (T - rise) / 4.8), (L / 4.8, T / 4.8), (0, T / 4.8)])
     if cheeks:
         Lr = (n - 1) * run
         prism('plinth', [q(L, 0), q(L + 0.0, Lr), q(L + 1.3, Lr), q(L + 1.3, 0)], 0, T + 0.1)

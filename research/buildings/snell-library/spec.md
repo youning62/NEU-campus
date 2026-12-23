@@ -258,6 +258,12 @@ Blender generator: `research/buildings/snell-library/undercroft/build_undercroft
     - The door feet back-project to v 8.0–8.9 at u 33–38.7. That fits the v 9.5 storefront within the pose's error and rules out v 3. No conflict.
     - Possible refinement: the photo's left door pair sits further left (u ≈ 33) than the plan's (35.2–36.4). Not changed.
     - Sheet: refs/locate-snell-47-r12.png.
+  - Result in Commons 05 (photo / r11 / r12):
+    - void ceiling 66,56,46 / 120,109,93 / 98,94,88;
+    - steps 134,117,107 / 81,84,84 / 77,68,59: warmer, but the north-facing risers stay about 0.55x the photo;
+    - glass and spandrel unchanged.
+    - The remaining gap is light: no occlusion under roofs, and the flat hemisphere + env light reaches into a 7.5 m deep void as strongly as the open facade.
+  - Walk test: plaza → steps → void → back strip passes at y 1.1. The left edge reaches u 32.8 at v 4, at the ground wall under voidLeft. GLB: 20 primitives (unchanged).
 
 ## Facade campaign 2026-12-23 (exterior above grade)
 Script: `research/buildings/snell-library/facades.py` (headless, re-runnable, idempotent). Order:
