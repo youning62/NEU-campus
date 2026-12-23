@@ -157,10 +157,21 @@ def reveal(F, s0, s1, y0, y1, depth, mk, dface=0.0, sill_mk=None, sides='lrtb'):
     if 'b' in sides: poly(sill_mk or mk, [P(s0, y0, a), P(s1, y0, a), P(s1, y0, b), P(s0, y0, b)], UP)
 
 
-def glazing(F, s0, s1, y0, y1, d, pw, frame='dark', fw=0.06, mw=0.05, md=0.07, vents=0.0, transom=None, lit=0.4):
+def glazing(F, s0, s1, y0, y1, d, pw, frame='dark', fw=0.06, mw=0.05, md=0.07, vents=0.0, transom=None, lit=0.4, zone='A'):
     """glass set at depth d with a frame (head, sill, jambs), mullions at ~pw, optional transom height(s) and hopper
     vents (a lower rail at 35 % on a fraction `vents` of the panes)"""
     n = max(1, round((s1 - s0) / pw)); w = (s1 - s0) / n
+    if zone == 'C':
+        # zone C (floor 4+, read from the ground only): one inset glass panel, the pane division as flat 2-tri strips
+        poly('glassLit' if rnd.random() < lit else 'glass', [F.P(s0, y0, d), F.P(s1, y0, d), F.P(s1, y1, d), F.P(s0, y1, d)], F.N)
+        e = d + 0.01
+        poly(frame, [F.P(s0, y1 - fw, e), F.P(s1, y1 - fw, e), F.P(s1, y1, e), F.P(s0, y1, e)], F.N)
+        poly(frame, [F.P(s0, y0, e), F.P(s1, y0, e), F.P(s1, y0 + fw, e), F.P(s0, y0 + fw, e)], F.N)
+        for k in range(1, n):
+            s = s0 + k * w
+            poly(frame, [F.P(s - mw / 2, y0, e), F.P(s + mw / 2, y0, e), F.P(s + mw / 2, y1, e), F.P(s - mw / 2, y1, e)], F.N)
+        return
+    if zone == 'B': vents, transom = 0.0, None          # zone B (floor 3): frame + main mullions only
     for k in range(n):
         a, b = s0 + k * w, s0 + (k + 1) * w
         poly('glassLit' if rnd.random() < lit else 'glass', [F.P(a, y0, d), F.P(b, y0, d), F.P(b, y1, d), F.P(a, y1, d)], F.N)
@@ -289,6 +300,7 @@ WT = TOP - CAP
 
 
 def ribbon(F, s0, s1, g, m0=False, m1=False):
+    zone = 'A' if g[1] <= 8.0 else ('B' if g[1] <= 12.0 else 'C')     # detail by height (brief, 2026-12-23)
     """continuous recessed ribbon window: sloped precast soffit above / sill below, glass 0.55 m back, mitred corners"""
     g0, g1 = g; ys, yh = g0 - CH_BOT, g1 + CH_TOP
     H[id(F)].append((s0, s1, ys, yh))
@@ -297,7 +309,7 @@ def ribbon(F, s0, s1, g, m0=False, m1=False):
     poly('pc', [F.P(s0, ys), F.P(s1, ys), F.P(i1, g0, -D), F.P(i0, g0, -D)], F.N * CH_BOT + UP * D)
     if not m0: poly('pc', [F.P(s0, ys), F.P(s0, g0, -D), F.P(s0, g1, -D), F.P(s0, yh)], F.T)
     if not m1: poly('pc', [F.P(s1, ys), F.P(s1, g0, -D), F.P(s1, g1, -D), F.P(s1, yh)], -F.T)
-    glazing(F, i0, i1, g0, g1, -D, 0.8, vents=0.33, lit=0.35)
+    glazing(F, i0, i1, g0, g1, -D, 0.8, vents=0.33, lit=0.35, zone=zone)
 
 
 def opening(F, s0, s1, y0, y1, depth, mk='pc', sill_mk=None, sides='lrtb'):
@@ -459,7 +471,7 @@ for F in edge_frames(PH_A):
     if min(math.hypot(mx - 24.1, mz - 152.15), math.hypot(mx - 37.25, mz - 156.8)) < 1.0:
         hs = [(1.0, F.L - 1.0, 20.0, 21.4)]
         reveal(F, 1.0, F.L - 1.0, 20.0, 21.4, 0.3, 'pc', sill_mk='pc')
-        glazing(F, 1.0, F.L - 1.0, 20.0, 21.4, -0.3, 0.8, vents=0.2)
+        glazing(F, 1.0, F.L - 1.0, 20.0, 21.4, -0.3, 0.8, zone='C')
     wall('pc', F, 0, F.L, YR, 23.5, hs)
 PA = ccw(PH_A)
 ring('pc', PA, 23.5, 23.6, 0.03, 0.25); prism_sides('pc', offset(PA, 0.25), 23.1, 23.5, inward=True)

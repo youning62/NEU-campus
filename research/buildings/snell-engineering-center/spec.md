@@ -144,8 +144,13 @@ text meshes. One mesh per material (12): `precast_granite #bab9b3`, `precast_joi
 4. **Penthouse A cladding and window band:** only seen from 80 m.
 
 ### Budget (isolated build `--only=snell-engineering-center`, top-down shot over the building)
-before (JS meshes): 11 draw calls, 2,661 tris → after (GLB): **13 draw calls, 12,755 tris** (+2 calls; within the
+before (JS meshes): 11 draw calls, 2,661 tris → after (GLB): **13 draw calls, 10,697 tris** (+2 calls; within the
 medium-building budget of 40k; 4 storeys + partial 5th, 45.9 m frontage).
+
+**Detail by height (lead standard, commit 4318e11):** zone A (to ~8 m: R2 ribbon, loggia, entrances, colonnade, canopy,
+terrace, docks) keeps full detail (frames, mullion boxes, hopper rails, transoms, doors, rails). Zone B (R3, 10.3–11.9)
+has a frame and the 0.8 m mullions only. Zone C (R4 14.7–16.3 and the penthouse band) has one inset glass panel per
+ribbon run with the frame and pane division as flat strips, so pane counts still match. The first GLB had 12,755 tris.
 
 ### Open notes
 - Game ground is flat: the real ramp down to the service lane at the N end of the NE terrace is still omitted.
