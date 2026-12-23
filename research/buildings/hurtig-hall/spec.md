@@ -134,3 +134,8 @@ plus the canopy), and the NW face from the lane between Cullinane and Hurtig (fa
 
 **Budget:** 27,710 tris and 10 draw calls, unchanged (only the stack vertices moved). Whole-scene draw calls at the 557754945193773 pose: 304 before, 304 after.
 **Compares:** `compare/compare-se-ne-557754945193773.png`, `compare/compare-se-ne-zoom-557754945193773.png`.
+
+**Detail by height (lead update 4318e11).** Triangles by zone: A (< 8 m) 9,862 · B (8–12 m) 6,992 · C (> 12 m) 10,856
+(the roof galvanised ducts/stacks alone are 2,352). The zone-C strip frames and louvre rows are kept, because the photo
+shows the light/dark segment rhythm of the strips. Simplifying the roof ducts to rough massing and dropping the strip
+transoms above 12 m would save about 5k tris if the lead wants it.

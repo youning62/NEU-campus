@@ -173,3 +173,9 @@ courtyard from its open NNW end (face south-east).
 **Compares:** `compare/compare-f3-ne-whole-face-470993570675797.png`, `compare/compare-f3-ne-north-half-301354304901571.png`,
 `compare/compare-f3f4-north-corner-3930253160384717.png`. In the corner compare the game camera is 1.5 m forward of the
 solved pose, because a street object (not Mugar) stands at it.
+
+**Detail by height (lead update 4318e11).** Triangles by zone (face centre height): A (< 8 m) 14,355 · B (8–12 m) 10,102 ·
+C (> 12 m) 10,907. Round-5 additions: the well, railing and ground units are zone A, and the AC units are plain boxes.
+The zone-C strips keep their transoms and louvre slats, because the photos show the pane grid and the louvre stripes
+on the upper floors (that is the facade's read from the lane). Strip transoms and slats above 12 m are the place to cut
+about 5k tris if the lead wants it.
