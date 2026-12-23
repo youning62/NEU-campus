@@ -4,7 +4,7 @@
 //   node research/interiors/ell-hall/tools/walk_game_r3_int.mjs <dist>
 // A route passes when it reaches its last point (< 0.15 m) at the wanted height with no fall > 0.30 m and no block.
 // r6.2 seam probe (r6.2-brief E4): walkable.heightAt + colliders.resolve (player radius 0.35, h 1.8) at Curry u 3.4 / 4.35 / 5.2
-// (r6.6, review-r6.5 Ell 4; r6.4-r6.5: 3.4 / 4.35 / 5.6; was 2.9 / 4.35 / 5.5), v 67.0 .. 72.0 every 0.1 (routes_r3_int.py --probe; r6.4: was .. 70.0). Floor must be 0.15 +- 0.02; the push is reported as its +u / +v
+// (r6.6, review-r6.5 Ell 4; r6.4-r6.5: 3.4 / 4.35 / 5.6; was 2.9 / 4.35 / 5.5), v VP - 1.5 .. VP + 3.5 every 0.1 (routes_r3_int.py --probe; r6.7: VP 63.05 -> 61.55 .. 66.55; r6.2-r6.6: 67.0 .. 72.0 at VP 68.5). Floor must be 0.15 +- 0.02; the push is reported as its +u / +v
 // components (a side wall 0.2 m away pushes along u; a collider across the opening would push along v). Pass rule below.
 import { createRequire } from 'module';
 const { chromium } = createRequire(import.meta.url)('playwright');

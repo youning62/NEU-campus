@@ -2,7 +2,7 @@
 methods, confidence, requests): research/interiors/ell-hall/tunnel-r3-notes.md.
 
 The NU tunnel corridor from Curry's CSC portal (seam = the portal frame's north face, V_PORTAL = PLAN tunnel_r3.portal_v,
-Curry v 68.5 since r6.2 (was 66), parametric) north along Blackman's west face to the Ell Ground Floor junction:
+Curry v 63.05 since r6.7 (r6.2-r6.6 68.5, r3 66), parametric) north along Blackman's west face to the Ell Ground Floor junction:
 - the portal throat (dark entrance mat, west nib u 3.10, east nib face u 5.57) and one grey double door at the door line
   VP + 2.14 .. 2.29 (head y 2.18, hinges 2.16 apart), 1.08 m leaves held open toward Curry flat on the post lines
   (r6.4: photos 27 / 26 / 8, review-r6.3; r6.5: photo 27 re-solve f 797, curry-student-center/review-o-r2.md #5 / #7 / #8;
@@ -41,7 +41,7 @@ WALL_T = 0.25          # west wall shell (inner face U_W; back face 2.45 stays 0
 # r6.4 E4 (curry-student-center/review-r6.3.md section 2/3): the throat is a plain passage on a dark entrance mat from the
 # portal frame (VP) to ONE held-open double door at the door line; its leaves swing south (toward Curry), flat on the side faces.
 DOOR_V = (2.14, 2.29)  # src: review-r6.5 H9 -- door line VP + 2.14 (r-h-vp-research.md: threshold VP + 1.419 h at h27 1.51)
-                       # -> VP + 2.14 .. + 2.29 = 70.64-70.79, frame 0.15 deep. M. r6.5 was (2.30, 2.45), from:
+                       # -> VP + 2.14 .. + 2.29 = 70.64-70.79 at VP 68.5 (65.19-65.34 at r6.7 VP 63.05), frame 0.15 deep. M. r6.5 was (2.30, 2.45), from:
                        # review-o-r2 #7 -- VP-relative door frame (VP + 2.30 .. + 2.45 = 70.80-70.95, frame 0.15 deep):
                        # photo 27 re-solve (f 797, o-r2-photo27-research.md) threshold VP + 1.419 h = VP + 2.24 (2.13-2.47
                        # over h 1.50-1.74) +- 0.17; the steel-stair window (SV 71.8, its south end cut by the door frame)
@@ -67,7 +67,7 @@ LEAF_L = 1.08          # src: review-r6.5 H9 -- half of the 2.16 pair (1.01 meas
                        # rejected, its 20 deg needs a recess no photo shows). M. Was 1.40 (r6.4, f 1267 solve).
 LEAF_T = 0.05          # door leaf thickness (L)
 STORE_OPEN = (3.40, 5.40)     # src: photo 26 (open store entrance with the folded glass leaf roughly opposite the steel-stair
-                              # window, camera north of the door line, no doors in view) -> VP + 3.40 .. 5.40 = 71.90-73.90
+                              # window, camera north of the door line, no doors in view) -> VP + 3.40 .. 5.40 = 71.90-73.90 (r6.7: 66.45-68.45)
                               # (review-r6.3 E4.6; r6.5 KEEP, review-o-r2 #12: photo 26 unaffected; between the new door
                               # line VP + 2.45 and VP + 3.40 the east wall runs on at u 6.0) L-M. Width ~2 m from U26
                               # (r3). Was VP + 1.70 .. + 3.70 (U26 alone), superseded.
@@ -260,6 +260,11 @@ def build(bk, G, M):
     K = Kit(bk, G, 'TUN_')
     F = G.level('tunnel'); CT = G.level('tunnel_ceiling')
     VP = G.PLAN['tunnel_r3']['portal_v']                    # V_PORTAL (Curry lead confirms; keep parametric)
+    # r6.7 (curry-student-center/r6.7-brief.md §2 / §4 E1, notes research/interiors/ell-hall/r6.7-tunnel-notes.md): VP
+    # 68.5 -> 63.05 (entry group rigid shift -5.45). Everything VP-relative follows (throat, door line 65.19-65.34, store
+    # opening 66.45-68.45, nook pier, carpet, LEDs, T-bars, bulkhead, display start). KEPT ABSOLUTE: the SV west-wall
+    # openings (plan.json tunnel_r3.openings), EXTRA_WINDOWS, EL_PANEL, BIN_V, RADIATORS (radiator 0 71.65), SOFFITS,
+    # mannequins / slatwall: photo 26 / 27 relations to them are broken until R-SV (brief §6). Do not "fix" here.
     OP = {o['id']: o for o in G.PLAN['tunnel_r3']['openings']}
     VN = v_north_end(G)                                       # tunnel's north end (Ground corridor south face)
     fc = curry_frame(G)

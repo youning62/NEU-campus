@@ -447,6 +447,20 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
       and (99.64, 56.84).
       - This box includes Curry's north party wall (v 57.41–57.83) for u 2.3–11.7. The lobby and corridor are now one open
         space there.
+      - **This party wall is the "grey wall" the user asked to remove** (playtest g1 "we face a grey wall — remove it";
+        g2 "the right wall must not exist"). Lane B has already deleted its own liner (r6.7). What remains in game is
+        **lane A's**:
+        - the **render**: the grey brick Curry/Blackman party wall in your Curry/Blackman GLB, v 57.41–57.83;
+        - the **colliders** in `src/world/b/core/curry-student-center.js`:
+          - **line 48**, the main-block polyline's last segment `[143.1, 39.2] → W(4.8, vN(4.8))`, i.e. u 4.8 → 48.9 along
+            v ≈ 57.42. y YB −3.0 … TOP 17.3.
+          - **line 61**, `wall([W(2.3, 49), [102.3, 61.8], W(4.8, vN(4.8))], YB, 10.0)`. Its second segment is the party
+            edge, u 2.3 → 4.8 at v 57.42. Its first segment is the E1 west face u 2.3, v 49 → 57.42, which is where the
+            door of (a) goes.
+      - Please cut both colliders for **u 2.3–11.7**: open the line-48 segment from u 4.8 to 11.7, and the line-61 party
+        segment whole. In lane B's in-game test (r6.7, 2026-12-23), the two CROSS-SEAM routes stop exactly on them, at
+        Curry (4.67, 57.08) and (6.51, 57.84).
+      - Their y range reaches down to YB −3.0, so this still applies after lane B lowers its floors (r6.8).
       - The #45(b) area north of v 63.05 (up to 68.5) is no longer Curry lobby. Leave your Blackman geometry there,
         **except** the tunnel band in (c).
     - **(c) Tunnel band.** The tunnel now starts at Curry **v 63.05**, not 68.5. #38(a) and #44(a)/(b) are unchanged at the Ell

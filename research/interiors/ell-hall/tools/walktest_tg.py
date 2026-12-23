@@ -1,4 +1,4 @@
-"""r3 tunnel+ground walk test (lead; committed copy of .agent/ell-r3-tg/walktest_tg.py, r6.2: nook route/guard lines VP-relative; r6.4: nook at STORE_OPEN VP+3.4..5.4, + throat nib / east wall / leaf guards and door-line routes; r6.5: door line VP+2.30..2.45, LEAF_L 1.10, nib u 3.10, + east-wall guard d1..STORE_OPEN; r6.6: door line VP+2.14..2.29, LEAF_L 1.08 at hinges 3.255 / 5.415, east nib u 5.57, door-line routes u 3.4 / 4.35 / 5.2). Engine replica copied from research/interiors/curry-student-center/tools/walktest_r5.py
+"""r3 tunnel+ground walk test (lead; committed copy of .agent/ell-r3-tg/walktest_tg.py, r6.2: nook route/guard lines VP-relative; r6.4: nook at STORE_OPEN VP+3.4..5.4, + throat nib / east wall / leaf guards and door-line routes; r6.5: door line VP+2.30..2.45, LEAF_L 1.10, nib u 3.10, + east-wall guard d1..STORE_OPEN; r6.6: door line VP+2.14..2.29, LEAF_L 1.08 at hinges 3.255 / 5.415, east nib u 5.57, door-line routes u 3.4 / 4.35 / 5.2; r6.7: VP 63.05, + asserts that the absolute SV openings stay north of the door frame, west-wall guards / route over the new 5.45 m segment). Engine replica copied from research/interiors/curry-student-center/tools/walktest_r5.py
 (walkable.heightAt with ground 0, colliders.resolve R 0.35, player walk update).  python3 -I walktest_tg.py <blend> <repo>"""
 import sys, math, os
 import bpy, mathutils
@@ -100,6 +100,17 @@ guard('r6.6 west leaf blocks a sideways push', C(4.0, D0 - 0.7), C(2.0, D0 - 0.7
 guard('r6.6 east leaf blocks a sideways push', C(5.0, D0 - 0.7), C(7.5, D0 - 0.7), lambda x, z: cu(x, z)[0] < ZT.HINGE_E - 0.05)
 guard('r6.5 east wall blocks between the door line and the store opening (nook_S)', C(5.0, (D1 + VP + ZT.STORE_OPEN[0]) / 2),
       C(7.5, (D1 + VP + ZT.STORE_OPEN[0]) / 2), lambda x, z: cu(x, z)[0] < ZT.U_G)
+# r6.7 (curry-student-center/r6.7-brief.md §4 E1/E3, notes research/interiors/ell-hall/r6.7-tunnel-notes.md): VP 68.5 -> 63.05.
+# The SV west-wall openings / radiator 0 / EL panel stay absolute: they must stay clear of the (moved) door frame, and the
+# new 5.45 m of tunnel (old VP .. new VP) must be closed on both sides.
+OPN = {o['id']: o for o in G.PLAN['tunnel_r3']['openings']}
+assert OPN['steel_stair_window']['v'][0] > D1 + 0.3, 'steel-stair window must stay north of the door frame'
+assert ZT.RADIATORS[0][0] > D1 + 0.3 and ZT.EL_PANEL[0] > D1 + 0.3, 'radiator 0 / EL panel must stay north of the door frame'
+assert min(a for a, b in ZT.EXTRA_WINDOWS) > VP + ZT.STORE_OPEN[1], 'no infill window in the throat / nook'
+for vv in (VP + 3.0, VP + 4.5, VP + 5.2):   # the new segment = VP .. VP + 5.45 (r6.7 shift)
+    guard(f'r6.7 west wall blocks in the new segment (v {vv:.2f})', C(4.0, vv), C(0.5, vv), lambda x, z: cu(x, z)[0] > ZT.U_W)
+guard('r6.7 nook north side blocks (east wall from VP + 5.40)', C(5.0, VP + 5.9), C(7.5, VP + 5.9), lambda x, z: cu(x, z)[0] < ZT.U_G)
+route('r6.7 new segment: portal -> VP + 5.45 (r6.6 VP) -> VP + 8.95 at u 3.6 / 5.0 zigzag -> back', [C(4.35, VP - 0.04), C(3.6, VP + 3.0), C(5.0, VP + 5.45), C(3.6, VP + 8.95), C(4.35, VP + 0.3)])
 for uu in (3.4, 4.35, 5.2):
     route(f'r6.6 portal -> through the door line at u {uu} -> v VP+6 -> back', [C(uu, VP - 0.04), C(uu, VP + 6.0), C(uu, VP + 0.3)])
 guard('"Ell Hall" exterior door blocks', C(4.0, 95.7), C(0.5, 95.7), lambda x, z: cu(x, z)[0] > 2.7)

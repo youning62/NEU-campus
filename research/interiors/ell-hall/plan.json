@@ -398,16 +398,16 @@
   ],
   "band_src": "OSM tunnel centre u 3.28-3.46; width 3.3 +-0.5 from photo proportions (U22/U27)",
   "canopy_entrance_door_v": [
-   58.4,
-   61.7
+   52.92,
+   56.22
   ],
-  "canopy_entrance_src": "Curry r6.2 research (entrance-r6.2-research.md §0 / §2): outer door group V_ENT+0.97 .. V_ENT+4.27 with V_ENT 57.40 (SV joint + piers, OSM joint vertex, photo 4; SV leaf fractions 27.6/43.0/29.4 %); r6.2-brief R1/R2. conf M. (r3: 57.9-61.0 from SV AaDcbz h62/h100 + OSM w88153153.) Lane A's door is at v 52 (request #41)",
-  "portal_v": 68.5,
+  "canopy_entrance_src": "r6.7 (research/interiors/curry-student-center/r6.7-brief.md §2 / §3 C3, Option B): the user's in-game screenshots g1-g3 (research/raw/interiors/curry-student-center/user-2026-12-23-game/) put the entrance doors on the corridor's west wall WL_e1; the whole entry group shifts rigidly by -5.45 m, V_ENT 57.40 -> 51.95 (NS_wall north face), outer door group V_ENT+0.97 .. V_ENT+4.27 = 52.92-56.22 (centre 54.57). conf M. Superseded: r6.2 58.4-61.7 (V_ENT 57.40 from SV joint + piers / OSM joint / photo 4; the SV / OSM absolutes disagree with r6.7 by ~-5.4 m, tested by R-SV, brief §6). Lane A's canopy door moves to 52.92-56.22 via request #46(a)",
+  "portal_v": 63.05,
   "portal_v_range": [
-   67.2,
-   69.8
+   61.75,
+   64.35
   ],
-  "portal_src": "Curry r6.2 research (entrance-r6.2-research.md §5): photo 8 solve, v_P − V_ENT = 11.1 ± 1.0, V_ENT 57.40 (SV + OSM + photo 4); r6.2-brief R11. conf M",
+  "portal_src": "r6.7-brief §2 (Option B, coordinator-accepted): user g1-g3 screenshots + photos 4/8 rigid shift of the entry group by -5.45 m; V_P = V_ENT + 11.10 = 51.95 + 11.10 = 63.05 (R-VP 11.26 +- 0.45 includes 11.10; photo 8 / photo 4 / photo 27 solves carried along unchanged). Range = r6.2 range 67.2-69.8 shifted by -5.45. conf M. Was 68.5 (r6.2: photo 8 solve v_P - V_ENT 11.1 with V_ENT 57.40 from SV + OSM + photo 4). The SV-positioned west-wall openings below are NOT shifted (r6.7-brief §4 E1; R-SV pending)",
   "openings": [
    {
     "id": "steel_stair_window",
@@ -549,14 +549,14 @@
    }
   },
   "throat_r64": {
-   "_doc": "r6.4 E4 (research/interiors/curry-student-center/review-r6.3.md section 2/3; notes research/interiors/ell-hall/r6.4-tunnel-notes.md), values updated in r6.5 (review-o-r2.md #5 / #7 / #8 / #12; notes r6.5-tunnel-notes.md) and r6.6 (research/interiors/curry-student-center/review-r6.5.md H5 / H6 / H9 at h27 = 1.51, r-h-vp-research.md; notes research/interiors/ell-hall/r6.6-tunnel-notes.md). Notes only: the constants live in zone_tunnel.py (DOOR_V, DOOR_HEAD_Y, THROAT_W, THROAT_E, DOOR_POST, HINGE_W/E, LEAF_L, STORE_OPEN). The band (band_u 2.7-6.0, OSM) is NOT changed by r6.6: the throat east face 5.57 is an east nib u 5.57-6.0 from VP to the door line. Tunnel ceiling stays tunnel_ceiling 2.7 (R-Ct NOT FOUND). Supersedes the r3 U27 reading, the r6.4 f 1267 values and the r6.5 values (door line VP+2.30..2.45, east face 6.0, leaves 1.10, head 2.33).",
+   "_doc": "r6.4 E4 (research/interiors/curry-student-center/review-r6.3.md section 2/3; notes research/interiors/ell-hall/r6.4-tunnel-notes.md), values updated in r6.5 (review-o-r2.md #5 / #7 / #8 / #12; notes r6.5-tunnel-notes.md) and r6.6 (research/interiors/curry-student-center/review-r6.5.md H5 / H6 / H9 at h27 = 1.51, r-h-vp-research.md; notes research/interiors/ell-hall/r6.6-tunnel-notes.md). Notes only: the constants live in zone_tunnel.py (DOOR_V, DOOR_HEAD_Y, THROAT_W, THROAT_E, DOOR_POST, HINGE_W/E, LEAF_L, STORE_OPEN). The band (band_u 2.7-6.0, OSM) is NOT changed by r6.6: the throat east face 5.57 is an east nib u 5.57-6.0 from VP to the door line. Tunnel ceiling stays tunnel_ceiling 2.7 (R-Ct NOT FOUND). Supersedes the r3 U27 reading, the r6.4 f 1267 values and the r6.5 values (door line VP+2.30..2.45, east face 6.0, leaves 1.10, head 2.33). r6.7 (r6.7-brief §4 E1): VP 68.5 -> 63.05; all VP-relative values follow (door_v 65.19-65.34, store opening 66.45-68.45); the SV openings / radiator 0 stay absolute (notes r6.7-tunnel-notes.md).",
    "door_v_rel": [
     2.14,
     2.29
    ],
    "door_v": [
-    70.64,
-    70.79
+    65.19,
+    65.34
    ],
    "door_src": "review-r6.5 H9: door line VP + 2.14 (threshold VP + 1.419 h27, h27 = 1.51, r-h-vp-research.md), frame 0.15 deep. Was VP+2.30..2.45 (r6.5, review-o-r2 #7 over h 1.50-1.74) and VP+3.05..3.20 (r6.4, refuted f 1267 solve). conf M",
    "door_head_y": 2.18,
@@ -572,9 +572,9 @@
     3.4,
     5.4
    ],
-   "store_open_src": "photo 26: open store entrance opposite the steel-stair window, north of the door line. conf L-M; KEEP (review-o-r2 #12, review-r6.5 Ell 2): plain east wall u 6.0 (nook_pierS / COL nook_S) from DOOR_V[1] 70.79 to 71.90 (1.11 m)",
+   "store_open_src": "photo 26: open store entrance opposite the steel-stair window, north of the door line. conf L-M; KEEP (review-o-r2 #12, review-r6.5 Ell 2): plain east wall u 6.0 (nook_pierS / COL nook_S) from DOOR_V[1] to VP+3.40 (1.11 m). r6.7: with VP 63.05 this is 65.34-66.45, opening 66.45-68.45; the steel-stair window stays at SV 71.8-72.9, so photo 26's 'opposite' no longer holds (R-SV, r6.7-brief §2)",
    "soffit0": "dropped (the r3 soffit at VP+1.6 has no source in the photo-27 reading; the door head is the white band)",
-   "radiator0": "r6.5: back at its U25 value 71.65-73.05 (r6.4 had moved it to 71.75 out of the old door frame 71.55-71.70)",
+   "radiator0": "r6.5: back at its U25 value 71.65-73.05 (r6.4 had moved it to 71.75 out of the old door frame 71.55-71.70). r6.7: absolute, unchanged (6.3 m north of the new door line 65.34)",
    "door_posts_u": [
     [
      3.1,
