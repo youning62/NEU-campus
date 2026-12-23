@@ -178,3 +178,10 @@ Same pose (0.93 % OK), shot `c29` with feet -0.67. Compare: `refs/compare-court-
 | 1c | seat drum | top v~410 (960 px), tall block | top v~500, photo ~515; u 0–100 both |
 | 6 | lowered walk, right | dark-red raised slab (site-core 0.26) from x 111 | this module's walk runs level to x 112.1; foreign paving east of that is site-core's to clear (issue 12) |
 | – | lamp issue 13 | right edge | not in the round-11 frame (still to check in site-core / Curry) |
+
+## Round 12: seat drum
+- A raycast at the bottom-left pixels (u 30–150, v 1040–1110 of 2000) hits `scc-granite` at (108.3–108.9, 111.6–112.0). That
+  is the seat drum, the same object as the photo's granite drum at u 0–100, v 510–540 (960 px).
+- It read as a ledge because its top (YC+0.52) was coplanar with the SE planter cap beside it.
+- It is now `seat_drum()`: 36 sides, r 0.55, with a rounded two-step bevel on the top edge. The top is at YC+0.54, 2 cm proud
+  of the cap. Compare: `refs/compare-court-29.png`.

@@ -773,30 +773,65 @@ def boulder(cx, cz, y, size, flat, seed):
     tris = [tuple(f) for f in F] if sz > 0 else [(f[0], f[2], f[1]) for f in F]   # mirrored: keep the winding outward
     g = r.uniform(0.92, 1.08); warm = r.uniform(0.05, 0.1)           # round 9: warm grey (court-28 ~#9c958a)
     add_tris('boulder', pts, tris, uvs, (g * (1 + warm), g, g * (1 - warm * 1.3)))
-def boulders_edge(ring, yfn, seed, n_target):
-    """varied stones (0.5-1.2 m) along the curb: uneven gaps, some touching / overlapping, some laid flat"""
-    r = random.Random(seed); ln = LineString(offset_ring(ring, -0.5) + [offset_ring(ring, -0.5)[0]])
-    d = r.uniform(0, 0.8); i = 0; P = Polygon(ring)
+def flat_stone(cx, cz, ang, L, W, ytop, ybot, sx, sz, col, seed, mat='granite'):
+    """round 12: one separate irregular flat stone: convex jittered outline (CCW in x-z), bevelled top on a plane
+    ytop + sx*u + sz*v (u along ang, v across), straight sides down to ybot. Closed, outward normals."""
+    r = random.Random(seed); n = r.choice((5, 6, 6, 7)); ca, sa = math.cos(ang), math.sin(ang)
+    ths = sorted((2 * math.pi * (k + r.uniform(-0.35, 0.35)) / n) % (2 * math.pi) for k in range(n))
+    loc = [(math.cos(t) * L / 2 * r.uniform(0.75, 1.08), math.sin(t) * W / 2 * r.uniform(0.75, 1.08)) for t in ths]
+    loc = list(Polygon(loc).convex_hull.exterior.coords)[:-1]
+    if not Polygon(loc).exterior.is_ccw: loc = loc[::-1]
+    W2 = lambda u, v: (cx + u * ca - v * sa, cz + u * sa + v * ca)
+    hy = lambda u, v, dy=0.0: ytop + sx * u + sz * v + dy
+    outer = [(W2(u, v), hy(u, v, -0.018)) for u, v in loc]                 # bevel: rim a little lower than the top
+    inner = [(W2(u * 0.78, v * 0.78), hy(u * 0.78, v * 0.78)) for u, v in loc]
+    c = (W2(0, 0), hy(0, 0, 0.004)); m = len(loc)
+    P = lambda q: (q[0][0], q[1], q[0][1])
+    pts = [P(c)] + [P(q) for q in inner] + [P(q) for q in outer] + [(q[0][0], ybot, q[0][1]) for q in outer]
+    uv = [(0.5, 0.5)] + [(0.5 + u / 1.5, 0.5 + v / 1.5) for u, v in loc] * 3
+    tris = []; sides = []
+    for k in range(m):                     # ring CCW in x-z -> top triangles listed CW (see flat_poly) to face up
+        k1 = (k + 1) % m
+        tris.append((0, 1 + k1, 1 + k))
+        tris += [(1 + k, 1 + k1, 1 + m + k1), (1 + k, 1 + m + k1, 1 + m + k)]          # bevel band
+        sides += [(1 + m + k, 1 + m + k1, 1 + 2 * m + k1), (1 + m + k, 1 + 2 * m + k1, 1 + 2 * m + k)]  # side
+    add_tris(mat, pts, tris, uv, col)      # bevel + sides wound like wall_run(side=-1) on a CCW ring: outward
+    add_tris(mat, pts, sides, uv, tuple(c_ * 0.72 for c_ in col))   # darker edges: reads as a thin stone
+def island_edge(ring, yfn, seed):
+    """round 12: separate flat stones (0.5-0.9 x 0.3-0.5 m) on the mulch along the curb, overlapping its inner half,
+    with gaps; tops 3-6 cm above the curb top so nothing coincides with the curb or the mulch. Round boulders only at
+    the stair end (z > 93)."""
+    r = random.Random(seed); P = Polygon(ring); inner = P.buffer(-0.05)
+    ln = LineString(offset_ring(ring, -0.42) + [offset_ring(ring, -0.42)[0]]); d = r.uniform(0, 0.3); ns = nb = 0
     while d < ln.length - 0.4:
-        size = min(1.05, max(0.6, r.gauss(0.85, 0.14)))      # round 8: 0.6-1.0 m (court-28)
-        p = ln.interpolate(d); off = r.uniform(-0.15, 0.35)
-        a, b = ln.interpolate(max(0, d - 0.2)), ln.interpolate(min(ln.length, d + 0.2)); t = math.atan2(b.y - a.y, b.x - a.x)
-        q = (p.x - math.sin(t) * off, p.y + math.cos(t) * off)
-        if not P.contains(Point(q)): q = (p.x + math.sin(t) * off, p.y - math.cos(t) * off)
-        walk_side = (q[0] > 94.0 and q[1] > 85.5) or q[1] > 92.8   # round 11: east curb south of the N tip + stair side (court-28)
-        if walk_side:                                       # round boulders on the east / stair side only (court-28)
-            boulder(q[0], q[1], yfn(*q), size, r.random() < 0.3, seed * 1000 + i); i += 1
-            d += size * r.uniform(0.75, 1.2) * 0.95
-            continue
-        # round 11: N and W curb: flat pale granite slabs shoulder to shoulder (court-27 island edge)
-        L = size * r.uniform(0.85, 1.15); W = size * r.uniform(0.5, 0.7); H = r.uniform(0.07, 0.13)
-        c = ln.interpolate(d + L / 2); a, b = ln.interpolate(max(0, d + L / 2 - 0.3)), ln.interpolate(min(ln.length, d + L / 2 + 0.3))
-        ang = math.atan2(b.y - a.y, b.x - a.x); nx, nz = -math.sin(ang), math.cos(ang)
-        if P.contains(Point(c.x + nx * 0.4, c.y + nz * 0.4)): ang += math.pi          # +local z faces the walk
-        slab(c.x, c.y, yfn(c.x, c.y) - 0.07, L, W, H, ang + r.uniform(-0.25, 0.25), r.uniform(0.08, 0.22), r.uniform(0.7, 0.84), seed * 1000 + 500 + i); i += 1
-        d += L * r.uniform(0.98, 1.15)
-    return i
-print('island boulders', boulders_edge(ISLAND, lambda x, z: island_y(x, z) + 0.16, 5, 25))
+        L = r.uniform(0.6, 0.95); W = r.uniform(0.38, 0.55)
+        c = ln.interpolate(d + L / 2); a, b = ln.interpolate(max(0, d + L / 2 - 0.25)), ln.interpolate(min(ln.length, d + L / 2 + 0.25))
+        if c.y > 93.0:                                    # stair end: a few round boulders (court-28 / court-29 far)
+            boulder(c.x, c.y, yfn(c.x, c.y) + 0.16, min(0.9, max(0.6, r.gauss(0.75, 0.1))), r.random() < 0.3, seed * 1000 + 700 + nb); nb += 1
+            d += r.uniform(0.7, 1.0); continue
+        ang = math.atan2(b.y - a.y, b.x - a.x) + r.uniform(-0.4, 0.4)
+        for _ in range(3):                                 # shrink until the stone lies inside the curb outline
+            ca, sa = math.cos(ang), math.sin(ang)
+            corners = [(c.x + u * ca - v * sa, c.y + u * sa + v * ca) for u in (-L / 2, L / 2) for v in (-W / 2, W / 2)]
+            if all(inner.contains(Point(q)) for q in corners): break
+            L *= 0.85; W *= 0.9
+        y0 = yfn(c.x, c.y)                                 # curb top = y0 + 0.2, mulch ~ y0 + 0.14 +- 0.04
+        lift = r.uniform(0.02, 0.035); sx, sz = r.uniform(-0.03, 0.03), r.uniform(-0.05, 0.05)
+        ytop = y0 + 0.2 + lift + abs(sx) * L / 2 + abs(sz) * W / 2       # lowest rim still above the curb
+        g = r.uniform(0.58, 0.74); kind = r.random()
+        col = (g * 1.13, g * 1.02, g * 0.8) if kind < 0.55 else (g * 0.98, g * 1.04, g * 0.8) if kind < 0.8 else (g * 1.03, g, g * 0.94)   # beige / lichen / grey
+        flat_stone(c.x, c.y, ang, L, W, ytop, y0 + 0.06, sx, sz, col, seed * 1000 + ns); ns += 1
+        if r.random() < 0.35:                              # a smaller stone behind, toward the bed centre (photo: 1-2 rows)
+            t = math.atan2(b.y - a.y, b.x - a.x); nx, nz = -math.sin(t), math.cos(t)
+            if P.contains(Point(c.x + nx * 0.4, c.y + nz * 0.4)): q = (c.x + nx * 0.5, c.y + nz * 0.5)
+            else: q = (c.x - nx * 0.5, c.y - nz * 0.5)
+            if inner.buffer(-0.3).contains(Point(q)):
+                y1 = yfn(*q); L2, W2_ = L * r.uniform(0.6, 0.85), W * r.uniform(0.7, 0.9)
+                flat_stone(q[0], q[1], ang + r.uniform(-0.6, 0.6), L2, W2_, y1 + 0.14 + 0.04 + r.uniform(0.03, 0.05), y1 + 0.06,
+                           0, 0, (g * 0.97 * 1.05, g * 0.97, g * 0.97 * 0.86), seed * 1000 + 600 + ns); ns += 1
+        d += L * 0.92 + r.uniform(0.04, 0.12)
+    return ns, nb
+print('island stones / boulders', island_edge(ISLAND, island_y, 5))
 # brick band (soldier course) on the walk side of the island curb
 _band = Polygon(ISLAND).buffer(0.3, join_style='mitre').difference(Polygon(ISLAND)).intersection(area).difference(STAIR2).difference(CHEEKS2).difference(bedU.difference(Polygon(ISLAND)))
 _iring = LineString(ISLAND + [ISLAND[0]])
@@ -963,8 +998,21 @@ for x, z, a in BINS:
 # and granite block seat by the Curry door (court-26)
 _DX, _DZ = 108.3, 112.05    # round 11: drum top back-projects to (108.04-108.67, 111.56-111.96) at +0.52; round 8: court-29 drum top back-projects to (108.03,111.57) at +0.45
 _yd = YC + 0.06              # round 11: stands on the lowered walk (top YC+0.52 = the photo's back-projection height); was Y0-based (1.06 m tall)
-prism('granite', _DX, _DZ, 0.55, YC - 0.05, _yd + 0.46, 20, uvs_scale=0.66)
-PL['circles'].append({'x': _DX, 'z': _DZ, 'r': 0.55, 'y0': min(0, _yd), 'y1': round(_yd + 0.46, 3)})
+def seat_drum(cx, cz, r, y0, y1, n=36, mat='granite'):
+    """round 12: round granite seat: cylinder with a rounded (two-step bevel) top edge, so it reads as a drum, not a ledge"""
+    rings = [(r, y1 - 0.07), (r - 0.012, y1 - 0.03), (r - 0.035, y1 - 0.008), (r - 0.07, y1)]
+    R = lambda rr, y: [(cx + rr * math.cos(2 * math.pi * i / n), y, cz + rr * math.sin(2 * math.pi * i / n)) for i in range(n)]
+    lo = R(r, y0)
+    for k in range(len(rings) + 0):
+        A = lo if k == 0 else R(*rings[k - 1]); Bt = R(*rings[k]) if k < len(rings) else None
+        if Bt is None: break
+        for i in range(n):
+            j = (i + 1) % n; u0, u1 = i / n * 6.0, (i + 1) / n * 6.0
+            add_quad(mat, A[j], A[i], Bt[i], Bt[j], (u1, A[j][1]), (u0, A[i][1]), (u0, Bt[i][1]), (u1, Bt[j][1]))
+    top = [(cx + rings[-1][0] * math.cos(2 * math.pi * i / n), cz + rings[-1][0] * math.sin(2 * math.pi * i / n)) for i in range(n)]
+    flat_poly(mat, Polygon(top), lambda x, z: y1, lambda x, z: (x * 0.66, -z * 0.66))
+seat_drum(_DX, _DZ, 0.55, YC - 0.05, _yd + 0.48)   # top 2 cm above the planter cap next to it (no coplanar faces)
+PL['circles'].append({'x': _DX, 'z': _DZ, 'r': 0.55, 'y0': min(0, _yd), 'y1': round(_yd + 0.48, 3)})
 box('granite', 103.3, 73.9, 1.8, 0.55, Y0 - 0.02, Y0 + 0.45, math.atan2(FLT[1], FLT[0]))
 
 # ------------------------------------------------------------------ logic data for the JS module

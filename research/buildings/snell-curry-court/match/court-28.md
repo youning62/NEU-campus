@@ -137,3 +137,17 @@ Pose unchanged (98.80,84.52, eye 1.56, yaw 126.7, pitch 3.9): 1.55 % **CHECK**, 
 |---|---|---|---|
 | 1 | island near curb | game curb 4–5 m away, photo 1–2 m | unchanged (see above) |
 | 6 | N-planter rhodos | 1.8–2.4 m | 1.0–1.5 m, matches |
+
+## Round 12: parked; request to the owner
+court-28 stays parked at 1.55 % CHECK. **Request (coordinator to relay):** a photo of the island's south end taken from the
+east, from the lowered Curry walk at about the Curry stone piers, looking west. It should show:
+- the island's south curb end;
+- the 4-step stair with its rails;
+- the boulders on the island's east curb.
+
+If possible, add one tape or step-count distance from the island's south tip to the stair's bottom step. That settles whether
+the photo's "south end" is the stair's north cheek and whether the east curb is 1.5 m further east than court-27 allows.
+
+Note: round 12 removed the round boulders along the island's east curb between z 85.5 and 92 (court-27 shows flat stones
+there). court-28's near-field boulders, 1–2 m from the lens, sit on that same stretch. So the new photo should also show
+which stone type is on the east curb.

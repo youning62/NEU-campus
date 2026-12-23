@@ -104,3 +104,23 @@ Same pose (1.08 % OK), shot `c27`. Compare: `refs/compare-court-27.png`.
 |---|---|---|---|
 | 2 | island edge stones | round boulders | flat slabs N/W; boulders east (seen behind the tip) |
 | 5 | right side | rhodo masses from u~490 | open paving + band to u~740, planter beyond |
+
+## Round 12: island edge stones
+Same pose (1.08 % OK), shot `c27`. Compare: `refs/compare-court-27.png`.
+- The round-11 slabs (`slab()`: a clamped icosphere with a non-rigid roll) overlapped each other and the curb. They read as
+  one white strip, with black flipped or self-overlapping faces at the tip.
+- They are replaced by `flat_stone()` in `island_edge()`. Each stone is its own closed mesh:
+  - convex 5–7-point outline, jittered, 0.6–0.95 × 0.38–0.55 m;
+  - bevelled top on a tilted plane (≤ 3–5 cm across), darker sides;
+  - beige, lichen-green or grey vertex tint;
+  - 4–12 cm gaps between stones; ~35 % get a smaller second stone behind (photo: 1–2 rows).
+- Height: stones overlap the inner half of the curb. The lowest rim is 2–3.5 cm above the curb top (≈ 8 cm above the
+  mulch, which sits 6 cm below the curb), so no face coincides with the curb or the mulch. The windings follow
+  `flat_poly` / `wall_run` (checked: the tip crop shows no black faces and no flicker).
+- Round boulders at the back (the east curb z 85.5–92, game u~180–290): removed. Round boulders now remain only at the
+  stair end (z > 93), 7 of them; 26 flat stones elsewhere.
+
+| # | element | round 11 | round 12 |
+|---|---|---|---|
+| 2 | island edge stones | continuous pale strip, black faces at the tip | separate flat stones with gaps, over the curb; clean |
+| 2b | back of the island | big round boulder pile | flat stones + low shrubs; boulders only at the stair end |
