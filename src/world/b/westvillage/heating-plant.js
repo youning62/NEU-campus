@@ -1,7 +1,7 @@
 // Northeastern Central Heating Plant (41 Leon St, OSM w29650865) — westvillage region.
 // See research/buildings/heating-plant/spec.md (+ facade-*.json, roof.json).
 // GEOMETRY LIVES IN BLENDER: assets/blender/westvillage/heating-plant.blend -> assets/glb/westvillage/heating-plant.glb
-// (generated headless from the spec JSONs). Landlocked red-brick boiler house in the yard between Lake, Holmes,
+// (generated headless by research/buildings/heating-plant/facades.py from the spec JSONs). Landlocked red-brick boiler house in the yard between Lake, Holmes,
 // Nightingale and Shillman halls: rounded-corner plan, two flat roofs (parapets 10.0 m north / 9.5 m south, BPDA),
 // tall steel-sash windows, louvres and a roll-up door on the service-lane (south) face, and the 42.6 m buff-brick
 // chimney at the NW corner with an aluminium-jacketed breeching duct across the roof.
@@ -17,7 +17,7 @@ export const meta = {
 };
 export const replaces = ['w29650865'];
 
-// must match .agent/heating-plant/build.py / research/buildings/heating-plant/roof.json
+// must match research/buildings/heating-plant/facades.py / roof.json
 const STEP = [[-118.8, 201.4], [-91.0, 204.2]];           // roof step line (north roof 9.5, south roof 9.0)
 const TOP_N = 10.0, TOP_S = 9.5;                        // coping tops
 const CHIMNEY = { x: -116.0, z: 197.2, r: 2.1, top: 42.6 };

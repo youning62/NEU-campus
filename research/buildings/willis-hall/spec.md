@@ -51,3 +51,35 @@ Slab: a few small vents/hatches (Esri). Wing: small vents. Core: unit + mast.
 ## References
 mapillary/ (24 images; useful: f2_0, f1_0, f0_0_4682..., f1_3). Facades 3-6 views from 80-120 m are blocked by WV / Ryder.
 No Commons photos of Willis found in the region categories (not searched further: Commons rate limit).
+
+## Facade campaign 2026-12-23 (Blender pipeline)
+Geometry now lives in `assets/blender/westvillage/willis-hall.blend` -> `assets/glb/westvillage/willis-hall.glb`, generated
+by the re-runnable headless script `facades.py` (helper `bkit.py`). The JS module keeps colliders, label and a plain
+`?noglb` massing. Every measurement above is carried over unchanged; geometry per element:
+- punched openings with 0.20 m reveals (jambs, head, sill floor), glass at the back, black frames 60 mm with mullions /
+  transom (narrow 2x2, wide 3-light), white blinds / AC sleeves behind the side lights (seeded, ~70 %);
+- recessed main entrance 6.0 x 3.2 x 1.6 m: glass wall with 6 mullions + transom, dark flat canopy, 2 soffit lights,
+  2 wall lanterns, dark plaque (blank: the lettering is not legible in any reference);
+- glazed slot 2.5 m wide, 1.5 m deep: glass + light metal band at each floor + dark edge mullions (f1_0);
+- wing east end: ground opening taller (sill 0.45, head 3.2; f1_0), service door in a reveal + downlight on the wing south face;
+- parapets with inner faces and coping (white on the slab, dark metal on the wing and core), stair core, roof units, mast.
+Materials: `paint_white_masonry`, `metal_black_frame`, `glass_willis`, `glassLit_willis`, `blinds_white`,
+`roof_membrane_white`, `metal_grey_mech`, `lamp_willis`.
+
+Detail by height (lead update 2026-12-23): floors 1-2 full detail; floor 3 frame + vertical mullions; floors 4-10 one inset
+panel per window (0.20 m reveal, dark glass, flat frame, no mullions; blinds kept for the colour). Window counts unchanged.
+
+Budget: before (JS) 8 draw calls, 9.4k tris. After (GLB) 8 draw calls (8 materials), 6.9k tris (medium-large building,
+limit 80k). Frame totals at the f2_0 pose: 277 calls before and after.
+
+Compares (`compare/`): f2 east `compare-f2-1503691071673509.png`, wing east end + slot `compare-f1-2402814076789881.png`,
+wing south east end `compare-f0-4682041575364111.png` (GPS offset of several metres in that pano; the 2x2 column at the
+east end next to the black door reads as in the photo).
+
+### Facades without a usable reference (ask the owner for photos)
+- slab **north end** (facade 3): single central window column is assumed;
+- slab **west / courtyard face** (facade 4): east-face rhythm mirrored, from the Esri oblique only;
+- wing **north / courtyard face** (facade 5) and wing **west end** (facade 6): extrapolated;
+- wing **south face** west of the door (facade 0): only its east end is in f0_0; the rest is from the Esri oblique.
+Photo positions: from the West Village courtyard between Willis and WV F, facing east/north-east at the slab's west face and
+the wing's north face; from the passage at the west end of the wing, facing east along the wing south face.
