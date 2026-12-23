@@ -121,3 +121,7 @@ unless the owner asks. The accepted buildings are ready to merge per `LANE_B_HAN
     `youning62/NEU-campus-reference-360`, folder `owner-photos-2026-12/<area>/`, with an index in its README.
     Clone it next to this repo and copy what you need into the gitignored `research/buildings/<slug>/refs/user-2026-12/`.
     Never commit these photos to this public repo.
+14. **Every owner-photo task uses the `site-photo-match` skill** (`.claude/skills/site-photo-match/SKILL.md`), every
+    round, every team: inventory the photo, place every element on the aerial in `match/plan.json`, solve the pose
+    with `scripts/pose_fit.py` (rms verdict OK) and check where each plan item projects. Only then model. Then
+    shoot at the solved pose and write an element-by-element check. No Blender before the plan and pose are done.
