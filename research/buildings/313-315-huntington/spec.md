@@ -86,3 +86,35 @@ brick there (no photos of those walls).
   (corbels 16.6, coping 18.2 = 311).
 - Shop strip openings and EXT = 2.0 unchanged. The residential "313" door (u 8.75–9.75) and its cartouche now stand in
   front of the court mouth (8.14–12.26), i.e. still lead into the court passage — no move needed.
+
+## Facade campaign 2026-12: street facades rebuilt as Blender geometry
+Street facades rebuilt: Huntington front: both house fronts above the shop strip, the one-storey shop strip front (1.4 m out, lead ruling 2026-12-19), court-mouth returns. Old geometry cut at w = -0.4 m behind the front line (119.9,-131.3)->(138.9,-141.7); deck strip and party-wall stubs in the cut zone rebuilt.
+
+Method: `research/buildings/313-315-huntington/facades.py` (headless bpy, re-runnable from scratch: it opens the .blend of the
+campaign base commit 709e72f, bisects the old street front out at a cut plane, rebuilds it with the shared row kit
+`research/buildings/303-307-huntington/rowkit.py`, saves the .blend, then `tools/blender/blend2glb.py` exports the GLB).
+Everything on the street front is geometry: recessed openings with inward reveals, window frames, lower sash + meeting
+rail, glass panes at the back of the reveal (`glass_window` / `glassLit_window`, about 40 % lit at night), drawn blinds as
+geometry, stone sills and lintels, mitred string courses, cornices with brackets / modillions, iron railings with real
+pickets. No photo textures: brick has a 256 px procedural running-bond colour tile (not a photo), every other
+material is a plain PBR colour with an honest name for the phase-2 pass. The JS module is unchanged (colliders, labels,
+doors, walkable stoops).
+
+### Measurements used
+- 315: swell bow u 0.35-7.75 (sagitta 0.9, 7 facets, windows on facets 1/3/5); court mouth u 8.14-12.26; 313: bow u 12.41-16.21 (sag 1.0, 6 facets, windows 1/4) + flat middle with windows at 17.95 / 20.45.
+- Windows 0.85 x 1.65 (bow facets 0.8), sills 5.5 / 8.6 / 11.7 / 14.75, white sashes, stone sills, dark brick soldier heads.
+- Crown: three corbelled courses 16.6-17.14 (proj 0.06/0.12/0.18), stone cap to 17.3, brick parapet with recessed panels to 18.0, stone coping 18.0-18.2, raised parapet blocks over the bow centres and 313's flat-middle windows.
+- Shop strip (front at 1.4, top 4.85): display windows 0.65-2.85 with mullions/transoms, recessed glazed shop doors (0.6), residential "313" door with transom + lantern, cream glazed tile with raised joints, plain dark sign fascia 2.95-4.0, terracotta frieze with relief panels, cornice 4.6-4.85, cartouche over the residential door, condensers on the strip roof.
+- Brick darkened to #bb7d58 (between the sunlit frontal and the overcast close-ups).
+
+### References
+- With references: Mapillary 964419523137878 / 1904621210949108 (frontal), 4108764616096547, 2646988972431086 (313 oblique), 1783181236104881 (315 oblique). (CC-BY-SA 4.0; poses in `mapillary/mapillary.json`).
+- **No references (not invented, left as imported; please ask the owner for photos):** Light court interior walls (behind the mouth), rear alley wall with two bows, party walls, roof: no imagery; left as imported.
+
+### Budget
+Draw calls / tris before 6 / 10.1k (GLB of the JS import), after 20 / 9.5k (one mesh per material; small-building budget 20k).
+
+### Compares (photo | game at the same pose, `tools/shot.mjs --exact`)
+- `compare/compare-front-964419523137878.png`
+- `compare/compare-313-oblique-2646988972431086.png`
+- `compare/compare-315-oblique-1783181236104881.png`

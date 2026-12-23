@@ -73,3 +73,37 @@ bulkhead ~2.4 × 2.4 to 21.0 near (149,-173.5); small hatch box near the front-w
 - No bracketed sheet-metal cornice here: the photos show a stone-coloured frieze with small modillions under a
   modest corona and a brick parapet (central bay raised). Heights chosen to meet 331's standard frieze (16.75) so
   the row reads continuous; 309–311 is still unbuilt — re-check the party-wall junction once it exists.
+
+## Facade campaign 2026-12: street facades rebuilt as Blender geometry
+Street facades rebuilt: Huntington front: W section, central bay W side face + front, E canted bay (3 facets). Old geometry cut at w = -0.8 m behind the W-section plane of the refit front frame a=(152.7,-150.2), t=(0.872,-0.490); deck strip and party-wall stubs in the cut zone rebuilt.
+
+Method: `research/buildings/303-307-huntington/facades.py` (headless bpy, re-runnable from scratch: it opens the .blend of the
+campaign base commit 709e72f, bisects the old street front out at a cut plane, rebuilds it with the shared row kit
+`research/buildings/303-307-huntington/rowkit.py`, saves the .blend, then `tools/blender/blend2glb.py` exports the GLB).
+Everything on the street front is geometry: recessed openings with inward reveals, window frames, lower sash + meeting
+rail, glass panes at the back of the reveal (`glass_window` / `glassLit_window`, about 40 % lit at night), drawn blinds as
+geometry, stone sills and lintels, mitred string courses, cornices with brackets / modillions, iron railings with real
+pickets. No photo textures: brick has a 256 px procedural running-bond colour tile (not a photo), every other
+material is a plain PBR colour with an honest name for the phase-2 pass. The JS module is unchanged (colliders, labels,
+doors, walkable stoops).
+
+### Measurements used
+- Refit front frame as spec: W section u 0-5.43, central bay projecting 1.56 (u 5.43-12.0), E canted bay u 12.0-15.15 projecting a further 0.85.
+- Plinth 0-0.4, shop storey to 4.9, stone belt 4.9-5.3; F2-F5 sills 5.75 / 8.75 / 11.75 / 14.75, h 1.75; white 1/1 sashes (pairs = 2 sashes + mullion).
+- Block-and-start stone surrounds (flat lintel, sill, alternating long/short jamb blocks) on every window; cream stone piers with long-and-short purple brick blocks at every section/bay corner.
+- W section: single window column u 1.4 + pair u 3.9; stone hooded doorway u 1.4 (elliptical hood on consoles, carved panel); round-arched main entrance u 3.9 (r 0.78, spring 3.0, reveal 0.7) with garland swag + rosettes, lantern, iron areaway railings with a dark sunken areaway.
+- Central bay: narrow windows + blind stone panels on the W side face; two pairs over a storefront shell (0.4-4.0, centre glazed door, stall riser, transom) under a blank stone sign band.
+- E bay: single windows on each facet, hooded doorway on the front facet.
+- Stone frieze 16.75 with modillions @0.55 under a corona (lip 17.4-17.65, proj 0.5); brick parapet 18.5 with stone coping, central bay crown raised to 19.0 with a stone panel.
+- `rowkit.py` (the shared row kit used by all seven Huntington row scripts) lives in this folder.
+
+### References
+- With references: Mapillary 2052587165306494 / 27618994494465673 (frontal), 1583391730258030 (oblique from the W), 1018165931336109, 1671881564731355. (CC-BY-SA 4.0; poses in `mapillary/mapillary.json`).
+- **No references (not invented, left as imported; please ask the owner for photos):** Rear (facade 4, faces the St. Stephen St lots), light wells, east court wall, party walls, roof: no public imagery; left as imported.
+
+### Budget
+Draw calls / tris before 7 / 11.6k (JS meshes), after 20 / 11.2k (one mesh per material; small-building budget 20k).
+
+### Compares (photo | game at the same pose, `tools/shot.mjs --exact`)
+- `compare/compare-front-2052587165306494.png`
+- `compare/compare-front-oblique-1583391730258030.png`

@@ -1,0 +1,1 @@
+- 337-huntington facades (2026-12 facade campaign): Mapillary images 1143516821715270, 1458952498926278, 1499203612104382, 1618406346153821, 2261308061096140, 2401652343704737, 2708429382931344, 3797375623758294, CC-BY-SA 4.0 (contributors via mapillary.com), used as modelling references and in `research/buildings/337-huntington/compare/`; BPDA 3D massing + 2023 ortho (PDDL).

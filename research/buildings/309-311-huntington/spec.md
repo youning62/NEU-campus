@@ -87,3 +87,35 @@ mapillary:2331175467682988, 1457287845862671, 1918362399582444, 1872161410635178
   middle, 9.4 m) plus 311 (east bow, 5.4 m, adjacent to our slot). That gives 7 windows per floor, and the narrow AC window
   is on our bow's west facet. 313-315 models both bows inside its lot (BOWS[2] at u 17.85–21.55, court shifted 1.7 m W),
   so the game shows three bows in a row. Suggested fix in 313-315: drop BOWS[2] and keep the court at the OSM position.
+
+## Facade campaign 2026-12: street facades rebuilt as Blender geometry
+Street facades rebuilt: Huntington front: 311 and 309A house fronts above the shop strip, slot-mouth returns, shop strip front (1.4 m out) + east return. Old geometry cut at w = -0.75 m behind the street line (138.9,-141.7)->(152.7,-150.2) (the house fronts sit -0.35..+0.17 off it); deck strip and party-wall stubs in the cut zone rebuilt.
+
+Method: `research/buildings/309-311-huntington/facades.py` (headless bpy, re-runnable from scratch: it opens the .blend of the
+campaign base commit 709e72f, bisects the old street front out at a cut plane, rebuilds it with the shared row kit
+`research/buildings/303-307-huntington/rowkit.py`, saves the .blend, then `tools/blender/blend2glb.py` exports the GLB).
+Everything on the street front is geometry: recessed openings with inward reveals, window frames, lower sash + meeting
+rail, glass panes at the back of the reveal (`glass_window` / `glassLit_window`, about 40 % lit at night), drawn blinds as
+geometry, stone sills and lintels, mitred string courses, cornices with brackets / modillions, iron railings with real
+pickets. No photo textures: brick has a 256 px procedural running-bond colour tile (not a photo), every other
+material is a plain PBR colour with an honest name for the phase-2 pass. The JS module is unchanged (colliders, labels,
+doors, walkable stoops).
+
+### Measurements used
+- 311 (front (138.9,-141.7)->(143.6,-144.4)): bow u 0.45-4.95 projecting 1.0 (5 facets, windows on 1-3), crown corbels 16.6, parapet 18.0 with panels, coping 18.2 (= 313 twin).
+- 309A (front (146.2,-146.6)->(152.7,-150.2)): bow u 0.15-4.35 projecting 1.0, flat bay window at 5.85; corbels from 16.75, parapet 18.3, coping 18.5 (meets 303-307).
+- Windows 0.8 (bows) / 0.85 x 1.65, sills 5.5 / 8.6 / 11.7 / 14.75, white sashes, stone sills, soldier heads; AC units where photographed.
+- Shop strip (front at 1.4, top 4.85): Vape glazed door + display, residential 311-309 door recessed 1.0 with transom, Amelia's display + recessed door + large display; cream glazed tile with staggered grey square inlays, dark fascia 3.1-4.05, terracotta cornice with modillions, cartouche over the residential door, tile east return. The "311-309" address sign from the import is kept.
+- Strip roof: condensers, kitchen exhaust, galvanised downpipe at the slot corner.
+- 311 brick #bb7d58 = the 313 twin (same material names as 313-315).
+
+### References
+- With references: Mapillary 1583391730258030 / 1872161410635178 / 1018165931336109 (from the E), 1496008085735245 / 2646988972431086 / 1904621210949108 (from the W). (CC-BY-SA 4.0; poses in `mapillary/mapillary.json`).
+- **No references (not invented, left as imported; please ask the owner for photos):** Light-slot interior walls, rear alley wall + rear bows, the wall facing the 303-307 light well, roof: no imagery; left as imported.
+
+### Budget
+Draw calls / tris before 7 / 9.0k (GLB of the JS import), after 23 / 8.6k (one mesh per material; small-building budget 20k).
+
+### Compares (photo | game at the same pose, `tools/shot.mjs --exact`)
+- `compare/compare-front-oblique-1583391730258030.png`
+- `compare/compare-front-west-2646988972431086.png`
