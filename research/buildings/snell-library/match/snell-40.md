@@ -44,3 +44,40 @@ The compare at this pose (refs/compare-undercroft-snell-40.png) does not line up
   - planter / parapet corners of the west stair head
   - storefront mullions with known plan positions
 - No geometry change for snell-40.
+
+## Round 8: re-identified, 8 landmarks, OK
+- The two columns, at u 155–345 and u 860–1000, are the v 16.8 column pair: the outer one (55.5,16.8) stands at the far end of the u 55.85 bike rack, the inner one is (50.6,16.8).
+- The tall verticals are not the NW tower piers (the three plan piers project within 14 px of each other). The leftmost one is nwCornerPier (55.5,0).
+- The bike rack behind the parapet is the rack at (49.6–53.2, 5.0). Its photo span is shorter, so its centre is used.
+- Dropped: the v 16.8 cross-beam end at u 1410. No storefront line between u 48 and 50.2 makes it consistent; the residual is −113 to −402 px.
+```
+pose  x 79.37  z 161.56  eye 2.78  yaw 20.6  pitch -4.1  hfov 70.9
+  near-left arcade column (plan uv 55.5,16.8), centre (u only: base hidden by racks, top out of frame) du     -8  dv    n/a
+  right column = inner column (plan uv 50.6,16.8), base centre du     +3  dv     -8
+  cafe storefront far end (plan uv 48,9.5) (u only) du     +1  dv    n/a
+  right column = inner column (plan uv 50.6,16.8), top = beam bottom (F2-0.55) du     +2  dv    +30
+  nwCornerPier (plan uv 55.5,0), centre (u only) du     -3  dv    n/a
+  bike rack centre (plan 51.4,5.0; NEU ArcGIS BikeRacks point), base du     +5  dv     -8
+  long inner beam (plan 50.6, v 9.5-23) bottom edge at v 20 (F2-0.55) du     +0  dv     +2
+  cafe storefront far end, glass top under the orange band (T+2.5) du     +1  dv    -10
+rms 12.4 px = 0.62 % of width  -> OK
+shot.mjs cam (feet y, vfov for 16:9): 79.37,1.10,161.56,20.6,-4.1,43.6
+  note: eye 2.78 m is above a standing eye -- camera on steps/deck, or a vehicle rig; y = feet height
+```
+- The camera stands at plan uv (51.8,27.5), on the open terrace between the café line (u 48) and the arcade columns (u 55.5). hfov 71° is a normal 1x lens.
+
+Element check (game shot at the pose, refs/compare-undercroft-snell-40.png):
+
+| element | result |
+|---|---|
+| near column | ok |
+| inner column | ok |
+| café far end / orange band start | ok |
+| nwCornerPier | ok |
+| west stair beyond, rails | ok |
+| **parapet** | **was wrong.** Its top back-projects to v 15.5–16.2, between the column edges (u 330–850). The plan had the arcadeNorthWall at v 6.05–6.6. It now runs between the v 16.8 columns (u 50.6–55.05); the strip along the storefront (u 48–50.6) stays open. 5 tables north of it were removed. |
+| **glass at v 27** | **was wrong.** The camera at v 27.5 would stand behind it. It moves to v 28.5; floor, enclosure and SOFF2 change. |
+| bike rack | about +70 px and longer in the plan (NEU ArcGIS point); not moved |
+| café glass height | the far-end glass reads about 3.0 m in the photo vs 2.38 m in the plan (top fitted, base 58 px lower); open |
+| left rack strip | the photo rack fills u 0–290 (v 17.3–19.3 at the frame edge); the game rack reads smaller; open |
+| tables, chairs | count about right |

@@ -240,7 +240,7 @@ wall_uv((47.8, 0.0), (49.1, 0.0), 0, T, mat='plinth')
 SOFF2W = [[31.2, 0.0], [35.5, 0.0], [35.5, 3.0], [38.85, 3.0], [38.85, 6.8], [31.2, 6.8]]
 SOFF2 = [[38.85, 7.0], [47.6, 7.0], [47.6, 3.3], [45.3, 3.3], [45.3, 0.0], [49.1, 0.0], [49.1, -0.4], [53.3, -0.45],
          [55.9, -0.5], [56.0, 23.0], [56.5, 23.0], [58.2, 23.0], [58.8, 30.95],
-         [53.1, 30.93], [53.1, 27.0], [48.0, 27.0], [48.0, 9.5], [38.85, 9.5]]   # round 7: e2/e3 corner glass at u 53.1
+         [53.1, 30.93], [53.1, 28.5], [48.0, 28.5], [48.0, 9.5], [38.85, 9.5]]   # round 7: e2/e3 corner glass at u 53.1; round 8: v 28.5 (snell-40)
 SUV = 2.0    # UV density of precast faces next to the soffits
 SOFT = 3.0   # uc-soffit texture tile (m): 2 x 3 smooth precast panels with fine joints (snell-30)
 for sp in (SOFF2W, SOFF2):
@@ -362,40 +362,40 @@ for i in range(len(enc) - 1):
 VE = PLAN['vestibule']
 va = VE if signed_area(VE) > 0 else VE[::-1]
 LLD = PLAN['lowerLevelDoor']; LLW = PLAN['lowerLevelDoorWest']
-FU = LLD['uv'][0]                        # vestibule front line (faces the void, -u)
+# round 8 (snell-32 / snell-30): the Lower Level doors face NW (-v) on the vestibule's north face, between the NE corner pier
+# (red sign + blue phone) and the void right pier; the NE face (u = VE[0][0]) is plain precast
+U0 = VE[0][0]; PE = U0 + 0.85                  # corner pier u U0..PE (photo: pier then a narrow sidelight, then the doors)
+dc = LLD['uv'][0]; w = LLD['w']; DE = 46.68     # door centre, void right pier west face
 for i in range(len(va)):
     a, b = va[i], va[(i + 1) % len(va)]
     L = math.hypot(b[0] - a[0], b[1] - a[1])
     if L < 0.05: continue
     if abs(a[1] - b[1]) < 0.2 and a[1] < 0 and b[1] < 0: continue          # against the tower (party wall)
-    if abs(a[0] - FU) < 0.01 and abs(b[0] - FU) < 0.01:                     # front face (toward the void, -u): pier + glass + doors
-        vlo, vhi = min(a[1], b[1]), max(a[1], b[1])
-        Q = lambda v: (FU, v)                                                   # built from high v to low v -> front = -u
-        pv = PLAN['phone']['uv'][1]; ptop = pv + 0.55                            # phone / red-sign pier (owner photo snell-30)
-        wall_uv(Q(vhi), Q(pv - 0.55), T, F2, mat='pre')
-        dc = LLD['uv'][1]; w = LLD['w']
-        for s1, s0 in [(pv - 0.55, dc + w / 2), (dc - w / 2, vlo)]:
+    if abs(a[1]) < 0.01 and abs(b[1]) < 0.01:                               # north face (v 0, faces -v): pier + sidelight + doors
+        ulo, uhi = min(a[0], b[0]), max(a[0], b[0])
+        Q = lambda u: (u, 0.0)                                                  # built from low u to high u -> front = -v
+        wall_uv(Q(ulo), Q(PE), T, F2, mat='pre')                                 # corner pier
+        wall_uv(Q(DE), Q(uhi), T, F2, mat='pre')                                 # behind the void pier and beyond
+        for s0, s1 in [(PE, dc - w / 2), (dc + w / 2, DE)]:
             if s1 - s0 < 0.02: continue
-            wall_uv(Q(s1), Q(s0), T + 0.1, T + 2.45, d=-0.03, mat='clear')
-            obox('steel', Q(s1), Q(s0), 0.1, T, T + 0.1)
-        for v in (pv - 0.55, vlo):
-            obox('steel', (FU, v + 0.05), (FU, v - 0.05), 0.12, T, F2)
-        door(Q(dc + w / 2), Q(dc - w / 2), h=2.4, top=T + 2.45, clear=True)
-        # shallow vestibule interior seen through the clear doors: inner wall with a second (closed) door pair,
-        # side walls, lit ceiling (the lower-level interior beyond is lane B's)
-        DI = 2.6; vin0, vin1 = vlo, pv - 0.55
-        wall_uv((FU + DI, vin1), (FU + DI, vin0), T, T + 2.75, mat='pre')
-        wall_uv((FU + DI - 0.02, dc + w / 2), (FU + DI - 0.02, dc - w / 2), T + 0.05, T + 2.35, mat='glass', uvs=[(du0, dv0), (du1, dv0), (du1, dv1), (du0, dv1)])
-        wall_uv((FU + DI, vin0), (FU, vin0), T, T + 2.75, mat='pre')
-        wall_uv((FU, vin1), (FU + DI, vin1), T, T + 2.75, mat='pre')
-        cq = [(FU, vin0), (FU + DI, vin0), (FU + DI, vin1), (FU, vin1)]
+            wall_uv(Q(s0), Q(s1), T + 0.1, T + 2.45, d=-0.03, mat='clear')
+            obox('steel', Q(s0), Q(s1), 0.1, T, T + 0.1)
+        for u in (PE, DE):
+            obox('steel', (u - 0.05, 0.0), (u + 0.05, 0.0), 0.12, T, F2)
+        door(Q(dc - w / 2), Q(dc + w / 2), h=2.4, top=T + 2.45, clear=True)
+        # shallow vestibule interior seen through the clear doors (the lower-level interior beyond is lane B's)
+        DI = 2.4; uin0, uin1 = PE, DE
+        wall_uv((uin0, DI), (uin1, DI), T, T + 2.75, mat='pre')
+        wall_uv((dc - w / 2, DI - 0.02), (dc + w / 2, DI - 0.02), T + 0.05, T + 2.35, mat='glass', uvs=[(du0, dv0), (du1, dv0), (du1, dv1), (du0, dv1)])
+        wall_uv((uin1, DI), (uin1, 0.0), T, T + 2.75, mat='pre')
+        wall_uv((uin0, 0.0), (uin0, DI), T, T + 2.75, mat='pre')
+        cq = [(uin0, 0.0), (uin1, 0.0), (uin1, DI), (uin0, DI)]
         cq = cq if signed_area(cq) > 0 else cq[::-1]
         poly_face('lamp', [B(*q, T + 2.75) for q in cq], down=True)
-        # stainless label band ("Snell Library Classrooms | Lower Level") + transom with letters
-        # slim label band over the doors + small letters on the transom glass (snell-30: the band is ~0.16 m high)
-        wall_uv(Q(pv - 0.55), Q(vlo), T + 2.45, T + 2.61, d=0.02, mat='decal', uvs=[ruv('label', 0, 0), ruv('label', 1, 0), ruv('label', 1, 1), ruv('label', 0, 1)])
-        wall_uv(Q(pv - 0.55), Q(vlo), T + 2.61, F2, d=-0.03, mat='clear')
-        wall_uv(Q(pv - 1.0), Q(vlo + 0.7), T + 2.85, T + 3.03, d=-0.01, mat='decal', uvs=[ruv('transom', 0, 0), ruv('transom', 1, 0), ruv('transom', 1, 1), ruv('transom', 0, 1)])
+        # slim label band "Snell Library Classrooms | Lower Level" over the doors + small letters on the transom glass
+        wall_uv(Q(PE), Q(DE), T + 2.45, T + 2.61, d=0.02, mat='decal', uvs=[ruv('label', 0, 0), ruv('label', 1, 0), ruv('label', 1, 1), ruv('label', 0, 1)])
+        wall_uv(Q(PE), Q(DE), T + 2.61, F2, d=-0.03, mat='clear')
+        wall_uv(Q(PE + 0.1), Q(DE - 0.1), T + 2.85, T + 3.03, d=-0.01, mat='decal', uvs=[ruv('transom', 0, 0), ruv('transom', 1, 0), ruv('transom', 1, 1), ruv('transom', 0, 1)])
         continue
     if abs(a[0] - 53.6) < 0.01 and abs(b[0] - 53.6) < 0.01:                 # west face with the second classroom door
         vc = LLW['uv'][1]; w = LLW['w']
@@ -410,18 +410,22 @@ for i in range(len(va)):
         continue
     wall_uv(a, b, T, F2, mat='pre')
 
-# red sign + blue phone tower on the pier (owner photos snell-30, snell-32)
-pv = PLAN['phone']['uv'][1]
-R_ = lambda v: (FU, v)      # points on the front face; segments built high v -> low v face -u
-wall_uv(R_(pv + 0.24), R_(pv - 0.24), T + 1.75, T + 2.5, d=0.025, mat='decal', uvs=[ruv('redsign', 0, 0), ruv('redsign', 1, 0), ruv('redsign', 1, 1), ruv('redsign', 0, 1)])
-u0p, u1p, v0p, v1p = FU - 0.17, FU - 0.01, pv - 0.16, pv + 0.16
+# red sign + blue phone tower on the corner pier's north face (owner photos snell-30, snell-32), facing -v
+pu = PLAN['phone']['uv'][0]
+wall_uv((pu - 0.24, 0.0), (pu + 0.24, 0.0), T + 1.75, T + 2.5, d=0.025, mat='decal', uvs=[ruv('redsign', 0, 0), ruv('redsign', 1, 0), ruv('redsign', 1, 1), ruv('redsign', 0, 1)])
+u0p, u1p, v0p, v1p = pu - 0.16, pu + 0.16, -0.17, -0.01
 y0p, y1p = T + 0.35, T + 1.65
-wall_uv((u0p, v1p), (u0p, v0p), y0p, y1p, mat='decal', uvs=[ruv('phone', 0, 0), ruv('phone', 1, 0), ruv('phone', 1, 1), ruv('phone', 0, 1)])
+wall_uv((u0p, v0p), (u1p, v0p), y0p, y1p, mat='decal', uvs=[ruv('phone', 0, 0), ruv('phone', 1, 0), ruv('phone', 1, 1), ruv('phone', 0, 1)])
 bl = [ruv('blue', 0.5, 0.5)] * 4
-wall_uv((u1p, v1p), (u0p, v1p), y0p, y1p, mat='decal', uvs=bl)
-wall_uv((u0p, v0p), (u1p, v0p), y0p, y1p, mat='decal', uvs=bl)
+wall_uv((u0p, v1p), (u0p, v0p), y0p, y1p, mat='decal', uvs=bl)
+wall_uv((u1p, v0p), (u1p, v1p), y0p, y1p, mat='decal', uvs=bl)
 poly_face('decal', [B(u0p, v0p, y1p), B(u1p, v0p, y1p), B(u1p, v1p, y1p), B(u0p, v1p, y1p)], bl)
-box('steel', u0p + 0.04, u1p, v0p + 0.1, v1p - 0.1, T, y0p)
+box('steel', u0p, u1p, v0p + 0.04, v1p, T, y0p)
+# roof of the vestibule part that stands inside the double-height void (u 44.3-45.3)
+rq = [(U0, 0.0), (45.3, 0.0), (45.3, 2.65), (U0, 2.65)]
+rq = rq if signed_area(rq) > 0 else rq[::-1]
+poly_face('pre', [B(*q, F2) for q in rq])
+poly_face('soffit', [B(*q, F2 - 0.001) for q in rq], down=True)
 
 # ------------------------------------------------------------------ 6. columns (chamfered precast on dark granite bases)
 
@@ -548,33 +552,31 @@ paving_poly(SWC['p'], sy0 + 0.01)
 swp = SWC['p'] if signed_area(SWC['p']) > 0 else SWC['p'][::-1]
 poly_face('soffit', [B(*q, F2) for q in swp], [(q[0] / SOFT, q[1] / SOFT) for q in swp], down=True)
 bu0, bv0, bu1, bv1 = win_uv('black2x2', True)
-(ua, va), (ub, vb) = SWC['p'][4], SWC['p'][3]          # back wall (61.0, 45.7) -> (61.0, 53.3): dark glazing facing +u
-n = max(1, round((vb - va) / 1.6))
-for k in range(n):
-    wall_uv((ua, va + (vb - va) * k / n), (ua, va + (vb - va) * (k + 1) / n), sy0, sy0 + 3.1, mat='glass', uvs=[(bu0, bv0), (bu1, bv0), (bu1, bv1), (bu0, bv1)])
-wall_uv((ua, va), (ua, vb), sy0 + 3.1, F2, mat='pre')
-wall_uv(tuple(SWC['p'][3]), tuple(SWC['p'][2]), sy0, F2, mat='pre')      # south end wall, faces north
+
+
+def glass_run(pa, pb, y0, mod=1.6, h=2.9):
+    """dark glazing y0..y0+h in ~mod-wide lites from pa to pb, precast above to F2"""
+    L_ = math.hypot(pb[0] - pa[0], pb[1] - pa[1]); n = max(1, round(L_ / mod))
+    for k in range(n):
+        qa = (pa[0] + (pb[0] - pa[0]) * k / n, pa[1] + (pb[1] - pa[1]) * k / n); qb = (pa[0] + (pb[0] - pa[0]) * (k + 1) / n, pa[1] + (pb[1] - pa[1]) * (k + 1) / n)
+        wall_uv(qa, qb, y0, y0 + h, mat='glass', uvs=[(bu0, bv0), (bu1, bv0), (bu1, bv1), (bu0, bv1)])
+    if y0 + h < F2 - 0.01: wall_uv(tuple(pa), tuple(pb), y0 + h, F2, mat='pre')
+
+
+# round 8 (snell-42): raised to T and joined to the e3 covered terrace (no wall at u 61); back glazing at v 54.3
+glass_run(tuple(SWC['p'][3]), tuple(SWC['p'][2]), sy0, h=F2 - sy0)      # back (south) glazing, full height to the soffit (snell-42), faces north
 
 
 # ------------------------------------------------------------------ 9c. e3 door bay paving + covered terrace behind the jog pier
 paving_poly([[53.1, 31.0], [61.61, 31.0], [61.35, 45.67], [53.1, 45.67]], T + 0.006)   # granite paving, whole e3 bay (back line u 53.1, round 7)
-E3S = PLAN['e3SouthCovered']['p']                          # (53.1,45.67) (61,45.67) (61,50.5) (53.1,50.5)
+E3S = PLAN['e3SouthCovered']['p']                          # (53.1,45.67) (61,45.67) (61,54.3) (53.1,54.3)
 paving_poly(E3S, T + 0.004)
 e3p = E3S if signed_area(E3S) > 0 else E3S[::-1]
 poly_face('soffit', [B(*q, F2) for q in e3p], [(q[0] / SOFT, q[1] / SOFT) for q in e3p], down=True)
-(ua, va), (ub, vb) = E3S[0], E3S[3]                      # back (53.1, 45.67) -> (53.1, 50.5): dark glazing facing +u
-n = max(1, round((vb - va) / 1.6))
-for k in range(n):
-    wall_uv((ua, va + (vb - va) * k / n), (ua, va + (vb - va) * (k + 1) / n), T, T + 2.9, mat='glass', uvs=[(bu0, bv0), (bu1, bv0), (bu1, bv1), (bu0, bv1)])
-wall_uv((ua, va), (ua, vb), T + 2.9, F2, mat='pre')
-for (pa, pb) in [(E3S[3], E3S[2]), (E3S[2], E3S[1])]:      # south end + east walls: dark glazing too (snell-42), precast above
-    L_ = math.hypot(pb[0] - pa[0], pb[1] - pa[1]); n = max(1, round(L_ / 1.6))
-    for k in range(n):
-        qa = (pa[0] + (pb[0] - pa[0]) * k / n, pa[1] + (pb[1] - pa[1]) * k / n); qb = (pa[0] + (pb[0] - pa[0]) * (k + 1) / n, pa[1] + (pb[1] - pa[1]) * (k + 1) / n)
-        wall_uv(qa, qb, T, T + 2.9, mat='glass', uvs=[(bu0, bv0), (bu1, bv0), (bu1, bv1), (bu0, bv1)])
-    wall_uv(tuple(pa), tuple(pb), T + 2.9, F2, mat='pre')
+glass_run(tuple(E3S[0]), tuple(E3S[3]), T)                 # west back (u 53.1), faces +u
+glass_run(tuple(E3S[3]), tuple(E3S[2]), T, h=F2 - T)        # south back, full height (snell-42 glass head ~4.5 abs) (v 54.3), faces north; east side open to swCovered
 f2face(tuple(E3S[0]), tuple(E3S[1]))                          # floor-2 face above the canopy, facing the high e3 bay
-obox('pre', tuple(E3S[0]), tuple(E3S[1]), 0.5, F2 - 0.55, F2 + 0.005, top=False, bottom=True)   # canopy beam
+obox('pre', tuple(E3S[0]), tuple(E3S[1]), 0.5, F2 - 0.08, F2 + 0.005, top=False, bottom=True)   # canopy edge: flush with the soffit (snell-42 round 8: beam bottom at ~4.5 abs, the 0.55 m drop read 0.6 m too low)
 
 
 # ------------------------------------------------------------------ 9d. light well between the ISEC bridge deck and the SW wing

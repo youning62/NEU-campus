@@ -563,9 +563,10 @@ function groundLevel(ctx) {
   C.addPolyline(P([[31.2, -1.88], [32.7, -1.88]]), 0, T0);
   // e2 colonnade podium, SW covered ground floor (back + end walls)
   for (const [a, b] of PLAN.podium) C.addPolyline(P([a, b]), 0, T0);
-  { const q = PLAN.swCovered.p; C.addPolyline(P([q[0], q[4], q[3], q[2]]), 0, L.F2); }
+  // round 8: swCovered raised to T and joined to e3SouthCovered (one covered terrace, back glazing at v 54.3)
+  { const q = PLAN.swCovered.p; Wk.addFlat(P([[q[0][0], q[0][1] - 0.3], q[1], q[2], [q[3][0] - 0.3, q[3][1]], [q[4][0] - 0.3, q[4][1] - 0.3]]), T0); C.addPolyline(P([q[3], q[2]]), 0, L.F2); }   // 0.3 m overlaps (no seam drop)
   { const q = PLAN.e3SouthCovered.p; Wk.addFlat(P([[q[0][0], q[0][1] - 0.4], [q[1][0], q[1][1] - 0.4], q[2], q[3]]), T0);   // 0.4 m overlap with the e3 recess floor (no seam drop)
-    C.addPolyline(P([q[0], q[3], q[2], q[1]]), 0, L.F2); }
+    C.addPolyline(P([q[0], q[3], q[2]]), 0, L.F2); }
   // planters
   for (const p of PLAN.planters) { const y0 = p.base === 'T' ? T0 : 0; C.addPolygon(P(p.p), y0, (p.base === 'T' ? T0 : T0) + p.h); }
   // rails (pipe / stainless): low walls the player can't cross

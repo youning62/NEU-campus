@@ -75,3 +75,28 @@ shot.mjs cam: 75.79,1.10,161.13,170.0,-0.9,37.0   (shot with --exact)
   project tower NW corner (dropped) u 910 v 196
 ```
 The camera moves 1 m north, to plan uv (54.7,25.3). That is still in the open e3 bay, 1.6 m west of the u 53.1 glass line.
+
+## Round 8: left terrace (projections first, then geometry)
+Back-projections at the pose. The pitch is corrected to −1.8..−2.1 so that the jog pier base lands on its plan point; floor points near the horizon are sensitive to pitch.
+- The left column (u 265–355) is the e3 jog pier (60.85,45.2), 20.8 m away. Its beam bottom (v 395) is at 4.2–4.6 m absolute, which is 3.1–3.5 m above the terrace. That is the coordinator's "about 3.3 m".
+  - The game's canopy beam bottom was at F2−0.55 = 3.9 m absolute, about 0.6 m too low. The beam is now flush with the F2 soffit (4.45).
+- Through the jog, the back wave rack (u 90–260, v 615) lands at about v 53–55. The back glazing (u 0–260) is a plane facing the camera, at about v 54.3. That is the SW wing north wall line, 8.6 m behind the jog line.
+  - Its bearings span plan u 59.3–63. The floor runs continuously across u 61, with no wall and no step.
+  - The glass head is at about 4.5 m absolute, i.e. full height to the soffit.
+- The diagonal rack (u 285–490, v 590–750) runs along u ≈ 59.85, from v 37 to 43, inside the e3 face and behind the tall pillar.
+
+Changes:
+- e3SouthCovered now reaches v 54.3. swCovered is raised to T and joined to it; the glass at u 61 is removed.
+- The back glazing at v 54.3 is full height. The swCovered jog and e4 edges get podium faces and a pipe rail.
+- The back rack moved to (60.3–63.3, 53.7), and the diagonal rack is new.
+- Walk test: deepTerrace (56,40) → (57,50) → (63,50) stays at y 1.1.
+- Game vs photo, at 960 px scale:
+
+| element | game u | photo u |
+|---|---|---|
+| jog pier | 120–165 | 130–175 |
+| back rack | 40–100 | 43–125 |
+| diagonal rack | 125–245 | 137–235 |
+| big pier | 260–330 | 240–320 |
+
+  - The beam bottom is now within about 20 px of the photo.

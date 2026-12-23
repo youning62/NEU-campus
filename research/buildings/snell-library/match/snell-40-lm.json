@@ -7,15 +7,153 @@
   "eye": 2.78
  },
  "guess": {
-  "x": 72.0,
-  "z": 163.0,
+  "x": 76.7,
+  "z": 159.2,
   "eye": 2.78,
-  "yaw": 20,
-  "pitch": 0,
-  "hfov": 100
+  "yaw": 8.5,
+  "pitch": -4.8,
+  "hfov": 98
  },
- "_note": "camera stands on the terrace (T 1.1). Column positions are the plan's arcade grid (snell-undercroft-plan.json columns, set on the BPDA west face line); the cafe corner is the plan enclosure corner. Round 7: the tall verticals at u 560-740 are the NW tower piers (full height, BPDA tower outline), not the F2 arcade columns used in round 6; re-identified and refitted.",
+ "_note": "camera stands on the terrace (T 1.1). Column positions are the plan's arcade grid (snell-undercroft-plan.json columns, set on the BPDA west face line); the cafe corner is the plan enclosure corner. Round 7: the tall verticals at u 560-740 are the NW tower piers (full height, BPDA tower outline), not the F2 arcade columns used in round 6; re-identified and refitted. Round 8: the two columns at u 155-345 and 860-1000 are re-identified as the v 16.8 column pair (outer 55.5,16.8 at the far end of the u 55.85 bike rack; inner 50.6,16.8 whose cross beam meets the storefront at u 1410); the parapet u 330-850 is the arcadeNorthWall (top T+0.75). The round-7 identification of u 930 as the outer column and the cafe glass heights are dropped.",
  "landmarks": [
+  {
+   "name": "near-left arcade column (plan uv 55.5,16.8), centre (u only: base hidden by racks, top out of frame)",
+   "x": 70.86,
+   "z": 154.13,
+   "y": 3.0,
+   "u": 250
+  },
+  {
+   "name": "right column = inner column (plan uv 50.6,16.8), base centre",
+   "x": 75.11,
+   "z": 151.7,
+   "y": 1.1,
+   "u": 930,
+   "v": 690
+  },
+  {
+   "name": "cafe storefront far end (plan uv 48,9.5) (u only)",
+   "x": 73.75,
+   "z": 144.07,
+   "y": 2.0,
+   "u": 1068
+  },
+  {
+   "name": "right column = inner column (plan uv 50.6,16.8), top = beam bottom (F2-0.55)",
+   "x": 75.11,
+   "z": 151.7,
+   "y": 3.9,
+   "u": 930,
+   "v": 285
+  },
+  {
+   "name": "nwCornerPier (plan uv 55.5,0), centre (u only)",
+   "x": 62.52,
+   "z": 139.54,
+   "y": 3.0,
+   "u": 578
+  },
+  {
+   "name": "bike rack centre (plan 51.4,5.0; NEU ArcGIS BikeRacks point), base",
+   "x": 68.56,
+   "z": 141.85,
+   "y": 1.1,
+   "u": 795,
+   "v": 577
+  },
+  {
+   "name": "long inner beam (plan 50.6, v 9.5-23) bottom edge at v 20 (F2-0.55)",
+   "x": 76.7,
+   "z": 154.47,
+   "y": 3.9,
+   "u": 1000,
+   "v": 250
+  },
+  {
+   "name": "cafe storefront far end, glass top under the orange band (T+2.5)",
+   "x": 73.75,
+   "z": 144.07,
+   "y": 3.6,
+   "u": 1068,
+   "v": 410
+  }
+ ],
+ "project": [
+  {
+   "name": "arcadeNorthWall west end top (55.05,6.6)",
+   "x": 66.19,
+   "z": 145.05,
+   "y": 1.85
+  },
+  {
+   "name": "arcadeNorthWall east end top (49,6.6)",
+   "x": 71.44,
+   "z": 142.05,
+   "y": 1.85
+  },
+  {
+   "name": "bike rack (53.2,5.0) base",
+   "x": 67.0,
+   "z": 142.74,
+   "y": 1.1
+  },
+  {
+   "name": "bike rack (49.6,5.0) base",
+   "x": 70.12,
+   "z": 140.96,
+   "y": 1.1
+  },
+  {
+   "name": "inner column (50.6,10.6) base",
+   "x": 72.03,
+   "z": 146.31,
+   "y": 1.1
+  },
+  {
+   "name": "cafe corner (48,9.5) glass base",
+   "x": 73.75,
+   "z": 144.07,
+   "y": 1.22
+  },
+  {
+   "name": "cafe corner glass top T+2.5",
+   "x": 73.75,
+   "z": 144.07,
+   "y": 3.6
+  },
+  {
+   "name": "long beam (50.6,20) bottom",
+   "x": 76.7,
+   "z": 154.47,
+   "y": 3.9
+  },
+  {
+   "name": "outer column (55.5,10.6) base",
+   "x": 67.78,
+   "z": 148.75,
+   "y": 1.1
+  },
+  {
+   "name": "voidRightPier (47.25,-0.05) base",
+   "x": 69.66,
+   "z": 135.41,
+   "y": 1.1
+  },
+  {
+   "name": "bike rack far end (55.85,17.3) top",
+   "x": 70.8,
+   "z": 154.74,
+   "y": 1.95
+  }
+ ],
+ "dropped": [
+  {
+   "name": "e2 jog pier (plan uv 59.9,23.6), centre",
+   "x": 70.41,
+   "z": 162.22,
+   "y": 3.0,
+   "u": 250
+  },
   {
    "name": "outer arcade column (plan uv 55.5,16.8), base centre",
    "x": 70.86,
@@ -25,16 +163,33 @@
    "v": 690
   },
   {
-   "name": "cafe storefront far end (plan uv 48,9.5)",
-   "x": 73.74,
-   "z": 144.07,
-   "y": 2.0,
-   "u": 1068
-  },
-  {
    "name": "outer arcade column (plan uv 55.5,16.8), top under the floor-2 beam (F2 4.45)",
    "x": 70.86,
    "z": 154.13,
+   "y": 4.45,
+   "u": 930,
+   "v": 285
+  },
+  {
+   "name": "cafe storefront far end, glass base (T+0.12)",
+   "x": 73.74,
+   "z": 144.07,
+   "y": 1.22,
+   "u": 1068,
+   "v": 640
+  },
+  {
+   "name": "cafe storefront far end, glass top under the orange band (T+2.5)",
+   "x": 73.74,
+   "z": 144.07,
+   "y": 3.6,
+   "u": 1068,
+   "v": 410
+  },
+  {
+   "name": "right column = inner column (plan uv 50.6,16.8), top under the beam (F2 4.45)",
+   "x": 75.11,
+   "z": 151.7,
    "y": 4.45,
    "u": 930,
    "v": 285
@@ -61,55 +216,13 @@
    "u": 580
   },
   {
-   "name": "cafe storefront far end, glass base (T+0.12)",
-   "x": 73.74,
-   "z": 144.07,
-   "y": 1.22,
-   "u": 1068,
-   "v": 640
-  },
-  {
-   "name": "cafe storefront far end, glass top under the orange band (T+2.5)",
-   "x": 73.74,
-   "z": 144.07,
-   "y": 3.6,
-   "u": 1068,
-   "v": 410
-  }
- ],
- "project": [
-  {
-   "name": "inner column (plan uv 50.6,16.8)",
-   "x": 75.11,
-   "z": 151.7,
-   "y": 1.1
-  },
-  {
-   "name": "cafe storefront at plan v 20 (u 48), base",
-   "x": 79.04,
-   "z": 153.18,
-   "y": 1.1
-  },
-  {
-   "name": "west stair top corner (plan uv 56,-0.5)",
-   "x": 61.84,
-   "z": 139.36,
-   "y": 1.1
-  },
-  {
-   "name": "e2 jog pier (plan uv 59.9,23.6) - near-left column in the photo at u 155-345?",
-   "x": 70.41,
-   "z": 162.22,
-   "y": 3.0
-  }
- ],
- "dropped": [
-  {
-   "name": "e2 jog pier (plan uv 59.9,23.6), centre",
-   "x": 70.41,
-   "z": 162.22,
-   "y": 3.0,
-   "u": 250
+   "name": "cross beam (plan 48..50.9 at v 16.8) end on the storefront line, beam bottom (F2-0.55)",
+   "x": 77.37,
+   "z": 150.41,
+   "y": 3.9,
+   "u": 1410,
+   "v": 345,
+   "_why": "dropped round 8: no storefront line (u 48-50.2) makes it consistent with the columns (residual -113..-402 px); the beam end at photo u 1410 is not the v 16.8 cross beam"
   }
  ]
 }

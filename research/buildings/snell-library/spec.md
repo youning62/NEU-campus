@@ -199,3 +199,13 @@ Blender generator: `research/buildings/snell-library/undercroft/build_undercroft
     - The north face now runs straight from (111.43,112.66) to (83.5,127.3), the corner shared with the entrance block. Before, it was the OSM line with kinks at (109.0,112.7), (89.5,123.7) and (87.0,125.2), 0.3–1.1 m too far north. The NE face is unchanged; it is within 0.3 m of the BPDA line.
     - The low-wing arcade terrace, its edge rail, the podium collider and the lowWing ramp shift inward with the face: 1.13 m at u 0.5, 0.47 m at u 18.4, 0 at u 31.2. The bay width is now 31.53/5 m.
     - Overlap: the snell-curry-court court_area stops at the old line ((110.4,111.7) → (83.2,127.2)), so a strip up to 1.1 m wide between it and the new face is left unpaved.
+- Round 8 (site-photo-match first):
+  - snell-42 left terrace:
+    - Back glazing moves to v 54.3, 8.6 m behind the jog.
+    - The covered terrace is one level-T space across u 53.1–65.5, made from e3SouthCovered + swCovered. swCovered is raised from grade, its u 61 glass is removed, and its jog and e4 edges get podium faces and a pipe rail.
+    - The canopy beam is flush with the F2 soffit (the photo's beam bottom is at 4.2–4.6 m absolute = 3.35 m above the terrace).
+    - The back rack moved, and a diagonal rack was added inside the e3 face.
+  - snell-40 (OK 0.62 %, 8 landmarks):
+    - The arcadeNorthWall moves to the v 16.8 column pair (u 50.6–55.05); 5 tables were removed north of it.
+    - The glass between the café line and the e2/e3 corner moves from v 27 to v 28.5.
+  - snell-30/32: the Lower Level doors face NW on the vestibule's north face (v 0), with the corner pier at u 44.3–45.15; the vestibule's NE face moves to u 44.3. Decided on snell-32 (OK 1.31 % vs BAD 4.58 % for the old layout); snell-30 still fits neither layout.
