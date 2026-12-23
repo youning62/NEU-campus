@@ -145,3 +145,25 @@ Check (refs/compare-undercroft-snell-42.png, 960 px scale):
 | granite planter | u 315–437, top v 345–372 | u 310–515 | ok on the left edge; game box reads wider |
 | conifer / black tower | — | — | fine (unchanged) |
 | racks | — | — | ok (unchanged) |
+
+## Round 10
+Pose unchanged (OK 0.90 %, eye 3.2; shot cam 75.69,1.52,161.38,170.1,-2.1,37.5 --exact).
+
+Projections before geometry (2000 px frame):
+- Photo spruce: trunk base at u 725, v 760; top at v 290. Its base back-projects into the planter's far end (61.0,35.9). The top is 3.3 m above the soil, about 4.7 m above court level.
+- Photo planter: east top edge spans u 688–938, and no north face shows beyond the near corner. The round-9 box (u 60.8–61.6) projected to 659–1007. The new box (u 60.8–61.15, v 33.4–36.2) projects to 685–978.
+
+Changes:
+- Conifer: two overlapping treekit spruces (seeds 7 / 11, 3.3 m and 3.1 m) replace the stacked masses. Their spray cards go into the undercroft decal atlas and the trunk uses 'dark', so the conifer adds no draw call. The black stem boxes in the planter are removed.
+- Flight: tread tops are now the terrace granite (paving texture), risers the darker 'stair' granite, and a 0.09 m dark 'plinth' nosing strip runs along every step edge.
+- Diagonal rack moved u 59.85 → 59.1, leaving 1.15 m to the tall pillar. Walk test southLane / upSouth (terrace ↔ court through v 39.4) now pass, as do downMid, upFlight and deepTerrace.
+
+Check (refs/compare-undercroft-snell-42.png, 960 px scale):
+
+| element | photo | game | result |
+|---|---|---|---|
+| spruce | u 300–380, top v 150, loose | u 310–370, top v 150, loose whorls | ok; game crown a little thinner |
+| treads / nosings | step lines visible | nosing line on every step | ok |
+| planter box | u 330–450 | about 329–470 | ok |
+| south lane | — | reachable from the terrace | ok |
+| Cor-Ten stair wall | — | — | ISEC agent (routed) |

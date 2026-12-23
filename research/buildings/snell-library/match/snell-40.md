@@ -113,3 +113,42 @@ Check (refs/compare-undercroft-snell-40.png):
 Open:
 - Under the soffit, the engine's hemisphere light (sky 0xcfe3ff) and the PMREM sky environment light the scene. They pull every shaded surface toward blue: measured, the light works out at about (0.24,0.49,0.93) linear. Materials alone cannot reach the photo's warm shade without looking orange in the sun. This needs an engine lighting change (src/core/engine.js, not lane A).
 - The near-end storefront geometry (u 48 line vs the photo's flatter recession) needs a check against the ortho in a later round.
+
+## Round 10: storefront line
+Pose unchanged (OK 0.62 %).
+
+Back-projections at the pose, along the curb/floor line (y = T) and the mullion feet:
+
+| photo u | plan uv |
+|---|---|
+| 1050 | (49.2,14.5) |
+| 1100 | (48.9,15.3) |
+| 1200 | (48.4,16.5) |
+| 1300 | (48.0,17.7) |
+| 1500 | (47.3,19.4) |
+| 1700 | (46.8,20.6) |
+| 1990 | (45.7,21.3) |
+
+Mullion feet: (47.96,17.12), (47.2,19.27), (46.48,21.21).
+
+Findings:
+- The glass plane is angled, about 27 deg off the u 48 grid line, receding to the right. It is not that the near end is closer.
+- The angle holds for any pitch −4..−7 and eye 2.0..2.8. The photo's base line slopes 0.2 in the image, against 0.44 for the u 48 line.
+- Two tables back-project to (48.6,18.5) and (48.2,20.5), 1.7–1.9 m in front of the new line and inside the old u 48 glass.
+- The far-end bearing landmark still holds: the bearing ray through (48,9.5) meets the new line at (49.1,14.9), where the photo's base line ends.
+
+Changes:
+- Enclosure, floor and SOFF2 run (48,9.5) → (49.3,14.3) → (45.7,21.3) → (45.7,28.5). The last leg is beyond the frame and unverified.
+- Beam ends moved to the new line. One table was removed and two moved to their back-projected spots.
+- Glass height: at the true 12.5 m distance the round-9 "3.0 m" scales to about 2.0 m; it was a distance artefact of the wrong line. Measured at (48.9,15.3) and (47.3,19.4), the glass runs T+0.5..T+2.35, over a light granite curb (T..T+0.3) and a wood band, with a wood fascia above to F2. Built that way.
+- Table tops / stainless: uc-stainless is #b9b6ae (linear 0.485,0.468,0.423), metalness 0.3. The shaded tint is left to the rendering agent.
+
+Check (refs/compare-undercroft-snell-40.png, 960 px scale):
+
+| element | photo | game | result |
+|---|---|---|---|
+| storefront recession | base v 290 → 360 over u 510–960 | 290 → 375 | ok |
+| glass top | v 195 → 180 | 185 → 160 | ok (about 20 px high) |
+| near end height | — | no longer too tall | ok |
+| wood fascia above the glass | brown band | brown band | ok |
+| table tops | warm stainless | #b9b6ae; shade still cool (lighting) | material ok |

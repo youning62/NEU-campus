@@ -222,3 +222,13 @@ Blender generator: `research/buildings/snell-library/undercroft/build_undercroft
     - warmer board-formed soffit texture.
   - Café glass T+0.12..T+3.0. The left wave rack is re-set along the back-projected loop feet (55.43,17.5) → (53.63,24.5).
   - snell-30: parked until a distortion-corrected re-take.
+- Round 10:
+  - snell-42:
+    - treekit spruce (two seeds, folded into the decal atlas and 'dark': no extra draw call) replaces the stacked-cone conifer;
+    - fan-stair treads in paving granite, risers in 'stair' granite, dark nosing strip per step;
+    - planter narrowed to u 60.8–61.15, v 33.4–36.2;
+    - diagonal rack at u 59.1 (1.15 m lane).
+  - snell-40:
+    - the café storefront is angled, (48,9.5) → (49.3,14.3) → (45.7,21.3) → (45.7,28.5), from back-projected curb line, mullion feet and tables;
+    - café glass T+0.5..T+2.35 on a granite curb and wood band (the round-9 "3.0 m" was a distance artefact);
+    - stainless #b9b6ae.

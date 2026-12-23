@@ -81,7 +81,7 @@ NEW = {
     'paving': new_mat('uc-paving', (1.0, 1.0, 1.0), 0.78, 0.0,   # colour from the texture (round 9: warmer granite baked into paving.png; snell-40 read blue-grey)
                        img(os.path.join(TEX, 'paving.png'), 'uc-paving.png')),
     'copper': new_mat('uc-copper', (0.22, 0.09, 0.04), 0.6, 0.0),      # brown-orange wood panels / low band (snell-30/40/47; round 9: desaturated)
-    'steel': new_mat('uc-stainless', (0.30, 0.29, 0.27), 0.45, 0.3),  # brushed stainless wire furniture, racks, rails (round 9: was mirror-bright, read light blue)
+    'steel': new_mat('uc-stainless', (0.485, 0.468, 0.423), 0.45, 0.3),  # brushed stainless furniture, racks, rails: #b9b6ae, slightly warm (round 10, snell-40 table tops)
     'soffit': new_mat('uc-soffit', (1.0, 1.0, 1.0), 0.85, 0.0, img(os.path.join(TEX, 'soffit.png'), 'uc-soffit.png')),   # board-formed concrete, colour from soffit.png (round 9; snell-30/40)
     'clear': new_mat('uc-clearglass', (0.78, 0.82, 0.84), 0.05, 0.0),  # clear door glass, interior visible (snell-30)
     'rust': new_mat('uc-redbrown', (0.40, 0.13, 0.06), 0.5, 0.1),     # red-brown metal band over the v 9.5 storefront (snell-30)
@@ -106,7 +106,7 @@ REG = {
     'flower3': (1024, 0, 1280, 256), 'boxwood': (1280, 0, 1792, 256), 'soil': (1792, 0, 2048, 256), 'phone': (256, 256, 512, 768),
     'blue': (272, 272, 288, 288), 'redsign': (512, 256, 832, 768), 'label': (832, 256, 2048, 320), 'transom': (832, 320, 2048, 400),
     'welcome': (832, 400, 1600, 464), 'nobike': (1600, 400, 1856, 784), 'black': (1900, 420, 1916, 436),
-    'mesh': (1536, 790, 2048, 1024),
+    'mesh': (1536, 790, 2048, 1024), 'spruce': (256, 784, 496, 1024),
 }
 
 
@@ -244,7 +244,7 @@ wall_uv((47.8, 0.0), (49.1, 0.0), 0, T, mat='plinth')
 SOFF2W = [[31.2, 0.0], [35.5, 0.0], [35.5, 3.0], [38.85, 3.0], [38.85, 6.8], [31.2, 6.8]]
 SOFF2 = [[38.85, 7.0], [47.6, 7.0], [47.6, 3.3], [45.3, 3.3], [45.3, 0.0], [49.1, 0.0], [49.1, -0.4], [53.3, -0.45],
          [55.9, -0.5], [56.0, 23.0], [56.5, 23.0], [58.2, 23.0], [58.8, 30.95],
-         [53.1, 30.93], [53.1, 28.5], [48.0, 28.5], [48.0, 9.5], [38.85, 9.5]]   # round 7: e2/e3 corner glass at u 53.1; round 8: v 28.5 (snell-40)
+         [53.1, 30.93], [53.1, 28.5], [45.7, 28.5], [45.7, 21.3], [49.3, 14.3], [48.0, 9.5], [38.85, 9.5]]   # round 7: e2/e3 corner glass at u 53.1; round 8: v 28.5; round 10: angled cafe storefront (snell-40)
 SUV = 2.0    # UV density of precast faces next to the soffits
 SOFT = 3.0   # uc-soffit texture tile (m): 2 x 3 smooth precast panels with fine joints (snell-30)
 for sp in (SOFF2W, SOFF2):
@@ -298,15 +298,21 @@ G0, G1 = T + 0.4, T + 2.85            # glass band; copper below and above (owne
 
 
 def storefront(a, b):
-    orange = abs(a[0] - 48.0) < 0.01 and abs(b[0] - 48.0) < 0.01 and min(a[1], b[1]) >= 9.4   # west cafe arcade
+    orange = min(a[1], b[1]) >= 9.4 and max(a[1], b[1]) <= 28.6 and abs(b[1] - a[1]) > 0.5 and 45.6 <= min(a[0], b[0]) and max(a[0], b[0]) <= 49.4   # west cafe arcade (round 10: angled line)
     L = math.hypot(b[0] - a[0], b[1] - a[1]); t = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); nrm = (t[1], -t[0])
     P = lambda s: (a[0] + t[0] * s, a[1] + t[1] * s)
     # cafe (u 48, snell-40): tall dark glass on a low dark base, a narrow orange band above, a few full-height orange
     # panels; elsewhere (snell-30): dark base, glass band, red-brown band above
-    # round 9 (snell-40 at the OK pose): cafe glass ~3.0 m tall (T+0.12..T+3.0; far end reads T+0..T+2.8) in bronze mullions, low wood band below,
-    # a thin wood band above; the wood panels stand behind the glass (not a solid orange fascia)
-    g0, g1 = (T + 0.12, T + 3.0) if orange else (G0, G1)
-    wall_uv(a, b, T, g0, d=0.02, mat='copper' if orange else 'dark'); wall_uv(a, b, g1, F2, d=0.02, mat='copper' if orange else 'rust')
+    # round 9 (snell-40): bronze mullions, wood band below and fascia above; the wood panels stand behind the glass
+    # round 10: with the storefront on its back-projected (angled) line the far end is 12.5 m from the camera, not
+    # 18.4 m, so the round-9 '3.0 m' glass was a distance artefact: measured at (48.9,15.3) and (47.3,19.4) the glass
+    # runs about T+0.5..T+2.35 over a light granite curb (T..T+0.3) and a wood band, with a wood fascia above to F2
+    g0, g1 = (T + 0.5, T + 2.35) if orange else (G0, G1)
+    if orange:
+        obox('stair', a, b, 0.2, T, T + 0.3)                                                    # granite curb
+        wall_uv(a, b, T + 0.3, g0, d=0.02, mat='copper')
+    else: wall_uv(a, b, T, g0, d=0.02, mat='dark')
+    wall_uv(a, b, g1, F2, d=0.02, mat='copper' if orange else 'rust')
     # doors on this segment
     ds = []
     for (du, dv, w) in DOORS:
@@ -498,10 +504,17 @@ def fan_stair(top, foot_u, n):
     dark granite nosing band along the top edge (snell-42)"""
     rise = T / n; vs = [q[1] for q in top]
     line = lambda k, v: fan_top(top, v) + (foot_u - fan_top(top, v)) * k / (n - 1)
+    # round 10 (snell-42: treads barely read): tread tops in the terrace granite (paving), risers in the darker
+    # 'stair' granite, and a dark 'plinth' nosing strip along every step edge
     for k in range(n - 1):
         y = T - (k + 1) * rise
         for va, vb in zip(vs, vs[1:]):
-            prism('stair', [(line(k, va), va), (line(k + 1, va), va), (line(k + 1, vb), vb), (line(k, vb), vb)], 0, y)
+            q = [(line(k, va), va), (line(k + 1, va), va), (line(k + 1, vb), vb), (line(k, vb), vb)]
+            prism('stair', q, 0, y, top=False)
+            if signed_area(q) < 0: q.reverse()
+            poly_face('paving', [B(*c, y) for c in q], [(c[0] / 4.8, c[1] / 4.8) for c in q])
+            na, nb = line(k + 1, va), line(k + 1, vb)                              # nosing strip on this tread's front edge
+            poly_face('plinth', [B(na - 0.09, va, y + 0.006), B(na, va, y + 0.006), B(nb, vb, y + 0.006), B(nb - 0.09, vb, y + 0.006)])
     for va, vb in zip(vs, vs[1:]):                                       # top riser + nosing band
         wall_uv((fan_top(top, va), va), (fan_top(top, vb), vb), T - rise, T, mat='stair')   # faces +u (down the flight)
         poly_face('plinth', [B(fan_top(top, va) - 0.55, va, T + 0.008), B(fan_top(top, va), va, T + 0.008), B(fan_top(top, vb), vb, T + 0.008), B(fan_top(top, vb) - 0.55, vb, T + 0.008)])
@@ -559,6 +572,20 @@ def blob(cu, cv, y0, rx, ry, rh, tone=0.5, nseg=9, nring=5):
     for j in range(nseg):
         j2 = (j + 1) % nseg
         poly_face('decal', [B(*rings[nring][j]), B(*rings[nring][j2]), B(*top)], [ruv('boxwood', 0.3, 0.9), ruv('boxwood', 0.4, 0.9), ruv('boxwood', 0.35, 1.0)])
+
+
+def spruce(cu, cv, y0, h, seed=7):
+    """treekit spruce (tools/blender/treekit.py: irregular whorls of drooping crossed spray cards) folded into this
+    building's own materials so it costs no draw call: cards -> 'decal' (the spray tile is copied into decal.png,
+    region 'spruce'), trunk -> 'dark'"""
+    sys.path.insert(0, os.path.join(HERE, '..', '..', '..', '..', 'tools', 'blender')); import treekit
+    kb = treekit.Batch('snell-spruce'); kb.conifer(seed, h, kind='spruce', loc=B(cu, cv, y0))
+    u0, v0, u1, v1 = treekit.TILE['spray']
+    for fi, f in enumerate(kb.F):
+        pts = [kb.V[i] for i in f]
+        if kb.M[fi] == 1: ACC['decal'].face(pts, [ruv('spruce', (kb.UV[i][0] - u0) / (u1 - u0), (kb.UV[i][1] - v0) / (v1 - v0)) for i in f])
+        else: ACC['dark'].face(pts, [(0.0, 0.0)] * len(f))
+    print('spruce tris', kb.tris)
 
 
 def shrubs(u0, u1, v0, v1, y0, big=False, seed=1):
@@ -675,16 +702,8 @@ for pl in PLAN['planters']:
     # rounded shrub masses (boxwood / rhododendron clumps, owner photos snell-37/40/42): jittered ellipsoids
     if pl['kind'] == 'conifer':   # one narrow conifer (stacked tapering masses) + a few bare shrub stems (snell-42)
         cu, cv = pl.get('tree', ((u0 + u1) / 2 - 0.25, (v0 + v1) / 2 - 0.2))
-        for k, (r, h) in enumerate([(0.55, 0.9), (0.45, 0.85), (0.34, 0.8), (0.22, 0.7), (0.11, 0.5)]):
-            blob(cu, cv, sy + 0.62 * k, r, r, h, tone=0.15 + 0.1 * k)
-        import random as _r
-        R = _r.Random(42)
-        for k in range(9):
-            bu, bv = R.uniform(u0 + 0.35, u1 - 0.35), R.uniform(v0 + 0.35, v1 - 0.35)
-            if math.hypot(bu - cu, bv - cv) < 0.6: continue
-            for m in range(3):
-                a = R.uniform(0, 2 * math.pi); L = R.uniform(0.5, 0.9)
-                obox('dark', (bu, bv), (bu + 0.25 * L * math.cos(a), bv + 0.25 * L * math.sin(a)), 0.02, sy, sy + L)
+        spruce(cu, cv, sy, pl.get('treeH', 3.3), seed=7)   # round 10: loose treekit spruce, not stacked masses;
+        spruce(cu + 0.03, cv - 0.04, sy, pl.get('treeH', 3.3) * 0.94, seed=11)   # second whorl set: a fuller crown (one card set reads sparse)
         continue
     shrubs(u0 + th, u1 - th, v0 + th, v1 - th, sy, big=(pl['kind'] == 'granite'), seed=len(pl['p']) * 7 + int(u0 * 10))
 

@@ -25,6 +25,7 @@ REGIONS = {
     'redsign': (512, 256, 832, 768),     # "First Floor Classrooms Entrance"
     'label': (832, 256, 2048, 320),      # "Snell Library Classrooms | Lower Level" on brushed steel
     'transom': (832, 320, 2048, 400),    # "Snell Library Classrooms" letters on glass (alpha)
+    'spruce': (256, 784, 496, 1024),     # round 10: conifer spray cards (tools/blender/treekit.py 'spray' tile, procedural)
     'welcome': (832, 400, 1600, 464),    # "Welcome to Snell Library" (alpha)
     'nobike': (1600, 400, 1856, 784),    # NO BICYCLE PARKING plate
     'black': (1900, 420, 1916, 436),
@@ -188,6 +189,18 @@ def decal():
                 x = mx0 + k * 16 + sg * (yy - my0) * 0.55 + 3 * math.sin((yy - my0) / 6.0)
                 if mx0 <= x <= mx1: pts.append((x, yy))
             if len(pts) > 1: d.line(pts, fill=(196, 199, 202, 255), width=3)
+    # --- spruce spray (round 10): the shared treekit 'spray' tile, so the snell-42 conifer's cards draw with this atlas
+    import sys
+    sys.path.insert(0, os.path.join(HERE, '..', '..', '..', '..', 'tools', 'blender')); import treekit
+    tk = np.flipud(treekit._atlas_pixels())                       # top row first
+    A = treekit.ATLAS // 2; tile = tk[0:A, A:2 * A]               # TILE['spray'] = Blender uv (0.5..1, 0.5..1): top-right quarter
+    sx0, sy0, sx1, sy1 = R['spruce']
+    sp = Image.fromarray(np.clip(tile * 255, 0, 255).astype(np.uint8), 'RGBA')
+    al = sp.getchannel('A').filter(ImageFilter.MaxFilter(5))        # thicken the needles: at 240 px they vanish under the 0.5 cutoff
+    rgb = np.array(sp.convert('RGB'), np.float32); m = np.array(al) > 127
+    rgb[~m] = rgb[m].mean(axis=0) * 0.8                             # bleed the needle colour into clear texels (no dark mip fringe)
+    sp = Image.fromarray(rgb.astype(np.uint8), 'RGB'); sp.putalpha(al)
+    im.paste(sp.resize((sx1 - sx0, sy1 - sy0), Image.BOX), (sx0, sy0))
     im.save(os.path.join(OUT, 'decal.png'))
 
 
