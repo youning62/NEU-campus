@@ -153,6 +153,7 @@ North (Huntington): 7 strips at 3.72 (rectified Mapillary f2_0), same sill/head 
 ### Open questions
 - Absolute grade: the game is terrain-flattened; the photo puts the west landing 1.75 m above the quad and the sills
   0.78 m above the landing. If the quad really is higher than the Huntington sidewalk, the north basement is deeper.
-- Glass: blinds-down panes are a random per-column pattern (pale `glassLit_blinds_dodge`), not the photo's exact pattern.
+- Glass: blinds-down panes are a sparse random pattern (`glassLit_blinds_dodge` #5c6f72, close in value to the glass #33403f): 11 % chance per short run below 8 m, 3 % above (about 5 % overall), as in Commons 2023. Not the photo's exact pattern.
+- Detail by height (owner standard): pane rails are full boxes below 8 m, face + soffit at 8–12 m and flat colour lines above 12 m; strip openings, reveals, frames and centre mullions are kept full height so bay/pane counts still read.
 - Brief said "faces the main gate and Centennial Common": in the game Dodge's main (west) facade faces Krentzman Quad and
   its Huntington gateway; Centennial Common is ~350 m away (behind Ryder/LSCC), not visible from Dodge.

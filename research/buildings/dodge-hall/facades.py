@@ -115,7 +115,7 @@ M = {
     'frame': mat('alu_white_dodge', '#e6e5e4', 0.45, 0.4),   # strip frames / mullions / door frames
     'dark': mat('metal_dark_dodge', '#2a2b2c', 0.55, 0.45),  # coping, rails, lanterns, fence, lettering
     'glass': mat('glass_clear_dodge', '#33403f', 0.08, 0.3), # dims at night
-    'blind': mat('glassLit_blinds_dodge', '#9cb6b6', 0.25, 0.05),  # panes with blinds down: warm glow at night
+    'blind': mat('glassLit_blinds_dodge', '#5c6f72', 0.2, 0.1),  # panes with blinds down: warm glow at night
     'roof': mat('roof_membrane_dodge', '#d6d5d0', 0.95),
     'unit': mat('mech_unit_dodge', '#b4b8bb', 0.5, 0.4),
     'lamp': mat('lamp_lantern_dodge', '#8a8370', 0.3, emit='#ffd08a',
@@ -249,15 +249,20 @@ class Wall:
 
 
 # ================================================================== window strips (frames, mullions, rails, panes)
-def blind_pattern(cols, rows, p=0.3):
-    """per column, runs of panes with blinds down (pale) vs clear (dark) - Commons 2023 shows runs of 2-6 panes"""
+ZONE_A, ZONE_C = 8.0, 12.0   # detail by height (FACADE_CAMPAIGN.md): full detail below 8 m, relief + colour above 12 m
+
+
+def blind_pattern(cols, ys):
+    """per column, a few short runs of panes with blinds down. Commons 2023: almost all panes read as uniform dark
+    glass; pale ones are rare (<= 10 %) and mostly in the lower part of the strips. ys = pane centre heights."""
     out = []
-    for c in range(cols):
+    for c in range(len(cols)):
         col, r = [], 0
-        while r < rows:
-            n = random.randint(2, 6); v = random.random() < p
-            col += [v] * n; r += n
-        out.append(col[:rows])
+        while r < len(ys):
+            n = random.randint(1, 3)
+            p = 0.11 if ys[r] < ZONE_A else 0.03
+            col += [random.random() < p] * n; r += n
+        out.append(col[:len(ys)])
     return out
 
 
@@ -285,8 +290,13 @@ def glazing(F, u0, u1, y0, y1, cols, rows, depth, fw=0.09, mw=None, rw=0.08, hea
     ph = H / rows
     for r in range(1, rows):
         y = y0 + fw + r * ph
-        box('frame', F, u0 + fw, u1 - fw, y - rw / 2, y + rw / 2, df0, df1 - 0.01, skip={'back', 'left', 'right'})
-    pat = blind_pattern(len(cols), rows)
+        if y < ZONE_A:     # zone A: full rail box
+            box('frame', F, u0 + fw, u1 - fw, y - rw / 2, y + rw / 2, df0, df1 - 0.01, skip={'back', 'left', 'right'})
+        elif y < ZONE_C:   # zone B: face + soffit
+            box('frame', F, u0 + fw, u1 - fw, y - rw / 2, y + rw / 2, df0, df1 - 0.01, only={'front', 'bottom'})
+        else:              # zone C: colour line only, just proud of the glass
+            rect('frame', F, u0 + fw, u1 - fw, y - rw / 2, y + rw / 2, -depth + 0.045)
+    pat = blind_pattern(cols, [y0 + fw + (r + 0.5) * ph for r in range(rows)])
     for ci, (xa, xb) in enumerate(xs):
         r = 0
         while r < rows:
