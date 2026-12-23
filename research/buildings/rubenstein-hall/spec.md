@@ -103,3 +103,10 @@ f2-f3-f4-court (f3_0), f8-south (f8_1), f9-parker (f9_0), f6-f7-west (f6_0).
   the f0 mural is not reproduced.
 - East-wing entrance: hidden by a pole in every frontal view (mirrors the west wing's).
 - Window grouping on Parker St: f9_0 is close and wide-angle; regular 2.35 m axes are kept.
+
+### Detail by height (lead update, 2026-12-23)
+`facadelib.window` applies the brief's zones by sill height: zone A (< 8 m) full detail; zone B (8-11 m, floor 3) frame
++ main mullions, no transoms/meeting rails; zone C (>= 11 m, floor 4+) one inset panel with a simple frame and dark
+glass, no mullions. Window counts, positions, depths and colours are unchanged.
+Rubenstein: floor 4/5 triples become single panels, f3 loses meeting rails, the grey cornice dentils are dropped.
+Now 33,737 tris / 15 draw calls.

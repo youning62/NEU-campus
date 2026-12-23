@@ -390,7 +390,7 @@ def cartouche(r):
 
 
 for r in p5[2:]:
-    r.extra += [rustication, dentils]
+    r.extra += [rustication]          # dentils dropped: zone C (cornice at 16 m) reads as a plain extrusion
     if r.top > HIGH_TOP:            # raised pavilion parapet panel
         r.extra.append(lambda r: r.f.box(GREY, r.u0 + 0.4, r.u1 - 0.4, 16.75, 17.1, -0.02, 0.06, skip=('back',)))
 pg.extra.append(cartouche)

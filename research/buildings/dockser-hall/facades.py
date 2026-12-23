@@ -60,7 +60,7 @@ def face(a, b, n, first, module=2.5, z0=SZ0, z0_of=None, base_y0=0.0):
     for h in holes:
         u0, u1, y0, y1 = h['u0'], h['u1'], h['y0'], h['y1']
         d = -REC
-        ts = [t for t in TRANS if y0 + 0.3 < t < y1 - 0.2]
+        ts = [t for t in TRANS if y0 + 0.3 < t < min(y1 - 0.2, fl.ZC)]   # zone C (above 11 m): no small transoms
         f.window(u0, u1, y0, y1, d, FRAME, GLASS, fw=0.07, fd=0.10, mull_u=(), trans_y=ts, mw=0.05,
                  glass_lit=GLIT, lit_p=0.35, per_pane=True)
         # heavy spandrel bars at the slab lines (dark aluminium, 0.28 m tall, slightly proud of the glass)

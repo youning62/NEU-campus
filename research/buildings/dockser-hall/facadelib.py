@@ -26,6 +26,9 @@ def hex2rgba(h):
     return tuple(srgb2lin(int(h[i:i + 2], 16) / 255) for i in (0, 2, 4)) + (1.0,)
 
 
+ZB, ZC = 8.0, 11.0          # zone thresholds on the opening sill (m above grade)
+
+
 class Geo:
     def __init__(self, seed=1):
         self.mats = []          # [(name, bpy material)]
@@ -295,6 +298,12 @@ class F:
         mull_u: u positions of vertical mullions; trans_y: y of transoms. Lit panes picked per pane."""
         g = self.g
         gd = d - fd * 0.5
+        # detail by height (FACADE_CLOUD_BRIEF): zone B (floor 3, sill >= ZB) keeps frame + main mullions only;
+        # zone C (floor 4+, sill >= ZC) is one inset panel with a simple frame, no mullions or transoms
+        if y0 >= ZC:
+            mull_u, trans_y = (), ()
+        elif y0 >= ZB:
+            trans_y = ()
         whole = glass_lit if (glass_lit and not per_pane and g.rng.random() < lit_p) else glass
         # glass panes between mullions/transoms
         us = [u0 + fw] + sorted(mull_u) + [u1 - fw]

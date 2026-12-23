@@ -87,3 +87,9 @@ References per facade:
 - North face: no frontal view; the exact terrace/stair plan is inferred. f3_0 suggests a taller retaining wall and a wider
   terrace than modelled.
 - Roof equipment heights: from BPDA only.
+
+### Detail by height (lead update, 2026-12-23)
+`facadelib.window` applies the brief's zones by sill height: zone A (< 8 m) full detail; zone B (8-11 m, floor 3) frame
++ main mullions, no transoms/meeting rails; zone C (>= 11 m, floor 4+) one inset panel with a simple frame and dark
+glass, no mullions. Window counts, positions, depths and colours are unchanged.
+Dockser: strip transoms above 11 m dropped (the slab bars stay as relief). Now 10,098 tris / 12 draw calls.
