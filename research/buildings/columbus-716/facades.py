@@ -304,11 +304,6 @@ box_uv(22.75, 24.65, 5.7, 10.1, Y['roof'], 27.68, EIFS)    # elevator overrun ne
 box_uv(-2.6, 3.45, 37.9, 41.3, Y['roof'], 27.77, EIFS)     # stair penthouse, SW wing end
 box_uv(17.35, 26.15, 14.4, 20.0, Y['roof'], 27.4, EIFS)    # mechanical block
 box_uv(32.55, 38.6, 42.7, 46.0, Y['roof'], 27.72, EIFS)    # stair penthouse, E corner
-# condenser fan grilles on top of the two W-wing units
-for (u0, u1, v0, v1) in ((2.75, 8.45, 25.7, 28.4), (2.45, 8.15, 29.9, 32.3)):
-    for k in range(3):
-        uc = u0 + (u1 - u0) * (k + 0.5) / 3; x, z = W(uc, (v0 + v1) / 2)
-        K.cyl(FRAME, x, z, 0.62, 28.2, 28.35, seg=12)
 for (v0, v1) in ((15.3, 18.7), (20.0, 23.4), (24.8, 28.2), (29.4, 32.7), (34.3, 37.6)):   # sloped roof-light / PV rows
     u0, u1 = 26.0, 39.0 - (v0 - 15) * 0.07
     p = [(W(u, v)[0], y, W(u, v)[1]) for (u, v, y) in ((u0, v0, 26.9), (u1, v0, 26.9), (u1, v1, 25.0), (u0, v1, 25.0))]

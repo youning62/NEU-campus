@@ -121,10 +121,26 @@ class Kit:
         self.quad(F, back, 'n', ua, ub, ya, yb, w - r, w - r)
 
     def window(self, F, ua, ub, ya, yb, *, reveal, glass, frame, recess=0.15, mv=1, mh=1, transom_at=None,
-               fw=0.06, fd=0.05, sill=None, sill_depth=0.06, sill_h=0.08, sill_ext=0.08, lintel=None, w=0.0):
+               fw=0.06, fd=0.05, sill=None, sill_depth=0.06, sill_h=0.08, sill_ext=0.08, lintel=None, w=0.0, zone=None):
         """recessed window unit: reveals (in `reveal`), glass at -recess, perimeter frame, mullions/transoms,
-        projecting sill (in `sill`), optional lintel (dict(m, h, ext, d))."""
+        projecting sill (in `sill`), optional lintel (dict(m, h, ext, d)).
+        Detail by height (FACADE_CLOUD_BRIEF zones; zone defaults from the sill height ya):
+          A (ya < 8 m, pedestrian level): everything;
+          B (8-12 m): perimeter frame + main (vertical) mullions, no transoms, simple sill;
+          C (>= 12 m): one inset panel (reveals + dark glass) + simple sill, no frame, no mullions."""
+        zone = zone or zone_of(ya)
         r = recess
+        if zone == 'C':
+            self.reveal(F, reveal, ua, ub, ya, yb, r, w)
+            self.quad(F, glass, 'n', ua, ub, ya, yb, w - r, w - r)
+            if sill and sill_depth > 0:
+                self.fbox(F, sill, ua - sill_ext, ub + sill_ext, ya - sill_h, ya, w, w + sill_depth, 'nud')
+            if lintel:
+                e = lintel.get('ext', 0.1)
+                self.fbox(F, lintel['m'], ua - e, ub + e, yb, yb + lintel.get('h', 0.25), w, w + lintel.get('d', 0.04), 'nd')
+            return zone
+        if zone == 'B':
+            transom_at, mh = [], 0
         self.reveal(F, reveal, ua, ub, ya, yb, r, w)
         self.quad(F, glass, 'n', ua, ub, ya, yb, w - r, w - r)
         z0, z1 = w - r, w - r + fd
@@ -143,6 +159,7 @@ class Kit:
         if lintel:
             e = lintel.get('ext', 0.1)
             self.fbox(F, lintel['m'], ua - e, ub + e, yb, yb + lintel.get('h', 0.25), w, w + lintel.get('d', 0.04), 'nlrd')
+        return zone
 
     def strips(self, F, m, u0, u1, ya, yb, d, holes, faces='nud', w=0.0):
         """horizontal projecting strip (band/rustication) broken by the holes it would cover"""
@@ -285,6 +302,11 @@ class Kit:
             col.objects.link(ob)
             report[name] = n // 3
         return report
+
+
+def zone_of(y):
+    """detail zone by height above grade (FACADE_CLOUD_BRIEF): A < 8 m, B 8-12 m, C >= 12 m"""
+    return 'A' if y < 8.0 else ('B' if y < 12.0 else 'C')
 
 
 def newell(pts):

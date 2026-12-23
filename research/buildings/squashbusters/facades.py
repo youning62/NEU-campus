@@ -260,7 +260,6 @@ for along in (4.4, 9.2, 13.8):
     y0 = H_WING - PARA
     K.box(AL, x, z, 7.2, 2.9, y0, y0 + 2.3, ang=ang)
     K.box(AL, x, z, 7.4, 3.1, y0 + 2.3, y0 + 2.42, ang=ang)
-    for s in (-1.8, 1.8): K.cyl(DK, x + nrm[0] * s, z + nrm[1] * s, 0.6, y0 + 2.42, y0 + 2.72, seg=12)
 K.box(AL, 260.6, 153.6, 1.2, 1.6, H_WING - PARA, H_WING - PARA + 1.0, ang=-0.75)
 for (x, z) in ((264.5, 172), (266.5, 182), (263.0, 188)):
     K.box(AL, x, z, 0.6, 0.6, H_HALL - PARA, H_HALL - PARA + 0.5)

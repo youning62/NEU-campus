@@ -104,7 +104,7 @@ Measurements are unchanged from round 2 (table above).
 The round-2 `compare-*.png` files in the folder root show the old JS model.
 
 **Perf** (shot at the f0 pose, `--only=ground,buildings` baseline vs + this module): before (JS) +10 draw calls / +35.0k tris;
-after (GLB) +9 draw calls / +41.3k tris. Whole model: 41.6k tris (large building, budget 80k).
+after (GLB, detail by height) +9 draw calls / 32.6k tris for the whole model (large building, budget 80k); first GLB round was 41.6k.
 
 **References per facade.**
 - f0 Columbus Ave, f1 Burke St (N part; S part hidden behind Lightview since 2019), f7 Benton St (oblique, backlit), SE end of f6 (2017): referenced.
@@ -112,3 +112,8 @@ after (GLB) +9 draw calls / +41.3k tris. Whole model: 41.6k tris (large building
   (from inside the light court, off Benton St behind the SE wing ends); the S end of Burke St (f1, behind Lightview); the
   SE wing end f2 (Burke side; only a 2017 frame noted in round 2, the 2026 panoramas show it only far off); the roof
   equipment detail (BPDA prints only).
+
+**Detail by height (lead update 4318e11).** `bkit.window()` picks the zone from the sill height: A (< 8 m) full detail
+(frame, mullions, transoms, meeting rails, centre blocks); B (8-12 m) recessed opening with frame and vertical mullions,
+simple sill; C (>= 12 m) one inset panel with dark glass and a simple sill/lintel box, no frame or mullions. Roof equipment
+is rough massing only (fans / louvre bands removed). Bay counts and colours unchanged; compares re-shot.

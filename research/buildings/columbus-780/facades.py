@@ -80,7 +80,7 @@ def shift(F, w):
     return Frame(a, (a[0] + F.t[0] * F.len, a[1] + F.t[1] * F.len))
 
 
-def lintel(F, ua, ub, y, h=0.36, d=0.05, flare=0.1):
+def lintel(F, ua, ub, y, h=0.36, d=0.05, flare=0.1, centre=True):
     """flared (trapezoid) cast-stone lintel, bottom at y"""
     b0, b1 = ua - 0.08, ub + 0.08; t0, t1 = b0 - flare, b1 + flare
     K.tri_f(F, TRIM, [(b0, y), (b1, y), (t1, y + h), (t0, y + h)], d)
@@ -89,17 +89,23 @@ def lintel(F, ua, ub, y, h=0.36, d=0.05, flare=0.1):
     for (u0, u1) in ((b0, t0), (b1, t1)):
         K.poly3(TRIM, [F.L(u0, y, 0), F.L(u0, y, d), F.L(u1, y + h, d), F.L(u1, y + h, 0)])
     # keystone-like centre block (seen on the photos as a slightly raised centre)
-    m = (ua + ub) / 2
-    K.fbox(F, TRIM, m - 0.12, m + 0.12, y + 0.02, y + h + 0.03, d, d + 0.02, 'nlrud')
+    if centre:
+        m = (ua + ub) / 2
+        K.fbox(F, TRIM, m - 0.12, m + 0.12, y + 0.02, y + h + 0.03, d, d + 0.02, 'nlrud')
 
 
 def put_win(F, ua, ub, ya, yb, recess=0.16, mv=0, with_lintel=True, reveal=None, sill=None):
     K.window(F, ua, ub, ya, yb, reveal=reveal or BRICK, glass=LIT if rnd.random() < 0.4 else GLASS, frame=FRAME,
              recess=recess, mv=mv, transom_at=[ya + (yb - ya) * 0.6], fw=0.07, fd=0.06,
              sill=sill or TRIM, sill_depth=0.07)
-    # lower sash meeting rail (double-hung)
-    K.fbox(F, FRAME, ua + 0.07, ub - 0.07, ya + (yb - ya) * 0.6 - 0.07, ya + (yb - ya) * 0.6 - 0.03, -recess, -recess + 0.09, 'nud')
-    if with_lintel: lintel(F, ua, ub, yb)
+    z = bkit.zone_of(ya)
+    if z == 'A':   # lower sash meeting rail (double-hung), pedestrian level only
+        K.fbox(F, FRAME, ua + 0.07, ub - 0.07, ya + (yb - ya) * 0.6 - 0.07, ya + (yb - ya) * 0.6 - 0.03, -recess, -recess + 0.09, 'nud')
+    if with_lintel:
+        if z == 'C':   # zone C: lintel as a simple box of the same size
+            K.fbox(F, TRIM, ua - 0.13, ub + 0.13, yb, yb + 0.36, 0, 0.05, 'nd')
+        else:
+            lintel(F, ua, ub, yb, centre=(z == 'A'))
 
 
 def band(F, u0, u1, y, h=0.14, d=0.05):
@@ -343,10 +349,6 @@ MECHS = [
 for i, q in enumerate(MECHS):
     ring = orient_right(q); top = 23.5 if i == 4 else 23.4
     K.prism(MECH, ring, ROOFY, top)
-    for j in range(4):   # louvre bands on the unit sides
-        F = Frame(ring[j], ring[(j + 1) % 4])
-        for y in (ROOFY + 0.4, ROOFY + 0.7, ROOFY + 1.0):
-            K.fbox(F, ROOF, 0.15, F.len - 0.15, y, y + 0.06, 0, 0.03, 'nu')
 
 rep = K.flush()
 print('MATERIALS', rep, 'TRIS', sum(rep.values()))

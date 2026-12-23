@@ -77,9 +77,13 @@ Copper colour lifted to #6f9e9e (between the shaded #5e958a and the overcast #79
 - `compare-f1-327637648785976.png` Cunard St from the Columbus corner (2017 handheld, pose corrected 208.6,1.7,306.0,206,9): green bay.
 - `compare-f3-1195442339819808.png` St Cyprians Pl + Columbus corner (pose 148.8,2.3,340.2,244,5.5).
 
-**Perf** (f2 pose, `--only=ground,buildings` baseline): before (JS) +9 draw calls / +8.7k tris; after (GLB) +9 / +11.5k.
-Whole model 11.5k tris.
+**Perf** (f2 pose, `--only=ground,buildings` baseline): before (JS) +9 draw calls / +8.7k tris; after (GLB, detail by height) +9 / whole model 8.8k tris (first GLB round 11.5k).
 
 **References per facade.** Referenced: f2 Columbus Ave (frontal 2026 panoramas), f1 Cunard St and f3 St Cyprians Pl (oblique).
 **No reference:** the rear party wall f0 (SE, against the rowhouses; only its top ~2 m above the rowhouse roofs is visible
 anywhere) and the roof units (BPDA prints only); the attic setback depth is unverified.
+
+**Detail by height (lead update 4318e11).** `bkit.window()` picks the zone from the sill height: A (< 8 m) full detail
+(frame, mullions, transoms, meeting rails, centre blocks); B (8-12 m) recessed opening with frame and vertical mullions,
+simple sill; C (>= 12 m) one inset panel with dark glass and a simple sill/lintel box, no frame or mullions. Roof equipment
+is rough massing only (fans / louvre bands removed). Bay counts and colours unchanged; compares re-shot.

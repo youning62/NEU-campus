@@ -85,10 +85,14 @@ white copings, soffit, 3 rooftop AHUs with fan stacks, vents.
   stair slot, lettering band, blade match. The photos are backlit (front in shade), so the game panels read lighter.
 - `compare-f4-2219305359013298.png` curved east side from the SW Corridor (mostly behind trees in the photo).
 
-**Perf** (f3 pose, `--only=ground,buildings` baseline): before (JS) +10 draw calls / +2.8k tris in view; after (GLB) +9 / +6.9k.
-Whole model 7.1k tris (medium, budget 40k).
+**Perf** (f3 pose, `--only=ground,buildings` baseline): before (JS) +10 draw calls / +2.8k tris in view; after (GLB, detail by height) +9 / whole model 6.9k tris (medium, budget 40k).
 
 **References per facade.** Referenced: the entrance front (f3, two frontal 2026 panoramas) and the curved east side (f4/f5,
 distant and behind trees). **No reference** (assumed, ask the owner for photos): the north end (f6, behind the garage / Columbus
 Ave service area), the SW alley side (f1/f2, between the building and the Columbus Garage) and the ground floor of the curved
 east side behind the playground fence and trees.
+
+**Detail by height (lead update 4318e11).** `bkit.window()` picks the zone from the sill height: A (< 8 m) full detail
+(frame, mullions, transoms, meeting rails, centre blocks); B (8-12 m) recessed opening with frame and vertical mullions,
+simple sill; C (>= 12 m) one inset panel with dark glass and a simple sill/lintel box, no frame or mullions. Roof equipment
+is rough massing only (fans / louvre bands removed). Bay counts and colours unchanged; compares re-shot.
