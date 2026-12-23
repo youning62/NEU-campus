@@ -1,4 +1,7 @@
 // Hayden Hall (1952), 370 Huntington Ave — E-open C-plan block south of Richards Hall, between the Forsyth/Churchill
+// Facade campaign 2026-12-23: the shipped geometry is the Blender model assets/blender/core/hayden-hall.blend -> assets/glb/core/hayden-hall.glb,
+// rebuilt by research/buildings/hayden-hall/facades.py (real recessed strips, steel sash, louvres, sills, bands, coping).
+// The meshes built below are only the ?noglb fallback; colliders, walkables, label and teleport here stay live.
 // walkway (W), the Centennial round plaza (S) and the Curry service court (E). Round-2 1:1 module (core region).
 // Spec & sources: research/buildings/hayden-hall/spec.md. Massing: BPDA BOS-VOSCJ-FPURC-JC4OG (shared with Richards;
 // clipped here to OSM w29865738): roof 18.5–19.0 m, long mechanical penthouse 22.5 m over the west wing.
