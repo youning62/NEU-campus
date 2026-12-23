@@ -267,5 +267,5 @@ for x, z, w, d, h in [(-276.4, 165.8, 2.4, 1.6, 1.3), (-275.2, 169.2, 2.4, 1.6, 
     mesh.obox(M['mech'], x, z, w, d, LW, LW + h, ang)
 
 objs = mesh.build(SLUG, col)
-print('WVH fins', nfin, 'objects', len(objs), 'tris', tri_count(objs))
+print('WVH fins', nfin, 'zones', mesh.zones, 'objects', len(objs), 'tris', tri_count(objs))
 bpy.ops.wm.save_mainfile()

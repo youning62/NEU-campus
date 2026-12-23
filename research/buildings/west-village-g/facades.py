@@ -231,5 +231,5 @@ for x, z in [(-196, 145), (-212, 151), (-222, 160), (-233, 172), (-240, 193), (-
     mesh.obox(M['mech'], x, z, 0.7, 0.7, DECK, DECK + 0.6, 0.0)
 
 objs = mesh.build(SLUG, col)
-print('WVG', stats, 'objects', len(objs), 'tris', tri_count(objs))
+print('WVG', stats, 'zones', mesh.zones, 'objects', len(objs), 'tris', tri_count(objs))
 bpy.ops.wm.save_mainfile()

@@ -10,6 +10,10 @@ u along a->b, y up, v outward (v < 0 = into the building)."""
 import bpy, math, random
 
 
+ZONE_B_Y = 8.0      # detail by height: window sills below 8 m = zone A (full detail)
+ZONE_C_Y = 11.5     # floor 3 (8-11.5 m) = zone B; above = zone C (inset panels)
+
+
 def srgb2lin(h):
     c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
     return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
@@ -118,6 +122,7 @@ class Mesh:
 
     def __init__(self, seed=1):
         self.buf = {}
+        self.zones = {}
         self.rng = random.Random(seed)
 
     def face(self, mat, pts, nrm=None):
@@ -200,10 +205,20 @@ class Mesh:
         if 'b' in sides: self.flat(mat, F, u0, u1, y0, v - d, v, 1)
 
     def window(self, F, u0, u1, y0, y1, d, mats, fw=0.06, fd=0.06, mv=(), mh=(), mw=0.05, v=0.0, sill=None,
-               lit=None, head=None):
+               lit=None, head=None, zone=None):
         """punched window in hole (u0..u1, y0..y1) recessed d: reveals (wall mat), glass at v-d, frame ring fw wide
         fd deep standing proud of the glass, mullions at u fractions mv, transoms at heights mh (from y0).
-        mats: dict wall, frame, glass, glassLit, sill. sill = (h, out, ext). head = (h, out, ext) lintel."""
+        mats: dict wall, frame, glass, glassLit, sill. sill = (h, out, ext). head = (h, out, ext) lintel.
+        Detail by height (FACADE_CLOUD_BRIEF): zone 'A' (sill below ZONE_B_Y, walkable level) full detail;
+        'B' (floor 3, below ZONE_C_Y) frame + main mullions, no transoms; 'C' (floor 4 up) inset panel: reveals,
+        glass and a flat frame ring only (no mullions / transoms, no frame returns)."""
+        if zone is None:
+            zone = 'A' if y0 < ZONE_B_Y else ('B' if y0 < ZONE_C_Y else 'C')
+        if zone != 'A':
+            mh = ()
+        if zone == 'C':
+            mv = ()
+        self.zones[zone] = self.zones.get(zone, 0) + 1
         self.reveal(mats['wall'], F, u0, u1, y0, y1, d, v)
         gv = v - d
         g = mats['glassLit'] if (lit if lit is not None else self.rng.random() < 0.38) else mats['glass']
@@ -211,10 +226,15 @@ class Mesh:
         fr = mats['frame']
         fv = gv + fd
         # frame ring (front faces + inner edges)
-        self.box(fr, F, u0, u0 + fw, y0, y1, gv, fv, 'klbt')
-        self.box(fr, F, u1 - fw, u1, y0, y1, gv, fv, 'krbt')
-        self.box(fr, F, u0 + fw, u1 - fw, y1 - fw, y1, gv, fv, 'kltr')
-        self.box(fr, F, u0 + fw, u1 - fw, y0, y0 + fw, gv, fv, 'klbr')
+        if zone == 'C':           # flat frame ring in front of the glass
+            fv = gv + 0.02
+            self.rect(fr, F, u0, u0 + fw, y0, y1, fv); self.rect(fr, F, u1 - fw, u1, y0, y1, fv)
+            self.rect(fr, F, u0 + fw, u1 - fw, y1 - fw, y1, fv); self.rect(fr, F, u0 + fw, u1 - fw, y0, y0 + fw, fv)
+        else:
+            self.box(fr, F, u0, u0 + fw, y0, y1, gv, fv, 'klbt')
+            self.box(fr, F, u1 - fw, u1, y0, y1, gv, fv, 'krbt')
+            self.box(fr, F, u0 + fw, u1 - fw, y1 - fw, y1, gv, fv, 'kltr')
+            self.box(fr, F, u0 + fw, u1 - fw, y0, y0 + fw, gv, fv, 'klbr')
         for fu in mv:
             u = u0 + (u1 - u0) * fu
             self.box(fr, F, u - mw / 2, u + mw / 2, y0 + fw, y1 - fw, gv, fv - 0.01, 'ktb')
@@ -223,7 +243,7 @@ class Mesh:
             self.box(fr, F, u0 + fw, u1 - fw, y - mw / 2, y + mw / 2, gv, fv - 0.01, 'klr')
         if sill:
             h, out, ext = sill
-            self.box(mats['sill'], F, u0 - ext, u1 + ext, y0 - h, y0, v - d * 0.5, v + out, 'k')
+            self.box(mats['sill'], F, u0 - ext, u1 + ext, y0 - h, y0, v - d * 0.5, v + out, 'kb' if zone == 'C' else 'k')
         if head:
             h, out, ext = head
             self.box(mats['sill'], F, u0 - ext, u1 + ext, y1, y1 + h, v, v + out, 'k')

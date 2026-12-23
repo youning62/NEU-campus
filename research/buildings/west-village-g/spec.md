@@ -90,8 +90,17 @@ Materials (11 = draw calls):
 | | draw calls | tris |
 |---|---|---|
 | before (JS kit + atlas) | 8 | 19.1k |
-| after (GLB) | 11 | 30.6k (limit 80k, large building) |
-Scene total at that pose went from 227 to 230 calls.
+| after r1 (GLB, full detail everywhere) | 11 | 30.6k |
+| after r2 (GLB, detail by height) | 11 | 24.3k (limit 80k, large building) |
+Scene total at that pose: 227 calls before, 231 after.
+
+Detail by height (lead update, 2026-12-23), applied in `wvkit.Mesh.window`:
+- **Zone A:** window sill below 8 m (the ground and second storeys, storefronts, entrance), 198 windows. Full detail.
+- **Zone B:** sill 8–11.5 m (floor 3), 103 windows. Frame and main mullion, no transom.
+- **Zone C:** sill at 11.5 m and above, 300 windows. Inset panel only: reveal, glass and a flat frame ring; no mullion
+  or transom; sills are simple boxes.
+
+Bay counts, proportions and colours are unchanged.
 
 ### Compares (`compare/`, Mapillary CC-BY-SA 4.0, game pose = stored pano pose, vfov 70, 13:00)
 - `compare-g-ne-1832181398092160.png`: NE end + SE face from the plaza; pose (-141.4, 2.3, 145.58), yaw 106.6, pitch 5.8.

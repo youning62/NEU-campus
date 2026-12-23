@@ -73,7 +73,16 @@ Materials (11 = draw calls):
 | | draw calls | tris |
 |---|---|---|
 | before (JS kit) | 10 | 20.5k |
-| after (GLB) | 11 | 23.3k (limit 80k, large building) |
+| after r1 (GLB, full detail everywhere) | 11 | 23.3k |
+| after r2 (GLB, detail by height) | 11 | 19.5k (limit 80k, large building) |
+
+Detail by height (lead update, 2026-12-23), punched windows via `wvkit.Mesh.window`:
+- **Zone A:** 57 windows. Full detail.
+- **Zone B:** 28 windows. Frame and mullion.
+- **Zone C:** 266 windows. Inset panel with a flat frame.
+
+The curtain walls keep only their main mullions, transoms and floor bands (cheap extrusions). The walkable Huntington
+base, lobby portal and Parker St storefront and soffit keep full detail.
 
 ### Compares (`compare/`, Mapillary CC-BY-SA 4.0, stored pano pose, vfov 70, 13:00)
 - `compare-h-huntington-1442449674624979.png`: blade on Huntington; pose (-262.66, 2.3, 78.01), yaw 201.6, pitch 18.1.
