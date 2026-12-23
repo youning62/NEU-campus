@@ -473,7 +473,10 @@ export async function build(ctx) {
   // ---------------------------------------------------------------- flush, label
   for (const [key, g] of A.geometries()) K.add(key, g);
   const meshes = K.flush(ctx.scene);
+  // signs survive the Blender swap (assets/glb/columbus/renaissance-garage.glb from research/buildings/renaissance-garage/facades.py)
+  const before = new Set(ctx.scene.children);
   S.build(ctx.scene);
+  for (const o of ctx.scene.children) if (!before.has(o)) o.userData.module = 'b/renaissance-garage:keep';
   const tp = W(37, -15);
   label(ctx, { name: meta.name, osmName: 'Rennaissance Parking Garage', zh: meta.zh, poly: POLY, teleport: { x: tp[0], z: tp[1], yaw: (48 * Math.PI) / 180 } });
   return meshes;

@@ -34,11 +34,12 @@ export const meta = {
   sources: [
     'mapillary:1850508149316314', 'mapillary:3252032634990382', 'mapillary:1156050336997028', 'mapillary:885571637978452',
     'mapillary:1023802734085525', 'mapillary:1979507825547703', 'mapillary:346264650169573', 'mapillary:1679517630452245',
-    'mapillary:2287988748432528',
+    'mapillary:2287988748432528', 'mapillary:265176005293670',
     'bpda:BOS-V1V6W-B4ZCE-O387S', 'bpda:ortho-2023', 'esri:world-imagery (roof reference only)',
   ],
 };
 export const replaces = ['w29554852'];
+const KEEP = 'b/columbus-garage:keep';   // scene objects that survive the GLB swap (see build())
 export const hidesAreas = ['Columbus Parking Garage'];
 
 // ------------------------------------------------------------------ measured data
@@ -478,9 +479,13 @@ export async function build(ctx) {
   // ---------------------------------------------------------------- flush, label
   A.flush();
   const meshes = K.flush(ctx.scene);
+  // signs, night light pools and the walk GLB are tagged KEEP so the Blender swap (assets/glb/columbus/columbus-garage.glb,
+  // made by research/buildings/columbus-garage/facades.py) replaces only the structure and facades, not these
+  const before = new Set(ctx.scene.children);
   S.build(ctx.scene);
   lightPools(ctx);
-  try { const root = await addGLB(ctx, WALK_GLB); root.userData.module = 'b/columbus-garage'; root.name = 'columbus-garage-walk'; }
+  for (const o of ctx.scene.children) if (!before.has(o)) o.userData.module = KEEP;
+  try { const root = await addGLB(ctx, WALK_GLB); root.userData.module = KEEP; root.name = 'columbus-garage-walk'; }
   catch (e) { console.error('[columbus-garage walk glb]', e); }
   label(ctx, { name: meta.name, osmName: 'Columbus Parking Garage', zh: meta.zh, poly: POLY, teleport: { x: 268.5, z: 246.5, yaw: (50 * Math.PI) / 180 } });
   return meshes;

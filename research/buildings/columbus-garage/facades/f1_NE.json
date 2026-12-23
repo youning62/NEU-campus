@@ -16,17 +16,18 @@
  "floors": 6,
  "window": {
   "type": "ribbon",
-  "sill": 1.45,
-  "head": 2.65,
+  "sill": 1.1,
+  "head": 2.2,
   "recess": 0.3,
   "frame": "none",
   "glass": "open (see-through deck)"
  },
  "pilasters": {
   "w": 0.6,
-  "depth": 0.12,
+  "depth": -0.12,
   "color": "#b8a08c",
-  "end_w": 1.0
+  "end_w": 1.0,
+  "_note": "intermediate piers set back behind the spandrel face (photo)"
  },
  "parapet": {
   "h": 1.1,
@@ -41,8 +42,8 @@
   "0": {
    "window": {
     "type": "grille",
-    "sill": 1.0,
-    "head": 2.65,
+    "sill": 1.12,
+    "head": 2.2,
     "grille": "#8a2a26 red-painted steel bars"
    }
   }
@@ -58,5 +59,15 @@
  "bays": {
   "count": 7,
   "width": 7.37
- }
+ },
+ "spandrel": {
+  "h": 2.0,
+  "from_deck": [
+   -0.9,
+   1.1
+  ],
+  "profile": "lower ledge +0.05 / face / groove -0.03 at 0.76 below top / face / chamfered cap +0.06",
+  "joints_m": 3.0
+ },
+ "_round3": "2026-12-23 rectified Mapillary 1850508149316314; geometry in facades.py"
 }
