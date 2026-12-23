@@ -35,8 +35,9 @@ SPINE_P = [(-285.7, 315.8), (-281.2, 315.4), (-276.9, 313.5), (-273.8, 311.2), (
 clear_scene()
 g = Geo('wvc')
 # ------------------------------------------------------------------ materials
-stone_img = stripe_image('wvc_castStone_courses', '#b26a50', '#9a5844', 0.45, 2.7, vjoint=1.5, seed=11)
-g.mat('castStone_salmon', '#b26a50', rough=0.86, tile=2.7, image=stone_img)
+# round-2 review: lighter (Commons quad photo in shade/sun ~#c48a6e / #d39a7c; same cast stone as WV B)
+stone_img = stripe_image('wvc_castStone_courses', '#c88b6f', '#b5785e', 0.45, 2.7, vjoint=1.5, seed=11)
+g.mat('castStone_salmon', '#c88b6f', rough=0.86, tile=2.7, image=stone_img)
 g.mat('precast_grey', '#c9c5bb', rough=0.8)                 # window surrounds, bay fins
 g.mat('precast_trim', '#e4dfd4', rough=0.75)                # coping, sills, ledges
 g.mat('frame_white', '#ecebe5', rough=0.5)
@@ -44,12 +45,11 @@ GN = {'day': ['#9fb4c8', 0.05], 'night': ['#16202a', 0.02], 't0': 0, 't1': 1}
 LN = {'day': ['#9fb4c8', 0.05], 'night': ['#ffd49a', 0.95], 't0': 0, 't1': 1}
 g.mat('glass_window', '#55697a', rough=0.1, metal=0.2, night=GN)
 g.mat('glassLit_window', '#55697a', rough=0.1, metal=0.2, night=LN)
-g.mat('glass_private', '#34495a', rough=0.12, metal=0.35, night={'day': ['#7f98ad', 0.06], 'night': ['#ffd49a', 0.5], 't0': 0, 't1': 1})
 g.mat('metal_frame_dark', '#3a4046', rough=0.5, metal=0.5)  # storefront / tower mullions (dark)
 g.mat('metal_eave_darkbrown', '#57504b', rough=0.6, metal=0.3)
 g.mat('roof_membrane', '#4b4a47', rough=0.95)
 g.mat('alu_silver', '#c9cdce', rough=0.4, metal=0.6)
-g.mat('glass_frit', '#dcd7c2', rough=0.35, metal=0.1, night={'day': ['#dcd7c2', 0.08], 'night': ['#e8d9b8', 0.25], 't0': 0, 't1': 1})
+g.mat('glass_towerLight', '#8ea8b6', rough=0.06, metal=0.55, night={'day': ['#c3d3dc', 0.14], 'night': ['#ffd9a6', 0.45], 't0': 0, 't1': 1})   # round-2 review: light reflective tower glass (photo)
 g.mat('door_maroon', '#8a4a48', rough=0.55, metal=0.2)
 g.mat('mech_light', '#d6d8d5', rough=0.7, metal=0.1)
 g.mat('lamp_warm', '#fff1d6', rough=0.5, emission='#ffe2a8')
@@ -64,9 +64,9 @@ W2 = (1.84, 1.74, 0.81, WST)
 W3 = (2.39, 1.74, 0.81, dict(WST, mv=[1 / 3, 2 / 3]))
 WG = (1.34, 2.24, 1.13, dict(WST, mh=[0.5], toppanel=0.77, litp=0.4))
 WB3 = (2.94, 2.24, 0.63, dict(WST, sw=0.08, depth=0.08, mv=[1 / 3, 2 / 3], mh=[0.3], sill=None))
-SF = dict(rev=DARK, depth=0.15, frame=DARK, fw=0.07, fd=0.08, glass='glass_private', glassLit='glass_private', litp=0, mw=0.08)
+SF = dict(rev=DARK, depth=0.15, frame=DARK, fw=0.07, fd=0.08, glass='glass_window', glassLit='glassLit_window', litp=0, mw=0.08)
 CB = dict(keep_mullions=True, rev=STONE, depth=0.06, frame=FRAME, fw=0.07, fd=0.07, glass='glass_window', glassLit='glassLit_window', litp=0.4, mw=0.07)
-PRIV = dict(glass='glass_private', mull=DARK, spandrel=DARK, litp=0)
+PRIV = dict(glass='glass_window', mull=DARK, spandrel=DARK, litp=0)
 
 # ------------------------------------------------------------------ wall accumulation: spans + holes per edge
 WALLS = {}
@@ -148,7 +148,7 @@ def recess(e, uc, w, h, d, wall_m, y_top=None, door_w=1.8):
     if y_top is not None: span(e, u0, u1, h, y_top, wall_m)
 
 
-TOWER = dict(PRIV, mull=ALU)      # Commons photo: the tower mullions read silver-grey
+TOWER = dict(PRIV, glass='glass_towerLight', mull=ALU)      # Commons photo: light glass, silver-grey mullions
 
 
 def glass_run(e, u0, u1, y0, y1, mod, rows=(), floors=None):
@@ -214,28 +214,29 @@ for e in chords(east, sTip, sTow, 3.0, P):
 TW = [NEI, NEO, TE, TQ]
 tq, tn, te, ti = edge_away(NEI, TQ, TE), edge_away(NEO, NEI, TE), edge_away(TE, NEO, TQ), edge_away(TQ, TE, NEO)
 tHs = [y for f in range(1, 6) for y in (Y(f) + 1.15, Y(f) + 2.3, Y(f + 1))]
-FRIT = dict(glass='glass_frit', mull=ALU, spandrel=ALU, litp=0)
+FRIT = dict(glass='glass_towerLight', mull=ALU, spandrel=ALU, litp=0)
 for e in (tq, tn, te):
     glass_run(e, 0, e.len, G, Y(6), 1.5, [y for y in tHs if y < Y(6) - 0.1], floors=[Y(f) for f in range(8)])
     curtain(g, e, 0, e.len, Y(6), TOW_TOP, FRIT, mod=1.5, rows=[Y(6) + 3.95 * 0.5], mw=0.08, mproj=0.08)
     g.box(CAP, e, -0.04, e.len + 0.04, Y(6) - 0.08, Y(6) + 0.06, -0.1, 0.12, 'fltrd')
 glass_run(tn, 0, tn.len, 0, G, 1.35, [2.6]); glass_run(te, 0, te.len, 0, G, 1.35, [2.6])
-uDoor = 3.6
+uDoor = 3.1                       # round 2: from the solved Commons pose (door spans u 2.2-4.0)
 glass_run(tq, 0, uDoor - 1.15, 0, G, 1.25, [2.6]); glass_run(tq, uDoor + 1.15, tq.len, 0, G, 1.25, [2.6])
 glass_run(tq, uDoor - 1.15, uDoor + 1.15, 3.15, G, 2.3, [])
 recess(tq, uDoor, 2.0, 3.0, 0.9, ALU)
 g.box(ALU, tq, uDoor - 1.15, uDoor - 1.0, 0, 3.15, 0, 0.1); g.box(ALU, tq, uDoor + 1.0, uDoor + 1.15, 0, 3.15, 0, 0.1)
 g.box(ALU, tq, uDoor - 1.15, uDoor + 1.15, 3.0, 3.15, 0, 0.1)
 # signage: white "C" on a dark square right of the door, plaque "480 Parker Street Rear" (Commons photo)
-g.box(DARK, tq, uDoor + 1.3, uDoor + 1.85, 1.95, 2.5, 0.1, 0.14)
-text_mesh(g, FRAME, 'C', tq, uDoor + 1.575, 2.05, 0.36, v=0.14)
-g.box(DARK, tq, uDoor + 2.1, uDoor + 3.1, 2.05, 2.4, 0.1, 0.12)
-text_mesh(g, FRAME, '480 Parker', tq, uDoor + 2.6, 2.25, 0.08, v=0.12, extrude=0.003)
-text_mesh(g, FRAME, 'Street Rear', tq, uDoor + 2.6, 2.11, 0.08, v=0.12, extrude=0.003)
+# photo (solved pose): "C" LEFT of the door at u 1.25, plaque right of it at u 5.9
+g.box(DARK, tq, 0.98, 1.52, 1.95, 2.5, 0.1, 0.14)
+text_mesh(g, FRAME, 'C', tq, 1.25, 2.05, 0.36, v=0.14)
+g.box(DARK, tq, 5.4, 6.4, 2.05, 2.4, 0.1, 0.12)
+text_mesh(g, FRAME, '480 Parker', tq, 5.9, 2.25, 0.08, v=0.12, extrude=0.003)
+text_mesh(g, FRAME, 'Street Rear', tq, 5.9, 2.11, 0.08, v=0.12, extrude=0.003)
 curtain(g, ti, 0, ti.len, COPE6 - 0.6, TOW_TOP, FRIT, mod=1.5, rows=[], mw=0.08, mproj=0.08)
 for e in (tq, tn, te, ti):
     curtain(g, e, 0, e.len, TOW_TOP, SCREEN_TOP, FRIT, mod=1.7, rows=[], mw=0.1, mproj=0.1)
-    g.quad('glass_frit', e, 0, e.len, TOW_TOP, SCREEN_TOP, -0.02, facing=-1)
+    g.quad(ROOFM, e, 0, e.len, TOW_TOP, SCREEN_TOP, -0.8)
     g.box('mech_light', e, -0.06, e.len + 0.06, TOW_TOP - 0.15, TOW_TOP + 0.1, -0.2, 0.12, 'fltrd')
     g.box('mech_light', e, -0.06, e.len + 0.06, SCREEN_TOP - 0.18, SCREEN_TOP, -0.25, 0.1, 'fltrd')
 g.flat(ROOFM, TW, TOW_TOP)
@@ -328,14 +329,20 @@ def clip_half(poly, nx, nz, c):
 
 roof = clip_half(P, sw.n[0], sw.n[1], sw.n[0] * WC[0] + sw.n[1] * WC[1] - SW_SET)
 g.flat(ROOFM, roof, COPE6 - 0.05)
-top_s = offset_poly(SPINE_P, -1.1)
-g.slope_ring(CAP, SPINE_P, top_s, COPE6 - 0.05, SPINE)
+# round 2: the solved Commons quad photo shows sky right above the curve eave -> the spine base is kept >= 6 m behind the
+# quad facade: SPINE_VIS = SPINE_P minus (quad run buffered 6 m), simplified 0.3 m (shapely, computed once)
+SPINE_VIS = [(-281.7, 326.7), (-268.4, 333.0), (-264.0, 332.4), (-262.4, 319.3), (-255.6, 303.6), (-269.2, 307.3), (-271.9, 311.9),
+             (-275.6, 315.3), (-280.0, 317.5), (-284.8, 318.4)]
+top_s = offset_poly(SPINE_VIS, -1.1)
+g.slope_ring(CAP, SPINE_VIS, top_s, COPE6 - 0.05, SPINE)
 g.flat(ROOFM, top_s, SPINE)
 for (x, z, w, d, h, a, y) in ((-264.9, 307.0, 2.2, 3.0, 2.0, 0.35, SPINE), (-268.6, 317.4, 2.7, 3.2, 2.3, 0.4, SPINE),
                               (-279.5, 322.5, 1.6, 1.6, 1.0, 0.45, SPINE), (-276.0, 319.5, 1.2, 1.2, 0.9, 0.45, SPINE),
                               (-272.5, 323.5, 1.0, 1.0, 0.8, 0.45, SPINE), (-283.3, 324.5, 2.0, 1.8, 1.2, 0.5, COPE6 - 0.05),
                               (-292.0, 316.5, 1.0, 1.0, 0.8, 0.5, COPE6 - 0.05), (-297.0, 313.0, 1.2, 1.0, 0.8, 0.5, COPE6 - 0.05),
                               (-288.5, 315.0, 0.9, 0.9, 0.7, 0.5, COPE6 - 0.05)):
+    if y == SPINE and not pip(x, z, top_s):     # off the (clipped) spine roof: on the 22.5 roof, kept low (photo)
+        y, h = COPE6 - 0.05, min(h, 0.9)
     g.gbox('mech_light', x, z, w, d, y, y + h, a)
 
 

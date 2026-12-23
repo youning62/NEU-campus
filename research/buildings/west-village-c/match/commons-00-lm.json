@@ -1,0 +1,67 @@
+{
+ "image": [
+  960,
+  720
+ ],
+ "fixed": {
+  "eye": 1.6
+ },
+ "guess": {
+  "x": -292,
+  "z": 285,
+  "eye": 1.6,
+  "yaw": 218,
+  "pitch": 10,
+  "hfov": 70
+ },
+ "landmarks": [
+  {
+   "name": "tower/stone junction TQ, eave 22.5",
+   "x": -270.93,
+   "z": 296.73,
+   "y": 22.5,
+   "u": 281,
+   "v": 104
+  },
+  {
+   "name": "tower/stone junction TQ, foot",
+   "x": -270.93,
+   "z": 296.73,
+   "y": 0.0,
+   "u": 249,
+   "v": 546
+  },
+  {
+   "name": "tower top at TQ (screen 28.0)",
+   "x": -270.93,
+   "z": 296.73,
+   "y": 28.0,
+   "u": 287,
+   "v": 15
+  },
+  {
+   "name": "storefront left end, foot",
+   "x": -271.85,
+   "z": 298.73,
+   "y": 0.0,
+   "u": 312,
+   "v": 545
+  },
+  {
+   "name": "quad recessed double door, foot",
+   "x": -281.39,
+   "z": 311.6,
+   "y": 0.0,
+   "u": 605,
+   "v": 550
+  },
+  {
+   "name": "storefront right end, foot",
+   "x": -290.94,
+   "z": 310.9,
+   "y": 0.0,
+   "u": 780,
+   "v": 548
+  }
+ ]
+}
