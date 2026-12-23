@@ -1,0 +1,1 @@
+- Hastings Hall facades (round 3) rely on Mapillary images 1936730597758264, 1627429398531225 (2026-11-22/23), 1003660948848415, 1016470361513737 (2026-11-18), 1217269238691616, 481010269770947 (2019-12-08) — https://www.mapillary.com/app/?pKey=<id> — CC-BY-SA 4.0, Mapillary contributors; BPDA 3D massing (PDDL).
