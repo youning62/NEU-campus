@@ -153,3 +153,8 @@ assumed: a few punched windows, service door + roll-up door (garage use). Low ac
 before 12 draw calls / 26,255 tris; after 12 / 26,255 (medium, ≤ 40k: OK).
 Compares: `compare/compare-w-forsyth-st-commons.png`, `compare/compare-n-world-series-way-2101352040515715.png`,
 plus the r1 `compare/compare-nw-corner-f3_4.png` and `compare/compare-s-end-f0_1.png` (same geometry).
+
+### Detail-by-height check (lead standard 4318e11)
+Two storeys, parapets ≤ 11.1 m: the whole building is zone A (floors 1–2) plus its cornice/parapet, so full detail
+throughout is correct; there is no zone B/C wall. Colliders in the JS module match the geometry (footprint prisms to
+the parapet heights; walkable entrance stoop / wing landing + stair with rail colliders at the modelled positions).

@@ -129,3 +129,8 @@ metal #3a3c3d, concrete #9d998e, membrane #c4c4bf).
 | after | 12 | 23,645 |
 Medium building (≤ 40k): OK. Compares: `compare/compare-n-st-botolph-770402320513456.png`,
 `compare/compare-ne-520159972730081.png`, `compare/compare-w-wing-742586306424112.png`.
+
+### Detail-by-height check (lead standard 4318e11)
+Two storeys, parapets ≤ 11.1 m: the whole building is zone A (floors 1–2) plus its cornice/parapet, so full detail
+throughout is correct; there is no zone B/C wall. Colliders in the JS module match the geometry (footprint prisms to
+the parapet heights; walkable entrance stoop / wing landing + stair with rail colliders at the modelled positions).
