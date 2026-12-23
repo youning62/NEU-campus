@@ -54,45 +54,94 @@ def srgb(h):
     return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
 
 
-def concrete_png(path, size=1024, seed=7):
-    """exposed-aggregate precast (procedural, NOT a photo): warm grey matrix, low-frequency mottling, pebbles.
-    Tile = 2 m (UV = metres / 2). Seamless."""
+def agg_texture(path, w, h, base, pal_scale=1.0, n=26000, radii=(1, 1, 2, 2, 2, 3, 3, 4, 5), seed=7, joints=None,
+                mottle=0.045):
+    """exposed-aggregate precast / concrete (procedural, NOT a photo): warm grey matrix, low-frequency mottling,
+    pebbles. Seamless. joints = (cols, rows, px): running-bond panel grid with recessed (dark) joints px wide and a
+    light lower lip; each panel gets a slight tone shift (panel-to-panel colour variation of precast)."""
     rng = np.random.default_rng(seed)
-    base = np.array([186, 180, 168], float) / 255
-    img = np.ones((size, size, 3)) * base
-    # mottling: sum of a few wrapped sinusoid noises
-    yy, xx = np.mgrid[0:size, 0:size] / size
-    m = np.zeros((size, size))
+    img = np.ones((h, w, 3)) * (np.array(base, float) / 255)
+    yy, xx = np.mgrid[0:h, 0:w]; yy = yy / h; xx = xx / w
+    m = np.zeros((h, w))
     for k in range(10):
         fx, fy = rng.integers(1, 5, 2); ph = rng.random(2) * 6.28
         m += np.sin(2 * np.pi * fx * xx + ph[0]) * np.sin(2 * np.pi * fy * yy + ph[1]) / (k + 2)
-    m = m / np.abs(m).max()
-    img *= (1 + 0.045 * m)[..., None]
-    # fine grain
-    img *= (1 + 0.05 * (rng.random((size, size)) - 0.5))[..., None]
-    pal = np.array([[222, 216, 204], [205, 198, 186], [150, 144, 134], [112, 106, 98], [168, 150, 130], [90, 86, 82]], float) / 255
-    w = np.array([0.25, 0.25, 0.2, 0.12, 0.1, 0.08])
-    n = 26000
-    cx = rng.integers(0, size, n); cy = rng.integers(0, size, n)
-    rr = rng.choice([1, 1, 2, 2, 2, 3, 3, 4, 5], n)
-    col = pal[rng.choice(len(pal), n, p=w)]
+    img *= (1 + mottle * m / np.abs(m).max())[..., None]
+    img *= (1 + 0.05 * (rng.random((h, w)) - 0.5))[..., None]
+    pal = np.array([[222, 216, 204], [205, 198, 186], [150, 144, 134], [112, 106, 98], [168, 150, 130], [90, 86, 82]],
+                   float) / 255 * pal_scale
+    wts = np.array([0.25, 0.25, 0.2, 0.12, 0.1, 0.08])
+    cx = rng.integers(0, w, n); cy = rng.integers(0, h, n)
+    rr = rng.choice(list(radii), n)
+    col = pal[rng.choice(len(pal), n, p=wts)]
     for i in range(n):
         r = rr[i]
-        ys = (np.arange(cy[i] - r, cy[i] + r + 1)) % size
-        xs = (np.arange(cx[i] - r, cx[i] + r + 1)) % size
+        ys = (np.arange(cy[i] - r, cy[i] + r + 1)) % h
+        xs = (np.arange(cx[i] - r, cx[i] + r + 1)) % w
         dy, dx = np.meshgrid(np.arange(-r, r + 1), np.arange(-r, r + 1), indexing='ij')
         mask = (dx * dx + dy * dy * 1.3) <= r * r + 0.5
         sub = img[np.ix_(ys, xs)]
-        shade = 1 + 0.12 * (dy / max(r, 1)) * -1        # tiny top-lit relief
+        shade = 1 - 0.12 * (dy / max(r, 1))
         sub[mask] = (col[i][None, :] * shade[mask][:, None]) * 0.85 + sub[mask] * 0.15
         img[np.ix_(ys, xs)] = sub
+    if joints:
+        nc, nr, jp = joints
+        pw, ph_ = w // nc, h // nr
+        for r_ in range(nr):
+            off = (pw // 2) * (r_ % 2)
+            y0 = r_ * ph_
+            for c_ in range(nc + 1):
+                x0 = (c_ * pw + off) % w
+                tone = 1 + rng.uniform(-0.035, 0.035)
+                xs = (np.arange(x0, x0 + pw)) % w
+                img[y0:y0 + ph_][:, xs] *= tone
+            img[y0:y0 + jp] = img[y0:y0 + jp] * 0.45                      # horizontal joint (dark, recessed)
+            img[y0 + jp:y0 + jp + 1] = np.minimum(img[y0 + jp:y0 + jp + 1] * 1.12, 1)   # lit lower arris
+            for c_ in range(nc):
+                x0 = (c_ * pw + off) % w
+                xs = (np.arange(x0, x0 + jp)) % w
+                img[y0:y0 + ph_][:, xs] *= 0.5                            # vertical joint
     img = np.clip(img, 0, 1)
-    im = bpy.data.images.get('curry_concrete.png') or bpy.data.images.get('curry_concrete.jpg')
-    if im: bpy.data.images.remove(im)
-    im = bpy.data.images.new('curry_concrete.jpg', size, size)
-    rgba = np.concatenate([img[::-1], np.ones((size, size, 1))], axis=2).astype(np.float32)
+    name = os.path.basename(path)
+    for nm in (name, name.replace('.jpg', '.png')):
+        im = bpy.data.images.get(nm)
+        if im: bpy.data.images.remove(im)
+    im = bpy.data.images.new(name, w, h)
+    rgba = np.concatenate([img[::-1], np.ones((h, w, 1))], axis=2).astype(np.float32)
     im.pixels.foreach_set(rgba.ravel())
-    im.filepath_raw = path; im.file_format = 'JPEG'; bpy.context.scene.render.image_settings.quality = 85; im.save()
+    im.filepath_raw = path; im.file_format = 'JPEG'; bpy.context.scene.render.image_settings.quality = 82; im.save()
+    im.pack()
+    return im
+
+
+def brick_texture(path, w=1024, h=512, nb=4, nc=8, base=(158, 153, 144), mortar=(182, 178, 170), jp=7, seed=13):
+    """light warm-grey speckled brick, running bond (procedural, NOT a photo). Tile = nb bricks x nc courses
+    (Norman brick 0.305 x 0.081 m course -> 1.22 x 0.65 m). Mortar joints jp px, per-brick tone + speckle."""
+    rng = np.random.default_rng(seed)
+    img = np.ones((h, w, 3)) * (np.array(mortar, float) / 255)
+    bw, ch = w // nb, h // nc
+    for r in range(nc):
+        off = (bw // 2) * (r % 2)
+        for c in range(nb + 1):
+            x0 = c * bw + off
+            tone = rng.uniform(0.9, 1.08); warm = rng.uniform(-0.02, 0.02)
+            col = np.array(base, float) / 255 * tone * np.array([1 + warm, 1, 1 - warm])
+            xs = np.arange(x0 + jp // 2, x0 + bw - (jp - jp // 2)) % w
+            ys = np.arange(r * ch + jp // 2, (r + 1) * ch - (jp - jp // 2))
+            blk = np.ones((len(ys), len(xs), 3)) * col
+            blk *= (1 + 0.10 * (rng.random((len(ys), len(xs))) - 0.5))[..., None]          # speckle
+            dots = rng.random((len(ys), len(xs))) < 0.025
+            blk[dots] *= 0.7
+            blk[:2] *= 1.06; blk[-2:] *= 0.85                                                 # arris light / shadow
+            img[np.ix_(ys, xs)] = blk
+    img = np.clip(img, 0, 1)
+    name = os.path.basename(path)
+    im = bpy.data.images.get(name)
+    if im: bpy.data.images.remove(im)
+    im = bpy.data.images.new(name, w, h)
+    rgba = np.concatenate([img[::-1], np.ones((h, w, 1))], axis=2).astype(np.float32)
+    im.pixels.foreach_set(rgba.ravel())
+    im.filepath_raw = path; im.file_format = 'JPEG'; bpy.context.scene.render.image_settings.quality = 82; im.save()
     im.pack()
     return im
 
@@ -113,7 +162,19 @@ def new_mat(name, color, rough, metal=0.0, alpha=1.0, image=None, double=False):
     return m
 
 
-CONC = new_mat('curry-concrete', (1, 1, 1), 0.85, image=concrete_png(os.path.join(HERE, 'curry_concrete.jpg')))
+# round 8 (materials pass): the block is mid warm-grey (lit ~#a29d94), the band / fascia / soffit as a darker heavy concrete, the pilotis a little lighter.
+# Tiles: concrete 2 m (UV x0.5), block brick 1.22 x 0.65 m, pilotis 1.5 m.
+CONC = new_mat('curry-concrete', (1, 1, 1), 0.9, image=agg_texture(os.path.join(HERE, 'curry_concrete.jpg'), 1024, 1024,
+                                                                   (146, 141, 132), pal_scale=0.78))
+# block: court-17 (owner photo) and Commons refs/00 show light warm-grey speckled brick in fine running-bond courses
+# (Norman size); tone per the materials review (lit ~#a29d94, shade ~#8a857d), joints read as fine coursing lines.
+PRE = new_mat('curry-block', (1, 1, 1), 0.85, image=brick_texture(os.path.join(HERE, 'curry_block.jpg')))
+for _old in ('curry-precast',):
+    _m = bpy.data.materials.get(_old)
+    if _m: bpy.data.materials.remove(_m)
+PIL = new_mat('curry-pilotis', (1, 1, 1), 0.85, image=agg_texture(os.path.join(HERE, 'curry_pilotis.jpg'), 512, 512,
+                                                                  (176, 170, 160), pal_scale=0.92, n=9000,
+                                                                  radii=(1, 1, 2, 2, 3), seed=5))
 GLASS = new_mat('glass-curry', srgb('#33404a'), 0.04, 0.6, alpha=0.68, double=True)
 GLASS['neuNight'] = '{"day":["#000000",0],"night":["#ffd49a",0.3],"t0":0,"t1":1}'
 BRICK = bpy.data.materials['brick:#cccbc6:#d8d7d2:0.1:running']
@@ -121,7 +182,6 @@ ALU = bpy.data.materials['metal:#b5b9bc:0.45:0.5']
 DARK = bpy.data.materials['metal:#2d3033:0.5:0.5']
 LAMP = bpy.data.materials['curry-student-center-lamp']
 GRAN = bpy.data.materials['curry-sw-granite']
-FLOOR = bpy.data.materials['curry-sw-floor']
 RED = bpy.data.materials['flat:#cf3b2c:0.7:0']
 # merges: old name -> (new material, uv scale for the faces moved)
 MERGE = {
@@ -129,7 +189,9 @@ MERGE = {
     'roof:#d3d2cd': (CONC, 0.5),
     'curry-sw-interior': (CONC, 1.0),
     'metal:#2c3646:0.3:0.6': (DARK, 1.0),               # PV panels -> dark metal
-    'flat:#8a6c4f:0.9:0': (FLOOR, 1.0),                 # terrace deck -> warm floor
+    'flat:#8a6c4f:0.9:0': (CONC, 1.0),                  # terrace deck -> concrete pavers
+    'curry-sw-floor': (CONC, 1.0),                      # round 8: floor merged (budget: block + pilotis added)
+    'core-glass': (GLASS, 1.0),                         # round 8: West Addition glass = same dark reflective glass
     'glass-curry-sw-clear': (GLASS, 1.0),
 }
 
@@ -201,9 +263,9 @@ for ob in [ob for ob in bpy.data.objects if ob.name.startswith('curry_court')]:
     bpy.data.objects.remove(ob, do_unlink=True)
 for me in [me for me in bpy.data.meshes if me.users == 0]: bpy.data.meshes.remove(me)
 
-MATS = [BRICK, CONC, GLASS, ALU, DARK, LAMP, GRAN, FLOOR]
+MATS = [BRICK, CONC, GLASS, ALU, DARK, LAMP, GRAN, PRE, PIL]
 MI = {m.name: i for i, m in enumerate(MATS)}
-UVSC = {CONC.name: 0.5, GRAN.name: 0.5}
+UVSC = {CONC.name: (0.5, 0.5), GRAN.name: (0.5, 0.5), PRE.name: (1 / 1.22, 1 / 0.65), PIL.name: (1 / 1.5, 1 / 1.5)}
 bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap')
 NTRI = [0]
 
@@ -216,13 +278,13 @@ def face(m, pts, n):
         pts = pts[::-1]; W = W[::-1]
     vs = [bm.verts.new(w) for w in W]
     f = bm.faces.new(vs); f.material_index = MI[m.name]
-    sc = UVSC.get(m.name, 1.0)
+    sx, sy = UVSC.get(m.name, (1.0, 1.0))
     an = [abs(c) for c in n]
     for l, p in zip(f.loops, pts):
         if an[2] >= max(an[0], an[1]): uv = (p[0], p[1])
         elif an[1] >= an[0]: uv = (p[0] * (-1 if n[1] > 0 else 1), 1 - p[2])
         else: uv = (p[1] * (1 if n[0] > 0 else -1), 1 - p[2])
-        l[uvl].uv = (uv[0] * sc, uv[1] * sc)
+        l[uvl].uv = (uv[0] * sx, uv[1] * sy)
     NTRI[0] += len(pts) - 2
 
 
@@ -299,44 +361,47 @@ strips_s = [(c, c + 1.95) for c in COLS]
 holes = []
 for a, b in strips_s:
     for c in (a, b): holes.append((c - STRIP_W / 2, c + STRIP_W / 2, *STRIP_Y))
-wall(BRICK, 'v', VB, -1, 0.0, U_E, Y_FASC, TOP, holes)
-for h in holes: opening('v', VB, -1, h[0], h[1], h[2], h[3], 0.18, transoms=STRIP_T, solid=STRIP_SOLID)
-rect_u(BRICK, 0.0, VB, 0.0, Y_FASC, TOP, -1)                      # block west end (above the SW stub line)
+wall(PRE, 'v', VB, -1, 0.0, U_E, Y_FASC, TOP, holes)
+for h in holes: opening('v', VB, -1, h[0], h[1], h[2], h[3], 0.3, reveal=PRE, transoms=STRIP_T, solid=STRIP_SOLID)
+rect_u(BRICK, 0.0, VB, 0.0, Y_FASC, TOP, -1)                    # block west end (above the SW stub line)
 box(CONC, -0.03, U_E + 0.03, VB - 0.03, VB + 0.3, Y_SOF, Y_FASC, 'v1')   # exposed-aggregate fascia at the block bottom
 box(CONC, -0.03, 0.3, VB + 0.3, 0.0, Y_SOF, Y_FASC, 'u1 v0 v1 y1')        # fascia return on the west end
-rect_y(BRICK, TOP, 0.0, U_E, VB, VB + 0.3, 1)
-rect_v(BRICK, VB + 0.3, 0.3, U_E - 0.3, ROOF, TOP, 1)               # parapet inner face
+rect_y(PRE, TOP, 0.0, U_E, VB, VB + 0.3, 1)
+rect_v(PRE, VB + 0.3, 0.3, U_E - 0.3, ROOF, TOP, 1)               # parapet inner face
 rect_y(CONC, ROOF, 0.3, U_E - 0.3, VB + 0.3, 0.3, 1)                 # roof strip over the cantilever (old roof ends v 0.3)
 box(ALU, -0.04, U_E + 0.04, VB - 0.04, VB + 0.34, TOP - 0.05, TOP + 0.08, 'v1 y0')   # aluminium coping
 
 # ---- 3b. coffered soffit under the block (v VB..VG1), downlights
 U_SOF1 = U_PIER
-rect_y(CONC, Y_SOF + 0.25, 0.0, U_SOF1, VB, VG1, -1)
+rect_y(DARK, Y_SOF + 0.25, 0.0, U_SOF1, VB, VG1, -1)               # coffer backs: dark (court-17)
 for vv in (VB + 0.3, (VB + VG1) / 2, VG1 - 0.1):
     w = 0.3 if vv == VB + 0.3 else 0.14
-    box(CONC, 0.0, U_SOF1, vv - w / 2, vv + w / 2, Y_SOF, Y_SOF + 0.25, 'y1 u0 u1')
+    box(DARK if vv != VB + 0.3 else CONC, 0.0, U_SOF1, vv - w / 2, vv + w / 2, Y_SOF, Y_SOF + 0.25, 'y1 u0 u1')
 n_cof = int(round(U_SOF1 / 0.98)); du = U_SOF1 / n_cof
 for i in range(1, n_cof):
     uu = i * du
-    box(CONC, uu - 0.06, uu + 0.06, VB + 0.45, VG1 - 0.17, Y_SOF, Y_SOF + 0.25, 'y1 v0 v1')
+    box(DARK, uu - 0.06, uu + 0.06, VB + 0.45, VG1 - 0.17, Y_SOF, Y_SOF + 0.25, 'y1 v0 v1')
     if i % 2:
         for vv in ((VB + 0.45 + (VB + VG1) / 2) / 2,):
             rect_y(LAMP, Y_SOF + 0.24, uu + du / 2 - 0.15, uu + du / 2 + 0.15, vv - 0.15, vv + 0.15, -1)
 
 # ---- 3c. parapet band (slab + upstand), west free end at U_BAND0
 box(CONC, U_BAND0, U_BAND1, VP, VG0, Y_BAND0, Y_BAND1, 'v1')          # slab edge + ground-storey soffit
-box(CONC, U_BAND0, U_BAND1, VP, VP + 0.3, Y_BAND1, Y_PAR, 'y0')       # upstand (parapet)
+box(CONC, U_BAND0, U_BAND1, VP, VP + 0.45, Y_BAND1, Y_PAR - 0.1, 'y0 y1')  # upstand (parapet), 0.45 thick
+box(CONC, U_BAND0 - 0.06, U_BAND1 + 0.06, VP - 0.06, VP + 0.5, Y_PAR - 0.1, Y_PAR, '')   # projecting coping (shadow line)
+box(CONC, U_BAND0 - 0.05, U_BAND1 + 0.05, VP - 0.05, VP + 0.1, Y_BAND0 - 0.12, Y_BAND0 + 0.12, 'y1')  # drip nosing
+rect_y(DARK, Y_BAND0 - 0.002, U_BAND0, U_BAND1, VP + 0.1, VG0, -1)    # underside in deep shade (dark)
 box(CONC, 0.0, U_BAND0, VG1, VG0, Y_BAND0, Y_BAND1, 'u1 v1')           # floor slab behind the band's free end
-rect_y(CONC, Y_BAND1 + 0.005, U_BAND0, U_BAND1, VP + 0.3, VG1, 1)      # balcony floor (concrete pavers)
+rect_y(CONC, Y_BAND1 + 0.005, U_BAND0, U_BAND1, VP + 0.45, VG1, 1)      # balcony floor (concrete pavers)
 for k in range(NCOL):                                                  # downlights in the ground soffit
     for uu in (COLS[k] - BAY / 2, ):
         if U_BAND0 < uu < U_BAND1:
-            rect_y(LAMP, Y_BAND0 - 0.005, uu - 0.15, uu + 0.15, 0.6, 0.9, -1)
+            rect_y(LAMP, Y_BAND0 - 0.006, uu - 0.15, uu + 0.15, 0.6, 0.9, -1)
 
 # ---- 3d. pilotis (two storeys, same centre line)
 for c in COLS:
-    box(CONC, c - CW / 2, c + CW / 2, VC - CW / 2, VC + CW / 2, 0.0, Y_BAND0, 'y0 y1')
-    box(CONC, c - CW / 2, c + CW / 2, VC - CW / 2, VC + CW / 2, Y_PAR - 0.01, Y_SOF, 'y0 y1')
+    box(PIL, c - CW / 2, c + CW / 2, VC - CW / 2, VC + CW / 2, 0.0, Y_BAND0, 'y0 y1')
+    box(PIL, c - CW / 2, c + CW / 2, VC - CW / 2, VC + CW / 2, Y_PAR - 0.01, Y_SOF, 'y0 y1')
 
 # ---- 3e. curtain walls: ground (v VG0) and upper (v VG1); dark mullions, door pair, louvers
 def curtain(v, y0, y1, u0, u1, transoms, door=None, louver=None):
@@ -389,11 +454,11 @@ for k in range(NCOL - 1):
             box(DARK, uu + a - 0.2, uu + a + 0.2, vv + b - 0.2, vv + b + 0.2, 0.42, 0.46, 'y0')
 
 # ---- 3g. SE brick volume + corner pier, west stub (u = 0)
-wall(BRICK, 'v', 0.6, -1, U_SE, U_PIER, 0.0, Y_SOF, [(45.9, 46.9, 0.0, 2.2)])
+wall(PRE, 'v', 0.6, -1, U_SE, U_PIER, 0.0, Y_SOF, [(45.9, 46.9, 0.0, 2.2)])
 rect_v(DARK, 0.55, 45.9, 46.9, 0.0, 2.2, -1)                                   # steel door
 box(DARK, 45.8, 47.0, 0.56, 0.6, 2.2, 2.3, 'v1')
-rect_u(BRICK, U_SE, 0.6, VG0, 0.0, Y_SOF, -1)                                  # return to the glass line
-box(BRICK, U_PIER, U_E, VB, 0.6, 0.0, Y_SOF, 'u1 v1 y0 y1')                    # full-height SE corner pier
+rect_u(PRE, U_SE, 0.6, VG0, 0.0, Y_SOF, -1)                                  # return to the glass line
+box(PRE, U_PIER, U_E, VB, 0.6, 0.0, Y_SOF, 'u1 v1 y0 y1')                    # full-height SE corner pier
 # west stub face u = 0 (rebuilt v 0..10, joins the untouched wall north of v = 10)
 # door pair at the OSM entrance node (v ~6, as in the earlier model; 2.0 x 2.6 at grade). No photo of this face at
 # ground level is available from the approved sources, so no steps/landing are modelled.
@@ -420,16 +485,16 @@ for j in range(9):
 gw = [(s - 0.9, s + 0.9, 1.0, 3.3) for s in (6.4, 11.6, 16.8, 22.0)]
 door_e = (27.0, 28.0, 0.0, 2.2)
 win_e = [w for w in win_e if w[1] < 33.5]
-wall(BRICK, 'u', U_E, 1, VB, 46.0, 0.0, TOP, holes_e + win_e + gw + [door_e])
-for h in holes_e: opening('u', U_E, 1, h[0], h[1], h[2], h[3], 0.18, transoms=STRIP_T, solid=STRIP_SOLID)
-for h in win_e: opening('u', U_E, 1, h[0], h[1], h[2], h[3], 0.15, transoms=())
-for h in gw: opening('u', U_E, 1, h[0], h[1], h[2], h[3], 0.15, transoms=(2.4,))
+wall(PRE, 'u', U_E, 1, VB, 46.0, 0.0, TOP, holes_e + win_e + gw + [door_e])
+for h in holes_e: opening('u', U_E, 1, h[0], h[1], h[2], h[3], 0.3, reveal=PRE, transoms=STRIP_T, solid=STRIP_SOLID)
+for h in win_e: opening('u', U_E, 1, h[0], h[1], h[2], h[3], 0.25, reveal=PRE, transoms=())
+for h in gw: opening('u', U_E, 1, h[0], h[1], h[2], h[3], 0.25, reveal=PRE, transoms=(2.4,))
 rect_u(DARK, U_E - 0.08, door_e[0], door_e[1], door_e[2], door_e[3], 1)
-face(BRICK, [(U_E - 0.08, 27.0, 0.0), (U_E, 27.0, 0.0), (U_E, 27.0, 2.2), (U_E - 0.08, 27.0, 2.2)], (0, 1, 0))
-face(BRICK, [(U_E - 0.08, 28.0, 0.0), (U_E, 28.0, 0.0), (U_E, 28.0, 2.2), (U_E - 0.08, 28.0, 2.2)], (0, -1, 0))
-face(BRICK, [(U_E - 0.08, 27.0, 2.2), (U_E, 27.0, 2.2), (U_E, 28.0, 2.2), (U_E - 0.08, 28.0, 2.2)], (0, 0, -1))
-rect_u(BRICK, U_E - 0.3, VB + 0.3, 46.0, ROOF, TOP, -1)
-face(BRICK, [(U_E - 0.3, VB, TOP), (U_E, VB, TOP), (U_E, 46.0, TOP), (U_E - 0.3, 46.0, TOP)], (0, 0, 1))
+face(PRE, [(U_E - 0.08, 27.0, 0.0), (U_E, 27.0, 0.0), (U_E, 27.0, 2.2), (U_E - 0.08, 27.0, 2.2)], (0, 1, 0))
+face(PRE, [(U_E - 0.08, 28.0, 0.0), (U_E, 28.0, 0.0), (U_E, 28.0, 2.2), (U_E - 0.08, 28.0, 2.2)], (0, -1, 0))
+face(PRE, [(U_E - 0.08, 27.0, 2.2), (U_E, 27.0, 2.2), (U_E, 28.0, 2.2), (U_E - 0.08, 28.0, 2.2)], (0, 0, -1))
+rect_u(PRE, U_E - 0.3, VB + 0.3, 46.0, ROOF, TOP, -1)
+face(PRE, [(U_E - 0.3, VB, TOP), (U_E, VB, TOP), (U_E, 46.0, TOP), (U_E - 0.3, 46.0, TOP)], (0, 0, 1))
 box(ALU, U_E - 0.34, U_E + 0.04, VB, 46.0, TOP - 0.05, TOP + 0.08, 'u0 y0 v0 v1')
 
 coll = base[0].users_collection[0] if base and base[0].users_collection else bpy.context.scene.collection

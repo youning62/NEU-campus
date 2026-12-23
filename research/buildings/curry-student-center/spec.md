@@ -141,16 +141,34 @@ The east face (service road) is still **unverified**: no owner photo, Commons im
 centred at v 33.4, y 7.6. Text and style are from Commons refs/06. The NW canopy's "Curry" / "Student Center" are
 letter geometry as well (Commons refs/00).
 
-### Materials (10) and colours
-brick #cccbc6 (mortar #d8d7d2); `curry-concrete`: procedural exposed aggregate (numpy pebbles plus mottling, own
-work, 2 m tile, `curry_concrete.jpg`) for the band, soffit, fascia, pilotis, roof and interior; `glass-curry` #33404a,
-roughness 0.04, metallic 0.6, alpha 0.68, with a warm night glow (neuNight); alu frames #b5b9bc; dark metal #2d3033 (doors,
-backing, furniture, letters); lamp (soffit downlights, canopy letters); canopy red #cf3b2c; granite and floor from
-sw_corner.py; core-glass (west addition, from the kit).
-Budget: GLB 1.27 MB, 21.2k tris for the whole building (13.4k in `curry_court`, ~5.3k of them letters), 10 materials,
-so ≤ 10 draw calls.
+### Materials (10) and colours (round 8 materials pass)
+- `curry-block`: the upper block, the east wall, the SE volume and the corner pier. Light warm-grey speckled brick in running
+  bond (Norman module 0.305 x 0.081 m, tile 1.22 x 0.65 m, procedural `curry_block.jpg`). Base #9e9990 with mortar
+  #b6b2aa; it renders at about #9d988f in sun (review target: lit #a29d94, shade #8a857d). The coursing is what the court-17 photo and
+  Commons refs/00 show; the review asked for "panel joints", and these fine joint lines are the coursing. Strip windows are
+  recessed 0.30 m (east windows 0.25 m).
+- `curry-concrete`: the band, block fascia, soffit outer rib, interior and roof. Darker exposed aggregate (base #928d84,
+  2 m tile, procedural `curry_concrete.jpg`). It renders at about #837f76 on the sunlit band face, darker than the block.
+- `curry-pilotis`: the 9 pilotis. Same warm grey, a little lighter and finer, without joints (base #b0aaa0, 1.5 m tile,
+  `curry_pilotis.jpg`).
+- Dark metal #2d3033: the coffered soffit (coffer backs and ribs; it renders at about #292d2e), the band
+  underside, mullions, doors, backing, furniture and letters.
+- `glass-curry` #33404a, roughness 0.04, metallic 0.6, alpha 0.68. It reads dark with sky reflections and the interior lamp rows,
+  not as flat black. The West Addition glass (`core-glass`) is merged into it.
+- Alu #b5b9bc (frames, coping), lamp, canopy red #cf3b2c, `curry-sw-granite` (SW pavilion), and kit brick #cccbc6 (the
+  west / NW / north faces, where Commons shows light brick; it is unchanged because the JS kit name restore depends on it).
+- Merged to stay at 10: `curry-sw-floor` and the terrace deck into `curry-concrete`; `core-glass` into `glass-curry`.
+
+### Band section (round 8)
+The slab is 3.75-4.3 with a drip nosing (0.05 proud, 3.63-3.87). The upstand is 0.45 thick to 5.15, under a projecting coping (0.06
+proud, 5.15-5.25), so the face is about 1.6 m with two shadow lines. The underside is dark, with downlights.
+Budget: GLB 1.40 MB, 21.2k tris for the building, 10 materials.
 
 ### Photo checks (offsets = game minus photo, on 960 px wide panels; pass ≤ 48 px = 5 %)
+Shots (round 8) use the photos' eye heights: feet y = eye - 1.68 (court-15/17 -0.23, court-22 -0.08, court-29 -0.14), hour 14.
+Material check, court-17 (game sunlit vs review targets): block #9d988f vs lit #a29d94, pass. Band #837f76, darker than the
+block, pass. Soffit #292d2e, near black, pass. Pilotis #96928a, lighter texture than the block, pass. The photo faces are in
+blue shade (about #6e7880), so a direct pixel match is not expected.
 **court-22** (pose site-core/match/court-22-pose.json; compare refs/compare-court-22.png)
 | element | photo | game | offset | verdict |
 |---|---|---|---|---|
@@ -161,7 +179,7 @@ so ≤ 10 draw calls.
 | block soffit at x 768 (y) | ~225 | ~180 | -45 | borderline: common vertical pose error. The same shift is seen on the dock trucks (site models), so it is not a model error |
 | band top / bottom (y) | 262 / 293 | 220 / 250 | -42 / -43 | borderline (as above) |
 | column base (y) | ~345 | ~320 | -25 | pass |
-| ground glass | very dark, recessed | dark, recessed, but a red-brown strip ~1 m high at the base | - | **fail, site-core-paths skirt (see issues)** |
+| ground glass | very dark, recessed | dark, recessed (skirt removed in site-core d1673ab) | - | pass |
 | upper glass | lit interior visible | dark with light panels | - | pass (colour slightly darker) |
 | brick colour | light grey | light grey-white | - | pass |
 **court-17** (joint pose, rms 1.13 %; compare refs/compare-court-17.png)
@@ -171,8 +189,8 @@ so ≤ 10 draw calls.
 | soffit at the corner (y) | ~205 | ~215 | +10 | pass |
 | band end (x) / band (y) | ~615 / 225-265 | ~600 / 230-262 | -15 / ≤ 5 | pass |
 | first piloti (x) | 655-680 | 640-665 | -15 | pass (square, free-standing) |
-| ribbed dark soffit | yes | coffers visible, lighter | - | pass (colour lighter than the shaded photo) |
-| recessed dark ground glass | yes | yes, plus the red skirt | - | fail (site skirt) |
+| ribbed dark soffit | yes | dark ribbed (round 8) | - | pass |
+| recessed dark ground glass | yes | yes | - | pass |
 **court-15** (joint pose; Curry only at the right edge; compare refs/compare-court-15.png)
 | element | photo | game | offset | verdict |
 |---|---|---|---|---|
@@ -188,12 +206,10 @@ so ≤ 10 draw calls.
 | door pair | right of the column | same | - | pass |
 
 ### Open issues
-- The red-brown vertical skirt (y -1..+1) of `site-core-paths:site-brick-pave` runs along the old OSM footprint line
-  (v ≈ 0-0.25). It shows at the base of every ground glass bay and behind the SW stub door. Under the overhang
-  there is no paving (bare `ground-base` at -0.05). Fix in site-core-paths: drop the skirt and extend the paving to the
-  glass line v = 2.0 (u 0..44.6) and v = 0.6 (u 44.6..48.9).
+- Fixed: the site-core-paths skirt was removed and paving was laid under the overhang (site-core d1673ab).
 - court-15/17 joint poses use the BPDA corner. Any pose that still uses the OSM vertex (134.4,109.8) as the "Curry corner"
   is about 8 m off along u.
 - East facade and the west-stub ground level have no approved reference.
-- JS fallback meshes (`?noglb`) still show the old flush facade.
+- JS fallback meshes (`?noglb`) still show the old flush facade. Recolouring its kit brick would rename the material
+  and break the GLB's name-based restore of `brick:#cccbc6…`, so it was left alone.
 - A hairline seam is visible on the west stub at v = 10, where the rebuilt wall meets the original wall.
