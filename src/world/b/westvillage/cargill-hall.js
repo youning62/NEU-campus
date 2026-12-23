@@ -1,10 +1,11 @@
 // Cargill Hall (NU School of Law, Huntington Ave at the head of the West Village path) — westvillage region.
 // See research/buildings/cargill-hall/spec.md.
 // GEOMETRY LIVES IN BLENDER: assets/blender/westvillage/cargill-hall.blend -> assets/glb/westvillage/cargill-hall.glb
-// (generated headless by a bpy script). Plan = an octagonal volume clad in dark slate panels whose faces lean back
-// (22 deg batter) to a tilted top (8.2 m at the west, 5.6 m at the east), a light-grey stone portal block on the west
-// face (9.6 m, big oculus, recessed glazed entrance, engraved SCHOOL OF LAW / CARGILL HALL) and a low paved terrace
-// podium to the east (OSM east part) fronted on Huntington Ave by a sloping mural wall. This module owns logic only:
+// (generated headless by research/buildings/cargill-hall/facades.py, all modelled geometry). Plan = an octagonal volume
+// with vertical walls clad in modelled slate panels under a tilted slate roof field (9.2 m at the portal, 4.0 m at the
+// east tip), a light-grey stone portal block on the west face (9.6 m, oculus, recessed glazed entrance, engraved
+// SCHOOL OF LAW / CARGILL HALL, arched niche on the north return) and a low paved terrace podium to the east (OSM east
+// part) fronted on Huntington Ave by a sloping mural wall. This module owns logic only:
 // colliders, label, and a plain massing as the ?noglb fallback.
 import { getKit, Kit } from './_kit/index.js';
 
@@ -12,7 +13,7 @@ export const meta = {
   name: 'Cargill Hall', zh: '嘉吉楼', region: 'westvillage',
   sources: [
     'mapillary:1220990140617654', 'mapillary:134981168652048', 'mapillary:1857200421968295',
-    'mapillary:2188710598393675', 'mapillary:1020732904398264', 'mapillary:2590771494774739',
+    'mapillary:2188710598393675', 'mapillary:1020732904398264', 'mapillary:2590771494774739', 'mapillary:947148182765136',
     'bpda:BOS-SNBRF-1BVY7-DTAJY', 'bpda:ortho2023', 'esri:world-imagery (reference only)',
     'osm:w181027878',
   ],

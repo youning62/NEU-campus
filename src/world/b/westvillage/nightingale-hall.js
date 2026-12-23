@@ -1,4 +1,7 @@
 // Nightingale Hall (南丁格尔楼) — 50 Forsyth St / corner of Greenleaf St. Round-2 1:1 module (westvillage region).
+// GEOMETRY LIVES IN BLENDER: assets/blender/westvillage/nightingale-hall.blend -> assets/glb/westvillage/nightingale-hall.glb,
+// generated headless by research/buildings/nightingale-hall/facades.py (facade campaign 2026-12: all modelled geometry,
+// dark arched doorway in arc bay 9, narrow SE awning bay). The kit geometry below is only the ?noglb fallback.
 // Spec: research/buildings/nightingale-hall/spec.md (+ facade-*.json). Massing: BPDA BOS-ZXZ8N-35VYJ-S0ZB8 /
 // BOS-Y4TEM-ARX42-108SE (both span Lake/Nightingale/...; clipped to OSM w88149479): main roof 19-20.5 m, rooftop
 // units to 22-24 m.
@@ -22,7 +25,7 @@ export const meta = {
     'mapillary:965077366445905', 'mapillary:1196972270740243', 'mapillary:244508444121926', 'mapillary:1694252920763005',
     'mapillary:1136561702422793', 'mapillary:151363993560541', 'mapillary:1821189632333981', 'mapillary:144887167621626',
     'mapillary:2209794399613931', 'mapillary:586416896095103', 'mapillary:1425762522635642', 'mapillary:4618194501540507',
-    'mapillary:872226900032252', 'mapillary:1645539669782557', 'mapillary:588562532535347', 'mapillary:464246644743277',
+    'mapillary:872226900032252', 'mapillary:1682221990236289', 'mapillary:1645539669782557', 'mapillary:588562532535347', 'mapillary:464246644743277',
     'bpda:BOS-ZXZ8N-35VYJ-S0ZB8', 'bpda:BOS-Y4TEM-ARX42-108SE', 'bpda:ortho-2023', 'esri:world-imagery (reference only)',
   ],
 };

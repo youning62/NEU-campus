@@ -1,73 +1,67 @@
-# Nightingale Hall (南丁格尔楼) — spec
+# Nightingale Hall (南丁格尔楼), spec
 
-OSM `w88149479` (50 Forsyth St, corner of Greenleaf St). Module `src/world/b/westvillage/nightingale-hall.js`;
-Blender source `assets/blender/westvillage/nightingale-hall.blend` → `assets/glb/westvillage/nightingale-hall.glb`.
+OSM `w88149479` (50 Forsyth St, corner of Greenleaf St). Facade campaign rebuild (2026-12-23): every exterior facade
+is modelled geometry, generated headless by `research/buildings/nightingale-hall/facades.py` (uses `fkit.py` next to
+it) into `assets/blender/westvillage/nightingale-hall.blend` → `assets/glb/westvillage/nightingale-hall.glb`.
+No textures: the old window-atlas cells and the tiled brick texture are gone.
 
-## Massing (BPDA)
-- BOS-ZXZ8N-35VYJ-S0ZB8 (LOD 1.5) and BOS-Y4TEM-ARX42-108SE both span Lake, Nightingale and neighbours; clipped to the OSM
-  footprint: roof levels 19.0–20.5 m (main), rooftop units 21–24 m (`bpda.png`).
-- Model: roof deck 19.2 m, brick parapet to 20.15 m, cast-stone coping to 20.3 m. Rooftop units placed from the BPDA blocks
-  plus Esri: 7 AHU/penthouse boxes and 2 duct runs.
-- Plan: L shape. The east side is one continuous arc along Forsyth St (55.6 m, OSM facades 4–7 = 28 short segments), the
-  north side is straight along Greenleaf St (28.2 m), the courtyard sides face the heating plant, and facade 0 is the party
-  wall with Lake Hall.
+```
+blender -b assets/blender/westvillage/nightingale-hall.blend --python research/buildings/nightingale-hall/facades.py
+blender -b assets/blender/westvillage/nightingale-hall.blend --python tools/blender/blend2glb.py -- assets/glb/westvillage/nightingale-hall.glb
+```
 
-## Floors (counted on f4_2, f8_0, f7_3)
-A raised basement with low segmental windows at the sidewalk, then 5 storeys.
-- Row heights: basement 0–1.5, F1 1.5–5.2, F2–F5 3.5 m each, up to 19.2 m.
-- Windows: sill 0.7 above the floor line. Height 2.6 m on F1 and 2.4 m above, with segmental-arch heads (rise about 0.11 × width).
-- Each window has a cast-stone sill, a dark bronze frame (#4a3e36), a centre mullion and a transom at about 0.42.
-- Basement windows: 1.0 m high, sill 0.28 m, segmental heads.
-- Continuous cast-stone sill course under the top storey (f4_2), and a belt course over the top-storey heads (f8_0).
+## References (Mapillary, CC-BY-SA 4.0)
+| facade | images | shows |
+|---|---|---|
+| East arc (Forsyth St) | 1821189632333981 (2026-11, portal bay), 1425762522635642 (2026-11, awning bay), 4618194501540507 (2017, from the SE), 872226900032252 (2021, far), 2209794399613931 | bays, windows, portal, awning, dark arched doorway |
+| NE pavilion, Forsyth side | 1136561702422793 (2026-11, 8 m) | toothed quoins, keystones, wide window |
+| NE pavilion + Greenleaf St (N) | 1196972270740243 (2017), 1694252920763005 (2017), 1682221990236289 (2026-11) | quoins, water table, basement windows, rowlock arches, 7 regular bays |
+| South (toward Shillman) | 1645539669782557 (2026-11, 64° oblique, mostly trees) | not usable for openings |
 
-## Facades
-| facade | length | bays | photos | notes |
-|---|---|---|---|---|
-| East arc (Forsyth) | 55.6 m | pavilion 8.45 m + 13 × 3.63 m (2.2 m windows) | f4_0, f4_1, f4_2, f5_*, f6_0, f6_1, f7_0, f7_1 | entrances in bays 2, 10 and 12 (see below) |
-| NE pavilion | 8.45 m + 9.65 m | Forsyth side: corner quoin, 1 wide 2.8 m window, quoin, 1 window 1.7 m, quoin. Greenleaf side: corner quoin, 2 windows 1.7 m, quoin, 1 window, quoin | f7_2, f7_3, f8_0, f8_2 | toothed buff cast-stone quoin strips; cast-stone water table 1.5–2.0 m; keystones over the single windows and the wide window; stone plaques in the parapet |
-| North (Greenleaf) | 28.2 m | pavilion + 7 × 2.66 m (1.4 m windows) | f8_0, f8_2, f8_1, f7_3 | joins Lake Hall at the bend (Lake reads the same height in f8_0) |
-| South (to Shillman) | 22.9 m | 6 × 3.82 m | **none usable** (f3_0 oblique, f3_2 far, hidden by trees) | inferred with the same system as the arc |
-| Courtyard S + W | 17.3 m + 30.0 m | 6 + 11 regular narrow bays | **none** (not visible from public paths) | inferred |
-| Party wall (Lake) | 12.5 m | – | – | plain brick |
-
-### Entrances and signage
-- **Bay 2 of the arc** (f6_0): a white/grey metal box portal, 2.95 × 3.35 m, projecting 1.1 m, around a glazed door.
-  - Above it, right of centre, a dark charcoal panel reads "Nightingale Hall" (white text, with NEU logo and a subtitle).
-  - A lamp is fitted in the portal soffit.
-- **Bay 10**: a dark recessed arched doorway (f4_1).
-- **Bay 12** (f4_0, f4_1, f4_2), the bay at the SE corner (no bay between the corner and the awning):
-  - a red quarter-barrel awning (#a7424d), about 2.3 m wide, 1.5 m tall and projecting 0.95 m, with its top at about 4.6 m, over a door;
-  - two dark vertical banners on brackets flank it. They read "Northeastern University College of Professional Studies"; the banner text is not modelled.
+## Measurements
+- Massing: BPDA BOS-ZXZ8N-35VYJ-S0ZB8 / BOS-Y4TEM-ARX42-108SE clipped to OSM: roof 19.0–20.5 m. Model: roof deck
+  19.2 m, brick parapet to 20.15 m, cast-stone coping to 20.3 m; 9 rooftop AHUs / duct runs from the BPDA blocks.
+- Rows (counted on f4_2, f8_3, f7_0): raised basement 0–1.5 m, F1 1.5–5.2 m, F2–F5 3.5 m each to 19.2 m.
+- Windows: segmental heads (rise 0.07 × width, max 0.22 m), recessed 0.25 m in brick reveals, rowlock brick arch ring
+  0.23 m (2.5 cm proud), cast-stone sill (0.10 m, 7 cm proud, 8 cm overhang), dark bronze frame 7 cm, meeting rail at
+  0.32 h, lower sash split on the ≥1.6 m windows, centre mullion on the 2.8 m pavilion window; roller shades drawn to
+  random heights (f6_0 shows many). F1: sill 0.55 m above the floor line, 2.75 m to the spring; F2–F5: sill 0.7 m,
+  2.4 m. Basement windows 0.85 m high, sill 0.28 m, rise 0.16 m.
+- East arc (55.6 m from the NE corner):
+  - pavilion 8.45 m: corner quoin | wide bay 0.45–4.45 (2.8 m window, keystones) | quoin | bay 5.15–7.75 (1.7 m,
+    keystones) | quoin; cast-stone water table 1.5–2.0 m;
+  - 12 regular bays of 3.71 m (2.2 m windows, 1.7 m basement windows), then the narrow SE corner bay 2.6 m
+    (1.3 m windows above the awning door, f4_0 / f4_1).
+  - Bay 2: white metal box portal 2.95 × 3.35 m projecting 1.1 m around a glazed door, soffit lamp; charcoal panel
+    2.2 × 0.55 m above it reading "Nightingale Hall" (f6_0; the subtitle line is illegible and not modelled).
+  - Bay 9: dark recessed arched doorway 1.4 × 3.4 m (3rd bay north of the awning bay, f4_1 / f4_0).
+  - SE corner bay: red quarter-barrel awning 2.3 m wide, top 4.6 m, 1.5 m tall, 0.95 m projection, with valance;
+    two dark vertical banners on brackets (their text is not modelled); lamp; glazed door 1.5 × 2.7 m.
+- North (Greenleaf St, 28.2 m from the NE corner): pavilion corner quoin | 2 windows 1.7 m | quoin | 1 window 1.7 m
+  with keystones | quoin (end 9.65 m), water table; then 7 regular bays of 2.66 m (1.4 m windows, 1.2 m basement).
+- Continuous cast-stone sill course 16.28–16.4 m under the top storey, belt course 19.25–19.45 m over its heads,
+  cast-stone plaques in the pavilion parapet.
 
 ## Colours
-Sampled from the raw frames and white-balanced on the cast stone.
-- The f7_3 raw stone reads #869a9d and the brick #43393b, so the camera has a strong blue cast.
-- f8_0 (sun) brick reads #4b3934 raw; f4_2 (overcast) brick reads #5f4f48.
+brick #704a40, cast stone #c4b9a5, frames #4a3e36, glass #5f717c (`glassLitNightingale`), shades #4b3d33,
+roof #4d4e4f, portal white #d9d9d4, sign charcoal #2f3133, awning #a7424d.
 
-| element | hex |
-|---|---|
-| brick | #704a40 (tiled, mortar #9a8f86) |
-| cast stone | #c4b9a5 |
-| frames | #4a3e36 |
-| glass | #5f717c |
-| roof | dark membrane #4d4e4f (ortho/Esri) |
+## Budget (large building, ≤ 80k tris)
+- GLB: 20,385 tris / 8 materials (window atlas texture) before → **48,634 tris / 13 materials** after.
+- Whole scene at the portal pose (-57.45,2.3,174.27,123.5,25.0): 319 draw calls before → 324 after.
 
-## Not verified / inferred
-- **South and courtyard facades:** no photographs; inferred.
-- **Banners:** the text on the two vertical banners is not modelled.
-- **SE corner:** no quoins modelled, because none can be confirmed.
-- **Window shades:** the dark brown roller shades seen in many windows are only partly reproduced.
-- **Window counts on the far part of the arc:** extrapolated at the measured 3.63 m pitch (rectified f6_0: 3.6–3.8 m).
+## Compares (`compare/`)
+`compare-forsyth-arc-portal-1821189632333981.png`, `compare-forsyth-arc-awning-1425762522635642.png`,
+`compare-forsyth-arc-far-872226900032252.png`, `compare-pavilion-forsyth-1136561702422793.png`,
+`compare-pavilion-greenleaf-1196972270740243.png`.
 
-## Notes (hand-written)
-- Pipeline: bpda_info, Mapillary (first pass plus a relaxed pass with `--no-los --max-dist 140 --max-oblique 80 --since 2014 --keep-old`), rectify (f4_0, f5_0, f6_0, f7_0, f8_0), aerial (BPDA and Esri).
-- The relaxed pass returned other buildings for facades 0–2 (Holmes Hall entrance, Dana, Lake), so those images are not used.
-- Modelling: geometry was first generated by the JS module (kit B.punched bays on arc chords, arch infill, quoins, plugs) and imported to Blender.
-- Blender clean-up (headless scripts in `.agent/nightingale-hall/`):
-  - Re-oriented 907 faces whose winding opposed their exported normals. These were the reveal soffits and sills, which showed as white "crescents" over every window.
-  - Merged duplicate vertices (GLB went from 1.2 MB to 0.52 MB).
-  - Flat shading; meaningful object names; a Solidify modifier on the awning fabric.
-  - Moved the awning entrance to the SE-corner bay and the arched doorway to bay 10 (compare-f4-awning showed one bay too far
-    north). Done in Blender by swapping the bottom two rows of bays 11 and 12 and of bays 9 and 10, using exact chord-to-chord
-    rigid maps (`edit3.py`). The awning was enlarged to match f4_0.
-  - The JS fallback (`?noglb`) still has the old bay indices (11 and 9), because JS geometry is frozen.
+## Facades WITHOUT a usable reference (need owner photos)
+- **South facade toward Shillman Hall (22.9 m)**: only a 64° oblique view through trees. Modelled as 6 bays like the
+  arc. Ask: stand on the path between Shillman and Nightingale at its east end, face north-west.
+- **Courtyard faces (W 30.0 m and S 17.3 m, toward the heating plant)**: not visible from public paths. Modelled as
+  11 + 6 narrow bays (1.4 m windows). Ask: from the heating-plant yard, face east and north.
+- **Party wall with Lake Hall**: plain brick (hidden).
+
+## Notes
+- The JS module still carries the old kit geometry as the `?noglb` fallback; colliders, label and teleport are
+  unchanged.
