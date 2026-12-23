@@ -67,9 +67,17 @@ wvf_alu_silver, wvf_panel_greyteal, glassWvf, glassLitWvf, glassWvfCurtain, glas
 wvf_letters_bronze, lampWvf.
 
 Budget (measured in the game, module meshes only): before (JS atlas) 8 draw calls / 10.0k tris; after (GLB) 13 draw calls /
-57.5k tris (large building, limit 80k; +5 draw calls; ~11k of it is the etched podium lettering geometry).
+47.1k tris with detail by height (57.5k before it) (large building, limit 80k; +5 draw calls; ~11k of it is the etched podium lettering geometry).
 - Leon St podium (f3_0): ground storey now has transoms at 1/4, 1/2, 3/4 (~1.1 m panels) and the upper podium at 36 / 68 %;
   "Northeastern University" (0.55 m) + "John D. O'Bryant African American Institute" (0.2 m) etched behind the glass.
+
+### Detail by height (owner standard 2026-12-23, applied in wvgeo.py)
+- Zone A (opening bottom below 8.0 m: floors 1-2, entrances, canopies, colonnade, loggia guards): full detail (reveal, frame
+  ring with inner faces, mullions and transoms, infill panels, sill boxes, doors).
+- Zone B (8.0-11.2 m, floor 3): reveal, frame ring, main vertical mullions, sill box; no transoms.
+- Zone C (floor 4 up): one inset panel per window (reveal + glass at the measured depth), large opaque infill kept for colour,
+  a front-only frame ring; no mullions, no sill boxes. Curtain walls above 11.2 m: flat mullion/transom strips (same width and
+  colour), no in-row transoms. Bay and window counts, sizes and colours are unchanged.
 
 ### References per facade
 | facade (fetch idx) | references | status |

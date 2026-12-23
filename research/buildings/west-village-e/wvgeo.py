@@ -146,6 +146,17 @@ def inset(poly, d):
     return orient_cw(r)
 
 
+# ------------------------------------------------------------------ detail by height (owner 2026-12-23, FACADE_CLOUD_BRIEF)
+# zone A (opening bottom below ZB, ~floors 1-2 and anything walkable): full detail
+# zone B (floor 3): reveal + frame ring + main (vertical) mullions, sill as a simple box, no transoms
+# zone C (floor 4 up, opening bottom >= ZC): one inset panel (reveal + dark glass), no frame, no mullions, no sill box
+ZB, ZC = 8.0, 11.2
+
+
+def zone(y):
+    return 'A' if y < ZB else ('B' if y < ZC else 'C')
+
+
 # ------------------------------------------------------------------ geometry accumulator
 class Geo:
     def __init__(s, slug, mats, seed=1):
@@ -239,11 +250,23 @@ class Geo:
         panels: [(fu0, fv0, fu1, fv1, matkey)] opaque infill in the glass plane, glass: base glass key,
         ledge: {k, h, out, ext} projecting sill, head: {k, h, out, ext} lintel, reveal: mat key (or None)"""
         rec = w.get('rec', 0.15); fk = w.get('frame', 'frame'); fw = w.get('fw', 0.06); fd = w.get('fd', 0.07)
+        z = w.get('zone') or zone(y0)
         if w.get('reveal', 'wall') is not None:
             s.reveal(w.get('reveal_k', w.get('wallk')), e, u0, u1, y0, y1, rec)
         d = -rec
         # glazing / panels in the glass plane (one glass key per window so lit windows read whole)
         gk = s.glass_key(litP, w.get('glass', 'glass'))
+        if z == 'C':                                   # inset panel only
+            pan = w.get('panels', [])
+            if pan and w.get('c_panels', True):        # keep large opaque infill (it changes the read colour)
+                for (a, b, c, dd, mk) in pan:
+                    if (c - a) * (dd - b) > 0.12: s.lquad(mk, e, u0 + a * (u1 - u0), u0 + c * (u1 - u0), y0 + b * (y1 - y0), y0 + dd * (y1 - y0), d + 0.002)
+            s.lquad(gk, e, u0, u1, y0, y1, d)
+            if w.get('c_frame', True):                 # simple frame: front ring only (frame colour reads from the ground)
+                df = d + fd
+                s.lquad(fk, e, u0, u1, y0, y0 + fw, df); s.lquad(fk, e, u0, u1, y1 - fw, y1, df)
+                s.lquad(fk, e, u0, u0 + fw, y0 + fw, y1 - fw, df); s.lquad(fk, e, u1 - fw, u1, y0 + fw, y1 - fw, df)
+            return
         pan = w.get('panels', [])
         W_, H_ = u1 - u0, y1 - y0
         if not pan:
@@ -268,7 +291,7 @@ class Geo:
         for f in mv:
             u = u0 + f * W_
             s.lbox(fk, e, u - mw / 2, u + mw / 2, b0, b1, d, d + fd * 0.8, skip=('back', 'top', 'bot'))
-        for f in w.get('mh', []):
+        for f in (w.get('mh', []) if z == 'A' else []):
             y = y0 + f * H_
             s.lbox(fk, e, a0, a1, y - mw / 2, y + mw / 2, d, d + fd * 0.8, skip=('back', 'l', 'r'))
         sl = w.get('ledge')
@@ -318,17 +341,24 @@ class Geo:
                 s.lquad(s.glass_key(litP, glass), e, cu0, cu0 + bw, ry0, ry0 + fh, -rec)
                 if spandrel:
                     s.lquad(spandrel[2], e, cu0, cu0 + bw, ry0 + spandrel[0] * fh, ry0 + spandrel[1] * fh, -rec + 0.003)
-        # mullions (full height), transoms between
+        # mullions (full height), transoms between. Detail by height: boxes below ZC, flat front strips above
+        # (same width/colour read from the ground), in-row transoms only below ZC.
+        ys_split = [y for y in (y0, min(max(ZC, y0), y1), y1)]
         for c in range(cols + 1):
-            u = u0 + c * bw
-            s.lbox(frame, e, max(u0, u - mw / 2), min(u1, u + mw / 2), y0, y1, -rec, md - rec, skip=('back',))
+            u = u0 + c * bw; ua, ub = max(u0, u - mw / 2), min(u1, u + mw / 2)
+            if ys_split[1] > y0: s.lbox(frame, e, ua, ub, y0, ys_split[1], -rec, md - rec, skip=('back',))
+            if y1 > ys_split[1]: s.lquad(frame, e, ua, ub, ys_split[1], y1, md * 0.5 - rec)
         ys = []
         for r in range(rows + 1):
             ys.append(y0 + r * fh)
             if r < rows:
-                for f in trans: ys.append(y0 + (r + f) * fh)
+                for f in trans:
+                    yy = y0 + (r + f) * fh
+                    if yy < ZC: ys.append(yy)
         for y in ys:
             yb, yt = max(y0, y - mw / 2), min(y1, y + mw / 2)
+            if yb >= ZC:
+                s.lquad(frame, e, u0, u1, yb, yt, md * 0.5 - rec + 0.002); continue
             for c in range(cols):
                 s.lbox(frame, e, u0 + c * bw + mw / 2, u0 + (c + 1) * bw - mw / 2, yb, yt, -rec, md * 0.85 - rec,
                        skip=('back', 'l', 'r'))

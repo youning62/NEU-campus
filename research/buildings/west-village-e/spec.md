@@ -82,7 +82,15 @@ Materials (12 + 1 lamp): wve_brick_redbrown, wve_brick_orange, wve_caststone_ban
 wve_alu_white, wve_roof_membrane, wve_metal_soffit, wve_mech_units, wve_door_alu, glassWve, glassLitWve, lampWve.
 
 Budget (measured in the game, module meshes only): before (JS atlas) 10 draw calls / 11.1k tris; after (GLB) 13 draw calls /
-27.9k tris (large building, limit 80k; +3 draw calls).
+20.4k tris with detail by height (27.9k before it; large building, limit 80k; +3 draw calls).
+
+### Detail by height (owner standard 2026-12-23, applied in wvgeo.py)
+- Zone A (opening bottom below 8.0 m: floors 1-2, entrances, canopies, colonnade, loggia guards): full detail (reveal, frame
+  ring with inner faces, mullions and transoms, infill panels, sill boxes, doors).
+- Zone B (8.0-11.2 m, floor 3): reveal, frame ring, main vertical mullions, sill box; no transoms.
+- Zone C (floor 4 up): one inset panel per window (reveal + glass at the measured depth), large opaque infill kept for colour,
+  a front-only frame ring; no mullions, no sill boxes. Curtain walls above 11.2 m: flat mullion/transom strips (same width and
+  colour), no in-row transoms. Bay and window counts, sizes and colours are unchanged.
 
 ### References per facade
 | facade | references | status |
