@@ -18,7 +18,7 @@ def P(s, d, y): x, z = W(s, d); return (x, y, z)
 # palette swatch index by name
 PI = dict(conc=0, concL=1, precast=2, precastD=3, red=4, redD=5, alu=6, black=7, board=8, yellow=9, blue=10, white=11,
           tread=12, gdark=13, tire=14, cWhite=15, cSilver=16, cBlack=17, cGrey=18, cRed=19, cBlue=20, cGreen=21, cBeige=22,
-          jersey=23, galv=24, mat=25, wrail=26, blight=27, lglass=28, brake=29, concW=30, slate=31)
+          jersey=23, galv=24, mat=25, wrail=26, blight=27, lglass=28, brake=29, concW=30, slate=31, concG=32, nose=33)
 def pal(name):
     i = PI[name]; return (((i % 8) * 64 + 32) / 512, 1 - ((i // 8) * 64 + 32) / 512)
 def reg(name, cu0=0, cu1=1, cv0=0, cv1=1):
@@ -511,12 +511,12 @@ def build_bridge():
         mb.hexa(col, [Q(t, u, y0) for t, u in c] + [Q(t, u, yt(t)) for t, u in c])
     # deck-level top strip, upper flight (upN risers) down to the intermediate platform (court-24 camera stands on it),
     # platform, main flight (n risers) down to the foot; all solid to grade
-    qbox('concW', -0.7, up0, -hw, hw, 0, BY)
+    qbox('concG', -0.7, up0, -hw, hw, 0, BY)
     for k in range(1, upN):
-        qbox('concW', up0 + (k - 1) * 0.3, up0 + k * 0.3, -hw, hw, 0, BY - k * urise)
-    qbox('concW', up1, land, -hw, hw, 0, yP)
+        qbox('concG', up0 + (k - 1) * 0.3, up0 + k * 0.3, -hw, hw, 0, BY - k * urise)
+    qbox('concG', up1, land, -hw, hw, 0, yP)
     for k in range(1, n):                                                            # treads k = 1..n-1, top yP - k*rise
-        qbox('concW', land + (k - 1) * tr, land + k * tr, -hw, hw, 0, yP - k * rise)
+        qbox('concG', land + (k - 1) * tr, land + k * tr, -hw, hw, 0, yP - k * rise)
     def nose(t):
         if t <= up0: return BY
         if t < up1: return BY - (math.floor((t - up0) / 0.3) + 1) * urise
@@ -535,15 +535,19 @@ def build_bridge():
         cuts = [c for c in cuts if te <= c <= SL]
         for ta, tb in zip(cuts, cuts[1:]):
             yt = max(nose(ta + 1e-4), nose(tb - 1e-4)) + 0.18
-            qbox('concW', ta, tb, min(u0, u1), max(u0, u1), 0, yt)
+            qbox('concG', ta, tb, min(u0, u1), max(u0, u1), 0, yt)
         uc = sg_ * (hw + 0.11)
         pts = [(te + 0.15, BY), (up0, BY), (up1, yP), (land, yP), (SL - 0.15, rail_y(SL - 0.15))]
-        for hh in (0.92 + 0.18, 0.5 + 0.18):
-            for (ta, ya), (tb, yb) in zip(pts, pts[1:]): mb.seg('black', Q(ta, uc, ya + hh), Q(tb, uc, yb + hh), 0.048)
+        for hh, wd in ((0.92 + 0.18, 0.04), (0.5 + 0.18, 0.025)):                 # 40 mm top rail, slim mid rail
+            for (ta, ya), (tb, yb) in zip(pts, pts[1:]): mb.seg('black', Q(ta, uc, ya + hh), Q(tb, uc, yb + hh), wd)
         posts = [te + 0.15, up0, (up0 + up1) / 2, up1] + [up1 + (land - up1) * j / 3 for j in (1, 2)] + [land] + [land + (SL - land) * j / 3 for j in (1, 2)] + [SL - 0.15]
         for ta in posts:
             y = rail_y(ta)
-            mb.seg('black', Q(ta, uc, y + 0.05), Q(ta, uc, y + 1.10), 0.05)
+            mb.seg('black', Q(ta, uc, y + 0.05), Q(ta, uc, y + 1.10), 0.014)       # 12-14 mm posts
+    # dark nosing lines at the front edge of every tread (upper and main flight)
+    for tR in [up0 + 0.3 * k for k in range(upN)] + [land + tr * k for k in range(n)]:
+        yt = nose(tR - 1e-4)
+        qbox('nose', tR - 0.05, tR + 0.002, -hw, hw, yt - 0.02, yt + 0.004)
     # SW parapet of the landing with the stair opening
     cut = sorted(sAt(tEdge(u), u) for u in (-(hw + 0.22), hw + 0.22))
     if cut[0] > lf['s0']: par(lf['s0'], cut[0], lf['d0'], lf['d0'] + 0.3)

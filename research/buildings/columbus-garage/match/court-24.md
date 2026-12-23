@@ -108,3 +108,32 @@ Compare (`refs/compare-court-24-farstair.png`, shot.mjs --exact at the OK pose):
 - the main flight is only partly visible (it starts 5 m ahead of the camera); in the photo the steps fill the bottom
   left;
 - remaining offset: about 3-6 % of frame width on the rails.
+
+## Round 4
+
+Materials (far stair only): concrete changed from the bridge's concW swatch #c8c4bb to a weathered grey #76756f, with
+dark #4a4946 nosing strips (50 mm) on every tread of both flights. Handrails: 40 mm top rail, 25 mm mid rail, 14 mm
+posts (were 48 / 48 / 50 mm). New palette swatches 32 and 33.
+
+Projections at the OK pose (photo positions read from court-24.jpg, 2000 px wide):
+
+| item | plan (x,z) | projected u (grade) | photo | du (plan - photo) | approx metres |
+|---|---|---|---|---|---|
+| Curry SW corner (OSM w88150271) | 109.4, 104.3 | 1376 (v 452 grade, v 80 at 21 m) | grey colonnaded building starts at u about 1310, v 0-470 | +66 | about 2 m |
+| Curry footprint (OSM) | - | u 1243 .. off-frame right | building fills u about 1310-2000 above v 470 | - | - |
+| Curry BPDA mesh | SW-most vertex 109.7, 104.8 | leftmost u 1368 | - | - | - |
+| truck 1 | 149.61, 132.78 | 677 (v 529) | box truck centre u about 645, base v about 540 | +32 | about 1.0 m too far north |
+| truck 2 | 151.72, 136.92 | 519 (v 535) | hidden behind the booth roof | - | - |
+| compactor | 148.81, 135.82 | 593 (v 525) | dark object behind the lamp, u about 560-600 | about 0 | - |
+| chiller 1 | 144.15, 130.0 | 806 (v 513) | white units span u 805-1000, base v about 525 | about -145 | about 5 m too far south |
+| chiller 2 | 145.2, 132.05 | 740 (v 515) | (same group) | about -115 | about 4 m too far south |
+| banner (scrim) ends | 147.03,126.63 / 149.49,131.43 | 886 / 720 (v 508-514) | banner u 875-1035, bottom v about 605 | -150 | about 5 m too far south; bottom 95 px too high |
+| Snell dock recess N corner | 139.7, 132.5 | pose_fit residual du -40, dv +31 | (landmark) | - | - |
+
+du = projected minus photo; negative = the plan item lands left of the photo, i.e. it is too far south. At about 43-48 m, 1 px is about 0.033 m. A banner bottom 95 px lower in the photo
+means it is nearer or lower than planned: at the same bearing, about 24 m away at grade, or about 2 m below grade at
+about 36 m. The drive slopes down toward the dock.
+
+Curry: the projected corner falls inside the photo's right half, close to where the photo shows a grey building with a
+dark recessed colonnade. So the building is in the frame in both images. What differs is how it looks: the game shows
+a bright flat facade with windows down to the ground, nearer-looking and unscreened by trees.
