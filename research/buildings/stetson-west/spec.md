@@ -60,7 +60,12 @@ fins, glazed north ends, 13 m long).
 | | before (JS) | after (GLB) |
 |---|---|---|
 | draw calls | 8 | 22 (17 building materials + 5 site) |
-| tris | 4.5k | 6.3k (5.3k building + 1.0k site) |
+| tris | 4.5k | 5.7k (4.7k building + 1.0k site) |
+
+Detail zones (FACADE_CLOUD_BRIEF, lead update 2026-12-23): windows with sills below 8 m get full detail (frame,
+mullions, transom/hopper rail, sill flashing); 8-12 m frame + main mullion only; above 12 m one inset dark glass
+panel inside the strip recess (no frame). Spandrel joint lines and AC-grille louvres only below 8 m; roof equipment
+as plain massing (penthouse louvres / bulkhead doors removed).
 
 Compares (`compare/`): f7 1783073370055135 (W main face), f2 1696228172131316 (courtyard pavilion), f0
 1721516502927550 (S end), f5 1865636661137348 (N service yard), f6 28689274710750499 (N end), f1 1696228172131316.

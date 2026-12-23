@@ -61,21 +61,31 @@ def glass_key():
     return 'glassLit' if rnd.random() < 0.45 else 'glass'
 
 
+def zone(y):
+    """detail zone by sill height (FACADE_CLOUD_BRIEF: A grade-8 m full, B 8-12 m frame + main mullions, C above 12 m
+    one inset dark panel)"""
+    return 'A' if y < 8.0 else 'B' if y < 12.0 else 'C'
+
+
 def window(F, a, b, y0, y1, wb, mull=(), transom=None):
     """frame + glass unit standing on the strip's back plane wb (front of frame at wb + 0.08)"""
     t, gw, fw = 0.05, wb + 0.035, wb + 0.08
+    z = zone(y0)
     K.quad(glass_key(), F, [(a, y0, gw), (b, y0, gw), (b, y1, gw), (a, y1, gw)])
+    if z == 'C':      # one inset dark panel; the strip recess gives the relief
+        return
     K.box('frame_dark_bronze', F, a, b, y1 - t, y1, wb, fw, 'fd')
     K.box('frame_dark_bronze', F, a, b, y0, y0 + t, wb, fw, 'ft')
     K.box('frame_dark_bronze', F, a, a + t, y0 + t, y1 - t, wb, fw, 'fr')
     K.box('frame_dark_bronze', F, b - t, b, y0 + t, y1 - t, wb, fw, 'fl')
     for f in mull:
         m = a + (b - a) * f
-        K.box('frame_dark_bronze', F, m - 0.025, m + 0.025, y0 + t, y1 - t, gw, fw - 0.01, 'flr')
-    if transom is not None:
-        K.box('frame_dark_bronze', F, a + t, b - t, transom - 0.025, transom + 0.025, gw, fw - 0.01, 'ftd')
-    # metal sill flashing projecting slightly over the spandrel below
-    K.box('frame_dark_bronze', F, a - 0.02, b + 0.02, y0 - 0.06, y0, wb, fw + 0.03, 'ftd')
+        K.box('frame_dark_bronze', F, m - 0.025, m + 0.025, y0 + t, y1 - t, gw, fw - 0.01, 'flr' if z == 'A' else 'f')
+    if z == 'A':
+        if transom is not None:
+            K.box('frame_dark_bronze', F, a + t, b - t, transom - 0.025, transom + 0.025, gw, fw - 0.01, 'ftd')
+        # metal sill flashing projecting slightly over the spandrel below
+        K.box('frame_dark_bronze', F, a - 0.02, b + 0.02, y0 - 0.06, y0, wb, fw + 0.03, 'ftd')
 
 
 def strip(F, ops, u, sw, lowY=0.0, mull=(), transom=False, skipGround=False):
@@ -89,7 +99,7 @@ def strip(F, ops, u, sw, lowY=0.0, mull=(), transom=False, skipGround=False):
     # thin horizontal joints of the spandrel panels at each floor line
     for y in SILLS[1:]:
         fl = y - 0.55
-        if fl > lowY: K.box('frame_dark_bronze', F, u0, u1, fl - 0.015, fl + 0.015, -STRIP_D, -STRIP_D + 0.02, 'ftd')
+        if lowY < fl < 8.0: K.box('frame_dark_bronze', F, u0, u1, fl - 0.015, fl + 0.015, -STRIP_D, -STRIP_D + 0.02, 'ftd')
 
 
 def wing_wall(F, ops, H):
@@ -133,7 +143,7 @@ for wg in wings:
                         g0, g1, gy = u - 0.8 - 0.62, u - 0.8 - 0.08, SILLS[k] + 0.25
                         ops.append(dict(u0=g0, u1=g1, y0=gy, y1=gy + 0.45, depth=0.04))
                         K.quad('panel_lightgrey', F, [(g0, gy, -0.04), (g1, gy, -0.04), (g1, gy + 0.45, -0.04), (g0, gy + 0.45, -0.04)])
-                        for j in range(4):
+                        for j in range(4 if gy < 8.0 else 0):
                             yy = gy + 0.06 + j * 0.1
                             K.box('panel_lightgrey', F, g0 + 0.02, g1 - 0.02, yy, yy + 0.03, -0.04, -0.01, 'ft')
         wing_wall(F, ops, wg['H'])
@@ -197,12 +207,6 @@ def pent(pts, top, base):
     L, W = max(L, 1.5), max(W, 1.5)
     Fp = K.rot_box('panel_lightgrey', cx, cz, al, L, W, base, top - 0.15, 'fblr')
     K.box('metal_coping_dark', Fp, -0.04, L + 0.04, top - 0.15, top, -0.04, W + 0.04, 'fblrt')
-    # louvre bands on the long sides (mechanical penthouse)
-    for w, nrm in ((-0.01, -1), (W + 0.01, 1)):
-        for j in range(3):
-            yy = base + 1.0 + j * 0.35
-            if yy + 0.12 < top - 0.3:
-                K.box('frame_dark_bronze', Fp, L * 0.15, L * 0.85, yy, yy + 0.12, min(w, w + nrm * 0.03), max(w, w + nrm * 0.03), 'fbt')
 pent([(-67, -97), (-63, -99), (-55, -84), (-59, -82)], 19.3, 15.7)
 pent([(-52, -70), (-48, -72), (-47, -69), (-51, -67)], 18.8, 15.7)
 pent([(-30, -117), (-26, -119), (-18, -103), (-22, -101)], 19.5, 15.3)

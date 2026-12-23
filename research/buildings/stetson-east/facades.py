@@ -45,24 +45,32 @@ def glass_key():
     return 'glassLit' if rnd.random() < 0.45 else 'glass'
 
 
+def zone(y):
+    """detail zone by sill height (FACADE_CLOUD_BRIEF: A grade-8 m full, B 8-12 m frame + main mullion, C above 12 m
+    one inset dark panel)"""
+    return 'A' if y < 8.0 else 'B' if y < 12.0 else 'C'
+
+
 def strip_window(F, a, b, y, h, wb, ac=False):
     """dark window (1-2 lights) in a strip: glass + frame standing on the back panel"""
     t, gw, fw = 0.045, wb + 0.03, wb + 0.075
-    y1 = y + h
+    y1 = y + h; z = zone(y)
     K.quad(glass_key(), F, [(a, y, gw), (b, y, gw), (b, y1, gw), (a, y1, gw)])
+    if ac:
+        c = (a + b) / 2 + (-0.45 if rnd.random() < 0.5 else 0.45)
+        K.box('panel_lightgrey', F, c - 0.33, c + 0.33, y + 0.05, y + 0.45, wb, wb + 0.22, 'fltr')
+    if z == 'C':
+        return
     K.box('frame_dark_bronze', F, a, b, y1 - t, y1, wb, fw, 'fd')
     K.box('frame_dark_bronze', F, a, b, y, y + t, wb, fw, 'ft')
     K.box('frame_dark_bronze', F, a, a + t, y + t, y1 - t, wb, fw, 'fr')
     K.box('frame_dark_bronze', F, b - t, b, y + t, y1 - t, wb, fw, 'fl')
     if b - a > 1.6:
         m = (a + b) / 2
-        K.box('frame_dark_bronze', F, m - 0.03, m + 0.03, y + t, y1 - t, gw, fw, 'flr')
-    # hopper sash line in the lower third
-    K.box('frame_dark_bronze', F, a + t, b - t, y + 0.5, y + 0.54, gw, fw - 0.01, 'ftd')
-    K.box('frame_dark_bronze', F, a - 0.02, b + 0.02, y - 0.05, y, wb, fw + 0.03, 'ftd')     # sill flashing
-    if ac:
-        c = (a + b) / 2 + (-0.45 if rnd.random() < 0.5 else 0.45)
-        K.box('panel_lightgrey', F, c - 0.33, c + 0.33, y + 0.05, y + 0.45, wb, wb + 0.22, 'fltr')
+        K.box('frame_dark_bronze', F, m - 0.03, m + 0.03, y + t, y1 - t, gw, fw, 'flr' if z == 'A' else 'f')
+    if z == 'A':
+        K.box('frame_dark_bronze', F, a + t, b - t, y + 0.5, y + 0.54, gw, fw - 0.01, 'ftd')     # hopper sash rail
+        K.box('frame_dark_bronze', F, a - 0.02, b + 0.02, y - 0.05, y, wb, fw + 0.03, 'ftd')     # sill flashing
 
 
 def fill_strip(F, u0, u1, yMin, yTop, depth, acRate=0.08):
@@ -72,7 +80,7 @@ def fill_strip(F, u0, u1, yMin, yTop, depth, acRate=0.08):
         if sill < yMin + 0.1 or sill + h > yTop: continue
         strip_window(F, u0 + 0.1, u1 - 0.1, sill, h, wb, f > 0 and rnd.random() < acRate)
     for f in G['floors'][1:]:   # spandrel panel joints at the floor lines
-        if f > yMin:
+        if yMin < f < 8.0:
             K.box('frame_dark_bronze', F, u0, u1, f - 0.015, f + 0.015, wb, wb + 0.02, 'ftd')
 
 
@@ -176,7 +184,6 @@ al = (w3.tx, w3.tz)
 for cx, cz, base, L, W, h in ((-107.9, -179.1, 15.2, 11.7, 4.7, 2.7), (-85.9, -137.7, 15.2, 12.1, 4.7, 2.6), (-72.8, -201.6, 14.6, 15.7, 5.0, 2.6)):
     Fb = K.rot_box('brick_white_painted', cx, cz, al, L, W, base, base + h - 0.15, 'fblr')
     K.box('metal_coping_dark', Fb, -0.04, L + 0.04, base + h - 0.15, base + h, -0.04, W + 0.04, 'fblrt')
-    K.box('frame_dark_bronze', Fb, L - 1.6, L - 0.6, base, base + 2.1, W, W + 0.05, 'fblr')      # roof access door
 
 # ================================================================== connector (The Eatery)
 cs, cn = Frame(C_SW, C_SE), Frame(C_NE, C_NW)

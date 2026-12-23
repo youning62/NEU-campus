@@ -71,14 +71,19 @@ joint lines at the floor levels; louvred AC sleeves recessed 0.04 m beside the s
 (floors 2-4); dark metal coping (0.44 m band, 0.05 m projection, back face over the roof); courtyard doors with
 glazing, bronze frames and cast-stone canopies; arcades with semicircular cut openings, 1.0 m deep soffits, cast-stone
 rings (0.18 m, 0.04 m proud), jamb strips and projecting imposts, dark bay back walls with glazed double doors,
-sidelights, transom and fan glazing with bars; penthouses with dark coping and louvre bands.
+sidelights, transom and fan glazing with bars; penthouses as plain boxes with dark coping.
 Measurements unchanged from the sections above (sills 0.5/3.4/6.3/9.2/12.1, window 1.75, strip top 14.0, coping
 16.0 / 15.6, commons 7.0, 7 arches on 0.62 m piers, ends 3 strips x 2.23 m @ 3.42, long sides 12 x 1.6 m).
 
 | | before (JS) | after (GLB) |
 |---|---|---|
 | draw calls | 8 | 17 (12 building materials + 5 site) |
-| tris | 11.3k | 21.8k (17.5k building + 4.2k site) |
+| tris | 11.3k | 17.5k (13.3k building + 4.2k site) |
+
+Detail zones (FACADE_CLOUD_BRIEF, lead update 2026-12-23): windows with sills below 8 m get full detail (frame,
+mullions, transom/hopper rail, sill flashing); 8-12 m frame + main mullion only; above 12 m one inset dark glass
+panel inside the strip recess (no frame). Spandrel joint lines and AC-grille louvres only below 8 m; roof equipment
+as plain massing (penthouse louvres / bulkhead doors removed).
 
 Compares (`compare/`, Mapillary CC BY-SA 4.0 vs game, `tools/shot.mjs --exact`, vfov 70, feet = pano height 2.3 - 1.68 + 0.15):
 f1 2162717437759163, f3 1167258102925506, f5 1798955031189333, f7 1187126350541681 (N arcade), f4 3510169259191760,

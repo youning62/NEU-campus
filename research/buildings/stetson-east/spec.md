@@ -108,7 +108,7 @@ Modelled as geometry: white painted brick piers 1.4 m / strips 2.1 m recessed 0.
 panels, per floor a 1.6 m bronze-framed window (centre mullion when wider than 1.6 m, hopper rail 0.5 m above the
 sill, sill flashing), spandrel joint lines at the floor levels, occasional through-wall AC units; end walls with
 0.15 m strip recesses and the exit door; party wall with Stetson West inset 0.1 m with returns; dark metal coping
-0.22 m with back face over the roof; rooftop bulkheads (painted brick, coping, access door); dining connector with
+0.22 m with back face over the roof; rooftop bulkheads (painted brick boxes with coping); dining connector with
 posts, beam, fascia, two-light glass bays, recessed glazed double doors.
 
 **Change from round 2 (photo evidence):** the five roof monitors are now flat-topped clerestory boxes (3.4 m wide,
@@ -119,7 +119,12 @@ shows boxes, not pitched gables. The connector's north posts are dark (same phot
 | | before (JS) | after (GLB) |
 |---|---|---|
 | draw calls | 9 | 17 (11 building materials + 6 site) |
-| tris | 14.2k | 19.7k (15.0k building + 4.7k site) |
+| tris | 14.2k | 15.1k (10.4k building + 4.7k site) |
+
+Detail zones (FACADE_CLOUD_BRIEF, lead update 2026-12-23): windows with sills below 8 m get full detail (frame,
+mullions, transom/hopper rail, sill flashing); 8-12 m frame + main mullion only; above 12 m one inset dark glass
+panel inside the strip recess (no frame). Spandrel joint lines and AC-grille louvres only below 8 m; roof equipment
+as plain massing (penthouse louvres / bulkhead doors removed).
 
 Compares (`compare/`): f0 2008689136469144, f6 1635230717752894, f4 1187126350541681 (Eatery court), f10
 1130083589873861 (north court / connector), f3 1660391755868144, f8 1130083589873861.

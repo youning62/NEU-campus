@@ -67,15 +67,18 @@ def strip(F, ops, u0, w, j0=0, ac=()):
         yf = SY0 + j * FH; yg = yf + SPH; yt = yf + FH
         um = (u0 + u1) / 2; ym = yg + (yt - yg) * 0.62
         k = glass_key()
+        z = 'A' if yg < 8.0 else 'B' if yg < 12.0 else 'C'      # FACADE_CLOUD_BRIEF detail zones by sill height
         gpane(F, u0 + 0.04, u1 - 0.04, yg, yt - 0.04, gw, k)
-        K.box('frame_dark_bronze', F, u0, u1, yg - 0.05, yg + 0.04, wb, fw + 0.02, 'ftd')         # sill rail
-        K.box('frame_dark_bronze', F, u0, u1, yt - 0.06, yt, wb, fw, 'fd')                         # head
-        K.box('frame_dark_bronze', F, u0, u0 + 0.05, yg, yt, wb, fw, 'fr')
-        K.box('frame_dark_bronze', F, u1 - 0.05, u1, yg, yt, wb, fw, 'fl')
-        K.box('frame_dark_bronze', F, um - 0.03, um + 0.03, yg, yt, gw, fw, 'flr')
-        K.box('frame_dark_bronze', F, u0, u1, ym - 0.025, ym + 0.025, gw, fw, 'ftd')
-        yl = yg + (ym - yg) * 0.42                                                                  # hopper sash rail
-        K.box('frame_dark_bronze', F, u0, u1, yl - 0.02, yl + 0.02, gw, fw - 0.01, 'ftd')
+        if z != 'C':
+            K.box('frame_dark_bronze', F, u0, u1, yt - 0.06, yt, wb, fw, 'fd')                         # head
+            K.box('frame_dark_bronze', F, u0, u0 + 0.05, yg, yt, wb, fw, 'fr')
+            K.box('frame_dark_bronze', F, u1 - 0.05, u1, yg, yt, wb, fw, 'fl')
+            K.box('frame_dark_bronze', F, um - 0.03, um + 0.03, yg, yt, gw, fw, 'flr' if z == 'A' else 'f')
+            K.box('frame_dark_bronze', F, u0, u1, ym - 0.025, ym + 0.025, gw, fw, 'ftd' if z == 'A' else 'f')
+        if z == 'A':
+            K.box('frame_dark_bronze', F, u0, u1, yg - 0.05, yg + 0.04, wb, fw + 0.02, 'ftd')         # sill rail
+            yl = yg + (ym - yg) * 0.42                                                                  # hopper sash rail
+            K.box('frame_dark_bronze', F, u0, u1, yl - 0.02, yl + 0.02, gw, fw - 0.01, 'ftd')
         if j in ac:
             K.box('panel_lightgrey', F, um - 0.75, um - 0.1, yg + 0.05, yg + 0.45, wb, 0.12, 'fltr')
 
