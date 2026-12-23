@@ -84,3 +84,25 @@ GLB 176 KB). Medium budget 40k: fine.
 ### Detail by height (lead update 2026-12-23)
 Strip centre mullions stop at the floor-3 head (11.1 m). Above that the strips are only inset glass / panel planes
 with their frame bars. The entrance bay, lettering, portal, steps, ramp and rails (zone A) carry most of the triangles.
+
+## Round 2 (lead review 2026-12-23)
+- **Gryzmish entrance (Forsyth) redone from f1_0.** The projecting solid portal is gone. Now there is a recessed
+  glazed entrance 2.6 m wide x 4.2 m (0.38 m reveal, light stone jamb liners) on strip 7 (index 6), with a door pair,
+  sidelights and a transom at 2.85, in lit clear glass. A flush limestone sign panel at 4.2-5.6 m carries "ETHEL &
+  REUBEN / GRYZMISH HALL", and strip 7 continues above 5.6 m. The landing and 3 steps are unchanged; the portal
+  collider is removed.
+- **Ground-floor glazing on Forsyth:** every strip has a clear lit ground lite 0.6-3.9 m
+  (`glassLit_kc_groundfloor` #4b5a65) with a transom bar at 2.75, then a panel to 4.9.
+- **Solved cameras** (hfov 102.27 fixed, eye 2.3 fixed):
+  | photo | landmarks | rms | verdict | pose |
+  |---|---|---|---|---|
+  | f2_1 1174601941657862 (Huntington) | both top corners, strip heads 0 / 7 / 15, band lines 13.3 / 11.1 | 0.37 % | OK | -164.91,0.62,22.73,208.9,2.5,69.8 |
+  | f1_0 1620918306717514 (Forsyth) | NE corner top, strip heads 13 / 12 / 9 / 6, step-flight corners | 1.88 % | CHECK | -105.38,0.62,53.70,108.0,10.7,69.8 |
+  The f1_0 camera is now 15 m from the face (the GPS pose was 18 m: "too far"). Strip-head residuals grow leftwards
+  (+2 to +30 px), so the left half of the face projects slightly wide. Either the face is a little longer than OSM's
+  28.49 m or the pano is not perfectly levelled; open.
+  The sign panel's photo position is about 1 m higher than modelled when fitted with the strip heads; kept at
+  4.2-5.6 m for now.
+- Compares: `compare/compare-f2-1174601941657862.png`, `compare/compare-f1-1620918306717514.png`.
+- Photo requests for the owner: `photo-requests.json` (one entry per missing or weak facade, stand point and yaw in game coords) with a game shot from each stand point in `photo-requests/<n>.png`. Round-1 compares that could not be camera-solved were removed.
+- Budget after round 2: 12 materials (+1: ground-floor glass), 14,275 tris.

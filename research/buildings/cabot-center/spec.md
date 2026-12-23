@@ -103,3 +103,26 @@ before: +10 draw calls, +1,453 tris (old GLB: flat walls, frames as 1-sided stri
 ### Detail by height (lead update 2026-12-23)
 Slim intermediate pane bars only below 8.5 m now; the columns, mullions and transoms of the curtain wall are its
 main structure and stay. Zone A: base, wrap, ledges, annex door and ribbon at full detail. Total now 2,629 tris.
+
+## Round 2 (lead review 2026-12-23)
+- **Forsyth (SW) clerestory is a timber lattice, not glass:** dark-brown timber (`timber_lattice_brown` #5e4634).
+  Heavy posts every 1.93 m (0.16 x 0.30), light posts at the half module, rails at 5 rows, and X braces in every third
+  module of the lowest row, all in front of a dark interior plane 0.25 m behind (`glass_cabot_clerestory`, warm glow at
+  night). The Huntington and NE faces stay bronze-framed blue glass: f5_3 and f3_0 show reflective glazing there.
+  The lattice the lead saw in Barletta's f0_0 compare is this Cabot face, seen above Barletta's front block.
+- **Generator A moved.** Back-projected from the solved f0_0 pose (front face 92 x 94 px, about 12.5 m away), it
+  stands just north-west of Barletta's front-block NW corner, centre (-91.89, 50.14), and not 7 m up Cabot's base.
+  JS collider updated.
+- **Solved cameras** (`match/<stem>-lm.json` -> `pose_fit.py` -> `match/<stem>-pose.json`; hfov fixed at 102.27 =
+  the reprojection's vfov 70; eye fixed at the 2.3 m pano rig):
+  | photo | landmarks | rms | verdict | pose |
+  |---|---|---|---|---|
+  | f0_0 1079031928513079 (Forsyth) | generators B and C (corners), eave at the Barletta junction | 0.69 % | OK | -103.40,0.62,58.68,297.0,2.2,69.8 |
+  | f3_0 1630801858038049 (NE) | EXPERIENCE panel corners, annex ribbon end, Barletta pool-hall NE corner behind the annex | 1.62 % | CHECK | -32.36,0.62,-18.32,203.6,1.5,69.8 |
+  The f3_0 outlier is the annex ribbon's west end (43 px); the light box behind the annex is Barletta's 15.3 m pool
+  hall, not the annex.
+- **Huntington has no solved compare.** f5_1 is smeared by rain on the left half, and f5_3 shows only the N corner as
+  an identifiable point. Ask the owner for a frontal Huntington photo with both corners in view.
+- Compares: `compare/compare-f0-1079031928513079.png`, `compare/compare-f3-1630801858038049.png`.
+- Photo requests for the owner: `photo-requests.json` (one entry per missing or weak facade, stand point and yaw in game coords) with a game shot from each stand point in `photo-requests/<n>.png`. Round-1 compares that could not be camera-solved were removed.
+- Budget after round 2: 12 materials (+2: lattice timber, clerestory interior), 2,755 tris. The SE wall above the annex strip is not visible from any public path, so there is no photo request for it.

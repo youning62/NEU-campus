@@ -72,3 +72,22 @@ before: +11 draw calls, +1,211 tris -> after: +11 draw calls, +2,903 tris (11 ma
 ### Detail by height (lead update 2026-12-23)
 Pool-hall louvres at 11.8-14.4 m (zone C) are now single inset dark panels in a simple frame, without slats; the
 zone-A work (piers, plinth, door, mural, front block, beam ends at the 10 m slab edge) is unchanged. Total 2,603 tris.
+
+## Round 2 (lead review 2026-12-23)
+- **Red entrance canopy added** at the wing's SW corner (f1_0, with the Esri roof outline at about (-69..-63,
+  105.7..112), reference only). It has a north kiosk 2.8 x 2.4 x 2.8 m (white, dark ATM glass, red band 2.8-3.4)
+  and a south canopy 4.6 x 5.2 m (slab 3.6-4.2, red fascia `canopy_red` #c8312b) on two white round columns, with a
+  downlight. Plan approximate. Colliders: kiosk + 2 columns.
+- **The clerestory lattice seen behind the front block belongs to Cabot** (its Forsyth face), so it is modelled in
+  cabot-center as dark-brown timber.
+- **Solved cameras** (hfov 102.27 fixed, eye 2.3 fixed):
+  | photo | landmarks | rms | verdict | pose |
+  |---|---|---|---|---|
+  | f0_0 1688078486312962 | emblem, wing NW corner (top, grade), slab NW corner | 0.84 % | OK | -100.97,0.62,71.22,300.6,5.8,69.8 |
+  | f1_0 2101352040515715 | piers r 23.0 / 27.6 / 36.8 (plinth top, beam soffit), slab SW corner | 1.35 % | OK | -94.58,0.62,112.51,307.9,-9.1,69.8 |
+  f1_0: the GPS pose sat about 10 m too far south and the frame's centre pitch is about -9 deg (the horizon sits at
+  v of about 275). Holding pitch at the stored +8.8 does not converge (rms 11 %).
+  f0_0: what looked like the front block's NW corner in the photo is Cabot's 3.5 m base; it projects to (358, 348).
+- Compares: `compare/compare-f0-1688078486312962.png`, `compare/compare-f1-2101352040515715.png`.
+- Photo requests for the owner: `photo-requests.json` (one entry per missing or weak facade, stand point and yaw in game coords) with a game shot from each stand point in `photo-requests/<n>.png`. Round-1 compares that could not be camera-solved were removed.
+- Budget after round 2: 12 materials (+1: canopy red), 2,677 tris.

@@ -37,10 +37,15 @@ export async function build(ctx) {
   ctx.colliders.addPolygon(LINK, 0, 8.8);
   ctx.colliders.addPolygon(HALL, 0, 15.4);
   ctx.colliders.addPolygon(EB, 0, 4.1);
+  // red entrance canopy at the SW corner (geometry in the GLB): ATM kiosk + two canopy columns
+  const rK = Math.atan2(-0.8795, 0.476);
+  ctx.colliders.addBox(-68.30, 107.58, 2.8, 2.4, rK, 0, 3.4);
+  ctx.colliders.addBox(-68.15, 109.54, 0.3, 0.3, rK, 0, 3.6);
+  ctx.colliders.addBox(-66.34, 112.89, 0.3, 0.3, rK, 0, 3.6);
   K.label({
     name: 'Barletta Natatorium', zh: '巴莱塔游泳馆',
     poly: [[-88.4, 49.9], [-77.2, 71.3], [-80.5, 73.7], [-60.8, 110.1], [29.6, 62.7], [13.5, 31.8], [4.1, 28.1], [-62.1, 65.9], [-75.2, 42.8]],
     teleport: { x: -99.0, z: 104.0, yaw: 300 },   // across Forsyth St, framing the west wing (mural, piers, beam ends)
   });
-  console.log('[b/westvillage/barletta-natatorium]', 'geometry from GLB (11 materials -> <= 11 draw calls); colliders 5');
+  console.log('[b/westvillage/barletta-natatorium]', 'geometry from GLB (11 materials -> <= 11 draw calls); colliders 8');
 }
