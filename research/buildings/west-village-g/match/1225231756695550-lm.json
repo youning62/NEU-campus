@@ -1,0 +1,53 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "hfov": 102.2,
+  "eye": 2.3
+ },
+ "guess": {
+  "x": -293.8,
+  "z": 169.8,
+  "eye": 2.3,
+  "yaw": 254.9,
+  "pitch": 9.2,
+  "hfov": 102.2
+ },
+ "landmarks": [
+  {
+   "name": "WV H wing SW corner PB, coping 14.45",
+   "x": -281.2,
+   "z": 171.7,
+   "y": 14.45,
+   "u": 558,
+   "v": 37
+  },
+  {
+   "name": "WV H wing SW corner PB, grade",
+   "x": -281.2,
+   "z": 171.7,
+   "y": 0,
+   "u": 556,
+   "v": 497
+  },
+  {
+   "name": "WV G west knee (lounge stack centre), cap 21.7",
+   "x": -247.5,
+   "z": 190.1,
+   "y": 21.7,
+   "u": 760,
+   "v": 247
+  },
+  {
+   "name": "WV H wing SW corner PB, soffit band centre 5.35",
+   "x": -281.2,
+   "z": 171.7,
+   "y": 5.35,
+   "u": 553,
+   "v": 343
+  }
+ ],
+ "note": "The pale strip at u 558-600 right of the wing corner is not the S-end E corner (projects 185 px off): it is the near part of the obliquely seen S end; the E corner is hidden. Dropped."
+}

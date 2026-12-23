@@ -1,0 +1,44 @@
+[
+ {
+  "facade": "W face (brick, screened levels, W exterior stair)",
+  "stand": [
+   -262.0,
+   312.0
+  ],
+  "yaw": 252.5,
+  "what": "the whole west wall of the West Village garage with its exterior stair, ground to the parapet",
+  "landmark": "on the brick plaza west of the garage (between the garage and the west end of West Village E), facing east-north-east at the garage wall",
+  "why": "no usable imagery: screen bays, stair and openings are inferred from the aerial",
+  "priority": "high",
+  "shot": "photo-requests/1.png",
+  "cam": "-262.0,0,312.0,252.5,8,70"
+ },
+ {
+  "facade": "NW face + NW exterior stair + deck-corner landing",
+  "stand": [
+   -226.0,
+   298.0
+  ],
+  "yaw": 162.9,
+  "what": "the north-west wall of the garage and the exterior stair up to the roof-deck corner, ground to the parapet",
+  "landmark": "on the path north-west of the garage, between the garage and the Behrakis Center's west corner, facing south-south-east",
+  "why": "no usable imagery: wall, stair and landing are inferred from the aerial",
+  "priority": "high",
+  "shot": "photo-requests/2.png",
+  "cam": "-226.0,0,298.0,162.9,10,70"
+ },
+ {
+  "facade": "NE stair bay (lobby glass, door, landing, flight)",
+  "stand": [
+   -158.0,
+   342.0
+  ],
+  "yaw": 108.4,
+  "what": "the open stair bay at the north-east corner of the garage on Leon St: the door, canopy, lobby glass, landing and the stair up to the deck",
+  "landmark": "on the Leon St sidewalk in front of the garage, just north of the 'WEST VILLAGE GARAGE' letters, facing west into the corner beside the Behrakis mural wall",
+  "why": "the bay interior is hidden in every Mapillary image; layout inferred",
+  "priority": "med",
+  "shot": "photo-requests/3.png",
+  "cam": "-158.0,0,342.0,108.4,12,70"
+ }
+]

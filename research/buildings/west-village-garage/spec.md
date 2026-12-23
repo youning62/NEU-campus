@@ -120,3 +120,35 @@ valid for the same geometry.
 Facades with NO usable reference (unchanged; please ask the owner for photos):
 - **W, NW and SW faces:** brick with screened levels and two exterior stairs, inferred from the ortho.
 - **NE stair bay interior:** inferred.
+
+## Round 3 (lead review, 2026-12-23): Leon St face widened to the photo
+The lead found the louvre band and the openings narrower than in the photo. I solved the pose of the frontal pano
+1814786686234267 and back-projected the photo edges onto the face plane; details are in `match/leon-measure.md`.
+`facades.py` now remaps the Leon-face source objects:
+- the wall, fascia, divider, screen pockets, backing, horizontal frames and interior box are remapped piecewise in u
+  and y;
+- the vertical frames, ribs, tubes, gates, booth, signs and lamps are moved without stretching, and the rib array is
+  refilled at the same pitch;
+- the letters are moved to the photographed position.
+
+The step is idempotent: each processed object is marked `leon_r3`.
+
+New values (metres from the WV E junction):
+- small opening 1.05–4.20, main opening 5.15–13.20, both 2.55 m clear;
+- fascia 2.55–2.80;
+- screen band 4.80–14.10 × 2.80–7.85, divider 5.35–5.50;
+- letters 14.55–15.80 × 3.05–3.89.
+
+Budget: 14.0k tris (was 13.7k), 10 draw calls. Detail by height: everything on this face is zone A, below 9.6 m.
+
+### Compare (replaces the round-1 compare, which was shot at the uncorrected GPS)
+- `compare/compare-garage-leon-1814786686234267.png`
+  - **Pose:** solved camera (-170.2, 0.19, 366.65), yaw 54.68, pitch 14.14, vfov 85.
+  - **Alignment:** the 50 % blend overlays the block edges, both openings, the screen band and the letters.
+  - **Not mine:** WV E's windows on the left differ; that is another module.
+
+### Photo requests
+`photo-requests.json` with verified game shots in `photo-requests/1-3.png`:
+1. W face + W stair, high
+2. NW face + NW stair, high
+3. NE stair bay, med

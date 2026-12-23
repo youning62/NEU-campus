@@ -1,0 +1,72 @@
+[
+ {
+  "facade": "f5 low-wing east courtyard face",
+  "stand": [
+   -243.0,
+   163.0
+  ],
+  "yaw": 77.0,
+  "what": "the east (courtyard) face of West Village H's 3-storey low wing, ground to roof, whole length",
+  "landmark": "on the brick walkway between West Village H and West Village G (enter from Parker St on the south side of WV H's low wing), facing west at the back of the low wing",
+  "why": "no public imagery: panel material, window grid and ground-floor glazing are guessed",
+  "priority": "high",
+  "shot": "photo-requests/1.png",
+  "cam": "-243.0,0,163.0,77.0,12,70"
+ },
+ {
+  "facade": "f6 podium strip SE face + body SE face above",
+  "stand": [
+   -235.0,
+   152.0
+  ],
+  "yaw": 19.7,
+  "what": "the south-east face of the low podium strip under the H tower and the tower's white south-east face rising above it, ground to the top",
+  "landmark": "same walkway between WV H and WV G, a little further north-east, facing north toward the white tower",
+  "why": "no public imagery of the podium SE face; tower SE window stagger only from distant views",
+  "priority": "high",
+  "shot": "photo-requests/2.png",
+  "cam": "-235.0,0,152.0,19.7,30,70"
+ },
+ {
+  "facade": "blade W end + low wing N end corner",
+  "stand": [
+   -296.0,
+   116.0
+  ],
+  "yaw": 263.1,
+  "what": "the west end of the glass blade on Huntington Ave and the north end of the low wing on Parker St, ground to the top of the glass blade",
+  "landmark": "on the west sidewalk of Parker St just south of Huntington Ave, opposite the corner of West Village H, facing east",
+  "why": "the blade end above the podium and the wing/blade junction are only seen obliquely",
+  "priority": "med",
+  "shot": "photo-requests/3.png",
+  "cam": "-296.0,0,116.0,263.1,18,70"
+ },
+ {
+  "facade": "blade E end (Huntington, east side)",
+  "stand": [
+   -222.0,
+   96.0
+  ],
+  "yaw": 124.2,
+  "what": "the east end of the glass blade and the glass connector above the main entrance, ground to roof",
+  "landmark": "on the Huntington Ave sidewalk east of West Village H, near the main entrance (the recessed glass lobby under a white frame), looking back south-east up at the tower",
+  "why": "the blade's east end above the podium is only seen obliquely",
+  "priority": "med",
+  "shot": "photo-requests/4.png",
+  "cam": "-222.0,0,96.0,124.2,30,70"
+ },
+ {
+  "facade": "low wing S end (grey metal panels, service door)",
+  "stand": [
+   -272.0,
+   190.0
+  ],
+  "yaw": 0.0,
+  "what": "the south end of the low wing (grey metal panels, the tall narrow window slot and the service door), ground to roof",
+  "landmark": "on the walkway just south of West Village H's low wing, about 15 m out, facing north",
+  "why": "only one weak reference: panel joints, door and slot sizes approximate",
+  "priority": "med",
+  "shot": "photo-requests/5.png",
+  "cam": "-272.0,0,190.0,0.0,12,70"
+ }
+]
