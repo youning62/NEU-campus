@@ -30,39 +30,76 @@ Mapillary images: CC-BY-SA 4.0, Mapillary contributors (ids in file names; see r
 
 ## Notes (hand-written)
 
-Dana Research Center, 110 Forsyth St. A mid-century lab block: light grey brick, recessed vertical window strips, plain brick parapet with a light metal coping, and a red metal-clad mechanical penthouse. Measured 2026-12-17 by the dana-research-center agent.
+Dana Research Center, 110 Forsyth St. A mid-century lab block: light grey brick, recessed vertical window strips,
+plain brick parapet with a light metal coping, and a red metal-clad mechanical penthouse.
 
-### References used
-- **Commons** `File:Northeastern University Latinx Student Cultural Center.jpg` (Edward Orde, CC BY-SA 4.0, 2020-03-26), camera (-72.9, 157.9). This is the best reference: the NW face is sunlit at a raking angle, the SW face is in shade, and the red penthouse is visible. Pinhole fit: the N corner sits at x 92 and the W roof corner at x 708 (hfov 64 deg). Rays through the strips hit the NW face at 3.5 / 6.5 / 9.9 / 13.1 m from the N corner, so the pitch is about 3.25 m.
-- Mapillary `1469536591911035` (2026-11 pano, SW face, frontal, behind trees). The stored pose is about 7 m off, so I rectified by hand from corners (222,472;828,468;815,150;252,142) into a 30.07 x 18.5 m image. That gives 9 strips at 3.125 m pitch, windows about 1.1 m wide, and an entrance with a canopy at the centre bay.
-- Mapillary `973963206756947` (2021-04, SW face from the south, overcast): grey brick texture, strips, the entrance canopy, and large ground-floor windows at the S end.
-- Mapillary `1125463970258660` (2026-11 pano, NW face, oblique, mostly hidden by the Latinx Center): at least 6 continuous strips, and the red penthouse edge above the parapet.
-- BPDA BOS-SOXGL (LOD 1.5): roof 18.5 m. The penthouse is at 21.5-22 m, the mechanical box at 24.2 m. BPDA 2023 ortho and Esri cover the roof.
-- Not useful: f0_1..f0_4, f1_2 and f2_* show other buildings (Forsyth St west side, Egan/Raytheon). They are kept in the folder.
+### Round 2026-12-23: facade campaign (geometry in Blender)
+- Source of truth: `facades.py` (headless Blender; shared helpers in `fkit.py`) writes
+  `assets/blender/core/dana-research-center.blend`, exported to `assets/glb/core/dana-research-center.glb`.
+  The JS module keeps colliders, the ramp/landing walkable, the label and the teleport; its meshes are the `?noglb` fallback.
+- Everything is modelled geometry, no photo textures and no window bitmaps. The only texture is a small procedural
+  2.4 m brick-coursing tile multiplied onto the brick colour (36 courses x 11 bricks).
+- Materials (one draw call each): `brick_grey_light`, `panel_spandrel_grey`, `frame_dark_alu`, `alu_coping`,
+  `concrete_light`, `metal_red_cladding`, `metal_mech_grey`, `roof_membrane_grey`, `roof_membrane_dark`,
+  `glassDana`, `glassLitDana`, `lampDana`.
+- Budget: before (JS kit) +11 draw calls, 2,122 tris. After (GLB) +12 draw calls, 6,424 tris.
+- Detail by height (owner standard, 2026-12-23), applied in `fkit.py`: zone A (below 8 m and all walkable parts)
+  full detail; zone B (window sill 8-12 m) frame + vertical mullions, no transoms/sash rails; zone C (sill above 12 m)
+  one inset dark-glass panel with a perimeter frame only. Bay and window counts unchanged (medium/large: <= 80k).
+  Measured with `build --only=ground[,dana-research-center]`, shot `15,90,330,0,-40,70`.
 
-### Massing
-- Footprint is OSM w29948394. The kink at (-29.2,199.8) is collinear within 0.1 m and is dropped. y1 = 18.5 (top of parapet, BPDA). The roof membrane sits at 17.4 (1.1 m parapet).
-- The NE edge (2.4,168.4)-(17.7,193.9) is the party wall with Snell Engineering (same OSM edge; Snell is taller there in BPDA, 20-25 m). That wall is not emitted.
-- Penthouse, in a frame with u measured along the NW face from the N corner and v measured inward: main block u 7-33, v 3-24, top 21.7, plus a wing at u 33-35.5, v 8-16. The mechanical box at u 26-31, v 5-16 has its top at 24.2. Three rooftop units sit near the N end (u 3.5, v 7/13/21), from BPDA notches and the Esri crop.
+### Measurements
+- Footprint OSM w29948394 (kink at (-29.2,199.8) dropped, collinear within 0.1 m). N (2.4,168.4), W (-34.7,189.6),
+  S (-20.3,216.0), E (17.7,193.9).
+- Heights (BPDA BOS-SOXGL, LOD 1.5): parapet top 18.5, roof membrane 17.4, penthouse 21.7 (BPDA 21.5-22.0),
+  tall mechanical box 24.2.
+- Floors: ground 0-4.0, then 3.2 m (4.0 / 7.2 / 10.4 / 13.6), ceiling 16.8.
+- NW and SE strips: opening 1.0 m wide, 0.85-16.45 m, reveal 0.30 m. Inside, per floor a dark-framed window
+  (glass rows G 1.0-3.4, 4.6-6.6, 7.8-9.8, 11.0-13.0, 14.2-16.3; hopper rail at 38 %), grey spandrel panels between
+  the rows with a joint reglet at each floor, and an aluminium sill flashing at the foot.
+- NW: 12 strips, pitch 3.266 m, first centre 3.4 m from the N corner (pinhole fit on the Commons photo).
+- SW (pier-and-slot): slots 1.1 m wide, recessed 0.75 m, 0-17.0 m (continuous parapet band 17.0-18.5 above).
+  Slot centres (m from the W corner): 2.9, 5.95, 9.05, 18.3, 21.25, 24.2, 27.1 full height; 12.15 and 14.9 above
+  the canopy (from 3.6 m). Inside each slot: light brick back wall with one window per floor recessed another 0.10 m
+  (G 0.6-3.4; 4.8-6.9, 8.0-10.1, 11.2-13.3, 14.4-16.5), a brick rowlock sill under each.
+  Entrance recess t 11.6-16.0, 0-3.3 m, 0.75 deep: slot window (11.65-12.65, 0.9-3.0) and a glazed double door
+  (14.45-15.95, landing +0.45 to 3.05, transom at 2.45). Concrete canopy slab 11.4-16.2, 3.3-3.6 m, projecting 1.5 m,
+  dark edge flashing, downlight. Landing +0.45 with 2 steps; 1:12 ramp t 10.4-14.0 with a dark pipe rail
+  (posts every 1.2 m, top rail 0.92, mid rail 0.50).
+- Roof: aluminium coping on all exposed parapets, grey membrane. Penthouse (u along NW from N, v inward):
+  u 7-33, v 3-24, red cladding with horizontal joints at +1.45 / +2.75 / +3.55 and vertical joints every 3 m,
+  7 louvres on its NW side; wing u 33-35.5, v 8-16; mechanical box u 26-31, v 5-16 to 24.2; three rooftop units at
+  the N end; five exhaust fans on the penthouse roof.
+- Antenna mast with a diagonal strut at u 36, v 6, top 26.8 m (new this round). Placed by projecting candidates
+  through the solved pose of the Commons photo (`match/commons-nw-lm.json`, rms 0.90 %); the photo shows it at
+  u 640, top v 95.
 
-### Floors (5 storeys)
-Ground floor 0-4.0, then 4 floors at 3.2 m (4.0 / 7.2 / 10.4 / 13.6), ceiling 16.8, parapet to 18.5. The tops of the strips are at 16.3 (Commons fit 16.3 m).
-Glass rows in a strip: G 1.0-3.4, F2 4.6-6.6, F3 7.8-9.8, F4 11.0-13.0, F5 14.2-16.3. Light grey spandrel panels fill the gaps.
+### References and compares
+| facade | reference | compare |
+|---|---|---|
+| NW (f0, az 330) | Commons "Northeastern University Latinx Student Cultural Center.jpg" (Edward Orde, CC BY-SA 4.0), pose_fit OK 0.90 % | `compare/compare-nw-commons-orde.png` |
+| SW (f1, az 241, lawn to Forsyth St) | Mapillary 1469536591911035 (2026-11 pano; stored pose ~7 m off, corrected by hand); also 973963206756947 (2021, oblique) and the left half of 1616264810181043 (2026-11, oblique from the W: confirms 4 slots S of the entrance and the canopy) | `compare/compare-sw-mapillary-1469536591911035.png` |
+| SE (f2, az 150, path to Egan) | **NONE** | - |
+| NE (f3) | party wall with Snell Engineering Center (taller); not emitted | - |
 
-### Facades
-| facade | len | bays | detail | source |
-|---|---|---|---|---|
-| NW (f0, az 330, service drive / Latinx Center) | 42.73 | 12 strips, pitch 3.266, symmetric, first centre 3.4 m from N corner | strips 1.0 wide, 1.0-16.3 continuous, recess 0.3 | Commons (sunlit), f0_0 |
-| SW (f1, az 241, lawn toward Forsyth St) | 30.07 | r2 (core-lead fix): pier-and-slot relief. Slot centres (m from W corner, hand-rect f1_0, ~40.6 px/m): 2.9, 5.95, 9.05, 12.15, 14.9 (above door), 18.3, 21.25, 24.2 (behind tree, inferred), 27.1; slots 1.1 wide, recessed 0.75 m, 0-17.0 m (continuous parapet band 17.0-18.5); wide blank piers flush with the OSM line (corner piers 2.35 / 2.5 m; blank pier 19.5-20.7) | single-pane windows stacked one per floor with light brick between: G 0.6-3.4, upper 4.8-6.9 / 8.0-10.1 / 11.2-13.3 / 14.4-16.5. Entrance recess t 11.6-16.0 (0-3.3): slot-4 window, blank brick, dark bronze-framed glass door t 14.4-16.0 at +0.45; flat light-grey concrete canopy slab 3.3-3.6, t 11.4-16.2, projects 1.5 m; landing +0.45 with 2 steps; ramp 1:12 along the facade t 10.4-14.0 with a dark pipe handrail on posts (walkable) | f1_0 hand rect, f1_1, auto rect (mis-registered, used for relief only) |
-| SE (f2, az 150, path to Egan/Raytheon) | 43.96 | 12 strips, pitch 3.3, centred | same as NW. **No photograph**: inferred from NW plus the f1_1 corner view | inferred |
-| NE (f3) | 29.74 | none | party wall (Snell) | - |
+Element check, NW (Commons): N corner and W roof corner within 5 px; 3 strips visible left of the Latinx Center at
+the right pitch; red penthouse band from u 210 to 610 px (photo) vs model within ~10 px; roof mast position.
+Element check, SW (Mapillary f1_0): slot count 7 + 2, entrance recess with canopy and door right of the ramp,
+wide blank pier S of the entrance, parapet band, light brick colour. Offsets are GPS-level (the panorama pose is
+not solved).
+
+### Missing references (please ask the owner)
+- **SE face (az 150), facing the path to Egan / Raytheon**: no photo at all. It is modelled as a copy of the NW
+  strip pattern (12 strips, pitch 3.3 m, centred). Wanted: a photo from the path between Dana and Egan, standing
+  about 25 m SE of the wall near (0, 225), facing NW.
+- **NE face**: party wall with Snell Engineering, assumed hidden. A photo from the Snell Engineering side would
+  confirm whether any of Dana's NE wall shows above Snell.
+- SW slot at 24.2 m sits behind a tree in every photo (inferred).
 
 ### Colours
-- Brick: light warm grey `#c4c0b8`, mortar `#d2cfc8`. Golden-hour sunlit sample `#b3ada8`, shade `#a7a3a0`. Reads near-white in the overcast f1_0 frame.
-- Spandrel panels: light grey `#a8aaa7`. Window frames dark (atlas `black1x2`).
-- Coping/canopy: light aluminium `#b9bcbd`.
-- Penthouse cladding: red metal. Golden-hour sample `#d0644e` was neutralised to `#b4503c`. Penthouse roof: dark membrane `#3c3d3e`. Main roof: grey `#5d5e5f` (Esri shows dark membrane).
-- Rooftop units: `#9ea2a5`.
+- Brick light warm grey `#c4c0b8` (Commons golden-hour sunlit `#b3ada8`, shade `#a7a3a0`). Spandrels `#a8aaa7`,
+  frames `#2c2e30`, coping `#b9bcbd`, canopy/steps `#c8c7c2`, penthouse red `#b4503c` (sample `#d0644e`
+  neutralised), membrane `#5d5e5f` / penthouse roof `#3c3d3e`.
 
 ### Signage
 No building lettering is legible in any reference, so none is modelled.

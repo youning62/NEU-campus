@@ -1,0 +1,100 @@
+{
+ "image": [
+  1920,
+  2560
+ ],
+ "guess": {
+  "x": 36.311,
+  "z": 192.321,
+  "eye": 1.6,
+  "yaw": 209,
+  "pitch": 30,
+  "hfov": 60
+ },
+ "landmarks": [
+  {
+   "name": "lintel top left",
+   "x": 45.69,
+   "z": 198.311,
+   "y": 6.45,
+   "u": 185,
+   "v": 1296
+  },
+  {
+   "name": "lintel top right",
+   "x": 36.27,
+   "z": 203.45,
+   "y": 6.45,
+   "u": 1701,
+   "v": 1302
+  },
+  {
+   "name": "window bottom left",
+   "x": 44.743,
+   "z": 199.113,
+   "y": 6.45,
+   "u": 364,
+   "v": 1319
+  },
+  {
+   "name": "window bottom right",
+   "x": 37.457,
+   "z": 203.087,
+   "y": 6.45,
+   "u": 1533,
+   "v": 1313
+  },
+  {
+   "name": "window top left",
+   "x": 44.743,
+   "z": 199.113,
+   "y": 13.4,
+   "u": 428,
+   "v": 567
+  },
+  {
+   "name": "window top right",
+   "x": 37.457,
+   "z": 203.087,
+   "y": 13.4,
+   "u": 1452,
+   "v": 555
+  },
+  {
+   "name": "coping top left",
+   "x": 46.586,
+   "z": 197.971,
+   "y": 17.68,
+   "u": 214,
+   "v": 278
+  },
+  {
+   "name": "coping top right",
+   "x": 35.499,
+   "z": 204.019,
+   "y": 17.68,
+   "u": 1666,
+   "v": 226
+  },
+  {
+   "name": "glass bottom left",
+   "x": 43.902,
+   "z": 201.121,
+   "y": 0,
+   "u": 509,
+   "v": 2360
+  },
+  {
+   "name": "glass bottom right",
+   "x": 39.6,
+   "z": 203.467,
+   "y": 0,
+   "u": 1377,
+   "v": 2360
+  }
+ ],
+ "fixed": {
+  "eye": 1.6
+ },
+ "note": "CHECK 2.1 %: residuals grow toward the top and bottom frame edges (coping, ground glass) = barrel distortion of the 2008 compact camera; the mid band (lintel, window sill) fits within 0.5 %."
+}

@@ -1,0 +1,4 @@
+- dana-research-center (facade campaign 2026-12-23): Wikimedia Commons "Northeastern University Latinx Student Cultural Center.jpg" — Edward Orde — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Northeastern_University_Latinx_Student_Cultural_Center.jpg — NW face, penthouse, roof mast; embedded in compare/compare-nw-commons-orde.png
+- dana-research-center: Mapillary image 1469536591911035 (2026-11-23) — https://www.mapillary.com/app/?pKey=1469536591911035 — CC-BY-SA 4.0, Mapillary contributors — SW face; embedded in compare/compare-sw-mapillary-1469536591911035.png
+- dana-research-center: Mapillary images 973963206756947 (2021-04-29), 1616264810181043 (2026-11-23), 1125463970258660 (2026-11-23) — CC-BY-SA 4.0, Mapillary contributors — SW face (oblique checks), NW face (oblique)
+- dana-research-center: BPDA 3D massing BOS-SOXGL-OGXZ7-W8RWJ and 2023 orthophoto — PDDL

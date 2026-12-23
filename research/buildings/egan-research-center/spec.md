@@ -35,50 +35,97 @@ Mapillary images: CC-BY-SA 4.0, Mapillary contributors (ids in file names; see r
 ## Notes (hand-written)
 
 **Building:** Maureen and Richard J. Egan Engineering and Science Research Center (2001), 120 Forsyth St. Label "Egan Research Center" / 伊根研究中心.
-**Correction to the brief:** NOT brick. It is clad in white granite-aggregate precast panels (the same family as Snell Library but much lighter), with blue reflective glass in dark navy frames.
-Panels read about 2.5 x 1.25 m. Coping is a slightly darker weathered precast.
+Clad in white granite-aggregate precast panels (about 2.5 x 1.25 m), NOT brick; reflective blue glass in dark navy frames.
 
-### Colours (sampled)
-| what | photo | hex | model |
-|---|---|---|---|
-| precast, overcast, lit side (Commons 00, attic) | | #dee1e0 | #d9d9d3 (speck 2.5) |
-| precast in shade (Commons 00, lower pier) | | #90918f | (renderer shades it) |
-| precast in sun (Mapillary 140248378083335) | phone cast is greenish | #e1f6e6 to #d5eadb | — |
-| coping, weathered | Commons 00 | #9d9d94 | #b9b8b0 |
-| glass, reflective blue | Commons 00 | #447090 | kit v1.8 navy1x1 / navy1x2 (reflect); entrance = black1x1 + door2 (shaded, dark) |
-| frames / mullions | Commons 00 | dark navy | #1d2733 / #1f2934 |
-| main roof (Esri) | | light grey-beige | #bdb8ad; NE tower roof dark #3b3c3e |
+### Round 2026-12-23: facade campaign (geometry in Blender)
+- Source of truth: `facades.py` (headless Blender; helpers in `fkit.py`) writes `assets/blender/core/egan-research-center.blend`,
+  exported to `assets/glb/core/egan-research-center.glb`. The JS module keeps colliders, the entrance walkable and the
+  label (meshes = `?noglb` fallback). Column colliders moved to the measured ±3.0 m.
+- All openings are recesses with reveals, navy frame/mullion/transom bars as geometry, sills, string courses, bands,
+  copings, parapets (inner faces), lettering as 3D text (Liberation Serif). Precast panel joints are modelled as thin
+  strips every 1.25 m (skipping openings). The only texture is a small procedural granite-speckle tile.
+- Materials (11 draw calls): `precast_granite_white`, `precast_coping_weathered` (coping, joints, sills, NU letters),
+  `metal_navy_frame`, `glassEganBlue`, `glassLitEganBlue`, `glassLitEganEntrance`, `metal_bronze_letters`,
+  `metal_mech_grey`, `roof_membrane_beige`, `roof_membrane_dark`, `lampEgan`.
+- Budget: before (JS kit) +9 draw calls, 10,041 tris. After (GLB) +11 draw calls, 19,398 tris.
+- Detail by height (owner standard, 2026-12-23), applied in `fkit.py`: zone A (below 8 m and all walkable parts)
+  full detail; zone B (window sill 8-12 m) frame + vertical mullions, no transoms/sash rails; zone C (sill above 12 m)
+  one inset dark-glass panel with a perimeter frame only. Bay and window counts unchanged (large: <= 80k).
+- Old root-level `compare-*.png` files are from the previous (JS) round; this round's compares are in `compare/`.
 
-### Massing (BPDA BOS-VGVSI-F9V8E-FM5VY, LOD 1.5, split by the OSM footprint)
-Local frame: u runs along the SE face from the SW corner (10.9,266.5) toward NE; v runs inward toward NW. The bar is 25.9 m deep.
-- **Main bar**, roof 23.0 (parapet 1.4): the whole footprint except the pieces below.
-- **NW strip**, 17.0 m, 4 storeys: 5.4 m deep along the NW face (v 20.4 to 25.8). Includes facade 1 and the curved N corner. The main bar steps back above it.
-- **Entrance bay** (OSM facade 2, 12.5 m, projects 2.7 m): 17.4 m (BPDA). The photo shows its coping above the neighbours, so it is modelled at 17.6.
-- **SE low front**, 16.6 m: 2.4 m deep, u 10 to 49.2. A **cooling-tower court** sits behind it (u 22.3 to 37.2, v to 11.1, roof 16.6).
-- **Cooling-tower enclosure** 24.75 m: u 24.6 to 31.4, v 0.9 to 7.4. Louvered, with two fans (Esri).
-- **NE core tower** 25.2 m: (54.8,205.2) (62.3,201.3) (67.8,211.6) (61.6,214.5). Dark roof with a white diamond hatch (Esri).
-- The BPDA 23 m print overhangs about 5 m beyond OSM facade 4, over the Raytheon Amphitheater footprint. Kept on the OSM line so it does not collide with the raytheon-amphitheater module.
-- Floors: G 0 to 4.5, then 3.9 m (4.5 / 8.4 / 12.3 / 16.2). Floor 5 of the main bar is solid on the SE side (no windows in the oblique aerial).
+### Measurements
+Massing (BPDA BOS-VGVSI-F9V8E-FM5VY, LOD 1.5, split by the OSM footprint), local frame u along the SE face from the SW
+corner (10.9,266.5), v inward (NW):
+- Main bar roof 23.0 (parapet 0.9); NW strip 17.0 (4 storeys, 5.4 m deep along the NW face, incl. facade 1 and the
+  curved N corner); entrance bay 17.6; SE low front 16.6 (2.4 m deep, u 10-49.2) with the cooling-tower court
+  behind (u 22.3-37.2, v to 11.1); louvred cooling-tower enclosure 24.75 (u 24.6-31.4, v 0.9-7.4) with two fans;
+  NE core tower 25.2 (dark roof, white diamond hatch).
+- Walls buried in a taller neighbouring mass are not emitted; walls above a lower mass start at that mass's roof.
+  The Raytheon party line (OSM facade 4) is emitted only for t 0-11.5 m above 8.0 m (Raytheon podium/tall block cover
+  the rest; Raytheon is another module).
+- Floors: G 0-4.5, then 3.9 m (4.5 / 8.4 / 12.3 / 16.2).
 
-### Facades
-- **f2, NW entrance bay (Commons 00 "120"; ISEC Bridge at Snell Library photo):**
-  - Two drum columns (dia about 0.85 m, base block 1.0 m, three ring capitals) stand in front of a glazed recess 8.2 m wide and 4.75 m tall. The glass is 5 bays x 3 rows, with a double door in the middle and "120" above it.
-  - Projecting lintel band 4.9 to 6.45 m, inscribed in two lines in spaced serif caps: "MAUREEN AND RICHARD J. EGAN" / "ENGINEERING • SCIENCE RESEARCH CENTER".
-  - Two-storey window 6.45 to 13.4 m: 5 columns (narrow-wide-wide-wide-narrow) x 7 rows of lites in navy frames.
-  - Solid attic panels to 17.6 m, with a weathered coping.
-- **f1 + N corner (ISEC Bridge at Snell Library photo):**
-  - f1 has tall narrow windows on floors 2 to 3.
-  - The N corner is a curved glass drum on floors 2 to 3, with a white precast drum above and a ring band.
-- **f3, long NW face (56.6 m, faces the wooded slope; NO usable imagery):** 15 bays, 2-lite windows per floor, string courses. Assumed from the window type on the bay flanks in Commons 00. UNVERIFIED.
-- **f5, SE face (Ruggles side; Commons "Ruggles station aerial view, December 2018", oblique):**
-  - u 0 to 10 is full height. It has a narrow vertical slot and a stack of small punched windows (floors 2 to 4).
-  - u 10.6 to 47.8 is the 3-storey curtain wall (24 modules) on the 16.6 m front. Above it, "NORTHEASTERN   UNIVERSITY" is incised in widely spaced serif caps in the floor-4 band.
-  - u 49 to 53 plus facade 6 and facade 7 carry horizontal ribbon windows on floors G to 4. Floor 5 is solid.
-  - The set-back wall above the low front is solid.
-- **f4, SW end:** wrapped by the Raytheon rotunda (other agent) up to about 12 m. Above that it is solid precast with stepped pier projections (Mapillary 140248378083335, 771674846875401).
-- **f0 / NE tower:** faces the narrow gap to Snell Library at the ISEC bridge landing. It has a vertical glazed stair slot. UNVERIFIED (no imagery of this face).
+Entrance bay (facade 2), re-measured this round on the Commons photo against the door height (~2.3 m = 143 px/m at
+ground) and the pose fit:
+- Recess 8.2 m wide, 4.9 m high, 1.3 m deep. The glazing is only **4.9 m wide, between the columns** (earlier
+  round: 8.2 m): 5 bays at 0 / .191 / .324 / .684 / .831 / 1 of the width, transoms at 2.4 and 3.4, top 4.75;
+  double door in the middle bay to 2.4 m; "120" in the middle row at 2.9 m. Precast back wall either side.
+- Two drum columns at ±3.0 m, 0.6 m in front of the glazing: base block 1.2 x 1.2 x 0.75, shaft r 0.45 to 4.3,
+  three-ring capital to 4.9.
+- Lintel band 4.9-6.45 m, 0.9 m in from each end, projecting 0.25 m; bronze letters in spaced serif caps
+  "MAUREEN AND RICHARD J. EGAN" (5.95 m, 4.75 m long) / "ENGINEERING • SCIENCE RESEARCH CENTER" (5.48 m, 6.5 m long).
+- Two-storey window 6.45-13.4 m, 8.3 m wide, recessed 0.35: **6 columns** (narrow, 4 wide, narrow at 0 / .122 /
+  .312 / .492 / .683 / .868 / 1) x **6 rows** (0 / .156 / .406 / .484 / .656 / .82 / 1 of the height); earlier round
+  had 5 columns. Projecting rusticated piers 1.25 m wide either side; head band 13.4-14.0; attic panels in four
+  (vertical joints at quarters, horizontal joint 15.6); weathered coping 17.15-17.6.
+- Pose fit `match/commons-entrance-lm.json`: CHECK, rms 2.09 % (the residuals grow toward the top and bottom of the
+  frame, typical barrel distortion of the 2008 compact camera; the lintel/sill band fits within 0.5 %).
+
+Other faces (unchanged layout from the earlier round, now as geometry):
+- N corner: curved glass on every arc facet, 4.8-15.5 m (5 rows) plus 0.9-3.9 m at ground; white drum above with a
+  ring band. Facade 1: two tall window stacks (floors 2-3, 4 lites), ground and floor-4 windows.
+- SE low front: 3-storey curtain wall u 10.6-47.8 m, 24 modules, rows 0.9/2.9/4.5/6.6/8.4/10.5/12.5, navy spandrel
+  caps at floors 2-3, heavier mullion every 4th module; projecting lettering band 12.5-12.85 with
+  "NORTHEASTERN" / "UNIVERSITY" in widely spaced serif caps (letter height ~0.7 m) at 14.15 m.
+- SE face SW part (u 0-10): punched windows floors 2-4 at u 7.6-8.9, narrow slot u 2.2-2.75. NE part, facade 6 and 7:
+  horizontal ribbon windows G-4 with sills, floor 5 solid. Set-back wall above the NW strip: 13 floor-5 windows.
+- Bands: 21.75-21.9 cornice line and a floor-5 line on the main bar; string courses on the NW strip.
+- Roof: stacks, rooftop units, hatch housing (Esri / oblique aerial).
+
+### References and compares
+| facade | reference | compare |
+|---|---|---|
+| f2 NW entrance bay | Commons "Egan Research Center, Northeastern University.jpg" (Piotrus, CC BY-SA 2.5), pose_fit CHECK 2.1 % | `compare/compare-f2-entrance-commons-piotrus.png` |
+| f1 + N corner | Commons "ISEC Bridge at Snell Library.jpg" (Edward Orde): only the 720 px copy inside the earlier `compare-f1-ncorner-commons.png`; the full file was rate-limited (HTTP 429) all session, so no new same-pose compare | (earlier round) |
+| f5/f6 SE (Ruggles side) | Commons "Ruggles station aerial view, December 2018.JPG" (oblique aerial): rate-limited all session; layout from the earlier round | (earlier round `compare-f5-se-oblique-commons.png`) |
+| f4 SW end | Mapillary 771674846875401, 140248378083335, 1335139865352524: dominated by the Raytheon rotunda (other module) | - |
+| f3 long NW face (56.5 m) | **NONE usable** (Mapillary 1616264810181043 sees it blurred behind trees) | - |
+| f0 / NE tower face | **NONE** | - |
+| f7 (8.2 m, ENE) | **NONE** | - |
+
+### Missing references (please ask the owner)
+- **f3, long NW face (56.5 m, facing the wooded slope toward Dana / Forsyth St)**: the 15-bay punched-window grid is
+  assumed from the window type on the bay flanks. Wanted: a photo from the path between Dana and Egan, around
+  (5, 220), facing SE toward the wall, plus one from (25, 200) facing S.
+- **NE tower faces (f0) and f7**, in the gap toward Snell Library / ISEC bridge landing: stair slot assumed. Wanted: a
+  photo from the ISEC bridge landing, around (66, 195), facing S.
+- **N corner + facade 1** at full resolution (for a same-pose compare): from the Snell plaza at the foot of the ISEC
+  stair, around (80, 182), facing WSW.
+- **SE curtain-wall front** from the ground on the Ruggles side, around (40, 255) facing NW, to check the module
+  count (24) and the lettering.
+
+### Colours (sampled, earlier round)
+| what | hex | model |
+|---|---|---|
+| precast, overcast lit side | #dee1e0 | #d9d9d3 + speckle |
+| coping, weathered | #9d9d94 | #a9aaa5 |
+| glass, reflective blue | #447090 | #41698a (metallic 0.55, rough 0.08) |
+| frames / mullions | dark navy | #1f2934 |
+| main roof (Esri) | light grey-beige | #bdb8ad; tower roof #3b3c3e |
 
 ### Sources
-- Commons: File:Egan Research Center, Northeastern University.jpg (Piotrus, CC BY-SA 2.5); File:Ruggles station aerial view, December 2018.JPG (Pi.1415926535, CC BY-SA 3.0); File:ISEC Bridge at Snell Library.jpg (Edward Orde, CC BY-SA 4.0).
-- Mapillary (CC-BY-SA): 771674846875401, 140248378083335, 137961461716416, 774606943237807, 1110479628700072, 29113849734975849, 1616264810181043. These are all from Forsyth St (SW); no Mapillary coverage exists east of x = 0 around the building.
-- BPDA 3D massing and 2023 ortho (PDDL); Esri imagery (reference only).
+- Commons: File:Egan Research Center, Northeastern University.jpg (Piotrus, CC BY-SA 2.5); File:Ruggles station aerial
+  view, December 2018.JPG (Pi.1415926535, CC BY-SA 3.0); File:ISEC Bridge at Snell Library.jpg (Edward Orde, CC BY-SA 4.0).
+- Mapillary (CC-BY-SA): 771674846875401, 140248378083335, 137961461716416, 774606943237807, 1110479628700072,
+  29113849734975849, 1616264810181043, 1335139865352524, 2021164405237458.
+- BPDA 3D massing and 2023 ortho (PDDL); Esri imagery (reference only, not saved).
