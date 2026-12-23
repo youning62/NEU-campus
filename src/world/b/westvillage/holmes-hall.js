@@ -1,6 +1,6 @@
 // Holmes Hall (39 Leon St) — westvillage region. See research/buildings/holmes-hall/spec.md.
 // GEOMETRY LIVES IN BLENDER: assets/blender/westvillage/holmes-hall.blend -> assets/glb/westvillage/holmes-hall.glb
-// (generated headless from research/buildings/holmes-hall/facade-*.json). Red-brick mill block between Lake Hall
+// (rebuilt headless by research/buildings/holmes-hall/facades.py, shared kit research/buildings/lake-hall/millkit.py). Red-brick mill block between Lake Hall
 // (north) and Meserve Hall (south): raised basement + 5 storeys, Leon St face divided by buff-brick pilasters and
 // toothed quoins into groups of narrow round-arched sash windows, buff top storey and parapet over a stone cornice,
 // stone-framed entrance with steps at the south end. This module owns logic only: colliders, steps, label, and a
@@ -11,7 +11,7 @@ export const meta = {
   name: 'Holmes Hall', zh: '霍姆斯楼', region: 'westvillage',
   sources: [
     'mapillary:2540190233139770', 'mapillary:2940083876238658', 'mapillary:789255332016510', 'mapillary:1059635883819172',
-    'mapillary:1144793548008706', 'mapillary:2056222921599488',
+    'mapillary:1144793548008706', 'mapillary:2056222921599488', 'mapillary:320000429522241',
     'commons:File:Leon Street in Boston, March 2020.jpg (Edward Orde, CC BY-SA 4.0)',
     'commons:File:Meserve Hall, Northeastern University.jpg (Piotrus, CC BY-SA 2.5)',
     'bpda:BOS-ZXZ8N-35VYJ-S0ZB8', 'bpda:BOS-Y4TEM-ARX42-108SE', 'bpda:ortho2023', 'esri:world-imagery (reference only)',
