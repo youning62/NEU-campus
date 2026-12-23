@@ -11,6 +11,8 @@ import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { GLB } from './world/b/_glb.js';
 import { addGLB } from './world/lib/glb.js';
 import { createFarCull } from './world/lib/farCull.js';
+import { installSeasons } from './world/lib/seasonal.js';
+import { getSeason, setSeason } from './core/season.js';
 
 const loading = document.getElementById('loading');
 const bar = document.getElementById('loading-bar');
@@ -115,6 +117,12 @@ async function start() {
     const dt = performance.now() - t0;
     if (!quiet || dt > 150) console.log(`[module ${name}] ${dt.toFixed(0)} ms`);
   }
+
+  // seasons (src/core/season.js, ?season=, key J): treekit / leaf_ GLB materials and grass in the scene follow the season
+  try { ctx.seasons = installSeasons(ctx); } catch (e) { console.error('[season]', e); }
+  ctx.season = { get: getSeason, set: setSeason };
+  // dev hook: add a GLB (Uint8Array) to the scene and re-scan it for season materials (tests of season exports)
+  window.__addSeasonGLB = async (u8) => { const root = await addGLB(ctx, u8); root.userData.module = 'seasonTest'; ctx.seasons = installSeasons(ctx); return root; };
 
   // Blender pipeline hooks (tools/export-glb.mjs): list modules and export one module's objects as GLB (base64)
   window.__moduleNames = () => [...new Set(ctx.scene.children.map((o) => o.userData.module).filter((m) => m && m !== 'farProxy'))];

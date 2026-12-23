@@ -1,4 +1,6 @@
-// HUD: location banner, compass, minimap, teleport menu, help, time of day.
+// HUD: location banner, compass, minimap, teleport menu, help, time of day, season (J).
+import { getSeason, nextSeason, SEASON_NAMES } from './season.js';
+
 export function createHUD(ctx, player) {
   const { data, labels, time } = ctx;
   const root = document.getElementById('hud');
@@ -13,7 +15,7 @@ export function createHUD(ctx, player) {
       <b>东北大学 Northeastern University · Boston Campus</b><br>
       点击画面开始 · Click to look around<br>
       <kbd>W A S D</kbd> 移动 · <kbd>Shift</kbd> 跑 · <kbd>Space</kbd> 跳<br>
-      <kbd>F</kbd> 飞行 · <kbd>M</kbd> 地图/传送 · <kbd>T</kbd> / <kbd>Shift+T</kbd> 时间 · <kbd>H</kbd> 隐藏帮助
+      <kbd>F</kbd> 飞行 · <kbd>M</kbd> 地图/传送 · <kbd>T</kbd> / <kbd>Shift+T</kbd> 时间 · <kbd>J</kbd> 季节 Season · <kbd>H</kbd> 隐藏帮助
     </div>
     <div id="menu" class="hidden">
       <div id="menu-head"><span>传送 Teleport</span><input id="menu-search" placeholder="搜索建筑 / Search…"></div>
@@ -141,6 +143,7 @@ export function createHUD(ctx, player) {
     if (e.code === 'Escape' && ui.modalOpen) closeMenu();
     if (e.code === 'KeyH') $('help').classList.toggle('hidden');
     if (e.code === 'KeyT') { time.set(time.hours + (e.shiftKey ? -1 : 1)); }
+    if (e.code === 'KeyJ' && !e.repeat) { nextSeason(e.shiftKey ? -1 : 1); ui.toast('季节 Season: ' + SEASON_NAMES[getSeason()]); }
   });
 
   let acc = 0, lastLoc = '';

@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { rng, pointInPoly, centroid, signedArea, mergeGeometries } from '../../core/util.js';
 import { cleanPoly, offsetPoly } from './kit.js';
+import { getSeason, onSeason } from '../../core/season.js';
+import { loadBare } from '../lib/bareTrees.js';
 
 const REGIONS = [
   { minX: -360, maxX: -130, minZ: 110, maxZ: 390 },   // West Village + Leon St
@@ -117,13 +119,35 @@ export function buildLandscape(K, ctx) {
     const tI = new THREE.InstancedMesh(trunkG, trunkM, trees.length);
     const fI = new THREE.InstancedMesh(folG, folM, trees.length);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3(), col = new THREE.Color();
+    const c0 = [];
     trees.forEach(([x, z, s, r], i) => {
       q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r); sc.set(s, s, s); p.set(x, 0, z);
       m.compose(p, q, sc); tI.setMatrixAt(i, m); fI.setMatrixAt(i, m);
-      col.setHSL(0.25 + (R() - 0.5) * 0.06, 0.38 + R() * 0.15, 0.17 + R() * 0.08); fI.setColorAt(i, col);
+      col.setHSL(0.25 + (R() - 0.5) * 0.06, 0.38 + R() * 0.15, 0.17 + R() * 0.08); fI.setColorAt(i, col); c0.push(col.clone());
       ctx.colliders.addCircle(x, z, 0.3 * s, 0, 3, 6);
     });
     for (const im of [tI, fI]) { im.castShadow = true; im.receiveShadow = true; im.name = 'campusSouth:trees'; ctx.scene.add(im); }
+    // seasons (src/core/season.js): foliage colour per season; winter = bare treekit linden (lib/bareTrees.js) instead
+    // of the foliage clusters and the stub trunk
+    const AUT = [0xe8b030, 0xe08028, 0xc8481e, 0xd8a838].map((h) => new THREE.Color(h));
+    let bareI = null;
+    const apply = (se) => {
+      for (let i = 0; i < c0.length; i++) {
+        const j = 0.92 + ((i * 0.618) % 1) * 0.16;
+        if (se === 'spring') col.setHSL(0.24, 0.5, 0.3 * j); else if (se === 'autumn') col.copy(AUT[i % 4]).multiplyScalar(0.6 * j); else col.copy(c0[i]);
+        fI.setColorAt(i, col);
+      }
+      fI.instanceColor.needsUpdate = true;
+      const w = se === 'winter' && !!bareI; fI.visible = tI.visible = !w; if (bareI) bareI.visible = w;
+    };
+    apply(getSeason()); onSeason(apply);
+    loadBare(ctx, 'linden').then((B) => {
+      if (!B) return;
+      bareI = new THREE.InstancedMesh(B.near.geo, B.near.mat, trees.length);
+      trees.forEach(([x, z, s, r], i) => { q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r); sc.setScalar(s * 0.72); p.set(x, 0, z); m.compose(p, q, sc); bareI.setMatrixAt(i, m); });
+      bareI.castShadow = true; bareI.receiveShadow = true; bareI.name = 'campusSouth:trees-bare'; bareI.userData.module = 'landmarks/campusSouth';
+      bareI.computeBoundingSphere(); ctx.scene.add(bareI); apply(getSeason());
+    }).catch((e) => console.error('[campusSouth] bare trees', e));
   }
 }
 

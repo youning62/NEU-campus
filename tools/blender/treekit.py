@@ -31,6 +31,15 @@ API
         at any brightness; on the spray / larch tiles it can only darken.
     ob = kb.build(collection=None, name=None)            -> bpy object (one mesh, both materials); returns None if empty
     kb.tris                                              triangle count so far
+Seasons (optional, all off by default; the defaults above are unchanged):
+    kb = treekit.Batch('site_trees', leaves=True)        season-aware export: every twig card of a deciduous plant
+        (bare_tree, shrub 'winter_bare') gets a leaf-cluster card on top of it, on a THIRD material 'leaf_treekit'
+        (own 512^2 alpha image 'treekit_leaf_v1', summer green; vertex colour = brightness jitter, lighter on top;
+        custom prop neuSeason='leaf'). glTF exports it as its own primitive, so the game can hide it in winter and
+        swap its texture per season (src/world/lib/seasonal.js: any material named 'leaf_*'). Bark and twig geometry
+        are identical to a leaves=False batch (the leaf cards use their own random stream). +~20 % triangles.
+    kb.bare_tree(..., lod=1)                             cheaper far model: 2 branch levels instead of 3, thinner
+        tubes, bigger twig cards (~50 % of the triangles); lod=0 (default) is the normal tree.
 Coordinates are Blender's (Z up, metres); loc is the base of the trunk / shrub. Same seed = same plant.
 Budgets: bare_tree ~1.2-3k tris (grows with height / form), conifer ~1-2.5k, shrub ~0.2-0.8k.
 Self-test: blender -b --python tools/blender/treekit.py  (prints per-plant triangle counts).
@@ -205,6 +214,66 @@ def materials():
     return bark, twig
 
 
+LEAF_IMG = 512
+LEAF_NAME = 'treekit_leaf_v1'
+
+
+def _leaf_pixels():
+    """leaf-cluster card image (season export): a fan of thin twigs from the bottom centre (like the twig tile) carrying
+    clusters of small elliptic leaves, summer mid green; transparent texels carry the mean colour (no dark mip fringe).
+    The game repaints this per season (src/world/lib/seasonal.js), Blender shows summer."""
+    import numpy as np
+    S = LEAF_IMG; img = np.zeros((S, S, 4), np.float32); rr = random.Random(11)
+
+    def ell(x, y, L, W, a, col):
+        ca, sa = math.cos(a), math.sin(a); R = int(L) + 2
+        x0, x1, y0, y1 = max(0, int(x) - R), min(S, int(x) + R + 1), max(0, int(y) - R), min(S, int(y) + R + 1)
+        if x1 <= x0 or y1 <= y0: return
+        yy, xx = np.mgrid[y0:y1, x0:x1]
+        u = ((xx - x) * ca + (yy - y) * sa) / L; v = (-(xx - x) * sa + (yy - y) * ca) / W
+        img[y0:y1, x0:x1][u * u + v * v <= 1.0] = col
+
+    def twig(p, ang, L, r, lv):
+        e = (p[0] + math.cos(ang) * L, p[1] - math.sin(ang) * L); n = max(2, int(L / 1.5))
+        for k in range(n + 1):
+            t = k / n; ell(p[0] + (e[0] - p[0]) * t, p[1] + (e[1] - p[1]) * t, max(1.0, r * (1 - 0.5 * t)), max(1.0, r * (1 - 0.5 * t)), 0, (0.30, 0.26, 0.22, 1.0))
+        if lv > 0:
+            for k in range(2):
+                twig(_lerp2(p, e, rr.uniform(0.4, 0.95)), ang + rr.uniform(-0.8, 0.8), L * rr.uniform(0.45, 0.65), r * 0.65, lv - 1)
+        for k in range(14 if lv == 0 else 5):               # leaf clusters along the outer twigs
+            q = _lerp2(p, e, rr.uniform(0.25, 1.0)); a = ang + rr.uniform(-1.6, 1.6); g = rr.uniform(0.72, 1.12)
+            L2 = rr.uniform(9, 15); off = L2 * 0.8
+            ell(q[0] + math.cos(a) * off, q[1] - math.sin(a) * off, L2, L2 * rr.uniform(0.4, 0.55), -a, (0.20 * g, 0.36 * g, 0.12 * g, 1.0))
+    for k in range(5):
+        twig((S / 2 + rr.uniform(-16, 16), S - 6), math.pi / 2 + rr.uniform(-0.6, 0.6), S * rr.uniform(0.36, 0.5), 3.0, 3)
+    m = img[..., 3] > 0.5
+    if m.any(): img[~m, :3] = img[m, :3].mean(axis=0)
+    return np.flipud(img)
+
+
+def leaf_material():
+    """'leaf_treekit': alpha-clipped leaf-cluster cards (season export), image x vertex colour 'Col'"""
+    if 'leaf' in _MATS and _MATS['leaf'].name in bpy.data.materials: return _MATS['leaf']
+    leaf = bpy.data.materials.get('leaf_treekit') or bpy.data.materials.new('leaf_treekit')
+    leaf.use_nodes = True; nt = leaf.node_tree; bs = nt.nodes['Principled BSDF']
+    bs.inputs['Roughness'].default_value = 0.8; bs.inputs['Metallic'].default_value = 0.0
+    im = bpy.data.images.get(LEAF_NAME)
+    if im is None:
+        im = bpy.data.images.new(LEAF_NAME, LEAF_IMG, LEAF_IMG, alpha=True)
+        im.pixels.foreach_set(_leaf_pixels().ravel()); im.file_format = 'PNG'; im.pack()
+    tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = im
+    cv = nt.nodes.new('ShaderNodeVertexColor'); cv.layer_name = 'Col'
+    mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs['Factor'].default_value = 1.0
+    nt.links.new(tx.outputs['Color'], mx.inputs['A']); nt.links.new(cv.outputs['Color'], mx.inputs['B'])
+    nt.links.new(mx.outputs['Result'], bs.inputs['Base Color'])
+    lt = nt.nodes.new('ShaderNodeMath'); lt.operation = 'LESS_THAN'; lt.inputs[1].default_value = ALPHA_CUTOFF
+    iv = nt.nodes.new('ShaderNodeMath'); iv.operation = 'SUBTRACT'; iv.inputs[0].default_value = 1.0
+    nt.links.new(tx.outputs['Alpha'], lt.inputs[0]); nt.links.new(lt.outputs[0], iv.inputs[1]); nt.links.new(iv.outputs[0], bs.inputs['Alpha'])
+    leaf.use_backface_culling = False; leaf['neuSeason'] = 'leaf'
+    _MATS['leaf'] = leaf
+    return leaf
+
+
 # ------------------------------------------------------------------ geometry accumulator
 FORMS = {
     #            trunk  limbs spread(deg) crown_w  rise  stems  L2  card
@@ -224,9 +293,11 @@ CONIFERS = {   # crown base, radius/h, whorl spacing, branches/whorl, droop(deg)
 
 
 class Batch:
-    def __init__(self, name='treekit'):
+    def __init__(self, name='treekit', leaves=False):
         self.name = name; self.V = []; self.F = []; self.UV = []; self.C = []; self.M = []
         self.tris = 0; self._tint = None           # (list of tints, Random) while a tinted plant is being built
+        self.leaves = bool(leaves); self._lr = random.Random(4049); self._lod = 0
+        self._z = (0.0, 1.0)                       # base z and height of the plant being built (leaf-card shading)
 
     # -- primitives
     def _tube(self, pts, radii, sides, col):
@@ -256,6 +327,19 @@ class Batch:
         for v, uv in zip(q, [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]):
             self.V.append(v); self.UV.append(uv); self.C.append(cc)
         self.F.append((base, base + 1, base + 2, base + 3)); self.M.append(1); self.tris += 2
+        if tile == 'twig' and self.leaves: self._leaf_card(b, up, side, w, h)
+
+    def _leaf_card(self, b, up, side, w, h):
+        """season export: leaf-cluster card over a twig card (same base and plane, a little larger and turned)"""
+        lr = self._lr; k = lr.uniform(1.05, 1.3); t = lr.uniform(-0.35, 0.35)
+        n = _cross(up, side); s2 = _n(_add(side, n, t))
+        b = _add(b, up, -h * 0.06)
+        q = [_add(b, s2, -w * k / 2), _add(b, s2, w * k / 2), _add(_add(b, s2, w * k / 2), up, h * k), _add(_add(b, s2, -w * k / 2), up, h * k)]
+        z0, hh = self._z; f = 0.82 + 0.3 * max(0.0, min(1.0, (b[2] - z0) / max(hh, 0.1))) + lr.uniform(-0.06, 0.06)
+        base = len(self.V)
+        for v, uv in zip(q, [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]):
+            self.V.append(v); self.UV.append(uv); self.C.append((f, f, f))
+        self.F.append((base, base + 1, base + 2, base + 3)); self.M.append(2); self.tris += 2
 
     def _card_col(self, tile, up, p):
         if tile not in ('leaf', 'spray', 'larch', 'larch_w'): return (1.0, 1.0, 1.0)
@@ -294,7 +378,12 @@ class Batch:
             self.F.append((base + rings * seg + j, base + rings * seg + (j + 1) % seg, top)); self.M.append(0); self.tris += 1
 
     # -- plants
-    def bare_tree(self, seed, height, dbh=0.15, form='oval', loc=(0.0, 0.0, 0.0), bark=None, crown_base=None, clear_trunk=None):
+    def bare_tree(self, seed, height, dbh=0.15, form='oval', loc=(0.0, 0.0, 0.0), bark=None, crown_base=None, clear_trunk=None, lod=0):
+        self._lod = lod; self._z = (loc[2], height)
+        try: self._bare_tree(seed, height, dbh, form, loc, bark, crown_base, clear_trunk)
+        finally: self._lod = 0
+
+    def _bare_tree(self, seed, height, dbh, form, loc, bark, crown_base, clear_trunk):
         rr = random.Random(seed)
         tf, n1, spread, cw, rise, stems, n2, cardk = FORMS[form]
         cbase = crown_base if crown_base is not None else clear_trunk
@@ -318,7 +407,7 @@ class Batch:
             t = k / nseg; z = h * 0.93 * t
             pts.append((loc[0] + sd[0] * z + rr.uniform(-0.03, 0.03) * h * t, loc[1] + sd[1] * z + rr.uniform(-0.03, 0.03) * h * t, loc[2] + sd[2] * z))
             rad.append(max(0.012, r0 * (1 - t) ** 0.9 + 0.01))
-        self._tube(pts, rad, 7 if r0 > 0.08 else 6, bcol)
+        self._tube(pts, rad, (7 if r0 > 0.08 else 6) - (2 if self._lod else 0), bcol)
 
         def trunk_at(t):
             x = t * nseg; i = min(nseg - 1, int(x)); f = x - i
@@ -344,8 +433,9 @@ class Batch:
             dd = _n((dd[0] + rr.uniform(-0.15, 0.15), dd[1] + rr.uniform(-0.15, 0.15), dd[2] + rise * 0.35))
             cur = _add(cur, dd, L / segs); pts.append(cur)
         rads = [r * (1 - 0.7 * k / segs) for k in range(segs + 1)]
-        self._tube(pts, rads, 5 if lv == 1 else (4 if lv == 2 else 3), bcol)
-        if lv < 3:
+        self._tube(pts, rads, (5 if lv == 1 else (4 if lv == 2 else 3)) - (1 if self._lod and lv < 3 else 0), bcol)
+        if self._lod: cardk *= 1.35 if lv == 1 else 1.0
+        if lv < (2 if self._lod else 3):
             kids = n2 if lv == 1 else 2
             for k in range(kids):
                 f = rr.uniform(0.35, 0.95); i = min(segs - 1, int(f * segs)); q = pts[i + 1] if f > 0.9 else _add(pts[i], _n(tuple(pts[i + 1][j] - pts[i][j] for j in range(3))), (f * segs - i) * L / segs)
@@ -358,7 +448,8 @@ class Batch:
                 f = rr.uniform(0.5, 0.9); q = _add(p, _n(tuple(pts[-1][j] - p[j] for j in range(3))), f * L)
                 self._cross_cards(q, _n(_add(dd, (0, 0, 0.5))), max(0.6, min(1.8, L * 0.45)) * cardk, 'twig', rr)
         if lv >= 2:
-            ncard = 2 if lv == 2 else 1
+            ncard = (3 if self._lod else 2) if lv == 2 else 1
+            if self._lod: cardk *= 1.5
             for k in range(ncard):
                 f = rr.uniform(0.3, 1.0); q = _add(p, _n(tuple(pts[-1][j] - p[j] for j in range(3))), f * L)
                 size = max(0.45, min(1.5, L * 1.2)) * cardk * rr.uniform(0.85, 1.15)
@@ -401,7 +492,7 @@ class Batch:
         self._cross_cards((loc[0], loc[1], loc[2] + height * 0.88), (0, 0, 1), height * 0.14, tile, rr, w=height * 0.08)
 
     def shrub(self, seed, kind='boxwood', size=1.0, loc=(0.0, 0.0, 0.0), leaf_tint=None):
-        self._set_tint(leaf_tint, seed, loc[2], size)
+        self._set_tint(leaf_tint, seed, loc[2], size); self._z = (loc[2], size)
         try: self._shrub(seed, kind, size, loc)
         finally: self._tint = None
 
@@ -440,6 +531,7 @@ class Batch:
         me = bpy.data.meshes.new(name or self.name)
         me.from_pydata(self.V, [], self.F)
         me.materials.append(bark); me.materials.append(twig)
+        if 2 in self.M: me.materials.append(leaf_material())
         me.polygons.foreach_set('material_index', self.M)
         col = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER'); uvl = me.uv_layers.new(name='UVMap')
         lv = [0] * len(me.loops); me.loops.foreach_get('vertex_index', lv)
@@ -453,9 +545,9 @@ class Batch:
         return ob
 
 
-def bare_tree(seed, height, dbh=0.15, form='oval', loc=(0, 0, 0), bark=None, collection=None, crown_base=None, clear_trunk=None):
+def bare_tree(seed, height, dbh=0.15, form='oval', loc=(0, 0, 0), bark=None, collection=None, crown_base=None, clear_trunk=None, leaves=False, lod=0):
     """one tree as its own object (for many plants use a Batch: one object, two draw calls)"""
-    kb = Batch('tree_%d' % seed); kb.bare_tree(seed, height, dbh, form, loc, bark, crown_base, clear_trunk); return kb.build(collection)
+    kb = Batch('tree_%d' % seed, leaves=leaves); kb.bare_tree(seed, height, dbh, form, loc, bark, crown_base, clear_trunk, lod=lod); return kb.build(collection)
 
 
 def conifer(seed, height, kind='spruce', loc=(0, 0, 0), collection=None, leaf_tint=None):
@@ -479,3 +571,11 @@ if __name__ == '__main__':      # self-test: triangle counts per plant type
     assert a.V == b.V and a.F == b.F and a.tris == b.tris and a.C != b.C
     v1 = tuple(x * y for x, y in zip(_lin3(LEAF_BASE), LEAF_STOCK)); assert all(abs(x - y) < 1e-9 for x, y in zip(v1, _lin3((0.09, 0.19, 0.08))))
     c = Batch(); c.conifer(2, 5, 'yew', leaf_tint=(0.2, 0.3, 0.15)); print('shrub rhodo leaf_tint', b.tris, 'yew leaf_tint', c.tris, 'ok')
+    # season export: bark / twig geometry identical with and without leaves; leaf cards only on material 2
+    a = Batch(); a.bare_tree(5, 12, 0.35, 'vase'); a.shrub(6, 'winter_bare', 1.0); a.conifer(7, 6, 'spruce')
+    b = Batch(leaves=True); b.bare_tree(5, 12, 0.35, 'vase'); b.shrub(6, 'winter_bare', 1.0); b.conifer(7, 6, 'spruce')
+    keep = [i for i, m in enumerate(b.M) if m != 2]
+    assert [b.M[i] for i in keep] == a.M and 2 in b.M
+    vb = [b.V[j] for i in keep for j in b.F[i]]; va = [a.V[j] for f in a.F for j in f]; assert vb == va
+    l1 = Batch(); l1.bare_tree(5, 12, 0.35, 'vase', lod=1)
+    print('season leaves: tris', a.tris, '->', b.tris, '; lod1', l1.tris, 'ok')
