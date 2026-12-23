@@ -1,6 +1,6 @@
 // Forsyth Building, 70 Forsyth St (NEU; converted early-20th-c. parking garage, two storeys) — core region.
 // GEOMETRY LIVES IN BLENDER: assets/blender/core/forsyth-building.blend -> assets/glb/core/forsyth-building.glb
-// (generator script and notes: research/buildings/forsyth-building/spec.md). This module only provides
+// (generator research/buildings/forsyth-building/facades.py; notes: spec.md there). This module only provides
 // colliders, walkable entrance steps, the label and `replaces` (no JS geometry: never shipped one).
 export const meta = {
   name: 'Forsyth Building', zh: '福赛斯楼', region: 'core',

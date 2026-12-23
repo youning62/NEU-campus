@@ -1,0 +1,1 @@
+- Cullinane Hall (facade rebuild 2026-12-23): Mapillary images 770402320513456, 520159972730081, 144231977684341, 742586306424112 (all 2019-12-08), CC-BY-SA 4.0, Mapillary contributors — https://www.mapillary.com/app/?pKey=<id>; BPDA 3D massing BOS-QY8FY-OEYG7-6Z5PB and 2023 ortho (PDDL). Used as reference and in the compares under research/buildings/cullinane-hall/compare/.

@@ -1,13 +1,13 @@
 // Cullinane Hall, 288 St. Botolph St (NEU; free-standing two-storey red-brick block, 3-bay limestone-trimmed
 // St. Botolph front with segmental-arched upper windows, plain brick sides, S wing with a raised side door) — core region.
 // GEOMETRY LIVES IN BLENDER: assets/blender/core/cullinane-hall.blend -> assets/glb/core/cullinane-hall.glb
-// (generator .agent/cullinane-hall/model.py; notes: research/buildings/cullinane-hall/spec.md).
+// (generator research/buildings/cullinane-hall/facades.py; notes: research/buildings/cullinane-hall/spec.md).
 // This module only provides colliders, the walkable wing landing / stair, the label and `replaces`
 // (no JS geometry: none was ever shipped, so there is no ?noglb fallback).
 export const meta = {
   name: 'Cullinane Hall', zh: '卡利南楼', region: 'core',
   sources: [
-    'mapillary:144231977684341', 'mapillary:520159972730081', 'mapillary:281275587037076', 'mapillary:742586306424112',
+    'mapillary:144231977684341', 'mapillary:520159972730081', 'mapillary:770402320513456', 'mapillary:281275587037076', 'mapillary:742586306424112',
     'bpda:BOS-QY8FY-OEYG7-6Z5PB', 'bpda:ortho-2023 (PDDL)', 'osm:w29741410', 'esri:world-imagery (reference only)',
   ],
 };
