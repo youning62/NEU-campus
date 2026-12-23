@@ -62,3 +62,40 @@ compare-f3_0 (NE corner + annex), compare-f0_0 (Forsyth; legacy generic Barletta
   wraps_collage_terrazzo, fascia_gables_annexroof, roof_hall, lamp_annex_door, roof_vents_units. The wraps
   texture is a packed 1024² JPEG.
 - Post-acceptance nit (2026-12-18): Huntington glass made more sky-reflective in Blender (glassLit day emissive #a7bed2 @ 0.42, roughness 0.12); compare-f5_3 re-shot. The collage is unchanged.
+
+## Facade campaign rebuild (2026-12-23): real geometry, Blender-only
+Script: `research/buildings/cabot-center/facades.py` (+ `bkit.py`), headless:
+`blender -b --python research/buildings/cabot-center/facades.py` -> `assets/blender/westvillage/cabot-center.blend`
+-> `tools/blender/blend2glb.py` -> `assets/glb/westvillage/cabot-center.glb`. The JS module is logic-only now
+(colliders: hall, annex, 3 generator boxes; label).
+
+### Measurements used (unchanged from round 2 unless noted)
+| element | value |
+|---|---|
+| hall eave / ridge | 11.4 m / 12.9 m, ridge parallel to Huntington at mid-depth, 0.6 m overhang, fascia 0.48 m (follows the gable slope) |
+| curtain wall | modules 1.93 m; heavy steel column every 2nd line 0.22 w x 0.30 deep, slim mullion 0.10 x 0.18 between; 5 pane rows, transoms 0.09; glass 0.12 m behind the frame face; ~15 % of panes with a slim intermediate bar (f5_3) |
+| Huntington base | cream block 0-4.8 m, sill ledge 4.64-4.8 (0.22 proj.), printed wrap 0.05-3.3 m as a mosaic of 0.35-1.3 x 0.3-1.1 m flat tiles (vertex colours, muted blue/white/grey, ~8 % red) |
+| NE base | block 0-3.3; terrazzo/granite wrap 12.8 x 3.0 m at the N corner (dark graphic part + light speckled last 4 m), red EXPERIENCE panel 5.1 x 0.78 m, raised outline glyph cells |
+| Forsyth base | white-painted 0-3.6 m up to Barletta's block (u 26.8), glazing from 3.6; behind Barletta's 4.9 m block glazing from 5.0 |
+| corners | 0.36 m steel corner posts close the recessed glass at all four hall corners |
+| annex | 7.8 m white-painted masonry, coping 0.12; N face: ribbon opening u 9.5-17.9 x 0-2.7 m recessed 0.18 with steel frames (transoms 0.45 / 2.25), glass double door u 14.75-16.65, joint band 3.0-3.12, lamp over the door; E face plain |
+| roof | white membrane hall roof, 2 round vents (BPDA ortho), dark annex roof with 4 units |
+
+### References per facade
+| facade | reference | compare |
+|---|---|---|
+| NW Huntington | Mapillary 1156555716743418 (frontal pano), 2345386932881120 (close oblique) | `compare/compare-f5-1156555716743418.png`, `compare/compare-f5-2345386932881120.png` |
+| SW Forsyth | Mapillary 1079031928513079 | `compare/compare-f0-1079031928513079.png` |
+| NE quad side + annex N | Mapillary 1630801858038049, 2327273371146741 | `compare/compare-f3-1630801858038049.png`, `compare/compare-f4-2327273371146741.png` |
+
+**No usable reference (inferred, please ask the owner for photos):** the SE wall above the annex strip (faces
+Barletta 2-3 m away), the annex east face (hidden by trees), and the NE base between the wrap and the annex.
+
+### Budget (isolated build `--only=ground,cabot-center`, same overhead pose)
+before: +10 draw calls, +1,453 tris (old GLB: flat walls, frames as 1-sided strips) -> after: +10 draw calls, +2,779 tris
+(10 materials, GLB 48 KB). Medium/large budget 80k: fine.
+
+### Open
+- The hall glass is opaque; the photos show the interior trusses and lights through it (not modelled).
+- The wrap and the mural are printed graphics in reality: modelled as flat coloured tiles (stylised), not images.
+- Compares: Mapillary GPS error 1-3 m; f5_1 is blocked by the station / a train in the game as in the photo.

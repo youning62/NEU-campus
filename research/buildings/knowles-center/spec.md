@@ -43,3 +43,40 @@ Projecting limestone portal 4.7 m wide x 5.6 m, 0.5 m deep, recessed glass door 
 - Penthouse is hidden behind the parapet from Huntington (geometry check: 22.6 m top at ~8 m setback), only the
   stack shows - as in the Commons photo.
 - Mapillary poses carry GPS error: f2_1 compare uses the pose nudged 2.7 m west along the facade; f1_0 2.5 m closer.
+
+## Facade campaign rebuild (2026-12-23): Blender geometry (first GLB)
+Script: `research/buildings/knowles-center/facades.py` (+ `bkit.py`), headless:
+`blender -b --python research/buildings/knowles-center/facades.py` -> `assets/blender/westvillage/knowles-center.blend`
+-> `blend2glb.py` -> `assets/glb/westvillage/knowles-center.glb` (new). The JS module is logic-only now: colliders
+(footprint to 19.8, Forsyth portal, courtyard vestibule), walkable landings / steps / ramp, labels.
+
+### Geometry (measurements as above, now modelled)
+- Piers: full-height glazed brick plane with real openings; strips 0.91 m recessed 0.38 m with brick reveals and head.
+- Strips: granite base panel 0-0.6, alternating vision glass (dark; ~38 % lit at night) / light spandrel panels per
+  BANDS (Huntington taller ground lite to 3.2), frame bars at every band line, side frames, a slim centre mullion.
+- Top band 16.8-19.8, parapet back faces, metal coping 0.08 m (0.04 out, 0.34 in), dark roof at 19.2.
+- Huntington bay 5.97 m: side lights recessed 0.55 with white transoms at every level, centre section 0.12 behind
+  the face with 4 white floor bands (0.18 proj.), white side frames, 4-column mullion grid, light fins, door pair with
+  pulls, white seal ring (r 0.95 / 0.6 rings + nib), raised dark lettering "ASA S. KNOWLES CENTER" (cap 0.28 m),
+  "NORTHEASTERN UNIVERSITY" (0.15), "SCHOOL OF LAW" (0.30) as real text geometry; landing 0.6 m + 3 steps, 7.4 m ADA
+  ramp along the wall to the east, rails, two wall lights.
+- Forsyth: limestone portal 4.7 x 5.6 m, 0.5 deep, cap, recessed lit glass door 2.3 x 3.6 with transom and mullions,
+  raised serif lettering "ETHEL & REUBEN / GRYZMISH HALL", downlight, landing + 3 steps 11 m wide, side rails.
+- South (UNVERIFIED): dark glazed bay 4 x 1.5 m modules with floor bars, 1-storey vestibule 5.6 x 4.2 x 4.4 m with a
+  recessed glazed front (frames, transom), coping, flat roof, lamp. West: 14 strips like Forsyth without the portal.
+- Penthouse 22.6 m (BPDA) with panel seams every ~1.5 m and cap, exhaust stack, roof units and hatches.
+
+### References per facade
+| facade | reference | compare |
+|---|---|---|
+| N Huntington (main) | Mapillary 1174601941657862 (frontal), 3232968613701946 (close, entrance bay); Commons 54954548995 (round 2 measurements) | `compare/compare-f2-1174601941657862.png`, `compare/compare-f2-3232968613701946.png`, `compare/night-huntington.png` |
+| E Forsyth | Mapillary 1620918306717514 (frontal, portal, 14 strips counted) | `compare/compare-f1-1620918306717514.png` |
+| W (to Stearns) | Mapillary 1693015855803269 (north end only) | `compare/compare-f3-1693015855803269.png` |
+| S courtyard | Mapillary 1492392956190587 (far, mostly hidden) | `compare/compare-f0-1492392956190587.png` |
+
+**No usable reference (inferred, please ask the owner for photos):** the south courtyard face (central bay and
+vestibule detail are from the Esri oblique only) and the south half of the west face.
+
+### Budget (isolated build, same overhead pose)
+before (JS kit meshes): +12 draw calls, +6,337 tris -> after (GLB): +11 draw calls, +14,117 tris (11 materials,
+GLB 176 KB). Medium budget 40k: fine.
