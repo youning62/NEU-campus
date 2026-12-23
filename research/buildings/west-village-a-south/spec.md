@@ -57,8 +57,8 @@ parapet band.
 | windows | single 1.25 × 1.55, double 2.45 × 1.55 (4 lights), sill 0.8. Pattern SDSSDSDSSD per 3.1 m bay | f2_0 / f3_1 |
 
 ### Budget (shot `--only=ground,<slug>`)
-Before (JS meshes): 10 draw calls, ~16.5k tris. After (GLB): 12 draw calls (12 materials), 34.7k tris
-(large-building budget 80k).
+Before (JS meshes): 10 draw calls, ~16.5k tris. After (GLB): 12 draw calls (12 materials), 28.4k tris (34.7k before
+the detail-by-height pass; large-building budget 80k).
 
 ### Compares (photo | game, `shot.mjs --exact`; the label carries the pose, including the GPS/levelling nudge)
 - `compare/compare-f1-2949916325388792.png`: Parker St north end, storefront and NORTHEASTERN letters (3 m back,
@@ -77,3 +77,14 @@ Before (JS meshes): 10 draw calls, ~16.5k tris. After (GLB): 12 draw calls (12 m
   from Tavern Way at about (-300, 312) facing WNW.
 - **Gateway interior (north wall ground floor) and vestibule detail**: seen only in deep shadow.
 - **Rooftop drum and units**: BPDA + Esri only.
+
+### Detail by height (lead update, brief section "Detail by height")
+`wvkit.py` decides the window detail by sill height:
+- **Zone A** (sill below 8.0 m: ground storey, storey 2, the storefronts, the entrance / gateway and everything
+  walkable): full detail. Reveals, frame ring with inner faces, mullion and transom boxes, full sill.
+- **Zone B** (sill 8.0-10.9 m, storey 3): recessed opening, frame and main mullion. No transoms.
+- **Zone C** (sill from 10.9 m, storey 4 and up): one inset panel per window. Reveal at the real depth, glass, a
+  flat frame and a simple sill; no mullions. Curtain and bay-window units up there keep their main grid only as
+  flat strips, because the bay and light counts read from the ground.
+
+Bay and window counts, positions and colours are unchanged.

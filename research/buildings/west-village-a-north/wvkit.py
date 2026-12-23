@@ -177,15 +177,26 @@ class Geo:
         if 't' in sides: self.quad(mat, P(u0, y1, w), P(u1, y1, w), P(u1, y1, w - d), P(u0, y1, w - d), (0, -1, 0))
         if 'b' in sides: self.quad(mat, P(u0, y0, w), P(u1, y0, w), P(u1, y0, w - d), P(u0, y0, w - d), (0, 1, 0))
 
-    def glazing(self, e, u0, u1, y0, y1, w, frame_mat, glass_mat, fw=0.08, fd=0.07, mv=(), mh=(), mw=None):
+    # detail by height (FACADE_CLOUD_BRIEF "Detail by height"): zone A < ZB full detail, zone B frame + main
+    # mullions (no transoms), zone C >= ZC one inset panel per window: glass + flat frame, no small mullions.
+    ZB, ZC = 8.0, 10.9   # by window sill: floor-3 sills 7.3-8.8 m (zone B), floor-4 sills >= 10.96 m (zone C) on A North / A South
+
+    def glazing(self, e, u0, u1, y0, y1, w, frame_mat, glass_mat, fw=0.08, fd=0.07, mv=(), mh=(), mw=None, flat_bars=None):
         """glass at plane w with a perimeter frame (ring, fw wide, fd proud of the glass) and mullions/transoms.
-        mv / mh: absolute u / y positions of mullions / transoms (centre lines)."""
+        mv / mh: absolute u / y positions of mullions / transoms (centre lines).
+        Zone C (y0 >= ZC): frame ring as flat front faces only and the given bars as flat strips (curtain walls and
+        bay units: their main grid reads from the ground); punched windows pass no bars there (see window())."""
         mw = mw or fw * 0.8
+        zc = y0 >= self.ZC if flat_bars is None else flat_bars
         self.rect(glass_mat, e, u0, u1, y0, y1, w)
         f = frame_mat; wf = w + fd
         # ring front faces
         self.rect(f, e, u0, u0 + fw, y0, y1, wf); self.rect(f, e, u1 - fw, u1, y0, y1, wf)
         self.rect(f, e, u0 + fw, u1 - fw, y0, y0 + fw, wf); self.rect(f, e, u0 + fw, u1 - fw, y1 - fw, y1, wf)
+        if zc:
+            for u in mv: self.rect(f, e, u - mw / 2, u + mw / 2, y0 + fw, y1 - fw, wf - 0.01)
+            for y in mh: self.rect(f, e, u0 + fw, u1 - fw, y - mw / 2, y + mw / 2, wf - 0.01)
+            return
         # ring inner faces (towards the glass centre)
         self.reveal(f, e, u0 + fw, u1 - fw, y0 + fw, y1 - fw, fd, wf)
         for u in mv:
@@ -196,12 +207,17 @@ class Geo:
     def window(self, e, u0, u1, y0, y1, wall_mat, frame_mat, glass_mat, depth=0.2, fw=0.08, fd=0.07,
                mv=(), mh=(), sill=None, head=None, w=0.0, reveal_mat=None):
         """recessed punched opening (the caller leaves the hole in the wall): reveals + framed glazing + sill/head.
-        sill/head: dict(mat, h, out, ext)."""
+        sill/head: dict(mat, h, out, ext). Detail by height: zone B drops transoms, zone C drops all bars and
+        keeps only the inset panel (reveals, glass, flat frame) and a simple sill."""
+        zc, zb = y0 >= self.ZC, self.ZB <= y0 < self.ZC
         self.reveal(reveal_mat or wall_mat, e, u0, u1, y0, y1, depth, w)
-        self.glazing(e, u0, u1, y0, y1, w - depth, frame_mat, glass_mat, fw, fd, mv, mh)
+        if zc: mv, mh = (), ()
+        elif zb: mh = ()
+        self.glazing(e, u0, u1, y0, y1, w - depth, frame_mat, glass_mat, fw, fd, mv, mh, flat_bars=zc)
         if sill:
             ext, h, out = sill.get('ext', 0.05), sill.get('h', 0.06), sill.get('out', 0.05)
-            self.box(sill['mat'], e, u0 - ext, u1 + ext, y0 - h, y0 + 0.005, w - depth + fd, w + out, skip=('back',))
+            sk = ('back', 'bottom', 'left', 'right') if zc else ('back',)
+            self.box(sill['mat'], e, u0 - ext, u1 + ext, y0 - h, y0 + 0.005, w - depth + fd, w + out, skip=sk)
         if head:
             ext, h, out = head.get('ext', 0.05), head.get('h', 0.1), head.get('out', 0.04)
             self.box(head['mat'], e, u0 - ext, u1 + ext, y1, y1 + h, w - 0.01, w + out, skip=('back', 'bottom'))

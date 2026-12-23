@@ -107,8 +107,8 @@ Collider change in the JS: the recess notch now spans s 22.4-26.8. The old drum 
 volume is inside the notch's solid part).
 
 ### Budget (shot at the f4_0 pose, `--only=ground,<slug>`)
-Before (JS meshes): 11 draw calls, ~13.4k tris. After (GLB): 13 draw calls (13 materials), 33.3k tris
-(large-building budget 80k).
+Before (JS meshes): 11 draw calls, ~13.4k tris. After (GLB): 13 draw calls (13 materials), 23.7k tris (33.3k before
+the detail-by-height pass; large-building budget 80k).
 
 ### Compares (photo | game, `shot.mjs --exact`; the label carries the pose)
 - `compare/compare-f4-1151522854154273.png`: outer arc, portal and bay column. The pano pose's pitch is nudged
@@ -125,3 +125,14 @@ Before (JS meshes): 11 draw calls, ~13.4k tris. After (GLB): 13 draw calls (13 m
 - **East end** (facade 3, faces ESE onto the plaza): aerial only. Need a photo from about (-255, 228), facing WNW.
 - **SW stub / glazed corner above A South**: seen only obliquely and at a distance.
 - **Roof equipment and penthouse**: BPDA + Esri only.
+
+### Detail by height (lead update, brief section "Detail by height")
+`wvkit.py` decides the window detail by sill height:
+- **Zone A** (sill below 8.0 m: ground storey, storey 2, the storefronts, the entrance / gateway and everything
+  walkable): full detail. Reveals, frame ring with inner faces, mullion and transom boxes, full sill.
+- **Zone B** (sill 8.0-10.9 m, storey 3): recessed opening, frame and main mullion. No transoms.
+- **Zone C** (sill from 10.9 m, storey 4 and up): one inset panel per window. Reveal at the real depth, glass, a
+  flat frame and a simple sill; no mullions. Curtain and bay-window units up there keep their main grid only as
+  flat strips, because the bay and light counts read from the ground.
+
+Bay and window counts, positions and colours are unchanged.
