@@ -1,0 +1,1 @@
+- stetson-west facades (2026-12-23 Blender rebuild): geometry measured from Mapillary panoramas (CC-BY-SA 4.0, Mapillary contributors; ids listed in research/buildings/stetson-west/spec.md and already credited above) and BPDA 3D massing BOS-IR2H6-GATAL-CZVEI (PDDL). Compare images in research/buildings/stetson-west/compare/ embed those Mapillary images (CC-BY-SA 4.0).

@@ -96,3 +96,39 @@ Site fences, Hemenway St NEU banner pole, information pylon, garden court landsc
 - Legacy straight footway (-54.8,-124.1)→(-85.7,-161.9) hidden via `hidesRoads`; its quad-side stub
   (-54.8,-124.1)→(-66.07,-141.97) is redrawn as the 5 m asphalt drive with curbs (f4 shows the drive continuing into the quad) — the
   speare-stetson-quad item may replace it.
+
+## Facade campaign 2026-12-23: Blender geometry (`facades.py`)
+Source of truth is now `assets/blender/north/stetson-east.blend`, built by `research/buildings/stetson-east/facades.py`
+(headless, shared kit `research/buildings/speare-hall/fkit.py`), exported to `assets/glb/north/stetson-east.glb`.
+The JS module splits its meshes: `B` = the building (replaced by the GLB), `Bs` = `stetson-east-site:*` (Hemenway
+fence, both court landscapes, connector entrance stair, name letters, N banner + bracket, Eatery sign, lamps), kept in
+the collection `stetson-east_site_js`.
+
+Modelled as geometry: white painted brick piers 1.4 m / strips 2.1 m recessed 0.35 m (pitch 3.5) with charcoal back
+panels, per floor a 1.6 m bronze-framed window (centre mullion when wider than 1.6 m, hopper rail 0.5 m above the
+sill, sill flashing), spandrel joint lines at the floor levels, occasional through-wall AC units; end walls with
+0.15 m strip recesses and the exit door; party wall with Stetson West inset 0.1 m with returns; dark metal coping
+0.22 m with back face over the roof; rooftop bulkheads (painted brick, coping, access door); dining connector with
+posts, beam, fascia, two-light glass bays, recessed glazed double doors.
+
+**Change from round 2 (photo evidence):** the five roof monitors are now flat-topped clerestory boxes (3.4 m wide,
+top 8.5 m, set 0.6 m behind the north fascia, 17 m long) with dark glazed north ends, light concrete top band and
+corner posts, dark metal sides with clerestory glazing - Mapillary 1130083589873861 (Hemenway St, frontal f10)
+shows boxes, not pitched gables. The connector's north posts are dark (same photo); beam and fascia stay light concrete.
+
+| | before (JS) | after (GLB) |
+|---|---|---|
+| draw calls | 9 | 17 (11 building materials + 6 site) |
+| tris | 14.2k | 19.7k (15.0k building + 4.7k site) |
+
+Compares (`compare/`): f0 2008689136469144, f6 1635230717752894, f4 1187126350541681 (Eatery court), f10
+1130083589873861 (north court / connector), f3 1660391755868144, f8 1130083589873861.
+
+### References per facade (fetch_mapillary indices)
+- Frontal: f0 W wing Hemenway end, f4 Eatery (connector S), f6 E wing Speare Pl end, f10 connector N.
+- Oblique only: f2 W wing S end (53 deg), f3 W wing inner (47 deg), f8 E wing Hemenway end (50 deg), f9 (16-29 deg).
+- **No reference: f7, E wing outer ENE face (62.1 m, parking lot)** - blocked by the Hemenway / Gainsborough rows in
+  every candidate; copied pier/strip rhythm (16 strips). Needs an owner photo from the parking lot east of the wing,
+  facing WSW.
+- **No reference: f5 / f11 (short inner faces next to the connector)** and **f1 W wing WSW back face** (only Stetson
+  West is visible in f1_0/f1_1). Modelled with the long-face rhythm.

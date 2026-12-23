@@ -56,3 +56,40 @@ Mapillary (CC-BY-SA 4.0): 1463261602569611, 1798955031189333, 1433904271788245, 
 - U-court only (inside the wings): arcade walk + U path (concrete), lawn with rounded S end, planting beds + hedges along
   the walls, black iron fence 1.5 m S of the wing-end line from the W wing W corner to the E wing E corner, openings at both
   path legs (W one with an open gate leaf). `hidesAreas: ['Northeastern University Wiffle Ball Field']`.
+
+## Facade campaign 2026-12-23: Blender geometry (`facades.py`)
+Source of truth is now `assets/blender/north/speare-hall.blend`, built by `research/buildings/speare-hall/facades.py`
+(headless; shared kit `fkit.py` in this folder, also used by stetson-east / stetson-west), exported to
+`assets/glb/north/speare-hall.glb`. The JS module splits its meshes: `B` = the building (replaced by the GLB),
+`Bs` = `speare-hall-site:*` (U-court, fence + gate, N terrace / stair / ramp / rails, black canopy at the E wing N end,
+red N banners). The site meshes are imported once into the collection `speare-hall_site_js` and kept on re-runs.
+
+Modelled as geometry (no textures): every strip is a 0.15 m recess with a charcoal back panel, per floor a bronze
+framed window (frame 0.05 m, glass 0.035 m in front of the panel, frame face 0.08 m), mullions (ends: narrow-wide-narrow
+at 0.27/0.73; long sides: centre mullion + transom 0.5 m below the head), projecting metal sill flashing, spandrel
+joint lines at the floor levels; louvred AC sleeves recessed 0.04 m beside the strips on the outer long faces
+(floors 2-4); dark metal coping (0.44 m band, 0.05 m projection, back face over the roof); courtyard doors with
+glazing, bronze frames and cast-stone canopies; arcades with semicircular cut openings, 1.0 m deep soffits, cast-stone
+rings (0.18 m, 0.04 m proud), jamb strips and projecting imposts, dark bay back walls with glazed double doors,
+sidelights, transom and fan glazing with bars; penthouses with dark coping and louvre bands.
+Measurements unchanged from the sections above (sills 0.5/3.4/6.3/9.2/12.1, window 1.75, strip top 14.0, coping
+16.0 / 15.6, commons 7.0, 7 arches on 0.62 m piers, ends 3 strips x 2.23 m @ 3.42, long sides 12 x 1.6 m).
+
+| | before (JS) | after (GLB) |
+|---|---|---|
+| draw calls | 8 | 17 (12 building materials + 5 site) |
+| tris | 11.3k | 21.8k (17.5k building + 4.2k site) |
+
+Compares (`compare/`, Mapillary CC BY-SA 4.0 vs game, `tools/shot.mjs --exact`, vfov 70, feet = pano height 2.3 - 1.68 + 0.15):
+f1 2162717437759163, f3 1167258102925506, f5 1798955031189333, f7 1187126350541681 (N arcade), f4 3510169259191760,
+f6 1497837965524234, f2 1715580529935786. Element check: strip counts (ends 3, long sides 12), 5 window rows,
+7 arches per arcade, coping line, commons height and wing heights match; colours from spec.
+
+### References per facade (fetch_mapillary indices)
+- f1 W-wing S end, f3 commons S arcade, f5 E-wing S end, f7 N side (N arcade + wing ends): frontal 2026-11 panoramas.
+- f2 / f4 wing inner sides: oblique only (49-55 deg); f6 E wing ENE (Opera Pl): oblique only (63 deg).
+- **No reference: f0, W wing WSW face (42.8 m, service lane towards Marino)** - modelled with the same 12-strip rhythm
+  as f6. Needs an owner photo (stand in the service lane west of Speare, facing ENE).
+- **E wing N end, ground floor (black canopy / enclosure)**: only the 2019 perspective 527064248318455 (64 deg) and the
+  edge of f7_0; size and AC units unverified.
+- Roof equipment and penthouses: BPDA only (not visible from the ground in the references).

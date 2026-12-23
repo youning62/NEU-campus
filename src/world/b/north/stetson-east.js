@@ -212,6 +212,9 @@ export async function build(ctx) {
   _seed = 12345;
   ROOF_Y = 15.2; TOP = 16.0; STRIP_TOP = 14.5; FLOORS = [0, 3.3, 6.2, 9.1, 12.0];
   const B = new Batch();
+  // Bs: site / landscape / signs / lamps (kept from JS in the Blender source, see research/buildings/stetson-east/facades.py);
+  // B: the building itself (replaced by the Blender facades when the GLB exists)
+  const Bs = new Batch();
   const S = new Signs(1024, 512);
 
   // ------------------------------------------------------------------------------------------- west wing
@@ -227,9 +230,9 @@ export async function build(ctx) {
   ['STETSON', 'HALL', 'EAST'].forEach((t, i) => {
     const r = S.text(t, { font, fg: '#34312e', h: 64, pad: 4 });
     const hm = 0.11, wm = hm * r.aspect;
-    S.quad(B, w0, 1.0 + wm / 2, 2.55 - i * 0.16, hm, r, { w: 0.02 });
+    S.quad(Bs, w0, 1.0 + wm / 2, 2.55 - i * 0.16, hm, r, { w: 0.02 });
   });
-  for (const u of [3.4, 10.3, 13.7]) lamp(B, w0, u, 2.8, { s: 0.6 });
+  for (const u of [3.4, 10.3, 13.7]) lamp(Bs, w0, u, 2.8, { s: 0.6 });
   // red NEU "N" banner on a black bracket at the NE corner (f0, f9_0), hanging just past the corner
   const nb = S.draw(160, 240, (g, x, y) => {
     g.fillStyle = '#c8102e'; g.fillRect(x, y, 160, 240);
@@ -237,11 +240,11 @@ export async function build(ctx) {
     g.lineWidth = 6; g.strokeStyle = '#ffffff'; g.fillStyle = '#e9d9d9';
     g.fillText('N', x + 80, y + 128); g.strokeText('N', x + 80, y + 128);
   });
-  S.quad(B, w0, -0.75, 5.0, 1.8, nb, { w: 0.42, wm: 1.2 });
+  S.quad(Bs, w0, -0.75, 5.0, 1.8, nb, { w: 0.42, wm: 1.2 });
   const w0r = new Frame(W_NW, W_NE);                                    // back side (seen from the court)
-  S.quad(B, w0r, w0.len + 0.75, 5.0, 1.8, nb, { w: -0.40, wm: 1.2 });
-  B.box(M.metal, COPING, w0, -1.45, 0.05, 6.8, 6.86, 0.38, 0.44);        // bracket arm
-  B.box(M.metal, COPING, w0, -0.05, 0.05, 6.6, 7.0, 0, 0.44);            // wall plate
+  S.quad(Bs, w0r, w0.len + 0.75, 5.0, 1.8, nb, { w: -0.40, wm: 1.2 });
+  Bs.box(M.metal, COPING, w0, -1.45, 0.05, 6.8, 6.86, 0.38, 0.44);        // bracket arm
+  Bs.box(M.metal, COPING, w0, -0.05, 0.05, 6.6, 7.0, 0, 0.44);            // wall plate
   const westPoly = [W_NE, W_NW, W_SW, W_SE];
   flatRoof(B, westPoly, ROOF_Y, { color: ROOF });
 
@@ -269,7 +272,7 @@ export async function build(ctx) {
   const nUs = [0, 1, 2, 3, 4, 5].map((i) => (cn.len * i) / 5);
   const stairU = (nUs[2] + nUs[3]) / 2;
   connFace(B, cn, nUs, { frame: '#bdb9b0', beamY: 3.9, fascia0: 5.7, door: stairU, doorW: 1.9, plinthTop: 1.2, low: 'fixed', pw: 0.26 });
-  stoop(B, cn, stairU, { y0: 0, top: 1.2, wb: 2.6, land: 1.2, mat: M.stone, color: '#b9b5ac', rail: '#e8e6e0', ctx });
+  stoop(Bs, cn, stairU, { y0: 0, top: 1.2, wb: 2.6, land: 1.2, mat: M.stone, color: '#b9b5ac', rail: '#e8e6e0', ctx });
   // south face (Speare Pl garden court): dark bronze frame, The Eatery entrance
   const sUs = [0, 1, 2, 3, 4].map((i) => (cs.len * i) / 4);
   const doorU = 15.5;
@@ -280,8 +283,8 @@ export async function build(ctx) {
     g.font = '700 54px Helvetica, Arial, sans-serif'; g.fillText('THE EATERY', x + 210, y + 46);
     g.font = '400 28px Helvetica, Arial, sans-serif'; g.fillText('at Stetson East', x + 210, y + 94);
   });
-  S.quad(B, cs, doorU, 2.9, 0.8, eat, { w: 0.06 });
-  for (const s of [-1, 1]) lamp(B, cs, doorU + s * 1.6, 2.3, { s: 0.7 });
+  S.quad(Bs, cs, doorU, 2.9, 0.8, eat, { w: 0.06 });
+  for (const s of [-1, 1]) lamp(Bs, cs, doorU + s * 1.6, 2.3, { s: 0.7 });
   // roof + 5 pitched glass skylight ridges (aerial: row of ridges across the link; BPDA 8.5 peaks / 7.5 valleys),
   // ridge lines parallel to the wings, 17 m long from the north face; metal upstands, ridge caps and gable ends.
   flatRoof(B, [C_SW, C_SE, C_NE, C_NW], CONN_H, { color: '#6e6c67' });
@@ -313,7 +316,7 @@ export async function build(ctx) {
   const ldir = [lot[2][0] - lot[1][0], lot[2][1] - lot[1][1]];
   const corner = meet(e0p, e0dir, lot[1], ldir);
   const lotS = [lot[0][0] + (lot[1][0] - lot[0][0]) * 0.3, lot[0][1] + (lot[1][1] - lot[0][1]) * 0.3];
-  fence(B, ctx, [lotS, corner, w0.xz(-3.5, 2.6)]);
+  fence(Bs, ctx, [lotS, corner, w0.xz(-3.5, 2.6)]);
   // (no fence along the east wing's Hemenway-side end: the OSM drive runs within ~2.5 m of that wall)
 
   // ------------------------------------------------------------------------------------------- north court
@@ -321,23 +324,23 @@ export async function build(ctx) {
   // loop to the connector stair, shrub beds along the court walls, lawn. No trees (site trees are not modelled).
   const loop = [[-112.8, -214.0], [-105.8, -211.2], [-105.3, -207.3], [-104.0, -204.7], [-101.1, -202.2], [-97.1, -202.1], [-94.4, -203.8], [-93.0, -206.8], [-92.8, -210.7], [-87.4, -214.3]];
   const court = [W_NE, C_NW, C_NE, E_NW, w0.xz(-3.5, 2.6)];
-  fill(B, M.dark, '#5d7344', court, 0.012);
-  ribbon(B, M.roof, '#3a3a3c', loop, 5.0, 0.03);
-  curb(B, offsetLine(loop, 2.55)); curb(B, offsetLine(loop, -2.55).slice(1, -1));
+  fill(Bs, M.dark, '#5d7344', court, 0.012);
+  ribbon(Bs, M.roof, '#3a3a3c', loop, 5.0, 0.03);
+  curb(Bs, offsetLine(loop, 2.55)); curb(Bs, offsetLine(loop, -2.55).slice(1, -1));
   // island: round bed with low shrubs
   const isl = Array.from({ length: 12 }, (_, i) => [-99.0 + 1.8 * Math.cos(i * Math.PI / 6), -207.2 + 1.8 * Math.sin(i * Math.PI / 6)]);
-  fill(B, M.dark, '#4a3b2e', isl, 0.05);
-  curb(B, [...isl, isl[0]], { y0: 0, h: 0.15, t: 0.15 });
-  for (let i = 0; i < 5; i++) shrub(B, -99.0 + Math.cos(i * 1.26) * 0.9, -207.2 + Math.sin(i * 1.26) * 0.9, 0.45 + rnd() * 0.2, '#46623a');
+  fill(Bs, M.dark, '#4a3b2e', isl, 0.05);
+  curb(Bs, [...isl, isl[0]], { y0: 0, h: 0.15, t: 0.15 });
+  for (let i = 0; i < 5; i++) shrub(Bs, -99.0 + Math.cos(i * 1.26) * 0.9, -207.2 + Math.sin(i * 1.26) * 0.9, 0.45 + rnd() * 0.2, '#46623a');
   // paved walk: stair foot -> loop
   const sf = cn.xz(stairU, 1.2 + 7 * 0.3), lp = [-97.6, -199.7];
-  ribbon(B, M.stone, '#c4beb2', [sf, lp], 2.6, 0.04);
+  ribbon(Bs, M.stone, '#c4beb2', [sf, lp], 2.6, 0.04);
   // shrub beds against the court walls (both sides of the stair on the connector face)
   const w11 = new Frame(C_NW, W_NE), e9n = new Frame(E_NW, C_NE);
-  bed(B, w11, 0.6, w11.len - 0.4, 0.2, 2.0);
-  bed(B, e9n, 3.0, e9n.len - 0.6, 0.2, 2.0);
-  bed(B, cn, 0.6, stairU - 2.0, 0.4, 2.2);
-  bed(B, cn, stairU + 2.0, cn.len - 0.6, 0.4, 2.2);
+  bed(Bs, w11, 0.6, w11.len - 0.4, 0.2, 2.0);
+  bed(Bs, e9n, 3.0, e9n.len - 0.6, 0.2, 2.0);
+  bed(Bs, cn, 0.6, stairU - 2.0, 0.4, 2.2);
+  bed(Bs, cn, stairU + 2.0, cn.len - 0.6, 0.4, 2.2);
 
   // ------------------------------------------------------------------------------------------- south court
   // Eatery court between the wings, open to the Speare quad; boundary = straight line W_SE–E_SW across the wing ends.
@@ -347,25 +350,25 @@ export async function build(ctx) {
   const Fw = new Frame(W_SE, C_SW);                        // u: court line (0) -> Eatery face (32.9); w: into court
   const P = (u, w) => Fw.xz(u, w);
   const southCourt = [W_SE, C_SW, C_SE, E_SW];
-  fill(B, M.dark, '#5d7344', southCourt, 0.012);
+  fill(Bs, M.dark, '#5d7344', southCourt, 0.012);
   const LC = [25.0, 11.5], LR = 4.0;                       // loop centre / centreline radius (u, w)
   const circ = (r, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; return P(LC[0] + r * Math.cos(a), LC[1] + r * Math.sin(a)); });
   const stem = [P(6.0, 8.8), P(9.0, 7.6), P(14.0, 7.3), P(20.5, 7.5), P(25.0, 7.5)];
-  ribbon(B, M.roof, '#3a3a3c', [...stem, ...circ(LR, -90, 250, 34).slice(1)], 5.0, 0.03);
-  curb(B, offsetLine(stem.slice(0, 4), 2.55)); curb(B, offsetLine(stem.slice(0, 4), -2.55));
-  curb(B, circ(LR + 2.55, -62, 238, 30));                  // outer edge of the loop (gap where the stem joins)
+  ribbon(Bs, M.roof, '#3a3a3c', [...stem, ...circ(LR, -90, 250, 34).slice(1)], 5.0, 0.03);
+  curb(Bs, offsetLine(stem.slice(0, 4), 2.55)); curb(Bs, offsetLine(stem.slice(0, 4), -2.55));
+  curb(Bs, circ(LR + 2.55, -62, 238, 30));                  // outer edge of the loop (gap where the stem joins)
   const isl2 = circ(2.0, 0, 360, 14);
-  fill(B, M.dark, '#4a3b2e', isl2, 0.05);
-  curb(B, isl2, { y0: 0, h: 0.15, t: 0.15 });
-  for (let i = 0; i < 6; i++) { const [x, z] = P(LC[0] + Math.cos(i * 1.05) * 1.0, LC[1] + Math.sin(i * 1.05) * 1.0); shrub(B, x, z, 0.5 + rnd() * 0.25, '#46623a'); }
+  fill(Bs, M.dark, '#4a3b2e', isl2, 0.05);
+  curb(Bs, isl2, { y0: 0, h: 0.15, t: 0.15 });
+  for (let i = 0; i < 6; i++) { const [x, z] = P(LC[0] + Math.cos(i * 1.05) * 1.0, LC[1] + Math.sin(i * 1.05) * 1.0); shrub(Bs, x, z, 0.5 + rnd() * 0.25, '#46623a'); }
   // concrete apron from the loop to the Eatery doors (door at w = doorU on the Eatery face u = 32.9)
-  fill(B, M.stone, '#c4beb2', [P(30.6, doorU - 3), P(Fw.len, doorU - 3), P(Fw.len, doorU + 3), P(30.0, doorU + 3)], 0.04);
+  fill(Bs, M.stone, '#c4beb2', [P(30.6, doorU - 3), P(Fw.len, doorU - 3), P(Fw.len, doorU + 3), P(30.0, doorU + 3)], 0.04);
   // shrub beds: west wing (left in f4), east wing, Eatery face either side of the apron
-  bed(B, Fw, 1.0, Fw.len - 1.0, 0.3, 3.6);
+  bed(Bs, Fw, 1.0, Fw.len - 1.0, 0.3, 3.6);
   const e5 = new Frame(C_SE, E_SW);
-  bed(B, e5, 0.8, e5.len - 0.8, 0.3, 2.4);
-  bed(B, cs, 4.2, doorU - 3.4, 0.4, 1.3);
-  bed(B, cs, doorU + 3.4, cs.len - 0.6, 0.4, 1.3);
+  bed(Bs, e5, 0.8, e5.len - 0.8, 0.3, 2.4);
+  bed(Bs, cs, 4.2, doorU - 3.4, 0.4, 1.3);
+  bed(Bs, cs, doorU + 3.4, cs.len - 0.6, 0.4, 1.3);
 
   // ------------------------------------------------------------------------------------------- colliders, labels
   collide(ctx, westPoly, 16.0);
@@ -378,4 +381,5 @@ export async function build(ctx) {
     teleport: { x: ev[0], z: ev[1], yaw: Math.atan2(-(ep[0] - ev[0]), -(ep[1] - ev[1])) } });
 
   finish(ctx, B, 'stetson-east');
+  finish(ctx, Bs, 'stetson-east-site');
 }
