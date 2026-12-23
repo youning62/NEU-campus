@@ -232,3 +232,41 @@ Blender generator: `research/buildings/snell-library/undercroft/build_undercroft
     - the café storefront is angled, (48,9.5) → (49.3,14.3) → (45.7,21.3) → (45.7,28.5), from back-projected curb line, mullion feet and tables;
     - café glass T+0.5..T+2.35 on a granite curb and wood band (the round-9 "3.0 m" was a distance artefact);
     - stainless #b9b6ae.
+
+## Facade campaign 2026-12-23 (exterior above grade)
+Script: `research/buildings/snell-library/facades.py` (headless, re-runnable, idempotent). Order:
+JS shell -> `undercroft/build_undercroft.py` -> `facades.py` -> `tools/blender/blend2glb.py`. If the undercroft lane rebuilds
+the .blend from a fresh shell, `facades.py` must be run again after it (scene flags `neu_facades_shell_stripped` and
+`neu_fx_upper_rects` are reset by a fresh shell). `--shell <shell.blend>` restricts deletion to JS-shell faces; the
+2026-12-23 run with it spared 0 faces, i.e. no undercroft face lies in the deletion band.
+
+What is replaced: the shell's flat walls with atlas-bitmap windows on every exterior wall line, above the protected
+height of that line. Protected (undercroft lane, untouched): below 4.6 on the NW low-wing arcade, below the 7.9 soffit
+in the NW entrance void (plan u 33.7-46.7) and on e2/e3, below F2 4.45 elsewhere on the entrance block, e1, the jogs, e4,
+the porch face and the SW notch of main edge 0; below T 1.1 everywhere else (dark granite plinth object never touched).
+New objects: `fx-precast` (material `precast_grey`, copy of the kit precast map), `fx-glass` (`glassLit_blue_grey`
+#3d5263), `fx-frame` (`alu_dark_bronze` #33312e). +3 draw calls.
+
+Vocabulary (all openings are holes in the wall with reveals, frames, mullions and precast sills):
+| element | measurement | source |
+|---|---|---|
+| punched lite | 1.3 x 1.75 (F2 6.05-7.8, F3 10.1-11.85), reveal 0.28, narrow vent mullion at 22 % from the left, continuous sill 0.1 x 0.06 per group | snell-33 (crop), Commons 01 |
+| low wing | 5 bays x 6.31, 3 lites at 1.95 pitch per bay, 0.7 m bay pier strips 5.3-15.8, fascia beam 4.6-5.3 proud 0.10 | snell-33, court-27, Commons 01 |
+| entrance block F4 | 8 lites 1.2 x 1.29 (14.81-16.09) in two groups of 4, pitch 1.92 (s from tower: 1.07-2.30 ... 15.25-16.45) | Commons 05 at 35 px/m h / 37.5 px/m v |
+| entrance ribbon | s 0.95-16.45, 9.92-11.89, 11 lites, transom 10.37, reveal 0.32, precast sill 0.14 | Commons 05 |
+| entrance piers | s 0-0.95 and 16.5-17.4, proud 0.12, 4.45-19.0; pilaster 8.42-9.05 between F4 groups | Commons 05 |
+| W e2/e3 | 7.1 m bays between 1.2 m pilasters (u 0.2 / 7.3 on e3, corner on e2), per bay F3 ribbon 6-7 lites 9.92-11.89 + F4 group of 4 lites 1.0 m at 1.52 | Commons 04, isec-exp-22 |
+| W e1 | piers on column lines v 4.4/10.6/16.8/22.55 (0.9 wide, proud 0.07), per bay 3 lites F2/F3 + 4 lites 1.05 F4, single lites by the porch | JS layout (prior round), Commons 04 (partly hidden) |
+| tower | 0.5 m NW corner face = full-height slot glazing T+0.15-22.45 (reveal 0.45, bars at 7.7 and every reveal); 2-storey glazed base T+0.15-6.9 on the NNE/N/WNW faces with 0.32 m slab bar at 4.45; ENE face one-storey window 0.45-4.35; base band 6.9/7.5-7.9; projecting reveals (0.12 x 0.05) at 9.85 + 2.25 k; cap band | Commons 01/05, snell-34 (slot sits between the N and WNW faces: face-visibility check against refs 01 and 05) |
+| set-back top floor | 86 of the shell's 124 atlas lites (21.5-22.8) cut into the BPDA walls as recessed windows; the other 38 sat on BPDA faces that were not coplanar within 6 cm and were dropped (open question) | BPDA mesh, Esri (reference) |
+| loading dock | roll-up doors (ribbed curtain, guides) main edge 13 s 1.2-4.8 and NE wing edge 5 s 1.6-5.6, canopy | JS layout, no photo |
+| parapets | inner faces 0.3 in, coping 0.1 x 0.37 with drip lip; strip at the roof membrane against taller neighbours | BPDA levels |
+
+Facades without usable references (layout kept from the JS round, not verified): SSE sawtooth on the rail cut (only the
+obstructed 2019 Mapillary pano from Columbus Ave), SW wing south and west faces, NE / service faces toward Curry
+(main edges 12-13, NE wing), the main-block faces above the low wings (edges 11, 14 and 0) and the set-back top floor.
+The lead should ask the owner for photos of: (1) the SSE facade from the Ruggles side / Columbus Ave bridge, (2) the NE
+service side from the Curry loading court, (3) the SW wing from the ISEC deck looking east.
+
+Open questions: e1 window grouping (Commons 04 hints at 4-lite groups on F3); NE wing exact bay rhythm; whether the
+main block has windows above the low-wing roofs (16.6-17.8 kept from JS).
