@@ -4,8 +4,7 @@
   1125
  ],
  "fixed": {
-  "eye": 1.6,
-  "hfov": 100
+  "eye": 1.6
  },
  "guess": {
   "x": 178.5,
@@ -13,7 +12,7 @@
   "eye": 1.6,
   "yaw": 90,
   "pitch": 3,
-  "hfov": 100
+  "hfov": 95
  },
  "landmarks": [
   {
@@ -49,46 +48,40 @@
  ],
  "project": [
   {
-   "name": "trunk base (photo u1080 v835)",
-   "x": 172.3,
-   "z": 116.4,
-   "y": 0
+   "name": "truck0 front centre y1.5",
+   "x": 152.9533810807325,
+   "z": 131.0816764298285,
+   "y": -0.7999999999999998
   },
   {
-   "name": "conifer base (photo u1260 v870)",
-   "x": 173.0,
-   "z": 115.4,
-   "y": 0
+   "name": "truck0 rear centre y1.5",
+   "x": 146.26661891926753,
+   "z": 134.4783235701715,
+   "y": -0.7999999999999998
   },
   {
-   "name": "bollard base (photo u985 v1035)",
-   "x": 174.86,
-   "z": 116.97,
-   "y": 0
+   "name": "truck1 front centre y1.5",
+   "x": 155.06338108073248,
+   "z": 135.22167642982848,
+   "y": -0.7999999999999998
   },
   {
-   "name": "tip curb front (photo u1100 v1070)",
-   "x": 175.47,
-   "z": 116.57,
-   "y": 0.15
+   "name": "truck1 rear centre y1.5",
+   "x": 148.37661891926751,
+   "z": 138.6183235701715,
+   "y": -0.7999999999999998
   },
   {
-   "name": "tip curb north at x174.8 (photo u1450 v985)",
-   "x": 174.8,
-   "z": 115.32,
-   "y": 0.15
+   "name": "scrim end0 y-1",
+   "x": 147.03,
+   "z": 126.63,
+   "y": -1.2999999999999998
   },
   {
-   "name": "fence near end (photo u840 v1080)",
-   "x": 175.3,
-   "z": 117.45,
-   "y": 0.15
-  },
-  {
-   "name": "fence at pillar (photo u765 v800)",
-   "x": 170.9,
-   "z": 118.75,
-   "y": 0
+   "name": "scrim end1 y-1",
+   "x": 149.49,
+   "z": 131.43,
+   "y": -1.2999999999999998
   }
  ],
  "note": "Curry's S corner (134.4,109.8) was tried as a 5th landmark and rejected (-134 px): the building edge at u 1290 is not that OSM vertex (Curry's cantilever / the Snell N wing hide it)."

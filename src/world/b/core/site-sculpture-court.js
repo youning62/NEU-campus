@@ -97,9 +97,9 @@ export async function build(ctx) {
   const tBox = (x, z, a, by, len, w, off) => C.addBox(x + Math.cos(a) * off, z + Math.sin(a) * off, len, w, -a, by - 0.4, by + 3.7);
   for (const [x, z, a, by] of pr.trucks) tBox(x, z, a, by, 7.0, 2.45, -0.2);
   { const [x, z, a, by] = pr.compactor; tBox(x, z, a, by, 3.7, 2.2, 0); }
-  for (const [x, z, a] of pr.chillers) C.addBox(x, z, 7.2, 2.5, -a, DY, DY + 3.6);
+  for (const [x, z, a, by = DY] of pr.chillers) C.addBox(x, z, 7.2, 2.5, -a, by, by + 3.9);   // round 7: on the upper ramp (base y per trailer)
   if (pr.dockx) C.addPolygon(pr.dockx.poly, DY, pr.dockx.top);                          // one-storey dock extension (doors on its face)
-  C.addPolyline(pr.scrim, DY, DY + 2.05);                                           // scrim fence + banner
+  { const sy = pr.scrimY ? (pr.scrimY[0] + pr.scrimY[1]) / 2 : DY; C.addPolyline(pr.scrim, sy, sy + 2.05); }   // scrim fence + banner
   // walkable: the ramp and the dock floor sit below the ground plane; the engine's walkable.heightAt never returns
   // less than 0, so inside the pit outline the surface height comes from here (wrapper, pit polygon only)
   ctx.walkable.addFn(PLAN.ramp.poly, pitY);
@@ -125,7 +125,8 @@ export async function build(ctx) {
     const root = ctx.scene.children.find((o) => (o.userData.module === NAME || o.userData.module === 'b/' + NAME) && o.userData.glb);
     if (!root) return;
     done = true;
-    root.traverse((o) => { if (o.isMesh) o.renderOrder = -2; });
+    // bed mulch (flat, untextured, raised 0.24 m in island 15) showed shadow-acne stripes in the sun: no shadows on it
+    root.traverse((o) => { if (o.isMesh) { o.renderOrder = -2; if (/^court-mulch/.test(o.material && o.material.name || '')) { o.castShadow = false; o.receiveShadow = false; } } });
     const sh = new THREE.Shape((PLAN.cap || PLAN.pit).map(([x, z]) => new THREE.Vector2(x, -z)));   // pit + the court-side grass strip
     const g = new THREE.ShapeGeometry(sh).rotateX(-Math.PI / 2).translate(0, 0.12, 0);
     const cap = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
