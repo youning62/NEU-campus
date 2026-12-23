@@ -388,6 +388,7 @@ sys.path.insert(0, REPO + '/tools/blender'); import treekit
 KB = treekit.Batch('site-sculpture-court:trees', leaves=True)   # r12: season leaf layer (src/world/lib/seasonal.js recolours / hides 'leaf_*')
 for ti, (k, x, z, h, r) in enumerate(pr.get('trees', [])):
     y0 = YBED if any(_SP(b).contains(SPt(x, z)) for b in P['beds']) else 0.0
+    if k == 'pconifer': y0 = P['DY']   # r13: rooted on the dock floor (pit NW corner, court-15)
     loc = (x, -z, y0); sd = 100 + ti
     if k == 'decid' and r >= 0.33: KB.bare_tree(sd, h, dbh=0.5, form='vase', loc=loc, crown_base=5.5, bark='#675d53')   # round 8: grey-brown bark, ~0.6 m at the base (court-22 / court-24 pale trunk)   # round 6b: dark grey-brown, broad spreading crown   # court-22 mature trunk ~0.7 m dbh   # court-22 mature trunk: clear to ~8 m
     elif k == 'decid': KB.bare_tree(sd, h, dbh=min(0.7, 2 * r * 1.1), form='oval', loc=loc)
@@ -401,6 +402,9 @@ for ti, (k, x, z, h, r) in enumerate(pr.get('trees', [])):
         KB.conifer(sd, h * 1.1, kind='spruce', loc=loc, leaf_tint=[(0.42, 0.60, 0.27), (0.48, 0.65, 0.31)])   # pointed top
         KB.conifer(sd + 41, h * 0.95, kind='yew', loc=loc, leaf_tint=[(0.40, 0.58, 0.26), (0.46, 0.63, 0.30)])   # dense light core (the spruce alone reads as a sprig)
     elif k == 'conifer': KB.conifer(sd, h, kind='yew' if h < 3.5 else ('fir' if ti % 2 else 'spruce'), loc=loc)
+    elif k == 'pconifer': KB.conifer(sd, h, kind='spruce' if ti % 2 else 'fir', loc=loc)
+    elif k == 'juniper':   # r13 (court-17 right): dense dark-green juniper / yew masses in the Curry strip
+        KB.conifer(sd, h, kind='yew', loc=loc, leaf_tint=[(0.16, 0.27, 0.11), (0.20, 0.32, 0.13), (0.24, 0.36, 0.16)])
     elif k == 'redwood': KB.conifer(sd, h, kind='dawn_redwood', loc=loc)
     elif k == 'dconifer':   # court-22: dense conical evergreen at the island tip (two overlapping spruce card sets)
         KB.conifer(sd, h * 1.05, kind='spruce', loc=loc); KB.conifer(sd + 37, h * 0.85, kind='yew', loc=loc, leaf_tint=[(0.20, 0.33, 0.15), (0.24, 0.37, 0.17)])   # round 8: dense compact ~3 m (pointed spruce + a dense yew-card core); round 9: lighter green core
@@ -458,6 +462,8 @@ for si, sh in enumerate(pr['shrubs']):
         KB.shrub(500 + si, kind='boxwood', size=0.6, loc=(x, -z, YBED)); continue
     if len(sh) > 5 and sh[5] == 'bare':  # round 8: low bare twiggy shrubs in the island-22 tip mulch (court-22)
         KB.shrub(500 + si, kind='winter_bare', size=h, loc=(x, -z, YBED)); continue
+    if len(sh) > 5 and sh[5] == 'rhodo_n':   # r13 (court-17): rhododendron right of the plinth, no string lights
+        KB.shrub(500 + si, kind='rhodo', size=h, loc=(x, -z, YBED), leaf_tint=[(0.17, 0.27, 0.12)] * 3 + [(0.22, 0.32, 0.15)]); continue
     if len(sh) > 5 and sh[5] == 'rhodo':   # round 8 (court-15): one big rhododendron, string lights
         kind, size = 'rhodo', h
         KB.shrub(500 + si, kind=kind, size=size, loc=(x, -z, YBED), leaf_tint=[(0.19, 0.29, 0.13)] * 3 + [(0.26, 0.35, 0.17)])   # round 9: lifted from the stock dark green

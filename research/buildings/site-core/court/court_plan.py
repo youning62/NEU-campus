@@ -289,10 +289,16 @@ def _main_piece(g, ref):
 LAWN_W = Polygon([(148.8, 116.4), (146.7, 116.85), (145.6, 117.2), (144.2, 116.95), (143.0, 116.6), (141.6, 116.2), (140.7, 115.6), (140.4, 114.6),
                   (140.8, 113.4), (142.2, 112.4), (145.0, 111.6), (146.4, 113.5), (147.8, 115.2)])
 LAWN_MAIN = LAWN_MAIN.difference(box(140.0, 100.0, 154.0, 120.0))
+# round 13 (court-17 right): the photo's grass is only the band between the lawn curb and a mulch bed round the black plinth
+# (court-17 near-ground back-projections at the joint pose: mulch/grass edge (140.5,114.3) (142.5,114.5) (143.7,114.6) (144.5,114.3),
+# rhododendron base (143.6,113.5)); north of that edge it is planting up to Curry (the plinth bed joins the Curry strip)
+PLINTH_BED = Polygon([(140.75, 114.3), (142.5, 114.6), (144.5, 114.4), (146.6, 114.75), (148.3, 115.6), (149.5, 113.0), (146.0, 110.5), (141.4, 111.7), (140.85, 113.0)])
+LAWN_W = _main_piece(LAWN_W.difference(PLINTH_BED), (143.0, 116.0)).buffer(-0.15, join_style=1).buffer(0.15, join_style=1)
 LAWNS = [_main_piece(LAWN_MAIN, (165.0, 108.0)), _main_piece(LAWN_N, (174.0, 92.0)), _main_piece(LAWN_W, (141.0, 115.0))]
 LAWNS[0] = LAWNS[0].difference(POND.buffer(0.6)).difference(PATIO.buffer(0.3)).difference(LAWNS[1])
 LAWNS[2] = LAWNS[2].difference(ISL15.buffer(1.0))
 LAWNS = [g if g.geom_type == 'Polygon' else max(g.geoms, key=lambda q: q.area) for g in LAWNS]
+BEDS[6] = unary_union([BEDS[6], PLINTH_BED.intersection(SURF)]).buffer(0)   # r13: plinth bed (court-17)
 BEDS = [b.difference(P_RES).difference(unary_union(LAWNS)) for b in BEDS]
 BEDS = [b if b.geom_type == 'Polygon' else max(b.geoms, key=lambda q: q.area) for b in BEDS]
 BEDS[1] = BEDS[1].buffer(-0.5).buffer(0.5)
@@ -405,13 +411,48 @@ shrubs = []
 import random
 rnd = random.Random(7)
 for bi, b in enumerate(BEDS):
-    minx, minz, maxx, maxz = b.bounds; n = (0 if bi == 0 else int(b.area / 14) if bi == 1 else int(b.area / 28) if bi == BANK else int(b.area / 5.5) + 2); tries = 0
+    minx, minz, maxx, maxz = b.bounds; n = (0 if bi in (0, 6, 7) else int(b.area / 14) if bi == 1 else int(b.area / 28) if bi == BANK else int(b.area / 5.5) + 2); tries = 0
     while n > 0 and tries < 400:
         tries += 1; x, z = rnd.uniform(minx, maxx), rnd.uniform(minz, maxz)
         if not b.buffer(-0.6).contains(Point(x, z)): continue
         if any(math.dist((x, z), (s[0], s[1])) < 1.3 for s in shrubs): continue
         if any(math.dist((x, z), (t[1], t[2])) < 1.1 for t in props['trees']) or math.dist((x, z), props['twist'][:2]) < 1.4: continue   # r12: not on trunks / the plinth
         r = rnd.uniform(0.55, 1.05); shrubs.append([R2(x), R2(z), R2(r), R2(r * rnd.uniform(0.9, 1.4)), 1 if rnd.random() < 0.35 else 0]); n -= 1
+# round 13 (court-17 right): the Curry strip + plinth bed is dense dark evergreen masses (junipers / yews 1.5-3 m, taller
+# ones up to the first-floor band near the right photo edge, u ~12-14), groundcover in front; west of u ~8.5 (behind the
+# tables) only ivy, as in the photo. Centres stay at v <= -1.4 so the crowns keep off the colonnade (column face v -0.475).
+def _cuv(u_, v_): return (127.4 + u_ * 0.8814 + v_ * -0.4724, 113.5 + u_ * -0.4724 + v_ * -0.8814)
+def _uv(x, z): return ((x - 127.4) * 0.8814 + (z - 113.5) * -0.4724, (x - 127.4) * -0.4724 + (z - 113.5) * -0.8814)
+_RB = unary_union([BEDS[6], BEDS[7]]).buffer(0)
+_jun = []
+for _row, _v in enumerate((-1.6, -3.0, -4.5)):
+    _u = 8.6 + (0.85 if _row % 2 else 0.0)
+    while _u < 34.0:
+        x, z = _cuv(_u + rnd.uniform(-0.25, 0.25), _v + rnd.uniform(-0.2, 0.2)); _u += 1.7 if _u < 17.0 else 3.4   # dense in the court-17 view (u 8.5-14), sparser beyond
+        if not _RB.buffer(-0.7).contains(Point(x, z)): continue
+        if math.dist((x, z), props['twist'][:2]) < 1.6 or any(math.dist((x, z), (t[1], t[2])) < 1.2 for t in props['trees']): continue
+        uu, vv = _uv(x, z)
+        # yew crown radius = 0.30 h: front row <= 2.6 m (crown to v ~-0.8), the tall ones (4.2-5.0 m) in the second row only
+        h = (rnd.uniform(1.6, 2.6) if _row == 0 else rnd.uniform(4.2, 5.0) if (_row == 1 and 11.0 < uu < 15.5) else rnd.uniform(1.8, 3.0) if _row == 1 else rnd.uniform(1.3, 2.2))
+        _jun.append(['juniper', R2(x), R2(z), R2(h), R2(0.75 if h < 3.2 else 1.0)])
+props['trees'] += _jun
+# round 13 (court-15 left edge): the BPDA ortho shows conifer canopy over the pit's NW corner (x 140-147, z 127-131), and
+# court-15 shows planting / the Snell wall at bearing ~155 where the game showed the west end of the white chiller trailer.
+# One spruce rooted on the dock floor in the 0.7 m gap between the pit's north wall and the trailer hides it; placed at
+# bearing ~160.6 from the court-15 camera so its crown (r ~1 m at trailer-top height) covers the trailer (154.5-158) but
+# leaves the white bench (bearing 144-154) clear.
+props['trees'] += [['pconifer', 141.9, 129.45, 8.5, 1.0]]
+for _i in range(220):   # low groundcover clumps along the bed's front (between the masses and the grass / brick) and west of u 8.6
+    x, z = rnd.uniform(_RB.bounds[0], _RB.bounds[2]), rnd.uniform(_RB.bounds[1], _RB.bounds[3])
+    if not _RB.buffer(-0.35).contains(Point(x, z)): continue
+    uu, vv = _uv(x, z)
+    if vv > -1.0 or (uu > 8.6 and vv > -5.6 and _RB.buffer(-1.6).contains(Point(x, z))): continue
+    if math.dist((x, z), props['twist'][:2]) < 1.2 or any(math.dist((x, z), (t[1], t[2])) < 0.9 for t in props['trees']): continue
+    if any(math.dist((x, z), (s_[0], s_[1])) < 1.3 for s_ in shrubs): continue
+    shrubs.append([R2(x), R2(z), 0.4, 0.45, 0, 'low'])
+shrubs.append([143.75, 112.85, 0.9, 1.25, 0, 'rhodo_n'])   # r13: rhododendron right of the plinth, no lights (court-17 base back-projection (143.6,113.5); centre 0.65 m north so the plinth stays clear)
+shrubs.append([138.6, 111.8, 0.45, 0.6, 1, 'low'])    # r13: small lit shrub left of the plinth (court-17 (138.6,111.8))
+print('r13 junipers', len(_jun), 'tall', sum(1 for j in _jun if j[3] > 4), 'groundcover', sum(1 for s_ in shrubs if len(s_) > 5 and s_[5] == 'low'))
 PLANT_S = Polygon([(153.6, 123.2), (147.2, 126.0), (144.6, 126.8), (143.6, 125.6), (146.0, 123.0), (152.6, 122.4)]).intersection(SURF).difference(path_all.buffer(0.3)).difference(PIT.buffer(0.5)).difference(plaza.buffer(0.2))   # round 11: E of the bench strip only
 for g in getattr(PLANT_S, 'geoms', [PLANT_S]):
     if g.geom_type != 'Polygon': continue
