@@ -91,7 +91,14 @@ What is modelled (all geometry):
   frame_bronze_holmes, glass_window_holmes, glassLit_window_holmes, fabric_blind_holmes, metal_ac_unit_white,
   roof_membrane_white_holmes, metal_grey_holmes, lamp_fixture_holmes.
 
-Budget (large: 5 storeys + basement): 33,574 tris → **20,303 tris**; 11 → 11 materials (draw calls).
+Budget (large: 5 storeys + basement): 33,574 tris → **16,544 tris**; 11 → 11 materials (draw calls).
+
+### Detail by height (owner/lead update, commit 4318e11 on main)
+`millkit.zone_of()` picks the detail by sill height. **Zone A** (sill below 8 m, and every door, step and canopy)
+gets everything: frames, sashes, meeting rails, mullions, blinds, AC units with louvre panels, full arch rings and
+sills. **Zone B** (8-12 m) gets the frame, the meeting rail and blinds; AC units are casings only. **Zone C** (12 m
+and up) gets one dark-glass inset panel at the reveal depth per window, AC casings, the arch ring's front face and
+open-bottom sills. Bay and window counts, reveals, bands, cornices and colours are the same in every zone.
 
 ### References per facade
 | facade | references | status |

@@ -145,6 +145,16 @@ def offset_poly(pts, off, u0, u1, ys, kind_rise=None):
     return out
 
 
+ZONE_A, ZONE_B = 8.0, 12.0
+
+
+def zone_of(o):
+    """Detail zone of an opening by its sill height: A pedestrian level (and all doors), B floor 3, C above."""
+    if o.kind != 'window' or o.ys < ZONE_A:
+        return 'A'
+    return 'B' if o.ys < ZONE_B else 'C'
+
+
 class Opening:
     def __init__(self, u0, u1, ys, top, recess=0.22, kind='window', **kw):
         """top: polyline [(u, y), ...] from (u0, yt) to (u1, yt) (rectangle: two points)."""
@@ -330,7 +340,11 @@ class Builder:
     def window(self, F, o, mats, rail=0.44, mull=0, blind=0.0, lit=False, ac=False, frame_w=0.06,
                transom=None, glazed_door=False):
         """Window unit at the back of the opening: frame (jambs, head following the arch, sill rail),
-        double-hung sashes with meeting rail, glass, optional roller blind, optional window AC unit."""
+        double-hung sashes with meeting rail, glass, optional roller blind, optional window AC unit.
+        Detail by height (owner, 2026-12-23): zone A (sill < 8 m, and every door) gets everything; zone B
+        (8-12 m) frame + meeting rail + blind, AC casing without grille; zone C (>= 12 m) one dark-glass inset
+        panel at the reveal depth plus the AC casing (relief/colour as seen from the street), nothing else."""
+        zone = zone_of(o)
         r = o.recess
         dg = -r                       # glass plane
         df = -r + 0.07                # frame front
@@ -342,6 +356,11 @@ class Builder:
         # blind (inside the upper sash)
         ytop = min(y for _, y in top)
         H = ytop - o.ys
+        if zone == 'C':
+            if ac and not glazed_door:
+                w = min(0.66, (o.u1 - o.u0) - 0.2); uc = (o.u0 + o.u1) / 2; y0 = o.ys + rail * H - 0.42
+                self.fbox(F, uc - w / 2, uc + w / 2, y0, y0 + 0.40, dg + 0.08, 0.30, mats['ac'], skip=('back', 'bottom'))
+            return
         if blind > 0:
             yb = ytop - blind * H * 0.9
             inner = [(max(o.u0 + frame_w, min(o.u1 - frame_w, u)), y - frame_w) for (u, y) in top]
@@ -373,18 +392,24 @@ class Builder:
             y0 = ym - 0.42
             am = mats['ac']
             self.fbox(F, uc - w / 2, uc + w / 2, y0, y0 + 0.40, dg + 0.08, 0.30, am, skip=('back',))
-            # grille: shallow inset panel framed by the casing
-            self.fbox(F, uc - w / 2 + 0.04, uc + w / 2 - 0.04, y0 + 0.05, y0 + 0.33, 0.30, 0.305, mats['grille'],
-                      skip=('back',))
+            # grille: shallow inset panel framed by the casing (zone A only)
+            if zone == 'A':
+                self.fbox(F, uc - w / 2 + 0.04, uc + w / 2 - 0.04, y0 + 0.05, y0 + 0.33, 0.30, 0.305, mats['grille'],
+                          skip=('back',))
 
     def arch_ring(self, F, o, mi, ring=0.22, proj=0.025, ext=0.0):
         inner = [(u, y) for (u, y) in o.top]
         inner[0] = (o.u0 - ext, inner[0][1]); inner[-1] = (o.u1 + ext, inner[-1][1])
         outer = offset_poly(inner, ring, o.u0, o.u1, o.ys)
+        if zone_of(o) == 'C':      # zone C: the ring's front face only (relief reads from its proud plane)
+            for (a, b), (c, e) in zip(zip(inner, inner[1:]), zip(outer, outer[1:])):
+                self.fpoly(F, [(a[0], a[1], proj), (b[0], b[1], proj), (e[0], e[1], proj), (c[0], c[1], proj)], mi, (0, 0, 1))
+            return
         self.band_poly(F, inner, outer, 0.0, proj, mi)
 
     def sill(self, F, o, mi, ext=0.08, h=0.12, proj=0.06):
-        self.fbox(F, o.u0 - ext, o.u1 + ext, o.ys - h, o.ys + 0.015, -o.recess + 0.08, proj, mi, skip=('back',))
+        skip = ('back', 'bottom') if zone_of(o) == 'C' else ('back',)
+        self.fbox(F, o.u0 - ext, o.u1 + ext, o.ys - h, o.ys + 0.015, -o.recess + 0.08, proj, mi, skip=skip)
 
     def keystone(self, F, o, mi, h=0.42, w0=0.22, w1=0.32, proj=0.05):
         uc = (o.u0 + o.u1) / 2; yk = max(y for _, y in o.top) - 0.06

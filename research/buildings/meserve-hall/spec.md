@@ -127,9 +127,16 @@ What is modelled (all geometry, no photo textures):
   metal_ac_unit_white, roof_membrane_white, metal_coping_grey, fabric_awning_red, lamp_globe_meserve,
   paint_mural_meserve.
 
-Budget (medium: basement + 4 storeys, 37 m): 41,270 tris → **33,537 tris**; 12 → 12 materials (draw calls).
-Whole-scene same-pose shots before → after: Leon St (-153,1.7,268) 424 → 425 calls, 1.463 M → 1.446 M tris;
+Budget (medium: basement + 4 storeys, 37 m): 41,270 tris → **30,287 tris**; 12 → 12 materials (draw calls).
+Whole-scene same-pose shots before → after: Leon St (-153,1.7,268) 424 → 425 calls, 1.463 M → 1.432 M tris;
 service alley (-122,1.7,265) 567 → 568 calls.
+
+### Detail by height (owner/lead update, commit 4318e11 on main)
+`millkit.zone_of()` picks the detail by sill height. **Zone A** (sill below 8 m, and every door, step and canopy)
+gets everything: frames, sashes, meeting rails, mullions, blinds, AC units with louvre panels, full arch rings and
+sills. **Zone B** (8-12 m) gets the frame, the meeting rail and blinds; AC units are casings only. **Zone C** (12 m
+and up) gets one dark-glass inset panel at the reveal depth per window, AC casings, the arch ring's front face and
+open-bottom sills. Bay and window counts, reveals, bands, cornices and colours are the same in every zone.
 
 ### References per facade
 | facade | references | status |

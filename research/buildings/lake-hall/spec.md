@@ -94,8 +94,15 @@ What is modelled (all geometry):
   glass_window_lake, glassLit_window_lake, fabric_blind_lake, metal_ac_unit_white, roof_membrane_grey_lake,
   metal_grey_lake, lamp_fixture_lake, paint_door_dark_lake.
 
-Budget (large): 47,442 tris → **50,861 tris** (≤ 80k); 11 → 11 materials (draw calls). Greenleaf St same-pose shot
-(-120,1.7,150) 263 → 265 calls, 1.152 M → 1.156 M tris.
+Budget (large): 47,442 tris → **43,507 tris** (≤ 80k); 11 → 11 materials (draw calls). Greenleaf St same-pose shot
+(-120,1.7,150) 263 → 265 calls, 1.152 M → 1.148 M tris.
+
+### Detail by height (owner/lead update, commit 4318e11 on main)
+`millkit.zone_of()` picks the detail by sill height. **Zone A** (sill below 8 m, and every door, step and canopy)
+gets everything: frames, sashes, meeting rails, mullions, blinds, AC units with louvre panels, full arch rings and
+sills. **Zone B** (8-12 m) gets the frame, the meeting rail and blinds; AC units are casings only. **Zone C** (12 m
+and up) gets one dark-glass inset panel at the reveal depth per window, AC casings, the arch ring's front face and
+open-bottom sills. Bay and window counts, reveals, bands, cornices and colours are the same in every zone.
 
 ### References per facade
 | facade | references | status |

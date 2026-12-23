@@ -21,13 +21,14 @@ M = {}
 M['brick'] = B.mat('brick', 'brick_red_holmes', '#986553', 0.9, image=brick_img, tile=2.0)
 M['buff'] = B.mat('buff', 'brick_buff_holmes', '#eedab0', 0.9, image=brick_img, tile=2.0)
 M['stone'] = B.mat('stone', 'stone_trim_holmes', '#bdb6a6', 0.8)
+M['grille'] = M['stone']                                     # AC louvre panel (light grey)
 M['frame'] = B.mat('frame', 'frame_bronze_holmes', '#3b3532', 0.5, 0.3)
 M['glass'] = B.mat('glass', 'glass_window_holmes', '#4a5d6e', 0.08, 0.1, night='glass')
 M['glassLit'] = B.mat('glassLit', 'glassLit_window_holmes', '#4a5d6e', 0.08, 0.1, night='glassLit')
 M['blind'] = B.mat('blind', 'fabric_blind_holmes', '#a39b8a', 0.9)
 M['ac'] = B.mat('ac', 'metal_ac_unit_white', '#d8dad7', 0.6, 0.1)
 M['roof'] = B.mat('roof', 'roof_membrane_white_holmes', '#cfcfca', 0.9)
-M['metal'] = M['grille'] = B.mat('metal', 'metal_grey_holmes', '#8a8d90', 0.45, 0.6)
+M['metal'] = B.mat('metal', 'metal_grey_holmes', '#8a8d90', 0.45, 0.6)
 M['lamp'] = B.mat('lamp', 'lamp_fixture_holmes', '#f4ecd8', 0.4, emit=('#ffe2a8', 0.05), night='lamp')
 
 # ---------------- plan
