@@ -99,8 +99,18 @@ lighter than the ref under the sky light; was #9a9ea0), `panel_yellow` #d6b52c, 
 #00843d, `aluminium_frame` #b9bcbc, `glass_iv` / `glassLit_iv` (neuNight: dim / warm at night, ~42 % of windows lit),
 `roof_membrane`, `metal_mech`.
 
-**Budget** (large building, 80k): before 16.7k tris, 11 draw calls (atlases); after 44.1k tris (43.7k rebuilt + 0.4k
-kept objects), 17 draw calls (14 + 3 kept). Scene at the f2_1 pose: 329 -> 335 calls, 1.335M -> 1.362M tris.
+**Detail by height** (owner standard, 2026-12-23): punched windows get full detail in zone A (sill top <= 8.6 m: frame
+ring, mullions, transom), frame + main mullions in zone B (floor 3, sill < 12 m), and are one inset dark-glass panel at the
+measured reveal depth in zone C (no frame, no transom). All ground storeys, entrances, canopies, columns and the glazed
+bases are zone A (full detail). Bay and window counts, sizes and colours are unchanged.
+
+**Budget** (large building, 80k): before 16.7k tris, 11 draw calls (atlases); after 30.6k tris (30.2k rebuilt + 0.4k
+kept objects), 17 draw calls (14 + 3 kept). First pass without height zoning was 43.7k.
+
+**Open issue for the lead (seasons):** since 5e21858 the podium crowns are a JS `handTrees` mesh tagged
+`module: 'international-village'`; main.js removes every object of a module that has a GLB, so with this GLB the
+seasonal trees are dropped and the old evergreen crowns in the kept `international-village:hedge` object show instead.
+Not changed here (tree objects are the seasons agent's).
 
 **Compares:** `compare/` (README.md lists source ids, licence and poses): f0 x2, f1, f2, f3, f4, f5, f6, f7.
 

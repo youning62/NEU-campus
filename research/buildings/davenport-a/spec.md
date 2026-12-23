@@ -81,3 +81,7 @@ _TODO: architect/year/floors/materials, per-facade bay rhythm, windows, bands, e
   Davenport St (f1, 65.4 m): this round's fetch found no image facing it (the earlier 2019 f1_1 759905571366278 is
   oblique); Benton St (f3, 65.3 m): only a 2017 handheld photo (272202977940232) whose stored pose is wrong, so no
   same-pose compare.
+- **Detail by height (owner standard, 2026-12-23), not applied yet:** the imported model gives every floor full
+  double-hung frames (frame_white 12.1k tris). Zone C (floors 4-6) could drop the sash mullions/meeting rails and keep
+  the outer white frame; this needs a rebuild of the window units rather than a material pass. The total (26k) is within
+  the medium budget (40k).

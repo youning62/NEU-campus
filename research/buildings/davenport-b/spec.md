@@ -84,3 +84,6 @@ No legible building signage was found (none modelled).
 - **Facades without a usable reference (ask the owner):** courtyard faces E4 (31.5 m) and E1 (14.0 m), the stair jog E2/E3,
   and the SE end E0 (18.7 m, parking lot). This round's candidates for E2/E0 (3117600785095131, 2599409383872983,
   2222067578741054) have pose errors that put another building in front of the camera, so they were not used.
+- **Detail by height (owner standard, 2026-12-23), not applied yet:** all floors carry full double-hung frames
+  (frame_white 7.9k tris). Zone C (floors 4-6) could be reduced to the outer frame; needs a rebuild of the window units.
+  The total (15.5k) is well within the medium budget.

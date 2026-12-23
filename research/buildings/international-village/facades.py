@@ -51,6 +51,7 @@ GLIT = K.mat('glassLit_iv', '#2f4356', 0.08, 0.5, {'neuNight': GL_LIT})
 ROOF = K.mat('roof_membrane', '#8a8a88', 0.95)
 MECH = K.mat('metal_mech', '#a8aaa7', 0.6, 0.3)
 
+ZONE_A, ZONE_B = 8.6, 12.0     # zone A top (floors 1-2 incl. the first upper storey), zone B top (floor 3)
 rng = RNG(1155)
 def glass_pick(p=0.42):
     return GLIT if rng() < p else GLASS
@@ -94,10 +95,13 @@ def punched(F, mat, y0, y1, wins, depth=0.15, frame=ALU, red=None, wall=True, ex
     if wall:
         K.wall(mat, F, 0, F.L, y0, y1, holes)
     for (a, b, c, d, o) in wins:
+        # detail by height (owner, 2026-12-23): zone A (to ~8 m) full frames + mullions + transoms; zone B (floor 3,
+        # to ~12 m) frame + main mullions; zone C (above) one inset panel with dark glass at the measured depth.
+        zone = 'A' if d <= ZONE_A + 0.05 else ('B' if c < ZONE_B else 'C')
         mu = [a + (b - a) * (k + 1) / (o.get('mull', 0) + 1) for k in range(o.get('mull', 0))]
-        my = [c + o['transom']] if o.get('transom') else []
-        K.opening(F, a, b, c, d, depth, mat, glass_pick(o.get('lit', 0.42)), frame, 0.06, mu, my, 0.05,
-                  sill=o.get('sill'), head=o.get('head'))
+        my = [c + o['transom']] if (o.get('transom') and zone == 'A') else []
+        K.opening(F, a, b, c, d, depth, mat, glass_pick(o.get('lit', 0.42)), frame if zone != 'C' else None, 0.06,
+                  mu if zone != 'C' else [], my, 0.05, sill=o.get('sill'), head=o.get('head'))
         if o.get('red') == 'l': K.quad(RED, F, a - 0.34, a - 0.02, c, d, 0.015)
         if o.get('red') == 'r': K.quad(RED, F, b + 0.02, b + 0.34, c, d, 0.015)
 
