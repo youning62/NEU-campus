@@ -100,3 +100,48 @@ Changes:
 | big pier | 260–330 | 240–320 |
 
   - The beam bottom is now within about 20 px of the photo.
+
+## Round 9: foreground flight (projections first, then geometry)
+Pose: eye height scan with the camera held fixed: 2.78 / 3.0 / 3.2 / 3.4 m give 0.99 / 0.92 / 0.90 / 0.91 %. At 2.78 m the floor back-projections and the 14.4 m pillar disagree by about 1.25x; at 3.2 m they agree, so the eye is fixed at 3.2 m (feet 1.52 with `--exact`).
+```
+pose  x 75.69  z 161.38  eye 3.20  yaw 170.1  pitch -2.1  hfov 62.3
+  ISEC elevator tower NE corner, roof  du +18  dv -13
+  ISEC grand stair foot (u only)       du  +3
+  ISEC grand stair top (u only)        du -23
+  Egan curved glass, east end (u only) du  +2
+  Snell e3 tall pillar, base centre    du  -1  dv -11
+  Snell e3 jog pier, base centre       du  -0  dv +28
+rms 18.0 px = 0.90 % of width  -> OK
+shot.mjs cam: 75.69,1.52,161.38,170.1,-2.1,37.5
+```
+Back-projections at the pose (2000 px frame):
+- Dark nosing band: (59.56,36.43) at u 510, (59.03,32.28), (58.69,30.06) at the frame bottom.
+- Rail top posts at T+1.0: v 36.0 / 32.5 / 30.7 / 28.8, at u 60.8 / 60.4 / 60.2 / 59.9.
+- Rail lower ends at 0.95 m: u 63.2–63.9. The foot of the right rail lands on the u 63.86 foot line.
+- Planter near top edge: u 60.8, v 33.5–36.65.
+
+The ortho shows the flight from under the roof edge to about u 63.5.
+
+Geometry:
+- The plan fanStairs e2e3Front replaces e2Front and the e3 steps: 7 risers from T to 0.
+  - Top edge (59.3,30.1) → (60.5,38.5), extended to v 23 / 40. It sits between the band line and the rail posts, and is checked on the tall pillar's base.
+  - The foot is at u 63.86. A dark 'plinth' nosing band runs along the top. Precast cheeks close the flight at v 23 and v 40.
+- Rails: four stainless rails from (59.9..60.8, v) down to u 63.4, with v 28.8 / 30.7 / 32.5 / 36.9. The last one runs beside the planter's south side.
+- The planter is 0.8 m deep (u 60.8–61.6, v 33.5–36.6), with the conifer at its far end. The tall pillar's granite base block stands on the upper treads.
+- Colliders: the face collider starts at e3 s 9 (v 40). The podium face starts at v 40.3. The old v 23 podium stub is replaced by the cheek.
+- Walk test:
+  - downN, downMid, upFlight and upBetweenPair pass (y 1.1 ↔ 0).
+  - The south lane (v 37.6–40) can be reached only from the treads: the diagonal rack at u 59.85 (round 8) and the pillar leave 0.4 m on the terrace side.
+
+Check (refs/compare-undercroft-snell-42.png, 960 px scale):
+
+| element | photo | game | result |
+|---|---|---|---|
+| nosing band | u 245→560, v 385→540 | u 255→620 | ok (about 60 px flatter at the frame bottom) |
+| treads going down to the right | yes | yes; nosings faint, risers face away | ok |
+| rail by the planter | u 330–460 | mostly hidden by the planter | partial |
+| rail pair | top posts u 462 / 562 | 461 / 560 | ok |
+| right rail | top post u 715 | 715 | ok; game rail runs on to the frame edge, photo ends at u ~880 |
+| granite planter | u 315–437, top v 345–372 | u 310–515 | ok on the left edge; game box reads wider |
+| conifer / black tower | — | — | fine (unchanged) |
+| racks | — | — | ok (unchanged) |

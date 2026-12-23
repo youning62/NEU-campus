@@ -68,3 +68,6 @@ shot.mjs cam (feet y, vfov for 16:9): 73.17,0.33,127.86,190.0,4.3,51.9
   - New layout: diverges.
 - The photo is a 0.5x ultrawide; residual lens distortion is the likely cause. Read qualitatively, snell-30 (looking +u, the return face receding on the left) suits the old orientation. The two photos can't both be met by a rectangular vestibule.
 - The decision follows the photo with the OK fit (snell-32). The alternative left open is a door face turned between the two directions; it needs a distortion-corrected snell-30.
+
+## Round 9: parked
+Left as it is. snell-30 needs a distortion-corrected re-take (a 1x lens, or the 0.5x ultrawide with lens correction applied) before it can be fitted. The vestibule layout stays as decided on snell-32 (OK 1.31 %).

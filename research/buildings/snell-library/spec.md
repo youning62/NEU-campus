@@ -209,3 +209,16 @@ Blender generator: `research/buildings/snell-library/undercroft/build_undercroft
     - The arcadeNorthWall moves to the v 16.8 column pair (u 50.6–55.05); 5 tables were removed north of it.
     - The glass between the café line and the e2/e3 corner moves from v 27 to v 28.5.
   - snell-30/32: the Lower Level doors face NW on the vestibule's north face (v 0), with the corner pier at u 44.3–45.15; the vestibule's NE face moves to u 44.3. Decided on snell-32 (OK 1.31 % vs BAD 4.58 % for the old layout); snell-30 still fits neither layout.
+- Round 9 (site-photo-match first):
+  - snell-42 foreground: one granite flight (plan fanStairs e2e3Front) runs from the terrace (T 1.1) down to court level in front of e2 and the e3 door bay. It replaces the e2Front stair and the JS e3 steps.
+    - Top edge (59.3,30.1) → (60.5,38.5), extended to v 23 / 40. The foot is on the old u 63.86 line. Dark granite nosing band at the top; precast cheeks at v 23 and v 40.
+    - Four stainless rails, with their top posts back-projected from the photo: v 28.8 / 30.7 / 32.5 / 36.9. The e3 planter is 0.8 m deep, on the upper treads.
+    - snell-42 pose: eye fixed at 3.2 m instead of 2.78 (OK 0.90 %).
+  - snell-40 materials:
+    - warm granite floor tint;
+    - brushed stainless furniture (metalness 0.35, so it no longer mirrors the blue sky);
+    - desaturated brown wood bands and panels;
+    - café mullions in the wood/bronze tone;
+    - warmer board-formed soffit texture.
+  - Café glass T+0.12..T+3.0. The left wave rack is re-set along the back-projected loop feet (55.43,17.5) → (53.63,24.5).
+  - snell-30: parked until a distortion-corrected re-take.

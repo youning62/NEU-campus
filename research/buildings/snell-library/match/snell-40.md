@@ -81,3 +81,35 @@ Element check (game shot at the pose, refs/compare-undercroft-snell-40.png):
 | café glass height | the far-end glass reads about 3.0 m in the photo vs 2.38 m in the plan (top fitted, base 58 px lower); open |
 | left rack strip | the photo rack fills u 0–290 (v 17.3–19.3 at the frame edge); the game rack reads smaller; open |
 | tables, chairs | count about right |
+
+## Round 9: materials, café glass, left rack
+Pose unchanged:
+```
+pose  x 79.37  z 161.56  eye 2.78  yaw 20.6  pitch -4.1  hfov 70.9
+rms 12.4 px = 0.62 % of width  -> OK   (8 landmarks, residuals in the round 8 section)
+shot.mjs cam: 79.37,1.10,161.56,20.6,-4.1,43.6
+```
+Changes:
+- Floor: warmer granite baked into paving.png (base 176,150,120). The material's colour tint had no effect because the texture overrides it.
+- Furniture, racks and rails: uc-stainless (0.30,0.29,0.27), metalness 0.3.
+- Wood: uc-copper (0.22,0.09,0.04), a desaturated brown.
+- Café: dark glass T+0.12..T+3.0 in wood/bronze mullions, with a low band below and a thin band above. The two wood panels stand 0.45 m behind clear glass.
+  - Measured at the far end: glass base at about T+0, top at about T+2.8, so roughly 3.0 m.
+- Soffit: board-formed concrete texture.
+- Left rack: back-projected loop feet run (55.15,16.97) → (53.49,23.44). The rack is now (55.43,17.5) → (53.63,24.5), scale 1.2, so its near loops reach beside the camera.
+
+Check (refs/compare-undercroft-snell-40.png):
+
+| element | result |
+|---|---|
+| floor colour | better: game (68,73,76) vs photo (70,65,62) at the same pixel. Still cool in the shade, see below |
+| chairs / tables | still read light blue-white under the soffit |
+| café front | dark glass, brown mullions and band; no solid orange fascia. The game storefront converges faster than the photo, so the near end reads too tall in the frame: open |
+| café glass height | about 3.0 m, ok |
+| soffit | board-formed, warm, ok |
+| left rack | now fills the frame's left edge from the column to the camera, ok |
+| columns, parapet | ok (unchanged) |
+
+Open:
+- Under the soffit, the engine's hemisphere light (sky 0xcfe3ff) and the PMREM sky environment light the scene. They pull every shaded surface toward blue: measured, the light works out at about (0.24,0.49,0.93) linear. Materials alone cannot reach the photo's warm shade without looking orange in the sun. This needs an engine lighting change (src/core/engine.js, not lane A).
+- The near-end storefront geometry (u 48 line vs the photo's flatter recession) needs a check against the ortho in a later round.

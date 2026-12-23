@@ -41,7 +41,10 @@ OBJ = {k: bpy.data.objects[f'{SLUG}:{v}'] for k, v in MAT.items()}
 
 
 def img(path, name):
-    im = bpy.data.images.get(name) or bpy.data.images.load(path)
+    old = bpy.data.images.get(name)          # the shell .blend carries the last export's packed copy: replace it
+    if old: old.name = name + '.old'
+    im = bpy.data.images.load(path)
+    if old: old.user_remap(im); bpy.data.images.remove(old)
     im.name = name; im.pack(); return im
 
 
@@ -75,10 +78,11 @@ def blend_alpha(m, a):
     if hasattr(m, 'blend_method'): m.blend_method = 'BLEND'
     return m
 NEW = {
-    'paving': new_mat('uc-paving', (1, 1, 1), 0.78, 0.0, img(os.path.join(TEX, 'paving.png'), 'uc-paving.png')),
-    'copper': new_mat('uc-copper', (0.80, 0.24, 0.03), 0.45, 0.05),    # saturated orange-wood panels (snell-30/40/47)
-    'steel': new_mat('uc-stainless', (0.78, 0.79, 0.80), 0.22, 0.9),   # light silver stainless wire furniture, racks, rails
-    'soffit': new_mat('uc-soffit', (1, 1, 1), 0.85, 0.0, img(os.path.join(TEX, 'soffit.png'), 'uc-soffit.png')),   # smooth precast soffit panels (snell-30)
+    'paving': new_mat('uc-paving', (1.0, 1.0, 1.0), 0.78, 0.0,   # colour from the texture (round 9: warmer granite baked into paving.png; snell-40 read blue-grey)
+                       img(os.path.join(TEX, 'paving.png'), 'uc-paving.png')),
+    'copper': new_mat('uc-copper', (0.22, 0.09, 0.04), 0.6, 0.0),      # brown-orange wood panels / low band (snell-30/40/47; round 9: desaturated)
+    'steel': new_mat('uc-stainless', (0.30, 0.29, 0.27), 0.45, 0.3),  # brushed stainless wire furniture, racks, rails (round 9: was mirror-bright, read light blue)
+    'soffit': new_mat('uc-soffit', (1.0, 1.0, 1.0), 0.85, 0.0, img(os.path.join(TEX, 'soffit.png'), 'uc-soffit.png')),   # board-formed concrete, colour from soffit.png (round 9; snell-30/40)
     'clear': new_mat('uc-clearglass', (0.78, 0.82, 0.84), 0.05, 0.0),  # clear door glass, interior visible (snell-30)
     'rust': new_mat('uc-redbrown', (0.40, 0.13, 0.06), 0.5, 0.1),     # red-brown metal band over the v 9.5 storefront (snell-30)
     'decal': new_mat('uc-decal', (1, 1, 1), 0.55, 0.0, img(os.path.join(TEX, 'decal.png'), 'uc-decal.png'), alpha_clip=True),
@@ -299,8 +303,10 @@ def storefront(a, b):
     P = lambda s: (a[0] + t[0] * s, a[1] + t[1] * s)
     # cafe (u 48, snell-40): tall dark glass on a low dark base, a narrow orange band above, a few full-height orange
     # panels; elsewhere (snell-30): dark base, glass band, red-brown band above
-    g0, g1 = (T + 0.12, T + 2.5) if orange else (G0, G1)   # cafe: glass ~70 %, orange band ~1/4 of the height
-    wall_uv(a, b, T, g0, d=0.02, mat='dark'); wall_uv(a, b, g1, F2, d=0.02, mat='copper' if orange else 'rust')
+    # round 9 (snell-40 at the OK pose): cafe glass ~3.0 m tall (T+0.12..T+3.0; far end reads T+0..T+2.8) in bronze mullions, low wood band below,
+    # a thin wood band above; the wood panels stand behind the glass (not a solid orange fascia)
+    g0, g1 = (T + 0.12, T + 3.0) if orange else (G0, G1)
+    wall_uv(a, b, T, g0, d=0.02, mat='copper' if orange else 'dark'); wall_uv(a, b, g1, F2, d=0.02, mat='copper' if orange else 'rust')
     # doors on this segment
     ds = []
     for (du, dv, w) in DOORS:
@@ -315,14 +321,14 @@ def storefront(a, b):
         n = max(1, round((s1 - s0) / 1.5))
         for j in range(n):
             pa, pb = P(s0 + (s1 - s0) * j / n), P(s0 + (s1 - s0) * (j + 1) / n)
-            if orange and n >= 6 and j in (n // 2, n - 2):   # two full-height orange-wood panels on the cafe run (snell-40)
-                wall_uv(pa, pb, T, F2, d=0.01, mat='copper')
+            if orange and n >= 6 and j in (n // 2, n - 2):   # two wood panels behind the cafe glass (snell-40)
+                wall_uv(pa, pb, g0, g1, d=-0.45, mat='copper'); wall_uv(pa, pb, g0, g1, mat='clear')   # seen through clearer glass
             else:
                 wall_uv(pa, pb, g0, g1, mat='glass', uvs=[(gu0, gv0), (gu1, gv0), (gu1, gv1), (gu0, gv1)])
             obox('dark', pa, pa, 0.0, 0, 0)
         for j in range(n + 1):
             m = P(s0 + (s1 - s0) * j / n)
-            obox('dark', (m[0] - t[0] * 0.03, m[1] - t[1] * 0.03), (m[0] + t[0] * 0.03, m[1] + t[1] * 0.03), 0.08, g0, g1, top=False)
+            obox('copper' if orange else 'dark', (m[0] - t[0] * 0.03, m[1] - t[1] * 0.03), (m[0] + t[0] * 0.03, m[1] + t[1] * 0.03), 0.08, g0, g1, top=False)   # cafe: bronze-tone mullions
     for (s0, s1) in ds:
         door(P(s0), P(s1), welcome=True)
 
@@ -478,6 +484,30 @@ def stair(a, b, out, n, run, cheeks=False):
 
 
 for st in PLAN['stairs']: stair(st['a'], st['b'], st['out'], st['n'], st['run'], st.get('cheeks', False))
+
+
+def fan_top(top, v):
+    """u of a piecewise-linear top edge [(u, v)...] (sorted by v) at v"""
+    for (ua, va), (ub, vb) in zip(top, top[1:]):
+        if va - 1e-6 <= v <= vb + 1e-6: return ua + (ub - ua) * (v - va) / (vb - va)
+    return top[0][0] if v < top[0][1] else top[-1][0]
+
+
+def fan_stair(top, foot_u, n):
+    """n risers T -> 0 between a slanted top edge and a straight foot line u = foot_u (tread depth varies along v);
+    dark granite nosing band along the top edge (snell-42)"""
+    rise = T / n; vs = [q[1] for q in top]
+    line = lambda k, v: fan_top(top, v) + (foot_u - fan_top(top, v)) * k / (n - 1)
+    for k in range(n - 1):
+        y = T - (k + 1) * rise
+        for va, vb in zip(vs, vs[1:]):
+            prism('stair', [(line(k, va), va), (line(k + 1, va), va), (line(k + 1, vb), vb), (line(k, vb), vb)], 0, y)
+    for va, vb in zip(vs, vs[1:]):                                       # top riser + nosing band
+        wall_uv((fan_top(top, va), va), (fan_top(top, vb), vb), T - rise, T, mat='stair')   # faces +u (down the flight)
+        poly_face('plinth', [B(fan_top(top, va) - 0.55, va, T + 0.008), B(fan_top(top, va), va, T + 0.008), B(fan_top(top, vb), vb, T + 0.008), B(fan_top(top, vb) - 0.55, vb, T + 0.008)])
+
+
+for fs in PLAN.get('fanStairs', []): fan_stair(fs['top'], fs['footU'], fs['n'])
 for c in PLAN['stairCorners']:
     n, run = c['n'], c['run']; rise = T / n; cu, cv = c['c']; su, sv = c['du'], c['dv']
     for k in range(n - 1):
@@ -568,7 +598,7 @@ glass_run(tuple(SWC['p'][3]), tuple(SWC['p'][2]), sy0, h=F2 - sy0)      # back (
 
 
 # ------------------------------------------------------------------ 9c. e3 door bay paving + covered terrace behind the jog pier
-paving_poly([[53.1, 31.0], [61.61, 31.0], [61.35, 45.67], [53.1, 45.67]], T + 0.006)   # granite paving, whole e3 bay (back line u 53.1, round 7)
+paving_poly([[53.1, 31.0], [59.43, 31.0], [60.71, 40.0], [61.55, 40.0], [61.35, 45.67], [53.1, 45.67]], T + 0.006)   # round 9: clipped at the fan stair top edge   # granite paving, whole e3 bay (back line u 53.1, round 7)
 E3S = PLAN['e3SouthCovered']['p']                          # (53.1,45.67) (61,45.67) (61,54.3) (53.1,54.3)
 paving_poly(E3S, T + 0.004)
 e3p = E3S if signed_area(E3S) > 0 else E3S[::-1]
@@ -644,7 +674,7 @@ for pl in PLAN['planters']:
         pass
     # rounded shrub masses (boxwood / rhododendron clumps, owner photos snell-37/40/42): jittered ellipsoids
     if pl['kind'] == 'conifer':   # one narrow conifer (stacked tapering masses) + a few bare shrub stems (snell-42)
-        cu, cv = (u0 + u1) / 2 - 0.25, (v0 + v1) / 2 - 0.2
+        cu, cv = pl.get('tree', ((u0 + u1) / 2 - 0.25, (v0 + v1) / 2 - 0.2))
         for k, (r, h) in enumerate([(0.55, 0.9), (0.45, 0.85), (0.34, 0.8), (0.22, 0.7), (0.11, 0.5)]):
             blob(cu, cv, sy + 0.62 * k, r, r, h, tone=0.15 + 0.1 * k)
         import random as _r
@@ -843,7 +873,7 @@ for (tu, tv) in PLAN['cafe']['tables']:
 for rk in PLAN['bikeRacks']:
     a, b = rk['a'], rk['b']; L = math.hypot(b[0] - a[0], b[1] - a[1]); n = max(1, int(L / 0.45)); ang = math.atan2(b[1] - a[1], b[0] - a[0])
     for k in range(n):
-        s = (k + 0.5) / n; put('rack', a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s, T, ang)
+        s = (k + 0.5) / n; put('rack', a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s, T, ang, rk.get('scale', 1.0))
 # bikes across the racks (owner photos: many bikes at the back of the void and the west arcade) + one scooter
 for (u, v, a) in [(45.3, 8.9, 1.57), (46.2, 8.9, 1.57), (47.0, 8.9, 1.57), (50.2, 5.0, 1.57), (51.6, 5.0, 1.57), (52.7, 5.0, 1.57)]:
     put('bike', u, v, T, a)

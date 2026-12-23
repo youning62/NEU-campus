@@ -52,11 +52,11 @@
    23.0
   ],
   [
-   60.5,
+   58.29,
    23.0
   ],
   [
-   61.6,
+   59.43,
    31.0
   ],
   [
@@ -510,7 +510,8 @@
    "w": 1.0,
    "d": 1.0,
    "top": "soffit",
-   "name": "e2JogPier"
+   "name": "e2JogPier",
+   "y0": 0.0
   },
   {
    "uv": [
@@ -520,7 +521,8 @@
    "w": 1.2,
    "d": 1.2,
    "top": "soffit",
-   "name": "e2Col1"
+   "name": "e2Col1",
+   "y0": 0.0
   },
   {
    "uv": [
@@ -690,23 +692,6 @@
    ],
    "n": 10,
    "run": 0.33
-  },
-  {
-   "name": "e2Front",
-   "a": [
-    61.7,
-    23.0
-   ],
-   "b": [
-    61.7,
-    31.0
-   ],
-   "out": [
-    1,
-    0
-   ],
-   "n": 7,
-   "run": 0.36
   }
  ],
  "stairCorners": [
@@ -805,27 +790,6 @@
      23.0
     ]
    ]
-  },
-  {
-   "name": "e2FrontTerrace",
-   "p": [
-    [
-     60.5,
-     23.0
-    ],
-    [
-     61.7,
-     23.0
-    ],
-    [
-     61.7,
-     31.0
-    ],
-    [
-     61.6,
-     31.0
-    ]
-   ]
   }
  ],
  "planters": [
@@ -905,28 +869,82 @@
   },
   {
    "name": "e3NorthPlanter",
-   "_doc": "low grey granite planter on the upper treads of the e3 steps (top 0.45 m above the terrace, base just above the treads), conifer + bare shrubs, in front of the s 7.3 column (owner photo snell-42; Commons ref 04)",
+   "_doc": "low grey granite planter on the upper treads of the e3 steps (top 0.45 m above the terrace, base just above the treads), conifer + bare shrubs, in front of the s 7.3 column (owner photo snell-42; Commons ref 04); round 9: on the upper treads, its near (east) top edge back-projected from snell-42 at u 60.8, v 33.5-36.65; conifer at its far end (0.8 m deep: the photo shows no north face beyond the near corner)",
    "p": [
     [
-     61.6,
-     37.8
-    ],
-    [
-     63.0,
-     37.8
-    ],
-    [
-     63.0,
-     40.0
+     60.8,
+     33.5
     ],
     [
      61.6,
-     40.0
+     33.5
+    ],
+    [
+     61.6,
+     36.6
+    ],
+    [
+     60.8,
+     36.6
     ]
    ],
    "h": 0.45,
    "base": 0.45,
-   "kind": "conifer"
+   "kind": "conifer",
+   "tree": [
+    61.2,
+    35.9
+   ]
+  },
+  {
+   "name": "e2e3FlightSouthCheek",
+   "_doc": "round 9: precast cheek closing the south end of the e2/e3 flight at v 40 (top T+0.1)",
+   "p": [
+    [
+     60.71,
+     40.0
+    ],
+    [
+     63.86,
+     40.0
+    ],
+    [
+     63.86,
+     40.3
+    ],
+    [
+     60.71,
+     40.3
+    ]
+   ],
+   "h": 0.1,
+   "base": 0.0,
+   "kind": "wall"
+  },
+  {
+   "name": "e2e3FlightNorthCheek",
+   "_doc": "round 9: precast cheek closing the north end of the e2/e3 flight at v 23 against the west ramp head (replaces the podium face u 60.8-61.7; top T+0.1)",
+   "p": [
+    [
+     58.29,
+     22.7
+    ],
+    [
+     63.86,
+     22.7
+    ],
+    [
+     63.86,
+     23.0
+    ],
+    [
+     58.29,
+     23.0
+    ]
+   ],
+   "h": 0.1,
+   "base": 0.0,
+   "kind": "wall"
   }
  ],
  "rails": [
@@ -1114,21 +1132,6 @@
   {
    "p": [
     [
-     61.7,
-     28.4
-    ],
-    [
-     63.86,
-     28.4
-    ]
-   ],
-   "y0": 1.1,
-   "y1": 0.0,
-   "kind": "stainless"
-  },
-  {
-   "p": [
-    [
      61.55,
      40.0
     ],
@@ -1140,54 +1143,6 @@
    "y": "T",
    "kind": "stainless",
    "_doc": "guard rail along the e3 south strip edge above the ISEC planting bed (snell-42)"
-  },
-  {
-   "p": [
-    [
-     61.65,
-     32.4
-    ],
-    [
-     63.86,
-     32.4
-    ]
-   ],
-   "y0": 1.1,
-   "y1": 0.0,
-   "kind": "stainless",
-   "_doc": "stainless double rail down the e3 steps (snell-42, ref 04)"
-  },
-  {
-   "p": [
-    [
-     61.65,
-     34.75
-    ],
-    [
-     63.86,
-     34.75
-    ]
-   ],
-   "y0": 1.1,
-   "y1": 0.0,
-   "kind": "stainless",
-   "_doc": "stainless double rail down the e3 steps (snell-42, ref 04)"
-  },
-  {
-   "p": [
-    [
-     61.65,
-     36.9
-    ],
-    [
-     63.86,
-     36.9
-    ]
-   ],
-   "y0": 1.1,
-   "y1": 0.0,
-   "kind": "stainless",
-   "_doc": "stainless double rail down the e3 steps (snell-42, ref 04)"
   },
   {
    "p": [
@@ -1207,6 +1162,70 @@
    "y": "T",
    "kind": "pipe",
    "_doc": "round 8: guard on the raised swCovered edges (jog + e4)"
+  },
+  {
+   "p": [
+    [
+     59.9,
+     28.8
+    ],
+    [
+     63.4,
+     28.8
+    ]
+   ],
+   "y0": 1.1,
+   "y1": 0.1,
+   "kind": "stainless",
+   "_doc": "round 9: stainless handrail down the e2/e3 flight (right-foreground rail); top post = the photo's top post back-projected at rail height T+1.0 from the snell-42 OK pose (eye 3.2); lower end back-projected at u 63.2-63.9 (rail ends just above the foot riser)"
+  },
+  {
+   "p": [
+    [
+     60.2,
+     30.7
+    ],
+    [
+     63.4,
+     30.7
+    ]
+   ],
+   "y0": 1.1,
+   "y1": 0.1,
+   "kind": "stainless",
+   "_doc": "round 9: stainless handrail down the e2/e3 flight (pair, near rail); top post = the photo's top post back-projected at rail height T+1.0 from the snell-42 OK pose (eye 3.2); lower end back-projected at u 63.2-63.9 (rail ends just above the foot riser)"
+  },
+  {
+   "p": [
+    [
+     60.45,
+     32.5
+    ],
+    [
+     63.4,
+     32.5
+    ]
+   ],
+   "y0": 1.1,
+   "y1": 0.1,
+   "kind": "stainless",
+   "_doc": "round 9: stainless handrail down the e2/e3 flight (pair, far rail); top post = the photo's top post back-projected at rail height T+1.0 from the snell-42 OK pose (eye 3.2); lower end back-projected at u 63.2-63.9 (rail ends just above the foot riser)"
+  },
+  {
+   "p": [
+    [
+     60.8,
+     36.9
+    ],
+    [
+     63.4,
+     36.9
+    ]
+   ],
+   "y0": 1.1,
+   "y1": 0.1,
+   "kind": "stainless",
+   "_doc": "round 9: stainless handrail down the e2/e3 flight (rail beside the planter); top post = the photo's top post back-projected at rail height T+1.0 from the snell-42 OK pose (eye 3.2); lower end back-projected at u 63.2-63.9 (rail ends just above the foot riser)"
   }
  ],
  "bikeRacks": [
@@ -1232,13 +1251,15 @@
   },
   {
    "a": [
-    55.85,
-    17.3
+    55.43,
+    17.5
    ],
    "b": [
-    55.85,
-    21.9
-   ]
+    53.63,
+    24.5
+   ],
+   "scale": 1.2,
+   "_doc": "wave rack along the arcade edge, from the outer column (55.5,16.8) toward the camera (snell-40 at the OK pose, round 9: loop tops back-project to u 55.2 at v 17.7 and u 54.4 at v 22.1, loops ~1 m tall; was u 55.85 v 17.3-21.9 at standard size) round 9 (snell-40 OK pose): loop feet back-projected along (55.15,16.97) -> (53.49,23.44); the row runs from the arcade column to beside the camera, so the near loops fill the frame's left edge as in the photo"
   },
   {
    "a": [
@@ -1348,18 +1369,8 @@
  "podium": [
   [
    [
-    60.82,
-    23.0
-   ],
-   [
-    61.7,
-    23.0
-   ]
-  ],
-  [
-   [
-    61.47,
-    39.0
+    61.55,
+    40.3
    ],
    [
     61.35,
@@ -1436,5 +1447,23 @@
  },
  "enclosure_doc": "round 7: the e2/e3 corner of the library glass moves from u 57 to u 53.1 (snell-42: open covered terrace from the camera at uv 55.5,26.1 toward +v, paving seen at uv 56,30.5); round 8: the glass between the cafe storefront and the e2/e3 corner moves from v 27 to v 28.5 (snell-40 pose_fit OK 0.62 % puts the camera on the open terrace at uv 51.8,27.5)",
  "lowWing_doc": "round 7: the NW wing north face moved to the BPDA/ortho roof line (corner uv -0.31,0.94 -> uv 31.2,-0.22; owner photo court-29), so the low-wing arcade terrace, its rail and the lowWing ramp shift inward with it (1.13 m at u 0.5, 0.47 m at u 18.4, 0 at u 31.2)",
- "vestibule_doc": "round 8 (snell-32 + snell-30): the Lower Level doors face NW toward the NW steps, on the vestibule's north face (v 0) between its NE corner pier (u 44.3-45.15, red sign + blue phone) and the void right pier (u 46.68); the vestibule's NE face moves from u 45.3 to 44.3 and is plain precast (the 'north return' seen receding in snell-30). snell-32 pose_fit with this layout: OK 1.46 %; with the old NE-facing door face at u 45.3: BAD 4.58 %."
+ "vestibule_doc": "round 8 (snell-32 + snell-30): the Lower Level doors face NW toward the NW steps, on the vestibule's north face (v 0) between its NE corner pier (u 44.3-45.15, red sign + blue phone) and the void right pier (u 46.68); the vestibule's NE face moves from u 45.3 to 44.3 and is plain precast (the 'north return' seen receding in snell-30). snell-32 pose_fit with this layout: OK 1.46 %; with the old NE-facing door face at u 45.3: BAD 4.58 %.",
+ "fanStairs": [
+  {
+   "name": "e2e3Front",
+   "top": [
+    [
+     58.29,
+     23.0
+    ],
+    [
+     60.71,
+     40.0
+    ]
+   ],
+   "footU": 63.86,
+   "n": 7,
+   "_doc": "round 9 (snell-42, pose refit with the camera held at eye 3.2 m: OK 0.90 %): one granite flight T -> 0 in front of e2 and the e3 door bay, replacing e2Front (v 23-31) and the e3 steps (s 0-9). The top edge = the photo's dark granite nosing band, back-projected and scaled on the tall pillar (14.4 m): (59.3,30.1) at the frame bottom -> (60.5,38.5) at the pillar's base, straight, extended to v 23 / 40; it slants 8 deg off the face and the treads deepen toward e2 (0.53 m at v 40, 0.93 m at v 23). The tall pillar's granite base block stands on the upper treads. Foot on the old foot line u 63.86."
+  }
+ ]
 }

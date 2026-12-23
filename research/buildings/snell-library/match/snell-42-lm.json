@@ -94,11 +94,53 @@
    "x": 72.12,
    "z": 191.07,
    "y": 8.85
+  },
+  {
+   "name": "round 9: fan stair top edge at v 30.1 (photo band, frame bottom)",
+   "x": 74.16,
+   "z": 167.56,
+   "y": 1.1
+  },
+  {
+   "name": "round 9: fan stair top edge at v 38.5 (pillar base)",
+   "x": 77.29,
+   "z": 175.45,
+   "y": 1.1
+  },
+  {
+   "name": "round 9: fan stair foot at v 30.1",
+   "x": 70.2,
+   "z": 169.82,
+   "y": 0.0
+  },
+  {
+   "name": "round 9: rail top, single rail v 29.8",
+   "x": 72.25,
+   "z": 168.31,
+   "y": 2.1
+  },
+  {
+   "name": "round 9: rail top, pair v 32.9",
+   "x": 73.51,
+   "z": 171.16,
+   "y": 2.1
+  },
+  {
+   "name": "round 9: rail top, rail v 38.1",
+   "x": 75.96,
+   "z": 175.75,
+   "y": 2.1
+  },
+  {
+   "name": "round 9: planter top NW corner",
+   "x": 74.84,
+   "z": 171.78,
+   "y": 1.55
   }
  ],
- "_note": "eye fixed: photo taken standing on the e3 terrace (T 1.1 + 1.68). Egan curved-glass north end dropped: OSM rounds that corner coarsely (residual > 100 px in every fit). Round 7: tower corners from the rotated ISEC footprint (north face parallel to the SW wing); the NW corner is still -61 px with the rotated footprint (photo face ~270 px wide vs 176 px game, about 1.5x the 3.6 m ISEC face), so it stays dropped and is reported to the isec-exp-landscape lane again; not a Snell element.",
+ "_note": "eye fixed: photo taken standing on the e3 terrace (T 1.1 + 1.68). Egan curved-glass north end dropped: OSM rounds that corner coarsely (residual > 100 px in every fit). Round 7: tower corners from the rotated ISEC footprint (north face parallel to the SW wing); the NW corner is still -61 px with the rotated footprint (photo face ~270 px wide vs 176 px game, about 1.5x the 3.6 m ISEC face), so it stays dropped and is reported to the isec-exp-landscape lane again; not a Snell element. Round 9: eye fixed at 3.2 m instead of 2.78 (scan 2.78/3.0/3.2/3.4 m: 0.99/0.92/0.90/0.91 %); at 2.78 m the floor back-projections and the 14.4 m pillar disagree by about 1.25x, at 3.2 m they agree. The camera was held about 0.4 m above a standing eye on the terrace (feet 1.52 in shot.mjs --exact).",
  "fixed": {
-  "eye": 2.78
+  "eye": 3.2
  },
  "dropped": [
   {

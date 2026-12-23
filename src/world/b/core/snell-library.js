@@ -186,7 +186,7 @@ export async function build(ctx) {
   // deep two-storey entrance void you can walk into: front plane (fascia above SOFFIT + columns), floor-2 glazing set
   // back upDep on a slab, ground-floor glass/doors dep back under a deep soffit with downlights.
   // openA: no reveal / collider on the u0 side, so the void runs on into the neighbouring open colonnade
-  const entrance = (e, u0, u1, { dep = 5.0, upDep = 3.2, cols = [], colW = 0.85, doors = [], doorType = 'door2', surround = false, glassG = 'alu3x2', openA = false, openB = false } = {}) => {
+  const entrance = (e, u0, u1, { dep = 5.0, upDep = 3.2, cols = [], colW = 0.85, doors = [], doorType = 'door2', surround = false, glassG = 'alu3x2', openA = false, openB = false, walk = true, faceFrom } = {}) => {
     const a = Math.min(e.s(u0), e.s(u1)), b = Math.max(e.s(u0), e.s(u1)), F = e.F;
     if (openA) {
       e.m.opening(e.i, a, b, T, SOFFIT, { depth: 0.001, type: null });
@@ -213,8 +213,10 @@ export async function build(ctx) {
     for (const dd of [1.1, 2.3]) { const nl = Math.max(1, Math.round((b - a) / 2.6)); for (let k = 0; k < nl; k++) { const s = a + (k + 0.5) * (b - a) / nl; K.box(lamp, F, s - 0.18, s + 0.18, SOFFIT - 0.03, SOFFIT, -dd - 0.18, -dd + 0.18); } }
     for (let k = 0; k < Math.max(1, Math.round((b - a) / 3)); k++) { const s = a + (k + 0.5) * (b - a) / Math.max(1, Math.round((b - a) / 3)); K.box(lamp, F, s - 0.18, s + 0.18, 4.42, 4.45, -dep + 0.6, -dep + 0.96); }
     const xz = (q) => [q[0], q[2]];
-    ctx.walkable.addFlat([xz(F.P(a, 0, 0.01)), xz(F.P(b, 0, 0.01)), xz(F.P(b, 0, -dep)), xz(F.P(a, 0, -dep))], T);
-    cuts.push({ m: e.m, i: e.i, a, b, dep, openA, openB });
+    if (walk !== false) ctx.walkable.addFlat([xz(F.P(a, 0, 0.01)), xz(F.P(b, 0, 0.01)), xz(F.P(b, 0, -dep)), xz(F.P(a, 0, -dep))], T);
+    // faceFrom: the podium-face collider along the face starts at u = faceFrom (a stair runs in front of the rest)
+    const fs = faceFrom === undefined ? null : [Math.min(e.s(faceFrom), e.s(u1)), Math.max(e.s(faceFrom), e.s(u1))];
+    cuts.push({ m: e.m, i: e.i, a, b, dep, openA, openB, face: fs });
     return { a, b };
   };
   // dark granite cheek walls flanking a stair (s0/s1 = stair ends, run = stair depth)
@@ -325,17 +327,17 @@ export async function build(ctx) {
     // soffit, the one-storey canopy only beyond the jog pier; Commons ref 04). Round 7 (snell-42 at the pose_fit pose):
     // the ground-floor glass stands 8.5 m behind the BPDA roof edge (u 53.1) and the high bay reaches 7 m in, so the
     // floor-2 face above the far canopy shows over the deep covered terrace as in the photo
-    entrance(e3, 0.0, e3.L, { dep: 8.5, upDep: 7.0, cols: [], doors: [[2.4, 2.0], [5.1, 2.0]], doorType: 'doorBronze2', surround: true, glassG: 'black2x2', openA: true, openB: true });
+    entrance(e3, 0.0, e3.L, { dep: 8.5, upDep: 7.0, cols: [], doors: [[2.4, 2.0], [5.1, 2.0]], doorType: 'doorBronze2', surround: true, glassG: 'black2x2', openA: true, openB: true, walk: false, faceFrom: 9.0 });
     // two massive ~1.2 m square columns flank the doors and the letters (Commons ref 04: no middle column); regular
     // 7.1 m grid s 0.2 / 7.3 / (14.4 = jog corner). Located from owner photos snell-42 (column at the terrace edge with
     // the planter in front, none in the 3 m beside the camera) and isec-exp-22 (columns either side of the letters)
     // round 7: no ground column at s 0.2 -- at the snell-42 pose_fit pose (OK, 0.86 %) it would stand 7.5 m from the
     // camera at u 0.61-0.71 of the frame, where the photo shows the open stair; the pilaster above the soffit stays
-    for (const u of [7.3]) column(e3, u, -1.25, 0.05, T, SOFFIT, 1.2);
+    for (const u of [7.3]) { column(e3, u, -1.25, 0.05, T, SOFFIT, 1.2); K.box(stair, e3.F, e3.s(u - 0.7), e3.s(u + 0.7), 0, T + 0.35, -1.35, 0.15); }   // granite base block (snell-42), standing at the stair top edge
     for (const u of [0.2, 7.3]) K.box(pre, e3.F, e3.s(u - 0.6), e3.s(u + 0.6), SOFFIT, 20.4, -0.01, 0.12);
     // main steps run on from the e2 front flight (plan stairs e2Front, v 23-31) across the door bay; the planter in
     // front of the s 7.3 column is in the undercroft plan / .blend (south of it: the ISEC landscape planting bed)
-    steps(e3, 0.0, 9.0, 7, T);   // the low planter sits on the upper treads at s 6.8-9
+    // round 9: the e3 steps are part of the plan fan stair e2e3Front (.blend + walkable in groundLevel)
     letters(e3.F, e3.s(3.75), 8.9, 'SNELL  LIBRARY', 0.45);   // ~0.45 m caps, centred on the door bay (ref 04)
     ribbon(e3, 1.0, 10.6, RIB[0], RIB[1]);
     group(e3, 3.1, 4, 1.05, 1.5, [F4]); group(e3, 8.5, 4, 1.05, 1.5, [F4]);
@@ -492,7 +494,7 @@ export async function build(ctx) {
         ctx.colliders.addPolyline([p(c.b), F.b], c.openB ? F2S : 0, m.y1);
         const back = c.openA ? [p(c.a, -c.dep), p(c.b, -c.dep)] : [p(c.a), p(c.a, -c.dep), p(c.b, -c.dep)];
         ctx.colliders.addPolyline(c.openB ? back : [...back, p(c.b)], 0, m.y1);
-        ctx.colliders.addPolyline([p(c.a), p(c.b)], 0, T);
+        ctx.colliders.addPolyline(c.face ? [p(c.face[0]), p(c.face[1])] : [p(c.a), p(c.b)], 0, T);
         return;
       }
       const hs = holes.filter((h) => h.m === m && h.i === i).sort((x, y) => x.a - y.a);
@@ -533,6 +535,19 @@ function groundLevel(ctx) {
       return k >= st.n - 1 ? 0 : T0 - (k + 1) * rise;
     });
   }
+  // fan stairs (round 9): n risers between a slanted top edge and the straight foot line u = footU
+  for (const fs of PLAN.fanStairs || []) {
+    const top = fs.top, rise = T0 / fs.n;
+    const topU = (v) => { for (let i = 0; i < top.length - 1; i++) { const [ua, va] = top[i], [ub, vb] = top[i + 1]; if (v <= vb + 1e-6) return ua + (ub - ua) * Math.max(0, v - va) / (vb - va); } return top[top.length - 1][0]; };
+    const v0 = top[0][1], v1 = top[top.length - 1][1];
+    Wk.addFn(P([...top, [fs.footU, v1], [fs.footU, v0]]), (x, z) => {
+      const [u, v] = toUV(x, z), t0 = topU(v), f = (u - t0) / (fs.footU - t0);
+      const k = Math.floor(Math.max(0, f) * (fs.n - 1));
+      return k >= fs.n - 1 ? 0 : T0 - (k + 1) * rise;
+    });
+  }
+  // e3 door bay terrace, clipped at the fan stair top edge (round 9)
+  Wk.addFlat(P([[53.1, 30.6], [59.37, 30.6], [60.71, 40.0], [61.55, 40.0], [61.5, 45.67], [53.1, 45.67]]), T0);
   for (const c of PLAN.stairCorners) {
     const rise = T0 / c.n, Lr = (c.n - 1) * c.run;
     const q = [c.c, [c.c[0] + c.du * Lr, c.c[1]], [c.c[0] + c.du * Lr, c.c[1] + c.dv * Lr], [c.c[0], c.c[1] + c.dv * Lr]];

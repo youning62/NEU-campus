@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Textures for the Snell Library undercroft (packed into the .blend by build_undercroft.py).
   python3 -I research/buildings/snell-library/undercroft/make_textures.py
-Writes tex/paving.png (warm grey granite slabs with mottled stains, 1 tile = 4.8 m), tex/soffit.png (smooth precast
-soffit panels, 1 tile = 3 m) and tex/decal.png (one atlas for
+Writes tex/paving.png (warm grey granite slabs with mottled stains, 1 tile = 4.8 m), tex/soffit.png (board-formed
+concrete soffit, 1 tile = 3 m) and tex/decal.png (one atlas for
 the #LIKEAHUSKY column, stylised flower discs, blue phone, red wall sign, door labels, NO BICYCLE PARKING plates,
 boxwood and soil). Text only as read in the owner photos. Regions are listed in REGIONS (pixels, x0 y0 x1 y1,
 origin top-left) and mirrored in build_undercroft.py."""
@@ -48,7 +48,7 @@ def pnoise(n, scale, amp):
 def paving():
     """warm mid-grey granite in large slabs, mottled weathering stains, fine low-contrast joints (snell-40 / snell-42)"""
     N = 1024; ppm = N / 4.8
-    base = np.array([158, 146, 132], np.float32)   # warm grey; the cool sky light pulls it to neutral in the renders
+    base = np.array([176, 150, 120], np.float32)   # warm grey granite; the cool sky light under the soffit pulls it toward neutral (round 9: warmer, snell-40 read blue-grey)
     img = np.ones((N, N, 3), np.float32) * base
     sw, sh = int(1.2 * ppm), int(0.8 * ppm)        # 1.2 x 0.8 m slabs, running bond (4.8 m / 6 rows)
     for r in range(N // sh + 1):
@@ -84,12 +84,19 @@ def flower(d, box, petals, c_pet, c_mid, c_ring, rot=0.0):
 
 
 def soffit():
-    """smooth light precast soffit, 3 x 3 m tile = 2 x 3 panels (1.5 x 1.0 m), fine joints, faint grain (snell-30)"""
-    N = 768; ppm = N / 3.0
-    img = np.ones((N, N, 3), np.float32) * np.array([178, 177, 174], np.float32)
-    img += pnoise(N, 48, 3)[..., None] + rng.normal(0, 2.5, (N, N, 1))
-    for k in range(3): img[int(k * 1.0 * ppm):int(k * 1.0 * ppm) + 2] = [140, 139, 137]
-    for k in range(2): img[:, int(k * 1.5 * ppm):int(k * 1.5 * ppm) + 2] = [140, 139, 137]
+    """board-formed concrete soffit, warm grey, 3 x 3 m tile: 0.15 m boards (tone steps, grain streaks along the boards,
+    fine form joints) -- owner photo snell-40 (round 9; was smooth precast panels)"""
+    N = 768; ppm = N / 3.0; bw = int(round(0.15 * ppm))
+    img = np.ones((N, N, 3), np.float32) * np.array([181, 172, 159], np.float32)
+    img += pnoise(N, 64, 4)[..., None]
+    nb = N // bw
+    for k in range(nb):
+        r0, r1 = k * bw, (k + 1) * bw if k < nb - 1 else N
+        img[r0:r1] += rng.normal(0, 4.5)                                     # board-to-board tone
+        streak = np.tile(pnoise(N, 8, 1.0)[0:1, :], (r1 - r0, 1))           # grain along the board (u direction)
+        img[r0:r1] += (streak * 6 + rng.normal(0, 1.5, (r1 - r0, N)))[..., None]
+        img[r0:r0 + 1] = img[r0:r0 + 1] * 0.86                                # form joint
+    for k in range(3): img[:, int(k * 1.0 * ppm):int(k * 1.0 * ppm) + 1] *= 0.93   # board end joints
     Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).save(os.path.join(OUT, 'soffit.png'))
 
 
