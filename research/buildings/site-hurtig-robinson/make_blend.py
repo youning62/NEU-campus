@@ -309,13 +309,17 @@ SEAM = lin('#d5d6d2'); WINFR = lin('#62686b'); VAN = lin('#e8e8e6'); VAN2 = lin(
 # ============================================================================ geometry
 Y_PL = 0.075      # round plaza top
 Y_T = 0.37        # tent floor / terrace (two 0.15 risers above the plaza)
-EAVE, RIDGE = 4.5, 7.0
-TV0, TV1 = -5.4, 5.1                     # tent long walls (v)
+# placement source of truth: match/plan.json (site-photo-match); positions below are read from it, not typed here
+PLAN_SRC = json.load(open(os.path.join(HERE, 'match', 'plan.json')))
+assert max(abs(PLAN_SRC['frame']['c'][i] - C0[i]) for i in (0, 1)) < 1e-6 and abs(PLAN_SRC['frame']['u'][0] - UX) < 1e-4, 'plan.json frame != C0/U'
+_T = PLAN_SRC['tents']
+EAVE, RIDGE = _T['eave'], _T['ridge']
+TV0, TV1 = _T['v0'], _T['v1']           # tent long walls (v)
 TC = (TV0 + TV1) / 2; TW = TV1 - TV0
-T1 = (8.0, 23.0, 5)                      # tent 1: u0, u1, bays (3.0 m)
-T2 = (-18.5, -6.5, 4)                    # tent 2
+T1 = (_T['t1']['u0'], _T['t1']['u1'], _T['t1']['bays'])     # tent 1: u0, u1, bays (3.0 m)
+T2 = (_T['t2']['u0'], _T['t2']['u1'], _T['t2']['bays'])     # tent 2
 DOOR_W, DOOR_H = 1.9, 2.25
-LANE_S, LANE_N = -6.3, -12.15           # north lane curbs (v)
+LANE_S, LANE_N = PLAN_SRC['lane']['v_south_curb'], PLAN_SRC['lane']['v_north_curb']   # north lane curbs (v)
 
 
 def lane_hc(v):
@@ -324,7 +328,7 @@ def lane_hc(v):
 
 
 # ---------------------------------------------------------------- 1. round plaza: concentric granite setts, granite band, brick ring
-R_SETT, R_BAND, R_RING = 4.0, 4.3, 5.15
+R_SETT, R_BAND, R_RING = PLAN_SRC['plaza']['r_setts'], PLAN_SRC['plaza']['r_band'], PLAN_SRC['plaza']['r_ring']
 cyl('setts', 0, 0, 0.36, Y_PL - 0.02, Y_PL, 16, (1, 1, 1), uvs=1.0)
 r = 0.36
 while r < R_SETT - 1e-3:
@@ -386,7 +390,7 @@ def dome_end(k, cu, cv, r, y0, y1, rr, col, n=14):
             top=(i == lay - 1), r1=r - rr + rr * math.cos(t1))
 
 
-CR_A0, CR_A1 = -50.0, 45.0                 # 95 deg of the ring, centred on the tent side
+CR_A0, CR_A1 = PLAN_SRC['crescent']['a0'], PLAN_SRC['crescent']['a1']                # 95 deg of the ring, centred on the tent side
 RI = R_RING + 0.02
 crw = lambda a: 0.5 + 1.35 * math.sin(math.pi * (a - CR_A0) / (CR_A1 - CR_A0))
 NA = 40
@@ -407,7 +411,7 @@ slab('ground', CRES, 0.40, 0.0, MULCH, sides=False)
 CR_O = offset_line(CRES, -0.015, closed=True)          # 15 mm proud of the terrace's brick side (no z-fight)
 ribbon_wall('granite', CR_O + [CR_O[0]], 0.235, 0.0, 0.45, GRANITE, side='left', ends=False)
 col_poly(CRES, 0, 0.45)
-TREE_CRES = pol(6.2, -2.0)
+TREE_CRES = tuple(PLAN_SRC['trees'][0]['uv'])
 cyl('metal', TREE_CRES[0] - 0.5, TREE_CRES[1] + 0.3, 0.09, 0.40, 0.5, 8, BLACK)          # uplight in the bed
 PEREN = []                                  # low mounded perennials along the band (gap around the tree)
 for i, a_ in enumerate(range(-44, 44, 7)):
@@ -415,7 +419,7 @@ for i, a_ in enumerate(range(-44, 44, 7)):
     PEREN.append((*pol(RI + crw(a_) * 0.5 + (0.12 if i % 2 else -0.12), a_), 0.38 + 0.1 * ((i * 37) % 3) / 2))
 
 # seat wall: rounded brick base + thick rounded granite cap, along the ring from the crescent's south tip, rounded end
-SW_A0, SW_A1 = 37.0, 54.0
+SW_A0, SW_A1 = PLAN_SRC['seat_wall']['a0'], PLAN_SRC['seat_wall']['a1']
 sw = arc(0, 0, RI + 0.27, SW_A0, SW_A1, 10)
 sweep('brick', sw, rounded_prof(0.46, 0.0, 0.32, 0.06), (1, 1, 1), caps=False)
 sweep('granite', sw, rounded_prof(0.56, 0.30, 0.47, 0.08), GRANITE, caps=False)
@@ -423,7 +427,7 @@ e1 = sw[-1]
 dome_end('brick', e1[0], e1[1], 0.23, 0.0, 0.32, 0.06, (1, 1, 1))
 dome_end('granite', e1[0], e1[1], 0.28, 0.30, 0.47, 0.08, GRANITE)
 col_line(sw, 0, 0.47); col_circ(e1[0], e1[1], 0.28, 0, 0.47)
-DRUM = pol(4.62, 51.0)
+DRUM = pol(PLAN_SRC['drum']['r'], PLAN_SRC['drum']['a'])
 dome_end('brick', DRUM[0], DRUM[1], 0.36, Y_PL, 0.33, 0.04, (1, 1, 1))
 dome_end('granite', DRUM[0], DRUM[1], 0.42, 0.31, 0.47, 0.08, GRANITE)
 col_circ(DRUM[0], DRUM[1], 0.42, 0, 0.47)
@@ -856,7 +860,7 @@ def wheels(cu, cv, L, W, fr, rr, rad=0.36):
 def van(cu, cv, col, L=5.95, W=2.05, H=2.55):
     """high-roof panel van (Ram ProMaster / Ford Transit type): sloped short hood, raked windscreen, black bumpers"""
     h = L / 2
-    prof = [(-h, 0.42), (h, 0.42), (h, 0.98), (h - 0.14, 1.1), (h - 0.8, 1.3), (h - 1.42, H - 0.06), (h - 1.6, H), (-h + 0.1, H), (-h, H - 0.1)]
+    prof = [(-h, 0.42), (h, 0.42), (h, 0.98), (h - 0.14, 1.1), (h - 0.8, 1.3), (h - 1.42, H - 0.06), (h - 1.6, H)] + [(-h + 0.24 + 0.24 * math.cos(math.radians(a_)), H - 0.24 + 0.24 * math.sin(math.radians(a_))) for a_ in (90, 112.5, 135, 157.5, 180)]
     body(cu, cv, prof, W, col, 0.08)
     DG = lin('#1a1e22'); GL = lin('#46515a')
     # windscreen (on the raked face), cab side windows, rear door glazing + split
@@ -870,9 +874,13 @@ def van(cu, cv, col, L=5.95, W=2.05, H=2.55):
         box('paint', cu + h - 1.75, cv + sg * (W / 2 + 0.12), 0.1, 0.22, 1.55, 1.95, DG)                                                # mirror
     for w_ in (-0.5, 0.5):
         acc('paint').face([P3(cu - h - 0.004, cv + w_ + d, y_) for d, y_ in ((-0.38, 1.6), (0.38, 1.6), (0.38, 2.2), (-0.38, 2.2))], None, GL, (-UX, 0, -UZ))
-    acc('paint').face([P3(cu - h - 0.005, cv + d, y_) for d, y_ in ((-0.015, 0.5), (0.015, 0.5), (0.015, H - 0.12), (-0.015, H - 0.12))], None, DG, (-UX, 0, -UZ))
+    acc('paint').face([P3(cu - h - 0.005, cv + d, y_) for d, y_ in ((-0.015, 0.5), (0.015, 0.5), (0.015, H - 0.28), (-0.015, H - 0.28))], None, DG, (-UX, 0, -UZ))
     box('paint', cu + h + 0.02, cv, 0.18, W + 0.04, 0.32, 0.62, DG)          # front bumper
     box('paint', cu - h - 0.02, cv, 0.16, W + 0.02, 0.32, 0.6, DG)           # rear bumper
+    for sg in (-1, 1):                                                         # vertical tail-light strips at the rear corners
+        for (ya, yb, tc) in ((0.72, 1.42, lin('#9c1616')), (1.42, 1.56, lin('#c9791c'))):
+            acc('paint').face([P3(cu - h - 0.006, cv + sg * (W / 2 - 0.16), ya), P3(cu - h - 0.006, cv + sg * (W / 2 - 0.05), ya),
+                               P3(cu - h - 0.006, cv + sg * (W / 2 - 0.05), yb), P3(cu - h - 0.006, cv + sg * (W / 2 - 0.16), yb)], None, tc, (-UX, 0, -UZ))
     box('paint', cu + h + 0.004, cv, 0.04, W - 0.5, 0.66, 0.95, DG)          # grille
     for sg in (-1, 1): box('paint', cu + h - 0.04, cv + sg * (W / 2 - 0.25), 0.1, 0.3, 0.95, 1.08, lin('#d8dadb'))   # headlights
     wheels(cu, cv, L, W, h - 0.95, -h + 1.15)
@@ -898,9 +906,8 @@ def car(cu, cv, col, L=4.7, W=1.83):
 
 
 NAVY = lin('#27375a')
-van(12.2, -10.25, NAVY)
-car(19.3, -10.3, CAR)
-van(-13.3, -10.25, lin('#2a3550'))
+for vh in PLAN_SRC['vehicles']:
+    (van if vh['kind'] == 'van' else car)(vh['uv'][0], vh['uv'][1], lin(vh['color']))
 
 # ---------------------------------------------------------------- 8. Hurtig frontage: raised beds with rhododendrons, small pines, boulders; sign board
 HB = [(37.8, -8.5, 40.2, -2.6), (37.8, 3.0, 40.2, 9.4)]
@@ -955,20 +962,13 @@ for a_, colr, h in ((8.0, BIGBELLY, 1.27), (15.0, BIGBELLY, 1.27), (0.5, COMPOST
     col_circ(p[0], p[1], 0.42, 0, h)
 
 # ---------------------------------------------------------------- 10. planting (treekit: bare honey locusts, pines, rhododendrons)
-TREES = [   # u, v, height, spread, dbh, fork height, stems, seed  (positions: BPDA ortho trunks / 2024 LiDAR crowns)
-    (TREE_CRES[0], TREE_CRES[1], 17.0, 16.0, 0.6, 2.4, 3, 11),   # crescent bed
-    (4.9, -8.0, 18.0, 17.0, 0.62, 2.6, 2, 12),                   # south bulb-out
-    (13.1, -13.6, 19.5, 18.0, 0.68, 2.5, 3, 13),                 # north sidewalk (LiDAR 195.5,17.5)
-    (0.4, -14.1, 17.5, 16.0, 0.6, 2.7, 2, 14),
-    (-13.3, -14.0, 18.0, 16.5, 0.62, 2.5, 3, 15),                # LiDAR 171.0,27.7
-    (24.9, -6.65, 17.0, 15.0, 0.56, 2.6, 2, 16),                 # NE corner (LiDAR 208.4,16.8)
-    (24.7, 8.05, 16.0, 14.0, 0.52, 2.5, 3, 17),                  # SE corner (LiDAR 214.9,29.5)
-    (-3.8, -5.6, 16.5, 15.0, 0.54, 2.4, 2, 18),                  # NW of the plaza (LiDAR 183.6,31.3)
-    (3.9, 7.7, 16.0, 14.0, 0.5, 2.6, 3, 19),                     # S of the plaza (LiDAR 194.5,39.9)
-    (-20.4, -4.3, 16.0, 14.5, 0.5, 2.5, 2, 20),                  # quad west tip (LiDAR 169.1,38.7)
-    (-19.9, 7.6, 16.0, 14.0, 0.5, 2.4, 3, 21),                   # (LiDAR 175.2,50.0)
-]
-PINES = [(39.6, -5.4, 4.6, 31), (39.8, 5.9, 4.2, 32)]       # LiDAR 221.8,10.7 / 227.3,20.6 (~4.5 m)
+# heights = City of Boston 2024 LiDAR tree centroid (ft -> m) where one sits within 2 m of the trunk; the three marked
+# "est." have no own centroid (their crowns merge with neighbours) and take the height of their nearest LiDAR neighbours.
+# Crown spread = 0.92 x height (honey locust: about as wide as tall); dbh 0.45-0.6 m with height.
+_HL = [(t['uv'][0], t['uv'][1], t['h'], t['fork'], t['stems'], t['seed']) for t in PLAN_SRC['trees']]   # u, v, height, fork, stems, seed
+TREES = [(u, v, h, PLAN_SRC['trees'][i]['spread'], round(0.45 + 0.15 * max(0.0, min(1.0, (h - 11.0) / 7.0)), 2), fk, ns, sd)
+         for i, (u, v, h, fk, ns, sd) in enumerate(_HL)]      # u, v, height, spread, dbh, fork, stems, seed
+PINES = [(p['uv'][0], p['uv'][1], p['h'], p['seed']) for p in PLAN_SRC['pines']]       # LiDAR 221.8,10.7 / 227.3,20.6 (~4.5 m)
 RHODO = [(38.5, -8.0, 1.5), (39.4, -7.2, 1.3), (38.6, -6.0, 1.6), (39.5, -2.9, 1.2), (38.7, -3.5, 1.4),
          (38.6, 3.4, 1.5), (39.5, 3.6, 1.3), (38.6, 5.0, 1.6), (39.4, 7.3, 1.4), (38.6, 8.8, 1.5),
          ]
@@ -982,24 +982,100 @@ def bl(u, v, y): x, z = G(u, v); return (x, -z, y)
 
 
 kb = treekit.Batch('hr_trees_shrubs_treekit')
+BARK_RIDGE, BARK_FURROW, BARK_LIMB = treekit._lin('#786b60'), treekit._lin('#2b2622'), treekit._lin('#5a524b')
+
+
+def resample(pts, radii, step):
+    """subdivide a polyline (and its radii) into segments of about 'step' m (bark rings close enough for furrows)"""
+    P, R = [pts[0]], [radii[0]]
+    for i in range(len(pts) - 1):
+        L = math.dist(pts[i], pts[i + 1]); n = max(1, int(round(L / step)))
+        for k in range(1, n + 1):
+            f = k / n
+            P.append(tuple(pts[i][j] + (pts[i + 1][j] - pts[i][j]) * f for j in range(3))); R.append(radii[i] + (radii[i + 1] - radii[i]) * f)
+    return P, R
+
+
+def bark_tube(pts, radii, sides, twist, rr, step=0.4):
+    """furrowed bark into the treekit batch (material 0 = treekit_bark, vertex coloured; treekit has no bark texture):
+    ridge / furrow vertices alternate (radius ~1.1 / 0.84, grey-brown plates / near-black furrows), the pattern spirals
+    by 'twist' radians over the tube and is broken up ring by ring (phase wobble, per-vertex plate colour and radius)"""
+    pts, radii = resample(pts, radii, step)
+    base = len(kb.V); prev = None; n = len(pts); ph = 0.0
+    for i, p in enumerate(pts):
+        d = treekit._n(tuple(pts[min(i + 1, n - 1)][k] - pts[max(i - 1, 0)][k] for k in range(3)))
+        a, b = treekit._perp(d) if prev is None else prev
+        a = treekit._n(treekit._cross(b, d)) if prev is not None else a; b = treekit._cross(d, a); prev = (a, b)
+        ph += rr.uniform(-0.12, 0.12)
+        tw = twist * i / max(1, n - 1) + ph; jr = 1 + rr.uniform(-0.035, 0.035)
+        for k in range(sides):
+            t = 2 * math.pi * k / sides + tw; ridge = k % 2 == 0
+            if ridge:
+                r = radii[i] * jr * rr.uniform(1.04, 1.15)
+                c = tuple(x * rr.uniform(0.7, 1.25) for x in BARK_RIDGE)
+            else:
+                r = radii[i] * jr * rr.uniform(0.8, 0.88)
+                c = tuple(x * rr.uniform(0.8, 1.1) for x in BARK_FURROW)
+            kb.V.append(tuple(p[j] + (a[j] * math.cos(t) + b[j] * math.sin(t)) * r for j in range(3)))
+            kb.UV.append((0.0, 0.0)); kb.C.append(c)
+    for i in range(n - 1):
+        for k in range(sides):
+            k2 = (k + 1) % sides
+            kb.F.append((base + i * sides + k, base + i * sides + k2, base + (i + 1) * sides + k2, base + (i + 1) * sides + k))
+            kb.M.append(0); kb.tris += 2
+
+
+def hl_stem(rr, loc, sd, h, r0, crown_r):
+    """one leaning stem: gently bowed, twisting, tapering furrowed tube + treekit limbs / twig cards (vase settings)"""
+    nseg = 7; pa, pb = treekit._perp(sd); ba = rr.uniform(0, 2 * math.pi); bow = rr.uniform(0.03, 0.06) * h
+    bd = tuple(pa[j] * math.cos(ba) + pb[j] * math.sin(ba) for j in range(3))
+    pts, rad = [], []
+    for k in range(nseg + 1):
+        t = k / nseg; z = h * 0.93 * t; o = math.sin(math.pi * t) * bow
+        pts.append(tuple(loc[j] + sd[j] * z + bd[j] * o for j in range(3)))
+        rad.append(max(0.014, r0 * (1 - t) ** 1.15 + 0.01))
+    bark_tube(pts[:5], rad[:5], 12 if r0 > 0.1 else 10, rr.uniform(0.4, 0.7) * rr.choice((-1, 1)), rr, 0.5)
+    kb._tube(pts[4:], rad[4:], 6, BARK_LIMB)                      # thin upper leader: plain treekit tube
+
+    def at(t):
+        x = t * nseg; i = min(nseg - 1, int(x)); f = x - i
+        return (tuple(pts[i][j] + (pts[i + 1][j] - pts[i][j]) * f for j in range(3)), rad[i] + (rad[i + 1] - rad[i]) * f)
+    tf, n1, spread = 0.12, 5, 44; ga = rr.uniform(0, 2 * math.pi)
+    for k in range(n1):
+        t = tf + (0.9 - tf) * (k + rr.uniform(0.1, 0.9)) / n1
+        p, rt = at(min(1.0, t / 0.93))
+        ga += 2.39996 + rr.uniform(-0.3, 0.3)
+        el = math.radians(spread + rr.uniform(-8, 8)) * (1.0 - 0.45 * (t - tf) / (1 - tf))
+        d = treekit._n((math.cos(ga) * math.sin(el), math.sin(ga) * math.sin(el), math.cos(el)))
+        L = min(h * (1 - t) * 1.1, crown_r / max(0.25, math.sin(el))) * rr.uniform(0.75, 1.0)
+        kb._limb(rr, p, d, L, max(0.012, rt * 0.55), 1, 0.5, 3, 1.15, BARK_LIMB)
+    top, _ = at(1.0)
+    kb._cross_cards(top, (0, 0, 1), min(1.4, h * 0.14) * 1.15, 'twig', rr)
+
+
 def honeylocust(seed, loc, h, spread, dbh, fork, nst):
-    """honey locust: short trunk forking low (~2.5 m) into 2-3 big leaning stems, broad open vase crown
-    (built from treekit Batch primitives _tube/_stem; treekit itself unchanged)"""
+    """honey locust: short furrowed trunk forking low (~2.3-2.6 m) into 2-3 leaning, twisting stems, broad open crown.
+    Uses treekit Batch internals (_limb, _cross_cards, _perp, _lin, materials) from here; treekit itself is unchanged."""
     rr = random.Random(seed * 31 + 7)
-    bcol = tuple(c * rr.uniform(0.92, 1.06) for c in treekit._lin('#5a5048'))
-    r0 = dbh / 2 * 1.15
-    fp = (loc[0] + rr.uniform(-0.1, 0.1), loc[1] + rr.uniform(-0.1, 0.1), loc[2] + fork)
-    kb._tube([(loc[0], loc[1], loc[2] - 0.12), (loc[0], loc[1], loc[2] + 0.3), ((loc[0] + fp[0]) / 2, (loc[1] + fp[1]) / 2, loc[2] + fork * 0.6), fp],
-             [r0 * 1.3, r0 * 1.06, r0 * 0.92, r0 * 0.86], 8, bcol)
+    r0 = dbh / 2
+    fp = (loc[0] + rr.uniform(-0.08, 0.08), loc[1] + rr.uniform(-0.08, 0.08), loc[2] + fork)
+    bark_tube([(loc[0], loc[1], loc[2] - 0.12), (loc[0], loc[1], loc[2] + 0.25), (loc[0], loc[1], loc[2] + 1.3),
+               ((loc[0] + fp[0]) / 2, (loc[1] + fp[1]) / 2, loc[2] + fork * 0.8), (fp[0], fp[1], fp[2] - 0.25), (fp[0], fp[1], fp[2] + 0.1)],
+              [r0 * 1.25, r0 * 1.08, r0, r0 * 0.97, r0 * 0.9, r0 * 0.7], 16, rr.uniform(0.3, 0.6), rr, 0.3)
     a0 = rr.uniform(0, 2 * math.pi)
     for k in range(nst):
         a = a0 + 2 * math.pi * k / nst + rr.uniform(-0.35, 0.35)
         lean = rr.uniform(0.36, 0.52)
         sd = treekit._n((math.cos(a) * lean, math.sin(a) * lean, 1.0))
         sh = (h - fork) * rr.uniform(0.92, 1.02) / sd[2]
-        sr = r0 * (0.56 if nst == 2 else 0.48)
-        kb._stem(rr, (fp[0] - sd[0] * 0.25, fp[1] - sd[1] * 0.25, fp[2] - 0.25), sd, sh, sr, 0.12, 5, 44,
-                 spread / 2 * 0.72, 0.5, 3, 1.15, bcol, 'vase')
+        hl_stem(rr, (fp[0] - sd[0] * 0.45, fp[1] - sd[1] * 0.45, fp[2] - 0.45), sd, sh, r0 * (0.68 if nst == 2 else 0.58), spread / 2 * 0.72)
+
+
+def flatten(i0, loc, sxy, sz):
+    """squash the plant added since vertex i0 about its base: wider and lower"""
+    for i in range(i0, len(kb.V)):
+        x, y, z = kb.V[i]
+        kb.V[i] = (loc[0] + (x - loc[0]) * sxy, loc[1] + (y - loc[1]) * sxy, loc[2] + (z - loc[2]) * sz)
 
 
 TREE_TRIS = []
@@ -1009,8 +1085,12 @@ for (u, v, h, sp, dbh, fork, nst, seed) in TREES:
     honeylocust(seed, bl(u, v, y), h, sp, dbh, fork, nst)
     TREE_TRIS.append(kb.tris - t0)
     col_circ(u, v, dbh / 2 + 0.06, 0, 4.0)
-for i, (u, v, s) in enumerate(PEREN):      # low mounded perennials in the crescent bed
-    kb.shrub(120 + i, 'boxwood', s, bl(u, v, 0.40), leaf_tint=[(0.24, 0.27, 0.15), (0.3, 0.3, 0.17), (0.2, 0.25, 0.14)])
+# low shaggy perennials (0.3-0.5 m) in the crescent bed, winter tan / olive: a flattened leafy mound + dry stems
+WINTER = [(0.45, 0.4, 0.25), (0.38, 0.36, 0.22), (0.5, 0.43, 0.28), (0.32, 0.32, 0.19)]
+for i, (u, v, s) in enumerate(PEREN):
+    loc = bl(u, v, 0.40)
+    i0 = len(kb.V); kb.shrub(120 + i, 'boxwood', s * 1.45, loc, leaf_tint=WINTER); flatten(i0, loc, 1.6, 0.55)
+    i0 = len(kb.V); kb.shrub(140 + i, 'winter_bare', s * 1.1, loc); flatten(i0, loc, 1.35, 0.85)
 for (u, v, h, seed) in PINES:
     kb.conifer(seed, h, 'fir', bl(u, v, 0.26), leaf_tint=(0.16, 0.24, 0.13))
 for i, (u, v, s) in enumerate(RHODO):
