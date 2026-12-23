@@ -224,7 +224,6 @@ export async function build(ctx) {
       B.wall(e, 0, e.len, 0, yS, 'wvSiding');
     }
     B.cyl(DR + 0.06, DR + 0.06, 0.3, c[0], 0, c[1], N, 'mech');                      // base course
-    ctx.colliders.addCircle(c[0], c[1], DR, 0, yS, 14);
     const dW = uE(0.2 + 2 * DR);                                                     // drum west edge (u)
     // back wall of the recess: doors, band, 2nd/3rd-floor lobby glazing
     const bA = K.at(ep, Math.min(wJ, dW), -PD), bB = K.at(ep, Math.max(wJ, dW), -PD);
@@ -247,7 +246,7 @@ export async function build(ctx) {
   const colRing = (() => {
     const pts = outer.pts, Ls = [0];
     for (let i = 1; i < pts.length; i++) Ls.push(Ls[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-    const sA = E0 + SW_W, sB = E1 - (0.2 + DR);                  // glass strip edge .. drum centre (drum has its own collider)
+    const sA = 22.4, sB = 26.8;   // Blender model (facades.py): glass stair edge .. back of the siding volume
     const pa = outer.at(sA), pb = outer.at(sB);
     const notch = [pa, [pa[0] - ep.nx * PD, pa[1] - ep.nz * PD], [pb[0] - ep.nx * PD, pb[1] - ep.nz * PD], pb];
     const o2 = [...pts.filter((_, i) => Ls[i] < sA), ...notch, ...pts.filter((_, i) => Ls[i] > sB)];
