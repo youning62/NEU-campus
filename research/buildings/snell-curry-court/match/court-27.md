@@ -124,3 +124,14 @@ Same pose (1.08 % OK), shot `c27`. Compare: `refs/compare-court-27.png`.
 |---|---|---|---|
 | 2 | island edge stones | continuous pale strip, black faces at the tip | separate flat stones with gaps, over the curb; clean |
 | 2b | back of the island | big round boulder pile | flat stones + low shrubs; boulders only at the stair end |
+
+## Round 13: stones
+Same pose, shot `c27`. Compare: `refs/compare-court-27.png`.
+- Material changed from `granite` (near white) to `boulder` (texture × vertex colour). The result is mid beige-grey, about
+  #8f877a, with ~25 % moss-tinted and some grey stones. Sides are at 0.62 of the top tone, with their own texture height.
+- 0.7–1.1 × 0.42–0.62 m, with tops 10–18 cm above the mulch. Edges are vertical, down into the mulch.
+- 65 % of the stones lean 10–22° outward, with the top falling toward the curb. The rest are nearly flat. The lowest rim
+  always clears the curb top by ≥ 1.5 cm.
+- Front stones overlap each other: spacing 0.62–0.85 × L, yaw ±0.45 rad, with a ±0.1 m sideways jitter. Two ranks behind
+  them (80 % and 45 % chance) cover the mulch, so it shows only in patches. 54 stones in all; boulders only at the stair end
+  (7). All tops are tilted planes, so no faces are coplanar.
