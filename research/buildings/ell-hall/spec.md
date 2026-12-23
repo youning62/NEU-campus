@@ -188,3 +188,23 @@ roof_membrane, lamp_lantern, flag_us, metal_hvac_grey.
   (~x 50, z 15), face east.
 - Pose note: Mapillary 1217269238691616's stored GPS pose (200.3,-46.8) puts the camera behind the neighbour;
   the compare uses a re-fitted pose (196,1.7,-58, yaw 111).
+
+## Round 2 (lead review of e2ea73b)
+- **Poses solved** with `site-photo-match/scripts/pose_fit.py` (landmarks: door bottoms, door head, 4 lanterns,
+  frieze letter ends, step foot / building corners): `match/commons00_landmarks.json` → rms 0.21 %
+  (x 56.32 z −61.52 eye 6.88 yaw 210.7 pitch 1.5 hfov 59.0; eye 6.9 m = the photo is perspective-corrected, i.e. a
+  shift-lens view), `match/commons02_landmarks.json` → rms 0.30 % (x 73.10 z −35.54 eye 1.82 yaw 209.3 pitch 9.3
+  hfov 78.4). Game cams: `56.32,5.20,-61.52,210.7,1.5,35.3` (1280×720) and `73.10,0.14,-35.54,209.3,9.3,62.9`
+  (1280×960), `--exact`. Doors, lanterns and lettering now overlay to a few px in both compares; in 02 the trees
+  hide both ends of the facade (the photo's "building edges" are tree crowns).
+- **Strip vs pier width**: measured on the frontal refs/00 (pier spans 24–25 px of a 70 px pitch) and on the solved
+  refs/02: **strip 2.45 m, pier 1.40 m, corner piers 2.74 m** (pitch 3.85 unchanged). Round 1 had 2.70 / 1.15
+  (revision 2 of the old spec): the strips were too WIDE, not too narrow; the photo's strips only look wide because
+  their white grid fills them edge to edge while ours read as grey glass.
+- **Strip head** 16.8 → 17.05 and **cornice** re-split from the solved pose: brick frieze to 18.65, light stone band
+  18.65–18.92, dark metal fascia 18.92–19.5.
+- **Pane grid**: refs/00 column profiles give regular rails every 14.5 px = 0.79 m, ≈ 18 rows over the strip:
+  2 + 5 + 5 + **6** rows (top floor was 5). Sash colour now white-grey `metal_window_light` #cdd1d3.
+- **White grid on floors 3+** (detail-by-height kept): zone B keeps box frame + centre mullion and adds flat pane
+  rails; zone C has flat quads 12 mm in front of the glass (perimeter frame, centre mullion, rails, 0.08 m wide).
+- Tris 8,926 / 15 draw calls for the building (round 1: 8,174 / 15).

@@ -30,7 +30,7 @@ const POLY = [[67.4, 2.3], [108.3, -19.7], [117.8, -1.2], [76.6, 21.1]];
 // Panes: 2 lights wide, ~0.75-0.8 m high (18 rows over the 14.3 m strip on refs/00) -> steelL2x5 per upper floor.
 const ROWS_UP = [[8.4, 12.2, 'steelB2x5'], [12.4, 16.6, 'steelB2x5']];
 const ROWS = [[2.5, 4.3, 'steelB2x2'], [4.5, 8.2, 'steelB2x5'], ...ROWS_UP];
-const STRIP_Y0 = 2.5, STRIP_Y1 = 16.8;
+const STRIP_Y0 = 2.5, STRIP_Y1 = 17.05;
 const GAPS = (rows, y0, y1, mat) => { const out = []; let y = y0; for (const [a, b] of rows) { if (a - y > 0.01) out.push([y, a, mat]); y = b; } if (y1 - y > 0.01) out.push([y, y1, mat]); return out; };
 
 export async function build(ctx) {
@@ -51,7 +51,7 @@ export async function build(ctx) {
   const iN = m.edgeNear(87.85, -8.7), iW = m.edgeNear(72.0, 11.7), iE = m.edgeNear(113.05, -10.45), iS = m.edgeNear(97, 10);
   const FN = m.F[iN];
   const MID = FN.L / 2;                       // 23.22
-  const PITCH = 3.85, SW = 2.7;               // strip 2.70 + pier 1.15; corner piers 2.62
+  const PITCH = 3.85, SW = 2.45;              // strip 2.45 + pier 1.40; corner piers 2.74 (round 2, solved refs/00 + 02)
   const cK = (k) => MID + (k - 5) * PITCH;    // strip centres k = 0..10 (k 4..6 = entrance bays)
   const SILL = { mat: stone, h: 0.14, d: 0.08, ext: 0.05 };
 

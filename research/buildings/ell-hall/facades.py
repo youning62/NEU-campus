@@ -23,12 +23,12 @@ ATTIC = 22.3                 # attic parapet top (BPDA 22.1-22.5)
 SB = 3.2                     # attic setback (refs/00 attic width -> 2.9 m; Esri 2.7-3.6; BPDA ring 4.1)
 NE, NW, SW, SE = (108.3, -19.7), (67.4, 2.3), (76.6, 21.1), (117.8, -1.2)
 RING = [NE, NW, SW, SE]      # facade order N, W, S, E (a = left end seen from outside)
-PITCH, SW_ = 3.85, 2.70      # front strip pitch, strip width (pier 1.15, corner piers 2.62)
-STRIP_Y0, STRIP_Y1 = 2.5, 16.8
-WALL_TOP = 18.75             # brick frieze top (stone band 18.75-19.0, dark metal cornice 19.0-19.5)
+PITCH, SW_ = 3.85, 2.45      # round 2: strip 2.45 + pier 1.40, corner piers 2.74 (refs/00 frontal + solved refs/02)
+STRIP_Y0, STRIP_Y1 = 2.5, 17.05   # round 2: strip head 17.05 from the solved refs/00 pose (was 16.8)
+WALL_TOP = 18.65             # brick frieze top (stone band 18.65-18.92, dark metal cornice 18.92-19.5; refs/00 rows)
 # glazing zones in the strips: (y0, y1, rows); the 0.2 m gaps between them are solid grey-metal transom panels
-ZONES = [(2.5, 4.3, 2), (4.5, 8.2, 5), (8.4, 12.2, 5), (12.4, 16.6, 5)]
-ZONES_ENT = [(6.8, 8.2, 2), (8.4, 12.2, 5), (12.4, 16.6, 5)]          # entrance bays: slate panel TER..6.6 below
+ZONES = [(2.5, 4.3, 2), (4.5, 8.2, 5), (8.4, 12.2, 5), (12.4, 16.85, 6)]   # 18 pane rows in total (refs/00: 0.79 m rows)
+ZONES_ENT = [(6.8, 8.2, 2), (8.4, 12.2, 5), (12.4, 16.85, 6)]          # entrance bays: slate panel TER..6.6 below
 DOOR_W, DOOR_H = 1.70, 3.20                                            # bronze double door + transom (refs 00/02)
 LOBBY_W, LOBBY_D, LOBBY_H = 12.0, 10.3, 6.4                            # vestibule behind the doors (husky statue d=-7.5)
 
@@ -273,7 +273,7 @@ wipe()
 GEO.clear()
 M = {}
 M['brick'] = 'brick_grey_light'; M['lime'] = 'limestone_buff'; M['gran'] = 'granite_grey'
-M['sash'] = 'metal_window_grey'; M['glass'] = 'glassLit_window'; M['glassd'] = 'glass_window'; M['dglass'] = 'glass_door'
+M['sash'] = 'metal_window_light'; M['glass'] = 'glassLit_window'; M['glassd'] = 'glass_window'; M['dglass'] = 'glass_door'
 M['slate'] = 'panel_slate_blue'; M['black'] = 'metal_black'; M['bronze'] = 'metal_bronze'; M['brass'] = 'metal_brass'
 M['roof'] = 'roof_membrane'; M['lamp'] = 'lamp_lantern'; M['flag'] = 'flag_us'; M['hvac'] = 'metal_hvac_grey'
 BR, LI, GR, SA, GL, DG, SL, BK, BZ, BS, RF, LP, FL, HV = (M[k] for k in
@@ -286,6 +286,7 @@ _rng = _random.Random(1947)
 # ---------------------------------------------------------------- window units (real frames, mullions, muntins)
 FRAME_W, FRAME_P = 0.07, 0.07      # perimeter frame width / projection in front of the glass
 MULL_W, MUNT_W, MUNT_P = 0.06, 0.035, 0.045
+FLAT_W = 0.08                      # flat grid line width (zones B/C)
 
 
 def glazing(F, s0, s1, zones, depth, y_top=None, y_bot=None, mullion=True):
@@ -302,14 +303,25 @@ def glazing(F, s0, s1, zones, depth, y_top=None, y_bot=None, mullion=True):
         # detail by height (FACADE_CAMPAIGN.md "detail follows height"): zone A (< ~8 m) frames + mullion + muntins,
         # zone B (floor 3, 8.4-12.2) frame + main mullion, zone C (12.4+) one inset glass panel only
         zone = 'A' if y0 < 8.3 else ('B' if y0 < 12.3 else 'C')
-        if zone == 'C': continue
+        if zone == 'C':
+            # flat light grid just in front of the glass (cheap quads): frame, centre mullion, pane rails
+            dq = dg + 0.012; c = (s0 + s1) / 2
+            for a_, b_ in [(s0, s0 + FRAME_W), (s1 - FRAME_W, s1), (c - MULL_W / 2, c + MULL_W / 2)]:
+                quadF(SA, F, a_, b_, y0, y1, dq)
+            for y in [y0 + FRAME_W / 2, y1 - FRAME_W / 2] + [y0 + (y1 - y0) * r / rows for r in range(1, rows)]:
+                quadF(SA, F, s0 + FRAME_W, s1 - FRAME_W, y - FLAT_W / 2, y + FLAT_W / 2, dq)
+            continue
         box(SA, F, s0, s0 + FRAME_W, y0, y1, dg, df, skip=('back', 'top', 'bottom'))
         box(SA, F, s1 - FRAME_W, s1, y0, y1, dg, df, skip=('back', 'top', 'bottom'))
         box(SA, F, s0 + FRAME_W, s1 - FRAME_W, y1 - FRAME_W, y1, dg, df, skip=('back', 'left', 'right'))
         box(SA, F, s0 + FRAME_W, s1 - FRAME_W, y0, y0 + FRAME_W, dg, df, skip=('back', 'left', 'right'))
         c = (s0 + s1) / 2
         if mullion: box(SA, F, c - MULL_W / 2, c + MULL_W / 2, y0 + FRAME_W, y1 - FRAME_W, dg, df, skip=('back', 'top', 'bottom'))
-        if zone == 'B': continue
+        if zone == 'B':
+            for r in range(1, rows):                                   # flat pane rails
+                y = y0 + (y1 - y0) * r / rows
+                quadF(SA, F, s0 + FRAME_W, s1 - FRAME_W, y - FLAT_W / 2, y + FLAT_W / 2, dg + 0.012)
+            continue
         for r in range(1, rows):
             y = y0 + (y1 - y0) * r / rows
             if mullion:
@@ -412,7 +424,7 @@ F = FS
 cs = [F.L / 2 + (k - 5) * PITCH for k in range(11)]
 wall_holes(BR, F, 0, F.L, 0, WALL_TOP, [(c - SW_ / 2, c + SW_ / 2, 12.4, STRIP_Y1) for c in cs])
 for c in cs:
-    strip(F, c - SW_ / 2, c + SW_ / 2, 12.4, STRIP_Y1, [(12.4, 16.6, 5)], 0.25)
+    strip(F, c - SW_ / 2, c + SW_ / 2, 12.4, STRIP_Y1, [(12.4, 16.85, 6)], 0.25)
 
 # ---------------------------------------------------------------- frieze lettering, plaque
 FONT = None
@@ -511,9 +523,9 @@ for side in (lo, hi):
 # ---------------------------------------------------------------- cornice, main roof
 # refs/00 (below): light stone band 18.75-19.2 under a dark fascia with a shadowed soffit; aerial 01 (above): the white
 # membrane runs to the cornice edge, thin dark metal edge
-ring(LI, 0.05, 0.0, WALL_TOP, 19.2, top=False)                     # light stone band
-ring(LI, 0.45, 0.05, 19.2, 19.22, top=False, bottom=True)          # soffit (reads dark: shadow)
-ring(BK, 0.45, 0.0, 19.22, TOP, top=False, bottom=False)           # dark metal fascia
+ring(LI, 0.05, 0.0, WALL_TOP, 18.92, top=False)                    # light stone band (0.27 m)
+ring(LI, 0.45, 0.05, 18.92, 18.94, top=False, bottom=True)         # soffit (reads dark: shadow)
+ring(BK, 0.45, 0.0, 18.94, TOP, top=False, bottom=False)           # dark metal fascia (0.56 m)
 ring(BK, 0.47, 0.30, TOP, TOP + 0.04, top=True, bottom=True)       # metal edge / gravel stop
 annulus(RF, offset_poly(RING, 0.30), offset_poly(RING, -SB), TOP)  # membrane to the edge
 
@@ -566,7 +578,7 @@ MATS = {
     BR: mat(BR, '#c8c7c2', 0.9, 0.0, image=brick_img),
     LI: mat(LI, '#c4c0b4', 0.8),
     GR: mat(GR, '#b3b1ab', 0.7),
-    SA: mat(SA, '#959ba1', 0.5, 0.35),
+    SA: mat(SA, '#cdd1d3', 0.45, 0.2),                                 # white-grey steel sash (refs 00/02)
     GL: mat(GL, '#55616a', 0.08, 0.2),
     GD: mat(GD, '#55616a', 0.08, 0.2),
     DG: mat(DG, '#1c2226', 0.04, 0.6, alpha=0.42),
