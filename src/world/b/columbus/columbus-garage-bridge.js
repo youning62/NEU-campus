@@ -80,10 +80,13 @@ export async function build(ctx) {
     ctx.walkable.addFn([Q(-0.6 - PAD, -hw - PAD), Q(SL + PAD, -hw - PAD), Q(SL + PAD, hw + PAD), Q(-0.6 - PAD, hw + PAD)], (x, z) => {
       const t = (x - SF.T[0]) * SF.a[0] + (z - SF.T[1]) * SF.a[1]; return sh(t);
     });
+    // cheek colliders run from the landing edge down to where the flight is < 0.5 m high (tEnd): the last steps can be
+    // stepped onto from the sides too, so the foot is reachable from the drive in any direction (site-core walk probe)
+    const tEnd = SL - (0.47 / BY) * (SL - sf.land);
     for (const u of [-hw - 0.1, hw + 0.1]) {
-      const te = tEdge(u), n = Math.ceil((SL - te) / 1.5);          // from the landing edge to the foot
+      const te = tEdge(u), n = Math.ceil((tEnd - te) / 1.5);
       for (let k = 0; k < n; k++) {
-        const t0 = te + (SL - te) * k / n, t1 = te + (SL - te) * (k + 1) / n;
+        const t0 = te + (tEnd - te) * k / n, t1 = te + (tEnd - te) * (k + 1) / n;
         ctx.colliders.addPolyline([Q(t0, u), Q(t1, u)], 0, Math.max(sh(t0), sh(t1)) + 1.0);
       }
     }
