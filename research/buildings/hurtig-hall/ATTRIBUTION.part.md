@@ -1,0 +1,1 @@
+- Hurtig Hall (round 5 facade audit and compares in research/buildings/hurtig-hall/compare/): Mapillary image 557754945193773 (2019-12-08), https://www.mapillary.com/app/?pKey=557754945193773, CC-BY-SA 4.0, Mapillary contributors (also viewed: 260735202409074, 742586306424112, 2026 panoramas 999358242456171, 1861044501554443, 1623913032028666).

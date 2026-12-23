@@ -1,0 +1,1 @@
+- Mugar Life Sciences (round 5 facade audit and compares in research/buildings/mugar-life-sciences/compare/): Mapillary images 470993570675797, 301354304901571, 3930253160384717 (also 1217269238691616, 770402320513456, 742586306424112 viewed), all 2019-12-08, https://www.mapillary.com/app/?pKey=<id>, CC-BY-SA 4.0, Mapillary contributors.
