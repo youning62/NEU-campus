@@ -1,4 +1,6 @@
 // Ell Hall (1947), 346 Huntington Ave — north front on Krentzman Quad. Round-2 1:1 module (core region).
+// GAME GEOMETRY = assets/glb/core/ell-hall.glb, built by research/buildings/ell-hall/facades.py (facade campaign
+// 2026-12-23). The meshes below are only the ?noglb fallback; this module's live job is colliders, walkables, label.
 // Spec & measurements: research/buildings/ell-hall/spec.md (bay widths/heights measured on Commons photo 00,
 // scale 46.44 m / 850 px; heights from BPDA BOS-O6UAA-N726P-QWOHX).  Only OSM w88150272 is modelled here:
 // Blackman Auditorium (attached, south) and Curry Student Center are other agents' buildings.
@@ -255,4 +257,9 @@ function vestibule(ctx, K, m, F, MID, cK) {
   // front edge (s = 0..L from its start) with the three door gaps
   const cuts = [0, ...xs, F.L];
   for (let i = 0; i < cuts.length; i += 2) ctx.colliders.addPolyline([P(F, cuts[i], 0), P(F, cuts[i + 1], 0)], 0, TOP);
+  // lobby vestibule modelled in the GLB (research/buildings/ell-hall/facades.py, LOBBY_*): 12 m wide, back wall at
+  // d = -10.3, floor = terrace level; walkable from the door recesses in, walls as colliders
+  const lo = MID - 6, hi = MID + 6, dB = -10.3;
+  ctx.walkable.addFlat([P(F, lo, 0), P(F, hi, 0), P(F, hi, dB), P(F, lo, dB)], TER);
+  ctx.colliders.addPolyline([P(F, lo, -0.5), P(F, lo, dB), P(F, hi, dB), P(F, hi, -0.5)], 0, TER + 4.6);
 }
