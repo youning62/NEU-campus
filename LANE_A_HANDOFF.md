@@ -117,3 +117,7 @@ unless the owner asks. The accepted buildings are ready to merge per `LANE_B_HAN
     landmarks you matched in the photo. The game shot must use exactly that pose. NOTE: the y in shot.mjs `x,y,z,...` is the FEET height (player.teleport), not the eye: pass the ground level there (y > 3 switches to fly mode); the camera then sits at normal eye height. The 6th value is the VERTICAL fov (three.js camera.fov): convert the photo hfov with vfov = 2*atan(tan(hfov/2) / aspect) for the shot aspect (phone ultra-wide is about 100 deg horizontal -> about 67 deg vertical at 16:9). The sheet
     and the compare embed the owner photo, so both stay in the gitignored `refs/` folder. Then list, element by
     element, what matches and what does not, before reporting.
+13. **Where the owner photos are.** All owner site photos (2026-12) live in the PRIVATE repo
+    `youning62/NEU-campus-reference-360`, folder `owner-photos-2026-12/<area>/`, with an index in its README.
+    Clone it next to this repo and copy what you need into the gitignored `research/buildings/<slug>/refs/user-2026-12/`.
+    Never commit these photos to this public repo.
