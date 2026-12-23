@@ -468,3 +468,46 @@ Note 2026-12-18: lane A kept the outer brick wall between Curry's main block and
       (100.33, 50.29) and (97.42, 51.85).
     - Lane B is not blocked. Until this is done, your edges block the canopy door and the lobby/tunnel in game. The
       in-game walk test treats that as a known failure.
+47. (curry-student-center + ell-hall + Ell ring, lane A `curry-student-center.js`, `site-curry-east.js`, `site-ell-ring.js`,
+    `_site-ell-ring/plan.json`; **withdraws #43; widens the y ranges of #38(a), #44(a)/(b), #46(b)/(c); adds (d), (e)**;
+    Curry↔Ell seam lead, r6.8, 2026-12-23)
+    - **Why.** The user (ground truth, 2026-12-23): the tunnel floor is 4–5 steps below the open-air walk on its west side,
+      and you walk down steps to enter the Student Center. Lane B lowers Curry L1, the NU tunnel and Ell Ground to
+      **y −2.14** (ΔY −2.29 = your `PIT`). Evidence and the spike: `research/interiors/curry-student-center/r6.8-brief.md`
+      §2, §9 and `r6.8-trial-notes.md`.
+    - **(a) #43 is withdrawn.** Keep the canopy door threshold at **−2.14** and the forecourt as built (5 risers down from the
+      ring is what the user describes). #46(a) moves the door along v only (v 52.92–56.22); y stays −2.14. Lane B's `in` for
+      that door is now (106.29, −2.14, 62.90) (coordinator fix in r6.7: the #46(a) point W(3.4, …) was inside your E1 block).
+    - **(b) y ranges.** Every opening asked for in #38(a), #44(a)/(b), #46(b) and #46(c) must be open for **y −2.3 … +1.0**,
+      not "y 0–3.0". In the spike these are the only colliders still blocking canopy ↔ lobby ↔ tunnel, both in
+      `src/world/b/core/curry-student-center.js`, both with YB −3:
+      - l.48, the main outer-face polyline's last segment `[143.1, 39.2] → W(4.8, vN(4.8))` (party edge across the lobby);
+      - l.61, `wall([W(2.3, 49), [102.3, 61.8], W(4.8, vN(4.8))], YB, 10.0)` (its party segment).
+      Open them over Curry u 2.3–11.7 as #46(b) asks, or start them at y +1.0 there.
+    - **(c) Colliders that only matter now that the floor is lower.** Spike S found no lane A floor, slab or pit that shows
+      or is walkable inside the interior footprints, and the terrain is not visible from inside. Two collider sets became
+      active at −2.14:
+      - `site-curry-east.js` l.81 (y −3 … −0.3): (143.1, 39.2)–(148.5, 49.4)–(149.9, 48.7), Curry's NE corner / east exit;
+      - `site-ell-ring.js` l.69, ring retaining edges (y −1.64 … 0.25), along Curry's west / court faces, e.g.
+        (111.8, 69.7)–(114.2, 74.1)–(108.0, 77.4); and l.56, the court-door stoop rails (112.1, 75.2)–(109.5, 76.7).
+      Please keep them on or outside Curry's outer face line. Lane B keeps its own helpers inside it.
+      FYI: the #44 colliders (`blackman-auditorium.js` l.158, `ell-hall.js` l.241) start at y 0 and no longer block a player
+      at −2.14. Lane B removes its seam teleport in r6.8. #44(a)/(b) stay open as hygiene only.
+    - **(d) Tunnel west face (Blackman west wall, Curry v 70–100).** The user: "the steps are outside; you come down from the
+      open-air walk and go straight in; the door is level with the tunnel floor."
+      - EXIT door, Curry v 77.4–78.9: replace ring stoop 1 (`_site-ell-ring/plan.json`, o (90.663, 45.177), 10 risers **up**
+        to 0.15) with a **4-riser areaway down**: −1.44 → −2.14 (0.175), with rails.
+      - "Ell Hall" glazed double door, Curry v 94.0–97.4: the same 4-riser areaway down. It has no stoop today.
+      - Cut the shell plinth for the openings: doors with the sill at −2.14 at v 77.4–78.9 and 94.0–97.4; windows with the
+        sill at −1.04 at v 71.8–72.9 (steel-stair window) and 88.4–92.5. Lane B's glass is behind them. Today they look
+        onto your solid plinth. The v positions are lane B's current Street View values; lane B will tell you if its R-SV
+        survey moves them.
+      - Your doors' `out` points then stand at the foot of the areaways. Their `in` (lane B) is at −2.14.
+    - **(e) Curry south (Starbucks) door: pending one more answer from the user (Q1b). Do not act yet.** The user: "from
+      outside you first go up about 5 steps, then inside down about 10 steps." That fits a door at ≈ −0.64 with the ring at
+      −1.44 at its foot (5 × 0.16 up; 10 × 0.15 down to −2.14). Today stoop 4 (o (149.787, 101.5)) climbs from −0.837
+      6 × 0.1645 to a door / arcade at 0.15, which would need 14 risers down inside. If the user confirms that the walk at
+      the Starbucks door is the same sunken walk, lane B will ask you to lower the south door group to ≈ −0.64 and to keep
+      the ring at −1.44 up to the stoop. Lane B builds the inside stair in r6.9.
+    - **FYI.** The Curry SW, WA, NW court and E doors stay teleport doors at their current thresholds in r6.8. Lane B's `in`
+      points follow its floor.
