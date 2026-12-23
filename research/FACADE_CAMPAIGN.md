@@ -55,6 +55,29 @@ the campus.
    - A short report: files changed, tris/draw calls, and which facades lack references. If a facade has no
      usable reference, say so; don't invent it. The lead will ask the owner for a photo.
 
+## Detail by height (owner, 2026-12-23): spend detail where people walk
+Players walk at street level and can't fly, so detail follows what's reachable and visible up close:
+- **Zone A, pedestrian level** (grade to about 8 m, normally floors 1–2), plus everything a player can walk up to
+  (entrances, steps, ramps, canopies, arcades and colonnades, plinths, storefronts, bridges, terraces):
+  - **full detail:** real reveal depths, frames, mullions and transoms, doors, sills, base courses, column bases
+    and capitals, canopy edges, railings;
+  - **colliders** must match the geometry.
+- **Zone B, floor 3** (about 8–12 m):
+  - recessed openings with a frame and the main mullions;
+  - sills, lintels and bands as simple boxes.
+- **Zone C, floor 4 and up** (above about 12 m): it only has to read from the ground, so relief and colour must
+  be right:
+  - each window is one inset panel at the right depth, with dark glass and at most a simple frame, and no small
+    mullions;
+  - bands, piers, cornices and parapets are simple extrusions;
+  - roof equipment only as rough massing;
+  - merge or instance aggressively.
+
+  The bay and window counts, proportions and colours must still match the photo.
+
+Spend the triangle budget mostly in zone A. A zone-C wall that is perfectly detailed but costs triangles is a
+mistake, not extra credit.
+
 ## Buildings (status is kept up to date by the lead)
 
 Core: snell-library (exterior above the undercroft; the undercroft and basement belong to another agent),
