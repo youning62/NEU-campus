@@ -28,10 +28,25 @@ for k in ('t1', 't2'): poly(T[k]['xz'], (255, 255, 255, 60), (255, 40, 40, 255))
 pl = P['plaza']; cx, cz = pl['xz']
 for r, col in ((pl['r_setts'], (200, 200, 200, 255)), (pl['r_ring'], (0, 230, 120, 255))):
     a, b = px(cx - r, cz - r), px(cx + r, cz + r); d.ellipse([a, b], outline=col, width=2)
-cr = P['crescent']
-pts = [G((pl['r_ring'] + 1.2) * math.cos(math.radians(a)), (pl['r_ring'] + 1.2) * math.sin(math.radians(a)))
-       for a in [cr['a0'] + (cr['a1'] - cr['a0']) * i / 24 for i in range(25)]]
-d.line([px(*p) for p in pts], fill=(150, 90, 40, 255), width=int(1.6 / RES * K / 2))
+pc = pl['uv']
+pcp = lambda r, a: G(pc[0] + r * math.cos(math.radians(a)), pc[1] + r * math.sin(math.radians(a)))
+for key in ('se', 'sw'):                                           # crescent beds: curbed edge + seat wall arc, drum
+    b = P['beds'][key]; a0, a1 = b['wall_a']
+    wall = [pcp(pl['r_ring'] + 0.5, a0 + (a1 - a0) * i / 24) for i in range(25)]
+    pts = [G(*e) for e in b['edge']] + (wall[::-1] if key == 'se' else wall)
+    poly(pts, (110, 70, 40, 120), (150, 90, 40, 255))
+    q = px(*b['drum']['xz']); d.ellipse([q[0] - 6, q[1] - 6, q[0] + 6, q[1] + 6], outline=(255, 255, 255, 255), width=2)
+for key, sg in (('t1', 1), ('t2', -1)):                           # aprons (red outline) + steps (white)
+    ap = P['aprons'][key]; poly([G(ap['u0'], T['v0']), G(ap['u1'], T['v0']), G(ap['u1'], T['v1']), G(ap['u0'], T['v1'])], None, (255, 90, 90, 255), 1)
+    st = P['steps'][key]; ub = st['u_bottom']; ue = ub + sg * 2 * P['steps']['tread']
+    poly([G(ub, st['v0']), G(ue, st['v0']), G(ue, st['v1']), G(ub, st['v1'])], (255, 255, 255, 120), (255, 255, 255, 255), 1)
+sl = P['south_lane']
+for v in (sl['v_tent_curb'], sl['v_far_curb']):
+    d.line([px(*G(sl['u0'], v)), px(*G(sl['u1'], v))], fill=(255, 220, 0, 255), width=2)
+for k, e in P['equipment'].items():                               # equipment / furniture: small cyan squares
+    for it in (e if isinstance(e, list) else [e]):
+        if 'uv' not in it: continue
+        q = px(*G(*it['uv'])); d.rectangle([q[0] - 4, q[1] - 4, q[0] + 4, q[1] + 4], fill=(0, 230, 255, 255), outline=(0, 0, 0, 255))
 for t in P['trees']:
     q = px(*t['xz']); rr = t['spread'] / 2 / RES * K
     d.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], outline=(140, 255, 120, 220), width=1)

@@ -1,0 +1,187 @@
+{
+ "image": [
+  2000,
+  1125
+ ],
+ "note": "u-only landmarks leave a 1-D valley of equal fit (rms 0.5-0.9 pct) running from inside tent 2 at uv(-7.8,4.9) to uv(-4,9.5); x,z fixed at uv(-4,9.5): on the south lane asphalt (a Street View car, eye 2.5 m) and the only valley point from which the hr-77 SW-bed locust is out of frame (at uv(-5.5,8.6) it stood 3 m in front of the lens)",
+ "fixed": {
+  "eye": 2.5,
+  "pitch": 0,
+  "x": 190.187,
+  "z": 44.17
+ },
+ "guess": {
+  "x": 187.391,
+  "z": 38.861,
+  "eye": 2.5,
+  "yaw": 305,
+  "pitch": 0,
+  "hfov": 115
+ },
+ "landmarks": [
+  {
+   "name": "T1 west gable apex",
+   "x": 196.309,
+   "z": 30.04,
+   "y": 7.0,
+   "u": 950
+  },
+  {
+   "name": "T1 west door, north jamb",
+   "x": 195.866,
+   "z": 29.199,
+   "y": 1.5,
+   "u": 900
+  },
+  {
+   "name": "T1 west door, south jamb",
+   "x": 196.752,
+   "z": 30.88,
+   "y": 1.5,
+   "u": 1000
+  },
+  {
+   "name": "SE tree trunk (LiDAR S of plaza)",
+   "x": 194.48,
+   "z": 39.9,
+   "y": 1.2,
+   "u": 1370
+  },
+  {
+   "name": "Mugar S entrance stairs (module; photo u 0-250)",
+   "x": 182.2,
+   "z": 18.6,
+   "y": 1.0,
+   "u": 80
+  },
+  {
+   "name": "T1 NW gable corner (tent left edge)",
+   "x": 193.863,
+   "z": 25.394,
+   "y": 4.5,
+   "u": 775
+  }
+ ],
+ "project": [
+  {
+   "name": "navy van, plan spot on north lane",
+   "x": 195.32,
+   "z": 19.146,
+   "y": 1.2
+  },
+  {
+   "name": "T1 NW corner",
+   "x": 193.863,
+   "z": 25.394,
+   "y": 0
+  },
+  {
+   "name": "T1 SW corner",
+   "x": 198.755,
+   "z": 34.685,
+   "y": 0
+  },
+  {
+   "name": "ring E edge on door axis",
+   "x": 194.318,
+   "z": 31.088,
+   "y": 0
+  },
+  {
+   "name": "ring at -15deg",
+   "x": 193.908,
+   "z": 30.7,
+   "y": 0
+  },
+  {
+   "name": "ring at 30deg",
+   "x": 195.326,
+   "z": 34.541,
+   "y": 0
+  },
+  {
+   "name": "ring at 50deg",
+   "x": 194.933,
+   "z": 36.357,
+   "y": 0
+  },
+  {
+   "name": "ring at 70deg",
+   "x": 193.942,
+   "z": 37.929,
+   "y": 0
+  },
+  {
+   "name": "south curb v8.5 at u 3",
+   "x": 195.915,
+   "z": 40.023,
+   "y": 0
+  },
+  {
+   "name": "south lane centre u 12",
+   "x": 205.277,
+   "z": 38.484,
+   "y": 0
+  },
+  {
+   "name": "north curb at u 7",
+   "x": 192.419,
+   "z": 24.799,
+   "y": 0
+  },
+  {
+   "name": "van (plan, moved to u 8.3)",
+   "x": 191.869,
+   "z": 20.963,
+   "y": 1.2
+  },
+  {
+   "name": "AC unit west (plan)",
+   "x": 192.328,
+   "z": 25.807,
+   "y": 0.7
+  },
+  {
+   "name": "cabinets west (plan)",
+   "x": 195.062,
+   "z": 23.915,
+   "y": 1.0
+  },
+  {
+   "name": "SE drum (plan r5.65 a57)",
+   "x": 194.911,
+   "z": 37.093,
+   "y": 0.0
+  },
+  {
+   "name": "steps t1 north end (plan)",
+   "x": 192.816,
+   "z": 27.528,
+   "y": 0
+  },
+  {
+   "name": "steps t1 south end (plan)",
+   "x": 194.447,
+   "z": 30.625,
+   "y": 0
+  },
+  {
+   "name": "SE tree trunk (plan)",
+   "x": 197.903,
+   "z": 36.716,
+   "y": 1.2
+  },
+  {
+   "name": "compactor (plan)",
+   "x": 193.702,
+   "z": 26.27,
+   "y": 1.0
+  },
+  {
+   "name": "suv on south lane u 14",
+   "x": 207.279,
+   "z": 37.995,
+   "y": 1.0
+  }
+ ]
+}

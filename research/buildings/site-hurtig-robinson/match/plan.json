@@ -1,5 +1,5 @@
 {
- "_doc": "site-hurtig-robinson placement source of truth (site-photo-match). make_blend.py reads layout, trees, pines and vehicles from here; every game shot uses a pose from 'poses'. Frame: G(u,v) = c + u*U + v*V (game metres, x east, z south). 'xz' fields are derived from (u,v) for checking on the BPDA 2023 ortho (match/aerial-bpda.jpg, match/plan-top.png). Scenes come from Street View, described to us in text: no photo, so poses are not pose_fit solutions but the viewpoints in the lead's description.",
+ "_doc": "site-hurtig-robinson placement source of truth (site-photo-match). make_blend.py reads layout, trees, pines, vehicles, equipment and the south lane from here; every game shot uses a pose from 'poses'. Frame: G(u,v) = c + u*U + v*V (game metres, x east, z south). 'xz' fields are derived from (u,v) for checking on the BPDA 2023 ortho (match/aerial-bpda.jpg, match/plan-top.png). Round 4: hr-76/77/78 poses are pose_fit solutions (match/hr-7x-lm.json -> hr-7x-pose.json) from the owner's Street View screenshots, described to us in text with pixel positions (the screenshots are not in the repo).",
  "frame": {
   "c": [
    189.3,
@@ -25,9 +25,11 @@
   "source": "BPDA 2023 ortho (PDDL)"
  },
  "lane": {
-  "v_south_curb": -6.3,
-  "v_north_curb": -12.15,
-  "note": "BPDA 2023: grey asphalt curb to curb up to the tent (round 2 re-check)"
+  "v_south_curb": -6.6,
+  "v_north_curb": -12.5,
+  "brick_tent": 1.5,
+  "gutter": 0.5,
+  "note": "City of Boston planimetric (groundplan road_poly 220/221) curbs; brick band 1.5 m on the tent side and a 0.5 m brick gutter on the far side (hr-76 shows them on the south lane; the north lane is taken to match)"
  },
  "tents": {
   "v0": -5.4,
@@ -84,45 +86,30 @@
  },
  "plaza": {
   "uv": [
-   0,
-   0
+   0.4,
+   0.7
   ],
   "xz": [
-   189.3,
-   33.9
+   189.98,
+   34.33
   ],
   "r_setts": 4.0,
-  "r_band": 4.3,
-  "r_ring": 5.15,
-  "y": 0.075
- },
- "crescent": {
-  "a0": -50.0,
-  "a1": 45.0,
-  "note": "angles from +u about the plaza centre; band 0.5-1.85 m wide outside the ring, granite curb 0.45 m"
- },
- "seat_wall": {
-  "a0": 37.0,
-  "a1": 54.0
- },
- "drum": {
-  "r": 4.62,
-  "a": 51.0,
-  "xz": [
-   193.55,
-   35.72
-  ]
+  "r_g1": 4.3,
+  "r_brick": 5.0,
+  "r_ring": 5.35,
+  "y": 0.075,
+  "note": "re-fit: City planimetric sidewalk 4628 circle (r 5.4) + BPDA ortho; rings granite 4.0-4.3 / brick 4.3-5.0 / granite 5.0-5.35 (hr-77)"
  },
  "trees": [
   {
-   "name": "crescent bed",
+   "name": "SW crescent bed (hr-77)",
    "uv": [
-    6.196,
-    -0.216
+    -4.4,
+    5.9
    ],
    "xz": [
-    194.68,
-    30.82
+    188.16,
+    41.17
    ],
    "h": 12.0,
    "spread": 11.0,
@@ -130,25 +117,7 @@
    "stems": 3,
    "seed": 11,
    "lidar_xz": null,
-   "note": "est.: no own LiDAR centroid; plaza neighbours 11.4 / 12.3 m"
-  },
-  {
-   "name": "south bulb-out",
-   "uv": [
-    4.9,
-    -8.0
-   ],
-   "xz": [
-    189.91,
-    24.54
-   ],
-   "h": 13.0,
-   "spread": 12.0,
-   "fork": 2.5,
-   "stems": 2,
-   "seed": 12,
-   "lidar_xz": null,
-   "note": "est.: crown merged with neighbours in LiDAR"
+   "note": "hr-77 trunk u 1060 base v 800 -> ground ray; no own LiDAR centroid (est. height from plaza neighbours)"
   },
   {
    "name": "north sidewalk",
@@ -213,12 +182,12 @@
   {
    "name": "NE corner",
    "uv": [
-    24.9,
-    -6.65
+    24.88,
+    -6.21
    ],
    "xz": [
-    208.23,
-    16.41
+    208.42,
+    16.81
    ],
    "h": 13.9,
    "spread": 12.8,
@@ -229,7 +198,7 @@
     208.42,
     16.81
    ],
-   "note": null
+   "note": "LiDAR centroid"
   },
   {
    "name": "SE corner",
@@ -274,14 +243,14 @@
    "note": null
   },
   {
-   "name": "S of plaza",
+   "name": "SE tree pit (hr-78)",
    "uv": [
-    3.9,
-    7.7
+    6.3,
+    6.5
    ],
    "xz": [
-    196.34,
-    38.9
+    197.9,
+    36.72
    ],
    "h": 11.4,
    "spread": 10.5,
@@ -292,7 +261,7 @@
     194.48,
     39.9
    ],
-   "note": null
+   "note": "hr-78 trunk u 1370 ray; placed where hr-77 (which shows no trunk near the lens) has it behind the camera; curbed pit in the paving; LiDAR crown centroid (1.79,7.72) lies on the same hr-78 ray"
   },
   {
    "name": "quad west tip",
@@ -367,14 +336,15 @@
   {
    "kind": "van",
    "uv": [
-    12.2,
+    8.3,
     -10.25
    ],
    "xz": [
-    195.32,
-    19.15
+    191.87,
+    20.96
    ],
-   "color": "#27375a"
+   "color": "#27375a",
+   "note": "hr-78: van u 490-680 on the north lane"
   },
   {
    "kind": "car",
@@ -545,6 +515,292 @@
     900
    ],
    "scene": "Science Quad circle before/after, top-down"
+  },
+  "hr76": {
+   "cam": [
+    172.72,
+    0.82,
+    53.93,
+    317.9,
+    0.0,
+    46.7
+   ],
+   "hour": 13,
+   "size": [
+    1280,
+    720
+   ],
+   "exact": true,
+   "scene": "hr-76: south lane mouth on the cross street, looking ENE up the lane; tents left, Robinson benches right",
+   "fit": "match/hr-76-pose.json (rms 39.1 px)"
+  },
+  "hr77": {
+   "cam": [
+    196.84,
+    0.82,
+    37.2,
+    118.7,
+    0.0,
+    65.4
+   ],
+   "hour": 13,
+   "size": [
+    1280,
+    720
+   ],
+   "exact": true,
+   "scene": "hr-77: plaza SE edge, looking back WSW along the south lane; tent-2 east gable right, SW crescent bed + drum, lane curving left",
+   "fit": "match/hr-77-pose.json (rms 19.0 px)"
+  },
+  "hr78": {
+   "cam": [
+    190.19,
+    0.82,
+    44.17,
+    334.5,
+    0.0,
+    59.1
+   ],
+   "hour": 13,
+   "size": [
+    1280,
+    720
+   ],
+   "exact": true,
+   "scene": "hr-78: on the south lane by the plaza SW side, tent-1 west gable head-on; circle left, south lane right, van/AC/cabinets left of the tent",
+   "fit": "match/hr-78-pose.json (rms 17.6 px)"
   }
+ },
+ "south_lane": {
+  "v_tent_curb": 8.5,
+  "v_far_curb": 14.5,
+  "u0": -21.6,
+  "u1": 28.0,
+  "brick_tent": 1.5,
+  "gutter": 0.5,
+  "tongue": {
+   "v0": 10.0,
+   "v1": 14.0,
+   "u_end": -23.0
+  },
+  "fan_u": -25.0,
+  "note": "City planimetric curbs. The asphalt is the ground layer road (not drawn here); this module adds the tent-side granite curb, the 1.5 m brick band, the 0.5 m brick gutter and the brick fan aprons + rounded asphalt tongue at the WSW junction (hr-76)."
+ },
+ "aprons": {
+  "t1": {
+   "u0": 6.8,
+   "u1": 8.0
+  },
+  "t2": {
+   "u0": -6.5,
+   "u1": -5.8
+  },
+  "y": 0.37,
+  "note": "brick aprons at tent-floor level along the plaza-facing gables"
+ },
+ "steps": {
+  "t1": {
+   "u_bottom": 6.08,
+   "v0": -4.0,
+   "v1": -0.5,
+   "src": "hr-78 rays u 720/880 at the apron edge"
+  },
+  "t2": {
+   "u_bottom": -5.08,
+   "v0": -5.0,
+   "v1": -1.8,
+   "src": "hr-77 pose_fit landmark (plan fixed after a CHECK fit with v -0.6..-3.8)"
+  },
+  "tops": [
+   0.165,
+   0.27
+  ],
+  "tread": 0.36
+ },
+ "beds": {
+  "se": {
+   "drum": {
+    "r": 5.65,
+    "a": 57.0,
+    "uv": [
+     3.477,
+     5.438
+    ],
+    "xz": [
+     194.91,
+     37.09
+    ]
+   },
+   "wall_a": [
+    -13.0,
+    57.0
+   ],
+   "tree": null,
+   "edge": [
+    [
+     6.8,
+     -0.5
+    ],
+    [
+     6.8,
+     5.1
+    ],
+    [
+     5.3,
+     5.8
+    ],
+    [
+     3.45,
+     5.75
+    ]
+   ],
+   "src": "hr-78: drum u 1150 v 760, steps u 720-880; bed between the seat wall and the apron (the hr-77 camera stands on the paving south of it, uv 5.1,6.4)",
+   "tree_pit": {
+    "uv": [
+     6.3,
+     6.5
+    ],
+    "size": 1.3
+   }
+  },
+  "sw": {
+   "drum": {
+    "r": 5.65,
+    "a": 135.0,
+    "uv": [
+     -3.595,
+     4.695
+    ],
+    "xz": [
+     188.31,
+     39.73
+    ]
+   },
+   "wall_a": [
+    135.0,
+    206.0
+   ],
+   "tree": "SW crescent bed (hr-77)",
+   "edge": [
+    [
+     -5.8,
+     -1.8
+    ],
+    [
+     -5.8,
+     5.1
+    ],
+    [
+     -6.45,
+     5.4
+    ],
+    [
+     -6.45,
+     7.0
+    ],
+    [
+     -2.55,
+     7.0
+    ],
+    [
+     -2.4,
+     6.4
+    ],
+    [
+     -2.9,
+     5.2
+    ],
+    [
+     -3.6,
+     4.75
+    ]
+   ],
+   "src": "hr-77: drum u 1320 v 840 (ray), tree u 1060 v 800, steps u 1700-1950; outer edge = walkway 4628 west edge (mirror) + island curb"
+  },
+  "y": 0.35,
+  "curb_y": 0.42,
+  "wall_y": 0.45
+ },
+ "equipment": {
+  "ac_west": {
+   "uv": [
+    6.45,
+    -5.75
+   ],
+   "size": [
+    1.5,
+    0.95,
+    1.25
+   ],
+   "src": "hr-78 u 680-720: grey AC/generator unit, black flexible duct on the ground to the gable"
+  },
+  "cabinets_west": {
+   "uv": [
+    9.75,
+    -6.15
+   ],
+   "n": 3,
+   "src": "hr-78 u 720-770: electrical cabinets on posts (between the ballast blocks of the north wall)"
+  },
+  "compactor": {
+   "uv": [
+    7.45,
+    -4.7
+   ],
+   "src": "green/black twin solar compactor on the tent-1 apron next to the steps (owner, other views)"
+  },
+  "signboard": {
+   "uv": [
+    -20.85,
+    5.4
+   ],
+   "src": "hr-76 u 30-260: dark-green two-panel information board on posts, facing the cross street"
+  },
+  "lamp": {
+   "uv": [
+    -21.25,
+    6.75
+   ],
+   "src": "hr-76 u 30-260: black lamp post"
+  },
+  "smoke_signs": [
+   {
+    "uv": [
+     -20.89,
+     7.6
+    ],
+    "face": "w",
+    "src": "hr-76 u 550 (ray meets the bed fence at its SW corner)"
+   },
+   {
+    "uv": [
+     15.4,
+     8.2
+    ],
+    "face": "s"
+   }
+  ],
+  "benches_robinson": {
+   "v": 15.4,
+   "u": [
+    -9.8,
+    -4.0,
+    6.8
+   ],
+   "src": "hr-76 u 1750-2000 (rays at v 15.4: u 7.5 .. -5), hr-77 u 120-500 (u -3.5 .. -10)"
+  }
+ },
+ "fenced_beds": {
+  "v1": 8.25,
+  "t2_u0": -20.95,
+  "fence_h": 1.1,
+  "note": "lawn + mulch in front of the tents, black picket fence ~1.1 m on a granite curb (hr-76); tent-2 bed wraps the SW corner round the quad-SW locust"
+ },
+ "area": {
+  "u0": -21.6,
+  "v0": -14.8,
+  "u1": 43.8,
+  "v1": 16.2,
+  "note": "extended to the Robinson sidewalk benches (south lane brick bands + benches)"
  }
 }

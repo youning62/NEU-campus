@@ -40,11 +40,16 @@ def label(x, z, t, col=(255, 255, 255, 255)):
 poly(S['area'], None, (255, 230, 0, 255), 3)
 for t in S['tents']: poly(t, (255, 255, 255, 70), (255, 60, 60, 255), 3)
 poly(S['terrace'], (200, 90, 60, 80), (230, 120, 90, 255), 1)
+if 'apron2' in S: poly(S['apron2'], (200, 90, 60, 80), (230, 120, 90, 255), 1)
 poly(S['crescent'], (110, 70, 40, 140), (220, 220, 210, 255), 2)
+if 'crescent2' in S: poly(S['crescent2'], (110, 70, 40, 140), (220, 220, 210, 255), 2)
+for k in ('fan', 'tongue'):
+    if k in S: poly(S[k], None, (255, 200, 120, 255), 1)
 c, r = S['plaza']['c'], S['plaza']['r']
 a, b = P(c[0] - r, c[1] - r), P(c[0] + r, c[1] + r)
 d.ellipse([a, b], fill=(160, 160, 160, 90), outline=(0, 255, 120, 255), width=3)
 poly(S['steps'], None, (255, 255, 255, 255), 2)
+if 'steps2' in S: poly(S['steps2'], None, (255, 255, 255, 255), 2)
 poly(S['crossing'], (190, 80, 60, 110), (255, 140, 110, 255), 1)
 for bd in S['beds']: poly(bd, (90, 150, 60, 110), (40, 20, 20, 255), 2)
 poly(S['landing'], (170, 170, 170, 140), (40, 200, 255, 255), 2)
@@ -61,7 +66,8 @@ for x, z in S['pines']:
 for x, z in S['benches']:
     q = P(x, z); d.rectangle([q[0] - 6, q[1] - 2, q[0] + 6, q[1] + 2], fill=(90, 60, 30, 255), outline=(255, 255, 255, 255))
 q = P(*S['sign']); d.rectangle([q[0] - 3, q[1] - 10, q[0] + 3, q[1] + 10], fill=(30, 90, 50, 255), outline=(255, 255, 255, 255))
-q = P(*S['drum']); d.ellipse([q[0] - 5, q[1] - 5, q[0] + 5, q[1] + 5], fill=(200, 80, 60, 255), outline=(255, 255, 255, 255))
+for dd in S.get('drums', [S['drum']]):
+    q = P(*dd); d.ellipse([q[0] - 5, q[1] - 5, q[0] + 5, q[1] + 5], fill=(200, 80, 60, 255), outline=(255, 255, 255, 255))
 t1, t2 = S['tents']
 label(sum(p[0] for p in t1) / 4, sum(p[1] for p in t1) / 4, 'TENT 1 (15 x 10.5 m)')
 label(sum(p[0] for p in t2) / 4, sum(p[1] for p in t2) / 4, 'TENT 2 (12 x 10.5 m)')

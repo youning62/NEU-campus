@@ -10,7 +10,12 @@ Sources: BPDA 2023 ortho (PDDL; tent roofs, round plaza, beds, tree trunks), OSM
 2024 City of Boston LiDAR tree centroids (tree positions), written description of the owner's street views (late summer;
 rendered in winter: deciduous trees bare, rhododendrons / pines green). Everything here is procedural.
 
-Frame: all layout is in a local (u, v) frame centred on the round plaza C = (189.3, 33.9) (game x east, z south, m):
+Round 4 (owner Street View screenshots hr-76/77/78, described in text): plaza re-fit to uv (0.4, 0.7) with granite /
+brick / granite rings, aprons + granite steps on the north half of each plaza gable, large crescent beds (seat wall,
+drums) on the south half, brick bands on both lanes, fenced lawn beds to the south curb, west-end AC / duct / cabinets.
+
+Frame: all layout is in a local (u, v) frame with origin C = (189.3, 33.9) (game x east, z south, m; the plaza centre
+is plan.json plaza.uv):
   u along the north lane / Robinson's NW face (ENE), v across it (SSE, toward Robinson). Game y up.
   Blender = (x, -z, y).
 """
@@ -322,26 +327,51 @@ DOOR_W, DOOR_H = 1.9, 2.25
 LANE_S, LANE_N = PLAN_SRC['lane']['v_south_curb'], PLAN_SRC['lane']['v_north_curb']   # north lane curbs (v)
 
 
+SL = PLAN_SRC['south_lane']                     # south lane (City curbs; asphalt = ground layer road)
+
+
+def point_in(q, poly):
+    c = False
+    for i in range(len(poly)):
+        (x1, y1), (x2, y2) = poly[i], poly[i - 1]
+        if (y1 > q[1]) != (y2 > q[1]) and q[0] < (x2 - x1) * (q[1] - y1) / (y2 - y1) + x1: c = not c
+    return c
+
+
 def lane_hc(v):
     """centre of the Hurtig (Forsyth St) lane in u at v (OSM service way)"""
     return 31.56 + (v + 9.5) * (30.95 - 31.56) / 20.5
 
 
-# ---------------------------------------------------------------- 1. round plaza: concentric granite setts, granite band, brick ring
-R_SETT, R_BAND, R_RING = PLAN_SRC['plaza']['r_setts'], PLAN_SRC['plaza']['r_band'], PLAN_SRC['plaza']['r_ring']
-cyl('setts', 0, 0, 0.36, Y_PL - 0.02, Y_PL, 16, (1, 1, 1), uvs=1.0)
+# ---------------------------------------------------------------- 1. round plaza: concentric granite setts in granite / brick / granite rings
+# re-fit round 4: centre on the City planimetric walkway circle + BPDA ortho (plan.json plaza.uv), rings from hr-77
+_P = PLAN_SRC['plaza']
+PC = tuple(_P['uv'])
+R_SETT, R_G1, R_BRK, R_RING = _P['r_setts'], _P['r_g1'], _P['r_brick'], _P['r_ring']
+Y_PV = 0.06                                  # brick paving round the plaza, between the tents (lane curb to lane curb)
+
+
+def pcp(r, a): return (PC[0] + r * math.cos(a * D2R), PC[1] + r * math.sin(a * D2R))
+
+
+PAVE = rect(T2[1], LANE_S, T1[0], SL['v_tent_curb'])
+slab('brick', PAVE, Y_PV, None, sides=False)
+cyl('setts', PC[0], PC[1], 0.36, Y_PL - 0.02, Y_PL, 16, (1, 1, 1), uvs=1.0)
 r = 0.36
 while r < R_SETT - 1e-3:
     r1 = min(R_SETT, r + 0.36)
-    annulus('setts', 0, 0, r, r1, 0, 360, Y_PL, max(20, min(96, int(2 * math.pi * r1 / 0.45))), uvmode='polar')
+    annulus('setts', PC[0], PC[1], r, r1, 0, 360, Y_PL, max(20, min(96, int(2 * math.pi * r1 / 0.45))), uvmode='polar')
     r = r1
-annulus('granite', 0, 0, R_SETT, R_BAND, 0, 360, Y_PL + 0.005, 72, GRANITE, side_y0=None)
-annulus('brick', 0, 0, R_BAND, R_RING, 0, 360, Y_PL, 80, side_y0=0.0)
-WALK['flat'].append({'p': gpoly(arc(0, 0, R_RING, 0, 360, 32)[:-1]), 'y': Y_PL})
+annulus('granite', PC[0], PC[1], R_SETT, R_G1, 0, 360, Y_PL + 0.004, 72, GRANITE)
+annulus('brick', PC[0], PC[1], R_G1, R_BRK, 0, 360, Y_PL, 80)
+annulus('granite', PC[0], PC[1], R_BRK, R_RING, 0, 360, Y_PL + 0.004, 88, GRANITE, side_y0=Y_PV - 0.01)
+WALK['flat'].append({'p': gpoly(arc(PC[0], PC[1], R_RING, 0, 360, 32)[:-1]), 'y': Y_PL})
 
-# ---------------------------------------------------------------- 2. crescent raised bed wrapping the plaza ring on the tent side
-# (granite curb, mulch, low mounded perennials, the big shade tree), rounded brick seat wall with a thick rounded granite
-# cap at its south tip + drum seat; the wall continues as a low retaining wall with two granite steps up to tent level
+# ---------------------------------------------------------------- 2. aprons + granite steps at the plaza gables, crescent beds, seat walls, drums
+# hr-77 / hr-78: each tent has a brick apron at floor level along its plaza gable, two granite steps up to it on the
+# NORTH half, and a large raised crescent bed (dark mulch, granite curb, the big locust) filling the SOUTH half between
+# the curved seat wall (low brick, thick rounded granite cap, concave to the plaza) and the apron; the wall ends at a
+# drum seat by the south lane and at the steps by the tent.
 
 
 def sweep(k, pts, prof, col=(1, 1, 1), caps=True, uvs=1.0):
@@ -390,65 +420,73 @@ def dome_end(k, cu, cv, r, y0, y1, rr, col, n=14):
             top=(i == lay - 1), r1=r - rr + rr * math.cos(t1))
 
 
-CR_A0, CR_A1 = PLAN_SRC['crescent']['a0'], PLAN_SRC['crescent']['a1']                # 95 deg of the ring, centred on the tent side
-RI = R_RING + 0.02
-crw = lambda a: 0.5 + 1.35 * math.sin(math.pi * (a - CR_A0) / (CR_A1 - CR_A0))
-NA = 40
-ins = [pol(RI, CR_A0 + (CR_A1 - CR_A0) * i / NA) for i in range(NA + 1)]
-outs = [pol(RI + crw(CR_A0 + (CR_A1 - CR_A0) * i / NA), CR_A0 + (CR_A1 - CR_A0) * i / NA) for i in range(NA + 1)]
+# aprons (brick at tent-floor level, granite coping on the plaza edge)
+APRONS = {}
+for key, (tu0, tu1), edge_u in (('t1', (PLAN_SRC['aprons']['t1']['u0'], PLAN_SRC['aprons']['t1']['u1']), PLAN_SRC['aprons']['t1']['u0']),
+                                ('t2', (PLAN_SRC['aprons']['t2']['u0'], PLAN_SRC['aprons']['t2']['u1']), PLAN_SRC['aprons']['t2']['u1'])):
+    ap = rect(tu0, TV0, tu1, TV1)
+    slab('brick', ap, Y_T, Y_PV - 0.01, (1, 1, 1))
+    WALK['flat'].append({'p': gpoly(ap), 'y': Y_T})
+    box('granite', edge_u, TC, 0.2, TW, Y_T - 0.05, Y_T + 0.008, GRANITE)                 # coping on the plaza edge
+    APRONS[key] = ap
+# two granite steps (bottom tread top 0.165, upper 0.27, apron 0.37), on the north half of each gable
+STEPS = {}
+_S = PLAN_SRC['steps']; TR = _S['tread']
+for key, sg in (('t1', 1), ('t2', -1)):
+    s_ = _S[key]; ub = s_['u_bottom']
+    for k_, ytop in enumerate(_S['tops']):
+        ua, ub_ = ub + sg * TR * k_, ub + sg * TR * (k_ + 1)
+        box('granite', (ua + ub_) / 2, (s_['v0'] + s_['v1']) / 2, TR + 0.01, s_['v1'] - s_['v0'], Y_PV - 0.01, ytop, GRANITE_D, bev=0.015)
+        WALK['flat'].append({'p': gpoly(rect(min(ua, ub_), s_['v0'], max(ua, ub_), s_['v1'])), 'y': ytop})
+    eu = ub + sg * 2 * TR                                                                    # apron edge
+    STEPS[key] = rect(min(ub, eu), s_['v0'], max(ub, eu), s_['v1'])
+    # apron edge north of the steps is a 0.3 m step-up: collider
+    col_line([(eu, TV0), (eu, s_['v0'])], 0, Y_T)
 
-
-def tip(a, sg, n=6):
-    """rounded tip: half circle from the inner to the outer edge, bulging along sg * tangent"""
-    m = pol(RI + 0.25, a); rh = (math.cos(a * D2R), math.sin(a * D2R)); th = (-math.sin(a * D2R) * sg, math.cos(a * D2R) * sg)
-    return [(m[0] + 0.25 * (-rh[0] * math.cos(f) + th[0] * math.sin(f)), m[1] + 0.25 * (-rh[1] * math.cos(f) + th[1] * math.sin(f)))
-            for f in (math.pi * i / n for i in range(1, n))]
-
-
-CRES = ins + tip(CR_A1, 1) + outs[::-1] + tip(CR_A0, -1)
-if signed_area(CRES) < 0: CRES = CRES[::-1]
-slab('ground', CRES, 0.40, 0.0, MULCH, sides=False)
-CR_O = offset_line(CRES, -0.015, closed=True)          # 15 mm proud of the terrace's brick side (no z-fight)
-ribbon_wall('granite', CR_O + [CR_O[0]], 0.235, 0.0, 0.45, GRANITE, side='left', ends=False)
-col_poly(CRES, 0, 0.45)
-TREE_CRES = tuple(PLAN_SRC['trees'][0]['uv'])
-cyl('metal', TREE_CRES[0] - 0.5, TREE_CRES[1] + 0.3, 0.09, 0.40, 0.5, 8, BLACK)          # uplight in the bed
-PEREN = []                                  # low mounded perennials along the band (gap around the tree)
-for i, a_ in enumerate(range(-44, 44, 7)):
-    if abs(a_ - (-2)) < 8: continue
-    PEREN.append((*pol(RI + crw(a_) * 0.5 + (0.12 if i % 2 else -0.12), a_), 0.38 + 0.1 * ((i * 37) % 3) / 2))
-
-# seat wall: rounded brick base + thick rounded granite cap, along the ring from the crescent's south tip, rounded end
-SW_A0, SW_A1 = PLAN_SRC['seat_wall']['a0'], PLAN_SRC['seat_wall']['a1']
-sw = arc(0, 0, RI + 0.27, SW_A0, SW_A1, 10)
-sweep('brick', sw, rounded_prof(0.46, 0.0, 0.32, 0.06), (1, 1, 1), caps=False)
-sweep('granite', sw, rounded_prof(0.56, 0.30, 0.47, 0.08), GRANITE, caps=False)
-e1 = sw[-1]
-dome_end('brick', e1[0], e1[1], 0.23, 0.0, 0.32, 0.06, (1, 1, 1))
-dome_end('granite', e1[0], e1[1], 0.28, 0.30, 0.47, 0.08, GRANITE)
-col_line(sw, 0, 0.47); col_circ(e1[0], e1[1], 0.28, 0, 0.47)
-DRUM = pol(PLAN_SRC['drum']['r'], PLAN_SRC['drum']['a'])
-dome_end('brick', DRUM[0], DRUM[1], 0.36, Y_PL, 0.33, 0.04, (1, 1, 1))
-dome_end('granite', DRUM[0], DRUM[1], 0.42, 0.31, 0.47, 0.08, GRANITE)
-col_circ(DRUM[0], DRUM[1], 0.42, 0, 0.47)
-
-# terrace at tent level between the plaza and tent 1's west gable (brick)
-TS_V = TV1 - 0.1                            # terrace south edge
-TER = [(T1[0], TV0), (4.6, TV0)] + ins + arc(0, 0, RI, CR_A1, SW_A1, 4)[1:] + [(3.3, TS_V), (T1[0], TS_V)]
-slab('brick', TER, Y_T, 0.0, (1, 1, 1))
-WALK['flat'].append({'p': gpoly(TER), 'y': Y_T})
-ribbon_wall('granite', [(T1[0], TV0), (4.6, TV0), ins[0]], 0.2, 0.0, Y_T + 0.04, GRANITE, side='left')    # outer curb (north)
-# low brick retaining wall (rounded granite cap) along the terrace's south edge, gap for the two granite steps
-ST_U0, ST_U1 = 4.5, 6.5
-for seg in ([e1, (3.3, TS_V + 0.15), (ST_U0, TS_V + 0.15)], [(ST_U1, TS_V + 0.15), (T1[0] - 0.05, TS_V + 0.15)]):
-    sweep('brick', seg, rounded_prof(0.3, 0.0, 0.43, 0.03), (1, 1, 1))
-    sweep('granite', seg, rounded_prof(0.38, 0.41, 0.52, 0.05), GRANITE)
-    col_line(seg, 0, 0.52)
-for k_, (y_, d0) in enumerate(((0.25, 0.0), (0.13, 0.36))):
-    box('granite', (ST_U0 + ST_U1) / 2, TS_V + d0 + 0.18, ST_U1 - ST_U0, 0.36, 0.0, y_, GRANITE_D, bev=0.02)
-    WALK['flat'].append({'p': gpoly(rect(ST_U0, TS_V + d0, ST_U1, TS_V + d0 + 0.36)), 'y': y_})
-step1 = rect(ST_U0, TS_V, ST_U1, TS_V + 0.72)
-p1 = ins[0]
+_B = PLAN_SRC['beds']; BED_Y, CURB_Y, WALL_Y = _B['y'], _B['curb_y'], _B['wall_y']
+RW = R_RING + 0.27                                     # seat-wall centre line
+BEDS, DRUMS, PEREN = {}, [], []
+prr = random.Random(77)
+for key in ('se', 'sw'):
+    b = _B[key]; a0, a1 = b['wall_a']
+    edge = [tuple(p) for p in b['edge']]
+    # bed = curbed edge (steps corner -> apron -> island curb -> walkway edge -> drum) + the wall's outer face back to the steps
+    wa = arc(PC[0], PC[1], RW + 0.25, a1, a0, 24) if key == 'se' else arc(PC[0], PC[1], RW + 0.25, a0, a1, 24)
+    poly = edge + wa
+    if signed_area(poly) < 0: poly = poly[::-1]
+    slab('ground', poly, BED_Y, Y_PV - 0.01, MULCH, sides=False)
+    ribbon_wall('granite', edge, 0.2, Y_PV - 0.01, CURB_Y, GRANITE, side='center', ends=True)   # granite curb
+    col_poly(poly, 0, WALL_Y)
+    BEDS[key] = poly
+    # seat wall along the ring, rounded end at the steps, drum at the lane end
+    sw = arc(PC[0], PC[1], RW, a0, a1, 18)
+    sweep('brick', sw, rounded_prof(0.46, Y_PV - 0.01, 0.32, 0.06), (1, 1, 1), caps=False)
+    sweep('granite', sw, rounded_prof(0.56, 0.30, WALL_Y, 0.08), GRANITE, caps=False)
+    e_step = sw[0] if key == 'se' else sw[-1]
+    dome_end('brick', e_step[0], e_step[1], 0.23, Y_PV - 0.01, 0.32, 0.06, (1, 1, 1))
+    dome_end('granite', e_step[0], e_step[1], 0.28, 0.30, WALL_Y, 0.08, GRANITE)
+    col_line(sw, 0, WALL_Y)
+    dr = pcp(b['drum']['r'], b['drum']['a'])
+    dome_end('brick', dr[0], dr[1], 0.36, Y_PV - 0.01, 0.33, 0.04, (1, 1, 1))
+    dome_end('granite', dr[0], dr[1], 0.42, 0.31, 0.47, 0.08, GRANITE)
+    col_circ(dr[0], dr[1], 0.42, 0, 0.47)
+    DRUMS.append(dr)
+    # low shaggy perennials scattered through the bed (clear of the tree and the curbs)
+    tr = next(t['uv'] for t in PLAN_SRC['trees'] if t['name'] == b['tree']) if b['tree'] else (1e3, 1e3)
+    if b.get('tree_pit'):                     # granite-curbed mulch pit in the paving (hr-78 tree, south of the bed)
+        (tu, tv), ts = b['tree_pit']['uv'], b['tree_pit']['size']
+        tp = rect(tu - ts / 2, tv - ts / 2, tu + ts / 2, tv + ts / 2)
+        slab('ground', tp, Y_PV + 0.01, None, MULCH, sides=False)
+        ribbon_wall('granite', tp + [tp[0]], 0.12, Y_PV - 0.01, Y_PV + 0.07, GRANITE, side='left', ends=False)
+    us = [p[0] for p in poly]; vs = [p[1] for p in poly]
+    n_ok, tries = 0, 0
+    while n_ok < (11 if key == 'sw' else 7) and tries < 600:
+        tries += 1
+        q = (prr.uniform(min(us), max(us)), prr.uniform(min(vs), max(vs)))
+        if not point_in(q, offset_line(poly, 0.45 if signed_area(poly) > 0 else -0.45, closed=True)): continue
+        if math.dist(q, tr) < 1.0 or any(math.dist(q, p[:2]) < 0.75 for p in PEREN): continue
+        PEREN.append((q[0], q[1], 0.36 + 0.12 * prr.random())); n_ok += 1
+BED_TREES = {tuple(next(t['uv'] for t in PLAN_SRC['trees'] if t['name'] == _B[k]['tree'])) for k in ('se', 'sw') if _B[k]['tree']}
 
 # ---------------------------------------------------------------- 3. the two frame tents
 
@@ -585,7 +623,7 @@ def tent(u0, u1, bays, doors=('w', 'e'), name='t'):
 
 
 def ballast(u0, u1, bays, west_y=0.0, east_y=0.0, gable_w=True, gable_e=True):
-    """concrete / granite ballast blocks at the tent posts; every other one on timber skids"""
+    """grey concrete ballast (jersey) blocks at the tent posts, all on timber shims (hr-76)"""
     bay = (u1 - u0) / bays; k = 0
     spots = []
     for b in range(bays + 1):
@@ -597,7 +635,7 @@ def ballast(u0, u1, bays, west_y=0.0, east_y=0.0, gable_w=True, gable_e=True):
     if gable_e:
         for vv in (TV0 + TW / 4, TV1 - TW / 4): spots.append((u1 + 0.5, vv, east_y, 0.8, 1.2))
     for (cu, cv, y0, lu, lv) in spots:
-        sk = (k % 2 == 0); k += 1
+        sk = True; k += 1
         yb = y0
         if sk:
             for d in (-0.32, 0.32):
@@ -628,9 +666,6 @@ def tent_cols(u0, u1, doors):
 
 
 tent_cols(T1[0], T1[1], 'we'); tent_cols(T2[0], T2[1], 'e')
-# tent 2: one granite step block at its plaza-side door
-box('granite', T2[1] + 0.2, TC, 0.4, 2.4, 0.0, 0.22, GRANITE_D)
-WALK['flat'].append({'p': gpoly(rect(T2[1], TC - 1.2, T2[1] + 0.4, TC + 1.2)), 'y': 0.22})
 
 # ---------------------------------------------------------------- 4. gravel / mulch strips, fenced beds, ramp, mechanical
 for (u0, u1) in ((T1[0], T1[1]), (T2[0], T2[1])):
@@ -657,17 +692,17 @@ def picket_fence(pts, h=0.9, y=0.12, gap_at=None):
     col_line(pts, 0, y + h)
 
 
-def fenced_bed(u0, v0, u1, v1, fence_sides, mulch_side='n'):
+def fenced_bed(u0, v0, u1, v1, fence_sides, mulch_side='n', fence_h=0.9):
     poly = rect(u0, v0, u1, v1)
     slab('ground', poly, 0.025, None, LAWN, sides=False)
     if mulch_side == 'n': slab('ground', rect(u0, v0, u1, v0 + 0.6), 0.03, None, MULCH, sides=False)
     elif mulch_side == 'w': slab('ground', rect(u0, v0, u0 + 0.6, v1), 0.03, None, MULCH, sides=False)
     ribbon_wall('granite', poly + [poly[0]], 0.15, 0.0, 0.12, GRANITE, side='left' if signed_area(poly) > 0 else 'right', ends=False)
     for s in fence_sides:
-        if s == 's': picket_fence([(u0 + 0.08, v1 - 0.075), (u1 - 0.08, v1 - 0.075)])
-        if s == 'n': picket_fence([(u0 + 0.08, v0 + 0.075), (u1 - 0.08, v0 + 0.075)])
-        if s == 'e': picket_fence([(u1 - 0.075, v0 + 0.08), (u1 - 0.075, v1 - 0.08)])
-        if s == 'w': picket_fence([(u0 + 0.075, v0 + 0.08), (u0 + 0.075, v1 - 0.08)])
+        if s == 's': picket_fence([(u0 + 0.08, v1 - 0.075), (u1 - 0.08, v1 - 0.075)], h=fence_h)
+        if s == 'n': picket_fence([(u0 + 0.08, v0 + 0.075), (u1 - 0.08, v0 + 0.075)], h=fence_h)
+        if s == 'e': picket_fence([(u1 - 0.075, v0 + 0.08), (u1 - 0.075, v1 - 0.08)], h=fence_h)
+        if s == 'w': picket_fence([(u0 + 0.075, v0 + 0.08), (u0 + 0.075, v1 - 0.08)], h=fence_h)
 
 
 def smoke_sign(u, v, face_v=1, face_u=0):
@@ -680,9 +715,17 @@ def smoke_sign(u, v, face_v=1, face_u=0):
         box('paint', u, v + 0.012 * face_v, 0.38, 0.005, 0.56, 0.62, WHITE)
 
 
-fenced_bed(T1[0] + 0.2, TV1 + 0.95, T1[1] - 0.2, 7.7, 'swe')
-fenced_bed(T2[0] + 0.3, TV1 + 0.95, T2[1] - 0.3, 7.15, 'swe')
-smoke_sign(15.4, 7.7 - 0.075 + 0.02, 1)
+# lawn + mulch beds in front of the tents out to the south-lane curb, ~1.1 m black picket fence on a granite curb (hr-76);
+# tent 2's bed runs past the tent's west end round the quad-SW locust
+_FB = PLAN_SRC['fenced_beds']; FB_V1, FB_H = _FB['v1'], _FB['fence_h']
+FBEDS = [rect(T1[0] + 0.2, TV1 + 0.95, T1[1] - 0.2, FB_V1), rect(_FB['t2_u0'], TV1 + 0.95, T2[1] - 0.3, FB_V1)]
+fenced_bed(T1[0] + 0.2, TV1 + 0.95, T1[1] - 0.2, FB_V1, 'swe', fence_h=FB_H)
+fenced_bed(_FB['t2_u0'], TV1 + 0.95, T2[1] - 0.3, FB_V1, 'swe', fence_h=FB_H)
+_EQ = PLAN_SRC['equipment']
+for sm in _EQ['smoke_signs']:
+    su, sv = sm['uv']
+    if sm['face'] == 'w': smoke_sign(su - 0.02, sv, face_u=-1)
+    else: smoke_sign(su, sv + 0.02, 1)
 
 # east end of tent 1: landing at the east gable door + ADA ramp down to the Hurtig lane (galvanised pipe rails)
 RA_U0 = T1[1] + 1.6
@@ -768,11 +811,40 @@ box3('metal', P3(26.45, SF_V - 0.12, 2.36), P3(26.45, SF_V - 0.12, 3.0), 0.035, 
 box3('metal', P3(25.0, SF_V - 0.1, 0.06), P3(24.0, -2.1, 0.06), 0.06, 0.04, DGREY)                  # cable ramp to the tent
 col_box(26.45, SF_V - 0.1, 2.6, 0.5, 0, 3.0)
 
+# west end of tent 1 (hr-78, left of the tent): grey AC / generator unit on the paving north of the steps, black flexible
+# duct lying on the ground into the tent's north wall, three electrical cabinets on posts on the gravel strip
+AW = tuple(_EQ['ac_west']['uv']); aw_l, aw_w, aw_h = _EQ['ac_west']['size']
+box('paint', AW[0], AW[1], aw_l, aw_w, Y_PV, Y_PV + 0.12, DGREY)                                     # skid
+box('paint', AW[0], AW[1], aw_l - 0.06, aw_w - 0.06, Y_PV + 0.12, Y_PV + aw_h, lin('#9a9d9c'), bev=0.04)
+for k_ in range(5):                                                                                     # louvres on the long faces
+    for sg in (-1, 1):
+        box('paint', AW[0] - 0.45 + 0.22 * k_, AW[1] + sg * (aw_w / 2 - 0.02), 0.12, 0.02, Y_PV + 0.45, Y_PV + 1.0, DGREY)
+cyl('paint', AW[0] - 0.3, AW[1], 0.3, Y_PV + aw_h, Y_PV + aw_h + 0.04, 12, DGREY)
+col_box(AW[0], AW[1], aw_l, aw_w, 0, Y_PV + aw_h)
+dw = [P3(AW[0] + aw_l / 2 - 0.05, AW[1] + 0.12, 0.5), P3(AW[0] + aw_l / 2 + 0.2, AW[1] + 0.2, 0.21), P3(7.55, -5.6, 0.2),
+      P3(7.8, -5.45, 0.45), P3(7.9, -5.15, 0.95), P3(7.97, -4.95, 1.25)]
+dpw = catmull(dw, 4)
+tube('paint', dpw, 0.2, 10, lin('#202224'))
+for i in range(1, len(dpw) - 1, 2):
+    tube('paint', [dpw[i], tuple(dpw[i][j] + (dpw[i + 1][j] - dpw[i][j]) * 0.25 for j in range(3))], 0.215, 10, lin('#2c2e30'))
+CW = tuple(_EQ['cabinets_west']['uv'])
+for k_ in range(_EQ['cabinets_west']['n']):
+    cu = CW[0] - 0.55 + 0.55 * k_
+    for du in (-0.16, 0.16):
+        box('metal', cu + du, CW[1] + 0.05, 0.05, 0.05, 0.0, 1.5, GALV)                               # posts
+    box('paint', cu, CW[1] - 0.04, 0.44, 0.22, 0.75, 1.35, GREYPANEL, bev=0.01)
+    box('paint', cu + 0.13, CW[1] - 0.16, 0.03, 0.03, 0.98, 1.12, DGREY)
+    box('metal', cu, CW[1] + 0.02, 0.04, 0.04, 0.0, 0.75, DGREY)                                       # conduit down
+col_box(CW[0], CW[1], 1.6, 0.4, 0, 1.5)
+
 # ---------------------------------------------------------------- 5. north lane: brick bands, granite curbs, bulb-outs + tongues, crossing
 HW = lambda v: lane_hc(v) - 2.5            # Hurtig lane west edge
+LB, LG = PLAN_SRC['lane']['brick_tent'], PLAN_SRC['lane']['gutter']
 for (ua, ub) in ((5.8, HW(-7.6)), (-21.5, -2.0)):
-    # BPDA 2023: the lane is grey asphalt curb to curb, right up to the tent (no brick bands inside the curbs)
-    slab('ground', rect(ua, LANE_N, ub, LANE_S), 0.045, None, ASPH, sides=False)
+    # hr-76 (round 4): from the tent side out, granite curb, 1.5 m brick band, asphalt, 0.5 m brick gutter, granite curb
+    slab('brick', rect(ua, LANE_S - LB, ub, LANE_S), 0.05, None, sides=False)
+    slab('ground', rect(ua, LANE_N + LG, ub, LANE_S - LB), 0.045, None, ASPH, sides=False)
+    slab('brick', rect(ua, LANE_N, ub, LANE_N + LG), 0.05, None, sides=False)
     ribbon_wall('granite', [(ua, LANE_S), (ub, LANE_S)], 0.16, 0.0, 0.15, GRANITE, side='left', ends=True)
     ribbon_wall('granite', [(ua, LANE_N), (ub, LANE_N)], 0.16, 0.0, 0.13, GRANITE, side='right', ends=True)
 # brick crossing on the quad's N-S walk with bulb-outs either side; the lane asphalt ends in rounded tongues
@@ -783,8 +855,20 @@ XB = [(-2.0, LANE_S), (5.8, LANE_S), (5.8, -8.9), (3.8, -8.9)] + arc(3.8, -9.65,
 slab('brick', XB, 0.07, None, sides=False)
 for seg in ([(5.8, -8.9), (3.8, -8.9)], [(3.8, -10.4), (5.8, -10.4)], [(-2.0, -8.9), (-0.2, -8.9)], [(-0.2, -10.4), (-2.0, -10.4)]):
     ribbon_wall('granite', seg, 0.14, 0.0, 0.12, GRANITE, side='center')
-# tree pit in the south bulb-out
-slab('ground', rect(4.25, -8.75, 5.55, LANE_S - 0.1), 0.075, None, MULCH, sides=False)
+# south lane (hr-76): tent-side granite curb, 1.5 m brick band, the ground layer's asphalt, 0.5 m brick gutter; at the WSW
+# junction with the cross street brick aprons fan out round both corners and the asphalt ends in a rounded tongue
+SV0, SV1, SU0, SU1 = SL['v_tent_curb'], SL['v_far_curb'], SL['u0'], SL['u1']
+FU = -19.5                                                 # bands run east of here; the fan apron west of it
+slab('brick', rect(FU, SV0, SU1, SV0 + SL['brick_tent']), 0.045, None, sides=False)
+slab('brick', rect(FU, SV1 - SL['gutter'], SU1, SV1), 0.045, None, sides=False)
+ribbon_wall('granite', [(SU1, SV0), (SU0 + 0.9, SV0)] + arc(SU0 + 0.9, SV0 - 0.9, 0.9, 90, 180, 5)[1:], 0.16, 0.0, 0.15, GRANITE, side='left', ends=True)
+FAN = [(FU, SV0), (SU0 + 0.9, SV0)] + arc(SU0 + 0.9, SV0 - 0.9, 0.9, 90, 180, 5)[1:] + \
+      [(SU0 - 0.9, SV0 - 1.6), (SL['fan_u'] + 0.4, SV0 - 1.3), (SL['fan_u'], SV0 + 1.0), (SL['fan_u'] - 0.2, 12.0),
+       (SL['fan_u'], SV1 - 0.6), (SL['fan_u'] + 0.9, SV1 + 0.35), (-22.8, SV1), (FU, SV1)]
+slab('brick', FAN, 0.045, None, sides=False)
+_TG = SL['tongue']; tr_ = (_TG['v1'] - _TG['v0']) / 2; tcu = _TG['u_end'] + tr_
+TONGUE = [(FU + 0.02, _TG['v0']), (tcu, _TG['v0'])] + arc(tcu, (_TG['v0'] + _TG['v1']) / 2, tr_, -90, -270, 14)[1:-1] + [(tcu, _TG['v1']), (FU + 0.02, _TG['v1'])]
+slab('ground', TONGUE, 0.05, None, ASPH, sides=False)
 # Hurtig lane: brick bands + granite curbs on both edges
 vv = [LANE_S + i * 1.0 for i in range(15)] + [8.45]
 west = [(lane_hc(v) - 2.5, v) for v in vv]
@@ -815,6 +899,9 @@ def bench(cu, cv, face=1, L=1.8):
 
 for u in (3.4, 8.6, 17.2, 21.6, -5.4, -9.8, -17.6):
     bench(u, -13.05, face=1)
+BR = PLAN_SRC['equipment']['benches_robinson']          # Robinson side of the south lane (hr-76 right, hr-77 left)
+for u in BR['u']:
+    bench(u, BR['v'], face=-1)
 
 # ---------------------------------------------------------------- 7. parked vans / car at the north curb (simple)
 
@@ -951,15 +1038,27 @@ for dv in (-0.42, 0.42):
 box('paint', SB[0], SB[1], 0.14, 1.9, 2.65, 2.76, SIGNGREEN)
 col_box(SB[0], SB[1], 0.2, 1.9, 0, 2.9)
 
-# ---------------------------------------------------------------- 9. bins at the crescent curb (solar compactors + compost)
-for a_, colr, h in ((8.0, BIGBELLY, 1.27), (15.0, BIGBELLY, 1.27), (0.5, COMPOST, 1.08)):
-    p = pol(4.72, a_)
-    rot = a_ + 90
-    box('paint', p[0], p[1], 0.66, 0.62, Y_PL, Y_PL + h, colr, rot=rot, bev=0.03)
-    if colr == BIGBELLY:
-        box('paint', p[0], p[1], 0.6, 0.56, Y_PL + h, Y_PL + h + 0.05, lin('#1c2230'), rot=rot)          # solar panel lid
-        box('paint', p[0] + math.cos(a_ * D2R) * -0.32, p[1] + math.sin(a_ * D2R) * -0.32, 0.4, 0.02, Y_PL + 0.75, Y_PL + 1.0, DGREY, rot=rot)
-    col_circ(p[0], p[1], 0.42, 0, h)
+# ---------------------------------------------------------------- 9. twin solar compactor on the tent-1 apron by the steps; SW sign board + lamp
+CP = tuple(_EQ['compactor']['uv'])
+for dv in (-0.33, 0.33):
+    box('paint', CP[0], CP[1] + dv, 0.66, 0.6, Y_T, Y_T + 1.05, COMPOST, bev=0.03)                    # green body
+    box('paint', CP[0], CP[1] + dv, 0.68, 0.62, Y_T + 1.05, Y_T + 1.25, lin('#1b1d1f'), bev=0.02)     # black head
+    box('paint', CP[0], CP[1] + dv, 0.6, 0.55, Y_T + 1.25, Y_T + 1.29, lin('#1c2230'))                # solar lid
+    box('paint', CP[0] - 0.34, CP[1] + dv, 0.02, 0.4, Y_T + 0.8, Y_T + 1.0, lin('#1b1d1f'))           # hopper handle (plaza side)
+col_box(CP[0], CP[1], 0.7, 1.3, Y_T, Y_T + 1.3)
+SB2 = tuple(_EQ['signboard']['uv'])                       # two-panel information board facing the cross street (west)
+for dv in (-0.85, 0.85):
+    box('paint', SB2[0], SB2[1] + dv, 0.1, 0.1, 0.0, 2.4, SIGNGREEN)
+for dv in (-0.42, 0.42):
+    box('paint', SB2[0] - 0.02, SB2[1] + dv, 0.06, 0.78, 0.8, 2.2, SIGNGREEN, bev=0.01)
+box('paint', SB2[0], SB2[1], 0.14, 1.9, 2.2, 2.3, SIGNGREEN)
+col_box(SB2[0], SB2[1], 0.2, 1.9, 0, 2.4)
+LP = tuple(_EQ['lamp']['uv'])                             # black lamp post
+cyl('metal', LP[0], LP[1], 0.13, 0.0, 0.6, 10, BLACK, r1=0.08)
+cyl('metal', LP[0], LP[1], 0.06, 0.6, 3.9, 8, BLACK)
+cyl('metal', LP[0], LP[1], 0.12, 3.9, 4.3, 8, lin('#d9d4c4'), r1=0.18)
+cyl('metal', LP[0], LP[1], 0.2, 4.3, 4.42, 8, BLACK, r1=0.05)
+col_circ(LP[0], LP[1], 0.14, 0, 3.0)
 
 # ---------------------------------------------------------------- 10. planting (treekit: bare honey locusts, pines, rhododendrons)
 # heights = City of Boston 2024 LiDAR tree centroid (ft -> m) where one sits within 2 m of the trunk; the three marked
@@ -1080,7 +1179,7 @@ def flatten(i0, loc, sxy, sz):
 
 TREE_TRIS = []
 for (u, v, h, sp, dbh, fork, nst, seed) in TREES:
-    y = 0.40 if (u, v) == TREE_CRES else (0.075 if v < LANE_S and v > LANE_N else 0.04)
+    y = BED_Y if (u, v) in BED_TREES else (Y_PV if (LANE_S < v < SL['v_tent_curb'] and T2[1] < u < T1[0]) else 0.04)
     t0 = kb.tris
     honeylocust(seed, bl(u, v, y), h, sp, dbh, fork, nst)
     TREE_TRIS.append(kb.tris - t0)
@@ -1088,7 +1187,7 @@ for (u, v, h, sp, dbh, fork, nst, seed) in TREES:
 # low shaggy perennials (0.3-0.5 m) in the crescent bed, winter tan / olive: a flattened leafy mound + dry stems
 WINTER = [(0.45, 0.4, 0.25), (0.38, 0.36, 0.22), (0.5, 0.43, 0.28), (0.32, 0.32, 0.19)]
 for i, (u, v, s) in enumerate(PEREN):
-    loc = bl(u, v, 0.40)
+    loc = bl(u, v, BED_Y)
     i0 = len(kb.V); kb.shrub(120 + i, 'boxwood', s * 1.45, loc, leaf_tint=WINTER); flatten(i0, loc, 1.6, 0.55)
     i0 = len(kb.V); kb.shrub(140 + i, 'winter_bare', s * 1.1, loc); flatten(i0, loc, 1.35, 0.85)
 for (u, v, h, seed) in PINES:
@@ -1222,12 +1321,14 @@ bpy.ops.wm.save_as_mainfile(filepath=OUTB, compress=True)
 print('SAVED', OUTB)
 
 # ============================================================================ plan JSON for src/world/b/core/site-hurtig-robinson.js
-AREA = rect(-21.6, -14.8, 43.8, 8.45)
+_A = PLAN_SRC['area']
+AREA = [(_A['u0'], _A['v0']), (_A['u1'], _A['v0']), (_A['u1'], 8.45), (SU1, 8.45), (SU1, _A['v1']), (SL['fan_u'] - 0.6, _A['v1']),
+        (SL['fan_u'] - 0.6, 6.6), (_A['u0'], 6.6)]
 plan = {
     'frame': {'c': list(C0), 'u': [round(UX, 5), round(UZ, 5)], 'v': [round(VX, 5), round(VZ, 5)]},
     'area': gpoly(AREA),
     'tents': [gpoly(rect(T1[0], TV0, T1[1], TV1)), gpoly(rect(T2[0], TV0, T2[1], TV1))],
-    'plaza': {'c': r2(G(0, 0)), 'r': R_RING},
+    'plaza': {'c': r2(G(*PC)), 'r': R_RING},
     'colliders': COL, 'walk': WALK,
     'teleport': {'p': r2(G(-1.5, -10.4)), 'yaw': 0},
     'tris': TRIS,
@@ -1237,14 +1338,17 @@ print('PLAN', PLAN)
 
 # plan-sheet data (research only: tools in this folder draw it over the BPDA ortho)
 SHEET = {
-    'area': gpoly(AREA), 'tents': plan['tents'], 'plaza': plan['plaza'], 'crescent': gpoly(CRES), 'terrace': gpoly(TER),
-    'crossing': gpoly(XB), 'landing': gpoly(LAND), 'ramp': gpoly(ramp_poly),
-    'beds': [gpoly(rect(T1[0] + 0.2, TV1 + 0.95, T1[1] - 0.2, 7.7)), gpoly(rect(T2[0] + 0.3, TV1 + 0.95, T2[1] - 0.3, 7.15)),
-             gpoly(rect(RA_U0 + 0.25, TC - 1.1, EB_U1, RV0 - 0.15))] + [gpoly(rect(*b)) for b in HB],
+    'area': gpoly(AREA), 'tents': plan['tents'], 'plaza': plan['plaza'], 'crescent': gpoly(BEDS['se']), 'crescent2': gpoly(BEDS['sw']),
+    'terrace': gpoly(APRONS['t1']), 'apron2': gpoly(APRONS['t2']), 'crossing': gpoly(XB), 'landing': gpoly(LAND), 'ramp': gpoly(ramp_poly),
+    'fan': gpoly(FAN), 'tongue': gpoly(TONGUE),
+    'beds': [gpoly(b) for b in FBEDS] + [gpoly(rect(RA_U0 + 0.25, TC - 1.1, EB_U1, RV0 - 0.15))] + [gpoly(rect(*b)) for b in HB],
     'hvac': gpoly(rect(HV[0] - 1.15, HV[1] - 0.68, HV[0] + 1.15, HV[1] + 0.68)), 'panels': gpoly(rect(25.15, SF_V - 0.4, 27.75, SF_V + 0.05)),
+    'hvac2': gpoly(rect(AW[0] - aw_l / 2, AW[1] - aw_w / 2, AW[0] + aw_l / 2, AW[1] + aw_w / 2)), 'panels2': gpoly(rect(CW[0] - 0.8, CW[1] - 0.3, CW[0] + 0.8, CW[1] + 0.1)),
+    'compactor': gpoly(rect(CP[0] - 0.35, CP[1] - 0.65, CP[0] + 0.35, CP[1] + 0.65)),
     'trees': [r2(G(t[0], t[1])) + [t[3]] for t in TREES], 'pines': [r2(G(p[0], p[1])) for p in PINES],
-    'benches': [r2(G(u, -13.05)) for u in (3.4, 8.6, 17.2, 21.6, -5.4, -9.8, -17.6)],
-    'vans': [gpoly(rect(12.2 - 2.7, -11.25, 12.2 + 2.7, -9.25)), gpoly(rect(19.3 - 2.25, -11.2, 19.3 + 2.25, -9.4)), gpoly(rect(-13.3 - 2.6, -11.25, -13.3 + 2.6, -9.25))],
-    'sign': r2(G(*SB)), 'drum': r2(G(*DRUM)), 'steps': gpoly(step1),
+    'benches': [r2(G(u, -13.05)) for u in (3.4, 8.6, 17.2, 21.6, -5.4, -9.8, -17.6)] + [r2(G(u, BR['v'])) for u in BR['u']],
+    'vans': [gpoly(rect(vh['uv'][0] - 2.7, vh['uv'][1] - 1.0, vh['uv'][0] + 2.7, vh['uv'][1] + 1.0)) for vh in PLAN_SRC['vehicles']],
+    'sign': r2(G(*SB)), 'sign2': r2(G(*SB2)), 'lamp': r2(G(*LP)), 'drum': r2(G(*DRUMS[0])), 'drums': [r2(G(*d)) for d in DRUMS],
+    'steps': gpoly(STEPS['t1']), 'steps2': gpoly(STEPS['t2']),
 }
 with open(os.path.join(HERE, 'sheet.json'), 'w') as f: json.dump(SHEET, f)

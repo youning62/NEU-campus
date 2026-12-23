@@ -21,6 +21,32 @@ from `plan.json`. Moving to it changed nothing in the model (the generated colli
 Trees: 8 of 11 heights are 2024 LiDAR centroids within 2 m of the trunk. Three ("est." in `plan.json`) have no centroid
 of their own because their crowns merge with neighbours, so they take the neighbours' 12-13 m.
 
-Open point (not changed in round 3: no placement edits): the plaza centre in `plan.json` (189.3, 33.9) and the light
-disc's centre as read by eye on the 0.1 m ortho crop (about 190.5, 33.3) are about 1.3 m apart. OSM's circle (about
-187, 35) and the brief's (188.4, 34.0) lie on the other side. Re-fit it on the ortho before any further plaza work.
+Plaza centre (open in round 3): re-fit in round 4 to uv (0.4, 0.7), game (189.98, 34.33). Sources: the City of Boston
+planimetric walkway circle (sidewalk 4628, r 5.4) and the BPDA ortho disc (about 189.6-190.5, 33.3-34.2).
+
+## Round 4: owner Street View screenshots hr-76 / hr-77 / hr-78 (text with pixel positions)
+
+These three poses are `pose_fit.py` solutions (`hr-7x-lm.json` -> `hr-7x-pose.json`, output in `hr-7x-fit.txt`). Each
+photo has an inventory and an element-by-element check in `hr-7x.md`. Shots: `../hr-76.png`, `../hr-77.png`,
+`../hr-78.png` (1280x720, `shot.mjs --exact`).
+
+| pose | view | rms | verdict |
+|---|---|---|---|
+| hr76 | south lane from its WSW mouth, looking ENE | 39.1 px (1.95 %) | CHECK (x, z fixed: the free solve is degenerate) |
+| hr77 | plaza SE edge, looking back WSW along the south lane at tent 2's gable | 19.0 px (0.95 %) | OK (hfov taken from hr78) |
+| hr78 | south lane by the plaza's SW side, tent 1's west gable head-on | 17.6 px (0.88 %) | OK (x, z fixed on the valley of equal fit) |
+
+Layout changes, all through `plan.json`:
+- plaza centre re-fit, and granite / brick / granite rings;
+- aprons plus two granite steps on the NORTH half of each plaza gable;
+- crescent beds with seat walls and drums on the SOUTH half (SE: tent 1; SW: tent 2, with the hr-77 locust);
+- the SE tree in a pit south of its bed;
+- City curbs on both lanes, with a 1.5 m brick band and a 0.5 m brick gutter;
+- south-lane bands plus brick fan aprons and an asphalt tongue at the WSW mouth;
+- fenced lawn beds out to the south curb (1.1 m fence), with jersey blocks on shims;
+- west-end AC / duct / cabinets, a twin solar compactor, the SW sign board and lamp, and benches on the Robinson walk;
+- the hr-78 van moved to u 8.3.
+
+Removed:
+- the round-2 terrace and crescent;
+- the bulb-out tree: City puts it in the lane, it has no LiDAR, and it is not in hr-76/77/78.
