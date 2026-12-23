@@ -264,7 +264,7 @@ class Acc:
     def __init__(self): self.v = []; self.f = []; self.uv = []
 
 
-ACC = {'pre': Acc(), 'glass': Acc(), 'frame': Acc()}
+ACC = {'pre': Acc(), 'glass': Acc(), 'frame': Acc(), 'joint': Acc()}
 
 
 def _sub(a, b): return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
@@ -404,6 +404,22 @@ class Run:
         box('pre', self.F, s0, s1, y0, y1, 0, dp, faces)
 
 
+def tower_ledge(F, s0, s1, y, dp=0.045, h=0.10, wash=0.035, gap=0.03):
+    """round 3 (Commons 01): tower course ledge that reads at plaza distance. Front face dp (4.5 cm) proud, h tall;
+    a sloped weathering top (rises wash towards the wall) that catches the sky light; flat soffit underneath; and a
+    recessed dark shadow joint (gap tall, 4 mm proud) right below, standing in for the shadow line under the ledge."""
+    y0, y1 = y - h / 2, y + h / 2
+    box('pre', F, s0, s1, y0, y1, 0, dp, 'flrb')
+    P = F.P
+    t = F.N(); up = (t[0] * wash, t[1] * wash, dp)            # wash normal: outward tilt of the vertical
+    n = (up[0] / (wash * wash + dp * dp) ** 0.5, up[1] / (wash * wash + dp * dp) ** 0.5, dp / (wash * wash + dp * dp) ** 0.5)
+    quad('pre', [P(s0, y1, dp), P(s1, y1, dp), P(s1, y1 + wash, 0), P(s0, y1 + wash, 0)], n, [(s0, 0), (s1, 0), (s1, dp), (s0, dp)])
+    Tt = F.Tv()
+    for sx, sgn in ((s0, -1), (s1, 1)):                       # triangular ends of the wash
+        quad('pre', [P(sx, y1, 0), P(sx, y1, dp), P(sx, y1 + wash, 0)], (sgn * Tt[0], sgn * Tt[1], 0), [(0, 0), (dp, 0), (0, wash)])
+    box('joint', F, s0, s1, y0 - gap, y0, 0, 0.004, 'f')
+
+
 RUNS = {}
 
 
@@ -461,10 +477,10 @@ def layouts():
     for i in (0, 1, 2, 4, 5, 6, 7):
         R = run('tow', i); L = R.F.L
         yb0 = 20.4 if i == 7 else 7.5
-        if i != 7: R.band(-0.02, L + 0.02, 7.6 - 0.06, 7.6 + 0.06, 0.05)       # first reveal over the glazed base
+        if i != 7: tower_ledge(R.F, -0.02, L + 0.02, 7.6)                         # first reveal over the glazed base
         if i in (1, 2, 4, 5): R.band(-0.02, L + 0.02, 0.0, T, 0.025, 'flrt')     # grey granite base course (round 2: no red-brown plinth)
         for y in J:
-            if y > yb0: R.band(-0.02, L + 0.02, y - 0.06, y + 0.06, 0.05)
+            if y > yb0: tower_ledge(R.F, -0.02, L + 0.02, y)
         R.band(-0.03, L + 0.03, top - 0.35, top - 0.05, 0.06, 'flrb')   # cap band
 
     # ---------------- W side (Commons ref 04, owner snell-45, isec-exp-22)
@@ -713,8 +729,9 @@ def write_objects():
     base = bpy.data.materials.get('stone:#aaa9a8:3:2.05:4:#8e8d8c')
     mats = {
         'pre': material('precast_grey', '#aaa9a8', 0.92, 0.0, base=base),
-        'glass': material('glassLit_blue_grey', '#3d5263', 0.08, 0.35),      # blue-grey reflective glass (refs 01/04/05)
+        'glass': material('glassLit_blue_grey', '#5d7488', 0.03, 0.5),       # round 3: lighter, more reflective blue-grey (Commons 01/04/05)
         'frame': material('alu_dark_bronze', '#33312e', 0.45, 0.55),        # dark bronze / black aluminium frames, mullions
+        'joint': material('precast_shadow_joint', '#55534f', 0.95, 0.0),    # round 3: dark recessed joint under the tower ledges
     }
     for k, A in ACC.items():
         name = f'{SLUG}:fx-{k}'

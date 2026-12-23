@@ -281,3 +281,11 @@ main block has windows above the low-wing roofs (16.6-17.8 kept from JS).
 - **Detail by height** (owner standard): zone A (< 8 m) keeps full frames and vent mullions. Zone B (8-12 m, F3 punched lites and ribbons) keeps frames and the ribbon mullions and transoms, without vent mullions. Zone C (> 12 m: F4, F5, top floor) is a single inset panel with a flat 2 cm frame and no mullions (heavy slot bars stay as relief). Frame tris 10.2k -> 7.5k.
 - **Open (ground level, undercroft lane)**: Commons 04 shows a full-height column at e3 u ≈ 0.2 (left of the doors, x 655-695 px, soffit to the stair top). The undercroft round 7 removed it from snell-42. Worth re-checking against this pose.
 - **Open (massing)**: the tower top. BPDA has a sloped NE wall top (19.2 -> 22.7), and both Commons views show the tower's NE side outline rising toward the slot. The model keeps a flat 22.8 top.
+
+### Round 3 (2026-12-23)
+- NW entrance arcade under the SNELL LIBRARY soffit: in the undercroft lane (void u 33.7–46.7 below the 7.9 soffit,
+  columns, set-back storefront; see the undercroft notes above). facades.py protects it; not modified. Reported to the coordinator.
+- Tower course ledges (`tower_ledge()`): 0.10 tall, 4.5 cm proud, sloped weathering top (rises 3.5 cm to the wall),
+  flat underside, plus a 3 cm dark shadow joint (`precast_shadow_joint`, object fx-joint) right below. At 7.6 and every J line.
+- Glass `glassLit_blue_grey` lighter and more reflective: #5d7488, roughness 0.03, metallic 0.5 (all fx glass, tower base included).
+- Snell 22 draw calls / 45.0k tris (round 2: 21 / 44.9k).
