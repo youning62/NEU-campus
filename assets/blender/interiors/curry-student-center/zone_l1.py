@@ -56,6 +56,10 @@ XR_V0 = V_ENT + 5.6                       # src: report §4 (purple wall visible
 PORTAL_U = (2.7, 6.0)                     # CSC portal opening = Ell's tunnel band (Ell plan.json tunnel_r3.band_u)
 LOBBY_CEIL, VEST_CEIL = 2.7, 3.3          # lobby = Ell tunnel ceiling; vestibule (photo 4); brief R13: no change
 PORTAL_HEAD = 2.6                         # underside of the red header (opening 2.45 m clear; r6.3: Ell's 2.30 throat header removed, O-E1)
+JAMB_W_U = 3.16                           # src: review-r6.3 §2 (M): U27 fit west jamb inner face u 3.16 (opening 2.84 m; photo-27 white strip)
+RED_CEIL, RED_CEIL_V0 = 3.45, V_ENT + 8.4 # src: review-r6.3 §2 (M): photo 27 ceiling line on the portal wall y 3.45; photo 8 south end
+# (review-r6.4 §2: photo 27 vs photo 8 disagree on the south end of the red ceiling; kept at photo 8's V+8.4, open point O-R2)
+                                          #      = LED bulkhead end V+8.4 (= red/white change on the west wall)
 # src: report §3.3 / brief R3 + C1: inner screen polyline, SE -> NW (vestibule on its -u / south-west side)
 SCR_PIER_SE = (6.95, 7.35, V_ENT, V_ENT + 0.3)          # SE stone pier box (centre (7.15, V))
 SCR_ELEV = ((7.0, V_ENT + 0.3), (7.0, V_ENT + 1.70))    # fixed frontal ELEVATORS leaf (faces -u)
@@ -922,7 +926,9 @@ def build_entry():
     # walkable rectangles (may run under walls: colliders decide); band B reaches v = V_P exactly (seam, Ell from V_P - 0.05)
     walk('lobby', 2.45, EAST_U + 0.05, VF - 0.05, XR_V0 + 0.05, L1)
     walk('lobby', 2.45, XR_U + 0.2, XR_V0, V_P, L1)
-    prism('EN_lobby_ceil', M['ceiling'], lob, LOBBY_CEIL, LOBBY_CEIL + 0.05)
+    # r6.4 C4: the grey 2.7 ceiling stops at RED_CEIL_V0; north of it the red ceiling at RED_CEIL (below)
+    lob_c = [(u, RED_CEIL_V0 if v == V_P else v) for (u, v) in lob]
+    prism('EN_lobby_ceil', M['ceiling'], lob_c, LOBBY_CEIL, LOBBY_CEIL + 0.05)
     # T-bar grid (2 x 4 ft tiles) re-spaced over the longer lobby: rows along u every 1.22 m, two cross bars per band
     def u_screen(v):                           # lobby-side u of the screen at v (band A west edge)
         if v <= SCR_UNIT[0][1]: return SCR_ELEV[0][0]
@@ -931,14 +937,20 @@ def build_entry():
         return PORTAL_U[0]
     for k in range(1, 9):
         v = e + 1.22 * k
-        if v >= PORTAL_V0 - 0.2: break
+        if v >= RED_CEIL_V0 - 0.1: break      # r6.4: grid only under the grey 2.7 ceiling
         u0 = u_screen(v) + 0.05 if v < SCR_PIER_NW[3] else PORTAL_U[0]
         box('EN_tbar', M['floor_tile'], u0, EAST_U if v < XR_V0 else XR_U, LOBBY_CEIL - 0.006, LOBBY_CEIL, v - 0.012, v + 0.012)
-    for (u, v0, v1) in ((9.6, e, XR_V0), (12.0, e, XR_V0), (5.14, e + 4.6, PORTAL_V0), (7.58, e + 2.2, PORTAL_V0)):
+    for (u, v0, v1) in ((9.6, e, XR_V0), (12.0, e, XR_V0), (5.14, e + 4.6, RED_CEIL_V0), (7.58, e + 2.2, RED_CEIL_V0)):
         box('EN_tbar', M['floor_tile'], u - 0.012, u + 0.012, LOBBY_CEIL - 0.006, LOBBY_CEIL, v0, v1)
     # linear LED lights (photo 8): cross lines along u; the photo-8 bulkhead ends at V+8.4 (src: report §5.2) -> last at V+8.4
-    for (u0, u1, v) in ((7.6, 12.8, e + 2.9), (3.0, 8.6, e + 6.0), (3.0, 8.6, e + 8.4)):
+    for (u0, u1, v) in ((7.6, 12.8, e + 2.9), (3.0, 8.6, e + 6.0), (3.0, 8.6, e + 8.4 - 0.05)):   # r6.4: last line just south of the bulkhead face
         box('EN_led', M['light'], u0, u1, LOBBY_CEIL - 0.02, LOBBY_CEIL - 0.006, v - 0.05, v + 0.05)
+    # ---- r6.4 C4 red ceiling (src: review-r6.3 §2 ruling, M): v RED_CEIL_V0 .. V_P, u 2.7 .. XR_U at y 3.45 (neu_red) with
+    #      downlights (photo 27: flat red ceiling with downlights); red bulkhead face 2.7 -> 3.45 at RED_CEIL_V0 (photo 8)
+    box('EN_lobby_ceil_red', M['neu_red'], PORTAL_U[0], XR_U + 0.2, RED_CEIL, RED_CEIL + 0.05, RED_CEIL_V0, V_P)
+    box('EN_red_bulk', M['neu_red'], PORTAL_U[0], XR_U, LOBBY_CEIL, RED_CEIL, RED_CEIL_V0, RED_CEIL_V0 + 0.02)
+    for (u, v) in ((4.4, e + 9.0), (8.2, e + 9.0)):   # 2 downlights (positions L; photo 27 shows downlights in the red ceiling)
+        inst('dl', u, v, RED_CEIL - 0.02)
     # ---- bottle filler on the liner's north face (v = V), centred u 8.05, facing +v (src: brief R8; same parts as r6.1)
     fu = 8.05
     box('EN_filler', M['navy'], fu - 0.2, fu + 0.2, L1 + 0.75, L1 + 1.85, e, e + 0.14)
@@ -962,6 +974,7 @@ def build_entry():
     # purple wall u XR_U..+0.2, v XR_V0 .. V_P - 0.2 (src: report §4 u 11.5 +- 1.5, brief R10 L ends), faces -u
     box('EN_xr_wall', M['purple'], XR_U, XR_U + 0.2, L1, LOBBY_CEIL, XR_V0, V_P - 0.2)
     box('COL_EN_xr_wall', None, XR_U, XR_U + 0.2, L1, LOBBY_CEIL, XR_V0, V_P - 0.2)
+    box('EN_xr_wall', M['purple'], XR_U, XR_U + 0.2, LOBBY_CEIL, RED_CEIL, RED_CEIL_V0, V_P - 0.2)   # r6.4: up to the red ceiling
     xc = (front[0][1] + front[3][1]) / 2        # centred over the desk (brief C3); the r6 letters moved here (R16)
     text('MAP_xroads_t', M['sign_text'], 'Campus', (XR_U - 0.01, xc), 2.25, (-1, 0), 0.24, 0.015)
     text('MAP_xroads_t', M['sign_text'], 'Crossroads', (XR_U - 0.01, xc), 1.95, (-1, 0), 0.24, 0.015)
@@ -970,8 +983,8 @@ def build_entry():
     w_st, w_wh, w_rd = e + 5.1, e + 5.85, e + 8.4
     box('EN_wall_w', M['floor_tile'], 2.45, uf, L1, LOBBY_CEIL, w_st, w_wh)        # NW stone pier face V+5.1 .. V+5.85
     box('EN_wall_w', M['wall_paint'], 2.45, uf, L1, LOBBY_CEIL, w_wh, w_rd)        # white V+5.85 .. V+8.4
-    box('EN_wall_w', M['neu_red'], 2.45, uf, L1, LOBBY_CEIL, w_rd, V_P)            # red V+8.4 .. V_P (portal jamb face inside)
-    box('EN_wall_w_base', M['sign_bg'], uf, uf + 0.015, L1, L1 + 0.1, w_wh, V_P)
+    box('EN_wall_w', M['neu_red'], 2.45, uf, L1, RED_CEIL, w_rd, PORTAL_V0)        # red V+8.4 .. PORTAL_V0, up to the red ceiling (r6.4)
+    box('EN_wall_w_base', M['sign_bg'], uf, uf + 0.015, L1, L1 + 0.1, w_wh, PORTAL_V0)
     box('COL_EN_wall_w', None, 2.45, uf, L1, LOBBY_CEIL, SCR_PIER_NW[3] - 0.05, V_P)
     p0, p1 = e + 5.95, e + 7.7                 # painting (src: report §5.2): white field + tall framed canvas, abstract
     box('EN_paint_frame', M['dark_metal'], uf, uf + 0.03, 0.85, 2.6, p0, p1)
@@ -985,6 +998,7 @@ def build_entry():
     for (y, w) in ((0.88, 0.22), (0.76, 0.5)):   # "You are in / Curry Student Center" (small: white lines, budget)
         box('EN_csc_sub', M['sign_text'], uf, uf + 0.012, y, y + 0.05, rc - w, rc + w)
     k0 = PORTAL_V0 + 0.1                       # tunnels key + fire pull on the jamb face inside the frame (src: brief R12)
+    uf = JAMB_W_U                              # r6.4 C4: on the west jamb's inner face u 3.16, facing +u (review-r6.3 C4.1, photo 27)
     box('EN_key_head', M['trim_white'], uf, uf + 0.012, 2.4, 2.46, k0, k0 + 0.75)
     for k in range(11):
         y = 2.3 - 0.085 * k
@@ -1007,15 +1021,22 @@ def build_entry():
     box('EN_bin', M['sign_bg'], 7.1, 7.5, L1, L1 + 1.0, e + 0.9, e + 1.3)       # src: report §4 (7.3, V+1.1), optional
     box('COL_EN_bin', None, 7.1, 7.5, L1, L1 + 1.0, e + 0.9, e + 1.3)
     # ---- red CSC portal frame PORTAL_V0..V_P (photo 8): east jamb + header (red LED strips); open, no collider across it
+    # r6.4 C4 west jamb u 2.7 .. JAMB_W_U (src: review-r6.3 §2 / C4.1, U27 fit, M); its -v face is the white strip of the
+    # portal wall between the CSC wall corner and the opening (wall_paint plate at PORTAL_V0)
+    box('EN_portal_jambW', M['neu_red'], PORTAL_U[0], JAMB_W_U, L1, LOBBY_CEIL, PORTAL_V0 + 0.01, V_P)
+    box('EN_portal_jambW_face', M['wall_paint'], PORTAL_U[0], JAMB_W_U, L1, PORTAL_HEAD, PORTAL_V0, PORTAL_V0 + 0.01)
+    box('COL_EN_portal_jambW', None, PORTAL_U[0], JAMB_W_U, L1, LOBBY_CEIL, PORTAL_V0, V_P)
     ju = PORTAL_U[1]
     box('EN_portal_jamb', M['neu_red'], ju, ju + 0.25, L1, LOBBY_CEIL, PORTAL_V0, V_P)
     box('COL_EN_portal_jamb', None, ju, ju + 0.25, L1, LOBBY_CEIL, PORTAL_V0, V_P)
     box('EN_portal_head', M['neu_red'], PORTAL_U[0], ju + 0.25, PORTAL_HEAD, LOBBY_CEIL + 0.04, PORTAL_V0, V_P)
-    box('EN_portal_led', M['light'], PORTAL_U[0] + 0.05, ju - 0.05, PORTAL_HEAD - 0.012, PORTAL_HEAD, PORTAL_V0 + 0.08, PORTAL_V0 + 0.14)
-    box('EN_portal_led', M['light'], PORTAL_U[0] + 0.05, ju - 0.05, PORTAL_HEAD - 0.012, PORTAL_HEAD, V_P - 0.14, V_P - 0.08)
+    box('EN_portal_led', M['light'], JAMB_W_U + 0.05, ju - 0.05, PORTAL_HEAD - 0.012, PORTAL_HEAD, PORTAL_V0 + 0.08, PORTAL_V0 + 0.14)
+    box('EN_portal_led', M['light'], JAMB_W_U + 0.05, ju - 0.05, PORTAL_HEAD - 0.012, PORTAL_HEAD, V_P - 0.14, V_P - 0.08)
+    # r6.4: white portal wall above the header up to the red ceiling (photo 27: "white portal wall rises above the header")
+    box('EN_portal_wall_up', M['wall_paint'], PORTAL_U[0], ju + 0.25, LOBBY_CEIL + 0.04, RED_CEIL, PORTAL_V0, V_P)
     # ---- lobby north wall (south face V_P - 0.2), u 6.25 .. purple wall (11.7), closed BOOKSTORE Curry door u 6.3-9.0
     nf = V_P - 0.2
-    box('EN_wall_n', M['wall_paint'], ju + 0.25, XR_U + 0.2, L1, LOBBY_CEIL, nf, V_P)
+    box('EN_wall_n', M['wall_paint'], ju + 0.25, XR_U + 0.2, L1, RED_CEIL, nf, V_P)   # r6.4: up to the red ceiling
     box('COL_EN_wall_n', None, ju + 0.25, XR_U + 0.2, L1, LOBBY_CEIL, nf, V_P)
     b0, b1 = 6.3, 9.0; bm = (b0 + b1) / 2
     box('EN_bk_back', M['sign_bg'], b0, b1, L1, 2.3, nf - 0.01, nf)

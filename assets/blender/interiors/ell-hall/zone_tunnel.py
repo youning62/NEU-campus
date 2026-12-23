@@ -3,7 +3,8 @@ methods, confidence, requests): research/interiors/ell-hall/tunnel-r3-notes.md.
 
 The NU tunnel corridor from Curry's CSC portal (seam = the portal frame's north face, V_PORTAL = PLAN tunnel_r3.portal_v,
 Curry v 68.5 since r6.2 (was 66), parametric) north along Blackman's west face to the Ell Ground Floor junction:
-- held-open grey double doors in the portal throat (U27);
+- the portal throat (dark entrance mat, west nib u 3.16, east face u 6.0) and one grey double door at the door line
+  VP + 3.05 .. 3.20, leaves held open toward Curry flat on the side faces (r6.4: photos 27 / 26 / 8, review-r6.3);
 - bookstore glass face on the east side (frameless glass + aluminium posts), an open store entrance with a shallow display
   nook (collider at the backdrop u 7.5), shallow display (<= 1.5 m) behind the glass (U22-U26);
 - west wall from the outside walk (plan.json tunnel_r3.openings, SV): steel-stair window, red "EL -> Ell Hall" panel + bin,
@@ -35,11 +36,22 @@ U_W = 2.70             # src: plan.json tunnel_r3.band_u (west inner face); U22 
 U_G = 6.00             # src: plan.json tunnel_r3.band_u (store glass line)
 U_BACK = 7.50          # src: r3-brief section 5 (display backdrop at u ~7.5, shallow display <= 1.5 m)
 WALL_T = 0.25          # west wall shell (inner face U_W; back face 2.45 stays 0.15 inside Blackman's face 2.30->2.05)
-THROAT_V = 1.60        # src: U27 (grey leaves held open just inside the red portal frame; passage ~1.5 m deep) R
-THROAT_U1 = 5.60       # src: U27 (the throat's east wall is ~0.4 m proud of the glass line; posts of the frame) R
-STORE_OPEN = (1.70, 3.70)     # src: U26 (open store entrance right of the camera just north of the portal, the glass
-                              # door leaf folded at its north side; ~2 m wide) L. r6.2 (brief E2): VP-relative offsets
-                              # (r3 absolute 67.70-69.70 = VP 66 + 1.70 .. + 3.70) -> VP 68.5: 70.20-72.20
+# r6.4 E4 (curry-student-center/review-r6.3.md section 2/3): the throat is a plain passage on a dark entrance mat from the
+# portal frame (VP) to ONE held-open double door at the door line; its leaves swing south (toward Curry), flat on the side faces.
+DOOR_V = (3.05, 3.20)  # src: VP-relative door frame (VP + 3.05 .. + 3.20 = 71.55-71.70): photo 27 floor ray (mat/carpet edge,
+                       # row ~758) v 71.6; U27 fit (.agent/ell-r63/u27fit.py) threshold 71.9-72.8; the steel-stair window
+                       # (SV 71.8) starts right at the door line (photo 27); lead ruling review-r6.3 section 2. M
+DOOR_HEAD_Y = 2.33     # src: photo 27 door head ~2.18 m above the floor (lead) / U27 fit 2.23 m -> y 2.33 (review-r6.3 E4.2) M
+THROAT_W = 3.16        # src: U27 fit (west jamb face u 3.16, RMS 3.4 px) + photo 27 white strip; opening 2.84 m (report
+                       # section 8 ~2.6-2.8) -> west nib / jamb face from VP to the door line (review-r6.3 section 2) M
+THROAT_E = 6.00        # src: photo 8 (the white wall at far left meets the red jamb's inner face in the same plane: no proud
+                       # east wall) + U27 floor points (5.73-5.95, 68.8-70.0 carpet visible) -> flush with Curry's jamb u 6.0 M
+LEAF_L = 1.40          # src: photo 27 west leaf free edge v ~70.3 vs door line 71.6 -> 1.3-1.4 m = half the 2.84 opening M
+LEAF_T = 0.05          # door leaf thickness (L)
+STORE_OPEN = (3.40, 5.40)     # src: photo 26 (open store entrance with the folded glass leaf roughly opposite the steel-stair
+                              # window, camera north of the door line, no doors in view) -> north of the door line:
+                              # (DOOR_V[1] + 0.2, DOOR_V[1] + 2.2) = 71.90-73.90 (review-r6.3 E4.6) L-M. Width ~2 m from U26
+                              # (r3). Was VP + 1.70 .. + 3.70 (U26 alone), superseded.
 SILL, HEAD = 1.10, 2.35       # src: U25/U26 (window sills above the radiator cabinets, heads just under the soffit) M
 DOOR_H = 2.25                 # src: U24/U25 glazed doors, heads ~2.25 (transom above) M
 V_ELL = 105.45                # src: georef C_ELL_SOUTH_V (Ell's south face)
@@ -48,12 +60,14 @@ EXTRA_WINDOWS = [(82.75, 83.85), (100.45, 101.55)]   # src: L -- under the SV up
                                                       # (plan.json upper_windows_v_FYI); U25 shows one window between
                                                       # EXIT and window_a, U24 one north of the "Ell Hall" door
 WINDOW_A_SPLIT = 0.30                                 # src: SV window_a 88.4-92.5 is 4.1 m: two units + mullion (U24) M
-RADIATORS = [(71.65, 73.05), (75.4, 76.4), (79.6, 80.6), (82.6, 84.0), (85.6, 86.6), (88.5, 90.2), (90.7, 92.4),
+RADIATORS = [(71.75, 73.05), (75.4, 76.4), (79.6, 80.6), (82.6, 84.0), (85.6, 86.6), (88.5, 90.2), (90.7, 92.4),
              (100.4, 101.6)]   # src: U25 (cabinets below every window + 2 between EXIT and window_a), U26, U24 R
+                               # r6.4: radiator 0 starts 0.05 north of the door frame (was 71.65, inside DOOR_V)
 EL_PANEL = (73.30, 74.90)      # src: U26 (red "EL -> Ell Hall" panel just north of the steel-stair window) L-M
 BIN_V = (74.95, 75.45)         # src: U26 (white recycling bin in front of the panel's north edge) R
-SOFFITS = [THROAT_V, 75.9, 84.6, 93.2, 101.6]   # src: U24-U26 (4 white cross soffits seen between portal and Ell, ~8.6 m
-                                                 # apart; first at the throat header) R  (values are v - V_PORTAL for [0])
+SOFFITS = [75.9, 84.6, 93.2, 101.6]             # src: U24-U26 (4 white cross soffits seen between portal and Ell, ~8.6 m
+                                                 # apart) R. r6.4: soffit 0 (VP + 1.6, "throat header") DROPPED -- no source
+                                                 # in the photo-27 reading; the white band there is the door head at DOOR_V
 SOFFIT_W, SOFFIT_Y = 0.60, 2.42                  # src: U25 (soffit ~2 tiles deep... drop ~0.3) R
 BEAM_U = (5.00, 5.30)          # src: U24-U26 red beam along the store bulkhead R
 BULK_U = 5.30                  # store bulkhead u 5.30..U_G, bottom 2.38 (U24/U25 white box above the glass) R
@@ -239,9 +253,10 @@ def build(bk, G, M):
         return CT if v < V_ELL + 0.15 else CI
 
     # ---------------- floor + carpet inserts (U22-U26: dark plank carpet, red + light-grey plank inserts)
-    cb('floor', M['tunnel_carpet'], U_W, U_G, VP + 0.01, VN + 0.02, F - 0.03, F)
+    cb('floor', M['tunnel_carpet'], U_W, U_G, VP + DOOR_V[0], VN + 0.02, F - 0.03, F)   # r6.4: carpet from the door line
+                                                                                         # (south of it: throat_mat)
     K.walk('main', fc, VP - 0.05, VN + 0.35, U_W, U_G, F)              # 0.35 into the Ground corridor walkable
-    v = VP + 2.2; k = 0
+    v = VP + DOOR_V[1] + 0.3; k = 0   # r6.4: first insert north of the door line (was VP + 2.2, now on the mat)
     while v < VN - 1.5:          # src: U22/U25/U26 -- red 1x0.25 m planks near the centre line, grey planks off it R
         uc = 4.25 if k % 2 == 0 else 4.55
         cb(f'ins_red_{k}', M['red_paint'], uc - 0.125, uc + 0.125, v, v + (1.0 if k % 3 else 1.6), F, F + 0.004)
@@ -320,22 +335,42 @@ def build(bk, G, M):
     # no lower white header in front of them) + U27 re-solve (r6.3 notes §1: the strobe and the upper west wall are seen
     # directly behind the red frame, where the 2.30 header would stand; the white band under the red header is the door
     # head at the door line ~VP+3.4, not a header at VP). `throat_E` / the leaves: unchanged, see r6.3 notes §1 (U27 conflict).
-    t1 = VP + THROAT_V
-    cb('throat_E', M['plaster'], THROAT_U1, U_G + 0.1, VP + 0.02, t1, F - 0.03, CT + 0.01)
-    ccol('throat_E', THROAT_U1, U_G + 0.1, VP - 0.05, t1)
-    lw = (THROAT_U1 - U_W - 0.12) / 2
-    for j, (ua, ub) in enumerate(((U_W + 0.07, U_W + 0.12), (THROAT_U1 - 0.12, THROAT_U1 - 0.07))):
-        cb(f'throat_leaf{j}', M['grey'], ua, ub, VP + 0.36, VP + 0.36 + min(lw, THROAT_V - 0.45), F + 0.02, 2.22)
-        q = VP + 0.36 + min(lw, THROAT_V - 0.45) / 2
-        cb(f'throat_vision{j}', M['store_glass'], ua - 0.005, ub + 0.005, q - 0.08, q + 0.08, 1.3, 1.9)
+    # r6.4 E4 (review-r6.3 section 2/3, notes research/interiors/ell-hall/r6.4-tunnel-notes.md): `throat_E` (u 5.6-6.1, from
+    # the U27 r3 reading "east wall 0.4 proud") and the leaves at VP + 0.36 are REMOVED (superseded by photos 27 / 26 / 8).
+    # Throat VP .. d0: plain passage on the dark entrance mat between the west nib (face u THROAT_W) and the east face (u
+    # THROAT_E, flush with Curry's jamb); ceiling at CT, no header. Door frame at d0 .. d1 with the white head band (DOOR_HEAD_Y
+    # .. CT); the two 1.40 m grey leaves held open toward Curry, flat on the side faces (east leaf flat = L, see notes).
+    d0, d1 = VP + DOOR_V[0], VP + DOOR_V[1]
+    cb('throat_nibW', M['plaster'], U_W, THROAT_W, VP + 0.02, d1, F - 0.03, CT + 0.01)        # u 2.45-2.70 = wallW behind it
+    ccol('throat_nibW', U_W - 0.05, THROAT_W, VP - 0.05, d1)
+    cb('throat_wallE', M['plaster'], THROAT_E, THROAT_E + 0.10, VP + 0.02, d1, F - 0.03, CT + 0.01)
+    ccol('throat_wallE', THROAT_E, THROAT_E + 0.15, VP - 0.05, d1)
+    cb('throat_mat', M['dark_marble'], THROAT_W, THROAT_E, VP + 0.01, d0, F - 0.03, F)     # dark entrance mat (photo 27)
+    cb('throat_ceil', M['ceiling'], BULK_U, THROAT_E, VP + 0.02, d0, CT, CT + 0.02)       # `ceil` stops at BULK_U
+    # door frame: grey posts (stops, 0.05 into the opening; no collider in u 3.2-5.95) + white head band
+    cb('door_postW', M['grey'], THROAT_W, THROAT_W + 0.05, d0, d1, F, DOOR_HEAD_Y)
+    cb('door_postE', M['grey'], THROAT_E - 0.05, THROAT_E, d0, d1, F, DOOR_HEAD_Y)
+    cb('door_head', M['plaster'], THROAT_W, THROAT_E, d0, d1, DOOR_HEAD_Y, CT + 0.01)
+    for j, (ua, ub) in enumerate(((THROAT_W + 0.10, THROAT_W + 0.50), (THROAT_E - 0.50, THROAT_E - 0.10))):
+        cb(f'door_closer{j}', M['grey'], ua, ub, d0 - 0.07, d0, DOOR_HEAD_Y + 0.03, DOOR_HEAD_Y + 0.12)   # closers (photo 27)
+    # leaves: hinged at (THROAT_W, d0) / (THROAT_E, d0), swung 90 deg south, lying on the side faces; free edge d0 - LEAF_L
+    lv0 = d0 - LEAF_L
+    for j, (ua, ub) in enumerate(((THROAT_W, THROAT_W + LEAF_T), (THROAT_E - LEAF_T, THROAT_E))):
+        cb(f'door_leaf{j}', M['grey'], ua, ub, lv0, d0 - 0.01, F + 0.02, DOOR_HEAD_Y - 0.03)
+        q = lv0 + LEAF_L * 0.55
+        cb(f'door_vision{j}', M['store_glass'], ua - 0.005, ub + 0.005, q - 0.09, q + 0.09, 1.30, 1.95)
+        ui = (ub, ub + 0.04) if j == 0 else (ua - 0.04, ua)                                      # push bar near the free edge
+        cb(f'door_bar{j}', M['grey'], ui[0], ui[1], lv0 + 0.08, lv0 + 0.95, 1.00, 1.05)
+        cu0, cu1 = (THROAT_W, THROAT_W + 0.04) if j == 0 else (THROAT_E - 0.05, THROAT_E)          # thin; lane 3.20-5.95
+        ccol(f'door_leaf{j}', cu0, cu1, lv0, d0)
 
     # ---------------- store side: entrance nook (open, collider at the backdrop), glass face, display
     s0, s1 = VP + STORE_OPEN[0], VP + STORE_OPEN[1]
     cb('nook_floor', M['step_marble'], U_G, U_BACK, s0, s1, F - 0.03, F)
     K.walk('nook', fc, s0, s1, U_G - 0.1, U_BACK - 0.05, F)
-    cb('nook_pierS', M['plaster'], U_G - 0.05, U_G + 0.15, t1, s0, F - 0.03, CT + 0.01)
+    cb('nook_pierS', M['plaster'], U_G - 0.05, U_G + 0.15, d1, s0, F - 0.03, CT + 0.01)
     ccol('nook_back', U_BACK, U_BACK + 0.15, s0 - 0.1, s1 + 0.1)
-    ccol('nook_S', U_G, U_BACK + 0.1, t1 - 0.05, s0)
+    ccol('nook_S', U_G, U_BACK + 0.1, d1 - 0.05, s0)
     ccol('nook_N', U_G, U_BACK + 0.1, s1, s1 + 0.12)
     # glass door leaf folded open into the store at the nook's north side (U26)
     cb('door_leaf_glass', M['store_glass'], U_G + 0.05, U_G + 0.95, s1 - 0.03, s1 - 0.01, F + 0.02, 2.25)
@@ -351,17 +386,18 @@ def build(bk, G, M):
         cb(f'glass_post{j}', M['grey'], U_G - 0.03, U_G + 0.04, q - 0.025, q + 0.025, F, 2.38)
     ccol('glass', U_G - 0.03, U_G + 0.06, g0, VN + 0.05)
     # bulkhead above the glass (white box, U24/U25) + red beam (south of Ell); inside Ell the ceiling is at CI
-    cb('bulkhead', M['plaster'], BULK_U, U_G + 0.06, g0 - 0.02 if g0 > t1 else t1, V_ELL + 0.15, 2.38, CT + 0.01)
-    cb('bulkhead_nook', M['plaster'], BULK_U, THROAT_U1, VP + 0.35, s1, 2.38, CT + 0.01)
-    cb('nook_header', M['plaster'], THROAT_U1, U_G + 0.06, t1, s1, 2.38, CT + 0.01)
+    # r6.4: one bulkhead from the door head north (was bulkhead_nook / nook_header from VP + 0.35 / the throat end); over
+    # the nook opening and the store glass alike; none in the throat (review-r6.3 E4.3: ceiling at CT, no header)
+    cb('bulkhead', M['plaster'], BULK_U, U_G + 0.06, d1, V_ELL + 0.15, 2.38, CT + 0.01)
     # display behind the glass (u U_G .. U_BACK): floor, backdrop, shallow fixtures (R, simple blocks)
     cb('disp_floor', M['step_marble'], U_G + 0.05, U_BACK, g0, VN, F - 0.03, F + 0.02)
-    cb('disp_back', M['plaster'], U_BACK, U_BACK + 0.12, t1, VN, F - 0.03, CT + 0.01)
-    cb('disp_ceiling', M['ceiling'], U_G + 0.05, U_BACK, t1, VN, 2.65, 2.67)
+    cb('disp_back', M['plaster'], U_BACK, U_BACK + 0.12, d1, VN, F - 0.03, CT + 0.01)
+    cb('disp_ceiling', M['ceiling'], U_G + 0.05, U_BACK, d1, VN, 2.65, 2.67)
     _display(K, cb, M, F, g0, VN)
 
     # ---------------- ceiling: tiles + T-bar grid, cross soffits, red beam, linear LEDs
-    sof = [VP + SOFFITS[0]] + SOFFITS[1:]
+    sof = list(SOFFITS)                                  # r6.4: soffit 0 dropped (door head at d0..d1 instead)
+    dh = (d0 + d1) / 2
     cb('ceil', M['ceiling'], U_W, BULK_U, VP + 0.02, V_ELL + 0.15, CT, CT + 0.02)
     cb('ceil_ell', M['ceiling'], U_W, U_G + 0.06, V_ELL + 0.15, VN + 0.02, CI, CT + 0.02)   # step down at Ell's wall line
     v = VP + 0.35; k = 0
@@ -371,12 +407,12 @@ def build(bk, G, M):
         cb(f'tbarL_{j}', M['grey'], uu, uu + 0.025, VP + 0.35, V_ELL + 0.15, CT - 0.006, CT)
     for j, s in enumerate(sof):
         cb(f'soffit_{j}', M['plaster'], U_W, BULK_U, s - SOFFIT_W / 2, s + SOFFIT_W / 2, SOFFIT_Y, CT + 0.01)
-    edges = [VP + 0.35] + [s for s in sof[1:]]
+    edges = [d1 - SOFFIT_W / 2] + sof                    # r6.4: beam starts at the door head (none in the throat)
     for j in range(len(edges) - 1):     # red beam between consecutive soffits (U24-U26); none north of the last (U22/U23)
         cb(f'beam_{j}', M['red_paint'], BEAM_U[0], BEAM_U[1], edges[j] + SOFFIT_W / 2, edges[j + 1] - SOFFIT_W / 2, 2.45, CT + 0.01)
     v = VP + 1.0; k = 0
     while v + LED_L < VN - 0.3:
-        if all(abs(v + LED_L / 2 - s) > SOFFIT_W / 2 + LED_L / 2 for s in sof) and not (V_ELL - 1.0 < v < V_ELL + 0.4):
+        if all(abs(v + LED_L / 2 - s) > SOFFIT_W / 2 + LED_L / 2 for s in sof + [dh]) and not (V_ELL - 1.0 < v < V_ELL + 0.4):
             y = ceil_at(v)
             cb(f'led_{k}', M['downlight'], LED_U[0], LED_U[1], v, v + LED_L, y - 0.012, y)
             k += 1

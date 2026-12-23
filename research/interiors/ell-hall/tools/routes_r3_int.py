@@ -1,7 +1,9 @@
 """Routes for walk_game_r3_int.mjs (the in-game check with the real walkable.heightAt / colliders.resolve):
 prints JSON {name: {start_y, want, pts: [[x, z], ...]}} in world coordinates.  python3 -I routes_r3_int.py <repo>
 With --probe: prints the r6.2 seam probe instead: {samples: [[u, v, x, z], ...], eu: [dx, dz], ev: [dx, dz]} (Curry plan
-u in {2.9, 4.35, 5.5}, v 67.0 .. 70.0 every 0.1; eu / ev = world unit vectors of +u / +v), r6.2-brief E4."""
+u in {3.4, 4.35, 5.6}, v 67.0 .. 72.0 every 0.1; eu / ev = world unit vectors of +u / +v), r6.2-brief E4.
+r6.4 (review-r6.3 E4.7): u 2.9 / 5.5 -> 3.4 / 5.6 (u 2.9 is inside the new west nib / Curry west jamb u 2.7-3.16); v range
+extended to 72.0 so the probe crosses the held-open leaves (VP + 1.65 .. 3.05) and the door line (VP + 3.05 .. 3.20)."""
 import sys, json
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
 repo = args[0] if args else '.'
@@ -46,7 +48,7 @@ if '--probe' in sys.argv:
     import math
     x0, z0 = C(4.35, 68.0); xu, zu = C(5.35, 68.0); xv, zv = C(4.35, 69.0)
     nu = math.hypot(xu - x0, zu - z0); nv = math.hypot(xv - x0, zv - z0)
-    smp = [[u, round(67.0 + i * 0.1, 2)] + [round(q, 4) for q in C(u, 67.0 + i * 0.1)] for u in (2.9, 4.35, 5.5) for i in range(31)]
+    smp = [[u, round(67.0 + i * 0.1, 2)] + [round(q, 4) for q in C(u, 67.0 + i * 0.1)] for u in (3.4, 4.35, 5.6) for i in range(51)]
     print(json.dumps({'samples': smp, 'eu': [(xu - x0) / nu, (zu - z0) / nu], 'ev': [(xv - x0) / nv, (zv - z0) / nv]}))
     sys.exit(0)
 print(json.dumps({k: {'y0': a, 'want': b, 'pts': [[round(x, 3), round(z, 3)] for x, z in pts]} for k, (a, b, pts) in R.items()}))

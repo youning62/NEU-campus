@@ -547,6 +547,33 @@
     ],
     "y": 0.15
    }
+  },
+  "throat_r64": {
+   "_doc": "r6.4 E4 (research/interiors/curry-student-center/review-r6.3.md section 2/3; notes research/interiors/ell-hall/r6.4-tunnel-notes.md). Notes only: the constants live in zone_tunnel.py (DOOR_V, DOOR_HEAD_Y, THROAT_W, THROAT_E, LEAF_L, STORE_OPEN). Supersedes the r3 U27 reading (held-open leaves just inside the frame, east wall 0.4 proud = throat_E u 5.6).",
+   "door_v_rel": [
+    3.05,
+    3.2
+   ],
+   "door_v": [
+    71.55,
+    71.7
+   ],
+   "door_src": "photo 27 floor ray (mat/carpet edge row ~758) v 71.6; U27 fit 71.9-72.8; steel-stair window (SV 71.8) starts at the door line; lead ruling. conf M",
+   "door_head_y": 2.33,
+   "door_head_src": "photo 27: ~2.18 m above the floor (lead) / U27 fit 2.23 m. conf M",
+   "throat_u": [
+    3.16,
+    6.0
+   ],
+   "throat_u_src": "west: U27 fit jamb face u 3.16 + photo-27 white strip (opening 2.84 m); east: photo 8 (white wall flush with the red jamb's inner face) + U27 floor points. conf M",
+   "throat_floor": "dark entrance mat VP+0.01 .. door line (photo 27); tunnel carpet from the door line",
+   "leaves": "two 1.40 m grey leaves hinged at the door line, held open toward Curry, flat on the side faces (west: photo 27 free edge v ~70.3, M; east: flat = L, the U27 17 deg angle needs a recess no second view shows)",
+   "store_open_v_rel": [
+    3.4,
+    5.4
+   ],
+   "store_open_src": "photo 26: open store entrance opposite the steel-stair window, north of the door line. conf L-M",
+   "soffit0": "dropped (the r3 soffit at VP+1.6 has no source in the photo-27 reading; the door head is the white band)"
   }
  }
 }

@@ -3,8 +3,8 @@
 //   node .agent/ell-r3/sbuild.mjs --out=<dist> --only=ground,buildings,ell-hall,blackman-auditorium,curry-student-center --glb=<scratch>/ell-hall.glb
 //   node research/interiors/ell-hall/tools/walk_game_r3_int.mjs <dist>
 // A route passes when it reaches its last point (< 0.15 m) at the wanted height with no fall > 0.30 m and no block.
-// r6.2 seam probe (r6.2-brief E4): walkable.heightAt + colliders.resolve (player radius 0.35, h 1.8) at Curry u 2.9 / 4.35 / 5.5,
-// v 67.0 .. 70.0 every 0.1 (routes_r3_int.py --probe). Floor must be 0.15 +- 0.02; the push is reported as its +u / +v
+// r6.2 seam probe (r6.2-brief E4): walkable.heightAt + colliders.resolve (player radius 0.35, h 1.8) at Curry u 3.4 / 4.35 / 5.6
+// (r6.4, review-r6.3 E4.7; was 2.9 / 4.35 / 5.5), v 67.0 .. 72.0 every 0.1 (routes_r3_int.py --probe; r6.4: was .. 70.0). Floor must be 0.15 +- 0.02; the push is reported as its +u / +v
 // components (a side wall 0.2 m away pushes along u; a collider across the opening would push along v). Pass rule below.
 import { createRequire } from 'module';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -64,8 +64,8 @@ for (const u of PU) {
   const rs = pr.filter((r) => r.u === u); const ys = rs.map((r) => r.y);
   const mx = (k) => Math.max(...rs.map((r) => Math.abs(r[k])));
   // pass: floor 0.15 +- 0.02 and no collider at the sample point (R 0.05 push 0); on the centre line also no push at the
-  // player radius. At u 2.9 / 5.5 the side walls (u 2.7, throat_E 5.6, Curry's portal jambs) are < 0.35 away, so a
-  // player-radius push there is wall clearance (reported, not a failure).
+  // player radius. At u 3.4 / 5.6 the side faces (r6.4: west nib / Curry west jamb u 3.16, west leaf 3.20; east face u 6.0,
+  // east leaf 5.95) are <= 0.35 away, so a player-radius push there is wall clearance (reported, not a failure).
   const ok = ys.every((y) => Math.abs(y - 0.15) <= 0.02) && mx('pu5') < 1e-6 && mx('pv5') < 1e-6 && (u !== 4.35 || (mx('pu') < 1e-6 && mx('pv') < 1e-6));
   probeOk = probeOk && ok;
   console.log(`SEAM PROBE u ${u}: v ${rs[0].v}..${rs[rs.length - 1].v} n ${rs.length} floor min ${Math.min(...ys).toFixed(3)} max ${Math.max(...ys).toFixed(3)}` +
