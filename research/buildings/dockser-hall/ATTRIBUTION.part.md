@@ -1,0 +1,10 @@
+## dockser-hall (facade campaign 2026-12-23)
+- Mapillary image 1488477383257932 (2026-11-23) - https://www.mapillary.com/app/?pKey=1488477383257932 - CC-BY-SA 4.0, Mapillary contributors - reference for dockser-hall facade 0 (compare images in research/buildings/dockser-hall/compare/ embed it)
+- Mapillary image 1537915191576517 (2026-11-23) - https://www.mapillary.com/app/?pKey=1537915191576517 - CC-BY-SA 4.0, Mapillary contributors - reference for dockser-hall facade 1 (compare images in research/buildings/dockser-hall/compare/ embed it)
+- Mapillary image 1707219574322275 (2026-11-23) - https://www.mapillary.com/app/?pKey=1707219574322275 - CC-BY-SA 4.0, Mapillary contributors - reference for dockser-hall facade 2 (compare images in research/buildings/dockser-hall/compare/ embed it)
+- Mapillary image 1493646347668480 (2021-04-29) - https://www.mapillary.com/app/?pKey=1493646347668480 - CC-BY-SA 4.0, Mapillary contributors - reference for dockser-hall facade 2 (compare images in research/buildings/dockser-hall/compare/ embed it)
+- Mapillary image 493119985161529 (2017-10-03) - https://www.mapillary.com/app/?pKey=493119985161529 - CC-BY-SA 4.0, Mapillary contributors - reference for dockser-hall facade 2 (compare images in research/buildings/dockser-hall/compare/ embed it)
+- Mapillary image 1688078486312962 (2026-11-23) - https://www.mapillary.com/app/?pKey=1688078486312962 - CC-BY-SA 4.0, Mapillary contributors - reference for dockser-hall facade 3 (compare images in research/buildings/dockser-hall/compare/ embed it)
+- Mapillary image 235984851620687 (2021-04-29) - https://www.mapillary.com/app/?pKey=235984851620687 - CC-BY-SA 4.0, Mapillary contributors - reference for dockser-hall facade 3 (compare images in research/buildings/dockser-hall/compare/ embed it)
+- Mapillary image 2965164190372950 (2017-10-13) - https://www.mapillary.com/app/?pKey=2965164190372950 - CC-BY-SA 4.0, Mapillary contributors - reference for dockser-hall facade 3 (compare images in research/buildings/dockser-hall/compare/ embed it)
+- Esri World Imagery: viewed for reference only (pavilion/roof position), not saved in the repo.

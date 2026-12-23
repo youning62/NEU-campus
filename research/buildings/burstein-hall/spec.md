@@ -33,3 +33,34 @@ Flat membrane. The BPDA ortho shows one packaged unit, about 3.0 x 2.2 x 1.3 m, 
 
 ## Signage
 The University Pizza sign belongs to shop block `westvillage-campus-shops`, so this model has only a blank white fascia. No building-name sign is visible.
+
+## Facade campaign rebuild (2026-12-23)
+Generator: `research/buildings/burstein-hall/facades.py` (headless bpy, re-runnable; shared kit `facadelib.py`). It reads
+`facade-huntington.json` and `facade-parker.json`, so the measurements above drive the geometry directly.
+
+Modelled as geometry:
+- Huntington: 7 pilasters (0.55 wide, 0.22 proud) with base blocks (0.45 x 0.65, 0.28 proud), necking mould and capitals
+  (3.55-3.75, 0.7 wide); frieze 3.75-4.3, cornice 4.3-4.5 (0.35), cap 4.5-4.62 (0.45), parapet to 4.75 with inner face.
+- Bays set back behind the pilaster faces: University Pizza shopfront (white kick plate, white frames, door with transom
+  bar and pull, lit glass, blank white fascia); boarded bays with 1.22 m plywood sheets, battens and a mid rail;
+  the former pub door bay (wood door case, boarded leaf, white panel / boarded window / white panel row, brown fascia
+  boards); the former pub window bay (vertical wainscot boards, cap rail, white / boarded / white / boarded / white row,
+  timber rails, 4 white transom panels).
+- Chamfer: plain grey with base and the full entablature.
+- Parker St: 5 grey pilasters with bases and capitals, panel mouldings (single panels, plus the 2 m grid and 2.75 line in
+  the recess bay), the 0.4 m deep former opening with an infilled back and a lintel band, entablature.
+- Roof: membrane over the whole footprint (it fills Rubenstein's east notch), packaged unit, two vents.
+
+Materials: paint_grey_charcoal, paint_cream_masonry, plywood_boards, wood_stained_brown, paint_white, glassLit_shopfront,
+roof_membrane, mech_equipment.
+
+Budget: before 1,456 tris / 9 draw calls; after 1,660 tris / 8 draw calls (small budget 20k).
+
+Compares (`compare/`): huntington (f2_1, camera raised to 4.2 m to see over static game traffic), huntington-oblique
+(f2_2; the stored pano pose is ~10 m too far east, so the shot is taken from the matching spot in front of bay 4, pose in
+the caption), parker (f1_0).
+
+**Missing references (not invented):**
+- West side and notch: party walls with Rubenstein, hidden; not modelled.
+- Interior of the University Pizza shopfront and its sign (the sign belongs to the shop block).
+- Roof unit: BPDA ortho only; the two vents are inferred.
