@@ -4,6 +4,10 @@
 //   lab block (NE) in grey perforated folded metal panels with aluminium floor bands, roof 39.5 m sloping to 35 m at the
 //   Columbus Ave (SE) end, NW mechanical well (33 m) behind 40 m screen walls with exhaust stacks to 42 m;
 //   rounded-corner glazed cut-out on the SE facade, tapered blue ribbon windows on the NE facade.
+// Facade campaign (2026-12-23): the game geometry now comes from assets/glb/columbus/isec.glb, modelled in Blender by
+// research/buildings/isec/facades.py (all facades as geometry: recessed ribbons with mullions, leaning panel bands,
+// rounded E corner, panel joints, fin screen, storefronts, stone base). This module keeps the colliders, label and POI;
+// its meshes below are only the ?noglb fallback.
 import { makeKit, signs, label, nightGlow, THREE, cleanPoly, orient, offsetPoly, clipHalf, canvasTexture, rng } from './_kit/index.js';
 import { pointInPoly } from '../../../core/util.js';
 
@@ -17,6 +21,7 @@ export const meta = {
     'mapillary:2014587322553515', 'mapillary:1827162998430938', 'mapillary:4752248721670961', 'mapillary:1793488308624403',
     'mapillary:912285621852033', 'mapillary:3252032634990382', 'mapillary:1695589658651212', 'mapillary:4166936023596508',
     'mapillary:1850508149316314', 'mapillary:346264650169573', 'mapillary:1843198730169160', 'mapillary:1750740192699945',
+    'mapillary:501062344575236', 'mapillary:768347023697958', 'mapillary:471943920691829',
     'bpda:BOS-AI0MX-XI3VR-YVDWE', 'bpda:ortho-2023', 'esri:world-imagery (roof reference only)',
   ],
 };

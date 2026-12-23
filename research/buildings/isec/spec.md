@@ -31,3 +31,74 @@ tall top floor 23.6–30.4.
 ## Not expressible in facadeKit spec schema
 Curved drum with fin screen profile, sloped lab roof, rounded trapezoid cut-out and tapered ribbons → custom geometry
 in `src/world/b/columbus/isec.js` using the region kit batcher.
+
+
+## Facade campaign rebuild (2026-12-23) — Blender geometry
+Source of truth: `research/buildings/isec/facades.py` (headless, re-runnable) → `assets/blender/columbus/isec.blend` →
+`assets/glb/columbus/isec.glb`. No photo textures and no window bitmaps: every opening, mullion, joint, band and fin is
+geometry. One mesh per material, 13 materials (honest names for the phase-2 materials pass):
+`metal_panel_grey, aluminium_band, metal_dark, fin_bronze, glass_ribbon_blue, glassLit_curtain, glass_atrium_clear,
+glassLit_interior, wood_soffit, frit_white, stone_boardformed, roof_membrane_white, mech_grey`.
+
+**Budget** (in-game, module `b/isec`, same pose): before 12 meshes / 12 materials / 71.3k tris (round-2 JS meshes with
+canvas textures) → after 13 meshes / 13 materials / 33.6k tris. Large-building budget 80k: OK; +1 draw call.
+
+### Measurements used (m)
+| item | value | source |
+|---|---|---|
+| floor / band lines | 5.8, 10.4, 14.8, 19.2, 23.6, 30.4 | f7 corner + f6 rectified (round 2), re-checked on f6_0 |
+| lab roof | 39.5 (NW 2/3) → slope s 303…320 → 35.0 (SE); NW well floor 33, screens to 40 | BPDA BOS-AI0MX-XI3VR-YVDWE |
+| atrium roof / shoulder | 28.3; fin profile 5.8→28.3, bulge +0.6 at 16.6, shoulder r 3.5 | BPDA + f2/f3/f5 |
+| panel module / joints | 1.5 (vertical joints, curtain-wall mullions) | f6_0 (≈15 panels on the 22.3 m SE face), f8_2 |
+| NE fold (panel lean at the top of each band) | 0.28 | f7_2 shadow lines |
+| NE ribbon glass (per band, head 0.15 below the next band line) | floor 2: 2.0 (dark); floors 3–5: 2.5; top floor: 3.4 | f8_2, f9_0 |
+| f7 ribbon taper | point 6 m from the E corner, full height from 12 m (sill rises) | f7_2 |
+| E corner (f6/f7) radius | 2.5, bands and folds run round it | f7_2, f6_0 |
+| ground storey recess (storefront under the panels) | 0.5, glass 0.15–5.4, transom 3.05, mullions 1.5 | f7_2, f6_0 |
+| stone base (f8, f9, NW) | 0–5.8, proud 0.12, windows 2.4 wide at 3.6 pitch, 0.3–5.2 | f8_2, f9_0 |
+| SE cut-out | x 0.6→10.8 at the base, 0.6→6.4 at the top, top 14.8, r 1.3, knee 4.6, reveal 0.6, frame lip 0.28 | f6_0 |
+| SE frit row | 5 bays, 0.5–3.9 | f6_0 |
+| drum fins | 0.36 pitch, 0.32 deep plates; curtain mullions ≈1.45; glass line −1.2, ground glass −3.2 | f2/f3/f5 |
+
+### Element check (photo vs game, `compare/`)
+| element | photo | game | verdict |
+|---|---|---|---|
+| SE cut-out outline (vertical left, rounded top, S-curve to the knee, post) | f6_0, f6_2 | same shape, aluminium reveal + lip | OK |
+| SE cut-out curtain wall (1.5 m mullions, transoms at 4.0/5.8/10.4) + white frit row | f6_0 | same counts | OK (glass a little bluer than the teal photo) |
+| SE floor bands (4 visible above the cut-out) | f6_0 | 4 + band 14.8 at the cut-out head | OK |
+| rounded E corner with bands/folds round it | f7_2 | r 2.5, 10 segments | OK |
+| NE leaning panel bands + light nose band at each floor | f7_2, f8_2 | lean 0.28, aluminium nose | OK |
+| NE ribbons: 5 rows (floor 2 dark + 4 blue), mullions 1.5 m | f8_2, f9_0 | 5 rows, mullions 1.5 m | OK; photo ribbons read slightly taller |
+| f7 ribbon taper toward the E corner | f7_2 | tapers 12 → 6 m | OK |
+| ground storey: f7 storefront, f8/f9 board-formed stone with windows | f7_2, f8_2, f9_0 | same split | OK (stone windows approx.) |
+| glass tower at the NW end of the service drive (SE-facing jog glazed to the ground) | f8_2, f9_0 | curtain wall, 1.5 m mullions | OK |
+| drum fin screen, bulge, rolled shoulder, recessed dark ground storey | f2_0, f3_1, f5_0 | same | OK; fins read a little browner than the photo's charcoal-bronze in sun |
+| lab SW face above the drum, bands + joints | f3_1 | same | OK |
+| roofline: 39.5→35 slope, NW louvre screen, stacks | f3_1, f6_0 (aerial) | same | OK |
+
+### References per facade (facade index = `fetch_mapillary.py` numbering)
+- f2, f3, f4 (drum S/SW): Mapillary 1513821307467006, 1676309300775471, 2456770231798050, 1772213367373889 (f4 views are
+  blocked by trees: 1861279981557946, 2220389731841773).
+- f5 (drum SE / plaza notch, lab SW notch face): 1846573333211189, 2014587322553515 (mostly behind trees).
+- f6 (SE, Columbus Ave): 4752248721670961, 1793488308624403, 768347023697958.
+- f7 (NE corner): 501062344575236, 1850508149316314, 3252032634990382.
+- f8, f9 (NE service drive): 471943920691829, 346264650169573 (dash-cam, oblique).
+- f10 (NE curtain wall at the NW end): only oblique glimpses at the end of the drive in 471943920691829 / 346264650169573;
+  the frontal candidates 1476440641008911 / 1145484854730427 are blocked by the Columbus garage.
+
+### Facades with NO usable reference (not invented: modelled as the nearest documented pattern; please ask the owner)
+- **f0 / NW faces (along the tracks, 174.9,194.5 → 160.4,215.8)**: no street imagery. Modelled as panels + bands over a
+  stone base with windows, louvre screen 35.4–40 (same as f9). Photo wanted: from the Ruggles side / SW Corridor path,
+  standing near (150, 195) facing NE (yaw ≈ 300 → looking at the NW end).
+- **f1 (drum W/NW, toward Ruggles and the bridge)**: every candidate (1651341889843444, 1750740192699945,
+  4539464012944331) is blocked by EXP. Modelled as the continuation of the drum. Photo wanted: from the isec-bridge
+  landing near (140, 240) facing E.
+- **f10 frontal (NE glass face at the NW end, behind the garage)**: Photo wanted: from the service drive near (195, 200)
+  facing SW.
+- **f5 ground storey (plaza entrance doors in the SW notch)**: hidden by trees in every view; door position kept from round 2.
+- Roof equipment is from BPDA massing + aerial only.
+
+### Phase-2 notes
+- NE / SE panels are horizontally corrugated, perforated aluminium: give `metal_panel_grey` a fine horizontal-rib normal
+  map (≈0.1 m pitch) and perforation roughness.
+- `fin_bronze` is double-sided; `glass_atrium_clear` is alpha-blended (0.32).
