@@ -549,31 +549,32 @@
    }
   },
   "throat_r64": {
-   "_doc": "r6.4 E4 (research/interiors/curry-student-center/review-r6.3.md section 2/3; notes research/interiors/ell-hall/r6.4-tunnel-notes.md). Notes only: the constants live in zone_tunnel.py (DOOR_V, DOOR_HEAD_Y, THROAT_W, THROAT_E, LEAF_L, STORE_OPEN). Supersedes the r3 U27 reading (held-open leaves just inside the frame, east wall 0.4 proud = throat_E u 5.6).",
+   "_doc": "r6.4 E4 (research/interiors/curry-student-center/review-r6.3.md section 2/3; notes research/interiors/ell-hall/r6.4-tunnel-notes.md), values updated in r6.5 (research/interiors/curry-student-center/review-o-r2.md #5 / #7 / #8 / #12, photo 27 re-solve f 797 in o-r2-photo27-research.md; notes research/interiors/ell-hall/r6.5-tunnel-notes.md). Notes only: the constants live in zone_tunnel.py (DOOR_V, DOOR_HEAD_Y, THROAT_W, THROAT_E, LEAF_L, STORE_OPEN). Supersedes the r3 U27 reading (held-open leaves just inside the frame, east wall 0.4 proud = throat_E u 5.6) and the r6.4 f 1267 values (door line VP+3.05..3.20, west face 3.16, leaves 1.40).",
    "door_v_rel": [
-    3.05,
-    3.2
+    2.3,
+    2.45
    ],
    "door_v": [
-    71.55,
-    71.7
+    70.8,
+    70.95
    ],
-   "door_src": "photo 27 floor ray (mat/carpet edge row ~758) v 71.6; U27 fit 71.9-72.8; steel-stair window (SV 71.8) starts at the door line; lead ruling. conf M",
+   "door_src": "review-o-r2 #7: photo 27 re-solve threshold VP + 1.419 h = VP+2.24 (2.13-2.47 over h 1.50-1.74), frame 0.15 deep, +-0.17; steel-stair window (SV 71.8, south end cut by the door frame) and photo 26 (camera north of the door line, no doors) are upper bounds only. Was VP+3.05..3.20 (r6.4, refuted f 1267 solve). conf M",
    "door_head_y": 2.33,
-   "door_head_src": "photo 27: ~2.18 m above the floor (lead) / U27 fit 2.23 m. conf M",
+   "door_head_src": "photo 27: ~2.18 m above the floor (lead) / U27 fit 2.23 m. conf M; r6.5 unchanged (review-o-r2 #11 deferred to R-h: 2.13 at h 1.58)",
    "throat_u": [
-    3.16,
+    3.1,
     6.0
    ],
-   "throat_u_src": "west: U27 fit jamb face u 3.16 + photo-27 white strip (opening 2.84 m); east: photo 8 (white wall flush with the red jamb's inner face) + U27 floor points. conf M",
-   "throat_floor": "dark entrance mat VP+0.01 .. door line (photo 27); tunnel carpet from the door line",
-   "leaves": "two 1.40 m grey leaves hinged at the door line, held open toward Curry, flat on the side faces (west: photo 27 free edge v ~70.3, M; east: flat = L, the U27 17 deg angle needs a recess no second view shows)",
+   "throat_u_src": "west: review-o-r2 #5, photo 27 re-solve jamb face 3.09 +- 0.03 (3.07-3.13) -> 3.10, Curry and Ell (was 3.16, retired U27 fit); east: photo 8 (white wall flush with the red jamb's inner face) + U27 floor points, r6.5 unchanged (review-o-r2 #10 east 5.70 deferred to R-h). conf M",
+   "throat_floor": "dark entrance mat VP+0.01 .. DOOR_V[0] (photo 27); tunnel carpet from DOOR_V[0] (under the frame), carpet inserts from DOOR_V[1] + 0.3",
+   "leaves": "two 1.10 m grey leaves hinged at DOOR_V[0] (u 3.10 / 6.0), held open toward Curry, flat on the side faces, free edges VP+1.20 (review-o-r2 #8: photo 27 re-solve 0.67 h = 1.06, 1.00-1.17; west leaf's 9 deg not modelled, M; east flat = L, #9 20 deg rejected until the recess is seen). Was 1.40 (r6.4)",
    "store_open_v_rel": [
     3.4,
     5.4
    ],
-   "store_open_src": "photo 26: open store entrance opposite the steel-stair window, north of the door line. conf L-M",
-   "soffit0": "dropped (the r3 soffit at VP+1.6 has no source in the photo-27 reading; the door head is the white band)"
+   "store_open_src": "photo 26: open store entrance opposite the steel-stair window, north of the door line. conf L-M; r6.5 KEEP (review-o-r2 #12): plain east wall u 6.0 (nook_pierS / COL nook_S) from DOOR_V[1] 70.95 to 71.90",
+   "soffit0": "dropped (the r3 soffit at VP+1.6 has no source in the photo-27 reading; the door head is the white band)",
+   "radiator0": "r6.5: back at its U25 value 71.65-73.05 (r6.4 had moved it to 71.75 out of the old door frame 71.55-71.70)"
   }
  }
 }

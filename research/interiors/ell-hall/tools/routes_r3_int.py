@@ -3,7 +3,9 @@ prints JSON {name: {start_y, want, pts: [[x, z], ...]}} in world coordinates.  p
 With --probe: prints the r6.2 seam probe instead: {samples: [[u, v, x, z], ...], eu: [dx, dz], ev: [dx, dz]} (Curry plan
 u in {3.4, 4.35, 5.6}, v 67.0 .. 72.0 every 0.1; eu / ev = world unit vectors of +u / +v), r6.2-brief E4.
 r6.4 (review-r6.3 E4.7): u 2.9 / 5.5 -> 3.4 / 5.6 (u 2.9 is inside the new west nib / Curry west jamb u 2.7-3.16); v range
-extended to 72.0 so the probe crosses the held-open leaves (VP + 1.65 .. 3.05) and the door line (VP + 3.05 .. 3.20)."""
+extended to 72.0 so the probe crosses the held-open leaves (VP + 1.65 .. 3.05) and the door line (VP + 3.05 .. 3.20).
+r6.5 (curry-student-center/review-o-r2.md #5 / #7 / #8): leaves VP + 1.20 .. 2.30 (69.70-70.80), door line VP + 2.30 .. 2.45
+(70.80-70.95), west nib / jamb face u 3.10. Probe u / v range unchanged (it still crosses leaves and door line)."""
 import sys, json
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
 repo = args[0] if args else '.'

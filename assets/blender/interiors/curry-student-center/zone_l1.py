@@ -44,7 +44,7 @@ VLIN, VF = 57.33, 57.255                 # north corridor liner centre / face (r
 # r6.2 (r6.2-brief C1, entrance-r6.2-research.md = "report"): every entry position is relative to V_ENT.
 V_ENT = 57.40                             # src: report §0/§2/§3, brief R1 (SV joint 57.2, OSM joint 57.38, photo 4; = liner N face)
 V_P = 68.5                                # src: report §5, brief R11 (= Ell tunnel_r3.portal_v; ONE value on both sides)
-PORTAL_V0 = V_P - 1.1                     # src: report §5.2 (frame ~1.1 deep), brief R12
+PORTAL_V0 = V_P - 0.65                    # src: review-o-r2 #6 (photo 27: frame depth 0.387 h = 0.58-0.67; was 1.1); V_P unchanged
 DOOR_V = (V_ENT + 0.97, V_ENT + 4.27)     # src: report §2.2/§3.2, brief R2: outer door group jamb to jamb (58.37-61.67)
 SLIDE_V = (V_ENT + 1.94, V_ENT + 3.36)    # src: brief R2: outer sliding opening (SV leaf fractions 27.6/43.0/29.4 %)
 PIER_S_V = (V_ENT, V_ENT + 0.97)          # src: brief R2 / C1: S pier (south edge = Curry/Blackman joint)
@@ -56,10 +56,26 @@ XR_V0 = V_ENT + 5.6                       # src: report §4 (purple wall visible
 PORTAL_U = (2.7, 6.0)                     # CSC portal opening = Ell's tunnel band (Ell plan.json tunnel_r3.band_u)
 LOBBY_CEIL, VEST_CEIL = 2.7, 3.3          # lobby = Ell tunnel ceiling; vestibule (photo 4); brief R13: no change
 PORTAL_HEAD = 2.6                         # underside of the red header (opening 2.45 m clear; r6.3: Ell's 2.30 throat header removed, O-E1)
-JAMB_W_U = 3.16                           # src: review-r6.3 §2 (M): U27 fit west jamb inner face u 3.16 (opening 2.84 m; photo-27 white strip)
-RED_CEIL, RED_CEIL_V0 = 3.45, V_ENT + 8.4 # src: review-r6.3 §2 (M): photo 27 ceiling line on the portal wall y 3.45; photo 8 south end
-# (review-r6.4 §2: photo 27 vs photo 8 disagree on the south end of the red ceiling; kept at photo 8's V+8.4, open point O-R2)
-                                          #      = LED bulkhead end V+8.4 (= red/white change on the west wall)
+JAMB_W_U = 3.10                           # src: review-o-r2 #5 (photo 27 f 797 re-solve: 3.09 +- 0.03; was 3.16 from the retired f 1267 fit)
+RED_CEIL = 3.45                           # src: review-r6.3 §2 (M): photo 27 ceiling line on the portal wall y 3.45 (height kept: review-o-r2 #3/#11 R-h)
+# r6.5: the red ceiling's south edge (LED bulkhead) is a plan polyline, not a u-line (src: review-o-r2 #2, o-r2 research §3):
+# diagonal at 15.7 deg (v -0.28 per m of u, parallel to the floor stripes) from the CSC wall (2.7, V+7.4) (roundel - 1.53 D,
+# anchored to the model roundel V+9.2) to u 6.9 (V+6.22, last point seen in photo 8); east of it NOT FOUND -> along u at
+# V+6.22 to XR_U (L). Was a u-line at V+8.4 (r6.4).
+RED_CEIL_PTS = ((2.7, V_ENT + 7.4), (6.9, V_ENT + 6.22), (XR_U, V_ENT + 6.22))   # src: review-o-r2 #2
+def red_v0(u):
+    """v of the red ceiling's south edge at u (src: review-o-r2 #2)"""
+    (a0, b0), (a1, b1) = RED_CEIL_PTS[0], RED_CEIL_PTS[1]
+    if u <= a0: return b0
+    if u >= a1: return b1
+    return b0 + (u - a0) * (b1 - b0) / (a1 - a0)
+def red_u(v):
+    """smallest u at which the red ceiling covers v (u-range of the grey ceiling at v is u < red_u(v))"""
+    (a0, b0), (a1, b1) = RED_CEIL_PTS[0], RED_CEIL_PTS[1]
+    if v >= b0: return a0
+    if v <= b1: return float('inf')
+    return a0 + (v - b0) * (a1 - a0) / (b1 - b0)
+RED_WALL_V = V_ENT + 7.8                  # src: review-o-r2 #4: west-wall red/white split, vertical (roundel V+9.2 - 1.12 D; was V+8.4)
 # src: report §3.3 / brief R3 + C1: inner screen polyline, SE -> NW (vestibule on its -u / south-west side)
 SCR_PIER_SE = (6.95, 7.35, V_ENT, V_ENT + 0.3)          # SE stone pier box (centre (7.15, V))
 SCR_ELEV = ((7.0, V_ENT + 0.3), (7.0, V_ENT + 1.70))    # fixed frontal ELEVATORS leaf (faces -u)
@@ -926,8 +942,10 @@ def build_entry():
     # walkable rectangles (may run under walls: colliders decide); band B reaches v = V_P exactly (seam, Ell from V_P - 0.05)
     walk('lobby', 2.45, EAST_U + 0.05, VF - 0.05, XR_V0 + 0.05, L1)
     walk('lobby', 2.45, XR_U + 0.2, XR_V0, V_P, L1)
-    # r6.4 C4: the grey 2.7 ceiling stops at RED_CEIL_V0; north of it the red ceiling at RED_CEIL (below)
-    lob_c = [(u, RED_CEIL_V0 if v == V_P else v) for (u, v) in lob]
+    # r6.5: the grey 2.7 ceiling stops at the red-ceiling polyline RED_CEIL_PTS (src: review-o-r2 #2)
+    i_ = lob.index((XR_U, V_P))
+    assert lob[i_ + 1] == (PORTAL_U[0], V_P)
+    lob_c = lob[:i_] + list(RED_CEIL_PTS[::-1]) + lob[i_ + 2:]
     prism('EN_lobby_ceil', M['ceiling'], lob_c, LOBBY_CEIL, LOBBY_CEIL + 0.05)
     # T-bar grid (2 x 4 ft tiles) re-spaced over the longer lobby: rows along u every 1.22 m, two cross bars per band
     def u_screen(v):                           # lobby-side u of the screen at v (band A west edge)
@@ -937,19 +955,29 @@ def build_entry():
         return PORTAL_U[0]
     for k in range(1, 9):
         v = e + 1.22 * k
-        if v >= RED_CEIL_V0 - 0.1: break      # r6.4: grid only under the grey 2.7 ceiling
         u0 = u_screen(v) + 0.05 if v < SCR_PIER_NW[3] else PORTAL_U[0]
-        box('EN_tbar', M['floor_tile'], u0, EAST_U if v < XR_V0 else XR_U, LOBBY_CEIL - 0.006, LOBBY_CEIL, v - 0.012, v + 0.012)
-    for (u, v0, v1) in ((9.6, e, XR_V0), (12.0, e, XR_V0), (5.14, e + 4.6, RED_CEIL_V0), (7.58, e + 2.2, RED_CEIL_V0)):
+        u1 = min(EAST_U if v < XR_V0 else XR_U, red_u(v + 0.012) - 0.05)   # r6.5: grid only under grey (review-o-r2 #2)
+        if u1 - u0 < 0.3: continue
+        box('EN_tbar', M['floor_tile'], u0, u1, LOBBY_CEIL - 0.006, LOBBY_CEIL, v - 0.012, v + 0.012)
+    for (u, v0, v1) in ((9.6, e, XR_V0), (12.0, e, XR_V0), (5.14, e + 4.6, red_v0(5.152) - 0.05), (7.58, e + 2.2, red_v0(7.592) - 0.05)):
         box('EN_tbar', M['floor_tile'], u - 0.012, u + 0.012, LOBBY_CEIL - 0.006, LOBBY_CEIL, v0, v1)
-    # linear LED lights (photo 8): cross lines along u; the photo-8 bulkhead ends at V+8.4 (src: report §5.2) -> last at V+8.4
-    for (u0, u1, v) in ((7.6, 12.8, e + 2.9), (3.0, 8.6, e + 6.0), (3.0, 8.6, e + 8.4 - 0.05)):   # r6.4: last line just south of the bulkhead face
+    # linear LED lights (photo 8): cross lines along u. r6.5: the V+8.35 line is removed (review-o-r2 #2); the V+6.0 line
+    # (v +- 0.05 -> max V+6.05) stays south of the polyline (min V+6.22) over u 3.0-8.6
+    for (u0, u1, v) in ((7.6, 12.8, e + 2.9), (3.0, 8.6, e + 6.0)):
+        assert v + 0.05 < min(red_v0(u0), red_v0(u1))
         box('EN_led', M['light'], u0, u1, LOBBY_CEIL - 0.02, LOBBY_CEIL - 0.006, v - 0.05, v + 0.05)
-    # ---- r6.4 C4 red ceiling (src: review-r6.3 §2 ruling, M): v RED_CEIL_V0 .. V_P, u 2.7 .. XR_U at y 3.45 (neu_red) with
-    #      downlights (photo 27: flat red ceiling with downlights); red bulkhead face 2.7 -> 3.45 at RED_CEIL_V0 (photo 8)
-    box('EN_lobby_ceil_red', M['neu_red'], PORTAL_U[0], XR_U + 0.2, RED_CEIL, RED_CEIL + 0.05, RED_CEIL_V0, V_P)
-    box('EN_red_bulk', M['neu_red'], PORTAL_U[0], XR_U, LOBBY_CEIL, RED_CEIL, RED_CEIL_V0, RED_CEIL_V0 + 0.02)
-    for (u, v) in ((4.4, e + 9.0), (8.2, e + 9.0)):   # 2 downlights (positions L; photo 27 shows downlights in the red ceiling)
+    # ---- red ceiling at RED_CEIL (y 3.45, neu_red) north of the polyline RED_CEIL_PTS to V_P, u 2.7 .. XR_U + 0.2
+    #      (r6.5 plan: review-o-r2 #2; height unchanged, #3 deferred to R-h) + the red bulkhead face 2.7 -> 3.45 along the
+    #      polyline (0.02 thick, on its north side)
+    (pa, pb, pc) = RED_CEIL_PTS
+    prism('EN_lobby_ceil_red', M['neu_red'], [pa, pb, (XR_U + 0.2, pc[1]), (XR_U + 0.2, V_P), (PORTAL_U[0], V_P)], RED_CEIL, RED_CEIL + 0.05)
+    for (a_, b_) in ((pa, pb), (pb, pc)):
+        n_ = unit(a_, b_); off = (-n_[1] * 0.01, n_[0] * 0.01)   # left normal of a -> b (+u -> +v side): north
+        if off[1] < 0: off = (-off[0], -off[1])
+        seg('EN_red_bulk', M['neu_red'], add(a_, off), add(b_, off), 0.02, LOBBY_CEIL, RED_CEIL)
+    # downlights in the red ceiling (src: review-o-r2 #13): photo-27 pair relative to V_P + the east one (8.2, V+9.0) kept
+    for (u, v) in ((3.3, V_P - 1.88), (4.2, V_P - 1.23), (8.2, e + 9.0)):
+        assert v > red_v0(u) + 0.2
         inst('dl', u, v, RED_CEIL - 0.02)
     # ---- bottle filler on the liner's north face (v = V), centred u 8.05, facing +v (src: brief R8; same parts as r6.1)
     fu = 8.05
@@ -974,16 +1002,18 @@ def build_entry():
     # purple wall u XR_U..+0.2, v XR_V0 .. V_P - 0.2 (src: report §4 u 11.5 +- 1.5, brief R10 L ends), faces -u
     box('EN_xr_wall', M['purple'], XR_U, XR_U + 0.2, L1, LOBBY_CEIL, XR_V0, V_P - 0.2)
     box('COL_EN_xr_wall', None, XR_U, XR_U + 0.2, L1, LOBBY_CEIL, XR_V0, V_P - 0.2)
-    box('EN_xr_wall', M['purple'], XR_U, XR_U + 0.2, LOBBY_CEIL, RED_CEIL, RED_CEIL_V0, V_P - 0.2)   # r6.4: up to the red ceiling
+    box('EN_xr_wall', M['purple'], XR_U, XR_U + 0.2, LOBBY_CEIL, RED_CEIL, red_v0(XR_U), V_P - 0.2)   # up to the red ceiling north of the polyline (review-o-r2 #2)
     xc = (front[0][1] + front[3][1]) / 2        # centred over the desk (brief C3); the r6 letters moved here (R16)
     text('MAP_xroads_t', M['sign_text'], 'Campus', (XR_U - 0.01, xc), 2.25, (-1, 0), 0.24, 0.015)
     text('MAP_xroads_t', M['sign_text'], 'Crossroads', (XR_U - 0.01, xc), 1.95, (-1, 0), 0.24, 0.015)
     # ---- lobby west wall (CSC wall, faces +u at u 2.7; src: report §5.2/§5.3, brief R12)
     uf = PORTAL_U[0]
-    w_st, w_wh, w_rd = e + 5.1, e + 5.85, e + 8.4
+    w_st, w_wh, w_rd = e + 5.1, e + 5.85, RED_WALL_V   # r6.5: red/white split V+7.8, vertical (review-o-r2 #4)
+    w_rc = red_v0(uf)                                  # V+7.4: red ceiling starts here on the west wall (review-o-r2 #2)
     box('EN_wall_w', M['floor_tile'], 2.45, uf, L1, LOBBY_CEIL, w_st, w_wh)        # NW stone pier face V+5.1 .. V+5.85
-    box('EN_wall_w', M['wall_paint'], 2.45, uf, L1, LOBBY_CEIL, w_wh, w_rd)        # white V+5.85 .. V+8.4
-    box('EN_wall_w', M['neu_red'], 2.45, uf, L1, RED_CEIL, w_rd, PORTAL_V0)        # red V+8.4 .. PORTAL_V0, up to the red ceiling (r6.4)
+    box('EN_wall_w', M['wall_paint'], 2.45, uf, L1, LOBBY_CEIL, w_wh, w_rc)        # white V+5.85 .. V+7.4 under the grey ceiling
+    box('EN_wall_w', M['wall_paint'], 2.45, uf, L1, RED_CEIL, w_rc, w_rd)          # white V+7.4 .. V+7.8 up to the red ceiling
+    box('EN_wall_w', M['neu_red'], 2.45, uf, L1, RED_CEIL, w_rd, PORTAL_V0)        # red V+7.8 .. PORTAL_V0, up to the red ceiling
     box('EN_wall_w_base', M['sign_bg'], uf, uf + 0.015, L1, L1 + 0.1, w_wh, PORTAL_V0)
     box('COL_EN_wall_w', None, 2.45, uf, L1, LOBBY_CEIL, SCR_PIER_NW[3] - 0.05, V_P)
     p0, p1 = e + 5.95, e + 7.7                 # painting (src: report §5.2): white field + tall framed canvas, abstract
@@ -997,14 +1027,17 @@ def build_entry():
     text('EN_csc', M['neu_red'], 'CSC', (uf + 0.025, rc), 1.48, (1, 0), 0.36)
     for (y, w) in ((0.88, 0.22), (0.76, 0.5)):   # "You are in / Curry Student Center" (small: white lines, budget)
         box('EN_csc_sub', M['sign_text'], uf, uf + 0.012, y, y + 0.05, rc - w, rc + w)
-    k0 = PORTAL_V0 + 0.1                       # tunnels key + fire pull on the jamb face inside the frame (src: brief R12)
-    uf = JAMB_W_U                              # r6.4 C4: on the west jamb's inner face u 3.16, facing +u (review-r6.3 C4.1, photo 27)
-    box('EN_key_head', M['trim_white'], uf, uf + 0.012, 2.4, 2.46, k0, k0 + 0.75)
+    # tunnels key + fire pull on the west jamb's inner face u JAMB_W_U, facing +u (photo 27). r6.5: the face is 0.65 deep
+    # (review-o-r2 #6) -> key panel 0.5 m (PORTAL_V0 + 0.07 .. + 0.57), the pull below its north end (centre 1.05 above
+    # floor = o-r2 §6 fire pull 0.664 h)
+    k0 = PORTAL_V0 + 0.07
+    uf = JAMB_W_U
+    box('EN_key_head', M['trim_white'], uf, uf + 0.012, 2.4, 2.46, k0, k0 + 0.5)
     for k in range(11):
         y = 2.3 - 0.085 * k
-        box('EN_key_bar', M['trim_white'], uf, uf + 0.012, y + 0.015, y + 0.035, k0 + 0.1, k0 + 0.35 + 0.08 * (k % 3))
-    box('EN_firepull', M['neu_red'], uf, uf + 0.08, L1 + 1.05, L1 + 1.3, k0 + 0.6, k0 + 0.75)
-    box('EN_firepull_label', M['trim_white'], uf + 0.08, uf + 0.085, L1 + 1.18, L1 + 1.26, k0 + 0.62, k0 + 0.73)
+        box('EN_key_bar', M['trim_white'], uf, uf + 0.012, y + 0.015, y + 0.035, k0 + 0.06, k0 + 0.26 + 0.08 * (k % 3))
+    box('EN_firepull', M['neu_red'], uf, uf + 0.08, L1 + 1.05, L1 + 1.3, k0 + 0.35, k0 + 0.5)
+    box('EN_firepull_label', M['trim_white'], uf + 0.08, uf + 0.085, L1 + 1.18, L1 + 1.26, k0 + 0.37, k0 + 0.48)
     # ---- bins (src: L, brief R15): white N bin + black bin on the lobby side of the N fixed glass, >= 0.15 m clear of
     #      glass and pier, outside the opening's 0.6 m approach zone; oriented with the glass. + optional black bin (report §4)
     ga, gb = SCR_FIX[1], SCR_FIX[2]; ge = unit(ga, gb); gn = (-ge[1], ge[0])

@@ -132,14 +132,19 @@ route('tunnel -> store nook (open entrance) -> back', [C(4.35, VP + 5.2), C(7.0,
 guard('store glass blocks', C(5.4, 85.0), C(8.0, 85.0), lambda x, z: cu(x, z)[0] < 6.0)
 guard('store glass blocks (inside Ell)', C(5.4, 108.0), C(8.0, 108.0), lambda x, z: cu(x, z)[0] < 6.0)
 guard('nook backdrop blocks', C(6.6, VP + 4.4), C(9.5, VP + 4.4), lambda x, z: cu(x, z)[0] < 7.5)   # r6.4: STORE_OPEN VP + 3.40 .. 5.40
-# r6.4 E4 (review-r6.3 E4.7): throat nib / east face / held-open leaves + routes through the door line (DOOR_V = VP + 3.05 .. 3.20)
-D0 = VP + ZT.DOOR_V[0]
-guard('r6.4 west nib blocks (throat, u 3.16)', C(3.6, VP + 1.0), C(2.0, VP + 1.0), lambda x, z: cu(x, z)[0] > ZT.THROAT_W)
-guard('r6.4 east wall blocks (throat, u 6.0)', C(5.0, VP + 1.5), C(7.5, VP + 1.5), lambda x, z: cu(x, z)[0] < ZT.THROAT_E)
-guard('r6.4 west leaf blocks a sideways push', C(4.0, D0 - 0.7), C(2.0, D0 - 0.7), lambda x, z: cu(x, z)[0] > ZT.THROAT_W + 0.04)
-guard('r6.4 east leaf blocks a sideways push', C(5.0, D0 - 0.7), C(7.5, D0 - 0.7), lambda x, z: cu(x, z)[0] < ZT.THROAT_E - 0.05)
+# r6.4 E4 (review-r6.3 E4.7): throat nib / east face / held-open leaves + routes through the door line.
+# r6.5 (curry-student-center/review-o-r2.md Ell 5): DOOR_V = VP + 2.30 .. 2.45, LEAF_L 1.10 (leaves VP + 1.20 .. 2.30),
+# THROAT_W 3.10; the leaf guards sit at D0 - 0.7 = VP + 1.60 (inside the leaves), the nib guard tests u > THROAT_W.
+D0 = VP + ZT.DOOR_V[0]; D1 = VP + ZT.DOOR_V[1]
+assert VP + 0.2 < D0 - ZT.LEAF_L < D0 - 0.7 < D0, 'leaf guard v must fall on the leaves'
+guard('r6.5 west nib blocks (throat, u 3.10)', C(3.6, VP + 1.0), C(2.0, VP + 1.0), lambda x, z: cu(x, z)[0] > ZT.THROAT_W)
+guard('r6.5 east wall blocks (throat, u 6.0)', C(5.0, VP + 1.5), C(7.5, VP + 1.5), lambda x, z: cu(x, z)[0] < ZT.THROAT_E)
+guard('r6.5 west leaf blocks a sideways push', C(4.0, D0 - 0.7), C(2.0, D0 - 0.7), lambda x, z: cu(x, z)[0] > ZT.THROAT_W + 0.04)
+guard('r6.5 east leaf blocks a sideways push', C(5.0, D0 - 0.7), C(7.5, D0 - 0.7), lambda x, z: cu(x, z)[0] < ZT.THROAT_E - 0.05)
+guard('r6.5 east wall blocks between the door line and the store opening (nook_S)', C(5.0, (D1 + VP + ZT.STORE_OPEN[0]) / 2),
+      C(7.5, (D1 + VP + ZT.STORE_OPEN[0]) / 2), lambda x, z: cu(x, z)[0] < ZT.U_G)
 for uu in (3.6, 4.35, 5.6):
-    route(f'r6.4 portal -> through the door line at u {uu} -> v VP+6 -> back', [C(uu, VP - 0.04), C(uu, VP + 6.0), C(uu, VP + 0.3)])
+    route(f'r6.5 portal -> through the door line at u {uu} -> v VP+6 -> back', [C(uu, VP - 0.04), C(uu, VP + 6.0), C(uu, VP + 0.3)])
 guard('"Ell Hall" exterior door blocks', C(4.0, 95.7), C(0.5, 95.7), lambda x, z: cu(x, z)[0] > 2.7)
 guard('EXIT door blocks', C(4.0, 78.15), C(0.5, 78.15), lambda x, z: cu(x, z)[0] > 2.7)
 guard('west wall blocks (window)', C(4.0, 90.0), C(0.5, 90.0), lambda x, z: cu(x, z)[0] > 2.7)
