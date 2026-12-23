@@ -127,7 +127,8 @@ ST2_X1 = ST2_X0 + (ST2_N - 1) * RUN2          # bottom riser; x >= ST2_X1 is the
 # island curb low at the camera, walk falling toward the stair foot)
 F2 = Polygon([(ST2_X1, 93.8), (98.5, 93.0), (101.5, 89.6), (108.8, 103.2), (111.6, 108.8), (107.5, 110.4), (104.5, 110.2), (ST2_X1, 100.8)])
 PK_RAMP = 7.0
-MASK2 = Polygon([(ST2_X1, 101.0), (ST2_X1, 82.7), (93.8, 76.0), (103.0, 74.0), (125.0, 80.0), (125.0, 130.0), (100.0, 130.0), (92.0, 113.5), (93.0, 106.0)])
+MASK2 = Polygon([(ST2_X1, 101.0), (ST2_X1, 94.5), (94.5, 94.45), (94.5, 82.7), (93.8, 76.0), (103.0, 74.0), (125.0, 80.0), (125.0, 130.0), (100.0, 130.0), (92.0, 113.5), (93.0, 106.0)])
+# round 7: MASK2 west edge follows the trimmed island (x 94.5), so the walk strip beside it is capped too (court-28 dark wedge)
 
 # ------------------------------------------------------------------ mesh accumulation
 MATS = {}   # name -> {v:[], f:[], uv:[], col:[]}

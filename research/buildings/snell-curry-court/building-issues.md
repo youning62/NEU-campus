@@ -65,6 +65,10 @@ are kept in the gitignored `refs/user-2026-12/` folders and are reference only.
 
    This is Curry's first GLB export, so the game now shows the whole building from the .blend. The rest of the
    building is unchanged; the .blend was current with the JS.
+   - Round 7: court-29 shows a second, outer round granite column about 1.2 m west of the modelled corner, at local (-13.0, 17.8),
+     world (107.53, 103.95). The slab band and fascia run round to it, with a splayed glass bay between it and the corner column.
+     This lane added it in sw_corner.py (object `curry_sw_corner2`). The Curry JS colliders do not include it yet (Curry owner).
+
 11. **Snell NW-wing NE corner vs court-29 (snell-library.js).** NW_WING runs (109.0, 112.7) → (110.7, 112.0) →
    (112.0, 114.3). That corner stands 2.7–3.3 m west of the solved court-29 camera, at bearing 72–86°, inside the left
    third of the frame. The photo shows only the SE planter (granite cap, mulch, shrubs) and trees there, with no wall or

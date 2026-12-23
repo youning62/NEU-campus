@@ -72,3 +72,20 @@ Projections before modelling (pose at hfov 69.4, the earlier fit):
   - clear glass with silver mullions and a 2.4 m transom;
   - a visible cafe interior: tables, chairs, red hanging banners, and ceiling lights lit at night (`refs/night-court-21h.png`).
 - Script: `research/buildings/curry-student-center/sw_corner.py`.
+
+## Round 7: composition (Curry facade fills the right 35 % of the photo)
+- Two readings of the photo's columns both solve OK (corner-column centre landmark plus the 4-step stair and the SE path stair):
+  - A: the photo's big column (u~1565) is the modelled corner column W(-11.85,17.2): (112.78,112.30) yaw 48.2, 1.35 % OK.
+  - B: the LEFT column (u~1350, where the slab band returns) is the modelled corner: (115.84,113.58) yaw 50.5, 0.29 % OK.
+    Under B the south face back-projects about 1 m south of the model (v 15.7 against 16.6), and the big column about 1.5 m south.
+- B is rejected. It puts the BPDA Snell NW-wing corner (111.43,112.66; 3f70285) at u~267, 4.5 m from the camera. In the photo
+  that part of the frame shows the planter, trees and sky. A game shot at B shows the Snell stone wall filling the left 15 %.
+- Under A the pose's z is right and the storefront plane is right within 0.3 m (storefront base back-projects to v 16.9).
+  The photo's left column back-projects to local u ~ -13.0 for any v, because the camera looks almost along the west face.
+  So the column stands about 1.2 m west of the modelled west face. The slab band and fascia run round to it, with clear glass
+  between it and the corner column.
+- Fix, inside the authorised corner scope: sw_corner.py now adds `curry_sw_corner2`, 216 tris. It has a round granite
+  column at local (-13.0,17.8), the splayed two-storey glass bay with silver frames, and the slab band and fascia carried
+  round. At pose A the Curry facade now starts at u~1300, so it fills the right ~35 %, as in the photo. The new column
+  projects to u1390 (photo 1350).
+- The Curry JS collider does not include the new column (Curry owner).

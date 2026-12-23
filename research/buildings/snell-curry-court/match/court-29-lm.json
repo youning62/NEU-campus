@@ -13,21 +13,6 @@
  },
  "landmarks": [
   {
-   "name": "Curry SW corner column, base (OSM corner)",
-   "x": 109.4,
-   "z": 104.3,
-   "y": 0,
-   "u": 1580,
-   "v": 950
-  },
-  {
-   "name": "Curry SW corner column, soffit (BPDA roof 4.5)",
-   "x": 109.4,
-   "z": 104.3,
-   "y": 4.5,
-   "u": 1570
-  },
-  {
    "name": "4-step stair foot, centre",
    "x": 95.65,
    "z": 96.0,
@@ -50,15 +35,24 @@
    "y": 0,
    "u": 760,
    "v": 885
+  },
+  {
+   "name": "Curry corner column (W(-11.85,17.2)) = photo big column, base",
+   "x": 108.83,
+   "z": 103.94,
+   "y": 0,
+   "u": 1565,
+   "v": 950
+  },
+  {
+   "name": "Curry corner column, soffit (BPDA roof 4.5)",
+   "x": 108.83,
+   "z": 103.94,
+   "y": 4.5,
+   "u": 1565
   }
  ],
  "project": [
-  {
-   "name": "Curry 2nd column along west face (3 m)",
-   "x": 108.0,
-   "z": 101.7,
-   "y": 0
-  },
   {
    "name": "SE-planter path east stair top",
    "x": 103.94,
@@ -82,11 +76,23 @@
    "x": 99.5,
    "z": 62.2,
    "y": 0
+  },
+  {
+   "name": "round 7 outer corner column W(-13.0,17.8) = photo LEFT column (u1350 v900)",
+   "x": 107.53,
+   "z": 103.95,
+   "y": 0
+  },
+  {
+   "name": "Snell NW-wing corner (111.43,112.66) BPDA 3f70285, must be off the left edge",
+   "x": 111.43,
+   "z": 112.66,
+   "y": 3
   }
  ],
  "fixed": {
   "eye": 1.6,
   "hfov": 74.0
  },
- "note": "y relative to the Curry walk datum (game y -0.53 = 4-step stair foot); hfov fixed to 74.0 = joint fit of court-27 and court-29 (same phone, no EXIF; scan 60-80 deg: both OK only at 72-80)"
+ "note": "y relative to the Curry walk (game YC -0.53). hfov 74 (joint with court-27). Round 7: the alternative reading (photo LEFT column = modelled corner) also fits OK at (115.84,113.58) yaw 50.5, but puts the BPDA Snell NW-wing corner (3f70285) at u~267 where the photo shows planter, trees and sky, so it is rejected; the left column is a second, outer corner column (added in sw_corner.py)."
 }

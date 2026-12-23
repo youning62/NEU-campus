@@ -1,21 +1,21 @@
-pose  x 98.94  z 85.65  eye 1.60  yaw 125.9  pitch 5.3  hfov 106.0
-  Snell tower right (W) corner, roof 22.8 du     +9  dv     -4
-  Snell tower left corner, roof 22.8 du     +2  dv    -10
-  Snell green sculpture column       du     -5  dv    n/a
-  4-step stair bottom step, centre   du     -1  dv     -3
-  lamp 5 with yellow/red banners (88.9,117.0), globe du     -4  dv    +51
-  BigBelly pair (88.1,94.1), base centre du     +2  dv    -14
-rms 22.7 px = 1.13 % of width  -> OK
-shot.mjs cam (feet y, vfov for 16:9): 98.94,0.00,85.65,125.9,5.3,73.5
-  project 4-step stair top, centre (photo u455 v722) u   533  v   719
-  project island S end curb top outer (photo u455 v843) u   641  v   714
-  project lamp 2 old (86.4,89.6) globe u  1246  v   448
-  project lamp 2 new (87.6,83.4) globe u  1785  v   344
-  project lamp 1 (93.9,78.0) globe     behind camera
-  project lamp 6 (97.7,86.5) globe     u  1015  v  -501
-  project lamp 5 banners (88.9,117.0) globe u   447  v   559
-  project bins (88.1,94.1) base        u   972  v   693
-  project bollard (94.4,86.8) base     u  1307  v   826
-  project bollard (91.0,88.9) base     u  1185  v   732
-  project bollard (95.9,94.0) base     u   479  v   746
-  project island N tip                 u  5149  v  1424  (outside frame)
+pose  x 98.80  z 84.52  eye 1.60  yaw 126.6  pitch 5.2  hfov 106.0
+  Snell tower right (W) corner, roof 22.8 du     +7  dv     -2
+  Snell tower left corner, roof 22.8 du     +2  dv     -7
+  Snell green sculpture column       du     -4  dv    n/a
+  4-step stair bottom step, centre   du    -33  dv    -15
+  lamp 5 with yellow/red banners (88.9,117.0), globe du     -6  dv    +52
+  4-step stair top, centre           du    +43  dv     -9
+rms 31.9 px = 1.59 % of width  -> CHECK
+shot.mjs cam (feet y, vfov for 16:9): 98.80,0.00,84.52,126.6,5.2,73.5
+  project island S end curb top outer (photo u455 v843) u   597  v   708
+  project lamp 2 old (86.4,89.6) globe u  1189  v   454
+  project lamp 2 new (87.6,83.4) globe u  1666  v   358
+  project lamp 1 (93.9,78.0) globe     u 22783  v -6344  (outside frame)
+  project lamp 6 (97.7,86.5) globe     u   692  v  -228
+  project lamp 5 banners (88.9,117.0) globe u   446  v   560
+  project bins (88.1,94.1) base        u   930  v   689
+  project bollard (94.4,86.8) base     u  1125  v   803
+  project bollard (91.0,88.9) base     u  1098  v   725
+  project bollard (95.9,94.0) base     u   435  v   736
+  project island N tip                 u  3228  v  1153  (outside frame)
+  project BigBelly pair (88.1,94.1) base (photo u970 v707; placed from court-27, so a check here) u   930  v   689

@@ -189,5 +189,54 @@ for u, v in ((-9.4, 19.0), (-8.8, 21.0), (-9.9, 23.2), (-7.2, 18.2), (-7.8, 22.4
 
 bm.to_mesh(me); bm.free(); me.update()
 print('detail tris', sum(len(p.vertices) - 2 for p in me.polygons))
+
+# ---------------------------------------------------------------- round 7: outer corner column (court-29)
+# At the solved court-29 pose the photo's LEFT round column (u~1350, base v~900, where the slab band returns) back-projects
+# to local u ~ -13.0 for any v (the camera looks almost along the west face); with the slab-band return seen beside it,
+# centre (-13.0, 17.8). The modelled corner column (-11.85, 17.2) is the photo's big column (u~1565). Between the two the
+# photo shows clear glass at both storeys and the slab band and roof fascia carried round, so the corner is closed by a
+# short splayed glass bay. Separate object (removed and rebuilt on re-run like curry_sw_detail).
+me2 = bpy.data.meshes.new('curry_sw_corner2'); ob2 = bpy.data.objects.new('curry_sw_corner2', me2)
+ob2.parent = ob.parent
+(stone.users_collection[0] if stone.users_collection else bpy.context.scene.collection).objects.link(ob2)
+fascia = bpy.data.materials['stone:#c3bfb7:1.6:0.8:0.7:null']
+M2 = [granite, clear, silver, fascia]
+for m in M2: me2.materials.append(m)
+bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap')
+C_NEW, C_OLD, R = (-13.0, 17.8), (-11.85, 17.2), 0.4
+cyl = bmesh.ops.create_cone(bm, cap_ends=True, segments=16, radius1=R, radius2=R, depth=6.8 + 0.02)
+bmesh.ops.translate(bm, verts=cyl['verts'], vec=loc(*C_NEW, (6.8 + 0.02) / 2 - 0.02))
+for f in bm.faces:
+    f.material_index = 0
+    for l in f.loops:
+        co = l.vert.co; l[uvl].uv = (math.atan2(co.y - loc(*C_NEW, 0).y, co.x - loc(*C_NEW, 0).x) / math.pi, co.z / 2)
+
+
+def face2(ps, mi):
+    vs = [bm.verts.new(p) for p in ps]
+    f = bm.faces.new(vs); f.material_index = mi
+    for l, (a, b) in zip(f.loops, [(0, 0), (1, 0), (1, 1), (0, 1)]): l[uvl].uv = (a, b)
+
+
+def wall(a, b, y0, y1, t, mi):
+    """box from local point a to b (u, v), thickness t, heights y0..y1"""
+    pa, pb = loc(*a, 0), loc(*b, 0); d = (pb - pa); n = Vector((-d.y, d.x, 0)).normalized() * (t / 2)
+    P = [p + s * n + Vector((0, 0, y)) for y in (y0, y1) for p in (pa, pb) for s in (-1, 1)]
+    for idx in [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)]:
+        face2([P[i] for i in idx], mi)
+
+
+# glass bay between the columns (inset 0.1 m behind the column centres), both storeys, with silver frames
+ga, gb = (C_NEW[0] + 0.3, C_NEW[1] - 0.25), (C_OLD[0] - 0.25, C_OLD[1] + 0.25)
+for y0, y1 in ((G, LO1), (UP0, UP1)):
+    wall(ga, gb, y0, y1, 0.02, 1)
+    for p in (ga, gb):
+        wall(p, (p[0] + 0.01, p[1] + 0.01), y0, y1, 0.1, 2)
+    wall(ga, gb, y0, y0 + 0.07, 0.1, 2); wall(ga, gb, y1 - 0.07, y1, 0.1, 2)
+wall(C_NEW, C_OLD, LO1, UP0, 0.75, 0)            # slab-edge band carried round (granite, as the round-6 band)
+wall(C_NEW, C_OLD, UP1, 8.43, 0.85, 3)           # roof fascia carried round (original fascia stone)
+wall((C_NEW[0], C_NEW[1] + 0.4), (C_NEW[0] + 1.2, C_NEW[1] + 1.4), UP1, 8.43, 0.9, 3)   # fascia return up the west face
+bm.to_mesh(me2); bm.free(); me2.update()
+print('corner2 tris', sum(len(p.vertices) - 2 for p in me2.polygons))
 bpy.ops.wm.save_mainfile()
 print('SAVED')

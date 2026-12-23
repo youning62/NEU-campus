@@ -58,3 +58,17 @@ shot.mjs cam (feet y, vfov for 16:9): 98.94,0.00,85.65,125.9,5.3,73.5
 | boulders | flat slab tops, grey-brown, embedded (round 6); still fewer large stones visible than the photo, because the island is farther away |
 | north-planter lamp | covered by the large conifer in game |
 | artefact | thin dark wedge on the paving at the grazing angle near the camera |
+
+## Round 7: near field (island and 4-step stair read about 2 m too far)
+- Settled with the other sources, which agree with court-27. court-26 looks N at the Curry door and does not see the stair foot.
+  court-29 cannot discriminate: the stair moved 1 m or 2.5 m east still fits OK, because yaw absorbs it.
+  In the BPDA ortho the light N–S strip at x 94.6–95.6, z 96–99 (the stair rising W) and the island east edge at x ~95 match
+  the plan. So the plan stays and the court-28 camera was refitted.
+- Refit with the stair top as a landmark (bins moved to `project`, since their plan position came from court-27):
+  (98.80,84.52) yaw 126.6, eye 1.6, hfov 106, rms 1.59 % **CHECK**. With eye free the fit gives eye 2.96, which is
+  implausible. Adding the island S end gives BAD (~3.5 %). The residual is the island NE curb within 3 m of the ultra-wide
+  lens in the bottom-right corner, where lens distortion is largest.
+- Dark wedge on the paving: this module's own fault, not site-core's. Raycasts at the wedge hit the depth cap, then this
+  module's paving and the ground, with no site-core surface. It shows at night too, so it is not shadow acne. Cause: MASK2's
+  west edge (x 95.65) left the walk strip beside the round-6 trimmed island (x ~94.9) outside the cap. MASK2 now follows
+  x 94.5. Gone in the round-7 shot.

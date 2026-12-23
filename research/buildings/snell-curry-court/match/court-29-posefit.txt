@@ -1,13 +1,14 @@
-pose  x 113.28  z 112.55  eye 1.60  yaw 48.5  pitch 5.2  hfov 74.0
-  Curry SW corner column, base (OSM corner) du     +6  dv     -5
-  Curry SW corner column, soffit (BPDA roof 4.5) du    -12  dv    n/a
-  4-step stair foot, centre          du     +1  dv    -17
+pose  x 112.78  z 112.30  eye 1.60  yaw 48.2  pitch 5.2  hfov 74.0
+  4-step stair foot, centre          du     +2  dv    -16
   4-step stair top, centre           du     +2  dv    -10
-  SE-planter path east stair foot, centre du     +5  dv    +38
-rms 20.3 px = 1.01 % of width  -> OK
-shot.mjs cam (feet y, vfov for 16:9): 113.28,0.00,112.55,48.5,5.2,45.9
-  project Curry 2nd column along west face (3 m) u  1562  v   879
-  project SE-planter path east stair top u   757  v   791
-  project SE planter SE tip            u  1059  v   930
-  project Hayden SE corner, roof       u  1438  v   141
-  project sunken-landing curved stair  u  1876  v   733
+  SE-planter path east stair foot, centre du     +5  dv    +52
+  Curry corner column (W(-11.85,17.2)) = photo big column, base du     +9  dv    -11
+  Curry corner column, soffit (BPDA roof 4.5) du    -18  dv    n/a
+rms 27.0 px = 1.35 % of width  -> OK
+shot.mjs cam (feet y, vfov for 16:9): 112.78,0.00,112.30,48.2,5.2,45.9
+  project SE-planter path east stair top u   755  v   795
+  project SE planter SE tip            u  1079  v   945
+  project Hayden SE corner, roof       u  1440  v   133
+  project sunken-landing curved stair  u  1881  v   733
+  project round 7 outer corner column W(-13.0,17.8) = photo LEFT column (u1350 v900) u  1390  v   912
+  project Snell NW-wing corner (111.43,112.66) BPDA 3f70285, must be off the left edge u  -738  v -1416  (outside frame)

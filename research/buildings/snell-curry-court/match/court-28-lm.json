@@ -15,7 +15,7 @@
   "eye": 1.6,
   "hfov": 106.0
  },
- "note": "y in game metres; camera stands on the lowered walk (feet ~YC -0.53 .. -0.35), eye 1.6 above it: landmark y below are game heights + 0.45 so the eye datum is the walk at -0.45; ultra-wide (0.5x) lens, hfov free; hfov fixed 106 (iPhone 0.5x, free fit 107.6); island S-end curb and stair-top moved to project: with them the fit is BAD (they disagree with the far landmarks by 100+ px -> plan check)",
+ "note": "y in game metres; camera stands on the lowered walk (feet ~YC -0.53 .. -0.35), eye 1.6 above it: landmark y below are game heights + 0.45 so the eye datum is the walk at -0.45; ultra-wide (0.5x) lens, hfov free; hfov fixed 106 (iPhone 0.5x, free fit 107.6); island S-end curb and stair-top moved to project: with them the fit is BAD (they disagree with the far landmarks by 100+ px -> plan check); round 7: refit with the stair top as a landmark (coordinator), bins moved to project (their plan position came from court-27)",
  "landmarks": [
   {
    "name": "Snell tower right (W) corner, roof 22.8",
@@ -57,21 +57,15 @@
    "v": 505
   },
   {
-   "name": "BigBelly pair (88.1,94.1), base centre",
-   "x": 88.1,
-   "z": 94.1,
+   "name": "4-step stair top, centre",
+   "x": 94.6,
+   "z": 96.0,
    "y": 0.52,
-   "u": 970,
-   "v": 707
+   "u": 455,
+   "v": 722
   }
  ],
  "project": [
-  {
-   "name": "4-step stair top, centre (photo u455 v722)",
-   "x": 94.6,
-   "z": 96.0,
-   "y": 0.52
-  },
   {
    "name": "island S end curb top outer (photo u455 v843)",
    "x": 93.9,
@@ -137,6 +131,12 @@
    "x": 95.0,
    "z": 82.0,
    "y": 0.6
+  },
+  {
+   "name": "BigBelly pair (88.1,94.1) base (photo u970 v707; placed from court-27, so a check here)",
+   "x": 88.1,
+   "z": 94.1,
+   "y": 0.52
   }
  ]
 }
