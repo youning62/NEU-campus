@@ -57,7 +57,11 @@ portal sign decals were kept from the JS import; everything else is new modelled
 | materials | glass_blueteal / glassLit_blueteal, glassLit_storefront, glass_teal_shaft, metal_silver_anodised, metal_panel_silver, metal_dark_grey, metal_louvre_light, concrete_grey, granite_grey, brick_orange, lamp_downlight (+ mural_painted_brick, signs) |
 
 ### Result
-- Tris: 9,629 (JS) → 30,934 (GLB) — large building, budget 80k. Draw calls: 12 → 14 (12 materials + mural + signs).
+- Tris: 9,629 (JS) → 22,158 (GLB, detail-by-height pass; 30,934 before it) — large building, budget 80k. Draw calls: 12 → 14 (12 materials + mural + signs).
+- **Detail by height (brief, 2026-12-23):** zone A (0–8.5 m: storefront, columns, portal, stair, fascia, soffit) and
+  the first upper floor (8.5–12.9 m, zone B) keep boxed mullion caps and transoms. From 12.9 m up (zone C) every cap and transom is a
+  single front face at its real projection, so the 0.12 m glass recess and the full module/row grid still read.
+  Crown pickets are single faces every 0.3 m with face-only rails. Counts and colours are unchanged.
   Frame at the f4_0 pose: 203 calls / 963k tris before, 205 / 985k after.
 - Compares (committed, captioned): `compare/compare-f4-entrance-arc-*`, `compare-f2-leonst-mural-*`, `compare-f3-arc-colonnade-*`, `compare-f5-north-*`.
   Mapillary GPS is 3–8 m off on f4_0 and f2_0; those two poses were moved (values in the captions).

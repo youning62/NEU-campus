@@ -25,6 +25,7 @@ NW = (-219.3, 299.3); WC = (-222.0, 314.3); SEB = (-168.2, 343.5)
 GF, FASCIA, RIM, TOP, PH, PH_IN, FLOOR = 7.2, 8.5, 30.5, 35.0, 36.0, 6.0, 4.4
 RECESS, CROWN_IN, GARAGE = 2.6, 0.45, 8.7
 MOD = 1.35
+ZC = 12.9          # zone C (floor 4 up): above the first upper floor (8.5 + 4.4)
 
 
 def arc_pt(r, th):
@@ -111,9 +112,11 @@ K = Kit('bh')
 
 # ------------------------------------------------------------------ curtain wall
 def curtain(pts, y0, y1, rows, floor_rows, glass_rec=0.12, cap=0.07, cap_out=0.06, mats=(GL, GLL), lit_p=0.3,
-            first_mullion=True, last_mullion=True, sill=True):
+            first_mullion=True, last_mullion=True, sill=True, zc=ZC):
     """pts: module points (facade order); rows: transom heights (absolute y) incl. y0/y1;
-    floor_rows: subset that are floor transoms (heavier). Glass sits glass_rec behind the face line."""
+    floor_rows: subset that are floor transoms (heavier). Glass sits glass_rec behind the face line.
+    Detail by height (brief 2026-12-23): below zc the caps are boxes (3 faces); above zc (zone C) every cap and
+    transom is a single front face at its projection, so the grid and the glass recess still read from the ground."""
     n = len(pts) - 1
     gpts = offset_poly(pts, -glass_rec)
     for i in range(n):
@@ -132,7 +135,12 @@ def curtain(pts, y0, y1, rows, floor_rows, glass_rec=0.12, cap=0.07, cap_out=0.0
         nx, nz = -t[1], t[0]
         dep = glass_rec + cap_out
         c = (pts[i][0] + nx * (cap_out - dep / 2), pts[i][1] + nz * (cap_out - dep / 2))
-        K.obox(ALU, c, cap, dep, y0, y1, t, skip='bk')
+        yz = min(y1, max(y0, zc))
+        if yz > y0:
+            K.obox(ALU, c, cap, dep, y0, yz, t, skip='bk')
+        if y1 > yz:
+            f = (pts[i][0] + nx * cap_out, pts[i][1] + nz * cap_out)
+            K.quad(ALU, (f[0] - t[0] * cap / 2, f[1] - t[1] * cap / 2), (f[0] + t[0] * cap / 2, f[1] + t[1] * cap / 2), yz, yz, y1, y1)
     # transoms per module (horizontal caps); floor transoms deeper and taller
     for r, y in enumerate(rows):
         if r == 0 and not sill:
@@ -141,6 +149,11 @@ def curtain(pts, y0, y1, rows, floor_rows, glass_rec=0.12, cap=0.07, cap_out=0.0
         h = 0.16 if heavy else 0.06
         o = cap_out + (0.03 if heavy else 0.0)
         ya, yb = (y, y + h) if r == 0 else ((y - h, y) if r == len(rows) - 1 else (y - h / 2, y + h / 2))
+        if ya >= zc:
+            fp = offset_poly(pts, o)
+            for i in range(n):
+                K.quad(ALU, fp[i], fp[i + 1], ya, ya, yb, yb)
+            continue
         for i in range(n):
             K.seg_box(ALU, pts[i], pts[i + 1], -glass_rec, o, ya, yb, skip='kb' if r else 'k')
     # back-up: interior floor-edge shadow lines are implied by the glass; close the top
@@ -359,7 +372,7 @@ ring_lo = ring_at(0.0); ring_hi = ring_at(CROWN_IN)
 assert len(ring_lo) == len(ring_hi)
 for i in range(len(ring_lo) - 1):
     a0, a1, b0, b1 = ring_lo[i], ring_lo[i + 1], ring_hi[i], ring_hi[i + 1]
-    L = dist(a0, a1); n = max(1, round(L / 0.22))
+    L = dist(a0, a1); n = max(1, round(L / 0.3))
     t = unit(a0, a1); nx, nz = -t[1], t[0]
     for k in range(n):
         f = (k + 0.5) / n
@@ -368,12 +381,8 @@ for i in range(len(ring_lo) - 1):
         r0 = (p1[0] - t[0] * 0.025, p1[1] - t[1] * 0.025); r1 = (p1[0] + t[0] * 0.025, p1[1] + t[1] * 0.025)
         y0, y1 = RIM + 0.12, TOP - 0.2
         K.face(LOU, [bkit.B(q0, y0), bkit.B(q1, y0), bkit.B(r1, y1), bkit.B(r0, y1)])      # front
-        bq0 = (q0[0] - nx * 0.06, q0[1] - nz * 0.06); bq1 = (q1[0] - nx * 0.06, q1[1] - nz * 0.06)
-        br0 = (r0[0] - nx * 0.06, r0[1] - nz * 0.06); br1 = (r1[0] - nx * 0.06, r1[1] - nz * 0.06)
-        K.face(LOU, [bkit.B(bq0, y0), bkit.B(q0, y0), bkit.B(r0, y1), bkit.B(br0, y1)])  # left side
-        K.face(LOU, [bkit.B(q1, y0), bkit.B(bq1, y0), bkit.B(br1, y1), bkit.B(r1, y1)])  # right side
     for (pa_, pb_, y, d) in ((a0, a1, RIM + 0.12, 0.0), (lerp2(a0, b0, 0.5), lerp2(a1, b1, 0.5), (RIM + TOP) / 2, 0.0)):
-        K.seg_box(LOU, pa_, pb_, -0.08, 0.0, y, y + 0.12, skip='kb')
+        K.quad(LOU, pa_, pb_, y, y, y + 0.12, y + 0.12)                                # rail (zone C: front face)
 ring_top = ring_at(CROWN_IN)
 for i in range(len(ring_top) - 1):
     K.seg_box(LOU, ring_top[i], ring_top[i + 1], -0.15, 0.1, TOP - 0.25, TOP + 0.05, skip='kb')

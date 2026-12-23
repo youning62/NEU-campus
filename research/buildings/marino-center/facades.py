@@ -105,7 +105,8 @@ CORNER = CURVE + [P(4.6, 0)]
 
 
 def curtain(pts, y0, y1, rows, glass_rec=0.1, cap=0.06, out=0.07, lit_p=0.3, mats=(GL, GLL), frame=MULL,
-            heavy=()):
+            heavy=(), zc=12.0):
+    """curtain wall; detail by height: caps/transoms are boxes below zc, single front faces above (zone C)"""
     n = len(pts) - 1
     g = offset_poly(pts, -glass_rec)
     for i in range(n):
@@ -118,10 +119,20 @@ def curtain(pts, y0, y1, rows, glass_rec=0.1, cap=0.06, out=0.07, lit_p=0.3, mat
             t1 = unit(pts[i - 1], pts[i]); t2 = unit(pts[i], pts[i + 1]); t = (t1[0] + t2[0], t1[1] + t2[1])
             l = math.hypot(*t); t = (t[0] / l, t[1] / l)
         nx, nz = -t[1], t[0]; d = glass_rec + out
-        K.obox(frame, (pts[i][0] + nx * (out - d / 2), pts[i][1] + nz * (out - d / 2)), cap, d, y0, y1, t, skip='bk')
+        yz = min(y1, max(y0, zc))
+        if yz > y0:
+            K.obox(frame, (pts[i][0] + nx * (out - d / 2), pts[i][1] + nz * (out - d / 2)), cap, d, y0, yz, t, skip='bk')
+        if y1 > yz:
+            f = (pts[i][0] + nx * out, pts[i][1] + nz * out)
+            K.quad(frame, (f[0] - t[0] * cap / 2, f[1] - t[1] * cap / 2), (f[0] + t[0] * cap / 2, f[1] + t[1] * cap / 2), yz, yz, y1, y1)
     for r, y in enumerate(rows):
         h = 0.12 if (y in heavy or r in (0, len(rows) - 1)) else 0.05
         ya, yb = (y, y + h) if r == 0 else ((y - h, y) if r == len(rows) - 1 else (y - h / 2, y + h / 2))
+        if ya >= zc:
+            fp = offset_poly(pts, out)
+            for i in range(n):
+                K.quad(frame, fp[i], fp[i + 1], ya, ya, yb, yb)
+            continue
         for i in range(n):
             K.seg_box(frame, pts[i], pts[i + 1], -glass_rec, out, ya, yb, skip='k')
 
@@ -248,7 +259,7 @@ for (a, b, off) in ((E4B, E5B, 0.0), (E5B, E6B, L5)):
         if v0 == 0.0:
             opening(K, a, b, u0, u1, v0, v1, 0.6, STONE, GS, MULL, mod=1.65, transoms=(2.875,), lit=GS)
         else:
-            opening(K, a, b, u0, u1, v0, v1, 0.4, STONE, GL, MULL, sill_m=LIGHT, mod=1.5, lit=GLL, sill_proj=0.05)
+            opening(K, a, b, u0, u1, v0, v1, 0.4, STONE, GL, MULL, sill_m=LIGHT, mod=(1.5 if v0 < 12 else 99), lit=GLL, sill_proj=0.05)
     # plain sign/awning band 3.7-5.0 (left for marino-huntington-shops): flush, no joints -> handled by coursing
 
 # ================================================================== 6. glass slots + pylon + facade 4 sign wall

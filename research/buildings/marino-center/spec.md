@@ -71,7 +71,10 @@ lettering, canopy, sign wall, forecourt wall) were kept from the JS import; ever
 | forecourt | granite wall 0.95 m + cap, planting bed 1.7 m + curb (as before) |
 
 ### Result
-- Tris: 6,433 (JS) → 17,136 (GLB). Budget 40k (medium) / 80k (large); fits either. Draw calls: 12 → 14 (13 materials + signs).
+- Tris: 6,433 (JS) → 16,404 (GLB, detail-by-height pass; 17,136 before it). Budget 40k (medium) / 80k (large); fits either. Draw calls: 12 → 14 (13 materials + signs).
+- **Detail by height (brief, 2026-12-23):** zone A (storefronts, entrance canopy, colonnade bases, pier, forecourt) at full
+  detail. Curtain-wall caps and transoms above 12 m are single front faces. The top-floor ribbon windows (12.2–13.4 m) and the rear
+  clerestory are one inset panel each with a perimeter frame and no intermediate mullions. Counts and colours are unchanged.
   Frame at the f5_0 pose: 203 calls / 1,137k tris before, 205 / 1,148k after.
 - Compares (committed, captioned): `compare/compare-f0-huntington-*`, `compare-f0-colonnade-close-*`, `compare-f5-corner-*`,
   `compare-f4-sign-wall-*` (pose moved 8 m west for GPS), `compare-f3-gainsborough-*`.
