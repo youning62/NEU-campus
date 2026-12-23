@@ -1,6 +1,8 @@
 // Dodge Hall, 324 Huntington Ave (D'Amore-McKim School of Business) — round-2 1:1 module (core region).
 // Spec & measurements: research/buildings/dodge-hall/spec.md (west facade measured on Commons "Dodge Hall Boston MA
 // 2023-06-26", north facade rectified from Mapillary 2599198473882147; heights from BPDA BOS-5QQUX-O80ZQ-QG14I).
+// Meshes come from assets/glb/core/dodge-hall.glb (research/buildings/dodge-hall/facades.py); this module keeps
+// colliders, the entrance stair walkable, label and the ?noglb fallback.
 // Light-grey brick slab with continuous aluminium window strips. Main entrance = centre of the WEST facade on
 // Krentzman Quadrangle (granite stair, limestone surrounds, "DODGE HALL"); Huntington (north) end has no entrance.
 // Parts: w694291731 (5-level main block with an east notch), w694291732 (2-level infill in the notch), w29944923 outline.
@@ -23,11 +25,11 @@ export const meta = {
 export const replaces = ['w29944923', 'w694291731', 'w694291732'];
 
 const G = 0.15;                 // plaza / sidewalk top
-const TOP = 18.4, ROOF = 17.6;  // parapet top (BPDA 17.8-18.4) / roof membrane
+const TOP = 18.45, ROOF = 17.6; // parapet top (BPDA 17.8-18.4, Commons 2023 at the solved pose 18.5) / roof membrane
 const LOW_TOP = 7.5;            // notch infill parapet (BPDA 5.7-7.8)
-const S0 = 3.35, S1 = 16.85;    // regular window strips (22 pane rows of ~0.61 m)
+const S0 = 2.68, S1 = 16.9;     // regular window strips (22 pane rows of ~0.646 m; facade campaign 2026-12-23)
 const SW = 2.36;                // strip width (2 panes)
-const L1 = G + 8 * 0.165;       // entrance landing / first floor (8 risers) = 1.47
+const L1 = G + 11 * 0.159;      // entrance landing / first floor (11 risers, Commons 2023) = 1.90
 
 // OSM w694291731 (collinear vertices dropped) and w694291732
 const MAIN = [[117.8, -20.8], [143.1, -35.4], [133.1, -52.7], [124.7, -48.4], [114.4, -68.5], [121.7, -72.5], [112.1, -89.3], [86.8, -74.7]];
@@ -196,7 +198,7 @@ function entrance(ctx, K, m, i, C, GAP, { lime, granite, dark, lamp }) {
   for (const s of [C - 2.88, C + 2.88]) lantern2(K, F, s, L1 + 2.6, dark, lamp);
 
   // --- landing + 7 granite steps (8 risers), 16.2 m wide
-  const half = 8.1, LAND = 1.6, RISE = 0.165, RUN = 0.33, N = 7;
+  const half = 7.3, LAND = 1.6, RISE = 0.159, RUN = 0.33, N = 10;
   const s0 = C - half, s1 = C + half, gb = K.bk(granite);
   frameBox(gb, F, s0, s1, 0, L1, 0, LAND, { bottom: false });
   for (let j = 1; j <= N; j++) frameBox(gb, F, s0, s1, 0, L1 - j * RISE, LAND + (j - 1) * RUN, LAND + j * RUN, { bottom: false });
@@ -217,7 +219,7 @@ function entrance(ctx, K, m, i, C, GAP, { lime, granite, dark, lamp }) {
   }
   // handrails at the third points: posts + sloped pipe
   const bk = K.bk(dark);
-  for (const off of [-3.2, 3.2]) {
+  for (const off of [-3.4, 3.4]) {
     const s = C + off, dA = LAND - 0.2, dB = dEnd - 0.1, yA = L1 + 0.9, yB = G + RISE + 0.9;
     bk.add(bar(F, s, dA, yA, dB, yB, 0.05));
     for (const [d, y0, y1] of [[dA, L1, yA], [dB, G + RISE, yB]]) {

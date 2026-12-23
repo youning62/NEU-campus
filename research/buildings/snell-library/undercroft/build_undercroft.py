@@ -239,18 +239,20 @@ paving_poly([[31.2, -1.88], [32.7, -1.88], [32.7, 0.0], [31.2, 0.0]], T + 0.004)
 wall_uv((47.8, 0.0), (49.1, 0.0), 0, T, mat='plinth')
 
 # ------------------------------------------------------------------ 2. soffits (floor-2 underside, double-height soffits)
-# the double-height void behind the NW entrance runs in to the column at (47.6, 7) and the library glass at u 38.85
+# the double-height void behind the NW entrance: front u 33.7-46.7, back = floor-2 glazing at v 7.5 (round 11, Commons 01/05)
 # (owner photo snell-30: void edges meet above that column, floor-2 glazing seen above); the vestibule keeps a low roof
-SOFF2W = [[31.2, 0.0], [35.5, 0.0], [35.5, 3.0], [38.85, 3.0], [38.85, 6.8], [31.2, 6.8]]
-SOFF2 = [[38.85, 7.0], [47.6, 7.0], [47.6, 3.3], [45.3, 3.3], [45.3, 0.0], [49.1, 0.0], [49.1, -0.4], [53.3, -0.45],
+# round 11 (Commons 01/05): one deep void to the floor-2 back glazing at v 7.5 (left face splayed to (32.6,7.5)), the
+# 'Welcome' storefront at v 9.5 under the floor-2 slab; floor 2 west of the void spans only the arcade bay
+SOFF2W = [[31.2, 0.0], [33.7, 0.0], [33.25, 3.0], [31.2, 3.0]]
+SOFF2 = [[32.6, 7.5], [46.3, 7.5], [46.7, 0.0], [49.1, 0.0], [49.1, -0.4], [53.3, -0.45],
          [55.9, -0.5], [56.0, 23.0], [56.5, 23.0], [58.2, 23.0], [58.8, 30.95],
-         [53.1, 30.93], [53.1, 28.5], [45.7, 28.5], [45.7, 21.3], [49.3, 14.3], [48.0, 9.5], [38.85, 9.5]]   # round 7: e2/e3 corner glass at u 53.1; round 8: v 28.5; round 10: angled cafe storefront (snell-40)
+         [53.1, 30.93], [53.1, 28.5], [45.7, 28.5], [45.7, 21.3], [49.3, 14.3], [48.0, 9.5], [32.6, 9.5]]   # round 7: e2/e3 corner glass at u 53.1; round 8: v 28.5; round 10: angled cafe storefront (snell-40)
 SUV = 2.0    # UV density of precast faces next to the soffits
 SOFT = 3.0   # uc-soffit texture tile (m): 2 x 3 smooth precast panels with fine joints (snell-30)
 for sp in (SOFF2W, SOFF2):
     p = sp[:] if signed_area(sp) > 0 else sp[::-1]
     poly_face('soffit', [B(*q, F2) for q in p], [(q[0] / SOFT, q[1] / SOFT) for q in p], down=True)
-VOIDH = [[35.5, 0.0], [45.3, 0.0], [45.3, 3.3], [47.6, 3.3], [47.6, 7.0], [38.85, 7.0], [38.85, 3.0], [35.5, 3.0]]
+VOIDH = next(h['p'] for h in PLAN['high'] if h['name'] == 'void')
 HIGH = [h['p'] for h in PLAN['high'] if h['name'] != 'void']     # west arcade + e2 colonnade (double height)
 for h in [VOIDH] + HIGH:
     p = h[:] if signed_area(h) > 0 else h[::-1]
@@ -280,8 +282,7 @@ def f2face(a, b, solid=False):
 
 for f in PLAN['floor2Faces']: f2face(f['a'], f['b'], f.get('solid', False))
 # precast faces where the floor-2 side wings and the arcade's south end meet the high zones
-wall_uv((33.7, 0.0), (35.5, 0.0), F2 - 0.02, SOF, mat='pre')
-wall_uv((45.3, 0.0), (46.7, 0.0), F2 - 0.02, SOF, mat='pre')
+# (round 11: the front-plane panels at u 33.7-35.5 / 45.3-46.7 are gone, the void is open across the whole front)
 wall_uv((60.5, 23.0), (58.2, 23.0), F2 - 0.02, SOF, mat='pre')          # e2 colonnade: inner face of the jog wall
 # podium faces (dark granite) where the e2 colonnade terrace meets grade
 for a, b in PLAN['podium']: wall_uv(tuple(a), tuple(b), 0, T, mat='plinth')
@@ -433,8 +434,8 @@ wall_uv((u0p, v1p), (u0p, v0p), y0p, y1p, mat='decal', uvs=bl)
 wall_uv((u1p, v0p), (u1p, v1p), y0p, y1p, mat='decal', uvs=bl)
 poly_face('decal', [B(u0p, v0p, y1p), B(u1p, v0p, y1p), B(u1p, v1p, y1p), B(u0p, v1p, y1p)], bl)
 box('steel', u0p, u1p, v0p + 0.04, v1p, T, y0p)
-# roof of the vestibule part that stands inside the double-height void (u 44.3-45.3)
-rq = [(U0, 0.0), (45.3, 0.0), (45.3, 2.65), (U0, 2.65)]
+# roof of the vestibule part that stands inside the double-height void (round 11: u 44.3 to the void's right face)
+rq = [(U0, 0.0), (46.7, 0.0), (46.6, 2.65), (U0, 2.65)]
 rq = rq if signed_area(rq) > 0 else rq[::-1]
 poly_face('pre', [B(*q, F2) for q in rq])
 poly_face('soffit', [B(*q, F2 - 0.001) for q in rq], down=True)

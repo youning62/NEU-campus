@@ -1,4 +1,6 @@
 // Ell Hall (1947), 346 Huntington Ave — north front on Krentzman Quad. Round-2 1:1 module (core region).
+// GAME GEOMETRY = assets/glb/core/ell-hall.glb, built by research/buildings/ell-hall/facades.py (facade campaign
+// 2026-12-23). The meshes below are only the ?noglb fallback; this module's live job is colliders, walkables, label.
 // Spec & measurements: research/buildings/ell-hall/spec.md (bay widths/heights measured on Commons photo 00,
 // scale 46.44 m / 850 px; heights from BPDA BOS-O6UAA-N726P-QWOHX).  Only OSM w88150272 is modelled here:
 // Blackman Auditorium (attached, south) and Curry Student Center are other agents' buildings.
@@ -28,7 +30,7 @@ const POLY = [[67.4, 2.3], [108.3, -19.7], [117.8, -1.2], [76.6, 21.1]];
 // Panes: 2 lights wide, ~0.75-0.8 m high (18 rows over the 14.3 m strip on refs/00) -> steelL2x5 per upper floor.
 const ROWS_UP = [[8.4, 12.2, 'steelB2x5'], [12.4, 16.6, 'steelB2x5']];
 const ROWS = [[2.5, 4.3, 'steelB2x2'], [4.5, 8.2, 'steelB2x5'], ...ROWS_UP];
-const STRIP_Y0 = 2.5, STRIP_Y1 = 16.8;
+const STRIP_Y0 = 2.5, STRIP_Y1 = 17.05;
 const GAPS = (rows, y0, y1, mat) => { const out = []; let y = y0; for (const [a, b] of rows) { if (a - y > 0.01) out.push([y, a, mat]); y = b; } if (y1 - y > 0.01) out.push([y, y1, mat]); return out; };
 
 export async function build(ctx) {
@@ -49,7 +51,7 @@ export async function build(ctx) {
   const iN = m.edgeNear(87.85, -8.7), iW = m.edgeNear(72.0, 11.7), iE = m.edgeNear(113.05, -10.45), iS = m.edgeNear(97, 10);
   const FN = m.F[iN];
   const MID = FN.L / 2;                       // 23.22
-  const PITCH = 3.85, SW = 2.7;               // strip 2.70 + pier 1.15; corner piers 2.62
+  const PITCH = 3.85, SW = 2.45;              // strip 2.45 + pier 1.40; corner piers 2.74 (round 2, solved refs/00 + 02)
   const cK = (k) => MID + (k - 5) * PITCH;    // strip centres k = 0..10 (k 4..6 = entrance bays)
   const SILL = { mat: stone, h: 0.14, d: 0.08, ext: 0.05 };
 
@@ -255,4 +257,9 @@ function vestibule(ctx, K, m, F, MID, cK) {
   // front edge (s = 0..L from its start) with the three door gaps
   const cuts = [0, ...xs, F.L];
   for (let i = 0; i < cuts.length; i += 2) ctx.colliders.addPolyline([P(F, cuts[i], 0), P(F, cuts[i + 1], 0)], 0, TOP);
+  // lobby vestibule modelled in the GLB (research/buildings/ell-hall/facades.py, LOBBY_*): 12 m wide, back wall at
+  // d = -10.3, floor = terrace level; walkable from the door recesses in, walls as colliders
+  const lo = MID - 6, hi = MID + 6, dB = -10.3;
+  ctx.walkable.addFlat([P(F, lo, 0), P(F, hi, 0), P(F, hi, dB), P(F, lo, dB)], TER);
+  ctx.colliders.addPolyline([P(F, lo, -0.5), P(F, lo, dB), P(F, hi, dB), P(F, hi, -0.5)], 0, TER + 4.6);
 }
