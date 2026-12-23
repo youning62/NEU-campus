@@ -384,12 +384,15 @@ for ti, (k, x, z, h, r) in enumerate(pr.get('trees', [])):
     loc = (x, -z, y0); sd = 100 + ti
     if k == 'decid' and r >= 0.33: KB.bare_tree(sd, h, dbh=0.5, form='vase', loc=loc, crown_base=5.5, bark='#675d53')   # round 8: grey-brown bark, ~0.6 m at the base (court-22 / court-24 pale trunk)   # round 6b: dark grey-brown, broad spreading crown   # court-22 mature trunk ~0.7 m dbh   # court-22 mature trunk: clear to ~8 m
     elif k == 'decid': KB.bare_tree(sd, h, dbh=min(0.7, 2 * r * 1.1), form='oval', loc=loc)
-    elif k == 'multi':   # court-15: 5-stem clump, light bark (pick a seed whose stem draw gives 5)
-        for sd5 in range(sd, sd + 400):
-            q = random.Random(sd5); [q.uniform(0.9, 1.1) for _ in range(3)]; q.uniform(0.9, 1.1)
-            if q.randint(3, 5) == 5: break
-        KB.bare_tree(sd5, h, dbh=0.16, form='multistem', loc=loc, bark='#b3aca0')
+    elif k == 'multi':   # court-15 / court-17: clump of 5 separate light-barked stems splaying from one root (r11d: treekit's
+        # 'multistem' form leans its stems only 0.12-0.3, so they read as one trunk at court distance; 5 single stems instead)
+        for i5 in range(5):
+            a5 = 2 * math.pi * i5 / 5 + 0.4; o5 = 0.28
+            KB.bare_tree(sd + 17 * i5, h * (0.8 + 0.05 * i5), dbh=0.11, form='vase', loc=(loc[0] + math.cos(a5) * o5, loc[1] + math.sin(a5) * o5, loc[2]), bark='#b3aca0', crown_base=2.2)
     elif k == 'birch': KB.bare_tree(sd, h, dbh=0.1, form='multistem', loc=loc, bark='#d8d4cc')
+    elif k == 'conifer' and h < 2.0:   # r11d: court-15 small conifer in island 15, ~1.5 m, fresh mid green
+        KB.conifer(sd, h * 1.1, kind='spruce', loc=loc, leaf_tint=[(0.42, 0.60, 0.27), (0.48, 0.65, 0.31)])   # pointed top
+        KB.conifer(sd + 41, h * 0.95, kind='yew', loc=loc, leaf_tint=[(0.40, 0.58, 0.26), (0.46, 0.63, 0.30)])   # dense light core (the spruce alone reads as a sprig)
     elif k == 'conifer': KB.conifer(sd, h, kind='yew' if h < 3.5 else ('fir' if ti % 2 else 'spruce'), loc=loc)
     elif k == 'redwood': KB.conifer(sd, h, kind='dawn_redwood', loc=loc)
     elif k == 'dconifer':   # court-22: dense conical evergreen at the island tip (two overlapping spruce card sets)

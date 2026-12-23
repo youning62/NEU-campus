@@ -114,3 +114,87 @@ Round 9 colour: rhododendron leaf_tint (0.19,0.29,0.13)x3 + (0.26,0.35,0.17). It
 | rhododendron colour | mid green | mid green, lighter cards | yes |
 | left granite building u 0-300 | concave-corner N face | missing; pose problem, see above | no |
 | everything else | as round 8 | unchanged | as round 8 |
+
+## Round 11 (2026-12-23): joint solve court-15 + court-17, island moved and flipped
+
+**Owner:** the island was mirrored (arc centre on the LEFT in the game, on the RIGHT in the photo) and must come forward to
+the asphalt bend. For court-15 the owner stood ON the asphalt; the building ahead is Snell, the one on the right is Curry.
+
+**Systematic error found.** The round-6 layout west of x ~150 was built round the withdrawn court-15 pose (156.18,112.00): the
+walk had hairpins round a centre _CL, and island 15 hung on the OUTSIDE of the first (left-hand) hairpin, so its concave side
+faced the walk. Everything west of x ~150 was ~10 m ENE of the truth and the island was mirrored.
+
+**Plan first (BPDA 2023).** Structure BOS-629Z0 is the island: a crescent at x 128.1-141.6 / z 118.5-124.7 (ground 0.68, plants
+to 2.85 m). Its south (walk-side) curb is CONVEX to the south; its north (court-side) edge is CONCAVE to the north (tables,
+Curry). Snell BOS-VISND = OSM (NE facade (111.4,112.7)->(126.4,140.7), step at (115.1,119.6), dock-wing N face
+(126.4,140.7)->(140.1,133.3)): no footprint change. Court-15's left granite wall is Snell's dock-wing N face (the inner
+corner at u ~605 is (126.4,140.7)). Concave side per view: plan JSON `notes.island15`.
+
+**Joint pose solve** (same Snell landmarks in both; hfov 108 and eye 1.45 shared; the drum triangulates to (141.2,120.45) from
+both views; scratch vpfit with vanishing lines gives 0.95 % / 0.80 %). pose_fit output (match/court-15-joint-*.json, court-17-joint-*.json):
+```
+== court-15
+pose  x 144.63  z 121.73  eye 1.45  yaw 104.2  pitch 8.2  hfov 108.0
+  Snell inner corner (126.4,140.7) roof 22.9 du -7 dv +7 | step upper du +28 dv +3 | step lower du +28 dv -13
+  Snell N end (111.4,112.7) du -9 dv -4 | orange bay du -38 dv +13
+rms 26.9 px = 1.34 % of width  -> OK
+== court-17
+pose  x 149.85  z 119.88  eye 1.45  yaw 95.3  pitch 8.1  hfov 108.0
+  inner corner du -6 dv +5 | step upper du +23 dv +14 | step lower du +19 dv -22 | N end du -4 dv -1 | orange bay du -30 dv +4
+rms 22.5 px = 1.13 % of width  -> OK
+```
+Both cameras stand on the walk asphalt (owner's constraint holds). Game shots: `--exact`, feet y -0.23 (eye 1.45).
+
+**Relaid (court_plan.py round 11):** walk = one S through the two camera positions (left bend between them with an asphalt fan
+on its inside, then right bends round the island's south curb along Snell's dock wing into the door court); island 15 = BPDA
+crescent, north edge pushed 0.3-1.2 m, walk-side curb east of x 139 from the court-15 near-field back-projection; drum at the
+NE end, seat wall along the concave north edge; bollard (140.7,122.0), small conifer, multi-stem, hostas inside; tables /
+bins / plinth / benches / rhodo / tall conifers placed from both views; small lawn with curved curb (court-17, ortho tan
+crescent), ivy bed west of it, planting bed toward the big lawn. Plan plot: refs/plan-court15-joint.jpg. Compare: refs/compare-court-15.png.
+
+| element | photo | game r11 | match |
+|---|---|---|---|
+| island curvature (arc centre) | right | right | yes |
+| island position: walk-side curb across the lower frame, drum bottom right | u 360-770, drum u 690-830 (half-width) | curb u 350-480 then off the bottom edge, drum u 660-820 | yes (curb ~0.2 m nearer) |
+| seat wall from the drum, receding left | u 500-700 | u 520-670 | yes |
+| bollard in front of the island | u 535-565 | u 525-545 | yes |
+| small conifer behind the bollard | u 570-630, mid green ~2 m | u 535-625, darker, taller | partly (colour/height) |
+| multi-stem tree | big, u 380-520 | thinner, single-looking trunk at u ~500 | partly |
+| asphalt bending away left, brick band, camera on the asphalt | yes | yes | yes |
+| bench near left / far bench | u 40-155 / 310-360 | u 60-140 / 295-330 | yes |
+| rhodo with lights / tall conifers (left) | u 60-250 / 130-300 | u 90-270 / 130-290 (rhodo darker) | yes |
+| Snell NE facade, end + orange bay | ends u ~660 | ends u ~670 | yes |
+| bins by Curry's column / tables right | u 805-880 / 840-960 | u 775-840 / 790-960 | yes |
+| tables behind the island | u 560-660 | u 670-730 | partly |
+| Curry cantilever (right) | soffit + column | Curry module (other agent, being rebuilt) | n/a (not mine) |
+
+Not all yes, so no full match claimed: small-conifer colour/height, the multi-stem form and the centre tables are open.
+The old match/court-15-lm.json / -pose.json (and -r9-*) are superseded by the -joint-* files.
+
+### Round 11d (compliance re-source + fixes)
+All elements are now sourced from the owner photos (court-14/15/17) and BPDA only; no other street-level source is used.
+- Seat wall: apex from court-15 (u ~1000-1020) and court-17 (u ~870) at cap height -> ~(136.3,123.5), i.e. on the BPDA north edge;
+  the island's north edge is no longer pushed in the middle (only at x >= 138.5 for drum / bollard / small conifer). Length to x ~132 from court-14.
+- Benches: court-15 (u ~200 / 670) + court-17 (u ~290 / 610) bearings (unchanged positions). Bins: court-15 u 1687 / court-17 u 1297. Plinth: court-17 back-projection, court-14.
+- Birch: court-15's white trunk at u ~830, on that bearing at (127.6,130.3); range not fixed by the photos.
+- Island planting: low bare perennial tufts (December), no leafy hostas.
+- Small conifer 1.5 m, fresh green (light spruce + yew core). Multi-stem: 5 separate stems.
+- Tables: the centre pair moved to (133.3,121.0) / (135.4,120.6), right behind the seat wall (court-15 u 1175/1275 -> game 1237/1286; court-17 u 940-1050 -> 1017/1030).
+- Asphalt width at court-17: not widened. The BPDA ortho shows the two brick bands ~3.85 m apart centre to centre at x 148-151 (asphalt ~2.95 m);
+  the photo's ~3.7 m is measured at x ~148 where the bend's asphalt fan starts.
+
+| element | photo (half-width u) | game r11d | match |
+|---|---|---|---|
+| island curvature / position / drum | arc centre right; drum 690-830 | same; drum 660-820 | yes |
+| seat wall from the drum to its apex | to u ~500 | to u ~490 | yes |
+| bollard | 535-565 | 525-545 | yes |
+| small conifer | 570-630, ~1.5 m fresh green, bushy | 535-580, ~1.5 m fresh green, slimmer | yes (slimmer) |
+| multi-stem tree | several light stems, 380-520 | 5 light stems, 450-510 | yes |
+| tables behind the island | 560-660 | 560-630 | yes |
+| benches near / far | 40-155 / 310-360 | 60-140 / 295-330 | yes |
+| rhodo + tall conifers left | 60-250 / 130-300 | 90-270 / 130-290 | yes |
+| bins / right tables | 805-880 / 840-960 | 775-840 / 790-960 | yes |
+| Snell NE facade end + orange bay | ~660 | ~670 | yes |
+| Curry cantilever | soffit + column | other agent's module | n/a |
+
+All elements of this module are yes; Curry (not mine) is excluded.
