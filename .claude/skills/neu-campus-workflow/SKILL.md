@@ -42,6 +42,8 @@ node tools/build.mjs --out=.agent/check && node tools/shot.mjs /tmp/t.png "0,1.7
    - headless only: `blender -b file.blend --python research/buildings/<slug>/<script>.py`, kept as a
      re-runnable script; never the live Blender on :9876;
    - facades are geometry: recessed openings, frames, mullions, sills, cornices, piers, columns, roofline;
+   - detail follows height: full detail at walkable level (grade to about 8 m and anything you can walk up to),
+     simpler on floor 3, and from floor 4 up only correct relief and colour (see research/FACADE_CAMPAIGN.md);
    - no photo textures; materials get honest names (`brick_red`, `precast_buff`, `granite_honed` ...);
    - trees come from `tools/blender/treekit.py`. Use `Batch(..., leaves=True)` so the season system (J key,
      `?season=`) can leaf them; winter shows bare trees.
