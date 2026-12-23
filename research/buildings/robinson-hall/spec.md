@@ -142,7 +142,7 @@ The JS module keeps colliders, label and `replaces`; its meshes are only the `?n
   `robinson_roof_membrane`, `robinson_roof_units`, `lampRobinson`.
 
 ### Budget
-Before (round-2 JS → .blend): 3,046 tris, 8 draw calls. After: **5,872 tris, 8 draw calls** (large-building budget
+Before (round-2 JS → .blend): 3,046 tris, 8 draw calls. After: **5,388 tris, 8 draw calls** (large-building budget
 80k). Whole-scene shot at the NW quad pose (186,1.7,25.6 yaw 208): 256 calls before → 256 after.
 
 ### Compares
@@ -159,3 +159,10 @@ Before (round-2 JS → .blend): 3,046 tris, 8 draw calls. After: **5,872 tris, 8
 5. **Penthouse, SE side**: the photo shows one level fascia band from s ≈ 7 to 25 with nothing at fascia height at
    s 25–30. BPDA/orthos have a lower white-topped box at u 17–27 and a second ring at u 27–37. This round keeps
    BPDA. A clear photo from the rail-cut side, or from the roof of the parking deck, would settle it.
+
+### Detail by height (lead standard 4318e11)
+- Zone A (floors 1–2, up to 7.55 m) and the NW portal: boxed white frames, a ground-floor transom, reveals, sills,
+  plinth, and doors with pulls.
+- Zone B (floor 3, 7.85–11.15): boxed frame and a spandrel transom bar.
+- Zone C (floors 4–5 and the penthouse glazing): one dark-glass inset panel with a flat frame ring.
+- Strip counts and colours are unchanged. This took 5,872 → 5,388 tris.

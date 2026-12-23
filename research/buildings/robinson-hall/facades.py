@@ -71,9 +71,13 @@ def strip(f, c, holes):
     for (a, b) in ROWS:
         if a > y + 1e-6:
             Fr.quad(G, 'precast_buff', s0, s1, y, a, d + 0.02)
-            Fr.box(G, 'frame_white', s0, s1, a - 0.02, a + 0.02, d, d + 0.05, ends=False)
-        Fr.window(G, 'frame_white', 'glass', s0, s1, a, b, d, fw=0.07, fd=0.09, cols=1,
-                  rows=[a + 0.75] if a < 2 else [])        # ground floor: low operable light
+            if a < 8.0:
+                Fr.box(G, 'frame_white', s0, s1, a - 0.02, a + 0.02, d, d + 0.05, ends=False)
+        if a < 8.0:      # zone A (floors 1-2) + zone B (floor 3, a = 7.85): boxed frames; ground light with a transom
+            Fr.window(G, 'frame_white', 'glass', s0, s1, a, b, d, fw=0.07, fd=0.09, cols=1,
+                      rows=[a + 0.75] if a < 2 else [])
+        else:            # zone C (floors 4-5): inset dark-glass panel with a flat white frame ring
+            Fr.panel(G, 'frame_white', 'glass', s0, s1, a, b, d, fw=0.07)
         y = b
 
 
@@ -149,7 +153,7 @@ for i in range(n):
                 continue
             hs.append((s0, s1, ROOF + 0.35, FAS0 - 0.1))
             Fr.reveal(G, 'precast_buff', s0, s1, ROOF + 0.35, FAS0 - 0.1, 0.12)
-            Fr.window(G, 'metal_dark', 'glass', s0, s1, ROOF + 0.35, FAS0 - 0.1, -0.12, fw=0.05, cols=1)
+            Fr.panel(G, 'metal_dark', 'glass', s0, s1, ROOF + 0.35, FAS0 - 0.1, -0.12, fw=0.05)   # zone C
     Fr.wall(G, 'precast_buff', 0, L, ROOF, FAS0, hs)
 
 # fascia: two C-shaped rings (light concrete faces + soffit, dark top), open at u 17-27 on the long sides (BPDA)

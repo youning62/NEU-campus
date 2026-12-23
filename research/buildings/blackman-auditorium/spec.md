@@ -138,3 +138,8 @@ Before: 1,374 tris, 8 draw calls. After: **1,482 tris, 9 draw calls** (medium bu
    blank. Stand in the yard around (148, 20) and face SW (yaw ≈ 240).
 3. **Main block east wall above the wing** (7.8–15 m): not seen, modelled blank.
 4. **North (Ell) and south (Curry) party walls**: hidden, not modelled.
+
+### Detail by height (lead standard 4318e11)
+- All Blackman walls are zone A (wings 7.8 m) or blank brick above.
+- The vestibule glazing is full detail: frames, double door, transoms, reveals, stone base, canopy and downlights.
+- The roof stays rough massing. No change was needed.

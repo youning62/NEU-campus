@@ -285,6 +285,18 @@ class Frame:
         for yy in rows:
             self.box(G, frame_key, s0 + fw, s1 - fw, yy - mw / 2, yy + mw / 2, d - 0.03, d + fd - 0.03 - 0.01, ends=False)
 
+    def panel(self, G, frame_key, glass_key, s0, s1, y0, y1, d, fw=0.06):
+        """zone C window (floor 4+): one dark-glass inset panel with a flat frame ring (no boxes, no mullions)"""
+        self.quad(G, glass_key, s0 + fw, s1 - fw, y0 + fw, y1 - fw, d - 0.03)
+        e = d - 0.01
+        self.quad(G, frame_key, s0, s1, y0, y0 + fw, e)
+        self.quad(G, frame_key, s0, s1, y1 - fw, y1, e)
+        self.quad(G, frame_key, s0, s0 + fw, y0 + fw, y1 - fw, e)
+        self.quad(G, frame_key, s1 - fw, s1, y0 + fw, y1 - fw, e)
+        # the frame ring sits 2 cm in front of the glass: close the gap with the inner sides
+        P = self.P
+        G.face(glass_key, [P(s0 + fw, y0 + fw, d - 0.03), P(s1 - fw, y0 + fw, d - 0.03), P(s1 - fw, y0 + fw, e), P(s0 + fw, y0 + fw, e)], self.Z)
+
     def sweep(self, G, key, s0, s1, prof, ends=True):
         """profile [(d, y), ...] (closed, CCW seen from +s end) swept along s0..s1 (cornices, copings)"""
         n = len(prof)
