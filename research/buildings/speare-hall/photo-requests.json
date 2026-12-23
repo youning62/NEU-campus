@@ -1,0 +1,44 @@
+[
+ {
+  "facade": "f0 W wing WSW face (service lane side, 42.8 m)",
+  "stand": [
+   -71.1,
+   -87.1
+  ],
+  "yaw": 218.4,
+  "what": "the whole long west wall of Speare's west wing, from the Huntington Ave corner to the north end, shot along the lane; include the roofline and the ground; add one shot square-on to the wall from the middle of the lane",
+  "landmark": "in the narrow service lane between Speare Hall and the Marino Center: walk in from Huntington Ave on the west side of Speare's front lawn fence, about 20 m up the lane, and face back toward the far (north) end",
+  "why": "no photo at all: strip count (assumed 12), AC grilles, doors and anything at ground level in the lane are copied from the Opera Place side",
+  "priority": "high",
+  "shot": "photo-requests/1.png",
+  "cam": "-71.1,0.15,-87.1,218.4,14,70"
+ },
+ {
+  "facade": "f6 E wing ENE face (Opera Place, 42.7 m)",
+  "stand": [
+   7.0,
+   -115.1
+  ],
+  "yaw": 118.7,
+  "what": "the whole east wall of Speare's east wing square-on, both corners and the roofline in frame, plus the ground floor",
+  "landmark": "on the east sidewalk of Opera Place, across the street from the middle of Speare Hall's long east wall (in front of the brick apartment building opposite)",
+  "why": "only 63-degree oblique views: ground-floor openings, AC grilles and strip spacing unconfirmed",
+  "priority": "med",
+  "shot": "photo-requests/2.png",
+  "cam": "7.0,0.15,-115.1,118.7,12,70"
+ },
+ {
+  "facade": "E wing N end ground floor (black canopy / enclosure, Speare Place)",
+  "stand": [
+   -36.2,
+   -138.6
+  ],
+  "yaw": 208.5,
+  "what": "the north end of Speare's east wing from grade to the second floor, with the black canopy / screened enclosure at its foot and the start of the north arcade on the right; one close shot of the canopy",
+  "landmark": "on Speare Place, the paved drive north of Speare Hall, standing by the arcade's terrace steps' east end and facing the east wing's north wall",
+  "why": "only a 2019 photo: canopy depth and height, screen type, AC units and doors are guesses",
+  "priority": "high",
+  "shot": "photo-requests/3.png",
+  "cam": "-36.2,0.15,-138.6,208.5,8,70"
+ }
+]

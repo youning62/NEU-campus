@@ -67,8 +67,7 @@ mullions, transom/hopper rail, sill flashing); 8-12 m frame + main mullion only;
 panel inside the strip recess (no frame). Spandrel joint lines and AC-grille louvres only below 8 m; roof equipment
 as plain massing (penthouse louvres / bulkhead doors removed).
 
-Compares (`compare/`): f7 1783073370055135 (W main face), f2 1696228172131316 (courtyard pavilion), f0
-1721516502927550 (S end), f5 1865636661137348 (N service yard), f6 28689274710750499 (N end), f1 1696228172131316.
+Compares: see Round 2 below (round-1 compares at the stored Mapillary poses did not overlay and were removed).
 
 ### References per facade (fetch_mapillary indices)
 - Frontal: f0 S end, f2 pavilion S curtain wall, f5 pavilion N face, f6 N end, f7 W main face.
@@ -76,3 +75,19 @@ Compares (`compare/`): f7 1783073370055135 (W main face), f2 1696228172131316 (c
 - **No reference: the Social House corner notch (OSM vertices 11-14)** - glass entrance and fins from the Commons photo
   (Piotrus, CC BY-SA 2.5), sign text unverified. f4 is the party wall with Stetson East (not visible).
 - Roof monitors' south ends and the slab roof equipment: BPDA / ortho only.
+
+## Round 2 (lead review)
+- **Solved pose, W main face:** `match/f7_0_lm.py` -> `match/f7_0-lm.json` (SW coping corner + top corners of strips
+  3-12; strips 1-2 are behind the street lamp, the constant ~70 px strip spacing fixes the indexing) -> `pose_fit.py`
+  -> `match/f7_0-pose.json`: x -154.71, z -102.14, eye 2.30 (fixed), yaw 302.1, pitch 10.4, hfov 102.4 (fixed),
+  **rms 6.1 px = 0.47 % (OK)**. `compare/compare-f7-solved.png` (Mapillary 1686376946328793) overlays: 12 strips
+  confirmed, roofline and corner match.
+- **Strip width:** strip right edges fitted +5 px systematically; the photo strips measure 2.25 m (41-46 px at 70 px
+  per 3.66 m pitch), not 2.4 m -> W and E faces now 2.25 m strips on the same centres.
+- **Social House (pavilion S face):** the frontal photo (1696228172131316) shows a near-black solid wall carrying the
+  DREAM BIG mural between light grey piers, not a curtain wall. Rebuilt: charcoal wall at -0.12 m with piers at
+  u 0.3-1.0, 3.9-4.7, 14.8-15.8, 18.1-19.06 and one glazed door pair at u 6.2-7.9 (positions estimated from the photo,
+  not solved). `compare/compare-f2_0_1696228172131316.png` is at the stored Mapillary pose (**not solved**, does not
+  overlay) and only shows the wall type; the corner and pier positions need the requested close photo.
+- Colour: glass darkened to #171b1f / #1c2126 (strips read near-black).
+- Photo requests: `photo-requests.json` + `photo-requests/<n>.png`.
