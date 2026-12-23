@@ -51,9 +51,9 @@ poly(S['landing'], (170, 170, 170, 140), (40, 200, 255, 255), 2)
 poly(S['ramp'], (170, 170, 170, 140), (40, 200, 255, 255), 2)
 poly(S['hvac'], (240, 240, 240, 200), (40, 40, 40, 255), 1)
 poly(S['panels'], (130, 130, 130, 220), (40, 40, 40, 255), 1)
-for v in S['vans']: poly(v, (230, 230, 230, 160), (0, 0, 0, 255), 1)
-for x, z, h in S['trees']:
-    q = P(x, z); rr = 0.32 * h * PPM
+for v in S['vans']: poly(v, (40, 55, 95, 200), (0, 0, 0, 255), 1)
+for x, z, sp in S['trees']:   # sp = crown spread (m)
+    q = P(x, z); rr = sp / 2 * PPM
     d.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], outline=(140, 255, 120, 200), width=1)
     d.ellipse([q[0] - 4, q[1] - 4, q[0] + 4, q[1] + 4], fill=(140, 255, 120, 255), outline=(0, 0, 0, 255))
 for x, z in S['pines']:
