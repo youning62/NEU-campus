@@ -78,7 +78,7 @@ export function createPlayer(ctx) {
       vel.lerp(wish.multiplyScalar(speed), 1 - Math.exp(-dt * 6));
       pos.addScaledVector(vel, dt);
       const floor = walkable.heightAt(pos.x, pos.z, pos.y + 0.5);
-      if (pos.y < floor) pos.y = floor;
+      if (pos.y < floor && !noclip) pos.y = floor;
     } else {
       const target = wish.multiplyScalar(speed);
       const k = 1 - Math.exp(-dt * (onGround ? 12 : 2));
@@ -101,6 +101,7 @@ export function createPlayer(ctx) {
     get yaw() { return yaw; }, set yaw(v) { yaw = v; },
     get pitch() { return pitch; }, set pitch(v) { pitch = v; },
     get fly() { return fly; }, set fly(v) { fly = v; },
+    get noclip() { return noclip; }, set noclip(v) { noclip = v; },
     teleport(x, z, y = null, yw = null) {
       pos.set(x, y ?? walkable.heightAt(x, z), z); vel.set(0, 0, 0);
       if (yw !== null) yaw = yw;

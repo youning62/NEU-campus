@@ -183,6 +183,7 @@ async function start() {
     player.teleport(x, z, y, (yw * Math.PI) / 180);
     player.pitch = (pt * Math.PI) / 180;
     if (y > 3 || q.has('fly')) player.fly = true; // ?fly=1: hold the exact feet height (photo-match shots)
+    if (q.has('fly')) player.noclip = true;       // ...even below a raised floor or inside a collider
   } else {
     // Centennial Common, looking toward Ell Hall / Huntington Ave
     player.teleport(72, -40, null, (175 * Math.PI) / 180); // Krentzman Quad, facing Ell Hall
