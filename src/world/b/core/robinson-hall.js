@@ -1,4 +1,7 @@
 // Robinson Hall, 336 Huntington Ave (Science Quad, on the north lip of the Orange Line / commuter-rail cut).
+// GEOMETRY LIVES IN BLENDER (facade campaign 2026-12-23): research/buildings/robinson-hall/facades.py ->
+// assets/blender/core/robinson-hall.blend -> assets/glb/core/robinson-hall.glb. The meshes below are only the ?noglb
+// fallback; this module's job is colliders, the label and `replaces`.
 // Round-2 1:1 module (core region). Spec & sources: research/buildings/robinson-hall/spec.md.
 // Massing: BPDA BOS-CQO3G-J73IW-IA5Y7 — main roof 19.5 m; set-back penthouse whose heavy concrete fascia tops out at
 // 22.9–23.0 m (dark top, white roof inside, interrupted mid-length on both long sides by 22.3 m boxes), central
