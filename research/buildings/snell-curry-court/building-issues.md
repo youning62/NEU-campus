@@ -50,13 +50,21 @@ are kept in the gitignored `refs/user-2026-12/` folders and are reference only.
    NE corner of the kidney planter. They stay when the court module is hidden and disappear when `b/site-core-paths`
    is hidden, so they come from that module (they look like leftover bollards or rail stubs). They are not in the
    photos; please remove them there.
-10. **Curry corner (court-29), superseded by the pose_fit solve.** With the camera solved from landmarks (match/court-29-pose.json, rms 1.0 %), the
-   OSM Curry SW corner (109.4, 104.3) lands within 6 px of the photo's corner column. The corner position is fine. What differs
-   is its detail, in `curry-student-center.js` (Curry owner): in the photo the corner pier is a **square** grey-granite
-   column, about 0.9 m square, with a granite soffit band at about 4.5 m. Behind it is a recessed storefront in **dark
-   bronze/black mullions** with clear glass (chairs visible inside; "NOT AN ENTRANCE" decal on the door). A second, round,
-   column stands inside the glass line on the west face. The game has a **round white** column and **blue** glazing with
-   light frames.
+10. **Curry SW corner (court-29): done in round 6 by this lane, with the coordinator's authorisation.** A closer look at the
+   photo corrects the round-5 note:
+   - The corner columns are **round**, in speckled grey granite (not square).
+   - The storefront mullions are **clear-anodised silver** (not dark bronze).
+   - The glass is clear, with the cafe interior visible behind it.
+
+   Changes, in `assets/blender/core/curry-student-center.blend`, scripted in
+   `research/buildings/curry-student-center/sw_corner.py`, limited to the west addition with v < 26.0, u < −4.2 and y < 6.8
+   (two column bays up the west face, the south face and the short stepped face, ground and first floor):
+   - the columns and the slab-edge band are now speckled grey granite;
+   - the painted blue curtain-wall glass is now clear glass, with silver mullions and a 2.4 m transom;
+   - behind the glass: floors, ceilings, back walls, ceiling lights (lit at night), cafe tables and chairs, and red hanging banners.
+
+   This is Curry's first GLB export, so the game now shows the whole building from the .blend. The rest of the
+   building is unchanged; the .blend was current with the JS.
 11. **Snell NW-wing NE corner vs court-29 (snell-library.js).** NW_WING runs (109.0, 112.7) → (110.7, 112.0) →
    (112.0, 114.3). That corner stands 2.7–3.3 m west of the solved court-29 camera, at bearing 72–86°, inside the left
    third of the frame. The photo shows only the SE planter (granite cap, mulch, shrubs) and trees there, with no wall or

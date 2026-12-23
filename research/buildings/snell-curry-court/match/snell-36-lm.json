@@ -1,0 +1,84 @@
+{
+ "image": [
+  2000,
+  1125
+ ],
+ "guess": {
+  "x": 80.0,
+  "z": 97.0,
+  "eye": 1.4,
+  "yaw": 172,
+  "pitch": 2,
+  "hfov": 74
+ },
+ "fixed": {
+  "hfov": 74.0
+ },
+ "note": "game heights; hfov fixed 74 (1x lens, as court-27/29); eye free (phone held low). Landmarks independent of this module: Snell column + tower (Snell module), rose centre (aerial). The kidney lamp was placed from a guessed snell-36 pose, so it is a projection to check, not a landmark.",
+ "landmarks": [
+  {
+   "name": "Snell green sculpture column, base on the entry terrace (T 1.1)",
+   "x": 75.9,
+   "z": 132.4,
+   "y": 1.1,
+   "u": 640,
+   "v": 712
+  },
+  {
+   "name": "Snell tower W corner, roof 22.8",
+   "x": 61.0,
+   "z": 128.1,
+   "y": 22.8,
+   "u": 1158,
+   "v": 65
+  },
+  {
+   "name": "rose (concentric setts) centre, photo ring centre",
+   "x": 82.0,
+   "z": 99.2,
+   "y": 0.07,
+   "u": 880,
+   "v": 1060
+  },
+  {
+   "name": "Snell NW stair bottom-step edge at photo u640 (point on the undercroft-plan edge (81.18,126.25)-(68.07,133.74), iterated)",
+   "x": 76.87,
+   "z": 128.71,
+   "y": 0.0,
+   "u": 640,
+   "v": 752
+  }
+ ],
+ "project": [
+  {
+   "name": "kidney-planter acorn lamp (75.6,112.1), post foot on soil (photo u1120 v782; placed from a guessed pose in round 4)",
+   "x": 75.6,
+   "z": 112.1,
+   "y": 0.37
+  },
+  {
+   "name": "kidney-planter acorn lamp, globe (photo u1124 v520; placed from a guessed pose in round 4)",
+   "x": 75.6,
+   "z": 112.1,
+   "y": 4.07
+  },
+  {
+   "name": "kidney planter E tip, cap top outer (photo u748 v765; curved end = tangent point, not the tip)",
+   "x": 79.3,
+   "z": 112.5,
+   "y": 0.47
+  },
+  {
+   "name": "SE planter W tip cap (86.2,111.5)",
+   "x": 86.2,
+   "z": 111.5,
+   "y": 0.5
+  },
+  {
+   "name": "lamp 5 banners (88.9,117.0) globe",
+   "x": 88.9,
+   "z": 117.0,
+   "y": 3.84
+  }
+ ]
+}

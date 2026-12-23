@@ -63,3 +63,12 @@ Projections before modelling (pose at hfov 69.4, the earlier fit):
 | 9 | brick walk level | – | – | – | – | – | **fail: raised site-core-paths paving at y 0.27 (building-issues 12)** |
 | 10 | Hayden + trees | ok | ok | ok | ok | – | ok |
 | – | invented | Snell NW-wing plinth fills the left 15 % (building-issues 11); foreign acorn lamp at the right edge (issues 13) | | | | | |
+
+## Round 6: Curry SW corner (authorised)
+- On a closer look the photo's corner columns are round (speckled grey granite) and the mullions are clear-anodised silver,
+  so rows 6–8 are corrected.
+- The corner bays now have:
+  - granite columns and slab band;
+  - clear glass with silver mullions and a 2.4 m transom;
+  - a visible cafe interior: tables, chairs, red hanging banners, and ceiling lights lit at night (`refs/night-court-21h.png`).
+- Script: `research/buildings/curry-student-center/sw_corner.py`.

@@ -36,7 +36,7 @@ RISE2, RUN2 = 0.15, 0.35  # 4-step stair between the rose plaza and the lowered 
 
 # ------------------------------------------------------------------ plan (game x, z)
 AREA = [(86.0, 48.0), (94.8, 48.0), (101.7, 60.7), (102.3, 61.8), (107.7, 71.9), (100.6, 75.7), (97.9, 82.8), (109.4, 104.3),
-        (111.0, 108.6), (110.4, 111.7), (89.3, 123.5), (86.8, 125.0), (83.2, 127.2), (81.04, 126.08), (68.28, 133.58),
+        (111.0, 108.6), (111.43, 112.66), (83.5, 127.3), (81.04, 126.08), (68.28, 133.58),   # round 7: to Snell's NW-wing north face, BPDA outline (3f70285)
         (66.2, 131.9), (63.6, 127.3), (60.5, 127.2), (59.0, 129.5), (57.5, 120.0), (55.0, 95.5), (54.6, 88.9), (58.5, 87.2),
         (61.3, 92.1), (91.7, 74.7), (82.0, 57.6)]
 ROSE_C, ROSE_R = (82.0, 99.2), 10.0          # concentric paver field (aerial 20 m across; snell-35/36)
@@ -662,19 +662,21 @@ def boulder(cx, cz, y, size, flat, seed):
     """rounded glacial boulder: subdivided icosphere, low-frequency noise, squashed, random yaw / tilt, half buried"""
     V, F = ICO2; r = random.Random(seed)
     waves = [(np.array([r.gauss(0, 1) for _ in range(3)]), r.uniform(1.5, 3.2), r.uniform(0, 6.3), r.uniform(0.05, 0.11)) for _ in range(5)]
-    rx, rz = size / 2 * r.uniform(0.95, 1.2), size / 2 * r.uniform(0.65, 0.95)
-    ry = size / 2 * (r.uniform(0.22, 0.32) if flat else r.uniform(0.4, 0.62))
+    rx, rz = size / 2 * r.uniform(1.0, 1.25), size / 2 * r.uniform(0.7, 0.95)
+    ry = size / 2 * (r.uniform(0.35, 0.45) if flat else r.uniform(0.5, 0.68))   # round 6: slab-like, 0.15-0.25 m showing
+    cut = r.uniform(0.45, 0.65)                                     # low flat slab top: squash everything above cut*ry
     yaw, tx, tz = r.uniform(0, 6.3), r.uniform(-0.3, 0.3), r.uniform(-0.3, 0.3)
     cy, sy = math.cos(yaw), math.sin(yaw)
-    ycen = y - ry * r.uniform(0.12, 0.4)                            # partly buried in the mulch
+    ycen = y - ry * r.uniform(0.15, 0.3)                            # embedded in the mulch: base hidden (round 6)
     pts, uvs = [], []
     for v in V:
         v = np.array(v); k = 1.0 + sum(a * math.sin(f * float(np.dot(v, w / (np.linalg.norm(w) + 1e-9))) * 3 + ph) for w, f, ph, a in waves)
         lx, ly, lz = v[0] * rx * k, v[1] * ry * k, v[2] * rz * k
+        if ly > cut * ry: ly = cut * ry + (ly - cut * ry) * 0.3
         ly, lz = ly + lz * tz, lz - ly * tz; ly, lx = ly + lx * tx, lx - ly * tx    # small tilt
         pts.append((cx + lx * cy - lz * sy, ycen + ly, cz + lx * sy + lz * cy))
         uvs.append((0.5 + math.atan2(v[2], v[0]) / (2 * math.pi), 0.5 + v[1] * 0.5))
-    g = r.uniform(0.82, 1.05); warm = r.uniform(-0.04, 0.04)
+    g = r.uniform(0.8, 1.0); warm = r.uniform(0.0, 0.07)            # grey-brown, some warmer
     add_tris('boulder', pts, [tuple(f) for f in F], uvs, (g * (1 + warm), g, g * (1 - warm)))
 def boulders_edge(ring, yfn, seed, n_target):
     """varied stones (0.5-1.2 m) along the curb: uneven gaps, some touching / overlapping, some laid flat"""
@@ -825,13 +827,13 @@ for (x, y, z) in lights:
     add_quad('lampGlow', (x, y - s, z - s), (x, y - s, z + s), (x, y + s, z + s), (x, y + s, z - s), (0, 0), (1, 0), (1, 1), (0, 1))
 
 # 4) furniture
-LAMPS = [(93.9, 78.0), (87.6, 83.4), (68.6, 93.5),   # 2nd: court-27 pose_fit back-projection (globe u1550 v350); 3rd: inside the north planter by the west walk (snell-35)
-         (75.6, 112.1), (88.9, 117.0), (97.7, 86.5)]   # 4th: east end of the kidney planter (snell-36, right of the column)
-assert Polygon(KIDNEY).buffer(-0.3).contains(Point(75.6, 112.1))
+LAMPS = [(86.2, 85.2), (68.6, 93.5),   # 1st: triangulated from the court-27 and court-28 pose_fit rays (12 m from both); 2nd: inside the north planter by the west walk (snell-35)
+         (74.6, 108.6), (88.9, 117.0)]   # 3rd: snell-36 pose_fit ray at 18.7 m (from its pixel height); round 6: (93.9,78.0) and (97.7,86.5) deleted (contradicted by court-25/27/28)
+assert Polygon(KIDNEY).buffer(-0.3).contains(Point(74.6, 108.6))
 YELLOW, RED = (0.93, 0.74, 0.12), (0.74, 0.08, 0.1)
 for i, (x, z) in enumerate(LAMPS):
     yl = Y0 + 0.42 if Polygon(N_BED).buffer(-0.3).contains(Point(x, z)) else SOIL_Y['KIDNEY'] if Polygon(KIDNEY).contains(Point(x, z)) else ground_y(x, z)
-    acorn_lamp(x, z, y=yl, banners=[(math.radians(-150), YELLOW), (math.radians(30), RED)] if i == 4 else None)
+    acorn_lamp(x, z, y=yl, banners=[(math.radians(-150), YELLOW), (math.radians(30), RED)] if (x, z) == (88.9, 117.0) else None)
     PL['circles'].append({'x': x, 'z': z, 'r': 0.18, 'y0': 0, 'y1': 4.2})
 BOLLARDS = [(89.9, 71.3), (86.6, 64.9), (84.6, 58.0), (91.0, 88.9), (94.4, 86.8), (95.9, 94.0), (96.0, 102.6), (101.3, 104.8), (102.0, 71.6), (63.2, 101.0)]
 for x, z in BOLLARDS:
@@ -1016,8 +1018,8 @@ def tex_boulder():   # mottled grey / white granite: soft cloudy tone + dark mic
     for sc, amp in ((64, 26), (16, 14), (4, 8)):
         n = rng.normal(0, 1, (W // sc + 2, W // sc + 2)); n = np.array(Image.fromarray(((n + 3) * 40).clip(0, 255).astype(np.uint8)).resize((W + 2 * sc, W + 2 * sc), Image.BICUBIC))[sc:sc + W, sc:sc + W]
         base += (n / 120.0 - 1.0) * amp
-    a = np.zeros((W, W, 3)); a[:] = (168, 166, 160); a += base[..., None]
-    for col, n, rr in (((60, 58, 56), 5000, 1.6), ((222, 220, 214), 4000, 2.0), ((120, 112, 104), 2500, 1.4)):
+    a = np.zeros((W, W, 3)); a[:] = (138, 132, 122); a += base[..., None]          # round 6: grey-brown (court-28)
+    for col, n, rr in (((58, 54, 50), 5000, 1.6), ((190, 186, 176), 2200, 1.8), ((112, 102, 90), 3500, 1.5)):
         xs, ys = rng.integers(0, W, n), rng.integers(0, W, n)
         for x, y in zip(xs, ys):
             r_ = rng.uniform(0.5, rr); y0, y1, x0, x1 = max(0, int(y - r_)), min(W, int(y + r_) + 1), max(0, int(x - r_)), min(W, int(x + r_) + 1)

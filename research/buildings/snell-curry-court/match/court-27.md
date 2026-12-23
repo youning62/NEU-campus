@@ -56,3 +56,8 @@ Projections and back-projections at this pose (plan changes are marked **changed
 | 10/11 | Snell column, tower | within 1 % | ok | ok | ok | – | Snell module |
 | 12 | right bed | conifer much larger and darker than the photo's rhodos | partial | – | too big | – | darker |
 | – | **contradicted by the photo** | lamp 1 (93.9,78.0) stands 2.1 m in front of the camera at u≈597 (dark post mid-frame), and lamp 6 (97.7,86.5) would be at u≈27. Neither is in the photo. Their source photo is not identified. Left in place pending the lead's decision. | | | | | |
+
+## Round 6
+- Lamp 1 (93.9,78.0) and lamp 6 (97.7,86.5) are deleted. Neither appears in court-25, court-27 or court-28 (court-26 and
+  court-29 cannot see those spots).
+- Lamp 2 is now at (86.2,85.2), triangulated with court-28. In this view it is about 4 % right of the photo lamp.

@@ -1,0 +1,12 @@
+pose  x 84.64  z 92.71  eye 1.97  yaw 152.8  pitch 5.3  hfov 74.0
+  Snell green sculpture column, base on the entry terrace (T 1.1) du     +8  dv     +3
+  Snell tower W corner, roof 22.8    du    -11  dv    -10
+  rose (concentric setts) centre, photo ring centre du     +0  dv     -1
+  Snell NW stair bottom-step edge at photo u640 (point on the undercroft-plan edge (81.18,126.25)-(68.07,133.74), iterated) du     +1  dv     +8
+rms 9.7 px = 0.48 % of width  -> OK
+shot.mjs cam (feet y, vfov for 16:9): 84.64,0.29,92.71,152.8,5.3,45.9
+  project kidney-planter acorn lamp (75.6,112.1), post foot on soil (photo u1120 v782; placed from a guessed pose in round 4) u   949  v   787
+  project kidney-planter acorn lamp, globe (photo u1124 v520; placed from a guessed pose in round 4) u   950  v   555
+  project kidney planter E tip, cap top outer (photo u748 v765; curved end = tangent point, not the tip) u   713  v   787
+  project SE planter W tip cap (86.2,111.5) u   163  v   810
+  project lamp 5 banners (88.9,117.0) globe u     0  v   559
