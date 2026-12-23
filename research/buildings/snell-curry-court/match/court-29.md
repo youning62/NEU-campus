@@ -89,3 +89,32 @@ Projections before modelling (pose at hfov 69.4, the earlier fit):
   round. At pose A the Curry facade now starts at u~1300, so it fills the right ~35 %, as in the photo. The new column
   projects to u1390 (photo 1350).
 - The Curry JS collider does not include the new column (Curry owner).
+
+## Round 8 (pose A, shot `r8-c29`; compare `refs/compare-court-29.png`)
+- **SE planter east end re-derived.** Cap-front points back-projected at cap height +0.45 over the walk; this height checks
+  against the wall base at u815: base y 0 and cap y 0.45 both give (106.9,108.3).
+
+  | point (photo px) | position |
+  |---|---|
+  | (560,1110) | (109.22,110.72) |
+  | (620,1060) | (108.88,110.38) |
+  | (700,1000) | (108.35,109.81) |
+  | (760,950) | (107.71,109.17) |
+  | (815,905) | (106.89,108.33) |
+  | beyond the stair, ±0.9 m: (900,860) | (105.78,106.93) |
+  | (1000,815) | (104.01,104.47) |
+
+  - The NE edge is now one Catmull-Rom curve through these points; the far part follows the BPDA 3D wall's inner face.
+  - Projected back onto the photo, the new edge lies on the cap front from the bottom-left to the far stair.
+  - The photo shows mulch at the left frame edge at (106.7,111.7), (103.9,111.5) and (98.7,111.0). So the bed's south
+    side now runs W at z 112.2–113.3, outside the left frame edge.
+  - The round-6 narrow tongue (the zig-zag) and the notch at (98.7,106.8) are gone. The seat drum moved to (108.15,112.15).
+
+| # | element | offset (game minus photo) | pos | orient | scale | count | material |
+|---|---|---|---|---|---|---|---|
+| 1 | SE planter wall, walk side | one smooth curve, within ~3 % u near the bottom edge | ok | ok | ok | 1 | ok |
+| 2 | seat drum | just below the frame bottom-left (photo: in the corner) | ~ok | – | ok | 1 | ok |
+| 3 | path stair + rails | position within ~4 % | ok | treads ~4° off; rails seen ~15° less obliquely; game has a ~2 m paved notch in front of the flight, photo flight starts at the wall line beside a round granite drum | ok | 2 | ok, looped double rails |
+| 4 | trees, middle | bare deciduous; the round-7 spruce at u~1020 removed | ok | – | ok | – | ok |
+| 5 | fat leafy trees u~150–500 | **not this module**: streetscape `tree-lindenFar` / `tree-pinoak` at x 25–44 (raycast) | | | | | |
+| 6 | Curry corner (round 7) | ok | ok | ok | ok | 2 columns | ok |

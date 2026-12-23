@@ -72,3 +72,20 @@ shot.mjs cam (feet y, vfov for 16:9): 98.94,0.00,85.65,125.9,5.3,73.5
   module's paving and the ground, with no site-core surface. It shows at night too, so it is not shadow acne. Cause: MASK2's
   west edge (x 95.65) left the walk strip beside the round-6 trimmed island (x ~94.9) outside the cap. MASK2 now follows
   x 94.5. Gone in the round-7 shot.
+
+## Round 8 (refit pose, shot `r8-c28`; compare `refs/compare-court-28.png`)
+- Spruce removed: LiDAR crown (85.2,86.2,18.6 m, d/h 0.33) is now a bare oval tree (`NOT_CONIFER`). court-28 and court-29 both
+  show bare deciduous trees there.
+- Second white birch added in the island's south half at (92.45,86.45), a multistem with leaning stems. Placed where the
+  court-28 trunk rays (u1255 and u1320, bases v770–790) cross court-27's near trunk ray (u800, base v845) at (92.4,86.3).
+  The court-28 trunk at u875 crosses court-27's clump (u730) at (92.49,91.05), the existing island birches.
+- Boulders: pale grey granite (texture base 176,174,168; vertex grey 0.92–1.05), rounded (ry 0.62–0.8 of the half size,
+  crown only slightly flattened), 0.6–1.0 m, sitting on the mulch. The whole east curb is now lined densely; before, the
+  x 94.0–94.8 run was sparse.
+
+| # | element | result | pos | orient | scale | count | material |
+|---|---|---|---|---|---|---|---|
+| 4 | dark spruce, right | removed | – | – | – | 0 | – |
+| 5 | boulders along the curb | big pale rounded stones shoulder to shoulder along the near curb | ok | ok | ok (0.6–1.0 m) | ~10 in view | ok, slightly cooler than the photo |
+| 6 | birch trunks u~410 and u~600–660 (960 px) | both present, trunks read white | ok | ok | ok | 2 groups | ok |
+| – | near island curb | still the round-7 CHECK residual (ultra-wide corner) | | | | | |

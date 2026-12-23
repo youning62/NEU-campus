@@ -82,3 +82,8 @@ are kept in the gitignored `refs/user-2026-12/` folders and are reference only.
    three modules.
 13. **Acorn lamp at the Curry corner (court-29, right edge).** A black acorn lamp at about (112, 110) is not in the
    photo. It is not in this module; it is from site-core-paths or Curry.
+
+14. **Leafy far trees in court-29 (streetscape).** At the court-29 pose, two fat leafy green crowns fill u~150–500
+    (2000 px). A raycast says they are `streetscape` `tree-lindenFar` (34.6, 92.5) and `tree-pinoak` (43.6, 90.0), 70–80 m
+    away, seen through the court. The owner's winter photos show only bare trees there. Streetscape owner: a winter or bare
+    variant, or thinner crowns, there.

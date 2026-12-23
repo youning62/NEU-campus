@@ -48,11 +48,30 @@ HB = [(91.7, 74.7), (82.0, 57.6), (82.6, 51.0), (84.0, 51.0), (85.1, 56.0), (86.
 ISLAND = [(93.6, 82.7), (89.2, 88.8), (89.0, 89.7), (89.1, 90.5), (89.7, 91.5), (91.5, 93.8), (92.5, 94.3), (93.9, 94.4), (95.6, 94.5),
           (96.1, 94.35), (96.55, 93.75), (96.7, 92.6), (96.45, 91.2), (95.95, 89.7), (95.3, 88.4), (94.8, 87.3), (94.8, 85.6), (94.9, 83.8), (95.05, 82.7), (95.0, 82.0), (94.3, 82.1)]
 # walk side bulges and sweeps to the stair (court-28); N end east side from the court-27 pose_fit curb back-projection (x 95.1-95.2 outer)
-SE_BED = [(93.0, 99.5), (94.2, 98.6), (96.4, 98.3), (98.2, 98.3), (99.6, 98.8), (100.9, 99.8), (104.4, 103.5), (106.2, 105.5),
-          (106.9, 106.4), (107.6, 108.4), (108.5, 110.3), (109.3, 111.4), (109.1, 111.9), (108.5, 111.8), (107.1, 110.4),
-          (105.6, 108.9), (101.6, 109.2), (98.7, 106.8), (92.3, 114.2), (90.1, 115.2), (89.1, 115.1), (87.8, 114.5),
+def catmull(pts, n=5):
+    """Catmull-Rom through the control points (open), n samples per span: smooth curbs"""
+    P = [pts[0]] + list(pts) + [pts[-1]]; out = []
+    for k in range(1, len(P) - 2):
+        p0, p1, p2, p3 = (np.array(P[k + d]) for d in (-1, 0, 1, 2))
+        for t in np.linspace(0, 1, n, endpoint=False):
+            q = 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3)
+            out.append((round(float(q[0]), 3), round(float(q[1]), 3)))
+    return out + [tuple(pts[-1])]
+
+
+# round 8: east end re-derived from court-29 (pose A) cap-front back-projection at cap height +0.45 over the walk:
+# (109.22,110.72) (108.88,110.38) (108.35,109.81) (107.71,109.17) (106.89,108.33), beyond the stair (105.78,106.93)
+# (104.01,104.47) (far, +-0.9 m) and the BPDA 3D wall's inner face. One smooth curve from the rose side to the tip by
+# the camera; the tip turns round into the seat drum. The south side runs W outside court-29's left frame edge: the photo
+# shows mulch at (106.7,111.7) (103.9,111.5) (98.7,111.0), so the round-6 narrow tongue and the notch at (98.7,106.8)
+# are gone.
+SE_NE = catmull([(98.2, 98.3), (99.6, 98.8), (100.9, 99.8), (103.1, 102.7), (105.0, 105.5), (106.85, 108.2), (108.3, 109.75),
+                 (109.35, 110.75), (109.7, 111.5), (109.5, 112.0), (109.1, 112.2)], 5)
+SE_S = catmull([(109.1, 112.2), (108.0, 112.2), (106.5, 112.25), (104.0, 112.45), (101.0, 112.65), (97.5, 113.3), (92.3, 114.2)], 4)
+SE_BED = [(93.0, 99.5), (94.2, 98.6), (96.4, 98.3)] + SE_NE + SE_S[1:-1] + [(92.3, 114.2), (90.1, 115.2), (89.1, 115.1), (87.8, 114.5),
           (87.0, 113.8), (86.3, 112.3), (86.2, 111.2), (86.5, 109.7), (87.2, 108.8), (88.5, 107.8), (89.6, 106.8), (90.7, 105.5),
           (91.5, 104.0), (92.2, 102.3), (92.5, 100.7)]
+SE_ROSE0 = SE_BED.index((92.3, 114.2))      # start of the rose-facing (west) edge, for the boulders
 KIDNEY = [(66.2, 112.2), (67.9, 114.0), (69.8, 115.5), (71.4, 116.5), (73.2, 117.2), (75.0, 117.2), (76.8, 116.8), (78.0, 115.4),
           (78.8, 113.7), (79.0, 112.5), (78.6, 110.7), (77.7, 109.2), (76.3, 108.2), (74.8, 107.0), (73.5, 105.5), (72.5, 103.9),
           (71.9, 102.2), (71.5, 100.4), (71.0, 99.3), (70.0, 98.6), (62.1, 97.5), (61.0, 98.0), (60.1, 99.0), (59.9, 100.8),
@@ -340,12 +359,21 @@ def tube(mat, pts3, r=0.024, n=6, col=(1, 1, 1)):
 STEEL, BLACK, BIGB, BIGT = (0.80, 0.81, 0.82), (0.07, 0.07, 0.075), (0.22, 0.24, 0.25), (0.62, 0.64, 0.66)
 
 
-def rail(path2, yfn, h=0.9, loops=True, posts=None):
+def rail(path2, yfn, h=0.9, loops=True, posts=None, double=False):
     """stainless pipe handrail along a 2D path; heights follow yfn(x,z)+h; looped (returning) ends"""
     ln = LineString(path2)
     n = max(2, int(ln.length / 0.4) + 1)
     top = [(p.x, yfn(p.x, p.y) + h, p.y) for p in (ln.interpolate(i / (n - 1), normalized=True) for i in range(n))]
     pts = list(top)
+    if double:   # round 8 (court-29): closed loop rail, top rail + lower rail joined by semicircular ends
+        D = 0.36; R = D / 2; low = [(x, y - D, z) for x, y, z in top]; pts = list(top)
+        for end, seq in ((-1, low[::-1]), (0, top[:1])):
+            a_ = np.array(top[end]); b_ = np.array(top[-2] if end == -1 else top[1]); d = a_ - b_; d[1] = 0; d /= (np.linalg.norm(d) or 1)
+            c = a_ - np.array([0, R, 0])
+            arcp = [tuple(c + d * R * math.sin(t) + np.array([0, R * math.cos(t), 0])) for t in np.linspace(0, math.pi, 9)[1:-1]]
+            if end == 0: arcp = arcp[::-1]                     # start end: from the lower rail back up to the top
+            pts += arcp + list(seq)
+        loops = False
     if loops:
         for end, sgn in ((0, 1), (-1, -1)):
             a = np.array(top[end]); b = np.array(top[end + sgn if end == 0 else end - 1])
@@ -596,7 +624,7 @@ for end in (0, 1):
     L = n / 3
     for o in (-1.05, 1.05):
         tA, tB = (0.05, L + 0.3) if end == 0 else (RL - L - 0.3, RL - 0.05)
-        rail([RP(tA, o * 0.9), RP(tB, o * 0.9)], lambda x, z, end=end, yb=yb, L=L: yb + (YP - yb) * min(1, max(0, (rp.project(Point(x, z)) if end == 0 else RL - rp.project(Point(x, z))) / L)), 0.9)
+        rail([RP(tA, o * 0.9), RP(tB, o * 0.9)], lambda x, z, end=end, yb=yb, L=L: yb + (YP - yb) * min(1, max(0, (rp.project(Point(x, z)) if end == 0 else RL - rp.project(Point(x, z))) / L)), 0.9, double=(end == 1))   # east end: looped double rails (court-29)
 # path edge walls (the planting either side sits at the planter soil level)
 for o in (-1.0, 1.0):
     a, b = RP(RP_T0, o), RP(RP_T1, o)
@@ -663,12 +691,12 @@ def boulder(cx, cz, y, size, flat, seed):
     """rounded glacial boulder: subdivided icosphere, low-frequency noise, squashed, random yaw / tilt, half buried"""
     V, F = ICO2; r = random.Random(seed)
     waves = [(np.array([r.gauss(0, 1) for _ in range(3)]), r.uniform(1.5, 3.2), r.uniform(0, 6.3), r.uniform(0.05, 0.11)) for _ in range(5)]
-    rx, rz = size / 2 * r.uniform(1.0, 1.25), size / 2 * r.uniform(0.7, 0.95)
-    ry = size / 2 * (r.uniform(0.35, 0.45) if flat else r.uniform(0.5, 0.68))   # round 6: slab-like, 0.15-0.25 m showing
-    cut = r.uniform(0.45, 0.65)                                     # low flat slab top: squash everything above cut*ry
+    rx, rz = size / 2 * r.uniform(1.0, 1.2), size / 2 * r.uniform(0.75, 0.95)
+    ry = size / 2 * (r.uniform(0.5, 0.6) if flat else r.uniform(0.62, 0.8))    # round 8: rounded, 0.35-0.6 m showing (court-28)
+    cut = r.uniform(0.7, 0.9)                                       # only a slightly flattened crown
     yaw, tx, tz = r.uniform(0, 6.3), r.uniform(-0.3, 0.3), r.uniform(-0.3, 0.3)
     cy, sy = math.cos(yaw), math.sin(yaw)
-    ycen = y - ry * r.uniform(0.15, 0.3)                            # embedded in the mulch: base hidden (round 6)
+    ycen = y - ry * r.uniform(0.05, 0.2)                            # sits on the mulch, base just hidden (round 8)
     pts, uvs = [], []
     for v in V:
         v = np.array(v); k = 1.0 + sum(a * math.sin(f * float(np.dot(v, w / (np.linalg.norm(w) + 1e-9))) * 3 + ph) for w, f, ph, a in waves)
@@ -677,21 +705,21 @@ def boulder(cx, cz, y, size, flat, seed):
         ly, lz = ly + lz * tz, lz - ly * tz; ly, lx = ly + lx * tx, lx - ly * tx    # small tilt
         pts.append((cx + lx * cy - lz * sy, ycen + ly, cz + lx * sy + lz * cy))
         uvs.append((0.5 + math.atan2(v[2], v[0]) / (2 * math.pi), 0.5 + v[1] * 0.5))
-    g = r.uniform(0.8, 1.0); warm = r.uniform(0.0, 0.07)            # grey-brown, some warmer
+    g = r.uniform(0.92, 1.05); warm = r.uniform(0.0, 0.04)          # round 8: pale grey granite (court-28)
     add_tris('boulder', pts, [tuple(f) for f in F], uvs, (g * (1 + warm), g, g * (1 - warm)))
 def boulders_edge(ring, yfn, seed, n_target):
     """varied stones (0.5-1.2 m) along the curb: uneven gaps, some touching / overlapping, some laid flat"""
     r = random.Random(seed); ln = LineString(offset_ring(ring, -0.5) + [offset_ring(ring, -0.5)[0]])
     d = r.uniform(0, 0.8); i = 0; P = Polygon(ring)
     while d < ln.length - 0.4:
-        size = min(1.25, max(0.5, r.gauss(0.88, 0.2)))
+        size = min(1.05, max(0.6, r.gauss(0.85, 0.14)))      # round 8: 0.6-1.0 m (court-28)
         p = ln.interpolate(d); off = r.uniform(-0.15, 0.35)
         a, b = ln.interpolate(max(0, d - 0.2)), ln.interpolate(min(ln.length, d + 0.2)); t = math.atan2(b.y - a.y, b.x - a.x)
         q = (p.x - math.sin(t) * off, p.y + math.cos(t) * off)
         if not P.contains(Point(q)): q = (p.x + math.sin(t) * off, p.y - math.cos(t) * off)
         boulder(q[0], q[1], yfn(*q), size, r.random() < 0.3, seed * 1000 + i); i += 1
-        walk_side = q[0] > 94.8 or q[1] > 92.8             # the walk / stair side is lined densely (court-27/28)
-        d += size * r.uniform(0.55, 1.15) * (0.72 if walk_side else 3.4)
+        walk_side = q[0] > 94.0 or q[1] > 92.8             # the walk / stair side is lined densely (court-27/28; round 8: whole east curb)
+        d += size * r.uniform(0.75, 1.2) * (0.95 if walk_side else 3.4)
     return i
 print('island boulders', boulders_edge(ISLAND, lambda x, z: island_y(x, z) + 0.16, 5, 25))
 # brick band (soldier course) on the walk side of the island curb
@@ -699,7 +727,7 @@ _band = Polygon(ISLAND).buffer(0.3, join_style='mitre').difference(Polygon(ISLAN
 _iring = LineString(ISLAND + [ISLAND[0]])
 flat_poly_grid('brickwall', _band, lambda x, z: ground_y(x, z) + 0.006, 0.8,
                lambda x, z: (_iring.distance(Point(x, z)) * 0.5, _iring.project(Point(x, z)) * 0.65))   # bricks across the band
-seg = Polygon(SE_BED[12:] + SE_BED[:1])
+seg = Polygon(SE_BED[SE_ROSE0:] + SE_BED[:1])
 boulders_along(list(seg.exterior.coords)[:-1], 10, 0.38, 0.55, 0.7, lambda x, z: se_soil(x, z), 2)
 boulders_along(CDB, 5, 0.25, 0.4, 0.45, Y0 + 0.14, 3)
 boulders_along(list(CB.exterior.coords)[:-1], 5, 0.22, 0.35, 0.4, Y0 + 0.12, 4)
@@ -774,6 +802,7 @@ LIDAR_TREES = [(97.9, 103.6, 17.0, 16.2), (92.4, 111.9, 17.6, 10.7), (85.4, 108.
                (71.6, 88.6, 16.8, 5.1), (87.0, 91.5, 16.8, 7.2), (92.7, 91.4, 15.6, 5.0), (68.2, 92.4, 14.5, 6.3), (66.8, 101.8, 14.2, 11.3),
                (70.2, 109.4, 14.8, 8.5), (75.8, 113.0, 13.7, 9.0)]
 BIRCH = {(85.4, 108.6): 9.0}
+NOT_CONIFER = {(85.2, 86.2)}   # round 8: court-28/29 show bare deciduous trees there, no spruce
 SKIP_LIDAR = {(92.7, 91.4), (96.1, 86.8)}      # island crowns: replaced by the slim birches below (court-27/28)          # white multistem clumps (court-27 island, court-28 SE-planter edge)
 EXTRA_BIRCH = [(92.4, 90.9, 10.5), (91.5, 91.9, 9.5), (90.4, 89.8, 8.5)]   # 3 slim single-trunk birches (court-27/28)
 tree_trunks = []
@@ -793,7 +822,7 @@ for i, (x, z, h, d) in enumerate(LIDAR_TREES):
         hh = BIRCH.get((LIDAR_TREES[i][0], LIDAR_TREES[i][1]), 10.0)
         PLANTS.append({'t': 'tree', 'form': 'multistem', 'seed': 300 + i, 'h': hh, 'dbh': 0.12, 'bark': '#d8d4cc', 'x': round(x, 2), 'y': y, 'z': round(z, 2)})
         tree_trunks.append(((x, z), 1.0))
-    elif d / h < 0.34:
+    elif d / h < 0.34 and (LIDAR_TREES[i][0], LIDAR_TREES[i][1]) not in NOT_CONIFER:
         PLANTS.append({'t': 'conifer', 'kind': 'spruce', 'seed': 300 + i, 'h': round(min(h, 16.0), 1), 'x': round(x, 2), 'y': y, 'z': round(z, 2)})
         tree_trunks.append(((x, z), 1.6))
     else:
@@ -806,6 +835,11 @@ for i, (x, z, h, d) in enumerate(LIDAR_TREES):
 for j, (x, z, hh) in enumerate(EXTRA_BIRCH):
     PLANTS.append({'t': 'tree', 'form': 'columnar', 'seed': 380 + j, 'h': hh, 'dbh': 0.09, 'bark': '#d8d4cc', 'x': x, 'y': SOIL_Y['ISLAND'], 'z': z, 'crown_base': 3.0})
     tree_trunks.append(((x, z), 0.7))
+# round 8: second white birch (one upright + leaning stems) in the island's south half: court-28 trunks at u1255/1320
+# (base v 770-790) intersected with court-27's near trunk (u800, base v845) -> (92.4, 86.3)
+PLANTS.append({'t': 'tree', 'form': 'multistem', 'seed': 391, 'h': 9.0, 'dbh': 0.11, 'bark': '#d8d4cc', 'x': 92.45, 'y': SOIL_Y['ISLAND'], 'z': 86.45})
+tree_trunks.append(((92.45, 86.45), 0.9))
+PL['circles'].append({'x': 92.45, 'z': 86.45, 'r': 0.25, 'y0': 0, 'y1': 3.0})
 # dense dark rhododendron masses (snell-35/36, court-27): touching, 1.6-2.4 m tall; string lights on some (court-25..28)
 shrubs(soil['N_BED'], 1.7, 'rhodo', SOIL_Y['N_BED'], 11, 1.6, 2.4, 0.45, lit=0.25, avoid=tree_trunks)
 shrubs(soil['KIDNEY'], 1.7, 'rhodo', SOIL_Y['KIDNEY'], 18, 1.6, 2.3, 0.45, lit=0.1, avoid=tree_trunks)
@@ -849,7 +883,7 @@ for x, z, a in BINS:
     PL['circles'].append({'x': x, 'z': z, 'r': 0.42, 'y0': 0, 'y1': 1.3})
 # round granite seat drum at the SE planter tip (court-29, back-projected from the pose_fit pose: cap top 108.6,112.1)
 # and granite block seat by the Curry door (court-26)
-_DX, _DZ = 108.6, 111.95
+_DX, _DZ = 108.15, 112.15   # round 8: court-29 drum top back-projects to (108.03,111.57) at +0.45
 _yd = ground_y(_DX, _DZ)
 prism('granite', _DX, _DZ, 0.55, _yd - 0.3, _yd + 0.46, 20, uvs_scale=0.66)
 PL['circles'].append({'x': _DX, 'z': _DZ, 'r': 0.55, 'y0': min(0, _yd), 'y1': round(_yd + 0.46, 3)})
@@ -1019,7 +1053,7 @@ def tex_boulder():   # mottled grey / white granite: soft cloudy tone + dark mic
     for sc, amp in ((64, 26), (16, 14), (4, 8)):
         n = rng.normal(0, 1, (W // sc + 2, W // sc + 2)); n = np.array(Image.fromarray(((n + 3) * 40).clip(0, 255).astype(np.uint8)).resize((W + 2 * sc, W + 2 * sc), Image.BICUBIC))[sc:sc + W, sc:sc + W]
         base += (n / 120.0 - 1.0) * amp
-    a = np.zeros((W, W, 3)); a[:] = (138, 132, 122); a += base[..., None]          # round 6: grey-brown (court-28)
+    a = np.zeros((W, W, 3)); a[:] = (176, 174, 168); a += base[..., None]          # round 8: pale grey granite (court-28)
     for col, n, rr in (((58, 54, 50), 5000, 1.6), ((190, 186, 176), 2200, 1.8), ((112, 102, 90), 3500, 1.5)):
         xs, ys = rng.integers(0, W, n), rng.integers(0, W, n)
         for x, y in zip(xs, ys):
