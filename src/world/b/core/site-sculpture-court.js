@@ -78,7 +78,7 @@ export async function build(ctx) {
   C.addPolygon(PLAN.pond, 0, 0.35);                                                    // pond + stone edge
   C.addPolyline(pr.chainfence.filter((_, i) => i % 4 === 0), 0, 0.75);
   for (const [x, z, r] of pr.boulders) C.addCircle(x, z, r, 0, 0.6, 6);
-  { const [x, z, a] = pr.booth; C.addBox(x, z, 2.2, 1.8, -a, 0, 3.0); }
+  { const [x, z, a] = pr.booth; C.addBox(x, z, 2.3, 2.3, -a, 0, 3.0); }                 // guard booth (2.2 m square + trim)
   for (const [x, z] of pr.delineators) C.addCircle(x, z, 0.12, 0, 1.0, 6);
   { const [[a, b], [c, d]] = pr.barrier; C.addPolyline([[a, b], [c, d]], 0, 1.1); }
 
@@ -97,6 +97,7 @@ export async function build(ctx) {
   for (const [x, z, a, by] of pr.trucks) tBox(x, z, a, by, 7.0, 2.45, -0.2);
   { const [x, z, a, by] = pr.compactor; tBox(x, z, a, by, 3.7, 2.2, 0); }
   for (const [x, z, a] of pr.chillers) C.addBox(x, z, 7.2, 2.5, -a, DY, DY + 3.6);
+  if (pr.dockx) C.addPolygon(pr.dockx.poly, DY, pr.dockx.top);                          // one-storey dock extension (doors on its face)
   C.addPolyline(pr.scrim, DY, DY + 2.05);                                           // scrim fence + banner
   // walkable: the ramp and the dock floor sit below the ground plane; the engine's walkable.heightAt never returns
   // less than 0, so inside the pit outline the surface height comes from here (wrapper, pit polygon only)

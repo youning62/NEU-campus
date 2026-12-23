@@ -215,7 +215,7 @@ def curb_line(bk, pts, w, y0, y1, side=0.0, col=WHITE):
 C = {k: vcol(v) for k, v in dict(lawn='#86a456', mulch='#6f513a', fill='#8f8a62', conc='#dedbd3', flag='#b5b0a5', shrub='#4b6e3c', yew='#3d5e32',
      rock='#a59f94', rock2='#8a847a', black='#1c1d1e', white='#e8e8e4', bench='#eeeeea', bronze='#5f8f78', bronze2='#4f7c66', red='#b4262c',
      sphere='#1a1a1b', ped='#e6e4de', basin='#3a3936', booth='#a3a7a9', slate='#4a4d52', orange='#f06a14', truck='#f2f2ef', cab='#e9e9e5',
-     glass='#2a3038', tyre='#151515', dockwall='#d0cdc4', wasph='#ad9b8b', rasph='#b29f8e', pasph='#6e6a66', bark='#5a524a', birchb='#dcd8cf', needle='#2f4a2e', needle2='#3a5636', rbark='#7a5a44', door='#6e7072', bumper='#141414', chill='#efefec', fan='#2c2e30', frame='#dcdcd6',
+     glass='#2a3038', tyre='#151515', dockwall='#d0cdc4', wasph='#ad9b8b', rasph='#77736f', pasph='#6e6a66', bark='#5a524a', birchb='#dcd8cf', needle='#2f4a2e', needle2='#3a5636', rbark='#7a5a44', door='#6e7072', bumper='#141414', chill='#efefec', fan='#2c2e30', frame='#dcdcd6',
      scrim='#202022', wood='#7a5a3a', water='#203a3a', galv='#a6aaad', stain='#c9ccd0', post='#202020', pond_edge='#7d776c', bigbelly='#6a6f73').items()}
 
 # ================================================================== court surfaces (at grade)
@@ -307,9 +307,10 @@ if 'pts' in sw:   # smooth the measured points (Chaikin) -> curved wall closing 
 else:
     cx, cz = sw['c']; n = 18
     arc = [(cx + math.cos(sw['a0'] + (sw['a1'] - sw['a0']) * i / n) * sw['r'], cz + math.sin(sw['a0'] + (sw['a1'] - sw['a0']) * i / n) * sw['r']) for i in range(n + 1)]
-curb_line(BK['brick'], arc, 0.46, 0.0, 0.42)                 # red brick seat-wall body (court-15)
-curb_line(BK['granite'], arc, 0.58, 0.40, 0.50)               # thick granite cap, overhanging ...
-curb_line(BK['granite'], arc, 0.46, 0.50, 0.54)               # ... with a rounded (stepped) top
+curb_line(BK['brick'], arc, 0.46, 0.0, 0.40)                 # red brick seat-wall body (court-15), ~3 m of arc
+curb_line(BK['granite'], arc, 0.60, 0.38, 0.48)               # thick granite cap overhanging the brick ~7 cm ...
+curb_line(BK['granite'], arc, 0.54, 0.48, 0.53)               # ... rounded off in two steps
+curb_line(BK['granite'], arc, 0.42, 0.53, 0.555)
 from shapely.geometry import Polygon as _SP, Point as SPt
 # ------------------------------------------------------------------ tall trees (hand-modelled; bare in winter, conifers)
 trnd = random.Random(11)
@@ -354,17 +355,23 @@ KB = treekit.Batch('site-sculpture-court:trees')
 for ti, (k, x, z, h, r) in enumerate(pr.get('trees', [])):
     y0 = YBED if any(_SP(b).contains(SPt(x, z)) for b in P['beds']) else 0.0
     loc = (x, -z, y0); sd = 100 + ti
-    if k == 'decid' and r >= 0.33: KB.bare_tree(sd, h, dbh=0.6, form='oval', loc=loc, crown_base=8.0, bark='#8c8478')   # court-22 mature trunk: clear to ~8 m
+    if k == 'decid' and r >= 0.33: KB.bare_tree(sd, h, dbh=0.72, form='oval', loc=loc, crown_base=8.0, bark='#7d766c')   # court-22 mature trunk ~0.7 m dbh   # court-22 mature trunk: clear to ~8 m
     elif k == 'decid': KB.bare_tree(sd, h, dbh=min(0.7, 2 * r * 1.1), form='oval', loc=loc)
-    elif k == 'multi': KB.bare_tree(sd, h, dbh=0.13, form='multistem', loc=loc, bark='#8f8a83')
+    elif k == 'multi':   # court-15: 5-stem clump, light bark (pick a seed whose stem draw gives 5)
+        for sd5 in range(sd, sd + 400):
+            q = random.Random(sd5); [q.uniform(0.9, 1.1) for _ in range(3)]; q.uniform(0.9, 1.1)
+            if q.randint(3, 5) == 5: break
+        KB.bare_tree(sd5, h, dbh=0.16, form='multistem', loc=loc, bark='#b3aca0')
     elif k == 'birch': KB.bare_tree(sd, h, dbh=0.1, form='multistem', loc=loc, bark='#d8d4cc')
     elif k == 'conifer': KB.conifer(sd, h, kind='yew' if h < 3.5 else ('fir' if ti % 2 else 'spruce'), loc=loc)
     elif k == 'redwood': KB.conifer(sd, h, kind='dawn_redwood', loc=loc)
+    elif k == 'dconifer':   # court-22: dense conical evergreen at the island tip (two overlapping spruce card sets)
+        KB.conifer(sd, h, kind='spruce', loc=loc); KB.conifer(sd + 50, h * 0.92, kind='spruce', loc=(loc[0] + 0.15, loc[1] - 0.1, loc[2]))
 # sculptures (stylised impressions)
 s_ = pr['sphere']; x, z = s_['c']
-cyl(BK['tint'], x, z, 0.0, s_['basin'], s_['basin'], 0.32, 32, C['basin']); cyl(BK['metal'], x, z, 0.32, s_['basin'] - 0.25, s_['basin'] - 0.25, 0.005, 32, C['water'])
-cyl(BK['vc'], x, z, 0.3, 0.55, 0.45, 0.45, 16, C['basin'])
-sphere(BK['vc'], x, z, 0.45 + s_['r'] * 0.98, s_['r'], 24, 14, C['sphere'])
+cyl(BK['tint'], x, z, 0.0, s_['basin'], s_['basin'], 0.22, 32, C['basin']); cyl(BK['metal'], x, z, 0.22, s_['basin'] - 0.18, s_['basin'] - 0.18, 0.005, 32, C['water'])
+cyl(BK['vc'], x, z, 0.2, 0.5, 0.42, 0.3, 16, C['basin'])
+sphere(BK['vc'], x, z, 0.3 + s_['r'] * 0.98, s_['r'], 24, 14, C['sphere'])
 for x, z, a in pr['plaques']:
     box(BK['granite'], x, z, 0.0, 0.5, 0.35, 0.32, a, WHITE); box(BK['vc'], x, z + 0.0, 0.32, 0.36, 0.22, 0.012, a, C['bronze2'])
 x, z, a = pr['red_steel']   # red steel: disc + struts + spikes
@@ -410,8 +417,8 @@ for i in range(0, len(cp) - 4, 4):
 # shrubs (yews / rhododendrons; some with string lights)
 for si, sh in enumerate(pr['shrubs']):
     x, z, r, h, lit = sh[:5]
-    if len(sh) > 5:   # hosta clumps (court-15 crescent): low cut-back winter clumps
-        KB.shrub(500 + si, kind='winter_bare', size=0.45, loc=(x, -z, YBED)); continue
+    if len(sh) > 5:   # low shrubs in the court-15 crescent mulch
+        KB.shrub(500 + si, kind='boxwood', size=0.6, loc=(x, -z, YBED)); continue
     kind = 'rhodo' if (lit or rnd.random() < 0.4) else 'boxwood'
     size = max(0.8, h * (1.25 if kind == 'rhodo' else 1.0))
     KB.shrub(500 + si, kind=kind, size=size, loc=(x, -z, YBED))
@@ -424,14 +431,33 @@ for si, sh in enumerate(pr['shrubs']):
 
 # ================================================================== guard booth + ramp-top dressing (at grade)
 x, z, a = pr['booth']; c, s = math.cos(a), math.sin(a)
-box(BK['tint'], x, z, 0.0, 2.2, 1.8, 2.45, a, C['booth'])
-box(BK['vc'], x, z, 2.45, 2.5, 2.1, 0.08, a, C['slate'])
-for k in range(4):   # hipped slate roof as a stepped pyramid
-    box(BK['vc'], x, z, 2.53 + k * 0.11, 2.4 - k * 0.5, 2.0 - k * 0.42, 0.11, a, C['slate'])
-for sd in (1, -1):   # windows (dark glass, lit at night via a small inner lamp panel)
-    box(BK['vc'], x - s * 0.91 * sd, z + c * 0.91 * sd, 1.0, 1.2, 0.04, 0.9, a, C['glass'])
-box(BK['lamp'], x, z, 2.3, 0.5, 0.3, 0.04, a, WHITE)
-box(BK['vc'], x + c * 1.11, z + s * 1.11, 0.0, 0.04, 0.9, 2.05, a, C['door'])
+# round 6: small guard booth from photo court-24: 2.2 x 2.2 m on a concrete pad, grey horizontal clapboard, white corner
+# trim, dark shingled hip roof with a small overhang, large sliding window on the stair (-v, ENE) side with a red/white
+# plaque under it, door on the +u side
+def BP(u, v): return (x + c * u - s * v, z + s * u + c * v)
+YP = 0.15
+box(BK['vc'], x, z, 0.0, 2.7, 2.7, YP, a, C['conc'])                                   # concrete pad
+box(BK['tint'], x, z, YP, 2.2, 2.2, 2.3, a, vcol('#9da2a5'))                          # siding body
+for k in range(14):                                                                   # clapboard shadow lines
+    yk = YP + 0.12 + k * 0.155
+    box(BK['vc'], x, z, yk, 2.215, 2.215, 0.018, a, vcol('#7f8487'), faces=('f0', 'f1', 'f2', 'f3'))
+for su in (-1, 1):
+    for sv in (-1, 1):
+        px_, pz_ = BP(su * 1.08, sv * 1.08); box(BK['vc'], px_, pz_, YP, 0.1, 0.1, 2.3, a, WHITE)   # corner trim
+box(BK['vc'], x, z, YP + 2.22, 2.26, 2.26, 0.1, a, WHITE)                               # fascia
+px_, pz_ = BP(0.0, -1.105)                                                            # stair side: big sliding window
+box(BK['vc'], px_, pz_, YP + 0.95, 1.5, 0.03, 1.0, a, C['glass'])
+for du in (-0.78, 0.0, 0.78): box(BK['vc'], *BP(du, -1.12), YP + 0.9, 0.07, 0.04, 1.1, a, WHITE)
+for dy in (0.9, 1.97): box(BK['vc'], *BP(0.0, -1.12), YP + dy, 1.62, 0.05, 0.07, a, WHITE)
+box(BK['vc'], *BP(0.0, -1.14), YP + 0.86, 1.7, 0.12, 0.04, a, WHITE)                   # sill
+box(BK['vc'], *BP(0.15, -1.125), YP + 0.42, 0.32, 0.02, 0.3, a, WHITE)                 # plaque (white) ...
+box(BK['vc'], *BP(0.15, -1.13), YP + 0.62, 0.32, 0.02, 0.08, a, vcol('#c8202a'))       # ... with a red band (no text)
+box(BK['vc'], *BP(1.115, 0.0), YP, 0.03, 0.85, 2.0, a, C['door'])                      # door (+u)
+for sv in (-1, 1): box(BK['vc'], *BP(0.3 * sv, 1.105), YP + 1.1, 0.7, 0.03, 0.7, a, C['glass'])   # small back windows
+box(BK['lamp'], x, z, YP + 2.2, 0.5, 0.3, 0.02, a, WHITE)
+for k in range(5):                                                                    # hip roof, shingles as stepped courses
+    w_ = 2.6 - k * 0.5
+    box(BK['vc'], x, z, YP + 2.32 + k * 0.12, w_, w_, 0.12, a, vcol('#3c3a39' if k % 2 else '#4a4745'))
 for x, z in pr['delineators']:
     cyl(BK['vc'], x, z, 0.0, 0.16, 0.16, 0.05, 8, C['black']); cyl(BK['vc'], x, z, 0.05, 0.05, 0.04, 1.0, 8, C['orange'])
     cyl(BK['vc'], x, z, 0.75, 0.052, 0.052, 0.08, 8, C['white'], top=False)
@@ -519,13 +545,24 @@ for i in range(len(pit)):
 fa = P['props']['facade']['a']; fu = P['props']['facade']['u']; fp = P['props']['facade']['p']
 def Fp(s_, t_): return (fa[0] + fu[0] * s_ + fp[0] * t_, fa[1] + fu[1] * s_ + fp[1] * t_)
 fyaw = math.atan2(fu[1], fu[0])
+DT = P['props'].get('dockx', {}).get('t', 0.0)
+# round 6: one-storey dock extension in front of Snell's facade (doors on its face; BPDA ortho: dark low roof)
+if 'dockx' in P['props']:
+    dx_ = P['props']['dockx']; s0_, s1_, top_ = dx_['s0'], dx_['s1'], dx_['top']
+    mx_, mz_ = Fp((s0_ + s1_) / 2, (DT - 0.3) / 2)
+    box(BK['tint'], mx_, mz_, DY, s1_ - s0_, DT + 0.3, top_ - DY, fyaw, vcol('#cdc9c0'), faces=('f0', 'f1', 'f2', 'f3'))
+    box(BK['vc'], mx_, mz_, top_, s1_ - s0_ + 0.1, DT + 0.4, 0.06, fyaw, vcol('#3b3c3e'))                       # dark membrane roof
+    box(BK['vc'], *Fp((s0_ + s1_) / 2, DT + 0.03), top_ - 0.25, s1_ - s0_ + 0.1, 0.1, 0.25, fyaw, vcol('#bdb9b0'))   # coping band
+    box(BK['vc'], *Fp((s0_ + s1_) / 2, DT + 0.02), DY + 2.95, s1_ - s0_ - 0.2, 0.06, 0.55, fyaw, vcol('#2c2e30'))  # louvre band over the doors
+    for k_ in range(int((s1_ - s0_) / 0.12)):
+        box(BK['vc'], *Fp(s0_ + 0.1 + k_ * 0.12, DT + 0.055), DY + 2.97, 0.03, 0.02, 0.5, fyaw, vcol('#55585a'))
 for s_ in P['props']['dockdoors']:
-    cx_, cz_ = Fp(s_, 0.03)
+    cx_, cz_ = Fp(s_, DT + 0.03)
     box(BK['vc'], cx_, cz_, DY + 0.0, 3.0, 0.04, 2.75, fyaw, C['door'])
     for k in range(10): box(BK['vc'], cx_, cz_, DY + 0.25 + k * 0.27, 3.0, 0.06, 0.02, fyaw, vcol('#5c5e60'))
     for sd in (-1.7, 1.7):
-        bx_, bz_ = Fp(s_ + sd, 0.15); box(BK['vc'], bx_, bz_, DY + 0.3, 0.25, 0.3, 0.6, fyaw, C['bumper'])
-    lx, lz = Fp(s_, 0.15); box(BK['lamp'], lx, lz, DY + 2.85, 0.35, 0.12, 0.1, fyaw, WHITE)
+        bx_, bz_ = Fp(s_ + sd, DT + 0.15); box(BK['vc'], bx_, bz_, DY + 0.3, 0.25, 0.3, 0.6, fyaw, C['bumper'])
+    lx, lz = Fp(s_, DT + 0.15); box(BK['lamp'], lx, lz, DY + 2.85, 0.35, 0.12, 0.1, fyaw, WHITE)
 # box trucks (white cab-over), compactor, chiller block on a steel stand, temporary banner fence
 def truck(x, z, a, DY, bk):
     """white cab-over box truck (owner photos court-22/24: Isuzu-type cab, tall white box backed into the dock)"""
@@ -631,6 +668,8 @@ pN, pS = P['pitN'], P['pitS']
 rampN = [p for p in pN if SP(ramp['poly']).buffer(0.05).contains(SPt(p))]
 floorN = [p for p in pN if not SP(ramp['poly']).buffer(0.05).contains(SPt(p)) or p == pN[1]]
 picket(P['tipfence'])   # black picket on island 22's south curb between the mouth's north bollard and the tip (court-22)
+# round 6: black picket along the island's ramp edge (court-22) = the island curb above the court-side grass strip
+picket([(p[4], p[5]) for p in P['nwall'] if p[3] > -0.85])   # where the wall is shallow (court-22 view); cable rail below
 # ---- court side (round 5): stepped concrete retaining wall (top ~1 m above the ramp, stepping down 0.45 m at a time,
 # flush with grade near the mouth), concrete wall cap, grass strip sloping from the island curb to the wall top, and a
 # galvanised pipe + cable rail on the wall top that follows it down
@@ -661,6 +700,7 @@ rp = []
 acc = 9.0
 for i, p_ in enumerate(NW):
     if i > 0: acc += math.dist(NW[i - 1][:2], p_[:2])
+    if p_[3] > -0.85: acc = 9.0; continue          # cable rail only where the wall top is >= 0.9 m down (picket above)
     if acc >= 1.75 or i == len(NW) - 1:
         rp.append((p_[0] + p_[6] * 0.12, p_[1] + p_[7] * 0.12, p_[3])); acc = 0.0
 for x, z, yt in rp: tube(BK['metal'], [(x, z, yt), (x, z, yt + 1.07)], 0.024, C['galv'])
