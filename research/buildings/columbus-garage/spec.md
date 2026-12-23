@@ -57,3 +57,51 @@ _TODO: architect/year/floors/materials, per-facade bay rhythm, windows, bands, e
 *Roof:* stall striping and 10 twin-head light poles; the Esri roof shows striping in the inner half.
 
 *Unverified:* the NW faces f4/f5/f6 and f3 (rail side, no imagery), the sign text at the entrance, and the exact ramp positions inside.
+
+## Facade round 3 (2026-12-23, facade campaign): modelled geometry
+Source of truth: `research/buildings/columbus-garage/facades.py` (+ `geomkit.py`), run headless on
+`assets/blender/columbus/columbus-garage.blend` -> `assets/glb/columbus/columbus-garage.glb`. The .blend keeps the JS deck
+structure (deck_* objects: slabs, covered tops, soffits, ramps, split barriers); every exterior element is regenerated.
+Signs, night light pools and the walk GLB (columbus-garage-walk.glb) are tagged `b/columbus-garage:keep` in the JS module
+so the GLB swap leaves them. The footbridge (columbus-garage-bridge) is untouched.
+
+**Measurements** (Columbus Ave face, Mapillary 1850508149316314 rectified to 26.6 x 18.2 m, scale from parapet 16.6 m):
+| element | value |
+|---|---|
+| level pitch | 3.1 m (outer decks 0 .. 15.5 roof; inner half +1.55) |
+| spandrel | 2.0 m: deck - 0.9 .. deck + 1.1; section = lower ledge (+0.05, 0.13 m), face, groove (-0.03, 0.06 m at 0.76 below top), face, chamfered cap (+0.06, 0.22 m) |
+| clear opening | 1.1 m (deck + 1.1 .. next deck - 0.9); measured 4.12-5.18, 7.17-8.29, 10.3-11.4, 13.4-14.6 m |
+| ground | base 1.12 m (+cap), red-painted steel grille 1.12 .. 2.2 m: 6 horizontal bars on posts ~1.6 m, 0.15 m back |
+| piers | intermediate 0.6 m, set back 0.12 m behind the spandrel face; end/corner piers 1.0 m, flush |
+| joints | sealant joints ~3 m apart in spandrels and base |
+| parapet | top spandrel to 16.6 (outer) / 18.15 (inner); dark picket fence 1.12 m, posts 1.5 m, two rails |
+| Columbus Ave bays | 5.6 + 3 x 7.0 m; bay 3 = crossover: solid panels with 0.25 m slits at the top of each outer row, solid at grade |
+| other faces | 7.15 m bays (f7 12 bays, f1 7, f6/f4 7 + 3, f3 4) |
+| colour | precast `precast_tan` #a99284 (pinkish tan; sunlit/shaded photos), joints #6b6058, grilles #8a2a26, fence #2c3034 |
+
+**Audit finding:** on the Columbus Ave face the 4th bay's openings and parapet line up with bays 1-2 (rectified photo:
+same rows within ~0.3 m, parapet continuous). Round 2 had this bay on the +1.55 inner rows; it now uses the outer rows.
+The deck behind it is still the inner half-deck, so its slab edge shows mid-opening there: open question whether the
+inner half starts further NW (needs an interior photo of the Columbus Ave end).
+
+**Glass stair tower** (NE/SW faces + gabled roof; SE door face and NW passage are in the walk GLB): glass at -0.15 m, light
+aluminium mullions every ~1.4 m and transoms every 1.55 m, thin red diagonal braces per stair run, red edge trims, white
+graphic panel on the NE face, gabled glass roof (walls 18.8, apex 20.6) with aluminium rakes and a red ridge.
+**Rail-side precast tower** (22.4 m): SW/NE faces with level joints and a projecting cap.
+
+**References used:** f0 Columbus Ave (1850508149316314, 3252032634990382, 2026), f1 NE face + tower (885571637978452, 2026),
+f7 SW face (1023802734085525, 2026; 265176005293670, 2017).
+**No usable reference (not invented beyond the round-2 vocabulary; please ask the owner for photos):**
+- f4 / f5 / f6, the NW faces on the rail corridor / Ruggles footpath, and the NW precast tower;
+- f3, the NE end of the rail wing (Mapillary only sees it through trees at > 100 m);
+- f2, the inner-corner run and the vehicle entrance (sign text unverified);
+- which ground-floor bays on f7 have grilles and which are solid (2026 photo too oblique).
+
+**Compares** (`compare/`, game shots with `tools/shot.mjs ... --exact`, feet y = camera height - 1.68):
+compare-f0-1850508149316314.png, compare-f1-885571637978452.png, compare-f7-1023802734085525.png, compare-f7-265176005293670.png.
+
+**Budget:** before (JS) 9.9k tris / 10 meshes (+ kept walk/signs 19.3k / 6); after 23.4k tris / 11 meshes (+ kept unchanged); after the detail-by-height pass 18.6k tris / 11 meshes.
+
+**Detail by height (lead standard 2026-12-23):** zone A (< 8 m: base, grilles, first two spandrel rows) keeps the full
+spandrel section and sealant joints; zone B (8-12 m) spandrels keep cap + groove, no joints; zone C (> 12 m) spandrels are
+plain extrusions with the projecting cap, roof fence posts every 2.4 m, stair-tower transoms one per landing above 12 m.

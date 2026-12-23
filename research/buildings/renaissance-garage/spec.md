@@ -59,3 +59,37 @@ Compares: compare-f2-901412083773275.png (full SE face), compare-f2-103275874984
 compare-f3-2146450875978440.png (east tower + NE face), compare-f0-2324110795058493.png (drum + south tower),
 compare-f1-1651676373273191.png (south tower entrance); night-se-entrance.png; game-aerial-se.png.
 Open: NW face has no imagery (inferred open deck with sloped spandrels); interior helix layout inferred from BPDA deck heights.
+
+## Facade round 3 (2026-12-23, facade campaign): modelled geometry
+Source of truth: `research/buildings/renaissance-garage/facades.py` (+ `geomkit.py`), run headless on
+`assets/blender/columbus/renaissance-garage.blend` -> `assets/glb/columbus/renaissance-garage.glb`. The .blend keeps the JS
+deck structure (deck_* objects: helix half-decks, split barriers and columns, tower roofs, entrance soffit, lamp heads);
+every facade is regenerated. Sign lettering stays in the JS module (tagged `b/renaissance-garage:keep`).
+The round-2 layout and measurements above are kept; the round-2 canvas textures are replaced by geometry:
+| element | geometry now |
+|---|---|
+| SE brick base (0.6-10 m) | brick wall with 18 recessed tall bays (1.75 x 8 m, 0.3 m reveals), steel bar grilles (0.22 m), deck-edge bars, precast sills, plinth and ledge; storefront glass with mullions in the left ground storey |
+| SE precast (10.2-28.3 m) | 108 punched openings 1.05 x 1.2 m recessed 0.25 m with vertical bars + mid rail; horizontal and vertical panel joints |
+| central bay | metal cladding with level joints, 44 mesh screens recessed 0.16 m with stiffeners, raised emblem plate with a geometric sunburst, fascia, EXIT/ENTER boards with red bars, booth pier with barred gate and pediment, planter, stainless columns, yellow bollards (photo f2_1; round 2 had red) |
+| roof screen | 11 inclined louvre slats between posts every ~6.4 m |
+| east tower | precast pilasters, curtain wall with mullion grid (1.2 m x half level), floor-line caps, storefront with mullions, metal cap with joints, maroon canopy at the NE door |
+| south tower | pilasters with level joints, curtain wall grid (1.05 m x half level), light fins at each level with a single red frame at the first fin (photo f1_2), storefront, maroon canopy |
+| NE face | metal strip with joints, piers, 9 spandrels with drip caps, storefront |
+| NW face | sloped spandrels with drip caps (no imagery) |
+| SW face + drum | ribbon slits with reveals and sills, level joints, louvred service opening; drum with half-level joints and coping |
+
+**References used:** SE f2 (1647740433512667 2026, 901412083773275 2019), NE f3 + east tower (2146450875978440 2026),
+south tower f1 (1651676373273191 2026), SW drum f0 (2324110795058493 2026).
+**No usable reference (please ask the owner):** the NW face f4 on the busway side (whole 73 m run; spandrel rhythm
+inferred from BPDA deck heights), the SW and NW sides of the east tower above the roof, and the back of the south tower.
+
+**Compares** (`compare/`, `tools/shot.mjs ... --exact`): compare-f2-1647740433512667.png, compare-f2-901412083773275.png,
+compare-f3-2146450875978440.png, compare-f1-1651676373273191.png, compare-f0-2324110795058493.png.
+
+**Budget:** before (JS) 7.5k tris / 8 meshes + 1 sign mesh; after 19.2k tris / 12 meshes + 1 sign mesh; after the detail-by-height pass 12.7k tris / 12 meshes + 1.
+
+**Detail by height (lead standard 2026-12-23):** zone A (< 8 m) unchanged (brick bays with bar grilles, storefronts,
+entrance bay, booth, bollards, canopies). Zone B (first punched row, 11.25-12.45 m): recess + frame + main bars (0.35 m).
+Zone C (> 12 m): each punched opening is one dark inset panel in its 0.25 m reveal; no panel joints; mesh screens without
+stiffeners; tower curtain walls keep main mullions only (verticals at 2x spacing, one transom per level); roof screen 5
+louvre slats; drum joints per level. Window counts, proportions and colours unchanged.
