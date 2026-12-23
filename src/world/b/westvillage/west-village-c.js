@@ -7,6 +7,9 @@
 // Floors: ground 4.3 + 3.45 m (f6_0 rectification scaled to the BPDA 19.0 m eave).
 // Main references: Mapillary f6_* (Ruggles St panos = SW face), f0_2 (tip tower), f4_3 (west corner); Commons "Northeastern
 // University West Village C.jpg" (Edward Orde, CC BY-SA 4.0) = quad facade + glass tower. E face: no imagery (inferred).
+// Facade campaign (2026-12): the game geometry is the GLB assets/glb/westvillage/west-village-c.glb, modelled in Blender by
+// research/buildings/west-village-c/facades.py (real recessed openings, frames, mullions, sills). The meshes below are only the
+// ?noglb fallback; colliders, labels and the teleport here stay authoritative.
 import * as THREE from 'three';
 import { getKit } from './_kit/index.js';
 import { pointInPoly } from '../../../core/util.js';
