@@ -289,3 +289,16 @@ main block has windows above the low-wing roofs (16.6-17.8 kept from JS).
   flat underside, plus a 3 cm dark shadow joint (`precast_shadow_joint`, object fx-joint) right below. At 7.6 and every J line.
 - Glass `glassLit_blue_grey` lighter and more reflective: #5d7488, roughness 0.03, metallic 0.5 (all fx glass, tower base included).
 - Snell 22 draw calls / 45.0k tris (round 2: 21 / 44.9k).
+- Round 11 (NW entrance void, Commons 01 + 05 at the facade lane's solved poses, rms 0.70 / 0.65 %):
+  - The receding floor-2 side glazing on the void's left ends at a back corner. 01 (x 622) and 05 (x 388) put that corner at (32.6, 7.5) independently: u 32.58 / 32.57 at v 7.5.
+  - The floor-2 back glazing is one plane at v 7.5, from that corner to (46.3, 7.5) (05 x 845). Its sill reads 5.5 (sill2 5.6).
+  - Ground columns under the slab edge: (39.8, 7.5) (05 x 614–635, 01 x 742–758) and (44.7, 7.5) (05 x 780–800), plus one at the back-left corner. The spec's "back columns u 37.8 / 43.6" are not supported by these photos.
+  - The "Welcome" storefront and doors stand under the floor-2 slab at v 9.5 (doors u 35.8 / 37.3; 05 x 465–580).
+  - Plan changes:
+    - void polygon (33.7,0) (46.7,0) (46.3,7.5) (32.6,7.5);
+    - floor-2 faces voidLeft (splayed) / voidBack / voidRight replace the old U;
+    - enclosure, floor, SOFF2, SOFF2W and beams follow;
+    - the old columns at (35.5,3) (39.2,3) (44.9,3) are gone;
+    - the vestibule roof covers u 44.3 to the void's right face.
+  - Open, for the facade lane (facades.py hard-codes the opening at u 33.7–46.7): both photos put the void's front opening at u 32.3–47.0. The left pier is 31.4–32.3 in the photos, against the plan's 32.8–33.7. In the compares the game's left void edge sits about 50 px right of the photo's in 05 and 45 px in 01.
+  - The photo's slab-edge spandrel bottom reads about 3.9 m at v 7.5, against F2 4.45 in the model; not changed.
