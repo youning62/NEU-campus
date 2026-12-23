@@ -304,6 +304,7 @@ def ccw_fix(poly):
 
 
 # ------------------------------------------------------------------ the steel-sash window strip
+ZONE_A, ZONE_B = 8.0, 12.0     # detail-by-height zones (mid-storey height, m)
 class Sash:
     """parameters of one steel-sash glazing system (all metres)"""
 
@@ -357,6 +358,30 @@ def sash_infill(Bd, F, s0, s1, floors, D, S, rng, louvre_storeys=(), dark_bias=0
             for ci in range(len(cols)):
                 if rng.random() < (0.1 if k >= bright_from else 0.35):
                     blinds[ci] = rng.randint(1, S.rows)
+        # detail by height (brief 2026-12-23): A = full sash (mid-storey < 8 m), B = frame + main members
+        # (< 12 m), C = one inset glass panel per sash column, louvre as a flat panel
+        ym = (floors[k] + floors[k + 1]) / 2
+        zone = 'A' if ym < ZONE_A else ('B' if ym < ZONE_B else 'C')
+        if zone != 'A':
+            for r in range(1, S.rows):
+                if zone == 'B':        # transoms as front faces only (the pane count still reads)
+                    ra = ya + r * (h + tw)
+                    box(Bd, S.frame, F, s0 + jw, s1 - jw, ra - tw, ra, gD, fD - 0.02, 'f')
+            ylo = ya + (h + tw) if louv else ya
+            for ci, (ca, cb) in enumerate(cols):
+                if louv:
+                    Bd.poly(S.louvre, [F.P(ca, ya, gD + 0.02), F.P(cb, ya, gD + 0.02), F.P(cb, ylo, gD + 0.02), F.P(ca, ylo, gD + 0.02)], F.N)
+                g = S.glass[0] if bright else S.glass[1]
+                yb_ = yb
+                if blinds[ci]:
+                    yc = yb - blinds[ci] * (h + tw) + tw
+                    if yc > ylo + 0.05:
+                        Bd.poly(S.glass[2], [F.P(ca, yc, gD), F.P(cb, yc, gD), F.P(cb, yb, gD), F.P(ca, yb, gD)], F.N)
+                        yb_ = yc
+                    else:
+                        g = S.glass[2]
+                Bd.poly(g, [F.P(ca, ylo, gD), F.P(cb, ylo, gD), F.P(cb, yb_, gD), F.P(ca, yb_, gD)], F.N)
+            continue
         for r in range(S.rows):
             ra = ya + r * (h + tw)
             rb = ra + h

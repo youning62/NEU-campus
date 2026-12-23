@@ -124,5 +124,16 @@ trees and the pose could not be resolved.
 | | draw calls | tris |
 |---|---|---|
 | before (JS kit) | 9 | 4,282 |
-| after (GLB, 9 materials) | 9 | 11,782 (large-building budget 80k) |
+| after r1 (GLB, 9 materials) | 9 | 11,782 |
+| after r2, detail by height | 9 | 7,282 (large-building budget 80k) |
 Whole-scene shot pose `60,40,175,20,-25,60`: 465 -> 467 calls, 1,695,740 -> 1,716,734 tris (both buildings changed).
+
+### Round 2 (same day): detail by height (lead brief, 2026-12-23)
+- Zone A (storeys with mid-height < 8 m: the ground/basement storey and the first strip storey): full sash (every pane,
+  transom box, louvre blades, hoppers), doors, steps, lanterns, sills, plinth - unchanged.
+- Zone B (mid-height 8-12 m, floor 3): jambs, centre mullion and floor bands as boxes; pane transoms as flat front
+  faces only (pane count still reads); one glass panel per sash column (+ blind panel).
+- Zone C (floor 4 and up): jambs, centre mullion, floor bands; one inset glass panel per sash column at the measured
+  0.3 m depth; louvres as a flat panel. Bay / strip / column counts and colours unchanged.
+- Roof: unit grilles and penthouse louvre blades removed (plain massing, dark louvre panel).
+Whole-scene numbers are no longer comparable to the round-1 baseline (main moved on); per-building figures above.

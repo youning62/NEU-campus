@@ -104,5 +104,16 @@ Game-only views: `compare/game-f7-west-front.png`, `compare/game-aerial-south-ea
 | | draw calls | tris |
 |---|---|---|
 | before (JS kit) | 8 | 4,536 |
-| after (GLB, 10 materials) | 10 | 18,036 (large-building budget 80k) |
+| after r1 (GLB, 10 materials) | 10 | 18,036 |
+| after r2, detail by height | 10 | 11,308 (large-building budget 80k) |
 Whole-scene shot pose `-10,25,20,225,-20,60`: 435 -> 437 calls, 1,801,253 -> 1,822,247 tris (both buildings changed).
+
+### Round 2 (same day): detail by height (lead brief, 2026-12-23)
+- Zone A (storeys with mid-height < 8 m: the ground/basement storey and the first strip storey): full sash (every pane,
+  transom box, louvre blades, hoppers), doors, steps, lanterns, sills, plinth - unchanged.
+- Zone B (mid-height 8-12 m, floor 3): jambs, centre mullion and floor bands as boxes; pane transoms as flat front
+  faces only (pane count still reads); one glass panel per sash column (+ blind panel).
+- Zone C (floor 4 and up): jambs, centre mullion, floor bands; one inset glass panel per sash column at the measured
+  0.3 m depth; louvres as a flat panel. Bay / strip / column counts and colours unchanged.
+- Roof: unit grilles and penthouse louvre blades removed (plain massing, dark louvre panel).
+Whole-scene numbers are no longer comparable to the round-1 baseline (main moved on); per-building figures above.

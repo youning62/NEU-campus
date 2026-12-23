@@ -5,9 +5,11 @@ Headless, idempotent rebuild of assets/blender/core/hayden-hall.blend:
 Shares the steel-sash / pier-and-strip geometry helpers with Churchill Hall (research/buildings/churchill-hall/facadelib.py).
 E-open C-plan block: 8 facades (OSM w29865738), roof 18.5-19.0 m, mechanical penthouse 22.5 m over the west wing (BPDA).
 REFERENCES: no direct photo of any Hayden facade exists in the allowed sources (Mapillary: 0 images with line of sight;
-Commons: no file). The only glimpse is the far background of Commons "Northwest Corner of Snell Library ... August 2025"
-(SW corner: facade 0 west end + facade 7 south end, strip-and-sash system confirmed, 2 sash columns per strip). Bay
+Commons: no file). Commons "Northwest Corner of Snell Library ... August 2025" shows a strip building far behind trees
+that may be Hayden or Churchill; its pose could not be solved, so it is not used. Bay
 counts, doors and the stoop follow the round-2 layout (OSM + BPDA + sibling Churchill) and are UNVERIFIED - spec.md."""
+# Detail by height (brief 2026-12-23): full sash detail only in storeys below ~8 m; floor 3 frame + main members;
+# floor 4+ one inset glass panel per sash column, flat louvres; roof equipment as plain massing.
 import bpy, os, random, sys, math
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'churchill-hall'))
@@ -193,15 +195,12 @@ for e in edges_of(q):
     for a, b in ops:
         reveal(Bd, BRICK, e, a, b, y0, y1, 0.1, sill_mat=STONE)
         Bd.poly(DARK, [e.P(a, y0, -0.1), e.P(b, y0, -0.1), e.P(b, y1, -0.1), e.P(a, y1, -0.1)], e.N)
-        for k in range(int((y1 - y0) / 0.15)):
-            yy = y0 + 0.05 + k * 0.15
-            box(Bd, SASH, e, a, b, yy, yy + 0.05, -0.1, -0.03, 'ftu')
 cap(Bd, ROOFM, offset_poly(q, -0.3), PENT_TOP - 0.3)
 ring(Bd, BRICK, q, PENT_TOP - 0.3, PENT_TOP - 0.08, -0.3, -0.3, top=False, bottom=False, outer=False, inner=True)
 ring(Bd, STONE, q, PENT_TOP - 0.08, PENT_TOP, 0.04, -0.34, inner=True)
 
 
-def unit(poly, h, grille=True):
+def unit(poly, h, grille=False):   # zone C: rough massing only
     q = ccw_fix(poly)
     prism(Bd, SASH, q, ROOF, h)
     if grille:

@@ -8,6 +8,8 @@ light metal floor bands, louvre panels), punched basement windows, concrete plin
 with metal coping, roof membrane, BPDA penthouses and rooftop units.
 Facade 0 (south, Churchill Plaza) is measured on Commons "Churchill Plaza, Northeastern University.jpg"; the other
 three facades repeat the measured system (no photo; listed in spec.md)."""
+# Detail by height (brief 2026-12-23): full sash detail only in storeys below ~8 m; floor 3 frame + main members;
+# floor 4+ one inset glass panel per sash column, flat louvres; roof equipment as plain massing.
 import bpy, os, random, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -143,15 +145,12 @@ for ph, h in ((PH_A, 22.2), (PH_B, 22.1)):
         wall(Bd, BRICK, e, 0, e.L, ROOF, h - 0.08, [] if e.L < 4 else [(e.L / 2 - 1.0, e.L / 2 + 1.0, ROOF + 0.6, h - 0.9)])
         if e.L >= 4:            # louvre opening in the long walls
             reveal(Bd, BRICK, e, e.L / 2 - 1.0, e.L / 2 + 1.0, ROOF + 0.6, h - 0.9, 0.08)
-            Bd.poly(SASH, [e.P(e.L / 2 - 1.0, ROOF + 0.6, -0.08), e.P(e.L / 2 + 1.0, ROOF + 0.6, -0.08), e.P(e.L / 2 + 1.0, h - 0.9, -0.08), e.P(e.L / 2 - 1.0, h - 0.9, -0.08)], e.N)
-            for k in range(int((h - 0.9 - ROOF - 0.6) / 0.15)):
-                yy = ROOF + 0.65 + k * 0.15
-                box(Bd, SASH, e, e.L / 2 - 1.0, e.L / 2 + 1.0, yy, yy + 0.05, -0.08, -0.02, 'ftu')
+            Bd.poly(DARK, [e.P(e.L / 2 - 1.0, ROOF + 0.6, -0.08), e.P(e.L / 2 + 1.0, ROOF + 0.6, -0.08), e.P(e.L / 2 + 1.0, h - 0.9, -0.08), e.P(e.L / 2 - 1.0, h - 0.9, -0.08)], e.N)
     cap(Bd, ROOFM, q, h - 0.08)
     ring(Bd, SASH, q, h - 0.08, h + 0.02, 0.04, -0.2, inner=True)
 
 
-def roof_box(F, s0, s1, d0, d1, h, louvres=True):
+def roof_box(F, s0, s1, d0, d1, h, louvres=False):   # zone C: rough massing only
     box(Bd, SASH, F, s0, s1, ROOF, ROOF + h, -d1, -d0, 'fblrt')
     if louvres:           # fan / condenser grille on the long face
         for k in range(int((h - 0.3) / 0.15)):
