@@ -39,7 +39,17 @@ are kept in the gitignored `refs/user-2026-12/` folders and are reference only.
    `_site/snell-undercroft-plan.json`: the NW stair's bottom-step edge (81.18, 126.25) → (68.07, 133.74), the plinth
    block to (66.94, 134.39) → (68.08, 136.37), and the low-wing ADA ramp (u 18.4–31.2, v −1.95–0). Within 1 m of that
    edge the court paving tapers from 0.07 down to 0.0, the stair-foot height. No change needed unless the edge moves.
-8. **Distance check (snell-36).** From the centre of the compass rose, at about (82, 99.2), the photo seems to put
-   the Snell entry steps about 15–20 m away. In the game they are about 28 m away. Please check the entry stair's
-   extent and position against the BPDA ortho. The "SNELL LIBRARY" letters and the #LIKEAHUSKY column belong to
-   that module.
+8. **Distance check (snell-36), withdrawn.** Re-solving the snell-36 pose from landmarks (the column, the kidney-planter
+   lamp and the planter wall) puts the camera at about (80, 95), about 38 m from the column. From there the Snell
+   facade and column match the photo in scale, so no change is needed. The "SNELL LIBRARY" letters and the
+   #LIKEAHUSKY column belong to that module.
+
+## Other modules
+
+9. **Two stainless posts on the rose's SW edge (snell-36 foreground).** They stand at about (77–80, 106–109), at the
+   NE corner of the kidney planter. They stay when the court module is hidden and disappear when `b/site-core-paths`
+   is hidden, so they come from that module (they look like leftover bollards or rail stubs). They are not in the
+   photos; please remove them there.
+10. **Curry west glass addition offset (court-29).** The 1.3 m footprint offset in item 5 makes the walk between the
+   SE planter and Curry about 1.3 m narrower than the photo. From the court-29 spot the camera is pressed against the
+   Curry corner column. In the photo the column sits at about 3/4 of the frame width.

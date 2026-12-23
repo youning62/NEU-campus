@@ -121,7 +121,7 @@ export async function build(ctx) {
     done = true;
     for (const r of roots) r.traverse((m) => { if (m.isMesh) m.renderOrder = -2; });
     const shape = (ring, holes = []) => { const s = new THREE.Shape(ring.map(([x, z]) => new THREE.Vector2(x, -z))); for (const h of holes) s.holes.push(new THREE.Path(h.map(([x, z]) => new THREE.Vector2(x, -z)))); return s; };
-    const shapes = [shape(SP), ...PK.map((q) => shape(q.o, q.h)), ...lowSteps.map((w) => shape(w.p))];
+    const shapes = [shape(SP), ...PK.map((q) => shape(q.o, q.h)), ...lowSteps.map((w) => shape(w.p)), ...(PLAN.capExtra || []).map((o) => shape(o))];
     const g = new THREE.ShapeGeometry(shapes).rotateX(-Math.PI / 2).translate(0, L.Y0 - 0.001, 0);
     const cap = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
     cap.renderOrder = -1; cap.name = 'site-snell-curry-court:depthcap'; cap.userData.module = MOD + ':cap';
@@ -129,13 +129,14 @@ export async function build(ctx) {
     ctx.scene.add(cap);
   });
 
-  // ------------------------------------------------------------- trees: greenery's LiDAR crowns in the beds (opt-in)
+  // ------------------------------------------------------------- keep-outs: the beds carry hand-placed winter trees and
+  // shrubs (treekit, in the GLB; placed from the LiDAR crowns + photos), so greenery / streetscape plant nothing here
   ctx.siteKeepOut = ctx.siteKeepOut || [];
-  for (const [k, b] of Object.entries(PLAN.beds)) { const p = b.slice(); if (k !== 'CB' && k !== 'NB1') p.trees = 'greenery'; ctx.siteKeepOut.push(p); }
+  for (const b of Object.values(PLAN.beds)) ctx.siteKeepOut.push(b.slice());
   ctx.siteKeepOut.push(SP.slice());                                       // no scatter in the sunken zone
   const R = PLAN.rose; const ring = []; for (let i = 0; i < 24; i++) ring.push([R.c[0] + Math.cos(i / 24 * Math.PI * 2) * (R.r + 0.5), R.c[1] + Math.sin(i / 24 * Math.PI * 2) * (R.r + 0.5)]);
   ctx.siteKeepOut.push(ring);
-  for (const p of PLAN.keepOutPave) ctx.siteKeepOut.push(p.slice());   // whole paved court (beds stay flagged for greenery)
+  for (const p of PLAN.keepOutPave) ctx.siteKeepOut.push(p.slice());   // whole paved court
 
   ctx.labels.add({ name: 'Snell-Curry court', zh: '斯内尔-柯里庭院', poly: PLAN.area, kind: 'area', priority: 1, teleport: { x: 95.5, z: 80.0, yaw: (150 * Math.PI) / 180 } });
 }

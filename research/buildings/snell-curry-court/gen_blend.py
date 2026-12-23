@@ -18,10 +18,10 @@ scene = bpy.context.scene
 SPEC = {
     'pave':      ('court_paving_brick', 'pave.jpg', None, 0.92, 0.0, False, False, None),
     'rose':      ('court_compass_rose_pavers', 'rose.jpg', None, 0.9, 0.0, False, False, None),
-    'granite':   ('court_granite_steps_curbs_caps_boulders', 'granite.jpg', None, 0.75, 0.0, False, False, None),
+    'granite':   ('court_granite_steps_curbs_caps_boulders', 'granite.jpg', None, 0.75, 0.0, True, False, None),   # texture x vertex colour (grey boulders)
     'brickwall': ('court_planter_brick_walls', 'brickwall.jpg', None, 0.9, 0.0, False, False, None),
     'mulch':     ('court_bed_mulch', 'mulch.jpg', None, 0.97, 0.0, False, False, None),
-    'foliage':   ('court_shrubs_rhododendron_yew_liriope', 'foliage.jpg', None, 0.9, 0.0, False, True, None),
+    'foliage':   ('court_liriope_groundcover', 'foliage.jpg', None, 0.9, 0.0, False, True, None),
     'metal':     ('court_rails_lamps_bollards_bins', None, (1, 1, 1, 1), 0.38, 0.55, True, True, None),
     'banner':    ('court_banners', None, (1, 1, 1, 1), 0.8, 0.0, True, True, None),
     'lampGlow':  ('court_lamp_globes_bollard_heads_string_lights', None, (0.95, 0.93, 0.86, 1), 0.35, 0.0, False, True, (1.0, 0.82, 0.55)),
@@ -39,7 +39,13 @@ def make_mat(key):
     if tex:
         img = bpy.data.images.load(os.path.join(HERE, 'tex', tex)); img.pack()
         tn = nt.nodes.new('ShaderNodeTexImage'); tn.image = img
-        nt.links.new(tn.outputs['Color'], bsdf.inputs['Base Color'])
+        if vcol:
+            cn = nt.nodes.new('ShaderNodeVertexColor'); cn.layer_name = 'Col'
+            mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs['Factor'].default_value = 1.0
+            nt.links.new(tn.outputs['Color'], mx.inputs['A']); nt.links.new(cn.outputs['Color'], mx.inputs['B'])
+            nt.links.new(mx.outputs['Result'], bsdf.inputs['Base Color'])
+        else:
+            nt.links.new(tn.outputs['Color'], bsdf.inputs['Base Color'])
     elif vcol:
         cn = nt.nodes.new('ShaderNodeVertexColor'); cn.layer_name = 'Col'
         nt.links.new(cn.outputs['Color'], bsdf.inputs['Base Color'])
@@ -70,6 +76,19 @@ for key, data in G.items():
     ob = bpy.data.objects.new(SPEC[key][0], me)
     scene.collection.objects.link(ob)
     print('object', ob.name, len(me.vertices), 'verts', len(me.polygons), 'faces')
+
+# planting: treekit (tools/blender/treekit.py) - one object, two materials (treekit_bark, treekit_twig)
+import sys
+sys.path.insert(0, os.path.join(REPO, 'tools', 'blender'))
+import treekit
+kb = treekit.Batch('court_trees_shrubs_treekit')
+for q in json.load(open(os.path.join(REPO, '.agent/scc/plants.json'))):
+    loc = (q['x'], -q['z'], q['y'])                    # game -> blender
+    if q['t'] == 'shrub': kb.shrub(q['seed'], q['kind'], q['size'], loc)
+    elif q['t'] == 'conifer': kb.conifer(q['seed'], q['h'], q['kind'], loc)
+    else: kb.bare_tree(q['seed'], q['h'], q['dbh'], q['form'], loc, q.get('bark'), crown_base=q.get('crown_base'))
+ob = kb.build(name='court_trees_shrubs_treekit')
+print('treekit tris', kb.tris)
 
 os.makedirs(os.path.dirname(OUTB), exist_ok=True)
 bpy.ops.wm.save_as_mainfile(filepath=OUTB, compress=True)
