@@ -1,5 +1,9 @@
-# Latinx Student Cultural Center (104 Forsyth St, NEU) — headless Blender generator.
-# usage: blender -b --python .agent/latinx-student-cultural-center/model.py   (writes assets/blender/core/latinx-student-cultural-center.blend)
+# Latinx Student Cultural Center (104 Forsyth St, NEU) — headless Blender generator (facade campaign 2026-12-23).
+# usage (from the repo root):
+#   python3 -I research/buildings/latinx-student-cultural-center/mural.py .agent/latinx-student-cultural-center/mural.jpg
+#   blender -b assets/blender/core/latinx-student-cultural-center.blend --python research/buildings/latinx-student-cultural-center/facades.py
+#   blender -b assets/blender/core/latinx-student-cultural-center.blend --python tools/blender/blend2glb.py -- assets/glb/core/latinx-student-cultural-center.glb
+# The mural atlas is painted procedurally by mural.py (a stylised impression of the painted wall, no photo pixels).
 # Spec: research/buildings/latinx-student-cultural-center/spec.md.  Axes: X = east, Y = north (= -game z), Z = up, metres.
 # Collections: latinx_src (editable parts: mass prisms with Boolean window recesses, sashes, steps, rails ...,
 #              excluded from the view layer), latinx_export (one baked mesh per material = what blend2glb exports).
@@ -8,8 +12,10 @@ from mathutils import Vector, Matrix
 
 random.seed(104)
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.abspath('assets/blender/core/latinx-student-cultural-center.blend')
-MURAL = os.path.join(HERE, 'mural.jpg')
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+OUT = os.path.join(REPO, 'assets/blender/core/latinx-student-cultural-center.blend')
+MURAL = os.path.join(REPO, '.agent/latinx-student-cultural-center/mural.jpg')
+assert os.path.exists(MURAL), 'run mural.py first (see usage)'
 SLUG = 'latinx-student-cultural-center'
 
 for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
@@ -188,9 +194,7 @@ WINS = [
     (FW, 20.1, 20.95, 1, ((1.5, 3.35),)),
     (FN, 1.1, 1.95, 1, (GF, UF)),         # narrow window near the NE corner
     (FN, 4.3, 7.25, 3, (GF, UF)),         # 3-light group
-    (FE, 7.0, 10.0, 3, (GF, UF)),         # E wall (assumed, no imagery)
-    (FE, 13.5, 16.5, 3, (GF, UF)),
-    (FE, 1.6, 2.45, 1, ((1.5, 3.35),)),
+    # E wall: no reference photo exists (not visible from public ways) -> plain wall, no invented openings (spec.md)
 ]
 cut_by_mass = {'mass_2storey': [], 'mass_lowwing': []}
 for k, (F, s0, s1, n, fl) in enumerate(WINS):
@@ -308,8 +312,11 @@ def ring(name, poly_g, y, w_out=0.03, w_in=PT + 0.03, h=0.06, mkey='frame'):
     o = bpy.data.objects.new(name, me); SRC.objects.link(o); me.materials.append(M[mkey]); o['uvmode'] = 'planar'
     bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
     return o
-ring('coping_2storey', P2, H2, mkey='conc')
-ring('coping_lowwing', PL, HL, mkey='conc')
+# thin dark metal coping cap (Commons photo: dark line along every parapet top), 5 cm overhang with a drip edge
+ring('coping_2storey', P2, H2, w_out=0.05, h=0.07, mkey='frame')
+ring('coping_lowwing', PL, HL, w_out=0.05, h=0.07, mkey='frame')
+ring('drip_2storey', P2, H2 - 0.12, w_out=0.05, w_in=0.0, h=0.12, mkey='frame')
+ring('drip_lowwing', PL, HL - 0.12, w_out=0.05, w_in=0.0, h=0.12, mkey='frame')
 def slab(name, poly_g, y, mkey='roof'):
     pts = offset_poly(ccw(poly_g), PT - 0.01)
     me = bpy.data.meshes.new(name); me.from_pydata([(x, yy, y + 0.06) for x, yy in pts], [], [tuple(range(len(pts)))]); me.update()

@@ -72,7 +72,7 @@ Black steel door s 2.6–3.55 on a landing at +0.6 (1.5 m deep, s 1.6–6.76), 3
 University" / "Latinx Student Cultural Center", white border) at the SW corner, y 1.65–2.32, overhanging the W wall line
 (appears edge-on in the Commons photo). Upper S wall of the 2-storey block above the wing: mural (mountains, sky).
 Black pipe railing on the low roof along its W and S edges.
-### Facade E (az 89) — UNVERIFIED (no imagery; accepted by the core lead as assumed)
+### Facade E (az 89) — NO REFERENCE (superseded 2026-12-23: the assumed windows below were removed, plain wall; see the facade campaign section)
 Unpainted red-brown brick assumed, 3-light groups at s 7–10 and 13.5–16.5 (from the SE corner), one single sash in the
 wing. Low accuracy.
 ### Roof
@@ -104,3 +104,35 @@ entrance swirl blues + pink #e9a3c4 / teal #5cc4c8.
   `compare-southwest.png` (204825777944423, pose (−55.5,1.7,206,0,11.5)), `compare-aerial.png` (BPDA ortho crop x −121.28…28.2, z 139…223 at 0.1556 m/px vs a near-orthographic game shot over
   the same rect: camera (−46.54, 300, 181), pitch −89.95, vfov 15.94°). Composed with `.agent/latinx-student-cultural-center/compose.py`
   (crop of the game frame to the reference hfov/aspect, no distortion).
+
+## Facade campaign (2026-12-23)
+
+**Source of truth:** `facades.py` (was `model.py`, now run from the repo, headless):
+`python3 -I research/buildings/latinx-student-cultural-center/mural.py .agent/latinx-student-cultural-center/mural.jpg`, then
+`blender -b assets/blender/core/latinx-student-cultural-center.blend --python research/buildings/latinx-student-cultural-center/facades.py`,
+then `tools/blender/blend2glb.py`. Everything listed in "Modelling" above is already geometry: window recesses 0.22 m
+(Boolean), sash frames with mullions and meeting rails, sills, steel door, landing / steps / 1:12 ramp, pipe rails,
+lanterns, sign, roof railing, HVAC / condenser / floodlight post. The mural atlas is a procedural painting of a painted
+wall (no photo pixels); the brick and window geometry under it are modelled.
+
+### Changes this round (checked against the Commons photo and Mapillary 4277297075654235 / 473952423863980)
+- **Coping:** thin dark metal cap, 0.05 m overhang, with a 0.12 m drip edge on both parapets (the photos show a dark line
+  along every parapet top; was light concrete).
+- **E facade:** the three invented window groups were removed. The E wall is now plain unpainted brick, because no reference
+  shows it.
+
+### Which facades had references
+| facade | references | compare |
+|---|---|---|
+| W (Forsyth St) | Commons `Northeastern University Latinx Student Cultural Center.jpg` (Edward Orde 2020, CC BY-SA 4.0); Mapillary 473952423863980, 1136561702422793, 1141417586356881 | `compare/compare-west-north-commons.png` |
+| N (parking side) | Commons (same); Mapillary pano 1125463970258660, 151363993560541, 1597982493737104 | `compare/compare-north-1125463970258660.png` |
+| S (entrance wing) + upper S wall | Mapillary 4277297075654235, 204825777944423, 1616264810181043 | `compare/compare-south-4277297075654235.png` |
+| E (Dana side) | **none** (no Mapillary image faces it; fetch_mapillary facade 0 returns nothing even relaxed) | – |
+
+### Facades WITHOUT a reference (not invented; please ask the owner for a photo)
+- **E facade (21.4 m, faces Dana Research Center).** Now a plain red-brown brick wall. Its openings, paint (is the mural
+  continued?) and any services are unknown. Photo wanted: stand at about game (−30, 1.7, 181), east of the building,
+  facing west (yaw 90), with the whole wall from the N corner to the S wing in frame.
+
+### Budget (isolated build `--only=latinx-student-cultural-center`, top-down shot)
+before: 10 draw calls, 3,356 tris → after: **10 draw calls, 2,832 tris** (9 meshes, 9 materials; small-building budget 20k).
