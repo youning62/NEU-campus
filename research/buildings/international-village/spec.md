@@ -60,3 +60,65 @@ boxes at BPDA penthouse positions (T 70.8–71, E 62.5, F 24.5 screen + 2 units,
 - Roofline: a set-back top storey (BPDA 24.5) with slot windows replaces the grey screen box. A guard rail runs along the wing's terrace edge.
 - Crowns: an orange-red frame (60.4–67.9 m) at the NE tower's north-east corner wraps onto the north face. A dark recessed balcony stack sits near the west corner of the tower's south face (f1).
 - Night: the storefront emissive varies by module, with a dark bulkhead, a dimmer transom and interior silhouettes. The CAFE CROSSING sign is 0.95 m tall, white-edged and emissive.
+
+## Facade campaign (2026-12): every exterior facade as modelled geometry (Blender)
+Source of truth is now `assets/blender/columbus/international-village.blend`, built by the re-runnable headless script
+`research/buildings/international-village/facades.py` (+ `fkit.py` geometry kit, `ivdata.py` massing) and exported to
+`assets/glb/columbus/international-village.glb`. The round-2 procedural window atlases (`iv-atlas-A/B`: windows painted
+on flat walls) are gone. The JS module keeps colliders, label, POI and the `?noglb` fallback; it is unchanged except
+for `meta.sources`.
+
+**Kept untouched** (other owners): `international-village:hedge` (podium trees/shrubs, seasons system),
+`international-village:ivSign` (CAFE CROSSING lettering, sits 0.1 m in front of the 1.8 m-recessed Tremont glass, which
+is still at -1.8 m), `international-village:mbtaGreen`. The concrete planter boxes under the trees were rebuilt at the
+same positions (4.2 x 0.6 x 2.2 m, rot -0.71) in `metal_mech`.
+
+How each face is built: for every footprint edge the script samples which neighbouring block stands outside it
+(`neighbour_runs`), so a face is modelled only above its neighbour (e.g. the Tremont wing's courtyard face above the
+5.5 m podium, the tower's south face above the 21.5 m wing). Wall planes are cut around the openings (strip mesher,
+no overlapping walls).
+
+| element | geometry | numbers (m) | refs |
+|---|---|---|---|
+| tower punched windows (T, H) | recess 0.15 with 4 reveals, glass, 0.06 aluminium frame ring + transom at 0.5; 2 cm panel lips per floor line | T 20 floors x 3.05 from 5.5 (top 66.5, parapet 67); 2.35 bays, 1.15 x 1.5, sill 0.85 | f3_0, f4_0, f4_1 |
+| Columbus glass bay | 6.0 x 15.25 glass box, cantilever 1.4, glass sides, 5 mullion boxes, white floor slabs at 26.85 / 42.1, back wall; green blade 0.3 x 1.7 from 23.8 to 45.1 on its south side | centre 14.5 from the N corner, floors 8-12 | f3_0, f4_0 |
+| crown | red frame (top bar 66.9-67.9, legs 0.6) over a recessed glass panel, 7 m on the east face + 3.5 m round the NE corner; red 6 m panel on the head's east face | 60.4-67.9 | f4_1, f3_0 |
+| SW tower E terracotta | staggered windows (half-bay offset on alternate floors), 2.75 bays, 1.2 x 1.55, sill 0.85, recess 0.15; red jamb panels (0.32) beside about 1 window in 3 | 17 floors from 5.5, top 57.35, parapet 59 | f0_0, f0_2, f2_1 |
+| Ruggles face features | lower glass box 5.0 wide, floors 3-5, projecting 1.0 with mullions/slabs; red-lined glazed slot 0.7 wide floors 2-5; upper glass box floors 14-17 pushed out of a 1.4 m deep red-lined recess; grey metal first storey with paired windows over u 0-13.5 | u from the north end | f0_0, f0_2 |
+| Tremont end slab (E) | grey standing-seam panel with 0.06 ribs every 0.6 m, small windows at 3.0 / 12.9, tall 2-light windows at 9.6, red-lined notch 0-3.6 x 51-57.35 (1.2 deep); glazed base recessed 2.0 behind 4 white round columns (r 0.32) under a soffit | 15.2 wide | f1_0, f1_1 |
+| north block D, connector J, penthouse PH, north face of T | charcoal panels; narrow 0.8 windows in 2 columns (D); T north: window column at 3.6-4.6 every floor + 9.2-10.2 every other floor; J north: 3.2 m glazed slot strip 8.6-29 (7 windows, 2 mullions, aluminium spandrels) | | f5_0, f6_0 |
+| NW wing A | rust panels, 7 floors x 3.1 from 5.5, 3.1 bays, 1.35 x 1.6 windows jittered +-0.6 per floor, recess 0.18; white-framed 3-storey glazed lounge 28.5-34.0 from the NE end (floors 3-5); north base recessed 1.5 with white soffit, 5 white piers, 2 doors | parapet band 27.2-29.5 | f7_0, f7_1 |
+| Tremont wing F / step F2 | white metal panels, slot windows on a 1.7 module (0.75 / 1.05 wide, sill 0.35, 2.25 tall, transom), ~13 % with a 1.0 m yellow panel beside them; 5 floors x 3.0 (3 on F2); set-back top storey to 24.5 with slots, guard rail | | f2_0, f2_1, f3_1 |
+| Columbus/Tremont corner (F NE end) | floor 2 glazed 0-4.6 from the corner, red slot 4.6-5.6 (0.6 deep), white box 5.6-10.6 cantilevering 1.0 on floor 3 with a window band, glass box floors 4-5 projecting 1.2 with mullions, Cafe Crossing double door 2.5 at 8.1 | | f3_0, f3_1 |
+| glazed ground storey | glass recessed 0.35-2.0, 0.08 x 0.14 aluminium mullion boxes every ~1.6, transom 3.4, sill rail, solid band 4.9-5.5 (or soffit when deep), door frames with push bars | 0-5.5 | all |
+| roofline | coping boxes on every roof edge, roof units / mech boxes at the BPDA positions, 3 antennas on the SW tower | | BPDA, f2_1 |
+
+Materials (one per surface type, plain colours for phase 2): `precast_cream` #d8d4ca, `panel_terracotta` #b77d6c,
+`panel_rust` #8a4632, `panel_charcoal` #4b4e52, `metal_panel_white` #e6e7e4, `metal_panel_grey` #868b8e (rendered
+lighter than the ref under the sky light; was #9a9ea0), `panel_yellow` #d6b52c, `accent_red` #c8102e, `accent_green`
+#00843d, `aluminium_frame` #b9bcbc, `glass_iv` / `glassLit_iv` (neuNight: dim / warm at night, ~42 % of windows lit),
+`roof_membrane`, `metal_mech`.
+
+**Detail by height** (owner standard, 2026-12-23): punched windows get full detail in zone A (sill top <= 8.6 m: frame
+ring, mullions, transom), frame + main mullions in zone B (floor 3, sill < 12 m), and are one inset dark-glass panel at the
+measured reveal depth in zone C (no frame, no transom). All ground storeys, entrances, canopies, columns and the glazed
+bases are zone A (full detail). Bay and window counts, sizes and colours are unchanged.
+
+**Budget** (large building, 80k): before 16.7k tris, 11 draw calls (atlases); after 30.6k tris (30.2k rebuilt + 0.4k
+kept objects), 17 draw calls (14 + 3 kept). First pass without height zoning was 43.7k.
+
+**Open issue for the lead (seasons):** since 5e21858 the podium crowns are a JS `handTrees` mesh tagged
+`module: 'international-village'`; main.js removes every object of a module that has a GLB, so with this GLB the
+seasonal trees are dropped and the old evergreen crowns in the kept `international-village:hedge` object show instead.
+Not changed here (tree objects are the seasons agent's).
+
+**Compares:** `compare/` (README.md lists source ids, licence and poses): f0 x2, f1, f2, f3, f4, f5, f6, f7.
+
+**Facades without a usable reference (modelled from the street-side vocabulary, please get photos):**
+- NW wing A courtyard (SE) face, 38.6 m, and its short SW faces toward the west block (podium roof, not public).
+- Tremont wing F courtyard (NW) face 49.8 m and west end 11.3 m above the podium.
+- NE tower T west/courtyard faces (26.5 m + 11.9 m) and the south face above the wing (only seen obliquely in f1_0).
+- SW tower E NE (courtyard) face 22.1 m - seen only obliquely in f2_0 / f2_1; north block D NE face 12.2 m.
+- Penthouse PH faces (window positions assumed), all roof equipment detail.
+- The Ruggles face's lower glass box position (u 6.5-11.5) and the grey first-storey extent are from f0_2 with ~2 m pose
+  uncertainty; the upper glass box (floors 14-17) from the distant f0_0 only.
