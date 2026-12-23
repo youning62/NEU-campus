@@ -103,3 +103,34 @@ penthouse cladding #a7aaa9 · penthouse louvre screens #5d605f · ducts / rails 
   occluder in game is taller than the real one, so the game camera is raised to 15 m), `compare-aerial.png` (BPDA ortho);
   `game-sw-entrance.png` / `game-sw-night.png` (SW entrance has no reference).
 - Heights check: in 260735202409074, Robinson (BPDA 19.5) and Hurtig stand at the same distance and their parapets line up, in the photo and in the game.
+
+### Round 5: facade campaign audit (2026-12-23, cloud session)
+Script: `research/buildings/hurtig-hall/facades.py` (headless, re-runnable from the snapshot collection `hurtig_export_base`).
+
+**References re-checked.** A scan of all 3,833 Mapillary images around the building (2D line-of-sight test) found new
+2026-10/11 panoramas from Columbus Ave (999358242456171, 1861044501554443, 1623913032028666). They show the SE/NE faces
+at 185–205 m, low resolution and behind trees, and add nothing beyond 557754945193773. Nothing sees the SW (quad) face:
+the only line-of-sight hits are at 205 m and grazing. Commons has nothing (round 2).
+
+**Pose of 557754945193773** solved from the three parapet corners plus strip 1 (hfov 64.6° from focal 0.792, eye 1.4 m):
+game `417.71, −0.28, 130.96, 39.1, 7.9, 50.6` (4:3 vfov), rms 5.5 px = **0.27 %**.
+
+**Audit (projected through the solved pose, photo vs game):**
+| element | result |
+|---|---|
+| S / E / N corners, coping 19.8 m | pass (≤ 9 px) |
+| SE strips (14) / NE strips (8), heads 17.45 m | pass, same positions |
+| main penthouse, SE screen box, NE roof unit | pass (projected tops land on the photo silhouettes within ≈ 5 px) |
+| galvanised exhaust stack (u 35, v 23) | **fixed**: the photo top is 21 px above the projected 27.5 m top (≈ 2.8 m at that range), so it is raised to **30.3 m** |
+| strip infill light/dark pattern | glass reads lighter in the photo (sky reflections); a materials-pass item, not geometry |
+
+**Facades with NO reference (do not invent; lead to ask the owner):**
+- **SW face (Science Quad, with the entrance canopy):** no image anywhere. The strips, canopy and vestibule are inferred from BPDA / Esri.
+- **NW face:** only the top storey and roof rail are seen, over Cullinane (742586306424112).
+- **Ground storey below ≈2 m on SE / NE:** hidden behind the playing-field fence.
+
+Owner photos wanted: the SW face from the Science Quad plaza (stand by the quad circle, face north-east, whole face
+plus the canopy), and the NW face from the lane between Cullinane and Hurtig (face south-east).
+
+**Budget:** 27,710 tris and 10 draw calls, unchanged (only the stack vertices moved). Whole-scene draw calls at the 557754945193773 pose: 304 before, 304 after.
+**Compares:** `compare/compare-se-ne-557754945193773.png`, `compare/compare-se-ne-zoom-557754945193773.png`.
