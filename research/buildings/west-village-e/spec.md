@@ -52,3 +52,59 @@ Module: `src/world/b/westvillage/west-village-e.js`.
   front + both facets, storeys 3-8 above the cantilever), corner windows on the N face corner strip, dark grey metal cantilever
   soffit (#5a5d5f) with a 0.45 m fascia, cantilever depth 2.8 m. SE corner windows still not modelled.
 - North face above the garage: unverified.
+
+## Round 3 (2026-12-23): Blender facades (real geometry)
+Generator: `research/buildings/west-village-e/facades.py` (shared kit `wvgeo.py`, also used by west-village-f), run headless:
+`blender -b --python research/buildings/west-village-e/facades.py`, then `tools/blender/blend2glb.py`. The JS module keeps
+colliders, label and teleport; its meshes are replaced by `assets/glb/westvillage/west-village-e.glb`.
+
+What is modelled (no atlas cells, no photo textures):
+- Every window is a recessed opening: wall built around it, 4 reveal faces (0.14 m), glass plane, white aluminium frame ring
+  (0.07 m), centre mullion, lower awning transom at 22 %, cast-stone sill ledge (0.07 x 0.05 m). Mansard windows 1.5 x 1.5 m,
+  reveal 0.12 m, grey metal surround.
+- S face: 21 bays of 4.28 m; 10 white glazed bay columns (3.2 m, projecting 0.25 m, storeys 2-6: white spandrel 0-0.65 m,
+  3-light window 0.65-3.07 m recessed 8 cm, white returns and floor-edge lines, top/bottom slabs); storey-2 ribbon (u 8-31 m)
+  as one recessed opening with 1.6 m lights and a sill band; SE corner 4 stacked loggias (1.5 m deep, projecting slabs,
+  posts + rail + glass guard, 2-light glazed back wall with transom).
+- E face (Leon St): 6 window columns above a 2.8 m cantilever, dark metal soffit with 0.45 m fascia and returns, 3 downlights;
+  recessed 2-storey base in lighter orange brick (5 x 2 windows); NE faceted projecting bay (trapezoid 3.0 / 1.5 / 0.8 m).
+- NE block N face: 3 columns (1.9, 1.9, 0.9 m windows), white-banded glazed lounge strip projecting 0.15 m, corner windows.
+- W end: 2 + 2 punched bays, central white glazed column, recessed entrance (door pair + transom, 0.25 m deep), canopy, two wall
+  lamps, "E" and "10 Leon Street" letters as geometry (position NOT VERIFIED, unchanged from round 2).
+- Mansard storeys 7-8 (grey metal, 2 window rows per 4.3 m bay, light metal sloped top 26.6 -> 28.3 m), NE block parapet with
+  cast-stone coping, roof membrane, NW louvred mech enclosure (posts every ~1.6 m, 10 blades, dark back plane, 35.7 m core box),
+  rooftop units.
+- Material change: the wall is **running-bond brick**, not cast-stone panels. The 2017 close-up f3_1 (5747599201931929) shows
+  brick courses and control joints on the NE corner; f2_0 / f3_0 agree. Body `#b06c56` red-brown, recessed base `#c98c66`
+  orange (overcast reads `#9a5a48` / `#c58a63`, low sun `#b8705a` / `#d39a70`). Procedural brick map 203 x 67 mm courses.
+
+Materials (12 + 1 lamp): wve_brick_redbrown, wve_brick_orange, wve_caststone_band, wve_metal_mansard_grey, wve_metal_light,
+wve_alu_white, wve_roof_membrane, wve_metal_soffit, wve_mech_units, wve_door_alu, glassWve, glassLitWve, lampWve.
+
+Budget (measured in the game, module meshes only): before (JS atlas) 10 draw calls / 11.1k tris; after (GLB) 13 draw calls /
+20.4k tris with detail by height (27.9k before it; large building, limit 80k; +3 draw calls).
+
+### Detail by height (owner standard 2026-12-23, applied in wvgeo.py)
+- Zone A (opening bottom below 8.0 m: floors 1-2, entrances, canopies, colonnade, loggia guards): full detail (reveal, frame
+  ring with inner faces, mullions and transoms, infill panels, sill boxes, doors).
+- Zone B (8.0-11.2 m, floor 3): reveal, frame ring, main vertical mullions, sill box; no transoms.
+- Zone C (floor 4 up): one inset panel per window (reveal + glass at the measured depth), large opaque infill kept for colour,
+  a front-only frame ring; no mullions, no sill boxes. Curtain walls above 11.2 m: flat mullion/transom strips (same width and
+  colour), no in-row transoms. Bay and window counts, sizes and colours are unchanged.
+
+### References per facade
+| facade | references | status |
+|---|---|---|
+| S, Ruggles St (f1) | Mapillary f1_0 2969136186789157, f1_1 1666410538194393, f1_2 708256215651921 | referenced (trees cover the lower half) |
+| SE corner / E, Leon St (f2) | f2_0 3471778839837442, f2_1 2314294499324571, f2_2 217869226475814 | referenced |
+| NE block N face (f3) | f3_0 1854535362354528, f3_1 5747599201931929, f3_2 160241219438172 | referenced |
+| W end (f0) | f0_0 1112009445167307 (oblique, behind WV C), f0_1, f0_2 | weak: entrance position and lettering unverified |
+| N side above the garage (f4, f5, f6: N2..NW) | **none** (faces the garage roof garden, no public path) | **MISSING: modelled as plain brick to 7.75 m + punched storeys 3-6 + mansard; needs owner photos from the garage roof** |
+| Loggias, bowed bays | f1_1 shows bowed glass bays at storeys 4-6 | simplified to flat projecting columns |
+
+### Missing references (ask the owner)
+1. North side above the WV garage (u 0-70 m between N2 and NW): stand on the garage roof garden, face south-west.
+2. West end entrance close-up (stand on the path west of WV E, ~15 m out, face east): door, canopy and lettering positions.
+3. S face upper storeys without leaves (bowed bays at storeys 4-6): stand on the Ruggles St sidewalk at u ~ 45 m, face north.
+
+Compares: `compare/` (see `compare/README.md`).
