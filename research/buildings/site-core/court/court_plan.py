@@ -103,6 +103,12 @@ pit_ring = list(PIT.exterior.coords)[:-1]
 R0 = Polygon([(110, 112), (118, 106), (150, 84), (168.8, 84), (185.5, 84), (192, 100), (190, 108), (184, 113), (180, 119),
               (177, 128), (172, 136), (160, 150), (149.5, 151.7), (139.7, 132.5), (125.9, 140.1), (112, 114.3)])
 COURT = R0.difference(BLD.buffer(0.05)).difference(DRIVE_M).difference(rail.buffer(0.3))
+# round 10: stay out of site-snell-curry-court's sunken paving (keepOutPave) and its lowered Curry walk extension east to
+# Curry's west face (x 111.0-112.2, z 108.3-112.5; added to keepOutPave by the Snell-Curry agent - the rectangle is kept
+# as a fallback until their plan JSON carries it)
+_SCCP = json.load(open('/home/user/neu-campus/src/world/b/core/_site/snell-curry-court-plan.json'))
+SCC_KO = unary_union([Polygon(q).buffer(0) for q in _SCCP['keepOutPave']] + [box(111.0, 108.3, 112.2, 112.5)])
+COURT = COURT.difference(SCC_KO.buffer(0.03))
 COURT = max(COURT.geoms, key=lambda q: q.area) if COURT.geom_type == 'MultiPolygon' else COURT
 SURF = COURT.difference(CAP)                          # at-grade court surface (pit + its sloping grass strip excluded)
 

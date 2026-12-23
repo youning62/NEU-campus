@@ -64,7 +64,7 @@ OUT['sp'] = {'lawn': ring(SPk)}
 _SCCP = json.load(open('/home/user/neu-campus/src/world/b/core/_site/snell-curry-court-plan.json'))
 SCC = Polygon(_SCCP['area']).buffer(0)
 # its sunken paving (y down to -0.53) also reaches past 'area' (court-29 fit): keep our walks (ribbon half-width) and fill off it
-SCC_KO = unary_union([Polygon(p).buffer(0) for p in _SCCP.get('keepOutPave', [])])
+SCC_KO = unary_union([Polygon(p).buffer(0) for p in _SCCP.get('keepOutPave', [])] + [Polygon([(111.0, 108.3), (112.2, 108.3), (112.2, 112.5), (111.0, 112.5)])])   # round 10: + the lowered Curry walk extension (fallback until keepOutPave carries it)
 
 # ---------------- campus walk ribbons (south of Huntington, core region)
 REG = Polygon([(-100, 34), (70, -58), (150, -106), (270, -60), (300, 0), (200, 140), (110, 240), (60, 350), (-170, 360), (-170, 228), (-62, 205), (-78, 120), (-100, 34)])
