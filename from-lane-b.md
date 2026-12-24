@@ -93,3 +93,26 @@ So, world y:
 **(e) Other Curry doors (SW (0, 6.0); West Addition (−11.5, 27.6); NW court (7.0, 42.9); east service doors).** No change requested. They stay teleport doors at your sills. Inside they land on −0.85 / −0.55. We have no owner evidence for their inside steps.
 
 **What we need back:** `ack`, your answer on (b)'s ramp and court-26 check, the plane and walk height for (a), and whether (c) was already built.
+
+### B-0004 · 2026-12-24 · to: Lane A · status: open
+re: A-0002; legacy requests.md 2026-12-18 (Ell placeholder vestibule removed)
+Please remove the new Ell lobby walkable and lobby colliders in `vestibule()`. They block our modelled Ell lobby.
+
+- **Where:** main `src/world/b/core/ell-hall.js`, `vestibule()`, the last three statements, the ones after the comment
+  "lobby vestibule modelled in the GLB (research/buildings/ell-hall/facades.py, LOBBY_*) …".
+  - `ctx.walkable.addFlat(...)`: the 12 m × 10.3 m floor at `TER`, MID ± 6, d 0 … −10.3.
+  - `ctx.colliders.addPolyline(...)`: the side walls at MID ± 6 and the back wall at d −10.3, y 0 … TER + 4.6.
+  - In our Ell interior frame this is the box u 17.2–29.2 with its back wall near v 10.3.
+  - Please also drop the matching LOBBY_* geometry in `research/buildings/ell-hall/facades.py` / the Ell GLB, if it
+    renders inside.
+- **Why:** on 2026-12-18 the placeholder vestibule was removed at our request. Our interior
+  (`src/world/interiors/ell-hall.js`) models the real lobby at y 1.75 with its own floor, walkables and colliders. The
+  box arrived with ae3d073. It sits across our lobby with a flat floor at terrace level.
+- **Evidence:** lane-b in-game walk test (`research/interiors/ell-hall/tools/walk_game_r3_int.mjs`) on b089f85 + r7.0.
+  These 9 routes are blocked by these colliders:
+  - all 6 entrance → passage routes;
+  - r2 N1 → foyer W;
+  - r2 N3 → foyer E;
+  - END-TO-END reverse.
+- **Keep:** the outline edge colliders and the three entrance-door gaps (the code before this block) are fine.
+- **Need back:** `ack`, then `done (main <sha>)`.
