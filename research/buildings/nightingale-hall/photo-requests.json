@@ -1,0 +1,50 @@
+[
+ {
+  "facade": "f3 S face (toward Shillman Hall)",
+  "stand": [
+   -72.6,
+   226.0
+  ],
+  "yaw": 0,
+  "what": "the whole south wall of Nightingale from Forsyth St to the inner corner, ground to roof",
+  "landmark": "on the path between Shillman Hall and Nightingale Hall, about 13 m south of Nightingale, facing north",
+  "why": "only a 64 deg oblique view through trees: bay count, windows, doors unknown",
+  "priority": "high"
+ },
+ {
+  "facade": "f2 courtyard W face",
+  "stand": [
+   -91.0,
+   208.0
+  ],
+  "yaw": 300,
+  "what": "the inner west-facing wall of Nightingale's L, facing the heating plant",
+  "landmark": "in the open yard between the heating plant and Nightingale, near its south end by Shillman Hall, facing north-east",
+  "why": "never photographed: bay count and windows inferred",
+  "priority": "low"
+ },
+ {
+  "facade": "f1 courtyard S face",
+  "stand": [
+   -91.0,
+   195.0
+  ],
+  "yaw": 0,
+  "what": "the inner south-facing wall of Nightingale's L (the short arm toward Lake Hall)",
+  "landmark": "same service yard as above, facing north",
+  "why": "never photographed: bay count and windows inferred",
+  "priority": "low"
+ },
+ {
+  "facade": "NE pavilion, Forsyth St side",
+  "stand": [
+   -58.0,
+   158.0
+  ],
+  "yaw": 113,
+  "what": "the corner pavilion on Forsyth St (stone corner strips and keystones) from the Greenleaf corner to the first plain bay, ground to roof",
+  "landmark": "on the east sidewalk of Forsyth St opposite the Greenleaf St corner, facing west-south-west",
+  "why": "keystones and window widths on this side are uncertain (photos only partial)",
+  "priority": "med"
+ }
+]

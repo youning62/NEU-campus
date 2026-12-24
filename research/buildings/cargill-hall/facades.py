@@ -6,10 +6,10 @@ Idempotent: clears the .blend and rebuilds (spec.md has the sources and every nu
   - slate volume: the octagon OCT (game coords; its two west corners set back 1.5 m behind the portal front, which
     stays on the OSM west edge) on a 0.5 m granite base course; vertical walls whose top edge runs straight between
     the corner heights HC (BPDA corner levels fitted to the photo silhouettes: 9.2 m at the portal, 4.0 m at the east tip) under a tilted slate
-    roof field; each wall is clad in modelled slate panels 0.9 x 1.15 m (horizontal courses, staggered joints,
+    roof field; each wall is clad in modelled slate panels 1.0 x 0.9 m (horizontal courses, staggered joints,
     3 cm joints, 35 mm proud, two tones), thin dark metal coping on the sloped top edge;
   - stone portal block on the west face (6.3 m wide, 3.6 m deep, 9.6 m tall): oculus 4.0 m with a raised ring,
-    recessed glazing, transom and mullions; recessed entrance 4.0 x 3.6 m (1.0 m deep) with 4 glazed door bays and a
+    stone hood, crescent glazed band with a metal grille, voussoir ring below; recessed entrance 4.0 x 3.6 m (1.0 m deep) with 4 glazed door bays and a
     stone transom panel; engraved SCHOOL OF LAW / CARGILL HALL; arched niche at the top of the north return (f1_1);
   - terrace podium east of the octagon: deck +1.0 m, granite podium wall, 1.0 m stone parapet on the S/E edges,
     mural wall along Huntington (0.35 m, top 3.4 -> 2.2 m) with painted swashes as flat colour panels, yellow base,
@@ -43,9 +43,9 @@ OCT = [OCT[0] if False else (OCT[0][0] + _ix * PORTAL_SET, OCT[0][1] + _iz * POR
 
 
 M = {
-    'slateA': material('slate_panel_dark', '#5a5158', 0.75),
-    'slateB': material('slate_panel_mid', '#6a6068', 0.7),
-    'joint': material('slate_joint_dark', '#2f2c30', 0.9),
+    'slateA': material('slate_panel_dark', '#5e5955', 0.75),
+    'slateB': material('slate_panel_mid', '#6d6863', 0.7),
+    'joint': material('slate_joint_dark', '#353230', 0.9),
     'granite': material('granite_base_dark', '#4a484b', 0.6),
     'stone': material('stone_portal_grey', '#958f88', 0.8),
     'engr': material('stone_engraved_dark', '#5e5a55', 0.9),
@@ -78,12 +78,12 @@ def inward_normal(a, b):
 # corner heights h(x) (BPDA profile), so walls and the tilted roof field meet exactly.
 # corner heights: BPDA LOD-1.5 corner levels (9.1-9.5 at the portal, 4.0-4.2 at the east tip) adjusted to the
 # silhouettes of f1_1 (NNW top rises from ~5.4 m at its east corner to the portal) and f1_0
-HC = [9.2, 6.0, 6.2, 4.0, 4.2, 6.2, 6.0, 9.2]
+HC = [9.2, 4.5, 6.2, 4.0, 4.2, 6.2, 6.0, 9.2]       # OCT1 4.5 m from the solved f1_1 pose (match/f1_1-pose.json)
 TOP = [(p[0], p[1], h) for p, h in zip(OCT, HC)]
 WEST = 7   # face OCT[7] -> OCT[0] is covered by the portal block
 
 
-def slate_wall(F, h0, h1, pw=0.9, ph=1.15, j=0.03, proud=0.035):
+def slate_wall(F, h0, h1, pw=1.0, ph=0.9, j=0.03, proud=0.035):     # courses 0.9 m (f1_1 solved pose)
     L = F.L
     top = lambda u: h0 + (h1 - h0) * u / L
     F.wall(0, L, 0, 0, M['joint'], outline=[(0, BASE), (L, BASE), (L, top(L)), (0, top(0))])
@@ -180,11 +180,40 @@ for y in [0.75 * k for k in range(1, 13)]:
 ring = Circle(UC, 6.6, 2.32, n=40)
 F.ring(ring, 0.32, 0.0, 0.07, M['stone'], inner_side=False)
 F.reveal(ring.pts(), 0.07, 0.0, M['stone'])
-F.window(ocu, 0.5, M['stone'], M['metal'], M['glass'], fw=0.06, fd=0.08,
-         mull_u=[], mull_y=[6.45], mw=0.07)
-for du in (-0.67, 0.67):
-    yb = ocu.bot(UC + du, 0.06)
-    F.box(UC + du - 0.035, UC + du + 0.035, yb, 6.45, -0.5 + 0.036, -0.42, M['metal'], skip='k')
+# inside the ring (f2_0, f2_2): a stone hood fills the upper part, a crescent ("smile") glazed band across the middle
+# divided by a metal grille of 7 mullions + a mid rail, and the lower part is a ring of segmented stone voussoirs
+# (lettered band, illegible) on a stone fill.
+CY, R0 = ocu.cy, ocu.r
+F.reveal(ocu.pts(), 0.0, -0.45, M['stone'])
+F.face(ocu.pts(), -0.45, M['engr'])                 # back plate (closes the gaps at the band ends)
+def b_top(du): return CY + 0.18 + 0.32 * (du / 1.75) ** 2
+def b_bot(du): return CY - 0.42 + 0.72 * (du / 1.75) ** 2
+NB = 14
+band_top = [(UC + -1.75 + 3.5 * k / NB, b_top(-1.75 + 3.5 * k / NB)) for k in range(NB + 1)]
+band_bot = [(UC + -1.75 + 3.5 * k / NB, b_bot(-1.75 + 3.5 * k / NB)) for k in range(NB + 1)]
+F.face(band_bot + band_top[::-1], -0.42, M['glass'])
+F.reveal(band_bot + band_top[::-1], -0.3, -0.42, M['metal'])
+for k in range(1, 8):
+    du = -1.75 + 3.5 * k / 8
+    F.box(UC + du - 0.03, UC + du + 0.03, b_bot(du), b_top(du), -0.42, -0.34, M['metal'], skip='k')
+mid = [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b in zip(band_top, band_bot)]
+for (ua, ya), (ub, yb) in zip(mid, mid[1:]):
+    F.face([(ua, ya - 0.025), (ub, yb - 0.025), (ub, yb + 0.025), (ua, ya + 0.025)], -0.36, M['metal'])
+# upper hood: circle above the band's top edge, set back 0.3 m
+ang = [math.pi * 2 * i / 48 for i in range(49)]
+up = [(UC + R0 * math.cos(a), CY + R0 * math.sin(a)) for a in ang if CY + R0 * math.sin(a) > b_top(R0 * math.cos(a))]
+up = sorted(up, key=lambda q: -q[0])          # right -> left over the top
+F.face(band_top + up, -0.3, M['stone'])
+# lower fill below the band, with the voussoir ring 1.35-1.85 m (12 blocks, dark joints)
+lo = [(UC + R0 * math.cos(a), CY + R0 * math.sin(a)) for a in ang if CY + R0 * math.sin(a) < b_bot(R0 * math.cos(a))]
+lo = sorted(lo, key=lambda q: q[0])            # left -> right under the bottom
+F.face(lo + band_bot[::-1], -0.3, M['engr'])
+a0, a1 = math.radians(196), math.radians(344)
+for k in range(12):
+    t0 = a0 + (a1 - a0) * k / 12 + 0.012; t1 = a0 + (a1 - a0) * (k + 1) / 12 - 0.012
+    q = [(UC + r * math.cos(t), CY + r * math.sin(t)) for r, t in ((1.35, t0), (1.85, t0), (1.85, t1), (1.35, t1))]
+    if min(p[1] for p in q) < b_bot(q[0][0] - UC) and max(p[1] for p in q) < b_bot(q[2][0] - UC) + 0.6:
+        F.face(q, -0.26, M['stone'])
 # entrance recess (1.0 m deep): stone reveals + soffit, glazed doors to 2.85, stone transom panel 2.85-3.6
 e0, e1, eh = ent
 F.side(e0, -0.3, eh, -1.0, 0.0, M['stone'], 1)

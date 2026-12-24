@@ -1,0 +1,38 @@
+[
+ {
+  "facade": "f0 SW face (toward Cargill Hall)",
+  "stand": [
+   -177.0,
+   110.0
+  ],
+  "yaw": 26,
+  "what": "the wall of Stearns facing Cargill Hall: from the south end of the 2 m gap, shoot up along the wall (it cannot be seen square-on); a second shot from inside the gap looking straight at the wall helps",
+  "landmark": "on the West Village walkway just south of Stearns, at the south end of the narrow gap between Stearns (tall light-brick box) and the low dark-slate Cargill Hall terrace",
+  "why": "no photo at all: ground-floor openings, strip count and whether there is a door are unknown",
+  "priority": "low"
+ },
+ {
+  "facade": "f1 SE courtyard face, ground floor",
+  "stand": [
+   -164.2,
+   112.7
+  ],
+  "yaw": 28,
+  "what": "the south-east wall of Stearns, whole ground floor and the band above it; the entrance if there is one",
+  "landmark": "in the Knowles Center courtyard (brick paving with round planting beds), about 15 m south-east of Stearns, facing back toward Huntington Ave",
+  "why": "ground floor hidden by evergreens in every photo: the entrance, canopy and windows are guessed",
+  "priority": "high"
+ },
+ {
+  "facade": "f2 NE plaza face, ground floor",
+  "stand": [
+   -159.3,
+   77.6
+  ],
+  "yaw": 118,
+  "what": "the north-east wall of Stearns facing the raised plaza toward Knowles, ground floor and first strip floor, end to end",
+  "landmark": "on the raised plaza between Knowles Center and Stearns, near the Huntington Ave end, facing south-west",
+  "why": "only an oblique view through trees: ground-floor windows and plaque are guessed",
+  "priority": "high"
+ }
+]

@@ -1,0 +1,38 @@
+[
+ {
+  "facade": "S and SW slate faces",
+  "stand": [
+   -205.0,
+   118.0
+  ],
+  "yaw": 350,
+  "what": "the south side of the dark slate octagon, from the stone entrance block on the left to the terrace on the right, including the sloping top edge",
+  "landmark": "on the West Village walkway south of Cargill Hall (between Cargill and Kariotis Hall), facing north toward Huntington Ave",
+  "why": "hidden by trees in every photo: wall heights at the corners, panel courses and any openings unknown",
+  "priority": "high"
+ },
+ {
+  "facade": "stone entrance block, south side",
+  "stand": [
+   -222.0,
+   108.0
+  ],
+  "yaw": 323,
+  "what": "the stone entrance block with the round window, seen from the south-west so its south side is in frame",
+  "landmark": "on the brick plaza west of Cargill Hall near Leon St side, about 15 m south-west of the round window, facing north-east",
+  "why": "the north side has an arched niche; unknown whether the south side has one",
+  "priority": "med"
+ },
+ {
+  "facade": "SE terrace, parapets and stair head house",
+  "stand": [
+   -188.0,
+   116.0
+  ],
+  "yaw": 32,
+  "what": "the raised paved terrace east of the slate octagon: its edge walls, railing and the small stair house at the east tip",
+  "landmark": "on the walkway south-east of Cargill, near the Stearns south corner, facing north-west",
+  "why": "terrace height and the head house are guesses (not in BPDA)",
+  "priority": "med"
+ }
+]
