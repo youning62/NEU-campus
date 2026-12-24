@@ -113,3 +113,18 @@ canvas textures) → after 13 meshes / 13 materials / 34.4k tris. Large-building
 - NE / SE panels are horizontally corrugated, perforated aluminium: give `metal_panel_grey` a fine horizontal-rib normal
   map (≈0.1 m pitch) and perforation roughness.
 - `fin_bronze` is double-sided; `glass_atrium_clear` is alpha-blended (0.32).
+
+
+## Round 2 (lead review, 2026-12-23)
+- **Fins**: `fin_bronze` → `fin_charcoal` #3a3b3c (sampled: #292f2f / #2a363f in shade, #524a3c in sun on f5_0, f2_0, f3_1,
+  f6_0). Horizontal floor bands across the fin screen at 10.4 / 14.8 / 19.2 / 23.6 (0.55 below to 0.3 above each slab,
+  solid charcoal at the fin centre line). Atrium soffits darkened (#4a4038) so the bands between them read as glass.
+- **SE cut-out glass**: own material `glass_cutout_neutral` #4c5a62, metallic 0.75, roughness 0.05 (was saturated blue).
+- **SE cut-out outline** re-measured on the solved f6_0 pose: left jamb x 1.0, knee x 9.1 on the 5.8 band, post 9.1-9.35,
+  white frit row 4.0-5.5 (was 0.5-3.9).
+- **E corner**: two-storey folds (5.8-14.8, 14.8-23.6) on the arc, blending into per-floor folds 6-12 m along f7;
+  intermediate nose bands start 9 m from the corner (f7_2, see match/notes.md).
+- **Compares**: only pose-solved ones are kept (f3, f5, f6; match/*-lm.json, *-pose.json, notes.md). The NE face has
+  none (dash-cam solves inconsistent) → photo-requests.json.
+- Budget: 14 materials / 14 meshes, 35.8k tris (before round 1: 12 / 71.3k).
+- Photo requests: research/buildings/isec/photo-requests.json (+ game shots photo-requests/1-6.png).

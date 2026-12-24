@@ -1,0 +1,59 @@
+{
+ "image": [
+  2048,
+  1536
+ ],
+ "fixed": {
+  "eye": 1.4,
+  "hfov": 65.0
+ },
+ "guess": {
+  "x": 246.2,
+  "z": 252.9,
+  "yaw": 46.4,
+  "pitch": 4.8,
+  "hfov": 66.5
+ },
+ "landmarks": [
+  {
+   "name": "ISEC glass tower jog, left edge top 40",
+   "x": 188.9,
+   "z": 209.4,
+   "y": 40.0,
+   "u": 723,
+   "v": 109
+  },
+  {
+   "name": "ISEC glass tower jog, right edge top 40",
+   "x": 191.8,
+   "z": 205.3,
+   "y": 40.0,
+   "u": 808,
+   "v": 115
+  },
+  {
+   "name": "ISEC glass tower jog, left edge (u only)",
+   "x": 188.9,
+   "z": 209.4,
+   "y": 10.0,
+   "u": 723
+  },
+  {
+   "name": "Columbus garage far W corner, parapet 26.7 (OSM w29554852)",
+   "x": 183.3,
+   "z": 184.5,
+   "y": 26.7,
+   "u": 1037,
+   "v": 480
+  },
+  {
+   "name": "Columbus garage far W corner, ground",
+   "x": 183.3,
+   "z": 184.5,
+   "y": 0.0,
+   "u": 1040,
+   "v": 960
+  }
+ ],
+ "note": "dash-cam (iPhone 4:3): all landmarks are far, so hfov and distance trade off; hfov fixed at 65 (iPhone main camera), eye 1.4 (car)"
+}

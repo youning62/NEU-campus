@@ -1,0 +1,49 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "hfov": 102.4,
+  "eye": 2.3,
+  "pitch": 11.8
+ },
+ "guess": {
+  "x": 201.43,
+  "z": 297.96,
+  "yaw": 346.9
+ },
+ "landmarks": [
+  {
+   "name": "lab S corner, roof 35",
+   "x": 216.7,
+   "z": 267.3,
+   "y": 35.0,
+   "u": 788,
+   "v": 70
+  },
+  {
+   "name": "lab E corner, roof 35",
+   "x": 233.7,
+   "z": 252.8,
+   "y": 35.0,
+   "u": 843,
+   "v": 184
+  },
+  {
+   "name": "lab notch corner (f5 top W end), roof 35",
+   "x": 203.8,
+   "z": 252.8,
+   "y": 35.0,
+   "u": 612,
+   "v": 128
+  },
+  {
+   "name": "lab S corner trim just below the coping (vertical, u only)",
+   "x": 216.7,
+   "z": 267.3,
+   "y": 32.5,
+   "u": 791
+  }
+ ]
+}
