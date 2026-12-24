@@ -1,0 +1,68 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "hfov": 102.45,
+  "eye": 2.3
+ },
+ "guess": {
+  "x": 271.88,
+  "z": 238.21,
+  "eye": 2.3,
+  "yaw": 244.9,
+  "pitch": 9.8
+ },
+ "landmarks": [
+  {
+   "name": "W corner pier top",
+   "x": 302.1,
+   "z": 241.6,
+   "y": 26.2,
+   "u": 455,
+   "v": 103
+  },
+  {
+   "name": "W corner cornice",
+   "x": 302.1,
+   "z": 241.6,
+   "y": 5.6,
+   "u": 455,
+   "v": 388
+  },
+  {
+   "name": "N corner pier top",
+   "x": 334.5,
+   "z": 214.1,
+   "y": 26.2,
+   "u": 142,
+   "v": 188
+  },
+  {
+   "name": "Burke inner pier top",
+   "x": 305.063,
+   "z": 246.0,
+   "y": 26.2,
+   "u": 512,
+   "v": 115
+  },
+  {
+   "name": "Burke inner pier cornice",
+   "x": 305.063,
+   "z": 246.0,
+   "y": 5.6,
+   "u": 512,
+   "v": 397
+  },
+  {
+   "name": "Columbus inner pier cornice",
+   "x": 306.644,
+   "z": 237.454,
+   "y": 5.6,
+   "u": 390,
+   "v": 383
+  }
+ ],
+ "project": []
+}

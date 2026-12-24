@@ -1,0 +1,58 @@
+[
+ {
+  "facade": "f3/f4/f5 light-court faces + notch tower",
+  "stand": [
+   356.0,
+   276.0
+  ],
+  "yaw": 40,
+  "what": "the inside of the U-shaped light court: both inner brick walls (the backs of the Burke St and Benton St wings) and the short end wall at the back of the court, from the ground to the roofline, plus the tall cream tower in the inner corner",
+  "landmark": "behind 716 Columbus, in the gap between the two cream (stucco-panel) end walls of the building, reached from the small lane / parking area off Benton St behind the building; stand in the mouth of the court and look in (north-west)",
+  "why": "no reference at all: window count per floor, spandrels or not, brick colour and the form of the notch tower are assumed",
+  "priority": "med",
+  "game_shot": "photo-requests/1.png",
+  "shot_cam": "356.0,0,276.0,40,16,70 --exact"
+ },
+ {
+  "facade": "f1 Burke St, south half",
+  "stand": [
+   312.6,
+   276.1
+  ],
+  "yaw": 306,
+  "what": "the south half of the Burke St wall of 716, from the middle of the block to the cream end wall at the south end, whole height including the parapet",
+  "landmark": "on the Burke St sidewalk opposite 716, beside the Lightview tower's entrance canopy, facing back across Burke St toward the buff-brick 716 building",
+  "why": "hidden behind Lightview in every street photo since 2019: the group count (assumed symmetric, 5 groups) and the end pavilion are not verified",
+  "priority": "high",
+  "game_shot": "photo-requests/2.png",
+  "shot_cam": "312.6,0,276.1,306,20,70 --exact"
+ },
+ {
+  "facade": "f2 SE wing end (Burke side)",
+  "stand": [
+   343.0,
+   288.0
+  ],
+  "yaw": 330,
+  "what": "the blank cream end wall of the Burke St wing of 716, whole height, with the louvres and the rooftop stair house",
+  "landmark": "from the sidewalk south of 716 (the street behind the building, between Burke St and Benton St), looking north at the cream end wall over the low rowhouses",
+  "why": "only a far 2017 view: panel joints, louvre positions and the penthouse are approximate",
+  "priority": "low",
+  "game_shot": "photo-requests/3.png",
+  "shot_cam": "343.0,0,288.0,330,15,70 --exact"
+ },
+ {
+  "facade": "f7 Benton St (frontal, not backlit)",
+  "stand": [
+   359.5,
+   224.4
+  ],
+  "yaw": 126,
+  "what": "the whole Benton St wall of 716 square-on, from the Columbus Ave corner to the cream end at the south, ground floor and basement lights clearly visible",
+  "landmark": "on the far (east) sidewalk of Benton St, opposite the middle of 716, near the red-brick Davenport Commons building; ideally on a morning (the photos so far face into the sun)",
+  "why": "only backlit oblique views: the 6-group count and the ground-floor openings (service door, glass block) are inferred",
+  "priority": "high",
+  "game_shot": "photo-requests/4.png",
+  "shot_cam": "359.5,0,224.4,126,18,70 --exact"
+ }
+]
