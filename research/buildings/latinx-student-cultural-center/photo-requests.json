@@ -1,0 +1,14 @@
+[
+ {"facade": "f0 E face (Dana side)",
+  "stand": [-30.0, 181.0], "yaw": 90,
+  "what": "the whole east wall of the Latinx Student Cultural Center from its north corner (right) to the low entrance wing (left), ground to roof",
+  "landmark": "in the paved courtyard / parking area between the Latinx Student Cultural Center (104 Forsyth St, the mural building) and Dana Research Center, about 12 m east of the building, facing west toward its plain (unpainted) side",
+  "why": "no reference at all: windows, doors, paint (does the mural continue?) and services are unknown; modelled as a plain brick wall",
+  "priority": "high", "check_shot": "photo-requests/1.png"},
+ {"facade": "f3 S face (entrance wing), frontal",
+  "stand": [-45.7, 203.0], "yaw": 0,
+  "what": "the entrance wing straight on: black door, landing, steps and ramp, the red NEU sign, wall lanterns, the roof railing and the mural wall above",
+  "landmark": "on the sidewalk on the south side of the Latinx Student Cultural Center, directly in front of its black entrance door (with the ramp and steps), facing north",
+  "why": "only an oblique 2021 photo from a car (pose fit 1.7 %): door/transom height, landing height and mural layout are approximate",
+  "priority": "med", "check_shot": "photo-requests/2.png"}
+]

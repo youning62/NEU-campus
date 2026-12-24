@@ -157,3 +157,43 @@ ribbon run with the frame and pane division as flat strips, so pane counts still
 - Pose of the NE compare was solved from four facade points (E corner, entrance bay edges, N corner): camera
   (58.2, 117.75), yaw 158.2°, hfov 52.8°. Horizontal positions agree; the photo reads slightly shorter vertically
   (camera on the library steps, terrace hidden behind the planter).
+
+## Round 2 (lead review, 2026-12-24): solved poses, corrected heights and bays
+
+Every compare camera is now solved with `site-photo-match/scripts/pose_fit.py` from landmarks in `match/*-lm.json`
+(results in `match/*-pose.json`). Round 1 compares were not aligned for two reasons. Its poses were guessed, and it passed
+y = 1.7 to `shot.mjs`, which is **feet** height, so the eye was at 3.4 m. Free solves trade distance against focal
+length. Poses were therefore checked to stand on open ground in the game (the first SE-frontal solve was inside Egan),
+and the FOV was fixed where needed.
+
+| compare | landmarks | fixed | rms | camera (x, feet y, z, yaw, pitch, vfov) |
+|---|---|---|---|---|
+| `compare-ne-nw-commons-piotrus2008.png` | 2 copings, ribbon ends, loggia tops, lettering band | eye 1.6 | 0.93 % OK | 58.45, −0.08, 131.99, 145.4, 12.2, 61.6 |
+| `compare-se-entrance-commons-piotrus2008.png` | band-end tops at the slot, door-floor jambs, canopy ends | eye 1.6, hfov 52 (courtyard is ~17 m deep) | 0.87 % OK | 41.62, −0.08, 199.55, 30.5, 18.5, 66.1 |
+| `compare-se-commons-orde2020.png` | storefront floor jambs, canopy corners, atrium edge | eye 1.6, hfov 67 (phone) | 1.56 % CHECK | 46.66, −0.08, 193.06, 69.1, 13.1, 52.8 |
+| `compare-nw-1125463970258660.png` | Snell W end / N corner copings, Latinx corners and windows | hfov 102.4 (pano reprojection) | 1.04 % OK | −64.03, 0.89, 163.96, 271.3, −8.9, 70 |
+
+### Measurements re-read through the solved SE-frontal pose (back-projection onto the facade plane)
+These supersede the round-1 band heights above.
+- **Ribbons:** glass R2 6.25–7.65, R3 10.4–11.8, R4 14.55–15.95. Heads are 4.15 apart: the R2 head equals the loggia top 7.6
+  in ref 01, and the R4 head is 15.95 in ref 02. The sloped soffit and sill each rise 0.25, so the outer openings are
+  6.0–7.9 / 10.15–12.05 / 14.3–16.2. Band faces are 2.25 m, matching the measured 12.0–14.4 band between R3 and R4.
+  Coping is 19.25 (BPDA 19.2).
+- **SE entrance slot:** s 13.6–22.2. The bands' inner ends sit ~0.6 m outside the atrium, and it runs full height.
+- **SE canopy:** s 14.6–21.0, fascia 2.9–3.7 (was 3.9–5.0), 1.4 m out from the band face (was 2.6). Doors are to 2.3
+  with a transom band 2.3–2.9.
+- **SE atrium:** glass 3.7 (canopy top) to 16.95, sloped cap to 18.1; 8 × 8 grid, rows ~1.66 m.
+- **SE colonnade:** openings s 2.4–5.8 and 7.4–9.6, top 4.2–4.5 (ref 00 back-projected); column 5.8–7.4. The ground floor
+  is solid from 9.6 to the slot (was three equal bays 1.1–13.6). JS colliders follow.
+- **NE:** the free solve puts the door foot ~1.5 m above the modelled +0.9 terrace. The real ground falls from the library
+  plaza to the service drive, and the game is flat, so the terrace stays at 0.9 (photo request 3).
+
+### Budget
+GLB 12 meshes / 12 materials, **10,563 tris** (was 12,755 in round 1, then 10,697 after the detail-by-height pass); draw
+calls unchanged at 13 in the isolated build (11 before the campaign).
+
+### Photo requests
+`photo-requests.json` (verified in-game shots in `photo-requests/`):
+1. NW face, high.
+2. SE face east of the entrance, ground floor, high.
+3. NE terrace / ramp north end, med.

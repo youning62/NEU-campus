@@ -1,0 +1,20 @@
+[
+ {"facade": "f2 NW face (service lane / Churchill side), whole face incl. ground floor",
+  "stand": [8.0, 133.0], "yaw": 210,
+  "what": "the whole north-west wall of Snell Engineering from its north corner (left) to the two loading-dock doors at its west end (right), ground to roofline, including the penthouse above",
+  "landmark": "on the brick plaza on the north-west side of Snell Engineering, the side that faces Churchill Hall and the service lane: stand by the tree and bench about 25 m from the building, with the two loading-dock doors ahead on your right",
+  "why": "ground floor between the north-corner service doors and the docks is only seen from 80 m (fluted base, louvres and door count are inferred); dock door form; penthouse cladding",
+  "priority": "high", "check_shot": "photo-requests/1.png"},
+ {"facade": "f0 SE face east of the glass entrance tower (Egan courtyard), ground floor",
+  "stand": [55.5, 189.0], "yaw": 30,
+  "what": "the south-east wall of Snell Engineering to the right (east) of the glass entrance tower and 'SNELL ENGINEERING CENTER' canopy, ground floor and the first band of ribbon windows, up to the east corner",
+  "landmark": "in the brick courtyard between Snell Engineering and Egan Research Center, about 15 m east of the glass entrance tower, standing in the middle of the courtyard and facing the building",
+  "why": "behind trees in every photo: the ground-floor windows east of the entrance (count, sill/head, recess) are inferred; also the colonnade bay at the far west end (s 0-2.4)",
+  "priority": "high", "check_shot": "photo-requests/2.png"},
+ {"facade": "f1 NE face, north end: entry terrace, planter and the ramp down to the service lane",
+  "stand": [52.66, 143.6], "yaw": 120,
+  "what": "the north end of the north-east wall (Snell Library side): the hedge planter, the terrace edge and the ramp / retaining walls going down to the service lane, with the ground-floor windows above",
+  "landmark": "on the plaza between Snell Library and Snell Engineering, at the north end of the long hedge planter in front of the 'GEORGE A. & LORRAINE O. SNELL ENGINEERING CENTER' entrance, facing the building",
+  "why": "the site falls toward the service lane here (terrace height, ramp and wall heights unknown; the game is flat)",
+  "priority": "med", "check_shot": "photo-requests/3.png"}
+]

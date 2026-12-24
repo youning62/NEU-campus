@@ -1,0 +1,87 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "_ref": "Mapillary pano 1125463970258660 (2026-11-23) reprojected (hfov 102.4); position fixed from the Snell Eng NW solve of the same pano",
+ "fixed": {
+  "x": -64.03,
+  "z": 163.96,
+  "eye": 2.57,
+  "hfov": 102.4
+ },
+ "guess": {
+  "x": -64.03,
+  "z": 163.96,
+  "eye": 2.57,
+  "yaw": 225,
+  "pitch": 0,
+  "hfov": 102.4
+ },
+ "landmarks": [
+  {
+   "name": "NW corner parapet top",
+   "x": -51.7,
+   "z": 171.4,
+   "y": 8.06,
+   "u": 560,
+   "v": 68
+  },
+  {
+   "name": "NE corner parapet top",
+   "x": -42.6,
+   "z": 170.1,
+   "y": 8.06,
+   "u": 346,
+   "v": 121
+  },
+  {
+   "name": "NE corner grade",
+   "x": -42.6,
+   "z": 170.1,
+   "y": 0,
+   "u": 339,
+   "v": 354
+  },
+  {
+   "name": "N 3-light upper head, right s7.25",
+   "x": -49.78,
+   "z": 171.12,
+   "y": 7.1,
+   "u": 490,
+   "v": 142
+  },
+  {
+   "name": "N 3-light lower sill, left s4.3",
+   "x": -46.86,
+   "z": 170.71,
+   "y": 1.4,
+   "u": 401,
+   "v": 336
+  },
+  {
+   "name": "W 3-light upper head, left s2.0",
+   "x": -51.45,
+   "z": 173.39,
+   "y": 7.1,
+   "u": 599,
+   "v": 161
+  },
+  {
+   "name": "W 3-light upper head, right s5.1",
+   "x": -51.07,
+   "z": 176.46,
+   "y": 7.1,
+   "u": 656,
+   "v": 200
+  },
+  {
+   "name": "W 3-light lower sill, right s5.1",
+   "x": -51.07,
+   "z": 176.46,
+   "y": 1.4,
+   "u": 640,
+   "v": 331
+  }
+ ]
+}

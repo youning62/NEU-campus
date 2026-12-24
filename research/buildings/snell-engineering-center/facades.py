@@ -287,8 +287,8 @@ def edge_frames(pts_g):
 POLY = [(17.7, 193.9), (2.4, 168.4), (1.0, 165.9), (40.8, 143.1), (57.1, 171.1)]   # OSM w88147650, collinear SE point merged
 TOP, YR, PT = 19.2, 18.2, 0.3            # coping top, roof membrane, parapet thickness
 CAP = 0.12                               # precast coping cap (19.08-19.2), 0.04 overhang
-RIB = [(5.9, 7.5), (10.3, 11.9), (14.7, 16.3)]   # ribbon glass R2, R3, R4 (floor-to-floor 4.4)
-D, CH_TOP, CH_BOT = 0.55, 0.35, 0.25     # ribbon recess, sloped soffit / sill rises
+RIB = [(6.25, 7.65), (10.4, 11.8), (14.55, 15.95)]   # ribbon glass R2, R3, R4 (round 2: back-projected through the solved pose of ref 02; R2 head = loggia top in ref 01)
+D, CH_TOP, CH_BOT = 0.55, 0.25, 0.25     # ribbon recess, sloped soffit / sill rises
 TERR = 0.9                               # NE entry terrace level
 FSE = Fr((17.7, 193.9), (57.1, 171.1))   # Egan courtyard: a = Dana junction, b = E corner
 FNE = Fr((57.1, 171.1), (40.8, 143.1))   # Snell Library side: a = E corner, b = N corner
@@ -389,29 +389,29 @@ for a, b in ((34.0, 38.0), (39.5, 43.5)):                                       
 F = FSE; L = F.L
 # entrance slot s 14.0-21.8 (ref 02 frontal: ~1 m piers either side of the atrium, band ends exposed): the slot back
 # plane is 0.6 m behind the band faces, up to 17.9 (the top panel spans over it)
-S0, S1, SD, SY = 14.0, 21.8, 0.6, 17.9
+S0, S1, SD, SY = 13.6, 22.2, 0.6, WT                       # full height (ref 02: slot back wall runs to ~19.0)
 for r in RIB: ribbon(F, 0, S0, r); ribbon(F, S1, L, r)
-for a, b in ((1.1, 4.7), (5.6, 9.2), (10.1, 13.6)):                                    # colonnade, storefront 1.8 m back
-    opening(F, a, b, 0.15, 4.6, 1.8, sill_mk='conc')
-    glazing(F, a, b, 0.15, 4.4, -1.8, 1.2, transom=[2.6], lit=0.6)
-    box('pc', F, a, b, 4.4, 4.6, -1.8, -1.75, skip=('back',))
-    lamp_box(F, (a + b) / 2 - 0.25, (a + b) / 2 + 0.25, 4.6, -1.2, -0.6)
+for a, b in ((2.4, 5.8), (7.4, 9.6)):            # colonnade, storefront 1.8 m back (ref 00 back-projected: column 5.8-7.4, solid 9.6-13.6)
+    opening(F, a, b, 0.15, 4.2, 1.8, sill_mk='conc')                                 # top 4.2 (ref 00, solved pose)
+    glazing(F, a, b, 0.15, 4.0, -1.8, 1.2, transom=[2.6], lit=0.6)
+    box('pc', F, a, b, 4.0, 4.2, -1.8, -1.75, skip=('back',))
+    lamp_box(F, (a + b) / 2 - 0.25, (a + b) / 2 + 0.25, 4.2, -1.2, -0.6)
 opening(F, 25.0, L - 0.6, 1.2, 3.6, 0.3, sill_mk='conc')                               # (inferred, no photo)
 glazing(F, 25.0, L - 0.6, 1.2, 3.6, -0.3, 1.2, transom=[3.0])
 opening(F, S0, S1, 0, SY, SD, sides='lrt')
 E0, E1, ED_ = 14.6, 21.0, 0.4                                                          # entrance (ref 02: sidelight + 2 door pairs)
-wall('pc', F, S0, S1, 0, SY, [(E0, E1, 0.15, 3.9), (15.0, 20.6, 5.0, SY)], d=-SD)
-reveal(F, E0, E1, 0.15, 3.9, ED_, 'dark', dface=-SD, sill_mk='conc')
-glazing(F, E0, 15.9, 0.15, 2.9, -SD - ED_, 1.3, lit=1)
-door_pair(F, 15.9, 18.45, 0.15, 2.9, -SD - ED_); door_pair(F, 18.45, 21.0, 0.15, 2.9, -SD - ED_)
-glazing(F, E0, E1, 2.9, 3.9, -SD - ED_, 1.28, lit=1)
-# canopy: dark fascia 3.9-5.0, 2.6 m out from the band face, lit soffit, white letters
-box('dark', F, 14.4, 21.6, 3.9, 5.0, -SD, 2.6, skip=('back',))
-box('lamp', F, 15.0, 21.0, 3.88, 3.9, 0.4, 2.2, skip=('top',))
-text('sign', F, 18.2, 4.45, 'SNELL ENGINEERING CENTER', 0.28, 2.6, depth=0.02, spacing=1.1)
+wall('pc', F, S0, S1, 0, SY, [(E0, E1, 0.15, 2.9), (15.0, 20.6, 3.7, 18.1)], d=-SD)
+reveal(F, E0, E1, 0.15, 2.9, ED_, 'dark', dface=-SD, sill_mk='conc')
+glazing(F, E0, 15.9, 0.15, 2.3, -SD - ED_, 1.3, lit=1)
+door_pair(F, 15.9, 18.45, 0.15, 2.3, -SD - ED_); door_pair(F, 18.45, 21.0, 0.15, 2.3, -SD - ED_)    # door head 2.3 (ref 02)
+glazing(F, E0, E1, 2.3, 2.9, -SD - ED_, 1.28, lit=1)
+# canopy: dark fascia 2.9-3.7, s 14.6-21.0, 1.4 m out from the band face (ref 02 solved pose), lit soffit, white letters
+box('dark', F, 14.6, 21.0, 2.9, 3.7, -SD, 1.4, skip=('back',))
+box('lamp', F, 15.0, 20.6, 2.88, 2.9, 0.0, 1.2, skip=('top',))
+text('sign', F, 17.8, 3.3, 'SNELL ENGINEERING CENTER', 0.26, 1.4, depth=0.02, spacing=1.1)
 # glazed atrium s 15.0-20.6 projecting from the slot back plane to d +0.1, glass 5.0 -> 16.6, sloped top to 17.6;
 # 8 x 8 grid of dark mullions / transoms (ref 02)
-A0, A1, AF, AB, AY0, AY1, AY2 = 15.0, 20.6, 0.1, -SD, 5.0, 16.6, 17.6
+A0, A1, AF, AB, AY0, AY1, AY2 = 15.0, 20.6, 0.1, -SD, 3.7, 16.95, 18.1    # ref 02 solved pose: 8 rows of ~1.66 m
 NR, NC = 8, 8
 rh, cw = (AY1 - AY0) / NR, (A1 - A0) / NC
 for r in range(NR):
@@ -451,7 +451,7 @@ for F in (FSE, FNE, FNW):
             box('joint', F, s - 0.008, s + 0.008, y0, y1, 0, 0.004, skip=('back', 'top', 'bottom'))
 for F in (FSE, FNE, FNW, FW):
     for y in (18.35, 18.65):
-        segs = [(0, F.L)]
+        segs = [(0, F.L)] if F is not FSE else [(0, S0), (S1, F.L)]
         for a, b in segs: box('joint', F, a, b, y - 0.02, y + 0.02, 0, 0.004, skip=('back', 'left', 'right'))
 
 # ================================================================== roof, parapet, coping, interior core
