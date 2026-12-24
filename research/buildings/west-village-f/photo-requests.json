@@ -1,0 +1,50 @@
+[
+ {
+  "facade": "courtyard faces between the wing and the south slab (link west face, tower north face, gap faces)",
+  "stand": [
+   -220.0,
+   264.0
+  ],
+  "yaw": 270.0,
+  "what": "looking east into the narrow courtyard between the two WV F wings: both side walls and the low glass link at the far end",
+  "landmark": "at the west mouth of the narrow courtyard between the north and south wings of West Village F, entered from the path on the west side",
+  "why": "no image at all: windows, doors and the glass stair box are assumed",
+  "priority": "high"
+ },
+ {
+  "facade": "west ends of the wing and the south slab",
+  "stand": [
+   -236.0,
+   268.0
+  ],
+  "yaw": 275.0,
+  "what": "the west end walls of both West Village F wings, ground to roof",
+  "landmark": "on the path west of West Village F, opposite the courtyard opening, about 12 m from the building",
+  "why": "no image: window grid and ground floor are assumed",
+  "priority": "med"
+ },
+ {
+  "facade": "f12/f13 south slab south face",
+  "stand": [
+   -205.0,
+   295.0
+  ],
+  "yaw": 0.0,
+  "what": "the whole south face of the West Village F south slab, straight on, including the visitor-centre glazing at the ground floor",
+  "landmark": "on the path south of West Village F, opposite the middle of the south wing",
+  "why": "only oblique views from 50-75 m behind trees exist",
+  "priority": "med"
+ },
+ {
+  "facade": "f6 Field St north face, NE corner",
+  "stand": [
+   -150.0,
+   205.0
+  ],
+  "yaw": 150.0,
+  "what": "the NE corner of West Village F where Leon St meets Field St, ground to roof, both faces",
+  "landmark": "on the corner of Leon St and Field St, on the sidewalk opposite the WV F corner",
+  "why": "the Mapillary pose here could not be solved; position of the 4-light corner window at floor 3 relative to the corner",
+  "priority": "med"
+ }
+]

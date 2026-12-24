@@ -46,6 +46,7 @@ M = {
     'unit':   material('wvf_mech_units', '#c9cbc8', 0.7, 0.15),
     'frame':  material('wvf_alu_silver', '#bcc2c4', 0.45, 0.5),
     'panel':  material('wvf_panel_greyteal', '#62777d', 0.6, 0.2),
+    'spandrel': material('wvf_spandrel_dark', '#26323a', 0.35, 0.4),   # opaque dark glass spandrels in the curtain walls
     'glass':  material('glassWvf', '#34444b', 0.1, 0.3),
     'glassLit': material('glassLitWvf', '#3a4a51', 0.1, 0.3),
     'cw':     material('glassWvfCurtain', '#4a6a85', 0.06, 0.5),
@@ -107,8 +108,11 @@ def rowsAt(e, u0, u1, centres, k0, k1, win):
         W(e, c + half, nxt, FL(k0), FL(k1 + 1))
         prev = nxt
 def curtain(e, u0, u1, y0, y1, mod=1.5, nrows=1, trans=(), litP=0.45, cw=True, cols=None):
+    # storey-banded curtain walls (transoms at 22 % / 95 %) carry dark opaque spandrel bands over the floor slabs:
+    # 0-22 % and 95-100 % of each storey (f4_0, f3_0, f1_0: dark horizontal bands at every floor line)
+    sp = [(0.0, 0.22, 'spandrel'), (0.95, 1.0, 'spandrel')] if tuple(trans) == (0.22, 0.95) else None
     g.curtain(e, u0, u1, y0, y1, mod=mod, rows=nrows, trans=trans, litP=litP, glass='cw' if cw else 'glass',
-              frame='frame', cols=cols)
+              frame='frame', cols=cols, spandrel=sp)
 def generic(e, kTop, top, win=WIN_N, bay=2.8, gbay=3.2, ground=None):
     L = e.len
     if L < 2.4: W(e, 0, L, 0, top); slab(e, -0.02, L + 0.02, top - 0.12, top + 0.04, 0.06, 0.25, 'cope'); return
@@ -144,12 +148,25 @@ SLAB = [p(0), p(1), p(2), p(3), p(4), p(5), p(6), p(7), p(8), p(9), p(34)]
 def inN28(x, z): return point_in_poly(x, z, N28)
 
 # ================================================================== NORTH FACE (Field St, curved; 8 storeys; f5-f7)
-for i in range(17, 22):
+for i in range(17, 21):
     generic(E(p(i), p(i + 1)), 8, H_N, bay=2.75)
-e = E(p(22), p(23))                                    # NE corner chamfer: L3 corner window
-W(e, 0, e.len, 0, FL(3)); W(e, 0, 0.3, FL(3), FL(4))
-W(e, 0.3, e.len, FL(3), FL(3) + 0.6); W(e, 0.3, e.len, FL(3) + 2.8, FL(4))
-g.window(e, 0.3, e.len, FL(3) + 0.6, FL(3) + 2.8, dict(rec=0.15, fw=0.05, mv=3, mh=[0.22], wallk=S, ledge=LEDGE), 0.4)
+# Field St face next to the NE chamfer (p21-p22): the L3 4-light window sits on THIS face, 0.4-3.8 m from the chamfer
+# (solved pose f6_0: the chamfer projects at u 485, the window is at 525-590)
+e = E(p(21), p(22)); L = e.len
+near22 = math.dist(e.b, p(22)) < 0.01                  # True if the chamfer end is u = L
+cw0, cw1 = (L - 3.8, L - 0.4) if near22 else (0.4, 3.8)
+rows(e, 0, L, 1, 1, 3.2, WIN_G, 0.4)
+rows(e, 0, L, 2, 2, 2.75, WIN_N)
+rest = (0, cw0 - 0.2) if near22 else (cw1 + 0.2, L)
+rows(e, rest[0], rest[1], 3, 3, 2.75, WIN_N)
+W(e, *((cw0 - 0.2, cw0) if near22 else (cw1, cw1 + 0.2)), FL(3), FL(4))
+W(e, *((cw1, L) if near22 else (0, cw0)), FL(3), FL(4))
+W(e, cw0, cw1, FL(3), FL(3) + 0.6); W(e, cw0, cw1, FL(3) + 2.8, FL(4))
+g.window(e, cw0, cw1, FL(3) + 0.6, FL(3) + 2.8, dict(rec=0.15, fw=0.05, mv=3, mh=[0.22], wallk=S, ledge=LEDGE), 0.4)
+rows(e, 0, L, 4, 8, 2.75, WIN_N)
+parapet(e, FL(9), H_N)
+e = E(p(22), p(23))                                    # NE corner chamfer (2.9 m): plain to L3, windows above
+W(e, 0, e.len, 0, FL(4))
 rows(e, 0, e.len, 4, 8, 2.75, WIN_N)
 parapet(e, FL(9), H_N)
 for a, b in ((16, 17), (15, 16), (14, 15), (13, 14), (12, 13)):   # west end of the north bar + west stub

@@ -1,0 +1,84 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "hfov": 102.45,
+  "eye": 2.3
+ },
+ "guess": {
+  "x": -164.18,
+  "z": 388.25,
+  "eye": 2.3,
+  "yaw": 38.5,
+  "pitch": 25,
+  "hfov": 102.45
+ },
+ "landmarks": [
+  {
+   "name": "recess front corner at soffit (u 4.47)",
+   "x": -170.544,
+   "z": 387.744,
+   "y": 7.3,
+   "u": 500,
+   "v": 193
+  },
+  {
+   "name": "SE block ground window L bottom",
+   "x": -170.774,
+   "z": 390.62,
+   "y": 0.9,
+   "u": 357,
+   "v": 640
+  },
+  {
+   "name": "SE block ground window R bottom",
+   "x": -170.67,
+   "z": 389.324,
+   "y": 0.9,
+   "u": 474,
+   "v": 627
+  },
+  {
+   "name": "SE block ground window L top",
+   "x": -170.774,
+   "z": 390.62,
+   "y": 2.85,
+   "u": 370,
+   "v": 452
+  },
+  {
+   "name": "SE block upper window R top",
+   "x": -170.67,
+   "z": 389.324,
+   "y": 7.0,
+   "u": 488,
+   "v": 245
+  },
+  {
+   "name": "base window col0 L bottom",
+   "x": -173.265,
+   "z": 386.654,
+   "y": 0.8,
+   "u": 722,
+   "v": 615
+  },
+  {
+   "name": "base window col0 R bottom",
+   "x": -173.066,
+   "z": 384.162,
+   "y": 0.8,
+   "u": 822,
+   "v": 607
+  },
+  {
+   "name": "base window col0 R top",
+   "x": -173.066,
+   "z": 384.162,
+   "y": 2.6,
+   "u": 800,
+   "v": 488
+  }
+ ]
+}
