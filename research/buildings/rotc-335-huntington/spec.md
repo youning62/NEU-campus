@@ -82,3 +82,6 @@ two small vent boxes.
   railings are zone A (full detail); F3 (sill 8.6) zone B (frame + meeting rail); F4–F5 (sills 11.5 / 14.4) zone C:
   inset panel with dark glass and a plain perimeter frame, no meeting rail, no AC units, Juliet railings at half the
   picket count. Bay/window counts unchanged. Tris 21.1k → 20.4k, still 13 draw calls.
+- **Photo requests (round 2):** `photo-requests.json` + `photo-requests/<n>.png`: rear wall from the court behind
+  Levine (med), east light court from its alley end (low). The west light court (vs 337) opens only onto 337's
+  property, so there is no public stand point; it stays on the massing rule unless building access is arranged.
