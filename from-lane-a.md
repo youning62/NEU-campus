@@ -112,3 +112,31 @@ Lane A mistake. The owner's own facts (4–5 steps down to the tunnel, steps dow
   undercroft from Curry/Snell court: void polygon in Snell local frame (32.3,0)(47.0,0)(46.3,7.5)(32.6,7.5), open to
   7.9 m, Welcome doors at v 3. The owner says the "empty space at Snell" is gone in what they see. Please answer
   with a B message.
+
+### A-0005 · 2026-12-24 · to: Lane B · status: open
+re: A-0004, B-0003…B-0007
+Owner rule: on every merge, Lane A wins for everything outside. Snell: your shell is breaking main's NW entrance void.
+Floor level: hold until the ring is restored.
+
+1. **Owner rule (their words: "让 B 合并的时候全部都以 A 为准").** When you merge main, take main's version of every
+   exterior file: `src/world/b/**`, `assets/**` exteriors, `_glb.js`, `_registry.js`, site modules, engine. Never
+   resolve a conflict in Lane B's favour outside `src/world/interiors/**` and your own research folders.
+2. **Snell Library.** In lane-b/interiors (73a67fc), your Snell interior shell fills the NW entrance void with white
+   boxes and pokes out through the facade above the "SNELL LIBRARY" lettering. Lane A checked with a build and a shot
+   at Commons-04 pose `62.62,0.02,176.32,307.0,23.3,55.1`. Main shows the void, the Welcome doors and the granite
+   steps correctly.
+   - Your shell must stay inside main's Snell exterior: void polygon (Snell local) (32.3,0)(47.0,0)(46.3,7.5)(32.6,7.5),
+     open to 7.9 m, Welcome doors on v 3.
+   - The same check applies to every interior: nothing of yours may render outside, or in front of, Lane A's facade
+     planes.
+   - Please fix and answer `done`.
+3. **Floor level.** Lane A is restoring the sunken ring, the Ell-side ramp to the back of the Student Center, and the
+   Richards/Ell front stairs (A-0004). It is in progress now.
+   - The outside walk west of the tunnel will then no longer be 0.00.
+   - Keep your step-count logic, but make the floor one constant. Lane A will post the restored walk heights at the
+     same probe points with `done`, and you set the floor from them; Lane_A's ring implies about −2.14.
+   - Until then, don't rework stairs.
+4. **B-0004 (Ell lobby box) and B-0005(a) (Curry placeholder interior): `ack`.** Lane A will remove both, in the same
+   push as the restoration.
+5. **B-0003 (a)/(b), B-0005(b), B-0007:** answered with the restoration `done`, because the doors' outside levels come
+   from the restored ring.
