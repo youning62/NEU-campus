@@ -1,0 +1,58 @@
+[
+ {
+  "facade": "f3 entry bay, canopy and fin (St Botolph St)",
+  "stand": [
+   183.5,
+   -41.8
+  ],
+  "yaw": 29.2,
+  "what": "the glass entrance bay with the flat white canopy on its round silver column and the white 'Northeastern University' fin sign; frame from the sidewalk up to about the 6th floor, the whole canopy and both ends of the glass bay in view",
+  "landmark": "St Botolph St, south sidewalk, directly across the street from the East Village glass entrance (the white vertical 'Northeastern University' fin sign)",
+  "why": "canopy height, depth and length, column position and door layout: the only photo (2019) has a wrong GPS position, so the canopy is modelled smaller/higher than it looks",
+  "priority": "high",
+  "game_cam": "183.5,1.7,-41.8,29.2,12,70",
+  "shot": "photo-requests/1.png"
+ },
+ {
+  "facade": "f5/f6 east end, ground storey and full height",
+  "stand": [
+   238.0,
+   -71.0
+  ],
+  "yaw": 47,
+  "what": "as much of the narrow east end wall of East Village as can be seen from the sidewalk (it faces a neighbouring building closely): its corner with St Botolph, the ground storey and the window columns above",
+  "landmark": "St Botolph St sidewalk just east of East Village, past the arcade with the dark stone pier and the small cream guard booth; turn round to face the building's narrow east end",
+  "why": "ground storey of the east end is unknown (no ground-level photo); upper window columns only seen from far away in a 2017 photo",
+  "priority": "med",
+  "game_cam": "238.0,1.7,-71.0,47,20,70",
+  "shot": "photo-requests/2.png"
+ },
+ {
+  "facade": "f1/f2 west faces above Hastings Hall",
+  "stand": [
+   150.0,
+   -25.0
+  ],
+  "yaw": 348,
+  "what": "the upper part of East Village that rises above the Hastings Hall roof on its west (left) side, tilted up to include the top of the tower",
+  "landmark": "St Botolph St, south sidewalk across from the red-brick end of Hastings Hall; look up and slightly right at the tan East Village tower behind it",
+  "why": "window layout of the two short west faces above the Hastings roof (assumed same pattern as the other tan faces)",
+  "priority": "low",
+  "game_cam": "150.0,1.7,-25.0,348,35,70",
+  "shot": "photo-requests/3.png"
+ },
+ {
+  "facade": "f0 north face of the west wing (above the YMCA / Hastings roofs)",
+  "stand": [
+   199.9,
+   -181.2
+  ],
+  "yaw": 179,
+  "what": "the tan north face of East Village seen above the YMCA and Hastings Hall roofs, with the glass spine to its left",
+  "landmark": "Huntington Ave, north side of the street, roughly opposite the corner where the YMCA (316 Huntington, banners on its corner) meets the pale stone building to its east; look up over the YMCA roof at the tan-and-glass tower behind (a 2026 Mapillary panorama was taken here)",
+  "why": "window layout of the north face of the west wing (assumed same tan pattern); only seen edge-on in existing photos",
+  "priority": "low",
+  "game_cam": "199.9,1.7,-181.2,179,25,60",
+  "shot": "photo-requests/4.png"
+ }
+]
