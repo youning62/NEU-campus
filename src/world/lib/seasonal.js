@@ -84,6 +84,18 @@ function opaquePts(data, w, [x0, y0, x1, y1], stride = 2) {
   return pts;
 }
 
+// The per-season textures are cached by image name, but the UV transform belongs to the source GLB: gltfpack stores
+// each file's UV dequantisation in KHR_texture_transform (and files packed with float UVs have none). Hand every
+// transform its own clone (same image / GPU source) so differently packed GLBs never share one transform.
+const xfClones = new WeakMap();
+function withXf(t, src) {
+  if (!t || (t.offset.equals(src.offset) && t.repeat.equals(src.repeat) && t.rotation === src.rotation && t.center.equals(src.center))) return t;
+  let m = xfClones.get(t); if (!m) xfClones.set(t, (m = new Map()));
+  const k = [src.offset.x, src.offset.y, src.repeat.x, src.repeat.y, src.rotation, src.center.x, src.center.y].join(',');
+  if (!m.has(k)) { const c = t.clone(); c.offset.copy(src.offset); c.repeat.copy(src.repeat); c.rotation = src.rotation; c.center.copy(src.center); m.set(k, c); }
+  return m.get(k);
+}
+
 // ---------------------------------------------------------------- treekit atlas (legacy winter export)
 const T_RECT = (S) => { const T = S / 2; return { twig: [0, 0, T, T], spray: [T, 0, S, T], larch: [0, T, T / 2, S], larch_w: [T / 2, T, T, S], leaf: [T, T, S, S] }; };
 const atlasCache = new Map();
@@ -91,7 +103,7 @@ const atlasCache = new Map();
 export function treekitAtlas(src, s, paintTwig = true) {
   if (s === 'winter' || !src?.image?.width) return null;
   const key = (src.name || src.uuid) + ':' + src.image.width + ':' + s + (paintTwig ? '' : ':bare');
-  if (atlasCache.has(key)) return atlasCache.get(key);
+  if (atlasCache.has(key)) return withXf(atlasCache.get(key), src);
   const t0 = performance.now();
   const { data, w, h, g } = pixelsOf(src.image), Rr = T_RECT(w);
   const scale = w / 1024;
@@ -127,7 +139,7 @@ const leafCache = new Map();
 export function leafMap(src, s) {
   if (s === 'winter' || !src?.image?.width) return null;
   const key = (src.name || src.uuid) + ':' + src.image.width + ':' + s;
-  if (leafCache.has(key)) return leafCache.get(key);
+  if (leafCache.has(key)) return withXf(leafCache.get(key), src);
   const { data, w, h } = pixelsOf(src.image), out = new Uint8ClampedArray(data);
   const P = LEAF[s], cols = P.cols.map(hex), bl = (P.blossom || []).map(hex);
   let mean = 0, n = 0;

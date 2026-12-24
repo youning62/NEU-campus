@@ -27,24 +27,27 @@ export function pickQuality(renderer) {
   return 'high';
 }
 
-// Filmic grade, folded into three's tone-mapping step (CustomToneMapping): ACES (as before) then a gentle
+// Filmic grade, folded into three's tone-mapping step (CustomToneMapping): ACES or AgX (look.js STYLE) then a gentle
 // desaturation of the over-saturated procedural colours, a touch of contrast and a neutral-shade / warm-highlight split (only the
 // darkest, night-level tones keep a slight cool tint).
 // Every material, the Sky and the final post pass use this one function, so tone mapping happens exactly once.
 let gradeInstalled = false;
-export function installGrade() {
+/** style: look.js STYLE (toneMapper 'aces' | 'agx', saturation, toeLift, warmth) */
+export function installGrade(style = {}) {
   if (gradeInstalled) return;
   gradeInstalled = true;
+  const { toneMapper = 'aces', saturation = 0.9, toeLift = 0.16, warmth = 1 } = style;
+  const f = (v) => Number(v).toFixed(4), wm = (a, b) => f(1 + (a - 1) * warmth) + ', ' + f(1 + (b - 1) * warmth);
   const C = THREE.ShaderChunk;
   C.tonemapping_pars_fragment = C.tonemapping_pars_fragment.replace(
     'vec3 CustomToneMapping( vec3 color ) { return color; }',
     /* glsl */`vec3 CustomToneMapping( vec3 color ) {
-	vec3 c = ACESFilmicToneMapping( color );
+	vec3 c = ${toneMapper === 'agx' ? 'AgXToneMapping' : 'ACESFilmicToneMapping'}( color );
 	float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
-	c = mix( vec3( l ), c, 0.9 );                                    // desaturate procedural colours
-	c += 0.16 * c * ( 1.0 - c ) * ( 1.0 - c );                       // lift ACES' crushed toe a little (open shadows)
-	vec3 sh = mix( vec3( 0.975, 0.99, 1.025 ), vec3( 0.995 ), smoothstep( 0.02, 0.15, l ) ); // neutral shade, night stays cool
-	c *= mix( sh, vec3( 1.02, 1.0, 0.975 ), smoothstep( 0.05, 0.7, l ) );
+	c = mix( vec3( l ), c, ${f(saturation)} );                            // desaturate procedural colours
+	c += ${f(toeLift)} * c * ( 1.0 - c ) * ( 1.0 - c );                       // lift the crushed toe a little (open shadows)
+	vec3 sh = mix( vec3( ${f(1 - 0.025 * warmth)}, ${f(1 - 0.01 * warmth)}, ${f(1 + 0.025 * warmth)} ), vec3( 0.995 ), smoothstep( 0.02, 0.15, l ) ); // neutral shade, night stays cool
+	c *= mix( sh, vec3( ${wm(1.02, 1.0)}, ${f(1 - 0.025 * warmth)} ), smoothstep( 0.05, 0.7, l ) );
 	return clamp( c, 0.0, 1.0 );
 }`);
 }
@@ -222,4 +225,246 @@ export function createPost(ctx, quality, { coreBox = null } = {}) {
   };
   U.resolution.value.set(W, H);
   return post;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Sky visibility + sun bounce (med/high): occlusion of the fill light in covered spaces.
+// Neither three's HemisphereLight nor the PMREM environment is shadowed, so voids under soffits, undercrofts,
+// colonnades and arcades were lit (and their glass mirrored the sky) as if they stood in the open.
+// 1. Sky visibility, baked once the world is built: the static scene is rendered into one depth atlas from 21 sky
+//    directions (zenith, 4 at 52 deg, 8 at 26 deg, 8 at 8 deg) over the core box, and a 1 m x 2 m voxel grid is baked
+//    from it into a 3D texture: G = mean of the up-facing (cos-weighted) and the side visibility, B, A = x / z gradient of the
+//    vertical-face visibility (a facade facing open space stays open while the back wall
+//    of a void, facing into it, goes dark).
+// 2. Sun bounce (R channel of the same texture), re-baked on every time.set: one depth map from the sun, sun visibility per voxel, blurred sideways
+//    (box radius 8 m, two passes). A covered space next to sunlit ground or with sun patches in it (Snell's west terrace in the afternoon)
+//    keeps a warm bounce fill; one that opens onto shade (the NW entrance void) goes dark.
+// Every lit material (patched aomap_fragment) does one trilinear fetch, offset 1.2 m along the geometric normal (out
+// of the wall / floor voxels), and scales its indirect diffuse (hemi + env) and env reflection.
+// Outside the box, above it, or before the bake: factor 1 (no change).
+export const SKYVIS = { dx: 1, dy: 2, y0: 0, ny: 17, off: 1.2, diffMin: 0.3, diffMinSun: 0.65, downMin: 0.6, specMin: 0.04, open: 0.72,
+  bounce: 1.0, blur: 8 };
+let skyVis = null;
+const tex3D = (data, nx, nz, ny, format) => {
+  const t = new THREE.Data3DTexture(data, nx, nz, ny);
+  t.format = format; t.type = THREE.UnsignedByteType;
+  t.minFilter = t.magFilter = THREE.LinearFilter;
+  t.wrapS = t.wrapT = t.wrapR = THREE.ClampToEdgeWrapping;
+  t.unpackAlignment = 1; t.generateMipmaps = false; t.needsUpdate = true;
+  return t;
+};
+export function installSkyVis(box, { debug = false } = {}) {
+  if (skyVis) return skyVis;
+  const S = SKYVIS;
+  const nx = Math.round((box.maxX - box.minX) / S.dx), nz = Math.round((box.maxZ - box.minZ) / S.dx), ny = S.ny;
+  const data = new Uint8Array(nx * nz * ny * 4);
+  for (let i = 0; i < data.length; i += 4) { data[i] = 0; data[i + 1] = 255; data[i + 2] = 128; data[i + 3] = 128; } // open, no bounce
+  const tex = tex3D(data, nx, nz, ny, THREE.RGBAFormat);
+  const sun = new THREE.Vector4(0, 1, 0, 0); // x, z = horizontal sun direction, y = on (1) / off (0), w = bounce strength (0 at night)
+  // uniforms of built-in materials are cloned per material; array values are copied shallowly, so every material keeps
+  // references to these texture / vector objects (updated in place by the bakes and time.set)
+  for (const k of ['standard', 'physical', 'lambert', 'phong']) {
+    THREE.ShaderLib[k].uniforms.skyVisTex = { value: [tex] };
+    THREE.ShaderLib[k].uniforms.skyVisSun = { value: [sun] };
+  }
+  const W = box.maxX - box.minX, D = box.maxZ - box.minZ, H = ny * S.dy;
+  const f = (v) => v.toFixed(4);
+  const sm = (x) => `smoothstep( 0.04, ${f(S.open)}, ${x} )`;
+  const C = THREE.ShaderChunk;
+  C.lights_pars_begin += '\n#if defined( STANDARD ) || defined( LAMBERT ) || defined( PHONG )\nuniform highp sampler3D skyVisTex[ 1 ];\nuniform vec4 skyVisSun[ 1 ];\n#endif\n';
+  C.aomap_fragment += /* glsl */`
+#if defined( STANDARD ) || defined( LAMBERT ) || defined( PHONG )
+	if ( skyVisSun[ 0 ].y > 0.5 ) {
+		mat3 svR = transpose( mat3( viewMatrix ) );
+		vec3 svW = svR * ( - vViewPosition - viewMatrix[ 3 ].xyz );
+		vec3 svN = normalize( svR * normal );
+		vec3 svQ = svW + normalize( svR * nonPerturbedNormal ) * ${f(S.off)};
+		vec3 svU = vec3( ( svQ.x - ${f(box.minX)} ) / ${f(W)}, ( svQ.z - ${f(box.minZ)} ) / ${f(D)}, ( svQ.y - ${f(S.y0)} ) / ${f(H)} );
+		vec4 svS = texture( skyVisTex[ 0 ], svU );
+		float svB = svS.r * skyVisSun[ 0 ].w;
+		vec2 svH = svN.xz / max( length( svN.xz ), 1e-3 );
+		// open ground near buildings keeps its tuned fill: only clearly covered points lose it (smoothstep)
+		float svV = ${sm('svS.g + ( svS.b * 2.0 - 1.0 ) * svH.x + ( svS.a * 2.0 - 1.0 ) * svH.y')};
+		// floors: the mean visibility; ceilings / soffits: fill bounced from the floor and the ground outside reaches
+		// further under cover than the sky does
+		svV = svN.y >= 0.0 ? mix( svV, ${sm('svS.g')}, svN.y )
+			: mix( svV, mix( ${f(S.downMin)}, 1.0, ${sm('svS.g')} ), - svN.y );
+		svV = 1.0 - ( 1.0 - svV ) * ( 1.0 - svB ); // + sun bounce from lit ground / sun patches nearby
+		vec3 svE = min( svU, 1.0 - svU ) * vec3( ${f(W / 8)}, ${f(D / 8)}, ${f(H / 4)} ); // fade out at the box faces (8 m / 4 m)
+		svV = mix( 1.0, svV, clamp( min( min( svE.x, svE.y ), svE.z + 1.0 ), 0.0, 1.0 ) );
+		// floor of the fill: a covered space on a sunny day still gets general bounce from lit ground and walls around
+		reflectedLight.indirectDiffuse *= mix( mix( ${f(S.diffMin)}, ${f(S.diffMinSun)}, skyVisSun[ 0 ].w ), 1.0, svV );
+		reflectedLight.indirectSpecular *= mix( ${f(S.specMin)}, 1.0, svV * svV * svV );
+${debug ? '\t\treflectedLight.directDiffuse = vec3( 0.0 ); reflectedLight.directSpecular = vec3( 0.0 ); reflectedLight.indirectSpecular = vec3( 0.0 ); reflectedLight.indirectDiffuse = vec3( svV );' : ''}
+	}
+#endif
+`;
+  skyVis = {
+    tex, sun, nx, nz, ny, box, baked: false,
+    bake: (renderer, scene, opts) => bakeSkyVis(skyVis, renderer, scene, opts),
+    bakeBounce: (renderer, scene, sunDir, day) => bakeBounce(skyVis, renderer, scene, sunDir, day),
+    setEnabled: (on) => { skyVis.sun.y = on ? 1 : 0; }, // live (quality presets / A-B): the shader skips the fetch
+  };
+  return skyVis;
+}
+
+function skyDirs() {
+  const dirs = [[0, 1, 0]];
+  const add = (elev, n, a0) => { for (let i = 0; i < n; i++) { const a = (a0 + (360 * i) / n) * Math.PI / 180, e = elev * Math.PI / 180; dirs.push([Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)]); } };
+  add(52, 4, 45); add(26, 8, 0); add(8, 8, 22.5);
+  return dirs.map((d) => new THREE.Vector3(...d).normalize());
+}
+
+// occluders: opaque static meshes only (no trees / hedges, foliage cards, glass, sky, people / cars)
+const VEG = /bark|twig|leaf|hedge|foliage|shrub|bush|conifer|needle|bareTree/i;
+function hideNonOccluders(scene, skip) {
+  const hidden = [];
+  scene.traverse((o) => {
+    if (!o.visible) return;
+    let hide = false;
+    if (o.isPoints || o.isLine || o.isSprite || o.isSkinnedMesh) hide = true;
+    else if (o.isMesh) {
+      const ms = [].concat(o.material);
+      hide = ms.every((m) => !m || !m.visible || m.alphaTest > 0 || m.transparent && m.opacity < 0.6 || m.alphaMap || m.transmission > 0 || m.side === THREE.BackSide || VEG.test(m.name)) || skip(o);
+    } else if (skip(o)) hide = true;
+    // ground meshes cut by ctx.pits (stencil openings) and the pit masks: the ground never shades anything above it,
+    // and drawn without the stencil it would cover the pits
+    if (o.userData.pitCut || o.userData.pit) hide = true;
+    if (hide) { o.visible = false; hidden.push(o); }
+  });
+  return hidden;
+}
+
+/** Depth atlas of the scene seen along each direction (orthographic, covering the box). */
+function renderDepthAtlas(renderer, scene, box, dirs, res, yTop, skip) {
+  const N = dirs.length, G = Math.ceil(Math.sqrt(N));
+  const hidden = hideNonOccluders(scene, skip);
+  const depthMat = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
+  const prev = { target: renderer.getRenderTarget(), override: scene.overrideMaterial, autoClear: renderer.autoClear,
+    shAuto: renderer.shadowMap.autoUpdate, shNeed: renderer.shadowMap.needsUpdate };
+  renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = false;
+  scene.overrideMaterial = depthMat;
+  const atlas = new THREE.WebGLRenderTarget(G * res, G * res, { depthBuffer: true, depthTexture: new THREE.DepthTexture(G * res, G * res, THREE.UnsignedIntType) });
+  renderer.setRenderTarget(atlas); renderer.autoClear = true; renderer.clear(); renderer.autoClear = false;
+  const cx = (box.minX + box.maxX) / 2, cz = (box.minZ + box.maxZ) / 2;
+  const corners = [];
+  for (const x of [box.minX, box.maxX]) for (const y of [-5, yTop]) for (const z of [box.minZ, box.maxZ]) corners.push(new THREE.Vector3(x, y, z));
+  const mats = [], bias = [], tiles = [], v = new THREE.Vector3();
+  for (const [k, d] of dirs.entries()) {
+    const cam = new THREE.OrthographicCamera();
+    cam.position.set(cx + d.x * 1000, 20 + d.y * 1000, cz + d.z * 1000);
+    cam.up.set(0, d.y > 0.99 ? 0 : 1, d.y > 0.99 ? -1 : 0);
+    cam.lookAt(cx, 20, cz); cam.updateMatrixWorld();
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const c of corners) { v.copy(c).applyMatrix4(cam.matrixWorldInverse); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); z0 = Math.min(z0, -v.z); z1 = Math.max(z1, -v.z); }
+    Object.assign(cam, { left: x0, right: x1, bottom: y0, top: y1, near: Math.max(1, z0 - 200), far: z1 + 10 });
+    cam.updateProjectionMatrix();
+    const tx = k % G, ty = Math.floor(k / G);
+    atlas.viewport.set(tx * res, ty * res, res, res); atlas.scissor.copy(atlas.viewport); atlas.scissorTest = true;
+    renderer.setRenderTarget(atlas); renderer.render(scene, cam);
+    tiles.push(new THREE.Vector2(tx / G, ty / G));
+    mats.push(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+    bias.push(0.6 / (cam.far - cam.near));
+  }
+  atlas.viewport.set(0, 0, G * res, G * res); atlas.scissorTest = false;
+  scene.overrideMaterial = prev.override;
+  for (const o of hidden) o.visible = true;
+  renderer.setRenderTarget(prev.target); renderer.autoClear = prev.autoClear;
+  renderer.shadowMap.autoUpdate = prev.shAuto; renderer.shadowMap.needsUpdate = prev.shNeed;
+  depthMat.dispose();
+  return { atlas, mats, bias, tiles, G, hidden: hidden.length };
+}
+
+/** Run a per-voxel shader over every layer of the grid; out(j, rgbaBytes) receives each layer. */
+function voxelPasses(renderer, sv, A, dirs, body, out) {
+  const { box, nx, nz, ny } = sv, S = SKYVIS, N = dirs.length;
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { dmap: { value: A.atlas.depthTexture }, tile: { value: A.tiles }, tscale: { value: 1 / A.G }, M: { value: A.mats }, bias: { value: A.bias }, dir: { value: dirs },
+      yl: { value: 0 }, box: { value: new THREE.Vector4(box.minX, box.minZ, box.maxX - box.minX, box.maxZ - box.minZ) } },
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }',
+    fragmentShader: /* glsl */`
+      uniform sampler2D dmap; uniform vec2 tile[ ${N} ]; uniform float tscale; uniform mat4 M[ ${N} ]; uniform float bias[ ${N} ]; uniform vec3 dir[ ${N} ];
+      uniform float yl; uniform vec4 box; varying vec2 vUv;
+      float visAlong( int i, vec3 p ) {
+        vec4 c = M[ i ] * vec4( p, 1.0 ); vec3 n = c.xyz / c.w * 0.5 + 0.5;
+        if ( any( lessThan( n.xy, vec2( 0.0 ) ) ) || any( greaterThan( n.xy, vec2( 1.0 ) ) ) ) return 1.0;
+        return n.z <= texture2D( dmap, tile[ i ] + n.xy * tscale ).r + bias[ i ] ? 1.0 : 0.0;
+      }
+      void main() {
+        vec3 p = vec3( box.x + vUv.x * box.z, yl, box.y + vUv.y * box.w );
+        ${body}
+      }`,
+    depthTest: false, depthWrite: false,
+  });
+  const tm = renderer.toneMapping, prevT = renderer.getRenderTarget();
+  renderer.toneMapping = THREE.NoToneMapping;
+  const quad = new FullScreenQuad(mat);
+  const layer = new THREE.WebGLRenderTarget(nx, nz, { depthBuffer: false });
+  const buf = new Uint8Array(nx * nz * 4);
+  for (let j = 0; j < ny; j++) {
+    mat.uniforms.yl.value = S.y0 + (j + 0.5) * S.dy;
+    renderer.setRenderTarget(layer); quad.render(renderer);
+    renderer.readRenderTargetPixels(layer, 0, 0, nx, nz, buf);
+    out(j, buf);
+  }
+  renderer.setRenderTarget(prevT); renderer.toneMapping = tm;
+  layer.dispose(); mat.dispose(); quad.dispose();
+}
+
+/** Bake the sky-visibility grid from the current scene. opts.skip(obj) -> true leaves an object out of the occluders. */
+function bakeSkyVis(sv, renderer, scene, { skip = () => false, res = 768, yTop = 120 } = {}) {
+  const t0 = performance.now();
+  const dirs = skyDirs(), N = dirs.length;
+  sv.skip = skip;
+  const A = renderDepthAtlas(renderer, scene, sv.box, dirs, res, yTop, skip);
+  const out = sv.tex.image.data, n = sv.nx * sv.nz * 4;
+  voxelPasses(renderer, sv, A, dirs, /* glsl */`
+        float up = 0.0, wu = 0.0, vis; vec4 hv = vec4( 0.0 ), hw = vec4( 0.0 ), lam;
+        #pragma unroll_loop_start
+        for ( int i = 0; i < ${N}; i ++ ) {
+          vis = visAlong( UNROLLED_LOOP_INDEX, p );
+          up += vis * dir[ i ].y; wu += dir[ i ].y;
+          lam = max( vec4( dir[ i ].x, - dir[ i ].x, dir[ i ].z, - dir[ i ].z ), 0.0 );
+          hv += vis * lam; hw += lam;
+        }
+        #pragma unroll_loop_end
+        vec4 V = hv / hw; // +x, -x, +z, -z
+        gl_FragColor = vec4( 0.0, 0.5 * ( up / wu + dot( V, vec4( 0.25 ) ) ), ( V.x - V.y ) * 0.25 + 0.5, ( V.z - V.w ) * 0.25 + 0.5 );`,
+    (j, buf) => { for (let i = 0; i < n; i += 4) buf[i] = out[j * n + i]; out.set(buf, j * n); }); // keep the bounce (R)
+  A.atlas.depthTexture.dispose(); A.atlas.dispose();
+  sv.tex.needsUpdate = true; sv.baked = true;
+  console.log(`[skyvis] baked ${sv.nx}x${sv.nz}x${sv.ny} from ${N} dirs, ${A.hidden} objects skipped, ${(performance.now() - t0).toFixed(0)} ms`);
+}
+
+/** Sun bounce field for the current sun: sun visibility of each voxel, blurred sideways (box blur x2 ~ gaussian). */
+function bakeBounce(sv, renderer, scene, sunDir, day) {
+  const S = SKYVIS, { nx, nz, ny } = sv;
+  const strength = day * THREE.MathUtils.smoothstep(sunDir.y, 0.02, 0.2) * S.bounce;
+  const h = Math.hypot(sunDir.x, sunDir.z) || 1;
+  sv.sun.set(sunDir.x / h, sv.sun.y, sunDir.z / h, strength);
+  if (!sv.baked || strength <= 0) return;
+  const t0 = performance.now();
+  const dirs = [new THREE.Vector3(sunDir.x, Math.max(sunDir.y, 0.05), sunDir.z).normalize()];
+  const A = renderDepthAtlas(renderer, scene, sv.box, dirs, 1536, 120, sv.skip || (() => false));
+  const out = sv.tex.image.data, layer = new Float32Array(nx * nz), tmp = new Float32Array(nx * nz);
+  const r = S.blur;
+  const blur1 = (src, dst, stride, n, count, step) => { // running box blur of radius r along one axis
+    for (let c = 0; c < count; c++) {
+      const base = c * step; let acc = 0;
+      for (let i = -r; i <= r; i++) acc += src[base + Math.min(n - 1, Math.max(0, i)) * stride];
+      for (let i = 0; i < n; i++) {
+        dst[base + i * stride] = acc / (2 * r + 1);
+        acc += src[base + Math.min(n - 1, i + r + 1) * stride] - src[base + Math.max(0, i - r) * stride];
+      }
+    }
+  };
+  voxelPasses(renderer, sv, A, dirs, 'gl_FragColor = vec4( visAlong( 0, p ) );', (j, buf) => {
+    for (let i = 0; i < nx * nz; i++) layer[i] = buf[i * 4] / 255;
+    for (let pass = 0; pass < 2; pass++) { blur1(layer, tmp, 1, nx, nz, nx); blur1(tmp, layer, nx, nz, nx, 1); }
+    const o = j * nx * nz;
+    for (let i = 0; i < nx * nz; i++) out[(o + i) * 4] = Math.round(layer[i] * 255);
+  });
+  A.atlas.depthTexture.dispose(); A.atlas.dispose();
+  sv.tex.needsUpdate = true;
+  console.log(`[skyvis] sun bounce ${(performance.now() - t0).toFixed(0)} ms`);
 }

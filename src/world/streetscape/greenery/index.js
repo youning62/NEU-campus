@@ -457,6 +457,8 @@ export async function build(ctx, S) {
   for (const it of all) it.c0 = it.col.clone();
   const season0 = getSeason();
   for (const it of all) treeColor(it, season0, it.col);
+  // deciduous crowns for the weather (falling leaves / litter, src/core/weather.js)
+  ctx.weatherTrees = (ctx.weatherTrees || []).concat(all.filter((it) => !EVERGREEN_ARCH.has(it.a)));
   // deciduous species get their own copy of the tree material (same shader program, same draw calls) so the seasonal
   // leaf-card cut-off (thinner crowns in autumn) leaves spruce, hedges and grasses alone
   const matD = mat.clone(); matD.onBeforeCompile = mat.onBeforeCompile; matD.customProgramCacheKey = mat.customProgramCacheKey;

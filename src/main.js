@@ -12,6 +12,7 @@ import { GLB } from './world/b/_glb.js';
 import { addGLB } from './world/lib/glb.js';
 import { createFarCull } from './world/lib/farCull.js';
 import { installSeasons } from './world/lib/seasonal.js';
+import { installWeather, setWeatherQuality } from './core/weather.js';
 import { getSeason, setSeason } from './core/season.js';
 
 const loading = document.getElementById('loading');
@@ -120,6 +121,8 @@ async function start() {
 
   // seasons (src/core/season.js, ?season=, key J): treekit / leaf_ GLB materials and grass in the scene follow the season
   try { ctx.seasons = installSeasons(ctx); } catch (e) { console.error('[season]', e); }
+  // weather: snow + cover (winter), falling leaves + litter (autumn); ?weather=0 off; density ctx.setWeatherQuality(level)
+  try { ctx.weather = installWeather(ctx); ctx.setWeatherQuality = setWeatherQuality; } catch (e) { console.error('[weather]', e); }
   ctx.season = { get: getSeason, set: setSeason };
   // dev hook: add a GLB (Uint8Array) to the scene and re-scan it for season materials (tests of season exports)
   window.__addSeasonGLB = async (u8) => { const root = await addGLB(ctx, u8); root.userData.module = 'seasonTest'; ctx.seasons = installSeasons(ctx); return root; };
@@ -184,6 +187,8 @@ async function start() {
     ctx.onUpdate((dt) => fc.tick(dt));
     console.log(`[farCull] ${JSON.stringify(fc.stats())} ${(performance.now() - t0).toFixed(0)} ms`);
   }
+  // graphics preset (src/core/quality.js): re-applied now that the world exists (prop shadows, leaf layer, draw distance)
+  if (!q.has('q') && ctx.setQuality) ctx.setQuality(ctx.preset);
   ctx.time.set(q.has('t') ? parseFloat(q.get('t')) : 15.5);
   if (q.has('cam')) {
     const [x, y, z, yw = 0, pt = 0, fov = 0] = q.get('cam').split(',').map(Number);
@@ -205,7 +210,9 @@ async function start() {
   let elapsed = 0, frames = 0;
   const sun = ctx.sun;
   const shadowDt = pipeOff ? 0 : q.has('shadowdt') ? +q.get('shadowdt') : 0.25;
-  const SS = pipeOff ? 160 : q.has('shadows') ? +q.get('shadows') : 120;
+  // shadow frustum half-size: ?shadows= > the graphics preset (quality.js shadowDist, live) > 120
+  const ssFixed = pipeOff ? 160 : q.has('shadows') ? +q.get('shadows') : null;
+  let SS = ssFixed ?? ctx.qualitySettings?.shadowDist ?? 120;
   const shadowFwd = pipeOff ? 0 : 0.45; // frustum centre pushed this fraction of SS ahead of the player
   Object.assign(sun.shadow.camera, { left: -SS, right: SS, top: SS, bottom: -SS });
   sun.shadow.camera.updateProjectionMatrix();
@@ -227,6 +234,8 @@ async function start() {
     const moved = Math.hypot(player.pos.x - shX, player.pos.z - shZ) > 2, turned = Math.abs(Math.atan2(Math.sin(yaw - shYaw), Math.cos(yaw - shYaw))) > 0.14;
     if (R.shadowMap.autoUpdate || moved || turned || sunMoved || shAge >= shadowDt) {
       shX = player.pos.x; shZ = player.pos.z; shYaw = yaw; sunMoved = false; shAge = 0;
+      const ssNow = ssFixed ?? ctx.qualitySettings?.shadowDist ?? 120;
+      if (ssNow !== SS) { SS = ssNow; Object.assign(sun.shadow.camera, { left: -SS, right: SS, top: SS, bottom: -SS }); sun.shadow.camera.updateProjectionMatrix(); }
       const step = (2 * SS) / sun.shadow.mapSize.x;
       const fx = player.pos.x - Math.sin(yaw) * SS * shadowFwd, fz = player.pos.z - Math.cos(yaw) * SS * shadowFwd; // yaw 0 looks north (-z)
       const cx = Math.round(fx / step) * step, cz = Math.round(fz / step) * step;

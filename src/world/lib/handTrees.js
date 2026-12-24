@@ -56,6 +56,9 @@ export function handTrees(ctx, trees, { name = 'trees', module = '', parent = ct
       crowns.push(g); owner.push(i);
     }
   });
+  // crowns for the weather (falling leaves / litter, src/core/weather.js)
+  const aut = new THREE.Color();
+  ctx.weatherTrees = (ctx.weatherTrees || []).concat(trees.map((t) => ({ x: t.x, y: t.y, z: t.z, h: t.h, w: t.w || t.h * 0.6, autumn: crownColor(t, 'autumn', aut.clone()) })));
   return loadBare(ctx, sp).then((B) => {
     if (!B) return null;
     const src = (B.far || B.near).geo; src.computeBoundingBox();

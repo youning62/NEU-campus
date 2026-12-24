@@ -2,8 +2,11 @@
 import * as THREE from 'three';
 import { Sky } from 'three/examples/jsm/objects/Sky.js';
 import { pointInPoly, bbox, centroid, signedArea } from './util.js';
-import { pickQuality, installGrade, installHeightFog, patchSkyHaze, createPost } from './post.js';
+import { pickQuality, installGrade, installHeightFog, patchSkyHaze, createPost, installSkyVis } from './post.js';
 import { createMaterialEnhancer } from '../world/lib/matEnhance.js';
+import { STYLE, createHdriSky, exposureFor } from './look.js';
+import { getSeason, onSeason } from './season.js';
+import { QUALITY_PRESETS, resolveQuality, applyQuality } from './quality.js';
 
 // The NEU core (Snell / Curry / Krentzman Quad / Ell-Dodge-Richards-Hayden-Churchill-Mugar / Forsyth St edge / main gate
 // on Huntington): where material enhancement and AO are applied and tuned. Game metres, x east, z south.
@@ -27,10 +30,18 @@ export function createEngine(canvas, data) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.9;
-  // render quality preset (?q=low|med|high), see post.js
-  const quality = pickQuality(renderer);
+  // graphics preset (quality.js: ?quality=low|high|ultra, saved, default high) -> render pipeline; the legacy
+  // ?q=low|med|high still picks a pipeline directly (?q=low = the original look)
+  const urlQ = new URLSearchParams(location.search);
+  const preset = resolveQuality(), P = QUALITY_PRESETS[preset];
+  const quality = urlQ.has('q') ? pickQuality(renderer) : P.pipeline;
   const L = LIGHT[quality];
-  if (quality !== 'low') { installGrade(); installHeightFog(); renderer.toneMapping = THREE.CustomToneMapping; }
+  if (urlQ.get('tonemap') === 'agx' || urlQ.get('tonemap') === 'aces') STYLE.toneMapper = urlQ.get('tonemap'); // A/B
+  if (quality !== 'low') { installGrade(STYLE); installHeightFog(); renderer.toneMapping = THREE.CustomToneMapping; }
+  // sky visibility for covered spaces (post.js installSkyVis): patched into every lit material before any compiles,
+  // baked from the finished world on the first frame. ?skyvis=0 turns it off (A/B).
+  const skyVis = quality !== 'low' && P.skyVis && renderer.capabilities.isWebGL2 && urlQ.get('skyvis') !== '0'
+    ? installSkyVis(CORE_BOX, { debug: new URLSearchParams(location.search).has('skyvisdebug') }) : null;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -67,12 +78,25 @@ export function createEngine(canvas, data) {
     : { day: new THREE.Color(0xd3d4cf), dusk: new THREE.Color(0xdcb497), night: new THREE.Color(0x0d1320) };
 
   const pmrem = new THREE.PMREMGenerator(renderer);
+  // Image-based light: three CC0 Poly Haven sky HDRIs (day / low sun / overcast) blended by sun elevation and season,
+  // rotated to the game's sun (look.js), rendered with the warm ground disc into a cube and prefiltered (PMREM).
+  // ?env=procedural keeps the old procedural Sky environment (A/B).
   const envScene = new THREE.Scene();
-  const envSky = new Sky(); envSky.scale.setScalar(1000); envScene.add(envSky);
+  const hdriEnv = urlQ.get('env') === 'procedural' ? null : createHdriSky();
+  const envSky = new Sky(); envSky.scale.setScalar(1000);
+  if (hdriEnv) envScene.add(hdriEnv.mesh); else envScene.add(envSky);
+  let envCube = null, envCam = null;
+  const setEnvSize = (n) => { // env cube before PMREM: 64 (Low) / 256 / 512 (Ultra)
+    if (envCube && envCube.width === n) return;
+    envCube?.dispose();
+    envCube = new THREE.WebGLCubeRenderTarget(n, { type: THREE.HalfFloatType });
+    envCam = new THREE.CubeCamera(0.1, 2000, envCube);
+  };
+  setEnvSize(P.envSize);
   if (quality !== 'low') { patchSkyHaze(sky.material, scene.fog.color, 0.8, 0.42); patchSkyHaze(envSky.material, scene.fog.color, 0.5); }
   // Ground in the environment: sunlit warm-grey paving/granite fills the lower hemisphere of the IBL (radiance set per
   // time in time.set), so shaded vertical faces, undersides and metal pick up a warm neutral bounce instead of the
-  // blue below-horizon sky continuation. Disc stays inside the env Sky box (half-extent 500).
+  // blue below-horizon sky continuation (the HDRIs are 'puresky': mirrored sky below the horizon).
   const envGround = new THREE.Mesh(new THREE.CircleGeometry(480, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000 }));
   envGround.position.y = -3; envScene.add(envGround);
   // and a less saturated sky in the IBL (30 % toward luminance): unoccluded sky light under soffits read blue-white
@@ -84,7 +108,7 @@ export function createEngine(canvas, data) {
   const _fogG = new THREE.Color();
   let envRT = null;
   let envScale = L.env;
-  const enhancer = quality === 'low' ? null : createMaterialEnhancer({ THREE, scene }, { box: CORE_BOX, sun, sunDir: sunDirV, hq: quality === 'high' });
+  const enhancer = quality === 'low' || !P.enhance ? null : createMaterialEnhancer({ THREE, scene }, { box: CORE_BOX, sun, sunDir: sunDirV, hq: quality === 'high' });
   let post = null; // created after the engine object (needs camera); see ctx.post below
 
   // ---------- time of day ----------
@@ -111,21 +135,29 @@ export function createEngine(canvas, data) {
       sun.intensity = L.sun * day;
       hemi.intensity = L.hemi[0] + L.hemi[1] * day;
       hemi.color.setRGB(0.55 + 0.31 * day, 0.6 + 0.28 * day, 0.75 + 0.16 * day);
-      renderer.toneMappingExposure = L.exposure[0] + L.exposure[1] * day;
+      const season = getSeason();
+      // ?env=procedural = the previous look (procedural sky IBL, linear exposure) for A/B
+      renderer.toneMappingExposure = quality === 'low' || !hdriEnv ? L.exposure[0] + L.exposure[1] * day : exposureFor(day, elev, season);
       if (quality !== 'low') hemi.groundColor.setRGB(0.36 + 0.22 * day, 0.35 + 0.16 * day, 0.31 + 0.09 * day); // warm bounce
       scene.fog.color.copy(FOG.day).lerp(FOG.dusk, warm * day * 0.7).lerp(FOG.night, time.night);
       // paving radiance ~ albedo * E_sun / pi, rescaled by 1/envScale since the whole env is scaled by environmentIntensity
       envGround.material.color.copy(GROUND_TINT).multiplyScalar(0.25 * sun.intensity * Math.max(time.sunDir.y, 0) / Math.PI / envScale)
         .add(_fogG.copy(scene.fog.color).multiplyScalar(0.25));
+      if (hdriEnv) hdriEnv.update(time.sunDir, day, season);
       if (envRT) envRT.dispose();
-      envRT = pmrem.fromScene(envScene, 0, 0.1, 2000);
+      envCam.update(renderer, envScene);
+      envRT = pmrem.fromCubemap(envCube.texture);
       scene.environment = envRT.texture;
-      scene.environmentIntensity = (0.25 + 0.75 * day) * envScale;
+      scene.environmentIntensity = (STYLE.env.nightIntensity + (1 - STYLE.env.nightIntensity) * day) * envScale;
       if (enhancer) { enhancer.run(); enhancer.setEnv(envRT.texture, scene.environmentIntensity); }
+      if (skyVis) skyVis.bakeBounce(renderer, scene, time.sunDir, day); // sun bounce under cover (no-op before the first bake)
+      time.day = day;
       if (post) post.update(time);
       for (const fn of timeListeners) fn(time);
     },
   };
+
+  onSeason(() => time.set(time.hours)); // overcast HDRI share and exposure follow the season
 
   // ---------- colliders: 2D segments with vertical extent, spatial hash ----------
   const CELL = 16;
@@ -338,21 +370,42 @@ export function createEngine(canvas, data) {
     const render0 = renderer.render.bind(renderer);
     renderer.render = (s, c) => { if (s === scene) syncPits(); return render0(s, c); };
   }
-  // ---------- post chain: ctx.post.render(dt) replaces renderer.render(scene, camera) in the frame loop ----------
-  // Until main.js calls ctx.post.render(), the plain renderer.render(scene, camera) call from the loop is routed
-  // through the chain (guarded against re-entry; any other scene/camera, e.g. PMREM, passes straight through).
-  post = createPost(ctx, quality, { coreBox: new THREE.Box3(new THREE.Vector3(CORE_BOX.minX, -5, CORE_BOX.minZ), new THREE.Vector3(CORE_BOX.maxX, 120, CORE_BOX.maxZ)) });
   ctx.enhancer = enhancer;
-  if (post.enabled) {
-    const rawRender = renderer.render.bind(renderer);
-    let inPost = false, explicit = false;
-    const postRender = post.render;
-    post.render = (dt) => { explicit = true; inPost = true; try { postRender(dt); } finally { inPost = false; } };
+  // ---------- post chain (Ultra): the plain renderer.render(scene, camera) call from the frame loop is routed through
+  // it (guarded against re-entry; any other scene/camera or render target, e.g. PMREM, passes straight through).
+  // Created on first use, so a live switch to Ultra works without a reload.
+  const coreBox3 = new THREE.Box3(new THREE.Vector3(CORE_BOX.minX, -5, CORE_BOX.minZ), new THREE.Vector3(CORE_BOX.maxX, 120, CORE_BOX.maxZ));
+  const rawRender = renderer.render.bind(renderer);
+  const postOff = { enabled: false, quality, render: () => rawRender(scene, camera), setSize() {}, update() {} };
+  let chain = null, usePost = false, inPost = false;
+  renderer.render = (s, c) => {
+    if (!usePost || inPost || s !== scene || c !== camera || renderer.getRenderTarget() !== null) return rawRender(s, c);
+    inPost = true; try { chain.render(0); } finally { inPost = false; }
+  };
+  ctx.setPostChain = (on) => {
+    if (on && !chain && quality !== 'low') { chain = createPost(ctx, 'high', { coreBox: coreBox3 }); if (time.day !== undefined) chain.update(time); }
+    usePost = !!(on && chain && chain.enabled);
+    post = usePost ? chain : postOff;
+    ctx.post = post;
+  };
+  ctx.setPostChain(quality === 'high');
+  ctx.setEnvSize = setEnvSize;
+  ctx.fogBase = L.fog;
+  // presets: applied now (resolution, shadows, env, fog) and again by main.js once the world is built (prop shadows,
+  // leaf layer, draw distance); ctx.setQuality(name) switches live (HUD settings, key G)
+  ctx.startSettings = P;
+  ctx.setQuality = (name) => applyQuality(ctx, name);
+  if (!urlQ.has('q')) applyQuality(ctx, preset); else { ctx.preset = preset; ctx.qualitySettings = P; }
+  if (skyVis) {
+    // first frame of the real view = the world is built: bake, then render as usual. ctx.skyVis.rebake() after big changes.
+    const inner = renderer.render.bind(renderer);
+    let pending = true;
+    const skipLife = (o) => o.parent === scene && o.userData.module === 'life'; // people, cars: moving
+    ctx.skyVis = { sv: skyVis, setEnabled: skyVis.setEnabled, rebake: () => { syncPits(); skyVis.bake(renderer, scene, { skip: skipLife }); skyVis.bakeBounce(renderer, scene, time.sunDir, time.day); } };
     renderer.render = (s, c) => {
-      if (inPost || explicit || s !== scene || c !== camera || renderer.getRenderTarget() !== null) return rawRender(s, c);
-      inPost = true; try { postRender(0); } finally { inPost = false; }
+      if (pending && s === scene && c === camera) { pending = false; try { ctx.skyVis.rebake(); } catch (e) { console.error('[skyvis]', e); } }
+      return inner(s, c);
     };
   }
-  ctx.post = post;
   return ctx;
 }
