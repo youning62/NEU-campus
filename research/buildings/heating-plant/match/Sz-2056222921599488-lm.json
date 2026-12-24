@@ -1,0 +1,78 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "_ref": "research/buildings/heating-plant/mapillary/Sz_2056222921599488.jpg (same pano, vfov 30 crop); camera position from S-2056222921599488-pose.json",
+ "fixed": {
+  "eye": 2.3,
+  "hfov": 50.9,
+  "x": -48.35,
+  "z": 222.81
+ },
+ "guess": {
+  "x": -48.35,
+  "z": 222.81,
+  "eye": 2.3,
+  "yaw": 82,
+  "pitch": 12,
+  "hfov": 50.9
+ },
+ "landmarks": [
+  {
+   "name": "Shillman north wing far (NW) corner",
+   "x": -82.9,
+   "z": 221.0,
+   "y": 5,
+   "u": 545
+  },
+  {
+   "name": "Nightingale far (SW) corner, vertical edge",
+   "x": -84.1,
+   "z": 211.6,
+   "y": 9,
+   "u": 930
+  },
+  {
+   "name": "plant SE corner, top of coping",
+   "x": -93.6,
+   "z": 213.6,
+   "y": 9.5,
+   "u": 688,
+   "v": 440
+  },
+  {
+   "name": "Nightingale far (SW) corner, lower",
+   "x": -84.1,
+   "z": 211.6,
+   "y": 3,
+   "u": 940
+  }
+ ],
+ "project": [
+  {
+   "name": "plant east face z 212 sill 1",
+   "x": -91.95,
+   "z": 212.0,
+   "y": 1.0
+  },
+  {
+   "name": "plant east face z 209 y 5",
+   "x": -91.75,
+   "z": 209.0,
+   "y": 5.0
+  },
+  {
+   "name": "plant east face z 207 y 9.5",
+   "x": -91.7,
+   "z": 207.0,
+   "y": 9.5
+  },
+  {
+   "name": "plant east face z 207 y 0",
+   "x": -91.7,
+   "z": 207.0,
+   "y": 0
+  }
+ ]
+}

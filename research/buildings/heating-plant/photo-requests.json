@@ -1,0 +1,54 @@
+[
+ {
+  "facade": "f0 south face (service lane)",
+  "stand": [
+   -86.0,
+   218.5
+  ],
+  "yaw": 95,
+  "what": "the whole south brick wall of the heating plant seen along the lane, from the rounded corner near you to the far west end with the big door; take a second photo from the middle of the wall, facing it straight on",
+  "landmark": "walk west into the service lane between Shillman Hall (white bands) and Nightingale Hall (old brick); stand where the lane meets the low red-brick plant with the tall chimney",
+  "why": "only the rounded SE corner is in a photo; the roll-up door, windows, door and louvre on this wall are guessed from aerial imagery",
+  "priority": "high",
+  "shot": "photo-requests/1.png (game, tools/shot.mjs \"-86.0,0,218.5,95,10,70\" --exact)"
+ },
+ {
+  "facade": "f1 east face",
+  "stand": [
+   -86.5,
+   203.0
+  ],
+  "yaw": 90,
+  "what": "the east brick wall of the plant facing Nightingale Hall, full height, both tall windows",
+  "landmark": "in the 7 m wide yard between the heating plant and the back (west side) of Nightingale Hall, reached from the end of the service lane",
+  "why": "only its south 7 m is seen (obliquely); the tall windows' size and glazing are inferred",
+  "priority": "high",
+  "shot": "photo-requests/2.png (game, tools/shot.mjs \"-86.5,0,203.0,90,12,70\" --exact)"
+ },
+ {
+  "facade": "f2 north face",
+  "stand": [
+   -101.0,
+   183.5
+  ],
+  "yaw": 180,
+  "what": "the north brick wall of the plant: windows, the double door with its lamp, the louvre; include the chimney base at the right (west) end",
+  "landmark": "in the service yard north of the plant, reached from Leon St between Lake Hall and Nightingale Hall",
+  "why": "no photo: every opening on this wall is inferred from aerial imagery",
+  "priority": "med",
+  "shot": "photo-requests/3.png (game, tools/shot.mjs \"-101.0,0,183.5,180,12,70\" --exact)"
+ },
+ {
+  "facade": "chimney + roof (breeching duct)",
+  "stand": [
+   -104.0,
+   181.0
+  ],
+  "yaw": 195,
+  "what": "the chimney top with its dark cap and the silver duct on the roof",
+  "landmark": "same yard north of the plant; tilt the phone up at the chimney",
+  "why": "cap band, steel bands and the duct are from aerials and one distant view",
+  "priority": "low",
+  "shot": "photo-requests/4.png (game, tools/shot.mjs \"-104.0,0,181.0,195,35,70\" --exact)"
+ }
+]

@@ -1,0 +1,77 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "_ref": "research/buildings/407-huntington/mapillary/f0_2_1614849194013003.jpg (Mapillary pano reprojection, vfov 70; no visible roll)",
+ "fixed": {
+  "eye": 2.3,
+  "hfov": 102.4
+ },
+ "guess": {
+  "x": -185.87,
+  "z": 41.13,
+  "eye": 2.3,
+  "yaw": 21.6,
+  "pitch": 25.0,
+  "hfov": 102.4
+ },
+ "landmarks": [
+  {
+   "name": "bay B (21.75-24.95) left junction, top of string course",
+   "x": -189.87,
+   "z": 33.23,
+   "y": 4.6,
+   "u": 400,
+   "v": 405
+  },
+  {
+   "name": "bay B front-left corner, top of string course",
+   "x": -188.66,
+   "z": 33.61,
+   "y": 4.6,
+   "u": 495,
+   "v": 398
+  },
+  {
+   "name": "bay B front-right corner, top of string course",
+   "x": -187.42,
+   "z": 32.95,
+   "y": 4.6,
+   "u": 600,
+   "v": 400
+  },
+  {
+   "name": "bay B right junction, top of string course",
+   "x": -187.04,
+   "z": 31.74,
+   "y": 4.6,
+   "u": 640,
+   "v": 405
+  },
+  {
+   "name": "ground window u 26.0, sill centre",
+   "x": -186.12,
+   "z": 31.25,
+   "y": 1.9,
+   "u": 725,
+   "v": 600
+  },
+  {
+   "name": "ground window u 27.7, sill centre",
+   "x": -184.61,
+   "z": 30.45,
+   "y": 1.9,
+   "u": 817,
+   "v": 600
+  },
+  {
+   "name": "ground window u 29.3, sill centre",
+   "x": -183.2,
+   "z": 29.7,
+   "y": 1.9,
+   "u": 905,
+   "v": 598
+  }
+ ]
+}

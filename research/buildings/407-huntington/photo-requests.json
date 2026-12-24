@@ -1,0 +1,41 @@
+[
+ {
+  "facade": "f2/f3/f4 court faces",
+  "stand": [
+   -190.0,
+   -8.0
+  ],
+  "yaw": 190,
+  "what": "looking into the U-shaped court between the two wings: both inner walls and the back wall, full height",
+  "landmark": "behind 407 Huntington on its north side: from the side street at the building's NE end walk round to the back; stand at the open end of the court between the two wings",
+  "why": "no photo: court walls are plain brick with assumed regular windows",
+  "priority": "med",
+  "shot": "photo-requests/1.png (game, tools/shot.mjs \"-190.0,0,-8.0,190,12,70\" --exact)"
+ },
+ {
+  "facade": "f1 NE end + NE tower close-up",
+  "stand": [
+   -158.0,
+   14.0
+  ],
+  "yaw": 75,
+  "what": "the round NE corner tower and the side-street wall with the red canopy and fire escape, from the opposite sidewalk",
+  "landmark": "on the far sidewalk of the side street at the east end of 407 Huntington, opposite the red entrance canopy",
+  "why": "tower projection (how far it bulges) and the canopy/fire-escape details are measured from oblique panoramas only",
+  "priority": "med",
+  "shot": "photo-requests/2.png (game, tools/shot.mjs \"-158.0,0,14.0,75,18,70\" --exact)"
+ },
+ {
+  "facade": "f0 Huntington Ave, east half",
+  "stand": [
+   -175.0,
+   46.0
+  ],
+  "yaw": 28,
+  "what": "the Huntington Ave front between the middle bay and the NE tower, full height, straight on",
+  "landmark": "on the Huntington Ave sidewalk in front of 407, opposite the door with the brown wooden hood",
+  "why": "the only frontal photo is sun-washed; window count and the wooden door hood are unsure there",
+  "priority": "med",
+  "shot": "photo-requests/3.png (game, tools/shot.mjs \"-175.0,0,46.0,28,22,70\" --exact)"
+ }
+]

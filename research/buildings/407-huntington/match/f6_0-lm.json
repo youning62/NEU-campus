@@ -1,0 +1,69 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "_ref": "research/buildings/407-huntington/mapillary/f6_0_816655991232465_r.jpg = Mapillary pano reprojection (vfov 70) de-rolled by -1.49 deg",
+ "fixed": {
+  "eye": 2.3,
+  "hfov": 102.4
+ },
+ "guess": {
+  "x": -237.14,
+  "z": 8.58,
+  "eye": 2.3,
+  "yaw": 242.8,
+  "pitch": 16.6,
+  "hfov": 102.4
+ },
+ "landmarks": [
+  {
+   "name": "f6 window axis u 4.6, floor-3 row centre",
+   "x": -211.47,
+   "z": 5.91,
+   "y": 8.15,
+   "u": 387,
+   "v": 312
+  },
+  {
+   "name": "f6 window axis u 18.3, floor-3 row centre",
+   "x": -217.62,
+   "z": 18.15,
+   "y": 8.15,
+   "u": 696,
+   "v": 312
+  },
+  {
+   "name": "f6 window axis u 28.6, floor-3 row centre",
+   "x": -222.25,
+   "z": 27.35,
+   "y": 8.15,
+   "u": 936,
+   "v": 312
+  },
+  {
+   "name": "f6 window axis u 33.4, floor-3 row centre",
+   "x": -224.41,
+   "z": 31.64,
+   "y": 8.15,
+   "u": 1062,
+   "v": 312
+  },
+  {
+   "name": "f6 arched entrance, crown of the arch",
+   "x": -214.37,
+   "z": 11.67,
+   "y": 4.0,
+   "u": 527,
+   "v": 432
+  },
+  {
+   "name": "f6 arched entrance, door sill",
+   "x": -214.37,
+   "z": 11.67,
+   "y": 0.3,
+   "u": 527,
+   "v": 532
+  }
+ ]
+}

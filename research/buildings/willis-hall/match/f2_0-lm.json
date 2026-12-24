@@ -1,0 +1,12 @@
+{"image": [1280, 720],
+ "_ref": "research/buildings/willis-hall/mapillary/f2_0_1503691071673509_r.jpg = Mapillary pano reprojection (vfov 70) de-rolled by 2.89 deg (deroll.py, window columns 1 and 7)",
+ "fixed": {"eye": 2.3, "hfov": 102.4},
+ "guess": {"x": -144.89, "z": 161.6, "eye": 2.3, "yaw": 118.7, "pitch": 18.5, "hfov": 102.4},
+ "landmarks": [
+  {"name": "slab NE corner, parapet top", "x": -184.4, "z": 158.5, "y": 32.5, "u": 1017, "v": 146},
+  {"name": "slab NE corner, grade", "x": -184.4, "z": 158.5, "y": 0, "u": 1155, "v": 606},
+  {"name": "east face south end (OSM SE corner of the slab), parapet top", "x": -163.40, "z": 198.13, "y": 32.5, "u": 398, "v": 165},
+  {"name": "entrance canopy, top centre", "x": -168.78, "z": 187.97, "y": 3.5, "u": 515, "v": 530},
+  {"name": "top row, narrow window 1 (from south), centre", "x": -166.77, "z": 191.77, "y": 30.07, "u": 483, "v": 183},
+  {"name": "top row, narrow window 4, centre", "x": -181.47, "z": 164.02, "y": 30.07, "u": 930, "v": 184}
+ ]}

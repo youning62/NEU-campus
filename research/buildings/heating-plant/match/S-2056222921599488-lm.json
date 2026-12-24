@@ -1,0 +1,74 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "_ref": "research/buildings/heating-plant/mapillary/S_2056222921599488.jpg (Mapillary pano reprojected, vfov 70)",
+ "fixed": {
+  "eye": 2.3,
+  "hfov": 102.4
+ },
+ "guess": {
+  "x": -51.27,
+  "z": 216.33,
+  "eye": 2.3,
+  "yaw": 86.5,
+  "pitch": 2.9,
+  "hfov": 102.4
+ },
+ "landmarks": [
+  {
+   "name": "Shillman NE corner, base of the white plinth",
+   "x": -63.4,
+   "z": 222.1,
+   "y": 0,
+   "u": 585,
+   "v": 552
+  },
+  {
+   "name": "Shillman north wing far (NW) corner, base",
+   "x": -82.9,
+   "z": 221.0,
+   "y": 0,
+   "u": 603,
+   "v": 520
+  },
+  {
+   "name": "Nightingale far (SW) corner, vertical edge",
+   "x": -84.1,
+   "z": 211.6,
+   "y": 10,
+   "u": 748
+  },
+  {
+   "name": "plant SE corner, top of coping",
+   "x": -93.6,
+   "z": 213.6,
+   "y": 9.5,
+   "u": 657,
+   "v": 388
+  },
+  {
+   "name": "plant SE corner, base",
+   "x": -93.6,
+   "z": 213.6,
+   "y": 0,
+   "u": 657,
+   "v": 500
+  }
+ ],
+ "project": [
+  {
+   "name": "plant east face z 207 top",
+   "x": -91.7,
+   "z": 207.0,
+   "y": 9.5
+  },
+  {
+   "name": "Shillman near (NE) corner base",
+   "x": -63.4,
+   "z": 222.1,
+   "y": 0
+  }
+ ]
+}

@@ -73,3 +73,33 @@ Court faces **f2, f3, f4** and the short light-well return: no public view (regu
 Photo position: from the rear court / parking off the NE side street, facing south-west into the U.
 Also unverified: canopy lettering (not legible), roof equipment detail, the true projection of the NE tower (spec bulge 0.8 m;
 in f1_1 it looks deeper).
+
+## Round 3 (lead review 2026-12-23)
+**Stone colour (too warm/yellow -> grey).** Re-sampled at the solved poses: limestone f0_2 #7c7773, f7 #74685f; brick
+f0_2 #918c85, f1_1 #7e7264, f6 #7b6b5a; frieze f6 #64463d (overcast). New colours (scaled to sunlit level, then -10 %
+after the game compares): limestone `#aea9a1`, brick `#a89f90`, trim `#c2beb6`, frieze `#956a5c` (facade-all.json).
+
+**Portals, modelled properly** (zoomed views `mapillary/portal6_816655991232465.jpg`, `portal7_1696213638840980.jpg`):
+f6 and f7 are segmental-arched portals, not round arches: opening 1.9 x 3.3 m (f6) / 2.4 x 3.1 m (f7) above a 0.35 / 0.3 m
+limestone step, 0.5 m reveal with arch soffit, near-black double door with panels, pulls and glazed upper panels, transom
+bar and 3-light transom under the arch, panelled pilasters (0.55 / 0.5 m) with plinths and capitals, a moulded
+segmental hood spanning pilasters + opening, keystone up to the string course; on f6 an architrave around the paired
+window above with a segmental crest and carved cartouche. Detail view: `compare/detail-f6-portal-816655991232465.png`.
+The f6 ground windows beside the portal have segmental heads (rise 0.22) with hood mouldings, ears and keystones.
+
+**Also from the solved views:** the angled bays rise ~1 m above the main cornice as drums (to 18.4 m) like the towers;
+the SW tower is a full drum (r 2.2, top 18.7), as large as the NW one (JS collider updated).
+
+**Poses** (pose_fit, eye 2.3, hfov 102.4; f6 de-rolled -1.49 deg):
+| compare | landmarks | game cam | rms |
+|---|---|---|---|
+| `compare/compare-f6-816655991232465.png` | 4 window axes (floor 3), portal crown + sill | `-235.78,0.62,6.92,245.0,11.0,70` | 1.02 % OK |
+| `compare/compare-f0-1614849194013003.png` | bay B junctions + front corners at the string course, 3 ground sills | `-185.38,0.62,39.39,12.4,22.6,70` | 1.05 % OK |
+| `compare/compare-f1-29682248004799599.png` | NE tower window column (6 rows), canopy, fire escape | `-156.53,0.62,20.89,85.2,11.8,70` | 0.62 % OK |
+| `compare/compare-f7-1696213638840980.png` | 4 ground windows, portal crown, 2 floor-4 windows | solved `-233.56,0.62,55.20,320.9,15.1,70`, shot 1.2 m forward (a game street tree stands on the solved spot) | 0.39 % OK |
+The f0_0 frontal pano is too sun-washed to place landmarks; f0 is covered by f0_2 (close, bays + ground floor).
+Fit findings: bay B projects a little more than 0.9 m (left junction +25 px); the f6 ground storey reads ~0.3 m taller
+in the photo than the 4.35 m string course (residuals within OK).
+
+Budget: 12 draw calls, 34.9k tris. Photo requests: `photo-requests.json` (court faces, NE end + tower close-up,
+Huntington front east half).
