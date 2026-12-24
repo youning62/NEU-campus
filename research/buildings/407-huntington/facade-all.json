@@ -48,10 +48,10 @@
   "_measured": "f6_0 pose-fitted projection, scaled grade->cornice 17.3 (BPDA): gnd win 1.9-3.7, string 4.5, rows 4.7-6.2/7.4-8.9/10.1-11.6/12.9-14.5, frieze 15.0-16.45"
  },
  "colours": {
-  "brick_buff": "#ad9c7f",
-  "limestone": "#c2bba9",
-  "frieze_red": "#a8705a",
-  "trim": "#d6cdb7",
+  "brick_buff": "#a89f90",
+  "limestone": "#aea9a1",
+  "frieze_red": "#956a5c",
+  "trim": "#c2beb6",
   "frame": "#2e2b28",
   "glass": "#3b4650",
   "roof": "#b3ad9f",
@@ -59,7 +59,7 @@
   "canopy": "#b0182c",
   "wood": "#7a4a30",
   "roof_dark": "#4a4b4a",
-  "_note": "r2: brick/limestone retuned to overcast f6/f1 refs (lead review); roof west dark / east light (aerial)"
+  "_note": "r3 (lead review 2026-12-23: stone too warm/yellow): greyed from solved-pose samples - limestone f0_2 #7c7773 / f7 #74685f, brick f0_2 #918c85 / f1_1 #7e7264 / f6 #7b6b5a, frieze f6 #64463d (overcast, scaled to sunlit level); roof west dark / east light; r3b: -10 % value after the solved-pose compares (game lighting renders lighter than the overcast refs)"
  },
  "towers": [
   {
@@ -102,10 +102,11 @@
     -226.2,
     35.2
    ],
-   "r": 1.8,
-   "bulge": 0.5,
-   "top": 17.55,
-   "cap": "none"
+   "r": 2.2,
+   "bulge": 0.35,
+   "top": 18.7,
+   "cap": "parapet",
+   "note": "r3: f6_0 (solved pose) shows a full drum like the NW tower"
   }
  ],
  "facades": {
@@ -285,16 +286,21 @@
    "entrances": [
     {
      "u": 11.05,
-     "w": 2.2,
-     "h": 3.7,
-     "type": "arch",
-     "cartouche": true
+     "w": 1.9,
+     "h": 3.3,
+     "rise": 0.28,
+     "type": "portal",
+     "pilaster": 0.55,
+     "step": 0.35,
+     "cartouche": true,
+     "note": "r3 portal6_816655991232465 (vfov 28 view): segmental-arched opening between panelled pilasters with capitals, moulded hood, keystone; double door + 3-light transom; carved crest over the paired window above"
     }
    ],
    "arched_ground": [
     8.4,
     13.2
-   ]
+   ],
+   "arched_ground_type": "segmental"
   },
   "7": {
    "name": "SW corner face (park side)",
@@ -318,9 +324,13 @@
    "entrances": [
     {
      "u": 9.6,
-     "w": 1.9,
-     "h": 3.2,
-     "type": "arch"
+     "w": 2.4,
+     "h": 3.1,
+     "rise": 0.3,
+     "type": "portal",
+     "pilaster": 0.5,
+     "step": 0.3,
+     "note": "r3 portal7_1696213638840980: same portal type, wider opening, plain dark door"
     }
    ]
   }
@@ -437,5 +447,9 @@
    ],
    "top": 20.0
   }
- ]
+ ],
+ "bay_drum": {
+  "top": 18.4,
+  "note": "r3: f6_0 shows the angled bays rising about 1 m above the main cornice like the towers"
+ }
 }

@@ -1,0 +1,54 @@
+[
+ {
+  "facade": "f4 slab west (courtyard) face",
+  "stand": [
+   -222.0,
+   178.0
+  ],
+  "yaw": 258,
+  "what": "the whole west wall of the 10-storey white tower, from its north corner to where the 4-storey wing joins it; include the roofline and the ground floor",
+  "landmark": "in the West Village courtyard west of Willis Hall, on the path between Willis and West Village F/G, about 25 m from the tower wall",
+  "why": "no photo at all: window rhythm (narrow/wide), ground-floor openings and any doors are assumed from the east face",
+  "priority": "high",
+  "shot": "photo-requests/1.png (game, tools/shot.mjs \"-222.0,0,178.0,258,20,70\" --exact)"
+ },
+ {
+  "facade": "f3 slab north end",
+  "stand": [
+   -189.0,
+   152.0
+  ],
+  "yaw": 205,
+  "what": "the narrow north end wall of the white tower, full height, tilting the phone up; a second photo from a few metres further back if the gap allows",
+  "landmark": "in the narrow gap at the north end of Willis Hall's white tower (the tall white building), standing about 6 m from the end wall near its north-east corner, looking up the wall",
+  "why": "no photo: one central window column is assumed",
+  "priority": "med",
+  "shot": "photo-requests/2.png (game, tools/shot.mjs \"-189.0,0,152.0,205,30,70\" --exact)"
+ },
+ {
+  "facade": "f5 wing north (courtyard) face",
+  "stand": [
+   -200.0,
+   196.0
+  ],
+  "yaw": 165,
+  "what": "the 4-storey wing's north wall from the tower corner to its west end; include the parapet",
+  "landmark": "in the courtyard behind Willis, at the inside corner where the low wing meets the tall tower, looking south-west along the wing",
+  "why": "no photo: window rhythm and any doors on the courtyard side are assumed",
+  "priority": "high",
+  "shot": "photo-requests/3.png (game, tools/shot.mjs \"-200.0,0,196.0,165,10,70\" --exact)"
+ },
+ {
+  "facade": "f6 wing west end + f0 wing south face (west part)",
+  "stand": [
+   -218.0,
+   233.0
+  ],
+  "yaw": 300,
+  "what": "the west end wall of the 4-storey wing and as much of its south wall as fits (the passage between Willis and West Village F)",
+  "landmark": "at the west end of the narrow passage between Willis Hall's low wing and West Village F, looking back east along the wing",
+  "why": "no photo: single window column on the west end and the south-face rhythm west of the service door are extrapolated",
+  "priority": "high",
+  "shot": "photo-requests/4.png (game, tools/shot.mjs \"-218.0,0,233.0,300,8,70\" --exact)"
+ }
+]

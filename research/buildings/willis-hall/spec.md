@@ -83,3 +83,23 @@ east end next to the black door reads as in the photo).
 - wing **south face** west of the door (facade 0): only its east end is in f0_0; the rest is from the Esri oblique.
 Photo positions: from the West Village courtyard between Willis and WV F, facing east/north-east at the slab's west face and
 the wing's north face; from the passage at the west end of the wing, facing east along the wing south face.
+
+## Round 3 (lead review 2026-12-23: "pose not aligned")
+Every compare now uses a solved camera (`.claude/skills/site-photo-match/scripts/pose_fit.py`), landmark files and fits in
+`match/`. The Mapillary pano reprojections carry 2.9-3.0 deg of roll, which pose_fit cannot model: the references were
+de-rolled first (two world-vertical image lines -> rotate about the centre until their vanishing point is on the centre
+column; files `mapillary/*_r.jpg`, the angle is in each `*-lm.json` `_ref`). Eye fixed at the 2.3 m rig height, hfov fixed
+at the reprojection's 102.4 deg.
+
+| compare | landmarks | pose (game cam) | rms |
+|---|---|---|---|
+| `compare/compare-f2-1503691071673509.png` east face | slab NE corner top + grade, SE corner top, canopy, top-row windows 1 and 4 | `-145.35,0.62,166.63,120.2,22.2,70` | 18.8 px = 1.47 % OK |
+| `compare/compare-f1-2402814076789881.png` wing east end + slot | wing SE corner top + low, window column at 4 floors | `-145.63,0.62,201.03,124.1,25.0,70` | 8.4 px = 0.66 % OK |
+
+Finding from the f2 fit: the parapet-top SE corner of the east face is the OSM corner (u = 44.85), not the slot edge; the
+residuals (window 1 +13 px, window 4 -15 px) suggest the narrow/wide pitch may be ~5 % larger than 10.47 m - left as
+measured (within the OK band); worth re-checking with an owner photo of the full east face.
+The f0_0 compare (wing south face) was dropped: that pano cannot be solved (GPS offset, wing hidden behind WV F).
+
+Photo requests for the owner: `photo-requests.json` (+ game views `photo-requests/<n>.png`): slab west/courtyard face,
+slab north end, wing north face, wing west end + south face.

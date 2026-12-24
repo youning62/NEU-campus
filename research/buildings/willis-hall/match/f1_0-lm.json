@@ -1,0 +1,12 @@
+{"image": [1280, 720],
+ "_ref": "research/buildings/willis-hall/mapillary/f1_0_2402814076789881_r.jpg = Mapillary pano reprojection (vfov 70) de-rolled by 2.99 deg",
+ "fixed": {"eye": 2.3, "hfov": 102.4},
+ "guess": {"x": -147.46, "z": 196.09, "eye": 2.3, "yaw": 117.4, "pitch": 25.0, "hfov": 102.4},
+ "landmarks": [
+  {"name": "wing SE corner, parapet top", "x": -162.0, "z": 209.8, "y": 15.5, "u": 677, "v": 265},
+  {"name": "wing SE corner, low on the edge", "x": -162.0, "z": 209.8, "y": 1.0, "u": 692, "v": 650},
+  {"name": "wing east end, window column (x 3.6), floor 4 centre", "x": -163.74, "z": 206.65, "y": 13.0, "u": 775, "v": 320},
+  {"name": "same column, floor 3 centre", "x": -163.74, "z": 206.65, "y": 9.4, "u": 787, "v": 394},
+  {"name": "same column, floor 2 centre", "x": -163.74, "z": 206.65, "y": 5.8, "u": 801, "v": 480},
+  {"name": "same column, ground opening centre", "x": -163.74, "z": 206.65, "y": 1.83, "u": 821, "v": 610}
+ ]}
