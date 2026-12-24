@@ -1,0 +1,76 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "hfov": 102.07,
+  "eye": 2.3
+ },
+ "guess": {
+  "x": 241.14,
+  "z": 264.94,
+  "eye": 2.3,
+  "yaw": 26.9,
+  "pitch": 9.6,
+  "hfov": 102.07
+ },
+ "landmarks": [
+  {
+   "name": "SW corner, parapet top 16.6",
+   "x": 246.8,
+   "z": 242.5,
+   "y": 16.6,
+   "u": 1093,
+   "v": 60
+  },
+  {
+   "name": "SW corner, ground",
+   "x": 246.8,
+   "z": 242.5,
+   "y": 0,
+   "u": 1100,
+   "v": 455
+  },
+  {
+   "name": "SW face first bay line (t 78.8), parapet top",
+   "x": 241.51,
+   "z": 237.66,
+   "y": 16.6,
+   "u": 1003,
+   "v": 112
+  },
+  {
+   "name": "SW face first bay line (t 78.8), ground",
+   "x": 241.51,
+   "z": 237.66,
+   "y": 0,
+   "u": 1005,
+   "v": 452
+  },
+  {
+   "name": "Columbus Ave face pier bay1/2 (t 5.6), top-row opening head 14.6",
+   "x": 250.57,
+   "z": 238.36,
+   "y": 14.6,
+   "u": 1262,
+   "v": 122
+  },
+  {
+   "name": "Columbus Ave face corner-pier edge (t 1.0), top-row opening head 14.6",
+   "x": 247.47,
+   "z": 241.76,
+   "y": 14.6,
+   "u": 1135,
+   "v": 100
+  },
+  {
+   "name": "SW face corner-pier edge (t 85.0), top-row opening head 14.6",
+   "x": 246.06,
+   "z": 241.83,
+   "y": 14.6,
+   "u": 1083,
+   "v": 95
+  }
+ ]
+}

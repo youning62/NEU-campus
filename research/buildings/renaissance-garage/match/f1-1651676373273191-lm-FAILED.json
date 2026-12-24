@@ -1,0 +1,10 @@
+{"image": [1280, 720],
+ "fixed": {"hfov": 102.07},
+ "guess": {"x": 57.83, "z": 434.85, "eye": 2.3, "yaw": 60.9, "pitch": 20, "hfov": 102.07},
+ "_note": "fins left out: in the photo they sit at every stair landing (~half level), the model used full levels - see spec",
+ "landmarks": [
+  {"name": "south tower glass left edge (t 1.2), storefront sill 0.15", "x": 47.06, "z": 432.97, "y": 0.15, "u": 648, "v": 607},
+  {"name": "south tower glass left edge, canopy underside 3.4", "x": 47.06, "z": 432.97, "y": 3.4, "u": 648, "v": 503},
+  {"name": "south tower storefront right edge (t 7.33), sill", "x": 50.97, "z": 428.25, "y": 0.15, "u": 1003, "v": 638},
+  {"name": "south tower storefront right edge, canopy underside", "x": 50.97, "z": 428.25, "y": 3.4, "u": 1000, "v": 500}
+ ]}

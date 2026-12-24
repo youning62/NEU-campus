@@ -52,7 +52,7 @@ JOINT = 3.0                      # sealant joint spacing in spandrels / base
 
 # ------------------------------------------------------------------ materials (honest names; colours from sunlit photos)
 MAT = dict(
-    precast=material('precast_tan', '#a99284', 0.9),
+    precast=material('precast_beige', '#c8b9a0', 0.9),
     joint=material('sealant_joint', '#6b6058', 0.8),
     red=material('steel_red_painted', '#8a2a26', 0.55, 0.3),
     dark=material('steel_dark', '#2c3034', 0.6, 0.4),
@@ -285,14 +285,7 @@ def build_tower_e():
         while y <= H - 0.4:
             B.ebox('alu', e, g0, g1, -0.2, 0.0, y - 0.04, y + 0.04, faces='2,t,b')
             y += F / 2 if y < ZONE_C else F
-        # thin red diagonal braces (one per stair run, alternating) and red edge trims
-        k, y = 0, 0.4
-        while y + F <= H - 0.4:
-            ta, tb = (g1 - 0.1, g0 + 0.1) if k % 2 else (g0 + 0.1, g1 - 0.1)
-            B.seg('red', e.P(ta, -0.05, y), e.P(tb, -0.05, y + F), 0.06, 0.04)
-            k += 1; y += F
-        for t in (g0, g1):
-            B.ebox('red', e, t - 0.03, t + 0.03, -0.03, 0.02, 0.4, H - 0.5, faces='1,2,3')
+        # (no red braces / edge trims: not in the photos, lead review round 2)
     # corner piers
     for s, d in [(T['s0'], T['d0']), (T['s1'], T['d0']), (T['s1'], T['d1']), (T['s0'], T['d1'])]:
         ss = min(T['s1'] - 0.6, max(T['s0'], s - 0.3)); dd = min(T['d1'] - 0.6, max(T['d0'], d - 0.3))
@@ -315,7 +308,7 @@ def build_tower_e():
             B.seg('alu', c(s, da, H), c(s, dm, T['apex']), 0.1, 0.1)
     for s, sg in [(T['s1'] + 0.05, 1), (T['s0'] - 0.05, -1)]:
         B.face('glass', [c(s, T['d0'], H), c(s, T['d1'], H), c(s, dm, T['apex'])], (U[0] * sg, 0, U[1] * sg))
-    B.seg('red', c(e0, dm, T['apex'] + 0.02), c(e1, dm, T['apex'] + 0.02), 0.14, 0.12)
+    B.seg('alu', c(e0, dm, T['apex'] + 0.02), c(e1, dm, T['apex'] + 0.02), 0.14, 0.12)
 
 
 def build_tower_n():

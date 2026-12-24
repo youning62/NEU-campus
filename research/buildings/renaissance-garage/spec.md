@@ -93,3 +93,19 @@ entrance bay, booth, bollards, canopies). Zone B (first punched row, 11.25-12.45
 Zone C (> 12 m): each punched opening is one dark inset panel in its 0.25 m reveal; no panel joints; mesh screens without
 stiffeners; tower curtain walls keep main mullions only (verticals at 2x spacing, one transom per level); roof screen 5
 louvre slats; drum joints per level. Window counts, proportions and colours unchanged.
+
+## Lead review round 2 (2026-12-24)
+- South stair tower: clear glass `glassLit_stair_clear` with white aluminium frames and fins (photo f1_2); the extra
+  red band at the first fin removed; fins now at every stair landing (half level, 1.525 m), as both f1_2 and f0_3 show.
+  The maroon canopy over the door stays (it is in the photos). The east tower keeps its dark teal glass (photo f3_1).
+- Compares now use cameras solved with `pose_fit.py`:
+  | compare | landmarks file | rms | verdict |
+  |---|---|---|---|
+  | compare-f2-1647740433512667 (entrance bay) | match/f2-1647740433512667-lm.json (sign fascia corners, booth pier; eye 2.3) | 1.75 % | CHECK |
+  | compare-f2-901412083773275 (whole SE face) | match/f2-901412083773275-lm.json (screen ends, bay edges, brick line; eye 1.6, hfov 67.4) | 1.30 % | OK |
+  The free fit (1.17 %) put the game camera inside the traffic-signal poles, so x is held 3 m west. That compare is
+  shot at the photo's 4:3 frame (1024 x 768, vfov 53.1) so the 50 % blend overlays without cropping.
+- Removed (could not be solved against fixed landmarks; requested from the owner instead):
+  - f1 south tower close-up 1651676373273191 (only the tower's own lines visible, rms 4.7 % BAD; match/f1-...-FAILED.json);
+  - f3 east tower 2146450875978440 and f0 drum 2324110795058493 (no unambiguous plan points: tower top cut off, drum silhouette).
+- Photo requests: `photo-requests.json`, verification shots in `photo-requests/`.

@@ -1,0 +1,11 @@
+{"image": [2048, 1152],
+ "guess": {"x": 250.1, "z": 284.6, "eye": 1.5, "yaw": 350.9, "pitch": 6.6, "hfov": 96.5},
+ "landmarks": [
+  {"name": "SW corner, parapet top 16.6", "x": 246.8, "z": 242.5, "y": 16.6, "u": 772, "v": 284},
+  {"name": "SW corner, ground", "x": 246.8, "z": 242.5, "y": 0, "u": 702, "v": 722},
+  {"name": "W corner (far end of SW face), parapet top", "x": 183.3, "z": 184.5, "y": 16.6, "u": 307, "v": 497},
+  {"name": "Columbus Ave face end at the stair tower, parapet top", "x": 264.7, "z": 222.8, "y": 16.6, "u": 1340, "v": 468},
+  {"name": "stair tower S corner, wall top 18.8", "x": 267.32, "z": 225.22, "y": 18.8, "u": 1347, "v": 440},
+  {"name": "stair tower S corner, base", "x": 267.32, "z": 225.22, "y": 0, "u": 1347, "v": 722},
+  {"name": "stair tower SE gable apex 20.6", "x": 269.52, "z": 222.96, "y": 20.6, "u": 1442, "v": 410}
+ ]}
