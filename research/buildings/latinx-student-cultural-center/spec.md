@@ -181,3 +181,10 @@ and is still hand-drawn (no photo pixels).
 `photo-requests.json` (verified in-game shots in `photo-requests/`):
 1. E face, high.
 2. S entrance frontal, med.
+
+## Structural issues (not changed)
+Owner rule 2026-12-24: facade work changes surface detail and materials only.
+- **Entrance landing:** in Mapillary 4277297075654235 the landing reads higher than the modelled 0.6 (pose residual
+  +57–85 px at the door foot). Landing, steps, ramp and rails are unchanged (photo request 2).
+- **S entrance wing extent:** the oblique S photo fits poorly (1.7 % rms). The wing may extend further east or be lower
+  than the modelled 4.8 m parapet. The footprint and heights (BPDA / OSM) are unchanged.

@@ -197,3 +197,11 @@ calls unchanged at 13 in the isolated build (11 before the campaign).
 1. NW face, high.
 2. SE face east of the entrance, ground floor, high.
 3. NE terrace / ramp north end, med.
+
+## Structural issues (not changed)
+Owner rule 2026-12-24: facade work changes surface detail and materials only.
+- **NE entry terrace height:** the solved NE pose puts the entrance door foot ~1.5 m above the modelled +0.9 terrace. The
+  real site falls from the library plaza to the service drive, with steps and a ramp at the N end. The terrace, steps,
+  ramp and ground are unchanged (photo request 3).
+- **Penthouse A cladding / window band, roof plant:** only seen from 80 m; massing kept as built from BPDA.
+- **SW party wall with Dana:** not modelled (owned by dana-research-center).
