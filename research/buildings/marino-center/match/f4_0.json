@@ -1,0 +1,59 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "hfov": 102.07,
+  "eye": 2.3
+ },
+ "guess": {
+  "x": -134.38,
+  "z": -35.2,
+  "eye": 2.3,
+  "yaw": 268.6,
+  "pitch": 11.9
+ },
+ "landmarks": [
+  {
+   "name": "pylon top centre (front face)",
+   "x": -120.61,
+   "z": -43.58,
+   "y": 17.15,
+   "u": 378,
+   "v": 45
+  },
+  {
+   "name": "sign wall top, north end (u 3.6)",
+   "x": -120.05,
+   "z": -40.51,
+   "y": 14.62,
+   "u": 470,
+   "v": 118
+  },
+  {
+   "name": "sign wall top, south end (u 17.95)",
+   "x": -119.04,
+   "z": -26.19,
+   "y": 14.62,
+   "u": 808,
+   "v": 128
+  },
+  {
+   "name": "sign wall foot, north end",
+   "x": -120.05,
+   "z": -40.51,
+   "y": 0.15,
+   "u": 470,
+   "v": 500
+  },
+  {
+   "name": "sign line 1 centre (caps mid)",
+   "x": -119.54,
+   "z": -33.35,
+   "y": 5.35,
+   "u": 650,
+   "v": 365
+  }
+ ]
+}

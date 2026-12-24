@@ -1,0 +1,75 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "hfov": 102.07,
+  "eye": 2.3
+ },
+ "guess": {
+  "x": -133.12,
+  "z": -55.52,
+  "eye": 2.3,
+  "yaw": 292.7,
+  "pitch": 18.3
+ },
+ "landmarks": [
+  {
+   "name": "lower ribbon run 1 head, west end",
+   "x": -131.31,
+   "z": -71.97,
+   "y": 9.3,
+   "u": 95,
+   "v": 268
+  },
+  {
+   "name": "lower ribbon run 1 sill, west end",
+   "x": -131.31,
+   "z": -71.97,
+   "y": 8.0,
+   "u": 97,
+   "v": 303
+  },
+  {
+   "name": "lower ribbon run 2 head, west end",
+   "x": -126.57,
+   "z": -63.34,
+   "y": 9.3,
+   "u": 462,
+   "v": 272
+  },
+  {
+   "name": "lower ribbon run 3 head, west end",
+   "x": -121.82,
+   "z": -54.71,
+   "y": 9.3,
+   "u": 790,
+   "v": 275
+  },
+  {
+   "name": "lower ribbon run 3 sill, east end",
+   "x": -117.57,
+   "z": -46.33,
+   "y": 8.0,
+   "u": 1045,
+   "v": 308
+  },
+  {
+   "name": "upper ribbon run 1 head, west end",
+   "x": -131.31,
+   "z": -71.97,
+   "y": 13.4,
+   "u": 135,
+   "v": 128
+  },
+  {
+   "name": "upper ribbon run 3 head, east end",
+   "x": -117.57,
+   "z": -46.33,
+   "y": 13.4,
+   "u": 1000,
+   "v": 150
+  }
+ ]
+}

@@ -84,3 +84,17 @@ lettering, canopy, sign wall, forecourt wall) were kept from the JS import; ever
 - **Facade 2 (rear, 53 m, facing the Stetson West side)**: the f2_* Mapillary picks show Stetson West in the foreground, not Marino. The base windows and clerestory still follow the earlier spec and are unverified.
 - **Vertical joints of the ashlar** (blocks ~1.2 m): only horizontal courses are modelled; f4_0 also shows vertical joints. Check them in the materials pass.
 - Gym vault / roof units: BPDA + ortho only.
+
+## Round 2 (lead review, 2026-12-23)
+- **Glass and mullions:** the curtain glass is now light blue-green reflective, `glass_bluegreen_reflective` / `glassLit_…` `#5f8f98`,
+  with day sky tint `#8fc1d0` 0.30 (sampled on f0_1 #8fc1d0 / #86b1c1). The storefront and colonnade ground glazing is `glassLit_storefront_bluegreen` `#4a7077`.
+  Mullions are white/silver `metal_mullion_silver` `#c9cfd2`. This was the lead's fix for compare-f0-huntington.
+- **Solved compare poses** (pose_fit.py, `match/`; y = eye − 1.68; rendered from the `--only` build without traffic or people, f0 also without the Green Line props):
+  - `compare-f0-huntington-*`: 7 landmarks (column tops, arch crest, end-block corner), rms 1.28 % OK → `-67.97,0.62,2.31,20.2,5.3,69.6`.
+  - `compare-f4-sign-wall-*`: 5 landmarks (pylon top, wall top corners, wall foot, sign line), rms 1.05 % OK → `-139.13,0.62,-34.51,267.8,8.1,69.6`.
+  - `compare-f3-gainsborough-*`: 7 landmarks (ribbon-window ends), rms 1.48 % OK → `-137.56,0.62,-52.01,294.1,15.0,69.6`.
+- **Dropped compares f5 (corner) and f0_2 (colonnade close):** neither could be solved, so they are no longer committed as compares.
+  - f5: the column, fascia, roofline and canopy landmarks fit no single pinhole pose (rms ≥ 3.7 %). Either the curve plan or column spacing differs from the photo, or I misidentified landmarks; this is photo request #1 (high).
+  - f0_2: too oblique and fenced for reliable landmarks.
+  - The corner glass is still visible, solved, in compare-f0-huntington.
+- **Photo requests:** `photo-requests.json` + `photo-requests/<n>.png`.
