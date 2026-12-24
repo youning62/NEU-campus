@@ -129,7 +129,7 @@ Large building (12 storeys): budget 80k tris. OK.
 | compare-f4-2161323698064939.png | S tower face, blue slot, Columbus wing | 2161323698064939 | 137.5,2.3,367,32,18 (corrected: stored pano GPS is ~6 m off) |
 | compare-f5-2224675538092222.png | Columbus Ave east wing close-up | 2224675538092222 | 161.45,2.3,330.82,38.7,25 (stored) |
 | compare-f6-1131909162569960.png | E face toward ISEC + roof terrace | 1131909162569960 | 200.69,2.3,298.56,80.3,16.7 (stored) |
-| compare-f3-1399562045038239.png | S corner + SW face along the busway | 1399562045038239 | 114,2.3,374,15,18 (corrected; stored 118.31,2.3,366.5,17.1,22.9) |
+| compare-f3-1399562045038239.png | S corner + SW face along the busway | 1399562045038239, levelled 8° CCW (the pano reprojection carries ~8° roll: the near-centre building edge leaned ~10°) | 118,2.3,372,16,18 (stored 118.31,2.3,366.5,17.1,22.9) |
 | compare-f7-1440930494778264.png | NE face across the ISEC plaza (mostly hidden by trees) | 1440930494778264 | 224.28,2.3,278.87,85.9,7.8 (stored) |
 
 Element check (f4/f5/f6): massing and roof steps ✓; blade rhythm and continuity round the fillets ✓; blades stop at the
@@ -155,3 +155,8 @@ f7 (NE face, partial: trees and ISEC in front).
   "Northeastern University EXP" lettering of round 2 was **dropped** (rule: signage only from photos). Ask the owner
   for photos of the Columbus Ave entrance (stand at game ≈ (162, 326), facing NW: compass ≈ 322°, game yaw ≈ 38) and the ISEC-plaza entrance.
 - Roof equipment: from the Esri aerial only (reference only).
+
+### Photo requests (round 2)
+`photo-requests.json`: 5 spots, each checked with an in-game `shot.mjs --exact` shot (`photo-requests/<n>.png`). High
+priority: the W face from the Ruggles busway, the NW face from the busway access road, and the Columbus Ave entrance.
+Medium: the terrace-level ISEC-plaza entrance. Low: the NE face at full height.

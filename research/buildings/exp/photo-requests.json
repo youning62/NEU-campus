@@ -1,0 +1,47 @@
+[
+  {
+    "facade": "f1 west face + west corner (along the MBTA tracks / Ruggles busway)",
+    "stand": [68, 330],
+    "yaw": 318,
+    "what": "The whole long west face of EXP from the ground to the roof, with the rounded west corner at the right edge. Hold the phone upright and tilt it up so the roof line is in the frame. If you can, take a second photo zoomed in on the lowest two floors.",
+    "landmark": "Ruggles station busway, the bus berths between the commuter-rail platforms and EXP. Walk to the north end of the bus platform island, about 30 m west-southwest of EXP's west corner (the corner nearest the tracks). Face north-east (compass about 42°) toward EXP's tall face along the tracks.",
+    "why": "No street-level photo sees this face. It is modelled with the same blades and glass as the other faces, unverified. The ground storey, any service doors or louvres, and a possible dark vertical strip near the west corner (hinted in Mapillary 1399562045038239) are unknown.",
+    "priority": "high"
+  },
+  {
+    "facade": "f0 north-west face (busway access road side) + busway-side entrance",
+    "stand": [96, 258],
+    "yaw": 218,
+    "what": "The north-west face at street level, with the ground-floor glazing and any door. Then tilt up for the full height and the curved north corner.",
+    "landmark": "The busway access road on the north-west side of EXP, which runs north toward the Ruggles pedestrian bridge over the tracks. Stand on its sidewalk about 25 m out from EXP, roughly level with EXP's north corner (the corner facing the ISEC plaza and Ruggles bridge). Face south-east (compass about 142°) toward EXP.",
+    "why": "No photo of this face. The ground-floor door position (modelled at about game (108.5, 280.5)), the glazing and the column spacing here are guesses.",
+    "priority": "high"
+  },
+  {
+    "facade": "f5 Columbus Ave entrance and signage",
+    "stand": [164.8, 330.3],
+    "yaw": 38,
+    "what": "The main Columbus Ave entrance straight on: the door group, the vestibule, the soffit above it, and any lettering on the building at this entrance. Take one photo from here and one close-up of any lettering.",
+    "landmark": "Columbus Ave at the corner of St. Cyprian's Place (green street sign 'St Cyprians Pl / Columbus Ave'), on the plaza in front of EXP's Columbus Ave doors, about 15 m out from the doors. Face north-west (compass about 322°) toward the entrance.",
+    "why": "The entrance position and width are not legible in any reference. All building lettering was removed because it was a guess.",
+    "priority": "high"
+  },
+  {
+    "facade": "f7 north-east face, terrace-level entrance from the ISEC plaza",
+    "stand": [151.6, 260.4],
+    "yaw": 138,
+    "what": "The terrace-level entrance and the recessed glazing under the second floor, with the columns in front of it. Frame from the terrace floor up to about the third floor.",
+    "landmark": "The raised upper plaza between ISEC (the curved building with vertical fins) and EXP; take the wide steps up from the ISEC plaza. Stand on the terrace about 15 m out from EXP, between ISEC's curved west wall and EXP. Face south-west (compass about 222°) toward the EXP doors.",
+    "why": "Only a distant, tree-covered view exists (Mapillary 1440930494778264). Door width, recess depth and column positions follow round-2 owner photos taken from elsewhere; no straight-on view exists.",
+    "priority": "med"
+  },
+  {
+    "facade": "f7 north-east face, full height",
+    "stand": [174, 262],
+    "yaw": 122,
+    "what": "The whole north-east face of EXP from the plaza to the roof, including where the lower east wing (34 m) steps up to the higher parts (38.5 m and 52 m).",
+    "landmark": "The lower ISEC plaza near the big outdoor steps and sculptures, just south of ISEC's south end and east of EXP's north corner. Face west-south-west (compass about 238°) toward EXP.",
+    "why": "The roof steps and parapet heights on this side come from BPDA massing only. The weak Mapillary view mostly shows trees.",
+    "priority": "low"
+  }
+]
