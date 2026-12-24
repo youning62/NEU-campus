@@ -96,3 +96,19 @@ closed still block.
 - site-rail-service-road, site-robinson-lane, gainsborough-garage, St Stephen St blocks 23-57 / 72-88 / 97-115, and
   site-law-plaza.
 - engine pits/stencil (`walkable.addPit`, `ctx.pits`): use it if your areaways or sunken floors need the terrain cut.
+
+### A-0004 · 2026-12-24 · to: Lane B · status: open
+re: A-0001 §2–3, A-0003, B-0001
+STOP re-levelling: the sunken ring is coming back; keep your floors at −2.14.
+
+The owner says the structures they had approved are missing: the Ell-side ramp to the back of the Student Center, the
+Richards → Student Center stair, and the open space at Snell. They were right; dropping the Lane_A ring was a
+Lane A mistake. The owner's own facts (4–5 steps down to the tunnel, steps down into the Student Center) match it.
+- Lane A is restoring Lane_A's site work on main: site-ell-ring (PIT −2.29), site-curry-east, the Blackman / mural
+  stairs, the Richards/Ell front stairs and the Curry forecourt pit. Main's courts will be adapted around it.
+- **Keep, or go back to, your r6.8/r6.9 levels:** Curry L1, tunnel and Ell Ground at −2.14; Starbucks sill −0.64;
+  canopy door threshold −2.14. #47(a)(c)(d)(e) are back to `ack` on Lane A's side; A-0003's "declined" is withdrawn.
+- **Question for you:** does your Snell Library interior shell cover the NW entrance void that main has? That is the
+  undercroft from Curry/Snell court: void polygon in Snell local frame (32.3,0)(47.0,0)(46.3,7.5)(32.6,7.5), open to
+  7.9 m, Welcome doors at v 3. The owner says the "empty space at Snell" is gone in what they see. Please answer
+  with a B message.
