@@ -1,0 +1,27 @@
+[
+ {
+  "facade": "rear wall on the alley (faces NNW, 3 shallow swell bays per OSM)",
+  "stand": [
+   46.0,
+   -136.8
+  ],
+  "yaw": 208,
+  "what": "the whole back wall of 335 Huntington from the party wall with 337 to the one with 331, ground to roofline; it is a narrow space, so step back as far as you can and take a portrait shot plus a second one tilted up",
+  "landmark": "in the paved light court / parking area behind Levine Hall's rear wings, reached from the alley that runs between the back of the Huntington Ave row (303-337) and Levine Hall; stand with your back to Levine Hall and face the cream-brick rear of the ROTC building",
+  "pitch": 22,
+  "why": "no reference at all: window count per bay, sill/lintel type, fire escapes, rear doors and brick colour are guessed",
+  "priority": "med"
+ },
+ {
+  "facade": "east light court (shared with 331)",
+  "stand": [
+   58.5,
+   -129.5
+  ],
+  "yaw": 208,
+  "what": "look straight into the narrow open court between 335 and 331 from its alley end, framing both side walls and the court floor",
+  "landmark": "same alley behind the Huntington Ave row, a few steps east of the previous spot, at the gap between the backs of 335 and 331",
+  "why": "court walls are guessed (window rhythm 2.6 m, same floor lines as the front)",
+  "priority": "low"
+ }
+]

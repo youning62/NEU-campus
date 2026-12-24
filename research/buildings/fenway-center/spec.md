@@ -140,3 +140,15 @@ re-bakes `export` with the blend's own `rebake.py` text block, saves and exports
 - **Detail by height (lead update 4318e11):** all openings in zone A (doors, aisle windows, narthex) keep full detail.
   The clerestory and gable windows (zone B/C, sills 7.0–8.5 m) are already single frame rings with main mullions and
   transoms only (no glazing bars); left as is. Budget 26.8k tris is mostly at ground level (fence, beds, doors).
+
+## Round 2 (lead review, 2026-12-23): pointed arches, solved poses
+- Every lancet, aisle window, gable window and the slit is now a two-centred **pointed** arch (`POINT = 0.6`: centre
+  offset 0.6 × half-span; springings clerestory 11.69, aisle 3.46–3.66, SE gable 10.44, NW gable ~11.6, matching the r1
+  survey), with pointed hoods; the NE transept window keeps its steeper head (spring 12.6, apex 15.6). The
+  round-headed reading in the r1 facade pass above is superseded. 12 draw calls, 26,750 tris.
+- **Solved compares (pose_fit, `match/*-lm.json` / `*-pose.json`, hfov fixed 102.6°, eye 2.3):** se-front
+  (1622136152392912, rms 1.12 % of width; landmarks SE gable apex + shoulder, narthex porch apex, narthex merlon
+  ends, NE transept apex), ne-side (1607109350718071, 0.85 %; SE apex, porch apex, merlons, pent-roof ends, eave at
+  transept), sw-side (1142769168297951, 1.38 %; chimney top, SW transept apex, rose centre, SE apex, pent-roof feet).
+- **Photo requests:** `photo-requests.json` + `photo-requests/<n>.png`: NW gable + west wing, annex, lower SW
+  transept wall behind the hedge, NE transept end (all med).

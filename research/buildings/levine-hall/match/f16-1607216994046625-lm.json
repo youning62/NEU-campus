@@ -1,0 +1,76 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "hfov": 102.6,
+  "eye": 2.3
+ },
+ "guess": {
+  "x": -2.96,
+  "z": -156.59,
+  "eye": 2.3,
+  "yaw": 206.5,
+  "pitch": 10.8,
+  "hfov": 102.6
+ },
+ "landmarks": [
+  {
+   "x": 5.555,
+   "z": -143.492,
+   "y": 5.25,
+   "name": "E1 portal cornice top, NE end",
+   "u": 362,
+   "v": 257
+  },
+  {
+   "x": 2.368,
+   "z": -141.734,
+   "y": 5.25,
+   "name": "E1 portal cornice top, SW end",
+   "u": 535,
+   "v": 265
+  },
+  {
+   "x": 4.01,
+   "z": -142.525,
+   "y": 4.76,
+   "name": "E1 archivolt crown",
+   "u": 445,
+   "v": 302
+  },
+  {
+   "x": 5.578,
+   "z": -143.368,
+   "y": 3.2,
+   "name": "E1 NE pier capital top",
+   "u": 357,
+   "v": 363
+  },
+  {
+   "x": 2.461,
+   "z": -141.648,
+   "y": 3.2,
+   "name": "E1 SW pier capital top",
+   "u": 517,
+   "v": 375
+  },
+  {
+   "x": -2.8,
+   "z": -137.6,
+   "y": 11.5,
+   "name": "corner tower silhouette (OSM v10), belt course",
+   "u": 797,
+   "v": 55
+  },
+  {
+   "x": -2.8,
+   "z": -137.6,
+   "y": 1.35,
+   "name": "corner tower silhouette (OSM v10), water table",
+   "u": 797,
+   "v": 465
+  }
+ ]
+}

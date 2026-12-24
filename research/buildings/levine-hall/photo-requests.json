@@ -1,0 +1,38 @@
+[
+ {
+  "facade": "NE end wall (faces ENE over the parking lot, 23 m)",
+  "stand": [
+   79.5,
+   -168.7
+  ],
+  "yaw": 118,
+  "what": "the whole plain end wall of Levine Hall from the St Stephen St corner to the back, ground to parapet, square on if you can",
+  "landmark": "in the open parking lot north-east of Levine Hall, off St Stephen St at the north-east end of the building; stand about 20 m out from the end wall and face back toward the building (south-west)",
+  "why": "only a distant, tree-blocked view: window columns (9 assumed), sills and the parapet are unconfirmed",
+  "priority": "high"
+ },
+ {
+  "facade": "rear wing ends and light courts (face SSE)",
+  "stand": [
+   39.0,
+   -130.5
+  ],
+  "yaw": 28,
+  "what": "the back of Levine Hall looking up one of its three light courts: both court walls, the wing ends either side, ground to roofline; then repeat at the mouths of the other two courts (about 15 m to the south-west and 15 m to the north-east along the alley)",
+  "landmark": "in the service alley between the back of the Huntington Ave row (behind the ROTC building, 335) and the back of Levine Hall, at the mouth of the light court that opens onto the alley; face north-north-west up the court",
+  "why": "no reference: rear windows, doors, fire escapes and court walls are guessed",
+  "priority": "med"
+ },
+ {
+  "facade": "Opera Place frontage + SW corner tower (faces WSW, 24 m)",
+  "stand": [
+   -6.0,
+   -121.4
+  ],
+  "yaw": 298,
+  "what": "the Opera Place side of Levine Hall from the round corner tower at St Stephen St to the back corner, include the cornice and the tower parapet",
+  "landmark": "on the west sidewalk of Opera Place, roughly opposite the middle of Levine Hall's Opera Place side; face east-north-east",
+  "why": "only a 2017 pano whose camera could not be solved; bay and window positions on this side are from r1",
+  "priority": "high"
+ }
+]
