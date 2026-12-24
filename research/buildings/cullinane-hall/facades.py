@@ -311,18 +311,19 @@ flush('f2', F2, tr)
 # ================================================================== FACADE 1: E (garage alley)
 L1 = F1.L
 UE = math.hypot(E4[0] - A1[0], E4[1] - A1[1])        # 9.2: S block / main block split on this face
+YB = -1.8                          # S block walls + base courses run below grade (terrain to be lowered on the S side)
 TOP_M, TOP_S = 10.6, 8.5           # r3: S block parapet from the frontal wing photo (window-width scale), not BPDA
 e_lo = [(1.65 + 3.4 * k - 0.55, 1.65 + 3.4 * k + 0.55, 1.7, 3.45, 0.15) for k in range(12)]
 e_up = [(1.65 + 3.4 * k - 0.55, 1.65 + 3.4 * k + 0.55, 5.2, 7.1, 0.0) for k in range(12)]
 c1 = cutter('f1', e_lo + e_up, F1)
-slab('f1_wall_s', F1, 0.0, UE, TOP_S, [c1])
+slab('f1_wall_s', F1, 0.0, UE, TOP_S, [c1], y0=YB)
 slab('f1_wall_m', F1, UE, L1 - 2.6, TOP_M, [c1])
 slab('f1_wall_front', F1, L1 - 2.6, L1, TOP_F, [c1])
 tr = trims(); sa = MB()
 for o in e_lo: window(F1, o, sa, 'dh', rec=0.1, rail=(o[2] + o[3]) / 2 + 0.1, trim=tr)
 for o in e_up: window(F1, o, sa, 'dh', rec=0.1, rail=(o[2] + o[3]) / 2 + 0.1, trim=tr)
 obj('f1_sashes', sa, F1, 'sash')
-mbox(tr['conc'], 0.0, L1, 0.0, 0.5, 0.0, 0.03)
+mbox(tr['conc'], 0.0, UE, YB, 0.5, 0.0, 0.03); mbox(tr['conc'], UE, L1, 0.0, 0.5, 0.0, 0.03)
 mbox(tr['metal'], 0.0, UE, TOP_S, TOP_S + 0.07, -T - 0.03, 0.05)
 mbox(tr['metal'], UE, L1 - 2.6, TOP_M, TOP_M + 0.07, -T - 0.03, 0.05)
 mbox(tr['metal'], L1 - 2.6, L1, TOP_F, TOP_F + 0.07, -T - 0.03, 0.06)
@@ -374,14 +375,14 @@ f4w = []
 for uu in (1.77, 3.41, 6.95, 8.64): f4w += sblock_win(uu)
 DOOR4 = (4.65, 5.65, 1.3, 3.64, 0.06)
 c4 = cutter('f4', f4w + [DOOR4], F4)
-slab('f4_wall', F4, 0.0, L4, TOP_S, [c4])
+slab('f4_wall', F4, 0.0, L4, TOP_S, [c4], y0=YB)
 tr = trims(); fr = MB()
 for o in f4w: window(F4, o, fr, 'dh', rec=0.1, rail=(o[2] + o[3]) / 2 + 0.08, trim=tr)
 sash_rect(fr, 4.65, 5.65, 1.3, 3.64, 1, [3.1], d=-0.15, fw=0.08)                    # door leaf with transom
 mbox(fr, 4.73, 5.57, 1.38, 2.15, -0.16, -0.12)                                      # lower door panel
 pane(F4, [(4.73, 2.15), (5.57, 2.15), (5.57, 3.06), (4.73, 3.06)], -0.15)
 arc_band(tr['brick'], DOOR4, 0.0, 0.22, 0.0, 0.025)
-mbox(tr['conc'], 0.0, L4, 0.0, 1.25, 0.0, 0.05)                                     # tall concrete plinth
+mbox(tr['conc'], 0.0, L4, YB, 1.25, 0.0, 0.05)                                     # tall concrete plinth
 mbox(tr['metal'], 0.0, L4, TOP_S, TOP_S + 0.07, -T - 0.03, 0.05)
 # landing (u 4.3..6.1, 1.25 deep, top 1.3) and 8 risers parallel to the wall descending W to u 8.34
 LD, L0_, L1_, DY, NR, RUN = 1.25, 4.3, 6.1, 1.3, 8, 0.28
@@ -417,12 +418,12 @@ for k in range(8):
     if k != 4: f0w.append(lo)
 DOOR0 = (16.25 - 0.55, 16.25 + 0.55, 0.15, 2.55, 0.06)
 c0 = cutter('f0', f0w + [DOOR0], F0)
-slab('f0_wall', F0, 0.0, L0, TOP_S, [c0])
+slab('f0_wall', F0, 0.0, L0, TOP_S, [c0], y0=YB)
 tr = trims(); fr = MB()
 for o in f0w: window(F0, o, fr, 'dh', rec=0.1, rail=(o[2] + o[3]) / 2 + 0.08, trim=tr)
 sash_rect(fr, DOOR0[0], DOOR0[1], 0.15, 2.55, 1, [2.1], d=-0.15, fw=0.08); mbox(fr, DOOR0[0] + 0.08, DOOR0[1] - 0.08, 0.2, 2.06, -0.16, -0.12)
 arc_band(tr['brick'], DOOR0, 0.0, 0.22, 0.0, 0.025)
-mbox(tr['conc'], 0.0, L0, 0.0, 0.6, 0.0, 0.05)
+mbox(tr['conc'], 0.0, L0, YB, 0.6, 0.0, 0.05)
 mbox(tr['conc'], DOOR0[0] - 0.3, DOOR0[1] + 0.3, 0.0, 0.15, 0.0, 1.0)
 mbox(tr['metal'], 0.0, L0, TOP_S, TOP_S + 0.07, -T - 0.03, 0.05)
 obj('f0_frames', fr, F0, 'frame')
@@ -432,10 +433,10 @@ flush('f0', F0, tr)
 L5 = F5.L
 f5w = sblock_win(3.0) + sblock_win(6.4)
 c5 = cutter('f5', f5w, F5)
-slab('f5_wall', F5, 0.0, L5, TOP_S, [c5])
+slab('f5_wall', F5, 0.0, L5, TOP_S, [c5], y0=YB)
 tr = trims(); fr = MB()
 for o in f5w: window(F5, o, fr, 'dh', rec=0.1, rail=(o[2] + o[3]) / 2 + 0.08, trim=tr)
-mbox(tr['conc'], 0.0, L5, 0.0, 0.9, 0.0, 0.05)
+mbox(tr['conc'], 0.0, L5, YB, 0.9, 0.0, 0.05)
 mbox(tr['metal'], 0.0, L5, TOP_S, TOP_S + 0.07, -T - 0.03, 0.05)
 obj('f5_frames', fr, F5, 'frame')
 flush('f5', F5, tr)

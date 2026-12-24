@@ -175,6 +175,13 @@ any of them by restoring the "before" values; nothing structural has changed sin
 | 7 | src/world/b/core/cullinane-hall.js | S block collider height `addPolygon(SOUTH, 0, h)` | 10.3 | 8.6 | follows #1 |
 | 8 | facades.py (round 1) | pipe mast | on the roof at (219.6, −53.2), 9.95–15.15 | on the E face 1.5 m from the NE corner, grade–15.15, diagonal stay | photo 520159972730081 shows the pipe reaching the ground |
 
-Open structural mismatch (not changed): BPDA gives ~10.5 m for the S block above its own (lower, southern) grade.
+**Owner-confirmed (2026-12-24): the ground falls away on the south (campus) side; the 8.5 m S parapet above the
+street-side grade is kept.** Terrain (not changed here, site owner's job): the ground south of the building, toward
+Hurtig, should step or slope down by about 1.75 m so that BPDA's ~10.25 m S-block height reads from the lower grade.
+To be ready for that, the S block's wall slabs (faces f0 S, f5 wing W, f4 wing N, and the S-block part of f1 E,
+u < 9.2) and their concrete base courses now run down to **−1.8 m** (`YB` in facades.py). Nothing else changed:
+no openings, heights or colliders moved.
+
+Earlier note: BPDA gives ~10.5 m for the S block above its own (lower, southern) grade.
 The real site slopes down to the S, but the game ground is flat. A single flat height can't match both the
 service-drive side (photo: 8.5) and the Hurtig side (BPDA ~10.5); the S-face photo request will settle it.
