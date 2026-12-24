@@ -1,0 +1,50 @@
+[
+ {
+  "facade": "east facade (Southwest Corridor side)",
+  "stand": [
+   -65.0,
+   361.0
+  ],
+  "yaw": 84,
+  "what": "the whole east wall: window columns on all floors, the 3/4-storey step, the door and canopy",
+  "landmark": "Southwest Corridor park path east of Ryder Hall (the long red-brick loft building); stand on the path opposite the middle of the building and face west",
+  "why": "no usable reference; the narrow-window rhythm and the door are inferred",
+  "priority": "high"
+ },
+ {
+  "facade": "west face, north part (u 0-21.5, 3 storeys)",
+  "stand": [
+   -161.4,
+   341.8
+  ],
+  "yaw": 264,
+  "what": "the 3-storey part of the Leon St face straight on: count the windows and their light divisions on each floor",
+  "landmark": "Leon St, on the far (west) sidewalk opposite the north (3-storey) half of Ryder Hall, about 10 m north of where the building steps up to 4 storeys; face east across the street",
+  "why": "the solved Mapillary pose shows two equal ~2.4 m windows next to the step where the model has W + N; the round-2 sequence N N W W W N is unverified",
+  "priority": "high"
+ },
+ {
+  "facade": "south ground floor (Ryder Lot)",
+  "stand": [
+   -118.0,
+   395.0
+  ],
+  "yaw": 354,
+  "what": "the ground floor of the south face behind the parked vans: windows, infill panels, loading doors",
+  "landmark": "Ryder Lot (parking lot south of Ryder Hall); stand in the lot opposite the middle of the building and face north",
+  "why": "hidden by vans and fencing in every reference; it reads light-coloured (painted infill?)",
+  "priority": "med"
+ },
+ {
+  "facade": "SW tower plaque",
+  "stand": [
+   -162.4,
+   369.3
+  ],
+  "yaw": 264,
+  "what": "close-up of the stone plaque above the wooden door at the south end of the Leon St face",
+  "landmark": "Leon St, east sidewalk, in front of the wooden door with the stone surround at the south-west corner of Ryder Hall; face the door",
+  "why": "plaque text not legible in any reference; modelled blank",
+  "priority": "low"
+ }
+]

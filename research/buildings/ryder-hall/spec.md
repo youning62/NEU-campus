@@ -90,7 +90,7 @@ geometry, with no photo textures:
 
 | | before (round 2 GLB) | after (round 3) |
 |---|---|---|
-| triangles | 52,306 | 22,105 |
+| triangles | 52,306 | 18,559 (after detail by height) |
 | draw calls (primitives) | 11 | 10 |
 | materials | 11 | 10 (ryderBrick, ryderCastStone, ryderFrameWhite, glassRyder, glassLitRyder, ryderRoofMembrane, ryderPediment, ryderWoodDoor, ryderMech, lampRyder) |
 
@@ -131,3 +131,29 @@ the re-posed game camera (feet height 0.62 m = eye 2.3 m, `--exact`).
 **Owner photo requests:** the east facade from the Southwest Corridor path (stand on the path east of the building and
 face west), the south ground floor from Ryder Lot (face north), and a close-up of the SW tower plaque (Leon St,
 face east) to read its text.
+
+## Round 3b (lead follow-up, 2026-12-24)
+
+### Detail by height (owner standard, 2026-12-23)
+`bkit.opening()` picks the detail from the sill height:
+- **zone A** (sill below 7.8 m): full detail. Reveals, perimeter frames, every mullion and transom, sills and lintels.
+- **zone B** (7.8 to 10.8 m, floor 3): reveals, a frame and the main (vertical) mullions; no transoms.
+- **zone C** (from 10.8 m, floor 4 and up): one inset dark-glass panel at the real reveal depth with a flat frame;
+  lintels and sills reduced to their visible faces.
+
+Bands, cornices and parapets stay simple extrusions. Bay and window counts are unchanged.
+
+### Pose fits (`pose/*.json`, pose_fit.py)
+| compare | status |
+|---|---|
+| `compare/n-commons-2008.png` | **OK**, rms 1.13 % (11 landmarks: entry bay coping, pyramid apex, portico apex and column bases, window heads). It confirms the round-3 north layout (3.2 m bay at u 32.0–35.2, portico at u 31.95). |
+| `compare/w-leon-4693180977567359.png` | **OK**, rms 1.03 % (9 landmarks on the step and the 4-storey windows). Window columns and floor rows overlay. The two windows north of the step are wider than the model's W + N (open item). |
+| `compare/sw-door-2822982841429296.png` | **OK**, rms 1.26 % (13 landmarks: door, hood, plaque, tower window, tower corner, W windows) |
+| `compare/nw-1011271491404004.png`, `compare/s-963453779952842.png` | not solved (hand-nudged poses) |
+
+### Photo requests
+`photo-requests.json` (4 entries; shots in `photo-requests/<n>.png`):
+1. the east facade (high);
+2. the west face north part, square-on (high);
+3. the south ground floor (med);
+4. the SW plaque close-up (low).

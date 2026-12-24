@@ -215,8 +215,17 @@ class Frame:
 
 
 # ----------------------------------------------------------------------------------------------- openings
+# detail by height (owner standard 2026-12-23): zone A below ZB full detail; zone B (floor 3) frame + main
+# mullions, no transoms; zone C (floor 4 and up) one inset panel with a flat frame, no mullions.
+ZB, ZC = 7.8, 10.8
+
+
+def zone(ya):
+    return 'C' if ya >= ZC else ('B' if ya >= ZB else 'A')
+
+
 def opening(g, F, ua, ub, ya, yb, recess, wall, glass, frame, cols=1, rows=1, fw=0.07, mw=0.045, fd=0.07,
-            colx=None, rowy=None, sill=None, lintel=None, reveal=True, w0=0.0, heavy=None):
+            colx=None, rowy=None, sill=None, lintel=None, reveal=True, w0=0.0, heavy=None, lod=True):
     """recessed window/door in hole (ua..ub, ya..yb) of a wall at offset w0:
     reveals (wall material), glass plane at -recess, perimeter frame + mullions/transoms (boxes, fd deep).
     colx/rowy: explicit fractions 0..1 of the mullion/transom lines (else equal).
@@ -229,6 +238,19 @@ def opening(g, F, ua, ub, ya, yb, recess, wall, glass, frame, cols=1, rows=1, fw
         F.face(g, wall, 'd', ua, ub, yb, yb + 1, w0 - r, w0)
     F.face(g, glass, 'n', ua, ub, ya, yb, w0 - r, w0 - r)
     d0, d1 = w0 - r, w0 - r + fd
+    z = zone(ya) if lod else 'A'
+    if z == 'C':                                   # flat frame faces only, no mullions
+        for a_, b_, c_, e_ in ((ua, ub, ya, ya + fw), (ua, ub, yb - fw, yb), (ua, ua + fw, ya + fw, yb - fw), (ub - fw, ub, ya + fw, yb - fw)):
+            F.face(g, frame, 'n', a_, b_, c_, e_, d0 + 0.02, d0 + 0.02)
+        if sill:
+            m, out, h, ext = sill
+            F.box(g, m, ua - ext, ub + ext, ya - h, ya, w0 - r, w0 + out, 'nu')
+        if lintel:
+            m, h, ext, proj = lintel
+            F.box(g, m, ua - ext, ub + ext, yb, yb + h, w0 - 0.02, w0 + proj, 'nd')
+        return
+    if z == 'B':
+        rows, rowy = 1, []
     F.box(g, frame, ua, ub, ya, ya + fw, d0, d1, 'nu')
     F.box(g, frame, ua, ub, yb - fw, yb, d0, d1, 'nd')
     F.box(g, frame, ua, ua + fw, ya + fw, yb - fw, d0, d1, 'nr')

@@ -69,7 +69,7 @@ Round 3 change from the references: a small single light was added under the 4x4
 
 | | before (round 2 GLB) | after (round 3) |
 |---|---|---|
-| triangles | 12,091 | 6,825 |
+| triangles | 12,091 | 5,903 (after detail by height) |
 | draw calls (primitives) | 10 | 10 |
 | materials | 10 | 10 (kariotisBrick, kariotisBaseStone, kariotisCastStone, kariotisFrameWhite, glassKariotis, glassLitKariotis, kariotisDarkMetal, kariotisRoof, kariotisRoofMech, lampKariotis) |
 
@@ -90,3 +90,29 @@ nudged game pose (feet height 0.62 m = eye 2.3 m, `--exact`).
 **Owner photo requests:** the curved north/east face from inside the Knowles courtyard (stand by the Knowles
 entrance and face south-east), and the stair-tower west face from the Leon St walk (face east).
 
+
+## Round 3b (lead follow-up, 2026-12-24)
+
+### Detail by height (owner standard, 2026-12-23)
+`bkit.opening()` picks the detail from the sill height:
+- **zone A** (sill below 7.8 m): full detail. Reveals, perimeter frames, every mullion and transom, sills and lintels.
+- **zone B** (7.8 to 10.8 m, floor 3): reveals, a frame and the main (vertical) mullions; no transoms.
+- **zone C** (from 10.8 m, floor 4 and up): one inset dark-glass panel at the real reveal depth with a flat frame;
+  lintels and sills reduced to their visible faces.
+
+Bands, cornices and parapets stay simple extrusions. Bay and window counts are unchanged.
+
+### Pose fits (`pose/*.json`, `.claude/skills/site-photo-match/scripts/pose_fit.py`)
+| compare | status |
+|---|---|
+| `compare/sw-1727101782260859.png` | **BAD** (rms 4.2 %). The base windows and the storey-2 windows fit, but the storey-3/4 4x4 windows and the slot do not land where `facade-southwest.json` puts them. The round-2 window layout above the storey-2 band is in doubt (which storey each 4x4 window and the slot are on, and the u 12.9 column). The compare keeps the pano pose. |
+| `compare/se-1492392956190587.png` | not solved: a steep, wide view (leaning verticals) gave no reliable landmark identification (rms 9 %). The compare keeps a hand-nudged pose. |
+| `compare/sw-1691654485938371.png`, `compare/leon-1731766615201008.png` | not solved (hand-nudged poses, in the captions) |
+
+The SW face needs a frontal photo (photo request 2) before the upper window layout is changed.
+
+### Photo requests
+`photo-requests.json` (3 entries; each stand point is verified by a game shot in `photo-requests/<n>.png`):
+1. the curved N/E face from the courtyard (high);
+2. the SW face square-on (high);
+3. the stair tower west face (med).

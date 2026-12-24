@@ -67,7 +67,7 @@ photo textures:
 
 | | before (round 2 GLB) | after (round 3) |
 |---|---|---|
-| triangles | 18,702 | 18,068 |
+| triangles | 18,702 | 14,590 (round 3b: arc re-measured + detail by height) |
 | draw calls (primitives) | 11 | 10 |
 | materials | 10 | 10 (shillmanBrick, shillmanPrecast, shillmanFrameWhite, glassShillman, glassLitShillman, shillmanBronze, shillmanLetters, shillmanRoof, shillmanMech, lampShillman) |
 
@@ -89,3 +89,37 @@ Pano poses carry 3 to 8 m of GPS error. Each compare caption gives the nudged ga
 
 **Owner photo requests:** the service yard inside the L (from the yard entrance off the west side, face east and then
 north), and the west face from closer up (face east from the path west of the building).
+
+## Round 3b (lead follow-up, 2026-12-24)
+
+### Detail by height (owner standard, 2026-12-23)
+`bkit.opening()` picks the detail from the sill height:
+- **zone A** (sill below 7.8 m): full detail. Reveals, perimeter frames, every mullion and transom, sills and lintels.
+- **zone B** (7.8 to 10.8 m, floor 3): reveals, a frame and the main (vertical) mullions; no transoms.
+- **zone C** (from 10.8 m, floor 4 and up): one inset dark-glass panel at the real reveal depth with a flat frame;
+  lintels and sills reduced to their visible faces.
+
+Bands, cornices and parapets stay simple extrusions. Bay and window counts are unchanged.
+
+### Round 3b: arc re-measured on Commons "Shillman Hall 03" (sunlit, sharp)
+- The heavy fins (9–10 px wide; the slim mullions are 3–4 px) come every **2** panes, about 4.8 m apart. That gives
+  **9 bays × 2 wide panes** (about 2.4 × 1.1 m), not the earlier 12 × 3. There are 3 pane rows per storey.
+- **Ground floor:** one 1.8 m 2-light window per bay with a transom, a glazed door in bay 0 (next to the SW pier) and
+  the entrance storefront in the middle bay 4.
+- **Columns** stand on the bay lines except line 2, where none is visible: 7 columns. East of the centre this is
+  assumed.
+- "NORTHEASTERN   UNIVERSITY": about 1.5 m per letter, spread over most of the arc.
+- The JS module (column colliders, `?noglb` fallback) follows the same layout.
+
+### Pose fits (`pose/*.json`, pose_fit.py)
+| compare | status |
+|---|---|
+| `compare/sw-arc-commons-03.png` | **CHECK**, rms 1.76 % (10 landmarks: tower coping, seal, fins, column bases, fascia). The two worst residuals are the tower's E coping corner and the arc's start, in opposite directions. The precast pier is about 1.8 m wide in the photo (model 2.6 m), and the tower coping seems to run over it. This is an open item; see photo request 2. |
+| `compare/arc-*.png`, `compare/e-tower-*.png`, `compare/n-*.png` | not solved (hand-nudged Mapillary poses, in the captions) |
+
+### Photo requests
+`photo-requests.json` (4 entries; shots in `photo-requests/<n>.png`):
+1. the service yard (high);
+2. the SW tower and pier square-on (med);
+3. the arc east half colonnade (med);
+4. the west face (low).

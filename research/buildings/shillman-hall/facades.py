@@ -117,7 +117,12 @@ for k, F in enumerate(GL.frames):                # glass + frame, per pane facet
     for f in range(1, 3):                        # heavy bars at storey lines
         y = FAS + f * STOREY
         F.box(g, FRAME, 0, F.len, y - 0.14, y + 0.14, 0, OF - OG - 0.03, 'nud')
-    for f in range(3):                           # thin transoms at 1/3, 2/3 of each storey
+    for f in range(3):                           # thin transoms at 1/3, 2/3 of each storey (zone C: flat lines)
+        if bkit.zone(FAS + f * STOREY) == 'C':
+            for q in (1 / 3, 2 / 3):
+                y = FAS + (f + q) * STOREY
+                F.face(g, FRAME, 'n', 0, F.len, y - 0.035, y + 0.035, 0.02, 0.02)
+            continue
         for q in (1 / 3, 2 / 3):
             y = FAS + (f + q) * STOREY
             F.box(g, FRAME, 0, F.len, y - 0.035, y + 0.035, 0, 0.1, 'nud')

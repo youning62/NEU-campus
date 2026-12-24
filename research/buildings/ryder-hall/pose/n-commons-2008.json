@@ -1,0 +1,107 @@
+{
+ "image": [
+  1920,
+  1440
+ ],
+ "guess": {
+  "x": -107.85,
+  "z": 292.5,
+  "eye": 1.6,
+  "yaw": 173.7,
+  "pitch": 9.6,
+  "hfov": 50
+ },
+ "landmarks": [
+  {
+   "name": "entry bay coping, E corner",
+   "x": -110.17,
+   "z": 337.12,
+   "y": 14.42,
+   "u": 818,
+   "v": 535
+  },
+  {
+   "name": "entry bay coping, W corner",
+   "x": -113.35,
+   "z": 336.77,
+   "y": 14.42,
+   "u": 985,
+   "v": 545
+  },
+  {
+   "name": "pyramid apex",
+   "x": -112.05,
+   "z": 339.58,
+   "y": 17.9,
+   "u": 943,
+   "v": 387
+  },
+  {
+   "name": "portico apex",
+   "x": -109.9,
+   "z": 335.21,
+   "y": 4.45,
+   "u": 815,
+   "v": 928
+  },
+  {
+   "name": "portico E column base",
+   "x": -108.3,
+   "z": 335.73,
+   "y": 0.15,
+   "u": 740,
+   "v": 1150
+  },
+  {
+   "name": "portico W column base",
+   "x": -111.58,
+   "z": 335.37,
+   "y": 0.15,
+   "u": 888,
+   "v": 1145
+  },
+  {
+   "name": "M window 3rd floor, head E",
+   "x": -110.96,
+   "z": 337.03,
+   "y": 11.9,
+   "u": 857,
+   "v": 612
+  },
+  {
+   "name": "M window 3rd floor, head W",
+   "x": -112.55,
+   "z": 336.86,
+   "y": 11.9,
+   "u": 943,
+   "v": 610
+  },
+  {
+   "name": "W window W of bay, 3rd floor head E",
+   "x": -113.48,
+   "z": 337.11,
+   "y": 11.9,
+   "u": 990,
+   "v": 605
+  },
+  {
+   "name": "N window 3rd floor head E",
+   "x": -108.61,
+   "z": 337.65,
+   "y": 11.9,
+   "u": 740,
+   "v": 625
+  },
+  {
+   "name": "N window 3rd floor head W",
+   "x": -110.11,
+   "z": 337.48,
+   "y": 11.9,
+   "u": 805,
+   "v": 622
+  }
+ ],
+ "fixed": {
+  "eye": 1.6
+ }
+}

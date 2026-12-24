@@ -72,10 +72,11 @@ def win(F, c, t, y0, ground):
     heavy = {0.5: 0.18} if T.get('centre') else None
     opening(g, F, ua, ub, ya, yb, REC, BRICK, glass(), FRAME, T['v'] + 1, T['h'] + 1, fw=0.07, mw=0.045, fd=0.07,
             heavy=heavy, sill=(FRAME, 0.05, 0.05, 0.03))
-    # lowest row = operable hoppers: inner sash frames (xN1 / f2_0)
-    yr = ya + (yb - ya) / (T['h'] + 1)
-    F.box(g, FRAME, ua + 0.07, ub - 0.07, yr - 0.08, yr - 0.045, -REC + 0.07, -REC + 0.1, 'nud')
-    F.box(g, STONE, ua - 0.2, ub + 0.2, yb + 0.02, yb + 0.5, 0, 0.1, 'nlrud')          # cast-stone lintel block
+    z = bkit.zone(ya)
+    if z == 'A':                     # lowest row = operable hoppers: inner sash frames (xN1 / f2_0), zone A only
+        yr = ya + (yb - ya) / (T['h'] + 1)
+        F.box(g, FRAME, ua + 0.07, ub - 0.07, yr - 0.08, yr - 0.045, -REC + 0.07, -REC + 0.1, 'nud')
+    F.box(g, STONE, ua - 0.2, ub + 0.2, yb + 0.02, yb + 0.5, 0, 0.1, 'nlrud' if z != 'C' else 'nd')   # cast-stone lintel
 
 
 def door(F, d):
