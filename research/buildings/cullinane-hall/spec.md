@@ -159,3 +159,22 @@ the parapet heights; walkable entrance stoop / wing landing + stair with rail co
   1. S face from the Hurtig courtyard
   2. wing W face
   3. E face along the alley
+
+## Structural issues (not changed after the owner rule of 2026-12-24)
+The structural edits below were made **before** the rule (rounds 1 and 3) and are listed for the lead's review. Revert
+any of them by restoring the "before" values; nothing structural has changed since the rule.
+
+| # | file | what | before | after | evidence |
+|---|---|---|---|---|---|
+| 1 | research/buildings/cullinane-hall/facades.py | S block parapet `TOP_S` | 10.25 | 8.5 | wing photo 742586306424112, window-width scale 68 px/m; pose fit 0.35 % with new heights, no physical fit with old |
+| 2 | same | S block roof `ROOF_S` | 9.6 | 7.85 | follows #1 |
+| 3 | same | S-block windows (`sblock_win`, faces f4/f0/f5) | GF 1.85–3.51, 2F 5.1–6.86 | GF 2.7–4.3, 2F 5.8–7.4 | same photo (facade detail, but listed because it follows #1) |
+| 4 | same | wing door `DOOR4` head / lamp | 3.4 / lamp 3.55 | 3.64 / lamp 3.95 | same photo |
+| 5 | same | split wall E4–A4 bottom | 8.0 | 7.0 | follows #2 |
+| 6 | same | S-roof units: unit at (221.3–226.5, −19.6…−13.6) top; small unit (228.6–230.4) top; duct (223.9, −20) | 11.2 / 10.5 / 9.6–10.8 | 9.45 / 8.75 / 7.85–9.05 | re-seated on the new roof (same sizes) |
+| 7 | src/world/b/core/cullinane-hall.js | S block collider height `addPolygon(SOUTH, 0, h)` | 10.3 | 8.6 | follows #1 |
+| 8 | facades.py (round 1) | pipe mast | on the roof at (219.6, −53.2), 9.95–15.15 | on the E face 1.5 m from the NE corner, grade–15.15, diagonal stay | photo 520159972730081 shows the pipe reaching the ground |
+
+Open structural mismatch (not changed): BPDA gives ~10.5 m for the S block above its own (lower, southern) grade.
+The real site slopes down to the S, but the game ground is flat. A single flat height can't match both the
+service-drive side (photo: 8.5) and the Hurtig side (BPDA ~10.5); the S-face photo request will settle it.

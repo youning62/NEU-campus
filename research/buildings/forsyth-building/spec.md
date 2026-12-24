@@ -179,3 +179,9 @@ the parapet heights; walkable entrance stoop / wing landing + stair with rail co
   2. S face from the west end
   3. S face from the east end
   4. E face along the service road
+
+## Structural issues (not changed)
+No structural edits in any round: footprint, heights, roof, stoops and rooftop units are r1 values, unchanged.
+Round 3 changed only surface detail and materials (colour, sash framing, the fanlight door opening, casing and
+infill). Open structural question, not changed: the N-facade red awning and stair may belong in front of Barletta
+rather than on Forsyth's N wall (photo request 1).
