@@ -87,3 +87,5 @@ No legible building signage was found (none modelled).
 - **Detail by height (owner standard, 2026-12-23), not applied yet:** all floors carry full double-hung frames
   (frame_white 7.9k tris). Zone C (floors 4-6) could be reduced to the outer frame; needs a rebuild of the window units.
   The total (15.5k) is well within the medium budget.
+
+- **Round 2:** lead review passed. Photo requests for the facades without references: `photo-requests.json` (game check shots in `photo-requests/`).

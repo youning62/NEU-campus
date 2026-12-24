@@ -1,0 +1,53 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "eye": 2.3,
+  "hfov": 102.3
+ },
+ "guess": {
+  "x": 27.1,
+  "z": 565.8,
+  "eye": 2.3,
+  "yaw": 34.1,
+  "pitch": 23.3,
+  "hfov": 102.3
+ },
+ "source": "Mapillary 1895103674823412 (f2_1, 360 pano re-projected to the game camera, vfov 70); eye fixed at the car-rig height",
+ "landmarks": [
+  {
+   "name": "F S corner (5.8,548.4) parapet 21.5",
+   "x": 5.8,
+   "z": 548.4,
+   "y": 21.5,
+   "u": 486,
+   "v": 237
+  },
+  {
+   "name": "F E corner (39.7,528.1) parapet 21.5",
+   "x": 39.7,
+   "z": 528.1,
+   "y": 21.5,
+   "u": 1128,
+   "v": 238
+  },
+  {
+   "name": "step F2 E corner (6.9,550) roof 16.5",
+   "x": 6.9,
+   "z": 550.0,
+   "y": 16.5,
+   "u": 485,
+   "v": 287
+  },
+  {
+   "name": "F W corner (-3.5,553.1) parapet 21.5 (end wall above the step)",
+   "x": -3.46,
+   "z": 553.08,
+   "y": 21.5,
+   "u": 360,
+   "v": 243
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "eye": 2.3,
+  "hfov": 102.3
+ },
+ "guess": {
+  "x": 4.6,
+  "z": 461.4,
+  "eye": 2.3,
+  "yaw": 206.9,
+  "pitch": 25.0,
+  "hfov": 102.3
+ },
+ "source": "Mapillary 2195274501116423 (f5_0, 360 pano re-projected to the game camera, vfov 70); eye fixed at the car-rig height (f7_0 solved 2.22)",
+ "landmarks": [
+  {
+   "name": "T NE corner (18.9,475.0) top of glazed base 5.5",
+   "x": 18.9,
+   "z": 475.0,
+   "y": 5.5,
+   "u": 323,
+   "v": 458
+  },
+  {
+   "name": "T NW corner (5.6,484.1) top of glazed base 5.5",
+   "x": 5.6,
+   "z": 484.1,
+   "y": 5.5,
+   "u": 820,
+   "v": 456
+  },
+  {
+   "name": "J NE corner (5.0,489.2) roof 30 at the tower edge",
+   "x": 5.0,
+   "z": 489.2,
+   "y": 30.0,
+   "u": 775,
+   "v": 112
+  },
+  {
+   "name": "N8 NE corner (5.6,484.1) roof 8 (top of the charcoal band over the glass)",
+   "x": 5.6,
+   "z": 484.1,
+   "y": 8.0,
+   "u": 820,
+   "v": 398
+  }
+ ]
+}

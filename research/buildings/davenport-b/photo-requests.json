@@ -1,0 +1,44 @@
+[
+ {
+  "facade": "E4 courtyard face of the north wing (faces the garden / Douglass Park)",
+  "stand": [
+   428.3,
+   177.8
+  ],
+  "yaw": 40.6,
+  "what": "the courtyard side of the building: the long wall facing the garden, ground-floor windows behind the fence, up to the cornice",
+  "landmark": "in Douglass Park / on its path next to the building garden, facing the inner corner of the L-shaped building",
+  "why": "no frontal reference: window rhythm and ground-floor openings are assumed",
+  "priority": "med",
+  "check": "photo-requests/1.png",
+  "check_cam": "428.3,0,177.8,40.6,12,70"
+ },
+ {
+  "facade": "E1 courtyard face of the south wing and the stair jog",
+  "stand": [
+   427.7,
+   178.8
+  ],
+  "yaw": 126.3,
+  "what": "the short courtyard wall of the south wing and the small stair jog in the inner corner, with its door",
+  "landmark": "same garden side, a little further south, facing the short wall that closes the garden",
+  "why": "no reference: window count and the jog door are assumed",
+  "priority": "low",
+  "check": "photo-requests/2.png",
+  "check_cam": "427.7,0,178.8,126.3,12,70"
+ },
+ {
+  "facade": "E0 SE end (parking lot)",
+  "stand": [
+   422.0,
+   206.8
+  ],
+  "yaw": 37.2,
+  "what": "the end wall facing the parking lot / service drive, whole width, including the rear service door",
+  "landmark": "in the parking lot behind the building (off Davenport St), facing the end wall",
+  "why": "no usable reference: the candidate photos were blocked by other buildings",
+  "priority": "med",
+  "check": "photo-requests/3.png",
+  "check_cam": "422.0,0,206.8,37.2,12,70"
+ }
+]
