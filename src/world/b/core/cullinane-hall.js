@@ -22,7 +22,7 @@ const ALL = [A0, A1, A2, A3, A4, A5];
 
 export async function build(ctx) {
   ctx.colliders.addPolygon(MAIN, 0, 11.1);
-  ctx.colliders.addPolygon(SOUTH, 0, 10.3);
+  ctx.colliders.addPolygon(SOUTH, 0, 8.6);   // S block parapet 8.5 (r3, wing photo)
   // N face of the S wing (A4 -> A5): door landing (top 1.3) and 8 risers down to the west along the wall.
   // Facade frame: P(u, d) = A4 + t*u + n*d, n = outward normal.
   const L = Math.hypot(A5[0] - A4[0], A5[1] - A4[1]);
