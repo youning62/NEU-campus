@@ -246,9 +246,15 @@ export async function build(ctx) {
   const colRing = (() => {
     const pts = outer.pts, Ls = [0];
     for (let i = 1; i < pts.length; i++) Ls.push(Ls[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-    const sA = 22.4, sB = 26.8;   // Blender model (facades.py): glass stair edge .. back of the siding volume
-    const pa = outer.at(sA), pb = outer.at(sB);
-    const notch = [pa, [pa[0] - ep.nx * PD, pa[1] - ep.nz * PD], [pb[0] - ep.nx * PD, pb[1] - ep.nz * PD], pb];
+    // Blender model (research/buildings/west-village-a-north/facades.py, round 2): portal s 18.6-29.0, 9.5 m high, 4.5 m deep;
+    // quarter-round glass stair (west, 3.4 x 4.5), siding volume (east, 0.8 m jamb return, 2.2 x 3.7). Walkable between.
+    const sA = 18.65, sB = 29.0, fa = outer.at(18.6), fb = outer.at(29.0);
+    const UL = Math.hypot(fb[0] - fa[0], fb[1] - fa[1]), t = [(fb[0] - fa[0]) / UL, (fb[1] - fa[1]) / UL];
+    const W = (u, w) => [fa[0] + t[0] * u + ep.nx * w, fa[1] + t[1] * u + ep.nz * w];
+    const notch = [];
+    for (let k = 0; k <= 6; k++) { const q = (Math.PI / 2) * k / 6; notch.push(W(3.4 * Math.sin(q), -PD + PD * Math.cos(q))); }
+    for (let k = 8; k >= 0; k--) { const q = (Math.PI / 2) * k / 8; notch.push(W(UL - 2.2 * Math.sin(q), -PD + (PD - 0.8) * Math.cos(q))); }
+    notch.push(W(UL, 0));
     const o2 = [...pts.filter((_, i) => Ls[i] < sA), ...notch, ...pts.filter((_, i) => Ls[i] > sB)];
     return [...o2, ...inner.pts, ...sw.pts.slice(1, -1)];
   })();

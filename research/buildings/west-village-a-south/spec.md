@@ -88,3 +88,32 @@ the detail-by-height pass; large-building budget 80k).
   flat strips, because the bay and light counts read from the ground.
 
 Bay and window counts, positions and colours are unchanged.
+
+## Round 2 (lead review 2026-12-23): white frames, solved compare poses, geometry corrected from the fits
+- **Window frames:** all frames white (`paint_frame_white`), 0.10 m wide, 0.12 m back, with mullion(s) and a sash
+  rail. The separate light-grey frame material is gone, so there is one draw call fewer.
+- **Corrections read off the solved poses:**
+  - **gateway:** jambs at s = sV − 3.3 (south, f3_1) and sV + 3.0 (north, f2_0), so 6.3 m wide (was an 8.6 m
+    estimate). Square corners on the Parker St face, rounded only at the quad end;
+  - **passage axis** turned **≈25° south** of the facade normal: back-projection of the quad-side opening's top
+    corners through the f2_0 pose. The JS colliders use the same axis and jambs;
+  - **Parker St north of the gateway:** a 1.3 m blank pier, a single-window column, a pair column, then the
+    storefront from sB + 6.9;
+  - **Parker St south of the gateway:** a 1 m blank pier, then the upper columns S-D-S on 3.12 m bays. The ground
+    floor follows its own rhythm: one single window under the first column, then paired windows every ≈4.7 m (f3_1
+    + f3_0);
+  - **Ruggles St:** the glazed column is **3.9 m** wide at s 12.2-16.1 (sSW − 18.8). The storey-3 ledge runs
+    **s 2.0-25.3** (f4_1 pose projection).
+- **Poses** (`match/`, eye 2.3 m and hfov 102.4° fixed):
+  - f2_0 (1475555867882168): 7 landmarks, **0.64 %**;
+  - f3_1 (2652626788521995): 6 landmarks, **0.63 %**;
+  - f4_1 (1900064231183516): 5 landmarks, **1.06 %**.
+
+  f1_2 was dropped: its landmarks bunch at the frame edge, and the fit came out at 2.07 % (CHECK) with a camera
+  facing away from the building.
+- **Open question for the owner's photo:** in f2_0 / f2_1 the dark soffit area reaches well above the 13 m head
+  line on the south side. Either the passage ceiling rises (vault) or the south passage wall leans or curves. The
+  model keeps a flat 13 m ceiling. This is photo request 2.
+- **Budget:** 11 draw calls, 29.7k tris.
+- **Photo requests:** `photo-requests.json` (4: quad-side arc, passage interior, leg north face, Tavern Way), with
+  game checks in `photo-requests/<n>.png`.
