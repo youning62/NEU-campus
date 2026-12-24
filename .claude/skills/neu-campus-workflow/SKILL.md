@@ -22,21 +22,26 @@ node tools/build.mjs --out=.agent/check && node tools/shot.mjs /tmp/t.png "0,1.7
   or a header.
 
 ## B. Apply: one task, one owner, one loop
-0. **Check cross-lane requests first, every session and every round.** Other agents (mainly Lane B, interiors)
-   file the changes they need from lane A on GitHub:
-   ```
-   git fetch -q origin && git show origin/lane-b/interiors:research/interiors/requests.md
-   ```
-   Numbered items without `[DONE …]` are open. Later items can supersede or withdraw earlier ones ("supersedes
-   #45", "withdraws #43"), so read the whole chain for your building. Some items wait on user confirmation; those
-   stay open until the user confirms.
+0. **Check the lane channel first, every session and every round.** Lane A (exteriors, sites, engine,
+   materials; on `main`) and Lane B (interiors; on `lane-b/interiors`) talk through the `coord` branch. Its
+   README.md has the protocol.
+   - Each lane writes only its own file: `from-lane-a.md` or `from-lane-b.md`.
+   - Messages are append-only, with ids `A-NNNN` / `B-NNNN`.
+   - Replies use `re: <id>` plus a status: ack / done (sha) / partial / declined / question.
 
-   If an open item touches files in your scope, do it in this round. Then report it to the lead with the item
-   number and the commit. The lead marks it `[DONE on main <sha>]`. Lane A never edits Lane B's branch, so the lead
-   relays the status to Lane B.
-
-   The item's file and line refs may point at another tree, such as `test/merge-a-b`. Match them by content, not
-   by line number.
+   ```
+   git fetch -q origin coord
+   git show origin/coord:README.md          # protocol, once
+   git show origin/coord:from-lane-b.md     # Lane A reads Lane B's messages
+   git show origin/coord:from-lane-a.md     # Lane B reads Lane A's messages
+   ```
+   - Answer every open message addressed to your lane that has no reply yet: `ack` now, `done (<sha>)` when it
+     lands.
+   - Sub-agents report to their lead. The lead writes the channel and pushes `coord`.
+   - Legacy Lane B requests, `origin/lane-b/interiors:research/interiors/requests.md` #1–#47, stay valid until they
+     are answered on the channel. Later items there can supersede or withdraw earlier ones, so read the whole chain
+     for your building.
+   - Baseline is `origin/main`. Match refs that point at other trees (test/merge-a-b, Lane_A) by content.
 1. **Claim a scope.** One agent owns one building, or one site, or one system. Write it in STATUS.md, or the
    lead assigns it. Only touch your own files:
    - `assets/blender/<region>/<slug>.blend` and `assets/glb/<region>/<slug>.glb`
