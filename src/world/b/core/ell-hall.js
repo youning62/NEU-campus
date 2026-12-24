@@ -253,7 +253,20 @@ function vestibule(ctx, K, m, F, MID, cK) {
   const poly = m.poly, iN = m.F.indexOf(F), n = poly.length;
   // every edge except the front one, as one open polyline from the end of the front edge round to its start
   const ring = []; for (let i = 0; i <= n - 1; i++) ring.push(poly[(iN + 1 + i) % n]);
-  ctx.colliders.addPolyline(ring, 0, TOP);
+  // the south edge (Blackman seam) gets lane B's NU tunnel gap (requests.md #39/#44(b): Ell u 3.4-7.2 = Curry u
+  // 2.7-6.0 at v 105.45), colliding only above SEAM_Y so floors in y -2.3..+1.0 pass (#47(b))
+  const SEAM_Y = 3.0, G0 = [79.62, 19.47], G1 = [82.99, 17.64];
+  for (let i = 0; i + 1 < ring.length; i++) {
+    const a = ring[i], b = ring[i + 1];
+    const dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz;
+    const off = (p) => Math.abs((p[0] - a[0]) * dz - (p[1] - a[1]) * dx) / Math.sqrt(L2);
+    if (off(G0) > 0.3 || off(G1) > 0.3) { ctx.colliders.addPolyline([a, b], 0, TOP); continue; }
+    const [t0, t1] = [G0, G1].map((p) => ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / L2).sort((x, y) => x - y);
+    const A = [a[0] + dx * t0, a[1] + dz * t0], B = [a[0] + dx * t1, a[1] + dz * t1];
+    ctx.colliders.addPolyline([a, A], 0, TOP);
+    ctx.colliders.addPolyline([A, B], SEAM_Y, TOP);
+    ctx.colliders.addPolyline([B, b], 0, TOP);
+  }
   // front edge (s = 0..L from its start) with the three door gaps
   const cuts = [0, ...xs, F.L];
   for (let i = 0; i < cuts.length; i += 2) ctx.colliders.addPolyline([P(F, cuts[i], 0), P(F, cuts[i + 1], 0)], 0, TOP);

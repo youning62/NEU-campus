@@ -61,6 +61,8 @@ What is modelled as geometry (no photo textures):
 - Pavilion: curb and head rails, 1.25 m mullion grid, transom at 3.05-3.12, double door (centre 4.1 m from Forsyth) with
   leaves, glass and push bars, roof slab with dark fascia and 0.9 m overhang, light soffit, 5 downlights (`lampDockser`).
 - North terrace (+1.05), 7-riser stair and cheek wall, black picket railings (127 mm pitch, posts at 2.4 m).
+  **Removed in game 2026-12-24** (integration of the School of Law plaza, site-law-plaza: owner photos law1/law2 show its
+  ADA ramp + hosta bed along this face); facades.py `TERRACE = False`.
 - Roof: membrane, fan enclosure with 12 fan shrouds, louvred screen around the mechanical yard (ribs at 0.6 m) with
   5 packaged units, hatch and skylight.
 

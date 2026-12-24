@@ -6,7 +6,7 @@
 
 ```js
 export const meta = { name: "87 St. Stephen St", zh: "圣斯蒂芬街87号", region: 'north', sources: [/* mapillary:<id>, commons:File:…, bpda:BOS-… */] };
-export const replaces = ["w29575923"];
+export const replaces = [];  // 2026-12-20: merged into the low-detail module `st-stephen-97-115` (St. Stephen St rebuild); ids moved there
 ```
 
 ## What it is

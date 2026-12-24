@@ -25,7 +25,9 @@ export const meta = {
     'bpda:BOS-AI0MX-XI3VR-YVDWE', 'bpda:ortho-2023', 'esri:world-imagery (roof reference only)',
   ],
 };
-export const replaces = ['w604056696', 'w694280336'];
+// w1486700521 = OSM amenity=shelter strip (30 x 4 m) on the rail service road north of ISEC: the generic extruder drew it
+// as a 10 m 'building'; BPDA has no mass there (BPDA check 2026-12-21), so it is suppressed here.
+export const replaces = ['w604056696', 'w694280336', 'w1486700521'];
 export const claimsPois = ['Caffé Strega'];
 
 // ------------------------------------------------------------------ measured data

@@ -23,10 +23,18 @@ const G = 0.15;
 const O = [127.4, 113.5], TU = [0.8813619, -0.47244174], NV = [-0.47244174, -0.8813619];
 /** local (u, v) -> world [x, z] */
 const W = (u, v) => [O[0] + TU[0] * u + NV[0] * v, O[1] + TU[1] * u + NV[1] * v];
+/** world [x, z] -> local u */
+const uOf = (p) => (p[0] - O[0]) * TU[0] + (p[1] - O[1]) * TU[1];
 const R = (u0, u1, v0, v1) => [W(u0, v0), W(u1, v0), W(u1, v1), W(u0, v1)];
 // north party wall = OSM line (143.1,39.2) -> (102.3,61.8): v(u) slightly skewed
 const vN = (u) => 57.4 + (u - 2.3) * 0.7 / 46.6;
 
+// red-canopy door (E1 west face u = 2.3): centre v 54.57 (lane B requests #46(a), moved from 52.0 so it clears the
+// stair room at v <= 51.9); the GLB door group was moved with it (headless edit of assets/blender/core/curry-student-center.blend)
+const CANOPY_V = 54.57, CANOPY_W = 3.4, CANOPY_H = 3.35;
+// lane B #46(b)/#47(b): the Curry/Blackman party wall (v = vN) is open below LOBBY_Y for u 2.3..LOBBY_U1 (entry lobby,
+// render cut in the GLB too); colliders there start at LOBBY_Y so floors anywhere in y -2.3..+1.0 pass
+const LOBBY_U1 = 11.7, LOBBY_Y = 3.0;
 const TOP = 17.3, ROOF = 16.7;          // main parapet / roof
 const HI = 21.0;                        // central high box
 const PAV = 8.4, DECK = 7.4;            // west addition fascia top / terrace deck
@@ -66,7 +74,7 @@ export async function build(ctx) {
   const iN = m.edgeNear(...W(25, vN(25))), iNE = m.edgeNear(...W(48.9, 52)), iWc = m.edgeNear(...W(2.3, 47.5)), iCt = m.edgeNear(...W(7.0, 43.5));
 
   const E1 = K.mass([W(2.3, 49), W(4.8, 49), W(4.8, vN(4.8)), [102.3, 61.8]], { y0: 0, y1: 10.0, wall: brick });
-  const iE1 = E1.edgeNear(...W(2.3, 53));
+  const iE1 = E1.edgeNear(...W(2.3, 53)), iE1P = E1.edgeNear(...W(3.5, vN(3.5)));
   E1.hideEdges(E1.edgeNear(...W(4.8, 53)), E1.edgeNear(...W(3.5, 49)));
 
 
@@ -122,7 +130,7 @@ export async function build(ctx) {
   // ---------------------------------------------------------------- NW entrance corner
   // canopy-wall block (edge 1, u = 2.3 face): sliding doors in a precast surround, red / silver canopy
   {
-    const F = E1.F[iE1], s = E1.sOf(iE1, ...W(2.3, 52.0)), dw = 3.4, dh = 3.2;
+    const F = E1.F[iE1], s = E1.sOf(iE1, ...W(2.3, CANOPY_V)), dw = CANOPY_W, dh = 3.2;   // lane B #46(a): v 52.87-56.27
     E1.opening(iE1, s - dw / 2, s + dw / 2, G, G + dh, { depth: 0.35, reveal: conc });
     for (const [a, b] of [[s - dw / 2, s], [s, s + dw / 2]]) K.glass(F, a, b, G, G + 2.35, -0.35, 'door2', true);
     K.glass(F, s - dw / 2, s + dw / 2, G + 2.35, G + dh, -0.35, 'storeAlu', true);
@@ -277,6 +285,21 @@ export async function build(ctx) {
         if (ms.hide.has(i) || (ms === m && skip.has(i))) return;
         if (ms === m && i === iWest) { ctx.colliders.addPolyline([W(0, VG0), W(0, 10.6)], ms.y0, ms.y1); return; }
         if (ms === m && i === iS) { courtColliders(ctx); return; }
+        if (ms === m && i === iN) {         // party wall: open below LOBBY_Y for u 2.3..LOBBY_U1 (lane B #46(b))
+          const uA = uOf(F.a), uB = uOf(F.b), t = (LOBBY_U1 - uA) / (uB - uA);
+          const P = [F.a[0] + (F.b[0] - F.a[0]) * t, F.a[1] + (F.b[1] - F.a[1]) * t];
+          ctx.colliders.addPolyline(uA > uB ? [F.a, P] : [P, F.b], ms.y0, ms.y1);
+          ctx.colliders.addPolyline(uA > uB ? [P, F.b] : [F.a, P], LOBBY_Y, ms.y1);
+          return;
+        }
+        if (ms === E1 && i === iE1P) { ctx.colliders.addPolyline([F.a, F.b], LOBBY_Y, ms.y1); return; }   // E1 party edge
+        if (ms === E1 && i === iE1) {       // canopy door gap (lane B #46(a)), wall above the door head stays
+          const v0 = CANOPY_V - CANOPY_W / 2, v1 = CANOPY_V + CANOPY_W / 2;
+          ctx.colliders.addPolyline([W(2.3, 49), W(2.3, v0)], ms.y0, ms.y1);
+          ctx.colliders.addPolyline([W(2.3, v1), W(2.3, 57.4)], ms.y0, ms.y1);
+          ctx.colliders.addPolyline([W(2.3, v0), W(2.3, v1)], CANOPY_H, ms.y1);
+          return;
+        }
         ctx.colliders.addPolyline([F.a, F.b], ms.y0, ms.y1);
       });
     }

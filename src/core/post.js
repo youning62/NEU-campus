@@ -146,8 +146,10 @@ export function createPost(ctx, quality, { coreBox = null } = {}) {
   let W = Math.max(1, Math.floor(size.x * pr())), H = Math.max(1, Math.floor(size.y * pr()));
 
   const depthTexture = new THREE.DepthTexture(W, H);
-  depthTexture.type = THREE.UnsignedIntType;
-  const rtScene = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4, depthTexture, depthBuffer: true });
+  // depth + stencil (the stencil holds ctx.pits ground openings, see engine.js; without it they silently fail here)
+  depthTexture.format = THREE.DepthStencilFormat;
+  depthTexture.type = THREE.UnsignedInt248Type;
+  const rtScene = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4, depthTexture, depthBuffer: true, stencilBuffer: true });
   rtScene.texture.name = 'post.scene';
 
   // GTAO at half resolution, normals reconstructed from the depth buffer (no MeshNormalMaterial re-render of the scene).

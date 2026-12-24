@@ -169,38 +169,43 @@ for (u, v) in [(39.8, 1.6), (39.8, 5.2), (42.4, 1.6), (42.4, 5.2), (43.8, 3.4)]:
 g.face(CONC, [(x, 0.02, z) for (x, z) in pv])
 
 # ---------------------------------------------------------------- north terrace, retaining wall, stair, railing
-T = TER
-ty = T['y']
-# terrace slab (u -3..0, v 4.5..31.5) + retaining wall faces
-tpoly = [G(T['u0'], T['v0']), G(T['u1'], T['v0']), G(T['u1'], T['v1']), G(T['u0'], T['v1'])]
-g.prism(CONC, tpoly, 0, ty, top=True)
-# stair from the Forsyth sidewalk (v = 1.7) rising west to the terrace edge (v = 4.5)
-trd = (T['v0'] - T['stair_v0']) / T['risers']
-for k in range(T['risers']):
-    v0 = T['stair_v0'] + k * trd
-    g.prism(CONC, [G(T['u0'] + 0.3, v0), G(T['u1'], v0), G(T['u1'], T['v0']), G(T['u0'] + 0.3, T['v0'])],
-            0, (k + 1) * ty / T['risers'], top=True)
-# stair cheek wall (outer side) + coping
-g.prism(CONC, [G(T['u0'], T['stair_v0']), G(T['u0'] + 0.3, T['stair_v0']), G(T['u0'] + 0.3, T['v0']), G(T['u0'], T['v0'])],
-        0, ty + 0.15)
+# 2026-12-24 integration: the terrace is gone in the game: the School of Law plaza (b/westvillage/site-law-plaza, owner
+# photos law1/law2) has its ADA ramp + hosta bed there. The committed .blend/GLB were edited headless to match
+# (terrace concrete + rails removed); set TERRACE = True to emit it again.
+TERRACE = False
+if TERRACE:
+    T = TER
+    ty = T['y']
+    # terrace slab (u -3..0, v 4.5..31.5) + retaining wall faces
+    tpoly = [G(T['u0'], T['v0']), G(T['u1'], T['v0']), G(T['u1'], T['v1']), G(T['u0'], T['v1'])]
+    g.prism(CONC, tpoly, 0, ty, top=True)
+    # stair from the Forsyth sidewalk (v = 1.7) rising west to the terrace edge (v = 4.5)
+    trd = (T['v0'] - T['stair_v0']) / T['risers']
+    for k in range(T['risers']):
+        v0 = T['stair_v0'] + k * trd
+        g.prism(CONC, [G(T['u0'] + 0.3, v0), G(T['u1'], v0), G(T['u1'], T['v0']), G(T['u0'] + 0.3, T['v0'])],
+                0, (k + 1) * ty / T['risers'], top=True)
+    # stair cheek wall (outer side) + coping
+    g.prism(CONC, [G(T['u0'], T['stair_v0']), G(T['u0'] + 0.3, T['stair_v0']), G(T['u0'] + 0.3, T['v0']), G(T['u0'], T['v0'])],
+            0, ty + 0.15)
 
 
-def railing(a, b, y0, y1, h=1.07, pitch=0.13):
-    rf = F(g, a, b, 1)
-    L = rf.L
-    rf.box(RAIL, 0, L, y1 + h - 0.05, y1 + h, -0.025, 0.025)              # top rail
-    rf.box(RAIL, 0, L, y0 + 0.10, y0 + 0.14, -0.015, 0.015, skip=('top', 'bot'))  # bottom rail
-    for k in range(int(L / pitch) + 1):
-        u = min(L, k * pitch)
-        yb = y0 + (y1 - y0) * u / L
-        rf.box(RAIL, u - 0.008, u + 0.008, yb + 0.1, yb + h, -0.008, 0.008, skip=('top', 'bot'))
-    for k in range(int(L / 2.4) + 1):
-        u = min(L - 0.03, k * 2.4)
-        rf.box(RAIL, u, u + 0.04, y0, y1 + h, -0.02, 0.02, skip=('bot',))
+    def railing(a, b, y0, y1, h=1.07, pitch=0.13):
+        rf = F(g, a, b, 1)
+        L = rf.L
+        rf.box(RAIL, 0, L, y1 + h - 0.05, y1 + h, -0.025, 0.025)              # top rail
+        rf.box(RAIL, 0, L, y0 + 0.10, y0 + 0.14, -0.015, 0.015, skip=('top', 'bot'))  # bottom rail
+        for k in range(int(L / pitch) + 1):
+            u = min(L, k * pitch)
+            yb = y0 + (y1 - y0) * u / L
+            rf.box(RAIL, u - 0.008, u + 0.008, yb + 0.1, yb + h, -0.008, 0.008, skip=('top', 'bot'))
+        for k in range(int(L / 2.4) + 1):
+            u = min(L - 0.03, k * 2.4)
+            rf.box(RAIL, u, u + 0.04, y0, y1 + h, -0.02, 0.02, skip=('bot',))
 
 
-railing(G(T['u0'] + 0.05, T['v0']), G(T['u0'] + 0.05, T['v1']), ty, ty)            # terrace outer edge
-railing(G(T['u0'] + 0.15, T['stair_v0']), G(T['u0'] + 0.15, T['v0']), ty * 0.15, ty)  # along the stair
+    railing(G(T['u0'] + 0.05, T['v0']), G(T['u0'] + 0.05, T['v1']), ty, ty)            # terrace outer edge
+    railing(G(T['u0'] + 0.15, T['stair_v0']), G(T['u0'] + 0.15, T['v0']), ty * 0.15, ty)  # along the stair
 
 ob, used = g.build('dockser_hall')
 ob = fl.join_and_save([ob], 'dockser_hall', OUT)
