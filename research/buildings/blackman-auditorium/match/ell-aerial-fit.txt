@@ -1,0 +1,11 @@
+pose  x 4.84  z -73.68  eye 59.34  yaw 230.7  pitch -24.0  hfov 30.3
+  Ell front-left cornice             du    +17  dv     -5
+  Ell front-right cornice            du     +8  dv    -11
+  Ell rear-right cornice             du    +10  dv     -7
+  Ell front-left base                du     -3  dv    +26
+  Ell front-right base               du    -32  dv     +9
+  Blackman penthouse NE top (u26.2,v26.6) du    +17  dv    -14
+  Blackman penthouse NW top (u14,v26.6) du    -24  dv     +6
+rms 22.4 px = 1.17 % of width  -> OK
+shot.mjs cam (feet y, vfov for 16:9): 4.84,57.66,-73.68,230.7,-24.0,17.3
+  note: eye 59.34 m is above a standing eye -- camera on steps/deck, or a vehicle rig; y = feet height

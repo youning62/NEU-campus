@@ -166,3 +166,52 @@ Before (round-2 JS → .blend): 3,046 tris, 8 draw calls. After: **5,388 tris, 8
 - Zone B (floor 3, 7.85–11.15): boxed frame and a spandrel transom bar.
 - Zone C (floors 4–5 and the penthouse glazing): one dark-glass inset panel with a flat frame ring.
 - Strip counts and colours are unchanged. This took 5,872 → 5,388 tris.
+
+## Round 2 (lead review, 2026-12-24)
+
+### New reference: the ISEC drone aerial
+Commons `Interdisciplinary Science and Engineering Complex, Northeastern University, aerial view, Boston,
+2026-12-01.jpg` (A. Szeremeta, CC BY-SA 4.0, DJI drone, 1920×1280 thumb) looks north over ISEC. Robinson's SE face
+and roof are visible across the tracks above the Columbus garage deck.
+
+Other searches found nothing better:
+- Mapillary cone search (all years, 260 m, 6,497 images): the 2019 Forsyth St images show Mugar, with Robinson hidden
+  behind it. The 2019 images south of the cut are now hidden by the parking deck. The 2026 Southwest Corridor
+  panoramas are blocked by trees and buildings.
+- Commons search via the web: no Robinson file. The uploader's other files from 2026-12-01 are listed in round-2
+  notes; only the ISEC one shows Robinson.
+
+### Pose (site-photo-match `pose_fit.py`): `match/isec-aerial-lm.json` → `match/isec-aerial-fit.txt`
+- Landmarks:
+  - Robinson E corner coping;
+  - Robinson rooftop screen E end (23.0);
+  - Hurtig E corner coping (19.8);
+  - two ISEC grey-block roof corners, with world coordinates from a raycast into the game geometry.
+- **All six parameters free: rms 5.0 px (0.26 %, OK).** The camera solves to (212.4, 330.6), 57.8 m up. That is
+  2.5 m from the Commons GPS position (210.1, 331.7). The solved hfov is 63.3°.
+- shot.mjs: `212.40,56.15,330.57,11.4,-26.0,44.6` at 1920×1280, `--exact`.
+- An earlier fit with hfov fixed at 73.7° gave rms 0.67 % but scaled Robinson wrong, which the blend showed.
+
+### What the aerial changed
+| element | round 1 | round 2 (aerial) |
+|---|---|---|
+| SE strips | 6 strips (2019 photo: 16.0 / 20.3 / 29.5 + mirrors) | **15 strips at 3.1 m pitch**, symmetric about the centre (s 2.8 … 46.2). 10 are visible at s 18–46, and the last is 3.1 m from the E corner. The 2019 measurements (±3 m) fall on 15.2 / 21.4 / 30.7 |
+| strip width | 1.75 glass + 0.17 surround | **1.4 glass + 0.12 surround** (≈1.6 m overall in the aerial) |
+| rooftop | concrete fascia ring over a glazed storey (2019 photo) | **black louvered screen** on the BPDA ring outline (top 23.0, the dark C-bands in the orthos) around **light-grey AHUs**: mid-length boxes (22.3), central block (23.5), fan section; guard rail along the SE roof edge. The 2019 fascia/glazing is no longer there |
+| wall colour | #cfc4aa (2019 low sun) | **#cbc6b8** brick, #d2cec3 precast (2026 midday #c4c3bd–#cac9c1) |
+| NW face | 3.6 m pitch, portal at u 23.5 | same system as SE (3.1 m), portal at **u 24.5** (BPDA canopy u 21–26), centre 3 bays replaced; JS portal colliders moved to match |
+
+- Budget: **5,970 tris, 9 draw calls** (a `robinson_screen_black` material was added). Round 1 had 5,388 tris and
+  8 calls; the original was 3,046 tris and 8 calls.
+- Compares:
+  - `compare/compare-se-isec-aerial-2026-12-01-full.jpg`;
+  - `compare/compare-se-isec-aerial-2026-12-01-zoom.jpg`.
+
+  The blend overlays: the E corner, the strip rhythm, the screen/AHU layout and the coping line. Hurtig (another
+  agent) also lines up. The round-1 Mapillary compares were removed because the photo is almost entirely hidden.
+
+### Photo requests: `photo-requests.json` (+ game views `photo-requests/1-4.png`)
+1. NW quad face + entrance (high).
+2. NE end (med).
+3. SW end (med).
+4. SE face from the garage top deck, for the west third and the ground floor (low).

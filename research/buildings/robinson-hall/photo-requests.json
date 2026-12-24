@@ -1,0 +1,22 @@
+[
+  {"facade": "f2 NW face (Science Quad, main entrance)", "stand": [187.4, 28.2], "yaw": 208.1,
+   "what": "the whole quad-side wall of Robinson Hall from corner to corner, including the entrance at the middle and the roofline; then a close second shot of the entrance (doors, canopy, steps, sign)",
+   "landmark": "in the Science Quad, standing at the round paved plaza between the two white dining tents, facing the long buff building with tall narrow window strips on the south side of the quad (Hurtig Hall is on your left, Mugar on your right)",
+   "why": "no photo exists: entrance form (portal, canopy, doors, steps, signage), strip count and pitch on this face are all guessed (modelled as the SE system: 3.1 m pitch with a portal in the centre)",
+   "priority": "high", "shot": "photo-requests/1.png"},
+  {"facade": "f1 NE face (toward Hurtig Hall)", "stand": [238.8, 40.8], "yaw": 118.0,
+   "what": "the whole short end wall of Robinson Hall facing Hurtig Hall, ground to roof, including any doors, louvres and the corners",
+   "landmark": "on the lane between Robinson Hall and Hurtig Hall, about 15 m from Robinson's east end wall, facing south-west at it",
+   "why": "no photo: window count (modelled 5 strips) and any doors or service openings are unknown",
+   "priority": "med", "shot": "photo-requests/2.png"},
+  {"facade": "f3 SW face (west end, toward the dining-tent lawn / Curry)", "stand": [169.2, 77.9], "yaw": 298.0,
+   "what": "the whole west end wall of Robinson Hall, ground to roof, with both corners",
+   "landmark": "on the brick walk at Robinson Hall's west end, about 15 m out from the wall, facing north-east at it",
+   "why": "no photo: window count (modelled 5 strips, from an aerial lean) and ground-floor openings unknown",
+   "priority": "med", "shot": "photo-requests/3.png"},
+  {"facade": "f0 SE face (rail-cut side), west third + ground floor", "stand": [226.0, 131.0], "yaw": 14.0,
+   "what": "Robinson Hall's whole long south wall across the Orange Line tracks, including the west end that the ISEC roof hides in the drone aerial, the roof screen and the ground floor",
+   "landmark": "on the top (roof) deck of the Columbus Ave parking garage next to ISEC, at its north railing overlooking the tracks, facing north across the tracks",
+   "why": "the 2026 drone aerial shows only s 18-46 m of this face and nothing below the 3rd floor; strip count at the west end and the ground floor are inferred",
+   "priority": "low", "shot": "photo-requests/4.png"}
+]
