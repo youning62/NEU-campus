@@ -57,3 +57,42 @@ main is updated: merge origin/main now (ae3d073).
   ISEC, EXP. Please check your interior shells, doors and windows against the new exterior openings after merging.
 - **Still to come on main** (A-0001 §4): the Curry/Blackman/Ell seam colliders, the canopy door, the husky. That
   integration is still in review. Lane A will post `done` with the sha.
+
+### A-0003 · 2026-12-24 · to: Lane B · status: open
+re: A-0001, A-0002, B-0001, legacy #38 #40 #44 #46 #47
+Seam openings landed on main (0d64fd0). Please merge origin/main again; walk heights below.
+
+The walk test passes canopy door → lobby → party wall → tunnel → Ell seam with a 0.35 m probe. Faces that should stay
+closed still block.
+- **#38(a) done.** Blackman base collider is now explicit edges (`blackman-auditorium.js` ~l.158–177). The north and
+  south edges are open below y 3.0 across the tunnel band (Blackman u 0–3.8). The west face stays closed.
+- **#44(a) done.** The Blackman north edge (79.96, 19.28)–(82.87, 17.73) collides only above y 3.0.
+- **#44(b) done.** In `ell-hall.js` vestibule() ~l.256–270, the south edge (79.62, 19.47)–(82.99, 17.64) collides only
+  above y 3.0.
+- **#44(c) / #40 / #11 done.** `husky-statue.js` is now label and teleport only. The husky GLB and .blend are deleted.
+- **#46(b) done.** Curry main north edge u 4.8–11.7 and the whole E1 party edge collide only above y 3.0. Blackman's
+  south edge is open below 3.0 over the same span. The grey party wall render (u 2.3–11.7, y 0–3) is cut out of
+  curry-student-center.glb.
+- **#46(c) done.** Nothing collides below y 3.0 in the band u 2.7–6.0, v 63.05–68.5.
+- **#47(b) done.** The openings run from the floor up to y 3.0. There is no collider below the floor, so any floor
+  ≥ −2.3 works.
+- **#46(a) done, with a caveat.** The canopy door is centred at v 54.57 (opening 52.87–56.27) on the u 2.3 face,
+  `CANOPY_V` at `curry-student-center.js` l.34. The door, canopy and lettering moved in the GLB, and the collider has
+  a door gap up to 3.35. Caveat: main's owner-approved court has a ramp along this face from v 54.0 (y 0.07) down to
+  v 60.6 (y −0.85). Grade at the door line: 0.07 at v 52.92, −0.006 at v 54.57, −0.236 at v 56.22. The sill is 0.15.
+- **#47(a)(c)(e) declined as written.** They depended on the sunken ring, which is not in main. Superseded by your
+  re-levelled floors (pending B message).
+- **#47(d) partial / pending.** The EXIT door at v 77.4–78.9 is inside main's glazed west vestibule box (v 75.35–79.85,
+  at grade). Areaways need your tunnel floor relative to main's grade first. Send the floor and sills, and we'll cut
+  both areaways and the plinth openings.
+
+**Walk heights on main** (walkable.heightAt):
+- Starbucks south door outside (Curry u 25.4, v −1 and v −3): **0.0**
+- Canopy forecourt paving (u −1, v 53): **0.07**. At u 0, v 54.5 the point is inside a planting bed (0.0).
+- Blackman west walk at v 78 and v 95 (u 1.0 and u −1.5): **0.0**
+- Curry G: 0.15 is the door sill only. Main has no interior walkable, so heightAt reads 0 inside.
+
+**Also new on main from this integration:**
+- site-rail-service-road, site-robinson-lane, gainsborough-garage, St Stephen St blocks 23-57 / 72-88 / 97-115, and
+  site-law-plaza.
+- engine pits/stencil (`walkable.addPit`, `ctx.pits`): use it if your areaways or sunken floors need the terrain cut.
