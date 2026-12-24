@@ -1,0 +1,28 @@
+[
+ {
+  "facade": "f3 east (alley) face, northern 6 bays",
+  "stand": [
+   -118.5,
+   234.0
+  ],
+  "yaw": 85,
+  "what": "the whole east brick wall of Meserve Hall from the second chimney pilaster north to where it meets Holmes Hall, all 4 storeys + basement windows and the roofline",
+  "landmark": "walk into the service alley that starts at the plaza behind Meserve Hall (east of the red-awning doors), past the ramp railing along Meserve's wall; stop about 25 m in, near the north end of the alley, with Meserve on your left, and turn to face the wall",
+  "why": "only the southern 8 bays are seen (Commons 2008); the northern 6 bays, any doors and the second pilaster's top are extrapolated",
+  "priority": "med",
+  "shot": "photo-requests/1.png"
+ },
+ {
+  "facade": "f2 south (plaza) face: the mural and the side door",
+  "stand": [
+   -138.0,
+   282.0
+  ],
+  "yaw": 0,
+  "what": "the whole south wall of Meserve Hall square-on: the painted mural, the side door with its steps on the left and the red awning over the two arched doors on the right",
+  "landmark": "on the plaza south of Meserve Hall, about 20 m from the wall, roughly level with the middle of the mural; Leon St is on your left",
+  "why": "the 2026 mural content is privacy-blurred in every image (modelled as a plain stand-in); the side door position differs between the 2026 pano and the 2008 Commons photo (modelled at the 2008 solved position); awning lettering today",
+  "priority": "high",
+  "shot": "photo-requests/2.png"
+ }
+]

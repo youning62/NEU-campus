@@ -129,15 +129,12 @@ def round_arch(u0, u1, ys, n=10):
 
 
 def offset_poly(pts, off, u0, u1, ys, kind_rise=None):
-    """Offset an arch top polyline outward (up/radially) by `off` (approximate: along vertex normals)."""
+    """Offset an arch top polyline outward by `off` along vertex normals; the ends are cut radially (skewbacks),
+    like a real soldier-course segmental arch, so the ring never droops to the springing line beside the opening."""
     out = []
     n = len(pts)
     for i, (u, y) in enumerate(pts):
-        if i == 0:
-            out.append((u - off, y)); continue
-        if i == n - 1:
-            out.append((u + off, y)); continue
-        pu, py = pts[i - 1]; nu, ny = pts[i + 1]
+        pu, py = pts[max(0, i - 1)]; nu, ny = pts[min(n - 1, i + 1)]
         tu, ty = nu - pu, ny - py
         l = math.hypot(tu, ty) or 1
         nx_, ny_ = -ty / l, tu / l       # left normal of the left->right direction = up

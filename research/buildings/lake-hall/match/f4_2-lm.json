@@ -1,0 +1,84 @@
+{
+ "image": [
+  2048,
+  1536
+ ],
+ "free": [],
+ "fixed": {
+  "hfov": 64.9
+ },
+ "guess": {
+  "x": -76,
+  "z": 148.5,
+  "eye": 1.4,
+  "yaw": 124,
+  "pitch": -4,
+  "hfov": 64.9
+ },
+ "landmarks": [
+  {
+   "name": "re-entrant corner with Nightingale, foot",
+   "x": -98.7,
+   "z": 168.1,
+   "y": 0.0,
+   "u": 828,
+   "v": 963
+  },
+  {
+   "name": "plain bay 1 basement crown",
+   "x": -99.919,
+   "z": 167.561,
+   "y": 1.22,
+   "u": 908,
+   "v": 908
+  },
+  {
+   "name": "plain bay 1 F1 crown",
+   "x": -99.919,
+   "z": 167.561,
+   "y": 4.7,
+   "u": 908,
+   "v": 708
+  },
+  {
+   "name": "plain bay 1 F2 crown",
+   "x": -99.919,
+   "z": 167.561,
+   "y": 8.25,
+   "u": 908,
+   "v": 508
+  },
+  {
+   "name": "plain bay 3 F3 crown",
+   "x": -104.798,
+   "z": 165.404,
+   "y": 11.8,
+   "u": 1133,
+   "v": 325
+  },
+  {
+   "name": "plain bay 6 F1 crown",
+   "x": -112.114,
+   "z": 162.169,
+   "y": 4.7,
+   "u": 1405,
+   "v": 742
+  },
+  {
+   "name": "plain bay 6 basement crown",
+   "x": -112.114,
+   "z": 162.169,
+   "y": 1.22,
+   "u": 1408,
+   "v": 905
+  },
+  {
+   "name": "first quoin strip, west edge at 1.4 m",
+   "x": -113.334,
+   "z": 161.63,
+   "y": 1.4,
+   "u": 1453,
+   "v": 867
+  }
+ ]
+}
