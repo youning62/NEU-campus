@@ -115,3 +115,12 @@ Findings, applied to the model:
 
 The north/Forsyth (f3_0) and west (f0_0) compares were removed: no usable solve (trees, Kariotis in the way). Both
 faces are in `photo-requests.json` (high priority), with game shots in `photo-requests/`.
+
+## Round 2b (2026-12-24): north terrace handed to site-law-plaza
+The raised north terrace, its stair and railing (u -3..0, v 4.5..31.5) sat under the law plaza's ADA ramp and hosta
+bed (`site-law-plaza`, built from owner photos). They are now off (`TERRACE = False` in `facades.py`, the code is kept
+for reference); the north strips start at 0.45 like the other faces and run down behind the hosta bed. The JS module
+no longer adds the terrace collider/walkables (the plaza module owns them). Check shots (game only, player height on
+the plaza): `compare/game-law-plaza-north-face.png` (pose -130.86,1.7,109.38,287.2,-5,70) and
+`compare/game-law-plaza-north-face-2.png` (-123.58,1.7,99.74,241.0,-5,70). Now 8,048 tris / 11 draw calls.
+The north-face photo request in `photo-requests.json` still stands (strip bottoms behind the bed, ramp junction).

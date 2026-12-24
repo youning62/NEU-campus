@@ -21,6 +21,9 @@ UL, VL = 38.6, 31.5
 ROOF, COP0, TOP = 18.0, 18.85, 19.1
 PAV = dict(u0=UL, u1=UL + 5.0, v0=0.0, v1=5.0, glass=4.7, top=5.35, over=0.9)
 TER = dict(u0=-3.0, u1=0.0, v0=4.5, v1=31.5, y=1.05, stair_v0=1.7, risers=7)
+# The north terrace, stair and railing belong to site-law-plaza (ADA ramp + hosta bed along Dockser's north face,
+# built from owner photos). Kept here only for reference; off by default.
+TERRACE = False
 
 fl.reset_scene()
 g = Geo(seed=65)
@@ -79,7 +82,7 @@ def face(a, b, n, first, module=2.5, z0=SZ0, z0_of=None, base_y0=0.0):
 # Forsyth (east): a = S corner, 13 strips, first centre 4.3 (3.75 m margins)
 face(G(UL, 0), G(0, 0), 13, 4.3)
 # north: a = Forsyth corner, 10 strips, first centre 4.5; terrace (+1.05) in front -> strips start above it
-face(G(0, 0), G(0, VL), 10, 4.5, z0=TER['y'] + 0.45)
+face(G(0, 0), G(0, VL), 10, 4.5, z0=(TER['y'] + 0.45) if TERRACE else SZ0)
 # west: a = N corner, 13 strips centred
 face(G(0, VL), G(UL, VL), 13, 4.3)
 # south: a = W corner, 10 strips centred (first 4.5, round-2 solved pose match/f1_0.json); strip 10 (centre 27.0) stands on the pavilion roof
@@ -169,38 +172,39 @@ for (u, v) in [(39.8, 1.6), (39.8, 5.2), (42.4, 1.6), (42.4, 5.2), (43.8, 3.4)]:
 g.face(CONC, [(x, 0.02, z) for (x, z) in pv])
 
 # ---------------------------------------------------------------- north terrace, retaining wall, stair, railing
-T = TER
-ty = T['y']
-# terrace slab (u -3..0, v 4.5..31.5) + retaining wall faces
-tpoly = [G(T['u0'], T['v0']), G(T['u1'], T['v0']), G(T['u1'], T['v1']), G(T['u0'], T['v1'])]
-g.prism(CONC, tpoly, 0, ty, top=True)
-# stair from the Forsyth sidewalk (v = 1.7) rising west to the terrace edge (v = 4.5)
-trd = (T['v0'] - T['stair_v0']) / T['risers']
-for k in range(T['risers']):
-    v0 = T['stair_v0'] + k * trd
-    g.prism(CONC, [G(T['u0'] + 0.3, v0), G(T['u1'], v0), G(T['u1'], T['v0']), G(T['u0'] + 0.3, T['v0'])],
-            0, (k + 1) * ty / T['risers'], top=True)
-# stair cheek wall (outer side) + coping
-g.prism(CONC, [G(T['u0'], T['stair_v0']), G(T['u0'] + 0.3, T['stair_v0']), G(T['u0'] + 0.3, T['v0']), G(T['u0'], T['v0'])],
-        0, ty + 0.15)
+if TERRACE:
+    T = TER
+    ty = T['y']
+    # terrace slab (u -3..0, v 4.5..31.5) + retaining wall faces
+    tpoly = [G(T['u0'], T['v0']), G(T['u1'], T['v0']), G(T['u1'], T['v1']), G(T['u0'], T['v1'])]
+    g.prism(CONC, tpoly, 0, ty, top=True)
+    # stair from the Forsyth sidewalk (v = 1.7) rising west to the terrace edge (v = 4.5)
+    trd = (T['v0'] - T['stair_v0']) / T['risers']
+    for k in range(T['risers']):
+        v0 = T['stair_v0'] + k * trd
+        g.prism(CONC, [G(T['u0'] + 0.3, v0), G(T['u1'], v0), G(T['u1'], T['v0']), G(T['u0'] + 0.3, T['v0'])],
+                0, (k + 1) * ty / T['risers'], top=True)
+    # stair cheek wall (outer side) + coping
+    g.prism(CONC, [G(T['u0'], T['stair_v0']), G(T['u0'] + 0.3, T['stair_v0']), G(T['u0'] + 0.3, T['v0']), G(T['u0'], T['v0'])],
+            0, ty + 0.15)
 
 
-def railing(a, b, y0, y1, h=1.07, pitch=0.13):
-    rf = F(g, a, b, 1)
-    L = rf.L
-    rf.box(RAIL, 0, L, y1 + h - 0.05, y1 + h, -0.025, 0.025)              # top rail
-    rf.box(RAIL, 0, L, y0 + 0.10, y0 + 0.14, -0.015, 0.015, skip=('top', 'bot'))  # bottom rail
-    for k in range(int(L / pitch) + 1):
-        u = min(L, k * pitch)
-        yb = y0 + (y1 - y0) * u / L
-        rf.box(RAIL, u - 0.008, u + 0.008, yb + 0.1, yb + h, -0.008, 0.008, skip=('top', 'bot'))
-    for k in range(int(L / 2.4) + 1):
-        u = min(L - 0.03, k * 2.4)
-        rf.box(RAIL, u, u + 0.04, y0, y1 + h, -0.02, 0.02, skip=('bot',))
+    def railing(a, b, y0, y1, h=1.07, pitch=0.13):
+        rf = F(g, a, b, 1)
+        L = rf.L
+        rf.box(RAIL, 0, L, y1 + h - 0.05, y1 + h, -0.025, 0.025)              # top rail
+        rf.box(RAIL, 0, L, y0 + 0.10, y0 + 0.14, -0.015, 0.015, skip=('top', 'bot'))  # bottom rail
+        for k in range(int(L / pitch) + 1):
+            u = min(L, k * pitch)
+            yb = y0 + (y1 - y0) * u / L
+            rf.box(RAIL, u - 0.008, u + 0.008, yb + 0.1, yb + h, -0.008, 0.008, skip=('top', 'bot'))
+        for k in range(int(L / 2.4) + 1):
+            u = min(L - 0.03, k * 2.4)
+            rf.box(RAIL, u, u + 0.04, y0, y1 + h, -0.02, 0.02, skip=('bot',))
 
 
-railing(G(T['u0'] + 0.05, T['v0']), G(T['u0'] + 0.05, T['v1']), ty, ty)            # terrace outer edge
-railing(G(T['u0'] + 0.15, T['stair_v0']), G(T['u0'] + 0.15, T['v0']), ty * 0.15, ty)  # along the stair
+    railing(G(T['u0'] + 0.05, T['v0']), G(T['u0'] + 0.05, T['v1']), ty, ty)            # terrace outer edge
+    railing(G(T['u0'] + 0.15, T['stair_v0']), G(T['u0'] + 0.15, T['v0']), ty * 0.15, ty)  # along the stair
 
 ob, used = g.build('dockser_hall')
 ob = fl.join_and_save([ob], 'dockser_hall', OUT)

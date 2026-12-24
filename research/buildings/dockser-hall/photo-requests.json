@@ -13,15 +13,15 @@
   "shot": "photo-requests/1.png"
  },
  {
-  "facade": "north face + raised terrace and stair",
+  "facade": "north face above the law-plaza ramp and hosta bed",
   "stand": [
    -113.8,
    96.7
   ],
   "yaw": 196.0,
-  "what": "the north wall with the raised terrace, its retaining wall, railing and the stair up from Forsyth St; include the full height of the retaining wall and the first floor of strips",
+  "what": "the north wall where it meets the law plaza: the ADA ramp, the hosta bed along the wall and the bottom ends of the strip windows; include the first two floors",
   "landmark": "on the Forsyth St sidewalk (law-school side) just north of the building, by the black picket fence at the corner of the terrace; face the building (south-west)",
-  "why": "terrace depth, retaining-wall height and the stair layout are inferred; f3_0 suggests a taller wall and wider terrace",
+  "why": "how low the strip windows reach behind the hosta bed and where the ramp meets the wall are not visible in any reference",
   "priority": "high",
   "shot": "photo-requests/2.png"
  }
