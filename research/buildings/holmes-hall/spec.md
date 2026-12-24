@@ -129,3 +129,38 @@ the caption. Commons photos have no camera location, so their poses were solved 
 Element check (f1_1): "MESERVE HALL" frieze over the entrance ✓, buff piers and arch with keystone ✓, steps +
 railings ✓, Meserve's dark door and red plaque immediately south ✓, quoin between them ✓. Commons 2020: buff top
 storey and banded parapet above the cornice ✓, toothed quoins ✓, Holmes rising above Meserve ✓.
+
+## Lead review round 2 (2026-12-24)
+
+### Window heads (lead review r2)
+The heads read as round arches from the street. The model was a true segmental arch (rise 0.20 on 1.55 m for
+Meserve, 0.12 on 0.78 m for Holmes); in the photos the rise is about 1/12-1/13 of the width. Now:
+storeys 1-5 0.06 on the 0.78 m windows, basement 0.08, alley windows 0.12 on 1.50 m. The soldier-course ring (millkit `offset_poly`) now ends in radial skewbacks instead of dropping to the
+springing line beside the opening, which was what made the heads look rounded at distance.
+
+### Solved compares (lead review r2: every compare camera solved, the 50 % blend must overlay)
+Solvers: `.claude/skills/site-photo-match/scripts/pose_fit.py`, the shift-lens solver
+`research/buildings/snell-library/match/pose_shift.py` for the perspective-corrected Commons Leon St photo, and
+`research/buildings/holmes-hall/match/pose_roll.py` (pose_fit + roll + principal row; tried, see notes). Landmark
+specs (`*_lm.py`, facade-u based, built into `*-lm.json`) and fits (`*-pose.json`) are in `match/`.
+Caption = source, licence, solved camera. Compares whose camera could not be solved were removed.
+
+| compare | source / licence | solver, rms | camera (shot.mjs feet y, `--exact`) |
+|---|---|---|---|
+| compare/compare-f1_0_2540190233139770.png | Mapillary 2540190233139770, CC BY-SA 4.0 | pose_fit on 6 Meserve landmarks, hfov free 87.3, 0.85 % | -151.34,0.00,203.95,211.9,15.1,56.5 |
+| compare/compare-commons-leon-st-2020.png | Commons 'Leon Street in Boston, March 2020.jpg', Edward Orde, CC BY-SA 4.0 | pose_shift, 0.68 % | -159.22,0.83,298.08,348.5,0,31.89 at 960x1896, crop rows 0-1440 |
+
+Removed (unsolved): compare-f1_1 (Mapillary 320000429522241, 2017). The photo is rolled, wide-angle and probably
+cropped; undistorted with its own camera_parameters (`match/undistort.py`, kept in git-ignored refs/) it still only
+reached 1.6-2.0 % with an impossible eye height (`match/f1_1-FAILED-*`). It remains the source for the
+"MESERVE HALL" / "39" lettering.
+
+Roll: the first r2 fit with roll free gave 7.3 deg, but de-rolling the photo either way made the blend worse; with
+the FOV free instead the fit is 0.85 % with no roll, so the "rotated" look was a wrong FOV/position, not roll.
+The re-projected 2026 panos fit hfov 83-87, not the nominal 102.3.
+
+### Open conflict (needs the owner's photo, `photo-requests.json` #1, high)
+At the solved pose the 2026 pano shows, on the Leon St face north of the entrance, wide 2-light windows with stone
+flat-arch heads on storeys 1-2, a stone water table and a wide basement window, and puts the toothed quoin and the
+entrance ~1.5 m (quoin ~3 m) further north than modelled; the Commons 2020 photo reads narrow windows. The narrow-
+window layout (lead-reviewed in r2) is kept until a frontal photo settles it.

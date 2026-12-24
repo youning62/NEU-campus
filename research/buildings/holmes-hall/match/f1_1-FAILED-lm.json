@@ -1,0 +1,80 @@
+{
+ "image": [
+  2048,
+  1152
+ ],
+ "free": [
+  "cy"
+ ],
+ "fixed": {
+  "hfov": 93.13,
+  "eye": 1.6
+ },
+ "guess": {
+  "x": -149.2,
+  "z": 211.5,
+  "eye": 1.7,
+  "yaw": 181,
+  "pitch": 10,
+  "hfov": 93.13,
+  "roll": 0
+ },
+ "landmarks": [
+  {
+   "name": "Meserve SW corner, coping",
+   "x": -145.7,
+   "z": 258.801,
+   "y": 16.5,
+   "u": 995,
+   "v": 500
+  },
+  {
+   "name": "Meserve bay 1 basement crown",
+   "x": -143.737,
+   "z": 223.846,
+   "y": 1.5,
+   "u": 545,
+   "v": 752
+  },
+  {
+   "name": "Meserve bay 1 F1 crown",
+   "x": -143.737,
+   "z": 223.846,
+   "y": 5.28,
+   "u": 585,
+   "v": 465
+  },
+  {
+   "name": "Meserve bay 2 basement crown",
+   "x": -143.879,
+   "z": 226.362,
+   "y": 1.5,
+   "u": 652,
+   "v": 762
+  },
+  {
+   "name": "Meserve bay 2 F1 crown",
+   "x": -143.879,
+   "z": 226.362,
+   "y": 5.28,
+   "u": 680,
+   "v": 530
+  },
+  {
+   "name": "Meserve bay 2 F2 crown",
+   "x": -143.879,
+   "z": 226.362,
+   "y": 9.01,
+   "u": 725,
+   "v": 310
+  },
+  {
+   "name": "Holmes frieze letters centre",
+   "x": -143.469,
+   "z": 219.287,
+   "y": 4.0,
+   "u": 180,
+   "v": 210
+  }
+ ]
+}

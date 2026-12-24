@@ -1,0 +1,41 @@
+[
+ {
+  "facade": "f1 west (Leon St) face, whole",
+  "stand": [
+   -153.5,
+   212.0
+  ],
+  "yaw": 270,
+  "what": "the whole Holmes Hall front square-on, from the stone quoins at the Lake Hall end to the 'MESERVE HALL' entrance at the south end, ground to parapet; a second close photo of the storey-1 windows left of the entrance",
+  "landmark": "on the west sidewalk of Leon St directly across from the doorway with 'MESERVE HALL' over it and '39' on the transom; step back as far as the sidewalk allows",
+  "why": "references disagree: the 2026 pano shows wide windows with stone flat-arch heads at storeys 1-2 north of the entrance, the Commons 2020 photo reads narrow windows (modelled); the entrance may sit ~1.5 m further north than modelled",
+  "priority": "high",
+  "shot": "photo-requests/1.png"
+ },
+ {
+  "facade": "f3 east (alley) face",
+  "stand": [
+   -117.5,
+   213.0
+  ],
+  "yaw": 90,
+  "what": "the whole east brick wall of Holmes Hall, all storeys and the parapet",
+  "landmark": "in the service alley behind Meserve and Holmes Halls (enter from the plaza behind Meserve), at its north end next to the heating plant with the tall chimney; face west",
+  "why": "only seen end-on from Forsyth St at 74 m: the 7-bay count, window type and any doors are inferred",
+  "priority": "med",
+  "shot": "photo-requests/2.png"
+ },
+ {
+  "facade": "f2 south return at the alley (2.5 m)",
+  "stand": [
+   -119.0,
+   230.0
+  ],
+  "yaw": 40,
+  "what": "the corner where Holmes Hall steps out past Meserve Hall into the alley, showing the short south-facing wall and the corner above Meserve's roof",
+  "landmark": "same alley, about 10 m south of the previous spot, looking north-west at the corner where the taller Holmes Hall meets Meserve",
+  "why": "no reference: modelled as plain brick",
+  "priority": "low",
+  "shot": "photo-requests/3.png"
+ }
+]
