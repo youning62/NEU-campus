@@ -1,0 +1,67 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "hfov": 102.07,
+  "eye": 2.3
+ },
+ "guess": {
+  "x": -154.5,
+  "z": 326,
+  "eye": 2.3,
+  "yaw": 105.2,
+  "pitch": 25
+ },
+ "landmarks": [
+  {
+   "name": "column -11.4 top (soffit)",
+   "x": -166.95,
+   "z": 326.71,
+   "y": 7.2,
+   "u": 637,
+   "v": 228
+  },
+  {
+   "name": "column -28 top (soffit)",
+   "x": -169.72,
+   "z": 318.98,
+   "y": 7.2,
+   "u": 1018,
+   "v": 185
+  },
+  {
+   "name": "SE end of fascia, bottom",
+   "x": -167.71,
+   "z": 343.73,
+   "y": 7.2,
+   "u": 322,
+   "v": 262
+  },
+  {
+   "name": "SE end of fascia, top",
+   "x": -167.71,
+   "z": 343.73,
+   "y": 8.5,
+   "u": 328,
+   "v": 242
+  },
+  {
+   "name": "mural wall SE end, top",
+   "x": -167.23,
+   "z": 343.93,
+   "y": 6.56,
+   "u": 100,
+   "v": 405
+  },
+  {
+   "name": "mural wall end of flat top (stair landing)",
+   "x": -165.02,
+   "z": 329.51,
+   "y": 6.56,
+   "u": 350,
+   "v": 372
+  }
+ ]
+}

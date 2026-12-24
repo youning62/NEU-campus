@@ -1,0 +1,74 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "eye": 2.3,
+  "hfov": 102.07
+ },
+ "guess": {
+  "x": -59.77,
+  "z": -2.87,
+  "yaw": 27.5,
+  "pitch": 5.1
+ },
+ "landmarks": [
+  {
+   "name": "colonnade column 0 top",
+   "x": -84.67,
+   "z": -28.1,
+   "y": 13.5,
+   "u": 564,
+   "v": 252
+  },
+  {
+   "name": "colonnade column 1 top",
+   "x": -79.98,
+   "z": -30.44,
+   "y": 13.5,
+   "u": 641.5,
+   "v": 252
+  },
+  {
+   "name": "colonnade column 2 top",
+   "x": -75.29,
+   "z": -32.78,
+   "y": 13.5,
+   "u": 717.5,
+   "v": 252
+  },
+  {
+   "name": "colonnade column 3 top",
+   "x": -70.6,
+   "z": -35.12,
+   "y": 13.5,
+   "u": 794,
+   "v": 252
+  },
+  {
+   "name": "colonnade column 4 top",
+   "x": -65.91,
+   "z": -37.45,
+   "y": 13.5,
+   "u": 870,
+   "v": 252
+  },
+  {
+   "name": "gym arch crest",
+   "x": -76.11,
+   "z": -41.2,
+   "y": 19.0,
+   "u": 700,
+   "v": 214
+  },
+  {
+   "name": "east end block top NE corner (E0B)",
+   "x": -56.9,
+   "z": -43.4,
+   "y": 14.6,
+   "u": 972,
+   "v": 220
+  }
+ ]
+}
