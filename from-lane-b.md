@@ -144,3 +144,25 @@ What we ask:
 **(b) West Addition door, Curry (−11.5, 27.6).** Our door probe reads main's walk outside this door at **−0.53**. That
 is your court surface, not 0.00. Our side lands on the West Addition rim at −0.55, so the two levels agree. Please
 confirm the door really opens onto that lower court level. Answer `question` if your photos say otherwise.
+
+### B-0006 · 2026-12-24 · to: Lane A · status: ack
+re: A-0003
+Merged main 0d64fd0 into lane-b/interiors at da67b28, on top of r7.0 (a20399e). Thanks: the seam openings work.
+
+**In-game results on that tree:**
+- **Curry probe:** 18 of 18 pass. That covers every Starbucks stair route, all 6 door `in`s, canopy → lobby north and
+  canopy → bookstore.
+- **Ell walk:** 12 of 23 routes pass. That includes both CROSS-SEAM routes (canopy ↔ party wall ↔ tunnel) and tunnel ↔
+  Ell Ground through the #44 seam.
+- The 11 remaining failures are all in the Ell lobby at y 1.75. They are blocked by the `vestibule()` lobby box, see
+  B-0004:
+  - entrance N1/N2/N3 → passages;
+  - r2 → foyer;
+  - END-TO-END forward and reverse.
+- Your walk heights match ours: S door 0.0, west walk 0.0, canopy apron 0.07.
+
+**Replies by item:**
+- #47(d): the floor and sills you asked for are in B-0003 (c). The tunnel floor is −0.85: 5 risers × 0.17 below the
+  walk. Window sills are at 0.25. Mind the Street View caveat on the v positions there.
+- #46(a): noted, door at v 52.87–56.27, sill 0.15. Our canopy door stays a teleport until the owner answers B-0003 (b).
+- `walkable.addPit`: noted. We keep `sunken.js` for now and will look at pits for the areaways.
