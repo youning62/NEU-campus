@@ -85,9 +85,7 @@ mullions, transom/hopper rail, sill flashing); 8-12 m frame + main mullion only;
 panel inside the strip recess (no frame). Spandrel joint lines and AC-grille louvres only below 8 m; roof equipment
 as plain massing (penthouse louvres / bulkhead doors removed).
 
-Compares (`compare/`, Mapillary CC BY-SA 4.0 vs game, `tools/shot.mjs --exact`, vfov 70, feet = pano height 2.3 - 1.68 + 0.15):
-f1 2162717437759163, f3 1167258102925506, f5 1798955031189333, f7 1187126350541681 (N arcade), f4 3510169259191760,
-f6 1497837965524234, f2 1715580529935786. Element check: strip counts (ends 3, long sides 12), 5 window rows,
+Compares: see Round 2 below (the round-1 compares at the stored Mapillary poses did not overlay and were removed). Element check: strip counts (ends 3, long sides 12), 5 window rows,
 7 arches per arcade, coping line, commons height and wing heights match; colours from spec.
 
 ### References per facade (fetch_mapillary indices)
@@ -98,3 +96,15 @@ f6 1497837965524234, f2 1715580529935786. Element check: strip counts (ends 3, l
 - **E wing N end, ground floor (black canopy / enclosure)**: only the 2019 perspective 527064248318455 (64 deg) and the
   edge of f7_0; size and AC units unverified.
 - Roof equipment and penthouses: BPDA only (not visible from the ground in the references).
+
+## Round 2 (lead review): solved camera poses
+- `match/f1_0_lm.py` -> `match/f1_0-lm.json` (landmarks: both coping corners, the 3 strip tops x 2 edges, both corners
+  at grade, pixels read on a grid overlay; written with `lm.py`, which turns facade-frame u/y landmarks into game x/z)
+  -> `pose_fit.py` -> `match/f1_0-pose.json`: x -30.47, z -46.40, eye 2.45 (fixed, pano rig over the 0.15 m sidewalk),
+  yaw 35.6, pitch 11.2, hfov 102.4 (fixed, reprojection), **rms 5.6 px = 0.44 % (OK)**.
+- `compare/compare-f1-solved.png` (Mapillary 1463261602569611, W wing S end + S arcade + E wing inner face): the 50 %
+  blend overlays; 3 strips, 5 window rows, coping line, arcade arches and the inner face strips line up.
+- Remaining residual: the coping corners sit 7-9 px higher in the photo than the model (strip tops fit to 2-4 px), i.e.
+  the coping may be ~0.3-0.4 m higher than 16.0 m or the strips stop lower than 14.0 m. Within tolerance; not changed
+  without a second solved view.
+- Photo requests for the missing / weak faces: `photo-requests.json` + `photo-requests/<n>.png`.

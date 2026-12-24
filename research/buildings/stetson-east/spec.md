@@ -126,8 +126,7 @@ mullions, transom/hopper rail, sill flashing); 8-12 m frame + main mullion only;
 panel inside the strip recess (no frame). Spandrel joint lines and AC-grille louvres only below 8 m; roof equipment
 as plain massing (penthouse louvres / bulkhead doors removed).
 
-Compares (`compare/`): f0 2008689136469144, f6 1635230717752894, f4 1187126350541681 (Eatery court), f10
-1130083589873861 (north court / connector), f3 1660391755868144, f8 1130083589873861.
+Compares: see Round 2 below (round-1 compares at the stored Mapillary poses did not overlay and were removed).
 
 ### References per facade (fetch_mapillary indices)
 - Frontal: f0 W wing Hemenway end, f4 Eatery (connector S), f6 E wing Speare Pl end, f10 connector N.
@@ -137,3 +136,13 @@ Compares (`compare/`): f0 2008689136469144, f6 1635230717752894, f4 118712635054
   facing WSW.
 - **No reference: f5 / f11 (short inner faces next to the connector)** and **f1 W wing WSW back face** (only Stetson
   West is visible in f1_0/f1_1). Modelled with the long-face rhythm.
+
+## Round 2 (lead review): solved camera pose
+- `match/f0_0_lm.py` -> `match/f0_0-lm.json` (both coping corners, the 3 wall sconces at 2.8 m, both corners and the
+  edges of strips 1 and 3 low on the wall) -> `pose_fit.py` -> `match/f0_0-pose.json`: x -121.10, z -207.24, eye 2.30
+  (fixed), yaw 202.0, pitch 11.1, hfov 102.4 (fixed), **rms 6.5 px = 0.51 % (OK)**.
+- `compare/compare-f0-solved.png` (Mapillary 2008689136469144, Hemenway end): overlays; strip positions (wide /
+  narrow / wide at u 4.2 / 8.2 / 11.0), sconces, coping line, N banner corner match. Strip 1 reads ~0.3 m further left
+  in the photo (residual -5 px), within tolerance.
+- Colour: strips read near-black in the photos; glass darkened to #171b1f / #1c2126 (was #20262b / #262d33).
+- Photo requests: `photo-requests.json` + `photo-requests/<n>.png`.
