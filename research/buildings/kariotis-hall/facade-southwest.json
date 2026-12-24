@@ -177,6 +177,22 @@
    "note": "under the drum"
   },
   {
+   "storey": 2,
+   "u": [
+    10.2
+   ],
+   "w": 0.6,
+   "z": [
+    3.45,
+    4.15
+   ],
+   "lights": [
+    1,
+    1
+   ],
+   "note": "small light stacked between the base cap and the 4x4 window under the drum (Mapillary 1727101782260859)"
+  },
+  {
    "storey": 3,
    "u": [
     12.9

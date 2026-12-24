@@ -1,0 +1,50 @@
+[
+ {
+  "facade": "service yard faces (inside the L)",
+  "stand": [
+   -97.0,
+   232.0
+  ],
+  "yaw": 270,
+  "what": "the yard walls: west face of the north wing, north face of the west wing, the inner corner; windows, doors, bands",
+  "landmark": "West side of Shillman Hall: enter the service yard between the building's two wings (if open) and face east, then turn to face north",
+  "why": "no public view; brick, bands, one window column each and service doors are inferred",
+  "priority": "high"
+ },
+ {
+  "facade": "SW tower + pier, frontal",
+  "stand": [
+   -98.0,
+   290.0
+  ],
+  "yaw": 5,
+  "what": "the south brick tower with the bronze seal and the stone strip with narrow windows beside it, square-on, plus the start of the curved glass wall",
+  "landmark": "Centennial Common: stand on the brick path about 25 m south of the brick tower with the round bronze seal (west end of the curved glass building) and face north",
+  "why": "the pose fit of Commons 03 suggests the stone pier is about 1.8 m wide (model 2.6 m) and that the tower coping runs over it",
+  "priority": "med"
+ },
+ {
+  "facade": "arc, east half (columns and ground floor)",
+  "stand": [
+   -55.0,
+   262.0
+  ],
+  "yaw": 55,
+  "what": "the east half of the curved glass front at ground level: the round columns under the fascia, the ground-floor windows and doors",
+  "landmark": "Forsyth St sidewalk at the corner of Centennial Common, opposite the east end of the curved glass front; face north-west along the colonnade",
+  "why": "columns observed on the west half only (line 2 empty); the east half column count is assumed",
+  "priority": "med"
+ },
+ {
+  "facade": "west face",
+  "stand": [
+   -125.0,
+   255.0
+  ],
+  "yaw": 267,
+  "what": "the plain brick west wall with its bands and window column",
+  "landmark": "Path west of Shillman Hall (between it and the next building to the west); face east toward the brick wall",
+  "why": "only a far 45 m view exists",
+  "priority": "low"
+ }
+]

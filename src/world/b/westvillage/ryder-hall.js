@@ -9,7 +9,9 @@
 // Facades (Mapillary 2017-2026 + Commons 2008): converted-industrial red-brown brick with brick piers, large white-framed
 // steel-look windows (wide: 4 lights + heavy centre mullion, 3 rows), deep cast-stone lintel blocks over every window,
 // cast-stone plinth with pier bases. North entrance = white gabled portico with a dark-red pediment ("Northeastern").
-// West (Leon St) SW tower bay = wooden door in a cast-stone surround with hood + name plaque.
+// West (Leon St) SW tower bay = wooden door in a cast-stone surround with hood + blank plaque.
+// GEOMETRY LIVES IN BLENDER (round 3): research/buildings/ryder-hall/facades.py -> assets/blender/westvillage/ryder-hall.blend
+// -> assets/glb/westvillage/ryder-hall.glb. The kit geometry below is the ?noglb fallback; colliders and label are live.
 import { getKit, Kit } from './_kit/index.js';
 
 export const meta = {
@@ -63,7 +65,7 @@ export async function build(ctx) {
   const TYPES = {
     W: { w: 3.3, v: 3, h: 2, bay: 4.3, centre: true },
     N: { w: 1.5, v: 1, h: 2, bay: 2.3 },
-    M: { w: 2.0, v: 2, h: 2, bay: 2.0 },
+    M: { w: 1.6, v: 2, h: 2, bay: 1.6 },
   };
   /** lay out a bay sequence from u0: tokens 'W','N' (one window per bay) or numbers (solid pier width) or
    *  'D' (8.15 m double bay: two wide windows). Returns openings [{c, t}] and end u. */
@@ -170,24 +172,25 @@ export async function build(ctx) {
   // ============================================================== NORTH facade (Centennial Common), a = NE, b = NW
   const fN = kit.frame(P.NE, P.NW);           // 74.35 m
   {
-    const A = lay(0.9, ['W', 'W', 'W', 'W', 'W', 'W', 'W', 'N']);           // -> 33.3
-    const C = lay(38.7, ['W', 'W', 'W', 'W', 'W', 'W', 'W', 'W']);           // -> 73.1 (+1.25 corner pier)
-    run(fN, 0, 33.3, A.open, [0, 1, 2], TOP3, PAR3);
-    run(fN, 38.7, fN.len, C.open, [0, 1, 2], TOP3, PAR3);
-    // central entry bay (u 33.3-38.7, projects 0.35, up to 14.3) with the portico
-    const G = bayFrame(fN, P.NE, 33.3, 38.7, 0.35, 0, 14.3);
-    const Eo = [{ c: 2.7, t: 'M' }];
-    run(G, 0, G.len, Eo, [0, 1, 2], 14.3, 14.3, { skip: (op, fi) => fi === 0, doors: [{ c: 2.7, w: 2.0, h: 2.8, type: 'double' }] });
+    // round 3 (Commons 2008 frontal, 53 px/m on the W windows): 7 W + N, a 3.2 m entry bay, then 9 W
+    const A = lay(0.9, ['W', 'W', 'W', 'W', 'W', 'W', 'W', 'N']);           // -> 33.3 (wall run stops at the bay, 32.0)
+    const C = lay(34.8, ['W', 'W', 'W', 'W', 'W', 'W', 'W', 'W', 'W']);      // -> 73.5 (corner pier 1.35)
+    run(fN, 0, 32.0, A.open, [0, 1, 2], TOP3, PAR3);
+    run(fN, 35.2, fN.len, C.open, [0, 1, 2], TOP3, PAR3);
+    // entry bay (u 32.0-35.2, projects 0.35, up to 14.3); the portico stands on the main wall at u 31.95
+    const G = bayFrame(fN, P.NE, 32.0, 35.2, 0.35, 0, 14.3);
+    const Eo = [{ c: 1.6, t: 'M' }];
+    run(G, 0, G.len, Eo, [0, 1, 2], 14.3, 14.3, { skip: (op, fi) => fi === 0, doors: [{ c: 1.0, w: 1.3, h: 2.8, type: 'double' }] });
     // raised bay box over the roof (BPDA 14.5 level, 5 m deep) + glass pyramid skylight (Commons 2008)
     const ins = (u, w) => fN.L(u, 0, w);
-    { const F2 = kit.frame([ins(33.3, -5)[0], ins(33.3, -5)[2]], [ins(33.3, 0)[0], ins(33.3, 0)[2]]); kit.quad(F2, wallB, 'n', 0, F2.len, ROOF3, 14.3, 0, 0); }
-    { const F3 = kit.frame([ins(38.7, 0)[0], ins(38.7, 0)[2]], [ins(38.7, -5)[0], ins(38.7, -5)[2]]); kit.quad(F3, wallB, 'n', 0, F3.len, ROOF3, 14.3, 0, 0); }
-    { const F4 = kit.frame([ins(38.7, -5)[0], ins(38.7, -5)[2]], [ins(33.3, -5)[0], ins(33.3, -5)[2]]); kit.quad(F4, wallB, 'n', 0, F4.len, ROOF3, 14.3, 0, 0); }
-    kit.fbox(fN, roofB, 33.3, 38.7, 14.28, 14.3, -5, 0.35, 'u');
-    pyramid(fN.L(36.0, 14.3, -2.3), 1.75, 3.2);
-    portico(G, 2.7);
-    // wall lanterns either side of the entry bay (orange lights in the Commons photo)
-    for (const u of [31.6, 40.4]) { const p = fN.L(u, 0, 0.08); B.box(0.25, 0.35, 0.16, p[0], 3.0, p[2], Math.atan2(fN.n[0], fN.n[1]), 'lamp'); }
+    { const F2 = kit.frame([ins(32.0, -5)[0], ins(32.0, -5)[2]], [ins(32.0, 0)[0], ins(32.0, 0)[2]]); kit.quad(F2, wallB, 'n', 0, F2.len, ROOF3, 14.3, 0, 0); }
+    { const F3 = kit.frame([ins(35.2, 0)[0], ins(35.2, 0)[2]], [ins(35.2, -5)[0], ins(35.2, -5)[2]]); kit.quad(F3, wallB, 'n', 0, F3.len, ROOF3, 14.3, 0, 0); }
+    { const F4 = kit.frame([ins(35.2, -5)[0], ins(35.2, -5)[2]], [ins(32.0, -5)[0], ins(32.0, -5)[2]]); kit.quad(F4, wallB, 'n', 0, F4.len, ROOF3, 14.3, 0, 0); }
+    kit.fbox(fN, roofB, 32.0, 35.2, 14.28, 14.3, -5, 0.35, 'u');
+    pyramid(fN.L(33.6, 14.3, -2.3), 1.25, 3.6);
+    portico(fN, 31.95);
+    // wall lanterns (orange lights in the Commons photo, u 27.75 / 42.75)
+    for (const u of [27.75, 42.75]) { const p = fN.L(u, 0, 0.08); B.box(0.25, 0.35, 0.16, p[0], 3.0, p[2], Math.atan2(fN.n[0], fN.n[1]), 'lamp'); }
   }
   // glass pyramid: apex above centre c (world [x,y,z]), half-base hb, height h — axis-aligned to the building
   function pyramid(c, hb, h) {
@@ -273,7 +276,7 @@ export async function build(ctx) {
     kit.fbox(G, trimB, dc - 1.25, dc + 1.25, 3.4, 3.48, 0, 0.22, 'nlru');
     kit.fbox(G, trimB, dc - 1.0, dc + 1.0, 4.05, 4.55, 0, 0.04, 'nlrud');
     const pp = G.L(dc, 0, 0.06), rot = Math.atan2(G.n[0], G.n[1]);
-    B.sign('RYDER HALL', { x: pp[0], z: pp[2], y: 4.2, h: 0.2, rotY: rot, style: 'serif' });
+    void pp; // the plaque text is not legible in any reference: blank plaque (spec.md)
     const lp = G.L(dc + 1.6, 0, 0.08); B.box(0.22, 0.32, 0.15, lp[0], 2.6, lp[2], rot, 'lamp');
     ctx.colliders.addBox(G.L(dc, 0, 0.15)[0], G.L(dc, 0, 0.15)[2], 2.7, 0.3, rot, 0, 3.5);
   }

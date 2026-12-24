@@ -45,9 +45,74 @@ No lettering is legible in any reference. The plaque above the entrance doors is
 - The low glazed part at the far west in the 2017/2026 Leon St views is modelled as the BPDA 10.5 m stair tower. Its exact
   plan (Esri shows a rounded top) could not be measured.
 
-## Blender (source of truth)
-assets/blender/westvillage/kariotis-hall.blend -> assets/glb/westvillage/kariotis-hall.glb, made by the headless generator
-.agent/kariotis-hall/build.py (reads facade-southwest.json and facade-arc.json). The wall skin is built per run (chord,
-true arc, drum arc, tower loop) with real reveals around every opening, modelled frames and grids, proud bands, cornice and
-quoins. Everything is one object with 10 materials, about 12.1k tris, and a 0.68 MB GLB. The JS module keeps the colliders
-(plan polygon, stair tower, drum from 6.8 m up), the label and a plain ?noglb fallback.
+## Blender (source of truth), facade campaign 2026-12-23
+`research/buildings/kariotis-hall/facades.py` (headless bpy, with the shared helper `bkit.py` next to it) rebuilds
+`assets/blender/westvillage/kariotis-hall.blend` from scratch, reading `facade-southwest.json` and `facade-arc.json`:
+```
+blender -b --factory-startup --python research/buildings/kariotis-hall/facades.py
+blender -b assets/blender/westvillage/kariotis-hall.blend --python tools/blender/blend2glb.py -- assets/glb/westvillage/kariotis-hall.glb
+```
+Everything is geometry, no photo textures: the wall skin is built per facet (chord, true arc broken at the window
+edges, drum facets 0.57 m = one ribbon column, tower faces), with
+- real reveals (0.12 m) around every opening, white frames, mullion/transom grids and cast-stone sills;
+- a rusticated base made of proud 0.6 m courses with recessed horizontal joints (the vertical joints are a small
+  procedural block map);
+- proud cast-stone base cap and bands, frieze, a projecting cornice and a dark metal coping/fascia (0.3 m);
+- toothed quoins at the SE corner (both faces);
+- the cantilevered drum: soffit band and underside, two ribbon tiers with 4-row grids, a cornice lip and a top cap;
+- the entrance recess (1.0 m) with the door pair, a gridded storefront, a blank dark plaque, downlights and a step;
+- the glazed stair tower with two curtain tiers;
+- the roof (14.5), the C-shaped curl (top rises 16.0 to 18.4), the ridge strip, units and a hatch.
+
+Round 3 change from the references: a small single light was added under the 4x4 window below the drum
+(u 10.2, z 3.45-4.15; Mapillary 1727101782260859 shows three openings stacked there).
+
+| | before (round 2 GLB) | after (round 3) |
+|---|---|---|
+| triangles | 12,091 | 5,903 (after detail by height) |
+| draw calls (primitives) | 10 | 10 |
+| materials | 10 | 10 (kariotisBrick, kariotisBaseStone, kariotisCastStone, kariotisFrameWhite, glassKariotis, glassLitKariotis, kariotisDarkMetal, kariotisRoof, kariotisRoofMech, lampKariotis) |
+
+Budget: medium (4 storeys, under 60 m frontage), 40k. Well inside.
+
+## References per facade (round 3)
+| facade | references | compare |
+|---|---|---|
+| SW chord (main) | Mapillary 1691654485938371, 1727101782260859, 1731766615201008 (2026-11 panoramas) | `compare/sw-1691654485938371.png`, `compare/sw-1727101782260859.png`, `compare/leon-1731766615201008.png` |
+| SE corner and the first ~8 m of the arc | Mapillary 1492392956190587 | `compare/se-1492392956190587.png` |
+| Curved N/E face beyond the first ~8 m (about 40 m of the 47.6 m arc) | **none**: it faces the closed Knowles courtyard and the drive to Dockser Hall; no public Mapillary or Commons view. Window columns every 4.8 m are inferred from the SE end | none |
+| Stair tower W face | only seen edge-on in 1691654485938371 / 1731766615201008 | (in the SW compares) |
+| Roof | BPDA 2023 ortho, BPDA massing, Esri (reference only) | none |
+
+Pano poses carry 3 to 7 m of GPS error and up to about 10 degrees of rotation error. Each compare caption gives the
+nudged game pose (feet height 0.62 m = eye 2.3 m, `--exact`).
+
+**Owner photo requests:** the curved north/east face from inside the Knowles courtyard (stand by the Knowles
+entrance and face south-east), and the stair-tower west face from the Leon St walk (face east).
+
+
+## Round 3b (lead follow-up, 2026-12-24)
+
+### Detail by height (owner standard, 2026-12-23)
+`bkit.opening()` picks the detail from the sill height:
+- **zone A** (sill below 7.8 m): full detail. Reveals, perimeter frames, every mullion and transom, sills and lintels.
+- **zone B** (7.8 to 10.8 m, floor 3): reveals, a frame and the main (vertical) mullions; no transoms.
+- **zone C** (from 10.8 m, floor 4 and up): one inset dark-glass panel at the real reveal depth with a flat frame;
+  lintels and sills reduced to their visible faces.
+
+Bands, cornices and parapets stay simple extrusions. Bay and window counts are unchanged.
+
+### Pose fits (`pose/*.json`, `.claude/skills/site-photo-match/scripts/pose_fit.py`)
+| compare | status |
+|---|---|
+| `compare/sw-1727101782260859.png` | **BAD** (rms 4.2 %). The base windows and the storey-2 windows fit, but the storey-3/4 4x4 windows and the slot do not land where `facade-southwest.json` puts them. The round-2 window layout above the storey-2 band is in doubt (which storey each 4x4 window and the slot are on, and the u 12.9 column). The compare keeps the pano pose. |
+| `compare/se-1492392956190587.png` | not solved: a steep, wide view (leaning verticals) gave no reliable landmark identification (rms 9 %). The compare keeps a hand-nudged pose. |
+| `compare/sw-1691654485938371.png`, `compare/leon-1731766615201008.png` | not solved (hand-nudged poses, in the captions) |
+
+The SW face needs a frontal photo (photo request 2) before the upper window layout is changed.
+
+### Photo requests
+`photo-requests.json` (3 entries; each stand point is verified by a game shot in `photo-requests/<n>.png`):
+1. the curved N/E face from the courtyard (high);
+2. the SW face square-on (high);
+3. the stair tower west face (med).
