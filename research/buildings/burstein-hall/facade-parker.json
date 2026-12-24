@@ -1,11 +1,95 @@
 {
-  "building": "burstein-hall", "osm": "w29742597", "facade": "parker",
-  "note": "u from a (NE tip, after the 1.77 m chamfer) south to b (Rubenstein's Parker St corner). Refs f1_0, f1_1 (2026, close, grey paint), f1_2..f1_4 (2024, murals since painted over), f2_2 (tip). Positions from ray-casting the pano poses (+-1 m).",
-  "a": [-285.3, 123.8], "b": [-301.3, 155.6], "len": 35.6,
-  "colour": "#5c5b57", "all_painted": true,
-  "heights": "as huntington (cornice wraps the corner)",
-  "pilasters": { "u": [0.35, 12.3, 21.5, 30.7, 35.25], "w": 0.6, "proj": 0.2 },
-  "panel_mouldings": { "h_lines": [0.35, 2.75, 3.6], "v_pitch": 2.0, "note": "only the recess bay has the 2 m grid and the 2.75 line; other bays are single large panels", "w": 0.07, "proj": 0.035 },
-  "recess": { "u": [24.6, 27.8], "z": [0.0, 2.95], "depth": 0.4, "note": "former opening, infilled at the back" },
-  "chamfer": { "a": [-286.6, 122.6], "b": [-285.3, 123.8], "len": 1.77, "plain": true }
+ "building": "burstein-hall",
+ "osm": "w29742597",
+ "facade": "parker",
+ "note": "u from a (NE tip, after the 1.77 m chamfer) south to b (Rubenstein's Parker St corner). Refs f1_0, f1_1 (2026, close, grey paint), f1_2..f1_4 (2024, murals since painted over), f2_2 (tip). Positions from ray-casting the pano poses (+-1 m).",
+ "a": [
+  -285.3,
+  123.8
+ ],
+ "b": [
+  -301.3,
+  155.6
+ ],
+ "len": 35.6,
+ "colour": "#5c5b57",
+ "all_painted": true,
+ "heights": "as huntington (cornice wraps the corner)",
+ "pilasters": {
+  "u": [
+   0.35,
+   5.85,
+   11.4,
+   16.7,
+   22.5,
+   28.3,
+   35.25
+  ],
+  "w": 0.5,
+  "proj": 0.2
+ },
+ "panel_mouldings": {
+  "h_lines": [
+   0.35,
+   2.75,
+   3.6
+  ],
+  "v_pitch": 2.0,
+  "note": "only the recess bay has the 2 m grid and the 2.75 line; other bays are single large panels",
+  "w": 0.07,
+  "proj": 0.035
+ },
+ "recess": {
+  "u": [
+   24.45,
+   26.5
+  ],
+  "z": [
+   0.0,
+   2.7
+  ],
+  "depth": 0.4,
+  "note": "former opening, infilled at the back"
+ },
+ "chamfer": {
+  "a": [
+   -286.6,
+   122.6
+  ],
+  "b": [
+   -285.3,
+   123.8
+  ],
+  "len": 1.77,
+  "plain": true
+ },
+ "note_r2": "Round 2 (2026-12-23): positions re-measured by ray-casting from the SOLVED pose of pano 1491050702900014 (match/f1_0s.json: x -289.89 z 144.30 eye 1.76, anchored on the Rubenstein corner; the Mapillary GPS was 3.4 m too far east, which had stretched every u by ~1.45). Observed: pilasters 11.4, 16.7, 22.5, 28.3 (pitch ~5.7); 5.85 inferred from the pitch; 0.35 and 35.25 kept from round 1. Recess 24.45-26.5, top 2.7. Door 31.0-33.0 (h 2.75, white sign over it). Wall louvre at u 8.1, y 2.8-3.35.",
+ "door": {
+  "u": [
+   31.0,
+   33.0
+  ],
+  "h": 2.75,
+  "rec": 0.25,
+  "sign": {
+   "u": [
+    31.2,
+    31.9
+   ],
+   "y": [
+    2.85,
+    3.05
+   ]
+  }
+ },
+ "louvre": {
+  "u": [
+   7.8,
+   8.4
+  ],
+  "y": [
+   2.8,
+   3.35
+  ]
+ }
 }

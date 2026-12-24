@@ -1,0 +1,68 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "hfov": 102.6,
+  "eye": 2.3
+ },
+ "guess": {
+  "x": 149.3,
+  "z": -241.03,
+  "eye": 2.3,
+  "yaw": 68.1,
+  "pitch": 3.8,
+  "hfov": 102.6
+ },
+ "landmarks": [
+  {
+   "x": 128.877,
+   "z": -236.128,
+   "y": 19.17,
+   "name": "SE gable apex (ridge)",
+   "u": 283,
+   "v": 60
+  },
+  {
+   "x": 132.702,
+   "z": -240.286,
+   "y": 13.8,
+   "name": "SE gable NE shoulder at eave",
+   "u": 345,
+   "v": 100
+  },
+  {
+   "x": 128.964,
+   "z": -233.194,
+   "y": 8.6,
+   "name": "narthex porch gable apex",
+   "u": 175,
+   "v": 268
+  },
+  {
+   "x": 134.1,
+   "z": -239.0,
+   "y": 6.95,
+   "name": "narthex merlons, NE end",
+   "u": 290,
+   "v": 298
+  },
+  {
+   "x": 130.681,
+   "z": -235.283,
+   "y": 6.95,
+   "name": "narthex merlons, SW end",
+   "u": 212,
+   "v": 296
+  },
+  {
+   "x": 117.639,
+   "z": -262.022,
+   "y": 19.17,
+   "name": "NE transept gable apex",
+   "u": 700,
+   "v": 215
+  }
+ ]
+}

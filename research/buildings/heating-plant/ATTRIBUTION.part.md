@@ -1,1 +1,2 @@
 - Northeastern Central Heating Plant (facade campaign 2026-12-23): Mapillary image 1153031427511833 (2026-11-23, chimney from Field St), https://www.mapillary.com/app/?pKey=1153031427511833, CC-BY-SA 4.0, Mapillary contributors; BPDA 3D massing BOS-BNXHG-R6785-2FYUZ and 2023 ortho (PDDL). Esri World Imagery viewed for reference only (not stored).
+- Northeastern Central Heating Plant (round 3): Mapillary image 2056222921599488 (2026-11-23, service lane, SE corner of the plant), https://www.mapillary.com/app/?pKey=2056222921599488, CC-BY-SA 4.0, Mapillary contributors.

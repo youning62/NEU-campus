@@ -105,3 +105,19 @@ compare-f0-1850508149316314.png, compare-f1-885571637978452.png, compare-f7-1023
 **Detail by height (lead standard 2026-12-23):** zone A (< 8 m: base, grilles, first two spandrel rows) keeps the full
 spandrel section and sealant joints; zone B (8-12 m) spandrels keep cap + groove, no joints; zone C (> 12 m) spandrels are
 plain extrusions with the projecting cap, roof fence posts every 2.4 m, stair-tower transoms one per landing above 12 m.
+
+## Lead review round 2 (2026-12-24)
+- Precast colour beige `precast_beige` #c8b9a0 (was brown #a99284).
+- Stair tower: red diagonal braces, red edge trims and the red ridge removed (not in the photos); ridge now aluminium.
+  The red band at ~3.8 m on the tower's SE door face and the red stair inside come from the owner photos via the walk
+  GLB (gen_walk_blend.py) and are unchanged.
+- Every compare is shot at a camera solved with `pose_fit.py` (landmarks: building corners, pier lines, parapet
+  top 16.6 m, stair-tower corners and gable apex; panorama crops at their fixed hfov 102.07):
+  | compare | landmarks file | rms | verdict |
+  |---|---|---|---|
+  | compare-f0-1850508149316314 | match/f0-1850508149316314-lm.json | 1.26 % | OK |
+  | compare-f1-885571637978452 | match/f1-885571637978452-lm.json (eye 2.3 fixed) | 1.72 % | CHECK |
+  | compare-f7-1023802734085525 | match/f7-1023802734085525-lm.json (eye 2.3 fixed) | 1.61 % | CHECK |
+  The 2017 photo 265176005293670 could not be solved (wide-angle dash cam, rms 3.6-4 % BAD;
+  match/f7-265176005293670-lm-FAILED.json) and its compare was removed.
+- Photo requests for the missing / weak facades: `photo-requests.json`, verification shots in `photo-requests/`.

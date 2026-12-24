@@ -340,7 +340,8 @@ class Geo:
                 cu0 = u0 + c * bw
                 s.lquad(s.glass_key(litP, glass), e, cu0, cu0 + bw, ry0, ry0 + fh, -rec)
                 if spandrel:
-                    s.lquad(spandrel[2], e, cu0, cu0 + bw, ry0 + spandrel[0] * fh, ry0 + spandrel[1] * fh, -rec + 0.003)
+                    for sp in (spandrel if isinstance(spandrel, list) else [spandrel]):
+                        s.lquad(sp[2], e, cu0, cu0 + bw, ry0 + sp[0] * fh, ry0 + sp[1] * fh, -rec + 0.003)
         # mullions (full height), transoms between. Detail by height: boxes below ZC, flat front strips above
         # (same width/colour read from the ground), in-row transoms only below ZC.
         ys_split = [y for y in (y0, min(max(ZC, y0), y1), y1)]

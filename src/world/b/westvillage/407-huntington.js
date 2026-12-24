@@ -16,7 +16,7 @@ export const meta = {
 export const replaces = ['w29615859'];
 
 // round corner towers (centre x, z, radius, top) — must match the Blender model (facade-all.json "towers")
-const TOWERS = [[-209.14, 41.61, 2.4, 18.7], [-172.35, 22.27, 2.3, 19.6], [-208.66, 3.89, 2.4, 18.7], [-224.44, 34.6, 1.8, 17.55]];
+const TOWERS = [[-209.14, 41.61, 2.4, 18.7], [-172.35, 22.27, 2.3, 19.6], [-208.66, 3.89, 2.4, 18.7], [-224.44, 34.6, 2.2, 18.7]];   // SW: r3, full drum (f6_0)
 // NE entrance canopy posts (f1, u 4.4 / 6.8, 2.5 m out)
 const POSTS = [[-171.82, 17.96], [-173.92, 16.79]];
 // angled bays (centre x, z of the 0.9 m projection, width, rotY facing out) — f0 x3, f6 x2

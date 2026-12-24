@@ -1,0 +1,84 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "_ref": "research/buildings/407-huntington/mapillary/f1_1_29682248004799599.jpg (Mapillary pano reprojection, vfov 70)",
+ "fixed": {
+  "eye": 2.3,
+  "hfov": 102.4
+ },
+ "guess": {
+  "x": -150.89,
+  "z": 18.85,
+  "eye": 2.3,
+  "yaw": 85.0,
+  "pitch": 12.5,
+  "hfov": 102.4
+ },
+ "landmarks": [
+  {
+   "name": "NE tower, window column facing the corner, row centre y 0.65",
+   "x": -170.05,
+   "z": 22.29,
+   "y": 0.65,
+   "u": 530,
+   "v": 532
+  },
+  {
+   "name": "NE tower, window column facing the corner, row centre y 2.8",
+   "x": -170.05,
+   "z": 22.29,
+   "y": 2.8,
+   "u": 536,
+   "v": 443
+  },
+  {
+   "name": "NE tower, window column facing the corner, row centre y 5.45",
+   "x": -170.05,
+   "z": 22.29,
+   "y": 5.45,
+   "u": 545,
+   "v": 342
+  },
+  {
+   "name": "NE tower, window column facing the corner, row centre y 8.15",
+   "x": -170.05,
+   "z": 22.29,
+   "y": 8.15,
+   "u": 552,
+   "v": 248
+  },
+  {
+   "name": "NE tower, window column facing the corner, row centre y 10.85",
+   "x": -170.05,
+   "z": 22.29,
+   "y": 10.85,
+   "u": 556,
+   "v": 164
+  },
+  {
+   "name": "NE tower, window column facing the corner, row centre y 13.7",
+   "x": -170.05,
+   "z": 22.29,
+   "y": 13.7,
+   "u": 560,
+   "v": 83
+  },
+  {
+   "name": "f1 red canopy (u 5.6), top front centre",
+   "x": -174.1,
+   "z": 19.58,
+   "y": 3.4,
+   "u": 645,
+   "v": 447
+  },
+  {
+   "name": "f1 fire escape (u 12.4-15.8), centre line",
+   "x": -181.5,
+   "z": 15.45,
+   "y": 8.0,
+   "u": 702
+  }
+ ]
+}

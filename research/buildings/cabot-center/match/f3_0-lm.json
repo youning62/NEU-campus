@@ -1,0 +1,82 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "hfov": 102.27,
+  "eye": 2.3
+ },
+ "guess": {
+  "x": -32.76,
+  "z": -17.91,
+  "eye": 2.3,
+  "yaw": 209.7,
+  "pitch": 3.9,
+  "hfov": 102.27
+ },
+ "landmarks": [
+  {
+   "name": "EXPERIENCE panel top-left",
+   "x": -34.643,
+   "z": -2.954,
+   "y": 2.45,
+   "u": 964.6,
+   "v": 373
+  },
+  {
+   "name": "EXPERIENCE panel bottom-left",
+   "x": -34.643,
+   "z": -2.954,
+   "y": 1.67,
+   "u": 964.6,
+   "v": 400
+  },
+  {
+   "name": "EXPERIENCE panel top-right",
+   "x": -37.154,
+   "z": -7.393,
+   "y": 2.45,
+   "u": 1199,
+   "v": 365
+  },
+  {
+   "name": "EXPERIENCE panel bottom-right",
+   "x": -37.154,
+   "z": -7.393,
+   "y": 1.67,
+   "u": 1199,
+   "v": 415
+  },
+  {
+   "name": "annex ribbon west end, grade",
+   "x": -17.876,
+   "z": 25.601,
+   "y": 0.0,
+   "u": 645,
+   "v": 385
+  },
+  {
+   "name": "Barletta pool hall NE corner (HE), coping top, seen behind the annex",
+   "x": 10.5,
+   "z": 32.8,
+   "y": 15.45,
+   "u": 511,
+   "v": 269
+  }
+ ],
+ "project": [
+  {
+   "name": "Cabot annex N face east end, coping top",
+   "x": -2.3,
+   "z": 16.7,
+   "y": 7.92
+  },
+  {
+   "name": "Cabot annex N face west end, coping top",
+   "x": -18.4,
+   "z": 25.9,
+   "y": 7.92
+  }
+ ]
+}

@@ -73,3 +73,31 @@ roof #4d4e4f, portal white #d9d9d4, sign charcoal #2f3133, awning #a7424d.
 ## Notes
 - The JS module still carries the old kit geometry as the `?noglb` fallback; colliders, label and teleport are
   unchanged.
+
+## Round 2 (lead review 2026-12-23): solved poses and fixes
+Every compare camera is solved with `pose_fit.py` from landmarks read off gridded copies of the photo; landmark
+files, fitted poses and the layout-fit scripts are in `match/` (`lm.py` model layout, `make_lm.py` arc landmark files,
+`fit_se_bay.py`, `fit_greenleaf_1d.py`).
+
+| compare | photo | rms | verdict | game cam |
+|---|---|---|---|---|
+| forsyth-arc-portal | Mapillary 1821189632333981 | 1.40 % | OK | -58.19,0.62,175.67,116.2,21.9,69.6 |
+| forsyth-arc-awning | Mapillary 1425762522635642 | 1.69 % | CHECK (eye fixed 2.3 m; freeing it is degenerate) | -50.61,0.62,210.03,89.3,11.9,69.6 |
+| pavilion-greenleaf | Mapillary 1196972270740243 (4:3, hfov 69.3) | 0.91 % | OK | -73.24,0.35,146.24,154.4,12.4,54.7 at 1280x960 |
+
+Model changes found by the solves:
+- **Entrance portal** (f6_0): white metal box 3.4 m wide, 4.0 m tall, projecting 1.3 m, 0.65 m head, 0.3 m jambs,
+  white inner faces and soffit with two downlights, dark deep vestibule; plywood panel against the wall just south;
+  "Nightingale Hall" panel 2.2 x 0.4 m at 4.35-4.75 m, 0.5 m south of the portal centre, with a red logo mark.
+- **Forsyth arc F1**: windows run from 0.8 m to a 4.0 m spring line (rails at 1.55 and 3.0 m); there is no basement
+  row on the arc (the pavilion and Greenleaf keep their basement windows and water table).
+- **SE corner bay** is 4.6 m (1.2 m corner pier, 2.2 m window), not narrow (f4_0 fit, rms 1.26 %); the other 12 arc
+  bays are 3.55 m. The dark arched doorway stays in bay 9.
+- **Greenleaf pavilion** (f8_2 1-D fit, rms 3.9 px; confirmed by f8_0 and f8_3): corner quoin | 1.75 m window with
+  keystones | quoin (3.84 m) | two 1.7 m windows | quoin (10.14 m) | 1.7 m window with keystones | quoin (13.52 m);
+  then 7 regular bays of 2.05 m with 1.2 m windows. (Round 1 had the corner window missing on this side.)
+- GLB now 33,883 tris / 14 materials.
+
+Compares `compare-forsyth-arc-far-*` and `compare-pavilion-forsyth-*` were removed (not solvable to the standard:
+far view has too few resolvable landmarks, the Forsyth pavilion close-up has no corner in frame).
+Photo requests for the missing facades: `photo-requests.json` (+ game views in `photo-requests/`).

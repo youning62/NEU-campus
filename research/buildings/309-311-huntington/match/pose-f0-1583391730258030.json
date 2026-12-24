@@ -1,0 +1,75 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "hfov": 102.45,
+  "eye": 2.3
+ },
+ "guess": {
+  "x": 157.95,
+  "z": -145.38,
+  "eye": 2.3,
+  "yaw": 70.3,
+  "pitch": 8.9
+ },
+ "landmarks": [
+  {
+   "name": "303 party corner, 303 belt top",
+   "x": 152.7,
+   "z": -150.2,
+   "y": 5.3,
+   "u": 838,
+   "v": 244
+  },
+  {
+   "name": "309A flat-bay F3 window centre, sill",
+   "x": 151.32,
+   "z": -149.43,
+   "y": 8.6,
+   "u": 782,
+   "v": 144
+  },
+  {
+   "name": "309A flat-bay F3 window centre, head",
+   "x": 151.32,
+   "z": -149.43,
+   "y": 10.25,
+   "u": 782,
+   "v": 78
+  },
+  {
+   "name": "309A bow E facet F3 window, sill",
+   "x": 149.36,
+   "z": -147.45,
+   "y": 8.6,
+   "u": 682,
+   "v": 178
+  },
+  {
+   "name": "309A bow E facet F3 window, head",
+   "x": 149.36,
+   "z": -147.45,
+   "y": 10.25,
+   "u": 682,
+   "v": 103
+  },
+  {
+   "name": "311 bow E facet F4 window, sill",
+   "x": 142.49,
+   "z": -142.85,
+   "y": 11.7,
+   "u": 492,
+   "v": 170
+  },
+  {
+   "name": "311 bow E facet F4 window, head",
+   "x": 142.49,
+   "z": -142.85,
+   "y": 13.35,
+   "u": 492,
+   "v": 128
+  }
+ ]
+}

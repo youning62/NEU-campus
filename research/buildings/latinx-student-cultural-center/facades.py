@@ -184,16 +184,16 @@ boolean(mass2, well('roof2', P2, R2, H2 + 1))
 boolean(massL, well('roofL', PL, RL, HL + 1))
 
 # ================================================================== WINDOWS
-GF, UF = (1.4, 3.5), (4.8, 7.1)      # sill/head heights (Commons photo, scaled to the 8.06 m parapet)
+GF, UF = (1.5, 3.45), (4.85, 6.8)   # sill/head heights: metric front views rectified with the solved Commons pose (round 2)
 REC = 0.22                            # recess depth of the glazing plane
 # (frame, s0, s1, sashes, floors)
 WINS = [
     (FW, 2.0, 5.1, 3, (GF, UF)),          # 3-light group next to the NW corner
     (FW, 9.45, 15.75, 6, (GF, UF)),       # 6-light group (inside the painted "school house")
-    (FW, 18.4, 19.25, 1, ((1.5, 3.35),)), # low wing, 2 single sashes
-    (FW, 20.1, 20.95, 1, ((1.5, 3.35),)),
-    (FN, 1.1, 1.95, 1, (GF, UF)),         # narrow window near the NE corner
-    (FN, 4.3, 7.25, 3, (GF, UF)),         # 3-light group
+    (FW, 18.6, 19.3, 1, ((1.5, 3.3),)),   # low wing, 2 single sashes (rectified W view)
+    (FW, 20.3, 21.0, 1, ((1.5, 3.3),)),
+    (FN, 0.9, 1.6, 1, (GF, UF)),          # narrow window near the NE corner (rectified N view)
+    (FN, 4.1, 7.0, 3, (GF, UF)),          # 3-light group
     # E wall: no reference photo exists (not visible from public ways) -> plain wall, no invented openings (spec.md)
 ]
 cut_by_mass = {'mass_2storey': [], 'mass_lowwing': []}
@@ -239,13 +239,15 @@ for mname, cs in cut_by_mass.items():
 # ================================================================== ENTRANCE (S face of the low wing)
 DOOR = (2.6, 3.55)                    # s along FS
 LAND_Y = 0.6
-mbc = MB(); mbox(mbc, DOOR[0], DOOR[1], LAND_Y, LAND_Y + 2.2, -0.15, 0.4)
+DH = 2.55                             # door frame incl. the black transom panel: top 3.15 (Mapillary 4277297075654235, solved pose)
+mbc = MB(); mbox(mbc, DOOR[0], DOOR[1], LAND_Y, LAND_Y + DH, -0.15, 0.4)
 c = obj('cut_door', mbc, FS, None, uv='none'); c.display_type = 'WIRE'; c.hide_render = True
 boolean(massL, c)
 mb = MB()
-mbox(mb, DOOR[0], DOOR[1], LAND_Y, LAND_Y + 2.2, -0.15, -0.1)                       # black steel door leaf
-mbox(mb, DOOR[0] - 0.06, DOOR[0], LAND_Y, LAND_Y + 2.26, -0.15, 0.02); mbox(mb, DOOR[1], DOOR[1] + 0.06, LAND_Y, LAND_Y + 2.26, -0.15, 0.02)
-mbox(mb, DOOR[0] - 0.06, DOOR[1] + 0.06, LAND_Y + 2.2, LAND_Y + 2.26, -0.15, 0.02)
+mbox(mb, DOOR[0], DOOR[1], LAND_Y, LAND_Y + DH, -0.15, -0.1)                        # black steel door leaf + transom panel
+mbox(mb, DOOR[0] - 0.06, DOOR[0], LAND_Y, LAND_Y + DH + 0.06, -0.15, 0.02); mbox(mb, DOOR[1], DOOR[1] + 0.06, LAND_Y, LAND_Y + DH + 0.06, -0.15, 0.02)
+mbox(mb, DOOR[0] - 0.06, DOOR[1] + 0.06, LAND_Y + DH, LAND_Y + DH + 0.06, -0.15, 0.02)
+mbox(mb, DOOR[0], DOOR[1], LAND_Y + 2.15, LAND_Y + 2.2, -0.1, -0.05)                 # transom rail
 mbox(mb, DOOR[1] - 0.2, DOOR[1] - 0.16, LAND_Y + 0.9, LAND_Y + 1.1, -0.1, -0.04)   # pull handle
 obj('door', mb, FS, 'frame', uv='planar')
 g = MB(); g.quad([(DOOR[0] + 0.25, LAND_Y + 1.35, -0.095), (DOOR[1] - 0.25, LAND_Y + 1.35, -0.095), (DOOR[1] - 0.25, LAND_Y + 1.95, -0.095), (DOOR[0] + 0.25, LAND_Y + 1.95, -0.095)])
@@ -291,9 +293,9 @@ for s in (1.9, 4.1):
     mbox(lp, s - 0.09, s + 0.09, 2.73, 2.75, 0.02, 0.18)
 obj('lantern_housings', lm, FS, 'frame', uv='planar'); obj('lantern_lamps', lp, FS, 'lamp', uv='planar')
 # red NEU sign at the SW corner (faces south, overhangs the W wall line slightly)
-sg = MB(); mbox(sg, -0.35, 0.6, 1.65, 2.32, 0.03, 0.08)
+sg = MB(); mbox(sg, 0.02, 0.97, 1.95, 2.62, 0.03, 0.08)          # S face from the SW corner (rectified S view)
 o = obj('sign_latinx', sg, FS, 'mural', uv='sign')
-sb = MB(); mbox(sb, -0.33, -0.27, 1.6, 2.37, 0.0, 0.03); mbox(sb, 0.52, 0.58, 1.6, 2.37, 0.0, 0.03)
+sb = MB(); mbox(sb, 0.04, 0.1, 1.9, 2.67, 0.0, 0.03); mbox(sb, 0.89, 0.95, 1.9, 2.67, 0.0, 0.03)
 obj('sign_brackets', sb, FS, 'frame', uv='planar')
 # CCTV dome at the NW corner (photos) and floodlight on the W parapet
 cm = MB(); mbox(cm, 8.9, 9.05, 4.2, 4.45, 0.0, 0.35); obj('cctv', cm, FN, 'frame', uv='planar')

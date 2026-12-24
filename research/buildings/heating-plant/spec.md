@@ -39,3 +39,25 @@ All four: **south** (service lane, opening types inferred from Esri relief), **n
 Nightingale), **west** (1.8 m gap to Lake Hall; plain brick assumed). Photo positions: from the east end of the service lane
 between Nightingale and Shillman (about -78, 218), facing west at the south face and chimney; from the north service yard
 (off Leon St between Lake and Nightingale), facing south at the north face.
+
+## Round 3 (lead review 2026-12-23: "only a distant chimney view")
+Searched every Mapillary image within 160 m with a clear OSM line of sight to each face (`fetch_mapillary` helpers):
+the only usable one is the 2026-11-23 pano **2056222921599488** at the east mouth of the service lane between Shillman
+and Nightingale (the others are blocked by Shillman or show the neighbours). Its pose is solved on the wide reprojection
+(`match/S-2056222921599488-lm.json`: Shillman NE + NW corners, Nightingale SW corner, plant SE corner top/base) ->
+`-48.35,0.62,222.81,81.9,12.4,70`, rms 16.3 px = 1.27 % OK (the reprojection's own pitch was 9.5 deg off).
+Compare: `compare/compare-SE-2056222921599488.png`. A 30 deg zoom of the same pano (`mapillary/Sz_2056222921599488.jpg`)
+was used to read the detail; its own fit is BAD (3.4 %), so it is not used as a compare.
+
+What the photo changed (projected through the solved pose):
+- the SE corner is **rounded** (the real OSM outline with arcs is now used for every corner); the SE arc carries a
+  **round-headed steel window** (1.3 m wide, sill 4.2, crown 7.5, brick arch ring, concrete sill) over a **steel door**
+  with a lamp, and a white downpipe where it meets the south wall; the arc is built as 3 facets on r 3.5 m;
+- the east face between z 210.4 and ~206.5 is **plain brick**: the louvre inferred from Esri at z 209.4-207.4 was removed
+  (`facade-east.json`);
+- the coping line and wall height match the photo (top at the plant corner within 5 px).
+
+Still without a usable reference (see `photo-requests.json`, 4 requests with game views in `photo-requests/`): the south
+face west of the corner, the east face north of z 206.5, the north face, the chimney cap / roof duct; the west face is not
+photographable (1.8 m gap to Lake Hall).
+Budget now: 12 draw calls, 3.3k tris.

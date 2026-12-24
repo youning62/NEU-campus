@@ -1,0 +1,11 @@
+{"image": [1280, 720],
+ "note": "Mapillary 2798262287155289 (2017-10-03, perspective, hfov 96.9) read on a 1280x720 resize of the 2048x1152 original.",
+ "fixed": {"hfov": 96.9, "eye": 1.7},
+ "guess": {"x": -126.23, "z": 145.95, "eye": 1.7, "yaw": 73.1, "pitch": 4.0, "hfov": 96.9},
+ "landmarks": [
+  {"name": "G NE corner, metal cap 21.7", "x": -170.4, "z": 139.2, "y": 21.7, "u": 548, "v": 210},
+  {"name": "G SE face SW end (-205.3,157.0), cap 21.7", "x": -205.3, "z": 157.0, "y": 21.7, "u": 355, "v": 296},
+  {"name": "H body NE_A corner, screen top 67.4", "x": -227.3, "z": 126.2, "y": 67.4, "u": 560, "v": 152},
+  {"name": "H body SE face S corner, screen top 67.4", "x": -250.2, "z": 138.3, "y": 67.4, "u": 490, "v": 205},
+  {"name": "H blade E corner P1, crown 67.5", "x": -235.7, "z": 102.3, "y": 67.5, "u": 651, "v": 190}
+ ]}

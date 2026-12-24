@@ -113,3 +113,9 @@ Draw calls / tris before 7 / 11.6k (JS meshes), after 20 / 10.6k (one mesh per m
 ### Compares (photo | game at the same pose, `tools/shot.mjs --exact`)
 - `compare/compare-front-2052587165306494.png`
 - `compare/compare-front-oblique-1583391730258030.png`
+
+### Round 2 (lead review, 2026-12-23)
+- Compare cameras solved with `.claude/skills/site-photo-match/scripts/pose_fit.py` (landmark files in `match/`, hfov
+  fixed at the re-projection's 102.45 deg, eye 2.3 m): 2052587165306494 -> `171.99,0.62,-131.31,21.7,8.8` (rms 0.71 %),
+  1583391730258030 -> `158.57,0.62,-143.16,327.1,17.1` (rms 0.79 %; a skyline-corona landmark was dropped as misread).
+  Both compares re-shot at the solved poses; the 50 % blend overlays the 303 front (party corner, bay corners, turret).

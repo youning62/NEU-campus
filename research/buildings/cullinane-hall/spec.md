@@ -134,3 +134,28 @@ Medium building (≤ 40k): OK. Compares: `compare/compare-n-st-botolph-770402320
 Two storeys, parapets ≤ 11.1 m: the whole building is zone A (floors 1–2) plus its cornice/parapet, so full detail
 throughout is correct; there is no zone B/C wall. Colliders in the JS module match the geometry (footprint prisms to
 the parapet heights; walkable entrance stoop / wing landing + stair with rail colliders at the modelled positions).
+
+## Round 3 (lead review r2, 2026-12-23)
+- **Poses solved with pose_fit** (feet y = eye − 1.68):
+  | photo | landmarks | rms | camera |
+  |---|---|---|---|
+  | 770402320513456 | 10 | 0.87 % | 220.28, −0.42, −71.81, yaw 118.3, pitch 8.1 (dashcam eye 1.26) |
+  | 520159972730081 | 11 | 0.53 % | 231.48, 0.12, −77.63, yaw 116.4, pitch 7.9 |
+  | 742586306424112 | 11, eye fixed 1.3 | 0.35 % | 192.85, −0.38, −33.75, yaw 216.5, pitch 9.6 |
+- **S block heights corrected:** the wing photo, scaled by the 0.95 m window width (65 px → 68 px/m), puts the S block
+  above the service-drive sidewalk at:
+  - GF windows 2.7–4.3
+  - 2F windows 5.8–7.4
+  - door 1.3–3.64
+  - parapet 8.5 (roof 7.85)
+
+  r2 had GF 1.85–3.5, 2F 5.1–6.86 and parapet 10.25 (from BPDA). With r2's heights no physical pose fits; with
+  the new ones the fit is 0.35 %. BPDA's ~10.5 m is measured from the lower grade on the south side (the site slopes
+  down to the S). The game ground is flat at the drive level, where the wing is seen. S-wing windows on the S and wing
+  W faces follow the same heights (still no photo). JS collider of the S block is lowered to 8.6. Rooftop units on the
+  S roof are re-seated at the new roof height.
+- Budget: 12 draw calls, 23,635 tris.
+- **Photo requests:** `photo-requests.json` with verified game shots in `photo-requests/`:
+  1. S face from the Hurtig courtyard
+  2. wing W face
+  3. E face along the alley

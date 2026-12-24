@@ -103,3 +103,23 @@ Before (JS): +11 draw calls, 18.1k tris. After (GLB): **+15 draw calls, 18.3k tr
   their vertical mullions (they define the bay count) but lose transoms; curtain walls keep floor lines + verticals only;
   rooftop screens reduced to rough massing (3 rails). Exception: the tall glazed bay on the SW face keeps its full 4 × 8 grid (landmark read in f6_0).
 - Earlier full-detail version (before this update): B 26.5k / C 22.0k tris.
+
+## Round 2 (lead review 2026-12-23)
+- **Tower glass light**: `glass_towerLight` #8ea8b6 reflective (photo), silver mullions; the frit top band and screen are the
+  same glazing now (dark backing behind the screen). `glass_private` removed (storefronts use `glass_window`).
+- **Cast stone lighter**: #c88b6f / #b5785e courses (was #b26a50 / #9a5844), same family as WV B.
+- **Solved camera** for the Commons quad photo (original now downloaded, 960 × 720, `refs/`): `match/commons-00-lm.json`
+  (TQ eave/foot/tower top, storefront ends, recessed door) → pose_fit **x −300.88 z 272.56 eye 1.6 yaw 215.4 pitch 11.3
+  hfov 63.8, rms 0.63 % OK**. Shot `-300.88,0.00,272.56,215.4,11.3,50.07` at 960 × 720 (4:3). Blend overlays.
+  - From that pose the tower door is at u 2.2–4.0 (centre 3.1; was 3.6), the **"C" is LEFT of the door** (u 1.25) and the
+    "480 Parker Street Rear" plaque right of it (u 5.9). Fixed.
+  - The photo shows sky right above the curve eave → the spine mansard base is clipped to ≥ 6 m behind the quad facade
+    (`SPINE_VIS`); units that fell off the spine sit on the 22.5 m roof, ≤ 0.9 m high.
+  - Open: the dark door right of the storefront in the photo is ~2–3 m further west than the modelled maroon door
+    (residual −49 px) — not changed (could be a window; trees).
+- **Mapillary f6_0** (`match/f6_0-lm.json`, 8 landmarks: ground window sills, tall bay top/bottom, coping): pose_fit with the
+  known reprojection hfov 102.45 → `-297.09,0.62,350.05,326.1,22.7,70.0`, rms 1.02 % OK — within ~3 m / 2° of the stored SfM
+  pose. The earlier compares were off because the stored y = 2.3 is the eye height and `--exact` reads it as feet; f5_0 /
+  f0_0 now use the stored SfM pose with feet 0.62. f5 overlays to ~4 % (and confirms the raised west-corner block); f0's tip
+  tower overlays, the neighbour on the right is not this building.
+- Budget: 14 materials, 18.3k tris.

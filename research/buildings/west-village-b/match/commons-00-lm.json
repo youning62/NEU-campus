@@ -1,0 +1,99 @@
+{
+ "image": [
+  1280,
+  960
+ ],
+ "guess": {
+  "x": -306,
+  "z": 265,
+  "eye": 1.6,
+  "yaw": 287,
+  "hfov": 64,
+  "cy": 700
+ },
+ "landmarks": [
+  {
+   "name": "tower SW corner V1, top of screen 28.2",
+   "x": -260.5,
+   "z": 272.2,
+   "y": 28.2,
+   "u": 1128,
+   "v": 66
+  },
+  {
+   "name": "tower SW corner V1, foot",
+   "x": -260.5,
+   "z": 272.2,
+   "y": 0.0,
+   "u": 1143,
+   "v": 705
+  },
+  {
+   "name": "tower NW corner T_W, top 28.2",
+   "x": -255.4,
+   "z": 262.7,
+   "y": 28.2,
+   "u": 921,
+   "v": 108
+  },
+  {
+   "name": "tower NW corner T_W, foot",
+   "x": -255.4,
+   "z": 262.7,
+   "y": 0.0,
+   "u": 920,
+   "v": 698
+  },
+  {
+   "name": "quad eave meets tower (T_W, 22.25)",
+   "x": -255.4,
+   "z": 262.7,
+   "y": 22.25,
+   "u": 919,
+   "v": 228
+  },
+  {
+   "name": "W end NW corner V5, eave",
+   "x": -255.0,
+   "z": 218.3,
+   "y": 22.25,
+   "u": 152,
+   "v": 268
+  },
+  {
+   "name": "W end NW corner V5, foot",
+   "x": -255.0,
+   "z": 218.3,
+   "y": 0.0,
+   "u": 150,
+   "v": 655
+  },
+  {
+   "name": "maroon service door, foot centre",
+   "x": -259.6,
+   "z": 236.37,
+   "y": 0.0,
+   "u": 367,
+   "v": 668
+  },
+  {
+   "name": "quad lobby double door, foot centre",
+   "x": -249.75,
+   "z": 243.22,
+   "y": 0.0,
+   "u": 578,
+   "v": 672
+  },
+  {
+   "name": "tower double door, foot centre",
+   "x": -259.61,
+   "z": 270.54,
+   "y": 0.0,
+   "u": 1080,
+   "v": 706
+  }
+ ],
+ "fixed": {
+  "eye": 1.6
+ }
+}

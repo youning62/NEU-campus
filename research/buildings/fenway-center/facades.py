@@ -5,6 +5,9 @@
 # with the blend's own 'rebake.py' text block, saves, and exports assets/glb/north/fenway-center.glb.
 # Idempotent: every mesh it touches is rebuilt from the tables here, not from its previous state.
 #
+# Round 2 (lead review): the church is Gothic Revival - every lancet, aisle window and gable window is a two-centred
+# POINTED arch (e = 0.6 r by default: springing clerestory 11.69, aisle 3.46-3.66, SE gable 10.44, matching the r1
+# survey 11.6 / 3.6 / 10.6). The round-headed reading below from the blurred 2026 SW pano is superseded.
 # Photo findings (Mapillary 1142769168297951 SW side 2026-11, 1607109350718071 NE/SE 2026-11, 2679279649034795 NE 2017):
 #   * clerestory, aisle and gable windows are ROUND-arched (semicircular heads) with a projecting arch hood, not pointed;
 #   * the SE gable window is round-headed too (5 lights, transoms); the NE transept window keeps its pointed head
@@ -18,6 +21,7 @@ import bpy, bmesh, math, os, sys
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(bpy.data.filepath), '..', '..', '..'))
 N_ARC = 12
+POINT = 0.6      # centre offset / half-span of the pointed heads (lead review r2: Gothic lancets; gives the r1 survey springings)
 
 # ---------------------------------------------------------------- profile helpers (local frame: x = s, y = m, z up)
 def arch(h0, h1, z0, top, n=N_ARC, e=0.0):
@@ -103,7 +107,7 @@ def set_mesh(name, mb, mat=None):
 # ---------------------------------------------------------------- one round-headed window unit
 def unit_meshes(u, cut, frame, glass, trim):
     ax = u['axis']; h0, h1, z0, top = u['h0'], u['h1'], u['z0'], u['top']
-    e = u.get('e', 0.0)
+    e = u.get('e', POINT * (u['h1'] - u['h0']) / 2)     # two-centred pointed head on every light
     r = (h1 - h0) / 2; c = (h0 + h1) / 2; zs = spring(r, top, e)
     prof = arch(h0, h1, z0, top, e=e)
     cut.prism(ax, prof, *u['dcut'])

@@ -1,0 +1,59 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "hfov": 102.45,
+  "eye": 2.3
+ },
+ "guess": {
+  "x": 143.77,
+  "z": -120.42,
+  "eye": 2.3,
+  "yaw": 2.9,
+  "pitch": 5.3
+ },
+ "landmarks": [
+  {
+   "name": "313 court-mouth corner (u 12.26), coping",
+   "x": 130.65,
+   "z": -137.19,
+   "y": 18.2,
+   "u": 300,
+   "v": 45
+  },
+  {
+   "name": "311 slot corner WA, coping",
+   "x": 143.6,
+   "z": -144.4,
+   "y": 18.2,
+   "u": 614,
+   "v": 112
+  },
+  {
+   "name": "303 W party corner, coping",
+   "x": 152.7,
+   "z": -150.2,
+   "y": 18.6,
+   "u": 778,
+   "v": 152
+  },
+  {
+   "name": "303 central bay W corner, raised coping",
+   "x": 158.2,
+   "z": -151.5,
+   "y": 19.1,
+   "u": 850,
+   "v": 155
+  },
+  {
+   "name": "303 E end at the turret, coping",
+   "x": 166.67,
+   "z": -156.26,
+   "y": 18.6,
+   "u": 958,
+   "v": 175
+  }
+ ]
+}

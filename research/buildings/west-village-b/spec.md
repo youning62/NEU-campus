@@ -134,3 +134,18 @@ the tower's south face.
   their vertical mullions (they define the bay count) but lose transoms; curtain walls keep floor lines + verticals only;
   rooftop screens reduced to rough massing (3 rails).
 - Earlier full-detail version (before this update): B 26.5k / C 22.0k tris.
+
+## Round 2 (lead review 2026-12-23)
+- **Upper glass tower is glazing now**: floors 6+ and the 23.2–28.2 m top screen were an opaque beige frit; now a reflective
+  glazed curtain wall `glass_towerUpper` (#93a9ad, metallic) with silver mullions, the screen with 3 horizontal rails and a
+  dark backing 0.8 m behind the glass. Material `glass_frit` removed.
+- **Solved camera for the compare** (`match/commons-00-lm.json`, 10 landmarks: tower corners top/foot, eave at the tower,
+  W-end corner eave/foot, the three doors). `pose_fit` and `pose_shift` both put the camera inside WV A South (eye 9 m or
+  x −332), i.e. the Commons photo is an off-centre crop of a level frame. Solver with a free principal point in both axes
+  (`match/pose_shift2.py` → `match/commons-00-pose.json`; level camera, eye 1.6): **x −302.0, z 265.25, yaw 277.4, f 923 px, cx 849, cy 649,
+  rms 14.5 px = 1.13 % → OK**. Game shot: `-302.00,-0.08,265.25,277.42,0,70.23` at 1698 × 1298, crop the top-left
+  1280 × 960. The camera is at the edge of the quad against WV A South (its wall is at the left edge of the photo).
+  Residual pattern: tower foot/top ±20 px vertically (tower may be ~0.5 m lower than BPDA 28.2) — left as is.
+- Compare `compare/compare-quad-commons.png`: the 50 % blend overlays the tower edges, quad eave, W-end corner and ground
+  line.
+- Budget: 15 materials, 22.4k tris.

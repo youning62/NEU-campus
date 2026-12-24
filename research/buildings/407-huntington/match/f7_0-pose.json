@@ -1,0 +1,14 @@
+{
+ "pose": {
+  "x": -233.5633914973599,
+  "z": 55.204079622189376,
+  "eye": 2.3,
+  "yaw": 320.9063660327537,
+  "pitch": 15.111020830888554,
+  "hfov": 102.4
+ },
+ "rms_px": 4.935095864205833,
+ "cam": "-233.56,0.62,55.20,320.9,15.1,70.0",
+ "cam_unoccluded": "-232.80,0.62,54.27,320.9,15.1,70.0",
+ "_note": "cam_unoccluded = solved camera moved 1.2 m forward along the view axis: the solved spot is inside a game street-tree trunk"
+}

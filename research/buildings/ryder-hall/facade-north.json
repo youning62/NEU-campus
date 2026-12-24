@@ -57,7 +57,7 @@
    "bay": 2.3
   },
   "M": {
-   "w": 2.0,
+   "w": 1.6,
    "mullions": {
     "v": 2,
     "h": 2
@@ -86,7 +86,7 @@
   "W",
   "W",
   "N",
-  "ENTRY(33.3-38.7, proj 0.35, h 14.3, M windows, portico)",
+  "ENTRY(32.0-35.2, proj 0.35, h 14.3, M windows 1.6 m; round 3 from Commons 2008)",
   "W",
   "W",
   "W",
@@ -94,12 +94,14 @@
   "W",
   "W",
   "W",
-  "W"
+  "W",
+  "W",
+  "corner pier 1.35"
  ],
  "entrances": [
   {
-   "x": 36.0,
-   "w": 2.0,
+   "x": 33.0,
+   "w": 1.3,
    "h": 2.8,
    "type": "double",
    "portico": {
@@ -108,13 +110,20 @@
     "col_h": 3.0,
     "pediment_h": 1.05,
     "pediment": "#7a1f25",
-    "text": "Northeastern / UNIVERSITY"
-   }
+    "text": "Northeastern / UNIVERSITY",
+    "centre_u": 31.95
+   },
+   "note": "door pair under the portico (u 32.35-33.65); portico centred at u 31.95 on the main wall"
   }
  ],
  "refs": [
   "commons:Ryder Hall, Northeastern University.jpg",
   "xN2_1011271491404004",
   "xN3_1011271491404004"
- ]
+ ],
+ "parapet_band": {
+  "from_below_roofline": 0.35,
+  "color": "#cbc2b0",
+  "note": "light band to the coping on all parapets (round 3)"
+ }
 }

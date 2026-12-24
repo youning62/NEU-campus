@@ -15,7 +15,7 @@ import { Kit, nightLit, frameBox } from './_kit/index.js';
 
 export const meta = {
   name: 'Robinson Hall', zh: '罗宾逊楼', region: 'core',
-  sources: ['mapillary:2752036715108572', 'bpda:BOS-CQO3G-J73IW-IA5Y7', 'bpda:ortho-2023', 'esri:ortho (reference)', 'osm:w29804783'],
+  sources: ['commons:File:Interdisciplinary Science and Engineering Complex, Northeastern University, aerial view, Boston, 2026-12-01.jpg', 'mapillary:2752036715108572', 'bpda:BOS-CQO3G-J73IW-IA5Y7', 'bpda:ortho-2023', 'esri:ortho (reference)', 'osm:w29804783'],
 };
 export const replaces = ['w29804783'];
 
@@ -71,7 +71,7 @@ export async function build(ctx) {
   // ---- f3 SW (Esri lean: 5 dark marks) and f1 NE (mirror)
   for (const v of [3, 7, 10.5, 14, 17.5]) { strip(E.sw, sU(E.sw, 0, v)); strip(E.ne, sU(E.ne, 49, v)); }
   // ---- f2 NW (quad): 3.6 m rhythm, entrance portal centred at u = 23.5
-  const Fn = m.F[E.nw], sDoor = sU(E.nw, 23.5, 0);
+  const Fn = m.F[E.nw], sDoor = sU(E.nw, 24.5, 0);   // portal centre u 24.5 (Blender model, facades.py)
   for (let u = 3.0; u < 47; u += 3.6) if (Math.abs(u - 23.5) > 3.6) strip(E.nw, sU(E.nw, u, 0));
   {
     // two-storey glazed entrance inside a projecting precast portal, canopy slab at 7.0 m (BPDA)

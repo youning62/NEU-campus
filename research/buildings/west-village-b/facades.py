@@ -47,7 +47,7 @@ g.mat('roof_membrane', '#4b4a47', rough=0.95)
 g.mat('alu_silver', '#d4d8d9', rough=0.4, metal=0.6)        # storefront / tower mullions
 g.mat('glass_tower', '#a3b8bc', rough=0.1, metal=0.35, night={'day': ['#b8ccd4', 0.18], 'night': ['#ffd9a6', 0.45], 't0': 0, 't1': 1})
 g.mat('glass_towerDark', '#5f7880', rough=0.1, metal=0.35, night={'day': ['#8fa3b4', 0.1], 'night': ['#ffd49a', 0.4], 't0': 0, 't1': 1})
-g.mat('glass_frit', '#dcd7c2', rough=0.35, metal=0.1, night={'day': ['#dcd7c2', 0.08], 'night': ['#e8d9b8', 0.25], 't0': 0, 't1': 1})
+g.mat('glass_towerUpper', '#93a9ad', rough=0.06, metal=0.55, night={'day': ['#c9d6d8', 0.12], 'night': ['#ffd9a6', 0.35], 't0': 0, 't1': 1})   # round-2 review: upper tower is glazing (was opaque frit)
 g.mat('door_maroon', '#7a3f3c', rough=0.55, metal=0.2)
 g.mat('mech_light', '#d6d8d5', rough=0.7, metal=0.1)        # rooftop units / screens
 g.mat('lamp_warm', '#fff1d6', rough=0.5, emission='#ffe2a8')
@@ -179,7 +179,7 @@ TWP = [T_W, V1, V0, T_E]
 tw, ts, te, tn = edge_out(T_W, V1, TWP), edge_out(V1, V0, TWP), edge_out(V0, T_E, TWP), edge_out(T_E, T_W, TWP)
 TG = dict(glass='glass_tower', mull=ALU, spandrel=ALU, litp=0.0)
 TD = dict(TG, glass='glass_towerDark')
-TF = dict(TG, glass='glass_frit')
+TF = dict(TG, glass='glass_towerUpper')
 
 
 def floor_rows(y0, y1, fr):
@@ -214,8 +214,9 @@ for e_ in (tw, ts, te):
     g.box(ALU, e_, 0, e_.len, G - 0.15, G + 0.05, 0, 0.1, 'ftd')       # floor-line slab edge over the lobby
 for e_ in (tw, ts, te, tn):
     # open-top rooftop screen 23.2 -> 28.2: frit glass panels in a light frame (seen from both sides)
-    curtain(g, e_, 0, e_.len, T_GLASS_TOP, T_TOP, dict(TF, glass='glass_frit'), mod=1.7, rows=[T_GLASS_TOP + 2.5], mproj=0.1)
-    g.quad('glass_frit', e_, 0, e_.len, T_GLASS_TOP, T_TOP, -0.02, facing=-1)
+    # top glazed screen (Commons photo: glazing with dense horizontal rails up to the top), dark backing 0.8 m behind
+    curtain(g, e_, 0, e_.len, T_GLASS_TOP, T_TOP, TF, mod=1.5, rows=[T_GLASS_TOP + 1.25 * k for k in (1, 2, 3)], mproj=0.1)
+    g.quad(ROOFM, e_, 0, e_.len, T_GLASS_TOP, T_TOP, -0.8)
     g.box(ALU, e_, -0.05, e_.len + 0.05, T_GLASS_TOP - 0.15, T_GLASS_TOP + 0.1, -0.2, 0.12, 'fltrd')
     g.box(ALU, e_, -0.05, e_.len + 0.05, T_TOP - 0.15, T_TOP, -0.2, 0.08, 'fltrd')
 g.flat(ROOFM, TWP, T_GLASS_TOP)

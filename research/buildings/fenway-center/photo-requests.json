@@ -1,0 +1,50 @@
+[
+ {
+  "facade": "NW gable and the NW face of the west wing",
+  "stand": [
+   80.5,
+   -269.3
+  ],
+  "yaw": 227,
+  "what": "the back (north-west) end of the church: the plain gable with its window and the low west wing in front of it, ground to the gable top",
+  "landmark": "behind the church, on the north-west side, from the end of the parking lot / the sidewalk on Hemenway St side; face south-east toward the church's back gable",
+  "why": "rear gable only seen edge-on; its window shape and the west wing's door/windows are guessed",
+  "priority": "med"
+ },
+ {
+  "facade": "annex (small hipped-roof building at the west corner)",
+  "stand": [
+   82.7,
+   -231.9
+  ],
+  "yaw": 317,
+  "what": "the small brick annex with the hipped roof next to the church's west corner, all its visible sides and its door",
+  "landmark": "in the parking lot on the south-west side of the church (off St Stephen St), at its far (north-west) end; face north-west toward the small annex beside the tall chimney",
+  "why": "no reference: modelled as a plain box with no openings",
+  "priority": "med"
+ },
+ {
+  "facade": "SW transept wall, lower part behind the hedge",
+  "stand": [
+   97.5,
+   -240.1
+  ],
+  "yaw": 317,
+  "what": "the lower 6 m of the transept wall under the round rose window, including the small arched window and anything behind the hedge",
+  "landmark": "in the same south-west parking lot, close to the hedge in front of the round rose window; face north-east",
+  "why": "hedge hides the bottom of the wall: doors / basement windows unknown",
+  "priority": "med"
+ },
+ {
+  "facade": "NE transept end (faces Gainsborough St side)",
+  "stand": [
+   127.2,
+   -272.5
+  ],
+  "yaw": 137,
+  "what": "the north-east end of the transept with its tall pointed window, square on, ground to the gable top",
+  "landmark": "on the sidewalk across from the church's north-east side, opposite the projecting transept (the end with the tall pointed window); face south-west",
+  "why": "only a 2017 pano whose scale could not be solved: window tracery and the gable trim are unconfirmed",
+  "priority": "med"
+ }
+]

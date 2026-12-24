@@ -41,9 +41,9 @@ export async function build(ctx) {
   const ex = (z) => -130.2 + (2.1 * (259.7 - z)) / 37.1;           // east wall x at game z
   ctx.colliders.addPolygon([[ex(261.0) + 3.35, 261.0], [ex(248.0) + 3.35, 248.0], [ex(248.0) + 3.6, 248.0], [ex(261.0) + 3.6, 261.0]], 0, 1.5);
   ctx.colliders.addPolygon([[ex(248.25), 248.0], [ex(248.25) + 3.6, 248.0], [ex(248.25) + 3.6, 248.25], [ex(248.25), 248.25]], 0, 1.5);
-  // south side door landing (u 3.8..5.4 from the SW corner, 1.4 m deep) + steps to u 3.2
+  // south side door landing (u 5.15..6.75 from the SW corner, 1.4 m deep) + steps to u 4.55 (Commons 2008 solved pose)
   const su = (u, d) => [SW[0] + (SE[0] - SW[0]) * (u / 15.53) - 0.058 * d, SW[1] + (SE[1] - SW[1]) * (u / 15.53) + 0.998 * d];
-  ctx.colliders.addPolygon([su(3.2, 0), su(5.4, 0), su(5.4, 1.4), su(3.2, 1.4)], 0, 0.55);
+  ctx.colliders.addPolygon([su(4.55, 0), su(6.75, 0), su(6.75, 1.4), su(4.55, 1.4)], 0, 0.55);
 
   const r = B.flush();
   K.label({ name: 'Meserve Hall', zh: '梅瑟夫楼', poly: P, teleport: { x: -158.0, z: 272.0, yaw: 326 } });

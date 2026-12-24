@@ -1,0 +1,17 @@
+[
+ {"facade": "f0 S face (toward Hurtig Hall)", "stand": [230.2, -4.7], "yaw": 30.8,
+  "what": "the whole south wall of Cullinane Hall, ground to parapet, both corners in frame",
+  "landmark": "on the paved courtyard between Cullinane Hall and Hurtig Hall, about 12 m south of Cullinane's back wall, near the lamp post, facing the brick back of Cullinane",
+  "why": "no photo: window count and positions, the back door, the grade and the parapet height of the south block are guessed",
+  "priority": "high", "shot": "photo-requests/1.png"},
+ {"facade": "f5 W face of the south wing", "stand": [205, -3], "yaw": 331,
+  "what": "the short west end of the south wing and the corner where it meets the wing's north face (with the stair), ground to parapet",
+  "landmark": "at the south end of the service drive between Mugar Life Sciences and Cullinane Hall, where it opens into the courtyard by Hurtig, looking north-east at the brick corner of Cullinane",
+  "why": "no photo: windows on this face and how the grade drops along the wing are guessed",
+  "priority": "med", "shot": "photo-requests/2.png"},
+ {"facade": "f1 E face (alley by the garage)", "stand": [240.5, -50], "yaw": 153.4,
+  "what": "the long east wall seen along its length from the St. Botolph St end, ground to parapet; include the pipe mast at the north corner",
+  "landmark": "on St. Botolph St at the mouth of the alley between Cullinane Hall and the parking garage, looking south down the alley",
+  "why": "only the first window column at the north end is in a photo: the 12-bay rhythm, the S-block step and any doors are guessed",
+  "priority": "high", "shot": "photo-requests/3.png"}
+]

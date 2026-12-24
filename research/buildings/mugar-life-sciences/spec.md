@@ -179,3 +179,5 @@ C (> 12 m) 10,907. Round-5 additions: the well, railing and ground units are zon
 The zone-C strips keep their transoms and louvre slats, because the photos show the pane grid and the louvre stripes
 on the upper floors (that is the facade's read from the lane). Strip transoms and slats above 12 m are the place to cut
 about 5k tris if the lead wants it.
+
+**Photo requests (lead round 2).** `photo-requests.json` lists every missing or weak facade with a standing spot on a public path (game x,z), the shot.mjs yaw, landmark text and priority. Each spot was checked with a game shot (`photo-requests/<n>.png`, shot.mjs --exact, feet y 0, vfov 60).

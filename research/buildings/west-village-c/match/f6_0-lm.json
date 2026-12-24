@@ -1,0 +1,84 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "eye": 2.3,
+  "hfov": 102.45
+ },
+ "guess": {
+  "x": -296.7,
+  "z": 350.1,
+  "eye": 2.3,
+  "yaw": 326.9,
+  "pitch": 25,
+  "hfov": 102.44785777798826
+ },
+ "landmarks": [
+  {
+   "name": "ground window u6.7 glass bottom",
+   "x": -298.89,
+   "z": 325.85,
+   "y": 1.13,
+   "u": 200,
+   "v": 620
+  },
+  {
+   "name": "ground window u14.9 glass bottom",
+   "x": -291.65,
+   "z": 329.7,
+   "y": 1.13,
+   "u": 450,
+   "v": 620
+  },
+  {
+   "name": "ground window u22.8 glass bottom",
+   "x": -284.68,
+   "z": 333.42,
+   "y": 1.13,
+   "u": 670,
+   "v": 615
+  },
+  {
+   "name": "ground window u30.8 glass bottom",
+   "x": -277.61,
+   "z": 337.18,
+   "y": 1.13,
+   "u": 868,
+   "v": 612
+  },
+  {
+   "name": "ground window u38.3 glass bottom",
+   "x": -270.99,
+   "z": 340.7,
+   "y": 1.13,
+   "u": 1060,
+   "v": 610
+  },
+  {
+   "name": "tall bay top centre",
+   "x": -291.69,
+   "z": 329.68,
+   "y": 17.25,
+   "u": 480,
+   "v": 225
+  },
+  {
+   "name": "tall bay bottom centre",
+   "x": -291.69,
+   "z": 329.68,
+   "y": 8.15,
+   "u": 480,
+   "v": 418
+  },
+  {
+   "name": "coping above tall bay",
+   "x": -291.69,
+   "z": 329.68,
+   "y": 19.0,
+   "u": 480,
+   "v": 182
+  }
+ ]
+}

@@ -52,6 +52,8 @@ MAT = dict(
     mesh=material('metal_mesh_grey', '#77737a', 0.75, 0.15),
     glass=material('glassLit_tower_teal', '#2a4248', 0.12, 0.1, alpha=0.88, double=True),
     store=material('glassLit_storefront', '#2d464c', 0.1, 0.1, alpha=0.85, double=True),
+    glass_clear=material('glassLit_stair_clear', '#a9c4c0', 0.06, 0.1, alpha=0.35, double=True),
+    white=material('aluminum_white', '#e8eae8', 0.4, 0.3),
     maroon=material('metal_maroon', '#7c2a2e', 0.6, 0.2),
     yellow=material('steel_yellow_bollard', '#d6b020', 0.5, 0.2),
 )
@@ -385,14 +387,12 @@ def south_tower():
     for G in (front,):
         for y in [H * m + 0.5 for m in range(1, 11)]:
             if y < ZONE_C: hjoint(G, 0, pil, y, 0.05); hjoint(G, Lf - pilR, Lf, y, 0.05)
-    curtain_z(front, 'glass', pil, Lf - pilR, 3.6, TS['cap'], -0.1, 1.05, HH, 0.05, 0.1)
-    y = 3.6 + H
+    curtain_z(front, 'glass_clear', pil, Lf - pilR, 3.6, TS['cap'], -0.1, 1.05, HH, 0.05, 0.1, mat='white')
+    y = 3.6 + HH                                                                   # fins at every stair landing (photos f1_2, f0_3)
     while y < TS['cap']:
-        box(front, 'metal', pil, Lf - pilR, y - 0.06, y + 0.06, -0.1, 0.3, 'n,y,-y,t,-t')          # light fins
-        if y < 3.6 + H + 0.1:                                                                    # red frame only at the first fin (photo f1_2)
-            box(front, 'maroon', pil, Lf - pilR, y - 0.14, y - 0.06, -0.1, 0.3, 'n,-y')
-        y += H
-    curtain(front, 'store', pil, Lf - pilR, 0.15, 3.45, -0.12, 1.2, 3.3, 0.07, 0.1)
+        box(front, 'white', pil, Lf - pilR, y - 0.06, y + 0.06, -0.1, 0.3, 'n,y,-y,t,-t')          # light fins
+        y += HH
+    curtain(front, 'glass_clear', pil, Lf - pilR, 0.15, 3.45, -0.12, 1.2, 3.3, 0.07, 0.1, mat='white')
     box(front, 'maroon', pil - 0.4, Lf - pilR + 0.6, 3.4, 3.62, -0.1, 1.6, 'n,t,-t,y,-y')          # canopy
     box(front, 'metal', Lf - pilR + 0.5, Lf - pilR + 1.0, 1.0, 1.9, 0.05, 0.3, 'n,t,-t,y')         # emergency phone box
     box(front, 'metal', 0, Lf, TS['cap'], TS['top'], -0.1, 0.06, 'n')
@@ -400,8 +400,8 @@ def south_tower():
     sides = [frame(P['k2'], P['t1']), frame(P['k1'], P['k2']), frame(ring[3], ring[4]), frame(ring[2], ring[3])]
     for i, G in enumerate(sides):
         if i <= 1:
-            curtain_z(G, 'glass', 0.2, G.len - 0.2, 3.6, TS['cap'], -0.08, 1.2, HH, 0.05, 0.08)
-            curtain(G, 'store', 0.2, G.len - 0.2, 0.15, 3.6, -0.1, 1.2, 3.45, 0.06, 0.08)
+            curtain_z(G, 'glass_clear', 0.2, G.len - 0.2, 3.6, TS['cap'], -0.08, 1.2, HH, 0.05, 0.08, mat='white')
+            curtain(G, 'glass_clear', 0.2, G.len - 0.2, 0.15, 3.6, -0.1, 1.2, 3.45, 0.06, 0.08, mat='white')
         else:
             fq(G, 'precast', 'n', 0, G.len, TOP_SW - 0.5, TS['cap'], 0)
         box(G, 'metal', 0, G.len, TS['cap'], TS['top'], -0.02, 0.04, 'n')

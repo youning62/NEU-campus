@@ -1,0 +1,68 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "hfov": 102.6,
+  "eye": 2.3
+ },
+ "guess": {
+  "x": 98.52,
+  "z": -209.69,
+  "eye": 2.3,
+  "yaw": 353.2,
+  "pitch": 6.3,
+  "hfov": 102.6
+ },
+ "landmarks": [
+  {
+   "x": 96.523,
+   "z": -249.922,
+   "y": 18.3,
+   "name": "chimney top",
+   "u": 558,
+   "v": 225
+  },
+  {
+   "x": 102.407,
+   "z": -245.462,
+   "y": 19.17,
+   "name": "SW transept gable apex",
+   "u": 615,
+   "v": 200
+  },
+  {
+   "x": 102.407,
+   "z": -245.462,
+   "y": 11.3,
+   "name": "rose window centre",
+   "u": 617,
+   "v": 285
+  },
+  {
+   "x": 128.877,
+   "z": -236.128,
+   "y": 19.17,
+   "name": "SE gable apex (cross foot)",
+   "u": 1085,
+   "v": 98
+  },
+  {
+   "x": 108.159,
+   "z": -243.296,
+   "y": 6.0,
+   "name": "SW aisle pent roof foot at transept",
+   "u": 705,
+   "v": 345
+  },
+  {
+   "x": 122.953,
+   "z": -229.688,
+   "y": 6.0,
+   "name": "SW aisle pent roof foot at SE end",
+   "u": 1140,
+   "v": 292
+  }
+ ]
+}

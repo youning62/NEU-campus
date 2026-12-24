@@ -1,0 +1,8 @@
+{"image": [1280, 720], "fixed": {"hfov": 102.45, "eye": 2.3},
+ "guess": {"x": -155.09, "z": 278.91, "eye": 2.3, "yaw": 42.8, "pitch": 17.5, "hfov": 102.45},
+ "landmarks": [
+  {"name": "tower SE corner p1, parapet 28.0", "x": -188.0, "z": 278.6, "y": 28.0, "u": 343, "v": 100},
+  {"name": "tower NE corner p0, parapet 28.0", "x": -187.3, "z": 269.1, "y": 28.0, "u": 462, "v": 152},
+  {"name": "wing SE corner C, parapet 25.0", "x": -159.69, "z": 258.4, "y": 25.0, "u": 900, "v": 120},
+  {"name": "O'Bryant box SW corner p28, roof 10.2", "x": -163.1, "z": 261.2, "y": 10.2, "u": 868, "v": 358}
+ ]}

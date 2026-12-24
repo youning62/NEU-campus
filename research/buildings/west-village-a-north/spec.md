@@ -136,3 +136,28 @@ the detail-by-height pass; large-building budget 80k).
   flat strips, because the bay and light counts read from the ground.
 
 Bay and window counts, positions and colours are unchanged.
+
+## Round 2 (lead review 2026-12-23): white frames, portal rebuilt, solved compare poses
+- **Window frames:** white (`paint_frame_white` #e9e8e3), 0.10 m wide, set only 0.12 m back so they read nearly
+  flush. Centre mullion plus a sash rail at 30 % of the height. In zone C (storey 4 and up) the frame and bars are
+  flat strips. Ground windows have a 0.15 m reveal.
+- **Entrance portal rebuilt** after a closer reading of Mapillary 1151522854154273 / 1640690657834239:
+  - s 18.6-29.0, head at **9.5 m** (pose fit: about 1.1 m below the storey-4 floor, not 10.62), 4.5 m deep;
+  - **glass stair** = a quarter-round glazed volume (3.4 × 4.5 m) standing inside the portal at the west jamb, curving
+    from the facade line back to the recess wall, with a dense white grid;
+  - **east side:** 0.8 m salmon jamb return, then the curved grey siding wall (2.2 × 3.7 m) with windows;
+  - **recess wall:** glazed doors, a solid grey balcony band at storey 2 (projecting 0.6 m), and lobby glazing above;
+  - **soffit** dark (`metal_cap_brown`), with downlights. The JS collider notch follows the new outline.
+- **Bay-window column:** **2-storey units** from storey 4 (4-5, 6-7, 8-9, 10-11, 12-13) plus a single unit at
+  storey 14. The pose fit showed 2 window rows per unit (round 1 had 3 storeys in the first unit). Storefront end s 18.2.
+- **Poses** (`match/`, `.claude/skills/site-photo-match/scripts/pose_fit.py`, eye 2.3 m and hfov 102.4° fixed:
+  the pano re-projection):
+  - f4_0 (1151522854154273): 10 landmarks (portal head corners, bay-unit corners, storefront head), rms
+    6.5 px = **0.51 %**, cam `-305.05,0.62,195.51,197.4,25.7,70`;
+  - f5_1 (1640690657834239): 5 landmarks, rms 7.2 px = **0.56 %**, cam `-314.64,0.62,202.93,211.3,25.6,70`.
+
+  The compares in `compare/` are shot at these poses (`compare.sh` reads `match/*-pose.json`); the 50 % blend
+  overlays.
+- **Budget:** 13 draw calls, 25.9k tris.
+- **Photo requests:** `photo-requests.json` (4 requests: inner arc, east end, portal close-up, SW stub), with
+  game checks in `photo-requests/<n>.png`.

@@ -13,14 +13,15 @@ OUT = os.path.abspath('assets/blender/core/robinson-hall.blend')
 coll = reset_scene(SLUG)
 G = Geo(SLUG, coll)
 
-# ------------------------------------------------------------------ materials (colours sampled from Mapillary 2752036715108572, sunlit)
-G.add_mat('brick_buff', make_mat('robinson_brick_buff', '#cfc4aa', 0.9, image=masonry_image('robinson_brick_map', 'brick', 11)), tile=2.0)
-G.add_mat('precast_buff', make_mat('robinson_precast_buff', '#cfc9b9', 0.85, image=masonry_image('robinson_precast_map', 'block', 12)), tile=2.0)
+# ------------------------------------------------------------------ materials (colours: Commons ISEC aerial 2026-12-01 midday #c4c3bd-#cac9c1 + Mapillary 2019 #cfc6b3)
+G.add_mat('brick_buff', make_mat('robinson_brick_buff', '#cbc6b8', 0.9, image=masonry_image('robinson_brick_map', 'brick', 11)), tile=2.0)
+G.add_mat('precast_buff', make_mat('robinson_precast_buff', '#d2cec3', 0.85, image=masonry_image('robinson_precast_map', 'block', 12)), tile=2.0)
 G.add_mat('metal_dark', make_mat('robinson_metal_dark', '#3a3b39', 0.8, 0.2), tile=2.0)          # fascia top, door frames
 G.add_mat('frame_white', make_mat('robinson_alu_white', '#e6e5df', 0.45, 0.3), tile=2.0)         # window frames (photo: white)
 G.add_mat('glass', make_mat('glassLitRobinson', '#4f5d62', 0.1, 0.4), tile=2.0)                 # all glazing, warm at night
 G.add_mat('roof', make_mat('robinson_roof_membrane', '#d6d5d0', 0.95), tile=4.0)
-G.add_mat('unit', make_mat('robinson_roof_units', '#a9adb0', 0.55, 0.35), tile=2.0)
+G.add_mat('unit', make_mat('robinson_roof_units', '#b9bcbd', 0.55, 0.35), tile=2.0)                # AHUs (2026 aerial: light grey)
+G.add_mat('screen', make_mat('robinson_screen_black', '#26282a', 0.7, 0.3), tile=2.0)            # louvered equipment screen
 G.add_mat('lamp', make_mat('lampRobinson', '#e8e4d8', 0.4, emit='#ffe2b0'), tile=2.0)
 
 # ------------------------------------------------------------------ footprint & building axes
@@ -47,8 +48,8 @@ F = {
 def sU(f, u, v): return F[f].s_of(*UV(u, v))
 
 # ------------------------------------------------------------------ window strips
-STRIP_W = 1.75        # glass width (photo: 2.1 m incl. light surround)
-SUR = 0.17            # precast surround each side, 0.03 proud
+STRIP_W = 1.4         # glass width (2026 ISEC aerial at the solved pose: ~1.6 m incl. surround)
+SUR = 0.12            # precast surround each side, 0.03 proud
 STRIP_Y0, STRIP_Y1 = 1.0, 17.85
 ROWS = [(1.0, 3.95), (4.25, 7.55), (7.85, 11.15), (11.45, 14.75), (15.05, 17.85)]   # 5 storeys, 3.6 m pitch, 0.3 m spandrels
 REC = 0.25
@@ -83,20 +84,23 @@ def strip(f, c, holes):
 
 holes = {k: [] for k in F}
 
-# f0 SE (photo: strips at s 16.0 and 20.3, window edge at 29.5; blank brick 21-28). 33.8 = mirror of 16 about
-# the facade centre (24.9); 4.5 / 45.3 = outer strips UNVERIFIED (trees hide s < 13 in the only photo).
-for u in (4.5, 16.0, 20.3, 29.5, 33.8, 45.3):
+# f0 SE: 15 strips at 3.1 m pitch, symmetric about the facade centre (24.5). Commons ISEC drone aerial 2026-12-01 at
+# the solved pose (match/isec-aerial-fit.txt, rms 0.26 %) shows 10 of them (s 18-46; the west end is behind ISEC's roof),
+# last strip 3.1 m from the E corner. The 2019 Mapillary photo's two strips (measured s 16.0 / 20.3 +-3 m) fall on 15.2 / 21.4.
+PITCH = 3.1
+SE_STRIPS = [24.5 + PITCH * (k - 7) for k in range(15)]
+for u in SE_STRIPS:
     strip('se', sU('se', u, LV), holes['se'])
 # f3 SW / f1 NE (no photo; Esri lean shows 5 dark marks on SW): UNVERIFIED, mirrored on NE
 for v in (3.0, 7.0, 10.5, 14.0, 17.5):
     strip('sw', sU('sw', 0, v), holes['sw'])
     strip('ne', sU('ne', LU, v), holes['ne'])
 
-# f2 NW (no photo): 3.6 m rhythm, skipping the entrance portal at u 23.5 (BPDA 7.0 m canopy element at u 21-26)
-UE = 23.5
-for k in range(13):
-    u = 3.0 + 3.6 * k
-    if abs(u - UE) > 3.6:
+# f2 NW (no photo): UNVERIFIED. Same strip system as the photographed SE face (3.1 m pitch, symmetric), the centre
+# three bays replaced by the entrance portal at u 24.5 (BPDA 7.0 m canopy element at u 21-26).
+UE = 24.5
+for u in SE_STRIPS:
+    if abs(u - UE) > 3.3:
         strip('nw', sU('nw', u, 0), holes['nw'])
 
 # ------------------------------------------------------------------ NW entrance portal (UNVERIFIED design, BPDA position)
@@ -132,53 +136,36 @@ for k, Fr in F.items():
     Fr.sweep(G, 'precast_buff', -0.06, Fr.L + 0.06, [(0.06, TOP - 0.12), (0.06, TOP), (-0.36, TOP), (-0.36, TOP - 0.12)])
 G.slab('roof', [UV(0.3, 0.3), UV(LU - 0.3, 0.3), UV(LU - 0.3, LV - 0.3), UV(0.3, LV - 0.3)], ROOF)
 
-# ------------------------------------------------------------------ penthouse
-# glazed storey set back ~1 m inside the fascia (photo: dark glazing band, mullions ~1.6 m), rounded corners r 1.0
-gpoly = W(rrect(9.5, 36.0, 2.9, 17.5, 1.0))
-gc = UV((9.5 + 36) / 2, (2.9 + 17.5) / 2)
-n = len(gpoly)
-for i in range(n):
-    a, b = gpoly[i], gpoly[(i + 1) % n]
-    Fr = Frame(a, b, gc)
-    L = Fr.L
-    hs = []
-    if L >= 3:
-        long_side = L > 20
-        m = int((L - 0.6) // 1.6)
-        off = (L - m * 1.6) / 2
-        for k in range(m):
-            s0 = off + k * 1.6 + 0.08; s1 = s0 + 1.44
-            c = (s0 + s1) / 2
-            if long_side and abs(c - L / 2) < 6.5:       # behind the mid-length boxes (BPDA 22.3)
-                continue
-            hs.append((s0, s1, ROOF + 0.35, FAS0 - 0.1))
-            Fr.reveal(G, 'precast_buff', s0, s1, ROOF + 0.35, FAS0 - 0.1, 0.12)
-            Fr.panel(G, 'metal_dark', 'glass', s0, s1, ROOF + 0.35, FAS0 - 0.1, -0.12, fw=0.05)   # zone C
-    Fr.wall(G, 'precast_buff', 0, L, ROOF, FAS0, hs)
-
-# fascia: two C-shaped rings (light concrete faces + soffit, dark top), open at u 17-27 on the long sides (BPDA)
-R, r = 2.0, 0.4
+# ------------------------------------------------------------------ rooftop mechanical (2026 drone aerial + BPDA + orthos)
+# The 2026 aerial shows NO concrete fascia ring / glazed storey (seen in the 2019 photo): a black louvered screen on the
+# BPDA ring outline (top 23.0, dark C-bands in the orthos) around light-grey AHUs; light-grey AHU boxes at mid-length
+# on both long sides (BPDA 22.3), the central AHU block (BPDA 23.5), a guard rail along the SE roof edge.
+R, t = 2.0, 0.2
 cL = [(17, 1.9), *arc(8.5 + R, 1.9 + R, R, 270, 180), *arc(8.5 + R, 18.5 - R, R, 180, 90), (17, 18.5),
-      (17, 16.9), *arc(10.1 + r, 16.9 - r, r, 90, 180), *arc(10.1 + r, 3.5 + r, r, 180, 270), (17, 3.5)]
+      (17, 18.5 - t), *arc(8.5 + R, 18.5 - R, R - t, 90, 180), *arc(8.5 + R, 1.9 + R, R - t, 180, 270), (17, 1.9 + t)]
 cR = [(27, 18.5), *arc(37 - R, 18.5 - R, R, 90, 0), *arc(37 - R, 1.9 + R, R, 0, -90), (27, 1.9),
-      (27, 3.5), *arc(35.4 - r, 3.5 + r, r, -90, 0), *arc(35.4 - r, 16.9 - r, r, 0, 90), (27, 16.9)]
+      (27, 1.9 + t), *arc(37 - R, 1.9 + R, R - t, -90, 0), *arc(37 - R, 18.5 - R, R - t, 0, 90), (27, 18.5 - t)]
 for c in (cL, cR):
-    G.prism('precast_buff', W(c), FAS0, FAS1, top='metal_dark', bottom='precast_buff')
-    # drip/reveal line 0.3 m under the top (photo: thin dark joint along the fascia)
-# mid-length plain boxes (BPDA 22.3) on both long sides; white membrane tops (BPDA 2023 ortho)
-G.prism('precast_buff', RECT(17, 27, 1.9, 4.2), ROOF - 0.02, 22.3, top='roof')
-G.prism('precast_buff', RECT(17, 27, 16.2, 18.5), ROOF - 0.02, 22.3, top='roof')
-# penthouse roof inside the ring, central monitor, fan deck
-G.slab('roof', W(rrect(10.1, 35.4, 3.5, 16.9, r)), FAS1 - 0.08)
-G.prism('precast_buff', RECT(14, 28, 6, 15.7), FAS1 - 0.1, MON, top='roof')
-G.prism('unit', RECT(31, 34.5, 6, 13), FAS1 - 0.1, FAS1 + 0.75, top='unit')
+    G.prism('screen', W(c), ROOF - 0.02, FAS1, top='metal_dark')
+G.prism('unit', RECT(17, 27, 1.9, 4.2), ROOF - 0.02, 22.3, top='unit')          # AHUs at mid-length
+G.prism('unit', RECT(17, 27, 16.2, 18.5), ROOF - 0.02, 22.3, top='unit')
+Fm = Frame(UV(17, 18.5), UV(27, 18.5), UV(22, 10))
+for k in range(3):                                                             # louvre panels on the SE AHU
+    c = Fm.L * (k + 0.5) / 3
+    Fm.box(G, 'screen', c - 1.0, c + 1.0, ROOF + 0.8, 21.6, 0, 0.03, top=False, bottom=False, ends=False)
+G.prism('unit', RECT(14, 28, 6, 15.7), ROOF - 0.02, MON, top='unit')               # central AHU block
+G.prism('unit', RECT(29, 34.5, 6, 13), ROOF - 0.02, 21.5, top='unit')              # fan section
 for a in range(2):
     for b in range(4):
-        x, z = UV(31.9 + a * 1.7, 6.9 + b * 1.75)
-        G.cyl('metal_dark', x, z, 0.65, FAS1 + 0.75, FAS1 + 1.0, 10, top='metal_dark')
+        x, z = UV(30.4 + a * 2.2, 6.9 + b * 1.75)
+        G.cyl('metal_dark', x, z, 0.65, 21.5, 21.75, 10, top='metal_dark')
+Fg = Frame(UV(5, 19.6), UV(40, 19.6), UV(22, 10))                              # guard rail, SE roof edge
+Fg.box(G, 'metal_dark', 0, Fg.L, ROOF + 1.0, ROOF + 1.07, -0.03, 0.03)
+for k in range(int(Fg.L // 2.5) + 1):
+    Fg.box(G, 'metal_dark', k * 2.5 - 0.03, k * 2.5 + 0.03, ROOF, ROOF + 1.0, -0.03, 0.03, top=False, bottom=False)
 # low screened enclosures at both ends of the main roof (Esri outlines)
-G.prism('precast_buff', W(rrect(6, 9.5, 8.5, 17.5, 0.8)), ROOF - 0.02, ROOF + 2.2, top='metal_dark')
-G.prism('precast_buff', W(rrect(37, 39.5, 2.5, 14.5, 0.8)), ROOF - 0.02, ROOF + 2.2, top='metal_dark')
+G.prism('screen', W(rrect(6, 9.5, 8.5, 17.5, 0.8)), ROOF - 0.02, ROOF + 2.2, top='metal_dark')
+G.prism('screen', W(rrect(37, 39.5, 2.5, 14.5, 0.8)), ROOF - 0.02, ROOF + 2.2, top='metal_dark')
 # small roof units on the main roof
 G.prism('unit', RECT(3, 4.5, 14.5, 18.5), ROOF, ROOF + 1.2, top='unit')
 G.prism('unit', RECT(42, 44.5, 15, 17), ROOF, ROOF + 1.0, top='unit')

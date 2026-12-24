@@ -42,3 +42,46 @@ There is no building facade to model: Matthews Arena was demolished in Feb-Mar 2
   it is not re-runnable from the repo. The .blend (hidden `src` collection with live modifiers) is the source of truth.
 - Open, for the owner: a 2026 photo from St Botolph St or Gainsborough St showing the site inside the fence (pit depth,
   equipment, any new foundation work, the windscreen on the St Botolph fence).
+
+## Round 2 (lead review, 2026-12-23)
+- **Still no facade to model.** NU News articles (reference only, not stored) confirm the arena is gone:
+  - 2026-02-25: "Deconstruction of Matthews Arena is underway on Feb. 25, 2026".
+  - 2026-03-02: the arena itself is disassembled from March 2, with completion "by the end of April".
+  - Boston Globe 2026-08-25: the asbestos delay; the new Multipurpose Athletics and Recreation Facility now opens in
+    spring/summer 2029.
+
+  The lot holds no building, so the facade standard does not apply. What is visible from the street is zone A
+  site furniture (fence, gates, barriers).
+- **Re-runnable script:** `research/buildings/matthews-arena-site/site.py` (headless). The first run keeps the round-1
+  joined object in the hidden collection `site_r1`; every run rebuilds `facades`.
+  - The 'paint' swatch atlas is split into honest plain-colour materials by sampling each face:
+    - steel_galvanised (2434 faces);
+    - steel_dark (700);
+    - plastic_safety_orange (144);
+    - paint_white (132);
+    - paint_equipment_yellow (96);
+    - timber_lagging (54);
+    - fabric_windscreen_green (20);
+    - plastic_blue (12).
+  - The tiling maps are renamed: soil_spoil_berm, soil_pit_floor, gravel_haul_road, chainlink_mesh_galvanised (an
+    alpha diamond-mesh tile, not a photo).
+  - Budget: 7 → 14 draw calls; 22.1k tris unchanged.
+- **Pose solved with pose_fit.py:** `match/pose_2113800439237233.json` → `match/fit_2113800439237233.json`.
+  - Input: the Mapillary 2026-11-04 pano, reprojected with its SfM rotation, so pitch 4 and hfov 102.1 are fixed.
+  - Landmarks: the 351-367 Mass Ave corner (foot and edge), its St Botolph rear corner, the Symphony Plaza West NE
+    corner, and the St Botolph centreline vanishing point.
+  - Result: rms 7.2 px = 0.57 % → OK. Game pose `421.27,0.47,-253.33,137.6,4.0,69.7`.
+    Compare: `compare/compare-ne-stbotolph-2113800439237233.png`.
+- **Line-of-sight finding.** Projections at the solved pose put every point of the former arena (15-22 m high, u
+  80-126) behind 351-367 Mass Ave. The round-1 claim that open sky over the lot is visible from this pano does not
+  hold.
+  - An OSM line-of-sight search of all 89 Mapillary images since 2026-03 found no frame showing the lot interior:
+    the Mass Ave panos see the 351-367 Mass Ave row or the Mass Ave storefronts across from it.
+  - So the pit, equipment and scrim layout are still unverified (assumed).
+- **Wanted from the owner:** photos taken from the St Botolph St sidewalk opposite the site (NW side, near the Gainsborough
+  corner and opposite the haul-road gate), looking SE through the fence, plus one from Gainsborough St looking NE.
+  These would show the fence type and scrim, the gates, the pit depth, the equipment, and whether foundation work has
+  started.
+- **Not my building, but it dominates this compare:** 351-367 Mass Ave (OSM w89531582) is still a legacy grey glass box
+  in the game. The pano shows a 4-storey red-brick bow-front row with a green "New England Violin / Paul Dulude"
+  awning at the corner.

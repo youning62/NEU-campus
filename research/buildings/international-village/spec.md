@@ -81,7 +81,7 @@ no overlapping walls).
 | element | geometry | numbers (m) | refs |
 |---|---|---|---|
 | tower punched windows (T, H) | recess 0.15 with 4 reveals, glass, 0.06 aluminium frame ring + transom at 0.5; 2 cm panel lips per floor line | T 20 floors x 3.05 from 5.5 (top 66.5, parapet 67); 2.35 bays, 1.15 x 1.5, sill 0.85 | f3_0, f4_0, f4_1 |
-| Columbus glass bay | 6.0 x 15.25 glass box, cantilever 1.4, glass sides, 5 mullion boxes, white floor slabs at 26.85 / 42.1, back wall; green blade 0.3 x 1.7 from 23.8 to 45.1 on its south side | centre 14.5 from the N corner, floors 8-12 | f3_0, f4_0 |
+| Columbus glass bay (round 2) | projecting volume: 6.4 wide x 4 storeys, 1.6 deep, glass front + glass sides, 4-light mullions, side mullions, floor-slab edges round the box, 0.7 m white soffit slab, 0.3 m roof slab, back wall; green band 1.2 wide x 0.15 proud on the wall plane just south of the box | centre 25.4 m from the NE corner (12.2 from the SE corner), floors 6-9 (20.75-32.95), from the solved f3_0 pose: bay corners fitted in the photo | f3_0 |
 | crown | red frame (top bar 66.9-67.9, legs 0.6) over a recessed glass panel, 7 m on the east face + 3.5 m round the NE corner; red 6 m panel on the head's east face | 60.4-67.9 | f4_1, f3_0 |
 | SW tower E terracotta | staggered windows (half-bay offset on alternate floors), 2.75 bays, 1.2 x 1.55, sill 0.85, recess 0.15; red jamb panels (0.32) beside about 1 window in 3 | 17 floors from 5.5, top 57.35, parapet 59 | f0_0, f0_2, f2_1 |
 | Ruggles face features | lower glass box 5.0 wide, floors 3-5, projecting 1.0 with mullions/slabs; red-lined glazed slot 0.7 wide floors 2-5; upper glass box floors 14-17 pushed out of a 1.4 m deep red-lined recess; grey metal first storey with paired windows over u 0-13.5 | u from the north end | f0_0, f0_2 |
@@ -122,3 +122,18 @@ Not changed here (tree objects are the seasons agent's).
 - Penthouse PH faces (window positions assumed), all roof equipment detail.
 - The Ruggles face's lower glass box position (u 6.5-11.5) and the grey first-storey extent are from f0_2 with ~2 m pose
   uncertainty; the upper glass box (floors 14-17) from the distant f0_0 only.
+
+## Round 2 (lead review): solved compares, glass bay, photo requests
+- **Compares re-made at solved camera poses** (`compare/`, `compare/README.md`): 7 photos (f0_0, f1_0, f2_1, f3_0, f4_1,
+  f5_0, f7_0), each pose solved with pose_fit.py from 4-6 building corners (rms 0.13-1.25 %, all OK). Landmark files,
+  pose files and the helpers (`silhouette_fit.py` seed, `lm_helper.py`, `zoom.py`) are in `match/`. The f6_0 and f0_2
+  compares were dropped (f6 duplicates f5; f0_2 shows no corner of known position). The Mapillary-stored poses used
+  feet y 2.3 (= 4 m eye) and carried 1-14 m GPS error, which is why the round-1 compares did not overlay.
+- **Columbus Ave glass bay** rebuilt as a real projecting volume (see the table above). The solved f3_0 pose showed the
+  round-1 position was wrong: the bay is ~11 m further south (centre 25.4 m from the NE corner, not 14.5) and starts one
+  floor higher (floors 6-9 at the height of the Tremont wing roof). The green element is a 1.2 m band on the wall beside
+  the box, not a projecting blade.
+- **Massing check from the solve:** f2_1 confirms the 16.5 m step at the Tremont wing's SW end (BPDA), the wing's
+  21.5 m roof line and NE corner. Residuals of 12-15 px at the wing's SW end suggest that end is ~0.5 m shorter.
+- **Photo requests** for the owner: `photo-requests.json` (6 entries; game check shots in `photo-requests/`).
+- Budget after round 2: 30.1k tris (+0.4k kept objects), 17 draw calls.

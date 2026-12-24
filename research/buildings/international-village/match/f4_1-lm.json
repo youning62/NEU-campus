@@ -1,0 +1,9 @@
+{"image": [1280, 720], "fixed": {"eye": 2.3, "hfov": 102.3},
+ "guess": {"x": 45.7, "z": 450.7, "eye": 2.3, "yaw": 156.5, "pitch": 13.1, "hfov": 102.3},
+ "source": "Mapillary 2110422302905543 (f4_1, 360 pano re-projected to the game camera, vfov 70, sun glare); eye fixed at the car-rig height (f7_0 solved 2.22)",
+ "landmarks": [
+  {"name": "T NE corner (18.9,475.0) underside of the precast over the lobby 5.5", "x": 18.9, "z": 475.0, "y": 5.5, "u": 912, "v": 354},
+  {"name": "T NW corner (5.6,484.1) end of the charcoal north face 5.5", "x": 5.6, "z": 484.1, "y": 5.5, "u": 990, "v": 352},
+  {"name": "T NE corner edge at ~55 m (near-vertical, u only)", "x": 18.9, "z": 475.0, "y": 55.0, "u": 863},
+  {"name": "T SE corner edge (30.3,510.8) at ~40 m (near-vertical, u only)", "x": 30.3, "z": 510.8, "y": 40.0, "u": 545}
+ ]}

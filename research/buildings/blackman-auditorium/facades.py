@@ -19,7 +19,7 @@ G.add_mat('brick_grey', make_mat('blackman_brick_lightgrey', '#c8c7c2', 0.9, ima
 G.add_mat('stone', make_mat('blackman_cast_stone', '#bdbab2', 0.85, image=masonry_image('blackman_stone_map', 'block', 22)), tile=2.0)
 G.add_mat('metal_dark', make_mat('blackman_metal_dark', '#2f3843', 0.55, 0.45), tile=2.0)    # coping, canopy fascia, frames
 G.add_mat('roof', make_mat('blackman_roof_membrane_white', '#cfcfca', 0.95), tile=4.0)
-G.add_mat('roof_dark', make_mat('blackman_roof_membrane_grey', '#77797a', 0.95), tile=4.0)  # south half of the main roof (aerial)
+G.add_mat('roof_dark', make_mat('blackman_roof_membrane_dark', '#4e5459', 0.95), tile=4.0)  # south half of the main roof (aerial)
 G.add_mat('unit', make_mat('blackman_ahu_beige', '#cbc4b2', 0.6, 0.3), tile=2.0)            # AHU casings, roof units, domes
 G.add_mat('fan', make_mat('blackman_fan_rust', '#a86a3f', 0.7, 0.3), tile=2.0)              # fan tops (aerial: rust/yellow)
 G.add_mat('glass', make_mat('glassLitBlackman', '#46525b', 0.1, 0.4), tile=2.0)
@@ -141,8 +141,6 @@ for i in range(4):
     Fr.wall(G, 'brick_grey', 0, Fr.L, MAIN_ROOF, 16.35, hs)
     Fr.box(G, 'stone', -0.04, Fr.L + 0.04, 16.35, 16.6, -0.04, 0.04, back=False, bottom=True)
 G.slab('roof', ph, 16.6)
-# bulkhead (BPDA 17.1 m, u 18.6-21.2, v 41.1-47.4)
-G.prism('brick_grey', rect(18.6, 21.2, 41.1, 47.4), MAIN_ROOF, 17.1, top='roof')
 
 # AHU north of the penthouse (aerial 2026-12-01): casing of 7 modules u 19-27, fan section with 2x2 rust/yellow fan
 # tops at its WEST end (u 16.5-19), small grey unit at its east end (u 27-28.5)
@@ -158,19 +156,26 @@ for q in range(1, 7):
     Fa.box(G, 'metal_dark', s - 0.04, s + 0.04, MAIN_ROOF + 0.1, MAIN_ROOF + 2.2, 0, 0.04, top=False, bottom=False)
 G.prism('unit', rect(27.0, 28.5, 22.2, 24.4), MAIN_ROOF, MAIN_ROOF + 1.3, top='unit')
 
-# south roof (dark membrane): 2 rows of 4 dome skylights + two packaged units (aerial; positions +-1.5 m)
-for u, v in [(11.9, 42.0), (14.9, 42.0), (20.9, 42.5), (23.6, 42.5), (10.3, 36.0), (13.3, 36.0), (16.3, 36.0), (22.3, 36.5)]:
-    x, z = Q(u, v)
-    G.prism('stone', rect(u - 0.75, u + 0.75, v - 0.75, v + 0.75), MAIN_ROOF, MAIN_ROOF + 0.3, top=None)
-    G.cyl('unit', x, z, 0.62, MAIN_ROOF + 0.3, MAIN_ROOF + 0.55, 10, top='unit')
-    G.cyl('unit', x, z, 0.4, MAIN_ROOF + 0.55, MAIN_ROOF + 0.7, 10, top='unit')
-G.prism('unit', rect(17.5, 21.0, 32.3, 35.3), MAIN_ROOF, MAIN_ROOF + 1.6, top='unit')     # unit with fan tops behind the penthouse
+# south roof (dark membrane, aerial 2026-12-01 sunlit #5d646b): 8 large white acrylic dome skylights in two rows of 4
+# and two packaged units between the rows. u from ray-casting the aerial at its solved pose (match/ell-aerial-fit.txt,
+# +-1 m); v is foreshortened at that range (+-3 m): rows at v 35.5 / 44, units between them.
+def dome(u, v):
+    G.prism('stone', rect(u - 1.2, u + 1.2, v - 0.8, v + 0.8), MAIN_ROOF, MAIN_ROOF + 0.3, top='stone')   # curb (aerial: ~2.3 m wide)
+    for (rx, rz, y0, y1) in ((1.1, 0.72, 0.3, 0.62), (0.9, 0.58, 0.62, 0.86), (0.6, 0.38, 0.86, 1.02), (0.3, 0.19, 1.02, 1.1)):
+        G.prism('roof', [Q(u + rx * math.cos(2 * math.pi * k / 12), v + rz * math.sin(2 * math.pi * k / 12)) for k in range(12)],
+                MAIN_ROOF + y0, MAIN_ROOF + y1, top='roof')
+for u in (22.6, 15.3, 11.7, 8.3):
+    dome(u, 35.5)
+for u in (26.0, 22.7, 15.3, 11.7):
+    dome(u, 44.0)
+# unit A (u 24.1-28.1): tall cream casing with a rust front panel (aerial)
+G.prism('unit', rect(24.1, 28.1, 38.5, 41.5), MAIN_ROOF, MAIN_ROOF + 2.5, top='unit')
+Fu = Frame(Q(28.1, 38.5), Q(24.1, 38.5), Q(26, 40))
+Fu.box(G, 'fan', 0.3, Fu.L - 0.3, MAIN_ROOF + 0.3, MAIN_ROOF + 2.2, 0, 0.03, top=False, bottom=False, ends=False)
+# unit B (u 16.3-20.6, BPDA 17.1 m box): packaged unit with fan tops (aerial)
+G.prism('unit', rect(16.3, 20.6, 38.8, 41.6), MAIN_ROOF, 16.9, top='unit')
 for i in range(3):
-    x, z = Q(18.1 + i * 1.15, 33.8)
-    G.cyl('metal_dark', x, z, 0.45, MAIN_ROOF + 1.6, MAIN_ROOF + 1.75, 10, top='fan')
-G.prism('unit', rect(24.0, 27.5, 43.0, 46.0), MAIN_ROOF, MAIN_ROOF + 1.8, top='unit')
-for i in range(3):
-    x, z = Q(24.6 + i * 1.15, 44.5)
-    G.cyl('metal_dark', x, z, 0.42, MAIN_ROOF + 1.8, MAIN_ROOF + 1.95, 10, top='metal_dark')
+    x, z = Q(17.0 + i * 1.4, 40.2)
+    G.cyl('metal_dark', x, z, 0.5, 16.9, 17.05, 10, top='fan')
 
 save_and_report(G, OUT)

@@ -67,8 +67,8 @@ EAST = Facade(SE, NE, (1, 0), 'east')
 NORTH = Facade(NE, NW, (0, -1), 'north')
 
 # window rows (sill, crown) above grade; segmental arches; widths
-ROWS = [(0.45, 1.50, 1.45, 0.22), (2.45, 5.28, 1.55, 0.20), (6.18, 9.01, 1.55, 0.20),
-        (9.91, 12.74, 1.55, 0.20), (13.64, 15.84, 1.55, 0.20)]
+ROWS = [(0.45, 1.50, 1.45, 0.14), (2.45, 5.28, 1.55, 0.12), (6.18, 9.01, 1.55, 0.12),
+        (9.91, 12.74, 1.55, 0.12), (13.64, 15.84, 1.55, 0.12)]
 REC = 0.17
 
 
@@ -114,21 +114,22 @@ B.fbox(WEST, 1.62, 1.76, 2.95, 3.25, 0.03, 0.18, M['frame'])                    
 B.fbox(WEST, 1.60, 1.78, 2.70, 2.98, 0.12, 0.30, M['lamp'])                           # lantern
 
 # ---------------- SOUTH / plaza: windowless; mural, side door with landing, twin arched doors under a red awning
-s_door = Opening(4.10, 5.10, 0.55, [(4.10, 2.75), (5.10, 2.75)], 0.15, 'door')
+# side door: u 5.45-6.45 (Commons 2008 solved pose, 0.5 % rms; the 2026 pano estimate u 4.1-5.1 was 1.35 m short)
+s_door = Opening(5.45, 6.45, 0.55, [(5.45, 2.75), (6.45, 2.75)], 0.15, 'door')
 arch1 = Opening(10.20, 11.60, 0.0, seg_arch(10.20, 11.60, 2.20, 0.35, 8), 0.30, 'door')
 arch2 = Opening(12.60, 14.00, 0.0, seg_arch(12.60, 14.00, 2.20, 0.35, 8), 0.30, 'door')
 B.wall(SOUTH, 0.0, PAR, [s_door, arch1, arch2], M['brick'])
 # side door: metal leaf, landing, 2 steps down to the west, pipe railing, wall lamp
-B.fbox(SOUTH, 4.16, 5.04, 0.55, 2.72, -0.15, -0.10, M['metal'], skip=('back',))
-B.fbox(SOUTH, 4.00, 5.20, 2.75, 2.95, -0.02, 0.04, M['stone'], skip=('back',))
-B.fbox(SOUTH, 3.80, 5.40, 0.0, 0.55, 0.0, 1.40, M['stone'], skip=('back',))
-B.fbox(SOUTH, 3.50, 3.80, 0.0, 0.37, 0.0, 1.40, M['stone'], skip=('back',))
-B.fbox(SOUTH, 3.20, 3.50, 0.0, 0.18, 0.0, 1.40, M['stone'], skip=('back',))
-for (u, dd) in ((5.36, 0.04), (5.36, 1.36), (3.84, 1.36)):
+B.fbox(SOUTH, 5.51, 6.39, 0.55, 2.72, -0.15, -0.10, M['metal'], skip=('back',))
+B.fbox(SOUTH, 5.35, 6.55, 2.75, 2.95, -0.02, 0.04, M['stone'], skip=('back',))
+B.fbox(SOUTH, 5.15, 6.75, 0.0, 0.55, 0.0, 1.40, M['stone'], skip=('back',))
+B.fbox(SOUTH, 4.85, 5.15, 0.0, 0.37, 0.0, 1.40, M['stone'], skip=('back',))
+B.fbox(SOUTH, 4.55, 4.85, 0.0, 0.18, 0.0, 1.40, M['stone'], skip=('back',))
+for (u, dd) in ((6.71, 0.04), (6.71, 1.36), (5.19, 1.36)):
     B.fbox(SOUTH, u - 0.02, u + 0.02, 0.55, 1.62, dd - 0.02, dd + 0.02, M['metal'])
-B.fbox(SOUTH, 3.82, 5.38, 1.60, 1.64, 1.34, 1.38, M['metal'])
-B.fbox(SOUTH, 5.34, 5.38, 1.60, 1.64, 0.02, 1.38, M['metal'])
-B.fbox(SOUTH, 5.25, 5.45, 2.95, 3.25, 0.0, 0.16, M['lamp'])
+B.fbox(SOUTH, 5.17, 6.73, 1.60, 1.64, 1.34, 1.38, M['metal'])
+B.fbox(SOUTH, 6.69, 6.73, 1.60, 1.64, 0.02, 1.38, M['metal'])
+B.fbox(SOUTH, 6.60, 6.80, 2.95, 3.25, 0.0, 0.16, M['lamp'])
 # twin glazed doorways (pairs of glazed leaves, transom at 2.2) with brick arch rings
 for o in (arch1, arch2):
     B.arch_ring(SOUTH, o, M['brick'])

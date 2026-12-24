@@ -1,6 +1,6 @@
 // Kariotis Hall (55 Forsyth St, NU School of Law) — westvillage region. See research/buildings/kariotis-hall/spec.md.
 // GEOMETRY LIVES IN BLENDER: assets/blender/westvillage/kariotis-hall.blend -> assets/glb/westvillage/kariotis-hall.glb
-// (generated headless from research/buildings/kariotis-hall/facade-*.json). Plan = circle (R 14.7 m) cut by a straight
+// (generated headless by research/buildings/kariotis-hall/facades.py from facade-*.json). Plan = circle (R 14.7 m) cut by a straight
 // SW chord facing the brick plaza at the north end of Leon St: rusticated cast-stone base, red brick with cast-stone bands
 // and cornice, a cantilevered drum bay with white-gridded ribbon windows, a cast-stone entrance bay with canopy and a
 // low glazed stair tower at the west corner, toothed quoins at the SE corner. This module owns logic only: colliders,

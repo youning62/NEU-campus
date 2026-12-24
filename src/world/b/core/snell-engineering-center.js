@@ -202,10 +202,11 @@ export async function build(ctx) {
     // colliders: wall line except the colonnade (closed at the storefront), columns
     const xz = (s, d) => { const p = F.P(s, 0, d); return [p[0], p[2]]; };
     const C = ctx.colliders;
-    C.addPolyline([xz(0, 0), xz(1.1, 0)], 0, TOP); C.addPolyline([xz(1.1, -1.8), xz(13.6, -1.8)], 0, TOP);
-    for (const [a, b] of [[4.7, 5.6], [9.2, 10.1]]) C.addPolyline([xz(a, 0), xz(b, 0), xz(b, -1.8), xz(a, -1.8), xz(a, 0)], 0, TOP);
-    // GLB: entrance slot s 14.0-21.8 (0.6 m) with the doors 0.4 m further back over s 14.6-21.0
-    C.addPolyline([xz(13.6, 0), xz(14.0, 0), xz(14.0, -0.6), xz(14.6, -0.6), xz(14.6, -1.0), xz(21.0, -1.0), xz(21.0, -0.6), xz(21.8, -0.6), xz(21.8, 0), xz(L, 0)], 0, TOP);
+    // GLB (round 2): colonnade openings s 2.4-5.8 and 7.4-9.6 (storefront 1.8 m back), entrance slot s 13.6-22.2 (0.6 m)
+    // with the doors 0.4 m further back over s 14.6-21.0
+    C.addPolyline([xz(0, 0), xz(2.4, 0), xz(2.4, -1.8), xz(9.6, -1.8), xz(9.6, 0), xz(13.6, 0)], 0, TOP);
+    C.addPolyline([xz(5.8, 0), xz(7.4, 0), xz(7.4, -1.8), xz(5.8, -1.8), xz(5.8, 0)], 0, TOP);
+    C.addPolyline([xz(13.6, 0), xz(13.6, -0.6), xz(14.6, -0.6), xz(14.6, -1.0), xz(21.0, -1.0), xz(21.0, -0.6), xz(22.2, -0.6), xz(22.2, 0), xz(L, 0)], 0, TOP);
   }
 
   // ---- W stub collider, party-wall parapet strip above Dana's roof

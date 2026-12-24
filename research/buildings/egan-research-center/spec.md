@@ -47,7 +47,12 @@ Clad in white granite-aggregate precast panels (about 2.5 x 1.25 m), NOT brick; 
 - Materials (11 draw calls): `precast_granite_white`, `precast_coping_weathered` (coping, joints, sills, NU letters),
   `metal_navy_frame`, `glassEganBlue`, `glassLitEganBlue`, `glassLitEganEntrance`, `metal_bronze_letters`,
   `metal_mech_grey`, `roof_membrane_beige`, `roof_membrane_dark`, `lampEgan`.
-- Budget: before (JS kit) +9 draw calls, 10,041 tris. After (GLB) +11 draw calls, 19,398 tris.
+- Round 2 (lead review): the entrance drum columns read as square piers in game (the NNW-facing recess is always in
+  shade and the hemisphere light gives every vertical face the same brightness). Now 32-sided, smooth-shaded shafts
+  and rings with hard cap edges, on their own material `precast_column_round` (no speckle) carrying a baked
+  sky-occlusion gradient (COLOR_0: bright toward the open front, dark toward the recess). Check:
+  `compare/game-entrance-columns-r2.png`.
+- Budget: before (JS kit) +9 draw calls, 10,041 tris. After (GLB, r2) +12 draw calls, 19,734 tris.
 - Detail by height (owner standard, 2026-12-23), applied in `fkit.py`: zone A (below 8 m and all walkable parts)
   full detail; zone B (window sill 8-12 m) frame + vertical mullions, no transoms/sash rails; zone C (sill above 12 m)
   one inset dark-glass panel with a perimeter frame only. Bay and window counts unchanged (large: <= 80k).

@@ -1,0 +1,67 @@
+[
+ {
+  "facade": "f6/f5/f4 NW faces + NW precast stair tower (rail side)",
+  "stand": [
+   182.5,
+   148.0
+  ],
+  "yaw": 228,
+  "what": "the whole north-west wall of the garage facing the Orange Line / Ruggles footpath, from the corner nearest ISEC to the tall precast stair tower, include the roofline and the ground floor",
+  "landmark": "on the footpath between the garage and the Orange Line tracks that leads to Ruggles station, about 25 m from the garage wall, looking back at the garage (the footbridge over the tracks is to your right)",
+  "why": "no reference at all: bay count, opening rows, ground-floor grilles or solid panels, stair tower windows and door",
+  "priority": "high",
+  "shot": "photo-requests/1.png"
+ },
+ {
+  "facade": "f3 NE end of the rail wing",
+  "stand": [
+   266.5,
+   113.8
+  ],
+  "yaw": 138,
+  "what": "the short north-east end wall of the garage wing that runs along the tracks (about 30 m wide), full height with the roofline",
+  "landmark": "at the Ruggles end of the garage, on the path by the SquashBusters building, about 20 m from the garage end wall, facing it",
+  "why": "only seen through trees at >100 m: bay count (4 assumed), ramp slits, ground floor",
+  "priority": "med",
+  "shot": "photo-requests/2.png"
+ },
+ {
+  "facade": "f2 inner corner + vehicle entrance",
+  "stand": [
+   247.0,
+   195.0
+  ],
+  "yaw": 41,
+  "what": "the garage wall at the end of the Burke St service drive including the vehicle entrance opening, its signs and height bar",
+  "landmark": "in the service drive off Burke St that runs between the garage and SquashBusters, at the bend where the drive reaches the garage, about 18 m from the garage entrance, facing it",
+  "why": "entrance form, sign text and colours are unverified (round-2 guess)",
+  "priority": "high",
+  "shot": "photo-requests/3.png"
+ },
+ {
+  "facade": "f7 SW face ground floor (ISEC drive)",
+  "stand": [
+   204.9,
+   224.6
+  ],
+  "yaw": 318,
+  "what": "the ground floor of the long garage wall facing ISEC, several bays wide, square on, so the red grilles and solid panels can be counted",
+  "landmark": "on the ISEC service drive between ISEC and the garage, halfway along, about 15 m from the garage wall",
+  "why": "which ground-floor bays have red grilles and which are solid",
+  "priority": "high",
+  "shot": "photo-requests/4.png"
+ },
+ {
+  "facade": "f0 Columbus Ave 4th bay (next to the glass stair tower), looking in",
+  "stand": [
+   266.7,
+   229.5
+  ],
+  "yaw": 48,
+  "what": "the bay of the Columbus Ave wall right next to the glass stair tower, close enough to see the deck edges through the openings",
+  "landmark": "on the Columbus Ave sidewalk in front of the garage, beside the glass stair tower at the corner, facing the garage",
+  "why": "the openings line up with the rest of the face; is the deck behind at the same level or half a level up?",
+  "priority": "med",
+  "shot": "photo-requests/5.png"
+ }
+]

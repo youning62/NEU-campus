@@ -1,0 +1,68 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "hfov": 102.6,
+  "eye": 2.3
+ },
+ "guess": {
+  "x": 9.24,
+  "z": -163.94,
+  "eye": 2.3,
+  "yaw": 214.7,
+  "pitch": 10.4,
+  "hfov": 102.6
+ },
+ "landmarks": [
+  {
+   "x": 20.176,
+   "z": -151.474,
+   "y": 5.25,
+   "name": "E2 portal cornice top, left end",
+   "u": 350,
+   "v": 269
+  },
+  {
+   "x": 16.965,
+   "z": -149.761,
+   "y": 5.25,
+   "name": "E2 portal cornice top, right end",
+   "u": 497,
+   "v": 268
+  },
+  {
+   "x": 20.198,
+   "z": -151.349,
+   "y": 3.2,
+   "name": "E2 left pier capital top",
+   "u": 347,
+   "v": 357
+  },
+  {
+   "x": 18.618,
+   "z": -150.529,
+   "y": 4.76,
+   "name": "E2 archivolt crown",
+   "u": 420,
+   "v": 305
+  },
+  {
+   "x": 5.555,
+   "z": -143.492,
+   "y": 5.25,
+   "name": "E1 portal cornice top, left end",
+   "u": 1105,
+   "v": 278
+  },
+  {
+   "x": 5.578,
+   "z": -143.368,
+   "y": 3.2,
+   "name": "E1 left pier capital top",
+   "u": 1100,
+   "v": 355
+  }
+ ]
+}

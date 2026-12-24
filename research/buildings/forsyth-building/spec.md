@@ -158,3 +158,24 @@ plus the r1 `compare/compare-nw-corner-f3_4.png` and `compare/compare-s-end-f0_1
 Two storeys, parapets ≤ 11.1 m: the whole building is zone A (floors 1–2) plus its cornice/parapet, so full detail
 throughout is correct; there is no zone B/C wall. Colliders in the JS module match the geometry (footprint prisms to
 the parapet heights; walkable entrance stoop / wing landing + stair with rail colliders at the modelled positions).
+
+## Round 3 (lead review r2, 2026-12-23)
+- **Colour:** wall `#a99b93` / cast stone `#b4a69d` (greyish-pink). The Commons photo medians are wall #877d77,
+  pilasters #8e8177, frieze #7e7166 at dusk. The r1 cream #d9c5ad / #ddcbb5 rendered white.
+- **Multi-sash windows** (`multisash()` in facades.py, read off the Commons photo): outer frame 0.09, heavy mullions 0.12,
+  a 0.06 frame around every sash standing 2 cm proud of the glass. Raised-section windows (bay A, bays B–F): 3 sashes
+  with rails at 0.50 and 0.68 of the height (meeting rail + upper-light bar). Low-section windows: 3 sashes, rail at 0.56.
+  N-wrap low-section windows: 4 sashes, rail at 0.56.
+- **Arched fanlight door** (low section, u 3.4–4.5): door leaf to 2.95; semicircular fanlight r 0.55 (crown 3.5) with
+  5 radial bars, hub and frame; wall infill above the arch; white casing posts 0.15, impost blocks, arched
+  architrave 0.15 with keystone (material forsyth_white).
+- Budget: 12 draw calls; 26,255 → 28,902 tris (medium ≤ 40k).
+- **Compares** now count only if the 50 % blend overlays, with feet y = eye − 1.68. The W compare is re-shot at the
+  pose_fit pose (eye 1.6 → feet −0.08). The r1/r2 N, NW and S compares were dropped: the 2026-11 pano's SfM pose
+  puts the camera inside Dockser Hall, and the 2017 NW photo (638988683632380) is a barrel-distorted wide lens. No
+  physically consistent pose was found for either.
+- **Photo requests:** `photo-requests.json` with verified game shots in `photo-requests/`:
+  1. N face east part plus the red-awning question
+  2. S face from the west end
+  3. S face from the east end
+  4. E face along the service road

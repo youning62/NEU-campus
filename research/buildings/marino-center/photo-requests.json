@@ -1,0 +1,54 @@
+[
+ {
+  "facade": "f5 curved glass corner at Huntington Ave x Gainsborough St (ground storey + glass)",
+  "stand": [
+   -100.0,
+   -12.0
+  ],
+  "feet_y": 0.0,
+  "yaw": 6,
+  "what": "the curved glass corner straight on: the whole curve from the sign wall on Gainsborough St (left) to the entrance canopy on Huntington (right), roofline included; a second, closer shot of the ground storey (round columns, shop glass, dark band above it)",
+  "landmark": "on the Huntington Avenue sidewalk in front of the curved glass corner of Marino, just behind the low curved granite wall carved 'NORTHEASTERN UNIVERSITY', facing the building",
+  "why": "the Mapillary corner views (2026-11-22) cannot be solved against the model (the column, fascia and roofline positions disagree), so the curve plan, column count and spacing and the fascia height are unconfirmed",
+  "priority": "high"
+ },
+ {
+  "facade": "f0 colonnade bay, close",
+  "stand": [
+   -68.2,
+   -24.4
+  ],
+  "feet_y": 0.0,
+  "yaw": 26.5,
+  "what": "one colonnade bay straight on from about 10 m: two round columns, the shop glass, the curtain wall above and the glass canopy at the top",
+  "landmark": "on the Huntington Avenue sidewalk in front of the middle of Marino's tall columns (in front of Anna's Taqueria), facing the building",
+  "why": "the close Mapillary view is too oblique and fenced to solve; needed for column diameter, capital and the curtain-wall mullion pattern behind",
+  "priority": "med"
+ },
+ {
+  "facade": "f1 east gym side wall",
+  "stand": [
+   -64.7,
+   -77.6
+  ],
+  "feet_y": 0.0,
+  "yaw": 118.4,
+  "what": "the long blank east wall of the gym (54 m), whole length, base to the top of the wall where the curved gym roof starts; the strip in front is narrow (about 8 m), so take 3 overlapping level shots left, centre and right plus one diagonal shot along the wall from its north end",
+  "landmark": "on the grass/paved strip between the east side of Marino and the next building to the north-east (entered from the Huntington Ave sidewalk at the east end of the Marino storefronts), facing the long windowless stone gym wall",
+  "why": "no usable reference: modelled as plain stone with a rough base and no openings (doors, louvres, windows unknown)",
+  "priority": "med"
+ },
+ {
+  "facade": "f2 rear facade (gym + wing)",
+  "stand": [
+   -112.9,
+   -93.9
+  ],
+  "feet_y": 0.0,
+  "yaw": 208.3,
+  "what": "the whole rear wall of Marino (53 m), including the low windows, any doors or loading bays, the high window band under the curved gym roof and the stone gable",
+  "landmark": "on the street/drive that runs along the back (north-west side) of Marino, between Marino and Stetson West, about halfway along, facing Marino",
+  "why": "the Mapillary picks for this side show Stetson West instead; window rows, doors and the gable are unverified",
+  "priority": "med"
+ }
+]

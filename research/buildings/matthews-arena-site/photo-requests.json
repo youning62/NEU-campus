@@ -1,0 +1,44 @@
+[
+ {
+  "facade": "St Botolph frontage, Gainsborough end (through the fence)",
+  "stand": [
+   302.7,
+   -146.0
+  ],
+  "yaw": 251,
+  "what": "through the construction fence into the excavation: fence, gates, pit, any equipment or new foundations",
+  "landmark": "St Botolph St, north-west sidewalk across from the fenced construction site where Matthews Arena stood, near the Gainsborough St corner",
+  "why": "no 2026 photo shows the inside of the lot: pit depth, equipment, foundation progress, fence windscreen are assumed",
+  "priority": "high",
+  "game_cam": "302.7,1.7,-146.0,251,-2,70",
+  "shot": "photo-requests/1.png"
+ },
+ {
+  "facade": "St Botolph frontage, middle (haul-road gate)",
+  "stand": [
+   360.8,
+   -210.8
+  ],
+  "yaw": 228,
+  "what": "the fence and the big construction gate on St Botolph St and the view into the site behind it",
+  "landmark": "St Botolph St, north-west sidewalk opposite the main truck gate of the construction site (about halfway between Gainsborough St and Mass Ave)",
+  "why": "gate positions and fence type on St Botolph, haul road, water-filled barriers on the sidewalk",
+  "priority": "high",
+  "game_cam": "360.8,1.7,-210.8,228,-2,70",
+  "shot": "photo-requests/2.png"
+ },
+ {
+  "facade": "Gainsborough St side",
+  "stand": [
+   321.4,
+   -95.7
+  ],
+  "yaw": 314.8,
+  "what": "the construction fence along Gainsborough St and the site behind it",
+  "landmark": "Gainsborough St sidewalk next to the construction site, near the St Botolph St corner; face the site across the fence",
+  "why": "fence and windscreen on the Gainsborough side, and the SW part of the site, are assumed",
+  "priority": "med",
+  "game_cam": "321.4,1.7,-95.7,314.8,-2,70",
+  "shot": "photo-requests/3.png"
+ }
+]

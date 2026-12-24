@@ -58,16 +58,18 @@ for me in list(bpy.data.meshes):
     if me.users == 0: bpy.data.meshes.remove(me)
 
 # ------------------------------------------------------------------ materials (sampled, spec.md)
-ND = '{"day":["#22383a",0.06],"night":["#22383a",0.03],"t0":0,"t1":1}'
-NL = '{"day":["#22383a",0.06],"night":["#ffd49a",1.1],"t0":0,"t1":1}'
-NS = '{"day":["#1b2426",0.04],"night":["#ffd49a",1.2],"t0":0,"t1":1}'
-GL = mat('glass_teal_dark', '#2c4648', 0.12, 0.3, night=ND)
-GLL = mat('glassLit_teal_dark', '#2c4648', 0.12, 0.3, night=NL)
-GS = mat('glassLit_storefront_dark', '#1e2a2c', 0.12, 0.3, night=NS)
+# round 2 (lead review of compare-f0-huntington): light blue-green reflective glass with white/silver mullions,
+# sampled on f0_1 (sunlit sky reflection #8fc1d0 / #86b1c1) and f0_2; the colonnade glazing likewise.
+ND = '{"day":["#8fc1d0",0.30],"night":["#8fc1d0",0.04],"t0":0,"t1":1}'
+NL = '{"day":["#8fc1d0",0.30],"night":["#ffd49a",1.1],"t0":0,"t1":1}'
+NS = '{"day":["#7fa9b2",0.22],"night":["#ffd49a",1.2],"t0":0,"t1":1}'
+GL = mat('glass_bluegreen_reflective', '#5f8f98', 0.06, 0.55, night=ND)
+GLL = mat('glassLit_bluegreen_reflective', '#5f8f98', 0.06, 0.55, night=NL)
+GS = mat('glassLit_storefront_bluegreen', '#4a7077', 0.08, 0.45, night=NS)
 STONE = mat('precast_ashlar_buff', '#d6c8ad', 0.85)
 ROCK = mat('precast_rockface_buff', '#c3b49d', 0.95)
 LIGHT = mat('precast_coping_light', '#ddd3c1', 0.75)
-MULL = mat('metal_mullion_dark', '#3e4549', 0.45, 0.4)
+MULL = mat('metal_mullion_silver', '#c9cfd2', 0.38, 0.55)                 # white/silver mullions (f0_1, f0_2)
 DARK = mat('metal_steel_dark', '#2f363b', 0.5, 0.4)
 GRAN = mat('granite_grey', '#8f8c86', 0.5)
 ROOF = mat('roof_membrane_white', '#d4d5d1', 0.9)

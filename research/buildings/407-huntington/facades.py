@@ -101,17 +101,16 @@ def sash(F, ua, ub, ya, yb, r, arched=False, mullion=False):
         F.window(M, BRICK if ya > SC1 else LIME, DARK, GLASSL if is_lit() else GLASS, ua, ub, ya, yb, recess=r,
                  fw=0.07, fd=0.05, mh=(0.5,), mv=(0.5,) if mullion else (), lod=lod_of(ya))
         return
-    # round-headed: rectangular part + semicircular head; the arch spandrels are filled by arch_fill()
-    w = ub - ua
-    ys = yb - w / 2
+    # segmental-headed (r3, portal6 view): rectangular part + arc of rise SEG_RISE; spandrels filled by arch_fill()
+    ys = yb - SEG_RISE
     m = LIME
     F.reveal(M, m, ua, ub, ya, ys, r, sides='lrd')
-    arc = arch_pts(ua, ub, ys, 10)
+    arc = arch_pts(ua, ub, ys, 10, SEG_RISE)
     for (u_a, y_a), (u_b, y_b) in zip(arc, arc[1:]):   # arch soffit
         M.quad(m, F.P(u_b, y_b, -r), F.P(u_b, y_b, 0), F.P(u_a, y_a, 0), F.P(u_a, y_a, -r))
     gm = GLASSL if is_lit() else GLASS
     F.wall(M, gm, ua, ub, ya, ys, -r)
-    M.poly(gm, [F.P(u, y, -r) for (u, y) in arc][::-1])                          # round-head glass
+    M.poly(gm, [F.P(u, y, -r) for (u, y) in arc][::-1])                          # arched head glass
     F.fbox(M, DARK, ua, ub, ya, ya + 0.07, -r, -r + 0.05, 'nu')
     F.fbox(M, DARK, ua, ub, ys - 0.04, ys + 0.04, -r, -r + 0.05, 'nud')
     F.fbox(M, DARK, ua, ub, (ya + ys) / 2 - 0.03, (ya + ys) / 2 + 0.03, -r, -r + 0.05, 'nud')
@@ -119,14 +118,20 @@ def sash(F, ua, ub, ya, yb, r, arched=False, mullion=False):
         F.fbox(M, DARK, u - 0.035, u + 0.035, ya, ys, -r, -r + 0.05, 'nlr')
 
 
-def arch_pts(ua, ub, ys, n):
-    rr, uc = (ub - ua) / 2, (ua + ub) / 2
-    return [(uc - rr * math.cos(math.pi * i / n), ys + rr * math.sin(math.pi * i / n)) for i in range(n + 1)]
+def arch_pts(ua, ub, ys, n, rise=None):
+    """points of a segmental arch (semicircle if rise is None) from (ua, ys) over the crown (uc, ys+rise) to (ub, ys)."""
+    c, uc = (ub - ua), (ua + ub) / 2
+    rise = c / 2 if rise is None else rise
+    Rr = (c * c / 4 + rise * rise) / (2 * rise)
+    yc = ys + rise - Rr
+    a0 = math.atan2(ys - yc, ua - uc)
+    a1 = math.atan2(ys - yc, ub - uc)
+    return [(uc + Rr * math.cos(a0 + (a1 - a0) * i / n), yc + Rr * math.sin(a0 + (a1 - a0) * i / n)) for i in range(n + 1)]
 
 
-def arch_fill(F, m, ua, ub, ys, yb, v=0.0):
-    """wall pieces between a rectangular hole (ua..ub, up to yb) and its semicircular head springing at ys."""
-    arc = arch_pts(ua, ub, ys, 10)
+def arch_fill(F, m, ua, ub, ys, yb, v=0.0, rise=None):
+    """wall pieces between a rectangular hole (ua..ub, up to yb) and its arched head springing at ys."""
+    arc = arch_pts(ua, ub, ys, 10, rise)
     uc = (ua + ub) / 2
     for corner, part in (((ua, yb), arc[:6]), ((ub, yb), arc[5:])):
         for (u_a, y_a), (u_b, y_b) in zip(part, part[1:]):
@@ -135,6 +140,22 @@ def arch_fill(F, m, ua, ub, ys, yb, v=0.0):
             (x0, _, z0), (x1, _, z1), (x2, _, z2) = tri
             M.poly(m, tri if ((u_a - corner[0]) * (y_b - corner[1]) - (u_b - corner[0]) * (y_a - corner[1])) > 0 else tri[::-1])
     _ = uc
+
+
+SEG_RISE = 0.22   # rise of the segmental window heads
+
+
+def hood(F, ua, ub, ys, rise, t=0.14, proud=0.08, ears=True, m=LIME):
+    """moulded hood following a segmental arch (front + top faces), with ear blocks at the springs."""
+    inner = arch_pts(ua, ub, ys, 10, rise)
+    outer = [(u, y + t) for (u, y) in inner]
+    for (a0, b0), (a1, b1), (c0, d0), (c1, d1) in zip(inner, inner[1:], outer, outer[1:]):
+        M.quad(m, F.P(a0, b0, proud), F.P(a1, b1, proud), F.P(c1, d1, proud), F.P(c0, d0, proud))
+        M.quad(m, F.P(c0, d0, proud), F.P(c1, d1, proud), F.P(c1, d1, 0), F.P(c0, d0, 0))
+        M.quad(m, F.P(a1, b1, 0), F.P(a1, b1, proud), F.P(a0, b0, proud), F.P(a0, b0, 0))
+    if ears:
+        for s0 in (ua - 0.16, ub + 0.02):
+            F.fbox(M, m, s0, s0 + 0.14, ys - 0.22, ys + 0.06, -0.01, proud + 0.03, 'nlrud')
 
 
 def lod_of(ya):
@@ -146,7 +167,7 @@ def sill(F, ua, ub, y, proud=0.06, h=0.08, ov=0.06, m=TRIM):
     F.fbox(M, m, ua - ov, ub + ov, y - h, y, -0.02, proud, 'nlrud' if lod_of(y) != 'C' else 'nu')
 
 
-def courses(F, u0, u1, frieze, ext0=0.0, ext1=0.0):
+def courses(F, u0, u1, frieze, ext0=0.0, ext1=0.0, drum=None):
     """string course, top sill course, frieze, cornice and parapet along u0..u1 of frame F (extended at the ends)."""
     a, b = u0 - ext0, u1 + ext1
     F.fbox(M, LIME, a - 0.12 * (ext0 > 0), b + 0.12 * (ext1 > 0), SC0, SC1, -0.02, 0.12, 'nlrud')          # string course
@@ -156,12 +177,16 @@ def courses(F, u0, u1, frieze, ext0=0.0, ext1=0.0):
     # stepped cornice: bed mould, corona, cyma
     for (y0, y1, d) in ((CO0, CO0 + 0.1, 0.12), (CO0 + 0.1, CO1, CO_D)):     # zone C: simple extrusions
         F.fbox(M, TRIM, a - d * (ext0 > 0), b + d * (ext1 > 0), y0, y1, -0.02, d, 'nlrud' if (ext0 > 0 or ext1 > 0) else 'nud')
+    if drum:   # bay rising above the cornice (r3, f6_0): brick drum + simple cap cornice
+        F.wall(M, BRICK, a, b, CO1, drum - 0.25)
+        F.fbox(M, TRIM, a - 0.15 * (ext0 > 0), b + 0.15 * (ext1 > 0), drum - 0.25, drum, -0.02, 0.15, 'nlrud')
+        return
     F.fbox(M, BRICK, a, b, CO1, PA1, -0.3, 0.0, 'nsu')
     F.fbox(M, TRIM, a - 0.03, b + 0.03, PA1, PA1 + 0.05, -0.33, 0.03, 'nud')
 
 
 def facade_face(F, u0, u1, windows, base='rustic', frieze=False, entrances=(), arched=(), paired=(), ground=True,
-                courses_on=True, ext=(0.0, 0.0), top=WALL_TOP, narrow=1.0):
+                courses_on=True, ext=(0.0, 0.0), top=WALL_TOP, narrow=1.0, drum=None):
     """one wall plane u0..u1: base (rusticated limestone or plain brick) to the string course, brick above, windows
     on axis list `windows` (u centres) on every floor; entrances replace the ground + basement window on their axis."""
     holes_b, holes_u, wins = [], [], []
@@ -181,11 +206,12 @@ def facade_face(F, u0, u1, windows, base='rustic', frieze=False, entrances=(), a
         gw = GW['w'] * narrow
         if ground:
             arc = any(abs(u - a) < 0.3 for a in arched)
-            holes_b.append((u - gw / 2, u + gw / 2, GROUND_ROW[0], GROUND_ROW[1] + (0.25 if arc else 0)))
+            holes_b.append((u - gw / 2, u + gw / 2, GROUND_ROW[0], GROUND_ROW[1] + (SEG_RISE if arc else 0)))
             wins.append(('ga' if arc else 'g', holes_b[-1]))
             holes_b.append((u - gw / 2, u + gw / 2, BASE_ROW[0], BASE_ROW[1])); wins.append(('b', holes_b[-1]))
     for e in entrances:
-        holes_b.append((e['u'] - e['w'] / 2, e['u'] + e['w'] / 2, 0.3, e['h'] + 0.3))
+        y_t = e.get('step', 0.3)
+        holes_b.append((e['u'] - e['w'] / 2, e['u'] + e['w'] / 2, y_t, y_t + e['h']))
     # walls
     if base == 'rustic':
         rusticated(F, u0, u1, 0, SC0, holes_b)
@@ -196,7 +222,7 @@ def facade_face(F, u0, u1, windows, base='rustic', frieze=False, entrances=(), a
     # arched ground windows: fill the spandrels above the round heads
     for kind, h in wins:
         if kind == 'ga':
-            arch_fill(F, LIME, h[0], h[1], h[3] - (h[1] - h[0]) / 2, h[3])
+            arch_fill(F, LIME, h[0], h[1], h[3] - SEG_RISE, h[3], rise=SEG_RISE)
     for kind, h in wins:
         ua, ub, ya, yb = h
         if kind == 'u':
@@ -208,21 +234,75 @@ def facade_face(F, u0, u1, windows, base='rustic', frieze=False, entrances=(), a
         elif kind == 'ga':
             sash(F, ua, ub, ya, yb, R_GR, arched=True)
             sill(F, ua, ub, ya, 0.08, 0.1, 0.08, LIME)
-            # moulded archivolt + keystone
-            arc = arch_pts(ua - 0.12, ub + 0.12, yb - (ub - ua) / 2, 10)
-            for (u_a, y_a), (u_b, y_b) in zip(arc, arc[1:]):
-                M.quad(LIME, F.P(u_a, y_a, 0.06), F.P(u_b, y_b, 0.06), F.P(u_b, y_b + 0.15, 0.06), F.P(u_a, y_a + 0.15, 0.06))
-            F.fbox(M, TRIM, (ua + ub) / 2 - 0.13, (ua + ub) / 2 + 0.13, yb - 0.05, yb + 0.35, -0.01, 0.1, 'nlrud')
+            # moulded segmental hood with ears + keystone (portal6 view)
+            hood(F, ua - 0.1, ub + 0.1, yb - SEG_RISE + 0.02, SEG_RISE + 0.03)
+            F.fbox(M, TRIM, (ua + ub) / 2 - 0.11, (ua + ub) / 2 + 0.11, yb - 0.04, yb + 0.22, -0.01, 0.12, 'nlrud')
         elif kind == 'b':
             F.window(M, LIME, DARK, GLASS, ua, ub, ya, yb, recess=0.15, fw=0.05, fd=0.04, mv=(0.5,))
     for e in entrances:
         entrance(F, e)
     if courses_on:
-        courses(F, u0, u1, frieze, *ext)
+        courses(F, u0, u1, frieze, *ext, drum=drum)
     return F
 
 
+def portal(F, e):
+    """segmental-arched portal (f6, f7; r3 from portal6/portal7 views): opening between panelled pilasters with
+    plinths and capitals, moulded hood over pilasters + opening, keystone, wooden double door + 3-light transom,
+    limestone step; optional carved crest + architrave around the paired window above (f6)."""
+    u, w, h, rise, pw = e['u'], e['w'], e['h'], e['rise'], e['pilaster']
+    yt = e.get('step', 0.3)
+    ua, ub = u - w / 2, u + w / 2
+    yc = yt + h
+    ys = yc - rise
+    d = 0.5
+    arc = arch_pts(ua, ub, ys, 12, rise)
+    F.reveal(M, LIME, ua, ub, yt, ys, d, sides='lr')
+    for (u_a, y_a), (u_b, y_b) in zip(arc, arc[1:]):                                # arch soffit
+        M.quad(LIME, F.P(u_b, y_b, -d), F.P(u_b, y_b, 0), F.P(u_a, y_a, 0), F.P(u_a, y_a, -d))
+    arch_fill(F, LIME, ua, ub, ys, yc, rise=rise)
+    F.fbox(M, LIME, ua, ub, 0, yt, -d, 0, 'u')                                        # threshold
+    # door: two panelled leaves, transom bar, 3-light transom under the arch
+    yd = yt + 2.45
+    F.wall(M, DARK, ua, ub, yt, yd, -d)                                              # near-black door (photo)
+    F.fbox(M, DARK, u - 0.03, u + 0.03, yt, yd, -d, -d + 0.05, 'nlr')
+    for s_ in (-1, 1):
+        c = u + s_ * w / 4
+        F.fbox(M, DARK, c - w / 4 + 0.12, c + w / 4 - 0.12, yt + 0.2, yt + 0.95, -d, -d + 0.035, 'nlrud')
+        F.wall(M, GLASS, c - w / 4 + 0.16, c + w / 4 - 0.16, yt + 1.15, yd - 0.2, -d + 0.01)
+        F.fbox(M, DARK, c - 0.12 * s_ - 0.02, c - 0.12 * s_ + 0.02, yt + 0.95, yt + 1.1, -d, -d + 0.07, 'nlrud')   # pulls
+    F.fbox(M, DARK, ua, ub, yd, yd + 0.14, -d, -d + 0.08, 'nlrud')
+    M.poly(GLASSL, [F.P(ua, yd + 0.14, -d + 0.01), F.P(ub, yd + 0.14, -d + 0.01)] +
+           [F.P(uu, yy, -d + 0.01) for (uu, yy) in arc[::-1]])
+    for k in (1, 2):
+        uu = ua + w * k / 3
+        top = max(y for (x_, y) in arc if abs(x_ - uu) < w / 10) if any(abs(x_ - uu) < w / 10 for (x_, y) in arc) else ys
+        F.fbox(M, DARK, uu - 0.04, uu + 0.04, yd + 0.14, top, -d, -d + 0.06, 'nlr')
+    # pilasters: plinth, shaft with a raised panel, capital
+    for s0 in (ua - pw, ub):
+        F.fbox(M, LIME, s0 - 0.04, s0 + pw + 0.04, 0, 0.5, -0.01, 0.22, 'nlru')
+        F.fbox(M, TRIM, s0, s0 + pw, 0.5, ys - 0.36, -0.01, 0.16, 'nlr')
+        F.fbox(M, TRIM, s0 + 0.1, s0 + pw - 0.1, 0.8, ys - 0.65, 0.16, 0.19, 'nlrud')
+        F.fbox(M, TRIM, s0 - 0.06, s0 + pw + 0.06, ys - 0.36, ys, -0.01, 0.25, 'nlrud')
+    # hood over the pilasters + opening, keystone
+    hood(F, ua - pw - 0.06, ub + pw + 0.06, ys, rise + 0.12, t=0.3, proud=0.22, ears=False, m=TRIM)
+    F.fbox(M, TRIM, u - 0.2, u + 0.2, yc - 0.06, min(SC0, yc + 0.75), -0.01, 0.27, 'nlrud')
+    # limestone step
+    F.fbox(M, LIME, ua - pw, ub + pw, 0, yt, 0, 0.7, 'nlru')
+    if e.get('cartouche'):
+        ya, yb = UPPER_ROWS[0]
+        a0, b0 = u - 0.5 - 0.42 - 0.14, u + 0.5 + 0.42 + 0.14
+        for (x0, x1, y0, y1) in ((a0, b0, ya - 0.12, ya), (a0, a0 + 0.14, ya, yb), (b0 - 0.14, b0, ya, yb)):   # architrave
+            F.fbox(M, TRIM, x0, x1, y0, y1, -0.01, 0.08, 'nlrud')
+        hood(F, a0 - 0.1, b0 + 0.1, yb + 0.05, 0.35, t=0.18, proud=0.14, ears=False, m=TRIM)              # segmental crest
+        F.fbox(M, TRIM, u - 0.35, u + 0.35, yb + 0.05, yb + 0.85, -0.01, 0.16, 'nlrud')                   # carved cartouche
+        F.fbox(M, TRIM, u - 0.22, u + 0.22, yb + 0.2, yb + 0.7, 0.16, 0.22, 'nlrud')
+
+
 def entrance(F, e):
+    if e['type'] == 'portal':
+        portal(F, e)
+        return
     u, w, h, t = e['u'], e['w'], e['h'], e['type']
     ua, ub, y0, yb = u - w / 2, u + w / 2, 0.3, 0.3 + h
     d = 0.45
@@ -443,8 +523,8 @@ for i in range(n_edges):
         for (p, q, w) in (((A[0], A[2]), (B[0], B[2]), 0.62), ((B[0], B[2]), (C[0], C[2]), None), ((C[0], C[2]), (D[0], D[2]), 0.62)):
             G = Frame(p, q)
             facade_face(G, 0, G.len, [G.len / 2], base='rustic', frieze=in_fr, narrow=(w or 1.0) if w else min(1.0, (G.len - 0.4) / 1.05),
-                        ext=(0.15, 0.15))
-        M.ngon_flat(ROOF, [(A[0], A[2]), (B[0], B[2]), (C[0], C[2]), (D[0], D[2])], PA1)
+                        ext=(0.15, 0.15), drum=SPEC['bay_drum']['top'])
+        M.ngon_flat(ROOF, [(A[0], A[2]), (B[0], B[2]), (C[0], C[2]), (D[0], D[2])], SPEC['bay_drum']['top'])
     if fs.get('fire_escape'):
         fire_escape(F, *fs['fire_escape'])
     if fs.get('roof_screen'):

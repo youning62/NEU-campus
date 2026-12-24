@@ -153,14 +153,44 @@ entablature(C, 0, C.L, GREY, ends=(False, False))
 Pk = F.auto(g, tuple(PJ['a']), tuple(PJ['b']), POLY)
 PP = PJ['pilasters']
 R = PJ['recess']
-Pk.wall(GREY, 0, Pk.L, 0, FRIEZE0, [dict(u0=R['u'][0], u1=R['u'][1], y0=R['z'][0] + 0.001, y1=R['z'][1], depth=R['depth'])])
+DR = PJ['door']
+OPS = [(R['u'][0], R['u'][1], R['z'][1]), (DR['u'][0], DR['u'][1], DR['h'])]     # openings: (u0, u1, head)
+Pk.wall(GREY, 0, Pk.L, 0, FRIEZE0, [dict(u0=R['u'][0], u1=R['u'][1], y0=R['z'][0] + 0.001, y1=R['z'][1], depth=R['depth']),
+                                    dict(u0=DR['u'][0], u1=DR['u'][1], y0=0.001, y1=DR['h'], depth=DR['rec'])])
 Pk.quad(GREY, R['u'][0], R['u'][1], 0, R['z'][1], -R['depth'])        # infilled back of the former opening
+# service door: dark steel double leaf in the opening, white sign panel above (sign text not legible -> blank)
+mid = (DR['u'][0] + DR['u'][1]) / 2
+for (a0, a1) in [(DR['u'][0], mid), (mid, DR['u'][1])]:
+    Pk.box(BOARD, a0 + 0.03, a1 - 0.03, 0, DR['h'] - 0.05, -DR['rec'], -DR['rec'] + 0.04, skip=('back', 'bot'))
+Pk.box(WHITE, DR['sign']['u'][0], DR['sign']['u'][1], DR['sign']['y'][0], DR['sign']['y'][1], 0, 0.04, skip=('back',))
+# wall louvre (N part of the face)
+LV = PJ['louvre']
+Pk.box(MECH, LV['u'][0], LV['u'][1], LV['y'][0], LV['y'][1], -0.02, 0.05, skip=('back',))
+for k in range(5):
+    y = LV['y'][0] + 0.06 + k * (LV['y'][1] - LV['y'][0] - 0.1) / 5
+    Pk.box(MECH, LV['u'][0] + 0.03, LV['u'][1] - 0.03, y, y + 0.03, 0.05, 0.08, skip=('back',))
 for c in PP['u']:
     c = min(max(c, PP['w'] / 2), Pk.L - PP['w'] / 2)
     pilaster(Pk, c, PP['w'], PP['proj'], GREY, base=(0.4, 0.7, 0.25), cap=(3.45, 3.6, 0.72, 0.27))
 M = PJ['panel_mouldings']
 mw, mp = M['w'], M['proj']
 edges = [min(max(c, PP['w'] / 2), Pk.L - PP['w'] / 2) for c in PP['u']]
+
+
+def cut(segs, y):
+    """split a horizontal moulding run around the openings it crosses"""
+    for (o0, o1, oh) in OPS:
+        if y < oh + 0.1:
+            nxt = []
+            for (s0, s1) in segs:
+                if o1 + 0.15 <= s0 or o0 - 0.15 >= s1:
+                    nxt.append((s0, s1))
+                else:
+                    nxt += [(s0, o0 - 0.15), (o1 + 0.15, s1)]
+            segs = nxt
+    return [(a, b) for (a, b) in segs if b - a > 0.1]
+
+
 for k in range(len(edges) - 1):
     a, b = edges[k] + PP['w'] / 2 + 0.25, edges[k + 1] - PP['w'] / 2 - 0.25
     if b - a < 0.6:
@@ -168,23 +198,20 @@ for k in range(len(edges) - 1):
     grid = a < R['u'][0] < b
     hl = M['h_lines'] if grid else [M['h_lines'][0], M['h_lines'][-1]]
     for y in hl:
-        segs = [(a, b)]
-        if grid and y < R['z'][1]:
-            segs = [(a, R['u'][0] - 0.15), (R['u'][1] + 0.15, b)]
-        for (s0, s1) in segs:
-            if s1 - s0 > 0.1:
-                Pk.box(GREY, s0, s1, y - mw / 2, y + mw / 2, 0, mp, skip=('back',))
+        for (s0, s1) in cut([(a, b)], y):
+            Pk.box(GREY, s0, s1, y - mw / 2, y + mw / 2, 0, mp, skip=('back',))
     vs = [a, b]
     if grid:
         n = round((b - a) / M['v_pitch'])
         vs = [a + (b - a) * i / n for i in range(n + 1)]
     for u in vs:
-        if grid and R['u'][0] - 0.2 < u < R['u'][1] + 0.2:
-            Pk.box(GREY, u - mw / 2, u + mw / 2, R['z'][1] + 0.15, hl[-1], 0, mp, skip=('back', 'top', 'bot'))
-            continue
-        Pk.box(GREY, u - mw / 2, u + mw / 2, hl[0], hl[-1], 0, mp, skip=('back', 'top', 'bot'))
-# recess head: a lintel band and a steel frame line around the former opening
-Pk.box(GREY, R['u'][0] - 0.12, R['u'][1] + 0.12, R['z'][1], R['z'][1] + 0.12, 0, 0.04, skip=('back',))
+        hit = [o for o in OPS if o[0] - 0.2 < u < o[1] + 0.2]
+        y0 = (hit[0][2] + 0.15) if hit else hl[0]
+        if y0 < hl[-1]:
+            Pk.box(GREY, u - mw / 2, u + mw / 2, y0, hl[-1], 0, mp, skip=('back', 'top', 'bot'))
+# heads: a lintel band over the former opening and over the door
+for (o0, o1, oh) in OPS:
+    Pk.box(GREY, o0 - 0.12, o1 + 0.12, oh, oh + 0.12, 0, 0.04, skip=('back',))
 entablature(Pk, 0, Pk.L, GREY, ends=(False, False))
 
 # ------------------------------------------------------------------ roof
@@ -196,6 +223,10 @@ g.prism(MECH, [(cx - 1.55, cz - 1.15), (cx + 1.55, cz - 1.15), (cx + 1.55, cz + 
 g.cylinder(MECH, -300.5, 141.5, 0.25, ROOF, ROOF + 0.7, n=8)
 g.cylinder(MECH, -292.0, 133.0, 0.2, ROOF, ROOF + 0.6, n=8)
 
+# Round 2: the solved poses (match/f1_0s.json Parker, match/f2_2.json Huntington) put the parapet top at ~4.3-4.4 m,
+# not BPDA's 4.75 (which includes the roof unit). All the JSON heights are scaled together to a 4.40 m parapet.
+SY = 4.40 / TOP
+g.verts = [(x, y, z * SY) for (x, y, z) in g.verts]
 ob, used = g.build('burstein_hall')
 ob = fl.join_and_save([ob], 'burstein_hall', OUT)
 tris, mats = fl.stats(ob)

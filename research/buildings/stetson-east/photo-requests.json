@@ -1,0 +1,44 @@
+[
+ {
+  "facade": "f7 E wing ENE face (parking lot, 62.1 m)",
+  "stand": [
+   -40.7,
+   -201.5
+  ],
+  "yaw": 118.3,
+  "what": "the whole long east wall of Stetson East's east wing square-on, both corners, roofline and ground floor; if it does not fit, two overlapping halves",
+  "landmark": "in the surface parking lot east of Stetson East (entered from Hemenway St between the apartment rows), about 18 m from the building, facing its long white wall",
+  "why": "no photo at all (every street view is blocked by the Hemenway / Gainsborough apartment rows): strip count (16), doors and ground floor are copied from the courtyard side",
+  "priority": "high",
+  "shot": "photo-requests/1.png",
+  "cam": "-40.7,0.15,-201.5,118.3,12,70"
+ },
+ {
+  "facade": "f1 W wing WSW back face (north part, back court)",
+  "stand": [
+   -125.5,
+   -163.8
+  ],
+  "yaw": 298.3,
+  "what": "the exposed northern half of the west wing's back wall (north of where Stetson West joins it), roofline and ground floor",
+  "landmark": "in the service yard behind Stetson West's dining pavilion (reach it from Hemenway St along the north side of Stetson West), facing east toward Stetson East's tall white wall",
+  "why": "only Stetson West is visible in the existing photos: strip count (19 assumed), doors and the party-wall edge are unconfirmed",
+  "priority": "med",
+  "shot": "photo-requests/2.png",
+  "cam": "-125.5,0.15,-163.8,298.3,12,70"
+ },
+ {
+  "facade": "f2 W wing S end (Speare Place)",
+  "stand": [
+   -70.4,
+   -112.3
+  ],
+  "yaw": 28.3,
+  "what": "the south end wall of Stetson East's west wing square-on, whole wall from grade to roof, with the three dark window strips",
+  "landmark": "on the Speare Place quad walkway south of Stetson East, across from the west wing's end wall (the one next to the court drive), facing north",
+  "why": "only an oblique view through trees: strip positions and any ground-floor door mirrored from the Hemenway end",
+  "priority": "med",
+  "shot": "photo-requests/3.png",
+  "cam": "-70.4,0.15,-112.3,28.3,10,70"
+ }
+]

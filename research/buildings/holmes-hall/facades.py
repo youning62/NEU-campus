@@ -57,7 +57,7 @@ def win_rows(centres, w, rise, crown_top=None, basement=None, rows=range(5)):
             o.kw['row'] = r + 1
             ops.append(o)
     for c in (basement or []):
-        o = Opening(c - w / 2, c + w / 2, 0.30, seg_arch(c - w / 2, c + w / 2, 1.10 - 0.15, 0.15, 4), REC)
+        o = Opening(c - w / 2, c + w / 2, 0.30, seg_arch(c - w / 2, c + w / 2, 1.10 - 0.08, 0.08, 4), REC)
         o.kw['row'] = 0
         ops.append(o)
     return ops
@@ -109,9 +109,9 @@ w_ops = []
 for (a, b, bsm) in PANELS:
     c = (a + b) / 2
     cs = [c - 1.68, c - 0.56, c + 0.56, c + 1.68]
-    w_ops += win_rows(cs, 0.78, 0.12, basement=[cs[i] for i in bsm])
+    w_ops += win_rows(cs, 0.78, 0.06, basement=[cs[i] for i in bsm])
 EU = 17.32                                     # entrance centre
-w_ops += win_rows([EU - 0.56, EU + 0.56], 0.78, 0.12, rows=range(1, 5))
+w_ops += win_rows([EU - 0.56, EU + 0.56], 0.78, 0.06, rows=range(1, 5))
 door = Opening(EU - 0.70, EU + 0.70, 0.60, [(EU - 0.70, 3.60), (EU + 0.70, 3.60)], 0.60, 'door')
 # segmental relieving arch over the entablature (tympanum recessed 4 cm), Mapillary 320000429522241
 tymp = Opening(EU - 1.05, EU + 1.05, 4.35, seg_arch(EU - 1.05, EU + 1.05, 4.35, 0.45, 8), 0.04, 'tympanum')
@@ -169,7 +169,7 @@ for (y0, y1, dd) in CORN:
 # ---------------- EAST / alley: 7 plain bays at 2.72 m, segmental sash windows w 1.5, basement windows
 # (only seen end-on from Forsyth St: window type and parapet confirmed, count inferred - see spec.md)
 ec = [1.36 + 2.72 * k for k in range(7)]
-e_ops = win_rows(ec, 1.50, 0.20, basement=ec)
+e_ops = win_rows(ec, 1.50, 0.12, basement=ec)
 B.wall(EAST, 0.0, PAR, e_ops, M['brick'], reveals=False)
 dress(EAST, e_ops, keystones=False, ac_rate=0.3)
 B.fbox(EAST, -0.1, EAST.L + 0.1, 19.15, 19.35, 0.0, 0.08, M['stone'], skip=('back',))

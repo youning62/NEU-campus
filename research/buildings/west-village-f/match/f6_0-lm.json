@@ -1,0 +1,67 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "hfov": 102.45,
+  "eye": 2.3,
+  "x": -147.46,
+  "z": 196.09
+ },
+ "guess": {
+  "x": -147.46,
+  "z": 196.09,
+  "eye": 2.3,
+  "yaw": 140.6,
+  "pitch": 9.0,
+  "hfov": 102.45
+ },
+ "landmarks": [
+  {
+   "name": "NE corner edge, grade",
+   "x": -159.5,
+   "z": 223.9,
+   "y": 0.0,
+   "u": 448,
+   "v": 495
+  },
+  {
+   "name": "NE corner edge at L3 sill 8.25",
+   "x": -159.5,
+   "z": 223.9,
+   "y": 8.25,
+   "u": 482,
+   "v": 385
+  },
+  {
+   "name": "NE corner edge at ~20 m",
+   "x": -159.5,
+   "z": 223.9,
+   "y": 20.0,
+   "u": 548
+  },
+  {
+   "name": "far end of Field St face, parapet",
+   "x": -210.8,
+   "z": 246.5,
+   "y": 28.2,
+   "u": 800,
+   "v": 298
+  }
+ ],
+ "project": [
+  {
+   "name": "NE chamfer p22 at L3 sill 8.25",
+   "x": -161.8,
+   "z": 225.7,
+   "y": 8.25
+  },
+  {
+   "name": "N block S end p24, grade",
+   "x": -157.6,
+   "z": 235.5,
+   "y": 0
+  }
+ ]
+}

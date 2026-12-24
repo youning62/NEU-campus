@@ -87,3 +87,14 @@ anywhere) and the roof units (BPDA prints only); the attic setback depth is unve
 (frame, mullions, transoms, meeting rails, centre blocks); B (8-12 m) recessed opening with frame and vertical mullions,
 simple sill; C (>= 12 m) one inset panel with dark glass and a simple sill/lintel box, no frame or mullions. Roof equipment
 is rough massing only (fans / louvre bands removed). Bay counts and colours unchanged; compares re-shot.
+
+## Round 2 (lead review, 2026-12-23)
+
+Geometry unchanged; every compare now uses a solved camera (`pose_fit.py`, hfov 102.45, eye fixed 2.3 m):
+- f2 Columbus Ave `177.98,0.62,320.25,217.6,11.7,70` rms 1.23 % (window heads of both groups, ground sill, copper bay bottom, arch crown);
+- Columbus + Cunard corner `206.80,0.62,294.06,189.8,6.7,70` rms 0.71 % (NE corner coping/ground, window heads, bay, arch);
+- St Cyprians + Columbus `142.92,0.62,346.21,253.0,9.0,70` rms 0.58 % (SW corner top/ground, SE end top, bay, arch).
+The old guessed poses were off in heading and distance (the lead's "scale and heading"). The free-eye solve is degenerate on these
+panoramas (eye 6-14 m, a levelling roll the tools cannot model), so the eye is fixed. The 2017 handheld Cunard compare was dropped
+(no solvable landmarks). Photo requests: `photo-requests.json` (rear party wall from St Cyprians Pl, attic setback).
+- Pose landmarks (game coords + photo pixels, no imagery): `match/*.json`, re-run with `python3 -I .claude/skills/site-photo-match/scripts/pose_fit.py match/<file>.json`.

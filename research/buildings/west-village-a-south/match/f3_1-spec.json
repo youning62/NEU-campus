@@ -1,0 +1,69 @@
+{
+ "building": "south",
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "eye": 2.3,
+  "hfov": 102.4
+ },
+ "guess": {
+  "x": -346.0,
+  "z": 271.47,
+  "eye": 2.3,
+  "yaw": 227.8,
+  "pitch": 25,
+  "hfov": 102.4
+ },
+ "points": [
+  [
+   "gateway Parker face, south jamb top",
+   "OUT",
+   73.359,
+   13.01,
+   235,
+   178
+  ],
+  [
+   "col s70.8 storey-2 head",
+   "OUT",
+   70.8,
+   6.81,
+   274,
+   380
+  ],
+  [
+   "col s67.67 storey-2 head (double)",
+   "OUT",
+   67.67,
+   6.81,
+   407,
+   385
+  ],
+  [
+   "col s64.55 storey-2 head",
+   "OUT",
+   64.55,
+   6.81,
+   539,
+   400
+  ],
+  [
+   "col s70.8 storey-3 head",
+   "OUT",
+   70.8,
+   9.66,
+   310,
+   265
+  ],
+  [
+   "col s67.67 storey-3 head",
+   "OUT",
+   67.67,
+   9.66,
+   430,
+   280
+  ]
+ ]
+}
