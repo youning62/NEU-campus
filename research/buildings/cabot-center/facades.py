@@ -26,6 +26,9 @@ M = dict(
     roof=mat('roof_membrane_white', '#d9d9d5', 0.92),
     wrap=mat('wrap_graphic', '#ffffff', 0.7),                  # printed wraps (vertex colours)
     gl2=mat('glass_cabot_annex', '#2f3a44', 0.15, 0.25),       # annex ribbon windows / door glass (dims at night)
+    timber=mat('timber_lattice_brown', '#5e4634', 0.8),        # Forsyth clerestory lattice (dark-brown timber, f0_0)
+    dark=mat('glass_cabot_clerestory', '#2a2826', 0.3, 0.1,   # dark interior seen through the lattice
+             night={'day': ['#000000', 0.0], 'night': ['#ffd49a', 0.6]}),
     lamp=mat('lamp_cabot', '#fff1d0', 0.4, night={'day': ['#ffe2a8', 0.05], 'night': ['#ffe2a8', 2.2]}),
 )
 A = Acc()
@@ -62,6 +65,31 @@ def curtain(F, u0, u1, y0, y1, ledge=True):
                 F.box(M['steel'], u - 0.025, u + 0.025, y0 + r * dy, y0 + (r + 1) * dy, gd, gd + 0.05, 'flr')
     if ledge:
         F.box(M['sill'], u0, u1, y0 - 0.16, y0, gd, 0.22, 'udflr')
+
+
+def lattice(F, u0, u1, y0, y1, ledge=True):
+    """Forsyth (SW) clerestory: dark-brown timber lattice in front of a dark interior (photos f0_0 Cabot / Barletta,
+    f6_2): heavy posts every 1.93 m (0.16 x 0.30), light posts between (0.08 x 0.18), rails at 5 rows (0.12),
+    X braces in every 3rd module of the lowest row. Interior plane 0.25 m behind."""
+    gd = -0.25
+    F.quad(M['dark'], u0, u1, y0, y1, gd)
+    n = max(1, round((u1 - u0) / MOD)); du = (u1 - u0) / n
+    for k in range(2 * n + 1):
+        u = u0 + k * du / 2
+        heavy = k % 2 == 0
+        w = 0.08 if heavy else 0.04
+        F.box(M['timber'], max(u0, u - w), min(u1, u + w), y0, y1, gd, 0.05 if heavy else -0.07, 'flr')
+    dy = (y1 - y0) / ROWS
+    for r in range(ROWS + 1):
+        y = y0 + r * dy
+        F.box(M['timber'], u0, u1, max(y0, y - 0.06), min(y1, y + 0.06), gd, -0.02, 'udf')
+    P = F.P
+    for k in range(0, n, 3):                     # X braces, lowest row
+        ua, ub = u0 + k * du + 0.08, u0 + (k + 1) * du - 0.08; ya, yb = y0 + 0.06, y0 + dy - 0.06
+        for (a, b) in [((ua, ya), (ub, yb)), ((ua, yb), (ub, ya))]:
+            A.face(M['timber'], [P(a[0] - 0.05, a[1], -0.06), P(b[0] - 0.05, b[1], -0.06), P(b[0] + 0.05, b[1], -0.06), P(a[0] + 0.05, a[1], -0.06)], F.n)
+    if ledge:
+        F.box(M['sill'], u0, u1, y0 - 0.16, y0, gd, 0.12, 'udflr')
 
 
 # ================================================================== HALL FACADES
@@ -111,9 +139,9 @@ fNE.quad(M['wrap'], t0 + 8.45 - 2.45, t0 + 8.45 - 0.6, 3.2 - 0.75 - 0.78 - 0.32,
 fSW = Fr(A, W, S)
 uBar = (G((-75.2, 42.8)) - G(W)).length
 fSW.quad(M['paint'], 0, uBar, 0, 3.46)
-curtain(fSW, 0, uBar, 3.6, EAVE)
+lattice(fSW, 0, uBar, 3.6, EAVE)
 fSW.quad(M['paint'], uBar, fSW.len, 4.9, 5.0)
-curtain(fSW, uBar, fSW.len, 5.0, EAVE, ledge=False)
+lattice(fSW, uBar, fSW.len, 5.0, EAVE, ledge=False)
 # three white generator enclosures on the Forsyth side (f0_0): one in front of Cabot, two in front of Barletta's block
 rotSW = math.atan2(fSW.t.y, fSW.t.x)
 
@@ -122,8 +150,10 @@ def generator(F, u, d):
     F.box(M['paint'], u - 1.1, u + 1.1, 0.15, 2.5, d - 0.8, d + 0.8, 'udbflr')
     F.box(M['fascia'], u - 0.8, u + 0.8, 1.9, 2.3, d + 0.8, d + 0.82, 'f')     # louvre strip
     F.box(M['fascia'], u - 1.05, u + 1.05, 0.0, 0.15, d - 0.75, d + 0.75, 'flr')   # skid
-generator(fSW, 21.0 + 1.1, 2.6)
 fBF = Fr(A, (-88.4, 49.9), (-77.2, 71.3))     # Barletta front block line (az 242)
+# generator A: re-placed in round 2 from the solved f0_0 pose (front face 92 x 94 px at 12.5 m): just north-west of
+# the front block's NW corner, not 7 m up Cabot's base as in round 1
+generator(fBF, -1.4, 3.2)
 for s in (3.0, 6.0): generator(fBF, s, 2.6)
 
 # steel corner posts close the glass corners (0.12 m glass recess on both faces)

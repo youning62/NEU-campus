@@ -1,0 +1,50 @@
+[
+ {
+  "facade": "red entrance canopy and ATM kiosk at the SW corner",
+  "stand": [
+   -82.5,
+   111.0
+  ],
+  "yaw": 298.0,
+  "what": "the red canopy, its columns and the small ATM kiosk next to the south end of the pool building, from the ground to the canopy top, plus the corner of the pool wall",
+  "landmark": "on the Forsyth St sidewalk opposite the south end of the pool building, where the red canopy and ATM face the street",
+  "why": "plan and heights taken from one oblique photo and an aerial: size, column count and kiosk shape approximate",
+  "priority": "high"
+ },
+ {
+  "facade": "west wing S face (f2 west part)",
+  "stand": [
+   -44.3,
+   108.0
+  ],
+  "yaw": 28.4,
+  "what": "the south side of the tall cream block with the concrete piers and the overhanging roof slab, whole wall corner to corner; it is a narrow walk, so a tilted-up shot or two overlapping shots are fine",
+  "landmark": "in the narrow walk between the back of the pool building and the shop block to its south, about 6 m from the pool wall, looking north",
+  "why": "no photo: pier/bay count and doors on this face assumed (7 bays)",
+  "priority": "high"
+ },
+ {
+  "facade": "pool hall S face (garden side)",
+  "stand": [
+   8.1,
+   96.3
+  ],
+  "yaw": 28.3,
+  "what": "the long light-grey block wall of the tall pool hall facing south, include any doors, louvres and the roofline",
+  "landmark": "in the garden/courtyard south of the pool (behind the shops on Forsyth and the dorms), looking north at the plain grey wall",
+  "why": "no photo: openings, louvres and egress doors invented as placeholders",
+  "priority": "med"
+ },
+ {
+  "facade": "pool hall E face + low east band",
+  "stand": [
+   27.3,
+   43.4
+  ],
+  "yaw": 118.1,
+  "what": "the east end of the pool hall and the low strip building in front of it, ground to roof",
+  "landmark": "at the east end of the service drive behind Cabot, near the West Village dorms' back entrance, looking south-west at the end wall of the pool",
+  "why": "no photo: band height (4 m) and doors inferred",
+  "priority": "low"
+ }
+]

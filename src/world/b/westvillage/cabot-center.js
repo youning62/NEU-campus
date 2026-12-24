@@ -34,9 +34,9 @@ export async function build(ctx) {
   const K = getKit(ctx);
   ctx.colliders.addPolygon(HALL, 0, RIDGE);
   ctx.colliders.addPolygon(ANNEXP, 0, ANNEX_H);
-  // generator enclosures on the Forsyth side (geometry in the GLB): one in front of Cabot, two in front of Barletta's block
-  const rSW = Math.atan2(-0.8699, 0.4932), rBF = Math.atan2(-0.8861, 0.4638);
-  ctx.colliders.addBox(-79.76, 40.0, 2.2, 1.6, rSW, 0, 2.5);
+  // generator enclosures on the Forsyth side (geometry in the GLB), all three in front of Barletta's front block
+  const rBF = Math.atan2(-0.8861, 0.4638);
+  ctx.colliders.addBox(-91.89, 50.14, 2.2, 1.6, rBF, 0, 2.5);   // generator A (round 2: from the solved f0_0 pose)
   ctx.colliders.addBox(-89.31, 53.76, 2.2, 1.6, rBF, 0, 2.5);
   ctx.colliders.addBox(-87.92, 56.42, 2.2, 1.6, rBF, 0, 2.5);
   K.label({

@@ -32,6 +32,8 @@ M = dict(
     glass=mat('glass_kc_vision', '#1f262c', 0.12, 0.3, night={'day': ['#8aa0b4', 0.05], 'night': ['#8aa0b4', 0.0]}),
     lit=mat('glassLit_kc_vision', '#1f262c', 0.12, 0.3, night={'day': ['#ffd59c', 0.0], 'night': ['#ffd59c', 1.0]}),
     bay=mat('glassLit_kc_curtain', '#6d8fae', 0.08, 0.15, night={'day': ['#ffd59c', 0.0], 'night': ['#ffd59c', 0.7]}),
+    gf=mat('glassLit_kc_groundfloor', '#4b5a65', 0.1, 0.2,      # ground-floor lites: clear glass, interior lit (f1_0)
+           night={'day': ['#c9d3da', 0.12], 'night': ['#ffd59c', 1.0]}),
     roof=mat('roof_membrane_grey', '#6f7173', 0.95),
     mech=mat('metal_mech_grey', '#8d9194', 0.6, 0.3),
     lamp=mat('lamp_kc', '#fff1d0', 0.4, night={'day': ['#ffe2a8', 0.05], 'night': ['#ffe2a8', 2.2]}),
@@ -56,6 +58,8 @@ def strip(F, u0, u1, skip=0.0, bands=BANDS):
         if y1 <= skip: continue
         ya = max(y0, skip)
         if k == 'p': F.quad(M['panel'], u0, u1, ya, y1, -R + 0.02)
+        elif k == 'G':   # ground-floor lite: clear lit glass + transom at 2.75
+            F.quad(M['gf'], u0, u1, ya, y1, -R); F.box(M['frame'], u0, u1, 2.72, 2.78, -R, -R + 0.05, 'udf')
         else: F.quad(M['lit'] if random.random() < (0.5 if k == 't' else 0.38) else M['glass'], u0, u1, ya, y1, -R)
         if y0 >= skip: F.box(M['frame'], u0, u1, y0 - 0.03, y0 + 0.03, -R, -R + 0.05, 'udf')
     F.box(M['frame'], u0, u1, Y_HEAD - 0.05, Y_HEAD, -R, -R + 0.05, 'df')
@@ -164,20 +168,26 @@ for u in (gu0 - 0.5, gu1 + 0.5):
 F = Fr(A, SE_, NE_); L = F.len
 pier = (L - 2 * CORNER - 14 * WIN) / 13
 cs = run(CORNER, 14, pier)
-c = cs[6]; PW, PH, PD, DW, DH = 2.35, 5.6, 0.5, 1.15, 4.2
-pier_facade(F, cs, skip=lambda u: DH if abs(u - c) < 0.1 else 0.0)
-F.box(M['trim'], c - PW, c - DW, SILL, PH, 0, PD, 'uflr'); F.box(M['trim'], c + DW, c + PW, SILL, PH, 0, PD, 'uflr')
-F.box(M['granite'], c - PW - 0.03, c - DW, 0, SILL, 0, PD + 0.03, 'uflr'); F.box(M['granite'], c + DW, c + PW + 0.03, 0, SILL, 0, PD + 0.03, 'uflr')
-F.box(M['trim'], c - DW, c + DW, DH, PH, 0, PD, 'udf')
-F.box(M['trim'], c - PW - 0.05, c + PW + 0.05, PH, PH + 0.12, -0.05, PD + 0.05, 'udflr')       # portal cap
-F.quad(M['lit'], c - DW, c + DW, SILL, DH, -R)
-F.side(M['trim'], c - DW, SILL, DH, -R, PD, +1); F.side(M['trim'], c + DW, SILL, DH, -R, PD, -1); F.flat(M['trim'], c - DW, c + DW, DH, -R, PD, -1)
-for u in [c - DW + 0.05, c, c + DW - 0.05]: F.box(M['frame'], u - 0.05, u + 0.05, SILL, DH, -R, -R + 0.08, 'flr')
-F.box(M['frame'], c - DW, c + DW, 2.75, 2.85, -R, -R + 0.08, 'udf')
-F.box(M['granite'], c - DW, c + DW, 0, SILL, -R, 0.02, 'uf')
-text(A, M['frame'], F, 'ETHEL & REUBEN', c, 4.98, 0.2, PD, 0.015, font=SERIF)
-text(A, M['frame'], F, 'GRYZMISH HALL', c, 4.6, 0.26, PD, 0.015, font=SERIF)
-F.box(M['lamp'], c - 0.15, c + 0.15, DH - 0.04, DH, -R + 0.1, 0.2, 'd')
+c = cs[6]; EW, DH, PH = 1.2, 4.2, 5.6          # entrance half-width, opening head, sign panel top (f1_0)
+BANDS_E = [(SILL, 3.9, 'G'), (3.9, 4.9, 'p')] + BANDS[2:]
+holes = [(cc - WIN / 2, cc + WIN / 2, 0.0, Y_HEAD) for cc in cs if cc != c]
+holes += [(c - WIN / 2, c + WIN / 2, PH, Y_HEAD), (c - EW, c + EW, 0.0, DH)]
+F.wall(M['brick'], 0, L, 0, TOP, holes=holes, reveal=M['brick'], rdepth=R)
+for cc in cs:
+    if cc == c: strip(F, c - WIN / 2, c + WIN / 2, skip=PH)
+    else: strip(F, cc - WIN / 2, cc + WIN / 2, bands=BANDS_E)
+# recessed glazed entrance: light stone jamb liners, door pair + sidelights + transom, lit glass
+for (a_, b_) in [(c - EW, c - EW + 0.12), (c + EW - 0.12, c + EW)]: F.box(M['trim'], a_, b_, 0.0, DH, -R, 0.0, 'flr')
+F.box(M['trim'], c - EW, c + EW, DH - 0.12, DH, -R, 0.0, 'df')
+F.box(M['granite'], c - EW, c + EW, 0, SILL, -R, 0.0, 'uf')
+F.window(c - EW + 0.12, c + EW - 0.12, SILL, DH - 0.12, R, M['frame'], M['gf'], vpos=[c - 0.9, c, c + 0.9], hpos=[2.85],
+         fw=0.07, mw=0.07, fd=0.08)
+for u in (c - 0.12, c + 0.12): F.box(M['frame'], u - 0.02, u + 0.02, 1.4, 2.1, -R + 0.08, -R + 0.13, 'flr')   # pulls
+# flush limestone sign panel over the entrance (DH..PH), lettering
+F.box(M['trim'], c - EW - 0.05, c + EW + 0.05, DH, PH, 0.0, 0.04, 'udflr')
+text(A, M['frame'], F, 'ETHEL & REUBEN', c, 5.05, 0.17, 0.04, 0.015, font=SERIF)
+text(A, M['frame'], F, 'GRYZMISH HALL', c, 4.7, 0.22, 0.04, 0.015, font=SERIF)
+F.box(M['lamp'], c - 0.15, c + 0.15, DH - 0.14, DH - 0.12, -R + 0.1, -0.05, 'd')
 s0, s1 = c - 5.5, c + 5.5
 F.box(M['granite'], s0, s1, 0, 0.6, 0, 2.0, 'uflr')
 for s in range(3):
