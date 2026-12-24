@@ -1,0 +1,11 @@
+{"image":[1280,720], "fixed":{"hfov":102.45}, "guess":{"x":-295.7,"z":122.3,"eye":1.9,"yaw":147.6,"pitch":0},
+ "note":"heights = model heights after the round-2 scale (x0.926): base rail 0.97, row top 2.50, transom top 3.33, parapet 4.40",
+ "frames":{"h":{"a":[-309.6,135.3],"b":[-286.6,122.6],"n":[-0.4834,-0.8755]}},
+ "pts":[["bay3 W base rail","h",17.145,-0.12,0.97,82,482],
+        ["bay3 W row top","h",17.145,-0.12,2.50,82,190],
+        ["bay3 W transom top","h",17.145,-0.12,3.33,82,40],
+        ["bay3 E base rail","h",13.415,-0.12,0.97,535,428],
+        ["bay3 E row top","h",13.415,-0.12,2.50,535,268],
+        ["P3 parapet","h",13.14,0.1,4.4,548,205],
+        ["P2 grade","h",8.85,0.22,0,675,440],
+        ["P2 parapet","h",8.85,0.1,4.4,675,255]]}

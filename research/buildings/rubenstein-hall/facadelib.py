@@ -256,7 +256,7 @@ class F:
                     if r < len(rows): s = rows[r]
         for (a0, a1, b0, b1, h) in H:
             dep = h.get('depth', 0.2)
-            rise = h.get('arch', 0)
+            rise = h.get('arch', 0) if h['y1'] + h.get('arch', 0) <= y1 + 1e-6 else 0   # head clipped by this band: no arch here
             top = b1 - rise
             self.squad(rm, a0, b0, top, d - dep, d, 1)       # left jamb faces +t (into the opening)
             self.squad(rm, a1, b0, top, d - dep, d, -1)

@@ -1,0 +1,28 @@
+[
+ {
+  "facade": "Parker St face, south part (door end)",
+  "stand": [
+   -289.4,
+   156.4
+  ],
+  "yaw": 63.4,
+  "what": "the grey Parker St wall from the former opening to where it meets the white Rubenstein wall, head-on, ground to cornice, including the service door and the small white sign over it",
+  "landmark": "on the east sidewalk of Parker St, directly across from the steel service door near the white brick Rubenstein Hall wall; face west across the street",
+  "why": "door width/height and the pilaster between the opening and the Rubenstein corner were measured only at a grazing angle",
+  "priority": "high",
+  "shot": "photo-requests/1.png"
+ },
+ {
+  "facade": "Parker St face, north part (toward Huntington)",
+  "stand": [
+   -281.7,
+   133.4
+  ],
+  "yaw": 70.9,
+  "what": "the grey wall from the Huntington Ave corner to the first big pilaster, head-on, including the vent/louvre high on the wall",
+  "landmark": "on the east sidewalk of Parker St about 7 m south of Huntington Ave (first parking meter from the corner); face west",
+  "why": "a pilaster at about 5.9 m from the corner is inferred from the spacing; the louvre position is from one oblique view",
+  "priority": "high",
+  "shot": "photo-requests/2.png"
+ }
+]

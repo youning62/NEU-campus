@@ -1,0 +1,154 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "hfov": 112.33,
+  "eye": 2.3
+ },
+ "guess": {
+  "x": -89.45,
+  "z": 156.64,
+  "eye": 2.0,
+  "yaw": 27.4,
+  "pitch": 10
+ },
+ "frames": {
+  "south": {
+   "a": [
+    -108.25,
+    147.86
+   ],
+   "b": [
+    -80.57,
+    132.82
+   ],
+   "n": [
+    0.4774,
+    0.8787
+   ]
+  }
+ },
+ "pts": [
+  [
+   "W corner coping top",
+   "south",
+   0,
+   0.06,
+   19.1,
+   298,
+   78
+  ],
+  [
+   "E corner coping top",
+   "south",
+   31.5,
+   0.06,
+   19.1,
+   955,
+   90
+  ],
+  [
+   "W corner grade",
+   "south",
+   0,
+   0,
+   0,
+   300,
+   442
+  ],
+  [
+   "strip1 head",
+   "south",
+   4.5,
+   0,
+   15.6,
+   403,
+   138
+  ],
+  [
+   "strip2 head",
+   "south",
+   7.0,
+   0,
+   15.6,
+   465,
+   138
+  ],
+  [
+   "strip3 head",
+   "south",
+   9.5,
+   0,
+   15.6,
+   523,
+   138
+  ],
+  [
+   "strip4 head",
+   "south",
+   12.0,
+   0,
+   15.6,
+   580,
+   138
+  ],
+  [
+   "strip5 head",
+   "south",
+   14.5,
+   0,
+   15.6,
+   636,
+   138
+  ],
+  [
+   "strip6 head",
+   "south",
+   17.0,
+   0,
+   15.6,
+   690,
+   138
+  ],
+  [
+   "strip7 head",
+   "south",
+   19.5,
+   0,
+   15.6,
+   742,
+   138
+  ],
+  [
+   "strip8 head",
+   "south",
+   22.0,
+   0,
+   15.6,
+   793,
+   138
+  ],
+  [
+   "strip9 head",
+   "south",
+   24.5,
+   0,
+   15.6,
+   842,
+   138
+  ],
+  [
+   "strip10 head",
+   "south",
+   27.0,
+   0,
+   15.6,
+   890,
+   140
+  ]
+ ],
+ "c0": 4.5,
+ "image_file": "mapillary/v_f1_0_lvl.jpg (pano 1537915191576517 re-rendered: bearing 332.6, pitch 4, vfov 80, roll +6 correction)"
+}

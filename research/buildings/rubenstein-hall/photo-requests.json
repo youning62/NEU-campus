@@ -1,0 +1,67 @@
+[
+ {
+  "facade": "Parker St face (f9, white-painted brick)",
+  "stand": [
+   -293.7,
+   172.5
+  ],
+  "yaw": 65.1,
+  "what": "the whole white-painted brick wall on Parker St from the corner with the red-brick rear to the Burstein corner, all 5 window rows, head-on",
+  "landmark": "on the east sidewalk of Parker St opposite the middle of the white brick wall (between the Burstein grey wall and the corner with the red-brick building); face west",
+  "why": "the close photo shows the windows grouped in pairs, not evenly spaced as modelled; the exact window axes are needed",
+  "priority": "high",
+  "shot": "photo-requests/1.png"
+ },
+ {
+  "facade": "east-wing entrance on Huntington Ave (f1)",
+  "stand": [
+   -311.9,
+   132.0
+  ],
+  "yaw": 153.4,
+  "what": "the arched entrance of the east wing with its stone surround, door and steps, plus the windows either side, ground to second floor",
+  "landmark": "on the Huntington Ave sidewalk in front of the east wing (the brick wing next to University Pizza), facing the arched doorway",
+  "why": "the entrance is hidden behind a pole in every view; it is modelled as a mirror of the west-wing entrance",
+  "priority": "high",
+  "shot": "photo-requests/2.png"
+ },
+ {
+  "facade": "south (rear) face, cream and red-brick parts (f8)",
+  "stand": [
+   -334.2,
+   195.6
+  ],
+  "yaw": 5.4,
+  "what": "the rear wall: the tall cream part with the black fire escape on the left and the lower red-brick part on the right, ground to roof",
+  "landmark": "in the open area south of the building (beside the Wentworth field / parking), about 15 m from the rear wall, facing north at the point where the cream wall meets the red-brick wall",
+  "why": "only oblique views through trees; window axes, fire-escape levels and the red-brick cornice are assumed",
+  "priority": "med",
+  "shot": "photo-requests/3.png"
+ },
+ {
+  "facade": "west end walls (f6, f7) facing the playing field",
+  "stand": [
+   -378.6,
+   177.4
+  ],
+  "yaw": 286.1,
+  "what": "the blank west end walls including the dark recessed vertical strip, ground to roof",
+  "landmark": "on the path along the east edge of the Wentworth playing field, level with the middle of the building's blank west wall; face east",
+  "why": "colour (taupe) and the recessed strip width/height come from distant views through a fence",
+  "priority": "med",
+  "shot": "photo-requests/4.png"
+ },
+ {
+  "facade": "walls above Burstein Hall (party wall f0 and the light court with the mural)",
+  "stand": [
+   -293.0,
+   110.0
+  ],
+  "yaw": 159.1,
+  "what": "the walls of Rubenstein that rise above Burstein's roof, including the painted mural and the windows in the light court",
+  "landmark": "on the far (north) side of Huntington Ave at the Parker St crossing, looking south-west over University Pizza's low building",
+  "why": "only one oblique view; window axes in the light court are assumed and the mural is not modelled",
+  "priority": "low",
+  "shot": "photo-requests/5.png"
+ }
+]
