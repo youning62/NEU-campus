@@ -178,3 +178,24 @@ Budget: **2,046 tris, 9 draw calls**.
 ### Photo requests: `photo-requests.json` (+ `photo-requests/1-2.png`)
 1. West wing wall + entrance vestibule (high).
 2. East wing wall / service yard + the auditorium block above (med).
+
+## Structural changes made before the owner's facade-only rule (for lead review; not reverted)
+Round-2 push (after merge dec2404). The diff is against round 1 (1a9809f) in `facades.py`. Units are footprint-frame
+u/v (m), with heights above grade. Only roof equipment on the south half of the main roof changed. Walls, massing,
+heights, footprint, the penthouse, the AHU, the vestibule and the canopy are unchanged.
+
+| element | before (round 1) | after (round 2) |
+|---|---|---|
+| bulkhead (BPDA 17.1) | brick box u 18.6–21.2 × v 41.1–47.4, y 14.4–17.1 | **removed**; replaced by unit B below (the aerial shows a packaged unit, not brick) |
+| unit B | — | **added** u 16.3–20.6 × v 38.8–41.6, y 14.4–16.9, 3 fan tops |
+| unit behind penthouse | u 17.5–21 × v 32.3–35.3, y to 16.0, 3 fans | **removed** (not in the aerial) |
+| unit A | u 24–27.5 × v 43–46, y to 16.2, 3 fans | **moved/resized** to u 24.1–28.1 × v 38.5–41.5, y to 16.9, rust front panel |
+| dome skylights | 8 × small (1.5 m curb, 0.7 m domes) at (11.9/14.9/20.9/23.6, v 42–42.5) and (10.3/13.3/16.3/22.3, v 36) | 8 × large (2.4 × 1.6 m curb, 1.1 m domes) at (22.6/15.3/11.7/8.3, v 35.5) and (26.0/22.7/15.3/11.7, v 44) |
+
+The south membrane colour change (#77797a → #4e5459) is a material change.
+
+## Structural issues (not changed)
+- The tall grey block with a roof-level door west of the main block (Ell aerial) stands beyond Blackman's footprint.
+  It is taken to be Curry's and is not modelled.
+- BPDA gives Blackman a max height of 22.33 m, but its roof levels list only up to 17.0. The 22.3 m element is not
+  identified.

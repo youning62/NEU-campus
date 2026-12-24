@@ -215,3 +215,31 @@ Other searches found nothing better:
 2. NE end (med).
 3. SW end (med).
 4. SE face from the garage top deck, for the west third and the ground floor (low).
+
+## Structural changes made before the owner's facade-only rule (for lead review; not reverted)
+Round-2 push `facade/robinson-blackman` (after merge dec2404). The diff is against round 1 (1a9809f) in `facades.py`
+and the JS module. All values are in building axes u/v (m) and heights in m.
+
+| element | before (round 1) | after (round 2) |
+|---|---|---|
+| penthouse glazed storey | rounded box rrect(u 9.5–36, v 2.9–17.5, r 1.0), y 18.4–21.1, glazed 1.44 m lights | **removed** |
+| fascia rings cL/cR | two C-rings 1.6 m deep (outer rrect 8.5–37 × 1.9–18.5, R 2.0; inner 10.1–35.4 × 3.5–16.9), y 21.1–23.0, precast faces, dark top | same outer outline, but **0.2 m thick black screen walls from y 18.4 to 23.0** |
+| penthouse roof slab | rrect(10.1–35.4 × 3.5–16.9) at y 22.92 | **removed** (main roof at 18.4 visible inside the screen) |
+| mid-length boxes | u 17–27 × v 1.9–4.2 and v 16.2–18.5, y to 22.3, precast with white tops | same boxes and heights, now light-grey AHU material, plus 3 louvre panels on the SE one |
+| central monitor | u 14–28 × v 6–15.7, y 22.9–23.5 (on the penthouse roof) | same footprint and top, now a block from y 18.4 (no penthouse roof under it) |
+| fan deck | u 31–34.5 × v 6–13, y 22.9–23.75, 8 fans at u 31.9/33.6 | **u 29–34.5** × v 6–13, y 18.4–21.5, fans at u 30.4/32.6 |
+| guard rail | none | **added** along the SE roof edge, u 5–40 at v 19.6, 1.07 m |
+| end enclosures | rrect(6–9.5 × 8.5–17.5) and (37–39.5 × 2.5–14.5), y to 20.6 | same geometry, screen material |
+| NW entrance portal | centre u **23.5** (portal s ±2.7) | centre u **24.5**; JS collider `sDoor` also 23.5 → 24.5 |
+
+- Facade-only changes in the same push (allowed):
+  - SE/NW strip count and pitch: 6 → 15 strips, 3.1 m pitch;
+  - strip width: 1.75 → 1.4 m;
+  - colours.
+- Evidence for the changes: the 2026-12-01 ISEC drone aerial at its solved pose, which shows no fascia ring or glazed
+  storey, only a black screen around grey AHUs. If the lead prefers, the round-1 penthouse block can be restored
+  exactly from 1a9809f, keeping only the facade/material changes.
+
+## Structural issues (not changed)
+- The penthouse layout question (2019 photo vs BPDA) is moot under the 2026 aerial; see the table above for what was
+  changed before the rule.
