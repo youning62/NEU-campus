@@ -234,8 +234,9 @@ def brick_run(a, b, top, win=(), levels=None, pierstrip=None, door=None):
             if y1 > top - 0.6 or (levels is not None and li not in levels):
                 continue
             h = (u - w / 2, u + w / 2, y0, y1); holes.append(h); wins.append(h)
-    if door is not None:
-        holes.append((door - 0.95, door + 0.95, 0, 2.6))
+    doors = list(door) if isinstance(door, (list, tuple)) else ([] if door is None else [door])
+    for d_ in doors:
+        holes.append((d_ - 0.95, d_ + 0.95, 0, 2.6))
     spans = [(0, W)]
     if pierstrip:
         p0, p1 = pierstrip; pw = 0.95; ua = (p0 + p1 - pw) / 2
@@ -259,8 +260,7 @@ def brick_run(a, b, top, win=(), levels=None, pierstrip=None, door=None):
     F.box(g, PC, -0.06, W + 0.06, top - 0.22, top + 0.06, -0.3, 0.06, 'nud')
     for h in wins:
         window_in(F, h, BRICK, mv=1)
-    if door is not None:
-        u = door
+    for u in doors:
         F.face(g, MECH, 'n', u - 0.95, u + 0.95, 0, 2.6, -0.12, -0.12)
         F.face(g, BRICK, 'r', u - 1.95, u - 0.95, 0, 2.6, -0.12, 0); F.face(g, BRICK, 'l', u + 0.95, u + 1.95, 0, 2.6, -0.12, 0)
         F.face(g, BRICK, 'd', u - 0.95, u + 0.95, 2.6, 3.6, -0.12, 0)
@@ -273,12 +273,21 @@ def brick_run(a, b, top, win=(), levels=None, pierstrip=None, door=None):
 NW_, NE_, WN, WS = (-82.9, 221.0), (-63.4, 222.1), (-110.2, 244.8), (-111.3, 264.7)
 brick_run(E(229.0), NE_, WING, win=[(3.4, 1.3)])                                  # east face north of the tower (f1_0)
 brick_run(NE_, NW_, WING, win=[(4.0, 1.3)], pierstrip=(17.0, 19.55))              # north face (f2_0, f4_0)
-brick_run(NW_, (F3x(236), 236), WING, win=[(9.0, 1.3)], door=4.0)                # yard faces: NO photo (inferred)
-brick_run((F3x(236), 236), (-84.1, 240.9), TOP)
-brick_run((-84.1, 240.9), (-89.5, 240.6), TOP, win=[(2.7, 1.3)])
+brick_run(NW_, (F3x(236), 236), WING, win=[(9.0, 1.3)], levels=[1, 2, 3], door=4.0)  # yard faces: NO photo (inferred)
+brick_run((F3x(236), 236), (-84.1, 240.9), TOP)                                   # (ground storey inside the infill below)
+brick_run((-84.1, 240.9), (-89.5, 240.6), TOP, win=[(2.7, 1.3)], levels=[1, 2, 3])
 brick_run((-89.5, 240.6), (-89.8, 246.0), TOP)
-brick_run((-89.8, 246.0), (-100, F4z(-100)), TOP, win=[(5.1, 1.3)], door=1.6)
+brick_run((-89.8, 246.0), (-100, F4z(-100)), TOP, win=[(5.1, 1.3)], levels=[1, 2, 3])
 brick_run((-100, F4z(-100)), WN, WING, win=[(5.0, 1.3)])
+
+# one-storey yard infill in the inner corner of the L (BPDA BOS-LLS4J-CR9R8-IYHO5 roof 4.9-5.0; no photo of the yard):
+# brick, precast base and coping, diagonal NW face with two service doors (positions inferred)
+INFILL = [(-101.55, 241.1), (-87.7, 229.6), (-83.3, 229.6), (-83.6, 240.9), (-89.2, 240.7), (-89.5, 246.3), (-101.75, 245.6)]
+INF_TOP = 5.0
+brick_run(INFILL[1], INFILL[0], INF_TOP, door=[6.0, 12.0])  # diagonal NW face (18.0 m), two service doors
+brick_run(INFILL[2], INFILL[1], INF_TOP)                    # north end (4.4 m)
+brick_run(INFILL[0], INFILL[6], INF_TOP)                    # west end (4.5 m)
+flat(g, ROOF, INFILL, INF_TOP - 0.15)
 brick_run(WN, WS, WING, win=[(16.0, 1.3)])                                        # west face (f5_0, far)
 brick_run(WS, S(-105.0), WING, win=[(3.0, 1.3)], levels=[0])                     # south face west of the tower (r04)
 

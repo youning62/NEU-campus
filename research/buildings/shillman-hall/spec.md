@@ -67,7 +67,7 @@ photo textures:
 
 | | before (round 2 GLB) | after (round 3) |
 |---|---|---|
-| triangles | 18,702 | 14,590 (round 3b: arc re-measured + detail by height) |
+| triangles | 18,702 | 14,529 (round 3b: arc re-measured + detail by height + yard infill) |
 | draw calls (primitives) | 11 | 10 |
 | materials | 10 | 10 (shillmanBrick, shillmanPrecast, shillmanFrameWhite, glassShillman, glassLitShillman, shillmanBronze, shillmanLetters, shillmanRoof, shillmanMech, lampShillman) |
 
@@ -123,3 +123,15 @@ Bands, cornices and parapets stay simple extrusions. Bay and window counts are u
 2. the SW tower and pier square-on (med);
 3. the arc east half colonnade (med);
 4. the west face (low).
+
+### One-storey yard infill (lead follow-up, 2026-12-24)
+The BPDA mesh `bpda.obj` (BOS-LLS4J-CR9R8-IYHO5) confirms a part with roof vertices at 4.9–5.0 m filling the inner corner
+of the L: (-101.4, 241.1), (-87.7, 229.6), (-84.0, 229.8), ..., (-101.8, 245.1). It is modelled on
+[(-101.55,241.1), (-87.7,229.6), (-83.3,229.6), (-83.6,240.9), (-89.2,240.7), (-89.5,246.3), (-101.75,245.6)], 0–5.0 m:
+- a diagonal NW face (18.0 m), a north end (4.4 m) and a west end (4.5 m);
+- brick with a precast base (0.9 m) and coping, and a membrane roof;
+- two recessed service doors with precast lintels and lamps on the diagonal face, at u 6 and 12 m from the north end.
+
+The door positions are inferred. **No photo of the yard exists**, so materials and doors follow the rest of the yard faces
+and photo request 1 covers it. Because the infill hides them, the yard faces behind it lose their ground-storey windows
+and the old inferred door on the west wing's yard face. The JS module adds a 0–5.0 m polygon collider for it.

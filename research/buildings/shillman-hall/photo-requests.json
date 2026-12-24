@@ -6,9 +6,9 @@
    232.0
   ],
   "yaw": 270,
-  "what": "the yard walls: west face of the north wing, north face of the west wing, the inner corner; windows, doors, bands",
+  "what": "the yard walls: west face of the north wing, north face of the west wing, the inner corner; windows, doors, bands; the one-storey brick infill (BPDA roof 5.0 m) in the inner corner, with its diagonal face and service doors",
   "landmark": "West side of Shillman Hall: enter the service yard between the building's two wings (if open) and face east, then turn to face north",
-  "why": "no public view; brick, bands, one window column each and service doors are inferred",
+  "why": "no public view; brick, bands, one window column each and service doors are inferred; the one-storey infill in the inner corner is modelled from BPDA massing only (its doors are inferred)",
   "priority": "high"
  },
  {

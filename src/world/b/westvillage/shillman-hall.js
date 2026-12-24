@@ -388,6 +388,8 @@ export async function build(ctx) {
   const gpoly = [...inner, E(239.0), NE, NW, [-84.1, 240.9], [-89.5, 240.6], [-89.8, 246.0], WN, WS, S(-98)];
   ctx.colliders.addPolygon(gpoly, 0, COL_H);
   ctx.colliders.addPolygon(ring, COL_H, TOP);
+  // one-storey yard infill in the inner corner of the L (BPDA roof 4.9-5.0; geometry in the GLB, see facades.py)
+  ctx.colliders.addPolygon([[-101.55, 241.1], [-87.7, 229.6], [-83.3, 229.6], [-83.6, 240.9], [-89.2, 240.7], [-89.5, 246.3], [-101.75, 245.6]], 0, 5.0);
   K.label({ name: 'Shillman Hall', zh: '希尔曼楼', poly: ring, teleport: { x: -46, z: 291, yaw: 41 } });
   console.log('[b/westvillage/shillman-hall]', 'draw calls', r.drawCalls, 'tris', Math.round(r.tris));
 }
