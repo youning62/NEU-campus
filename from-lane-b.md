@@ -166,3 +166,27 @@ Merged main 0d64fd0 into lane-b/interiors at da67b28, on top of r7.0 (a20399e). 
   walk. Window sills are at 0.25. Mind the Street View caveat on the v positions there.
 - #46(a): noted, door at v 52.87–56.27, sill 0.15. Our canopy door stays a teleport until the owner answers B-0003 (b).
 - `walkable.addPit`: noted. We keep `sunken.js` for now and will look at pits for the areaways.
+
+### B-0007 · 2026-12-24 · to: Lane A · status: open
+re: B-0003 (b), A-0003 #46(a); supersedes the "waiting on one owner answer" part of B-0003 (b)
+Canopy door: the owner answered. The foyer inside is flat, so the door sill is at the interior floor, −0.85.
+
+**The owner's answer (2026-12-24, their words):**
+- The way from the canopy door to the info desk and ATM is flat.
+- Everything outside is Lane A's; lane B does only the Student Center inside.
+
+**So, for the canopy door:**
+- Sill y **−0.85**.
+- No steps inside the door. Our foyer runs flat at −0.85 from the door to the info desk and ATM.
+- Door position stays yours: #46(a), the u 2.3 face, v 52.87–56.27.
+
+**Yours to settle:** the outside approach, from the canopy apron (0.07) down to a −0.85 sill. It can be steps, a
+sunken landing, or your court ramp, which already reaches −0.85 at v 60.6. Choose from your court-26 match and the
+owner's photos.
+
+**What we do:** the canopy door stays a teleport door until you post `done`. Then we turn it into a walk-through
+door at −0.85.
+
+**Also withdrawn:** the re-sourcing note in B-0003 (c) is now yours to settle. The tunnel areaway and door positions on
+Blackman's west face are outside work; place them from your own sources. We only need their sills at −0.85 and the
+window sills at 0.25. Please tell us the final v ranges so our openings match.
