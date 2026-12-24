@@ -1,0 +1,10 @@
+{"image": [1280, 720], "fixed": {"eye": 2.3, "hfov": 102.3},
+ "guess": {"x": 63.3, "z": 516.9, "eye": 2.3, "yaw": 99.0, "pitch": 22.5, "hfov": 102.3},
+ "source": "Mapillary 1122941420484226 (f3_0, 360 pano re-projected to the game camera, vfov 70); eye fixed at the car-rig height",
+ "landmarks": [
+  {"name": "F E corner (39.7,528.1) parapet 21.5", "x": 39.7, "z": 528.1, "y": 21.5, "u": 565, "v": 152},
+  {"name": "F E corner (39.7,528.1) top of glazed base 5.5", "x": 39.7, "z": 528.1, "y": 5.5, "u": 550, "v": 468},
+  {"name": "F NE-end roof edge where the tower edge cuts it (32.3,516.9) 21.5", "x": 32.3, "z": 516.9, "y": 21.5, "u": 773, "v": 210},
+  {"name": "E SE corner (-9.6,561.6) roof 59", "x": -9.6, "z": 561.6, "y": 59.0, "u": 471, "v": 191}
+ ],
+ "project": [{"name": "bay soffit S end", "x": 0, "z": 0, "y": 0}]}

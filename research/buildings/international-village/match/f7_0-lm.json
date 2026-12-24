@@ -1,0 +1,11 @@
+{"image": [1280, 720], "fixed": {"hfov": 102.3},
+ "guess": {"x": -51.0, "z": 473.7, "eye": 2.3, "yaw": 217.8, "pitch": 15.7, "hfov": 102.3},
+ "source": "Mapillary 2227964774599203 (f7_0, 360 pano re-projected to the game camera, vfov 70)",
+ "landmarks": [
+  {"name": "A NE end (-7.2,486.8) parapet 29.5", "x": -7.2, "z": 486.8, "y": 29.5, "u": 250, "v": 172},
+  {"name": "A W end (-50.3,523.6) parapet 29.5", "x": -50.3, "z": 523.6, "y": 29.5, "u": 950, "v": 192},
+  {"name": "A NE end (-7.2,486.8) top of base 5.5", "x": -7.2, "z": 486.8, "y": 5.5, "u": 199, "v": 461},
+  {"name": "A W end (-50.3,523.6) top of base 5.5", "x": -50.3, "z": 523.6, "y": 5.5, "u": 1000, "v": 458},
+  {"name": "D NE corner (-25.8,531.4) roof 63", "x": -25.8, "z": 531.4, "y": 63.0, "u": 720, "v": 76},
+  {"name": "D NW corner (-35.3,536.9) roof 63", "x": -35.3, "z": 536.9, "y": 63.0, "u": 799, "v": 70}
+ ]}

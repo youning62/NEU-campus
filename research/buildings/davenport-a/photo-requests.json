@@ -1,0 +1,44 @@
+[
+ {
+  "facade": "f1 Davenport St (NE) face",
+  "stand": [
+   403.8,
+   199.3
+  ],
+  "yaw": 126.0,
+  "what": "the whole Davenport St side of the red-brick building, from Columbus Ave to the rear corner, including the ground floor and the cornice",
+  "landmark": "on the opposite (east) sidewalk of Davenport St, midway between Columbus Ave and the rear corner, facing the brick wall",
+  "why": "bay rhythm, the service door and ground-floor windows (only an oblique 2019 reference)",
+  "priority": "high",
+  "check": "photo-requests/1.png",
+  "check_cam": "403.8,0,199.3,126.0,12,70"
+ },
+ {
+  "facade": "f3 Benton St (SW) face",
+  "stand": [
+   357.4,
+   237.2
+  ],
+  "yaw": 306.0,
+  "what": "the Benton St side: the corner pavilion, the 2-storey low wing in the middle and both 6-storey blocks",
+  "landmark": "on the opposite sidewalk of Benton St, opposite the low 2-storey middle wing",
+  "why": "ground-floor openings and the low wing (only a 2017 photo whose pose could not be solved)",
+  "priority": "high",
+  "check": "photo-requests/2.png",
+  "check_cam": "357.4,0,237.2,306.0,22,70"
+ },
+ {
+  "facade": "f0 rear (SE) face",
+  "stand": [
+   401.7,
+   250.7
+  ],
+  "yaw": 40.7,
+  "what": "the back wall of the building facing away from Columbus Ave, whole width, ground floor to roof",
+  "landmark": "at the back of the building, on the street/lot side behind it (between Benton St and Davenport St), facing north-west",
+  "why": "no reference at all: windows, doors and materials are assumed",
+  "priority": "med",
+  "check": "photo-requests/3.png",
+  "check_cam": "401.7,0,250.7,40.7,25,70"
+ }
+]

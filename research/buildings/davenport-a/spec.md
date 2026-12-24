@@ -85,3 +85,5 @@ _TODO: architect/year/floors/materials, per-facade bay rhythm, windows, bands, e
   double-hung frames (frame_white 12.1k tris). Zone C (floors 4-6) could drop the sash mullions/meeting rails and keep
   the outer white frame; this needs a rebuild of the window units rather than a material pass. The total (26k) is within
   the medium budget (40k).
+
+- **Round 2:** lead review passed. Photo requests for the facades without references: `photo-requests.json` (game check shots in `photo-requests/`).

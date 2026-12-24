@@ -1,0 +1,9 @@
+{"image": [1280, 720], "fixed": {"eye": 2.3, "hfov": 102.3},
+ "guess": {"x": 0.9, "z": 586.5, "eye": 2.3, "yaw": 30.7, "pitch": 25.0, "hfov": 102.3},
+ "source": "Mapillary 29239042109082684 (f1_0, 360 pano re-projected to the game camera, vfov 70); eye fixed at the car-rig height (f7_0 solved 2.22)",
+ "landmarks": [
+  {"name": "E W corner (-22.4,569.8) slab bottom 5.5", "x": -22.4, "z": 569.8, "y": 5.5, "u": 475, "v": 515},
+  {"name": "E E corner (-9.6,561.6) slab bottom 5.5", "x": -9.6, "z": 561.6, "y": 5.5, "u": 749, "v": 520},
+  {"name": "T SW corner (18.8,524.7) roof 67", "x": 18.8, "z": 524.7, "y": 67.0, "u": 1021, "v": 40},
+  {"name": "H SW corner (8.3,500.2) roof 71.5", "x": 8.3, "z": 500.2, "y": 71.5, "u": 943, "v": 153}
+ ]}
