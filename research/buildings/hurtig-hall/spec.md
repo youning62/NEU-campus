@@ -141,3 +141,11 @@ shows the light/dark segment rhythm of the strips. Simplifying the roof ducts to
 transoms above 12 m would save about 5k tris if the lead wants it.
 
 **Photo requests (lead round 2).** `photo-requests.json` lists every missing or weak facade with a standing spot on a public path (game x,z), the shot.mjs yaw, landmark text and priority. Each spot was checked with a game shot (`photo-requests/<n>.png`, shot.mjs --exact, feet y 0, vfov 60).
+
+### Structural issues (not changed) and round-5 changes for lead review (owner rule 2026-12-24)
+Round 5 (c8cd8e7) changed one element that may count as structure. The photo-requests push (80746d8) changed no geometry.
+- **Roof exhaust stack height** (`assets/blender/core/hurtig-hall.blend` → `assets/glb/core/hurtig-hall.glb`, mesh
+  `hurtig-hall:hurtig_galv`, 48 vertices within 1.2 m of Blender (255.6, 9.8) above z 24 m): top **27.5 m → 30.3 m**
+  above grade (+2.8 m), from the solved-pose photo 557754945193773. To revert, set `STACK_TOP_NEW = 27.5` in `facades.py`
+  and re-export.
+- No other structural mismatch was found. Hurtig's massing, parapet and penthouses match the photo.

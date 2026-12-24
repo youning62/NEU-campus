@@ -181,3 +181,15 @@ on the upper floors (that is the facade's read from the lane). Strip transoms an
 about 5k tris if the lead wants it.
 
 **Photo requests (lead round 2).** `photo-requests.json` lists every missing or weak facade with a standing spot on a public path (game x,z), the shot.mjs yaw, landmark text and priority. Each spot was checked with a game shot (`photo-requests/<n>.png`, shot.mjs --exact, feet y 0, vfov 60).
+
+### Structural issues (not changed) and round-5 changes for lead review (owner rule 2026-12-24)
+Round 5 (c8cd8e7) touched these elements; the photo-requests push (80746d8) changed no geometry.
+- **Possibly structure: areaway well curb and pipe railing at the north end of the NE face** (new objects `r5_f3_well_curb`
+  and `r5_f3_well_railing`, joined into the export meshes `stone:#b3a891…` and `metal:#4a4e51…`). Before: nothing.
+  After: a U-shaped concrete curb 0.20 × 0.15 m and a 1.07 m steel railing, s 1.95–5.20 m from the north corner and 1.20 m
+  out from the wall. It sits on the ground in front of the wall, which may belong to the site. To revert, delete the two
+  parts in `facades.py` (section 2a) and re-export.
+- Facade surface only (no structure): the ground-storey window/panel heads lowered 2.05 → 1.35 m with flush brick infill
+  over the opening tops, and five window AC units in the strips.
+- **Structural mismatch, not changed:** the real grade falls about 1 m toward the north end of the NE face (the strip sill is
+  2.4 m above grade at the north end and about 3.6 m at the south end). The game world is flat there.
