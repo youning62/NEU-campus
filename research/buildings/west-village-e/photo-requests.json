@@ -1,0 +1,50 @@
+[
+ {
+  "facade": "f2 east face on Leon St (2-storey base under the overhang, SE corner block)",
+  "stand": [
+   -157.5,
+   382.0
+  ],
+  "yaw": 94.6,
+  "what": "the whole Leon St side of West Village E from the Ruggles St corner to the garage entrance, ground to roof: the dark overhang soffit, the lower two storeys under it and the brick corner at Ruggles St",
+  "landmark": "on the east sidewalk of Leon St, across the street from West Village E, about halfway between the Ruggles St traffic light and the West Village garage entrance",
+  "why": "form of the base under the overhang (how deep the recess is, where brick ends and smooth panels start, window count); the Mapillary panorama here has a wrong rotation and could not be solved",
+  "priority": "high"
+ },
+ {
+  "facade": "f0 west end (entrance)",
+  "stand": [
+   -264.3,
+   332.2
+  ],
+  "yaw": 245.0,
+  "what": "the narrow west end wall of West Village E, full height, with the entrance door, canopy and any lettering",
+  "landmark": "on the footpath between West Village C and the west end of West Village E, about 15 m out from the WV E end wall",
+  "why": "entrance position, canopy form and lettering are unverified (only an oblique view behind WV C exists)",
+  "priority": "high"
+ },
+ {
+  "facade": "f4-f6 north side above the garage",
+  "stand": [
+   -199.0,
+   335.8
+  ],
+  "yaw": 153.3,
+  "what": "the long north wall of West Village E above the garage roof, from the NE block to the west end, including the grey top storeys",
+  "landmark": "on the West Village garage roof garden, near its south edge, facing the WV E wall",
+  "why": "no image at all: window grid, bays and colour of this wall are assumed",
+  "priority": "med"
+ },
+ {
+  "facade": "f1 south face upper storeys (Ruggles St)",
+  "stand": [
+   -220.5,
+   381.0
+  ],
+  "yaw": 331.5,
+  "what": "the middle of the Ruggles St face, storeys 3 to 8, straight on; winter (no leaves) if possible",
+  "landmark": "on the lawn between the Ruggles St sidewalk and West Village E, just west of the bus shelter, in front of the bowed white bay; tilt up to get storeys 3-8",
+  "why": "the bowed bays at storeys 4-6 and the wall plane steps are hidden by trees in every photo; bay spacing is irregular",
+  "priority": "med"
+ }
+]

@@ -18,7 +18,7 @@ reset_scene(SLUG)
 def panel_map():
     """salmon cast-stone panels: 8 courses of 0.68 m per 5.44 m tile, staggered vertical joints, slight tone per panel"""
     N = 512; px = N / 5.44; rng = np.random.default_rng(5)
-    base = np.array([0xcc, 0x93, 0x78]) / 255.0
+    base = np.array([0xd5, 0xa0, 0x7c]) / 255.0
     img = np.zeros((N, N, 3)); yy, xx = np.mgrid[0:N, 0:N]
     row = (yy / (0.68 * px)).astype(int)
     off = (row % 2) * 0.5 * 1.36 * px
@@ -33,8 +33,8 @@ def panel_map():
 M = {
     # running-bond brick (f3_1 close-up 2017 + f3_0 / f2_0 2026): red-brown body, lighter orange brick in the recessed
     # base under the Leon St cantilever. Overcast reads #9a5a48 / #c58a63, low sun #b8705a / #d39a70.
-    'wall':   material('wve_brick_redbrown', '#b06c56', 0.88, image=brick_map('wve_brick_map', '#b06c56'), uvscale=2.4),
-    'wall2':  material('wve_brick_orange', '#c98c66', 0.88, image=brick_map('wve_brick2_map', '#c98c66', seed=4), uvscale=2.4),
+    'wall':   material('wve_brick_salmonbuff', '#c8946e', 0.88, image=brick_map('wve_brick_map', '#c8946e'), uvscale=2.4),
+    'wall2':  material('wve_caststone_salmon', '#d5a07c', 0.86, image=panel_map(), uvscale=5.44),   # smooth panels under the cantilever (f2_0)
     'band':   material('wve_caststone_band', '#c9a184', 0.82),     # cast-stone sills / copings / slab edges
     'grey':   material('wve_metal_mansard_grey', '#a7abab', 0.55, 0.25),
     'slope':  material('wve_metal_light', '#b3b9bc', 0.5, 0.3),
@@ -95,21 +95,45 @@ def cornice(e, u0, u1, y=EAVE, y1=CORN):
     g.lquad('wall', e, u0, u1, y, y1 - 0.15)
     g.slab('band', e, u0 - 0.03, u1 + 0.03, y1 - 0.25, y1, 0.14, 0.2)
 
-def column(e, u0, u1, f0, f1, out=0.35):
-    """white-framed glazed bay column projecting `out` over storeys f0..f1-1: per storey a white spandrel,
-    a 3-light window (lower awning lights) recessed 8 cm in the white frame, white returns, top/bottom slabs"""
+def column(e, u0, u1, f0, f1, out=0.6, bow=None, bow_d=0.9):
+    """white projecting glazed bay over storeys f0..f1-1 (f1_0 / f1_1): front `out` m proud of the brick, solid white
+    return walls, per storey a white spandrel (0-0.65 m), a 3-light window (0.65-3.07 m) recessed 8 cm with lower awning
+    lights, white floor-edge lines, top/bottom caps. bow=(fa, fb): storeys fa..fb-1 are a bowed (segmental) bay whose
+    crown stands bow_d m further out (f1_0 / f1_1, bay 10 at u ~45 m)."""
     s = e.sub(u0, u1, out); L = s.len
+    def flat_storey(sf, y0, y1, L):
+        g.lquad('white', sf, 0, L, y0, y0 + 0.65); g.lquad('white', sf, 0, L, y0 + 3.07, y1)
+        g.lquad('white', sf, 0, 0.1, y0 + 0.65, y0 + 3.07); g.lquad('white', sf, L - 0.1, L, y0 + 0.65, y0 + 3.07)
+        g.window(sf, 0.1, L - 0.1, y0 + 0.65, y0 + 3.07,
+                 dict(rec=0.08, frame='white', fw=0.06, mv=[1 / 3, 2 / 3], mh=[0.2], wallk='white'), 0.4)
+    NB = 6
+    arc = [(u0 + (u1 - u0) * k / NB, out + bow_d * math.sin(math.pi * k / NB)) for k in range(NB + 1)] if bow else None
     for f in range(f0, f1):
         y0, y1 = Y(f), Y(f + 1)
-        g.lquad('white', s, 0, L, y0, y0 + 0.65); g.lquad('white', s, 0, L, y0 + 3.07, y1)
-        g.lquad('white', s, 0, 0.1, y0 + 0.65, y0 + 3.07); g.lquad('white', s, L - 0.1, L, y0 + 0.65, y0 + 3.07)
-        g.window(s, 0.1, L - 0.1, y0 + 0.65, y0 + 3.07,
-                 dict(rec=0.08, frame='white', fw=0.06, mv=[1 / 3, 2 / 3], mh=[0.2], wallk='white'), 0.4)
-        g.lbox('white', e, u0, u1, y1 - 0.06, y1 + 0.02, 0, out + 0.03, skip=('back',))   # floor edge line
-    for u, side in ((u0, 'l'), (u1, 'r')):
-        g.lbox('white', e, u - 0.04, u + 0.04, Y(f0), Y(f1), 0, out, skip=('back',))
-    g.slab('white', e, u0 - 0.04, u1 + 0.04, Y(f1), Y(f1) + 0.2, out + 0.04, 0)
-    g.slab('white', e, u0 - 0.04, u1 + 0.04, Y(f0) - 0.2, Y(f0), out + 0.04, 0)
+        if bow and bow[0] <= f < bow[1]:
+            for k in range(NB):
+                (ua, da), (ub, db) = arc[k], arc[k + 1]
+                fe = Edge(e.at(ua, da), e.at(ub, db))
+                if fe.nx * e.nx + fe.nz * e.nz < 0: fe = fe.flipped()
+                g.lquad('white', fe, 0, fe.len, y0, y0 + 0.65); g.lquad('white', fe, 0, fe.len, y0 + 3.07, y1)
+                g.window(fe, 0.0, fe.len, y0 + 0.65, y0 + 3.07, dict(rec=0.05, frame='white', fw=0.05, wallk='white', reveal=None), 0.4)
+            ring = [e.at(u0, out)] + [e.at(u, d) for (u, d) in arc] + [e.at(u1, out)]
+            g.flat('white', orient_cw(ring), y1 + 0.02)              # bow floor/roof plate
+            g.flat('white', orient_cw(ring), y0, down=True)
+        elif f == 0:                                   # ground storey (4.6 m): window 0.6 .. 4.05, white head band
+            g.lquad('white', s, 0, L, y0, y0 + 0.6); g.lquad('white', s, 0, L, y1 - 0.55, y1)
+            g.lquad('white', s, 0, 0.1, y0 + 0.6, y1 - 0.55); g.lquad('white', s, L - 0.1, L, y0 + 0.6, y1 - 0.55)
+            g.window(s, 0.1, L - 0.1, y0 + 0.6, y1 - 0.55,
+                     dict(rec=0.08, frame='white', fw=0.07, mv=[1 / 3, 2 / 3], mh=[0.18], wallk='white'), 0.45)
+            g.lbox('white', e, u0, u1, y1 - 0.06, y1 + 0.02, out, out + 0.04, skip=('back',))
+        else:
+            flat_storey(s, y0, y1, L)
+            g.lbox('white', e, u0, u1, y1 - 0.06, y1 + 0.02, out, out + 0.04, skip=('back',))   # floor-edge line
+    for u, dirn in ((u0, -1), (u1, 1)):                              # solid white returns, the full bay depth
+        r = E_toward(e.at(u, 0), e.at(u, out), e.at(u + dirn * 5, out / 2))
+        g.lquad('white', r, 0, r.len, Y(f0), Y(f1))
+    g.slab('white', e, u0 - 0.04, u1 + 0.04, Y(f1), Y(f1) + 0.25, out + 0.06, 0)
+    g.slab('white', e, u0 - 0.04, u1 + 0.04, Y(f0) - 0.25, Y(f0), out + 0.06, 0)
 
 # ================================================================== SOUTH FACE (Ruggles St, 95.3 m; f1_0 / f1_1 / f1_2)
 eS = E(SW, SE); LS = eS.len
@@ -118,11 +142,14 @@ n = round(uL / 4.3); bw = uL / n
 WG28 = dict(WG, w=2.8)
 for i in range(n):
     u0, u1, colBay = i * bw, (i + 1) * bw, i % 2 == 0
-    punch(eS, u0, u1, 0, G, 1, 1, WG28 if colBay else WG, 0.4)
     rib = u0 > 8 and u1 < 31
+    if colBay and not rib:                         # white bays run from grade (f1_0: white surround on the ground floor)
+        g.lquad('wall', eS, u0, u1, 0, EAVE)
+        column(eS, u0 + (bw - 3.2) / 2, u0 + (bw + 3.2) / 2, 0, 6, 0.6, bow=(3, 6) if i == 10 else None)
+    else:
+        punch(eS, u0, u1, 0, G, 1, 1, WG28 if colBay else WG, 0.4)
     if colBay and not rib:
-        g.lquad('wall', eS, u0, u1, G, EAVE)
-        column(eS, u0 + (bw - 3.2) / 2, u0 + (bw + 3.2) / 2, 1, 6, 0.25)
+        pass
     elif rib:          # storey-2 ribbon (f1_0, west third): long recessed opening, 1.6 m lights
         g.lquad('wall', eS, u0, u1, G, G + 0.8); g.lquad('wall', eS, u0, u1, G + 2.3, Y(2))
         nl = round(bw / 1.6)
@@ -130,7 +157,7 @@ for i in range(n):
                  mh=[0.22], wallk='wall', reveal='wall', ledge=None), 0.4)
         if colBay:
             g.lquad('wall', eS, u0, u1, Y(2), EAVE)
-            column(eS, u0 + (bw - 3.2) / 2, u0 + (bw + 3.2) / 2, 2, 6, 0.25)
+            column(eS, u0 + (bw - 3.2) / 2, u0 + (bw + 3.2) / 2, 2, 6, 0.6)
         else:
             punch(eS, u0, u1, Y(2), EAVE, 1, 4, W1)
     else:
@@ -186,19 +213,22 @@ g.flat('soffit', ring, Y(2), down=True); g.flat('roof', ring, TTOP)
 cornice(eE, 0, uT)
 # cantilever soffit: dark grey metal, 0.45 m fascia + recessed plane
 SD = 0.45
-qa, qb, qc, qd = eE.at(0, 0), eE.at(LE, 0), eE.at(LE, -OVH), eE.at(0, -OVH)
+qa, qb, qc, qd = eE.at(4.47, 0), eE.at(LE, 0), eE.at(LE, -OVH), eE.at(4.47, -OVH)
 g.flat('soffit', [qa, qb, qc, qd], Y(2) - SD, down=True)
 g.lbox('soffit', eE, -0.02, LE + 0.02, Y(2) - SD, Y(2) + 0.05, -0.3, 0.04, skip=('back', 'top'))
-for u in (0, LE):
+for u in (LE,):
     s = E_toward(eE.at(u, 0), eE.at(u, -OVH), eE.at(LE / 2 if u == LE else -5, -OVH / 2) if u == 0 else eE.at(LE + 5, -OVH / 2))
     g.lquad('soffit', s, 0, s.len, Y(2) - SD, Y(2))
-# recessed 2-storey base (5 x 2 windows, f2_2) + its returns
-base = eE.sub(OVH * 0.08, LE - OVH * 0.4, -OVH)
-punch(base, 0, base.len, 0, Y(2) - SD, 5, 2, dict(WG, h=1.8, sill=0.8), 0.4, wk='wall2')
-for u, far in ((OVH * 0.08, -5.0), (LE - OVH * 0.4, LE + 5.0)):
-    s = E_toward(eE.at(u, 0), eE.at(u, -OVH), eE.at(far, -OVH / 2))
-    g.lquad('wall2', s, 0, s.len, 0, Y(2) - SD)
-for f in (0.2, 0.5, 0.8):
+# SE end: 2-storey brick block flush with the cantilever (u 0..4.47, one tall window per storey, f2_0), then the
+# recessed 2-storey base in smooth salmon panels (5 -> 4 window columns, f2_0 / f3_1) with its brick returns
+UB = 4.47
+punch(eE, 0, UB, 0, Y(2), 1, 2, dict(W1, w=1.3, h=1.95, sill=0.9, mv=[], mh=[0.25]), 0.4)
+base = eE.sub(UB, LE - OVH * 0.4, -OVH)
+punch(base, 0, base.len, 0, Y(2) - SD, 4, 2, dict(WG, h=1.8, sill=0.8), 0.4, wk='wall2')
+for u, far in ((UB, LE + 5.0), (LE - OVH * 0.4, -5.0)):
+    s_ = E_toward(eE.at(u, 0), eE.at(u, -OVH), eE.at(far, -OVH / 2))
+    g.lquad('wall', s_, 0, s_.len, 0, Y(2) - SD)
+for f in (0.35, 0.6, 0.85):
     x, z = eE.at(LE * f, -OVH * 0.45)
     g.cyl('lamp', x, Y(2) - SD - 0.05, z, 0.18, 0.05, 10)
 

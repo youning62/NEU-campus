@@ -98,3 +98,21 @@ Budget (measured in the game, module meshes only): before (JS atlas) 8 draw call
 3. South slab south face, frontal: stand on the path south of WV F (about x -205, z 292), face north.
 
 Compares: `compare/` (see `compare/README.md`).
+
+## Round 4 (lead review round 2, 2026-12-24)
+Fixes:
+- **Dark spandrel bands** in every storey-banded curtain wall (glass bay on Leon St, glass column, glass strips, SE corner bay,
+  glass stair box): opaque dark glass `#26323a` over 0-22 % and 95-100 % of each storey (the floor-slab zone), as in f4_0 /
+  f3_0 / f1_0. New material `wvf_spandrel_dark` (+1 draw call).
+- **NE corner window at floor 3**: moved from the chamfer to the Field St face, 0.4-3.8 m from the chamfer (the f6_0 solve put
+  the chamfer at u 485 px while the window is at 525-590 px). The chamfer is plain to floor 3.
+
+Solved poses (`match/*-lm.json` -> `match/*-pose.json`, `pose_fit.py`, hfov fixed at 102.45, eye 2.3 m):
+| photo | landmarks | result | compare |
+|---|---|---|---|
+| f2_0 1629599392298434 (lawn face, tower, O'Bryant box) | tower parapet corners p1/p0, wing SE corner C, O'Bryant box corner p28 | rms 0.84 % OK; the Mapillary GPS was 9 m off | `compare/compare-f2-solved-1629599392298434.png` |
+| f6_0 2402814076789881 (Field St) | NE corner edge, far end of the north bar | 0.74 % with free position but the render does not overlay (the far-end landmark is mis-identified); 3.2 % BAD with the GPS position fixed | none (photo requested) |
+| f4_0 / f3_0 (Leon St) | — | camera 9 m from the glass at pitch 25, no unambiguous corner pair; not solved | none |
+
+Photo requests for the owner: `photo-requests.json` (4 entries, verified shots in `photo-requests/1-4.png`).
+Budget: 14 draw calls, 47.6k tris.
