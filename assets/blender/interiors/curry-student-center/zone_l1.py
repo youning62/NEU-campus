@@ -1450,7 +1450,6 @@ def build_starbucks():
     st_v0 = pe[1] + 0.06
     guard('GR_sb_n', (pe[0] + 0.1, pe[1] + 0.02), (uE, pe[1] + 0.02), RIM)
     guard('GR_sb_nn', (uE, vN_), (uA - 0.05, vN_), RIM)
-    seg('COL_sb_stair_n', None, (uE - 1.0, vN_), (uE, vN_), 0.15, L1, 2.5)
     # ramp: phi 180 (foot, L1, facing the lounge) -> 270 (top, RIM, onto the platform south of the ring)
     r_in, r_out = SB_RIN, SB_ROUT
     rm_, wr = (r_in + r_out) / 2, r_out - r_in
@@ -1471,8 +1470,10 @@ def build_starbucks():
     seg('SB_ramp_wall', M['wood_light'], q0, q1, 0.2, L1, RIM + 0.5)
     seg('SB_ramp_wall_cap', M['dark_metal'], q0, q1, 0.24, RIM + 0.5, RIM + 0.55)
     seg('COL_sb_platform_w', None, q0, q1, 0.2, L1, RIM + 1.8)
-    # stair LEFT of the ring: 4 risers from the lounge (L1, west) up onto the platform (east), ring .. purple wall
-    steps('ST_sb', uE, -1, st_v0, vN_, M['floor_tile'])
+    # r7.0 owner (2026-12-24, on the r70_sb shot): "Starbucks 里面…没有[楼梯]…这一侧完全就是窗户什么的和墙" -> the r5 plan
+    # stair north of the ring (ST_sb, 4 risers lounge -> platform) is removed; the platform is reached by the curved ramp
+    # only. Its west edge u = uE between the parapet end and the north edge is closed with a guard on the platform.
+    guard('GR_sb_w', (uE, st_v0 - 0.04), (uE, vN_), RIM)
     # back bar + menu boards (photos 10-12): plan geometry + SB_DV
     BB = J['sb_bar']
     sh = lambda q: (q[0], q[1] + SB_DV)

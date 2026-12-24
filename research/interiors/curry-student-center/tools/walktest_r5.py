@@ -186,14 +186,16 @@ sbarc = [(SBC[0] + SBR * _m.cos(_m.radians(f)), SBC[1] + SBR * _m.sin(_m.radians
 route('Starbucks (r6.9): S door in -> stair DN -> ramp (right) -> bar platform', [SIN] + SFOOT + [(26.0, 8.0), (27.4, 10.5), (28.6, 10.4)] + sbarc + [(33.0, 5.2), (35.0, 5.0)], S_SILL, RIM)
 route('Starbucks (r6.9): S landing -> stair -> lounge -> hall doorway', [SIN] + SFOOT + SHALL + [(14.5, 7.0), (12.3, 9.3), (10.0, 12.0)], S_SILL, L1)
 # r6.9: the west band (v 4-7) reaches the east lounge north of the TV column (r7.0: also south of it, flight ends v 6.07)
-route('Starbucks: lounge -> stair (left) -> bar platform', [(22.0, 6.0)] + SHALL[::-1] + [(26.0, 9.0), (27.8, 10.8), (29.2, 12.75), (33.9, 12.75), (33.9, 11.4), (36.5, 11.4)], L1, RIM)
+# r7.0: ST_sb removed (owner): the lounge -> stair (left) route is now a guard check
+# route('Starbucks: lounge -> stair (left) -> bar platform', [(22.0, 6.0)] + SHALL[::-1] + [(26.0, 9.0), (27.8, 10.8), (29.2, 12.75), (33.9, 12.75), (33.9, 11.4), (36.5, 11.4)], L1, RIM)
 route('Starbucks: platform -> inside the ring', [(35.0, 8.5), (31.0, 9.4)], RIM, RIM)
-route('Starbucks: platform -> stair -> lounge', [(36.5, 11.4), (33.9, 11.4), (33.9, 12.75), (29.2, 12.75), (27.8, 10.8), (26.0, 9.0)] + SHALL + [(22.0, 6.0)], RIM, L1)
+# r7.0 ST_sb removed: route('Starbucks: platform -> stair -> lounge', [(36.5, 11.4), (33.9, 11.4), (33.9, 12.75), (29.2, 12.75), (27.8, 10.8), (26.0, 9.0)] + SHALL + [(22.0, 6.0)], RIM, L1)
 route('Starbucks (r6.9): platform -> ramp DN -> stair UP -> S landing', [(35.0, 5.0), (33.0, 5.2)] + sbarc[::-1] + [(28.6, 10.4), (27.4, 10.5), (26.0, 8.0)] + SFOOT[::-1] + [SIN], RIM, S_SILL)
 route('Starbucks: lounge -> NW corner of the extension', [(26.0, 8.0), (27.6, 10.6), (31.0, 12.8), (33.5, 12.9)], L1, L1)
 def guard(name, a, b, y, cond):
     tr, t = walk(a, [b], y=y, tmax=3); u, v, yy, _ = tr[-1]
     ok = cond(u, v, yy); print(f'{name:38s} end ({u:6.2f},{v:6.2f}) y {yy:4.2f} {"blocked OK" if ok else "ESCAPED"}'); out[name] = ok
+guard('Starbucks platform W edge closed (r7.0, ST_sb removed)', (33.9, 11.6), (36.5, 11.6), L1, lambda u, v, y: u < 35.3)
 guard('area 1: shop grille (food court, r6)', (14.5, 30.0), (24.0, 30.0), L1, lambda u, v, y: u < 16.3)
 guard('market jog wall (r6.7 M2, u 16.15)', (15.0, 42.6), (20.0, 42.6), L1, lambda u, v, y: u < 16.15)
 guard('market S wall west part (r6.7 M2, v 41.55)', (13.5, 40.2), (13.5, 45.0), L1, lambda u, v, y: v < 41.45)
@@ -247,7 +249,7 @@ guard('exit vestibule: closed north door', (34.4, 54.5), (34.4, 57.5), L1, lambd
 guard('left rim edge (no steps, r5.1)', (-2.6, 31.0), (-2.6, 37.5), L1, lambda u, v, y: v < 35.3 and abs(y - L1) < 0.05)
 guard('Starbucks platform N guard (ring - stair top)', (34.6, 9.8), (34.6, 11.5), RIM, lambda u, v, y: v < 10.35 and abs(y - RIM) < 0.05)
 guard('Starbucks platform north edge (v 12.4)', (37.0, 11.5), (37.0, 13.3), RIM, lambda u, v, y: v < 12.4 and abs(y - RIM) < 0.05)
-guard('Starbucks stair north side (from L1)', (34.9, 13.0), (34.9, 11.5), L1, lambda u, v, y: v > 12.4)
+# r7.0 ST_sb removed (COL_sb_stair_n gone; u < 35.4 is open lounge floor): guard('Starbucks stair north side (from L1)', (34.9, 13.0), (34.9, 11.5), L1, lambda u, v, y: v > 12.4)
 guard('Starbucks west leg wall (v 10.6)', (20.0, 6.0), (20.0, 14.0), L1, lambda u, v, y: v < 10.5)
 guard('Starbucks new north wall (v 13.5)', (30.0, 12.5), (30.0, 16.0), L1, lambda u, v, y: v < 13.4)
 guard('Starbucks return wall (u 24.6)', (26.0, 12.0), (22.0, 12.0), L1, lambda u, v, y: u > 24.7)
