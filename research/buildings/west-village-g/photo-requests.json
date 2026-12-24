@@ -1,0 +1,58 @@
+[
+ {
+  "facade": "f0-f4 outer NW arc (faces WV H)",
+  "stand": [
+   -240.0,
+   150.0
+  ],
+  "yaw": 263.7,
+  "what": "the whole outer (north-west) curved side of West Village G, the salmon cast-stone dorm, as many of its saw-tooth segments as fit, from the ground to the roofline",
+  "landmark": "on the brick walkway between the glass West Village H tower and West Village G; walk in from Parker St past the back (east) side of WV H's low glass wing and stop where G's curved wall is straight ahead",
+  "why": "no public photo shows this side at all: window rhythm, any doors, ground-floor treatment are assumed",
+  "priority": "high",
+  "shot": "photo-requests/1.png",
+  "cam": "-240.0,0,150.0,263.7,14,70"
+ },
+ {
+  "facade": "f9-f12 inner SE courtyard face (concave)",
+  "stand": [
+   -208.0,
+   186.0
+  ],
+  "yaw": 41.2,
+  "what": "the inner curved (south-east) face of West Village G across the courtyard / playing field, ground to roof; winter (no leaves) if possible",
+  "landmark": "standing on the edge of the courtyard lawn / turf south-east of West Village G (the open green between G and West Village F / A), facing back toward G's concave wall",
+  "why": "only seen through trees: window rhythm, entrances and ground floor unverified",
+  "priority": "high",
+  "shot": "photo-requests/2.png",
+  "cam": "-208.0,0,186.0,41.2,14,70"
+ },
+ {
+  "facade": "f7/f8 SW end + SW wing",
+  "stand": [
+   -226.0,
+   236.0
+  ],
+  "yaw": 14.0,
+  "what": "the south-west end and SW wing of West Village G, ground to roof, including where it meets West Village A",
+  "landmark": "on the path just south of West Village G's south-west end (towards the West Village A side), facing north-north-east at G's end wall",
+  "why": "only distant oblique views: bay count, end-wall windows and any doors unknown",
+  "priority": "med",
+  "shot": "photo-requests/3.png",
+  "cam": "-226.0,0,236.0,14.0,14,70"
+ },
+ {
+  "facade": "f13 SE face entrance bay (ground floor)",
+  "stand": [
+   -174.0,
+   158.0
+  ],
+  "yaw": 30.3,
+  "what": "the ground floor of West Village G's south-east face from the corner to past the entrance: the doors, canopy, any sign lettering, the storefront glazing; one shot straight on, and a close-up of any building-name sign",
+  "landmark": "on the plaza off Huntington Ave in front of West Village G's south-east face, about 14 m out from the wall, near the corner closest to Huntington Ave",
+  "why": "entrance position, door type and sign text are not legible in any reference",
+  "priority": "high",
+  "shot": "photo-requests/4.png",
+  "cam": "-174.0,0,158.0,30.3,6,70"
+ }
+]

@@ -1,0 +1,45 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "note": "levelled re-projection of Mapillary pano 1814786686234267 (2026-11-23) aimed at the Leon St face, vfov 85 (hfov 116.91), pitch 14.14 (render). Block end u=16.3 is the round-2 measurement from pano 1814786686234267's own VP rectification; its top point is extrapolated along the parapet line.",
+ "fixed": {
+  "hfov": 116.91,
+  "pitch": 14.14
+ },
+ "guess": {
+  "x": -166.0,
+  "z": 360.2,
+  "eye": 2.3,
+  "yaw": 53.1,
+  "pitch": 14.14,
+  "hfov": 116.91
+ },
+ "landmarks": [
+  {
+   "name": "J (junction with WV E), grade",
+   "x": -177.9,
+   "z": 365.3,
+   "y": 0,
+   "u": 452,
+   "v": 570
+  },
+  {
+   "name": "J, parapet top 9.6",
+   "x": -177.9,
+   "z": 365.3,
+   "y": 9.6,
+   "u": 467,
+   "v": 93
+  },
+  {
+   "name": "brick block NE end (u 16.3), grade",
+   "x": -171.27,
+   "z": 350.41,
+   "y": 0,
+   "u": 1160,
+   "v": 558
+  }
+ ]
+}
