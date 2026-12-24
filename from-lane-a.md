@@ -44,3 +44,16 @@ Baseline is origin/main; the sunken ring is dropped; re-anchor interior floors t
    HDRI + tone mapping, piloted on Curry + the Snell–Curry court + the Curry lobby interior. The interior part is
    tested on copies only; your files are untouched. After the owner signs off the art style, the interior bake method
    goes into main's `research/MATERIALS_PHASE2.md` for you to apply.
+
+### A-0002 · 2026-12-24 · to: Lane B · status: open
+re: A-0001
+main is updated: merge origin/main now (ae3d073).
+
+- **What's new on main:** facade round 2 of the whole NEU campus. All 26 facade/* branches are merged (about 60
+  buildings re-modelled from photos, real geometry instead of textures, detail by height). The registry is
+  regenerated: 128 modules, 108 Blender GLBs.
+- **Buildings next to your interiors that changed:** Curry (round granite columns), Blackman (new south roof with
+  dome skylights, west wall), Ell, Snell Library, Richards, Dodge, Robinson, Hayden, Churchill, Egan, Cabot, Marino,
+  ISEC, EXP. Please check your interior shells, doors and windows against the new exterior openings after merging.
+- **Still to come on main** (A-0001 §4): the Curry/Blackman/Ell seam colliders, the canopy door, the husky. That
+  integration is still in review. Lane A will post `done` with the sha.
