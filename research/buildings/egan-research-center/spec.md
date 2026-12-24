@@ -108,6 +108,23 @@ Other faces (unchanged layout from the earlier round, now as geometry):
 | f0 / NE tower face | **NONE** | - |
 | f7 (8.2 m, ENE) | **NONE** | - |
 
+### Structural changes made in this campaign (before the 2026-12-24 rule; for lead review)
+- **Entrance drum columns moved/resized** (round 1, measured on the Commons Piotrus photo; GLB + collider):
+  - centres: ±3.15 m from the bay centre → **±3.0 m**; set-out in front of the glazing: 0.55 m → **0.60 m**;
+  - shaft radius 0.42 → **0.45 m**; base block 1.0 × 1.0 → **1.2 × 1.2 m** (height 0.75 unchanged);
+    ring capital radii 0.48/0.46/0.50 → **0.52/0.49/0.54 m** (heights unchanged 4.3–4.9);
+  - `src/world/b/core/egan-research-center.js`: `for (const s of [mid - 3.15, mid + 3.15])` / `F.P(s, 0, -0.55)`
+    → `[mid - 3.0, mid + 3.0]` / `F.P(s, 0, -0.6)` (collider radius 0.5 unchanged).
+- Entrance glazing inside the recess narrowed from 8.2 m to 4.9 m with precast back wall either side; the recess
+  itself (8.2 × 4.9 m, 1.3 m deep) is unchanged. (Facade detail, listed for completeness.)
+- Everything else (all footprints and heights, the 1.3 m recess, lintel, roof levels, cooling-tower enclosure,
+  tower, rooftop equipment positions) keeps the earlier JS dimensions; no walkable surfaces changed.
+
+### Structural issues (not changed)
+- The game's ISEC-stair / Snell plaza layout around the N corner differs from the earlier Commons "ISEC Bridge"
+  view (stair landing and planting positions); site module, not checked further.
+- Ground at the entrance is grey paving in the game; the Commons photo shows red brick pavers (site module).
+
 ### Missing references (please ask the owner)
 - **f3, long NW face (56.5 m, facing the wooded slope toward Dana / Forsyth St)**: the 15-bay punched-window grid is
   assumed from the window type on the bay flanks. Wanted: a photo from the path between Dana and Egan, around

@@ -88,6 +88,18 @@ Element check, SW (Mapillary f1_0): slot count 7 + 2, entrance recess with canop
 wide blank pier S of the entrance, parapet band, light brick colour. Offsets are GPS-level (the panorama pose is
 not solved).
 
+### Structural changes made in this campaign (before the 2026-12-24 rule; for lead review)
+- **Roof antenna mast added** (new rooftop object, GLB only; `facades.py`): pole r 0.07 m at penthouse frame
+  u 36, v 6 (game ≈ (-27.7, 191.9)), from the roof 17.4 m to 26.8 m, with a diagonal strut to u 39.2 at 23.0 m and a
+  vertical tie to the roof. Before: no mast. Source: Commons Orde photo projected through the solved pose.
+- Everything else (footprint, 18.5/17.4 m heights, penthouse and mechanical box, canopy, landing, steps, ramp and
+  rails, rooftop units) keeps the earlier JS dimensions; no colliders or walkable surfaces changed.
+
+### Structural issues (not changed)
+- The site around the SW face is red-brick paving in the game; the photos (Mapillary 1469536591911035, 2021
+  973963206756947) show a lawn with planting beds and a curving asphalt path. Site module, not this building.
+- The SE face (no photo) may not match the NW strip pattern; massing is unchanged regardless.
+
 ### Missing references (please ask the owner)
 - **SE face (az 150), facing the path to Egan / Raytheon**: no photo at all. It is modelled as a copy of the NW
   strip pattern (12 strips, pitch 3.3 m, centred). Wanted: a photo from the path between Dana and Egan, standing
