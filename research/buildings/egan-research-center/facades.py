@@ -20,6 +20,7 @@ SERIF = bpy.data.fonts.load('/usr/share/fonts/truetype/liberation/LiberationSeri
 SPECK = tile_image('egan_precast_speck', 'speck', seed=5)
 M = {
     'pre':   mat('precast_granite_white', '#d9d9d3', 0.9, image=SPECK),   # overcast lit side #dee1e0
+    'col':   mat('precast_column_round', '#e4e4de', 0.85, vcol=True),   # entrance drum columns
     'cope':  mat('precast_coping_weathered', '#a9aaa5', 0.85),             # coping, panel joints, sills
     'frame': mat('metal_navy_frame', '#1f2934', 0.45, 0.5),                # mullions, transoms, spandrel caps
     'glass': mat('glassEganBlue', '#41698a', 0.08, 0.55),                  # reflective blue (Commons #447090)
@@ -139,9 +140,11 @@ A.text('pre', F, '120', mid, 2.9, 0.22, -RD - 0.02, font=SERIF, extrude=0.004)  
 for s_ in (-1, 1):
     p = F.P(mid + s_ * 3.0, 0, -0.6)
     A.prism('pre', [(p.x + dx, p.y + dy) for dx, dy in ((-0.6, -0.6), (0.6, -0.6), (0.6, 0.6), (-0.6, 0.6))], 0, 0.75)
-    A.cyl('pre', p.x, p.y, 0.45, 0.75, 4.3, 20, caps=(False, False))
+    A.cyl('col', p.x, p.y, 0.45, 0.75, 4.3, 32, caps=(False, False), smooth=True)
     for (z0, z1, r) in ((4.3, 4.48, 0.52), (4.48, 4.7, 0.49), (4.7, EH, 0.54)):
-        A.cyl('pre', p.x, p.y, r, z0, z1, 20, caps=(True, True))
+        A.cyl('col', p.x, p.y, r, z0, z1, 32, caps=(True, True), smooth=True)
+NOUT = F.n.copy()
+A.shade['col'] = lambda nrm: (0.97 if nrm.z > 0.5 else 0.30 + 0.70 * max(0.0, 0.5 + 0.5 * Vector((nrm.x, nrm.y, 0)).normalized().dot(NOUT)) ** 1.6) if Vector((nrm.x, nrm.y, 0)).length > 1e-6 else 0.97
 for s in (mid - 1.8, mid, mid + 1.8):                 # soffit downlights
     for dd in (0.4, 0.9): A.box('lamp', F, s - 0.18, s + 0.18, EH - 0.02, EH, -dd - 0.18, -dd + 0.18, 'u')
 # inscribed lintel band (projects 0.25 m) with bronze letters
