@@ -1,0 +1,12 @@
+[
+  {"facade": "f0 west wing wall (path between Hayden Hall and Ell/Curry) + west entrance", "stand": [77.7, 47.9], "yaw": 298.5,
+   "what": "the whole low (two-storey) west wall of Blackman Auditorium from the Ell Hall corner to the Curry Student Center corner, plus a close shot of the entrance vestibule (doors, canopy, lights) in its middle",
+   "landmark": "on the brick walkway that runs behind Ell Hall from Hayden Hall toward Curry Student Center's west entrance, standing about 15 m from the low grey-brick wall, facing east",
+   "why": "no ground photo exists: the wall is modelled blank (windows/doors unknown); the vestibule glazing and canopy are guessed from a massing box only",
+   "priority": "high", "shot": "photo-requests/1.png"},
+  {"facade": "f2 east wing wall (service yard toward Mugar) + main block above", "stand": [139.6, 13.9], "yaw": 119.0,
+   "what": "the whole low east wall of Blackman along the service yard, including service doors, louvres, the canopy on posts, and the taller auditorium block rising behind it (tilt up to include its roofline)",
+   "landmark": "in the service yard / loading area between Blackman Auditorium (behind Ell Hall) and Mugar, about 15 m from the low grey-brick wall, facing west",
+   "why": "no photo: modelled blank apart from the massing-box canopy; doors, louvres and the upper auditorium wall are unknown",
+   "priority": "med", "shot": "photo-requests/2.png"}
+]

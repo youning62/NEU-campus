@@ -143,3 +143,38 @@ Before: 1,374 tris, 8 draw calls. After: **1,482 tris, 9 draw calls** (medium bu
 - All Blackman walls are zone A (wings 7.8 m) or blank brick above.
 - The vestibule glazing is full detail: frames, double door, transoms, reveals, stone base, canopy and downlights.
 - The roof stays rough massing. No change was needed.
+
+## Round 2 (lead review, 2026-12-24)
+
+### Pose
+`match/ell-aerial-lm.json` → `match/ell-aerial-fit.txt`. Landmarks: 5 Ell corners plus Blackman's penthouse NE and
+NW top corners, all parameters free: **rms 22.4 px (1.17 %, OK)**. shot.mjs:
+`4.84,57.66,-73.68,230.7,-24.0,23.0` at 1920×1440, `--exact` (hfov 30.3).
+
+### South roof (lead: "dark with 8 domes; the game's is light with no domes")
+- Membrane darkened to **#4e5459** (aerial, sunlit #5d646b).
+- **8 large acrylic dome skylights in two rows of 4.** Each is a 2.4 × 1.6 m curb with a stepped white dome 0.8 m
+  high. The u positions were ray-cast from the photo at the solved pose:
+  - near row (v 35.5): 22.6 / 15.3 / 11.7 / 8.3;
+  - far row (v 44): 26.0 / 22.7 / 15.3 / 11.7.
+
+  v is foreshortened at this range, ±3 m.
+- Unit A at u 24.1–28.1: a 2.5 m cream casing with a rust front panel.
+- Unit B at u 16.3–20.6, at the BPDA 17.1 m box: a packaged unit with 3 fan tops.
+- These replace round 1's small domes and the brick bulkhead.
+
+### Facade compare
+`compare/compare-west-wall-aerial-2026-12-01.jpg` shows the main block's west wall (7.8–15 m) above the west-wing
+roof, the only Blackman wall any photo shows. It is blank light-grey brick with a stone top band and a dark coping,
+as modelled. The tall grey block with a door to its right stands beyond Blackman's footprint; it is Curry's and not
+modelled here.
+
+Other compares:
+- `compare/compare-roof-aerial-2026-12-01.jpg`;
+- `compare/compare-nw-aerial-2026-12-01-full.jpg`.
+
+Budget: **2,046 tris, 9 draw calls**.
+
+### Photo requests: `photo-requests.json` (+ `photo-requests/1-2.png`)
+1. West wing wall + entrance vestibule (high).
+2. East wing wall / service yard + the auditorium block above (med).

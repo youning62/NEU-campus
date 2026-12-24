@@ -1,0 +1,72 @@
+{
+ "image": [
+  1920,
+  1440
+ ],
+ "guess": {
+  "x": 9,
+  "z": -72,
+  "eye": 62,
+  "yaw": 230,
+  "pitch": -26,
+  "hfov": 31
+ },
+ "landmarks": [
+  {
+   "name": "Ell front-left cornice",
+   "x": 108.3,
+   "z": -19.7,
+   "y": 19.5,
+   "u": 245,
+   "v": 425
+  },
+  {
+   "name": "Ell front-right cornice",
+   "x": 67.4,
+   "z": 2.3,
+   "y": 19.5,
+   "u": 1605,
+   "v": 630
+  },
+  {
+   "name": "Ell rear-right cornice",
+   "x": 76.6,
+   "z": 21.1,
+   "y": 19.5,
+   "u": 1765,
+   "v": 415
+  },
+  {
+   "name": "Ell front-left base",
+   "x": 108.3,
+   "z": -19.7,
+   "y": 0.2,
+   "u": 308,
+   "v": 900
+  },
+  {
+   "name": "Ell front-right base",
+   "x": 67.4,
+   "z": 2.3,
+   "y": 0.2,
+   "u": 1600,
+   "v": 1175
+  },
+  {
+   "name": "Blackman penthouse NE top (u26.2,v26.6)",
+   "x": 115.23,
+   "z": 30.27,
+   "y": 16.6,
+   "u": 1185,
+   "v": 218
+  },
+  {
+   "name": "Blackman penthouse NW top (u14,v26.6)",
+   "x": 104.45,
+   "z": 36.19,
+   "y": 16.6,
+   "u": 1500,
+   "v": 228
+  }
+ ]
+}
