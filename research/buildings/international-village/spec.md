@@ -137,3 +137,16 @@ Not changed here (tree objects are the seasons agent's).
   21.5 m roof line and NE corner. Residuals of 12-15 px at the wing's SW end suggest that end is ~0.5 m shorter.
 - **Photo requests** for the owner: `photo-requests.json` (6 entries; game check shots in `photo-requests/`).
 - Budget after round 2: 30.1k tris (+0.4k kept objects), 17 draw calls.
+
+## Structural issues (not changed)
+- Tremont wing SW end: the solved f2_1 pose leaves 12-15 px residuals at the wing's SW corner; the real end may be
+  ~0.5 m shorter than the BPDA footprint used (F vertex (-3.5, 553.1)). Footprint left as is.
+- f4_1 (Columbus Ave lobby): the 5.5 m line at the tower's north corners fits with +-20 px residuals; the lobby may be
+  taller than the 5.5 m base storey. Not changed; owner photo requested (photo-requests.json #3).
+
+## Changes since round 1 that touch volumes (for the lead's review)
+- Columbus Ave glass bay (facades.py, BAY_* constants; projecting facade element on the NE tower's Columbus face):
+  before: centre 14.5 m from the NE corner, 6.0 m wide, floors 8-12 (y 26.85-42.1), projection 1.4 m, separate green blade
+  0.3 x 1.7 m. After: centre 25.4 m from the NE corner, 6.4 m wide, floors 6-9 (y 20.75-32.95), projection 1.6 m,
+  0.7 m soffit + 0.3 m roof slab, green band 1.2 x 0.15 m flush on the wall. Evidence: solved f3_0 pose (rms 0.45 %),
+  bay corners fitted in the photo. No massing, footprint, height, roof or site change (ivdata.py unchanged).
