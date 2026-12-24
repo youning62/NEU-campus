@@ -1,0 +1,74 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "hfov": 102.4,
+  "eye": 2.3
+ },
+ "guess": {
+  "x": -228.01,
+  "z": 88.44,
+  "eye": 2.3,
+  "yaw": 255,
+  "pitch": 10.8,
+  "hfov": 102.4
+ },
+ "landmarks": [
+  {
+   "name": "portal top S corner",
+   "x": -213.1,
+   "z": 95.7,
+   "y": 9.6,
+   "u": 650,
+   "v": 258
+  },
+  {
+   "name": "oculus centre",
+   "x": -212.3,
+   "z": 92.65,
+   "y": 6.6,
+   "u": 574,
+   "v": 329
+  },
+  {
+   "name": "entrance head N corner",
+   "x": -211.793,
+   "z": 90.715,
+   "y": 3.6,
+   "u": 530,
+   "v": 400
+  },
+  {
+   "name": "entrance head S corner",
+   "x": -212.807,
+   "z": 94.585,
+   "y": 3.6,
+   "u": 620,
+   "v": 400
+  },
+  {
+   "name": "portal top mid",
+   "x": -212.3,
+   "z": 92.65,
+   "y": 9.6,
+   "u": 590,
+   "v": 258
+  }
+ ],
+ "project": [
+  {
+   "name": "portal top N corner",
+   "x": -211.5,
+   "z": 89.6,
+   "y": 9.6
+  },
+  {
+   "name": "portal base S",
+   "x": -213.1,
+   "z": 95.7,
+   "y": 0
+  }
+ ]
+}
