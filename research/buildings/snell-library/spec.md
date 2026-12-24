@@ -82,3 +82,319 @@ Mapillary images: CC-BY-SA 4.0, Mapillary contributors (ids in file names; see r
 - **SW wing / SSE sawtooth (rail side)** — 8 m facets with 2.5–3.3 m returns; 3-lite groups per facet on every floor, slit on returns.
 - **NE (edges 4–6, service side toward Curry)** — grouped lites per floor, loading dock (roll-up doors) on edge 5.
 
+
+## Ground level / open undercroft (2026-12-22)
+Single source of truth: `src/world/b/core/_site/snell-undercroft-plan.json` (plan frame u along the NW facade, v into the building; origin game (110.7, 112.0)).
+Blender generator: `research/buildings/snell-library/undercroft/build_undercroft.py` (run on the shell exported from the JS module; textures from `make_textures.py`).
+- NW entrance void 13 m wide (u 33.7..46.7), double height to 7.9 m; floor-2 glazing set back 3 m; ground undercroft soffit 4.45 m (3.35 m clear above the 1.1 m terrace).
+- #LIKEAHUSKY column = structural column at u 40.3 on the stair top; back columns u 37.8 / 43.6; 7-riser NW stair (T = 1.1 m).
+- West arcade u 53..56 (roof edge / column line 4.4–4.6 m inside the OSM outline, per BPDA massing + 2023 ortho), columns at v 4.4 / 10.6 / 16.8 / 22.55; 10-riser west stair; boxwood planter + ADA ramp (descending north) at u 56..60.8.
+- "Lower Level" classroom vestibule (lane B owns the basement): door constants `LOWER_LEVEL_DOOR` / `LOWER_LEVEL_DOOR_WEST` exported from snell-library.js.
+- Clear zone kept for the ISEC bridge stair / elevator tower (isec-exp-landscape): u 60.5..80, v 23..52.
+- Located-photo pass (locate-snell-*.png sheets): the "Welcome" doors stand on the back-column line (v = 3), between the pier under the floor-2 U corner (u 35.5) and the back column at u 39.2. The "Lower Level" vestibule front faces into the void at u 45.3, with the phone and red sign at v 2.3, left of the door at v 1.0; the column at the U corner is at (44.9, 3). The NW stair rails are at u 39.9 / 41.1 / 46.2.
+- Bottom edge of the NW entry stair: y = 0.0, from game (81.18, 126.25) to (68.07, 133.74), i.e. v = −2.28, u 32.7..47.8. The plinth block continues to (66.94, 134.39).
+- Round 2: a low concrete planter wall (top at T + 0.75) splits the west stair at u 55.05..59.95, v 6.05..8.55. Sources: the BPDA 2023 ortho shows a light block about 4.9 × 2.5 m there, and owner photo snell-40 shows the wall between the café terrace and the stair. The middle stair rail (v 7.6) is gone. The hedges are rounded boxwood/rhododendron masses instead of a flat box.
+- Open question, not modelled: owner photos snell-42 and isec-exp-22 suggest that the e1–e2–e3 frontage is a continuous colonnade on the terrace. In the game, e2 is a plinth plus a glazed recess. The photos also suggest a deep, dark covered ground floor under the SW wing next to the elevator tower. The roof hides both from the ortho, so neither the ortho nor BPDA massing can confirm the depth.
+- Round 3:
+  - West arcade (snell-40, located by the storefront vanishing point plus columns):
+    - The inner column line moved from u 52.8 to 50.6, and the floor-2 face from u 53 to 50.9. The storefront at u 48 now sits about 2.4 m behind the column line instead of 4.8 m.
+    - The bike rack sits on the terrace edge (u 55.85). The south concrete planter is removed.
+    - A low concrete wall at v 6.05–6.6 closes the café toward the porch racks.
+    - More café tables were added.
+    - The storefront has warm orange-wood panels and dark glazing. The furniture is light silver.
+  - The enclosure jog at u 41.5 is removed (snell-30): the storefront runs straight along v = 9.5 from u 38.85 to 48.
+  - e2 is a double-height colonnade continuous with the arcade, the jog and the e3 entrance:
+    - Terrace at T; columns at the jog corner and at v 25.7.
+    - High strip to the soffit; floor-2 glazing at u ≈ 58.2–58.8.
+    - Enclosure along v 27 and u 57, meeting the e3 doors line.
+    - The e3 recess no longer has a north reveal.
+  - SW covered ground floor under the e3 south jog and e4, next to the elevator tower. Polygon (61.4,45.7) (65.0,45.6) (65.5,53.3) (61.0,53.3). The 4.5 m depth and the grade floor are estimated.
+  - SNELL LIBRARY letters are 0.45 m high. Checks: Commons ref 04 (doors as scale, about 0.47 m) and isec-exp-22.
+- Round 4:
+  - The west café terrace (snell-40) has a low granite slab ceiling at F2 (4.45 m): the soffit polygon now covers u 48–56 for v up to 23. The double-height interior and the long clerestory band are removed. The u 55.5 columns stop at F2.
+  - e1 (u 56 façade, v 4.4–23) is open only to F2. Floor-2 windows sit above it, and pilasters run from F2.
+  - Orange storefront: on the u 48 storefront, every third module is a saturated copper/orange panel; the rest is dark glazing.
+  - Soffit panel texture is twice as fine (UV ×2) on the low soffit, the high soffit and the SW ceiling.
+  - e2 front: a terrace strip to u 61.7, then 7 risers (0.36 m run) down to grade at u 63.86, for v 23–31. Two stainless rails at v 25.6 and 28.4. A granite planter at u 61.6–63.9, v 31–33.1 joins the e3 steps. The podium edge runs u 60.82–61.7 along v 23.
+  - Clearances (world metres), against the moved ISEC ELEVATOR_FOOTPRINT [[71.40,190.80],[72.40,194.47],[75.87,193.52],[74.87,189.86]] and NORTH_LANDING_FOOT (65.5,178.6):
+
+    | Element | To landing foot | To elevator |
+    |---|---|---|
+    | e2 stair + terrace | 9.51 | 19.71 |
+    | e3 north planter | 8.70 | 17.71 |
+    | e3 steps | 8.51 | 11.32 |
+    | SW covered area | 12.55 | 4.47 |
+    | SW piers | — | 4.45 |
+- Round 5:
+  - e3 column grid, resolving the conflict between snell-42 and isec-exp-22:
+    - snell-42 was re-posed from a terrace-edge line, the ISEC stair foot and top, the elevator tower edges and the pillar: (58.75, 30.75), yaw 170, hfov 82.
+    - In that photo the tall pillar sits about 8 m away at the terrace edge with the planter in front of it, and there is no column within 3 m of the camera.
+    - Commons ref 04 shows two columns flanking the doors and the letters, with no middle column.
+    - In isec-exp-22 the columns sit either side of the letters; the old e3 column predictions there also matched the deep arcade columns at u 55.5.
+    - The BPDA ortho and roof mesh show only the soffit and façade line, not the piers below.
+    - Result: e3 columns at s 0.2 and 7.3 on a regular 7.1 m grid; the jog corner at s 14.4 has a low pier. The invented columns at s 0.0, 5.6 and 11.1 are deleted.
+    - Doors are at s 2.4 and 5.1 (2.0 m wide); the letters are centred at s 3.75.
+  - Steps: the e3 main steps (s 0–6.6) continue the e2 front flight, so the step band runs from v 23 to v 37.6. A centre rail is added at v 34.75. The old e3 south flight is removed; the ISEC planting bed lies there.
+  - Planter: a granite planter with evergreen at v 37.6–40, in front of the s 7.3 column, top about 0.3 m above the terrace (snell-42).
+  - South strip (e3 s 8 to the jog): a one-storey covered strip at terrace level, with an F2 ceiling, dark glazing at u 57, an end wall at the jog, the jog-corner pier, a canopy beam and a guard rail over the planting bed. The high door bay stops at s 8.
+  - Clearances (world metres):
+
+    | Element | To NORTH_LANDING_FOOT | To ELEVATOR_FOOTPRINT |
+    |---|---|---|
+    | e3 steps | 8.46 | 13.57 |
+    | e3 planter | 8.68 | 11.42 |
+    | South strip | 11.10 | 9.05 |
+  - snell-40:
+    - Paving: weathered mid-grey granite with darker stains and no band grid; the texture is tileable.
+    - Storefront: tall dark glass on a low dark base, a narrow orange band above, and a full-height orange panel every fifth module.
+    - Furniture: lighter stainless finish.
+  - snell-30:
+    - The double-height void behind the NW entrance runs in to the column at (47.6, 7) and the library glass at u 38.85, with floor-2 glazing on its faces.
+    - The vestibule front ends at v 2.65 instead of 3.3, with a notch to u 47; the Lower Level doors are unchanged.
+    - The vestibule doors and sidelights are clear glass with a shallow lit vestibule interior behind them.
+    - The other storefronts get a red-brown band above the glass.
+- Round 6:
+  - snell-42:
+    - The "near wall" was the one-storey strip from round 5 (its F2 ceiling and the face stepping up to the high bay, about 8 m away).
+    - The photo shows the tall pillar standing under the high soffit, with the one-storey canopy only beyond the jog pier. So the double-height e3 bay now runs the whole e3 face to the jog (s 0–14.66).
+    - The covered terrace moves behind the jog pier: u 57–61, v 45.67–50.5, terrace level, with an F2 ceiling, dark back glazing, a bike rack and a floor-2 face above the canopy beam.
+    - The white jog pier projects at about 0.15 of the frame width, as in the photo.
+  - Planter: low grey granite on the upper treads of the e3 steps (the steps now run s 0–9), top 0.45 m above the terrace. It holds a narrow conifer and bare shrub stems.
+  - Steps: Snell stair granite is now light grey (#a7a5a1). The e3 steps have stainless double rails at v 32.4, 34.75 and 36.9.
+  - Paving (all terraces): warm grey 1.2 x 0.8 m slabs with fine low-contrast joints and mottled two-scale stains; the cool sky light renders it as neutral mid-grey in shade and light grey in sun.
+  - Café storefront (snell-40): dark glass to T+2.5 (about 70 %), an orange band above (about 1/4 of the height) and two full-height orange panels.
+  - Downlights: small round 0.15 m recessed lights; the one-storey ceilings get them too.
+  - Soffits: a new smooth precast soffit material (uc-soffit, 1.5 x 1.0 m panels, faint grain) on the low and high undercroft soffits and the covered parts.
+  - Vestibule (snell-30): the label band is now 0.16 m high, the transom letters are smaller, and the transom glass is clear.
+  - SW wing outline (round-6 addition): the BPDA Smart Model footprint (NW 74.08,195.67 / NE 81.06,191.92 / SW 83.17,212.71) is confirmed by the BPDA 2023 ortho, where the white roof edge runs through the BPDA corners and the OSM corners fall in shadow.
+    - The north and west walls moved onto it: NW (72.3,194.8) → (74.08,195.67), SW (82.0,212.9) → (83.17,212.71), NE (80.3,190.8) → (80.91,192.0), SE (89.5,208.8) → (89.7,209.2). The east corners stay on the MAIN party-wall line.
+    - The wing wall now clears the ISEC elevator tower by 0.82 m (the OSM wing overlapped it by 1.1 m²).
+    - The undercroft clearZone south edge follows the new north wall: v 52 → v 54.28 / 54.81, world (68.19,198.82)–(85.38,189.61).
+  - Light well (owner photo isec-exp-24): the slot between the wing's west wall and the ISEC deck's east edge, from the tower's SW corner (s −1.63 on the wall line) to the wing's SW corner (s 17.04).
+    - The well is 1.4–2.5 m wide; it stops 0.15 m inside the deck edge, which stands 1.5–2.7 m off the wall.
+    - The floor is at −2.4. The depth is not measured; it is an assumption. Basement windows (−2.15 to −0.45) are set in the wing wall.
+    - The guard is a stainless frame (posts about every 1.25 m, top rail at 1.03–1.08 m) with woven wire mesh along the open west edge and both ends. JS has a matching collider.
+    - The mesh guard on the deck in the photo is the ISEC landing's own south guard (isec-bridge.js).
+    - Because the engine's ground covers y < 0, the Snell GLB draws at renderOrder −2 and an invisible depth cap over the well (y 0.04) keeps the ground layers off it. This is the same method as site-snell-curry-court.
+  - site-photo-match (round 6, after the geometry changes above): inventories, landmark files and pose fits are in match/ (snell-42 OK 0.86 %; snell-40 OK but under-determined and contradicted by the game shot; snell-30 CHECK 1.6-1.8 %; isec-exp-24 uses the ISEC lane's OK fit). Open items:
+    - snell-42: the covered terrace on the left must run deeper than the e3 bay.
+    - snell-30: the vestibule pier reads about 1.4x taller than the plan allows.
+    - isec-exp-24: the Snell west wall is parallel to the elevator tower in the photo; in the model they differ by 13.6 deg, and the tower orientation is the suspect.
+- Round 7 (site-photo-match first, then geometry):
+  - snell-42, at the pose_fit pose (OK 0.86 %):
+    - The camera stood 0.9 m from the library glass corner (uv 48–57 × 27–31). The photo shows an open covered terrace from the camera toward +v, paving at uv (56,30.5), and the far canopy's floor-2 face above it.
+    - The e3 ground-floor glass now stands 8.5 m behind the BPDA roof edge (u 53.1; entrance dep 8.5), and the high bay reaches 7 m in (upDep 7.0).
+    - The e2/e3 corner of the library glass moved from u 57 to 53.1 (plan enclosure and floor, soffit SOFF2). The covered terrace behind the jog pier now runs u 53.1–61, and a new floor-2 face e3HighN closes the deeper bay.
+    - The bike rack runs across the covered terrace in front of its south glazing.
+    - The ground column at e3 s 0.2 was removed: at that pose it would stand 7.5 m from the camera at 0.61–0.71 of the frame, where the photo shows the open stair. The pilaster above the soffit stays.
+  - Planter, conifer and rails projected at the pose: the planter lands at u 562–819 (photo 650–910), the conifer at 686 (photo ~705), and rails 1–3 within 40–100 px.
+    - The photo has a 4th rail at u 1490–1830, which is not modelled.
+    - Back-projection puts the top step about 1 m inside the face line, with deeper treads (the foot lands near u 66). Moving them would overlap the brick court, so it is left for a coordinated change.
+  - snell-40: the round-6 column IDs were wrong. The tall verticals at u 560–740 are the NW tower piers. The refit gives CHECK 1.58 %; the café far end reads about 1.9x nearer than the plan. No geometry change.
+  - snell-30 vs snell-32 (OK 0.51 %): a lower soffit is ruled out as the cause, and the vestibule is not "1–1.5 m nearer". See match/snell-30.md.
+  - ISEC elevator tower rotated 12.9 deg by its owner (north and south faces now parallel to the SW wing): the light well's north end moved from s −1.63 to s −1.18, where the tower's south face meets the wing's west-wall line. The wing–tower gap is 1.18 m; the tower's west face stands 0.44 m east of the wing's west-wall line.
+  - Walk test: the e3SouthCovered walkable overlaps the e3 bay by 0.4 m (it dropped to y 0 at the seam). e2toDeepBay and coveredTerraceOld now stay at y 1.1.
+  - NW wing north face (owner photo court-29 from the snell-curry-court lane, pose OK 1.01 %): the OSM corner (110.7,112.0) projected at about u 265/2000, on the left edge of the frame; the photo shows only the planter there.
+    - The BPDA Smart Model roof corner (111.43,112.66) agrees with the 2023 ortho roof corner, and at the court-29 pose it projects about 8 deg outside the left edge.
+    - The north face now runs straight from (111.43,112.66) to (83.5,127.3), the corner shared with the entrance block. Before, it was the OSM line with kinks at (109.0,112.7), (89.5,123.7) and (87.0,125.2), 0.3–1.1 m too far north. The NE face is unchanged; it is within 0.3 m of the BPDA line.
+    - The low-wing arcade terrace, its edge rail, the podium collider and the lowWing ramp shift inward with the face: 1.13 m at u 0.5, 0.47 m at u 18.4, 0 at u 31.2. The bay width is now 31.53/5 m.
+    - Overlap: the snell-curry-court court_area stops at the old line ((110.4,111.7) → (83.2,127.2)), so a strip up to 1.1 m wide between it and the new face is left unpaved.
+- Round 8 (site-photo-match first):
+  - snell-42 left terrace:
+    - Back glazing moves to v 54.3, 8.6 m behind the jog.
+    - The covered terrace is one level-T space across u 53.1–65.5, made from e3SouthCovered + swCovered. swCovered is raised from grade, its u 61 glass is removed, and its jog and e4 edges get podium faces and a pipe rail.
+    - The canopy beam is flush with the F2 soffit (the photo's beam bottom is at 4.2–4.6 m absolute = 3.35 m above the terrace).
+    - The back rack moved, and a diagonal rack was added inside the e3 face.
+  - snell-40 (OK 0.62 %, 8 landmarks):
+    - The arcadeNorthWall moves to the v 16.8 column pair (u 50.6–55.05); 5 tables were removed north of it.
+    - The glass between the café line and the e2/e3 corner moves from v 27 to v 28.5.
+  - snell-30/32: the Lower Level doors face NW on the vestibule's north face (v 0), with the corner pier at u 44.3–45.15; the vestibule's NE face moves to u 44.3. Decided on snell-32 (OK 1.31 % vs BAD 4.58 % for the old layout); snell-30 still fits neither layout.
+- Round 9 (site-photo-match first):
+  - snell-42 foreground: one granite flight (plan fanStairs e2e3Front) runs from the terrace (T 1.1) down to court level in front of e2 and the e3 door bay. It replaces the e2Front stair and the JS e3 steps.
+    - Top edge (59.3,30.1) → (60.5,38.5), extended to v 23 / 40. The foot is on the old u 63.86 line. Dark granite nosing band at the top; precast cheeks at v 23 and v 40.
+    - Four stainless rails, with their top posts back-projected from the photo: v 28.8 / 30.7 / 32.5 / 36.9. The e3 planter is 0.8 m deep, on the upper treads.
+    - snell-42 pose: eye fixed at 3.2 m instead of 2.78 (OK 0.90 %).
+  - snell-40 materials:
+    - warm granite floor tint;
+    - brushed stainless furniture (metalness 0.35, so it no longer mirrors the blue sky);
+    - desaturated brown wood bands and panels;
+    - café mullions in the wood/bronze tone;
+    - warmer board-formed soffit texture.
+  - Café glass T+0.12..T+3.0. The left wave rack is re-set along the back-projected loop feet (55.43,17.5) → (53.63,24.5).
+  - snell-30: parked until a distortion-corrected re-take.
+- Round 10:
+  - snell-42:
+    - treekit spruce (two seeds, folded into the decal atlas and 'dark': no extra draw call) replaces the stacked-cone conifer;
+    - fan-stair treads in paving granite, risers in 'stair' granite, dark nosing strip per step;
+    - planter narrowed to u 60.8–61.15, v 33.4–36.2;
+    - diagonal rack at u 59.1 (1.15 m lane).
+  - snell-40:
+    - the café storefront is angled, (48,9.5) → (49.3,14.3) → (45.7,21.3) → (45.7,28.5), from back-projected curb line, mullion feet and tables;
+    - café glass T+0.5..T+2.35 on a granite curb and wood band (the round-9 "3.0 m" was a distance artefact);
+    - stainless #b9b6ae.
+- Round 12 (NW void; round 11 notes are under the facade campaign's Round 3):
+  - Void front moved to u 32.3–47.0 to match facades.py VOID_U (both solved Commons poses):
+    - void polygon (32.3,0) (47.0,0) (46.3,7.5) (32.6,7.5); voidLeft starts at (32.3,0.2), voidRight ends at (47.0,0.45);
+    - SOFF2W and the enclosure/floor knee move to (32.4,3.0); the vestibule roof reaches u 47.0;
+    - voidWestPier is now the ground part of the left pier, u 31.4–32.3 (facades.py builds it above F2S);
+    - voidRightPier +0.3 (inner face u 47.0), with the JS pier face above the soffit;
+    - JS: openGround splits at 32.3 / 47.0. The old pier face at s 1.7–2.4 and the F2/F3 lite at s 0.85 are removed (the lite left a 4 cm F2 sliver in the protected opening). The soffit edge band spans u 32.3–47.0.
+  - NW steps (Commons 05): the plan's 7-riser flight (T 1.1 → 0 over v 0 → −2.28, u 32.7–47.8) projects at photo rows 1393 (top) and 1437 (foot), against the photo's 1391 / 1438. About 7–8 nosings are visible, so the levels and riser count already match. It read flat because tread and riser were one grey material; treads and risers now use the warm paving granite.
+  - Void tone (Commons 05; photo vs game, wall/plaza reference ≈ 0.9):
+
+    | spot | photo | game |
+    |---|---|---|
+    | void ceiling | 64,54,45 | 118,108,94 |
+    | back glass | 16,17,13 | 52,61,68 |
+    | spandrel | 74,69,63 | 108,101,97 |
+    | Welcome storefront | 20,22,20 | 54,60,63 |
+
+    - Changed: the void's high ceiling uses the existing dark 'plinth' granite (no new draw call); the red-brown band is halved to (0.20,0.07,0.035).
+    - Low soffits keep uc-soffit, which is matched to snell-30/40/42.
+    - Not changed: glass. The atlas's lit/unlit rows differ only in the night emissive, and core-glass (metalness 0.35, env reflection) is shared. The spandrel 'pre' is also shared. Both are lighting/rendering items.
+  - NW low-wing arcade (JS recess): dark granite head/jambs and black2x2 glazing, so the 2.6 m recess reads.
+  - snell-47 vs the round-11 layout:
+    - Pose fit with depth-independent landmarks (void columns, floor-2 corner, pier): new layout rms 32 px (1.6 %, CHECK; ultrawide, no distortion model). The same pixels assigned to the old v 3 layout give 120 px (6 %, BAD, hfov 157).
+    - The door feet back-project to v 8.0–8.9 at u 33–38.7. That fits the v 9.5 storefront within the pose's error and rules out v 3. No conflict.
+    - Possible refinement: the photo's left door pair sits further left (u ≈ 33) than the plan's (35.2–36.4). Not changed.
+    - Sheet: refs/locate-snell-47-r12.png.
+  - Result in Commons 05 (photo / r11 / r12):
+    - void ceiling 66,56,46 / 120,109,93 / 98,94,88;
+    - steps 134,117,107 / 81,84,84 / 77,68,59: warmer, but the north-facing risers stay about 0.55x the photo;
+    - glass and spandrel unchanged.
+    - The remaining gap is light: no occlusion under roofs, and the flat hemisphere + env light reaches into a 7.5 m deep void as strongly as the open facade.
+  - Walk test: plaza → steps → void → back strip passes at y 1.1. The left edge reaches u 32.8 at v 4, at the ground wall under voidLeft. GLB: 20 primitives (unchanged).
+
+## Facade campaign 2026-12-23 (exterior above grade)
+Script: `research/buildings/snell-library/facades.py` (headless, re-runnable, idempotent). Order:
+JS shell -> `undercroft/build_undercroft.py` -> `facades.py` -> `tools/blender/blend2glb.py`. If the undercroft lane rebuilds
+the .blend from a fresh shell, `facades.py` must be run again after it (scene flags `neu_facades_shell_stripped` and
+`neu_fx_upper_rects` are reset by a fresh shell). `--shell <shell.blend>` restricts deletion to JS-shell faces; the
+2026-12-23 run with it spared 0 faces, i.e. no undercroft face lies in the deletion band.
+
+What is replaced: the shell's flat walls with atlas-bitmap windows on every exterior wall line, above the protected
+height of that line. Protected (undercroft lane, untouched): below 4.6 on the NW low-wing arcade, below the 7.9 soffit
+in the NW entrance void (plan u 33.7-46.7) and on e2/e3, below F2 4.45 elsewhere on the entrance block, e1, the jogs, e4,
+the porch face and the SW notch of main edge 0; below T 1.1 everywhere else (dark granite plinth object never touched).
+New objects: `fx-precast` (material `precast_grey`, copy of the kit precast map), `fx-glass` (`glassLit_blue_grey`
+#3d5263), `fx-frame` (`alu_dark_bronze` #33312e). +3 draw calls.
+
+Vocabulary (all openings are holes in the wall with reveals, frames, mullions and precast sills):
+| element | measurement | source |
+|---|---|---|
+| punched lite | 1.3 x 1.75 (F2 6.05-7.8, F3 10.1-11.85), reveal 0.28, narrow vent mullion at 22 % from the left, continuous sill 0.1 x 0.06 per group | snell-33 (crop), Commons 01 |
+| low wing | 5 bays x 6.31, 3 lites at 1.95 pitch per bay, 0.7 m bay pier strips 5.3-15.8, fascia beam 4.6-5.3 proud 0.10 | snell-33, court-27, Commons 01 |
+| entrance block F4 | 8 lites 1.2 x 1.29 (14.81-16.09) in two groups of 4, pitch 1.92 (s from tower: 1.07-2.30 ... 15.25-16.45) | Commons 05 at 35 px/m h / 37.5 px/m v |
+| entrance ribbon | s 0.95-16.45, 9.92-11.89, 11 lites, transom 10.37, reveal 0.32, precast sill 0.14 | Commons 05 |
+| entrance piers | s 0-0.95 and 16.5-17.4, proud 0.12, 4.45-19.0; pilaster 8.42-9.05 between F4 groups | Commons 05 |
+| W e2/e3 | 7.1 m bays between 1.2 m pilasters (u 0.2 / 7.3 on e3, corner on e2), per bay F3 ribbon 6-7 lites 9.92-11.89 + F4 group of 4 lites 1.0 m at 1.52 | Commons 04, isec-exp-22 |
+| W e1 | piers on column lines v 4.4/10.6/16.8/22.55 (0.9 wide, proud 0.07), per bay 3 lites F2/F3 + 4 lites 1.05 F4, single lites by the porch | JS layout (prior round), Commons 04 (partly hidden) |
+| tower | 0.5 m NW corner face = full-height slot glazing T+0.15-22.45 (reveal 0.45, bars at 7.7 and every reveal); 2-storey glazed base T+0.15-6.9 on the NNE/N/WNW faces with 0.32 m slab bar at 4.45; ENE face one-storey window 0.45-4.35; base band 6.9/7.5-7.9; projecting reveals (0.12 x 0.05) at 9.85 + 2.25 k; cap band | Commons 01/05, snell-34 (slot sits between the N and WNW faces: face-visibility check against refs 01 and 05) |
+| set-back top floor | 90 of the shell's 124 atlas lites (21.5-22.8) cut into the BPDA walls as inset windows (plane tolerance 0.12 m). Round 2 check of the other 34: there is no wall behind them at all, no BPDA face spans 21.5-22.8 at that place (only gable/ridge walls starting at 23.4+, or walls 2-8 m away on other planes). The JS round ran each window row along a wall plane's whole extent, so these lites floated over the main roof. They are dropped, not invented. | BPDA mesh, Esri (reference) |
+| loading dock | roll-up doors (ribbed curtain, guides) main edge 13 s 1.2-4.8 and NE wing edge 5 s 1.6-5.6, canopy | JS layout, no photo |
+| parapets | inner faces 0.3 in, coping 0.1 x 0.37 with drip lip; strip at the roof membrane against taller neighbours | BPDA levels |
+
+Facades without usable references (layout kept from the JS round, not verified): SSE sawtooth on the rail cut (only the
+obstructed 2019 Mapillary pano from Columbus Ave), SW wing south and west faces, NE / service faces toward Curry
+(main edges 12-13, NE wing), the main-block faces above the low wings (edges 11, 14 and 0) and the set-back top floor.
+The lead should ask the owner for photos of: (1) the SSE facade from the Ruggles side / Columbus Ave bridge, (2) the NE
+service side from the Curry loading court, (3) the SW wing from the ISEC deck looking east.
+
+Open questions: e1 window grouping (Commons 04 hints at 4-lite groups on F3); NE wing exact bay rhythm; whether the
+main block has windows above the low-wing roofs (16.6-17.8 kept from JS).
+
+### Round 2 (2026-12-23, after lead review of 804abb9)
+- **Poses solved** (`match/`):
+  - Commons 01 and 05 are perspective-corrected (verticals parallel), so `match/pose_shift.py` solves them: a pose_fit variant with pitch 0 and the principal-point row free (shift lens). The game renders a level frame and is cropped.
+  - Commons 01: camera (54.23, 114.67), eye 1.7, yaw 236.3, hfov 90.3, cy 1106. rms 0.70 % = OK (7 landmarks: tower corners, entrance-block corner, low-wing parapet, letters, glazing jamb).
+  - Commons 05: camera (43.44, 87.85), eye 1.7, yaw 215.5, hfov 34.2 (long lens from across the plaza), cy 1370. rms 0.65 % = OK.
+  - Commons 04 is not corrected, so it goes through pose_fit: (62.62, 176.32), eye 1.7, yaw 307.0, pitch 23.3, hfov 85.7. rms 1.17 % = OK. Residuals: the ribbon sill reads 20 px higher in the photo, and the column foot was dropped as a landmark because the stair hides it.
+- **Tower base**: a two-storey glazed corner set into the tower, recessed 0.12. Granite corner piers stand at the outer corners (NNE face 0.40 / 0.30, N face 0.30 at its NE end, WNW face 0.35 at its far end). Slim 0.05 frames, a 0.22 slab bar at 4.45, no projecting band over the glass (a 0.12 reveal ledge at 7.6 like the others). The tower faces NNE/N/slot/WNW/SW now rise from grade in the precast with a 2.5 cm grey granite base course. The dark red-brown shell plinth is removed there; the ENE face keeps the undercroft lane's plinth block along it.
+- **Detail by height** (owner standard): zone A (< 8 m) keeps full frames and vent mullions. Zone B (8-12 m, F3 punched lites and ribbons) keeps frames and the ribbon mullions and transoms, without vent mullions. Zone C (> 12 m: F4, F5, top floor) is a single inset panel with a flat 2 cm frame and no mullions (heavy slot bars stay as relief). Frame tris 10.2k -> 7.5k.
+- **Open (ground level, undercroft lane)**: Commons 04 shows a full-height column at e3 u ≈ 0.2 (left of the doors, x 655-695 px, soffit to the stair top). The undercroft round 7 removed it from snell-42. Worth re-checking against this pose.
+- **Open (massing)**: the tower top. BPDA has a sloped NE wall top (19.2 -> 22.7), and both Commons views show the tower's NE side outline rising toward the slot. The model keeps a flat 22.8 top.
+
+### Round 3 (2026-12-23)
+- NW entrance arcade under the SNELL LIBRARY soffit: in the undercroft lane (void u 33.7–46.7 below the 7.9 soffit,
+  columns, set-back storefront; see the undercroft notes above). facades.py protects it; not modified. Reported to the coordinator.
+- Tower course ledges (`tower_ledge()`): 0.10 tall, 4.5 cm proud, sloped weathering top (rises 3.5 cm to the wall),
+  flat underside, plus a 3 cm dark shadow joint (`precast_shadow_joint`, object fx-joint) right below. At 7.6 and every J line.
+- Glass `glassLit_blue_grey` lighter and more reflective: #5d7488, roughness 0.03, metallic 0.5 (all fx glass, tower base included).
+- Snell 22 draw calls / 45.0k tris (round 2: 21 / 44.9k).
+- Round 11 (NW entrance void, Commons 01 + 05 at the facade lane's solved poses, rms 0.70 / 0.65 %):
+  - The receding floor-2 side glazing on the void's left ends at a back corner. 01 (x 622) and 05 (x 388) put that corner at (32.6, 7.5) independently: u 32.58 / 32.57 at v 7.5.
+  - The floor-2 back glazing is one plane at v 7.5, from that corner to (46.3, 7.5) (05 x 845). Its sill reads 5.5 (sill2 5.6).
+  - Ground columns under the slab edge: (39.8, 7.5) (05 x 614–635, 01 x 742–758) and (44.7, 7.5) (05 x 780–800), plus one at the back-left corner. The spec's "back columns u 37.8 / 43.6" are not supported by these photos.
+  - The "Welcome" storefront and doors stand under the floor-2 slab at v 9.5 (doors u 35.8 / 37.3; 05 x 465–580).
+  - Plan changes:
+    - void polygon (33.7,0) (46.7,0) (46.3,7.5) (32.6,7.5);
+    - floor-2 faces voidLeft (splayed) / voidBack / voidRight replace the old U;
+    - enclosure, floor, SOFF2, SOFF2W and beams follow;
+    - the old columns at (35.5,3) (39.2,3) (44.9,3) are gone;
+    - the vestibule roof covers u 44.3 to the void's right face.
+  - Open, for the facade lane (facades.py hard-codes the opening at u 33.7–46.7): both photos put the void's front opening at u 32.3–47.0. The left pier is 31.4–32.3 in the photos, against the plan's 32.8–33.7. In the compares the game's left void edge sits about 50 px right of the photo's in 05 and 45 px in 01.
+  - The photo's slab-edge spandrel bottom reads about 3.9 m at v 7.5, against F2 4.45 in the model; not changed.
+
+### Round 4 (2026-12-23, on undercroft r11; built shell -> build_undercroft.py -> facades.py --shell -> blend2glb)
+- `VOID_U = (32.3, 47.0)`: the protected NW void opening on ent3 now spans s 1.96–16.66 to the 7.9 soffit (was u 33.7–46.7).
+  The left pier moved to u 31.4–32.3 (s 16.66–17.56, F2S to the top, 0.12 proud), and the soffit edge band follows.
+  Still visible in the game: a precast pier face at u 32.3–33.7 (front plane, v ≈ -0.3, from the ground to about 7.9) and the void's
+  side return at u 33.7. Both come from the void front in snell-undercroft-plan.json / build_undercroft.py
+  (u 33.7–46.7, SOFF2W 31.2–33.7). They belong to the undercroft lane, so the visible void edge stays about 50 px right of the photo
+  until that lane moves its front to u 32.3. There is also a sliver of shell F2 glass at u 32.30 (6.2–7.6), now in the protected zone.
+- Peak above the parapet in Commons 05: this is the north gable of the BPDA glazed ridge skylight. Apex at (87.14,143.62) 26.63 m,
+  eaves 24.05/24.99 on the upper-block north wall; the ridge rises to 27.81 m at (102.3,172.2). The JS addUpper builds it straight from
+  the BPDA mesh, and the 2023 ortho/Esri show the glazed ridge running up to that wall. It was kept, with this conflict noted:
+  - The solved 05 pose has the apex 84 px (1280 frame) above the photo's parapet. The photo shows sky, so anything at that bearing
+    has to stay below about 23.8 m. The upper-block roof (25.4) is over that limit too, by about 0.9 m.
+  - [Corrected in round 5: this was wrong. The game coping is 19.1, not 20.0, and the JS does not add the parapet on top.
+    What showed 28 px above the photo's parapet in 05 is the BPDA upper-block north wall (24.2-25.3) behind it. See Round 5.]
+- The recessed ground floor left of the void, behind square columns, is the NW low-wing arcade (nw3, below the 4.6 head).
+  It belongs to the undercroft lane: its glass is about 2.3 m behind the face, and the pier at u 32.3–33.7 is also theirs.
+- Snell 22 draw calls / 45.1k tris.
+
+### Round 5 (2026-12-23): coping / BPDA height check (no geometry change)
+- The JS does not double-count the parapet. Kit `roof()` (src/world/b/core/_kit/building.js) puts the membrane at y1 - parapet
+  and the parapet top at y1; the coping top is y1 + 0.1. facades.py parapets() matches that. Game coping tops:
+  ent 19.1, tower 22.9, low wing 15.9, main (e1/e2/e3) 20.5.
+- Measurements with no BPDA height in the fit (scripts and inputs in match/):
+  - Commons 01 (`measure_heights.py measure-01.json`): u-only plan fit, rms 2.2 px. The tower foot on the plaza is visible.
+    - Tower far-corner coping, foot to top: 22.84 (BPDA 22.76, game 22.9).
+    - Horizon row from the tower foot at eye 1.7 gives 1109, matching the solved cy 1106.
+    - Entrance-block coping at the NE corner: 19.5 (BPDA 19.15, game 19.1).
+    - Low-wing coping where it meets the entrance block: 15.1 (BPDA 14.87 at that vertex, 16.0 at the E end; game 15.9).
+    - Ent-minus-low-wing step at that corner: 4.4 (BPDA 4.3, game 3.2).
+    - Terrace at the corner column foot: 0.9 (T 1.1).
+  - Commons 05 (`measure-05.json`): the u-only fit is degenerate (telephoto, all landmarks at similar depth; it slides to
+    hfov 19 at 97 m), so 05 gives no independent height. Its solved pose used the 19.1 coping as a landmark (circular).
+  - Commons 04 (`measure_on_plane.py measure-04.json`): full pinhole fit to facade features only (letters 8.9,
+    pilasters 9.0, soffit 7.9, F4 head 16.1, ribbon sill 9.92; rms 9.7 px, dv up to 18 px, about ±0.5 m). Copings by ray/wall-plane
+    intersection:
+    - e2: 18.1 / 18.0 (BPDA 19.32, game 20.5);
+    - e1: 18.3 / 18.3 / 18.2 (BPDA 19.2-19.5, game 20.5).
+  - Commons 00/02/03 show no usable coping. The only Mapillary image is the obstructed SSE one.
+- Verdict:
+  - There is no consistent "about 0.9 m lower" across two photos. Tower and entrance block agree with BPDA = coping top (01).
+    The JS parapet convention is correct, so nothing was changed.
+  - Real discrepancies found, each with one photo plus BPDA:
+    1. The main west faces (e1, e2; main mass y1 20.4 everywhere) sit about 1.1 m above BPDA 19.2-19.5. 04 puts them at about 18.2.
+    2. The low wing (y1 15.8) is about 0.8-1.0 m above BPDA 14.87 / 01's 15.1 at its west end (BPDA 16.0 at its E end).
+  - Upper block: with the entrance coping at 19.5 (01), the 05 sightline allows about 24.3 m at the upper block's N wall.
+    BPDA 24.16 fits, so the wall is fine. The ridge-skylight N gable (26.6, rising to 27.8) does not fit: to stay hidden it would
+    have to be at or below about 24.3 near the wall, or start at least 7-8 m further south. Left as BPDA pending a second view.
+
+### Round 6 (2026-12-23): roof heights follow BPDA (coordinator decision after round 5)
+- Built on undercroft r12: fresh JS shell (export-glb from a build of the 19:51 snell-library.js) -> build_undercroft.py -> facades.py --shell -> blend2glb.
+- `warp_roofs()` in facades.py runs last. It moves vertices only and adds no geometry or draw calls:
+  - Main block: coping top = BPDA roof surface (barycentric on the BPDA roof triangles), and only ever lowered.
+    Results: e1 19.37, e2 19.44, main N face behind ent/low wing about 19.3-19.7, e3 about 19.8. The E side stays at 20.5 (BPDA 20.5-20.7).
+    The band 18.6-21.2 m moves: wall tops, piers, parapets, copings, the roof membrane, the rooftop units, and the upper block's wall feet.
+    Ent, tower and the wings are excluded. The ent coping (19.1) is a floor along the ent party line.
+  - NW low wing: coping = BPDA, 14.87 at the W end (ent corner) to 16.0 at the E end, band 13.5-16.6.
+  - uc-* objects are never touched. Shell objects are warped once (scene flag `neu_fx_roof_warp`); fx objects are warped on every run.
+  - snell-library.js masses stay flat (Kit masses can't slope). The rendered building is the GLB; JS heights only drive colliders and the shell.
+- Fix found while checking: party walls exposed above a lower neighbour now start at the neighbour's roof membrane
+  (top - parapet), not at its coping. Before, there was a slot of parapet height open to the sky along those lines (main over the low wing,
+  main over ent, tower over main). It was visible from the air, and existed since round 1.
+- Skylight ridge left at BPDA (owner photo pending).
+- Snell 22 draw calls / 45.0k tris (unchanged).

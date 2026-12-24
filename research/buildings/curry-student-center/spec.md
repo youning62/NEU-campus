@@ -94,3 +94,141 @@ north side = party wall with Blackman Auditorium (v 57.4..58.1).
 - **North**: party wall with Blackman (Blackman hides its side), plain brick.
 - Colours (sunlit): brick #cccbc6 (mortar #d8d7d2), granite/concrete #c3bfb7 speckled, aluminium #b5b9bc, dark metal
   #2d3033, canopy red #cf3b2c, terrace deck #8a6c4f, roof #d3d2cd, PV #2c3646.
+
+## Court & east facades (round 7)
+
+Geometry: `court_facades.py` (headless bpy). Run order on `assets/blender/core/curry-student-center.blend`:
+`sw_corner.py` and then `court_facades.py`. Both scripts are idempotent. After that, run `tools/blender/blend2glb.py`, then `node tools/gen-registry.mjs`.
+Colliders: `src/world/b/core/curry-student-center.js` `courtColliders()`. Local frame (u, v) as in the notes above.
+Sources used: the owner's own site photos court-14/15/17/19/21/22 and court-29 (local reference only, never
+committed), Commons `Curry Student West Addition.jpg` (refs/06) and `Curry Student Center West Entrance.jpg` (refs/00),
+the BPDA 2023 true ortho and BPDA massing (PDDL), and OSM. Mapillary has no usable view of these faces; a re-fetch at 70 m found none.
+Poses: court-22 (site-core/match/court-22-pose.json), court-17 and court-15 joint poses (site-core/match, rms 1.13 %
+and ~1.3 %), and court-29 (snell-curry-court/match). court-14/19/21 have no solved pose and were used for ratios and counts only.
+
+### South (court) facade, u 0..50.4
+| element | value | source / method |
+|---|---|---|
+| block face (cantilever) | v = -1.5, i.e. 1.5 m south of the OSM line, along the whole facade | BPDA 2023 ortho: the roof edge is 1.3-1.5 m south of OSM, and the SW roof corner is at (128.0,114.9) = u -0.13, v -1.5. court-22: the roofline back-projected on v = -1.5 gives 16.95-17.3 m (parapet 17.3, BPDA 16.1-17.8) |
+| parapet / roof | 17.3 / 16.7, alu coping | BPDA massing (notes table) |
+| pilotis | 9 square, 0.75 m, centres u = 3.7 + 4.93k (k 0..8), on v = -0.1, from 0 to 7.3 (two storeys, broken by the band) | court-22: columns back-projected on v = -0.1 at u 28.3 / 32.9 (step 4.6-4.9). court-17: band end 1.3 m from the block corner and first column 2.5 m beyond it. Count 9 from court-14 (8 + the hidden one at the east end) and court-21 (the last column 1.5 m before the band end). Square section: court-15/17 |
+| bay | 4.93 m | as above; the strip-window pairs repeat on the same module (court-22) |
+| piloti storeys | 2: ground 0-3.75, 2nd 4.3-7.3 behind the band | court-14 (frontal; scale = roof 17.3 m / 36.7 px per m), court-17 |
+| block soffit | 7.3 (fascia 7.3-7.75, exposed aggregate) | court-14 ≈ 7.1, court-22 ratio ≈ 7.3 |
+| soffit | coffered, ribs ~0.98 m on both axes, recessed lamp squares | court-17 (dark ribbed underside), Commons refs/00 (coffered exposed-aggregate soffit on the NW cantilever) |
+| slab band (balcony parapet) | slab 3.75-4.3 + upstand to 5.25, face v = -0.9 (0.6 m behind the block face, 0.4 m in front of the column face), u 1.2..44.6 | court-14: 3.8-5.2. court-22 ratios: 4.0-5.45 (pose has a common vertical offset, see check). court-17/21: band ends |
+| ground glass | curtain wall at v = 2.0 (≈2 m behind the column line); module 44.6/36 ≈ 1.24 m, transom 3.0, door pair at u ≈ 19.0 (bay 4) | set-back estimated from court-17/22: the columns stand clear with a shadowed walk behind them. The exact depth is not measurable from the photos (±0.5 m). The 1.2 m mullion module is from Commons refs/06 (same architect's glazing) and court-22 |
+| upper glass | curtain wall at v = 0.8, 4.3-7.3, transom 6.55; louver bay between columns 8 and 9 (5.25-6.5) | court-14/17: glass just behind the band upstand, lit interior. The louver bay is from court-21 |
+| strip windows | 18 strips, 1.0 m wide, y 9.6-16.3, in pairs at column u +0.0 and +1.95, recessed 0.18, alu frames, transoms 11.0 / 14.25 / 15.35, spandrel panel 12.45-12.85 | court-22 back-projection: strips at u 28.53 / 30.24 / 33.25 / 35.35. court-14: pair spacing 0.38 of a bay, height 9.6-16.3 |
+| SE end | brick volume wall at v 0.6 (u 44.6-48.9) with a steel door; full-height pier u 48.9-50.4 | court-21 |
+| interior | concrete floors and ceilings, dark back wall at v 9, lamp panels, tables | photos read as dark glass with ceiling lights (court-14/22) |
+
+### West stub (u = 0, v 0..10)
+A strip at v 2 and a tall window at v 8.85-9.95, the same window types as the west wall (Commons refs/06). The door pair (2.0 x 2.6 m, at grade)
+is at v ≈ 6, the OSM entrance node, as in the earlier model. No approved image shows this face at ground level, so no
+steps or landing are modelled.
+
+### East facade (u = 50.4, v -1.5..46)
+| element | value | source |
+|---|---|---|
+| strips | pairs at v = 3.0 + 4.93j and +1.95, the same type as the south strips | no photo; same module as the south (assumed) |
+| 2nd-floor windows | 1.0 x 1.8 m (5.2-7.0) under each strip, v < 33.5 | assumed (earlier unverified model) |
+| ground windows | 1.8 x 2.3 m at v 6.4 / 11.6 / 16.8 / 22.0; steel door v 27-28 | assumed (earlier model) |
+The east face (service road) is still **unverified**: no owner photo, Commons image or Mapillary image shows it.
+
+### West Addition fascia letters
+"CURRY STUDENT CENTER", raised dark serif capitals, cap height 0.42 m, are real geometry (DejaVu Serif) on the fascia,
+centred at v 33.4, y 7.6. Text and style are from Commons refs/06. The NW canopy's "Curry" / "Student Center" are
+letter geometry as well (Commons refs/00).
+
+### Materials (10) and colours (round 8 materials pass)
+- `curry-block`: the upper block, the east wall, the SE volume and the corner pier. Light warm-grey speckled brick in running
+  bond (Norman module 0.305 x 0.081 m, tile 1.22 x 0.65 m, procedural `curry_block.jpg`). Base #9e9990 with mortar
+  #b6b2aa; it renders at about #9d988f in sun (review target: lit #a29d94, shade #8a857d). The coursing is what the court-17 photo and
+  Commons refs/00 show; the review asked for "panel joints", and these fine joint lines are the coursing. Strip windows are
+  recessed 0.30 m (east windows 0.25 m).
+- `curry-concrete`: the band, block fascia, soffit outer rib, interior and roof. Darker exposed aggregate (base #928d84,
+  2 m tile, procedural `curry_concrete.jpg`). It renders at about #837f76 on the sunlit band face, darker than the block.
+- `curry-pilotis`: the 9 pilotis. Same warm grey, lighter, fine-grained and smooth, without joints (round 9: base #b8b3ab,
+  1.5 m tile, `curry_pilotis.jpg`).
+- Dark metal #2d3033: the coffered soffit (coffer backs and ribs; it renders at about #292d2e), the band
+  underside, mullions, doors, backing, furniture and letters.
+- `glass-curry` #33404a, roughness 0.04, metallic 0.6, alpha 0.68. It reads dark with sky reflections and the interior lamp rows,
+  not as flat black. The West Addition glass (`core-glass`) is merged into it.
+- Alu #b5b9bc (frames, coping), lamp, canopy red #cf3b2c, `curry-sw-granite` (SW pavilion), and kit brick #cccbc6 (the
+  west / NW / north faces, where Commons shows light brick; it is unchanged because the JS kit name restore depends on it).
+- Merged to stay at 10: `curry-sw-floor` and the terrace deck into `curry-concrete`; `core-glass` into `glass-curry`.
+
+### Columns: round vs square (round 9, checked in every owner photo)
+| photo | columns seen | section | modelled |
+|---|---|---|---|
+| court-29 | SW corner of the West Addition pavilion (the "entrance corner" in the review; it is the SW, not the SE, corner): big column at the corner, plus the next one along the west face | round, about 0.8-0.85 m, smooth honed grey granite, two storeys through the slab band | cylinders, r 0.40-0.42 (JS kit + sw_corner.py), now welded, smooth-shaded `curry-sw-granite` |
+| court-14 | West Addition columns behind the court (left of centre) | round | as above |
+| court-15 / 17 / 22 | court-side pilotis under the cantilever | square, about 0.75 m, plain concrete | 9 square pilotis (`curry_court`), `curry-pilotis` |
+| Commons refs/06 | West Addition west face, 6 columns | round, light granite | as above |
+`court_facades.py` step 2b finds every 16-sided column in the imported and SW-corner meshes: vertical faces about 0.16 m wide
+whose centres, offset 0.40 m inward, cluster on one axis. There are 11 clusters (9 kit columns plus the round-7 corner column, one
+of them split across two objects). It welds each column's side faces, smooth-shades them (caps stay flat) and assigns the
+granite. The square pilotis are left alone.
+- `curry-sw-granite` (round 9): procedural, honed, fine-grained grey (base #9ea0a2, speckle contrast 0.35, roughness 0.35;
+  `curry_sw_granite.jpg` regenerated by court_facades.py). It is also used for the pavilion's slab band and fascia.
+  In court-29 the columns render at #959694 in sun; the photo has them in blue shade at about #6d87a0.
+- `curry-pilotis` (round 9): lighter and smoother (base #b8b3ab, speckle contrast 0.3, finer grain, roughness 0.6).
+- JS fallback (`?noglb`): not updated. Its round columns and band use the kit stone `stone:#c3bfb7…`, and its walls use
+  `brick:#cccbc6…`. The GLB loader restores materials by those exact names, so recolouring the fallback would break the
+  GLB's restore. It still shows the round-6 flush facade, faceted columns and old colours.
+
+### Band section (round 8)
+The slab is 3.75-4.3 with a drip nosing (0.05 proud, 3.63-3.87). The upstand is 0.45 thick to 5.15, under a projecting coping (0.06
+proud, 5.15-5.25), so the face is about 1.6 m with two shadow lines. The underside is dark, with downlights.
+Budget: GLB 1.40 MB, 21.2k tris for the building, 10 materials.
+
+### Photo checks (offsets = game minus photo, on 960 px wide panels; pass ≤ 48 px = 5 %)
+Shots (round 8) use the photos' eye heights: feet y = eye - 1.68 (court-15/17 -0.23, court-22 -0.08, court-29 -0.14), hour 14.
+Material check, court-17 (game sunlit vs review targets): block #9d988f vs lit #a29d94, pass. Band #837f76, darker than the
+block, pass. Soffit #292d2e, near black, pass. Pilotis #96928a, lighter texture than the block, pass. The photo faces are in
+blue shade (about #6e7880), so a direct pixel match is not expected.
+**court-22** (pose site-core/match/court-22-pose.json; compare refs/compare-court-22.png)
+| element | photo | game | offset | verdict |
+|---|---|---|---|---|
+| piloti A (x) | 755-770 | 752-767 | -3 | pass |
+| piloti B (x) | 850-865 | 852-880 | +2..+15 (game wider: column is nearer the camera) | pass |
+| strip windows, 4 visible (x) | 740-750 / 770-785 / 832-855 / 885-910 | 735-752 / 769-789 / 830-857 / 880-910 | ≤ 5 | pass, count 2 per bay = 2 |
+| roofline at x 768 (y) | ~35 | ~30 | -5 | pass |
+| block soffit at x 768 (y) | ~225 | ~180 | -45 | borderline: common vertical pose error. The same shift is seen on the dock trucks (site models), so it is not a model error |
+| band top / bottom (y) | 262 / 293 | 220 / 250 | -42 / -43 | borderline (as above) |
+| column base (y) | ~345 | ~320 | -25 | pass |
+| ground glass | very dark, recessed | dark, recessed (skirt removed in site-core d1673ab) | - | pass |
+| upper glass | lit interior visible | dark with light panels | - | pass (colour slightly darker) |
+| brick colour | light grey | light grey-white | - | pass |
+**court-17** (joint pose, rms 1.13 %; compare refs/compare-court-17.png)
+| element | photo | game | offset | verdict |
+|---|---|---|---|---|
+| block SW corner (x) | ~590 | ~590 | 0 | pass |
+| soffit at the corner (y) | ~205 | ~215 | +10 | pass |
+| band end (x) / band (y) | ~615 / 225-265 | ~600 / 230-262 | -15 / ≤ 5 | pass |
+| first piloti (x) | 655-680 | 640-665 | -15 | pass (square, free-standing) |
+| ribbed dark soffit | yes | dark ribbed (round 8) | - | pass |
+| recessed dark ground glass | yes | yes | - | pass |
+**court-15** (joint pose; Curry only at the right edge; compare refs/compare-court-15.png)
+| element | photo | game | offset | verdict |
+|---|---|---|---|---|
+| block corner (x) | ~725 | ~715 | -10 | pass |
+| band (y) | ~190-225 | ~185-230 | ≤ 5 | pass |
+| piloti (x) | ~850-880 | ~860-890 | +10 | pass |
+| coffered soffit | yes | yes | - | pass |
+**court-29** (SW corner, sw_corner.py work kept; compare refs/compare-court-29.png)
+| element | photo | game | offset | verdict |
+|---|---|---|---|---|
+| round pavilion columns (x) | 625-665 / 720-790 | 640-690 / 730-780 | +15 / ≤ 10 | pass |
+| band and glass storeys | 2 glass storeys, 1 band | same | - | pass |
+| door pair | right of the column | same | - | pass |
+
+### Open issues
+- Fixed: the site-core-paths skirt was removed and paving was laid under the overhang (site-core d1673ab).
+- court-15/17 joint poses use the BPDA corner. Any pose that still uses the OSM vertex (134.4,109.8) as the "Curry corner"
+  is about 8 m off along u.
+- East facade and the west-stub ground level have no approved reference.
+- JS fallback meshes (`?noglb`) still show the old flush facade. Recolouring its kit brick would rename the material
+  and break the GLB's name-based restore of `brick:#cccbc6…`, so it was left alone.
+- A hairline seam is visible on the west stub at v = 10, where the rebuilt wall meets the original wall.

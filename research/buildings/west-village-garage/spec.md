@@ -95,3 +95,28 @@ The NE lobby glass is `glassLitGarage`.
   photographed, with the same base line and no gap or overlap.
 - Behrakis (accepted) places its mural wall further north than the photos show. In reality the mural starts right at
   the brick block's NE corner (u ≈ 16.3) and hides the stair bay.
+
+## Facade campaign (2026-12-23)
+The garage facades were already modelled as geometry in round 2:
+- brick walls with the vehicle openings cut through;
+- recessed vent-screen pockets with ribbed screens (Array), frames and dividers;
+- fascia, letters, toll booth, gate arms;
+- the stair bay and the exterior stairs.
+
+The round-2 build script was not in the repo, so the export could not be reproduced. The campaign adds the kept,
+re-runnable `facades.py`. It does three things:
+- **Material names:** gives the materials honest names (`brick_tan`, `concrete_cast`, `metal_fascia_grey`,
+  `metal_screen_ribbed`, `metal_letters_white`, `sign_red`, `dark_interior`, `paving_brick_herringbone`, plus
+  `lampGarage` and `glassLitGarage`).
+- **Export object:** applies the modifiers of the 239 editable source objects in `garage_src`, including the 3 text
+  objects of the letters, and joins them into `west-village-garage`.
+- **UVs:** re-projects the brick and herringbone UVs at the original 2.4384 m (8 ft) tile.
+
+Re-running is idempotent. Geometry is unchanged: 13.7k tris, 10 draw calls, before and after. The new compare is
+`compare/compare-garage-leon-1155135906971345.png` (Mapillary 1155135906971345, CC-BY-SA 4.0). Pose (-164.54, 2.3,
+356.73), yaw 74.7, pitch 10.4, vfov 70, with the uncorrected pano GPS. The round-2 GPS-corrected compares are still
+valid for the same geometry.
+
+Facades with NO usable reference (unchanged; please ask the owner for photos):
+- **W, NW and SW faces:** brick with screened levels and two exterior stairs, inferred from the ortho.
+- **NE stair bay interior:** inferred.

@@ -89,3 +89,71 @@ Top panel 16.65–19.2 with two grooves (18.35, 18.65). Panes ≈0.8 m wide, ~1/
 SE ground floor east of the stair core; NW ground floor between the N-corner service doors and the loading docks; exact pane count
 (module 0.8 m from refs/02 perspective fit); penthouse A cladding & window band (only seen 60 m away, BPDA top simplified to flat);
 the sloped grade/ramps of the real site (game is flat).
+
+## Facade campaign (2026-12-23): every exterior facade as modelled geometry
+
+**Source of truth:** `facades.py` (headless, re-runnable; it clears and rebuilds
+`assets/blender/core/snell-engineering-center.blend`, then `tools/blender/blend2glb.py` writes
+`assets/glb/core/snell-engineering-center.glb`). The game now draws the GLB. The old JS meshes in
+`src/world/b/core/snell-engineering-center.js` are only the `?noglb` fallback; the JS keeps colliders, walkable terrace/steps,
+label and `replaces`. No photo textures and no window bitmaps: openings are recesses with reveals, glass is set back,
+frames / mullions / transoms / hopper rails / sills are boxes, panel joints and grooves are strips, letters are extruded
+text meshes. One mesh per material (12): `precast_granite #bab9b3`, `precast_joint #9c9b95`, `brick_grey_light #b4b3ad`,
+`concrete_cast #a9a7a0`, `metal_bronze_dark #3b3d40`, `metal_light #c4c8c8`, `glassSnellEng #4a565f`,
+`glassLitSnellEng #4e5960` (glows at night), `roof_membrane_white #d6d6d0`, `hedge_green #3d5530`, `lampSnellEng`,
+`lampSnellEngLetters` (white canopy letters, lit at night).
+
+### Measurements used (metres; s from facade end a seen from outside, y above grade, d outward)
+| element | value | source |
+|---|---|---|
+| coping top / roof membrane / parapet | 19.2 / 18.2 / 0.3 thick, precast cap 0.12 with 0.04 overhang | BPDA walls 18.4–19.7 |
+| ribbon glass R2 / R3 / R4 | 5.9–7.5 / 10.3–11.9 / 14.7–16.3 (floor-to-floor 4.4) | refs 01, 02 scaled to 19.2 |
+| ribbon recess, sloped soffit / sill | glass 0.55 back; soffit rises 0.35, sill 0.25 | refs 00, 02 |
+| ribbon panes | ~0.8 m, dark bronze frames 0.06, mullions 0.05 × 0.07, hopper rail at 35 % on ~1/3 of panes | ref 01 (pane count 26 on NE R2 = 20.6 m), ref 02 |
+| panel joints | vertical, ~6.5 m spacing on every band; groove pair at 18.35 / 18.65 | ref 01 |
+| NE loggia | columns s 0–0.9, 4.5–5.4, 10.9–11.8; recess **1.2 m** (was 2.4: ref 01 sees the whole back wall 40° off-axis), y 0.9–7.6; light brick back wall, window rows 1.9–3.6 and 5.0–6.6 | ref 01 |
+| NE entrance | s 11.8–19.3, storefront 1.4 m back: sidelight / door pair / sidelight, transom at +2.35; lettering band 4.1–5.5, two lines of 0.2 m caps | ref 01 |
+| NE terrace | +0.9, 3 m deep, 4 steps (rise 0.18, run 0.35) at s 12–19, rails, planter s 20–31.8 with hedge; ground windows s 19.6–32.0, 1.6–3.6 | ref 01 |
+| SE entrance slot | s **14.0–21.8**, 0.6 m deep, to y 17.9 (top panel spans over it); band ends exposed either side; ~1 m piers beside the atrium (was a 3.9 m stair pier) | ref 02 (frontal), ref 00 |
+| SE atrium | s 15.0–20.6, glass 5.0–16.6 at d +0.1, sloped glass top back to 17.6 (BPDA notch 16.4–17.6); **8 × 8** mullion grid (was 6 × 10) | ref 02 |
+| SE entrance doors | s 14.6–21.0, 0.4 m behind the slot: sidelight + 2 door pairs to 2.9, transom band 2.9–3.9 | ref 02 |
+| SE canopy | s 14.4–21.6, 3.9–5.0, 2.6 m out, lit soffit, white "SNELL ENGINEERING CENTER" 0.28 m caps | refs 00, 02 |
+| SE colonnade | openings s 1.1–4.7, 5.6–9.2, 10.1–13.6, y 0.15–4.6, storefront 1.8 m back with transom at 2.6 | ref 00 |
+| NW | ribbons s 0–44.6 wrapping the N corner (mitred); louvres s 2.0–2.9 / 5.0–5.4; service door 5.8–6.8; high window 5.6–7.2; fluted base ribs every 1.2 m s 8.4–32.4; loading docks s 34–38 and 39.5–43.5, 2.5 m deep, slatted overhead doors | ref 01 (N end), Mapillary 1125463970258660 (far) |
+| penthouse A | top 23.6, window band 20.0–21.4 on NW / NE | BPDA 23.5–25.4, Mapillary (far) |
+| penthouse B | top 23.8, 4 louvres 19.4–21.6 on the SE wall | BPDA, ortho |
+| roof plant | cooling tower to 22.4 with Ø2.6 fan, screened enclosure to 21.0, 6 units | BPDA 22.6, BPDA 2023 ortho |
+
+### Which facades had references
+| facade | references | compare |
+|---|---|---|
+| NE (Snell Library side) | Commons Piotrus 2008 (`Snell Engineering, Northeastern University.jpg`); round 2 also used Commons 54954549090 (ajay_suresh, CC BY 4.0), which Wikimedia rate-limited (HTTP 429) for this whole session | `compare/compare-ne-nw-commons-piotrus2008.png` |
+| SE (Egan courtyard) | Commons Edward Orde 2020 (`Snell Engineering Center.jpg`), Commons Piotrus 2008 (`Snell Engineering Rear, Northeastern University.jpg`, frontal) | `compare/compare-se-commons-orde2020.png`, `compare/compare-se-entrance-commons-piotrus2008.png` |
+| NW (service lane) | only far / oblique: Mapillary pano 1125463970258660 (2026-11-23, ~80 m, lane end) and the right edge of the Piotrus NE photo | `compare/compare-nw-1125463970258660.png` |
+| W stub (2.9 m) | none (solid precast assumed) | – |
+| SW | party wall with Dana Research Center (not modelled except the parapet strip above Dana's roof) | – |
+
+### Facades / parts WITHOUT a usable reference (not invented; please ask the owner for photos)
+1. **NW face, ground floor s 8–34 and the whole face at close range.** Only seen from 80 m and obliquely; the fluted base
+   between the N-corner service doors and the loading docks is carried over from round 2 and is low confidence.
+   Photo wanted: stand in the service lane NW of the building at about game (8, 1.7, 133), facing SSE (yaw 210), whole
+   face in frame.
+2. **SE face east of the entrance slot (s 21.8–45.5), ground floor.** Behind trees in every photo; windows s 25.0–44.9
+   at 1.2–3.6 are inferred. Photo wanted: in the Egan courtyard at about (55.5, 1.7, 189), facing NNW (yaw 30).
+3. **W stub** (2.9 m between the NW face and Dana): no photo; plain precast.
+4. **Penthouse A cladding and window band:** only seen from 80 m.
+
+### Budget (isolated build `--only=snell-engineering-center`, top-down shot over the building)
+before (JS meshes): 11 draw calls, 2,661 tris → after (GLB): **13 draw calls, 10,697 tris** (+2 calls; within the
+medium-building budget of 40k; 4 storeys + partial 5th, 45.9 m frontage).
+
+**Detail by height (lead standard, commit 4318e11):** zone A (to ~8 m: R2 ribbon, loggia, entrances, colonnade, canopy,
+terrace, docks) keeps full detail (frames, mullion boxes, hopper rails, transoms, doors, rails). Zone B (R3, 10.3–11.9)
+has a frame and the 0.8 m mullions only. Zone C (R4 14.7–16.3 and the penthouse band) has one inset glass panel per
+ribbon run with the frame and pane division as flat strips, so pane counts still match. The first GLB had 12,755 tris.
+
+### Open notes
+- Game ground is flat: the real ramp down to the service lane at the N end of the NE terrace is still omitted.
+- Pose of the NE compare was solved from four facade points (E corner, entrance bay edges, N corner): camera
+  (58.2, 117.75), yaw 158.2°, hfov 52.8°. Horizontal positions agree; the photo reads slightly shorter vertically
+  (camera on the library steps, terrace hidden behind the planter).

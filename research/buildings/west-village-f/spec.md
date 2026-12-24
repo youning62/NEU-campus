@@ -39,3 +39,62 @@ Ground 4.5 m, upper floors 3.15 m. North bar & south slab: 8 storeys (L8 top 26.
 | south slab south face (12,13) | 47 | ground: tall paired windows (visitor centre), L2-L8 punched windows; vertical glazed bay at the tower |
 | slab west/north (gap) faces | — | generic punched |
 Signage: "40" above lobby doors, "WEST VILLAGE F" on lobby glass, O'Bryant lettering. Visitor Center signage left to the shop block.
+
+## Round 3 (2026-12-23): Blender facades (real geometry)
+Generator: `research/buildings/west-village-f/facades.py` (shared kit `research/buildings/west-village-e/wvgeo.py`), run headless:
+`blender -b --python research/buildings/west-village-f/facades.py`, then `tools/blender/blend2glb.py`. The JS module keeps
+colliders, label and teleport; its meshes are replaced by `assets/glb/westvillage/west-village-f.glb`.
+
+What is modelled (no atlas cells, no photo textures):
+- Punched windows are recessed openings (reveal 0.15 m) with silver aluminium frames (0.05 m), mullions/transoms, opaque grey-teal
+  infill panels in the glass plane and a stone sill ledge:
+  lawn/slab type 1.9 x 1.8 m (sidelight 23.5 % + bottom panel 17 %); north type 1.15 x 1.85 m (top hopper at 74 %);
+  ground type 1.5 x 2.7 m (2 lights, transom at 80 %); 4-light corner windows at L3 (NE chamfer, Leon St north block).
+- Curtain walls (Leon St podium 0-10.2 m, set-back glass bay, glass column in the notch, O'Bryant box, SE corner bay L4-L7,
+  vertical strips, tower panels, glass stair box) are blue reflective glass cells behind protruding mullion (0.07 x 0.14 m) and
+  transom boxes; module widths 1.2-1.5 m as in round 2.
+- Lawn face colonnade: 5 recesses (1.6 m wide, 1.2 m deep, to 10 m) with stone jambs and soffit, a glazed strip with 7 transoms
+  (0-7 m), a 0.6 m box ledge, an upper window (7.6-9.8 m); wedge piers (0.8 m out at grade, flush at 7 m) as real sloped solids.
+  The plain stretch west of the colonnade now has windows on L1, L2 and L3 (f2_0 shows windows on every storey there; round 2 had
+  L2 blank because of an off-by-0.45 m test).
+- Entrances: "40" lobby (2-storey glazing, door pair + transom, canopy slab with fins, 2 downlights, "40" and "WEST VILLAGE F" as
+  geometry), O'Bryant box door pair with a canopy and the bronze two-line lettering behind the glass, tower east entrance with canopy.
+- Roofline: parapets with metal coping on every face, 25.0 / 28.2 m step walls, two penthouses (30.6 / 33.0 m) with louvre bands,
+  rooftop units.
+
+Materials (12 + 1 lamp): wvf_caststone_buff (procedural ashlar map), wvf_metal_coping, wvf_roof_membrane, wvf_mech_units,
+wvf_alu_silver, wvf_panel_greyteal, glassWvf, glassLitWvf, glassWvfCurtain, glassLitWvfCurtain, wvf_letters_white,
+wvf_letters_bronze, lampWvf.
+
+Budget (measured in the game, module meshes only): before (JS atlas) 8 draw calls / 10.0k tris; after (GLB) 13 draw calls /
+47.1k tris with detail by height (57.5k before it) (large building, limit 80k; +5 draw calls; ~11k of it is the etched podium lettering geometry).
+- Leon St podium (f3_0): ground storey now has transoms at 1/4, 1/2, 3/4 (~1.1 m panels) and the upper podium at 36 / 68 %;
+  "Northeastern University" (0.55 m) + "John D. O'Bryant African American Institute" (0.2 m) etched behind the glass.
+
+### Detail by height (owner standard 2026-12-23, applied in wvgeo.py)
+- Zone A (opening bottom below 8.0 m: floors 1-2, entrances, canopies, colonnade, loggia guards): full detail (reveal, frame
+  ring with inner faces, mullions and transoms, infill panels, sill boxes, doors).
+- Zone B (8.0-11.2 m, floor 3): reveal, frame ring, main vertical mullions, sill box; no transoms.
+- Zone C (floor 4 up): one inset panel per window (reveal + glass at the measured depth), large opaque infill kept for colour,
+  a front-only frame ring; no mullions, no sill boxes. Curtain walls above 11.2 m: flat mullion/transom strips (same width and
+  colour), no in-row transoms. Bay and window counts, sizes and colours are unchanged.
+
+### References per facade
+| facade (fetch idx) | references | status |
+|---|---|---|
+| lawn face (1, 2) | Mapillary f1_0 1919095629081804, f2_0 1629599392298434; Commons lawn photo (round 2) | referenced |
+| tower east face (14) + lobby | f14_0 2449767532097054; Commons entrance photo | referenced |
+| Leon St podium (3) | f3_0 4592057387703850, f3_1 310552227231110 | referenced |
+| Leon St north block (4) | f4_0 1165991885884490, f4_1 478315396738156, f4_2 1407864606213979 | referenced |
+| Field St north face (5, 6, 7) | f5_0 1880466562952573, f5_1/f5_2, f6_0 2402814076789881, f6_1, f6_2, f7_0 | referenced |
+| south slab south face (12, 13) | f12_0 2462988190899113, f13_0 1008818028937685 (oblique, 50-75 m, behind ISEC trees) | weak |
+| west stub / gap faces (8, 9, 10, 11; edges 10-16) | **none** | **MISSING: generic punched storeys** |
+| slab west and north faces (edges 6-9), tower north face in the notch (34-0), link west face (9-10) | **none** | **MISSING: generic punched storeys** |
+
+### Missing references (ask the owner)
+1. The courtyard between the wing and the south slab (gap faces, link west face, tower north face): stand at the west end of the
+   link (about x -212, z 265), face east and then north.
+2. The west ends of the wing and the slab (edges 6-8, 12-14): stand on the path west of WV F (about x -232, z 262), face east.
+3. South slab south face, frontal: stand on the path south of WV F (about x -205, z 292), face north.
+
+Compares: `compare/` (see `compare/README.md`).

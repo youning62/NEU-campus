@@ -3,7 +3,7 @@
 OSM `r64073` (multipolygon, outer ring + one light-well hole), 464 Huntington Ave, south side of Huntington between
 Parker St (east, behind Burstein's 1-storey retail strip) and the Wentworth playing field (west).
 BPDA `BOS-QZZ5E-9UIY4-7WOMX` (CyberCity, spans Rubenstein + Burstein; Burstein = the 4.5 m strip along f0, not modelled here).
-Pipeline: Blender (BLENDER_SWITCH.md). Generator `.agent/rubenstein-hall/build_blend.py` reads `facade-all.json`.
+Pipeline: Blender (BLENDER_SWITCH.md). Generator `research/buildings/rubenstein-hall/facades.py` reads `facade-all.json` (+ `roof_polys.json` from `roof_prep.py`).
 
 ## What it really is (from the photos)
 Not one building but three early-20th-c. apartment blocks joined into one hall:
@@ -59,3 +59,54 @@ roof **#77777a**.
 - Court back wall and light-well facades: one oblique view / none; regular axes assumed.
 - No building-name signage is visible in any reference, so none is modelled.
 - f0 mural (above Burstein) not reproduced (copyrighted artwork; plain brick instead).
+
+## Facade campaign rebuild (2026-12-23)
+Generator: `research/buildings/rubenstein-hall/facades.py` (headless bpy, re-runnable; shared kit `facadelib.py`);
+roof polygons from `roof_prep.py` -> `roof_polys.json` (shapely). All edges, axes, rows, courses and colours come from
+`facade-all.json` (tables above); the script builds the whole hall from scratch.
+
+Modelled as geometry:
+- Every opening is a recess with reveals; double-hung units (frame, meeting rail, glass) in the tan, cream, red and white
+  parts, 3-light units with 0.11 m mullions, casement basement windows.
+- Tan U: grey-painted base band to 1.6, water table 1.6-1.75, cast-stone sills and flat lintels (0.3 m, eared),
+  sill course 11.2-11.35, three-layer cornice 13.2-13.72, parapet and coping to 14.0; pavilions 0.3 proud with returns;
+  3-sided angled corner bays (0.9 deep) with a window on every facet; arched wing entrances with stone surround,
+  keystone, consoles, cornice, double wood doors with glazed panels and fanlight, 3 stone steps; court entrance with a
+  lantern (`lamp_rub`) and iron balconettes on the court-back triples (f2-f4).
+- Grey limestone block: plinth, rusticated ground storey (joints every 0.55 m), belt course 5.0-5.3, arched ground windows
+  and arched pavilion triples, window surrounds with keystones, hood mouldings on the pavilion triples (f2, f4), arched
+  f3 pair over the door, arcade of round-headed windows on f5, sill course, four-layer cornice with dentils, raised
+  pavilion parapets (17.3) with panels, arched red wood door (1.9 m) with fanlight, surround, consoles and cartouche.
+- Rear: cream high block (basement + 5) with the black fire escape (platforms, rails, balusters, brackets, inclined
+  stairs), red-brown block with cast-stone lintels/sills, Parker St white-painted brick with the steel door.
+- West end walls: blank taupe brick with the dark recessed strip. Party wall and notch walls above Burstein's roof
+  (plain painted brick; notch axes from facade-all.json). Light-well walls plain. High-block walls above the low roof.
+- Roofs at 13.55 / 16.65, penthouse with pyramid cap (20.1 / 21.0), three bulkheads, vents.
+
+Materials (one draw call each): brick_tan, limestone_grey, brick_red, brick_painted_cream, brick_painted_taupe,
+brick_painted_white, paint_base_grey, cast_stone_trim, frame_dark, glass_rub, glassLit_rub, wood_door_red,
+roof_membrane, steel_black, lamp_rub.
+
+Colour changes vs the table above (judged in the same-pose compares): limestone #c9c4bc -> #bdbbb4 (read too warm in the
+game against f5_1); Parker St paint is its own material #cdc9c0 (f9_0/f9_1 read grey-white, not cream); west walls
+#958b7b (taupe, f6_0). Night: lit/unlit is chosen per window (about 30 %).
+
+Budget: before 22,410 tris / 12 draw calls; after 35,665 tris / 15 draw calls (large building, 80k budget; +3 calls).
+
+Compares (`compare/`): f5-huntington-west (f5_1) + night, f1-f5-court (f3_2, whole Huntington front), f1-east-wing (f1_0),
+f2-f3-f4-court (f3_0), f8-south (f8_1), f9-parker (f9_0), f6-f7-west (f6_0).
+
+**Missing references (not invented, ask the owner):**
+- Light well (OSM hole): no view at all; walls modelled plain, without windows.
+- High-block walls above the low roof (split line) and the roof bulkheads: aerial/BPDA only; plain.
+- Notch walls above Burstein (edges 10-13) and the party wall f0: only the oblique f1_2; axes from the earlier spec,
+  the f0 mural is not reproduced.
+- East-wing entrance: hidden by a pole in every frontal view (mirrors the west wing's).
+- Window grouping on Parker St: f9_0 is close and wide-angle; regular 2.35 m axes are kept.
+
+### Detail by height (lead update, 2026-12-23)
+`facadelib.window` applies the brief's zones by sill height: zone A (< 8 m) full detail; zone B (8-11 m, floor 3) frame
++ main mullions, no transoms/meeting rails; zone C (>= 11 m, floor 4+) one inset panel with a simple frame and dark
+glass, no mullions. Window counts, positions, depths and colours are unchanged.
+Rubenstein: floor 4/5 triples become single panels, f3 loses meeting rails, the grey cornice dentils are dropped.
+Now 33,737 tris / 15 draw calls.

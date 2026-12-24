@@ -1,0 +1,243 @@
+{
+ "_note": "isec-exp-landscape plan items for owner photos 14, 21, 24 (game metres, x east, z south, y up). Sources: BPDA buildings/ortho (via src/data/osm.json footprints), OSM bridge way + LiDAR profile (bridge_path.py = isec-bridge.js), photo-24/snell-42 joint pose fit for the elevator tower size.",
+ "elevator_tower": {
+  "centre": [
+   74.6,
+   191.9
+  ],
+  "axis_u_south": [
+   0.4707,
+   0.8823
+  ],
+  "axis_v_east": [
+   0.8823,
+   -0.4707
+  ],
+  "L_along_u": 4.56,
+  "W_along_v": 4.4,
+  "roof_y": 8.85,
+  "footprint": [
+   [
+    71.59,
+    190.92
+   ],
+   [
+    73.73,
+    194.95
+   ],
+   [
+    77.61,
+    192.88
+   ],
+   [
+    75.47,
+    188.85
+   ]
+  ],
+  "axis_note": "parallel to Snell SW-wing west wall (BPDA NW 74.08,195.67 -> SW 83.17,212.71); 0.79 m clear of the wing",
+  "deck_face": "v = -2.2 (west, faces the bridge deck)",
+  "portal": {
+   "centre_u": 0.06,
+   "width": 2.32,
+   "head_top_y": 6.85,
+   "leaves_width": 1.2,
+   "leaves_height": 2.18,
+   "recess": 0.2,
+   "face": "flush stainless, no header box"
+  },
+  "panel_joints": {
+   "horizontal_y": "5.35 + k*1.46",
+   "vertical_pitch": 1.15
+  },
+  "glass_screen": {
+   "in_plane": "deck face v = -2.2",
+   "u": [
+    -3.65,
+    -2.86
+   ],
+   "xz_centre": [
+    71.13,
+    190.06
+   ],
+   "y": [
+    3.45,
+    8.65
+   ]
+  },
+  "landing": {
+   "u": [
+    -1.48,
+    2.28
+   ],
+   "y": 4.15,
+   "note": "photo 24 back-projection puts its west guards / plate ~0.8 m east of the bridge centreline, i.e. ~1.7 m west of the modelled deck edge: open item"
+  }
+ },
+ "bridge": {
+  "centreline_pts_every_4m": [
+   [
+    67.6,
+    187.8,
+    4.15
+   ],
+   [
+    68.35,
+    191.72,
+    4.15
+   ],
+   [
+    69.53,
+    195.54,
+    4.15
+   ],
+   [
+    71.0,
+    199.25,
+    4.24
+   ],
+   [
+    72.52,
+    202.95,
+    4.42
+   ],
+   [
+    74.17,
+    206.59,
+    4.62
+   ],
+   [
+    75.97,
+    210.16,
+    4.81
+   ],
+   [
+    77.84,
+    213.69,
+    4.93
+   ],
+   [
+    79.92,
+    217.1,
+    5.06
+   ],
+   [
+    82.18,
+    220.4,
+    5.17
+   ],
+   [
+    84.64,
+    223.55,
+    5.23
+   ],
+   [
+    87.26,
+    226.56,
+    5.26
+   ],
+   [
+    89.98,
+    229.49,
+    5.26
+   ],
+   [
+    92.81,
+    232.31,
+    5.25
+   ],
+   [
+    95.82,
+    234.94,
+    5.22
+   ],
+   [
+    98.99,
+    237.38,
+    5.15
+   ],
+   [
+    102.22,
+    239.73,
+    5.06
+   ],
+   [
+    105.57,
+    241.9,
+    4.95
+   ],
+   [
+    108.99,
+    243.96,
+    4.83
+   ],
+   [
+    112.53,
+    245.83,
+    4.71
+   ],
+   [
+    116.17,
+    247.46,
+    4.61
+   ],
+   [
+    119.82,
+    249.1,
+    4.57
+   ],
+   [
+    123.45,
+    250.77,
+    4.55
+   ]
+  ],
+  "deck_width": 5.0,
+  "length": 87.9,
+  "east_side_IN": "normal side -1 (right-hand normal x -1)",
+  "east_parapet": "north of the landing the deck stops 0.8 m east of the centreline (open light well), guarded by a rope-mesh guard at offset 0.8 into the landing front-N corner; landing opening (dark bar grating); rope-mesh guard along the light well for 6 m past the landing; flat 1.2x1.6 Cor-Ten plates to ~(80.5,212.9); then glass panels with rust fins outboard",
+  "west_wall": "folded Cor-Ten, kink 1.0 m, 2.7-3.0 m to s 44, 3.7 m at s 58 (photo 21 camera), 1.5 m at the deck end; orange rust #9a5a32 in sun, vertical ripples; round 9: dark rust step face + 0.08 m drip lip at the kink (photo 21 shadow line)",
+  "elevator_portal": "2.32 x 2.7 m opening, 0.75 m deep recess lined in brushed stainless with a thin lip; two stainless leaves (tall vision glass) + 0.37 m jamb with B plate at the back; call panel on the south return; walls matte charcoal #3a3a40; round 11: recess head/soffit, north return and back wall in shaded brushed stainless (no white band); leaves stainless frames, faint glass over a dark car interior",
+  "north_grand_stair_west_wall": "round 11 (snell-42 photo): the grand stair's west cheek is a tall curved perforated Cor-Ten wall, rust panels with loose columns of rectangular holes, bowed 0.35 m outward from the stair foot (~62.75,178.7) to the stair head (67.6,187.8); stands at the tread ends (no granite cheek on this side), runs down to grade, solid 0.6 m Cor-Ten cap band over the perforated panel; top a convex arc from ~2.7 m at the foot up to deck level (~4.25) at the head. Back-projected at the snell-42 pose (x 75.69 z 161.38 eye 3.2 yaw 170.1 pitch -2.1 hfov 62.3): foot (880,395), head (659,243) on a 960x540 frame vs photo (880,400)/(640,245)"
+ },
+ "cameras": {
+  "isec-exp-24": "65.98,3.80,190.22,248.9,0.8,36.7  (round 10: eye 1.33 m above the 4.15 landing, rail tops as landmarks, OK 1.04 %)",
+  "isec-exp-21": "96.51,5.19,237.41,242.2,7.5,46.8",
+  "isec-exp-14": "152.04,4.37,278.33,263.3,-4.1,48.3  (round 10: eye 1.5 m above the terrace, OK 1.05 %, photo rolled -3.6 deg)"
+ },
+ "exp_terrace": {
+  "_note": "round 9: railed slab edge traced from the Esri ortho crop (reference only) and checked on photo 14; plan.py TERR_RAIL",
+  "rail_edge": [
+   [
+    141.5,
+    266.2
+   ],
+   [
+    145.5,
+    269.8
+   ],
+   [
+    150.5,
+    274.4
+   ],
+   [
+    155.5,
+    278.8
+   ],
+   [
+    157.8,
+    281.6
+   ],
+   [
+    159.4,
+    284.0
+   ],
+   [
+    161.0,
+    286.4
+   ]
+  ],
+  "rail": "flat stainless top bar 1.07 m on flat-bar posts, 0.12 m in from the slab edge, no infill",
+  "bed": "1.1 m terrace-level bed inside the rail (steel edge, mulch, cobbles, low groundcover) between the pavers and the rail (make_site.py RBED)",
+  "paving": "dark grey stone planks, long axis along EXP's NE face"
+ }
+}

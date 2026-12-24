@@ -111,3 +111,17 @@ unless the owner asks. The accepted buildings are ready to merge per `LANE_B_HAN
    `git merge-base --is-ancestor origin/main HEAD && git push origin HEAD:main`, and `git pull --rebase` first if it is behind.
 10. Respect the scope decisions in §1: detail only for NEU main campus, render only in the core loop.
 11. Update `STATUS.md` and `research/dispatch/_tracker.md` when you push.
+12. **Owner-photo compares start with a locator sheet.** Before shooting the game, fix the camera pose on the aerial:
+    `python3 tools/photo-locate.py --photo <photo> --cam x,z,yaw,hfov --mark x,z,label ... --out <slug>/refs/locate-<id>.png`
+    (BPDA 2023 ortho on the left with the camera dot and view wedge, the photo on the right). Mark at least two
+    landmarks you matched in the photo. The game shot must use exactly that pose. NOTE: the y in shot.mjs `x,y,z,...` is the FEET height (player.teleport), not the eye: pass the ground level there (y > 3 switches to fly mode); the camera then sits at normal eye height. The 6th value is the VERTICAL fov (three.js camera.fov): convert the photo hfov with vfov = 2*atan(tan(hfov/2) / aspect) for the shot aspect (phone ultra-wide is about 100 deg horizontal -> about 67 deg vertical at 16:9). The sheet
+    and the compare embed the owner photo, so both stay in the gitignored `refs/` folder. Then list, element by
+    element, what matches and what does not, before reporting.
+13. **Where the owner photos are.** All owner site photos (2026-12) live in the PRIVATE repo
+    `youning62/NEU-campus-reference-360`, folder `owner-photos-2026-12/<area>/`, with an index in its README.
+    Clone it next to this repo and copy what you need into the gitignored `research/buildings/<slug>/refs/user-2026-12/`.
+    Never commit these photos to this public repo.
+14. **Every owner-photo task uses the `site-photo-match` skill** (`.claude/skills/site-photo-match/SKILL.md`), every
+    round, every team: inventory the photo, place every element on the aerial in `match/plan.json`, solve the pose
+    with `scripts/pose_fit.py` (rms verdict OK) and check where each plan item projects. Only then model. Then
+    shoot at the solved pose and write an element-by-element check. No Blender before the plan and pose are done.

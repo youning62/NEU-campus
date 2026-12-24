@@ -220,3 +220,9 @@ NOTE: ell-hall agent reopened (accepted) to add lobby vestibule for King Husky.
 | westvillage-landscape | westvillage | — | OPEN (not started) |
 | westvillage-campus-shops | westvillage | — | OPEN (barely started; simple scope) |
 - HANDOFF 2026-12-20: lane A main session stopped; see LANE_A_HANDOFF.md.
+| columbus-garage-walk | columbus | a3ce0a97723b3f39d | ACCEPTED 2026-12-22 (352db06; follow-up: interior sun leaks, night deck dim) |
+| swc-playground | columbus | a3cbd0c8adab4794c | ACCEPTED 2026-12-22 (90b0e2f) |
+| egan-court-truckdock | core | a4183488aec86f95c | REOPENED 2026-12-22 owner rejected court-15 (asphalt must hug left, curbed island, brick dining) + court-22 (asphalt not green, tall trees, sunken sloped truck ramp) |
+| snell-curry-court | core | a9cdf385d677d0887 | IN PROGRESS: courtyard between the Snell entrance and the Curry entrance (curved granite stairs, ADA ramp, planters, islands); owner photos 2026-12, gitignored |
+| snell-undercroft | core | ad324195e2771237b | ROUND 2 (r1 committed 6393e07) |
+| isec-exp-landscape | columbus | af5013c05e0497ff6 | ROUND 2 (r1 rejected in review: parapet heights, plaza layout, terrace pose, toy planting) |

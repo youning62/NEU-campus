@@ -1,0 +1,249 @@
+{
+ "about": "site-st-botolph-way west end, rebuilt from the lead's description of the owner's Street View screenshots 87-91 (round 3) + BPDA 2023 ortho (aerial-bpda.jpg) + OSM w29618478. WAY frame: origin (164.4,-34.9), u along Mugar f4 (ENE, t=(0.882,-0.4713)), v = (-0.4713,-0.882) i.e. NNW, away from Mugar. game = origin + u*t + v*n.",
+ "way_frame": {
+  "wall_v": -1.25,
+  "wall_AB_game": [
+   [
+    135.9,
+    -18.15
+   ],
+   [
+    144.0,
+    -22.7
+   ]
+  ],
+  "bump_CD_game": [
+   [
+    133.5,
+    -23.05
+   ],
+   [
+    141.9,
+    -27.25
+   ]
+  ],
+  "stair_block_u": [
+   -33.0,
+   -23.5
+  ],
+  "stair_u": [
+   -32.4,
+   -24.3
+  ],
+  "stair_v": [
+   1.2,
+   3.9
+  ],
+  "stair_axis": "rises from the way (v 3.9, y 0.08) toward the Mugar entrance (v 1.2): direction -v = game (0.471, 0.882) (SSE), perpendicular to the way",
+  "risers": 10,
+  "rise": 0.16,
+  "tread": 0.3,
+  "y_landing": 1.68,
+  "landing_v": [
+   -1.25,
+   1.2
+  ],
+  "cheek_w_u": -32.7,
+  "cheek_e_u": -23.9,
+  "handrails_u": [
+   -32.15,
+   -29.6,
+   -27.1
+  ],
+  "entrance_u": -28.0,
+  "surround_w": 3.0,
+  "sconce_du": 1.75,
+  "sconce_y": 3.58,
+  "panel_y": [
+   7.9,
+   9.1
+  ],
+  "ramp_u": [
+   -52.5,
+   -33.0
+  ],
+  "ramp_v": [
+   -0.4,
+   1.2
+  ],
+  "ramp_v_c": 0.4,
+  "ramp_slope": "1:12.3, y 0.08 -> 1.68",
+  "areaway_under_deck": {
+   "u": [
+    -40.8,
+    -33.0
+   ],
+   "v": [
+    -1.25,
+    -0.4
+   ],
+   "floor_y": -1.0
+  },
+  "lawn": "lawn top 0.14 between the ramp N edge (v 1.2, u -49.3..-33) and a curved granite curb (0.15 wide, top 0.2) through (-33,3.85) (-34.5,3.3) (-36,2.85) (-38,2.45) (-41,2.1) (-44,1.85) (-47,1.62) (-48.6,1.42) (-49.3,1.2)",
+  "lawn_curb_w": [
+   -47.0,
+   1.5
+  ],
+  "mech_yard": {
+   "u": [
+    -52.0,
+    -40.85
+   ],
+   "v": [
+    -5.5,
+    -0.7
+   ],
+   "fence": "2.15 m black spear on a 0.3 m granite curb (top 0.28); red pipes along Mugar W face, red standpipe, 2 condensers, transformer"
+  },
+  "bike_racks": "4 stainless hoops at u -55.7..-53.0 (pitch 0.9), v 2.7..3.5, on a concrete pad u -56.2..-52.5, v -0.7..4.4",
+  "pink_planters_deck_foot": [
+   [
+    -51.7,
+    2.05
+   ],
+   [
+    -50.0,
+    1.95
+   ]
+  ],
+  "white_x": [
+   -33.9,
+   6.2
+  ],
+  "north_side": {
+   "compactors": [
+    -34.5,
+    "DV-1.95 (in front of the bed)"
+   ],
+   "pink_planter_n": [
+    -25.0,
+    "DV-1.1 (round 4, forward of the bed line)"
+   ],
+   "pink_planter_n2": [
+    -23.4,
+    "DV-1.1"
+   ],
+   "columnar_tree": [
+    -21.5,
+    "DV-0.8"
+   ],
+   "rhodo_bed": {
+    "u": [
+     -34.5,
+     -27.0
+    ],
+    "depth": 1.35,
+    "shrub_size": "0.8-1.0 (round 4)"
+   },
+   "areaway_picket_fence": {
+    "u": [
+     -47.4,
+     -42.5
+    ],
+    "v": [
+     8.4,
+     9.6
+    ]
+   },
+   "dodge_face_v": "9.45 + (u + 47.7) / 29.15",
+   "trench_drain": [
+    [
+     -24.3,
+     6.9
+    ],
+    [
+     -24.3,
+     8.25
+    ]
+   ],
+   "west_bed_cherry": {
+    "u": [
+     -51.6,
+     -48.0
+    ],
+    "v": [
+     7.9,
+     9.3
+    ]
+   }
+  },
+  "east_cheek_blocks": [
+   [
+    1.2,
+    2.1,
+    "top landing+0.55"
+   ],
+   [
+    2.1,
+    3.0,
+    "top 1.53"
+   ],
+   [
+    3.0,
+    3.9,
+    "top 0.88"
+   ]
+  ],
+  "bollard_stair_east": [
+   -22.9,
+   4.4
+  ],
+  "east_cheek_outer_splay": {
+   "from": [
+    -23.5,
+    1.2
+   ],
+   "to": [
+    -21.55,
+    3.9
+   ],
+   "note": "round 4: near end triangulated from photos 90 (x 620) + 91 (x 100) -> WAY (-21.5, 4.0)"
+  },
+  "mugar_wall_round4": "Mugar module now ends at A-B (bump removed); f8 strips at u -25.2 / -31.3"
+ },
+ "cameras": {
+  "89": {
+   "x": 126.98,
+   "z": -22.23,
+   "yaw": 285.4,
+   "hfov": 100,
+   "rms_pct": 1.33,
+   "source": "pose_fit",
+   "shot": "126.98,0.00,-22.23,285.4,0.0,67.7"
+  },
+  "90": {
+   "x": 130.03,
+   "z": -23.1,
+   "yaw": 273.6,
+   "hfov": 80.1,
+   "rms_pct": 1.08,
+   "source": "pose_fit",
+   "shot": "130.03,0.00,-23.10,273.6,0.0,50.6"
+  },
+  "91": {
+   "x": 142.13,
+   "z": -32.24,
+   "yaw": 148.6,
+   "hfov": 109.5,
+   "rms_pct": 0.69,
+   "source": "pose_fit",
+   "shot": "142.13,0.00,-32.24,148.6,0.0,77.1"
+  },
+  "87": {
+   "x": 115.0,
+   "z": -8.95,
+   "yaw": 298.1,
+   "hfov": 90,
+   "source": "lead description (west end, straight up the ramp); no pixel landmarks",
+   "shot": "115.00,0.08,-8.95,298.1,0.0,58.7"
+  },
+  "88": {
+   "x": 112.83,
+   "z": -14.71,
+   "yaw": 290.0,
+   "hfov": 90,
+   "source": "lead description (west end by a rhododendron bed, looking along the deck); no pixel landmarks",
+   "shot": "112.83,0.08,-14.71,290.0,0.0,58.7"
+  }
+ }
+}

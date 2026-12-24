@@ -1,5 +1,5 @@
 // Barletta Natatorium (NEU, 1969; Forsyth St behind Cabot) — round-2 module (westvillage region).
-// Geometry is Blender-only: assets/blender/westvillage/barletta-natatorium.blend -> assets/glb/westvillage/barletta-natatorium.glb
+// Geometry is Blender-only: research/buildings/barletta-natatorium/facades.py -> assets/blender/westvillage/barletta-natatorium.blend -> assets/glb/westvillage/barletta-natatorium.glb
 // (this module owns meta, replaces, colliders and the label; there is no JS fallback geometry, so ?noglb shows nothing here).
 // Spec & measurements: research/buildings/barletta-natatorium/spec.md + facade-*.json.
 // Massing (BPDA BOS-3IVZN-TXRQJ-7G2NV, shared with Cabot, split by OSM w181029628 + BPDA ortho):
@@ -42,5 +42,5 @@ export async function build(ctx) {
     poly: [[-88.4, 49.9], [-77.2, 71.3], [-80.5, 73.7], [-60.8, 110.1], [29.6, 62.7], [13.5, 31.8], [4.1, 28.1], [-62.1, 65.9], [-75.2, 42.8]],
     teleport: { x: -99.0, z: 104.0, yaw: 300 },   // across Forsyth St, framing the west wing (mural, piers, beam ends)
   });
-  console.log('[b/westvillage/barletta-natatorium]', 'geometry from GLB (11 materials -> <= 11 draw calls, ~1.2k tris); colliders 5');
+  console.log('[b/westvillage/barletta-natatorium]', 'geometry from GLB (11 materials -> <= 11 draw calls); colliders 5');
 }

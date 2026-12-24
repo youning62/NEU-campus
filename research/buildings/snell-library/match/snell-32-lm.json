@@ -1,0 +1,78 @@
+{
+ "image": [
+  2000,
+  1125
+ ],
+ "guess": {
+  "x": 71.26,
+  "z": 127.64,
+  "eye": 1.8,
+  "yaw": 150,
+  "pitch": 5,
+  "hfov": 75
+ },
+ "_note": "snell-32: on the NW entrance steps looking SSE at the #LIKEAHUSKY column and the Lower Level vestibule. Used to settle the snell-30 vestibule question (round 7).",
+ "landmarks": [
+  {
+   "name": "#LIKEAHUSKY column (plan uv 40.3,0.45), base centre",
+   "x": 75.94,
+   "z": 132.39,
+   "y": 1.1,
+   "u": 545,
+   "v": 870
+  },
+  {
+   "name": "column (plan uv 39.2,3.0), base centre",
+   "x": 78.16,
+   "z": 134.06,
+   "y": 1.1,
+   "u": 360,
+   "v": 790
+  },
+  {
+   "name": "column (plan uv 44.9,3.0), base centre",
+   "x": 73.21,
+   "z": 136.89,
+   "y": 1.1,
+   "u": 1138,
+   "v": 782
+  },
+  {
+   "name": "library door pair centre (plan mainDoors uv 37.9,3.0)",
+   "x": 79.29,
+   "z": 133.41,
+   "y": 2.0,
+   "u": 100
+  },
+  {
+   "name": "Lower Level door centre, on the vestibule north face (round 8: 45.975,0)",
+   "x": 70.79,
+   "z": 134.82,
+   "y": 2.0,
+   "u": 1655
+  },
+  {
+   "name": "red-sign corner pier, west edge = vestibule NE corner (round 8: 44.3,0)",
+   "x": 72.24,
+   "z": 133.99,
+   "y": 2.0,
+   "u": 1375
+  },
+  {
+   "name": "void right pier west face (plan columns voidRightPier, 46.68,-0.05)",
+   "x": 70.15,
+   "z": 135.12,
+   "y": 2.0,
+   "u": 1750
+  }
+ ],
+ "project": [
+  {
+   "name": "column (44.9,3.0) base",
+   "x": 73.21,
+   "z": 136.89,
+   "y": 1.1
+  }
+ ],
+ "_note_round8": "Round 8: the door face is seen frontally from the NW steps (step edges horizontal): the door wall faces -v. With the plan's NE-facing door face at u 45.3 the fit is BAD 4.58 % (door -201 px, pier -115 px, even with hfov/eye fixed); with the doors on the north face (v 0) between the corner pier (u 44.3-45.15) and the void right pier it is OK 1.46 %."
+}

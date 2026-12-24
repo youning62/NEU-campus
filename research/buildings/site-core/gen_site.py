@@ -59,14 +59,28 @@ OUT['cc'] = {'common': ring(CC), 'lawns': [ring(g) for g in cl], 'paved': polys(
 SQ = area('landuse=grass', 'Science Quad'); SPk = area('landuse=grass', 'Sculpture Park')
 OUT['sq'] = {'lawn': ring(SQ)}
 OUT['sp'] = {'lawn': ring(SPk)}
-# Husky plaza beds (grass polys around (82,98))
-hp = [Polygon(a['p']).buffer(0) for a in d['areas'] if a['k'] == 'landuse=grass' and Polygon(a['p']).centroid.distance(Point(80, 100)) < 20]
-OUT['hp'] = {'beds': [ring(g) for g in hp]}
+# (the compass-rose plaza between Hayden / Curry / Snell / Churchill with its curbed beds is now
+#  site-snell-curry-court.js, plan _site/snell-curry-court-plan.json -> no rose / beds data here any more)
+_SCCP = json.load(open('/home/user/neu-campus/src/world/b/core/_site/snell-curry-court-plan.json'))
+SCC = Polygon(_SCCP['area']).buffer(0)
+# its sunken paving (y down to -0.53) also reaches past 'area' (court-29 fit): keep our walks (ribbon half-width) and fill off it
+SCC_KO = unary_union([Polygon(p).buffer(0) for p in _SCCP.get('keepOutPave', [])] + [Polygon([(111.0, 108.3), (112.2, 108.3), (112.2, 112.5), (111.0, 112.5)])])   # round 10: + the lowered Curry walk extension (fallback until keepOutPave carries it)
 
 # ---------------- campus walk ribbons (south of Huntington, core region)
 REG = Polygon([(-100, 34), (70, -58), (150, -106), (270, -60), (300, 0), (200, 140), (110, 240), (60, 350), (-170, 360), (-170, 228), (-62, 205), (-78, 120), (-100, 34)])
 rail = unary_union([Polygon(a['p']).buffer(0) for a in d['areas'] if a['k'] == 'landuse=railway'])
 REG = REG.difference(rail)
+# Curry / Snell sculpture court + sunken loading dock: own module (site-sculpture-court.js, plan _site/court-plan.json
+# from .agent/site-core/court_plan.py) -> no brick walks / hardscape fill there
+COURT = Polygon(json.load(open('/home/user/neu-campus/src/world/b/core/_site/court-plan.json'))['court']).buffer(0.3)
+REG = REG.difference(COURT).difference(SCC)
+# Snell SW low wing on its BPDA outline (snell-library.js, commit abf82ae): no paving behind its west wall line nor in the
+# mesh-guarded light well along it (same A / t / n / edge table as snell-library.js)
+_A, _t, _n = (74.08, 195.67), (0.47067, 0.88231), (-0.88231, 0.47067)
+_at = lambda s_, o_: (_A[0] + _t[0] * s_ + _n[0] * o_, _A[1] + _t[1] * s_ + _n[1] * o_)
+_edge = [(-1.63, 1.53), (0, 1.71), (2, 1.92), (4, 2.13), (6, 2.31), (8, 2.46), (10, 2.56), (12, 2.62), (14.5, 2.67), (17.04, 2.66)]
+SNW_CUT = Polygon([_at(-1.63, -8.0)] + [_at(s_, d_) for s_, d_ in _edge] + [_at(17.04, -8.0)]).buffer(0)
+REG = REG.difference(SNW_CUT).difference(SCC_KO.buffer(1.3))
 brick, asph = [], []
 for r in d['roads']:
     if r['t'] not in ('footway', 'path', 'pedestrian') or r.get('fw') in ('sidewalk', 'crossing', 'traffic_island', 'indoor') or r.get('tunnel') or r.get('bridge'):
@@ -100,6 +114,7 @@ SNELL_DRIVE = next(r['p'] for r in d['roads'] if r['t'] == 'service' and [100.3,
 DRIVE_CUT = unary_union([LineString(SNELL_DRIVE).buffer(2.5 + 0.3),
                          LineString([(98.2, 212.5), (172.2, 134.3)]).buffer(9, cap_style=2), rail])
 hard = hard.difference(DRIVE_CUT)
+hard = hard.difference(COURT).difference(SCC).difference(SNW_CUT).difference(SCC_KO)
 # ...and pave that reach (facade -> drive edge, drive -> rail wall) as asphalt apron instead, so grass doesn't show;
 # it stops at the ground drive edge (+-2.5 m) so the ground's drive, curbs and markings stay on top.
 apron = (HREG.difference(mapped).difference(allB.buffer(0.05))

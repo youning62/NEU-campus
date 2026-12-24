@@ -69,3 +69,77 @@ _TODO: architect/year/floors/materials, per-facade bay rhythm, windows, bands, e
 
 Colours: brick #c8c7c2 / mortar #d6d5d0 (shared with Ell, matches aerial), stone #bdbab2, roof #cfcfca, AHU beige #cbc4b2,
 rust fans #a86a3f, dark metal #2f3843.
+
+## Facade campaign rebuild (2026-12-23, Blender)
+
+Geometry now lives in Blender: `facades.py` (+ `fkit.py`) → `assets/blender/core/blackman-auditorium.blend` →
+`assets/glb/core/blackman-auditorium.glb`. Run from the repo root:
+`blender -b --python research/buildings/blackman-auditorium/facades.py`, then blend2glb.
+Only Blackman's own parts (OSM w88153153) are modelled. Ell Hall's south face (owned by ell-hall, rebuilt by
+another agent) and the Curry party wall are not emitted. The JS module keeps colliders, label and `replaces`.
+
+### References re-checked
+- Mapillary 2026-12-23 bbox query: still no image inside the campus (the 2026-11-23 panoramas are on Huntington
+  Ave only).
+- Commons:
+  - `Category:Buildings of Northeastern University` re-listed.
+  - The Ell aerial of 2026-12-01 (A. Szeremeta, CC BY-SA 4.0) is the only exterior evidence. It was posed with
+    `pose_fit.py` on 5 Ell corners (rms 20 px, 1.05 %): 9.27, 62.0 eye, −72.27, yaw 229.8, pitch −26.2, hfov 31.1.
+  - `Curry Student Center West Entrance.jpg` could not be fetched again (HTTP 429 all session). The round-2 notes
+    from it stand: same light-grey brick, stone surrounds, blank south end of the west wing.
+- The "Northeastern University" porte-cochère canopy in the aerial ray-casts to about (150–163, 43–51), east of
+  Blackman's SE corner. It is **not Blackman's** and is not modelled here.
+
+### Corrections from the aerial (vs round 2)
+- The roof AHU's **fan section (2×2 rust/yellow fan tops) is at its WEST end**, at u 16.5–19. Round 2 had it at the
+  east end. The casing is now 7 modules at u 19–27 with seams, and a small grey unit sits at u 27–28.5.
+- The penthouse window is at the **west end** of the north face (u 15.2–16.8). The round-2 penthouse door was not
+  visible in the aerial and is dropped.
+- **South half of the main roof (v 31–48) is dark grey membrane**:
+  - 8 dome skylights in two rows on curbs;
+  - a packaged unit with 3 fans just south of the penthouse;
+  - a tall unit with 3 fans near the south edge.
+  These replace round-2's 4 hatches and 7 small units. The positions are ±1.5 m, read off a foreshortened view.
+- The main-block west wall above the wing is **blank light-grey brick** (aerial), as modelled.
+
+### Modelled (real geometry)
+- Wings to 7.8 m: cast-stone base 0–0.6 (4 cm proud, with a wash), brick, a 0.5 m stone top band, a dark metal
+  coping with a 6 cm overhang, and the parapet inner face.
+- West entrance vestibule (BPDA box v 25.6–30.1, 2.3 m out, 3.0 m):
+  - brick cheeks with a stone base;
+  - glazed front recessed 0.15 m with stone reveals and dark frames, a centre double door and transoms;
+  - dark canopy fascia with two downlights.
+  - The glazing design is unverified; the box itself is BPDA.
+- East service canopy (BPDA box v 21.8–25.6): slab on two posts.
+- Link to Ell (12 m) and auditorium block (15 m) in brick with a stone top band and dark coping. The penthouse to
+  16.6 m has a light coping and a 2-light window. The bulkhead is to 17.1 m (BPDA). There is a beige east-wing
+  condenser enclosure to 8.7 m with 4 fans, plus a west-wing bulkhead and unit.
+- **Removed (invented in round 2, no source):**
+  - the 4 upper steel windows on the west wing;
+  - the east louvers, steel windows and service doors;
+  - the vestibule wall lanterns.
+- Materials (9 draw calls):
+  - `blackman_brick_lightgrey`, `blackman_cast_stone` (procedural modulation maps);
+  - `blackman_metal_dark`, `blackman_roof_membrane_white`, `blackman_roof_membrane_grey`;
+  - `blackman_ahu_beige`, `blackman_fan_rust`, `glassLitBlackman`, `lampBlackman`.
+
+### Budget
+Before: 1,374 tris, 8 draw calls. After: **1,482 tris, 9 draw calls** (medium budget 40k).
+
+### Compares
+- `compare/compare-roof-nw-aerial-2026-12-01.jpg`: the Commons aerial vs the game at the solved pose (1920×1440,
+  vfov 23.5, `--exact`). The game sits about 50 px high (pose error). Penthouse, window, AHU and fan end, dark south
+  roof and domes, and the blank west wall of the main block all match in arrangement.
+
+### Facades WITHOUT a usable reference (please ask the owner for photos)
+1. **West wing wall** (path between Hayden and Ell/Curry), 48 m × 7.8 m: openings unknown, so it is modelled
+   blank. The vestibule glazing is unverified. Stand on the path around (68, 58) and face NE (yaw ≈ 300).
+2. **East wing wall** (service yard toward Mugar), 47.6 m × 7.8 m: doors and louvers unknown, so it is modelled
+   blank. Stand in the yard around (148, 20) and face SW (yaw ≈ 240).
+3. **Main block east wall above the wing** (7.8–15 m): not seen, modelled blank.
+4. **North (Ell) and south (Curry) party walls**: hidden, not modelled.
+
+### Detail by height (lead standard 4318e11)
+- All Blackman walls are zone A (wings 7.8 m) or blank brick above.
+- The vestibule glazing is full detail: frames, double door, transoms, reveals, stone base, canopy and downlights.
+- The roof stays rough massing. No change was needed.

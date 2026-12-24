@@ -40,3 +40,36 @@ glass **#3b4650**; NE dome cap dark metal; canopy red **#b0182c**; door hood woo
 ## Not verified
 Canopy lettering (illegible in all refs → plain canopy), court façades (no public view), exact window count on
 the washed-out sunlit part of f0 (0_0 overexposed), roof-equipment detail.
+
+## Facade campaign 2026-12-23 (Blender pipeline)
+The generator is now committed: `facades.py` (helper `bkit.py`) reads `facade-all.json` and writes
+`assets/blender/westvillage/407-huntington.blend`; export with `tools/blender/blend2glb.py`. Geometry per element:
+- **rusticated limestone base** 0 -> 4.35 m: 0.42 m courses with real 30 x 30 mm joints; string course 4.35-4.6 (0.12 proud),
+  top sill course 12.62-12.8, red-brick frieze, stepped cornice 16.95-17.3 (bed mould, 0.38 m corona, cyma), parapet + coping;
+- **1-over-1 sash windows** in reveals (0.12 upper, 0.16 ground), dark frames + meeting rail, cast-stone sills;
+  basement windows 0.3-1.0 under every ground window; **round-headed ground windows** on f6 (u 8.4, 13.2) with archivolt
+  and keystone; paired windows on the f6 and f7 entrance axes;
+- **three-sided angled bays** (0.9 m projection, 45 deg sides; f0 x3, f6 x2) with windows on every face and floor;
+- **round corner towers** (14 facets, windows on the facets facing the corner and both streets): walls are trimmed where
+  they meet the tower circle, so the towers read as cylinders; drums above the cornice on S / NW, dark dome + finial on NE;
+- entrances: arched f6 (cartouche) and f7 entrances with rusticated pilasters, archivolt, keystone, entablature, wooden
+  double doors and fanlight; f0 door with stone surround, f0 door with brown wooden hood on brackets, f1 door with red
+  canopy on two posts + soffit light; limestone steps at all of them;
+- black **fire escapes** on f1 and f5 (platforms, rails, balusters, stairs, drop ladder); light-grey roof screens on f0/f1;
+  elevator penthouse, bulkhead, pyramid skylight, east-wing units.
+
+Detail by height (lead update 2026-12-23): rusticated base, ground + floor-2 windows, entrances, steps, canopy, lowest
+fire-escape platform in full detail; floor 3 windows frame + no meeting rail; floors 4-5 one inset panel per window,
+sills as simple boxes, cornice as two extrusions, upper fire-escape platforms without balusters.
+
+Budget: before 12 draw calls (12 materials), 34.1k tris. After 12 draw calls, 34.6k tris (large building, limit 80k).
+
+Compares (`compare/`): f0 `compare-f0-2678149132644661.png` (frontal) and `compare-f0-1614849194013003.png` (close),
+f1 `compare-f1-29682248004799599.png`, f5 `compare-f5-1162951218809777.png`, f6 `compare-f6-816655991232465.png`,
+f7 `compare-f7-1696213638840980.png`.
+
+### Facades without a usable reference (ask the owner for photos)
+Court faces **f2, f3, f4** and the short light-well return: no public view (regular 2.4 m window axes assumed, brick to grade).
+Photo position: from the rear court / parking off the NE side street, facing south-west into the U.
+Also unverified: canopy lettering (not legible), roof equipment detail, the true projection of the NE tower (spec bulge 0.8 m;
+in f1_1 it looks deeper).

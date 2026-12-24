@@ -1,4 +1,7 @@
 // Churchill Hall, 380 Huntington Ave (NEU, 1950s) — round-2 1:1 module (core region).
+// Facade campaign 2026-12-23: the shipped geometry is the Blender model assets/blender/core/churchill-hall.blend -> assets/glb/core/churchill-hall.glb,
+// rebuilt by research/buildings/churchill-hall/facades.py (real recessed strips, steel sash, louvres, sills, bands, coping).
+// The meshes built below are only the ?noglb fallback; colliders, walkables, label and teleport here stay live.
 // Spec & measurements: research/buildings/churchill-hall/spec.md. South facade (Churchill Plaza) measured on Commons
 // "Churchill Plaza, Northeastern University.jpg" (pinhole fit: 12 strips at 3.84 m, 4 storeys of ~3.85 m over a
 // ground/basement storey); massing from BPDA BOS-3A2TU-EC3NT-401HH (roof 19.4–19.5 m, penthouses 22.2 m).

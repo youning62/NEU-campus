@@ -12,6 +12,8 @@ import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { GLB } from './world/b/_glb.js';
 import { addGLB } from './world/lib/glb.js';
 import { createFarCull } from './world/lib/farCull.js';
+import { installSeasons } from './world/lib/seasonal.js';
+import { getSeason, setSeason } from './core/season.js';
 
 const loading = document.getElementById('loading');
 const bar = document.getElementById('loading-bar');
@@ -117,6 +119,12 @@ async function start() {
     if (!quiet || dt > 150) console.log(`[module ${name}] ${dt.toFixed(0)} ms`);
   }
 
+  // seasons (src/core/season.js, ?season=, key J): treekit / leaf_ GLB materials and grass in the scene follow the season
+  try { ctx.seasons = installSeasons(ctx); } catch (e) { console.error('[season]', e); }
+  ctx.season = { get: getSeason, set: setSeason };
+  // dev hook: add a GLB (Uint8Array) to the scene and re-scan it for season materials (tests of season exports)
+  window.__addSeasonGLB = async (u8) => { const root = await addGLB(ctx, u8); root.userData.module = 'seasonTest'; ctx.seasons = installSeasons(ctx); return root; };
+
   // Blender pipeline hooks (tools/export-glb.mjs): list modules and export one module's objects as GLB (base64)
   window.__moduleNames = () => [...new Set(ctx.scene.children.map((o) => o.userData.module).filter((m) => m && m !== 'farProxy'))];
   window.__exportGLB = (name) => new Promise((res, rej) => {
@@ -183,7 +191,8 @@ async function start() {
     if (fov > 0) { ctx.camera.fov = fov; ctx.camera.updateProjectionMatrix(); }
     player.teleport(x, z, y, (yw * Math.PI) / 180);
     player.pitch = (pt * Math.PI) / 180;
-    if (y > 3) player.fly = true;
+    if (y > 3 || q.has('fly')) player.fly = true; // ?fly=1: hold the exact feet height (photo-match shots)
+    if (q.has('fly')) player.noclip = true;       // ...even below a raised floor or inside a collider
   } else {
     // Centennial Common, looking toward Ell Hall / Huntington Ave
     player.teleport(72, -40, null, (175 * Math.PI) / 180); // Krentzman Quad, facing Ell Hall

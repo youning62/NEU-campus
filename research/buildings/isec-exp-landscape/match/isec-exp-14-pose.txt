@@ -1,0 +1,19 @@
+pose  x 152.04  z 278.33  eye 6.05  yaw 263.3  pitch -4.1  hfov 77.2
+  Lightview S block SW corner, roof 59 (de-rolled) du    +35  dv    -22
+  Lightview Columbus block N corner, roof 28.5 (de-rolled) du    -22  dv    +17
+  Lightview tower W edge (77 m) (de-rolled) du    +39  dv    n/a
+  Lightview S block NW edge (de-rolled) du    -11  dv    n/a
+  780 Columbus Ave N corner (left edge of the red brick block) (de-rolled) du    -11  dv    n/a
+  terrace top rail, photo px 250,975 (point on the traced rail line nearest its back-projection) du     -1  dv     +5
+  terrace top rail, photo px 500,880 (point on the traced rail line nearest its back-projection) du     +8  dv     +1
+  terrace top rail, photo px 700,812 (point on the traced rail line nearest its back-projection) du     -1  dv     -1
+  terrace top rail, photo px 900,752 (point on the traced rail line nearest its back-projection) du     -8  dv     +5
+  terrace top rail, photo px 1100,700 (point on the traced rail line nearest its back-projection) du     +3  dv     +2
+  terrace top rail, photo px 1300,655 (point on the traced rail line nearest its back-projection) du    +12  dv     +1
+  terrace top rail, photo px 1550,635 (point on the traced rail line nearest its back-projection) du    -27  dv     -3
+rms 21.0 px = 1.05 % of width  -> OK
+shot.mjs cam (feet y, vfov for 16:9): 152.04,4.37,278.33,263.3,-4.1,48.3
+  note: eye 6.05 m is above a standing eye -- camera on steps/deck, or a vehicle rig; y = feet height
+  project terrace rail far end (TERR_RAIL[-1]) u  2108  v   534  (outside frame)
+  project ramp top centre (RP s=0)     behind camera
+  project terrace bed _ER area / ramp head u  -292  v   787  (outside frame)

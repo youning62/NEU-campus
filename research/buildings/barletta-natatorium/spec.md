@@ -35,3 +35,40 @@ plinth #9e9b93, dark roof #5f6163, hall roof #c9c7c0, metal #3c3f42, door #8ea2b
 ## Not modelled / site
 Bank of America ATM canopy at the SW corner (claimed by `westvillage-campus-shops`), Cabot's generators, lawn, trees,
 fence and benches on Forsyth (landscape).
+
+## Facade campaign rebuild (2026-12-23): real geometry
+Script: `research/buildings/barletta-natatorium/facades.py` (+ `bkit.py`), headless:
+`blender -b --python research/buildings/barletta-natatorium/facades.py` -> `.blend` -> `blend2glb.py` -> GLB.
+The previous GLB used brick/block bitmaps on flat walls; now every element is geometry, no image textures.
+
+### Measurements used
+| element | value |
+|---|---|
+| west wing W (Forsyth) | 41.39 m, 9 bays x 4.6 m, 10 projecting concrete piers 0.5 w x 0.3 proj., cream brick panels, grey plinth 0-0.9 m |
+| roof slab | 10.2-10.6 m, overhang 1.3 m on W / S / N (west part), tapered beam ends every ~2.3 m (0.6 deep at the wall -> 0.25 at the tip, 0.3 wide), slab lip |
+| mural | bays 1-3 from the north, 1.0-9.0 m: 9 x 16 painted tiles per bay (vertex colours), two figures, stylised |
+| door | blue-grey steel door 1.05 x 2.2 m in bay 7 (near the south pier), 0.2 m concrete reveal, lamp |
+| N face above front block | plain cream brick 4.9-10.2 m, Husky emblem plate 1.2 x 1.75 m at ~7.6 m near the W corner (stylised) |
+| S face | inferred: same pier system, 7 bays |
+| front block | 4.9 m white paint, coping 0.12; former kiosk outline 6.2 x 2.6 m as a 0.03 m recess; service gate (black rail) at the S end; 2 small red signs |
+| link / strip | 7.9 m light grey block, coping, dark roof, twin supply ducts 0.9 x 0.9 x 35 m along the wing |
+| pool hall | 15.3 m light grey block, coping 0.15, faint coursing grooves 9.6-13.2 m; N louvre band 6 x (3.0 x 1.8 m) at 12.6-14.4 m (slats); E 3 louvres; S (inferred) 4 louvres + 2 egress doors with lamps; roof hatches |
+| east low band | 4.0 m block, plinth, service door (inferred) |
+
+### References per facade
+| facade | reference | compare |
+|---|---|---|
+| west wing W (main) | Mapillary 2101352040515715 | `compare/compare-f1-2101352040515715.png` |
+| front block W + wing N | Mapillary 1688078486312962 | `compare/compare-f0-1688078486312962.png` |
+| front block N, Cabot corner | Mapillary 1970260621046716 (pose GPS offset ~3-4 m: the game camera sits further back) | `compare/compare-f6-1970260621046716.png` |
+| pool hall N (upper) | Commons "Cabot Center, Northeastern University.jpg" (2008) | - |
+
+**No usable reference (inferred, please ask the owner for photos):** west wing S face, pool hall S and E faces,
+east low band, link S end. These are reached only from the garden side / service yard.
+
+### Budget (isolated build, same overhead pose)
+before: +11 draw calls, +1,211 tris -> after: +11 draw calls, +2,903 tris (11 materials, GLB 47 KB). Large budget 80k.
+
+### Detail by height (lead update 2026-12-23)
+Pool-hall louvres at 11.8-14.4 m (zone C) are now single inset dark panels in a simple frame, without slats; the
+zone-A work (piers, plinth, door, mural, front block, beam ends at the 10 m slab edge) is unchanged. Total 2,603 tris.

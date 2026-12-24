@@ -1,0 +1,1 @@
+- davenport-b (facade campaign 2026-12): Mapillary images 1659212769318920, 1667236331998536, 1867856847574630 (CC-BY-SA 4.0, Mapillary contributors, https://www.mapillary.com/app/?pKey=<id>) used for measurements and the compare/ images; BPDA 3D massing and 2023 ortho (PDDL).

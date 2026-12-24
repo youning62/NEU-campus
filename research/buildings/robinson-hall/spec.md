@@ -86,3 +86,83 @@ Plinth precast 0–0.45 m. Entrance: precast portal 5.4 m wide × 7.0 m, 1.2 m d
   - => NW / NE design kept as modelled (UNVERIFIED family pattern; entrance from the BPDA canopy).
 - Fascia rings, glazed roof storey, penthouse roof and the end enclosures now have rounded corners (7-segment arcs:
   fascia r 2.0 outside / 0.4 inside, glass storey r 1.0, enclosures r 0.8), matching the Esri outlines.
+
+## Facade campaign rebuild (2026-12-23, Blender)
+
+Geometry now lives in Blender: `facades.py` (+ `fkit.py`, a small facade kit) →
+`assets/blender/core/robinson-hall.blend` → `assets/glb/core/robinson-hall.glb`. Run from the repo root:
+`blender -b --python research/buildings/robinson-hall/facades.py`, then
+`blender -b assets/blender/core/robinson-hall.blend --python tools/blender/blend2glb.py -- assets/glb/core/robinson-hall.glb`.
+The JS module keeps colliders, label and `replaces`; its meshes are only the `?noglb` fallback.
+
+### References re-checked
+- Mapillary: bbox query 2026-12-23 over x −40..360, z −160..200 found new 2026-11-23 panoramas only on Huntington Ave
+  (z ≈ −45..−150); none inside the campus or with line of sight to Robinson. `fetch_mapillary.py --since 2014
+  --max-dist 160 --max-oblique 80` returns only 742586306424112, which shows Mugar, not Robinson.
+- Commons: `Category:Buildings of Northeastern University` re-listed; still no Robinson file. The 2018 aerial
+  (Pi.1415926535) is too far away to use.
+- **Only reference remains Mapillary 2752036715108572** (2019-12-07, perspective, f = 0.7629·W, SfM position
+  (224.3, 213.2), compass 330.2°). The game now has a parking deck at that spot, so the compare is shot on an `--only`
+  build (ground, Robinson, Mugar, Hurtig, Cullinane).
+
+### Measurements from the photo (ray-cast from the SfM pose, range ≈ 144 m, 21.4 px/m at full res)
+| element | value |
+|---|---|
+| window strips on SE (s from the SW end) | **16.0, 20.3** (two stacked strips), left jamb of a third at **29.5**; blank brick s 21–28 |
+| strip width | 2.1 m incl. light precast surround → glass 1.75 m + 0.17 m surround each side |
+| top light head | 1.55 m below the coping → 17.9 m (model 17.85) |
+| storey light / spandrel | top light ≈ 2.9 m, thin light spandrel ≈ 0.25–0.3 m, then the next light (3.6 m storey pitch) |
+| coping | 19.5 m (BPDA) |
+| penthouse fascia | ≈ 1.9–2.2 m deep band, top ≈ 23.0 m, dark glazing band with mullions under it |
+| colours | brick #cfc4aa (sunlit buff), precast #cfc9b9, frames white, glazing #4f5d62 |
+
+### Modelled (all real geometry; no photo textures)
+- 49.0 × 20.5 m block, brick walls to 19.5 m, precast plinth 0–0.45 m (5 cm proud) with a wash, 1.1 m parapet
+  (inner face, roof membrane at 18.4) and a precast coping that overhangs by 6 cm.
+- Window strips: 1.75 m openings recessed 0.25 m with precast reveals, a 3 cm proud precast surround, a projecting
+  sill, five storey lights (white frames 0.07 m, ground light with a transom) and precast spandrels with a white
+  transom bar.
+- Strip positions:
+  - SE: s 4.5 / 16.0 / 20.3 / 29.5 / 33.8 / 45.3. 16.0, 20.3 and 29.5 are from the photo. 33.8 mirrors 16.0
+    about the facade centre. **4.5 and 45.3 are unverified.**
+  - SW and NE: v 3 / 7 / 10.5 / 14 / 17.5. Esri lean on SW, mirrored on NE.
+  - NW: every 3.6 m from u 3.0, with the entrance gap.
+- NW entrance portal at u 23.5 (BPDA 7.0 m canopy element), as in round 2:
+  - precast jambs 1.2 m deep and a head/canopy slab to 7.0 m;
+  - glazing recessed 0.6 m: storefront, double doors with pulls, a spandrel band and floor-2 glazing;
+  - three soffit downlights (`lampRobinson`).
+  - The round-2 "ROBINSON HALL" sign is **dropped**: no source shows it.
+- Penthouse (BPDA + orthos):
+  - glazed storey with r 1.0 corners: 1.44 m lights at 1.6 m pitch, recessed 0.12, with dark frames;
+  - two C-shaped fascia rings (21.1–23.0, dark tops, soffits);
+  - mid-length boxes to 22.3 with **white tops** (BPDA 2023 ortho; were dark);
+  - central monitor to 23.5, fan deck with 8 fans, two screened enclosures and two roof units.
+- Materials (8 = 8 draw calls): `robinson_brick_buff`, `robinson_precast_buff` (small procedural brick/block
+  modulation maps, `neuMapSRGB`), `robinson_metal_dark`, `robinson_alu_white`, `glassLitRobinson`,
+  `robinson_roof_membrane`, `robinson_roof_units`, `lampRobinson`.
+
+### Budget
+Before (round-2 JS → .blend): 3,046 tris, 8 draw calls. After: **5,388 tris, 8 draw calls** (large-building budget
+80k). Whole-scene shot at the NW quad pose (186,1.7,25.6 yaw 208): 256 calls before → 256 after.
+
+### Compares
+- `compare/compare-se-2752036715108572-full.jpg` and `-zoom.jpg`: Mapillary 2752036715108572 (CC-BY-SA 4.0) vs the
+  game at 224.3,1.6,213.2, yaw 29.8, pitch 2.7, vfov 52.4, 1344×1008, `--exact`. The SW corner, the strips and the
+  coping line agree to within about 2 m.
+
+### Facades WITHOUT a usable reference (please ask the owner for photos)
+1. **NW facade (Science Quad, main entrance)**: whole face. The entrance design, strip rhythm and count are unverified.
+   Suggested viewpoint: from the Science Quad plaza centre (190, 34), facing SE (yaw ≈ 208).
+2. **NE facade** (toward Mugar/Forsyth lane): whole face. Stand around (238, 30) and face SW (yaw ≈ 240).
+3. **SW facade** (toward Hurtig): whole face. Stand around (170, 82) and face NE (yaw ≈ 60).
+4. **SE facade, outer thirds** (s < 13 and s > 31): hidden by trees and a pier in the only photo.
+5. **Penthouse, SE side**: the photo shows one level fascia band from s ≈ 7 to 25 with nothing at fascia height at
+   s 25–30. BPDA/orthos have a lower white-topped box at u 17–27 and a second ring at u 27–37. This round keeps
+   BPDA. A clear photo from the rail-cut side, or from the roof of the parking deck, would settle it.
+
+### Detail by height (lead standard 4318e11)
+- Zone A (floors 1–2, up to 7.55 m) and the NW portal: boxed white frames, a ground-floor transom, reveals, sills,
+  plinth, and doors with pulls.
+- Zone B (floor 3, 7.85–11.15): boxed frame and a spandrel transom bar.
+- Zone C (floors 4–5 and the penthouse glazing): one dark-glass inset panel with a flat frame ring.
+- Strip counts and colours are unchanged. This took 5,872 → 5,388 tris.

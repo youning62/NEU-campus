@@ -1,0 +1,144 @@
+{
+ "image": [
+  2000,
+  1200
+ ],
+ "fixed": {
+  "eye": 1.6,
+  "pitch": 0,
+  "hfov": 100
+ },
+ "guess": {
+  "x": 122.06,
+  "z": -20.78,
+  "yaw": 295,
+  "hfov": 90,
+  "eye": 1.6,
+  "pitch": 0
+ },
+ "landmarks": [
+  {
+   "name": "door centre bottom",
+   "x": 140.25,
+   "z": -20.69,
+   "y": 1.68,
+   "u": 1340
+  },
+  {
+   "name": "E sconce",
+   "x": 141.67,
+   "z": -21.73,
+   "y": 3.58,
+   "u": 1258
+  },
+  {
+   "name": "W sconce",
+   "x": 138.59,
+   "z": -20.08,
+   "y": 3.58,
+   "u": 1360
+  },
+  {
+   "name": "stair foot E end",
+   "x": 141.13,
+   "z": -26.89,
+   "y": 0.08,
+   "u": 990
+  },
+  {
+   "name": "stair foot W end",
+   "x": 133.99,
+   "z": -23.07,
+   "y": 0.08,
+   "u": 1110
+  },
+  {
+   "name": "W cheek back top",
+   "x": 134.99,
+   "z": -20.55,
+   "y": 2.58,
+   "u": 1470
+  },
+  {
+   "name": "lawn curb start @ stair foot W",
+   "x": 133.32,
+   "z": -22.83,
+   "y": 0.15,
+   "u": 1150
+  }
+ ],
+ "project": [
+  {
+   "name": "stair foot E corner",
+   "x": 141.13,
+   "z": -26.89,
+   "y": 0.08
+  },
+  {
+   "name": "stair foot W corner",
+   "x": 133.99,
+   "z": -23.07,
+   "y": 0.08
+  },
+  {
+   "name": "door centre (landing)",
+   "x": 140.29,
+   "z": -20.6,
+   "y": 1.68
+  },
+  {
+   "name": "name panel top centre",
+   "x": 140.11,
+   "z": -20.95,
+   "y": 9.1
+  },
+  {
+   "name": "ramp foot (W end)",
+   "x": 117.91,
+   "z": -10.51,
+   "y": 0.08
+  },
+  {
+   "name": "ramp top (landing W)",
+   "x": 135.11,
+   "z": -19.7,
+   "y": 1.68
+  },
+  {
+   "name": "deck N edge @ landing",
+   "x": 134.73,
+   "z": -20.4,
+   "y": 1.68
+  },
+  {
+   "name": "deck N edge mid",
+   "x": 126.13,
+   "z": -15.81,
+   "y": 0.88
+  },
+  {
+   "name": "white X",
+   "x": 131.58,
+   "z": -24.39,
+   "y": 0.08
+  },
+  {
+   "name": "compactors",
+   "x": 132.47,
+   "z": -26.34,
+   "y": 0.6
+  },
+  {
+   "name": "pink planter N",
+   "x": 138.64,
+   "z": -31.34,
+   "y": 0.4
+  },
+  {
+   "name": "lawn curb W end",
+   "x": 122.24,
+   "z": -14.07,
+   "y": 0.15
+  }
+ ]
+}

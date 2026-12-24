@@ -1,0 +1,1 @@
+- Willis Hall (facade campaign 2026-12-23): Mapillary images 1503691071673509, 2402814076789881, 4682041575364111 (2026-11-23) and 508321317020342 (2017-10-15), https://www.mapillary.com/app/?pKey=<id>, CC-BY-SA 4.0, Mapillary contributors; BPDA 3D massing BOS-OOVXJ-8K946-MZR9P and 2023 ortho (PDDL). Esri World Imagery viewed for reference only (not stored).

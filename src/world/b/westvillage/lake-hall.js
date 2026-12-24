@@ -1,4 +1,5 @@
 // Lake Hall (43 Leon St) — 1:1 rebuild from Mapillary references (see research/buildings/lake-hall/spec.md).
+// The game geometry is the GLB rebuilt headless by research/buildings/lake-hall/facades.py; the meshes below are the ?noglb fallback.
 // Red-brick mill block: raised basement + 5 storeys of segmental-arched windows (granite sills, dark bronze sashes,
 // window AC units), stone-coped brick parapet. Greenleaf St (north) face = 6-bay plain section at the re-entrant
 // corner with Nightingale + a quoined section (stone quoin strips, keystones on storeys 1-2, stone water table,
@@ -16,7 +17,7 @@ export const meta = {
     'mapillary:2690974118008077', 'mapillary:1476829884590894', 'mapillary:2894638490749570', 'mapillary:816109335996427',
     'mapillary:165051288881238', 'mapillary:1880466562952573', 'mapillary:1165991885884490',
     'commons:Northeastern_University_Lake_Hall.jpg (E. Orde, CC BY-SA 4.0)', 'commons:Lake_Hall,_Northeastern_University.jpg (Piotrus, CC BY-SA 2.5)',
-    'mapillary:2690974118008077', 'bpda:BOS-ZXZ8N-35VYJ-S0ZB8', 'bpda:BOS-Y4TEM-ARX42-108SE', 'bpda:ortho2023', 'esri:world-imagery (reference only)',
+    'mapillary:1145057165970533', 'bpda:BOS-ZXZ8N-35VYJ-S0ZB8', 'bpda:BOS-Y4TEM-ARX42-108SE', 'bpda:ortho2023', 'esri:world-imagery (reference only)',
   ],
 };
 export const replaces = ['w88149480'];

@@ -1,0 +1,111 @@
+{
+ "image": [
+  2000,
+  1125
+ ],
+ "guess": {
+  "x": 108.0,
+  "z": 111.5,
+  "eye": 1.6,
+  "yaw": 15,
+  "pitch": 3,
+  "hfov": 100
+ },
+ "landmarks": [
+  {
+   "name": "4-step stair foot, centre",
+   "x": 95.65,
+   "z": 96.0,
+   "y": 0,
+   "u": 1040,
+   "v": 790
+  },
+  {
+   "name": "4-step stair top, centre",
+   "x": 94.6,
+   "z": 96.0,
+   "y": 0.6,
+   "u": 1000,
+   "v": 748
+  },
+  {
+   "name": "Curry corner column (W(-11.85,17.2)) = photo big column, base",
+   "x": 108.83,
+   "z": 103.94,
+   "y": 0,
+   "u": 1565,
+   "v": 950
+  },
+  {
+   "name": "Curry corner column, soffit (BPDA roof 4.5)",
+   "x": 108.83,
+   "z": 103.94,
+   "y": 4.5,
+   "u": 1565
+  },
+  {
+   "name": "round 9 path stair: granite drum on the near cheek, top centre (106.63,108.59)",
+   "x": 106.63,
+   "z": 108.59,
+   "y": 0.52,
+   "u": 745,
+   "v": 872
+  },
+  {
+   "name": "round 9 path stair: top step nose, centre (F + 4 treads SW)",
+   "x": 104.68,
+   "z": 108.33,
+   "y": 0.75,
+   "u": 660,
+   "v": 838
+  }
+ ],
+ "project": [
+  {
+   "name": "SE planter SE tip",
+   "x": 106.9,
+   "z": 106.4,
+   "y": 0
+  },
+  {
+   "name": "Hayden SE corner, roof",
+   "x": 91.7,
+   "z": 74.7,
+   "y": 19.0
+  },
+  {
+   "name": "sunken-landing curved stair",
+   "x": 99.5,
+   "z": 62.2,
+   "y": 0
+  },
+  {
+   "name": "round 7 outer corner column W(-13.0,17.8) = photo LEFT column (u1350 v900)",
+   "x": 107.53,
+   "z": 103.95,
+   "y": 0
+  },
+  {
+   "name": "Snell NW-wing corner (111.43,112.66) BPDA 3f70285, must be off the left edge",
+   "x": 111.43,
+   "z": 112.66,
+   "y": 3
+  },
+  {
+   "name": "round 9 path stair foot centre on the wall line",
+   "x": 105.7,
+   "z": 107.48,
+   "y": 0
+  },
+  {
+   "name": "brick pier at the far cheek",
+   "x": 105.0,
+   "z": 106.86,
+   "y": 0.52
+  }
+ ],
+ "fixed": {
+  "hfov": 74.0
+ },
+ "note": "y relative to the Curry walk (game YC -0.53). hfov 74 (joint with court-27). Round 7: the alternative reading (photo LEFT column = modelled corner) also fits OK at (115.84,113.58) yaw 50.5, but puts the BPDA Snell NW-wing corner (3f70285) at u~267 where the photo shows planter, trees and sky, so it is rejected; the left column is a second, outer corner column (added in sw_corner.py). Round 9: eye floats (fixed only hfov); path stair re-placed square to the wall with the drum and the top step as landmarks."
+}

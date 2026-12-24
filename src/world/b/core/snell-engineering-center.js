@@ -5,6 +5,9 @@
 // courtyard) projecting glazed atrium over a dark "SNELL ENGINEERING CENTER" canopy, colonnade; NW (Churchill side)
 // fluted service base with louvres and loading docks. Penthouses A/B + screened fan enclosure from BPDA / ortho.
 // The SW side is the party wall with Dana Research Center (dana-research-center module): not emitted here.
+// GEOMETRY LIVES IN BLENDER (facade campaign 2026-12-23): research/buildings/snell-engineering-center/facades.py ->
+// assets/blender/core/snell-engineering-center.blend -> assets/glb/core/snell-engineering-center.glb, which replaces the
+// meshes below in the game (they remain as the ?noglb fallback). Colliders, walkable terrace/steps and the label are here.
 import * as THREE from 'three';
 import { Kit, nightLit, frameBox, offsetPoly, frame, winUV } from './_kit/index.js';
 import { canvasTexture, rng } from '../../../core/util.js';
@@ -134,6 +137,7 @@ export async function build(ctx) {
     const seg = (a, b, d = 0, y0 = 0, y1 = TOP) => C.addPolyline([xz(a, d), xz(b, d)], y0, y1);
     const col = (a, b, d0 = -0.9, d1 = 0) => C.addPolyline([xz(a, d0), xz(b, d0), xz(b, d1), xz(a, d1), xz(a, d0)], 0, TOP);
     col(0, 0.9); col(4.5, 5.4); col(10.9, 11.8); seg(11.8, 19.3, -ED); seg(19.3, L);
+    seg(0.9, 4.5, -1.2, TERR); seg(5.4, 10.9, -1.2, TERR);                  // loggia back walls (GLB: 1.2 m recess)
     seg(0, 12.0, TD, 0, TERR); seg(19.0, L, TD, 0, TERR);
     C.addPolyline([xz(0, 0), xz(0, TD)], 0, TERR); C.addPolyline([xz(L, 0), xz(L, TD)], 0, TERR);
     C.addPolyline([xz(20.0, 1.4), xz(31.8, 1.4), xz(31.8, 2.75), xz(20.0, 2.75), xz(20.0, 1.4)], 0, TERR + 1.25);
@@ -200,7 +204,8 @@ export async function build(ctx) {
     const C = ctx.colliders;
     C.addPolyline([xz(0, 0), xz(1.1, 0)], 0, TOP); C.addPolyline([xz(1.1, -1.8), xz(13.6, -1.8)], 0, TOP);
     for (const [a, b] of [[4.7, 5.6], [9.2, 10.1]]) C.addPolyline([xz(a, 0), xz(b, 0), xz(b, -1.8), xz(a, -1.8), xz(a, 0)], 0, TOP);
-    C.addPolyline([xz(13.6, 0), xz(15.0, 0), xz(15.0, -0.4), xz(20.6, -0.4), xz(20.6, 0), xz(L, 0)], 0, TOP);
+    // GLB: entrance slot s 14.0-21.8 (0.6 m) with the doors 0.4 m further back over s 14.6-21.0
+    C.addPolyline([xz(13.6, 0), xz(14.0, 0), xz(14.0, -0.6), xz(14.6, -0.6), xz(14.6, -1.0), xz(21.0, -1.0), xz(21.0, -0.6), xz(21.8, -0.6), xz(21.8, 0), xz(L, 0)], 0, TOP);
   }
 
   // ---- W stub collider, party-wall parapet strip above Dana's roof

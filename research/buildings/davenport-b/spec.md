@@ -64,3 +64,26 @@ in f2_0 (3117600785095131) and f1_0 (1444258223925286). The 2017 f5_2 perspectiv
 The Davenport St compare comes from the 2017 drive-by photo 1146830619119130 with a hand-set pose. The ground-floor grey infill panels on Columbus Ave are simplified to solid charcoal brick.
 No legible building signage was found (none modelled).
 
+
+### Facade campaign (2026-12)
+- **Geometry check.** The measured round-2 model (`_davenport-b/spec.js`) is already real geometry and the .blend
+  (`assets/blender/columbus/davenport-b.blend`, imported from it) holds all of it: 0.12-0.14 m window recesses with reveals,
+  white double-hung sashes + meeting rail, precast sills, precast belt with drip, three-tier precast cornice, projecting
+  rose-brick corner bays with sill bands, the light-grey centre tower with its 1.5 m entrance recess, storefront,
+  canopy and red tile frieze, the oculus, garage and service doors, louvred penthouse, rooftop units.
+  Re-checked against Mapillary 2026-11 panoramas: Columbus Ave f4_0 1659212769318920 (8 doubles + tower + 2 corner bays,
+  5 upper rows, belt, tower cap), Douglass Park end f3_0 1667236331998536 (single window columns + corner bay), Davenport St
+  corner f5_0 1867856847574630 (`compare/`). Counts, floor lines and colours match; no geometry change was needed.
+- **Blender pass / first GLB.** `research/buildings/davenport-b/facades.py` (headless, idempotent) makes Blender the source:
+  honest material names (`brick_buff`, `brick_rose`, `brick_grey_brown`, `cast_stone_buff`, `panel_light_grey`,
+  `frame_white`, `metal_dark`, `roof_membrane`, `hedge_boxwood`; textured ones get neuMapLinear = 1 since the loader can no
+  longer match them by name), and splits the UV-switched glass into `glass_davenport_b` / `glassLit_davenport_b` with
+  neuNight (226 of 600 glass faces lit, the same windows as before). Exported `assets/glb/columbus/davenport-b.glb`;
+  day and night shots match `?noglb`.
+- **Budget:** 15.5k tris, 10 draw calls before (JS) and after (GLB).
+- **Facades without a usable reference (ask the owner):** courtyard faces E4 (31.5 m) and E1 (14.0 m), the stair jog E2/E3,
+  and the SE end E0 (18.7 m, parking lot). This round's candidates for E2/E0 (3117600785095131, 2599409383872983,
+  2222067578741054) have pose errors that put another building in front of the camera, so they were not used.
+- **Detail by height (owner standard, 2026-12-23), not applied yet:** all floors carry full double-hung frames
+  (frame_white 7.9k tris). Zone C (floors 4-6) could be reduced to the outer frame; needs a rebuild of the window units.
+  The total (15.5k) is well within the medium budget.

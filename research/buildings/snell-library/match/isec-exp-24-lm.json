@@ -1,0 +1,114 @@
+{
+ "image": [
+  2000,
+  1125
+ ],
+ "note": "Snell SW-wing check on owner photo isec-exp-24. Landmarks and fit copied from the isec-exp-landscape lane (research/buildings/isec-exp-landscape/match/isec-exp-24-lm.json, round 6, OK). Snell items are projected only. Photo: the Snell precast starts at the tower edge (u 1310); its first face (u 1310-1555) reads nearly frontal, and the west wall recedes right of the vertical edge at u 1555.",
+ "guess": {
+  "x": 67.0,
+  "z": 188.5,
+  "eye": 5.4,
+  "yaw": 236,
+  "pitch": 1.2,
+  "hfov": 61
+ },
+ "landmarks": [
+  {
+   "name": "tower NW corner (vertical edge)",
+   "x": 72.365,
+   "z": 190.538,
+   "y": 6.5,
+   "u": 590
+  },
+  {
+   "name": "VP of tower W-face joints (+U, 3 km), panel joint lines",
+   "x": 858.4,
+   "z": 3085.5,
+   "y": 5.36,
+   "u": 2454,
+   "v": 598
+  },
+  {
+   "name": "VP of tower N-face joints (+V, 3 km)",
+   "x": 2967.4,
+   "z": -595.5,
+   "y": 5.36,
+   "u": -964,
+   "v": 598
+  },
+  {
+   "name": "door threshold centre",
+   "x": 72.949,
+   "z": 192.69,
+   "y": 4.15,
+   "u": 969,
+   "v": 881
+  },
+  {
+   "name": "door surround header top centre",
+   "x": 72.949,
+   "z": 192.69,
+   "y": 6.9,
+   "u": 1030,
+   "v": 240
+  },
+  {
+   "name": "door surround N outer edge",
+   "x": 72.665,
+   "z": 191.643,
+   "y": 5.5,
+   "u": 860
+  },
+  {
+   "name": "door surround S outer edge",
+   "x": 73.234,
+   "z": 193.737,
+   "y": 5.5,
+   "u": 1200
+  }
+ ],
+ "project": [
+  {
+   "name": "SW wing NW corner, BPDA (74.08,195.67), 6 m",
+   "x": 74.08,
+   "z": 195.67,
+   "y": 6.0
+  },
+  {
+   "name": "SW wing NW corner, BPDA, deck level",
+   "x": 74.08,
+   "z": 195.67,
+   "y": 4.15
+  },
+  {
+   "name": "SW wing NW corner, old OSM (72.3,194.8), 6 m",
+   "x": 72.3,
+   "z": 194.8,
+   "y": 6.0
+  },
+  {
+   "name": "SW wing west wall s 2 (BPDA), 6 m",
+   "x": 75.02,
+   "z": 197.43,
+   "y": 6.0
+  },
+  {
+   "name": "SW wing west wall s 4 (BPDA), 6 m",
+   "x": 75.96,
+   "z": 199.2,
+   "y": 6.0
+  },
+  {
+   "name": "old OSM west wall 2 m south of corner, 6 m",
+   "x": 73.25,
+   "z": 196.56,
+   "y": 6.0
+  },
+  {
+   "name": "light well outer edge s 0 (deck edge - 0.15), deck level",
+   "x": 72.7,
+   "z": 196.4,
+   "y": 4.15
+  }
+ ]
+}

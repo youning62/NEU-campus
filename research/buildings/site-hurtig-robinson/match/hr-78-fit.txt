@@ -1,0 +1,30 @@
+pose  x 190.19  z 44.17  eye 2.50  yaw 334.5  pitch 0.0  hfov 90.4
+  T1 west gable apex                 du    +14  dv    n/a
+  T1 west door, north jamb           du    +18  dv    n/a
+  T1 west door, south jamb           du    +14  dv    n/a
+  SE tree trunk (LiDAR S of plaza)   du    -15  dv    n/a
+  Mugar S entrance stairs (module; photo u 0-250) du     -1  dv    n/a
+  T1 NW gable corner (tent left edge) du    -30  dv    n/a
+rms 17.6 px = 0.88 % of width  -> OK
+shot.mjs cam (feet y, vfov for 16:9): 190.19,0.82,44.17,334.5,0.0,59.1
+  note: eye 2.50 m is above a standing eye -- camera on steps/deck, or a vehicle rig; y = feet height
+  project navy van, plan spot on north lane u   754  v   615
+  project T1 NW corner                 u   745  v   696
+  project T1 SW corner                 u  1296  v   765
+  project ring E edge on door axis     u   861  v   745
+  project ring at -15deg               u   824  v   743
+  project ring at 30deg                u  1045  v   790
+  project ring at 50deg                u  1101  v   835
+  project ring at 70deg                u  1096  v   905
+  project south curb v8.5 at u 3       u  1541  v   962
+  project south lane centre u 12       u  1954  v   776
+  project north curb at u 7            u   660  v   697
+  project van (plan, moved to u 8.3)   u   612  v   622
+  project AC unit west (plan)          u   661  v   665
+  project cabinets west (plan)         u   790  v   636
+  project SE drum (plan r5.65 a57)     u  1144  v   857
+  project steps t1 north end (plan)    u   706  v   716
+  project steps t1 south end (plan)    u   860  v   739
+  project SE tree trunk (plan)         u  1372  v   681
+  project compactor (plan)             u   745  v   647
+  project suv on south lane u 14       u  1980  v   678

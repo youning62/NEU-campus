@@ -1,7 +1,7 @@
 // Stearns Center (Stearns Cooperative Education Center, 420 Huntington Ave, NU School of Law) — westvillage region.
 // See research/buildings/stearns-center/spec.md (+ facade-*.json).
 // GEOMETRY LIVES IN BLENDER: assets/blender/westvillage/stearns-center.blend -> assets/glb/westvillage/stearns-center.glb
-// (generated headless from the facade JSONs). Free-standing 27.4 x 17.8 m box, parapet 20.0 m (BPDA 19.5-20.5), light
+// (generated headless by research/buildings/stearns-center/facades.py, all modelled geometry). Free-standing 27.4 x 17.8 m box, parapet 20.0 m (BPDA 19.5-20.5), light
 // buff-grey brick with recessed vertical window strips (7 per face, 2.42 m pitch, 4 upper floors of blue vision glass over
 // dark spandrels), a smooth precast band at 4.7-6.1 m over a brick podium with large ground-floor windows, the
 // "STEARNS COOPERATIVE EDUCATION CENTER" stone panel on the Huntington face, a rooftop penthouse and units.

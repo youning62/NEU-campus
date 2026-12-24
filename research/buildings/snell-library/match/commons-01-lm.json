@@ -1,0 +1,12 @@
+{"image": [1280, 1280],
+ "fixed": {"eye": 1.7},
+ "guess": {"x": 54.8, "z": 118.4, "eye": 1.7, "yaw": 237, "hfov": 90, "cy": 900},
+ "landmarks": [
+  {"name": "tower WNW face far corner, top", "x": 59.8, "z": 131.1, "y": 22.9, "u": 1128, "v": 135},
+  {"name": "tower WNW face slot corner, top", "x": 60.8, "z": 128.3, "y": 22.9, "u": 1017, "v": 62},
+  {"name": "tower WNW face far corner, foot", "x": 59.8, "z": 131.1, "y": 0.0, "u": 1125, "v": 1190},
+  {"name": "entrance block parapet NE corner", "x": 83.5, "z": 127.3, "y": 19.1, "u": 525, "v": 740},
+  {"name": "low wing parapet at entrance block", "x": 83.5, "z": 127.3, "y": 15.9, "u": 522, "v": 838},
+  {"name": "SNELL LIBRARY letters centre", "x": 75.83, "z": 131.81, "y": 8.95, "u": 700, "v": 925},
+  {"name": "N-face glazing, NE jamb", "x": 63.71, "z": 128.72, "y": 4.0, "u": 900}
+ ]}

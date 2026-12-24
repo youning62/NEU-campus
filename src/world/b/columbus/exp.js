@@ -12,6 +12,13 @@
 // horizontal anodised-aluminium fins that follow the rounded corners — 3 fins per 4.5 m floor (1.5 m pitch, 32 fins
 // on the tower), a dark, slightly recessed glazed ground floor with slim round columns, and a full-height bright-blue
 // glass slot (no fins) in the reentrant notch on Columbus Ave between the tower and the east wing.
+// Site interface (2026-12, owner photos): along the NE face toward ISEC (from just round the N corner to 6 m down the
+// E face) the ground storey is buried under the level-2 terrace of the ISEC / EXP upper plaza (y 4.55, built by
+// site-isec-exp.js). There the glazing is recessed 4 m behind the facade under a soffit at the second floor line, with
+// slim columns, and the ISEC-plaza entrance opens onto the terrace; the cut-metal EXP sign is on the site's wall.
+// Facade campaign (2026-12-23): the game geometry is now assets/glb/columbus/exp.glb, built from the same plan by
+// research/buildings/exp/facades.py (real glass lites, mullions, spandrels, blades, door frames; no textures).
+// The meshes below are only the ?noglb fallback; colliders and the label stay authoritative here.
 import { makeKit, signs, label, nightGlow, canvasTexture, THREE } from './_kit/index.js';
 import { pointInPoly as pip } from '../../../core/util.js';
 const pointInPoly = (q, poly) => pip(q[0], q[1], poly);
@@ -50,6 +57,9 @@ const G = 5.0, HE = 34.0, HL = 38.5, HT = 52.0;
 const FIN_D = 0.55, FIN_T = 0.1, PITCH = 0.75;   // thin blades: depth (glass line -> tip), thickness, pitch (6 per 4.5 m floor)
 const GROUND_IN = 1.8;                            // ground-floor glazing recess behind the fin line (upper floors overhang)
 const SLOT = [134.4, 333.2];                      // blue glass slot (notch on Columbus Ave): no fins below HL
+const H_UP = 4.55, Y2 = G + 4.5 - 0.06;            // terrace floor (site-isec-exp.js upper plaza), recessed-terrace soffit
+const REC = 4.0;                                   // terrace glazing recess behind the facade line
+const TERRACE_A = [123.6, 261.2], TERRACE_B = [162.72, 290.45];   // stretch ends (same as make_site.py / plan.py)
 
 // ------------------------------------------------------------------ polygon helpers
 function fillet(names) {
@@ -256,9 +266,27 @@ export async function build(ctx) {
   const Fin = offset(F, -FIN_D), S1in = offset(S1, -FIN_D), Tin = offset(T, -FIN_D);
   const nearSlot = (p, i) => { const a = p[i], b = p[(i + 1) % p.length]; return distPt([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], SLOT) < 3.6; };
 
+  // --- terrace stretch (edge indices [FI0, FI1) of F): ground storey under the site's terrace slab
+  const nearestIdx = (q) => { let bi = 0, bd = Infinity; F.forEach((p, i) => { const d = distPt(p, q); if (d < bd) { bd = d; bi = i; } }); return bi; };
+  const FI0 = nearestIdx(TERRACE_A), FI1 = nearestIdx(TERRACE_B);
+  const inStretch = (i) => (FI1 >= FI0 ? i >= FI0 && i < FI1 : i >= FI0 || i < FI1);
+  const edgeOf = (q) => { let bi = 0, bd = Infinity; for (let i = 0; i < F.length; i++) { const a = F[i], b = F[(i + 1) % F.length], dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz || 1e-9; const t = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dz) / L2)); const d = Math.hypot(a[0] + dx * t - q[0], a[1] + dz * t - q[1]); if (d < bd) { bd = d; bi = i; } } return bi; };
+  const Frec = offset(F, -REC);
+  /** horizontal quads between rings A and B (same vertex count) on edges where keep(i), at height y; down = facing down */
+  const ringBand = (A, B, y, keep, down) => {
+    const pos = [], nrm = [], uv = [];
+    for (let i = 0; i < A.length; i++) {
+      if (!keep(i)) continue;
+      const j = (i + 1) % A.length, a = A[i], b = A[j], c = B[j], d = B[i];
+      const tri = down ? [a, c, b, a, d, c] : [a, b, c, a, c, d];
+      for (const q of tri) { pos.push(q[0], y, q[1]); nrm.push(0, down ? -1 : 1, 0); uv.push(q[0] / 4, q[1] / 4); }
+    }
+    return geo(pos, nrm, uv);
+  };
+
   // --- ground floor: dark glazing recessed behind the fin line, aluminium soffit, slim round columns
   const Fg = offset(F, -GROUND_IN);
-  const DOORS = [[155.5, 318.5, 6.4, 'EXP'], [141.5, 271.5, 6.4, 'EXP'], [108.5, 280.5, 4.8, null]];   // Columbus Ave, ISEC plaza, busway
+  const DOORS = [[155.5, 318.5, 6.4, 'EXP'], [141.5, 271.5, 6.4, 'EXP', true], [108.5, 280.5, 4.8, null]];   // Columbus Ave, ISEC plaza (terrace level), busway
   const proj = (poly, x, z) => {
     let best = null;
     for (let i = 0; i < poly.length; i++) {
@@ -276,15 +304,30 @@ export async function build(ctx) {
     const a = Fg[i], b = Fg[(i + 1) % Fg.length], n = Math.max(1, Math.ceil(distPt(a, b) / 0.5));
     for (let k = 0; k < n; k++) Fgd.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]);
   }
-  K.add('expLobby', wallRing(Fgd, 0, G - 0.05, { uScale: 6, vBase: 0, vScale: 5, filter: (i, a, b) => { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; return !doorPts.some(([x, z, r]) => distPt(m, [x, z]) < r); } }));
-  K.flat(F, G - 0.06, 'metalGrey', [Fg], true);                                   // soffit (down-facing)
+  K.add('expLobby', wallRing(Fgd, 0, G - 0.05, { uScale: 6, vBase: 0, vScale: 5, filter: (i, a, b) => { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; return !inStretch(edgeOf(m)) && !doorPts.some(([x, z, r]) => distPt(m, [x, z]) < r); } }));
+  K.add('metalGrey', ringBand(F, Fg, G - 0.06, (i) => !inStretch(i), true));       // soffit (down-facing)
+  // terrace stretch: glazing 4 m back from H_UP to the second-floor soffit, soffit, return walls at both ends
+  const [tdx, tdz, tdw] = DOORS[1];
+  const tdq = proj(Frec, tdx, tdz);
+  const Frd = [];
+  for (let i = 0; i < Frec.length; i++) {
+    if (!inStretch(i)) continue;
+    const a = Frec[i], b = Frec[(i + 1) % Frec.length], n = Math.max(1, Math.ceil(distPt(a, b) / 0.5));
+    for (let k = 0; k < n; k++) Frd.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]);
+  }
+  Frd.push(Frec[FI1]);
+  K.add('expLobby', wallRing(Frd, H_UP, Y2 - 0.02, { uScale: 6, vBase: H_UP, vScale: 5, filter: (i, a, b) => i < Frd.length - 1 && distPt([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], [tdq.px, tdq.pz]) > tdw / 2 + 0.15 }));
+  K.add('metalGrey', ringBand(F, Frec, Y2, inStretch, true));
+  for (const i of [FI0, FI1]) for (const flip of [true, false]) K.add('metalGrey', wallRing([Fin[i], Frec[i], Frec[i]], H_UP, Y2, { filter: (k) => k === 0, flip, vBase: 0, vScale: 3, uScale: 3 }));
   {
     let acc = 0; const Fc = offset(F, -1.0);
     for (let i = 0; i < Fc.length; i++) {
       const a = Fc[i], b = Fc[(i + 1) % Fc.length], Ls = distPt(a, b);
       for (let s = (8.5 - acc); s < Ls; s += 8.5) {
         const t = s / Ls, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t;
-        if (distPt([x, z], SLOT) > 4.5) K.cyl(0.22, 0.22, G - 0.06, x, 0, z, 10, 'metalGrey', true);
+        if (distPt([x, z], SLOT) <= 4.5) continue;
+        if (inStretch(i)) { K.cyl(0.22, 0.22, Y2 - H_UP, x, H_UP, z, 10, 'metalGrey', true); ctx.colliders.addCircle(x, z, 0.25, H_UP, Y2); }
+        else { K.cyl(0.22, 0.22, G - 0.06, x, 0, z, 10, 'metalGrey', true); ctx.colliders.addCircle(x, z, 0.25, 0, G); }
       }
       acc = (acc + Ls) % 8.5;
     }
@@ -292,7 +335,8 @@ export async function build(ctx) {
 
   // --- curtain wall (glass line) per height zone
   const notSlot = (p) => (i) => !nearSlot(p, i);
-  K.add('expGlass', wallRing(Fin, G, HE, { filter: notSlot(Fin) }));
+  K.add('expGlass', wallRing(Fin, G, HE, { filter: (i) => !nearSlot(Fin, i) && !inStretch(i) }));
+  K.add('expGlass', wallRing(Fin, Y2, HE, { filter: (i) => !nearSlot(Fin, i) && inStretch(i), vBase: Y2 }));
   K.add('expGlass', wallRing(S1in, HE, HL, { filter: notSlot(S1in) }));
   K.add('expGlass', wallRing(Tin, HL, HT));
   // blue-glass slot (full height up to the L roof)
@@ -310,7 +354,7 @@ export async function build(ctx) {
   }
   for (const y of ys) {
     const [poly, skip] = zone(y + 0.01);
-    K.add('expFin', finRing(poly, y, skip));
+    K.add('expFin', finRing(poly, y, y < Y2 - 0.01 && poly === F ? (i) => skip(i) || inStretch(i) : skip));
     // where a lower roof meets a higher zone, the top fin of the lower zone also runs along the inner walls
   }
 
@@ -367,11 +411,13 @@ export async function build(ctx) {
 
   // --- entrances: aluminium-framed glass door groups in the ground-floor glazing + canopy fascia
   const S = signs(ctx);
-  const doorAt = (x, z, w, txt) => {
-    // nearest edge of the recessed ground glazing
+  const doorAt = (x, z, w, txt, terrace = false) => {
+    // nearest edge of the recessed ground glazing (terrace door: the recessed terrace glazing, floor at H_UP)
     let best = null;
-    for (let i = 0; i < Fg.length; i++) {
-      const a = Fg[i], b = Fg[(i + 1) % Fg.length], dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz;
+    const line = terrace ? Frec : Fg, y0 = terrace ? H_UP : 0, yTop = terrace ? Y2 : G;
+    for (let i = 0; i < line.length; i++) {
+      if (terrace && !inStretch(i)) continue;
+      const a = line[i], b = line[(i + 1) % line.length], dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz;
       const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L2));
       const px = a[0] + dx * t, pz = a[1] + dz * t, dd = Math.hypot(px - x, pz - z);
       if (!best || dd < best.d) { const Ls = Math.sqrt(L2); best = { d: dd, px, pz, tx: dx / Ls, tz: dz / Ls, nx: dz / Ls, nz: -dx / Ls }; }
@@ -381,17 +427,17 @@ export async function build(ctx) {
     const cx = e.px - e.nx * rc, cz = e.pz - e.nz * rc;
     for (let k = 0; k <= nd; k++) {
       const u = -w / 2 + (w * k) / nd;
-      K.box(0.12, 3.1, 0.18, cx + e.tx * u, 0.0, cz + e.tz * u, rot, 'metalGrey');
+      K.box(0.12, 3.1, 0.18, cx + e.tx * u, y0, cz + e.tz * u, rot, 'metalGrey');
     }
-    K.box(w + 0.3, 0.4, 0.22, cx, 3.1, cz, rot, 'metalGrey');
-    K.box(w + 0.3, 0.05, rc + 0.2, e.px - e.nx * rc / 2, 3.5, e.pz - e.nz * rc / 2, rot, 'metalGrey');   // vestibule head
-    for (const sgn of [-1, 1]) K.box(0.15, 3.5, rc, e.px + e.tx * sgn * (w / 2 + 0.15) - e.nx * rc / 2, 0, e.pz + e.tz * sgn * (w / 2 + 0.15) - e.nz * rc / 2, rot, 'metalGrey');
-    { const hw = w / 2 + 0.15; K.add('expLobby', wallRing([[e.px - e.tx * hw, e.pz - e.tz * hw], [e.px + e.tx * hw, e.pz + e.tz * hw], [e.px - e.nx * 0.01, e.pz - e.nz * 0.01]], 3.5, G - 0.05, { uScale: 6, vBase: 0, vScale: 5, filter: (k) => k === 0 })); }   // transom over the recess
-    K.add('expLobby', wallRing([[cx - e.tx * w / 2, cz - e.tz * w / 2], [cx + e.tx * w / 2, cz + e.tz * w / 2], [cx + e.tx * w / 2 - e.nx * 0.01, cz + e.tz * w / 2 - e.nz * 0.01]], 0, 3.1, { uScale: 6, vBase: 0, vScale: 5, filter: (i) => i === 0 }));
-    if (txt) S.add(txt, { x: e.px + e.nx * 0.2, y: 3.85, z: e.pz + e.nz * 0.2, rotY: rot, h: 0.42, style: 'letters' });
+    K.box(w + 0.3, 0.4, 0.22, cx, y0 + 3.1, cz, rot, 'metalGrey');
+    K.box(w + 0.3, 0.05, rc + 0.2, e.px - e.nx * rc / 2, y0 + 3.5, e.pz - e.nz * rc / 2, rot, 'metalGrey');   // vestibule head
+    for (const sgn of [-1, 1]) K.box(0.15, 3.5, rc, e.px + e.tx * sgn * (w / 2 + 0.15) - e.nx * rc / 2, y0, e.pz + e.tz * sgn * (w / 2 + 0.15) - e.nz * rc / 2, rot, 'metalGrey');
+    { const hw = w / 2 + 0.15; K.add('expLobby', wallRing([[e.px - e.tx * hw, e.pz - e.tz * hw], [e.px + e.tx * hw, e.pz + e.tz * hw], [e.px - e.nx * 0.01, e.pz - e.nz * 0.01]], y0 + 3.5, yTop - 0.05, { uScale: 6, vBase: y0, vScale: 5, filter: (k) => k === 0 })); }   // transom over the recess
+    K.add('expLobby', wallRing([[cx - e.tx * w / 2, cz - e.tz * w / 2], [cx + e.tx * w / 2, cz + e.tz * w / 2], [cx + e.tx * w / 2 - e.nx * 0.01, cz + e.tz * w / 2 - e.nz * 0.01]], y0, y0 + 3.1, { uScale: 6, vBase: y0, vScale: 5, filter: (i) => i === 0 }));
+    if (txt) S.add(txt, { x: e.px + e.nx * 0.2, y: y0 + 3.85, z: e.pz + e.nz * 0.2, rotY: rot, h: 0.42, style: 'letters' });
     return e;
   };
-  for (const [x, z, w, txt] of DOORS) doorAt(x, z, w, txt);
+  for (const [x, z, w, txt, terr] of DOORS) doorAt(x, z, w, txt, !!terr);
   // building name on the soffit fascia over the Columbus Ave entrance and toward the ISEC plaza
   {
     const along = (x, z, txt, h) => {
@@ -405,15 +451,19 @@ export async function build(ctx) {
       S.add(txt, { x: best.px + best.nx * 0.06, y: G + 0.62, z: best.pz + best.nz * 0.06, rotY: Math.atan2(best.nx, best.nz), h, style: 'letters' });
     };
     along(152.5, 320.8, 'Northeastern University  EXP', 0.5);
-    along(141.5, 270.5, 'Northeastern University  EXP', 0.5);
+    // (the ISEC-plaza side's cut-metal sign is on the terrace wall in site-isec-exp)
   }
 
   K.flush(ctx.scene);
   S.build(ctx.scene);
 
   // --- colliders, label
-  ctx.colliders.addPolygon(offset(F, -GROUND_IN + 0.2), 0, G);
-  ctx.colliders.addPolygon(F, G, HE);
+  // ground storey / recessed terrace: per vertex, the terrace glazing line on the stretch, else the lobby glazing / facade
+  const Fc0 = offset(F, -GROUND_IN + 0.2), FcR = offset(F, -REC + 0.2);
+  const onS = (i) => inStretch(i) || inStretch((i - 1 + F.length) % F.length);
+  ctx.colliders.addPolygon(F.map((q, i) => (onS(i) ? FcR[i] : Fc0[i])), 0, G);
+  ctx.colliders.addPolygon(F.map((q, i) => (onS(i) ? FcR[i] : q)), G, Y2 + 0.06);
+  ctx.colliders.addPolygon(F, Y2 + 0.06, HE);
   ctx.colliders.addPolygon(S1, HE, HL);
   ctx.colliders.addPolygon(T, HL, HT + 1);
   label(ctx, { name: 'Northeastern EXP', zh: '东北大学 EXP 科研大楼', poly: F, teleport: { x: 139, z: 362, yaw: (25 * Math.PI) / 180 } });

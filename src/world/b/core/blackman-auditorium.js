@@ -1,4 +1,7 @@
 // Blackman Auditorium — auditorium wing attached behind (south of) Ell Hall, between Ell and Curry Student Center.
+// GEOMETRY LIVES IN BLENDER (facade campaign 2026-12-23): research/buildings/blackman-auditorium/facades.py ->
+// assets/blender/core/blackman-auditorium.blend -> assets/glb/core/blackman-auditorium.glb. The meshes below are only
+// the ?noglb fallback; this module's job is colliders, the label and `replaces`.
 // Round-2 1:1 module (core region). Spec: research/buildings/blackman-auditorium/spec.md.
 // Massing = BPDA BOS-O6UAA-N726P-QWOHX (shared with Ell + Curry; only Blackman's part modelled): 7.8 m side wings over the
 // whole footprint, 15 m auditorium block in the middle, 12 m link to Ell, penthouse + bulkhead, AHU (Commons aerial 01).

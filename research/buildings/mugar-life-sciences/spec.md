@@ -111,3 +111,71 @@ Rebuilt headless from scripts in `.agent/mugar-life-sciences/bpy/` (`build.py` �
   ≈3.6 m at the south end); the world is flat.
 - **No window AC units** (several strips carry them in the 2019 photos); plaque text unreadable, not reproduced.
 - Real panes have cream sash frames; modelled with the kit's bright atlas glass.
+
+### North end corrected (2026-12-23, St Botolph round 4)
+- The OSM bump (136.0,-18.2)-(133.5,-22.8)-(141.6,-27.2)-(144.0,-22.7) is the St Botolph entrance stair + landing (BPDA ortho
+  tread stripes, owner photos 87-91), modelled in `site-st-botolph-way`. The wall is now the straight BPDA line
+  A (135.9,-18.15) - B (144.0,-22.7).
+- .blend: `.agent/mugar-life-sciences/bpy/north_wall.py` (exact boolean cut of the bump from mass/plinth/band/fascia/cap, straight
+  parapet + rings along A-B, f8's 2 narrow strips moved onto A-B at St Botolph way u -25.2 / -31.3 with no ground units:
+  the entrance span u -29.5..-26.5 stays clear), then `merge.py`, `blend2glb.py`.
+- JS: `fixNorth()` corrects the OSM polygon for the fallback mass and the colliders; f8 strips at the same two positions.
+
+### Round 5: facade campaign audit (2026-12-23, cloud session)
+Script: `research/buildings/mugar-life-sciences/facades.py` (headless, re-runnable: it restores the round-4 export meshes
+from the hidden snapshot collection `mugar_export_base` and re-applies the round-5 parts).
+
+**References re-checked.** All 3,833 Mapillary images within the box x −20…440, z −200…180 were scanned with a 2D
+line-of-sight test against every OSM footprint. The 2026-11 Huntington Ave panoramas that appear to face the W face
+(f9) and the courtyard faces (1027260797062210, 2346769816074559, 1148719747869310, 1350452870424143, 2652531788523962)
+show **Dodge Hall and Ell Hall** (ray test: Dodge at 15–60 m, Ell at 68 m on those bearings). Mugar is hidden behind
+them, as round 2 found. The usable references are still the 2019-12-08 Forsyth lane photos.
+
+**Poses solved** (`site-photo-match/pose_fit.py`, hfov fixed at 65.4° from the Mapillary camera focal 0.779, eye 1.4 m;
+landmarks = strip edges on the sill line at s from the north corner b (183.3, −45.0), 2.9 m):
+| photo | landmarks | game pose (x, feet y, z, yaw, pitch, vfov 4:3) | rms |
+|---|---|---|---|
+| 301354304901571 | 8 strip edges (strips 1–4) | 192.98, −0.28, −49.82, 158.7, 8.4, 51.3 | 0.91 % |
+| 3930253160384717 | corner + 7 strip edges | 194.62, −0.28, −52.69, 139.6, 8.2, 51.3 | 1.00 % |
+| 470993570675797 | 9 strip edges (strips 2–6) + S corner coping | 193.32, −0.28, −47.83, 173.1, 7.5, 51.3 | 0.88 % |
+The Mapillary GPS of all three is 7–9 m south of the solved positions. In 470993570675797 the rightmost strip is strip 2:
+k = 3 fits slightly better (0.59 %), but only k = 2 puts the brown panel under strip 2 and a window under strip 3, as the two
+corner photos show.
+
+**Audit, NE face f3 (element by element, photo vs game at the solved poses):**
+| element | photo | rounds 2–4 | round 5 |
+|---|---|---|---|
+| strip count / widths / piers | 12 × 2.22 m, piers 1.23, corners 2.46 | same | pass (landmark residuals ≤ 20 px) |
+| strip sill / stone band | band top 2.83–2.90 m (back-projected) | 2.9 m | pass |
+| louvre rows, 2-light frames, transoms | yes | yes | pass |
+| ground-storey units (windows, brown panels) | heads 1.25–1.37 m, sills 0.24–0.45 m (5 units, 2 photos) | 0.52–2.05 m | **fixed**: heads lowered to 1.35 m (all 59 units; sills kept), upper opening closed with flush brick |
+| grilles under the band | 2.09–2.34 m | 2.22–2.48 m | pass (within 0.13 m) |
+| areaway well + pipe railing, strip 1 (north end) | yes, only one on f3 | missing | **added**: well s 1.95–5.20 m, 1.20 m deep, concrete curb 0.20 × 0.15, top + mid rail 1.07 / 0.55 m, 5 posts |
+| window AC units | 5 located | missing | **added** (s, centre y): (9.92, 12.5), (14.47, 11.7), (37.52, 16.1), (37.52, 11.6), (40.97, 7.5). The (14.5, 11.7) unit is seen in two photos and lands within 0.2 m. The far three are ±1 light. |
+| coping, parapet height, corner | yes | yes | pass |
+| grade | falls ≈1 m to the north end | flat world | accepted (site owner's ground) |
+
+N face f4 (oblique only, 3930253160384717 / 1217269238691616): narrow strips and the service door match. Ground units are
+lowered with the rest.
+
+**Facades with NO reference (do not invent; lead to ask the owner):**
+- f0, S face, 40 m on the Science Quad;
+- f9, W face, 42 m on the Blackman service yard;
+- courtyard faces f5 / f6 / f7;
+- short ends f1, f2, f8, f10, f11.
+
+They keep the f3 system by inference, now with the measured ground-unit height. Owner photos wanted: the S face from the
+Science Quad (stand at the quad centre, face north-west), the W face from the Blackman yard (face east), and the
+courtyard from its open NNW end (face south-east).
+
+**Budget:** GLB 34,292 → 35,408 tris (+1,116), 10 → 10 primitives / draw calls. Whole-scene draw calls at the
+301354304901571 pose: 468 before, 468 after. GLB 1.27 → 1.28 MB.
+**Compares:** `compare/compare-f3-ne-whole-face-470993570675797.png`, `compare/compare-f3-ne-north-half-301354304901571.png`,
+`compare/compare-f3f4-north-corner-3930253160384717.png`. In the corner compare the game camera is 1.5 m forward of the
+solved pose, because a street object (not Mugar) stands at it.
+
+**Detail by height (lead update 4318e11).** Triangles by zone (face centre height): A (< 8 m) 14,355 · B (8–12 m) 10,102 ·
+C (> 12 m) 10,907. Round-5 additions: the well, railing and ground units are zone A, and the AC units are plain boxes.
+The zone-C strips keep their transoms and louvre slats, because the photos show the pane grid and the louvre stripes
+on the upper floors (that is the facade's read from the lane). Strip transoms and slats above 12 m are the place to cut
+about 5k tris if the lead wants it.

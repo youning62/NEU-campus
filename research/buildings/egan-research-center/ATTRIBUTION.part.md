@@ -1,0 +1,5 @@
+- egan-research-center (facade campaign 2026-12-23): Wikimedia Commons "Egan Research Center, Northeastern University.jpg" — Piotrus — CC BY-SA 2.5 — https://commons.wikimedia.org/wiki/File:Egan_Research_Center,_Northeastern_University.jpg — NW entrance bay; embedded in compare/compare-f2-entrance-commons-piotrus.png
+- egan-research-center: Wikimedia Commons "ISEC Bridge at Snell Library.jpg" — Edward Orde — CC BY-SA 4.0 — N corner drum and facade 1 (seen via the earlier committed compare-f1-ncorner-commons.png)
+- egan-research-center: Wikimedia Commons "Ruggles station aerial view, December 2018.JPG" — Pi.1415926535 — CC BY-SA 3.0 — SE curtain wall, lettering band, cooling-tower court (earlier round; compare-f5-se-oblique-commons.png)
+- egan-research-center: Mapillary images 1335139865352524, 1616264810181043, 2021164405237458 (2026-11-23), 774606943237807 (2017-10-10) — CC-BY-SA 4.0, Mapillary contributors — SW/Raytheon junction context, NW face (unusable: blurred, behind trees)
+- egan-research-center: BPDA 3D massing BOS-VGVSI-F9V8E-FM5VY and 2023 orthophoto — PDDL

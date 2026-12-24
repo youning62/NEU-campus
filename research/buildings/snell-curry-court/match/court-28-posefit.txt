@@ -1,0 +1,21 @@
+pose  x 98.80  z 84.52  eye 1.56  yaw 126.7  pitch 3.9  hfov 106.0
+  Snell tower right (W) corner, roof 22.8 du     +7  dv    -15
+  Snell tower left corner, roof 22.8 du     +1  dv    -21
+  Snell green sculpture column       du     -2  dv    n/a
+  4-step stair bottom step, centre   du    -29  dv     +0
+  lamp 5 with yellow/red banners (88.9,117.0), globe du     -5  dv    +46
+  4-step stair top, centre           du    +45  dv     +3
+rms 31.0 px = 1.55 % of width  -> CHECK
+shot.mjs cam (feet y, vfov for 16:9): 98.80,0.00,84.52,126.7,3.9,73.5
+  project island S end curb top outer (photo u455 v843) u   600  v   687
+  project lamp 2 old (86.4,89.6) globe u  1191  v   434
+  project lamp 2 new (87.6,83.4) globe u  1672  v   335
+  project lamp 1 (93.9,78.0) globe     u 29462  v -8620  (outside frame)
+  project lamp 6 (97.7,86.5) globe     u   687  v  -276
+  project lamp 5 banners (88.9,117.0) globe u   447  v   541
+  project bins (88.1,94.1) base        u   931  v   669
+  project bollard (94.4,86.8) base     u  1125  v   777
+  project bollard (91.0,88.9) base     u  1098  v   703
+  project bollard (95.9,94.0) base     u   440  v   713
+  project island N tip                 u  3194  v  1106  (outside frame)
+  project BigBelly pair (88.1,94.1) base (photo u970 v707; placed from court-27, so a check here) u   931  v   669

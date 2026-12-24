@@ -1,0 +1,1 @@
+- 309-311-huntington facades (2026-12 facade campaign): Mapillary images 1018165931336109, 1496008085735245, 1583391730258030, 1872161410635178, 1904621210949108, 2646988972431086, CC-BY-SA 4.0 (contributors via mapillary.com), used as modelling references and in `research/buildings/309-311-huntington/compare/`; BPDA 3D massing + 2023 ortho (PDDL).

@@ -7,6 +7,9 @@
 // the east half (BPDA 22.5 eave / 25.5 inner roof), light rooftop screens + units, Field St (SE) entrance (inferred).
 // Main reference: Commons "West Village B, Northeastern University.jpg" (Edward Orde, CC BY-SA 4.0) = quad facade.
 // No street-level imagery exists within ~78 m (Mapillary) -> N / E / S faces from BPDA + aerials only (see spec.md).
+// Facade campaign (2026-12): the game geometry is the GLB assets/glb/westvillage/west-village-b.glb, modelled in Blender by
+// research/buildings/west-village-b/facades.py (real recessed openings, frames, mullions, sills). The meshes below are only the
+// ?noglb fallback; colliders, labels and the teleport here stay authoritative.
 import * as THREE from 'three';
 import { getKit } from './_kit/index.js';
 import { pointInPoly } from '../../../core/util.js';

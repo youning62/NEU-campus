@@ -47,3 +47,49 @@ Kariotis Hall (`w181027881`) is the curved brick building ~10 m west: **no party
 ## Night
 Strip panes split into `glassDockser` (dims) and `glassLitDockser` (glow) per floor section, ~35% lit; pavilion glass lit;
 downlights in the pavilion soffit (`lampDockser`).
+
+## Facade campaign rebuild (2026-12-23)
+Generator: `research/buildings/dockser-hall/facades.py` (headless bpy, re-runnable; shared kit `facadelib.py`).
+`blender -b --python research/buildings/dockser-hall/facades.py` writes the .blend from scratch, then
+`tools/blender/blend2glb.py` exports the GLB. All the measurements above are used unchanged.
+
+What is modelled as geometry (no photo textures):
+- Brick wall surfaces with every strip window cut out, 0.25 m brick reveals (jambs, head) and an aluminium sill flashing.
+- Strip units: 70 mm dark frame, glass set back in the frame, transoms at 1.70/3.00/5.85/7.10/9.60/10.85/13.35/14.60,
+  heavier 0.28 m spandrel bars at the slab lines 4.60/8.35/12.10. Strip 10 on the south face starts on the pavilion roof.
+- 0.30 m concrete base course 2 cm proud; aluminium coping 18.85-19.10, 6 cm proud, capping the parapet; parapet inner faces.
+- Pavilion: curb and head rails, 1.25 m mullion grid, transom at 3.05-3.12, double door (centre 4.1 m from Forsyth) with
+  leaves, glass and push bars, roof slab with dark fascia and 0.9 m overhang, light soffit, 5 downlights (`lampDockser`).
+- North terrace (+1.05), 7-riser stair and cheek wall, black picket railings (127 mm pitch, posts at 2.4 m).
+- Roof: membrane, fan enclosure with 12 fan shrouds, louvred screen around the mechanical yard (ribs at 0.6 m) with
+  5 packaged units, hatch and skylight.
+
+Materials (one draw call each): brick_white, concrete_base, aluminium_coping, aluminium_bronze_dark, glass_blue,
+glassLit_blue, roof_membrane, metal_fascia_grey, mech_equipment, concrete, steel_black, lampDockser.
+
+Budget: before 12,280 tris / 11 draw calls (GLB primitives); after 10,834 tris / 12 draw calls (medium budget 40k).
+Same-pose scene totals at the south pose: 315 calls before and after.
+
+Compares (`compare/`): south (f1_0), south-night, forsyth (f2_1), north-forsyth (f3_0), west (f0_0, mostly hidden by Kariotis).
+The f2_0 pano pose is several metres off (the pavilion appears in the wrong place), so it is not used for a compare.
+
+References per facade:
+| facade | reference |
+|---|---|
+| Forsyth (E) | Mapillary f2_0, f2_1, f2_2 (close/oblique), f3_1, f3_2 |
+| south | Mapillary f1_0 (frontal) |
+| north | Mapillary f2_1, f3_0 (oblique, partly behind trees) |
+| west | Mapillary f0_0 (S end only, behind Kariotis) |
+
+**Missing references (not invented, ask the owner):**
+- West face north of f0_0: no frontal view. The strip count (13) is inferred from symmetry and the Esri spacing.
+  f0_0 also shows a dark low opening (louvre or service door) at the S end of the west face that is not modelled.
+- North face: no frontal view; the exact terrace/stair plan is inferred. f3_0 suggests a taller retaining wall and a wider
+  terrace than modelled.
+- Roof equipment heights: from BPDA only.
+
+### Detail by height (lead update, 2026-12-23)
+`facadelib.window` applies the brief's zones by sill height: zone A (< 8 m) full detail; zone B (8-11 m, floor 3) frame
++ main mullions, no transoms/meeting rails; zone C (>= 11 m, floor 4+) one inset panel with a simple frame and dark
+glass, no mullions. Window counts, positions, depths and colours are unchanged.
+Dockser: strip transoms above 11 m dropped (the slab bars stay as relief). Now 10,098 tris / 12 draw calls.

@@ -30,6 +30,9 @@ import gPit from '../../../../assets/glb/props/grate-pit.glb';
 import gGrass from '../../../../assets/glb/props/planting-grass.glb';
 import gHedge from '../../../../assets/glb/props/planting-hedge.glb';
 import { ARCH, buildArch, treeMaterial, impostorGeometry, impostorMaterial, pitTexture, pitGeometry } from './treegeo.js';
+import { getSeason, onSeason } from '../../../core/season.js';
+import { loadBare } from '../../lib/bareTrees.js';
+import { treeColor, LEAF_ALPHA, EVERGREEN_ARCH, bareImpostorAtlas } from './seasons.js';
 
 export const name = 'greenery';
 export const disables = ['streetTrees', 'osmTrees', 'grates', 'parkTrees', 'campusTrees', 'pathTrees'];
@@ -450,6 +453,20 @@ export async function build(ctx, S) {
   if (/nogreen/.test(globalThis.location?.search || '')) { console.log(`[greenery] trees ${all.length} (?nogreen: meshes skipped, for budget A/B)`); return; }
   const mat = treeMaterial();
   const reg = (b) => { S.updaters.push(b); return b; };
+  // seasons (src/core/season.js): it.c0 = authored (summer) colour; it.col is rewritten per season, bands re-read it
+  for (const it of all) it.c0 = it.col.clone();
+  const season0 = getSeason();
+  for (const it of all) treeColor(it, season0, it.col);
+  // deciduous species get their own copy of the tree material (same shader program, same draw calls) so the seasonal
+  // leaf-card cut-off (thinner crowns in autumn) leaves spruce, hedges and grasses alone
+  const matD = mat.clone(); matD.onBeforeCompile = mat.onBeforeCompile; matD.customProgramCacheKey = mat.customProgramCacheKey;
+  matD.alphaTest = LEAF_ALPHA[season0];
+  const leafy = [], bare = [], planting = [];   // gated bands: leafy deciduous (off in winter) / bare (winter only)
+  const gate = (b, on) => {
+    const up = b.update; b.on = on;
+    b.update = function (px, pz) { this._px = px; this._pz = pz; if (!this.on) { this.mesh.count = 0; this.mesh.visible = false; return; } up.call(this, px, pz); };
+    return b;
+  };
   // geometry: per-species Blender models (assets/blender/props/tree-*.blend -> assets/glb/props/tree-*.glb) through the
   // lead's shared loader: near model < NEAR m, LOD1 model NEAR..MID m (one material each, swapped for the shared tree
   // material). Beyond MID: one procedural impostor mesh. JS geometry (treegeo.js) only as the ?noglb / failure fallback.
@@ -499,18 +516,38 @@ export async function build(ctx, S) {
   };
   for (let i = 0; i < ARCH.length; i++) {
     if (!lists[i].length) continue;
-    const P = await prop(GLB[i], mat);
+    const P = await prop(GLB[i], EVERGREEN_ARCH.has(i) ? mat : matD);
     if (P && P.far.length) {
       const only = NEAR_ONLY.has(i);
       for (const it of lists[i]) { const L = inCampus(it.x, it.z) ? LOD_IN : LOD_OUT; it.bn = only ? L.nearOnly : L.near; it.bf = only ? it.bn : L.mid; it.r0 = it.bf; it.bn2 = it.bn * it.bn; it.bf2 = it.bf * it.bf; }
       const bands = placeProp(ctx, S, P, lists[i], { name: 'tree-' + NAMES[i], rMax: only ? NEAR2 : NEAR, farMax: only ? 0 : MID, castShadow: true });
       for (const b of bands) perItemBand(b);
+      if (!EVERGREEN_ARCH.has(i)) {
+        for (const b of bands) leafy.push(gate(b, season0 !== 'winter'));
+        // winter: bare treekit model of the same species, same per-tree transform and LOD limits
+        try {
+          const B = await loadBare(ctx, NAMES[i]);
+          if (B) {
+            const bb = placeProp(ctx, S, { near: [B.near], far: B.far && !only ? [B.far] : [] }, lists[i], { name: 'tree-' + NAMES[i] + '-bare', rMax: only ? NEAR2 : NEAR, farMax: only ? 0 : MID, castShadow: true });
+            for (const b of bb) { perItemBand(b); bare.push(gate(b, season0 === 'winter')); }
+          }
+        } catch (e) { console.error('[greenery] bare model', NAMES[i], e); }
+      } else for (const b of bands) planting.push(b);
       nGlb++; continue;
     }
     reg(new Banded(ctx.scene, buildArch(i, 'near'), mat, lists[i], { rMax: NEAR, castShadow: true, name: 'greenery-near-' + i }));
     reg(new Banded(ctx.scene, buildArch(i, 'mid'), mat, lists[i], { rMin: NEAR, rMax: MID, castShadow: true, name: 'greenery-mid-' + i }));
   }
-  reg(new FarBanded(ctx.scene, impostorGeometry(), impostorMaterial(), all, 0, FAR)); // per-item start (it.r0)
+  const impMat = impostorMaterial(), impMap = impMat.map;
+  let impBare = null;
+  const far = reg(new FarBanded(ctx.scene, impostorGeometry(), impMat, all, 0, FAR)); // per-item start (it.r0)
+  // winter: bare crowns are see-through (everything behind them is drawn too), so deciduous trees hand over to the
+  // (bare) impostors at BARE_MID m instead of the LOD1 distance (keeps winter frame time near the leafy seasons)
+  const BARE_MID = 100;
+  for (const it of all) { it.bf0 = it.bf ?? MID; }
+  const bandsFor = (s) => { for (const it of all) { if (EVERGREEN_ARCH.has(it.a) || it.bn == null) continue; const bf = s === 'winter' ? Math.max(it.bn, Math.min(it.bf0, BARE_MID)) : it.bf0; it.bf = bf; it.bf2 = bf * bf; it.r0 = bf; } };
+  const impostorFor = (s) => { if (s === 'winter') impBare = impBare || bareImpostorAtlas(impMap); impMat.map = s === 'winter' ? impBare : impMap; impMat.needsUpdate = true; bandsFor(s); };
+  impostorFor(season0);
   // grates + pits (Blender props' geometry, baked per instance) + bed rims / mulch: ONE static mesh (pit atlas) = 1 call
   const pitMat = new THREE.MeshStandardMaterial({ map: pitTexture(), roughness: 0.9, metalness: 0.1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   {
@@ -534,7 +571,24 @@ export async function build(ctx, S) {
   for (const [bytes, items, name] of [[gGrass, grassItems, 'planting-grass'], [gHedge, hedgeItems, 'planting-hedge']]) {
     if (!items.length) continue;
     const P = await prop(bytes, mat);
-    if (P) placeProp(ctx, S, { near: P.near, far: [] }, items, { name, rMax: 90, castShadow: name === 'planting-hedge' });
+    if (P) planting.push(...placeProp(ctx, S, { near: P.near, far: [] }, items, { name, rMax: 90, castShadow: name === 'planting-hedge' }));
   }
+  // ornamental grasses in the beds turn straw in winter / tan in autumn (hedges: evergreen, unchanged)
+  for (const it of grassItems) it.c0 = it.col.clone();
+  const GRASS_K = { spring: [0.92, 1.1, 0.85], summer: [1, 1, 1], autumn: [1.7, 1.0, 0.6], winter: [1.9, 1.08, 0.75] };
+  const grassFor = (s) => { const k = GRASS_K[s]; for (const it of grassItems) it.col.setRGB(it.c0.r * k[0], it.c0.g * k[1], it.c0.b * k[2]); };
+  grassFor(season0);
+  onSeason((s) => {
+    const t0 = performance.now();
+    for (const it of all) treeColor(it, s, it.col);
+    grassFor(s);
+    matD.alphaTest = LEAF_ALPHA[s]; matD.needsUpdate = true;
+    for (const b of leafy) b.on = s !== 'winter';
+    for (const b of bare) b.on = s === 'winter';
+    impostorFor(s);
+    const p = ctx.player?.pos;
+    for (const b of [...leafy, ...bare, ...planting, far]) b.update(p ? p.x : b._px ?? 0, p ? p.z : b._pz ?? 0);
+    console.log(`[season] greenery -> ${s}: ${all.length} trees, ${bare.length} bare bands, ${(performance.now() - t0).toFixed(0)} ms`);
+  });
   console.log(`[greenery] trees ${all.length} [blender glb species ${nGlb}/${ARCH.length}] (bprd ${stats.bprd}, ortho ${stats.ortho}, osm ${stats.osm}, private ${stats.private}, campus ${stats.campus} in ${stats.flagged} flagged keep-outs [${stats.campusWhy || '-'}], fill ${stats.fill}; lidar-sized ${stats.lidar}) per-arch ${lists.map((l) => l.length).join('/')}, grates ${grates.length}, pits ${pits.length} (empty ${stats.pits}); reservation ${stats.reservation} (${stats.rsv || '-'}); beds ${stats.beds} (skipped on site ground ${stats.bedSkip}), yard segments ${stats.yards}, grasses ${grassItems.length}, hedge/shrub units ${hedgeItems.length}; rejected keepOut ${stats.keepOut} building ${stats.building} road ${stats.road}; crowns clamped ${stats.clamped}; shopfront moved ${stats.shopMoved} dropped ${stats.shop}`);
 }

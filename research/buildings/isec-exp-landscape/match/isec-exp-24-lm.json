@@ -1,0 +1,133 @@
+{
+ "image": [
+  2000,
+  1125
+ ],
+ "note": "photo 24, round 7 (site-photo-match). Tower = isec-bridge.js ELEV_C (74.60,191.90), axes parallel to Snell's SW-wing west wall (BPDA), size L 4.56 x W 4.4 from a joint fit with snell-42's tower roof corners (scratch fitWL; snell-42 pose from research/buildings/snell-library/match/snell-42-pose.json; snell-42 corner residuals +23/-8 and -31/-16 px at W 4.4). Landmarks: tower NW + SW corner edges, vanishing points of the W- and N-face panel joints (3 km far points), door threshold, portal head top and outer edges. Eye free. Round 10: the three guard post tops are added as landmarks (the round-9 fit put the eye only 1.16 m above the 4.15 deck, so the near rail sat about 100 px high). Eye free; the result must lie in 1.3-1.8 m above the deck.",
+ "guess": {
+  "x": 65.9,
+  "z": 190.2,
+  "eye": 5.33,
+  "yaw": 249,
+  "pitch": 1.2,
+  "hfov": 61
+ },
+ "landmarks": [
+  {
+   "name": "tower NW corner (vertical edge)",
+   "x": 71.586,
+   "z": 190.924,
+   "y": 6.5,
+   "u": 590
+  },
+  {
+   "name": "tower SW corner (vertical edge; Snell precast starts behind it)",
+   "x": 73.732,
+   "z": 194.947,
+   "y": 6.0,
+   "u": 1312
+  },
+  {
+   "name": "VP of tower W-face joints (+U, 3 km)",
+   "x": 1483.7,
+   "z": 2837.8,
+   "y": 5.33,
+   "u": 2454,
+   "v": 598
+  },
+  {
+   "name": "VP of tower N-face joints (+V, 3 km)",
+   "x": 2718.5,
+   "z": -1221.2,
+   "y": 5.33,
+   "u": -964,
+   "v": 598
+  },
+  {
+   "name": "door threshold (leaves centre)",
+   "x": 72.48,
+   "z": 192.6,
+   "y": 4.15,
+   "u": 969,
+   "v": 881
+  },
+  {
+   "name": "portal head top centre",
+   "x": 72.687,
+   "z": 192.988,
+   "y": 6.8500000000000005,
+   "u": 1030,
+   "v": 240
+  },
+  {
+   "name": "portal N outer edge",
+   "x": 72.141,
+   "z": 191.965,
+   "y": 5.5,
+   "u": 860
+  },
+  {
+   "name": "portal S outer edge",
+   "x": 73.233,
+   "z": 194.012,
+   "y": 5.5,
+   "u": 1200
+  },
+  {
+   "name": "near guard front post top (LC0, rail 1.07 above the 4.15 landing)",
+   "x": 69.22,
+   "z": 191.92,
+   "y": 5.22,
+   "u": 1172,
+   "v": 745
+  },
+  {
+   "name": "near guard deck-edge post top (LCN)",
+   "x": 70.49,
+   "z": 191.23,
+   "y": 5.22,
+   "u": 750,
+   "v": 678
+  },
+  {
+   "name": "light-well guard deck-end post top (LC3)",
+   "x": 69.9,
+   "z": 194.21,
+   "y": 5.22,
+   "u": 1781,
+   "v": 667
+  }
+ ],
+ "project": [
+  {
+   "name": "glass screen S post (photo 415-440)",
+   "x": 71.313,
+   "z": 190.412,
+   "y": 6.0
+  },
+  {
+   "name": "glass screen N post outer (photo 165)",
+   "x": 70.941,
+   "z": 189.715,
+   "y": 6.0
+  },
+  {
+   "name": "landing N guard foot at face LAND_U0 (photo 762,1035)",
+   "x": 71.945,
+   "z": 191.639,
+   "y": 4.15
+  },
+  {
+   "name": "landing S guard foot at face LAND_U1 (photo 1265,875)",
+   "x": 73.714,
+   "z": 194.957,
+   "y": 4.15
+  },
+  {
+   "name": "Snell SW wing NW corner, deck level (BPDA)",
+   "x": 74.08,
+   "z": 195.67,
+   "y": 4.15
+  }
+ ]
+}

@@ -1,0 +1,144 @@
+{
+ "image": [
+  2000,
+  1125
+ ],
+ "guess": {
+  "x": 99.5,
+  "z": 88.5,
+  "eye": 1.2,
+  "yaw": 140,
+  "pitch": 0,
+  "hfov": 106
+ },
+ "fixed": {
+  "hfov": 106.0,
+  "eye": 1.56,
+  "x": 98.8,
+  "z": 84.52
+ },
+ "note": "Round 10: x,z held at the round-7 refit spot (98.80,84.52): the free fit (99.09,83.10, 1.48 %) puts the camera 0.9 m from a Curry stone pier at (98.3,83.4) that would fill the frame centre, which the photo does not show. Round 10: landmark y are absolute game heights; eye is the absolute eye height. Free eye runs away (2.51 m); fixed at 1.56 = the model walk at the camera (~-0.04) + 1.6. The round-7 walk-relative datum (-0.45) put the camera 0.5 m under the model walk once the shot camera stopped clamping. y in game metres; camera stands on the lowered walk (feet ~YC -0.53 .. -0.35), eye 1.6 above it: landmark y below are game heights + 0.45 so the eye datum is the walk at -0.45; ultra-wide (0.5x) lens, hfov free; hfov fixed 106 (iPhone 0.5x, free fit 107.6); island S-end curb and stair-top moved to project: with them the fit is BAD (they disagree with the far landmarks by 100+ px -> plan check); round 7: refit with the stair top as a landmark (coordinator), bins moved to project (their plan position came from court-27)",
+ "landmarks": [
+  {
+   "name": "Snell tower right (W) corner, roof 22.8",
+   "x": 61.2,
+   "z": 128.0,
+   "y": 22.8,
+   "u": 830,
+   "v": 350
+  },
+  {
+   "name": "Snell tower left corner, roof 22.8",
+   "x": 68.2,
+   "z": 136.3,
+   "y": 22.8,
+   "u": 690,
+   "v": 352
+  },
+  {
+   "name": "Snell green sculpture column",
+   "x": 75.9,
+   "z": 132.4,
+   "y": 2.05,
+   "u": 605
+  },
+  {
+   "name": "4-step stair bottom step, centre",
+   "x": 95.65,
+   "z": 96.0,
+   "y": -0.53,
+   "u": 430,
+   "v": 785
+  },
+  {
+   "name": "lamp 5 with yellow/red banners (88.9,117.0), globe",
+   "x": 88.9,
+   "z": 117.0,
+   "y": 3.84,
+   "u": 452,
+   "v": 505
+  },
+  {
+   "name": "4-step stair top, centre",
+   "x": 94.6,
+   "z": 96.0,
+   "y": 0.07,
+   "u": 455,
+   "v": 722
+  }
+ ],
+ "project": [
+  {
+   "name": "island S end curb top outer (photo u455 v843)",
+   "x": 93.9,
+   "z": 94.75,
+   "y": 0.6
+  },
+  {
+   "name": "lamp 2 old (86.4,89.6) globe",
+   "x": 86.4,
+   "z": 89.6,
+   "y": 4.7
+  },
+  {
+   "name": "lamp 2 new (87.6,83.4) globe",
+   "x": 87.6,
+   "z": 83.4,
+   "y": 4.7
+  },
+  {
+   "name": "lamp 1 (93.9,78.0) globe",
+   "x": 93.9,
+   "z": 78.0,
+   "y": 4.2
+  },
+  {
+   "name": "lamp 6 (97.7,86.5) globe",
+   "x": 97.7,
+   "z": 86.5,
+   "y": 4.2
+  },
+  {
+   "name": "lamp 5 banners (88.9,117.0) globe",
+   "x": 88.9,
+   "z": 117.0,
+   "y": 4.2
+  },
+  {
+   "name": "bins (88.1,94.1) base",
+   "x": 88.1,
+   "z": 94.1,
+   "y": 0.52
+  },
+  {
+   "name": "bollard (94.4,86.8) base",
+   "x": 94.4,
+   "z": 86.8,
+   "y": 0.52
+  },
+  {
+   "name": "bollard (91.0,88.9) base",
+   "x": 91.0,
+   "z": 88.9,
+   "y": 0.52
+  },
+  {
+   "name": "bollard (95.9,94.0) base",
+   "x": 95.9,
+   "z": 94.0,
+   "y": 0.52
+  },
+  {
+   "name": "island N tip",
+   "x": 95.0,
+   "z": 82.0,
+   "y": 0.6
+  },
+  {
+   "name": "BigBelly pair (88.1,94.1) base (photo u970 v707; placed from court-27, so a check here)",
+   "x": 88.1,
+   "z": 94.1,
+   "y": 0.52
+  }
+ ]
+}

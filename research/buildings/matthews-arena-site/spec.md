@@ -34,3 +34,11 @@ visible `matthews_site` = applied + joined, 7 materials = 7 draw calls, 22.1k tr
 - Phase = excavation paused / early foundation (no imagery inside the fence). Equipment layout is invented but modest.
 - Pit depth is visual only (see the engine limit above).
 - The 351-367 Mass Ave building is still the legacy OSM box (grey). It hides most of the site from the compare pose.
+
+## Facade campaign (2026-12-23)
+There is no building facade to model: Matthews Arena was demolished in Feb-Mar 2026 and the lot is a fenced excavation
+(see above). This round leaves the .blend and GLB unchanged (7 draw calls, 22.1k tris).
+- Its build script `.agent/matthews-arena-site/build_blend.py` was never committed, because `.agent/` is gitignored, so
+  it is not re-runnable from the repo. The .blend (hidden `src` collection with live modifiers) is the source of truth.
+- Open, for the owner: a 2026 photo from St Botolph St or Gainsborough St showing the site inside the fence (pit depth,
+  equipment, any new foundation work, the windscreen on the St Botolph fence).

@@ -1,0 +1,180 @@
+{
+ "image": [
+  2000,
+  1125
+ ],
+ "guess": {
+  "x": 190,
+  "z": 120,
+  "eye": 5.2,
+  "yaw": 90,
+  "pitch": -12,
+  "hfov": 70
+ },
+ "landmarks": [
+  {
+   "name": "booth window frame TL",
+   "x": 180.84,
+   "z": 125.61,
+   "y": 2.12,
+   "u": 213,
+   "v": 628
+  },
+  {
+   "name": "booth window frame TR",
+   "x": 180.57,
+   "z": 124.01,
+   "y": 2.12,
+   "u": 452,
+   "v": 622
+  },
+  {
+   "name": "booth window frame BL",
+   "x": 180.84,
+   "z": 125.61,
+   "y": 1.05,
+   "u": 215,
+   "v": 775
+  },
+  {
+   "name": "booth window frame BR",
+   "x": 180.57,
+   "z": 124.01,
+   "y": 1.05,
+   "u": 452,
+   "v": 768
+  },
+  {
+   "name": "booth front corner R, base",
+   "x": 180.5,
+   "z": 123.73,
+   "y": 0.0,
+   "u": 492,
+   "v": 925
+  },
+  {
+   "name": "concrete pier near, base",
+   "x": 171.75,
+   "z": 122.85,
+   "y": 0.0,
+   "u": 822,
+   "v": 700
+  },
+  {
+   "name": "delineator, base",
+   "x": 172.3,
+   "z": 122.1,
+   "y": 0.0,
+   "u": 845,
+   "v": 725
+  },
+  {
+   "name": "Snell dock recess N corner, floor",
+   "x": 139.7,
+   "z": 132.5,
+   "y": -0.47,
+   "u": 810,
+   "v": 470
+  },
+  {
+   "name": "reclining figure",
+   "x": 159.0,
+   "z": 105.6,
+   "y": 0.2,
+   "u": 1720,
+   "v": 568
+  },
+  {
+   "name": "harp figure base (site-core round-6 position 158.6,111.94)",
+   "x": 158.6,
+   "z": 111.94,
+   "y": 0.4,
+   "u": 1395,
+   "v": 485
+  },
+  {
+   "name": "booth front wall corner L, top",
+   "x": 180.87,
+   "z": 125.9,
+   "y": 2.4,
+   "u": 178,
+   "v": 612
+  },
+  {
+   "name": "booth front wall corner R, top",
+   "x": 180.5,
+   "z": 123.73,
+   "y": 2.4,
+   "u": 488,
+   "v": 598
+  }
+ ],
+ "dropped": {
+  "booth eave corners": "photo eave overhang ~1.7 m half-width vs 1.3 in the site-core booth model (du +56/-51)",
+  "road-closed sign": "dv -104 px at every pose: site-core sign position/height disagrees with the photo",
+  "far concrete pier": "du -89..-131 px at every pose: plan position disagrees with the photo"
+ },
+ "project": [
+  {
+   "name": "truck1 centre",
+   "x": 149.61,
+   "z": 132.78,
+   "y": -0.47
+  },
+  {
+   "name": "truck2 centre",
+   "x": 151.72,
+   "z": 136.92,
+   "y": -0.47
+  },
+  {
+   "name": "compactor",
+   "x": 148.81,
+   "z": 135.82,
+   "y": -0.47
+  },
+  {
+   "name": "chiller1",
+   "x": 144.15,
+   "z": 130.0,
+   "y": -0.47
+  },
+  {
+   "name": "chiller2",
+   "x": 145.2,
+   "z": 132.05,
+   "y": -0.47
+  },
+  {
+   "name": "scrim end0",
+   "x": 147.03,
+   "z": 126.63,
+   "y": -0.47
+  },
+  {
+   "name": "scrim end1",
+   "x": 149.49,
+   "z": 131.43,
+   "y": -0.47
+  }
+ ],
+ "plan_stair": {
+  "top_sd": [
+   -38.5,
+   56.0
+  ],
+  "foot(pad end)": [
+   182.7,
+   123.0
+  ],
+  "bearing": 120.3,
+  "up0": 0.5,
+  "upN": 7,
+  "yPlat": 2.34,
+  "land": 3.32,
+  "n": 13,
+  "mainEnd": 6.92,
+  "L": 11.516,
+  "camera_t": 2.82
+ }
+}

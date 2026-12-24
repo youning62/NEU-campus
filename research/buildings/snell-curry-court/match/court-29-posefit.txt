@@ -1,0 +1,16 @@
+pose  x 112.83  z 112.46  eye 1.54  yaw 48.1  pitch 5.9  hfov 74.0
+  4-step stair foot, centre          du     +5  dv     -2
+  4-step stair top, centre           du     +5  dv     +4
+  Curry corner column (W(-11.85,17.2)) = photo big column, base du    +11  dv     -7
+  Curry corner column, soffit (BPDA roof 4.5) du    -19  dv    n/a
+  round 9 path stair: granite drum on the near cheek, top centre (106.63,108.59) du    +18  dv    +21
+  round 9 path stair: top step nose, centre (F + 4 treads SW) du    -21  dv    -17
+rms 18.7 px = 0.93 % of width  -> OK
+shot.mjs cam (feet y, vfov for 16:9): 112.83,0.00,112.46,48.1,5.9,45.9
+  project SE planter SE tip            u  1089  v   949
+  project Hayden SE corner, roof       u  1437  v   152
+  project sunken-landing curved stair  u  1879  v   748
+  project round 7 outer corner column W(-13.0,17.8) = photo LEFT column (u1350 v900) u  1394  v   918
+  project Snell NW-wing corner (111.43,112.66) BPDA 3f70285, must be off the left edge u  -367  v -1152  (outside frame)
+  project round 9 path stair foot centre on the wall line u   834  v   944
+  project brick pier at the far cheek  u   851  v   844

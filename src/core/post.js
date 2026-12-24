@@ -28,7 +28,8 @@ export function pickQuality(renderer) {
 }
 
 // Filmic grade, folded into three's tone-mapping step (CustomToneMapping): ACES (as before) then a gentle
-// desaturation of the over-saturated procedural colours, a touch of contrast and a cool-shadow / warm-highlight split.
+// desaturation of the over-saturated procedural colours, a touch of contrast and a neutral-shade / warm-highlight split (only the
+// darkest, night-level tones keep a slight cool tint).
 // Every material, the Sky and the final post pass use this one function, so tone mapping happens exactly once.
 let gradeInstalled = false;
 export function installGrade() {
@@ -42,7 +43,8 @@ export function installGrade() {
 	float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
 	c = mix( vec3( l ), c, 0.9 );                                    // desaturate procedural colours
 	c += 0.16 * c * ( 1.0 - c ) * ( 1.0 - c );                       // lift ACES' crushed toe a little (open shadows)
-	c *= mix( vec3( 0.975, 0.99, 1.025 ), vec3( 1.02, 1.0, 0.975 ), smoothstep( 0.05, 0.7, l ) );
+	vec3 sh = mix( vec3( 0.975, 0.99, 1.025 ), vec3( 0.995 ), smoothstep( 0.02, 0.15, l ) ); // neutral shade, night stays cool
+	c *= mix( sh, vec3( 1.02, 1.0, 0.975 ), smoothstep( 0.05, 0.7, l ) );
 	return clamp( c, 0.0, 1.0 );
 }`);
 }

@@ -39,3 +39,40 @@ spandrel 0.9 m dark panel `#26292a`, then glass 2.3 m (2 cols x 2 rows, bronze/b
 * **E (edge 3, 8.3 m)**: copper fascia continues; orange-framed glass door near SE corner — **Outtakes** (sign unverified).
 * **N (edge 5, service yard, 26.7 m)**: white wall to 7.5 m, service doors (dark) at ground, five monitors with dark
   recessed glazing from 4.4 m up to 8.8 m between white fins, white roof slab 0.35 m.
+
+## Facade campaign 2026-12-23: Blender geometry (`facades.py`)
+Source of truth is now `assets/blender/north/stetson-west.blend`, built by `research/buildings/stetson-west/facades.py`
+(headless, shared kit `research/buildings/speare-hall/fkit.py`), exported to `assets/glb/north/stetson-west.glb`.
+The JS module splits its meshes: `B` = the building (replaced by the GLB), `Bs` = `stetson-west-site:*` (W entry
+terrace + steps, pergolas, lamps, NEU plate, STETSON / HALL / WEST letters, Social House and outtakes signs, DREAM BIG
+mural panel), kept in the collection `stetson-west_site_js`.
+
+Modelled as geometry: strips 2.4 m (ends 2.5 m) recessed 0.15 m, per floor a 0.9 m charcoal spandrel and a
+bronze/black framed window (head, jambs, centre mullion, transom at 62 %, hopper rail below it - f0_0 shows three
+pane rows per floor - sill rail), AC units in the listed strips; entrance lobby recessed 1.2 m behind a projecting
+light concrete portal (0.35 m legs, 0.45 m lintel, 0.6 m deep) with 4 glazed bays, double glass doors, lobby floor;
+end-wall exit doors in 0.3 m recesses; coping 0.24 m with back face; penthouses with coping and access door.
+Pavilion: curtain wall with bronze mullions/transoms (0.12 m), granite piers, copper fascia canopy 1.4 m deep with
+roof, orange-framed Social House corner with lit yellow fins (`lamp_yellow_fins`, on at night), Outtakes door,
+N service face with five tall glazed bays, roll-up door with slats, steel doors, five roof monitors (white slab,
+fins, glazed north ends, 13 m long).
+
+| | before (JS) | after (GLB) |
+|---|---|---|
+| draw calls | 8 | 22 (17 building materials + 5 site) |
+| tris | 4.5k | 5.7k (4.7k building + 1.0k site) |
+
+Detail zones (FACADE_CLOUD_BRIEF, lead update 2026-12-23): windows with sills below 8 m get full detail (frame,
+mullions, transom/hopper rail, sill flashing); 8-12 m frame + main mullion only; above 12 m one inset dark glass
+panel inside the strip recess (no frame). Spandrel joint lines and AC-grille louvres only below 8 m; roof equipment
+as plain massing (penthouse louvres / bulkhead doors removed).
+
+Compares (`compare/`): f7 1783073370055135 (W main face), f2 1696228172131316 (courtyard pavilion), f0
+1721516502927550 (S end), f5 1865636661137348 (N service yard), f6 28689274710750499 (N end), f1 1696228172131316.
+
+### References per facade (fetch_mapillary indices)
+- Frontal: f0 S end, f2 pavilion S curtain wall, f5 pavilion N face, f6 N end, f7 W main face.
+- Oblique only: f1 slab E face above the pavilion (56 deg), f3 pavilion E face / Outtakes door (57 deg).
+- **No reference: the Social House corner notch (OSM vertices 11-14)** - glass entrance and fins from the Commons photo
+  (Piotrus, CC BY-SA 2.5), sign text unverified. f4 is the party wall with Stetson East (not visible).
+- Roof monitors' south ends and the slab roof equipment: BPDA / ortho only.

@@ -1,0 +1,16 @@
+## knowles-center (facade campaign 2026-12-23, research/buildings/knowles-center/)
+- Geometry modelled from Mapillary street-level imagery (CC-BY-SA 4.0, Mapillary contributors), BPDA 3D massing + 2023 ortho (PDDL). Esri imagery viewed for reference only, not stored. No Google imagery.
+- Mapillary image 1492392956190587 — https://www.mapillary.com/app/?pKey=1492392956190587 — CC-BY-SA 4.0, Mapillary contributors — ref for knowles-center facade 0
+- Mapillary image 1620918306717514 — https://www.mapillary.com/app/?pKey=1620918306717514 — CC-BY-SA 4.0, Mapillary contributors — ref for knowles-center facade 1
+- Mapillary image 1164079005967157 — https://www.mapillary.com/app/?pKey=1164079005967157 — CC-BY-SA 4.0, Mapillary contributors — ref for knowles-center facade 1
+- Mapillary image 2215511595723740 — https://www.mapillary.com/app/?pKey=2215511595723740 — CC-BY-SA 4.0, Mapillary contributors — ref for knowles-center facade 1
+- Mapillary image 198910481956386 — https://www.mapillary.com/app/?pKey=198910481956386 — CC-BY-SA 4.0, Mapillary contributors — ref for knowles-center facade 1
+- Mapillary image 1638006488059310 — https://www.mapillary.com/app/?pKey=1638006488059310 — CC-BY-SA 4.0, Mapillary contributors — ref for knowles-center facade 2
+- Mapillary image 1174601941657862 — https://www.mapillary.com/app/?pKey=1174601941657862 — CC-BY-SA 4.0, Mapillary contributors — ref for knowles-center facade 2
+- Mapillary image 3232968613701946 — https://www.mapillary.com/app/?pKey=3232968613701946 — CC-BY-SA 4.0, Mapillary contributors — ref for knowles-center facade 2
+- Mapillary image 1440632164950379 — https://www.mapillary.com/app/?pKey=1440632164950379 — CC-BY-SA 4.0, Mapillary contributors — ref for knowles-center facade 2
+- Mapillary image 1693015855803269 — https://www.mapillary.com/app/?pKey=1693015855803269 — CC-BY-SA 4.0, Mapillary contributors — ref for knowles-center facade 3
+- Mapillary image 1193940776297044 — https://www.mapillary.com/app/?pKey=1193940776297044 — CC-BY-SA 4.0, Mapillary contributors — ref for knowles-center facade 3
+- Mapillary image 27904536429244685 — https://www.mapillary.com/app/?pKey=27904536429244685 — CC-BY-SA 4.0, Mapillary contributors — ref for knowles-center facade 3
+- Mapillary image 1461597746119431 — https://www.mapillary.com/app/?pKey=1461597746119431 — CC-BY-SA 4.0, Mapillary contributors — ref for knowles-center facade 3
+- Commons File:Northeastern University School of Law (54954548995).jpg (CC BY 4.0, already in research/ATTRIBUTION.md) — measurements of the Huntington face reused from round 2.

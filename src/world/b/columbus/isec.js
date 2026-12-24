@@ -4,6 +4,10 @@
 //   lab block (NE) in grey perforated folded metal panels with aluminium floor bands, roof 39.5 m sloping to 35 m at the
 //   Columbus Ave (SE) end, NW mechanical well (33 m) behind 40 m screen walls with exhaust stacks to 42 m;
 //   rounded-corner glazed cut-out on the SE facade, tapered blue ribbon windows on the NE facade.
+// Facade campaign (2026-12-23): the game geometry now comes from assets/glb/columbus/isec.glb, modelled in Blender by
+// research/buildings/isec/facades.py (all facades as geometry: recessed ribbons with mullions, leaning panel bands,
+// rounded E corner, panel joints, fin screen, storefronts, stone base). This module keeps the colliders, label and POI;
+// its meshes below are only the ?noglb fallback.
 import { makeKit, signs, label, nightGlow, THREE, cleanPoly, orient, offsetPoly, clipHalf, canvasTexture, rng } from './_kit/index.js';
 import { pointInPoly } from '../../../core/util.js';
 
@@ -17,6 +21,7 @@ export const meta = {
     'mapillary:2014587322553515', 'mapillary:1827162998430938', 'mapillary:4752248721670961', 'mapillary:1793488308624403',
     'mapillary:912285621852033', 'mapillary:3252032634990382', 'mapillary:1695589658651212', 'mapillary:4166936023596508',
     'mapillary:1850508149316314', 'mapillary:346264650169573', 'mapillary:1843198730169160', 'mapillary:1750740192699945',
+    'mapillary:501062344575236', 'mapillary:768347023697958', 'mapillary:471943920691829',
     'bpda:BOS-AI0MX-XI3VR-YVDWE', 'bpda:ortho-2023', 'esri:world-imagery (roof reference only)',
   ],
 };
@@ -177,7 +182,7 @@ export async function build(ctx) {
   nightGlow(ctx, glassMat, 1.0);
   K.defMat('isecGlass', glassMat);
   // screen fins / frames: charcoal anodised aluminium (reads warm dark grey in sun)
-  K.defMat('isecFin', new THREE.MeshStandardMaterial({ color: 0x8c7c68, roughness: 0.35, metalness: 0.6 }));
+  K.defMat('isecFin', new THREE.MeshStandardMaterial({ color: 0x4b4741, roughness: 0.4, metalness: 0.6 }));   // dark bronze-grey (owner photos 04/08/12)
   // drum upper glazing: clear (the slab edges and wood soffits behind it must read through the fin screen)
   K.defMat('isecAtrGlass', new THREE.MeshStandardMaterial({ color: 0x7d95a3, roughness: 0.05, metalness: 0.35, transparent: true, opacity: 0.32, depthWrite: false, envMapIntensity: 1.4 }), { cast: false });
   // warm wood soffits inside the atrium (glow softly at night like lit ceilings)
@@ -606,13 +611,22 @@ export async function build(ctx) {
   }
 
   // ---------------------------------------------------------------- plaza bits: granite benches (f6 photo) at the SE corner
-  for (const [x, z, a] of [[221.2, 272.0, -0.71], [226.0, 268.0, -0.71], [196.5, 268.5, 0.1]]) K.box(2.6, 0.5, 0.75, x, 0.15, z, a, 'granite');
+  // the two Columbus Ave blocks that stood on the bike path (221.2,272.0 / 226.0,268.0) are gone: owner photo 01 shows
+  // one long zig-zag cast-stone bench on the setts between the face and the bike path instead, which the
+  // isec-exp-landscape site GLB models (site-isec-exp, sef frame a 0.8-8.4, o 3.9-4.6)
+  for (const [x, z, a] of [[196.5, 268.5, 0.1]]) K.box(2.6, 0.5, 0.75, x, 0.15, z, a, 'granite');
 
   // ---------------------------------------------------------------- flush, colliders, label
   A.flush();
   const meshes = K.flush(ctx.scene);
   S.build(ctx.scene);
-  ctx.colliders.addPolygon(FULL, 0, 40);
+  // ground storey: the drum's glazing sits ~2-3 m inside the fin screen (walkable soffit, zone A), so the collider follows
+  // the recessed glass line there; above 5.8 m the full outline
+  {
+    const gl = C.map((_, i) => { const p = at3(i, GL + (GL0 - GL) * endW(i), 0); return [p[0], p[2]]; });
+    ctx.colliders.addPolygon([...FULL.slice(0, 11), ...gl, ...FULL.slice(41)], 0, 5.8);
+    ctx.colliders.addPolygon(FULL, 5.8, 40);
+  }
   label(ctx, {
     name: meta.name, osmName: 'Interdisciplinary Science & Engineering Complex', zh: meta.zh, poly: FULL,
     teleport: { x: 190.5, z: 300.0, yaw: 0.05 },

@@ -1,0 +1,155 @@
+{
+ "image": [
+  2000,
+  1125
+ ],
+ "guess": {
+  "x": 74.96,
+  "z": 167.85,
+  "eye": 2.78,
+  "yaw": 170,
+  "pitch": 0,
+  "hfov": 82
+ },
+ "landmarks": [
+  {
+   "name": "ISEC elevator tower NE corner, roof (isec-bridge.js footprint, rotated 12.9 deg, commit 58adaf3)",
+   "x": 75.29,
+   "z": 189.38,
+   "y": 8.85,
+   "u": 715,
+   "v": 172
+  },
+  {
+   "name": "ISEC grand stair foot, centre (STAIR_FOOT) (u only: the centre of a 13-riser flight is not a sharp point vertically)",
+   "x": 65.5,
+   "z": 178.6,
+   "y": 0.0,
+   "u": 1620
+  },
+  {
+   "name": "ISEC grand stair top, centre (STAIR_TOP) (u only: the centre of a 13-riser flight is not a sharp point vertically)",
+   "x": 67.6,
+   "z": 187.8,
+   "y": 4.15,
+   "u": 1230
+  },
+  {
+   "name": "Egan curved glass, east end (OSM 60.3,197.9)",
+   "x": 60.3,
+   "z": 197.9,
+   "y": 6.0,
+   "u": 1380
+  },
+  {
+   "name": "Snell e3 tall pillar, base centre (e3 s 7.3, 0.6 m behind the BPDA face line)",
+   "x": 76.85,
+   "z": 175.46,
+   "y": 1.1,
+   "u": 572,
+   "v": 765
+  },
+  {
+   "name": "Snell e3 jog pier, base centre (plan uv 60.85,45.2)",
+   "x": 80.31,
+   "z": 181.44,
+   "y": 1.1,
+   "u": 305,
+   "v": 655
+  }
+ ],
+ "project": [
+  {
+   "name": "e3 steps top edge, s 0 (terrace edge)",
+   "x": 75.27,
+   "z": 172.0,
+   "y": 1.1
+  },
+  {
+   "name": "planter NE corner (plan uv 63.0,37.8)",
+   "x": 74.85,
+   "z": 176.08,
+   "y": 0.9
+  },
+  {
+   "name": "SW wing NW corner (BPDA), ground",
+   "x": 74.08,
+   "z": 195.67,
+   "y": 0.0
+  },
+  {
+   "name": "SW wing NW corner (BPDA), roof edge 10 m",
+   "x": 74.08,
+   "z": 195.67,
+   "y": 10.0
+  },
+  {
+   "name": "SW wing NW corner (old OSM 72.3,194.8), 10 m",
+   "x": 72.3,
+   "z": 194.8,
+   "y": 10.0
+  },
+  {
+   "name": "ISEC elevator tower NW corner, roof (dropped landmark)",
+   "x": 72.12,
+   "z": 191.07,
+   "y": 8.85
+  },
+  {
+   "name": "round 9: fan stair top edge at v 30.1 (photo band, frame bottom)",
+   "x": 74.16,
+   "z": 167.56,
+   "y": 1.1
+  },
+  {
+   "name": "round 9: fan stair top edge at v 38.5 (pillar base)",
+   "x": 77.29,
+   "z": 175.45,
+   "y": 1.1
+  },
+  {
+   "name": "round 9: fan stair foot at v 30.1",
+   "x": 70.2,
+   "z": 169.82,
+   "y": 0.0
+  },
+  {
+   "name": "round 9: rail top, single rail v 29.8",
+   "x": 72.25,
+   "z": 168.31,
+   "y": 2.1
+  },
+  {
+   "name": "round 9: rail top, pair v 32.9",
+   "x": 73.51,
+   "z": 171.16,
+   "y": 2.1
+  },
+  {
+   "name": "round 9: rail top, rail v 38.1",
+   "x": 75.96,
+   "z": 175.75,
+   "y": 2.1
+  },
+  {
+   "name": "round 9: planter top NW corner",
+   "x": 74.84,
+   "z": 171.78,
+   "y": 1.55
+  }
+ ],
+ "_note": "eye fixed: photo taken standing on the e3 terrace (T 1.1 + 1.68). Egan curved-glass north end dropped: OSM rounds that corner coarsely (residual > 100 px in every fit). Round 7: tower corners from the rotated ISEC footprint (north face parallel to the SW wing); the NW corner is still -61 px with the rotated footprint (photo face ~270 px wide vs 176 px game, about 1.5x the 3.6 m ISEC face), so it stays dropped and is reported to the isec-exp-landscape lane again; not a Snell element. Round 9: eye fixed at 3.2 m instead of 2.78 (scan 2.78/3.0/3.2/3.4 m: 0.99/0.92/0.90/0.91 %); at 2.78 m the floor back-projections and the 14.4 m pillar disagree by about 1.25x, at 3.2 m they agree. The camera was held about 0.4 m above a standing eye on the terrace (feet 1.52 in shot.mjs --exact).",
+ "fixed": {
+  "eye": 3.2
+ },
+ "dropped": [
+  {
+   "name": "ISEC elevator tower NW corner, roof (rotated footprint)",
+   "x": 72.12,
+   "z": 191.07,
+   "y": 8.85,
+   "u": 985,
+   "v": 215
+  }
+ ]
+}

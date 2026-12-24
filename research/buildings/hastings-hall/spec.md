@@ -77,3 +77,76 @@ _TODO: architect/year/floors/materials, per-facade bay rhythm, windows, bands, e
 - compare-stbotolph uses mapillary 1217269238691616 at a pose solved from 3 landmarks (Mugar NE corner, Hastings SW
   and SE corners): camera (198.96, 1.7, -56.60), yaw 132.1, vfov 39.7 (hfov 65.4), ref cropped to 16:9.
   game-stbotolph.png is a clean view of the St Botolph end from (163.0, 1.7, -25.5) yaw 27.5 pitch 24.
+
+### St Botolph round 4 (2026-12-23)
+- The concrete ramp from the west and its black rail panels at the entrance were removed (JS + .blend via
+  `.agent/hastings-hall/bpy/remove_west_ramp.py`, GLB re-exported): the owner's photos show a galvanised ramp with picket
+  rails, modelled in `site-st-botolph-way` around the kept landing + 3 steps.
+
+### Facade campaign round 3 (2026-12-23): windows and railings as modelled geometry
+
+Script: `research/buildings/hastings-hall/facades.py` (+ `geomkit.py`), headless and re-runnable. The round-2 objects are
+in the hidden collection `src`; every run rebuilds the visible collection `facades`.
+- The masonry was already geometry from passes 1-7 (reveals, sills, lintels, ornament panels, belt, frieze,
+  dentil-modillion cornice, antefixes, 320 surround, steps, consoles). It is copied with honest material names:
+  `brick_buff`, `brick_red`, `limestone` (each keeps its small tiling procedural brick/stone map, `neuMapLinear = 1`),
+  `roof_membrane_white`, `door_wood_dark`, `sign320Gilt`.
+- **Windows.** The old windows were one glass quad each with a painted 4x4 'ymcaWin' atlas. They are now 326 modelled
+  units, sized to the measured openings:
+  - A 7.5 cm dark-green frame ring (#232c27) stands 10 cm proud of the glass, inside the brick reveal.
+  - Double-hung sashes (openings < 2.6 m high):
+    - a 7 cm meeting rail at mid height;
+    - sash rings;
+    - an upper sash of 3 x 2 lites (2 vertical muntins and 1 horizontal);
+    - a lower sash of 1 lite (Mapillary 1003660948848415 and 1936730597758264).
+  - Tall ground-floor windows (front 1.7 x 3.2, St Botolph 1.1 x 3.8): a 3-wide grid with about 0.45 m rows and a
+    transom at 62 %.
+  - Glass: plain colour, about half lit at night.
+  - The 320 transom: glass only (its muntins and doors are their own geometry). Door lights: glass only.
+- **Railings.** The 6 balconettes and the alley gate were a railing drawing on 34 flat quads. They are now iron geometry:
+  top rail, under-rail, bottom rail, pickets about every 11 cm, and foot loops (balconettes).
+- **Paint atlas** split into named materials by sampling the swatch under each face:
+  - `iron_black` (228 faces);
+  - `ac_unit_white` (20);
+  - `mech_grey` (30);
+  - `bronze_plaque` (10);
+  - `door_wood_dark` (24).
+
+**Budget**
+
+| | Draw calls | Tris | GLB size |
+|---|---|---|---|
+| Before | 11 | 18.6k | 0.45 MB |
+| After | 14 | 50.3k | 0.73 MB |
+
+Hastings is large (7 storeys), so the budget is 80k tris and about +15 draw calls; this is +3.
+
+**Facades with references**
+- Huntington front: 2026-11 panos 1936730597758264, 1627429398531225 and 1003660948848415.
+  - compare-f1-huntington
+  - compare-f1-entrance
+- St Botolph end: 2019-12 1217269238691616 and 481010269770947 (the latter's GPS pose is unusable).
+  - compare-f3-stbotolph (earlier 3-landmark pose)
+
+**Facades WITHOUT usable references** (the lead should ask the owner):
+- West face on the 5 m alley to Dodge Hall (61.7 m): Esri only, plus oblique glimpses. Bay count (20 axes) and window
+  type are assumed from the front. Wanted: a photo from the alley gate on Huntington looking south, and one from
+  St Botolph looking north into the alley.
+- East face exposed above the YMCA strip and in the light court (BPDA 21.4 m): no ground view.
+- Roof plant and SE stair tower: aerial only.
+- The lower-sash muntin pattern of the west, red-brick and court windows is assumed equal to the front.
+
+Compares: `research/buildings/hastings-hall/compare/compare-*.png`.
+
+**Detail by height** (lead brief update, 2026-12-23), by the opening's sill height:
+- Zone A (< 8 m: ground floor and floor 2 with the balconettes): full sashes and muntins.
+- Zone B (8-12 m, floor 3): frame ring and meeting rail (or the transom on tall windows) only.
+- Zone C (> 12 m): frame ring and glass only (one inset panel in the brick reveal).
+
+Masonry kept from round 2 as it was, including the cornice dentils and modillions (zone C). A further cut is possible
+there if the lead wants it.
+
+| | Draw calls | Tris | GLB size |
+|---|---|---|---|
+| Final | 14 | 33.3k | 0.51 MB |
+| Before this round | 11 | 18.6k | 0.45 MB |

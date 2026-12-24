@@ -1,0 +1,120 @@
+{
+ "image": [
+  2000,
+  1125
+ ],
+ "guess": {
+  "x": 190,
+  "z": 120,
+  "eye": 5.2,
+  "yaw": 90,
+  "pitch": -12,
+  "hfov": 70
+ },
+ "landmarks": [
+  {
+   "name": "booth window frame TL",
+   "x": 180.84,
+   "z": 125.61,
+   "y": 2.12,
+   "u": 213,
+   "v": 628
+  },
+  {
+   "name": "booth window frame TR",
+   "x": 180.57,
+   "z": 124.01,
+   "y": 2.12,
+   "u": 452,
+   "v": 622
+  },
+  {
+   "name": "booth window frame BL",
+   "x": 180.84,
+   "z": 125.61,
+   "y": 1.05,
+   "u": 215,
+   "v": 775
+  },
+  {
+   "name": "booth window frame BR",
+   "x": 180.57,
+   "z": 124.01,
+   "y": 1.05,
+   "u": 452,
+   "v": 768
+  },
+  {
+   "name": "booth front corner R, base",
+   "x": 180.5,
+   "z": 123.73,
+   "y": 0.0,
+   "u": 492,
+   "v": 925
+  },
+  {
+   "name": "concrete pier near, base",
+   "x": 171.75,
+   "z": 122.85,
+   "y": 0.0,
+   "u": 822,
+   "v": 700
+  },
+  {
+   "name": "delineator, base",
+   "x": 172.3,
+   "z": 122.1,
+   "y": 0.0,
+   "u": 845,
+   "v": 725
+  },
+  {
+   "name": "Snell dock recess N corner, floor",
+   "x": 139.7,
+   "z": 132.5,
+   "y": -0.47,
+   "u": 810,
+   "v": 470
+  },
+  {
+   "name": "reclining figure",
+   "x": 159.0,
+   "z": 105.6,
+   "y": 0.2,
+   "u": 1720,
+   "v": 568
+  },
+  {
+   "name": "harp figure base",
+   "x": 149.4,
+   "z": 110.5,
+   "y": 0.4,
+   "u": 1395,
+   "v": 485
+  },
+  {
+   "name": "booth front wall corner L, top",
+   "x": 180.87,
+   "z": 125.9,
+   "y": 2.4,
+   "u": 178,
+   "v": 612
+  },
+  {
+   "name": "booth front wall corner R, top",
+   "x": 180.5,
+   "z": 123.73,
+   "y": 2.4,
+   "u": 488,
+   "v": 598
+  }
+ ],
+ "fixed": {
+  "eye": 5.2
+ },
+ "dropped": {
+  "booth eave corners": "photo eave overhang ~1.7 m half-width vs 1.3 in the site-core booth model (du +56/-51)",
+  "road-closed sign": "dv -104 px at every pose: site-core sign position/height disagrees with the photo",
+  "far concrete pier": "du -89..-131 px at every pose: plan position disagrees with the photo"
+ }
+}

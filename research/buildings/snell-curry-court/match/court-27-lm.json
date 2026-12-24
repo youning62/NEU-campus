@@ -1,0 +1,136 @@
+{
+ "image": [
+  2000,
+  1125
+ ],
+ "guess": {
+  "x": 91.0,
+  "z": 81.0,
+  "eye": 1.6,
+  "yaw": 163,
+  "pitch": 0,
+  "hfov": 69.4
+ },
+ "fixed": {
+  "hfov": 74.0,
+  "eye": 1.4
+ },
+ "note": "y in game metres (court paving Y0=0.07; hfov fixed to 74.0 = joint fit of court-27 and court-29 (same phone, no EXIF; scan 60-80 deg: both OK only at 72-80) Round 9: stair foot/top added via the 4-step stair N rail ends (the treads are hidden by the island); eye floats. Free eye gives 1.23 (below a 1.3 m physical bound); saved with eye 1.4 (chest-height phone), rms 1.08 %; eye 1.6 gives 1.32 %.",
+ "landmarks": [
+  {
+   "name": "island N tip, curb top outer (plan ISLAND N end)",
+   "x": 94.95,
+   "z": 81.85,
+   "y": 0.27,
+   "u": 305,
+   "v": 1012
+  },
+  {
+   "name": "island W end, curb top outer (plan ISLAND (89.0,89.7))",
+   "x": 88.85,
+   "z": 89.7,
+   "y": 0.27,
+   "u": 1120,
+   "v": 838
+  },
+  {
+   "name": "Snell entrance green sculpture column (75.9,132.4)",
+   "x": 75.9,
+   "z": 132.4,
+   "y": 2.0,
+   "u": 1018
+  },
+  {
+   "name": "Snell tower W corner, roof (TOWER 22.8 m)",
+   "x": 61.0,
+   "z": 128.1,
+   "y": 22.8,
+   "u": 1335,
+   "v": 250
+  },
+  {
+   "name": "round 9: 4-step stair N rail, low (east) end at the stair foot, rail top (95.95,94.9) walk -0.6 + 0.9",
+   "x": 95.95,
+   "z": 94.9,
+   "y": 0.3,
+   "u": 467,
+   "v": 797
+  },
+  {
+   "name": "round 9: 4-step stair N rail, high (west) end at the stair top, rail top (94.3,94.9) +0.9",
+   "x": 94.3,
+   "z": 94.9,
+   "y": 0.9,
+   "u": 563,
+   "v": 757
+  }
+ ],
+ "project": [
+  {
+   "name": "bollard (91.0,88.9)",
+   "x": 91.0,
+   "z": 88.9,
+   "y": 0.07
+  },
+  {
+   "name": "bollard (94.3,90.5)",
+   "x": 94.3,
+   "z": 90.5,
+   "y": 0.07
+  },
+  {
+   "name": "island S end (93.9,94.4)",
+   "x": 93.9,
+   "z": 94.4,
+   "y": 0.27
+  },
+  {
+   "name": "birch (92.4,90.9) base",
+   "x": 92.4,
+   "z": 90.9,
+   "y": 0.1
+  },
+  {
+   "name": "birch (91.5,91.9) base",
+   "x": 91.5,
+   "z": 91.9,
+   "y": 0.1
+  },
+  {
+   "name": "bins (86.2,92.6)",
+   "x": 86.2,
+   "z": 92.6,
+   "y": 0.07
+  },
+  {
+   "name": "bins (92.6,119.8)",
+   "x": 92.6,
+   "z": 119.8,
+   "y": 0.07
+  },
+  {
+   "name": "banner pole (88.9,117.0) base",
+   "x": 88.9,
+   "z": 117.0,
+   "y": 0.07
+  },
+  {
+   "name": "Snell NW wing / entry corner, roof 15.8",
+   "x": 83.5,
+   "z": 127.3,
+   "y": 15.8
+  },
+  {
+   "name": "acorn lamp (86.4,89.6) globe",
+   "x": 86.4,
+   "z": 89.6,
+   "y": 3.77
+  },
+  {
+   "name": "acorn lamp (68.6,93.5) globe",
+   "x": 68.6,
+   "z": 93.5,
+   "y": 3.77
+  }
+ ]
+}

@@ -1,0 +1,144 @@
+{
+ "image": [
+  2000,
+  1125
+ ],
+ "note": "hfov fixed to the hr-78 solve (same screenshot zoom assumed); steps = tent-2 plaza steps north of the door axis (plan: u -5.8, v -1.8..-5.0; the first guess v -0.6..-3.8 gave rms 2.9 pct, CHECK); door jamb u = 1500 -/+ 63 (2.1 m pair width scaled from hr-78); step v used with pitch 0 and an assumed 1125 px image height",
+ "fixed": {
+  "eye": 2.5,
+  "pitch": 0,
+  "hfov": 97.5
+ },
+ "guess": {
+  "x": 194.122,
+  "z": 39.837,
+  "eye": 2.5,
+  "yaw": 125,
+  "pitch": 0,
+  "hfov": 97.5
+ },
+ "landmarks": [
+  {
+   "name": "T2 east door, south jamb (u 1500-63: pair width from hr-78 scaled to this range/angle)",
+   "x": 183.968,
+   "z": 37.725,
+   "y": 1.5,
+   "u": 1437
+  },
+  {
+   "name": "T2 east door, north jamb (u 1500+63)",
+   "x": 182.989,
+   "z": 35.867,
+   "y": 1.5,
+   "u": 1563
+  },
+  {
+   "name": "T2 steps, south end (bottom riser)",
+   "x": 183.329,
+   "z": 35.01,
+   "y": 0.0,
+   "u": 1700,
+   "v": 760
+  },
+  {
+   "name": "T2 steps, north end (bottom riser)",
+   "x": 181.838,
+   "z": 32.178,
+   "y": 0.0,
+   "u": 1950,
+   "v": 760
+  }
+ ],
+ "project": [
+  {
+   "name": "T2 SE corner",
+   "x": 185.925,
+   "z": 41.441,
+   "y": 0
+  },
+  {
+   "name": "T2 NE corner",
+   "x": 181.032,
+   "z": 32.15,
+   "y": 0
+  },
+  {
+   "name": "plaza centre",
+   "x": 189.98,
+   "z": 34.333,
+   "y": 0
+  },
+  {
+   "name": "ring 110deg",
+   "x": 190.724,
+   "z": 39.783,
+   "y": 0
+  },
+  {
+   "name": "ring 125deg",
+   "x": 189.288,
+   "z": 39.789,
+   "y": 0
+  },
+  {
+   "name": "ring 140deg",
+   "x": 187.899,
+   "z": 39.424,
+   "y": 0
+  },
+  {
+   "name": "south curb at u -10",
+   "x": 184.412,
+   "z": 46.08,
+   "y": 0
+  },
+  {
+   "name": "Robinson curb at u -10",
+   "x": 187.207,
+   "z": 51.389,
+   "y": 0
+  },
+  {
+   "name": "cross street (u -27,v 16)",
+   "x": 172.864,
+   "z": 60.637,
+   "y": 0
+  },
+  {
+   "name": "quad-SW locust (LiDAR)",
+   "x": 175.23,
+   "z": 49.95,
+   "y": 0
+  },
+  {
+   "name": "SW drum (plan r5.65 a135)",
+   "x": 188.306,
+   "z": 39.729,
+   "y": 0.0
+  },
+  {
+   "name": "SW bed tree trunk (plan)",
+   "x": 188.156,
+   "z": 41.171,
+   "y": 0.0
+  },
+  {
+   "name": "bench Robinson u -4",
+   "x": 192.936,
+   "z": 49.39,
+   "y": 0.4
+  },
+  {
+   "name": "bench Robinson u -9.8",
+   "x": 187.804,
+   "z": 52.092,
+   "y": 0.4
+  },
+  {
+   "name": "SE tree trunk (plan; behind camera?)",
+   "x": 198.583,
+   "z": 36.075,
+   "y": 1.2
+  }
+ ]
+}

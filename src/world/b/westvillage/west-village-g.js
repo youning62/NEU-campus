@@ -1,3 +1,6 @@
+// Facade campaign 2026-12-23: geometry is Blender-authored (assets/blender/westvillage/west-village-g.blend -> assets/glb/
+// westvillage/west-village-g.glb, built by research/buildings/west-village-g/facades.py). The meshes below are only the
+// ?noglb fallback; meta, colliders and the label stay here.
 // West Village G (西村G楼) — 450 Parker St (OSM name typo "West Villlage G"). Round-2 1:1 module (westvillage region).
 // Spec: research/buildings/west-village-g/spec.md (+ facade-*.json). Massing: OSM w87905237 + BPDA BOS-UXBLK-5UXPR-OPEIY
 // (photogrammetric, roof 21.5-21.8 m) / BOS-VSTO1-6G61Y-ARONN (CyberCity 24.0 m + rooftop box 26.2 m).

@@ -1,0 +1,105 @@
+{
+ "image": [
+  2000,
+  1125
+ ],
+ "fixed": {
+  "hfov": 108,
+  "eye": 1.45
+ },
+ "guess": {
+  "x": 145,
+  "z": 121,
+  "eye": 1.45,
+  "yaw": 104,
+  "pitch": 8,
+  "hfov": 108
+ },
+ "note": "round 11 joint solve with the other owner photo (court-15 + court-17): same Snell landmarks (BPDA BOS-VISND = OSM), hfov 108 / eye 1.45 shared; the drum triangulates to (141.2,120.45) from both; camera lies on the walk asphalt (owner).",
+ "landmarks": [
+  {
+   "name": "Snell inner corner (126.4,140.7) roof 22.9",
+   "x": 126.4,
+   "z": 140.7,
+   "y": 22.9,
+   "u": 605,
+   "v": 35
+  },
+  {
+   "name": "Snell step (115.1,119.6) upper roof 22.9",
+   "x": 115.1,
+   "z": 119.6,
+   "y": 22.9,
+   "u": 1190,
+   "v": 155
+  },
+  {
+   "name": "Snell step (115.1,119.6) lower-wing roof 18.6",
+   "x": 115.1,
+   "z": 119.6,
+   "y": 18.6,
+   "u": 1195,
+   "v": 265
+  },
+  {
+   "name": "Snell N end (111.4,112.7) lower-wing roof 18.6",
+   "x": 111.4,
+   "z": 112.7,
+   "y": 18.6,
+   "u": 1390,
+   "v": 280
+  },
+  {
+   "name": "Snell orange bay centre (~5 m)",
+   "x": 113.5,
+   "z": 116.5,
+   "y": 5.0,
+   "u": 1355,
+   "v": 565
+  }
+ ],
+ "project": [
+  {
+   "name": "drum centre top (141.2,120.45)",
+   "x": 141.2,
+   "z": 120.45,
+   "y": 0.88
+  },
+  {
+   "name": "bollard top (140.7,122.0)",
+   "x": 140.7,
+   "z": 122.0,
+   "y": 0.9
+  },
+  {
+   "name": "island walk-side curb, east (141.6,122.2)",
+   "x": 141.6,
+   "z": 122.2,
+   "y": 0.3
+  },
+  {
+   "name": "island walk-side curb, apex (135.5,124.7)",
+   "x": 135.5,
+   "z": 124.7,
+   "y": 0.3
+  },
+  {
+   "name": "island west tip (128.1,119.0)",
+   "x": 128.1,
+   "z": 119.0,
+   "y": 0.3
+  },
+  {
+   "name": "bins (130.6,114.2) top",
+   "x": 130.6,
+   "z": 114.2,
+   "y": 1.25
+  },
+  {
+   "name": "twist plinth (140.7,112.1)",
+   "x": 140.7,
+   "z": 112.1,
+   "y": 0.0
+  }
+ ]
+}

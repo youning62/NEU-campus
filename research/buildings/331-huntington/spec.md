@@ -45,3 +45,42 @@ aerial BPDA 2023 ortho + Esri (roof: dark grey tar, bulkhead, light courts).
 - E-bay fire escape: black iron landings F2–F5 (u 10.55–12.15, 1.5 m deep) at the centre/E-bay junction, steep stairs
   between landings, stowed drop ladder to 2.3 m. Small iron balconies on the bay fronts (W F4, E F2–F4).
 - AC units only where photographed: W bay E facet F1, W bay front F3, E bay front F4, E bay E facet F2, centre right F4.
+
+## Facade campaign 2026-12: street facades rebuilt as Blender geometry
+Street facades rebuilt: Huntington front (edge 2, az 153). Old geometry cut at w = -0.95 m behind the front line (67.5,-104.4)->(81.1,-111.3); deck strip and party-wall stubs in the cut zone rebuilt.
+
+Method: `research/buildings/331-huntington/facades.py` (headless bpy, re-runnable from scratch: it opens the .blend of the
+campaign base commit 709e72f, bisects the old street front out at a cut plane, rebuilds it with the shared row kit
+`research/buildings/303-307-huntington/rowkit.py`, saves the .blend, then `tools/blender/blend2glb.py` exports the GLB).
+Everything on the street front is geometry: recessed openings with inward reveals, window frames, lower sash + meeting
+rail, glass panes at the back of the reveal (`glass_window` / `glassLit_window`, about 40 % lit at night), drawn blinds as
+geometry, stone sills and lintels, mitred string courses, cornices with brackets / modillions, iron railings with real
+pickets. No photo textures: brick has a 256 px procedural running-bond colour tile (not a photo), every other
+material is a plain PBR colour with an honest name for the phase-2 pass. The JS module is unchanged (colliders, labels,
+doors, walkable stoops).
+
+Detail by height (brief, 2026-12-23), applied by sill / element height in rowkit (`zone()`): zone A (basement, F1, F2,
+shop storeys, entrances, stoops, storefronts) full detail with lower-sash stiles, blinds, sills with undersides; zone B
+(F3, sills ~8.6 m) frame + mullion + meeting rail, sill/lintel as simple boxes; zone C (F4-F5, sills >= 10.9 m) one
+inset panel per window (dark glass, front-only frame ring, no rails), railings with coarser pickets, cornice brackets as
+single extruded blocks, rustication above 12 m as a flat face with joint strips. Bay/window counts and colours unchanged.
+
+### Measurements used
+- Front 15.25 m; canted bays u 0.35-4.95 and 10.6-15.2, projection 0.9 (45-degree facets).
+- **Correction (1693092152394105 close-up): the whole front is channel-jointed cream stone** (0.51 m courses, 4.5 cm joints), not only the base; the earlier cream-brick upper body is replaced.
+- Basement shop shells in the bay fronts (0.2-1.55), basement windows with grilles in side facets and beside the stoop, sign-band cap 1.62-1.78, belt 5.3-5.6.
+- F1 sill 2.6 h 1.85; F2-F5 sills 5.7 / 8.6 / 11.5 / 14.4, h 1.65; centre F2 three narrow windows, F3-F5 pairs at +-0.85.
+- Entrance u 8.15: round arch r 1.35, spring 2.9 (frontal 1133122639361141 shows the arch head; the close-up hides it behind the balcony), reveal 0.8, double door + fanlight, two round stone columns on pedestals carrying an entablature + balustraded F2 balcony; stone balconies at F3 (3 consoles) and F5 (2 consoles).
+- Iron balconies on the bay fronts (W F4, E F2-F4); E-bay fire escape landings F2-F5 at the centre/E-bay junction with stairs and drop ladder.
+- Row-standard cream sheet-metal cornice (16.75 / lip 17.75-18.0, paired brackets), raised over the bays (lip 18.1-18.35).
+
+### References
+- With references: Mapillary 1133122639361141 (frontal), 1693092152394105 (entrance + E bay), 1131444349464438, 1483121523791264. (CC-BY-SA 4.0; poses in `mapillary/mapillary.json`).
+- **No references (not invented, left as imported; please ask the owner for photos):** Light courts (with ROTC 335 / 327), rear (4 bows on the alley), roof: no imagery; left as imported.
+
+### Budget
+Draw calls / tris before 7 / 14.9k (JS meshes), after 20 / 14.5k (one mesh per material; small-building budget 20k).
+
+### Compares (photo | game at the same pose, `tools/shot.mjs --exact`)
+- `compare/compare-front-1133122639361141.png`
+- `compare/compare-entrance-1693092152394105.png`

@@ -1,0 +1,143 @@
+{
+ "image": [
+  2000,
+  1200
+ ],
+ "fixed": {
+  "eye": 1.6,
+  "pitch": 0
+ },
+ "guess": {
+  "x": 148.34,
+  "z": -33.12,
+  "yaw": 120,
+  "hfov": 90,
+  "eye": 1.6,
+  "pitch": 0
+ },
+ "landmarks": [
+  {
+   "name": "door centre",
+   "x": 140.25,
+   "z": -20.69,
+   "y": 2.88,
+   "u": 700
+  },
+  {
+   "name": "E sconce",
+   "x": 141.67,
+   "z": -21.73,
+   "y": 3.58,
+   "u": 625
+  },
+  {
+   "name": "W sconce",
+   "x": 138.59,
+   "z": -20.08,
+   "y": 3.58,
+   "u": 815
+  },
+  {
+   "name": "E cheek top (back)",
+   "x": 142.76,
+   "z": -24.69,
+   "y": 2.58,
+   "u": 480
+  },
+  {
+   "name": "stair W end bottom",
+   "x": 133.99,
+   "z": -23.07,
+   "y": 0.08,
+   "u": 1140
+  },
+  {
+   "name": "deck rail E end (landing W)",
+   "x": 134.73,
+   "z": -20.4,
+   "y": 2.6799999999999997,
+   "u": 980
+  },
+  {
+   "name": "bike racks (ramp foot)",
+   "x": 116.3,
+   "z": -10.33,
+   "y": 0.5,
+   "u": 1235
+  }
+ ],
+ "project": [
+  {
+   "name": "stair foot E corner",
+   "x": 141.13,
+   "z": -26.89,
+   "y": 0.08
+  },
+  {
+   "name": "stair foot W corner",
+   "x": 133.99,
+   "z": -23.07,
+   "y": 0.08
+  },
+  {
+   "name": "door centre (landing)",
+   "x": 140.29,
+   "z": -20.6,
+   "y": 1.68
+  },
+  {
+   "name": "name panel top centre",
+   "x": 140.11,
+   "z": -20.95,
+   "y": 9.1
+  },
+  {
+   "name": "ramp foot (W end)",
+   "x": 117.91,
+   "z": -10.51,
+   "y": 0.08
+  },
+  {
+   "name": "ramp top (landing W)",
+   "x": 135.11,
+   "z": -19.7,
+   "y": 1.68
+  },
+  {
+   "name": "deck N edge @ landing",
+   "x": 134.73,
+   "z": -20.4,
+   "y": 1.68
+  },
+  {
+   "name": "deck N edge mid",
+   "x": 126.13,
+   "z": -15.81,
+   "y": 0.88
+  },
+  {
+   "name": "white X",
+   "x": 131.58,
+   "z": -24.39,
+   "y": 0.08
+  },
+  {
+   "name": "compactors",
+   "x": 132.47,
+   "z": -26.34,
+   "y": 0.6
+  },
+  {
+   "name": "pink planter N",
+   "x": 138.64,
+   "z": -31.34,
+   "y": 0.4
+  },
+  {
+   "name": "lawn curb W end",
+   "x": 122.24,
+   "z": -14.07,
+   "y": 0.15
+  }
+ ]
+}

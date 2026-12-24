@@ -1,0 +1,23 @@
+pose  x 196.84  z 37.20  eye 2.50  yaw 118.7  pitch 0.0  hfov 97.5
+  T2 east door, south jamb (u 1500-63: pair width from hr-78 scaled to this range/angle) du     -3  dv    n/a
+  T2 east door, north jamb (u 1500+63) du    +32  dv    n/a
+  T2 steps, south end (bottom riser) du    -18  dv     +5
+  T2 steps, north end (bottom riser) du     -4  dv     +6
+rms 19.0 px = 0.95 % of width  -> OK
+shot.mjs cam (feet y, vfov for 16:9): 196.84,0.82,37.20,118.7,0.0,65.4
+  note: eye 2.50 m is above a standing eye -- camera on steps/deck, or a vehicle rig; y = feet height
+  project T2 SE corner                 u  1114  v   751
+  project T2 NE corner                 u  1920  v   754
+  project plaza centre                 u  2096  v  1035  (outside frame)
+  project ring 110deg                  u  1088  v   894
+  project ring 125deg                  u  1150  v   841
+  project ring 140deg                  u  1230  v   809
+  project south curb at u -10          u   894  v   707
+  project Robinson curb at u -10       u   550  v   706
+  project cross street (u -27,v 16)    u   754  v   630
+  project quad-SW locust (LiDAR)       u   971  v   650
+  project SW drum (plan r5.65 a135)    u  1189  v   814
+  project SW bed tree trunk (plan)     u  1063  v   793
+  project bench Robinson u -4          u   165  v   761
+  project bench Robinson u -9.8        u   492  v   685
+  project SE tree trunk (plan; behind camera?) behind camera

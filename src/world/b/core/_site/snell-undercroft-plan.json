@@ -1,0 +1,1430 @@
+{
+ "_doc": "Snell Library ground level (open undercroft, entrance steps, ramps). Plan coordinates are (u, v) in metres in the frame of the NW facade (OSM edge 7): origin o, u along the facade toward SW (toward the tower), v inward (SSE). world x = o.x + u*U.x + v*V.x, z = o.z + u*U.z + v*V.z. Read by snell-library.js (colliders, walkables, door constants) and by research/buildings/snell-library/undercroft/build_undercroft.py (Blender geometry). Measured: BPDA 2023 ortho + BPDA massing (roof edge = west column line u=56), OSM footways under the building, NEU ArcGIS bike racks / accessible entrances, owner photos snell-30..47, Commons refs 02/03/05.",
+ "frame": {
+  "o": [
+   110.7,
+   112.0
+  ],
+  "u": [
+   -0.8681,
+   0.4963
+  ],
+  "v": [
+   0.4963,
+   0.8681
+  ]
+ },
+ "levels": {
+  "T": 1.1,
+  "F2": 4.45,
+  "F2top": 5.05,
+  "soffit": 7.9,
+  "sill2": 5.6,
+  "head2": 7.35
+ },
+ "floor": [
+  [
+   31.2,
+   0.0
+  ],
+  [
+   49.1,
+   0.0
+  ],
+  [
+   49.1,
+   -0.4
+  ],
+  [
+   53.3,
+   -0.45
+  ],
+  [
+   55.9,
+   -0.5
+  ],
+  [
+   56.0,
+   23.0
+  ],
+  [
+   56.5,
+   23.0
+  ],
+  [
+   58.29,
+   23.0
+  ],
+  [
+   59.43,
+   31.0
+  ],
+  [
+   53.1,
+   30.93
+  ],
+  [
+   53.1,
+   28.5
+  ],
+  [
+   45.7,
+   28.5
+  ],
+  [
+   45.7,
+   21.3
+  ],
+  [
+   49.3,
+   14.3
+  ],
+  [
+   48.0,
+   9.5
+  ],
+  [
+   32.6,
+   9.5
+  ],
+  [
+   32.6,
+   7.5
+  ],
+  [
+   32.4,
+   3.0
+  ],
+  [
+   31.2,
+   3.0
+  ]
+ ],
+ "high": [
+  {
+   "name": "void",
+   "p": [
+    [
+     32.3,
+     0.0
+    ],
+    [
+     47.0,
+     0.0
+    ],
+    [
+     46.3,
+     7.5
+    ],
+    [
+     32.6,
+     7.5
+    ]
+   ],
+   "_doc": "double-height void behind the NW entrance (front opening u 32.3-47.0 on the facade line, round 12: both solved Commons poses, matching facades.py VOID_U). Round 11 (Commons 01 + 05 at the facade lane's solved poses, rms 0.70 / 0.65 %): the floor-2 side glazing seen receding on the void's left ends at a back corner that both photos put at (32.6,7.5) (01 x 622 / 05 x 388 -> u 32.58 / 32.57 at v 7.5); the floor-2 back glazing is one plane at v 7.5 from that corner to (46.3,7.5) (05 x 845), with ground columns under its edge at u 39.8 and 44.7 (05 x 624 / 790) and at the corner; the 'Welcome' storefront stands under the floor-2 slab at v 9.5."
+  },
+  {
+   "name": "e2Colonnade",
+   "p": [
+    [
+     58.2,
+     23.0
+    ],
+    [
+     60.5,
+     23.0
+    ],
+    [
+     61.6,
+     31.0
+    ],
+    [
+     58.8,
+     30.95
+    ]
+   ]
+  }
+ ],
+ "floor2Faces": [
+  {
+   "name": "e2High",
+   "a": [
+    58.2,
+    23.0
+   ],
+   "b": [
+    58.8,
+    30.95
+   ]
+  },
+  {
+   "name": "e3HighN",
+   "a": [
+    58.8,
+    30.95
+   ],
+   "b": [
+    54.6,
+    30.97
+   ],
+   "_doc": "floor-2 face closing the deeper e3 high bay against the e2 corner soffit (round 7)"
+  },
+  {
+   "name": "voidLeft",
+   "a": [
+    32.3,
+    0.2
+   ],
+   "b": [
+    32.6,
+    7.5
+   ],
+   "_doc": "round 11: floor-2 left side glazing, splayed out to the back corner (Commons 01/05); round 12: front end at u 32.3"
+  },
+  {
+   "name": "voidBack",
+   "a": [
+    32.6,
+    7.5
+   ],
+   "b": [
+    46.3,
+    7.5
+   ],
+   "_doc": "round 11: floor-2 back glazing, one plane at v 7.5 (Commons 01/05)"
+  },
+  {
+   "name": "voidRight",
+   "a": [
+    46.3,
+    7.5
+   ],
+   "b": [
+    47.0,
+    0.45
+   ],
+   "_doc": "round 11: floor-2 right side glazing (Commons 05 x 845-870); round 12: front end at u 47.0"
+  }
+ ],
+ "enclosure": [
+  [
+   31.2,
+   3.0
+  ],
+  [
+   32.4,
+   3.0
+  ],
+  [
+   32.6,
+   7.5
+  ],
+  [
+   32.6,
+   9.5
+  ],
+  [
+   48.0,
+   9.5
+  ],
+  [
+   49.3,
+   14.3
+  ],
+  [
+   45.7,
+   21.3
+  ],
+  [
+   45.7,
+   28.5
+  ],
+  [
+   53.1,
+   28.5
+  ],
+  [
+   53.1,
+   30.93
+  ]
+ ],
+ "enclosureSolid": null,
+ "mainDoors": [
+  {
+   "u": 35.8,
+   "v": 9.5,
+   "w": 1.2
+  },
+  {
+   "u": 37.3,
+   "v": 9.5,
+   "w": 1.8
+  }
+ ],
+ "vestibule": [
+  [
+   44.3,
+   0.0
+  ],
+  [
+   49.1,
+   0.0
+  ],
+  [
+   49.1,
+   -0.4
+  ],
+  [
+   53.3,
+   -0.45
+  ],
+  [
+   53.6,
+   -0.45
+  ],
+  [
+   53.6,
+   3.3
+  ],
+  [
+   47.0,
+   3.3
+  ],
+  [
+   47.0,
+   2.65
+  ],
+  [
+   44.3,
+   2.65
+  ]
+ ],
+ "lowerLevelDoor": {
+  "uv": [
+   45.975,
+   0.0
+  ],
+  "w": 1.25,
+  "h": 2.4,
+  "facing": "NW",
+  "label": "Snell Library Classrooms | Lower Level"
+ },
+ "lowerLevelDoorWest": {
+  "uv": [
+   53.6,
+   1.6
+  ],
+  "w": 1.8,
+  "h": 2.4,
+  "facing": "W",
+  "label": "Snell Library Classrooms | Lower Level"
+ },
+ "phone": {
+  "uv": [
+   44.72,
+   0.0
+  ]
+ },
+ "redSign": {
+  "uv": [
+   44.72,
+   0.0
+  ],
+  "text": "First Floor Classrooms Entrance"
+ },
+ "likeAHusky": {
+  "uv": [
+   40.3,
+   0.45
+  ],
+  "r": 0.42,
+  "text": "#LIKEAHUSKY"
+ },
+ "columns": [
+  {
+   "uv": [
+    47.55,
+    -0.05
+   ],
+   "w": 1.15,
+   "d": 1.0,
+   "top": "soffit",
+   "name": "voidRightPier",
+   "_doc": "round 12: inner face at u 47.0 (both Commons poses; was 46.675)"
+  },
+  {
+   "uv": [
+    47.6,
+    7.0
+   ],
+   "w": 0.8,
+   "d": 0.8,
+   "top": "F2"
+  },
+  {
+   "uv": [
+    55.5,
+    0.0
+   ],
+   "w": 0.9,
+   "d": 0.9,
+   "top": "F2",
+   "name": "nwCornerPier"
+  },
+  {
+   "uv": [
+    55.5,
+    4.4
+   ],
+   "w": 0.9,
+   "d": 0.9,
+   "top": "F2"
+  },
+  {
+   "uv": [
+    55.5,
+    10.6
+   ],
+   "w": 0.9,
+   "d": 0.9,
+   "top": "F2"
+  },
+  {
+   "uv": [
+    55.5,
+    16.8
+   ],
+   "w": 0.9,
+   "d": 0.9,
+   "top": "F2"
+  },
+  {
+   "uv": [
+    55.5,
+    22.55
+   ],
+   "w": 0.9,
+   "d": 0.9,
+   "top": "F2"
+  },
+  {
+   "uv": [
+    50.6,
+    10.6
+   ],
+   "w": 0.75,
+   "d": 0.75,
+   "top": "F2"
+  },
+  {
+   "uv": [
+    50.6,
+    16.8
+   ],
+   "w": 0.75,
+   "d": 0.75,
+   "top": "F2"
+  },
+  {
+   "uv": [
+    31.85,
+    0.3
+   ],
+   "w": 0.9,
+   "d": 0.6,
+   "top": "F2",
+   "name": "voidWestPier",
+   "_doc": "round 12: ground part of the left void pier u 31.4-32.3 (facades.py builds it above F2S)"
+  },
+  {
+   "uv": [
+    59.9,
+    23.6
+   ],
+   "w": 1.0,
+   "d": 1.0,
+   "top": "soffit",
+   "name": "e2JogPier",
+   "y0": 0.0
+  },
+  {
+   "uv": [
+    60.27,
+    25.67
+   ],
+   "w": 1.2,
+   "d": 1.2,
+   "top": "soffit",
+   "name": "e2Col1",
+   "y0": 0.0
+  },
+  {
+   "uv": [
+    64.55,
+    46.15
+   ],
+   "w": 0.9,
+   "d": 0.9,
+   "top": "F2",
+   "y0": 0.0,
+   "name": "swCornerPier"
+  },
+  {
+   "uv": [
+    64.85,
+    49.7
+   ],
+   "w": 0.9,
+   "d": 0.9,
+   "top": "F2",
+   "y0": 0.0,
+   "name": "swPier"
+  },
+  {
+   "uv": [
+    60.85,
+    45.2
+   ],
+   "w": 0.9,
+   "d": 0.9,
+   "top": "F2",
+   "name": "e3JogPier",
+   "_doc": "low pier at the e3 / jog corner under the canopy beam (snell-42)"
+  },
+  {
+   "uv": [
+    32.95,
+    7.5
+   ],
+   "w": 0.7,
+   "d": 0.7,
+   "top": "F2",
+   "name": "voidBackCornerCol"
+  },
+  {
+   "uv": [
+    39.8,
+    7.5
+   ],
+   "w": 0.7,
+   "d": 0.7,
+   "top": "F2",
+   "name": "voidBackCol1"
+  },
+  {
+   "uv": [
+    44.7,
+    7.5
+   ],
+   "w": 0.7,
+   "d": 0.7,
+   "top": "F2",
+   "name": "voidBackCol2"
+  }
+ ],
+ "beams": [
+  {
+   "a": [
+    47.6,
+    3.3
+   ],
+   "b": [
+    47.6,
+    9.5
+   ]
+  },
+  {
+   "a": [
+    47.6,
+    4.4
+   ],
+   "b": [
+    56.0,
+    4.4
+   ]
+  },
+  {
+   "a": [
+    48.3,
+    10.6
+   ],
+   "b": [
+    50.9,
+    10.6
+   ]
+  },
+  {
+   "a": [
+    48.0,
+    16.8
+   ],
+   "b": [
+    50.9,
+    16.8
+   ]
+  },
+  {
+   "a": [
+    50.6,
+    9.5
+   ],
+   "b": [
+    50.6,
+    23.0
+   ]
+  },
+  {
+   "a": [
+    45.7,
+    23.0
+   ],
+   "b": [
+    56.0,
+    23.0
+   ]
+  },
+  {
+   "a": [
+    39.8,
+    7.5
+   ],
+   "b": [
+    39.8,
+    9.5
+   ]
+  },
+  {
+   "a": [
+    44.7,
+    7.5
+   ],
+   "b": [
+    44.7,
+    9.5
+   ]
+  }
+ ],
+ "stairs": [
+  {
+   "name": "nw",
+   "a": [
+    32.7,
+    0.0
+   ],
+   "b": [
+    47.8,
+    0.0
+   ],
+   "out": [
+    0,
+    -1
+   ],
+   "n": 7,
+   "run": 0.38,
+   "cheeks": true
+  },
+  {
+   "name": "westNorth",
+   "a": [
+    53.3,
+    -0.5
+   ],
+   "b": [
+    56.0,
+    -0.5
+   ],
+   "out": [
+    0,
+    -1
+   ],
+   "n": 10,
+   "run": 0.33
+  },
+  {
+   "name": "west",
+   "a": [
+    56.0,
+    -0.5
+   ],
+   "b": [
+    56.0,
+    14.0
+   ],
+   "out": [
+    1,
+    0
+   ],
+   "n": 10,
+   "run": 0.33
+  }
+ ],
+ "stairCorners": [
+  {
+   "c": [
+    56.0,
+    -0.5
+   ],
+   "du": 1,
+   "dv": -1,
+   "n": 10,
+   "run": 0.33
+  }
+ ],
+ "ramps": [
+  {
+   "name": "lowWing",
+   "a": [
+    18.4,
+    -0.53
+   ],
+   "b": [
+    31.2,
+    -1.0
+   ],
+   "w": 1.7,
+   "y0": 0.0,
+   "y1": 1.1
+  },
+  {
+   "name": "west",
+   "a": [
+    59.95,
+    21.6
+   ],
+   "b": [
+    59.95,
+    14.0
+   ],
+   "w": 1.7,
+   "y0": 1.1,
+   "y1": 0.0
+  }
+ ],
+ "terraceExtra": [
+  {
+   "name": "lowWingArcade",
+   "p": [
+    [
+     0.5,
+     1.13
+    ],
+    [
+     31.2,
+     0.0
+    ],
+    [
+     32.7,
+     0.0
+    ],
+    [
+     32.7,
+     2.6
+    ],
+    [
+     0.5,
+     3.73
+    ]
+   ]
+  },
+  {
+   "name": "westRampHead",
+   "p": [
+    [
+     56.0,
+     21.0
+    ],
+    [
+     59.1,
+     21.0
+    ],
+    [
+     59.1,
+     21.6
+    ],
+    [
+     60.8,
+     21.6
+    ],
+    [
+     60.8,
+     23.0
+    ],
+    [
+     56.0,
+     23.0
+    ]
+   ]
+  }
+ ],
+ "planters": [
+  {
+   "name": "westBoxwood",
+   "p": [
+    [
+     56.1,
+     14.2
+    ],
+    [
+     59.0,
+     14.2
+    ],
+    [
+     59.0,
+     21.0
+    ],
+    [
+     56.1,
+     21.0
+    ]
+   ],
+   "h": 0.45,
+   "base": "ground",
+   "kind": "granite"
+  },
+  {
+   "name": "westStairConcrete",
+   "_doc": "low concrete planter wall splitting the west stair (BPDA ortho light block ~4.9 x 2.5 m at uv 57.5,7.3; owner photo snell-40)",
+   "p": [
+    [
+     55.05,
+     6.05
+    ],
+    [
+     59.95,
+     6.05
+    ],
+    [
+     59.95,
+     8.55
+    ],
+    [
+     55.05,
+     8.55
+    ]
+   ],
+   "h": 0.75,
+   "base": "ground",
+   "kind": "concrete"
+  },
+  {
+   "name": "arcadeNorthWall",
+   "_doc": "low concrete wall (top T+0.75) between the v 16.8 column pair, closing the cafe terrace toward the porch / west stair; the strip along the storefront (u 48-50.6) stays open (owner photo snell-40 at the round-8 pose_fit pose, OK 0.62 %: wall top back-projects to v 15.5-16.2 between the column edges; was v 6.05-6.6 from the unresolved round-6 pose)",
+   "p": [
+    [
+     50.6,
+     16.55
+    ],
+    [
+     55.05,
+     16.55
+    ],
+    [
+     55.05,
+     17.05
+    ],
+    [
+     50.6,
+     17.05
+    ]
+   ],
+   "h": 0.75,
+   "base": "T",
+   "kind": "wall"
+  },
+  {
+   "name": "e3NorthPlanter",
+   "_doc": "low grey granite planter on the upper treads of the e3 steps (top 0.45 m above the terrace, base just above the treads), conifer + bare shrubs, in front of the s 7.3 column (owner photo snell-42; Commons ref 04); round 9: on the upper treads, its near (east) top edge back-projected from snell-42 at u 60.8, v 33.5-36.65; conifer at its far end (0.8 m deep: the photo shows no north face beyond the near corner); round 10: narrow box (u 60.8-61.15, v 33.4-36.2): the photo shows its east face over u 688-938 (2000 px) and no north face beyond the near corner; treekit spruce 3.3 m above the soil (top back-projects to v 290 at u 725, about 4.7 m above court level)",
+   "p": [
+    [
+     60.8,
+     33.4
+    ],
+    [
+     61.15,
+     33.4
+    ],
+    [
+     61.15,
+     36.2
+    ],
+    [
+     60.8,
+     36.2
+    ]
+   ],
+   "h": 0.45,
+   "base": 0.45,
+   "kind": "conifer",
+   "tree": [
+    61.0,
+    35.9
+   ],
+   "treeH": 3.3
+  },
+  {
+   "name": "e2e3FlightSouthCheek",
+   "_doc": "round 9: precast cheek closing the south end of the e2/e3 flight at v 40 (top T+0.1)",
+   "p": [
+    [
+     60.71,
+     40.0
+    ],
+    [
+     63.86,
+     40.0
+    ],
+    [
+     63.86,
+     40.3
+    ],
+    [
+     60.71,
+     40.3
+    ]
+   ],
+   "h": 0.1,
+   "base": 0.0,
+   "kind": "wall"
+  },
+  {
+   "name": "e2e3FlightNorthCheek",
+   "_doc": "round 9: precast cheek closing the north end of the e2/e3 flight at v 23 against the west ramp head (replaces the podium face u 60.8-61.7; top T+0.1)",
+   "p": [
+    [
+     58.29,
+     22.7
+    ],
+    [
+     63.86,
+     22.7
+    ],
+    [
+     63.86,
+     23.0
+    ],
+    [
+     58.29,
+     23.0
+    ]
+   ],
+   "h": 0.1,
+   "base": 0.0,
+   "kind": "wall"
+  }
+ ],
+ "rails": [
+  {
+   "p": [
+    [
+     0.5,
+     0.98
+    ],
+    [
+     18.4,
+     0.32
+    ]
+   ],
+   "y": "T",
+   "kind": "pipe"
+  },
+  {
+   "p": [
+    [
+     18.4,
+     0.35
+    ],
+    [
+     31.2,
+     -0.12
+    ]
+   ],
+   "y0": 0.0,
+   "y1": 1.1,
+   "kind": "stainless"
+  },
+  {
+   "p": [
+    [
+     18.4,
+     -1.41
+    ],
+    [
+     31.2,
+     -1.88
+    ]
+   ],
+   "y0": 0.0,
+   "y1": 1.1,
+   "kind": "stainless"
+  },
+  {
+   "p": [
+    [
+     56.0,
+     2.2
+    ],
+    [
+     58.97,
+     2.2
+    ]
+   ],
+   "y0": 1.1,
+   "y1": 0.0,
+   "kind": "pipe",
+   "sign": "NO BICYCLE PARKING"
+  },
+  {
+   "p": [
+    [
+     56.0,
+     12.6
+    ],
+    [
+     58.97,
+     12.6
+    ]
+   ],
+   "y0": 1.1,
+   "y1": 0.0,
+   "kind": "pipe",
+   "sign": "NO BICYCLE PARKING"
+  },
+  {
+   "p": [
+    [
+     59.08,
+     21.6
+    ],
+    [
+     59.08,
+     14.0
+    ]
+   ],
+   "y0": 1.1,
+   "y1": 0.0,
+   "kind": "stainless"
+  },
+  {
+   "p": [
+    [
+     60.82,
+     23.0
+    ],
+    [
+     60.82,
+     21.6
+    ]
+   ],
+   "y": "T",
+   "kind": "stainless"
+  },
+  {
+   "p": [
+    [
+     60.82,
+     21.6
+    ],
+    [
+     60.82,
+     14.0
+    ]
+   ],
+   "y0": 1.1,
+   "y1": 0.0,
+   "kind": "stainless"
+  },
+  {
+   "p": [
+    [
+     39.9,
+     0.0
+    ],
+    [
+     39.9,
+     -2.28
+    ]
+   ],
+   "y0": 1.1,
+   "y1": 0.0,
+   "kind": "pipe"
+  },
+  {
+   "p": [
+    [
+     41.1,
+     0.0
+    ],
+    [
+     41.1,
+     -2.28
+    ]
+   ],
+   "y0": 1.1,
+   "y1": 0.0,
+   "kind": "pipe",
+   "sign": "NO BICYCLE PARKING"
+  },
+  {
+   "p": [
+    [
+     46.2,
+     0.0
+    ],
+    [
+     46.2,
+     -2.28
+    ]
+   ],
+   "y0": 1.1,
+   "y1": 0.0,
+   "kind": "pipe"
+  },
+  {
+   "p": [
+    [
+     61.7,
+     25.6
+    ],
+    [
+     63.86,
+     25.6
+    ]
+   ],
+   "y0": 1.1,
+   "y1": 0.0,
+   "kind": "stainless"
+  },
+  {
+   "p": [
+    [
+     61.55,
+     40.0
+    ],
+    [
+     61.42,
+     45.55
+    ]
+   ],
+   "y": "T",
+   "kind": "stainless",
+   "_doc": "guard rail along the e3 south strip edge above the ISEC planting bed (snell-42)"
+  },
+  {
+   "p": [
+    [
+     61.45,
+     45.85
+    ],
+    [
+     64.85,
+     45.75
+    ],
+    [
+     65.33,
+     54.2
+    ]
+   ],
+   "y": "T",
+   "kind": "pipe",
+   "_doc": "round 8: guard on the raised swCovered edges (jog + e4)"
+  },
+  {
+   "p": [
+    [
+     59.9,
+     28.8
+    ],
+    [
+     63.4,
+     28.8
+    ]
+   ],
+   "y0": 1.1,
+   "y1": 0.1,
+   "kind": "stainless",
+   "_doc": "round 9: stainless handrail down the e2/e3 flight (right-foreground rail); top post = the photo's top post back-projected at rail height T+1.0 from the snell-42 OK pose (eye 3.2); lower end back-projected at u 63.2-63.9 (rail ends just above the foot riser)"
+  },
+  {
+   "p": [
+    [
+     60.2,
+     30.7
+    ],
+    [
+     63.4,
+     30.7
+    ]
+   ],
+   "y0": 1.1,
+   "y1": 0.1,
+   "kind": "stainless",
+   "_doc": "round 9: stainless handrail down the e2/e3 flight (pair, near rail); top post = the photo's top post back-projected at rail height T+1.0 from the snell-42 OK pose (eye 3.2); lower end back-projected at u 63.2-63.9 (rail ends just above the foot riser)"
+  },
+  {
+   "p": [
+    [
+     60.45,
+     32.5
+    ],
+    [
+     63.4,
+     32.5
+    ]
+   ],
+   "y0": 1.1,
+   "y1": 0.1,
+   "kind": "stainless",
+   "_doc": "round 9: stainless handrail down the e2/e3 flight (pair, far rail); top post = the photo's top post back-projected at rail height T+1.0 from the snell-42 OK pose (eye 3.2); lower end back-projected at u 63.2-63.9 (rail ends just above the foot riser)"
+  },
+  {
+   "p": [
+    [
+     60.8,
+     36.9
+    ],
+    [
+     63.4,
+     36.9
+    ]
+   ],
+   "y0": 1.1,
+   "y1": 0.1,
+   "kind": "stainless",
+   "_doc": "round 9: stainless handrail down the e2/e3 flight (rail beside the planter); top post = the photo's top post back-projected at rail height T+1.0 from the snell-42 OK pose (eye 3.2); lower end back-projected at u 63.2-63.9 (rail ends just above the foot riser)"
+  }
+ ],
+ "bikeRacks": [
+  {
+   "a": [
+    44.8,
+    8.9
+   ],
+   "b": [
+    47.4,
+    8.9
+   ]
+  },
+  {
+   "a": [
+    49.6,
+    5.0
+   ],
+   "b": [
+    53.2,
+    5.0
+   ]
+  },
+  {
+   "a": [
+    55.43,
+    17.5
+   ],
+   "b": [
+    53.63,
+    24.5
+   ],
+   "scale": 1.2,
+   "_doc": "wave rack along the arcade edge, from the outer column (55.5,16.8) toward the camera (snell-40 at the OK pose, round 9: loop tops back-project to u 55.2 at v 17.7 and u 54.4 at v 22.1, loops ~1 m tall; was u 55.85 v 17.3-21.9 at standard size) round 9 (snell-40 OK pose): loop feet back-projected along (55.15,16.97) -> (53.49,23.44); the row runs from the arcade column to beside the camera, so the near loops fill the frame's left edge as in the photo"
+  },
+  {
+   "a": [
+    60.3,
+    53.7
+   ],
+   "b": [
+    63.3,
+    53.7
+   ],
+   "_doc": "wave rack in front of the back glazing of the joined covered terrace (snell-42 u 90-260 at 29-31 m, round 8)"
+  },
+  {
+   "a": [
+    59.1,
+    37.0
+   ],
+   "b": [
+    59.1,
+    43.2
+   ],
+   "_doc": "diagonal wave rack along the inside of the e3 face, behind the tall pillar (snell-42 u 285-490, v 590-750; near end hidden by the pillar), round 8 round 10: moved 0.75 m east (u 59.85 -> 59.1) so the lane between it and the tall pillar / stair top is >= 0.9 m (walkable from the terrace)"
+  }
+ ],
+ "cafe": {
+  "tables": [
+   [
+    50.2,
+    11.8
+   ],
+   [
+    50.6,
+    14.4
+   ],
+   [
+    48.6,
+    18.5
+   ],
+   [
+    52.6,
+    19.4
+   ],
+   [
+    50.2,
+    21.0
+   ],
+   [
+    54.0,
+    19.6
+   ],
+   [
+    48.2,
+    20.5
+   ],
+   [
+    52.2,
+    24.6
+   ],
+   [
+    54.6,
+    25.4
+   ],
+   [
+    50.0,
+    25.2
+   ],
+   [
+    41.6,
+    8.0
+   ],
+   [
+    45.6,
+    7.8
+   ],
+   [
+    49.8,
+    7.4
+   ]
+  ],
+  "chairsPerTable": 3
+ },
+ "clearZone": {
+  "_doc": "kept free for the ISEC bridge north stair and the elevator tower (isec-exp-landscape agent): everything west of the e2/e3 facade line (u > 60.5) for v 23..52, and the ground south of v = 23 outside the facade; south edge follows the SW wing north wall on the BPDA line (round 6; was v = 52 on the OSM line)",
+  "p": [
+   [
+    60.5,
+    23.0
+   ],
+   [
+    80.0,
+    23.0
+   ],
+   [
+    80.0,
+    54.28
+   ],
+   [
+    60.5,
+    54.81
+   ]
+  ]
+ },
+ "podium": [
+  [
+   [
+    61.55,
+    40.3
+   ],
+   [
+    61.35,
+    45.67
+   ]
+  ],
+  [
+   [
+    61.4,
+    45.7
+   ],
+   [
+    65.0,
+    45.6
+   ]
+  ],
+  [
+   [
+    65.0,
+    45.6
+   ],
+   [
+    65.5,
+    54.3
+   ]
+  ]
+ ],
+ "swCovered": {
+  "_doc": "covered ground floor under the SW part, opening on the e3 south jog and e4 next to the elevator tower (owner photos snell-42, isec-exp-22). Round 8: floor raised to the terrace level T and joined to e3SouthCovered (snell-42 shows one continuous floor with a wave rack across u 60-63 and back glazing at v ~54.3); podium faces with a pipe rail on the jog and e4 edges (isec-exp-22 shows a rail across the dark opening). Stays inside the existing massing.",
+  "p": [
+   [
+    61.4,
+    45.7
+   ],
+   [
+    65.0,
+    45.6
+   ],
+   [
+    65.5,
+    54.3
+   ],
+   [
+    61.0,
+    54.3
+   ],
+   [
+    61.0,
+    45.7
+   ]
+  ],
+  "y": 1.1
+ },
+ "e3SouthCovered": {
+  "_doc": "covered terrace behind the jog pier, one space with swCovered (no wall at u 61); back glazing at v 54.3 on the SW wing north wall line, 8.6 m behind the jog (owner photo snell-42 round 8: back glazing and wave rack seen across u 59-63 at 29-31 m, floor continuous from the jog pier base); soffit F2 = 3.35 m above the terrace (photo beam bottom at 4.2-4.6 abs)",
+  "p": [
+   [
+    53.1,
+    45.67
+   ],
+   [
+    61.0,
+    45.67
+   ],
+   [
+    61.0,
+    54.3
+   ],
+   [
+    53.1,
+    54.3
+   ]
+  ]
+ },
+ "enclosure_doc": "round 7: the e2/e3 corner of the library glass moves from u 57 to u 53.1 (snell-42: open covered terrace from the camera at uv 55.5,26.1 toward +v, paving seen at uv 56,30.5); round 8: the glass between the cafe storefront and the e2/e3 corner moves from v 27 to v 28.5 (snell-40 pose_fit OK 0.62 % puts the camera on the open terrace at uv 51.8,27.5) Round 10 (snell-40 OK pose): the cafe storefront is not on the u 48 grid line. Its floor/curb line and mullion feet back-project to (49.2,14.5) (48.9,15.3) (48.4,16.5) (48.0,17.7) (47.3,19.4) (46.8,20.6) (45.7,21.3), about 27 deg off the column grid, stable for any pitch -4..-7 / eye 2.0..2.8; two tables back-project 1.7-1.9 m in front of that line, inside the old u 48 glass. New line: (48,9.5) -> (49.3,14.3) -> (45.7,21.3), then on the grid at u 45.7 to v 28.5 (beyond the photo's right edge, unverified). Round 11 (Commons 01 + 05 at the facade lane's solved poses, rms 0.70 / 0.65 %): the floor-2 side glazing seen receding on the void's left ends at a back corner that both photos put at (32.6,7.5) (01 x 622 / 05 x 388 -> u 32.58 / 32.57 at v 7.5); the floor-2 back glazing is one plane at v 7.5 from that corner to (46.3,7.5) (05 x 845), with ground columns under its edge at u 39.8 and 44.7 (05 x 624 / 790) and at the corner; the 'Welcome' storefront stands under the floor-2 slab at v 9.5. Round 12: void front u 32.3-47.0 (facade lane VOID_U, both Commons poses); the ground wall under the left floor-2 face starts at (32.4,3.0).",
+ "lowWing_doc": "round 7: the NW wing north face moved to the BPDA/ortho roof line (corner uv -0.31,0.94 -> uv 31.2,-0.22; owner photo court-29), so the low-wing arcade terrace, its rail and the lowWing ramp shift inward with it (1.13 m at u 0.5, 0.47 m at u 18.4, 0 at u 31.2)",
+ "vestibule_doc": "round 8 (snell-32 + snell-30): the Lower Level doors face NW toward the NW steps, on the vestibule's north face (v 0) between its NE corner pier (u 44.3-45.15, red sign + blue phone) and the void right pier (u 46.68); the vestibule's NE face moves from u 45.3 to 44.3 and is plain precast (the 'north return' seen receding in snell-30). snell-32 pose_fit with this layout: OK 1.46 %; with the old NE-facing door face at u 45.3: BAD 4.58 %.",
+ "fanStairs": [
+  {
+   "name": "e2e3Front",
+   "top": [
+    [
+     58.29,
+     23.0
+    ],
+    [
+     60.71,
+     40.0
+    ]
+   ],
+   "footU": 63.86,
+   "n": 7,
+   "_doc": "round 9 (snell-42, pose refit with the camera held at eye 3.2 m: OK 0.90 %): one granite flight T -> 0 in front of e2 and the e3 door bay, replacing e2Front (v 23-31) and the e3 steps (s 0-9). The top edge = the photo's dark granite nosing band, back-projected and scaled on the tall pillar (14.4 m): (59.3,30.1) at the frame bottom -> (60.5,38.5) at the pillar's base, straight, extended to v 23 / 40; it slants 8 deg off the face and the treads deepen toward e2 (0.53 m at v 40, 0.93 m at v 23). The tall pillar's granite base block stands on the upper treads. Foot on the old foot line u 63.86."
+  }
+ ]
+}

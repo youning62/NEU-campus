@@ -1,0 +1,27 @@
+pose  x 190.28  z 118.74  eye 4.09  yaw 95.5  pitch -7.7  hfov 73.2
+  booth window frame TL              du     +5  dv    +15
+  booth window frame TR              du    -15  dv    +18
+  booth window frame BL              du    +14  dv     +5
+  booth window frame BR              du     -7  dv     +7
+  booth front corner R, base         du     -2  dv    -23
+  concrete pier near, base           du    +15  dv    -29
+  delineator, base                   du    +37  dv    -45
+  Snell dock recess N corner, floor  du    -40  dv    +31
+  reclining figure                   du     -3  dv    -11
+  harp figure base                   du    +12  dv    +22
+  booth front wall corner L, top     du     -2  dv     -5
+  booth front wall corner R, top     du    -13  dv     +5
+rms 28.4 px = 1.42 % of width  -> OK
+shot.mjs cam (feet y, vfov for 16:9): 190.28,2.41,118.74,95.5,-7.7,45.4
+  note: eye 4.09 m is above a standing eye -- camera on steps/deck, or a vehicle rig; y = feet height
+  project main top riser L             u -3134  v  7745  (outside frame)
+  project main top riser R             u  1965  v  2436
+  project main bottom riser L          u   133  v  1814
+  project main bottom riser R          u   804  v  1561
+  project R rail top, bottom end       u   842  v  1290
+  project R rail top, top riser        u  2187  v  1212  (outside frame)
+  project L rail top, bottom end       u    38  v  1527
+  project L rail top, top riser        u -9815  v  6896  (outside frame)
+  project pad end L (foot area)        u   216  v  1083
+  project pad end R (foot area)        u   634  v  1003
+  project lamp2 base                   u   599  v   887

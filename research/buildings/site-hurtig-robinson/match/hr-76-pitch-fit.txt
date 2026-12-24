@@ -1,0 +1,19 @@
+pose  x 171.73  z 54.75  eye 2.50  yaw 314.7  pitch -16.5  hfov 69.1
+  T2 SW corner, ground (first tent near gable) du     -6  dv     +0
+  quad-SW locust trunk (LiDAR)       du    +12  dv    n/a
+  lane vanishing point (far along lane axis) du    +14  dv    n/a
+  sign board, centre (plan)          du     -4  dv    n/a
+  bench on the Robinson walk u -4 (plan) du    -12  dv    n/a
+rms 10.3 px = 0.51 % of width  -> OK
+shot.mjs cam (feet y, vfov for 16:9): 171.73,0.82,54.75,314.7,-16.5,42.4
+  note: eye 2.50 m is above a standing eye -- camera on steps/deck, or a vehicle rig; y = feet height
+  project T1 SE corner (tent row end; photo ~1400) u  1288  v   149
+  project T2 SE corner                 u  1039  v   328
+  project T2 bed fence SW corner       u   799  v   718
+  project island curb v8.5 at u-10     u  1263  v   381
+  project Robinson curb v14.5 at u-10  u  1912  v   412
+  project Robinson curb at u 10        u  1652  v   251
+  project lamp (plan)                  u   338  v   290
+  project smoke sign (plan)            u   651  v   676
+  project bench Robinson u -9.8        u  2024  v   370  (outside frame)
+  project bench Robinson u 6.8         u  1724  v   243

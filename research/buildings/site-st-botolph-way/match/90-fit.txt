@@ -1,0 +1,23 @@
+pose  x 130.03  z -23.10  eye 1.60  yaw 273.6  pitch 0.0  hfov 80.1
+  door centre                        du     +2  dv    n/a
+  E sconce                           du    +22  dv    n/a
+  W sconce                           du     -3  dv    n/a
+  name panel E edge                  du    -12  dv    n/a
+  name panel W edge                  du     +3  dv    n/a
+  bottom step E end                  du    -24  dv    n/a
+  E cheek front end                  du    +45  dv    n/a
+  E cheek back top                   du    -22  dv    n/a
+rms 21.6 px = 1.08 % of width  -> OK
+shot.mjs cam (feet y, vfov for 16:9): 130.03,0.00,-23.10,273.6,0.0,50.6
+  project stair foot E corner          u   676  v   760
+  project stair foot W corner          u  1085  v  1058
+  project door centre (landing)        u  1371  v   591
+  project name panel top centre        u  1334  v  -299
+  project ramp foot (W end)            behind camera
+  project ramp top (landing W)         u  1910  v   580
+  project deck N edge @ landing        u  1788  v   579
+  project deck N edge mid              behind camera
+  project white X                      u   133  v  1708
+  project compactors                   u  -386  v  1050  (outside frame)
+  project pink planter N               u    -2  v   757  (outside frame)
+  project lawn curb W end              behind camera

@@ -1,0 +1,68 @@
+{
+ "image": [
+  2000,
+  1125
+ ],
+ "fixed": {
+  "hfov": 100,
+  "eye": 1.55
+ },
+ "guess": {
+  "x": 152,
+  "z": 112,
+  "eye": 1.6,
+  "yaw": 115,
+  "pitch": 5,
+  "hfov": 100
+ },
+ "landmarks": [
+  {
+   "name": "Snell inner corner (126.4,140.7) roof 22.9 (BPDA) - was mis-identified as fa (139.7,132.5) before r9",
+   "x": 126.4,
+   "z": 140.7,
+   "y": 22.9,
+   "u": 605,
+   "v": 35
+  },
+  {
+   "name": "Snell step (115.1,119.6) upper roof 22.9",
+   "x": 115.1,
+   "z": 119.6,
+   "y": 22.9,
+   "u": 1190,
+   "v": 155
+  },
+  {
+   "name": "Snell step (115.1,119.6) lower-wing roof 18.6",
+   "x": 115.1,
+   "z": 119.6,
+   "y": 18.6,
+   "u": 1195,
+   "v": 265
+  },
+  {
+   "name": "Snell N end (111.4,112.7) lower-wing roof 18.6",
+   "x": 111.4,
+   "z": 112.7,
+   "y": 18.6,
+   "u": 1390,
+   "v": 280
+  },
+  {
+   "name": "Snell orange bay centre (~5 m)",
+   "x": 113.5,
+   "z": 116.5,
+   "y": 5.0,
+   "u": 1355,
+   "v": 565
+  },
+  {
+   "name": "Curry S corner (134.4,109.8) edge (u only)",
+   "x": 134.4,
+   "z": 109.8,
+   "y": 12.0,
+   "u": 1497
+  }
+ ],
+ "project": []
+}

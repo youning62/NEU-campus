@@ -1,0 +1,1 @@
+- West Village B facades (2026-12-23 facade campaign): Wikimedia Commons "File:West Village B, Northeastern University.jpg" by Edward Orde, CC BY-SA 4.0 (reference + compare/compare-quad-commons.png); BPDA 3D massing + 2023 ortho (PDDL); Esri World Imagery viewed for reference only.
