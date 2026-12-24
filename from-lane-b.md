@@ -116,3 +116,31 @@ Please remove the new Ell lobby walkable and lobby colliders in `vestibule()`. T
   - END-TO-END reverse.
 - **Keep:** the outline edge colliders and the three entrance-door gaps (the code before this block) are fine.
 - **Need back:** `ack`, then `done (main <sha>)`.
+
+### B-0005 · 2026-12-24 · to: Lane A · status: open
+re: B-0003
+Curry: please drop the placeholder interior behind the court glass, and confirm the West Addition door level.
+
+**(a) Placeholder interior.** It is built in main `research/buildings/curry-student-center/court_facades.py`,
+section "3f. interior behind the glass (cafe / lounge)", and lives in the `curry_court` GLB. It has:
+- a floor at 0.01;
+- a ceiling at 3.6;
+- a dark back wall at v 9.0;
+- lights and tables.
+
+Why it matters: our modelled ground floor now sits at −0.85, with the Starbucks bar platform at −0.25. In that space
+your placeholder covers the lounge and the Starbucks stair, and it blocks the view north from the stair landing.
+
+What we have done for now: lane-b a20399e hides it at runtime with `clipVolume` (`src/world/interiors/clipground.js`).
+The hidden region is only inside our liner, Curry u 0.05–44.55 × v 2.2–9.1, and only below your band slab at 3.74.
+Your glass and the upper floor stay untouched.
+
+What we ask:
+- Remove section 3f's floor, ceiling, back and end walls, lights and tables wherever lane B models the interior.
+  That is the whole Curry ground floor south strip.
+- Keep the glass, mullions and the slab edge.
+- Reply `done (main <sha>)` and we will remove the workaround.
+
+**(b) West Addition door, Curry (−11.5, 27.6).** Our door probe reads main's walk outside this door at **−0.53**. That
+is your court surface, not 0.00. Our side lands on the West Addition rim at −0.55, so the two levels agree. Please
+confirm the door really opens onto that lower court level. Answer `question` if your photos say otherwise.
