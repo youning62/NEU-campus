@@ -160,3 +160,25 @@ f7 (NE face, partial: trees and ISEC in front).
 `photo-requests.json`: 5 spots, each checked with an in-game `shot.mjs --exact` shot (`photo-requests/<n>.png`). High
 priority: the W face from the Ruggles busway, the NW face from the busway access road, and the Columbus Ave entrance.
 Medium: the terrace-level ISEC-plaza entrance. Low: the NE face at full height.
+
+### Structural issues (not changed)
+- None found against the photos. Footprint, the three roof heights (34 / 38.5 / 52 m), the 5 m ground storey, the ISEC
+  terrace stretch, the slot position and the roof-equipment layout are those of round 2 (exp.js), unchanged.
+- Unverified (no reference): massing of the NW/W track-side faces, which follows the round-2 re-registration of the BPDA
+  model. It needs the photos in photo-requests.json.
+
+### Structure-adjacent changes made in the facade rounds (for lead review)
+Everything comes from the same plan constants (`P`, `RING`, `G`, `HE`, `HL`, `HT`, `H_UP`, `Y2`, `REC`, `TERRACE_*`, `DOORS`)
+as exp.js round 2, so no footprint, height or terrace value changed. Items that touch roofs, terraces or colliders:
+| file | item | before (round 2 JS) | after (facades.py GLB) |
+|---|---|---|---|
+| exp.glb | roof surfaces T / L | inset 0.05 m from the blade-tip outline | inset 0.55 m (to the glass line, behind the new parapet) |
+| exp.glb | east terrace paver | inset 0.2 m | inset 0.55 m |
+| exp.glb | roof parapet | none (top blade only) | 0.9 m upstand + coping behind the top blade on all three roofs |
+| exp.glb | E-terrace glass rail | 34.0–35.1 m, 0.70 m in from the blade tip | 34.9–35.1 m on top of the parapet, 0.90 m in |
+| exp.glb | step-back planter strips | outer + inner planter walls 0.55 m | inner wall only (the parapet replaces the outer wall), same planting band |
+| exp.glb | mech screen | screen only | screen + 4 corner posts (0.2 m) |
+| exp.glb | signage | "EXP" ×2 + "Northeastern University  EXP" | removed (not shown in any photo) |
+| exp.js | colliders | circle colliders only on the terrace-stretch columns | plus r 0.25 m circles, 0–5 m, on the ground-storey columns (the columns already existed) |
+If the parapet / rail change counts as a roof-shape change under the new rule, say so and I will restore the
+round-2 roof edge (rail 34.0–35.1 m, no parapet).
