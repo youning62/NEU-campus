@@ -14,7 +14,7 @@ from rowkit import Frame, Mat, Builder, wall, dh_window, door, strip
 SLUG = '309-311-huntington'
 path = K.open_pristine(SLUG)
 
-west = Mat('brick_orange_buff', '#bb7d58', 0.88, brick='#b8a28c')         # 311 = east half of the 313 twin
+west = Mat('brick_orange_buff', '#a8704f', 0.88, brick='#aa9480')         # 311 = east half of the 313 twin
 westc = Mat('brick_corbel_light', '#d6a37c', 0.88)
 accent = Mat('brick_dark_accent', '#ad6e50', 0.88)                       # 311 soldier heads + parapet panels
 east = Mat('brick_redbrown', '#8a4c3c', 0.88, brick='#86766a')           # 309A

@@ -1,0 +1,14 @@
+[
+ {
+  "facade": "rear (NNW) wall on the service alley",
+  "stand": [
+   125.0,
+   -180.7
+  ],
+  "yaw": 214.0,
+  "what": "the whole rear wall of 309-311 Huntington Ave from the alley, both side corners and the roofline in frame; tilt up to get the top; a second shot along the wall from each end of the building helps",
+  "landmark": "Walk into the service alley behind the Huntington Ave row (Private Alley 234), which runs from Opera Place to Gainsborough St parallel to Huntington Ave. Stand about 142 m in from the Opera Place end (71 m from the Gainsborough St end), behind the 7th building from Opera Place, on the far side of the alley facing the building.",
+  "why": "no public imagery of the rear: window count per floor, bows/wings, fire escapes, brick colour and roofline of the rear are guessed from massing; also any view into the light slot between 311 and 309A and the two rounded rear bows from the alley",
+  "priority": "med"
+ }
+]

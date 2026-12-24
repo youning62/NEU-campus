@@ -1,0 +1,10 @@
+{"image": [1280, 720], "fixed": {"hfov": 102.45, "eye": 2.3},
+ "guess": {"x": 170.28, "z": -132.21, "eye": 2.3, "yaw": 19.7, "pitch": 7.8},
+ "landmarks": [
+  {"name": "W party corner, coping top", "x": 152.7, "z": -150.2, "y": 18.6, "u": 422, "v": 118},
+  {"name": "W party corner, shop belt top", "x": 152.7, "z": -150.2, "y": 5.3, "u": 422, "v": 381},
+  {"name": "central bay W corner, raised coping", "x": 158.20, "z": -151.50, "y": 19.1, "u": 537, "v": 110},
+  {"name": "central bay W corner, belt top", "x": 158.20, "z": -151.50, "y": 5.3, "u": 537, "v": 383},
+  {"name": "central bay E corner, raised coping", "x": 163.93, "z": -154.72, "y": 19.1, "u": 660, "v": 111},
+  {"name": "E bay end (turret), coping", "x": 166.67, "z": -156.26, "y": 18.6, "u": 719, "v": 123},
+  {"name": "E bay end, belt top", "x": 166.67, "z": -156.26, "y": 5.3, "u": 719, "v": 381}]}

@@ -1,0 +1,8 @@
+{"image": [1280, 720], "fixed": {"hfov": 102.45, "eye": 2.3},
+ "guess": {"x": 90.13, "z": -108.11, "eye": 2.3, "yaw": 353.8, "pitch": 21.0},
+ "landmarks": [
+  {"name": "entrance arch crown (inner)", "x": 91.25, "z": -116.27, "y": 4.0, "u": 600, "v": 443},
+  {"name": "recessed door foot", "x": 90.90, "z": -116.99, "y": 0.75, "u": 600, "v": 632},
+  {"name": "F2 balcony rail, W end", "x": 89.87, "z": -114.76, "y": 5.95, "u": 525, "v": 345},
+  {"name": "F2 balcony rail, E end", "x": 93.28, "z": -116.44, "y": 5.95, "u": 700, "v": 393},
+  {"name": "E end (319 party), cornice lip", "x": 100.9, "z": -121.0, "y": 18.0, "u": 828, "v": 128}]}

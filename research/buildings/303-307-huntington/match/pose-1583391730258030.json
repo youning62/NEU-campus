@@ -1,0 +1,51 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "hfov": 102.45,
+  "eye": 2.3
+ },
+ "guess": {
+  "x": 157.95,
+  "z": -145.38,
+  "eye": 2.3,
+  "yaw": 329.9,
+  "pitch": 18.3
+ },
+ "landmarks": [
+  {
+   "name": "central bay W corner, belt top",
+   "x": 158.2,
+   "z": -151.5,
+   "y": 5.3,
+   "u": 300,
+   "v": 302
+  },
+  {
+   "name": "central bay E corner, belt top",
+   "x": 163.93,
+   "z": -154.72,
+   "y": 5.3,
+   "u": 558,
+   "v": 398
+  },
+  {
+   "name": "E bay end at the turret, belt top",
+   "x": 166.67,
+   "z": -156.26,
+   "y": 5.3,
+   "u": 638,
+   "v": 420
+  },
+  {
+   "name": "swag E rosette",
+   "x": 157.06,
+   "z": -152.65,
+   "y": 4.6,
+   "u": 205,
+   "v": 342
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+{"image": [1280, 720], "fixed": {"hfov": 102.45, "eye": 2.3},
+ "guess": {"x": 104.09, "z": -95.02, "eye": 2.3, "yaw": 31.8, "pitch": 7.1},
+ "landmarks": [
+  {"name": "W end (331 party), belt top", "x": 81.1, "z": -111.3, "y": 5.3, "u": 452, "v": 352},
+  {"name": "E end (319 party), belt top", "x": 100.9, "z": -121.0, "y": 5.3, "u": 843, "v": 355},
+  {"name": "W end, cornice lip top", "x": 81.1, "z": -111.3, "y": 18.0, "u": 452, "v": 152},
+  {"name": "E end, cornice lip top", "x": 100.9, "z": -121.0, "y": 18.0, "u": 843, "v": 147},
+  {"name": "entrance arch crown", "x": 91.25, "z": -116.27, "y": 4.0, "u": 648, "v": 393}]}

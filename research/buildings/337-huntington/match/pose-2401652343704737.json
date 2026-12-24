@@ -1,0 +1,75 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "hfov": 102.45,
+  "eye": 2.3
+ },
+ "guess": {
+  "x": 54.58,
+  "z": -68.12,
+  "eye": 2.3,
+  "yaw": 25.4,
+  "pitch": 6.8
+ },
+ "landmarks": [
+  {
+   "name": "Opera/Huntington corner, cornice lip top",
+   "x": 25.9,
+   "z": -83.0,
+   "y": 18.0,
+   "u": 310,
+   "v": 139
+  },
+  {
+   "name": "E end (ROTC party), cornice lip top",
+   "x": 53.5,
+   "z": -96.9,
+   "y": 18.0,
+   "u": 855,
+   "v": 147
+  },
+  {
+   "name": "pavilion pair balcony F2 slab top",
+   "x": 28.68,
+   "z": -83.68,
+   "y": 5.9,
+   "u": 365,
+   "v": 372
+  },
+  {
+   "name": "pavilion pair balcony F5 slab top",
+   "x": 28.68,
+   "z": -83.68,
+   "y": 14.9,
+   "u": 365,
+   "v": 200
+  },
+  {
+   "name": "main pair B balcony F2 slab top",
+   "x": 37.09,
+   "z": -87.13,
+   "y": 5.9,
+   "u": 507,
+   "v": 380
+  },
+  {
+   "name": "main pair B balcony F5 slab top",
+   "x": 37.09,
+   "z": -87.13,
+   "y": 14.9,
+   "u": 507,
+   "v": 212
+  },
+  {
+   "name": "main pair B balcony F3 slab top",
+   "x": 37.09,
+   "z": -87.13,
+   "y": 8.9,
+   "u": 507,
+   "v": 322
+  }
+ ]
+}

@@ -89,3 +89,8 @@ Draw calls / tris before 7 / 19.3k (JS meshes), after 21 / 15.3k (one mesh per m
 ### Compares (photo | game at the same pose, `tools/shot.mjs --exact`)
 - `compare/compare-front-29775189328752879.png`
 - `compare/compare-entrance-40193735736939983.png`
+
+### Round 2 (lead review, 2026-12-23)
+- Brick made more orange (#ad7356 -> #b67c52, lead: centre brick redder than the photo).
+- Compare cameras solved with pose_fit.py: 29775189328752879 -> `104.00,0.62,-90.77,27.7,6.2` (rms 0.65 %),
+  40193735736939983 -> `90.68,0.62,-105.45,352.9,19.8` (rms 1.33 %).

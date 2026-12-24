@@ -124,4 +124,16 @@ Draw calls / tris before 7 / 9.0k (GLB of the JS import), after 23 / 8.1k (one m
 
 ### Compares (photo | game at the same pose, `tools/shot.mjs --exact`)
 - `compare/compare-front-oblique-1583391730258030.png`
-- `compare/compare-front-west-2646988972431086.png`
+- `compare/compare-row-1904621210949108.png`
+
+### Round 2 (lead review, 2026-12-23)
+- Compare cameras solved with pose_fit.py: 1583391730258030 (from the E) -> `161.64,0.62,-143.39,75.6,5.9` (rms 1.06 %;
+  window landmarks on 309A's flat bay + bow and 311's bow F4); 1904621210949108 (frontal row view, replaces the
+  2646988972431086 compare whose shop-strip landmarks would not fit consistently) -> `148.16,0.62,-117.76,6.9,5.1`
+  (rms 0.44 %, copings of 313, 311 and 303). A joint fit of the two views of pano 1583391730258030 (`match/joint_fit.py`)
+  gives 2 % (small width differences in the model); the per-view poses are used.
+- Brick colour (lead: "upper brick dark red in the photo, orange-tan in the game"): in the sunny frontal 1904621210949108
+  311's bow reads the same orange as its 313 twin while 309A (#8a4c3c) is clearly darker in the same exposure; in the
+  overcast 1583391730258030 311 and 309A read almost equally dark. 311 stays the same brick as the 313 twin, but the
+  twin brick (311 and 313 together) is darkened from #bb7d58 to #a8704f so it reads darker under overcast while staying
+  orange in sun. Open question for the owner if a closer match is needed.
