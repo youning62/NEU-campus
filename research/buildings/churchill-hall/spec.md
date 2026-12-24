@@ -137,3 +137,16 @@ Whole-scene shot pose `60,40,175,20,-25,60`: 465 -> 467 calls, 1,695,740 -> 1,71
   0.3 m depth; louvres as a flat panel. Bay / strip / column counts and colours unchanged.
 - Roof: unit grilles and penthouse louvre blades removed (plain massing, dark louvre panel).
 Whole-scene numbers are no longer comparable to the round-1 baseline (main moved on); per-building figures above.
+
+### Round 3 (lead review): continuous strips + solved pose
+- The pane grid is back on every storey, so the strips read as continuous multi-pane glazing as in the photo, not as
+  punched windows. Zone A keeps full sash boxes. Zones B/C (above ~8 m) draw each transom as a front face and each pane
+  as a glass quad. Louvres there are a flat panel. Steel members are widened to match the photo: jamb 80 mm, centre
+  mullion 100 mm, transom 70 mm, floor band 140 mm.
+- Pose solved with `site-photo-match/scripts/pose_fit.py` on the full 1920x1440 Commons thumb (fetched at last):
+  `match/plaza-lm.json` has 14 landmarks (coping corner, the heads of 6 basement windows at both edges, one sill) and gives
+  rms 11.6 px = 0.61 % of the width, OK. Pose `67.29,0.89,124.06` (eye 2.57: the photographer stood on the
+  raised plaza edge or held the camera high), yaw 95.0, pitch 5.7, hfov 60.6, so vfov 47.3 for 4:3.
+- Projected check: the strip foot at 3.40 m lands at v 308/315 (photo 309/315 on the 720 copy), which confirms the round-2 heights.
+- Budget: 9 draw calls, 9,110 tris.
+- Owner photo requests: `photo-requests.json` + `photo-requests/1-3.png` (f1 east end high, f2 north high, f3 west med).

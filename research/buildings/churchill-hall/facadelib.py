@@ -309,7 +309,7 @@ class Sash:
     """parameters of one steel-sash glazing system (all metres)"""
 
     def __init__(self, frame='sash', glass=('glass_a', 'glass_b'), louvre='sash', panel='sash',
-                 jamb=0.06, mull=0.07, transom=0.04, band=0.14, depth=0.07, rows=5, cols=2):
+                 jamb=0.08, mull=0.10, transom=0.07, band=0.14, depth=0.07, rows=5, cols=2):
         self.frame, self.glass, self.louvre, self.panel = frame, glass, louvre, panel
         self.jamb, self.mull, self.transom, self.band, self.depth = jamb, mull, transom, band, depth
         self.rows, self.cols = rows, cols
@@ -363,24 +363,23 @@ def sash_infill(Bd, F, s0, s1, floors, D, S, rng, louvre_storeys=(), dark_bias=0
         ym = (floors[k] + floors[k + 1]) / 2
         zone = 'A' if ym < ZONE_A else ('B' if ym < ZONE_B else 'C')
         if zone != 'A':
-            for r in range(1, S.rows):
-                if zone == 'B':        # transoms as front faces only (the pane count still reads)
-                    ra = ya + r * (h + tw)
-                    box(Bd, S.frame, F, s0 + jw, s1 - jw, ra - tw, ra, gD, fD - 0.02, 'f')
-            ylo = ya + (h + tw) if louv else ya
-            for ci, (ca, cb) in enumerate(cols):
-                if louv:
-                    Bd.poly(S.louvre, [F.P(ca, ya, gD + 0.02), F.P(cb, ya, gD + 0.02), F.P(cb, ylo, gD + 0.02), F.P(ca, ylo, gD + 0.02)], F.N)
-                g = S.glass[0] if bright else S.glass[1]
-                yb_ = yb
-                if blinds[ci]:
-                    yc = yb - blinds[ci] * (h + tw) + tw
-                    if yc > ylo + 0.05:
-                        Bd.poly(S.glass[2], [F.P(ca, yc, gD), F.P(cb, yc, gD), F.P(cb, yb, gD), F.P(ca, yb, gD)], F.N)
-                        yb_ = yc
-                    else:
+            # B / C: the photo's pane grid must still read (continuous multi-pane strip), but cheaply: transoms are
+            # single front faces, every pane one glass quad, louvres a flat panel; no hoppers
+            for r in range(S.rows):
+                ra = ya + r * (h + tw)
+                rb = ra + h
+                if r > 0:
+                    box(Bd, S.frame, F, s0 + jw, s1 - jw, ra - tw, ra, gD, fD - (0.02 if zone == 'B' else 0.04), 'f')
+                for ci, (ca, cb) in enumerate(cols):
+                    if louv and r == 0:
+                        Bd.poly(S.louvre, [F.P(ca, ra, gD + 0.02), F.P(cb, ra, gD + 0.02), F.P(cb, rb, gD + 0.02), F.P(ca, rb, gD + 0.02)], F.N)
+                        continue
+                    g = S.glass[0] if bright else S.glass[1]
+                    if rng.random() < 0.08:
+                        g = S.glass[1] if bright else S.glass[0]
+                    if blinds[ci] and r >= S.rows - blinds[ci]:
                         g = S.glass[2]
-                Bd.poly(g, [F.P(ca, ylo, gD), F.P(cb, ylo, gD), F.P(cb, yb_, gD), F.P(ca, yb_, gD)], F.N)
+                    Bd.poly(g, [F.P(ca, ra, gD), F.P(cb, ra, gD), F.P(cb, rb, gD), F.P(ca, rb, gD)], F.N)
             continue
         for r in range(S.rows):
             ra = ya + r * (h + tw)
