@@ -1,0 +1,100 @@
+{
+ "image": [
+  1280,
+  960
+ ],
+ "_ref": "refs/01 Commons 'Snell Engineering, Northeastern University.jpg' (Piotrus 2008), 1280 px thumb",
+ "guess": {
+  "x": 58,
+  "z": 118,
+  "eye": 1.7,
+  "yaw": 158,
+  "pitch": 8,
+  "hfov": 53
+ },
+ "landmarks": [
+  {
+   "name": "E corner coping top",
+   "x": 57.1,
+   "z": 171.1,
+   "y": 19.2,
+   "u": 160,
+   "v": 262
+  },
+  {
+   "name": "N corner coping top",
+   "x": 40.8,
+   "z": 143.1,
+   "y": 19.2,
+   "u": 925,
+   "v": 9
+  },
+  {
+   "name": "R4 glass head, E end s2",
+   "x": 55.62,
+   "z": 169.65,
+   "y": 16.3,
+   "u": 188,
+   "v": 320
+  },
+  {
+   "name": "R3 glass head, E end s2",
+   "x": 55.62,
+   "z": 169.65,
+   "y": 11.9,
+   "u": 180,
+   "v": 408
+  },
+  {
+   "name": "R2 glass head, s11.8",
+   "x": 50.69,
+   "z": 161.18,
+   "y": 7.5,
+   "u": 365,
+   "v": 480
+  },
+  {
+   "name": "loggia column s10.9 top",
+   "x": 51.62,
+   "z": 161.68,
+   "y": 7.6,
+   "u": 348,
+   "v": 480
+  },
+  {
+   "name": "loggia column s4.5 top",
+   "x": 54.84,
+   "z": 167.21,
+   "y": 7.6,
+   "u": 212,
+   "v": 495
+  },
+  {
+   "name": "R4 glass head at N corner",
+   "x": 40.6,
+   "z": 143.85,
+   "y": 16.3,
+   "u": 930,
+   "v": 116
+  },
+  {
+   "name": "R4 glass sill at N corner",
+   "x": 40.6,
+   "z": 143.85,
+   "y": 14.7,
+   "u": 930,
+   "v": 160
+  },
+  {
+   "name": "lettering band bottom right s19.1",
+   "x": 47.56,
+   "z": 154.56,
+   "y": 4.1,
+   "u": 516,
+   "v": 566
+  }
+ ],
+ "fixed": {
+  "eye": 1.6
+ }
+}

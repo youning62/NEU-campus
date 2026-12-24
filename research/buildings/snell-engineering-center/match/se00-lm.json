@@ -1,0 +1,76 @@
+{
+ "image": [
+  1280,
+  960
+ ],
+ "_ref": "refs/00 Commons 'Snell Engineering Center.jpg' (Edward Orde 2020), 1280 px thumb",
+ "fixed": {
+  "eye": 1.6,
+  "hfov": 67
+ },
+ "guess": {
+  "x": 47.5,
+  "z": 195,
+  "eye": 1.6,
+  "yaw": 68,
+  "pitch": 13,
+  "hfov": 66
+ },
+ "landmarks": [
+  {
+   "name": "storefront left jamb floor s14.6",
+   "x": 29.844,
+   "z": 185.734,
+   "y": 0,
+   "u": 670.7,
+   "v": 816.5
+  },
+  {
+   "name": "storefront right jamb floor s21.0",
+   "x": 35.386,
+   "z": 182.534,
+   "y": 0,
+   "u": 1042,
+   "v": 837.6
+  },
+  {
+   "name": "canopy front top-left s14.6 d1.4",
+   "x": 31.044,
+   "z": 187.812,
+   "y": 3.7,
+   "u": 605.3,
+   "v": 559
+  },
+  {
+   "name": "canopy front bottom-left s14.6 d1.4",
+   "x": 31.044,
+   "z": 187.812,
+   "y": 2.9,
+   "u": 605.3,
+   "v": 614
+  },
+  {
+   "name": "canopy front top-right s21.0 d1.4",
+   "x": 36.586,
+   "z": 184.612,
+   "y": 3.7,
+   "u": 972.4,
+   "v": 541.4
+  },
+  {
+   "name": "canopy front bottom-right s21.0 d1.4",
+   "x": 36.586,
+   "z": 184.612,
+   "y": 2.9,
+   "u": 972.4,
+   "v": 595
+  },
+  {
+   "name": "atrium left edge (u only) s15.0",
+   "x": 30.74,
+   "z": 186.487,
+   "y": 10.0,
+   "u": 697
+  }
+ ]
+}

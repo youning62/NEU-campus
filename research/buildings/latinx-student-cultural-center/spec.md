@@ -136,3 +136,48 @@ wall (no photo pixels); the brick and window geometry under it are modelled.
 
 ### Budget (isolated build `--only=latinx-student-cultural-center`, top-down shot)
 before: 10 draw calls, 3,356 tris → after: **10 draw calls, 2,832 tris** (9 meshes, 9 materials; small-building budget 20k).
+
+## Round 2 (lead review, 2026-12-24): solved poses, measured window grid, mural layout
+
+### Compare poses
+All compare poses are solved with `pose_fit.py` (`match/*-lm.json` → `match/*-pose.json`). The y passed to `shot.mjs` is
+feet height (eye − 1.68).
+
+| compare | fixed | rms | camera (x, feet y, z, yaw, pitch, vfov) |
+|---|---|---|---|
+| `compare-west-north-commons.png` | hfov 67 (phone) | 0.86 % OK | −68.26, −0.08, 165.23, 237.1, 7.0, 52.8 |
+| `compare-north-1125463970258660.png` | position from the Snell NW solve of the same pano, hfov 102.4 | 2.4 % CHECK | −64.03, 0.89, 163.96, 226.3, −6.8, 70 |
+| `compare-south-4277297075654235.png` | hfov 67.4, eye 1.3 (taken from a car in the roadway) | 1.7 % CHECK | −54.30, −0.38, 205.46, 347.2, 16.1, 53.2 |
+
+The S and N fits stay at CHECK: the N view is a low-resolution pano edge, and the S photo is a phone shot from a car.
+Photo request 2 asks for a frontal S photo.
+
+### Window grid (metric front views rectified with the solved Commons pose)
+- Sills and heads: GF sill 1.5 / head 3.45 (was 1.4 / 3.5), UF sill 4.85 / head 6.8 (was 4.8 / 7.1).
+- N face: narrow window s 0.9–1.6, 3-light group s 4.1–7.0.
+- W face: 3-light s 2.0–5.1 and 6-light s 9.45–15.75 confirmed; low-wing single sashes s 18.6–19.3 and 20.3–21.0.
+
+### S entrance (Mapillary 4277297075654235)
+- The door frame with its black transom panel runs to 3.15 (was 2.8); the lanterns sit just below its top.
+- The red sign is on the S face starting at the SW corner (s 0.02–0.97, y 1.95–2.62), not overhanging the W wall.
+
+### Mural
+`mural.py` is repainted. Each colour field is placed in metres from those rectified views, with colours read off them,
+and is still hand-drawn (no photo pixels).
+- **W face:** tree of life on the NW corner, flag arc, the dancing couple with the red / orange skirt sweeping to the
+  painted portal, a dove, and the Honduras / Mexico / Nicaragua flags. Also the tan painted "school house" round the 6-light
+  group with its two lettered roof boards, the monarch wings, the winged woman, the tan low-wing wall with flags, waves,
+  and the earth band with seated children.
+- **N face:** the dancer in a feather headdress, the Brazil / Canada / Chile flags, the green mask, the tree on the
+  corner, and roots.
+- **S face:** the concentric blue swirl with the globe and rainbow, pink / teal fields above, the navy starburst with red
+  ribbons, and a pale turquoise ground.
+- **Upper S wall:** sky with teal swirls.
+
+### Budget
+9 meshes / 9 materials, 2,832 tris.
+
+### Photo requests
+`photo-requests.json` (verified in-game shots in `photo-requests/`):
+1. E face, high.
+2. S entrance frontal, med.

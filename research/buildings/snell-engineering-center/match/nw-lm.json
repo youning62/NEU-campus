@@ -1,0 +1,13 @@
+{"image": [1280, 720],
+ "_ref": "Mapillary pano 1125463970258660 (2026-11-23) reprojected by fetch_mapillary.py (hfov 102.4)",
+ "fixed": {"hfov": 102.4},
+ "guess": {"x": -62, "z": 166, "eye": 2.3, "yaw": 271, "pitch": 4, "hfov": 102.4},
+ "landmarks": [
+  {"name": "Snell Eng W end coping top", "x": 1.0, "z": 165.9, "y": 19.2, "u": 671, "v": 159},
+  {"name": "Snell Eng N corner coping top", "x": 40.8, "z": 143.1, "y": 19.2, "u": 547, "v": 173},
+  {"name": "Latinx NE corner parapet top", "x": -42.6, "z": 170.1, "y": 8.06, "u": 800, "v": 131},
+  {"name": "Latinx NE corner grade", "x": -42.6, "z": 170.1, "y": 0, "u": 803, "v": 340},
+  {"name": "Latinx N narrow window head s1.1", "x": -43.69, "z": 170.26, "y": 7.1, "u": 812, "v": 162},
+  {"name": "Latinx N 3-light head s4.3", "x": -46.86, "z": 170.71, "y": 7.1, "u": 868, "v": 133},
+  {"name": "Latinx N 3-light sill s4.3", "x": -46.86, "z": 170.71, "y": 1.4, "u": 868, "v": 316}
+ ]}
