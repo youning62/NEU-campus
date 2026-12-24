@@ -13,7 +13,7 @@ from rowkit import Frame, Mat, Builder, wall, reveals, rusticated, dh_window, ba
 SLUG = '327-huntington'
 path = K.open_pristine(SLUG)
 
-brick = Mat('brick_orange_red', '#ad7356', 0.88, brick='#b9a594')
+brick = Mat('brick_orange', '#b67c52', 0.88, brick='#b9a594')
 stone = Mat('paint_cream_rusticated', '#ddd4bd', 0.8)
 groove = Mat('paint_cream_joint', '#a8a08a', 0.9)
 trim = Mat('stone_trim_cream', '#e2dac6', 0.7)

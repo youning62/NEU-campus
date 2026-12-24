@@ -23,8 +23,8 @@ K = Kit(SLUG)
 K.mat('brick_white_painted', '#d3d0c8', 0.9)          # painted white brick (shade-corrected)
 K.mat('spandrel_charcoal', '#2b2d2f', 0.6, 0.2)
 K.mat('frame_dark_bronze', '#1f1e1d', 0.45, 0.5)      # window frames, Eatery curtain-wall frame
-K.mat('glassLit', '#262d33', 0.12, 0.3, name='glassLit_stetsonEast')
-K.mat('glass', '#20262b', 0.12, 0.3, name='glass_stetsonEast')
+K.mat('glassLit', '#1c2126', 0.12, 0.3, name='glassLit_stetsonEast')
+K.mat('glass', '#171b1f', 0.12, 0.3, name='glass_stetsonEast')
 K.mat('metal_coping_dark', '#2a2826', 0.5, 0.6)       # coping, skylight curbs, glazing bars
 K.mat('concrete_light', '#bdb9b0', 0.85)              # connector north beam + fascia, monitor edges
 K.mat('bronze_frame', '#3a2f28', 0.5, 0.4)            # connector south frame (posts, beam, fascia)

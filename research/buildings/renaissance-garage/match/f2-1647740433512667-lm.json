@@ -1,0 +1,10 @@
+{"image": [1280, 720],
+ "fixed": {"hfov": 102.07, "eye": 2.3},
+ "guess": {"x": 88.5, "z": 403.5, "eye": 2.3, "yaw": 58.4, "pitch": 15, "hfov": 102.07},
+ "landmarks": [
+  {"name": "sign fascia bottom-left (s 29.9, y 3.6)", "x": 74.17, "z": 405.64, "y": 3.6, "u": 455, "v": 452},
+  {"name": "sign fascia bottom-right (s 44.1, y 3.6)", "x": 83.71, "z": 395.11, "y": 3.6, "u": 1108, "v": 440},
+  {"name": "sign fascia top-left (y 4.9)", "x": 74.17, "z": 405.64, "y": 4.9, "u": 455, "v": 380},
+  {"name": "sign fascia top-right (y 4.9)", "x": 83.71, "z": 395.11, "y": 4.9, "u": 1110, "v": 372},
+  {"name": "booth pier left edge at grade (s 35.8)", "x": 78.24, "z": 401.14, "y": 0.0, "u": 638, "v": 640}
+ ]}

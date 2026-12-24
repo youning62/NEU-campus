@@ -36,7 +36,6 @@ M = {
     'caststone_ledge': make_mat('caststone_ledge', '#cdab96', 0.85),
     'metal_cap_brown': make_mat('metal_cap_brown', '#5b3b2f', 0.55, 0.25),
     'roof_membrane': make_mat('roof_membrane', '#4b4a47', 0.95),
-    'alu_frame_lightgrey': make_mat('alu_frame_lightgrey', '#c3c6c4', 0.45, 0.3),
     'paint_frame_white': make_mat('paint_frame_white', '#e6e6e2', 0.5),
     'glass_pale': make_mat('glass_pale', '#9cadb8', 0.08, 0.1),
     'glassLit_pale': make_mat('glassLit_pale', '#9cadb8', 0.08, 0.1),
@@ -45,7 +44,7 @@ M = {
     'metal_mech_grey': make_mat('metal_mech_grey', '#9a9d9f', 0.7, 0.2),
     'lamp_downlight': make_mat('lamp_downlight', '#fff2d8', 0.5, emit='#fff2d8'),
 }
-S, LEDGE, CAP, ROOF, FR, WFR = 'caststone_salmon', 'caststone_ledge', 'metal_cap_brown', 'roof_membrane', 'alu_frame_lightgrey', 'paint_frame_white'
+S, LEDGE, CAP, ROOF, FR, WFR = 'caststone_salmon', 'caststone_ledge', 'metal_cap_brown', 'roof_membrane', 'paint_frame_white', 'paint_frame_white'
 SIDING, MECH, LAMP = 'metal_siding_grey', 'metal_mech_grey', 'lamp_downlight'
 glass = lambda p=0.35: 'glassLit_pale' if rnd.random() < p else 'glass_pale'
 
@@ -94,12 +93,14 @@ strip5 = clip_half(clip_half(P, nIn[0], nIn[1], cNorm), tE[0], tE[1], cCut)
 east7 = clip_half(clip_half(P, nIn[0], nIn[1], cNorm), -tE[0], -tE[1], -cCut)
 
 # gateway passage (Parker St -> quad), centred on the facade kink C_V, 8.6 m wide
-HW = 4.3
-sA, sB = sV - HW, sV + HW
+HW, HWN = 3.3, 3.0          # half-widths south / north of the kink (pose-fitted f3_1 / f2_0; was 4.3 / 4.3 estimated)
+sA, sB = sV - HW, sV + HWN
 A1, A2 = OUT.at(sA), OUT.at(sB)
 d = (-(A2[1] - A1[1]), A2[0] - A1[0]); l = math.hypot(*d); d = (d[0] / l, d[1] / l)
 m = ((A1[0] + A2[0]) / 2 + d[0] * 2, (A1[1] + A2[1]) / 2 + d[1] * 2)
 if not point_in_poly(m[0], m[1], P): d = (-d[0], -d[1])
+# measured passage axis (f2_0 pose: back-projected far-opening top corners): ~25 deg south of the facade normal
+d = (0.55 / math.hypot(0.55, 0.835), 0.835 / math.hypot(0.55, 0.835))
 
 
 def ray_hit(p):
@@ -124,12 +125,13 @@ R = 2.2       # rounded upper corners of the gateway opening
 col_n = [0]
 
 
-def win(e, u_c, ybase, w, h, sill, holes, mv=1, mh=(), depth=0.2, fmat=FR, gmat=None, sill_mat=LEDGE):
+def win(e, u_c, ybase, w, h, sill, holes, mv=1, mh=(0.3,), depth=0.12, fmat=FR, gmat=None, sill_mat=LEDGE):
+    """punched window: white frame 0.10 m, 0.12 m back, mullion(s) + sash rail (lead review round 2)"""
     u0, u1 = u_c - w / 2, u_c + w / 2
     y0, y1 = ybase + sill, ybase + sill + h
     holes.append((u0, u1, y0, y1))
     mvs = mv if isinstance(mv, (list, tuple)) else [u0 + (u1 - u0) * k / (mv + 1) for k in range(1, mv + 1)]
-    g.window(e, u0, u1, y0, y1, S, fmat, gmat or glass(), depth=depth, fw=0.07, fd=0.06, mv=mvs,
+    g.window(e, u0, u1, y0, y1, S, fmat, gmat or glass(), depth=depth, fw=0.10, fd=0.06, mv=mvs,
              mh=[y0 + h * f for f in mh], sill=dict(mat=sill_mat, h=0.07, out=0.05, ext=0.05))
 
 
@@ -167,25 +169,39 @@ def curtain(e, Yf, f0, f1, holes, l_end, r_end, module=1.5):
     g.box(WFR, e, -0.02, L + 0.02, y1 - 0.15, y1, -0.12, 0.25, skip=('back',))
 
 
-def zone(r, s0, s1, bw, Yf, ground='punch', curt_from=None, y_from=None, skip=None, cap=True, top_to=None):
-    """facade zone on run r: one window column per chord, storeys from the grid Yf; parapet + dark coping"""
+def zone(r, s0, s1, bw, Yf, ground='punch', curt_from=None, y_from=None, skip=None, cap=True, top_to=None, pair_at=None,
+         ground_items=None, pat_from_end=None):
+    """facade zone on run r: one window column per chord, storeys from the grid Yf; parapet + dark coping.
+    ground_items [(s, 'S'|'P')]: ground storey on its own rhythm (own chords split midway between the items);
+    pat_from_end: single/double pattern of the upper columns counted from the s1 end (e.g. 'SDS' from the gateway)"""
     if s1 - s0 < 0.05: return []
     es = chords(r, s0, s1, bw, P)
+    if ground_items:
+        it = sorted(ground_items)
+        cuts = [s0] + [(it[k][0] + it[k + 1][0]) / 2 for k in range(len(it) - 1)] + [s1]
+        for k, (sc, typ) in enumerate(it):
+            eg = E(r.at(cuts[k]), r.at(cuts[k + 1]), P); hg = []
+            uc = math.dist(eg.a, r.at(sc)) if eg.a == r.at(cuts[k]) else eg.len - math.dist(eg.b, r.at(sc))
+            if typ == 'P': pair_window(eg, uc, hg)
+            else: win(eg, uc, 0.0, WIN['w'], 2.0, 0.9, hg, mh=(0.62,), depth=0.15)
+            g.wall(S, eg, 0.0, eg.len, 0.0, G, hg)
     nf = len(Yf) - 1
     top = Yf[nf]
     par, cp = (PAR7, CAP7) if nf == 7 else (PAR5, CAP5)
     for i, e in enumerate(es):
         L = e.len; holes = []
         typ = PAT[col_n[0] % len(PAT)]; col_n[0] += 1
+        if pat_from_end: typ = pat_from_end[(len(es) - 1 - i) % len(pat_from_end)]
         dbl = typ == 'D' and L > 2.9
-        if ground == 'store':
+        if ground_items: pass
+        elif ground == 'store':
             storefront(e, 0.0, L, holes, i == 0, i == len(es) - 1)
         elif ground == 'pair' and L > 1.8:
-            if L > 2.6 and i % 3 != 1: pair_window(e, L / 2, holes)
-            else: win(e, L / 2, 0.0, WIN['w'], 2.0, 0.9, holes, mh=(0.62,), depth=0.22)
+            if L > 2.6 and (pair_at(i) if pair_at else i % 3 != 1): pair_window(e, L / 2, holes)
+            else: win(e, L / 2, 0.0, WIN['w'], 2.0, 0.9, holes, mh=(0.62,), depth=0.15)
         elif ground == 'punch' and L > 1.8:
             w = DBL['w'] if dbl else WIN['w']
-            win(e, L / 2, 0.0, w, 2.0, 1.1, holes, mv=3 if dbl else 1, mh=(0.62,), depth=0.22)
+            win(e, L / 2, 0.0, w, 2.0, 1.1, holes, mv=3 if dbl else 1, mh=(0.62,), depth=0.15)
         y0 = y_from if y_from is not None else Yf[1]
         f0 = min(range(nf + 1), key=lambda k: abs(Yf[k] - y0))
         cf = curt_from if curt_from is not None else nf
@@ -197,7 +213,7 @@ def zone(r, s0, s1, bw, Yf, ground='punch', curt_from=None, y_from=None, skip=No
             win(e, L / 2, Yf[f], w, WIN['h'], WIN['sill'], holes, mv=3 if dd else 1)
         if cf < nf:
             curtain(e, Yf, cf, nf, holes, i == 0, i == len(es) - 1)
-        yb = 0.0 if ground != 'none' else y0
+        yb = G if ground_items else (0.0 if ground != 'none' else y0)
         g.wall(S, e, 0.0, L, yb, (top_to or par) if cap else top, holes)
     if cap:
         pts = [r.at(s) for s in r.samples(s0, s1)]
@@ -209,17 +225,22 @@ def zone(r, s0, s1, bw, Yf, ground='punch', curt_from=None, y_from=None, skip=No
 # ================================================================ OUTER RUN: Ruggles St, SW corner, Parker St
 zone(OUT, 0.0, 3.8, 3.8, Y7, curt_from=2)                              # SE glazed corner bay (Tavern Way / Ruggles)
 zone(OUT, 3.8, sCut, 3.1, Y7)
-sGC = sSW - 19.0                                                         # glazed column on Ruggles St (Mapillary 4074988496129514)
-zone(OUT, sCut, sGC - 1.5, 3.1, Y5)
-zone(OUT, sGC - 1.5, sGC + 1.5, 3.0, Y5, curt_from=2)
-zone(OUT, sGC + 1.5, sSW, 3.1, Y5)
-# thin projecting ledge at the storey-3 floor across the glazed column (Mapillary 1900064231183516 / 4074988496129514)
-g.band(LEDGE, [OUT.at(s) for s in OUT.samples(sGC - 7.0, sGC + 7.0)], P, Y5[2] - 0.15, Y5[2], 0.45, 0.02, faces=('front', 'top', 'bottom', 'ends'))
+sGC, GW = sSW - 18.8, 1.95                                               # glazed column 3.9 m wide (pose-fitted f4_1)
+zone(OUT, sCut, sGC - GW, 3.1, Y5)
+zone(OUT, sGC - GW, sGC + GW, 3.9, Y5, curt_from=2)
+zone(OUT, sGC + GW, sSW, 3.1, Y5)
+# thin projecting ledge at the storey-3 floor, s 2.0-25.3 along Ruggles St (pose-fitted Mapillary 1900064231183516)
+g.band(LEDGE, [OUT.at(s) for s in OUT.samples(2.0, 25.3)], P, Y5[2] - 0.15, Y5[2], 0.45, 0.02, faces=('front', 'top', 'bottom', 'ends'))
 zone(OUT, sSW, sSetW, 2.7, Y5)                                           # rounded SW corner
-zone(OUT, sSetW, sA, 3.1, Y7, ground='pair')
+# Parker St south of the gateway (pose-fitted f3_1 + f3_0): upper columns S-D-S from the gateway on 3.12 m bays; 1 m blank
+# pier at the jamb; ground: a single window under the first column, then paired windows every ~4.7 m
+sPier = sA - 1.0
+zone(OUT, sSetW, sPier, 3.1, Y7, pat_from_end='SDS',
+     ground_items=[(sPier - 1.56, 'S')] + [(sPier - 4.69 - 4.7 * k, 'P') for k in range(5)])
+zone(OUT, sPier, sA, 1.0, Y7, ground='pair')
 
 # gateway face (Parker St): wall above the opening, white-framed 2-storey bay window over the 3rd column
-def gate_face(r, s0, s1, bay=False):
+def gate_face(r, s0, s1, bay=False, rounded=True):
     ea = E(r.at(s0), r.at((s0 + s1) / 2), P); eb = E(r.at((s0 + s1) / 2), r.at(s1), P)
     for k, e in enumerate((ea, eb)):
         L = e.len; holes = []
@@ -246,7 +267,7 @@ def gate_face(r, s0, s1, bay=False):
     g.band(S, pts, P, TOP7, PAR7, 0.0, 0.3, faces=('back',))
     g.band(CAP, pts, P, PAR7, CAP7, 0.2, 0.3, faces=('front', 'top', 'bottom', 'back', 'ends'))
     # rounded upper corners: wall fillet + 0.5 m deep dark soffit return under the arc
-    for e, ucorner, du in ((ea, 0.0, 1), (eb, eb.len, -1)):
+    for e, ucorner, du in (((ea, 0.0, 1), (eb, eb.len, -1)) if rounded else ()):
         N = 7
         arc = [(ucorner + du * (R - R * math.cos(t)), PH - R + R * math.sin(t)) for t in (k / N * math.pi / 2 for k in range(N + 1))]
         for k in range(N):
@@ -256,9 +277,10 @@ def gate_face(r, s0, s1, bay=False):
             g.quad(CAP, e.p(*arc[k]), e.p(*arc[k + 1]), e.p(arc[k + 1][0], arc[k + 1][1], -0.5), e.p(arc[k][0], arc[k][1], -0.5), nrm)
 
 
-gate_face(OUT, sA, sB, bay=True)
-sStore = sB + 8.0
-zone(OUT, sB, sStore, 3.1, Y7, ground='pair')
+gate_face(OUT, sA, sB, bay=True, rounded=False)   # Parker St face: square corners (f2_0); quad face rounded
+sStore = sB + 6.9          # pose-fitted f2_0: 1.3 m blank pier at the jamb, single column, pair column, storefront
+zone(OUT, sB, sB + 1.3, 1.3, Y7, ground='pair')
+zone(OUT, sB + 1.3, sStore, 2.8, Y7, ground='pair', pair_at=lambda i: i == 1)
 zone(OUT, sStore, OUT.len, 3.1, Y7, ground='store')
 
 # lettering in the parapet band: NORTHEASTERN (north of the gateway) / UNIVERSITY (south) (Mapillary 2652626788521995)

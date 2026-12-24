@@ -19,7 +19,7 @@ G, FH, NF = 4.46, 3.08, 14
 Y = lambda f: 0.0 if f <= 0 else G + (f - 1) * FH          # base of storey f (0 = ground)
 TOP = Y(NF)                                                  # 44.5 main roof (BPDA)
 RIM, RIM_HI, PENT = 47.0, 47.6, 49.5
-PH = Y(3)                                                    # entrance portal head 10.62 (3 storeys)
+PH = 9.5                                                     # entrance portal head (pose-fitted f4_0: ~1.1 m below the storey-4 floor)
 SF0, SF_H = 0.5, 3.7                                         # storefront kick / glazing head
 LEDGES = [Y(7), Y(9), Y(11), Y(13)]                          # projecting ledges every 2 storeys (flanks)
 BAND5 = Y(5)                                                 # deeper band at storey 5 (west flank)
@@ -35,7 +35,7 @@ M = {
     'caststone_ledge': make_mat('caststone_ledge', '#cdab96', 0.85),
     'metal_cap_brown': make_mat('metal_cap_brown', '#5b3b2f', 0.55, 0.25),
     'roof_membrane': make_mat('roof_membrane', '#4b4a47', 0.95),
-    'alu_frame_lightgrey': make_mat('alu_frame_lightgrey', '#c3c6c4', 0.45, 0.3),
+    'paint_frame_white': make_mat('paint_frame_white', '#e9e8e3', 0.5, 0.0),
     'alu_storefront_white': make_mat('alu_storefront_white', '#e1e3e2', 0.45, 0.2),
     'glass_pale': make_mat('glass_pale', '#9cadb8', 0.08, 0.1),
     'glassLit_pale': make_mat('glassLit_pale', '#9cadb8', 0.08, 0.1),
@@ -45,7 +45,7 @@ M = {
     'paint_white_band': make_mat('paint_white_band', '#e8e6e0', 0.7),
     'lamp_downlight': make_mat('lamp_downlight', '#fff2d8', 0.5, emit='#fff2d8'),
 }
-S, LEDGE, CAP, ROOF, FR, SFR = 'caststone_salmon', 'caststone_ledge', 'metal_cap_brown', 'roof_membrane', 'alu_frame_lightgrey', 'alu_storefront_white'
+S, LEDGE, CAP, ROOF, FR, SFR = 'caststone_salmon', 'caststone_ledge', 'metal_cap_brown', 'roof_membrane', 'paint_frame_white', 'alu_storefront_white'
 SIDING, MECH, WHITE, LAMP = 'metal_siding_grey', 'metal_mech_grey', 'paint_white_band', 'lamp_downlight'
 glass = lambda p=0.35: 'glassLit_pale' if rnd.random() < p else 'glass_pale'
 
@@ -62,12 +62,14 @@ sw = Run(path_between(P, iSW, iW, iEO))         # SW corner -> party wall -> W c
 
 
 # ------------------------------------------------------------------------------------------- facade pieces
-def window_at(e, u_c, ybase, w, h, sill, mv=1, mh=(), depth=0.2, holes=None, gmat=None, fmat=FR):
+def window_at(e, u_c, ybase, w, h, sill, mv=1, mh=(0.3,), depth=0.12, holes=None, gmat=None, fmat=FR):
+    """punched window: white frame 0.10 m set 0.12 m back (reads nearly flush), centre mullion, sash rail at 30 %
+    (lead review round 2: the photos show white frames)"""
     u0, u1 = u_c - w / 2, u_c + w / 2
     y0, y1 = ybase + sill, ybase + sill + h
     holes.append((u0, u1, y0, y1))
     mvs = [u0 + (u1 - u0) * k / (mv + 1) for k in range(1, mv + 1)]
-    g.window(e, u0, u1, y0, y1, S, fmat, gmat or glass(), depth=depth, fw=0.07, fd=0.06, mv=mvs,
+    g.window(e, u0, u1, y0, y1, S, fmat, gmat or glass(), depth=depth, fw=0.10, fd=0.06, mv=mvs,
              mh=[y0 + h * f for f in mh], sill=dict(mat=LEDGE, h=0.07, out=0.05, ext=0.05))
 
 
@@ -104,7 +106,7 @@ def zone(r, s0, s1, bw, ground='punch', upper='punch', upper_from=1, chord_hook=
         if ground == 'store':
             storefront(e, 0.0, L, holes, i == 0 and store_ends[0], i == len(es) - 1 and store_ends[1])
         elif ground == 'punch' and L > ground_win['w'] + 0.4:
-            window_at(e, L / 2, 0.0, ground_win['w'], ground_win['h'], ground_win['sill'], mv=1, mh=(0.68,), depth=0.22, holes=holes)
+            window_at(e, L / 2, 0.0, ground_win['w'], ground_win['h'], ground_win['sill'], mv=1, mh=(0.68,), depth=0.15, holes=holes)
         if upper == 'punch' and L > WIN['w'] + 0.4:
             for f in range(max(1, upper_from), NF):
                 window_at(e, L / 2, Y(f), WIN['w'], WIN['h'], WIN['sill'], holes=holes)
@@ -134,8 +136,8 @@ def cap_stone(r, s0, s1):
 
 
 # ================================================================ OUTER ARC (main facade: Parker St / plaza)
-WF1 = 18.0                       # end of the west-flank storefront
-P0, PS, P1 = 19.0, 22.4, 29.0    # portal: west edge (glass stair), stair / recess joint, east jamb
+WF1 = 18.2                       # end of the west-flank storefront
+P0, PS, P1 = 18.6, 22.4, 29.0    # portal: west edge (glass stair), stair / recess joint, east jamb
 BC0, BC1 = 22.0, 26.0            # bay-window column above the portal
 DN1 = 37.0                       # end of the dense 2.0 m bay zone
 PD = 4.5                         # portal depth
@@ -148,12 +150,13 @@ zone(outer, WF1, P0, 1.0, ground='wall', upper='wall')
 for s0, s1 in ((P0, BC0), (BC1, P1)):
     zone(outer, s0, s1, 3.0, ground='none', upper='punch', upper_from=3)
 
-# bay-window column (Mapillary 1151522854154273): 4.0 m light-grey framed 4-light units, storeys 4-6 one unit, then pairs
+# bay-window column (Mapillary 1151522854154273): 4.0 m white-framed 4-light units, 2 storeys each
 ebc = E(outer.at(BC0), outer.at(BC1), P)
 holes = []
 uc = ebc.len / 2
-for g0, g1 in [(3, 5), (6, 7), (8, 9), (10, 11), (12, 13)]:
-    y0 = Y(g0) + (1.3 if g0 == 3 else 0.6)
+# 2-storey units from storey 4 (pose-fitted Mapillary 1151522854154273: 2 window rows per unit), single top unit
+for g0, g1 in [(3, 4), (5, 6), (7, 8), (9, 10), (11, 12), (13, 13)]:
+    y0 = Y(g0) + (0.75 if g0 == 3 else 0.6)
     y1 = (Y(g1 + 1) if g1 + 1 < NF else TOP) - 0.55
     u0, u1 = uc - 2.0, uc + 2.0
     holes.append((u0, u1, y0, y1))
@@ -177,25 +180,29 @@ UL = ep.len
 # soffit (underside of storey 4) from the facade line back to the recess wall
 front = [outer.at(s) for s in outer.samples(P0, P1)]
 soffit = front + [(ep.p(UL, 0, -PD)[0], ep.p(UL, 0, -PD)[2]), (ep.p(0, 0, -PD)[0], ep.p(0, 0, -PD)[2])]
-g.flat(S, soffit, PH, up=False)
+g.flat(CAP, soffit, PH, up=False)                    # dark soffit (photos)
 g.band(LEDGE, front, P, PH - 0.12, PH, 0.04, 0.0, faces=('front', 'bottom', 'ends'))   # drip edge of the soffit
 for f in (0.4, 0.55, 0.7, 0.85):
     g.box(LAMP, ep, UL * f - 0.3, UL * f + 0.3, PH - 0.05, PH - 0.001, -PD * 0.5 - 0.3, -PD * 0.5 + 0.3, skip=('top',))
 
-# glass stair (west): bowed curtain wall, u 0..uS, bulging 0.6 m, frames at the floors (Mapillary 1640690657834239)
-NB = 4
-bow = [(uS * k / NB, 0.6 * math.sin(math.pi * k / NB)) for k in range(NB + 1)]
+# glass stair (west, round 2 after the lead review): a quarter-round glazed volume standing INSIDE the portal. It
+# curves from the west jamb on the facade line (u 0, w 0) back to the recess wall (u SR, w -PD), bulging into the
+# recess (faces NE). Dense white grid: mullions about 0.75 m, rails at the floors and about every 1.2 m
+# (Mapillary 1151522854154273 / 1640690657834239).
+SR, NB = 3.4, 6
+qa = [(SR * math.sin(math.pi / 2 * k / NB), -PD + PD * math.cos(math.pi / 2 * k / NB)) for k in range(NB + 1)]
+qc = ep.p(0, 0, -PD)
+rails = [1.2, 2.4, 3.4, G, G + 1.2, G + 2.2, Y(2), Y(2) + 1.2, Y(2) + 2.2]
 for k in range(NB):
-    a, b = ep.p(bow[k][0], 0, bow[k][1]), ep.p(bow[k + 1][0], 0, bow[k + 1][1])
-    es = E((a[0], a[2]), (b[0], b[2]), n=ep.n)
-    g.glazing(es, 0.0, es.len, 0.0, PH, 0.0, SFR, glass(0.6), fw=0.08, fd=0.07, mv=[es.len / 2],
-              mh=[G, Y(2), 1.1, G + 1.1, Y(2) + 1.1], mw=0.08)
-# stair side facing the recess (glazed) + roof under the soffit
-es = E(ep.p(uS, 0, 0.0)[::2], ep.p(uS, 0, -PD)[::2], n=ep.t)
-g.glazing(es, 0.0, es.len, 0.0, PH, 0.0, SFR, glass(0.6), fw=0.08, fd=0.07, mv=[es.len / 3, 2 * es.len / 3], mh=[G, Y(2)], mw=0.08)
-g.band(SFR, [(p[0], p[2]) for p in (ep.p(u, 0, w) for u, w in bow)], None, PH - 0.3, PH, 0.05, 0.0, faces=('front', 'bottom'),
-       normals=[ep.n] * NB)
-
+    a_, b_ = ep.p(qa[k][0], 0, qa[k][1]), ep.p(qa[k + 1][0], 0, qa[k + 1][1])
+    mm = ep.p((qa[k][0] + qa[k + 1][0]) / 2, 0, (qa[k][1] + qa[k + 1][1]) / 2)
+    es = E((a_[0], a_[2]), (b_[0], b_[2]), n=(mm[0] - qc[0], mm[2] - qc[2]))
+    g.glazing(es, 0.0, es.len, 0.0, PH, 0.0, SFR, glass(0.6), fw=0.07, fd=0.07, mv=[es.len / 2],
+              mh=rails, mw=0.07)
+    g.box(SFR, es, -0.01, es.len + 0.01, 0.0, 0.35, -0.05, 0.1, skip=('back',))          # base rail
+qring = [(p[0], p[2]) for p in (ep.p(u, 0, w) for u, w in qa)]
+g.band(SFR, qring, None, PH - 0.35, PH, 0.08, 0.0, faces=('front', 'bottom'),
+       normals=[((qring[k][0] + qring[k + 1][0]) / 2 - qc[0], (qring[k][1] + qring[k + 1][1]) / 2 - qc[2]) for k in range(NB)])
 # siding drum segment (east jamb): quarter ellipse from the facade (u UL, w 0) back to the recess wall (u UL-3, w -PD)
 RU, NS, JR = 2.2, 8, 0.8          # siding volume starts JR behind the facade (salmon jamb return, Mapillary 1640690657834239)
 arc = [(UL - RU * math.sin(math.pi / 2 * k / NS), -PD + (PD - JR) * math.cos(math.pi / 2 * k / NS)) for k in range(NS + 1)]
@@ -216,15 +223,16 @@ for k in range(NS):
     g.rect(MECH, es, 0.0, es.len, 0.0, 0.3, 0.03)
     g.box(MECH, es, 0, es.len, 0.27, 0.3, 0.0, 0.03, skip=('back', 'bottom', 'left', 'right'))
 
-# recess back wall: glazed doors, grey band with a shallow balcony slab, lobby glazing (storeys 2-3)
-eb = E(ep.p(uS, 0, -PD)[::2], ep.p(UL - RU, 0, -PD)[::2], n=ep.n)
+# recess back wall between the glass stair and the siding volume: glazed doors, a solid grey balcony band at
+# storey 2 (projecting 0.6 m), dark lobby glazing above (Mapillary 1151522854154273)
+eb = E(ep.p(SR, 0, -PD)[::2], ep.p(UL - RU, 0, -PD)[::2], n=ep.n)
 LB = eb.len
-g.glazing(eb, 0.0, LB, 0.0, 4.2, 0.0, SFR, 'glassLit_storefront', fw=0.09, fd=0.08, mv=[LB / 3, 2 * LB / 3, LB / 6, LB / 2, 5 * LB / 6], mh=[2.6], mw=0.07)
-g.rect(MECH, eb, 0.0, LB, 4.2, 5.1, 0.0)
-g.box(MECH, eb, 0.0, LB, 4.6, 5.0, 0.0, 0.9, skip=('back', 'left', 'right'))
-g.box(MECH, eb, 0.0, 0.05, 4.6, 5.0, 0.0, 0.9, skip=('back', 'right'))
-g.box(MECH, eb, LB - 0.05, LB, 4.6, 5.0, 0.0, 0.9, skip=('back', 'left'))
-g.glazing(eb, 0.0, LB, 5.1, PH, 0.0, SFR, glass(0.7), fw=0.08, fd=0.07, mv=[LB / 3, 2 * LB / 3], mh=[Y(2) + 0.3], mw=0.07)
+nd = max(2, round(LB / 1.1))
+g.glazing(eb, 0.0, LB, 0.0, 3.6, 0.0, SFR, 'glassLit_storefront', fw=0.09, fd=0.08, mv=[LB * k / nd for k in range(1, nd)], mh=[2.5], mw=0.07)
+g.rect(MECH, eb, 0.0, LB, 3.6, G, 0.0)
+g.box(MECH, eb, 0.0, LB, G, G + 1.15, 0.0, 0.6, skip=('back',))
+g.rect(MECH, eb, 0.0, LB, G, G + 1.15, 0.0)
+g.glazing(eb, 0.0, LB, G + 1.15, PH, 0.0, SFR, glass(0.7), fw=0.08, fd=0.07, mv=[LB * k / nd for k in range(1, nd)], mh=[Y(2) + 0.2], mw=0.07)
 
 # dense zone and east flank
 zone(outer, P1, DN1, 2.0)

@@ -108,3 +108,29 @@ Budget (measured in the game, module meshes only): before (JS atlas) 10 draw cal
 3. S face upper storeys without leaves (bowed bays at storeys 4-6): stand on the Ruggles St sidewalk at u ~ 45 m, face north.
 
 Compares: `compare/` (see `compare/README.md`).
+
+## Round 4 (lead review round 2, 2026-12-24)
+Fixes:
+- **Brick colour**: body `#c8946e` (salmon-buff running bond). The lead read buff in the sunlit f1 photos; the overcast 2025
+  panorama f1_2 (708256215651921) and the 2017 close-up f3_1 read redder, so this sits between the two. The recessed Leon St
+  base is smooth salmon cast-stone panels `#d5a07c` (f2_0), not brick.
+- **Projecting white bays** (S face, every even bay of the 21 x 4.28 m grid): 3.2 m wide, now **0.6 m proud** with
+  solid white returns, white top/bottom caps, floor-edge lines, and they start **at grade** (f1_0: white surround on the ground
+  floor); ground storey window 0.6-4.05 m. In the ribbon stretch (u 8-31 m) they still start at storey 3.
+- **Bowed bay**: column bay 10 (centre u = 44.9 m from the SW corner, located independently on f1_0 and f1_1 by bearing) is a
+  segmental bowed bay over storeys 4-6, crown 0.9 m beyond the flat bay face, 6 glazed facets.
+- **Leon St SE end**: a 2-storey brick block flush with the overhang (u 0-4.47 m, one tall window per storey, f2_0); the recessed
+  panel base and soffit start at u 4.47 m (4 x 2 windows); both recess returns are brick.
+
+Solved poses (`match/*-lm.json` -> `match/*-pose.json`, `pose_fit.py`, hfov fixed at 102.45 for the 1280 x 720 pano crops,
+eye 2.3 m pano rig):
+| photo | landmarks | result | compare |
+|---|---|---|---|
+| f1_0 2969136186789157 (S face) | edges of white bays 8 and 10 (yaw fixed at the SfM value) | rms 1.30 % OK, camera 4 m W of the Mapillary GPS | `compare/compare-f1-solved-2969136186789157.png` |
+| f3_0 1854535362354528 (NE block) | NE corner at parapet and grade, lounge strip top corners | rms 1.55 % CHECK | `compare/compare-f3-solved-1854535362354528.png` |
+| f2_0 3471778839837442 (Leon St) | SE block windows, recess corner, base window | rms 2.81 % CHECK, yaw 66 deg off the Mapillary value; the render does NOT overlay | none (photo requested) |
+Notes from the solves: the bay grid is not uniform; bay 12 projects 60-70 px right of the uniform 4.28 m grid in f1_0, which
+points at a wall plane step east of bay 10 (unmeasured, needs a frontal winter photo).
+
+Photo requests for the owner: `photo-requests.json` (4 entries, verified shots in `photo-requests/1-4.png`).
+Budget: 13 draw calls, 20.4k tris.

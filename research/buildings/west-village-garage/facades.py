@@ -27,7 +27,95 @@ for old, new in RENAME.items():
         m.name = new
 
 src = bpy.data.collections['garage_src']
-exp = bpy.data.collections.get('garage_export') or bpy.data.collections.new('garage_export')
+
+# ---------------------------------------------------------------- round 3 (lead review): Leon St face widths / heights
+# Solved pose of the frontal pano 1814786686234267 (match/1814786686234267-lm.json, rms 1.2 %), photo edges
+# back-projected onto the face plane (match/leon-measure.md). Face frame: origin J (junction with WV E), u along the
+# face toward the NE stair bay, y up. The round-2 model had the openings and the screen band too narrow and too low.
+#               J   small opening   screen L  main L   main R  screen R  letters L  block end
+U_MAP = [(0.0, 0.0), (1.15, 1.05), (4.30, 4.20), (5.25, 4.80), (5.40, 5.15), (12.70, 13.20), (12.85, 14.10),
+         (13.15, 14.55), (16.30, 16.30)]
+#               grade  opening head  fascia top  divider     screen top  parapet
+Y_MAP = [(0.0, 0.0), (2.05, 2.55), (2.55, 2.80), (4.95, 5.35), (5.12, 5.50), (7.55, 7.85), (9.6, 9.6)]
+LETTER_SHIFT = (1.40, 0.40)     # letters: photo 14.55-15.95 x 3.05-3.85 (model was 13.15-14.4 x 2.65-3.49)
+J = (-177.9, 365.3); TE = (0.4065, -0.9137); NO = (0.9137, 0.4065)
+
+
+def pl(m, t):
+    if t <= m[0][0]:
+        return t + (m[0][1] - m[0][0])
+    for (a0, b0), (a1, b1) in zip(m, m[1:]):
+        if t <= a1:
+            return b0 + (t - a0) * (b1 - b0) / (a1 - a0)
+    return t + (m[-1][1] - m[-1][0])
+
+
+def w2f(co):     # blender world -> face (u, v, y)
+    x, z = co[0] - J[0], -co[1] - J[1]
+    return x * TE[0] + z * TE[1], x * NO[0] + z * NO[1], co[2]
+
+
+def f2w(u, v, y):
+    return (J[0] + TE[0] * u + NO[0] * v, -(J[1] + TE[1] * u + NO[1] * v), y)
+
+
+LEON_STRETCH = {'wall_leon', 'fascia_band', 'screen_divider', 'interior_ground', 'interior_open_l_reveal',
+                'scrE_hi_backing', 'scrE_hi_pocket', 'scrE_hi_frame0', 'scrE_hi_frame1',
+                'scrE_lo_backing', 'scrE_lo_pocket', 'scrE_lo_frame0', 'scrE_lo_frame1'}
+LEON_MOVE = {'scrE_hi_frame2', 'scrE_hi_frame3', 'scrE_lo_frame2', 'scrE_lo_frame3',
+             'scrE_hi_tube0', 'scrE_hi_tube1', 'scrE_hi_tube2', 'scrE_lo_tube0', 'scrE_lo_tube1', 'scrE_lo_tube2',
+             'ceiling_lamp_0', 'ceiling_lamp_1', 'ceiling_lamp_2', 'gate_arm_0', 'gate_arm_1', 'gate_arm_2',
+             'gate_post_0', 'gate_post_1', 'gate_post_2', 'booth', 'booth_glass', 'booth_roof', 'rate_sign_0', 'rate_sign_1'}
+UB = [a for a, _ in U_MAP]
+YB = [a for a, _ in Y_MAP]
+
+
+def anchor(lo, hi, bps):
+    """the end of [lo, hi] that sits on a breakpoint (so frames keep their width), else the centre"""
+    for e in (lo, hi):
+        if any(abs(e - b) < 0.02 for b in bps):
+            return e
+    return (lo + hi) / 2
+
+
+for o in list(src.objects):
+    if o.get('leon_r3') or o.type != 'MESH':
+        continue
+    name = o.name
+    if name in LEON_STRETCH or name in LEON_MOVE or name in ('scrE_hi_rib', 'scrE_lo_rib'):
+        me = o.data
+        M, Mi = o.matrix_world.copy(), o.matrix_world.inverted()
+        F = [w2f(M @ v.co) for v in me.vertices]
+        if name in LEON_STRETCH:
+            new = [(pl(U_MAP, u), v, pl(Y_MAP, y)) for u, v, y in F]
+        else:
+            us = [f[0] for f in F]; ys = [f[2] for f in F]
+            ua = anchor(min(us), max(us), UB)
+            du = pl(U_MAP, ua) - ua
+            if name.endswith('_rib'):
+                new = [(u + du, v, pl(Y_MAP, y)) for u, v, y in F]
+            else:
+                ya = min(ys) if min(ys) < 0.1 else anchor(min(ys), max(ys), YB)
+                dy = pl(Y_MAP, ya) - ya
+                new = [(u + du, v, y + dy) for u, v, y in F]
+        from mathutils import Vector
+        for vert, (u, v, y) in zip(me.vertices, new):
+            vert.co = Mi @ Vector(f2w(u, v, y))
+        me.update()
+        if name.endswith('_rib'):            # refill the screen with ribs at the same 0.12 m pitch
+            arr = next(m for m in o.modifiers if m.type == 'ARRAY')
+            us = [u for u, _, _ in new]
+            w0 = max(us) - min(us)
+            arr.count = int((pl(U_MAP, 12.85) - 0.22 - min(us) - w0) / 0.12) + 1
+        o['leon_r3'] = 1
+for o in list(src.objects):                     # letters (text objects): move to the photographed position
+    if o.name.startswith('sign_') and not o.get('leon_r3'):
+        o.location.x += TE[0] * LETTER_SHIFT[0]
+        o.location.y += -TE[1] * LETTER_SHIFT[0]
+        o.location.z += LETTER_SHIFT[1]
+        o['leon_r3'] = 1
+
+exp =bpy.data.collections.get('garage_export') or bpy.data.collections.new('garage_export')
 if exp.name not in bpy.context.scene.collection.children:
     bpy.context.scene.collection.children.link(exp)
 for o in list(exp.objects):

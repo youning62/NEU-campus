@@ -1,0 +1,82 @@
+{
+ "image": [
+  1920,
+  2880
+ ],
+ "free": [],
+ "fixed": {},
+ "guess": {
+  "x": -152,
+  "z": 290,
+  "eye": 1.7,
+  "yaw": 350,
+  "hfov": 30,
+  "cy": 1600
+ },
+ "landmarks": [
+  {
+   "name": "Meserve SW corner, foot",
+   "x": -145.7,
+   "z": 258.801,
+   "y": 0.0,
+   "u": 1810,
+   "v": 2280
+  },
+  {
+   "name": "Meserve NW end of coping (Holmes junction)",
+   "x": -143.6,
+   "z": 221.4,
+   "y": 16.5,
+   "u": 964,
+   "v": 730
+  },
+  {
+   "name": "Meserve bay 14 basement crown",
+   "x": -145.574,
+   "z": 256.555,
+   "y": 1.5,
+   "u": 1736,
+   "v": 2060
+  },
+  {
+   "name": "Meserve bay 14 F1 crown",
+   "x": -145.574,
+   "z": 256.555,
+   "y": 5.28,
+   "u": 1740,
+   "v": 1490
+  },
+  {
+   "name": "Meserve bay 14 F2 crown",
+   "x": -145.574,
+   "z": 256.555,
+   "y": 9.01,
+   "u": 1746,
+   "v": 910
+  },
+  {
+   "name": "Meserve bay 14 F3 crown",
+   "x": -145.574,
+   "z": 256.555,
+   "y": 12.74,
+   "u": 1750,
+   "v": 310
+  },
+  {
+   "name": "Lake NW chamfer, west edge, coping",
+   "x": -139.6,
+   "z": 154.14,
+   "y": 20.9,
+   "u": 524,
+   "v": 1040
+  },
+  {
+   "name": "Lake NW chamfer, west edge, foot",
+   "x": -139.6,
+   "z": 154.14,
+   "y": 0.0,
+   "u": 524,
+   "v": 2010
+  }
+ ]
+}

@@ -50,6 +50,7 @@ M = {
     'letters': material('paint_letters_white', '#f2f2f0', 0.6),
     'awning': material('fabric_awning_red', '#a7424d', 0.8),
     'dark': material('door_dark', '#24272a', 0.5, 0.3),
+    'wood': material('wood_panel_plywood', '#9a6a43', 0.8),
     'lamp': material('lampNightingale', '#f0e6cf', 0.4, 0.0, emit='#ffd9a0', emit_strength=0.0),
 }
 bld = Builder('nightingale_hall')
@@ -113,7 +114,7 @@ def arch_ring(F, sh, t=0.23, proud=0.025, m=None):
     return cy + R + t
 
 
-def window(F, uc, w, ys, h, rise=None, key=False, base=False):
+def window(F, uc, w, ys, h, rise=None, key=False, base=False, rails=None):
     """segmental-arched punched window; returns its outline (hole for the wall)."""
     rise = rise if rise is not None else min(0.22, w * 0.07)
     zone = 'A' if ys < 8.0 else ('B' if ys < 12.0 else 'C')     # detail by height (FACADE_CLOUD_BRIEF, 2026-12-23)
@@ -134,7 +135,7 @@ def window(F, uc, w, ys, h, rise=None, key=False, base=False):
         return sh.pts()
     sh = Arch(uc - w / 2, uc + w / 2, ys, ys + h, rise, n=8 if zone == 'A' else 6)
     mu = [uc] if (w >= 2.5 or base) and w >= 1.5 else []
-    my = [ys + 0.32 * h] if not base else []
+    my = (rails if rails is not None else [ys + 0.32 * h]) if not base else []
     F.window(sh, DEPTH if not base else 0.22, M['brick'], M['frame'], M['glass'], fw=0.07, fd=0.09,
              mull_u=mu, mull_y=my, mw=0.06,
              sill=(M['stone'], 0.1 if not base else 0.08, 0.07, 0.08))
@@ -180,11 +181,16 @@ def bay(F, u0, u1, o):
         if d.get('arch'):
             arch_ring(F, sh)
     else:
-        if o.get('base'):
+        if o.get('base') and not o.get('f1'):
             holes.append(window(F, uc, o['base'], 0.28, 0.85, rise=0.16, base=True))
     for r in range(r0, len(ROWS)):
         y0, y1 = ROWS[r]
         s, h = (SILL1, WH1) if r == 1 else (SILL, WH)
+        if r == 1 and o.get('f1'):
+            # Forsyth arc: tall F1 window from 0.8 m to a 4.0 m spring line, no basement row (f6_0 pose fit)
+            ys1, sp1 = o['f1']
+            holes.append(window(F, uc, o['w'], ys1, sp1 - ys1, rise=o.get('rise'), rails=[1.55, 3.0]))
+            continue
         holes.append(window(F, uc, o['w'], y0 + s, h, rise=o.get('rise'), key=o.get('key', False)))
     F.wall(u0, u1, -0.3, PAR, M['brick'], holes=holes, outline=outline)
 
@@ -238,32 +244,40 @@ Fpav.box(-0.05, Fpav.L, FL1, 2.0, -0.1, 0.09, M['stone'], skip='k')
 Fc_e = chord(0, 0.7)
 quoin_strip(Fc_e, 0, corner='a' if ucent(Fc_e, NE) < 0.1 else 'b')
 
+ARC_F1 = (0.8, 4.0)               # F1 sill / spring on the Forsyth arc (solved pose f6_0, rms 1.1 %)
 NREG = 13
-NARROW = 2.6                      # SE corner bay (awning door): narrow windows above it (f4_0)
+NARROW = 4.6                      # SE corner bay (awning door): 1.2 m corner pier + 2.2 m window (f4_0 fit, match/fit_se_bay.py)
 BW = (A.len - PV['end'] - NARROW) / (NREG - 1)
 arc_frames = []
 for i in range(NREG):
     s0 = PV['end'] + i * BW
-    o = dict(w=2.2, base=1.7) if i < NREG - 1 else dict(w=1.3, base=1.1)
+    o = dict(w=2.2, f1=ARC_F1)
     if i == 2:
-        o['door'] = dict(w=2.2, h=3.0, depth=0.3, m=M['glass'], glass=True)
+        o['door'] = dict(w=2.2, h=3.0, depth=0.3, m=M['dark'], glass=True)      # deep dark vestibule behind the portal (f6_0)
     if i == 9:                    # dark arched doorway, 3rd bay north of the awning bay (f4_1, f4_0)
         o['door'] = dict(w=1.4, h=3.4, arch=0.3, depth=0.45)
     if i == 12:
         o['door'] = dict(w=1.5, h=2.7, depth=0.35, m=M['glass'], glass=True)
     arc_frames.append(chord_bay(s0, s0 + (BW if i < NREG - 1 else NARROW), o))
 
-# ---- portal (bay 2): white metal box frame projecting 1.1 m around the glazed door, lamp, sign panel
+# ---- portal (bay 2), from the solved f6_0 pose: white metal box frame 3.4 m wide, 4.0 m tall, projecting 1.3 m,
+# 0.65 m deep head, 0.3 m jambs, white inner faces and soffit with two downlights; glazed door set in the wall.
+# A plywood panel stands against the wall just south of it; the "Nightingale Hall" panel is above, 0.5 m south.
 F = arc_frames[2]
-m, D = F.L / 2, 1.1
-F.box(m - 1.475, m - 1.225, -0.05, 3.35, 0.0, D, M['white'])
-F.box(m + 1.225, m + 1.475, -0.05, 3.35, 0.0, D, M['white'])
-F.box(m - 1.475, m + 1.475, 3.0, 3.4, 0.0, D, M['white'])
-F.box(m - 0.25, m + 0.25, 2.96, 3.0, D - 0.2, D - 0.08, M['lamp'], skip='t')
-# "Nightingale Hall" panel above the portal, toward the south (f6_0)
-sgn_u = m - 0.6 if F.T.dot(Vector((0, -1, 0))) > 0 else m + 0.6     # +T pointing south (game +z) -> Blender -Y
-F.box(sgn_u - 1.1, sgn_u + 1.1, 3.9, 4.45, 0.0, 0.05, M['sign'])
-bld.text('Nightingale Hall', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 0.16, F.P(sgn_u + 0.25, 4.17, 0.051),
+m, D, HW, TOPP, HEAD, JW = F.L / 2, 1.3, 1.7, 4.0, 0.65, 0.3
+south = 1 if F.T.dot(Vector((0, -1, 0))) > 0 else -1          # +u points south (game +z) when T . (-Y) > 0
+F.box(m - HW, m - HW + JW, -0.05, TOPP, 0.0, D, M['white'])
+F.box(m + HW - JW, m + HW, -0.05, TOPP, 0.0, D, M['white'])
+F.box(m - HW, m + HW, TOPP - HEAD, TOPP, 0.0, D, M['white'])
+F.box(m - HW - 0.03, m + HW + 0.03, TOPP, TOPP + 0.06, -0.02, D + 0.03, M['frame'], skip='b')   # cap flashing
+for du in (-0.6, 0.6):
+    F.box(m + du - 0.12, m + du + 0.12, TOPP - HEAD - 0.03, TOPP - HEAD, D * 0.45, D * 0.45 + 0.24, M['lamp'], skip='t')
+ws = m + south * 2.05
+F.box(ws - 0.2, ws + 0.2, 1.3, 3.95, 0.0, 0.06, M['wood'])
+sgn_u = m + south * 0.5
+F.box(sgn_u - 1.1, sgn_u + 1.1, 4.35, 4.75, 0.0, 0.05, M['sign'])
+F.box(sgn_u - south * 0.85 - 0.12, sgn_u - south * 0.85 + 0.12, 4.43, 4.67, 0.05, 0.056, M['awning'])   # red logo mark
+bld.text('Nightingale Hall', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 0.13, F.P(sgn_u + 0.15, 4.58, 0.051),
          F.T, (0, 0, 1), M['letters'], depth=0.004)
 
 # ---- awning door (bay 12, SE corner bay): red quarter-barrel awning, two dark banners on brackets, lamp
@@ -294,18 +308,22 @@ def nbay(x0, x1, o):
 def nplain(x0, x1):
     a, b = sorted((un(x0), un(x1)))
     plain(FN, a, b)
-PN = dict(B=(0.45, 5.65), C=(6.35, 8.95), end=9.65)
+# Greenleaf pavilion (f8_2, f8_3, f8_0): corner quoin | 1.75 m window with keystones | quoin | two 1.7 m windows |
+# quoin | one 1.7 m window with keystones | quoin; then 7 closely spaced regular bays (1.2 m windows) to Lake Hall.
+# Quoin centres 3.84 / 10.14 / 13.52 m from the NE corner (match/fit_greenleaf_1d.py on f8_2, rms 3.9 px).
+PN = dict(A=(0.45, 3.49), B=(4.19, 9.79), C=(10.49, 13.17), end=13.87)
+nbay(*PN['A'], dict(w=1.75, key=True, base=1.5))
 half = (PN['B'][1] - PN['B'][0]) / 2
 nbay(PN['B'][0], PN['B'][0] + half, dict(w=1.7, base=1.5))
 nbay(PN['B'][0] + half, PN['B'][1], dict(w=1.7, base=1.5))
 nbay(*PN['C'], dict(w=1.7, key=True, base=1.5))
-for x0, x1 in ((0, PN['B'][0]), (PN['B'][1], PN['C'][0]), (PN['C'][1], PN['end'])):
+for x0, x1 in ((0, PN['A'][0]), (PN['A'][1], PN['B'][0]), (PN['B'][1], PN['C'][0]), (PN['C'][1], PN['end'])):
     nplain(x0, x1)
 NB = 7
 bw = (FN.L - PN['end']) / NB
 for i in range(NB):
-    nbay(PN['end'] + i * bw, PN['end'] + (i + 1) * bw, dict(w=1.4, base=1.2))
-for x in ((PN['B'][1] + PN['C'][0]) / 2, (PN['C'][1] + PN['end']) / 2):
+    nbay(PN['end'] + i * bw, PN['end'] + (i + 1) * bw, dict(w=1.2, base=1.0))
+for x in ((PN['A'][1] + PN['B'][0]) / 2, (PN['B'][1] + PN['C'][0]) / 2, (PN['C'][1] + PN['end']) / 2):
     quoin_strip(FN, un(x))
 a, b = sorted((un(0), un(PN['end'])))
 FN.box(a - (0.05 if u_ne == a else 0), b + (0.05 if u_ne == b else 0), FL1, 2.0, -0.1, 0.09, M['stone'], skip='k')
@@ -313,7 +331,7 @@ quoin_strip(FN, 0, corner='a' if u_ne == 0.0 else 'b')
 # pavilion parapet plaques (cast-stone panels between the quoins)
 for Fp, uc, w in ((FA, FA.L / 2, 2.2), (FC, FC.L / 2, 1.6)):
     Fp.box(uc - w / 2, uc + w / 2, ROOF_Y + 0.3, ROOF_Y + 0.75, 0.0, 0.05, M['stone'])
-for x0, x1 in (PN['B'], PN['C']):
+for x0, x1 in (PN['A'], PN['B'], PN['C']):
     uc = un((x0 + x1) / 2)
     w = min(2.2, x1 - x0 - 0.6)
     FN.box(uc - w / 2, uc + w / 2, ROOF_Y + 0.3, ROOF_Y + 0.75, 0.0, 0.05, M['stone'])
@@ -321,7 +339,7 @@ for x0, x1 in (PN['B'], PN['C']):
 # ================================================================== inferred facades (no usable photos; see spec.md)
 F = frame(SE, SW)                     # S, toward Shillman: 6 bays like the arc
 for i in range(6):
-    bay(F, i * F.L / 6, (i + 1) * F.L / 6, dict(w=2.2, base=1.7))
+    bay(F, i * F.L / 6, (i + 1) * F.L / 6, dict(w=2.2, f1=ARC_F1))
 F = frame(SW, IN)                     # courtyard W face: 11 narrow bays
 for i in range(11):
     bay(F, i * F.L / 11, (i + 1) * F.L / 11, dict(w=1.4, base=1.2))

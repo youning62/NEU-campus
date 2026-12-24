@@ -1,0 +1,38 @@
+[
+ {
+  "facade": "f0 south courtyard face",
+  "stand": [
+   -121.7,
+   96.0
+  ],
+  "yaw": 28.1,
+  "what": "the whole south wall of the law school with the central glazed bay and the low entrance vestibule, ground to roofline",
+  "landmark": "in the courtyard / walk behind the law school (between it and the West Village garage), facing the back of the building",
+  "why": "only an Esri oblique: bay width, vestibule size and glazing unverified",
+  "priority": "high"
+ },
+ {
+  "facade": "f3 west face, south half",
+  "stand": [
+   -162.4,
+   86.5
+  ],
+  "yaw": 296.5,
+  "what": "the west wall of the law school facing Stearns, the southern half including the corner, ground to roof",
+  "landmark": "on the narrow walk between the law school and the Stearns building, near the south end, looking east",
+  "why": "photos show only the north end; strip count and any door at grade unverified",
+  "priority": "med"
+ },
+ {
+  "facade": "f1 Gryzmish Hall entrance close-up (Forsyth)",
+  "stand": [
+   -108.5,
+   52.5
+  ],
+  "yaw": 110.0,
+  "what": "straight-on view of the Gryzmish Hall door, the stone sign panel above it and the two strips either side, from the steps to about 7 m",
+  "landmark": "on the Forsyth St sidewalk directly in front of the granite steps of the law school's side entrance (sign 'Ethel & Reuben Gryzmish Hall')",
+  "why": "entrance width (2.6 m) and sign panel height (4.2-5.6 m) read from an oblique pano; the camera fit leaves the panel about 1 m off",
+  "priority": "high"
+ }
+]

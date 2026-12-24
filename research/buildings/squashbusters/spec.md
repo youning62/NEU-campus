@@ -96,3 +96,25 @@ east side behind the playground fence and trees.
 (frame, mullions, transoms, meeting rails, centre blocks); B (8-12 m) recessed opening with frame and vertical mullions,
 simple sill; C (>= 12 m) one inset panel with dark glass and a simple sill/lintel box, no frame or mullions. Roof equipment
 is rough massing only (fans / louvre bands removed). Bay counts and colours unchanged; compares re-shot.
+
+## Round 2 (lead review, 2026-12-23)
+
+Solved poses (`pose_fit.py`, hfov 102.45): f3 front `279.95,0.42,230.24,16.9,6.2,70` rms 0.46 % (soffit corners, column tops,
+glass band corner, box top; eye fixed 2.1 m); f4 east `324.33,0.42,189.70,90.2,5.9,70` rms 0.21 % (glazed-volume glass corners and
+the hall SE corner; 3 m from the GPS position). Measurements below are back-projected from the photos with those poses.
+
+- **Front box top is sloped**, not flat: 12.56 at the west end (over the stair-head window), 12.13 / 11.26 / 10.36 at u = 2.07 /
+  5.07 / 7.61 m, then level 10.3 to the east end. The roof deck follows it; the east block walls stop at 10.3.
+- **Front glazing to the photo:** darker teal glass #4f7779, thin dark mullions (7 modules, transom 7.5), the stair slot as dark glass
+  with bars, a heavy surround head over the band, projecting fascia panel with the lettering; the white stair zigzag is gone (the
+  photo shows no stair through the glass). Stair-head window 10.2-11.95.
+- **East glazed volume (the "curved glass volume"):** a white-framed glass box 1.6 m deep, projecting 0.3 m, along the east side from
+  0.4 to 8.9 m north of the SE corner; white base band 5.4-5.9, soffit 5.9, glass 7.1-13.2 with dark mullions (~1.35 m) and a transom
+  at 10.15, top 13.9. Its south end is what reads as the dark box at the SE corner of the front photo.
+- **Hall east wall profile** (back-projected on the east wall plane from 2219305359013298): 19.3 north of z 165, falling linearly to
+  ~7.6 at z 179, low to z 184.5, then a white SE box rising to ~18.2 at the corner (also seen from the NE in 1388456596694661). The
+  curve is resampled every 1 m; the roof slopes down to the low wall over a 6 m strip (Esri shows the hall roof continuous). The east
+  clerestory is 14.0-18.6 where the wall is full height; a long strip window 4.2-5.0 runs along the low part.
+- 9 materials, 9.2k tris. The second front panorama compare was dropped (same view as f3_0).
+- Photo requests: `photo-requests.json` (east ground floor from the SW Corridor path, north end, SW alley).
+- Pose landmarks (game coords + photo pixels, no imagery): `match/*.json`, re-run with `python3 -I .claude/skills/site-photo-match/scripts/pose_fit.py match/<file>.json`.

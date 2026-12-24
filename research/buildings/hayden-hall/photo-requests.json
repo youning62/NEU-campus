@@ -1,0 +1,67 @@
+[
+ {
+  "facade": "f7 west front (main entrance with steps)",
+  "stand": [
+   27.4,
+   76.1
+  ],
+  "yaw": 299,
+  "what": "the whole long west wall of Hayden Hall from corner to corner with the roofline; then a close-up of the main entrance: steps, side walls, railing, doors, lamps, lettering",
+  "landmark": "on the walkway between Forsyth/Churchill and Hayden Hall, about 20 m west of Hayden's main entrance stairs, facing east-northeast at Hayden's long front",
+  "why": "no photo at all: bay count (15 assumed), entrance position, stair form, door material, lettering",
+  "priority": "high",
+  "shot": "photo-requests/1.png"
+ },
+ {
+  "facade": "f0 south side (round plaza)",
+  "stand": [
+   86.4,
+   100.8
+  ],
+  "yaw": 30,
+  "what": "the whole south wall of Hayden facing the round plaza, include the side door at ground level and the roofline",
+  "landmark": "in the round brick plaza (Centennial area) between Hayden Hall and Snell Library, facing north-northwest at Hayden's south wall",
+  "why": "no photo: bay count (8 assumed), side door and hood",
+  "priority": "high",
+  "shot": "photo-requests/2.png"
+ },
+ {
+  "facade": "f1 east end of the south wing",
+  "stand": [
+   99.9,
+   58.8
+  ],
+  "yaw": 120,
+  "what": "the east end wall of Hayden's south wing, ground to roof",
+  "landmark": "in the service court behind Curry Student Center (west side of Curry), facing west-southwest at the end of Hayden's southern wing",
+  "why": "no photo: strip count on the end (4 assumed), any doors",
+  "priority": "med",
+  "shot": "photo-requests/3.png"
+ },
+ {
+  "facade": "court f2/f3/f4 (open east courtyard)",
+  "stand": [
+   80.0,
+   48.0
+  ],
+  "yaw": 100,
+  "what": "the three walls of Hayden's open courtyard (both wing sides and the back wall), wide angle from the courtyard mouth, plus ground-level doors/loading",
+  "landmark": "at the open (east) mouth of Hayden Hall's U-shaped courtyard, reached from the Curry service court; face west into the courtyard",
+  "why": "no photo: bay counts (3/4/3 assumed), service doors, whether it is at grade",
+  "priority": "med",
+  "shot": "photo-requests/4.png"
+ },
+ {
+  "facade": "f5 east end of the north wing",
+  "stand": [
+   80.4,
+   24.2
+  ],
+  "yaw": 120,
+  "what": "the east end wall of Hayden's north wing, ground to roof, and where it meets the link to Richards Hall",
+  "landmark": "on the path between Curry Student Center and the Richards/Hayden link, facing west-southwest at the end of Hayden's northern wing",
+  "why": "no photo: strip count (4 assumed), junction with the Richards link",
+  "priority": "med",
+  "shot": "photo-requests/5.png"
+ }
+]

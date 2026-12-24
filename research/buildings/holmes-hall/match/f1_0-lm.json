@@ -1,0 +1,66 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "free": [],
+ "fixed": {},
+ "guess": {
+  "x": -149.0,
+  "z": 203.2,
+  "eye": 2.3,
+  "yaw": 215,
+  "pitch": 16,
+  "hfov": 102.3
+ },
+ "landmarks": [
+  {
+   "name": "Meserve SW corner, coping",
+   "x": -145.7,
+   "z": 258.801,
+   "y": 16.5,
+   "u": 967,
+   "v": 342
+  },
+  {
+   "name": "Meserve SW corner, foot",
+   "x": -145.7,
+   "z": 258.801,
+   "y": 0.0,
+   "u": 968,
+   "v": 553
+  },
+  {
+   "name": "Meserve bay 1 basement crown",
+   "x": -143.737,
+   "z": 223.846,
+   "y": 1.5,
+   "u": 762,
+   "v": 527
+  },
+  {
+   "name": "Meserve bay 1 F1 crown",
+   "x": -143.737,
+   "z": 223.846,
+   "y": 5.28,
+   "u": 765,
+   "v": 403
+  },
+  {
+   "name": "Meserve bay 2 F1 crown",
+   "x": -143.879,
+   "z": 226.362,
+   "y": 5.28,
+   "u": 805,
+   "v": 415
+  },
+  {
+   "name": "Meserve bay 1 F2 crown",
+   "x": -143.737,
+   "z": 223.846,
+   "y": 9.01,
+   "u": 770,
+   "v": 290
+  }
+ ]
+}

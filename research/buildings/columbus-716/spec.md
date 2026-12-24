@@ -117,3 +117,21 @@ after (GLB, detail by height) +9 draw calls / 32.6k tris for the whole model (la
 (frame, mullions, transoms, meeting rails, centre blocks); B (8-12 m) recessed opening with frame and vertical mullions,
 simple sill; C (>= 12 m) one inset panel with dark glass and a simple sill/lintel box, no frame or mullions. Roof equipment
 is rough massing only (fans / louvre bands removed). Bay counts and colours unchanged; compares re-shot.
+
+## Round 2 (lead review, 2026-12-23)
+
+- **Arched entrance:** rebuilt to the photo (Mapillary 2137180666881827, gridded): opening 3.5 m, springing ~3.85 m, crown 4.45 m
+  (rise 0.6). Dark cast-stone voussoir ring 0.45 m wide projecting 0.15 m, keystone, dark jamb bands; arched fanlight in a cream
+  frame with three bars at 0.3 m depth over a cream transom bar at 3.0 m; open vestibule with three steps and the lit glazed
+  doors 1.5 m back. Before, the ring was wall-coloured and the glazing deep, so it read as a rectangular door.
+- **Darker base:** the shaded photo gives base / brick ≈ 0.5-0.6, slightly warmer, so the rusticated base is now `castStone_pink`
+  #7f6a5d (was #ad9785). Upper trim (sills, frieze, coping, pier caps) is split off as `castStone_light` #c4ad92, and the
+  voussoirs as `castStone_dark` #5d4f46 (11 materials, 32.7k tris).
+- **Solved poses** (`site-photo-match/pose_fit.py`, hfov fixed 102.45 = the reprojection's vfov 70, eye fixed 2.3 m rig height):
+  - f0 Columbus Ave `302.68,0.62,212.66,222.1,20.9,70` rms 1.41 % (7 landmarks: base corners, pier tops, arch crown, coping, base cornice);
+  - f1 Burke St `266.31,0.62,237.39,243.1,7.8,70` rms 0.93 % (corner pier top/cornice, N corner pier top, Burke and Columbus inner piers).
+  The earlier f1 pose had the corner mis-identified. The Benton St (f7, backlit and blurred) and 2017 handheld (f6) compares were
+  dropped: no reliable landmarks to solve them. Free eye height drifts below ground on these panoramas (levelling/roll error),
+  so the eye is fixed at the rig height.
+- **Photo requests:** `photo-requests.json` + `photo-requests/*.png` (court faces, Burke S half, SE wing end, Benton St frontal).
+- Pose landmarks (game coords + photo pixels, no imagery): `match/*.json`, re-run with `python3 -I .claude/skills/site-photo-match/scripts/pose_fit.py match/<file>.json`.

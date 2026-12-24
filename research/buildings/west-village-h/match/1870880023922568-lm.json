@@ -1,0 +1,10 @@
+{"image": [1280, 720],
+ "fixed": {"hfov": 102.2, "eye": 2.3},
+ "guess": {"x": -219.22, "z": 83.98, "eye": 2.3, "yaw": 158.8, "pitch": 17.4, "hfov": 102.2},
+ "landmarks": [
+  {"name": "body NE face S corner NE_A, grade", "x": -227.3, "z": 126.2, "y": 0, "u": 520, "v": 563},
+  {"name": "entrance pier outer edge (u 15.7), grade", "x": -234.72, "z": 112.36, "y": 0, "u": 695, "v": 562},
+  {"name": "entrance pier outer edge, lintel soffit 4.9", "x": -234.72, "z": 112.36, "y": 4.9, "u": 695, "v": 452},
+  {"name": "corner column at NE_B, grade", "x": -236.9, "z": 108.3, "y": 0, "u": 797, "v": 563},
+  {"name": "corner column at NE_B, lintel soffit 4.9", "x": -236.9, "z": 108.3, "y": 4.9, "u": 797, "v": 452}
+ ]}

@@ -1,0 +1,68 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "hfov": 102.6,
+  "eye": 2.3
+ },
+ "guess": {
+  "x": 145.87,
+  "z": -243.45,
+  "eye": 2.3,
+  "yaw": 105.2,
+  "pitch": 7.4,
+  "hfov": 102.6
+ },
+ "landmarks": [
+  {
+   "x": 128.877,
+   "z": -236.128,
+   "y": 19.17,
+   "name": "SE gable apex (cross foot)",
+   "u": 598,
+   "v": 115
+  },
+  {
+   "x": 128.964,
+   "z": -233.194,
+   "y": 8.6,
+   "name": "narthex porch gable apex",
+   "u": 530,
+   "v": 308
+  },
+  {
+   "x": 134.1,
+   "z": -239.0,
+   "y": 6.95,
+   "name": "narthex merlons, NE end",
+   "u": 603,
+   "v": 330
+  },
+  {
+   "x": 132.905,
+   "z": -240.507,
+   "y": 6.4,
+   "name": "NE aisle pent roof edge, SE end",
+   "u": 655,
+   "v": 322
+  },
+  {
+   "x": 117.299,
+   "z": -253.232,
+   "y": 13.8,
+   "name": "NE clerestory eave at transept",
+   "u": 948,
+   "v": 262
+  },
+  {
+   "x": 120.614,
+   "z": -251.813,
+   "y": 6.4,
+   "name": "NE aisle pent roof edge at NE porch",
+   "u": 940,
+   "v": 365
+  }
+ ]
+}

@@ -126,3 +126,26 @@ Element check:
 - **Courtyard faces f9–f12 and the notch:** seen only through trees, so the window rhythm is unverified.
 - **SW end f7/f8:** only oblique, distant views.
 - **Entrance:** door position on the SE face and the sign text are not legible.
+
+## Round 3 (lead review, 2026-12-23): solved compare poses
+The round-1/2 compares used the raw Mapillary GPS poses and did not overlay, so they are deleted. New compares were shot
+at poses solved with `pose_fit.py`; the landmark files and fits are in `match/`.
+- **`compare/compare-g-ne-2798262287155289.png`:** NE corner + SE face. 2017 perspective photo, hfov 96.9, on a
+  1280×720 resize.
+  - Landmarks: G NE corner cap, G SE face SW end cap, and three WV H tower-top corners.
+  - Camera (-131.07, 0.02, 146.83), yaw 69.3, pitch 13.1, vfov 64.8. **rms 1.3 % OK.**
+  - The blend overlays G's corner and roofline, the H tower, and the WV F and Cabot edges.
+- **`compare/compare-g-knee-1225231756695550.png`:** west knee, seen beyond the WV H low wing from Parker St.
+  - Landmarks: H wing SW corner (grade, soffit, coping) and the G knee cap.
+  - Camera (-296.47, 0.62, 172.57), yaw 263.8, pitch 7.5. **rms 1.1 % OK.** Three landmarks share one vertical line,
+    so yaw rests on the knee point.
+  - A strip right of the H corner was dropped as a landmark; it is not the wing's SE corner. Reason in the json.
+- **Not usable for a fit:** the 2026-11 plaza panos 1832181398092160 and 1886375322711447. G's NE end is edge-on and
+  its base is hidden by shrubs; the SE face is occluded by WV F.
+
+### Photo requests
+`photo-requests.json` with verified game shots in `photo-requests/1-4.png`:
+1. outer NW arc, high
+2. inner SE courtyard face, high
+3. SW end, med
+4. SE entrance bay and sign, high

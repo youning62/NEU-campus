@@ -57,3 +57,7 @@ brick #d0cfca, precast band #cdc6b6, plinth #bdb8ad, sign stone #d3cbb9, letters
 
 ## Notes
 - The old JS fallback (`?noglb`) is unchanged; colliders/label unchanged.
+
+## Round 2 (lead review 2026-12-23)
+Passed review; geometry unchanged. Photo requests for the facades without references: `photo-requests.json`
+(+ game views in `photo-requests/`).

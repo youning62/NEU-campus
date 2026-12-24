@@ -70,3 +70,28 @@ the caption), parker (f1_0).
 + main mullions, no transoms/meeting rails; zone C (>= 11 m, floor 4+) one inset panel with a simple frame and dark
 glass, no mullions. Window counts, positions, depths and colours are unchanged.
 Burstein: single storey, everything is zone A; geometry unchanged (1,660 tris / 8 draw calls).
+
+## Round 2 (lead review, 2026-12-23): solved poses, Parker St layout, height
+Every compare's camera is now solved with `pose_fit.py` from landmarks read off the photo (`match/*.json`; run
+`python3 -I research/buildings/burstein-hall/match/lm_build.py <file>` from the repo root). Helpers in `match/`:
+`pano_view.py` re-renders any Mapillary pano at a chosen heading (with optional roll correction), `ray_wall.py`
+intersects photo pixels with a wall plane from a solved pose, `photo_requests.py` writes `photo-requests.json`.
+
+| compare | photo | solve | rms |
+|---|---|---|---|
+| `compare/compare-huntington.png` | Mapillary 1866739423920087 | `match/f2_1.json`: 7 pilasters, grade + parapet | 0.18 % OK |
+| `compare/compare-huntington-oblique.png` | Mapillary 4493440797636557 | `match/f2_2.json`: pub-window bay rails, pilasters | 2.1 % CHECK |
+| `compare/compare-parker.png` | Mapillary 1491050702900014 | `match/f1_0s.json`: Rubenstein/Burstein corner (re-rendered view south) | 2.0 % CHECK |
+
+Findings, applied to the model:
+- **Parapet height 4.40 m, not 4.75.** The frontal fit is exact (0.18 %) with 4.40; with 4.75 it fails. BPDA's 4.5-4.8
+  includes the roof unit. All heights of the facade JSONs are scaled together (x 0.926) in `facades.py`; the JS
+  collider TOP is 4.4. Rubenstein's walls above Burstein now start at 4.0.
+- **Parker St layout re-measured** (`facade-parker.json`, `note_r2`): the round-1 positions came from a GPS pose 3.4 m too
+  far from the wall, which stretched every distance by ~1.45. Ray-cast from the solved pose: pilasters at 11.4, 16.7,
+  22.5, 28.3 (pitch ~5.7; 5.85 inferred, 0.35 and 35.25 kept); former opening 24.45-26.5 (top 2.7); a **service door**
+  31.0-33.0 (h 2.75) with a small white sign above (new); a wall louvre at u 8.1 (new).
+- Now 1,898 tris / 8 draw calls.
+
+Photo requests (`photo-requests.json`, shots in `photo-requests/`): Parker St south part (door end) and north part
+(inferred pilaster, louvre), both high priority.

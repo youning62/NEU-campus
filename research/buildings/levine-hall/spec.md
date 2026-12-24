@@ -103,3 +103,26 @@ lvBrick (512² brick map, neuMapSRGB=1), lvStone, lvFrameDark, glassLevine, lvIn
 - **Detail by height (lead update 4318e11):** not re-cut. The r1 mesh is baked per material (no generator in the repo),
   and its upper-floor windows are already simple 1/1 units; its 33.4k tris are within the 80k budget. If the lead wants
   zone-C simplification here, the building needs a from-scratch generator like ROTC's.
+
+## Round 2 (lead review, 2026-12-23): portals, colour, solved poses — supersedes "no geometry change" above
+- `facades.py` now edits the baked r1 mesh idempotently (a rerun gives the same 36,475 tris):
+  - **Portals (zone A, full detail):** the four simplified limestone surrounds, their doors, fanlights and lanterns are
+    deleted (stoops and their rails kept) and rebuilt: panelled piers on plinth blocks, necking / echinus / abacus
+    capitals, scroll consoles at the impost, stilted elliptical arch (span 2.2, springing **3.2**, rise 1.2, crown 4.4)
+    with a three-step archivolt and outer roll, tapered keystone with an oval cartouche, spandrels, architrave,
+    panelled frieze, two-step cornice (top 5.25) with scroll volutes at both ends, recessed glazed double door with
+    sidelight panels, transom bar and a 3-muntin fanlight, recess floor, two iron lanterns on the pier fronts.
+    The springing came out of the pose fits: with r1's 3.8 the capitals sat ~0.6 m high in both solved views.
+  - **Colour:** the brick map is re-tinted (from a kept copy of the original) to the chroma of the shaded brick in the
+    2026 panos (#6c635a–#8e806e, R:G:B ≈ 1 : 0.91 : 0.80) at the original luminance; limestone cooled to #d0c9b9.
+- **Detail by height:** portals, stoops, rails, raised basement and first two floors are zone A; floors 3–4 keep r1's
+  simple 1/1 units (frame + meeting rail); no further simplification needed for the budget.
+- **Solved compares (pose_fit, `match/*-lm.json` / `*-pose.json`, hfov fixed at the re-projection's 102.6°, eye 2.3):**
+  `compare/compare-ststephen-entries-2369724743802338.png` (entries E2 + E1, rms 0.70 % of width) and
+  `compare/compare-ststephen-sw-entry-tower-1607216994046625.png` (E1 + corner tower, rms 0.86 %). Landmarks: portal
+  cornice ends, pier capitals, archivolt crowns, the corner-tower silhouette at the belt course and water table.
+  The 2017 Opera Pl pano (1420733454928728) could not be solved reliably (faces not identifiable), so it has no
+  compare; the earlier unsolved compares were removed.
+- **Budget:** 7 draw calls (unchanged), 33,435 → 36,475 tris (large budget 80k).
+- **Photo requests:** `photo-requests.json` + `photo-requests/<n>.png` (game view from each stand point): NE end wall
+  (high), Opera Place frontage + corner tower (high), rear wing ends / light courts (med).

@@ -1,0 +1,44 @@
+[
+ {
+  "facade": "Social House corner entrance (pavilion SW corner notch)",
+  "stand": [
+   -104.0,
+   -108.0
+  ],
+  "yaw": 40,
+  "what": "the glass corner entrance of the Social House where the dining pavilion meets the tall Stetson West block: doors, frames, signs and the lit fins; one wide shot and one close shot",
+  "landmark": "in the brick courtyard south of Stetson West's dining pavilion (the one with the DREAM BIG mural), standing near the tall building's corner and facing the pavilion's left-hand end",
+  "why": "no direct photo: door layout, frame colour (orange assumed), sign text and the yellow fins come from an old Commons photo",
+  "priority": "high",
+  "shot": "photo-requests/1.png",
+  "cam": "-104.0,0.15,-108.0,40,6,70"
+ },
+ {
+  "facade": "f3 pavilion E face (Outtakes door, 8.3 m)",
+  "stand": [
+   -91.5,
+   -121.0
+  ],
+  "yaw": 32,
+  "what": "the short east side of the dining pavilion with the Outtakes entrance, seen from the mouth of the passage between the pavilion and Stetson East; include the door, signs and the copper fascia",
+  "landmark": "at the south end of the narrow passage between the DREAM BIG pavilion and Stetson East's west wing, looking north into the passage",
+  "why": "only a 57-degree oblique view: door position, glazing and sign unverified",
+  "priority": "high",
+  "shot": "photo-requests/2.png",
+  "cam": "-91.5,0.15,-121.0,32,6,70"
+ },
+ {
+  "facade": "f2 pavilion S face (Social House mural wall, 19.1 m)",
+  "stand": [
+   -97.8,
+   -110.8
+  ],
+  "yaw": 28.3,
+  "what": "the dark DREAM BIG wall of the pavilion square-on, both ends and the copper fascia in frame, from about 12 m away; then a close shot of the left half",
+  "landmark": "in the courtyard south of the pavilion, standing on the brick path in line with the middle of the DREAM BIG mural",
+  "why": "pier positions, the door left of the mural and the wall material are estimated from one distant photo",
+  "priority": "high",
+  "shot": "photo-requests/3.png",
+  "cam": "-97.8,0.15,-110.8,28.3,5,70"
+ }
+]

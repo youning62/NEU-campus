@@ -26,6 +26,7 @@ M = dict(
     metal=mat('metal_dark_grey', '#3c3f42', 0.5, 0.4),         # louvres, ducts, rails, emblem, hatches
     door=mat('steel_door_bluegrey', '#8ea2b3', 0.5, 0.3),
     mural=mat('mural_paint', '#ffffff', 0.8),                  # vertex-coloured tiles
+    red=mat('canopy_red', '#c8312b', 0.6),                    # red entrance canopy fascia (f1_0)
     lamp=mat('lamp_barletta', '#fff1d0', 0.4, night={'day': ['#ffe2a8', 0.05], 'night': ['#ffe2a8', 2.2]}),
 )
 A = Acc()
@@ -146,6 +147,22 @@ for r in (8.0, 9.4):
     pa, pb = L(32.2 + (r - 8.0), 4.0), L(32.2 + (r - 8.0), 39.0)
     mx, mz = (pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2
     wbox(A, M['metal'], mx, mz, 35.0, 0.9, LINK_H, LINK_H + 0.9, rot=math.atan2(-(pb[1] - pa[1]), pb[0] - pa[0]), faces='ubflr')
+
+# ================================================================== RED ENTRANCE CANOPY at the SW corner (f1_0; Esri roof
+# outline ~(-69..-63, 105.7..112)): a low kiosk with a red fascia band facing Forsyth, and a higher flat canopy with a
+# 0.6 m red fascia on two white round columns over the walk to the south end of the wing. Plan approximate (Esri only).
+FC = Fr(A, L(-6.6, 34.0), L(-6.6, 41.6))       # canopy front, facing Forsyth (outward = west), u southward
+# kiosk (north part, f1_0 left): 2.8 (along) x 2.4 (deep) x 2.8 m, white with dark ATM glass, red band 2.8-3.4
+FC.box(M['paint'], 0.2, 3.0, 0, 2.8, -2.4, 0, 'uflr')
+FC.quad(M['metal'], 0.6, 2.6, 0.9, 2.2, 0.005)
+FC.box(M['red'], 0.1, 3.1, 2.8, 3.4, -2.5, 0.1, 'udflr')
+# canopy over the walk (south part, higher): u 3.0..7.6, 5.2 deep towards the wing, slab 3.6-4.2 with red fascia
+FC.box(M['red'], 3.0, 7.6, 3.6, 4.2, -5.2, 0.1, 'dflr')
+FC.box(M['conc'], 3.0, 7.6, 4.2, 4.25, -5.2, 0.1, 'u')
+FC.box(M['conc'], 3.1, 7.5, 3.58, 3.6, -5.1, 0.0, 'd')
+for u in (3.4, 7.2):
+    pa = FC.P(u, 0, -0.4); cyl(A, M['conc'], pa.x, -pa.y, 0.14, 0.0, 3.6, 10, top=False)
+FC.box(M['lamp'], 4.8, 5.8, 3.56, 3.58, -3.0, -2.0, 'd')
 
 # ================================================================== FRONT BLOCK (Forsyth, white-painted, 4.9 m)
 FF = Fr(A, FB[0], FB[1])                                   # W face on Forsyth, 24.7 m

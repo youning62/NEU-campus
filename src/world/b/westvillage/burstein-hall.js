@@ -1,7 +1,7 @@
 // Burstein Hall (OSM w29742597): 444-452 Huntington Ave at Parker St, westvillage region.
 // See research/buildings/burstein-hall/spec.md (+ facade-*.json).
 // GEOMETRY LIVES IN BLENDER: assets/blender/westvillage/burstein-hall.blend -> assets/glb/westvillage/burstein-hall.glb
-// (generated headless by research/buildings/burstein-hall/facades.py from the facade JSONs). A single-storey wedge (roof 4.4 m, parapet 4.75 m, BPDA 4.5-4.8).
+// (generated headless by research/buildings/burstein-hall/facades.py from the facade JSONs). A single-storey wedge (parapet 4.4 m from solved photo poses; BPDA 4.5-4.8).
 // Huntington face: 7 cream pilasters, a frieze and cornice, and 6 bays. From the W end these are the University Pizza
 // shopfront (its sign belongs to the shop block), a boarded bay, two bays of the former Punter's Pub, and 2 boarded bays.
 // The Parker St face is painted charcoal grey, with pilasters, panel mouldings and one recessed former opening.
@@ -24,7 +24,7 @@ export const replaces = ['w29742597'];
 // 1.8 m chamfer, Parker St face to Rubenstein's corner, then Rubenstein's notch + shared wall back to the start.
 const POLY = [[-309.6, 135.3], [-286.6, 122.6], [-285.3, 123.8], [-301.3, 155.6],
   [-302.9, 151.8], [-308.6, 154.7], [-311.5, 149.0], [-305.0, 145.7]];
-const TOP = 4.75;
+const TOP = 4.4;   // parapet top from the solved photo poses (round 2); BPDA 4.5-4.8 includes the roof unit
 
 export async function build(ctx) {
   const K = getKit(ctx);

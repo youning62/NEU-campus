@@ -114,3 +114,27 @@ modelled. The fins read whiter than the fritted glass in the photos (phase-2 mat
   punched windows are assumed.
 - **Body SE/SW upper faces:** only distant oblique views; the stagger offsets are from those.
 - **Blade E/W ends above the podium:** only oblique views.
+
+## Round 3 (lead review, 2026-12-23): solved compare poses
+The old compares were shot at the raw GPS poses (2–6 m off) and are replaced. Landmark files and fits are in `match/`.
+| compare | landmarks | solved camera (feet y) | rms |
+|---|---|---|---|
+| `compare-h-huntington-1442449674624979.png` | blade E/W corners at grade, 5.6, 14.3; wing NW corner at grade and coping | (-268.44, 0.62, 80.22), yaw 204.1, pitch 16.9 | 0.66 % OK |
+| `compare-h-ne-1870880023922568.png` | body NE face S corner; entrance pier and corner column at grade and 4.9 | (-224.39, 0.62, 88.99), yaw 162.8, pitch 16.4 | 0.85 % OK |
+| `compare-h-wing-north-1473138194770294.png` | wing N end corners, Parker coping far end | (-275.01, 0.62, 108.19), yaw 205.0, pitch 7.1 | 1.9 % CHECK |
+| `compare-h-parker-1578864037334815.png` | no corners in frame; see below | (-285.56, 0.62, 147.09), yaw 256, pitch 21.3 | n/a |
+
+- **Wing north end (CHECK):** the white N end reads taller and wider in the photo than the OSM corners give. Its E
+  edge is probably the glass connector, not the footprint corner, so the E coping landmark was dropped. This is an open
+  question for the owner's photo (request 3).
+- **Parker St:** a frontal close-up with no corners in frame. Distance comes from the 1.55 m storefront module (66 px →
+  11.3 m) and pitch from the soffit (v 430) and coping (v 75) lines. The along-face position is from the GPS. The
+  blend overlays the floor lines and the module.
+
+### Photo requests
+`photo-requests.json` with verified game shots in `photo-requests/1-5.png`:
+1. low-wing east courtyard face, high
+2. podium SE face and tower SE face, high
+3. blade W end and wing N end from Parker St, med
+4. blade E end, med
+5. low-wing S end, med

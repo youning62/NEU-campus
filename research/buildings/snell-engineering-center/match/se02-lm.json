@@ -1,0 +1,67 @@
+{
+ "image": [
+  960,
+  1280
+ ],
+ "_ref": "refs/02 Commons 'Snell Engineering Rear, Northeastern University.jpg' (Piotrus 2008), 960 px thumb",
+ "guess": {
+  "x": 42.615,
+  "z": 201.454,
+  "eye": 1.6,
+  "yaw": 30,
+  "pitch": 8,
+  "hfov": 55
+ },
+ "landmarks": [
+  {
+   "name": "slot left: band end top s13.6",
+   "x": 29.478,
+   "z": 187.1,
+   "y": 19.2,
+   "u": 279.6,
+   "v": 124
+  },
+  {
+   "name": "slot right: band end top s22.2",
+   "x": 36.925,
+   "z": 182.8,
+   "y": 19.2,
+   "u": 681,
+   "v": 117.5
+  },
+  {
+   "name": "door floor left jamb s14.6",
+   "x": 29.844,
+   "z": 185.734,
+   "y": 0,
+   "u": 300.8,
+   "v": 1075
+  },
+  {
+   "name": "door floor right jamb s21.0",
+   "x": 35.386,
+   "z": 182.534,
+   "y": 0,
+   "u": 670,
+   "v": 1075
+  },
+  {
+   "name": "canopy front left end s14.6 d1.4",
+   "x": 31.044,
+   "z": 187.812,
+   "y": 3.9,
+   "u": 289
+  },
+  {
+   "name": "canopy front right end s21.0 d1.4",
+   "x": 36.586,
+   "z": 184.612,
+   "y": 3.9,
+   "u": 685.6
+  }
+ ],
+ "fixed": {
+  "eye": 1.6,
+  "hfov": 52
+ }
+}

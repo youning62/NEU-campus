@@ -1,0 +1,14 @@
+[
+ {
+  "facade": "rear (NNW) wall on the service alley",
+  "stand": [
+   57.1,
+   -141.2
+  ],
+  "yaw": 208.0,
+  "what": "the whole rear wall of 331 Huntington Ave from the alley, both side corners and the roofline in frame; tilt up to get the top; a second shot along the wall from each end of the building helps",
+  "landmark": "Walk into the service alley behind the Huntington Ave row (Private Alley 234), which runs from Opera Place to Gainsborough St parallel to Huntington Ave. Stand about 63 m in from the Opera Place end (150 m from the Gainsborough St end), behind the 3rd building from Opera Place (after 337 and the ROTC building 335), on the far side of the alley facing the building.",
+  "why": "no public imagery of the rear: window count per floor, bows/wings, fire escapes, brick colour and roofline of the rear are guessed from massing; also any view into the two narrow light courts (shared with ROTC 335 and 327) and the four rear bows from the alley",
+  "priority": "med"
+ }
+]

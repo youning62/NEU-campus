@@ -22,7 +22,7 @@ export const replaces = ['w181027879'];
 const E0 = [-99.0, 98.9], E1 = [0.4774, 0.8787], E2 = [-0.8787, 0.4774];
 const G = (u, v) => [E0[0] + u * E1[0] + v * E2[0], E0[1] + u * E1[1] + v * E2[1]];
 const UL = 38.6, VL = 31.5, TOP = 19.1;
-const PAV = { u0: UL, u1: UL + 5.0, v0: 0, v1: 6.8, top: 5.35 };
+const PAV = { u0: UL, u1: UL + 5.0, v0: 0, v1: 5.0, top: 5.35 };   // v1 6.8 -> 5.0 from the solved south pose (round 2)
 const TER = { u0: -3.0, u1: 0, v0: 4.5, v1: 31.5, y: 1.05, stairV0: 1.7, risers: 7 };
 
 export async function build(ctx) {

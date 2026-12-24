@@ -21,7 +21,7 @@ RING, HOLE, C, LV, E = J['ring'], J['hole'], J['colours'], J['levels'], J['edges
 
 fl.reset_scene()
 g = Geo(seed=464)
-TAN = g.mat('brick_tan', C['tan'], 0.88)
+TAN = g.mat('brick_brown', '#9a8672', 0.88)   # round 2: f3_2 samples (brick / grey block = 0.80 0.71 0.62); C['tan'] #b9a084 read too light
 GREY = g.mat('limestone_grey', '#bdbbb4', 0.8)          # C['grey'] #c9c4bc read too warm in game vs f5_1
 RED = g.mat('brick_red', C['red'], 0.88)
 CREAM = g.mat('brick_painted_cream', C['cream'], 0.85)
@@ -448,7 +448,7 @@ for c in e['axes']:
 r9.door(e['door'], 1.0, 0.0, 2.2, 0.0, rec=0.12, leaf=STEEL, steps=0, surround=False)
 
 # ------------------------------------------------------------------ party wall (0) and the east notch above Burstein
-BY = 4.4                                                         # Burstein roof: below this the walls are hidden
+BY = 4.0                                                         # Burstein roof: below this the walls are hidden
 f0 = edge(0)
 RUNS.append(Run(f0, 0, f0.L, 'plain_lo', ext=(0, 0)))
 RUNS[-1].y0 = BY

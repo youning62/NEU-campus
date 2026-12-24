@@ -135,3 +135,34 @@ Element check (f4_2): 6 plain bays + quoin + 1 bay + quoin + quoined bays ✓, k
 rect vs arched basement windows ✓, square-headed top storey ✓. f5_0: "41A" door + numerals ✓, dark arched door
 beside it ✓, raised window above the door ✓, arched basement windows ✓. Differences: the f4_0 pano's GPS puts the
 camera ~10 m too far east (scale differs); glass is flat until the phase-2 materials pass.
+
+## Lead review round 2 (2026-12-24)
+
+### Window heads (lead review r2)
+The heads read as round arches from the street. The model was a true segmental arch (rise 0.20 on 1.55 m for
+Meserve, 0.12 on 0.78 m for Holmes); in the photos the rise is about 1/12-1/13 of the width. Now:
+unchanged (0.20 on 1.85 m; not flagged), rings with skewbacks. The soldier-course ring (millkit `offset_poly`) now ends in radial skewbacks instead of dropping to the
+springing line beside the opening, which was what made the heads look rounded at distance.
+
+### Solved compares (lead review r2: every compare camera solved, the 50 % blend must overlay)
+Solvers: `.claude/skills/site-photo-match/scripts/pose_fit.py`, the shift-lens solver
+`research/buildings/snell-library/match/pose_shift.py` for the perspective-corrected Commons Leon St photo, and
+`research/buildings/holmes-hall/match/pose_roll.py` (pose_fit + roll + principal row; tried, see notes). Landmark
+specs (`*_lm.py`, facade-u based, built into `*-lm.json`) and fits (`*-pose.json`) are in `match/`.
+Caption = source, licence, solved camera. Compares whose camera could not be solved were removed.
+
+| compare | source / licence | solver, rms | camera (shot.mjs feet y, `--exact`) |
+|---|---|---|---|
+| compare/compare-f4_2_480505379719801.png | Mapillary 480505379719801, CC BY-SA 4.0 | pose_fit, hfov 64.9 (its camera_parameters), 0.73 % | -76.77,0.65,152.51,118.8,2.5,50.99 at 1024x768 |
+| compare/compare-f5_0_1476829884590894.png | Mapillary 1476829884590894, CC BY-SA 4.0 | pose_fit, hfov free 83.5, 1.19 % | -150.19,0.00,164.30,205.3,13.1,53.3 |
+| compare/compare-commons-leon-st-2020.png | Commons 'Leon Street in Boston, March 2020.jpg', Edward Orde, CC BY-SA 4.0 | pose_shift, 0.68 % | -159.22,0.83,298.08,348.5,0,31.89 at 960x1896, crop rows 0-1440 |
+
+Removed (unsolved): compare-f4_0 (pano 50 m off, GPS far off) and compare-f5_1 (2017, sun flare).
+
+### Re-check at the solved poses
+- Greenleaf St (f4_2): re-entrant corner, the 6 plain bays, the first quoin strip and the storey rows project
+  within 5-25 px; the quoined part, keystones, water table and square-headed top storey line up in the blend.
+- Leon St (f5_0): the 41A door left jamb fits within 10 px; its head is ~20 px lower in the photo (door ~2.6-2.8 m,
+  modelled 3.0); the window over 41A sits higher in the photo than the modelled raised storey-1 window (left as is,
+  needs a frontal photo: `photo-requests.json` #4).
+- Commons 2020: the NW chamfer edge and the coping line fit (0.68 %).

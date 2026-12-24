@@ -1,0 +1,58 @@
+[
+ {
+  "facade": "quad side, convex arc (faces E; facades 8-10)",
+  "stand": [
+   -288.0,
+   266.0
+  ],
+  "yaw": 87.1,
+  "what": "the whole curved quad-side wall of the 7-storey wing from the tower to the gateway exit, ground to roof",
+  "landmark": "in the West Village quad, on the lawn path east of the 7-storey curved wing, opposite the passage that cuts through it, looking west",
+  "why": "only far oblique views (70-90 m): window pattern, ground floor and the gateway's quad-side opening are assumed",
+  "priority": "high",
+  "game_check": "photo-requests/1.png",
+  "pitch": 12
+ },
+ {
+  "facade": "gateway passage interior",
+  "stand": [
+   -330.7,
+   264.5
+  ],
+  "yaw": 213.3,
+  "what": "straight through the passage toward the quad: both side walls, the ceiling with its lights, the glazed entrance with the dark canopy on the right, and the shape of the quad-side opening",
+  "landmark": "on the Parker St sidewalk at the mouth of the big passage through West Village A (the 4-storey opening with lights in its ceiling), looking through it toward the quad",
+  "why": "the ceiling height and shape (flat at 13 m or rising), the passage angle and the vestibule are only seen in deep shadow",
+  "priority": "high",
+  "game_check": "photo-requests/2.png",
+  "pitch": 8
+ },
+ {
+  "facade": "leg north face (faces NNE; facade 6)",
+  "stand": [
+   -305.0,
+   282.0
+  ],
+  "yaw": 143.2,
+  "what": "the north face of the southern leg (between the quad corner and Tavern Way), ground to roof",
+  "landmark": "in the south part of the West Village quad, on the path just north of the 7-storey wing's southern leg, looking south-south-west",
+  "why": "no photo: windows, ground floor and doors assumed",
+  "priority": "med",
+  "game_check": "photo-requests/3.png",
+  "pitch": 12
+ },
+ {
+  "facade": "Tavern Way face (faces ESE; facade 5)",
+  "stand": [
+   -294.0,
+   321.0
+  ],
+  "yaw": 61.6,
+  "what": "the short east face on Tavern Way with its two glazed corner bays, ground to roof",
+  "landmark": "on the Tavern Way sidewalk east of West Village A's south-east corner (near Ruggles St), looking west",
+  "why": "the only nearby photo could not be pose-matched: corner-bay widths and the ground floor are unverified",
+  "priority": "med",
+  "game_check": "photo-requests/4.png",
+  "pitch": 12
+ }
+]

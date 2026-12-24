@@ -1,0 +1,60 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "guess": {
+  "x": -343.28,
+  "z": 334.63,
+  "eye": 2.3,
+  "yaw": 331.2,
+  "pitch": 17,
+  "hfov": 102.4
+ },
+ "fixed": {
+  "eye": 2.3,
+  "hfov": 102.4
+ },
+ "landmarks": [
+  {
+   "name": "glazed column top, west",
+   "x": -329.445,
+   "z": 312.095,
+   "y": 18.7,
+   "u": 670,
+   "v": 232
+  },
+  {
+   "name": "glazed column top, east",
+   "x": -326.813,
+   "z": 313.534,
+   "y": 18.7,
+   "u": 740,
+   "v": 232
+  },
+  {
+   "name": "glazed column bottom, west",
+   "x": -329.445,
+   "z": 312.095,
+   "y": 8.02,
+   "u": 668,
+   "v": 385
+  },
+  {
+   "name": "glazed column bottom, east",
+   "x": -326.813,
+   "z": 313.534,
+   "y": 8.02,
+   "u": 742,
+   "v": 385
+  },
+  {
+   "name": "SE corner, ground",
+   "x": -315.9,
+   "z": 319.5,
+   "y": 0.0,
+   "u": 1030,
+   "v": 565
+  }
+ ]
+}

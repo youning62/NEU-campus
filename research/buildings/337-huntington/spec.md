@@ -72,4 +72,15 @@ Draw calls / tris before 8 / 24.5k (JS meshes), after 22 / 18.6k (one mesh per m
 - `compare/compare-huntington-2401652343704737.png`
 - `compare/compare-entrance-2708429382931344.png`
 - `compare/compare-opera-place-3797375623758294.png`
-- `compare/compare-corner-1618406346153821.png`
+
+### Round 2 (lead review, 2026-12-23)
+- Brick colour (lead: buff/yellow in the photos, red in the game). Pixel samples, corrected by the buff stone base in the
+  same frame: overcast close-up 2708429382931344 brick #6c4e43 vs base #937e6a -> about #95705e; sunny Opera Place
+  3797375623758294 brick #e1ba9a vs base #f5e5c5 -> about #ba9374; the sunny Huntington panoramas (2401652343704737,
+  1618406346153821) are over-exposed and read cream/yellow. So the brick is a light tan-salmon, much lighter than the
+  round-1 #a2624c: now `brick_tan_salmon` #b38e6e (between the two corrected samples). Not pure buff: the overcast
+  close-up and the Opera Place view both show it clearly warmer and darker than the limestone base.
+- Compare cameras solved with pose_fit.py: 2401652343704737 -> `55.43,0.62,-67.23,28.2,8.5` (rms 1.31 %; balcony slabs
+  F2/F3/F5 + cornice corners), 2708429382931344 -> `41.67,0.62,-81.58,347.4,19.0` (1.50 %), 3797375623758294 ->
+  `3.51,0.62,-63.95,335.6,4.3` (0.39 %). The corner-pavilion compare (1618406346153821) was dropped (the main-front
+  compare covers the pavilion).

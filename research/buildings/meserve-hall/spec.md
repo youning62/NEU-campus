@@ -169,3 +169,35 @@ rings ✓, granite sills ✓, AC units ✓, coping line ✓. South (Commons 2008
 awning over twin arched doors ✓, mural panel extent ✓ (2026), floodlights ✓, downspout ✓. East (Commons 2008):
 2 | 6 grouping and chimney pilasters ✓, areaway railing ✓. Differences: glass reads flatter than the reflective
 photos (phase-2 materials); the 2008 mural ended ~2.5 m short of the SE corner, the 2026 one reaches u 14.93.
+
+## Lead review round 2 (2026-12-24)
+
+### Window heads (lead review r2)
+The heads read as round arches from the street. The model was a true segmental arch (rise 0.20 on 1.55 m for
+Meserve, 0.12 on 0.78 m for Holmes); in the photos the rise is about 1/12-1/13 of the width. Now:
+basement 0.14 on 1.45 m, all storeys 0.12 on 1.55 m. The soldier-course ring (millkit `offset_poly`) now ends in radial skewbacks instead of dropping to the
+springing line beside the opening, which was what made the heads look rounded at distance.
+
+### Solved compares (lead review r2: every compare camera solved, the 50 % blend must overlay)
+Solvers: `.claude/skills/site-photo-match/scripts/pose_fit.py`, the shift-lens solver
+`research/buildings/snell-library/match/pose_shift.py` for the perspective-corrected Commons Leon St photo, and
+`research/buildings/holmes-hall/match/pose_roll.py` (pose_fit + roll + principal row; tried, see notes). Landmark
+specs (`*_lm.py`, facade-u based, built into `*-lm.json`) and fits (`*-pose.json`) are in `match/`.
+Caption = source, licence, solved camera. Compares whose camera could not be solved were removed.
+
+| compare | source / licence | solver, rms | camera (shot.mjs feet y, `--exact`) |
+|---|---|---|---|
+| compare/compare-f1_0_851037878104062.png | Mapillary 851037878104062, CC BY-SA 4.0 | pose_fit, hfov 102.3 fixed, 1.32 % | -151.52,-0.42,245.25,237.4,24.4,69.86 (GPS was 10 m north) |
+| compare/compare-commons-se-2008.png | Commons 'Meserve Hall, Northeastern University.jpg', Piotrus, CC BY-SA 2.5 | pose_fit, 0.54 % | -112.66,-1.43,286.06,31.8,13.0,33.29 at 1280x960 |
+| compare/compare-commons-leon-st-2020.png | Commons 'Leon Street in Boston, March 2020.jpg', Edward Orde, CC BY-SA 4.0 | pose_shift, 0.68 % | -159.22,0.83,298.08,348.5,0,31.89 at 960x1896, crop rows 0-1440 |
+
+Removed (unsolved): compare-f1_1 (2017 car photo, strong distortion) and compare-f2_0 (pano, mural blurred, too few
+hard points).
+
+### Findings from the solved poses
+- **South side door moved** from u 4.1-5.1 to **u 5.45-6.45** (from the SW corner): the Commons 2008 photo at its
+  0.54 % pose puts the door jambs at u 5.5 / 6.4; the 2026 pano estimate was 1.35 m short. Landing, steps,
+  railing, lamp and the module's landing collider moved with it (`meserve-hall.js`).
+- Twin arched doors (u 10.9 / 13.3) and the awning, the east bays 1-4 and both chimney pilasters project onto
+  the photo within the fit residual.
+- Photo requests for the owner: `photo-requests.json` (+ game shots `photo-requests/<n>.png`).

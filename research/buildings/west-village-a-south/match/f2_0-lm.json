@@ -1,0 +1,76 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "guess": {
+  "x": -335.98,
+  "z": 259.23,
+  "eye": 2.3,
+  "yaw": 268,
+  "pitch": 25,
+  "hfov": 102.4
+ },
+ "fixed": {
+  "eye": 2.3,
+  "hfov": 102.4
+ },
+ "landmarks": [
+  {
+   "name": "gateway Parker face, north jamb top",
+   "x": -328.066,
+   "z": 263.466,
+   "y": 13.01,
+   "u": 725,
+   "v": 145
+  },
+  {
+   "name": "single col, ground window head",
+   "x": -326.975,
+   "z": 260.996,
+   "y": 2.9,
+   "u": 622,
+   "v": 517
+  },
+  {
+   "name": "single col, storey 2 head",
+   "x": -326.975,
+   "z": 260.996,
+   "y": 6.81,
+   "u": 626,
+   "v": 365
+  },
+  {
+   "name": "single col, storey 2 sill",
+   "x": -326.975,
+   "z": 260.996,
+   "y": 5.26,
+   "u": 626,
+   "v": 427
+  },
+  {
+   "name": "single col, storey 3 head",
+   "x": -326.975,
+   "z": 260.996,
+   "y": 9.66,
+   "u": 629,
+   "v": 250
+  },
+  {
+   "name": "single col, storey 4 head",
+   "x": -326.975,
+   "z": 260.996,
+   "y": 12.51,
+   "u": 630,
+   "v": 155
+  },
+  {
+   "name": "pair col, ground window head",
+   "x": -325.947,
+   "z": 258.392,
+   "y": 2.9,
+   "u": 482,
+   "v": 520
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+[
+ {
+  "facade": "curved north/east face (about 40 m of the 47.6 m arc)",
+  "stand": [
+   -140.0,
+   99.0
+  ],
+  "yaw": 180,
+  "what": "the whole rounded brick wall of Kariotis Hall from its north side: stone base, three brick storeys with bands, every window column, and the roofline with the curved roof element",
+  "landmark": "From the brick plaza at the north end of Leon St, walk north along the path between Kariotis Hall (round red-brick building with a curved bay) and Dockser Hall into the courtyard behind Kariotis; stop where you can see the whole curved back wall and face south toward it",
+  "why": "no public photo shows this face; window columns every 4.8 m are inferred from the SE end only",
+  "priority": "high"
+ },
+ {
+  "facade": "SW face (flat face on the plaza), frontal",
+  "stand": [
+   -146.5,
+   151.0
+  ],
+  "yaw": 334,
+  "what": "the flat brick face straight on, from the base to the cornice, including the round bay and the stone entrance block",
+  "landmark": "Brick plaza at the north end of Leon St: stand about 15 m in front of the flat face, roughly opposite the third window column from the right (SE) corner, and face the wall square-on",
+  "why": "the existing panoramas are steep and close; the window columns and storey assignment on this face do not solve cleanly (pose fits BAD), so the layout needs a frontal photo",
+  "priority": "high"
+ },
+ {
+  "facade": "glazed stair tower, west face",
+  "stand": [
+   -162.0,
+   126.0
+  ],
+  "yaw": 245,
+  "what": "the low glazed stair tower at the west corner, its west face and top",
+  "landmark": "Leon St sidewalk at the north end, just west of Kariotis Hall; face east-south-east toward the tall glass stair tower at the building's west corner",
+  "why": "only seen edge-on; plan and top shape (Esri shows a rounded top) not measured",
+  "priority": "med"
+ }
+]

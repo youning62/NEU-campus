@@ -1,0 +1,16 @@
+{"image": [1280, 720],
+ "_note": "Mapillary pano 2113800439237233 (2026-11-04) reprojected by fetch_ids.py at compass 222.7 (game yaw 137.3), pitch 4, vfov 70 (hfov 102.1, levelled with the SfM rotation): pitch and hfov are exact, position/yaw are solved. Landmarks: OSM w89531582 (351-367 Mass Ave) St Botolph corner, OSM w181035322 (Symphony Plaza West) NE corner, St Botolph centreline far point.",
+ "fixed": {"pitch": 4.0, "hfov": 102.1},
+ "guess": {"x": 422.23, "z": -255.35, "eye": 2.3, "yaw": 137.3},
+ "landmarks": [
+  {"name": "351 Mass Ave corner (St Botolph x Mass Ave), foot", "x": 416.7, "z": -247.8, "y": 0.0, "u": 605, "v": 555},
+  {"name": "351 Mass Ave corner, 8 m up (edge)", "x": 416.7, "z": -247.8, "y": 8.0, "u": 625},
+  {"name": "Symphony Plaza West NE corner edge, 20 m", "x": 392.0, "z": -247.6, "y": 20.0, "u": 1005},
+  {"name": "St Botolph centreline far point (u=-100)", "x": 241.5, "z": -66.6, "y": 0.0, "u": 655, "v": 410},
+  {"name": "351 Mass Ave St Botolph rear corner (fence end), 8 m (edge)", "x": 402.1, "z": -231.9, "y": 8.0, "u": 632}
+ ],
+ "project": [
+  {"name": "fence NE end on St Botolph (u 129.6, v 9.6)", "x": 401.9, "z": -231.1, "y": 1.2},
+  {"name": "barrier row centre (u 114, v 9)", "x": 389.2, "z": -220.8, "y": 0.5},
+  {"name": "site centre, 10 m up", "x": 378.5, "z": -151.9, "y": 10.0}
+ ]}

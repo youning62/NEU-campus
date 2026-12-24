@@ -1,0 +1,53 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "hfov": 102.2,
+  "eye": 2.3
+ },
+ "guess": {
+  "x": -271.24,
+  "z": 107.85,
+  "eye": 2.3,
+  "yaw": 205.0,
+  "pitch": 9.6,
+  "hfov": 102.2
+ },
+ "landmarks": [
+  {
+   "name": "wing N end, W corner, coping 14.45",
+   "x": -267.8,
+   "z": 127.4,
+   "y": 14.45,
+   "u": 668,
+   "v": 110
+  },
+  {
+   "name": "wing N end, W corner, grade",
+   "x": -267.8,
+   "z": 127.4,
+   "y": 0,
+   "u": 668,
+   "v": 495
+  },
+  {
+   "name": "wing N end, E corner, grade",
+   "x": -258.6,
+   "z": 122.8,
+   "y": 0,
+   "u": 447,
+   "v": 497
+  },
+  {
+   "name": "Parker face S end PB, coping 14.45 (far end of the coping line)",
+   "x": -281.2,
+   "z": 171.7,
+   "y": 14.45,
+   "u": 935,
+   "v": 312
+  }
+ ],
+ "note": "E-corner coping dropped: the white parapet top at the E end reads level with the W end in the photo (v 102) but the model / footprint put it 45 px lower; the visible E edge is probably the glass connector, not the footprint corner."
+}

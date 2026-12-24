@@ -1,0 +1,13 @@
+pose  x 212.40  z 330.57  eye 57.83  yaw 11.4  pitch -26.0  hfov 63.3
+  Robinson E corner coping           du     +8  dv     +1
+  Robinson ring E end top (u37,v18.5) du     -4  dv     -4
+  Hurtig E corner coping             du     -3  dv     +2
+  ISEC grey block roof E corner (game raycast) du     -0  dv     -1
+  ISEC grey block roof W corner (game raycast) du     -1  dv     +2
+rms 5.0 px = 0.26 % of width  -> OK
+shot.mjs cam (feet y, vfov for 16:9): 212.40,56.15,330.57,11.4,-26.0,38.3
+  note: eye 57.83 m is above a standing eye -- camera on steps/deck, or a vehicle rig; y = feet height
+  project Robinson S corner coping     u  1120  v   156
+  project Robinson SE s=29.5 base      u  1285  v   208
+  project ISEC E corner gnd            u  1586  v   994
+  project ISEC E corner 40             u  1737  v   308

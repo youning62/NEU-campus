@@ -43,12 +43,13 @@ MATS = {
     'metal_panel_grey':     ('#74787b', 0.62, 0.30, 1.0, False),   # folded perforated aluminium panels (f6/f7 sunlit)
     'aluminium_band':       ('#c6cacc', 0.35, 0.80, 1.0, False),   # floor bands, cut-out frame, copings, trims
     'metal_dark':           ('#2c3034', 0.50, 0.50, 1.0, False),   # panel joints, curtain-wall mullions, louvres
-    'fin_bronze':           ('#6b5d4e', 0.40, 0.50, 1.0, True),    # drum fin screen + rolled shoulder
+    'fin_charcoal':         ('#3a3b3c', 0.45, 0.40, 1.0, True),    # drum fin screen + shoulder: charcoal (photos: #292f2f-#2a363f shade, #524a3c sun)
+    'glass_cutout_neutral': ('#4c5a62', 0.05, 0.75, 1.0, False),   # SE cut-out curtain wall: neutral, reflective (f6_0)
     'glass_ribbon_blue':    ('#335f92', 0.08, 0.60, 1.0, False),   # NE ribbon windows, cut-out curtain wall, skylights
     'glassLit_curtain':     ('#232a31', 0.12, 0.50, 1.0, False),   # storefronts, f10 curtain wall, floor-2 strip
     'glass_atrium_clear':   ('#7d95a3', 0.05, 0.35, 0.32, True),   # drum upper glazing behind the fins
     'glassLit_interior':    ('#3e444a', 0.70, 0.00, 1.0, False),   # atrium interior backdrop (glows at night)
-    'wood_soffit':          ('#6f5a48', 0.70, 0.00, 1.0, False),   # atrium wood ceilings seen through the screen
+    'wood_soffit':          ('#4a4038', 0.70, 0.00, 1.0, False),   # atrium wood ceilings seen through the screen
     'frit_white':           ('#c9ced0', 0.40, 0.10, 1.0, True),    # white frit ground row, slab edges
     'stone_boardformed':    ('#8f8e8a', 0.85, 0.00, 1.0, False),   # board-formed stone/concrete base (f8_2, f9_0)
     'roof_membrane_white':  ('#e6e6e2', 0.85, 0.00, 1.0, False),
@@ -229,6 +230,8 @@ RIB_GAP = 0.15                     # glass head below the next band line
 RIB_MAT = ['glassLit_curtain', 'glass_ribbon_blue', 'glass_ribbon_blue', 'glass_ribbon_blue', 'glass_ribbon_blue']
 GL_IN = 0.06                       # glass plane behind the band line plane
 
+UNIT2 = {0: (5.8, 14.8), 1: (5.8, 14.8), 2: (14.8, 23.6), 3: (14.8, 23.6), 4: (23.6, 30.4)}   # two-storey folds (E corner)
+
 def faceted_edge(e, d_corner=None, ground='recess'):
     """e: NE edge. d_corner(u) -> distance from the E corner (f7 only) for the ribbon taper."""
     u0 = E_TAN if e is eNE7 else 0.0
@@ -246,9 +249,18 @@ def faceted_edge(e, d_corner=None, ground='recess'):
             re_ = u1 - (0.4 if e is eNE9 else 0.05)
             rib = [(ru0, full), (re_, full), (re_, top), (ru0, top)]
         ru1 = rib[2][0]
-        lk = lambda y, ya=ya, yb=yb: FO * (y - ya) / (yb - ya)      # lean within this floor band
-        M = lambda u, y, lk=lk: e.P3(u, y, lk(y))
-        shape2d('metal_panel_grey', [[(u0, ya), (u1, ya), (u1, yb), (u0, yb)], rib], M, hint)
+        # lean: per floor band, but within 6-12 m of the E corner it blends into two-storey folds (5.8-14.8,
+        # 14.8-23.6), whose fold lines are the only bands at the corner (f7_2 pose fit, match/f7_2.md)
+        ua2, ub2 = UNIT2[k]
+        def lk(y, u, ya=ya, yb=yb, ua2=ua2, ub2=ub2):
+            w = max(0.0, min(1.0, (12.0 - u) / 6.0)) if e is eNE7 else 0.0
+            return FO * ((1 - w) * (y - ya) / (yb - ya) + w * (y - ua2) / (ub2 - ua2))
+        M = lambda u, y, lk=lk: e.P3(u, y, lk(y, u))
+        if e is eNE7:
+            outline = [(u0, ya), (6.0, ya), (9.0, ya), (12.0, ya), (u1, ya), (u1, yb), (12.0, yb), (9.0, yb), (6.0, yb), (u0, yb)]
+        else:
+            outline = [(u0, ya), (u1, ya), (u1, yb), (u0, yb)]
+        shape2d('metal_panel_grey', [outline, rib], M, hint)
         # glass, recessed to the band plane
         gm = RIB_MAT[k]
         def sill(u):
@@ -260,10 +272,10 @@ def faceted_edge(e, d_corner=None, ground='recess'):
         for i in range(len(us) - 1):
             ua_, ub_ = us[i], us[i + 1]
             sa_, sb_ = sill(ua_), sill(ub_)
-            quad('aluminium_band', e.P3(ua_, sa_, lk(sa_)), e.P3(ub_, sb_, lk(sb_)), e.P3(ub_, sb_, -GL_IN), e.P3(ua_, sa_, -GL_IN), (0, 1, 0))
-        quad('metal_panel_grey', e.P3(ru0, top, lk(top)), e.P3(ru1, top, lk(top)), e.P3(ru1, top, -GL_IN), e.P3(ru0, top, -GL_IN), (0, -1, 0))
+            quad('aluminium_band', e.P3(ua_, sa_, lk(sa_, ua_)), e.P3(ub_, sb_, lk(sb_, ub_)), e.P3(ub_, sb_, -GL_IN), e.P3(ua_, sa_, -GL_IN), (0, 1, 0))
+        quad('metal_panel_grey', e.P3(ru0, top, lk(top, ru0)), e.P3(ru1, top, lk(top, ru1)), e.P3(ru1, top, -GL_IN), e.P3(ru0, top, -GL_IN), (0, -1, 0))
         for uj, sgn in ((ru1, -1),) + (((ru0, 1),) if e is not eNE7 else ()):
-            quad('metal_panel_grey', e.P3(uj, full, lk(full)), e.P3(uj, top, lk(top)), e.P3(uj, top, -GL_IN), e.P3(uj, full, -GL_IN), (sgn * e.t[0], 0, sgn * e.t[1]))
+            quad('metal_panel_grey', e.P3(uj, full, lk(full, uj)), e.P3(uj, top, lk(top, uj)), e.P3(uj, top, -GL_IN), e.P3(uj, full, -GL_IN), (sgn * e.t[0], 0, sgn * e.t[1]))
         # mullions every 1.5 m (dark aluminium, 6 cm): zone A/B only (floors 2-3); zone C ribbons are one inset pane
         u = (math.ceil(ru0 / JOINT)) * JOINT
         while k <= 1 and u < ru1 - 0.1:
@@ -276,11 +288,23 @@ def faceted_edge(e, d_corner=None, ground='recess'):
         while u < u1 - 0.3:
             yt = sill(u) if ru0 <= u <= ru1 else yb
             if yt - ya > 0.3:
-                A('metal_dark').poly([e.P3(u - 0.015, ya, 0.012), e.P3(u + 0.015, ya, 0.012), e.P3(u + 0.015, yt, lk(yt) + 0.012), e.P3(u - 0.015, yt, lk(yt) + 0.012)], hint)
+                A('metal_dark').poly([e.P3(u - 0.015, ya, 0.012), e.P3(u + 0.015, ya, 0.012), e.P3(u + 0.015, yt, lk(yt, u) + 0.012), e.P3(u - 0.015, yt, lk(yt, u) + 0.012)], hint)
             u += JOINT
         # underside of the fold at yb (shadow line) + aluminium nose band
-        quad('metal_panel_grey', e.P3(u0, yb, FO), e.P3(u1, yb, FO), e.P3(u1, yb, 0), e.P3(u0, yb, 0), (0, -1, 0))
-        seg_box('aluminium_band', e.P(u0), e.P(u1), e.n, yb - 0.07, yb + 0.07, 0.0, FO + 0.06, ends=False, bottom=True)
+        if k + 1 < len(FY) - 1:
+            ua3, ub3 = UNIT2[k + 1]
+            def lnext(u, ua3=ua3, ub3=ub3, yb=yb):
+                w = max(0.0, min(1.0, (12.0 - u) / 6.0)) if e is eNE7 else 0.0
+                return FO * w * (yb - ua3) / (ub3 - ua3)
+        else:
+            lnext = lambda u: 0.0
+        us_ = [u0, 6.0, 9.0, 12.0, u1] if e is eNE7 else [u0, u1]
+        for i in range(len(us_) - 1):
+            ua_, ub_ = us_[i], us_[i + 1]
+            if lk(yb, ua_) - lnext(ua_) + lk(yb, ub_) - lnext(ub_) > 0.01:
+                quad('metal_panel_grey', e.P3(ua_, yb, lk(yb, ua_)), e.P3(ub_, yb, lk(yb, ub_)), e.P3(ub_, yb, lnext(ub_)), e.P3(ua_, yb, lnext(ua_)), (0, -1, 0))
+        un0 = 9.0 if (e is eNE7 and k in (0, 2)) else u0      # intermediate fold lines start where the corner fold splits
+        seg_box('aluminium_band', e.P(un0), e.P(u1), e.n, yb - 0.07, yb + 0.07, 0.0, FO + 0.06, ends=(un0 > u0), bottom=True)
     # top zone 30.4 .. roof (flat panels) with bands at 35 if below the top
     prof = e.top_profile(u0, u1)
     shape2d('metal_panel_grey', [[(u0, FY[-1]), (u1, FY[-1])] + [(u, h) for u, h in reversed(prof)]], lambda u, y: e.P3(u, y, 0), hint)
@@ -348,8 +372,7 @@ def arc_pt(k, y, off): p, n, w = ARC[k]; return (p[0] + n[0] * off, y, p[1] + n[
 for k in range(ARC_N):
     (p0, n0, w0), (p1, n1, w1) = ARC[k], ARC[k + 1]
     hint = ((n0[0] + n1[0]) / 2, 0, (n0[1] + n1[1]) / 2)
-    for j in range(len(FY) - 1):
-        ya, yb = FY[j], FY[j + 1]
+    for ya, yb in ((5.8, 14.8), (14.8, 23.6), (23.6, 30.4)):
         quad('metal_panel_grey', arc_pt(k, ya, 0), arc_pt(k + 1, ya, 0), arc_pt(k + 1, yb, FO * w1), arc_pt(k, yb, FO * w0), hint)
         if w0 + w1 > 0:
             quad('metal_panel_grey', arc_pt(k, yb, FO * w0), arc_pt(k + 1, yb, FO * w1), arc_pt(k + 1, yb, 0), arc_pt(k, yb, 0), (0, -1, 0))
@@ -375,7 +398,7 @@ for k in range(ARC_N):
 # ================================================================== SE face (Columbus Ave) with the rounded glazed cut-out
 def se_face():
     e = eSE; L = LSE; H = 35.0; D = 0.6; hint = (e.n[0], 0, e.n[1])
-    r, x0, yTop, xTopR, xBotR, yKnee = 1.3, 0.6, 14.8, 6.4, 10.8, 4.6
+    r, x0, yTop, xTopR, xBotR, yKnee = 1.3, 1.0, 14.8, 6.4, 9.1, 5.8     # back-projected on the f6_0 pose
     path = []
     def arc(cx, cy, rad, q0, q1, n=6):
         for k in range(n + 1):
@@ -413,7 +436,7 @@ def se_face():
         quad('aluminium_band', e.P3(u0, y0, -D), e.P3(u1, y1, -D), e.P3(u1, y1, 0.05), e.P3(u0, y0, 0.05), None)
     # recessed curtain wall: glass + 1.5 m mullions + transoms at the floor lines (4 storeys, f6_0)
     gl = [(path[0][0], 0.0)] + path[1:]
-    shape2d('glass_ribbon_blue', [gl], lambda u, y: e.P3(u, y, -D), hint)
+    shape2d('glass_cutout_neutral', [gl], lambda u, y: e.P3(u, y, -D), hint)
     def right_at(y):
         xr = x0
         for i in range(len(path) - 1):
@@ -432,14 +455,14 @@ def se_face():
         if ytop > 0.5:
             seg_box('aluminium_band', e.P(u - 0.04), e.P(u + 0.04), e.n, 0.0, ytop, -D, -D + 0.12)
         u += JOINT
-    for y in (4.0, FY[0], FY[1]) + (FY[2] - 0.05,):
+    for y in (4.0, FY[0] - 0.1, FY[1]) + (FY[2] - 0.05,):
         xr = right_at(y + 0.01) if y > yKnee else xBotR
         if y < yTop: seg_box('aluminium_band', e.P(x0), e.P(xr), e.n, y - 0.06, y + 0.06, -D, -D + 0.12, ends=False, bottom=True)
     # white frit row on the ground storey (5 bays)
     nb = 5; fw = (xBotR - x0 - 0.3) / nb
     for b in range(nb):
         ua = x0 + 0.15 + b * fw + 0.08; ub = ua + fw - 0.16
-        quad('frit_white', e.P3(ua, 0.5, -D + 0.04), e.P3(ub, 0.5, -D + 0.04), e.P3(ub, 3.9, -D + 0.04), e.P3(ua, 3.9, -D + 0.04), hint)
+        quad('frit_white', e.P3(ua, 4.0, -D + 0.04), e.P3(ub, 4.0, -D + 0.04), e.P3(ub, 5.5, -D + 0.04), e.P3(ua, 5.5, -D + 0.04), hint)
     # floor bands, interrupted by the opening
     for y in FY[1:] + [35.0]:
         ua = (x0 if y >= yTop else right_at(y)) + 0.35
@@ -681,7 +704,7 @@ for a_, b_ in zip(ST[:-1], ST[1:]):
     nO = (NC[a_][0], 0, NC[a_][1])
     g00, g01 = GL + (GL0 - GL) * w0, GL + (GL0 - GL) * w1
     quad('glassLit_curtain', at3(a_, g00, 0.0), at3(b_, g01, 0.0), at3(b_, g01, 5.8), at3(a_, g00, 5.8), nO)
-    quad('fin_bronze', at3(a_, g00, 5.8), at3(b_, g01, 5.8), at3(b_, dAt(-0.65, w1), 5.8), at3(a_, dAt(-0.65, w0), 5.8), (0, -1, 0))
+    quad('fin_charcoal', at3(a_, g00, 5.8), at3(b_, g01, 5.8), at3(b_, dAt(-0.65, w1), 5.8), at3(a_, dAt(-0.65, w0), 5.8), (0, -1, 0))
     quad('glass_atrium_clear', at3(a_, GL, 5.8), at3(b_, GL, 5.8), at3(b_, GL, 27.4), at3(a_, GL, 27.4), nO)
     quad('glassLit_interior', at3(a_, GL - 4.2, 5.8), at3(b_, GL - 4.2, 5.8), at3(b_, GL - 4.2, 27.4), at3(a_, GL - 4.2, 27.4), nO)
     for y in [5.8] + SLABS:
@@ -707,7 +730,19 @@ for a_, b_ in zip(ST[:-1], ST[1:]):
     w0, w1 = endW(a_), endW(b_)
     for k in range(len(sh) - 1):
         (da_, ya_), (db_, yb_) = sh[k], sh[k + 1]
-        quad('fin_bronze', at3(a_, dAt(da_ - 0.2, w0), ya_), at3(b_, dAt(da_ - 0.2, w1), ya_), at3(b_, dAt(db_ - 0.2, w1), yb_), at3(a_, dAt(db_ - 0.2, w0), yb_), (NC[a_][0], 0.6, NC[a_][1]))
+        quad('fin_charcoal', at3(a_, dAt(da_ - 0.2, w0), ya_), at3(b_, dAt(da_ - 0.2, w1), ya_), at3(b_, dAt(db_ - 0.2, w1), yb_), at3(a_, dAt(db_ - 0.2, w0), yb_), (NC[a_][0], 0.6, NC[a_][1]))
+# horizontal floor bands across the fin screen (slab + spandrel zone, f5_0 / f3_1): a solid charcoal band at the fins'
+# centre line, 0.55 below to 0.3 above each slab
+def prof_d(y):
+    for (d0, y0), (d1, y1) in zip(PROF[:-1], PROF[1:]):
+        if y0 <= y <= y1: return d0 + (d1 - d0) * (y - y0) / (y1 - y0)
+    return PROF[-1][0]
+for ys in SLABS:
+    ya_, yb_ = ys - 0.55, ys + 0.3
+    for a_, b_ in zip(ST[:-1], ST[1:]):
+        w0, w1 = endW(a_), endW(b_)
+        if w0 + w1 < 0.1: continue
+        quad('fin_charcoal', at3(a_, dAt(prof_d(ya_), w0), ya_), at3(b_, dAt(prof_d(ya_), w1), ya_), at3(b_, dAt(prof_d(yb_), w1), yb_), at3(a_, dAt(prof_d(yb_), w0), yb_), (NC[a_][0], 0, NC[a_][1]))
 # fins: thin bronze plates (double-sided), 0.32 m deep, swept along the profile, one per node (0.36 m pitch)
 DEP = 0.32
 for i in range(len(C)):
@@ -721,7 +756,7 @@ for i in range(len(C)):
         pn, py = (y1 - y0) / dd, -(d1 - d0) / dd     # profile normal (outward / up)
         def off(p, s): return (p[0] + n[0] * pn * DEP * s, p[1] + py * DEP * s, p[2] + n[1] * pn * DEP * s)
         a, b = pts[k], pts[k + 1]
-        A('fin_bronze').poly([off(a, 0.5), off(b, 0.5), off(b, -0.5), off(a, -0.5)], (TC[i][0], 0, TC[i][1]))
+        A('fin_charcoal').poly([off(a, 0.5), off(b, 0.5), off(b, -0.5), off(a, -0.5)], (TC[i][0], 0, TC[i][1]))
 # atrium roof + skylights
 roofPoly = [(203.8, 252.8), (202.1, 253.7), (200.2, 254.9)]
 for i in range(0, len(C), 3):

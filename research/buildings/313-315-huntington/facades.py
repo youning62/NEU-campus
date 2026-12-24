@@ -14,7 +14,7 @@ from rowkit import Frame, Mat, Builder, wall, reveals, dh_window, door, strip
 SLUG = '313-315-huntington'
 path = K.open_pristine(SLUG)
 
-brick = Mat('brick_orange_buff', '#bb7d58', 0.88, brick='#b8a28c')
+brick = Mat('brick_orange_buff', '#a8704f', 0.88, brick='#aa9480')
 corbel = Mat('brick_corbel_light', '#d6a37c', 0.88)
 accent = Mat('brick_dark_accent', '#ad6e50', 0.88)               # soldier heads + parapet panels
 panel = soldier = accent

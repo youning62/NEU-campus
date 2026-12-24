@@ -1,0 +1,90 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "hfov": 102.27,
+  "eye": 2.3
+ },
+ "guess": {
+  "x": -101.62,
+  "z": 54.48,
+  "eye": 2.3,
+  "yaw": 294.1,
+  "pitch": 6.1,
+  "hfov": 102.27
+ },
+ "landmarks": [
+  {
+   "name": "generator B front, top-left",
+   "x": -90.531,
+   "z": 53.16,
+   "y": 2.5,
+   "u": 669.6,
+   "v": 371.5
+  },
+  {
+   "name": "generator B front, top-right",
+   "x": -89.511,
+   "z": 55.109,
+   "y": 2.5,
+   "u": 767.7,
+   "v": 371.5
+  },
+  {
+   "name": "generator B front, bottom-left",
+   "x": -90.531,
+   "z": 53.16,
+   "y": 0.15,
+   "u": 669.6,
+   "v": 462.7
+  },
+  {
+   "name": "generator B front, bottom-right",
+   "x": -89.511,
+   "z": 55.109,
+   "y": 0.15,
+   "u": 767.7,
+   "v": 462.7
+  },
+  {
+   "name": "generator C front, top-right",
+   "x": -88.12,
+   "z": 57.767,
+   "y": 2.5,
+   "u": 860,
+   "v": 362.7
+  },
+  {
+   "name": "generator C front, bottom-right",
+   "x": -88.12,
+   "z": 57.767,
+   "y": 0.15,
+   "u": 860,
+   "v": 460.8
+  },
+  {
+   "name": "Cabot eave at Barletta wing junction (S corner)",
+   "x": -63.37,
+   "z": 63.65,
+   "y": 11.2,
+   "u": 988,
+   "v": 248
+  }
+ ],
+ "project": [
+  {
+   "name": "generator A front top-left (round-1 position)",
+   "x": -81.001,
+   "z": 39.445,
+   "y": 2.5
+  },
+  {
+   "name": "generator A front top-right (round-1)",
+   "x": -79.916,
+   "z": 41.359,
+   "y": 2.5
+  }
+ ]
+}

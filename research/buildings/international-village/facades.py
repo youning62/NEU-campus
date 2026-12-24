@@ -51,6 +51,8 @@ GLIT = K.mat('glassLit_iv', '#2f4356', 0.08, 0.5, {'neuNight': GL_LIT})
 ROOF = K.mat('roof_membrane', '#8a8a88', 0.95)
 MECH = K.mat('metal_mech', '#a8aaa7', 0.6, 0.3)
 
+BAY_Y0, BAY_Y1 = G0 + 5 * 3.05, G0 + 9 * 3.05   # Columbus glass bay: floors 6-9 (solved f3_0 pose, match/)
+BAY_FROM_N, BAY_HW = 25.4, 3.2  # bay centre from the NE corner of the Columbus face, half width (solved f3_0)
 ZONE_A, ZONE_B = 8.6, 12.0     # zone A top (floors 1-2 incl. the first upper storey), zone B top (floor 3)
 rng = RNG(1155)
 def glass_pick(p=0.42):
@@ -235,10 +237,10 @@ for i, F in enumerate(eT):
         skip = None
         bay_spec = []
         if F.L > 30 and 60 < F.az < 90:
-            uc = F.L - 14.5          # glass bay centre (spec: 14.5 m from the north corner)
+            uc = F.L - BAY_FROM_N    # glass bay centre from the north corner
             def skip(a, b, c, d, uc=uc, Fs0=u0):
                 a += Fs0; b += Fs0
-                in_bay = (uc - 3.6 < b and a < uc + 3.6 and 26.6 < d and c < 42.3)
+                in_bay = (uc - BAY_HW - 1.4 < b and a < uc + BAY_HW + 0.4 and BAY_Y0 - 1.3 < d and c < BAY_Y1 + 0.4)
                 in_crown = (b > F.L - 7.3 and d > 60.2)
                 return in_bay or in_crown
         wins = grid(Fs, G0, FLOOR_T, 20, 2.35, 1.15, 0.85, 1.5, skip=skip, opts=WIN_T)
@@ -246,21 +248,28 @@ for i, F in enumerate(eT):
         punched(Fs, CREAM, y0, H['T'], wins)
         joints(Fs, CREAM, y0, TOP_T, FLOOR_T)
 
-# Columbus Ave glass bay: floors 8-12, 6 m wide, cantilevers 1.4 m (f3_0); green blade on its south side
+# Columbus Ave glass bay (round 2): a real projecting volume. Position from the solved f3_0 pose
+# (match/f3_0-pose.json, bay corners fitted in the photo): 4 storeys, floors 6-9, ~6 m wide, projects ~1.6 m with glass front AND glass sides showing the floor
+# slabs, a thick white soffit slab under it and a thinner roof slab; the green panel is a 1.2 m wide band on the wall
+# plane immediately south of the bay, from just below the soffit to the bay roof.
 FE = next(F for F in eT if F.L > 30 and 60 < F.az < 90)
-uc, y0b, y1b, dp = FE.L - 14.5, G0 + 7 * FLOOR_T, G0 + 12 * FLOOR_T, 1.4
-K.quad(glass_pick(0.5), FE, uc - 3.0, uc + 3.0, y0b, y1b, dp)
-for side, uu in ((-1, uc - 3.0), (1, uc + 3.0)):
-    Fside = Frame(FE.P(uu, 0, 0)[::2], FE.P(uu, 0, dp)[::2]) if side > 0 else Frame(FE.P(uu, 0, dp)[::2], FE.P(uu, 0, 0)[::2])
-    K.quad(GLASS, Fside, 0, dp, y0b, y1b)
-for k in range(5):                                         # mullion grid on the bay front
-    u = uc - 3.0 + k * 1.5
-    K.box(ALU, FE, u - 0.05, u + 0.05, y0b, y1b, dp, dp + 0.1, 'nlr')
-for f in range(6):
+uc, y0b, y1b, dp = FE.L - BAY_FROM_N, BAY_Y0, BAY_Y1, 1.6
+u0b, u1b = uc - BAY_HW, uc + BAY_HW
+K.wall(CREAM, FE, u0b, u1b, y0b, y1b, [], -0.35)                     # back wall seen through the glass
+K.quad(glass_pick(0.5), FE, u0b, u1b, y0b, y1b, dp)                     # front glass
+for uu, nn in ((u0b, (-FE.T[0], 0, -FE.T[2])), (u1b, FE.T)):             # side glass (south / north)
+    K.poly(GLASS, [FE.P(uu, y0b, 0), FE.P(uu, y0b, dp), FE.P(uu, y1b, dp), FE.P(uu, y1b, 0)], nn)
+for k in range(5):                                                       # front mullions (4 lights)
+    u = u0b + k * (u1b - u0b) / 4
+    K.box(ALU, FE, u - 0.05, u + 0.05, y0b, y1b, dp - 0.02, dp + 0.08, 'nlr')
+for uu in (u0b, u1b):                                                    # side mullion at mid depth
+    K.box(ALU, FE, uu - 0.04, uu + 0.04, y0b, y1b, dp / 2 - 0.05, dp / 2 + 0.05, 'nlr' if uu == u0b else 'nlr')
+for f in range(1, 4):                                                    # floor slab edges round the box
     y = y0b + f * FLOOR_T
-    K.box(WHITE if f in (0, 5) else ALU, FE, uc - 3.1, uc + 3.1, y - (0.35 if f in (0, 5) else 0.06), y + (0.05 if f in (0, 5) else 0.06), -0.0, dp + 0.12, 'nlrud')
-K.wall(CREAM, FE, uc - 3.0, uc + 3.0, y0b, y1b, [], -0.5)      # back wall of the bay (behind the glass)
-K.box(GREEN, FE, uc - 3.45, uc - 3.15, y0b - 3.0, y1b + 3.0, 0, 1.7)
+    K.box(ALU, FE, u0b - 0.04, u1b + 0.04, y - 0.12, y + 0.08, 0, dp + 0.06, 'nlrud')
+K.box(WHITE, FE, u0b - 0.15, u1b + 0.15, y0b - 0.7, y0b, 0, dp + 0.15, 'nlrud')    # soffit slab (f3_0: thick, light)
+K.box(WHITE, FE, u0b - 0.1, u1b + 0.1, y1b, y1b + 0.3, 0, dp + 0.1, 'nlrud')       # roof slab
+K.box(GREEN, FE, u0b - 1.25, u0b - 0.05, y0b - 1.2, y1b + 0.3, 0, 0.15, 'nlrud')   # green band on the wall
 # red crown frame at the north corner, wrapping onto the north face (f4_1, f3_0)
 FN = next(F for F in eT if 300 < F.az < 340 and F.L > 12)
 K.box(RED, FE, FE.L - 7.0, FE.L + 0.35, 66.9, 67.9, 0, 0.35)

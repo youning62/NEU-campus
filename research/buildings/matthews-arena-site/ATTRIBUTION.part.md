@@ -1,0 +1,1 @@
+- Matthews Arena site (round 2) relies on Mapillary images 2113800439237233, 1297031332568879, 1453094183635617, 2925133714539584, 1048683178186213, 2321522241978661 (2026-11-04) — https://www.mapillary.com/app/?pKey=<id> — CC-BY-SA 4.0, Mapillary contributors; OSM footprints (ODbL) as pose landmarks.

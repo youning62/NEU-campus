@@ -1,0 +1,58 @@
+[
+ {
+  "facade": "west face on the alley, from Huntington Ave",
+  "stand": [
+   112.1,
+   -94.3
+  ],
+  "yaw": 210,
+  "what": "straight down the narrow alley between Hastings Hall (left wall) and Dodge Hall, so the whole Hastings west wall is in frame from the corner to the far end",
+  "landmark": "Huntington Ave sidewalk at the iron gate between Hastings Hall (doorway with '320' over it is just to the left) and Dodge Hall, the next building to the west; shoot through the gate",
+  "why": "west wall (62 m) is modelled from aerial only: window count (20 axes assumed), window type and brick colour beyond the front block are unknown",
+  "priority": "high",
+  "game_cam": "112.1,1.7,-94.3,210,10,70",
+  "shot": "photo-requests/1.png"
+ },
+ {
+  "facade": "west face on the alley, from St Botolph St",
+  "stand": [
+   146.9,
+   -33.9
+  ],
+  "yaw": 30,
+  "what": "up the alley from the St Botolph end, Hastings west wall on the right, so the red/buff brick change and any doors at the alley's south end show",
+  "landmark": "St Botolph St, at the south end of the alley between the red-brick end of Hastings Hall and Dodge Hall; stand at the alley mouth facing north",
+  "why": "where the buff brick turns red, doors and openings at the south end of the west wall, ground-floor windows",
+  "priority": "high",
+  "game_cam": "146.9,1.7,-33.9,30,10,70",
+  "shot": "photo-requests/2.png"
+ },
+ {
+  "facade": "St Botolph end (south face) frontal",
+  "stand": [
+   163.0,
+   -31.1
+  ],
+  "yaw": 27.7,
+  "what": "the whole red-brick St Botolph end of Hastings Hall, ground to cornice, square on, with the entrance steps",
+  "landmark": "St Botolph St, south sidewalk directly across from the red-brick end of Hastings Hall (entrance with three steps and a galvanised ramp)",
+  "why": "only 2019 oblique photos: confirm window count (7 axes), lintels, ground-floor openings and the corbel/cornice at the top",
+  "priority": "med",
+  "game_cam": "163.0,1.7,-31.1,27.7,18,70",
+  "shot": "photo-requests/3.png"
+ },
+ {
+  "facade": "east face (exposed south part, facing the East Village entry)",
+  "stand": [
+   172.0,
+   -45.0
+  ],
+  "yaw": 42.7,
+  "what": "the side wall of Hastings Hall facing the East Village glass entrance, from St Botolph up to the roof",
+  "landmark": "St Botolph St, at the East Village drop-off canopy; turn left to face the red-brick side wall of Hastings Hall next to the glass entrance",
+  "why": "exposed east wall and the light court are unseen in any photo (window layout assumed)",
+  "priority": "med",
+  "game_cam": "172.0,1.7,-45.0,42.7,20,70",
+  "shot": "photo-requests/4.png"
+ }
+]

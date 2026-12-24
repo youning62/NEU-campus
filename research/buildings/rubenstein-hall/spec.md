@@ -110,3 +110,24 @@ f2-f3-f4-court (f3_0), f8-south (f8_1), f9-parker (f9_0), f6-f7-west (f6_0).
 glass, no mullions. Window counts, positions, depths and colours are unchanged.
 Rubenstein: floor 4/5 triples become single panels, f3 loses meeting rails, the grey cornice dentils are dropped.
 Now 33,737 tris / 15 draw calls.
+
+## Round 2 (lead review, 2026-12-23): solved poses, brick colour
+Compares are now shot at solved poses (`match/*.json`, helpers in `research/buildings/burstein-hall/match/`); the
+round-1 compares used the GPS pose with the eye 1.7 m too high (stored `shot` y read as feet by `--exact`).
+
+| compare | photo | solve | rms |
+|---|---|---|---|
+| `compare/compare-huntington-front.png` | Mapillary 1189747246431019 | `match/f3_2.json`: wing corners, grey pavilion corners, grade; eye 2.3 | 1.5 % OK |
+| `compare/compare-f5-west-wing-grey.png` (+ `-night`) | Mapillary 25374600362173439 | `match/f5_1.json`: grey pavilions, door, W-wing corner; eye 2.3 | 1.0 % OK |
+| `compare/compare-court.png` | Mapillary 2937956919893159 | `match/f3_0.json`: court back wall corners, entrance, triple; eye 2.3 | 1.0 % OK |
+
+- **Brick colour:** the wings are brown, not tan. Sampled in f3_2 against the grey block (brick / grey = 0.80, 0.71,
+  0.62) -> `brick_brown` #9a8672 (was `brick_tan` #b9a084).
+- facadelib fix: an arched opening clipped by a wall band (the wing doors cross the 1.6 m base band) no longer draws a
+  phantom arch in the band.
+- Walls above Burstein start at 4.0 (Burstein's parapet is 4.40, see its spec).
+- Now 33,641 tris / 15 draw calls.
+
+Removed compares (no reliable solve): f1_0 east wing (covered by the front compare), f8 south, f9 Parker, f6 west.
+**Parker St (f9):** the close photo f9_1 shows the windows grouped in pairs, not on the even 2.35 m axes modelled; a
+head-on photo is requested (high). All open facades are in `photo-requests.json` with game shots in `photo-requests/`.

@@ -1,0 +1,14 @@
+[
+ {
+  "facade": "rear (NNW) wall on the service alley",
+  "stand": [
+   91.5,
+   -160.5
+  ],
+  "yaw": 210.0,
+  "what": "the whole rear wall of 319 Huntington Ave from the alley, both side corners and the roofline in frame; tilt up to get the top; a second shot along the wall from each end of the building helps",
+  "landmark": "Walk into the service alley behind the Huntington Ave row (Private Alley 234), which runs from Opera Place to Gainsborough St parallel to Huntington Ave. Stand about 103 m in from the Opera Place end (110 m from the Gainsborough St end), behind the 5th building from Opera Place, on the far side of the alley facing the building.",
+  "why": "no public imagery of the rear: window count per floor, bows/wings, fire escapes, brick colour and roofline of the rear are guessed from massing; also any view into the light courts shared with 327 and 313 and the rear wings from the alley",
+  "priority": "med"
+ }
+]

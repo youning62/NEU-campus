@@ -1,0 +1,38 @@
+[
+ {
+  "facade": "f5 Huntington Ave face (NW, main)",
+  "stand": [
+   -70.0,
+   -26.0
+  ],
+  "yaw": 212.0,
+  "what": "the whole Huntington Ave glass wall of Cabot from the north corner (by the quad) to the west corner at Forsyth St, include the eave line and the printed wrap at the base",
+  "landmark": "on the Northeastern Green Line station platform in the Huntington Ave median, at the east end of the platform beyond the glass shelter (shelter on your right), looking across the tracks and the south sidewalk at the long glass gym; wait for a gap between trains",
+  "why": "no usable frontal photo: f5_1 is rain-smeared and f5_3 is a steep close-up, so the Huntington compare could not be camera-solved (bay count / pane rows / base height unverified)",
+  "priority": "high"
+ },
+ {
+  "facade": "annex east face (f2)",
+  "stand": [
+   14.0,
+   15.1
+  ],
+  "yaw": 119.3,
+  "what": "the low white annex wall facing east, from the quad corner to where it meets Barletta, ground to roofline",
+  "landmark": "on the quad path east of Cabot, by the green lawn between Cabot and the West Village dorms, looking back west at the low white wing",
+  "why": "hidden by trees in every photo; doors / windows on it unknown",
+  "priority": "high"
+ },
+ {
+  "facade": "f4 NE quad face base, between the EXPERIENCE wrap and the annex",
+  "stand": [
+   -14.0,
+   8.0
+  ],
+  "yaw": 150.0,
+  "what": "the bottom 4 m of the glass gym wall facing the quad, from the EXPERIENCE sign to the low white annex",
+  "landmark": "in the small quad between Cabot and the dorms, standing on the walk near the bench opposite the red EXPERIENCE sign",
+  "why": "base hidden by trees in all photos (modelled as plain block)",
+  "priority": "med"
+ }
+]

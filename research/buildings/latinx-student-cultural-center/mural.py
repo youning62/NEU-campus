@@ -69,87 +69,118 @@ def figure(R, u, y0, h, body, head='#9a6a4a', hair='#2a1d18'):
     poly(R, [(u - h * 0.16, y0), (u + h * 0.16, y0), (u + h * 0.11, y0 + h * 0.75), (u - h * 0.11, y0 + h * 0.75)], body)
     ell(R, u, y0 + h * 0.86, h * 0.075, h * 0.095, head); ell(R, u, y0 + h * 0.92, h * 0.08, h * 0.05, hair)
 
-# ---------------------------------------------------------------- W facade (Forsyth St)
+# Layout (round 2, 2026-12-23): every field below is placed from METRIC FRONT VIEWS rectified with the solved poses of
+# the Commons photo (W, N: match/commons-wn-pose.json) and Mapillary 4277297075654235 (S, upper S: match/south-pose.json);
+# colours read off those views. Shapes are hand-drawn paint fields (no photo pixels).
+def arc_band(R, cu, cy, r0, r1, a0, a1, c, n=40):
+    """filled annulus sector (degrees, 0 = +s, 90 = up)"""
+    pts = [(cu + r1 * math.cos(math.radians(a0 + (a1 - a0) * k / n)), cy + r1 * math.sin(math.radians(a0 + (a1 - a0) * k / n))) for k in range(n + 1)]
+    pts += [(cu + r0 * math.cos(math.radians(a1 - (a1 - a0) * k / n)), cy + r0 * math.sin(math.radians(a1 - (a1 - a0) * k / n))) for k in range(n + 1)]
+    poly(R, pts, c)
+
+def fruits(R, u0, u1, y0, y1, n):
+    for k in range(n): ell(R, u0 + (u1 - u0) * rng.random(), y0 + (y1 - y0) * rng.random(), 0.1, 0.12, rng.choice(['#e0472f', '#f2c43a', '#e57a2a', '#b8383a', '#8a5ac8']))
+
+# ---------------------------------------------------------------- W facade (Forsyth St), s 0 = NW corner
 RW = Reg(0, 0, 21.56, 0.0, 8.1)
-grad(RW, 0, 21.56, 0, 8.1, '#8fc7e8', '#2f78c4')              # sky background
-grad(RW, 1.4, 6.2, 0.9, 6.6, '#f1eba8', '#c9dc63')             # pale yellow-green field around the 3-light group
-ell(RW, 0.4, 6.2, 2.0, 2.0, '#3f9a3c'); ell(RW, 0.9, 5.2, 1.2, 1.4, '#58b545')   # tree canopy wrapping the NW corner
-for k in range(14): ell(RW, 0.2 + 1.6 * rng.random(), 4.5 + 3.2 * rng.random(), 0.09, 0.11, rng.choice(['#e0472f', '#f2c43a', '#e57a2a', '#b8383a']))
-poly(RW, [(0, 0.8), (0.55, 0.8), (0.35, 4.0), (0, 4.4)], '#6b4029')                # trunk edge at the corner
-# flag ribbon arcing over the 3-light group
+grad(RW, 0, 21.56, 0, 8.1, '#8cc6ea', '#2f7fcf')                                   # sky
+rect(RW, 0, 2.3, 1.0, 3.2, '#cfe2ee')                                                # pale wall under the canopy
+# tree of life wrapping the NW corner: canopy s 0-2.3 y 3.2-8.1, trunk on the corner, roots
+ell(RW, 0.9, 5.7, 1.5, 2.5, '#3f9a3c'); ell(RW, 1.3, 6.6, 1.0, 1.3, '#5cb848'); ell(RW, 0.4, 4.4, 0.9, 1.1, '#2f8a34')
+fruits(RW, 0.1, 2.2, 3.6, 7.8, 16)
+poly(RW, [(0, 0.5), (0.95, 0.5), (0.6, 2.6), (0.45, 4.6), (0, 4.9)], '#7a4a2e')
+line(RW, [(0.5, 3.4), (1.4, 4.4), (2.0, 4.6)], '#7a4a2e', 0.14)
+poly(RW, [(1.2, 2.0), (1.8, 2.0), (1.7, 2.8), (1.3, 2.8)], '#4048c0')                 # blue beetle
+# flag arc over the 3-light group (Colombia, Costa Rica, Cuba, Dom. Rep., Ecuador, El Salvador)
 for i, k in enumerate(['co', 'cr', 'cu', 'do', 'ec', 'sv']):
-    flag(RW, 1.9 + i * 0.78, 7.3 - 0.06 * (i - 2.5) ** 2, 0.75, 0.45, k)
-# dancing couple (red dress, white shirt)
-poly(RW, [(4.8, 1.1), (8.6, 1.1), (7.4, 4.2), (6.5, 5.6), (5.9, 4.2)], '#c8302a')     # red skirt
-poly(RW, [(5.2, 1.1), (6.2, 1.1), (6.4, 2.6)], '#f08a2a'); poly(RW, [(7.6, 1.1), (8.3, 1.1), (7.2, 2.9)], '#f2c43a')
-poly(RW, [(4.6, 3.6), (6.4, 3.4), (6.6, 4.7), (4.4, 4.9)], '#9b7fd0')              # lavender scarf swirl
-figure(RW, 6.7, 4.4, 3.0, '#c0302e'); figure(RW, 7.9, 4.6, 2.7, '#dfe3ea')
-line(RW, [(6.6, 6.4), (6.1, 7.4), (5.9, 7.8)], '#9a6a4a', 0.12); line(RW, [(8.0, 6.6), (8.5, 7.3), (8.7, 7.6)], '#9a6a4a', 0.12)
-for i, k in enumerate(['do', 'ni', 'mx']): flag(RW, 8.0 + i * 0.75, 6.0 - 0.35 * i, 0.7, 0.42, k)
-# painted portal (no real door)
-rect(RW, 6.85, 8.35, 0.35, 3.55, '#e8b030'); rect(RW, 7.05, 8.15, 0.45, 3.2, '#3db6c2'); rect(RW, 7.05, 8.15, 0.45, 1.4, '#e6c84a')
-ell(RW, 7.6, 3.4, 0.55, 0.18, '#c8302a')
-# painted brick "school house" around the 6-light group with lettered roof boards
-rect(RW, 8.9, 16.4, 0.9, 7.75, '#b47a58')
-for yy in np.arange(1.0, 7.7, 0.25): line(RW, [(8.9, yy), (16.4, yy)], '#a96f48', 0.02)
-rect(RW, 9.1, 16.2, 7.15, 7.75, '#c2804f'); rect(RW, 9.4, 12.5, 7.25, 7.65, '#4d8fd0'); rect(RW, 12.9, 15.9, 7.25, 7.65, '#4d8fd0')
-for (a, b) in [(9.6, 12.3), (13.1, 15.7)]:
-    for yy in (7.52, 7.37): line(RW, [(a, yy), (b, yy)], '#dfe8f2', 0.05)
-rect(RW, 12.55, 12.85, 4.0, 7.8, '#e8c060')
-rect(RW, 9.2, 16.1, 3.7, 4.65, '#b77a4e')                                         # painted spandrel / steps
-# monarch butterfly wings sweeping onto the low wing
-poly(RW, [(13.2, 4.2), (15.8, 5.6), (17.6, 5.2), (16.6, 4.1)], '#e0602a'); poly(RW, [(17.2, 3.9), (19.6, 4.7), (21.2, 4.0), (19.2, 3.2)], '#e0602a')
-for (a, b) in [((13.4, 4.3), (17.4, 5.1)), ((17.4, 3.9), (21.0, 4.0)), ((14.6, 4.6), (16.8, 4.3)), ((18.4, 4.2), (20.2, 3.6))]: line(RW, [a, b], '#2a1d18', 0.05)
-figure(RW, 18.0, 1.2, 2.6, '#e8b030', head='#b07a52')
-rect(RW, 19.6, 21.56, 1.0, 3.4, '#e9a64a'); poly(RW, [(19.4, 3.4), (20.6, 4.1), (21.56, 3.5), (21.56, 3.4)], '#c06a3a')   # painted house
-for i, k in enumerate(['pr', 'us', 'cl', 'do', 'mx']): flag(RW, 15.2 + i * 1.15, 0.9 + 0.25 * (i % 2), 0.85, 0.5, k)
-waves(RW, 9.0, 21.56, 1.05)
-# earth band with roots and children on the north part
-rect(RW, 0, 9.0, 0, 0.9, '#6a4630')
-for k in range(18): line(RW, [(9 * rng.random(), 0.9), (9 * rng.random(), 0.1)], '#4a2e1e', 0.05)
-ell(RW, 0.7, 0.6, 1.0, 0.45, '#2f6fc8'); figure(RW, 0.8, 0.5, 1.6, '#c8302a', head='#e0b48a', hair='#c08a3a')
+    flag(RW, 1.8 + i * 0.95, 7.2 + 0.25 * math.sin(math.pi * (i + 0.5) / 6), 0.9, 0.55, k)
+# dancing couple: lavender swirl, huge red / orange / yellow skirt sweeping down to the portal
+poly(RW, [(2.6, 4.0), (4.6, 4.6), (5.6, 5.1), (5.4, 4.0), (3.2, 3.6)], '#9b8ad8')
+line(RW, [(2.9, 4.2), (5.2, 4.8)], '#f2f2f2', 0.06); line(RW, [(3.0, 3.9), (5.2, 4.3)], '#f2f2f2', 0.05)
+poly(RW, [(2.7, 3.4), (4.4, 3.9), (5.6, 4.6), (6.8, 4.6), (7.4, 3.2), (7.0, 1.0), (6.2, 0.5), (5.4, 1.6), (4.0, 2.8)], '#d8392a')
+poly(RW, [(2.7, 3.4), (4.0, 3.6), (5.2, 3.0), (4.6, 2.4), (3.4, 2.7)], '#f08a2a')
+poly(RW, [(5.4, 1.6), (6.2, 0.5), (6.6, 0.9), (6.0, 2.2)], '#f2c43a')
+poly(RW, [(5.3, 4.6), (6.3, 4.6), (6.4, 6.9), (5.5, 7.0)], '#b8302a')                 # woman: blouse
+ell(RW, 5.9, 7.25, 0.35, 0.42, '#9a6a4a'); ell(RW, 5.75, 7.0, 0.38, 0.55, '#2a1d18')
+poly(RW, [(6.4, 4.5), (7.6, 4.5), (7.7, 6.9), (6.5, 6.9)], '#cdd2dc')                 # man: white shirt
+ell(RW, 7.1, 7.2, 0.32, 0.4, '#8a5a3a'); ell(RW, 7.1, 7.45, 0.33, 0.2, '#2a1d18')
+line(RW, [(5.6, 6.8), (5.4, 7.7), (5.5, 8.0)], '#9a6a4a', 0.16); line(RW, [(7.6, 6.6), (8.1, 7.3), (8.4, 7.6)], '#cdd2dc', 0.2)
+# dove / cloud and flags (Honduras, Mexico, Nicaragua) toward the house
+poly(RW, [(7.2, 3.0), (8.8, 3.4), (9.4, 4.4), (8.6, 5.0), (7.6, 4.4)], '#a9d6ee'); ell(RW, 8.3, 4.0, 0.6, 0.4, '#eef4f8')
+# painted portal (not a door) with a seated figure in yellow below
+rect(RW, 6.9, 8.1, 0.3, 3.0, '#e8a030'); rect(RW, 7.1, 7.9, 0.5, 2.6, '#46b8c8'); rect(RW, 7.1, 7.9, 0.5, 1.3, '#9fd8e0')
+rect(RW, 6.85, 8.15, 2.6, 3.1, '#c8302a'); ell(RW, 7.5, 2.85, 0.3, 0.15, '#f2c43a')
+ell(RW, 7.8, 0.7, 0.55, 0.6, '#e8b830'); ell(RW, 7.8, 1.45, 0.35, 0.15, '#7a4a2e')
+# painted brick "school house" s 9.0-15.9 with two lettered roof boards
+rect(RW, 9.0, 15.9, 0.6, 7.3, '#b98454')
+for yy in np.arange(0.8, 7.2, 0.25): line(RW, [(9.0, yy), (15.9, yy)], '#a8744a', 0.02)
+line(RW, [(9.0, 0.6), (9.0, 7.3), (15.9, 7.3), (15.9, 0.6)], '#6a4028', 0.06)
+poly(RW, [(10.0, 7.15), (12.45, 7.15), (12.45, 8.05), (10.4, 8.05)], '#d6aa6a'); poly(RW, [(12.65, 7.15), (14.9, 7.15), (14.5, 8.05), (12.65, 8.05)], '#d6aa6a')
+for (a_, b_) in [(10.4, 12.2), (12.9, 14.5)]:
+    for yy in (7.85, 7.6, 7.38): line(RW, [(a_, yy), (b_, yy)], '#6a4028', 0.05)
+rect(RW, 9.0, 15.9, 3.6, 4.7, '#c89060')                                               # mid band between the window rows
+for i, k in enumerate(['ni', 'mx', 'ni']): flag(RW, 9.2 + i * 1.05, 3.75 + 0.15 * i, 1.0, 0.55, k)   # Honduras / Mexico / Nicaragua on the mid band
+# monarch butterfly over the house, angel woman with wings at the 2-storey end, low wing tan wall
+rect(RW, 15.9, 21.56, 0, 4.85, '#d89a5a')
+poly(RW, [(12.6, 3.6), (14.2, 4.9), (16.4, 5.1), (16.8, 4.0), (15.0, 3.3)], '#c8502a')
+poly(RW, [(17.2, 4.0), (19.4, 4.8), (21.3, 4.6), (20.6, 3.6), (18.4, 3.3)], '#d8602a')
+for (p_, q_) in [((12.8, 3.7), (16.6, 4.6)), ((14.0, 4.6), (16.2, 3.6)), ((17.4, 4.0), (21.1, 4.4)), ((18.6, 3.4), (20.4, 4.6))]: line(RW, [p_, q_], '#2a1d18', 0.06)
+for k in range(12): ell(RW, 13.0 + 8.0 * rng.random(), 3.5 + 1.2 * rng.random(), 0.06, 0.06, '#f2f2f2')
+poly(RW, [(16.4, 0.8), (18.4, 0.8), (18.0, 3.6), (16.8, 3.6)], '#3fa0b0'); ell(RW, 17.4, 4.2, 0.4, 0.5, '#9a6a4a')
+ell(RW, 17.4, 2.6, 0.5, 0.35, '#e8b830')
+for i, k in enumerate(['do', 'pr', 'us', 'cu']): flag(RW, 16.9 + i * 1.0, 0.3 + 0.35 * i, 0.95, 0.55, k)
+waves(RW, 9.0, 21.56, 1.0)
+# earth band with roots under the tree, children on a blue / green mat
+rect(RW, 0, 9.0, 0, 0.6, '#7a4a2e')
+for k in range(18): line(RW, [(9 * rng.random(), 0.6), (9 * rng.random(), 0.05)], '#4a2e1e', 0.05)
+ell(RW, 1.3, 0.55, 1.3, 0.5, '#2f6fc8'); ell(RW, 1.3, 0.55, 1.05, 0.36, '#58b06a')
+figure(RW, 1.6, 0.3, 1.3, '#c8302a', head='#e0b48a', hair='#c08a3a'); figure(RW, 0.6, 0.4, 1.2, '#3f6fc8')
 
-# ---------------------------------------------------------------- N facade (parking / World Series Way side)
+# ---------------------------------------------------------------- N facade (parking side), s 0 = NE corner
 RN = Reg(1390, 0, 9.19, 0.0, 8.1)
-grad(RN, 0, 9.19, 0, 8.1, '#e6e9ec', '#3b88cc')
-grad(RN, 0, 3.6, 0.9, 5.0, '#d9dde2', '#c9d2da')
-poly(RN, [(0.7, 1.2), (2.9, 1.2), (3.1, 6.6), (2.2, 7.7), (1.2, 7.7), (0.6, 6.4)], '#b9605a')   # large red figure (faded)
-ell(RN, 1.85, 6.9, 0.6, 0.7, '#a8504a'); ell(RN, 1.85, 5.2, 0.55, 0.55, '#c9a04a')
-for i, k in enumerate(['br', 'ca', 'cl']): flag(RN, 1.3 + i * 0.85, 4.05 + 0.12 * i, 0.8, 0.5, k)
-ell(RN, 3.6, 2.4, 0.32, 0.55, '#58b06a'); ell(RN, 3.6, 2.4, 0.18, 0.3, '#e8c84a')                # green mask
-ell(RN, 7.6, 6.1, 2.7, 2.2, '#3f9a3c'); ell(RN, 7.1, 6.6, 1.6, 1.3, '#5cb848'); ell(RN, 8.6, 5.4, 1.2, 1.2, '#2f8a34')
-for k in range(22): ell(RN, 5.2 + 4.0 * rng.random(), 4.4 + 3.4 * rng.random(), 0.09, 0.11, rng.choice(['#e0472f', '#f2c43a', '#e57a2a', '#b8383a']))
-poly(RN, [(7.4, 0.8), (8.8, 0.8), (8.5, 4.3), (7.75, 4.3)], '#6b4029')                           # trunk
-line(RN, [(8.1, 3.6), (6.6, 5.1)], '#6b4029', 0.18); line(RN, [(8.3, 3.8), (9.19, 5.0)], '#6b4029', 0.16)
-ell(RN, 6.8, 3.0, 0.32, 0.42, '#c8302a')                                                           # heart
-ell(RN, 9.0, 2.4, 0.3, 0.25, '#8a5ac8')
-rect(RN, 0, 9.19, 0, 0.9, '#6a4630')
+grad(RN, 0, 9.19, 0, 8.1, '#cdd8e2', '#3b88cc')
+rect(RN, 0, 4.2, 1.0, 6.0, '#d6dde6')
+# dancer in a feather headdress, s 0.4-4.2 (tan body, grey / white headdress, red face paint)
+poly(RN, [(1.4, 0.8), (2.4, 0.8), (2.9, 3.2), (3.4, 4.0), (2.9, 5.6), (1.2, 5.6), (0.9, 4.2), (0.4, 4.0), (1.0, 3.2)], '#b07a6a')
+poly(RN, [(1.0, 5.2), (3.6, 5.2), (4.0, 7.2), (2.4, 8.0), (0.9, 7.4)], '#c9c3c0')
+ell(RN, 2.4, 5.6, 0.6, 0.55, '#c86040'); ell(RN, 2.4, 5.6, 0.3, 0.3, '#e0a040')
+for k in range(9): ell(RN, 1.2 + 2.6 * rng.random(), 6.0 + 1.8 * rng.random(), 0.12, 0.25, rng.choice(['#3a6ac0', '#3a9a4a', '#e8d070']))
+line(RN, [(1.0, 4.2), (0.3, 4.4), (0.1, 3.2)], '#8a5a4a', 0.2)
+for i, k in enumerate(['co', 'cu', 'br']): flag(RN, 0.1 + i * 0.75, 7.45, 0.7, 0.45, k)
+for i, k in enumerate(['br', 'ca', 'cl']): flag(RN, 3.7 + i * 1.0, 3.55 + 0.15 * i, 0.95, 0.6, k)
+ell(RN, 7.6, 2.25, 0.42, 0.5, '#58b06a'); ell(RN, 7.6, 2.25, 0.22, 0.28, '#e8c84a')
+# tree of life on the NW corner (canopy s 6.9-9.19), trunk on the corner
+ell(RN, 8.3, 5.7, 1.5, 2.5, '#3f9a3c'); ell(RN, 7.6, 6.7, 0.9, 1.2, '#5cb848')
+fruits(RN, 7.0, 9.1, 3.4, 7.9, 14)
+poly(RN, [(8.2, 0.5), (9.19, 0.5), (9.19, 4.9), (8.6, 4.4)], '#7a4a2e')
+rect(RN, 3.8, 9.19, 0.9, 1.5, '#5fb0d8')
+rect(RN, 0.4, 9.19, 0, 0.9, '#7a4a2e'); rect(RN, 0, 2.0, 0.55, 1.0, '#2a3a5a')
 for k in range(14): line(RN, [(9.19 * rng.random(), 0.9), (9.19 * rng.random(), 0.1)], '#4a2e1e', 0.05)
-ell(RN, 8.2, 0.55, 1.4, 0.5, '#2f6fc8'); ell(RN, 8.2, 0.55, 1.2, 0.38, '#58b06a')
-figure(RN, 7.0, 0.5, 1.5, '#3f6fc8', head='#9a6a4a'); figure(RN, 7.9, 0.6, 1.4, '#7a5ab8', head='#9a6a4a')
+ell(RN, 8.5, 0.55, 0.9, 0.45, '#2f6fc8'); figure(RN, 8.2, 0.3, 1.3, '#3f6fc8', head='#9a6a4a'); figure(RN, 8.9, 0.4, 1.2, '#7a5ab8', head='#9a6a4a')
 
-# ---------------------------------------------------------------- S face of the low wing (entrance)
+# ---------------------------------------------------------------- S face of the low wing (entrance), s 0 = SW corner
 RS = Reg(0, 540, 6.76, 0.0, 4.85)
-grad(RS, 0, 6.76, 0, 4.85, '#7fd0d0', '#e9a3c4')
-rect(RS, 4.4, 6.76, 0, 4.85, '#5cc4c8')
-for k, (r, c) in enumerate([(2.3, '#2a5fc0'), (1.9, '#46a2e0'), (1.5, '#1d4c9c'), (1.1, '#6cc4ee'), (0.75, '#2a5fc0')]):
-    ell(RS, 2.4, 2.1, r, r * 0.85, c)
-for i, c in enumerate(['#d42a2a', '#f08a2a', '#f4d03f', '#3aa04a', '#2f6fc8', '#7a4ab0']):
-    line(RS, [(0.4, 0.5 + i * 0.12), (2.2, 1.0 + i * 0.12), (3.4, 1.5 + i * 0.12)], c, 0.12)
-ell(RS, 3.0, 1.9, 0.55, 0.55, '#e8b030'); ell(RS, 2.9, 1.95, 0.3, 0.42, '#b07a2a')                 # globe
-for k in range(8):
-    a = k * math.pi / 4
-    poly(RS, [(5.6, 2.3), (5.6 + 1.0 * math.cos(a + 0.2), 2.3 + 1.0 * math.sin(a + 0.2)), (5.6 + 1.0 * math.cos(a - 0.2), 2.3 + 1.0 * math.sin(a - 0.2))], '#1d3a7a')
-ell(RS, 5.6, 2.3, 0.4, 0.4, '#c8302a'); ell(RS, 5.6, 2.3, 0.18, 0.18, '#f2f2f2')
-line(RS, [(4.3, 3.0), (6.7, 3.6)], '#c8302a', 0.06); line(RS, [(4.3, 1.4), (6.7, 0.9)], '#c8302a', 0.06)
-waves(RS, 0, 4.0, 0.55)
+grad(RS, 0, 6.76, 0, 4.85, '#9fdcdc', '#cfeeee')
+poly(RS, [(0, 3.1), (2.6, 3.2), (2.4, 4.85), (0, 4.85)], '#f0b0c8'); ell(RS, 1.2, 3.9, 1.1, 0.6, '#e06a9a')
+poly(RS, [(2.3, 3.2), (4.2, 3.3), (4.3, 4.85), (2.2, 4.85)], '#5cc4c8'); ell(RS, 3.2, 3.9, 0.9, 0.55, '#2a9ab8')
+for r_, c_ in [(2.3, '#1d4c9c'), (1.95, '#2a7ad0'), (1.6, '#46a2e0'), (1.25, '#1d4c9c'), (0.9, '#6cc4ee')]:
+    arc_band(RS, 0.9, 1.4, 0, r_, -40, 200, c_)
+for i, c_ in enumerate(['#d42a2a', '#f08a2a', '#f4d03f', '#3aa04a', '#2f6fc8', '#7a4ab0']):
+    line(RS, [(0.0, 0.5 + i * 0.13), (0.9, 0.9 + i * 0.13), (1.6, 1.5 + i * 0.13)], c_, 0.13)
+ell(RS, 1.0, 2.25, 0.48, 0.48, '#e0b030'); ell(RS, 0.95, 2.2, 0.25, 0.35, '#9a6a2a')
+ell(RS, 1.5, 0.9, 0.22, 0.22, '#c82a3a')
+for k in range(10):
+    a_ = k * math.pi / 5
+    poly(RS, [(5.4, 2.5), (5.4 + 0.85 * math.cos(a_ + 0.18), 2.5 + 0.85 * math.sin(a_ + 0.18)), (5.4 + 0.85 * math.cos(a_ - 0.18), 2.5 + 0.85 * math.sin(a_ - 0.18))], '#1d3a7a')
+ell(RS, 5.4, 2.5, 0.45, 0.45, '#f2f2f2'); ell(RS, 5.4, 2.5, 0.3, 0.3, '#c8302a')
+line(RS, [(5.9, 2.9), (6.76, 3.1)], '#c8302a', 0.14); line(RS, [(6.0, 2.2), (6.76, 1.9)], '#e08a2a', 0.12)
+line(RS, [(3.6, 3.05), (4.6, 2.85)], '#f2f2f2', 0.1)
+waves(RS, 0, 3.0, 0.55)
 
-# ---------------------------------------------------------------- upper S wall (above the low roof)
+# ---------------------------------------------------------------- upper S wall (above the low roof): sky with teal swirls
 RU = Reg(450, 540, 7.26, 4.0, 8.1)
-grad(RU, 0, 7.26, 4.0, 8.1, '#9fd4ea', '#2f7fc8')
-poly(RU, [(0, 4.0), (0, 5.6), (1.4, 7.3), (2.6, 5.9), (3.6, 7.0), (5.0, 5.4), (6.0, 6.4), (7.26, 5.2), (7.26, 4.0)], '#3c9a4a')
-poly(RU, [(0.6, 4.0), (1.4, 6.6), (2.2, 4.0)], '#5cba52'); poly(RU, [(3.0, 4.0), (3.6, 6.3), (4.4, 4.0)], '#5cba52')
-for k in range(10): ell(RU, 7.2 * rng.random(), 4.2 + 1.2 * rng.random(), 0.25, 0.12, '#e8d070')
+grad(RU, 0, 7.26, 4.0, 8.1, '#8fd0ea', '#2f7fc8')
+ell(RU, 5.6, 6.6, 1.4, 0.9, '#5cc4c8'); ell(RU, 2.2, 7.2, 1.2, 0.6, '#9fd8e8'); ell(RU, 0.9, 5.4, 0.8, 0.7, '#3c9a4a')
 
 # ---------------------------------------------------------------- plain patch (mixed mural paint)
 cv2.rectangle(img, (930, 540), (1030, 640), bgr('#6f8fae'), -1)

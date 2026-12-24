@@ -63,15 +63,8 @@
   9.0,
   9.5
  ],
- "note": "7 m yard to Nightingale Hall; inferred",
+ "note": "r3: Mapillary 2056222921599488 (pose solved, match/S-2056222921599488-pose.json) sees z 214 -> 206.5 of this face: plain brick where the Esri-inferred louvre was (removed); round-headed window + door on the rounded SE corner (facades.py)",
  "openings": [
-  {
-   "type": "louvre",
-   "c0": 209.4,
-   "c1": 207.4,
-   "z0": 4.0,
-   "z1": 6.4
-  },
   {
    "type": "window",
    "c0": 206.6,

@@ -1,0 +1,86 @@
+[
+ {
+  "facade": "f0 Ruggles St (SW) face of the SW tower, floors 1-6",
+  "stand": [
+   -50.4,
+   569.7
+  ],
+  "yaw": 300.9,
+  "what": "the whole lower part of the terracotta tower face on Ruggles St, from the grey first-floor band to the projecting glass box and the red slot beside it; include the glazed ground floor with its white piers",
+  "landmark": "on the far (west) sidewalk of Ruggles St, opposite the middle of the tall terracotta tower, about 25 m back from the building, by the bus stop / crosswalk at Ruggles and Tremont",
+  "why": "position and floors of the lower glass box and the red slot, extent of the grey metal first floor, pier spacing of the glazed ground floor (from one close 2026-11 pano only, about 2 m pose uncertainty)",
+  "priority": "high",
+  "check": "photo-requests/1.png",
+  "check_cam": "-50.4,0,569.7,300.9,22,70"
+ },
+ {
+  "facade": "f2 Tremont St (SE) face of the Tremont wing, ground floor (Cafe Crossing)",
+  "stand": [
+   31.0,
+   552.0
+  ],
+  "yaw": 30.9,
+  "what": "the glazed ground floor of the white wing along Tremont St at eye level: the Cafe Crossing storefront, its doors, mullions, the recess and the soffit above, from the low step at the west end to the corner with Columbus Ave",
+  "landmark": "on the opposite (south-east) sidewalk of Tremont St, facing the CAFE CROSSING lettering on the glass",
+  "why": "door positions and widths, mullion spacing, depth of the recess under the upper floors (street-level detail, players walk here)",
+  "priority": "high",
+  "check": "photo-requests/2.png",
+  "check_cam": "31.0,0,552.0,30.9,8,70"
+ },
+ {
+  "facade": "f4 Columbus Ave (E) face of the NE tower, ground floor and lobby",
+  "stand": [
+   43.7,
+   486.8
+  ],
+  "yaw": 107.7,
+  "what": "the base of the light-coloured tower along Columbus Ave: the residence lobby with its doors and canopy at the north end and the dark recessed ground floor, up to the third floor",
+  "landmark": "on the east side of Columbus Ave, opposite the tower lobby doors (the Ruggles/Columbus Ave busway side), facing west",
+  "why": "lobby door count and canopy form, recess depth and pier rhythm of the ground floor; the only references have strong sun glare",
+  "priority": "high",
+  "check": "photo-requests/3.png",
+  "check_cam": "43.7,0,486.8,107.7,10,70"
+ },
+ {
+  "facade": "f7 north face of the NW wing, ground floor",
+  "stand": [
+   -43.0,
+   488.5
+  ],
+  "yaw": 220.5,
+  "what": "the glazed ground floor of the red-brown wing facing the open lot: doors, the white piers, the dark panels at the west end, and the first two window rows",
+  "landmark": "on the path along the open lot north of the red-brown 8-storey wing, opposite its middle (the wing with the tall glazed lounge window)",
+  "why": "door positions, pier rhythm and the dark-panel section at the west end of the ground floor (references are behind a construction fence)",
+  "priority": "med",
+  "check": "photo-requests/4.png",
+  "check_cam": "-43.0,0,488.5,220.5,8,70"
+ },
+ {
+  "facade": "courtyard (SE) face of the NW wing and the SW tower NE face, above the podium",
+  "stand": [
+   -1.9,
+   564.3
+  ],
+  "yaw": 33.2,
+  "what": "looking north-west from Tremont St through the gap between the tall terracotta tower and the white wing: the upper floors of the courtyard faces behind the one-storey glass pavilion",
+  "landmark": "on the Tremont St sidewalk at the glass entrance pavilion between the terracotta tower and the low end of the white wing",
+  "why": "window rhythm and materials of the courtyard faces (no reference; modelled from the street faces)",
+  "priority": "low",
+  "check": "photo-requests/5.png",
+  "check_cam": "-1.9,0,564.3,33.2,32,70"
+ },
+ {
+  "facade": "north block (charcoal, 63 m) NE face and penthouse",
+  "stand": [
+   -30.0,
+   455.0
+  ],
+  "yaw": 183.0,
+  "what": "the dark grey block standing behind the red-brown wing, its window columns, and the dark penthouse on the wing roof",
+  "landmark": "in the open lot north-east of International Village, near Columbus Ave, looking south-west over the red-brown wing",
+  "why": "window positions on the charcoal faces and the penthouse (assumed)",
+  "priority": "low",
+  "check": "photo-requests/6.png",
+  "check_cam": "-30.0,0,455.0,183.0,28,70"
+ }
+]

@@ -1,0 +1,61 @@
+{
+ "building": "south",
+ "image": [
+  1280,
+  720
+ ],
+ "fixed": {
+  "eye": 2.3,
+  "hfov": 102.4
+ },
+ "guess": {
+  "x": -343.28,
+  "z": 334.63,
+  "eye": 2.3,
+  "yaw": 331.2,
+  "pitch": 17,
+  "hfov": 102.4
+ },
+ "points": [
+  [
+   "glazed column top, west",
+   "OUT",
+   15.437,
+   18.7,
+   670,
+   232
+  ],
+  [
+   "glazed column top, east",
+   "OUT",
+   12.437,
+   18.7,
+   740,
+   232
+  ],
+  [
+   "glazed column bottom, west",
+   "OUT",
+   15.437,
+   8.02,
+   668,
+   385
+  ],
+  [
+   "glazed column bottom, east",
+   "OUT",
+   12.437,
+   8.02,
+   742,
+   385
+  ],
+  [
+   "SE corner, ground",
+   "OUT",
+   0.0,
+   0.0,
+   1030,
+   565
+  ]
+ ]
+}

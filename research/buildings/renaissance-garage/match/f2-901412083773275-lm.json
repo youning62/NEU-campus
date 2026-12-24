@@ -1,0 +1,79 @@
+{
+ "image": [
+  2048,
+  1536
+ ],
+ "guess": {
+  "x": 171.98,
+  "z": 444.01,
+  "eye": 1.6,
+  "yaw": 52.9,
+  "pitch": 15,
+  "hfov": 67.4
+ },
+ "landmarks": [
+  {
+   "name": "SE face SW end (s 0), precast top 28.3",
+   "x": 54.0,
+   "z": 427.7,
+   "y": 28.3,
+   "u": 212,
+   "v": 1000
+  },
+  {
+   "name": "roof screen SW end (s 5.5), top 31.0",
+   "x": 57.69,
+   "z": 423.62,
+   "y": 31.0,
+   "u": 345,
+   "v": 922
+  },
+  {
+   "name": "central bay left edge (s 30), top 28.3",
+   "x": 74.12,
+   "z": 405.45,
+   "y": 28.3,
+   "u": 670,
+   "v": 985
+  },
+  {
+   "name": "central bay right edge (s 44), top 28.3",
+   "x": 83.51,
+   "z": 395.06,
+   "y": 28.3,
+   "u": 875,
+   "v": 990
+  },
+  {
+   "name": "central bay right edge (s 44), brick top 10.0",
+   "x": 83.51,
+   "z": 395.06,
+   "y": 10.0,
+   "u": 880,
+   "v": 1310
+  },
+  {
+   "name": "roof screen at east tower (s 74.45), top 31.0",
+   "x": 103.93,
+   "z": 372.48,
+   "y": 31.0,
+   "u": 1350,
+   "v": 965
+  },
+  {
+   "name": "SE face at east tower (s 74.45), brick top 10.0",
+   "x": 103.93,
+   "z": 372.48,
+   "y": 10.0,
+   "u": 1350,
+   "v": 1308
+  }
+ ],
+ "fixed": {
+  "hfov": 67.4,
+  "eye": 1.6,
+  "x": 158.11,
+  "z": 459.15
+ },
+ "_note": "free fit x 161.11 (rms 1.17%) puts the game camera inside the traffic-signal poles; x held 3 m west (rms 1.30%, still OK)"
+}

@@ -26,7 +26,7 @@ K = Kit(SLUG)
 P = K.mat('metal_panel_silver', '#c2c7ca', 0.45, 0.25)
 AL = K.mat('metal_aluminum_white', '#dadcdc', 0.4, 0.3)
 DK = K.mat('metal_dark_grey', '#2e3236', 0.5, 0.4)
-GL = K.mat('glass_teal', '#5e8a94', 0.12, 0.2)
+GL = K.mat('glass_teal', '#4f7779', 0.12, 0.2)
 IN = K.mat('glassLit_lobby_grey', '#3a4650', 0.1, 0.2)
 CL = K.mat('glassLit_kalwall_translucent', '#dfe3e1', 0.6)
 ROOF = K.mat('roof_membrane_grey', '#6c7174', 0.95)
@@ -136,9 +136,108 @@ def cap_ring(poly, h, skip=lambda F: False):
         rect(P, F, 0, F.len, h - PARA, h, -0.3, -1)                  # parapet inner face
 
 
+# ------------------------------------------------------------------ round 2 (lead review): sloped tops, east glazed volume, hall sweep
+def lerp_poly(pts, u):
+    """piecewise-linear profile [(u, y), ...] evaluated at u (clamped)"""
+    if u <= pts[0][0]: return pts[0][1]
+    for (u0, y0), (u1, y1) in zip(pts, pts[1:]):
+        if u <= u1: return y0 + (y1 - y0) * (u - u0) / (u1 - u0)
+    return pts[-1][1]
+
+
+def wall_sloped(m, F, u0, u1, y0, prof, holes=(), jt=True):
+    """wall from y0 up to a sloped top line prof [(u, y)] (u in this frame), with openings (u0, u1, y0, y1, recess, fill)
+    below the top line; sliced vertically at profile knots and opening edges"""
+    holes = list(holes)
+    cuts = sorted({u0, u1, *[k[0] for k in prof if u0 < k[0] < u1], *[h[0] for h in holes if u0 < h[0] < u1], *[h[1] for h in holes if u0 < h[1] < u1]})
+    for ua, ub in zip(cuts, cuts[1:]):
+        ta, tb = lerp_poly(prof, ua), lerp_poly(prof, ub)
+        cov = sorted([h for h in holes if h[0] <= ua + 1e-6 and h[1] >= ub - 1e-6], key=lambda h: h[2])
+        y = y0
+        for h in cov:
+            if h[2] > y: K.quad(F, m, 'n', ua, ub, y, h[2], 0, 0)
+            y = max(y, h[3])
+        if min(ta, tb) > y:
+            K.poly3(m, [F.L(ua, y, 0), F.L(ub, y, 0), F.L(ub, tb, 0), F.L(ua, ta, 0)], (F.n[0], 0, F.n[1]))
+    for (a, b, ya, yb, r, fill) in holes:
+        K.quad(F, m, 'r', a - 0.001, a, ya, yb, -r, 0); K.quad(F, m, 'l', b, b + 0.001, ya, yb, -r, 0)
+        K.quad(F, m, 'd', a, b, yb, yb + 0.001, -r, 0)
+        if ya > 0.05: K.quad(F, m, 'u', a, b, ya - 0.001, ya, -r, 0)
+        if fill: K.quad(F, fill, 'n', a, b, ya, yb, -r, -r)
+    if jt and m == P:   # 1 m joints up to the lowest point of the top line
+        joints(F, u0, u1, y0, min(lerp_poly(prof, u) for u in (u0, u1, *[k[0] for k in prof if u0 < k[0] < u1])), holes)
+
+
+def coping_sloped(F, u0, u1, prof, inner=True):
+    """white coping (8 cm, 0.35 inward / 5 cm proud) and parapet inner face along a sloped top line"""
+    cuts = sorted({u0, u1, *[k[0] for k in prof if u0 < k[0] < u1]})
+    for ua, ub in zip(cuts, cuts[1:]):
+        ta, tb = lerp_poly(prof, ua), lerp_poly(prof, ub)
+        K.poly3(AL, [F.L(ua, ta, 0.05), F.L(ub, tb, 0.05), F.L(ub, tb + 0.08, 0.05), F.L(ua, ta + 0.08, 0.05)], (F.n[0], 0, F.n[1]))
+        K.poly3(AL, [F.L(ua, ta + 0.08, 0.05), F.L(ub, tb + 0.08, 0.05), F.L(ub, tb + 0.08, -0.35), F.L(ua, ta + 0.08, -0.35)], (0, 1, 0))
+        if inner:
+            K.poly3(P, [F.L(ua, ta - PARA, -0.3), F.L(ub, tb - PARA, -0.3), F.L(ub, tb, -0.3), F.L(ua, ta, -0.3)], (-F.n[0], 0, -F.n[1]))
+
+
+def clip_half(poly, f):
+    """Sutherland-Hodgman: keep f(p) >= 0"""
+    out = []
+    for i in range(len(poly)):
+        A, B = poly[i], poly[(i + 1) % len(poly)]
+        fa, fb = f(A), f(B)
+        if fa >= 0: out.append(A)
+        if (fa >= 0) != (fb >= 0):
+            k = fa / (fa - fb); out.append((A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k))
+    return out
+
+
+def deck(poly, ufun, knots, yfun):
+    """roof deck over poly whose height is piecewise linear in ufun(p): split at knots, each piece planar"""
+    bounds = [-1e9] + list(knots) + [1e9]
+    for ua, ub in zip(bounds, bounds[1:]):
+        piece = clip_half(clip_half(poly, lambda p: ufun(p) - ua), lambda p: ub - ufun(p))
+        if len(piece) >= 3:
+            K.poly3(ROOF, [(x, yfun(ufun((x, z))), z) for x, z in piece], (0, 1, 0))
+
+
+# --- measured profiles (pose-solved Mapillary 2593308901093698 / 2219305359013298, see spec.md round 2)
+FR = Frame((268.5, 208.2), (278.6, 204.0))     # entrance front (SSE), a = west end
+FE1 = Frame((278.6, 204.0), (276.6, 197.4))    # east side, south part (a = SE corner)
+FE2 = Frame((276.6, 197.4), (275.1, 191.4))    # east side, north part
+FW = Frame((259.3, 199.8), (268.5, 208.2))     # alley side
+FJ = Frame((261.5, 197.3), (259.3, 199.8))     # short jog
+REC_F, REC_E = 2.5, 1.8
+FRONT_TOP = [(0.0, 12.56), (2.07, 12.13), (5.07, 11.26), (7.61, 10.36), (10.94, 10.3)]   # front face top line (u along FR)
+H_FW, H_FE = 12.56, 10.3
+def u_fr(p): return (p[0] - FR.a[0]) * FR.t[0] + (p[1] - FR.a[1]) * FR.t[1]
+# hall: east wall top profile vs z, back-projected from Mapillary 2219305359013298 (GPS pose) on the east wall plane:
+# 19.3 in the north, falling to a low point ~7.6 near z 179, low to z 184.5, then a white SE box rising to ~18.2 at the corner.
+# The roof behind slopes down to it over a 6 m strip (Esri: the hall roof reads continuous).
+EAST_PROF = [(163.3, 19.3), (165.0, 19.3), (179.0, 7.6), (184.5, 7.6), (187.5, 15.5), (191.4, 18.2)]
+def h_east(z): return lerp_poly(EAST_PROF, z)
+EAST_H = [(271.83, 163.3), (271.9, 166.9), (272.3, 172.6), (272.9, 178.3), (273.8, 184.7), (275.1, 191.4)]
+def x_on_east(z):
+    for (x0, z0), (x1, z1) in zip(EAST_H, EAST_H[1:]):
+        if z <= z1: return x0 + (x1 - x0) * (z - z0) / (z1 - z0)
+    return EAST_H[-1][0]
+ZS = sorted({163.3, 191.4, *[p_[1] for p_ in EAST_H], *[k[0] for k in EAST_PROF], *[163.3 + 1.0 * k for k in range(1, 28)]})
+ZS = [z for z in ZS if 163.3 <= z <= 191.4]
+EAST_PTS = [(x_on_east(z), z) for z in ZS]       # fine east curve, north -> south
+VALLEY_W = 6.0
+INNER = [(x - VALLEY_W, z) for x, z in EAST_PTS]
+SE = (275.1, 191.4)
+GL_EAST = (0.4, 8.9)                             # east glazed volume along the east side, metres from the SE corner
+EG_OUT, EG_IN = 0.3, -1.3                        # its outer face (proud) and inner face (w along FE1/FE2)
+EG_Y = (5.4, 5.9, 7.1, 13.2, 13.9)               # white base band, soffit, glass bottom, glass top, top
+
 # ------------------------------------------------------------------ roofs
-for poly, h in ((WING, H_WING), (HALL, H_HALL), (FRONT, H_FRONT)):
-    K.flat(ROOF, poly, h - PARA)
+K.flat(ROOF, WING, H_WING - PARA)
+HALL_FLAT = [(257.0, 163.3)] + INNER + [(259.0, 194.2)]
+K.flat(ROOF, HALL_FLAT, H_HALL - PARA)
+for (A, B), (Ai, Bi) in zip(zip(EAST_PTS, EAST_PTS[1:]), zip(INNER, INNER[1:])):   # valley roof strip
+    K.poly3(ROOF, [(A[0], h_east(A[1]) - PARA, A[1]), (B[0], h_east(B[1]) - PARA, B[1]), (Bi[0], H_HALL - PARA, Bi[1]), (Ai[0], H_HALL - PARA, Ai[1])], (0, 1, 0))
+deck([(259.0, 194.2), (275.1, 191.4), (276.6, 197.4), (278.6, 204.0), (268.5, 208.2), (259.3, 199.8), (261.5, 197.3)],
+     u_fr, [k[0] for k in FRONT_TOP], lambda u: lerp_poly(FRONT_TOP, u) - PARA)
 
 # ------------------------------------------------------------------ 14 m wing (north part + west wing)
 def is_nw(F): return abs(F.s[0] - 237.4) < 0.2 and abs(F.e[0] - 263.3) < 0.2
@@ -147,15 +246,15 @@ def is_nw(F): return abs(F.s[0] - 237.4) < 0.2 and abs(F.e[0] - 263.3) < 0.2
 for i, F in enumerate(ring(WING)):
     if i == 0:      # north wall (no imagery): service door, louvre, high strip window
         wall(P, F, 0, F.len, 0, H_WING, [(2.0, 3.8, 0, 2.6, 0.15, DK), (5.0, 7.6, 1.2, 2.8, 0.1, 'louver'), (1.5, 8.0, 10.6, 11.6, 0.15, GL)])
-        mullions(AL, F, 1.5, 8.0, 10.6, 11.6, -0.15, 5)
+        mullions(DK, F, 1.5, 8.0, 10.6, 11.6, -0.15, 5, mw=0.05, md=0.06)
     elif i == 1:    # east wall of the north part (start of the curve): panels over the dark glazed band
         wall(P, F, 0, F.len, BAND, H_WING, [(3.0, 9.5, 4.2, 5.0, 0.15, GL), (6.2, 7.4, 8.6, 9.8, 0.15, GL)])
-        mullions(AL, F, 3.0, 9.5, 4.2, 5.0, -0.15, 5, mw=0.05, md=0.06)
-        mullions(AL, F, 6.2, 7.4, 8.6, 9.8, -0.15, 1, mw=0.05, md=0.06)
+        mullions(DK, F, 3.0, 9.5, 4.2, 5.0, -0.15, 5, mw=0.05, md=0.06)
+        mullions(DK, F, 6.2, 7.4, 8.6, 9.8, -0.15, 1, mw=0.05, md=0.06)
     elif i == 5:    # SW alley wall (no imagery): two service doors, louvres
         wall(P, F, 0, F.len, 0, H_WING, [(4.0, 5.8, 0, 2.6, 0.15, DK), (14.0, 17.0, 0, 3.2, 0.15, DK),
                                          (20.0, 23.0, 6.0, 7.8, 0.1, 'louver'), (8.0, 11.0, 6.0, 7.8, 0.1, 'louver')])
-        for (a, b, hh) in ((4.0, 5.8, 2.6), (14.0, 17.0, 3.2)):   # door canopies / frames
+        for (a, b, hh) in ((4.0, 5.8, 2.6), (14.0, 17.0, 3.2)):
             fbox(DK, F, a - 0.15, b + 0.15, hh, hh + 0.12, 0, 0.6)
 cap_ring(WING, H_WING, lambda F: is_nw(F) or F.s[0] in (271.83, 257.0, 259.0))
 
@@ -165,65 +264,76 @@ for i in range(len(EAST) - 1):
     F = Frame(EAST[i + 1], EAST[i])
     rect(IN, F, 0, F.len, 0, BAND, -0.5)
     horiz(P, F, 0, F.len, BAND, -0.5, 0, -1)
-    n = max(1, round(F.len / 1.6))
-    mullions(DK, F, 0, F.len, 0, BAND, -0.5, n, [2.6], 0.08, 0.08)
-    fbox(AL, F, 0, F.len, BAND - 0.04, BAND + 0.12, 0, 0.05)      # band fascia flashing
+    mullions(DK, F, 0, F.len, 0, BAND, -0.5, max(1, round(F.len / 1.6)), [2.6], 0.08, 0.08)
+    fbox(AL, F, 0, F.len, BAND - 0.04, BAND + 0.12, 0, 0.05)
 
-# ------------------------------------------------------------------ court hall (19.3 m)
-U = 0.0
+# ------------------------------------------------------------------ court hall: curved east wall with the valley, south face, others
+for N_, S_ in zip(EAST_PTS, EAST_PTS[1:]):
+    F = Frame(S_, N_)                            # outward east; u = 0 at the south end
+    prof = [(0.0, h_east(S_[1])), (F.len, h_east(N_[1]))]
+    zm = (N_[1] + S_[1]) / 2
+    holes = []
+    if min(prof[0][1], prof[1][1]) >= H_HALL - 0.01: holes.append((0, F.len, 14.0, 18.6, 0.12, CL))
+    if 166.5 < zm < 186.0 and min(prof[0][1], prof[1][1]) > 5.6: holes.append((0.0, F.len, 4.2, 5.0, 0.15, GL))   # long low strip window
+    wall_sloped(P, F, 0, F.len, BAND, prof, holes)
+    coping_sloped(F, -0.02, F.len + 0.02, prof)
+    for h in holes:
+        if h[5] is CL: mullions(AL, F, 0, F.len, 14.0, 18.6, -0.12, max(1, round(F.len / 1.8)), [16.3], 0.06, 0.06)
+        else: mullions(DK, F, 0, F.len, 4.2, 5.0, -0.15, 1, [], 0.05, 0.06)
 for F in ring(HALL):
     east = F.s[0] >= 271.8 and F.e[0] >= 271.8 and F.s[1] < F.e[1] and F.s[1] >= 163.3
-    if east:        # curved east face: panels above the ground band, clerestory band at the top, small square window
-        holes = [(0, F.len, 16.8, 18.6, 0.12, CL)]
-        mid = U + F.len / 2
-        if abs(mid - 14.5) < F.len / 2: holes.append((F.len / 2 - 0.6, F.len / 2 + 0.6, 9.4, 10.6, 0.2, GL))
-        wall(P, F, 0, F.len, BAND, H_HALL, holes)
-        mullions(AL, F, 0, F.len, 16.8, 18.6, -0.12, max(1, round(F.len / 1.8)), [], 0.06, 0.06)
-        U += F.len
-    elif F.s[0] == 275.1:   # south face above the entrance block: clerestory band
-        wall(P, F, 0, F.len, H_FRONT - PARA, H_HALL, [(0.6, F.len - 0.6, 14.0, 18.6, 0.15, CL)])
-        mullions(AL, F, 0.6, F.len - 0.6, 14.0, 18.6, -0.15, round((F.len - 1.2) / 1.8), [16.3], 0.07, 0.07)
-    else:           # north + west faces above the 14 m wing
+    if east: continue
+    if F.s[0] == 275.1:     # south face above the entrance block: clerestory band; top drops to the SE box (18.2) over the last 6 m
+        uc = F.len - 6.1
+        prof = [(0.0, H_HALL), (uc, H_HALL), (F.len, h_east(191.4))]
+        wall_sloped(P, F, 0, F.len, H_FE - PARA, prof, [(0.6, uc - 0.4, 14.0, 18.6, 0.15, CL)])
+        mullions(AL, F, 0.6, uc - 0.4, 14.0, 18.6, -0.15, round((uc - 1.0) / 1.8), [16.3], 0.07, 0.07)
+        coping_sloped(F, -0.05, F.len + 0.05, prof)
+    else:                   # north + west faces above the 14 m wing
         wall(P, F, 0, F.len, H_WING - PARA, H_HALL, [])
-cap_ring(HALL, H_HALL)
+        fbox(AL, F, -0.05, F.len + 0.05, H_HALL, H_HALL + 0.08, -0.35, 0.05)
+        rect(P, F, 0, F.len, H_HALL - PARA, H_HALL, -0.3, -1)
 
-# ------------------------------------------------------------------ entrance block (raised box over the recessed lobby)
-FR = Frame((268.5, 208.2), (278.6, 204.0))     # entrance front (SSE), a = west end
-FE1 = Frame((278.6, 204.0), (276.6, 197.4))    # east side, south part
-FE2 = Frame((276.6, 197.4), (275.1, 191.4))    # east side, north part
-FW = Frame((259.3, 199.8), (268.5, 208.2))     # alley side
-FJ = Frame((261.5, 197.3), (259.3, 199.8))     # short jog
-REC_F, REC_E = 2.5, 1.8
-wall(P, FR, 0, FR.len, SOFFIT, H_FRONT, [(1.1, 10.75, GLASS0, GLASS1, 0.18, GL), (0.4, 1.0, GLASS0, GLASS1, 0.18, GL),
-                                         (0.4, 1.6, 10.6, 12.1, 0.18, GL)])
-mullions(AL, FR, 1.1, 10.75, GLASS0, GLASS1, -0.18, 7, [TRANSOM])
-mullions(AL, FR, 0.4, 1.0, GLASS0, GLASS1, -0.18, 1, [TRANSOM])
-mullions(AL, FR, 0.4, 1.6, 10.6, 12.1, -0.18, 2, [11.35])
-# stair behind the west end of the curtain: stringers + treads read through the glass
-for (ua, ya, ub, yb) in ((1.15, 6.1, 3.6, 7.9), (3.6, 7.9, 1.15, 9.7), (1.15, 9.7, 1.8, 10.1)):
-    n = 10
-    for k in range(n):
-        u = ua + (ub - ua) * (k + 0.5) / n; y = ya + (yb - ya) * (k + 0.5) / n; hw = abs(ub - ua) / n / 2
-        fbox(AL, FR, u - hw - 0.02, u + hw + 0.02, y - 0.05, y + 0.05, -0.6, -0.15)
-    L = math.hypot(ub - ua, yb - ya)
-    # stringer as a thin slanted plate (tri strip in the facade frame)
-    K.poly3(DK, [FR.L(ua, ya - 0.18, -0.2), FR.L(ub, yb - 0.18, -0.2), FR.L(ub, yb - 0.02, -0.2), FR.L(ua, ya - 0.02, -0.2)])
-fbox(AL, FR, 0, FR.len, GLASS1 + 0.05, GLASS1 + 0.25, 0, 0.08)
-fbox(AL, FR, 0, FR.len, SOFFIT, SOFFIT + 0.18, 0, 0.06)
-# fascia lettering: "SquashBusters at Northeastern", dark letters ~0.35 m caps spanning u 1.5-9.4 (photos)
-K.text(FR, DK, 'SquashBusters at Northeastern', 5.45, 4.95, 0.35, d=0.03, w=0.0, width=7.9)
-# east side: curtain band wraps the corner, then panels; overhanging top slab
-wall(P, FE1, 0, FE1.len, SOFFIT, H_FRONT, [(0.0, 5.6, GLASS0, GLASS1, 0.18, GL)])
-mullions(AL, FE1, 0.0, 5.6, GLASS0, GLASS1, -0.18, 4, [TRANSOM])
-fbox(AL, FE1, 0, FE1.len, SOFFIT, SOFFIT + 0.18, 0, 0.06)
-wall(P, FE2, 0, FE2.len, SOFFIT, H_FRONT, [])
-fbox(AL, FE2, 0, FE2.len, SOFFIT, SOFFIT + 0.18, 0, 0.06)
-fbox(AL, FE1, -0.6, FE1.len, H_FRONT - 0.05, H_FRONT + 0.25, 0, 0.7)
-# alley sides (no imagery): full height, service door
-wall(P, FW, 0, FW.len - REC_F * 1.1, 0, H_FRONT, [(3.0, 4.8, 0, 2.6, 0.15, DK)])
-wall(P, FW, FW.len - REC_F * 1.1, FW.len, SOFFIT, H_FRONT, [])
-wall(P, FJ, 0, FJ.len, 0, H_FRONT, [])
-cap_ring(FRONT, H_FRONT, lambda F: F.s[0] == 259.0)
+# ------------------------------------------------------------------ entrance block: sloped front, raised over the recessed lobby
+# front face: curtain band 6.1-10.1 (7 modules, transom 7.5), stair slot, stair-head window; top line FRONT_TOP
+wall_sloped(P, FR, 0, FR.len, SOFFIT, FRONT_TOP, [(1.1, 10.75, GLASS0, GLASS1, 0.18, GL), (0.4, 1.0, GLASS0, GLASS1, 0.18, IN),
+                                                   (0.3, 1.4, 10.2, 11.95, 0.18, GL)])
+coping_sloped(FR, -0.05, FR.len + 0.05, FRONT_TOP)
+mullions(DK, FR, 1.1, 10.75, GLASS0, GLASS1, -0.18, 7, [TRANSOM], 0.05, 0.06)    # thin dark mullions (photo)
+mullions(DK, FR, 0.4, 1.0, GLASS0, GLASS1, -0.18, 1, [GLASS0 + 0.5 * k for k in range(1, 8)], 0.04, 0.05)   # slot bars
+mullions(DK, FR, 0.3, 1.4, 10.2, 11.95, -0.18, 2, [11.07], 0.05, 0.06)
+fbox(P, FR, 0.25, FR.len, GLASS1, GLASS1 + 0.2, 0, 0.25)          # heavy surround head over the band
+fbox(P, FR, 0.95, 1.1, GLASS0, GLASS1, 0, 0.12)                   # surround jamb between slot and band
+fbox(P, FR, 0, FR.len, SOFFIT, GLASS0, 0, 0.12)                   # projecting fascia panel under the band
+fbox(AL, FR, 0, FR.len, SOFFIT, SOFFIT + 0.12, 0.12, 0.16)        # fascia bottom lip
+K.text(FR, DK, 'SquashBusters at Northeastern', 5.45, 4.95, 0.35, d=0.03, w=0.12, width=7.9)
+# east side walls of the block (mostly behind the glazed volume), alley sides, copings
+for Fe in (FE1, FE2):
+    wall(P, Fe, 0, Fe.len, SOFFIT, H_FE, [])
+    fbox(AL, Fe, 0, Fe.len, SOFFIT, SOFFIT + 0.18, 0, 0.06)
+    fbox(AL, Fe, -0.05, Fe.len + 0.05, H_FE, H_FE + 0.08, -0.35, 0.05); rect(P, Fe, 0, Fe.len, H_FE - PARA, H_FE, -0.3, -1)
+wall(P, FW, 0, FW.len - REC_F * 1.1, 0, H_FW, [(3.0, 4.8, 0, 2.6, 0.15, DK)])
+wall(P, FW, FW.len - REC_F * 1.1, FW.len, SOFFIT, H_FW, [])
+wall(P, FJ, 0, FJ.len, 0, H_FW, [])
+for Fa in (FW, FJ):
+    fbox(AL, Fa, -0.05, Fa.len + 0.05, H_FW, H_FW + 0.08, -0.35, 0.05); rect(P, Fa, 0, Fa.len, H_FW - PARA, H_FW, -0.3, -1)
+
+# ------------------------------------------------------------------ east glazed volume (white-framed glass box, 7.1-13.2)
+segs = [(FE1, GL_EAST[0], FE1.len), (FE2, 0.0, GL_EAST[1] - FE1.len)]
+for (Fe, ua, ub) in segs:
+    y_band, y_sof, y_g0, y_g1, y_top = EG_Y
+    Fo = Frame((Fe.a[0] + Fe.n[0] * EG_OUT, Fe.a[1] + Fe.n[1] * EG_OUT), (Fe.a[0] + Fe.n[0] * EG_OUT + Fe.t[0] * Fe.len, Fe.a[1] + Fe.n[1] * EG_OUT + Fe.t[1] * Fe.len))
+    wall(AL, Fo, ua, ub, y_sof, y_top, [(ua + (0.25 if Fe is FE1 else 0.0), ub - (0.25 if Fe is FE2 else 0.0), y_g0, y_g1, 0.12, GL)], jt=False)
+    ga, gb = ua + (0.25 if Fe is FE1 else 0.0), ub - (0.25 if Fe is FE2 else 0.0)
+    mullions(DK, Fo, ga, gb, y_g0, y_g1, -0.12, max(1, round((gb - ga) / 1.35)), [10.15], 0.05, 0.06)
+    K.quad(Fe, AL, 'd', ua, ub, y_sof, y_sof + 0.001, EG_IN, EG_OUT)                    # soffit
+    fbox(AL, Fe, ua, ub, y_band, y_sof, EG_OUT - 0.05, EG_OUT + 0.12)                    # white base band
+    K.quad(Fe, ROOF, 'u', ua, ub, y_top - 0.001, y_top, EG_IN, EG_OUT)                    # roof
+    fbox(AL, Fe, ua - 0.03, ub + 0.03, y_top, y_top + 0.08, EG_IN, EG_OUT + 0.05)        # coping
+    K.quad(Fe, AL, 's', ua, ub, H_FE, y_top, EG_IN, EG_IN)                                # inner face above the block roof
+K.quad(FE1, P, 'l', GL_EAST[0], GL_EAST[0] + 0.001, EG_Y[1], EG_Y[4], EG_IN, EG_OUT)  # south end (seen over the front)
+K.quad(FE1, IN, 'l', GL_EAST[0] - 0.01, GL_EAST[0] - 0.009, H_FE + 0.25, EG_Y[3], EG_IN + 0.15, EG_OUT - 0.15)
+K.quad(FE2, AL, 'r', GL_EAST[1] - FE1.len - 0.001, GL_EAST[1] - FE1.len, EG_Y[1], EG_Y[4], EG_IN, EG_OUT)   # north end
 
 # recessed ground floor: lobby glazing with mullions + entrance doors
 G = offset_ring(FULL, [0, 0, 0, 0, 0, 0, 0, REC_E, REC_E, REC_F, 0, 0, 0, 0])
@@ -231,26 +341,22 @@ lobby = G[8:12]
 for i in range(len(lobby) - 1):
     F = Frame(lobby[i + 1], lobby[i])
     rect(IN, F, 0, F.len, 0, SOFFIT, 0)
-    n = max(1, round(F.len / 1.5))
-    mullions(DK, F, 0, F.len, 0, SOFFIT, 0, n, [2.7], 0.08, 0.08)
+    mullions(DK, F, 0, F.len, 0, SOFFIT, 0, max(1, round(F.len / 1.5)), [2.7], 0.08, 0.08)
 F = Frame(lobby[-1], lobby[-2]); uc = F.len * 0.55
 fbox(DK, F, uc - 1.0, uc + 1.0, 2.45, 2.7, 0, 0.14)
 for u in (uc - 1.0, uc, uc + 1.0): fbox(DK, F, u - 0.06, u + 0.06, 0, 2.45, 0, 0.14)
-for s in (-1, 1):
-    fbox(DK, F, uc + s * 0.5 - 0.45, uc + s * 0.5 + 0.45, 0, 0.25, 0, 0.1)
-    fbox(AL, F, uc + s * 0.14 - 0.025, uc + s * 0.14 + 0.025, 0.8, 1.6, 0.12, 0.18)
-# soffit over the recess
+for s_ in (-1, 1):
+    fbox(DK, F, uc + s_ * 0.5 - 0.45, uc + s_ * 0.5 + 0.45, 0, 0.25, 0, 0.1)
+    fbox(AL, F, uc + s_ * 0.14 - 0.025, uc + s_ * 0.14 + 0.025, 0.8, 1.6, 0.12, 0.18)
 outer = [(268.5, 208.2), (278.6, 204.0), (276.6, 197.4), (275.1, 191.4)]
 K.flat(SOFF, list(lobby) + outer, SOFFIT, up=False)
-# round columns under the front edge + SE corner, corner mast, canted blade
+# round columns under the front edge + SE corner, canted blade springing from the SE corner at the block top
 for u in (2.1, 8.6):
     p = FR.L(u, 0, -0.45); K.cyl(AL, p[0], p[2], 0.22, 0, SOFFIT, seg=14, top=False)
 p = FE1.L(1.0, 0, -0.45); K.cyl(AL, p[0], p[2], 0.22, 0, SOFFIT, seg=14, top=False)
-p = FR.L(FR.len - 0.1, 0, 0.1); K.box(AL, p[0], p[2], 0.22, 0.22, SOFFIT, H_FRONT + 1.0, ang=math.atan2(FR.t[1], FR.t[0]))
-c = FR.L(FR.len, H_FRONT, 0); d = FE1.n; a = 0.6
-o = (c[0] - FR.t[0] * 0.65, c[1] - 0.2, c[2] - FR.t[1] * 0.65)
+c = FR.L(FR.len - 0.3, H_FE, -0.5); d = FE1.n; a = 0.8
 X = (math.cos(a) * d[0], math.sin(a), math.cos(a) * d[1]); Yv = (-math.sin(a) * d[0], math.cos(a), -math.sin(a) * d[1]); Z = (-d[1], 0, d[0])
-K.obox(AL, o, X, Yv, Z, 0, 2.6, -0.15, 0.15, -0.65, 0.65)
+K.obox(AL, c, X, Yv, Z, 0, 3.4, -0.15, 0.15, -0.5, 0.5)
 
 # ------------------------------------------------------------------ rooftop equipment (BPDA ortho): 3 AHUs on the west wing
 t, nrm, o2 = (0.69, -0.72), (0.72, 0.69), (237.4, 176.4)

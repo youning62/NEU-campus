@@ -72,3 +72,22 @@ glass #28323c (`glassLitCargill`), paving #b4aea4, mural navy #2c3550 / teal #2f
 - The full inscription over the entrance: f2_0 reads "…MAS E CARGILL HAL…" (first letters hidden by a pole), so only
   CARGILL HALL is modelled. The text around the oculus ring is illegible and left plain.
 - The OSM footprint leaves ~2 m to Stearns Center; no shared wall.
+
+## Round 2 (lead review 2026-12-23): solved poses and fixes
+Compare cameras solved with `pose_fit.py`; landmark files and poses in `match/`.
+
+| compare | photo | rms | verdict | game cam |
+|---|---|---|---|---|
+| west-portal | Mapillary 1220990140617654 | 0.44 % | OK | -233.96,0.62,93.17,264.4,7.8,70.0 |
+| nnw-slate | Mapillary 1857200421968295 | 1.20 % | OK | -211.51,0.62,79.65,204.3,10.9,70.0 |
+
+Fixes:
+- **Slate colour**: warm grey #5e5955 / #6d6863 (joints #353230), replacing the purple-tinted round-1 values.
+- **Oculus** (f2_0, f2_2): inside the raised ring, a stone hood fills the upper part, a crescent ("smile") glazed band
+  crosses the middle with a metal grille (7 mullions + mid rail), and a ring of 12 stone voussoirs (the lettered
+  band, text illegible) sits on a dark fill below.
+- **NNW face** (f1_1 solve): its east corner is 4.5 m tall (was 6.0), slate courses are 0.9 m (panels 1.0 x 0.9 m).
+- GLB now 7,481 tris / 13 materials.
+
+Compares `compare-north-huntington-*` and `compare-terrace-mural-*` were removed (not solved). Photo requests:
+`photo-requests.json` (+ game views in `photo-requests/`).

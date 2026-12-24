@@ -1,0 +1,54 @@
+[
+ {
+  "facade": "f4 NW face (busway side)",
+  "stand": [
+   40.0,
+   367.0
+  ],
+  "yaw": 228,
+  "what": "the long north-west wall of the garage facing the Ruggles busway, the whole length if possible, with the roofline",
+  "landmark": "at the Ruggles station busway, on the platform edge closest to the garage, about 15 m from the long garage wall, facing it",
+  "why": "no reference: bay count (8 assumed), spandrel shape, ground floor",
+  "priority": "high",
+  "shot": "photo-requests/1.png"
+ },
+ {
+  "facade": "f1 south stair tower front",
+  "stand": [
+   61.0,
+   439.7
+  ],
+  "yaw": 50,
+  "what": "the glass stair tower with the red canopy at the Ruggles end of the garage, square on, full height",
+  "landmark": "on the plaza in front of the glass stair tower with the red canopy and double doors (Ruggles side of the garage), about 15 m back",
+  "why": "Mapillary only has close upward views: fin spacing, frame colour, pilaster widths",
+  "priority": "high",
+  "shot": "photo-requests/2.png"
+ },
+ {
+  "facade": "f3 east stair tower + NE face",
+  "stand": [
+   116.5,
+   350.9
+  ],
+  "yaw": 138,
+  "what": "the dark glass stair tower at the Columbus Ave / Tremont corner and the open-deck wall beside it, full height",
+  "landmark": "on the sidewalk of the street on the north-east side of the garage, opposite the dark glass stair tower, about 20 m away",
+  "why": "only oblique views: mullion grid, door and canopy, NE storefront",
+  "priority": "med",
+  "shot": "photo-requests/3.png"
+ },
+ {
+  "facade": "f0 SW drum + slit face",
+  "stand": [
+   25.0,
+   450.0
+  ],
+  "yaw": 324,
+  "what": "the rounded concrete end of the garage and the flat wall with long horizontal slits next to it",
+  "landmark": "on the Ruggles station side of the garage, by the path to the station entrance, looking at the rounded garage corner",
+  "why": "far views only: slit rows, joints, service opening",
+  "priority": "low",
+  "shot": "photo-requests/4.png"
+ }
+]

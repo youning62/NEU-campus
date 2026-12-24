@@ -19,7 +19,7 @@ E0, E1, E2 = (-99.0, 98.9), (0.4774, 0.8787), (-0.8787, 0.4774)
 G = lambda u, v: (E0[0] + u * E1[0] + v * E2[0], E0[1] + u * E1[1] + v * E2[1])
 UL, VL = 38.6, 31.5
 ROOF, COP0, TOP = 18.0, 18.85, 19.1
-PAV = dict(u0=UL, u1=UL + 5.0, v0=0.0, v1=6.8, glass=4.7, top=5.35, over=0.9)
+PAV = dict(u0=UL, u1=UL + 5.0, v0=0.0, v1=5.0, glass=4.7, top=5.35, over=0.9)
 TER = dict(u0=-3.0, u1=0.0, v0=4.5, v1=31.5, y=1.05, stair_v0=1.7, risers=7)
 
 fl.reset_scene()
@@ -82,8 +82,8 @@ face(G(UL, 0), G(0, 0), 13, 4.3)
 face(G(0, 0), G(0, VL), 10, 4.5, z0=TER['y'] + 0.45)
 # west: a = N corner, 13 strips centred
 face(G(0, VL), G(UL, VL), 13, 4.3)
-# south: a = W corner, 10 strips from 3.0; strip 10 (centre 25.5) stands on the pavilion roof
-face(G(UL, VL), G(UL, 0), 10, 3.0, z0_of=lambda i: PAV['top'] + 0.25 if i == 9 else SZ0)
+# south: a = W corner, 10 strips centred (first 4.5, round-2 solved pose match/f1_0.json); strip 10 (centre 27.0) stands on the pavilion roof
+face(G(UL, VL), G(UL, 0), 10, 4.5, z0_of=lambda i: PAV['top'] + 0.25 if i == 9 else SZ0)
 
 # roof membrane + parapet top inside
 inner = [G(0.3, 0.3), G(UL - 0.3, 0.3), G(UL - 0.3, VL - 0.3), G(0.3, VL - 0.3)]
@@ -131,8 +131,8 @@ for k, f in enumerate(pf):
     n = max(1, round(L / 1.25))
     mul = [L * i / n for i in range(1, n)]
     door = None
-    if k == 1:                                   # door centre 4.1 m from the Forsyth edge
-        dc = L - 4.1
+    if k == 1:                                   # door centre 2.9 m from the Forsyth edge (solved south pose, round 2)
+        dc = L - 2.9
         door = (dc - 0.95, dc + 0.95)
         mul = [m for m in mul if not (door[0] - 0.3 < m < door[1] + 0.3)] + [door[0], door[1]]
     # curb (0.25 m dark base rail) and head rail; glass between mullions

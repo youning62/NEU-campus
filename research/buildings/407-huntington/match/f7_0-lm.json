@@ -1,0 +1,77 @@
+{
+ "image": [
+  1280,
+  720
+ ],
+ "_ref": "research/buildings/407-huntington/mapillary/f7_0_1696213638840980.jpg (Mapillary pano reprojection, vfov 70)",
+ "fixed": {
+  "eye": 2.3,
+  "hfov": 102.4
+ },
+ "guess": {
+  "x": -227.21,
+  "z": 58.42,
+  "eye": 2.3,
+  "yaw": 333.4,
+  "pitch": 16.9,
+  "hfov": 102.4
+ },
+ "landmarks": [
+  {
+   "name": "f7 ground window u 3.6, centre y 2.8",
+   "x": -222.95,
+   "z": 36.76,
+   "y": 2.8,
+   "u": 562,
+   "v": 487
+  },
+  {
+   "name": "f7 ground window u 6.9, centre y 2.8",
+   "x": -219.98,
+   "z": 38.18,
+   "y": 2.8,
+   "u": 632,
+   "v": 487
+  },
+  {
+   "name": "f7 ground window u 12.3, centre y 2.8",
+   "x": -215.11,
+   "z": 40.52,
+   "y": 2.8,
+   "u": 755,
+   "v": 487
+  },
+  {
+   "name": "f7 ground window u 15.4, centre y 2.8",
+   "x": -212.31,
+   "z": 41.86,
+   "y": 2.8,
+   "u": 822,
+   "v": 487
+  },
+  {
+   "name": "f7 arched entrance crown u 9.6, centre y 4.0",
+   "x": -217.54,
+   "z": 39.35,
+   "y": 4.0,
+   "u": 695,
+   "v": 462
+  },
+  {
+   "name": "f7 floor-4 window u 3.6, centre y 10.85",
+   "x": -222.95,
+   "z": 36.76,
+   "y": 10.85,
+   "u": 565,
+   "v": 297
+  },
+  {
+   "name": "f7 floor-4 window u 6.9, centre y 10.85",
+   "x": -219.98,
+   "z": 38.18,
+   "y": 10.85,
+   "u": 630,
+   "v": 297
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+[
+ {
+  "facade": "f1/f2 SE end at Leon St: T-rex mural wall + exterior stair",
+  "stand": [
+   -155.0,
+   342.0
+  ],
+  "feet_y": 0.0,
+  "yaw": 75,
+  "what": "the whole brick mural wall from the West Village Garage on the left to where it drops low by the glass on the right, including the top edge of the wall and the stair rail behind it; step back far enough to get the wall's full length in one frame, level camera",
+  "landmark": "on the east sidewalk of Leon Street, directly across the street from the big dinosaur (T-rex) mural on the back of Behrakis, next to the 'WEST VILLAGE GARAGE' lettering on the opposite side",
+  "why": "the close Mapillary views cannot be solved against the model: the photos suggest the mural wall is a flat plane facing Leon St with a step in its top, the model curves it along the glass arc. Need wall plan shape, top profile and stair layout.",
+  "priority": "high"
+ },
+ {
+  "facade": "f0 SW face over the West Village Garage roof courtyard",
+  "stand": [
+   -207.1,
+   350.9
+  ],
+  "feet_y": 8.7,
+  "yaw": 331.5,
+  "what": "the glass wall of Behrakis that faces the garage-roof courtyard, from the roof deck, whole width, bottom (deck level) to the roofline",
+  "landmark": "on the roof-deck courtyard above the West Village Garage, reached by the outdoor stair behind the dinosaur mural on Leon St; stand in the middle of the deck with your back to West Village E",
+  "why": "no reference at all: the face is modelled as the same curtain wall as the street faces (unverified bay count, base and any doors onto the deck)",
+  "priority": "med"
+ },
+ {
+  "facade": "f6 west face between the NW corner and West Village E",
+  "stand": [
+   -228.5,
+   305.4
+  ],
+  "feet_y": 0.0,
+  "yaw": 260,
+  "what": "the short (15 m) west wall of Behrakis, full height, including the ground storey and whatever links it to West Village E",
+  "landmark": "in the walkway between the west end of Behrakis and West Village E, entered from Centennial Common at the north-west corner of Behrakis (the corner with the round silver columns), facing the Behrakis wall",
+  "why": "no reference: modelled as curtain wall over a flush ground storey (unverified)",
+  "priority": "med"
+ },
+ {
+  "facade": "crown / roof screen (all sides)",
+  "stand": [
+   -150.0,
+   270.0
+  ],
+  "feet_y": 0.0,
+  "yaw": 125,
+  "what": "zoomed shot of the top two glass rows and the light grille band on top of the building (the crown), plus anything visible behind it",
+  "landmark": "on Centennial Common, at the north-east corner near the Forsyth St / Leon St crossing, looking back at the curved glass Behrakis building",
+  "why": "the grille crown's height, tilt and spacing are from BPDA + distant photos; the 2026 photos show it lower and finer than modelled",
+  "priority": "low"
+ }
+]

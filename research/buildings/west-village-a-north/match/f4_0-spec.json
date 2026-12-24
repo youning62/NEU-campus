@@ -1,0 +1,101 @@
+{
+ "building": "north",
+ "image": [
+  1280,
+  720
+ ],
+ "guess": {
+  "x": -306.85,
+  "z": 197.43,
+  "eye": 2.3,
+  "yaw": 208,
+  "pitch": 15,
+  "hfov": 102.4
+ },
+ "points": [
+  [
+   "portal head, east jamb",
+   "outer",
+   29.0,
+   9.5,
+   460,
+   392
+  ],
+  [
+   "portal head, west jamb",
+   "outer",
+   18.6,
+   9.5,
+   743,
+   392
+  ],
+  [
+   "bay unit 4-5 bottom, east",
+   "outer",
+   26.14,
+   11.23,
+   542,
+   350
+  ],
+  [
+   "bay unit 4-5 bottom, west",
+   "outer",
+   21.86,
+   11.23,
+   660,
+   350
+  ],
+  [
+   "bay unit 4-5 top, east",
+   "outer",
+   26.14,
+   16.37,
+   545,
+   235
+  ],
+  [
+   "bay unit 4-5 top, west",
+   "outer",
+   21.86,
+   16.37,
+   658,
+   235
+  ],
+  [
+   "bay unit 6-7 bottom, east",
+   "outer",
+   26.14,
+   17.24,
+   552,
+   220
+  ],
+  [
+   "bay unit 6-7 top, west",
+   "outer",
+   21.86,
+   22.53,
+   657,
+   130
+  ],
+  [
+   "bay unit 8-9 top, east",
+   "outer",
+   26.14,
+   28.69,
+   565,
+   45
+  ],
+  [
+   "storefront head, east end",
+   "outer",
+   18.2,
+   3.82,
+   755,
+   558
+  ]
+ ],
+ "fixed": {
+  "eye": 2.3,
+  "hfov": 102.4
+ }
+}

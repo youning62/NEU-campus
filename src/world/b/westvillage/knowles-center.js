@@ -40,7 +40,6 @@ function frame(a, b) {
 export async function build(ctx) {
   const K = getKit(ctx);
   const quad = (F, u0, u1, w0, w1) => [F.L(u0, w0), F.L(u1, w0), F.L(u1, w1), F.L(u0, w1)];
-  const ang = (F) => Math.atan2(F.n[0], F.n[1]);
   ctx.colliders.addPolygon(FP, 0, TOP);
 
   // N - Huntington: entrance landing 0.6 m + 3 steps, ADA ramp along the wall to the east
@@ -52,10 +51,9 @@ export async function build(ctx) {
     const r0 = lw0 - 7.4, a = F.L(0, 0);
     ctx.walkable.addFn(quad(F, r0, lw0, 0.6, 2.0), (x, z) => H * Math.min(1, Math.max(0, (((x - a[0]) * F.t[0] + (z - a[1]) * F.t[1]) - r0) / (lw0 - r0))));
   }
-  // E - Forsyth: Gryzmish Hall portal (collider) + landing and 3 steps, 11 m wide
+  // E - Forsyth: Gryzmish Hall entrance (recessed inside the footprint) + landing and 3 steps, 11 m wide
   {
     const F = frame(SE, NE), pier = (F.len - 2 * CORNER - 14 * WIN) / 13, c = CORNER + WIN / 2 + 6 * (WIN + pier);
-    const q = F.L(c, 0.25); ctx.colliders.addBox(q[0], q[1], 4.7, 0.5, ang(F), 0, 5.6);
     ctx.walkable.addFlat(quad(F, c - 5.5, c + 5.5, 0, 2.0), 0.6);
     for (let s = 0; s < 3; s++) ctx.walkable.addFlat(quad(F, c - 5.5, c + 5.5, 2.0 + s * 0.36, 2.0 + (s + 1) * 0.36), 0.6 - (s + 1) * 0.15);
   }
@@ -66,5 +64,5 @@ export async function build(ctx) {
   }
   K.label({ name: 'Knowles Center (School of Law)', zh: '诺尔斯中心（法学院）', poly: FP, teleport: { x: -160.5, z: 22.5, yaw: 208 } });
   ctx.labels.add({ name: 'School of Law Library', zh: '法学院图书馆', x: -135, z: 61, kind: 'shop', radius: 14 });
-  console.log('[b/westvillage/knowles-center]', 'geometry from GLB (11 materials); colliders 4, walkable steps + ramp');
+  console.log('[b/westvillage/knowles-center]', 'geometry from GLB (11 materials); colliders 3, walkable steps + ramp');
 }

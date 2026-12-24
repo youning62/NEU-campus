@@ -74,3 +74,12 @@ Arc / Centennial Common (f2, f3, f4: Mapillary 2026 panos + 2017 perspective), m
 - **SW face over the West Village Garage roof courtyard (f0)**: Mapillary views blocked by WV E; needs a photo from the garage-roof courtyard.
 - **West face (f6)**, between the NW corner and WV E: blocked by Willis Hall / WV E; needs a photo from the WV E passage.
 - **Roof / penthouse**: only BPDA + 2023 ortho; louvre/penthouse detail unverified.
+
+## Round 2 (lead review, 2026-12-23)
+- **Solved compare poses** (pose_fit.py, landmarks + fits in `match/`). The Mapillary `shot` strings had used y = 2.3 as feet height (eye 4 m). That is fixed now: shot y = eye − 1.68.
+  - `compare-f4-entrance-arc-*`: 7 landmarks (column bases and soffit tops, rim), rms 1.35 % OK → `-157.58,0.62,296.09,133.3,20.8,69.6`.
+  - `compare-f5-north-*`: 7 landmarks, rms 1.03 % OK → `-157.82,0.62,284.43,121.1,13.2,69.6`.
+  - Rendered from the `--only` build without traffic or people, so cars don't hide the facade.
+- **Dropped compares f2 (mural) and f3 (arc close-up):** neither could be solved, so they are no longer committed as compares. At 8–18 m the column, fascia and mural-wall landmarks fit no single pose (rms 5–12 %).
+  The f2 photo shows the mural wall as a flat plane facing Leon St with a step in its top, while the model runs it along the glass arc. This is a likely model error at the SE end. It is photo request #1 (high), and I won't redesign the wall until that photo arrives.
+- **Photo requests:** `photo-requests.json` + `photo-requests/<n>.png` (game shots from each stand point).

@@ -1,8 +1,8 @@
 # Shillman Hall (115 Forsyth St, 1995): facade spec
 
 OSM `w29574944` (L-plan with a 66° arc at the SE corner). BPDA `BOS-LLS4J-CR9R8-IYHO5`: roof 18.5 m over the arc and core,
-wings about 17.5 m with sunken mech wells at 14 m, two towers at 20.5 m. Geometry source: `assets/blender/westvillage/shillman-hall.blend`
-→ `assets/glb/westvillage/shillman-hall.glb`. The JS module (`src/world/b/westvillage/shillman-hall.js`) keeps the colliders and label, plus the `?noglb` fallback.
+wings about 17.5 m with sunken mech wells at 14 m, two towers at 20.5 m. Geometry source: `assets/blender/westvillage/shillman-hall.blend` (rebuilt from scratch by
+`research/buildings/shillman-hall/facades.py`, round 3) → `assets/glb/westvillage/shillman-hall.glb`. The JS module (`src/world/b/westvillage/shillman-hall.js`) keeps the colliders and label, plus the `?noglb` fallback.
 
 ## References
 - Commons: `refs/03_Shillman_Hall_2007` (best frontal view of the arc), `refs/01_…03` (SW tower and arc), `refs/04_…2008` (SW tower and flue),
@@ -39,3 +39,87 @@ plinth, torus base, echinus capital and a Bevel modifier), modelled once and pla
 
 ## Open / unverified
 The yard faces have no photos (inferred). The pane rows are an estimate from Commons 03/05. Column count per bay was not verified (trees). Dunkin' signage is left to `westvillage-campus-shops`.
+
+## Round 3: facade campaign (2026-12-23)
+```
+blender -b --factory-startup --python research/buildings/shillman-hall/facades.py
+blender -b assets/blender/westvillage/shillman-hall.blend --python tools/blender/blend2glb.py -- assets/glb/westvillage/shillman-hall.glb
+```
+The round-2 .blend had been imported from the JS build and hand-edited, with no script. `facades.py` (helper `bkit.py`
+next to it) now builds the whole building in headless bpy from the measurements above. Everything is geometry, with no
+photo textures:
+- **Arc curtain wall:** resampled so that each of the 36 panes is one flat facet, as on the real faceted curtain wall.
+  Glass sits 0.12 m behind the frame face; 0.32 m precast-white fins stand at the bay lines, slim mullions between them;
+  heavy bars at the storey lines and thin transoms at 1/3 and 2/3.
+- **Fascia and attic:** a fascia ledge and an attic soffit; the coping. "NORTHEASTERN   UNIVERSITY" (1.0 m caps, set to
+  the 1.02 m spacing measured on Commons 03) and "SHILLMAN HALL" are raised serif letters following the curve.
+- **Recessed ground storey:** brick, 2.5 m back, built on its own mitred inner run. One 3-light window per bay with a
+  transom, sill and reveals; the two-bay entrance storefront; end returns.
+- **Columns:** 10 lathe-profiled round precast columns (plinth, torus, shaft, echinus, capital) on square plinths,
+  plus soffit downlights.
+- **Precast piers:** window strips (5 levels) in real reveals.
+- **Brick towers:** 0.6 m proud with base, three bands, coping, the bronze seal as three stepped discs, and
+  "ROBERT J. SHILLMAN HALL" as raised letters.
+- **Wing walls:** precast base, bands, coping; white-framed windows with reveals and sills; recessed service doors with
+  lintels and lamps.
+- **Roof:** the core and wing roofs, the step walls, the two sunken mech wells (inner walls, floors, AHUs), vents,
+  units and the concrete flue.
+
+| | before (round 2 GLB) | after (round 3) |
+|---|---|---|
+| triangles | 18,702 | 14,590 (round 3b: arc re-measured + detail by height) |
+| draw calls (primitives) | 11 | 10 |
+| materials | 10 | 10 (shillmanBrick, shillmanPrecast, shillmanFrameWhite, glassShillman, glassLitShillman, shillmanBronze, shillmanLetters, shillmanRoof, shillmanMech, lampShillman) |
+
+All lettering is real geometry in the GLB. The JS module's atlas signs only appear in the `?noglb` fallback.
+
+Budget: large (5 storeys), 80k. Well inside.
+
+### References per facade (round 3)
+| facade | references | compare |
+|---|---|---|
+| Arc (SE, main) | Mapillary 1876768356678756, 1438893677916920 (2026-11 panoramas from Forsyth St / the Common); Commons 2007 / 03 (used in round 2) | `compare/arc-1876768356678756.png`, `compare/arc-1438893677916920.png` (+ `compare/arc-commons-2007.png` if the Commons download succeeded) |
+| E pier, E tower, east face north of the tower | Mapillary 29372103415746208 | `compare/e-tower-29372103415746208.png` |
+| North face + NE corner | Mapillary 1425762522635642 | `compare/n-1425762522635642.png` |
+| West face | Mapillary 1148531837581180 (45 m, partly hidden) | none (too far for an element check) |
+| SW tower and the south face west of it | Commons 2008 / 04 (round 2). No Mapillary coverage from the Common interior | none this round: the Commons files were rate-limited (HTTP 429) from this sandbox. The SW tower is the same design as the E tower (see `compare/e-tower-*`) |
+| **Yard faces** (north wing west face, west wing north face, inner corner of the L) | **none**: it is a closed service yard with no public view. Brick, bands, one window column each and service doors are inferred | none |
+
+Pano poses carry 3 to 8 m of GPS error. Each compare caption gives the nudged game pose (feet height 0.62 m = eye 2.3 m, `--exact`).
+
+**Owner photo requests:** the service yard inside the L (from the yard entrance off the west side, face east and then
+north), and the west face from closer up (face east from the path west of the building).
+
+## Round 3b (lead follow-up, 2026-12-24)
+
+### Detail by height (owner standard, 2026-12-23)
+`bkit.opening()` picks the detail from the sill height:
+- **zone A** (sill below 7.8 m): full detail. Reveals, perimeter frames, every mullion and transom, sills and lintels.
+- **zone B** (7.8 to 10.8 m, floor 3): reveals, a frame and the main (vertical) mullions; no transoms.
+- **zone C** (from 10.8 m, floor 4 and up): one inset dark-glass panel at the real reveal depth with a flat frame;
+  lintels and sills reduced to their visible faces.
+
+Bands, cornices and parapets stay simple extrusions. Bay and window counts are unchanged.
+
+### Round 3b: arc re-measured on Commons "Shillman Hall 03" (sunlit, sharp)
+- The heavy fins (9–10 px wide; the slim mullions are 3–4 px) come every **2** panes, about 4.8 m apart. That gives
+  **9 bays × 2 wide panes** (about 2.4 × 1.1 m), not the earlier 12 × 3. There are 3 pane rows per storey.
+- **Ground floor:** one 1.8 m 2-light window per bay with a transom, a glazed door in bay 0 (next to the SW pier) and
+  the entrance storefront in the middle bay 4.
+- **Columns** stand on the bay lines except line 2, where none is visible: 7 columns. East of the centre this is
+  assumed.
+- "NORTHEASTERN   UNIVERSITY": about 1.5 m per letter, spread over most of the arc.
+- The JS module (column colliders, `?noglb` fallback) follows the same layout.
+
+### Pose fits (`pose/*.json`, pose_fit.py)
+| compare | status |
+|---|---|
+| `compare/sw-arc-commons-03.png` | **CHECK**, rms 1.76 % (10 landmarks: tower coping, seal, fins, column bases, fascia). The two worst residuals are the tower's E coping corner and the arc's start, in opposite directions. The precast pier is about 1.8 m wide in the photo (model 2.6 m), and the tower coping seems to run over it. This is an open item; see photo request 2. |
+| `compare/arc-*.png`, `compare/e-tower-*.png`, `compare/n-*.png` | not solved (hand-nudged Mapillary poses, in the captions) |
+
+### Photo requests
+`photo-requests.json` (4 entries; shots in `photo-requests/<n>.png`):
+1. the service yard (high);
+2. the SW tower and pier square-on (med);
+3. the arc east half colonnade (med);
+4. the west face (low).

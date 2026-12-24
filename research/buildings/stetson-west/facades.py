@@ -23,8 +23,8 @@ K = Kit(SLUG)
 K.mat('brick_white_painted', '#d8d3ca', 0.9)          # painted brick (sunlit #ece4d6, shade #c0b7b0)
 K.mat('spandrel_charcoal', '#2b2d2f', 0.6, 0.2)
 K.mat('frame_dark_bronze', '#1f2122', 0.45, 0.5)
-K.mat('glassLit', '#262d33', 0.12, 0.3, name='glassLit_stetsonWest')
-K.mat('glass', '#20262b', 0.12, 0.3, name='glass_stetsonWest')
+K.mat('glassLit', '#1c2126', 0.12, 0.3, name='glassLit_stetsonWest')
+K.mat('glass', '#171b1f', 0.12, 0.3, name='glass_stetsonWest')
 K.mat('metal_coping_dark', '#3a3b3c', 0.5, 0.6)
 K.mat('copper_fascia', '#8a4f2e', 0.45, 0.8)          # pavilion fascia
 K.mat('bronze_mullion', '#7a4a2c', 0.45, 0.6)         # pavilion curtain-wall mullions
@@ -92,7 +92,7 @@ def top(F):
 FW = Frame(NW, SW)
 ops = []
 for k in range(12):
-    strip(FW, ops, 1.15 + k * 3.66, 2.4, j0=1 if k in (2, 3) else 0, ac=(0,) if k in (0, 1, 7) else (1,) if k == 10 else ())
+    strip(FW, ops, 1.225 + k * 3.66, 2.25, j0=1 if k in (2, 3) else 0, ac=(0,) if k in (0, 1, 7) else (1,) if k == 10 else ())
 # entrance lobby (u 9.0..14.9): glazed front recessed 1.2 m behind a projecting light concrete portal frame
 e0, e1, eT, ED, yb = 9.0, 14.9, 3.5, 1.2, 0.95
 ops.append(dict(u0=e0, u1=e1, y0=0, y1=eT, depth=ED, back='spandrel_charcoal'))
@@ -137,7 +137,7 @@ F = Frame(SE, NE)
 ops = []; cut = 15.4
 for k in range(12):
     u0 = 1.1 + k * 3.66
-    strip(F, ops, u0, 2.4, j0=2 if u0 + 2.4 > cut else 0)
+    strip(F, ops, u0 + 0.075, 2.25, j0=2 if u0 + 2.4 > cut else 0)
 K.wall('brick_white_painted', F, 0, cut, 0, H - 0.22, ops)
 K.wall('brick_white_painted', F, cut, F.len, LOW, H - 0.22, ops)
 top(F)
@@ -154,27 +154,27 @@ for cx, cz, L, W, h in ((c[0], c[1], 12.0, 4.7, 17.3 - ROOF), (-126.6, -120.7, 3
 
 # ================================================================== dining pavilion (Social House / Outtakes)
 P = LOWP
-# S courtyard curtain wall (edge 2, 19.06 m)
+# S courtyard face (edge 2, 19.06 m). Round-2 review: Mapillary 1696228172131316 (frontal) shows a near-black solid
+# wall carrying the DREAM BIG mural (mural panel itself = site sign) between light grey piers, not a curtain wall;
+# the only glazing is a pale glass door pair left of the mural (u ~6-8, estimated from the frontal photo).
 F = Frame(P[3], P[5])
 gw, gT = -0.12, 6.1
-piers = [(14.8, 15.8), (18.1, F.len)]
-runs = [(0, 14.8), (15.8, 18.1)]
-mul = [0, 3.3, 6.6, 8.3, 11.9, 14.8, 15.8, 18.1]
-for a, b in runs:
-    for i in range(len(mul) - 1):
-        u0, u1 = max(a, mul[i]), min(b, mul[i + 1])
-        if u1 - u0 < 0.2: continue
-        for y0, y1 in ((0.15, 2.6), (2.6, 5.0), (5.0, gT)):
-            if y0 < 5 and u0 >= 8.3 and u1 <= 14.8: continue                    # mural panel zone
-            gpane(F, u0 + 0.04, u1 - 0.04, y0 + 0.03, y1 - 0.03, gw, 'glassLit' if y0 < 5 else 'glass')
-K.quad('spandrel_charcoal', F, [(8.3, 0.15, gw), (14.8, 0.15, gw), (14.8, 5.0, gw), (8.3, 5.0, gw)])
-for u in mul:
-    K.box('bronze_mullion', F, u - 0.06, u + 0.06, 0, gT, gw - 0.02, gw + 0.12, 'flr')
-for y in (0.15, 2.6, 5.0, gT):
-    for a, b in runs:
-        K.box('bronze_mullion', F, a, b, y - 0.05, y + 0.05, gw - 0.02, gw + 0.12, 'ftd')
-for a, b in piers:
-    K.box('granite_light', F, a, b, 0, LOW - 1.3, -0.2, 0.15, 'flr')
+piers = [(0.3, 1.0), (3.9, 4.7), (14.8, 15.8), (18.1, F.len)]
+cuts = [(6.2, 7.9, 0.15, 2.6)]
+runs, prev = [], 0.0
+for a0, b0 in piers:
+    if a0 > prev: runs.append((prev, a0))
+    prev = b0
+for a0, b0 in runs:
+    K.wall('spandrel_charcoal', F, a0, b0, 0, gT, [dict(u0=u0, u1=u1, y0=y0, y1=y1, depth=0.12) for u0, u1, y0, y1 in cuts], w=gw)
+for u0, u1, y0, y1 in cuts:
+    gpane(F, u0 + 0.05, (u0 + u1) / 2 - 0.02, y0, y1 - 0.05, gw - 0.1, 'glassLit')
+    gpane(F, (u0 + u1) / 2 + 0.02, u1 - 0.05, y0, y1 - 0.05, gw - 0.1, 'glassLit')
+    for m in (u0, (u0 + u1) / 2 - 0.03, u1 - 0.05):
+        K.box('bronze_mullion', F, m, m + 0.05, y0, y1, gw - 0.12, gw - 0.04, 'flr')
+    K.box('bronze_mullion', F, u0, u1, y1 - 0.05, y1, gw - 0.12, gw - 0.04, 'fd')
+for a0, b0 in piers:
+    K.box('granite_light', F, a0, b0, 0, LOW - 1.3, -0.2, 0.15, 'flr')
 K.quad('brick_white_painted', F, [(0, gT, -0.15), (F.len, gT, -0.15), (F.len, LOW, -0.15), (0, LOW, -0.15)])
 # copper fascia canopy, 1.4 m deep, running across the corner notch to the slab
 K.box('copper_fascia', F, -2.75, F.len + 0.3, LOW - 1.3, LOW + 0.1, -3.0, 1.4, 'fdlr')

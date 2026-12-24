@@ -39,8 +39,18 @@ ALU = M.mat('aluminium_jacket', RJ['breeching']['color'], rough=0.4, metal=0.8)
 LAMP = M.mat('lamp_plant', '#fff2d0', emit='#fff2d0')
 
 # footprint (OSM w29650865), rounded/chamfered corners
-POLY = [(-115.1, 213.1), (-118.8, 209.8), (-118.1, 196.9), (-113.3, 197.2), (-113.1, 193.8),
-        (-108.8, 190.0), (-94.7, 190.8), (-91.0, 195.1), (-91.8, 210.4), (-95.2, 214.2)]
+# r3: the real OSM outline with its rounded corners (Mapillary 2056222921599488 shows the rounded SE corner); the SE
+# arc is rebuilt as 3 facets on a 3.5 m radius so its middle facet can carry the round-headed window seen in that photo.
+_SE_C, _SE_R = (-95.3, 210.5), 3.5
+SE_ARC = [(_SE_C[0] + _SE_R * math.cos(math.radians(a)), _SE_C[1] + _SE_R * math.sin(math.radians(a))) for a in (0, 30, 60, 90)]
+POLY = [(-96.1, 214.2), (-115.1, 213.1), (-115.5, 213.0), (-116.0, 212.9), (-116.5, 212.8), (-116.9, 212.5),
+        (-117.3, 212.2), (-117.7, 211.9), (-118.0, 211.5), (-118.3, 211.1), (-118.5, 210.7), (-118.7, 210.2),
+        (-118.8, 209.8), (-118.8, 208.9), (-118.1, 196.9), (-113.3, 197.2), (-113.1, 193.8), (-113.0, 193.3),
+        (-112.9, 192.8), (-112.7, 192.3), (-112.5, 191.9), (-112.2, 191.5), (-111.9, 191.1), (-111.5, 190.8),
+        (-111.1, 190.5), (-110.7, 190.3), (-110.2, 190.2), (-109.7, 190.1), (-108.8, 190.0), (-94.7, 190.8),
+        (-94.2, 190.9), (-93.8, 191.0), (-93.3, 191.2), (-92.9, 191.4), (-92.5, 191.7), (-92.1, 192.0),
+        (-91.8, 192.4), (-91.5, 192.8), (-91.3, 193.2), (-91.1, 193.7), (-91.0, 194.2), (-91.0, 195.1)] + SE_ARC
+SE_MID = {SE_ARC[1], SE_ARC[2]}   # facet facing SE: round-headed window over a steel door (photo above)
 STEP = RJ['roof_step']['line']
 ROOF_N, ROOF_S = RJ['roof_step']['north_roof'], RJ['roof_step']['south_roof']
 TOP_N, TOP_S = S0['wall_top'], J['south']['wall_top']          # wall tops (coping above)
@@ -95,6 +105,35 @@ def window(F, ua, ub, ya, yb, lit):
     H = yb - ya
     if lit:
         F.fbox(M, STEEL, ua + (ub - ua) / 3, ua + 2 * (ub - ua) / 3, ya + H * 2 / 6, ya + H * 3 / 6, -0.12, -0.08, 'nlrud')
+
+
+def arched_window(F, ua, ub, ya, ys):
+    """round-headed steel window (springing at ys) in a 0.25 m brick reveal, brick arch ring, concrete sill."""
+    r, n = 0.25, 10
+    w = ub - ua
+    uc, rr = (ua + ub) / 2, w / 2
+    arc = [(uc - rr * math.cos(math.pi * i / n), ys + rr * math.sin(math.pi * i / n)) for i in range(n + 1)]
+    yb = ys + rr
+    for corner, part in (((ua, yb), arc[:n // 2 + 1]), ((ub, yb), arc[n // 2:])):     # spandrels to the hole top
+        for (u_a, y_a), (u_b, y_b) in zip(part, part[1:]):
+            tri = [F.P(corner[0], corner[1]), F.P(u_a, y_a), F.P(u_b, y_b)]
+            cr = (u_a - corner[0]) * (y_b - corner[1]) - (u_b - corner[0]) * (y_a - corner[1])
+            M.poly(BRICK, tri if cr > 0 else tri[::-1])
+    F.reveal(M, BRICK, ua, ub, ya, ys, r, sides='lrd')
+    for (u_a, y_a), (u_b, y_b) in zip(arc, arc[1:]):
+        M.quad(BRICK, F.P(u_b, y_b, -r), F.P(u_b, y_b, 0), F.P(u_a, y_a, 0), F.P(u_a, y_a, -r))
+    F.wall(M, GLASS, ua, ub, ya, ys, -r)
+    M.poly(GLASS, [F.P(u, y, -r) for (u, y) in arc][::-1])
+    for k in (1, 2):
+        F.fbox(M, STEEL, ua + w * k / 3 - 0.03, ua + w * k / 3 + 0.03, ya, ys + 0.5, -r, -r + 0.05, 'nlr')
+    y = ya + 0.6
+    while y < ys:
+        F.fbox(M, STEEL, ua, ub, y - 0.03, y + 0.03, -r, -r + 0.05, 'nud')
+        y += 0.6
+    for (u_a, y_a), (u_b, y_b) in zip(arc, arc[1:]):                                    # brick arch ring (rowlock)
+        M.quad(BRICK, F.P(u_a, y_a, 0.03), F.P(u_b, y_b, 0.03),
+               F.P(uc + (u_b - uc) * 1.3, ys + (y_b - ys) * 1.3, 0.03), F.P(uc + (u_a - uc) * 1.3, ys + (y_a - ys) * 1.3, 0.03))
+    F.fbox(M, CONC, ua - 0.08, ub + 0.08, ya - 0.12, ya, -0.02, 0.06, 'nlrud')
 
 
 def louvre(F, ua, ub, ya, yb):
@@ -176,6 +215,11 @@ for i in range(len(RING)):
         holes.append((ua, ub, o['z0'], o['z1']))
         items.append((o, ua, ub))
     # wall (brick above the concrete plinth), extra height on the taller span, parapet back, coping, brick band
+    if {a, b} == SE_MID:   # rounded SE corner, middle facet (Mapillary 2056222921599488, solved pose)
+        uc = F.len / 2
+        AW = (uc - 0.65, uc + 0.65, 4.2, 6.85)      # round-headed window: sill 4.2, springing 6.85, crown 7.5
+        DR = (uc - 0.55, uc + 0.55, 0.0, 2.6)       # steel door below
+        holes += [(AW[0], AW[1], AW[2], AW[3] + 0.65), DR]
     F.wall_holes(M, BRICK, 0, F.len, PL_H, low, holes)
     F.wall_holes(M, CONC, 0, F.len, 0, PL_H, [h for h in holes if h[2] < PL_H], v=PL_D)
     F.fbox(M, CONC, 0, F.len, PL_H - 0.04, PL_H, 0, PL_D, 'u')
@@ -198,6 +242,12 @@ for i in range(len(RING)):
             louvre(F, ua, ub, o['z0'], o['z1'])
         else:
             door(F, ua, ub, o['z0'], o['z1'], t, o.get('lamp', False))
+    if {a, b} == SE_MID:
+        arched_window(F, AW[0], AW[1], AW[2], AW[3])
+        door(F, DR[0], DR[1], DR[2], DR[3], 'door', True)
+        # white downpipe at the joint with the south wall (photo)
+        p = F.P(F.len - 0.15, 0, 0.12)
+        M.cyl(ALU, p[0], p[2], 0.06, 0, low + 0.1, seg=6, top=False)
     print('EDGE', key, round(F.len, 1), 'openings', len(items))
 
 # ---------------------------------------------------------------- roofs, step wall

@@ -1,0 +1,54 @@
+[
+ {
+  "facade": "f1 east courtyard face (toward the heating plant)",
+  "stand": [
+   -112.5,
+   187.0
+  ],
+  "yaw": 70,
+  "what": "the inside corner of Lake Hall's courtyard: its east-facing wall (left) and as much of the south-facing wall as fits",
+  "landmark": "in the service yard between Lake Hall and the heating plant (the brick plant with the tall chimney), entered from the east off Forsyth St if the gate is open; stand by the plant's north wall and face the inner corner of Lake Hall",
+  "why": "no ground photo; the 9 bays and window type come from an Esri oblique only; the plant hides most of this wall",
+  "priority": "low",
+  "shot": "photo-requests/1.png"
+ },
+ {
+  "facade": "f2 south courtyard face",
+  "stand": [
+   -108.0,
+   188.5
+  ],
+  "yaw": 0,
+  "what": "Lake Hall's south-facing courtyard wall square-on, all 5 storeys + basement and the roofline",
+  "landmark": "same service yard, a few metres further east, with the heating plant directly behind you; face north",
+  "why": "no ground photo; 7 bays from an Esri oblique only",
+  "priority": "low",
+  "shot": "photo-requests/2.png"
+ },
+ {
+  "facade": "f5 west (Leon St) main entrance",
+  "stand": [
+   -149.0,
+   195.0
+  ],
+  "yaw": 270,
+  "what": "the stone entrance near the south end of Lake Hall's Leon St front (stone pilasters, frieze, 4 steps), close enough to read the frieze",
+  "landmark": "on the west sidewalk of Leon St opposite the last stone-framed doorway of Lake Hall before Holmes Hall (the next building south, with the 'MESERVE HALL' entrance)",
+  "why": "the frieze text is privacy-blurred on Mapillary and left blank",
+  "priority": "med",
+  "shot": "photo-requests/3.png"
+ },
+ {
+  "facade": "f5 west (Leon St) face at the '41A' door",
+  "stand": [
+   -149.0,
+   175.0
+  ],
+  "yaw": 270,
+  "what": "Lake Hall's front square-on around the glass door marked '41A' and the dark arched door beside it, from the sidewalk up to the third-storey windows",
+  "landmark": "on the west sidewalk of Leon St directly across from the aluminium-and-glass door with '41A' over it (about a third of the way from Greenleaf St toward Holmes Hall)",
+  "why": "at the solved pose the 41A door head is ~0.3 m lower and the window above it higher than modelled",
+  "priority": "high",
+  "shot": "photo-requests/4.png"
+ }
+]
