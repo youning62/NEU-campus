@@ -2,7 +2,9 @@
 (walkable.heightAt with ground 0, colliders.resolve R 0.35, player walk update).  python3 -I walktest_tg.py <blend> <repo>
 r6.8 (curry-student-center/r6.8-brief.md §4 E1-E7): floor F = plan.json levels.ground (-2.14); heightAt wrapped as
 src/world/interiors/sunken.js does (inside an own surface: highest own <= maxY); STORE_OPEN absolute 71.90-73.90; FedEx at
-u 42.60-43.35; Stair 1 12 + 12 from the B opening u 40.30-41.56; STAIR 2 10 + 14 scissor U (same routes as walktest_r3_int)."""
+u 42.60-43.35; Stair 1 12 + 12 from the B opening u 40.30-41.56; STAIR 2 10 + 14 scissor U (same routes as walktest_r3_int).
+r7.0 (curry-student-center/r7.0-brief.md §4 E6): F = levels.ground = -0.85; Stair 1 8 + 8 (first riser u 42.68), STAIR 2 one
+straight flight of 16 (u 0.60-2.00, v 11.25 -> 7.05) into the gallery; same routes as walktest_r3_int."""
 import sys, math, os
 import bpy, mathutils
 blend, repo = sys.argv[1], sys.argv[2]
@@ -73,7 +75,7 @@ def walk(pts, y, tmax=40):
 C = lambda u, v: G.CW(u, v)
 E = lambda u, n: G.T(u, ZT.vax(u) + n)
 P = lambda u, v: G.T(u, v)
-F = G.level('ground')                                   # r6.8: -2.14
+F = G.level('ground')                                   # r7.0: -0.85 (r6.8 -2.14)
 out = {}
 def route(name, pts, want=F, y0=F):
     tr, t = walk(pts, y0); x, z, y, _ = tr[-1]; tx, tz = pts[-1]
@@ -138,9 +140,9 @@ guard('fire-door leaf blocks (side)', E(38.6, 0.0), E(38.6, -3.0), lambda x, z: 
 guard('FedEx box blocks (r6.8 u 42.60-43.35)', E(43.0, 0.0), E(43.0, -3.0), lambda x, z: G.T_inv(x, z)[1] > ZT.vax(43.0) - ZT.GN + 0.6)
 if any(n.startswith('WALK_STR') or n.startswith('STAIR_STR') for *_, n in segs) or any(n.startswith(('WALK_STR', 'STAIR_STR')) for _, _, n in surfaces):
     ST1 = [E(41.0, 0.0), E(40.95, -1.0), P(40.95, 12.0), P(45.2, 12.0), P(45.2, 10.6), P(40.85, 10.6)]
-    ST2 = [E(5.0, 0.0), E(2.6, 0.0), E(2.57, -1.5), P(2.57, 11.8), P(2.57, 8.2), P(1.2, 8.2), P(1.2, 12.9), P(2.57, 12.9), P(2.57, 9.3), P(2.57, 8.0)]
+    ST2 = [E(5.0, 0.0), E(1.3, 0.0), E(1.3, -1.5), P(1.3, 11.8), P(1.3, 6.4), P(2.9, 6.4), P(2.9, 8.0)]   # r7.0: straight flight
     route('[+stairs] Stair 1: corridor -> B -> lower -> half landing -> upper -> "1" landing 1.75', ST1, want=1.75)
-    route('[+stairs] STAIR 2: junction -> B -> band A -> half landing -> band B -> top landing -> walkway -> gallery 1.75', ST2, want=1.75)
+    route('[+stairs] STAIR 2: junction -> vestibule -> B -> straight flight (16) -> gallery 1.75', ST2, want=1.75)
     route('[+stairs] Stair 1 back down -> corridor', list(reversed(ST1)), want=F, y0=1.75)
     route('[+stairs] STAIR 2 back down -> junction', list(reversed(ST2)), want=F, y0=1.75)
 print('SUMMARY', sum(out.values()), '/', len(out), 'passed;', [k for k, v in out.items() if not v])

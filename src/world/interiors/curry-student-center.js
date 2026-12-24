@@ -2,67 +2,48 @@
 // the PCA ground-floor plan the user supplied (traced + georeferenced in research/interiors/curry-student-center/plan_l1_r5.json,
 // notes in r5-l1-notes.md). Level table: L1 0.15 = food court, hall, dining band, sunken dining pit, market, corridor,
 // Starbucks lower floor; RIM 0.75 = Starbucks bar platform; r6: West Addition rims + bump at 0.45 (2 risers above L1).
-// r6 (2026-12-22): Starbucks south liner follows lane A's 3 m south arcade (storefront v 3.0). r6.1: red-canopy vestibule +
+// r6 (2026-12-22): Starbucks south liner on the south storefront (r7.0 C3: main's ground glass v 2.0, liner v 2.27). r6.1: red-canopy vestibule +
 // entry lobby + open CSC portal to Ell's tunnel (r6.2: V_ENT 57.40, lobby open east, seam v 68.5; r6.7: V_ENT 51.95, seam v 63.05, lobby open to the corridor), Starbucks widened to v 13.5 (plan depth), M station, bay names. r5.1: corridor rebuilt from the user's walk-through (tunnel portal to Ell, Campus Store, info
 // desk, east exit), Starbucks raised platform + ring parapet + stair (left) / ramp (right). Upper floors, the elevator and the Gallery 360 link are not built in r5 (2nd floor comes later).
 // Geometry: Blender generator assets/blender/interiors/curry-student-center.py (zone_l1.py), GLB embedded as base64.
+// r7.0 (r7.0-brief.md): L1 -0.85, S door sill 0.75, ground clip via clipground.js.
 // Door `out` points stand outside the exterior module's doors (src/world/b/core/curry-student-center.js, read only);
 // `in` points stand just inside them on the r5 floors (plan (u, v) in comments).
 import { registerInterior } from './registry.js';
 import { loadInteriorGLB } from './glb.js';
 import { sunkenFloors } from './sunken.js';
+import { clipGround, clipVolume } from './clipground.js';
 import b64 from './_glb/curry-student-center.glb.js';
 
-// r6.8 C1 (r6.8-brief §2 / §4 C1, the user: "the floor is 4-5 steps below the outside ground"): the whole GLB is exported
-// sunk by DY (= lane A's PIT 2.29), so L1 = -2.14 = lane A's canopy door threshold. Door `out` poses (lane A's outside)
-// are unchanged; every `in.y` follows DY. Floor heights below 0 are answered by sunkenFloors() (sunken.js).
-const DY = -2.29;          // src: r6.8-brief §4 C1 (= DY in assets/blender/interiors/curry-student-center.py)
-const L1 = 0.15 + DY;      // 1st floor, world -2.14
-const WA_RIM = 0.45 + DY;  // r6: West Addition rims + bump (2 risers above the pit; photos 6/7 of 2026-12-22), world -1.84
-// r6.9 (r6.9-brief §2 S1 / §3, the user: "outside up ~5 steps, then inside down ~10"; "the walk outside the Starbucks door is
-// as high as the walk west of the tunnel"): the Starbucks S door sill is 10 x 0.15 above L1; a landing inside the door, then
-// 10 risers down north into the lounge (zone_l1.py build_sdoor_stair)
-const S_SILL = 0.15 + 1.50 + DY;   // src: r6.9-brief §3 (world -0.64)
-const SILL = 0.15; // exterior door threshold (outside)
+// r7.0 C1 (r7.0-brief §2 / §3 C1): the whole GLB is exported sunk by DY -1.00, so L1 = -0.85 = NU tunnel = Ell Ground = main's
+// sunken landing in the Snell-Curry court (lane A, BPDA ~0.9 below the walk; owner: tunnel 4-5 steps below the west walk).
+// Main's engine has no pits, so floor heights below 0 are answered by sunkenFloors() (sunken.js).
+const DY = -1.00;          // src: r7.0-brief §2 (= DY in assets/blender/interiors/curry-student-center.py; r6.8-r6.9: -2.29)
+const L1 = 0.15 + DY;      // 1st floor, world -0.85
+const WA_RIM = 0.45 + DY;  // r6: West Addition rims + bump (2 risers above the pit; photos 6/7 of 2026-12-22), world -0.55
+// r6.9 / r7.0 C2 (owner Q1 "outside up 5, inside down 10"; r7.0-brief §2, B-0002 (a)): the Starbucks S door sill and the
+// landing inside it are 10 x 0.16 above L1 (world 0.75 = walk 0.00 + 5 x 0.15 outside); then 10 risers down north into the
+// lounge (zone_l1.py build_sdoor_stair)
+const S_SILL = 0.15 + 1.60 + DY;   // src: r7.0-brief §2 (world 0.75)
+// door `out` heights = main's walk at the out point (walkable.heightAt on main, r7.0-brief §1 / §3 C5 probe in r7.0-notes.md)
+const WALK = 0.0;  // main's walk at the S, SW and east doors (probe: heightAt 0.00)
+const CANOPY_WALK = 0.07;  // main's Snell-Curry court in front of E1 at W(0.99, 52.0) (r7.0-brief §1; probe 0.07)
+const WA_WALK = -0.53;     // main's court surface west of the West Addition at W(-12.8, 27.6) (probe: heightAt -0.53, lane A mesh)
 const COURT = 0.6; // NW court landing (exterior, outside)
 
-// r6.9 (found in the r6.9 landing shot): the terrain layers (ground-*, y -0.05, single-sided) run through the building. Every
-// Curry floor was below them until r6.8; the S door landing (eye 0.93) and the flight (eye > -0.05 for its upper half) look
-// DOWN onto them and saw grass/asphalt instead of the stair and the lounge (same for the green stair and canopy stair landings).
-// Same fix as snell-library.js clipGroundOverShaft(): discard ground fragments inside the interior's main block, in plan
-// (u, v) = zone_l1.py build() MAIN (0-50.4 x 3.2-57.3) minus its HOLES (the open NW court and the strip west of E1, both
-// outdoors: their ground stays). Lane A's roof and walls cover the cut from outside. Remove when lane A holes the terrain.
-const CLIP_UV = [[0, 50.4, 3.2, 41.0], [7.05, 50.4, 41.0, 57.3], [2.35, 7.05, 46.05, 57.3]];   // src: zone_l1.py MAIN / HOLES
-function clipGroundOverCurry(ctx) {
-  const T = ctx.THREE; if (!T || !ctx.scene) return;
-  const rects = CLIP_UV.map(([u0, u1, v0, v1]) => new T.Vector4(u0, u1, v0, v1));
-  ctx.scene.traverse((o) => {
-    if (!o.isMesh || !/^ground-/.test(o.name)) return;
-    for (const m of [].concat(o.material)) {
-      if (!m || m.userData.curryClip) continue;
-      m.userData.curryClip = true;
-      const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
-      m.onBeforeCompile = function (sh, r) {
-        if (prev) prev.call(this, sh, r);
-        sh.uniforms.curryR = { value: rects };
-        sh.vertexShader = 'varying vec2 vCurryW;\n' + sh.vertexShader.replace('#include <project_vertex>',
-          '#include <project_vertex>\n  vCurryW = (modelMatrix * vec4(transformed, 1.0)).xz;');
-        // plan (u, v) of the fragment: georef.py UV() (O 127.4, 113.5; TU 0.8813619, -0.47244174; NV -0.47244174, -0.8813619)
-        sh.fragmentShader = 'uniform vec4 curryR[3];\nvarying vec2 vCurryW;\n' + sh.fragmentShader.replace('void main() {', `void main() {
-  {
-    vec2 d = vCurryW - vec2(127.4, 113.5);
-    float cu = d.x * 0.8813619 - d.y * 0.47244174, cv = -d.x * 0.47244174 - d.y * 0.8813619;
-    for (int i = 0; i < 3; i++) {
-      vec4 q = curryR[i];
-      if (cu > q.x && cu < q.y && cv > q.z && cv < q.w) discard;
-    }
-  }`);
-      };
-      m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + '|curryClip';
-      m.needsUpdate = true;
-    }
-  });
-}
+// r6.9 / r7.0 C4: the terrain (ground-*, y -0.05) runs through the building and, with L1 at -0.85, the eye (~0.7) is above it
+// everywhere inside. clipground.js discards ground fragments over zone_l1.py build() MAIN (0-50.4 x V_ARC 2.2-57.3) minus its
+// HOLES (the open NW court and the strip west of E1: outdoors, their ground stays). Main's roof and walls cover the cut from
+// outside. Remove when lane A holes the terrain.
+// r7.0: v0 2.2 (C3) and main's NE notch u 48.9-50.4 x v 46.5+ left out (outdoors; east door `out` stands there).
+const CLIP_UV = [[0, 50.4, 2.2, 41.0], [7.05, 50.4, 41.0, 46.5], [7.05, 48.9, 46.5, 57.3], [2.35, 7.05, 46.05, 57.3]];   // src: zone_l1.py MAIN / HOLES
+// r7.0 (found in the r7.0 S stair shots): main's court facade GLB (node 'curry_court', research/buildings/curry-student-center/
+// court_facades.py §3f) builds a placeholder ground-storey interior behind its v 2.0 glass: floor at 0.01, ceiling 3.6, a
+// dark back wall at v 9.0, lamps and 24 tables, over u 0-44.6 x v 2.0-9.0. With our floors at -0.85 it covers the Starbucks
+// lounge, the S stair and the SW enclosure (and walls off the view north from the S landing). Hidden inside our liner
+// (v >= V_ARC 2.2, u 0.05-44.55, below main's band slab 3.75); main's glass (v 2.0), the u 0 stub, the SE brick volume
+// (u >= 44.6) and the upper storey stay. Lane A request (B-0002 addendum): drop §3f where lane B has the interior.
+const COURT_FAUX = { root: 'curry_court', uv: [[0.05, 44.55, 2.2, 9.1]], y0: -2.0, y1: 3.74 };   // src: court_facades.py U_SE 44.6, VG0 2.0, VBACK 9.0, Y_BAND0 3.75
 
 registerInterior({
   id: 'curry-student-center',
@@ -78,29 +59,31 @@ registerInterior({
     // corridor (Crossroads desk / BOOKSTORE / CSC portal to Ell on the left, ATM ahead). `out` intentionally STAYS at lane A's
     // current canopy door (u 1.0, v 52.0) until lane A does request #46(a) (door to v 52.92-56.22, centre 54.57); then
     // `out` becomes W(1.0, 54.57) = (102.50, 64.93) (outside the outer doors) with the same yaw.
-    // r6.8: `in` y = L1 (-2.14, flush with lane A's threshold; the steps down are outside in lane A's forecourt).
+    // r7.0 C5: `in` y = L1 (-0.85). The canopy sill is on main's grade (#46(a)); whether the steps down are outside or inside
+    // is owner question Q-C (r7.0-brief §6), so the door stays a teleport. `out` = W(0.99, 52.0) on main's court (0.07).
     // coordinator fix: `in` moved to W(5.3, V+2.62) — at u 3.4 the player spawned inside lane A's E1 brick block (u 2.3–4.8, #46(a)) and faced a brick wall.
-    { label: 'Main entrance (Curry canopy)', zh: '主入口（红色雨棚）', out: { x: 103.71, y: SILL, z: 67.2, yaw: -1.079 }, in: { x: 106.29, y: L1, z: 62.90, yaw: -1.079 }, radius: 3 },
+    { label: 'Main entrance (Curry canopy)', zh: '主入口（红色雨棚）', out: { x: 103.71, y: CANOPY_WALK, z: 67.2, yaw: -1.079 }, in: { x: 106.29, y: L1, z: 62.90, yaw: -1.079 }, radius: 3 },
     // NW court door (exterior u 7.0, v 42.9, landing 0.6) -> hall band north of the dining (u 9.6, v 43.5)
     { label: 'Northwest court entrance', zh: '西北庭院入口', out: { x: 111.13, y: COURT, z: 73.54, yaw: -1.079 }, in: { x: 115.31, y: L1, z: 70.63, yaw: -1.079 }, radius: 2.5 },
-    // south door (r6: lane A's arcade storefront door u 25.4, v 3.0): out = arcade floor W(25.4, 1.5) at the rail gap of the
-    // stoop. r6.9 (r6.9-brief §3): in = the landing inside the door W(25.4, 3.9) at S_SILL (-0.64); the player walks down the
-    // 10 risers into the lounge. `out` stays at lane A's current stoop until lane A's request #47(e) (5 x 0.16 up from the
-    // ring -1.44 to a door landing at -0.64); then `out` y becomes that bay landing (-0.64) and a later round opens the door.
-    { label: 'South entrance (Snell Quad, Starbucks)', zh: '南门（斯内尔广场，星巴克）', out: { x: 149.08, y: SILL, z: 100.18, yaw: 0.492 }, in: { x: 147.94, y: S_SILL, z: 98.06, yaw: 0.492 }, radius: 3 },
+    // south door (main's court facade: ground glass v 2.0, door u 24.4-26.4; r7.0-brief §3 C3): out = W(25.4, 1.0) under
+    // main's overhang (walk 0.00, r7.0-brief §1); in = the landing inside the door W(25.4, 2.9) at S_SILL (0.75); the player
+    // walks down the 10 risers into the lounge. Main has no stoop yet (the 5 x 0.15 up outside are lane A's, B-0002 (a)),
+    // so the door stays a teleport.
+    { label: 'South entrance (Snell Quad, Starbucks)', zh: '南门（斯内尔广场，星巴克）', out: { x: 149.31, y: WALK, z: 100.62, yaw: 0.492 }, in: { x: 148.42, y: S_SILL, z: 98.94, yaw: 0.492 }, radius: 3 },
     // SW door (exterior u 0, v 6.0) -> SW stair enclosure (u 0.95, v 6.3), then north into the hall
-    { label: 'Southwest entrance', zh: '西南门', out: { x: 123.42, y: SILL, z: 108.83, yaw: -1.079 }, in: { x: 125.26, y: L1, z: 107.5, yaw: 0.492 }, radius: 2.5 },
-    // West Addition door (exterior west face u -11.5, v 27.6) -> the bump (u -10.0, v 27.6), r6: 2 risers above the pit
-    { label: 'West Addition entrance', zh: '西翼入口', out: { x: 103.08, y: SILL, z: 95.22, yaw: -1.079 }, in: { x: 105.55, y: WA_RIM, z: 93.9, yaw: -1.079 }, radius: 3 },
+    { label: 'Southwest entrance', zh: '西南门', out: { x: 123.42, y: WALK, z: 108.83, yaw: -1.079 }, in: { x: 125.26, y: L1, z: 107.5, yaw: 0.492 }, radius: 2.5 },
+    // West Addition door (main: west face u -11.5, door s 13.4 from v 41 = v 27.6) -> the bump (u -10.0, v 27.6), 2 risers above the pit
+    { label: 'West Addition entrance', zh: '西翼入口', out: { x: 103.08, y: WA_WALK, z: 95.22, yaw: -1.079 }, in: { x: 105.55, y: WA_RIM, z: 93.9, yaw: -1.079 }, radius: 3 },
     // r5.1 corridor east-end exit (plan exit vestibule, u 37.6 v 54.0; faces Mugar Life Sciences, Dodge Hall's ramp on its
-    // left). The exterior has no door at the plan position (u 38.8): `out` uses its nearest east-facing door, the NE
+    // left). The exterior has no door at the plan position (u 38.8): `out` uses its nearest east-facing door, main's NE
     // service door on the u = 48.9 face (v 52.25), see research/interiors/requests.md
-    { label: 'East exit (toward Mugar Life Sciences)', zh: '东出口（面向 Mugar 生命科学楼）', out: { x: 146.87, y: SILL, z: 43.78, yaw: 2.063 }, in: { x: 135.03, y: L1, z: 48.14, yaw: 2.063 }, radius: 2.5 },
+    { label: 'East exit (toward Mugar Life Sciences)', zh: '东出口（面向 Mugar 生命科学楼）', out: { x: 146.87, y: WALK, z: 43.78, yaw: 2.063 }, in: { x: 135.03, y: L1, z: 48.14, yaw: 2.063 }, radius: 2.5 },
   ],
   async build(ctx, group) {
-    // r6.8 C0/C1: own floors below 0 (engine heightAt starts from 0); see sunken.js
+    // r6.8 C0: own floors below 0 (engine heightAt starts from 0); see sunken.js
     const sunk = sunkenFloors(ctx.walkable, 'curry-student-center');
     try { group.userData.stats = await loadInteriorGLB(ctx, group, b64); } finally { sunk.stop(); }
-    clipGroundOverCurry(ctx);   // r6.9: eye above the terrain on the S door landing / upper flight
+    clipGround(ctx, 'curry-student-center', { uv: CLIP_UV });   // r7.0 C4: eye above the terrain on every floor
+    clipVolume(ctx, 'curry-student-center', COURT_FAUX);        // r7.0: main's placeholder interior behind the court glass
   },
 });

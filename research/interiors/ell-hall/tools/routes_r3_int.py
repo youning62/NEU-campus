@@ -16,7 +16,11 @@ r6.8 (curry-student-center/r6.8-brief.md §4 E2 / E7): the lower level is at F =
 start / want is F, the probe JSON carries 'floor' (F) for walk_game_r3_int.mjs; Stair 1 / STAIR 2 legs follow the r6.8 stairs
 (B u 40.30-41.56 -> "1" door u 40.40-41.30; STAIR 2 scissor U); + routes B -> Stair 1 -> "1" door -> E passage and back,
 west vestibule -> STAIR 2 -> gallery -> W passage and back. The #44 seam teleport is gone (ell-hall.js): the tunnel <-> Ell
-Ground routes must walk through Curry v 105.45."""
+Ground routes must walk through Curry v 105.45.
+r7.0 (curry-student-center/r7.0-brief.md §4 E6 / E7): F = levels.ground = -0.85 (main's grade); Stair 1 8 + 8 (same legs:
+B u 40.95 is on the longer B landing u 39.50-42.68); STAIR 2 one straight flight of 16 along the west face u 0.60-2.00
+(legs at u 1.3 from the vestibule up to the gallery v 6.4, then east beside the well to u 2.9). Route names keep "r6.8".
+"""
 import sys, json
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
 repo = args[0] if args else '.'
@@ -27,12 +31,12 @@ C = lambda u, v: G.CW(u, v)
 E = lambda u, n: G.T(u, ZT.vax(u) + n)
 P = lambda u, v: G.T(u, v)
 VP = G.PLAN['tunnel_r3']['portal_v']
-F = G.level('ground')                 # r6.8: -2.14
+F = G.level('ground')                 # r7.0: -0.85 (r6.8 -2.14)
 ST1_UP = [E(41.0, 0.0), E(40.95, -1.0), P(40.95, 12.0), P(45.2, 12.0), P(45.2, 10.6), P(40.85, 10.6), P(40.85, 9.6), P(40.85, 8.0)]
 PASS_E = [P(40.85, 8.0), P(36.0, 8.0), P(29.5, 8.0), P(27.0, 6.6)]
 LOBBY_X = [P(27.0, 6.6), P(20.0, 6.6), P(17.0, 7.8)]
-PASS_W = [P(17.0, 7.8), P(10.0, 7.8), P(5.4, 7.6), P(4.3, 7.6), P(2.57, 8.0)]
-WST_DN = [P(2.57, 8.0), P(2.57, 12.9), P(1.2, 12.9), P(1.2, 8.2), P(2.57, 8.2), P(2.57, 11.8), E(2.57, -1.5), E(2.6, 0.0), E(5.0, 0.0)]
+PASS_W = [P(17.0, 7.8), P(10.0, 7.8), P(5.4, 7.6), P(4.3, 7.6), P(2.9, 8.0)]
+WST_DN = [P(2.9, 8.0), P(2.9, 6.4), P(1.3, 6.4), P(1.3, 11.8), E(1.3, -1.5), E(1.3, 0.0), E(5.0, 0.0)]   # r7.0 straight flight
 TUN_IN = [C(4.35, VP - 0.04), C(4.35, 90.0), C(4.35, 105.45), C(4.6, 110.0), E(5.0, 0.0), E(20.0, 0.0), E(37.5, 0.0), E(41.0, 0.0)]
 B = lambda *legs: [p for i, leg in enumerate(legs) for p in (leg if i == 0 else leg[1:])]
 R = {}
@@ -42,9 +46,12 @@ R['END-TO-END reverse'] = (F, F, B(list(reversed(WST_DN)), list(reversed(PASS_W)
 # r6.8 E7: the two stair routes on their own (B -> Stair 1 -> "1" door -> E passage, west vestibule -> STAIR 2 -> gallery -> W passage)
 R['r6.8 Stair 1: Ground B -> "1" door -> E passage (1.75)'] = (F, 1.75, B([E(41.0, 0.0)], ST1_UP, [P(40.85, 8.0), P(36.0, 8.0)]))
 R['r6.8 Stair 1 back: E passage -> "1" door -> B -> Ground'] = (1.75, F, B([P(36.0, 8.0), P(40.85, 8.0)], list(reversed(ST1_UP))))
-R['r6.8 STAIR 2: W vestibule -> gallery -> W passage (1.75)'] = (F, 1.75, B([E(1.2, 0.0), E(2.57, -1.5)], list(reversed(WST_DN))[2:], list(reversed(PASS_W))[:3]))
-R['r6.8 STAIR 2 back: W passage -> gallery -> W vestibule'] = (1.75, F, B(PASS_W[2:], WST_DN[:-2], [E(2.57, -1.5), E(1.2, 0.0)]))
+R['r6.8 STAIR 2: W vestibule -> gallery -> W passage (1.75)'] = (F, 1.75, B([E(1.3, 0.0), E(1.3, -1.5)], list(reversed(WST_DN))[2:], list(reversed(PASS_W))[:3]))
+R['r6.8 STAIR 2 back: W passage -> gallery -> W vestibule'] = (1.75, F, B(PASS_W[2:], WST_DN[:-2], [E(1.3, -1.5), E(1.3, 0.0)]))
 R['r6.8 tunnel <-> Ell Ground through the old #44 seam (no teleport)'] = (F, F, [C(4.35, 100.0), C(4.35, 105.45), C(4.6, 110.0), E(5.0, 0.0), E(3.4, -0.2), E(5.0, 0.0), C(4.6, 110.0), C(4.35, 100.0)])
+# r7.0 E7: tunnel <-> Curry L1 on its own (from the Curry lobby north of the party edge v ~57.4, lane A #46(b), through the
+# portal seam VP into the tunnel to v 100 and back; stays south of the Blackman / Ell seam #44(a)(b))
+R['r7.0 Curry L1 (VP - 1.5) -> portal -> tunnel v 100 -> back'] = (F, F, [C(4.35, VP - 1.5), C(4.35, VP + 6.0), C(4.35, 100.0), C(4.35, VP - 1.5)])
 for eid, eu in (('N1', 19.37), ('N2', 23.22), ('N3', 27.07)):
     ent = [P(eu, -0.25), P(eu, 1.5), P(eu, 3.0)]
     R[f'{eid} -> W passage -> gallery'] = (1.75, 1.75, ent + [P(19.5 if eu < 25 else 25.5, 6.6), P(17.0, 7.8), P(10.0, 7.8), P(5.4, 7.6), P(3.0, 7.6)])

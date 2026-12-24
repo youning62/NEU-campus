@@ -19,6 +19,10 @@ F = plan.json levels.ground (-2.14); heightAt replicates the lane B wrapper src/
 surface: the highest own surface <= maxY, the engine's implicit 0 never wins there); STORE_OPEN absolute 71.90-73.90; Stair 1
 rebuilt 12 + 12 (B u 39.50-41.56, "1" door u 40.40-41.30), STAIR 2 scissor 10 + 14 (B -> band A -> half landing -> band B ->
 top landing -> walkway -> gallery); + guards for the new stair walls / well.
+r7.0 (curry-student-center/r7.0-brief.md §4 E6): F = levels.ground = -0.85; Stair 1 8 + 8 (first riser u 42.68, half landing
+0.45; B opening u 40.30-41.56 kept, half wall from 41.56); STAIR 2 one straight flight of 16 along the west face (u 0.60-2.00,
+risers v 11.25 -> 7.05) into the gallery, well parapet u 2.00-2.12 over v 7.05-9.01; r6.8 STAIR 2 guards replaced by the
+well / red wall / closed band-A guards; Part D regions follow the new STAIR 2 + gallery.
 """
 import sys, math
 import bpy, mathutils
@@ -113,7 +117,7 @@ ep = lambda x, z: G.T_inv(x, z)
 out = {}
 
 
-F = G.level('ground')                       # r6.8: -2.14 (tunnel = Ground = Curry L1)
+F = G.level('ground')                       # r7.0: -0.85 (tunnel = Ground = Curry L1; r6.8 -2.14)
 
 
 def route(name, pts, want=F, y0=F, ymin_ok=None, part='A'):
@@ -188,16 +192,15 @@ guard('fire-door leaf blocks (side; I-9 leaf u 39.31-40.31)', E(39.8, 0.0), E(39
 guard('FedEx box blocks (r6.8 u 42.60-43.35)', E(43.0, 0.0), E(43.0, -3.0), lambda x, z: ep(x, z)[1] > ZT.vax(43.0) - ZT.GN + 0.6)
 guard('r6.8 Stair 1 white half wall blocks (corridor side, u 44.0)', E(44.0, 0.0), E(44.0, -3.0), lambda x, z: ep(x, z)[1] > ZT.vax(44.0) - ZT.GN)
 guard('r6.8 Stair 1 wall behind MEN blocks (u 39.9)', E(39.9, 0.0), E(39.9, -3.0), lambda x, z: ep(x, z)[1] > ZT.vax(39.9) - ZT.GN)
-# r6.8 E3: Stair 1 12 + 12 (B u 39.50-41.56, opening 40.30-41.56; lower flight south strip v 11.37-12.70 rising east; half
-# landing u 44.64-45.84; upper flight north strip v 9.95-11.25 rising west; "1" landing u 39.50-41.56, door u 40.40-41.30);
-# STAIR 2 10 + 14 (band A u 1.92-3.22 rising north to the half landing v 7.53-8.73 at -0.52, band B u 0.60-1.80 rising south to
-# the top landing v 12.37-13.57, walkway over band A north to the gallery)
+# r7.0 E3: Stair 1 8 + 8 (B u 39.50-42.68, opening 40.30-41.56; lower flight south strip v 11.37-12.70 rising east from u 42.68;
+# half landing u 44.64-45.84 at 0.45; upper flight north strip v 9.95-11.25 rising west; "1" landing u 39.50-42.68, door u
+# 40.40-41.30); STAIR 2 one straight flight of 16 (u 0.60-2.00, risers v 11.25 -> 7.05) up into the gallery
 ST1 = [E(41.0, 0.0), E(40.95, -1.0), P(40.95, 12.0), P(45.2, 12.0), P(45.2, 10.6), P(40.85, 10.6)]
-ST2 = [E(5.0, 0.0), E(2.6, 0.0), E(2.57, -1.5), P(2.57, 11.8), P(2.57, 8.2), P(1.2, 8.2), P(1.2, 12.9), P(2.57, 12.9), P(2.57, 9.3), P(2.57, 8.0)]
+ST2 = [E(5.0, 0.0), E(1.3, 0.0), E(1.3, -1.5), P(1.3, 11.8), P(1.3, 6.4), P(2.9, 6.4), P(2.9, 8.0)]   # r7.0: straight flight
 route('[+stairs] Stair 1: corridor -> B -> lower flight -> half landing -> upper flight -> "1" landing 1.75', ST1, want=L2)
-route('[+stairs] STAIR 2: junction -> vestibule -> B -> band A -> half landing -> band B -> top landing -> walkway -> gallery 1.75', ST2, want=L2)
+route('[+stairs] STAIR 2: junction -> vestibule -> B -> straight flight (16) -> gallery 1.75', ST2, want=L2)
 route('[+stairs] Stair 1 back down: "1" landing -> B -> corridor', list(reversed(ST1)), want=F, y0=L2)
-route('[+stairs] STAIR 2 back down: gallery -> walkway -> top landing -> band B -> half landing -> band A -> B -> junction', list(reversed(ST2)), want=F, y0=L2)
+route('[+stairs] STAIR 2 back down: gallery -> flight -> B -> vestibule -> junction', list(reversed(ST2)), want=F, y0=L2)
 nA = sum(v for k, v in out.items() if k.startswith('A ')); tA = sum(1 for k in out if k.startswith('A '))
 print(f'PART A (lead walktest_tg, full 7-zone build): {nA} / {tA}')
 
@@ -207,8 +210,8 @@ ST1_UP = [E(41.0, 0.0), E(40.95, -1.0), P(40.95, 12.0), P(45.2, 12.0), P(45.2, 1
 ST1_DN = list(reversed(ST1_UP))
 PASS_E = [P(40.85, 8.0), P(36.0, 8.0), P(29.5, 8.0), P(27.0, 6.6)]
 LOBBY_X = [P(27.0, 6.6), P(20.0, 6.6), P(17.0, 7.8)]
-PASS_W = [P(17.0, 7.8), P(10.0, 7.8), P(5.4, 7.6), P(4.3, 7.6), P(2.57, 8.0)]          # r6.8: ends on the gallery over band A
-WST_DN = [P(2.57, 8.0), P(2.57, 12.9), P(1.2, 12.9), P(1.2, 8.2), P(2.57, 8.2), P(2.57, 11.8), E(2.57, -1.5), E(2.6, 0.0), E(5.0, 0.0)]
+PASS_W = [P(17.0, 7.8), P(10.0, 7.8), P(5.4, 7.6), P(4.3, 7.6), P(2.9, 8.0)]           # r7.0: ends on the gallery beside the well
+WST_DN = [P(2.9, 8.0), P(2.9, 6.4), P(1.3, 6.4), P(1.3, 11.8), E(1.3, -1.5), E(1.3, 0.0), E(5.0, 0.0)]   # r7.0
 TUN_IN = [C(4.35, VP - 0.04), C(4.35, 90.0), C(4.35, 105.45), C(4.6, 110.0), E(5.0, 0.0), E(20.0, 0.0), E(37.5, 0.0), E(41.0, 0.0)]
 B = lambda *legs: [p for i, leg in enumerate(legs) for p in (leg if i == 0 else leg[1:])]
 LINE = B(TUN_IN, ST1_UP, PASS_E, LOBBY_X, PASS_W, WST_DN)
@@ -249,11 +252,17 @@ gB('elevator lobby south wall (Stair 1 hall) blocks east of the "1" door', P(45.
 gB('r6.8 elevator lobby south wall blocks west of the "1" door (u 39.8)', P(39.8, 8.0), P(39.8, 11.0), lambda x, z: ep(x, z)[1] < 9.75 - 0.3)
 gB('r6.8 E passage end at the jog blocks (u 39.0, v 10.0 face)', P(39.0, 8.0), P(39.0, 11.0), lambda x, z: ep(x, z)[1] < 10.0 - 0.3)
 gB('r6.8 Stair 1 "1" landing: spine holds a landing walker (no drop to B)', P(40.2, 10.6), P(40.2, 12.4), lambda x, z: ep(x, z)[1] < 11.25 - 0.3)
-gB('r6.8 STAIR 2 gallery: north parapet holds a walker over the well', P(1.2, 6.6), P(1.2, 8.6), lambda x, z: ep(x, z)[1] < 7.53 - 0.3)
-gB('r6.8 STAIR 2 walkway: spine parapet holds a walker (no drop into band B)', P(2.57, 10.4), P(0.9, 10.4), lambda x, z: ep(x, z)[0] > 1.92 + 0.3)
-gB('r6.8 STAIR 2 gallery over the half landing: spine-line parapet holds', P(2.57, 8.2), P(0.9, 8.2), lambda x, z: ep(x, z)[0] > 1.92 + 0.3)
-gB('r6.8 STAIR 2 B landing: under the upper flight is closed', P(1.2, 11.8), P(1.2, 9.0), lambda x, z: ep(x, z)[1] > 11.25 - 0.1, y0=F)
-gB('r6.8 STAIR 2 half landing: red end wall blocks (north)', P(2.0, 8.2), P(2.0, 6.0), lambda x, z: ep(x, z)[1] > 7.53 + 0.3, y0=F + 10 * (L2 - F) / 24)
+import zone_stairs as ZS                     # r7.0 STAIR 2 constants (W_PAR, W_RED)
+gB('r7.0 STAIR 2 gallery: well parapet holds a gallery walker (no drop onto the flight)', P(3.0, 8.2), P(0.9, 8.2),
+   lambda x, z: ep(x, z)[0] > ZS.W_PAR[1] + 0.25)
+gB('r7.0 STAIR 2 gallery: well parapet holds (v 7.3)', P(3.0, 7.3), P(0.9, 7.3), lambda x, z: ep(x, z)[0] > ZS.W_PAR[1] + 0.25)
+gB('r7.0 STAIR 2 B landing: red east wall blocks', P(1.3, 11.8), P(4.0, 11.8), lambda x, z: ep(x, z)[0] < ZS.W_RED[0] - 0.25, y0=F)
+gB('r7.0 STAIR 2 flight: red east wall blocks (v 10.0)', P(1.3, 10.0), P(4.0, 10.0), lambda x, z: ep(x, z)[0] < ZS.W_RED[0] - 0.25,
+   y0=F + 5 * (L2 - F) / 16)
+gB('r7.0 STAIR 2: the r6.8 band-A opening is closed (vestibule north wall u 2.7)', E(2.7, 0.0), E(2.7, -3.0),
+   lambda x, z: ep(x, z)[1] > ZT.vax(2.7) - ZT.GN, y0=F)
+gB('r7.0 Stair 1 half wall blocks beside the longer B landing (u 42.1)', E(42.1, 0.0), E(42.1, -3.0),
+   lambda x, z: ep(x, z)[1] > ZT.vax(42.1) - ZT.GN, y0=F)
 gB('lobby west wall blocks north of the opening', P(19.0, 3.0), P(15.0, 3.0), lambda x, z: ep(x, z)[0] > 17.37 + 0.3)
 gB('slat wall blocks (east, north of the opening)', P(26.0, 4.0), P(31.0, 4.0), lambda x, z: ep(x, z)[0] < 29.07 - 0.15)
 gB('landing end blocks a passage walker (no clipping into the steps)', P(28.6, 9.6), P(25.5, 9.6), lambda x, z: ep(x, z)[0] > 27.71 + 0.3)
@@ -320,8 +329,9 @@ def gap_scan(step=0.1):
         ('store nook', lambda a, b: C(a, b), 6.0, ZT.U_BACK - 0.35, S0 + 0.05, S1 - 0.05),   # player radius off the backdrop
         ('Ground corridor + vestibule', lambda a, b: E(a, b), 0.45, 46.0, -1.68, 1.68),
         ('Stair 1 hall', lambda a, b: P(a, b), 39.55, 45.80, 9.70, 12.85),
-        ('STAIR 2 + gallery', lambda a, b: P(a, b), 0.65, 3.20, 5.0, 13.55),
-        ('gallery east part', lambda a, b: P(a, b), 3.20, 4.55, 5.0, 9.0),
+        ('STAIR 2 (r7.0 straight flight + B landing)', lambda a, b: P(a, b), 0.65, 1.95, 7.1, 12.2),
+        ('gallery north of the well', lambda a, b: P(a, b), 0.65, 4.55, 5.0, 7.0),
+        ('gallery beside the well', lambda a, b: P(a, b), 2.15, 4.55, 7.0, 8.95),
     ]
     miss = []
     for lab, fr, a0, a1, b0, b1 in regions:

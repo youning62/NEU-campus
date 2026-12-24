@@ -11,7 +11,7 @@ starts with the zone prefix (after COL_/WALK_/STAIR_ if it is a helper), e.g. 'F
 
 r6.8 datum (r6.8-brief §2 / §4 C1): the zone files build at MODEL-LOCAL heights (L1 0.15, RIM 0.75, WA_RIM 0.45, CEIL 3.9).
 After the build every object, helpers included (and the L2 stubs: the whole GLB shifts), is translated by DY, so
-world y = local y + DY: world L1 = -2.14 = lane A's canopy door threshold (0.15 - PIT 2.29). The .blend and the GLB are
+world y = local y + DY. r7.0 (r7.0-brief §2): DY -1.00, world L1 = -0.85 (= NU tunnel = Ell Ground = main's sunken landing). The .blend and the GLB are
 both in world heights; tools (walktest_r5.py) read DY from this file.
 """
 import importlib, pathlib, subprocess, sys, time
@@ -20,7 +20,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 HERE = ROOT / 'assets/blender/interiors/curry-student-center'
 sys.path[:0] = [str(HERE), str(ROOT / 'research/interiors/tools')]
 SLUG = 'curry-student-center'
-DY = -2.29   # src: r6.8-brief §2 / §4 C1 (= lane A PIT; world L1 -2.14 = LG)
+DY = -1.00   # src: r7.0-brief §2 / §3 C1 (world L1 -0.85 = NU tunnel = Ell Ground = main's sunken landing; r6.8-r6.9: -2.29)
 ZONES = ['l1']   # r5: one module, the user's 1st floor only (zone_l1.py, from the PCA plan); r1-r4 zones retired (git history)
 
 import bpy, bkit, georef as G, materials

@@ -19,6 +19,13 @@ Curry v 63.05 since r6.7 (r6.2-r6.6 68.5, r3 66), parametric) north along Blackm
 r6.8 (curry-student-center/r6.8-brief.md §4 E1/E4/E5, notes research/interiors/ell-hall/r6.8-notes.md): this zone is modelled
 at the model-local floor F = 0.15 (plan.json levels.sunk_local_floor; every literal height here is local to it) and moved
 as a whole by levels.ground - 0.15 = -2.29 at export (ell-hall.py SUNK): world floor -2.14. STORE_OPEN is absolute 71.90-73.90.
+r7.0 (curry-student-center/r7.0-brief.md §2 / §4 E1 / E2 / E4): levels.ground = levels.tunnel = -0.85 (= Curry L1, main's grade);
+the export translate is -1.00 (world floor -0.85, ceiling CT 2.7 local = world 1.70). Seam: Curry L1 = tunnel = -0.85 at V_P, no
+step. West wall: window sills F + SILL 1.10 = world 0.25 (0.25 above the Blackman west walk 0.00), door thresholds = F.
+STORE_OPEN 71.90-73.90 stays as built. RE-SOURCE (r7.0-brief §5, no Google / Street View): the west-wall openings in
+plan.json tunnel_r3.openings (steel-stair window, EXIT, window_a + WINDOW_A_SPLIT, "Ell Hall" door) and the STORE_OPEN anchor
+(the SV steel-stair window) came from Street View; they stay until re-sourced from owner photos / Mapillary / BPDA, and nothing
+new is built on them.
 Frames: CURRY plan (u ENE, v NNW; G.cbox / G.ccol / G.cwalk) south of the Ground corridor; the junction end wall in the
 Ell plan along the Ground corridor axis (helpers below, shared with zone_ground.py).
 Object names: TUN_* (visible), COL_TUN_*, WALK_TUN_*.
@@ -34,7 +41,7 @@ if str(HERE) not in sys.path: sys.path.insert(0, str(HERE))
 
 # ------------------------------------------------------------------ levels (plan.json levels, user 2026-12-22)
 # F (floor) = LV['tunnel'] = LV['ground'] = 0.15 MODEL-LOCAL (r6.8: ell-hall.py builds this zone with LV ground/tunnel =
-# sunk_local_floor 0.15 and moves it by -2.29 -> world -2.14); CT = LV['tunnel_ceiling'] 2.7; CI = ceiling inside Ell <= 2.45
+# sunk_local_floor 0.15 and moves it by ground - 0.15: r7.0 -1.00 -> world -0.85; r6.8 -2.29 -> -2.14); CT = LV['tunnel_ceiling'] 2.7; CI = ceiling inside Ell <= 2.45
 CI = 2.40              # src: plan.json ground_ceiling_max 2.45 minus a 0.05 margin; U28/U29 solve: ceiling ~2.3-2.45 (notes)
 
 # ------------------------------------------------------------------ tunnel band (Curry frame)
@@ -70,17 +77,20 @@ LEAF_L = 1.08          # src: review-r6.5 H9 -- half of the 2.16 pair (1.01 meas
                        # leaves flat on the side faces: the west leaf's 9 deg is not modelled; east leaf flat = L (#9
                        # rejected, its 20 deg needs a recess no photo shows). M. Was 1.40 (r6.4, f 1267 solve).
 LEAF_T = 0.05          # door leaf thickness (L)
-STORE_OPEN = (71.90, 73.90)   # src: r6.8-brief §1 / §4 E4 -- ABSOLUTE Curry v (was VP-relative 3.40-5.40 in r6.4-r6.7): the
+STORE_OPEN = (71.90, 73.90)   # RE-SOURCE (r7.0-brief §5: SV anchor; kept as built, nothing new on it). src: r6.8-brief §1 / §4 E4 -- ABSOLUTE Curry v (was VP-relative 3.40-5.40 in r6.4-r6.7): the
                               # bookstore SIDE door (user r6.8 fact 1) of photo 26, anchored to the steel-stair window it
                               # faces (SV 71.8-72.9, plan.json tunnel_r3.openings), the r6.4 derivation "VP + 3.40 .. 5.40 at
                               # VP 68.5 = 71.90-73.90" written absolute. Width ~2 m from U26 (r3). nook_pierS / COL nook_S (the
                               # plain east wall) run from the door line d1 to 71.90. L-M
 SILL, HEAD = 1.10, 2.35       # src: U25/U26 (window sills above the radiator cabinets, heads just under the soffit) M
-                              # r6.8 E1/E5: model-local (floor 0.15): world sill -1.04, 0.40 above lane A's ring walk -1.44
+                              # SILL is ABOVE F (r7.0 E4: world sill F + 1.10 = 0.25); HEAD is model-local (world 1.35)
+                              # r7.0 E4 (r7.0-brief §2 / §4 E4): sill F + 1.10 = world 0.25 (r6.8 built it at local 1.10 =
+                              # world -1.19; its comment's -1.04 was F + 1.10)
 DOOR_H = 2.25                 # src: U24/U25 glazed doors, heads ~2.25 (transom above) M
 # r6.8 E5 (r6.8-brief §4 E5 / §9 Q3, the user: "the steps are all OUTSIDE ... the door is at the same height as the tunnel"):
 # the EXIT and "Ell Hall" west doors have their glass / mullions / grate mat from F, i.e. the threshold is the tunnel floor
-# (world -2.14), no step or ramp inside. The 4-riser areaways outside are lane A's (request #47(d)).
+# (world -2.14), no step or ramp inside. The 4-riser areaways outside are lane A's (request #47(d)). r7.0 E4: thresholds = F =
+# world -0.85, the steps outside are lane A's (r7.0-brief §2, B-0002 (c)).
 V_ELL = 105.45                # src: georef C_ELL_SOUTH_V (Ell's south face)
 # west-wall openings: plan.json tunnel_r3.openings (SV, M/S) + infill windows on the U24-U26 rhythm (L)
 EXTRA_WINDOWS = [(82.75, 83.85), (100.45, 101.55)]   # src: L -- under the SV upper-storey windows v 83.3 / 101.0
@@ -310,14 +320,16 @@ def build(bk, G, M):
         cb(f'wallW_{i}', M['plaster'], uw0, U_W, cur, h0, F - 0.03, ceil_at(cur) + 0.01)
         top = HEAD if kind == 'win' else DOOR_H
         if kind == 'ellhall': top = 2.62                      # door + transom (U24)
+        SY = F + SILL                                         # r7.0 E4: sill F + 1.10 (world 0.25); r3-r6.8 used SILL as a
+                                                              # model-local height (1.10 = F + 0.95)
         cb(f'wallW_{i}_head', M['plaster'], uw0, U_W, h0, h1, top, CT + 0.01)
         if kind == 'win':
-            cb(f'wallW_{i}_sill', M['plaster'], uw0, U_W, h0, h1, F - 0.03, SILL)
-            cb(f'win_{i}_ledge', M['plaster'], U_W - 0.05, U_W + 0.10, h0 - 0.05, h1 + 0.05, SILL - 0.04, SILL)
-            cb(f'win_{i}_glass', M['store_glass'], 2.50, 2.52, h0, h1, SILL, top)
+            cb(f'wallW_{i}_sill', M['plaster'], uw0, U_W, h0, h1, F - 0.03, SY)
+            cb(f'win_{i}_ledge', M['plaster'], U_W - 0.05, U_W + 0.10, h0 - 0.05, h1 + 0.05, SY - 0.04, SY)
+            cb(f'win_{i}_glass', M['store_glass'], 2.50, 2.52, h0, h1, SY, top)
             for j, (q0, q1) in enumerate(((h0, h0 + POST_W), (h1 - POST_W, h1))):
-                cb(f'win_{i}_jamb{j}', M['grey'], 2.47, 2.56, q0, q1, SILL, top)
-            cb(f'win_{i}_rail', M['grey'], 2.47, 2.56, h0, h1, (SILL + top) / 2 + 0.15, (SILL + top) / 2 + 0.2)
+                cb(f'win_{i}_jamb{j}', M['grey'], 2.47, 2.56, q0, q1, SY, top)
+            cb(f'win_{i}_rail', M['grey'], 2.47, 2.56, h0, h1, (SY + top) / 2 + 0.15, (SY + top) / 2 + 0.2)
         cur = h1
     cb('wallW_end', M['plaster'], uw0, U_W, cur, VN + 0.02, F - 0.03, CT + 0.01)
     ccol('wallW', uw0 - 0.1, U_W, VP, VN + 0.3)                       # continuous: exterior doors are not walkable

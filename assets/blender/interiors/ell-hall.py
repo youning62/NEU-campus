@@ -14,6 +14,9 @@ lower-ground datum plan.json levels.ground = levels.tunnel = -2.14. The `SUNK` z
 model-local floor levels.sunk_local_floor 0.15 (their literal heights are local to it) and every object they create is moved
 by levels.ground - sunk_local_floor = -2.29 right after the zone builds, i.e. before compact() / export and before the .blend is
 saved (one translate, no parametric YB in those zones). The stairs zone builds directly on YB = levels.ground (not moved).
+r7.0 E1 (research/interiors/curry-student-center/r7.0-brief.md §2 / §4 E1): levels.ground = levels.tunnel = -0.85 (main's grade,
+= Curry L1), so the translate is levels.ground - sunk_local_floor = -1.00 (was -2.29); nothing else changes here. The SUNK
+height assert now also checks the WORLD top against the lobby floor levels.L2 (the zones must stay under it).
 """
 import importlib.util, math, pathlib, subprocess, sys
 
@@ -57,6 +60,9 @@ def build_zone(z, M):
         if o.type == 'MESH' and o.data.vertices:
             top = max((o.matrix_world @ v.co).z for v in o.data.vertices)
             if top > SUNK_MAX_LOCAL: span.append((o.name, round(top, 3)))
+    wtop = max((max((o.matrix_world @ v.co).z for v in o.data.vertices) for o in new if o.type == 'MESH' and o.data.vertices),
+               default=local) + dy
+    print(f'[ell-hall] r7.0 E1: zone {z} highest object top {wtop:.3f} world (lobby L2 {G.LV["L2"]})')
     if span:
         raise SystemExit(f'[ell-hall] r6.8 E1: {z} objects reach above {SUNK_MAX_LOCAL} local, cannot translate: {span[:8]}')
     newset = set(new)

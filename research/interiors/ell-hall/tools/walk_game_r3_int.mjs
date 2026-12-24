@@ -8,6 +8,8 @@
 // components (a side wall 0.2 m away pushes along u; a collider across the opening would push along v). Pass rule below.
 // r6.8 (r6.8-brief §4 E2 / E7): the floor is plan.json levels.ground (-2.14), read from the probe JSON ('floor'); the routes
 // start / end at it; the game's heightAt is wrapped by src/world/interiors/sunken.js (Curry + Ell).
+// r7.0 (r7.0-brief §4 E6 / E7): floor = levels.ground = -0.85 (from the probe JSON); routes follow the 8 + 8 Stair 1 and the
+// straight 16-riser STAIR 2 (routes_r3_int.py).
 import { createRequire } from 'module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import path from 'path'; import fs from 'fs'; import { execFileSync } from 'child_process';
@@ -46,7 +48,7 @@ const res = await page.evaluate((routes) => {
   }
   return out;
 }, routes);
-const FLOOR = probe.floor ?? 0.15;   // r6.8: plan.json levels.ground (-2.14), from routes_r3_int.py --probe
+const FLOOR = probe.floor ?? 0.15;   // r7.0: plan.json levels.ground (-0.85; r6.8 -2.14), from routes_r3_int.py --probe
 const pr = await page.evaluate(({ samples, eu, ev, floor }) => {
   const { walkable, colliders } = window.__ctx;
   const rows = [];

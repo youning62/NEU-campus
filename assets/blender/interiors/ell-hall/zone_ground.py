@@ -15,6 +15,8 @@ MODEL-LOCAL to the floor 0.15 (plan.json levels.sunk_local_floor); ell-hall.py (
 and moves all of it by levels.ground - 0.15 = -2.29 (world floor -2.14, ceiling 0.11). The Ground elevator front (ELEVATOR)
 moves with it; the L2 elevator (zone_lobby) stays. E3a: the Stair 1 hall reaches west to u 39.30 (STAIR1_HALL), its B opening
 is u 40.30-41.56, FEDEX moves in front of the white half wall; E3b: the STAIR 2 B landing opening widens to u 0.60-3.22.
+r7.0 (curry-student-center/r7.0-brief.md §2 / §4 E1 / E3): levels.ground = -0.85, so the zone moves by -1.00 (world floor
+-0.85, ceiling CI 2.40 local = world 1.40); STAIR 2 is one straight flight again, the B opening is u 0.60-2.20 (STAIRW_OPEN).
 """
 import pathlib, sys
 HERE = pathlib.Path(__file__).resolve().parent
@@ -64,9 +66,10 @@ STAIR1_HALL = (39.30, 46.04)   # stairs zone (zone_stairs.py E_WU0..E_WU1): Stai
                                # wall, corridor-side wall (behind MEN), B opening, half wall and bulkhead are the stairs zone's
                                # -> no ground north wall here. r6.8 E3a (L): hall lengthened west, 42.24 -> 39.30 (wall on the
                                # line of the fire-door stubs FIRE_U 39.10-39.30)
-STAIRW_OPEN = (0.60, 3.22)     # stairs zone (W_U0 .. W_AU1): the STAIR 2 B landing u 0.60-3.22 off the vestibule's north face
-                               # (r6.8-brief §4 E3b; was 0.60-2.20 = the r3 single flight + red wall). The junction end wall
-                               # starts at u 3.5 (U_JE 8.30 - tunnel end wall, wallN_W 3.22 .. UF + 0.1): clear
+STAIRW_OPEN = (0.60, 2.20)     # stairs zone (W_U0 .. W_RED[1]): the STAIR 2 B landing u 0.60-2.00 + its red east wall 2.00-2.20
+                               # off the vestibule's north face. r7.0 E3 (r7.0-brief §4 E3): back to the r3 / r6.7 single straight
+                               # flight (r6.8 scissor: 0.60-3.22). wallN_W runs 2.20 .. UF + 0.1; the junction end wall starts at
+                               # u 3.5 (U_JE 8.30 - tunnel end wall): clear
 EAST_DOOR = (-0.90, 0.90)      # n span of the closed double door at the east face (Dodge / Mugar), OSM line n ~0 S (line)
 WEST_DOOR = (-1.50, 0.30)      # src: U21 (fire-door pair north of the red wall; OSM branch line at Ell v 13.93 -> n -0.04) M
 VEST_RED = (0.35, GN)          # src: U21 (red wall facing east, south of the passage to the old tunnel) M

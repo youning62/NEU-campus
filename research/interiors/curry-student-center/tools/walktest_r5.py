@@ -134,9 +134,9 @@ def arc(a0, a1, n=8, r=65, c=(1113, 389)):
     return out
 L1, RIM = 0.15 + DY, 0.75 + DY      # r6.8: every expected y + DY
 WA_RIM = 0.45 + DY         # r6: West Addition bump/rims 2 risers above the pit
-S_SILL = Z.S_SILL + DY     # r6.9 (r6.9-brief §2 S1): Starbucks S door landing, 10 risers above L1 (world -0.64)
-SIN = (25.4, 3.9)          # r6.9 (r6.9-brief §3): S door `in` on the landing
-SFOOT = [(25.5, 4.3), (25.5, 7.6)]   # r6.9: landing -> down the 10 risers on the door axis -> stair foot (L1)
+S_SILL = Z.S_SILL + DY     # r6.9 / r7.0 C2: Starbucks S door landing, 10 x 0.16 above L1 (world 0.75)
+SIN = (25.4, 2.9)          # r7.0 C3 (r6.9 v 3.9): S door `in` on the landing (v 2.35-3.55)
+SFOOT = [(25.5, 3.3), (25.5, 6.6)]   # r6.9 / r7.0 C3 (-1.0): landing -> down the 10 risers on the door axis -> stair foot (L1)
 # street doors -> 1st floor (in points of src/world/interiors/curry-student-center.js)
 # r6.7 (r6.7-brief §3 C3/C5): the canopy door `in` is W(3.4, V+2.62) = W(3.4, 54.57) in the vestibule (V_ENT 51.95); the
 # inner sliding opening (1.70 m, centred on the 4-leaf unit (7.02, V+1.70) -> (4.71, V+4.19)) has its centre at
@@ -157,6 +157,8 @@ route('SW door -> enclosure -> vestibule -> hall', [(0.95, 6.3), (0.95, 9.6), (7
 # Stair foot -> hall doorway goes round the TV column on its north side (r6.9-brief §2 S5), between the poufs
 SHALL = [(24.9, 8.85), (21.57, 8.85), (21.57, 6.5)]
 route('S door in (landing) -> 10 risers DN -> lounge (r6.9)', [SIN] + SFOOT + SHALL, S_SILL, L1)
+# r7.0 C3: the flight now ends at v 6.07, 1.33 m south of the TV column (v 7.40): the foot also reaches the west band directly
+route('S landing -> 10 DN -> south of the TV column -> west band (r7.0)', [SIN] + SFOOT + [(22.0, 6.6), (17.0, 6.6)], S_SILL, L1)
 route('WA door -> bump -> 2 steps DN -> pit', [(-10.0, 27.6), (-6.0, 27.6), (-2.5, 27.6)], WA_RIM, L1)
 route('pit -> band -> hall (H row gap)', [(-2.5, 27.4), (3.0, 27.4), (12.0, 27.4)], L1, L1)
 route('band -> library-side (south) rim steps -> rim', [(1.5, 13.5), (-3.5, 13.5)], L1, WA_RIM)
@@ -183,7 +185,7 @@ SBC, SBR = (31.579, 9.367), (2.415 + 3.523) / 2
 sbarc = [(SBC[0] + SBR * _m.cos(_m.radians(f)), SBC[1] + SBR * _m.sin(_m.radians(f))) for f in range(180, 271, 10)]
 route('Starbucks (r6.9): S door in -> stair DN -> ramp (right) -> bar platform', [SIN] + SFOOT + [(26.0, 8.0), (27.4, 10.5), (28.6, 10.4)] + sbarc + [(33.0, 5.2), (35.0, 5.0)], S_SILL, RIM)
 route('Starbucks (r6.9): S landing -> stair -> lounge -> hall doorway', [SIN] + SFOOT + SHALL + [(14.5, 7.0), (12.3, 9.3), (10.0, 12.0)], S_SILL, L1)
-# r6.9: the west band (v 4-7) reaches the east lounge only north of the TV column (the S flight closes u 24.4-26.6 south of v 7.07)
+# r6.9: the west band (v 4-7) reaches the east lounge north of the TV column (r7.0: also south of it, flight ends v 6.07)
 route('Starbucks: lounge -> stair (left) -> bar platform', [(22.0, 6.0)] + SHALL[::-1] + [(26.0, 9.0), (27.8, 10.8), (29.2, 12.75), (33.9, 12.75), (33.9, 11.4), (36.5, 11.4)], L1, RIM)
 route('Starbucks: platform -> inside the ring', [(35.0, 8.5), (31.0, 9.4)], RIM, RIM)
 route('Starbucks: platform -> stair -> lounge', [(36.5, 11.4), (33.9, 11.4), (33.9, 12.75), (29.2, 12.75), (27.8, 10.8), (26.0, 9.0)] + SHALL + [(22.0, 6.0)], RIM, L1)
@@ -249,21 +251,21 @@ guard('Starbucks stair north side (from L1)', (34.9, 13.0), (34.9, 11.5), L1, la
 guard('Starbucks west leg wall (v 10.6)', (20.0, 6.0), (20.0, 14.0), L1, lambda u, v, y: v < 10.5)
 guard('Starbucks new north wall (v 13.5)', (30.0, 12.5), (30.0, 16.0), L1, lambda u, v, y: v < 13.4)
 guard('Starbucks return wall (u 24.6)', (26.0, 12.0), (22.0, 12.0), L1, lambda u, v, y: u > 24.7)
-guard('Starbucks south liner glass (r6)', (20.0, 5.0), (20.0, 1.0), L1, lambda u, v, y: v > 3.3)
-guard('Starbucks S door glass (r6.9, teleport, landing)', (25.4, 4.0), (25.4, 1.0), S_SILL, lambda u, v, y: v > 3.3 and abs(y - S_SILL) < 0.05)
+guard('Starbucks south liner glass (r7.0 v 2.27)', (20.0, 5.0), (20.0, 0.5), L1, lambda u, v, y: v > 2.3)
+guard('Starbucks S door glass (r7.0, teleport, landing)', (25.4, 3.0), (25.4, 0.5), S_SILL, lambda u, v, y: v > 2.3 and abs(y - S_SILL) < 0.05)
 # r6.9 (r6.9-brief §4): no walking off the landing / flight sides, no walking under the flight from the lounge
 _fy = lambda y: y > L1 + 0.3
-guard('S landing: west side (r6.9)', (24.9, 4.0), (22.0, 4.0), S_SILL, lambda u, v, y: u > 24.3 and abs(y - S_SILL) < 0.05)
-guard('S landing: east side (r6.9)', (25.9, 4.0), (29.0, 4.0), S_SILL, lambda u, v, y: u < 26.5 and abs(y - S_SILL) < 0.05)
-guard('S landing: NW corner jog (r6.9)', (24.7, 4.2), (23.5, 6.5), S_SILL, lambda u, v, y: (u > 24.3 or v < 4.55) and _fy(y))
-guard('S flight: west side (r6.9)', (25.5, 5.8), (22.0, 5.8), Z.s_tread(5.8) + DY, lambda u, v, y: u > 24.5 and _fy(y))
-guard('S flight: east side (r6.9)', (25.5, 5.8), (29.0, 5.8), Z.s_tread(5.8) + DY, lambda u, v, y: u < 26.5 and _fy(y))
-guard('S flight: west side low (r6.9)', (25.0, 6.9), (22.0, 6.9), Z.s_tread(6.9) + DY, lambda u, v, y: u > 24.5 and y > L1 + 0.1)
-guard('S flight: east side low (r6.9)', (26.0, 6.9), (29.0, 6.9), Z.s_tread(6.9) + DY, lambda u, v, y: u < 26.5 and y > L1 + 0.1)
-guard('S flight: not under it from the west (r6.9)', (23.3, 6.0), (27.5, 6.0), L1, lambda u, v, y: u < 24.38)
-guard('S flight: not under it from the east (r6.9)', (27.8, 6.0), (23.5, 6.0), L1, lambda u, v, y: u > 26.62)
-guard('S landing: not under it from the lounge (r6.9)', (23.3, 4.3), (27.5, 4.3), L1, lambda u, v, y: u < 24.18)
-guard('Starbucks ramp top: liner side (r6)', (33.0, 4.3), (33.0, 1.0), RIM, lambda u, v, y: v > 3.3 and abs(y - RIM) < 0.05)
+guard('S landing: west side (r6.9)', (24.9, 3.0), (22.0, 3.0), S_SILL, lambda u, v, y: u > 24.3 and abs(y - S_SILL) < 0.05)
+guard('S landing: east side (r6.9)', (25.9, 3.0), (29.0, 3.0), S_SILL, lambda u, v, y: u < 26.5 and abs(y - S_SILL) < 0.05)
+guard('S landing: NW corner jog (r6.9)', (24.7, 3.2), (23.5, 5.5), S_SILL, lambda u, v, y: (u > 24.3 or v < 3.55) and _fy(y))
+guard('S flight: west side (r6.9)', (25.5, 4.8), (22.0, 4.8), Z.s_tread(4.8) + DY, lambda u, v, y: u > 24.5 and _fy(y))
+guard('S flight: east side (r6.9)', (25.5, 4.8), (29.0, 4.8), Z.s_tread(4.8) + DY, lambda u, v, y: u < 26.5 and _fy(y))
+guard('S flight: west side low (r6.9)', (25.0, 5.9), (22.0, 5.9), Z.s_tread(5.9) + DY, lambda u, v, y: u > 24.5 and y > L1 + 0.1)
+guard('S flight: east side low (r6.9)', (26.0, 5.9), (29.0, 5.9), Z.s_tread(5.9) + DY, lambda u, v, y: u < 26.5 and y > L1 + 0.1)
+guard('S flight: not under it from the west (r6.9)', (23.3, 5.0), (27.5, 5.0), L1, lambda u, v, y: u < 24.38)
+guard('S flight: not under it from the east (r6.9)', (27.8, 5.0), (23.5, 5.0), L1, lambda u, v, y: u > 26.62)
+guard('S landing: not under it from the lounge (r6.9)', (23.3, 3.3), (27.5, 3.3), L1, lambda u, v, y: u < 24.18)
+guard('Starbucks ramp top: liner side (r6)', (33.0, 4.3), (33.0, 0.5), RIM, lambda u, v, y: v > 2.3 and abs(y - RIM) < 0.05)
 guard('left rim guard (pit side)', (-1.2, 37.0), (-1.2, 30.0), WA_RIM, lambda u, v, y: v > 34.8 and abs(y - WA_RIM) < 0.05)
 guard('right rim guard (pit side)', (-3.5, 13.0), (-3.5, 20.0), WA_RIM, lambda u, v, y: v < 16.5 and abs(y - WA_RIM) < 0.05)
 guard('ramp side guard', (0.5, 39.8), (0.5, 37.0), 0.3 + DY, lambda u, v, y: v > 39.0)

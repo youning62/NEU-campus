@@ -7,7 +7,7 @@ Level table (r5-l1-notes.md):
   RIM  0.75  street level inside (4 x 0.15 above L1): West Addition rims + bump (street doors), Starbucks bar platform
   CEIL 3.90  underside of the 2nd-floor slab (top 4.30) everywhere except the double-height void + West Addition (7.0)
 Everything north/east of the shop counters inside the user's red outline (area 1) is closed by solid walls.
-r6 (2026-12-22, review-r6-photos.md, notes r6-l1-notes.md): _join fix, Starbucks liner on lane A's south arcade (v 3.27),
+r6 (2026-12-22, review-r6-photos.md, notes r6-l1-notes.md): _join fix, Starbucks liner on the south storefront (r6 v 3.27; r7.0 C3: main's glass line, v 2.27),
 WA 2 risers (WA_RIM 0.45) + wood ceiling, food-court grilles/signs, market + vestibule looks.
 r6.2 (2026-12-22, r6.2-brief.md Task C, entrance-r6.2-research.md, notes r6.2-notes.md): red-canopy entrance rebuilt on
 V_ENT 57.40 (outer doors 58.4-61.7, screen polyline of photo 4), lobby open east (Crossroads desk + purple wall, red backdrop
@@ -18,7 +18,7 @@ party liner u 2.45-11.5 and the red backdrop EN_east are gone (Crossroads desk -
 corridor); filler wall on v = V; the "Pickup" M station cube is gone (M counter folded into the market's NW corner);
 market south wall moved to v 41.55 over u 11.8-16.35 (into the hall's north end).
 r6.8 (2026-12-23, r6.8-brief.md §4 C1/C2, notes r6.8-notes.md): every height here stays MODEL-LOCAL (L1 0.15); the generator
-(curry-student-center.py) translates the whole build by DY -2.29 at export (world L1 = -2.14 = lane A's canopy threshold).
+(curry-student-center.py) translates the whole build by DY at export (r7.0: DY -1.00, world L1 -0.85 = NU tunnel = Ell Ground).
 The BOOKSTORE main entrance (u 6.3-9.0) stands open into an L-shaped store foyer north of V_P (build_bk_foyer).
 """
 import json, math, pathlib
@@ -34,10 +34,12 @@ L1, RIM, CEIL, SLAB, HIGH = 0.15, 0.75, 3.9, 4.3, 7.0
 # RIM 0.75 stays for the Starbucks bar platform.
 WA_RIM = L1 + 2 * 0.15
 WA_N = 2
-# r6 (§6.1): lane A's rebuilt exterior has a 3.0 m deep arcade along the whole south face; its storefront (back wall)
-# stands at v 3.0 with brick piers on u = 0.35 + k * 49.7 / 9.  The Starbucks south liner follows it at v 3.27 (t 0.15,
-# inner face SB_VS = 3.35); nothing of the interior may stand south of V_ARC (floors and the 2nd-floor slab included).
-V_ARC, SB_VL, SB_VS = 3.2, 3.27, 3.35
+# r6 (§6.1) put the south liner behind a 3.0 m arcade (storefront v 3.0). r7.0 C3 (r7.0-brief §3 C3): main's exterior
+# (src/world/b/core/curry-student-center.js VG0 / courtColliders) has its ground-floor glass at v 2.0 for u 0-44.6 (SE brick
+# volume at v 0.6 for u 44.6-48.9), so the liner moves 1.0 m south: centre SB_VL 2.27 (t 0.15, inner face SB_VS 2.35);
+# nothing of the interior stands south of V_ARC 2.2 (floors and the 2nd-floor slab included). Piers u = 0.35 + k * 49.7 / 9
+# are kept as the glazing bay rhythm (L).
+V_ARC, SB_VL, SB_VS = 2.2, 2.27, 2.35   # src: r7.0-brief §3 C3 (main glass line v 2.0 + 0.2 / 0.27 / 0.35)
 ARC_PIERS = [0.35 + k * 49.7 / 9 for k in range(10)]
 # r6: WA wood-slat ceiling (photos 5-7) at 4.2; its north edge = the plan's pit line (photo 5: the north end by the ramp
 # is double height, with the 2-storey north glass and the mezzanine balustrade seen above the red high tables)
@@ -46,11 +48,14 @@ FRONT_U0, FRONT_CEIL = 13.5, 3.5          # r6 §2.5: lower acoustic ceiling ove
 GRILLE_U, GRILLE_TOP = 16.40, 3.1          # r6 §2.1: storefront grille line = plan row_e column line (u 16.37-16.45)
 S_DOOR = (24.3, 26.5)                     # lane A S door glazing (u 25.4 +- 1.1)
 # r6.9 (r6.9-brief §0/§2, the user's Q1 "outside up ~5, inside down ~10" + Q1b "the walk outside the Starbucks door = the walk
-# west of the tunnel"): the S door sill is 10 x 0.15 above L1 (world -0.64); a landing inside the door, then a straight
+# west of the tunnel"): the S door sill is 10 risers above L1 (r6.9: x 0.15, world -0.64; r7.0: below); a landing inside the door, then a straight
 # 10-riser flight on the door axis descending north into the lounge (option A; position NOT photographed -> L)
-S_N, S_RISE, S_GOING = 10, 0.15, 0.28    # src: r6.9-brief §2 S1 (S: user Q1 riser count; rise/going L)
-S_SILL = L1 + S_N * S_RISE                # src: r6.9-brief §2 S1 (local 1.65, world -0.64; S: Q1 + Q1b)
-S_LAND_V = (3.35, 4.55)                   # src: r6.9-brief §2 S2 (landing v SB_VS .. +1.2; L)
+# r7.0 C2 (r7.0-brief §2 / §3 C2, owner Q1 "5 up, 10 down", B-0002 (a)): rise 0.15 -> 0.16, so the sill + landing are at
+# local 1.75 = world 0.75 (walk 0.00 + 5 x 0.15 outside, lane A); L1 world -0.85 = 0.75 - 10 x 0.16.
+S_N, S_RISE, S_GOING = 10, 0.16, 0.28    # src: r7.0-brief §3 C2 (S: owner Q1 riser count; rise S by the levels; going L)
+S_SILL = L1 + S_N * S_RISE                # src: r7.0-brief §2 (local 1.75, world 0.75)
+S_LAND_V = (SB_VS, SB_VS + 1.2)           # src: r7.0-brief §3 C3 (landing v 2.35-3.55, flight to 6.07; L depth 1.2)
+S_HEAD = S_SILL + 2.06                    # src: r7.0-brief §3 C2 (door clear >= 2.05 above the sill; local 3.81 < CE_sb 3.86)
 S_FLIGHT_U = (24.50, 26.50)               # src: r6.9-brief §2 S3 (width 2.0, clear of the TV column u <= 24.547; L)
 VLIN, VF = 57.33, 57.255                 # north corridor liner centre / face (r5.1)
 # r6.1 (review-r6.1 §1): the red-canopy entry group north of the party liner, parametric on ONE constant V_ENT = the
@@ -392,8 +397,10 @@ def build(bk_, G_, M_):
     wuv = lambda k: [tuple(p) for p in W[k]['uv']]
 
     # ---------------- envelope pieces from the exterior (lane A, READ ONLY): holes = open court + outside west of E1
-    MAIN = (0.0, 50.4, V_ARC, 57.3)        # r6: starts behind lane A's arcade storefront (was v 0.0)
-    HOLES = [(-0.1, 7.05, 41.0, 46.05), (-0.1, 2.35, 46.0, 58.0)]
+    MAIN = (0.0, 50.4, V_ARC, 57.3)        # r7.0 C3: starts behind main's ground glass v 2.0 (r6: 3.2)
+    # r7.0 C5 (door probe, r7.0-notes.md): + main's NE notch (MAIN outline W(50.4, 46.5) -> W(48.9, 46.5) -> (143.1, 39.2) =
+    # u 48.9 face for v 46.5-58.07, src/world/b/core/curry-student-center.js): our floor + slab stood outside it (east door out)
+    HOLES = [(-0.1, 7.05, 41.0, 46.05), (-0.1, 2.35, 46.0, 58.0), (48.9, 50.5, 46.5, 58.0)]
     # floors: tile base over the main block, WA walkable L-shape at L1 (the pit) and rims at RIM
     for r in subtract(MAIN, HOLES):
         box('FL_tile', M['floor_tile'], r[0], r[1], L1 - 0.1, L1, r[2], r[3]); walk('l1', r[0], r[1], r[2], r[3], L1)
@@ -479,8 +486,8 @@ def build(bk_, G_, M_):
     for k in ('corr_ne', 'shops_back_a', 'shops_back_b', 'shops_mid', 'shops_end',
               'hall_se', 'sw_vest_w'):
         wall('WL_' + k, M['wall_paint'], wuv(k))
-    # r6 §6.1: the plan's south facade (v ~0.1) lies inside lane A's 3 m arcade -> clip the SE / restroom-block walls at
-    # the arcade storefront and close the unmodelled block behind lane A's lit glazing (u 0.3-15.7) with a plain liner
+    # r6 §6.1 / r7.0 C3: the plan's south facade (v ~0.1) lies south of main's ground glass (v 2.0) -> clip the SE /
+    # restroom-block walls at SB_VL and close the unmodelled block behind the exterior's lit glazing (u 0.3-15.7) with a plain liner
     st = wuv('sb_top'); wall('WL_sb_top', M['wall_paint'], [(st[0][0], SB_VN2), (st[1][0], SB_VL)])   # r6.1: to the new north wall
     ss = wuv('sb_s'); wall('WL_sb_s', M['wall_paint'], ss[:-1] + [(ss[-1][0], SB_VL)])
     wall('WL_arc_w', M['wall_paint'], [(0.3, 5.65), (0.3, SB_VL), (ss[-1][0], SB_VL)], t=0.15)
@@ -1388,7 +1395,7 @@ def build_mcounter():
     inst('dl', (u0 + u1) / 2, (v0 + v1) / 2, CEIL - 0.02)
 
 # ------------------------------------------------------------------ Starbucks (light-green area; photos 10-12)
-# r6.1 §2 option A (review-r6.1): lane A's arcade puts the storefront at v 3.0 (liner face SB_VS 3.35); the room keeps the
+# r6.1 §2 option A (review-r6.1): the south liner face is SB_VS (r6.1 3.35; r7.0 C3 2.35, main's glass v 2.0); the room keeps the
 # PCA plan's interior depth behind it: the north wall moves out to v SB_VN2 = 13.5 for u SB_UR (24.6) .. 38.9 (L-shaped
 # room; the western leg keeps the plan line v ~10.6). The r6 compression (SQ) is undone; the plan fit-out is TRANSLATED by
 # SB_DV = +2.9: ring centre (31.58, 6.47 + 2.9), the plan radii (sb_ring r_counter_px / r_ramp_out_px), platform, stair,
@@ -1402,7 +1409,7 @@ SB_UR, SB_VN2 = 24.6, 13.5                 # return wall u / new north wall cent
 SB_VN = SB_VN2 - 0.1 - 1.0                 # platform + stair north edge: 1.0 m clear before the north wall (12.4)
 SB_UE = 35.4                               # platform west edge north of the ring (plan sb_platform edge u 35.2-35.6 at v 10.9-12.2 after +2.9)
 SB_COLS = [(31.892, 4.881 + SB_DV),        # navy STARBUCKS pillar (plan columns.starbucks[0]) -> inside the ring disc
-           (24.147, 4.901 + SB_DV)]        # tan TV column (plan columns.starbucks[1]); clear of the booths (v 3.4-4.0)
+           (24.147, 4.901 + SB_DV)]        # tan TV column (plan columns.starbucks[1]); clear of the booths (r7.0: v 2.4-3.0)
 
 def build_starbucks():
     S = J['sb_ring']
@@ -1516,7 +1523,7 @@ def build_starbucks():
                and 2.88 < s_tread(vv) + 2.10 for vv in (v - 0.14, v, v + 0.14)):
             print('[r6.9] pendant dropped over the S stair', round(u, 2), round(v, 2)); continue
         cyl('SB_pendant', M['dark_metal'], u, v, 0.14, 2.9, 3.25, 8); cyl('SB_pendant_lamp', M['light'], u, v, 0.12, 2.88, 2.9, 8)
-    # south liner (r6 §6.1): follows lane A's arcade back wall at v 3.0: liner centre v 3.27; glass between the brick piers
+    # south liner (r6 §6.1; r7.0 C3: main's glass line v 2.0): liner centre v SB_VL 2.27; glass between the brick piers
     # (pier +- 0.35 + 0.25 reveal), 0.15-3.5; lane A's S door u 24.3-26.5 (glass door, collider)
     gaps = []
     for pa_, pb_ in zip(ARC_PIERS, ARC_PIERS[1:]):
@@ -1524,19 +1531,19 @@ def build_starbucks():
         if g1 - g0 < 0.3: continue
         if g0 < S_DOOR[0] < g1:
             # r6.9 S6: the door gap is open from S_SILL up (glass door + COL built below); wall_paint infill under the sill
-            gaps += [(g0 - uB, S_DOOR[0] - uB, 3.5, M['glass'], True), (S_DOOR[0] - uB, S_DOOR[1] - uB, 3.5, None, False),
+            gaps += [(g0 - uB, S_DOOR[0] - uB, 3.5, M['glass'], True), (S_DOOR[0] - uB, S_DOOR[1] - uB, S_HEAD + 0.05, None, False),
                      (S_DOOR[1] - uB, g1 - uB, 3.5, M['glass'], True)]
         else:
             gaps.append((g0 - uB, g1 - uB, 3.5, M['glass'], True))
     wall_gaps('WL_sb_south', M['wall_paint'], (uB, SB_VL), (uA, SB_VL), gaps, t=0.15)
-    # r6.9 S6 (r6.9-brief §2 S6): sill at S_SILL (local 1.65): wall_paint infill L1 .. S_SILL (behind the landing), glass door +
-    # COL from the sill; frame / head / push bar lifted by S_SILL - L1 (head 2.6 -> 3.5 = glass top: 1.85 m clear, L)
+    # r6.9 S6: sill at S_SILL: wall_paint infill L1 .. S_SILL (behind the landing), glass door + COL from the sill.
+    # r7.0 C2: sill local 1.75; the door head rises 3.5 -> S_HEAD 3.81 (clear 2.06 >= 2.05; frame top 3.86 = CE_sb underside)
     seg('WL_sb_south_sill', M['wall_paint'], (S_DOOR[0], SB_VL), (S_DOOR[1], SB_VL), 0.15, L1, S_SILL)
-    seg('WL_sb_south_in', M['glass'], (S_DOOR[0], SB_VL), (S_DOOR[1], SB_VL), 0.05, S_SILL, 3.5)
+    seg('WL_sb_south_in', M['glass'], (S_DOOR[0], SB_VL), (S_DOOR[1], SB_VL), 0.05, S_SILL, S_HEAD)
     seg('COL_WL_sb_south_door', None, (S_DOOR[0], SB_VL), (S_DOOR[1], SB_VL), 0.2, L1, S_SILL + 2.2)
     for u in S_DOOR + (25.4,):               # door frame (dark aluminium) + push bar
-        box('SB_door_frame', M['dark_metal'], u - 0.04, u + 0.04, S_SILL, 3.44, SB_VL - 0.04, SB_VL + 0.04)
-    box('SB_door_frame', M['dark_metal'], S_DOOR[0], S_DOOR[1], 3.44, 3.5, SB_VL - 0.04, SB_VL + 0.04)
+        box('SB_door_frame', M['dark_metal'], u - 0.04, u + 0.04, S_SILL, S_HEAD, SB_VL - 0.04, SB_VL + 0.04)
+    box('SB_door_frame', M['dark_metal'], S_DOOR[0], S_DOOR[1], S_HEAD, S_HEAD + 0.05, SB_VL - 0.04, SB_VL + 0.04)
     box('SB_door_bar', M['steel'], 24.7, 26.1, S_SILL + 0.9, S_SILL + 0.94, SB_VL + 0.04, SB_VL + 0.09)
     # lounge (photo 11): purple wall decor (red velvet curtain, TV, frames), olive armchairs, poufs, low tables.
     # r6.1 §2: the western leg's wall did not move, so the plan's armchairs / poufs / curtain / TV stay at plan positions;
@@ -1606,8 +1613,8 @@ def vprof(name, mat, u0, u1, prof):
     return o
 
 def build_sdoor_stair():
-    """r6.9-brief §2 S2/S3 option A (L): landing u S_DOOR x v S_LAND_V at S_SILL inside the S door; 10 risers x 0.15 going
-    0.28 on the door axis descending north (+v) from the landing edge v 4.55 (last riser v 7.07) to L1; solid wall_paint
+    """r6.9-brief §2 S2/S3 option A (L): landing u S_DOOR x v S_LAND_V at S_SILL inside the S door; 10 risers x S_RISE going
+    0.28 on the door axis descending north (+v) from the landing edge (r7.0: v 3.55, last riser v 6.07; rise 0.16) to L1; solid wall_paint
     stringer walls both sides (also closing the landing's west / east sides, 1.5 m above the lounge) with a dark_metal cap
     and a steel handrail at 0.9 above the nosing line; the space under the flight is closed (treads are solid from L1).
     Helpers: WALK_sb_sland (landing) and one sloped STAIR_sb_sflight on the tread-centre line, overlapping the landing and
@@ -1615,9 +1622,9 @@ def build_sdoor_stair():
     ua, ub = S_DOOR                       # landing u 24.30-26.50
     fa, fb = S_FLIGHT_U                   # flight u 24.50-26.50
     lv0, lv1 = S_LAND_V
-    vend = lv1 + (S_N - 1) * S_GOING      # last riser 7.07
+    vend = lv1 + (S_N - 1) * S_GOING      # last riser (r7.0: 6.07)
     T, H = 0.12, 0.9                      # wall thickness, rail height above the nosing (src: r6.9-brief §2 S3, L)
-    nose = lambda v: S_SILL - S_RISE * (v - lv1) / S_GOING          # nosing line (riser k at v 4.55 + 0.28 (k-1))
+    nose = lambda v: S_SILL - S_RISE * (v - lv1) / S_GOING          # nosing line (riser k at v lv1 + 0.28 (k-1))
     # landing (solid block L1 .. S_SILL) + treads 1..9 (solid from L1: no space under the flight)
     box('SB_sland', M['floor_tile'], ua, ub, L1, S_SILL, lv0, lv1)
     for k in range(1, S_N):
@@ -1655,7 +1662,7 @@ def build_sdoor_stair():
     box('COL_sb_swall_wf', None, fa - T, fa, L1, yc, lv1, vend)
     # walkables: landing (overlaps the liner face 0.08 and the flight 0.06) + sloped flight on the tread-centre line
     walk('sb_sland', ua, ub, lv0 - 0.08, lv1 + 0.06, S_SILL)
-    yc_ = lambda v: S_SILL - S_RISE * ((v - lv1) / S_GOING + 0.5)   # tread-centre line (= L1 at v 7.21)
+    yc_ = lambda v: S_SILL - S_RISE * ((v - lv1) / S_GOING + 0.5)   # tread-centre line (= L1 at v lv1 + 9.5 x 0.28; r7.0: 6.21)
     va_, vb_ = lv1 - 0.06, lv1 + (S_N - 0.5) * S_GOING + 0.06
     ramp('sb_sflight', ((fa + fb) / 2, vb_), ((fa + fb) / 2, va_), fb - fa, yc_(vb_), yc_(va_))
     print(f'[r6.9] S stair: landing {ua}-{ub} x {lv0}-{lv1} at {S_SILL:.2f}, flight {fa}-{fb} x {lv1}-{vend:.2f}, '

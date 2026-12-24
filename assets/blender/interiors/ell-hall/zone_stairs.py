@@ -21,6 +21,19 @@ directly on YB = levels.ground; every Ground-relative height below is YB + a loc
   1.75 over band A from v 12.37 north to the gallery edge 9.01; the gallery floor is cut over band B for v 7.53-9.01 (the well,
   parapet + oak rail round it). Gallery: grey walls, framed natural-history prints, track lights, dome light, black double doors
   held open onto the lobby zone's west passage (U18).
+r7.0 (research/interiors/curry-student-center/r7.0-brief.md §2 / §4 E3): levels.ground = -0.85 (main's grade), lobby 1.75 ->
+2.60 m = 16 risers x 0.1625, going 0.28 (30.1 deg). The r6.8 text above is superseded where it differs:
+- EAST = Stair 1 keeps the r6.8 hall, the "1" door u 40.40-41.30, the B opening u 40.30-41.56, FedEx and the white half wall;
+  counts 8 + 8: lower flight first riser u 42.68, half landing u 44.64-45.84 at YB + 1.30 (world 0.45), upper flight last riser
+  u 42.68; the B landing and the "1" landing are u 39.50-42.68 (walk helpers to 42.54 + HO). The half wall now starts at the B
+  opening's east jamb u 41.56 (flat top beside the longer B landing, pitch-line top from the first riser).
+- WEST = "STAIR 2": the r6.8 scissor cannot work at 2.60 (a half landing under the gallery slab, underside 1.625, would have to be
+  <= -0.425, at most 2 risers above F). Reverted to r6.7's orientation (stairs-r3-notes §2.3, U20 user photo): ONE straight
+  flight rising north along the west face, u 0.60-2.00, 16 risers from the B landing (first riser v 11.25) to the top riser
+  v 7.05 inside the gallery; the gallery floor is cut over u 0.60-2.00 x v 7.05-9.01 (the well: red face below the slab,
+  parapet + oak cap rail on its east edge u 2.00-2.12); you arrive in the gallery at v 7.05. Red east wall u 2.00-2.20 from the
+  gallery south wall v 9.01 to the vestibule (window + EL graphic, U19 / U20). The r6.8 top landing, walkway, half landing,
+  band A and spine are removed; the vestibule opening goes back to u 0.60-2.20 (zone_ground STAIRW_OPEN).
 Gate (brief E3a/E3b): headroom >= 2.05 over every tread and landing, checked on the plan (tools/stairs_r68_gate.py, before the
 build) and by upward ray casts on the built scene (headroom_check() below, printed in the build log).
 Frame: Ell plan (u, v) via G.pbox / G.pwalk / G.pcol / G.pstair; sloped parts through _mesh() (vertices through G.T).
@@ -29,13 +42,13 @@ Object names: STR_*, COL_STR_*, WALK_STR_*, STAIR_STR_*.
 import math
 
 # ------------------------------------------------------------------ levels / flights
-N_RISE = 24            # src: r6.8-brief §4 E3 -- 3.89 m (levels.L2 1.75 - levels.ground -2.14) = 24 risers x 0.162 (was 9 x 0.178)
-GOING = 0.28           # src: r6.8-brief §4 E3 (going 0.28, 30 deg)
+N_RISE = 16            # src: r7.0-brief §4 E3 -- 2.60 m (levels.L2 1.75 - levels.ground -0.85) = 16 risers x 0.1625 (r6.8 24 x 0.162)
+GOING = 0.28           # src: r6.8 / r7.0-brief §4 E3 (going 0.28, 30 deg)
 T = 0.20               # partition (plan.json walls.partition)
 EMB = 0.004            # graphics / plaques proud of the wall face
 RAIL_H = 0.90          # handrail height above the nosing line (code-typical 0.86-0.97; U31/U32 rails ~ hip height) R
 RAIL_R = 0.025         # oak handrail tube radius (U31/U32 ~50 mm round oak rail)
-HEADROOM_MIN = 2.05    # src: r6.8-brief §4 E3a gate (headroom >= 2.05 over every tread and landing)
+HEADROOM_MIN = 2.05    # src: r6.8-brief §4 E3a / r7.0-brief §4 E3 gate (headroom >= 2.05 over every tread and landing)
 HO = 0.06              # helper overlap (r6.8: no sliver gaps between walk helpers on the sunken floor, see helpers below)
 
 # ------------------------------------------------------------------ Ground corridor axis (shared with zone_ground/tunnel)
@@ -65,40 +78,39 @@ E_WV0, E_V0 = 9.75, 9.95     # src: north wall = south wall of the elevator lobb
 E_V1 = 12.70                 # hall interior south line (r3: corridor north face at the hall centre 12.90 - T); the corridor-
                              # side wall runs from here to the sloped corridor face cside(u) (12.83 at u 39.3, 12.94 at 46.04)
 E_SPINE = (11.25, 11.37)     # spine wall between the flights (12 cm; the real well is ~15 cm, U8/U32) R
-E_LOW_N, E_UP_N = 12, 12     # src: r6.8-brief §4 E3a (12 + 12 U)
+E_LOW_N, E_UP_N = 8, 8       # src: r7.0-brief §4 E3 (8 + 8 U; r6.8 12 + 12)
 E_LAND_U = E_U1 - 1.20       # half landing u 44.64..45.84 (1.2 deep = flight width; U31 person at the landing) R
-E_R0 = round(E_LAND_U - (E_LOW_N - 1) * GOING, 2)   # 41.56: first riser of the lower flight = last riser of the upper
-                             # (src: r6.8-brief §4 E3a "first riser u 41.56", "last riser u 41.56")
+E_R0 = round(E_LAND_U - (E_LOW_N - 1) * GOING, 2)   # 42.68: first riser of the lower flight = last riser of the upper
+                             # (src: r7.0-brief §4 E3 "lower flight first riser u 42.68", "upper flight last riser u 42.68")
 E_DOOR = (40.40, 41.30)      # src: r6.8-brief §4 E3a -- "1" door moves to u 40.40-41.30 (U8/U9 single black leaf 0.9 m + teal
                              # frame, at the "1" landing's west end) L
-E_BOPEN = (40.30, E_R0)      # src: r6.8-brief §4 E3a -- B opening in the corridor north wall u 40.30-41.56 L
+E_BOPEN = (40.30, 41.56)     # src: r6.8-brief §4 E3a -- B opening in the corridor north wall u 40.30-41.56 L; r7.0 E3: kept
+                             # (no longer = E_R0; the half wall fills 41.56 .. the first riser 42.68)
 E_DOOR_H = 2.20              # src: U9 (door head ~ elevator head ~2.1-2.2) R
 E_CEIL = 4.45                # src: U8 (tile ceiling ~2.7 m above the "1" landing) R
 
-# ------------------------------------------------------------------ WEST = STAIR 2 + print gallery (Ell plan), r6.8 E3b
+# ------------------------------------------------------------------ WEST = STAIR 2 + print gallery (Ell plan), r7.0 E3
 W_WU0, W_U0 = 0.40, 0.60     # src: Ell west face inner 0.40 (plan.json exterior_inner_offset) S; wall 0.4..0.6
-W_BU1 = 1.80                 # src: r6.8-brief §4 E3b -- band B u 0.60-1.80 (west face; upper flight)
-W_SP = (1.80, 1.92)          # src: r6.8-brief §4 E3b -- spine 0.12
-W_AU0, W_AU1 = 1.92, 3.22    # src: r6.8-brief §4 E3b -- band A u 1.92-3.22 (east; lower flight, walkway)
-W_RED = (3.22, 3.42)         # band A's red east wall (U19 / U20: red wall on the right of the flight)
+W_SU1 = 2.00                 # src: r7.0-brief §4 E3 -- flight u 0.60-2.00 (r6.7 W_SU1; U20 ~1.3-1.4 m between the rails)
+W_RED = (W_SU1, W_SU1 + T)   # red east wall of the flight u 2.00-2.20 (U19 / U20: red wall on the right going up; r6.7)
+W_PAR = (W_SU1, W_SU1 + 0.12)   # well parapet on the gallery floor's west edge (r7.0 "well + rail"; 0.12 as r6.8's parapets)
 W_GU1 = 4.60                 # gallery east wall inner face (U18: room ~4 m across, 3 prints + gaps per wall) R
 W_GV0 = 4.95                 # gallery north wall inner face: 4.06 m deep (U18 ~ square room) R
-W_GS = 9.01                  # gallery south edge = the walkway's start (r3 W_TOP_V; brief E3b "gallery edge v 9.01")
+W_GS = 9.01                  # gallery south edge (r6.7 W_TOP_V; r7.0-brief §4 E3 well v 7.05-9.01)
 W_OPEN_V = round(cside(1.3), 2)   # corridor / west vestibule north face at u 1.3 (12.23) M
-W_B_V = 11.25                # src: r6.8-brief §4 E3b -- first riser of the lower flight (B landing v 11.25-12.23)
-W_LOW_N, W_UP_N = 10, 14     # src: r6.8-brief §4 E3b (10 + 14)
-W_HV = round(W_B_V - (W_LOW_N - 1) * GOING, 2)   # 8.73: top riser of the lower flight = first riser of the upper
-W_HN = round(W_HV - 1.20, 2)                     # 7.53: half landing north edge (u 0.60-3.22 x v 7.53-8.73)
-W_TV = round(W_HV + (W_UP_N - 1) * GOING, 2)     # 12.37: top riser of the upper flight
-W_TS = round(W_TV + 1.20, 2)                     # 13.57: top landing south edge (u 0.60-3.22 x v 12.37-13.57)
-W_SLAB = 0.125               # src: r6.8-brief §4 E3b -- gallery / walkway / top landing slab: underside 1.625 world
+W_B_V = 11.25                # src: r7.0-brief §4 E3 -- first riser at v 11.25 (B landing v 11.25-12.23, U20 ~1 m of floor)
+W_N = N_RISE                 # src: r7.0-brief §4 E3 -- one straight flight of 16 risers
+W_TV = round(W_B_V - (W_N - 1) * GOING, 2)   # 7.05: top riser (src: r7.0-brief §4 E3 "top riser v 7.05"); gallery from here
+W_SLAB = 0.125               # src: r6.8-brief §4 E3b -- gallery slab: underside 1.625 world (r7.0-brief §4 E3)
 W_DOOR = (6.80, 8.40)        # src: U18 black double doors (2 x 0.8) in the east wall near the SE corner, held open L
 W_DOOR_H = 2.20              # src: U18 (door head well below the ceiling) R
 W_CEIL = 4.65                # src: U18 (ceiling ~2.9 m above the gallery floor, door head 2.2) R
 W_LOW_REL = 2.45             # src: U20 (low tile ceiling + lit panel over the B landing, then a bulkhead up): r3 2.60 at floor
                              # 0.15 -> YB + 2.45 R
-W_WIN = ((9.10, 9.80), (0.15, 1.45))   # src: U20 window at the top right of the lower flight (v, world y) L -- on band A's
-                             # red east wall, under the walkway (underside 1.625); a lit pane (notes 2.2 / r6.8 L)
+W_WIN = ((9.45, 10.15), (1.25, 2.35))   # src: U20 window at the top right of the flight (v, world y) L -- r6.7 v span; r6.7's
+                             # 1.19 m over the pitch line at v 9.80 kept (pitch 0.07 at r7.0); a lit pane (notes 2.2 / r6.8 L)
+W_EL = (10.70, 2.20)         # "EL" roundel centre (v, height above YB) on the red wall: r6.7's YB + 2.20, v 11.00 -> 10.70 so the
+                             # ring (r 0.5) stays clear of the window (v <= 10.15) and of the B bulkhead (v 11.20) L
 
 
 # ------------------------------------------------------------------ mesh helpers (plan-space vertices (u, y, v))
@@ -268,23 +280,23 @@ def build(bk, G, M):
 
     build_east(G, M, box, qbox, flush, YB, YL, RISE)
     build_west(G, M, box, qbox, flush, YB, YL, RISE)
-    print(f'[stairs] r6.8: rise {RISE:.4f} x {N_RISE} going {GOING} ({math.degrees(math.atan2(RISE, GOING)):.1f} deg); '
-          f'east: B {E_U0}..{E_R0} at {YB:.3f}, half landing {E_LAND_U}..{E_U1} at {YB + E_LOW_N * RISE:.3f}, "1" landing at {YL}; '
-          f'west: B v {W_B_V}..{W_OPEN_V}, half landing v {W_HN}..{W_HV} at {YB + W_LOW_N * RISE:.3f}, top landing v {W_TV}..{W_TS}; '
-          f'~visible tris {tris[0]}')
+    print(f'[stairs] r7.0: rise {RISE:.4f} x {N_RISE} going {GOING} ({math.degrees(math.atan2(RISE, GOING)):.1f} deg); '
+          f'east {E_LOW_N} + {E_UP_N}: B {E_U0}..{E_R0} at {YB:.3f}, half landing {E_LAND_U}..{E_U1} at {YB + E_LOW_N * RISE:.3f}, '
+          f'"1" landing at {YL}; west straight {W_N}: B v {W_B_V}..{W_OPEN_V}, risers v {W_B_V} .. {W_TV}, well u {W_U0}..{W_SU1} '
+          f'x v {W_TV}..{W_GS}; ~visible tris {tris[0]}')
     headroom_check(G, YB, YL, RISE)
     return []
 
 
 def build_east(G, M, box, qbox, flush, YB, YL, RISE):
-    YH = YB + E_LOW_N * RISE                                               # half landing -0.195
-    u_low = [E_R0 + GOING * k for k in range(E_LOW_N)]                     # lower risers (west -> east) 41.56 .. 44.64
-    u_up = [E_LAND_U - GOING * j for j in range(E_UP_N)]                   # upper risers (east -> west) 44.64 .. 41.56
-    UB1 = u_low[0]                                 # B landing east edge = first riser 41.56
-    U1L = u_up[-1]                                 # "1" landing east edge = top riser 41.56
+    YH = YB + E_LOW_N * RISE                                               # half landing 0.45 (r7.0)
+    u_low = [E_R0 + GOING * k for k in range(E_LOW_N)]                     # lower risers (west -> east) 42.68 .. 44.64
+    u_up = [E_LAND_U - GOING * j for j in range(E_UP_N)]                   # upper risers (east -> west) 44.64 .. 42.68
+    UB1 = u_low[0]                                 # B landing east edge = first riser 42.68
+    U1L = u_up[-1]                                 # "1" landing east edge = top riser 42.68
     vn0, vn1 = E_V0, E_SPINE[0]                    # north strip (upper flight, "1" landing)
     vs0, vs1 = E_SPINE[1], E_V1                    # south strip (lower flight, B landing)
-    YBK = YB + GRND_BULK_REL                       # bulkhead bottom over the corridor side (0.16)
+    YBK = YB + GRND_BULK_REL                       # bulkhead bottom over the corridor side (1.45, r7.0)
     car, pl, red, teal, oak = M['tunnel_carpet'], M['plaster'], M['red_paint'], M['teal_steel'], M['door_wood']
 
     def cwall(name, mat, u0, u1, y0, y1, v0=E_V1, ext=0.0):
@@ -323,11 +335,12 @@ def build_east(G, M, box, qbox, flush, YB, YL, RISE):
     cwall('STR_E_bulk', pl, E_BOPEN[0], E_U1, YBK, E_CEIL)
     acc = Acc()
     nose = lambda u: YB + (u - (UB1 - GOING / 2)) / GOING * RISE           # nosing/pitch line of the lower flight
-    hw_v1 = cside((UB1 + E_U1) / 2)                                         # half wall corridor face (+-3 cm over its length)
+    HW0 = E_BOPEN[1]                                                        # r7.0: half wall from the B jamb 41.56
+    hw_v1 = cside((HW0 + E_U1) / 2)                                         # half wall corridor face (+-3 cm over its length)
     top_a = nose(UB1 + 0.12) + RAIL_H + 0.05
     u_cap = min(E_U1, UB1 + 0.12 + (YBK - top_a) / RISE * GOING)            # where the pitch-line top meets the bulkhead
-    _slab_uy(acc, [(UB1, YB - 0.10), (E_U1, YB - 0.10), (E_U1, YBK), (u_cap, YBK), (UB1 + 0.12, top_a),
-                   (UB1 + 0.12, YB + 1.15), (UB1, YB + 1.15)], E_V1, hw_v1)
+    _slab_uy(acc, [(HW0, YB - 0.10), (E_U1, YB - 0.10), (E_U1, YBK), (u_cap, YBK), (UB1 + 0.12, top_a),
+                   (UB1 + 0.12, YB + 1.15), (HW0, YB + 1.15)], E_V1, hw_v1)
     flush(acc, 'STR_E_halfwall', pl)
     # spine between the flights: solid up to the upper flight's string line, lattice + oak rail above
     nose_up = lambda u: YH + (E_LAND_U + GOING / 2 - u) / GOING * RISE      # pitch line of the upper flight
@@ -427,90 +440,64 @@ def build_east(G, M, box, qbox, flush, YB, YL, RISE):
     G.pcol('COL_STR_E_wallN_under', d0, d1, E_WV0, E_V0, YB - 0.1, YL - 0.35)   # top below the passage feet + 0.3
     G.pcol('COL_STR_E_spine', E_U0, E_LAND_U, E_SPINE[0], E_SPINE[1], YB - 0.1, YL + RAIL_H + 0.05)
     G.pcol('COL_STR_E_wallS_w', E_U0, E_BOPEN[0], E_V1, cside((E_U0 + E_BOPEN[0]) / 2), YB - 0.1, E_CEIL)
-    G.pcol('COL_STR_E_halfwall', UB1, E_U1, E_V1, hw_v1, YB - 0.1, YBK)
+    G.pcol('COL_STR_E_halfwall', HW0, E_U1, E_V1, hw_v1, YB - 0.1, YBK)
 
 
 def build_west(G, M, box, qbox, flush, YB, YL, RISE):
-    YH = YB + W_LOW_N * RISE                                   # half landing -0.519
-    YS = YL - W_SLAB                                           # gallery / walkway / top landing underside 1.625
-    YLOW = YB + W_LOW_REL                                      # B landing low tile ceiling 0.31
-    YG = YB + GRND_CEIL_REL + 0.035                            # just over the west vestibule's ceiling slab (0.11 + 0.03)
-    v_lo = [W_B_V - GOING * k for k in range(W_LOW_N)]         # lower risers (south -> north) 11.25 .. 8.73, band A
-    v_up = [W_HV + GOING * j for j in range(W_UP_N)]           # upper risers (north -> south) 8.73 .. 12.37, band B
+    """r7.0 E3 (r7.0-brief §4 E3): one straight flight of W_N risers rising north along the west face (r6.7 orientation)"""
+    YS = YL - W_SLAB                                           # gallery slab underside 1.625
+    YLOW = YB + W_LOW_REL                                      # B landing low tile ceiling 1.60
+    v_r = [W_B_V - GOING * k for k in range(W_N)]              # risers (south -> north) 11.25 .. 7.05
     car, pl, red, grey, oak, blk = M['tunnel_carpet'], M['plaster'], M['red_paint'], M['grey'], M['door_wood'], M['dark_marble']
     VN = W_GV0 - T                                             # gallery north wall outer face
-    pitch_lo = lambda v: YB + (W_B_V + GOING / 2 - v) / GOING * RISE   # nosing line, lower flight (rises -v)
-    pitch_up = lambda v: YH + (v - (W_HV - GOING / 2)) / GOING * RISE  # nosing line, upper flight (rises +v)
+    pitch = lambda v: YB + (W_B_V + GOING / 2 - v) / GOING * RISE      # nosing line (rises -v)
 
-    # ---- B landing, lower flight (band A), half landing, upper flight (band B), slabs at 1.75
-    box('STR_W_floorB', M['step_marble'], W_U0, W_AU1, YB - 0.10, YB, W_B_V, W_OPEN_V)
-    box('STR_W_threshB', blk, W_U0, W_AU1, YB - 0.10, YB + 0.006, W_OPEN_V - 0.05, W_OPEN_V + 0.05)
-    for k in range(W_LOW_N - 1):
-        box(f'STR_W_low_{k + 1}', car, W_AU0, W_AU1, YB - 0.10, YB + (k + 1) * RISE, v_lo[k + 1], v_lo[k])
-    box('STR_W_half', car, W_U0, W_AU1, YB - 0.10, YH, W_HN, W_HV)
-    for j in range(W_UP_N - 1):
-        y0 = YB - 0.10 if v_up[j + 1] <= W_B_V + 1e-6 else YLOW      # over the B landing: down to its low ceiling only
-        box(f'STR_W_up_{j + 1}', car, W_U0, W_BU1, y0, YH + (j + 1) * RISE, v_up[j], v_up[j + 1])
-    box('STR_W_top', car, W_U0, W_AU1, YS, YL, W_TV, W_TS)                          # top landing over the vestibule
-    box('STR_W_walkway', car, W_AU0, W_AU1, YS, YL, W_GS, W_TV)                     # walkway over band A
-    box('STR_W_gallery_floor', car, W_U0, W_GU1, YS, YL, W_GV0, W_HN)               # gallery, north of the well
-    box('STR_W_gallery_floorA', car, W_AU0, W_GU1, YS, YL, W_HN, W_GS)              # gallery over the half landing
+    # ---- B landing, flight, gallery floor (solid blocks down to the Ground floor; the well's east edge is a red face)
+    box('STR_W_floorB', M['step_marble'], W_U0, W_SU1, YB - 0.10, YB, W_B_V, W_OPEN_V)
+    box('STR_W_threshB', blk, W_U0, W_SU1, YB - 0.10, YB + 0.006, W_OPEN_V - 0.05, W_OPEN_V + 0.05)
+    for k in range(W_N - 1):
+        box(f'STR_W_step_{k + 1}', car, W_U0, W_SU1, YB - 0.10, YB + (k + 1) * RISE, v_r[k + 1], v_r[k])
+    box('STR_W_gallery_floor', car, W_U0, W_GU1, YB - 0.10, YL, W_GV0, W_TV)          # north of the well
+    box('STR_W_gallery_floorE', car, W_SU1, W_GU1, YS, YL, W_TV, W_GS)                 # beside the well (slab)
+    box('STR_W_fillE', pl, W_RED[1], W_GU1, YB - 0.10, YS, W_TV, W_GS)                 # hidden, under the slab
     nz = Acc()
-    for k in range(W_LOW_N):
-        _nosing(nz, 'v', v_lo[k], -1, YB + (k + 1) * RISE, W_AU0, W_AU1)
-    for j in range(W_UP_N):
-        _nosing(nz, 'v', v_up[j], +1, YH + (j + 1) * RISE, W_U0, W_BU1)
+    for k in range(W_N):
+        _nosing(nz, 'v', v_r[k], -1, YB + (k + 1) * RISE, W_U0, W_SU1)
     flush(nz, 'STR_W_nosing', M['step_marble'])
-    # hidden fills: under the gallery north of the half landing, east of band A, under the top landing (over the vestibule)
-    box('STR_W_fillN', pl, W_U0, W_GU1, YB - 0.10, YS, W_GV0, W_HN - T)
-    box('STR_W_fillE', pl, W_RED[1], W_GU1, YB - 0.10, YS, W_HN - T, W_GS + T)
-    box('STR_W_fillTop', pl, W_U0, W_AU1, YG, YS, W_OPEN_V, W_TS)
 
-    # ---- walls: red end wall of the half landing (U20 "turns left at a red end wall"), red east wall of band A, spine,
-    #      west face (white, B sign), top-landing south wall, gallery (grey)
-    box('STR_W_endwall', red, W_U0, W_RED[1], YB - 0.10, YS, W_HN - T, W_HN)
+    # ---- walls: white west wall (B sign), red east wall (window, EL graphic) + red well face under the slab, gallery (grey)
     (wv0, wv1), (wy0, wy1) = W_WIN
-    box('STR_W_red_a', red, W_RED[0], W_RED[1], YB - 0.10, YS, W_HN, W_GS)
+    box('STR_W_red_a', red, W_RED[0], W_RED[1], YB - 0.10, YS, W_TV, W_GS)             # the well's east face
     box('STR_W_red_b', red, W_RED[0], W_RED[1], YB - 0.10, W_CEIL, W_GS, wv0)
     box('STR_W_red_c', red, W_RED[0], W_RED[1], YB - 0.10, W_CEIL, wv1, W_OPEN_V)
     box('STR_W_red_win_lo', red, W_RED[0], W_RED[1], YB - 0.10, wy0, wv0, wv1)
     box('STR_W_red_win_hi', red, W_RED[0], W_RED[1], wy1, W_CEIL, wv0, wv1)
-    box('STR_W_red_s', red, W_RED[0], W_RED[1], YG, W_CEIL, W_OPEN_V, W_TS + T)
-    box('STR_W_spine', pl, W_SP[0], W_SP[1], YB - 0.10, YL, W_HV, W_B_V)
-    box('STR_W_spine_hi', pl, W_SP[0], W_SP[1], YLOW, YL, W_B_V, W_TV)
-    box('STR_W_wallW_lo', pl, W_WU0, W_U0, YB - 0.10, YL - 0.02, VN, W_HN)
-    box('STR_W_wallW_gal', grey, W_WU0, W_U0, YL - 0.02, W_CEIL, VN, W_HN)
-    box('STR_W_wallW_stair', pl, W_WU0, W_U0, YB - 0.10, W_CEIL, W_HN, W_OPEN_V)
-    box('STR_W_wallW_s', pl, W_WU0, W_U0, YG, W_CEIL, W_OPEN_V, W_TS + T)
-    box('STR_W_wallS', pl, W_WU0, W_RED[1], YG, W_CEIL, W_TS, W_TS + T)
-    box('STR_W_wallS_gal', grey, W_RED[1], W_GU1 + T, YL - 0.02, W_CEIL, W_GS, W_GS + T)
+    box('STR_W_wallW_lo', pl, W_WU0, W_U0, YB - 0.10, YL - 0.02, VN, W_TV)
+    box('STR_W_wallW_gal', grey, W_WU0, W_U0, YL - 0.02, W_CEIL, VN, W_TV)
+    box('STR_W_wallW_stair', pl, W_WU0, W_U0, YB - 0.10, W_CEIL, W_TV, W_OPEN_V)
+    box('STR_W_wallS_gal', grey, W_RED[1], W_GU1 + T, YB - 0.10, W_CEIL, W_GS, W_GS + T)
     box('STR_W_wallN_gal', grey, W_WU0, W_GU1 + T, YL - 0.02, W_CEIL, VN, W_GV0)
     box('STR_W_wallE_gal_a', grey, W_GU1, W_GU1 + T, YL - 0.02, W_CEIL, W_GV0, W_DOOR[0])
     box('STR_W_wallE_gal_b', grey, W_GU1, W_GU1 + T, YL - 0.02, W_CEIL, W_DOOR[1], W_GS + T)
     box('STR_W_wallE_gal_lintel', grey, W_GU1, W_GU1 + T, YL + W_DOOR_H, W_CEIL, W_DOOR[0], W_DOOR[1])
-    # parapets round the well (white, 0.12 thick, oak cap rail): spine line v 7.53-12.37 (over the half landing it hangs
-    # from the gallery slab's underside), north edge of the well u 0.60-1.92
+    # well parapet (white, 0.12, oak cap rail) on the gallery floor's west edge over the flight, v 7.05-9.01
     PH = YL + RAIL_H + 0.05
-    box('STR_W_parapet_well', pl, W_SP[0], W_SP[1], YS, PH, W_HN, W_HV)
-    box('STR_W_parapet_spine', pl, W_SP[0], W_SP[1], YL, PH, W_HV, W_TV)
-    box('STR_W_parapet_N', pl, W_U0, W_SP[1], YL, PH, W_HN - 0.12, W_HN)
+    box('STR_W_parapet_well', pl, W_PAR[0], W_PAR[1], YL, PH, W_TV, W_GS)
     # skirting (U18: black base on the grey walls; U20: none on the stair)
-    for nm, a in (('N', (W_U0, W_GU1, W_GV0, W_GV0 + 0.012)), ('W', (W_U0, W_U0 + 0.012, W_GV0, W_HN - 0.12)),
+    for nm, a in (('N', (W_U0, W_GU1, W_GV0, W_GV0 + 0.012)), ('W', (W_U0, W_U0 + 0.012, W_GV0, W_TV)),
                   ('Ea', (W_GU1 - 0.012, W_GU1, W_GV0, W_DOOR[0])), ('Eb', (W_GU1 - 0.012, W_GU1, W_DOOR[1], W_GS)),
-                  ('S', (W_RED[1], W_GU1, W_GS - 0.012, W_GS))):
+                  ('S', (W_RED[1], W_GU1, W_GS - 0.012, W_GS)), ('P', (W_PAR[1], W_PAR[1] + 0.012, W_TV, W_GS))):
         box(f'STR_W_skirt_{nm}', blk, a[0], a[1], YL, YL + 0.10, a[2], a[3])
 
-    # ---- ceilings: low tile ceiling over B + bulkhead up to the walkway, high ceiling over the gallery / stair, caps, lights
-    box('STR_W_ceil_low', M['ceiling'], W_U0, W_AU1, YLOW - 0.04, YLOW, W_B_V, W_OPEN_V)
-    box('STR_W_bulk_low', M['ceiling'], W_AU0, W_AU1, YLOW - 0.04, YS, W_B_V - 0.05, W_B_V)
-    box('STR_W_bulk_open', pl, W_U0, W_AU1, YB + GRND_CEIL_REL, YLOW + 0.10, W_OPEN_V - 0.05, W_OPEN_V + 0.15)
+    # ---- ceilings: low tile ceiling over B + bulkhead up, high ceiling over the flight + gallery, cap, lights
+    box('STR_W_ceil_low', M['ceiling'], W_U0, W_SU1, YLOW - 0.04, YLOW, W_B_V, W_OPEN_V)
+    box('STR_W_bulk_low', M['ceiling'], W_U0, W_SU1, YLOW - 0.04, W_CEIL, W_B_V - 0.05, W_B_V)
+    box('STR_W_bulk_open', pl, W_U0, W_SU1, YB + GRND_CEIL_REL, YLOW + 0.10, W_OPEN_V - 0.05, W_OPEN_V + 0.15)
     box('STR_W_ceil', M['ceiling'], W_U0, W_GU1, W_CEIL - 0.05, W_CEIL, W_GV0, W_GS)
-    box('STR_W_ceil_s', M['ceiling'], W_U0, W_AU1, W_CEIL - 0.05, W_CEIL, W_GS, W_TS)
-    box('STR_W_ceil_cap', M['ceiling'], W_WU0 - 0.2, W_GU1 + 0.4, W_CEIL + 0.6, W_CEIL + 0.9, VN - 0.2, W_GS + T + 0.2)
-    box('STR_W_ceil_cap_s', M['ceiling'], W_WU0 - 0.2, W_RED[1] + 0.2, W_CEIL + 0.6, W_CEIL + 0.9, W_GS + T + 0.2, W_TS + T + 0.2)
-    box('STR_W_light_B', M['downlight'], 1.9, 2.6, YLOW - 0.06, YLOW - 0.04, 11.55, 12.05)
-    box('STR_W_light_flight', M['downlight'], 2.25, 2.90, YS - 0.02, YS, 9.9, 10.5)
-    box('STR_W_light_up', M['downlight'], 0.9, 1.5, W_CEIL - 0.07, W_CEIL - 0.05, 10.2, 10.8)
+    box('STR_W_ceil_s', M['ceiling'], W_U0, W_RED[1], W_CEIL - 0.05, W_CEIL, W_GS, W_B_V)
+    box('STR_W_ceil_cap', M['ceiling'], W_WU0 - 0.2, W_GU1 + 0.4, W_CEIL + 0.6, W_CEIL + 0.9, VN - 0.2, W_OPEN_V + 0.2)
+    box('STR_W_light_B', M['downlight'], 1.0, 1.6, YLOW - 0.06, YLOW - 0.04, 11.55, 12.05)
+    box('STR_W_light_flight', M['downlight'], 1.0, 1.6, W_CEIL - 0.07, W_CEIL - 0.05, 9.9, 10.5)
     acc = Acc()
     # dome light (U18 flush mount) in the gallery centre
     cu, cv, n = 2.6, 6.9, 10
@@ -528,8 +515,7 @@ def build_west(G, M, box, qbox, flush, YB, YL, RISE):
     acc.add(*_tube((W_GU1 - 0.2, W_CEIL - 0.25, W_GV0 + 0.18), (W_GU1 - 0.2, W_CEIL - 0.25, W_DOOR[0] - 0.3), 0.06, 6))
     flush(acc, 'STR_W_pipe', pl)
 
-    # ---- window at the top right of the lower flight (U20): opening in band A's red wall, white deep reveal + sill, over a
-    #      lit pane (the wall backs onto unmodelled space: stairs-r3-notes 2.3(b), r6.8 L)
+    # ---- window at the top right of the flight (U20): opening in the red wall, white deep reveal + sill, over a lit pane
     WR = W_RED[0]
     box('STR_W_win_pane', M['downlight'], WR + 0.14, WR + T, wy0, wy1, wv0, wv1)          # U20: bright daylight pane
     box('STR_W_win_bar', pl, WR + 0.12, WR + 0.14, (wy0 + wy1) / 2 - 0.02, (wy0 + wy1) / 2 + 0.02, wv0, wv1)
@@ -537,23 +523,20 @@ def build_west(G, M, box, qbox, flush, YB, YL, RISE):
         box(f'STR_W_win_{nm}', pl, WR - 0.005, WR + 0.16, a[0], a[1], a[2], a[3])
     box('STR_W_win_sill', pl, WR - 0.06, WR + 0.16, wy0 - 0.04, wy0 + 0.01, wv0 - 0.06, wv1 + 0.06)
 
-    # ---- oak handrails: lower flight on the spine east face + red wall, upper flight on the west wall + spine west face,
-    #      cap rails on the parapets
-    for u in (W_SP[1] + 0.07, W_RED[0] - 0.07):
-        acc.poly([(u, YB + RAIL_H, W_B_V + 0.30), (u, pitch_lo(W_B_V) + RAIL_H, W_B_V), (u, pitch_lo(W_HV) + RAIL_H, W_HV),
-                  (u, YH + RAIL_H, W_HV - 0.30)], RAIL_R)
-    for u in (W_U0 + 0.07, W_SP[0] - 0.07):
-        acc.poly([(u, YH + RAIL_H, W_HV - 0.30), (u, pitch_up(W_HV) + RAIL_H, W_HV), (u, pitch_up(W_TV) + RAIL_H, W_TV),
-                  (u, YL + RAIL_H, W_TV + 0.30)], RAIL_R)
-    um = (W_SP[0] + W_SP[1]) / 2
-    acc.poly([(W_U0 + 0.02, PH + 0.02, W_HN - 0.06), (um, PH + 0.02, W_HN - 0.06), (um, PH + 0.02, W_TV - 0.02)], RAIL_R)
+    # ---- oak handrails on both walls along the flight (U19, U20), cap rail on the well parapet
+    for u in (W_U0 + 0.07, W_SU1 - 0.07):
+        u_end = W_TV - 0.30 if u < 1.0 else W_GS + 0.10            # east rail: on the red wall up to the parapet
+        acc.poly([(u, YB + RAIL_H, W_B_V + 0.30), (u, pitch(W_B_V) + RAIL_H, W_B_V)] +
+                 ([(u, pitch(W_TV) + RAIL_H, W_TV), (u, YL + RAIL_H, u_end)] if u < 1.0 else [(u, pitch(u_end) + RAIL_H, u_end)]),
+                 RAIL_R)
+    um = (W_PAR[0] + W_PAR[1]) / 2
+    acc.poly([(um, PH + 0.02, W_GS), (um, PH + 0.02, W_TV + 0.02)], RAIL_R)
     flush(acc, 'STR_W_rails', oak)
 
-    # ---- red wall graphic (U19: big "EL" roundel + stair outline climbing to the left + arrow up the stair), on band A's
-    #      red wall facing the lower flight, under the walkway
+    # ---- red wall graphic (U19: big "EL" roundel + stair outline climbing to the left + arrow up the stair)
     w = Wall(W_RED[0], 0.0, '+u')        # viewer looks east at the red wall; right = +v (south, down the stair)
     g = Acc()
-    xe, ye = w.x_of(W_RED[0], 10.45), YB + 2.05
+    xe, ye = w.x_of(W_RED[0], W_EL[0]), YB + W_EL[1]
     w.ring(g, xe, ye, 0.50, 0.45)
     w.text(g, 'EL', xe, ye, 0.30)
     w.text(g, 'Ell Hall', xe, ye - 0.72, 0.07)
@@ -572,10 +555,11 @@ def build_west(G, M, box, qbox, flush, YB, YL, RISE):
     # ---- print gallery: framed natural-history prints (U18: dark frames, cream mats, eel/fish/snake figures)
     prints = []
     # (wall, centre along-wall plan coord, y centre above the floor, w, h)
-    for c in (1.55, 2.6, 3.65):                    # north wall (seen from the stair head, U19): 2 rows x 3
+    for c in (1.55, 2.6, 3.65):                    # north wall (seen at the top of the stair, U19): 2 rows x 3
         for yc in (1.30, 1.85): prints.append(('N', c, yc, 0.62, 0.44))
-    for yc in (1.30, 1.85): prints.append(('S', 4.00, yc, 0.62, 0.44))   # south wall east of the walkway (r6.8: 1 column)
-    for c in (5.60, 6.35, 7.10):                   # west wall: column of 3 pairs (U18 right wall), north of the well
+    for c in (2.95, 3.95):                         # south wall east of the well (far wall in U18): 2 x 2 (r6.7)
+        for yc in (1.30, 1.85): prints.append(('S', c, yc, 0.62, 0.44))
+    for c in (5.65, 6.20, 6.75):                   # west wall north of the stair head (U18 right wall): 3 pairs
         for yc in (1.30, 1.85): prints.append(('W', c, yc, 0.44, 0.60))
     for c in (5.60, 6.30):                         # east wall north of the doors (U18 left wall)
         prints.append(('E', c, 1.55, 0.50, 0.70))
@@ -608,35 +592,22 @@ def build_west(G, M, box, qbox, flush, YB, YL, RISE):
         box(f'STR_W_door_lite{nm}', M['glass'], W_GU1 - lw + 0.15, W_GU1 - 0.15, YL + 1.05, YL + 1.95, va - 0.003, vb + 0.003)
         G.pcol(f'COL_STR_W_door_leaf{nm}', W_GU1 - lw, W_GU1, va - 0.005, vb + 0.005, YL, YL + W_DOOR_H)
 
-    # ---- helpers (ramps end half a going past the first / last riser -> flush with both landings)
-    G.pwalk('WALK_STR_W_B', W_U0, W_AU1, W_B_V + GOING / 2 - HO, W_OPEN_V + 0.10, YB)
-    G.pstair('STAIR_STR_W_low', W_AU0, W_AU1, W_HV - GOING / 2, W_B_V + GOING / 2, YB, YH, up='-v')
-    G.pwalk('WALK_STR_W_half', W_U0, W_AU1, W_HN, W_HV + HO, YH)
-    G.pstair('STAIR_STR_W_up', W_U0, W_BU1, W_HV - GOING / 2, W_TV + GOING / 2, YH, YL, up='+v')
-    G.pwalk('WALK_STR_W_top', W_U0, W_AU1, W_TV - HO, W_TS, YL)
-    G.pwalk('WALK_STR_W_walkway', W_SP[0], W_AU1, W_GS - HO, W_TV + HO, YL)
-    G.pwalk('WALK_STR_W_gallery', W_U0, W_GU1, W_GV0, W_HN + HO, YL)
-    G.pwalk('WALK_STR_W_galleryA', W_SP[0], W_GU1, W_HN - HO, W_GS + HO, YL)
+    # ---- helpers (the ramp ends half a going past the first / last riser -> flush with both landings; walks overlap by HO)
+    G.pwalk('WALK_STR_W_B', W_U0, W_SU1, W_B_V + GOING / 2 - HO, W_OPEN_V + 0.10, YB)
+    # the ramp reaches HO east under the well parapet / red wall (colliders): no sliver against galleryE (r7.0 Part D)
+    G.pstair('STAIR_STR_W_flight', W_U0, W_SU1 + HO, W_TV - GOING / 2, W_B_V + GOING / 2, YB, YL, up='-v')
+    G.pwalk('WALK_STR_W_gallery', W_U0, W_GU1, W_GV0, W_TV - GOING / 2 + HO, YL)
+    G.pwalk('WALK_STR_W_galleryE', W_PAR[0], W_GU1, W_TV - GOING / 2 - HO, W_GS, YL)
     G.pwalk('WALK_STR_W_door', W_GU1 - 0.05, W_GU1 + T + 0.05, d0, d1, YL)
     G.pcol('COL_STR_W_wallW', W_WU0, W_U0, VN, W_OPEN_V, YB - 0.1, W_CEIL)
-    G.pcol('COL_STR_W_wallW_s', W_WU0, W_U0, W_OPEN_V, W_TS + T, YG, W_CEIL)
-    G.pcol('COL_STR_W_wallS', W_WU0, W_RED[1], W_TS, W_TS + T, YG, W_CEIL)
-    G.pcol('COL_STR_W_red_a', W_RED[0], W_RED[1], W_HN - T, W_GS, YB - 0.1, YL - 0.2)      # under the gallery floor only
-    G.pcol('COL_STR_W_red_b', W_RED[0], W_RED[1], W_GS, W_OPEN_V, YB - 0.1, W_CEIL)
-    G.pcol('COL_STR_W_red_s', W_RED[0], W_RED[1], W_OPEN_V, W_TS + T, YG, W_CEIL)
-    G.pcol('COL_STR_W_endwall', W_U0, W_RED[0], W_HN - T, W_HN, YB - 0.1, YL - 0.2)
-    G.pcol('COL_STR_W_parapet_N', W_U0, W_SP[1], W_HN - 0.12, W_HN, YL - 0.2, PH)           # half-landing heads (1.28) pass
-    G.pcol('COL_STR_W_parapet_well', W_SP[0], W_SP[1], W_HN, W_HV, YL - 0.2, PH)
-    G.pcol('COL_STR_W_spine', W_SP[0], W_SP[1], W_HV, W_B_V, YB - 0.1, PH)
-    G.pcol('COL_STR_W_spine_hi', W_SP[0], W_SP[1], W_B_V, W_TV, YLOW - 0.1, PH)            # B-landing heads (-0.34) pass
-    # under the upper flight in band B, north of the B landing: blocks B-landing walkers (knee -1.84), its top stays under the
-    # knee of an upper-flight walker over it (feet >= pitch_up(9.6) = +0.07)
-    G.pcol('COL_STR_W_understair', W_U0, W_BU1, 9.60, W_B_V, YB - 0.1, YB + 1.50)
+    G.pcol('COL_STR_W_red', W_RED[0], W_RED[1], W_GS, W_OPEN_V, YB - 0.1, W_CEIL)
+    G.pcol('COL_STR_W_red_a', W_RED[0], W_RED[1], W_TV, W_GS, YB - 0.1, YL - 0.2)          # under the gallery floor only
+    G.pcol('COL_STR_W_parapet_well', W_PAR[0], W_PAR[1], W_TV, W_GS, YL - 0.2, PH)
+    G.pcol('COL_STR_W_wallS_gal', W_RED[1], W_GU1 + T, W_GS, W_GS + T, YB - 0.1, W_CEIL)
     G.pcol('COL_STR_W_wallN_gal', W_WU0, W_GU1 + T, VN, W_GV0, YB - 0.1, W_CEIL)
     G.pcol('COL_STR_W_wallE_gal_a', W_GU1, W_GU1 + T, VN, d0, YB - 0.1, W_CEIL)
     G.pcol('COL_STR_W_wallE_gal_b', W_GU1, W_GU1 + T, d1, W_GS + T, YB - 0.1, W_CEIL)
     G.pcol('COL_STR_W_wallE_gal_under', W_GU1, W_GU1 + T, d0, d1, YB - 0.1, YL - 0.35)
-    G.pcol('COL_STR_W_wallS_gal', W_RED[1], W_GU1 + T, W_GS, W_GS + T, YB - 0.1, W_CEIL)
 
 
 def headroom_check(G, YB, YL, RISE):
@@ -651,7 +622,9 @@ def headroom_check(G, YB, YL, RISE):
     helpers = [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith(('WALK_STR_', 'STAIR_STR_'))]
     # rays pass through helpers and through the handrails / lattice (beside the flight at rail height, not overhead)
     hidden = {o.name for o in bpy.data.objects if o.name.startswith(('COL_', 'WALK_', 'STAIR_'))
-              or o.name in ('STR_E_rails', 'STR_E_lattice', 'STR_W_rails')}
+              or o.name in ('STR_E_rails', 'STR_E_lattice', 'STR_W_rails')
+              or o.name.startswith(('STR_W_door_leaf', 'STR_W_door_lite', 'STR_E_door_leaf', 'STR_E_door_lite'))}
+    # r7.0: the held-open door leaves stand on the floor (bottom 1 cm over it), beside the walk, not over it
     worst = 1e9
     for o in sorted(helpers, key=lambda o: o.name):
         vs = [v.co for v in o.data.vertices]
@@ -682,5 +655,5 @@ def headroom_check(G, YB, YL, RISE):
         worst = min(worst, best)
         print(f'[stairs] headroom {o.name:26s} min {best:6.3f} m over {n_ok} samples ({n_in} inside solids skipped) '
               f'{"OK" if best >= HEADROOM_MIN else "FAIL"}')
-    print(f'[stairs] r6.8 E3 headroom gate (>= {HEADROOM_MIN}): min {worst:.3f} -> {"PASS" if worst >= HEADROOM_MIN else "FAIL"}')
+    print(f'[stairs] r7.0 E3 headroom gate (>= {HEADROOM_MIN}): min {worst:.3f} -> {"PASS" if worst >= HEADROOM_MIN else "FAIL"}')
     return worst
