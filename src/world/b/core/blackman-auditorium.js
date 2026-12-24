@@ -155,7 +155,25 @@ export async function build(ctx) {
   for (const [u, v] of [[12, 39], [15, 41], [24, 39], [27, 41.5], [11, 44], [26, 45], [29, 37]]) K.prism(beige, rect(u, u + 1.4, v, v + 0.9), MAIN_ROOF, MAIN_ROOF + 0.8, { topMat: beige });
 
   // ------------------------------------------------------------------ colliders, label, finish
-  K.collide();
+  // Base edges with lane B openings (research/interiors/requests.md #38(a), #44(a), #46(b)/(c), #47(b)): the NU tunnel
+  // band (Blackman u 0-3.8 = Curry u 2.3-6.1) crosses the Ell seam (north edge) and the entry lobby crosses the Curry
+  // party wall (south edge, Curry u 2.3-11.7). Those spans only collide above OPEN_Y, so interior floors anywhere in
+  // y -2.3..+1.0 (with head room) pass; the west face (Curry u 2.3) stays closed. All other masses: whole polygons.
+  const OPEN_Y = 3.0;
+  const along = (a, b, p) => { const dx = b[0] - a[0], dz = b[1] - a[1]; return ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz); };
+  const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const gapEdge = (a, b, p0, p1) => {
+    const [t0, t1] = [along(a, b, p0), along(a, b, p1)].sort((x, y) => x - y);
+    const A = lerp(a, b, Math.max(0, t0)), B = lerp(a, b, Math.min(1, t1));
+    if (t0 > 0) ctx.colliders.addPolyline([a, A], 0, WING);
+    ctx.colliders.addPolyline([A, B], OPEN_Y, WING);
+    if (t1 < 1) ctx.colliders.addPolyline([B, b], 0, WING);
+  };
+  gapEdge(NW, NE, [79.96, 19.28], [82.87, 17.73]);          // #44(a): Ell seam at Curry u 2.7-6.0 (v 105.45)
+  gapEdge(SW, SE, SW, [110.59, 57.38]);                     // #46(b): Curry party line u 2.3-11.7
+  ctx.colliders.addPolyline([NE, SE], 0, WING);
+  ctx.colliders.addPolyline([SW, NW], 0, WING);
+  for (const ms of K.masses) if (ms !== base && ms.collide !== false) ctx.colliders.addPolygon(ms.poly, ms.y0, ms.y1);
   ctx.colliders.addPolygon(rect(35.8, 38.3, 19.7, 27.8), WING_ROOF, 8.7);
   const tv = Q(-9, 27.8);
   K.label({ name: 'Blackman Auditorium', zh: '布莱克曼礼堂', poly: [NW, NE, SE, SW], teleport: { x: tv[0], z: tv[1], yaw: 298.2 } });

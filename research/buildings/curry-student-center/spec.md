@@ -78,7 +78,8 @@ north side = party wall with Blackman Auditorium (v 57.4..58.1).
 - **West addition (edge 3, 24.4 m, az 242)**: 6 columns at s = 0.6 + 4.64k (s from N end), glass 0.15-3.6 / 4.3-6.8,
   band 3.6-4.3, fascia 6.8-8.4, sign centred s 7.6 at y 7.6 (cap 0.42 m), door pair in bay 3 (s ~13.4).
   South returns and north face: same glazing.
-- **Canopy entrance (edge 1, u 2.3 face, 11.45 m, az 242)**: door opening 3.4 x 3.2 centred s 5.4 (4 leaves + transom),
+- **Canopy entrance (edge 1, u 2.3 face, 11.45 m, az 242)**: door opening 3.4 x 3.2 centred s 2.83 = v 54.57 (moved 2026-12-24 from s 5.4 / v 52.0 at lane B's request
+  #46(a), interiors requests.md; JS + headless .blend edit) (4 leaves + transom),
   precast surround piers, canopy 5.6 m x 1.1 m at 3.35-4.45 (left 2.7 m silver perforated "Curry", right 2.9 m red
   "Student Center"), wall sconce; steel door s ~10.5; low parapet 10.0 on s 0..8.4, full height beyond.
 - **NW entrance court (revised after compare)**: open court between the canopy wall and the glass addition, under the

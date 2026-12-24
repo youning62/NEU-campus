@@ -149,6 +149,8 @@ export function buildTraffic(ctx, opts = {}) {
   let totalWheels = 0;
   for (const t of types) {
     t.nMove = MOVING[t.name] || 0; t.nPark = PARKED[t.name] || 0;
+    // ctx.siteParked may ask for a type the curb pool has no parked slots for (e.g. bus): give it a few
+    if (!t.nPark) t.nPark = Math.min(8, (ctx.siteParked || []).filter((sp) => sp.type === t.name).length);
     const n = t.nMove + t.nPark;
     t.brake = new THREE.InstancedBufferAttribute(new Float32Array(n), 1);
     t.geo.setAttribute('iBrake', t.brake);
@@ -505,6 +507,9 @@ export function buildTraffic(ctx, opts = {}) {
     const a = r.p[k - 1], b = r.p[k]; crossGrid.add((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, { a, b });
   }
   const stops = (ctx.data.stops || []).map((st) => [st.x, st.z]).filter((q) => isFinite(q[0]));
+  // Huntington campus side along Krentzman Quad / Dodge Hall (owner photo 5): travel lane + red bus lane, no parking.
+  // Quad frame (origin Ell Hall doors, t toward Huntington): carriageway t 59..73, x ~10..125
+  const noParkCampus = (x, z) => { const dx = x - 87.85, dz = z + 8.7, sq = dx * 0.88 - dz * 0.474, tq = -dx * 0.474 - dz * 0.88; return tq > 58 && tq < 74 && sq > -52 && sq < 78; };
   const parkTypes = [['sedan', 110], ['suv', 90], ['hatch', 60], ['van', 8], ['pickup', 14]];
   for (const e of edges) {
     const w = e.way;
@@ -525,6 +530,7 @@ export function buildTraffic(ctx, opts = {}) {
         if (R() < 0.72) {
           samplePath(path, sc * path.len / e.len, 0, tmp);
           let ok = Math.hypot(tmp.x, tmp.z) < 1200 && !(ctx.footprints && ctx.footprints.at && ctx.footprints.at(tmp.x, tmp.z));
+          if (ok && w.name === 'Huntington Avenue' && noParkCampus(tmp.x, tmp.z)) ok = false;
           if (ok) crossGrid.query(tmp.x, tmp.z, 30, (sg) => { if (ok && distToSeg(tmp.x, tmp.z, sg.a[0], sg.a[1], sg.b[0], sg.b[1]) < 4.5) ok = false; });
           if (ok) for (const st of stops) if (Math.abs(st[0] - tmp.x) < 14 && Math.abs(st[1] - tmp.z) < 14) { ok = false; break; }
           if (ok) segGrid.query(tmp.x, tmp.z, 40, (sg) => {
@@ -539,6 +545,12 @@ export function buildTraffic(ctx, opts = {}) {
         s += t.L + 1.2 + R() * 2.2;
       }
     }
+  }
+  // site modules can add parked cars in their own lots/stalls: ctx.siteParked = [{x, z, hx, hz, type?, color?}] (hx,hz = unit heading)
+  for (const sp of ctx.siteParked || []) {
+    const ti = TI[sp.type] ?? TI.sedan;
+    if (ti == null) continue;
+    spots[ti].push({ x: sp.x, z: sp.z, hx: sp.hx, hz: sp.hz, color: sp.color ?? (sp.type === 'van' ? 0xf4f4f2 : pick(PAINTS)), dist: 0 });
   }
   let parkCenter = null;
   const col = new THREE.Color();

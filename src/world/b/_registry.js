@@ -41,92 +41,99 @@ import * as m38 from './core/site-centennial-common.js';
 import * as m39 from './core/site-core-paths.js';
 import * as m40 from './core/site-hurtig-robinson.js';
 import * as m41 from './core/site-krentzman-quad.js';
-import * as m42 from './core/site-sculpture-court.js';
-import * as m43 from './core/site-snell-curry-court.js';
-import * as m44 from './core/site-st-botolph-way.js';
-import * as m45 from './core/snell-engineering-center.js';
-import * as m46 from './core/snell-library.js';
-import * as m47 from './east/east-village.js';
-import * as m48 from './east/hastings-hall.js';
-import * as m49 from './east/horticulture-hall.js';
-import * as m50 from './east/huntington-270-280.js';
-import * as m51 from './east/huntington-avenue-theatre.js';
-import * as m52 from './east/mass-ave-352-374.js';
-import * as m53 from './east/matthews-arena-site.js';
-import * as m54 from './east/nec-gainsborough-33.js';
-import * as m55 from './east/nec-jordan-hall.js';
-import * as m56 from './east/nec-slpc.js';
-import * as m57 from './east/symphony-hall.js';
-import * as m58 from './east/symphony-plaza-east.js';
-import * as m59 from './east/symphony-plaza-west.js';
-import * as m60 from './east/the-lyra.js';
-import * as m61 from './east/ymca.js';
-import * as m62 from './fenway/annunciation-cathedral.js';
-import * as m63 from './fenway/edwards-rodgers.js';
-import * as m64 from './fenway/engine-37.js';
-import * as m65 from './fenway/evans-way-tudbury.js';
-import * as m66 from './fenway/fens-gatehouses.js';
-import * as m67 from './fenway/gardner-museum.js';
-import * as m68 from './fenway/huntington-497.js';
-import * as m69 from './fenway/louis-prang-row.js';
-import * as m70 from './fenway/massart-tree-house.js';
-import * as m71 from './fenway/mfa-garage.js';
-import * as m72 from './fenway/mfa.js';
-import * as m73 from './fenway/smfa.js';
-import * as m74 from './fenway/ward-st-headworks.js';
-import * as m75 from './fenway/wentworth-quad.js';
-import * as m76 from './fenway/wit-525-huntington.js';
-import * as m77 from './fenway/wit-555-huntington.js';
-import * as m78 from './fenway/wit-annex.js';
-import * as m79 from './fenway/wit-beatty.js';
-import * as m80 from './fenway/wit-ceis.js';
-import * as m81 from './fenway/wit-ira-allen.js';
-import * as m82 from './fenway/wit-tansey.js';
-import * as m83 from './north/303-307-huntington.js';
-import * as m84 from './north/309-311-huntington.js';
-import * as m85 from './north/313-315-huntington.js';
-import * as m86 from './north/319-huntington.js';
-import * as m87 from './north/327-huntington.js';
-import * as m88 from './north/331-huntington.js';
-import * as m89 from './north/337-huntington.js';
-import * as m90 from './north/fenway-center.js';
-import * as m91 from './north/gainsborough-50-58.js';
-import * as m92 from './north/huntington-gainsborough-corner.js';
-import * as m93 from './north/levine-hall.js';
-import * as m94 from './north/rotc-335-huntington.js';
-import * as m95 from './north/speare-hall.js';
-import * as m96 from './north/speare-stetson-quad.js';
-import * as m97 from './north/stetson-east.js';
-import * as m98 from './north/stetson-west.js';
-import * as m99 from './westvillage/407-huntington.js';
-import * as m100 from './westvillage/barletta-natatorium.js';
-import * as m101 from './westvillage/behrakis-center.js';
-import * as m102 from './westvillage/burstein-hall.js';
-import * as m103 from './westvillage/cabot-center.js';
-import * as m104 from './westvillage/cargill-hall.js';
-import * as m105 from './westvillage/dockser-hall.js';
-import * as m106 from './westvillage/heating-plant.js';
-import * as m107 from './westvillage/holmes-hall.js';
-import * as m108 from './westvillage/kariotis-hall.js';
-import * as m109 from './westvillage/knowles-center.js';
-import * as m110 from './westvillage/lake-hall.js';
-import * as m111 from './westvillage/marino-center.js';
-import * as m112 from './westvillage/meserve-hall.js';
-import * as m113 from './westvillage/nightingale-hall.js';
-import * as m114 from './westvillage/rubenstein-hall.js';
-import * as m115 from './westvillage/ryder-hall.js';
-import * as m116 from './westvillage/shillman-hall.js';
-import * as m117 from './westvillage/stearns-center.js';
-import * as m118 from './westvillage/west-village-a-north.js';
-import * as m119 from './westvillage/west-village-a-south.js';
-import * as m120 from './westvillage/west-village-b.js';
-import * as m121 from './westvillage/west-village-c.js';
-import * as m122 from './westvillage/west-village-e.js';
-import * as m123 from './westvillage/west-village-f.js';
-import * as m124 from './westvillage/west-village-g.js';
-import * as m125 from './westvillage/west-village-garage.js';
-import * as m126 from './westvillage/west-village-h.js';
-import * as m127 from './westvillage/willis-hall.js';
+import * as m42 from './core/site-rail-service-road.js';
+import * as m43 from './core/site-robinson-lane.js';
+import * as m44 from './core/site-sculpture-court.js';
+import * as m45 from './core/site-snell-curry-court.js';
+import * as m46 from './core/site-st-botolph-way.js';
+import * as m47 from './core/snell-engineering-center.js';
+import * as m48 from './core/snell-library.js';
+import * as m49 from './east/east-village.js';
+import * as m50 from './east/gainsborough-garage.js';
+import * as m51 from './east/hastings-hall.js';
+import * as m52 from './east/horticulture-hall.js';
+import * as m53 from './east/huntington-270-280.js';
+import * as m54 from './east/huntington-avenue-theatre.js';
+import * as m55 from './east/mass-ave-352-374.js';
+import * as m56 from './east/matthews-arena-site.js';
+import * as m57 from './east/nec-gainsborough-33.js';
+import * as m58 from './east/nec-jordan-hall.js';
+import * as m59 from './east/nec-slpc.js';
+import * as m60 from './east/symphony-hall.js';
+import * as m61 from './east/symphony-plaza-east.js';
+import * as m62 from './east/symphony-plaza-west.js';
+import * as m63 from './east/the-lyra.js';
+import * as m64 from './east/ymca.js';
+import * as m65 from './fenway/annunciation-cathedral.js';
+import * as m66 from './fenway/edwards-rodgers.js';
+import * as m67 from './fenway/engine-37.js';
+import * as m68 from './fenway/evans-way-tudbury.js';
+import * as m69 from './fenway/fens-gatehouses.js';
+import * as m70 from './fenway/gardner-museum.js';
+import * as m71 from './fenway/huntington-497.js';
+import * as m72 from './fenway/louis-prang-row.js';
+import * as m73 from './fenway/massart-tree-house.js';
+import * as m74 from './fenway/mfa-garage.js';
+import * as m75 from './fenway/mfa.js';
+import * as m76 from './fenway/smfa.js';
+import * as m77 from './fenway/ward-st-headworks.js';
+import * as m78 from './fenway/wentworth-quad.js';
+import * as m79 from './fenway/wit-525-huntington.js';
+import * as m80 from './fenway/wit-555-huntington.js';
+import * as m81 from './fenway/wit-annex.js';
+import * as m82 from './fenway/wit-beatty.js';
+import * as m83 from './fenway/wit-ceis.js';
+import * as m84 from './fenway/wit-ira-allen.js';
+import * as m85 from './fenway/wit-tansey.js';
+import * as m86 from './north/303-307-huntington.js';
+import * as m87 from './north/309-311-huntington.js';
+import * as m88 from './north/313-315-huntington.js';
+import * as m89 from './north/319-huntington.js';
+import * as m90 from './north/327-huntington.js';
+import * as m91 from './north/331-huntington.js';
+import * as m92 from './north/337-huntington.js';
+import * as m93 from './north/fenway-center.js';
+import * as m94 from './north/gainsborough-50-58.js';
+import * as m95 from './north/huntington-gainsborough-corner.js';
+import * as m96 from './north/levine-hall.js';
+import * as m97 from './north/rotc-335-huntington.js';
+import * as m98 from './north/speare-hall.js';
+import * as m99 from './north/speare-stetson-quad.js';
+import * as m100 from './north/st-stephen-23-57.js';
+import * as m101 from './north/st-stephen-72-88.js';
+import * as m102 from './north/st-stephen-97-115.js';
+import * as m103 from './north/stetson-east.js';
+import * as m104 from './north/stetson-west.js';
+import * as m105 from './westvillage/407-huntington.js';
+import * as m106 from './westvillage/barletta-natatorium.js';
+import * as m107 from './westvillage/behrakis-center.js';
+import * as m108 from './westvillage/burstein-hall.js';
+import * as m109 from './westvillage/cabot-center.js';
+import * as m110 from './westvillage/cargill-hall.js';
+import * as m111 from './westvillage/dockser-hall.js';
+import * as m112 from './westvillage/heating-plant.js';
+import * as m113 from './westvillage/holmes-hall.js';
+import * as m114 from './westvillage/kariotis-hall.js';
+import * as m115 from './westvillage/knowles-center.js';
+import * as m116 from './westvillage/lake-hall.js';
+import * as m117 from './westvillage/marino-center.js';
+import * as m118 from './westvillage/meserve-hall.js';
+import * as m119 from './westvillage/nightingale-hall.js';
+import * as m120 from './westvillage/rubenstein-hall.js';
+import * as m121 from './westvillage/ryder-hall.js';
+import * as m122 from './westvillage/shillman-hall.js';
+import * as m123 from './westvillage/site-law-plaza.js';
+import * as m124 from './westvillage/stearns-center.js';
+import * as m125 from './westvillage/west-village-a-north.js';
+import * as m126 from './westvillage/west-village-a-south.js';
+import * as m127 from './westvillage/west-village-b.js';
+import * as m128 from './westvillage/west-village-c.js';
+import * as m129 from './westvillage/west-village-e.js';
+import * as m130 from './westvillage/west-village-f.js';
+import * as m131 from './westvillage/west-village-g.js';
+import * as m132 from './westvillage/west-village-garage.js';
+import * as m133 from './westvillage/west-village-h.js';
+import * as m134 from './westvillage/willis-hall.js';
 export const ENTRIES = [
   { name: 'columbus-716', path: 'b/columbus/columbus-716.js', mod: m0 },
   { name: 'columbus-780', path: 'b/columbus/columbus-780.js', mod: m1 },
@@ -170,90 +177,97 @@ export const ENTRIES = [
   { name: 'site-core-paths', path: 'b/core/site-core-paths.js', mod: m39 },
   { name: 'site-hurtig-robinson', path: 'b/core/site-hurtig-robinson.js', mod: m40 },
   { name: 'site-krentzman-quad', path: 'b/core/site-krentzman-quad.js', mod: m41 },
-  { name: 'site-sculpture-court', path: 'b/core/site-sculpture-court.js', mod: m42 },
-  { name: 'site-snell-curry-court', path: 'b/core/site-snell-curry-court.js', mod: m43 },
-  { name: 'site-st-botolph-way', path: 'b/core/site-st-botolph-way.js', mod: m44 },
-  { name: 'snell-engineering-center', path: 'b/core/snell-engineering-center.js', mod: m45 },
-  { name: 'snell-library', path: 'b/core/snell-library.js', mod: m46 },
-  { name: 'east-village', path: 'b/east/east-village.js', mod: m47 },
-  { name: 'hastings-hall', path: 'b/east/hastings-hall.js', mod: m48 },
-  { name: 'horticulture-hall', path: 'b/east/horticulture-hall.js', mod: m49 },
-  { name: 'huntington-270-280', path: 'b/east/huntington-270-280.js', mod: m50 },
-  { name: 'huntington-avenue-theatre', path: 'b/east/huntington-avenue-theatre.js', mod: m51 },
-  { name: 'mass-ave-352-374', path: 'b/east/mass-ave-352-374.js', mod: m52 },
-  { name: 'matthews-arena-site', path: 'b/east/matthews-arena-site.js', mod: m53 },
-  { name: 'nec-gainsborough-33', path: 'b/east/nec-gainsborough-33.js', mod: m54 },
-  { name: 'nec-jordan-hall', path: 'b/east/nec-jordan-hall.js', mod: m55 },
-  { name: 'nec-slpc', path: 'b/east/nec-slpc.js', mod: m56 },
-  { name: 'symphony-hall', path: 'b/east/symphony-hall.js', mod: m57 },
-  { name: 'symphony-plaza-east', path: 'b/east/symphony-plaza-east.js', mod: m58 },
-  { name: 'symphony-plaza-west', path: 'b/east/symphony-plaza-west.js', mod: m59 },
-  { name: 'the-lyra', path: 'b/east/the-lyra.js', mod: m60 },
-  { name: 'ymca', path: 'b/east/ymca.js', mod: m61 },
-  { name: 'annunciation-cathedral', path: 'b/fenway/annunciation-cathedral.js', mod: m62 },
-  { name: 'edwards-rodgers', path: 'b/fenway/edwards-rodgers.js', mod: m63 },
-  { name: 'engine-37', path: 'b/fenway/engine-37.js', mod: m64 },
-  { name: 'evans-way-tudbury', path: 'b/fenway/evans-way-tudbury.js', mod: m65 },
-  { name: 'fens-gatehouses', path: 'b/fenway/fens-gatehouses.js', mod: m66 },
-  { name: 'gardner-museum', path: 'b/fenway/gardner-museum.js', mod: m67 },
-  { name: 'huntington-497', path: 'b/fenway/huntington-497.js', mod: m68 },
-  { name: 'louis-prang-row', path: 'b/fenway/louis-prang-row.js', mod: m69 },
-  { name: 'massart-tree-house', path: 'b/fenway/massart-tree-house.js', mod: m70 },
-  { name: 'mfa-garage', path: 'b/fenway/mfa-garage.js', mod: m71 },
-  { name: 'mfa', path: 'b/fenway/mfa.js', mod: m72 },
-  { name: 'smfa', path: 'b/fenway/smfa.js', mod: m73 },
-  { name: 'ward-st-headworks', path: 'b/fenway/ward-st-headworks.js', mod: m74 },
-  { name: 'wentworth-quad', path: 'b/fenway/wentworth-quad.js', mod: m75 },
-  { name: 'wit-525-huntington', path: 'b/fenway/wit-525-huntington.js', mod: m76 },
-  { name: 'wit-555-huntington', path: 'b/fenway/wit-555-huntington.js', mod: m77 },
-  { name: 'wit-annex', path: 'b/fenway/wit-annex.js', mod: m78 },
-  { name: 'wit-beatty', path: 'b/fenway/wit-beatty.js', mod: m79 },
-  { name: 'wit-ceis', path: 'b/fenway/wit-ceis.js', mod: m80 },
-  { name: 'wit-ira-allen', path: 'b/fenway/wit-ira-allen.js', mod: m81 },
-  { name: 'wit-tansey', path: 'b/fenway/wit-tansey.js', mod: m82 },
-  { name: '303-307-huntington', path: 'b/north/303-307-huntington.js', mod: m83 },
-  { name: '309-311-huntington', path: 'b/north/309-311-huntington.js', mod: m84 },
-  { name: '313-315-huntington', path: 'b/north/313-315-huntington.js', mod: m85 },
-  { name: '319-huntington', path: 'b/north/319-huntington.js', mod: m86 },
-  { name: '327-huntington', path: 'b/north/327-huntington.js', mod: m87 },
-  { name: '331-huntington', path: 'b/north/331-huntington.js', mod: m88 },
-  { name: '337-huntington', path: 'b/north/337-huntington.js', mod: m89 },
-  { name: 'fenway-center', path: 'b/north/fenway-center.js', mod: m90 },
-  { name: 'gainsborough-50-58', path: 'b/north/gainsborough-50-58.js', mod: m91 },
-  { name: 'huntington-gainsborough-corner', path: 'b/north/huntington-gainsborough-corner.js', mod: m92 },
-  { name: 'levine-hall', path: 'b/north/levine-hall.js', mod: m93 },
-  { name: 'rotc-335-huntington', path: 'b/north/rotc-335-huntington.js', mod: m94 },
-  { name: 'speare-hall', path: 'b/north/speare-hall.js', mod: m95 },
-  { name: 'speare-stetson-quad', path: 'b/north/speare-stetson-quad.js', mod: m96 },
-  { name: 'stetson-east', path: 'b/north/stetson-east.js', mod: m97 },
-  { name: 'stetson-west', path: 'b/north/stetson-west.js', mod: m98 },
-  { name: '407-huntington', path: 'b/westvillage/407-huntington.js', mod: m99 },
-  { name: 'barletta-natatorium', path: 'b/westvillage/barletta-natatorium.js', mod: m100 },
-  { name: 'behrakis-center', path: 'b/westvillage/behrakis-center.js', mod: m101 },
-  { name: 'burstein-hall', path: 'b/westvillage/burstein-hall.js', mod: m102 },
-  { name: 'cabot-center', path: 'b/westvillage/cabot-center.js', mod: m103 },
-  { name: 'cargill-hall', path: 'b/westvillage/cargill-hall.js', mod: m104 },
-  { name: 'dockser-hall', path: 'b/westvillage/dockser-hall.js', mod: m105 },
-  { name: 'heating-plant', path: 'b/westvillage/heating-plant.js', mod: m106 },
-  { name: 'holmes-hall', path: 'b/westvillage/holmes-hall.js', mod: m107 },
-  { name: 'kariotis-hall', path: 'b/westvillage/kariotis-hall.js', mod: m108 },
-  { name: 'knowles-center', path: 'b/westvillage/knowles-center.js', mod: m109 },
-  { name: 'lake-hall', path: 'b/westvillage/lake-hall.js', mod: m110 },
-  { name: 'marino-center', path: 'b/westvillage/marino-center.js', mod: m111 },
-  { name: 'meserve-hall', path: 'b/westvillage/meserve-hall.js', mod: m112 },
-  { name: 'nightingale-hall', path: 'b/westvillage/nightingale-hall.js', mod: m113 },
-  { name: 'rubenstein-hall', path: 'b/westvillage/rubenstein-hall.js', mod: m114 },
-  { name: 'ryder-hall', path: 'b/westvillage/ryder-hall.js', mod: m115 },
-  { name: 'shillman-hall', path: 'b/westvillage/shillman-hall.js', mod: m116 },
-  { name: 'stearns-center', path: 'b/westvillage/stearns-center.js', mod: m117 },
-  { name: 'west-village-a-north', path: 'b/westvillage/west-village-a-north.js', mod: m118 },
-  { name: 'west-village-a-south', path: 'b/westvillage/west-village-a-south.js', mod: m119 },
-  { name: 'west-village-b', path: 'b/westvillage/west-village-b.js', mod: m120 },
-  { name: 'west-village-c', path: 'b/westvillage/west-village-c.js', mod: m121 },
-  { name: 'west-village-e', path: 'b/westvillage/west-village-e.js', mod: m122 },
-  { name: 'west-village-f', path: 'b/westvillage/west-village-f.js', mod: m123 },
-  { name: 'west-village-g', path: 'b/westvillage/west-village-g.js', mod: m124 },
-  { name: 'west-village-garage', path: 'b/westvillage/west-village-garage.js', mod: m125 },
-  { name: 'west-village-h', path: 'b/westvillage/west-village-h.js', mod: m126 },
-  { name: 'willis-hall', path: 'b/westvillage/willis-hall.js', mod: m127 },
+  { name: 'site-rail-service-road', path: 'b/core/site-rail-service-road.js', mod: m42 },
+  { name: 'site-robinson-lane', path: 'b/core/site-robinson-lane.js', mod: m43 },
+  { name: 'site-sculpture-court', path: 'b/core/site-sculpture-court.js', mod: m44 },
+  { name: 'site-snell-curry-court', path: 'b/core/site-snell-curry-court.js', mod: m45 },
+  { name: 'site-st-botolph-way', path: 'b/core/site-st-botolph-way.js', mod: m46 },
+  { name: 'snell-engineering-center', path: 'b/core/snell-engineering-center.js', mod: m47 },
+  { name: 'snell-library', path: 'b/core/snell-library.js', mod: m48 },
+  { name: 'east-village', path: 'b/east/east-village.js', mod: m49 },
+  { name: 'gainsborough-garage', path: 'b/east/gainsborough-garage.js', mod: m50 },
+  { name: 'hastings-hall', path: 'b/east/hastings-hall.js', mod: m51 },
+  { name: 'horticulture-hall', path: 'b/east/horticulture-hall.js', mod: m52 },
+  { name: 'huntington-270-280', path: 'b/east/huntington-270-280.js', mod: m53 },
+  { name: 'huntington-avenue-theatre', path: 'b/east/huntington-avenue-theatre.js', mod: m54 },
+  { name: 'mass-ave-352-374', path: 'b/east/mass-ave-352-374.js', mod: m55 },
+  { name: 'matthews-arena-site', path: 'b/east/matthews-arena-site.js', mod: m56 },
+  { name: 'nec-gainsborough-33', path: 'b/east/nec-gainsborough-33.js', mod: m57 },
+  { name: 'nec-jordan-hall', path: 'b/east/nec-jordan-hall.js', mod: m58 },
+  { name: 'nec-slpc', path: 'b/east/nec-slpc.js', mod: m59 },
+  { name: 'symphony-hall', path: 'b/east/symphony-hall.js', mod: m60 },
+  { name: 'symphony-plaza-east', path: 'b/east/symphony-plaza-east.js', mod: m61 },
+  { name: 'symphony-plaza-west', path: 'b/east/symphony-plaza-west.js', mod: m62 },
+  { name: 'the-lyra', path: 'b/east/the-lyra.js', mod: m63 },
+  { name: 'ymca', path: 'b/east/ymca.js', mod: m64 },
+  { name: 'annunciation-cathedral', path: 'b/fenway/annunciation-cathedral.js', mod: m65 },
+  { name: 'edwards-rodgers', path: 'b/fenway/edwards-rodgers.js', mod: m66 },
+  { name: 'engine-37', path: 'b/fenway/engine-37.js', mod: m67 },
+  { name: 'evans-way-tudbury', path: 'b/fenway/evans-way-tudbury.js', mod: m68 },
+  { name: 'fens-gatehouses', path: 'b/fenway/fens-gatehouses.js', mod: m69 },
+  { name: 'gardner-museum', path: 'b/fenway/gardner-museum.js', mod: m70 },
+  { name: 'huntington-497', path: 'b/fenway/huntington-497.js', mod: m71 },
+  { name: 'louis-prang-row', path: 'b/fenway/louis-prang-row.js', mod: m72 },
+  { name: 'massart-tree-house', path: 'b/fenway/massart-tree-house.js', mod: m73 },
+  { name: 'mfa-garage', path: 'b/fenway/mfa-garage.js', mod: m74 },
+  { name: 'mfa', path: 'b/fenway/mfa.js', mod: m75 },
+  { name: 'smfa', path: 'b/fenway/smfa.js', mod: m76 },
+  { name: 'ward-st-headworks', path: 'b/fenway/ward-st-headworks.js', mod: m77 },
+  { name: 'wentworth-quad', path: 'b/fenway/wentworth-quad.js', mod: m78 },
+  { name: 'wit-525-huntington', path: 'b/fenway/wit-525-huntington.js', mod: m79 },
+  { name: 'wit-555-huntington', path: 'b/fenway/wit-555-huntington.js', mod: m80 },
+  { name: 'wit-annex', path: 'b/fenway/wit-annex.js', mod: m81 },
+  { name: 'wit-beatty', path: 'b/fenway/wit-beatty.js', mod: m82 },
+  { name: 'wit-ceis', path: 'b/fenway/wit-ceis.js', mod: m83 },
+  { name: 'wit-ira-allen', path: 'b/fenway/wit-ira-allen.js', mod: m84 },
+  { name: 'wit-tansey', path: 'b/fenway/wit-tansey.js', mod: m85 },
+  { name: '303-307-huntington', path: 'b/north/303-307-huntington.js', mod: m86 },
+  { name: '309-311-huntington', path: 'b/north/309-311-huntington.js', mod: m87 },
+  { name: '313-315-huntington', path: 'b/north/313-315-huntington.js', mod: m88 },
+  { name: '319-huntington', path: 'b/north/319-huntington.js', mod: m89 },
+  { name: '327-huntington', path: 'b/north/327-huntington.js', mod: m90 },
+  { name: '331-huntington', path: 'b/north/331-huntington.js', mod: m91 },
+  { name: '337-huntington', path: 'b/north/337-huntington.js', mod: m92 },
+  { name: 'fenway-center', path: 'b/north/fenway-center.js', mod: m93 },
+  { name: 'gainsborough-50-58', path: 'b/north/gainsborough-50-58.js', mod: m94 },
+  { name: 'huntington-gainsborough-corner', path: 'b/north/huntington-gainsborough-corner.js', mod: m95 },
+  { name: 'levine-hall', path: 'b/north/levine-hall.js', mod: m96 },
+  { name: 'rotc-335-huntington', path: 'b/north/rotc-335-huntington.js', mod: m97 },
+  { name: 'speare-hall', path: 'b/north/speare-hall.js', mod: m98 },
+  { name: 'speare-stetson-quad', path: 'b/north/speare-stetson-quad.js', mod: m99 },
+  { name: 'st-stephen-23-57', path: 'b/north/st-stephen-23-57.js', mod: m100 },
+  { name: 'st-stephen-72-88', path: 'b/north/st-stephen-72-88.js', mod: m101 },
+  { name: 'st-stephen-97-115', path: 'b/north/st-stephen-97-115.js', mod: m102 },
+  { name: 'stetson-east', path: 'b/north/stetson-east.js', mod: m103 },
+  { name: 'stetson-west', path: 'b/north/stetson-west.js', mod: m104 },
+  { name: '407-huntington', path: 'b/westvillage/407-huntington.js', mod: m105 },
+  { name: 'barletta-natatorium', path: 'b/westvillage/barletta-natatorium.js', mod: m106 },
+  { name: 'behrakis-center', path: 'b/westvillage/behrakis-center.js', mod: m107 },
+  { name: 'burstein-hall', path: 'b/westvillage/burstein-hall.js', mod: m108 },
+  { name: 'cabot-center', path: 'b/westvillage/cabot-center.js', mod: m109 },
+  { name: 'cargill-hall', path: 'b/westvillage/cargill-hall.js', mod: m110 },
+  { name: 'dockser-hall', path: 'b/westvillage/dockser-hall.js', mod: m111 },
+  { name: 'heating-plant', path: 'b/westvillage/heating-plant.js', mod: m112 },
+  { name: 'holmes-hall', path: 'b/westvillage/holmes-hall.js', mod: m113 },
+  { name: 'kariotis-hall', path: 'b/westvillage/kariotis-hall.js', mod: m114 },
+  { name: 'knowles-center', path: 'b/westvillage/knowles-center.js', mod: m115 },
+  { name: 'lake-hall', path: 'b/westvillage/lake-hall.js', mod: m116 },
+  { name: 'marino-center', path: 'b/westvillage/marino-center.js', mod: m117 },
+  { name: 'meserve-hall', path: 'b/westvillage/meserve-hall.js', mod: m118 },
+  { name: 'nightingale-hall', path: 'b/westvillage/nightingale-hall.js', mod: m119 },
+  { name: 'rubenstein-hall', path: 'b/westvillage/rubenstein-hall.js', mod: m120 },
+  { name: 'ryder-hall', path: 'b/westvillage/ryder-hall.js', mod: m121 },
+  { name: 'shillman-hall', path: 'b/westvillage/shillman-hall.js', mod: m122 },
+  { name: 'site-law-plaza', path: 'b/westvillage/site-law-plaza.js', mod: m123 },
+  { name: 'stearns-center', path: 'b/westvillage/stearns-center.js', mod: m124 },
+  { name: 'west-village-a-north', path: 'b/westvillage/west-village-a-north.js', mod: m125 },
+  { name: 'west-village-a-south', path: 'b/westvillage/west-village-a-south.js', mod: m126 },
+  { name: 'west-village-b', path: 'b/westvillage/west-village-b.js', mod: m127 },
+  { name: 'west-village-c', path: 'b/westvillage/west-village-c.js', mod: m128 },
+  { name: 'west-village-e', path: 'b/westvillage/west-village-e.js', mod: m129 },
+  { name: 'west-village-f', path: 'b/westvillage/west-village-f.js', mod: m130 },
+  { name: 'west-village-g', path: 'b/westvillage/west-village-g.js', mod: m131 },
+  { name: 'west-village-garage', path: 'b/westvillage/west-village-garage.js', mod: m132 },
+  { name: 'west-village-h', path: 'b/westvillage/west-village-h.js', mod: m133 },
+  { name: 'willis-hall', path: 'b/westvillage/willis-hall.js', mod: m134 },
 ];

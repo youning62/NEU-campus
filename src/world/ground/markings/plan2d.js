@@ -119,6 +119,7 @@ function arrow(out, p, f, kind = 'S') {
 const HUNT_RED = [
   { c: [0, -64], len: 18 }, { c: [-51, -38.4], len: 20 }, { c: [-12.6, -29.4], len: 15 }, { c: [37.8, -57.5], len: 13 },
   { c: [112.4, -118.9], len: 17 }, { c: [64.7, -93.6], len: 17 }, { c: [116, -101], len: 10 },
+  { c: [76, -78], len: 12 }, // campus side by the quad gateway: "BUS" lettering in owner photo 5
   { c: [-487, 228], len: 18 }, { c: [-440, 202], len: 18 },
 ];
 // OSM crossings that sit off the painted crosswalk in the 2023 ortho: near = OSM hit point, to = ortho centre
@@ -325,7 +326,10 @@ export function planMarkings(data, plan, log = () => {}) {
       // lane lines follow the calibrated (unfixed) curb so local curb fixes (CURB_FIX) don't bend them
       const curb = rd.pts.map(() => (s > 0 ? rd.right : rd.left));
       const at = (d) => curb.map((c) => s * (c - d));
-      const zn = (p) => huntZone(p[0]);
+      const outbound = rd.pts[rd.pts.length - 1][0] < rd.pts[0][0];
+      // owner photo 5 (2026-12-20): on the campus (south, inbound) side along Krentzman Quad / Dodge Hall there is no
+      // parking lane: one travel lane by the reservation and a continuous red BUS lane at the curb (bike symbols)
+      const zn = (p) => { const z = huntZone(p[0]); return z === 'park' && !outbound && p[0] < 125 ? 'station' : z; };
       // travel direction for symbols: right-hand traffic -> outer lane on the right of travel
       const fdir = s > 0 ? 1 : -1;
       line(at(2.5), 0.12, B.W, null, (p) => ['park', 'mfa'].includes(zn(p)));
@@ -336,7 +340,6 @@ export function planMarkings(data, plan, log = () => {}) {
       // red blocks 4.5 m / 9 m with bike symbols in the gaps (ortho a-hunt-mfa); bike symbols every ~60 m elsewhere
       const mid = (z) => (z === 'station' ? [0.3, 4.6] : [2.65, 5.85]);
       const plS = varOffsetLine(rd.pts, at(2.45)), plP = varOffsetLine(rd.pts, at(4.25));
-      const outbound = rd.pts[rd.pts.length - 1][0] < rd.pts[0][0];
       const block = (sAl, blockLen, z, letters) => {
         const [d0, d1] = mid(z);
         const pl = z === 'station' ? plS : plP;
@@ -382,7 +385,7 @@ export function planMarkings(data, plan, log = () => {}) {
         const r = sOf(bl.c);
         if (!r || r.d > 8 || s * r.side < -1 || r.s < 3 || r.s > len - 3) continue;
         const z = zn(bl.c);
-        block(r.s, bl.len, z, z === 'station' ? ['BIKE', 'ONLY'] : ['BUS', 'ONLY']);
+        block(r.s, bl.len, z, z === 'station' && bl.c[0] < 57 ? ['BIKE', 'ONLY'] : ['BUS', 'ONLY']);
       }
       for (let sAl = 10; sAl < len - 10; sAl += 4.5) {
         const fr = frameAt(rd.pts, sAl), z = zn(fr.p);

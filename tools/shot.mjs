@@ -8,10 +8,10 @@ import path from 'path';
 const pos = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const dirArg = (process.argv.find((a) => a.startsWith('--dir=')) || '--dir=dist').split('=')[1];
 const [out = 'shot.png', cam = '-5,1.7,40,200,0', t = '15.5', w = '1280', h = '720'] = pos;
-// Global browser semaphore: at most SHOT_SLOTS (default 4) headless browsers at once across ALL agents.
+// Global browser semaphore: at most SHOT_SLOTS (default 2) headless browsers at once across ALL agents.
 // Too many concurrent browsers exhaust RAM ("Target crashed") and CPU (timeouts).
 import fs from 'fs';
-const SLOTS = +(process.env.SHOT_SLOTS || 4), LOCKDIR = '/tmp/neu-shot-slots';
+const SLOTS = +(process.env.SHOT_SLOTS || 2), LOCKDIR = '/tmp/neu-shot-slots';
 fs.mkdirSync(LOCKDIR, { recursive: true });
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
 let slot = null; const t0 = Date.now();
