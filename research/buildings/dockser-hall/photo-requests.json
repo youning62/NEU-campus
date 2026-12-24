@@ -1,0 +1,28 @@
+[
+ {
+  "facade": "west face (toward Kariotis Hall)",
+  "stand": [
+   -110.9,
+   155.5
+  ],
+  "yaw": 13.3,
+  "what": "the whole west wall of the law school from its south end to the north corner, ground to roofline, including the low dark opening near the south end",
+  "landmark": "on the brick walk between Dockser Hall and the curved Kariotis Hall, at the south end where the walk meets the law-school lawn; face north along the gap",
+  "why": "no frontal view: strip count (13 assumed), the dark low opening near the S end and the base course are unconfirmed",
+  "priority": "high",
+  "shot": "photo-requests/1.png"
+ },
+ {
+  "facade": "north face + raised terrace and stair",
+  "stand": [
+   -113.8,
+   96.7
+  ],
+  "yaw": 196.0,
+  "what": "the north wall with the raised terrace, its retaining wall, railing and the stair up from Forsyth St; include the full height of the retaining wall and the first floor of strips",
+  "landmark": "on the Forsyth St sidewalk (law-school side) just north of the building, by the black picket fence at the corner of the terrace; face the building (south-west)",
+  "why": "terrace depth, retaining-wall height and the stair layout are inferred; f3_0 suggests a taller wall and wider terrace",
+  "priority": "high",
+  "shot": "photo-requests/2.png"
+ }
+]

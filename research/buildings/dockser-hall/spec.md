@@ -93,3 +93,25 @@ References per facade:
 + main mullions, no transoms/meeting rails; zone C (>= 11 m, floor 4+) one inset panel with a simple frame and dark
 glass, no mullions. Window counts, positions, depths and colours are unchanged.
 Dockser: strip transoms above 11 m dropped (the slab bars stay as relief). Now 10,098 tris / 12 draw calls.
+
+## Round 2 (lead review, 2026-12-23): solved poses
+Compares are now shot at solved poses (`match/*.json`, solver helpers in `research/buildings/burstein-hall/match/`).
+
+| compare | photo | solve | rms |
+|---|---|---|---|
+| `compare/compare-forsyth.png` | Mapillary 1493646347668480 (2021, phone, 4:3) | `match/f2_1.json`: SE corner coping + 6 strip heads + pavilion fascia, eye 1.5 fixed | 0.9 % OK |
+| `compare/compare-south.png` (+ `-night`) | Mapillary pano 1537915191576517, re-rendered levelled: bearing 332.6, pitch 4, vfov 80, **roll +6** (`mapillary/v_f1_0_lvl.jpg`) | `match/f1_0.json`: corners + 10 strip heads, eye 2.3 fixed | 1.2 % OK |
+
+The round-1 Forsyth compare used the Mapillary GPS pose (10 m off) and an eye 1.7 m too high (the stored `shot` y is
+an eye height, but `--exact` reads it as feet). The south pano's SfM rotation is ~6 deg rolled; the levelled
+re-render fixes that.
+
+Findings, applied to the model:
+- **South strips are centred** (first centre 4.5 from the W corner, margins 3.95 as on the north face); round 1 had
+  3.0 from a mis-posed photo. The fit improves monotonically up to 4.5 (rms 2.4 % at 3.0 -> 1.2 % at 4.5).
+- **Pavilion narrower:** 5.0 m along the south face (was 6.8), so its west edge sits under strip 10; the double door
+  is 2.9 m from the Forsyth edge. JS collider PAV.v1 = 5.0.
+- Now 10,078 tris / 12 draw calls.
+
+The north/Forsyth (f3_0) and west (f0_0) compares were removed: no usable solve (trees, Kariotis in the way). Both
+faces are in `photo-requests.json` (high priority), with game shots in `photo-requests/`.
