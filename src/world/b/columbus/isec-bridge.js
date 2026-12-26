@@ -212,17 +212,6 @@ function bPlateTexture() { // the small level plate beside the deck-level elevat
   });
 }
 /** round tube (CylinderGeometry) between two 3D points */
-function rippleNormalTexture() { // owner photo 21: the west wall plates are crimped in fine vertical ripples. Tangent-space
-  // normal map, ripples across u (24 periods per tile, no texture repeat: plate UVs run 0..1 along a ~2 m plate -> ~8 cm ripples)
-  const c = document.createElement('canvas'); c.width = 512; c.height = 4; const g = c.getContext('2d'); const im = g.createImageData(512, 4);
-  for (let x = 0; x < 512; x++) {
-    const a = Math.cos((x / 512) * Math.PI * 2 * 24) * 0.55, nx = a, nz = Math.sqrt(1 - a * a);
-    for (let y = 0; y < 4; y++) { const i = (y * 512 + x) * 4; im.data[i] = (nx * 0.5 + 0.5) * 255; im.data[i + 1] = 128; im.data[i + 2] = (nz * 0.5 + 0.5) * 255; im.data[i + 3] = 255; }
-  }
-  g.putImageData(im, 0, 0);
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
-}
-
 function brushedTexture() { // brushed stainless: fine vertical streaks, light grey (owner photo 24 portal / slot frame)
   const c = document.createElement('canvas'); c.width = 128; c.height = 128; const g = c.getContext('2d');
   g.fillStyle = '#c9ccce'; g.fillRect(0, 0, 128, 128);
@@ -254,9 +243,9 @@ function deckTexture() { // warm grey broom-finished concrete with sawn joints (
   // tiles). u: 0..1 = full deck width (5 m), v: 5 m along the deck.
   return canvasTexture(512, 512, (g, w, h) => {
     const r = rng(5), px = w / W;   // px per metre
-    g.fillStyle = '#ad9f8e'; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 9000; i++) { const v = 128 + r() * 60; g.fillStyle = `rgba(${v + 6},${v + 2},${v - 4},0.10)`; g.fillRect(r() * w, r() * h, 2, 1.2); }
-    for (let i = 0; i < 260; i++) { const v = 140 + r() * 30; g.fillStyle = `rgba(${v},${v - 3},${v - 8},0.10)`; g.fillRect(0, r() * h, w, 1); }   // broom texture
+    g.fillStyle = '#919391'; g.fillRect(0, 0, w, h);   // round 12: neutral mid grey (photo 21; was warm #ad9f8e, read near-white in game)
+    for (let i = 0; i < 9000; i++) { const v = 118 + r() * 60; g.fillStyle = `rgba(${v},${v + 1},${v + 2},0.10)`; g.fillRect(r() * w, r() * h, 2, 1.2); }
+    for (let i = 0; i < 260; i++) { const v = 130 + r() * 30; g.fillStyle = `rgba(${v},${v},${v + 1},0.10)`; g.fillRect(0, r() * h, w, 1); }   // broom texture
     g.strokeStyle = 'rgba(70,66,62,0.55)'; g.lineWidth = 1.4;
     for (let y = 0; y < h; y += 1.65 * px) { g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * 0.3, y + 0.12 * px, w * 0.7, y + 0.12 * px, w, y); g.stroke(); }   // gently curved sawn joints
     g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.stroke();
@@ -331,18 +320,22 @@ export async function build(ctx) {
   // ---- materials (8 keys -> 8 draw calls)
   const rust = rustTexture();
   K.defMat('corten', new THREE.MeshStandardMaterial({ map: rust, color: 0xffffff, roughness: 0.82, metalness: 0.2, side: THREE.DoubleSide }));
-  const finMat = new THREE.MeshStandardMaterial({ color: 0x3e2316, roughness: 0.72, metalness: 0.25, side: THREE.DoubleSide, emissive: 0xffb866, emissiveMap: upGlowTexture(), emissiveIntensity: 0 });
+  const finMat = new THREE.MeshStandardMaterial({ map: rust, color: 0xffffff,   // round 12: rust-mapped like the curbs (photo 21 fins: brown rust, dark faces)
+    roughness: 0.72, metalness: 0.25, side: THREE.DoubleSide, emissive: 0xffb866, emissiveMap: upGlowTexture(), emissiveIntensity: 0 });
   nightGlow(ctx, finMat, 0.9);
   K.defMat('cortenFin', finMat);
   // fin glazing: thin clear pane with a faint sky reflection (owner photo 21)
   // owner photo 21: one continuous tall clear glass wall behind the fins (you see through it to the far side)
-  K.defMat('finGlass', new THREE.MeshStandardMaterial({ color: 0x9fb6c2, transparent: true, opacity: 0.55, roughness: 0.04, metalness: 0.5, side: THREE.DoubleSide, depthWrite: false }));
+  K.defMat('finGlass', new THREE.MeshStandardMaterial({ color: 0x8a9ea8, transparent: true, opacity: 0.32,   // round 12: clearer (photo 21: the fins and the cut read through it; it was a pale grey veil)
+    roughness: 0.04, metalness: 0.5, side: THREE.DoubleSide, depthWrite: false }));
   K.defMat('stainless', new THREE.MeshStandardMaterial({ color: 0x74787b, roughness: 0.28, metalness: 0.6 }));   // brushed stainless (rails, elevator portal)
   K.defMat('wireMesh', new THREE.MeshStandardMaterial({ map: wireMeshTexture(), color: 0xffffff, alphaTest: 0.5, roughness: 0.38, metalness: 0.85, side: THREE.DoubleSide }));   // round 9: alpha-tested thin-wire diamonds
   // smooth weathered sheet for the west wall (owner photo 21: one continuous curved plate, no mottling)
   // round 6 (owner photo 21): rust texture + vertical crimp ripples (normal map)
   K.defMat('cortenStep', new THREE.MeshStandardMaterial({ color: 0x2a140b, roughness: 0.85, metalness: 0.1, side: THREE.DoubleSide }));
-  K.defMat('cortenSheet', new THREE.MeshStandardMaterial({ color: 0x8c5030, normalMap: rippleNormalTexture(), normalScale: new THREE.Vector2(1, 1), roughness: 0.72, metalness: 0.15, side: THREE.DoubleSide }));   // round 7: orange rust (#9a5a32 in sun, photo 21), vertical ripples
+  // round 12: no ripple normal map -- the stripes on the wall in photo 21 are shadows of the east fins (they run on across
+  // the deck), the plate itself is smooth
+  K.defMat('cortenSheet', new THREE.MeshStandardMaterial({ color: 0x8c5030, roughness: 0.72, metalness: 0.15, side: THREE.DoubleSide }));   // round 7: orange rust (#9a5a32 in sun, photo 21), vertical ripples
   // brushed stainless for the elevator portal, doors and slot frame (owner photo 24: bright, deep brushed metal)
   K.defMat('brushed', new THREE.MeshStandardMaterial({ map: brushedTexture(), color: 0xc2c6ca, roughness: 0.28, metalness: 1.0, envMapIntensity: 1.6 }));   // round 10: lighter so the frames read stainless   // full metal; base tint keeps it from mirroring the bright sky as white
   const pt = perfTextures();
@@ -457,11 +450,12 @@ export async function build(ctx) {
   const LEAN = Math.tan(0.21);
   const TYPES = {
     // round 6 (owner photo 21): ~3 m where the photo is taken, sloping to ~1.5 m toward the ISEC end, wavy top, kink ~1 m up
-    wall: { pitch: 1.95, base: 0.12, inset: 0.15, fold: true, foldH: 1.0, hf: (s) => (s < s21 ? 2.7 + 0.3 * Math.min(1, Math.max(0, (s - sA) / (s21 - sA))) : s < s21b ? 3.0 + 0.7 * smooth01((s - s21) / (s21b - s21)) : 3.7 - 2.2 * smooth01((s - s21b) / (S - s21b))) + 0.08 * Math.sin(s * 0.45 + 0.7) + 0.05 * Math.sin(s * 0.17) },   // round 7: >= 3.5 m at the photo-21 camera (s ~58), ~1.5 m at the deck end, kink at 1 m
+    wall: { pitch: 1.95, base: 0.12, inset: 0.15, fold: true, foldH: 1.0, hf: (s) => (s < s21 ? 2.7 + 0.3 * Math.min(1, Math.max(0, (s - sA) / (s21 - sA))) : s < s21b ? 3.0 + 0.7 * smooth01((s - s21) / (s21b - s21)) : 3.7 - 0.3 * smooth01((s - s21b) / (S - s21b))) + 0.08 * Math.sin(s * 0.45 + 0.7) + 0.05 * Math.sin(s * 0.17) },   // round 7: >= 3.5 m at the photo-21 camera (s ~58), kink at 1 m; round 12: photo 21's wall stays ~3.4 m tall to its square end at the deck end (top/kink span ratios at u 700-880), not 1.5 m
     // owner photo 24: south of the elevator landing (along Snell's wing) the east side is short, upright, flat rusty plate
     plate: { pitch: 1.2, base: 0.02, inset: 0.15, lean: 0, hf: () => 1.6 },   // round 9: the 1.07 m run along the light well is now mesh guard   // round 8: guard-height along the light well (hidden behind its mesh guard in photo 24), 1.6 m beyond   // round 7: flat upright 1.2 x 1.6 m plates standing on the deck
     mid: { pitch: 1.45, base: 0.2, inset: 0.3, hf: (s) => 1.95 + 0.22 * Math.sin(s * 0.37 + 1.9) },
-    fin: { w: 0.12, pitch: 0.28, h: 3.7, base: 0.08, cant: 0.6, tilt: 0.02, inset: 0.06 },   // round 8: narrower (0.12 m faces), denser, wall rust   // round 7 (photo 21): rust blades OUTBOARD of the glass, spaced so the 1.2 m glass joints read   // round 6 (photo 21): dark rust blades from the deck to just under the ~3.45 m glass top, dense (almost merging at an angle), tight to the glass
+    fin: { d: 0.25, pitch: 0.42, h: 4.0, base: 0.08, cant: 0.35, lean: 0.19, gv: 0.3 },   // round 12 (photo 21 close read): one glass pane per bay between rust fins at ~0.42 m (bay count u 120-440), fins ~0.25 m deep outboard of the glass with the outboard edge turned back toward the north end (their broad dark faces read from the north), fins + glass lean ~11 deg outward, common top ~4.0 m (fin top / curb span ratio), no cap rail, no dark mullions
+      // round 8: narrower (0.12 m faces), denser, wall rust   // round 7 (photo 21): rust blades OUTBOARD of the glass, spaced so the 1.2 m glass joints read   // round 6 (photo 21): dark rust blades from the deck to just under the ~3.45 m glass top, dense (almost merging at an angle), tight to the glass
     low: { pitch: 1.5, base: 0.2, inset: 0.3, hf: (s) => 1.22 + 0.1 * Math.sin(s * 0.45) },
   };
   const qAt = (s) => {
@@ -535,14 +529,16 @@ export async function build(ctx) {
       if (sd === IN && meshGuard(s)) { s += 0.25; continue; }
       const type = typeAt(sd, s), T = TYPES[type];
       if (type === 'fin') {
-        const q = qAt(s), ang = Math.atan2(q.tz, q.tx), h = T.h + Math.sin(s * 0.21) * 0.06;
-        const [x, z] = off(q, sd * (HW - T.inset));
-        K.add('cortenSheet', panel(x, q.y + T.base, z, T.w, h, 0.02, ang - T.cant * sd, T.tilt * sd));
+        const q = qAt(s), L = (T.h - T.base) / Math.cos(T.lean);
+        const [x, z] = off(q, sd * (HW - T.gv - 0.01));   // inner edge just proud of the glass
+        const g = new THREE.BoxGeometry(T.d, L, 0.02); g.translate(T.d / 2, L / 2, 0); g.rotateZ(-T.lean);   // +x = outboard, top leans out
+        g.rotateY(-(Math.atan2(sd * q.nz, sd * q.nx) + T.cant * sd)); g.translate(x, q.y + T.base, z);
+        K.add('cortenFin', g);
         s += T.pitch;
       } else {
         let s1 = Math.min(S - 0.1, s + T.pitch);
         if (sd === OUT) for (let t = s; t < s1; t += 0.25) if (outerOpen(t)) { s1 = t; break; }
-        if (s1 - s > 0.3) plate(sd, s - 0.09, s1 + 0.09, T, (k++ % 2) * 0.04);
+        if (s1 - s > 0.3) plate(sd, s - 0.09, s1 + 0.09, T, (k++ % 2) * (type === 'wall' ? 0.012 : 0.04));   // round 12: wall plates nearly flush (photo 21: no stepped seams, a clean kink line)
         s = s1 + 0.001;
       }
     }
@@ -554,12 +550,17 @@ export async function build(ctx) {
     if (f) {
       for (const [a, b] of [f]) {
         if (b <= a) continue;
-        // round 7 (photo 21): clear glass panels (1.2 m x ~3.8 m) on the WALKWAY side, dark top cap; fins stand outboard
-        const GV = HW - 0.32, GT = 3.9;
-        K.add('finGlass', strip(Q, a, b, sd * GV, (q) => q.y + 0.12, (q) => q.y + GT));
-        K.add('metalDark', strip(Q, a, b, sd * (GV - 0.01), (q) => q.y + GT, (q) => q.y + GT + 0.12)); // dark top cap
-        K.add('metalDark', band(Q, a, b, sd * (GV - 0.06), sd * (HW + 0.01), (q) => q.y + GT + 0.12, false, 1));
-        for (let t = Q[a].s + 0.6; t < Q[b].s; t += 1.2) { const q = qAt(t), [x, z] = off(q, sd * (GV - 0.01)); K.add('metalDark', panel(x, q.y + 0.12, z, 0.035, GT - 0.12, 0.035, Math.atan2(q.tz, q.tx))); }   // glass panel joints every 1.2 m
+        // round 12 (photo 21): clear glass on the walkway side of the fins, leaning out with them, top flush with the fin tops;
+        // no cap rail and no separate mullions (the fin edges are the joints)
+        const T = TYPES.fin, GV = HW - T.gv, lt = Math.tan(T.lean), y0 = 0.12, pos = [], nrm = [], uv = [];
+        for (let i = a; i < b; i++) {
+          const q0 = Q[i], q1 = Q[i + 1];
+          const P = (q, hy) => { const [x, z] = off(q, sd * (GV + (hy - T.base) * lt)); return [x, q.y + hy, z]; };
+          const a0 = P(q0, y0), a1 = P(q0, T.h), b0 = P(q1, y0), b1 = P(q1, T.h);
+          pos.push(...a0, ...b0, ...b1, ...a0, ...b1, ...a1); uv.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1);
+          for (let m = 0; m < 6; m++) nrm.push(-sd * q0.nx, 0, -sd * q0.nz);
+        }
+        K.add('finGlass', geo(pos, nrm, uv));
       }
     }
   }

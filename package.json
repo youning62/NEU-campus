@@ -14,7 +14,8 @@
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
-    "gltfpack": "^0.24.0"
+    "gltfpack": "^0.24.0",
+    "ktx2-encoder": "^0.6.0"
   },
   "type": "module"
 }

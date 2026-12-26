@@ -12,6 +12,7 @@
 //     "lamp…"     -> emissive that is on only at night.
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { getKTX2Loader, applyPbr } from './pbr.js';
 
 const WARM = '#ffd49a';
 
@@ -69,8 +70,13 @@ function restore(THREE, m, geo, jsMats) {
 
 export async function addGLB(ctx, bytes, { parent = ctx.scene, shadows = true, jsMats = null } = {}) {
   const { THREE } = ctx;
+  if (typeof window !== 'undefined' && !window.__neuAddGLB) window.__neuAddGLB = (u8, o) => addGLB(ctx, u8, o); // dev / shot hook
   const buf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(buf, '');
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  // phase-2 materials: baked AO / derived normal maps ship as KTX2 (KHR_texture_basisu). The shared loader only
+  // fetches its (bundled) transcoder on the first KTX2 texture, so GLBs without one cost nothing.
+  loader.setKTX2Loader(getKTX2Loader(ctx));
+  const gltf = await loader.parseAsync(buf, '');
   const root = gltf.scene;
   const live = new Set();
   root.traverse((o) => {
@@ -89,6 +95,7 @@ export async function addGLB(ctx, bytes, { parent = ctx.scene, shadows = true, j
     o.matrixAutoUpdate = false; o.updateMatrix();
   });
   root.updateMatrixWorld(true);
+  await applyPbr(ctx, root, gltf); // library PBR sets (extras.neuPbr), own normal/ORM, baked AO; no-op for other GLBs
   const warm = new THREE.Color(WARM);
   if (live.size && ctx.time) ctx.time.onChange((t) => {
     for (const m of live) {

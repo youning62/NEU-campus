@@ -24,6 +24,9 @@ const FENCE_V = 1.6;     // verge picket fence offset from the track centre (pan
 
 export function zoneAt(x) {
   if (x <= -760) return 'parapet';
+  // Krentzman Quad / Richards frontage (owner photo 5, 2026-12-20): granite curb, weedy verge on the ballast, low black
+  // picket fence by the track, no concrete wall / guard rail, until the portal ramp starts by Dodge Hall
+  if (x > 10 && x < 84) return 'verge';
   if (x > -115) return 'wall';
   if (x > -250) return 'curb';
   return 'verge';

@@ -12,6 +12,8 @@ Facade JSONs: `specs/end.json`, `specs/long.json`, `specs/arcade.json`.
   recessed ≈4 m behind the wing ends and raised on a terrace with steps).
 - BPDA vs OSM: BPDA/BPDA-ortho put the building ≈3.4 m W / 1.2 m S of the OSM outline; the Esri roofs fit OSM. Kept the
   OSM outline (consistent with the game world); BPDA roof items were translated by (+3.4, +1.2).
+- 2026-12-21 BPDA check: the module now moves the whole OSM outline by (-3.0, -0.1) m onto BPDA (best-fit IoU 0.78 -> 0.94;
+  `SHIFT` in speare-hall.js, mirrored as `SPEARE_SHIFT` in speare-stetson-quad.js); penthouses keep their place relative to the walls.
 
 ## Heights (BPDA)
 - West wing roof 16.0 m, east wing 15.0–15.5 m → coping tops 16.0 / 15.6.

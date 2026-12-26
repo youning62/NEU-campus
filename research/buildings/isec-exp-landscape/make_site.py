@@ -86,9 +86,12 @@ SLOPE_BOT = LineString([st(ST_END, ST_W / 2 + 0.4), (161.0, 259.6), (166.4, 256.
 slope_h = blend([(UP_EDGE_SLOPE, lambda x, z: H_UP), (SLOPE_BOT, lambda x, z: 0.3),       # photo 12: low granite kerb at the foot
                  (ST_N_EDGE, lambda x, z: stair_pitch((x - ST_A[0]) * ST_U[0] + (z - ST_A[1]) * ST_U[1]) + 0.12)], p=1.6)
 # rain garden: sunken cells east of the ramp; planted west part beside EXP's E face / the ramp foot
-RAIN_E = RAIN_OSM.difference(RAMP.buffer(1.3)).difference(BANK_E)
+# round 12: the ramp walk runs on past its foot (R_END) at plaza level along the OSM footway to the Columbus Ave
+# sidewalk (owner photo 02: the ramp comes down to the street end); the rain garden used to close the foot (dead end)
+RAMP_RUN = RP.band(R_END - 0.5, RP.L, RAMP_W / 2, -RAMP_W / 2)
+RAIN_E = RAIN_OSM.difference(RAMP.buffer(1.3)).difference(RAMP_RUN.buffer(0.3)).difference(BANK_E)
 RAIN_E = max(polys_of(RAIN_E), key=lambda g: g.representative_point().x)
-RAIN_W = RAIN_OSM.difference(RAMP.buffer(0.2)).difference(RAIN_E.buffer(0.5)).difference(STRIP).difference(EXP.buffer(0.4))
+RAIN_W = RAIN_OSM.difference(RAMP.buffer(0.2)).difference(RAMP_RUN.buffer(0.3)).difference(RAIN_E.buffer(0.5)).difference(STRIP).difference(EXP.buffer(0.4))
 RAIN_W = unary_union([g for g in polys_of(RAIN_W) if g.area > 3])
 # walk under EXP's E-face overhang (grade, from the terrace end to Columbus Ave)
 _k0 = min(range(len(EXP_F)), key=lambda i: (EXP_F[i][0] - e_pt(5.0, 0)[0]) ** 2 + (EXP_F[i][1] - e_pt(5.0, 0)[1]) ** 2)
@@ -100,7 +103,10 @@ UBED3 = Polygon(rect(151.3, 226.4, 3.4, 1.4, math.atan2(229.2 - 223.5, 147.6 - 1
 UBED4 = Polygon(rect(153.6, 235.2, 1.4, 3.2, -0.62))
 UBEDS = [UBED1, UBED2, UBED3, UBED4]
 
-REG = [('top', TOP, lambda x, z: H_UP), ('stair', STAIR, lambda x, z: stair_y((x - ST_A[0]) * ST_U[0] + (z - ST_A[1]) * ST_U[1])),
+# round 12: the bridge deck beyond the deck-end line is at plaza level too -- without it edge_rails saw a drop there and
+# put a mesh guard (and its collider) right across the bridge end, so you could not walk off the bridge onto the plaza
+DECK_TAIL = Polygon([DE_L, DE_R, (DE_R[0] - DECK_T[0] * 6, DE_R[1] - DECK_T[1] * 6), (DE_L[0] - DECK_T[0] * 6, DE_L[1] - DECK_T[1] * 6)])
+REG = [('top', TOP, lambda x, z: H_UP), ('deck', DECK_TAIL, lambda x, z: H_UP), ('stair', STAIR, lambda x, z: stair_y((x - ST_A[0]) * ST_U[0] + (z - ST_A[1]) * ST_U[1])),
        ('ramp', RAMP, ramp_h), ('bank', BANK_E, bank_e_h), ('strip', STRIP, strip_h), ('slope', SLOPE, slope_h)]
 def h_at(x, z):
     pt = Point(x, z)

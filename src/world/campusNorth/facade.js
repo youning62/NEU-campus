@@ -207,7 +207,7 @@ export function building(env, poly, spec) {
   for (let i = 0; i < pts.length; i++) {
     const E = edgeFrame(pts[i], pts[(i + 1) % pts.length]);
     E.i = i; E.uOff = uOff; uOff += E.L;
-    E.party = E.L > 0.8 && !S.noParty && env.party(E, self);
+    E.party = E.L > 0.8 && !S.noParty && (env.party(E, self) || !!(S.partyEdge && S.partyEdge(E)));
     E.street = !E.party && E.L > 3 ? env.street(E) : null;
     edges.push(E);
   }
@@ -368,6 +368,7 @@ function dentils(B, m, edges, y, out) {
 
 export function roof(B, S, pts, h, r) {
   B.tag = 'roof';
+  if (S.hip) return hipRoof(B, S, pts, h);
   const inset = 0.32, ry = h - 0.75;
   const inner = offsetPoly(pts, -inset);
   if (signedArea(inner) * signedArea(pts) <= 0) { B.flat(S.roofMat, pts, h); return; }
@@ -395,6 +396,21 @@ export function roof(B, S, pts, h, r) {
     B.box(big ? S.wall : 'metal', x, z, w, d, ry, ry + (big ? 3.2 : 0.9 + r() * 1.2), rot);
     placed++;
   }
+}
+
+/** hipped / mansard roof (BPDA-checked massing): slopes rise from the eave `h` inward by `hip.inset`
+ * to `h + hip.rise`, flat ridge deck on what is left. */
+function hipRoof(B, S, pts, h) {
+  const { inset = 5, rise = 4, mat = 'slate' } = S.hip;
+  const top = offsetPoly(pts, -inset), y1 = h + rise;
+  B.band(S.trim, pts, h - 0.25, h, 0.35);
+  for (let i = 0; i < pts.length; i++) {
+    const j = (i + 1) % pts.length, E = edgeFrame(pts[i], pts[j]);
+    const sl = Math.hypot(inset, rise), ny = inset / sl, nh = rise / sl;
+    B.quad(mat, [pts[i][0], h, pts[i][1]], [pts[j][0], h, pts[j][1]], [top[j][0], y1, top[j][1]], [top[i][0], y1, top[i][1]],
+      [0, 0], [E.L, 0], [E.L, sl], [0, sl], [E.nx * nh, ny, E.nz * nh]);
+  }
+  B.flat(mat, top, y1);
 }
 
 function entranceDeco(env, S, E, en, hole) {

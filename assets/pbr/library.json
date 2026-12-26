@@ -1,0 +1,149 @@
+{
+ "brick_red": {
+  "tile": 1,
+  "maps": [
+   "c",
+   "n",
+   "orm"
+  ],
+  "mean": [
+   0.3385,
+   0.1338,
+   0.1028
+  ],
+  "roughMean": 0.75,
+  "kind": "brick",
+  "module_m": [
+   0.2,
+   0.06666666666666667
+  ],
+  "bytes": {
+   "c": 147549,
+   "n": 1045946,
+   "orm": 188306
+  }
+ },
+ "brick_buff": {
+  "tile": 1,
+  "maps": [
+   "c",
+   "n",
+   "orm"
+  ],
+  "mean": [
+   0.5006,
+   0.4251,
+   0.3006
+  ],
+  "roughMean": 0.75,
+  "kind": "brick",
+  "module_m": [
+   0.2,
+   0.06666666666666667
+  ],
+  "bytes": {
+   "c": 166038,
+   "n": 1044178,
+   "orm": 189034
+  }
+ },
+ "precast": {
+  "tile": 1.5,
+  "maps": [
+   "c",
+   "n",
+   "orm"
+  ],
+  "mean": [
+   0.5764,
+   0.5261,
+   0.4333
+  ],
+  "roughMean": 0.75,
+  "kind": "stone",
+  "bytes": {
+   "c": 32598,
+   "n": 241815,
+   "orm": 57945
+  }
+ },
+ "granite": {
+  "tile": 0.8,
+  "maps": [
+   "c",
+   "n",
+   "orm"
+  ],
+  "mean": [
+   0.3163,
+   0.2936,
+   0.2748
+  ],
+  "roughMean": 0.75,
+  "kind": "stone",
+  "bytes": {
+   "c": 54618,
+   "n": 135661,
+   "orm": 49573
+  }
+ },
+ "concrete_agg": {
+  "tile": 1,
+  "maps": [
+   "c",
+   "n",
+   "orm"
+  ],
+  "mean": [
+   0.3767,
+   0.3438,
+   0.2932
+  ],
+  "roughMean": 0.75,
+  "kind": "stone",
+  "bytes": {
+   "c": 53436,
+   "n": 326112,
+   "orm": 59179
+  }
+ },
+ "metal_paint": {
+  "tile": 0.5,
+  "maps": [
+   "n",
+   "orm"
+  ],
+  "roughMean": 0.75,
+  "kind": "metal",
+  "bytes": {
+   "n": 44140,
+   "orm": 14296
+  }
+ },
+ "alu_mullion": {
+  "tile": 0.5,
+  "maps": [
+   "n",
+   "orm"
+  ],
+  "roughMean": 0.75,
+  "kind": "metal",
+  "bytes": {
+   "n": 38350,
+   "orm": 14848
+  }
+ },
+ "glass": {
+  "tile": 2,
+  "maps": [
+   "n",
+   "orm"
+  ],
+  "roughMean": 0.75,
+  "kind": "glass",
+  "bytes": {
+   "n": 12686,
+   "orm": 12653
+  }
+ }
+}

@@ -35,3 +35,17 @@ The position is fixed on the deck at station s = 58, 1.5 m west of the centrelin
 ## Round 9
 - **Kink shadow line:** the step face at the west wall's kink is now a separate dark-rust material ('cortenStep', #2a140b). A 0.08 m drip lip hangs from the upper sheet. Shot at t=16.5.
 - **Game check (compare-21):** the kink reads as a continuous dark line along the wall, like the photo's shadow line. There are small dark notches where the alternating plate seams (0.04 m stagger) meet it.
+
+## Round 12 (owner: "on the bridge looks wrong"; same pose, shot at t=14, compare kept out of the repo)
+Close read of the photo at full size, element by element:
+- **East parapet.** One clear glass pane per bay between Cor-Ten fins. The bays repeat at about 0.42 m (10 bays between u 190 and 690 at v 640, 2000 px frame); the old 0.28 m fins behind 1.2 m panes gave about 8.
+  - The fins stand about 0.25 m outboard of the glass, with the outboard edge turned back toward the north end, so their broad faces read dark from the north.
+  - Fins and glass lean about 11 deg outward. Their edges run "\" on the left of the frame, against the "/" that the 7.5 deg up-pitch gives a vertical (about 150 px over 1000 px).
+  - Fins and glass share one top at about 4.0 m above the deck (fin-top to curb span ratio at u 190 / 450 / 690). There is no cap rail and there are no dark mullions.
+  - The game had a dark top cap, dark mullions every 1.2 m and pale glass (opacity 0.55).
+  - Model now: fins 0.25 x 4.0 m at a 0.42 m pitch, rust map with the night up-glow kept; leaning glass (opacity 0.32); cap and mullions removed.
+- **West wall.** The vertical stripes are shadows of the east fins: they run on across the deck. The plate is smooth, so the ripple normal map is gone. Alternate plates now sit 12 mm proud instead of 40 mm, which keeps the kink line clean.
+  - The wall stays about 3.4 m tall to its square end at the deck end. The old profile dropped to 1.5 m. Measured from top-to-kink span ratios at u 1100-1400; the wall's far top (u ~1090) now sits at v 672 vs 617 in the photo; it was 766.
+- **Deck.** Neutral mid-grey concrete #919391 (was warm #ad9f8e, which read near-white).
+- **Deck end.** site-isec-exp's edge_rails saw a drop beyond the deck-end line, because the bridge was not in h_at. It put a mesh guard and its collider across the bridge end, so the walk off the bridge was blocked. make_site.py now adds a DECK_TAIL region at plaza level, and the guard is gone.
+- Also, in make_site.py: the ramp run-out from its foot to the Columbus Ave sidewalk (OSM footway, photo 02) is cut out of the rain garden, which had closed the foot.

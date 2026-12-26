@@ -9,7 +9,7 @@ import bpy, json, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 G = json.load(open(os.path.join(REPO, '.agent/scc/geom.json')))
-OUTB = os.path.join(REPO, 'assets/blender/core/site-snell-curry-court.blend')
+OUTB = os.environ.get('SCC_OUT') or os.path.join(REPO, 'assets/blender/core/site-snell-curry-court.blend')   # terrain r3: SCC_OUT / SCC_NO_PLANTS for the rebuild (site-terrain/court_r3_build.sh)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -82,15 +82,16 @@ for key, data in G.items():
 import sys
 sys.path.insert(0, os.path.join(REPO, 'tools', 'blender'))
 import treekit
-kb = treekit.Batch('court_trees_shrubs_treekit')
-for q in json.load(open(os.path.join(REPO, '.agent/scc/plants.json'))):
+kb = treekit.Batch('court_trees_shrubs_treekit', leaves=True)   # seasons: leaf layer (leaf_treekit)
+for q in ([] if os.environ.get('SCC_NO_PLANTS') else json.load(open(os.path.join(REPO, '.agent/scc/plants.json')))):
     loc = (q['x'], -q['z'], q['y'])                    # game -> blender
     tint = q.get('tint')                       # sRGB leaf tint (or list of tints), treekit leaf_tint
     if q['t'] == 'shrub': kb.shrub(q['seed'], q['kind'], q['size'], loc, leaf_tint=tint)
     elif q['t'] == 'conifer': kb.conifer(q['seed'], q['h'], q['kind'], loc, leaf_tint=tint)
     else: kb.bare_tree(q['seed'], q['h'], q['dbh'], q['form'], loc, q.get('bark'), crown_base=q.get('crown_base'))
-ob = kb.build(name='court_trees_shrubs_treekit')
-print('treekit tris', kb.tris)
+if not os.environ.get('SCC_NO_PLANTS'):
+    ob = kb.build(name='court_trees_shrubs_treekit')
+    print('treekit tris', kb.tris)
 
 os.makedirs(os.path.dirname(OUTB), exist_ok=True)
 bpy.ops.wm.save_as_mainfile(filepath=OUTB, compress=True)

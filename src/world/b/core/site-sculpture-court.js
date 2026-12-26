@@ -18,6 +18,18 @@
 import { Kit } from './_kit/index.js';
 import PLAN from './_site/court-plan.json';
 import { MAT, slab, curb, pip, keepOut } from './_site/lib.js';
+import DSC from './_site/court-sc-delta.json';
+import { installEzDrape } from './_site/ez-drape.js';
+// terrain r3 (2026-12-25, owner shot 123 "the cliff at x~112 between the court's lowered walk and the sculpture court"; owner
+// rule: the area is flat, only the Richards stairs and the Dodge ramp go down): the court is lowered onto DSC(x, z)
+// (research/buildings/site-terrain/sc_delta.py): F = -1.51 (paving top -1.44 = the Snell-Curry court basin) west of x 138 - the seam at x 112,
+// Snell's NE glass side, Curry's SW corner, island 15 - then one harmonic ramp (p95 4.4 %) along the winding path back to 0
+// at the east drive / footbridge landing / Robinson edges. GLB lowered by research/buildings/site-terrain/sc_warp.py (trees
+// rigid, plinths on the Snell / Curry faces, pit=1). The court is now a stencil pit with floor DSC + 0.07 (paving); the dock
+// pit (floor DY, ramp from the drive) is unchanged, its court-side rim follows DSC.
+// repair r7 (owner 2026-12-26: the red box at L -1.44, the east zone on ONE long gentle incline): DSC is the court + east
+// zone field of research/buildings/site-terrain/ez_field_r7.py (GLB: sc_warp_r7.py); the dock ramp is stretched so its top
+// meets the lowered drive (pitY), and _site/ez-drape.js lowers the other modules' ground / props on the east zone.
 
 export const meta = {
   name: 'Curry–Snell sculpture court & loading dock', zh: '雕塑庭院与装卸区', region: 'core',
@@ -27,6 +39,22 @@ export const replaces = [];
 
 const NAME = 'site-sculpture-court';
 const DY = PLAN.DY;
+/** terrain r3: court height offset (bilinear, 0 outside the grid) */
+function dsc(x, z) {
+  const i = (x - DSC.x0) / DSC.c, j = (z - DSC.z0) / DSC.c;
+  if (i < 0 || j < 0 || i >= DSC.nx - 1 || j >= DSC.nz - 1) return 0;
+  const i0 = Math.floor(i), j0 = Math.floor(j), fi = i - i0, fj = j - j0, k = j0 * DSC.nx + i0, d = DSC.d;
+  return (d[k] * (1 - fi) * (1 - fj) + d[k + 1] * fi * (1 - fj) + d[k + DSC.nx] * (1 - fi) * fj + d[k + DSC.nx + 1] * fi * fj) / 1000;
+}
+/** colliders authored at grade, re-seated on DSC (polylines per segment, polygons at their centroid) */
+function lowered(C0) {
+  return {
+    addCircle: (x, z, r, y0, y1, s) => { const d = dsc(x, z); C0.addCircle(x, z, r, y0 + d, y1 + d, s); },
+    addBox: (x, z, w, h, a, y0, y1) => { const d = dsc(x, z); C0.addBox(x, z, w, h, a, y0 + d, y1 + d); },
+    addPolyline: (pts, y0, y1) => { for (let i = 1; i < pts.length; i++) { const d = dsc((pts[i - 1][0] + pts[i][0]) / 2, (pts[i - 1][1] + pts[i][1]) / 2); C0.addPolyline([pts[i - 1], pts[i]], y0 + d, y1 + d); } },
+    addPolygon: (poly, y0, y1) => { const d = dsc(poly.reduce((a, q) => a + q[0], 0) / poly.length, poly.reduce((a, q) => a + q[1], 0) / poly.length); C0.addPolygon(poly, y0 + d, y1 + d); },
+  };
+}
 
 /** signed distance of p from line a-b, positive on ref's side */
 function sd(a, b, x, z, ref) {
@@ -36,13 +64,18 @@ function sd(a, b, x, z, ref) {
 }
 /** dock surface height. Ramp: ruled surface, 0 on the drive-edge chord top[0]-top[1], DY on the bottom line bot[0]-bot[1]
  *  (same formula as .agent/site-core/court_plan.py / bl/court_build.py); floor: DY */
-function pitY(x, z) {
+function pitY0(x, z) {
   const R = PLAN.ramp, [t0, t1] = R.top, [b0, b1] = R.bot;
   if (pip(x, z, R.poly)) {
     const s1 = sd(t0, t1, x, z, b0), s2 = sd(b0, b1, x, z, t0);
     return DY * (s1 <= 0 ? 0 : s2 <= 0 ? 1 : s1 / (s1 + s2));
   }
   return DY;
+}
+/** repair r7: the ramp stretched to the lowered drive (sc_warp_r7.py): y + DSC * clamp(1 - y / DY); floor unchanged */
+function pitY(x, z) {
+  const y = pitY0(x, z);
+  return y + dsc(x, z) * Math.max(0, Math.min(1, 1 - y / DY));
 }
 
 export async function build(ctx) {
@@ -57,8 +90,8 @@ export async function build(ctx) {
   slab(K, pave, PLAN.bands.concat(PLAN.plaza), 0.072, { sides: false });
   for (const b of PLAN.beds) curb(K, granite, b, { w: 0.2, y: 0.17, off: 0.1 });
 
-  // ------------------------------------------------ colliders (court, at grade)
-  const C = ctx.colliders;
+  // ------------------------------------------------ colliders (court, at grade -> re-seated on DSC, terrain r3)
+  const C0 = ctx.colliders, C = lowered(C0);
   for (const [x, z] of pr.bollards) C.addCircle(x, z, 0.13, 0, 1.0, 6);
   for (const [x, z] of pr.tables) C.addCircle(x, z, 0.5, 0, 0.75, 8);
   for (const [x, z, r] of pr.drums) C.addCircle(x, z, r + 0.05, 0, 0.54, 12);
@@ -66,7 +99,7 @@ export async function build(ctx) {
   for (const [[x, z], a] of pr.bigbelly) C.addBox(x, z, 1.4, 0.7, -a, 0, 1.3);
   for (const [[x, z], a] of pr.benches) C.addBox(x, z, 1.85, 0.6, -a, 0, 0.5);
   C.addPolyline(pr.seatwall.pts, 0, 0.46);                                             // curved granite seat wall (island 15)
-  for (const [k, x, z, , r] of pr.trees || []) C.addCircle(x, z, k === 'conifer' ? Math.max(0.15, r * 0.12) : k === 'multi' || k === 'birch' ? 0.45 : r + 0.05, 0, 4.0, 8);   // trunks
+  for (const [k, x, z, , r] of pr.trees || []) C.addCircle(x, z, k === 'conifer' || k === 'pconifer' ? Math.max(0.15, r * 0.12) : k === 'multi' || k === 'birch' ? 0.45 : r + 0.05, 0, 4.0, 8);   // trunks
   C.addCircle(pr.sphere.c[0], pr.sphere.c[1], pr.sphere.basin, 0, 0.4, 20);
   C.addCircle(pr.sphere.c[0], pr.sphere.c[1], pr.sphere.r, 0, 3.0, 12);
   C.addCircle(pr.harp[0], pr.harp[1], 0.66, 0, 2.0, 12);
@@ -78,7 +111,9 @@ export async function build(ctx) {
   C.addPolygon(PLAN.pond, 0, 0.35);                                                    // pond + stone edge
   C.addPolyline(pr.chainfence.filter((_, i) => i % 4 === 0), 0, 0.75);
   for (const [x, z, r] of pr.boulders) C.addCircle(x, z, r, 0, 0.6, 6);
-  { const [x, z, a] = pr.booth; C.addBox(x, z, 2.3, 2.3, -a, 0, 3.0); }                 // guard booth (2.2 m square + trim)
+  // clipfix 2026-12-25: the court's guard booth duplicated site-rail-service-road's (rug8 / court-24 photo match);
+  // the court copy was removed from the GLB and from court-plan.json, the service road keeps the booth + collider
+  if (pr.booth) { const [x, z, a] = pr.booth; C.addBox(x, z, 2.3, 2.3, -a, 0, 3.0); }  // guard booth (2.2 m square + trim)
   for (const [x, z] of pr.delineators) C.addCircle(x, z, 0.12, 0, 1.0, 6);
   { const [[a, b], [c, d]] = pr.barrier; C.addPolyline([[a, b], [c, d]], 0, 1.1); }
 
@@ -91,19 +126,31 @@ export async function build(ctx) {
     for (let i = 0; i < p.length; i++) {
       const a = ring[i], b = ring[i + 1], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
       const onTop = Math.abs((m[0] - top[0][0]) * (top[1][1] - top[0][1]) - (m[1] - top[0][1]) * (top[1][0] - top[0][0])) / Math.hypot(top[1][0] - top[0][0], top[1][1] - top[0][1]) < 0.05;
-      if (!onTop && !(pip(a[0], a[1], PLAN.ramp.poly) && pip(b[0], b[1], PLAN.ramp.poly) && pitY(a[0], a[1]) > -0.03 && pitY(b[0], b[1]) > -0.03)) C.addPolyline([a, b], DY - 1, 0);                                       // retaining walls / dock wall
+      if (!onTop && !(pip(a[0], a[1], PLAN.ramp.poly) && pip(b[0], b[1], PLAN.ramp.poly) && pitY0(a[0], a[1]) > -0.03 && pitY0(b[0], b[1]) > -0.03)) C0.addPolyline([a, b], DY - 1, Math.min(0, dsc((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)));                                       // retaining walls / dock wall
     } }
   // vehicles backed against the dock doors on the flat apron (base height = DY; pitch 0)
-  const tBox = (x, z, a, by, len, w, off) => C.addBox(x + Math.cos(a) * off, z + Math.sin(a) * off, len, w, -a, by - 0.4, by + 3.7);
+  const tBox = (x, z, a, by, len, w, off) => C0.addBox(x + Math.cos(a) * off, z + Math.sin(a) * off, len, w, -a, by - 0.4, by + 3.7);
   for (const [x, z, a, by] of pr.trucks) tBox(x, z, a, by, 7.0, 2.45, -0.2);
   { const [x, z, a, by] = pr.compactor; tBox(x, z, a, by, 3.7, 2.2, 0); }
-  for (const [x, z, a, by = DY] of pr.chillers) C.addBox(x, z, 7.2, 2.5, -a, by, by + 3.9);   // round 7: on the upper ramp (base y per trailer)
-  if (pr.dockx) C.addPolygon(pr.dockx.poly, DY, pr.dockx.top);                          // one-storey dock extension (doors on its face)
-  { const sy = pr.scrimY ? (pr.scrimY[0] + pr.scrimY[1]) / 2 : DY; C.addPolyline(pr.scrim, sy, sy + 2.05); }   // scrim fence + banner
+  for (const [x, z, a, by = DY] of pr.chillers) C0.addBox(x, z, 7.2, 2.5, -a, by, by + 3.9);   // round 7: on the upper ramp (base y per trailer)
+  if (pr.dockx) C0.addPolygon(pr.dockx.poly, DY, pr.dockx.top);                          // one-storey dock extension (doors on its face)
+  { const sy = pr.scrimY ? (pr.scrimY[0] + pr.scrimY[1]) / 2 : DY; C0.addPolyline(pr.scrim, sy, sy + 2.05); }   // scrim fence + banner
   // walkable: the ramp and the dock floor sit below the ground plane; the engine's walkable.heightAt never returns
   // less than 0, so inside the pit outline the surface height comes from here (wrapper, pit polygon only)
+  // terrain r3: the court = one stencil pit, floor DSC + 0.07 (paving); inside the dock pit the dock's own surfaces win
+  // (wrapper below: a pit value <= 0 there is replaced by pitY)
+  if (ctx.pits) ctx.pits.add(PLAN.court);
+  ctx.walkable.addPit(PLAN.court, (x, z) => (pip(x, z, PLAN.pit) ? -99 : dsc(x, z) + 0.07));
+  // the brick passage along Curry's SW tip between the Snell-Curry court pocket and this court's NW notch (it was in
+  // neither pit): lowered with both, slab at -1.44 in the GLB (research/buildings/site-terrain/sc_gap.py)
+  const GAP = DSC.gap;                 // also read by site-snell-curry-court.js (its pit yields there)
+  if (ctx.pits) ctx.pits.add(GAP);
+  ctx.walkable.addPit(GAP, DSC.F + 0.07);   // repair r7: slab at the box level L -1.44 (ez_field_r7.py / sc_gap_r7.py)
+  C0.addPolyline(GAP.slice(1, 4), -2, 0.3);           // Curry faces
   ctx.walkable.addFn(PLAN.ramp.poly, pitY);
   ctx.walkable.addFlat(PLAN.floor, DY);
+  // repair r7: the east zone round the court follows the same field (other modules' ground, props, walls; walkable pit)
+  installEzDrape(ctx, { DSC, dsc, court: PLAN.court, dockPit: PLAN.pit });
   const W = ctx.walkable;
   if (!W.__sculptureCourtPit) {
     const base = W.heightAt.bind(W), PIT = PLAN.pit;
@@ -133,11 +180,7 @@ export async function build(ctx) {
       const mn = (o.material && o.material.name) || '';
       if (/^court-mulch/.test(mn)) { o.castShadow = false; o.receiveShadow = !/^court-mulch-i15/.test(mn); }
     });
-    const sh = new THREE.Shape((PLAN.cap || PLAN.pit).map(([x, z]) => new THREE.Vector2(x, -z)));   // pit + the court-side grass strip
-    const g = new THREE.ShapeGeometry(sh).rotateX(-Math.PI / 2).translate(0, 0.12, 0);
-    const cap = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
-    cap.renderOrder = -1; cap.name = NAME + ':depthcap'; cap.matrixAutoUpdate = false; cap.updateMatrix();
-    root.add(cap);
+    // terrain r3: the old depth cap over the dock opening is gone (the whole court is a stencil pit now)
   });
 
   // ------------------------------------------------ keep-outs: paved parts block legacy scatter + greenery; lawns,

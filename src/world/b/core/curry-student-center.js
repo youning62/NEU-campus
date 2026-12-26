@@ -170,7 +170,8 @@ export async function build(ctx) {
     for (let k = 1; k <= 2; k++) frameBox(st, F, b0 - 0.4, b1 + 0.4, 0, L1 - k * 0.15, D + 0.3 + (k - 1) * RUN, D + 0.3 + k * RUN, { bottom: false });
     const dEnd = D + 0.3 + 2 * RUN;
     const q = [F.P(b0 - 0.4, 0, 0), F.P(b1 + 0.4, 0, 0), F.P(b1 + 0.4, 0, dEnd), F.P(b0 - 0.4, 0, dEnd)].map((p) => [p[0], p[2]]);
-    ctx.walkable.addFn(q, (x, z) => { const d = (x - F.a[0]) * F.n[0] + (z - F.a[1]) * F.n[1]; return d <= D + 0.3 ? L1 : Math.max(G, L1 - Math.ceil((d - D - 0.3) / RUN) * 0.15); });
+    // repair r7: the GLB building sits 1.51 m lower (r6 base -0.60, then rigid -0.91: curry_drop_r7.py) -> this landing too
+    ctx.walkable.addFn(q, (x, z) => { const d = (x - F.a[0]) * F.n[0] + (z - F.a[1]) * F.n[1]; return (d <= D + 0.3 ? L1 : Math.max(G, L1 - Math.ceil((d - D - 0.3) / RUN) * 0.15)) - 1.51; });
     for (const s of [b0 - 0.2, b1 + 0.2]) {
       K.box(alu, F, s - 0.03, s + 0.03, L1 + 0.88, L1 + 0.93, D, dEnd + 0.3);
       for (const d of [D + 0.1, dEnd + 0.25]) K.box(alu, F, s - 0.025, s + 0.025, 0, L1 + 0.9, d - 0.025, d + 0.025);

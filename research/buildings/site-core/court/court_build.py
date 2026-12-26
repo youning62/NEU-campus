@@ -7,7 +7,8 @@ import numpy as np
 from mathutils import Vector
 from mathutils.geometry import tessellate_polygon
 
-REPO = '/home/user/neu-campus'
+import os
+REPO = os.environ.get('NEU_REPO') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../..'))   # area 1: the checkout the script lives in
 P = json.load(open(REPO + '/src/world/b/core/_site/court-plan.json'))
 OUT = REPO + '/assets/blender/core/site-sculpture-court.blend'
 SRC = REPO + '/assets/blender/core/site-core-paths.blend'
@@ -216,13 +217,18 @@ def shapely_ring_offset(r, w):
     g = Polygon(r).buffer(w, join_style=2, mitre_limit=3)
     if g.geom_type != 'Polygon': g = max(g.geoms, key=lambda q: q.area)
     return [list(p) for p in list(g.exterior.coords)[:-1]]
-def curb_ring(bk, r, w, y0, y1, outward=True, col=WHITE):
-    """granite curb band hugging ring r (outside if outward), top y1"""
+def curb_ring(bk, r, w, y0, y1, outward=True, col=WHITE, cut=None):
+    """granite curb band hugging ring r (outside if outward), top y1; cut: rings the band is clipped off (no curb there)"""
     from shapely.geometry import Polygon
     A = Polygon(r).buffer(0)
     B = A.buffer(w, join_style=2, mitre_limit=3) if outward else A
     C = A if outward else A.buffer(-w, join_style=2, mitre_limit=3)
     band = B.difference(C)
+    for cr in cut or []: band = band.difference(Polygon(cr).buffer(0.03))
+    band = band.buffer(0)
+    if band.is_empty: return
+    band = [g for g in getattr(band, 'geoms', [band]) if g.geom_type == 'Polygon' and g.area > 0.02]
+    band = band[0] if len(band) == 1 else __import__('shapely.geometry', fromlist=['MultiPolygon']).MultiPolygon(band)
     for q in ([band] if band.geom_type == 'Polygon' else list(band.geoms)):
         rings = [[list(p) for p in list(q.exterior.coords)[:-1]]] + [[list(p) for p in list(h.coords)[:-1]] for h in q.interiors]
         flat(bk, rings, y1, col)
@@ -252,16 +258,27 @@ for p in P['bands']: slab(BK['brick'], p, 0.0, YB)
 for p in P['plaza']: slab(BK['brick'], p, 0.0, YP)
 for p in P['apron']: slab(BK['tint'], p, 0.0, YA, C['wasph'])   # worn light-grey asphalt (court-22 foreground)
 for p in P['fill']: slab(BK['tint'], p, 0.0, 0.09, C['fill'])
-for r in P['lawns']:
-    slab(BK['tint'], r, 0.0, YL, C['lawn']); curb_ring(BK['granite'], r, 0.15, 0.0, YCURB - 0.03, True)
+# area 1 (court-17 / court-13 / court-14): the Curry-side planting (beds 5 ivy, 6 plinth bed, 7 Curry strip) is one bed with
+# no granite inside it, and the grass meets the plinth-bed mulch directly (court-17: no curb between them); the lawn curb
+# toward the brick / walk and the bed curbs toward the brick stay
+CURB_CUT = {('lawn', 2): [6], ('bed', 5): [6, 7], ('bed', 6): [5, 7, ('lawn', 2)], ('bed', 7): [5, 6]}
+def _cut(key):
+    return [P['lawns'][c[1]] if isinstance(c, tuple) else P['beds'][c] for c in CURB_CUT.get(key, [])]
+for li_, r in enumerate(P['lawns']):
+    slab(BK['tint'], r, 0.0, YL, C['lawn']); curb_ring(BK['granite'], r, 0.15, 0.0, YCURB - 0.03, True, cut=_cut(('lawn', li_)))
 GRAN = vcol('#85827b')   # round 7: granite grey (the stone material under WHITE read as a white slab in court-15)
 for bi_, r in enumerate(P['beds']):
     if bi_ == 0:   # island 15 (court-15): bold granite curb ~0.3 x 0.3 m, mulch mounded inside it
         slab(BK['mulch15'], r, 0.0, 0.24, C['mulch'], sides=False); curb_ring(BK['tint'], r, 0.3, 0.0, 0.3, False, GRAN)   # r12: curb inside the footprint (its outer edge = the island outline)
     else:
-        slab(BK['mulch'], r, 0.0, YBED, C['mulch'], sides=False); curb_ring(BK['granite'], r, 0.2, 0.0, YCURB, True)
+        slab(BK['mulch'], r, 0.0, YBED, C['mulch'], sides=False); curb_ring(BK['granite'], r, 0.2, 0.0, YCURB, True, cut=_cut(('bed', bi_)))
 # path curbs (granite, both edges of the brick bands)
+# area 1 (court-13 / 14 / 15 / 17): where a band runs into brick plaza the brick is continuous (no granite strip between
+# band and plaza); the curbs stay only where the band meets beds / lawns
 from shapely.geometry import LineString as _LS
+from shapely.ops import unary_union as _UU
+from shapely.geometry import Polygon as _PG0
+_PLAZA = _UU([_PG0(p['o'] if isinstance(p, dict) else p, (p.get('h') or []) if isinstance(p, dict) else []).buffer(0) for p in P['plaza']]).buffer(0.12)
 for key in ('main', 'branch'):
     off = P['AW'] / 2 + P['BW'] + 0.1
     for sd in (1, -1):
@@ -269,7 +286,7 @@ for key in ('main', 'branch'):
         segs = [L] if L.geom_type == 'LineString' else list(L.geoms)
         for sg in segs:
             from shapely.geometry import Polygon as _PG
-            g = sg.buffer(0.1, cap_style=2).intersection(_PG(P['court'])).difference(_PG(P['pit']).buffer(0.3))
+            g = sg.buffer(0.1, cap_style=2).intersection(_PG(P['court'])).difference(_PG(P['pit']).buffer(0.3)).difference(_PLAZA)
             for q in ([g] if g.geom_type == 'Polygon' else [h for h in getattr(g, 'geoms', []) if h.geom_type == 'Polygon']):
                 if q.area < 0.05: continue
                 r = [list(p) for p in list(q.exterior.coords)[:-1]]
@@ -388,6 +405,7 @@ sys.path.insert(0, REPO + '/tools/blender'); import treekit
 KB = treekit.Batch('site-sculpture-court:trees', leaves=True)   # r12: season leaf layer (src/world/lib/seasonal.js recolours / hides 'leaf_*')
 for ti, (k, x, z, h, r) in enumerate(pr.get('trees', [])):
     y0 = YBED if any(_SP(b).contains(SPt(x, z)) for b in P['beds']) else 0.0
+    if k == 'pconifer': y0 = P['DY']   # r13: rooted on the dock floor (pit NW corner, court-15)
     loc = (x, -z, y0); sd = 100 + ti
     if k == 'decid' and r >= 0.33: KB.bare_tree(sd, h, dbh=0.5, form='vase', loc=loc, crown_base=5.5, bark='#675d53')   # round 8: grey-brown bark, ~0.6 m at the base (court-22 / court-24 pale trunk)   # round 6b: dark grey-brown, broad spreading crown   # court-22 mature trunk ~0.7 m dbh   # court-22 mature trunk: clear to ~8 m
     elif k == 'decid': KB.bare_tree(sd, h, dbh=min(0.7, 2 * r * 1.1), form='oval', loc=loc)
@@ -401,6 +419,9 @@ for ti, (k, x, z, h, r) in enumerate(pr.get('trees', [])):
         KB.conifer(sd, h * 1.1, kind='spruce', loc=loc, leaf_tint=[(0.42, 0.60, 0.27), (0.48, 0.65, 0.31)])   # pointed top
         KB.conifer(sd + 41, h * 0.95, kind='yew', loc=loc, leaf_tint=[(0.40, 0.58, 0.26), (0.46, 0.63, 0.30)])   # dense light core (the spruce alone reads as a sprig)
     elif k == 'conifer': KB.conifer(sd, h, kind='yew' if h < 3.5 else ('fir' if ti % 2 else 'spruce'), loc=loc)
+    elif k == 'pconifer': KB.conifer(sd, h, kind='spruce' if ti % 2 else 'fir', loc=loc)
+    elif k == 'juniper':   # r13 (court-17 right): dense dark-green juniper / yew masses in the Curry strip
+        KB.conifer(sd, h, kind='yew', loc=loc, leaf_tint=[(0.16, 0.27, 0.11), (0.20, 0.32, 0.13), (0.24, 0.36, 0.16)])
     elif k == 'redwood': KB.conifer(sd, h, kind='dawn_redwood', loc=loc)
     elif k == 'dconifer':   # court-22: dense conical evergreen at the island tip (two overlapping spruce card sets)
         KB.conifer(sd, h * 1.05, kind='spruce', loc=loc); KB.conifer(sd + 37, h * 0.85, kind='yew', loc=loc, leaf_tint=[(0.20, 0.33, 0.15), (0.24, 0.37, 0.17)])   # round 8: dense compact ~3 m (pointed spruce + a dense yew-card core); round 9: lighter green core
@@ -458,6 +479,8 @@ for si, sh in enumerate(pr['shrubs']):
         KB.shrub(500 + si, kind='boxwood', size=0.6, loc=(x, -z, YBED)); continue
     if len(sh) > 5 and sh[5] == 'bare':  # round 8: low bare twiggy shrubs in the island-22 tip mulch (court-22)
         KB.shrub(500 + si, kind='winter_bare', size=h, loc=(x, -z, YBED)); continue
+    if len(sh) > 5 and sh[5] == 'rhodo_n':   # r13 (court-17): rhododendron right of the plinth, no string lights
+        KB.shrub(500 + si, kind='rhodo', size=h, loc=(x, -z, YBED), leaf_tint=[(0.17, 0.27, 0.12)] * 3 + [(0.22, 0.32, 0.15)]); continue
     if len(sh) > 5 and sh[5] == 'rhodo':   # round 8 (court-15): one big rhododendron, string lights
         kind, size = 'rhodo', h
         KB.shrub(500 + si, kind=kind, size=size, loc=(x, -z, YBED), leaf_tint=[(0.19, 0.29, 0.13)] * 3 + [(0.26, 0.35, 0.17)])   # round 9: lifted from the stock dark green

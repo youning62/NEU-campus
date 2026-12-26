@@ -76,6 +76,7 @@ export async function build(ctx) {
   // materials (≤ 12 draw calls incl. glass atlas + signs)
   const pre = K.stone('#aaa9a8', { bw: 3.0, bh: 2.05, speck: 4, vary: 0.035, joint: '#8e8d8c', rough: 0.92 });
   const plinth = K.stone('#5c5551', { bw: 1.2, bh: 0.55, rough: 0.35, vary: 0.04 });
+  const granite = K.stone('#9a958f', { bw: 1.3, bh: 0.95, rough: 0.6, vary: 0.04 });   // r14: grey granite base (snell-33 north wall: ~0.62 x the precast; NE / E faces)
   const stair = K.stone('#a7a5a1', { bw: 1.6, bh: 0.16, sizeM: 3.2, vary: 0.05 });   // light grey granite (snell-42)
   const dark = K.metal('#2c2d2f', { rough: 0.5, metalness: 0.6 });
   const roofM = K.roofMat('#c9c8c3');
@@ -87,7 +88,8 @@ export async function build(ctx) {
 
   const OPEN = { depth: 0.28, reveal: pre };
   const masses = [];
-  const mk = (poly, y1) => { const m = K.mass(poly, { y0: 0, y1, wall: pre }); m.zone(0, T, plinth); masses.push(m); return m; };
+  const mk = (poly, y1) => { const m = K.mass(poly, { y0: -2.0, y1, wall: pre }); m.zone(-2.0, T, granite);   // r14: grey granite base (snell-33), was the dark plinth stone   // r13k: walls reach down to the flattened basin (-1.44), not floating on y 0
+   masses.push(m); return m; };
   const main = mk(MAIN, 20.4);
   const nwW = mk(NW_WING, 15.8);
   const ent = mk(ENTRY, 19.0);
@@ -186,7 +188,7 @@ export async function build(ctx) {
   // deep two-storey entrance void you can walk into: front plane (fascia above SOFFIT + columns), floor-2 glazing set
   // back upDep on a slab, ground-floor glass/doors dep back under a deep soffit with downlights.
   // openA: no reveal / collider on the u0 side, so the void runs on into the neighbouring open colonnade
-  const entrance = (e, u0, u1, { dep = 5.0, upDep = 3.2, cols = [], colW = 0.85, doors = [], doorType = 'door2', surround = false, glassG = 'alu3x2', openA = false, openB = false, walk = true, faceFrom } = {}) => {
+  const entrance = (e, u0, u1, { dep = 5.0, upDep = 3.2, cols = [], colW = 0.85, doors = [], doorType = 'door2', surround = false, glassG = 'alu3x2', openA = false, openB = false, walk = true, faceFrom, f2Bands } = {}) => {
     const a = Math.min(e.s(u0), e.s(u1)), b = Math.max(e.s(u0), e.s(u1)), F = e.F;
     if (openA) {
       e.m.opening(e.i, a, b, T, SOFFIT, { depth: 0.001, type: null });
@@ -196,9 +198,23 @@ export async function build(ctx) {
       K.box(pre, F, a, b, SOFFIT, SOFFIT + 0.3, -dep, 0);           // deep soffit
     } else e.m.opening(e.i, a, b, T, SOFFIT, { depth: dep, reveal: pre, panes: [[T, 4.5, glassG]], spandrels: [[4.5, SOFFIT, pre]], lit: true });
     K.box(pre, F, a, b, 4.45, 5.05, -dep, -upDep);                 // floor-2 slab with upturn
-    const n = Math.max(1, Math.round((b - a) / 1.5)), du = (b - a) / n;
-    for (let k = 0; k < n; k++) K.glass(F, a + k * du, a + (k + 1) * du, 5.05, 7.35, -upDep - 0.06, 'silver2x2');
-    for (let k = 0; k <= n; k++) K.box(dark, F, a + k * du - 0.04, a + k * du + 0.04, 5.05, 7.35, -upDep - 0.1, -upDep - 0.02);
+    if (f2Bands) {
+      // r13 (Commons 04): per bay a band of n lites (sill 5.6) with stone margins, stone everywhere else
+      K.box(pre, F, a, b, 5.05, 5.6, -upDep - 0.1, -upDep);
+      let s0 = a;
+      for (const [u0b, u1b, nb] of f2Bands) {
+        const ba = Math.min(e.s(u0b), e.s(u1b)), bb = Math.max(e.s(u0b), e.s(u1b)), dub = (bb - ba) / nb;
+        if (ba > s0 + 0.01) K.box(pre, F, s0, ba, 5.6, 7.35, -upDep - 0.1, -upDep);
+        for (let k = 0; k < nb; k++) K.glass(F, ba + k * dub, ba + (k + 1) * dub, 5.6, 7.35, -upDep - 0.06, 'silver2x2');
+        for (let k = 0; k <= nb; k++) K.box(dark, F, ba + k * dub - 0.04, ba + k * dub + 0.04, 5.6, 7.35, -upDep - 0.1, -upDep - 0.02);
+        s0 = bb;
+      }
+      if (b > s0 + 0.01) K.box(pre, F, s0, b, 5.6, 7.35, -upDep - 0.1, -upDep);
+    } else {
+      const n = Math.max(1, Math.round((b - a) / 1.5)), du = (b - a) / n;
+      for (let k = 0; k < n; k++) K.glass(F, a + k * du, a + (k + 1) * du, 5.05, 7.35, -upDep - 0.06, 'silver2x2');
+      for (let k = 0; k <= n; k++) K.box(dark, F, a + k * du - 0.04, a + k * du + 0.04, 5.05, 7.35, -upDep - 0.1, -upDep - 0.02);
+    }
     K.box(pre, F, a, b, 7.35, SOFFIT, -dep, -upDep);               // head over floor-2 glass
     for (const [uu, w] of doors) {
       const s = e.s(uu), d0 = -dep + 0.02;
@@ -233,6 +249,10 @@ export async function build(ctx) {
     const e = E(nwW, NW_WING[0], [83.5, 127.3]);
     const L = e.L, bw = L / 5;
     recess(e, 0.5, L - 0.5, 4.6, 2.6, { two: false, glassG: 'silver2x2' });
+    // r14: the arcade terrace is reached from the ADA ramp head (u 0.5-2.2) and the 6-riser stair (u 20.4-31.2): cut the
+    // mass wall below the recess (0..T on the face line, 0.2 m in front of the terrace edge) and keep the edge collider
+    // only above the arcade (the terrace edge itself has PLAN colliders: terraceEdgeU, columns)
+    { const a = Math.min(e.s(0.5), e.s(L - 0.5)), b = Math.max(e.s(0.5), e.s(L - 0.5)); e.m.opening(e.i, a, b, 0, T, { depth: 0.001, type: null }); holes.push({ m: e.m, i: e.i, a, b, y1: 4.6 }); }
     for (let k = 1; k < 5; k++) column(e, k * bw, -1.0, -0.2, T, 4.6, 0.75);
     // (terrace rail, ramp and walkable: undercroft plan / .blend)
     for (let k = 0; k < 5; k++) { group(e, (k + 0.5) * bw, 3, 1.3, 1.75, [F2]); group(e, (k + 0.5) * bw, 3, 1.3, 1.75, [F3]); }
@@ -279,7 +299,8 @@ export async function build(ctx) {
     const eNE = E(tow, [65.3, 131.7], [64.0, 128.8]);
     eNE.m.opening(eNE.i, Math.min(eNE.s(0), eNE.s(3.18)), Math.max(eNE.s(0), eNE.s(3.18)), T + 0.1, 7.5, BO);
     const eNE2 = E(tow, [68.2, 136.3], [65.3, 131.7]);
-    eNE2.m.opening(eNE2.i, Math.min(eNE2.s(2.4), eNE2.s(5.4)), Math.max(eNE2.s(2.4), eNE2.s(5.4)), T + 0.1, 7.5, BO);
+    // r13f (snell-34): this face shows a one-storey shop window from the void pier on (the 2-storey glass is the corner only)
+    eNE2.m.opening(eNE2.i, Math.min(eNE2.s(0.35), eNE2.s(3.95)), Math.max(eNE2.s(0.35), eNE2.s(3.95)), T + 0.1, T + 2.5, { depth: 0.15, reveal: dark, panes: [[T + 0.1, T + 2.5, 'silver2x2']], lit: true });
     // horizontal panel joints (projecting reveals) on every face, interrupted by the slot
     tow.F.forEach((F, i) => {
       if (F.L < 0.5) return;
@@ -302,14 +323,16 @@ export async function build(ctx) {
     // facade is open: classroom porch (floor 2 above) then three double-height arcade bays (columns, terrace, glazing,
     // steps, ramp, planter in the .blend).
     const e1 = E(main, [61.9, 139.3], [73.1, 160.1]);
-    openGround(main, W([56.0, -0.5]), W([56.0, 4.4]), F2S);
-    openGround(main, W([56.0, 4.4]), W([56.0, 23.0]), F2S);   // low one-storey granite soffit over the cafe terrace (snell-40)
+    // r13 (snell-45/46, Commons 04, isec-exp-22): the outer layer (columns u 55.5) runs to the floor-3 soffit; floor 2 is
+    // a recessed inner layer (plan floor2Faces e1Inner, u 53.0) and the cafe sits under it -- open to SOFFIT here
+    openGround(main, W([56.0, -0.5]), W([56.0, 4.4]), SOFFIT);
+    openGround(main, W([56.0, 4.4]), W([56.0, 23.0]), SOFFIT);
     const sv = (v) => v + 0.55;     // e1 s from plan v
     const piers = [4.4, 10.6, 16.8, 22.55].map(sv);
-    for (let k = 0; k < 3; k++) { const c = (piers[k] + piers[k + 1]) / 2; group(e1, c, 3, 1.3, 1.75, [F2, F3]); group(e1, c, 4, 1.05, 1.5, [F4]); }
-    group(e1, sv(1.9), 1, 1.0, 1, [F2, F3, F4]);
-    for (const sp of piers) K.box(pre, e1.F, e1.s(sp) - 0.45, e1.s(sp) + 0.45, F2S, 17.0, -0.01, 0.07);
-    K.box(pre, e1.F, e1.s(0.0), e1.s(e1.L), F2S - 0.05, F2S + 0.05, -0.01, 0.1);   // soffit edge band
+    for (let k = 0; k < 3; k++) { const c = (piers[k] + piers[k + 1]) / 2; group(e1, c, 3, 1.3, 1.75, [F3]); group(e1, c, 4, 1.05, 1.5, [F4]); }
+    group(e1, sv(1.9), 1, 1.0, 1, [F3, F4]);
+    for (const sp of piers) K.box(pre, e1.F, e1.s(sp) - 0.45, e1.s(sp) + 0.45, SOFFIT, 17.0, -0.01, 0.07);
+    K.box(pre, e1.F, e1.s(0.0), e1.s(e1.L), SOFFIT - 0.05, SOFFIT + 0.05, -0.01, 0.1);   // soffit edge band (r13: at the floor-3 soffit)
     // jog back out to the e2/e3 line (73.1,160.1) -> (69.6,162.0); open below floor 2 so the arcade runs on into e2
     const eJ = E(main, [73.1, 160.1], [69.6, 162.0]);
     openGround(main, [73.1, 160.1], [69.6, 162.0], F2S);
@@ -327,7 +350,33 @@ export async function build(ctx) {
     // soffit, the one-storey canopy only beyond the jog pier; Commons ref 04). Round 7 (snell-42 at the pose_fit pose):
     // the ground-floor glass stands 8.5 m behind the BPDA roof edge (u 53.1) and the high bay reaches 7 m in, so the
     // floor-2 face above the far canopy shows over the deep covered terrace as in the photo
-    entrance(e3, 0.0, e3.L, { dep: 8.5, upDep: 7.0, cols: [], doors: [[2.4, 2.0], [5.1, 2.0]], doorType: 'doorBronze2', surround: true, glassG: 'black2x2', openA: true, openB: true, walk: false, faceFrom: 9.0 });
+    // r13 (Commons 04, pose OK: soffit fascia u 61.7, floor-2 face top u 59.3-59.8): the inner layer is shallow -- floor-2
+    // face 2.2 m behind the columns, doors/glass ~1 m further back under it (PLAN.e3)
+    // r13 (snell-41 at the doors looking S, snell-42): the ground floor south of the door bay is a deep covered terrace
+    // back to the r10 glass line (PLAN.e3.backU); only the door bay between the tall columns (s 0 .. doorBayV - 31)
+    // comes forward to PLAN.e3.glassU (Commons 04: two bronze double doors with a fixed glass panel between them)
+    entrance(e3, 0.0, e3.L, { dep: 61.6 - PLAN.e3.backU, upDep: 61.6 - PLAN.e3.floor2U, cols: [], doors: [], glassG: 'black2x2', openA: true, openB: true, walk: false, faceFrom: 9.0, f2Bands: [[0.9, 6.0, 6], [8.6, 13.7, 6]] });
+    // r13i (owner: "still a step" at the e3 upper flight): the mass's plinth wall (0..T on the BPDA edge, u 61.58-61.50)
+    // stood across the upper flight as a 0.48 m face from the landing to the terrace; cut it over the flight width
+    // (plan v 31.2-38.0), the .blend stair + landing prisms fill the opening
+    { const s0 = e3.s(31.2 - 31.0), s1 = e3.s(38.0 - 31.0); e3.m.opening(e3.i, Math.min(s0, s1), Math.max(s0, s1), 0, T, { depth: 0.001, type: null }); }
+    {
+      // r13b (owner on snell-42: doors at ~10 o'clock, wide covered terrace, no box on it): the doors stand ON the inner
+      // glass line PLAN.e3.backU; positions from the Commons 04 door-frame rays at that depth (PLAN.e3.doors, plan v)
+      const E3 = PLAN.e3, dB = -(61.6 - E3.backU), F = e3.F, ss = (v) => e3.s(v - 31.0);
+      const rng = (v0, v1) => [Math.min(ss(v0), ss(v1)), Math.max(ss(v0), ss(v1))];
+      const [a, b] = rng(E3.doorFrontV, E3.doorBayV), FT = T + E3.frameTop;
+      K.box(pre, F, a, b, FT + 0.1, 4.45, dB - 0.02, dB + 0.3);                       // stone lintel band over the doors
+      K.box(bronze, F, a, b, FT, FT + 0.1, dB - 0.02, dB + 0.16);                     // bronze head beam
+      for (const [v0, v1] of [[31.0, E3.doorFrontV], [E3.doorBayV, E3.doorBayV + 0.5]]) { const [p0, p1] = rng(v0, v1); K.box(pre, F, p0, p1, T, 4.45, dB - 0.02, dB + 0.3); }
+      for (const [vc, w] of E3.doors) {
+        const [p0, p1] = rng(vc - w / 2, vc + w / 2), d0 = dB + 0.02;
+        K.glass(F, p0 + 0.3, p1 - 0.3, T, FT - 0.35, d0 + 0.03, 'doorBronze2', true);
+        K.box(bronze, F, p0, p0 + 0.3, T, FT, d0, d0 + 0.14);
+        K.box(bronze, F, p1 - 0.3, p1, T, FT, d0, d0 + 0.14);
+        K.box(bronze, F, p0 + 0.3, p1 - 0.3, FT - 0.35, FT, d0, d0 + 0.14);
+      }
+    }
     // two massive ~1.2 m square columns flank the doors and the letters (Commons ref 04: no middle column); regular
     // 7.1 m grid s 0.2 / 7.3 / (14.4 = jog corner). Located from owner photos snell-42 (column at the terrace edge with
     // the planter in front, none in the 3 m beside the camera) and isec-exp-22 (columns either side of the letters)
@@ -523,45 +572,61 @@ function groundLevel(ctx) {
   const lvl = (k) => (k === 'soffit' ? L.soffit : k === 'F2' ? L.F2 : T0);
   // terrace level: covered floor + extra terraces (low-wing arcade, ramp landings)
   Wk.addFlat(P(PLAN.floor), T0);
+  // r13i: interior floors at terrace level for the pedestrians (they follow OSM footways, incl. the low-wing arcade line
+  // v ~2.7 just behind the arcade glass and the branch (37.1,2.8)->(38.2,16.2) into the library, and were drawn at grade,
+  // 1 m below the floor): low-wing ground floor (Argo Tea) and the library ground floor behind the enclosure. Unreachable
+  // for the player (enclosure / mass colliders).
+  Wk.addFlat(P([[0.0, 3.5], [31.2, 2.35], [31.16, 7.76], [-0.05, 8.78]]), T0);
+  Wk.addFlat(P([[31.2, 6.0], [38.85, 6.0], [38.85, 9.5], [48.0, 9.5], [49.3, 14.3], [45.7, 21.3], [45.7, 28.5], [53.1, 28.5], [53.1, 45.67], [31.2, 45.67]]), T0);
   for (const t of PLAN.terraceExtra) Wk.addFlat(P(t.p), T0);
-  Wk.addFlat(P([[31.2, -1.88], [32.7, -1.88], [32.7, 0.0], [31.2, 0.0]]), T0);   // head of the low-wing ramp
+  // r14: the low-wing ramp head (u 31.2-32.7 at T) is gone: the 6-riser stair runs on to the nwEast flight
+  // r13 (terrain lane, site-snell-west-plaza): a stair / ramp whose foot is below grade must be a pit surface -- outside
+  // a pit nothing below 0 wins, inside the plaza pit surfaces below 0.3 are ignored; overlapping pits: the highest wins
+  // r13d: any stair / ramp reaching below GROUND_Y (0.3) is a pit surface, else its low end is ignored inside a plaza pit
+  const reg = (minY) => (minY < 0.3 ? Wk.addPit.bind(Wk) : Wk.addFn.bind(Wk));
   // straight stairs: n risers from the top edge a..b down along `out`, n-1 treads of `run`
   for (const st of PLAN.stairs) {
-    const rise = T0 / st.n, Lr = (st.n - 1) * st.run, o = st.out;
-    const q = [st.a, st.b, [st.b[0] + o[0] * Lr, st.b[1] + o[1] * Lr], [st.a[0] + o[0] * Lr, st.a[1] + o[1] * Lr]];
-    Wk.addFn(P(q), (x, z) => {
+    const ft = st.foot || 0, rise = (T0 - ft) / st.n, Lr = (st.n - 1) * st.run, o = st.out;   // r13: foot = real plaza height (DEM)
+    const B0 = 0.2;   // r13: reach 0.2 m behind the top edge (the floor polygon edge is not exactly on it: no seam gap)
+    const q = [[st.a[0] - o[0] * B0, st.a[1] - o[1] * B0], [st.b[0] - o[0] * B0, st.b[1] - o[1] * B0], [st.b[0] + o[0] * Lr, st.b[1] + o[1] * Lr], [st.a[0] + o[0] * Lr, st.a[1] + o[1] * Lr]];
+    reg(ft)(P(q), (x, z) => {
       const [u, v] = toUV(x, z), d = (u - st.a[0]) * o[0] + (v - st.a[1]) * o[1];
+      if (d < 0) return T0;
       const k = Math.floor(Math.max(0, d) / st.run);
-      return k >= st.n - 1 ? 0 : T0 - (k + 1) * rise;
+      return k >= st.n - 1 ? ft : T0 - (k + 1) * rise;
     });
   }
   // fan stairs (round 9): n risers between a slanted top edge and the straight foot line u = footU
   for (const fs of PLAN.fanStairs || []) {
-    const top = fs.top, rise = T0 / fs.n;
+    const top = fs.top, ft = fs.foot || 0, TY = fs.topY ?? T0, rise = (TY - ft) / fs.n;   // r13: topY = flight from a landing
     const topU = (v) => { for (let i = 0; i < top.length - 1; i++) { const [ua, va] = top[i], [ub, vb] = top[i + 1]; if (v <= vb + 1e-6) return ua + (ub - ua) * Math.max(0, v - va) / (vb - va); } return top[top.length - 1][0]; };
     const v0 = top[0][1], v1 = top[top.length - 1][1];
-    Wk.addFn(P([...top, [fs.footU, v1], [fs.footU, v0]]), (x, z) => {
+    reg(ft)(P([...top, [fs.footU, v1], [fs.footU, v0]]), (x, z) => {
       const [u, v] = toUV(x, z), t0 = topU(v), f = (u - t0) / (fs.footU - t0);
       const k = Math.floor(Math.max(0, f) * (fs.n - 1));
-      return k >= fs.n - 1 ? 0 : T0 - (k + 1) * rise;
+      if (f < 0) return TY;
+      return k >= fs.n - 1 ? ft : TY - (k + 1) * rise;
     });
   }
-  // e3 door bay terrace, clipped at the fan stair top edge (round 9)
-  Wk.addFlat(P([[53.1, 30.6], [59.37, 30.6], [60.71, 40.0], [61.55, 40.0], [61.5, 45.67], [53.1, 45.67]]), T0);
+  // e3 door bay terrace, clipped at the fan stair top edge (round 9); r13: deep covered terrace south of the door bay
+  { const E3 = PLAN.e3; Wk.addFlat(P([[E3.backU + 0.1, 30.6], [60.6, 30.6], [60.6, 38.0], [61.55, 38.0], [61.5, 45.67], [E3.backU + 0.1, 45.67]]), T0); }
+  for (const ap of PLAN.aprons || []) reg(ap.y)(P(ap.p), ap.y + 0.02);   // r13e: apron at plaza level in front of the e3 lower flight
+  for (const ld of PLAN.landings || []) Wk.addFlat(P(ld.p), ld.y);   // r13: e3 stair landing shared with the ADA ramp   // r13: clipped at the e3 flight top (v 31.2-37.7)
   for (const c of PLAN.stairCorners) {
-    const rise = T0 / c.n, Lr = (c.n - 1) * c.run;
+    const ft = c.foot || 0, rise = (T0 - ft) / c.n, Lr = (c.n - 1) * c.run;
     const q = [c.c, [c.c[0] + c.du * Lr, c.c[1]], [c.c[0] + c.du * Lr, c.c[1] + c.dv * Lr], [c.c[0], c.c[1] + c.dv * Lr]];
-    Wk.addFn(P(q), (x, z) => {
+    reg(ft)(P(q), (x, z) => {
       const [u, v] = toUV(x, z), d = Math.max((u - c.c[0]) * c.du, (v - c.c[1]) * c.dv);
       const k = Math.floor(Math.max(0, d) / c.run);
-      return k >= c.n - 1 ? 0 : T0 - (k + 1) * rise;
+      return k >= c.n - 1 ? ft : T0 - (k + 1) * rise;
     });
   }
   // ramps: linear y0 (at a) -> y1 (at b), width w centred on a..b
   for (const r of PLAN.ramps) {
-    const dx = r.b[0] - r.a[0], dv = r.b[1] - r.a[1], len = Math.hypot(dx, dv), t = [dx / len, dv / len], n = [-t[1], t[0]], h = r.w / 2;
-    const q = [[r.a[0] + n[0] * h, r.a[1] + n[1] * h], [r.b[0] + n[0] * h, r.b[1] + n[1] * h], [r.b[0] - n[0] * h, r.b[1] - n[1] * h], [r.a[0] - n[0] * h, r.a[1] - n[1] * h]];
-    Wk.addFn(P(q), (x, z) => { const [u, v] = toUV(x, z), s = Math.max(0, Math.min(len, (u - r.a[0]) * t[0] + (v - r.a[1]) * t[1])); return r.y0 + (r.y1 - r.y0) * s / len; });
+    const dx = r.b[0] - r.a[0], dv = r.b[1] - r.a[1], len = Math.hypot(dx, dv), t = [dx / len, dv / len], n = [-t[1], t[0]], h = r.w / 2, e = 0.2;   // r13: ends overlap 0.2 m (no seam gap)
+    const A = [r.a[0] - t[0] * e, r.a[1] - t[1] * e], Bq = [r.b[0] + t[0] * e, r.b[1] + t[1] * e];
+    const q = [[A[0] + n[0] * h, A[1] + n[1] * h], [Bq[0] + n[0] * h, Bq[1] + n[1] * h], [Bq[0] - n[0] * h, Bq[1] - n[1] * h], [A[0] - n[0] * h, A[1] - n[1] * h]];
+    reg(Math.min(r.y0, r.y1))(P(q), (x, z) => { const [u, v] = toUV(x, z), s = Math.max(0, Math.min(len, (u - r.a[0]) * t[0] + (v - r.a[1]) * t[1])); return r.y0 + (r.y1 - r.y0) * s / len; });
   }
   // library enclosure (closed glass + doors) and the Lower Level vestibule
   C.addPolyline(P(PLAN.enclosure), 0, L.F2);
@@ -573,9 +638,12 @@ function groundLevel(ctx) {
   }
   { const [x, z] = W(PLAN.likeAHusky.uv); C.addCircle(x, z, PLAN.likeAHusky.r, 0, L.soffit, 10); }
   // podium faces where no stair / ramp meets the terrace
-  C.addPolyline(P([[0.5, 1.13], [18.4, 0.47]]), 0, T0);   // low-wing terrace edge on the BPDA north face (round 7)
-  C.addPolyline(P([[47.8, -2.28], [47.8, 0.0], [49.1, 0.0]]), 0, T0);
-  C.addPolyline(P([[31.2, -1.88], [32.7, -1.88]]), 0, T0);
+  // low-wing terrace edge on the BPDA north face (round 7); r14: from the ADA ramp head (level with the terrace) to the stair top
+  { const te = (u) => 1.13 - (0.66 / 17.9) * (u - 0.5), [u0, u1] = PLAN.terraceEdgeU || [0.5, 18.4]; C.addPolyline(P([[u0, te(u0)], [u1, te(u1)]]), 0, T0); }
+  for (const pp of PLAN.parapets || []) C.addPolygon(P(pp.p), pp.y0, pp.y1);   // r14: granite wall on the ramp's outer side
+  { const nu = PLAN.nwPodiumU ?? 47.8; C.addPolyline(P([[nu - 0.55, -2.28], [nu - 0.55, 0.0], [49.1, 0.0]]), 0, T0); }   // r13f: NW stair E cheek (stair runs on to u 48.4)
+  for (const sp of PLAN.steps || []) reg(sp.base)(P(sp.p), sp.y);   // r13f: NW low tread in front of the low-wing ramp podium
+  for (const bn of PLAN.bins || []) { const [u, v] = bn.uv, hu = bn.d / 2, hv = bn.w / 2; C.addPolygon(P([[u - hu, v - hv], [u + hu, v - hv], [u + hu, v + hv], [u - hu, v + hv]]), bn.y ?? 0, (bn.y ?? 0) + bn.h); }   // r13f: Bigbelly pair
   // e2 colonnade podium, SW covered ground floor (back + end walls)
   for (const [a, b] of PLAN.podium) C.addPolyline(P([a, b]), 0, T0);
   // round 8: swCovered raised to T and joined to e3SouthCovered (one covered terrace, back glazing at v 54.3)
@@ -583,11 +651,11 @@ function groundLevel(ctx) {
   { const q = PLAN.e3SouthCovered.p; Wk.addFlat(P([[q[0][0], q[0][1] - 0.4], [q[1][0], q[1][1] - 0.4], q[2], q[3]]), T0);   // 0.4 m overlap with the e3 recess floor (no seam drop)
     C.addPolyline(P([q[0], q[3], q[2]]), 0, L.F2); }
   // planters
-  for (const p of PLAN.planters) { const y0 = p.base === 'T' ? T0 : 0; C.addPolygon(P(p.p), y0, (p.base === 'T' ? T0 : T0) + p.h); }
+  for (const p of PLAN.planters) { const y0 = p.base === 'T' ? T0 : typeof p.base === 'number' ? p.base : 0; C.addPolygon(P(p.p), y0, (p.base === 'T' ? T0 : T0) + p.h); }
   // rails (pipe / stainless): low walls the player can't cross
-  for (const r of PLAN.rails) { const top = r.y === 'T' ? T0 : Math.max(r.y0, r.y1); C.addPolyline(P(r.p), 0, top + 1.0); }
+  for (const r of PLAN.rails) { const top = r.y === 'T' ? T0 : Math.max(r.y0, r.y1); C.addPolyline(P(r.p), r.y === 'T' ? 0 : Math.min(0, r.y0, r.y1), top + 1.0); }
   // bike racks
-  for (const b of PLAN.bikeRacks) C.addPolyline(P([b.a, b.b]), 0, T0 + 0.85);
+  for (const b of PLAN.bikeRacks) C.addPolyline(P([b.a, b.b]), b.y ?? 0, (b.y ?? T0) + 0.85);
 }
 
 function addUpper(K, raw, { pre, glassRidge, roofM, yMain }) {

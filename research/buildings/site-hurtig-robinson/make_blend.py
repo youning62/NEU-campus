@@ -1080,7 +1080,7 @@ import treekit
 def bl(u, v, y): x, z = G(u, v); return (x, -z, y)
 
 
-kb = treekit.Batch('hr_trees_shrubs_treekit')
+kb = treekit.Batch('hr_trees_shrubs_treekit', leaves=True)   # seasons: leaf layer (leaf_treekit)
 BARK_RIDGE, BARK_FURROW, BARK_LIMB = treekit._lin('#786b60'), treekit._lin('#2b2622'), treekit._lin('#5a524b')
 
 

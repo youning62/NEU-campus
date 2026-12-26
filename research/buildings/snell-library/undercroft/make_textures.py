@@ -110,17 +110,17 @@ def decal():
     x0, y0, x1, y1 = R['green']
     d.rectangle(R['green'], fill=(46, 196, 74, 255))
     txt = '#LIKEAHUSKY'
-    f = ImageFont.truetype(FB, 58)
+    # r13f (snell-32/34 measured): letters ~0.26 m across (25 px of the 2.64 m wrap), text T+0.45 .. T+3.35
+    f = ImageFont.truetype(FB, 34)
     tw = int(d.textlength(txt, font=f)) + 40
-    t = Image.new('RGBA', (tw * 2, 90), (0, 0, 0, 0)); td = ImageDraw.Draw(t)
-    sp = 0
-    x = 10
+    t = Image.new('RGBA', (tw * 2, 56), (0, 0, 0, 0)); td = ImageDraw.Draw(t)
+    x = 6
     for ch in txt:   # letter-spaced
-        td.text((x, 10), ch, font=f, fill=(18, 22, 20, 255)); x += d.textlength(ch, font=f) + 26
-    t = t.crop((0, 0, int(x) + 10, 90))
+        td.text((x, 6), ch, font=f, fill=(18, 22, 20, 255)); x += d.textlength(ch, font=f) + 16
+    t = t.crop((0, 0, int(x) + 6, 56))
     t = t.rotate(-90, expand=True)                       # top-to-bottom
-    t = t.resize((t.width, int(620)))                     # spans ~T+1.0 .. T+5.1 of the 6.8 m column
-    im.alpha_composite(t, (x0 + (x1 - x0) // 2 - t.width // 2, y0 + 1024 - 150 - t.height))
+    t = t.resize((t.width, int(2.9 / 6.8 * 1024)))
+    im.alpha_composite(t, (x0 + (x1 - x0) // 2 - t.width // 2, y0 + 1024 - int(0.45 / 6.8 * 1024) - t.height))
     # --- flowers (stylised discs, impression only)
     flower(d, R['flower0'], 10, (236, 104, 40, 255), (250, 200, 60, 255), (230, 60, 50, 255), 0.2)
     flower(d, R['flower1'], 8, (70, 120, 220, 255), (250, 214, 70, 255), (255, 160, 40, 255), 0.0)

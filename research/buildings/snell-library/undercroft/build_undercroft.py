@@ -35,9 +35,10 @@ def B(u, v, y):
 # ------------------------------------------------------------------ materials
 MAT = {
     'pre': 'stone:#aaa9a8:3:2.05:4:#8e8d8c', 'plinth': 'stone:#5c5551:1.2:0.55:0:null', 'stair': 'stone:#a7a5a1:1.6:0.16:0:null',
+    'granite': 'stone:#9a958f:1.3:0.95:0:null',   # r14: grey granite base / wall (snell-33: ~0.62 x the precast)
     'dark': 'metal:#2c2d2f:0.5:0.6', 'glass': 'core-glass', 'lamp': 'snell-lamp',
 }
-OBJ = {k: bpy.data.objects[f'{SLUG}:{v}'] for k, v in MAT.items()}
+OBJ = {k: bpy.data.objects[f'{SLUG}:{v}'] for k, v in MAT.items() if f'{SLUG}:{v}' in bpy.data.objects}   # r14: the shell may no longer use the dark plinth stone
 
 
 def img(path, name):
@@ -87,6 +88,7 @@ NEW = {
     'rust': new_mat('uc-redbrown', (0.40, 0.13, 0.06), 0.5, 0.1),     # red-brown metal band over the v 9.5 storefront (snell-30)
     'decal': new_mat('uc-decal', (1, 1, 1), 0.55, 0.0, img(os.path.join(TEX, 'decal.png'), 'uc-decal.png'), alpha_clip=True),
 }
+if 'plinth' not in OBJ: NEW['plinth'] = new_mat('uc-darkgranite', (0.107, 0.091, 0.083), 0.6, 0.0)   # r14: dark granite (#5c5551) for column bases / nosings
 blend_alpha(NEW['clear'], 0.22)
 col = bpy.data.collections.get(SLUG)
 for k, m in NEW.items():
@@ -234,23 +236,27 @@ def paving_poly(poly, y):
 
 paving_poly(FLOOR, T)
 for t in PLAN['terraceExtra']: paving_poly(t['p'], T + 0.004)
-paving_poly([[31.2, -1.88], [32.7, -1.88], [32.7, 0.0], [31.2, 0.0]], T + 0.004)
+# r14: low-wing ramp head paving (u 31.2-32.7) removed: the 6-riser stair runs on to the nwEast flight
 # podium edge faces (dark granite) where the terrace meets plaza level without a stair
-wall_uv((47.8, 0.0), (49.1, 0.0), 0, T, mat='plinth')
+NWPU = PLAN.get('nwPodiumU', 47.8)
+wall_uv((NWPU, 0.0), (49.1, 0.0), 0, T, mat='plinth')
 
 # ------------------------------------------------------------------ 2. soffits (floor-2 underside, double-height soffits)
 # the double-height void behind the NW entrance runs in to the column at (47.6, 7) and the library glass at u 38.85
 # (owner photo snell-30: void edges meet above that column, floor-2 glazing seen above); the vestibule keeps a low roof
-SOFF2W = [[31.2, 0.0], [35.5, 0.0], [35.5, 3.0], [38.85, 3.0], [38.85, 6.8], [31.2, 6.8]]
-SOFF2 = [[38.85, 7.0], [47.6, 7.0], [47.6, 3.3], [45.3, 3.3], [45.3, 0.0], [49.1, 0.0], [49.1, -0.4], [53.3, -0.45],
-         [55.9, -0.5], [56.0, 23.0], [56.5, 23.0], [58.2, 23.0], [58.8, 30.95],
+NV0, NV1 = PLAN.get('nwVoid', {}).get('u0', 35.5), PLAN.get('nwVoid', {}).get('u1', 45.3)   # r13f: void over the whole NW front
+SOFF2W = [[31.2, 0.0], [NV0, 0.0], [NV0, 3.0], [38.85, 3.0], [38.85, 6.8], [31.2, 6.8]]
+ARM0 = PLAN.get('nwVoid', {}).get('arm0', NV1)
+SOFF2 = [[38.85, 7.0], [NV1, 7.0], [NV1, 3.0], [ARM0, 3.0], [ARM0, 0.0], [49.1, 0.0], [49.1, -0.4], [53.0, -0.45],
+         [53.0, 23.0], [58.2, 23.0],   # r13: u 53-56 is the double-height strip in front of the recessed floor-2 layer
+         [58.8, 30.95],
          [53.1, 30.93], [53.1, 28.5], [45.7, 28.5], [45.7, 21.3], [49.3, 14.3], [48.0, 9.5], [38.85, 9.5]]   # round 7: e2/e3 corner glass at u 53.1; round 8: v 28.5; round 10: angled cafe storefront (snell-40)
 SUV = 2.0    # UV density of precast faces next to the soffits
 SOFT = 3.0   # uc-soffit texture tile (m): 2 x 3 smooth precast panels with fine joints (snell-30)
 for sp in (SOFF2W, SOFF2):
     p = sp[:] if signed_area(sp) > 0 else sp[::-1]
     poly_face('soffit', [B(*q, F2) for q in p], [(q[0] / SOFT, q[1] / SOFT) for q in p], down=True)
-VOIDH = [[35.5, 0.0], [45.3, 0.0], [45.3, 3.3], [47.6, 3.3], [47.6, 7.0], [38.85, 7.0], [38.85, 3.0], [35.5, 3.0]]
+VOIDH = [[NV0, 0.0], [ARM0, 0.0], [ARM0, 3.0], [NV1, 3.0], [NV1, 7.0], [38.85, 7.0], [38.85, 3.0], [NV0, 3.0]]
 HIGH = [h['p'] for h in PLAN['high'] if h['name'] != 'void']     # west arcade + e2 colonnade (double height)
 for h in [VOIDH] + HIGH:
     p = h[:] if signed_area(h) > 0 else h[::-1]
@@ -280,8 +286,10 @@ def f2face(a, b, solid=False):
 
 for f in PLAN['floor2Faces']: f2face(f['a'], f['b'], f.get('solid', False))
 # precast faces where the floor-2 side wings and the arcade's south end meet the high zones
-wall_uv((33.7, 0.0), (35.5, 0.0), F2 - 0.02, SOF, mat='pre')
-wall_uv((45.3, 0.0), (46.7, 0.0), F2 - 0.02, SOF, mat='pre')
+if NV0 > 33.75: wall_uv((33.7, 0.0), (NV0, 0.0), F2 - 0.02, SOF, mat='pre')   # r13f: no solid panels in the void front (snell-34)
+if NV1 < 46.65: wall_uv((NV1, 0.0), (46.7, 0.0), F2 - 0.02, SOF, mat='pre')
+if PLAN.get('f2Bridge'):
+    fb = PLAN['f2Bridge']; obox('pre', fb['a'], fb['b'], fb['w'], fb['y0'], fb['y1'], top=True, bottom=True)
 wall_uv((60.5, 23.0), (58.2, 23.0), F2 - 0.02, SOF, mat='pre')          # e2 colonnade: inner face of the jog wall
 # podium faces (dark granite) where the e2 colonnade terrace meets grade
 for a, b in PLAN['podium']: wall_uv(tuple(a), tuple(b), 0, T, mat='plinth')
@@ -365,9 +373,10 @@ def door(pa, pb, h=2.4, welcome=False, label=None, top=F2, clear=False):
 
 enc = PLAN['enclosure']
 solid = PLAN['enclosureSolid']
+solid = (solid if isinstance(solid[0][0], list) else [solid]) if solid else []   # r13i: one segment or a list
 for i in range(len(enc) - 1):
     a, b = enc[i], enc[i + 1]
-    if solid and [a, b] == solid: wall_uv(a, b, T, F2 + 0.01, mat='pre'); continue
+    if [a, b] in solid: wall_uv(a, b, T, F2 + 0.01, mat='pre'); continue
     storefront(a, b)
 
 # ------------------------------------------------------------------ 5. Lower Level vestibule
@@ -377,17 +386,18 @@ LLD = PLAN['lowerLevelDoor']; LLW = PLAN['lowerLevelDoorWest']
 # round 8 (snell-32 / snell-30): the Lower Level doors face NW (-v) on the vestibule's north face, between the NE corner pier
 # (red sign + blue phone) and the void right pier; the NE face (u = VE[0][0]) is plain precast
 U0 = VE[0][0]; PE = U0 + 0.85                  # corner pier u U0..PE (photo: pier then a narrow sidelight, then the doors)
-dc = LLD['uv'][0]; w = LLD['w']; DE = 46.68     # door centre, void right pier west face
+dc = LLD['uv'][0]; w = LLD['w']; DE = PLAN.get('vestDoorEnd', 46.68)     # door centre, door-bay east end (r13f: tower face)
+VF = PLAN.get('vestFront', 0.0)
 for i in range(len(va)):
     a, b = va[i], va[(i + 1) % len(va)]
     L = math.hypot(b[0] - a[0], b[1] - a[1])
     if L < 0.05: continue
     if abs(a[1] - b[1]) < 0.2 and a[1] < 0 and b[1] < 0: continue          # against the tower (party wall)
-    if abs(a[1]) < 0.01 and abs(b[1]) < 0.01:                               # north face (v 0, faces -v): pier + sidelight + doors
+    if abs(a[1] - VF) < 0.01 and abs(b[1] - VF) < 0.01 and min(a[0], b[0]) < dc < max(a[0], b[0]):   # north face (v VF, faces -v): pier + sidelight + doors
         ulo, uhi = min(a[0], b[0]), max(a[0], b[0])
-        Q = lambda u: (u, 0.0)                                                  # built from low u to high u -> front = -v
+        Q = lambda u: (u, VF)                                                   # built from low u to high u -> front = -v
         wall_uv(Q(ulo), Q(PE), T, F2, mat='pre')                                 # corner pier
-        wall_uv(Q(DE), Q(uhi), T, F2, mat='pre')                                 # behind the void pier and beyond
+        if uhi - DE > 0.02: wall_uv(Q(DE), Q(uhi), T, F2, mat='pre')             # behind the void pier and beyond
         for s0, s1 in [(PE, dc - w / 2), (dc + w / 2, DE)]:
             if s1 - s0 < 0.02: continue
             wall_uv(Q(s0), Q(s1), T + 0.1, T + 2.45, d=-0.03, mat='clear')
@@ -396,12 +406,12 @@ for i in range(len(va)):
             obox('steel', (u - 0.05, 0.0), (u + 0.05, 0.0), 0.12, T, F2)
         door(Q(dc - w / 2), Q(dc + w / 2), h=2.4, top=T + 2.45, clear=True)
         # shallow vestibule interior seen through the clear doors (the lower-level interior beyond is lane B's)
-        DI = 2.4; uin0, uin1 = PE, DE
+        DI = VF + PLAN.get('vestDepth', 2.4); uin0, uin1 = PE, DE
         wall_uv((uin0, DI), (uin1, DI), T, T + 2.75, mat='pre')
         wall_uv((dc - w / 2, DI - 0.02), (dc + w / 2, DI - 0.02), T + 0.05, T + 2.35, mat='glass', uvs=[(du0, dv0), (du1, dv0), (du1, dv1), (du0, dv1)])
-        wall_uv((uin1, DI), (uin1, 0.0), T, T + 2.75, mat='pre')
-        wall_uv((uin0, 0.0), (uin0, DI), T, T + 2.75, mat='pre')
-        cq = [(uin0, 0.0), (uin1, 0.0), (uin1, DI), (uin0, DI)]
+        wall_uv((uin1, DI), (uin1, VF), T, T + 2.75, mat='pre')
+        wall_uv((uin0, VF), (uin0, DI), T, T + 2.75, mat='pre')
+        cq = [(uin0, VF), (uin1, VF), (uin1, DI), (uin0, DI)]
         cq = cq if signed_area(cq) > 0 else cq[::-1]
         poly_face('lamp', [B(*q, T + 2.75) for q in cq], down=True)
         # slim label band "Snell Library Classrooms | Lower Level" over the doors + small letters on the transom glass
@@ -424,8 +434,9 @@ for i in range(len(va)):
 
 # red sign + blue phone tower on the corner pier's north face (owner photos snell-30, snell-32), facing -v
 pu = PLAN['phone']['uv'][0]
-wall_uv((pu - 0.24, 0.0), (pu + 0.24, 0.0), T + 1.75, T + 2.5, d=0.025, mat='decal', uvs=[ruv('redsign', 0, 0), ruv('redsign', 1, 0), ruv('redsign', 1, 1), ruv('redsign', 0, 1)])
-u0p, u1p, v0p, v1p = pu - 0.16, pu + 0.16, -0.17, -0.01
+pv = PLAN['phone']['uv'][1]
+wall_uv((pu - 0.24, pv), (pu + 0.24, pv), T + 1.75, T + 2.5, d=0.025, mat='decal', uvs=[ruv('redsign', 0, 0), ruv('redsign', 1, 0), ruv('redsign', 1, 1), ruv('redsign', 0, 1)])
+u0p, u1p, v0p, v1p = pu - 0.16, pu + 0.16, pv - 0.17, pv - 0.01
 y0p, y1p = T + 0.35, T + 1.65
 wall_uv((u0p, v0p), (u1p, v0p), y0p, y1p, mat='decal', uvs=[ruv('phone', 0, 0), ruv('phone', 1, 0), ruv('phone', 1, 1), ruv('phone', 0, 1)])
 bl = [ruv('blue', 0.5, 0.5)] * 4
@@ -434,10 +445,11 @@ wall_uv((u1p, v0p), (u1p, v1p), y0p, y1p, mat='decal', uvs=bl)
 poly_face('decal', [B(u0p, v0p, y1p), B(u1p, v0p, y1p), B(u1p, v1p, y1p), B(u0p, v1p, y1p)], bl)
 box('steel', u0p, u1p, v0p + 0.04, v1p, T, y0p)
 # roof of the vestibule part that stands inside the double-height void (u 44.3-45.3)
-rq = [(U0, 0.0), (45.3, 0.0), (45.3, 2.65), (U0, 2.65)]
-rq = rq if signed_area(rq) > 0 else rq[::-1]
-poly_face('pre', [B(*q, F2) for q in rq])
-poly_face('soffit', [B(*q, F2 - 0.001) for q in rq], down=True)
+if ARM0 > U0 + 0.05:   # r13f: under the right floor-2 arm the vestibule needs no roof of its own
+    rq = [(U0, 0.0), (ARM0, 0.0), (ARM0, 2.65), (U0, 2.65)]
+    rq = rq if signed_area(rq) > 0 else rq[::-1]
+    poly_face('pre', [B(*q, F2) for q in rq])
+    poly_face('soffit', [B(*q, F2 - 0.001) for q in rq], down=True)
 
 # ------------------------------------------------------------------ 6. columns (chamfered precast on dark granite bases)
 
@@ -475,21 +487,22 @@ for bm in PLAN['beams']: obox('pre', bm['a'], bm['b'], 0.5, F2 - 0.55, F2 + 0.00
 # ------------------------------------------------------------------ 8. stairs (granite), corner fan, cheeks
 
 
-def stair(a, b, out, n, run, cheeks=False):
-    rise = T / n; t = (b[0] - a[0], b[1] - a[1]); L = math.hypot(*t); t = (t[0] / L, t[1] / L)
+def stair(a, b, out, n, run, cheeks=False, foot=0.0):
+    rise = (T - foot) / n; FB = min(0.0, foot) - 0.3   # r13: real plaza foot height (DEM); prisms reach below grade
+    t = (b[0] - a[0], b[1] - a[1]); L = math.hypot(*t); t = (t[0] / L, t[1] / L)
     q = lambda s, d: (a[0] + t[0] * s + out[0] * d, a[1] + t[1] * s + out[1] * d)
     for k in range(n - 1):
         y = T - (k + 1) * rise; d0, d1 = k * run, (k + 1) * run
         c = [q(0, d0), q(L, d0), q(L, d1), q(0, d1)]
-        prism('stair', c, 0, y)
+        prism('stair', c, FB, y)
     # top riser (podium edge) at d = 0
     wall_uv(q(0, 0), q(L, 0), T - rise, T, mat='stair', flip=(t[1] * out[0] - t[0] * out[1]) < 0)
     if cheeks:
         Lr = (n - 1) * run
-        prism('plinth', [q(L, 0), q(L + 0.0, Lr), q(L + 1.3, Lr), q(L + 1.3, 0)], 0, T + 0.1)
+        prism('plinth', [q(L, 0), q(L + 0.0, Lr), q(L + 1.3, Lr), q(L + 1.3, 0)], FB, T + 0.1)
 
 
-for st in PLAN['stairs']: stair(st['a'], st['b'], st['out'], st['n'], st['run'], st.get('cheeks', False))
+for st in PLAN['stairs']: stair(st['a'], st['b'], st['out'], st['n'], st['run'], st.get('cheeks', False), st.get('foot', 0.0))
 
 
 def fan_top(top, v):
@@ -499,35 +512,63 @@ def fan_top(top, v):
     return top[0][0] if v < top[0][1] else top[-1][0]
 
 
-def fan_stair(top, foot_u, n):
+def fan_stair(top, foot_u, n, foot=0.0, top_y=None):
     """n risers T -> 0 between a slanted top edge and a straight foot line u = foot_u (tread depth varies along v);
     dark granite nosing band along the top edge (snell-42)"""
-    rise = T / n; vs = [q[1] for q in top]
+    TY = T if top_y is None else top_y                 # r13: a flight may start from a landing below the terrace
+    rise = (TY - foot) / n; vs = [q[1] for q in top]; FB = min(0.0, foot) - 0.3
     line = lambda k, v: fan_top(top, v) + (foot_u - fan_top(top, v)) * k / (n - 1)
     # round 10 (snell-42: treads barely read): tread tops in the terrace granite (paving), risers in the darker
     # 'stair' granite, and a dark 'plinth' nosing strip along every step edge
     for k in range(n - 1):
-        y = T - (k + 1) * rise
+        y = TY - (k + 1) * rise
         for va, vb in zip(vs, vs[1:]):
             q = [(line(k, va), va), (line(k + 1, va), va), (line(k + 1, vb), vb), (line(k, vb), vb)]
-            prism('stair', q, 0, y, top=False)
+            prism('stair', q, FB, y, top=False)
             if signed_area(q) < 0: q.reverse()
             poly_face('paving', [B(*c, y) for c in q], [(c[0] / 4.8, c[1] / 4.8) for c in q])
             na, nb = line(k + 1, va), line(k + 1, vb)                              # nosing strip on this tread's front edge
             poly_face('plinth', [B(na - 0.09, va, y + 0.006), B(na, va, y + 0.006), B(nb, vb, y + 0.006), B(nb - 0.09, vb, y + 0.006)])
     for va, vb in zip(vs, vs[1:]):                                       # top riser + nosing band
-        wall_uv((fan_top(top, va), va), (fan_top(top, vb), vb), T - rise, T, mat='stair')   # faces +u (down the flight)
-        poly_face('plinth', [B(fan_top(top, va) - 0.55, va, T + 0.008), B(fan_top(top, va), va, T + 0.008), B(fan_top(top, vb), vb, T + 0.008), B(fan_top(top, vb) - 0.55, vb, T + 0.008)])
+        wall_uv((fan_top(top, va), va), (fan_top(top, vb), vb), TY - rise, TY, mat='stair')   # faces +u (down the flight)
+        poly_face('plinth', [B(fan_top(top, va) - 0.55, va, TY + 0.014), B(fan_top(top, va), va, TY + 0.014), B(fan_top(top, vb), vb, TY + 0.014), B(fan_top(top, vb) - 0.55, vb, TY + 0.014)])
 
 
-for fs in PLAN.get('fanStairs', []): fan_stair(fs['top'], fs['footU'], fs['n'])
+for fs in PLAN.get('fanStairs', []): fan_stair(fs['top'], fs['footU'], fs['n'], fs.get('foot', 0.0), fs.get('topY'))
+for ld in PLAN.get('landings', []):                     # r13: stair landings below the terrace (granite block, paved top)
+    prism('stair', ld['p'], -0.4, ld['y'], top=False)
+    paving_poly(ld['p'], ld['y'] + 0.004)
+for ap in PLAN.get('aprons', []):                       # r13e: granite apron at plaza level in front of the e3 lower flight
+    prism('stair', ap['p'], ap['y'] - 0.3, ap['y'] + 0.02, top=False)
+    paving_poly(ap['p'], ap['y'] + 0.024)
+for sp in PLAN.get('steps', []):                         # r13f: single granite treads (NW low tread, snell-34)
+    prism('stair', sp['p'], sp['base'] - 0.3, sp['y'])
+# r13i: the low wing / entrance block facades meet at (31.21,-0.22) with a sky slit at the seam (~3.5-4.6 m, seen from
+# the plaza): precast seam cover over the corner from the terrace up to the low-wing parapet band
+box('pre', 31.05, 31.37, -0.32, -0.2, 0.9, 8.0, top=True)   # r14: from the stair's top tread
+for bn in PLAN.get('bins', []):                          # r13f: Bigbelly solar compactor pair at the tower plinth (snell-34)
+    bu, bv = bn['uv']; hu_, hv_ = bn['d'] / 2, bn['w'] / 2; by = bn.get('y', 0.0)   # r14: base on the walk, door to -v (rot)
+    box('dark', bu - hu_, bu + hu_, bv - hv_, bv + hv_, by - 0.1, by + bn['h'])
+    box('steel', bu - hu_ - 0.01, bu + hu_ + 0.01, bv - hv_ - 0.01, bv + hv_ + 0.01, by + bn['h'] - 0.06, by + bn['h'] + 0.02)
+    if bn.get('rot'):
+        f0 = bv - hv_ - 0.012
+        wall_uv((bu - hu_ + 0.08, f0), (bu + hu_ - 0.08, f0), by + 0.35, by + 1.12, mat='steel')
+        wall_uv((bu - 0.16, f0 - 0.004), (bu + 0.16, f0 - 0.004), by + 0.98, by + 1.08, mat='decal', uvs=[ruv('blue', 0.5, 0.5)] * 4)
+        continue
+    f0 = bu - hu_ - 0.012
+    wall_uv((f0, bv + hv_ - 0.08), (f0, bv - hv_ + 0.08), by + 0.35, by + 1.12, mat='steel')                      # hopper door
+    wall_uv((f0 - 0.004, bv + 0.16), (f0 - 0.004, bv - 0.16), by + 0.98, by + 1.08, mat='decal', uvs=[ruv('blue', 0.5, 0.5)] * 4)   # display
+for pp in PLAN.get('parapets', []):                     # r14: granite wall on the low-wing ramp's outer side (snell-33)
+    prism('granite', pp['p'], pp['y0'], pp['y1'])
+for pf in PLAN.get('podiumFaces', []):                  # r14: terrace edge / stair top riser faces (no collider)
+    wall_uv(pf['a'], pf['b'], pf['y0'], pf['y1'], mat='granite')
 for c in PLAN['stairCorners']:
-    n, run = c['n'], c['run']; rise = T / n; cu, cv = c['c']; su, sv = c['du'], c['dv']
+    n, run = c['n'], c['run']; FT = c.get('foot', 0.0); rise = (T - FT) / n; FB = min(0.0, FT) - 0.3; cu, cv = c['c']; su, sv = c['du'], c['dv']
     for k in range(n - 1):
         y = T - (k + 1) * rise; d0, d1 = k * run, (k + 1) * run
         # L-shaped band: max(du, dv) in [d0, d1]
-        prism('stair', [(cu + su * d0, cv), (cu + su * d1, cv), (cu + su * d1, cv + sv * d1), (cu + su * d0, cv + sv * d1)], 0, y)
-        if d0 > 0: prism('stair', [(cu, cv + sv * d0), (cu + su * d0, cv + sv * d0), (cu + su * d0, cv + sv * d1), (cu, cv + sv * d1)], 0, y)
+        prism('stair', [(cu + su * d0, cv), (cu + su * d1, cv), (cu + su * d1, cv + sv * d1), (cu + su * d0, cv + sv * d1)], FB, y)
+        if d0 > 0: prism('stair', [(cu, cv + sv * d0), (cu + su * d0, cv + sv * d0), (cu + su * d0, cv + sv * d1), (cu, cv + sv * d1)], FB, y)
 
 # ------------------------------------------------------------------ 9. ramps (paved top, granite sides)
 for r in PLAN['ramps']:
@@ -538,10 +579,10 @@ for r in PLAN['ramps']:
     pts = [B(*c[i], ys[i] + 0.01) for i in range(4)]
     uvs = [(c[i][0] / 4.8, c[i][1] / 4.8) for i in range(4)]
     if signed_area(c) < 0: pts.reverse(); uvs.reverse()
-    poly_face('paving', pts, uvs)
+    poly_face('stair' if r.get('kind') == 'bike' else 'paving', pts, uvs)   # r13: bike ramps = smooth granite strips in the flights
     for i, j in ((0, 1), (2, 3)):
         p0, p1 = c[i], c[j]
-        quad('stair', B(*p0, 0), B(*p1, 0), B(*p1, ys[j] + 0.01), B(*p0, ys[i] + 0.01), both=True)
+        quad('stair', B(*p0, min(0.0, y0, y1) - 0.3), B(*p1, min(0.0, y0, y1) - 0.3), B(*p1, ys[j] + 0.01), B(*p0, ys[i] + 0.01), both=True)
     # curb on the outer side (low-wing ramp: toward the plaza)
     if r['name'] == 'lowWing':
         obox('stair', (a[0], a[1] - w / 2 - 0.06), (b[0], b[1] - w / 2 - 0.06), 0.12, 0, 0.15, top=True)
@@ -625,15 +666,17 @@ glass_run(tuple(SWC['p'][3]), tuple(SWC['p'][2]), sy0, h=F2 - sy0)      # back (
 
 
 # ------------------------------------------------------------------ 9c. e3 door bay paving + covered terrace behind the jog pier
-paving_poly([[53.1, 31.0], [59.43, 31.0], [60.71, 40.0], [61.55, 40.0], [61.35, 45.67], [53.1, 45.67]], T + 0.006)   # round 9: clipped at the fan stair top edge   # granite paving, whole e3 bay (back line u 53.1, round 7)
+E3G = PLAN['e3']['glassU']
+E3B, E3D = PLAN['e3']['backU'], PLAN['e3']['doorBayV']
+paving_poly([[E3B, 31.0], [60.6, 31.0], [60.6, 38.0], [61.55, 38.0], [61.35, 45.67], [E3B, 45.67]], T + 0.006)   # r13 ruling: thin vestibule, open covered terrace behind it   # r13: door bay at u 58.4, deep covered terrace south of it   # r13: clipped at the e3 flight (v 31.2-37.7)   # round 9: clipped at the fan stair top edge   # granite paving, whole e3 bay (back line u 53.1, round 7)
 E3S = PLAN['e3SouthCovered']['p']                          # (53.1,45.67) (61,45.67) (61,54.3) (53.1,54.3)
 paving_poly(E3S, T + 0.004)
 e3p = E3S if signed_area(E3S) > 0 else E3S[::-1]
 poly_face('soffit', [B(*q, F2) for q in e3p], [(q[0] / SOFT, q[1] / SOFT) for q in e3p], down=True)
 glass_run(tuple(E3S[0]), tuple(E3S[3]), T)                 # west back (u 53.1), faces +u
 glass_run(tuple(E3S[3]), tuple(E3S[2]), T, h=F2 - T)        # south back, full height (snell-42 glass head ~4.5 abs) (v 54.3), faces north; east side open to swCovered
-f2face(tuple(E3S[0]), tuple(E3S[1]))                          # floor-2 face above the canopy, facing the high e3 bay
-obox('pre', tuple(E3S[0]), tuple(E3S[1]), 0.5, F2 - 0.08, F2 + 0.005, top=False, bottom=True)   # canopy edge: flush with the soffit (snell-42 round 8: beam bottom at ~4.5 abs, the 0.55 m drop read 0.6 m too low)
+f2face((PLAN['e3']['floor2U'], E3S[0][1]), tuple(E3S[1]))                       # floor-2 face above the canopy, facing the high e3 bay (r13: from the e3 glass line)
+obox('pre', (PLAN['e3']['floor2U'], E3S[0][1]), tuple(E3S[1]), 0.5, F2 - 0.08, F2 + 0.005, top=False, bottom=True)   # canopy edge: flush with the soffit (snell-42 round 8: beam bottom at ~4.5 abs, the 0.55 m drop read 0.6 m too low)
 
 
 # ------------------------------------------------------------------ 9d. light well between the ISEC bridge deck and the SW wing
@@ -687,7 +730,7 @@ for (pa, pb) in gl:
 for pl in PLAN['planters']:
     base = pl['base'] if isinstance(pl['base'], (int, float)) else (0.0 if pl['base'] == 'ground' else T)
     top = (T if pl['base'] == 'ground' else T) + pl['h']
-    mat = 'stair' if pl['kind'] in ('granite', 'conifer') else 'pre'
+    mat = 'stair' if pl['kind'] in ('granite', 'conifer', 'grasses') else 'pre'
     p = pl['p']; u0 = min(q[0] for q in p); u1 = max(q[0] for q in p); v0 = min(q[1] for q in p); v1 = max(q[1] for q in p)
     if pl['kind'] == 'wall': prism(mat, p, base, top, top=True); continue     # plain low wall, no soil / shrubs
     prism(mat, p, base, top, top=False)
@@ -704,6 +747,19 @@ for pl in PLAN['planters']:
         cu, cv = pl.get('tree', ((u0 + u1) / 2 - 0.25, (v0 + v1) / 2 - 0.2))
         spruce(cu, cv, sy, pl.get('treeH', 3.3), seed=7)   # round 10: loose treekit spruce, not stacked masses;
         spruce(cu + 0.03, cv - 0.04, sy, pl.get('treeH', 3.3) * 0.94, seed=11)   # second whorl set: a fuller crown (one card set reads sparse)
+        continue
+    if pl['kind'] == 'grasses':   # r13 (Commons 04): low grass tufts, sparse, plus a few small shrubs
+        import random as _r
+        R = _r.Random(int(u0 * 10) + 3)
+        nu = max(1, round((u1 - u0 - 2 * th) / 0.75)); nv = max(1, round((v1 - v0 - 2 * th) / 0.75))
+        for i in range(nu):
+            for j in range(nv):
+                if R.random() < 0.3: continue
+                cu = u0 + th + (i + 0.5) * (u1 - u0 - 2 * th) / nu + R.uniform(-0.15, 0.15)
+                cv = v0 + th + (j + 0.5) * (v1 - v0 - 2 * th) / nv + R.uniform(-0.15, 0.15)
+                big_ = R.random() < 0.12
+                r_ = (0.4 if big_ else 0.28) * R.uniform(0.85, 1.15)
+                blob(cu, cv, sy, r_, r_ * R.uniform(0.8, 1.2), (0.55 if big_ else 0.32) * R.uniform(0.8, 1.2), tone=0.15 + 0.3 * R.random())
         continue
     shrubs(u0 + th, u1 - th, v0 + th, v1 - th, sy, big=(pl['kind'] == 'granite'), seed=len(pl['p']) * 7 + int(u0 * 10))
 
@@ -733,6 +789,11 @@ for r in PLAN['rails']:
     if r.get('y') == 'T': ya = yb = T
     else: ya, yb = r['y0'], r['y1']
     rail(r['p'], ya, yb)
+    if r.get('loop'):            # r13f: goose-neck loop at the top end, returning to the terrace (snell-32)
+        (ax, av), (bx, bv) = r['p'][0], r['p'][1]; Lr = math.hypot(ax - bx, av - bv); tx, tv = (ax - bx) / Lr, (av - bv) / Lr
+        pts3 = [(ax, av, ya + 0.95)] + [(ax + tx * 0.18 * math.sin(k * math.pi / 6), av + tv * 0.18 * math.sin(k * math.pi / 6), ya + 0.95 - 0.18 * (1 - math.cos(k * math.pi / 6))) for k in range(1, 7)]
+        pts3.append((pts3[-1][0] - tx * 0.02, pts3[-1][1] - tv * 0.02, ya + 0.05))
+        for p0, p1 in zip(pts3, pts3[1:]): pipe('steel', p0, p1, r=0.022)
     if r.get('sign'):
         a, b = r['p'][0], r['p'][-1]; s = 0.55
         pm = (a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s); ym = ya + (yb - ya) * s
@@ -861,7 +922,7 @@ def b_downlight(P):
 
 def b_flower(i):
     def f(P):
-        A = P['decal']; r = 0.42 if i % 2 == 0 else 0.34
+        A = P['decal']; r = 0.5 if i % 2 == 0 else 0.42   # r13f: ~1 m discs (snell-34)
         uv = [ruv(f'flower{i}', 0, 0), ruv(f'flower{i}', 1, 0), ruv(f'flower{i}', 1, 1), ruv(f'flower{i}', 0, 1)]
         A.face([(-r, 0, -r), (r, 0, -r), (r, 0, r), (-r, 0, r)], uv)
         A.face([(r, 0.01, -r), (-r, 0.01, -r), (-r, 0.01, r), (r, 0.01, r)], [uv[1], uv[0], uv[3], uv[2]])
@@ -892,7 +953,7 @@ for (tu, tv) in PLAN['cafe']['tables']:
 for rk in PLAN['bikeRacks']:
     a, b = rk['a'], rk['b']; L = math.hypot(b[0] - a[0], b[1] - a[1]); n = max(1, int(L / 0.45)); ang = math.atan2(b[1] - a[1], b[0] - a[0])
     for k in range(n):
-        s = (k + 0.5) / n; put('rack', a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s, T, ang, rk.get('scale', 1.0))
+        s = (k + 0.5) / n; put('rack', a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s, rk.get('y', T), ang, rk.get('scale', 1.0))
 # bikes across the racks (owner photos: many bikes at the back of the void and the west arcade) + one scooter
 for (u, v, a) in [(45.3, 8.9, 1.57), (46.2, 8.9, 1.57), (47.0, 8.9, 1.57), (50.2, 5.0, 1.57), (51.6, 5.0, 1.57), (52.7, 5.0, 1.57)]:
     put('bike', u, v, T, a)
@@ -977,6 +1038,7 @@ for k, A in ACC.items():
         for l, t in zip(face.loops, uv): l[uvl].uv = t
     # triangulate the new n-gons (concave plan polygons)
     ng = [f for f in bm.faces if len(f.verts) > 4]
+    bm.normal_update()   # r13h: new faces have no normal yet; ear clipping without one cut a stray triangle over the e3 upper flight
     if ng: bmesh.ops.triangulate(bm, faces=ng, quad_method='BEAUTY', ngon_method='EAR_CLIP')
     bmesh.ops.remove_doubles(bm, verts=[v for v in bm.verts], dist=0.0005) if False else None
     bm.to_mesh(me); bm.free(); me.update()

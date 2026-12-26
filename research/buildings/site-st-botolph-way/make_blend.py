@@ -1075,7 +1075,7 @@ import treekit
 def bl(x, z, y): return (x, -z, y)
 
 
-kb = treekit.Batch(PFX + '_trees_shrubs_treekit')
+kb = treekit.Batch(PFX + '_trees_shrubs_treekit', leaves=True)   # seasons: leaf layer (leaf_treekit)
 TREES = []
 TRUNK = WF(-10.4, -6.25)
 kb.bare_tree(901, 15.0, 0.42, 'multistem', bl(*TRUNK, Y_COURT)); TREES.append((*TRUNK, 15.0, 0.6))

@@ -5,7 +5,9 @@ import { Path, resample, simplify, offsetPts, sweep, strip, worldUVs, beam, box,
 export const RT = 0.2;        // reservation top
 export const RAIL = 0.40;     // nominal top of rail
 export const DIP = 0.35;      // rails drop to road level at crossings
-const RAMP_LEN = 118;         // portal ramp length (m)
+const RAMP_LEN = 80;          // portal ramp length (m). Was 118, which put the ramp top at x 50 by Krentzman Quad;
+                              // owner photo 5 (Huntington at the quad gateway) shows ballast at grade there and on past
+                              // the quad, so the cut now starts by Dodge Hall's west end (x ~84)
 const PORTAL_DEPTH = 6.2;     // rail drop at the portal
 
 const near = (a, b, e = 0.6) => Math.hypot(a[0] - b[0], a[1] - b[1]) < e;

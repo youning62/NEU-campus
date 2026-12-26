@@ -23,9 +23,11 @@ export function stairFrame(sf = C.stairF) {
   const Q = (t, u) => [T[0] + a[0] * t + p[0] * u, T[1] + a[1] * t + p[1] * u];
   // optional upper flight (deck -> intermediate platform at yPlat): upN risers from t = up0, 0.30 m treads
   const yP = sf.yPlat ?? BY, up1 = sf.upN ? sf.up0 + (sf.upN - 1) * 0.3 : -1;
+  // yF = grade at the foot (repair r7: the drive was lowered with the Curry red box)
+  const yF = sf.yFoot ?? 0;
   const h = (t) => (sf.upN && t <= sf.up0 ? BY : sf.upN && t < up1 ? BY - (BY - yP) * (t - sf.up0) / (up1 - sf.up0)
-    : t <= sf.land ? yP : t >= L ? 0 : yP * (L - t) / (L - sf.land));
-  return { T, L, a, p, Q, h, yP, up1, tread: (L - sf.land) / (sf.n - 1), rise: yP / sf.n, upRise: sf.upN ? (BY - yP) / sf.upN : 0 };
+    : t <= sf.land ? yP : t >= L ? yF : yF + (yP - yF) * (L - t) / (L - sf.land));
+  return { T, L, a, p, Q, h, yP, yF, up1, tread: (L - sf.land) / (sf.n - 1), rise: (yP - yF) / sf.n, upRise: sf.upN ? (BY - yP) / sf.upN : 0 };
 }
 
 export function helpers(ctx) {

@@ -1,0 +1,51 @@
+{
+ "image": [
+  1600,
+  900
+ ],
+ "_doc": "r13f re-fit of snell-34 (old photomap pose had all landmarks on one line): tower edges from BPDA + column base, hfov 74 (1x)",
+ "guess": {
+  "x": 80,
+  "z": 112,
+  "eye": 1.4,
+  "yaw": 168,
+  "pitch": 4,
+  "hfov": 74
+ },
+ "fixed": {
+  "hfov": 74
+ },
+ "landmarks": [
+  {
+   "name": "tower/void-pier join, base (BPDA 68.2,136.3)",
+   "x": 68.207,
+   "z": 136.294,
+   "y": -0.3,
+   "u": 1112,
+   "v": 622
+  },
+  {
+   "name": "tower N corner base (BPDA 64.0,128.8)",
+   "x": 64.004,
+   "z": 128.802,
+   "y": -0.3,
+   "u": 1575,
+   "v": 642
+  },
+  {
+   "name": "#LIKEAHUSKY column base",
+   "x": 75.939,
+   "z": 132.392,
+   "y": 1.1,
+   "u": 805,
+   "v": 550
+  },
+  {
+   "name": "tower/void-pier join (u)",
+   "x": 68.207,
+   "z": 136.294,
+   "y": 4.0,
+   "u": 1112
+  }
+ ]
+}

@@ -204,3 +204,10 @@ All elements of this module are yes; Curry (not mine) is excluded.
 - Court 89k -> ~88k tris (budget 90k), 12 materials (granite curbs now in the tint bucket; leaf_treekit added).
 
 Final r12 build (smoothed island edge): 85,177 tris, 12 materials (leaf_treekit added; granite folded into court-tint). Shot log: only the pre-existing campusNorth error.
+
+## Round 13
+- Left edge: the white box was the west end of the inner chiller trailer (its corner (140.4,130.5) projects to x ~94-126
+  of 2000 at the joint pose). The BPDA ortho shows conifer canopy over the pit's NW corner. One 8.5 m conifer (`pconifer`)
+  is now rooted on the dock floor at (141.9,129.45), in the 0.7 m gap between the pit's north wall and the trailer. From the
+  camera it sits at bearing ~160.6, so its crown covers the trailer (bearings 154.5-158) and leaves the white bench (bearings
+  144-154) visible. Trailer hidden, bench visible: yes. Chillers unchanged (court-22/24 evidence).

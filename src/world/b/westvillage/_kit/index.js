@@ -309,15 +309,24 @@ export function getKit(ctx) {
     return h;
   }
 
-  // ---- sign atlas (one material for all region signage: 1024x1024, rows of 64 px)
-  const signPage = (() => {
+  // ---- sign atlas (one material per 1024x1024 page, rows of 64 px). The whole region shares it; when a page is
+  // full a new page (material 'signs', 'signs2', ...) is opened, so late modules never lose their signs.
+  const signPages = [];
+  function newSignPage() {
     const c = document.createElement('canvas'); c.width = c.height = 1024;
     const g = c.getContext('2d'); g.clearRect(0, 0, 1024, 1024);
     const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
     const m = new THREE.MeshStandardMaterial({ map, transparent: true, alphaTest: 0.3, roughness: 0.5, metalness: 0.2, emissive: new THREE.Color('#ffffff'), emissiveMap: map, emissiveIntensity: 0 });
-    m.name = 'wv:signs'; mats.set('signs', m); nightMats.push([m, 0, 0.6]);
-    return { c, g, map, m, x: 0, y: 0, rowH: 64 };
-  })();
+    const key = signPages.length ? 'signs' + (signPages.length + 1) : 'signs';
+    m.name = 'wv:' + key; mats.set(key, m); nightMats.push([m, 0, 0.6]);
+    if (curNight !== null) m.emissiveIntensity = 0.6 * curNight;
+    const pg = { key, c, g, map, m, x: 0, y: 0, rowH: 64 };
+    signPages.push(pg);
+    return pg;
+  }
+  let curNight = null;
+  newSignPage();
+  const signCache = new Map(); // same text + style -> same atlas rect
   const STYLES = {
     bronze: { color: '#5a4630', font: '600 44px Georgia, "Times New Roman", serif' },
     serif: { color: '#3a352e', font: '500 46px "Trajan Pro", Georgia, serif' },        // carved / dark serif
@@ -330,21 +339,26 @@ export function getKit(ctx) {
   };
   function signRect(text, style) {
     const st = typeof style === 'object' ? style : (STYLES[style] || STYLES.bronze);
-    const g = signPage.g;
-    g.font = st.font;
-    const w = Math.min(1024, Math.ceil(g.measureText(text).width) + 24);
-    if (signPage.x + w > 1024) { signPage.x = 0; signPage.y += signPage.rowH; }
-    if (signPage.y + signPage.rowH > 1024) { console.warn('[wv kit] sign atlas full'); return null; }
-    const x = signPage.x, y = signPage.y;
-    if (st.bg) { g.fillStyle = st.bg; g.fillRect(x + 2, y + 2, w - 4, signPage.rowH - 4); }
+    const ck = text + '|' + JSON.stringify(st);
+    if (signCache.has(ck)) return signCache.get(ck);
+    let pg = signPages[signPages.length - 1];
+    pg.g.font = st.font;
+    const w = Math.min(1024, Math.ceil(pg.g.measureText(text).width) + 24);
+    if (pg.x + w > 1024) { pg.x = 0; pg.y += pg.rowH; }
+    if (pg.y + pg.rowH > 1024) { pg = newSignPage(); pg.g.font = st.font; }
+    const g = pg.g, x = pg.x, y = pg.y;
+    if (st.bg) { g.fillStyle = st.bg; g.fillRect(x + 2, y + 2, w - 4, pg.rowH - 4); }
     g.fillStyle = st.color; g.textBaseline = 'middle'; g.textAlign = 'center';
-    g.fillText(text, x + w / 2, y + signPage.rowH / 2 + 2, w - 20);
-    signPage.x += w + 2; signPage.map.needsUpdate = true;
-    return { u0: x / 1024, u1: (x + w) / 1024, v0: 1 - (y + signPage.rowH) / 1024, v1: 1 - y / 1024, aspect: w / signPage.rowH };
+    g.fillText(text, x + w / 2, y + pg.rowH / 2 + 2, w - 20);
+    pg.x += w + 2; pg.map.needsUpdate = true;
+    const r = { key: pg.key, u0: x / 1024, u1: (x + w) / 1024, v0: 1 - (y + pg.rowH) / 1024, v1: 1 - y / 1024, aspect: w / pg.rowH };
+    signCache.set(ck, r);
+    return r;
   }
 
   // ---- night
   ctx.time.onChange((t) => {
+    curNight = t.night;
     for (const [m, d, n] of nightMats) m.emissiveIntensity = d + (n - d) * t.night;
   });
 
@@ -472,7 +486,7 @@ export function getKit(ctx) {
         // local +z = (sin r, cos r) -> outward; local +x = (cos r, -sin r)
         const nx = s, nz = c, tx = c, tz = -s, off = o.off ?? 0.03;
         const x0 = o.x - tx * w / 2 + nx * off, z0 = o.z - tz * w / 2 + nz * off, x1 = o.x + tx * w / 2 + nx * off, z1 = o.z + tz * w / 2 + nz * off;
-        push('signs', quad(x0, z0, x1, z1, o.y, o.y + o.h, nx, nz, [r.u0, r.v0, r.u1, r.v1]));
+        push(r.key, quad(x0, z0, x1, z1, o.y, o.y + o.h, nx, nz, [r.u0, r.v0, r.u1, r.v1]));
         return { w };
       },
       /** merge & add to scene. Returns {meshes, drawCalls, tris} */
@@ -480,7 +494,7 @@ export function getKit(ctx) {
         const meshes = [];
         let tris = 0;
         for (const [k, list] of geo) {
-          const m = addMerged(parent, list, mats.get(k) || mat(k), { name: `wv:${name}:${k}`, castShadow: k !== 'signs', receiveShadow: true });
+          const m = addMerged(parent, list, mats.get(k) || mat(k), { name: `wv:${name}:${k}`, castShadow: !k.startsWith('signs'), receiveShadow: true });
           if (m) { meshes.push(m); tris += m.geometry.attributes.position.count / 3; }
         }
         geo.clear();

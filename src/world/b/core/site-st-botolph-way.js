@@ -23,6 +23,7 @@
 // This module keeps logic only: colliders, walkables (incl. the below-grade garage ramp), pit depth caps, keep-outs, label.
 import * as THREE from 'three';
 import PLAN from './_site/st-botolph-way-plan.json';
+import { ringFiltered, polyInRing } from './_site/ring.js';
 
 export const meta = {
   name: 'St Botolph Street pedestrian way', zh: '圣博托尔夫街步行道', region: 'core',
@@ -53,7 +54,9 @@ const linY = (r) => {
 };
 
 export async function build(ctx) {
-  const C = ctx.colliders, W = ctx.walkable, K = PLAN.colliders;
+  // the restored Lane A site (curry-east lane + rear quad, sunken ring) wins where it overlaps this court: GLB clipped by
+  // research/buildings/site-ell-ring/reconcile_courts.py, colliders / walkables inside that region dropped here
+  const C = ringFiltered(ctx.colliders), W = ctx.walkable, K = PLAN.colliders;
   // ------------------------------------------------ colliders: rails, fences, cheek walls, planters, boulders, benches,
   // bins, racks, bollard, lamp, yard, canopy posts, tree trunks, garage ramp walls
   for (const c of K.polylines) C.addPolyline(c.p, c.y0, c.y1);
@@ -61,7 +64,7 @@ export async function build(ctx) {
   for (const c of K.circles) C.addCircle(c.x, c.z, c.r, c.y0, c.y1, 8);
   for (const b of K.boxes) C.addBox(b.x, b.z, b.w, b.d, -b.a, b.y0, b.y1);
   // ------------------------------------------------ walkables: way / court / sidewalks / stair treads / landings / ramps
-  for (const f of PLAN.walk.flat) W.addFlat(f.p, f.y);
+  for (const f of PLAN.walk.flat) if (!polyInRing(f.p)) W.addFlat(f.p, f.y);
   for (const r of PLAN.walk.ramps) W.addFn(r.p, linY(r));
   // garage ramp + well below grade: the engine's heightAt never returns < 0, so wrap it inside that outline only
   const S = PLAN.sink, sb = bbox(S.poly), sinkY = linY(S);

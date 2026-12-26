@@ -8,6 +8,7 @@
 // frontal Commons photo of the west front. Spec: research/buildings/annunciation-cathedral/spec.md
 import { fenwayKit, edgeFrame, P3, column, yawTo, cw } from './_kit/index.js';
 import { acMaterials } from './_annunciation-cathedral/mats.js';
+import { handTrees, latheCrown } from '../../lib/handTrees.js';
 
 export const meta = {
   name: 'Annunciation Greek Orthodox Cathedral of New England',
@@ -219,9 +220,11 @@ export async function build(ctx) {
     }
   }
 
-  site(B, ctx);
+  const trees = site(B, ctx);
 
   K.flush(B, 'annunciation-cathedral', { maxDraws: 12, maxTris: 60000 });
+  // the two street trees: seasonal (lib/handTrees.js: own mesh, bare in winter), not in the evergreen 'hedge' mesh
+  await handTrees(ctx, trees, { name: 'fenway:annunciation-cathedral:trees', module: 'annunciation-cathedral', sp: 'linden' });
 
   // ================= colliders, walkable, label =================
   ctx.colliders.addPolygon(WP(P_MAIN), 0, 26);
@@ -672,16 +675,16 @@ function site(B, ctx) {
   for (const u of [-5.2, 2.2, 3.5, 4.8]) shrub(u, -AV - 0.8, 2.4, 0.5);
   for (const u of [-14.5, -12.5, 12.0, 14.0]) shrub(u, -HV - 0.75, 1.9, 0.45);
   // two large street trees on the NE corner of the lawn (Mapillary f0)
+  // seasonal: trunk + crowns go to lib/handTrees.js (bare treekit model inside, crowns dropped in winter)
+  const trees = [];
   const blob = (x, z, yc, rx, ry) => { // smooth ellipsoid crown, 16 segments
     const prof = []; for (let i = 0; i <= 8; i++) { const t = -Math.PI / 2 + Math.PI * i / 8; prof.push([Math.max(0.02, rx * Math.cos(t)), yc + ry * Math.sin(t)]); }
-    B.lathe('hedge', x, z, prof, 16);
+    return latheCrown(x, z, prof, 16);
   };
   const tree = (u, v, h) => {
     const [x, z] = W(u, v);
-    B.cyl('dark', x, z, 0.16, h * 0.55, 0.22, 0.14, 8, false);
-    blob(x, z, h * 0.66, 2.9, h * 0.3);
     const [x2, z2] = W(u + 1.1, v - 0.8);
-    blob(x2, z2, h * 0.58, 2.0, h * 0.22);
+    trees.push({ x, y: 0.16, z, h: h * 0.94, w: 5.2, crowns: [blob(x, z, h * 0.66, 2.9, h * 0.3), blob(x2, z2, h * 0.58, 2.0, h * 0.22)], blossom: 0 });
     ctx.colliders.addCircle(x, z, 0.3, 0, 3);
   };
   tree(16.3, -17.2, 10.5); tree(20.2, -14.2, 11);
@@ -713,4 +716,5 @@ function site(B, ctx) {
     B.lathe('acTrim', x, z, [[0.12, 2.12], [0.1, 2.2], [0.2, 2.3], [0.21, 2.42], [0.12, 2.55], [0.02, 2.6]], 8);
     ctx.colliders.addBox(x, z, 0.62, 0.62, rot, 0, 2.1);
   }
+  return trees;
 }

@@ -462,11 +462,11 @@ def build_bridge():
     for (a, b) in [((lg['s0'] + 0.4, sp['d0'] - 0.1), (lg['s0'] + 0.4, lg['d0'] + 0.4)), ((lg['s0'] + 0.4, sp['d1'] + 0.1), (lg['s0'] + 0.4, lg['d1'] - 0.4))]:
         mb.seg('black', P(*a, BY + 0.88), P(*b, BY + 0.88), 0.05)
     # garage-side ramp down to grade (along the garage face, white pipe railings)
-    def ramp(s0, s1, dA, dB, yA, yB, rail='wrail', curb=0.25):
+    def ramp(s0, s1, dA, dB, yA, yB, rail='wrail', curb=0.25, base=0.0):
         f = lambda s, d: yA + (yB - yA) * (d - dA) / (dB - dA)
-        mb.box_sd('concW', s0, s1, min(dA, dB), max(dA, dB), 0, None, yt=f)
+        mb.box_sd('concW', s0, s1, min(dA, dB), max(dA, dB), base, None, yt=f)
         for c0, c1 in ((s0, s0 + curb), (s1 - curb, s1)):
-            mb.box_sd('concW', c0, c1, min(dA, dB), max(dA, dB), 0, None, yt=lambda s, d: f(s, d) + 0.3)
+            mb.box_sd('concW', c0, c1, min(dA, dB), max(dA, dB), base, None, yt=lambda s, d: f(s, d) + 0.3)
             cm = (c0 + c1) / 2
             railing(rail, [(cm, dA, yA + 0.3), (cm, dB, yB + 0.3)], 0.75, step=2.4)
     ramp(rg['s0'], rg['s1'], rg['dTop'], rg['dBot'], BY, 0.0)
@@ -479,29 +479,31 @@ def build_bridge():
         for c in lane:
             mb.box_sd('concW', c - 0.12, c + 0.12, min(dA, dB), max(dA, dB), 0, None, yt=lambda s, d: yA + (yB - yA) * (d - dA) / (dB - dA) + 0.35)
             railing(rail, [(c, dA, yA + 0.35), (c, dB, yB + 0.35)], 0.6, mid=False, step=2.0)
-    def plat(s0, s1, d0, d1, y): mb.box_sd('concW', s0, s1, d0, d1, 0, y)
+    def plat(s0, s1, d0, d1, y, base=0.0): mb.box_sd('concW', s0, s1, d0, d1, base, y)
     ym = BY / 2
     solid_stair((sg['s0'], sg['s1']), sg['dTop'], sg['dMid0'], BY, ym)
     plat(sg['s0'], sg['s1'], sg['dMid0'], sg['dMid1'], ym)
     par(sg['s0'], sg['s1'], sg['dMid1'] - 0.2, sg['dMid1'], ym, 1.0)
     solid_stair((sg['s0'], sg['s1']), sg['dMid1'], sg['dBot'], ym, 0.0)
     # far landing (Curry courtyard side): solid block, ramp switchback NE along the cut, stair switchback SW
-    plat(lf['s0'], lf['s1'], lf['d0'], lf['d1'], BY)
+    # repair r7: the Curry-side grade was lowered with the red box (walk.json gradeF.y / stairF.yFoot); solids reach yB
+    yR = C['gradeF'].get('y', 0.0); yF = sf.get('yFoot', 0.0); ymF = (BY + yR) / 2; yB = min(yR, yF) - 0.3
+    plat(lf['s0'], lf['s1'], lf['d0'], lf['d1'], BY, yB)
     par(lf['s1'] - 0.3, lf['s1'], lf['d0'], sp['d0']); par(lf['s1'] - 0.3, lf['s1'], sp['d1'], lf['d1'])
     par(lf['s0'], lf['s0'] + 0.3, lf['d0'], lf['d1'])
     for (a, b) in [((lf['s1'] - 0.4, sp['d0'] - 0.1), (lf['s1'] - 0.4, lf['d0'] + 0.1)), ((lf['s1'] - 0.4, sp['d1'] + 0.1), (lf['s1'] - 0.4, lf['d1'])), ((lf['s0'] + 0.4, lf['d0']), (lf['s0'] + 0.4, lf['d1']))]:
         mb.seg('black', P(*a, BY + 0.88), P(*b, BY + 0.88), 0.05)
-    ramp(l1['s0'], l1['s1'], l1['dTop'], l1['dBot'], BY, ym, rail='black')
-    plat(tf['s0'], tf['s1'], tf['d0'], tf['d1'], ym)
-    par(tf['s0'], tf['s1'], tf['d1'] - 0.25, tf['d1'], ym, 1.0); par(tf['s1'] - 0.25, tf['s1'], tf['d0'], tf['d1'], ym, 1.0); par(tf['s0'], tf['s0'] + 0.25, tf['d0'], tf['d1'], ym, 1.0)
-    ramp(l2['s0'], l2['s1'], l2['dTop'], l2['dBot'], ym, 0.0, rail='black')
+    ramp(l1['s0'], l1['s1'], l1['dTop'], l1['dBot'], BY, ymF, rail='black', base=yB)
+    plat(tf['s0'], tf['s1'], tf['d0'], tf['d1'], ymF, yB)
+    par(tf['s0'], tf['s1'], tf['d1'] - 0.25, tf['d1'], ymF, 1.0); par(tf['s1'] - 0.25, tf['s1'], tf['d0'], tf['d1'], ymF, 1.0); par(tf['s0'], tf['s0'] + 0.25, tf['d0'], tf['d1'], ymF, 1.0)
+    ramp(l2['s0'], l2['s1'], l2['dTop'], l2['dBot'], ymF, yR, rail='black', base=yB)
     # ONE straight flight WSW to the drive (court-24): oblique frame Q(t, u), t from the landing edge to the foot
     Tx, Tz = W(*sf['top']); Fx, Fz = sf['foot']; SL = math.hypot(Fx - Tx, Fz - Tz)
     ax, az = (Fx - Tx) / SL, (Fz - Tz) / SL; px, pz = -az, ax
     def Q(t, u, y): return (Tx + ax * t + px * u, y, Tz + az * t + pz * u)
     land, n = sf['land'], sf['n']; hw = sf['w'] / 2
     yP = sf.get('yPlat', BY); upN = sf.get('upN', 0); up0 = sf.get('up0', land); up1 = up0 + (upN - 1) * 0.3 if upN else up0
-    tr = (SL - land) / (n - 1); rise = yP / n; urise = (BY - yP) / upN if upN else 0
+    tr = (SL - land) / (n - 1); rise = (yP - yF) / n; urise = (BY - yP) / upN if upN else 0
     def dAt(t, u): x, _, z = Q(t, u, 0); return (x - O[0]) * N[0] + (z - O[1]) * N[1]
     def sAt(t, u): x, _, z = Q(t, u, 0); return (x - O[0]) * U[0] + (z - O[1]) * U[1]
     def tEdge(u): return (lf['d0'] - dAt(0, u)) / (dAt(1, u) - dAt(0, u))
@@ -511,22 +513,22 @@ def build_bridge():
         mb.hexa(col, [Q(t, u, y0) for t, u in c] + [Q(t, u, yt(t)) for t, u in c])
     # deck-level top strip, upper flight (upN risers) down to the intermediate platform (court-24 camera stands on it),
     # platform, main flight (n risers) down to the foot; all solid to grade
-    qbox('concG', -0.7, up0, -hw, hw, 0, BY)
+    qbox('concG', -0.7, up0, -hw, hw, yB, BY)
     for k in range(1, upN):
-        qbox('concG', up0 + (k - 1) * 0.3, up0 + k * 0.3, -hw, hw, 0, BY - k * urise)
-    qbox('concG', up1, land, -hw, hw, 0, yP)
+        qbox('concG', up0 + (k - 1) * 0.3, up0 + k * 0.3, -hw, hw, yB, BY - k * urise)
+    qbox('concG', up1, land, -hw, hw, yB, yP)
     for k in range(1, n):                                                            # treads k = 1..n-1, top yP - k*rise
-        qbox('concG', land + (k - 1) * tr, land + k * tr, -hw, hw, 0, yP - k * rise)
+        qbox('concG', land + (k - 1) * tr, land + k * tr, -hw, hw, yB, yP - k * rise)
     def nose(t):
         if t <= up0: return BY
         if t < up1: return BY - (math.floor((t - up0) / 0.3) + 1) * urise
         if t <= land: return yP
-        return max(0.0, yP - (math.floor((t - land) / tr) + 1) * rise)
+        return max(yF, yP - (math.floor((t - land) / tr) + 1) * rise)
     def rail_y(t):                                                                   # smooth handrail line over the nosings
         if t <= up0: return BY
         if t < up1: return BY - (BY - yP) * (t - up0) / (up1 - up0)
         if t <= land: return yP
-        return yP * (SL - t) / (SL - land)
+        return yF + (yP - yF) * (SL - t) / (SL - land)
     for sg_ in (-1, 1):                                                              # cheek walls + black pipe rails (2 rails)
         u0, u1 = sg_ * hw, sg_ * (hw + 0.22)
         te = tEdge(sg_ * (hw + 0.11))
@@ -535,7 +537,7 @@ def build_bridge():
         cuts = [c for c in cuts if te <= c <= SL]
         for ta, tb in zip(cuts, cuts[1:]):
             yt = max(nose(ta + 1e-4), nose(tb - 1e-4)) + 0.18
-            qbox('concG', ta, tb, min(u0, u1), max(u0, u1), 0, yt)
+            qbox('concG', ta, tb, min(u0, u1), max(u0, u1), yB, yt)
         uc = sg_ * (hw + 0.11)
         pts = [(te + 0.15, BY), (up0, BY), (up1, yP), (land, yP), (SL - 0.15, rail_y(SL - 0.15))]
         for hh, wd in ((0.92 + 0.18, 0.04), (0.5 + 0.18, 0.025)):                 # 40 mm top rail, slim mid rail
@@ -554,7 +556,7 @@ def build_bridge():
     par(cut[1], lf['s1'], lf['d0'], lf['d0'] + 0.3)
     # lamp posts: one at the stair top on the left (booth side, ~1 m left of the court-24 camera), one at the foot
     l2x, l2z = sf['lamp2']; t2 = (l2x - Tx) * ax + (l2z - Tz) * az; u2 = (l2x - Tx) * px + (l2z - Tz) * pz
-    for (t_, u_, y0, y1) in ((sf['lamp1'], -(hw + 0.5), 0.0, BY + 4.3), (t2, u2, 0.0, 4.6)):
+    for (t_, u_, y0, y1) in ((sf['lamp1'], -(hw + 0.5), yB, BY + 4.3), (t2, u2, yF - 0.2, yF + 4.6)):
         x, _, z = Q(t_, u_, 0); mb.cyl('black', x, z, 0.075, y0, y1, 6)
         mb.seg('black', Q(t_, u_, y1 - 0.05), Q(t_ + 0.05, u_ + 0.35, y1 - 0.05), 0.06)       # short arm over the stair
         mb.hexa('black', [Q(t_ - 0.14, u_ + 0.2, y1 - 0.12), Q(t_ + 0.14, u_ + 0.2, y1 - 0.12), Q(t_ + 0.14, u_ + 0.55, y1 - 0.12), Q(t_ - 0.14, u_ + 0.55, y1 - 0.12),

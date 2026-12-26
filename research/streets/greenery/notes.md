@@ -178,3 +178,18 @@ compare-{columbus_1503467935026186,gains_1607109350718071,fenway_503223060820901
 - Clean full build: `[greenery] trees 9797`, reservation 27, no greenery errors, 0 "dimension mismatch".
 - Open: the west Centennial lawns (x < -130) sit inside campusSouth/landscape.js REGION 1 (-360..-130, 110..390), which
   plants its own trees there, so greenery skips them; Krentzman has only 7 unmatched LiDAR crowns (the ortho shows 2-3 big trees).
+
+## r4 (photo-fix round, 2026-12-20): tree shapes from the owner's 360 photos
+- New templates from `research/streets/greenery/make_trees3.py` (bpy; replaces the meshes in `assets/blender/props/tree-*.blend`,
+  keeps `treeAtlas`): clear trunk forking at ~0.17-0.2 H into 4-6 leaning scaffold limbs, branches to 16-28 leaf clusters on
+  the crown shell (crown base ~0.24 H), each cluster = an alpha leaf-spray sphere + ~20 leaf cards with crown normals; sky
+  gaps between clusters. Hemlock / spruce: drooping tiers of cards round dense cores. Near 1.5-2.9k tris, LOD1 290-410.
+  `ARCH` W0/H0 updated to the new models. Willow unchanged.
+- Atlas (treegeo.js): 512x512, right half = two open twig-fan leaf sprays; bark strip at u < 0.06. Leaf cards keep their
+  crown normal on both faces (no back-face flip). Impostor cells redrawn to the new silhouettes.
+- index.js: lighter / more varied greens (COLS, + dark class 8 for conifers); LiDAR crowns without species get the broad mix
+  (honey locust, zelkova/elm, oak, linden/maple, plane) unless d/h < 0.32; campus / private LiDAR crowns +12 % and every broad
+  crown D >= 0.6 H (no more columnar 'lollipops' from non-uniform scaling); trees whose crown would be clamped by a wall now
+  lean away from it (instance shear, up to 5 m) instead of shrinking; campus LiDAR centroids on a path look for the trunk
+  within 3 m; EVERGREEN adds the photo-3 Dodge hemlock (94,-56) and the photo-1 Ell walk hemlock (91,49). `?treedbg=x,z,r`.
+- Budget (shot.mjs, greenery = total - ?nogreen): station 11 calls / 117k -> 12 / 132k; quad (-60,-150) 8 / 110k -> 13 / 118k.

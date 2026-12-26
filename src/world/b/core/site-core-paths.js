@@ -57,12 +57,14 @@ export async function build(ctx) {
   // (garden keep-out flagged trees:'greenery'; the staked lib/Blender trees were dropped). Plan (OSM-derived):
   // _site/egan-plan.json. The stair + Cor-Ten parapet + rails are isec-bridge.js. Logic only here.
   {
-    const G = EGAN.garden;
+    const G = EGAN.garden;                       // terrain r2: list of parts (clipped to Snell's e3 stair / ADA ramp keep-out)
     ctx.colliders.addPolyline(EGAN.rail, 0, 1.0);                                  // stainless pipe rail
     // no walkable on the bed (0.3-0.9, enclosed by rail / stair / Snell): greenery rejects trees on raised walkable ground
+    // clipfix 2026-12-24 (owner): the two white precast benches on the sett circle are deleted (geometry + colliders);
+    // egan-plan.json benches is now empty
     for (const b of EGAN.benches) ctx.colliders.addPolyline(b, 0.065, 0.5);
-    const GK = G.slice(); GK.trees = 'greenery';                                   // greenery plants LiDAR crowns (opt-in)
-    keepOut(ctx, [GK, EGAN.land]);
+    const GK = G.map((p) => { const q = p.slice(); q.trees = 'greenery'; return q; });   // greenery plants LiDAR crowns (opt-in)
+    keepOut(ctx, [...GK, EGAN.land]);
   }
   // (Sculpture Park keep-outs: site-sculpture-court.js, which flags its lawns / beds for greenery)
   keepOut(ctx, [DATA.sq.lawn]);

@@ -18,6 +18,18 @@
 // ground / hardscape layers (renderOrder 0) from painting over it.
 import * as THREE from 'three';
 import PLAN from './_site/snell-curry-court-plan.json';
+// terrain r3 (2026-12-25, owner shots 122/123): court_delta2.py replaces the r1 field: one flat basin floor F = -1.44 on the
+// Curry side (corridor tip, neck, island east walk, lowered Curry walk out to the lowered sculpture court), the 4-step
+// stair kept (top -0.84), the rose plaza at about -0.68 falling gently from Snell's NW stair foot (DELTA 0 there); the
+// curved stair + landing + ramp re-sited in front of the Curry canopy door (gen_geom.py r3), the door is at landing level.
+// terrain r1 (2026-12-24): the court is LOWERED onto the terrain where it meets the restored Hayden/Blackman corridor
+// (site-ell-ring, floor -1.44), never clipped: research/buildings/site-terrain/court_delta.py solves DELTA(x,z)
+// (-1.44 at the canopy landing + court tip, 0 on the plaza / Snell side), court_warp.py moved the GLB's vertices by it and
+// added plinths + the Curry entrance-box flight. Here every height (walk, colliders) gets the same DELTA; the lowered
+// part is a stencil pit (ctx.pits + walkable.addPit), the old depth cap stays only where the court is not lowered.
+import DL from './_site/court-delta.json';
+import DSC from './_site/court-sc-delta.json';   // terrain r3: .gap = the passage along Curry's SW tip (sculpture court module's pit, -1.44)
+import EXTRA from './_site/court-terrain-extra.json';
 
 export const meta = {
   name: 'Snell-Curry court', zh: '斯内尔-柯里庭院', region: 'core',
@@ -47,22 +59,58 @@ function segDist(x, z, p) {
 }
 const polyDist = (x, z, p) => (pip(x, z, p) ? 0 : segDist(x, z, p));
 const inPoly = (x, z, q) => pip(x, z, q.o) && !q.h.some((h) => pip(x, z, h));
-/** lowered Curry walk + 4-step stair (court-29) */
+/** repair r4: the low zone round Curry (final heights south of pocket.band[1], r12 convention north of band[0]):
+ *  10-riser stair (court-28 stair), Snell-walk ramp (pocket.corr), island-walk ramp (pocket.rn), band, floor yc */
+const clamp01 = (t) => Math.max(0, Math.min(1, t));
+function projLen(x, z, P) {
+  let best = 1e9, acc = 0, at = 0, tot = 0;
+  for (let i = 1; i < P.length; i++) {
+    const ax = P[i - 1][0], az = P[i - 1][1], ex = P[i][0] - ax, ez = P[i][1] - az, l = Math.hypot(ex, ez) || 1e-9;
+    const t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (l * l)));
+    const d = Math.hypot(x - ax - ex * t, z - az - ez * t);
+    if (d < best) { best = d; at = acc + t * l; }
+    acc += l;
+  }
+  tot = acc;
+  return [at, tot];
+}
 function pocketY(x, z) {
   const K = PLAN.pocket, st = K.stair;
+  if (K.ntip && pip(x, z, K.ntip.poly)) return K.ntip.y;            // r5: Lane A corridor link north of NB1 (built YL)
   if (x >= st.x0 && x < st.x1 && pip(x, z, st.poly)) return L.Y0 - st.rise * (Math.floor((x - st.x0) / st.run) + 1);
-  return K.yc + (L.Y0 - K.yc) * Math.min(1, polyDist(x, z, K.f2) / K.ramp);
+  const c = K.corr;
+  if (pip(x, z, c.poly)) {
+    const u = (x - c.o[0]) * c.u[0] + (z - c.o[1]) * c.u[1];
+    return K.yc + (L.Y0 - K.yc) * clamp01((u - c.u0) / (c.u1 - c.u0));
+  }
+  if (pip(x, z, K.rn.poly)) { const [at, tot] = projLen(x, z, K.rn.path), r = K.rn.ramp ?? tot; return K.yc + (L.Y0 - K.yc) * clamp01((at - (tot - r)) / r); }
+  return L.Y0 + (K.yc - L.Y0) * clamp01((z - K.band[0]) / (K.band[1] - K.band[0]));
 }
 /** court paving: Y0, tapering to 0 at Snell's stair foot / ramp */
-const snellY = (x, z) => L.Y0 * Math.min(1, Math.min(...PLAN.snellCut.map((p) => polyDist(x, z, p))) / PLAN.snellTaper);
+// r5 round 4 (Snell r14): no taper to 0.0 at Snell's stair foot / ramp end any more (gen_geom snell_y)
+const snellY = (x, z) => L.Y0;   // eslint-disable-line no-unused-vars
+/** terrain r1 warp field (bilinear, 0 outside the grid) */
+function delta(x, z) {
+  const i = (x - DL.x0) / DL.c, j = (z - DL.z0) / DL.c;
+  if (i < 0 || j < 0 || i >= DL.nx - 1 || j >= DL.nz - 1) return 0;
+  const i0 = Math.floor(i), j0 = Math.floor(j), fi = i - i0, fj = j - j0, d = DL.d, n = DL.nx, k = j0 * n + i0;
+  return (d[k] * (1 - fi) * (1 - fj) + d[k + 1] * fi * (1 - fj) + d[k + n] * (1 - fi) * fj + d[k + n + 1] * fi * fj) / 1000;
+}
 const bbox = (p) => p.reduce((b, [x, z]) => [Math.min(b[0], x), Math.min(b[1], z), Math.max(b[2], x), Math.max(b[3], z)], [1e9, 1e9, -1e9, -1e9]);
 
 /** height of the sunken zone at (x,z) (stair band, ramp, walk down, landing) */
 function sunkY(x, z) {
+  // r5 round 4: the door-axis stair / landing reach into the forecourt band, where DELTA is YC - gnat(z): + gnat(z) - Y0
+  const K = PLAN.pocket, g = (K.yc - L.Y0) * Math.min(1, Math.max(0, (z - K.band[0]) / (K.band[1] - K.band[0])));
+  return sunkY0(x, z) + g;
+}
+function sunkY0(x, z) {
   const S = PLAN.sunk, st = S.stair, rp = S.ramp;
   // ramp (along the facade line)
   const dx = x - rp.o[0], dz = z - rp.o[1], s = dx * rp.t[0] + dz * rp.t[1], o = dx * rp.n[0] + dz * rp.n[1];
-  if (o >= rp.o0 && o <= rp.o1 && s >= rp.s0 && s <= rp.s1) return L.Y0 - (L.Y0 - L.YL) * Math.min(1, Math.max(0, (rp.s1 - s) / (rp.s1 - rp.s0)));
+  // terrain r3: the ramp descends SOUTH along the wall to the landing in front of the canopy door (rp.down, court-26)
+  // repair r5: rp.flat = a level walk at the landing (corridor -1.44 -> canopy doors, gen_geom ramp_y)
+  if (o >= rp.o0 && o <= rp.o1 && s >= rp.s0 && s <= rp.s1) return rp.flat ? L.YL : L.Y0 - (L.Y0 - L.YL) * Math.min(1, Math.max(0, (rp.down ? s - rp.s0 : rp.s1 - s) / (rp.s1 - rp.s0)));
   // curved stair
   const r = Math.hypot(x - st.c[0], z - st.c[1]);
   let a = (Math.atan2(z - st.c[1], x - st.c[0]) * 180) / Math.PI; if (a < 0) a += 360;
@@ -71,8 +119,9 @@ function sunkY(x, z) {
     const k = Math.min(st.n - 1, Math.floor((r - st.r0) / ((st.r1 - st.r0) / st.n)));
     return L.YL + (k + 1) * ((L.Y0 - L.YL) / st.n);
   }
-  // walk down from the Hayden side: project onto the polyline
-  const P = S.path; let best = 1e9, acc = 0, at = 0, tot = 0;
+  // walk down from the Hayden side: project onto the polyline (terrain r3: none, the old landing corner is plaza)
+  const P = S.path; if (P.length < 2) return L.YL;
+  let best = 1e9, acc = 0, at = 0, tot = 0;
   for (let i = 1; i < P.length; i++) tot += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
   for (let i = 1; i < P.length; i++) {
     const ax = P[i - 1][0], az = P[i - 1][1], ex = P[i][0] - ax, ez = P[i][1] - az, l = Math.hypot(ex, ez);
@@ -87,19 +136,64 @@ function sunkY(x, z) {
 
 export async function build(ctx) {
   // ------------------------------------------------------------- colliders (planter walls, rails, retaining edges)
-  for (const c of PLAN.colliders) ctx.colliders.addPolyline(c.p, c.y0, c.y1);
-  for (const c of PLAN.circles) ctx.colliders.addCircle(c.x, c.z, c.r, c.y0, c.y1, 10);
+  for (const c of PLAN.colliders) {
+    for (let i = 1; i < c.p.length; i++) {
+      const a = c.p[i - 1], b = c.p[i], d = delta((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+      ctx.colliders.addPolyline([a, b], c.y0 + d, c.y1 + d);
+    }
+  }
+  for (const c of PLAN.circles) { const d = delta(c.x, c.z); ctx.colliders.addCircle(c.x, c.z, c.r, c.y0 + d, c.y1 + d, 10); }
 
   // ------------------------------------------------------------- walkables
   // court paving (0.07) so feet stand on the bricks; beds excluded (greenery tests heightAt on planting)
   const beds = Object.values(PLAN.beds);
-  ctx.walkable.addFn(PLAN.area, (x, z) => (beds.some((b) => pip(x, z, b)) ? 0 : snellY(x, z)));
+  ctx.walkable.addFn(PLAN.area, (x, z) => (beds.some((b) => pip(x, z, b)) ? 0 : snellY(x, z) + delta(x, z)));   // r4: + DELTA (west-edge blend)
   for (const w of PLAN.walk) if (w.y >= 0) ctx.walkable.addFlat(w.p, w.y);
   const lowSteps = PLAN.walk.filter((w) => w.y < 0);                    // SE-planter path steps below grade (east end)
   // sunken zone: the engine clamps walkables at >= 0, so wrap heightAt inside this outline only
   const SP = PLAN.sunk.poly, sb = bbox(SP), orig = ctx.walkable.heightAt;
   const PK = PLAN.pocket.polys, pb = bbox([...PK.flatMap((q) => q.o), ...lowSteps.flatMap((w) => w.p)]);
+  // terrain r1: the lowered part = one stencil pit; its floor is the court's own height (same rules as below) + DELTA
+  const LM = DL.mask, lb = LM.map(bbox);
+  const inLow = (x, z) => LM.some((q, k) => x >= lb[k][0] && x <= lb[k][2] && z >= lb[k][1] && z <= lb[k][3] && pip(x, z, q));
+  const raised = PLAN.walk.filter((w) => w.y >= 0);
+  const courtY = (x, z) => {
+    if (pip(x, z, SP)) return sunkY(x, z);
+    const w = lowSteps.find((q) => pip(x, z, q.p));
+    if (w) return w.y;
+    if (PK.some((q) => inPoly(x, z, q))) return pocketY(x, z);
+    // r4: outside the court outline (entrance floor under the cantilever, Blackman tip edge) the pit floor is the basin floor
+    let y = pip(x, z, PLAN.area) ? (beds.some((b) => pip(x, z, b)) ? (PLAN.pocket.ntip && pip(x, z, PLAN.pocket.ntip.poly) ? PLAN.pocket.ntip.y + 0.15 : 0) : snellY(x, z)) : PLAN.pocket.ntip && pip(x, z, PLAN.pocket.ntip.poly) ? PLAN.pocket.ntip.y : (DL.basinF ?? -1.44) - delta(x, z);   // r5: corridor link outside the area
+    for (const r of raised) if (r.y > y && pip(x, z, r.p)) y = r.y;
+    return y;
+  };
+  // r4: a second stencil mask at the basin floor: the terrain-r3 ground there is at -1.44, and from a camera below grade
+  // (sunken landing, low Curry walk) a mask at y 0 does not project over it (a122: white ground plane over the landing)
+  if (ctx.pits) for (const q of LM) { ctx.pits.add(q); ctx.pits.add(q, { y: (DL.basinF ?? -1.44) + 0.005 }); }
+  // terrain r3: inside the passage pit (DSC.gap, floor -1.44) this pit yields (its edge strip x > 112.1 is outside the court)
+  // nothing outside the sunken landing / curved stair / ramp drops below the basin floor (no 7 cm dips where the court's
+  // own height falls back to 0 off the paving, e.g. bed gaps at the corridor tip)
+  // r5: the floor clamp is the corridor-link level (ntip, built YL + forecourt offset = -1.45), below the ring (-0.53)
+  const BF = Math.min(DL.basinF ?? -1.44, PLAN.pocket.ntip ? PLAN.pocket.ntip.y + (DL.ringY ?? 0) : 0);
+  for (const q of LM) ctx.walkable.addPit(q, (x, z) => {
+    if (pip(x, z, DSC.gap)) return -99;
+    const y = courtY(x, z) + delta(x, z);
+    return pip(x, z, SP) ? y : Math.max(y, BF);
+  });
+  // Curry entrance box (court under the cantilever, now lowered): fill block top 0.15 + flight down to the floor
+  {
+    const E = EXTRA.entrance, CO = [127.4, 113.5], TU = [0.8813619, -0.47244174], NV = [-0.47244174, -0.8813619];
+    const CW = (u, v) => [CO[0] + TU[0] * u + NV[0] * v, CO[1] + TU[1] * u + NV[1] * v];
+    const v0 = E.b0 - 0.4, v1 = E.b1 + 0.4, uE = 4.6 - (E.nr - 1) * E.run;
+    ctx.walkable.addPit([CW(4.6, v0), CW(7.0, v0), CW(7.0, v1), CW(4.6, v1)], 0.15);
+    ctx.walkable.addPit([CW(uE, v0), CW(4.6, v0), CW(4.6, v1), CW(uE, v1)], (x, z) => {
+      const u = (x - CO[0]) * TU[0] + (z - CO[1]) * TU[1];
+      return Math.max(E.fy, 0.15 - Math.ceil((4.6 - u) / E.run - 1e-6) * E.rise);
+    });
+    for (const v of [v0, v1]) ctx.colliders.addPolyline([CW(4.6, v), CW(uE, v)], E.fy, 1.1);
+  }
   ctx.walkable.heightAt = (x, z, maxY = Infinity) => {
+    if (inLow(x, z)) return orig(x, z, maxY);          // terrain r1: the pit floor above rules there
     let y = null;
     if (x >= sb[0] && x <= sb[2] && z >= sb[1] && z <= sb[3] && pip(x, z, SP)) y = sunkY(x, z);
     else if (x >= pb[0] && x <= pb[2] && z >= pb[1] && z <= pb[3]) {
@@ -129,7 +223,9 @@ export async function build(ctx) {
       }
     });
     const shape = (ring, holes = []) => { const s = new THREE.Shape(ring.map(([x, z]) => new THREE.Vector2(x, -z))); for (const h of holes) s.holes.push(new THREE.Path(h.map(([x, z]) => new THREE.Vector2(x, -z)))); return s; };
-    const shapes = [shape(SP), ...PK.map((q) => shape(q.o, q.h)), ...lowSteps.map((w) => shape(w.p)), ...(PLAN.capExtra || []).map((o) => shape(o))];
+    // terrain r1: (court below-grade parts) minus the lowered stencil pit (court_delta.py -> DL.cap); flag the court pit
+    for (const r of roots) r.userData.pit = true;
+    const shapes = DL.cap.map((q) => shape(q.o, q.h));
     const g = new THREE.ShapeGeometry(shapes).rotateX(-Math.PI / 2).translate(0, L.Y0 - 0.001, 0);
     const cap = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
     cap.renderOrder = -1; cap.name = 'site-snell-curry-court:depthcap'; cap.userData.module = MOD + ':cap';
@@ -142,9 +238,10 @@ export async function build(ctx) {
   ctx.siteKeepOut = ctx.siteKeepOut || [];
   for (const b of Object.values(PLAN.beds)) ctx.siteKeepOut.push(b.slice());
   ctx.siteKeepOut.push(SP.slice());                                       // no scatter in the sunken zone
+  for (const q of DL.mask) ctx.siteKeepOut.push(q.slice());              // nor anywhere the court is lowered (terrain r1)
   const R = PLAN.rose; const ring = []; for (let i = 0; i < 24; i++) ring.push([R.c[0] + Math.cos(i / 24 * Math.PI * 2) * (R.r + 0.5), R.c[1] + Math.sin(i / 24 * Math.PI * 2) * (R.r + 0.5)]);
   ctx.siteKeepOut.push(ring);
   for (const p of PLAN.keepOutPave) ctx.siteKeepOut.push(p.slice());   // whole paved court
 
-  ctx.labels.add({ name: 'Snell-Curry court', zh: '斯内尔-柯里庭院', poly: PLAN.area, kind: 'area', priority: 1, teleport: { x: 95.5, z: 80.0, yaw: (150 * Math.PI) / 180 } });
+  ctx.labels.add({ name: 'Snell-Curry court', zh: '斯内尔-柯里庭院', poly: PLAN.area, kind: 'area', priority: 1, teleport: { x: 86.0, z: 96.0, yaw: (150 * Math.PI) / 180 } });
 }

@@ -8,6 +8,7 @@
 import { fenwayKit, edgeFrame, P3, yawTo } from './_kit/index.js';
 import { rng } from '../../../core/util.js';
 import { w525Materials } from './_wit-525-huntington/mats.js';
+import { handTrees, latheCrown } from '../../lib/handTrees.js';
 
 export const meta = {
   name: '525 Huntington Avenue',
@@ -151,9 +152,11 @@ export async function build(ctx) {
   for (const [x, z, w, d, h, ry] of [[-576.6, 234.6, 3.4, 2.0, 2.4, 0.56], [-570.2, 228.2, 3.0, 2.2, 2.6, 0.56], [-574.5, 221.0, 2.2, 1.6, 1.8, 0.56], [-597.0, 241.0, 2.4, 1.6, 2.0, 0.56], [-612.5, 250.0, 1.6, 1.2, 1.4, 0.45]]) B.box('metal', x, z, w, d, TOP, TOP + h, ry);
   // WENTWORTH plaza monument (curved granite wall, courtyard toward Huntington)
   monument(B, MON[0], MON[1]);
-  courtyard(B, ctx);
+  const trees = courtyard(B, ctx);
 
   K.flush(B, 'wit-525-huntington', { maxDraws: 12, maxTris: 60000 });
+  // the three courtyard trees: seasonal (lib/handTrees.js: own mesh, bare in winter), not in the evergreen 'hedge' mesh
+  await handTrees(ctx, trees, { name: 'fenway:wit-525-huntington:trees', module: 'wit-525-huntington', sp: 'cherry' });
   K.collide(poly, 0, TOP + 1.2);
   ctx.colliders.addCircle(MON[0], MON[1], 2.3, 0, 1.3);
   const tp = [-566.5, 263.5];
@@ -286,9 +289,9 @@ function courtyard(B, ctx) {
   }
   const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   const shrub = (p, r, h) => B.lathe('hedge', p[0], p[1], [[0.02, 0.28], [r, 0.3 + h * 0.35], [r * 0.8, 0.3 + h * 0.8], [0.02, 0.3 + h]], 7);
+  const trees = [];   // seasonal: trunk + crown go to lib/handTrees.js (bare treekit model inside, crown dropped in winter)
   const tree = (p, h) => {
-    B.cyl('dark', p[0], p[1], 0.3, h * 0.55, 0.08, 0.06, 6, false);
-    B.lathe('hedge', p[0], p[1], [[0.05, h * 0.42], [1.1, h * 0.55], [1.25, h * 0.75], [0.8, h * 0.93], [0.05, h]], 8);
+    trees.push({ x: p[0], y: 0.3, z: p[1], h: h * 0.95, w: 2.3, crowns: [latheCrown(p[0], p[1], [[0.05, h * 0.42], [1.1, h * 0.55], [1.25, h * 0.75], [0.8, h * 0.93], [0.05, h]], 8)], blossom: 0.35 });
   };
   // shrubs: hedge row behind the fence + clumps along the walls
   for (let t = 0.08; t < 0.95; t += 0.11) shrub(lerp(lerp(bedA[0], bedA[3], t), lerp(bedA[1], bedA[2], t), 0.15), 0.45 + R() * 0.15, 0.7 + R() * 0.3);
@@ -308,4 +311,5 @@ function courtyard(B, ctx) {
     ctx.colliders.addPolyline(f, 0, 1.2);
   }
   for (const bed of [bedA, bedB]) ctx.colliders.addPolygon(bed, 0, 0.6);
+  return trees;
 }

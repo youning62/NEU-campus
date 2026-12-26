@@ -10,9 +10,9 @@
 // along the quad axis, s = metres to the right (toward Dodge Hall). The OSM lawns line up with this frame to ~0.3 m.
 import * as THREE from 'three';
 import { Kit, nightLit } from './_kit/index.js';
-import { canvasTexture } from '../../../core/util.js';
+import { canvasTexture, rng } from '../../../core/util.js';
 import DATA from './_site/data.js';
-import { MAT, slab, curb, bench, lamp, bins, racks, fence, shrub, hedge, arcPts, pip, keepOut, frame } from './_site/lib.js';
+import { MAT, slab, curb, bench, lamp, bins, fence, shrub, hedge, arcPts, pip, keepOut, frame } from './_site/lib.js';
 
 export const meta = {
   name: 'Krentzman Quadrangle', zh: '克伦茨曼广场', region: 'core',
@@ -154,7 +154,7 @@ export async function build(ctx) {
   lamp(K, black, glow, ...P(-13.1, 3.4), G); lamp(K, black, glow, ...P(13.1, 3.4), G);   // Ell forecourt (photo)
   lamp(K, black, glow, ...P(-24.5, 30.5), G); lamp(K, black, glow, ...P(23.5, 29.0), G); // cross walks to Richards / Dodge
   for (const sg of [-1, 1]) { const [x, z] = P(sg * 19.5, 23.3); bins(K, alu, black, x, z, yawToward(-U[0], -U[1]), G); }
-  { const [x, z] = P(-25.6, 3.2); racks(K, black, x, z, Math.atan2(-U[1], U[0]), 5, G); }
+  // (terrain r2: the passage bike rack at P(-25.6, 3.2) stood where v1's long passage bed is; removed with the beds' restore)
 
   // ------------------------------------------------------------- planting: beds by Ell's steps, foundation shrubs, lawns
   let seed = 1;
@@ -186,8 +186,111 @@ export async function build(ctx) {
   // flower bed strips at the foot of the north-lawn hedges facing the quad
   ctx.colliders.addPolyline([P(-21, 57.7), P(-SEMI_R - 1.6, 57.7)], 0, 1); ctx.colliders.addPolyline([P(SEMI_R + 1.6, 57.7), P(20.3, 57.7)], 0, 1);
 
+  passageBeds(K, ctx, { hedgeM, granite, P });   // terrain r2: v1's Richards / Ell passage beds (owner photo 8)
+
   const parkKO = D.park.slice(); parkKO.trees = 'greenery'; // greenery plants LiDAR crowns inside (opt-in)
   keepOut(ctx, [parkKO]);
   K.label({ name: 'Krentzman Quadrangle', zh: '克伦茨曼广场', poly: D.park, kind: 'area', priority: 2, teleport: { x: P(0, 55.5)[0], z: P(0, 55.5)[1], yaw: 208 } });
   K.finish();
 }
+
+// terrain r2 (2026-12-24): restored from v1 (.agent/rb/b2 = core photo-fix r1, plantedBeds section 2) on request -- only the
+// three Richards / Ell passage beds; v1's other WIP items of that round (Ell front-bed trim + mulch, flower poles) stay out.
+// ---------------------------------------------------------------------------------------------------- photo-fix round
+// Owner 360° photos 3 (by Dodge's steps), 4 (Ell's steps) and 8 (Richards/Ell passage): the two beds in front of Ell are
+// mulch planting beds packed with mixed shrubs and perennials around a grass middle (not lawns with a few blobs), with
+// a couple of grey boulders; the passage between Richards and Ell has three curbed beds (hedge bed in Richards' corner,
+// a long bed between the two walks, a bed along Ell's west wall) where the game had bare brick and a bike rack.
+let MULCH = null, SHRUB2 = null;
+function bedMats(K) {
+  const spots = (base, list, seed, rep = 3) => canvasTexture(256, 256, (g) => {
+    g.fillStyle = base; g.fillRect(0, 0, 256, 256);
+    const r = rng(seed);
+    for (const [col, n, s0, s1] of list) { g.fillStyle = col; for (let i = 0; i < n; i++) { g.beginPath(); g.arc(r() * 256, r() * 256, s0 + r() * (s1 - s0), 0, 6.283); g.fill(); } }
+  }, { repeat: [1 / rep, 1 / rep] });
+  const std = (name, map, extra = {}) => new THREE.MeshStandardMaterial({ name, map, roughness: 0.95, ...extra });
+  MULCH = K.reg(std('site-kq-mulch', spots('#2c2018', [['#3d2c20', 2200, 0.8, 2], ['#1d1510', 1500, 0.6, 1.6], ['#55402c', 300, 0.5, 1]], 41), { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), { shadow: false });
+  SHRUB2 = {
+    blue: K.reg(std('site-kq-shrub-blue', spots('#3c5653', [['#2c4240', 2600, 0.5, 1.4], ['#5c7a75', 1600, 0.4, 1.1], ['#1f2f2d', 900, 0.4, 1]], 42, 1.5))),
+    lime: K.reg(std('site-kq-shrub-lime', spots('#58752a', [['#3f5a1e', 2600, 0.5, 1.4], ['#86a540', 1500, 0.4, 1.1], ['#2d4216', 900, 0.4, 1]], 43, 1.5))),
+    peren: K.reg(std('site-kq-perennial', spots('#4a6332', [['#344a24', 2400, 0.5, 1.4], ['#8a78b4', 600, 0.5, 1.2], ['#b9a8d4', 300, 0.4, 1], ['#e0d9c6', 200, 0.4, 1]], 44, 1.5))),
+    rock: K.reg(std('site-kq-boulder', spots('#8f8c85', [['#a3a099', 900, 0.4, 1.2], ['#76736d', 900, 0.4, 1.2], ['#c4c0b8', 200, 0.3, 0.8]], 45, 1.2), { roughness: 0.9 })),
+  };
+  return { mulch: MULCH, ...SHRUB2 };
+}
+
+const centroid = (p) => p.reduce((a, q) => [a[0] + q[0] / p.length, a[1] + q[1] / p.length], [0, 0]);
+const edgeDist = (x, z, p) => {
+  let d = 1e9;
+  for (let i = 0; i < p.length; i++) {
+    const a = p[i], b = p[(i + 1) % p.length], ex = b[0] - a[0], ez = b[1] - a[1], l2 = ex * ex + ez * ez || 1;
+    const t = Math.max(0, Math.min(1, ((x - a[0]) * ex + (z - a[1]) * ez) / l2));
+    d = Math.min(d, Math.hypot(x - a[0] - ex * t, z - a[1] - ez * t));
+  }
+  return d;
+};
+
+/** dense mixed planting inside polygon `poly` (optionally not inside `hole`), base height y */
+function plant(K, M, hedgeM, poly, { hole = null, n = 30, rMin = 0.35, rMax = 0.9, y = 0, seed = 1, inset = 0.55, hMul = 1, columnar = false } = {}) {
+  const R = rng(seed), xs = poly.map((q) => q[0]), zs = poly.map((q) => q[1]);
+  const mats = [hedgeM, M.blue, M.lime, M.peren, hedgeM, M.peren];
+  let k = 0, tries = 0;
+  while (k < n && tries++ < n * 40) {
+    const x = Math.min(...xs) + R() * (Math.max(...xs) - Math.min(...xs)), z = Math.min(...zs) + R() * (Math.max(...zs) - Math.min(...zs));
+    if (!pip(x, z, poly) || (hole && pip(x, z, hole))) continue;
+    const r = rMin + R() * (rMax - rMin);
+    if (edgeDist(x, z, poly) < Math.min(r, inset)) continue;
+    const m = mats[k % mats.length];
+    const col = columnar && m === hedgeM && R() < 0.5;
+    const h = col ? 1.6 + R() * 0.9 : r * (0.8 + R() * 0.7) * hMul * (m === M.peren ? 0.6 : 1);
+    const g = lump(col ? r * 0.55 : r, h / (col ? 1.6 : 1.15), col ? r * 0.55 : r * (0.8 + R() * 0.3), 900 + seed * 31 + k, { amp: m === M.peren ? 0.25 : 0.14 });
+    g.rotateY(R() * 6.28); g.translate(x, y, z); K.geom(m, g);
+    k++;
+  }
+}
+
+/** smooth lumpy blob (indexed sphere, low-frequency noise, smooth normals): shrubs and boulders without facets */
+function lump(rx, ry, rz, seed, { ws = 12, hs = 8, amp = 0.18, flat = -0.15 } = {}) {
+  const g = new THREE.SphereGeometry(1, ws, hs), p = g.attributes.position, R = rng(seed);
+  const k = [R() * 6, R() * 6, R() * 6, 1.5 + R() * 1.5, 1.5 + R() * 1.5];
+  for (let i = 0; i < p.count; i++) {
+    let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const f = 1 + amp * (Math.sin(x * k[3] + k[0]) * Math.cos(z * k[4] + k[1]) + 0.6 * Math.sin(y * 2.3 + k[2] + x * 1.7));
+    y = Math.max(flat, y);
+    p.setXYZ(i, x * f * rx, (y - flat) * f * ry, z * f * rz);
+  }
+  g.computeVertexNormals();
+  const uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) + p.getZ(i) * 0.7, p.getY(i));
+  return g;
+}
+
+function passageBeds(K, ctx, { hedgeM, granite, P }) {
+  const M = bedMats(K);
+  let seed = 5;
+  // 2. Richards / Ell passage beds (quad frame s,t; photo 8 from s -30 t -1 looking up the west walk)
+  const toW = (pts) => pts.map(([s, t]) => P(s, t));
+  const round = (cs, ct, r, a0, a1, n = 8) => { const o = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; o.push([cs + Math.cos(a) * r, ct + Math.sin(a) * r]); } return o; };
+  const beds = [
+    // along Ell's west wall, rounded north end at the quad corner (dense evergreens + hostas)
+    { st: [[-23.45, -4.6], [-26.6, -4.6], ...round(-25.0, -0.4, 1.6, Math.PI, 0)], n: 40, hMul: 1.6, columnar: true },
+    // the long bed between the west walk (along Richards) and the walk past Ell's corner
+    { st: [[-25.0, 14.0], [-28.9, 14.0], [-28.9, 4.2], [-27.9, 2.8], [-26.1, 2.8], [-25.0, 4.2]], n: 90, hMul: 1.2 },
+    // hedge bed in Richards' south-east corner (clipped hedge at the back, flowers in front)
+    { st: [[-31.5, 2.8], [-32.55, 2.8], [-32.55, -3.4], [-36.4, -3.6], [-36.4, -6.4], [-33.6, -6.2], [-31.9, -5.0], [-31.3, -3.0]], n: 16, hMul: 0.9,
+      hedge: [[-32.0, 2.4], [-32.0, -3.0], [-33.0, -4.0], [-36.0, -4.1]] },
+  ];
+  const ko = [];
+  for (const B of beds) {
+    const w = toW(B.st);
+    slab(K, M.mulch, [{ o: w, h: [] }], 0.24, { sides: true });
+    curb(K, granite, w, { w: 0.22, y: 0.34, off: 0.11 });
+    plant(K, M, hedgeM, w, { n: B.n, rMin: 0.25, rMax: 0.65, y: 0.22, seed: seed++, inset: 0.3, hMul: B.hMul, columnar: !!B.columnar });
+    if (B.hedge) hedge(K, hedgeM, toW(B.hedge), { w: 1.5, h: 1.65, y: 0.22 });
+    ctx.colliders.addPolygon(w, 0, B.hedge ? 1.5 : 0.34);
+    ko.push(w);
+  }
+  // the whole passage mouth: no streetscape scatter (lamps / benches) between the beds
+  ko.push(toW([[-32.7, -4.6], [-23.3, -4.6], [-23.3, 2.4], [-32.7, 2.4]]));
+  keepOut(ctx, ko);
+}
+

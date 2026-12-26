@@ -22,7 +22,13 @@ function label(ctx, name, zh, at, look, poly, kind = 'landmark') {
 
 export function buildLandmarks(ctx, env, byId, chunkOf) {
   const B = env.B;
-  const run = (name, fn) => { try { fn(); } catch (e) { console.warn('[campusNorth] landmark failed', name, e); } };
+  // each landmark's primary OSM id: skip landmarks a per-building module has taken over (filtered out of ctx.data)
+  const KEY = { symphony: 'w29560864', horticulture: 'w29741813', theatre: 'w181035324', nec: 'w29551776', ymca: 'w29865786',
+    eastVillage: 'w485216231', garage: 'w29719023', fenwayCenter: 'w212126995', mfa: 'r63938' };
+  const run = (name, fn) => {
+    if (KEY[name] && !byId.has(KEY[name])) return;
+    try { fn(); } catch (e) { console.warn('[campusNorth] landmark failed', name, e); }
+  };
   B.chunk = 'e';
   run('symphony', () => symphony(ctx, env, byId));
   run('horticulture', () => horticulture(ctx, env, byId));

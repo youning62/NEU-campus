@@ -11,6 +11,7 @@
 // ./_site/hurtig-robinson-plan.json (colliders, walkables, keep-out, label). This module keeps logic only.
 // Levels: plaza 0.075 (paving 0.06); tent floors, the plaza-gable aprons and the ramp landing 0.37 (two granite steps).
 import PLAN from './_site/hurtig-robinson-plan.json';
+import { ringFiltered, polyInRing } from './_site/ring.js';
 
 export const meta = {
   name: 'Science Quad dining tents', zh: '科学广场餐饮帐篷', region: 'core',
@@ -20,7 +21,9 @@ export const meta = {
 export const replaces = [];
 
 export async function build(ctx) {
-  const C = ctx.colliders, W = ctx.walkable, K = PLAN.colliders;
+  // the restored Lane A site (curry-east lane + rear quad, sunken ring) wins where it overlaps this court: GLB clipped by
+  // research/buildings/site-ell-ring/reconcile_courts.py, colliders / walkables inside that region dropped here
+  const C = ringFiltered(ctx.colliders), W = ctx.walkable, K = PLAN.colliders;
   // ------------------------------------------------ colliders: tent walls (door gaps), ballast blocks, tables, fences,
   // rails, benches, seat / retaining walls, crescent bed, drum, bins, HVAC, panels, vans, sign board, tree trunks
   for (const c of K.polylines) C.addPolyline(c.p, c.y0, c.y1);
@@ -28,7 +31,7 @@ export async function build(ctx) {
   for (const c of K.circles) C.addCircle(c.x, c.z, c.r, c.y0, c.y1, 10);
   // ------------------------------------------------ walkables: plaza, steps, terrace, tent floors (walk-in through the
   // open gable doors), landing, ADA ramp (linear from a (ya) to b (yb) along a->b)
-  for (const f of PLAN.walk.flat) W.addFlat(f.p, f.y);
+  for (const f of PLAN.walk.flat) if (!polyInRing(f.p)) W.addFlat(f.p, f.y);
   for (const r of PLAN.walk.ramps) {
     const [ax, az] = r.a, ex = r.b[0] - ax, ez = r.b[1] - az, L2 = ex * ex + ez * ez;
     W.addFn(r.p, (x, z) => r.ya + (r.yb - r.ya) * Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / L2)));

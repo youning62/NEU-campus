@@ -27,6 +27,8 @@ const ROOF = '#a9a7a1', ROOF_LOW = '#5a5a58', PENT = '#cfcac0', PAVE = '#b9b4aa'
 
 // ---------------------------------------------------------------------------------------------- vertical rhythm
 const SILLS = [0.5, 3.4, 6.3, 9.2, 12.1], WIN_H = 1.75, STRIP_TOP = 14.0, STRIP_D = 0.15;
+// whole building moved from the OSM outline onto BPDA (x, z metres); speare-stetson-quad.js mirrors it (SPEARE_SHIFT)
+const SHIFT = [-3.0, -0.1];
 const LOW_H = 7.0;           // commons block
 const RECESS = 4.0;          // N face of commons behind the edge-7 line
 
@@ -96,10 +98,12 @@ export async function build(ctx) {
   const b = ctx.data.buildings.find((x) => x.id === 'w181033637');
   const B = new Batch();
 
-  // ---- footprint pieces from the OSM ring (OSM outline kept; BPDA sits ~3.4 m W of it, see spec.md)
-  const P = b ? b.p : [[-71.7, -96.6], [-58.5, -103.7], [-46.9, -110.0], [-19.0, -125.2], [1.5, -87.7], [-13.9, -79.3], [-24.1, -98.0], [-29.2, -95.2], [-45.5, -86.3], [-44.9, -85.2], [-35.3, -67.6], [-51.2, -59.0]];
-  const NW = P[0], NE = P[3], S1 = [-45.5, -86.3], S2 = [-24.1, -98.0];
-  const wSE = [-51.2, -59.0], wSE2 = [-35.3, -67.6], eSW = [-13.9, -79.3], eSE = [1.5, -87.7];
+  // ---- footprint pieces from the OSM ring, moved onto the BPDA 3D Smart Model position (BOS-IFB09-OZVWE-4WEEK):
+  //      the OSM outline sits 3.0 m E / 0.1 m S of BPDA (best-fit IoU 0.78 -> 0.94; BPDA 2023 ortho agrees).
+  const sh = ([x, z]) => [+(x + SHIFT[0]).toFixed(2), +(z + SHIFT[1]).toFixed(2)];
+  const P = (b ? b.p : [[-71.7, -96.6], [-58.5, -103.7], [-46.9, -110.0], [-19.0, -125.2], [1.5, -87.7], [-13.9, -79.3], [-24.1, -98.0], [-29.2, -95.2], [-45.5, -86.3], [-44.9, -85.2], [-35.3, -67.6], [-51.2, -59.0]]).map(sh);
+  const NW = P[0], NE = P[3], S1 = sh([-45.5, -86.3]), S2 = sh([-24.1, -98.0]);
+  const wSE = sh([-51.2, -59.0]), wSE2 = sh([-35.3, -67.6]), eSW = sh([-13.9, -79.3]), eSE = sh([1.5, -87.7]);
   const nDir = [(NE[0] - NW[0]), (NE[1] - NW[1])]; const nL = Math.hypot(...nDir); nDir[0] /= nL; nDir[1] /= nL;
   const nIn = [-nDir[1], nDir[0]];                                   // points into the building (south-ish)
   if (dot(nIn, sub(S1, NW)) < 0) { nIn[0] *= -1; nIn[1] *= -1; }
@@ -239,8 +243,8 @@ export async function build(ctx) {
   flatRoof(B, mid, LOW_H - 0.3, { color: ROOF_LOW });
   collide(ctx, mid, LOW_H);
 
-  // ---- rooftop penthouses / mech boxes (BPDA corners, translated onto the OSM outline by (+3.4, +1.2))
-  const T = ([x, z]) => [x + 3.4, z + 1.2];
+  // ---- rooftop penthouses / mech boxes (BPDA corners; kept where they sat relative to the walls before the BPDA move)
+  const T = ([x, z]) => [x + 3.4 + SHIFT[0], z + 1.2 + SHIFT[1]];
   const pent = (pts, top, base) => {
     const q = pts.map(T);
     const [a, bb, c, d] = q;                                         // a-b = short side at one end, c-d far end

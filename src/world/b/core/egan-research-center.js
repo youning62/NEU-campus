@@ -296,4 +296,10 @@ export async function build(ctx) {
     teleport: { x: 36.3, z: 192.3, yaw: 208.6 },
   });
   K.finish();
+  // forecourt (photo13): lobed pale-paver patch, stainless bent-frame sculpture + 4 bollards. Geometry in the GLB
+  // (Blender fix_snell_egan_fc_*); colliders here.
+  ctx.colliders.addBox(41.11, 194.69, 0.32, 0.32, 0.506, 0, 4.7);
+  ctx.colliders.addBox(43.45, 193.96, 0.34, 0.3, 0.656, 0, 3.7);
+  for (const [x, z] of [[38.80, 195.28], [40.15, 193.16], [43.32, 191.86], [45.14, 192.68]]) ctx.colliders.addCircle(x, z, 0.12, 0, 0.95, 8);
+
 }

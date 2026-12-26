@@ -1,5 +1,6 @@
-// HUD: location banner, compass, minimap, teleport menu, help, time of day, season (J).
+// HUD: location banner, compass, minimap, teleport menu, help, time of day, season (J), graphics settings (G).
 import { getSeason, nextSeason, SEASON_NAMES } from './season.js';
+import { QUALITY_NAMES, QUALITY_ORDER } from './quality.js';
 
 export function createHUD(ctx, player) {
   const { data, labels, time } = ctx;
@@ -15,7 +16,12 @@ export function createHUD(ctx, player) {
       <b>东北大学 Northeastern University · Boston Campus</b><br>
       点击画面开始 · Click to look around<br>
       <kbd>W A S D</kbd> 移动 · <kbd>Shift</kbd> 跑 · <kbd>Space</kbd> 跳<br>
-      <kbd>F</kbd> 飞行 · <kbd>M</kbd> 地图/传送 · <kbd>T</kbd> / <kbd>Shift+T</kbd> 时间 · <kbd>J</kbd> 季节 Season · <kbd>H</kbd> 隐藏帮助
+      <kbd>F</kbd> 飞行 · <kbd>M</kbd> 地图/传送 · <kbd>T</kbd> / <kbd>Shift+T</kbd> 时间 · <kbd>J</kbd> 季节 Season · <kbd>G</kbd> 画质 Graphics · <kbd>H</kbd> 隐藏帮助
+    </div>
+    <div id="settings" class="hidden" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(20,20,22,.94);border-radius:12px;padding:16px 22px;pointer-events:auto;min-width:300px">
+      <div style="font-size:18px;font-weight:700;border-bottom:3px solid #c8102e;padding-bottom:8px;margin-bottom:12px">设置 Settings · 画质 Graphics</div>
+      <div id="settings-q" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div id="settings-note" style="font-size:12px;opacity:.7;margin-top:10px"><kbd>G</kbd>/<kbd>Esc</kbd> 关闭 Close</div>
     </div>
     <div id="menu" class="hidden">
       <div id="menu-head"><span>传送 Teleport</span><input id="menu-search" placeholder="搜索建筑 / Search…"></div>
@@ -136,11 +142,29 @@ export function createHUD(ctx, player) {
   }
   function openMenu() { ui.modalOpen = true; document.exitPointerLock?.(); $('menu').classList.remove('hidden'); drawBigMap(); buildList($('menu-search').value); }
   function closeMenu() { ui.modalOpen = false; $('menu').classList.add('hidden'); }
+  // ---------- graphics settings (quality.js presets, live) ----------
+  function drawSettings() {
+    const box = $('settings-q'); box.innerHTML = '';
+    for (const q of QUALITY_ORDER) {
+      const b = document.createElement('button');
+      b.textContent = QUALITY_NAMES[q] + (ctx.preset === q ? '  ✓' : '');
+      b.style.cssText = `font-size:15px;padding:8px 12px;border-radius:6px;border:none;cursor:pointer;text-align:left;color:#fff;background:${ctx.preset === q ? '#c8102e' : '#2c2c30'}`;
+      b.onclick = () => {
+        const reload = ctx.setQuality ? ctx.setQuality(q) : [];
+        drawSettings();
+        ui.toast('画质 Graphics: ' + QUALITY_NAMES[q] + (reload.length ? ' · 部分设置需重新加载 Reload for full effect' : ''));
+      };
+      box.appendChild(b);
+    }
+  }
+  function openSettings() { ui.modalOpen = true; document.exitPointerLock?.(); $('settings').classList.remove('hidden'); drawSettings(); }
+  function closeSettings() { ui.modalOpen = false; $('settings').classList.add('hidden'); }
   $('menu-search').addEventListener('input', (e) => buildList(e.target.value));
   window.addEventListener('keydown', (e) => {
     if (e.target && e.target.tagName === 'INPUT') { if (e.code === 'Escape') closeMenu(); return; }
     if (e.code === 'KeyM' || e.code === 'Tab') { e.preventDefault(); ui.modalOpen ? closeMenu() : openMenu(); }
-    if (e.code === 'Escape' && ui.modalOpen) closeMenu();
+    if (e.code === 'Escape' && ui.modalOpen) { closeMenu(); closeSettings(); }
+    if (e.code === 'KeyG' && !e.repeat) { $('settings').classList.contains('hidden') ? (closeMenu(), openSettings()) : closeSettings(); }
     if (e.code === 'KeyH') $('help').classList.toggle('hidden');
     if (e.code === 'KeyT') { time.set(time.hours + (e.shiftKey ? -1 : 1)); }
     if (e.code === 'KeyJ' && !e.repeat) { nextSeason(e.shiftKey ? -1 : 1); ui.toast('季节 Season: ' + SEASON_NAMES[getSeason()]); }

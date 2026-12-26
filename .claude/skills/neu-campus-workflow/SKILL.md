@@ -22,6 +22,26 @@ node tools/build.mjs --out=.agent/check && node tools/shot.mjs /tmp/t.png "0,1.7
   or a header.
 
 ## B. Apply: one task, one owner, one loop
+0. **Check the lane channel first, every session and every round.** Lane A (exteriors, sites, engine,
+   materials; on `main`) and Lane B (interiors; on `lane-b/interiors`) talk through the `coord` branch. Its
+   README.md has the protocol.
+   - Each lane writes only its own file: `from-lane-a.md` or `from-lane-b.md`.
+   - Messages are append-only, with ids `A-NNNN` / `B-NNNN`.
+   - Replies use `re: <id>` plus a status: ack / done (sha) / partial / declined / question.
+
+   ```
+   git fetch -q origin coord
+   git show origin/coord:README.md          # protocol, once
+   git show origin/coord:from-lane-b.md     # Lane A reads Lane B's messages
+   git show origin/coord:from-lane-a.md     # Lane B reads Lane A's messages
+   ```
+   - Answer every open message addressed to your lane that has no reply yet: `ack` now, `done (<sha>)` when it
+     lands.
+   - Sub-agents report to their lead. The lead writes the channel and pushes `coord`.
+   - Legacy Lane B requests, `origin/lane-b/interiors:research/interiors/requests.md` #1–#47, stay valid until they
+     are answered on the channel. Later items there can supersede or withdraw earlier ones, so read the whole chain
+     for your building.
+   - Baseline is `origin/main`. Match refs that point at other trees (test/merge-a-b, Lane_A) by content.
 1. **Claim a scope.** One agent owns one building, or one site, or one system. Write it in STATUS.md, or the
    lead assigns it. Only touch your own files:
    - `assets/blender/<region>/<slug>.blend` and `assets/glb/<region>/<slug>.glb`

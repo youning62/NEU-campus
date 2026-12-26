@@ -46,13 +46,20 @@ const NEAR_ONLY = new Set([5, 6, 8]), NEAR2 = 75;
 export const CAMPUS_BOX = { x0: -380, x1: 250, z0: -80, z1: 400 };
 const LOD_IN = { near: NEAR, mid: MID, nearOnly: NEAR2 }, LOD_OUT = { near: 30, mid: 80, nearOnly: 40 };
 // leaf colour classes (sRGB-ish multipliers on the light-grey foliage): see make_data.py col()
-const COLS = [0x9cbb4e, 0x86b04a, 0x4f7a32, 0x5b7d36, 0x6a9440, 0x6f9a42, 0x75a04a, 0x6a3a3c];
+// r4 (photo-fix): lighter, more varied mid greens (owner's 360 photos: light honey locust / zelkova, mid oak / elm / linden)
+const COLS = [0xb2cf62, 0x9cc65a, 0x6f9c48, 0x7fa64c, 0x8ab552, 0x92ba56, 0x9cc260, 0x7a4648, 0x56803e]; // 8: hemlock / spruce
 // DBH allometry (cm), fitted to the BPRD trees matched to the 2024 LiDAR crowns (medians: 60 cm DBH -> 17-19 m, crown
 // 12-13 m) and lifted to the urban-tree-database range (60 cm -> ~18-20 m tall, 13-15 m crown):
 //   H = (3.2 + 0.25 cm) * kH (<= Hmax), D = (1.5 + 0.21 cm) * kW (<= 26 m); per archetype [kW, kH, Hmax]
 const K = [[1.05, 0.95, 22], [1.1, 1.0, 28], [0.8, 1.05, 26], [0.95, 0.95, 24], [1.0, 1.0, 26], [0.95, 0.7, 10], [0.5, 1.1, 26], [1.15, 1.0, 26], [1.25, 0.95, 22]];
 const allo = (a, dbh) => { const cm = dbh * 2.54, k = K[a]; return [Math.min(26, Math.max(1.6, (1.5 + 0.21 * cm) * k[0])), Math.min(k[2], Math.max(3.2, (3.2 + 0.25 * cm) * k[1]))]; };
 // streets whose trees stand in square steel grates (Huntington, Mass Ave: ortho + Mapillary); elsewhere open pits
+// explicit point removals [x, z, r]: drop only a tree whose trunk lands within r m of (x, z) (whatever its source).
+// For data trees that owner photos show are not there; neighbouring crowns are untouched (no keep-out polygon).
+const TREE_REMOVE = [
+  [46.3, 127.4, 1.5],   // Snell Library NW plaza, LiDAR crown at the camera spot (photo14: open sky over the paver peninsula / brick plaza)
+];
+const removedAt = (x, z) => TREE_REMOVE.some(([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 < r * r);
 const GRATE_STREETS = /Huntington|Massachusetts|Boylston|Gainsborough|Opera|Columbus/;
 // round-1 campusSouth/landscape.js already plants these courtyards (no fill here to avoid doubling)
 const CS_REGIONS = [[-360, -130, 110, 390], [60, 250, 190, 370], [-60, 60, 470, 580]];
@@ -89,6 +96,8 @@ class FarBanded {
 export async function build(ctx, S) {
   const { geo, SW_Y } = S;
   const rand = rng(1817);
+  // ?treedbg=x,z,r (local test builds): log LiDAR crown decisions and the placed trees near (x, z)
+  const TDBG = (/treedbg=([-0-9.]+),([-0-9.]+),([0-9.]+)/.exec(globalThis.location?.search || '') || []).slice(1).map(Number);
   const lists = ARCH.map(() => []);
   const all = [];
   const grates = [], pits = [];
@@ -174,12 +183,24 @@ export async function build(ctx, S) {
     const s = site(x, z, src !== 'fill' && src !== 'private' && src !== 'campus', src === 'campus');
     if (!s) return false;
     x = s.x; z = s.z;
+    if (removedAt(x, z)) { stats.removed = (stats.removed || 0) + 1; return false; }
     if (!mH && src !== 'fill') { const o = lidNear(x, z); if (o) { o.used = true; mH = o.h; mD = o.d; } }
     let [D, H] = allo(a, dbh);
     if (src === 'private' || src === 'campus') { H = mH; D = mD; }
+    // OSM trees carry no size (their dbh is a guess): a matched LiDAR crown is the only measurement, so take it as is
+    // (Krentzman Quad's ~20 m elm on the north lawn was shrunk to a 3 m sapling by the ratio test below; photos 3/5)
+    else if (src === 'osm' && mH >= 4) { H = Math.min(K[a][2] + 4, mH); D = Math.min(26, mD); stats.lidar++; }
     else if (mH && mH > 0.5 * H && mH < 1.9 * H) { // LiDAR-measured (2024): trust it, within sane bounds of the allometry
       H = Math.min(K[a][2] + 4, mH); D = THREE.MathUtils.clamp(mD, 0.7 * D, 2.0 * D); stats.lidar++; // ortho check at 5 trees: LiDAR crowns match
     }
+    // r4 (photo-fix): broad deciduous crowns. The templates are broad (W0 ~ H0); a tall, narrow LiDAR segment scaled
+    // non-uniformly became a columnar 'lollipop'. Real campus trees (photos 1-14) are 15-24 m tall with 12-20 m crowns
+    // that meet over the walks: LiDAR segments of a closed canopy under-measure the spread, so campus / private crowns
+    // get +12 % and every broad species keeps D >= 0.6 H (upright pin-oak form >= 0.45 H). The clamps below still apply.
+    if (!ARCH[a].conifer) {
+      if (src === 'private' || src === 'campus') D *= 1.12;
+      D = Math.min(26, Math.max(D, H * (a === 2 ? 0.45 : a === 5 ? 0.8 : 0.6)));
+    } else D = Math.max(D, 0.42 * H); // hemlock / spruce: broad-based cone
     // shopfronts: trunk >= 1.5 m from the facade, crown clear of the awning. Edges + awning depth from ctx.shopfronts
     // when the shop blocks provide them, else a wall with a shop/food/service POI within 10 m and a 1.7 m awning
     let shopW = null;
@@ -197,24 +218,31 @@ export async function build(ctx, S) {
     const shop = !!shopW;
     // crowns must not cut into buildings (e.g. 309-311 Huntington's one-storey front): clamp to wall distance
     const w = ctx.footprints.nearestWall(x, z, D / 2 + (shop && !SF ? 1.7 : 0));
+    let lx = 0, lz = 0; // r4: crown offset (m) away from a wall: the tree leans (instance shear) instead of shrinking
     if (w) {
-      const r = shop && !SF ? Math.max(0.9, w.dist - 1.7) : Math.max(1.0, w.dist + 0.4);
+      let r = shop && !SF ? Math.max(0.9, w.dist - 1.7) : Math.max(1.0, w.dist + 0.4);
+      if (!shop && r < D / 2 && H > 6 && Number.isFinite(w.nx)) { // real campus trees beside buildings lean into the open
+        const sh = Math.min(D / 2 - r, 0.28 * D, 5, 0.3 * H), nx = x + w.nx * sh, nz = z + w.nz * sh;
+        const w2 = ctx.footprints.nearestWall(nx, nz, D / 2);
+        if (!blockKO(nx, nz) && geo.roadClear(nx, nz) > -1 && (!w2 || w2.dist + 0.4 > Math.min(D / 2, r + sh) - 0.01)) { lx = w.nx * sh; lz = w.nz * sh; r += sh; stats.leaned = (stats.leaned || 0) + 1; }
+      }
       if (r < D / 2) { H = Math.max(3.2, H * (0.65 + 0.35 * (2 * r) / D)); D = 2 * r; stats.clamped++; }
       // a tree crowded right against a low building stays below its roof line + 1 m
       if (w.dist < 2.5 && w.b.h && w.b.h < H) H = Math.max(3.2, Math.min(H, w.b.h + 1));
     }
     // crowns also stay clear of every siteKeepOut polygon (e.g. 309-311 Huntington's shop-strip extension, which is not a
     // footprint): sample the crown rim (+0.3 m margin) and shrink the crown until clear; drop the tree if even 1 m fails
-    const rimHit = (r) => { for (let k = 0; k < 12; k++) { const t = k / 12 * Math.PI * 2; if (blockKO(x + Math.cos(t) * r, z + Math.sin(t) * r)) return true; } return false; };
+    const rimHit = (r) => { for (let k = 0; k < 12; k++) { const t = k / 12 * Math.PI * 2; if (blockKO(x + lx + Math.cos(t) * r, z + lz + Math.sin(t) * r)) return true; } return false; };
     if (rimHit(D / 2 + 0.3) || rimHit(D / 4)) {
       let r = D / 2; while (r > 1.0 && (rimHit(r + 0.3) || rimHit(r / 2))) r -= 0.4;
       if (r <= 1.0 && (rimHit(1.3) || rimHit(0.5))) { stats.keepOut++; return false; }
       H = Math.max(3.2, H * (0.65 + 0.35 * (2 * r) / D)); D = 2 * r; stats.clamped++;
     }
     const A = ARCH[a];
-    const c = new THREE.Color(COLS[colIdx] ?? COLS[4]);
-    const j = 0.9 + rand() * 0.2; c.multiplyScalar(j); c.g *= 0.97 + rand() * 0.06;
+    const c = new THREE.Color(COLS[ARCH[a].conifer ? 8 : colIdx] ?? COLS[4]);
+    const j = 0.88 + rand() * 0.24; c.multiplyScalar(j); c.g *= 0.96 + rand() * 0.08; c.r *= 0.9 + rand() * 0.18; // per-tree variety
     const it = { x, y: s.y, z, ry: rand() * Math.PI * 2, s: [D / A.W0, H / A.H0, D / A.W0], col: c, a, fw: D, fh: H };
+    if (lx || lz) it.lean = [lx / (0.62 * H), lz / (0.62 * H)]; // shear: crown centre (~0.62 H) offset by (lx, lz)
     lists[a].push(it); all.push(it);
     S.circ(x, z, A.trunkR * Math.max(0.6, D / A.W0) + 0.05, 3);
     geo.occupy(x, z, 0.9); S.treeOcc.add(x, z);
@@ -244,11 +272,16 @@ export async function build(ctx, S) {
   const pick = (h) => { const v = (h % 1000) / 1000; return v < 0.3 ? [1, 3] : v < 0.55 ? [3, 4] : v < 0.72 ? [4, 5] : v < 0.85 ? [0, 0] : [2, 2]; };
   // conifer evidence for LiDAR crowns: narrow + tall AND an inventory conifer within 30 m, or an ortho-verified evergreen
   const CONIF = []; for (let i = 0; i < TREES.length; i += 7) if (TREES[i + 2] === 6) CONIF.push([TREES[i] / 10, TREES[i + 1] / 10]);
-  const EVERGREEN = [[148, 379], [146, 384], [156, 391]]; // Columbus Ave spruces opposite ISEC (ortho + Mapillary 1503467935026186)
-  const conifer = (o) => o.d / o.h < 0.5 && o.h > 8 && (EVERGREEN.some(([x, z]) => Math.hypot(x - o.x, z - o.z) < 3) || CONIF.some(([x, z]) => Math.hypot(x - o.x, z - o.z) < 30));
+  const EVERGREEN = [[148, 379], [146, 384], [156, 391], // Columbus Ave spruces opposite ISEC (ortho + Mapillary 1503467935026186)
+    [94, -56],  // r4: hemlock / fir beside the Dodge Hall stairs (owner photo 3, Krentzman Quad)
+    [91, 49]];  // r4: hemlock in the bed on the Ell / Richards walk (owner photo 1)
+  // LiDAR crowns without inventory species: the core-campus mix seen in the owner's photos (honey locust, zelkova / elm,
+  // oak, linden / maple, plane / pagoda tree); only very narrow crowns (d/h < 0.32) get the upright form (r4)
+  const BROAD = [[0, 0], [4, 5], [7, 3], [3, 6], [1, 5], [0, 1], [4, 6], [7, 5], [3, 4], [0, 0]];
+  const conifer = (o) => (EVERGREEN.some(([x, z]) => Math.hypot(x - o.x, z - o.z) < 2.5) && o.h > 6) || o.d / o.h < 0.5 && o.h > 8 && (EVERGREEN.some(([x, z]) => Math.hypot(x - o.x, z - o.z) < 3) || CONIF.some(([x, z]) => Math.hypot(x - o.x, z - o.z) < 30));
   for (const [x, z] of ctx.data.trees) {
     if (Math.hypot(x, z) > S.R_MAX || nearTree(x, z, 4)) continue;
-    const h = hashStr(`${x.toFixed(1)},${z.toFixed(1)}`), [a, c] = pick(h);
+    const h = hashStr(`${x.toFixed(1)},${z.toFixed(1)}`), [a, c] = EVERGREEN.some(([ex, ez]) => Math.hypot(ex - x, ez - z) < 3) ? [6, 8] : pick(h);
     add(x, z, a, c, 8 + (h >> 4) % 16, 'osm');
   }
   // ---------------------------------------------------------------- 2b. prominent private / institutional trees: unmatched
@@ -314,29 +347,58 @@ export async function build(ctx, S) {
     if ((rc > 10 && !park) || rc < 0.5 || geo.railClear(o.x, o.z) < 4 || blockKO(o.x, o.z) || geo.inBuilding(o.x, o.z, 1)) continue;
     const h = hashStr(`L${Math.round(o.x)}:${Math.round(o.z)}`);
     // narrow crowns without conifer evidence are upright deciduous (pin oak / pear form), not spruces
-    const [a, c] = conifer(o) ? [6, 2] : o.d / o.h < 0.5 ? [2, 2] : [[7, 3], [1, 5], [3, 4], [4, 5], [7, 5]][h % 5];
+    const [a, c] = conifer(o) ? [6, 8] : o.d / o.h < 0.32 ? [2, 2] : BROAD[h % BROAD.length];
     if (add(o.x, o.z, a, c, 0, 'private', a === 6 ? Math.min(o.h, 18) : o.h, o.d)) o.used = true;
   }
   // campus: LiDAR crowns >= 4 m inside flagged keep-outs (opt-in site ground) and on unclaimed ground in the campus box
   // (no keep-out, outside the campusSouth courtyards); trunks clear of buildings (1 m), OSM paths,
   // raised / paved site surfaces (ctx.walkable, pedestrian / parking areas) and site colliders (1.5 m: benches, lamps,
   // rails, walls); not under another (unflagged) keep-out
+  // ?treedbg=x,z,r (local test builds): log the campus-pass decision for LiDAR crowns near (x, z)
+  if (TDBG.length) for (const o of lid) if (Math.hypot(o.x - TDBG[0], o.z - TDBG[1]) < TDBG[2]) console.log(`[greenery] dbg crown (${o.x},${o.z}) h${o.h} d${o.d} used ${o.used} campus ${inCampus(o.x, o.z)} cs ${inCS(o.x, o.z)} ko ${S.inKeepOut(o.x, o.z)} flag ${inFlag(o.x, o.z)}`);
   const cr_ = { in: 0, used: 0, ko: 0, bld: 0, path: 0, raised: 0, paved: 0, tree: 0, coll: 0, site: 0 };
   for (const o of lid) {
     if (o.d < 4 || !(inFlag(o.x, o.z) || (inCampus(o.x, o.z) && !inCS(o.x, o.z) && !S.inKeepOut(o.x, o.z)))) continue;
     cr_.in++;
-    const why = o.used ? 'used' : inKO(o.x, o.z) ? 'ko' : geo.inBuilding(o.x, o.z, 1.0) ? 'bld'
-      : geo.footClear(o.x, o.z, null, 4) < 0.6 ? 'path'
-      : (ctx.walkable?.heightAt?.(o.x, o.z) || 0) > 0.25 ? 'raised' // stairs / terraces (lawn slabs are ~0.06)
-      : geo.areasAt(o.x, o.z).some((q) => NO_TREE_K.has(q.k)) ? 'paved'
-      : nearTree(o.x, o.z, Math.max(2.5, o.d * 0.3)) ? 'tree' : nearCollider(o.x, o.z) ? 'coll' : null;
+    const test = (x, z, fc = 0.6) => inKO(x, z) ? 'ko' : geo.inBuilding(x, z, 1.0) ? 'bld'
+      : geo.footClear(x, z, null, 4) < fc ? 'path'
+      : (ctx.walkable?.heightAt?.(x, z) || 0) > 0.25 ? 'raised' // stairs / terraces (lawn slabs are ~0.06)
+      : geo.areasAt(x, z).some((q) => NO_TREE_K.has(q.k)) ? 'paved'
+      : nearTree(x, z, Math.max(2.5, o.d * 0.3)) ? 'tree' : nearCollider(x, z) ? 'coll' : null;
+    let why = o.used ? 'used' : test(o.x, o.z), tx = o.x, tz = o.z;
+    // r4: a LiDAR centroid is the crown centre, not the trunk: when it lands on a path, look for the trunk within 3 m
+    // (lawn / bed beside the walk, same ground rules + 0.9 m path clearance) instead of dropping a mature tree
+    // (photo 6: the Churchill lawn edge trees; photo 7: the Hayden walk)
+    if (why === 'path') {
+      search: for (const r of [1, 2, 3]) for (let k = 0; k < 8; k++) {
+        const x = o.x + Math.cos(k * Math.PI / 4) * r, z = o.z + Math.sin(k * Math.PI / 4) * r;
+        if (!(inFlag(x, z) || (inCampus(x, z) && !inCS(x, z) && !S.inKeepOut(x, z)))) continue;
+        if (!test(x, z, 0.9)) { why = null; tx = x; tz = z; cr_.nudged = (cr_.nudged || 0) + 1; break search; }
+      }
+    }
+    if (TDBG.length && Math.hypot(o.x - TDBG[0], o.z - TDBG[1]) < TDBG[2]) console.log(`[greenery] dbg campus crown (${o.x},${o.z}) h${o.h} d${o.d}: ${why || 'try'} inFlag ${inFlag(o.x, o.z)} inKO ${S.inKeepOut(o.x, o.z)}`);
     if (why) { cr_[why]++; continue; }
     const h = hashStr(`C${Math.round(o.x)}:${Math.round(o.z)}`);
-    const [a, c] = conifer(o) ? [6, 2] : o.d / o.h < 0.5 ? [2, 2] : [[7, 3], [1, 5], [3, 4], [4, 5], [7, 5], [0, 0]][h % 6];
-    if (add(o.x, o.z, a, c, 0, 'campus', a === 6 ? Math.min(o.h, 18) : o.h, o.d)) o.used = true; else cr_.site++;
+    const [a, c] = conifer(o) ? [6, 8] : o.d / o.h < 0.32 ? [2, 2] : BROAD[h % BROAD.length];
+    if (add(tx, tz, a, c, 0, 'campus', a === 6 ? Math.min(o.h, 18) : o.h, o.d)) o.used = true; else cr_.site++;
   }
   stats.campusWhy = Object.entries(cr_).map(([k, v]) => k + ' ' + v).join(' ');
   } catch (e) { console.error('[greenery] reservation / private / campus pass', e); }
+  // ---------------------------------------------------------------- 2c. explicit site trees (ctx.siteTrees, pushed by site modules)
+  // [{x, z, y, a: ARCH index or species name, h, d, col?: COLS index}] planted as given, without the ground / keep-out
+  // rules: trees in planters on raised decks or in sunken courtyards (b/westvillage/site-law-plaza), where y != ground.
+  const SP_NAMES = ['honeylocust', 'londonplane', 'pinoak', 'linden', 'zelkova', 'cherry', 'spruce', 'oak', 'willow'];
+  for (const t of ctx.siteTrees || []) {
+    const a = typeof t.a === 'string' ? Math.max(0, SP_NAMES.indexOf(t.a)) : (t.a | 0), A = ARCH[a];
+    const D = t.d, H = t.h, c = new THREE.Color(COLS[A.conifer ? 8 : (t.col ?? 4)] ?? COLS[4]);
+    c.multiplyScalar(0.9 + rand() * 0.2);
+    const it = { x: t.x, y: t.y || 0, z: t.z, ry: rand() * Math.PI * 2, s: [D / A.W0, H / A.H0, D / A.W0], col: c, a, fw: D, fh: H };
+    lists[a].push(it); all.push(it);
+    S.circ(t.x, t.z, A.trunkR * Math.max(0.6, D / A.W0) + 0.05, 3); geo.occupy(t.x, t.z, 0.9); S.treeOcc.add(t.x, t.z);
+    const k = hk(t.x, t.z); if (!near.has(k)) near.set(k, []); near.get(k).push([t.x, t.z]);
+    stats.site = (stats.site || 0) + 1;
+  }
+
   // ---------------------------------------------------------------- 3. sparse fill on lawns/parks the inventory doesn't cover
   const shoelace = (p) => { let s = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; s += p[i][0] * q[1] - q[0] * p[i][1]; } return Math.abs(s / 2); };
   for (const A of geo.areas) {
@@ -448,6 +510,7 @@ export async function build(ctx, S) {
   }
 
   } catch (e) { console.error('[greenery] planting pass', e); bedTris.pos.length = 0; bedTris.uv.length = 0; grassItems.length = 0; hedgeItems.length = 0; }
+  if (TDBG.length) console.log('[greenery] dbg trees near: ' + JSON.stringify(all.filter((t) => Math.hypot(t.x - TDBG[0], t.z - TDBG[1]) < TDBG[2]).map((t) => [+t.x.toFixed(1), +t.z.toFixed(1), t.a, +t.fw.toFixed(1), +t.fh.toFixed(1)])));
   if (/gtrees=1/.test(globalThis.location?.search || '')) console.log('[greenery] ?gtrees conifers near Holmes/Leon (-120,210) r30: ' + JSON.stringify(lists[6].filter((t) => Math.hypot(t.x + 120, t.z - 210) < 30).map((t) => [+t.x.toFixed(1), +t.z.toFixed(1), +t.fh.toFixed(1)])));
   // ---------------------------------------------------------------- meshes
   if (/nogreen/.test(globalThis.location?.search || '')) { console.log(`[greenery] trees ${all.length} (?nogreen: meshes skipped, for budget A/B)`); return; }
@@ -457,6 +520,8 @@ export async function build(ctx, S) {
   for (const it of all) it.c0 = it.col.clone();
   const season0 = getSeason();
   for (const it of all) treeColor(it, season0, it.col);
+  // deciduous crowns for the weather (falling leaves / litter, src/core/weather.js)
+  ctx.weatherTrees = (ctx.weatherTrees || []).concat(all.filter((it) => !EVERGREEN_ARCH.has(it.a)));
   // deciduous species get their own copy of the tree material (same shader program, same draw calls) so the seasonal
   // leaf-card cut-off (thinner crowns in autumn) leaves spruce, hedges and grasses alone
   const matD = mat.clone(); matD.onBeforeCompile = mat.onBeforeCompile; matD.customProgramCacheKey = mat.customProgramCacheKey;
@@ -498,6 +563,12 @@ export async function build(ctx, S) {
     } catch (e) { console.error('[greenery] glb', e); return null; }
   };
   let nGlb = 0;
+  // leaning trees: it.m (set by the Banded constructors) = T * R * S -> T * Shear * R * S (trunk base fixed)
+  const _sh = new THREE.Matrix4(), _t = new THREE.Matrix4();
+  const leanM = (it) => {
+    _sh.set(1, it.lean[0], 0, 0, 0, 1, 0, 0, 0, it.lean[1], 1, 0, 0, 0, 0, 1);
+    it.m.premultiply(_t.makeTranslation(-it.x, -it.y, -it.z)).premultiply(_sh).premultiply(_t.makeTranslation(it.x, it.y, it.z));
+  };
   // per-item band limits (campus vs off-campus) on the shared loader's Banded meshes: near shows d < bn, LOD1 bn..bf
   const _c3 = new THREE.Color(1, 1, 1);
   const perItemBand = (b) => {
@@ -522,6 +593,7 @@ export async function build(ctx, S) {
       for (const it of lists[i]) { const L = inCampus(it.x, it.z) ? LOD_IN : LOD_OUT; it.bn = only ? L.nearOnly : L.near; it.bf = only ? it.bn : L.mid; it.r0 = it.bf; it.bn2 = it.bn * it.bn; it.bf2 = it.bf * it.bf; }
       const bands = placeProp(ctx, S, P, lists[i], { name: 'tree-' + NAMES[i], rMax: only ? NEAR2 : NEAR, farMax: only ? 0 : MID, castShadow: true });
       for (const b of bands) perItemBand(b);
+      for (const it of lists[i]) if (it.lean) leanM(it);
       if (!EVERGREEN_ARCH.has(i)) {
         for (const b of bands) leafy.push(gate(b, season0 !== 'winter'));
         // winter: bare treekit model of the same species, same per-tree transform and LOD limits

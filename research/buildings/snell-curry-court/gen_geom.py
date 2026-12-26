@@ -30,9 +30,18 @@ rnd = random.Random(25)
 Y0 = 0.07                 # court paving top (= grade; buildings and Snell's stair foot stand at 0)
 YL = Y0 - 0.92            # sunken landing at the Blackman/Curry corner (BPDA terrain 1.25 vs walk 2.17 m NAVD88)
 RISE_L = (Y0 - YL) / 6    # curved stair: 6 risers
-YC = Y0 - 0.60            # lowered Curry walk east of the 4-step stair (court-29; BPDA terrain: Curry walk ~0.8 m below the rose)
-YP = Y0 + 0.15            # path through the SE planter: 1 riser up from the rose side, 5 risers up from the lowered Curry walk
-RISE2, RUN2 = 0.15, 0.35  # 4-step stair between the rose plaza and the lowered Curry walk
+# repair r4 (owner 2026-12-25: "the walk can be flat, it only has to be higher than the walks round the Student Center;
+# the whole plaza can be flat"): the Snell-side plaza (rose, walk along Snell's north face, island walk) is ONE level, Y0
+# (grade 0 + paving), and everything round Curry (lowered Curry walk, neck, canopy forecourt) is the terrain-r3 floor
+# -1.44 = Y0 - 1.51. The court is generated at its FINAL heights south of BAND_Z1 (court-delta.json is 0 there); north
+# of it (canopy forecourt, Hayden / Blackman tip) the r12 convention stays (built round Y0, lowered by DELTA = -1.51).
+YC = Y0 - 1.51            # r7 (owner: lower the box so the Richards mural stair is 9 risers again): ring = -1.44
+# was: YC = Y0 - 0.60            # r5 (photos win): Curry walk ring 4 risers (court-28) below the rose plaza = -0.53; the canopy landing
+                          # is 6 more risers down (court-25) = -1.45 ~ Lane A corridor -1.44 (court-delta D = YC - gnat)
+YP = Y0 + 0.15            # path through the SE planter: 1 riser up from the rose side, 10 risers up from the lowered Curry walk
+ST2_N, RUN2 = 10, 0.35    # r7: 10 risers x 0.151 (owner: add risers where there is a stair)  # r5: 4 stair between the rose plaza and the lowered Curry walk (court-28: 4 risers / 0.6 m; r4: 1.51 m)
+RISE2 = (Y0 - YC) / ST2_N
+BAND_Z0, BAND_Z1 = 69.0, 72.2   # r4: r12-convention forecourt (z < BAND_Z0) -> final-height court (z > BAND_Z1)
 
 # ------------------------------------------------------------------ plan (game x, z)
 AREA = [(86.0, 48.0), (94.8, 48.0), (101.7, 60.7), (102.3, 61.8), (107.7, 71.9), (100.6, 75.7), (97.9, 82.8), (109.4, 104.3),
@@ -79,6 +88,24 @@ SE_BED = [(93.0, 99.5), (94.2, 98.6), (96.4, 98.3)] + SE_NE + SE_S[1:-1] + [(92.
           (87.0, 113.8), (86.3, 112.3), (86.2, 111.2), (86.5, 109.7), (87.2, 108.8), (88.5, 107.8), (89.6, 106.8), (90.7, 105.5),
           (91.5, 104.0), (92.2, 102.3), (92.5, 100.7)]
 SE_ROSE0 = SE_BED.index((92.3, 114.2))      # start of the rose-facing (west) edge, for the boulders
+# r5 round 5 (coordinator decision, snell-33 + Snell r14 ramp): the planter is wrong, not Snell. Its south side is pulled
+# 2.5 m north (full shift south of z 112.5, tapering to 0 at z 108.5 so the path mouth / north edge keep their place),
+# then clipped to keep >= 2.5 m clear walk between its curb and the outer wall of Snell's low-wing ramp (lw* ramps,
+# read from Snell's plan, not edited) all the way from the Snell north walk to the Curry ring.
+def _se_pull(p, D=2.5, B=4.0):
+    return (p[0], round(p[1] - D * min(1.0, max(0.0, (p[1] - 108.5) / B)), 3))
+_SNU = json.load(open(os.path.join(REPO, 'src/world/b/core/_site/snell-undercroft-plan.json')))
+_fo, _fu, _fv = _SNU['frame']['o'], _SNU['frame']['u'], _SNU['frame']['v']
+_FW = lambda a, b: (_fo[0] + a * _fu[0] + b * _fv[0], _fo[1] + a * _fu[1] + b * _fv[1])
+SN_LW_RAMPS = unary_union([LineString([_FW(*r['a']), _FW(*r['b'])]).buffer(r['w'] / 2, cap_style='flat') for r in _SNU['ramps'] if r['name'].startswith('lw')])
+_se_rose_pt = _se_pull(SE_BED[SE_ROSE0])
+_seT = Polygon([_se_pull(q) for q in SE_BED]).buffer(0).difference(SN_LW_RAMPS.buffer(2.55)).buffer(0.3).buffer(-0.3)
+_seT = max(getattr(_seT, 'geoms', [_seT]), key=lambda g: g.area)
+_se_ccw0, _se_start = Polygon(SE_BED).exterior.is_ccw, SE_BED[0]
+SE_BED = [(round(x, 3), round(z, 3)) for x, z in list(_seT.simplify(0.02).exterior.coords)[:-1]]
+if Polygon(SE_BED).exterior.is_ccw != _se_ccw0: SE_BED = SE_BED[::-1]                  # same winding as before
+_i0 = min(range(len(SE_BED)), key=lambda i: math.dist(SE_BED[i], _se_start)); SE_BED = SE_BED[_i0:] + SE_BED[:_i0]   # same start
+SE_ROSE0 = min(range(len(SE_BED)), key=lambda i: math.dist(SE_BED[i], _se_rose_pt))
 KIDNEY = [(66.2, 112.2), (67.9, 114.0), (69.8, 115.5), (71.4, 116.5), (73.2, 117.2), (75.0, 117.2), (76.8, 116.8), (78.0, 115.4),
           (78.8, 113.7), (79.0, 112.5), (78.6, 110.7), (77.7, 109.2), (76.3, 108.2), (74.8, 107.0), (73.5, 105.5), (72.5, 103.9),
           (71.9, 102.2), (71.5, 100.4), (71.0, 99.3), (70.0, 98.6), (62.1, 97.5), (61.0, 98.0), (60.1, 99.0), (59.9, 100.8),
@@ -89,21 +116,39 @@ NB2 = [(89.4, 52.9), (92.8, 50.7), (95.6, 48.9), (97.0, 51.2), (89.8, 55.1), (89
 CDB = [(100.9, 70.3), (103.6, 68.9), (105.7, 72.5), (102.4, 74.4)]
 
 # --- sunken landing, curved stair, ramp (court-25/26)
-SC = (99.5, 62.2)                     # stair arc centre (BPDA groundplan arc r 4.4-6.4)
-SR0, SR1 = 4.4, 6.4
-SA0, SA1 = 97.0, 184.0                # degrees, atan2(dz, dx)
 FL0, FLT, FLN = np.array([102.3, 61.8]), np.array([0.4712, 0.8820]), np.array([-0.8820, 0.4712])   # Curry/Blackman facade line, outward normal
 FP = lambda s, o=0.0: FL0 + FLT * s + FLN * o
-RAMP_S0, RAMP_S1, RAMP_O0, RAMP_O1 = -3.2, 3.4, 0.25, 1.65
-CHEEK = [(98.65, 66.6), (101.13, 63.66)]   # cheek wall NW face (BPDA wall BOS-JUSAN/127SU), stops short of the ramp
-NBPATH = [(90.9, 57.05), (96.75, 54.05), (99.75, 59.35)]   # walk from the Hayden walk down to the landing (BPDA strip)
+# terrain r3 (owner 2026-12-25, shot 122: "the stair should face that door"): the arc centre sits in front of the canopy door
+# (FP 5.42 = door centre), so the 6 risers descend toward the door; the landing is the floor in front of it and the door
+# is at landing level again (court-26: threshold ~0.85 m below the plaza); the railed ramp along the Blackman/Curry wall
+# descends SOUTH to the door (court-26), the cheek wall / liriope bed between stair and door (CB) and the walk down from
+# the Hayden side are gone (the old landing corner is plaza now).
+# repair r4: r3's re-sited stair (centre in front of the door) did not match court-25 (camera on the landing at
+# (99.0, 62.0) sees the 6 risers rising SW toward Hayden's fire stair); back to the BPDA arc (court-25 pose verified), the
+# landing runs from the stair foot east along the facade to the canopy door (court-26: door at the lower level), the
+# ramp descends SOUTH along the wall (court-26) to the landing just north of the door, ~8 %.
+# r5 round 4 (owner, court-26): ONE circular arc wrapping the landing, centred ON the canopy door's centreline (s 5.45);
+# the 2 intermediate rails split it into 3 equal sections and the middle one is centred on that axis, square to it, so
+# door, landing and middle flight share one axis (BPDA curb arc: centre ~ s 7.2 o 1.2, r ~6.3, projected onto the axis).
+# The south section ends at the Curry door bed (CDB, cut back to the stair's south cheek), the north one at a sloping
+# liriope bed (NB3) between the stair and the facade walk (court-25 right, court-26 middle).
+DOOR_S = 5.45
+SR0, SR1 = 4.6, 6.6
+_SC_O = 1.2
+SC = tuple(float(v) for v in np.round(FL0 + FLT * DOOR_S + FLN * _SC_O, 3))
+_AX = math.degrees(math.atan2(FLN[1], FLN[0]))          # door axis direction (outward from the door) = 151.9 deg
+SA0, SA1 = round(_AX - 39.0, 2), round(_AX + 39.0, 2)  # degrees, atan2(dz, dx); 3 sections of 26 deg
+RAMP_S0, RAMP_S1, RAMP_O0, RAMP_O1 = -8.0, 3.0, 0.25, 1.65
+LAND_S1 = 7.3                          # landing along the facade up to here (door s 3.8 .. 7.1)
+CHEEK = None
+NBPATH = None
 # --- raised path across the SE planter (court-29 near stair / court-28 left stair)
 # round 9 (court-29 zoom): the east flight rises SW, square to the wall, from the mouth centre on the wall line; the rails
 # are seen side-on, their top runs continue level ~1 m on the landing; then the path bends W to the rose-side flight
 _MA, _MB = np.array((105.1, 106.75)), np.array((106.3, 108.2))
 RP_F = (_MA + _MB) / 2; _ch = (_MB - _MA) / np.linalg.norm(_MB - _MA); RP_AX = np.array([-_ch[1], _ch[0]])   # into the bed (SW)
 RP_DRUM = tuple(RP_F + _ch * 1.45)                  # round granite drum on the near (Curry-side) cheek
-RPATH = [(93.2, 101.0), tuple(np.round(RP_F + RP_AX * 3.0, 3)), tuple(np.round(RP_F, 3))]
+RPATH = [(93.2, 101.0), tuple(np.round(RP_F + RP_AX * 3.7, 3)), tuple(np.round(RP_F, 3))]   # r4: east leg 3.7 m (10-riser flight)
 RPATH_W = 2.0
 
 
@@ -113,7 +158,9 @@ def arc(c, r, a0, a1, n):
 
 def ramp_y(x, z):
     s = float(np.dot(np.array([x, z]) - FL0, FLT))
-    t = min(1.0, max(0.0, (RAMP_S1 - s) / (RAMP_S1 - RAMP_S0)))
+    # r6 (owner: the box round Curry is one level; the corridor is raised to the ring, -0.53): the railed ramp along the
+    # wall descends SOUTH again from the corridor / forecourt level (built Y0) to the landing (YL) north of the door (court-26)
+    t = min(1.0, max(0.0, (s - RAMP_S0) / (RAMP_S1 - RAMP_S0)))
     return Y0 - (Y0 - YL) * t
 
 
@@ -124,8 +171,6 @@ def stair_y(x, z):
     return YL + k * RISE_L if r < SR1 else Y0
 
 
-NBL = [0.0]
-for i in range(1, len(NBPATH)): NBL.append(NBL[-1] + math.dist(NBPATH[i - 1], NBPATH[i]))
 
 
 def nbpath_y(x, z):
@@ -133,13 +178,27 @@ def nbpath_y(x, z):
     return Y0 - (Y0 - YL) * min(1, max(0, d / ln.length))
 
 
-LANDING = Polygon(arc(SC, SR0, SA1, SA0, 24) + [(101.2, 63.6), tuple(FP(-3.2, RAMP_O1)), (98.85, 60.65), (95.2, 62.3)]).buffer(0)
+_WEDGE = Polygon([SC] + arc(SC, 14.0, SA0, SA1, 24))
+_FACE_HALF = Polygon([tuple(FP(-12, 0)), tuple(FP(14, 0)), tuple(FP(14, 14)), tuple(FP(-12, 14))])
+CDB = [tuple(map(float, q)) for q in list(Polygon(CDB).difference(_WEDGE).buffer(0).exterior.coords)[:-1]]   # r5: cut to the stair's south cheek
+_CDB_NE = (103.6, 68.9)
+_LAND_S = Polygon([tuple(FP(-12, -1)), tuple(FP(LAND_S1 - 0.15, -1)), tuple(FP(LAND_S1 - 0.15, 14)), tuple(FP(-12, 14))])
+LANDING = Point(SC).buffer(SR0, 96).intersection(_FACE_HALF).intersection(_LAND_S.union(_WEDGE)).difference(Polygon(CDB)).buffer(0)
+if not isinstance(LANDING, Polygon): LANDING = max(LANDING.geoms, key=lambda g: g.area)
+L_SOUTH = [_CDB_NE, tuple(FP(LAND_S1 - 0.15, 0.0))]          # landing edge toward the Curry walk (S of the door): retaining face + cap
+# NB3: liriope bank north of the stair, sloping from the plaza (outer arc) down to a low curb on the landing (inner arc)
+NB3 = Point(SC).buffer(SR1 + 0.3, 96).difference(Point(SC).buffer(SR0, 96)).difference(_WEDGE).intersection(
+    Polygon([tuple(FP(-12, RAMP_O1 + 0.15)), tuple(FP(DOOR_S, RAMP_O1 + 0.15)), tuple(FP(DOOR_S, 14)), tuple(FP(-12, 14))])).buffer(0)
+NB3 = max(getattr(NB3, 'geoms', [NB3]), key=lambda g: g.area) if not isinstance(NB3, Polygon) else NB3
+NB3 = [tuple(map(float, q)) for q in list(NB3.simplify(0.03).exterior.coords)[:-1]]
+def nb3_y(x, z):
+    return YL + (Y0 - YL) * min(1.0, max(0.0, (math.hypot(x - SC[0], z - SC[1]) - SR0) / (SR1 - SR0)))
+L_NORTH = None
 STAIRBAND = Polygon(arc(SC, SR1, SA0, SA1, 36) + arc(SC, SR0, SA1, SA0, 36))
 RAMP = Polygon([tuple(FP(RAMP_S0, RAMP_O0)), tuple(FP(RAMP_S1, RAMP_O0)), tuple(FP(RAMP_S1, RAMP_O1)), tuple(FP(RAMP_S0, RAMP_O1))])
-NBP = LineString(NBPATH).buffer(0.6, cap_style='flat', join_style='mitre')
-FOOT = Polygon([tuple(FP(RAMP_S0 - 0.3, RAMP_O0)), tuple(FP(RAMP_S0, RAMP_O0)), tuple(FP(RAMP_S0, RAMP_O1)), (99.15, 59.75), (99.3, 59.2)]).buffer(0)
-CB = Polygon([(98.85, 66.95), (101.4, 63.95), tuple(FP(1.0, RAMP_O1)), tuple(FP(RAMP_S1, RAMP_O1)), (100.2, 68.3)]).buffer(0)  # liriope bed between cheek wall and ramp
-SUNK = unary_union([LANDING, STAIRBAND, RAMP, NBP, FOOT]).buffer(0.02).buffer(-0.02)
+NBP = Polygon()
+FOOT = Polygon()
+SUNK = unary_union([LANDING, STAIRBAND, RAMP, NBP, FOOT, Polygon(NB3)]).buffer(0.02).buffer(-0.02)
 
 # --- Snell Library edge (snell-library.js owner, _site/snell-undercroft-plan.json frame): the court stops at their NW
 # entry stair foot and their low-wing ADA ramp; the paving tapers from Y0 to 0.0 (their stair foot) within 1 m.
@@ -151,15 +210,31 @@ SNELL_CUT = unary_union([SN_STAIR, SN_RAMP]).buffer(0)
 SN_TAPER = 1.0
 
 # --- lowered Curry walk ("pocket") east of the 4-step stair; flat at YC in F2, ramps back to Y0 within PK_RAMP
-ST2_X0, ST2_N = 94.6, 4                      # stair top edge (rose side), risers every RUN2 eastward (court-28 locator)
+ST2_X1 = 95.65                               # bottom riser (court-28 locator); x >= ST2_X1 is the walk at YC
+ST2_X0 = ST2_X1 - (ST2_N - 1) * RUN2          # r4: 10 risers, the top moves west to x 92.5 (rose band at x ~92.0)
 ST2_Z0, ST2_Z1 = 94.6, 97.4                   # 2.8 m wide between low brick cheek blocks (court-28: narrow stair, rails both sides)
-ST2_X1 = ST2_X0 + (ST2_N - 1) * RUN2          # bottom riser; x >= ST2_X1 is the walk at YC
 # flat bottom starts at the stair foot / south of the island: the walk beside the island slopes down to it (court-28:
 # island curb low at the camera, walk falling toward the stair foot)
 F2 = Polygon([(ST2_X1, 93.8), (98.5, 93.0), (101.5, 89.6), (108.8, 103.2), (112.1, 102.6), (112.1, 112.35), (111.2, 112.8), (107.5, 110.4), (104.5, 110.2), (ST2_X1, 100.8)])
 PK_RAMP = 7.0
-MASK2 = Polygon([(ST2_X1, 101.0), (ST2_X1, 94.5), (94.5, 94.45), (94.5, 82.7), (93.8, 76.0), (103.0, 74.0), (125.0, 80.0), (125.0, 130.0), (100.0, 130.0), (92.0, 113.5), (93.0, 106.0)])
-# round 7: MASK2 west edge follows the trimmed island (x 94.5), so the walk strip beside it is capped too (court-28 dark wedge)
+# repair r4: the low zone, generated at final heights. A = east of the island-walk divider / island / stair (neck lane,
+# walk along the island's east curb, lowered Curry walk round the West Addition and the SW tip, out to x 112.1)
+SLZ_A = Polygon([(95.5, BAND_Z1), (112.5, BAND_Z1), (112.5, 113.2), (ST2_X1, 101.0), (ST2_X1, 94.5), (94.6, 94.45), (94.6, 82.05), (95.0, 77.0)])
+# walk along Snell's north face (snell-33): flat at Y0 from Snell's NW stair / round planter to Snell-frame u 16.4 (2 m
+# level in front of the low-wing ADA ramp, u 18.4), then ONE straight ramp east down to the lowered Curry walk at u 0
+# (1.51 m over 16.4 m, 9.2 %), retained by the SE planter wall on the north and a base course on Snell's face
+CORR_U0, CORR_U1 = 0.0, 16.4
+# walk west of the island (court-27): ONE straight-run ramp from the neck lane (YC at z 72.2) up to the rose plaza
+RN_PATH = [(94.1, BAND_Z1), (94.1, 74.8), (93.7, 79.0), (91.6, 83.6), (88.6, 89.2)]
+DV = [(95.5, BAND_Z1), (95.0, 77.0), (94.6, 82.05)]          # retaining edge + rail between that ramp and the neck lane
+_rnl = LineString(RN_PATH)
+RN_RAMP = 99.0    # r7: the whole island walk is ONE long ramp (owner: no short ramps), capped to the path length below  # r5: 8.0 court-26/28 show the island walk level with the ring; it climbs to the rose plaza only over its last 8 m (7.5 %)
+RN_RAMP = min(RN_RAMP, _rnl.length)
+def rn_y(x, z):
+    return YC + (Y0 - YC) * min(1.0, max(0.0, (_rnl.project(Point(x, z)) - (_rnl.length - RN_RAMP)) / RN_RAMP))
+def gnat(z):
+    """r4 native court height of the Curry-side floor: r12 Y0 north of BAND_Z0 (lowered by DELTA -1.51), YC from BAND_Z1"""
+    return Y0 + (YC - Y0) * min(1.0, max(0.0, (z - BAND_Z0) / (BAND_Z1 - BAND_Z0)))
 
 # ------------------------------------------------------------------ mesh accumulation
 MATS = {}   # name -> {v:[], f:[], uv:[], col:[]}
@@ -276,7 +351,7 @@ def planter(ring, wall_t, cap_y, soil_y, brick=True, cap_w=None, open_edges=None
 
 def bump(x, z):   # lumpy bark mulch (a few cm)
     return 0.025 * (math.sin(x * 4.1 + z * 1.3) * math.sin(z * 3.7 - x * 0.9) + 0.6 * math.sin(x * 9.3 + 2.0) * math.sin(z * 8.1 + 1.0))
-def curb(ring, h, w=0.2, soil_dy=0.04, yfn=None, mat='granite', lumpy=False):
+def curb(ring, h, w=0.2, soil_dy=0.04, yfn=None, mat='granite', lumpy=False, base=None):
     """low granite curb inside the ring (top follows yfn(x,z)+h); bed soil just under the curb top"""
     yfn = yfn or (lambda x, z: Y0)
     inner = offset_ring(ring, -w)
@@ -287,7 +362,8 @@ def curb(ring, h, w=0.2, soil_dy=0.04, yfn=None, mat='granite', lumpy=False):
         a, b = pts[i], pts[i + 1]
         ya, yb = yfn(*a), yfn(*b)
         side = -1 if ccw else 1
-        A0, B0, B1, A1 = (a[0], min(ya, yb) - 0.3, a[1]), (b[0], min(ya, yb) - 0.3, b[1]), (b[0], yb + h, b[1]), (a[0], ya + h, a[1])
+        yb0 = min(ya, yb) - 0.3 if base is None else base      # r4: base = retaining face down to the lower walk
+        A0, B0, B1, A1 = (a[0], yb0, a[1]), (b[0], yb0, b[1]), (b[0], yb + h, b[1]), (a[0], ya + h, a[1])
         L = math.dist(a, b)
         if side > 0: add_quad(mat, A0, B0, B1, A1, (0, 0), (L / 1.5, 0), (L / 1.5, 0.3), (0, 0.3))
         else: add_quad(mat, B0, A0, A1, B1, (L / 1.5, 0), (0, 0), (0, 0.3), (L / 1.5, 0.3))
@@ -434,11 +510,11 @@ area = Polygon(AREA).buffer(0).difference(SNELL_CUT)
 if not isinstance(area, Polygon): area = max(area.geoms, key=lambda g: g.area)
 rose = Point(ROSE_C).buffer(ROSE_R, 96)
 roseband = Point(ROSE_C).buffer(ROSE_R + 0.35, 96).difference(rose)
-beds = {k: Polygon(v).buffer(0) for k, v in dict(N_BED=N_BED, HB=HB, ISLAND=ISLAND, SE_BED=SE_BED, KIDNEY=KIDNEY, NB1=NB1, NB2=NB2, CDB=CDB).items()}
-beds['CB'] = CB
-cheek_poly = LineString(CHEEK).buffer(0.35, single_sided=True)   # wall body on the SE side of its NW face
+beds = {k: Polygon(v).buffer(0) for k, v in dict(N_BED=N_BED, HB=HB, ISLAND=ISLAND, SE_BED=SE_BED, KIDNEY=KIDNEY, NB1=NB1, NB2=NB2, CDB=CDB, NB3=NB3).items()}
+cheek_poly = Polygon()
 bedU = unary_union(list(beds.values()))
-rpath = LineString(RPATH).buffer(RPATH_W / 2, cap_style='flat', join_style='mitre').intersection(beds['SE_BED'].buffer(0.6))
+_rp_d0 = (np.array(RPATH[1]) - np.array(RPATH[0])) / np.linalg.norm(np.array(RPATH[1]) - np.array(RPATH[0]))   # r5 round 5: + 1.5 m approach at the west end (W6)
+rpath = LineString([tuple(np.array(RPATH[0]) - _rp_d0 * 1.5)] + list(RPATH)).buffer(RPATH_W / 2, cap_style='flat', join_style='mitre').intersection(beds['SE_BED'].buffer(0.6))
 
 # 1) paving at Y0: area minus beds, rose, sunken zone, cheek wall
 # lowered Curry walk + 4-step stair (court-29)
@@ -446,19 +522,45 @@ _bedsB = unary_union([beds[k] for k in ('ISLAND', 'SE_BED')])
 STAIR2 = Polygon([(ST2_X0, ST2_Z0), (ST2_X1, ST2_Z0), (ST2_X1, ST2_Z1), (ST2_X0, ST2_Z1)]).intersection(area).difference(_bedsB).difference(rpath)
 CHEEKS2 = Polygon([(ST2_X0, 92.0), (ST2_X1, 92.0), (ST2_X1, 100.6), (ST2_X0, 100.6)]).intersection(area).difference(_bedsB).difference(rpath).difference(STAIR2.buffer(0.001))
 STAIR2 = max(STAIR2.geoms, key=lambda g: g.area) if not isinstance(STAIR2, Polygon) else STAIR2
-POCKET = F2.buffer(PK_RAMP).intersection(MASK2).intersection(area).difference(bedU).difference(rpath).difference(STAIR2).difference(CHEEKS2).difference(SUNK).buffer(0)
+CORRP = Polygon([SNW(CORR_U0 - 1.5, -7.0), SNW(CORR_U1, -7.0), SNW(CORR_U1, 2.5), SNW(CORR_U0 - 1.5, 2.5)])
+_rn_poly = Polygon([(92.4, BAND_Z1), (95.5, BAND_Z1), (95.0, 77.0), (94.6, 82.05), (93.6, 82.7), (89.2, 88.8), (89.05, 90.2), (84.5, 90.2), (86.31, 87.12), (91.96, 79.47), (92.75, 78.2), (93.2, 77.0), (93.3, 75.7), (93.1, 74.3)])
+RNP = _rn_poly.intersection(area).difference(bedU).difference(rose.buffer(0.35)).buffer(0)
+NORTHZ = Polygon([(70, 40), (120, 40), (120, BAND_Z1), (70, BAND_Z1)])
+# r5: Lane A corridor link north of NB1 (Hayden E face .. Blackman tip .. the landing walk) stays at the corridor level
+# (built YL -> final -1.45); a granite retaining edge + rail from Hayden's face to NB1's west tip, NB1's north face is a cheek
+NTIP = Polygon([(80, 40), (104, 40), tuple(FP(RAMP_S0 + 1.0, RAMP_O1 + 0.3)), tuple(FP(RAMP_S0 + 0.6, RAMP_O1 + 1.2)), (96.45, 54.95), (91.45, 57.6),
+                (90.8, 58.5), (80, 58.5)]).difference(Polygon(AREA).buffer(0).difference(Polygon([(80, 40), (104, 40), (104, 59), (80, 59)]))).buffer(0)
+# (not clipped to the court area on its west side: the link runs on to Hayden's face / Lane A's corridor)
+NTIP_EDGE = [(82.45, 58.5), (90.8, 58.5)]
+LOWZ = unary_union([NORTHZ.intersection(area), SLZ_A, CORRP, RNP])
+POCKET = LOWZ.intersection(area).difference(bedU).difference(rpath).difference(STAIR2).difference(CHEEKS2).difference(SUNK).buffer(0)
 POCKET = unary_union([g for g in getattr(POCKET, 'geoms', [POCKET]) if g.area > 0.5])
 
 
+def corr_u(x, z):
+    return (x - SN_O[0]) * SN_U[0] + (z - SN_O[1]) * SN_U[1]
+
+
+def corr_y(x, z):
+    return YC + (Y0 - YC) * min(1.0, max(0.0, (corr_u(x, z) - CORR_U0) / (CORR_U1 - CORR_U0)))
+
+
+_CORRPp, _RNPb = CORRP.buffer(0.02), RNP.buffer(0.02)
 def pocket_y(x, z):
+    """r4 native height of the low zone (final south of BAND_Z1): stair, Snell-walk ramp, island-walk ramp, band, floor"""
+    if NTIP.buffer(0.02).contains(Point(x, z)): return Y0     # r6: corridor link at the corridor level (built Y0 -> -0.53)
     if ST2_X0 - 1e-6 <= x < ST2_X1 and STAIR2.buffer(1e-3).contains(Point(x, z)):
         return Y0 - RISE2 * (math.floor((x - ST2_X0) / RUN2) + 1)
-    d = F2.distance(Point(x, z))
-    return YC + (Y0 - YC) * min(1.0, d / PK_RAMP)
+    P = Point(x, z)
+    if _CORRPp.contains(P): return corr_y(x, z)
+    if _RNPb.contains(P): return rn_y(x, z)
+    return gnat(z)
 
 
 def snell_y(x, z):
-    return Y0 * min(1.0, SNELL_CUT.distance(Point(x, z)) / SN_TAPER)
+    # r5 round 4 (Snell r14): Snell's stair foot / ramp end are at the plaza level now -> no taper to 0.0 (it left a
+    # 0.24 step at the stair's west end)
+    return Y0
 
 
 def ground_y(x, z):
@@ -505,123 +607,156 @@ for g in getattr(CHEEKS2, 'geoms', [CHEEKS2]):
     for a_, b_ in zip(list(g.exterior.coords)[:-1], list(g.exterior.coords)[1:]):
         coll([a_, b_], YC, Y0 + 0.1)
 # Curry facade plinth along the lowered walk (Curry's walls stop at y=0)
-for a, b in (((97.9, 82.8), (109.4, 104.3)), ((109.4, 104.3), (112.1, 102.87))):
-    wall_run('granite', a, b, YC - 0.05, Y0 + 0.01, 1, (1, 1, 1), 0, 0.66, 0.66)
+# repair r4: gone - court-29 shows Curry's glass / piers standing on the walk; Curry's own base is lowered to the walk
+# (research/buildings/curry-student-center/curry_base_r4.py) instead of a granite skirt in front of it
 # round 11: east end of the lowered walk (x 112.1, issue 12): granite face up to grade, facing west, and its collider
-wall_run('granite', (112.1, 102.87), (112.1, 112.3), YC - 0.05, Y0 + 0.01, 1, (1, 1, 1), 0, 0.66, 0.66)
-coll([(112.1, 102.87), (112.1, 112.3)], YC, Y0 + 0.05)
+# terrain r3: no face / collider at x 112.1 any more (the sculpture court is lowered to the same floor, owner shot 123)
 # round 11: flat granite strip (0.5 m, plus the 0.32 m cap = the photo's 0.7 m pale band) along the N_BED east face (court-27 right side)
+# r4: it follows the island-walk ramp
 _nbs = LineString(NB_STRIP).offset_curve(-0.25).buffer(0.25, cap_style='flat', join_style='mitre')   # 0.5 m, east of the 0.32 cap
 _nbs = _nbs.intersection(area).difference(bedU).buffer(0)
-flat_poly('granite', _nbs, lambda x, z: Y0 + 0.012, lambda x, z: (x / 1.5, -z / 1.5))
+flat_poly_grid('granite', _nbs, lambda x, z: rn_y(x, z) + 0.012, 0.5, lambda x, z: (x / 1.5, -z / 1.5))
 # rose: concentric pavers + flush granite band
 flat_poly('rose', rose, lambda x, z: Y0 + 0.004, lambda x, z: ((x - ROSE_C[0]) / (2 * ROSE_R) + 0.5, -(z - ROSE_C[1]) / (2 * ROSE_R) + 0.5))
 flat_poly('granite', roseband, lambda x, z: Y0 + 0.004, lambda x, z: (x / 1.5, -z / 1.5))
 
 # 2) sunken zone: landing, curved stair, ramp, walk down, cheek wall, retaining faces
-flat_poly('pave', LANDING.union(FOOT).difference(STAIRBAND).buffer(0), lambda x, z: YL)
+# r5 round 4: the door-axis stair / landing reach into the forecourt band (z 69..72.2) where court_delta3 shifts by
+# YC - gnat(z) instead of YC - Y0: everything of the sunken zone is built + GB(x, z) so its FINAL heights stay level
+def GB(x, z):
+    return gnat(z) - Y0
+def wrg(a, b, y0, y1, side):
+    wall_run2('granite', a, b, lambda x, z: y0 + GB(x, z), lambda x, z: y1 + GB(x, z), side, 0.66, 0.66, 0.5)
+flat_poly_grid('pave', LANDING.union(FOOT).difference(STAIRBAND).buffer(0), lambda x, z: YL + GB(x, z), 0.5, lambda x, z: (x / 4, -z / 4))
 for k in range(6):   # treads k=0..5: tread k at YL + (k)*rise? -> tread between r_k and r_k+1 has height YL + k*RISE (k=0 is landing)
     r0, r1 = SR0 + k * (SR1 - SR0) / 6, SR0 + (k + 1) * (SR1 - SR0) / 6
     band = Polygon(arc(SC, r1, SA0, SA1, 40) + arc(SC, r0, SA1, SA0, 40))
     y = YL + (k + 1) * RISE_L if k < 5 else Y0     # top surface of each step block
     yk = YL + (k + 1) * RISE_L
-    flat_poly('granite', band, lambda x, z, yk=yk: yk, lambda x, z: (x / 1.5, -z / 1.5))
+    flat_poly('granite', band, lambda x, z, yk=yk: yk + GB(x, z), lambda x, z: (x / 1.5, -z / 1.5))
     # riser at r0 facing the landing (inward, toward the arc centre)
     pts = arc(SC, r0, SA0, SA1, 40)
     for i in range(len(pts) - 1):
-        wall_run('granite', pts[i], pts[i + 1], yk - RISE_L, yk, 1, (1, 1, 1), 0, 0.66, 0.66)   # normal faces the arc centre
+        wrg(pts[i], pts[i + 1], yk - RISE_L, yk, 1)   # normal faces the arc centre
     # side faces at both stair ends (down to landing level, hidden by cheeks where walls stand)
     for a_deg, side in ((SA0, -1), (SA1, 1)):
         p0 = (SC[0] + r0 * math.cos(math.radians(a_deg)), SC[1] + r0 * math.sin(math.radians(a_deg)))
         p1 = (SC[0] + r1 * math.cos(math.radians(a_deg)), SC[1] + r1 * math.sin(math.radians(a_deg)))
-        wall_run('granite', p0, p1, YL, yk, side, (1, 1, 1), 0, 0.66, 0.66)
+        wrg(p0, p1, YL - 0.3, Y0 + 0.15, side)   # r3: cheek faces up to the plaza
+        wrg(p1, p0, YL - 0.3, Y0 + 0.15, side)
 # the top tread k=5 is Y0 - flush with the walk. Granite curb nosing ring along the stair top (court-26 curve)
-top_curb = Polygon(arc(SC, SR1 + 0.3, SA0 - 2, SA1, 40) + arc(SC, SR1, SA1, SA0 - 2, 40))
-flat_poly('granite', top_curb, lambda x, z: Y0 + 0.01, lambda x, z: (x / 1.5, -z / 1.5))
-# ramp (planar) + its side faces down to the landing on the open (west) side, plinth under the facade
+top_curb = Polygon(arc(SC, SR1 + 0.3, SA0, SA1, 40) + arc(SC, SR1, SA1, SA0, 40))
+flat_poly('granite', top_curb, lambda x, z: Y0 + 0.01 + GB(x, z), lambda x, z: (x / 1.5, -z / 1.5))
+# ramp (planar) descending S to the landing; the plaza stays at Y0 on its open (west) side: retaining face from the ramp
+# up to a granite cap, rail on the cap; inner upstand along the wall follows the ramp
 flat_poly('pave', RAMP, ramp_y)
-for s0, s1 in ((RAMP_S0, 1.0),):
-    for o in (RAMP_O1,):
-        n = 12
-        for i in range(n):
-            sa, sb = s0 + (s1 - s0) * i / n, s0 + (s1 - s0) * (i + 1) / n
-            a, b = FP(sa, o), FP(sb, o)
-            wall_run('granite', tuple(a), tuple(b), YL - 0.02, ramp_y(*a), 1, (1, 1, 1), 0, 0.66, 0.66)
-# low granite upstand along both ramp edges (to carry the rails)
-for o0, o1 in ((RAMP_O0 - 0.15, RAMP_O0), (RAMP_O1, RAMP_O1 + 0.15)):
-    for i in range(16):
-        sa, sb = RAMP_S0 + (RAMP_S1 - RAMP_S0) * i / 16, RAMP_S0 + (RAMP_S1 - RAMP_S0) * (i + 1) / 16
-        q = Polygon([tuple(FP(sa, o0)), tuple(FP(sb, o0)), tuple(FP(sb, o1)), tuple(FP(sa, o1))])
-        flat_poly('granite', q, lambda x, z: ramp_y(x, z) + 0.12, lambda x, z: (x / 1.5, -z / 1.5))
+# repair r4: the ground west of the ramp is the forecourt (Y0) north of the landing and the landing (YL) beside it: one
+# granite wall along the ramp's west edge from the lower side up to 0.12 above the higher side, cap on top
+_LANDp = LANDING.buffer(0.05)
+_NB3p = Polygon(NB3).buffer(0.3)
+def ramp_west_y(s):
+    q = FP(s, RAMP_O1 + 0.4)
+    return YL if _LANDp.contains(Point(*q)) else nb3_y(*q) + 0.15 if _NB3p.contains(Point(*q)) else Y0
+for i in range(32):
+    sa, sb = RAMP_S0 + (RAMP_S1 - RAMP_S0) * i / 32, RAMP_S0 + (RAMP_S1 - RAMP_S0) * (i + 1) / 32
+    a, b = FP(sa, RAMP_O1), FP(sb, RAMP_O1); gw = ramp_west_y((sa + sb) / 2)
+    yb_ = min(ramp_y(*a), ramp_y(*b), gw) - 0.02; yt_ = max(ramp_y(*a), ramp_y(*b), gw) + 0.12
+    for a_, b_ in ((a, b), (FP(sa, RAMP_O1 + 0.15), FP(sb, RAMP_O1 + 0.15))):
+        wall_run('granite', tuple(a_), tuple(b_), yb_, yt_, 1, (1, 1, 1), 0, 0.66, 0.66)
+        wall_run('granite', tuple(b_), tuple(a_), yb_, yt_, 1, (1, 1, 1), 0, 0.66, 0.66)
+    q = Polygon([tuple(FP(sa, RAMP_O1)), tuple(FP(sb, RAMP_O1)), tuple(FP(sb, RAMP_O1 + 0.15)), tuple(FP(sa, RAMP_O1 + 0.15))])
+    flat_poly('granite', q, lambda x, z, yt_=yt_: yt_, lambda x, z: (x / 1.5, -z / 1.5))
+for i in range(16):
+    sa, sb = RAMP_S0 + (RAMP_S1 - RAMP_S0) * i / 16, RAMP_S0 + (RAMP_S1 - RAMP_S0) * (i + 1) / 16
+    q = Polygon([tuple(FP(sa, RAMP_O0 - 0.15)), tuple(FP(sb, RAMP_O0 - 0.15)), tuple(FP(sb, RAMP_O0)), tuple(FP(sa, RAMP_O0))])
+    flat_poly('granite', q, lambda x, z: ramp_y(x, z) + 0.12, lambda x, z: (x / 1.5, -z / 1.5))
+# NB1 bank retaining edge to the landing (granite cheek, court-25 right) and NB1 face along the stair's north end (v4)
+# r5 round 4 (court-25): no tall cheek on the landing side any more; NB1's groundcover bank slopes down to a low granite
+# curb (0.15) over the landing (nb1_y), as in the photo
+wall_run('granite', NB1[2], tuple(FP(-3.2, RAMP_O1 + 0.15)), YL - 0.02, Y0 + 0.2, 1, (1, 1, 1), 0, 0.66, 0.66)
+wall_run('granite', tuple(FP(-3.2, RAMP_O1 + 0.15)), NB1[2], YL - 0.02, Y0 + 0.2, 1, (1, 1, 1), 0, 0.66, 0.66)
+# landing edge toward the forecourt (S, court-26 curb from the stair end to the door side): granite retaining face + cap
+for L_ in (L_SOUTH,):
+    wrg(L_[0], L_[1], YL - 0.3, Y0 + 0.15, 1)
+    wrg(L_[1], L_[0], YL - 0.3, Y0 + 0.15, 1)
+    flat_poly('granite', LineString(L_).buffer(0.12, cap_style='flat'), lambda x, z: Y0 + 0.15 + GB(x, z), lambda x, z: (x / 1.5, -z / 1.5))
 # facade plinth (Curry/Blackman wall bottoms stop at y=0): granite face from the landing up to grade
-for i in range(10):
-    sa, sb = RAMP_S0 - 0.6 + (RAMP_S1 + 0.6) * i / 10, RAMP_S0 - 0.6 + (RAMP_S1 + 0.6) * (i + 1) / 10
+# repair r4: gone - the buildings' walls are extended down to the landing instead (wall_extend_r4.py); a122 showed the
+# light granite skirt as a white wall along the ramp
+for i in ([] if True else range(20)):
+    sa, sb = RAMP_S0 - 0.6 + (LAND_S1 + 0.9 - RAMP_S0) * i / 20, RAMP_S0 - 0.6 + (LAND_S1 + 0.9 - RAMP_S0) * (i + 1) / 20
+    if sb > 3.55 and sa < 7.35: continue          # repair r4: not across the canopy doors (a122: block in front of the door)
     wall_run('granite', tuple(FP(sb, 0.02)), tuple(FP(sa, 0.02)), YL - 0.05, Y0 + 0.02, 1, (1, 1, 1), 0, 0.66, 0.66)
-# walk down from the Hayden walk to the landing
-nbp = NBP.difference(LANDING).difference(FOOT)
-ln = LineString(NBPATH)
-for i in range(24):   # thin slices so the slope is piecewise planar
-    d0, d1 = ln.length * i / 24, ln.length * (i + 1) / 24
-    sl = shapely.ops.substring(ln, d0, d1).buffer(0.6, cap_style='flat', join_style='mitre').intersection(nbp)
-    y0_, y1_ = Y0 - (Y0 - YL) * d0 / ln.length, Y0 - (Y0 - YL) * d1 / ln.length
-    flat_poly('pave', sl, lambda x, z, d0=d0, y0_=y0_, y1_=y1_: y0_ + (y1_ - y0_) * min(1, max(0, (ln.project(Point(x, z)) - d0) / (d1 - d0 + 1e-9))))
-    # retaining faces on both sides of the walk (beds stay at walk level)
-    for side in (-0.6, 0.6):
-        sub = shapely.ops.substring(ln, d0, d1).offset_curve(side)
-        cs = list(sub.coords)
-        if len(cs) >= 2:
-            a, b = cs[0], cs[-1]
-            wall_run('granite', a, b, min(y0_, y1_) - 0.02, Y0 + 0.17, 1 if side > 0 else -1, (1, 1, 1), 0, 0.66, 0.66)
-            wall_run('granite', b, a, min(y0_, y1_) - 0.02, Y0 + 0.17, 1 if side > 0 else -1, (1, 1, 1), 0, 0.66, 0.66)
-# cheek wall (granite-capped, court-25 left): from the landing up to just above the walk
-cw = cheek_poly
-ring_wall('brickwall', list(cw.exterior.coords)[:-1], YL - 0.02, Y0 + 0.02, True, 0.5, 1.0)
-flat_poly('granite', cw.buffer(0.04, join_style='mitre'), lambda x, z: Y0 + 0.1, lambda x, z: (x / 1.5, -z / 1.5))
-ring_wall('granite', list(cw.buffer(0.04, join_style='mitre').exterior.coords)[:-1], Y0 + 0.02, Y0 + 0.1, True, 0.66, 0.66)
-# NB1 bank retaining edge to the landing (granite cheek, court-25 right) and NB1 face along the stair's north end
-for a, b in ((NB1[3], NB1[4]), (NB1[2], NB1[3])):
-    wall_run('granite', a, b, YL - 0.02, Y0 + 0.2, -1 if Polygon(NB1).exterior.is_ccw else 1, (1, 1, 1), 0, 0.66, 0.66)
-    wall_run('granite', b, a, YL - 0.02, Y0 + 0.2, -1 if Polygon(NB1).exterior.is_ccw else 1, (1, 1, 1), 0, 0.66, 0.66)
 
 # rails (stainless, looped ends): 2 intermediate + both cheeks on the curved stair, ramp both sides, cheek top, NB1 edge, walk down
 def stair_rail(a_deg, inset=0.0):
     a = math.radians(a_deg)
     p = [(SC[0] + r * math.cos(a), SC[1] + r * math.sin(a)) for r in (SR0 - 0.25, SR1 + 0.35)]
-    yfn = lambda x, z: YL + (Y0 - YL) * min(1, max(0, (math.hypot(x - SC[0], z - SC[1]) - SR0) / (SR1 - SR0)))
+    yfn = lambda x, z: YL + (Y0 - YL) * min(1, max(0, (math.hypot(x - SC[0], z - SC[1]) - SR0) / (SR1 - SR0))) + GB(x, z)
     rail(p, yfn, 0.9)
     coll([p[0], p[1]], YL, Y0 + 1.0)
-for ad in (126.0, 155.0):
+for ad in (SA0 + (SA1 - SA0) / 3, SA0 + 2 * (SA1 - SA0) / 3):
     stair_rail(ad)
 stair_rail(SA1 - 3.0)
-rail([CHEEK[0], CHEEK[1]], lambda x, z: Y0 + 0.1, 0.85, posts=[0.05, 0.5, 0.95])
+stair_rail(SA0 + 3.0)
 rail([tuple(FP(RAMP_S0 + 0.2, RAMP_O0 - 0.07)), tuple(FP(RAMP_S1 - 0.2, RAMP_O0 - 0.07))], lambda x, z: ramp_y(x, z) + 0.12, 0.85, posts=[0.05, 0.35, 0.65, 0.95])
-rail([tuple(FP(RAMP_S0 + 0.2, RAMP_O1 + 0.07)), tuple(FP(RAMP_S1 - 0.2, RAMP_O1 + 0.07))], lambda x, z: ramp_y(x, z) + 0.12, 0.85, posts=[0.05, 0.35, 0.65, 0.95])
-rail([(98.6, 60.8), (95.6, 62.2)], lambda x, z: Y0 + 0.2, 0.85)
-rail(LineString(NBPATH).offset_curve(-0.5).coords[:], nbpath_y, 0.9, posts=[0.03, 0.5, 0.97])
+rail([tuple(FP(RAMP_S0 + 0.2, RAMP_O1 + 0.07)), tuple(FP(RAMP_S1 - 0.1, RAMP_O1 + 0.07))], lambda x, z: max(ramp_y(x, z), ramp_west_y(float(np.dot(np.array([x, z]) - FL0, FLT)))) + 0.12, 0.9, posts=[0.05, 0.3, 0.55, 0.8, 0.95])
+# r5: NB1 north / west cheek over the corridor link, retaining edge Hayden -> NB1 (granite, cap, rail, collider)
+# r6: gone - the corridor link is at the forecourt level now (NB1's own curb stays)
+for a_, b_ in ([] if True else zip([NB1[2], NB1[1], NB1[0], NB1[9]], [NB1[1], NB1[0], NB1[9], NB1[8]])):
+    wall_run('granite', a_, b_, YL - 0.02, Y0 + 0.2, 1, (1, 1, 1), 0, 0.66, 0.66)
+    coll([a_, b_], YL, Y0 + 0.2)
+if False:   # r6: no retaining edge Hayden -> NB1 (link and forecourt are one level)
+    wall_run('granite', NTIP_EDGE[0], NTIP_EDGE[1], YL - 0.02, Y0 + 0.12, 1, (1, 1, 1), 0, 0.66, 0.66)
+    wall_run('granite', NTIP_EDGE[1], NTIP_EDGE[0], YL - 0.02, Y0 + 0.12, 1, (1, 1, 1), 0, 0.66, 0.66)
+    flat_poly('granite', LineString(NTIP_EDGE).buffer(0.12, cap_style='flat'), lambda x, z: Y0 + 0.12, lambda x, z: (x / 1.5, -z / 1.5))
+    rail([(82.7, 58.5), (90.6, 58.5)], lambda x, z: Y0 + 0.12, 0.9, posts=[0.05, 0.5, 0.95])
+    coll(NTIP_EDGE, YL, Y0 + 1.0)
+for L_ in (L_SOUTH,):
+    rail([tuple(np.array(L_[0]) + (np.array(L_[1]) - np.array(L_[0])) * 0.04), tuple(np.array(L_[0]) + (np.array(L_[1]) - np.array(L_[0])) * 0.96)], lambda x, z: Y0 + 0.15, 0.9, posts=[0.05, 0.5, 0.95])
 
 # 3) planters and beds
 soil = {}
 soil['N_BED'] = None
 # north bed: brick wall + granite cap round the rose (arc part), wide granite slab on a low wall along the island walk
 nb = beds['N_BED']
-soil['N_BED'] = planter(N_BED, 0.32, Y0 + 0.5, Y0 + 0.42)
+def walk_soil(ring, above, step=0.5, power=3.0):
+    # r4: raised-bed soil that keeps `above` over the walk right outside its wall all round (inverse-distance blend of the
+    # walk heights sampled 0.4 m outside the ring), so the cap stays ~0.5 m over the rose plaza, the island-walk ramp, the
+    # Snell-walk ramp and the low Curry walk alike
+    P = Polygon(ring); ln = LineString(list(ring) + [ring[0]]); n = max(8, int(ln.length / step))
+    S, H = [], []
+    for k in range(n):
+        q = ln.interpolate(k / n, normalized=True); a = ln.interpolate(max(0, (k - 0.5) / n), normalized=True); b = ln.interpolate(min(1, (k + 0.5) / n), normalized=True)
+        tx, tz = b.x - a.x, b.y - a.y; L = math.hypot(tx, tz) or 1; nx_, nz_ = -tz / L, tx / L
+        o = (q.x + nx_ * 0.4, q.y + nz_ * 0.4)
+        if P.contains(Point(o)): o = (q.x - nx_ * 0.4, q.y - nz_ * 0.4)
+        h = pocket_y(*o) if POCKET.buffer(0.3).contains(Point(o)) else Y0
+        S.append((q.x, q.y)); H.append(h)
+    S = np.array(S); H = np.array(H)
+    def f(x, z):
+        d = np.hypot(S[:, 0] - x, S[:, 1] - z) + 0.05; w = d ** -power
+        return float((w * H).sum() / w.sum()) + above
+    return f
+nb_soil = walk_soil(N_BED, 0.42)
+soil['N_BED'] = planter_slope(N_BED, 0.32, nb_soil, YC - 0.05)
 soil['KIDNEY'] = planter(KIDNEY, 0.32, Y0 + 0.4, Y0 + 0.3)        # low wall + granite cap (snell-36)
-def se_soil(x, z):
-    # SE planter soil follows the walk beside it: ~0.5 m wall to the cap on the lowered Curry walk (court-29), rose side as before
-    return min(Y0, pocket_y(x, z)) + 0.42
+se_soil = walk_soil(SE_BED, 0.42)   # r4 (court-29: cap ~0.5 m over the lowered Curry walk; rose side as before)
 soil['SE_BED'] = planter_slope(SE_BED, 0.32, se_soil, YC - 0.02)
-soil['HB'] = curb(HB, 0.17)
+soil['HB'] = curb(HB, 0.17, yfn=lambda x, z: gnat(z), base=YC - 0.05)   # r6: the corridor link is at the forecourt level again
 def island_y(x, z):
     # the island tilts with the walk beside it: rose level on its west side, following the falling east walk (court-28)
     # court-28: the island tilts with the walk beside it (curb ~0.17 above the walk on the east, rose level on the west);
     # where it drops below campus grade the JS depth cap covers it (plan key capExtra)
-    t = min(1.0, max(0.0, (x - 93.6) / 2.0))
-    return (Y0 - 0.05) + t * min(0.0, pocket_y(x, z) - 0.03 - (Y0 - 0.05))
-soil['ISLAND'] = curb(ISLAND, 0.2, w=0.3, yfn=island_y, lumpy=True)          # thick granite curb (court-28)
-soil['NB1'] = curb(NB1, 0.2)
-soil['NB2'] = curb(NB2, 0.18)
-soil['CDB'] = curb(CDB, 0.18)
-soil['CB'] = curb(list(CB.exterior.coords)[:-1], 0.15)
+    # r4: the island rides on the island-walk ramp (west); its east curb is a granite retaining face down to the low walk
+    # r5 round 4 (court-28): a low curb (0.15) over the walk right outside it all round, soil mounding up 0.35 inside
+    return _isl_walk(x, z) - 0.05 + 0.35 * min(1.0, _isl_ring.distance(Point(x, z)) / 1.8) * (1.0 if Polygon(ISLAND).contains(Point(x, z)) else 0.0)
+_isl_walk = walk_soil(ISLAND, 0.0); _isl_ring = LineString(ISLAND + [ISLAND[0]])
+soil['ISLAND'] = curb(ISLAND, 0.2, w=0.3, yfn=island_y, lumpy=True)   # r5: low curb, no retaining face          # thick granite curb (court-28)
+soil['NB1'] = curb(NB1, 0.2)   # r5 round 4: the stair moved to the door axis, NB1 is a plaza-level bed again
+soil['NB3'] = curb(NB3, 0.15, w=0.25, yfn=lambda x, z: nb3_y(x, z) + GB(x, z), lumpy=True)   # r5 round 4: sloping liriope bank N of the stair
+soil['NB2'] = curb(NB2, 0.18, yfn=lambda x, z: Y0, base=Y0 - 0.05)        # r6: NB2 stands on the corridor link (built Y0 = -0.53 final)
+soil['CDB'] = curb(CDB, 0.18, yfn=lambda x, z: gnat(z), base=YL - 0.7)   # r5: faces the landing on its N / W sides (deep: the band shift)
 # path across the SE planter (YP): 1 riser up from the rose side (west end), 5 risers up from the lowered Curry walk
 # (east end, court-29 near stair), rails, granite edges
 rp = LineString(RPATH); RL = rp.length
@@ -634,7 +769,8 @@ def RP(t, o, seg=None):
         while seg < len(_SEG) - 1 and t > acc + _SL[seg]: acc += _SL[seg]; seg += 1
     acc = sum(_SL[:seg]); a, b = _SEG[seg]; d = (b - a) / _SL[seg]; n = np.array([-d[1], d[0]])
     return tuple(a + d * (t - acc) + n * o)
-RP_ENDS = {0: (Y0, round((YP - Y0) / 0.15)), 1: (YC, 4)}   # end -> (foot level, risers); east: 4 risers (court-29), 0.1875 m
+RP_ENDS = {0: (Y0, round((YP - Y0) / 0.15)), 1: (YC, math.ceil((YP - YC) / 0.17))}   # r7: east flight 11 risers x 0.157 (court-29, 0.15-0.17)
+# was: RP_ENDS = {0: (Y0, round((YP - Y0) / 0.15)), 1: (YC, round((YP - YC) / 0.1875))}   # r5: east flight 4 risers (court-29)   # r4: east flight 10 risers (1.66 m)   # end -> (foot level, risers); east: 4 risers (court-29), 0.1875 m
 RP_RISE = {e: (YP - yb) / n for e, (yb, n) in RP_ENDS.items()}
 RP_SEG = {0: 0, 1: len(_SEG) - 1}
 RP_T0, RP_T1 = RP_ENDS[0][1] / 3, RL - RP_ENDS[1][1] / 3                           # flat path between (treads 1/3 m)
@@ -696,6 +832,34 @@ _g = STAIR2.intersection(LineString([(ST2_X0 + 0.5, 90), (ST2_X0 + 0.5, 103)]));
 for zr in (_zs[0] + 0.3, _zs[-1] - 0.3):
     rail([(ST2_X0 - 0.3, zr), (ST2_X1 + 0.3, zr)], lambda x, z: Y0 - (Y0 - YC) * min(1, max(0, (x - ST2_X0 + RUN2 / 2) / (ST2_X1 - ST2_X0 + RUN2))), 0.9)
     coll([(ST2_X0 - 0.3, zr), (ST2_X1 + 0.3, zr)], YC, Y0 + 0.95)
+
+# r4: retaining edge between the island-walk ramp (west, rising south) and the neck lane (east, YC): granite wall body on
+# the lane side, cap 0.1 above the ramp, stainless rail on the cap; it runs into the island's north tip
+_dvl = LineString(DV); _dvo = _dvl.offset_curve(0.25)
+if _dvo.centroid.x < _dvl.centroid.x: _dvo = _dvl.offset_curve(-0.25)
+_dvr = list(_dvo.coords)
+if math.dist(_dvr[0], DV[0]) > math.dist(_dvr[-1], DV[0]): _dvr = _dvr[::-1]
+_dvtop = lambda x, z: rn_y(x, z) + 0.1
+for line in ([] if True else (list(_dvl.coords), _dvr)):   # r5 round 4: no DV curb (owner, court-26)
+    for a, b in zip(line, line[1:]):
+        wall_run2('granite', a, b, lambda x, z: YC - 0.02, _dvtop, 1, 0.66, 0.66, 0.5)
+        wall_run2('granite', b, a, lambda x, z: YC - 0.02, _dvtop, 1, 0.66, 0.66, 0.5)
+pass   # r5 round 4: DV curb cap dropped
+_dvm = LineString([((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b in zip(list(_dvl.coords), _dvr)])
+if max(rn_y(*q) for q in _dvm.coords) - YC > 0.4:     # r5: the island walk is level with the lane along DV -> a 0.1 m curb only, no rail
+    rail(list(shapely.ops.substring(_dvm, 0.4, _dvm.length - 0.3).coords), _dvtop, 0.9, posts=[0.05, 0.35, 0.65, 0.95])
+    coll(list(_dvm.coords), YC, Y0 + 1.0)
+# r4: Snell's north face along the Snell-walk ramp: its wall bottoms stand at 0, the ramp goes down to -1.44 at the east
+# end -> granite base course on the face from the ramp up to 0.02 (Snell-team item: their own base / areaway may replace it)
+_snf = LineString([(111.43, 112.66), (66.2, 131.9)])
+_snf_u = lambda q: corr_u(q[0], q[1])
+_t0, _t1 = sorted((_snf.project(Point(SNW(CORR_U0 - 0.6, 0.93))), _snf.project(Point(SNW(CORR_U1, 0.93)))))
+_snfs = shapely.ops.substring(_snf, max(0.0, _t0), _t1)
+_snfs = _snfs.offset_curve(0.03) if Polygon(AREA).buffer(0).contains(_snfs.offset_curve(0.03).centroid) else _snfs.offset_curve(-0.03)
+_sc = list(_snfs.coords)
+for a, b in ([] if True else zip(_sc, _sc[1:])):   # r5 round 4: removed - Snell r14's ramp (u 0.5-16.1) + mass granite to -2 cover the face
+    wall_run2('granite', a, b, lambda x, z: corr_y(x, z) - 0.03, lambda x, z: 0.02, 1, 0.66, 0.66, 0.5)
+    wall_run2('granite', b, a, lambda x, z: corr_y(x, z) - 0.03, lambda x, z: 0.02, 1, 0.66, 0.66, 0.5)
 
 # boulders: island edge, SE planter's rose-facing edge, Curry door bed, kidney edge (court-27/28)
 def boulders_along(ring, n, rmin, rmax, inset, yb, seed):
@@ -845,8 +1009,7 @@ flat_poly_grid('brickwall', _band, lambda x, z: ground_y(x, z) + 0.006, 0.8,
                lambda x, z: (_iring.distance(Point(x, z)) * 0.5, _iring.project(Point(x, z)) * 0.65))   # bricks across the band
 seg = Polygon(SE_BED[SE_ROSE0:] + SE_BED[:1])
 boulders_along(list(seg.exterior.coords)[:-1], 10, 0.38, 0.55, 0.7, lambda x, z: se_soil(x, z), 2)
-boulders_along(CDB, 5, 0.25, 0.4, 0.45, Y0 + 0.14, 3)
-boulders_along(list(CB.exterior.coords)[:-1], 5, 0.22, 0.35, 0.4, Y0 + 0.12, 4)
+boulders_along(CDB, 5, 0.25, 0.4, 0.45, lambda x, z: gnat(z) + 0.14, 3)
 
 # shrubs: treekit (tools/blender/treekit.py, built in gen_blend.py) - dense dark rhododendron masses, boxwood, yew,
 # winter-bare shrubs; liriope groundcover stays a foliage-atlas blob (island edge, NB1, Curry ramp bed)
@@ -908,7 +1071,7 @@ def shrubs(poly, spacing, kind, ytop, seed, smin, smax, edge=0.5, lit=0.0, avoid
         z += spacing * 0.87
 SE_SOIL = soil['SE_BED'].difference(rpath.buffer(0.3))
 SOIL_Y = {'N_BED': Y0 + 0.42, 'KIDNEY': Y0 + 0.3, 'SE_BED': Y0 + 0.42, 'ISLAND': Y0 + 0.11, 'HB': Y0 + 0.13, 'NB1': Y0 + 0.16,
-          'NB2': Y0 + 0.14, 'CDB': Y0 + 0.14, 'CB': Y0 + 0.11}
+          'NB2': Y0 + 0.14, 'CDB': Y0 + 0.14, 'CB': Y0 + 0.11, 'NB3': Y0}
 # trees: LiDAR crowns (greenery data: x, z, height, crown diameter) in / next to the beds, snapped into the nearest bed;
 # species from the photos: birch clump in the island (court-27/28), conifers where the crown is narrow (d/h < 0.34:
 # Hayden bed court-25/26, north planter snell-35), bare oval / vase deciduous trees elsewhere (winter, like the photos)
@@ -974,7 +1137,7 @@ shrubs(soil['CDB'], 1.4, 'boxwood', SOIL_Y['CDB'], 23, 0.8, 1.1, 0.4)
 shrubs(soil['ISLAND'].buffer(-1.2), 3.4, 'winter_bare', SOIL_Y['ISLAND'], 14, 0.5, 0.8, 0.3, avoid=tree_trunks)
 tufts(soil['ISLAND'].intersection(Point(95.4, 93.8).buffer(2.0)), 14, lambda x, z: island_y(x, z) + 0.16, 15)
 liri(soil['NB1'], 16, SOIL_Y['NB1'], 20)
-liri(soil['CB'], 6, SOIL_Y['CB'], 22, 0.3, 0.5, 0.25)
+liri(soil['NB3'], 30, lambda x, z: nb3_y(x, z) + GB(x, z) + 0.11, 27, edge=0.15)
 for (x, y, z) in lights:
     s = 0.035
     add_quad('lampGlow', (x - s, y - s, z), (x + s, y - s, z), (x + s, y + s, z), (x - s, y + s, z), (0, 0), (1, 0), (1, 1), (0, 1))
@@ -990,19 +1153,32 @@ for i, (x, z) in enumerate(LAMPS):
     acorn_lamp(x, z, y=yl, banners=[(math.radians(-150), YELLOW), (math.radians(30), RED)] if (x, z) == (88.9, 117.0) else None)
     PL['circles'].append({'x': x, 'z': z, 'r': 0.18, 'y0': 0, 'y1': 4.2})
 BOLLARDS = [(89.9, 71.3), (86.6, 64.9), (84.6, 58.0), (91.0, 88.9), (94.4, 86.8), (95.9, 94.0), (96.0, 102.6), (101.3, 104.8), (102.0, 71.6), (63.2, 101.0)]
+_STAIRZ = unary_union([STAIRBAND, LANDING, Polygon(NB3)]).buffer(0.35)
+def _off_stair(x, z):   # r5 round 4: props the door-axis stair now covers move radially out past its top curb
+    if not _STAIRZ.contains(Point(x, z)): return x, z
+    a = math.atan2(z - SC[1], x - SC[0]); return round(SC[0] + (SR1 + 0.8) * math.cos(a), 2), round(SC[1] + (SR1 + 0.8) * math.sin(a), 2)
+BOLLARDS = [_off_stair(x, z) for x, z in BOLLARDS]
 for x, z in BOLLARDS:
-    yb = island_y(x, z) + 0.16 if Polygon(ISLAND).contains(Point(x, z)) else Y0 + 0.16 if Polygon(HB).contains(Point(x, z)) or Polygon(CDB).contains(Point(x, z)) else ground_y(x, z)
+    yb = island_y(x, z) + 0.16 if Polygon(ISLAND).contains(Point(x, z)) else gnat(z) + 0.16 if Polygon(HB).contains(Point(x, z)) or Polygon(CDB).contains(Point(x, z)) else ground_y(x, z)
     if Polygon(SE_BED).contains(Point(x, z)): yb = se_soil(x, z)
     if Polygon(KIDNEY).contains(Point(x, z)): yb = SOIL_Y['KIDNEY']
     bollard(x, z, yb)
-BINS = [(87.75, 94.3, 0.6), (88.45, 93.85, 0.6),   # pair: court-27 pose_fit back-projection (88.1,94.1)
-        (97.6, 69.4, -0.48), (92.6, 119.8, -0.52), (93.3, 119.4, -0.52)]
+# r5 round 4: the bin by the old stair (97.6, 69.4) is gone - the door-axis stair covers that spot and neither court-25/26 nor a122 shows one there
+# r5 round 4 (Snell r14): the grey pair in front of Snell's 6-riser stair (92.6,119.8 / 93.3,119.4) is gone - Snell
+# models the photo's Bigbelly pair itself
+BINS = [(87.75, 94.3, 0.6), (88.45, 93.85, 0.6)]   # pair: court-27 pose_fit back-projection (88.1,94.1)
+BINS = [(*_off_stair(x, z), a) for x, z, a in BINS]
 for x, z, a in BINS:
     bigbelly(x, z, a, y=ground_y(x, z))
     PL['circles'].append({'x': x, 'z': z, 'r': 0.42, 'y0': 0, 'y1': 1.3})
 # round granite seat drum at the SE planter tip (court-29, back-projected from the pose_fit pose: cap top 108.6,112.1)
 # and granite block seat by the Curry door (court-26)
-_DX, _DZ = 108.3, 112.05    # round 11: drum top back-projects to (108.04-108.67, 111.56-111.96) at +0.52; round 8: court-29 drum top back-projects to (108.03,111.57) at +0.45
+_DX, _DZ = 108.3, 112.05    # (r5 round 5: moved with the pulled planter tip below)  # round 11: drum top back-projects to (108.04-108.67, 111.56-111.96) at +0.52; round 8: court-29 drum top back-projects to (108.03,111.57) at +0.45
+_DX, _DZ = _se_pull((_DX, _DZ))                      # r5 round 5: follows the planter's pulled south side
+_dn = shapely.ops.nearest_points(SN_LW_RAMPS, Point(_DX, _DZ))[0]
+if _dn.distance(Point(_DX, _DZ)) < 2.55 + 0.55:            # keep the 2.5 m walk clear of the drum too
+    _k = (2.55 + 0.55) / _dn.distance(Point(_DX, _DZ)); _DX, _DZ = round(_dn.x + (_DX - _dn.x) * _k, 2), round(_dn.y + (_DZ - _dn.y) * _k, 2)
+print('r5 round 5: SE drum at', _DX, _DZ)
 _yd = YC + 0.06              # round 11: stands on the lowered walk (top YC+0.52 = the photo's back-projection height); was Y0-based (1.06 m tall)
 def seat_drum(cx, cz, r, y0, y1, n=36, mat='granite'):
     """round 12: round granite seat: cylinder with a rounded (two-step bevel) top edge, so it reads as a drum, not a ledge"""
@@ -1019,7 +1195,7 @@ def seat_drum(cx, cz, r, y0, y1, n=36, mat='granite'):
     flat_poly(mat, Polygon(top), lambda x, z: y1, lambda x, z: (x * 0.66, -z * 0.66))
 seat_drum(_DX, _DZ, 0.55, YC - 0.05, _yd + 0.48)   # top 2 cm above the planter cap next to it (no coplanar faces)
 PL['circles'].append({'x': _DX, 'z': _DZ, 'r': 0.55, 'y0': min(0, _yd), 'y1': round(_yd + 0.48, 3)})
-box('granite', 103.3, 73.9, 1.8, 0.55, Y0 - 0.02, Y0 + 0.45, math.atan2(FLT[1], FLT[0]))
+box('granite', 103.3, 73.9, 1.8, 0.55, gnat(73.9) - 0.02, gnat(73.9) + 0.45, math.atan2(FLT[1], FLT[0]))
 
 # ------------------------------------------------------------------ logic data for the JS module
 def ring_coll(ring, y0, y1, skip_building=None):
@@ -1029,18 +1205,17 @@ def ring_coll(ring, y0, y1, skip_building=None):
         if skip_building and skip_building(a, b): continue
         coll([a, b], y0, y1)
 on_hayden = lambda a, b: (a in ((91.7, 74.7), (61.3, 92.1), (58.5, 87.2), (82.0, 57.6))) and (b in ((91.7, 74.7), (61.3, 92.1), (58.5, 87.2), (82.0, 57.6), (82.6, 51.0)))
-ring_coll(N_BED, 0, Y0 + 0.5, on_hayden)
+ring_coll(N_BED, YC, Y0 + 0.5, on_hayden)
 ring_coll(KIDNEY, 0, Y0 + 0.4)
-ring_coll(SE_BED, 0, Y0 + 0.6)
+# r5 round 5 (W6): the ring was closed across both mouths of the raised path through the planter -> skip the edges the
+# path (its own side walls / flight colliders keep the rest) crosses
+_rp_open = LineString([RP(-1.5, 0, 0)] + list(RPATH)).buffer(RPATH_W / 2 - 0.05, cap_style='flat')
+ring_coll(SE_BED, YC, Y0 + 0.6, lambda a, b: LineString([a, b]).intersects(_rp_open))
 # sunken zone: retaining edges (only block a player standing below grade)
-coll(CHEEK, YL, Y0 + 0.95)
-coll([NB1[2], NB1[3], NB1[4]], YL, Y0 + 1.05)
-coll([tuple(FP(RAMP_S0, RAMP_O1 + 0.1)), tuple(FP(1.0, RAMP_O1 + 0.1))], YL, Y0 + 0.97)     # ramp west rail over the landing
-coll([tuple(FP(1.0, RAMP_O1 + 0.1)), tuple(FP(RAMP_S1, RAMP_O1 + 0.1))], 0, Y0 + 0.97)
-coll([tuple(FP(RAMP_S0 - 0.6, 0.02)), tuple(FP(RAMP_S1, 0.02))], YL, 0.2)                 # facade plinth below grade
-for side in (-0.6, 0.6):
-    coll(list(LineString(NBPATH).offset_curve(side).coords), YL, Y0 + 0.2)
-coll(LineString(NBPATH).offset_curve(-0.5).coords[:], YL, Y0 + 1.0)
+_s_land = DOOR_S - math.sqrt(SR0 ** 2 - (RAMP_O1 + 0.1 - _SC_O) ** 2)
+coll([tuple(FP(RAMP_S0, RAMP_O1 + 0.1)), tuple(FP(_s_land, RAMP_O1 + 0.1))], YL, Y0 + 1.0)       # ramp west retaining wall + rail (r5: up to the landing)
+coll([tuple(FP(RAMP_S0 - 0.6, 0.02)), tuple(FP(3.55, 0.02))], YL, 0.2)              # facade plinth below grade (r4: not across the doors)
+for L_ in (L_SOUTH, NB3 + [NB3[0]], CDB + [CDB[0]]): coll(L_, YL, Y0 + 1.05)                                        # landing edges (retaining + rail)
 # SE planter raised path: its walls are inside the SE_BED collider ring -> open the ring ends with walkables instead
 PL['walk'].append({'kind': 'flat', 'p': [list(map(float, q)) for q in list(RP_MID.exterior.coords)[:-1]], 'y': YP})
 for end in (0, 1):
@@ -1056,14 +1231,20 @@ for o in (-1.0, 1.0):
     P_ = _offs(o)
     for a, b in zip(P_, P_[1:]): coll([a, b], YP - 0.1, Y0 + 0.62)
 PL['circles'].append({'x': round(RP_DRUM[0], 2), 'z': round(RP_DRUM[1], 2), 'r': 0.45, 'y0': YC, 'y1': round(_ydr, 3)})
+# r5 round 5 (W6): the west flight starts ~0.7 m inside the planter: a level approach at Y0 from the bed edge to its first
+# riser (walkable + brick), so the bed's 0-height walkable no longer sits between the rose plaza and the step
+_rp_app = Polygon([RP(-1.5, -1, 0), RP(0, -1, 0), RP(0, 1, 0), RP(-1.5, 1, 0)]).intersection(Polygon(SE_BED).buffer(0.05))
+if not _rp_app.is_empty:
+    PL['walk'].append({'kind': 'flat', 'p': [list(map(lambda v: round(float(v), 3), q)) for q in list(_rp_app.exterior.coords)[:-1]], 'y': Y0})
+    flat_poly('pave', _rp_app, lambda x, z: Y0 + 0.004)
 # beds facing the lowered walk: block a player standing below (skipped for players on the rose-level paving)
 ring_coll(ISLAND, YC, Y0 + 0.2)
 PL['rpath'] = {'p': [list(map(float, q)) for q in RPATH], 'w': RPATH_W}
 # sunk zone for the JS height override + depth cap (outline incl. a small margin for the cap)
 PL['sunk'] = {'poly': [list(map(lambda v: round(v, 3), q)) for q in list(SUNK.exterior.coords)[:-1]],
               'stair': {'c': SC, 'r0': SR0, 'r1': SR1, 'a0': SA0, 'a1': SA1, 'n': 6},
-              'ramp': {'o': list(FL0), 't': list(FLT), 'n': list(FLN), 's0': RAMP_S0, 's1': RAMP_S1, 'o0': RAMP_O0 - 0.15, 'o1': RAMP_O1 + 0.15},
-              'path': NBPATH, 'pathW': 0.6}
+              'ramp': {'o': list(FL0), 't': list(FLT), 'n': list(FLN), 's0': RAMP_S0, 's1': RAMP_S1, 'o0': RAMP_O0 - 0.15, 'o1': RAMP_O1 + 0.15, 'down': True, 'flat': False},
+              'path': [], 'pathW': 0.6}
 PL['beds'] = {k: [list(map(lambda v: round(v, 3), q)) for q in list(v.exterior.coords)[:-1]] for k, v in beds.items()}
 rr = lambda ring: [[round(x, 3), round(z, 3)] for x, z in list(ring)[:-1]]
 PL['area'] = rr(area.exterior.coords)
@@ -1071,7 +1252,9 @@ PL['snellCut'] = [rr(g.exterior.coords) for g in getattr(SNELL_CUT, 'geoms', [SN
 PL['snellTaper'] = SN_TAPER
 _pk = POCKET.union(STAIR2).buffer(0.01).buffer(-0.01)
 PL['pocket'] = {'polys': [{'o': rr(g.exterior.coords), 'h': [rr(h.coords) for h in g.interiors]} for g in getattr(_pk, 'geoms', [_pk]) if g.area > 0.5],
-                'f2': rr(F2.exterior.coords), 'ramp': PK_RAMP, 'yc': YC,
+                'yc': YC, 'band': [BAND_Z0, BAND_Z1], 'ntip': {'poly': rr(NTIP.buffer(0.02).exterior.coords), 'y': Y0},
+                'corr': {'o': list(SN_O), 'u': list(SN_U), 'u0': CORR_U0, 'u1': CORR_U1, 'poly': rr(CORRP.buffer(0.02).exterior.coords)},
+                'rn': {'ramp': RN_RAMP, 'path': [list(q) for q in RN_PATH], 'poly': rr(RNP.buffer(0.02).exterior.coords) if isinstance(RNP, Polygon) else rr(max(RNP.geoms, key=lambda g: g.area).buffer(0.02).exterior.coords)},
                 'stair': {'x0': ST2_X0, 'x1': ST2_X1, 'run': RUN2, 'rise': RISE2, 'poly': rr(STAIR2.exterior.coords)}}
 # keep-outs over the whole paved court (streetscape scatter), as hole-free pieces so the flagged beds stay plantable
 def holefree(g, out):
@@ -1086,7 +1269,7 @@ PL['keepOutPave'] = [rr(q.simplify(0.05).exterior.coords) for q in _ko]
 PL['rose'] = {'c': ROSE_C, 'r': ROSE_R}
 PL['hiddenGrass'] = [[69.4, 105.0], [72.2, 87.2], [90.4, 108.6]]   # OSM landuse=grass centroids drawn by the legacy ground
 os.makedirs(os.path.dirname(PLAN), exist_ok=True)
-PL['capExtra'] = [rr(ISLAND + [ISLAND[0]]), rr(SE_BED + [SE_BED[0]])]   # beds whose soil dips below campus grade
+PL['capExtra'] = [rr(ISLAND + [ISLAND[0]]), rr(SE_BED + [SE_BED[0]]), rr(N_BED + [N_BED[0]]), rr(HB + [HB[0]]), rr(CDB + [CDB[0]])]   # beds whose soil dips below campus grade
 json.dump(PL, open(PLAN, 'w'), separators=(',', ':'))
 
 # ------------------------------------------------------------------ textures (procedural)

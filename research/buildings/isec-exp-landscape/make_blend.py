@@ -59,7 +59,7 @@ for a in D['acc']:
     print(f'{OBJN[name]}: {len(me.polygons)} polys')
 # trees / conifers / shrubs from the shared kit (two materials for all planting); game (x, y, z) -> Blender (x, -z, y)
 sys.path.insert(0, os.path.join(REPO, 'tools', 'blender')); import treekit
-kb = treekit.Batch('planting_trees_shrubs')
+kb = treekit.Batch('planting_trees_shrubs', leaves=True)   # seasons: leaf layer (leaf_treekit)
 for p in D.get('plants', []):
     t, x, y, z, seed = p[:5]; loc = (x, -z, y)
     if t == 'tree': kb.bare_tree(seed, p[5], p[6], p[7], loc=loc, bark=p[8])

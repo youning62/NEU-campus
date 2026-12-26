@@ -6,7 +6,7 @@
 
 ```js
 export const meta = { name: "Catholic Center at Northeastern University", zh: "东北大学天主教中心", region: 'north', sources: [/* mapillary:<id>, commons:File:…, bpda:BOS-… */] };
-export const replaces = ["w181032248"];
+export const replaces = [];  // 2026-12-20: merged into the low-detail module `st-stephen-72-88` (St. Stephen St rebuild); ids moved there
 ```
 
 ## What it is

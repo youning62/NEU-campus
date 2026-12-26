@@ -78,7 +78,22 @@ export function buildCorridor(G) {
     B.add('wall', sweep(L, [[0.45, 0], [0.45, 1.0], [0, 1.0], [0, FLOOR - 0.05]]));
     B.add('wall', sweep(Rr, [[0, FLOOR - 0.05], [0, 1.0], [-0.45, 1.0], [-0.45, 0]]));
     B.add('picket', sweep(offsetPts(L, 0.22), [[0, 1.0], [0, 2.15]]));
-    B.add('picket', sweep(offsetPts(Rr, -0.22), [[0, 1.0], [0, 2.15]]));
+    // NW picket skipped along x-z 135.5..430: site-robinson-lane (core) draws its own chain-link + ivy wall there; it starts
+    // at the NE end face of the footbridge ramp (columbus-garage-footbridge, x-z = 135.55), so the picket runs behind the ramp up to it
+    { const pk = offsetPts(Rr, -0.22), runs = [[]];
+      const T0 = 135.5, T1 = 430, tOf = (p) => (p[0] ?? p.x) - (p[1] ?? p.z);
+      const cut = (p, q, tc) => { const f = (tc - tOf(p)) / (tOf(q) - tOf(p)); return [(p[0] ?? p.x) + ((q[0] ?? q.x) - (p[0] ?? p.x)) * f, (p[1] ?? p.z) + ((q[1] ?? q.z) - (p[1] ?? p.z)) * f]; };
+      let prev = null;
+      for (const p of pk) {
+        const t = tOf(p), skip = t > T0 && t < T1;
+        // clip exactly at the skip bounds (samples are ~4 m apart), so the picket meets the ramp end face / fence ends
+        if (prev) { const ps = tOf(prev) > T0 && tOf(prev) < T1;
+          if (!ps && skip) for (const tc of [T0, T1]) if ((tOf(prev) - tc) * (t - tc) < 0) runs[runs.length - 1].push(cut(prev, p, tc));
+          if (ps && !skip) { for (const tc of [T0, T1]) if ((tOf(prev) - tc) * (t - tc) < 0) { if (runs[runs.length - 1].length) runs.push([]); runs[runs.length - 1].push(cut(prev, p, tc)); } } }
+        if (skip) { if (runs[runs.length - 1].length) runs.push([]); } else runs[runs.length - 1].push(p);
+        prev = p;
+      }
+      for (const r of runs) if (r.length > 1) B.add('picket', sweep(r, [[0, 1.0], [0, 2.15]])); }
     ctx.colliders.addPolyline(L, -7, 3); ctx.colliders.addPolyline(Rr, -7, 3);
     // drainage/utility ledge texture band along walls: pilasters every 12 m
     const LP = new Path(L), RP = new Path(Rr);

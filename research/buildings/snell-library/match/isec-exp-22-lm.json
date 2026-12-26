@@ -1,0 +1,57 @@
+{
+ "image": [
+  2000,
+  1125
+ ],
+ "fixed": {},
+ "guess": {
+  "x": 66.0,
+  "z": 190.2,
+  "eye": 5.5,
+  "yaw": 20,
+  "pitch": 0,
+  "hfov": 75
+ },
+ "landmarks": [
+  {
+   "name": "SNELL LIBRARY letters centre (e3 s 3.75)",
+   "x": 74.52,
+   "z": 172.72,
+   "y": 8.9,
+   "u": 830,
+   "v": 378
+  },
+  {
+   "name": "e3 tall column s 0.2, top at the soffit",
+   "x": 72.7,
+   "z": 169.67,
+   "y": 7.9,
+   "u": 712,
+   "v": 432
+  },
+  {
+   "name": "e3 tall column s 7.3, top at the soffit",
+   "x": 76.33,
+   "z": 175.77,
+   "y": 7.9,
+   "u": 960,
+   "v": 410
+  },
+  {
+   "name": "e3 tall column s 7.3, foot at the terrace",
+   "x": 76.33,
+   "z": 175.77,
+   "y": 1.1,
+   "u": 962,
+   "v": 712
+  },
+  {
+   "name": "e3/jog corner (80.1,182.1) tall column, top at the soffit",
+   "x": 80.1,
+   "z": 182.1,
+   "y": 7.9,
+   "u": 1340,
+   "v": 282
+  }
+ ]
+}

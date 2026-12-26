@@ -55,3 +55,17 @@ the inside of the bend begins. Remaining: the near bench is hidden behind the sh
   bucket with a granite vertex colour to stay at 12 materials. court-17 at `?season=summer` shows leafed crowns; `?season=winter` shows them bare.
 
 Final r12 build (smoothed island edge): 85,177 tris, 12 materials (leaf_treekit added; granite folded into court-tint). Shot log: only the pre-existing campusNorth error.
+
+## Round 13 (lead review of the r12 compares)
+- Curry strip (right): the photo's grass is only the band between the lawn curb and a mulch bed around the black plinth.
+  Near-ground back-projections at the joint pose put the mulch/grass edge at (140.5,114.3) (142.5,114.5) (143.7,114.6)
+  (144.5,114.3) and the rhododendron base at (143.6,113.5). New PLINTH_BED: the lawn north of that edge is now bed, joined
+  to the Curry strip. Planting: 26 dense dark juniper/yew masses (`juniper`, treekit yew cards, dark tint) in three rows at
+  v -1.6 / -3.0 / -4.5, from u 8.6 (the photo shows only ivy behind the tables west of that) to the pond bed. Spacing is
+  1.7 m in the court-17 view (u 8.5-14) and 3.4 m beyond. Heights: front row 1.6-2.6 m (crown radius 0.3 h, so it reaches
+  v ~-0.8 at most, clear of the column face at v -0.475). Second row 1.8-3.0 m, with three 4.2-5.0 m masses at u 11-15.5
+  reaching the first-floor band, as at the right edge of the photo. Third row 1.3-2.2 m. 27 low groundcover clumps along
+  the front edge and west of u 8.6. One unlit rhododendron right of the plinth at (143.75,112.85), and a small shrub left of it.
+- Check: grass band, mulch around the plinth, dark evergreen wall behind it up to the band, rhododendron at the right, the
+  plinth unobstructed, colonnade clear: all yes. The left bench stays (the photo shows it).
+- Build: 88,534 tris, 12 materials. Shots show only the pre-existing campusNorth error.

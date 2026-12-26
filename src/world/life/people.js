@@ -95,6 +95,27 @@ export function buildPeople(ctx, opts = {}) {
   }
   const { nodes, edges } = walkNet;
 
+  // ---------- ground height: follow ctx.walkable (pits, raised decks, stairs) like the player does ----------
+  // Lazily sampled on a 0.5 m grid and cached, so a walker costs one Map lookup per frame; a cell is sampled the first
+  // time anybody steps on it (after all modules have registered their walkables/pits, so new pits are picked up with
+  // no change here). Surfaces higher than GROUND_MAX above grade (bridges, rooftops) are ignored.
+  const W = ctx.walkable, HCELL = 0.5, GROUND_MAX = 2.0, hcache = new Map();
+  function groundAt(x, z) {
+    if (!W || !W.heightAt) return 0;
+    const ix = Math.floor(x / HCELL), iz = Math.floor(z / HCELL);
+    const k = (ix + 32768) * 65536 + (iz + 32768);
+    let h = hcache.get(k);
+    if (h === undefined) {
+      if (hcache.size > 400000) hcache.clear();
+      h = W.heightAt((ix + 0.5) * HCELL, (iz + 0.5) * HCELL, GROUND_MAX);
+      hcache.set(k, h);
+    }
+    return h;
+  }
+  // layer height (sidewalk 0.15, crossing 0.04, ...) unless a pit floor (below grade) or a raised deck is there
+  const HOLD_MAX = 20;
+  const surfaceY = (x, z, base) => { const h = groundAt(x, z); return h < -0.01 ? h : Math.max(base, h); };
+
   const N = opts.count || 300;
   const NSIT = opts.sitting || 26;
   const NDOG = 4;
@@ -124,7 +145,7 @@ export function buildPeople(ctx, opts = {}) {
     const shirt = hoodie ? NEU_RED : pick(SHIRTS);
     const p = {
       i, sit: i >= N + NBIKE, bike: i >= N && i < N + NBIKE, active: false, e: null, dir: 1, s: 0, seg: 0, speed: 1.1 + R() * 0.5, off: 0.25 + R() * 0.7,
-      phase: R() * 10, x: 0, z: 0, y: 0.15, hx: 1, hz: 0, tx: 0, tz: 0, stand: 0, scale: 0.92 + R() * 0.14, bag: R() < 0.55, dog: -1,
+      phase: R() * 10, x: 0, z: 0, y: 0.15, ty: 0.15, holdD: 0, held: false, hx: 1, hz: 0, tx: 0, tz: 0, stand: 0, scale: 0.92 + R() * 0.14, bag: R() < 0.55, dog: -1,
     };
     M.torso.setColorAt(i, col.setHex(shirt));
     M.arms.setColorAt(i * 2, col); M.arms.setColorAt(i * 2 + 1, col);
@@ -161,7 +182,7 @@ export function buildPeople(ctx, opts = {}) {
         p.x = x + Math.cos(a) * (n > 1 ? 1.1 : 0); p.z = z + Math.sin(a) * (n > 1 ? 1.1 : 0);
         const fx = x - p.x, fz = z - p.z, fl = Math.hypot(fx, fz);
         const ang = fl > 0.01 ? Math.atan2(fx, fz) : R() * 6.28;
-        p.hx = Math.sin(ang); p.hz = Math.cos(ang); p.active = true; p.y = 0.02;
+        p.hx = Math.sin(ang); p.hz = Math.cos(ang); p.active = true; p.y = p.ty = surfaceY(p.x, p.z, 0.02);
       }
     }
     for (let i = placed; i < total; i++) people[i].active = false;
@@ -190,7 +211,7 @@ export function buildPeople(ctx, opts = {}) {
       if (d < minDist) continue;
       p.e = e; p.dir = R() < 0.5 ? 1 : -1; p.s = R() * e.len; p.seg = 0; p.active = true;
       if (e.offF !== undefined) { if (p.dir > 0 && e.offF === null) p.dir = -1; else if (p.dir < 0 && e.offB === null) p.dir = 1; }
-      p.stand = !p.bike && R() < 0.1 ? 1e9 : 0; // ~10% idle standers
+      p.stand = !p.bike && R() < 0.1 ? 6 + R() * 24 : 0; // ~10% idle standers: pause 6-30 s, then walk on (no permanent 'statues')
       place(p, true);
       return true;
     }
@@ -204,8 +225,12 @@ export function buildPeople(ctx, opts = {}) {
     const dx = tmp.dx * p.dir, dz = tmp.dz * p.dir;
     const off = e.offF !== undefined ? (p.dir > 0 ? e.offF : e.offB) || 0 : Math.min(p.off, Math.max(0, (e.way.w || 2) / 2 - 0.3));
     p.tx = tmp.x - dz * off; p.tz = tmp.z + dx * off;
-    if (snap) { p.x = p.tx; p.z = p.tz; p.hx = dx; p.hz = dz; }
-    p.y = e.y;
+    // a drop of more than 1 m is an opening beside the walk (OSM footways clip the law courtyard / stairwell pits):
+    // keep the current level for up to HOLD_MAX m instead of diving in; rises (deck edges, pit exits) are taken at once
+    const ty = surfaceY(p.tx, p.tz, e.y);
+    p.held = !snap && ty < p.ty - 1.0 && p.holdD < HOLD_MAX;
+    if (!p.held) { p.ty = ty; p.holdD = 0; }
+    if (snap) { p.x = p.tx; p.z = p.tz; p.hx = dx; p.hz = dz; p.y = p.ty; }
     p.dx = dx; p.dz = dz;
   }
   function nextEdge(p) {
@@ -244,14 +269,16 @@ export function buildPeople(ctx, opts = {}) {
       const rad = p.bike ? RAD * 1.6 : RAD;
       if (p.active && (p.x - px) ** 2 + (p.z - pz) ** 2 > (rad + 30) ** 2) p.active = false;
       if (!p.active) { if (spawned++ < 30) spawn(p, near ? 0 : rad * 0.65); continue; }
-      if (p.stand > 0) { p.phase += dt * 0.5; continue; }
+      if (p.stand > 0) { p.phase += dt * 0.5; p.stand -= dt; continue; }
       p.s += p.speed * dt;
       let guard = 0;
       while (p.active && p.s > p.e.len && guard++ < 4) { const over = p.s - p.e.len; nextEdge(p); p.s = Math.min(over, p.e.len); }
       if (!p.active) continue;
       place(p, false);
+      if (p.held) p.holdD += p.speed * dt;
       const k = Math.min(1, dt * 6);
       p.x += (p.tx - p.x) * k; p.z += (p.tz - p.z) * k;
+      p.y += (p.ty - p.y) * Math.min(1, dt * 8); // glide over stair treads / pit edges
       p.hx += (p.dx - p.hx) * k; p.hz += (p.dz - p.hz) * k;
       const hl = Math.hypot(p.hx, p.hz) || 1; p.hx /= hl; p.hz /= hl;
       p.phase += dt * (p.bike ? p.speed * 1.4 : p.speed * 2.6);

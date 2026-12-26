@@ -27,7 +27,7 @@ export const BRIDGE_DECK_Y = BY;
 const SF = stairFrame();
 /** Bottom of the Curry-side landing stair (foot of the last riser): on the service drive at the guard booth's NE
  *  corner (y = grade). yaw = player yaw looking away from the stair (WSW, down the drive). For the site-core module. */
-export const FAR_STAIR_BOTTOM = { x: C.stairF.foot[0], y: 0, z: C.stairF.foot[1], yaw: +Math.atan2(-SF.a[0], -SF.a[1]).toFixed(3) };
+export const FAR_STAIR_BOTTOM = { x: C.stairF.foot[0], y: SF.yF, z: C.stairF.foot[1], yaw: +Math.atan2(-SF.a[0], -SF.a[1]).toFixed(3) };
 /** Footprint of the far stair incl. its cheek walls (world polygon), kept free by this module. */
 export const FAR_STAIR_FOOTPRINT = (() => { const w = C.stairF.w / 2 + 0.25; return [SF.Q(-0.6, -w), SF.Q(SF.L, -w), SF.Q(SF.L, w), SF.Q(-0.6, w)].map(([x, z]) => [+x.toFixed(2), +z.toFixed(2)]); })();
 /** Grade-level apron at the stair foot / ramp end (world polygon), kept free by this module. */
@@ -41,6 +41,8 @@ export async function build(ctx) {
   const { span: sp, landG: lg, rampG: rg, stairG: sg, landF: lf, lane1: l1, turnF: tf, lane2: l2, stairF: sf } = C;
   const { Q, L: SL, h: sh } = SF;
   const ym = BY / 2;
+  // repair r7: the Curry-side grade was lowered with the red box (walk.json gradeF.y / stairF.yFoot)
+  const yR = C.gradeF.y ?? 0, ymF = (BY + yR) / 2, yB = Math.min(yR, SF.yF) - 0.3;
 
   // ---- span over the cut: deck + cage walls (open below: trains and the cut stay visible/reachable as before)
   flat(sp.s0 - 0.05, sp.s1 + 0.05, sp.d0, sp.d1, BY);
@@ -62,39 +64,46 @@ export async function build(ctx) {
   // ---- far landing (Curry side, solid block)
   flat(lf.s0, lf.s1, lf.d0, lf.d1, BY);
   const F1 = BY + 1.05;
-  wall([[lf.s1 - 0.2, lf.d0], [lf.s1 - 0.2, sp.d0 + 0.3]], 0, F1); wall([[lf.s1 - 0.2, sp.d1 - 0.3], [lf.s1 - 0.2, lf.d1]], 0, F1);
-  wall([[lf.s0 + 0.15, lf.d0], [lf.s0 + 0.15, lf.d1]], 0, F1);
+  wall([[lf.s1 - 0.2, lf.d0], [lf.s1 - 0.2, sp.d0 + 0.3]], yB, F1); wall([[lf.s1 - 0.2, sp.d1 - 0.3], [lf.s1 - 0.2, lf.d1]], yB, F1);
+  wall([[lf.s0 + 0.15, lf.d0], [lf.s0 + 0.15, lf.d1]], yB, F1);
   // SW parapet with the opening for the stair (cheek lines cross the edge at sCut[0] / sCut[1])
   const sCut = [sAtEdge(sf.w / 2 + 0.2), sAtEdge(-(sf.w / 2 + 0.2))].sort((a, b) => a - b);
-  if (sCut[0] > lf.s0) wall([[lf.s0, lf.d0 + 0.15], [sCut[0], lf.d0 + 0.15]], 0, F1);
-  wall([[sCut[1], lf.d0 + 0.15], [lf.s1, lf.d0 + 0.15]], 0, F1);
+  if (sCut[0] > lf.s0) wall([[lf.s0, lf.d0 + 0.15], [sCut[0], lf.d0 + 0.15]], yB, F1);
+  wall([[sCut[1], lf.d0 + 0.15], [lf.s1, lf.d0 + 0.15]], yB, F1);
   // switchback ramp along the cut wall: lane 1 (down to the turn), turn platform, lane 2 (down to grade)
-  slopeD(l1.s0, l1.s1, l1.dTop, l1.dBot, BY, ym); flat(tf.s0, tf.s1, tf.d0, tf.d1, ym); slopeD(l2.s0, l2.s1, l2.dTop, l2.dBot, ym, 0);
-  sideD(l1.s1 - 0.12, l1.dTop, l1.dBot, BY, ym, 1.1);
-  sideD(l1.s0 + 0.05, l1.dTop, l1.dBot, BY, ym, 1.1);       // barrier between the lanes (covers lane 2's inner side too)
-  sideD(l2.s0 + 0.12, l2.dTop, l2.dBot, ym, 0, 1.1);
-  wall([[tf.s0, tf.d1 - 0.12], [tf.s1, tf.d1 - 0.12]], 0, ym + 1.0);
-  wall([[tf.s1 - 0.12, tf.d0], [tf.s1 - 0.12, tf.d1]], 0, ym + 1.0); wall([[tf.s0 + 0.12, tf.d0], [tf.s0 + 0.12, tf.d1]], 0, ym + 1.0);
+  slopeD(l1.s0, l1.s1, l1.dTop, l1.dBot, BY, ymF); flat(tf.s0, tf.s1, tf.d0, tf.d1, ymF); slopeD(l2.s0, l2.s1, l2.dTop, l2.dBot, ymF, yR);
+  // r7: the lowered parts (< 0.3 m) sit inside the east-zone walkable pit (site-sculpture-court ez-drape), which ignores
+  // ground-level surfaces: re-add lane 2 and the stair through ctx.ezLow
+  ctx.ezLow = ctx.ezLow || [];
+  { const PADL = 0.3, lo = (a, b) => [Math.min(a, b) - PADL, Math.max(a, b) + PADL];
+    const [s0, s1] = lo(l2.s0, l2.s1), [d0, d1] = lo(l2.dTop, l2.dBot);
+    ctx.ezLow.push({ poly: ring(s0, s1, d0, d1), fn: (x, z) => { const d = (x - C.O[0]) * C.N[0] + (z - C.O[1]) * C.N[1]; return ymF + (yR - ymF) * Math.min(1, Math.max(0, (d - l2.dTop) / (l2.dBot - l2.dTop))); } }); }
+  sideD(l1.s1 - 0.12, l1.dTop, l1.dBot, BY, ymF, 1.1, yB);
+  sideD(l1.s0 + 0.05, l1.dTop, l1.dBot, BY, ymF, 1.1, yB);       // barrier between the lanes (covers lane 2's inner side too)
+  sideD(l2.s0 + 0.12, l2.dTop, l2.dBot, ymF, yR, 1.1, yB);
+  wall([[tf.s0, tf.d1 - 0.12], [tf.s1, tf.d1 - 0.12]], yB, ymF + 1.0);
+  wall([[tf.s1 - 0.12, tf.d0], [tf.s1 - 0.12, tf.d1]], yB, ymF + 1.0); wall([[tf.s0 + 0.12, tf.d0], [tf.s0 + 0.12, tf.d1]], yB, ymF + 1.0);
   // ONE straight line WSW (solid to grade): deck strip, upper flight (upN risers) to the intermediate platform at yPlat
   // (court-24 camera spot), platform, main flight (n risers) down to the foot on the drive
   {
     const PAD = 0.3, hw = sf.w / 2;
-    ctx.walkable.addFn([Q(-0.6 - PAD, -hw - PAD), Q(SL + PAD, -hw - PAD), Q(SL + PAD, hw + PAD), Q(-0.6 - PAD, hw + PAD)], (x, z) => {
-      const t = (x - SF.T[0]) * SF.a[0] + (z - SF.T[1]) * SF.a[1]; return sh(t);
-    });
+    const stairPoly = [Q(-0.6 - PAD, -hw - PAD), Q(SL + PAD, -hw - PAD), Q(SL + PAD, hw + PAD), Q(-0.6 - PAD, hw + PAD)];
+    const stairFn = (x, z) => { const t = (x - SF.T[0]) * SF.a[0] + (z - SF.T[1]) * SF.a[1]; return sh(t); };
+    ctx.walkable.addFn(stairPoly, stairFn);
+    ctx.ezLow.push({ poly: stairPoly, fn: stairFn });   // r7: see lane 2
     // cheek colliders run from the landing edge down to where the flight is < 0.5 m high (tEnd): the last steps can be
     // stepped onto from the sides too, so the foot is reachable from the drive in any direction (site-core walk probe)
-    const tEnd = SL - (0.47 / SF.yP) * (SL - sf.land);
+    const tEnd = SL - (0.47 / (SF.yP - SF.yF)) * (SL - sf.land);
     for (const u of [-hw - 0.1, hw + 0.1]) {
       const te = tEdge(u), n = Math.ceil((tEnd - te) / 1.5);
       for (let k = 0; k < n; k++) {
         const t0 = te + (tEnd - te) * k / n, t1 = te + (tEnd - te) * (k + 1) / n;
-        ctx.colliders.addPolyline([Q(t0, u), Q(t1, u)], 0, Math.max(sh(t0), sh(t1)) + 1.0);
+        ctx.colliders.addPolyline([Q(t0, u), Q(t1, u)], yB, Math.max(sh(t0), sh(t1)) + 1.0);
       }
     }
     // lamp posts (Blender): tall pole from grade at the stair top (left), pole at the foot (left, booth corner)
-    { const [x, z] = Q(sf.lamp1, -(hw + 0.5)); ctx.colliders.addCircle(x, z, 0.12, 0, BY + 4.0, 6); }
-    ctx.colliders.addCircle(sf.lamp2[0], sf.lamp2[1], 0.12, 0, 4.0, 6);
+    { const [x, z] = Q(sf.lamp1, -(hw + 0.5)); ctx.colliders.addCircle(x, z, 0.12, yB, BY + 4.0, 6); }
+    ctx.colliders.addCircle(sf.lamp2[0], sf.lamp2[1], 0.12, SF.yF - 0.3, SF.yF + 4.0, 6);
   }
   // keep trees / street furniture off the structures
   ctx.siteKeepOut = ctx.siteKeepOut || [];

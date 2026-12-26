@@ -44,25 +44,49 @@ export const SPECS = [
   { ids: ['w181032248'], ...BROWNSTONE, h: 14, floors: 4, sign: serif('CATHOLIC CENTER', { bg: '#3b2a1e' }), label: lab('东北大学天主教中心') },
   { ids: ['w212127008'], ...APT_RED, h: 9, floors: 2, cornice: 'simple', entries: null },
   // ---- Hemenway St ----
-  { ids: ['r64929'], ...APT_RED, h: 20, floors: 6, sign: serif('KENNEDY HALL'), label: lab('肯尼迪楼'), entryType: 'portico' },
-  { ids: ['w29801640'], ...APT, h: 20, floors: 6, sign: serif('SMITH HALL'), label: lab('史密斯楼') },
+  // BPDA-checked massing (BPDA 3D Smart Model 2026-06-24): h = BPDA roof + ~0.8 m parapet
+  { ids: ['r64929'], ...APT_RED, h: 16.3, floors: 5, sign: serif('KENNEDY HALL'), label: lab('肯尼迪楼'), entryType: 'portico' },
+  { ids: ['w29801640'], ...APT, h: 13.8, floors: 3, sign: serif('SMITH HALL'), label: lab('史密斯楼') },
   { ids: ['w87788198'], ...BROWNSTONE, h: 14, floors: 4, sign: sans('ASIAN AMERICAN CENTER', { bg: '#7a1420' }), label: lab('亚裔美国人中心') },
-  { ids: ['w29867464'], ...APT_RED, h: 20, floors: 6, sign: serif('142-148 HEMENWAY'), label: lab('海明威街142-148号') },
-  { ids: ['w1373698598', 'w1373698595'], ...APT, h: 17, floors: 5, wall: 'brickOrange' },
+  { ids: ['w29867464'], ...APT_RED, h: 18.8, floors: 5, sign: serif('142-148 HEMENWAY'), label: lab('海明威街142-148号'),
+    // BPDA: south half 18 m, north half (from ~41 m along the block) 15 m
+    frame: [-105.7, -223.8, -65], parts: [{ r: [-10, 41, -20, 40], h: 18.8, floors: 5 }, { r: [41, 100, -20, 40], h: 15.8, floors: 4 }] },
+  { ids: ['w1373698598', 'w1373698595'], ...APT, h: 15.3, floors: 4, wall: 'brickOrange' },
   { ids: ['w1373698596'], ...APT, h: 17, floors: 5, sign: serif('LOFTMAN HALL'), label: lab('洛夫特曼楼') },
   { ids: ['w1373698597'], ...APT_RED, h: 15, floors: 4, sign: serif('JEFFERSON HALL'), label: lab('杰斐逊楼') },
   { ids: ['w87788191'], ...APT, h: 17, floors: 5, wall: 'brickBrown', sign: serif('BURTON HALL'), label: lab('伯顿楼') },
   { ids: ['w29554351'], ...APT_RED, h: 17, floors: 5, sign: serif('REYNOLDS HALL'), label: lab('雷诺兹楼') },
-  { ids: ['w87788195'], ...APT, h: 17, floors: 5, sign: serif('CHANDLER HALL'), label: lab('钱德勒楼') },
-  { ids: ['w29621551', 'w29871435'], ...APT_RED, h: 17, floors: 5, per: { w29871435: { h: 12.3, floors: 3 } } },
+  { ids: ['w87788195'], ...APT, h: 15.1, floors: 4, sign: serif('CHANDLER HALL'), label: lab('钱德勒楼') },
+  { ids: ['w29621551', 'w29871435'], ...APT_RED, h: 17, floors: 5, per: { w29621551: { h: 19 }, w29871435: { h: 12.3, floors: 3 } } },
   // ---- The Fenway ----
   { ids: ['w29738400'], ...APT, h: 19.5, floors: 6, wall: 'brickRed', sign: serif('MELVIN HALL'), label: lab('梅尔文楼'), entryType: 'portico' },
   { ids: ['w29806084'], ...APT, h: 21, floors: 6, sign: serif('KERR HALL'), label: lab('克尔楼'), quoins: true },
-  { ids: ['w29650811'], ...APT_RED, h: 15, floors: 4, sign: serif('CUSHING HALL'), label: lab('库欣楼'), entryType: 'portico' },
-  { ids: ['w29600467'], ...APT, h: 17, floors: 5, wall: 'brickBrown', sign: serif('CAHNERS HALL'), label: lab('卡纳斯楼') },
+  { ids: ['w29650811'], ...APT_RED, h: 17.6, floors: 5, sign: serif('CUSHING HALL'), label: lab('库欣楼'), entryType: 'portico',
+    // BPDA (its outline, not OSM's): 17 m main block on the north with a light court, 11 m wing along the
+    // south side, 6 m / 8 m links between them, 4 m annex at the SE corner
+    frame: [-190.4, -223.5, 25.2], parts: [
+      { lp: [[0, 0], [31.3, 0], [31.3, 10.5], [25.5, 10.5], [25.5, 7], [19.5, 7], [19.5, 10.5], [0, 10.5]], h: 17.4, floors: 5 },
+      { lp: [[10.5, 10.5], [19.5, 10.5], [19.5, 15.5], [10.5, 15.5]], h: 17.4, floors: 5 },
+      { lp: [[0, 10.5], [10.5, 10.5], [10.5, 15.5], [0, 15.5]], h: 6.6, floors: 1, g: 4.4, cornice: 'simple', rooftop: false },
+      { lp: [[25.5, 10.5], [31.3, 10.5], [31.3, 15.5], [25.5, 15.5]], h: 8.6, floors: 2, cornice: 'simple', rooftop: false },
+      { lp: [[0, 15.5], [21.5, 15.5], [21.5, 22.5], [0, 22.5]], h: 11.4, floors: 3, rooftop: false },
+      { lp: [[22, 16.5], [26, 16.5], [26, 22.5], [22, 22.5]], h: 4, floors: 1, g: 2.9, parapet: 0.5, cornice: 'simple', rooftop: false }] },
+  { ids: ['w29600467'], ...APT, h: 13.3, floors: 4, g: 3.4, wall: 'brickBrown',
+    // BPDA has no mass on the OSM bump at the west corner: footprint without it
+    per: { w29600467: { poly: [[-180.8, -169.8], [-208.3, -183.0], [-202.5, -196.5], [-200.3, -201.2], [-172.2, -187.8]] } }, sign: serif('CAHNERS HALL'), label: lab('卡纳斯楼') },
   { ids: ['w29859816'], ...APT_RED, h: 16, floors: 5 },
-  { ids: ['w29552323'], ...NEU60, wall: 'brickBuff', trim: 'limestone', h: 15.9, floors: 4, win: { ...NEU60.win, glass: 'glassW', lintel: 'flat', w: 1.3, h: 1.7 },
-    sign: serif('140 THE FENWAY'), label: lab('芬威大道140号'), entryType: 'portico' },
+  { ids: ['w29552323'], ...NEU60, wall: 'brickBuff', trim: 'limestone', h: 17, floors: 4, win: { ...NEU60.win, glass: 'glassW', lintel: 'flat', w: 1.3, h: 1.7 },
+    sign: serif('140 THE FENWAY'), label: lab('芬威大道140号'), entryType: 'portico',
+    // BPDA: U-shaped front wing on the Fenway with a low hipped roof (eave 17 m, ridge 22 m), flat 16 m rear
+    // blocks at the N and S corners, 12 m middle with three 17 m stair/plant blocks
+    frame: [-246.3, -97.7, -64.4], parts: [
+      { lp: [[0, 0], [51.6, 0], [51.6, 31], [39, 31], [39, 17.5], [12.5, 17.5], [12.5, 31], [0, 31]], h: 17, parapet: 0,
+        hip: { inset: 5.8, rise: 5, mat: 'slate' } },
+      { r: [39, 60, 31, 60], h: 16.6, floors: 4 }, { r: [-5, 12.5, 31, 60], h: 16.8, floors: 4 },
+      { r: [12.5, 39, 17.5, 60], h: 12.8, floors: 3, rooftop: false },
+      { r: [14, 20, 30, 40], h: 17.6, floors: 4, rooftop: false, cornice: 'simple' },
+      { r: [32, 38, 30, 40], h: 17.6, floors: 4, rooftop: false, cornice: 'simple' },
+      { r: [24, 28, 32, 37], h: 17.6, floors: 4, rooftop: false, cornice: 'simple' }] },
   // ---- YMCA block (Huntington Ave, south side) ----
   { ids: ['w668276987'], ...APT_RED, base: 'limestone', h: 26.7, floors: 7, g: 5.0, gwin: { w: 2.0, h: 3.2, arch: true, lintel: 'arch' },
     sign: serif('HASTINGS HALL'), label: lab('黑斯廷斯楼') },

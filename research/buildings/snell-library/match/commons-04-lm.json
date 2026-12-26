@@ -1,0 +1,75 @@
+{
+ "image": [
+  1280,
+  853
+ ],
+ "fixed": {
+  "eye": 1.7
+ },
+ "guess": {
+  "x": 57.6,
+  "z": 178.1,
+  "eye": 1.7,
+  "yaw": 289,
+  "pitch": 18,
+  "hfov": 70
+ },
+ "landmarks": [
+  {
+   "name": "SNELL LIBRARY letters centre (e3 u 3.75)",
+   "x": 74.43,
+   "z": 172.77,
+   "y": 8.9,
+   "u": 868,
+   "v": 322
+  },
+  {
+   "name": "pilaster e3 u 0.2, centre at 9.0",
+   "x": 72.6,
+   "z": 169.73,
+   "y": 9.0,
+   "u": 675,
+   "v": 330
+  },
+  {
+   "name": "pilaster e3 u 7.3, centre at 9.0",
+   "x": 76.23,
+   "z": 175.83,
+   "y": 9.0,
+   "u": 1047,
+   "v": 330
+  },
+  {
+   "name": "column e3 u 7.3 front, top (soffit 7.9)",
+   "x": 76.29,
+   "z": 175.8,
+   "y": 7.9,
+   "u": 1055,
+   "v": 352
+  },
+  {
+   "name": "e2 parapet NW corner (69.6,162.0)",
+   "x": 69.6,
+   "z": 162.0,
+   "y": 20.5,
+   "u": 388,
+   "v": 45
+  },
+  {
+   "name": "e3 F4 group bay A, top of lites (u 3.75, 16.1)",
+   "x": 74.52,
+   "z": 172.72,
+   "y": 16.1,
+   "u": 835,
+   "v": 62
+  },
+  {
+   "name": "e3 ribbon bay A sill line (u 3.75, 9.92)",
+   "x": 74.52,
+   "z": 172.72,
+   "y": 9.92,
+   "u": 848,
+   "v": 262
+  }
+ ]
+}
