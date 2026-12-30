@@ -6,3 +6,4 @@ export const MODES = {};
 export function register(name, def) { MODES[name] = { name, exit: (ctx) => ctx.mode?.exit(), ...def }; return MODES[name]; }
 
 register('kart', { label: '校园卡丁车', title: '校园卡丁车 Campus Kart', enter: async (ctx) => (await import('./kart/index.js')).enter(ctx) });
+register('sniper', { label: '狙击对局', title: '狙击对局 Sniper Duel', enter: async (ctx) => (await import('./sniper/index.js')).enter(ctx) });
