@@ -194,7 +194,19 @@ export function installEzDrape(ctx, { DSC, dsc, court, dockPit }) {
         v.fromBufferAttribute(P, i).applyMatrix4(mw);
         if (!inTall(v.x, v.z)) continue;
         const d = dsc(v.x, v.z); if (Math.abs(d) < 1e-3) continue;
-        if (!G) { G = o.geometry.clone(); o.geometry = G; }
+        if (!G) {
+          G = o.geometry.clone();
+          // quantized GLB positions (KHR_mesh_quantization: uint16, often interleaved): edit them as float. Writing a
+          // lowered vertex back into the integer array wraps anything below the mesh's own minimum (0 - 2 -> 65534),
+          // which shot the rail-side props' corridor-floor vertices 855 m into the sky (owner shot 146/147).
+          const QP = G.attributes.position;
+          if (!(QP.array instanceof Float32Array)) {
+            const f = new Float32Array(QP.count * 3);
+            for (let j = 0; j < QP.count; j++) { f[j * 3] = QP.getX(j); f[j * 3 + 1] = QP.getY(j); f[j * 3 + 2] = QP.getZ(j); }
+            G.setAttribute('position', new THREE.Float32BufferAttribute(f, 3));
+          }
+          o.geometry = G;
+        }
         dl.set(0, d, 0).applyMatrix3(n3);
         const Q = G.attributes.position; Q.setXYZ(i, Q.getX(i) + dl.x, Q.getY(i) + dl.y, Q.getZ(i) + dl.z); k++;
       }
