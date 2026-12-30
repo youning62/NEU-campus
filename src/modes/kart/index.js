@@ -5,16 +5,19 @@
 //   exit(ctx)   disposes every kart object (geometries, materials, textures, DOM, AudioContext) and restores the
 //               walking player where it was. With the mode off nothing of this exists: no meshes, no colliders
 //               (the kart never registers ctx.colliders; its track walls are its own), no per-frame cost.
-// Switch: HUD menu (M) "模式 Mode", or the URL ?mode=kart. Options: ?autoaccel=1|0, ?kartseed=<n>.
+// Switch: HUD menu (M) "模式 Mode", or the URL ?mode=kart. Options: ?autoaccel=1|0, ?kartseed=<n>, ?kartmute=1.
 // Simulation: fixed 60 Hz steps (deterministic with a seeded RNG); rendering interpolates nothing, the chase camera
-// smooths. window.__kart exposes test / debug hooks while the mode is on.
+// smooths. Gameplay numbers: raceConfig.ts. window.__kart exposes test / debug hooks while the mode is on; F9 opens
+// the in-game debug panel (give any item, spawn test AI around you, live drift / item-tier / limits readout).
 import * as THREE from 'three';
 import TRACK from './track-test.js';
+import { RACE } from './raceConfig.ts';
 import { buildTrack, buildTrackVisuals, SURF } from './track.js';
 import { buildArrows } from './arrows.js';
-import { createKartState, placeKart, stepKart, collideKarts, boostKart, respawnKart, KART } from './kart.js';
-import { DRIFT_TIERS } from './drift.js';
-import { createItems } from './items.js';
+import { createKartState, placeKart, stepKart, collideKarts, addBoost, respawnKart, kartState, kartFlags, baseTopSpeed, resetContacts } from './kart.js';
+import { DRIFT_TIERS, driftCancel } from './drift.js';
+import { createItems, ITEM_IDS } from './items.js';
+import { itemTierFor, tierForKart, itemWeights, rollItem, limitState } from './odds.js';
 import { createAI } from './ai.js';
 import { createKartHUD, fmt } from './hud.js';
 import { createKartAudio } from './audio.js';
@@ -35,6 +38,7 @@ const RACERS = [
   { name: '鸬鹚 Cormorant', color: '#3c3f46', driver: '#ff5a6e', skill: 0.92 },
 ];
 
+function kartMaterials(root) { const out = []; root.traverse((o) => { if (o.isMesh && o.material && o.material.emissive) out.push(o.material); }); return out; }
 function mulberry32(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function loadAuto() {
   const q = new URLSearchParams(location.search);
@@ -61,7 +65,9 @@ export function enter(ctx, opts = {}) {
 
   const sim = {
     T, group, fx, models, colliders: ctx.colliders, karts: [], raceOn: false, time: 0, startTime: 0, phase: 'countdown', cd: 0,
-    settings: { autoAccel: loadAuto() }, rand: mulberry32(seed), log: { events: [], miniturbo: [], spins: 0, hits: {}, laps: 0, pads: 0, uses: {} },
+    settings: { autoAccel: loadAuto(), collisionMode: RACE.collision.mode }, rand: mulberry32(seed), itemCooldown: {}, itemActive: {},
+    collStats: { contacts: 0, impulses: 0, maxJ: 0, maxDvl: 0, minKeep: 1 },
+    log: { events: [], miniturbo: [], spins: 0, hits: {}, laps: 0, pads: 0, uses: {} },
     countdownAccel: false,
     raceTime: () => (sim.raceOn || sim.phase !== 'countdown' ? sim.time - sim.startTime : 0),
     emit: (type, k, data) => onEvent(type, k, data),
@@ -71,7 +77,7 @@ export function enter(ctx, opts = {}) {
   // ---- karts + their placeholder models (models.js hooks)
   const kartVis = [];
   RACERS.forEach((r, i) => {
-    const k = createKartState(i, { name: r.name, color: r.color, isPlayer: i === 0, statMul: i === 0 ? 1 : 0.9 + 0.1 * (r.skill ?? 0.95) });
+    const k = createKartState(i, { name: r.name, color: r.color, isPlayer: i === 0, statMul: i === 0 ? 1 : RACE.ai.statBase + RACE.ai.statSkill * (r.skill ?? 0.95) });
     sim.karts.push(k);
     const root = new THREE.Group(); root.name = 'kart-' + i;
     const body = new THREE.Group(); root.add(body);
@@ -80,14 +86,14 @@ export function enter(ctx, opts = {}) {
     driver.position.copy(kart.userData.seat);
     body.add(kart, driver);
     group.add(root);
-    kartVis.push({ root, body, kart, driver });
+    kartVis.push({ root, body, kart, driver, scale: 1, hull: null, shell: null, mats: kartMaterials(kart) });
   });
   sim.player = sim.karts[0];
   const ais = sim.karts.map((k, i) => createAI(k, sim, { skill: RACERS[i].skill ?? 0.97 }));
   scene.add(group);
 
   // ---- HUD + audio
-  const hud = createKartHUD(sim, { pause: onPause, results: onResults });
+  const hud = createKartHUD(sim, { pause: onPause, results: onResults, debug: (a, id) => onDebug(a, id), debugText: () => debugText() });
   const audio = createKartAudio({ mute: !!opts.mute || new URLSearchParams(location.search).get('kartmute') === '1' });
   sim.audio = audio;
   const hiddenHud = [];
@@ -105,10 +111,12 @@ export function enter(ctx, opts = {}) {
     if (e.type === 'keydown') {
       keys.add(e.code);
       if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat && sim.phase !== 'results' && !ctx.ui?.modalOpen) setPaused(!S.paused);
+      if (e.code === 'F9' && !e.repeat) { e.preventDefault(); hud.debugOpen(); } // (F9 is free in core and in the sniper mode)
     } else keys.delete(e.code);
   };
   const onBlur = () => keys.clear();
-  window.addEventListener('keydown', onKey, true); window.addEventListener('keyup', onKey, true); // capture: before hud.js sees Esc window.addEventListener('blur', onBlur);
+  window.addEventListener('keydown', onKey, true); window.addEventListener('keyup', onKey, true); // capture: before hud.js sees Esc
+  window.addEventListener('blur', onBlur);
   let padPausePrev = false;
   function readInput() {
     const kd = (...c) => c.some((x) => keys.has(x));
@@ -132,7 +140,7 @@ export function enter(ctx, opts = {}) {
   // ---- race control
   function resetRace() {
     sim.items.reset();
-    sim.results = null;
+    sim.results = null; sim.itemCooldown = {}; sim.itemActive = {}; resetContacts(); padCool.clear();
     sim.time = 0; sim.raceOn = false; sim.phase = 'countdown'; sim.cd = 3.6; sim.startTime = 0; sim.countdownAccel = false;
     sim.karts.forEach((k, i) => {
       const fresh = createKartState(i, { name: k.name, color: k.color, isPlayer: k.isPlayer, statMul: k.statMul });
@@ -163,6 +171,43 @@ export function enter(ctx, opts = {}) {
     else if (a === 'exit') exit(ctx);
   }
   function onResults(a) { if (a === 'again') resetRace(); else exit(ctx); }
+  function onDebug(a, id) {
+    const pl = sim.player;
+    if (a === 'give') { sim.items.give(pl, id); ctx.ui?.toast?.('调试 Debug: ' + id); }
+    else if (a === 'spawn') spawnTestAI();
+    else if (a === 'collision') { sim.settings.collisionMode = sim.settings.collisionMode === 'soft_bump' ? 'passthrough' : 'soft_bump'; resetContacts(); ctx.ui?.toast?.('碰撞 Collision: ' + sim.settings.collisionMode); }
+  }
+  /** debug: put three AI karts right around the player (two alongside ahead, one behind) and let them drive */
+  function spawnTestAI(ids = [1, 2, 3]) {
+    const pl = sim.player, slots = [[7, -2.6], [7, 2.6], [-7, 0]];
+    ids.forEach((id, i) => {
+      const k = sim.karts[id], [ds, off] = slots[i % slots.length];
+      k.spin = 0; k.blink = 0; k.missile = 0; k.star = 0; k.ghost = 0;
+      placeKart(k, T, pl.s + ds, Math.max(-T.half + 1, Math.min(T.half - 1, pl.off + off))); k.speed = Math.max(0, pl.speed); k.lap = pl.lap;
+      k.progress = pl.progress + ds; k.lastCp = pl.lastCp; k.nextCp = pl.nextCp;
+    });
+    if (S.frozen === true) S.frozen = new Set([1, 2, 3, 4, 5, 6, 7].filter((i) => !ids.includes(i)));
+    else if (S.frozen) for (const i of ids) S.frozen.delete(i);
+    ranking();
+  }
+  function debugText() {
+    const k = sim.player, n = sim.karts.length, lim = limitState(sim), lead = sim.karts.find((q) => q.rank === 1) || k;
+    const gap = Math.max(0, lead.progress - k.progress) / T.L, tier = itemTierFor(k.rank, n, gap);
+    const tm = [['spin', k.spin], ['blink', k.blink], ['star', k.star], ['missile', k.missile], ['shrink', k.shrink], ['ink', k.ink], ['golden', k.golden], ['shield', k.shield], ['boost', k.boost]].filter((x) => x[1] > 0).map(([a, b]) => `${a} ${b.toFixed(1)}s`).join('  ');
+    const cap = RACE.odds.caps;
+    return [
+      `drift   ${k.dstate}  charge ${k.driftCharge.toFixed(2)}  tier ${k.driftTier}${k.drifting ? `  into ${k.driftInto >= 0 ? '+' : ''}${k.driftInto.toFixed(2)}` : ''}`,
+      `speed   ${k.speed.toFixed(1)} m/s (${(k.speed * 3.6).toFixed(0)} km/h)  top ${baseTopSpeed(k).toFixed(1)} +${(Math.max(k.boostPct, k.star > 0 ? RACE.items.invincible_star.pct : 0) * 100).toFixed(0)}%`,
+      `state   ${kartFlags(k).join(' + ')}`,
+      `timers  ${tm || '-'}`,
+      `item    ${k.rolling > 0 ? 'rolling…' : k.item ? k.item.type + (k.item.count > 1 ? ' x' + k.item.count : '') : '-'}   roll tier T${tier} (rank ${k.rank}/${n}, ${(gap * 100).toFixed(0)} % lap behind 1st)`,
+      `limits  race ${lim.t.toFixed(1)} s${lim.protected ? `  opening protection ${Math.max(0, RACE.odds.openingProtection - lim.t).toFixed(1)} s left` : ''}`,
+      `  cooldown ${Object.entries(lim.cooldowns).map(([id, v]) => `${id} ${v.toFixed(1)}s`).join(', ') || '-'}`,
+      `  on map   ${Object.keys(cap).map((id) => `${id.replace('global_', '').replace('autopilot_', '').replace('leader_', '')} ${lim.counts[id]}/${cap[id]}`).join('  ')}`,
+      `  off      ${[...lim.disabled].map((id) => `${id} (${lim.reasons[id]})`).join(', ') || '-'}`,
+      `collision ${sim.settings.collisionMode}`,
+    ].join('\n');
+  }
 
   function onEvent(type, k, d) {
     const L = sim.log;
@@ -170,17 +215,26 @@ export function enter(ctx, opts = {}) {
     const me = k === sim.player, near = k && Math.hypot(k.x - sim.player.x, k.z - sim.player.z) < 25;
     switch (type) {
       case 'hop': if (me) audio.hop(); break;
-      case 'miniturbo': L.miniturbo.push({ kart: k.id, tier: d.tier, time: d.time, t: sim.time }); if (me) audio.boost(); break;
-      case 'boost': if (me) audio.boost(); break;
+      case 'drifttier': if (me) audio.tier(d.tier); break;
+      case 'miniturbo': L.miniturbo.push({ kart: k.id, tier: d.tier, time: d.time, pct: d.pct, t: sim.time }); if (me) audio.miniturbo(d.tier); break;
+      case 'boost': case 'goldenpulse': if (me) audio.boost(); break;
       case 'spin': L.spins++; if (me) { audio.hit(); hud.banner('打滑! Spun out!'); } else if (near) audio.bump(4); break;
       case 'hit': L.hits[d.what] = (L.hits[d.what] || 0) + 1; break;
-      case 'blocked': case 'shield': if (me || near) audio.shield(); break;
-      case 'use': L.uses[d.type] = (L.uses[d.type] || 0) + 1; if (me) (d.type === 'slick' ? audio.drop() : audio.fire()); break;
+      case 'blocked': case 'shield': L.blocked = (L.blocked || 0) + 1; if (me || near) audio.shield(); if (me) hud.banner('护盾挡下 Blocked!'); break;
+      case 'use': L.uses[d.type] = (L.uses[d.type] || 0) + 1; if (me) (d.type === 'slip_trap' ? audio.drop() : audio.fire()); break;
       case 'pickup': if (me) audio.pickup(); break;
       case 'gotItem': if (me) audio.got(); break;
       case 'pad': L.pads++; if (me) audio.pad(); break;
       case 'bump': case 'kartbump': if (me) audio.bump(d.v); break;
-      case 'tetherhit': k.tether = 0; k.tetherTarget = null; boostKart(k, 0.8, 1.2); fx.burst(k.x, k.y + 0.8, k.z, '#ffd23f', 14, 4); break;
+      case 'shieldon': if (me) audio.shield(); break;
+      case 'inked': if (me) { audio.ink(); hud.banner('墨汁! Ink!'); } break;
+      case 'lightning': hud.flash(); audio.thunder(); if (me) hud.banner('雷暴! Thunderstorm!'); break;
+      case 'shrink': if (me) { audio.shrink(); hud.banner('被雷击 Struck · 缩小 Shrunk'); } break;
+      case 'star': if (me) { audio.halo(); hud.banner('无敌光环! Halo!'); } break;
+      case 'missile': if (me) { audio.rocket(); hud.banner('自动巡航! Cruise Rocket!'); } break;
+      case 'golden': if (me) { audio.golden(); hud.banner('金色涡轮! Gold Turbo!'); } break;
+      case 'bombfly': if (sim.karts[d.target] === sim.player) hud.banner('无人机来袭! Drone incoming!'); break;
+      case 'bombblast': audio.blast(); break;
       case 'respawn': if (me) hud.banner('复位 Respawned'); break;
       case 'lap':
         L.laps++;
@@ -209,9 +263,10 @@ export function enter(ctx, opts = {}) {
         for (const k of sim.karts) k.lapStart = sim.time;
         // start boost: accelerator pressed in the window ~0.25-0.95 s before GO; held from the very start stalls
         const fp = S.firstPress;
-        if (fp !== null && fp <= 0.95 && fp >= 0.15) { boostKart(pl, 1.0, 1.1); hud.banner('起步加速! Rocket start!'); audio.boost(); sim.log.startBoost = true; }
-        else if (fp !== null && fp > 1.6) { pl.lock = 0.7; hud.banner('起步过早 Too early!'); sim.log.startStall = true; }
-        sim.karts.forEach((k, i) => { if (i && sim.rand() < 0.45) boostKart(k, 0.8, 1.0); });
+        const SB = RACE.boosts.start, AB = RACE.boosts.aiStart;
+        if (fp !== null && fp <= SB.windowEarly && fp >= SB.windowLate) { addBoost(pl, SB.pct, SB.time, sim, 'start'); hud.banner('起步加速! Rocket start!'); audio.boost(); sim.log.startBoost = true; }
+        else if (fp !== null && fp > SB.stallAt) { pl.lock = SB.stallLock; hud.banner('起步过早 Too early!'); sim.log.startStall = true; }
+        sim.karts.forEach((k, i) => { if (i && sim.rand() < AB.chance) addBoost(k, AB.pct, AB.time, sim, 'start'); });
       }
       return;
     }
@@ -224,20 +279,18 @@ export function enter(ctx, opts = {}) {
         inp = S.testInput ? { ...S.testInput } : readInput();
         if (S.steerAssist) inp.steer = ais[0].drive(h).steer; // tests: AI steering, throttle/brake from the input
         if (sim.settings.autoAccel && !(inp.brake > 0)) inp.throttle = 1; // auto-accelerate: S still brakes / reverses
-      } else inp = ais[i].drive(h);
+      } else inp = S.kartInput && S.kartInput[i] ? { throttle: 0, brake: 0, steer: 0, drift: false, item: false, ...S.kartInput[i] } : ais[i].drive(h);
       // rubber band (AI only): faster when behind the player, a little slower when far ahead
-      if (i > 0) { const gap = pl.progress - k.progress; k.rubber = gap > 0 ? 1 + Math.min(0.12, gap / 350) : 1 - Math.min(0.07, -gap / 500); }
+      if (i > 0) { const A = RACE.ai, gap = pl.progress - k.progress; k.rubber = gap > 0 ? 1 + Math.min(A.rubberBehindMax, gap * A.rubberBehindPerM) : 1 - Math.min(A.rubberAheadMax, -gap * A.rubberAheadPerM); }
       if (inp.item && !k.useHeld) sim.items.press(k);
       else if (!inp.item && k.useHeld) sim.items.release(k);
       k.useHeld = !!inp.item;
-      const tierBefore = k.driftTier;
       stepKart(k, inp, h, sim);
-      if (k === pl && k.driftTier > tierBefore) audio.tier(k.driftTier);
-      // boost pads
-      if (k.onGround) for (const [pi, p] of T.boostPads.entries()) {
+      // boost pads (a boost: clears ink too)
+      if (k.onGround && k.missile <= 0 && !S.noPads) for (const [pi, p] of T.boostPads.entries()) {
         const ds = ((k.s - p.s0) % T.L + T.L) % T.L;
-        const key = k.id * 16 + pi;
-        if (ds <= p.s1 - p.s0 && k.off >= p.o0 - 0.4 && k.off <= p.o1 + 0.4) { if (!(padCool.get(key) > sim.time)) { boostKart(k, 1.1, 1.2); padCool.set(key, sim.time + 1); onEvent('pad', k, {}); } }
+        const key = k.id * 16 + pi, PB = RACE.boosts.pad;
+        if (ds <= p.s1 - p.s0 && k.off >= p.o0 - 0.4 && k.off <= p.o1 + 0.4) { if (!(padCool.get(key) > sim.time)) { addBoost(k, PB.pct, PB.time, sim, 'pad'); padCool.set(key, sim.time + PB.cooldown); onEvent('pad', k, {}); } }
       }
       emitKartFX(k);
     }
@@ -255,22 +308,26 @@ export function enter(ctx, opts = {}) {
   function emitKartFX(k) {
     fxTick++;
     const fx_ = -Math.sin(k.yaw), fz_ = -Math.cos(k.yaw), rx = Math.cos(k.yaw), rz = -Math.sin(k.yaw);
-    const near = Math.hypot(k.x - sim.player.x, k.z - sim.player.z) < 70;
-    if (!near) return;
+    const dP = Math.hypot(k.x - sim.player.x, k.z - sim.player.z);
+    if (dP >= 70) return;
     if (k.drifting && k.onGround) {
+      // below tier 1: light white smoke only; tiers 1..3: blue / orange / pink sparks, bigger and denser per tier
       const tier = k.driftTier, col = DRIFT_TIERS[tier].color;
       for (const sd of [-1, 1]) {
         const wx = k.x + rx * sd * 0.75 - fx_ * 0.85, wz = k.z + rz * sd * 0.75 - fz_ * 0.85;
-        if (col) fx.sparks(wx, k.y, wz, col, -fx_ - rx * k.driftDir * 0.6, -fz_ - rz * k.driftDir * 0.6, tier);
-        if ((fxTick + sd) % 5 === 0 && (k === sim.player || fxTick % 10 === 0)) fx.smoke(wx, k.y, wz, '#dcdcdc', -fx_ * k.speed * 0.2, -fz_ * k.speed * 0.2);
+        if (col) fx.sparks(wx, k.y, wz, col, -fx_ - rx * k.driftDir * 0.6, -fz_ - rz * k.driftDir * 0.6, tier, [0, 1, 1.4, 1.8][tier]);
+        else if (k === sim.player ? (fxTick + sd) % 3 === 0 : dP < 30 && (fxTick + sd) % 9 === 0) fx.smoke(wx, k.y, wz, '#ffffff', -fx_ * k.speed * 0.15, -fz_ * k.speed * 0.15); // (AI: lighter + near only: fill-rate)
+        if (col && (fxTick + sd) % 6 === 0 && (k === sim.player || fxTick % 12 === 0)) fx.smoke(wx, k.y, wz, '#dcdcdc', -fx_ * k.speed * 0.2, -fz_ * k.speed * 0.2);
       }
     } else if (!k.onTrack && Math.abs(k.speed) > 5 && k.onGround && fxTick % 3 === 0) {
       fx.smoke(k.x - fx_ * 0.9, k.y, k.z - fz_ * 0.9, k.surface === SURF.MULCH ? '#7a5a3c' : k.surface === SURF.PAVED ? '#bdbdbd' : '#8b9a5a', -fx_ * 2, -fz_ * 2);
     }
-    if (k.boost > 0) {
+    if (k.missile > 0) fx.flame(k.x - fx_ * 2.0, k.y + 0.9, k.z - fz_ * 2.0, -fx_, -fz_, 1.6);
+    else if (k.boost > 0) {
       const ex = k.x - fx_ * 1.45 + rx * 0.32, ez = k.z - fz_ * 1.45 + rz * 0.32;
-      fx.flame(ex, k.y + 0.42, ez, -fx_, -fz_, 0.7 + 0.3 * k.boostPower);
+      fx.flame(ex, k.y + k.hopY + 0.42, ez, -fx_, -fz_, 0.7 + 0.8 * k.boostPct);
     }
+    if (k.star > 0 && fxTick % 2 === 0) { const a = fxTick * 0.7; fx.sparks(k.x + Math.cos(a) * 0.9, k.y + 0.5, k.z + Math.sin(a) * 0.9, '#' + new THREE.Color().setHSL((visTime * 1.5 + a * 0.05) % 1, 1, 0.6).getHexString(), 0, 0, 1, 0.8); }
     if (k.spin > 0 && fxTick % 2 === 0) fx.smoke(k.x, k.y, k.z, '#eeeeee', 0, 0);
   }
   function showResults() {
@@ -294,12 +351,29 @@ export function enter(ctx, opts = {}) {
     const pl = sim.player;
     sim.karts.forEach((k, i) => {
       const v = kartVis[i];
-      v.root.position.set(k.x, k.y, k.z);
+      // the root only ever yaws (contacts never roll or pitch a kart); the body carries the cosmetic angles
+      v.root.position.set(k.x, k.y + k.hopY, k.z);
       v.root.rotation.set(0, k.yaw, 0);
-      const lean = THREE.MathUtils.clamp(-k.steer * Math.min(1, Math.abs(k.speed) / 20) * 0.08 - k.driftDir * 0.06, -0.15, 0.15);
+      const want = k.shrink > 0 ? (k.shrink < 0.4 ? 1 - (1 - RACE.items.global_lightning.scale) * (k.shrink / 0.4) : RACE.items.global_lightning.scale) : 1;
+      v.scale += (want - v.scale) * (1 - Math.exp(-dt * 10)); v.root.scale.setScalar(v.scale);
+      const lean = THREE.MathUtils.clamp(-k.steer * Math.min(1, Math.abs(k.speed) / 20) * 0.06, -0.1, 0.1) + k.driftRoll;
       v.body.rotation.set(THREE.MathUtils.clamp(k.onGround ? 0 : k.vy * 0.03, -0.25, 0.25), k.driftVis + k.spinAngle, lean);
-      v.root.visible = !(k.ghost > 0 && Math.floor(visTime * 12) % 2 === 0);
+      v.root.visible = !((k.ghost > 0 && Math.floor(visTime * 12) % 2 === 0) || (k.blink > 0 && Math.floor(visTime * 16) % 2 === 0));
+      // 无敌光环 Halo: cycling emissive body + glowing outline
+      if (k.star > 0 && !v.hull) { v.hull = models.createOutlineHull(v.kart); v.body.add(v.hull); }
+      if (v.hull) {
+        v.hull.visible = k.star > 0;
+        const hue = (visTime * 1.6 + i * 0.1) % 1;
+        if (k.star > 0) v.hull.userData.material.color.setHSL(hue, 1, 0.6);
+        for (const m of v.mats) { if (k.star > 0) { m.emissive.setHSL((hue + 0.5) % 1, 1, 0.5); m.emissiveIntensity = 0.55 + 0.35 * Math.sin(visTime * 18); } else m.emissive.setRGB(0, 0, 0); }
+      }
+      // 自动巡航 Cruise Rocket: the kart is swapped for the rocket shell
+      if (k.missile > 0 && !v.shell) { v.shell = models.createRocketShellModel('#dfe6ee', { name: 'rocket-' + i }); v.root.add(v.shell); }
+      if (v.shell) { v.shell.visible = k.missile > 0; v.body.visible = !(k.missile > 0); if (k.missile > 0) v.shell.rotation.z = Math.sin(visTime * 3) * 0.05; }
     });
+    // drone beeps (faster while it hovers)
+    const bomb = sim.items.projectiles.find((p) => p.type === 'leader_bomb');
+    if (bomb) { S.beepT -= dt; if (S.beepT <= 0) { audio.droneBeep(bomb.phase === 'hover'); S.beepT = bomb.phase === 'hover' ? 0.12 : 0.4; } }
     sim.items.render(visTime);
     arrows.update(visTime);
     if (vis.boostTex) vis.boostTex.offset.y = (visTime * 1.6) % 1;
@@ -315,16 +389,20 @@ export function enter(ctx, opts = {}) {
     if (pl.bumpT > 0.2) shake = 0.25; shake *= Math.exp(-dt * 8);
     camera.position.copy(camPos); camera.position.x += (Math.random() - 0.5) * shake; camera.position.y += (Math.random() - 0.5) * shake;
     camera.lookAt(camLook);
-    let fov = 68 + Math.min(1, sp / 26) * 12 + (pl.boost > 0 ? 7 : 0);
-    if (S.camOverride) { const o = S.camOverride; camera.position.set(...o.pos); camera.up.set(...(o.up || [0, 1, 0])); camera.lookAt(...o.look); camera.up.set(0, 1, 0); if (o.fov) { fov = o.fov; camera.fov = o.fov - 0.1; } }
-    if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * (1 - Math.exp(-dt * 5)); camera.updateProjectionMatrix(); }
+    // FOV: speed + boost, eased; a mini-turbo widens it at once by fovKickDeg (pl.kick decays in kart.js)
+    const C = RACE.camera;
+    const fovT = C.fovBase + Math.min(1, sp / 26) * C.fovSpeed + (pl.boost > 0 || pl.missile > 0 ? C.fovBoost : 0);
+    S.fovS = S.fovS === undefined ? fovT : S.fovS + (fovT - S.fovS) * (1 - Math.exp(-dt * C.fovLerp));
+    let fov = S.fovS + pl.kick * RACE.drift.fovKickDeg;
+    if (S.camOverride) { const o = S.camOverride; camera.position.set(...o.pos); camera.up.set(...(o.up || [0, 1, 0])); camera.lookAt(...o.look); camera.up.set(0, 1, 0); if (o.fov) fov = o.fov; }
+    if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
     // the rest of the campus (far culling, life LOD, shadow focus, minimap) follows the kart via the player
     player.pos.set(pl.x, pl.y, pl.z);
     _v.set(0, 0, -1).applyQuaternion(camera.quaternion);
     player.yaw = Math.atan2(-_v.x, -_v.z); player.pitch = 0;
     fx.upload(camera, renderer);
     hud.update(dt);
-    audio.update(pl.speed, S.testInput ? S.testInput.throttle : (keys.has('KeyW') || keys.has('ArrowUp') || sim.settings.autoAccel ? 1 : 0), pl.boost > 0, pl.drifting && pl.onGround, pl.driftTier);
+    audio.update(pl.speed, S.testInput ? S.testInput.throttle : (keys.has('KeyW') || keys.has('ArrowUp') || sim.settings.autoAccel ? 1 : 0), pl.boost > 0, pl.drifting && pl.onGround, pl.driftTier, { star: pl.star > 0, missile: pl.missile > 0 });
   }
   function update(dt) {
     if (!S.manual && !S.paused && !ctx.ui?.modalOpen) {
@@ -336,7 +414,7 @@ export function enter(ctx, opts = {}) {
     render(dt);
   }
 
-  S = { ctx, group, T, sim, hud, audio, ais, kartVis, saved, info0, keys, onKey, onBlur, hiddenHud, hiddenLife, arrows, paused: false, manual: false, testInput: null, autopilot: false, forceAutopilot: false, firstPress: null };
+  S = { ctx, group, T, sim, hud, audio, ais, kartVis, saved, info0, keys, onKey, onBlur, hiddenHud, hiddenLife, arrows, paused: false, manual: false, testInput: null, autopilot: false, forceAutopilot: false, firstPress: null, beepT: 0 };
   resetRace();
   ctx.mode = { name: 'kart', update, exit: () => exit(ctx) };
 
@@ -353,12 +431,49 @@ export function enter(ctx, opts = {}) {
     use(idx = 0) { const k = sim.karts[idx]; const r = sim.items.press(k); sim.items.release(k); return r; },
     press(idx = 0) { return sim.items.press(sim.karts[idx]); },
     release(idx = 0) { return sim.items.release(sim.karts[idx]); },
-    place(idx, s, off = 0, speed = 0) { const k = sim.karts[idx]; placeKart(k, T, s, off); k.speed = speed; k.progress = k.lap * T.L + (((s % T.L) + T.L) % T.L); if (idx === 0) S.camInit = false; },
+    place(idx, s, off = 0, speed = 0) {
+      const k = sim.karts[idx]; placeKart(k, T, s, off); k.speed = speed;
+      const sm = ((s % T.L) + T.L) % T.L, cps = T.checkpoints; let c = 0; for (let i = 0; i < cps.length; i++) if (cps[i] <= sm) c = i;
+      k.lastCp = c; k.nextCp = (c + 1) % cps.length; k.progress = k.lap * T.L + sm;
+      if (idx === 0) S.camInit = false;
+    },
+    /** tests: clear every status / item / drift state of a kart */
+    resetStatus(idx = 0) {
+      const k = sim.karts[idx];
+      Object.assign(k, { spin: 0, spinAngle: 0, blink: 0, ghost: 0, lock: 0, shield: 0, star: 0, missile: 0, shrink: 0, ink: 0, inkFade: 0, golden: 0, trailing: false, item: null, rolling: 0, rollPending: null, boosts: [], boost: 0, boostPct: 0, kick: 0, yawRate: 0, vl: 0, stuck: 0, useHeld: false });
+      driftCancel(k); k.driftKeyPrev = false; k.lastDirAge = 9;
+    },
     steerAssist(on = true) { S.steerAssist = on; },
+    /** tests: scripted input for an AI kart (null = back to its AI) */
+    setKartInput(idx, inp) { S.kartInput = S.kartInput || {}; if (inp) S.kartInput[idx] = inp; else delete S.kartInput[idx]; },
+    collStats() { return { ...sim.collStats }; },
+    rank: () => ranking().map((k) => k.id),
+    /** tests: item boxes + boost pads on / off; clearItems drops projectiles, traps, cooldowns and active windows */
+    hazards(on = true) { S.noPads = !on; for (const b of sim.items.boxes) { b.active = on; b.t = on ? 0 : 1e9; } },
+    clearItems() { const on = !S.noPads; sim.items.reset(); sim.itemCooldown = {}; sim.itemActive = {}; if (!on) for (const b of sim.items.boxes) { b.active = false; b.t = 1e9; } },
+    resetCollStats() { Object.assign(sim.collStats, { contacts: 0, impulses: 0, maxJ: 0, maxDvl: 0, minKeep: 1 }); },
+    vis(idx = 0) { const v = kartVis[idx]; return { root: v.root.rotation.toArray().slice(0, 3), body: v.body.rotation.toArray().slice(0, 3), scale: v.root.scale.x, y: v.root.position.y, hull: !!(v.hull && v.hull.visible), shell: !!(v.shell && v.shell.visible), bodyVisible: v.body.visible }; },
+    render(dt = 1 / 60) { render(dt); },
     freeze(on = true) { S.frozen = Array.isArray(on) ? new Set(on) : on; }, // true = all AI, [ids] = those
     camera(o) { S.camOverride = o || null; },
     info: () => ({ ...renderer.info.render, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }),
     respawn(idx = 0) { respawnKart(sim.karts[idx], T, sim); },
+    // v2 hooks
+    config: RACE,
+    items: ITEM_IDS,
+    setCollisionMode(m) { sim.settings.collisionMode = m; resetContacts(); },
+    setRaceTime(t) { sim.startTime = sim.time - t; }, // limits tests (opening protection)
+    status: (idx = 0) => ({ state: kartState(sim.karts[idx]), flags: kartFlags(sim.karts[idx]) }),
+    debug(open) { return hud.debugOpen(open); },
+    debugText: () => debugText(),
+    spawnTestAI: (ids) => spawnTestAI(ids),
+    odds: {
+      tierFor: (rank, n, gap) => itemTierFor(rank, n, gap),
+      tierOfKart: (idx = 0) => tierForKart(sim.karts[idx], sim),
+      weights: (tier, disabled) => itemWeights(tier, disabled ? new Set(disabled) : null),
+      sample(tier, n, disabled, seed = 1) { const r = mulberry32(seed), d = disabled ? new Set(disabled) : null, c = {}; for (const id of ITEM_IDS) c[id] = 0; for (let i = 0; i < n; i++) c[rollItem(tier, r, d)]++; return c; },
+      limits() { const l = limitState(sim); return { ...l, disabled: [...l.disabled] }; },
+    },
     setAutoAccel(on) { sim.settings.autoAccel = !!on; saveAuto(!!on); },
     pause(on) { setPaused(!!on); },
     restart() { resetRace(); },
@@ -366,7 +481,7 @@ export function enter(ctx, opts = {}) {
     kart: (idx = 0) => sim.karts[idx],
     state() {
       const p = sim.player;
-      return { phase: sim.phase, time: +sim.time.toFixed(3), raceOn: sim.raceOn, laps: T.laps, L: +T.L.toFixed(1), player: { x: +p.x.toFixed(2), y: +p.y.toFixed(3), z: +p.z.toFixed(2), speed: +p.speed.toFixed(2), lap: p.lap, rank: p.rank, s: +p.s.toFixed(1), off: +p.off.toFixed(2), drifting: p.drifting, tier: p.driftTier, boost: +p.boost.toFixed(2), spin: +p.spin.toFixed(2), item: p.item && p.item.type, finished: p.finished, onTrack: p.onTrack }, karts: sim.karts.map((k) => ({ id: k.id, lap: k.lap, rank: k.rank, progress: +k.progress.toFixed(1), finished: k.finished, spins: k.spinCount })), log: { ...sim.log, events: sim.log.events.length }, items: { ...sim.items.stats, projectiles: sim.items.projectiles.length, traps: sim.items.traps.length }, fx: fx.alive(), autoAccel: sim.settings.autoAccel, results: sim.results || null };
+      return { phase: sim.phase, time: +sim.time.toFixed(3), raceOn: sim.raceOn, laps: T.laps, L: +T.L.toFixed(1), player: { x: +p.x.toFixed(2), y: +p.y.toFixed(3), z: +p.z.toFixed(2), speed: +p.speed.toFixed(2), lap: p.lap, rank: p.rank, s: +p.s.toFixed(1), off: +p.off.toFixed(2), drifting: p.drifting, dstate: p.dstate, charge: +p.driftCharge.toFixed(3), tier: p.driftTier, boost: +p.boost.toFixed(2), boostPct: p.boostPct, spin: +p.spin.toFixed(2), blink: +p.blink.toFixed(2), item: p.item && p.item.type, finished: p.finished, onTrack: p.onTrack, flags: kartFlags(p) }, karts: sim.karts.map((k) => ({ id: k.id, lap: k.lap, rank: k.rank, progress: +k.progress.toFixed(1), finished: k.finished, spins: k.spinCount })), log: { ...sim.log, events: sim.log.events.length }, items: { ...sim.items.stats, projectiles: sim.items.projectiles.length, traps: sim.items.traps.length }, fx: fx.alive(), autoAccel: sim.settings.autoAccel, results: sim.results || null };
     },
   };
   S.api = api;

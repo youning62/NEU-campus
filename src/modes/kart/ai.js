@@ -1,8 +1,11 @@
 // Campus Kart: AI drivers. Each follows a racing line built from the track spline (inside of corners, its own lateral
-// preference and a slow weave), brakes for the curvature ahead, drifts through the tighter corners for mini-turbos,
-// dodges slicks, uses items with simple tactics and is rubber-banded toward the player.
+// preference and a slow weave), brakes for the curvature ahead, drifts through the tighter corners (hop on the drift
+// key edge, direction held through the landing, release at the tier it wants), dodges slicks, uses all 12 items with
+// simple tactics and is rubber-banded toward the player (index.js). Item odds and limits are the same as the
+// player's: rolls happen in items.js for every kart. Inked AI steer with extra noise (their "ink on screen").
 // The same controller drives the player's kart in autopilot (tests, after the finish).
-import { DRIFT } from './drift.js';
+import { RACE } from './raceConfig.ts';
+import { driftMinSpeed, DS } from './drift.js';
 
 export function createAI(k, sim, opts = {}) {
   const { T } = sim;
@@ -15,7 +18,7 @@ export function createAI(k, sim, opts = {}) {
     driftSkill: opts.driftSkill ?? 0.7 + R() * 0.3,
     react: 0.15 + R() * 0.25,                  // item reaction delay (s)
   };
-  const S = { driftCool: 0, itemT: 0, holdT: 0, dodge: 0, dodgeT: 0 };
+  const S = { driftCool: 0, itemT: 0, holdT: 0, dodge: 0, dodgeT: 0, hopDir: 0, toggle: false, noise: 0 };
   const _p = {};
   const wrap = (d) => { const L = T.L; d = ((d % L) + L) % L; return d > L / 2 ? d - L : d; };
   const curvAhead = (s, a, b) => { let m = 0, sg = 0; for (let d = a; d <= b; d += 2) { const c = T.ks[T.idx(s + d)]; if (Math.abs(c) > Math.abs(m)) m = c; sg += c; } return { max: m, sum: sg }; };
@@ -46,26 +49,28 @@ export function createAI(k, sim, opts = {}) {
     const fx = -Math.sin(k.yaw), fz = -Math.cos(k.yaw), rx = Math.cos(k.yaw), rz = -Math.sin(k.yaw);
     const ang = Math.atan2(dx * rx + dz * rz, dx * fx + dz * fz);
     input.steer = Math.max(-1, Math.min(1, ang * 2.4));
-    // ---- speed for the curvature ahead (arcade lateral grip ~ 20 m/s^2)
+    // ---- speed for the curvature ahead
     const cFar = curvAhead(k.s, 2, 8 + v * 1.1);
-    const vCorner = Math.sqrt((19 * P.skill) / Math.max(1e-3, Math.abs(cFar.max)));
+    const vCorner = Math.sqrt((RACE.ai.cornerGrip * P.skill * (k.shrink > 0 ? RACE.items.global_lightning.speedMul : 1)) / Math.max(1e-3, Math.abs(cFar.max)));
     if (!k.drifting && v > vCorner + 1.5) { input.throttle = 0; if (v > vCorner + 4) input.brake = 0.7; }
-    // ---- drift through the tighter corners
+    // ---- drift through the tighter corners: press (hop), hold the direction through the landing, release at the tier
     S.driftCool -= dt;
     const kc = curvAhead(k.s, 3, 12);
-    if (!k.drifting && S.driftCool <= 0 && v > DRIFT.minSpeed + 2 && Math.abs(kc.max) > 1 / 16 * (1.3 - P.driftSkill * 0.3) && k.onGround && k.boost <= 0) {
-      input.drift = true; input.steer = Math.sign(-kc.max) === 0 ? input.steer : Math.sign(kc.max) * Math.max(0.6, Math.abs(input.steer)); S.driftCool = 0.2;
-    }
-    if (k.drifting) {
+    if (k.dstate === DS.HOPPING) { input.drift = true; input.steer = S.hopDir; }
+    else if (k.drifting) {
       const cont = curvAhead(k.s, 0, 9);
       const turning = Math.abs(cont.max) > 1 / 40 && Math.sign(cont.max) === k.driftDir;
-      const wantTier = P.driftSkill > 0.85 ? 3 : 2;
+      const wantTier = P.driftSkill > 0.85 ? 2 : 1;
       input.drift = turning || (k.driftTier < wantTier && Math.abs(cont.max) > 1 / 70);
-      // steer into the drift when the line is tighter than the drift, counter-steer when it is wider
-      input.steer = Math.max(-1, Math.min(1, ang * 3.2)) ;
+      input.steer = Math.max(-1, Math.min(1, ang * 3.2));
       if (!input.drift) S.driftCool = 0.9;
       input.throttle = 1; input.brake = 0;
+    } else if (S.driftCool <= 0 && v > driftMinSpeed() + 3 && Math.abs(kc.max) > (1 / 16) * (1.3 - P.driftSkill * 0.3) && k.onGround && k.boost <= 0 && k.missile <= 0 && !k.driftKeyPrev) {
+      S.hopDir = Math.sign(kc.max); // + = right turn = steer right
+      input.drift = true; input.steer = S.hopDir; S.driftCool = 0.25;
     }
+    // ---- inked: noisy, weaker steering
+    if (k.ink > 0) { S.noise += (R() - 0.5) * 0.6 - S.noise * dt * 3; input.steer = Math.max(-1, Math.min(1, input.steer + S.noise * RACE.items.ink_splat.aiSteerNoise)); }
     // ---- items
     if (k.item && k.rolling <= 0) {
       S.itemT += dt;
@@ -85,15 +90,26 @@ export function createAI(k, sim, opts = {}) {
       if (fwd < -0.6 && d < bd && d < 16) { bd = d; behind = o; }
     }
     const straight = Math.abs(curvAhead(k.s, 0, 30).max) < 1 / 60;
+    const threat = sim.items.projectiles.some((p) => p.owner !== k && (p.type === 'leader_bomb' ? p.target === k : Math.hypot(p.x - k.x, p.z - k.z) < 14));
+    S.holdT += dt;
+    const press = (cond) => { input.item = cond; if (cond) S.holdT = 0; };
     switch (t) {
-      case 'nitro': case 'nitro3': input.item = straight && R() < 0.06 * P.aggro + (k.rank > 4 ? 0.04 : 0); break;
-      case 'bolt': input.item = !!ahead && R() < 0.25 * P.aggro; break;
-      case 'seeker': input.item = k.rank > 1 && R() < 0.05 * P.aggro; break;
-      case 'bubble': input.item = (sim.items.projectiles.some((p) => p.owner !== k && Math.hypot(p.x - k.x, p.z - k.z) < 14) || R() < 0.004); break;
-      case 'tether': input.item = k.rank > 1 && !!sim.karts.find((o) => o.progress > k.progress && o.progress - k.progress < 50) && R() < 0.05 * P.aggro; break;
-      case 'slick':
+      case 'single_boost': case 'triple_boost': press(straight && R() < 0.06 * P.aggro + (k.rank > 4 ? 0.04 : 0)); break;
+      case 'golden_turbo': // start it on a straight, then keep pressing whenever the last pulse runs out
+        S.toggle = !S.toggle;
+        if (k.golden > 0) input.item = S.toggle && k.boost < 0.15;
+        else press(straight || S.holdT > 2);
+        break;
+      case 'shield': press(threat || S.holdT > 4 + P.aggro * 4); break;
+      case 'straight_proj': press(!!ahead && R() < 0.25 * P.aggro); break;
+      case 'homing_proj': press(k.rank > 1 && R() < 0.05 * P.aggro); break;
+      case 'ink_splat': press(k.rank > 1 && R() < 0.04 * P.aggro); break;
+      case 'global_lightning': press(k.rank > 1 && R() < 0.04 * P.aggro); break;
+      case 'invincible_star': press(threat || (straight && R() < 0.05) || !!behind || S.holdT > 3); break;
+      case 'autopilot_missile': press(Math.abs(curvAhead(k.s, 0, 15).max) < 1 / 25 && R() < 0.08); break;
+      case 'leader_bomb': press(k.rank > 1 && R() < 0.05 * P.aggro); break; // never on itself
+      case 'slip_trap':
         // drag it as a shield; drop it when someone is right behind or after a while
-        S.holdT += dt;
         input.item = !(behind && S.holdT > 0.8) && S.holdT < 6 + P.aggro * 4;
         if (!input.item) S.holdT = 0;
         break;

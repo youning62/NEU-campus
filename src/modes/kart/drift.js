@@ -1,48 +1,90 @@
-// Campus Kart: drift + mini-turbo (original tuning).
-// Hold the drift key while steering at speed: the kart hops, then slides in the steering direction. Steering INTO the
-// drift tightens the line and charges faster; counter-steering widens it (and still charges, slower). Charge passes
-// three tiers, each with its own spark colour; releasing the key fires a mini-turbo whose length grows with the tier.
-export const DRIFT_TIERS = [
-  { at: 0, color: null, boost: 0, name: '' },
-  { at: 0.75, color: '#58c8ff', boost: 0.55, name: 'I' },   // tier 1: cyan sparks
-  { at: 1.55, color: '#ffa630', boost: 1.0, name: 'II' },    // tier 2: amber sparks
-  { at: 2.5, color: '#e45bff', boost: 1.55, name: 'III' },  // tier 3: violet sparks
-];
-export const DRIFT = {
-  minSpeed: 9,       // m/s needed to start (and keep) a drift
-  hop: 3.1,          // m/s vertical hop at the start
-  yawBase: 1.25,     // rad/s turn while drifting with neutral steering
-  yawSteer: 0.85,    // +/- rad/s from steering into / against the drift
-  chargeBase: 0.8,   // charge per second, neutral steering
-  chargeSteer: 0.6,  // extra charge per second when steering fully into the drift
-  visualAngle: 0.5,  // rad the body is turned out of the direction of travel (visual)
-};
+// Campus Kart: drift state machine (owner spec v2; numbers in raceConfig.ts RACE.drift).
+//
+//   NORMAL --Space keydown edge, on the ground--> HOPPING (0.5 m, 0.20 s; never re-triggered by holding Space)
+//   HOPPING --lands, Space held + left / right--> DRIFTING_LEFT / DRIFTING_RIGHT
+//           --lands, Space held, no direction---> NORMAL with a 0.1 s grace window: a direction pressed in it starts
+//                                                  the drift (a direction released up to 0.1 s before landing counts too)
+//           --lands, Space released------------> NORMAL (just a hop)
+//   DRIFTING_* --Space keyup edge---------------> NORMAL; mini-turbo if the charge reached tier 1+
+//              --speed < 40 % of top speed, a spin-out or lost control--> NORMAL, no boost
+// While drifting the direction is locked. Steering into the turn: yaw 1.6x, charge 1.5x; no steer 1.0x / 1.0x;
+// steering out: yaw 0.28x (wide, nearly straight, never flips), charge 0.5x. Charge passes tiers 1.0 / 2.3 / 4.0
+// (blue / orange / pink sparks) for +25 / 32 / 40 % top speed during 0.65 / 1.6 / 2.5 s.
+import { RACE } from './raceConfig.ts';
 
-export function tierOf(charge) { let t = 0; for (let i = 1; i < DRIFT_TIERS.length; i++) if (charge >= DRIFT_TIERS[i].at) t = i; return t; }
+const D = RACE.drift, K = RACE.kart;
+export const DS = Object.freeze({ NORMAL: 'NORMAL', HOPPING: 'HOPPING', LEFT: 'DRIFTING_LEFT', RIGHT: 'DRIFTING_RIGHT' });
+export const DRIFT_TIERS = [{ charge: 0, pct: 0, time: 0, color: null, name: '' }, ...D.tiers];
+export const DRIFT = D;
+// hop: y(t) = v0 t - g t^2 / 2 with peak hopHeight at hopAirtime / 2
+export const HOP_V0 = (4 * D.hopHeight) / D.hopAirtime;
+export const HOP_G = (8 * D.hopHeight) / (D.hopAirtime * D.hopAirtime);
+export const driftMinSpeed = () => D.minSpeedPct * K.maxSpeed;
 
-/** try to start a drift; returns true when started (caller plays the hop) */
-export function driftStart(k, steer) {
-  if (k.drifting || Math.abs(steer) < 0.25 || k.speed < DRIFT.minSpeed || !k.onGround || k.spin > 0) return false;
-  k.drifting = true; k.driftDir = Math.sign(steer); k.driftCharge = 0; k.driftTier = 0; k.driftAir = true;
-  k.vy = DRIFT.hop; k.onGround = false;
-  return true;
+export function tierOf(charge) { let t = 0; for (let i = 1; i < DRIFT_TIERS.length; i++) if (charge >= DRIFT_TIERS[i].charge) t = i; return t; }
+
+function start(k, dir, world) {
+  k.dstate = dir < 0 ? DS.LEFT : DS.RIGHT; k.drifting = true; k.driftDir = dir; k.driftCharge = 0; k.driftTier = 0; k.graceT = 0;
+  world.emit('driftstart', k, { dir });
+}
+function reset(k) { k.dstate = DS.NORMAL; k.drifting = false; k.driftDir = 0; k.driftCharge = 0; k.driftTier = 0; k.graceT = 0; k.hopT = 0; k.hopY = 0; }
+
+/** end any hop / drift without a boost (spin-outs, respawns, missile) */
+export function driftCancel(k, world = null, why = 'cancel') {
+  const was = k.drifting;
+  reset(k);
+  if (was && world) world.emit('driftcancel', k, { why });
 }
 
-/** per step while drifting: returns the yaw rate (rad/s, + = left as yaw grows); charges when on the ground */
-export function driftYawRate(k, steer, dt) {
-  const into = steer * k.driftDir; // -1 (counter-steer) .. +1 (into the drift)
-  if (k.onGround) {
-    k.driftAir = false;
-    k.driftCharge += dt * (DRIFT.chargeBase + DRIFT.chargeSteer * Math.max(0, into));
-    k.driftTier = tierOf(k.driftCharge);
+/**
+ * One fixed step of the drift machine. Edges are taken from the raw key (input.drift) so a key held through a
+ * spin-out never fires a late hop. Returns the drift yaw rate (rad/s, + = left) while drifting, otherwise null.
+ * A released drift with tier >= 1 leaves k.pendingTurbo = tier for kart.js to fire.
+ */
+export function driftStep(k, input, dt, world, control) {
+  const raw = !!input.drift, down = raw && !k.driftKeyPrev, up = !raw && k.driftKeyPrev;
+  k.driftKeyPrev = raw;
+  const steer = control ? Math.max(-1, Math.min(1, input.steer || 0)) : 0;
+  const dir = steer <= -D.dirThreshold ? -1 : steer >= D.dirThreshold ? 1 : 0;
+  if (dir) { k.lastDir = dir; k.lastDirAge = 0; } else k.lastDirAge += dt;
+  const fast = k.speed >= driftMinSpeed();
+  switch (k.dstate) {
+    case DS.NORMAL:
+      if (k.graceT > 0) {
+        k.graceT -= dt;
+        if (!raw || !control) k.graceT = 0;
+        else if (dir && fast) { start(k, dir, world); return null; }
+      }
+      if (down && control && k.onGround) { k.dstate = DS.HOPPING; k.hopT = 0; k.hopY = 0; k.graceT = 0; k.hops++; world.emit('hop', k, {}); }
+      return null;
+    case DS.HOPPING: {
+      k.hopT += dt;
+      if (k.hopT < D.hopAirtime - 1e-9 && control) { const t = k.hopT; k.hopY = Math.max(0, HOP_V0 * t - 0.5 * HOP_G * t * t); return null; }
+      // landing
+      k.hopT = 0; k.hopY = 0; k.dstate = DS.NORMAL;
+      world.emit('hopland', k, {});
+      if (raw && control) {
+        const d = dir || (k.lastDirAge <= D.landGrace + 1e-9 ? k.lastDir : 0);
+        if (d && fast) start(k, d, world);
+        else if (!dir) k.graceT = D.landGrace;
+      }
+      return null;
+    }
+    case DS.LEFT: case DS.RIGHT: {
+      if (!control) { driftCancel(k, world, 'control'); return null; }
+      if (!fast) { driftCancel(k, world, 'slow'); return null; }
+      if (up) { const tier = k.driftTier; reset(k); if (tier >= 1) k.pendingTurbo = tier; else world.emit('driftend', k, { tier: 0 }); return null; }
+      const into = steer * k.driftDir; // +1 into the turn, -1 out of it
+      const yawMul = into >= 0 ? 1 + (D.yawInMul - 1) * into : 1 + (1 - D.yawOutMul) * into;
+      const chMul = into >= 0 ? 1 + (D.chargeInMul - 1) * into : 1 + (1 - D.chargeOutMul) * into;
+      k.driftInto = into;
+      if (k.onGround) {
+        k.driftCharge += dt * D.chargeBase * chMul;
+        const t = tierOf(k.driftCharge);
+        if (t > k.driftTier) { k.driftTier = t; world.emit('drifttier', k, { tier: t }); }
+      }
+      return -k.driftDir * D.yawBase * yawMul;
+    }
   }
-  return -k.driftDir * (DRIFT.yawBase + DRIFT.yawSteer * into);
-}
-
-/** end the drift; returns the mini-turbo time (s) earned (0 for tier 0 or a cancelled drift) */
-export function driftEnd(k, cancelled = false) {
-  if (!k.drifting) return 0;
-  const tier = k.driftTier;
-  k.drifting = false; k.driftCharge = 0; k.driftTier = 0; k.driftDir = 0;
-  return cancelled ? 0 : DRIFT_TIERS[tier].boost;
+  return null;
 }

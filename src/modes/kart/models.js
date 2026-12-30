@@ -5,6 +5,9 @@
 //   createDriverModel(color, opts) -> THREE.Object3D  the driver, parented onto the kart's seat
 //   createItemBoxModel(opts)       -> { geometry, material } for ONE item box (drawn instanced, so it must be a
 //                                     single geometry + single material; see README for a GLB that has several parts)
+//   createRocketShellModel(color)  -> THREE.Object3D   the autopilot_missile look wrapped around a kart (v2)
+//   createDroneModel()             -> THREE.Object3D   the leader_bomb drone; userData.rotors / userData.led (v2)
+//   createOutlineHull(kartRoot)    -> THREE.Group      the invincible_star glow outline (v2)
 // Conventions (keep them when swapping in GLBs): metres, +y up, the kart faces -z (forward) with its origin on the
 // ground between the wheels; the item box is centred on its origin, about 1.4 m across.
 // The placeholders are merged primitives with vertex colours: one draw call per kart, one per driver.
@@ -91,6 +94,72 @@ export function createItemBoxModel() {
   g.computeVertexNormals();
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.82, emissive: '#5a1020', emissiveIntensity: 0.6, flatShading: true });
   return { geometry: g, material };
+}
+
+/**
+ * 自动巡航 Cruise Rocket look (autopilot_missile): an original rocket shell that wraps the kart: a capsule fuselage
+ * with a pointed nose (facing -z), four swept fins, a nozzle ring and a band of windows. No face, no eyes.
+ */
+export function createRocketShellModel(color = '#dfe6ee', { name = 'rocket-shell' } = {}) {
+  const trim = '#c8102e', dark = '#2a2d33', glass = '#7fd0ff';
+  const P = [
+    part(new THREE.CylinderGeometry(0.95, 0.95, 2.4, 20, 1, true), color, 0, 0.9, 0.15, Math.PI / 2),
+    part(new THREE.ConeGeometry(0.95, 1.5, 20), color, 0, 0.9, -1.8, -Math.PI / 2),
+    part(new THREE.CylinderGeometry(0.97, 0.97, 0.22, 20), trim, 0, 0.9, -0.95, Math.PI / 2),
+    part(new THREE.CylinderGeometry(0.7, 0.95, 0.45, 20, 1, true), dark, 0, 0.9, 1.55, Math.PI / 2),
+    part(new THREE.TorusGeometry(0.62, 0.08, 6, 20), trim, 0, 0.9, 1.78),
+  ];
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+    const fin = new THREE.BoxGeometry(0.08, 0.9, 1.0); fin.translate(0, 1.25, 0); fin.rotateZ(a);
+    P.push(part(fin, trim, 0, 0.9, 1.0));
+  }
+  for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) P.push(part(new THREE.SphereGeometry(0.14, 8, 6), glass, sx * 0.66, 1.58, -0.55 + i * 0.5)); // window band
+  const geo = mergeGeometries(P);
+  P.forEach((g) => g.dispose());
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.45, side: THREE.DoubleSide });
+  const mesh = new THREE.Mesh(geo, mat); mesh.name = name; mesh.castShadow = true;
+  const root = new THREE.Group(); root.name = name; root.add(mesh);
+  root.userData.nozzle = new THREE.Vector3(0, 0.9, 1.85);
+  return root;
+}
+
+/** 头名无人机 Leader Drone look (leader_bomb): an original quad-rotor orb with a blinking red light. */
+export function createDroneModel({ name = 'leader-drone' } = {}) {
+  const P = [
+    part(new THREE.SphereGeometry(0.55, 18, 12), '#2b2e36', 0, 0, 0),
+    part(new THREE.TorusGeometry(0.6, 0.07, 6, 24), '#ffd23f', 0, 0, 0, Math.PI / 2),
+    part(new THREE.CylinderGeometry(0.12, 0.2, 0.35, 10), '#55595f', 0, -0.6, 0),
+  ];
+  const arms = [];
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + Math.PI / 4, x = Math.cos(a) * 0.95, z = Math.sin(a) * 0.95;
+    const arm = new THREE.BoxGeometry(0.9, 0.08, 0.12); arm.rotateY(-a); P.push(part(arm, '#55595f', x / 2, 0.1, z / 2));
+    P.push(part(new THREE.CylinderGeometry(0.09, 0.09, 0.16, 8), '#1d1f22', x, 0.16, z));
+    arms.push([x, z]);
+  }
+  const geo = mergeGeometries(P);
+  P.forEach((g) => g.dispose());
+  const root = new THREE.Group(); root.name = name;
+  const body = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.3 }));
+  body.castShadow = true; root.add(body);
+  const rotorGeo = new THREE.BoxGeometry(0.7, 0.02, 0.08), rotorMat = new THREE.MeshBasicMaterial({ color: '#d9dde2' });
+  root.userData.rotors = arms.map(([x, z]) => { const r = new THREE.Mesh(rotorGeo, rotorMat); r.position.set(x, 0.26, z); root.add(r); return r; });
+  const led = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), new THREE.MeshBasicMaterial({ color: '#ff2a2a' }));
+  led.position.set(0, 0.5, 0); root.add(led); root.userData.led = led;
+  return root;
+}
+
+/**
+ * Glow outline for 无敌光环 Halo (invincible_star): back-face hulls of the kart's meshes, slightly inflated, with one
+ * shared unlit material whose colour index.js cycles. Shares the kart's geometry (disposed with the kart).
+ */
+export function createOutlineHull(kartRoot, scale = 1.09) {
+  const mat = new THREE.MeshBasicMaterial({ color: '#ffd23f', side: THREE.BackSide, transparent: true, opacity: 0.85, depthWrite: false });
+  const hull = new THREE.Group(); hull.name = 'halo-outline';
+  kartRoot.traverse((o) => { if (o.isMesh) { const m = new THREE.Mesh(o.geometry, mat); m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale).multiplyScalar(scale); m.renderOrder = 2; hull.add(m); } });
+  hull.userData.material = mat;
+  return hull;
 }
 
 /** Dispose every geometry / material / texture below root (used by exit()). */

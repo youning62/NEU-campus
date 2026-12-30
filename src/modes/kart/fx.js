@@ -71,9 +71,9 @@ export function createFX(group) {
   let rnd = Math.random; // visual only (the race simulation has its own seeded RNG)
   return {
     setRandom(f) { rnd = f; },
-    /** drift sparks at a wheel, tier colour */
-    sparks(x, y, z, color, dirx, dirz, n = 2) {
-      for (let j = 0; j < n; j++) emit(add, x, y + 0.1, z, dirx * (2 + rnd() * 3) + (rnd() - 0.5) * 3, 1.5 + rnd() * 3, dirz * (2 + rnd() * 3) + (rnd() - 0.5) * 3, color, 0.25 + rnd() * 0.25, 0.22 + rnd() * 0.12, { drag: 2, grav: 9 });
+    /** drift sparks at a wheel, tier colour; size / spread grow with the tier */
+    sparks(x, y, z, color, dirx, dirz, n = 2, size = 1) {
+      for (let j = 0; j < n; j++) emit(add, x, y + 0.1, z, dirx * (2 + rnd() * 3) * size + (rnd() - 0.5) * 3 * size, 1.5 + rnd() * 3 * size, dirz * (2 + rnd() * 3) * size + (rnd() - 0.5) * 3 * size, color, 0.25 + rnd() * 0.25 * size, (0.22 + rnd() * 0.12) * size, { drag: 2, grav: 9 });
     },
     /** boost flame at the exhaust, along -forward */
     flame(x, y, z, bx, bz, strong = 1) {
