@@ -16,6 +16,7 @@
 import { RACE } from './raceConfig.ts';
 import { driftStep, driftCancel, DRIFT_TIERS } from './drift.js';
 import { SURF, SURF_GRIP } from './track.js';
+import { resetBagRows } from './odds.js';
 
 const K = RACE.kart, SP = RACE.spin, COL = RACE.collision, IT = RACE.items, RS = RACE.respawn, DR = RACE.drift;
 export const KART = K;
@@ -34,7 +35,8 @@ export function createKartState(id, opts = {}) {
     // status
     spin: 0, spinTotal: 0, spinAngle: 0, blink: 0, ghost: 0, lock: 0,
     shield: 0, star: 0, missile: 0, missileT: 0, mS: 0, mOff: 0, shrink: 0, shrinkTotal: 0, ink: 0, inkFade: 0, inkSeed: 0, golden: 0,
-    item: null, rolling: 0, rollPending: null, rollTier: 0, trailing: false, useHeld: false,
+    item: null, item2: null, rolling: 0, rollPending: null, rollTier: 0, trailing: false, useHeld: false,
+    bag: null, lastRoll: null, // anti-bagging counters / speed history and the last box roll (odds.js)
     // race
     proj: { i: -1, s: 0, off: 0, d: 0 }, s: 0, off: 0, prevS: 0, lap: 0, nextCp: 1, lastCp: 0, progress: 0,
     lapTimes: [], lapStart: 0, finished: false, finishTime: 0, rank: 1,
@@ -111,6 +113,7 @@ export function respawnKart(k, T, world) {
   placeKart(k, T, s, off);
   k.y += RS.drop; k.onGround = false; // drop in
   k.spin = 0; k.spinAngle = 0; k.blink = 0; k.boosts.length = 0; refreshBoost(k); k.lock = RS.lock; k.ghost = RS.ghost; k.stuck = 0; k.missile = 0;
+  resetBagRows(k); // anti-bagging: the per-row pickup counts start again after a respawn
   world.emit('respawn', k, {});
 }
 

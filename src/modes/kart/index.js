@@ -17,7 +17,7 @@ import { buildArrows } from './arrows.js';
 import { createKartState, placeKart, stepKart, collideKarts, addBoost, respawnKart, kartState, kartFlags, baseTopSpeed, resetContacts } from './kart.js';
 import { DRIFT_TIERS, driftCancel } from './drift.js';
 import { createItems, ITEM_IDS } from './items.js';
-import { itemTierFor, tierForKart, itemWeights, rollItem, limitState } from './odds.js';
+import { lagTier, rankCap, itemTier, tierInfo, itemFilters, columnWeights, rollFromColumn, bagCheck, ruleOf } from './odds.js';
 import { createAI } from './ai.js';
 import { createKartHUD, fmt } from './hud.js';
 import { createKartAudio } from './audio.js';
@@ -191,20 +191,26 @@ export function enter(ctx, opts = {}) {
     ranking();
   }
   function debugText() {
-    const k = sim.player, n = sim.karts.length, lim = limitState(sim), lead = sim.karts.find((q) => q.rank === 1) || k;
-    const gap = Math.max(0, lead.progress - k.progress) / T.L, tier = itemTierFor(k.rank, n, gap);
+    const k = sim.player, n = sim.karts.length, ti = tierInfo(k, sim), lim = itemFilters(sim, k), bag = bagCheck(k, sim, -1, false);
     const tm = [['spin', k.spin], ['blink', k.blink], ['star', k.star], ['missile', k.missile], ['shrink', k.shrink], ['ink', k.ink], ['golden', k.golden], ['shield', k.shield], ['boost', k.boost]].filter((x) => x[1] > 0).map(([a, b]) => `${a} ${b.toFixed(1)}s`).join('  ');
-    const cap = RACE.odds.caps;
+    const short = (id) => id.replace('global_', '').replace('autopilot_', '').replace('leader_', '').replace('invincible_', '').replace('golden_', 'gold_');
+    const capped = ITEM_IDS.filter((id) => Number.isFinite(ruleOf(id).maxOnMap));
+    const cdIds = ITEM_IDS.filter((id) => ruleOf(id).cooldown > 0);
+    const why = (id) => lim.reasons[id].map((r) => (r === 'grace' ? `grace ${lim.graceLeft[id].toFixed(1)}s` : r === 'cooldown' ? `cooldown ${lim.cooldowns[id].toFixed(1)}s` : r)).join('+');
+    const rows = Object.entries(k.bag ? k.bag.picks : {}).filter(([, r]) => r.lap === k.lap).map(([row, r]) => `row${row} ${r.n}/${RACE.odds.bagging.rowRepeat}`).join(' ');
+    const lr = k.lastRoll;
     return [
       `drift   ${k.dstate}  charge ${k.driftCharge.toFixed(2)}  tier ${k.driftTier}${k.drifting ? `  into ${k.driftInto >= 0 ? '+' : ''}${k.driftInto.toFixed(2)}` : ''}`,
       `speed   ${k.speed.toFixed(1)} m/s (${(k.speed * 3.6).toFixed(0)} km/h)  top ${baseTopSpeed(k).toFixed(1)} +${(Math.max(k.boostPct, k.star > 0 ? RACE.items.invincible_star.pct : 0) * 100).toFixed(0)}%`,
       `state   ${kartFlags(k).join(' + ')}`,
       `timers  ${tm || '-'}`,
-      `item    ${k.rolling > 0 ? 'rolling…' : k.item ? k.item.type + (k.item.count > 1 ? ' x' + k.item.count : '') : '-'}   roll tier T${tier} (rank ${k.rank}/${n}, ${(gap * 100).toFixed(0)} % lap behind 1st)`,
-      `limits  race ${lim.t.toFixed(1)} s${lim.protected ? `  opening protection ${Math.max(0, RACE.odds.openingProtection - lim.t).toFixed(1)} s left` : ''}`,
-      `  cooldown ${Object.entries(lim.cooldowns).map(([id, v]) => `${id} ${v.toFixed(1)}s`).join(', ') || '-'}`,
-      `  on map   ${Object.keys(cap).map((id) => `${id.replace('global_', '').replace('autopilot_', '').replace('leader_', '')} ${lim.counts[id]}/${cap[id]}`).join('  ')}`,
-      `  off      ${[...lim.disabled].map((id) => `${id} (${lim.reasons[id]})`).join(', ') || '-'}`,
+      `item    ${k.item ? k.item.type + (k.item.count > 1 ? ' x' + k.item.count : '') : k.rolling > 0 ? 'rolling…' : '-'}${k.item2 ? ' | slot2 ' + k.item2.type : k.item && k.rolling > 0 ? ' | slot2 rolling…' : ''}   race ${lim.t.toFixed(1)} s`,
+      `odds    lagSeconds ${ti.lag.toFixed(2)}${ti.openArea ? ' (open area)' : ''}  distTier D${ti.distTier}  rankCap D${ti.rankCap} (rank ${k.rank}/${n})${ti.openArea ? `  areaCap D${ti.areaCap}` : ''}  -> D${ti.tier}`,
+      `  off      ${ITEM_IDS.filter((id) => lim.disabled.has(id)).map((id) => `${short(id)} (${why(id)})`).join(', ') || '-'}`,
+      `  bagging  ${bag.leader ? 'rank 1 exempt' : `speed ${(bag.pct * 100).toFixed(0)}% drop ${(bag.drop * 100).toFixed(0)}%${bag.exempt ? ` (exempt: ${bag.exempt})` : ''}`}  ${rows || 'no row picks this lap'}`,
+      `  cooldown ${cdIds.map((id) => `${short(id)} ${lim.cooldowns[id] ? lim.cooldowns[id].toFixed(1) + 's' : '-'}`).join('  ')}`,
+      `  on map   ${capped.map((id) => `${short(id)} ${lim.counts[id]}/${ruleOf(id).maxOnMap}`).join('  ')}`,
+      `  last     ${lr ? `D${lr.tier} -> ${lr.item}${lr.bagged ? ` (bagging: ${lr.bagged})` : ''} at ${lr.t.toFixed(1)} s` : '-'}`,
       `collision ${sim.settings.collisionMode}`,
     ].join('\n');
   }
@@ -440,7 +446,7 @@ export function enter(ctx, opts = {}) {
     /** tests: clear every status / item / drift state of a kart */
     resetStatus(idx = 0) {
       const k = sim.karts[idx];
-      Object.assign(k, { spin: 0, spinAngle: 0, blink: 0, ghost: 0, lock: 0, shield: 0, star: 0, missile: 0, shrink: 0, ink: 0, inkFade: 0, golden: 0, trailing: false, item: null, rolling: 0, rollPending: null, boosts: [], boost: 0, boostPct: 0, kick: 0, yawRate: 0, vl: 0, stuck: 0, useHeld: false });
+      Object.assign(k, { spin: 0, spinAngle: 0, blink: 0, ghost: 0, lock: 0, shield: 0, star: 0, missile: 0, shrink: 0, ink: 0, inkFade: 0, golden: 0, trailing: false, item: null, item2: null, rolling: 0, rollPending: null, boosts: [], boost: 0, boostPct: 0, kick: 0, yawRate: 0, vl: 0, stuck: 0, useHeld: false });
       driftCancel(k); k.driftKeyPrev = false; k.lastDirAge = 9;
     },
     steerAssist(on = true) { S.steerAssist = on; },
@@ -468,11 +474,17 @@ export function enter(ctx, opts = {}) {
     debugText: () => debugText(),
     spawnTestAI: (ids) => spawnTestAI(ids),
     odds: {
-      tierFor: (rank, n, gap) => itemTierFor(rank, n, gap),
-      tierOfKart: (idx = 0) => tierForKart(sim.karts[idx], sim),
-      weights: (tier, disabled) => itemWeights(tier, disabled ? new Set(disabled) : null),
-      sample(tier, n, disabled, seed = 1) { const r = mulberry32(seed), d = disabled ? new Set(disabled) : null, c = {}; for (const id of ITEM_IDS) c[id] = 0; for (let i = 0; i < n; i++) c[rollItem(tier, r, d)]++; return c; },
-      limits() { const l = limitState(sim); return { ...l, disabled: [...l.disabled] }; },
+      lagTier: (lag) => lagTier(lag),
+      rankCap: (rank, n, lag) => rankCap(rank, n, lag),
+      tier: (rank, n, lag, openArea = false) => itemTier({ rank, n, lag, openArea }),
+      tierOfKart: (idx = 0) => tierInfo(sim.karts[idx], sim),
+      setOpenArea(on) { sim.openArea = !!on; }, // force the straight-line fallback (tests)
+      weights: (tier, disabled) => columnWeights(tier, disabled ? new Set(disabled) : null).w,
+      sample(tier, n, disabled, seed = 1, rank = 2) { const r = mulberry32(seed), d = disabled ? new Set(disabled) : null, c = {}; for (const id of ITEM_IDS) c[id] = 0; for (let i = 0; i < n; i++) c[rollFromColumn(tier, r, d, rank)]++; return c; },
+      limits(idx = 0, held) { const k = sim.karts[idx], l = held === undefined ? itemFilters(sim, k) : itemFilters(sim, k, held); return { ...l, disabled: [...l.disabled] }; },
+      bag: (idx = 0, row = -1) => bagCheck(sim.karts[idx], sim, row, false),
+      draw(idx = 0, force = null, row = -1) { return sim.items.drawFor(sim.karts[idx], force, row); }, // a box roll without a box
+      lastRoll: (idx = 0) => sim.karts[idx].lastRoll,
     },
     setAutoAccel(on) { sim.settings.autoAccel = !!on; saveAuto(!!on); },
     pause(on) { setPaused(!!on); },

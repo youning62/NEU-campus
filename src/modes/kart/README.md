@@ -69,7 +69,8 @@ already awaits it. If you use Draco/meshopt compression, set the decoder the way
 
 Every number that drives the race is in `raceConfig.ts` (`export const RACE`); esbuild bundles the `.ts` file
 directly. Physics, drift, items, odds, limits, AI and camera import it. Sections: `kart`, `collision`, `spin`,
-`respawn`, `drift`, `boosts`, `items` (one block per item id), `odds` (tiers, weights, limits), `ai`, `camera`.
+`respawn`, `drift`, `boosts`, `items` (`slots`, then one block per item id), `odds` (lag-seconds tiers, rank caps,
+weights, per-item rules, anti-bagging, pair rules), `ai`, `camera`.
 Change a value there and rebuild; `window.__kart.config` shows the live values.
 
 ## Kart status (one main state + two side effects)
@@ -132,18 +133,62 @@ cleared and does not protect, so a dragged slip_trap is lost and its holder is h
 
 ## Item odds and limits (`odds.js`)
 
-The item is rolled at pickup. The tier comes from r = (rank − 1) / max(1, N − 1): T1 for 1st, T2 for r ≤ 0.25, T3 for
-≤ 0.55, T4 for ≤ 0.85, T5 above that. With N = 2 the 2nd is T2. Distance gate: less than 18 % of a lap behind 1st caps
-the tier at T3. In a duel (N = 2), 2nd more than 30 % of a lap behind gets T3, and more than 60 % gets T4. Weights per
-tier are in `RACE.odds.weights`. Limits:
+Every kart, player and AI alike, draws through the same roll when it takes a box (`rollFor` in `odds.js`). All the
+numbers are in `RACE.odds`.
 
-- During the opening 30 s there is no lightning, drone, ink or missile.
-- For 30 s after anyone fires lightning, a drone or ink, none of those three can be rolled. This is one shared
-  cooldown for the group (`odds.cooldownShared`; set it to `false` for per-item cooldowns).
-- On-map caps count items held, rolling or active (ink and lightning effect windows, drones in flight, karts in a
-  missile): lightning 1, drone 1, ink 1, missile 2 (`caps.autopilot_missile`).
+**Tier from lag seconds (D0–D6).** `lagSeconds` = distance behind the race leader along race progress
+(laps × track length + arc length), divided by `kart.maxSpeed` (25 m/s, unboosted). The thresholds `lagThresholds`
+(1.0 / 2.5 / 5.0 / 8.0 / 12.0 / 18.0 s) give D0 to D6. The leader, or anyone less than 1 s behind, is D0; 18 s or more
+is D6. On a track without progress distance the fallback is the straight-line distance to the leader divided by
+`kart.maxSpeed`, and the tier is then capped at `openAreaCapTier` (D4). The cap applies only when the fallback is used.
 
-A disabled item gets weight 0 and the rest are renormalised. AI karts roll with the same tiers and limits.
+**Rank cap.** With r = (rank − 1) / max(1, N − 1):
+
+| who | highest tier |
+|---|---|
+| rank 1 | D0 |
+| rank 2 | D3 (D4 in a two-kart race once 10 s or more behind) |
+| r ≤ 0.45 | D4 |
+| r ≤ 0.70 | D5 |
+| everyone else | D6 |
+
+The final tier is min(lag tier, rank cap, open-area cap). The weights per tier are in `RACE.odds.weights`: one row per
+item, one column per tier, and each column sums to 100.
+
+**Per-item rules** (`RACE.odds.rules`; items not listed have no grace, no cooldown and no cap):
+
+| item | grace after GO | cooldown | max on map |
+|---|---|---|---|
+| `global_lightning` 雷暴 | 30 s | 30 s | 1 |
+| `autopilot_missile` 自动巡航 | 30 s | – | 2 |
+| `golden_turbo` 金色涡轮 | 30 s | – | – |
+| `leader_bomb` 头名无人机 | 30 s | 30 s | 1 |
+| `ink_splat` 墨汁 | 20 s | 30 s | 1 |
+| `invincible_star` 无敌光环 | 15 s | – | – |
+
+- **Grace** counts from GO.
+- **Cooldown** is per item. By default it starts when the item is used. For `leader_bomb` it starts when the drone
+  explodes or disappears. `odds.cooldownFrom: 'draw'` starts it when the item is drawn from a box instead.
+- **Max on map** counts every kart: items held in either slot, a roll in progress, and items active or in flight
+  (ink and lightning effect windows, drones in flight, karts in a missile).
+
+**Anti-bagging** (`RACE.odds.bagging`). A kart that is not 1st gets a random weak item (`slip_trap`, `straight_proj` or
+`single_boost`) instead of the roll when either of these is true:
+
+- (a) It takes a box from the same item-box row for the 3rd time or more in one lap. Pickups are counted per kart, per
+  row and per lap, and the counts reset on a respawn (R or the fall rescue). Only box touches that start a roll count.
+- (b) It slowed hard or stopped just before the box: speed below 35 % of `kart.maxSpeed`, or more than 40 % below its
+  own peak of the last 1.0 s. A slowdown does not count while a hit, spin-out, blink, ink, shrink, respawn or wall bump
+  is active, nor for 1.0 s after it (`exemptTail`), nor in the first 6 s after GO (`startGrace`).
+
+**Pair rules** (`RACE.odds.pair`) apply only with a second item slot (`RACE.items.slots: 2`; the default is 1). The
+item in slot 1 limits what the roll for slot 2 can give. The same item twice is allowed only for `slip_trap`,
+`straight_proj`, `homing_proj` and `single_boost`. Next to a `golden_turbo` there is no `single_boost`. With two slots,
+the slot 2 item moves up when slot 1 is used, and the HUD shows it after a `+`.
+
+The filtered items get weight 0 and the rest are renormalised. If nothing survives, the 1st gets `slip_trap` and
+everyone else gets `single_boost`. Every tier D1–D6 keeps a basic item without grace time (`single_boost` or
+`triple_boost`), and the test checks this.
 
 ## Debug panel (F9, kart mode only)
 
@@ -152,8 +197,12 @@ F9 opens a collapsible panel (F9 is not used by the core game or the sniper mode
 - one button per item that puts it in your slot;
 - 生成测试对手, which puts three AI karts around you and lets them drive;
 - a collision-mode toggle;
-- a live readout of the drift state, charge and tier, speed and top speed, status flags and timers, item tier T1–T5
-  with rank and gap, opening protection, cooldowns, on-map caps and disabled items.
+- a live readout of the drift state, charge and tier, speed and top speed, status flags and timers, and the item odds:
+  - `lagSeconds`, `distTier`, `rankCap` and the final D-tier;
+  - each filtered item and why (grace with time left, cooldown with time left, cap, pair);
+  - the anti-bagging state (speed, drop, exemption, row pickups this lap);
+  - the per-item cooldown timers and the on-map counts;
+  - the last roll, and whether anti-bagging replaced it.
 
 ## Other files
 
@@ -165,7 +214,7 @@ F9 opens a collapsible panel (F9 is not used by the core game or the sniper mode
 - `kart.js`: physics, status state machine, kart-vs-kart contact.
 - `drift.js`: the hop/drift state machine and mini-turbo tiers.
 - `items.js`: the 12 items and the item boxes.
-- `odds.js`: item tiers, weights and limits.
+- `odds.js`: the item roll: lag-seconds tiers, rank caps, weights, per-item limits, anti-bagging, pair rules.
 - `ai.js`: the opponents.
 - `fx.js`: particles.
 - `audio.js`: WebAudio synthesis.

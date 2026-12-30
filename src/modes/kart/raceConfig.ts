@@ -1,4 +1,4 @@
-// 校园卡丁车 Campus Kart: every gameplay number in one place (owner spec v2).
+// 校园卡丁车 Campus Kart: every gameplay number in one place (owner spec v2; item odds v3).
 // kart.js, drift.js, items.js, odds.js, ai.js and index.js import from here; none of them hard-codes a tuning value
 // (track geometry stays in track-test.js, looks and colours stay with the visuals). esbuild bundles .ts natively (type annotations are erased), and Node >= 22 can import it
 // for the harnesses. Units: metres, seconds, m/s, radians unless a key says Deg / Pct.
@@ -93,6 +93,7 @@ export const RACE = {
 
   // ---- the 12 items
   items: {
+    slots: 1,              // item slots per kart (2 = a second slot; odds.pair then filters what slot 2 can get)
     rollTime: 0.8,
     boxRespawn: 3,
     single_boost: { pct: 0.35, time: 1.0 },
@@ -110,35 +111,68 @@ export const RACE = {
     ram: { spin: 1.2 },                                // star / missile ramming a normal kart
   },
 
-  // ---- item odds: 5 tiers by race position + global limits
+  // ---- item odds: lag-seconds tiers D0..D6, rank caps, per-item limits, anti-bagging (owner spec v3)
   odds: {
-    // r = (rank-1)/max(1,N-1): T1 rank 1, T2 0<r<=0.25, T3 <=0.55, T4 <=0.85, T5 above
-    tierR: [0.25, 0.55, 0.85],
-    distanceGateLap: 0.18,   // closer than this share of a lap behind 1st: tier capped at T3
-    duelT3Lap: 0.30,         // N=2: 2nd (normally T2) is raised to T3 beyond this gap ...
-    duelT4Lap: 0.60,         // ... and to T4 beyond this one
-    // weights per tier T1..T5 (each column sums to 100)
+    // tier from lag seconds: lag = distance behind the race leader along progress (laps x L + s) / kart.maxSpeed.
+    // D-tier = how many of these thresholds lag has reached (D0: leader or < 1 s, D6: >= 18 s)
+    lagThresholds: [1.0, 2.5, 5.0, 8.0, 12.0, 18.0],
+    // fallback for a track without progress distance: straight-line distance to the leader / kart.maxSpeed, and the
+    // tier is capped at this (only when the fallback is used)
+    openAreaCapTier: 4,
+    // rank cap, r = (rank-1)/max(1,N-1): rank 1 -> leader; rank 2 -> second (secondDuel if N = 2 and lag >= duelLag);
+    // otherwise the first byR row with r <= its bound, else rest. Final tier = min(lag tier, rank cap, open-area cap)
+    rankCap: { leader: 0, second: 3, secondDuel: 4, duelLag: 10.0, byR: [[0.45, 4], [0.70, 5]] as [number, number][], rest: 6 },
+    // weights per tier D0..D6 (each column sums to 100; this key order is also the item id order)
     weights: {
-      single_boost: [10, 25, 20, 10, 0],
-      triple_boost: [0, 5, 15, 22, 24],
-      shield: [25, 10, 5, 0, 0],
-      slip_trap: [40, 15, 5, 0, 0],
-      straight_proj: [25, 15, 10, 5, 0],
-      homing_proj: [0, 30, 22, 10, 0],
-      ink_splat: [0, 0, 10, 10, 6],
-      leader_bomb: [0, 0, 5, 5, 0],
-      golden_turbo: [0, 0, 5, 18, 29],
-      invincible_star: [0, 0, 3, 16, 28],
-      autopilot_missile: [0, 0, 0, 3, 8],
-      global_lightning: [0, 0, 0, 1, 5],
+      single_boost: [5, 15, 25, 30, 15, 8, 5],
+      triple_boost: [0, 5, 20, 35, 44, 40, 28],
+      shield: [25, 10, 5, 0, 0, 0, 0],
+      slip_trap: [40, 20, 5, 0, 0, 0, 0],
+      straight_proj: [30, 15, 10, 5, 0, 0, 0],
+      homing_proj: [0, 35, 30, 14, 5, 0, 0],
+      ink_splat: [0, 0, 5, 6, 5, 2, 0],
+      leader_bomb: [0, 0, 0, 3, 4, 3, 2],
+      golden_turbo: [0, 0, 0, 2, 10, 15, 20],
+      invincible_star: [0, 0, 0, 5, 12, 17, 18],
+      autopilot_missile: [0, 0, 0, 0, 4, 12, 22],
+      global_lightning: [0, 0, 0, 0, 1, 3, 5],
     } as Record<ItemId, number[]>,
-    openingProtection: 30,   // s of race time without these:
-    protectedItems: ['global_lightning', 'leader_bomb', 'ink_splat', 'autopilot_missile'] as ItemId[],
-    cooldown: 30,            // s these are unavailable to everyone after anyone triggers one of them:
-    cooldownItems: ['global_lightning', 'leader_bomb', 'ink_splat'] as ItemId[],
-    cooldownShared: true,    // true: one shared ("global") cooldown for the whole group; false: per item
-    caps: { global_lightning: 1, leader_bomb: 1, ink_splat: 1, autopilot_missile: 2 } as Partial<Record<ItemId, number>>,
+    // per item: grace = s after GO before it can be drawn; cooldown = s it can't be drawn by anyone after it was
+    // used (per item); maxOnMap = held (slots + rolling) + active / in flight, over all karts. Unlisted items: 0 / 0 / unlimited
+    rules: {
+      global_lightning: { grace: 30, cooldown: 30, maxOnMap: 1 },
+      autopilot_missile: { grace: 30, cooldown: 0, maxOnMap: 2 },
+      golden_turbo: { grace: 30, cooldown: 0, maxOnMap: Infinity },
+      leader_bomb: { grace: 30, cooldown: 30, maxOnMap: 1 },
+      ink_splat: { grace: 20, cooldown: 30, maxOnMap: 1 },
+      invincible_star: { grace: 15, cooldown: 0, maxOnMap: Infinity },
+    } as Partial<Record<ItemId, { grace: number; cooldown: number; maxOnMap: number }>>,
+    // when a cooldown starts: 'use' = when the item is used (leader_bomb: when the drone explodes or disappears);
+    // 'draw' = when a kart draws it from a box
+    cooldownFrom: 'use' as 'use' | 'draw',
+    // anti-bagging (rank 1 exempt): a random weak item instead of the roll when the kart
+    //  (a) takes a box from the same row for the rowRepeat-th time or more in one lap (reset on respawn), or
+    //  (b) arrives slow: speed < slowPct x kart.maxSpeed, or speed dropped by more than dropPct of its peak in the
+    //      last dropWindow s; not counted while a hit / spin / blink / ink / shrink / respawn / wall bump is
+    //      active or exemptTail s after it, nor in the first startGrace s after GO
+    bagging: {
+      weak: ['slip_trap', 'straight_proj', 'single_boost'] as ItemId[],
+      rowRepeat: 3,
+      slowPct: 0.35,
+      dropPct: 0.40,
+      dropWindow: 1.0,
+      exemptTail: 1.0,
+      startGrace: 6.0,
+    },
+    // only when a kart has a second slot (items.slots >= 2): what the roll for slot 2 may give, given slot 1
+    pair: {
+      dupAllowed: ['slip_trap', 'straight_proj', 'homing_proj', 'single_boost'] as ItemId[], // the same item twice
+      goldenBlocks: ['single_boost'] as ItemId[],                                          // not next to golden_turbo
+    },
+    // if every item of the tier is filtered out: rank 1 gets fallbackLeader, everyone else fallback
+    fallbackLeader: 'slip_trap' as ItemId,
     fallback: 'single_boost' as ItemId,
+    basicItems: ['single_boost', 'triple_boost'] as ItemId[], // test: every tier D1..D6 keeps one of these (no grace)
   },
 
   // ---- AI

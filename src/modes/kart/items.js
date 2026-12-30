@@ -1,4 +1,4 @@
-// Campus Kart: item boxes and the 12 items (owner spec v2; numbers in raceConfig.ts RACE.items, odds in odds.js).
+// Campus Kart: item boxes and the 12 items (owner spec v2, odds v3; numbers in raceConfig.ts RACE.items, odds in odds.js).
 // Original display names and placeholder looks (no character, mascot or face anywhere):
 //   single_boost      加速罐 Nitro          +35 % top speed for 1.0 s
 //   triple_boost      三连加速 Nitro ×3     three single_boost charges
@@ -18,7 +18,7 @@
 import * as THREE from 'three';
 import { RACE } from './raceConfig.ts';
 import { addBoost, applyHit, spinOut, isInvincible, startStar, startMissile } from './kart.js';
-import { ITEM_IDS, rollItem, tierForKart, limitState } from './odds.js';
+import { ITEM_IDS, rollFor, trackSpeed } from './odds.js';
 
 const IT = RACE.items, ODDS = RACE.odds;
 export const ITEMS = {
@@ -37,21 +37,20 @@ export const ITEMS = {
 };
 export { ITEM_IDS };
 export const ITEM_TYPES = ITEM_IDS;
-const COOLDOWN_ITEMS = new Set(ODDS.cooldownItems);
 
 export function createItems(sim) {
   const { T, group, fx } = sim;
 
   // ---- item boxes (instanced; model hook in models.js)
   const boxes = [];
-  for (const row of T.data.itemRows || []) {
+  (T.data.itemRows || []).forEach((row, ri) => { // ri: the row index (anti-bagging counts pickups per row)
     const n = row.count ?? 4, s = row.at * T.L;
     for (let i = 0; i < n; i++) {
       const off = n === 1 ? 0 : -T.half + 1.4 + ((T.width - 2.8) * i) / (n - 1);
       const p = T.at(s, off, {});
-      boxes.push({ x: p.x, z: p.z, y: T.heightAt(p.x, p.z) + 1.0, active: true, t: 0, phase: i * 0.7 + s });
+      boxes.push({ x: p.x, z: p.z, y: T.heightAt(p.x, p.z) + 1.0, active: true, t: 0, phase: i * 0.7 + s, row: ri });
     }
-  }
+  });
   const boxModel = sim.models.createItemBoxModel();
   const boxMesh = new THREE.InstancedMesh(boxModel.geometry, boxModel.material, Math.max(1, boxes.length));
   boxMesh.name = 'kart-item-boxes'; boxMesh.castShadow = true; boxMesh.count = boxes.length;
@@ -119,7 +118,7 @@ export function createItems(sim) {
     fx.burst(k.x - fx_ * 1.8, k.y + 0.4, k.z - fz_ * 1.8, '#b69bff', 14, 4);
     return true;
   }
-  function dropItem(k) { k.item = null; k.rolling = 0; k.rollPending = null; k.trailing = false; if (k.golden > 0) { k.golden = 0; sim.emit('goldenend', k, { why: 'lost' }); } }
+  function dropItem(k) { k.item = null; k.item2 = null; k.rolling = 0; k.rollPending = null; k.trailing = false; if (k.golden > 0) { k.golden = 0; sim.emit('goldenend', k, { why: 'lost' }); } }
 
   // ---- the area items
   function castInk(k) {
@@ -194,10 +193,7 @@ export function createItems(sim) {
     const fx_ = -Math.sin(k.yaw), fz_ = -Math.cos(k.yaw);
     count(type);
     sim.emit('use', k, { type });
-    if (COOLDOWN_ITEMS.has(type)) { // the global cooldown: by default one firing locks the whole group
-      const until = now() + ODDS.cooldown;
-      for (const id of ODDS.cooldownShared ? COOLDOWN_ITEMS : [type]) sim.itemCooldown[id] = until;
-    }
+    if (type !== 'leader_bomb') startCooldown(type, 'use'); // the drone's cooldown starts when it explodes / disappears
     switch (type) {
       case 'single_boost': case 'triple_boost':
         addBoost(k, IT.single_boost.pct, IT.single_boost.time, sim, type); k.boostsFired++; sim.emit('boost', k, { src: type }); break;
@@ -234,9 +230,29 @@ export function createItems(sim) {
     if (traps.length > P.maxOnMap) removeTrap(traps[0]);
   }
   function removeTrap(t) { group.remove(t.mesh); traps.splice(traps.indexOf(t), 1); }
-  function removeProj(p) {
+  function removeProj(p, clearing = false) {
     group.remove(p.mesh); projectiles.splice(projectiles.indexOf(p), 1);
-    if (p.type === 'leader_bomb') sim.models.disposeTree(p.mesh);
+    if (p.type === 'leader_bomb') { sim.models.disposeTree(p.mesh); if (!clearing) startCooldown('leader_bomb', 'use'); }
+  }
+  /** per-item cooldown (RACE.odds.rules[id].cooldown), started at the moment RACE.odds.cooldownFrom names */
+  function startCooldown(type, moment) {
+    const r = ODDS.rules[type];
+    if (!r || !(r.cooldown > 0) || (ODDS.cooldownFrom || 'use') !== moment) return;
+    sim.itemCooldown[type] = now() + r.cooldown;
+  }
+  /** a free slot for a box roll: slot 1 empty (and no golden_turbo running), or a second slot that is empty */
+  function hasFreeSlot(k) {
+    if (k.rolling > 0) return false;
+    const two = (IT.slots || 1) >= 2;
+    return !k.item ? two || k.golden <= 0 : two && !k.item2;
+  }
+  /** a box roll for kart k (row = item-box row index, -1 = none); force: tests, skip the random pick */
+  function draw(k, row = -1, force = null) {
+    const r = rollFor(k, sim, sim.rand, row), type = force || r.item;
+    k.rolling = IT.rollTime; k.rollTier = r.info.tier; k.rollPending = type;
+    startCooldown(type, 'draw');
+    sim.emit('pickup', k, { tier: r.info.tier, bagged: r.bag.trigger, row, item: type });
+    return { item: type, tier: r.info.tier, bagged: r.bag.trigger, lag: r.info.lag };
   }
   function consume(k) { if (!k.item) return; k.item.count--; if (k.item.count <= 0) k.item = null; }
 
@@ -244,23 +260,31 @@ export function createItems(sim) {
     boxes, projectiles, traps, stats, hitKart, aheadOf, explode,
     /** item key pressed (edge) */
     press(k) {
-      if (!k.item || k.rolling > 0 || k.spin > 0 || k.missile > 0) return false;
+      if (!k.item || k.spin > 0 || k.missile > 0) return false; // (slot 1 stays usable while a second slot rolls)
       const type = k.item.type;
       if (type === 'slip_trap') { k.trailing = true; return true; }
       if (type === 'golden_turbo') { // the item stays in the slot while its timer runs; every press is a boost
-        if (k.golden <= 0) { k.golden = IT.golden_turbo.time; count(type); sim.emit('use', k, { type }); sim.emit('golden', k, {}); }
+        if (k.golden <= 0) { k.golden = IT.golden_turbo.time; count(type); sim.emit('use', k, { type }); startCooldown(type, 'use'); sim.emit('golden', k, {}); }
         goldenPulse(k); return true;
       }
       fire(k, type); consume(k); return true;
     },
     /** item key released: drop a dragged slick */
     release(k) {
-      if (k.trailing && k.item && k.item.type === 'slip_trap') { k.trailing = false; count('slip_trap'); sim.emit('use', k, { type: 'slip_trap' }); dropSlick(k); consume(k); return true; }
+      if (k.trailing && k.item && k.item.type === 'slip_trap') { k.trailing = false; count('slip_trap'); sim.emit('use', k, { type: 'slip_trap' }); startCooldown('slip_trap', 'use'); dropSlick(k); consume(k); return true; }
       k.trailing = false; return false;
     },
     /** debug / tests: put an item straight into a kart's slot */
-    give(k, type) { k.rolling = 0; k.rollPending = null; k.trailing = false; k.golden = 0; k.item = { type, count: type === 'triple_boost' ? IT.triple_boost.charges : 1 }; },
+    give(k, type) { k.rolling = 0; k.rollPending = null; k.trailing = false; k.golden = 0; k.item2 = null; k.item = { type, count: type === 'triple_boost' ? IT.triple_boost.charges : 1 }; },
+    /** tests / debug: a box roll without a box (row -1 unless given); force = the item to hand out */
+    drawFor(k, force = null, row = -1) { return hasFreeSlot(k) ? draw(k, row, force) : null; },
+    hasFreeSlot,
     step(dt) {
+      // slot 2 moves up when slot 1 is used; speed history for anti-bagging (every kart, frozen ones too)
+      for (const k of sim.karts) {
+        if (!k.item && k.item2) { k.item = k.item2; k.item2 = null; }
+        trackSpeed(k, sim.time);
+      }
       // boxes: respawn + pickup (every kart rolls through odds.js with the same tiers and limits)
       for (const b of boxes) {
         if (!b.active) { b.t -= dt; if (b.t <= 0) b.active = true; continue; }
@@ -269,16 +293,20 @@ export function createItems(sim) {
           if ((k.x - b.x) ** 2 + (k.z - b.z) ** 2 > 1.7 * 1.7) continue;
           b.active = false; b.t = IT.boxRespawn; stats.pickups++;
           fx.burst(b.x, b.y, b.z, '#ff8aa0', 12, 4);
-          if (!k.item && k.rolling <= 0 && k.golden <= 0) {
-            const tier = tierForKart(k, sim), lim = limitState(sim);
-            k.rolling = IT.rollTime; k.rollTier = tier; k.rollPending = rollItem(tier, sim.rand, lim.disabled);
-            sim.emit('pickup', k, { tier });
-          } else sim.emit('pickupFull', k, {});
+          if (hasFreeSlot(k)) draw(k, b.row);
+          else sim.emit('pickupFull', k, {});
           break;
         }
       }
       // roulette
-      for (const k of sim.karts) if (k.rolling > 0) { k.rolling -= dt; if (k.rolling <= 0) { k.rolling = 0; const t = k.rollPending; k.item = { type: t, count: t === 'triple_boost' ? IT.triple_boost.charges : 1 }; k.rollPending = null; sim.emit('gotItem', k, { type: t }); } }
+      for (const k of sim.karts) if (k.rolling > 0) {
+        k.rolling -= dt;
+        if (k.rolling <= 0) {
+          k.rolling = 0; const t = k.rollPending, it = { type: t, count: t === 'triple_boost' ? IT.triple_boost.charges : 1 };
+          if (!k.item) k.item = it; else k.item2 = it; // slot 2 only exists with RACE.items.slots >= 2
+          k.rollPending = null; sim.emit('gotItem', k, { type: t, slot: k.item === it ? 1 : 2 });
+        }
+      }
       // projectiles
       const lim = T.half + T.runoff - 0.3;
       for (let n = projectiles.length - 1; n >= 0; n--) {
@@ -391,7 +419,7 @@ export function createItems(sim) {
       }
     },
     reset() {
-      while (projectiles.length) removeProj(projectiles[0]);
+      while (projectiles.length) removeProj(projectiles[0], true);
       while (traps.length) removeTrap(traps[0]);
       while (flashes.length) { const f = flashes.pop(); group.remove(f.obj); if (f.geo) f.geo.dispose(); if (f.mat) f.mat.dispose(); }
       for (const b of boxes) { b.active = true; b.t = 0; }

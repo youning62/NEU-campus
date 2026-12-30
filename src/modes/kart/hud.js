@@ -216,15 +216,16 @@ export function createKartHUD(sim, handlers) {
       const best = k.lapTimes.length ? Math.min(...k.lapTimes) : Infinity;
       el.best.textContent = k.lapTimes.length ? `最快 Best ${fmt(best)}` : '';
       // item slot (+ the golden_turbo ring)
-      const key = k.rolling > 0 ? 'roll' : k.item ? `${k.item.type}:${k.item.count}:${k.trailing}:${k.golden > 0 ? Math.ceil(k.golden * 10) : 0}` : 'none';
-      if (k.rolling > 0) {
+      // (with RACE.items.slots = 2 the second slot shows as a suffix: '+ name', '+ …' while it rolls)
+      const key = k.rolling > 0 && !k.item ? 'roll' : k.item ? `${k.item.type}:${k.item.count}:${k.trailing}:${k.golden > 0 ? Math.ceil(k.golden * 10) : 0}:${k.item2 ? k.item2.type : k.rolling > 0 ? 'r' : ''}` : 'none';
+      if (k.rolling > 0 && !k.item) {
         rollTick += dt;
         if (rollTick > 0.07) { rollTick = 0; const ty = ITEM_IDS[(Math.random() * ITEM_IDS.length) | 0]; drawItemIcon(ig, ty); el.itemN.textContent = '…'; sim.audio.tick(); }
       } else if (key !== lastItemKey) {
         if (k.item) {
           drawItemIcon(ig, k.item.type); const m = ITEMS[k.item.type];
           if (k.golden > 0) { const f = k.golden / RACE.items.golden_turbo.time; ig.lineWidth = 7; ig.lineCap = 'round'; ig.strokeStyle = 'rgba(0,0,0,.45)'; ig.beginPath(); ig.arc(50, 50, 45, 0, Math.PI * 2); ig.stroke(); ig.strokeStyle = '#ffd23f'; ig.beginPath(); ig.arc(50, 50, 45, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f); ig.stroke(); }
-          el.itemN.textContent = `${m.zh} ${m.en}${k.item.type === 'triple_boost' ? ` (${k.item.count})` : ''}${k.golden > 0 ? ` ${k.golden.toFixed(1)}s` : ''}${k.trailing ? ' ⟲' : ''}`;
+          el.itemN.textContent = `${m.zh} ${m.en}${k.item.type === 'triple_boost' ? ` (${k.item.count})` : ''}${k.golden > 0 ? ` ${k.golden.toFixed(1)}s` : ''}${k.trailing ? ' ⟲' : ''}${k.item2 ? ` + ${ITEMS[k.item2.type].zh}` : k.rolling > 0 ? ' + …' : ''}`;
         } else { ig.clearRect(0, 0, 100, 100); el.itemN.textContent = ''; }
       }
       lastItemKey = key;
