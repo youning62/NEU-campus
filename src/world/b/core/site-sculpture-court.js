@@ -19,6 +19,7 @@ import { Kit } from './_kit/index.js';
 import PLAN from './_site/court-plan.json';
 import { MAT, slab, curb, pip, keepOut } from './_site/lib.js';
 import DSC from './_site/court-sc-delta.json';
+import PARK from './_site/court-park-r8.json';
 import { installEzDrape } from './_site/ez-drape.js';
 // terrain r3 (2026-12-25, owner shot 123 "the cliff at x~112 between the court's lowered walk and the sculpture court"; owner
 // rule: the area is flat, only the Richards stairs and the Dodge ramp go down): the court is lowered onto DSC(x, z)
@@ -30,6 +31,10 @@ import { installEzDrape } from './_site/ez-drape.js';
 // repair r7 (owner 2026-12-26: the red box at L -1.44, the east zone on ONE long gentle incline): DSC is the court + east
 // zone field of research/buildings/site-terrain/ez_field_r7.py (GLB: sc_warp_r7.py); the dock ramp is stretched so its top
 // meets the lowered drive (pitY), and _site/ez-drape.js lowers the other modules' ground / props on the east zone.
+// Sculpture Park r8 (owner shot 145: broken walks, patchwork beds; .agent/sculpt/BRIEF.md): _site/court-park-r8.json
+// (research/buildings/site-terrain/sculpt_park_r8_plan.py; GLB edit sculpt_park_r8.py). One lawn north of the main walk in
+// the engine's ground-grass (drawn here, like the koi-strip lawn), a colonnade bed along Curry, a corner bed, the koi brick
+// walk carried on to a brick plaza at the main walk's end with an elliptical granite planter; a red oak in a mulch ring.
 
 export const meta = {
   name: 'Curry–Snell sculpture court & loading dock', zh: '雕塑庭院与装卸区', region: 'core',
@@ -78,6 +83,28 @@ function pitY(x, z) {
   return y + dsc(x, z) * Math.max(0, Math.min(1, 1 - y / DY));
 }
 
+/** r8: the park lawn (holes: beds, patio, pond, tree rings) in the engine's ground-grass, per-vertex on DSC (+0.082:
+ *  0.01 over the court tint lawn level, under the 0.14 granite curbs); own module tag so it survives the GLB swap */
+function parkLawn(ctx) {
+  const T = ctx.THREE, gg = () => (ctx.scene.getObjectByName('ground-grass') || {}).material;
+  const geos = [];
+  for (const r of PARK.lawn) {
+    const sh = new T.Shape(r.o.map(([x, z]) => new T.Vector2(x, -z)));
+    for (const h of r.h) sh.holes.push(new T.Path(h.map(([x, z]) => new T.Vector2(x, -z))));
+    const g = new T.ShapeGeometry(sh); g.rotateX(-Math.PI / 2);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setY(i, dsc(p.getX(i), p.getZ(i)) + 0.082);
+    geos.push(g);
+  }
+  for (const [i, g] of geos.entries()) {
+    g.computeVertexNormals();
+    const m = new T.Mesh(g, gg() || new T.MeshStandardMaterial({ color: '#6d8a4c', roughness: 1 }));
+    m.name = 'pit_sculpture_park_' + i + ':lawn'; m.receiveShadow = true; m.userData.pit = true;
+    m.userData.module = 'b/' + NAME + ':lawn'; ctx.scene.add(m);
+    if (!gg()) { let done = false; ctx.onUpdate(() => { if (done) return; const mm = gg(); if (mm) { m.material = mm; done = true; } }); }
+  }
+}
+
 export async function build(ctx) {
   const { THREE } = ctx;
   const K = new Kit(ctx, NAME);
@@ -92,14 +119,16 @@ export async function build(ctx) {
 
   // ------------------------------------------------ colliders (court, at grade -> re-seated on DSC, terrain r3)
   const C0 = ctx.colliders, C = lowered(C0);
-  for (const [x, z] of pr.bollards) C.addCircle(x, z, 0.13, 0, 1.0, 6);
+  const bMv = PARK.bollard;   // r8: the old branch-curb bollard now stands on the drive walk's edge
+  for (const [x, z] of pr.bollards) { const m = Math.hypot(x - bMv.from[0], z - bMv.from[1]) < 0.05; C.addCircle(m ? bMv.to[0] : x, m ? bMv.to[1] : z, 0.13, 0, 1.0, 6); }
   for (const [x, z] of pr.tables) C.addCircle(x, z, 0.5, 0, 0.75, 8);
   for (const [x, z, r] of pr.drums) C.addCircle(x, z, r + 0.05, 0, 0.54, 12);
   for (const [x, z, r, h] of pr.piers || []) C.addCircle(x, z, r, 0, h, 12);
   for (const [[x, z], a] of pr.bigbelly) C.addBox(x, z, 1.4, 0.7, -a, 0, 1.3);
   for (const [[x, z], a] of pr.benches) C.addBox(x, z, 1.85, 0.6, -a, 0, 0.5);
   C.addPolyline(pr.seatwall.pts, 0, 0.46);                                             // curved granite seat wall (island 15)
-  for (const [k, x, z, , r] of pr.trees || []) C.addCircle(x, z, k === 'conifer' || k === 'pconifer' ? Math.max(0.15, r * 0.12) : k === 'multi' || k === 'birch' ? 0.45 : r + 0.05, 0, 4.0, 8);   // trunks
+  const gone = new Set(PARK.treesGone || []);   // r8: GLB shrubs that stood on the new lawn were removed
+  for (const [i, [k, x, z, , r]] of (pr.trees || []).entries()) if (!gone.has(i)) C.addCircle(x, z, k === 'conifer' || k === 'pconifer' ? Math.max(0.15, r * 0.12) : k === 'multi' || k === 'birch' ? 0.45 : r + 0.05, 0, 4.0, 8);   // trunks
   C.addCircle(pr.sphere.c[0], pr.sphere.c[1], pr.sphere.basin, 0, 0.4, 20);
   C.addCircle(pr.sphere.c[0], pr.sphere.c[1], pr.sphere.r, 0, 3.0, 12);
   C.addCircle(pr.harp[0], pr.harp[1], 0.66, 0, 2.0, 12);
@@ -109,8 +138,11 @@ export async function build(ctx) {
   for (const [x, z] of pr.plaques.map((p) => p.slice(0, 2))) C.addCircle(x, z, 0.3, 0, 0.32, 6);
   for (const [[x, z]] of pr.adirondack) C.addCircle(x, z, 0.45, 0, 0.6, 6);
   C.addPolygon(PLAN.pond, 0, 0.35);                                                    // pond + stone edge
-  C.addPolyline(pr.chainfence.filter((_, i) => i % 4 === 0), 0, 0.75);
   for (const [x, z, r] of pr.boulders) C.addCircle(x, z, r, 0, 0.6, 6);
+  // r8: park trees, the raised planter, the chain fence along the drive walk
+  for (const [, x, z, , dbh] of PARK.trees) C.addCircle(x, z, dbh / 2 + 0.06, 0, 4.0, 8);
+  C.addPolygon(PARK.planter.ring, 0, 0.45);
+  C.addPolyline(PARK.fence.filter((_, i) => i % 4 === 0 || i === PARK.fence.length - 1), 0, 0.75);   // replaces pr.chainfence (old branch walk)
   // clipfix 2026-12-25: the court's guard booth duplicated site-rail-service-road's (rug8 / court-24 photo match);
   // the court copy was removed from the GLB and from court-plan.json, the service road keeps the booth + collider
   if (pr.booth) { const [x, z, a] = pr.booth; C.addBox(x, z, 2.3, 2.3, -a, 0, 3.0); }  // guard booth (2.2 m square + trim)
@@ -190,6 +222,10 @@ export async function build(ctx) {
   const flag = (r) => { const k = r.slice(); k.trees = 'greenery'; return k; };
   keepOut(ctx, PLAN.lawns.map(flag));
   keepOut(ctx, [...PLAN.beds, ...PLAN.fill.map((p) => p.o)]);   // islands / planting: hand-modelled trees (GLB), no LiDAR crowns
+  // r8: the park's beds, plaza and lawn: no scatter; flagged like the old lawns, so greenery's data trees stand where they
+  // stood (the honeylocust in the corner bed); the old fill / bed keep-outs above still block them where they blocked
+  keepOut(ctx, [...PARK.bed, ...PARK.brick, ...PARK.sbrick, ...PARK.lawn].map((p) => flag(p.o)));
+  parkLawn(ctx);
   // round 8 (Snell-Curry court-29): the seam between this court's west fill and the Snell-Curry court paving
   // (keepOutPave[11] stops ~0.85 m short) let streetscape's campus-walk acorn loop drop a lamp at ~(112,110) that the photo
   // doesn't show; close the seam (campusCore/site.js's lamp loop is not the source: buildSite only runs with ctx.legacyCoreSite)

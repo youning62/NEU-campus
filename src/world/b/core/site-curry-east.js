@@ -124,8 +124,10 @@ export async function build(ctx) {
     if (ctx.pits) ctx.pits.add(KG);
     W.addPit(KG, wk.kg.y);
     const lawnMat = (ctx.scene.getObjectByName('ground-grass') || {}).material;   // ground.js may run later: swapped in on the first frame
-    const T = ctx.THREE, sh = new T.Shape(KG.map(([x, z]) => new T.Vector2(x, -z)));
-    sh.holes.push(new T.Path(pd.mask.map(([x, z]) => new T.Vector2(x, -z))));
+    // Sculpture Park r8: kg.lawn = the strip north of the court outline (z < 84) with the pond as a notch
+    // (research/buildings/site-terrain/sculpt_park_r8_plan.py); the corner south of it is the court's corner bed now
+    const T = ctx.THREE, sh = new T.Shape((wk.kg.lawn || KG).map(([x, z]) => new T.Vector2(x, -z)));
+    if (!wk.kg.lawn) sh.holes.push(new T.Path(pd.mask.map(([x, z]) => new T.Vector2(x, -z))));
     const g = new T.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); g.translate(0, wk.kg.y + 0.012, 0);
     const m = new T.Mesh(g, lawnMat || new T.MeshStandardMaterial({ color: '#6d8a4c', roughness: 1 }));
     m.name = 'pit_curryeast_kg:lawn'; m.receiveShadow = true; m.userData.pit = true;
