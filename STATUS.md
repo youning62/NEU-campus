@@ -4,6 +4,8 @@ MAIN_STATE: FROZEN at df477ad   # all work on branch rollback/approved; see the 
 PUSHED_BY: lane A (rollback/approved)
 
 ## Progress
+- 2026-12-30 (rollback/approved): Sculpture Park redesign, Campus Kart v2 and Sniper Duel committed; v13 test build packaged
+  for the owner. Nothing in progress. Next: owner feedback on v13 (kart cooldown rule, Sculpture Park perf / red oak).
 - Lane A handoff: read **LANE_A_HANDOFF.md** first. No agents are running.
 - Exterior regions: core, north, east and columbus are final; streetscape 7/7 accepted; fenway 20/22 (simple scope); West Village 27 accepted, 5 left.
 - Render realism r2 (core loop) is done: `?q=high`, with images in research/render/*-r2.png.

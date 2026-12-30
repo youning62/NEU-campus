@@ -7,7 +7,7 @@
 >
 > **Owner rules in force**
 > - "不准改任何现有结构": appearance-only passes must add 0 geometry differences
->   (`node .agent/mat/geomgate.mjs --check --build=<dir>`; the gate script lives in local scratch, re-create it if missing:
+>   (`node tools/gate/geomgate.mjs --check --build=<dir>`, see `tools/gate/README.md`:
 >   it hashes GLB triangles, runtime colliders/walkables and scene geometry against baseline `ee54bb5`).
 >   Geometry changes only where the owner explicitly asks (list below).
 > - Machine has little RAM: run every build/screenshot/Playwright job under `flock <scratch>/game.lock`.
@@ -15,8 +15,9 @@
 > - Owner photos live in a PRIVATE repo (`NEU-campus-reference-360`); never commit them or derive textures from their pixels.
 > - Kart/sniper modes are ORIGINAL games: no Nintendo/Valve names, characters, assets or likenesses.
 >
-> **Shipped test builds (owner tested)**: v10 (ground surfaces), v11 (photoreal render pass), v12 (Mother Church),
-> v12k (v12 + ISEC bridge north-end fix + Campus Kart mode). Package = `node tools/build.mjs --out=<dir>`, then
+> **Shipped test builds (sent to the owner)**: v10 (ground surfaces), v11 (photoreal render pass), v12 (Mother Church),
+> v12k (v12 + ISEC bridge north-end fix + Campus Kart mode), v13 (v12k + Sculpture Park redesign + Campus Kart v2 +
+> Sniper Duel mode). Package = `node tools/build.mjs --out=<dir>`, then
 > zip `dev.html` (renamed `index.html`) + `game.js` + `style.css` + a Chinese `说明.txt`. Zip with the UTF-8 filename
 > flag (Python `zipfile`, not Info-ZIP) or Windows shows garbled names; the owner must extract before opening.
 >
@@ -24,21 +25,28 @@
 > continuous deck + stair, separate elevator platform outside the deck, one continuous rail), egan arch moved,
 > curry door rebuilt, pit-fill (`src/world/lib/pitFill.js` + `pit-fill.json`, `?nopitfill`), site-curry-east kg lawn,
 > site-snell-curry-court bed cuts, 14 streetscape lamps dropped, Mother Church rebuilt (`assets/glb/skyline/mother-church*.glb`,
-> generator `tools/blender/mother_church*.py`).
+> generator `tools/blender/mother_church*.py`), Sculpture Park redesign r8 (owner shot 145: `site-sculpture-court`
+> GLB/blend/js, new `src/world/b/core/_site/court-park-r8.json`, `site-curry-east.js` + `_site-curry-east/props.json`
+> kg lawn clipped to z < 84; generators `research/buildings/site-terrain/sculpt_park_r8*.py`, re-run from the
+> pre-r8 blend). Sculpture Park costs +6.5 % on high at the owner's aerial pose (budget was 3 %); dropping the red oak
+> saves ~2 % if the owner asks.
 >
 > **What each pass added (URL switches for A/B)**
 > - Ground surfaces (`src/world/lib/surfaces.js`, `surfMap.js`, rules in `matEnhance.js`): `?surf=0` turns off.
 > - Photoreal render pass (`src/core/real.js`, `post.js`, `engine.js`, `pbr.js`, `glb.js`,
 >   canvas textures `src/world/lib/proceduralTextures.js`): `?real=0` turns off. High/Ultra only.
-> - Game modes: `src/modes/registry.js` + `ctx.setMode` in `main.js`; menu M → 模式. `?mode=kart` (Campus Kart,
->   `src/modes/kart/`, see its README.md). Modes are lazily imported: with a mode off nothing of it exists.
+> - Game modes: `src/modes/registry.js` + `ctx.setMode` in `main.js`; menu M → 模式. Modes are lazily imported:
+>   with a mode off nothing of it exists.
+>   - `?mode=kart` Campus Kart v2 (`src/modes/kart/`, README.md there). Every gameplay number is in `raceConfig.ts`;
+>     item odds in `odds.js`; F9 debug panel. Open question for the owner: the 30 s cooldown for lightning / drone /
+>     ink is shared by the three (`odds.cooldownShared`); set false for per-item cooldowns.
+>   - `?mode=sniper` Sniper Duel (`src/modes/sniper/`, README.md there). Arena Krentzman Quad (`arena-test.js`),
+>     bots, WebRTC manual codes (STUN `stun.cloudflare.com`, override `?stun=`, no TURN), host-authoritative hits.
+>   - Their Playwright tests live in local scratch (`.agent/kart/test.mjs` 80 checks, `.agent/sniper/test.mjs`
+>     38 checks); both drive the modes through `window.__kart` / `window.__sniper`.
 > - Campus vegetation & zone editor: `tools/veg-editor/` (offline single HTML in `dist/`, format in `FORMAT.md`).
 >
-> **In progress when this was written (not yet committed)**
-> - Sculpture Park paths/planting redesign (owner shot 145).
-> - Sniper Duel mode (`src/modes/sniper/`, `?mode=sniper`).
-> - Campus Kart v2 (owner spec: soft-bump collisions, hop→drift state machine, 12 items, 5-tier odds + global limits,
->   all numbers in `src/modes/kart/raceConfig.ts`, debug panel).
+> **In progress**: nothing (all of Sculpture Park, Sniper Duel and Kart v2 are committed).
 >
 > **Open items**: Columbus garage footbridge west stair (needs 3 owner photos), court-28 island bed too high,
 > some steep slopes, Blackman NE stoop plate, low preset has no new materials, Mother Church close-up costs ~+20 % on high.
