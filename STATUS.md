@@ -4,6 +4,8 @@ MAIN_STATE: FROZEN at df477ad   # all work on branch rollback/approved; see the 
 PUSHED_BY: lane A (rollback/approved)
 
 ## Progress
+- 2026-12-30 (later): rail-side sky-slab fix (ez-drape quantized-position wrap) + kart odds v3 committed; v14 test build
+  packaged. In progress: Sniper knives v2 (main worktree), Sniper Airdrop (separate worktree, to be ported).
 - 2026-12-30 (rollback/approved): Sculpture Park redesign, Campus Kart v2 and Sniper Duel committed; v13 test build packaged
   for the owner. Nothing in progress. Next: owner feedback on v13 (kart cooldown rule, Sculpture Park perf / red oak).
 - Lane A handoff: read **LANE_A_HANDOFF.md** first. No agents are running.

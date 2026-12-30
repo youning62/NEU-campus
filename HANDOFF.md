@@ -17,7 +17,7 @@
 >
 > **Shipped test builds (sent to the owner)**: v10 (ground surfaces), v11 (photoreal render pass), v12 (Mother Church),
 > v12k (v12 + ISEC bridge north-end fix + Campus Kart mode), v13 (v12k + Sculpture Park redesign + Campus Kart v2 +
-> Sniper Duel mode). Package = `node tools/build.mjs --out=<dir>`, then
+> Sniper Duel mode), v14 (v13 + rail-side sky-slab fix + kart item odds v3). Package = `node tools/build.mjs --out=<dir>`, then
 > zip `dev.html` (renamed `index.html`) + `game.js` + `style.css` + a Chinese `说明.txt`. Zip with the UTF-8 filename
 > flag (Python `zipfile`, not Info-ZIP) or Windows shows garbled names; the owner must extract before opening.
 >
@@ -28,8 +28,12 @@
 > generator `tools/blender/mother_church*.py`), Sculpture Park redesign r8 (owner shot 145: `site-sculpture-court`
 > GLB/blend/js, new `src/world/b/core/_site/court-park-r8.json`, `site-curry-east.js` + `_site-curry-east/props.json`
 > kg lawn clipped to z < 84; generators `research/buildings/site-terrain/sculpt_park_r8*.py`, re-run from the
-> pre-r8 blend). Sculpture Park costs +6.5 % on high at the owner's aerial pose (budget was 3 %); dropping the red oak
-> saves ~2 % if the owner asks.
+> pre-r8 blend). Sculpture Park costs +6.5 % on high at the owner's aerial pose (budget was 3 %); the owner chose to
+> KEEP the red oak (2026-12-30). Rail-side sky slabs fix (owner shots 146/147): `src/world/b/core/_site/ez-drape.js`
+> (b) now converts quantized GLB positions (uint16, KHR_mesh_quantization) to float before lowering vertices by the EZ
+> field; writing into the integer array had wrapped corridor-floor vertices of `site-rail-service-road` 855 m up.
+> geomgate shows site-rail-service-road + site-robinson-lane scene geometry for this (robinson: <= 1.2 cm, the old
+> integer truncation). Any future runtime vertex edit on GLB geometry must do the same float conversion.
 >
 > **What each pass added (URL switches for A/B)**
 > - Ground surfaces (`src/world/lib/surfaces.js`, `surfMap.js`, rules in `matEnhance.js`): `?surf=0` turns off.
@@ -37,16 +41,20 @@
 >   canvas textures `src/world/lib/proceduralTextures.js`): `?real=0` turns off. High/Ultra only.
 > - Game modes: `src/modes/registry.js` + `ctx.setMode` in `main.js`; menu M → 模式. Modes are lazily imported:
 >   with a mode off nothing of it exists.
->   - `?mode=kart` Campus Kart v2 (`src/modes/kart/`, README.md there). Every gameplay number is in `raceConfig.ts`;
->     item odds in `odds.js`; F9 debug panel. Open question for the owner: the 30 s cooldown for lightning / drone /
->     ink is shared by the three (`odds.cooldownShared`); set false for per-item cooldowns.
+>   - `?mode=kart` Campus Kart v2 + odds v3 (`src/modes/kart/`, README.md there). Every gameplay number is in
+>     `raceConfig.ts`; item odds in `odds.js`: D0–D6 lag-seconds tiers (lag = distance behind the leader along the track
+>     / 25 m/s) + rank caps, per-item grace / cooldown (from use) / map caps, anti-bagging, pair rules (slots: 1);
+>     F9 debug panel shows the tier and every filter reason. Interpretations in the README (owner to confirm).
 >   - `?mode=sniper` Sniper Duel (`src/modes/sniper/`, README.md there). Arena Krentzman Quad (`arena-test.js`),
 >     bots, WebRTC manual codes (STUN `stun.cloudflare.com`, override `?stun=`, no TURN), host-authoritative hits.
 >   - Their Playwright tests live in local scratch (`.agent/kart/test.mjs` 80 checks, `.agent/sniper/test.mjs`
 >     38 checks); both drive the modes through `window.__kart` / `window.__sniper`.
 > - Campus vegetation & zone editor: `tools/veg-editor/` (offline single HTML in `dist/`, format in `FORMAT.md`).
 >
-> **In progress**: nothing (all of Sculpture Park, Sniper Duel and Kart v2 are committed).
+> **In progress (not committed)**: Sniper Duel knives v2 (rigged GLB viewmodel under `assets/modes/sniper/`, keyframed
+> deploy/inspect with frame-synced foley, cancelable state machine, 5-round rifle magazine, Q last weapon, Tab
+> scoreboard) in the main worktree; Sniper Duel Airdrop mechanic in a separate worktree (`<scratch>/ad`, based on
+> 1793239, to be ported onto the knives result; hooks marked `// [airdrop]`).
 >
 > **Open items**: Columbus garage footbridge west stair (needs 3 owner photos), court-28 island bed too high,
 > some steep slopes, Blackman NE stoop plate, low preset has no new materials, Mother Church close-up costs ~+20 % on high.
