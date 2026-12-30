@@ -145,5 +145,147 @@
    "n": 12686,
    "orm": 12653
   }
+ },
+ "brick_kit": {
+  "tile": 1,
+  "maps": [
+   "d",
+   "n",
+   "orm"
+  ],
+  "roughMean": 0.75,
+  "twoTone": true,
+  "kind": "brick",
+  "module_m": [
+   0.2,
+   0.06666666666666667
+  ],
+  "bytes": {
+   "d": 175263,
+   "n": 838728,
+   "orm": 183507
+  }
+ },
+ "paver_running": {
+  "tile": 1,
+  "maps": [
+   "d",
+   "n",
+   "orm"
+  ],
+  "roughMean": 0.75,
+  "twoTone": true,
+  "kind": "paver",
+  "bytes": {
+   "d": 167351,
+   "n": 640760,
+   "orm": 180514
+  }
+ },
+ "paver_herring": {
+  "tile": 1,
+  "maps": [
+   "d",
+   "n",
+   "orm"
+  ],
+  "roughMean": 0.75,
+  "twoTone": true,
+  "kind": "paver",
+  "bytes": {
+   "d": 167159,
+   "n": 650544,
+   "orm": 180513
+  }
+ },
+ "asphalt": {
+  "tile": 2,
+  "maps": [
+   "d",
+   "n",
+   "orm"
+  ],
+  "roughMean": 0.75,
+  "kind": "ground",
+  "bytes": {
+   "d": 202971,
+   "n": 1068462,
+   "orm": 193196
+  }
+ },
+ "concrete_broom": {
+  "tile": 1.5,
+  "maps": [
+   "d",
+   "n",
+   "orm"
+  ],
+  "roughMean": 0.75,
+  "kind": "stone",
+  "bytes": {
+   "d": 50828,
+   "n": 204949,
+   "orm": 51458
+  }
+ },
+ "granite_flamed": {
+  "tile": 0.6,
+  "maps": [
+   "d",
+   "n",
+   "orm"
+  ],
+  "roughMean": 0.75,
+  "kind": "stone",
+  "bytes": {
+   "d": 53129,
+   "n": 290304,
+   "orm": 52530
+  }
+ },
+ "precast_speck": {
+  "tile": 1,
+  "maps": [
+   "d",
+   "n",
+   "orm"
+  ],
+  "roughMean": 0.75,
+  "kind": "stone",
+  "bytes": {
+   "d": 48228,
+   "n": 141421,
+   "orm": 55004
+  }
+ },
+ "mulch": {
+  "tile": 1,
+  "maps": [
+   "d",
+   "n",
+   "orm"
+  ],
+  "roughMean": 0.75,
+  "kind": "ground",
+  "bytes": {
+   "d": 70898,
+   "n": 329477,
+   "orm": 63003
+  }
+ },
+ "lawn": {
+  "tile": 1,
+  "maps": [
+   "d",
+   "n",
+   "orm"
+  ],
+  "roughMean": 0.75,
+  "kind": "ground",
+  "bytes": {
+   "d": 60369,
+   "n": 330535,
+   "orm": 50752
+  }
  }
 }

@@ -128,7 +128,10 @@ export async function build(ctx) {
     sh.holes.push(new T.Path(pd.mask.map(([x, z]) => new T.Vector2(x, -z))));
     const g = new T.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); g.translate(0, wk.kg.y + 0.012, 0);
     const m = new T.Mesh(g, lawnMat || new T.MeshStandardMaterial({ color: '#6d8a4c', roughness: 1 }));
-    m.name = 'pit_curryeast_kg:lawn'; m.receiveShadow = true; m.userData.pit = true; ctx.scene.add(m);
+    m.name = 'pit_curryeast_kg:lawn'; m.receiveShadow = true; m.userData.pit = true;
+    // thin-layer fix (owner shots 133/134): own module tag, so main.js keeps it when the GLB replaces this module's meshes
+    // (untagged it was removed with them and the koi-garden strip showed the sky through the stencil cut)
+    m.userData.module = 'b/site-curry-east:kg'; ctx.scene.add(m);
     if (!lawnMat) { let done = false; ctx.onUpdate(() => { if (done) return; const gg = ctx.scene.getObjectByName('ground-grass'); if (gg) { m.material = gg.material; done = true; } }); }
   }
 

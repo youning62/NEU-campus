@@ -1,7 +1,7 @@
 # STATUS (heartbeat: update on every push)
-LAST_PUSH_UTC: 2026-12-20
-MAIN_STATE: ACTIVE        # lane A resumed 2026-12-22 (garage walkthrough + SWC playground)
-PUSHED_BY: lane A (main session, final handoff)
+LAST_PUSH_UTC: 2026-12-30
+MAIN_STATE: FROZEN at df477ad   # all work on branch rollback/approved; see the CURRENT STATE box in HANDOFF.md
+PUSHED_BY: lane A (rollback/approved)
 
 ## Progress
 - Lane A handoff: read **LANE_A_HANDOFF.md** first. No agents are running.

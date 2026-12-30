@@ -10,10 +10,13 @@ import { ENTRIES as SHOPBLOCK_ENTRIES } from './world/shopblocks/_registry.js';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { GLB } from './world/b/_glb.js';
 import { addGLB } from './world/lib/glb.js';
+import { applySurfaces } from './world/lib/surfaces.js';
 import { createFarCull } from './world/lib/farCull.js';
 import { installSeasons } from './world/lib/seasonal.js';
+import { installPitFill } from './world/lib/pitFill.js';
 import { installWeather, setWeatherQuality } from './core/weather.js';
 import { getSeason, setSeason } from './core/season.js';
+import { MODES } from './modes/registry.js';
 
 const loading = document.getElementById('loading');
 const bar = document.getElementById('loading-bar');
@@ -90,6 +93,15 @@ async function start() {
   const player = createPlayer(ctx);
   ctx.player = player;
   const hud = createHUD(ctx, player);
+  // game modes (src/modes/registry.js): 'walk' (default) | 'kart' (校园卡丁车 Campus Kart, src/modes/kart/) |
+  // 'sniper' (狙击对局 Sniper Duel, src/modes/sniper/). Lazily evaluated (dynamic import): with a mode off nothing of
+  // it runs or exists. HUD menu (M) or ?mode=<name>.
+  ctx.mode = null;
+  ctx.setMode = async (m) => {
+    if (ctx.mode && ctx.mode.name === m) return null;
+    if (ctx.mode) ctx.mode.exit();
+    return MODES[m] ? MODES[m].enter(ctx) : null;
+  };
 
   // 3) build world modules in order
   for (let i = 0; i < MODULES.length; i++) {
@@ -112,13 +124,16 @@ async function start() {
       const jsMats = [], seen = new Set();
       for (const o of objs) o.traverse((m) => { if (m.material) for (const x of [].concat(m.material)) if (!seen.has(x)) { seen.add(x); jsMats.push(x); } });
       for (const o of objs) ctx.scene.remove(o); // no dispose: kit geometries/materials are shared between modules
-      try { const root = await addGLB(ctx, GLB[name], { jsMats }); root.userData.module = name; root.userData.glb = true; }
+      try { const root = await addGLB(ctx, GLB[name], { jsMats }); root.userData.module = name; root.userData.glb = true; applySurfaces(ctx, root, name); } // applySurfaces: ground-surface classes (lib/surfaces.js; high/ultra only)
       catch (e) { console.error(`[glb ${name}]`, e); }
-    }
+    } else if (ctx.enhancer) for (const o of ctx.scene.children) if (o.userData.module === name) applySurfaces(ctx, o, name); // JS-built site modules
     const dt = performance.now() - t0;
     if (!quiet || dt > 150) console.log(`[module ${name}] ${dt.toFixed(0)} ms`);
   }
 
+  // pit fill (thin-layer fix, owner shots 133/134): baked closers for see-through gaps at the foot of the lowered
+  // Curry-block walls (src/world/lib/pitFill.js); appearance only, ?nopitfill off
+  try { installPitFill(ctx); } catch (e) { console.error('[pitfill]', e); }
   // seasons (src/core/season.js, ?season=, key J): treekit / leaf_ GLB materials and grass in the scene follow the season
   try { ctx.seasons = installSeasons(ctx); } catch (e) { console.error('[season]', e); }
   // weather: snow + cover (winter), falling leaves + litter (autumn); ?weather=0 off; density ctx.setWeatherQuality(level)
@@ -222,10 +237,13 @@ async function start() {
   const lastSun = new THREE.Vector3();
   ctx.time.onChange((t) => { if (t.sunDir.distanceToSquared(lastSun) > 1e-8) { lastSun.copy(t.sunDir); sunMoved = true; } });
   ctx.shadowUpdates = 0;
+  // ?shadowfit=0: the old square shadow frustum (A/B). SHADOW_H: tallest receivers that still get the fitted frustum.
+  const fitShadow = q.get('shadowfit') !== '0', SHADOW_H = 60;
+  const _lx = new THREE.Vector3(), _ly = new THREE.Vector3(), _lz = new THREE.Vector3(), _f = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
   function frame() {
     const dt = Math.min(clock.getDelta(), 0.1);
     elapsed += dt;
-    player.update(dt);
+    if (ctx.mode) ctx.mode.update(dt); else player.update(dt);
     for (const fn of ctx.updaters) fn(dt, elapsed);
     // shadow camera follows player (pushed ahead along the view), snapped to texels to avoid shimmering.
     // On-demand: only re-rendered after a real change (see ?shadowdt above).
@@ -236,11 +254,31 @@ async function start() {
       shX = player.pos.x; shZ = player.pos.z; shYaw = yaw; sunMoved = false; shAge = 0;
       const ssNow = ssFixed ?? ctx.qualitySettings?.shadowDist ?? 120;
       if (ssNow !== SS) { SS = ssNow; Object.assign(sun.shadow.camera, { left: -SS, right: SS, top: SS, bottom: -SS }); sun.shadow.camera.updateProjectionMatrix(); }
-      const step = (2 * SS) / sun.shadow.mapSize.x;
       const fx = player.pos.x - Math.sin(yaw) * SS * shadowFwd, fz = player.pos.z - Math.cos(yaw) * SS * shadowFwd; // yaw 0 looks north (-z)
-      const cx = Math.round(fx / step) * step, cz = Math.round(fz / step) * step;
-      sun.target.position.set(cx, 0, cz);
-      sun.position.set(cx + ctx.time.sunDir.x * 800, Math.max(ctx.time.sunDir.y, 0.05) * 800, cz + ctx.time.sunDir.z * 800);
+      const d = _lz.set(ctx.time.sunDir.x, Math.max(ctx.time.sunDir.y, 0.05), ctx.time.sunDir.z).normalize(); // toward the sun
+      const cam = sun.shadow.camera;
+      if (pipeOff || fitShadow === false) { // the old square frustum, snapped in world x/z
+        const step = (2 * SS) / sun.shadow.mapSize.x;
+        _f.set(Math.round(fx / step) * step, 0, Math.round(fz / step) * step);
+      } else {
+        // Fit the frustum to what receives shadow: the ground disc of radius SS around the focus plus walls up to
+        // SHADOW_H m, seen from the sun. The light camera's vertical axis carries ground distance x sin(elev), so a
+        // low (winter) sun needs a much shorter frustum: ~2.7x the texel density along the sun at 6 deg elevation,
+        // where the square frustum smeared each texel over 60 cm of ground.
+        const sEl = d.y, cEl = Math.hypot(d.x, d.z);
+        const top = Math.min(SS, SS * sEl + SHADOW_H * cEl), bottom = -Math.min(SS, SS * sEl + 6 * cEl);
+        if (cam.top !== top || cam.bottom !== bottom || cam.right !== SS) { Object.assign(cam, { left: -SS, right: SS, top, bottom }); cam.updateProjectionMatrix(); }
+        // snap the focus to whole texels in light space (three's shadow camera: lookAt along -d with up = +y), so the
+        // shadow edges stay put while the player walks instead of crawling (world x/z snapping did not line up with
+        // the rotated light grid)
+        _lx.crossVectors(_up, d).normalize(); _ly.crossVectors(d, _lx);
+        const tx = (2 * SS) / sun.shadow.mapSize.x, ty = (top - bottom) / sun.shadow.mapSize.y;
+        _f.set(fx, 0, fz);
+        const u = _f.dot(_lx), v = _f.dot(_ly);
+        _f.addScaledVector(_lx, Math.round(u / tx) * tx - u).addScaledVector(_ly, Math.round(v / ty) * ty - v);
+      }
+      sun.target.position.copy(_f);
+      sun.position.copy(_f).addScaledVector(d, 800);
       R.shadowMap.needsUpdate = true; ctx.shadowUpdates++;
     }
     ctx.renderer.render(ctx.scene, ctx.camera);
@@ -249,6 +287,7 @@ async function start() {
     requestAnimationFrame(frame);
   }
   frame();
+  if (MODES[q.get('mode')]) ctx.setMode(q.get('mode')).catch((e) => console.error('[mode ' + q.get('mode') + ']', e));
 }
 
 start().catch((e) => { console.error(e); status.textContent = 'Error: ' + e.message; });

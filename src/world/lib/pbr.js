@@ -38,6 +38,38 @@ import alu_mullion_n from '../../../assets/pbr/alu_mullion_n.ktx2' with { type: 
 import alu_mullion_orm from '../../../assets/pbr/alu_mullion_orm.ktx2' with { type: 'bytes' };
 import glass_n from '../../../assets/pbr/glass_n.ktx2' with { type: 'bytes' };
 import glass_orm from '../../../assets/pbr/glass_orm.ktx2' with { type: 'bytes' };
+// round 2 (materials realism pass): linear detail 'd' sets, bound at runtime by name in matEnhance.js
+import brick_kit_d from '../../../assets/pbr/brick_kit_d.ktx2' with { type: 'bytes' };
+import brick_kit_n from '../../../assets/pbr/brick_kit_n.ktx2' with { type: 'bytes' };
+import brick_kit_orm from '../../../assets/pbr/brick_kit_orm.ktx2' with { type: 'bytes' };
+import paver_running_d from '../../../assets/pbr/paver_running_d.ktx2' with { type: 'bytes' };
+import paver_running_n from '../../../assets/pbr/paver_running_n.ktx2' with { type: 'bytes' };
+import paver_running_orm from '../../../assets/pbr/paver_running_orm.ktx2' with { type: 'bytes' };
+import paver_herring_d from '../../../assets/pbr/paver_herring_d.ktx2' with { type: 'bytes' };
+import paver_herring_n from '../../../assets/pbr/paver_herring_n.ktx2' with { type: 'bytes' };
+import paver_herring_orm from '../../../assets/pbr/paver_herring_orm.ktx2' with { type: 'bytes' };
+import asphalt_d from '../../../assets/pbr/asphalt_d.ktx2' with { type: 'bytes' };
+import asphalt_n from '../../../assets/pbr/asphalt_n.ktx2' with { type: 'bytes' };
+import asphalt_orm from '../../../assets/pbr/asphalt_orm.ktx2' with { type: 'bytes' };
+import concrete_broom_d from '../../../assets/pbr/concrete_broom_d.ktx2' with { type: 'bytes' };
+import concrete_broom_n from '../../../assets/pbr/concrete_broom_n.ktx2' with { type: 'bytes' };
+import concrete_broom_orm from '../../../assets/pbr/concrete_broom_orm.ktx2' with { type: 'bytes' };
+import granite_flamed_d from '../../../assets/pbr/granite_flamed_d.ktx2' with { type: 'bytes' };
+import granite_flamed_n from '../../../assets/pbr/granite_flamed_n.ktx2' with { type: 'bytes' };
+import granite_flamed_orm from '../../../assets/pbr/granite_flamed_orm.ktx2' with { type: 'bytes' };
+import precast_speck_d from '../../../assets/pbr/precast_speck_d.ktx2' with { type: 'bytes' };
+import precast_speck_n from '../../../assets/pbr/precast_speck_n.ktx2' with { type: 'bytes' };
+import precast_speck_orm from '../../../assets/pbr/precast_speck_orm.ktx2' with { type: 'bytes' };
+import mulch_d from '../../../assets/pbr/mulch_d.ktx2' with { type: 'bytes' };
+import mulch_n from '../../../assets/pbr/mulch_n.ktx2' with { type: 'bytes' };
+import mulch_orm from '../../../assets/pbr/mulch_orm.ktx2' with { type: 'bytes' };
+import lawn_d from '../../../assets/pbr/lawn_d.ktx2' with { type: 'bytes' };
+import lawn_n from '../../../assets/pbr/lawn_n.ktx2' with { type: 'bytes' };
+import lawn_orm from '../../../assets/pbr/lawn_orm.ktx2' with { type: 'bytes' };
+
+import { REAL, GRIME_META, makeGrimeMaps } from '../../core/real.js';
+// realism pass (real.js): a generic procedural set generated in code, for materials no named rule binds
+if (REAL.on && !LIB.grime) LIB.grime = GRIME_META;
 
 const BYTES = {
   brick_red: { c: brick_red_c, n: brick_red_n, orm: brick_red_orm },
@@ -48,6 +80,15 @@ const BYTES = {
   metal_paint: { n: metal_paint_n, orm: metal_paint_orm },
   alu_mullion: { n: alu_mullion_n, orm: alu_mullion_orm },
   glass: { n: glass_n, orm: glass_orm },
+  brick_kit: { d: brick_kit_d, n: brick_kit_n, orm: brick_kit_orm },
+  paver_running: { d: paver_running_d, n: paver_running_n, orm: paver_running_orm },
+  paver_herring: { d: paver_herring_d, n: paver_herring_n, orm: paver_herring_orm },
+  asphalt: { d: asphalt_d, n: asphalt_n, orm: asphalt_orm },
+  concrete_broom: { d: concrete_broom_d, n: concrete_broom_n, orm: concrete_broom_orm },
+  granite_flamed: { d: granite_flamed_d, n: granite_flamed_n, orm: granite_flamed_orm },
+  precast_speck: { d: precast_speck_d, n: precast_speck_n, orm: precast_speck_orm },
+  mulch: { d: mulch_d, n: mulch_n, orm: mulch_orm },
+  lawn: { d: lawn_d, n: lawn_n, orm: lawn_orm },
 };
 
 const state = { ktx2: null, three: null, renderer: null, level: null, mats: new Set(), sets: new Map(), stats: new Map() };
@@ -86,9 +127,23 @@ function gpuBytes(t) {
   const im = t.image; return im && im.width ? Math.round(im.width * im.height * 4 * 4 / 3) : 0;
 }
 
+/** Library set by name for the runtime binder (matEnhance.js): Promise<{ maps: { c?, d?, n, orm }, meta }> (shared textures). */
+export function librarySet(ctx, name) {
+  return loadSet(ctx, name).then((maps) => (maps ? { maps, meta: LIB[name] } : null));
+}
+export const LIBRARY = LIB;
+/** true once the shared KTX2 loader exists (made by the first GLB load, which has the renderer) */
+export const libraryReady = () => !!state.ktx2;
+
 function loadSet(ctx, name) {
   if (!state.sets.has(name)) {
     const B = BYTES[name];
+    if (LIB[name] && LIB[name].procedural) { // generated in code (real.js): same shape as a KTX2 set
+      const maps = makeGrimeMaps(), a = aniso(state.level);
+      for (const [k, t] of Object.entries(maps)) { t.anisotropy = a; state.stats.set(`${name}_${k}`, { bytes: 0, gpu: gpuBytes(t) }); }
+      state.sets.set(name, Promise.resolve(maps));
+      return state.sets.get(name);
+    }
     state.sets.set(name, B ? Promise.all(Object.keys(B).map((k) => parseKTX2(ctx, B[k], k === 'c', `${name}_${k}`).then((t) => [k, t])))
       .then((a) => Object.fromEntries(a)) : Promise.resolve(null));
   }
@@ -151,10 +206,19 @@ function configure(THREE, m, level) {
   m.needsUpdate = true;
 }
 
+/** Realism pass (matEnhance CANVAS sets): extra textures that follow the library's anisotropy policy (4 on med/high,
+ *  16 on Ultra). Max anisotropy everywhere cost ~10 % frame time on the brick-heavy views for no visible gain on High. */
+const extraAniso = new Set();
+export function trackAnisotropy(textures) {
+  const a = aniso(state.level);
+  for (const t of textures) if (t) { extraAniso.add(t); if (t.anisotropy !== a) { t.anisotropy = a; t.needsUpdate = true; } }
+}
+
 /** Quality hook for the rendering lead's preset code: 'low' | 'med' | 'high' | 'ultra'. */
 export function setMaterialQuality(level) {
   state.level = level;
   const a = aniso(level);
+  for (const t of extraAniso) if (t.anisotropy !== a) { t.anisotropy = a; t.needsUpdate = true; }
   for (const s of state.sets.values()) s.then((L) => { if (L) for (const t of Object.values(L)) { if (t.anisotropy !== a) { t.anisotropy = a; t.needsUpdate = true; } } });
   if (state.three) for (const m of state.mats) configure(state.three, m, level);
 }

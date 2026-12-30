@@ -1,6 +1,7 @@
 // HUD: location banner, compass, minimap, teleport menu, help, time of day, season (J), graphics settings (G).
 import { getSeason, nextSeason, SEASON_NAMES } from './season.js';
 import { QUALITY_NAMES, QUALITY_ORDER } from './quality.js';
+import { MODES } from '../modes/registry.js';
 
 export function createHUD(ctx, player) {
   const { data, labels, time } = ctx;
@@ -24,7 +25,7 @@ export function createHUD(ctx, player) {
       <div id="settings-note" style="font-size:12px;opacity:.7;margin-top:10px"><kbd>G</kbd>/<kbd>Esc</kbd> 关闭 Close</div>
     </div>
     <div id="menu" class="hidden">
-      <div id="menu-head"><span>传送 Teleport</span><input id="menu-search" placeholder="搜索建筑 / Search…"></div>
+      <div id="menu-head"><span>传送 Teleport</span><input id="menu-search" placeholder="搜索建筑 / Search…"><span id="menu-mode" style="display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600">模式 Mode: <button data-mode="walk">校园漫游</button>${Object.entries(MODES).map(([k, v]) => `<button data-mode="${k}">${v.label}</button>`).join('')}</span></div>
       <div id="menu-body"><canvas id="bigmap" width="1400" height="1400"></canvas><div id="menu-list"></div></div>
       <div id="menu-foot">点击地图任意位置或列表条目传送 · Click map or list to teleport · <kbd>Esc</kbd>/<kbd>M</kbd> 关闭</div>
     </div>
@@ -119,7 +120,7 @@ export function createHUD(ctx, player) {
     const r = bm.getBoundingClientRect();
     const x = ((e.clientX - r.left) / r.width) * BMS / bscale - MAP_R;
     const z = ((e.clientY - r.top) / r.height) * BMS / bscale - MAP_R;
-    player.teleport(x, z); closeMenu(); ui.toast('已传送 Teleported');
+    leaveMode(); player.teleport(x, z); closeMenu(); ui.toast('已传送 Teleported');
   });
   function buildList(filter = '') {
     const f = filter.toLowerCase();
@@ -134,13 +135,28 @@ export function createHUD(ctx, player) {
       d.innerHTML = `<span>${l.name}</span>${l.zh ? `<small>${l.zh}</small>` : ''}`;
       d.onclick = () => {
         const t = l.teleport || {};
+        leaveMode();
         player.teleport(t.x ?? l.x, t.z ?? l.z, t.y ?? null, t.yaw ?? null);
         closeMenu(); ui.toast('→ ' + l.name);
       };
       $('menu-list').appendChild(d);
     }
   }
-  function openMenu() { ui.modalOpen = true; document.exitPointerLock?.(); $('menu').classList.remove('hidden'); drawBigMap(); buildList($('menu-search').value); }
+  // game mode switch (main.js ctx.setMode, src/modes/registry.js): 校园漫游 walking / 校园卡丁车 Campus Kart / 狙击对局 Sniper Duel
+  function drawModeButtons() {
+    for (const b of $('menu-mode').querySelectorAll('button')) {
+      const on = b.dataset.mode === (ctx.mode?.name || 'walk');
+      b.style.cssText = `font-size:14px;padding:5px 10px;border-radius:6px;border:none;cursor:pointer;color:#fff;background:${on ? '#c8102e' : '#2c2c30'}`;
+    }
+  }
+  for (const b of $('menu-mode').querySelectorAll('button')) b.onclick = async () => {
+    closeMenu();
+    try { await ctx.setMode?.(b.dataset.mode); } catch (e) { console.error('[mode]', e); }
+    ui.toast('模式 Mode: ' + (MODES[ctx.mode?.name]?.title || '校园漫游 Campus walk'));
+  };
+  // teleporting leaves a game mode first (back to walking), then moves the walker
+  const leaveMode = () => { if (ctx.mode) ctx.mode.exit(); };
+  function openMenu() { ui.modalOpen = true; document.exitPointerLock?.(); $('menu').classList.remove('hidden'); drawModeButtons(); drawBigMap(); buildList($('menu-search').value); }
   function closeMenu() { ui.modalOpen = false; $('menu').classList.add('hidden'); }
   // ---------- graphics settings (quality.js presets, live) ----------
   function drawSettings() {

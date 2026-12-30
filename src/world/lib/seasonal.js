@@ -239,6 +239,8 @@ export function installSeasons(ctx) {
         }
       }
       if ((o.name === 'ground-grass' || /:lawn$/.test(o.name)) && !Array.isArray(o.material) && o.material.color && !grass.has(o.material)) grass.set(o.material, map0(o.material).color);
+      // ground-surface pass (lib/surfaces.js): lawn class materials (split groups / tagged materials) follow the season too
+      for (const m of [].concat(o.material)) if (m && m.userData && m.userData.surf === 'lawn' && m.color && !grass.has(m)) grass.set(m, map0(m).color);
     });
   }
   const apply = (s) => {

@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
+import { REAL, acesSceneFor } from './real.js';
 
 /** Resolve the quality preset from ?q= (low|med|high), else by device. */
 export function pickQuality(renderer) {
@@ -76,18 +77,29 @@ export function installHeightFog() {
 }
 
 /** Blend the Sky shader's horizon into the (linear) fog colour: warm haze band, matching fogged distant geometry. */
-export function patchSkyHaze(material, fogColor, amount = 0.75, gain = 1.0) {
+export function patchSkyHaze(material, fogColor, amount = 0.75, gain = 1.0, overcastGain = 1.0) {
   material.uniforms.hazeColor = { value: fogColor }; // the live scene.fog.color object
   material.uniforms.hazeAmount = { value: amount };
   // gain < 1 for the VISIBLE sky only: the raw Sky radiance is several times a sunlit white wall, so ACES burnt it to
   // a flat grey-white; real clear sky is ~1/3 of a sunlit white surface. The PMREM sky keeps gain 1 (IBL tuned on it).
   material.uniforms.skyGain = { value: gain };
+  // overcast (0..1, engine time.overcast x daylight): the sky becomes a flat bright cloud deck in the haze colour,
+  // slightly brighter overhead, no sun disc
+  material.uniforms.overcast = { value: 0 };
+  material.uniforms.overcastGain = { value: overcastGain };
+  material.uniforms.skyTint = { value: new THREE.Vector3(1, 1, 1) }; // linear tint of the clear sky (bluer zenith)
+  material.uniforms.skySat = { value: 1 };
+  material.uniforms.hazeBase = { value: 0.9 }; // horizon haze brightness (x fog colour) // > 1: deeper blue (the tone curve washes a bright sky toward grey-white)
   material.fragmentShader = material.fragmentShader
-    .replace('uniform vec3 up;', 'uniform vec3 up;\nuniform vec3 hazeColor;\nuniform float hazeAmount;\nuniform float skyGain;')
+    .replace('uniform vec3 up;', 'uniform vec3 up;\nuniform vec3 hazeColor;\nuniform float hazeAmount;\nuniform float skyGain;\nuniform float overcast;\nuniform float overcastGain;\nuniform float skySat;\nuniform vec3 skyTint;\nuniform float hazeBase;')
     .replace('gl_FragColor = vec4( retColor, 1.0 );', `float hz = 1.0 - smoothstep( -0.03, 0.28, direction.y );
-			retColor = mix( retColor * skyGain, hazeColor * ( 0.9 + 0.25 * hz ), hz * hz * hazeAmount );
+			retColor *= skyGain * skyTint;
+			retColor = max( mix( vec3( dot( retColor, vec3( 0.2126, 0.7152, 0.0722 ) ) ), retColor, skySat ), 0.0 );
+			retColor = mix( retColor, hazeColor * ( hazeBase + 0.15 * hz ), hz * hz * hazeAmount );
+			retColor = mix( retColor, hazeColor * overcastGain * ( 0.8 + 0.3 * clamp( direction.y, 0.0, 1.0 ) ), overcast );
 			gl_FragColor = vec4( retColor, 1.0 );`);
   material.needsUpdate = true;
+  return material.uniforms.overcast;
 }
 
 const FinalShader = {
@@ -165,16 +177,26 @@ export function createPost(ctx, quality, { coreBox = null } = {}) {
   gtao.updateGtaoMaterial({ radius: 3.5, distanceExponent: 1.8, thickness: 2.5, distanceFallOff: 1, scale: 1.7, samples: 12 });
   gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 8 });
   if (coreBox) gtao.setSceneClipBox(coreBox); // AO only around the NEU core (perf, and where it is tuned)
+  let aoShift = 1; // half resolution
   const sizeAO = () => {
-    const w = Math.max(1, W >> 1), h = Math.max(1, H >> 1);
+    const w = Math.max(1, W >> aoShift), h = Math.max(1, H >> aoShift);
     gtao.width = w; gtao.height = h;
     gtao.gtaoRenderTarget.setSize(w, h); gtao.pdRenderTarget.setSize(w, h);
     gtao.gtaoMaterial.uniforms.resolution.value.set(w, h); gtao.pdMaterial.uniforms.resolution.value.set(w, h);
   };
   sizeAO();
 
-  // bloom: only switched on when it is dark (lit windows, lamps, signs)
-  const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.0, 0.55, 0.9);
+  // bloom: only switched on when it is dark (lit windows, lamps, signs). Realism pass (real.js, ?real=0 = off): always
+  // available on High and Ultra, restrained (threshold >= 0.85 and set in display terms by day, strength <= 0.25,
+  // radius 0.35), computed at half resolution (the bright pass and blur chain then run at 1/4 and below)
+  const RB = REAL.has('bloom') ? REAL.bloom : null, bs = RB ? RB.scale : 1;
+  const bloom = new UnrealBloomPass(new THREE.Vector2(Math.max(2, Math.round(W * bs)), Math.max(2, Math.round(H * bs))), 0.0, RB ? RB.radius : 0.55, 0.9);
+  if (RB) { // firefly clamp on the bright-pass input: a lone MSAA sample from a degenerate twig triangle resolves to ~3e4
+    // (court-19 pose) and the always-on bloom spread it into a screen-wide veil; real glints (scene 1.3..16) still bloom
+    const hp = bloom.materialHighPassFilter;
+    hp.fragmentShader = hp.fragmentShader.replace('vec4 texel = texture2D( tDiffuse, vUv );', 'vec4 texel = texture2D( tDiffuse, vUv ); texel.rgb = min( texel.rgb, vec3( 16.0 ) );');
+    hp.needsUpdate = true;
+  }
   let bloomOn = false;
 
   const finalMat = new THREE.RawShaderMaterial({
@@ -210,15 +232,32 @@ export function createPost(ctx, quality, { coreBox = null } = {}) {
     },
     setSize(w, h) {
       W = Math.max(1, Math.floor(w * pr())); H = Math.max(1, Math.floor(h * pr()));
-      rtScene.setSize(W, H); sizeAO(); bloom.setSize(W, H);
+      rtScene.setSize(W, H); sizeAO(); bloom.setSize(Math.max(2, Math.round(W * bs)), Math.max(2, Math.round(H * bs)));
       U.resolution.value.set(W, H);
+    },
+    /** High preset: half-res GTAO with fewer samples and a lighter strength (less mottling, cheaper) */
+    setLite(lite) {
+      if (post.lite === lite) return;
+      post.lite = lite;
+      gtao.updateGtaoMaterial({ samples: lite ? 8 : 12 });
+      gtao.updatePdMaterial({ samples: lite ? 4 : 8 });
+      aoShift = 1; sizeAO(); // quarter resolution was tried: blotchy dark halos at wall bases and steps
+      U.aoIntensity.value = post.params.ao = lite ? 0.85 : 1.15; post.params.aoNight = lite ? 0.55 : 0.7;
     },
     /** called from time.set: night bloom and a softer AO at night */
     update(t) {
       const n = t.night;
-      bloomOn = n > 0.25;
-      bloom.strength = 0.42 * THREE.MathUtils.smoothstep(n, 0.25, 0.9);
-      bloom.threshold = 0.95;
+      if (RB) { // realism pass: day = sun glints only (display-referred threshold), night = lamps, lit windows, signs
+        const k = THREE.MathUtils.smoothstep(n, 0.25, 0.9);
+        bloom.strength = RB.day + (RB.night - RB.day) * k;
+        bloom.radius = RB.radius;
+        bloom.threshold = Math.max(RB.floor, acesSceneFor(RB.display, renderer.toneMappingExposure) * (1 - k) + 0.95 * k);
+        bloomOn = bloom.strength > 0.005;
+      } else {
+        bloomOn = n > 0.25 && !post.lite; // High (lite chain): no bloom, as before
+        bloom.strength = 0.42 * THREE.MathUtils.smoothstep(n, 0.25, 0.9);
+        bloom.threshold = 0.95;
+      }
       U.aoIntensity.value = post.params.ao + (post.params.aoNight - post.params.ao) * n;
       U.vignette.value = post.params.vignette;
     },
@@ -242,7 +281,7 @@ export function createPost(ctx, quality, { coreBox = null } = {}) {
 // Every lit material (patched aomap_fragment) does one trilinear fetch, offset 1.2 m along the geometric normal (out
 // of the wall / floor voxels), and scales its indirect diffuse (hemi + env) and env reflection.
 // Outside the box, above it, or before the bake: factor 1 (no change).
-export const SKYVIS = { dx: 1, dy: 2, y0: 0, ny: 17, off: 1.2, diffMin: 0.3, diffMinSun: 0.65, downMin: 0.6, specMin: 0.04, open: 0.72,
+export const SKYVIS = { dx: 1, dy: 2, y0: 0, ny: 17, off: 1.2, diffMin: 0.25, diffMinSun: 0.42, downMin: 0.5, specMin: 0.04, open: 0.72,
   bounce: 1.0, blur: 8 };
 let skyVis = null;
 const tex3D = (data, nx, nz, ny, format) => {
@@ -467,4 +506,144 @@ function bakeBounce(sv, renderer, scene, sunDir, day) {
   A.atlas.depthTexture.dispose(); A.atlas.dispose();
   sv.tex.needsUpdate = true;
   console.log(`[skyvis] sun bounce ${(performance.now() - t0).toFixed(0)} ms`);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Lamp pools (night): street and path lamps had glowing heads but lit nothing (no per-lamp lights: far too costly).
+// After the world is built, every small emissive lamp head (instanced or not) is found in the scene and splatted into
+// one 2D map over the lamps' extent (R = ground irradiance of a point source ~4.5 m up, G = head height). Every lit
+// material does one fetch at its world x/z (only while lampOn > 0, i.e. at dusk / night) and adds a warm diffuse
+// term, faded out above the lamp head and weaker on walls than on the ground. Not shadowed (light reaches through
+// thin walls; pools under trees stay lit), but costs one texture fetch and nothing at all by day.
+export const LAMPS = { mpp: 0.75, maxRes: 2048, h: 5, reach: 20, gain: 4.5, color: [1.0, 0.72, 0.45] };
+let lampPools = null;
+export function installLampPools() {
+  if (lampPools) return lampPools;
+  const tex = new THREE.DataTexture(new Uint8Array(4), 1, 1, THREE.RGFormat);
+  tex.format = THREE.RGFormat; tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.needsUpdate = true;
+  const box = new THREE.Vector4(0, 0, 1, 1), on = new THREE.Vector4(0, 0, 0, 0); // on.x = gain (0 by day)
+  for (const k of ['standard', 'physical', 'lambert', 'phong']) {
+    THREE.ShaderLib[k].uniforms.lampTex = { value: [tex] };
+    THREE.ShaderLib[k].uniforms.lampBox = { value: [box] };
+    THREE.ShaderLib[k].uniforms.lampOn = { value: [on] };
+  }
+  const C = THREE.ShaderChunk, c = LAMPS.color.map((v) => v.toFixed(3)).join(', ');
+  C.lights_pars_begin += '\n#if defined( STANDARD ) || defined( LAMBERT ) || defined( PHONG )\nuniform sampler2D lampTex[ 1 ];\nuniform vec4 lampBox[ 1 ];\nuniform vec4 lampOn[ 1 ];\n#endif\n';
+  C.aomap_fragment += /* glsl */`
+#if defined( STANDARD ) || defined( LAMBERT ) || defined( PHONG )
+	if ( lampOn[ 0 ].x > 0.0 ) {
+		mat3 lpR = transpose( mat3( viewMatrix ) );
+		vec3 lpW = lpR * ( - vViewPosition - viewMatrix[ 3 ].xyz );
+		vec2 lpU = ( lpW.xz - lampBox[ 0 ].xy ) / lampBox[ 0 ].zw;
+		if ( all( greaterThan( lpU, vec2( 0.0 ) ) ) && all( lessThan( lpU, vec2( 1.0 ) ) ) ) {
+			vec2 lp = texture2D( lampTex[ 0 ], lpU ).rg;
+			float lpH = lp.g * 64.0 - 4.0; // head height (m)
+			float lpN = ( lpR * normal ).y;
+			float lpK = lp.r * lp.r * lampOn[ 0 ].x * smoothstep( lpH + 2.5, lpH - 2.5, lpW.y ) * ( 0.3 + 0.7 * max( lpN, 0.0 ) );
+			reflectedLight.indirectDiffuse += vec3( ${c} ) * lpK * BRDF_Lambert( material.diffuseColor );
+		}
+	}
+#endif
+`;
+  lampPools = { tex, box, on, count: 0, bake: (scene) => bakeLampPools(lampPools, scene), setNight: (n) => { on.x = lampPools.count ? LAMPS.gain * THREE.MathUtils.smoothstep(n, 0.25, 0.85) : 0; } };
+  return lampPools;
+}
+
+const _m4 = new THREE.Matrix4(), _s3 = new THREE.Sphere();
+/** Lamp heads: small (< 0.9 m) parts 2.3..14 m above y = 0 of meshes whose material or object is named as a lamp /
+ *  glow / lantern and has a warm emissive colour (intensity is ignored: the bake may run by day). Instanced and
+ *  batched meshes (lamps-furniture 'lf-glow': every lamp has an instance, hidden or not) are read per instance. */
+const LAMP_RX = /lamp|glow|lantern|bulb/i, NOT_LAMP_RX = /sign|window|glass|paint|curtain|sash|screen/i;
+function findLamps(scene) {
+  const out = [];
+  scene.updateMatrixWorld();
+  const push = (sph, m4) => { _s3.copy(sph).applyMatrix4(m4); if (_s3.radius <= 0.9 && _s3.center.y >= 2.0 && _s3.center.y <= 16) out.push([_s3.center.x, _s3.center.y, _s3.center.z]); };
+  scene.traverse((o) => {
+    if (!o.isMesh || !o.geometry) return;
+    const m = Array.isArray(o.material) ? o.material[0] : o.material;
+    if (!m || !m.emissive || m.emissive.r + m.emissive.g + m.emissive.b < 0.6) return;
+    const nm = (m.name || '') + ' ' + (o.name || '');
+    if (!LAMP_RX.test(nm) || NOT_LAMP_RX.test(nm)) return;
+    if (o.isBatchedMesh) {
+      const n = o._instanceInfo ? o._instanceInfo.length : 0;
+      for (let i = 0; i < n; i++) {
+        try { const g = o.getGeometryIdAt(i); if (g < 0) continue; const bs = o.getBoundingSphereAt(g, new THREE.Sphere()); o.getMatrixAt(i, _m4); _m4.premultiply(o.matrixWorld); if (bs) push(bs, _m4); } catch { /* deleted instance */ }
+      }
+      return;
+    }
+    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+    if (!o.isInstancedMesh && o.geometry.boundingSphere.radius > 0.9) { clusterHeads(o, out); return; } // merged GLB lamp meshes
+    const n = o.isInstancedMesh ? o.count : 1;
+    for (let i = 0; i < n; i++) {
+      if (o.isInstancedMesh) { o.getMatrixAt(i, _m4); _m4.premultiply(o.matrixWorld); } else _m4.copy(o.matrixWorld);
+      push(o.geometry.boundingSphere, _m4);
+    }
+  });
+  // merge heads closer than 1.5 m (twin lanterns, multi-globe poles): one source each, slightly stronger
+  const merged = [];
+  for (const p of out) { const q = merged.find((r) => Math.abs(r[0] - p[0]) < 1.5 && Math.abs(r[2] - p[2]) < 1.5); if (q) q[3] = Math.min(q[3] + 0.25, 1.6); else merged.push([p[0], p[1], p[2], 1]); }
+  return merged;
+}
+
+/** A merged mesh of many lamp heads (GLB modules join them per material): vertices binned into 0.6 m cells, cells
+ *  joined into connected blobs; every blob smaller than 1.6 m at a lamp height is one head. */
+function clusterHeads(o, out) {
+  const pos = o.geometry.attributes.position;
+  if (!pos || pos.count > 300000) return;
+  const S = 0.6, cells = new Map(), v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+    const k = `${Math.floor(v.x / S)},${Math.floor(v.y / S)},${Math.floor(v.z / S)}`;
+    let c = cells.get(k); if (!c) cells.set(k, (c = [0, 0, 0, 0]));
+    c[0] += v.x; c[1] += v.y; c[2] += v.z; c[3]++;
+  }
+  const seen = new Set();
+  for (const k0 of cells.keys()) {
+    if (seen.has(k0)) continue;
+    const stack = [k0], blob = []; seen.add(k0);
+    while (stack.length) {
+      const k = stack.pop(); blob.push(k);
+      const [x, y, z] = k.split(',').map(Number);
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
+        const kk = `${x + dx},${y + dy},${z + dz}`; if (cells.has(kk) && !seen.has(kk)) { seen.add(kk); stack.push(kk); }
+      }
+      if (blob.length > 40) break; // a big glowing surface, not a lamp head
+    }
+    if (blob.length > 27) continue;
+    let sx = 0, sy = 0, sz = 0, n = 0;
+    for (const k of blob) { const c = cells.get(k); sx += c[0]; sy += c[1]; sz += c[2]; n += c[3]; }
+    const y = sy / n;
+    if (y >= 2.0 && y <= 16) out.push([sx / n, y, sz / n]);
+  }
+}
+
+function bakeLampPools(lp, scene) {
+  const t0 = performance.now(), L = LAMPS, lamps = findLamps(scene);
+  lp.count = lamps.length; lp.lamps = lamps;
+  if (!lamps.length) { console.log('[lamps] no lamp heads found'); return; }
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (const [x, , z] of lamps) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+  x0 -= L.reach; z0 -= L.reach; x1 += L.reach; z1 += L.reach;
+  const mpp = Math.max(L.mpp, (x1 - x0) / L.maxRes, (z1 - z0) / L.maxRes);
+  const nx = Math.ceil((x1 - x0) / mpp), nz = Math.ceil((z1 - z0) / mpp);
+  const E = new Float32Array(nx * nz), Hm = new Float32Array(nx * nz).fill(-1);
+  const R = Math.ceil(L.reach / mpp), h2 = L.h * L.h;
+  for (const [x, y, z, k] of lamps) {
+    const cx = Math.round((x - x0) / mpp), cz = Math.round((z - z0) / mpp);
+    for (let j = Math.max(0, cz - R); j <= Math.min(nz - 1, cz + R); j++) for (let i = Math.max(0, cx - R); i <= Math.min(nx - 1, cx + R); i++) {
+      const dx = (i - cx) * mpp, dz = (j - cz) * mpp, r2 = dx * dx + dz * dz;
+      if (r2 > L.reach * L.reach) continue;
+      // point source on the ground: E ~ h / (r^2 + h^2)^1.5 (normalised to 1 under the lamp), soft edge at reach
+      const e = k * Math.pow(h2 / (r2 + h2), 1.5) * (1 - r2 / (L.reach * L.reach));
+      const q = j * nx + i; E[q] += e; if (y > Hm[q]) Hm[q] = y;
+    }
+  }
+  const data = new Uint8Array(nx * nz * 2);
+  // R stores sqrt(1 - exp(-1.2 E)) (overlapping pools saturate softly; sqrt: precision in the dim tails, squared back)
+  for (let q = 0; q < nx * nz; q++) { data[q * 2] = Math.round(Math.sqrt(1 - Math.exp(-1.2 * E[q])) * 255); data[q * 2 + 1] = Hm[q] < 0 ? 0 : Math.round(THREE.MathUtils.clamp((Hm[q] + 4) / 64, 0, 1) * 255); }
+  const tex = lp.tex;
+  tex.dispose(); // new size: re-allocated on the next upload (the same object stays in every material's uniforms)
+  tex.image = { data, width: nx, height: nz }; tex.unpackAlignment = 1; tex.needsUpdate = true;
+  lp.box.set(x0, z0, nx * mpp, nz * mpp);
+  console.log(`[lamps] ${lamps.length} lamp heads -> ${nx}x${nz} pool map (${mpp.toFixed(2)} m/px), ${(performance.now() - t0).toFixed(0)} ms`);
 }

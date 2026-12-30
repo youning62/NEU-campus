@@ -13,22 +13,24 @@ const STORE = 'neu.quality';
 
 // pipeline   : engine render pipeline (post.js): 'med' = grade + height fog in the material shaders, no extra passes;
 //              'high' = med + HDR post chain (MSAA target, GTAO, night bloom, vignette)
+// post       : post chain on the 'med' pipeline: false, or 'ao' = the same chain with a lighter GTAO (contact shadows at
+//              building bases, steps, under benches and canopies) - High; Ultra always runs the full chain
 // enhance    : material enhancement in the core (src/world/lib/matEnhance.js) - reload to turn on/off
 // skyVis     : covered-space fill occlusion (post.js installSkyVis), 5 s one-off bake - reload to turn on
 // pixelRatio : cap on devicePixelRatio; resScale: render-resolution scale (< 1 renders smaller, upscaled by the canvas)
 // shadowMap  : sun shadow-map size; shadowDist: half-size of the sun's shadow frustum (m, follows the player);
-//              shadowNormalBias: normal offset (m), ~3 texels of that map;
+//              shadowNormalBias: normal offset (m), ~1.5 texels of that map (with ~3 cm of depth bias, engine.js);
 // propShadows: small props (bounding radius < 1.2 m: bollards, chairs, signs) cast shadows
 // envSize    : environment cube size before PMREM (64 / 256 / 512)
 // far        : camera far plane (m); fogMul: fog density multiplier; farCull: module draw distance (main.js farCull)
 // leaves     : seasonal leaf-card layer (treekit leaf_ materials); weather: weather.js density level ('med' at Low:
 //              fewer particles but the snow cover stays, so the season still reads)
 export const QUALITY_PRESETS = {
-  low: { pipeline: 'med', enhance: false, skyVis: false, pixelRatio: 1, resScale: 0.8, shadowMap: 2048, shadowDist: 80, shadowNormalBias: 0.22,
+  low: { pipeline: 'med', enhance: false, skyVis: false, pixelRatio: 1, resScale: 0.8, shadowMap: 2048, shadowDist: 80, shadowNormalBias: 0.12, post: false,
     propShadows: false, envSize: 64, far: 2500, fogMul: 1.6, farCull: 250, leaves: false, weather: 'med', material: 'low' },
-  high: { pipeline: 'med', enhance: true, skyVis: true, pixelRatio: 1.5, resScale: 1, shadowMap: 4096, shadowDist: 120, shadowNormalBias: 0.18,
+  high: { pipeline: 'med', enhance: true, skyVis: true, pixelRatio: 1.5, resScale: 1, shadowMap: 4096, shadowDist: 120, shadowNormalBias: 0.08, post: 'ao',
     propShadows: true, envSize: 256, far: 9000, fogMul: 1, farCull: 350, leaves: true, weather: 'high', material: 'high' },
-  ultra: { pipeline: 'high', enhance: true, skyVis: true, pixelRatio: 2, resScale: 1, shadowMap: 8192, shadowDist: 150, shadowNormalBias: 0.12,
+  ultra: { pipeline: 'high', enhance: true, skyVis: true, pixelRatio: 2, resScale: 1, shadowMap: 8192, shadowDist: 150, shadowNormalBias: 0.05, post: 'full',
     propShadows: true, envSize: 512, far: 9000, fogMul: 0.75, farCull: 600, leaves: true, weather: 'ultra', material: 'ultra' },
 };
 export const RELOAD = ['enhance', 'skyVis']; // need a reload (see applyQuality); the post chain and the rest switch live
@@ -75,7 +77,7 @@ export function applyQuality(ctx, name) {
   if (scene.fog && ctx.fogBase) scene.fog.density = ctx.fogBase * P.fogMul;
   if (!new URLSearchParams(location.search).has('far')) ctx.farCull?.setNear?.(P.farCull); // ?far= wins
   // post chain (Ultra), env size: engine hooks
-  ctx.setPostChain?.(P.pipeline === 'high');
+  ctx.setPostChain?.(P.pipeline === 'high' ? 'full' : P.post);
   ctx.setEnvSize?.(P.envSize);
   ctx.skyVis?.setEnabled(P.skyVis); // (a reload is needed to turn it on if the game started without it)
   // seasonal leaf layer, weather, material maps

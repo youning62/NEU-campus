@@ -250,7 +250,9 @@ function mulberry(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = 
 // ------------------------------------------------------------------ build
 export async function build(ctx) {
   const K = makeKit(ctx, 'exp');
-  K.defMat('expGlass', curtainMaterial(ctx), { cast: true });
+  const expGlass = curtainMaterial(ctx);
+  expGlass.name = 'expGlass'; expGlass.userData.glassF0 = 0.2; // enhancer glass path: coated curtain wall
+  K.defMat('expGlass', expGlass, { cast: true });
   K.defMat('expSlot', new THREE.MeshStandardMaterial({ color: 0x2d4f9e, roughness: 0.08, metalness: 0.6, envMapIntensity: 1.3, emissive: 0x9ab8ff, emissiveIntensity: 0 }));
   nightGlow(ctx, K.mats.expSlot, 0.25);
   // anodised aluminium fins (sampled: lit #dbd7dd / #95959b, shade #66686b)

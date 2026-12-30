@@ -12,7 +12,27 @@
 //     "lamp…"     -> emissive that is on only at night.
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+import DRACO_WRAPPER_JS from 'three/examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js' with { type: 'text' };
+import DRACO_WASM from 'three/examples/jsm/libs/draco/gltf/draco_decoder.wasm' with { type: 'bytes' };
 import { getKTX2Loader, applyPbr } from './pbr.js';
+
+// One GLTFLoader for the whole game (meshopt + KTX2 + Draco). Draco (KHR_draco_mesh_compression), for the owner's own
+// .glb files: the decoder (wasm wrapper JS + WASM, ~250 KB) is bundled into game.js like the KTX2 transcoder, so it
+// works from file:// with no fetch; its worker only starts on the first Draco-compressed primitive, so the existing
+// (uncompressed) GLBs load exactly as before.
+let sharedLoader = null;
+export function getGLTFLoader(ctx) {
+  if (sharedLoader) return sharedLoader;
+  const draco = new DRACOLoader().setDecoderConfig({ type: 'wasm' }).setWorkerLimit(2);
+  draco._loadLibrary = (url) => Promise.resolve(url.endsWith('.wasm')
+    ? DRACO_WASM.buffer.slice(DRACO_WASM.byteOffset, DRACO_WASM.byteOffset + DRACO_WASM.byteLength) : DRACO_WRAPPER_JS);
+  sharedLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).setDRACOLoader(draco);
+  // phase-2 materials: baked AO / derived normal maps ship as KTX2 (KHR_texture_basisu). The shared loader only
+  // fetches its (bundled) transcoder on the first KTX2 texture, so GLBs without one cost nothing.
+  sharedLoader.setKTX2Loader(getKTX2Loader(ctx));
+  return sharedLoader;
+}
 
 const WARM = '#ffd49a';
 
@@ -68,23 +88,119 @@ function restore(THREE, m, geo, jsMats) {
   }
 }
 
+// Appearance-only fixes for exported materials (by material name; geometry untouched):
+// - fix_path-vc (blackman-auditorium.glb): the treads of the two steel stairs into the court pits (Hayden/Curry side,
+//   owner photo court-25, and the Ell-ring one) carry a per-step debug palette in COLOR_0 (rainbow treads).
+//   Recolour exactly those six colours to the dark painted steel of the stringers (fix_path-steel); nothing else.
+const DEBUG_STEPS = [[0.51, 0.02, 0.0], [0.62, 0.18, 0.0], [0.01, 0.09, 0.0], [0.0, 0.02, 0.17], [0.02, 0.0, 0.09], [0.30, 0.0, 0.0]];
+function recolour(geo, palette, to, tol = 0.012) {
+  const c = geo.attributes.color;
+  if (!c || geo.userData.neuRecoloured) return 0;
+  let n = 0;
+  for (let i = 0; i < c.count; i++) {
+    const r = c.getX(i), g = c.getY(i), b = c.getZ(i);
+    if (palette.some((p) => Math.abs(p[0] - r) < tol && Math.abs(p[1] - g) < tol && Math.abs(p[2] - b) < tol)) { c.setXYZ(i, to[0], to[1], to[2]); n++; }
+  }
+  if (n) c.needsUpdate = true;
+  geo.userData.neuRecoloured = true;
+  return n;
+}
+const MAT_FIX = {
+  // dark painted steel #26282b (linear 0.019, 0.021, 0.024)
+  'fix_path-vc': (m, geo) => { recolour(geo, DEBUG_STEPS, [0.019, 0.021, 0.024]); return false; },
+  'fix_path-steel': (m) => { m.color.set('#26282b'); m.roughness = 0.5; m.metalness = 0.35; return true; },
+  // sculpture court (owner photo court-18): the lawn vertex colour read pale mint; retone it to dull winter olive at
+  // the photo's lawn / asphalt-walk ratio (single tint value; the other court-tint colours untouched)
+  'court-tint': (m, geo) => { recolour(geo, [[0.25, 0.35, 0.1]], [0.094, 0.086, 0.021], 0.026); return false; },
+  // Snell undercroft / podium slabs: the map is tan slabs under large dark grime blotches; owner photos snell-34 /
+  // snell-37 / snell-40 show clean, light, even grey slabs with faint joints. Keep only the high frequencies of the
+  // map (joints, fine grain: map / blur(map)) on a flat grey; the tone is set by matEnhance (uc-paving rule).
+  'uc-paving': (m, geo, THREE) => {
+    if (m.userData.neuFixed || !m.map || !m.map.image || typeof document === 'undefined') return true;
+    try {
+      const img = m.map.image, W = img.width, H = img.height;
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const g = c.getContext('2d', { willReadFrequently: true });
+      // blur of the tiled image (pad by wrapping so the edges blur like the repeat)
+      const pad = 48, cb = document.createElement('canvas'); cb.width = W + 2 * pad; cb.height = H + 2 * pad;
+      const gb = cb.getContext('2d', { willReadFrequently: true });
+      for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) gb.drawImage(img, pad + dx * W, pad + dy * H);
+      const cb2 = document.createElement('canvas'); cb2.width = cb.width; cb2.height = cb.height;
+      const gb2 = cb2.getContext('2d', { willReadFrequently: true }); gb2.filter = 'blur(14px)'; gb2.drawImage(cb, 0, 0);
+      g.drawImage(img, 0, 0);
+      const src = g.getImageData(0, 0, W, H), bl = gb2.getImageData(pad, pad, W, H), d = src.data, e = bl.data;
+      const K = 0.55, base = [176, 175, 171]; // amplitude of the kept detail; neutral light grey
+      for (let i = 0; i < d.length; i += 4) {
+        const l = (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) + 1, lb = (e[i] * 0.3 + e[i + 1] * 0.59 + e[i + 2] * 0.11) + 1;
+        const r = Math.max(0.55, Math.min(1.2, 1 + K * (l / lb - 1)));
+        d[i] = base[0] * r; d[i + 1] = base[1] * r; d[i + 2] = base[2] * r; d[i + 3] = 255;
+      }
+      g.putImageData(src, 0, 0);
+      const t = new THREE.CanvasTexture(c), o = m.map;
+      for (const k of ['wrapS', 'wrapT', 'flipY', 'channel', 'anisotropy', 'magFilter', 'minFilter', 'rotation', 'matrixAutoUpdate']) t[k] = o[k];
+      t.offset.copy(o.offset); t.repeat.copy(o.repeat); t.center.copy(o.center); t.matrix.copy(o.matrix);
+      t.colorSpace = THREE.SRGBColorSpace; t.userData = { ...o.userData, neuClean: true };
+      m.map = t;
+    } catch (err) { console.warn('[glb] uc-paving clean failed', err); }
+    return true;
+  },
+};
+const MAP_SLOTS = ['map', 'normalMap', 'bumpMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap'];
+// average sRGB colour of a loaded texture image (null if it cannot be read)
+function texAverage(THREE, tex) {
+  try {
+    const img = tex && tex.image;
+    if (!img || typeof document === 'undefined') return null;
+    const c = document.createElement('canvas'); c.width = c.height = 8;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, 8, 8);
+    const d = g.getImageData(0, 0, 8, 8).data; let r = 0, gg = 0, b = 0, w = 0;
+    for (let i = 0; i < d.length; i += 4) { const a = d[i + 3] / 255; r += d[i] * a; gg += d[i + 1] * a; b += d[i + 2] * a; w += a; } // alpha-weighted (masked decals)
+    if (w < 1e-3) return null;
+    const n = w * 255;
+    return new THREE.Color().setRGB(r / n, gg / n, b / n, THREE.SRGBColorSpace);
+  } catch { return null; }
+}
+// A texture that points at a UV set the geometry lacks (Blender exports texCoord 4294967295 for an unmapped
+// image node; three then emits "uv42…" and the program fails to compile). Drop such maps; the base map's
+// average colour goes into the material colour so the tone stays.
+const noUvCache = new WeakMap();
+function fixUv(THREE, o) {
+  const geo = o.geometry, mats = Array.isArray(o.material) ? o.material : [o.material];
+  const ok = (t) => !t || (t.channel <= 3 && !!geo.attributes[t.channel ? 'uv' + t.channel : 'uv']);
+  const out = mats.map((m) => {
+    if (!m || MAP_SLOTS.every((k) => ok(m[k]))) return m;
+    let c = noUvCache.get(m);
+    if (!c) {
+      // invalid channel: wrong for every mesh, fix in place; otherwise only this geometry lacks the UVs: clone
+      const global = MAP_SLOTS.some((k) => m[k] && m[k].channel > 3);
+      c = global ? m : m.clone();
+      if (c.map && !ok(c.map)) { const a = texAverage(THREE, c.map); if (a) c.color.multiply(a); }
+      for (const k of MAP_SLOTS) if (c[k] && !ok(c[k])) c[k] = null;
+      c.needsUpdate = true;
+      noUvCache.set(m, c);
+    }
+    return c;
+  });
+  o.material = Array.isArray(o.material) ? out : out[0];
+}
+
 export async function addGLB(ctx, bytes, { parent = ctx.scene, shadows = true, jsMats = null } = {}) {
   const { THREE } = ctx;
   if (typeof window !== 'undefined' && !window.__neuAddGLB) window.__neuAddGLB = (u8, o) => addGLB(ctx, u8, o); // dev / shot hook
   const buf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  // phase-2 materials: baked AO / derived normal maps ship as KTX2 (KHR_texture_basisu). The shared loader only
-  // fetches its (bundled) transcoder on the first KTX2 texture, so GLBs without one cost nothing.
-  loader.setKTX2Loader(getKTX2Loader(ctx));
-  const gltf = await loader.parseAsync(buf, '');
+  const gltf = await getGLTFLoader(ctx).parseAsync(buf, '');
   const root = gltf.scene;
   const live = new Set();
   root.traverse((o) => {
     if (!o.isMesh) return;
-    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    let mats = Array.isArray(o.material) ? o.material : [o.material];
     let glassy = false;
+    for (const m of mats) restore(THREE, m, o.geometry, jsMats);
+    fixUv(THREE, o);
+    mats = Array.isArray(o.material) ? o.material : [o.material];
     for (const m of mats) {
-      restore(THREE, m, o.geometry, jsMats);
+      const fx = MAT_FIX[(m.name || '').replace(/\.\d{3}$/, '')];
+      if (fx && fx(m, o.geometry, THREE) && !m.userData.neuFixed) { m.userData.neuFixed = true; m.needsUpdate = true; }
       // decals/signs (alpha blend or mask) lose the JS polygonOffset in glTF: pull them toward the camera
       if ((m.transparent || m.alphaTest > 0) && !m.polygonOffset) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; }
       if (prep(THREE, m)) live.add(m);

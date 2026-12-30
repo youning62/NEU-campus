@@ -20,7 +20,7 @@ export async function build(ctx) {
   ctx.scene.add(root);
   hookTime(ctx);
   const towers = buildTowers(ctx, root);
-  buildCSPlaza(ctx, root);
+  await buildCSPlaza(ctx, root);
   // far generic: everything far that the hand-modelled towers do not cover
   const far = buildFar(ctx, root, { skip: new Set(TOWER_REPLACES) });
   buildNightLights(ctx, root, [...far.lights, ...towers.lights]);

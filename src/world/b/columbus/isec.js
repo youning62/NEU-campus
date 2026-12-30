@@ -177,11 +177,13 @@ export async function build(ctx) {
   const gt = glassTextures();
   const glassMat = new THREE.MeshStandardMaterial({ map: gt.map, emissiveMap: gt.emissiveMap, emissive: new THREE.Color(1, 0.9, 0.75), emissiveIntensity: 0, roughness: 0.12, metalness: 0.55, envMapIntensity: 1.3 });
   nightGlow(ctx, glassMat, 1.0);
+  // named so the material enhancer treats it as glass; glassF0 = coated (low-e) curtain-wall reflectance (sky + buildings)
+  glassMat.name = 'isecGlass'; glassMat.userData.glassF0 = 0.3;
   K.defMat('isecGlass', glassMat);
   // screen fins / frames: charcoal anodised aluminium (reads warm dark grey in sun)
   K.defMat('isecFin', new THREE.MeshStandardMaterial({ color: 0x4b4741, roughness: 0.4, metalness: 0.6 }));   // dark bronze-grey (owner photos 04/08/12)
   // drum upper glazing: clear (the slab edges and wood soffits behind it must read through the fin screen)
-  K.defMat('isecAtrGlass', new THREE.MeshStandardMaterial({ color: 0x7d95a3, roughness: 0.05, metalness: 0.35, transparent: true, opacity: 0.32, depthWrite: false, envMapIntensity: 1.4 }), { cast: false });
+  K.defMat('isecAtrGlass', new THREE.MeshStandardMaterial({ name: 'isecAtrGlass', color: 0x7d95a3, roughness: 0.05, metalness: 0.35, transparent: true, opacity: 0.32, depthWrite: false, envMapIntensity: 1.4 }), { cast: false });
   // warm wood soffits inside the atrium (glow softly at night like lit ceilings)
   const woodMat = new THREE.MeshStandardMaterial({ color: 0xa8784a, roughness: 0.7, emissive: new THREE.Color(1.0, 0.78, 0.5), emissiveIntensity: 0 });
   nightGlow(ctx, woodMat, 0.7);
@@ -191,7 +193,7 @@ export async function build(ctx) {
   // frit panels / slab edges: translucent-looking pale grey
   K.defMat('isecFrit', new THREE.MeshStandardMaterial({ color: 0xc9ced0, roughness: 0.4, metalness: 0.1, transparent: true, opacity: 0.88 }), { cast: false });
   // ribbon / skylight glass: sky-reflecting blue
-  K.defMat('isecBlue', new THREE.MeshStandardMaterial({ color: 0x3f6fae, roughness: 0.08, metalness: 0.6, envMapIntensity: 1.6 }));
+  K.defMat('isecBlue', new THREE.MeshStandardMaterial({ name: 'isecGlassBlue', userData: { glassF0: 0.22 }, color: 0x3f6fae, roughness: 0.08, metalness: 0.6, envMapIntensity: 1.6 }));
 
   const PANEL_U = 6, PANEL_V = 18.4, GLASS_U = 6, GLASS_V = 4.6;
   const up = (p, y) => [p[0], y, p[1]];

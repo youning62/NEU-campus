@@ -298,8 +298,11 @@ export async function build(ctx) {
   K.finish();
   // forecourt (photo13): lobed pale-paver patch, stainless bent-frame sculpture + 4 bollards. Geometry in the GLB
   // (Blender fix_snell_egan_fc_*); colliders here.
-  ctx.colliders.addBox(41.11, 194.69, 0.32, 0.32, 0.506, 0, 4.7);
-  ctx.colliders.addBox(43.45, 193.96, 0.34, 0.3, 0.656, 0, 3.7);
+  // owner shot 143 (2026-12-27): the sculpture moved off the paver patch onto the brick plaza east of the Snell planter strip,
+  // turned 90 deg about its footprint centre (42.28, 194.32) -> (53.15, 183.65), base on the brick (y 0.04); the paver patch
+  // and the bollards stay. Leg colliders moved/turned with it (old: (41.11, 194.69) rot 0.506, (43.45, 193.96) rot 0.656).
+  ctx.colliders.addBox(53.519, 184.822, 0.32, 0.32, 0.506 + Math.PI / 2, 0, 4.74);
+  ctx.colliders.addBox(52.789, 182.482, 0.34, 0.3, 0.656 + Math.PI / 2, 0, 3.74);
   for (const [x, z] of [[38.80, 195.28], [40.15, 193.16], [43.32, 191.86], [45.14, 192.68]]) ctx.colliders.addCircle(x, z, 0.12, 0, 0.95, 8);
 
 }

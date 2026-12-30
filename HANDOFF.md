@@ -1,5 +1,49 @@
 # NEU Boston Campus — 3D explorable game · HANDOFF
 
+> ## ★ CURRENT STATE — branch `rollback/approved` (updated 2026-12-30)
+> **Read this box first.** `main` is frozen at `df477ad` and must NOT be pushed or force-pushed until the owner
+> tests and confirms. The facade campaign was rolled back; its work is archived on `archive/main-with-facades-2026-12-24`.
+> All current work lands on **`rollback/approved`**. The owner writes Chinese; reply in Chinese.
+>
+> **Owner rules in force**
+> - "不准改任何现有结构": appearance-only passes must add 0 geometry differences
+>   (`node .agent/mat/geomgate.mjs --check --build=<dir>`; the gate script lives in local scratch, re-create it if missing:
+>   it hashes GLB triangles, runtime colliders/walkables and scene geometry against baseline `ee54bb5`).
+>   Geometry changes only where the owner explicitly asks (list below).
+> - Machine has little RAM: run every build/screenshot/Playwright job under `flock <scratch>/game.lock`.
+> - Headless Blender only. No Google imagery/APIs/Street View, ever (also not Google STUN servers).
+> - Owner photos live in a PRIVATE repo (`NEU-campus-reference-360`); never commit them or derive textures from their pixels.
+> - Kart/sniper modes are ORIGINAL games: no Nintendo/Valve names, characters, assets or likenesses.
+>
+> **Shipped test builds (owner tested)**: v10 (ground surfaces), v11 (photoreal render pass), v12 (Mother Church),
+> v12k (v12 + ISEC bridge north-end fix + Campus Kart mode). Package = `node tools/build.mjs --out=<dir>`, then
+> zip `dev.html` (renamed `index.html`) + `game.js` + `style.css` + a Chinese `说明.txt`. Zip with the UTF-8 filename
+> flag (Python `zipfile`, not Info-ZIP) or Windows shows garbled names; the owner must extract before opening.
+>
+> **Accepted geometry changes (beyond baseline ee54bb5)**: isec-bridge (guard/panel removal, then the north-end rebuild:
+> continuous deck + stair, separate elevator platform outside the deck, one continuous rail), egan arch moved,
+> curry door rebuilt, pit-fill (`src/world/lib/pitFill.js` + `pit-fill.json`, `?nopitfill`), site-curry-east kg lawn,
+> site-snell-curry-court bed cuts, 14 streetscape lamps dropped, Mother Church rebuilt (`assets/glb/skyline/mother-church*.glb`,
+> generator `tools/blender/mother_church*.py`).
+>
+> **What each pass added (URL switches for A/B)**
+> - Ground surfaces (`src/world/lib/surfaces.js`, `surfMap.js`, rules in `matEnhance.js`): `?surf=0` turns off.
+> - Photoreal render pass (`src/core/real.js`, `post.js`, `engine.js`, `pbr.js`, `glb.js`,
+>   canvas textures `src/world/lib/proceduralTextures.js`): `?real=0` turns off. High/Ultra only.
+> - Game modes: `src/modes/registry.js` + `ctx.setMode` in `main.js`; menu M → 模式. `?mode=kart` (Campus Kart,
+>   `src/modes/kart/`, see its README.md). Modes are lazily imported: with a mode off nothing of it exists.
+> - Campus vegetation & zone editor: `tools/veg-editor/` (offline single HTML in `dist/`, format in `FORMAT.md`).
+>
+> **In progress when this was written (not yet committed)**
+> - Sculpture Park paths/planting redesign (owner shot 145).
+> - Sniper Duel mode (`src/modes/sniper/`, `?mode=sniper`).
+> - Campus Kart v2 (owner spec: soft-bump collisions, hop→drift state machine, 12 items, 5-tier odds + global limits,
+>   all numbers in `src/modes/kart/raceConfig.ts`, debug panel).
+>
+> **Open items**: Columbus garage footbridge west stair (needs 3 owner photos), court-28 island bed too high,
+> some steep slopes, Blackman NE stoop plate, low preset has no new materials, Mother Church close-up costs ~+20 % on high.
+
+
 Read this file first. **Current lane A state and handoff: `LANE_A_HANDOFF.md`.** Any AI (Claude Code, Antigravity, anything else) that pulls this repo
 should be able to continue the work at the same standard, from where it stopped.
 

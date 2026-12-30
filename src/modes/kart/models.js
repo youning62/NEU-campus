@@ -1,0 +1,107 @@
+// Campus Kart: swappable placeholder models. See README.md in this folder.
+//
+// Every visual the owner will replace later goes through ONE loader function here:
+//   createKartModel(color, opts)  -> THREE.Object3D   the kart chassis (no driver)
+//   createDriverModel(color, opts) -> THREE.Object3D  the driver, parented onto the kart's seat
+//   createItemBoxModel(opts)       -> { geometry, material } for ONE item box (drawn instanced, so it must be a
+//                                     single geometry + single material; see README for a GLB that has several parts)
+// Conventions (keep them when swapping in GLBs): metres, +y up, the kart faces -z (forward) with its origin on the
+// ground between the wheels; the item box is centred on its origin, about 1.4 m across.
+// The placeholders are merged primitives with vertex colours: one draw call per kart, one per driver.
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+const _c = new THREE.Color();
+function part(geo, color, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
+  const g = geo.index ? geo.toNonIndexed() : geo;
+  g.rotateX(rx); g.rotateY(ry); g.rotateZ(rz); g.translate(x, y, z);
+  _c.set(color);
+  const n = g.attributes.position.count, col = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { col[i * 3] = _c.r; col[i * 3 + 1] = _c.g; col[i * 3 + 2] = _c.b; }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'color'].includes(k)) g.deleteAttribute(k);
+  return g;
+}
+
+/** Kart chassis placeholder: low tub, side pods, bumpers, four wheels, seat, steering column, rear exhaust. */
+export function createKartModel(color = '#c8102e', { name = 'kart' } = {}) {
+  const dark = '#1d1f22', tyre = '#141414', metal = '#9aa0a6', trim = '#f2f2f2';
+  const P = [
+    part(new THREE.BoxGeometry(1.25, 0.22, 2.1), color, 0, 0.32, 0),            // floor tub
+    part(new THREE.BoxGeometry(0.28, 0.26, 1.3), color, -0.68, 0.36, 0.05),     // side pods
+    part(new THREE.BoxGeometry(0.28, 0.26, 1.3), color, 0.68, 0.36, 0.05),
+    part(new THREE.BoxGeometry(1.1, 0.2, 0.45), color, 0, 0.42, -1.05, -0.35),  // nose
+    part(new THREE.BoxGeometry(1.5, 0.14, 0.22), trim, 0, 0.28, -1.32),         // front bumper
+    part(new THREE.BoxGeometry(1.5, 0.18, 0.26), dark, 0, 0.34, 1.18),          // rear bumper
+    part(new THREE.BoxGeometry(0.62, 0.12, 0.62), dark, 0, 0.5, 0.25),          // seat base
+    part(new THREE.BoxGeometry(0.62, 0.55, 0.12), dark, 0, 0.75, 0.55, -0.2),   // seat back
+    part(new THREE.CylinderGeometry(0.035, 0.035, 0.55, 6), metal, 0, 0.62, -0.42, 0.9), // steering column
+    part(new THREE.TorusGeometry(0.17, 0.03, 6, 14), dark, 0, 0.82, -0.28, -0.6), // wheel rim
+    part(new THREE.CylinderGeometry(0.07, 0.09, 0.32, 8), metal, 0.32, 0.42, 1.28, Math.PI / 2), // exhaust
+    part(new THREE.BoxGeometry(1.1, 0.06, 0.3), trim, 0, 0.98, 1.05),           // rear wing
+    part(new THREE.BoxGeometry(0.06, 0.45, 0.06), dark, -0.4, 0.75, 1.05),
+    part(new THREE.BoxGeometry(0.06, 0.45, 0.06), dark, 0.4, 0.75, 1.05),
+  ];
+  for (const [x, z, r, w] of [[-0.72, -0.78, 0.26, 0.26], [0.72, -0.78, 0.26, 0.26], [-0.74, 0.82, 0.31, 0.36], [0.74, 0.82, 0.31, 0.36]]) {
+    P.push(part(new THREE.CylinderGeometry(r, r, w, 14), tyre, x, r, z, 0, 0, Math.PI / 2));
+    P.push(part(new THREE.CylinderGeometry(r * 0.55, r * 0.55, w + 0.02, 10), metal, x, r, z, 0, 0, Math.PI / 2));
+  }
+  const geo = mergeGeometries(P);
+  P.forEach((g) => g.dispose());
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.1 }));
+  mesh.name = name; mesh.castShadow = true; mesh.receiveShadow = false;
+  const root = new THREE.Group(); root.name = name; root.add(mesh);
+  root.userData.seat = new THREE.Vector3(0, 0.52, 0.2);     // where the driver's hips go
+  root.userData.exhaust = new THREE.Vector3(0.32, 0.42, 1.45); // boost flame emitter (kart local)
+  root.userData.rearWheels = [new THREE.Vector3(-0.74, 0.05, 0.82), new THREE.Vector3(0.74, 0.05, 0.82)]; // sparks/smoke
+  return root;
+}
+
+/** Driver placeholder: torso, head with helmet and visor, arms reaching to the wheel. */
+export function createDriverModel(color = '#ffffff', { name = 'driver' } = {}) {
+  const suit = color, skin = '#e0b48f', visor = '#1b2a3a', helmet = '#f4f4f4';
+  const P = [
+    part(new THREE.CylinderGeometry(0.2, 0.24, 0.55, 10), suit, 0, 0.3, 0.05, -0.15),  // torso
+    part(new THREE.SphereGeometry(0.2, 14, 10), helmet, 0, 0.72, 0.02),                // helmet
+    part(new THREE.BoxGeometry(0.3, 0.1, 0.06), visor, 0, 0.72, -0.17),                // visor
+    part(new THREE.BoxGeometry(0.42, 0.06, 0.08), suit, 0, 0.8, 0.02),                 // helmet stripe
+    part(new THREE.CylinderGeometry(0.06, 0.06, 0.48, 6), suit, -0.2, 0.38, -0.25, 1.15, 0, 0.25),
+    part(new THREE.CylinderGeometry(0.06, 0.06, 0.48, 6), suit, 0.2, 0.38, -0.25, 1.15, 0, -0.25),
+    part(new THREE.SphereGeometry(0.06, 6, 5), skin, -0.13, 0.3, -0.46),
+    part(new THREE.SphereGeometry(0.06, 6, 5), skin, 0.13, 0.3, -0.46),
+  ];
+  const geo = mergeGeometries(P);
+  P.forEach((g) => g.dispose());
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }));
+  mesh.name = name; mesh.castShadow = true;
+  const root = new THREE.Group(); root.name = name; root.add(mesh);
+  return root;
+}
+
+/** Item box placeholder: a faceted crystal (octahedron) with a campus-red/white gradient. Drawn as an InstancedMesh. */
+export function createItemBoxModel() {
+  const g0 = new THREE.OctahedronGeometry(0.75, 0), g = g0.index ? g0.toNonIndexed() : g0;
+  const n = g.attributes.position.count, col = new Float32Array(n * 3);
+  const a = new THREE.Color('#ff5a6e'), b = new THREE.Color('#ffffff');
+  for (let i = 0; i < n; i++) {
+    const y = g.attributes.position.getY(i); _c.copy(a).lerp(b, (y + 0.75) / 1.5);
+    col[i * 3] = _c.r; col[i * 3 + 1] = _c.g; col[i * 3 + 2] = _c.b;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.82, emissive: '#5a1020', emissiveIntensity: 0.6, flatShading: true });
+  return { geometry: g, material };
+}
+
+/** Dispose every geometry / material / texture below root (used by exit()). */
+export function disposeTree(root) {
+  root.traverse((o) => {
+    if (o.isInstancedMesh) o.dispose();
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) for (const m of [].concat(o.material)) {
+      for (const k of Object.keys(m)) { const v = m[k]; if (v && v.isTexture) v.dispose(); }
+      if (m.uniforms) for (const u of Object.values(m.uniforms)) if (u && u.value && u.value.isTexture) u.value.dispose();
+      m.dispose();
+    }
+  });
+}

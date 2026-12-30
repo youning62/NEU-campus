@@ -21,6 +21,7 @@ export function createPlayer(ctx) {
   window.addEventListener('keydown', (e) => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     keys.add(e.code);
+    if (ctx.mode) return; // a game mode (kart) owns the controls
     if (e.code === 'KeyF') { fly = !fly; vel.y = 0; ctx.ui?.toast(fly ? '飞行模式 Fly: ON (Space 上升 / C 下降)' : '飞行模式 Fly: OFF'); }
     if (e.code === 'KeyN') { noclip = !noclip; ctx.ui?.toast(noclip ? '穿墙 Noclip: ON' : '穿墙 Noclip: OFF'); }
     if (e.code === 'Space' && !fly && onGround) { vel.y = 5.2; onGround = false; }

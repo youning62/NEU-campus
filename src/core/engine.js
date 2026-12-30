@@ -2,11 +2,12 @@
 import * as THREE from 'three';
 import { Sky } from 'three/examples/jsm/objects/Sky.js';
 import { pointInPoly, bbox, centroid, signedArea } from './util.js';
-import { pickQuality, installGrade, installHeightFog, patchSkyHaze, createPost, installSkyVis } from './post.js';
+import { pickQuality, installGrade, installHeightFog, patchSkyHaze, createPost, installSkyVis, installLampPools } from './post.js';
 import { createMaterialEnhancer } from '../world/lib/matEnhance.js';
-import { STYLE, createHdriSky, exposureFor } from './look.js';
+import { STYLE, createHdriSky, exposureFor, exposureDaylight, SOLAR, solarPosition, DAYLIGHT, sunTransmittance } from './look.js';
 import { getSeason, onSeason } from './season.js';
 import { QUALITY_PRESETS, resolveQuality, applyQuality } from './quality.js';
+import { REAL, installAlbedoCap, ageMaterials } from './real.js';
 
 // The NEU core (Snell / Curry / Krentzman Quad / Ell-Dodge-Richards-Hayden-Churchill-Mugar / Forsyth St edge / main gate
 // on Huntington): where material enhancement and AO are applied and tuned. Game metres, x east, z south.
@@ -35,13 +36,19 @@ export function createEngine(canvas, data) {
   const urlQ = new URLSearchParams(location.search);
   const preset = resolveQuality(), P = QUALITY_PRESETS[preset];
   const quality = urlQ.has('q') ? pickQuality(renderer) : P.pipeline;
-  const L = LIGHT[quality];
+  // realism pass (real.js, ?real=0 = off): High / Ultra fill balance = hemisphere ~0.2 by day, the HDRI IBL carries the
+  // sky fill; every preset but the legacy ?q=low gets the albedo soft-cap (a few ALU in the lighting chunk)
+  const realLook = REAL.on && quality !== 'low' && preset !== 'low';
+  const L = realLook ? { ...LIGHT[quality], hemi: REAL.hemi, env: REAL.env } : LIGHT[quality];
+  if (quality !== 'low') installAlbedoCap();
   if (urlQ.get('tonemap') === 'agx' || urlQ.get('tonemap') === 'aces') STYLE.toneMapper = urlQ.get('tonemap'); // A/B
   if (quality !== 'low') { installGrade(STYLE); installHeightFog(); renderer.toneMapping = THREE.CustomToneMapping; }
   // sky visibility for covered spaces (post.js installSkyVis): patched into every lit material before any compiles,
   // baked from the finished world on the first frame. ?skyvis=0 turns it off (A/B).
   const skyVis = quality !== 'low' && P.skyVis && renderer.capabilities.isWebGL2 && urlQ.get('skyvis') !== '0'
     ? installSkyVis(CORE_BOX, { debug: new URLSearchParams(location.search).has('skyvisdebug') }) : null;
+  // night lamp pools (post.js installLampPools): also patched in before any compiles, baked on the first frame
+  const lampPools = quality !== 'low' && urlQ.get('lamppools') !== '0' ? installLampPools() : null;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -67,7 +74,9 @@ export function createEngine(canvas, data) {
   sun.shadow.mapSize.set(4096, 4096);
   const S = 160;
   Object.assign(sun.shadow.camera, { left: -S, right: S, top: S, bottom: -S, near: 10, far: 1600 });
-  sun.shadow.bias = -0.0004;
+  // depth bias: the old -0.0004 was 0.64 m along the light over the 10..1600 m depth range (light leaked under wall
+  // bases and steps); med/high now rely on the normal offset (quality.js shadowNormalBias) plus ~3 cm of depth bias
+  sun.shadow.bias = quality === 'low' ? -0.0004 : -0.03 / 1590;
   sun.shadow.normalBias = quality === 'low' ? 0.6 : 0.18; // less peter-panning: shadows touch the objects that cast them
   scene.add(sun, sun.target);
 
@@ -75,7 +84,8 @@ export function createEngine(canvas, data) {
   // fog colours by time of day; med/high use a warmer, slightly brighter day haze that the sky horizon blends into
   const FOG = quality === 'low'
     ? { day: new THREE.Color(0xc9d6e3), dusk: new THREE.Color(0xd9b49a), night: new THREE.Color(0x0d1320) }
-    : { day: new THREE.Color(0xd3d4cf), dusk: new THREE.Color(0xdcb497), night: new THREE.Color(0x0d1320) };
+    : { day: new THREE.Color(0xc3cfdc), dusk: new THREE.Color(0xdcb497), night: new THREE.Color(0x0d1320) };
+  FOG.overcast = new THREE.Color(0xc4c8cc); // flat grey cloud light
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   // Image-based light: three CC0 Poly Haven sky HDRIs (day / low sun / overcast) blended by sun elevation and season,
@@ -93,7 +103,8 @@ export function createEngine(canvas, data) {
     envCam = new THREE.CubeCamera(0.1, 2000, envCube);
   };
   setEnvSize(P.envSize);
-  if (quality !== 'low') { patchSkyHaze(sky.material, scene.fog.color, 0.8, 0.42); patchSkyHaze(envSky.material, scene.fog.color, 0.5); }
+  let overcastU = null;
+  if (quality !== 'low') { overcastU = patchSkyHaze(sky.material, scene.fog.color, 0.6, DAYLIGHT.skyGain, 1.1); sky.material.uniforms.hazeBase.value = 0.78; sky.material.uniforms.skySat.value = DAYLIGHT.skySat; sky.material.uniforms.skyTint.value.set(...DAYLIGHT.skyTint); patchSkyHaze(envSky.material, scene.fog.color, 0.5); }
   // Ground in the environment: sunlit warm-grey paving/granite fills the lower hemisphere of the IBL (radiance set per
   // time in time.set), so shaded vertical faces, undersides and metal pick up a warm neutral bounce instead of the
   // blue below-horizon sky continuation (the HDRIs are 'puresky': mirrored sky below the horizon).
@@ -108,49 +119,85 @@ export function createEngine(canvas, data) {
   const _fogG = new THREE.Color();
   let envRT = null;
   let envScale = L.env;
-  const enhancer = quality === 'low' || !P.enhance ? null : createMaterialEnhancer({ THREE, scene }, { box: CORE_BOX, sun, sunDir: sunDirV, hq: quality === 'high' });
+  const enhancer = quality === 'low' || !P.enhance ? null : createMaterialEnhancer({ THREE, scene, renderer }, { box: CORE_BOX, sun, sunDir: sunDirV, hq: quality === 'high' });
   let post = null; // created after the engine object (needs camera); see ctx.post below
 
   // ---------- time of day ----------
   const timeListeners = [];
+  // ?solar=legacy (and ?q=low): the old fixed arc and linear sun/sky ramp; ?doy= day of year; ?overcast=0..1 or
+  // ?sky=overcast: cloud cover (time.setOvercast(v) live)
+  const legacySun = quality === 'low' || urlQ.get('solar') === 'legacy';
+  const doyOverride = urlQ.has('doy') ? THREE.MathUtils.clamp(+urlQ.get('doy') || 1, 1, 366) : 0;
+  const _ocSun = new THREE.Color();
+  let skyK = 1;
   const time = {
-    hours: 15.5, night: 0, sunDir: sunDirV,
+    hours: 15.5, night: 0, sunDir: sunDirV, elev: 0, azim: 0,
+    overcast: THREE.MathUtils.clamp(urlQ.get('sky') === 'overcast' ? 1 : +(urlQ.get('overcast') || 0), 0, 1),
+    setOvercast(v) { time.overcast = THREE.MathUtils.clamp(+v || 0, 0, 1); time.set(time.hours); },
     onChange(fn) { timeListeners.push(fn); fn(time); },
     set(h) {
       time.hours = ((h % 24) + 24) % 24;
-      // simple solar model for Boston in late spring
-      const dayFrac = (time.hours - 6) / 14.5; // sunrise 6:00, sunset 20:30
-      const elev = Math.sin(Math.PI * dayFrac) * 68 - 6; // degrees
-      const azim = 90 + 180 * dayFrac; // east -> south -> west (deg from north, clockwise)
+      const season = getSeason();
+      let elev, azim;
+      if (legacySun) { // the old fixed late-spring arc (?solar=legacy, and the original ?q=low look)
+        const dayFrac = (time.hours - 6) / 14.5; // sunrise 6:00, sunset 20:30
+        elev = Math.sin(Math.PI * dayFrac) * 68 - 6; // degrees
+        azim = 90 + 180 * dayFrac; // east -> south -> west (deg from north, clockwise)
+      } else { // real sun for the campus on the season's date (look.js SOLAR), local clock time
+        const [doy, tz] = SOLAR.dates[season] || SOLAR.dates.winter;
+        ({ elev, azim } = solarPosition(time.hours, doyOverride || doy, tz));
+      }
+      time.elev = elev; time.azim = azim;
       const el = THREE.MathUtils.degToRad(elev), az = THREE.MathUtils.degToRad(azim);
       // north = -z, east = +x
       time.sunDir.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).normalize();
       su.sunPosition.value.copy(time.sunDir);
       envSky.material.uniforms.sunPosition.value.copy(time.sunDir);
       for (const k of ['turbidity', 'rayleigh', 'mieCoefficient', 'mieDirectionalG']) envSky.material.uniforms[k].value = su[k].value;
-      const day = THREE.MathUtils.clamp((elev + 4) / 14, 0, 1);
+      const oc = time.overcast;
+      // dusk tint of the haze: the old ramp (from 27 deg down) turned a clear winter afternoon's horizon pink
+      const warm = THREE.MathUtils.clamp(1 - (elev - (legacySun ? 2 : 1)) / (legacySun ? 25 : 14), 0, 1);
+      let day;
+      if (legacySun) {
+        day = THREE.MathUtils.clamp((elev + 4) / 14, 0, 1);
+        sun.color.setRGB(1, 0.95 - 0.35 * warm, 0.87 - 0.55 * warm);
+        sun.intensity = L.sun * day;
+        hemi.intensity = L.hemi[0] + L.hemi[1] * day;
+      } else {
+        // daylight: civil twilight band; the sun itself: clear-air transmittance (colour + strength), set at the horizon
+        const DL = DAYLIGHT;
+        day = THREE.MathUtils.smoothstep(elev, DL.twilight[0], DL.twilight[1]);
+        const tr = sunTransmittance(elev, sun.color);
+        sun.intensity = L.sun * tr * THREE.MathUtils.smoothstep(elev, -1.5, 2.5) * (1 - (1 - DL.overcast.sun) * oc);
+        sun.color.lerp(_ocSun.setRGB(1, 0.97, 0.94), oc); // what little sun gets through cloud is near white
+        // sky fill falls with the sun, but less than the direct beam (Rayleigh sky stays bright at a low sun)
+        skyK = (DL.skyLow + (1 - DL.skyLow) * THREE.MathUtils.smoothstep(elev, 0, DL.skyFull)) * (1 + (DL.overcast.sky - 1) * oc);
+        hemi.intensity = (L.hemi[0] + L.hemi[1] * day) * (day * skyK + (1 - day));
+      }
       time.night = 1 - day;
-      const warm = THREE.MathUtils.clamp(1 - (elev - 2) / 25, 0, 1);
-      sun.color.setRGB(1, 0.95 - 0.35 * warm, 0.87 - 0.55 * warm);
-      sun.intensity = L.sun * day;
-      hemi.intensity = L.hemi[0] + L.hemi[1] * day;
       hemi.color.setRGB(0.55 + 0.31 * day, 0.6 + 0.28 * day, 0.75 + 0.16 * day);
-      const season = getSeason();
       // ?env=procedural = the previous look (procedural sky IBL, linear exposure) for A/B
-      renderer.toneMappingExposure = quality === 'low' || !hdriEnv ? L.exposure[0] + L.exposure[1] * day : exposureFor(day, elev, season);
+      renderer.toneMappingExposure = quality === 'low' || !hdriEnv ? L.exposure[0] + L.exposure[1] * day
+        : legacySun ? exposureFor(day, elev, season) : exposureDaylight(day, elev, sun.intensity, skyK, oc, season);
       if (quality !== 'low') hemi.groundColor.setRGB(0.36 + 0.22 * day, 0.35 + 0.16 * day, 0.31 + 0.09 * day); // warm bounce
-      scene.fog.color.copy(FOG.day).lerp(FOG.dusk, warm * day * 0.7).lerp(FOG.night, time.night);
+      scene.fog.color.copy(FOG.day).lerp(FOG.dusk, warm * day * 0.7 * (1 - oc)).lerp(_fogG.copy(FOG.overcast), oc * day).lerp(FOG.night, time.night);
+      scene.fog.density = (ctx.fogBase ?? L.fog) * (ctx.qualitySettings?.fogMul ?? 1) * (1 + (DAYLIGHT.overcast.fog - 1) * oc);
+      if (overcastU) overcastU.value = oc * day;
+      if (overcastU && !legacySun) su.skyGain.value = DAYLIGHT.skyGain * (1 + (DAYLIGHT.skyExpRef / renderer.toneMappingExposure - 1) * day);
+      sun.shadow.intensity = 1 - 0.6 * oc;
       // paving radiance ~ albedo * E_sun / pi, rescaled by 1/envScale since the whole env is scaled by environmentIntensity
       envGround.material.color.copy(GROUND_TINT).multiplyScalar(0.25 * sun.intensity * Math.max(time.sunDir.y, 0) / Math.PI / envScale)
-        .add(_fogG.copy(scene.fog.color).multiplyScalar(0.25));
-      if (hdriEnv) hdriEnv.update(time.sunDir, day, season);
+        .add(_fogG.copy(scene.fog.color).multiplyScalar(0.25 * (legacySun ? 1 : day * skyK + (1 - day))));
+      if (hdriEnv) hdriEnv.update(time.sunDir, day, season, oc);
       if (envRT) envRT.dispose();
       envCam.update(renderer, envScene);
       envRT = pmrem.fromCubemap(envCube.texture);
       scene.environment = envRT.texture;
-      scene.environmentIntensity = (STYLE.env.nightIntensity + (1 - STYLE.env.nightIntensity) * day) * envScale;
+      scene.environmentIntensity = (STYLE.env.nightIntensity + (1 - STYLE.env.nightIntensity) * day * skyK) * envScale;
+      if (quality !== 'low') ageMaterials(scene); // realism pass: per-material albedo ageing (no-op with ?real=0)
       if (enhancer) { enhancer.run(); enhancer.setEnv(envRT.texture, scene.environmentIntensity); }
-      if (skyVis) skyVis.bakeBounce(renderer, scene, time.sunDir, day); // sun bounce under cover (no-op before the first bake)
+      lampPools?.setNight(time.night);
+      if (skyVis) skyVis.bakeBounce(renderer, scene, time.sunDir, day * (1 - time.overcast)); // sun bounce under cover (no-op before the first bake)
       time.day = day;
       if (post) post.update(time);
       for (const fn of timeListeners) fn(time);
@@ -195,6 +242,13 @@ export function createEngine(canvas, data) {
       const p = [];
       for (let i = 0; i < n; i++) p.push([x + Math.cos((i / n) * Math.PI * 2) * r, z + Math.sin((i / n) * Math.PI * 2) * r]);
       colliders.addPolygon(p, y0, y1);
+    },
+    /** read-only: every segment {x1,z1,x2,z2,y0,y1} in the cells overlapping the box, each once (line-of-sight tests,
+     *  src/modes/sniper/hitreg.js; nothing calls it with the modes off) */
+    query(minX, minZ, maxX, maxZ) {
+      const out = new Set();
+      for (let cx = Math.floor(minX / CELL); cx <= Math.floor(maxX / CELL); cx++) for (let cz = Math.floor(minZ / CELL); cz <= Math.floor(maxZ / CELL); cz++) for (const s of grid.get(key(cx, cz)) || []) out.add(s);
+      return [...out];
     },
     /** resolve a moving circle (feet at y, head at y+h). Mutates pos (Vector3). */
     resolve(pos, radius, h = 1.8) {
@@ -371,6 +425,7 @@ export function createEngine(canvas, data) {
     renderer.render = (s, c) => { if (s === scene) syncPits(); return render0(s, c); };
   }
   ctx.enhancer = enhancer;
+  ctx.look = { STYLE, DAYLIGHT, FOG }; // live tuning / A-B from the console (call ctx.time.set(ctx.time.hours) after)
   // ---------- post chain (Ultra): the plain renderer.render(scene, camera) call from the frame loop is routed through
   // it (guarded against re-entry; any other scene/camera or render target, e.g. PMREM, passes straight through).
   // Created on first use, so a live switch to Ultra works without a reload.
@@ -382,13 +437,18 @@ export function createEngine(canvas, data) {
     if (!usePost || inPost || s !== scene || c !== camera || renderer.getRenderTarget() !== null) return rawRender(s, c);
     inPost = true; try { chain.render(0); } finally { inPost = false; }
   };
-  ctx.setPostChain = (on) => {
+  // mode: false (no chain) | 'ao' (High: GTAO-lite + the final grade pass) | 'full' / true (Ultra). ?post=0|ao|full overrides.
+  const postUrl = urlQ.get('post');
+  ctx.setPostChain = (mode) => {
+    if (postUrl !== null) mode = postUrl === '0' ? false : postUrl;
+    const on = !!mode;
     if (on && !chain && quality !== 'low') { chain = createPost(ctx, 'high', { coreBox: coreBox3 }); if (time.day !== undefined) chain.update(time); }
+    if (on && chain) chain.setLite?.(mode === 'ao');
     usePost = !!(on && chain && chain.enabled);
     post = usePost ? chain : postOff;
     ctx.post = post;
   };
-  ctx.setPostChain(quality === 'high');
+  ctx.setPostChain(quality === 'high' ? 'full' : urlQ.has('q') ? false : P.post);
   ctx.setEnvSize = setEnvSize;
   ctx.fogBase = L.fog;
   // presets: applied now (resolution, shadows, env, fog) and again by main.js once the world is built (prop shadows,
@@ -396,12 +456,21 @@ export function createEngine(canvas, data) {
   ctx.startSettings = P;
   ctx.setQuality = (name) => applyQuality(ctx, name);
   if (!urlQ.has('q')) applyQuality(ctx, preset); else { ctx.preset = preset; ctx.qualitySettings = P; }
+  if (lampPools) { // first frame of the real view = the world is built: find the lamp heads, bake the pool map
+    const inner = renderer.render.bind(renderer);
+    let pending = true;
+    ctx.lampPools = lampPools;
+    renderer.render = (s, c) => {
+      if (pending && s === scene && c === camera) { pending = false; try { lampPools.bake(scene); lampPools.setNight(time.night); } catch (e) { console.error('[lamps]', e); } }
+      return inner(s, c);
+    };
+  }
   if (skyVis) {
     // first frame of the real view = the world is built: bake, then render as usual. ctx.skyVis.rebake() after big changes.
     const inner = renderer.render.bind(renderer);
     let pending = true;
     const skipLife = (o) => o.parent === scene && o.userData.module === 'life'; // people, cars: moving
-    ctx.skyVis = { sv: skyVis, setEnabled: skyVis.setEnabled, rebake: () => { syncPits(); skyVis.bake(renderer, scene, { skip: skipLife }); skyVis.bakeBounce(renderer, scene, time.sunDir, time.day); } };
+    ctx.skyVis = { sv: skyVis, setEnabled: skyVis.setEnabled, rebake: () => { syncPits(); skyVis.bake(renderer, scene, { skip: skipLife }); skyVis.bakeBounce(renderer, scene, time.sunDir, time.day * (1 - time.overcast)); } };
     renderer.render = (s, c) => {
       if (pending && s === scene && c === camera) { pending = false; try { ctx.skyVis.rebake(); } catch (e) { console.error('[skyvis]', e); } }
       return inner(s, c);

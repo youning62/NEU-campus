@@ -1,11 +1,18 @@
 // Christian Science Plaza: The Mother Church (1894 Romanesque church + 1906 Renaissance Extension with its
-// great dome) and the 210 m reflecting pool. The OSM building parts give the massing; dome & pool by hand.
+// great dome + 1975 portico) and the 210 m reflecting pool.
+// The church is a Blender model (tools/blender/mother_church.py -> assets/blender/skyline/mother-church.blend ->
+// assets/glb/skyline/mother-church.glb, PBR UVs + baked AO by tools/blender/pbr/apply.py); brief and sources in
+// .agent/church/. Night: the 2018 Lam Partners floodlighting scheme (warm uplight on drum / dome / lantern / belfry /
+// spire, sill uplights framing the windows, internally lit stained glass) as a shader term on the stone materials.
 import * as THREE from 'three';
-import { rng, pointInPoly } from '../../core/util.js';
+import { rng } from '../../core/util.js';
 import { GeoBuf, polyCentroidArea, circlePoly } from './geo.js';
-import { extrudeOne } from './generic.js';
-import { addHaze, drawTexture, registerNight, registerGlass, roofMaterial } from './materials.js';
+import { addHaze, drawTexture, registerGlass } from './materials.js';
 import { landmarkLabel } from './towers.js';
+import { addGLB } from '../lib/glb.js';
+import { trackAnisotropy } from '../lib/pbr.js';
+import CHURCH_GLB from '../../../assets/glb/skyline/mother-church.glb';
+import CHURCH_FAR_GLB from '../../../assets/glb/skyline/mother-church-far.glb';
 
 const MAIN = 'w240255388';
 // all building parts of the Mother Church complex (centroids inside the outline)
@@ -15,110 +22,201 @@ export const CS_REPLACES = [MAIN, 'w240255392', 'w240255394', 'w240255396', 'w24
 
 const C = (h) => new THREE.Color(h);
 
-function churchMaterial() {
-  // Indiana limestone / New Hampshire granite with tall round-arched windows, ~4 m bays
-  const ppm = 16, tw = 8, th = 16;
-  const draw = (night) => (g, W, H) => {
-    g.fillStyle = night ? '#000' : '#e8e1d2'; g.fillRect(0, 0, W, H);
-    if (!night) {
-      const r = rng(5);
-      for (let i = 0; i < 600; i++) { g.fillStyle = `rgba(120,110,95,${r() * 0.08})`; g.fillRect(r() * W, r() * H, 6 + r() * 10, 3); }
-      g.fillStyle = 'rgba(0,0,0,0.07)'; for (let y = 0; y < H; y += 10) g.fillRect(0, y, W, 1);
-    }
-    for (let b = 0; b < 2; b++) {
-      const cx = (b + 0.5) * W / 2, ww = W * 0.17;
-      for (const [y0, hh] of [[H * 0.12, H * 0.32], [H * 0.6, H * 0.22]]) {
-        g.fillStyle = night ? 'rgba(255,214,150,0.8)' : '#3c3a3a';
-        g.beginPath(); g.moveTo(cx - ww, H - y0); g.lineTo(cx - ww, H - y0 - hh); g.arc(cx, H - y0 - hh, ww, Math.PI, 0); g.lineTo(cx + ww, H - y0); g.fill();
-      }
-      if (!night) { g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(b * W / 2 + W * 0.02, 0, W * 0.04, H); }
-    }
+// local frame of the Blender model (square centre = dome axis)
+const CHURCH_O = [349.2, -515.8], CHURCH_U = [0.953, -0.303], CHURCH_V = [-0.303, -0.953];
+const local = (u, v) => [CHURCH_O[0] + u * CHURCH_U[0] + v * CHURCH_V[0], CHURCH_O[1] + u * CHURCH_U[1] + v * CHURCH_V[1]];
+const WARM = new THREE.Color('#ffc88a');   // ~3000 K floodlight (one colour temperature for both buildings)
+
+// Night floodlighting: the 2018 Lam Partners fixtures (drum base / drum cornice / dome attic / lantern, apse cornices,
+// main cornice, portico column uplights, belfry + spire base, sill uplights under every window, inside the arcade
+// arches; the granite church only washed) are Cycles lights baked into an irradiance map on the lightmap atlas
+// (tools/blender/mother_church_night.py), shipped as the GLB's emissive texture of the stone materials. At night:
+// emission = warm colour x intensity x map x albedo (so the darker granite reads darker under the same light).
+// The map is bound only at night (day frames do not pay for the extra texture fetch).
+function floodlit(m, k = 1) {
+  const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
+  m.onBeforeCompile = (sh, r) => {
+    if (prev) prev.call(m, sh, r);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>\n#ifdef USE_EMISSIVEMAP\ntotalEmissiveRadiance = emissive * ( emissiveColor.rgb + ${FLOOD_FLOOR.toFixed(3)} ) * diffuseColor.rgb * ${k.toFixed(3)};\n#endif`);
   };
-  const map = drawTexture(tw * ppm, th * ppm, draw(false), { repeat: [1 / tw, 1 / th] });
-  const em = drawTexture(tw * ppm, th * ppm, draw(true), { repeat: [1 / tw, 1 / th] });
-  const m = new THREE.MeshStandardMaterial({ map, emissiveMap: em, emissive: 0xffffff, emissiveIntensity: 0, vertexColors: true, roughness: 0.85 });
-  addHaze(m, 0.6); registerNight(m, 0.6);
-  return m;
+  m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + '|mcflood' + k;
+  m.needsUpdate = true;
 }
 
-export function buildCSPlaza(ctx, root) {
+/** Leaded stained-glass emissive pattern: diamond quarries in pale amber / rose / straw, darker cames. */
+function leadedTexture() {
+  return drawTexture(128, 256, (g, W, H) => {
+    const r = rng(11);
+    g.fillStyle = '#5a4630'; g.fillRect(0, 0, W, H);
+    const q = 16;
+    for (let y = -q; y < H + q; y += q) {
+      for (let x = -q; x < W + q; x += q) {
+        const ox = ((y / q) & 1) ? q / 2 : 0;
+        const pal = ['#f3c27a', '#e9b06a', '#f6d79a', '#d89a74', '#c9a17e', '#e6c7a0', '#b9a58f'];
+        const c = pal[Math.floor(r() * pal.length)];
+        g.fillStyle = c; g.globalAlpha = 0.7 + r() * 0.3;
+        g.beginPath(); g.moveTo(x + ox, y - q / 2 + 0.8); g.lineTo(x + ox + q / 2 - 0.8, y); g.lineTo(x + ox, y + q / 2 - 0.8); g.lineTo(x + ox - q / 2 + 0.8, y); g.closePath(); g.fill();
+      }
+    }
+    g.globalAlpha = 1;
+    // a few saturated medallions (figurative windows read as colour spots from the plaza)
+    for (let i = 0; i < 5; i++) { g.fillStyle = ['#8a5a9a', '#4f6fa8', '#b0493c', '#6f9a5a', '#c08a3a'][i]; g.globalAlpha = 0.5; g.beginPath(); g.arc(W * (0.3 + r() * 0.4), H * (0.15 + i * 0.17), 9, 0, 7); g.fill(); }
+    g.globalAlpha = 1;
+  });
+}
+
+/** Ashlar colour maps (multiplied with the material colour), on the GLB's box-projected TEXCOORD_1 (units = the PBR
+ *  library tile: granite 0.8 m, precast 1.5 m). span = metres covered by the canvas. Rock-faced granite: courses
+ *  0.32-0.55 m, blocks 0.5-1.4 m, mottled faces, dark joints. Limestone: 0.62 m courses, long blocks, faint joints. */
+function ashlarTexture({ seed, span, tile, course, len, faceVar, mottle, joint, jointPx }) {
+  const S = 512, ppm = S / span;
+  const t = drawTexture(S, S, (g) => {
+    const r = rng(seed);
+    g.fillStyle = joint; g.fillRect(0, 0, S, S);
+    let y = 0;
+    while (y < S - 2) {
+      let h = Math.round((course[0] + r() * (course[1] - course[0])) * ppm);
+      if (S - (y + h) < course[0] * ppm) h = S - y;
+      let x = -Math.round(r() * len[1] * ppm);
+      while (x < S) {
+        const w = Math.round((len[0] + r() * (len[1] - len[0])) * ppm);
+        const v = 1 - faceVar * r();
+        const c = Math.round(255 * v), cw = Math.round(255 * Math.min(1, v * (0.99 + 0.02 * r())));
+        g.fillStyle = `rgb(${cw},${c},${Math.round(c * (0.985 + 0.02 * r()))})`;
+        const j = jointPx;
+        const draw = (xx) => { g.fillRect(xx + j, y + j, w - 2 * j, h - 2 * j); };
+        draw(x); if (x + w > S) draw(x - S); if (x < 0) draw(x + S);
+        // rock-faced mottling: darker blotches + a lit upper edge
+        for (let k = 0; k < mottle * w * h / 400; k++) {
+          const px = x + j + r() * (w - 2 * j), py = y + j + r() * (h - 2 * j), rad = 1 + r() * 4;
+          g.fillStyle = `rgba(${r() < 0.5 ? '40,38,36' : '255,255,255'},${0.05 + r() * 0.08})`;
+          g.beginPath(); g.arc(((px % S) + S) % S, py, rad, 0, 7); g.fill();
+        }
+        if (mottle > 0.5) { g.fillStyle = 'rgba(255,255,255,0.10)'; g.fillRect(x + j, y + j, w - 2 * j, Math.max(1, j)); g.fillStyle = 'rgba(0,0,0,0.10)'; g.fillRect(x + j, y + h - 2 * j, w - 2 * j, Math.max(1, j)); }
+        x += w;
+      }
+      y += h;
+    }
+  });
+  t.channel = 1; t.repeat.set(tile / span, tile / span);
+  return t;
+}
+
+const FLOOD = /^mc-(limestone|granite|slate|bronze|roof)/;
+const floodK = (name) => (/granite-rock/.test(name) ? 0.9 : /slate|roof/.test(name) ? 0.7 : 1);
+const FLOOD_I = 5.8;   // emissive intensity at full night (x map x albedo); peak ~3.5, well under the bloom clamp (16)
+const FLOOD_FLOOR = 0.012; // faint overall wash between the fixtures (the renders' 'soft washes')
+
+async function buildChurch(ctx, root) {
+  const grp = new THREE.Group(); grp.name = 'cs-church';
+  const glb = await addGLB(ctx, CHURCH_GLB, { parent: grp, shadows: true });
+  const farGlb = await addGLB(ctx, CHURCH_FAR_GLB, { parent: grp, shadows: true });
+  const matsOf = (r) => { const M = new Map(); r.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) M.set(m.name.replace(/\.\d+$/, ''), m); }); return M; };
+  const mats = matsOf(glb);
+  const glow = [], flood = [];
+  const ASHLAR = {
+    'mc-granite-rock': { seed: 21, span: 6.4, tile: 0.8, course: [0.32, 0.55], len: [0.5, 1.4], faceVar: 0.16, mottle: 1, joint: '#8a8780', jointPx: 1.5 },
+    'mc-limestone': { seed: 22, span: 9.0, tile: 1.5, course: [0.62, 0.62], len: [1.1, 2.2], faceVar: 0.05, mottle: 0.25, joint: '#d9d4ca', jointPx: 0.8 },
+  };
+  const ashlar = {};
+  for (const k in ASHLAR) { ashlar[k] = ashlarTexture(ASHLAR[k]); trackAnisotropy([ashlar[k]]); }
+  // night: the baked floodlight map is bound only at night (see floodlit); glow = emissive ramps of glass / lantern
+  const dress = (m, name, nightMap) => {
+    addHaze(m, 0.5); // before floodlit: addHaze replaces customProgramCacheKey, floodlit chains onto it
+    if (FLOOD.test(name) && nightMap) { floodlit(m, floodK(name)); m.emissive.copy(WARM); m.emissiveIntensity = 0; m.emissiveMap = null; flood.push([m, nightMap]); }
+    if (name === 'mc-leaded') { m.emissiveMap = leadedMap; m.emissive.set('#ffffff'); m.emissiveIntensity = 0; m.needsUpdate = true; glow.push([m, 0.0, 0.7]); }
+    if (name === 'mc-lantern-core') { m.emissive.copy(WARM); glow.push([m, 0.0, 2.6]); }
+    if (name === 'mc-recess') { m.emissive.copy(WARM); glow.push([m, 0.0, 0.05]); }
+    if (name === 'mc-belfry') { m.emissive.copy(WARM); glow.push([m, 0.0, 1.2]); }
+  };
+  const leadedMap = leadedTexture();
+  // LOD1 / LOD2 materials: same colour / ashlar / AO maps, no library normal + ORM maps (the modelled relief carries
+  // the form at that distance) and no realism detail pass (libName in matEnhance's SKIP list). Clones, so the PBR
+  // quality hook (which re-binds the library maps on the originals) leaves them alone.
+  const cheap = (m, name) => {
+    const ud = m.userData; m.userData = {};
+    const c = m.clone(); m.userData = ud; c.userData = { libName: name + '-atlas' };
+    c.name = name + '-far';
+    const P = ud.__pbr;
+    if (P) {
+      c.normalMap = null; c.roughnessMap = null; c.metalnessMap = null; c.roughness = P.rough0;
+      if (ashlar[name] && P.set) { c.map = ashlar[name]; c.color.copy(P.color0); }
+    }
+    return c;
+  };
+  const night0 = new Map();
+  for (const [name, m] of mats) {
+    const P = m.userData.__pbr;
+    if (ashlar[name] && P && P.set) { P.ownMap = ashlar[name]; m.map = ashlar[name]; m.color.copy(P.color0); m.needsUpdate = true; }
+    night0.set(m, m.emissiveMap);
+    dress(m, name, m.emissiveMap);
+  }
+  const far = new Map();
+  for (const [name, m] of mats) { const c = cheap(m, name); dress(c, name, night0.get(m)); far.set(m, c); }
+  const farMats = new Map();
+  for (const [name, m] of matsOf(farGlb)) { const night = m.emissiveMap; const c = cheap(m, name); dress(c, name, night); farMats.set(m, c); }
+  farGlb.traverse((o) => { if (o.isMesh) o.material = farMats.get(o.material) || o.material; });
+  // LOD: LOD0 = everything (< 35 m; low 20 m), LOD1 = massing + mouldings / surrounds / rustication / ribs / drum
+  // columns (< 95 m; low 40 m; same geometry as LOD0), LOD2 = the coarse 'far' model (mother-church-far.glb: massing
+  // with flush window panes, half the lathe segments, own AO + night bake).
+  // The fine level (balusters, glazing bars, sills, urns, coffers, corbels) casts no shadow.
+  const lod = new THREE.LOD(); lod.name = 'cs-church-lod';
+  lod.position.set(CHURCH_O[0], 0, CHURCH_O[1]);
+  glb.position.set(-CHURCH_O[0], 0, -CHURCH_O[1]);
+  // gltfpack keeps the Blender object names on the parent nodes (the meshes under them are unnamed)
+  const tag = (o) => { for (let p = o; p; p = p.parent) if (/^mc_/.test(p.name || '')) return p.name; return ''; };
+  const level = (re, name) => {
+    const g = new THREE.Group(); g.name = name; g.position.copy(glb.position);
+    glb.traverse((o) => {
+      if (!o.isMesh || !re.test(tag(o))) return;
+      const m = new THREE.Mesh(o.geometry, far.get(o.material) || o.material);
+      m.name = tag(o) + '_' + name.slice(-4);
+      m.matrix.copy(o.matrix).premultiply(o.parent.matrix); m.matrixAutoUpdate = false; m.castShadow = o.castShadow; m.receiveShadow = o.receiveShadow;
+      g.add(m);
+    });
+    return g;
+  };
+  glb.traverse((o) => { if (o.isMesh && /^mc_fine_/.test(tag(o))) o.castShadow = false; });
+  const l1 = level(/^mc_(mass|mid)_/, 'cs-church-lod1');
+  const l2 = farGlb; l2.name = 'cs-church-lod2'; l2.position.copy(glb.position); l2.updateMatrix();
+  grp.remove(glb); grp.remove(farGlb);
+  lod.addLevel(glb, 0);
+  lod.addLevel(l1, 35);
+  lod.addLevel(l2, 95);
+  const upd = lod.update; let was = null;
+  lod.update = function (camera) {
+    const low = ctx.preset === 'low';
+    if (low !== was) { // low preset: earlier switches, the massing level receives no shadow
+      was = low;
+      this.levels[1].distance = low ? 20 : 35; this.levels[2].distance = low ? 40 : 95;
+      l2.traverse((o) => { if (o.isMesh) o.receiveShadow = !low; });
+    }
+    return upd.call(this, camera);
+  };
+  grp.add(lod);
+  root.add(grp);
+  ctx.time.onChange((t) => {
+    const k = THREE.MathUtils.smoothstep(t.night, 0.12, 0.8);
+    for (const [m, map] of flood) {
+      const on = k > 0.002;
+      if (on !== !!m.emissiveMap) { m.emissiveMap = on ? map : null; m.needsUpdate = true; }
+      m.emissiveIntensity = FLOOD_I * k;
+    }
+    for (const [m, d, n] of glow) m.emissiveIntensity = d + (n - d) * k;
+  });
+  return grp;
+}
+
+export async function buildCSPlaza(ctx, root) {
   const byId = Object.fromEntries(ctx.data.buildings.filter((b) => CS_REPLACES.includes(b.id)).map((b) => [b.id, b]));
   const main = byId[MAIN];
   if (!main) return;
-  const walls = new GeoBuf(), roofs = new GeoBuf(), dome = new GeoBuf(), metal = new GeoBuf();
-  const lime = C(0xffffff), granite = C(0xd9cfc6);
-  // outline as a low plinth / connecting wings
-  extrudeOne({ ...main, h: 10, roof: 'flat' }, walls, roofs, { tint: lime, mech: false });
-  for (const id of CS_REPLACES) {
-    const b = byId[id];
-    if (!b || id === MAIN || id === 'w240255419' || id === 'w240255493') continue;
-    const tint = (b.col || '').toUpperCase() === '#BBBBCC' ? granite : lime;
-    const opts = { tint, mech: false };
-    if (id === 'w240255483') opts.rhDefault = 8;         // Romanesque bell tower, pyramidal cap
-    extrudeOne(b.roof === 'hipped' || b.roof === 'gabled' ? { ...b, rcol: '#6d6a66' } : b, walls, roofs, opts);
-  }
-  // ---- the great dome of the Extension
-  const db = byId.w240255419;
-  const dc = db ? polyCentroidArea(db.p) : { x: 349, z: -515 };
-  const R = 12.6, y0 = 22, yDrum = 29.5, yTop = 41.5;
-  // drum with engaged columns
-  walls.wall(circlePoly(dc.x, dc.z, R + 0.6, 32), y0, yDrum, lime, { u0: 0 });
-  roofs.flat(circlePoly(dc.x, dc.z, R + 1.3, 32), yDrum, C(0xd8d2c4));
-  roofs.wall(circlePoly(dc.x, dc.z, R + 1.3, 32), yDrum - 0.8, yDrum, C(0xe6e0d2));
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * Math.PI * 2;
-    const g = new THREE.CylinderGeometry(0.45, 0.5, yDrum - y0 - 0.8, 8);
-    g.translate(dc.x + Math.cos(a) * (R + 0.9), (y0 + yDrum - 0.8) / 2, dc.z + Math.sin(a) * (R + 0.9));
-    roofs.geom(g, C(0xf0eadc));
-  }
-  const prof = [];
-  for (let i = 0; i <= 12; i++) { const a = (i / 12) * Math.PI / 2; prof.push(new THREE.Vector2(Math.max(0.01, Math.cos(a) * R), yDrum + Math.sin(a) * (yTop - yDrum))); }
-  const dg = new THREE.LatheGeometry(prof, 32);
-  const uv = dg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 32, uv.getY(i));
-  dg.translate(dc.x, 0, dc.z);
-  dome.geom(dg, C(0xffffff));
-  // lantern
-  walls.wall(circlePoly(dc.x, dc.z, 2.3, 12), yTop - 0.5, yTop + 3.2, lime);
-  const lp = []; for (let i = 0; i <= 6; i++) { const a = (i / 6) * Math.PI / 2; lp.push(new THREE.Vector2(Math.max(0.01, Math.cos(a) * 2.7), yTop + 3.2 + Math.sin(a) * 2.2)); }
-  const lg = new THREE.LatheGeometry(lp, 12); lg.translate(dc.x, 0, dc.z); dome.geom(lg, C(0xffffff));
-  const fin = new THREE.CylinderGeometry(0.08, 0.25, 2.4, 6); fin.translate(dc.x, yTop + 6.6, dc.z); metal.geom(fin, C(0xd4b45a));
-  // portico on the plaza (east) side of the Extension: 6 columns + pediment
-  {
-    const ax = Math.cos(0.75), az = -Math.sin(0.75);           // outward direction toward the plaza (NE)
-    const tx = -az, tz = ax;
-    const px = dc.x + ax * 21, pz = dc.z + az * 21;
-    for (let i = 0; i < 6; i++) {
-      const o = (i - 2.5) * 3.2;
-      const g = new THREE.CylinderGeometry(0.6, 0.7, 14, 10);
-      g.translate(px + tx * o + ax * 2, 7 + 0.3, pz + tz * o + az * 2);
-      roofs.geom(g, C(0xf2ecdf));
-    }
-    const rot = Math.atan2(-az, ax);
-    const ent = new THREE.BoxGeometry(5, 2, 19); ent.rotateY(rot); ent.translate(px + ax * 1.5, 15.2, pz + az * 1.5); roofs.geom(ent, C(0xece6d8));
-    const ped = new THREE.BufferGeometry();
-    const hw = 9.8, top = 19.5, base = 16.2;
-    const P = (o, y, d) => [px + tx * o + ax * d, y, pz + tz * o + az * d];
-    const v = [...P(-hw, base, 4), ...P(hw, base, 4), ...P(0, top, 4), ...P(-hw, base, -1), ...P(0, top, -1), ...P(0, top, 4), ...P(-hw, base, -1), ...P(0, top, 4), ...P(-hw, base, 4),
-      ...P(hw, base, -1), ...P(hw, base, 4), ...P(0, top, 4), ...P(hw, base, -1), ...P(0, top, 4), ...P(0, top, -1)];
-    ped.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
-    ped.computeVertexNormals();
-    roofs.geom(ped, C(0xe8e2d4));
-    const step = new THREE.BoxGeometry(8, 0.6, 22); step.rotateY(rot); step.translate(px + ax * 2.5, 0.3, pz + az * 2.5); roofs.geom(step, C(0xcfc8bc));
-  }
-  const domeMat = new THREE.MeshStandardMaterial({ vertexColors: true, color: 0xe9e4da, roughness: 0.7, metalness: 0.05 });
-  const domeTex = drawTexture(256, 64, (g, W, H) => {
-    g.fillStyle = '#ebe6dc'; g.fillRect(0, 0, W, H);
-    g.fillStyle = 'rgba(0,0,0,0.12)'; for (let i = 0; i < 8; i++) g.fillRect(i * W / 8, 0, 3, H); // ribs
-  }, { repeat: [1 / 4, 1] });
-  domeMat.map = domeTex;
-  addHaze(domeMat, 0.5);
-  const cm = churchMaterial();
-  walls.toMesh(root, cm, { castShadow: true, receiveShadow: true, name: 'cs-church-walls' });
-  roofs.toMesh(root, roofMaterial(), { castShadow: true, receiveShadow: true, name: 'cs-church-roofs' });
-  dome.toMesh(root, domeMat, { castShadow: true, receiveShadow: true, name: 'cs-dome' });
-  const gm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.9 });
-  metal.toMesh(root, gm, { name: 'cs-finial' });
+  await buildChurch(ctx, root);
   ctx.colliders.addPolygon(main.p, 0, 22);
+  // the body above 22 m (square attic) and the drum / dome
+  ctx.colliders.addPolygon([local(-18.3, -18.3), local(18.3, -18.3), local(18.3, 18.3), local(-18.3, 18.3)], 22, 33);
+  ctx.colliders.addPolygon(circlePoly(CHURCH_O[0], CHURCH_O[1], 14.6, 24), 33, 57);
   landmarkLabel(ctx, { name: 'First Church of Christ Scientist', zh: '基督教科学派母堂', kind: 'landmark', priority: 2, teleport: { x: 452, z: -548, yaw: 1.88 } });
 
   // ---- reflecting pool

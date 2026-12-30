@@ -170,6 +170,10 @@ export async function build(ctx) {
   // r4: a second stencil mask at the basin floor: the terrain-r3 ground there is at -1.44, and from a camera below grade
   // (sunken landing, low Curry walk) a mask at y 0 does not project over it (a122: white ground plane over the landing)
   if (ctx.pits) for (const q of LM) { ctx.pits.add(q); ctx.pits.add(q, { y: (DL.basinF ?? -1.44) + 0.005 }); }
+  // thin-layer fix (owner shots 135/136): the planters are drawn lowered in the GLB, but the bed outlines lie partly outside
+  // LM, so the legacy ground-base sheet (y -0.05) stayed visible as a grey-green strip across SE_BED: cut it under every bed
+  // (stencil only; walkables / colliders unchanged)
+  if (ctx.pits) for (const b of Object.values(PLAN.beds)) ctx.pits.add(b);
   // terrain r3: inside the passage pit (DSC.gap, floor -1.44) this pit yields (its edge strip x > 112.1 is outside the court)
   // nothing outside the sunken landing / curved stair / ramp drops below the basin floor (no 7 cm dips where the court's
   // own height falls back to 0 off the paving, e.g. bed gaps at the corridor tip)

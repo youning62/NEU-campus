@@ -33,6 +33,25 @@ const ACORN_ST = new Set(['Forsyth Way', 'Leon Street', 'Speare Place', 'Hemenwa
 // NEU banner stretch on Huntington (Mapillary 1529475639240601 / 1733165185487518 / 1821012959350763, forsyth_612368916824809)
 const BANNER_X = [-330, 330];
 
+// owner shots 139 / 141 (2026-12-27): street lights the city survey puts where the model has no ground for them: under the
+// ISEC bridge and Columbus garage footbridge decks (the lantern stood up through the deck) and over the Southwest Corridor
+// rail cut (Ruggles -> the bridges), plus campus lamps whose base is far off the surface under it (sweep: pole base vs the
+// first surface below, |gap| > 0.3 m). Dropped at the source: no pole, no glass, no lamp head (night pools / halos) and no
+// collider. [x, z, why] in metres; matched within 0.6 m of the placed base.
+const DROP = [
+  [71.8, 204.1, 'under the ISEC bridge deck (y 4.46): lantern top through the deck (owner shot 139)'],
+  [204.1, 121.2, 'under the Columbus garage footbridge deck (y 3.6): head at 4.5'],
+  [208.9, 125.7, 'under the Columbus garage footbridge deck (y 3.6): head at 4.5'],
+  // owner shot 141: Green Line / Orange Line reservation lamps (survey points) that land over the Southwest Corridor cut
+  // between Ruggles and the ISEC / Columbus bridges: placed at the verge height 0.2 over the cut floor (-4.45)
+  [87.42, 261.29, 'over the rail cut (floor -4.45)'], [95.0, 252.7, 'over the rail cut'], [99.3, 261.3, 'over the rail cut'],
+  [107.0, 236.6, 'over the rail cut'], [118.9, 223.3, 'over the rail cut'], [131.4, 209.9, 'over the rail cut'], [143.6, 196.7, 'over the rail cut'],
+  // campus sweep (base vs first surface below, |gap| > 0.3 m): floating over sunken ground
+  [-64.0, 426.5, 'Ruggles: 1.43 m over the sunken floor (-1.23)'], [-53.7, 415.0, 'Ruggles: 1.43 m over the sunken floor'], [-41.5, 401.3, 'Ruggles: 1.43 m over the sunken floor'],
+  [326.97, -368.37, 'over the rail cut near Mass Ave (floor -3.91)'],
+];
+const dropAt = (x, z) => DROP.some(([dx, dz]) => Math.abs(dx - x) < 0.6 && Math.abs(dz - z) < 0.6);
+
 export async function build(ctx, S) {
   const t0 = performance.now();
   const { geo, SW_Y } = S;
@@ -66,7 +85,7 @@ export async function build(ctx, S) {
   const glowBands = (k) => [[k + 'GN', R_LN], [k + 'GF', R_LF]];
 
   const stats = { goose: 0, acorn: 0, cobra: 0, led: 0, banner: 0, hydrant: 0, meter: 0, kiosk: 0, belly: 0, bench: 0, rack: 0, hitch: 0,
-    bbStations: 0, bbDocks: 0, mastLum: 0, glVerge: 0, dropAtSignal: 0, lantern: 0, leonBollard: 0, mfaBanner: 0, phone: 0, repair: 0, compost: 0, bollard: 0, news: 0, ubox: 0, skipped: 0 };
+    bbStations: 0, bbDocks: 0, mastLum: 0, glVerge: 0, dropAtSignal: 0, lantern: 0, leonBollard: 0, mfaBanner: 0, phone: 0, repair: 0, compost: 0, bollard: 0, news: 0, ubox: 0, skipped: 0, dropped: 0 };
   const banners = [];
   const pathKinds = ['path', 'steps', 'sidewalk', 'crossing'];
   const onLawn = (x, z) => S.onPark(x, z);
@@ -100,6 +119,7 @@ export async function build(ctx, S) {
     return COBRA;
   }
   function addLamp(kind, x, y, z, ry, opts = {}) {
+    if (dropAt(x, z)) { stats.dropped++; S.lampGrid.add(x, z); return; }   // keeps its spacing claim: no fill-in lamp next to it
     furn.add(x, y, z, ry, opts.banner ? [['gooseBN', R_LN], ['gooseF', R_LF]] : lampBands(kind));
     glow.add(x, y, z, ry, glowBands(kind));
     const L = LAMP_INFO[kind];
@@ -206,6 +226,7 @@ export async function build(ctx, S) {
       const lx = c.ex - c.nx * 0.55, lz = c.ez - c.nz * 0.55;
       if ((!lastL || Math.hypot(lastL[0] - lx, lastL[1] - lz) > 21) && !banned(lx, lz, 0.4) && geo.junctionDist(lx, lz).d > 2 && S.crossClear(lx, lz) > 1.2 && geo.free(lx, lz, 0.4)) {
         const ry = Math.atan2(c.nx, c.nz);
+        if (dropAt(lx, lz)) { stats.dropped++; S.lampGrid.add(lx, lz); continue; }
         furn.add(lx, SW_Y, lz, ry, lampBands('lantern')); glow.add(lx, SW_Y, lz, ry, glowBands('lantern'));
         S.addLampHead(lx, SW_Y + 4.05, lz, 0); S.lampGrid.add(lx, lz); geo.occupy(lx, lz, 0.7); S.circ(lx, lz, 0.15, 5);
         lastL = [lx, lz]; stats.lantern++;

@@ -61,9 +61,14 @@ export function setWeatherQuality(level) {
 const SKIP_NAME = /glass|water|sky|lamp|glow|neon|sign|text|label|flag|screen|window|win\b|curtain|emissive|led|light/i;
 function factors(name) {
   const n = name || '';
+  // thin-layer fix (owner shot 138): the full-strength cover on planter mulch / soil read as a flat grey sheet lying in the
+  // raised beds (Snell / ISEC-bridge planters); the shrubs and lawns keep their snow
+  if (/mulch|soil|\bbed\b|planting/i.test(n) && !/grass|lawn|turf|hedge|shrub/i.test(n)) return [0, 1.0];
   if (/grass|lawn|turf|mulch|soil|bed|planting|hedge|shrub|gravel|roof|garden/i.test(n)) return [1.0, /roof/i.test(n) ? 0 : 1.0];
-  if (/road|asphalt|street|crosswalk|marking|lane|curb|busway|rail/i.test(n)) return [0.3, 0.25];
-  if (/pave|paving|sidewalk|walk|path|brick|sett|plaza|granite|concrete|ground|terrace|stair|step|court|deck/i.test(n)) return [0.5, 0.6];
+  // thin-layer fix (owner shot 137, 2026-12-27): the noise-masked cover on walked hard surfaces read as stray white sheets
+  // lying on the paths and decks (cleared / trodden in a snowy campus anyway): no snow cover there; litter (autumn) unchanged
+  if (/road|asphalt|street|crosswalk|marking|lane|curb|busway|rail/i.test(n)) return [0, 0.25];
+  if (/pave|paving|sidewalk|walk|path|brick|sett|plaza|granite|concrete|ground|terrace|stair|step|court|deck/i.test(n)) return [0, 0.6];
   if (/tree|bark|twig|leaf|bare|conifer|spruce/i.test(n)) return [0.85, 0];
   return [0.85, 0.3];
 }

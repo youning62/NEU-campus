@@ -7,6 +7,7 @@ import * as TX from './ground/textures.js';
 import { splitTris, DECAL_TILE_M } from './ground/geom2d.js';
 import * as GMark from './ground/markings/index.js';
 import * as GGreen from './ground/greenery.js';
+import { tagGround, splitSidewalks } from './lib/surfaces.js';
 
 export const replaces = [];
 // ?nomk=1: legacy paint instead of ground/markings (A/B perf checks)
@@ -173,6 +174,8 @@ export async function build(ctx) {
     dirt: std({ map: TX.speckleTexture([132, 114, 88], 0.3, 171, 4), color: 0xffffff }),
     rail: std({ map: TX.gravelTexture(), color: 0xffffff }),
   };
+  for (const [k, m] of Object.entries(M)) m.userData.libName = 'ground:' + k; // shared material library key (matEnhance.js); m.name stays empty (weather / season rules match names)
+  tagGround(ctx, M, ctx.data.roads); // ground-surface pass (lib/surfaces.js): sidewalk pavers, ballast, OSM path surfaces; high/ultra only
   macroize(M.base, macro, 140, 0.18, true);
   macroize(M.grass, macro, 45, 0.16, true);
   macroize(M.road, macro, 60, 0.12, true);
@@ -223,7 +226,7 @@ export async function build(ctx) {
   layer('road', plan.road, Y.road, M.road);
   layer('path', plan.path, Y.path, M.path);
   layer('plaza', plan.plaza, Y.path, M.plaza);
-  layer('sidewalk', plan.sidewalk, Y.sidewalk, M.sidewalk);
+  splitSidewalks(ctx, layer('sidewalk', plan.sidewalk, Y.sidewalk, M.sidewalk), ctx.data.roads); // OSM sidewalk surface per face (lib/surfaces.js)
   layer('yard', plan.yard || [], Y.sidewalk, M.yard);
   // rebuilt streets with light concrete sidewalks (Forsyth St, Columbus Ave by ISEC/EXP): see plan.js CONC
   layer('sidewalk-conc', plan.sidewalkConc || [], Y.sidewalk, M.sidewalkConc);
