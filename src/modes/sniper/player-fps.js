@@ -18,14 +18,14 @@ export const SENS = { base: 0.0022 };
  *  setOverride(code, null). 2, 3 and Q are the same knife key (from the rifle: the last knife; on a knife: the next
  *  one). Held keys (move, crouch, walk, Tab / ` scoreboard) are read with input.has(). */
 export const KEYMAP = Object.freeze({
-  KeyE: 'ads', Digit1: 'rifle', Digit2: 'knife', Digit3: 'knife', KeyQ: 'knife', KeyR: 'reload', KeyF: 'inspect', Space: 'jump', KeyH: 'help',
+  KeyE: 'ads', Digit1: 'rifle', Digit2: 'knife', Digit3: 'knife', KeyQ: 'quick', KeyR: 'reload', KeyF: 'inspect', Space: 'jump', KeyH: 'help',
 });
 
 /** keyboard / mouse state with edge events. dom = canvas. captureTab(): true while Tab belongs to the scoreboard
  *  (a match is on: not in the lobby), so the campus menu does not open on it then (the menu stays on M). */
 export function createInput(dom, { isActive, onKeyDown, captureTab = () => false } = {}) {
   const keys = new Set();
-  const edges = [];        // queued discrete events: 'fire', 'alt', 'ads', 'rifle', 'knife', 'reload', 'wheel+1', 'wheel-1', 'inspect', 'jump', 'help' (+ overrides)
+  const edges = [];        // queued discrete events: 'fire', 'alt', 'ads', 'rifle', 'knife', 'quick', 'reload', 'wheel+1', 'wheel-1', 'inspect', 'jump', 'help' (+ overrides)
   const st = { lmb: false, rmb: false, dx: 0, dy: 0, hasMouse: false, locked: false };
   const owned = new Set(['KeyE', 'KeyF', 'KeyQ', 'Backquote', 'KeyH', 'Digit1', 'Digit2', 'Digit3', 'KeyC', 'Space', 'ControlLeft', 'ControlRight', 'KeyR']);
   const quiet = new Set(['KeyH', 'KeyF', 'KeyE', 'KeyC', 'KeyQ', 'KeyR', 'Backquote']); // the walking player / campus HUD never sees these

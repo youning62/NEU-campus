@@ -7,10 +7,10 @@
 //   hit(head)   crisp confirmation tick; kill() a two-note chime with a low thump; knife swish / stab / draw.
 //   reload(ph)  magazine out ('out': latch click + slide), in ('in': push + seat clack), the bolt ('bolt': a quicker
 //               cycle that matches the reload track).
-//   knife       knife-foley.js on its own dry chain: knife-vm schedules each deploy / inspect sound on the audio
+//   knife       knives/knife-audio-engine.js (KnifeAudioEngine): the knife modules' sounds, scheduled on the audio
 //               clock so it lands on its animation frame.
 // Positional sounds (other players' shots) are panned and attenuated by distance.
-import { makeKnifeFoley } from './knife-foley.js';
+import { createKnifeAudioEngine } from './knives/knife-audio-engine.js';
 
 export function createAudio({ mute = false } = {}) {
   let ac = null;
@@ -68,10 +68,9 @@ export function createAudio({ mute = false } = {}) {
     o.connect(g).connect(dst); o.start(t0); o.stop(t0 + dur + 0.05);
   }
   const now = () => ac.currentTime + 0.005;
-  // knife foley: one fixed chain (mostly dry, a little room), sounds scheduled at exact times by knife-vm
-  const kdry = ac.createGain(); kdry.gain.value = 0.9; kdry.connect(master);
-  { const s = ac.createGain(); s.gain.value = 0.1; kdry.connect(s).connect(conv); }
-  const knife = makeKnifeFoley(ac, kdry, noiseBuf);
+  // knife foley: the KnifeAudioEngine (voice pool, detune, pan, light compression, short room, soft top end) into the
+  // master; the knife modules register their sounds, their rig animators schedule them at exact times
+  const knife = createKnifeAudioEngine(ac, master, { noiseBuf });
   function boltAt(t, k = 1) {
     const d = out(null, 0.12, 0);
     // cla-: handle lifts + bolt pulls back

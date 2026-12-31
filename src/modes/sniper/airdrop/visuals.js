@@ -167,9 +167,10 @@ export function createAirdropVisuals(sys) {
   }
   function setVMGold(rootObj) {
     if (vmGoldRoot === rootObj) return;
-    if (vmGoldRoot) restoreMaterials(vmGoldRoot);
+    // a knife module set (viewmodel.weaponRoot() while a knife is held) swaps its own knife meshes losslessly
+    if (vmGoldRoot) { if (vmGoldRoot.setGoldenOverride) vmGoldRoot.setGoldenOverride(false); else restoreMaterials(vmGoldRoot); }
     vmGoldRoot = rootObj;
-    if (rootObj) swapMaterials(rootObj, goldVM, { filter: weaponOnly });
+    if (rootObj) { if (rootObj.setGoldenOverride) rootObj.setGoldenOverride(true, goldVM); else swapMaterials(rootObj, goldVM, { filter: weaponOnly }); }
   }
 
   // ---- x-ray: ghost copies of the enemies' body segments (shared geometry, one red material), depth test off

@@ -1,48 +1,49 @@
-// 狙击对局 Sniper Duel — rigged first-person knife arm (Blender-built GLB, three AnimationMixer).
-//
-// assets/modes/sniper/sniper-viewmodel.glb (built headless by tools/blender/sniper_viewmodel.py from
-// knife-anim.json) holds one skinned arm + glove, the three knives parented to their bones and one action per clip.
-// It is parsed lazily when the mode starts (the bytes ride inside game.js, so file:// works) and disposed on exit.
+// 狙击对局 Sniper Duel — shared rig animator for one knife GLB built by tools/blender/knives/<knife>.py (skinned arm +
+// glove + the knife's bones under 'Weapon', one action per clip). Knife modules call createRigKnife() from load() and
+// delegate their contract methods to it; knife-specific procedural layers go in hooks.afterMix (e.g. the karambit
+// ring pin). Shared, read-only for the knife owners.
 //
 // Per frame, on top of the sim's knife state (anim / variant / seq / clip time):
 //   1. layer stack: every clip change cross-fades from the CURRENT blended pose (weights captured at the moment of
 //      the change, smoothstep ramp, weights always sum to 1, so the bind pose never leaks in). Spam just
 //      re-captures: no pops, no T-pose. An outgoing layer coasts: it keeps its speed at the cut and slows to a stop
 //      as it fades, and every bone blends along the arc that stays continuous (no shortest-arc flip mid-spin).
-//   2. knife swap: a different knife only appears after the old one has been stowed off-screen (its deploy's
-//      first frame is the stow pose), so the swap is never visible.
+//   2. stow: 'stow' blends into the deploy's first frame (below the screen) and then hides the rig; the knife manager
+//      shows another knife only after that, so a swap is never visible.
 //   3. lock spring: every lock event kicks a damped spring on the wrist (dip down-right, spring back), tune
-//      overshoot / settleHz / settleDamp.
-//   4. weapon follower: inside a clip's "free" windows (the knife is airborne) the Weapon bone trails its keyed
-//      path by tune lagFrames.
-//   5. karambit pin: the ring centre is re-pinned onto the index tip after blending (0 mm error, even mid-blend).
-//   6. foley: events are scheduled on the WebAudio clock with a lookahead, at now + real time until the event
-//      (flip-window time warp included), so a lock click lands on its frame; cancelled clips stop their pending
-//      sounds.
-import * as THREE from 'three';
-import VM_GLB from '../../../assets/modes/sniper/sniper-viewmodel.glb';
-import ANIM from '../../../assets/modes/sniper/knife-anim.json';
-import { getGLTFLoader } from '../../world/lib/glb.js';
-import { CLIPS, TUNE, KNIFE_KEYS, clipName, clipRate, advanceClip, realBetween, freeWeight, eventTime } from './knife-anim.js';
+//      overshoot / settleHz / settleDamp; hooks.onLock(event) fires at the same moment (camera micro-punch).
+//   4. weapon follower: inside a clip's "free" windows (the knife is airborne) the Weapon bone trails its keyed path
+//      by tune lagFrames.
+//   5. hooks.afterMix(ctx): knife-specific procedural layers after blending (ctx = { bones, rig, rigInv, dt, target,
+//      THREE }).
+//   6. foley: events are scheduled on the WebAudio clock with a look-ahead, at now + real time until the event
+//      (flip-window time warp included), so a lock click lands on its frame; a cancelled clip drops its sounds that
+//      have not started (KnifeAudioEngine handles: started voices decay naturally).
+import { CLIPS, TUNE, clipName, clipRate, advanceClip, realBetween, freeWeight, eventTime } from '../knife-anim.js';
+import { getGLTFLoader } from '../../../world/lib/glb.js';
 
-const KNIFE_MESHES = { M9: ['Knife_M9'], BF: ['Knife_BF_Blade', 'Knife_BF_Safe', 'Knife_BF_Bite'], KB: ['Knife_KB'] };
-const PROBE = ['Shoulder', 'Forearm', 'Hand', 'Weapon', 'Index1', 'Index2', 'Index3', 'IndexTip', 'Middle1', 'Middle2', 'Middle3',
-  'Ring1', 'Ring2', 'Ring3', 'Pinky1', 'Pinky2', 'Pinky3', 'Thumb1', 'Thumb2', 'ThumbTip', 'M9_Root', 'M9_BladeBase', 'M9_Tip',
-  'SafeHandle_Root', 'Blade', 'BiteHandle', 'BF_BladeBase', 'BF_Tip', 'Karambit_Root', 'KB_BladeBase', 'KB_Mid', 'KB_Tip'];
 const MAX_LAYERS = 6;
 const smooth = (x) => x * x * (3 - 2 * x); // cross-fade curve (peak slope 1.5: a fast target clip never spikes)
-const DIP_AXIS = new THREE.Vector3(0.25, 0, 1).normalize(); // wrist dip: knife tip tips down-right
-const DIP_DROP = new THREE.Vector3(0.002, -0.008, 0);        // and the fist drops a little (per rad of dip / 0.07)
-const FOLLOW_MAX = 0.012;                                    // m, largest weapon-follower offset (airborne knife)
+const FOLLOW_MAX = 0.012;                   // m, largest weapon-follower offset (airborne knife)
 
 /**
- * opts: { renderer, ctx, M(color, {metal, rough}) -> material (owned by the caller), arm: {sleeve, glove, cuff}
- *         materials (shared with the rifle arms), foley: { now(), play(snd, when, {dur}) -> {stop()} } | null }
+ * opts: { THREE, renderer, bytes (Uint8Array GLB) | gltf (already parsed), key: 'M9'|'BF'|'KB', idx (knife index),
+ *         M(color, {metal, rough}) -> material, arm: { sleeve, glove, cuff } (shared arm materials),
+ *         materials: { name: [hex, metal, rough] } (anim.json materials), engine (KnifeAudioEngine | null),
+ *         knifeMeshNames: [mesh names of the knife parts], hooks: { afterMix(ctx), onLock(event, clip), onEvent(event, clip) },
+ *         dip: { axis: [x, y, z], drop: [x, y, z], kick: 5.5 } (lock spring shape) }
  */
-export async function createKnifeVM({ ctx, M, arm, foley = null }) {
-  const bytes = VM_GLB;
-  const gltf = await getGLTFLoader(ctx).parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '');
-  const root = new THREE.Group(); root.name = 'knife-vm';
+export async function createRigKnife(opts) {
+  const { THREE, M, arm, engine = null, key, idx, hooks = {} } = opts;
+  const DIP_AXIS = new THREE.Vector3(...(opts.dip?.axis || [0.25, 0, 1])).normalize(); // wrist dip: knife tip tips down-right
+  const DIP_DROP = new THREE.Vector3(...(opts.dip?.drop || [0.002, -0.008, 0]));        // and the fist drops (per rad / 0.07)
+  const LOCK_KICK = opts.dip?.kick ?? 5.5;
+  let gltf = opts.gltf;
+  if (!gltf) {
+    const b = opts.bytes;
+    gltf = await getGLTFLoader({ THREE, renderer: opts.renderer }).parseAsync(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), '');
+  }
+  const root = new THREE.Group(); root.name = `knife-rig-${key}`;
   const rig = gltf.scene; root.add(rig);
   const bones = {};
   const meshes = [];
@@ -52,7 +53,7 @@ export async function createKnifeVM({ ctx, M, arm, foley = null }) {
     const n = (name || '').replace(/\.\d+$/, '');
     if (arm[n]) return arm[n];
     if (!mats[n]) {
-      const d = ANIM.materials[n] || ['#ff00ff', 0, 0.6];
+      const d = opts.materials?.[n] || ['#ff00ff', 0, 0.6];
       mats[n] = M(d[0], { metal: d[1], rough: d[2] }); mats[n].name = n;
     }
     return mats[n];
@@ -67,12 +68,11 @@ export async function createKnifeVM({ ctx, M, arm, foley = null }) {
     }
   });
   for (const m of oldMats) m.dispose();
-  const knifeMeshes = KNIFE_KEYS.map((K) => KNIFE_MESHES[K].map((n) => rig.getObjectByName(n)).filter(Boolean));
+  const knifeMeshes = (opts.knifeMeshNames || []).map((n) => rig.getObjectByName(n)).filter(Boolean);
   const armMeshes = meshes.filter((m) => m.isSkinnedMesh);
-  const showKnife = (i) => knifeMeshes.forEach((list, k) => list.forEach((m) => (m.visible = k === i)));
 
   // bones the procedural layers edit after the mixer (their keyed values are restored before every mixer update)
-  const keyed = ['Hand', 'Weapon', 'Karambit_Root'].filter((n) => bones[n])
+  const keyed = ['Hand', 'Weapon', ...(opts.extraKeyed || [])].filter((n) => bones[n])
     .map((n) => ({ b: bones[n], p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3(), ok: false }));
 
   // ---- mixer + action pool (a clip can run in two layers at once, e.g. an inspect restart): clones on demand
@@ -80,11 +80,18 @@ export async function createKnifeVM({ ctx, M, arm, foley = null }) {
   const clipSrc = Object.fromEntries(gltf.animations.map((c) => [c.name, c]));
   const allClips = [...gltf.animations];
   const pool = {};
+  const warned = new Set();
+  function srcClip(name) {
+    if (clipSrc[name]) return name;
+    const fb = `${key}_idle`;
+    if (!warned.has(name)) { warned.add(name); console.warn(`[knives] ${key}: clip ${name} is not in the GLB, using ${fb}`); }
+    return fb;
+  }
   function takeAction(name) {
     const list = pool[name] || (pool[name] = []);
     let a = list.find((x) => !x._kvBusy);
     if (!a) {
-      const src = clipSrc[name];
+      const src = clipSrc[srcClip(name)];
       const clip = list.length ? src.clone() : src;
       if (clip !== src) allClips.push(clip);
       a = mixer.clipAction(clip);
@@ -98,14 +105,13 @@ export async function createKnifeVM({ ctx, M, arm, foley = null }) {
   }
   function freeAction(a) { a.stop(); a._kvBusy = false; }
   // three blends quaternions along the shortest arc, so a toss / flip / spin that keeps running under a cross-fade
-  // flips to the other side the moment it passes 180 degrees from the incoming pose (a one-frame jump of up to half a
-  // turn). Here every layer's sample keeps the sign of its own sample of the frame before (a layer that has just
-  // started takes the sign of the bone's rotation on screen, i.e. it joins on the shortest arc from the pose shown)
-  // and the layers are blended along the arc that joins those samples, so the blend is as continuous as the layers.
-  let curAction = null; // the action whose samples the property mixers are accumulating
+  // flips to the other side the moment it passes 180 degrees from the incoming pose. Here every layer's sample keeps
+  // the sign of its own sample of the frame before (a layer that has just started takes the sign of the bone's
+  // rotation on screen) and the layers are blended along the arc that joins those samples.
+  let curAction = null;
   function trackAction(a) { const up = a._update; a._update = function (t, dt, dir, acc) { curAction = this; return up.call(this, t, dt, dir, acc); }; }
   const _ref = new Float64Array(4), _r = new Float64Array(4);
-  function slerpInto(buf, o, q, t) { // buf[o..o+4) := slerp(buf[o..o+4), q, t) along the arc that joins them as given
+  function slerpInto(buf, o, q, t) {
     const cos = Math.max(-1, Math.min(1, buf[o] * q[0] + buf[o + 1] * q[1] + buf[o + 2] * q[2] + buf[o + 3] * q[3]));
     const th = Math.acos(cos), s = Math.sin(th);
     const wa = s > 1e-6 ? Math.sin((1 - t) * th) / s : 1 - t, wb = s > 1e-6 ? Math.sin(t * th) / s : t;
@@ -118,7 +124,7 @@ export async function createKnifeVM({ ctx, M, arm, foley = null }) {
     const node = pm.binding?.node;
     if (pm._kvCoherent || pm.valueSize !== 4 || pm.binding?.parsedPath?.propertyName !== 'quaternion' || !node?.quaternion) return;
     pm._kvCoherent = true;
-    const plain = pm.accumulate, prev = new Map(); // action -> { gen, q }: its sample of the frame before
+    const plain = pm.accumulate, prev = new Map();
     pm.accumulate = function (accuIndex, weight) {
       const a = curAction;
       if (!a) return plain.call(this, accuIndex, weight);
@@ -139,13 +145,10 @@ export async function createKnifeVM({ ctx, M, arm, foley = null }) {
   const layers = []; // { name, clip, action, w, w0, t, paused, seq, held, rate, r0, adv }
   let target = null;
   const fade = { t: 1, dur: 1 };
+  const stats = { transitions: 0, maxLayers: 1, late: 0, scheduled: 0, stopped: 0, log: [], shows: 0, stows: 0 };
   function transition(name, dur, { t0 = 0, paused = false, seq = -1 } = {}) {
-    // an outgoing layer coasts: a deploy / inspect under way plays on at its current speed and slows to a stop as it
-    // fades (no velocity jump at the cut, and a fast segment just after the cut never plays at full speed under the
-    // blend). One the sim was still holding at its first frame (the switch delay before a deploy) stays held: it must
-    // not start its deploy only to fade out (a switch spam faster than the switch delay)
     for (const l of layers) { l.w0 = l.w; l.r0 = l.rate; if (l.held) l.paused = true; }
-    const l = { name, clip: CLIPS[name], action: takeAction(name), w: 0, w0: 0, t: t0, paused, seq, held: false, rate: 1, r0: 1, adv: 0 };
+    const l = { name, clip: CLIPS[name] || CLIPS[`${key}_idle`], action: takeAction(name), w: 0, w0: 0, t: t0, paused, seq, held: false, rate: 1, r0: 1, adv: 0 };
     layers.push(l); target = l;
     if (layers.length > MAX_LAYERS) { // drop the faintest old layers, renormalise what is left
       layers.sort((a, b) => (a === target) - (b === target) || b.w0 - a.w0);
@@ -167,34 +170,24 @@ export async function createKnifeVM({ ctx, M, arm, foley = null }) {
     const s = fade.dur > 0 ? smooth(Math.min(1, fade.t / fade.dur)) : 1;
     for (const l of layers) {
       l.w = l === target ? l.w0 + (1 - l.w0) * s : l.w0 * (1 - s);
-      const r = l === target ? 1 : l.r0 * (1 - s); // outgoing clip-time rate (trapezoid step over the frame)
+      const r = l === target ? 1 : l.r0 * (1 - s);
       l.adv = dt * 0.5 * (l.rate + r); l.rate = r;
     }
     if (s >= 1 && layers.length > 1) settle();
   }
 
   // ---- state
-  const st = {
-    shown: null,          // knife index whose mesh is visible (null: rig hidden)
-    stowing: false,       // fading into the shown knife's stow pose before a swap / hide
-    lastSeq: -1,
-    spring: { x: 0, v: 0 },
-    fol: { p: new THREE.Vector3(), init: false },
-    prevT: 0, prevClip: null,
-  };
-  const stats = { transitions: 0, maxLayers: 1, late: 0, scheduled: 0, stopped: 0, log: [], swaps: 0 };
+  const st = { shown: false, stowing: false, lastSeq: -1, spring: { x: 0, v: 0 }, fol: { p: new THREE.Vector3(), init: false }, prevT: 0, prevClip: null };
   const sched = { key: null, done: new Set(), pending: [], startT: 0 };
-  root.visible = false; showKnife(-1);
-
-  function stowName(i) { return `${KNIFE_KEYS[i]}_deploy`; }
+  root.visible = false;
+  const stowName = `${key}_deploy`;
   function simTime(kn, clip, tExtra, animSpeed) {
-    const t = Math.max(0, kn.t);
     if (kn.t < 0) return 0;
-    const v = advanceClip(clip, t, tExtra, animSpeed);
+    const v = advanceClip(clip, Math.max(0, kn.t), tExtra, animSpeed);
     return clip.loop ? v : Math.min(clip.dur, v);
   }
   function enterSim(kn, blend) {
-    const name = clipName(kn.idx, kn.anim, kn.variant);
+    const name = clipName(idx, kn.anim, kn.variant);
     transition(name, blend, { t0: Math.max(0, kn.t), seq: kn.seq });
     st.lastSeq = kn.seq;
   }
@@ -202,47 +195,35 @@ export async function createKnifeVM({ ctx, M, arm, foley = null }) {
   const _m = new THREE.Matrix4(), _mi = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3();
   const _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _p2 = new THREE.Vector3(), _v = new THREE.Vector3();
 
-  /**
-   * f: { kn (knife sim state), want: 'knife' | 'stow', dt, tExtra, animSpeed, pos: [x,y,z], rot: [x,y,z] (rig
-   *      placement: the viewmodel's sway / bob / kick offsets) }
-   */
+  /** f: { kn (knife sim state), want: 'knife' | 'stow', dt, tExtra, animSpeed } */
   function update(f) {
     const kn = f.kn, dt = Math.max(0, f.dt || 0), animSpeed = f.animSpeed ?? 1;
-    rig.position.set(f.pos?.[0] || 0, f.pos?.[1] || 0, f.pos?.[2] || 0);
-    rig.rotation.set(f.rot?.[0] || 0, f.rot?.[1] || 0, f.rot?.[2] || 0, 'YXZ');
     // ---- what should be on screen
     if (f.want !== 'knife') {
-      if (st.shown === null) return;
-      if (!st.stowing) { st.stowing = true; transition(stowName(st.shown), TUNE.blend.switch / animSpeed, { paused: true }); stopPending(); }
-    } else if (st.shown === null) { // coming from the rifle / spawn: the deploy starts at its stow frame, no blend
-      st.shown = kn.idx; showKnife(kn.idx); root.visible = true; st.stowing = false; stats.swaps++;
-      enterSim(kn, 0); st.fol.init = false;
-    } else if (kn.idx !== st.shown) {
-      if (!st.stowing) { st.stowing = true; transition(stowName(st.shown), TUNE.blend.switch / animSpeed, { paused: true }); stopPending(); }
-    } else if (kn.seq !== st.lastSeq) {
+      if (!st.shown) return;
+      if (!st.stowing) { st.stowing = true; stats.stows++; transition(stowName, TUNE.blend.switch / animSpeed, { paused: true }); stopPending(); }
+    } else if (!st.shown) { // coming from the rifle / another knife: the deploy starts at its stow frame, no blend
+      st.shown = true; root.visible = true; st.stowing = false; stats.shows++;
+      enterSim(kn, 0); st.fol.init = false; st.spring.x = st.spring.v = 0;
+    } else if (kn.seq !== st.lastSeq || st.stowing) { // a new state, or back to this knife while it was stowing
       st.stowing = false;
       const kind = kn.blendKind || 'attack';
       enterSim(kn, (TUNE.blend[kind] ?? TUNE.blend.attack) / animSpeed);
     }
     // ---- weights + layer times
     stepWeights(dt);
-    if (st.stowing && target.paused && layers.length === 1) { // fully stowed (off-screen)
-      if (f.want !== 'knife') { st.shown = null; st.stowing = false; root.visible = false; showKnife(-1); return; }
-      st.shown = kn.idx; showKnife(kn.idx); st.stowing = false; stats.swaps++; st.fol.init = false;
-      const deploy = kn.anim === 'draw';
-      enterSim(kn, deploy ? 0 : TUNE.blend.attack / animSpeed);
-      stepWeights(0);
+    if (st.stowing && target.paused && layers.length === 1 && f.want !== 'knife') { // fully stowed (off-screen)
+      st.shown = false; st.stowing = false; root.visible = false; return;
     }
     for (const l of layers) {
-      if (l === target && !l.paused && l.seq === kn.seq && kn.idx === st.shown) { l.t = simTime(kn, l.clip, f.tExtra || 0, animSpeed); l.held = kn.t < 0; }
+      if (l === target && !l.paused && l.seq === kn.seq) { l.t = simTime(kn, l.clip, f.tExtra || 0, animSpeed); l.held = kn.t < 0; }
       else if (!l.paused) l.t = l.clip.loop ? advanceClip(l.clip, l.t, l.adv, animSpeed) : Math.min(l.clip.dur, advanceClip(l.clip, l.t, l.adv, animSpeed));
       const a = l.action, d = l.clip.dur;
       a.time = l.clip.loop ? l.t % d : Math.min(l.t, d - 1e-5);
       a.setEffectiveWeight(l.w);
     }
     // three's PropertyMixer only writes a bone when its blended value changed since the last update, so a bone the
-    // procedural layers moved last frame keeps that edit while its clip value is static (the edits would pile up):
-    // put the keyed values back first
+    // procedural layers moved last frame keeps that edit while its clip value is static: put the keyed values back
     for (const k of keyed) if (k.ok) { k.b.position.copy(k.p); k.b.quaternion.copy(k.q); k.b.scale.copy(k.s); }
     mixer.update(0);
     for (const k of keyed) { k.p.copy(k.b.position); k.q.copy(k.b.quaternion); k.s.copy(k.b.scale); k.ok = true; }
@@ -251,7 +232,6 @@ export async function createKnifeVM({ ctx, M, arm, foley = null }) {
     _mi.copy(rig.matrixWorld).invert();
     const tc = target.t, clip = target.clip, tk = TUNE.knife[clip.knife];
     const live = !target.paused && target.seq === kn.seq;
-    // foley + lock kicks
     if (live) scheduleFoley(clip, tc, dt, animSpeed, kn);
     // lock spring (substepped: settleHz up to ~12 Hz stays stable at 20 fps)
     const sp = st.spring, w0 = 2 * Math.PI * tk.settleHz, z = tk.settleDamp;
@@ -259,7 +239,6 @@ export async function createKnifeVM({ ctx, M, arm, foley = null }) {
     for (let i = 0; i < n; i++) { const h = dt / n; sp.v += (-w0 * w0 * sp.x - 2 * z * w0 * sp.v) * h; sp.x += sp.v * h; }
     const hand = bones.Hand;
     if (hand && Math.abs(sp.x) > 1e-5) {
-      // camera-space dip applied to the wrist: q_local' = (P^-1 * Qdip * P) * q_local, P = parent world (rig space)
       hand.parent.updateWorldMatrix(true, false);
       _m.multiplyMatrices(_mi, hand.parent.matrixWorld).decompose(_p, _q, _s);
       _q2.setFromAxisAngle(DIP_AXIS, -sp.x);
@@ -269,13 +248,12 @@ export async function createKnifeVM({ ctx, M, arm, foley = null }) {
       hand.position.add(_v);
       hand.updateMatrixWorld(true);
     }
-    // weapon follower in free windows (knife airborne): its position trails the keyed path by lagFrames
-    // (exponential, offset clamped to FOLLOW_MAX), its spin stays exactly as keyed
+    // weapon follower in free windows (knife airborne)
     const wb = bones.Weapon;
     const wf = live ? freeWeight(clip, tc) * target.w : 0;
     if (wb) {
       wb.updateWorldMatrix(true, false);
-      _p.setFromMatrixPosition(wb.matrixWorld).applyMatrix4(_mi); // rig space
+      _p.setFromMatrixPosition(wb.matrixWorld).applyMatrix4(_mi);
       const fo = st.fol;
       if (!fo.init || wf <= 0) { fo.p.copy(_p); fo.init = true; }
       else {
@@ -288,36 +266,30 @@ export async function createKnifeVM({ ctx, M, arm, foley = null }) {
         wb.updateMatrixWorld(true);
       }
     }
-    // karambit: ring centre back onto the index tip (after blending + procedural layers)
-    const kr = bones.Karambit_Root, tip = bones.IndexTip;
-    if (kr && tip) {
-      tip.updateWorldMatrix(true, false); kr.parent.updateWorldMatrix(true, false);
-      _p.setFromMatrixPosition(tip.matrixWorld);
-      kr.position.copy(kr.parent.worldToLocal(_p));
-      kr.updateMatrixWorld(true);
-    }
+    hooks.afterMix?.({ bones, rig, rigInv: _mi, dt, target, live, THREE });
     st.prevT = tc; st.prevClip = target;
   }
 
   // ---- foley scheduler
   function stopPending() {
-    const now = foley ? foley.now() : 0;
-    for (const p of sched.pending) if (p.when > now + 0.002 && p.handle) { p.handle.stop(); stats.stopped++; }
+    for (const p of sched.pending) if (p.handle && p.handle.cancel()) stats.stopped++;
     sched.pending.length = 0;
   }
   function scheduleFoley(clip, tc, dt, animSpeed, kn) {
-    const key = target;
-    if (sched.key !== key) { // a new clip instance: drop what the old one still had queued
-      stopPending(); sched.key = key; sched.done = new Set(); sched.startT = tc;
-      for (const e of clip.events) if (eventTime(e) < tc - 1e-6) sched.done.add(e.i); // entered mid-clip: skipped, not late
+    const k = target;
+    if (sched.key !== k) { // a new clip instance: drop what the old one still had queued (not started yet)
+      stopPending(); sched.key = k; sched.done = new Set(); sched.startT = tc;
+      for (const e of clip.events) if (eventTime(e) < tc - 1e-6) sched.done.add(e.i); // entered mid-clip: skipped
     }
-    const now = foley ? foley.now() : performance.now() / 1000;
+    const now = engine ? engine.now() : performance.now() / 1000;
     const look = Math.max(1 / 60, 1.5 * dt);
     const rate = clipRate(clip, tc, animSpeed);
     for (const e of clip.events) {
       const te = eventTime(e);
-      // lock kick at the visual moment
-      if (e.lock && st.prevClip === key && st.prevT < te && te <= tc) st.spring.v += 5.5 * TUNE.knife[clip.knife].overshoot;
+      if (st.prevClip === k && st.prevT < te && te <= tc) { // the visual moment
+        if (e.lock) { st.spring.v += LOCK_KICK * TUNE.knife[clip.knife].overshoot; hooks.onLock?.(e, clip); }
+        hooks.onEvent?.(e, clip);
+      }
       if (sched.done.has(e.i) || e.snd === 'hit') continue;
       let late = false, delay;
       if (te < tc - 1e-6) { late = true; delay = 0; }
@@ -326,32 +298,45 @@ export async function createKnifeVM({ ctx, M, arm, foley = null }) {
       sched.done.add(e.i);
       if (late) stats.late++;
       const when = now + delay;
-      const handle = foley ? foley.play(e.snd, when, { dur: e.dur / Math.max(0.05, rate), knife: clip.knife }) : null;
+      const handle = engine ? engine.play(e.snd, when, { knife: key, dur: e.dur / Math.max(0.05, rate), rate, gain: e.gain, anim: kn.anim, variant: kn.variant }) : null;
       sched.pending.push({ when, handle });
-      if (sched.pending.length > 16) sched.pending.shift();
+      if (sched.pending.length > 24) sched.pending.shift();
       stats.scheduled++;
       stats.log.push({ snd: e.snd, clip: clip.name, seq: kn.seq, te: +te.toFixed(4), tc: +tc.toFixed(4), delay: +delay.toFixed(4), late, lock: e.lock });
       if (stats.log.length > 200) stats.log.shift();
     }
   }
 
+  // ---- gold override (knife meshes only; the arm keeps sleeve / glove / cuff)
+  const goldOrig = new Map();
+  function setGold(on, goldMat) {
+    if (on) {
+      for (const m of knifeMeshes) {
+        if (!goldOrig.has(m)) goldOrig.set(m, m.material);
+        m.material = Array.isArray(goldOrig.get(m)) ? goldOrig.get(m).map(() => goldMat) : goldMat;
+      }
+    } else {
+      for (const [m, mat] of goldOrig) m.material = mat;
+      goldOrig.clear();
+    }
+  }
+
   return {
-    root, bones, meshes, armMeshes, st, stats, update,
-    /** true while nothing of the knife rig is on screen */
+    root, rig, bones, meshes, knifeMeshes, armMeshes, st, stats, mixer, update, setGold,
+    get stowed() { return !st.shown; },
     get hidden() { return !root.visible; },
-    /** current pose of the probe bones in rig space (camera space before sway): { name: Matrix4 elements } */
-    probe() {
+    /** current pose of named bones in rig space: { name: Matrix4 elements } */
+    probe(names = Object.keys(bones)) {
       rig.updateMatrixWorld(true); _mi.copy(rig.matrixWorld).invert();
       const out = {};
-      for (const n of PROBE) { const b = bones[n]; if (b) out[n] = _m.multiplyMatrices(_mi, b.matrixWorld).toArray(); }
+      for (const nm of names) { const b = bones[nm]; if (b) out[nm] = _m.multiplyMatrices(_mi, b.matrixWorld).toArray(); }
       return out;
     },
-    /** world-space pose of a bone relative to the camera (for the tests / screen checks) */
     layerInfo: () => layers.map((l) => ({ name: l.name, w: +l.w.toFixed(4), t: +l.t.toFixed(4), paused: l.paused })),
-    /** the held knife's subtree (arm meshes inside are filtered by name / material by the caller) */
-    weaponRoot: () => rig,
+    clipNames: () => Object.keys(clipSrc),
     dispose() {
       stopPending();
+      setGold(false);
       mixer.stopAllAction();
       for (const c of allClips) mixer.uncacheClip(c);
       mixer.uncacheRoot(rig);

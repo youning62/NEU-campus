@@ -1,38 +1,65 @@
-// 狙击对局 Sniper Duel — knife clip table (shared by the knife sim, the rigged viewmodel and the tuning panel).
+// 狙击对局 Sniper Duel — knife clip table + clip-time maths (shared by the knife state machine, the knife modules,
+// the shared rig animator and the debug panel). No knife data lives here: every knife module owns its clips in
+// assets/modes/sniper/knives/<id>/anim.json and hands them over with registerKnifeMeta() (knives/registry.js does it
+// for the three knives). Shared timing (blends, rare chance, sound offsets, the deploy -> inspect gate) comes from
+// assets/modes/sniper/knives/arm-base.json.
 //
-// assets/modes/sniper/knife-anim.json is the single source: the headless Blender build bakes the clips from its
-// keys, and the runtime reads the same file for clip lengths, foley / hit events, flip ("mid-air") and free
-// ("released knife") windows and the tuning defaults. Clip time vs real time:
+// Clip time vs real time:
 //   d(clip t) / d(real t) = tune.knife[K].timeScale * actor.animSpeed * (inside a flip window ? flipSpeed : 1)
 // so every timing knob stretches the visual, the foley schedule and the gameplay events together. Negative clip
 // time is the switch delay (the previous weapon stowing, tune blend.switch): it runs at animSpeed only.
-import ANIM from '../../../assets/modes/sniper/knife-anim.json';
+import BASE from '../../../assets/modes/sniper/knives/arm-base.json';
 
+/** knife keys in network order (snapshot field `knife` = index): M9 bayonet, butterfly, karambit */
 export const KNIFE_KEYS = ['M9', 'BF', 'KB'];
-export const ANIM_FPS = ANIM.fps;
 
-/** live tuning (the ?knifetune=1 panel edits this object; "copy config" writes it back as JSON for knife-anim.json) */
-export const TUNE = JSON.parse(JSON.stringify(ANIM.tune));
-export const TUNE_DEFAULTS = JSON.parse(JSON.stringify(ANIM.tune));
+const SHARED_TUNE = {
+  blend: { ...BASE.tune.blend },
+  rareChance: BASE.tune.rareChance ?? 0.03,
+  eventOffset: { ...(BASE.tune.eventOffset || {}) },
+  inspectGate: BASE.tune.inspectGate ?? 0.13, // s of DEPLOY before F may start the inspect (an earlier F is buffered)
+};
+/** live tuning (the debug panel edits this object; "copy JSON" writes it back) */
+export const TUNE = { knife: {}, ...JSON.parse(JSON.stringify(SHARED_TUNE)) };
+export const TUNE_DEFAULTS = { knife: {}, ...JSON.parse(JSON.stringify(SHARED_TUNE)) };
+export const ANIM_FPS = BASE.fps;
 
 const q = (() => { try { return new URLSearchParams(location.search); } catch { return new URLSearchParams(''); } })();
 /** ?knife_rare=1 forces the rare butterfly deploy / inspect (RARE.force can also be flipped at runtime, e.g. tests) */
 export const RARE = { force: q.get('knife_rare') === '1' };
 export const TUNE_PANEL = q.get('knifetune') === '1';
 
-/** runtime clip meta: { name, knife, dur, loop, events: [{t, snd, lock, dur}], flip: [[a, b]], free: [[a, b]] } */
+/** runtime clip meta: { name, knife, dur, loop, events: [{i, t, snd, lock, dur}], flip: [[a, b]], free: [[a, b]] } */
 export const CLIPS = {};
-for (const [name, c] of Object.entries(ANIM.clips)) {
-  const w = c.windows || {};
-  CLIPS[name] = {
-    name, knife: c.knife, dur: c.dur, loop: !!c.loop,
-    events: (c.events || []).map((e, i) => ({ i, t: e.t, snd: e.snd, lock: !!e.lock, dur: e.dur || 0, metric: e.metric || null }))
-      .sort((a, b) => a.t - b.t || a.i - b.i),
-    flip: (w.flip || []).map((x) => x.slice()), free: (w.free || []).map((x) => x.slice()),
-  };
+/** per knife key: { key, id, clips: [names], meta } */
+export const KNIFE_META = {};
+
+/**
+ * register a knife module's static data (sync, before any GLB is parsed): meta = { key, id, clips: anim.json clips,
+ * tune: anim.json tune }. Clip names must start with `${key}_` (e.g. BF_deploy, BF_inspect_return).
+ */
+export function registerKnifeMeta(meta) {
+  const K = meta.key;
+  if (!KNIFE_KEYS.includes(K)) throw new Error(`[knives] unknown knife key ${K}`);
+  const names = [];
+  for (const [name, c] of Object.entries(meta.clips || {})) {
+    if (!name.startsWith(K + '_')) throw new Error(`[knives] clip ${name} must start with ${K}_`);
+    const w = c.windows || {};
+    CLIPS[name] = {
+      name, knife: K, dur: c.dur, loop: !!c.loop,
+      events: (c.events || []).map((e, i) => ({ i, t: e.t, snd: e.snd, lock: !!e.lock, dur: e.dur || 0, metric: e.metric || null, gain: e.gain ?? 1 }))
+        .sort((a, b) => a.t - b.t || a.i - b.i),
+      flip: (w.flip || []).map((x) => x.slice()), free: (w.free || []).map((x) => x.slice()),
+    };
+    names.push(name);
+  }
+  const t = { timeScale: 1, flipSpeed: 1, overshoot: 1, settleHz: 8, settleDamp: 0.42, lagFrames: 1, ...(meta.tune || {}) };
+  TUNE.knife[K] = { ...t }; TUNE_DEFAULTS.knife[K] = { ...t };
+  KNIFE_META[K] = { key: K, id: meta.id, clips: names, meta };
 }
 
-/** clip for a knife state. anim: draw (= deploy) | idle | inspect | light1 | light2 | heavy; variant '' | 'rare' */
+/** clip for a knife state. anim: draw (= deploy) | idle | inspect | inspect_return | light1 | light2 | heavy;
+ *  variant '' | 'rare'. A knife without the clip falls back to its idle. */
 export function clipName(idx, anim, variant = '') {
   const K = KNIFE_KEYS[idx];
   const base = anim === 'draw' ? 'deploy' : anim;
@@ -40,12 +67,14 @@ export function clipName(idx, anim, variant = '') {
   if (rare && CLIPS[rare]) return rare;
   return CLIPS[`${K}_${base}`] ? `${K}_${base}` : `${K}_idle`;
 }
+/** true if the knife has its own clip for the state (e.g. inspect_return) */
+export function hasClip(idx, anim) { return !!CLIPS[`${KNIFE_KEYS[idx]}_${anim === 'draw' ? 'deploy' : anim}`]; }
 
 export function inWindows(ws, t) { for (const [a, b] of ws) if (t >= a && t < b) return true; return false; }
 
 /** clip-time speed at clip time t */
 export function clipRate(clip, t, animSpeed = 1, tune = TUNE) {
-  const k = tune.knife[clip.knife];
+  const k = tune.knife[clip.knife] || { timeScale: 1, flipSpeed: 1 };
   return k.timeScale * animSpeed * (clip.flip.length && inWindows(clip.flip, t) ? k.flipSpeed : 1);
 }
 

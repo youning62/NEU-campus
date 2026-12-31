@@ -12,6 +12,7 @@ const out = arg('out') || 'dist';
 const only = arg('only') ? arg('only').split(',') : null;
 fs.mkdirSync(out, { recursive: true });
 import { execFileSync } from 'child_process';
+import { optionalAssets } from './optional-assets.mjs';
 execFileSync(process.execPath, ['tools/gen-registry.mjs'], { stdio: 'inherit' });
 // Module ENTRY files that --only may stub out. Helpers (anything else) are never stubbed.
 const LEGACY = ['ground', 'buildings', 'skyline', 'greenline', 'shops', 'streetscape', 'life', 'landmarks/campusCore', 'landmarks/campusSouth', 'landmarks/campusNorth'];
@@ -30,7 +31,7 @@ const stubPlugin = {
     });
   },
 };
-await esbuild.build({ entryPoints: ['src/main.js'], bundle: true, outfile: `${out}/game.js`, format: 'iife', minify: single, sourcemap: !single, loader: { '.json': 'json', '.glb': 'binary' }, logLevel: 'warning', plugins: [stubPlugin] });
+await esbuild.build({ entryPoints: ['src/main.js'], bundle: true, outfile: `${out}/game.js`, format: 'iife', minify: single, sourcemap: !single, loader: { '.json': 'json', '.glb': 'binary', '.wav': 'binary', '.mp3': 'binary' }, logLevel: 'warning', plugins: [stubPlugin, optionalAssets] });
 fs.copyFileSync('src/style.css', `${out}/style.css`);
 const html = fs.readFileSync('index.html', 'utf8');
 fs.writeFileSync(`${out}/dev.html`, html.replace('src/style.css', 'style.css').replace('dist/game.js', 'game.js'));

@@ -56,18 +56,26 @@
 >     `spawn.stalemateSec` 0), every airdrop roll from its own RNG (crypto-seeded, or the mode RNG with `?sniperseed`).
 >     Hooks in the other sniper files are marked `// [airdrop]`;
 >     interpretations for the owner to confirm in `airdrop/NOTES.md`.
->     Knives v2: rigged first-person arm + M9 / butterfly / karambit (`tools/blender/sniper_viewmodel.py` ->
->     `assets/modes/sniper/sniper-viewmodel.glb`; `knife-anim.json` is the single source for clips, foley events and
->     tune), runtime `knife-vm.js` (layer-stack blends, lock spring, airborne lag, karambit ring pin, foley scheduled
->     on the WebAudio clock), sim `weapons/knife-sim.js`; rifle has a 5-round magazine. Keys: 1 rifle, Q / 2 / 3 knife
->     (from the rifle the last knife, on a knife the next one), hold Tab (or `) scoreboard. Tuning panel `?knifetune=1`,
->     guide in the sniper README (调参指南). The mode seeds its RNG randomly unless `?sniperseed=N` (tests pass one).
+>     Knives v3 (refactor IN PROGRESS, phase 1 committed 2026-12-31): one module per knife behind the IKnifeModule
+>     contract (`src/modes/sniper/knives/contract.js`): `m9Bayonet.js`, `butterflyKnife.js`, `karambit.js`, each with its
+>     own Blender script (`tools/blender/knives/<id>.py` on the shared arm `vm_common.py`), GLB + `anim.json` under
+>     `assets/modes/sniper/knives/<id>/` (shared arm/tune in `arm-base.json`). Shared runtime: `rig-knife.js`
+>     (layer-stack animator, lock spring, foley on the audio clock), `knife-manager.js` (placement, selection, gold),
+>     `knife-audio-engine.js` (voice pool, detune, pan/compressor/room/lowpass), `viewmodel-motion.js` (sway, bob,
+>     jump, camera punch), `composition.js` (screen-box measurement), `viewmodelConfig.ts` (camera, composition box,
+>     per-knife config slots), `knife-debug-panel.js` (F8 or `?knifetune=1`: sliders, copy JSON, sound preview).
+>     Viewmodel camera near 0.015 / far 10, second pass after the world (clearDepth), world lights copied in.
+>     States DEPLOY / IDLE / INSPECT / INSPECT_RETURN / ATTACK_LIGHT / ATTACK_HEAVY (sim `weapons/knife-sim.js`).
+>     Keys: 1 rifle, Q previous weapon (`?qmode=next` = old cycling), 2 / 3 knives, F inspect, R on a knife = return.
+>     Standalone knife harness `tools/knife-harness/` (README there). Phase 2 (three per-knife passes) and phase 3
+>     (integration, tests, v18) not done yet: see STATUS.md.
 >   - Their Playwright tests live in local scratch (`.agent/kart/test.mjs` 80 checks, `.agent/sniper/test.mjs`
 >     67 checks, `.agent/sniper/test-airdrop.mjs` 95 checks, knife harness `.agent/sniper/kvh/` 118 checks); they
 >     drive the modes through `window.__kart` / `window.__sniper` (`window.__sniper.airdrop` for the airdrop).
 > - Campus vegetation & zone editor: `tools/veg-editor/` (offline single HTML in `dist/`, format in `FORMAT.md`).
 >
-> **In progress**: nothing. Waiting on the owner: per-item looks for the airdrop (3 of 4 items show a gold rifle,
+> **In progress**: Sniper knives v3 refactor (phase 2: butterfly / karambit / M9 passes; phase 3: integration, the
+> `.agent/sniper` tests must be ported off the removed `knife-vm.js` API). Waiting on the owner: per-item looks for the airdrop (3 of 4 items show a gold rifle,
 > which read as "always the gold rifle" in v15; proposal: Pulse red, Sky Pack sky blue), kart odds feedback (D0 gives
 > slip_trap 40 % / straight_proj 30 %; anti-bagging hands out exactly those weak items).
 >

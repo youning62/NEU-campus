@@ -1,20 +1,25 @@
 // 狙击对局 Sniper Duel — first-person viewmodel: the rifle in cartoon arms (sleeves in the player's shirt colour,
-// white mitten gloves) and the rigged knife arm (knife-vm.js: a Blender-built skinned arm + the three knives, parsed
-// when the mode starts), drawn in their own small scene on top of the campus (depth cleared), with their own
-// lights, so walls never clip through the gun and the campus post chain is untouched.
+// white mitten gloves) and the three knife modules (knives/: one Blender-built skinned arm + knife GLB each, parsed
+// when the mode starts, driven by knives/knife-manager.js), drawn in their own small scene with their own camera
+// (vertical FOV 62 for knives / 56 for the rifle, near 0.015, far 10) on top of the campus: depth cleared first, so
+// walls never clip through the weapon, and the campus post chain is untouched. The campus sun / sky light colours,
+// strengths and the sun direction (turned into view space) are copied onto the viewmodel lights every frame.
 //
 // Rifle, per frame: sample its track (time = logic time + the fixed-step remainder, so it is smooth at any refresh
 // rate), then add procedural layers: mouse-lag sway, walk bob, landing dip, crouch tilt, the recoil kick-back +
 // spring-forward and the ADS lerp. The reload track also drops the magazine out and back in (left hand on it).
-// Knives: knife-vm plays the knife state's clips (cross-fades, lock spring, weapon follower, foley on the audio
-// clock) and is placed with the same sway / bob / dip / roll. A switch never pops: the rifle dips out while the
-// knife waits off-screen in its deploy's first frame; a knife drops to that stow pose before the rifle draws or
-// another knife deploys.
+// Knives: each module plays the knife state's clips (cross-fades, lock spring, weapon follower, foley on the audio
+// clock); the manager places it with the shared motion layer (knives/viewmodel-motion.js: spring-damper sway,
+// walk / sprint bob, jump / land buffer, camera micro-punch on lock events). A switch never pops: the rifle dips out
+// while the knife waits off-screen in its deploy's first frame; a knife drops to that stow pose before the rifle
+// draws or another knife deploys.
 // Everything (rifle, arms, knife rig, flash) is created and shader-compiled at mode entry, so switching never hitches.
 import * as THREE from 'three';
 import { sample, smooth, bouncy, spring, damp, lerp, clamp } from './anim.js';
 import { buildSniperModel, SNIPER_TRACKS, HIP, ADS, SNIPER } from './weapons/sniper.js';
 import { TUNE } from './knife-anim.js';
+import { VIEWMODEL } from './knives/viewmodelConfig.ts';
+import { createMotion } from './knives/viewmodel-motion.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 const VM_Y = 500; // the viewmodel scene sits high above the campus: the campus sky-visibility / lamp-pool shader
@@ -25,8 +30,8 @@ const SOFF = [0.035, -0.035, -0.02], SROT = [0.02, 0.1, 0.0];
 const STOW = { pos: [0.05, -0.34, 0.12], rot: [-0.95, 0.25, 0.4] }; // rifle dip-out at the end of a switch to the knife
 const EXPOSURE = 0.85;
 
-/** opts.foley: the knife foley player (audio.knife) or null */
-export function createViewmodel(renderer, palette, { foley = null } = {}) {
+/** opts.foley: the KnifeAudioEngine (audio.knife) or null; opts.world: { camera, sun, hemi } of the campus (light sync) */
+export function createViewmodel(renderer, palette, { foley = null, world = null } = {}) {
   const scene = new THREE.Scene(); scene.name = 'sniper-viewmodel';
   // own small procedural environment (soft studio reflections for the steel), disposed on exit
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -35,7 +40,8 @@ export function createViewmodel(renderer, palette, { foley = null } = {}) {
   room.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
   pmrem.dispose();
   scene.environment = envRT.texture; scene.environmentIntensity = 0.6;
-  const cam = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.01, 20);
+  const CAM = VIEWMODEL.camera;
+  const cam = new THREE.PerspectiveCamera(CAM.fovRifle, window.innerWidth / window.innerHeight, CAM.near, CAM.far);
   cam.position.set(0, VM_Y, 0);
   scene.add(cam);
   const hemi = new THREE.HemisphereLight(0xeaf4ff, 0x7a6650, 1.1); scene.add(hemi);
@@ -82,14 +88,16 @@ export function createViewmodel(renderer, palette, { foley = null } = {}) {
   const f2 = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.3, 6, 1, true).rotateX(-Math.PI / 2).translate(0, 0, -0.15), flashMat); flash.add(f2);
   rifle.muzzle.add(flash);
 
-  // ---- knives: the rigged arm. knife-vm.js (and the GLB riding inside game.js) is a lazy chunk: nothing of it is
-  // decoded or parsed before the mode starts. The GLB parse is async: `ready` resolves once the rig is in the scene
-  // and shader-compiled (a knife equipped before that shows from the frame the rig arrives; the sim runs anyway).
+  // ---- knives: the three knife modules. knife-manager.js (and the GLBs riding inside game.js) is a lazy chunk:
+  // nothing of it is decoded or parsed before the mode starts. The GLB parses are async: `ready` resolves once the
+  // rigs are in the scene and shader-compiled (a knife equipped before that shows from the frame the rigs arrive; the
+  // sim runs anyway).
   let kvm = null, disposed = false;
-  const ready = import('./knife-vm.js')
-    .then(({ createKnifeVM }) => createKnifeVM({ ctx: { THREE, renderer }, M, arm: { sleeve: sleeveMat, glove, cuff }, foley }))
+  const motion = createMotion();
+  const ready = import('./knives/knife-manager.js')
+    .then(({ createKnifeManager }) => createKnifeManager({ THREE, renderer, M, arm: { sleeve: sleeveMat, glove, cuff }, engine: foley, onLock: () => motion.punch('lock') }))
     .then((k) => {
-      if (disposed) { k.dispose(); return null; } // the mode was left while the GLB was parsing
+      if (disposed) { k.dispose(); return null; } // the mode was left while the GLBs were parsing
       kvm = k; root.add(k.root); compile(renderer);
       return k;
     })
@@ -98,7 +106,7 @@ export function createViewmodel(renderer, palette, { foley = null } = {}) {
   const st = {
     weapon: 'sniper', knifeIdx: 0,
     sway: { x: spring(14), y: spring(14) }, bobT: 0, bobAmp: 0, dip: bouncy(26, 0.4), kickZ: bouncy(38, 0.42), kickR: bouncy(34, 0.38),
-    flashT: 9, adsT: 0, visible: true, roll: 0,
+    flashT: 9, adsT: 0, visible: true, roll: 0, fov: CAM.fovRifle,
     stowT: 9, rifleLast: { pos: HIP.pos.slice(), rot: HIP.rot.slice() }, // rifle dip-out after a switch to the knife
   };
 
@@ -179,18 +187,42 @@ export function createViewmodel(renderer, palette, { foley = null } = {}) {
       root.updateMatrixWorld(true);
       placeSleeve(sleeveR, handR, shoulderR); placeSleeve(sleeveL, handL, shoulderL);
     }
-    // ---- knife rig (stows itself and hides while the rifle is out)
-    if (kvm) {
-      kvm.update({
-        kn: f.kn, want: knife ? 'knife' : 'stow', dt, tExtra: f.tExtra, animSpeed,
-        pos: [st.sway.x.x + bx, -st.sway.y.x + by + st.dip.x * 0.05 + idleBreath, 0], rot: [st.sway.y.x * 0.8, st.sway.x.x, st.roll],
-      });
-    }
+    // ---- knives (stow themselves and hide while the rifle is out): shared motion layer + the manager
+    const mo = motion.step({ dt, mouse: f.mouse, speed: f.speed, fwd: f.fwdSpeed, side: f.sideSpeed, onGround: f.onGround, vy: f.vy, landed: f.landed, landVy: f.landVy, t: f.t });
+    mo.rot[2] += f.crouch * 0.12 * (knife ? 1 : 0);
+    if (kvm) kvm.update({ kn: f.kn, want: knife ? 'knife' : 'stow', dt, tExtra: f.tExtra, animSpeed, motion: mo });
+    // camera FOV: the held weapon's (knives: their config fov), eased so a switch never jumps
+    const shown = kvm ? kvm.shownIdx() : -1;
+    const fovT = knife && kvm ? (kvm.config(shown >= 0 ? shown : f.kn.idx)?.fov ?? CAM.fovKnife) : CAM.fovRifle;
+    st.fov += (fovT - st.fov) * (1 - Math.exp(-dt * CAM.fovHz));
+    if (Math.abs(cam.fov - st.fov) > 1e-4) { cam.fov = st.fov; cam.updateProjectionMatrix(); }
+    syncLights();
     // fully scoped: the scope overlay replaces the viewmodel
     root.visible = st.visible && !(!knife && ads > SNIPER.adsReady);
   }
 
   function kick() { st.kickZ.kick(1.6); st.kickR.kick(4.5); st.flashT = 0; st.flashRot = Math.random() * Math.PI; }
+  // ---- light sync: the campus sun / sky light (colour, strength, sun direction in view space) -> viewmodel lights.
+  // Strengths keep a floor (the weapon stays readable at night); a sun below ~3 degrees falls back to the studio key.
+  const daylight = { k: 1 };
+  const KEY_DIR = new THREE.Vector3(-0.6, 1.2, 0.8).normalize();
+  const _sd = new THREE.Vector3(), _iq = new THREE.Quaternion();
+  function syncLights() {
+    const f = 0.35 + 0.65 * Math.max(0, Math.min(1, daylight.k));
+    if (!world?.sun || !world?.hemi) { hemi.intensity = 1.1 * f; key.intensity = 2.0 * f; rim.intensity = 0.9 * f; scene.environmentIntensity = 0.6 * f; return; }
+    const sun = world.sun, sky = world.hemi;
+    hemi.color.copy(sky.color); hemi.groundColor.copy(sky.groundColor);
+    hemi.intensity = Math.max(1.1 * 0.35, sky.intensity * (1.1 / 0.9));
+    key.color.copy(sun.color);
+    key.intensity = Math.max(2.0 * 0.3, Math.min(2.6, sun.intensity * (2.0 / 2.6)));
+    _sd.subVectors(sun.position, sun.target.position).normalize();
+    if (_sd.y > 0.05 && world.camera) {
+      world.camera.getWorldQuaternion(_iq).invert();
+      _sd.applyQuaternion(_iq);
+    } else _sd.copy(KEY_DIR);
+    key.position.set(_sd.x, VM_Y + _sd.y, _sd.z); key.target.position.set(0, VM_Y, -0.4);
+    rim.intensity = 0.9 * f; scene.environmentIntensity = 0.6 * f;
+  }
   /** compile every material / program now (rifle, flash and the knife rig visible for the compile, then restored) */
   function compile(r) {
     const vis = []; scene.traverse((o) => { vis.push([o, o.visible]); o.visible = true; });
@@ -207,9 +239,13 @@ export function createViewmodel(renderer, palette, { foley = null } = {}) {
     scene, cam, root, rifle, st, setWeapon, update, kick, ready,
     /** the rigged knife viewmodel (null until `ready`) */
     get knives() { return kvm; },
-    /** held weapon subtree (the airdrop gold swap target): the rifle rig, or the knife rig (the arm inside is skipped by
-     *  name / material: sleeve, glove, cuff) */
-    weaponRoot: () => (st.weapon === 'sniper' || !kvm ? gunRig : kvm.weaponRoot()), // [airdrop] hook
+    /** held weapon for the airdrop gold swap: the rifle rig (material swap, arm skipped by name / material), or the
+     *  knife manager's gold target (setGoldenOverride on every knife module: a swap keeps the gold) */
+    weaponRoot: () => (st.weapon === 'sniper' || !kvm ? gunRig : kvm.goldTarget), // [airdrop] hook
+    /** shared motion layer (camera micro-punch: motion.out.punch { pitch, roll } in radians, applied by index.js) */
+    motion,
+    /** camera micro-punch: 'lock' | 'heavy' | 'hit' | degrees */
+    punch: (kind) => motion.punch(kind),
     /** draw on top of the already rendered frame (depth cleared). Called right after the campus render. */
     render(r) {
       if (!root.visible) return;
@@ -219,7 +255,7 @@ export function createViewmodel(renderer, palette, { foley = null } = {}) {
       r.autoClear = ac; r.toneMapping = tm; r.toneMappingExposure = te;
     },
     /** 0 (night) .. 1 (day): dims the viewmodel lights with the campus time of day */
-    setDaylight(k) { const f = 0.35 + 0.65 * Math.max(0, Math.min(1, k)); hemi.intensity = 1.1 * f; key.intensity = 2.0 * f; rim.intensity = 0.9 * f; scene.environmentIntensity = 0.6 * f; },
+    setDaylight(k) { daylight.k = k; },
     resize() { cam.aspect = window.innerWidth / window.innerHeight; cam.updateProjectionMatrix(); },
     compile,
     dispose() {

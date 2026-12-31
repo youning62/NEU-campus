@@ -4,6 +4,9 @@ MAIN_STATE: FROZEN at df477ad   # all work on branch rollback/approved; see the 
 PUSHED_BY: lane A (rollback/approved)
 
 ## Progress
+- 2026-12-31 (night): Sniper knives v3 refactor phase 1 committed: per-knife modules + Blender scripts (the split
+  reproduces the v17 clips exactly), shared runtime base, F8 debug panel, knife harness. The game runs on it (switch /
+  F / R / Q verified, 0 errors). In progress: phase 2 (three per-knife passes), then phase 3 (tests, v18).
 - 2026-12-31 (later still): airdrop follow-up committed (timed drops only, airdrop-local RNG; verified on a clean
   build: sniper 67/67, airdrop 95 checks, geomgate unchanged); v17 test build packaged. Nothing in progress.
 - 2026-12-31 (later): Sniper knives v2 + keymap (Q/2/3 knife, Tab scoreboard) + random seed per mode start

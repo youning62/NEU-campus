@@ -23,7 +23,8 @@ import { createSniperState, SNIPER } from './weapons/sniper.js';
 import { KNIFE, KNIFE_NAMES } from './weapons/knives.js';
 import { createKnifeSim } from './weapons/knife-sim.js';
 import { TUNE, RARE, TUNE_PANEL, CLIPS, KNIFE_KEYS, rng32, clipName, realBetween, rollRare } from './knife-anim.js';
-import { createTunePanel } from './knife-tune.js';
+import { createKnifeDebugPanel } from './knives/knife-debug-panel.js';
+import { VIEWMODEL } from './knives/viewmodelConfig.ts';
 import { createBotBrain, BOT_NAMES } from './bots.js';
 import { createNet, stunFromURL } from './net.js';
 import { createFX } from './fx.js';
@@ -34,6 +35,8 @@ import { createAirdrop } from './airdrop/index.js'; // [airdrop]
 
 export const MODE_NAME = '狙击对局 Sniper Duel';
 const H = 1 / 60, RESPAWN = 3, SNAP_DT = 0.05, INPUT_DT = 1 / 30, INTERP = 0.1;
+/** Q: 'last' (previous weapon, rifle <-> knife) or 'nextKnife'; ?qmode=next picks the latter */
+const QMODE = (() => { try { return new URLSearchParams(location.search).get('qmode') === 'next' ? 'nextKnife' : VIEWMODEL.qMode; } catch { return VIEWMODEL.qMode; } })();
 let S = null;
 export const isActive = () => !!S;
 
@@ -113,7 +116,7 @@ export function enter(ctx, opts = {}) {
   const kit = createCharacterKit();
   const me = createActor('h', '你 You', { isLocal: true, palIndex: 0 });
   const audio = createAudio({ mute: !!opts.mute || q.get('snipermute') === '1' });
-  const vm = createViewmodel(renderer, PALETTES[0], { foley: audio.knife }); // the knife rig loads async (vm.ready)
+  const vm = createViewmodel(renderer, PALETTES[0], { foley: audio.knife, world: { camera, sun: ctx.sun, hemi: ctx.hemi } }); // the knife modules load async (vm.ready)
   const hud = createSniperHUD({ onLobby: lobbyAction, onEnd: endAction, onResume: () => renderer.domElement.requestPointerLock?.() });
   const fx = createFX(hud.root, group, camera);
   const input = createInput(renderer.domElement, { isActive: () => !!S && !ctx.ui?.modalOpen, onKeyDown: () => audio.resume(), captureTab: () => !!S && S.phase !== 'lobby' });
@@ -154,15 +157,24 @@ export function enter(ctx, opts = {}) {
     vm.compile(renderer);
   }
   S.airdrop = createAirdrop({ S, emit, equip, H }); // [airdrop] the airdrop mechanic (airdrop/): state, visuals, HUD, F9 debug panel
-  // knife tuning panel (?knifetune=1): live sliders over TUNE, "copy config", and quick deploy / inspect / next buttons
-  S.tune = TUNE_PANEL ? createTunePanel({ onAction: (a) => {
+  // knife debug panel (F8; ?knifetune=1 opens it at start): live viewmodel config + tune of the held knife, copy JSON,
+  // module options, sound preview, composition readout. Created once the knife modules are loaded.
+  S.tune = null;
+  const knifeAction = (a) => {
     if (!me.alive || S.phase !== 'play') return;
     if (a === 'next' || me.weapon !== 'knife') equip(me, 'knife', me.weapon === 'knife' ? (me.knife + 1) % 3 : me.knife);
     else if (a === 'deploy') { me.kn.equip(me.knife); vm.setWeapon('knife', me.knife); }
     else if (a === 'inspect') me.kn.inspect();
-  } }) : null;
+    else if (a === 'return') me.kn.ret();
+  };
   S.knivesReady = false;
-  vm.ready.then((k) => { if (S && S.vm === vm) S.knivesReady = !!k; });
+  vm.ready.then((k) => {
+    if (!S || S.vm !== vm) return;
+    S.knivesReady = !!k;
+    if (k) S.tune = createKnifeDebugPanel({ manager: k, engine: audio.knife, open: TUNE_PANEL, onAction: knifeAction,
+      getState: () => ({ idx: me.kn.idx, anim: me.kn.anim, variant: me.kn.variant, t: me.kn.t, clip: me.kn.clip }),
+      measure: () => k.measure(vm.scene, vm.cam) });
+  });
 
 
   // ---------------------------------------------------------------------------------------------------------
@@ -440,7 +452,7 @@ export function enter(ctx, opts = {}) {
     const hit = meleeTrace(world, a, A.range, A.cone, S.actors);
     S.log.melee.push({ a: a.id, heavy, hit: hit ? hit.actor.id : null, bs: hit ? hit.backstab : false });
     if (!hit) return;
-    if (a === me) audio.stab();
+    if (a === me) { audio.stab(); if (heavy) vm.punch('heavy'); } // camera micro-punch on a heavy hit
     const dir = new THREE.Vector3(hit.actor.pos.x - a.pos.x, 0.25, hit.actor.pos.z - a.pos.z).normalize();
     damage(a, hit.actor, hit.backstab ? A.back : A.dmg, 'torso', { w: 'knife', point: hit.point, dir, backstab: hit.backstab, air: !a.onGround });
   }
@@ -602,9 +614,13 @@ export function enter(ctx, opts = {}) {
       else if (e === 'alt') { if (me.weapon === 'knife') tryMelee(me, true); }
       else if (e === 'ads') { if (me.weapon === 'sniper') S.adsToggle = !S.adsToggle; else tryMelee(me, true); }
       else if (e === 'rifle') equip(me, 'sniper');
-      else if (e === 'knife') equip(me, 'knife', me.weapon === 'knife' ? (me.knife + 1) % 3 : me.knife); // 2 / 3 / Q: the last knife; on a knife: the next one (its deploy)
+      else if (e === 'knife') equip(me, 'knife', me.weapon === 'knife' ? (me.knife + 1) % 3 : me.knife); // 2 / 3: the last knife; on a knife: the next one (its deploy)
+      else if (e === 'quick') { // Q: back to the previous weapon (rifle <-> knife); ?qmode=next or Shadow Sprint (knife-only): the next knife
+        if (QMODE === 'nextKnife' || S.airdrop.blocksWalk(me)) equip(me, 'knife', me.weapon === 'knife' ? (me.knife + 1) % 3 : me.knife);
+        else if (me.weapon === 'knife') equip(me, 'sniper'); else equip(me, 'knife', me.knife);
+      }
       else if (e === 'wheel+1' || e === 'wheel-1') { const sl = SLOTS[(slotOf(me) + (e === 'wheel+1' ? 1 : 3)) % 4]; equip(me, sl[0], sl[0] === 'knife' ? sl[1] : me.knife); }
-      else if (e === 'reload') { if (me.weapon === 'sniper') { if (usesMag(me) && me.mag < me.magMax) me.wantReload = true; } else me.kn.cancel(); }
+      else if (e === 'reload') { if (me.weapon === 'sniper') { if (usesMag(me) && me.mag < me.magMax) me.wantReload = true; } else me.kn.ret(); } // knife: inspect -> its return clip, else back to idle
       else if (e === 'inspect') { if (me.weapon === 'sniper') me.sn.inspect(); else me.kn.inspect(); }
       else if (e === 'jump') intent.jump = true;
     }
@@ -729,7 +745,9 @@ export function enter(ctx, opts = {}) {
     }
     // viewmodel
     vm.setDaylight(ctx.time.day ?? 1);
-    vm.update({ sn: me.sn, kn: me.kn, ads: me.ads, speed: me.speed, onGround: me.onGround, crouch: me.crouch, mouse, landed: S.landed, dt: vdt, tExtra: S.manual ? 0 : S.acc, t: S.time, animSpeed: me.animSpeed ?? 1 });
+    vm.update({ sn: me.sn, kn: me.kn, ads: me.ads, speed: me.speed, fwdSpeed: me.fwdSpeed || 0, sideSpeed: me.sideSpeed || 0, vy: me.vel.y, landVy: me.lastVy, onGround: me.onGround, crouch: me.crouch, mouse, landed: S.landed, dt: vdt, tExtra: S.manual ? 0 : S.acc, t: S.time, animSpeed: me.animSpeed ?? 1 });
+    // camera micro-punch (knife lock events / heavy hits): render-only, on top of the camera rig's look
+    if (!S.camOverride && me.alive && S.phase === 'play') { const pu = vm.motion.out.punch; camera.rotation.x += pu.pitch; camera.rotation.z += pu.roll; }
     S.landed = false;
     fx.update(vdt);
     // HUD
@@ -824,7 +842,9 @@ export function enter(ctx, opts = {}) {
     /** force / un-force the rare butterfly variants (?knife_rare=1 sets it at start) */
     knifeRare(on = true) { RARE.force = !!on; },
     /** the rigged knife viewmodel (null until knivesReady), the local knife sim and the clip tables (test.mjs knife checks) */
-    knifeRig: () => ({ vm: vm.knives, kn: me.kn, me, CLIPS, TUNE, RARE, rng32, rollRare }),
+    knifeRig: () => ({ vm: vm.knives, kn: me.kn, me, CLIPS, TUNE, RARE, rng32, rollRare, viewmodel: vm, engine: audio.knife }),
+    /** screen composition of the knife on screen (knives/composition.js; null while no knife is shown) */
+    knifeMeasure: () => vm.knives?.measure(vm.scene, vm.cam) || null,
     /** one render pass without a sim step (dt 0: pose the viewmodel at the current sim state) */
     renderNow(dt = 0) { render(dt); },
     /** damage an actor as if `by` (default: anyone else) hit it in the torso, no trace (tests: deaths on demand) */

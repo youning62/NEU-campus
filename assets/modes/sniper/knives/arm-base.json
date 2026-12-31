@@ -1,0 +1,194 @@
+{
+ "version": 2,
+ "about": "Sniper Duel first-person ARM base, shared by the three knife modules (read-only for the knife owners). The knife Blender scripts (tools/blender/knives/<knife>.py, built on tools/blender/knives/vm_common.py) merge this file with their own assets/modes/sniper/knives/<id>/anim.json (knife rig keys override these, materials / poses add to them). Camera space: x right, y up, -z forward, metres; angles in degrees; rot = [pitch, yaw, roll] (three.js 'YXZ'). Channels: hand (wrist position), rot, sh (shoulder offset), f [thumb, index, middle, ring, pinky] curls, spread, hook (index hook), wg / wgr (grip offset / rotation), wp (knife pivot offset, hand space), wf (flip angle about flipAxis), wr (extra knife rotation), blade / bite (butterfly: blade vs safe handle, bite handle net angle vs safe handle; 180/0 = closed, 0/0 = open), spin (karambit about the ring). Key 'e' = easing of the segment that ends at the key: smooth (Catmull-Rom), lin, in, in2, out, out2, inout, hard (arrives fast, stops dead), back, step.",
+ "fps": 100,
+ "materials": {
+  "sleeve": [
+   "#4f7cff",
+   0.0,
+   0.75
+  ],
+  "cuff": [
+   "#ffd23f",
+   0.0,
+   0.6
+  ],
+  "glove": [
+   "#ffffff",
+   0.0,
+   0.55
+  ]
+ },
+ "rig": {
+  "shoulder": [
+   0.27,
+   -0.46,
+   0.12
+  ],
+  "upperArm": 0.28,
+  "forearm": 0.26,
+  "forearmFollow": 0.62,
+  "indexTipAt": 0.5,
+  "palm": {
+   "c": [
+    -0.0005,
+    -0.001,
+    -0.043
+   ],
+   "size": [
+    0.08,
+    0.03,
+    0.086
+   ],
+   "bevel": 0.009
+  },
+  "fingers": {
+   "Index": {
+    "base": [
+     -0.028,
+     0.002,
+     -0.079
+    ],
+    "yaw": 4,
+    "pitch": 0,
+    "spread": 9,
+    "len": [
+     0.04,
+     0.027,
+     0.021
+    ],
+    "r": 0.0098,
+    "curl": [
+     88,
+     100,
+     62
+    ]
+   },
+   "Middle": {
+    "base": [
+     -0.0095,
+     0.003,
+     -0.083
+    ],
+    "yaw": 1,
+    "pitch": 0,
+    "spread": 3,
+    "len": [
+     0.043,
+     0.029,
+     0.022
+    ],
+    "r": 0.01,
+    "curl": [
+     88,
+     100,
+     62
+    ]
+   },
+   "Ring": {
+    "base": [
+     0.0095,
+     0.002,
+     -0.081
+    ],
+    "yaw": -2,
+    "pitch": 0,
+    "spread": -4,
+    "len": [
+     0.04,
+     0.027,
+     0.021
+    ],
+    "r": 0.0096,
+    "curl": [
+     90,
+     100,
+     62
+    ]
+   },
+   "Pinky": {
+    "base": [
+     0.027,
+     -0.001,
+     -0.075
+    ],
+    "yaw": -6,
+    "pitch": 0,
+    "spread": -11,
+    "len": [
+     0.032,
+     0.022,
+     0.018
+    ],
+    "r": 0.0088,
+    "curl": [
+     92,
+     100,
+     62
+    ]
+   }
+  },
+  "thumb": {
+   "base": [
+    -0.034,
+    -0.012,
+    -0.03
+   ],
+   "rot": [
+    -18,
+    38,
+    50
+   ],
+   "len": [
+    0.036,
+    0.03
+   ],
+   "r": 0.011,
+   "curl": [
+    40,
+    18,
+    50
+   ],
+   "liftRot": [
+    15,
+    128,
+    50
+   ]
+  }
+ },
+ "poses": {
+  "rest": {
+   "hand": [
+    0.16,
+    -0.17,
+    -0.38
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "f": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "tune": {
+  "blend": {
+   "switch": 0.06,
+   "inspect": 0.05,
+   "restart": 0.05,
+   "cancel": 0.05,
+   "attack": 0.04,
+   "end": 0.06,
+   "return": 0.04
+  },
+  "rareChance": 0.03,
+  "eventOffset": {},
+  "inspectGate": 0.13
+ }
+}

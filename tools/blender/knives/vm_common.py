@@ -1,33 +1,31 @@
-"""Sniper Duel first-person knife rig (original low-poly art), built headless and deterministically.
+"""Sniper Duel first-person knife viewmodel: SHARED Blender library (arm, glove, pose solver, mesh kit, bake, export).
 
-    blender -b --factory-startup -P tools/blender/sniper_viewmodel.py -- [--clips=M9_deploy,BF_deploy] [--preview=DIR]
-            [--no-export] [--frames=10]
+Read-only for the knife owners. Each knife has its own entry script that imports this module:
 
-Builds: one skinned low-poly arm + cartoon glove (sleeve / cuff / glove materials, rigid 1.0 weights), the three
-knives (M9-type bayonet, butterfly knife, karambit; same shapes as the procedural Phase-1 models), the armature
-VM_Rig and one action per clip, baked at 100 fps from the shared timing / pose table
-assets/modes/sniper/knife-anim.json (the runtime imports the same file for foley timings, windows and tuning).
-Exports assets/modes/sniper/sniper-viewmodel.glb + .blend. No randomness, fixed iteration order: re-runs give a
-byte-identical GLB (the script prints its sha1).
+    blender -b --factory-startup -P tools/blender/knives/<knife>.py -- [--clips=BF_deploy,BF_inspect] [--preview=DIR]
+            [--no-export] [--frames=10] [--analyse] [--close] [--poses=BF_idle] [--dump=CLIP@T] [--out=PATH.glb] [--no-blend]
+
+A knife script sets KEY / ID / ANIM / OUT_GLB / GRIP_BASE / BONES / BLADE_PTS and defines solve_knife(W, p, Hm, Wp) and
+build_knife(kit), then calls vm_common.run(module). It builds one skinned low-poly arm + cartoon glove (sleeve / cuff /
+glove materials, rigid 1.0 weights), ITS knife (bones under 'Weapon'), the armature VM_Rig and one action per clip,
+baked at the table's fps from assets/modes/sniper/knives/arm-base.json merged with the knife's own
+assets/modes/sniper/knives/<id>/anim.json (the runtime module imports the same knife JSON for foley timings, windows
+and tuning). No randomness, fixed iteration order: re-runs give a byte-identical GLB (the script prints its sha1).
 
 Coordinates: everything is authored in three.js camera space (x right, y up, -z forward, metres) and converted to
 Blender as (x, -z, y); the glTF exporter (+Y up) converts back, so the runtime sees camera space again.
 Bone frames (three space): local -Z points along the bone (wrist -> knuckles for the hand), +Y = back of the hand /
 nail side, +X = pinky side. Knife frames: -Z = toward the tip, +Y = spine, flats face +-X.
 
-Bone tree:
-  Shoulder > Forearm > Hand > {Thumb1 > Thumb2 > ThumbTip*, Index1 > Index2 > Index3 > IndexTip*, Middle1-3, Ring1-3,
-  Pinky1-3, Weapon > {M9_Root > M9_BladeBase*, M9_Tip* | SafeHandle_Root > Blade > {BF_BladeBase*, BF_Tip*,
-  BiteHandle} | Karambit_Root > KB_BladeBase*, KB_Mid*, KB_Tip*}}            (* = non-deforming socket bones)
+Arm bone tree (shared): Shoulder > Forearm > Hand > {Thumb1 > Thumb2 > ThumbTip*, Index1 > Index2 > Index3 >
+IndexTip*, Middle1-3, Ring1-3, Pinky1-3, Weapon > (the knife's own bones)}         (* = non-deforming socket bones)
 """
 import bpy, bmesh, json, math, os, sys, hashlib
 from mathutils import Matrix, Vector, Quaternion
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(os.path.dirname(HERE))
-ANIM = os.environ.get('KNIFE_ANIM') or os.path.join(ROOT, 'assets', 'modes', 'sniper', 'knife-anim.json')
-OUT_GLB = os.path.join(ROOT, 'assets', 'modes', 'sniper', 'sniper-viewmodel.glb')
-OUT_BLEND = os.path.join(ROOT, 'assets', 'modes', 'sniper', 'sniper-viewmodel.blend')
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+BASE_JSON = os.path.join(ROOT, 'assets', 'modes', 'sniper', 'knives', 'arm-base.json')
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 OPT = {}
@@ -36,10 +34,45 @@ for a in argv:
         k, _, v = a[2:].partition('=')
         OPT[k] = v if v else True
 
-with open(ANIM, 'r', encoding='utf-8') as fh:
-    A = json.load(fh)
-FPS = int(A['fps'])
-RIG = A['rig']
+# filled by init(): the merged table (arm base + this knife) and the arm constants
+A = {}
+FPS = 100
+RIG = {}
+KEY = None
+S = 1.0
+FINGERS = ['Index', 'Middle', 'Ring', 'Pinky']
+FING = {}
+THUMB = {}
+VM_FOV = 56.0
+K = None  # the knife script module (set by run())
+
+def init(knife_anim_path, key):
+    """load arm-base.json + the knife table and merge them (knife rig keys override the arm's; materials / poses add)"""
+    global A, FPS, RIG, KEY, S, FING, THUMB, VM_FOV
+    with open(BASE_JSON, 'r', encoding='utf-8') as fh:
+        base = json.load(fh)
+    with open(knife_anim_path, 'r', encoding='utf-8') as fh:
+        kn = json.load(fh)
+    assert kn['knife'] == key, (kn['knife'], key)
+    KEY = key
+    A = {
+        'fps': base['fps'],
+        'materials': dict(base['materials'], **kn.get('materials', {})),
+        'rig': dict(base['rig'], **kn.get('rig', {})),
+        'poses': dict(base['poses'], **kn.get('poses', {})),
+        'clips': kn['clips'],
+        'grips': {key: kn['grip']},
+        'restKnife': {key: kn.get('restKnife', {})},
+        'flipAxis': {key: kn.get('flipAxis', [1, 0, 0])},
+        'knife': kn,
+    }
+    FPS = int(A['fps'])
+    RIG = A['rig']
+    S = RIG.get('knifeScale', 1.0)
+    FING = RIG['fingers']
+    THUMB = RIG['thumb']
+    VM_FOV = float(kn.get('fov', 56))
+    return A
 
 # ------------------------------------------------------------------------------------------------ math (three space)
 D = math.radians
@@ -72,36 +105,8 @@ def rot3(cols):  # columns -> 4x4
             M[r][c] = cols[c][r]
     return M
 
-S = RIG['knifeScale']
-FINGERS = ['Index', 'Middle', 'Ring', 'Pinky']
-FING = RIG['fingers']
-THUMB = RIG['thumb']
-GRIP_BASE = {  # knife frame in hand space before the per-knife grip adjustment
-    'M9': rot3([(0, 1, 0), (0, 0, 1), (1, 0, 0)]),   # flats face the palm, tip -> thumb side, edge -> fingers
-    'BF': ry(D(90)),                                 # pins along the fingers, handles stack palm -> back of hand
-    'KB': Matrix.Identity(4),
-}
-KNIFE_BONES = {
-    'M9': ['M9_Root', 'M9_BladeBase', 'M9_Tip'],
-    'BF': ['SafeHandle_Root', 'Blade', 'BF_BladeBase', 'BF_Tip', 'BiteHandle'],
-    'KB': ['Karambit_Root', 'KB_BladeBase', 'KB_Mid', 'KB_Tip'],
-}
-# knife-local points (three space, Phase-1 model coordinates x S, relative to each knife root's pivot)
-M9_PIVOT_Z = -0.042                       # balance point, just behind the guard (Phase-1 grip-centre coordinates)
-BF_PIN_A = (0.0, -0.0055, -0.05)          # safe-handle pin (Phase-1 knife coordinates)
-BF_PIN_B = (0.0, 0.0055, -0.05)           # bite-handle pin
-KB_RING = (0.0, 0.06, 0.0)                # ring centre
-def sp(p, o=(0, 0, 0)): return (S * (p[0] - o[0]), S * (p[1] - o[1]), S * (p[2] - o[2]))
-SOCKETS = {
-    'M9_BladeBase': ('M9_Root', sp((0, 0.004, -0.06), (0, 0, M9_PIVOT_Z))),
-    'M9_Tip': ('M9_Root', sp((0, 0.006, -0.238), (0, 0, M9_PIVOT_Z))),
-    'BF_BladeBase': ('Blade', sp((0, 0, -0.06), BF_PIN_A)),
-    'BF_Tip': ('Blade', sp((0, -0.001, -0.156), BF_PIN_A)),
-    'KB_BladeBase': ('Karambit_Root', sp((0, -0.05, 0.0), KB_RING)),
-    'KB_Mid': ('Karambit_Root', sp((0, -0.12, -0.034), KB_RING)),
-    'KB_Tip': ('Karambit_Root', sp((0, -0.126, -0.092), KB_RING)),
-}
-BITE_IN_BLADE = sp(BF_PIN_B, BF_PIN_A)    # pin B relative to pin A (blade frame, open)
+def sp(p, o=(0, 0, 0)):  # knife-local point x knife scale, relative to the pivot o
+    return (S * (p[0] - o[0]), S * (p[1] - o[1]), S * (p[2] - o[2]))
 
 # --------------------------------------------------------------------------------------------------------- pose solve
 def solve(p, knife):
@@ -150,16 +155,14 @@ def solve(p, knife):
     T2 = T1 @ tr((0, 0, -T['len'][0])) @ rx(D(-ct * T['curl'][2]))
     W['Thumb1'], W['Thumb2'] = T1, T2
     W['ThumbTip'] = T2 @ tr((0, 0, -T['len'][1]))
-    # weapon (grip) and the knives
-    g = A['grips'][knife]
-    Wp = Hm @ tr(g['pos']) @ GRIP_BASE[knife] @ eul(g['rot']) @ tr(p['wg']) @ eul(p['wgr'])
+    # weapon (grip) and the knife (the knife script's solve_knife fills its own bones + sockets)
+    g = A['grips'][KEY]
+    Wp = Hm @ tr(g['pos']) @ K.GRIP_BASE @ eul(g['rot']) @ tr(p['wg']) @ eul(p['wgr'])
     W['Weapon'] = Wp
-    for k in ('M9', 'BF', 'KB'):
-        if k == knife:
-            solve_knife(W, k, p, Hm, Wp)
-        else:
-            kp = dict(CHANNELS); kp.update(A['restKnife'][k])
-            solve_knife(W, k, kp, Hm, Hm @ tr(A['grips'][k]['pos']) @ GRIP_BASE[k] @ eul(A['grips'][k]['rot']))
+    K.solve_knife(W, p, Hm, Wp)
+    for name, par, off in getattr(K, 'SOCKETS', []):
+        if par in W and name not in W:
+            W[name] = W[par] @ tr(off)
     return W
 
 def knife_float(W, Wp, Hm, pivot_local, p, flip_axis):
@@ -175,30 +178,16 @@ def knife_float(W, Wp, Hm, pivot_local, p, flip_axis):
         R = Wp.to_3x3().to_4x4() @ axis_rot(flip_axis, p['wf']) @ eul(p['wr'])
     return tr(piv) @ R
 
-def solve_knife(W, k, p, Hm, Wp):
-    if k == 'M9':
-        W['M9_Root'] = knife_float(W, Wp, Hm, (0, 0, S * M9_PIVOT_Z), p, p.get('flipAxis', A['flipAxis']['M9']))
-    elif k == 'BF':
-        root = knife_float(W, Wp, Hm, sp(BF_PIN_A), p, p.get('flipAxis', A['flipAxis']['BF']))
-        W['SafeHandle_Root'] = root
-        W['Blade'] = root @ rx(D(p['blade']))
-        W['BiteHandle'] = W['Blade'] @ tr(BITE_IN_BLADE) @ rx(D(p['bite'] - p['blade']))
-    else:
-        # karambit: the ring centre IS the index tip socket; the knife turns about the ring axis (its local X),
-        # which lies along the distal phalanx
-        tip = W['IndexTip']
-        R = tip.to_3x3().to_4x4() @ ry(D(90)) @ rx(D(p['spin'])) @ eul(p['wr'])
-        W['Karambit_Root'] = tr(tip.to_translation()) @ R
-    for s, (par, off) in SOCKETS.items():
-        if par in W and s not in W and s in KNIFE_BONES[k]:
-            W[s] = W[par] @ tr(off)
-
 # ----------------------------------------------------------------------------------------------- channels / easing
 CHANNELS = {  # name: default (overridden by the clip base pose)
     'hand': [0.16, -0.17, -0.38], 'rot': [0, 0, 0], 'sh': [0, 0, 0], 'f': [0, 0, 0, 0, 0], 'spread': 0, 'hook': 0,
     'wg': [0, 0, 0], 'wgr': [0, 0, 0], 'wp': [0, 0, 0], 'wf': 0, 'wr': [0, 0, 0], 'blade': 0, 'bite': 0, 'spin': 0,
-    'ff': RIG['forearmFollow'], 'tu': 0,
+    'ff': 0.62, 'tu': 0,  # ff: arm base forearmFollow (set in run())
 }
+def add_channels(extra):  # a knife script's own channels (name: default)
+    for k_, v_ in (extra or {}).items():
+        CHANNELS.setdefault(k_, v_)
+
 def E(kind, s):
     if kind == 'lin': return s
     if kind == 'in': return s * s * s
@@ -284,8 +273,8 @@ def yxz(R):
 def resolve_krot(pts, knife, base_rot):
     """keys given as knife orientation (krot: [pitch, yaw, roll] of the knife frame in camera space) -> hand rot.
     Of the two equivalent YXZ solutions, take the one nearest (after unwrapping) to the previous key."""
-    g = A['grips'][knife]
-    Ginv = (GRIP_BASE[knife] @ eul(g['rot'])).to_3x3().to_4x4().inverted()
+    g = A['grips'][KEY]
+    Ginv = (K.GRIP_BASE @ eul(g['rot'])).to_3x3().to_4x4().inverted()
     out = []
     prev = list(base_rot)
     for (t, v, e, st) in pts:
@@ -511,19 +500,35 @@ def make_object(name, acc, mat_names, parent=None, skin=False, bone=None):
     return ob
 
 # ------------------------------------------------------------------------------------------------------- build
+class Kit:
+    """what a knife script's build_knife(kit) gets: the mesh kit, the rest pose and knife_obj()"""
+    def __init__(self, arm, REST):
+        self.arm, self.REST = arm, REST
+        self.MeshAcc, self.blade, self.box, self.rbox, self.cylinder, self.capsule, self.torus, self.hull, self.ring = \
+            MeshAcc, blade, box, rbox, cylinder, capsule, torus, hull, ring
+        self.sp, self.S, self.RIG, self.A = sp, S, RIG, A
+        self.objects = []
+    def knife_obj(self, name, acc, bone, mats):
+        """a rigid knife part: mesh verts are bone-local (three space, already converted by MeshAcc), parented to bone"""
+        ob = make_object(name, acc, mats)
+        ob.parent = self.arm; ob.parent_type = 'BONE'; ob.parent_bone = bone
+        bpy.context.view_layer.update()
+        ob.matrix_world = to_b(self.REST[bone]) @ Matrix.Identity(4)
+        self.objects.append(ob)
+        return ob
+
+ARM_ORDER = None
 def build():
+    global ARM_ORDER
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     sc.render.fps = FPS; sc.render.fps_base = 1
     for n, (rgb, metal, rough) in A['materials'].items():
         material(n, rgb, metal, rough)
-    # rest pose = the "rest" pose of the table (open hand, M9 gripped, BF open, KB on the ring)
-    rp = dict(CHANNELS); rp.update(A['poses']['rest'])
-    REST = solve(rp, 'M9')
-    for k in ('BF', 'KB'):
-        Rk = solve(dict(rp, **A['restKnife'][k]), k)
-        for b in KNIFE_BONES[k]: REST[b] = Rk[b]
-    # armature
+    # rest pose = the "rest" pose of the table (open hand) with the knife in its rest state
+    rp = dict(CHANNELS); rp.update(A['poses']['rest']); rp.update(A['restKnife'][KEY])
+    REST = solve(rp, KEY)
+    # armature: arm bones + the knife's bones (K.BONES: [(name, parent, length, socket)] in order, parents first)
     ad = bpy.data.armatures.new('VM_Rig')
     arm = bpy.data.objects.new('VM_Rig', ad)
     sc.collection.objects.link(arm)
@@ -531,24 +536,25 @@ def build():
     arm.select_set(True)
     bpy.ops.object.mode_set(mode='EDIT')
     PARENT = {'Shoulder': None, 'Forearm': 'Shoulder', 'Hand': 'Forearm', 'Weapon': 'Hand',
-              'Thumb1': 'Hand', 'Thumb2': 'Thumb1', 'ThumbTip': 'Thumb2', 'IndexTip': 'Index3',
-              'M9_Root': 'Weapon', 'M9_BladeBase': 'M9_Root', 'M9_Tip': 'M9_Root',
-              'SafeHandle_Root': 'Weapon', 'Blade': 'SafeHandle_Root', 'BF_BladeBase': 'Blade', 'BF_Tip': 'Blade',
-              'BiteHandle': 'Blade', 'Karambit_Root': 'Weapon', 'KB_BladeBase': 'Karambit_Root',
-              'KB_Mid': 'Karambit_Root', 'KB_Tip': 'Karambit_Root'}
+              'Thumb1': 'Hand', 'Thumb2': 'Thumb1', 'ThumbTip': 'Thumb2', 'IndexTip': 'Index3'}
     for n in FINGERS:
         PARENT[n + '1'] = 'Hand'; PARENT[n + '2'] = n + '1'; PARENT[n + '3'] = n + '2'
     order = ['Shoulder', 'Forearm', 'Hand', 'Thumb1', 'Thumb2', 'ThumbTip']
     for n in FINGERS: order += [n + '1', n + '2', n + '3'] + (['IndexTip'] if n == 'Index' else [])
-    order += ['Weapon', 'M9_Root', 'M9_BladeBase', 'M9_Tip', 'SafeHandle_Root', 'Blade', 'BF_BladeBase', 'BF_Tip',
-              'BiteHandle', 'Karambit_Root', 'KB_BladeBase', 'KB_Mid', 'KB_Tip']
-    SOCK = {'ThumbTip', 'IndexTip', 'M9_BladeBase', 'M9_Tip', 'BF_BladeBase', 'BF_Tip', 'KB_BladeBase', 'KB_Mid', 'KB_Tip'}
+    order += ['Weapon']
+    SOCK = {'ThumbTip', 'IndexTip'}
     LEN = {'Shoulder': RIG['upperArm'], 'Forearm': RIG['forearm'], 'Hand': 0.08, 'Weapon': 0.05}
+    knife_bones = set()
+    for name, par, length, socket in K.BONES:
+        PARENT[name] = par; order.append(name); knife_bones.add(name)
+        if socket: SOCK.add(name)
+        LEN[name] = length if length else (0.012 if socket else 0.025)
+    ARM_ORDER = order
     for n in order:
         eb = ad.edit_bones.new(n)
         eb.head = (0, 0, 0); eb.tail = (0, LEN.get(n, 0.012 if n in SOCK else 0.025), 0)
         eb.matrix = to_b(REST[n])
-        eb.use_deform = n not in SOCK and n not in ('Weapon',) and not any(n in KNIFE_BONES[k] for k in KNIFE_BONES)
+        eb.use_deform = n not in SOCK and n != 'Weapon' and n not in knife_bones
         if PARENT[n]: eb.parent = ad.edit_bones[PARENT[n]]
         eb.use_connect = False
     bpy.ops.object.mode_set(mode='OBJECT')
@@ -581,68 +587,10 @@ def build():
         armob.vertex_groups[g].add(idx, 1.0, 'REPLACE')
     armob.parent = arm
     mod = armob.modifiers.new('Armature', 'ARMATURE'); mod.object = arm
-    # ---- knives (rigid, parented to their bones; built in knife-local coordinates)
-    def knife_obj(name, acc, bone, mats):
-        ob = make_object(name, acc, mats)
-        ob.parent = arm; ob.parent_type = 'BONE'; ob.parent_bone = bone
-        bpy.context.view_layer.update()
-        ob.matrix_world = to_b(REST[bone]) @ Matrix.Identity(4)   # mesh verts are bone-local (already in Blender axes)
-        return ob
-    def kacc(): return MeshAcc()
-    # M9 (pivot at the balance point)
-    a = kacc(); o = (0, 0, M9_PIVOT_Z)
-    def K(vf):  # Phase-1 knife coordinates -> scaled, relative to the current knife root pivot `o`
-        V, F = vf
-        return [sp(v, o) for v in V], F
-    saw = []
-    for i in range(6):
-        x = 0.105 - i * 0.013
-        saw += [(x, 0.0165), (x - 0.0065, 0.021)]
-    pts = [(0, -0.014), (0.115, -0.0165), (0.158, -0.006), (0.182, 0.006), (0.14, 0.0165)] + saw + [(0.025, 0.0165), (0, 0.015)]
-    a.add(K(blade(pts, 0.005, edge={1, 2, 3}, u0=0.058, v0=0.004)), 'steel')
-    a.add(K(box((0, -0.004, -0.13), (0.0085, 0.006, 0.13))), 'steelDark')
-    a.add(K(rbox((0, 0.004, -0.052), (0.02, 0.07, 0.014), 0.003)), 'black')
-    a.add(K(cylinder((-0.011, 0.045, -0.052), (0.011, 0.045, -0.052), 0.0075, 0.0075, 6)), 'black')
-    gr = RIG['m9GripR']
-    a.add(K(cylinder((0, 0, -0.047), (0, 0, 0.043), gr * 1.03, gr * 0.97, 6)), 'olive')
-    for i in range(4):
-        z = -0.03 + i * 0.02
-        a.add(K(cylinder((0, 0, z - 0.003), (0, 0, z + 0.003), gr * 1.1, gr * 1.1, 6)), 'black')
-    a.add(K(rbox((0, 0.002, 0.051), (0.024, 0.029, 0.018), 0.004)), 'steelDark')
-    knife_obj('Knife_M9', a, 'M9_Root', ['steel', 'steelDark', 'black', 'olive'])
-    # butterfly: three parts about the pins
-    o = BF_PIN_A
-    a = kacc()
-    a.add(K(blade([(0, -0.0105), (0.075, -0.0105), (0.108, -0.001), (0.088, 0.0105), (0.012, 0.0105), (0, 0.008)], 0.004, edge={1, 2}, u0=0.054)), 'steel')
-    a.add(K(rbox((0, 0, -0.048), (0.006, 0.024, 0.014), 0.002)), 'steelDark')
-    knife_obj('Knife_BF_Blade', a, 'Blade', ['steel', 'steelDark'])
-    def handle(ypin, mat, latch):
-        h = kacc()
-        def H(vf):  # handle meshes are authored relative to their own pin
-            V, F = vf
-            return [sp(v) for v in V], F
-        L = RIG['bfHandle']
-        h.add(H(box((0, 0.0036 if ypin > 0 else -0.0036, L / 2), (0.012, 0.0026, L))), mat)
-        h.add(H(rbox((0, 0, L - 0.004), (0.013, 0.0095, 0.012), 0.003)), mat)
-        h.add(H(box((0.005, 0, L / 2 + 0.002), (0.004, 0.0078, L - 0.008))), mat)
-        h.add(H(box((-0.005, 0, L / 2 + 0.002), (0.004, 0.0078, L - 0.008))), mat)
-        h.add(H(cylinder((-0.008, 0, 0), (0.008, 0, 0), 0.004, 0.004, 6)), 'gold')
-        if latch: h.add(H(box((0, 0.009, L - 0.006), (0.008, 0.005, 0.026))), 'gold')
-        return h
-    knife_obj('Knife_BF_Safe', handle(BF_PIN_A[1], 'teal', False), 'SafeHandle_Root', ['teal', 'gold'])
-    knife_obj('Knife_BF_Bite', handle(BF_PIN_B[1], 'purple', True), 'BiteHandle', ['purple', 'gold'])
-    # karambit (pivot = ring centre)
-    o = KB_RING
-    a = kacc()
-    kp = [(-0.012, -0.044), (-0.015, -0.072), (-0.006, -0.1), (0.018, -0.124), (0.055, -0.136), (0.094, -0.126), (0.062, -0.114), (0.036, -0.099), (0.02, -0.08), (0.013, -0.06), (0.013, -0.044)]
-    a.add(K(blade(kp, 0.0045, edge={5, 6, 7, 8, 9}, u0=0.0)), 'steel')
-    a.add(K(rbox((0, -0.002, 0.0), (0.015, 0.082, 0.022), 0.003)), 'red')
-    a.add(K(rbox((0, -0.042, 0.0), (0.017, 0.012, 0.026), 0.002)), 'black')
-    a.add(K(torus((0, 0.06, 0.0), (1, 0, 0), 0.022, 0.0065, 10, 5)), 'black')
-    for i in range(3):
-        a.add(K(box((0, -0.025 + i * 0.022, 0), (0.016, 0.004, 0.023))), 'black')
-    knife_obj('Knife_KB', a, 'Karambit_Root', ['steel', 'red', 'black'])
-    return arm, REST, order, PARENT
+    # ---- the knife (rigid parts parented to its bones; built by the knife script)
+    kit = Kit(arm, REST)
+    K.build_knife(kit)
+    return arm, REST, order, PARENT, kit
 
 # ------------------------------------------------------------------------------------------------------- bake
 def bake(arm, clips, order, PARENT):
@@ -702,7 +650,7 @@ def analyse(cname, clip, frames):
     knife = clip['knife']
     base_, tracks_ = expand_keys(clip)
     fine = [solve(pose_at(clip, base_, tracks_, i / CLEAR_HZ), knife) for i in range(int(round(clip['dur'] * CLEAR_HZ)) + 1)]
-    blade_pts = {'M9': ['M9_BladeBase', 'M9_Tip'], 'BF': ['BF_BladeBase', 'BF_Tip'], 'KB': ['KB_BladeBase', 'KB_Mid', 'KB_Tip']}[knife]
+    blade_pts = list(K.BLADE_PTS)
     caps = []
     for n in FINGERS:
         r = FING[n]['r']
@@ -713,7 +661,7 @@ def analyse(cname, clip, frames):
         return (a + ab * t - p).length
     minc = (9.0, -1, '')
     ringerr = 0.0
-    th = math.tan(math.radians(28))
+    th = math.tan(math.radians(VM_FOV / 2))
     def scr(q):  # normalised screen coords (|x|,|y| <= 1 on screen) or None behind the camera
         return None if q.z > -0.02 else (q.x / -q.z / (th * 16 / 9), q.y / -q.z / th)
     near = (9.0, -1)
@@ -728,8 +676,8 @@ def analyse(cname, clip, frames):
         for s_ in blade_pts:
             q = W[s_].to_translation()
             if q.length < near[0]: near = (q.length, fi)
-        if knife == 'KB':
-            ringerr = max(ringerr, (W['Karambit_Root'].to_translation() - W['IndexTip'].to_translation()).length)
+        if hasattr(K, 'ring_error'):  # e.g. the karambit: ring centre vs index tip
+            ringerr = max(ringerr, K.ring_error(W))
     for fi, W in enumerate(fine):
         # sample the blade line (8 points between consecutive sockets)
         pts = [W[s_].to_translation() for s_ in blade_pts]
@@ -783,7 +731,7 @@ def metric_time(m, clip, frames):
             if ok: return t - 1 / 120   # a finite-difference speed belongs to the middle of its frame interval
         elif m['type'] == 'onscreen':
             p = W[m['bone']].to_translation()
-            th = math.tan(math.radians(28))
+            th = math.tan(math.radians(VM_FOV / 2))
             ok = p.z < 0 and abs(p.y / -p.z) <= th and abs(p.x / -p.z) <= th * 16 / 9
         prev = W
         if ok: return t
@@ -817,7 +765,7 @@ def preview_setup():
         sc.collection.objects.link(cam)
         cam.data.sensor_fit = 'VERTICAL'; cam.data.clip_start = 0.01
         cams[name] = cam
-    cams['Game'].data.angle_y = D(56); cams['Game'].rotation_euler = (D(90), 0, 0)
+    cams['Game'].data.angle_y = D(VM_FOV); cams['Game'].rotation_euler = (D(90), 0, 0)
     cams['Over'].data.angle_y = D(50); look_at_b(cams['Over'], (0.62, 0.22, -0.05), (0.08, -0.14, -0.36))
     sc.render.engine = 'BLENDER_WORKBENCH'
     sc.display.shading.light = 'STUDIO'; sc.display.shading.color_type = 'MATERIAL'
@@ -837,10 +785,6 @@ def preview_frame(cams, knife, fn, W=None):
                 cam.data.angle_y = D(44); cams[name] = cam
             e = c + (H.to_3x3() @ Vector(d)).normalized() * 0.3
             look_at_b(cams[name], e, c)
-    vis = {'M9': ['Knife_M9'], 'BF': ['Knife_BF_Blade', 'Knife_BF_Safe', 'Knife_BF_Bite'], 'KB': ['Knife_KB']}
-    for k, names in vis.items():
-        for n in names:
-            bpy.data.objects[n].hide_render = k != knife
     out = []
     for name in (('Game', 'Over', 'C1', 'C2', 'C3') if OPT.get('close') else ('Game', 'Over')):
         sc.camera = cams[name]
@@ -855,7 +799,7 @@ def preview(arm, PARENT, clips, outdir, nframes):
     jobs = []
     for name in (OPT['poses'].split(',') if OPT.get('poses') else []):
         pose = A['poses'][name]
-        knife = pose.get('knife', name.split('_')[0] if name.split('_')[0] in ('M9', 'BF', 'KB') else 'M9')
+        knife = KEY
         p = dict(CHANNELS); p.update(pose)
         jobs.append((name, knife, [(0.0, p)]))
     for cname in clips:
@@ -874,8 +818,13 @@ def preview(arm, PARENT, clips, outdir, nframes):
             fh.write('\n'.join(' '.join(r[:-1]) + f' {r[-1]:.3f}' for r in rows))
 
 # ------------------------------------------------------------------------------------------------------- main
-def main():
-    arm, REST, order, PARENT = build()
+def run(knife_module):
+    """entry point for a knife script (after it called init() and defined its constants / functions)"""
+    global K
+    K = knife_module
+    CHANNELS['ff'] = RIG['forearmFollow']
+    add_channels(getattr(K, 'CHANNELS', {}))
+    arm, REST, order, PARENT, kit = build()
     clips = list(A['clips'].keys())
     if OPT.get('clips'):
         clips = [c for c in OPT['clips'].split(',') if c in A['clips']]
@@ -903,18 +852,19 @@ def main():
         print('CLIP', c, json.dumps(stats[c]))
     if OPT.get('no-export'):
         return
+    out_glb = OPT.get('out') or os.path.join(ROOT, K.OUT_GLB)
     sc = bpy.context.scene
     sc.frame_set(0)
     for ob in sc.objects: ob.hide_render = False
+    os.makedirs(os.path.dirname(out_glb), exist_ok=True)
     bpy.ops.export_scene.gltf(
-        filepath=OUT_GLB, export_format='GLB', export_yup=True, export_apply=False, export_extras=False,
+        filepath=out_glb, export_format='GLB', export_yup=True, export_apply=False, export_extras=False,
         export_cameras=False, export_lights=False, export_texcoords=False, export_normals=True, export_materials='EXPORT',
         export_skins=True, export_def_bones=False, export_animations=True, export_animation_mode='ACTIONS',
         export_force_sampling=True, export_frame_step=1, export_optimize_animation_size=True,
         export_anim_single_armature=True, export_reset_pose_bones=True)
-    bpy.context.preferences.filepaths.save_version = 0  # no .blend1 backup next to the asset
-    bpy.ops.wm.save_as_mainfile(filepath=OUT_BLEND, compress=True)
-    with open(OUT_GLB, 'rb') as fh:
-        print('GLB', OUT_GLB, os.path.getsize(OUT_GLB), 'sha1', hashlib.sha1(fh.read()).hexdigest())
-
-main()
+    if not OPT.get('no-blend'):
+        bpy.context.preferences.filepaths.save_version = 0  # no .blend1 backup next to the asset
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.splitext(out_glb)[0] + '.blend', compress=True)
+    with open(out_glb, 'rb') as fh:
+        print('GLB', out_glb, os.path.getsize(out_glb), 'sha1', hashlib.sha1(fh.read()).hexdigest())
