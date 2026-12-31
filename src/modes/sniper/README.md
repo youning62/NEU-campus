@@ -187,7 +187,7 @@ A model with one take and no clip names needs a profile (see above). Clip names 
 | Draw | 0.8 s | The hand flicks up from below the frame while the knife spins about 1¼ turns backward round the index finger, then the fingers close on it; blade and tip are on screen from about 0.11 s | unsheathe + spin 0.06 s, catch 0.65 s |
 | Inspect (`F`) | 3.0 s | Two forward turns with the hand open, a catch, the flat of the blade, then the curve, one more forward turn, back to idle | spin ×3, catch ×2 |
 | Inspect return (`R`) | 0.95 s | One backward turn into the idle grip (with a small wrist drop, so the tip stays low) | spin, catch |
-| Light ×2 / heavy | 0.42 s / 0.95 s | Two slashes / one heavy slash | hit on the contact frame |
+| Light ×2 / heavy | 0.42 s / 0.95 s | Light 1: inward hook right to left (the claw whips round, curve leading); light 2: backhand rip left to right and up; heavy: wind-up high right, then a downward raking hook through the centre while punching forward | hit on the contact frame |
 
 Sounds: `unsheathe` (an upward scrape with faint metal partials), `spin` (a 100–150 ms whoosh, pitched up on `F` and down on `R`), `catch` (a low thud and a soft pat).
 

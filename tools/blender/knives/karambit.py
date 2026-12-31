@@ -15,6 +15,14 @@ runs from the ring toward the pinky side, through the curled fingers, and the cl
 The baked hold is the module's default 'forward_left' facing (in the idle view the claw curls forward-left of the fist,
 edge toward the target). The 'right' facing is a runtime layer in karambit.js (whole-arm turn + a half turn of the
 knife about its handle axis), with its numbers in anim.json 'facing'; nothing here bakes it.
+
+Attacks (anim.json KB_light1 / KB_light2 / KB_heavy, grip channels fixed, so blade-finger clearance and ring error stay
+as in idle): light1 = inward hook, palm toward the camera, the fist sweeps right -> left and the claw whips round to
+lead with its curve; light2 = backhand rip, the fist rises upright and turns over (back of the hand to the camera),
+then rips left -> right and up with the claw curling up on the right; heavy = the fist raised high with the claw up
+(wind-up 0-0.29 s), a downward raking hook through the screen centre while punching forward (hit 0.34 s), a short
+pull back and recovery. Keys with 'hand' + 'rot' are the authored poses; the 'rot'-only keys between some of them
+follow the shortest turn (slerp) so the YXZ euler interpolation never flails near pitch 90 (fist upright).
 """
 import os, sys, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
