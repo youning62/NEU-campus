@@ -98,6 +98,7 @@ export function createBotBrain(a, S, diffName = 'normal') {
     B.aimHead = R() < D.head;
   }
   function setState(s) { B.state = s; B.stateT = 0; }
+  const AD_API = { moveToward, turnTo, aimAngles, setState, visibleEnemies, pickWaypoint, D, R }; // [airdrop] helpers for airdrop/bots.js
 
   function think(h) {
     B.stateT += h; B.thinkT -= h;
@@ -121,7 +122,7 @@ export function createBotBrain(a, S, diffName = 'normal') {
     // melee override: close enough to charge
     if (B.target && B.visible && B.dist < D.melee && B.state !== 'melee') { setState('melee'); S.equip(a, 'knife'); }
 
-    switch (B.state) {
+    if (!S.airdrop?.botThink(a, B, h, AD_API)) switch (B.state) { // [airdrop] item use / contest / overwatch (true: it drove the bot)
       case 'patrol': {
         B.wantAds = 0; B.intent.crouch = false;
         if (a.weapon !== 'sniper') S.equip(a, 'sniper');

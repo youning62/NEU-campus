@@ -7,7 +7,7 @@
 // With the mode off none of this exists: no meshes, no colliders (the mode never writes ctx.colliders or
 // ctx.walkable; cover is its own), no per-frame cost. Switch: HUD menu (M) "狙击对局", or ?mode=sniper.
 // URL options: ?sniperauto=1 (skip the lobby: bot match now), ?bots=1..5, ?diff=easy|normal|hard, ?kills=N,
-//   ?time=seconds, ?sniperseed=N, ?stun=stun:host:port[,..]|none, ?snipermute=1.
+//   ?time=seconds, ?sniperseed=N, ?stun=stun:host:port[,..]|none, ?snipermute=1, ?airdrop=0 (no airdrops) [airdrop].
 // Simulation: fixed 60 Hz steps (seeded RNG -> deterministic tests); the camera / viewmodel sample with the
 // remainder. window.__sniper exposes test / debug hooks while the mode is on.
 import * as THREE from 'three';
@@ -26,6 +26,7 @@ import { createFX } from './fx.js';
 import { createAudio } from './audio.js';
 import { createSniperHUD } from './hud.js';
 import { rng, clamp, damp, lerp } from './anim.js';
+import { createAirdrop } from './airdrop/index.js'; // [airdrop]
 
 export const MODE_NAME = '狙击对局 Sniper Duel';
 const H = 1 / 60, RESPAWN = 3, SNAP_DT = 0.05, INPUT_DT = 1 / 30, INTERP = 0.1;
@@ -146,6 +147,7 @@ export function enter(ctx, opts = {}) {
     for (const c of tmp) group.remove(c.root);
     vm.compile(renderer);
   }
+  S.airdrop = createAirdrop({ S, emit, equip, H }); // [airdrop] the airdrop mechanic (airdrop/): state, visuals, HUD, F9 debug panel
 
 
   // ---------------------------------------------------------------------------------------------------------
@@ -203,7 +205,7 @@ export function enter(ctx, opts = {}) {
       b.brain = createBotBrain(b, S, S.cfg.diff);
     }
     S.time = 0; S.phase = 'play'; S.log.matches++;
-    for (const a of S.actors) { a.kills = 0; a.deaths = 0; a.hs = 0; a.spawned = false; }
+    for (const a of S.actors) { a.kills = 0; a.deaths = 0; a.hs = 0; a.spawned = false; a.score = 0; } // [airdrop] score
     for (const a of S.actors) { a.alive = false; respawn(a); }
     hud.hideLobby(); hud.hideResults(); hud.message('');
     S.showHelpT = 9; hud.showHelp(true);
@@ -215,7 +217,7 @@ export function enter(ctx, opts = {}) {
     emit({ e: 'match', phase: 'end', reason, rows });
   }
   function standings() {
-    return [...S.actors].filter((a) => !a.spectator).sort((x, y) => y.kills - x.kills || x.deaths - y.deaths).map((a) => ({ id: a.id, name: a.name, kills: a.kills, deaths: a.deaths, hs: a.hs || 0, color: PALETTES[a.palIndex % PALETTES.length].shirt, me: a === me, bot: a.isBot }));
+    return [...S.actors].filter((a) => !a.spectator).sort((x, y) => (y.score || 0) - (x.score || 0) || y.kills - x.kills || x.deaths - y.deaths).map((a) => ({ id: a.id, name: a.name, score: a.score || 0, kills: a.kills, deaths: a.deaths, hs: a.hs || 0, color: PALETTES[a.palIndex % PALETTES.length].shirt, me: a === me, bot: a.isBot })); // [airdrop] by score, then kills
   }
   function roster() { return S.actors.map((a) => ({ id: a.id, name: a === me ? '房主 Host' : a.name, pal: a.palIndex, bot: a.isBot })); }
   function showLobby() {
@@ -289,9 +291,9 @@ export function enter(ctx, opts = {}) {
         if (v === me) { hud.hurt(ev.dmg); audio.hurt(); }
         if (ev.kill) {
           v.alive = false; v.deadT = 0; v.deaths++; v.streak = 0; v.ads = 0;
-          if (a && a !== v) { a.kills++; a.streak = (a.streak || 0) + 1; if (ev.hs) a.hs = (a.hs || 0) + 1; }
+          if (a && a !== v) { a.kills++; a.streak = (a.streak || 0) + 1; if (ev.hs) a.hs = (a.hs || 0) + 1; a.score = (a.score || 0) + (ev.pts ?? 1); } // [airdrop] score
           const imp = new THREE.Vector3(...(ev.imp || [0, 0, 0]));
-          v.ragdoll = createRagdoll(v.char, group, { vel: v.vel.clone(), impulse: imp, seed: ev.seed, hitY: pt.y, ground: (x, z) => world.groundAt(x, z, 50), collide: (p, r) => world.collideParticle(p, r) });
+          v.ragdoll = createRagdoll(v.char, group, { vel: v.vel.clone(), impulse: imp, seed: ev.seed, hitY: pt.y, ground: (x, z) => world.groundAt(x, z, 50), collide: (p, r) => world.collideParticle(p, r), spin: ev.spin || 1 }); // [airdrop] spin
           S.log.ragdolls++;
           const tag = [ev.hs && '爆头', ev.ns && '盲狙', ev.air && '空中', ev.bs && '背刺', ev.w === 'knife' && '🔪'].filter(Boolean).join(' ');
           hud.feed(a ? a.name : '?', v.name, tag, a === me || v === me);
@@ -304,8 +306,10 @@ export function enter(ctx, opts = {}) {
           S.phase = 'play'; S.cfg.kills = ev.kills; S.cfg.time = ev.time; S.time = 0;
           hud.hideLobby(); hud.hideResults(); hud.message(''); S.showHelpT = 9; hud.showHelp(true);
           if (S.net?.role === 'guest') syncRoster(ev.roster);
+          S.airdrop.matchStart(); // [airdrop]
         } else if (ev.phase === 'end') {
           S.phase = 'end'; S.results = ev.rows;
+          S.airdrop.matchEnd(); // [airdrop]
           const winner = ev.rows[0];
           hud.results(ev.rows.map((r) => ({ ...r, me: r.id === me.id })), winner ? `🏆 ${winner.name} 获胜 wins!` : '对局结束 Match over');
           document.exitPointerLock?.(); hud.message(''); fx.clear();
@@ -313,6 +317,7 @@ export function enter(ctx, opts = {}) {
         }
         break;
       }
+      case 'ad': S.airdrop.apply(ev); break; // [airdrop] every airdrop state change
     }
   }
   function esc(s) { return String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); }
@@ -330,6 +335,7 @@ export function enter(ctx, opts = {}) {
     else { o.set(a.pos.x, a.pos.y + a.eye, a.pos.z); d.set(-Math.sin(a.yaw) * Math.cos(a.pitch), Math.sin(a.pitch), -Math.cos(a.yaw) * Math.cos(a.pitch)); }
   }
   function spreadDir(a, d) {
+    if (S.airdrop.noSpread(a)) return d; // [airdrop] sky_pack: airborne shots are exact
     const scoped = a.ads >= SNIPER.adsReady;
     let cone = scoped ? 0 : SNIPER.hipSpread + Math.min(1, a.speed / 5) * SNIPER.moveSpread;
     if (!a.onGround) cone += SNIPER.airSpread * (scoped ? 0.5 : 1);
@@ -356,7 +362,8 @@ export function enter(ctx, opts = {}) {
     else spreadDir(a, _d);
     const noscope = a.ads < SNIPER.adsReady, air = !a.onGround;
     a.sn.fired(); S.log.shots++;
-    if (a === me) { camRig.kick(rand, 1); vm.kick(); audio.shot(null); S.adsToggleBeforeShot = S.adsToggle; }
+    const kick = S.airdrop.fired(a, _d); // [airdrop] heavy_sniper: shooter knockback + bigger view kick
+    if (a === me) { camRig.kick(rand, kick); vm.kick(); audio.shot(null); S.adsToggleBeforeShot = S.adsToggle; } // [airdrop] kick (was 1)
     const muzzle = muzzleOf(a, _o, _d, new THREE.Vector3());
     if (a === me && S.net?.role === 'guest') {
       // client: predicted visuals now, the host decides the hit
@@ -375,17 +382,21 @@ export function enter(ctx, opts = {}) {
     if (restore) restore();
     if (a === me) fx.tracer(muzzle, tr.end, true);
     emit({ e: 'shot', a: a.id, f: v3(muzzle), to: v3(tr.end), hitActor: !!tr.hit });
-    if (tr.hit) damage(a, tr.hit.actor, SNIPER.damage, tr.hit.part, { w: 'sniper', point: tr.hit.point, dir: d, noscope, air: air || !tr.hit.actor.onGround });
+    const adShot = S.airdrop.consumeShot(a); // [airdrop] spends an airdrop rifle round (host)
+    if (tr.hit) damage(a, tr.hit.actor, SNIPER.damage, tr.hit.part, { w: 'sniper', point: tr.hit.point, dir: d, noscope, air: air || !tr.hit.actor.onGround, ad: adShot }); // [airdrop] ad
+    S.airdrop.shotDone(a, adShot); // [airdrop]
     return tr.hit ? { id: tr.hit.actor.id, part: tr.hit.part } : true;
   }
   function damage(att, vic, base, part, info) {
     if (!vic.alive || S.phase === 'end') return;
     if (S.god && vic === me) return;
     const mul = info.w === 'knife' ? 1 : PART_MUL[part] ?? 1;
-    const dmg = Math.round(base * mul);
+    const dmg = S.airdrop.damage(att, vic, Math.round(base * mul), info); // [airdrop] heavy_sniper / shadow_blade one-shots (was: Math.round(base * mul))
     const hp = Math.max(0, vic.hp - dmg), kill = hp <= 0;
-    const imp = kill ? info.dir.clone().multiplyScalar(info.w === 'knife' ? 7 : part === 'head' ? 14 : 10) : null;
-    emit({ e: 'hit', a: att.id, v: vic.id, dmg, part, w: info.w, pt: v3(info.point), hp, kill, hs: part === 'head', ns: !!(kill && info.noscope), air: !!(kill && info.air), bs: !!info.backstab, seed: kill ? (rand() * 1e9) | 0 : 0, imp: imp ? v3(imp) : null });
+    const adk = S.airdrop.kill(att, vic, kill, info); // [airdrop] points (1 / holder 2 / bounty 2), ragdoll launch
+    const imp = kill ? info.dir.clone().multiplyScalar((info.w === 'knife' ? 7 : part === 'head' ? 14 : 10) * adk.impMul) : null; // [airdrop] impMul
+    emit({ e: 'hit', a: att.id, v: vic.id, dmg, part, w: info.w, pt: v3(info.point), hp, kill, hs: part === 'head', ns: !!(kill && info.noscope), air: !!(kill && info.air), bs: !!info.backstab, seed: kill ? (rand() * 1e9) | 0 : 0, imp: imp ? v3(imp) : null, pts: adk.pts, spin: adk.spin || undefined }); // [airdrop] pts, spin
+    if (kill) S.airdrop.afterKill(att, vic); // [airdrop] a holder's death drop
   }
   function tryMelee(a, heavy) {
     if (a.weapon !== 'knife' || !a.alive || S.phase === 'end') return false;
@@ -471,7 +482,7 @@ export function enter(ctx, opts = {}) {
           g.alive = false;
           if (S.phase === 'play') respawn(g);
         }
-        n.send(from, { t: 'welcome', id: from, pal: byId(from).palIndex, roster: roster(), phase: S.phase, kills: S.cfg.kills, time: S.cfg.time }, true);
+        n.send(from, { t: 'welcome', id: from, pal: byId(from).palIndex, roster: roster(), phase: S.phase, kills: S.cfg.kills, time: S.cfg.time, ad: S.airdrop.snapshot() }, true); // [airdrop] ad: state for late joiners
         n.send('*', { t: 'roster', roster: roster() }, true);
         S.netInfo.peers = n.openPeers().length; netStatus(`${from} 已加入 joined`);
       } else if (!a) return;
@@ -493,7 +504,7 @@ export function enter(ctx, opts = {}) {
       } else if (m.t === 'ping') n.send(from, { t: 'pong', ts: m.ts }, false);
     } else {
       // guest
-      if (m.t === 'welcome') { me.id = m.id; me.palIndex = m.pal; syncRoster(m.roster); if (m.phase === 'play') { S.phase = 'play'; S.cfg.kills = m.kills; S.cfg.time = m.time; hud.hideLobby(); } }
+      if (m.t === 'welcome') { me.id = m.id; me.palIndex = m.pal; syncRoster(m.roster); if (m.phase === 'play') { S.phase = 'play'; S.cfg.kills = m.kills; S.cfg.time = m.time; hud.hideLobby(); } S.airdrop.restore(m.ad); } // [airdrop] restore
       else if (m.t === 'roster') syncRoster(m.roster);
       else if (m.t === 'ev') applyEvent(m.ev);
       else if (m.t === 'snap') applySnap(m);
@@ -508,17 +519,18 @@ export function enter(ctx, opts = {}) {
     }
     for (const a of S.actors.slice()) if (a !== me && !list.find((r) => r.id === a.id)) removeActor(a);
   }
-  // snapshot: [id, x, y, z, yaw, pitch, crouch, ads, weapon(0/1), knife, hp, alive, swing, heavy, onGround, speed, fwd, side, swingSide, time, kills, deaths]
+  // snapshot: [id, x, y, z, yaw, pitch, crouch, ads, weapon(0/1), knife, hp, alive, swing, heavy, onGround, speed, fwd, side, swingSide, time, kills, deaths] // [airdrop] + score (last)
   function makeSnap() {
-    return { t: 'snap', ts: +S.time.toFixed(3), a: S.actors.map((a) => [a.id, +a.pos.x.toFixed(3), +a.pos.y.toFixed(3), +a.pos.z.toFixed(3), +a.yaw.toFixed(3), +a.pitch.toFixed(3), +a.crouch.toFixed(2), +a.ads.toFixed(2), a.weapon === 'knife' ? 1 : 0, a.knife, a.hp, a.alive ? 1 : 0, +(a.swing ?? -1).toFixed(2), a.heavy ? 1 : 0, a.onGround ? 1 : 0, +a.speed.toFixed(2), +(a.fwdSpeed || 0).toFixed(2), +(a.sideSpeed || 0).toFixed(2), a.swingSide || 1, a.kills, a.deaths]), time: +S.time.toFixed(2), phase: S.phase };
+    return { t: 'snap', ts: +S.time.toFixed(3), a: S.actors.map((a) => [a.id, +a.pos.x.toFixed(3), +a.pos.y.toFixed(3), +a.pos.z.toFixed(3), +a.yaw.toFixed(3), +a.pitch.toFixed(3), +a.crouch.toFixed(2), +a.ads.toFixed(2), a.weapon === 'knife' ? 1 : 0, a.knife, a.hp, a.alive ? 1 : 0, +(a.swing ?? -1).toFixed(2), a.heavy ? 1 : 0, a.onGround ? 1 : 0, +a.speed.toFixed(2), +(a.fwdSpeed || 0).toFixed(2), +(a.sideSpeed || 0).toFixed(2), a.swingSide || 1, a.kills, a.deaths, a.score || 0]), time: +S.time.toFixed(2), phase: S.phase, ad: S.airdrop.netSnap() }; // [airdrop] score (21), ad: pickup progress / holder clocks
   }
   function applySnap(m) {
     const now = performance.now() / 1000;
     if (m.phase === 'play') S.time = m.time;
+    S.airdrop.applyNetSnap(m.ad); // [airdrop]
     for (const r of m.a) {
       const a = byId(r[0]);
       if (!a) continue;
-      a.hp = r[10]; a.kills = r[19]; a.deaths = r[20];
+      a.hp = r[10]; a.kills = r[19]; a.deaths = r[20]; a.score = r[21] ?? a.score; // [airdrop] score
       if (a === me) continue; // own movement is predicted locally
       a.snaps.push({ t: now, x: r[1], y: r[2], z: r[3], yaw: r[4], pitch: r[5], crouch: r[6], ads: r[7], w: r[8] ? 'knife' : 'sniper', k: r[9], alive: !!r[11], swing: r[12], heavy: !!r[13], og: !!r[14], sp: r[15], fs: r[16], ss: r[17], sd: r[18] });
       if (a.snaps.length > 30) a.snaps.shift();
@@ -558,6 +570,7 @@ export function enter(ctx, opts = {}) {
       const e = I.edges.shift();
       if (e === 'help') { hud.showHelp(!hud.helpVisible); S.showHelpT = 0; continue; }
       if (!alive) continue;
+      if (S.airdrop.edge(me, e)) continue; // [airdrop] 'dash' (Shift / F during shadow_blade)
       if (e === 'fire') { if (me.weapon === 'sniper') tryFire(me); else tryMelee(me, false); }
       else if (e === 'alt') { if (me.weapon === 'knife') tryMelee(me, true); }
       else if (e === 'ads') { if (me.weapon === 'sniper') S.adsToggle = !S.adsToggle; else tryMelee(me, true); }
@@ -572,12 +585,12 @@ export function enter(ctx, opts = {}) {
     intent.mz = (I.has('KeyW', 'ArrowUp') ? 1 : 0) - (I.has('KeyS', 'ArrowDown') ? 1 : 0);
     intent.mx = (I.has('KeyD', 'ArrowRight') ? 1 : 0) - (I.has('KeyA', 'ArrowLeft') ? 1 : 0);
     intent.crouch = I.has('ControlLeft', 'ControlRight', 'KeyC');
-    intent.walk = I.has('ShiftLeft', 'ShiftRight');
+    intent.walk = I.has('ShiftLeft', 'ShiftRight') && !S.airdrop.blocksWalk(me); // [airdrop] Shift dashes instead during shadow_blade
     if (me.weapon === 'knife' && I.st.lmb && me.kn.cool <= 0 && me.kn.swings > 0) tryMelee(me, false); // hold to keep slashing
   }
   function stepWeapons(a, h) {
     const evs = [];
-    a.sn.step(h, evs); a.kn.step(h, evs);
+    a.sn.step(h, evs); a.kn.step(h * (a.animSpeed ?? 1), evs); // [airdrop-shim] a.animSpeed: knife clip speed (shadow_blade 1.5)
     for (const e of evs) {
       if (e === 'bolt' && a === me) audio.bolt();
       if (e === 'melee-light' || e === 'melee-heavy') meleeHit(a, e === 'melee-heavy');
@@ -601,12 +614,13 @@ export function enter(ctx, opts = {}) {
     // local player
     if (me.alive || guest) {
       me.prev.copy(me.pos);
-      if (me.alive) stepMovement(me, intent, h, world);
+      if (me.alive) { S.airdrop.preMove(me, intent, h); stepMovement(me, intent, h, world); } // [airdrop] dash
       if (me.justLanded) { S.landed = true; if (me.lastVy < -5) audio.land(); }
       // footsteps
       if (me.onGround && me.speed > 2.5 && !intent.walk && me.crouch < 0.5) { S.stepPhase += h * me.speed * 0.42; if (S.stepPhase > 1) { S.stepPhase = 0; audio.step(null); } }
     }
     stepWeapons(me, h);
+    S.airdrop.step(h); // [airdrop] rhythm, landing, pickup, timers (host); clocks (guest)
     if (!guest) {
       // bots
       for (const a of S.actors) {
@@ -614,6 +628,7 @@ export function enter(ctx, opts = {}) {
         a.prev.copy(a.pos);
         if (!a.alive || S.frozen || S.phase !== 'play') { if (a.alive) stepMovement(a, { mx: 0, mz: 0 }, h, world); stepWeapons(a, h); continue; }
         const it = a.brain.think(h);
+        S.airdrop.preMove(a, it, h); // [airdrop] dash
         stepMovement(a, it, h, world);
         stepWeapons(a, h);
       }
@@ -622,8 +637,8 @@ export function enter(ctx, opts = {}) {
       // deaths -> respawn, match end
       if (S.phase === 'play') {
         for (const a of S.actors) if (!a.alive && a.spawned !== false) { a.deadT += h; if (a.deadT >= RESPAWN) { a.deadT = -99; respawn(a); } }
-        const top = Math.max(0, ...S.actors.map((a) => a.kills));
-        if (top >= S.cfg.kills) endMatch('kills');
+        const top = Math.max(0, ...S.actors.map((a) => a.score || 0)); // [airdrop] score target (cfg key 'kills'), was: kills
+        if (top >= S.cfg.kills) endMatch('score'); // [airdrop] reason 'score' (was 'kills')
         else if (S.time >= S.cfg.time) endMatch('time');
       }
     }
@@ -680,7 +695,7 @@ export function enter(ctx, opts = {}) {
     }
     // viewmodel
     vm.setDaylight(ctx.time.day ?? 1);
-    vm.update({ sn: me.sn, kn: me.kn, ads: me.ads, speed: me.speed, onGround: me.onGround, crouch: me.crouch, mouse, landed: S.landed, dt: vdt, tExtra: S.manual ? 0 : S.acc, t: S.time });
+    vm.update({ sn: me.sn, kn: me.kn, ads: me.ads, speed: me.speed, onGround: me.onGround, crouch: me.crouch, mouse, landed: S.landed, dt: vdt, tExtra: S.manual ? 0 : S.acc, t: S.time, animSpeed: me.animSpeed }); // [airdrop-shim] animSpeed
     S.landed = false;
     fx.update(vdt);
     // HUD
@@ -688,14 +703,15 @@ export function enter(ctx, opts = {}) {
     hud.setScope(scoped, camRig.st.breath, camRig.st.holding);
     hud.setHP(me.hp);
     const left = Math.max(0, S.cfg.time - S.time), mm = Math.floor(left / 60), ss = Math.floor(left % 60);
-    const top = S.actors.reduce((b, a) => (a.kills > b ? a.kills : b), 0);
-    hud.setTop(`击杀 ${me.kills} · 最高 ${top}/${S.cfg.kills}`, `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`);
+    const top = S.actors.reduce((b, a) => ((a.score || 0) > b ? a.score || 0 : b), 0); // [airdrop] score
+    hud.setTop(`分 ${me.score || 0} · 击杀 ${me.kills} · 最高 ${top}/${S.cfg.kills}`, `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`); // [airdrop] score
     hud.setWeapon(me.weapon, KNIFE_NAMES[me.knife], me.sn.cooldown / SNIPER.cooldown);
     if (S.showHelpT > 0) { S.showHelpT -= dt; if (S.showHelpT <= 0) hud.showHelp(false); }
     const wantScore = (input.has('Backquote', 'KeyQ') || S.forceScore) && S.phase !== 'lobby';
     if (wantScore || hud.scoreVisible) hud.scoreboard(standings().map((r) => ({ ...r, ping: r.id === me.id ? (S.net?.role === 'guest' ? Math.round(S.rtt) : 0) : byId(r.id)?.rtt ?? (byId(r.id)?.isBot ? 'BOT' : '-') })), wantScore);
     if (S.phase === 'play' && document.pointerLockElement !== renderer.domElement && input.st.hasMouse && me.alive && !hud.resultsVisible) hud.message('点击继续 Click to play<small>Esc 释放鼠标 · M 菜单</small>');
     else if (me.alive && S.phase === 'play' && !S.deathCam && document.pointerLockElement === renderer.domElement) hud.message('');
+    S.airdrop.render(vdt); // [airdrop] visuals, x-ray, gold, banners, progress, badge
     // the campus (far culling, shadows, minimap) follows the player
     player.pos.copy(me.pos); player.yaw = me.yaw; player.pitch = 0;
     netTick(dt);
@@ -734,7 +750,7 @@ export function enter(ctx, opts = {}) {
     visPause(on = true) { S.visPause = on; },
     camera(o) { S.camOverride = o || null; if (!o) vm.st.visible = true; },
     scoreboard(on) { S.forceScore = !!on; },
-    actors: () => S.actors.map((a) => ({ id: a.id, name: a.name, x: +a.pos.x.toFixed(2), y: +a.pos.y.toFixed(2), z: +a.pos.z.toFixed(2), yaw: +a.yaw.toFixed(3), hp: a.hp, alive: a.alive, kills: a.kills, deaths: a.deaths, bot: a.isBot, remote: a.isRemote, weapon: a.weapon, ragdoll: !!a.ragdoll, state: a.brain?.B.state })),
+    actors: () => S.actors.map((a) => ({ id: a.id, name: a.name, x: +a.pos.x.toFixed(2), y: +a.pos.y.toFixed(2), z: +a.pos.z.toFixed(2), yaw: +a.yaw.toFixed(3), hp: a.hp, alive: a.alive, kills: a.kills, deaths: a.deaths, score: a.score || 0, bot: a.isBot, remote: a.isRemote, weapon: a.weapon, ragdoll: !!a.ragdoll, state: a.brain?.B.state })), // [airdrop] score
     place(id, x, z, yaw = null) { const a = byId(id); if (!a) return false; placeAt(a, { x, z, yaw: yaw ?? a.yaw }); if (a.char) { a.char.root.position.copy(a.pos); a.char.root.rotation.y = a.yaw; } return true; },
     look(yaw, pitch) { me.yaw = yaw; me.pitch = pitch; camRig.reset(); },
     /** aim exactly at a body part of an actor (default head) using its live hitboxes */
@@ -782,6 +798,7 @@ export function enter(ctx, opts = {}) {
     exit: () => exit(ctx),
   };
   S.api = api;
+  api.airdrop = S.airdrop.api; // [airdrop] test / debug hooks (window.__sniper.airdrop)
   // ---- go: take over the frame loop, lobby (or straight into a bot match with ?sniperauto=1)
   placeAt(me, arena.spawns[0]);
   equip(me, 'sniper');
@@ -804,6 +821,7 @@ export function exit(ctx) {
   S = null;
   try { s.net?.close(); } catch { /* closed */ }
   const preExit = { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0 };
+  try { s.airdrop?.dispose(); } catch (e) { console.error('[sniper] airdrop dispose', e); } // [airdrop] boards, effects, materials, DOM, F9 listener
   s.input.dispose();
   window.removeEventListener('resize', s.onResize);
   if (renderer.render === s.renderHook) renderer.render = s.prevRender; // else: the hook is inert (checks S)

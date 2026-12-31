@@ -39,6 +39,11 @@ const COVER_ST = [
 /** bot patrol waypoints [s, t] (open paving, the lanes between the lawns) */
 const PATROL_ST = [[-20, 10], [0, 10], [20, 10], [-22, 22], [22, 22], [-14, 30], [14, 30], [-22, 38], [22, 38], [-20, 50], [0, 50], [20, 50], [0, 30]];
 
+/** [airdrop] hand-picked airdrop landing spots [s, t]: the fallback when the automatic grid finds no valid spot
+ *  (open, flat, >= 5 m from walls / cover / bounds, no hedge / kerb in the footprint: the central lawn and the
+ *  south paving; see airdrop/landing.js) */
+const AIRDROP_ST = [[-0.5, 29], [-4.8, 29.4], [5.1, 30.9], [0.4, 26.5], [-1.2, 31.9], [1, 10.5], [-0.9, 11.3]]; // [airdrop]
+
 export default {
   id: 'krentzman-quad',
   name: '克伦茨曼广场 Krentzman Quad',
@@ -50,6 +55,7 @@ export default {
   spawns: SPAWN_ST.map(([s, t]) => { const p = P(s, t); return { x: p[0], z: p[1], yaw: yawTo(p, CENTER) }; }),
   cover: COVER_ST.map((c) => { const p = P(c.s, c.t); return { ...c, x: p[0], z: p[1], yaw: Math.atan2(-V[1], V[0]) + (c.rot || 0) }; }),
   patrol: PATROL_ST.map(([s, t]) => { const p = P(s, t); return { x: p[0], z: p[1] }; }),
+  airdropSpots: AIRDROP_ST.map(([s, t]) => P(s, t)), // [airdrop] world [x, z]
   /** where the camera sits for the match overview sheet / spectating: x, y, z, yawDeg, pitchDeg */
   overview: [P(0, 68)[0], 28, P(0, 68)[1], (yawTo(P(0, 68), P(0, 28)) * 180) / Math.PI, -30],
   /** frame helpers for tools */

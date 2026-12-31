@@ -20,6 +20,8 @@ A low-poly, goofy sniper-and-knife deathmatch on the NEU campus, in **Krentzman 
 | `2` | Knife (your current one) |
 | `3` / scroll wheel | Next knife: M9 bayonet → butterfly → karambit |
 | `F` | Inspect |
+| `Shift` / `F` during 影刃疾走 Shadow Sprint | Dash (instead of walk / inspect), see [Airdrop](#空投-airdrop) |
+| `F9` | Airdrop debug panel |
 | `` ` `` or hold `Q` | Scoreboard (`Tab` is taken by the campus menu) |
 | `H` | Show/hide the help overlay |
 | `Esc` | Release the mouse. In single player this pauses; click to resume |
@@ -29,7 +31,7 @@ There is no crosshair when you hip-fire the sniper. That is on purpose: a no-sco
 
 ## Rules
 
-- **Mode:** free-for-all deathmatch. The match ends at the kill target (5, 10 or 20) or when the timer runs out (2, 5 or 10 min). You respawn 3 s after dying, at the spawn point farthest from living enemies.
+- **Mode:** free-for-all deathmatch. The match ends at the score target (5, 10 or 20 points; a kill is worth 1, airdrop kills 2, see [Airdrop](#空投-airdrop)) or when the timer runs out (2, 5 or 10 min). The scoreboard ranks by score, then kills. You respawn 3 s after dying, at the spawn point farthest from living enemies.
 - **Health:** 100 HP.
 - **Sniper:** 100 damage, multiplied by the body part hit. Head ×2.5 (separate head hitbox), body ×1, upper arm ×0.65, forearm ×0.55, thigh ×0.75, shin ×0.6.
   - After each shot the bolt cycles. The cooldown is 1.2 s (`SNIPER.cooldown` in `weapons/sniper.js`), and you cannot fire during it.
@@ -44,6 +46,68 @@ There is no crosshair when you hip-fire the sniper. That is on purpose: a no-sco
 
 - **Count and difficulty:** 1–5 bots, each easy, normal or hard. The difficulty sets reaction time, aim error, turn rate, how often a bot aims for the head and how keen it is on knives.
 - **Behaviour:** they patrol the lanes, scope and shoot, run to cover behind the props, crouch, peek out, hunt where they last saw you, and charge with knives at close range.
+
+## 空投 Airdrop
+
+**中文简介**
+
+- **刷新节奏**：对局中（只在 play 阶段）每 45–60 秒刷新一个空投，但这个常规计时只在地图上没有未拾取的空投箱或死亡掉落时才走。从开局或上一次击杀起 25 秒没人击杀（僵局），一旦名额允许就立刻刷新。地图上最多同时存在 1 个（未拾取的空投箱和死亡掉落一起算）。任何一次刷新都会把两个计时器清零。
+- **落点**：竞技场内约 2 m 一格的候选点，离墙和掩体 ≥ 5 m、离边界 ≥ 5 m、地面平坦，光圈和掩体范围内没有树篱、长椅、路缘等（检查实际画出来的地面），尽量离所有活着的玩家 ≥ 10 m，挑“到各玩家距离最均衡”的点再加一点随机。
+- **下落**：全图播报“空投来袭！”，约 60 m 高的半透明光柱 + 地面红色预警圈，箱子挂着白模降落伞 4.5 秒落地，播报“空投已落地”。光柱一直保留到有人拾取。
+- **掩体**：落地时在箱子周围 3.6 m 的圈上错落展开 4 块矮挡板（2.2 × 1.05 m，留有缺口、随机转角），能挡子弹、视线（机器人也看不穿）和移动。拾取 15 秒后、下一个空投刷新时、对局结束或退出时移除。
+- **拾取**：站进半径 2.75 m 的金色光圈，连续 1.0 秒自动拾取，不用按任何键（`E` 仍然是开镜）。圈里可以随便走动、横跳；离开或死亡就清零。每个人的进度分开算，谁先到 1.0 秒谁拿到。光圈的填充显示领先者的进度，所有人都看得见；自己在圈里时屏幕中间有进度条。持有效果的人不能再拾取。
+- **奖励**（四选一，默认等概率）：
+  - **瞬秒重炮狙 Heavy Sniper**：自动切到狙击枪，3 发子弹（只有开枪才消耗，切刀不掉子弹，不能也不用换弹）。打中任何部位都秒杀；开枪时自己被后坐力往后推约 4 m/s，镜头后坐 ×2.5；被击中的人飞得更远（布娃娃冲量 ×3、旋转更猛）。打完 3 发恢复普通狙。
+  - **脉冲透视狙 Pulse Sniper**：自动切到狙击枪，3 发。开镜 ≥ 50% 时所有敌人显示为穿墙的红色轮廓（只有自己看得到）；开镜没有晃动，屏息不会用完。
+  - **飞天甩狙包 Sky Pack**：20 秒。重力 ×0.4，跳跃高度约 3.5 m；在空中开枪零散布；不开镜时出现一个极简准星。
+  - **影刃疾走 Shadow Sprint**：18 秒。自动切出金色刀；移动速度 +40%（拿什么武器都一样）；刀的动作 ×1.5 倍速；`Shift` 或 `F` 冲刺约 5.5 m（0.15 秒，按移动方向，没有输入就朝正前方，会撞墙），冷却 3 秒（HUD 有冷却条）；每一刀都秒杀。
+  - 持有期间：自己手里的武器变成金色，别人看你的武器也是金色，头顶有金色光环；自己的 HUD 有效果徽章。
+- **积分**（和击杀数分开算，大厅的“目标分数”就是这个）：普通击杀 1 分；持有空投效果时击杀、或用最后一发空投子弹击杀 2 分；击杀空投持有者（赏金）2 分，全图播报“{击杀者} 反杀空投持有者 {被杀者} 赏金 +2”；两者同时成立默认取最大值 2 分（`points.stackMode: 'sum'` 可改成相加）。
+- **死亡掉落**：持有者死亡时，剩余的子弹数或剩余时间掉在死亡位置（贴地，自带光圈，地上的计时冻结），30 秒没人拿就消失。其他人站进光圈 1 秒“接手”，播报“{名字} 接手了 {奖励}（剩 N 发 / N 秒）”。
+- **机器人**：刷新时按难度随机分配角色：抢空投（冲进光圈左右横跳；简单 30% / 普通 45% / 困难 60%）、架枪（找 20–45 m 外能看到空投的位置开镜等着；25% / 30% / 30%），其余照常。路上遇到 18 m 内的敌人先打架（远处的狙击手不理，直接冲）；到了架枪位置看到敌人就开火；抢空投的机器人进了光圈就不再分心，拿满 1 秒。机器人用寻路网格（A*）绕开树、长椅、掩体，从挡板的缺口进圈。持有者：重炮/脉冲照常射击，飞天包经常跳，影刃拿刀冲向最近的可见敌人，8 m 内冲刺。
+- **联机**：房主（或单机）决定节奏、落点、拾取、奖励、计时、掉落和所有计分；晚加入的玩家在 welcome 消息里拿到完整的空投状态。客户端自己处理自己的移动效果（低重力、加速、冲刺）和透视、准星；重炮和刀的秒杀由房主验证。
+- **开关**：大厅“空投 Airdrop 开/关”（默认开），或 URL `?airdrop=0`。每局开始时重置，退出时全部清理（包括显存）。
+- **调试**：`F9` 打开调试面板：在我前方约 8 m 刷出空投、立即落地、直接获得四种奖励之一、结束我的效果，以及实时计时器和持有者/掉落状态（仅房主或单机）。
+
+**Rules in short (English)**
+
+- **Rhythm** (host / single player, phase `play` only): a regular airdrop every 45–60 s, counted only while the map has no uncollected crate or death drop; a stalemate airdrop when nobody scored a kill for 25 s (since the last kill or the match start), as soon as the cap allows. Cap: 1 uncollected crate or drop on the map. Any spawn resets both clocks.
+- **Landing spot:** a ~2 m grid inside the arena bounds, ≥ 5 m from walls, cover and the bounds, flat, and clear on the *drawn* ground too: the walkable ground ignores the quad's 0.15 m brick paving and walk-through hedges, so vertical rays over the footprint rule out hedges, benches, kerbs and paving edges, and the crate sits on the drawn surface. Then away from every alive player (10 m) when possible, lowest spread of distances to the players + a little randomness. Hand-picked fallback spots live in `arena-test.js`.
+- **Fall:** banner for everyone, a ~60 m additive light pillar and a ground warning ring, a 4.5 s fall under a white-box parachute, landing banner. The pillar stays until the pickup.
+- **Cover boards:** 4 low boards (2.2 × 1.05 × 0.12 m) staggered on a 3.6 m ring, with gaps and random rotation. They are real colliders in the mode's hitreg world (bullets, rays, bot line of sight, movement), removed 15 s after the pickup, at the next spawn, at match end and on exit.
+- **Pickup:** stand inside the 2.75 m ring for 1.0 s, no key. Any movement inside is fine; leaving or dying resets that player's progress; per-player progress, the first to 1.0 s wins. The ring fill shows the leader's progress to everyone; you get a centre bar. Holders cannot pick up.
+- **Items:** see the Chinese summary for every number. Rifle items (Heavy, Pulse) have 3 rounds and no time limit; the timed ones (Sky 20 s, Shadow 18 s) run out. The held weapon (viewmodel and third person) turns gold, others see a golden halo over the holder, and you get a HUD badge.
+- **Score:** normal kill 1; a kill by a holder, or with the last airdrop round, 2; killing a holder (bounty) 2; both: the max (2) by default.
+- **Death drop:** the remaining rounds / seconds lie where the holder died (snapped to the ground, own ring, clock frozen) for 30 s; 1.0 s in its ring takes it over.
+- **Bots:** on each spawn every bot rolls a role by difficulty: contest (run in, strafe inside the ring) or overwatch (a spot 20–45 m away with line of sight, scoped), else business as usual. On the way in they only break off for enemies closer than 18 m (snipers far away are ignored); at the overwatch spot they shoot anyone they see; a contest bot inside the ring commits to the 1 s grab. They walk an A* path on a walk grid (`airdrop/nav.js`) round trees, benches and cover, and in through a gap between the boards. Holders: Heavy / Pulse just shoot, Sky hops a lot, Shadow rushes the nearest visible enemy with the knife and dashes in from 8 m.
+
+**Config knobs** — every number is in `airdrop/airdropConfig.ts` (`AIRDROP`; cloned at entry, so `window.__sniper.airdrop.config` overrides in tests never leak):
+
+| Key | Default | What |
+|---|---|---|
+| `enabledDefault` | `true` | Lobby toggle default |
+| `spawn.regularMinSec` / `regularMaxSec` | 45 / 60 | Regular timer range |
+| `spawn.stalemateSec` | 25 | No kill for this long → spawn |
+| `spawn.maxOnMap` | 1 | Cap (crates + drops) |
+| `fall.durationSec` / `startHeight` | 4.5 / 55 | Fall |
+| `pillar.height` / `opacity` | 60 / 0.3 | Light pillar |
+| `ring.radius` / `pickupSec` / `verticalTol` | 2.75 / 1.0 / 2.5 | Pickup ring |
+| `cover.count` / `width` / `height` / `thick` / `ringRadius` / `removeAfterSec` | 4 / 2.2 / 1.05 / 0.12 / 3.6 / 15 | Cover boards |
+| `landing.wallClearance` / `boundsClearance` / `minPlayerDist` / `randomness` | 5 / 5 / 10 / 1.5 | Landing spot |
+| `landing.surfaceMaxRaise` / `surfaceTol` | 0.35 / 0.06 | Drawn-ground check |
+| `drop.expireSec` | 30 | Death drop lifetime |
+| `items.weights` | 1 each | Item odds |
+| `heavy.rounds` / `knockback` / `viewKickMul` / `ragdollImpulseMul` / `ragdollSpinMul` | 3 / 4 / 2.5 / 3 / 2.2 | Heavy Sniper |
+| `pulse.rounds` / `xrayAds` / `xrayColor` | 3 / 0.5 / `#ff2a2a` | Pulse Sniper |
+| `sky.durationSec` / `gravityMul` / `jumpApex` | 20 / 0.4 / 3.5 | Sky Pack |
+| `shadow.durationSec` / `speedMul` / `animSpeed` / `dashDist` / `dashSec` / `dashCooldownSec` | 18 / 1.4 / 1.5 / 5.5 / 0.15 / 3 | Shadow Sprint |
+| `holder.maxHoldSec` / `holderCanPickup` | 0 (no limit) / `false` | Holders |
+| `points.normal` / `holderKill` / `bounty` / `stackMode` | 1 / 2 / 2 / `'max'` | Score |
+| `bots.contest` / `bots.overwatch` | easy .3 / normal .45 / hard .6; .25 / .3 / .3 | Bot roles |
+| `bots.fightRange` / `overwatchMin` / `overwatchMax` | 18 / 20 / 45 | Bots break off for enemies this close; overwatch distance |
+| `bots.nav.cell` / `probeRadius` / `maxNodes` | 1 / 0.42 / 6000 | Bots' walk grid and A* |
+
+**Code layout.** The mechanic lives in `airdrop/` (logic `index.js`, landing `landing.js`, looks `visuals.js`, gold swap `gold.js`, HUD + debug panel `hud.js`, bots `bots.js` + walk grid `nav.js`, numbers `airdropConfig.ts`). The rest of the mode only calls small hooks, each marked `// [airdrop]` (or `// [airdrop-shim]` for the knives-rework API names: `viewmodel.weaponRoot()`, `a.animSpeed`, `input.setOverride(code, action)`). Event bus: `S.airdrop.on(name, cb)` for `spawn`, `land`, `pickupProgress`, `pickup`, `effectEnd`, `holderKilled`, `drop`, `dropPickup`, `coverRemoved` (+ `crateRemoved`, `dropRemoved`, `rounds`, `dash`). Test hooks: `window.__sniper.airdrop` (state, spawn / land / grant / end, fast-forward `ff(sec)`, landing checks).
 
 ## Online play: host or join
 
@@ -76,12 +140,13 @@ How it works:
 | `?sniperauto=1` | Skip the lobby and start a bot match |
 | `?bots=1..5` | Number of bots |
 | `?diff=easy\|normal\|hard` | Bot difficulty |
-| `?kills=N` | Kill target |
+| `?kills=N` | Score target (the key keeps its old name) |
 | `?time=seconds` | Time limit |
 | `?sniperseed=N` | Random seed (makes runs deterministic) |
 | `?stun=…` | STUN server(s), see above |
 | `?icewait=ms` | ICE gathering timeout |
 | `?snipermute=1` | Mute the mode's audio |
+| `?airdrop=0` | No airdrops (same as 空投 Airdrop 关 Off in the lobby; `?airdrop=1` forces them on) |
 
 ## Changing the arena
 
@@ -91,7 +156,8 @@ All the arena data is in **`arena-test.js`**:
 - spawn points,
 - cover props,
 - bot patrol points,
-- the lobby overview camera.
+- the lobby overview camera,
+- hand-picked airdrop landing spots (`AIRDROP_ST`, the fallback when the automatic grid finds none).
 
 The points use the quad's own frame, `P(s, t)`:
 
@@ -147,3 +213,11 @@ To use a GLB, import it as bytes; the esbuild `binary` loader is set up for `.gl
 | `fx.js` | Hitmarker, floating damage numbers, tracers, confetti / dust bursts |
 | `audio.js` | Synthesised gunshot (crack, boom, metallic ring, convolution reverb, slap echo), bolt, hit / kill confirms, knife sounds |
 | `hud.js` | DOM HUD, scope overlay, lobby, scoreboard, results |
+| `airdrop/index.js` | Airdrop mechanic: rhythm, spawn / land / pickup, items, death drops, scoring hooks, net state, F9 panel actions, test hooks |
+| `airdrop/airdropConfig.ts` | Every airdrop number |
+| `airdrop/landing.js` | Landing-spot grid, drawn-ground check, balanced choice |
+| `airdrop/visuals.js` | Crate, parachute, light pillar, rings, boards, drop, halo, gold swap, x-ray |
+| `airdrop/gold.js` | Generic material swap with restore (any Object3D, skinned meshes included) |
+| `airdrop/hud.js` | Banners, pickup bar, badge, dash bar, sky crosshair, debug panel |
+| `airdrop/bots.js` | Bot roles (contest / overwatch) and item use |
+| `airdrop/nav.js` | Bots' walk grid + A* (to the drop, round the cover boards) |

@@ -44,7 +44,7 @@ export function createRagdoll(char, parent, opts) {
     v.y += up * (0.8 + 0.4 * (q.p.y - center.y));
     // tumble: tangential velocity around a random horizontal axis
     const rel = q.p.clone().sub(center);
-    v.addScaledVector(new THREE.Vector3().crossVectors(spinAxis, rel), 5 + R() * 4);
+    v.addScaledVector(new THREE.Vector3().crossVectors(spinAxis, rel), (5 + R() * 4) * (opts.spin || 1)); // [airdrop] opts.spin: heavy_sniper extra tumble
     q.o.copy(q.p).addScaledVector(v, -H);
   }
   // meshes go to world space

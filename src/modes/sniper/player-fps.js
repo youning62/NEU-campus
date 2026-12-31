@@ -19,6 +19,10 @@ export function createInput(dom, { isActive, onKeyDown } = {}) {
   const edges = [];        // queued discrete events: 'fire', 'ads', 'w1', 'w2', 'w3', 'wheel+1', 'wheel-1', 'inspect', 'jump', 'help', 'score'
   const st = { lmb: false, rmb: false, dx: 0, dy: 0, hasMouse: false, locked: false };
   const owned = new Set(['KeyE', 'KeyF', 'KeyQ', 'Backquote', 'KeyH', 'Digit1', 'Digit2', 'Digit3', 'KeyC', 'Space', 'ControlLeft', 'ControlRight', 'KeyR']);
+  // [airdrop-shim] one key map read by keydown and inject(); setOverride(code, action|null) rebinds a key for a while
+  const KEYMAP = { KeyE: 'ads', Digit1: 'w1', Digit2: 'w2', Digit3: 'w3', KeyF: 'inspect', Space: 'jump', KeyH: 'help' }; // [airdrop-shim]
+  const overrides = new Map(); // [airdrop-shim]
+  const actionOf = (code) => (overrides.has(code) ? overrides.get(code) : KEYMAP[code]); // [airdrop-shim]
   const onKey = (e) => {
     if (!isActive()) return;
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
@@ -26,8 +30,8 @@ export function createInput(dom, { isActive, onKeyDown } = {}) {
     if (down) {
       if (!e.repeat) {
         keys.add(e.code);
-        const map = { KeyE: 'ads', Digit1: 'w1', Digit2: 'w2', Digit3: 'w3', KeyF: 'inspect', Space: 'jump', KeyH: 'help' };
-        if (map[e.code]) edges.push(map[e.code]);
+        const act = actionOf(e.code); // [airdrop-shim]
+        if (act) edges.push(act); // [airdrop-shim]
         onKeyDown?.(e);
       }
     } else keys.delete(e.code);
@@ -63,11 +67,13 @@ export function createInput(dom, { isActive, onKeyDown } = {}) {
     takeMouse() { const d = [st.dx, st.dy]; st.dx = st.dy = 0; return d; },
     /** tests: synthesize input without pointer lock. {key, down} | {button, down} | {edge} | {look:[dx,dy]} */
     inject(ev) {
-      if (ev.key) { if (ev.down) { if (!keys.has(ev.key)) { keys.add(ev.key); const map = { KeyE: 'ads', Digit1: 'w1', Digit2: 'w2', Digit3: 'w3', KeyF: 'inspect', Space: 'jump', KeyH: 'help' }; if (map[ev.key]) edges.push(map[ev.key]); } } else keys.delete(ev.key); }
+      if (ev.key) { if (ev.down) { if (!keys.has(ev.key)) { keys.add(ev.key); const act = actionOf(ev.key); if (act) edges.push(act); } } else keys.delete(ev.key); } // [airdrop-shim] KEYMAP
       if (ev.button !== undefined) { if (ev.button === 0) { st.lmb = !!ev.down; if (ev.down) edges.push('fire'); } if (ev.button === 2) { st.rmb = !!ev.down; if (ev.down) edges.push('alt'); } }
       if (ev.edge) edges.push(ev.edge);
       if (ev.look) { st.dx += ev.look[0]; st.dy += ev.look[1]; }
     },
+    setOverride(code, action) { if (action == null) overrides.delete(code); else overrides.set(code, action); }, // [airdrop-shim]
+    overrides, // [airdrop-shim]
     dispose() {
       window.removeEventListener('keydown', onKey, true); window.removeEventListener('keyup', onKey, true);
       dom.removeEventListener('mousedown', onDown); window.removeEventListener('mouseup', onUp);
@@ -84,6 +90,7 @@ export function createActor(id, name, opts = {}) {
     pos: new THREE.Vector3(), vel: new THREE.Vector3(), yaw: 0, pitch: 0, onGround: true, crouch: 0, eye: MOVE.eye,
     hp: 100, alive: true, deadT: 0, kills: 0, deaths: 0, streak: 0, weapon: 'sniper', knife: 0, ads: 0, swing: -1, swingSide: 1, heavy: false,
     justLanded: false, airT: 0, lastVy: 0, speed: 0, fwdSpeed: 0, char: null, ragdoll: null, hb: null, score: 0,
+    animSpeed: 1, // [airdrop-shim] knife clip speed multiplier (the viewmodel / knife state read it)
   };
 }
 
@@ -98,14 +105,15 @@ export function stepMovement(a, intent, dt, world) {
   if (intent.walk) speed *= MOVE.walkMul;
   if (a.ads > 0.5) speed *= MOVE.adsMul;
   speed *= 1 - (1 - MOVE.crouchMul) * a.crouch;
+  speed *= a.speedMul ?? 1; // [airdrop] shadow_blade +40 %
   const fx = -Math.sin(a.yaw), fz = -Math.cos(a.yaw), rx = Math.cos(a.yaw), rz = -Math.sin(a.yaw);
   let wx = fx * (intent.mz || 0) + rx * (intent.mx || 0), wz = fz * (intent.mz || 0) + rz * (intent.mx || 0);
   const wl = Math.hypot(wx, wz); if (wl > 1) { wx /= wl; wz /= wl; }
   const k = 1 - Math.exp(-dt * (a.onGround ? 14 : 2.2));
   a.vel.x += (wx * speed - a.vel.x) * k; a.vel.z += (wz * speed - a.vel.z) * k;
   a.justLanded = false;
-  if (intent.jump && a.onGround && a.crouch < 0.6) { a.vel.y = MOVE.jump; a.onGround = false; }
-  a.vel.y -= MOVE.gravity * dt;
+  if (intent.jump && a.onGround && a.crouch < 0.6) { a.vel.y = a.jumpVel ?? MOVE.jump; a.onGround = false; } // [airdrop] sky_pack jump
+  a.vel.y -= MOVE.gravity * (a.gravMul ?? 1) * dt; // [airdrop] sky_pack low gravity
   const px = a.pos.x, pz = a.pos.z;
   a.pos.x += a.vel.x * dt; a.pos.z += a.vel.z * dt; a.pos.y += a.vel.y * dt;
   const floor = world.groundAt(a.pos.x, a.pos.z, a.pos.y + 0.5);
@@ -145,6 +153,7 @@ export function createCameraRig(camera) {
       const amp = (st.holding ? 0.0006 : 0.0045 * tired) * ads * (1 + Math.min(1, a.speed / 3) * 2);
       st.swayX = damp(st.swayX, Math.sin(st.swayT * 0.9) * amp + Math.sin(st.swayT * 2.3) * amp * 0.3, 6, dt);
       st.swayY = damp(st.swayY, Math.sin(st.swayT * 1.7 + 1) * amp * 0.8, 6, dt);
+      if (a.noSway) { st.swayX = 0; st.swayY = 0; st.breath = 1; st.holding = false; } // [airdrop] pulse_sniper: no sway, no breath limit
       st.shake *= Math.exp(-dt * 14);
       // FOV: smooth zoom
       const target = FOV.hip + (FOV.ads - FOV.hip) * smoothAds(ads);

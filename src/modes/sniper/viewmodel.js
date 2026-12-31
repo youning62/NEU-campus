@@ -44,6 +44,7 @@ export function createViewmodel(renderer, palette) {
   const root = new THREE.Group(); cam.add(root);
   // ---- arms ----
   const sleeveMat = M(palette.shirt, { rough: 0.75 }), glove = M('#ffffff', { rough: 0.55 }), cuff = M(palette.hat, { rough: 0.6 });
+  sleeveMat.name = 'sleeve'; glove.name = 'glove'; cuff.name = 'cuff'; // [airdrop-shim] material swaps (gold) skip the arms by name
   const sleeveGeo = new THREE.CylinderGeometry(0.034, 0.044, 1, 7).translate(0, 0.5, 0).rotateX(Math.PI / 2); // along +z, length 1
   const mitten = new THREE.IcosahedronGeometry(0.036, 1);
   const thumb = new THREE.CapsuleGeometry(0.014, 0.025, 2, 5);
@@ -150,7 +151,7 @@ export function createViewmodel(renderer, palette) {
     } else {
       const kn = f.kn, k = knives[kn.idx];
       const tr = kn.track();
-      const cur = sample(tr, Math.min(tr.dur, kn.t + f.tExtra), st.tmp2 || (st.tmp2 = {}));
+      const cur = sample(tr, Math.min(tr.dur, kn.t + f.tExtra * (f.animSpeed ?? 1)), st.tmp2 || (st.tmp2 = {})); // [airdrop-shim] animSpeed
       if (kn.wantBlend) { st.blendFrom = st.pose ? clonePose(st.pose) : null; kn.wantBlend = false; }
       pose = (st.blendFrom && kn.blendT < 1) ? blendPose(st.blendFrom, cur, smooth(kn.blendT), st.tmp3 || (st.tmp3 = {})) : cur;
       knifeRig.position.set(pose.pos[0] + KOFF[0] + st.sway.x.x + bx, pose.pos[1] + KOFF[1] - st.sway.y.x + by + st.dip.x * 0.05 + idleBreath, pose.pos[2] + KOFF[2]);
@@ -168,6 +169,7 @@ export function createViewmodel(renderer, palette) {
 
   return {
     scene, cam, root, rifle, knives, st, setWeapon, update, kick,
+    weaponRoot: () => (st.weapon === 'sniper' ? gunRig : knifeRig), // [airdrop-shim] held weapon subtree (gold swap target)
     /** draw on top of the already rendered frame (depth cleared). Called right after the campus render. */
     render(r) {
       if (!root.visible) return;

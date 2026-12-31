@@ -36,10 +36,12 @@ export function createWorld(ctx, arena, coverBoxes) {
   }
   const segs = campus.concat(local);
   const _o = new THREE.Vector3();
+  const dyn = { boxes: new Map(), id: 1, segs: [], tops: [] }; // [airdrop] runtime boxes (cover boards), see addBox()
 
   function groundAt(x, z, maxY = Infinity) {
     let g = ctx.walkable.heightAt(x, z, maxY);
     for (const t of tops) if (t.y <= maxY && t.y > g && pointInPoly(x, z, t.poly)) g = t.y;
+    for (const t of dyn.tops) if (t.y <= maxY && t.y > g && pointInPoly(x, z, t.poly)) g = t.y; // [airdrop]
     return g;
   }
   // uniform grid over the arena box (4 m cells) walked with a 2D DDA: a ray only tests the segments in cells it crosses
@@ -100,6 +102,7 @@ export function createWorld(ctx, arena, coverBoxes) {
           if (tmx < tmz) { tc = tmx; tmx += tdx; cx += stepX; } else { tc = tmz; tmz += tdz; cz += stepZ; }
         }
       }
+      for (const s of dyn.segs) { stats.tests++; best = testSeg(s, o, dx, dz, d.y, best); } // [airdrop] runtime boxes: a handful, brute force
     }
     // ground: the local ground height near the end point (flat quad: one plane is exact enough)
     if (d.y < -1e-4) {
@@ -120,8 +123,9 @@ export function createWorld(ctx, arena, coverBoxes) {
     _d.multiplyScalar(1 / L);
     return rayWorld(a, _d, L - 0.05) === Infinity;
   }
+  const LOCAL = [local, dyn.segs]; // [airdrop] cover + runtime boxes
   function resolveLocal(pos, radius, h) {
-    for (let it = 0; it < 2; it++) for (const s of local) {
+    for (let it = 0; it < 2; it++) for (const list of LOCAL) for (const s of list) { // [airdrop] was: for (const s of local)
       if (pos.y + h < s.y0 || pos.y + 0.3 > s.y1) continue;
       const ex = s.x2 - s.x1, ez = s.z2 - s.z1, L2 = ex * ex + ez * ez || 1e-9;
       let t = ((pos.x - s.x1) * ex + (pos.z - s.z1) * ez) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t;
@@ -164,10 +168,28 @@ export function createWorld(ctx, arena, coverBoxes) {
     resolveLocal(pos, radius, h);
     return bound(pos);
   }
+  // [airdrop] runtime boxes { x, z, y0, w, d, h, yaw } (same layout as the cover boxes): they block movement, shots,
+  // line of sight and ragdolls like the cover, and their tops are walkable. addBox -> id, removeBox(id).
+  function rebuildDyn() { // [airdrop]
+    dyn.segs.length = 0; dyn.tops.length = 0;
+    for (const b of dyn.boxes.values()) { dyn.segs.push(...b.segs); dyn.tops.push(b.top); }
+  }
+  function addBox(c) { // [airdrop]
+    const cs = Math.cos(c.yaw || 0), sn = Math.sin(c.yaw || 0), hw = c.w / 2 + 0.02, hd = c.d / 2 + 0.02;
+    const pts = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([u, v]) => [c.x + u * cs + v * sn, c.z - u * sn + v * cs]);
+    const bs = [];
+    for (let i = 0; i < 4; i++) { const a = pts[i], b = pts[(i + 1) % 4]; bs.push({ x1: a[0], z1: a[1], x2: b[0], z2: b[1], y0: c.y0 - 0.5, y1: c.y0 + c.h, dyn: true }); }
+    const id = dyn.id++;
+    dyn.boxes.set(id, { segs: bs, top: { poly: pts, y: c.y0 + c.h } });
+    rebuildDyn();
+    return id;
+  }
+  function removeBox(id) { const ok = dyn.boxes.delete(id); if (ok) rebuildDyn(); return ok; } // [airdrop]
   return {
     segs, rayStats: stats, campusCount: campus.length, coverCount: local.length, box,
     groundAt, rayWorld, los, resolve, resolveLocal, bound, inside: (x, z) => pointInPoly(x, z, arena.bounds),
     collideParticle(p, r) { _o.copy(p); ctx.colliders.resolve(p, r, 0.2); resolveLocal(p, r, 0.2); },
+    addBox, removeBox, dynCount: () => dyn.boxes.size, dynSegs: dyn.segs, // [airdrop]
   };
 }
 

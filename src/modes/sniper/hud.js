@@ -133,12 +133,12 @@ export function createSniperHUD({ onLobby, onEnd, onResume }) {
     get helpVisible() { return !els.help.classList.contains('hidden-sn'); },
     scoreboard(rows, show) {
       if (!show) { els.score.classList.add('hidden-sn'); return; }
-      els.score.innerHTML = `<h2>计分板 Scoreboard</h2><table><tr><th>玩家 Player</th><th>击杀 K</th><th>死亡 D</th><th>爆头 HS</th><th>延迟 Ping</th></tr>${rows.map((r) => `<tr class="${r.me ? 'me' : ''}"><td><span class="sw" style="background:${r.color}"></span>${esc(r.name)}${r.bot ? ' 🤖' : ''}</td><td>${r.kills}</td><td>${r.deaths}</td><td>${r.hs}</td><td>${r.ping ?? '-'}</td></tr>`).join('')}</table><div class="note">按住 <b>\`</b> 或 <b>Q</b> 显示 · hold to show</div>`;
+      els.score.innerHTML = `<h2>计分板 Scoreboard</h2><table><tr><th>玩家 Player</th><th>分 Score</th><th>击杀 K</th><th>死亡 D</th><th>爆头 HS</th><th>延迟 Ping</th></tr>${rows.map((r) => `<tr class="${r.me ? 'me' : ''}"><td><span class="sw" style="background:${r.color}"></span>${esc(r.name)}${r.bot ? ' 🤖' : ''}</td><td><b>${r.score ?? 0}</b></td><td>${r.kills}</td><td>${r.deaths}</td><td>${r.hs}</td><td>${r.ping ?? '-'}</td></tr>`).join('')}</table><div class="note">按住 <b>\`</b> 或 <b>Q</b> 显示 · hold to show</div>`; // [airdrop] 分 Score column
       els.score.classList.remove('hidden-sn');
     },
     get scoreVisible() { return !els.score.classList.contains('hidden-sn'); },
     results(rows, title) {
-      els.results.innerHTML = `<h2>${esc(title)}</h2><table style="width:100%;font-size:15px">${rows.map((r, i) => `<tr style="${r.me ? 'background:rgba(255,210,63,.18)' : ''}"><td>${i + 1}.</td><td><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${r.color};margin-right:6px"></span>${esc(r.name)}</td><td>${r.kills} K</td><td>${r.deaths} D</td></tr>`).join('')}</table>
+      els.results.innerHTML = `<h2>${esc(title)}</h2><table style="width:100%;font-size:15px">${rows.map((r, i) => `<tr style="${r.me ? 'background:rgba(255,210,63,.18)' : ''}"><td>${i + 1}.</td><td><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${r.color};margin-right:6px"></span>${esc(r.name)}</td><td><b>${r.score ?? 0} 分</b></td><td>${r.kills} K</td><td>${r.deaths} D</td></tr>`).join('')}</table>${''/* [airdrop] score */}
         <div class="row" style="margin-top:12px"><button data-a="again">再来一局 Play again</button><button class="alt" data-a="lobby">大厅 Lobby</button><button class="alt" data-a="exit">退出 Leave mode</button></div>`;
       els.results.classList.remove('hidden-sn');
       for (const b of els.results.querySelectorAll('button')) b.onclick = () => onEnd(b.dataset.a);
@@ -154,8 +154,9 @@ export function createSniperHUD({ onLobby, onEnd, onResume }) {
         <h3>单机 vs 机器人 Bots</h3>
         <div class="row"><span>机器人 Bots</span>${opt('bots', [1, 2, 3, 4, 5])}</div>
         <div class="row"><span>难度 Difficulty</span>${opt('diff', ['easy', 'normal', 'hard'], ['简单 Easy', '普通 Normal', '困难 Hard'])}</div>
-        <div class="row"><span>击杀目标 Kills</span>${opt('kills', [5, 10, 20])}</div>
+        <div class="row"><span>目标分数 Score</span>${opt('kills', [5, 10, 20])}</div>${''/* [airdrop] was: 击杀目标 Kills */}
         <div class="row"><span>时间 Time</span>${opt('time', [120, 300, 600], ['2 分', '5 分', '10 分'])}</div>
+        <div class="row"><span>空投 Airdrop</span>${opt('airdrop', [1, 0], ['开 On', '关 Off'])}</div>${''/* [airdrop] score target (cfg key stays 'kills') + toggle */}
         <div class="row"><button data-a="start">开始对局 Start</button><button class="alt" data-a="exit">退出 Leave</button></div>
         <h3>联机 Online (P2P, 2–4 人)</h3>
         <div class="row"><button data-a="host">创建房间 Create room</button><button class="alt" data-a="join">加入房间 Join room</button>${net.role === 'host' && net.peers > 0 ? '<button class="alt" data-a="more">再邀请一人 Invite another</button><button data-a="netstart">开始联机对局 Start online match</button>' : ''}</div>
