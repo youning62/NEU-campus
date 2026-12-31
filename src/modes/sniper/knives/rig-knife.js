@@ -177,7 +177,7 @@ export async function createRigKnife(opts) {
   }
 
   // ---- state
-  const st = { shown: false, stowing: false, lastSeq: -1, spring: { x: 0, v: 0 }, fol: { p: new THREE.Vector3(), init: false }, prevT: 0, prevClip: null };
+  const st = { shown: false, stowing: false, lastSeq: -1, spring: { x: 0, v: 0 }, fol: { p: new THREE.Vector3(), init: false }, prevT: 0, prevClip: null, lastBlend: null };
   const sched = { key: null, done: new Set(), pending: [], startT: 0 };
   root.visible = false;
   const stowName = `${key}_deploy`;
@@ -187,9 +187,43 @@ export async function createRigKnife(opts) {
     return clip.loop ? v : Math.min(clip.dur, v);
   }
   function enterSim(kn, blend) {
-    const name = clipName(idx, kn.anim, kn.variant);
-    transition(name, blend, { t0: Math.max(0, kn.t), seq: kn.seq });
+    const name = clipName(idx, kn.anim, kn.variant), t0 = Math.max(0, kn.t);
+    const floor = blend > 0 && layers.length ? blendFloor(name, t0) : 0;
+    st.lastBlend = { name, blend, floor };
+    transition(name, Math.max(blend, floor), { t0, seq: kn.seq });
     st.lastSeq = kn.seq;
+  }
+  // Interrupt cross-fade floor: pose the incoming clip at t0 once (dry run, every other layer at weight 0), measure how
+  // far the hand and the blade tip must travel from the pose on screen, and stretch the fade so that at its steepest
+  // point (smoothstep slope 1.5) neither moves more than TUNE.blendLimit.hand / .tip per 60 Hz frame. Input stays
+  // instant (the sim already runs the new state); only the visual fade gets longer, up to blendLimit.max.
+  const tipBone = bones[opts.tipBone] || Object.values(bones).find((b) => /_Tip$/.test(b.name)) || null;
+  const allBones = Object.values(bones);
+  const _save = allBones.map(() => ({ p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3() }));
+  const _h0 = new THREE.Vector3(), _t0 = new THREE.Vector3(), _h1 = new THREE.Vector3(), _t1 = new THREE.Vector3();
+  function probeHT(h, t) {
+    rig.updateMatrixWorld(true); _mi.copy(rig.matrixWorld).invert();
+    if (bones.Hand) h.setFromMatrixPosition(bones.Hand.matrixWorld).applyMatrix4(_mi);
+    if (tipBone) t.setFromMatrixPosition(tipBone.matrixWorld).applyMatrix4(_mi);
+  }
+  function blendFloor(name, t0) {
+    const L = TUNE.blendLimit; if (!L || !(L.max > 0) || !clipSrc[srcClip(name)]) return 0;
+    probeHT(_h0, _t0); // the pose on screen (last frame, procedural layers included)
+    allBones.forEach((b, i) => { _save[i].p.copy(b.position); _save[i].q.copy(b.quaternion); _save[i].s.copy(b.scale); });
+    const a = takeAction(name);
+    try {
+      for (const l of layers) l.action.setEffectiveWeight(0);
+      const d = CLIPS[name]?.dur || a.getClip().duration;
+      a.time = CLIPS[name]?.loop ? t0 % d : Math.min(t0, d - 1e-5); a.setEffectiveWeight(1);
+      mixer.update(0);
+      probeHT(_h1, _t1);
+    } finally {
+      freeAction(a);
+      allBones.forEach((b, i) => { b.position.copy(_save[i].p); b.quaternion.copy(_save[i].q); b.scale.copy(_save[i].s); });
+      rig.updateMatrixWorld(true);
+    }
+    const need = Math.max(bones.Hand ? 1.5 * _h0.distanceTo(_h1) / (L.hand * 60) : 0, tipBone ? 1.5 * _t0.distanceTo(_t1) / (L.tip * 60) : 0);
+    return Math.min(L.max, need);
   }
 
   const _m = new THREE.Matrix4(), _mi = new THREE.Matrix4(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3();
@@ -277,22 +311,29 @@ export async function createRigKnife(opts) {
   }
   function scheduleFoley(clip, tc, dt, animSpeed, kn) {
     const k = target;
-    if (sched.key !== k) { // a new clip instance: drop what the old one still had queued (not started yet)
+    const first = sched.key !== k;
+    if (first) { // a new clip instance: drop what the old one still had queued (not started yet)
       stopPending(); sched.key = k; sched.done = new Set(); sched.startT = tc;
-      for (const e of clip.events) if (eventTime(e) < tc - 1e-6) sched.done.add(e.i); // entered mid-clip: skipped
+      // A clip the sim started this very tick is first drawn one step in (the sim steps right after the key press):
+      // the events of that first step still play, at once (not late). A clip entered mid-way (back to a knife that
+      // was still stowing) skips what lies before.
+      const fresh = (kn.age ?? 1) <= 1.5 * Math.max(dt, 1 / 60) + 1e-6;
+      sched.freshUntil = fresh ? tc : -1;
+      for (const e of clip.events) if (eventTime(e) < (fresh ? 0 : tc) - 1e-6) sched.done.add(e.i);
     }
     const now = engine ? engine.now() : performance.now() / 1000;
     const look = Math.max(1 / 60, 1.5 * dt);
     const rate = clipRate(clip, tc, animSpeed);
     for (const e of clip.events) {
       const te = eventTime(e);
-      if (st.prevClip === k && st.prevT < te && te <= tc) { // the visual moment
+      const seen = first ? sched.freshUntil >= 0 && te >= 0 && te <= tc : st.prevClip === k && st.prevT < te && te <= tc;
+      if (seen) { // the visual moment
         if (e.lock) { st.spring.v += LOCK_KICK * TUNE.knife[clip.knife].overshoot; hooks.onLock?.(e, clip); }
         hooks.onEvent?.(e, clip);
       }
       if (sched.done.has(e.i) || e.snd === 'hit') continue;
       let late = false, delay;
-      if (te < tc - 1e-6) { late = true; delay = 0; }
+      if (te < tc - 1e-6) { late = te >= sched.freshUntil - 1e-6; delay = 0; } // first-step events of a fresh clip are on time
       else if (realBetween(clip, tc, te, animSpeed) <= look) delay = realBetween(clip, tc, te, animSpeed);
       else continue;
       sched.done.add(e.i);

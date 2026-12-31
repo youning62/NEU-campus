@@ -1,6 +1,6 @@
 # 狙击对局 Sniper Duel
 
-A low-poly, goofy sniper-and-knife deathmatch on the NEU campus, in **Krentzman Quad**. All characters, weapons, animations, sounds and UI are original: everything is procedural geometry and WebAudio synthesis, with no downloaded models or audio. The first-person knife arm (glove, three knives, every clip) is built by our own headless Blender script from a JSON timing table (see [Knives](#刀具-knives-v2)). It runs from `file://` inside the single bundled `game.js`.
+A low-poly, goofy sniper-and-knife deathmatch on the NEU campus, in **Krentzman Quad**. All characters, weapons, animations, sounds and UI are original: everything is procedural geometry and WebAudio synthesis, with no downloaded models or audio. The first-person knife arm (glove, three knives, every clip) is built by our own headless Blender scripts from JSON timing tables, one module per knife (see [Knives](#刀具-knives-v3)). It runs from `file://` inside the single bundled `game.js`.
 
 - **Start it:** press `M` and pick **模式 Mode → 狙击对局**, or open the game with `?mode=sniper`.
 - **Leave it:** pick **校园漫游** in the same menu, click **退出 Leave** in the lobby or results screen, or teleport anywhere. You are put back where you were walking.
@@ -17,10 +17,12 @@ A low-poly, goofy sniper-and-knife deathmatch on the NEU campus, in **Krentzman 
 | Right mouse button | Sniper: hold to scope. Knife: heavy attack |
 | `E` | Sniper: scope on/off, so you can play on a trackpad. Knife: heavy attack. `E` is only bound while the mode is on |
 | `1` | Sniper |
-| `Q` / `2` / `3` | Knife: the three keys do the same. From the sniper: your last knife, with its deploy. Pressed again with a knife out: the next knife type (M9 bayonet → butterfly → karambit → M9), with its own deploy |
+| `Q` | Previous weapon: sniper ↔ your last knife (with its deploy), at any moment, mid-deploy too. During 影刃疾走 Shadow Sprint (knife only) and with `?qmode=next`: the next knife type |
+| `2` / `3` | Knife. From the sniper: your last knife, with its deploy. Pressed again with a knife out: the next knife type (M9 bayonet → butterfly → karambit → M9), with its own deploy |
 | Scroll wheel | Cycle all four weapons: sniper → M9 → butterfly → karambit |
-| `R` | Sniper: reload (5-round magazine; it also reloads by itself when empty). Knife: cancel the deploy / inspect / finished slash straight back to idle |
-| `F` | Inspect (again during an inspect: restart it) |
+| `R` | Sniper: reload (5-round magazine; it also reloads by itself when empty). Knife: during an inspect, the knife's own move back to the ready pose; during a deploy or after a slash has hit: straight back to idle |
+| `F` | Inspect (again during an inspect or its return: restart it). `F` in the first ~0.13 s of a deploy is remembered and starts the inspect right then |
+| `F8` | Knife debug panel (live position / angle / size / FOV of the knife in hand, its options and timing, sound preview, copy JSON) |
 | `Shift` / `F` during 影刃疾走 Shadow Sprint | Dash (instead of walk / inspect), see [Airdrop](#空投-airdrop) |
 | `F9` | Airdrop debug panel |
 | `Tab` (hold) | Scoreboard (`` ` `` works too). During a match `Tab` belongs to the scoreboard (also under pointer lock); in the lobby it still opens the campus menu. `Tab` never moves the browser focus while the mode is on |
@@ -112,40 +114,57 @@ There is no crosshair when you hip-fire the sniper. That is on purpose: a no-sco
 
 **Code layout.** The mechanic lives in `airdrop/` (logic `index.js`, landing `landing.js`, looks `visuals.js`, gold swap `gold.js`, HUD + debug panel `hud.js`, bots `bots.js` + walk grid `nav.js`, numbers `airdropConfig.ts`). The rest of the mode only calls small hooks, each marked `// [airdrop]`, plus three knives-v2 APIs: `viewmodel.weaponRoot()` (the rifle rig, or the knife rig; the arm inside keeps its look by material name), `a.animSpeed` (multiplies every knife clip's speed) and `input.setOverride(code, action)` (rebinds a key from the shared `KEYMAP` in `player-fps.js`). The magazine lives on the actor: `a.mag`, `a.magMax`, `a.noReload`. Event bus: `S.airdrop.on(name, cb)` for `spawn`, `land`, `pickupProgress`, `pickup`, `effectEnd`, `holderKilled`, `drop`, `dropPickup`, `coverRemoved` (+ `crateRemoved`, `dropRemoved`, `rounds`, `dash`). Test hooks: `window.__sniper.airdrop` (state, spawn / land / grant / end, fast-forward `ff(sec)`, landing checks).
 
-## 刀具 Knives v2
+## 刀具 Knives v3
 
-The first-person knife arm is one rigged, skinned low-poly arm with a cartoon glove, holding one of three original knife models: an M9-type bayonet, a butterfly knife and a karambit. `tools/blender/sniper_viewmodel.py` builds it headless and deterministically from `assets/modes/sniper/knife-anim.json` (re-runs give a byte-identical GLB). The runtime reads the same JSON for clip lengths, sound events, flip / free windows and tuning. The GLB is parsed only when the mode starts, from a lazily imported module; with the mode off none of it loads.
+The first-person knife is one rigged, skinned low-poly arm with a cartoon glove, shared by three original knives: an M9-type bayonet, a butterfly knife and a karambit. Each knife is its **own module** behind one contract, with its own Blender script, GLB, clips, sounds and options, on top of a shared base (arm, animator, audio engine, motion, screen composition, debug panel). Everything is built by our own headless Blender scripts. The GLBs are parsed only when the mode starts (a lazily imported module), so with the mode off none of it loads.
 
-- **Deploys** (`Q` / `2` / `3`, the wheel): M9 unsheathe → tilted 360° toss → catch (scrape 0.05 s, clench 0.38 s); butterfly flick → flip → lock (clack 0.10, flip 0.24, lock 0.42); karambit hook → 360° spin on the index finger → brake (whoosh from 0.12, grip 0.45). The butterfly has a rare deploy and a rare inspect (3 %; `?knife_rare=1` always plays them).
-- **Inspect** (`F`) on every knife, with its own clicks. Light / heavy / backstab work exactly as before.
-- **Feel**: every sound is scheduled ahead on the WebAudio clock, so it lands on the frame it belongs to; a lock is a hard brake plus a short wrist spring (1–2 frames of overshoot); a knife in the air trails its path by a frame or so.
-- **Cancel**: `R`, `F` again, a slash or a switch cuts a deploy / inspect at any frame and cross-fades from the pose it was in (no snapping back to a rest pose). The cut clip coasts: it keeps its speed at the cut and slows to a stop as it fades out, and every bone blends along the arc that stays continuous, so a toss or spin cut mid-air never flips the other way round.
-- **Layers**: the Blender clips (AnimationMixer), then the lock spring on the wrist, the airborne knife follower, the karambit ring pin, then the viewmodel's sway / bob / recoil.
+| Part | Where |
+|---|---|
+| Contract | `knives/contract.js` (`IKnifeModule`): `meta`, `id`, `displayName`, `defaultViewmodelConfig { offset, rot, scale, fov, pivot }`, `rootGroup`, `load(ctx)`, `enterState(state, prev, info)`, `update(dt, input)`, `setGoldenOverride(on, mat)`, `registerAudio(engine)`, `dispose()`; optional `optionSpecs` / `getOption` / `setOption`, `sockets`, `knifeMeshes` / `armMeshes` |
+| The three knives | `knives/m9Bayonet.js`, `knives/butterflyKnife.js`, `knives/karambit.js`, listed in `knives/registry.js` (index = network order: 0 M9, 1 butterfly, 2 karambit) |
+| Clips + timing | `assets/modes/sniper/knives/<id>/anim.json`: poses, keys, events (sounds, lock clicks, hit frames), flip / free windows, the knife's `tune` and `fov`; merged over `assets/modes/sniper/knives/arm-base.json` (the arm, shared poses, shared tune) |
+| Models | `tools/blender/knives/<id>.py` on the shared `tools/blender/knives/vm_common.py` → `assets/modes/sniper/knives/<id>/<id>.glb` (+ `.blend`) |
+| Shared runtime | `knives/rig-knife.js` (layer-stack animator, lock spring, airborne follower, sounds on the audio clock), `knives/knife-manager.js` (placement, selection, gold), `knives/knife-audio-engine.js`, `knives/viewmodel-motion.js` (sway, bob, jump / land, camera micro-punch), `knives/composition.js` (screen box measurement), `knives/viewmodelConfig.ts` (camera, composition box, per-knife config slots), `knives/knife-debug-panel.js` (F8) |
+| State machine | `weapons/knife-sim.js` (fixed 60 Hz, host-authoritative), clip maths in `knife-anim.js` |
+
+**States.** DEPLOY → IDLE. `F` = INSPECT (from IDLE, from the inspect or its return = restart, from DEPLOY after its first 0.13 s; an earlier `F` is remembered and fires then). `R` during INSPECT = INSPECT_RETURN, the knife's own move back to the ready pose, then IDLE. Light / heavy attacks from any state, a weapon switch at any moment. Every interrupt is instant: the new state starts on the key press and cross-fades from the pose on screen in 0.04–0.06 s. When the pose has far to travel (a spin cut mid-air, say), the fade stretches, up to 0.2 s, so the hand never moves more than 3 cm and the blade tip 6 cm in one frame (`tune.blendLimit`).
+
+**Camera and framing.** The knife has its own camera pass after the world (its own depth, so it never clips into walls): vertical FOV 60–65 per knife, near 0.015, far 10. In IDLE the hand and knife sit in the lower right: x 58–90 % of the screen (the arm may run off the right edge), top edge at least 36 % down, box area 12–18 % of the screen, blade tip on screen and at least 35 % down, the fist well clear of the crosshair. The checks are in `composition.js`; the target box is in `viewmodelConfig.ts`.
+
+**Feel.** Spring sway on mouse look, a walk bob, a dip on jump and landing, and a small camera punch (0.4–1.2°) on lock clicks and heavy hits. A lock is a hard stop plus a short wrist spring; a knife in the air trails its path by about a frame.
+
+**Sound.** `knife-audio-engine.js`: at most 7 voices (the oldest is stolen with a 10 ms fade, so `F` / `R` spam never chops a tail), every voice detuned ±40–80 cents and ±1.5 dB, panned a little right (the knife hand), a light compressor, a soft roll-off above 9.5 kHz and a short room (RT60 0.2 s, 7 % wet). Each knife synthesises its own sounds; a recorded slice wins over the synth when it exists: drop `assets/modes/sniper/knives/<id>/sfx/<name>.wav` in and rebuild (no file = the synth). Sounds are scheduled on the audio clock from the clip's events, so they land on the frame they belong to; an interrupted clip drops the sounds it has not started.
+
+**Gold.** During 影刃疾走 Shadow Sprint the knife (never the sleeve, glove or cuff) turns gold, keeps it through knife switches and gets its own materials back exactly when it ends.
+
+<!-- PER-KNIFE -->
 
 ### 调参指南（中文）
 
-**打开调参面板**：地址后加 `?knifetune=1`（如 `index.html?mode=sniper&knifetune=1`），右上角出现「刀具调参」面板。先按 `Esc` 释放鼠标，再拖滑块；改动立即生效，点「出刀 deploy」「检视 inspect」「换刀 next」直接看效果。满意后点「复制配置 copy config」（剪贴板不可用时会弹出文本框，手动全选复制），粘贴覆盖 `assets/modes/sniper/knife-anim.json` 里的 `"tune": { ... }`，再 `node tools/build.mjs` 重新打包。「重置 reset」恢复默认。只改 `tune` 不用重跑 Blender。
+**打开调试面板**：游戏里按 `F8`（或地址后加 `?knifetune=1`，开局就打开）。先按 `Esc` 释放鼠标再拖滑块，改动立即生效；面板上的按钮可以直接播「出刀 / 检视 / 回收 / 换刀 / 轻击 / 重击」看效果。
 
-| 参数（`tune.` 下） | 默认 M9 / 蝴蝶 / 爪刀 | 手感：调大 ↔ 调小 | 安全范围 |
-|---|---|---|---|
-| `knife.*.timeScale` | 1 / 1 / 1 | 整段动作速度。大：更快更利落；小：更慢更"沉"。音效自动跟着对齐 | 0.8 – 1.3 |
-| `knife.*.flipSpeed` | 1 / 1 / 1 | 只改空中翻转那几帧（M9 抛刀、蝴蝶刀翻转；爪刀没有翻转段，此项无效）。大：翻得更猛；小：更飘更慢 | 0.7 – 1.5 |
-| `knife.*.overshoot` | 1.0 / 0.8 / 0.9 | 锁定"咔哒"瞬间手腕急刹后的回弹幅度。0：硬停不弹；大：更有劲，过大像果冻 | 0 – 1.5 |
-| `knife.*.settleHz` | 7.5 / 9 / 8 | 回弹快慢。大：更脆更短；小：更软更拖 | 6 – 12 |
-| `knife.*.settleDamp` | 0.42 / 0.45 / 0.40 | 回弹晃几下。小：多晃几下更弹；接近 1：一下停住 | 0.3 – 0.7 |
-| `knife.*.lagFrames` | 1.5 / 1 / 1 | 刀离手时（M9 抛刀、蝴蝶刀稀有动作）刀身落后路径几帧。大：更飘、甩感强；0：死跟手 | 0 – 3 |
-| `blend.switch` | 0.08 s | 收刀 / 换刀的过渡（也是换刀后的等待）。短：切得更快更干脆；太短会闪 | 0.05 – 0.15 |
-| `blend.inspect` | 0.12 s | 进入检视的过渡。短：更突然；长：更顺 | 0.08 – 0.2 |
-| `blend.restart` | 0.10 s | 检视中再按 `F` 重新开始的过渡 | 0.06 – 0.15 |
-| `blend.cancel` | 0.10 s | 按 `R` 取消回待机的过渡。短：收得更快 | 0.06 – 0.15 |
-| `blend.attack` | 0.09 s | 出刀 / 检视中挥砍的过渡。短：挥砍更跟手 | 0.05 – 0.12 |
-| `blend.end` | 0.12 s | 动作播完回待机的过渡 | 0.08 – 0.2 |
-| `rareChance` | 0.03 | 蝴蝶刀稀有出刀 / 稀有检视的概率（0.03 = 3 %；`?knife_rare=1` 必出） | 0 – 0.1 |
-| `eventOffset.<音效>` | 0 s | 某个音效整体提前（负）或推后（正），画面不动。音效名：scrape、clench、clack、flip、lock、whoosh、grip、catch | −0.015 – +0.015（保持在 1 帧内） |
+- **位置（当前手里这把刀）**：前后左右上下偏移、三个角度、大小、FOV。满意后点「一键复制当前 JSON 配置」，粘贴进 `src/modes/sniper/knives/viewmodelConfig.ts` 的 `knives.<刀名>`（或者该刀模块里的 `defaultViewmodelConfig`），再 `node tools/build.mjs` 打包。实时读数会显示构图框是否合格（手和刀的框、刀尖高度、拳头离准星的距离）。
+- **选项**：每把刀自己的开关（见上面各刀说明）。
+- **节奏**：这把刀的整体速度 `timeScale`、空中翻转速度、锁定回弹、刀身滞后；下面是三把刀共用的过渡时间、出刀→检视门限、打断时的移动上限、稀有动作概率。点「复制调参 JSON」，把这把刀那一段贴进它的 `assets/modes/sniper/knives/<刀名>/anim.json` 的 `"tune"`，共用部分贴进 `assets/modes/sniper/knives/arm-base.json` 的 `"tune"`。只改这些不用重跑 Blender。
+- **声音试听**：每个音效单独播放，或只播某段动作的全部音效。
 
-过渡时间都短于 0.05 s 会看到跳帧。影刃疾走 Shadow Sprint 期间所有刀动作 ×1.5（与 `timeScale` 相乘）。
+| 参数 | 手感：调大 ↔ 调小 | 安全范围 |
+|---|---|---|
+| `knife.*.timeScale` | 整段动作速度。大：更快更利落；小：更慢更"沉"。音效和命中帧自动跟着对齐 | 0.8 – 1.3 |
+| `knife.*.flipSpeed` | 只改空中翻转 / 旋转那几帧。大：翻得更猛；小：更飘 | 0.7 – 1.5 |
+| `knife.*.overshoot` | 锁定"咔哒"瞬间手腕急刹后的回弹幅度。0：硬停不弹；过大像果冻 | 0 – 1.5 |
+| `knife.*.settleHz` / `settleDamp` | 回弹快慢 / 晃几下就停 | 6 – 12 / 0.3 – 0.7 |
+| `knife.*.lagFrames` | 刀离手时刀身落后路径几帧。大：甩感强；0：死跟手 | 0 – 3 |
+| `knife.*.rareDeploy` / `rareInspect` | 这把刀稀有出刀 / 稀有检视的概率（没有就用 `rareChance`；`?knife_rare=1` 必出） | 0 – 0.3 |
+| `blend.*` | 各种切换的过渡时间（switch 换刀、inspect 进检视、restart 重按 F、cancel 回待机、return 回收、attack 挥砍、end 播完） | 0.03 – 0.1 s |
+| `inspectGate` | 出刀后多久才能开始检视（更早按的 F 会记住） | 0.12 – 0.15 s |
+| `blendLimit.hand` / `.tip` / `.max` | 打断时手 / 刀尖每帧最多移动多少米，过渡最长几秒（`max` = 0 关掉） | 0.02 – 0.05 / 0.04 – 0.1 / 0.15 – 0.3 |
+| `eventOffset.<音效名>` | 某个音效整体提前（负）或推后（正），画面不动 | ±0.015 s（保持在 1 帧内） |
 
-改动作本身（姿势、关键帧、事件时间）要重新导出模型：编辑 `knife-anim.json` 的 `poses` / `clips`，运行后台 Blender `blender -b --factory-startup -P tools/blender/sniper_viewmodel.py`（会打印每段的刀刃—手指最小间隙 `minClearance_mm`，必须 > 0），再重新打包。骨骼名（`Shoulder`、`Forearm`、`Hand`、各手指、`Weapon`、`M9_Root`、`SafeHandle_Root` → `Blade` → `BiteHandle`、`Karambit_Root`）是运行时约定，不要改名。
+影刃疾走 Shadow Sprint 期间所有刀动作 ×1.5（与 `timeScale` 相乘）。
+
+**改动作本身**（姿势、关键帧、事件时间）要重新导出模型：编辑该刀的 `anim.json`，运行后台 Blender
+`blender -b --factory-startup -P tools/blender/knives/<刀名>.py`（`m9` / `butterfly` / `karambit`；会打印每段动作的统计：刀刃和手指的最小间隙必须 > 0，握把误差约为 0，锁定音效和画面差 1 帧以内），再重新打包。不用整个游戏也能看效果：`node tools/knife-harness/build.mjs --out=<目录>` 生成一个一秒就能打开的刀具测试页（说明见 `tools/knife-harness/README.md`）。
 
 ## Online play: host or join
 
@@ -185,8 +204,9 @@ How it works:
 | `?icewait=ms` | ICE gathering timeout |
 | `?snipermute=1` | Mute the mode's audio |
 | `?airdrop=0` | No airdrops (same as 空投 Airdrop 关 Off in the lobby; `?airdrop=1` forces them on) |
-| `?knifetune=1` | Knife tuning panel (sliders + 复制配置 copy config), see [调参指南](#调参指南中文) |
-| `?knife_rare=1` | Always play the rare butterfly deploy / inspect |
+| `?knifetune=1` | Open the knife debug panel at start (`F8` toggles it), see [调参指南](#调参指南中文) |
+| `?knife_rare=1` | Always play the rare deploy / inspect of the knives that have one |
+| `?qmode=next` | `Q` cycles the knife types instead of going back to the previous weapon |
 
 ## Changing the arena
 
@@ -217,9 +237,9 @@ Every model comes from one builder, so you can swap them one at a time:
 | Character | `characters.js` `createCharacter(kit, palette, name)` | Returns `{ root, segs, joints, animate(dt, st), setWeapon(kind), reassemble(), weaponMeshes }`. See the notes below the table |
 | Character materials and geometry | `createCharacterKit()` | One shared material, with geometry cached per palette. `dispose()` frees them |
 | Viewmodel rifle | `weapons/sniper.js` `buildSniperModel(M)` | Returns `{ group, bolt, muzzle, scope, sockets: { grip, guard, boltKnob } }`. The grip is the origin, the barrel points along −z, and `bolt` lifts on its z rotation and slides along +z |
-| Viewmodel knife arm | `assets/modes/sniper/sniper-viewmodel.glb`, built by `tools/blender/sniper_viewmodel.py` | One skinned arm (materials named `sleeve` / `glove` / `cuff`), the three knives parented to their bones, one action per clip. Bone names are fixed (see the script header); `knife-vm.js` plays it |
+| Viewmodel knife (one per knife) | `assets/modes/sniper/knives/<id>/<id>.glb`, built by `tools/blender/knives/<id>.py` | The shared skinned arm (materials named `sleeve` / `glove` / `cuff`) holding that knife under its `Weapon` bone, one action per clip. A knife module may load anything else that honours the `IKnifeModule` contract (`knives/contract.js`); the shared animator `knives/rig-knife.js` plays the built GLBs |
 | Rifle animations | `SNIPER_TRACKS` | Spline keyframes: `{ t, pos, rot, ...extras, ease }`, sampled by `anim.js` |
-| Knife clips | `assets/modes/sniper/knife-anim.json` | Poses, keys, events, windows and tuning; Blender bakes the keys, the runtime reads the rest |
+| Knife clips | `assets/modes/sniper/knives/<id>/anim.json` over `arm-base.json` | Poses, keys, events, windows, tuning and FOV; Blender bakes the keys, the runtime reads the rest |
 
 Character contract:
 
@@ -227,7 +247,7 @@ Character contract:
 - `segs` maps the body-segment names (`torso`, `head`, `upperArmL`, …) to `{ mesh, pivot }`.
 - The hitboxes (`hitreg.js` `HITBOX_DEF`) and the ragdoll (`ragdoll.js`) read these names.
 
-GLBs are imported as bytes (the esbuild `binary` loader is set up for `.glb`) and parsed with `GLTFLoader.parseAsync`; the knife arm does exactly that, from a lazily imported module, when the mode starts. Never fetch files at runtime: the game must keep working from `file://`.
+GLBs are imported as bytes (the esbuild `binary` loader is set up for `.glb`) and parsed with `GLTFLoader.parseAsync`; the knife modules do exactly that, from a lazily imported module, when the mode starts. Never fetch files at runtime: the game must keep working from `file://`. Optional files (a recorded knife sound, a drop-in model) use `import x from 'optional:<path>'`, which bundles the file when it exists and gives `null` when it does not (`tools/optional-assets.mjs`).
 
 ## Files
 
@@ -238,13 +258,20 @@ GLBs are imported as bytes (the esbuild `binary` loader is set up for `.glb`) an
 | `player-fps.js` | Input, shared actor movement, the first-person camera rig (recoil springs, breathing sway, FOV zoom, zoom-scaled sensitivity) |
 | `weapons/sniper.js` | Rifle model, tuning, tracks (draw, bolt, inspect, reload), state machine, magazine timing |
 | `weapons/knives.js` | Knife gameplay numbers (`KNIFE`) and names |
-| `weapons/knife-sim.js` | Knife state machine (deploy / idle / inspect / slashes / cancel, rare rolls), fixed 60 Hz, clip time from `knife-anim.json` |
-| `knife-anim.js` | Clip table from `knife-anim.json`, live `TUNE`, clip-time maths (time scale, flip windows, real time between two clip times) |
-| `knife-vm.js` | Rigged knife arm: GLB parse, AnimationMixer layer stack with cross-fades, lock spring, weapon follower, karambit ring pin, foley scheduling |
-| `knife-foley.js` | Synthesised knife sounds (scrape, clench, clack, flip, lock, whoosh, grip, catch) |
-| `knife-tune.js` | The `?knifetune=1` panel |
+| `weapons/knife-sim.js` | Knife state machine (DEPLOY / IDLE / INSPECT / INSPECT_RETURN / light / heavy, interrupts, the deploy → inspect gate, rare rolls), fixed 60 Hz, clip times from each knife's `anim.json` |
+| `knife-anim.js` | Clip table (filled by the knife modules), live `TUNE`, clip-time maths (time scale, flip windows, real time between two clip times) |
+| `knives/contract.js` | The `IKnifeModule` contract + its validator and the state names |
+| `knives/registry.js` | The three knife modules in network order; registers their clip data |
+| `knives/m9Bayonet.js`, `knives/butterflyKnife.js`, `knives/karambit.js` | One module per knife: model, clips, sounds, options |
+| `knives/rig-knife.js` | Shared animator for a built knife GLB: layer stack with cross-fades (interrupt floor), lock spring, airborne follower, sounds on the audio clock, gold swap |
+| `knives/knife-manager.js` | Holds the three modules: placement (offset / pivot / motion / rotation / scale), which knife is on screen, state changes, gold |
+| `knives/knife-audio-engine.js` | Voice pool, detune, pan, compressor, roll-off, room; synths and optional recorded slices |
+| `knives/viewmodel-motion.js` | Sway, bob, jump / land, camera micro-punch |
+| `knives/composition.js` | Measures the hand + knife box, tip and fist on a 16:9 frame; checks the composition box |
+| `knives/viewmodelConfig.ts` | Viewmodel camera, composition box, per-knife config slots, the `Q` mode |
+| `knives/knife-debug-panel.js` | The F8 / `?knifetune=1` panel |
 | `viewmodel.js` | First-person rifle + arms and the knife rig in an overlay pass, the procedural sway / bob / recoil layers, compile at entry |
-| `assets/modes/sniper/` | `knife-anim.json` (timing / tuning source), `sniper-viewmodel.glb` (+ `.blend`), built by `tools/blender/sniper_viewmodel.py` |
+| `assets/modes/sniper/knives/` | `arm-base.json` (shared arm + tune) and one folder per knife: `anim.json`, `<id>.glb` (+ `.blend`), built by `tools/blender/knives/<id>.py` on `vm_common.py` |
 | `anim.js` | Easing, springs, Catmull-Rom keyframe sampling, a seeded RNG |
 | `characters.js` | Cartoon characters and their procedural animation |
 | `ragdoll.js` | Verlet ragdoll with a comedic launch |

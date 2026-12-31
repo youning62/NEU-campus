@@ -22,7 +22,7 @@ import { createViewmodel } from './viewmodel.js';
 import { createSniperState, SNIPER } from './weapons/sniper.js';
 import { KNIFE, KNIFE_NAMES } from './weapons/knives.js';
 import { createKnifeSim } from './weapons/knife-sim.js';
-import { TUNE, RARE, TUNE_PANEL, CLIPS, KNIFE_KEYS, rng32, clipName, realBetween, rollRare } from './knife-anim.js';
+import { TUNE, RARE, TUNE_PANEL, CLIPS, KNIFE_KEYS, rng32, clipName, realBetween, rollRare, advanceClip, hasClip } from './knife-anim.js';
 import { createKnifeDebugPanel } from './knives/knife-debug-panel.js';
 import { VIEWMODEL } from './knives/viewmodelConfig.ts';
 import { createBotBrain, BOT_NAMES } from './bots.js';
@@ -833,16 +833,17 @@ export function enter(ctx, opts = {}) {
       const real = (name) => (CLIPS[name] ? +realBetween(CLIPS[name], 0, CLIPS[name].dur, 1).toFixed(4) : null);
       return {
         switchDelay: TUNE.blend.switch, blend: { ...TUNE.blend }, rareChance: TUNE.rareChance,
-        deploy: Object.fromEntries(KNIFE_KEYS.map((K) => [K, real(K + '_deploy')])), deployRare: { BF: real('BF_deploy_rare') },
-        inspect: Object.fromEntries(KNIFE_KEYS.map((K) => [K, real(K + '_inspect')])), inspectRare: { BF: real('BF_inspect_rare') },
+        deploy: Object.fromEntries(KNIFE_KEYS.map((K) => [K, real(K + '_deploy')])), deployRare: Object.fromEntries(KNIFE_KEYS.map((K) => [K, real(K + '_deploy_rare')])),
+        inspect: Object.fromEntries(KNIFE_KEYS.map((K) => [K, real(K + '_inspect')])), inspectRare: Object.fromEntries(KNIFE_KEYS.map((K) => [K, real(K + '_inspect_rare')])),
+        inspectReturn: Object.fromEntries(KNIFE_KEYS.map((K) => [K, real(K + '_inspect_return')])), inspectGate: TUNE.inspectGate,
         timeScale: Object.fromEntries(KNIFE_KEYS.map((K) => [K, TUNE.knife[K].timeScale])),
         clip: clipName(me.kn.idx, me.kn.anim, me.kn.variant),
       };
     },
-    /** force / un-force the rare butterfly variants (?knife_rare=1 sets it at start) */
+    /** force / un-force the rare deploy / inspect variants of the knives that have them (?knife_rare=1 sets it at start) */
     knifeRare(on = true) { RARE.force = !!on; },
     /** the rigged knife viewmodel (null until knivesReady), the local knife sim and the clip tables (test.mjs knife checks) */
-    knifeRig: () => ({ vm: vm.knives, kn: me.kn, me, CLIPS, TUNE, RARE, rng32, rollRare, viewmodel: vm, engine: audio.knife }),
+    knifeRig: () => ({ vm: vm.knives, kn: me.kn, me, CLIPS, TUNE, RARE, rng32, rollRare, advanceClip, realBetween, hasClip, viewmodel: vm, engine: audio.knife }),
     /** screen composition of the knife on screen (knives/composition.js; null while no knife is shown) */
     knifeMeasure: () => vm.knives?.measure(vm.scene, vm.cam) || null,
     /** one render pass without a sim step (dt 0: pose the viewmodel at the current sim state) */

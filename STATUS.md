@@ -4,6 +4,15 @@ MAIN_STATE: FROZEN at df477ad   # all work on branch rollback/approved; see the 
 PUSHED_BY: lane A (rollback/approved)
 
 ## Progress
+- 2026-12-31 (night, knives phase 2 running): three knife agents (M9 / butterfly / karambit) are reworking their own
+  knife files (uncommitted in the main worktree until integration). Committed meanwhile, shared base only:
+  interrupt cross-fade floor in `rig-knife.js` (`tune.blendLimit`: a cut whose pose has far to travel fades up to
+  0.2 s so the hand moves <= 3 cm / tip <= 6 cm per frame; found by the ported in-game test: cutting the karambit
+  mid-spin snapped the hand 9 cm in one frame), first-step sounds of a fresh clip no longer skipped, F8 panel sliders
+  for the floor, `window.__sniper.knifeRig()` exposes the clip maths, sniper README rewritten for knives v3 (target
+  state: FOV 60-65, framing box, return clip land with phase 2). The local tests (`.agent/sniper/test.mjs` +
+  `knife-suite.mjs`, `test-airdrop.mjs`, new `http-check.mjs`) are ported to the module API: on HEAD knives 70 pass /
+  6 fail, the 6 being exactly the phase-2 deliverables (return clips, FOV, framing, tip on screen).
 - 2026-12-31 (night, later still): owner: "Windows 很卡，Mac 不卡". Windows performance patch committed
   (`src/core/perf.js` watchdog + G-panel numbers, preserveDrawingBuffer only for automation, launcher: Chrome first,
   own profile, high-performance GPU); v17b Windows test build packaged. Next: knives v3 phase 2.

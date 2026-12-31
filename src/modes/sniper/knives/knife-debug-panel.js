@@ -122,6 +122,10 @@ export function createKnifeDebugPanel({ manager, engine = null, getState = null,
   const tbox = box('过渡 / 门限 blends + gate (s)');
   for (const k of BLEND_KNOBS) slider(tbox, k, () => TUNE.blend[k], (x) => (TUNE.blend[k] = x), 0, 0.3, 0.005);
   slider(tbox, '出刀→检视门限 inspect gate', () => TUNE.inspectGate, (x) => (TUNE.inspectGate = x), 0, 0.4, 0.005);
+  // interrupt fade floor (rig-knife.js blendFloor): far pose changes fade longer so the hand / tip never jump
+  slider(tbox, '打断时手每帧最多移动 m · hand step', () => TUNE.blendLimit?.hand, (x) => (TUNE.blendLimit.hand = x), 0.005, 0.2, 0.005);
+  slider(tbox, '打断时刀尖每帧最多移动 m · tip step', () => TUNE.blendLimit?.tip, (x) => (TUNE.blendLimit.tip = x), 0.01, 0.3, 0.005);
+  slider(tbox, '打断过渡最长 s · max fade (0 = off)', () => TUNE.blendLimit?.max, (x) => (TUNE.blendLimit.max = x), 0, 0.4, 0.005);
   slider(tbox, '稀有动作概率 rareChance', () => TUNE.rareChance, (x) => (TUNE.rareChance = x), 0, 1, 0.01);
   const tb = bar(tbox);
   btn(tb, '复制调参 JSON copy tune', () => copy(JSON.stringify(TUNE, null, 2)));

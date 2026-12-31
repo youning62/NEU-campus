@@ -18,6 +18,10 @@ const SHARED_TUNE = {
   rareChance: BASE.tune.rareChance ?? 0.03,
   eventOffset: { ...(BASE.tune.eventOffset || {}) },
   inspectGate: BASE.tune.inspectGate ?? 0.13, // s of DEPLOY before F may start the inspect (an earlier F is buffered)
+  // Cross-fade floor for interrupts (rig-knife.js): the new state starts at once, but when the pose on screen is far
+  // from the new clip's pose the fade is stretched so the hand / blade tip never move more than this per 60 Hz frame
+  // at the fade's steepest point (m), never longer than `max` (s). Small moves keep the plain 0.04-0.06 s blends.
+  blendLimit: { hand: 0.03, tip: 0.06, max: 0.2, ...(BASE.tune.blendLimit || {}) },
 };
 /** live tuning (the debug panel edits this object; "copy JSON" writes it back) */
 export const TUNE = { knife: {}, ...JSON.parse(JSON.stringify(SHARED_TUNE)) };

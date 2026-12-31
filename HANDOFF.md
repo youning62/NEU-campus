@@ -84,12 +84,18 @@
 >     Standalone knife harness `tools/knife-harness/` (README there). Phase 2 (three per-knife passes) and phase 3
 >     (integration, tests, v18) not done yet: see STATUS.md.
 >   - Their Playwright tests live in local scratch (`.agent/kart/test.mjs` 80 checks, `.agent/sniper/test.mjs`
->     67 checks, `.agent/sniper/test-airdrop.mjs` 95 checks, knife harness `.agent/sniper/kvh/` 118 checks); they
+>     76 checks incl. the in-game knife suite `knife-suite.mjs`, `.agent/sniper/test-airdrop.mjs` 95 checks,
+    `.agent/sniper/http-check.mjs` 9 checks over a local HTTP server; the old `.agent/sniper/kvh/` harness is retired,
+    the knife harness is `tools/knife-harness/`); they
 >     drive the modes through `window.__kart` / `window.__sniper` (`window.__sniper.airdrop` for the airdrop).
 > - Campus vegetation & zone editor: `tools/veg-editor/` (offline single HTML in `dist/`, format in `FORMAT.md`).
 >
-> **In progress**: Sniper knives v3 refactor (phase 2: butterfly / karambit / M9 passes; phase 3: integration, the
-> `.agent/sniper` tests must be ported off the removed `knife-vm.js` API). Waiting on the owner: per-item looks for the airdrop (3 of 4 items show a gold rifle,
+> **In progress**: Sniper knives v3 refactor (phase 2: butterfly / karambit / M9 passes running in the main worktree,
+> uncommitted; phase 3: integration). The `.agent/sniper` tests are ported to the module API (`knife-suite.mjs`:
+> sound vs motion sync per lock event, blade clearance, karambit ring, butterfly hinges, tip on screen, IDLE framing,
+> FOV, deploy -> inspect gate, return clip, cancel matrix incl. fast F/R and Q spam, rare odds per knife; `http-check.mjs`:
+> local HTTP server, real keys, gold x3, culling flicker). Interrupt fades have a floor (`tune.blendLimit`, see the
+> sniper README). Waiting on the owner: per-item looks for the airdrop (3 of 4 items show a gold rifle,
 > which read as "always the gold rifle" in v15; proposal: Pulse red, Sky Pack sky blue), kart odds feedback (D0 gives
 > slip_trap 40 % / straight_proj 30 %; anti-bagging hands out exactly those weak items).
 >
