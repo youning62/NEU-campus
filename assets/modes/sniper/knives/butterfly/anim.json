@@ -934,43 +934,51 @@
   },
   "BF_inspect": {
    "knife": "BF",
-   "dur": 4.2,
+   "dur": 3.03,
    "base": "BF_idle",
    "windows": {
     "flip": [
      [
-      1.1,
-      1.3
-     ],
-     [
-      2.75,
-      3.75
+      0.2,
+      2.3
      ]
     ]
    },
    "events": [
     {
+     "t": 0.25,
+     "snd": "whoosh"
+    },
+    {
+     "t": 0.3,
+     "snd": "clack"
+    },
+    {
+     "t": 0.78,
+     "snd": "clack"
+    },
+    {
      "t": 1.15,
      "snd": "whoosh"
     },
     {
-     "t": 1.25,
+     "t": 1.2,
      "snd": "clack"
     },
     {
-     "t": 2.8,
-     "snd": "whoosh"
-    },
-    {
-     "t": 3.0,
+     "t": 1.78,
      "snd": "clack"
     },
     {
-     "t": 3.55,
+     "t": 2.15,
      "snd": "whoosh"
     },
     {
-     "t": 3.72,
+     "t": 2.2,
+     "snd": "clack"
+    },
+    {
+     "t": 2.95,
      "snd": "lock"
     }
    ],
@@ -1474,71 +1482,51 @@
   },
   "BF_inspect_rare": {
    "knife": "BF",
-   "dur": 7.9,
+   "dur": 3.03,
    "base": "BF_idle",
    "windows": {
     "flip": [
      [
-      1.1,
-      1.3
-     ],
-     [
-      2.75,
-      3.75
-     ],
-     [
-      5.0,
-      7.6
+      0.2,
+      2.3
      ]
     ]
    },
    "events": [
     {
+     "t": 0.25,
+     "snd": "whoosh"
+    },
+    {
+     "t": 0.3,
+     "snd": "clack"
+    },
+    {
+     "t": 0.78,
+     "snd": "clack"
+    },
+    {
      "t": 1.15,
      "snd": "whoosh"
     },
     {
-     "t": 1.25,
+     "t": 1.2,
      "snd": "clack"
     },
     {
-     "t": 2.8,
+     "t": 1.78,
+     "snd": "clack"
+    },
+    {
+     "t": 2.15,
      "snd": "whoosh"
     },
     {
-     "t": 3.0,
+     "t": 2.2,
      "snd": "clack"
     },
     {
-     "t": 3.55,
-     "snd": "whoosh"
-    },
-    {
-     "t": 3.72,
-     "snd": "lock"
-    },
-    {
-     "t": 5.08,
-     "snd": "whoosh"
-    },
-    {
-     "t": 5.33,
-     "snd": "clack"
-    },
-    {
-     "t": 5.83,
-     "snd": "clack"
-    },
-    {
-     "t": 6.42,
-     "snd": "whoosh"
-    },
-    {
-     "t": 7.0,
-     "snd": "clack"
-    },
-    {
-     "t": 7.6,
+     "t": 2.95,
      "snd": "lock"
     }
    ],
@@ -2727,7 +2715,7 @@
   "settleHz": 9.0,
   "settleDamp": 0.45,
   "lagFrames": 1.0,
-  "rareInspect": 0.15,
+  "rareInspect": 0.0,
   "rareDeploy": 0.0
  },
  "externalGlb": {
@@ -2754,12 +2742,12 @@
       "loop": true
      },
      "inspect": {
-      "from": 12.6,
-      "to": 17.65
+      "from": 8.67,
+      "to": 12.31
      },
      "inspect_rare": {
-      "from": 12.6,
-      "to": 22.08
+      "from": 8.67,
+      "to": 12.31
      },
      "light1": {
       "keys": [
@@ -2809,7 +2797,8 @@
        ]
       ]
      }
-    }
+    },
+    "hand": "right"
    }
   ]
  }

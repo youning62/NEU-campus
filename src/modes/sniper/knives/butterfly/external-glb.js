@@ -26,7 +26,7 @@
 // plus `eye` (the GLB's eye point when it has no camera object: moved onto the viewmodel camera) and `armMesh` (a
 // regex for arm meshes whose names do not say so). Skinned meshes driven by an arm skeleton (shoulder / forearm /
 // mixamo bones) always count as arms.
-// Meshes whose name matches ARM_RE are the GLB's arms (shown or hidden by the butterflyArmMode option), every other
+// Meshes whose name matches ARM_RE are the GLB's arms (hidden unless butterflyArmMode = use_glb_arms; own_arms retargets them onto our arm, see below), every other
 // mesh is knife (the gold override applies to those only). frustumCulled is off on every mesh, colour maps are sRGB,
 // punctual lights inside the GLB are switched off (they would light the viewmodel scene).
 import { getGLTFLoader } from '../../../../world/lib/glb.js';
@@ -85,7 +85,10 @@ export async function createExternalButterfly({ THREE, renderer, bytes, source =
   const group = new THREE.Group(); group.name = 'butterfly-ext';
   const trim = new THREE.Group(); trim.name = 'butterfly-ext-trim';
   const camFix = new THREE.Group(); camFix.name = 'butterfly-ext-camera'; camFix.matrixAutoUpdate = false;
-  group.add(trim); trim.add(camFix); camFix.add(scene);
+  // follow: with our own arms (armMode 'own_arms') the whole GLB is moved every frame so that its hand lands on OUR hand
+  // (its arms are hidden; its knife keeps its exact place in the hand), identity otherwise
+  const follow = new THREE.Group(); follow.name = 'butterfly-ext-follow'; follow.matrixAutoUpdate = false;
+  group.add(trim); trim.add(camFix); camFix.add(follow); follow.add(scene);
   group.visible = false;
 
   // ---- camera alignment: the GLB's first camera (rest pose) onto the viewmodel camera (origin, looking down -z)
@@ -262,6 +265,7 @@ export async function createExternalButterfly({ THREE, renderer, bytes, source =
       a.setEffectiveWeight(l.w);
     }
     mixer.update(0);
+    if (armMode === 'own_arms' && own.bones) retarget(own);
   }
 
   // ---- gold (knife meshes only, originals restored exactly) + arm mode
@@ -277,11 +281,101 @@ export async function createExternalButterfly({ THREE, renderer, bytes, source =
       goldOrig.clear();
     }
   }
-  function setArmMode(mode) { const show = mode !== 'hide_glb_arms'; for (const m of armMeshes) m.visible = show; }
+  let armMode = 'own_arms';
+  function setArmMode(mode) {
+    armMode = mode;
+    for (const m of armMeshes) m.visible = mode === 'use_glb_arms';
+    if (mode !== 'own_arms') { follow.matrix.identity(); follow.matrixWorldNeedsUpdate = true; }
+  }
+
+  // ---- own arms: retarget the GLB's knife arm onto the own rig's arm every frame (after the own rig's mixer)
+  //   hand: our Hand gets the GLB hand's position (two-bone IK from our shoulder, elbow bent the GLB elbow's way) and its
+  //         orientation (hand frames matched by the finger knuckles: middle = up the hand, index -> pinky = across);
+  //   fingers / thumb: every bone points where the matching GLB segment points (minimal turn from its rest pose);
+  //   knife: the GLB scene is moved so that the GLB hand sits exactly on our hand (follow), so the knife keeps its grip.
+  const findBone = (re) => { let hit = null; scene.traverse((o) => { if (!hit && re.test(o.name)) hit = o; }); return hit; };
+  const side = prof?.hand === 'left' ? 'Left' : 'Right';
+  const G = {
+    arm: findBone(new RegExp(`${side}Arm(_\\d+)?$`)), fore: findBone(new RegExp(`${side}ForeArm(_\\d+)?$`)), hand: findBone(new RegExp(`${side}Hand(_\\d+)?$`)),
+  };
+  const FINGERS = ['Index', 'Middle', 'Ring', 'Pinky'];
+  for (const f of FINGERS) for (const i of [1, 2, 3]) G[f + i] = findBone(new RegExp(`${side}Hand${f}${i}(_\\d+)?$`));
+  for (const f of FINGERS) G[f + 'End'] = findBone(new RegExp(`${side}Hand${f}3_end`));
+  for (const i of [1, 2, 3]) G['Thumb' + i] = findBone(new RegExp(`${side}HandThumb${i}(_\\d+)?$`));
+  G.ThumbEnd = findBone(new RegExp(`${side}HandThumb3_end`));
+  const glbArmMesh = armMeshes.find((m) => m.isSkinnedMesh && m.skeleton?.bones.includes(G.hand)) || null;
+  let RT = null; // built on first use from the own rig
+  const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), v4 = new THREE.Vector3();
+  const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), m1 = new THREE.Matrix4(), m2 = new THREE.Matrix4();
+  const ONE = new THREE.Vector3(1, 1, 1), Y = new THREE.Vector3(0, 1, 0);
+  function bindMap(mesh) { const m = new Map(); mesh.skeleton.bones.forEach((b, i) => m.set(b, mesh.skeleton.boneInverses[i].clone().invert())); return m; }
+  function handFrame(bind, hand, idx, mid, pinky) { // rotation (hand-local) of the knuckle frame
+    const H = bind.get(hand).clone().invert();
+    const p = (b) => new THREE.Vector3().setFromMatrixPosition(bind.get(b)).applyMatrix4(H);
+    const y = p(mid).normalize(), x = p(pinky).sub(p(idx)); x.addScaledVector(y, -x.dot(y)).normalize();
+    const z = new THREE.Vector3().crossVectors(x, y);
+    return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+  }
+  function buildRetarget(own) {
+    const B = own.bones, mesh = own.armMeshes?.find((m) => m.isSkinnedMesh) || null;
+    if (!glbArmMesh || !mesh || !G.arm || !G.fore || !G.hand || !B.Shoulder || !B.Forearm || !B.Hand) return null;
+    const gb = bindMap(glbArmMesh), ob = bindMap(mesh);
+    if (![G.Index1, G.Middle1, G.Pinky1].every((b) => gb.has(b)) || ![B.Index1, B.Middle1, B.Pinky1].every((b) => ob.has(b))) return null;
+    const D = handFrame(gb, G.hand, G.Index1, G.Middle1, G.Pinky1).multiply(handFrame(ob, B.Hand, B.Index1, B.Middle1, B.Pinky1).invert());
+    const restLocal = new Map(); // our bones' bind-pose local rotations
+    for (const b of mesh.skeleton.bones) if (b.parent && ob.has(b.parent)) restLocal.set(b, new THREE.Quaternion().setFromRotationMatrix(m1.copy(ob.get(b.parent)).invert().multiply(ob.get(b))));
+    const chains = [];
+    for (const f of FINGERS) chains.push([[B[f + '1'], G[f + '1'], G[f + '2']], [B[f + '2'], G[f + '2'], G[f + '3']], [B[f + '3'], G[f + '3'], G[f + 'End']]]);
+    chains.push([[B.Thumb1, G.Thumb2, G.Thumb3], [B.Thumb2, G.Thumb3, G.ThumbEnd]]);
+    const links = chains.flat().filter(([o, a, b]) => o && a && b && restLocal.has(o));
+    return { D, restLocal, links, bend: new THREE.Vector3(1, 0, 0) };
+  }
+  const wpos = (o, v) => v.setFromMatrixPosition(o.matrixWorld);
+  function setWorldQuat(bone, qw) { bone.parent.getWorldQuaternion(q2); bone.quaternion.copy(q2.invert().multiply(qw)); bone.updateMatrixWorld(true); }
+  function aim(bone, dirW, base) { // turn `bone` (from base = its world rotation to start from) so its +y points along dirW
+    v4.copy(Y).applyQuaternion(base).normalize();
+    q1.setFromUnitVectors(v4, dirW).multiply(base);
+    setWorldQuat(bone, q1);
+  }
+  function retarget(own) {
+    if (RT === null) RT = buildRetarget(own) || false;
+    if (!RT) return;
+    const B = own.bones;
+    follow.matrix.identity(); follow.matrixWorldNeedsUpdate = true;
+    group.updateWorldMatrix(true, true); // GLB bones (without follow) + our rig, current
+    // two-bone IK: shoulder S, target T (the GLB wrist), elbow bent toward the GLB elbow's side
+    const S = wpos(B.Shoulder, new THREE.Vector3()), T = wpos(G.hand, new THREE.Vector3());
+    const Sg = wpos(G.arm, v1), Eg = wpos(G.fore, v2), Tg = v3.copy(T);
+    const ug = Tg.clone().sub(Sg).normalize(), bend = Eg.clone().sub(Sg); bend.addScaledVector(ug, -bend.dot(ug));
+    const a = wpos(B.Forearm, new THREE.Vector3()).distanceTo(S), b = wpos(B.Hand, new THREE.Vector3()).distanceTo(wpos(B.Forearm, new THREE.Vector3()));
+    const u = T.clone().sub(S); const dist = Math.min(Math.max(u.length(), Math.abs(a - b) + 1e-4), a + b - 1e-4); u.normalize();
+    bend.addScaledVector(u, -bend.dot(u));
+    if (bend.lengthSq() > 1e-8) RT.bend.copy(bend.normalize()); else RT.bend.addScaledVector(u, -RT.bend.dot(u)).normalize();
+    const cosA = Math.min(1, Math.max(-1, (a * a + dist * dist - b * b) / (2 * a * dist))), sinA = Math.sqrt(1 - cosA * cosA);
+    const E = S.clone().addScaledVector(u, a * cosA).addScaledVector(RT.bend, a * sinA);
+    const Th = S.clone().addScaledVector(u, dist);
+    aim(B.Shoulder, E.clone().sub(S).normalize(), B.Shoulder.getWorldQuaternion(new THREE.Quaternion()));
+    aim(B.Forearm, Th.sub(E).normalize(), B.Forearm.getWorldQuaternion(new THREE.Quaternion()));
+    // hand orientation = the GLB hand's, through the knuckle-frame match
+    const qh = G.hand.getWorldQuaternion(new THREE.Quaternion()).multiply(RT.D);
+    setWorldQuat(B.Hand, qh);
+    // fingers + thumb: each bone along its GLB segment, starting from its rest pose under the (already set) parent
+    for (const [o, ga, gb] of RT.links) {
+      const dir = wpos(gb, v1).sub(wpos(ga, v2)); if (dir.lengthSq() < 1e-12) continue; dir.normalize();
+      const base = o.parent.getWorldQuaternion(new THREE.Quaternion()).multiply(RT.restLocal.get(o));
+      aim(o, dir, base);
+    }
+    // move the GLB so its hand sits on our hand: follow = P^-1 * W_ours * D^-1 * W_glb^-1 * P (rigid, unit scale)
+    const P = camFix.matrixWorld;
+    const Wo = m1.compose(wpos(B.Hand, v1), B.Hand.getWorldQuaternion(q1).multiply(q2.copy(RT.D).invert()), ONE);
+    const Wg = m2.compose(wpos(G.hand, v2), G.hand.getWorldQuaternion(q2), ONE).invert();
+    follow.matrix.copy(P).invert().multiply(Wo).multiply(Wg).multiply(P);
+    follow.matrixWorldNeedsUpdate = true;
+  }
 
   return {
     group, scene, gltf, source, mixer, meshes, armMeshes, knifeMeshes, tip, hand, camera: cam,
-    update, setGold, setArmMode,
+    update, setGold, setArmMode, get armMode() { return armMode; },
     info: () => ({
       source, clips: gltf.animations.map((c) => c.name), slots: Object.fromEntries(Object.entries(clipFor).map(([s, c]) => [s, c?.name || null])),
       profile: prof ? prof.name || prof.clip : null,

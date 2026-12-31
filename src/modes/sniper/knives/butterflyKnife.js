@@ -29,8 +29,8 @@ const KEY = 'BF', IDX = 1;
 /** static data for the gameplay state machine (registry.js registers it) */
 export const meta = { key: KEY, id: 'butterfly', clips: ANIM.clips, tune: ANIM.tune };
 
-const ARM_MODES = ['use_glb_arms', 'hide_glb_arms'];
-const OPTION_DEFAULTS = { butterflyArmMode: 'use_glb_arms', timeScale: 1.2 };
+const ARM_MODES = ['own_arms', 'use_glb_arms'];
+const OPTION_DEFAULTS = { butterflyArmMode: 'own_arms', timeScale: 1.2 };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 // foley bands [Hz, gain] (narrow band-passes pass little of the white noise: the gains make up for it)
 const CLACK_BANDS = [[2400, 3.2], [3900, 2.6], [6200, 1.9], [8700, 1.4]];
@@ -64,11 +64,19 @@ export function createButterflyKnife() {
   function useExternal(x) { // the owner's GLB replaces the own meshes (the own rig keeps running underneath)
     ext = x;
     rootGroup.add(x.group);
-    for (const m of rig.meshes) m.visible = false;
-    mod.knifeMeshes = x.knifeMeshes; mod.armMeshes = x.armMeshes;
+    for (const m of ownKnife) m.visible = false; // the own knife goes; the own ARM stays unless the GLB's arms are used
+    mod.knifeMeshes = x.knifeMeshes;
     mod.sockets = { tip: x.tip, bladeBase: null, hand: x.hand };
-    x.setArmMode(mod.getOption('butterflyArmMode'));
+    applyArmMode(mod.getOption('butterflyArmMode'));
     if (gold.on) x.setGold(true, goldMaterial(gold.mat));
+  }
+
+  function applyArmMode(mode) { // own_arms (default): our arm follows the GLB's hand; use_glb_arms: the GLB's own arms
+    if (!ext) return;
+    ext.setArmMode(mode);
+    const own = mode === 'own_arms';
+    for (const m of rig.armMeshes) m.visible = own;
+    mod.armMeshes = own ? rig.armMeshes : ext.armMeshes;
   }
 
   const mod = {
@@ -83,14 +91,14 @@ export function createButterflyKnife() {
     rootGroup,
     sockets: null, knifeMeshes: [], armMeshes: [],
     optionSpecs: [
-      { key: 'butterflyArmMode', label: '外部模型手臂 GLB arms', type: 'select', values: ARM_MODES },
+      { key: 'butterflyArmMode', label: '手臂 arms (own = 我们的手臂)', type: 'select', values: ARM_MODES },
       { key: 'timeScale', label: '外部模型动画速度 GLB anim speed', type: 'range', min: 1.15, max: 1.25, step: 0.01 },
     ],
     getOption(key) { return opts()[key] ?? OPTION_DEFAULTS[key]; },
     setOption(key, value) {
       if (key === 'butterflyArmMode') {
         if (!ARM_MODES.includes(value)) return;
-        opts()[key] = value; ext?.setArmMode(value);
+        opts()[key] = value; applyArmMode(value);
       } else if (key === 'timeScale') {
         const v = +value; if (!Number.isFinite(v)) return;
         opts()[key] = clamp(v, 1.15, 1.25); // drives the external GLB's mixer only (the own clips: tune.timeScale)
