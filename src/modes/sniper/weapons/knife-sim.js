@@ -12,7 +12,7 @@
 //   an earlier F is buffered and fires at the gate), IDLE, INSPECT (restart) and INSPECT_RETURN (restart);
 //   R during INSPECT -> INSPECT_RETURN (0.04 s blend into the knife's return clip; a knife without one blends to
 //   IDLE); R during DEPLOY / after an attack's hit frame -> IDLE; attacks from any state once the cooldown allows.
-import { CLIPS, TUNE, clipName, hasClip, advanceClip, hitTime, rollRare, rng32 } from '../knife-anim.js';
+import { CLIPS, TUNE, KNIFE_KEYS, clipName, hasClip, hasRare, advanceClip, hitTime, rollRare, rng32 } from '../knife-anim.js';
 import '../knives/registry.js'; // registers the three knives' clip data
 
 export function createKnifeSim({ KNIFE, rand = rng32(0x6b6e6966) } = {}) {
@@ -24,7 +24,7 @@ export function createKnifeSim({ KNIFE, rand = rng32(0x6b6e6966) } = {}) {
     /** draw knife i. fresh: no switch delay (spawn); otherwise the clip waits blend.switch while the old one stows */
     equip(i, fresh = false) {
       s.idx = i;
-      s.variant = i === 1 && rollRare(rand) ? 'rare' : '';
+      s.variant = hasRare(i, 'draw') && rollRare(rand, TUNE, KNIFE_KEYS[i], 'draw') ? 'rare' : '';
       start('draw', fresh ? 0 : -TUNE.blend.switch, 'switch');
       s.cool = 0; s.hitPending = null;
     },
@@ -42,7 +42,7 @@ export function createKnifeSim({ KNIFE, rand = rng32(0x6b6e6966) } = {}) {
       if (s.anim === 'draw' && (s.t < 0 || s.age < TUNE.inspectGate)) { s.queued = 'inspect'; return true; }
       if (s.anim !== 'idle' && s.anim !== 'draw' && s.anim !== 'inspect' && s.anim !== 'inspect_return') return false;
       const restart = s.anim === 'inspect' || s.anim === 'inspect_return';
-      s.variant = s.idx === 1 && rollRare(rand) ? 'rare' : '';
+      s.variant = hasRare(s.idx, 'inspect') && rollRare(rand, TUNE, KNIFE_KEYS[s.idx], 'inspect') ? 'rare' : '';
       start('inspect', 0, restart ? 'restart' : 'inspect');
       s.inspects++;
       return true;

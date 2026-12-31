@@ -25,7 +25,7 @@ export const TUNE_DEFAULTS = { knife: {}, ...JSON.parse(JSON.stringify(SHARED_TU
 export const ANIM_FPS = BASE.fps;
 
 const q = (() => { try { return new URLSearchParams(location.search); } catch { return new URLSearchParams(''); } })();
-/** ?knife_rare=1 forces the rare butterfly deploy / inspect (RARE.force can also be flipped at runtime, e.g. tests) */
+/** ?knife_rare=1 forces the rare deploy / inspect of a knife that has one (RARE.force can also be flipped at runtime, e.g. tests) */
 export const RARE = { force: q.get('knife_rare') === '1' };
 export const TUNE_PANEL = q.get('knifetune') === '1';
 
@@ -134,4 +134,13 @@ export function rng32(seed) {
   let a = seed >>> 0;
   return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
-export function rollRare(rand, tune = TUNE) { const r = rand() < (tune.rareChance ?? 0.03); return RARE.force || r; }
+/** true if the knife has a rare variant of the state's clip (e.g. BF_inspect_rare) */
+export function hasRare(idx, anim) { return !!CLIPS[`${KNIFE_KEYS[idx]}_${anim === 'draw' ? 'deploy' : anim}_rare`]; }
+/** roll the rare variant. Chance: the knife's tune rareDeploy / rareInspect (per state), else its tune rareChance, else
+ *  the shared rareChance (arm-base.json). Call it only for a knife that hasRare(), so the RNG stream stays the same. */
+export function rollRare(rand, tune = TUNE, key = null, anim = '') {
+  const k = (key && tune.knife[key]) || {};
+  const per = anim === 'draw' ? k.rareDeploy : anim === 'inspect' ? k.rareInspect : undefined;
+  const r = rand() < (per ?? k.rareChance ?? tune.rareChance ?? 0.03);
+  return RARE.force || r;
+}
