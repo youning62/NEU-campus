@@ -13,8 +13,9 @@ export const AIRDROP = {
   spawn: {
     regularMinSec: 45,           // regular timer target, re-rolled uniformly in [min, max] after every spawn;
     regularMaxSec: 60,           //   it only counts while the map has no uncollected crate or death drop
-    stalemateSec: 25,            // no kill for this long (since the last kill, or the match start) -> spawn as soon as the cap allows
-    maxOnMap: 1,                 // cap on uncollected crates + death drops; a spawn happens only below it (any spawn resets both timers)
+    stalemateSec: 0,             // 0 = off (owner 2026-12-31: timed drops only). > 0: no kill for this long (since the last
+                                 //   kill, or the match start) -> spawn as soon as the cap allows
+    maxOnMap: 1,                 // cap on uncollected crates + death drops; a spawn happens only below it (any spawn resets the timers)
   },
 
   // ---- fall + announcement
@@ -74,7 +75,8 @@ export const AIRDROP = {
   // ---- death drop
   drop: { expireSec: 30, pillarHeight: 14, boxSize: 0.45, hover: 0.75 },
 
-  // ---- reward pool: 4 items, one per pickup (uniform by default)
+  // ---- reward pool: 4 items, one per pickup (uniform by default). Every airdrop roll (timer, landing, boards, item,
+  // bot roles) uses the airdrop's own RNG: the mode's seeded S.rand with ?sniperseed (tests), else crypto-seeded
   items: {
     weights: { heavy_sniper: 1, pulse_sniper: 1, sky_pack: 1, shadow_blade: 1 } as Record<AirdropItemId, number>,
     names: {

@@ -25,6 +25,7 @@ import { createAirdropBots } from './bots.js';
 import { MOVE } from '../player-fps.js';
 import { SNIPER } from '../weapons/sniper.js';
 import { hitboxes } from '../hitreg.js';
+import { rng } from '../anim.js';
 
 export const ITEMS = ['heavy_sniper', 'pulse_sniper', 'sky_pack', 'shadow_blade'];
 const RIFLE = new Set(['heavy_sniper', 'pulse_sniper']);
@@ -44,6 +45,13 @@ export function createAirdrop(env) {
   if (S.cfg.airdrop === undefined) S.cfg.airdrop = q.get('airdrop') === '0' ? 0 : q.get('airdrop') === '1' ? 1 : (C.enabledDefault ? 1 : 0);
   const guest = () => S.net?.role === 'guest';
   const esc = (s) => String(s);
+  // The airdrop's own RNG, used by every airdrop roll (regular timer, landing spot, boards, item, bot roles). With
+  // ?sniperseed it IS the mode's seeded S.rand, so tests replay exactly. Without it, it is seeded from
+  // crypto.getRandomValues: the mode's default seed is fixed, so S.rand alone would replay the same stream every visit.
+  const seeded = q.has('sniperseed');
+  const cryptoSeed = () => { const u = new Uint32Array(1); if (globalThis.crypto?.getRandomValues) crypto.getRandomValues(u); else u[0] = Math.random() * 4294967296; return u[0] || 1; };
+  const freshRng = () => rng(cryptoSeed());
+  const AR = seeded ? S.rand : freshRng();
 
   // ---- state
   const st = {
@@ -70,11 +78,11 @@ export function createAirdrop(env) {
   const itemName = (it) => C.items.names[it] || it;
   function active(a) { const d = a && a.ad; return !!d && (RIFLE.has(d.item) ? d.rounds > 0 : d.timeLeft > 0); }
   function goldHeld(a) { const it = a.ad?.item; return it === 'shadow_blade' ? a.weapon === 'knife' : RIFLE.has(it) ? a.weapon === 'sniper' : !!it; }
-  function rollRegular() { return C.spawn.regularMinSec + S.rand() * (C.spawn.regularMaxSec - C.spawn.regularMinSec); }
+  function rollRegular() { return C.spawn.regularMinSec + AR() * (C.spawn.regularMaxSec - C.spawn.regularMinSec); }
   function resetTimers() { st.regT = 0; st.regTarget = rollRegular(); st.stT = 0; }
-  function pickItem() {
+  function pickItem(rand = AR) {
     const w = C.items.weights, tot = ITEMS.reduce((s, k) => s + Math.max(0, w[k] || 0), 0);
-    let r = S.rand() * tot;
+    let r = rand() * tot;
     for (const k of ITEMS) { r -= Math.max(0, w[k] || 0); if (r < 0) return k; }
     return ITEMS[ITEMS.length - 1];
   }
@@ -84,7 +92,7 @@ export function createAirdrop(env) {
 
   const landing = createLanding(world, arena, C, ctx.scene, S.group);
   const hud = createAirdropHUD(S.hud.root, { onDebug: (a, item) => debugAction(a, item), names: Object.fromEntries(ITEMS.map((k) => [k, C.items.short[k]])) });
-  const sys = { C, S, st, log, on, fire, active, goldHeld, hud, dash: (a, dir) => requestDash(a, dir) };
+  const sys = { C, S, st, log, on, fire, active, goldHeld, hud, rand: AR, dash: (a, dir) => requestDash(a, dir) };
   const vis = createAirdropVisuals(sys);
   const bots = createAirdropBots(sys);
 
@@ -128,8 +136,8 @@ export function createAirdrop(env) {
   function spawn(opts = {}) {
     let spot;
     if (opts.at) spot = { x: opts.at.x, z: opts.at.z, y: landing.surfaceY(opts.at.x, opts.at.z) };
-    else if (opts.near) spot = landing.choose([], S.rand, { near: opts.near });
-    else spot = landing.choose(aliveSpots(), S.rand);
+    else if (opts.near) spot = landing.choose([], AR, { near: opts.near });
+    else spot = landing.choose(aliveSpots(), AR);
     if (!spot) { st.regT = Math.max(0, st.regTarget - 1); return null; }
     const id = st.nextId++;
     emit({ e: 'ad', k: 'spawn', id, x: r2(spot.x), y: +spot.y.toFixed(3), z: r2(spot.z), fall: C.fall.durationSec, why: opts.why || 'regular' });
@@ -137,11 +145,11 @@ export function createAirdrop(env) {
   }
   function placeBoards(e) {
     const Cc = C.cover, out = [];
-    const base = S.rand() * Math.PI * 2, jit = (Cc.angleJitterDeg * Math.PI) / 180, yj = (Cc.yawJitterDeg * Math.PI) / 180;
+    const base = AR() * Math.PI * 2, jit = (Cc.angleJitterDeg * Math.PI) / 180, yj = (Cc.yawJitterDeg * Math.PI) / 180;
     for (let i = 0; i < Cc.count; i++) {
-      const ang = base + (i / Cc.count) * Math.PI * 2 + (S.rand() * 2 - 1) * jit;
+      const ang = base + (i / Cc.count) * Math.PI * 2 + (AR() * 2 - 1) * jit;
       const x = e.x + Math.cos(ang) * Cc.ringRadius, z = e.z + Math.sin(ang) * Cc.ringRadius;
-      const yaw = Math.atan2(-Math.cos(ang), -Math.sin(ang)) + (S.rand() * 2 - 1) * yj; // long side along the tangent (+ jitter)
+      const yaw = Math.atan2(-Math.cos(ang), -Math.sin(ang)) + (AR() * 2 - 1) * yj; // long side along the tangent (+ jitter)
       out.push({ x: r2(x), y: +landing.surfaceY(x, z, world.groundAt(x, z, e.y + 1)).toFixed(3), z: r2(z), yaw: +yaw.toFixed(3) }); // on the drawn ground
     }
     return out;
@@ -187,7 +195,7 @@ export function createAirdrop(env) {
       if (n === 0) st.regT += h;
       st.stT += h;
       if (n < C.spawn.maxOnMap) {
-        if (st.stT >= C.spawn.stalemateSec) spawn({ why: 'stalemate' });
+        if (C.spawn.stalemateSec > 0 && st.stT >= C.spawn.stalemateSec) spawn({ why: 'stalemate' }); // 0 = off (default)
         else if (st.regT >= st.regTarget) spawn({ why: 'regular' });
       }
     }
@@ -498,7 +506,7 @@ export function createAirdrop(env) {
     const n = st.ents.size;
     lines.push(`空投 Airdrop ${S.cfg.airdrop ? '开 on' : '关 off'} · phase ${S.phase}${guest() ? ' · guest (host runs it)' : ''}`);
     lines.push(`常规刷新 next regular: ${n ? '暂停 paused (map has ' + n + ')' : Math.max(0, st.regTarget - st.regT).toFixed(1) + ' s'} (target ${st.regTarget.toFixed(1)} s)`);
-    lines.push(`僵局 stalemate: ${(C.spawn.stalemateSec - st.stT).toFixed(1)} s since last kill ${st.stT.toFixed(1)} s${n >= C.spawn.maxOnMap ? ' (cap: waits)' : ''}`);
+    lines.push(C.spawn.stalemateSec > 0 ? `僵局 stalemate: ${(C.spawn.stalemateSec - st.stT).toFixed(1)} s since last kill ${st.stT.toFixed(1)} s${n >= C.spawn.maxOnMap ? ' (cap: waits)' : ''}` : '僵局 stalemate: 关 off');
     for (const e of st.ents.values()) {
       if (e.kind === 'crate') lines.push(`箱 crate #${e.id} ${e.landed ? 'landed' : 'falling ' + Math.max(0, e.fall - e.t).toFixed(1) + ' s'} @${e.x.toFixed(1)},${e.z.toFixed(1)} lead ${e.lead.toFixed(2)}${e.leadId ? ' ' + e.leadId : ''}`);
       else lines.push(`掉落 drop #${e.id} ${e.item} ${amountText(e.item, e.rounds, e.timeLeft)} · expires ${Math.max(0, C.drop.expireSec - e.t).toFixed(1)} s · lead ${e.lead.toFixed(2)}`);
@@ -545,7 +553,17 @@ export function createAirdrop(env) {
     debugText,
     /** fast-forward the airdrop clocks only (no actor movement / combat) by `sec` seconds of fixed steps */
     ff(sec) { const n = Math.round(sec / H); for (let i = 0; i < n; i++) { S.time += H; step(H); } return n; },
-    choose: (players) => landing.choose(players || aliveSpots(), S.rand),
+    choose: (players) => landing.choose(players || aliveSpots(), AR),
+    /** the airdrop RNG: seeded (?sniperseed: it is the mode's S.rand) or crypto-seeded. draws(n): item counts of n rolls
+     *  from a fresh unseeded RNG (what a session without ?sniperseed uses); firstItems(k): first roll of k fresh ones;
+     *  sample(n): n draws from the live airdrop RNG (advances it: with ?sniperseed that is the mode's stream too) */
+    rng: {
+      seeded,
+      isModeRng: () => AR === S.rand,
+      sample: (n = 3) => Array.from({ length: n }, () => AR()),
+      draws(n = 4000) { const r = freshRng(), c = Object.fromEntries(ITEMS.map((k) => [k, 0])); for (let i = 0; i < n; i++) c[pickItem(r)]++; return c; },
+      firstItems: (k = 20) => Array.from({ length: k }, () => pickItem(freshRng())),
+    },
     vet: (c) => landing.vet(c), surfaceY: (x, z) => landing.surfaceY(x, z),
     check: (x, z) => landing.check(x, z),
     /** tests: visible campus geometry on the vertical line through (x, z) between heights y0 and y1 (absolute),

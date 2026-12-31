@@ -14,8 +14,10 @@ Already reported to the owner when the work started:
 - Lobby toggle + `?airdrop=0`; online play is host-authoritative; F9 debug panel (host / single player).
 
 Found during implementation:
-1. **Stalemate clock.** It keeps running while a crate or drop is on the map, so after 25 s with no kill a new crate
-   comes as soon as the map is clear.
+1. ~~**Stalemate clock.** It keeps running while a crate or drop is on the map, so after 25 s with no kill a new crate
+   comes as soon as the map is clear.~~ **Resolved (owner, 2026-12-31): timed drops only.** The stalemate airdrop is
+   off (`spawn.stalemateSec` 0); crates come only from the regular 45–60 s timer, which still pauses while a crate or
+   a death drop is on the map.
 2. **Death drops.** A death drop is always created, even if a crate is already down. The cap only limits new spawns.
 3. **Setting name.** The lobby label says Score, but the setting is still called `kills` (`?kills=N`).
 4. **Crate collision.** The crate is not solid. Only the 4 boards block bullets, sight and movement.
@@ -35,3 +37,13 @@ Found during implementation:
     rather than "Shadow Blade", because "Shadow Blade" is an item name in a commercial game and the title of another
     (originality rule for the game modes).
 11. **Ring size.** Pickup radius 2.75 m, ring line width 0.22 m.
+
+Owner feedback on v15 (2026-12-31):
+- **Timed drops only:** item 1 above.
+- **"Always the gold rifle":** the item roll itself was uniform. A replay of v15 gave, over 48 seeds, Sky 17 / Pulse 11 /
+  Heavy 11 / Shadow 8. With the mode's fixed default seed, the first crate always came at 59.5 s, but 49 pickup moments
+  0.25 s apart gave Heavy 15 / Pulse 14 / Shadow 13 / Sky 7, so a human never repeats a roll. The streak comes from the
+  look (item 9): Heavy, Pulse and Sky Pack with the rifle in hand all show the same gold rifle, so 3 pickups in 4 look
+  alike. The airdrop now rolls from its own RNG anyway (crypto-seeded per visit; the mode's seeded RNG with
+  `?sniperseed`); since b71817f the mode's own RNG is also seeded fresh on every visit. Open for the owner: give each
+  item its own look.

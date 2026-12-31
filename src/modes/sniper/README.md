@@ -54,12 +54,12 @@ There is no crosshair when you hip-fire the sniper. That is on purpose: a no-sco
 
 **中文简介**
 
-- **刷新节奏**：对局中（只在 play 阶段）每 45–60 秒刷新一个空投，但这个常规计时只在地图上没有未拾取的空投箱或死亡掉落时才走。从开局或上一次击杀起 25 秒没人击杀（僵局），一旦名额允许就立刻刷新。地图上最多同时存在 1 个（未拾取的空投箱和死亡掉落一起算）。任何一次刷新都会把两个计时器清零。
+- **刷新节奏**：只按时间投放（2026-12-31 确认）：对局中（只在 play 阶段）每 45–60 秒刷新一个空投，但这个常规计时只在地图上没有未拾取的空投箱或死亡掉落时才走。击杀不会触发空投（“25 秒没人击杀”的僵局补刷默认关闭，`spawn.stalemateSec` = 0）。地图上最多同时存在 1 个（未拾取的空投箱和死亡掉落一起算）。每次刷新都会重新随机下一次的 45–60 秒。
 - **落点**：竞技场内约 2 m 一格的候选点，离墙和掩体 ≥ 5 m、离边界 ≥ 5 m、地面平坦，光圈和掩体范围内没有树篱、长椅、路缘等（检查实际画出来的地面），尽量离所有活着的玩家 ≥ 10 m，挑“到各玩家距离最均衡”的点再加一点随机。
 - **下落**：全图播报“空投来袭！”，约 60 m 高的半透明光柱 + 地面红色预警圈，箱子挂着白模降落伞 4.5 秒落地，播报“空投已落地”。光柱一直保留到有人拾取。
 - **掩体**：落地时在箱子周围 3.6 m 的圈上错落展开 4 块矮挡板（2.2 × 1.05 m，留有缺口、随机转角），能挡子弹、视线（机器人也看不穿）和移动。拾取 15 秒后、下一个空投刷新时、对局结束或退出时移除。
 - **拾取**：站进半径 2.75 m 的金色光圈，连续 1.0 秒自动拾取，不用按任何键（`E` 仍然是开镜）。圈里可以随便走动、横跳；离开或死亡就清零。每个人的进度分开算，谁先到 1.0 秒谁拿到。光圈的填充显示领先者的进度，所有人都看得见；自己在圈里时屏幕中间有进度条。持有效果的人不能再拾取。
-- **奖励**（四选一，默认等概率）：
+- **奖励**（四选一，默认等概率；空投用自己的随机数，每次进入模式都不一样，带 `?sniperseed` 时才固定，方便测试）：
   - **瞬秒重炮狙 Heavy Sniper**：自动切到狙击枪，3 发子弹（只有开枪才消耗，切刀不掉子弹，不能也不用换弹）。打中任何部位都秒杀；开枪时自己被后坐力往后推约 4 m/s，镜头后坐 ×2.5；被击中的人飞得更远（布娃娃冲量 ×3、旋转更猛）。打完 3 发恢复普通狙。
   - **脉冲透视狙 Pulse Sniper**：自动切到狙击枪，3 发。开镜 ≥ 50% 时所有敌人显示为穿墙的红色轮廓（只有自己看得到）；开镜没有晃动，屏息不会用完。
   - **飞天甩狙包 Sky Pack**：20 秒。重力 ×0.4，跳跃高度约 3.5 m；在空中开枪零散布；不开镜时出现一个极简准星。
@@ -74,12 +74,12 @@ There is no crosshair when you hip-fire the sniper. That is on purpose: a no-sco
 
 **Rules in short (English)**
 
-- **Rhythm** (host / single player, phase `play` only): a regular airdrop every 45–60 s, counted only while the map has no uncollected crate or death drop; a stalemate airdrop when nobody scored a kill for 25 s (since the last kill or the match start), as soon as the cap allows. Cap: 1 uncollected crate or drop on the map. Any spawn resets both clocks.
+- **Rhythm** (host / single player, phase `play` only): timed drops only (owner, 2026-12-31): a regular airdrop every 45–60 s, counted only while the map has no uncollected crate or death drop. Kills trigger nothing (the stalemate airdrop is off: `spawn.stalemateSec` 0). Cap: 1 uncollected crate or drop on the map. Every spawn rolls a new 45–60 s target.
 - **Landing spot:** a ~2 m grid inside the arena bounds, ≥ 5 m from walls, cover and the bounds, flat, and clear on the *drawn* ground too: the walkable ground ignores the quad's 0.15 m brick paving and walk-through hedges, so vertical rays over the footprint rule out hedges, benches, kerbs and paving edges, and the crate sits on the drawn surface. Then away from every alive player (10 m) when possible, lowest spread of distances to the players + a little randomness. Hand-picked fallback spots live in `arena-test.js`.
 - **Fall:** banner for everyone, a ~60 m additive light pillar and a ground warning ring, a 4.5 s fall under a white-box parachute, landing banner. The pillar stays until the pickup.
 - **Cover boards:** 4 low boards (2.2 × 1.05 × 0.12 m) staggered on a 3.6 m ring, with gaps and random rotation. They are real colliders in the mode's hitreg world (bullets, rays, bot line of sight, movement), removed 15 s after the pickup, at the next spawn, at match end and on exit.
 - **Pickup:** stand inside the 2.75 m ring for 1.0 s, no key. Any movement inside is fine; leaving or dying resets that player's progress; per-player progress, the first to 1.0 s wins. The ring fill shows the leader's progress to everyone; you get a centre bar. Holders cannot pick up.
-- **Items:** see the Chinese summary for every number. Rifle items (Heavy, Pulse) have 3 rounds and no time limit; the timed ones (Sky 20 s, Shadow 18 s) run out. The held weapon (viewmodel and third person) turns gold, others see a golden halo over the holder, and you get a HUD badge.
+- **Items:** one of the four, equal odds by default. Every airdrop roll (timer, spot, boards, item, bot roles) uses the airdrop's own RNG: crypto-seeded per visit, or the mode's seeded RNG with `?sniperseed` (tests). See the Chinese summary for every number. Rifle items (Heavy, Pulse) have 3 rounds and no time limit; the timed ones (Sky 20 s, Shadow 18 s) run out. The held weapon (viewmodel and third person) turns gold, others see a golden halo over the holder, and you get a HUD badge.
 - **Score:** normal kill 1; a kill by a holder, or with the last airdrop round, 2; killing a holder (bounty) 2; both: the max (2) by default.
 - **Death drop:** the remaining rounds / seconds lie where the holder died (snapped to the ground, own ring, clock frozen) for 30 s; 1.0 s in its ring takes it over.
 - **Bots:** on each spawn every bot rolls a role by difficulty: contest (run in, strafe inside the ring) or overwatch (a spot 20–45 m away with line of sight, scoped), else business as usual. On the way in they only break off for enemies closer than 18 m (snipers far away are ignored); at the overwatch spot they shoot anyone they see; a contest bot inside the ring commits to the 1 s grab. They walk an A* path on a walk grid (`airdrop/nav.js`) round trees, benches and cover, and in through a gap between the boards. Holders: Heavy / Pulse just shoot, Sky hops a lot, Shadow rushes the nearest visible enemy with the knife and dashes in from 8 m.
@@ -90,7 +90,7 @@ There is no crosshair when you hip-fire the sniper. That is on purpose: a no-sco
 |---|---|---|
 | `enabledDefault` | `true` | Lobby toggle default |
 | `spawn.regularMinSec` / `regularMaxSec` | 45 / 60 | Regular timer range |
-| `spawn.stalemateSec` | 25 | No kill for this long → spawn |
+| `spawn.stalemateSec` | 0 (off) | > 0: no kill for this long → spawn as soon as the cap allows; 0 = timed drops only |
 | `spawn.maxOnMap` | 1 | Cap (crates + drops) |
 | `fall.durationSec` / `startHeight` | 4.5 / 55 | Fall |
 | `pillar.height` / `opacity` | 60 / 0.3 | Light pillar |
@@ -99,7 +99,7 @@ There is no crosshair when you hip-fire the sniper. That is on purpose: a no-sco
 | `landing.wallClearance` / `boundsClearance` / `minPlayerDist` / `randomness` | 5 / 5 / 10 / 1.5 | Landing spot |
 | `landing.surfaceMaxRaise` / `surfaceTol` | 0.35 / 0.06 | Drawn-ground check |
 | `drop.expireSec` | 30 | Death drop lifetime |
-| `items.weights` | 1 each | Item odds |
+| `items.weights` | 1 each | Item odds (rolled from the airdrop RNG; `?sniperseed` makes it the mode's seeded RNG) |
 | `heavy.rounds` / `knockback` / `viewKickMul` / `ragdollImpulseMul` / `ragdollSpinMul` | 3 / 4 / 2.5 / 3 / 2.2 | Heavy Sniper |
 | `pulse.rounds` / `xrayAds` / `xrayColor` | 3 / 0.5 / `#ff2a2a` | Pulse Sniper |
 | `sky.durationSec` / `gravityMul` / `jumpApex` | 20 / 0.4 / 3.5 | Sky Pack |
@@ -180,7 +180,7 @@ How it works:
 | `?diff=easy\|normal\|hard` | Bot difficulty |
 | `?kills=N` | Score target (the key keeps its old name) |
 | `?time=seconds` | Time limit |
-| `?sniperseed=N` | Random seed (makes runs deterministic) |
+| `?sniperseed=N` | Random seed (makes runs deterministic, airdrop rolls included); without it every visit gets a fresh random seed |
 | `?stun=…` | STUN server(s), see above |
 | `?icewait=ms` | ICE gathering timeout |
 | `?snipermute=1` | Mute the mode's audio |

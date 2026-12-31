@@ -17,6 +17,7 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export function createAirdropBots(sys) {
   const { C, S } = sys;
+  const rand = sys.rand; // the airdrop RNG (index.js): S.rand with ?sniperseed, else crypto-seeded
   const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
   let nav = null;
   const getNav = () => (nav ||= createNav(S.world, S.arena, C));
@@ -29,10 +30,10 @@ export function createAirdropBots(sys) {
       if (!a.isBot || !a.brain) continue;
       const B = a.brain.B;
       if (sys.active(a) && !C.holder.holderCanPickup) { B.ad = null; continue; }
-      const d = B.diff || 'normal', r = S.rand();
+      const d = B.diff || 'normal', r = rand();
       const pc = C.bots.contest[d] ?? C.bots.contest.normal, po = C.bots.overwatch[d] ?? C.bots.overwatch.normal;
       const role = r < pc ? 'contest' : r < pc + po ? 'overwatch' : null;
-      B.ad = role ? { role, ent: e.id, spot: null, strafeT: 0, strafeSide: S.rand() < 0.5 ? -1 : 1, axis: S.rand() * Math.PI, arrivedT: 0 } : null;
+      B.ad = role ? { role, ent: e.id, spot: null, strafeT: 0, strafeSide: rand() < 0.5 ? -1 : 1, axis: rand() * Math.PI, arrivedT: 0 } : null;
       sys.log.roles.push({ bot: a.id, ent: e.id, role: role || 'none', t: +S.time.toFixed(2) });
     }
   }
@@ -43,7 +44,7 @@ export function createAirdropBots(sys) {
     let best = null, bd = Infinity;
     const top = tmpB.set(e.x, e.y + 0.9, e.z);
     for (let i = 0; i < 36; i++) {
-      const ang = (i / 36) * Math.PI * 2 + S.rand() * 0.15;
+      const ang = (i / 36) * Math.PI * 2 + rand() * 0.15;
       for (const r of [C.bots.overwatchMin + 2, (C.bots.overwatchMin + C.bots.overwatchMax) / 2, C.bots.overwatchMax - 3]) {
         const x = e.x + Math.cos(ang) * r, z = e.z + Math.sin(ang) * r;
         if (!S.world.inside(x, z)) continue;
@@ -124,7 +125,7 @@ export function createAirdropBots(sys) {
       B.ad = null;
       const item = a.ad.item;
       // sky: decide a hop here; preMove (after the brain) stands the bot up and jumps, so crouching in cover can't swallow it
-      if (item === 'sky_pack') { if (a.onGround && !a.adHop && api.R() < C.bots.skyJumpPerSec * h) a.adHop = true; return false; }
+      if (item === 'sky_pack') { if (a.onGround && !a.adHop && rand() < C.bots.skyJumpPerSec * h) a.adHop = true; return false; }
       if (item === 'shadow_blade') return shadow(a, B, h, api);
       return false; // heavy / pulse: just shoot
     }
@@ -160,7 +161,7 @@ export function createAirdropBots(sys) {
       } else {
         // strafe across the centre on a random axis, facing out (where shots would come from)
         ad.arrivedT += h; ad.strafeT -= h;
-        if (ad.strafeT <= 0) { ad.strafeT = C.bots.strafeSec * (0.7 + api.R() * 0.6); ad.strafeSide = -ad.strafeSide; }
+        if (ad.strafeT <= 0) { ad.strafeT = C.bots.strafeSec * (0.7 + rand() * 0.6); ad.strafeSide = -ad.strafeSide; }
         const s = C.bots.strafeHalf * ad.strafeSide;
         api.moveToward({ x: e.x + Math.cos(ad.axis) * s, z: e.z + Math.sin(ad.axis) * s }, true, false);
         api.turnTo(Math.atan2(dx, dz) + ad.arrivedT * 0.6, 0, h); // face out from the centre, slowly scanning around
