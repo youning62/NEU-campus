@@ -143,12 +143,14 @@ The first-person knife is one rigged, skinned low-poly arm with a cartoon glove,
 
 | Clip | Length | What happens | Sounds |
 |---|---|---|---|
-| Draw | 0.9 s | Up from the lower right, flicked off the open palm, one full spin in the air (0.18–0.63 s), caught, the grip locks | drag 0.03 s, whoosh 0.38 s, lock 0.67 s |
+| Draw | 0.536 s | Starts with the knife already in the air above the open palm (owner: no lead-in), finishes its spin (0–0.31 s), caught, the grip locks. Made from the earlier 0.9 s draw by `tools/blender/knives/retime_clip.py --from=0.257 --rate=1.2` (cut before 0.257 s, then 20 % faster) | whoosh 0.11 s, lock 0.34 s |
 | Inspect (`F`) | 3.3 s | Turns to show the spine side, then the edge side, then back to ready; the grip locks after each turn | whoosh + lock ×3 |
 | Inspect return (`R`) | 0.55 s | The shortest way back to the ready pose from wherever the inspect was | whoosh 0.22 s, lock 0.40 s |
 | Light ×2 / heavy | 0.42 s / 0.95 s | Light 1: forehand diagonal slash down-left; light 2: backhand return sweep left to right; heavy: drawn back beside the cheek, straight thrust to the crosshair, a quarter-turn twist, ripped out | hit on the contact frame |
 
-No options. Sounds: `drag` (blade along the sheath), `whoosh`, `lock` (grip squeeze click).
+No options. Sounds: `whoosh`, `lock` (grip squeeze click); `drag` (blade along the sheath) is still registered but the draw no longer uses it (the knife appears in the air).
+
+To cut or speed up any plain-key knife clip: `python3 -I tools/blender/knives/retime_clip.py <anim.json> <clip> --from=SEC --rate=X --write`, then re-bake that knife's GLB.
 
 ### Butterfly knife
 
