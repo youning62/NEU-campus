@@ -7,7 +7,7 @@
 // With the mode off none of this exists: no meshes, no colliders (the mode never writes ctx.colliders or
 // ctx.walkable; cover is its own), no per-frame cost. Switch: HUD menu (M) "狙击对局", or ?mode=sniper.
 // URL options: ?sniperauto=1 (skip the lobby: bot match now), ?bots=1..5, ?diff=easy|normal|hard, ?kills=N,
-//   ?time=seconds, ?sniperseed=N, ?stun=stun:host:port[,..]|none, ?snipermute=1, ?airdrop=0 (no airdrops) [airdrop],
+//   ?time=seconds, ?sniperseed=N (default: random each start), ?stun=stun:host:port[,..]|none, ?snipermute=1, ?airdrop=0 (no airdrops) [airdrop],
 //   ?knifetune=1 (knife tuning panel), ?knife_rare=1 (always the rare butterfly deploy / inspect).
 // Simulation: fixed 60 Hz steps (seeded RNG -> deterministic tests); the camera / viewmodel sample with the
 // remainder. window.__sniper exposes test / debug hooks while the mode is on.
@@ -89,7 +89,9 @@ export function enter(ctx, opts = {}) {
   const t0 = performance.now();
   const info0 = { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0 };
   const saved = { x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: player.yaw, pitch: player.pitch, fly: player.fly, noclip: player.noclip, fov: camera.fov };
-  const seed = +(q.get('sniperseed') || opts.seed || 20261230);
+  // a fresh seed each time the mode starts; ?sniperseed=N (or opts.seed) keeps a run reproducible for the tests. The old
+  // fixed default replayed the same random stream every match (owner 2026-12-31: always the same airdrop item)
+  const seed = +(q.get('sniperseed') || opts.seed || crypto.getRandomValues(new Uint32Array(1))[0] || 20261230);
   const rand = rng(seed);
   const group = new THREE.Group(); group.name = 'sniper-mode'; group.userData.module = 'sniper';
   scene.add(group);
