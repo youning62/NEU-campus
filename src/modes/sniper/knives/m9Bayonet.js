@@ -3,9 +3,13 @@
 // tools/blender/knives/m9.py. Shared files (contract.js, viewmodelConfig.ts, rig-knife.js, knife-audio-engine.js,
 // knife-manager.js, registry.js, viewmodel-motion.js, composition.js, vm_common.py, arm-base.json) are read-only.
 //
-// Feel: a heavy knife. Deploy = drawn up from the lower left, a small wind-up, one big wrist roll into the grip with a
-// hitchy overshoot and a firm grip lock. Inspect = three weighty turns (back-of-hand flat, palm-side flat, home), each
-// ending in a grip lock; R during the inspect plays M9_inspect_return (swing home + grip lock).
+// Feel: a heavy knife. Deploy = a spin draw: up from the lower right, the hand opens and flicks the knife off the palm,
+// it turns one full 360° in its own plane above the open hand (flip window), drops back in and the fist clamps shut
+// (grip lock), settling into the ready pose. Light 1 = forehand diagonal slash (cocked up right, edge leads down-left
+// across the screen), light 2 = backhand return (cocked left, the saw-back leads a flat sweep to the right, ends
+// upright), heavy = drawn back beside the cheek with the blade levelled flat at the crosshair, a straight committed
+// thrust, a quarter-turn twist at full reach and a rip back out. Inspect = three weighty turns (back-of-hand flat,
+// palm-side flat, home), each ending in a grip lock; R during the inspect plays M9_inspect_return (swing home + lock).
 // Foley (synthesised, registered under 'M9'): drag (blade leaving the sheath), whoosh (heavy swing), lock (grip lock).
 import * as THREE from 'three';
 import ANIM from '../../../../assets/modes/sniper/knives/m9/anim.json';
