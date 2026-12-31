@@ -20,6 +20,7 @@
 // One-clip GLBs (a single take with every motion in a row, e.g. a Sketchfab export): a profile (butterfly anim.json
 // externalGlb.profiles[], matched by clip name + duration) cuts that take into the slots by time instead:
 //   { from, to }        the slot plays from..to (clip time from + local time, held at `to`)
+//   rate                optional extra speed of a from..to segment (1.2 = 20 % faster; the sim clip is shortened to match)
 //   { from, to, loop }  the idle loops from..to
 //   { keys: [[simT, glbT], ...] }  piecewise-linear sim clip time -> GLB time (attacks: the GLB's strike frame lands on
 //                       the sim's hit event whatever the timeScale)
@@ -245,7 +246,7 @@ export async function createExternalButterfly({ THREE, renderer, bytes, source =
       for (let i = 1; i < k.length; i++) if (u <= k[i][0]) return k[i - 1][1] + (k[i][1] - k[i - 1][1]) * (u - k[i - 1][0]) / (k[i][0] - k[i - 1][0]);
       return k[k.length - 1][1];
     }
-    const len = Math.max(1e-3, seg.to - seg.from);
+    const len = Math.max(1e-3, seg.to - seg.from), r = seg.rate > 0 ? seg.rate : 1; t *= r; // rate: extra speed of this segment
     return seg.from + (seg.loop ? ((t % len) + len) % len : Math.min(Math.max(0, t), len));
   }
   /** input: the knife manager's update input ({ want, kn, animSpeed, tExtra }); own: the own rig (rig-knife.js) */

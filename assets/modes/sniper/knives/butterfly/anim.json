@@ -98,18 +98,18 @@
  "clips": {
   "BF_deploy": {
    "knife": "BF",
-   "dur": 0.85,
+   "dur": 0.61,
    "base": "BF_idle",
    "windows": {
     "flip": []
    },
    "events": [
     {
-     "t": 0.12,
+     "t": 0.1,
      "snd": "whoosh"
     },
     {
-     "t": 0.55,
+     "t": 0.46,
      "snd": "clack"
     }
    ],
@@ -934,51 +934,51 @@
   },
   "BF_inspect": {
    "knife": "BF",
-   "dur": 3.03,
+   "dur": 2.53,
    "base": "BF_idle",
    "windows": {
     "flip": [
      [
-      0.2,
-      2.3
+      0.167,
+      1.917
      ]
     ]
    },
    "events": [
     {
+     "t": 0.208,
+     "snd": "whoosh"
+    },
+    {
      "t": 0.25,
+     "snd": "clack"
+    },
+    {
+     "t": 0.65,
+     "snd": "clack"
+    },
+    {
+     "t": 0.958,
      "snd": "whoosh"
     },
     {
-     "t": 0.3,
+     "t": 1.0,
      "snd": "clack"
     },
     {
-     "t": 0.78,
+     "t": 1.483,
      "snd": "clack"
     },
     {
-     "t": 1.15,
+     "t": 1.792,
      "snd": "whoosh"
     },
     {
-     "t": 1.2,
+     "t": 1.833,
      "snd": "clack"
     },
     {
-     "t": 1.78,
-     "snd": "clack"
-    },
-    {
-     "t": 2.15,
-     "snd": "whoosh"
-    },
-    {
-     "t": 2.2,
-     "snd": "clack"
-    },
-    {
-     "t": 2.95,
+     "t": 2.458,
      "snd": "lock"
     }
    ],
@@ -1482,51 +1482,51 @@
   },
   "BF_inspect_rare": {
    "knife": "BF",
-   "dur": 3.03,
+   "dur": 2.53,
    "base": "BF_idle",
    "windows": {
     "flip": [
      [
-      0.2,
-      2.3
+      0.167,
+      1.917
      ]
     ]
    },
    "events": [
     {
+     "t": 0.208,
+     "snd": "whoosh"
+    },
+    {
      "t": 0.25,
+     "snd": "clack"
+    },
+    {
+     "t": 0.65,
+     "snd": "clack"
+    },
+    {
+     "t": 0.958,
      "snd": "whoosh"
     },
     {
-     "t": 0.3,
+     "t": 1.0,
      "snd": "clack"
     },
     {
-     "t": 0.78,
+     "t": 1.483,
      "snd": "clack"
     },
     {
-     "t": 1.15,
+     "t": 1.792,
      "snd": "whoosh"
     },
     {
-     "t": 1.2,
+     "t": 1.833,
      "snd": "clack"
     },
     {
-     "t": 1.78,
-     "snd": "clack"
-    },
-    {
-     "t": 2.15,
-     "snd": "whoosh"
-    },
-    {
-     "t": 2.2,
-     "snd": "clack"
-    },
-    {
-     "t": 2.95,
+     "t": 2.458,
      "snd": "lock"
     }
    ],
@@ -2734,7 +2734,8 @@
     "segments": {
      "deploy": {
       "from": 26.43,
-      "to": 27.3
+      "to": 27.3,
+      "rate": 1.2
      },
      "idle": {
       "from": 27.3,
@@ -2743,11 +2744,13 @@
      },
      "inspect": {
       "from": 8.67,
-      "to": 12.31
+      "to": 12.31,
+      "rate": 1.2
      },
      "inspect_rare": {
       "from": 8.67,
-      "to": 12.31
+      "to": 12.31,
+      "rate": 1.2
      },
      "light1": {
       "keys": [
