@@ -4,6 +4,8 @@ MAIN_STATE: FROZEN at df477ad   # all work on branch rollback/approved; see the 
 PUSHED_BY: lane A (rollback/approved)
 
 ## Progress
+- 2026-12-31 (later): Sniper knives v2 + keymap (Q/2/3 knife, Tab scoreboard) + random seed per mode start
+  committed; v16 test build packaged. In progress: airdrop follow-up (timed drops only, uniform items).
 - 2026-12-31: Sniper Duel airdrop merged (crate / cover boards / 4 items / score target; tests 90 + 38 all-pass on
   a clean build); v15 test build packaged. In progress: Sniper knives v2 integration (main worktree).
 - 2026-12-30 (later): rail-side sky-slab fix (ez-drape quantized-position wrap) + kart odds v3 committed; v14 test build
