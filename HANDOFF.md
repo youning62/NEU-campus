@@ -101,7 +101,9 @@
 > **Butterfly (v18c)**: OUR arm stays on screen (owner: arms must not change): `butterflyArmMode` own_arms retargets the
 > model's knife hand onto our arm (IK + knuckle-frame hand match + finger directions) and moves the model so its knife sits
 > in our hand; inspect = model 8.67-12.31 s (owner's pick); 4x spline resample + speed trails for the flips (owner: show
-> the flung inertia). M9 spin draw + unique light/heavy per knife: agents in progress (v18d).
+> the flung inertia). v18d: BF draw + inspect 20 % faster (segment `rate` 1.2). v18e: M9 spin draw
+> (flicked off the palm, one full turn, caught) + unique light/heavy for M9 (diagonal / backhand / thrust+twist) and the
+> karambit (inward hook / backhand rip / overhead raking hook); agent generators in scratchpad m9agent/gen.py (not in repo).
 >
 > **Butterfly = owner-supplied model (2026-12-31, v18b)**: `assets/models/butterfly_knife.glb` = "FPS butterfly knife" by
 > BURNER (Sketchfab, CC-BY-4.0, credit in `research/ATTRIBUTION.md` + sniper README + package 说明.txt; keep the credit).
@@ -114,7 +116,7 @@
 > per lock event, blade clearance, karambit ring, butterfly hinges, tip on screen, IDLE framing, FOV, deploy -> inspect
 > gate, return clip, cancel matrix incl. fast F/R and Q spam, rare odds per knife; `http-check.mjs`: local HTTP server,
 > real keys, F8 panel options, gold x3, culling flicker). Interrupt fades have a floor (`tune.blendLimit`, see the
-> sniper README). Waiting on the owner: v18b knife feedback (butterfly model cut points); per-item looks for the airdrop (3 of 4 items show a gold rifle,
+> sniper README). Waiting on the owner: v18e knife feedback; per-item looks for the airdrop (3 of 4 items show a gold rifle,
 > which read as "always the gold rifle" in v15; proposal: Pulse red, Sky Pack sky blue), kart odds feedback (D0 gives
 > slip_trap 40 % / straight_proj 30 %; anti-bagging hands out exactly those weak items).
 >

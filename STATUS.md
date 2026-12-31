@@ -4,6 +4,9 @@ MAIN_STATE: FROZEN at df477ad   # all work on branch rollback/approved; see the 
 PUSHED_BY: lane A (rollback/approved)
 
 ## Progress
+- 2026-12-31 (v18d / v18e): butterfly draw + inspect 20 % faster; M9 spin draw; M9 and karambit get their own light /
+  heavy attacks (hit times unchanged); both GLBs re-baked deterministically. v18d and v18e sent (clean builds from worktree).
+  Next: Ryder Hall surroundings 1:1 rebuild (owner spec, not the Ruggles side).
 - 2026-12-31 (v18c): butterfly keeps OUR arm (model arms hidden, its knife hand retargeted onto our arm, the model moved so
   its knife sits in our hand); inspect = model 8.67-12.31 s; flips resampled 4x (Catmull-Rom) + short speed trails. v18c sent.
 - 2026-12-31 (v18b): butterfly now uses the owner's uploaded model ("FPS butterfly knife" by BURNER, CC-BY-4.0, bundled
