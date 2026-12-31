@@ -22,7 +22,7 @@
 > only + airdrop-local RNG), v17 Windows (v17 + the Windows keyboard fix, single-file package), v17b Windows (+ the
 > Windows performance patch). Both built from 78480c2 + the same patches as the commits "Windows 能玩" and "Windows 卡顿"
 > on this branch. v18 Mac + v18 Windows (v17b + knives v3: the three reworked knives), built from the knives-v3 commit
-> ("狙击对局刀具 v3 完成") on this branch.
+> ("狙击对局刀具 v3 完成") on this branch. v18b Mac + Windows = v18 + the owner's butterfly model (commit "蝴蝶刀换成用户提供的模型").
 > Package = `node tools/build.mjs --out=<dir>`, then `python3 -I tools/pack/pack.py <dir> <ver> <说明.txt> <out>`
 > (`index.html` + `game.js` + `style.css` + a Chinese `说明.txt`) or, for Windows,
 > `python3 -I tools/pack/pack_win.py <dir> <ver> <说明.txt> <out>` (ONE pure-ASCII `index.html` with everything inlined, so
@@ -98,11 +98,18 @@
 >     drive the modes through `window.__kart` / `window.__sniper` (`window.__sniper.airdrop` for the airdrop).
 > - Campus vegetation & zone editor: `tools/veg-editor/` (offline single HTML in `dist/`, format in `FORMAT.md`).
 >
+> **Butterfly = owner-supplied model (2026-12-31, v18b)**: `assets/models/butterfly_knife.glb` = "FPS butterfly knife" by
+> BURNER (Sketchfab, CC-BY-4.0, credit in `research/ATTRIBUTION.md` + sniper README + package 说明.txt; keep the credit).
+> One 33.5 s take, cut by time through `externalGlb.profiles` in the butterfly `anim.json` (loader:
+> `knives/butterfly/external-glb.js`, segments / keys / eye / armMesh). BF clip lengths + events retimed to it (inspect 4.2 s,
+> rare 7.9 s, rareDeploy 0). The knife-suite checks that compare BF sounds with the OWN rig's motion are now stale for BF
+> (the own rig is hidden); not re-run (owner: "不用跑测试了").
+>
 > **In progress**: nothing. The `.agent/sniper` tests run on the module API (`knife-suite.mjs`: sound vs motion sync
 > per lock event, blade clearance, karambit ring, butterfly hinges, tip on screen, IDLE framing, FOV, deploy -> inspect
 > gate, return clip, cancel matrix incl. fast F/R and Q spam, rare odds per knife; `http-check.mjs`: local HTTP server,
 > real keys, F8 panel options, gold x3, culling flicker). Interrupt fades have a floor (`tune.blendLimit`, see the
-> sniper README). Waiting on the owner: v18 knife feedback; per-item looks for the airdrop (3 of 4 items show a gold rifle,
+> sniper README). Waiting on the owner: v18b knife feedback (butterfly model cut points); per-item looks for the airdrop (3 of 4 items show a gold rifle,
 > which read as "always the gold rifle" in v15; proposal: Pulse red, Sky Pack sky blue), kart odds feedback (D0 gives
 > slip_trap 40 % / straight_proj 30 %; anti-bagging hands out exactly those weak items).
 >

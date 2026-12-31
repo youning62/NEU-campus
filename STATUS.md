@@ -4,6 +4,11 @@ MAIN_STATE: FROZEN at df477ad   # all work on branch rollback/approved; see the 
 PUSHED_BY: lane A (rollback/approved)
 
 ## Progress
+- 2026-12-31 (v18b): butterfly now uses the owner's uploaded model ("FPS butterfly knife" by BURNER, CC-BY-4.0, bundled
+  unmodified as assets/models/butterfly_knife.glb, credited). Its single 33.5 s take is cut by time (draw 26.43-27.3, idle
+  27.3-30.2 loop, inspect 12.6-17.65, rare 12.6-22.08, light keys 31.93>32.13>32.6, heavy 30.22>30.84>31.5); eye point
+  z 0.0474; arm mesh Ch21_Eyelasshes classified as arms. In-game check: profile applied, hit frames land on the sim hit
+  events (light 32.13, heavy 30.83), no console errors. No full test run (owner asked to skip). v18b Mac + Windows sent.
 - 2026-12-31 (night, knives v3 done): phases 2 + 3 of the knife refactor integrated. Three per-knife passes (own files
   only): M9 (FOV 62, draw 0.9 s, inspect 3.3 s, return 0.55 s; drag / whoosh / lock), butterfly (two-pin hinges: each
   handle turns about its own pin through its own side only; rare draw 3 % / inspect 15 %; clack / whoosh / lock;

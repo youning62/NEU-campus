@@ -17,6 +17,15 @@
 // knife sim drives the timing: on every state change the mapped clip cross-fades in and its time is the sim's clip
 // time x timeScale (option, 1.15-1.25), so a GLB clip longer than the state is cut where the state ends and fades into
 // the next one. States without a matching clip use the idle clip.
+// One-clip GLBs (a single take with every motion in a row, e.g. a Sketchfab export): a profile (butterfly anim.json
+// externalGlb.profiles[], matched by clip name + duration) cuts that take into the slots by time instead:
+//   { from, to }        the slot plays from..to (clip time from + local time, held at `to`)
+//   { from, to, loop }  the idle loops from..to
+//   { keys: [[simT, glbT], ...] }  piecewise-linear sim clip time -> GLB time (attacks: the GLB's strike frame lands on
+//                       the sim's hit event whatever the timeScale)
+// plus `eye` (the GLB's eye point when it has no camera object: moved onto the viewmodel camera) and `armMesh` (a
+// regex for arm meshes whose names do not say so). Skinned meshes driven by an arm skeleton (shoulder / forearm /
+// mixamo bones) always count as arms.
 // Meshes whose name matches ARM_RE are the GLB's arms (shown or hidden by the butterflyArmMode option), every other
 // mesh is knife (the gold override applies to those only). frustumCulled is off on every mesh, colour maps are sRGB,
 // punctual lights inside the GLB are switched off (they would light the viewmodel scene).
@@ -70,7 +79,7 @@ export async function findExternalGlb() {
  * parse the GLB and build its player. opts: { THREE, renderer, bytes, source, config (the live viewmodel config:
  * glbOffset / glbRot / glbScale / glbCamera / timeScale are read every frame) }
  */
-export async function createExternalButterfly({ THREE, renderer, bytes, source = 'GLB', config = {} }) {
+export async function createExternalButterfly({ THREE, renderer, bytes, source = 'GLB', config = {}, profiles = [] }) {
   const gltf = await getGLTFLoader({ THREE, renderer }).parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), './assets/models/');
   const scene = gltf.scene;
   const group = new THREE.Group(); group.name = 'butterfly-ext';
@@ -84,6 +93,12 @@ export async function createExternalButterfly({ THREE, renderer, bytes, source =
   const cam = gltf.cameras?.[0] || null;
   const camInv = new THREE.Matrix4();
   if (cam) camInv.copy(cam.matrixWorld).invert();
+  // a one-clip profile for this file (clip name + duration within 0.05 s)
+  const prof = (profiles || []).find((p) => gltf.animations.some((c) => c.name === p.clip && Math.abs(c.duration - p.duration) < 0.05)) || null;
+  const profClip = prof ? gltf.animations.find((c) => c.name === prof.clip) : null;
+  if (!cam && prof?.eye) camInv.makeTranslation(-prof.eye[0], -prof.eye[1], -prof.eye[2]);
+  const armMeshRe = prof?.armMesh ? new RegExp(prof.armMesh, 'i') : null;
+  const ARM_BONE_RE = /mixamorig|shoulder|forearm|clavicle|upperarm/i;
 
   // ---- meshes: arms vs knife, materials, lights
   const parser = gltf.parser, json = parser.json || {};
@@ -102,7 +117,8 @@ export async function createExternalButterfly({ THREE, renderer, bytes, source =
     o.frustumCulled = false;
     const names = [o.name, meshDefName(o)];
     if (o.parent && o.parent !== scene && parser.associations?.get(o.parent)?.meshes !== undefined) names.push(o.parent.name); // multi-primitive mesh
-    (names.some((n) => n && ARM_RE.test(n)) ? armMeshes : knifeMeshes).push(o);
+    const armSkin = o.isSkinnedMesh && o.skeleton?.bones?.some((b) => ARM_BONE_RE.test(b.name));
+    (armSkin || names.some((n) => n && (ARM_RE.test(n) || armMeshRe?.test(n))) ? armMeshes : knifeMeshes).push(o);
     for (const m of [].concat(o.material)) srgb(m);
   });
   const findNode = (re, bonesOnly = false) => { let hit = null; scene.traverse((o) => { if (!hit && (!bonesOnly || o.isBone) && re.test(o.name)) hit = o; }); return hit; };
@@ -120,17 +136,26 @@ export async function createExternalButterfly({ THREE, renderer, bytes, source =
   if (slots.idle && !slotOf[slots.idle.name]) slotOf[slots.idle.name] = 'idle';
   const clipFor = {};
   for (const s of Object.keys(FALLBACK)) clipFor[s] = slots[s] || FALLBACK[s].map((f) => slots[f]).find(Boolean) || slots.idle;
+  // profile: every slot plays the one take, cut by time (segFor[slot])
+  const segFor = {};
+  if (prof) {
+    for (const s of Object.keys(FALLBACK)) {
+      const seg = prof.segments?.[s] || FALLBACK[s].map((f) => prof.segments?.[f]).find(Boolean) || prof.segments?.idle;
+      if (seg) { segFor[s] = seg; clipFor[s] = profClip; }
+    }
+  }
 
   {
     const bb = new THREE.Box3().setFromObject(scene), size = bb.getSize(new THREE.Vector3());
     const lines = [
       `[knives] butterfly: external GLB in use (${source})`,
       `  clips: ${gltf.animations.map((c) => `${c.name} (${c.duration.toFixed(2)} s) -> ${slotOf[c.name] || 'unused'}`).join(', ') || 'none'}`,
-      `  states: ${Object.entries(clipFor).map(([s, c]) => `${s} = ${c ? c.name : '-'}`).join(', ')}`,
+      `  states: ${Object.entries(clipFor).map(([s, c]) => `${s} = ${c ? c.name : '-'}${segFor[s] ? ` [${segFor[s].keys ? segFor[s].keys.map((k) => k[1]).join('>') : `${segFor[s].from}-${segFor[s].to}${segFor[s].loop ? ' loop' : ''}`}]` : ''}`).join(', ')}`,
+      prof ? `  profile: ${prof.name || prof.clip} (one take cut by time)` : '',
       `  meshes: ${meshes.map((m) => `${m.name || '(unnamed)'}${armMeshes.includes(m) ? ' [arm]' : ''}`).join(', ') || 'none'}`,
       `  camera: ${cam ? `${cam.name || '(unnamed)'}${cam.isPerspectiveCamera ? `, vertical fov ${cam.fov.toFixed(1)}` : ''} (aligned to the viewmodel camera)` : 'none (GLB origin = viewmodel camera)'}; size ${size.toArray().map((x) => x.toFixed(3)).join(' x ')} m; tip node ${tip ? tip.name : '-'}${lights.length ? `; lights off: ${lights.join(', ')}` : ''}`,
     ];
-    console.info(lines.join('\n'));
+    console.info(lines.filter(Boolean).join('\n'));
   }
 
   // ---- mixer + action pool (a clip can run in two layers at once, e.g. an inspect restart: clones on demand)
@@ -205,6 +230,17 @@ export async function createExternalButterfly({ THREE, renderer, bytes, source =
     if (config.glbCamera === false) camFix.matrix.identity(); else camFix.matrix.copy(camInv);
     camFix.matrixWorldNeedsUpdate = true;
   }
+  /** GLB clip time of a profile segment at layer time t (= sim clip time x ts for the live layer) */
+  function segTime(seg, t, ts) {
+    if (seg.keys) {
+      const k = seg.keys, u = t / ts;
+      if (u <= k[0][0]) return k[0][1];
+      for (let i = 1; i < k.length; i++) if (u <= k[i][0]) return k[i - 1][1] + (k[i][1] - k[i - 1][1]) * (u - k[i - 1][0]) / (k[i][0] - k[i - 1][0]);
+      return k[k.length - 1][1];
+    }
+    const len = Math.max(1e-3, seg.to - seg.from);
+    return seg.from + (seg.loop ? ((t % len) + len) % len : Math.min(Math.max(0, t), len));
+  }
   /** input: the knife manager's update input ({ want, kn, animSpeed, tExtra }); own: the own rig (rig-knife.js) */
   function update(dt, input, own) {
     const kn = input.kn, animSpeed = input.animSpeed ?? 1;
@@ -220,8 +256,9 @@ export async function createExternalButterfly({ THREE, renderer, bytes, source =
       if (l === target && l.live) l.t = simTime(kn, input.tExtra, animSpeed) * ts; // the sim drives the clip
       else if (!l.paused) l.t += l.adv * ts * animSpeed;
       const a = l.action; if (!a) continue;
-      const d = l.clip.duration;
-      a.time = l.clip === clipFor.idle ? (d > 0 ? l.t % d : 0) : Math.min(l.t, Math.max(0, d - 1e-4)); // the idle loops
+      const d = l.clip.duration, seg = segFor[l.slot];
+      if (seg) a.time = Math.min(segTime(seg, l.t, ts), Math.max(0, d - 1e-4));
+      else a.time = l.clip === clipFor.idle ? (d > 0 ? l.t % d : 0) : Math.min(l.t, Math.max(0, d - 1e-4)); // the idle loops
       a.setEffectiveWeight(l.w);
     }
     mixer.update(0);
@@ -247,6 +284,7 @@ export async function createExternalButterfly({ THREE, renderer, bytes, source =
     update, setGold, setArmMode,
     info: () => ({
       source, clips: gltf.animations.map((c) => c.name), slots: Object.fromEntries(Object.entries(clipFor).map(([s, c]) => [s, c?.name || null])),
+      profile: prof ? prof.name || prof.clip : null,
       arms: armMeshes.map((m) => m.name), knife: knifeMeshes.map((m) => m.name), camera: cam?.name || null, visible: group.visible,
       layers: layers.map((l) => ({ slot: l.slot, clip: l.clip?.name || null, w: +l.w.toFixed(4), t: +l.t.toFixed(4), time: l.action ? +l.action.time.toFixed(4) : null })),
     }),

@@ -4,6 +4,7 @@
 - **BPDA / Boston Planning Department 3D Smart Model** (building models 2026-06-24 release, 2011 terrain) — Open Data Commons
   Public Domain Dedication and License (PDDL). Embedded as `src/data/bpda_campus.js`. https://www.bostonplans.org/3d-data-maps/3d-smart-model/3d-data-download
 - **OpenStreetMap** contributors — ODbL (`src/data/osm.json`).
+- **"FPS butterfly knife"** by BURNER (https://sketchfab.com/Alexander_Ovelar) — CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/), source https://sketchfab.com/3d-models/fps-butterfly-knife-fc1dcc17f9434540a7165255dfa7f66a. Embedded unmodified as `assets/models/butterfly_knife.glb` (the Sniper Duel butterfly knife viewmodel); the game cuts its single animation take into states by time (`assets/modes/sniper/knives/butterfly/anim.json` `externalGlb`).
 
 ## Reference only (not embedded)
 - BPDA 2023 orthophoto + vector groundplan DXF — PDDL (`research/raw/bpda/`, `research/streets/`).

@@ -101,73 +101,16 @@
    "dur": 0.85,
    "base": "BF_idle",
    "windows": {
-    "flip": [
-     [
-      0.0,
-      0.58
-     ]
-    ]
+    "flip": []
    },
    "events": [
     {
-     "t": 0.08,
-     "snd": "clack",
-     "gain": 0.75,
-     "metric": {
-      "type": "angle",
-      "a": "Pivot_Blade",
-      "b": "Pivot_Safe",
-      "after": 0.0,
-      "le": 1
-     }
+     "t": 0.12,
+     "snd": "whoosh"
     },
     {
-     "t": 0.13,
-     "snd": "whoosh",
-     "gain": 0.8,
-     "metric": {
-      "type": "angle",
-      "a": "Pivot_Blade",
-      "b": "Pivot_Bite",
-      "after": 0.09,
-      "le": 155.38
-     }
-    },
-    {
-     "t": 0.24,
-     "snd": "clack",
-     "lock": true,
-     "metric": {
-      "type": "angle",
-      "a": "Pivot_Safe",
-      "b": "Pivot_Bite",
-      "after": 0.1,
-      "le": 1
-     }
-    },
-    {
-     "t": 0.42,
-     "snd": "clack",
-     "gain": 0.85,
-     "metric": {
-      "type": "angle",
-      "a": "Pivot_Blade",
-      "b": "Pivot_Bite",
-      "after": 0.3,
-      "ge": 179
-     }
-    },
-    {
-     "t": 0.58,
-     "snd": "lock",
-     "lock": true,
-     "metric": {
-      "type": "angle",
-      "a": "Pivot_Safe",
-      "b": "Pivot_Bite",
-      "after": 0.45,
-      "le": 1
-     }
+     "t": 0.55,
+     "snd": "clack"
     }
    ],
    "keys": [
@@ -991,102 +934,44 @@
   },
   "BF_inspect": {
    "knife": "BF",
-   "dur": 3.0,
+   "dur": 4.2,
    "base": "BF_idle",
    "windows": {
     "flip": [
      [
-      0.46,
-      0.95
+      1.1,
+      1.3
      ],
      [
-      1.4,
-      1.88
+      2.75,
+      3.75
      ]
     ]
    },
    "events": [
     {
-     "t": 0.62,
-     "snd": "clack",
-     "metric": {
-      "type": "angle",
-      "a": "Pivot_Blade",
-      "b": "Pivot_Bite",
-      "after": 0.5,
-      "ge": 179
-     }
+     "t": 1.15,
+     "snd": "whoosh"
     },
     {
-     "t": 0.78,
-     "snd": "clack",
-     "gain": 0.9,
-     "metric": {
-      "type": "angle",
-      "a": "Pivot_Safe",
-      "b": "Pivot_Bite",
-      "after": 0.66,
-      "le": 1
-     }
+     "t": 1.25,
+     "snd": "clack"
     },
     {
-     "t": 0.93,
-     "snd": "clack",
-     "gain": 0.85,
-     "metric": {
-      "type": "angle",
-      "a": "Pivot_Blade",
-      "b": "Pivot_Bite",
-      "after": 0.82,
-      "le": 1
-     }
+     "t": 2.8,
+     "snd": "whoosh"
     },
     {
-     "t": 1.48,
-     "snd": "whoosh",
-     "gain": 0.7,
-     "metric": {
-      "type": "angle",
-      "a": "Pivot_Blade",
-      "b": "Pivot_Safe",
-      "after": 1.41,
-      "le": 124.9
-     }
+     "t": 3.0,
+     "snd": "clack"
     },
     {
-     "t": 1.56,
-     "snd": "clack",
-     "metric": {
-      "type": "angle",
-      "a": "Pivot_Safe",
-      "b": "Pivot_Bite",
-      "after": 1.44,
-      "le": 1
-     }
+     "t": 3.55,
+     "snd": "whoosh"
     },
     {
-     "t": 1.72,
-     "snd": "clack",
-     "gain": 0.9,
-     "metric": {
-      "type": "angle",
-      "a": "Pivot_Blade",
-      "b": "Pivot_Bite",
-      "after": 1.6,
-      "ge": 179
-     }
-    },
-    {
-     "t": 1.88,
-     "snd": "lock",
-     "lock": true,
-     "metric": {
-      "type": "angle",
-      "a": "Pivot_Safe",
-      "b": "Pivot_Bite",
-      "after": 1.76,
-      "le": 1
-     }
+     "t": 3.72,
+     "snd": "lock"
     }
    ],
    "keys": [
@@ -1589,153 +1474,72 @@
   },
   "BF_inspect_rare": {
    "knife": "BF",
-   "dur": 3.7,
+   "dur": 7.9,
    "base": "BF_idle",
    "windows": {
     "flip": [
      [
-      0.46,
-      0.95
+      1.1,
+      1.3
      ],
      [
-      1.4,
-      1.88
+      2.75,
+      3.75
      ],
      [
-      2.12,
-      2.76
+      5.0,
+      7.6
      ]
     ]
    },
    "events": [
     {
-     "t": 0.62,
-     "snd": "clack",
-     "metric": {
-      "type": "angle",
-      "a": "Pivot_Blade",
-      "b": "Pivot_Bite",
-      "after": 0.5,
-      "ge": 179
-     }
+     "t": 1.15,
+     "snd": "whoosh"
     },
     {
-     "t": 0.78,
-     "snd": "clack",
-     "gain": 0.9,
-     "metric": {
-      "type": "angle",
-      "a": "Pivot_Safe",
-      "b": "Pivot_Bite",
-      "after": 0.66,
-      "le": 1
-     }
+     "t": 1.25,
+     "snd": "clack"
     },
     {
-     "t": 0.93,
-     "snd": "clack",
-     "gain": 0.85,
-     "metric": {
-      "type": "angle",
-      "a": "Pivot_Blade",
-      "b": "Pivot_Bite",
-      "after": 0.82,
-      "le": 1
-     }
+     "t": 2.8,
+     "snd": "whoosh"
     },
     {
-     "t": 1.48,
-     "snd": "whoosh",
-     "gain": 0.7,
-     "metric": {
-      "type": "angle",
-      "a": "Pivot_Blade",
-      "b": "Pivot_Safe",
-      "after": 1.41,
-      "le": 124.9
-     }
+     "t": 3.0,
+     "snd": "clack"
     },
     {
-     "t": 1.56,
-     "snd": "clack",
-     "metric": {
-      "type": "angle",
-      "a": "Pivot_Safe",
-      "b": "Pivot_Bite",
-      "after": 1.44,
-      "le": 1
-     }
+     "t": 3.55,
+     "snd": "whoosh"
     },
     {
-     "t": 1.72,
-     "snd": "clack",
-     "gain": 0.9,
-     "metric": {
-      "type": "angle",
-      "a": "Pivot_Blade",
-      "b": "Pivot_Bite",
-      "after": 1.6,
-      "ge": 179
-     }
+     "t": 3.72,
+     "snd": "lock"
     },
     {
-     "t": 1.88,
-     "snd": "lock",
-     "lock": true,
-     "metric": {
-      "type": "angle",
-      "a": "Pivot_Safe",
-      "b": "Pivot_Bite",
-      "after": 1.76,
-      "le": 1
-     }
+     "t": 5.08,
+     "snd": "whoosh"
     },
     {
-     "t": 2.28,
-     "snd": "clack",
-     "metric": {
-      "type": "angle",
-      "a": "Pivot_Blade",
-      "b": "Pivot_Bite",
-      "after": 2.15,
-      "ge": 179
-     }
+     "t": 5.33,
+     "snd": "clack"
     },
     {
-     "t": 2.44,
-     "snd": "clack",
-     "gain": 0.9,
-     "metric": {
-      "type": "angle",
-      "a": "Pivot_Safe",
-      "b": "Pivot_Bite",
-      "after": 2.32,
-      "le": 1
-     }
+     "t": 5.83,
+     "snd": "clack"
     },
     {
-     "t": 2.6,
-     "snd": "clack",
-     "gain": 0.9,
-     "metric": {
-      "type": "angle",
-      "a": "Pivot_Blade",
-      "b": "Pivot_Bite",
-      "after": 2.48,
-      "ge": 179
-     }
+     "t": 6.42,
+     "snd": "whoosh"
     },
     {
-     "t": 2.76,
-     "snd": "lock",
-     "lock": true,
-     "metric": {
-      "type": "angle",
-      "a": "Pivot_Safe",
-      "b": "Pivot_Bite",
-      "after": 2.64,
-      "le": 1
-     }
+     "t": 7.0,
+     "snd": "clack"
+    },
+    {
+     "t": 7.6,
+     "snd": "lock"
     }
    ],
    "keys": [
@@ -2372,48 +2176,16 @@
    "dur": 0.55,
    "base": "BF_idle",
    "windows": {
-    "flip": [
-     [
-      0.0,
-      0.32
-     ]
-    ]
+    "flip": []
    },
    "events": [
     {
      "t": 0.0,
-     "snd": "whoosh",
-     "gain": 0.6,
-     "metric": {
-      "type": "speed",
-      "a": "Pivot_Blade",
-      "b": "Pivot_Bite",
-      "after": 0.0,
-      "ge": 600
-     }
+     "snd": "whoosh"
     },
     {
-     "t": 0.16,
-     "snd": "clack",
-     "metric": {
-      "type": "angle",
-      "a": "Pivot_Blade",
-      "b": "Pivot_Bite",
-      "after": 0.04,
-      "ge": 179
-     }
-    },
-    {
-     "t": 0.32,
-     "snd": "lock",
-     "lock": true,
-     "metric": {
-      "type": "angle",
-      "a": "Pivot_Safe",
-      "b": "Pivot_Bite",
-      "after": 0.2,
-      "le": 1
-     }
+     "t": 0.12,
+     "snd": "clack"
     }
    ],
    "keys": [
@@ -2956,6 +2728,89 @@
   "settleDamp": 0.45,
   "lagFrames": 1.0,
   "rareInspect": 0.15,
-  "rareDeploy": 0.03
+  "rareDeploy": 0.0
+ },
+ "externalGlb": {
+  "about": "one-take GLB profiles for assets/models/butterfly_knife.glb (see src/modes/sniper/knives/butterfly/external-glb.js). Times in GLB seconds; keys = [sim clip s, GLB s]. Clip durations / events above are timed to the profile below (GLB time = from + sim time x timeScale 1.2).",
+  "profiles": [
+   {
+    "name": "FPS butterfly knife by BURNER (CC-BY-4.0)",
+    "clip": "Scene",
+    "duration": 33.52,
+    "eye": [
+     0,
+     0,
+     0.0474
+    ],
+    "armMesh": "Ch21|Eyelas",
+    "segments": {
+     "deploy": {
+      "from": 26.43,
+      "to": 27.3
+     },
+     "idle": {
+      "from": 27.3,
+      "to": 30.2,
+      "loop": true
+     },
+     "inspect": {
+      "from": 12.6,
+      "to": 17.65
+     },
+     "inspect_rare": {
+      "from": 12.6,
+      "to": 22.08
+     },
+     "light1": {
+      "keys": [
+       [
+        0,
+        31.93
+       ],
+       [
+        0.1,
+        32.13
+       ],
+       [
+        0.42,
+        32.6
+       ]
+      ]
+     },
+     "light2": {
+      "keys": [
+       [
+        0,
+        31.93
+       ],
+       [
+        0.1,
+        32.13
+       ],
+       [
+        0.42,
+        32.6
+       ]
+      ]
+     },
+     "heavy": {
+      "keys": [
+       [
+        0,
+        30.22
+       ],
+       [
+        0.34,
+        30.84
+       ],
+       [
+        0.95,
+        31.5
+       ]
+      ]
+     }
+    }
+   }
+  ]
  }
 }

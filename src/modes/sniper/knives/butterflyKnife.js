@@ -114,7 +114,7 @@ export function createButterflyKnife() {
       // the owner's own GLB, if there is one (never fatal: the own rig stays)
       try {
         const src = await findExternalGlb();
-        if (src && rig) useExternal(await createExternalButterfly({ THREE: ctx.THREE, renderer: ctx.renderer, ...src, config: opts() }));
+        if (src && rig) useExternal(await createExternalButterfly({ THREE: ctx.THREE, renderer: ctx.renderer, ...src, config: opts(), profiles: ANIM.externalGlb?.profiles || [] }));
       } catch (e) { console.warn('[knives] butterfly: external GLB not used:', e?.message || e); }
     },
     enterState() { /* the rig follows the sim's seq itself */ },
