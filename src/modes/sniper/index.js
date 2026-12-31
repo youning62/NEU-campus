@@ -627,7 +627,7 @@ export function enter(ctx, opts = {}) {
     if (!alive) { intent.mx = intent.mz = 0; intent.crouch = false; intent.walk = false; return; }
     intent.mz = (I.has('KeyW', 'ArrowUp') ? 1 : 0) - (I.has('KeyS', 'ArrowDown') ? 1 : 0);
     intent.mx = (I.has('KeyD', 'ArrowRight') ? 1 : 0) - (I.has('KeyA', 'ArrowLeft') ? 1 : 0);
-    intent.crouch = I.has('ControlLeft', 'ControlRight', 'KeyC');
+    intent.crouch = I.has('KeyC'); // no Ctrl: Ctrl+W closes the browser tab on Windows
     intent.walk = I.has('ShiftLeft', 'ShiftRight') && !S.airdrop.blocksWalk(me); // [airdrop] Shift dashes instead during shadow_blade
     if (me.weapon === 'knife' && I.st.lmb && me.kn.cool <= 0 && me.kn.swings > 0) tryMelee(me, false); // hold to keep slashing
   }

@@ -3,7 +3,7 @@
 // Input: own capture-phase listeners (only while the mode is on). Mouse buttons and look need pointer lock (the
 // canvas click handler in core/player.js requests it); tests drive the same paths through inject().
 // Movement: one stepMovement() for every actor (local player, bots, remote players on the host): run / walk
-// (Shift) / crouch (Ctrl or C) / jump (Space), campus colliders + cover + arena bounds via world.resolve().
+// (Shift) / crouch (C; no Ctrl: Ctrl+W closes the tab on Windows) / jump (Space), campus colliders + cover + arena bounds via world.resolve().
 // Camera: aim yaw/pitch + recoil spring (strong vertical kick, small random horizontal jitter, smooth recovery)
 // + scoped breathing sway (Shift holds the breath for a few seconds), FOV zoom with sensitivity scaled by zoom.
 import * as THREE from 'three';
@@ -27,7 +27,7 @@ export function createInput(dom, { isActive, onKeyDown, captureTab = () => false
   const keys = new Set();
   const edges = [];        // queued discrete events: 'fire', 'alt', 'ads', 'rifle', 'knife', 'quick', 'reload', 'wheel+1', 'wheel-1', 'inspect', 'jump', 'help' (+ overrides)
   const st = { lmb: false, rmb: false, dx: 0, dy: 0, hasMouse: false, locked: false };
-  const owned = new Set(['KeyE', 'KeyF', 'KeyQ', 'Backquote', 'KeyH', 'Digit1', 'Digit2', 'Digit3', 'KeyC', 'Space', 'ControlLeft', 'ControlRight', 'KeyR']);
+  const owned = new Set(['KeyE', 'KeyF', 'KeyQ', 'Backquote', 'KeyH', 'Digit1', 'Digit2', 'Digit3', 'KeyC', 'Space', 'KeyR']);
   const quiet = new Set(['KeyH', 'KeyF', 'KeyE', 'KeyC', 'KeyQ', 'KeyR', 'Backquote']); // the walking player / campus HUD never sees these
   const overrides = new Map();
   const actionOf = (code) => (overrides.has(code) ? overrides.get(code) : KEYMAP[code]);

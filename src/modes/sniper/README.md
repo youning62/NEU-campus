@@ -11,7 +11,7 @@ A low-poly, goofy sniper-and-knife deathmatch on the NEU campus, in **Krentzman 
 |---|---|
 | `W A S D` | Move |
 | `Space` | Jump |
-| `Ctrl` / `C` | Crouch |
+| `C` | Crouch (no Ctrl: Ctrl+W closes the browser tab on Windows) |
 | `Shift` | Walk. When scoped, it also holds your breath (about 4 s, then the sway gets worse for a moment) |
 | Left mouse button (click on a trackpad) | Fire the sniper, or a light knife slash. Hold it to keep slashing |
 | Right mouse button | Sniper: hold to scope. Knife: heavy attack |

@@ -19,10 +19,17 @@
 > v12k (v12 + ISEC bridge north-end fix + Campus Kart mode), v13 (v12k + Sculpture Park redesign + Campus Kart v2 +
 > Sniper Duel mode), v14 (v13 + rail-side sky-slab fix + kart item odds v3), v15 (v14 + Sniper Duel airdrop), v16 (v15 +
 > Sniper knives v2 + keymap Q/2/3 knife, Tab scoreboard + random seed per mode start), v17 (v16 + airdrop timed drops
-> only + airdrop-local RNG).
-> Package = `node tools/build.mjs --out=<dir>`, then
-> zip `dev.html` (renamed `index.html`) + `game.js` + `style.css` + a Chinese `说明.txt`. Zip with the UTF-8 filename
-> flag (Python `zipfile`, not Info-ZIP) or Windows shows garbled names; the owner must extract before opening.
+> only + airdrop-local RNG), v17 Windows (v17 + the Windows keyboard fix, single-file package: built from 78480c2 +
+> the same patch as the commit "Windows 能玩" on this branch).
+> Package = `node tools/build.mjs --out=<dir>`, then `python3 -I tools/pack/pack.py <dir> <ver> <说明.txt> <out>`
+> (`index.html` + `game.js` + `style.css` + a Chinese `说明.txt`) or, for Windows,
+> `python3 -I tools/pack/pack_win.py <dir> <ver> <说明.txt> <out>` (ONE pure-ASCII `index.html` with everything inlined, so
+> it opens even from inside the zip, + `开始游戏.bat` that opens it in Edge / Chrome, + an ES5 boot check that writes
+> old-browser / no-WebGL2 / software-GL / load-error / stalled-load messages on the loading screen in Chinese).
+> Both zip with the UTF-8 filename flag (Python `zipfile`, not Info-ZIP) or Windows shows garbled names.
+> **No Ctrl key bindings anywhere**: on Windows Ctrl+W / Ctrl+F4 close the tab and a page cannot block them (v17 had
+> Ctrl = crouch / kart item / fly down: crouch-walking closed the game). On Windows a beforeunload guard asks before
+> leaving (`?noleaveguard` turns it off).
 >
 > **Accepted geometry changes (beyond baseline ee54bb5)**: isec-bridge (guard/panel removal, then the north-end rebuild:
 > continuous deck + stair, separate elevator platform outside the deck, one continuous rail), egan arch moved,

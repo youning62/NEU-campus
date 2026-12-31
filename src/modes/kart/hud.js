@@ -169,7 +169,7 @@ export function createKartHUD(sim, handlers) {
     <canvas class="k-map" width="190" height="190"></canvas>
     <div class="k-center"></div>
     <div class="k-banner"></div>
-    <div class="k-help"><b>校园卡丁车 Campus Kart</b><br><kbd>W</kbd>/<kbd>↑</kbd> 油门 · <kbd>S</kbd>/<kbd>↓</kbd> 刹车/倒车 · <kbd>A</kbd><kbd>D</kbd> 转向 · <kbd>Space</kbd>/<kbd>Shift</kbd> 跳跃+漂移 Hop+drift · <kbd>E</kbd>/<kbd>Ctrl</kbd> 道具 Item · <kbd>R</kbd> 复位 · <kbd>Esc</kbd>/<kbd>P</kbd> 暂停 · <kbd>F9</kbd> 调试</div>
+    <div class="k-help"><b>校园卡丁车 Campus Kart</b><br><kbd>W</kbd>/<kbd>↑</kbd> 油门 · <kbd>S</kbd>/<kbd>↓</kbd> 刹车/倒车 · <kbd>A</kbd><kbd>D</kbd> 转向 · <kbd>Space</kbd>/<kbd>Shift</kbd> 跳跃+漂移 Hop+drift · <kbd>E</kbd> 道具 Item · <kbd>R</kbd> 复位 · <kbd>Esc</kbd>/<kbd>P</kbd> 暂停 · <kbd>F9</kbd> 调试</div>
     <div class="k-debug collapsed hidden"><div class="k-dh">▸ 调试 Debug (F9)</div><div class="k-db"><pre></pre><div class="k-grid"></div></div></div>
     <div class="k-panel k-pause hidden"></div>
     <div class="k-panel k-results hidden"></div>`;

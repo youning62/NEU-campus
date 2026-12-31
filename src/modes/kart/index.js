@@ -120,7 +120,7 @@ export function enter(ctx, opts = {}) {
   let padPausePrev = false;
   function readInput() {
     const kd = (...c) => c.some((x) => keys.has(x));
-    const inp = { throttle: kd('KeyW', 'ArrowUp') ? 1 : 0, brake: kd('KeyS', 'ArrowDown') ? 1 : 0, steer: (kd('KeyD', 'ArrowRight') ? 1 : 0) - (kd('KeyA', 'ArrowLeft') ? 1 : 0), drift: kd('ShiftLeft', 'ShiftRight', 'Space'), item: kd('KeyE', 'ControlLeft', 'ControlRight'), respawn: kd('KeyR') };
+    const inp = { throttle: kd('KeyW', 'ArrowUp') ? 1 : 0, brake: kd('KeyS', 'ArrowDown') ? 1 : 0, steer: (kd('KeyD', 'ArrowRight') ? 1 : 0) - (kd('KeyA', 'ArrowLeft') ? 1 : 0), drift: kd('ShiftLeft', 'ShiftRight', 'Space'), item: kd('KeyE') /* no Ctrl: Ctrl+W closes the browser tab on Windows */, respawn: kd('KeyR') };
     const gp = navigator.getGamepads ? [...navigator.getGamepads()].find((g) => g && g.connected) : null;
     if (gp) {
       const b = (i) => (gp.buttons[i] ? gp.buttons[i].value || (gp.buttons[i].pressed ? 1 : 0) : 0);

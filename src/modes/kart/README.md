@@ -228,7 +228,7 @@ F9 opens a collapsible panel (F9 is not used by the core game or the sniper mode
 - Keys:
   - W/↑ throttle, S/↓ brake and reverse, A/D or ←/→ steer.
   - Space/Shift hop and drift: press to hop, hold a direction through the landing to drift, release to fire the boost.
-  - E/Ctrl item: press for most items; hold a 滑皮 Slick to drag it behind you as a shield; press Gold Turbo
+  - E item (no Ctrl: Ctrl+W closes the browser tab on Windows): press for most items; hold a 滑皮 Slick to drag it behind you as a shield; press Gold Turbo
     repeatedly.
   - R respawn, Esc/P pause, F9 debug panel.
 - Gamepad (standard mapping): RT/A throttle, LT/B brake, the left stick or d-pad to steer, RB/X hop and drift, LB/Y

@@ -75,7 +75,7 @@ export function createPlayer(ctx) {
 
     if (fly) {
       if (keys.has('Space')) wish.y += 1;
-      if (keys.has('KeyC') || keys.has('ControlLeft')) wish.y -= 1;
+      if (keys.has('KeyC')) wish.y -= 1; // no Ctrl: Ctrl+W closes the browser tab on Windows
       vel.lerp(wish.multiplyScalar(speed), 1 - Math.exp(-dt * 6));
       pos.addScaledVector(vel, dt);
       const floor = walkable.heightAt(pos.x, pos.z, pos.y + 0.5);

@@ -220,6 +220,12 @@ async function start() {
 
   loading.style.opacity = 0;
   setTimeout(() => loading.remove(), 600);
+  // Windows: Ctrl+W / Ctrl+F4 close the tab and a page cannot block them, so ask before leaving (a crouch or item key
+  // pressed out of habit would otherwise end the game). Not on macOS, where Cmd+W is a deliberate close.
+  // ?noleaveguard turns it off.
+  if ((/Windows/.test(navigator.userAgent) || /^Win/.test(navigator.platform || '')) && !q.has('noleaveguard')) {
+    window.addEventListener('beforeunload', (e) => { e.preventDefault(); e.returnValue = ''; });
+  }
 
   const clock = new THREE.Clock();
   let elapsed = 0, frames = 0;

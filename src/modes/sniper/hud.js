@@ -68,7 +68,7 @@ const CSS = `
 `;
 
 export const HELP_HTML = `<b>狙击对局 Sniper Duel · 操作 Controls</b><br>
-<kbd>W A S D</kbd> 移动 move · <kbd>Space</kbd> 跳 jump · <kbd>Ctrl</kbd>/<kbd>C</kbd> 蹲 crouch<br>
+<kbd>W A S D</kbd> 移动 move · <kbd>Space</kbd> 跳 jump · <kbd>C</kbd> 蹲 crouch<br>
 <kbd>Shift</kbd> 慢走 walk · 开镜时屏息 hold breath (scoped)<br>
 <kbd>左键 LMB</kbd> 开火 / 轻击 fire / light slash (触控板: 单击 click)<br>
 <kbd>右键 RMB</kbd> 按住开镜 hold to scope · 刀: 重击 knife heavy<br>

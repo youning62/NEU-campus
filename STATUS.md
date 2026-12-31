@@ -4,6 +4,10 @@ MAIN_STATE: FROZEN at df477ad   # all work on branch rollback/approved; see the 
 PUSHED_BY: lane A (rollback/approved)
 
 ## Progress
+- 2026-12-31 (night, later): owner: "Windows 玩不了". Windows keyboard fix committed (Ctrl unbound everywhere: Ctrl+W
+  closed the tab while crouch-walking / using a kart item; Windows leave guard) + `tools/pack/pack_win.py` (single-file
+  package, Edge launcher, on-screen boot diagnostics); v17 Windows test build packaged from 78480c2 + that patch.
+  Knives v3 phase 2 paused for it, resumes next.
 - 2026-12-31 (night): Sniper knives v3 refactor phase 1 committed: per-knife modules + Blender scripts (the split
   reproduces the v17 clips exactly), shared runtime base, F8 debug panel, knife harness. The game runs on it (switch /
   F / R / Q verified, 0 errors). In progress: phase 2 (three per-knife passes), then phase 3 (tests, v18).
