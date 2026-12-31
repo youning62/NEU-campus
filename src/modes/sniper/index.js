@@ -7,7 +7,8 @@
 // With the mode off none of this exists: no meshes, no colliders (the mode never writes ctx.colliders or
 // ctx.walkable; cover is its own), no per-frame cost. Switch: HUD menu (M) "狙击对局", or ?mode=sniper.
 // URL options: ?sniperauto=1 (skip the lobby: bot match now), ?bots=1..5, ?diff=easy|normal|hard, ?kills=N,
-//   ?time=seconds, ?sniperseed=N, ?stun=stun:host:port[,..]|none, ?snipermute=1, ?airdrop=0 (no airdrops) [airdrop].
+//   ?time=seconds, ?sniperseed=N, ?stun=stun:host:port[,..]|none, ?snipermute=1, ?airdrop=0 (no airdrops) [airdrop],
+//   ?knifetune=1 (knife tuning panel), ?knife_rare=1 (always the rare butterfly deploy / inspect).
 // Simulation: fixed 60 Hz steps (seeded RNG -> deterministic tests); the camera / viewmodel sample with the
 // remainder. window.__sniper exposes test / debug hooks while the mode is on.
 import * as THREE from 'three';
@@ -19,7 +20,10 @@ import { createWorld, traceShot, meleeTrace, PART_MUL, hitboxes } from './hitreg
 import { createInput, createActor, stepMovement, createCameraRig, FOV, SENS, MOVE } from './player-fps.js';
 import { createViewmodel } from './viewmodel.js';
 import { createSniperState, SNIPER } from './weapons/sniper.js';
-import { createKnifeState, KNIFE, KNIFE_NAMES } from './weapons/knives.js';
+import { KNIFE, KNIFE_NAMES } from './weapons/knives.js';
+import { createKnifeSim } from './weapons/knife-sim.js';
+import { TUNE, RARE, TUNE_PANEL, CLIPS, KNIFE_KEYS, rng32, clipName, realBetween, rollRare } from './knife-anim.js';
+import { createTunePanel } from './knife-tune.js';
 import { createBotBrain, BOT_NAMES } from './bots.js';
 import { createNet, stunFromURL } from './net.js';
 import { createFX } from './fx.js';
@@ -106,11 +110,11 @@ export function enter(ctx, opts = {}) {
   // ---- characters, viewmodel, fx, audio, hud, input
   const kit = createCharacterKit();
   const me = createActor('h', '你 You', { isLocal: true, palIndex: 0 });
-  const vm = createViewmodel(renderer, PALETTES[0]);
+  const audio = createAudio({ mute: !!opts.mute || q.get('snipermute') === '1' });
+  const vm = createViewmodel(renderer, PALETTES[0], { foley: audio.knife }); // the knife rig loads async (vm.ready)
   const hud = createSniperHUD({ onLobby: lobbyAction, onEnd: endAction, onResume: () => renderer.domElement.requestPointerLock?.() });
   const fx = createFX(hud.root, group, camera);
-  const audio = createAudio({ mute: !!opts.mute || q.get('snipermute') === '1' });
-  const input = createInput(renderer.domElement, { isActive: () => !!S && !ctx.ui?.modalOpen, onKeyDown: () => audio.resume() });
+  const input = createInput(renderer.domElement, { isActive: () => !!S && !ctx.ui?.modalOpen, onKeyDown: () => audio.resume(), captureTab: () => !!S && S.phase !== 'lobby' });
   const camRig = createCameraRig(camera);
 
   // campus HUD pieces and life NPCs are hidden while the mode is on (restored on exit)
@@ -148,13 +152,23 @@ export function enter(ctx, opts = {}) {
     vm.compile(renderer);
   }
   S.airdrop = createAirdrop({ S, emit, equip, H }); // [airdrop] the airdrop mechanic (airdrop/): state, visuals, HUD, F9 debug panel
+  // knife tuning panel (?knifetune=1): live sliders over TUNE, "copy config", and quick deploy / inspect / next buttons
+  S.tune = TUNE_PANEL ? createTunePanel({ onAction: (a) => {
+    if (!me.alive || S.phase !== 'play') return;
+    if (a === 'next' || me.weapon !== 'knife') equip(me, 'knife', me.weapon === 'knife' ? (me.knife + 1) % 3 : me.knife);
+    else if (a === 'deploy') { me.kn.equip(me.knife); vm.setWeapon('knife', me.knife); }
+    else if (a === 'inspect') me.kn.inspect();
+  } }) : null;
+  S.knivesReady = false;
+  vm.ready.then((k) => { if (S && S.vm === vm) S.knivesReady = !!k; });
 
 
   // ---------------------------------------------------------------------------------------------------------
   function addActor(a) {
     a.char = createCharacter(kit, a.palIndex, 'sniper-' + a.id);
     group.add(a.char.root);
-    a.sn = createSniperState(); a.kn = createKnifeState();
+    a.sn = createSniperState(); a.kn = createKnifeSim({ KNIFE, rand: rng32(seed ^ strHash(a.id)) });
+    a.magMax = SNIPER.mag; a.mag = a.magMax; a.noReload = false; a.wantReload = false;
     a.prev = a.pos.clone(); a.hist = []; a.snaps = [];
     S.actors.push(a);
     return a;
@@ -167,6 +181,7 @@ export function enter(ctx, opts = {}) {
     S.actors.splice(S.actors.indexOf(a), 1);
   }
   function byId(id) { return S.actors.find((a) => a.id === id); }
+  function strHash(str) { let x = 2166136261; for (let i = 0; i < str.length; i++) x = Math.imul(x ^ str.charCodeAt(i), 16777619); return x >>> 0; }
   function placeAt(a, sp) {
     a.pos.set(sp.x, world.groundAt(sp.x, sp.z, 5), sp.z); a.prev.copy(a.pos); a.vel.set(0, 0, 0);
     a.yaw = sp.yaw; a.pitch = 0; a.onGround = true;
@@ -175,10 +190,15 @@ export function enter(ctx, opts = {}) {
     if (a.weapon === kind && (kind === 'sniper' || idx === a.knife) && a.equipped) return;
     a.equipped = true;
     a.weapon = kind; a.knife = idx;
-    if (kind === 'sniper') a.sn.equip(); else a.kn.equip(idx);
+    a.wantReload = false;
+    if (kind === 'sniper') a.sn.equip(); // (a reload in progress is cancelled: the refill only happens at its 'reload-in')
+    else { if (a.sn.state === 'reload') a.sn.equip(); a.kn.equip(idx); }
     a.char.setWeapon(kind);
-    if (a.isLocal) { vm.setWeapon(kind, idx); audio.draw(); S.adsToggle = false; }
+    if (a.isLocal) { vm.setWeapon(kind, idx); if (kind === 'sniper') audio.draw(); S.adsToggle = false; }
   }
+  /** the four weapons in wheel order: rifle, M9, butterfly, karambit */
+  const SLOTS = [['sniper', 0], ['knife', 0], ['knife', 1], ['knife', 2]];
+  const slotOf = (a) => (a.weapon === 'sniper' ? 0 : 1 + a.knife);
 
   // ---- spawns / match flow --------------------------------------------------------------------------------
   function pickSpawn(a) {
@@ -257,6 +277,7 @@ export function enter(ctx, opts = {}) {
         placeAt(a, { x: ev.x, z: ev.z, yaw: ev.yaw });
         a.hp = 100; a.alive = true; a.spawned = true; a.deadT = 0; a.ads = 0; a.crouch = 0; a.snaps = [];
         a.equipped = false; equip(a, 'sniper');
+        a.mag = a.magMax; a.wantReload = false; // a fresh magazine every life
         if (a.brain) a.brain.reset();
         if (a === me) { me.char.root.visible = false; S.deathCam = null; hud.message(''); camRig.reset(); S.adsToggle = false; }
         S.log.spawns++;
@@ -354,14 +375,18 @@ export function enter(ctx, opts = {}) {
     a.char.joints.grip.getWorldPosition(out);
     return out.addScaledVector(d, 0.95);
   }
+  /** the actor's magazine counts (SNIPER.mag > 0, not suspended by an airdrop rifle's own rounds) */
+  const usesMag = (a) => a.magMax > 0 && !a.noReload;
   function tryFire(a, forced = null) {
     if (a.weapon !== 'sniper' || !a.alive || S.phase === 'end') return false;
     if (!a.sn.canFire()) { a.sn.blocked++; S.log.blocked++; return false; }
+    if (usesMag(a) && a.mag <= 0) { a.sn.blocked++; S.log.blocked++; a.wantReload = true; return false; } // empty: reload
     aimRay(a, _o, _d);
     if (forced) _d.copy(forced);
     else spreadDir(a, _d);
     const noscope = a.ads < SNIPER.adsReady, air = !a.onGround;
     a.sn.fired(); S.log.shots++;
+    if (usesMag(a)) a.mag--;
     const kick = S.airdrop.fired(a, _d); // [airdrop] heavy_sniper: shooter knockback + bigger view kick
     if (a === me) { camRig.kick(rand, kick); vm.kick(); audio.shot(null); S.adsToggleBeforeShot = S.adsToggle; } // [airdrop] kick (was 1)
     const muzzle = muzzleOf(a, _o, _d, new THREE.Vector3());
@@ -574,10 +599,10 @@ export function enter(ctx, opts = {}) {
       if (e === 'fire') { if (me.weapon === 'sniper') tryFire(me); else tryMelee(me, false); }
       else if (e === 'alt') { if (me.weapon === 'knife') tryMelee(me, true); }
       else if (e === 'ads') { if (me.weapon === 'sniper') S.adsToggle = !S.adsToggle; else tryMelee(me, true); }
-      else if (e === 'w1') equip(me, 'sniper');
-      else if (e === 'w2') equip(me, 'knife', me.knife);
-      else if (e === 'w3') equip(me, 'knife', me.weapon === 'knife' ? (me.knife + 1) % 3 : me.knife);
-      else if (e === 'wheel+1' || e === 'wheel-1') equip(me, 'knife', me.weapon === 'knife' ? (me.knife + (e === 'wheel+1' ? 1 : 2)) % 3 : me.knife);
+      else if (e === 'rifle') equip(me, 'sniper');
+      else if (e === 'knife') equip(me, 'knife', me.weapon === 'knife' ? (me.knife + 1) % 3 : me.knife); // 2 / 3 / Q: the last knife; on a knife: the next one (its deploy)
+      else if (e === 'wheel+1' || e === 'wheel-1') { const sl = SLOTS[(slotOf(me) + (e === 'wheel+1' ? 1 : 3)) % 4]; equip(me, sl[0], sl[0] === 'knife' ? sl[1] : me.knife); }
+      else if (e === 'reload') { if (me.weapon === 'sniper') { if (usesMag(me) && me.mag < me.magMax) me.wantReload = true; } else me.kn.cancel(); }
       else if (e === 'inspect') { if (me.weapon === 'sniper') me.sn.inspect(); else me.kn.inspect(); }
       else if (e === 'jump') intent.jump = true;
     }
@@ -590,10 +615,17 @@ export function enter(ctx, opts = {}) {
   }
   function stepWeapons(a, h) {
     const evs = [];
-    a.sn.step(h, evs); a.kn.step(h * (a.animSpeed ?? 1), evs); // [airdrop-shim] a.animSpeed: knife clip speed (shadow_blade 1.5)
+    // magazine: an airdrop rifle (own rounds) takes over mid-reload -> the reload is dropped, the new gun draws;
+    // otherwise R (queued until the rifle is free) or an empty magazine starts a reload
+    if (!usesMag(a) && a.sn.state === 'reload') a.sn.equip();
+    if (a.weapon === 'sniper' && a.alive && usesMag(a) && a.mag < a.magMax && (a.wantReload || a.mag <= 0) && a.sn.reload()) a.wantReload = false;
+    a.sn.step(h, evs); a.kn.step(h, evs, a.animSpeed ?? 1); // a.animSpeed: knife clip speed ([airdrop] shadow_blade 1.5)
     for (const e of evs) {
       if (e === 'bolt' && a === me) audio.bolt();
-      if (e === 'melee-light' || e === 'melee-heavy') meleeHit(a, e === 'melee-heavy');
+      else if (e === 'melee-light' || e === 'melee-heavy') meleeHit(a, e === 'melee-heavy');
+      else if (e === 'reload-in') { if (usesMag(a)) a.mag = a.magMax; if (a === me) audio.reload('in'); }
+      else if (e === 'reload-out' && a === me) audio.reload('out');
+      else if (e === 'reload-bolt' && a === me) audio.reload('bolt');
     }
     // knife swing phase for the 3rd-person animation
     if (a.weapon === 'knife' && (a.kn.anim.startsWith('light') || a.kn.anim === 'heavy')) a.swing = clamp(a.kn.t / (a.kn.anim === 'heavy' ? KNIFE.heavy.dur : KNIFE.light.dur), 0, 1);
@@ -603,7 +635,7 @@ export function enter(ctx, opts = {}) {
     if (a === me) want = (input.st.rmb || S.adsToggle) ? 1 : 0;
     else if (a.brain) want = a.brain.B.wantAds;
     else want = a.ads;
-    if (a.weapon !== 'sniper' || !a.alive || a.sn.state === 'draw' || a.sn.cooldown > 0 || a.sn.state === 'inspect') want = 0;
+    if (a.weapon !== 'sniper' || !a.alive || a.sn.state === 'draw' || a.sn.cooldown > 0 || a.sn.state === 'inspect' || a.sn.state === 'reload') want = 0;
     if (!a.isRemote) a.ads = clamp(a.ads + (want ? 1 : -1) * (h / FOV.adsTime), 0, 1);
     if (want && a.sn.state === 'inspect') a.sn.state = 'idle';
   }
@@ -695,7 +727,7 @@ export function enter(ctx, opts = {}) {
     }
     // viewmodel
     vm.setDaylight(ctx.time.day ?? 1);
-    vm.update({ sn: me.sn, kn: me.kn, ads: me.ads, speed: me.speed, onGround: me.onGround, crouch: me.crouch, mouse, landed: S.landed, dt: vdt, tExtra: S.manual ? 0 : S.acc, t: S.time, animSpeed: me.animSpeed }); // [airdrop-shim] animSpeed
+    vm.update({ sn: me.sn, kn: me.kn, ads: me.ads, speed: me.speed, onGround: me.onGround, crouch: me.crouch, mouse, landed: S.landed, dt: vdt, tExtra: S.manual ? 0 : S.acc, t: S.time, animSpeed: me.animSpeed ?? 1 });
     S.landed = false;
     fx.update(vdt);
     // HUD
@@ -705,9 +737,9 @@ export function enter(ctx, opts = {}) {
     const left = Math.max(0, S.cfg.time - S.time), mm = Math.floor(left / 60), ss = Math.floor(left % 60);
     const top = S.actors.reduce((b, a) => ((a.score || 0) > b ? a.score || 0 : b), 0); // [airdrop] score
     hud.setTop(`分 ${me.score || 0} · 击杀 ${me.kills} · 最高 ${top}/${S.cfg.kills}`, `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`); // [airdrop] score
-    hud.setWeapon(me.weapon, KNIFE_NAMES[me.knife], me.sn.cooldown / SNIPER.cooldown);
+    hud.setWeapon(me.weapon, KNIFE_NAMES[me.knife], me.sn.cooldown / SNIPER.cooldown, { mag: me.mag, max: me.magMax, reloading: me.sn.state === 'reload', inf: !usesMag(me) });
     if (S.showHelpT > 0) { S.showHelpT -= dt; if (S.showHelpT <= 0) hud.showHelp(false); }
-    const wantScore = (input.has('Backquote', 'KeyQ') || S.forceScore) && S.phase !== 'lobby';
+    const wantScore = (input.has('Tab', 'Backquote') || S.forceScore) && S.phase !== 'lobby';
     if (wantScore || hud.scoreVisible) hud.scoreboard(standings().map((r) => ({ ...r, ping: r.id === me.id ? (S.net?.role === 'guest' ? Math.round(S.rtt) : 0) : byId(r.id)?.rtt ?? (byId(r.id)?.isBot ? 'BOT' : '-') })), wantScore);
     if (S.phase === 'play' && document.pointerLockElement !== renderer.domElement && input.st.hasMouse && me.alive && !hud.resultsVisible) hud.message('点击继续 Click to play<small>Esc 释放鼠标 · M 菜单</small>');
     else if (me.alive && S.phase === 'play' && !S.deathCam && document.pointerLockElement === renderer.domElement) hud.message('');
@@ -771,13 +803,42 @@ export function enter(ctx, opts = {}) {
     equip: (kind, idx = 0) => { equip(me, kind, idx); return me.weapon; },
     inspect: () => (me.weapon === 'sniper' ? me.sn.inspect() : me.kn.inspect()),
     attack: (heavy = false) => tryMelee(me, heavy),
+    /** R: rifle reload (queued until the rifle is free) / knife cancel */
+    reload: () => { input.inject({ edge: 'reload' }); },
+    /** the rigged knife viewmodel: resolves once it is parsed + compiled (knivesReady), null if it failed */
+    ready: vm.ready,
+    get knivesReady() { return !!S?.knivesReady; },
+    /** knife timing at animSpeed 1 (real seconds): switch delay, blends, deploy / inspect lengths, tune */
+    knifeTiming() {
+      const real = (name) => (CLIPS[name] ? +realBetween(CLIPS[name], 0, CLIPS[name].dur, 1).toFixed(4) : null);
+      return {
+        switchDelay: TUNE.blend.switch, blend: { ...TUNE.blend }, rareChance: TUNE.rareChance,
+        deploy: Object.fromEntries(KNIFE_KEYS.map((K) => [K, real(K + '_deploy')])), deployRare: { BF: real('BF_deploy_rare') },
+        inspect: Object.fromEntries(KNIFE_KEYS.map((K) => [K, real(K + '_inspect')])), inspectRare: { BF: real('BF_inspect_rare') },
+        timeScale: Object.fromEntries(KNIFE_KEYS.map((K) => [K, TUNE.knife[K].timeScale])),
+        clip: clipName(me.kn.idx, me.kn.anim, me.kn.variant),
+      };
+    },
+    /** force / un-force the rare butterfly variants (?knife_rare=1 sets it at start) */
+    knifeRare(on = true) { RARE.force = !!on; },
+    /** the rigged knife viewmodel (null until knivesReady), the local knife sim and the clip tables (test.mjs knife checks) */
+    knifeRig: () => ({ vm: vm.knives, kn: me.kn, me, CLIPS, TUNE, RARE, rng32, rollRare }),
+    /** one render pass without a sim step (dt 0: pose the viewmodel at the current sim state) */
+    renderNow(dt = 0) { render(dt); },
+    /** damage an actor as if `by` (default: anyone else) hit it in the torso, no trace (tests: deaths on demand) */
+    hurt(id, dmg = 999, by = null) {
+      const v = byId(id), a = byId(by) || S.actors.find((x) => x !== v); if (!v || !a) return false;
+      damage(a, v, dmg, 'torso', { w: 'sniper', point: v.pos.clone(), dir: new THREE.Vector3(0, 0, -1) });
+      return !v.alive;
+    },
     setAds(v) { me.ads = v; },
     state() {
       return {
         phase: S.phase, time: +S.time.toFixed(2), cfg: { ...S.cfg }, myId: me.id,
-        me: { x: +me.pos.x.toFixed(2), y: +me.pos.y.toFixed(2), z: +me.pos.z.toFixed(2), hp: me.hp, alive: me.alive, ads: +me.ads.toFixed(3), weapon: me.weapon, knife: me.knife, yaw: +me.yaw.toFixed(3), pitch: +me.pitch.toFixed(3), kills: me.kills, deaths: me.deaths },
-        sniper: { state: me.sn.state, cooldown: +me.sn.cooldown.toFixed(3), shots: me.sn.shots, blocked: me.sn.blocked, t: +me.sn.t.toFixed(3) },
-        knife: { idx: me.kn.idx, anim: me.kn.anim, t: +me.kn.t.toFixed(3), swings: me.kn.swings },
+        me: { x: +me.pos.x.toFixed(2), y: +me.pos.y.toFixed(2), z: +me.pos.z.toFixed(2), hp: me.hp, alive: me.alive, ads: +me.ads.toFixed(3), weapon: me.weapon, knife: me.knife, yaw: +me.yaw.toFixed(3), pitch: +me.pitch.toFixed(3), kills: me.kills, deaths: me.deaths, mag: me.mag, magMax: me.magMax, noReload: !!me.noReload },
+        sniper: { state: me.sn.state, cooldown: +me.sn.cooldown.toFixed(3), shots: me.sn.shots, blocked: me.sn.blocked, t: +me.sn.t.toFixed(3), reloads: me.sn.reloads },
+        knife: { idx: me.kn.idx, anim: me.kn.anim, t: +me.kn.t.toFixed(3), swings: me.kn.swings, variant: me.kn.variant, clip: me.kn.clip, seq: me.kn.seq, ready: !!S.knivesReady },
+        ammo: hud.ammoText,
         fov: +camera.fov.toFixed(2), scope: hud.scopeVisible, vmVisible: vm.root.visible,
         crosshair: (() => { const c = document.getElementById('crosshair'); return !!c && getComputedStyle(c).display !== 'none' && !c.classList.contains('hidden'); })(),
         fx: fx.stats, numbers: fx.liveNumbers(), callouts: hud.callouts, log: { shots: S.log.shots, blocked: S.log.blocked, ragdolls: S.log.ragdolls, matches: S.log.matches, spawns: S.log.spawns, melee: S.log.melee.slice(-10), events: S.log.events.length, lastEnd: S.log.lastEnd || null },
@@ -822,6 +883,7 @@ export function exit(ctx) {
   try { s.net?.close(); } catch { /* closed */ }
   const preExit = { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0 };
   try { s.airdrop?.dispose(); } catch (e) { console.error('[sniper] airdrop dispose', e); } // [airdrop] boards, effects, materials, DOM, F9 listener
+  s.tune?.dispose();
   s.input.dispose();
   window.removeEventListener('resize', s.onResize);
   if (renderer.render === s.renderHook) renderer.render = s.prevRender; // else: the hook is inert (checks S)

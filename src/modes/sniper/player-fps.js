@@ -13,32 +13,43 @@ export const MOVE = { run: 5.2, knifeRun: 6.2, walkMul: 0.48, crouchMul: 0.45, a
 export const FOV = { hip: 74, ads: 17, adsTime: 0.16 };
 export const SENS = { base: 0.0022 };
 
-/** keyboard / mouse state with edge events. dom = canvas. */
-export function createInput(dom, { isActive, onKeyDown } = {}) {
+/** the mode's key bindings: key code -> edge action. One table for real keydowns and inject() (tests); a key can be
+ *  rebound for a while with input.setOverride(code, action) (e.g. the airdrop dash on Shift / F) and given back with
+ *  setOverride(code, null). 2, 3 and Q are the same knife key (from the rifle: the last knife; on a knife: the next
+ *  one). Held keys (move, crouch, walk, Tab / ` scoreboard) are read with input.has(). */
+export const KEYMAP = Object.freeze({
+  KeyE: 'ads', Digit1: 'rifle', Digit2: 'knife', Digit3: 'knife', KeyQ: 'knife', KeyR: 'reload', KeyF: 'inspect', Space: 'jump', KeyH: 'help',
+});
+
+/** keyboard / mouse state with edge events. dom = canvas. captureTab(): true while Tab belongs to the scoreboard
+ *  (a match is on: not in the lobby), so the campus menu does not open on it then (the menu stays on M). */
+export function createInput(dom, { isActive, onKeyDown, captureTab = () => false } = {}) {
   const keys = new Set();
-  const edges = [];        // queued discrete events: 'fire', 'ads', 'w1', 'w2', 'w3', 'wheel+1', 'wheel-1', 'inspect', 'jump', 'help', 'score'
+  const edges = [];        // queued discrete events: 'fire', 'alt', 'ads', 'rifle', 'knife', 'reload', 'wheel+1', 'wheel-1', 'inspect', 'jump', 'help' (+ overrides)
   const st = { lmb: false, rmb: false, dx: 0, dy: 0, hasMouse: false, locked: false };
   const owned = new Set(['KeyE', 'KeyF', 'KeyQ', 'Backquote', 'KeyH', 'Digit1', 'Digit2', 'Digit3', 'KeyC', 'Space', 'ControlLeft', 'ControlRight', 'KeyR']);
-  // [airdrop-shim] one key map read by keydown and inject(); setOverride(code, action|null) rebinds a key for a while
-  const KEYMAP = { KeyE: 'ads', Digit1: 'w1', Digit2: 'w2', Digit3: 'w3', KeyF: 'inspect', Space: 'jump', KeyH: 'help' }; // [airdrop-shim]
-  const overrides = new Map(); // [airdrop-shim]
-  const actionOf = (code) => (overrides.has(code) ? overrides.get(code) : KEYMAP[code]); // [airdrop-shim]
+  const quiet = new Set(['KeyH', 'KeyF', 'KeyE', 'KeyC', 'KeyQ', 'KeyR', 'Backquote']); // the walking player / campus HUD never sees these
+  const overrides = new Map();
+  const actionOf = (code) => (overrides.has(code) ? overrides.get(code) : KEYMAP[code]);
   const onKey = (e) => {
+    if (e.code === 'Tab') e.preventDefault(); // while the mode is up, Tab never moves the browser focus (down and up)
     if (!isActive()) return;
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    const tab = e.code === 'Tab' && captureTab();
+    if (e.code === 'Tab' && !tab) { keys.delete('Tab'); return; } // lobby: Tab still opens the campus menu
     const down = e.type === 'keydown';
     if (down) {
       if (!e.repeat) {
         keys.add(e.code);
-        const act = actionOf(e.code); // [airdrop-shim]
-        if (act) edges.push(act); // [airdrop-shim]
+        const act = actionOf(e.code);
+        if (act) edges.push(act);
         onKeyDown?.(e);
       }
     } else keys.delete(e.code);
-    if (owned.has(e.code)) {
+    if (tab) { e.stopPropagation(); return; } // scoreboard (also under pointer lock): the campus menu does not see it
+    if (owned.has(e.code) || overrides.has(e.code)) {
       if (e.code === 'Space' || e.code.startsWith('Control')) e.preventDefault();
-      // the walking player / campus HUD must not react to the mode's keys (H toggles OUR help)
-      if (e.code === 'KeyH' || e.code === 'KeyF' || e.code === 'KeyE' || e.code === 'KeyC') e.stopPropagation();
+      if (quiet.has(e.code) || overrides.has(e.code)) e.stopPropagation();
     }
   };
   const onDown = (e) => {
@@ -67,13 +78,16 @@ export function createInput(dom, { isActive, onKeyDown } = {}) {
     takeMouse() { const d = [st.dx, st.dy]; st.dx = st.dy = 0; return d; },
     /** tests: synthesize input without pointer lock. {key, down} | {button, down} | {edge} | {look:[dx,dy]} */
     inject(ev) {
-      if (ev.key) { if (ev.down) { if (!keys.has(ev.key)) { keys.add(ev.key); const act = actionOf(ev.key); if (act) edges.push(act); } } else keys.delete(ev.key); } // [airdrop-shim] KEYMAP
+      if (ev.key) { if (ev.down) { if (!keys.has(ev.key)) { keys.add(ev.key); const act = actionOf(ev.key); if (act) edges.push(act); } } else keys.delete(ev.key); }
       if (ev.button !== undefined) { if (ev.button === 0) { st.lmb = !!ev.down; if (ev.down) edges.push('fire'); } if (ev.button === 2) { st.rmb = !!ev.down; if (ev.down) edges.push('alt'); } }
       if (ev.edge) edges.push(ev.edge);
       if (ev.look) { st.dx += ev.look[0]; st.dy += ev.look[1]; }
     },
-    setOverride(code, action) { if (action == null) overrides.delete(code); else overrides.set(code, action); }, // [airdrop-shim]
-    overrides, // [airdrop-shim]
+    /** rebind one key to another edge action until setOverride(code, null) ([airdrop] dash) */
+    setOverride(code, action) { if (action == null) overrides.delete(code); else overrides.set(code, action); },
+    /** the action a key code fires now (override or KEYMAP) */
+    actionOf,
+    overrides,
     dispose() {
       window.removeEventListener('keydown', onKey, true); window.removeEventListener('keyup', onKey, true);
       dom.removeEventListener('mousedown', onDown); window.removeEventListener('mouseup', onUp);
@@ -90,7 +104,8 @@ export function createActor(id, name, opts = {}) {
     pos: new THREE.Vector3(), vel: new THREE.Vector3(), yaw: 0, pitch: 0, onGround: true, crouch: 0, eye: MOVE.eye,
     hp: 100, alive: true, deadT: 0, kills: 0, deaths: 0, streak: 0, weapon: 'sniper', knife: 0, ads: 0, swing: -1, swingSide: 1, heavy: false,
     justLanded: false, airT: 0, lastVy: 0, speed: 0, fwdSpeed: 0, char: null, ragdoll: null, hb: null, score: 0,
-    animSpeed: 1, // [airdrop-shim] knife clip speed multiplier (the viewmodel / knife state read it)
+    animSpeed: 1, // knife clip speed multiplier (knife sim + viewmodel; [airdrop] shadow_blade 1.5)
+    mag: 0, magMax: 0, noReload: false, wantReload: false, // rifle magazine (index.js fills it from SNIPER.mag; [airdrop] rifles suspend it)
   };
 }
 

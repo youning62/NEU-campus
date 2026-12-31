@@ -31,6 +31,9 @@ const CSS = `
 #sn-root .slot.on{border-color:#ffd23f;background:rgba(255,210,63,.22)}
 #sn-root .slot .cd{height:4px;margin-top:4px;border-radius:2px;background:rgba(255,255,255,.2)}
 #sn-root .slot .cd i{display:block;height:100%;width:100%;border-radius:2px;background:#ffd23f}
+#sn-root .slot .am{display:block;font-size:15px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+#sn-root .slot .am.low{color:#ff8a3d}
+#sn-root .slot .am.rl{font-size:12px;color:#9fe0ff}
 #sn-root .top{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:rgba(20,20,26,.55);border-radius:14px;padding:6px 16px;font-size:17px;font-weight:700}
 #sn-root .top .t{font-variant-numeric:tabular-nums}
 #sn-root .feed{position:absolute;top:14px;right:18px;display:flex;flex-direction:column;gap:5px;align-items:flex-end}
@@ -70,8 +73,10 @@ export const HELP_HTML = `<b>狙击对局 Sniper Duel · 操作 Controls</b><br>
 <kbd>左键 LMB</kbd> 开火 / 轻击 fire / light slash (触控板: 单击 click)<br>
 <kbd>右键 RMB</kbd> 按住开镜 hold to scope · 刀: 重击 knife heavy<br>
 <kbd>E</kbd> 开镜切换 scope toggle (触控板 trackpad) · 刀: 重击 heavy<br>
-<kbd>1</kbd> 狙击枪 sniper · <kbd>2</kbd> 刀 knife · <kbd>3</kbd>/滚轮 wheel 换刀 cycle knives<br>
-<kbd>F</kbd> 检视 inspect · <kbd>\`</kbd> 或按住 hold <kbd>Q</kbd> 计分板 scoreboard<br>
+<kbd>1</kbd> 狙击枪 sniper · <kbd>Q</kbd>/<kbd>2</kbd>/<kbd>3</kbd> 切刀 knife (拿着刀再按换下一把 again: next knife)<br>
+滚轮 wheel 四把武器轮换 cycle all four<br>
+<kbd>R</kbd> 装弹 reload (5 发 rounds) · 刀: 取消动作 knife: cancel · <kbd>F</kbd> 检视 inspect<br>
+<kbd>Tab</kbd> 按住看战绩 hold for the scoreboard (也可 also <kbd>\`</kbd>)<br>
 <kbd>H</kbd> 帮助 help · <kbd>Esc</kbd> 释放鼠标 release mouse · <kbd>M</kbd> 菜单/退出 menu / leave`;
 
 export function createSniperHUD({ onLobby, onEnd, onResume }) {
@@ -85,7 +90,7 @@ export function createSniperHUD({ onLobby, onEnd, onResume }) {
     <div class="callouts"></div>
     <div class="bar hp"><div><div class="n">100</div><div class="b"><i style="width:100%"></i></div></div></div>
     <div class="bar slots">
-      <div class="slot s1"><b>1</b>狙击枪 Sniper<div class="cd"><i></i></div></div>
+      <div class="slot s1"><b>1</b>狙击枪 Sniper<span class="am">5 / 5</span><div class="cd"><i></i></div></div>
       <div class="slot s2"><b>2 / 3</b><span class="kn">M9 刺刀 Bayonet</span></div>
     </div>
     <div class="help"></div>
@@ -97,7 +102,7 @@ export function createSniperHUD({ onLobby, onEnd, onResume }) {
   const $ = (s) => root.querySelector(s);
   const scope = $('.sn-scope'), breath = $('.sn-scope .breath i');
   $('.help').innerHTML = HELP_HTML;
-  const els = { hpN: $('.hp .n'), hpB: $('.hp .b i'), k: $('.top .k'), t: $('.top .t'), mode: $('.top .mode'), feed: $('.feed'), callouts: $('.callouts'), s1: $('.s1'), s2: $('.s2'), kn: $('.s2 .kn'), cd: $('.s1 .cd i'), msg: $('.center-msg'), score: $('.score'), lobby: $('.lobby'), results: $('.results'), help: $('.help'), vign: $('.vign') };
+  const els = { hpN: $('.hp .n'), hpB: $('.hp .b i'), k: $('.top .k'), t: $('.top .t'), mode: $('.top .mode'), feed: $('.feed'), callouts: $('.callouts'), s1: $('.s1'), s2: $('.s2'), kn: $('.s2 .kn'), cd: $('.s1 .cd i'), am: $('.s1 .am'), msg: $('.center-msg'), score: $('.score'), lobby: $('.lobby'), results: $('.results'), help: $('.help'), vign: $('.vign') };
   let calloutN = 0;
   const callLog = [];
   const api = {
@@ -110,10 +115,17 @@ export function createSniperHUD({ onLobby, onEnd, onResume }) {
     setHP(hp) { const v = Math.max(0, Math.round(hp)); els.hpN.textContent = v; els.hpB.style.width = `${v}%`; els.hpB.style.background = v > 50 ? 'linear-gradient(90deg,#4ee07a,#b8ff5a)' : v > 25 ? '#ffb21e' : '#ff3b30'; },
     setTop(text, time) { els.k.textContent = text; els.t.textContent = time; },
     setMode(m) { els.mode.textContent = m; },
-    setWeapon(w, knifeName, cd01) {
+    /** ammo: { mag, max, reloading, inf } (inf: no magazine, e.g. SNIPER.mag 0 or an airdrop rifle's own rounds) */
+    setWeapon(w, knifeName, cd01, ammo = null) {
       els.s1.classList.toggle('on', w === 'sniper'); els.s2.classList.toggle('on', w === 'knife');
       els.kn.textContent = knifeName; els.cd.style.width = `${Math.round((1 - cd01) * 100)}%`;
+      if (ammo) {
+        const txt = ammo.reloading ? '装弹中 reloading' : ammo.inf ? '∞' : `${ammo.mag} / ${ammo.max}`;
+        if (els.am.textContent !== txt) els.am.textContent = txt;
+        els.am.classList.toggle('rl', !!ammo.reloading); els.am.classList.toggle('low', !ammo.reloading && !ammo.inf && ammo.mag <= 1);
+      }
     },
+    get ammoText() { return els.am.textContent; },
     hurt(amount) { els.vign.style.transition = 'none'; els.vign.style.opacity = Math.min(1, 0.35 + amount / 120); requestAnimationFrame(() => { els.vign.style.transition = 'opacity .6s'; els.vign.style.opacity = 0; }); },
     feed(killer, victim, tag, mine) {
       const d = document.createElement('div'); if (mine) d.className = 'me';
@@ -133,7 +145,7 @@ export function createSniperHUD({ onLobby, onEnd, onResume }) {
     get helpVisible() { return !els.help.classList.contains('hidden-sn'); },
     scoreboard(rows, show) {
       if (!show) { els.score.classList.add('hidden-sn'); return; }
-      els.score.innerHTML = `<h2>计分板 Scoreboard</h2><table><tr><th>玩家 Player</th><th>分 Score</th><th>击杀 K</th><th>死亡 D</th><th>爆头 HS</th><th>延迟 Ping</th></tr>${rows.map((r) => `<tr class="${r.me ? 'me' : ''}"><td><span class="sw" style="background:${r.color}"></span>${esc(r.name)}${r.bot ? ' 🤖' : ''}</td><td><b>${r.score ?? 0}</b></td><td>${r.kills}</td><td>${r.deaths}</td><td>${r.hs}</td><td>${r.ping ?? '-'}</td></tr>`).join('')}</table><div class="note">按住 <b>\`</b> 或 <b>Q</b> 显示 · hold to show</div>`; // [airdrop] 分 Score column
+      els.score.innerHTML = `<h2>计分板 Scoreboard</h2><table><tr><th>玩家 Player</th><th>分 Score</th><th>击杀 K</th><th>死亡 D</th><th>爆头 HS</th><th>延迟 Ping</th></tr>${rows.map((r) => `<tr class="${r.me ? 'me' : ''}"><td><span class="sw" style="background:${r.color}"></span>${esc(r.name)}${r.bot ? ' 🤖' : ''}</td><td><b>${r.score ?? 0}</b></td><td>${r.kills}</td><td>${r.deaths}</td><td>${r.hs}</td><td>${r.ping ?? '-'}</td></tr>`).join('')}</table><div class="note">按住 <b>Tab</b> 显示 · hold Tab to show</div>`; // [airdrop] 分 Score column
       els.score.classList.remove('hidden-sn');
     },
     get scoreVisible() { return !els.score.classList.contains('hidden-sn'); },
@@ -151,6 +163,7 @@ export function createSniperHUD({ onLobby, onEnd, onResume }) {
       const opt = (key, vals, labels) => vals.map((v, i) => `<button class="${cfg[key] === v ? 'on' : 'alt'}" data-k="${key}" data-v="${v}">${labels ? labels[i] : v}</button>`).join('');
       L.innerHTML = `<h2>🎯 狙击对局 Sniper Duel</h2>
         <div class="note" style="margin:0 0 6px">克伦茨曼广场 Krentzman Quad · 死斗 Deathmatch</div>
+        <div class="note keys" style="margin:0 0 6px"><b>1</b> 狙击枪 · <b>Q</b>/<b>2</b>/<b>3</b> 切刀 (再按换下一把) · 滚轮切换 · <b>R</b> 装弹 / 刀取消 · <b>F</b> 检视 · <b>Tab</b> 战绩 · <b>H</b> 帮助<br>1 rifle · Q/2/3 knife (again: next knife) · wheel cycles · R reload / knife cancel · F inspect · Tab scoreboard · H help</div>
         <h3>单机 vs 机器人 Bots</h3>
         <div class="row"><span>机器人 Bots</span>${opt('bots', [1, 2, 3, 4, 5])}</div>
         <div class="row"><span>难度 Difficulty</span>${opt('diff', ['easy', 'normal', 'hard'], ['简单 Easy', '普通 Normal', '困难 Hard'])}</div>

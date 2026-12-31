@@ -5,7 +5,13 @@
 //               generated noise with an exponential tail + a feedback-delay slap echo off the quad's buildings.
 //   bolt()      two-part bolt cycle: lift-and-pull "cla-" then push-and-lock "-ack".
 //   hit(head)   crisp confirmation tick; kill() a two-note chime with a low thump; knife swish / stab / draw.
+//   reload(ph)  magazine out ('out': latch click + slide), in ('in': push + seat clack), the bolt ('bolt': a quicker
+//               cycle that matches the reload track).
+//   knife       knife-foley.js on its own dry chain: knife-vm schedules each deploy / inspect sound on the audio
+//               clock so it lands on its animation frame.
 // Positional sounds (other players' shots) are panned and attenuated by distance.
+import { makeKnifeFoley } from './knife-foley.js';
+
 export function createAudio({ mute = false } = {}) {
   let ac = null;
   try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { ac = null; }
@@ -62,9 +68,23 @@ export function createAudio({ mute = false } = {}) {
     o.connect(g).connect(dst); o.start(t0); o.stop(t0 + dur + 0.05);
   }
   const now = () => ac.currentTime + 0.005;
+  // knife foley: one fixed chain (mostly dry, a little room), sounds scheduled at exact times by knife-vm
+  const kdry = ac.createGain(); kdry.gain.value = 0.9; kdry.connect(master);
+  { const s = ac.createGain(); s.gain.value = 0.1; kdry.connect(s).connect(conv); }
+  const knife = makeKnifeFoley(ac, kdry, noiseBuf);
+  function boltAt(t, k = 1) {
+    const d = out(null, 0.12, 0);
+    // cla-: handle lifts + bolt pulls back
+    noise(d, t + 0.05 * k, 0.035, { f: 3200, q: 4, gain: 0.7 }); tone(d, t + 0.05 * k, 0.05, { type: 'square', f: 1900, f1: 1300, gain: 0.08 });
+    noise(d, t + 0.16 * k, 0.09, { f: 1500, f1: 900, q: 2, gain: 0.45 });
+    // -ack: forward + lock down
+    noise(d, t + 0.46 * k, 0.05, { f: 2600, q: 3, gain: 0.8 }); tone(d, t + 0.46 * k, 0.06, { type: 'square', f: 1500, f1: 900, gain: 0.1 });
+    noise(d, t + 0.58 * k, 0.04, { f: 3800, q: 5, gain: 0.7 }); tone(d, t + 0.58 * k, 0.04, { type: 'triangle', f: 2400, gain: 0.08 });
+  }
   let shots = 0;
   const api = {
     ctx: ac,
+    knife,
     resume() { if (ac.state === 'suspended') ac.resume().catch(() => {}); },
     get count() { return shots; },
     shot(posInfo = null) {
@@ -79,14 +99,16 @@ export function createAudio({ mute = false } = {}) {
         tone(bp, t + 0.004, dur, { type: 'square', f: f * 1.002, gain: g * 6 });                // metallic ring
       }
     },
-    bolt() {
-      const t = now(), d = out(null, 0.12, 0);
-      // cla-: handle lifts + bolt pulls back
-      noise(d, t + 0.05, 0.035, { f: 3200, q: 4, gain: 0.7 }); tone(d, t + 0.05, 0.05, { type: 'square', f: 1900, f1: 1300, gain: 0.08 });
-      noise(d, t + 0.16, 0.09, { f: 1500, f1: 900, q: 2, gain: 0.45 });
-      // -ack: forward + lock down
-      noise(d, t + 0.46, 0.05, { f: 2600, q: 3, gain: 0.8 }); tone(d, t + 0.46, 0.06, { type: 'square', f: 1500, f1: 900, gain: 0.1 });
-      noise(d, t + 0.58, 0.04, { f: 3800, q: 5, gain: 0.7 }); tone(d, t + 0.58, 0.04, { type: 'triangle', f: 2400, gain: 0.08 });
+    bolt() { boltAt(now()); },
+    reload(phase) {
+      const t = now(), d = out(null, 0.1, 0);
+      if (phase === 'out') { // latch click, the magazine sliding out
+        noise(d, t, 0.03, { f: 2800, q: 4, gain: 0.6 }); tone(d, t, 0.04, { type: 'square', f: 1250, f1: 800, gain: 0.06 });
+        noise(d, t + 0.04, 0.14, { f: 1100, f1: 600, q: 1.2, gain: 0.22 });
+      } else if (phase === 'in') { // pushed in, seated with a clack
+        noise(d, t, 0.05, { f: 900, f1: 1500, q: 1.2, gain: 0.25 });
+        noise(d, t + 0.05, 0.03, { f: 3400, q: 5, gain: 0.85 }); tone(d, t + 0.05, 0.05, { type: 'triangle', f: 1400, f1: 1100, gain: 0.12 });
+      } else if (phase === 'bolt') boltAt(t, 0.74); // the reload track's quicker bolt cycle
     },
     hit(head = false) {
       const t = now(), d = out(null, 0.08, 0);
@@ -115,5 +137,5 @@ export function createAudio({ mute = false } = {}) {
 }
 function stub() {
   const f = () => {};
-  return { ctx: null, resume: f, count: 0, shot: f, bolt: f, hit: f, kill: f, swish: f, stab: f, draw: f, flick: f, step: f, land: f, hurt: f, boop: f, close: f };
+  return { ctx: null, knife: null, resume: f, count: 0, shot: f, bolt: f, reload: f, hit: f, kill: f, swish: f, stab: f, draw: f, flick: f, step: f, land: f, hurt: f, boop: f, close: f };
 }
