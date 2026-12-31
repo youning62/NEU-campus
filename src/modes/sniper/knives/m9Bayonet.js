@@ -2,6 +2,11 @@
 // Owner: the M9 knife agent. Files owned with it: assets/modes/sniper/knives/m9/* (anim.json, m9.glb, m9.blend) and
 // tools/blender/knives/m9.py. Shared files (contract.js, viewmodelConfig.ts, rig-knife.js, knife-audio-engine.js,
 // knife-manager.js, registry.js, viewmodel-motion.js, composition.js, vm_common.py, arm-base.json) are read-only.
+//
+// Feel: a heavy knife. Deploy = drawn up from the lower left, a small wind-up, one big wrist roll into the grip with a
+// hitchy overshoot and a firm grip lock. Inspect = three weighty turns (back-of-hand flat, palm-side flat, home), each
+// ending in a grip lock; R during the inspect plays M9_inspect_return (swing home + grip lock).
+// Foley (synthesised, registered under 'M9'): drag (blade leaving the sheath), whoosh (heavy swing), lock (grip lock).
 import * as THREE from 'three';
 import ANIM from '../../../../assets/modes/sniper/knives/m9/anim.json';
 import { createRigKnife } from './rig-knife.js';
@@ -10,12 +15,15 @@ const KEY = 'M9', IDX = 0;
 /** static data for the gameplay state machine (registry.js registers it) */
 export const meta = { key: KEY, id: 'm9', clips: ANIM.clips, tune: ANIM.tune };
 
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
 export function createM9Bayonet() {
   const rootGroup = new THREE.Group(); rootGroup.name = 'knife-m9';
   let rig = null, goldMat = null, ctxM = null;
   const mod = {
-    meta, id: 'm9', displayName: 'M9 型刺刀 Bayonet',
-    defaultViewmodelConfig: { offset: [0, 0, 0], rot: [0, 0, 0], scale: 1, fov: 56, pivot: [0.13, -0.06, -0.27] },
+    meta, id: 'm9', displayName: '刺刀 M9 Bayonet',
+    // rig space = camera space (the GLB is authored there); pivot = the idle fist (M9_idle hand position)
+    defaultViewmodelConfig: { offset: [0, 0, 0], rot: [0, 0, 0], scale: 1, fov: ANIM.fov, pivot: [0.202, -0.206, -0.441] },
     rootGroup,
     sockets: null, knifeMeshes: [], armMeshes: [],
     async load(ctx) {
@@ -23,7 +31,7 @@ export function createM9Bayonet() {
       const { default: bytes } = await import('../../../../assets/modes/sniper/knives/m9/m9.glb');
       rig = await createRigKnife({
         THREE: ctx.THREE, renderer: ctx.renderer, bytes, key: KEY, idx: IDX, M: ctx.M, arm: ctx.arm, materials: ANIM.materials,
-        engine: ctx.engine, knifeMeshNames: ['Knife_M9'], hooks: { onLock: (e, clip) => ctx.onLock?.(e, clip) },
+        engine: ctx.engine, knifeMeshNames: ['Knife_M9'], tipBone: 'M9_Tip', hooks: { onLock: (e, clip) => ctx.onLock?.(e, clip) },
       });
       rootGroup.add(rig.root);
       mod.sockets = { tip: rig.bones.M9_Tip, bladeBase: rig.bones.M9_BladeBase, hand: rig.bones.Hand };
@@ -38,18 +46,33 @@ export function createM9Bayonet() {
       rig.setGold(!!on, mat);
     },
     registerAudio(engine) {
-      // blade leaving the sheath: rising band-passed hiss + a thin ring
-      engine.register(KEY, 'scrape', (v) => {
-        v.noise(0, 0.2, { f: 2400, f1: 6800, q: 5, gain: 0.32, attack: 0.03 });
-        v.noise(0.02, 0.12, { type: 'highpass', f: 6000, gain: 0.12, attack: 0.02 });
-        v.tone(0.15, 0.22, { f: 5900, gain: 0.045 }); v.tone(0.15, 0.18, { f: 8850, gain: 0.025 });
+      // L1 drag: the blade scraping out of the sheath. A resonant band-pass (Q 4) sweeping 700 Hz -> 2.4 kHz over the
+      // white noise, a softer gritty band riding along, and the steel's ringing partials at 1.2 / 2.1 / 3.6 kHz
+      // (narrow noise bands + faint sines) that bloom in one after another as the blade slides out. 180-260 ms.
+      engine.register(KEY, 'drag', (v, o = {}) => {
+        const d = clamp(o.dur || 0.22, 0.18, 0.26);
+        v.noise(0, d, { f: 700, f1: 2400, q: 4, gain: 0.55, attack: 0.03, curve: 'lin' });
+        v.noise(0.012, d * 0.85, { f: 950, f1: 3100, q: 1.5, gain: 0.1, attack: 0.025 });
+        [[1200, 0.02, 0.2, 0.05], [2100, 0.05, 0.15, 0.035], [3600, 0.08, 0.1, 0.022]].forEach(([f, at, g, gt]) => {
+          v.noise(at, d - at + 0.04, { f, q: 32, gain: g, attack: 0.03 });
+          v.tone(at, d - at + 0.06, { f, f1: f * 1.012, gain: gt, attack: 0.03 });
+        });
       });
-      // fist closing on the caught handle: low thump + leather squeeze + tiny tick
-      engine.register(KEY, 'clench', (v) => {
-        v.noise(0, 0.06, { type: 'lowpass', f: 650, gain: 0.55 });
-        v.noise(0.005, 0.07, { f: 1300, q: 2.5, gain: 0.22 });
-        v.tone(0, 0.06, { f: 150, f1: 80, gain: 0.35 });
-        v.tone(0.004, 0.03, { type: 'triangle', f: 3300, gain: 0.05 });
+      // L2 whoosh: one heavy swing. Pink noise through a band-pass that rises 180 -> 520 Hz into the fastest moment
+      // (42 % of the sound) and falls to 150 Hz, the level swelling with it; a faint upper band traces the same arc.
+      // 150-200 ms.
+      engine.register(KEY, 'whoosh', (v, o = {}) => {
+        const d = clamp(o.dur || 0.18, 0.15, 0.2), pk = d * 0.42;
+        v.noise(0, d, { pink: true, f: 180, q: 1.3, gain: 1.0, attack: pk, curve: 'lin', fPath: [[pk, 520], [d, 150]] });
+        v.noise(0.004, d * 0.92, { pink: true, f: 480, q: 0.9, gain: 0.16, attack: pk, curve: 'lin', fPath: [[pk, 1250], [d * 0.92, 400]] });
+      });
+      // L3 grip lock: the fist clamping down on the handle. A 55 ms sine falling 130 -> 50 Hz (the weight landing in the
+      // palm; linear fade so the low end of the fall stays audible) and a low-passed glove impact (leather on rubber,
+      // nothing above ~600 Hz).
+      engine.register(KEY, 'lock', (v) => {
+        v.tone(0, 0.055, { f: 130, f1: 50, gain: 0.6, attack: 0.002, curve: 'lin' });
+        v.noise(0, 0.045, { type: 'lowpass', f: 600, q: 0.7, gain: 0.7, attack: 0.0015 });
+        v.noise(0.003, 0.03, { type: 'lowpass', f: 360, q: 1.1, gain: 0.4, attack: 0.0015 });
       });
     },
     layerInfo: () => rig?.layerInfo() || [],

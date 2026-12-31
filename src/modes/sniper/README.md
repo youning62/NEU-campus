@@ -137,7 +137,57 @@ The first-person knife is one rigged, skinned low-poly arm with a cartoon glove,
 
 **Gold.** During 影刃疾走 Shadow Sprint the knife (never the sleeve, glove or cuff) turns gold, keeps it through knife switches and gets its own materials back exactly when it ends.
 
-<!-- PER-KNIFE -->
+### M9 bayonet
+
+`m9`, `knives/m9Bayonet.js`. FOV 62. A straight bayonet with a sawback spine and a ribbed grip.
+
+| Clip | Length | What happens | Sounds |
+|---|---|---|---|
+| Draw | 0.9 s | Rises from the lower left, a big wrist roll, then the grip locks | drag 0.07 s, whoosh 0.42 s, lock 0.77 s |
+| Inspect (`F`) | 3.3 s | Turns to show the spine side, then the edge side, then back to ready; the grip locks after each turn | whoosh + lock ×3 |
+| Inspect return (`R`) | 0.55 s | The shortest way back to the ready pose from wherever the inspect was | whoosh 0.22 s, lock 0.40 s |
+| Light ×2 / heavy | 0.42 s / 0.95 s | Two alternating slashes / one big stab | hit on the contact frame |
+
+No options. Sounds: `drag` (blade along the sheath), `whoosh`, `lock` (grip squeeze click).
+
+### Butterfly knife
+
+`butterfly`, `knives/butterflyKnife.js` (+ `knives/butterfly/external-glb.js`). FOV 62. Two handles on two pins: each handle turns about its own pin, in the blade's plane, through its own side only (0° open … 180° closed), so the handles never cross each other or the blade whatever the keys say. A latch rides on the bite handle. Rig channels: `safeClose`, `biteClose`, `hold` (which handle the hand holds), `latch`.
+
+| Clip | Length | What happens | Sounds |
+|---|---|---|---|
+| Draw | 0.85 s | Flicked out from the lower right: the handles open, swing round, close and lock in the grip | clack ×3, whoosh, lock |
+| Rare draw (3 %) | 1.15 s | The same with one more pair of swings | clack ×5, whoosh, lock |
+| Inspect (`F`) | 3.0 s | The wrist turns flat, the handles open and flip round their pins, close, back to ready | clack ×5, whoosh, lock |
+| Rare inspect (15 %) | 3.7 s | The inspect plus one more flip round | clack ×8, whoosh, lock ×2 |
+| Inspect return (`R`) | 0.55 s | Back to the ready pose | whoosh, clack, lock |
+| Light ×2 / heavy | 0.42 s / 0.95 s | Two alternating slashes / one stab | hit on the contact frame |
+
+Sounds: `clack` (handle on tang, four narrow metal bands plus a click), `whoosh`, `lock` (a double hit with a short ring).
+
+Options (F8 panel), both for the external GLB only: `butterflyArmMode` = `use_glb_arms` (default) / `hide_glb_arms`, and `timeScale` 1.15–1.25 (default 1.2).
+
+**External butterfly GLB (optional).** Our own butterfly ships; nothing has to be added. To use another butterfly model that you have the rights to:
+
+1. put it at `assets/models/butterfly_knife.glb` and rebuild: it is bundled into the game; or
+2. serve the built game over HTTP with the file at `./assets/models/butterfly_knife.glb` and add `?bfglb=1` to the address (no rebuild; does not work from `file://`).
+
+Clip names it maps to the states: draw `deploy` / `draw` / `equip`; idle `idle`; inspect `inspect` (rare: `inspect_rare` / `inspect2` / `inspect_alt`); light attacks `slash` / `attack` / `swing` / `light` (a `2` in the name = the second one); heavy `stab` / `heavy`. Meshes whose names contain `arm`, `hand`, `sleeve` or `glove` count as arms (`handle` and `armature` do not). Placement trims in the knife's config: `glbOffset` (m), `glbRot` (°), `glbScale`, `glbCamera` (align the GLB's own camera to ours). The console line `[knives] butterfly: external GLB in use` lists the mapping. Our sounds keep playing on our timing; the GLB's clips are cut to our state lengths and sped up by `timeScale`. With no file nothing is requested.
+
+### Karambit
+
+`karambit`, `knives/karambit.js`. FOV 62. A curved claw blade with a finger ring that rides on the index finger: a procedural pin keeps the ring on the finger after every blend (0 mm error in every clip, also mid-fade).
+
+| Clip | Length | What happens | Sounds |
+|---|---|---|---|
+| Draw | 0.8 s | The hand flicks up from below the frame while the knife spins about 1¼ turns backward round the index finger, then the fingers close on it; blade and tip are on screen from about 0.11 s | unsheathe + spin 0.06 s, catch 0.65 s |
+| Inspect (`F`) | 3.0 s | Two forward turns with the hand open, a catch, the flat of the blade, then the curve, one more forward turn, back to idle | spin ×3, catch ×2 |
+| Inspect return (`R`) | 0.95 s | One backward turn into the idle grip (with a small wrist drop, so the tip stays low) | spin, catch |
+| Light ×2 / heavy | 0.42 s / 0.95 s | Two slashes / one heavy slash | hit on the contact frame |
+
+Sounds: `unsheathe` (an upward scrape with faint metal partials), `spin` (a 100–150 ms whoosh, pitched up on `F` and down on `R`), `catch` (a low thud and a soft pat).
+
+Option (F8 panel) `karambitFacing` (刀刃朝向 Blade facing): `forward_left` (default: the claw curls forward-left of the fist, the curve faces the camera, the edge points at the target) or `right` (the fist in profile, the claw hangs below with its edge to the right). A live switch blends over 0.35 s in any state; with `right` the draw starts in the default hold and turns by 0.65 s, so the forearm never sweeps through the screen. Known limit: during that turn the ring cuts into the index finger by up to about 12 mm (only while switching, or in a `right` draw).
 
 ### 调参指南（中文）
 
@@ -206,6 +256,7 @@ How it works:
 | `?airdrop=0` | No airdrops (same as 空投 Airdrop 关 Off in the lobby; `?airdrop=1` forces them on) |
 | `?knifetune=1` | Open the knife debug panel at start (`F8` toggles it), see [调参指南](#调参指南中文) |
 | `?knife_rare=1` | Always play the rare deploy / inspect of the knives that have one |
+| `?bfglb=1` | Butterfly: load an external model from `./assets/models/butterfly_knife.glb` next to the served game (HTTP only, not `file://`), see [Butterfly knife](#butterfly-knife) |
 | `?qmode=next` | `Q` cycles the knife types instead of going back to the previous weapon |
 
 ## Changing the arena
@@ -237,7 +288,7 @@ Every model comes from one builder, so you can swap them one at a time:
 | Character | `characters.js` `createCharacter(kit, palette, name)` | Returns `{ root, segs, joints, animate(dt, st), setWeapon(kind), reassemble(), weaponMeshes }`. See the notes below the table |
 | Character materials and geometry | `createCharacterKit()` | One shared material, with geometry cached per palette. `dispose()` frees them |
 | Viewmodel rifle | `weapons/sniper.js` `buildSniperModel(M)` | Returns `{ group, bolt, muzzle, scope, sockets: { grip, guard, boltKnob } }`. The grip is the origin, the barrel points along −z, and `bolt` lifts on its z rotation and slides along +z |
-| Viewmodel knife (one per knife) | `assets/modes/sniper/knives/<id>/<id>.glb`, built by `tools/blender/knives/<id>.py` | The shared skinned arm (materials named `sleeve` / `glove` / `cuff`) holding that knife under its `Weapon` bone, one action per clip. A knife module may load anything else that honours the `IKnifeModule` contract (`knives/contract.js`); the shared animator `knives/rig-knife.js` plays the built GLBs |
+| Viewmodel knife (one per knife) | `assets/modes/sniper/knives/<id>/<id>.glb`, built by `tools/blender/knives/<id>.py` | The shared skinned arm (materials named `sleeve` / `glove` / `cuff`) holding that knife under its `Weapon` bone, one action per clip. A knife module may load anything else that honours the `IKnifeModule` contract (`knives/contract.js`); the shared animator `knives/rig-knife.js` plays the built GLBs. The butterfly also takes an external model with its own arms and clips (`assets/models/butterfly_knife.glb`, see [Butterfly knife](#butterfly-knife)) |
 | Rifle animations | `SNIPER_TRACKS` | Spline keyframes: `{ t, pos, rot, ...extras, ease }`, sampled by `anim.js` |
 | Knife clips | `assets/modes/sniper/knives/<id>/anim.json` over `arm-base.json` | Poses, keys, events, windows, tuning and FOV; Blender bakes the keys, the runtime reads the rest |
 
@@ -263,6 +314,7 @@ GLBs are imported as bytes (the esbuild `binary` loader is set up for `.glb`) an
 | `knives/contract.js` | The `IKnifeModule` contract + its validator and the state names |
 | `knives/registry.js` | The three knife modules in network order; registers their clip data |
 | `knives/m9Bayonet.js`, `knives/butterflyKnife.js`, `knives/karambit.js` | One module per knife: model, clips, sounds, options |
+| `knives/butterfly/external-glb.js` | Optional external butterfly model (`assets/models/butterfly_knife.glb` or `?bfglb=1`): clip-to-state mapping, arm modes, gold, placement trims |
 | `knives/rig-knife.js` | Shared animator for a built knife GLB: layer stack with cross-fades (interrupt floor), lock spring, airborne follower, sounds on the audio clock, gold swap |
 | `knives/knife-manager.js` | Holds the three modules: placement (offset / pivot / motion / rotation / scale), which knife is on screen, state changes, gold |
 | `knives/knife-audio-engine.js` | Voice pool, detune, pan, compressor, roll-off, room; synths and optional recorded slices |

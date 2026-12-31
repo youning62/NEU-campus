@@ -92,8 +92,11 @@ export function createKnifeDebugPanel({ manager, engine = null, getState = null,
       } else if (sp.type === 'bool') {
         const c = document.createElement('input'); c.type = 'checkbox'; c.checked = !!m.getOption?.(sp.key); c.addEventListener('change', () => m.setOption?.(sp.key, c.checked)); row.appendChild(c);
       } else {
+        const w = h('span', '', 'display:grid;grid-template-columns:1fr 40px;gap:4px;align-items:center');
         const r = document.createElement('input'); r.type = 'range'; r.min = sp.min; r.max = sp.max; r.step = sp.step || 0.01; r.value = m.getOption?.(sp.key);
-        r.addEventListener('input', () => m.setOption?.(sp.key, +r.value)); row.appendChild(r);
+        const v = h('span', (+r.value).toFixed(2), 'text-align:right;font-variant-numeric:tabular-nums');
+        r.addEventListener('input', () => { m.setOption?.(sp.key, +r.value); v.textContent = (+r.value).toFixed(2); });
+        w.append(r, v); row.appendChild(w);
       }
       optHost.appendChild(row);
     }
@@ -162,7 +165,7 @@ export function createKnifeDebugPanel({ manager, engine = null, getState = null,
       if (mm.tip) txt += `\ntip ${mm.tip.inside ? `${mm.tip.x.toFixed(2)},${mm.tip.y.toFixed(2)}` : 'off screen'}  fist ${mm.fist ? mm.fist.x.toFixed(2) + ',' + mm.fist.y.toFixed(2) : '-'}`;
       txt += mm.check ? (mm.check.ok ? '\n✔ composition ok' : '\n✘ ' + mm.check.fails.join('; ')) : '';
     }
-    if (engine) { const a = engine.stats(); txt += `\nvoices ${a.active} pending ${a.pending} played ${a.played} stolen ${a.stolen}`; }
+    if (engine) { const a = engine.stats(); txt += `\nvoices ${a.active}${a.fading ? ` (+${a.fading} fading)` : ''} pending ${a.pending} played ${a.played} stolen ${a.stolen}`; }
     info.textContent = txt;
     refresh();
   }

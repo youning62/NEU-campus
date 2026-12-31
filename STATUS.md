@@ -4,6 +4,20 @@ MAIN_STATE: FROZEN at df477ad   # all work on branch rollback/approved; see the 
 PUSHED_BY: lane A (rollback/approved)
 
 ## Progress
+- 2026-12-31 (night, knives v3 done): phases 2 + 3 of the knife refactor integrated. Three per-knife passes (own files
+  only): M9 (FOV 62, draw 0.9 s, inspect 3.3 s, return 0.55 s; drag / whoosh / lock), butterfly (two-pin hinges: each
+  handle turns about its own pin through its own side only; rare draw 3 % / inspect 15 %; clack / whoosh / lock;
+  optional external model `assets/models/butterfly_knife.glb` or `?bfglb=1`, options butterflyArmMode / timeScale),
+  karambit (ring pinned to the index finger, spins round it; option karambitFacing forward_left / right; unsheathe /
+  spin pitched by F / R / catch). All three framed lower right with the tip on screen. Shared fixes by main:
+  multi-material knife parts (Knife_M9 4 materials, Knife_KB 3) load as Groups, so the gold swap hit nothing on screen:
+  `rig-knife.js` now collects the meshes under each named part; audio engine `stats().active` no longer counts stolen
+  voices in their 10 ms fade (new `fading`); F8 panel shows option slider values; arm-base about text names the new
+  butterfly channels. Tests: on the final build: sniper `test.mjs` 76/76 (incl. the knife suite: sound vs motion per event, clearance, ring,
+  hinges, framing, FOV, gate, return, cancel matrix, rare odds, voices), `http-check.mjs` 10/10 (local HTTP, real keys,
+  F8 panel options, gold x3, no culling flicker, 0 errors), `test-airdrop.mjs` 95/95, geomgate identical to v17 (the
+  27 accepted differences, 0 new); the three GLBs re-bake byte-identical. v18 Mac + Windows packaged from this commit
+  and sent. Next: the owner's v18 feedback; the in-game help line still reads "Q/2/3 切刀" (Q is previous weapon now).
 - 2026-12-31 (night, knives phase 2 running): three knife agents (M9 / butterfly / karambit) are reworking their own
   knife files (uncommitted in the main worktree until integration). Committed meanwhile, shared base only:
   interrupt cross-fade floor in `rig-knife.js` (`tune.blendLimit`: a cut whose pose has far to travel fades up to

@@ -1,0 +1,269 @@
+// 狙击对局 Sniper Duel — butterfly knife: optional external GLB drop-in (owned by the butterfly knife module).
+//
+// The owner may put their own butterfly-knife viewmodel GLB (a knife with its own arms and its own animation clips)
+// at assets/models/butterfly_knife.glb. Where it comes from, first hit wins:
+//   1. ?bfglb=1 in the page URL: fetch('./assets/models/butterfly_knife.glb') at runtime (served pages only: file://
+//      cannot fetch), so a new file can be tried without a rebuild; a failed fetch warns once and falls through to 2.
+//   2. the build bundles the file when it exists: `optional:` import (tools/optional-assets.mjs), null when absent.
+// No file and no ?bfglb=1: nothing is requested and nothing is logged; the module keeps its own rig.
+//
+// When a GLB is found the module hides its own arm + knife meshes (its rig keeps running: the stow / show timing and
+// the foley still come from it) and shows the GLB instead, inside rootGroup, so the knife manager's offset / rot /
+// scale and the shared sway / bob / punch apply to it as well:
+//   rootGroup > group (follows the own rig's visibility) > trim (config glbOffset m, glbRot deg YXZ, glbScale)
+//             > camFix (inverse of the GLB's first camera, so that camera lands on the viewmodel camera; config
+//               glbCamera: false turns it off) > gltf.scene
+// Animation: the GLB's own clips on its own AnimationMixer, mapped to the knife states by name (see RULES). The game's
+// knife sim drives the timing: on every state change the mapped clip cross-fades in and its time is the sim's clip
+// time x timeScale (option, 1.15-1.25), so a GLB clip longer than the state is cut where the state ends and fades into
+// the next one. States without a matching clip use the idle clip.
+// Meshes whose name matches ARM_RE are the GLB's arms (shown or hidden by the butterflyArmMode option), every other
+// mesh is knife (the gold override applies to those only). frustumCulled is off on every mesh, colour maps are sRGB,
+// punctual lights inside the GLB are switched off (they would light the viewmodel scene).
+import { getGLTFLoader } from '../../../../world/lib/glb.js';
+import { TUNE, CLIPS, clipName, advanceClip } from '../../knife-anim.js';
+
+const URL_PATH = './assets/models/butterfly_knife.glb';
+const IDX = 1; // the butterfly's knife index (knife-anim.js KNIFE_KEYS)
+const D2R = Math.PI / 180;
+const MAX_LAYERS = 4;
+const smooth = (x) => x * x * (3 - 2 * x);
+// arm / hand / sleeve / glove meshes (not "Armature", not "Handle": a butterfly knife's handles are knife)
+export const ARM_RE = /arm(?!ature)|hand(?!le)|sleeve|glove/i;
+// clip name -> slot, first matching rule wins (a clip that matches nothing may still serve as the idle)
+const RULES = [
+  ['inspect_rare', /inspect.*(rare|2|alt)/i],
+  ['inspect', /inspect/i],
+  ['deploy', /deploy|draw|equip/i],
+  ['idle', /idle/i],
+  ['heavy', /stab|heavy/i],
+  ['light2', /(slash|attack|swing|light).*2/i],
+  ['light1', /slash|attack|swing|light/i],
+];
+// a slot without its own clip borrows the first of these that has one (idle last)
+const FALLBACK = {
+  deploy: [], idle: [], inspect: [], inspect_rare: ['inspect'],
+  light1: ['light2', 'heavy'], light2: ['light1', 'heavy'], heavy: ['light1', 'light2'],
+};
+// knife sim anim -> slot (inspect_return: the GLB fades back to its idle)
+const ANIM_SLOT = { draw: 'deploy', idle: 'idle', inspect: 'inspect', inspect_return: 'idle', light1: 'light1', light2: 'light2', heavy: 'heavy' };
+// cross-fade floor per blend kind (s): the GLB's clips are cut by the sim's timing, so fades are a bit longer than
+// the own rig's 0.04-0.06 s; a blend of exactly 0 (fresh show, exact stills) stays 0
+const FADE = { inspect: 0.15, restart: 0.15, cancel: 0.15, return: 0.2, attack: 0.1, end: 0.25 };
+
+/** the owner's GLB bytes, or null: { bytes: Uint8Array, source } */
+export async function findExternalGlb() {
+  let q = null;
+  try { q = new URLSearchParams(location.search); } catch { /* not a page */ }
+  if (q?.get('bfglb') === '1') {
+    try {
+      const r = await fetch(URL_PATH, { cache: 'no-store' });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return { bytes: new Uint8Array(await r.arrayBuffer()), source: `fetch ${URL_PATH}` };
+    } catch (e) { console.warn(`[knives] butterfly: ?bfglb=1 but ${URL_PATH} could not be fetched (${e?.message || e})`); }
+  }
+  const { default: bundled } = await import('optional:assets/models/butterfly_knife.glb');
+  return bundled ? { bytes: bundled, source: 'bundled assets/models/butterfly_knife.glb' } : null;
+}
+
+/**
+ * parse the GLB and build its player. opts: { THREE, renderer, bytes, source, config (the live viewmodel config:
+ * glbOffset / glbRot / glbScale / glbCamera / timeScale are read every frame) }
+ */
+export async function createExternalButterfly({ THREE, renderer, bytes, source = 'GLB', config = {} }) {
+  const gltf = await getGLTFLoader({ THREE, renderer }).parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), './assets/models/');
+  const scene = gltf.scene;
+  const group = new THREE.Group(); group.name = 'butterfly-ext';
+  const trim = new THREE.Group(); trim.name = 'butterfly-ext-trim';
+  const camFix = new THREE.Group(); camFix.name = 'butterfly-ext-camera'; camFix.matrixAutoUpdate = false;
+  group.add(trim); trim.add(camFix); camFix.add(scene);
+  group.visible = false;
+
+  // ---- camera alignment: the GLB's first camera (rest pose) onto the viewmodel camera (origin, looking down -z)
+  scene.updateMatrixWorld(true);
+  const cam = gltf.cameras?.[0] || null;
+  const camInv = new THREE.Matrix4();
+  if (cam) camInv.copy(cam.matrixWorld).invert();
+
+  // ---- meshes: arms vs knife, materials, lights
+  const parser = gltf.parser, json = parser.json || {};
+  const meshDefName = (o) => { const a = parser.associations?.get(o); return a && a.meshes !== undefined ? json.meshes?.[a.meshes]?.name || '' : ''; };
+  const meshes = [], armMeshes = [], knifeMeshes = [], lights = [];
+  const srgb = (m) => {
+    for (const k of ['map', 'emissiveMap', 'sheenColorMap', 'specularColorMap']) {
+      const t = m?.[k];
+      if (t && t.colorSpace !== THREE.SRGBColorSpace) { t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; }
+    }
+  };
+  scene.traverse((o) => {
+    if (o.isLight) { o.visible = false; lights.push(o.name || o.type); return; }
+    if (!o.isMesh) return;
+    meshes.push(o);
+    o.frustumCulled = false;
+    const names = [o.name, meshDefName(o)];
+    if (o.parent && o.parent !== scene && parser.associations?.get(o.parent)?.meshes !== undefined) names.push(o.parent.name); // multi-primitive mesh
+    (names.some((n) => n && ARM_RE.test(n)) ? armMeshes : knifeMeshes).push(o);
+    for (const m of [].concat(o.material)) srgb(m);
+  });
+  const findNode = (re, bonesOnly = false) => { let hit = null; scene.traverse((o) => { if (!hit && (!bonesOnly || o.isBone) && re.test(o.name)) hit = o; }); return hit; };
+  const tip = findNode(/tip/i);
+  const hand = findNode(/hand(?!le)/i, true);
+
+  // ---- clips -> slots
+  const slotOf = {};
+  const slots = {};
+  for (const c of gltf.animations) {
+    const r = RULES.find(([, re]) => re.test(c.name));
+    if (r) { slotOf[c.name] = r[0]; if (!slots[r[0]]) slots[r[0]] = c; }
+  }
+  if (!slots.idle) slots.idle = gltf.animations.find((c) => !slotOf[c.name]) || gltf.animations[0] || null;
+  if (slots.idle && !slotOf[slots.idle.name]) slotOf[slots.idle.name] = 'idle';
+  const clipFor = {};
+  for (const s of Object.keys(FALLBACK)) clipFor[s] = slots[s] || FALLBACK[s].map((f) => slots[f]).find(Boolean) || slots.idle;
+
+  {
+    const bb = new THREE.Box3().setFromObject(scene), size = bb.getSize(new THREE.Vector3());
+    const lines = [
+      `[knives] butterfly: external GLB in use (${source})`,
+      `  clips: ${gltf.animations.map((c) => `${c.name} (${c.duration.toFixed(2)} s) -> ${slotOf[c.name] || 'unused'}`).join(', ') || 'none'}`,
+      `  states: ${Object.entries(clipFor).map(([s, c]) => `${s} = ${c ? c.name : '-'}`).join(', ')}`,
+      `  meshes: ${meshes.map((m) => `${m.name || '(unnamed)'}${armMeshes.includes(m) ? ' [arm]' : ''}`).join(', ') || 'none'}`,
+      `  camera: ${cam ? `${cam.name || '(unnamed)'}${cam.isPerspectiveCamera ? `, vertical fov ${cam.fov.toFixed(1)}` : ''} (aligned to the viewmodel camera)` : 'none (GLB origin = viewmodel camera)'}; size ${size.toArray().map((x) => x.toFixed(3)).join(' x ')} m; tip node ${tip ? tip.name : '-'}${lights.length ? `; lights off: ${lights.join(', ')}` : ''}`,
+    ];
+    console.info(lines.join('\n'));
+  }
+
+  // ---- mixer + action pool (a clip can run in two layers at once, e.g. an inspect restart: clones on demand)
+  const mixer = new THREE.AnimationMixer(scene);
+  const allClips = [...gltf.animations];
+  const pool = new Map();
+  function takeAction(clip) {
+    if (!clip) return null;
+    const list = pool.get(clip) || []; pool.set(clip, list);
+    let a = list.find((x) => !x._bfBusy);
+    if (!a) {
+      const c = list.length ? clip.clone() : clip;
+      if (c !== clip) allClips.push(c);
+      a = mixer.clipAction(c); list.push(a);
+    }
+    a._bfBusy = true; a.enabled = true; a.paused = false; a.setEffectiveWeight(0); a.play();
+    return a;
+  }
+  function freeAction(a) { if (a) { a.stop(); a._bfBusy = false; } }
+
+  // ---- layer stack (the same scheme as rig-knife.js: fade from the current blend, weights always sum to 1)
+  const layers = []; // { slot, clip, action, w, w0, t, paused, live, rate, r0, adv }
+  let target = null;
+  const fade = { t: 1, dur: 1 };
+  function transition(slot, dur, { t0 = 0, paused = false, live = true } = {}) {
+    for (const l of layers) { l.w0 = l.w; l.r0 = l.rate; l.live = false; }
+    const clip = clipFor[slot] || null;
+    const l = { slot, clip, action: takeAction(clip), w: 0, w0: 0, t: t0, paused, live, rate: 1, r0: 1, adv: 0 };
+    layers.push(l); target = l;
+    if (layers.length > MAX_LAYERS) {
+      layers.sort((a, b) => (a === target) - (b === target) || b.w0 - a.w0);
+      while (layers.length > MAX_LAYERS) freeAction(layers.splice(layers.length - 2, 1)[0].action);
+      const s = layers.reduce((acc, x) => acc + (x === target ? 0 : x.w0), 0);
+      for (const x of layers) if (x !== target) x.w0 = s > 0 ? x.w0 / s : 0;
+    }
+    fade.t = 0; fade.dur = Math.max(0, dur);
+    if (fade.dur === 0 || layers.length === 1) settle();
+  }
+  function settle() {
+    for (const l of layers) if (l !== target) freeAction(l.action);
+    layers.length = 0; layers.push(target); target.w = target.w0 = 1; fade.t = fade.dur = 1;
+  }
+  function stepWeights(dt) {
+    fade.t += dt;
+    const s = fade.dur > 0 ? smooth(Math.min(1, fade.t / fade.dur)) : 1;
+    for (const l of layers) {
+      l.w = l === target ? l.w0 + (1 - l.w0) * s : l.w0 * (1 - s);
+      const r = l === target ? 1 : l.r0 * (1 - s); // an outgoing clip coasts to a stop as it fades
+      l.adv = dt * 0.5 * (l.rate + r); l.rate = r;
+    }
+    if (s >= 1 && layers.length > 1) settle();
+  }
+
+  // ---- per frame
+  const st = { shown: false, stowing: false, seq: -1 };
+  const slotFor = (kn) => (kn.anim === 'inspect' && kn.variant === 'rare' ? 'inspect_rare' : ANIM_SLOT[kn.anim] || 'idle');
+  const speed = () => Math.min(1.25, Math.max(1.15, +config.timeScale || 1.2));
+  function simTime(kn, tExtra, animSpeed) { // the sim's clip time (the own clip), as rig-knife.js computes it
+    if (kn.t < 0) return 0;
+    const c = CLIPS[clipName(IDX, kn.anim, kn.variant)];
+    return c ? advanceClip(c, Math.max(0, kn.t), tExtra || 0, animSpeed) : Math.max(0, kn.t);
+  }
+  function fadeFor(kind, animSpeed) {
+    const b = TUNE.blend[kind];
+    return b === 0 ? 0 : Math.max(b ?? TUNE.blend.attack ?? 0.05, FADE[kind] ?? 0.15) / animSpeed;
+  }
+  function applyTrim() {
+    const o = config.glbOffset || [0, 0, 0], r = config.glbRot || [0, 0, 0];
+    trim.position.set(+o[0] || 0, +o[1] || 0, +o[2] || 0);
+    trim.rotation.set((+r[0] || 0) * D2R, (+r[1] || 0) * D2R, (+r[2] || 0) * D2R, 'YXZ');
+    trim.scale.setScalar(+config.glbScale > 0 ? +config.glbScale : 1);
+    if (config.glbCamera === false) camFix.matrix.identity(); else camFix.matrix.copy(camInv);
+    camFix.matrixWorldNeedsUpdate = true;
+  }
+  /** input: the knife manager's update input ({ want, kn, animSpeed, tExtra }); own: the own rig (rig-knife.js) */
+  function update(dt, input, own) {
+    const kn = input.kn, animSpeed = input.animSpeed ?? 1;
+    group.visible = !own.hidden; // the own rig decides when the knife is on screen (stow / show)
+    if (own.hidden) { st.shown = false; st.stowing = false; return; }
+    applyTrim();
+    if (!st.shown) { st.shown = true; st.stowing = false; transition(slotFor(kn), 0, { t0: simTime(kn, input.tExtra, animSpeed) * speed() }); st.seq = kn.seq; }
+    else if (input.want !== 'knife') { if (!st.stowing) { st.stowing = true; transition('deploy', (TUNE.blend.switch ?? 0.06) / animSpeed, { paused: true, live: false }); } }
+    else if (kn.seq !== st.seq || st.stowing) { st.stowing = false; transition(slotFor(kn), fadeFor(kn.blendKind || 'attack', animSpeed)); st.seq = kn.seq; }
+    stepWeights(dt);
+    const ts = speed();
+    for (const l of layers) {
+      if (l === target && l.live) l.t = simTime(kn, input.tExtra, animSpeed) * ts; // the sim drives the clip
+      else if (!l.paused) l.t += l.adv * ts * animSpeed;
+      const a = l.action; if (!a) continue;
+      const d = l.clip.duration;
+      a.time = l.clip === clipFor.idle ? (d > 0 ? l.t % d : 0) : Math.min(l.t, Math.max(0, d - 1e-4)); // the idle loops
+      a.setEffectiveWeight(l.w);
+    }
+    mixer.update(0);
+  }
+
+  // ---- gold (knife meshes only, originals restored exactly) + arm mode
+  const goldOrig = new Map();
+  function setGold(on, mat) {
+    if (on && mat) {
+      for (const m of knifeMeshes) {
+        if (!goldOrig.has(m)) goldOrig.set(m, m.material);
+        m.material = Array.isArray(goldOrig.get(m)) ? goldOrig.get(m).map(() => mat) : mat;
+      }
+    } else {
+      for (const [m, mat0] of goldOrig) m.material = mat0;
+      goldOrig.clear();
+    }
+  }
+  function setArmMode(mode) { const show = mode !== 'hide_glb_arms'; for (const m of armMeshes) m.visible = show; }
+
+  return {
+    group, scene, gltf, source, mixer, meshes, armMeshes, knifeMeshes, tip, hand, camera: cam,
+    update, setGold, setArmMode,
+    info: () => ({
+      source, clips: gltf.animations.map((c) => c.name), slots: Object.fromEntries(Object.entries(clipFor).map(([s, c]) => [s, c?.name || null])),
+      arms: armMeshes.map((m) => m.name), knife: knifeMeshes.map((m) => m.name), camera: cam?.name || null, visible: group.visible,
+      layers: layers.map((l) => ({ slot: l.slot, clip: l.clip?.name || null, w: +l.w.toFixed(4), t: +l.t.toFixed(4), time: l.action ? +l.action.time.toFixed(4) : null })),
+    }),
+    dispose() {
+      setGold(false);
+      mixer.stopAllAction();
+      for (const c of allClips) mixer.uncacheClip(c);
+      mixer.uncacheRoot(scene);
+      const mats = new Set(), texs = new Set();
+      for (const m of meshes) {
+        m.geometry?.dispose();
+        if (m.isSkinnedMesh) m.skeleton?.dispose();
+        for (const x of [].concat(m.material)) if (x) mats.add(x);
+      }
+      for (const x of mats) { for (const v of Object.values(x)) if (v && v.isTexture) texs.add(v); x.dispose(); }
+      for (const t of texs) t.dispose();
+      group.removeFromParent();
+    },
+  };
+}

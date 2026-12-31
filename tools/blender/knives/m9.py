@@ -20,7 +20,10 @@ vc.init(ANIM, KEY)
 GRIP_BASE = rot3([(0, 1, 0), (0, 0, 1), (1, 0, 0)])
 M9_PIVOT_Z = -0.042   # balance point, just behind the guard (model coordinates)
 # (name, parent, bone length or 0, socket)
-BONES = [('M9_Root', 'Weapon', 0, False), ('M9_BladeBase', 'M9_Root', 0, True), ('M9_Tip', 'M9_Root', 0, True)]
+# M9_Ref: non-deforming reference socket at the wrist that keeps the IDLE hand orientation (camera space) whatever the
+# hand does, so a foley metric can measure how far the hand has turned away from the grip pose (angle M9_Ref : Hand)
+BONES = [('M9_Root', 'Weapon', 0, False), ('M9_BladeBase', 'M9_Root', 0, True), ('M9_Tip', 'M9_Root', 0, True),
+         ('M9_Ref', 'Weapon', 0, True)]
 SOCKETS = [
     ('M9_BladeBase', 'M9_Root', sp((0, 0.004, -0.06), (0, 0, M9_PIVOT_Z))),
     ('M9_Tip', 'M9_Root', sp((0, 0.006, -0.238), (0, 0, M9_PIVOT_Z))),
@@ -29,8 +32,12 @@ BLADE_PTS = ['M9_BladeBase', 'M9_Tip']
 CHANNELS = {}  # extra channels (name: default) on top of vm_common.CHANNELS
 
 
+REF_R = eul(vc.A['poses']['M9_idle']['rot'])
+
+
 def solve_knife(W, p, Hm, Wp):
     W['M9_Root'] = knife_float(W, Wp, Hm, (0, 0, vc.S * M9_PIVOT_Z), p, p.get('flipAxis', vc.A['flipAxis'][KEY]))
+    W['M9_Ref'] = tr(Hm.to_translation()) @ REF_R
 
 
 def build_knife(kit):

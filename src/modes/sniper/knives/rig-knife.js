@@ -68,7 +68,13 @@ export async function createRigKnife(opts) {
     }
   });
   for (const m of oldMats) m.dispose();
-  const knifeMeshes = (opts.knifeMeshNames || []).map((n) => rig.getObjectByName(n)).filter(Boolean);
+  // knife parts by name. A part with several materials loads as a Group of meshes (one per material), so collect every
+  // mesh under each named part (never the skinned arm): gold and the composition checks act on what is drawn.
+  const knifeMeshes = [...new Set((opts.knifeMeshNames || []).flatMap((n) => {
+    const o = rig.getObjectByName(n), out = [];
+    o?.traverse((x) => { if (x.isMesh && !x.isSkinnedMesh) out.push(x); });
+    return out;
+  }))];
   const armMeshes = meshes.filter((m) => m.isSkinnedMesh);
 
   // bones the procedural layers edit after the mixer (their keyed values are restored before every mixer update)

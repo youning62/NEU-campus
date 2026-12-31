@@ -216,7 +216,11 @@ export function createKnifeAudioEngine(ac, dst, opts = {}) {
       for (const e of clip.events) { if (e.snd === 'hit') continue; const h = play(e.snd, t0 + (e.t + (offset[e.snd] || 0)) / timeScale, { knife: clip.knife, dur: e.dur / timeScale, rate: timeScale, ...e }); if (h) hs.push(h); }
       return hs;
     },
-    stats() { const now = ac.currentTime; return { ...st, active: voices.filter((v) => !v.cancelled && v.start <= now && v.end > now).length, pending: voices.filter((v) => !v.cancelled && v.start > now).length, voices: voices.length, missing: { ...st.missing } }; },
+    // active = voices sounding now (at most maxVoices); fading = stolen voices still in their stealFadeMs fade-out
+    stats() {
+      const now = ac.currentTime, on = (v) => !v.cancelled && v.start <= now && v.end > now;
+      return { ...st, active: voices.filter((v) => on(v) && !v.stolen).length, fading: voices.filter((v) => on(v) && v.stolen).length, pending: voices.filter((v) => !v.cancelled && v.start > now).length, voices: voices.length, missing: { ...st.missing } };
+    },
     /** silence everything at once (mode exit) */
     stopAll() { const now = ac.currentTime; for (const v of voices) { if (v.start > now) cancel(v); else steal(v, now); } },
     dispose() { this.stopAll(); try { bus.disconnect(); dry.disconnect(); wet.disconnect(); conv.disconnect(); } catch { /* */ } },
