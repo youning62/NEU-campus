@@ -1,6 +1,6 @@
 # NEU Boston Campus — 3D explorable game · HANDOFF
 
-> ## ★ CURRENT STATE — branch `rollback/approved` (updated 2026-12-30)
+> ## ★ CURRENT STATE — branch `rollback/approved` (updated 2026-12-31)
 > **Read this box first.** `main` is frozen at `df477ad` and must NOT be pushed or force-pushed until the owner
 > tests and confirms. The facade campaign was rolled back; its work is archived on `archive/main-with-facades-2026-12-24`.
 > All current work lands on **`rollback/approved`**. The owner writes Chinese; reply in Chinese.
@@ -17,7 +17,8 @@
 >
 > **Shipped test builds (sent to the owner)**: v10 (ground surfaces), v11 (photoreal render pass), v12 (Mother Church),
 > v12k (v12 + ISEC bridge north-end fix + Campus Kart mode), v13 (v12k + Sculpture Park redesign + Campus Kart v2 +
-> Sniper Duel mode), v14 (v13 + rail-side sky-slab fix + kart item odds v3). Package = `node tools/build.mjs --out=<dir>`, then
+> Sniper Duel mode), v14 (v13 + rail-side sky-slab fix + kart item odds v3), v15 (v14 + Sniper Duel airdrop).
+> Package = `node tools/build.mjs --out=<dir>`, then
 > zip `dev.html` (renamed `index.html`) + `game.js` + `style.css` + a Chinese `说明.txt`. Zip with the UTF-8 filename
 > flag (Python `zipfile`, not Info-ZIP) or Windows shows garbled names; the owner must extract before opening.
 >
@@ -47,14 +48,20 @@
 >     F9 debug panel shows the tier and every filter reason. Interpretations in the README (owner to confirm).
 >   - `?mode=sniper` Sniper Duel (`src/modes/sniper/`, README.md there). Arena Krentzman Quad (`arena-test.js`),
 >     bots, WebRTC manual codes (STUN `stun.cloudflare.com`, override `?stun=`, no TURN), host-authoritative hits.
+>     Airdrop (`src/modes/sniper/airdrop/`, every number in `airdropConfig.ts`, `?airdrop=0` or the lobby toggle, F9
+>     panel): crate + parachute + 4 cover boards, 1 s ring pickup, 4 items (Heavy / Pulse / Sky Pack / Shadow Sprint,
+>     id `shadow_blade`), score target (bounty 2). Hooks in the other sniper files are marked `// [airdrop]`;
+>     interpretations for the owner to confirm in `airdrop/NOTES.md`.
 >   - Their Playwright tests live in local scratch (`.agent/kart/test.mjs` 80 checks, `.agent/sniper/test.mjs`
->     38 checks); both drive the modes through `window.__kart` / `window.__sniper`.
+>     38 checks, `.agent/sniper/test-airdrop.mjs` 90 checks); they drive the modes through `window.__kart` /
+>     `window.__sniper` (`window.__sniper.airdrop` for the airdrop).
 > - Campus vegetation & zone editor: `tools/veg-editor/` (offline single HTML in `dist/`, format in `FORMAT.md`).
 >
 > **In progress (not committed)**: Sniper Duel knives v2 (rigged GLB viewmodel under `assets/modes/sniper/`, keyframed
 > deploy/inspect with frame-synced foley, cancelable state machine, 5-round rifle magazine, Q last weapon, Tab
-> scoreboard) in the main worktree; Sniper Duel Airdrop mechanic in a separate worktree (`<scratch>/ad`, based on
-> 1793239, to be ported onto the knives result; hooks marked `// [airdrop]`).
+> scoreboard) in the main worktree, now being integrated on top of the airdrop commit: it replaces the
+> `// [airdrop-shim]` stand-ins (`viewmodel.weaponRoot()`, `a.animSpeed`, `input.setOverride`) with the real API and
+> must keep `test.mjs` + `test-airdrop.mjs` all-pass.
 >
 > **Open items**: Columbus garage footbridge west stair (needs 3 owner photos), court-28 island bed too high,
 > some steep slopes, Blackman NE stoop plate, low preset has no new materials, Mother Church close-up costs ~+20 % on high.

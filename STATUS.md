@@ -1,9 +1,11 @@
 # STATUS (heartbeat: update on every push)
-LAST_PUSH_UTC: 2026-12-30
+LAST_PUSH_UTC: 2026-12-31
 MAIN_STATE: FROZEN at df477ad   # all work on branch rollback/approved; see the CURRENT STATE box in HANDOFF.md
 PUSHED_BY: lane A (rollback/approved)
 
 ## Progress
+- 2026-12-31: Sniper Duel airdrop merged (crate / cover boards / 4 items / score target; tests 90 + 38 all-pass on
+  a clean build); v15 test build packaged. In progress: Sniper knives v2 integration (main worktree).
 - 2026-12-30 (later): rail-side sky-slab fix (ez-drape quantized-position wrap) + kart odds v3 committed; v14 test build
   packaged. In progress: Sniper knives v2 (main worktree), Sniper Airdrop (separate worktree, to be ported).
 - 2026-12-30 (rollback/approved): Sculpture Park redesign, Campus Kart v2 and Sniper Duel committed; v13 test build packaged
