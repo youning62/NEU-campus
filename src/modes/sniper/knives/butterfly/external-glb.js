@@ -101,6 +101,7 @@ export async function createExternalButterfly({ THREE, renderer, bytes, source =
   const profClip = prof ? gltf.animations.find((c) => c.name === prof.clip) : null;
   if (!cam && prof?.eye) camInv.makeTranslation(-prof.eye[0], -prof.eye[1], -prof.eye[2]);
   const armMeshRe = prof?.armMesh ? new RegExp(prof.armMesh, 'i') : null;
+  if (prof?.resample > 1) for (const c of gltf.animations) resampleClip(THREE, c, prof.resample, prof.resampleRe ? new RegExp(prof.resampleRe) : null);
   const ARM_BONE_RE = /mixamorig|shoulder|forearm|clavicle|upperarm/i;
 
   // ---- meshes: arms vs knife, materials, lights
@@ -127,6 +128,9 @@ export async function createExternalButterfly({ THREE, renderer, bytes, source =
   const findNode = (re, bonesOnly = false) => { let hit = null; scene.traverse((o) => { if (!hit && (!bonesOnly || o.isBone) && re.test(o.name)) hit = o; }); return hit; };
   const tip = findNode(/tip/i);
   const hand = findNode(/hand(?!le)/i, true);
+
+  // ---- speed trails on the knife parts (blade tip, handle ends): fading ribbons where a part moves fast
+  const trails = prof?.trails ? createTrails(THREE, knifeMeshes, group, prof.trails) : null;
 
   // ---- clips -> slots
   const slotOf = {};
@@ -248,7 +252,7 @@ export async function createExternalButterfly({ THREE, renderer, bytes, source =
   function update(dt, input, own) {
     const kn = input.kn, animSpeed = input.animSpeed ?? 1;
     group.visible = !own.hidden; // the own rig decides when the knife is on screen (stow / show)
-    if (own.hidden) { st.shown = false; st.stowing = false; return; }
+    if (own.hidden) { st.shown = false; st.stowing = false; trails?.reset(); return; }
     applyTrim();
     if (!st.shown) { st.shown = true; st.stowing = false; transition(slotFor(kn), 0, { t0: simTime(kn, input.tExtra, animSpeed) * speed() }); st.seq = kn.seq; }
     else if (input.want !== 'knife') { if (!st.stowing) { st.stowing = true; transition('deploy', (TUNE.blend.switch ?? 0.06) / animSpeed, { paused: true, live: false }); } }
@@ -266,6 +270,7 @@ export async function createExternalButterfly({ THREE, renderer, bytes, source =
     }
     mixer.update(0);
     if (armMode === 'own_arms' && own.bones) retarget(own);
+    trails?.update(dt, config);
   }
 
   // ---- gold (knife meshes only, originals restored exactly) + arm mode
@@ -384,6 +389,7 @@ export async function createExternalButterfly({ THREE, renderer, bytes, source =
     }),
     dispose() {
       setGold(false);
+      trails?.dispose();
       mixer.stopAllAction();
       for (const c of allClips) mixer.uncacheClip(c);
       mixer.uncacheRoot(scene);
@@ -397,5 +403,104 @@ export async function createExternalButterfly({ THREE, renderer, bytes, source =
       for (const t of texs) t.dispose();
       group.removeFromParent();
     },
+  };
+}
+
+/**
+ * resample a clip's tracks k times denser with a Catmull-Rom curve through the keys (quaternions: component-wise on
+ * the same hemisphere, renormalised): a fast flip keyed at 30 Hz then moves along a smooth arc instead of straight
+ * chords between keys. Only tracks whose node name matches `re` (all when null); scale tracks stay as they are.
+ */
+export function resampleClip(THREE, clip, k, re = null) {
+  k = Math.max(1, Math.round(k));
+  clip.tracks = clip.tracks.map((tr) => {
+    const node = tr.name.slice(0, tr.name.lastIndexOf('.')), prop = tr.name.slice(tr.name.lastIndexOf('.') + 1);
+    if ((re && !re.test(node)) || prop === 'scale' || tr.times.length < 3) return tr;
+    const isQ = prop === 'quaternion', n = tr.times.length, w = isQ ? 4 : 3, src = tr.values;
+    if (src.length !== n * w) return tr;
+    const v = Float32Array.from(src);
+    if (isQ) for (let i = 1; i < n; i++) { // keep neighbours on one hemisphere
+      let d = 0; for (let c = 0; c < 4; c++) d += v[i * 4 + c] * v[(i - 1) * 4 + c];
+      if (d < 0) for (let c = 0; c < 4; c++) v[i * 4 + c] = -v[i * 4 + c];
+    }
+    const m = (n - 1) * k + 1, times = new Float32Array(m), out = new Float32Array(m * w);
+    const at = (i, c) => v[Math.min(n - 1, Math.max(0, i)) * w + c];
+    for (let i = 0; i < n - 1; i++) {
+      for (let j = 0; j < k; j++) {
+        const t = j / k, o = (i * k + j) * w, t2 = t * t, t3 = t2 * t;
+        times[i * k + j] = tr.times[i] + (tr.times[i + 1] - tr.times[i]) * t;
+        for (let c = 0; c < w; c++) {
+          const p0 = at(i - 1, c), p1 = at(i, c), p2 = at(i + 1, c), p3 = at(i + 2, c);
+          out[o + c] = 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
+        }
+        if (isQ) { const l = Math.hypot(out[o], out[o + 1], out[o + 2], out[o + 3]) || 1; for (let c = 0; c < 4; c++) out[o + c] /= l; }
+      }
+    }
+    times[m - 1] = tr.times[n - 1]; for (let c = 0; c < w; c++) out[(m - 1) * w + c] = v[(n - 1) * w + c];
+    const T = isQ ? THREE.QuaternionKeyframeTrack : THREE.VectorKeyframeTrack;
+    return new T(tr.name, times, out);
+  });
+  return clip;
+}
+
+/**
+ * speed trails: for each knife bone listed in opts.bones (regex), a ribbon from 45 % of the part's length to its far
+ * end, made of the last opts.samples frame positions; each strip is lit by the part's speed there (off below
+ * opts.v0 m/s, full at opts.v1), fading with age. Drawn additively, no depth write, in the viewmodel group's space.
+ */
+function createTrails(THREE, knifeMeshes, group, opts) {
+  const N = Math.max(3, opts.samples || 10), v0 = opts.v0 ?? 1.2, v1 = opts.v1 ?? 4.5, gain = opts.gain ?? 0.55, life = opts.life ?? 0.1;
+  const re = new RegExp(opts.bones || 'Navaja|Mango', 'i');
+  const parts = [];
+  for (const mesh of knifeMeshes) {
+    if (!mesh.isSkinnedMesh) continue;
+    const sk = mesh.skeleton, pos = mesh.geometry.attributes.position, si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight;
+    if (!pos || !si || !sw) continue;
+    sk.bones.forEach((bone, j) => {
+      if (!re.test(bone.name)) return;
+      const toBone = sk.boneInverses[j].clone().multiply(mesh.bindMatrix);
+      let far = null, best = 0; const p = new THREE.Vector3();
+      for (let i = 0; i < pos.count; i++) {
+        let w = 0; for (let c = 0; c < 4; c++) if (si.getComponent(i, c) === j) w += sw.getComponent(i, c);
+        if (w < 0.6) continue;
+        p.fromBufferAttribute(pos, i).applyMatrix4(toBone);
+        const d = p.length(); if (d > best) { best = d; far = p.clone(); }
+      }
+      if (far && best > 0.02) parts.push({ bone, a: far.clone().multiplyScalar(0.45), b: far, hist: [] });
+    });
+  }
+  if (!parts.length) return null;
+  const geo = new THREE.BufferGeometry();
+  const per = (N - 1) * 6, P = new Float32Array(parts.length * per * 3), C = new Float32Array(parts.length * per * 3);
+  geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('color', new THREE.BufferAttribute(C, 3));
+  const col = new THREE.Color(opts.color || '#cfe6ff');
+  const mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false });
+  const mesh = new THREE.Mesh(geo, mat); mesh.name = 'butterfly-ext-trails'; mesh.frustumCulled = false; mesh.renderOrder = 5;
+  group.add(mesh);
+  const inv = new THREE.Matrix4(), A = new THREE.Vector3(), B = new THREE.Vector3();
+  return {
+    reset() { for (const q of parts) q.hist.length = 0; geo.setDrawRange(0, 0); },
+    update(dt, config) {
+      if (config?.knifeTrails === false || dt <= 0) { geo.setDrawRange(0, 0); return; }
+      group.updateWorldMatrix(true, true); inv.copy(group.matrixWorld).invert();
+      let k = 0;
+      for (const q of parts) {
+        A.copy(q.a).applyMatrix4(q.bone.matrixWorld).applyMatrix4(inv); B.copy(q.b).applyMatrix4(q.bone.matrixWorld).applyMatrix4(inv);
+        const prev = q.hist[0];
+        const sp = prev ? B.distanceTo(prev.b) / dt : 0;
+        for (const h of q.hist) h.age += dt;
+        q.hist.unshift({ a: A.clone(), b: B.clone(), age: 0, s: Math.min(1, Math.max(0, (sp - v0) / (v1 - v0))) });
+        const maxAge = Math.max(life, dt * 1.5); // the trail lasts ~0.1 s (at least one segment when the frame rate is low)
+        while (q.hist.length > 1 && (q.hist.length > N || q.hist[q.hist.length - 1].age > maxAge)) q.hist.pop();
+        for (let i = 0; i + 1 < q.hist.length; i++) {
+          const h0 = q.hist[i], h1 = q.hist[i + 1];
+          const f0 = gain * h0.s * (1 - h0.age / maxAge), f1 = gain * h0.s * Math.max(0, 1 - h1.age / maxAge); // fade with age
+          const quad = [[h0.a, f0 * 0.15], [h0.b, f0], [h1.b, f1], [h0.a, f0 * 0.15], [h1.b, f1], [h1.a, f1 * 0.15]];
+          for (const [v, f] of quad) { P[k * 3] = v.x; P[k * 3 + 1] = v.y; P[k * 3 + 2] = v.z; C[k * 3] = col.r * f; C[k * 3 + 1] = col.g * f; C[k * 3 + 2] = col.b * f; k++; }
+        }
+      }
+      geo.setDrawRange(0, k); geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
+    },
+    dispose() { mesh.removeFromParent(); geo.dispose(); mat.dispose(); },
   };
 }

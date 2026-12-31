@@ -98,6 +98,11 @@
 >     drive the modes through `window.__kart` / `window.__sniper` (`window.__sniper.airdrop` for the airdrop).
 > - Campus vegetation & zone editor: `tools/veg-editor/` (offline single HTML in `dist/`, format in `FORMAT.md`).
 >
+> **Butterfly (v18c)**: OUR arm stays on screen (owner: arms must not change): `butterflyArmMode` own_arms retargets the
+> model's knife hand onto our arm (IK + knuckle-frame hand match + finger directions) and moves the model so its knife sits
+> in our hand; inspect = model 8.67-12.31 s (owner's pick); 4x spline resample + speed trails for the flips (owner: show
+> the flung inertia). M9 spin draw + unique light/heavy per knife: agents in progress (v18d).
+>
 > **Butterfly = owner-supplied model (2026-12-31, v18b)**: `assets/models/butterfly_knife.glb` = "FPS butterfly knife" by
 > BURNER (Sketchfab, CC-BY-4.0, credit in `research/ATTRIBUTION.md` + sniper README + package 说明.txt; keep the credit).
 > One 33.5 s take, cut by time through `externalGlb.profiles` in the butterfly `anim.json` (loader:

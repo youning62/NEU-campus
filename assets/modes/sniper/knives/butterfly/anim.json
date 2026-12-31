@@ -2798,7 +2798,17 @@
       ]
      }
     },
-    "hand": "right"
+    "hand": "right",
+    "resample": 4,
+    "resampleRe": "Navaja|Mango|Seguro|Right",
+    "trails": {
+     "bones": "Navaja|Mango",
+     "samples": 10,
+     "v0": 1.2,
+     "v1": 4.5,
+     "gain": 0.55,
+     "color": "#cfe6ff"
+    }
    }
   ]
  }

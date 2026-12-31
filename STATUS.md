@@ -4,6 +4,8 @@ MAIN_STATE: FROZEN at df477ad   # all work on branch rollback/approved; see the 
 PUSHED_BY: lane A (rollback/approved)
 
 ## Progress
+- 2026-12-31 (v18c): butterfly keeps OUR arm (model arms hidden, its knife hand retargeted onto our arm, the model moved so
+  its knife sits in our hand); inspect = model 8.67-12.31 s; flips resampled 4x (Catmull-Rom) + short speed trails. v18c sent.
 - 2026-12-31 (v18b): butterfly now uses the owner's uploaded model ("FPS butterfly knife" by BURNER, CC-BY-4.0, bundled
   unmodified as assets/models/butterfly_knife.glb, credited). Its single 33.5 s take is cut by time (draw 26.43-27.3, idle
   27.3-30.2 loop, inspect 12.6-17.65, rare 12.6-22.08, light keys 31.93>32.13>32.6, heavy 30.22>30.84>31.5); eye point
