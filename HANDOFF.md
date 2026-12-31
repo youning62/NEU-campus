@@ -18,7 +18,8 @@
 > **Shipped test builds (sent to the owner)**: v10 (ground surfaces), v11 (photoreal render pass), v12 (Mother Church),
 > v12k (v12 + ISEC bridge north-end fix + Campus Kart mode), v13 (v12k + Sculpture Park redesign + Campus Kart v2 +
 > Sniper Duel mode), v14 (v13 + rail-side sky-slab fix + kart item odds v3), v15 (v14 + Sniper Duel airdrop), v16 (v15 +
-> Sniper knives v2 + keymap Q/2/3 knife, Tab scoreboard + random seed per mode start).
+> Sniper knives v2 + keymap Q/2/3 knife, Tab scoreboard + random seed per mode start), v17 (v16 + airdrop timed drops
+> only + airdrop-local RNG).
 > Package = `node tools/build.mjs --out=<dir>`, then
 > zip `dev.html` (renamed `index.html`) + `game.js` + `style.css` + a Chinese `说明.txt`. Zip with the UTF-8 filename
 > flag (Python `zipfile`, not Info-ZIP) or Windows shows garbled names; the owner must extract before opening.
@@ -51,7 +52,9 @@
 >     bots, WebRTC manual codes (STUN `stun.cloudflare.com`, override `?stun=`, no TURN), host-authoritative hits.
 >     Airdrop (`src/modes/sniper/airdrop/`, every number in `airdropConfig.ts`, `?airdrop=0` or the lobby toggle, F9
 >     panel): crate + parachute + 4 cover boards, 1 s ring pickup, 4 items (Heavy / Pulse / Sky Pack / Shadow Sprint,
->     id `shadow_blade`), score target (bounty 2). Hooks in the other sniper files are marked `// [airdrop]`;
+>     id `shadow_blade`), score target (bounty 2), timed drops only (45–60 s; the stalemate trigger is off,
+>     `spawn.stalemateSec` 0), every airdrop roll from its own RNG (crypto-seeded, or the mode RNG with `?sniperseed`).
+>     Hooks in the other sniper files are marked `// [airdrop]`;
 >     interpretations for the owner to confirm in `airdrop/NOTES.md`.
 >     Knives v2: rigged first-person arm + M9 / butterfly / karambit (`tools/blender/sniper_viewmodel.py` ->
 >     `assets/modes/sniper/sniper-viewmodel.glb`; `knife-anim.json` is the single source for clips, foley events and
@@ -60,13 +63,13 @@
 >     (from the rifle the last knife, on a knife the next one), hold Tab (or `) scoreboard. Tuning panel `?knifetune=1`,
 >     guide in the sniper README (调参指南). The mode seeds its RNG randomly unless `?sniperseed=N` (tests pass one).
 >   - Their Playwright tests live in local scratch (`.agent/kart/test.mjs` 80 checks, `.agent/sniper/test.mjs`
->     67 checks, `.agent/sniper/test-airdrop.mjs` 90 checks, knife harness `.agent/sniper/kvh/` 118 checks); they
+>     67 checks, `.agent/sniper/test-airdrop.mjs` 95 checks, knife harness `.agent/sniper/kvh/` 118 checks); they
 >     drive the modes through `window.__kart` / `window.__sniper` (`window.__sniper.airdrop` for the airdrop).
 > - Campus vegetation & zone editor: `tools/veg-editor/` (offline single HTML in `dist/`, format in `FORMAT.md`).
 >
-> **In progress (not committed)**: airdrop follow-up from the owner's v15 play (timed drops only: stalemate trigger
-> off; airdrop-local RNG so the 4 items are uniform and differ per match), done by the airdrop agent in the `fx`
-> worktree, to be ported onto rollback/approved with the updated `test-airdrop.mjs`.
+> **In progress**: nothing. Waiting on the owner: per-item looks for the airdrop (3 of 4 items show a gold rifle,
+> which read as "always the gold rifle" in v15; proposal: Pulse red, Sky Pack sky blue), kart odds feedback (D0 gives
+> slip_trap 40 % / straight_proj 30 %; anti-bagging hands out exactly those weak items).
 >
 > **Open items**: Columbus garage footbridge west stair (needs 3 owner photos), court-28 island bed too high,
 > some steep slopes, Blackman NE stoop plate, low preset has no new materials, Mother Church close-up costs ~+20 % on high.
