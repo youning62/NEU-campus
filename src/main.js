@@ -3,6 +3,7 @@ import data from './data/osm.json';
 import { createEngine } from './core/engine.js';
 import { createPlayer } from './core/player.js';
 import { createHUD, NEU_NAMES } from './core/hud.js';
+import { createPerf } from './core/perf.js';
 import { createFootprints } from './core/footprints.js';
 import { MODULES as LEGACY_MODULES } from './world/index.js';
 import { ENTRIES as BUILDING_ENTRIES } from './world/b/_registry.js';
@@ -220,6 +221,9 @@ async function start() {
 
   loading.style.opacity = 0;
   setTimeout(() => loading.remove(), 600);
+  // frame-rate watchdog (src/core/perf.js): automatic step-down on slow machines + the numbers in the settings panel
+  ctx.perf = createPerf(ctx, { q });
+  { const setMode0 = ctx.setMode; ctx.setMode = (...a) => { ctx.perf?.hold(10); return setMode0(...a); }; }
   // Windows: Ctrl+W / Ctrl+F4 close the tab and a page cannot block them, so ask before leaving (a crouch or item key
   // pressed out of habit would otherwise end the game). Not on macOS, where Cmd+W is a deliberate close.
   // ?noleaveguard turns it off.
@@ -288,6 +292,7 @@ async function start() {
       R.shadowMap.needsUpdate = true; ctx.shadowUpdates++;
     }
     ctx.renderer.render(ctx.scene, ctx.camera);
+    ctx.perf?.frame();
     hud.update(dt);
     if (++frames === 3) window.__ready = true;
     requestAnimationFrame(frame);

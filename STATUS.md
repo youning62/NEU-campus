@@ -4,6 +4,9 @@ MAIN_STATE: FROZEN at df477ad   # all work on branch rollback/approved; see the 
 PUSHED_BY: lane A (rollback/approved)
 
 ## Progress
+- 2026-12-31 (night, later still): owner: "Windows 很卡，Mac 不卡". Windows performance patch committed
+  (`src/core/perf.js` watchdog + G-panel numbers, preserveDrawingBuffer only for automation, launcher: Chrome first,
+  own profile, high-performance GPU); v17b Windows test build packaged. Next: knives v3 phase 2.
 - 2026-12-31 (night, later): owner: "Windows 玩不了". Windows keyboard fix committed (Ctrl unbound everywhere: Ctrl+W
   closed the tab while crouch-walking / using a kart item; Windows leave guard) + `tools/pack/pack_win.py` (single-file
   package, Edge launcher, on-screen boot diagnostics); v17 Windows test build packaged from 78480c2 + that patch.

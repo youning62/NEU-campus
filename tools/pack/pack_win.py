@@ -2,8 +2,9 @@
 #   -> <out_dir>/NEU-campus-回溯版-v<version>-Windows测试.zip containing one folder with
 #        index.html     the whole game in ONE file (game.js + style.css inlined, pure ASCII): double-clicking it works
 #                       even straight from inside the zip (Explorer extracts just that file), no missing game.js
-#        开始游戏.bat    opens index.html in Microsoft Edge (else Google Chrome, else the default browser), so a default
-#                       browser in IE / compatibility mode (360, QQ, Sogou ...) cannot break it
+#        开始游戏.bat    opens index.html in Google Chrome (else Microsoft Edge, else the default browser) with a profile of
+#                       its own and --force_high_performance_gpu (the fast graphics chip, no Edge enhanced-security JIT-off),
+#                       so a default browser in IE / compatibility mode (360, QQ, Sogou ...) cannot break it either
 #        说明.txt        the owner's readme (UTF-8 with BOM, CRLF, for Notepad)
 #   index.html also carries a small boot check before the game script (plain ES5, runs in any browser): old browser /
 #   compatibility mode, no WebGL2, software rendering (switches the default preset to Low), script errors while loading,
@@ -131,24 +132,32 @@ BOOT = r'''(function () {
 })();'''
 
 BAT = r'''@echo off
-rem NEU campus test build: opens index.html in Microsoft Edge (else Google Chrome, else the default browser),
-rem so an old default browser in IE / compatibility mode cannot break the game.
+rem NEU campus test build launcher. Opens index.html in Google Chrome (else Microsoft Edge, else the default browser)
+rem in a browser profile of its own (%LOCALAPPDATA%\NEU-campus-game, safe to delete), so that
+rem   --force_high_performance_gpu   always applies: laptops with two graphics chips use the fast one
+rem   a running browser (Edge keeps one in the background) or its "enhanced security" mode (no JavaScript JIT on
+rem   unfamiliar sites, a local file counts as one) cannot slow the game down
+rem and an old default browser in IE / compatibility mode cannot break it.
 setlocal
 set "HERE=%~dp0"
 if not exist "%HERE%index.html" goto notextracted
 set "B="
+set "K="
 set "PF86=%ProgramFiles(x86)%"
-if exist "%PF86%\Microsoft\Edge\Application\msedge.exe" set "B=%PF86%\Microsoft\Edge\Application\msedge.exe"
-if not defined B if exist "%ProgramFiles%\Microsoft\Edge\Application\msedge.exe" set "B=%ProgramFiles%\Microsoft\Edge\Application\msedge.exe"
-if not defined B if exist "%LocalAppData%\Microsoft\Edge\Application\msedge.exe" set "B=%LocalAppData%\Microsoft\Edge\Application\msedge.exe"
-if not defined B if exist "%ProgramFiles%\Google\Chrome\Application\chrome.exe" set "B=%ProgramFiles%\Google\Chrome\Application\chrome.exe"
+if exist "%ProgramFiles%\Google\Chrome\Application\chrome.exe" set "B=%ProgramFiles%\Google\Chrome\Application\chrome.exe"
 if not defined B if exist "%PF86%\Google\Chrome\Application\chrome.exe" set "B=%PF86%\Google\Chrome\Application\chrome.exe"
 if not defined B if exist "%LocalAppData%\Google\Chrome\Application\chrome.exe" set "B=%LocalAppData%\Google\Chrome\Application\chrome.exe"
+if defined B set "K=chrome"
+if not defined B if exist "%PF86%\Microsoft\Edge\Application\msedge.exe" set "B=%PF86%\Microsoft\Edge\Application\msedge.exe"
+if not defined B if exist "%ProgramFiles%\Microsoft\Edge\Application\msedge.exe" set "B=%ProgramFiles%\Microsoft\Edge\Application\msedge.exe"
+if not defined B if exist "%LocalAppData%\Microsoft\Edge\Application\msedge.exe" set "B=%LocalAppData%\Microsoft\Edge\Application\msedge.exe"
+if not defined K if defined B set "K=edge"
 if defined B goto withbrowser
 start "" "%HERE%index.html"
 exit /b 0
 :withbrowser
-start "" "%B%" --new-window "%HERE%index.html"
+set "PROF=%LocalAppData%\NEU-campus-game\%K%"
+start "" "%B%" --user-data-dir="%PROF%" --no-first-run --no-default-browser-check --force_high_performance_gpu --new-window "%HERE%index.html"
 exit /b 0
 :notextracted
 powershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand @PS@

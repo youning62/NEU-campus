@@ -22,6 +22,7 @@ export function createHUD(ctx, player) {
     <div id="settings" class="hidden" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(20,20,22,.94);border-radius:12px;padding:16px 22px;pointer-events:auto;min-width:300px">
       <div style="font-size:18px;font-weight:700;border-bottom:3px solid #c8102e;padding-bottom:8px;margin-bottom:12px">设置 Settings · 画质 Graphics</div>
       <div id="settings-q" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div id="settings-perf" style="font-size:12px;opacity:.8;margin-top:12px;white-space:pre-line;max-width:420px;line-height:1.5"></div>
       <div id="settings-note" style="font-size:12px;opacity:.7;margin-top:10px"><kbd>G</kbd>/<kbd>Esc</kbd> 关闭 Close</div>
     </div>
     <div id="menu" class="hidden">
@@ -166,6 +167,7 @@ export function createHUD(ctx, player) {
       b.textContent = QUALITY_NAMES[q] + (ctx.preset === q ? '  ✓' : '');
       b.style.cssText = `font-size:15px;padding:8px 12px;border-radius:6px;border:none;cursor:pointer;text-align:left;color:#fff;background:${ctx.preset === q ? '#c8102e' : '#2c2c30'}`;
       b.onclick = () => {
+        ctx.perf?.userPicked(); // a hand-picked preset: full resolution, no more automatic steps
         const reload = ctx.setQuality ? ctx.setQuality(q) : [];
         drawSettings();
         ui.toast('画质 Graphics: ' + QUALITY_NAMES[q] + (reload.length ? ' · 部分设置需重新加载 Reload for full effect' : ''));
@@ -173,8 +175,10 @@ export function createHUD(ctx, player) {
       box.appendChild(b);
     }
   }
-  function openSettings() { ui.modalOpen = true; document.exitPointerLock?.(); $('settings').classList.remove('hidden'); drawSettings(); }
-  function closeSettings() { ui.modalOpen = false; $('settings').classList.add('hidden'); }
+  let perfTimer = 0;
+  const drawPerf = () => { const el = $('settings-perf'); if (el) el.textContent = ctx.perf?.describe() || ''; };
+  function openSettings() { ui.modalOpen = true; document.exitPointerLock?.(); $('settings').classList.remove('hidden'); drawSettings(); drawPerf(); clearInterval(perfTimer); perfTimer = setInterval(drawPerf, 1000); }
+  function closeSettings() { ui.modalOpen = false; $('settings').classList.add('hidden'); clearInterval(perfTimer); }
   $('menu-search').addEventListener('input', (e) => buildList(e.target.value));
   window.addEventListener('keydown', (e) => {
     if (e.target && e.target.tagName === 'INPUT') { if (e.code === 'Escape') closeMenu(); return; }

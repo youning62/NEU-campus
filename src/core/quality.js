@@ -60,7 +60,7 @@ export function applyQuality(ctx, name) {
   const prev = ctx.qualitySettings;
   ctx.preset = name; ctx.qualitySettings = P;
   // resolution
-  R.setPixelRatio(Math.min(window.devicePixelRatio || 1, P.pixelRatio) * P.resScale);
+  R.setPixelRatio(Math.min(window.devicePixelRatio || 1, P.pixelRatio) * P.resScale * (ctx.dynScale || 1)); // dynScale: perf.js
   R.setSize(window.innerWidth, window.innerHeight);
   ctx.post?.setSize?.(window.innerWidth, window.innerHeight);
   // shadows: map size (re-allocated on next shadow render); the frustum size is main.js's (reads qualitySettings.shadowDist)

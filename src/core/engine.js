@@ -25,7 +25,10 @@ const LIGHT = {
 LIGHT.high = LIGHT.med;
 
 export function createEngine(canvas, data) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true, stencil: true }); // stencil: ctx.pits ground openings
+  // preserveDrawingBuffer only for automation (Playwright tests / shots read the canvas) or ?pdb: for players it costs a
+  // full-screen copy every frame, which is heavy on Windows (WebGL runs on Direct3D there) and on integrated graphics
+  const preserve = !!navigator.webdriver || new URLSearchParams(location.search).has('pdb');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: preserve, stencil: true }); // stencil: ctx.pits ground openings
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;

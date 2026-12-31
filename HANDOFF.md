@@ -19,8 +19,9 @@
 > v12k (v12 + ISEC bridge north-end fix + Campus Kart mode), v13 (v12k + Sculpture Park redesign + Campus Kart v2 +
 > Sniper Duel mode), v14 (v13 + rail-side sky-slab fix + kart item odds v3), v15 (v14 + Sniper Duel airdrop), v16 (v15 +
 > Sniper knives v2 + keymap Q/2/3 knife, Tab scoreboard + random seed per mode start), v17 (v16 + airdrop timed drops
-> only + airdrop-local RNG), v17 Windows (v17 + the Windows keyboard fix, single-file package: built from 78480c2 +
-> the same patch as the commit "Windows 能玩" on this branch).
+> only + airdrop-local RNG), v17 Windows (v17 + the Windows keyboard fix, single-file package), v17b Windows (+ the
+> Windows performance patch). Both built from 78480c2 + the same patches as the commits "Windows 能玩" and "Windows 卡顿"
+> on this branch.
 > Package = `node tools/build.mjs --out=<dir>`, then `python3 -I tools/pack/pack.py <dir> <ver> <说明.txt> <out>`
 > (`index.html` + `game.js` + `style.css` + a Chinese `说明.txt`) or, for Windows,
 > `python3 -I tools/pack/pack_win.py <dir> <ver> <说明.txt> <out>` (ONE pure-ASCII `index.html` with everything inlined, so
@@ -30,6 +31,12 @@
 > **No Ctrl key bindings anywhere**: on Windows Ctrl+W / Ctrl+F4 close the tab and a page cannot block them (v17 had
 > Ctrl = crouch / kart item / fly down: crouch-walking closed the game). On Windows a beforeunload guard asks before
 > leaving (`?noleaveguard` turns it off).
+> **Performance** (`src/core/perf.js`): `preserveDrawingBuffer` is on only under automation (`navigator.webdriver`) or `?pdb`
+> (for players it cost a full-screen copy per frame, heavy on Windows/Direct3D and integrated graphics). A frame-rate
+> watchdog steps quality down when every 1 s sample of a 4 s window is under 30 fps (Ultra->High, resolution x0.8, Low,
+> x0.75, x0.6; never up; a preset picked in the G panel restores full resolution and stops it; off under automation,
+> `?autoq=0`, or a URL preset; `?autoq=force` for its test). The G panel shows fps, render size, GPU and the auto state.
+> The Windows launcher prefers Chrome, its own profile (`%LOCALAPPDATA%\NEU-campus-game`) and `--force_high_performance_gpu`.
 >
 > **Accepted geometry changes (beyond baseline ee54bb5)**: isec-bridge (guard/panel removal, then the north-end rebuild:
 > continuous deck + stair, separate elevator platform outside the deck, one continuous rail), egan arch moved,
