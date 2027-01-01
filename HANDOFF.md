@@ -121,6 +121,21 @@
 > "严禁锁输入"; this owner request overrides it for attacks during the draw only (switch and inspect stay instant).
 > Smoke (scratchpad windup/smoke.mjs, 26 checks, 0 errors): wind-up 36 / 41 / 52 frames = expected, held button from the
 > rifle never slashes, click after the draw slashes, R ignored, F keeps the wind-up, heavy / E dropped, hold-to-slash works.
+> v19c weapon skins, framework (2027-01-01, sniper; owner: "三把刀每把刀设计二十种皮肤…狙击枪也涉及二十种皮肤…A 级要有击杀特效和音效"):
+> `src/modes/sniper/skins/` (`DESIGN.md` = the design, README section 皮肤 Skins = how to add a theme). 4 weapons (rifle,
+> M9, BF, KB) x 21 looks (默认 + C01-C10 + B01-B05 + A01-A05), the same 20 themes on every weapon, all names and designs
+> original (Boston / campus themes). Weapon only (arms never change); the airdrop gold wins while on and gives the skin
+> back. Finishes = canvas-painted tileable textures on one shared MeshStandardMaterial shader (no UVs needed), warmed up at
+> mode entry (no program compiles at select / draw / inspect / kill). B: animated glow, draw sweep, coloured trail /
+> tracer, equip shimmer. A: + own draw effect and sound, attack / shot layer, special inspect (per-weapon event timeline +
+> flourish), kill effect (world, everyone, from the replicated `hit` event) + banner / feed emblem / edge tint /
+> streak-escalating kill sound (killer only). Picker: key `B` or the lobby button 选择皮肤; saved in localStorage
+> `neu-sniper-skin-<w>`; URL `?skin_rifle=A01&skin_m9=..&skin_bf=..&skin_kb=..`; 20-bit code over the network (hello /
+> input / roster / snapshot slot 22); bots pick seeded skins. Done in v19c: C01-C10, B01 霓虹夜 Neon Night, A01 哈士奇之魂
+> Husky Spirit on all 4 weapons. B02-B05 / A02-A05 are placeholders (`wip: true`), one file each
+> (`themes/b02-glacier.js` .. `themes/a05-hologram.js`, re-exporting `themes/wip.js`) until the content agents land.
+> Checks: 0 console errors, gold precedence, two-page network test, wind-up smoke 26/26 with A01; effects <= +4 draw
+> calls, 0 at rest.
 > v19 kart items (2027-01-01, kart; owner: "卡丁车道具" with the ten-GLB item pack): the files are in
 > `assets/glb/kart/items/` unmodified. `src/modes/kart/itemModels.js` parses them once per visit, alongside the
 > vehicles; a file that fails keeps its placeholder look and is never fatal. Templates are baked and merged per
@@ -203,9 +218,13 @@
 > (the own rig is hidden); not re-run (owner: "不用跑测试了").
 >
 > **In progress**: (1) weapon skins: 20 per knife + 20 for the rifle (owner 2027-01-01: tiers C 10 / B 5 / A 5, C like the
-> classic tactical-shooter finishes, B / A like the hero-shooter premium tiers with effects, A with sound + special inspect;
-> all names and designs original); (2) the area from Snell / Hayden to Ryder / West Village: greenery, trees, roads,
-> kerbs, ground relief, streetscape, building audit (owner: never touch Snell Library or its terrain).
+> classic tactical-shooter finishes, B / A like the hero-shooter premium tiers with effects, A with sound + special inspect
+> + kill effect and sound; all names and designs original): framework, C tier, B01 and A01 are in (v19c); B02-B05 and
+> A02-A05 (with engine additions: dissolve / heat / scan / glitch uniforms, bounce, bolt / ring, surface emission) are
+> being written; (2) the area from Snell / Hayden to Ryder / West Village: greenery, trees, roads, kerbs, ground relief,
+> streetscape, building audit (owner: never touch Snell Library or its terrain). Survey, scope map and plan: sub-areas
+> A-G, Snell exclusion X (never-touch file list), P0 Snell guard (`tools/gate/snellguard.mjs`), P1 shared systems
+> (trees, kerbs / ramps / aprons / surfaces, furniture), P2 Ryder-standard site modules (West Village south first).
 > The `.agent/sniper` tests run on the module API (`knife-suite.mjs`: sound vs motion sync
 > per lock event, blade clearance, karambit ring, butterfly hinges, tip on screen, IDLE framing, FOV, deploy -> inspect
 > gate, return clip, cancel matrix incl. fast F/R and Q spam, rare odds per knife; `http-check.mjs`: local HTTP server,

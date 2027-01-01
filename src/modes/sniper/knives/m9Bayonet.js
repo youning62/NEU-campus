@@ -24,7 +24,7 @@ export const meta = { key: KEY, id: 'm9', clips: ANIM.clips, tune: ANIM.tune };
 
 export function createM9Bayonet() {
   const rootGroup = new THREE.Group(); rootGroup.name = 'knife-m9';
-  let rig = null, goldMat = null, ctxM = null;
+  let rig = null, goldMat = null, ctxM = null, skin = null;
   const mod = {
     meta, id: 'm9', displayName: '刺刀 M9 Bayonet',
     // rig space = camera space (the GLB is authored there); pivot = the idle fist (M9_idle hand position)
@@ -41,10 +41,13 @@ export function createM9Bayonet() {
       rootGroup.add(rig.root);
       mod.sockets = { tip: rig.bones.M9_Tip, bladeBase: rig.bones.M9_BladeBase, hand: rig.bones.Hand };
       mod.knifeMeshes = rig.knifeMeshes; mod.armMeshes = rig.armMeshes;
+      if (skin) rig.setSkin(skin); // [skins] chosen before the GLB was parsed
     },
     enterState() { /* the rig follows the sim's seq itself */ },
     update(dt, input) { rig?.update({ kn: input.kn, want: input.want, dt, tExtra: input.tExtra, animSpeed: input.animSpeed }); },
     get stowed() { return !rig || rig.stowed; },
+    /** [skins] optional contract member: weapon finish + A-tier flourish (contract.js setSkin) */
+    setSkin(s) { skin = s || null; rig?.setSkin(skin); },
     setGoldenOverride(on, mat = null) {
       if (!rig) return;
       if (on && !mat) mat = goldMat || (goldMat = ctxM('#e8b54a', { metal: 0.85, rough: 0.28 }));

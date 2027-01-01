@@ -83,7 +83,8 @@ export const HELP_HTML = `<b>狙击对局 Sniper Duel · 操作 Controls</b><br>
 <kbd>R</kbd> 装弹 reload (5 发 rounds) · 刀: 取消动作 knife: cancel · <kbd>F</kbd> 检视 inspect<br>
 <kbd>Tab</kbd> 按住看战绩 hold for the scoreboard (也可 also <kbd>\`</kbd>)<br>
 <kbd>H</kbd> 帮助 help · <kbd>Esc</kbd> 释放鼠标 release mouse · <kbd>M</kbd> 菜单/退出 menu / leave<br>
-<kbd>F7</kbd> 声音 sounds: 枪声 + 三把刀各 10 种风格, 试听 / 选用 · shot + 10 styles per knife, preview / pick`;
+<kbd>F7</kbd> 声音 sounds: 枪声 + 三把刀各 10 种风格, 试听 / 选用 · shot + 10 styles per knife, preview / pick<br>
+<kbd>B</kbd> 皮肤 skins: 四把武器各 21 款外观 · 21 looks per weapon`;
 
 export function createSniperHUD({ onLobby, onEnd, onResume }) {
   const style = document.createElement('style'); style.id = 'sn-style'; style.textContent = CSS; document.head.appendChild(style);
@@ -133,9 +134,13 @@ export function createSniperHUD({ onLobby, onEnd, onResume }) {
     },
     get ammoText() { return els.am.textContent; },
     hurt(amount) { els.vign.style.transition = 'none'; els.vign.style.opacity = Math.min(1, 0.35 + amount / 120); requestAnimationFrame(() => { els.vign.style.transition = 'opacity .6s'; els.vign.style.opacity = 0; }); },
-    feed(killer, victim, tag, mine) {
+    feed(killer, victim, tag, mine, icon = null) {
       const d = document.createElement('div'); if (mine) d.className = 'me';
-      d.textContent = `${killer}  ➜  ${victim}${tag ? '  · ' + tag : ''}`;
+      const rest = `  ➜  ${victim}${tag ? '  · ' + tag : ''}`;
+      if (icon) { // [skins] A-tier kill icon between killer and victim (text nodes only)
+        const im = document.createElement('img'); im.className = 'sk-ico'; im.alt = ''; im.src = icon;
+        d.append(`${killer} `, im, rest);
+      } else d.textContent = `${killer}${rest}`;
       els.feed.prepend(d); while (els.feed.children.length > 5) els.feed.lastChild.remove();
       setTimeout(() => d.remove(), 6000);
     },
@@ -185,6 +190,8 @@ export function createSniperHUD({ onLobby, onEnd, onResume }) {
         <div class="note snd-desc" style="margin-top:2px">${esc(SHOT_STYLES[cfg.shotSound | 0]?.desc || '')}</div>
         <h3>刀声 Knife sound <small style="font-weight:400;opacity:.7">切刀 / 检视 draw / inspect</small></h3>
         ${KNIFE_SOUND_TABS.map((t) => { const cur = cfg.knifeSound?.[t.key] | 0; return `<div class="row"><span>${esc(t.zh)}</span><select class="ksnd" data-knife="${t.key}" title="${esc(t.zh)} 声音风格 sound style">${KNIFE_SOUND_STYLES[t.key].map((x, i) => `<option value="${i}"${i === cur ? ' selected' : ''}>${i + 1}. ${esc(x.zh)} ${esc(x.en)}</option>`).join('')}</select><button data-a="knife-preview" data-knife="${t.key}">▶ 切刀 Draw</button><button class="alt" data-a="knife-panel" data-knife="${t.key}">全部 All (F7)</button></div>`; }).join('')}
+        <h3>皮肤 Skins <small style="font-weight:400;opacity:.7">四把武器各 21 款 · 21 looks per weapon</small></h3>
+        <div class="row"><button data-a="skin-panel">🎨 选择皮肤 Choose skins (B)</button></div>${''/* [skins] */}
         <h3>联机 Online (P2P, 2–4 人)</h3>
         <div class="row"><button data-a="host">创建房间 Create room</button><button class="alt" data-a="join">加入房间 Join room</button>${net.role === 'host' && net.peers > 0 ? '<button class="alt" data-a="more">再邀请一人 Invite another</button><button data-a="netstart">开始联机对局 Start online match</button>' : ''}</div>
         <div class="netbox" style="${net.role ? '' : 'display:none'}">

@@ -119,21 +119,23 @@ export function createCharacterKit() {
     geos.set(k, S);
     return S;
   }
-  // third-person weapons (blocky; same palette idea as the viewmodel)
+  // third-person weapons (blocky; same palette idea as the viewmodel). [skins] sp(): skin part per piece (0 primary,
+  // 1 secondary, 2 accent; skins/material.js 'tp' variant). The default material ignores the attribute.
+  const sp = (g, k) => { g.setAttribute('skinPart', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(k), 1)); return g; };
   const tpSniper = keep(merge([
-    part(new THREE.BoxGeometry(0.07, 0.11, 0.34), '#b0703c', 0, -0.01, 0.17),          // wood stock
-    part(new THREE.BoxGeometry(0.06, 0.07, 0.3), '#3b4048', 0, 0.03, -0.08),           // receiver
-    part(new THREE.BoxGeometry(0.075, 0.075, 0.34), '#2fc27a', 0, 0.02, -0.38),        // handguard
-    part(new THREE.CylinderGeometry(0.017, 0.02, 0.62, 6), '#22252b', 0, 0.035, -0.85, Math.PI / 2),
-    part(new THREE.BoxGeometry(0.045, 0.045, 0.08), '#3b4048', 0, 0.035, -1.18),
-    part(new THREE.CylinderGeometry(0.035, 0.035, 0.32, 8), '#1aa7b8', 0, 0.12, -0.12, Math.PI / 2), // big scope
-    part(new THREE.CylinderGeometry(0.045, 0.045, 0.03, 8), '#ff8a1e', 0, 0.12, -0.29, Math.PI / 2),
-    part(new THREE.BoxGeometry(0.05, 0.07, 0.08), '#ffd23f', 0, -0.03, -0.1),          // magazine
-    part(new THREE.BoxGeometry(0.045, 0.1, 0.05), '#b0703c', 0, -0.06, 0.02, -0.3),    // grip
+    sp(part(new THREE.BoxGeometry(0.07, 0.11, 0.34), '#b0703c', 0, -0.01, 0.17), 0),          // wood stock
+    sp(part(new THREE.BoxGeometry(0.06, 0.07, 0.3), '#3b4048', 0, 0.03, -0.08), 0),           // receiver
+    sp(part(new THREE.BoxGeometry(0.075, 0.075, 0.34), '#2fc27a', 0, 0.02, -0.38), 0),        // handguard
+    sp(part(new THREE.CylinderGeometry(0.017, 0.02, 0.62, 6), '#22252b', 0, 0.035, -0.85, Math.PI / 2), 1),
+    sp(part(new THREE.BoxGeometry(0.045, 0.045, 0.08), '#3b4048', 0, 0.035, -1.18), 1),
+    sp(part(new THREE.CylinderGeometry(0.035, 0.035, 0.32, 8), '#1aa7b8', 0, 0.12, -0.12, Math.PI / 2), 0), // big scope
+    sp(part(new THREE.CylinderGeometry(0.045, 0.045, 0.03, 8), '#ff8a1e', 0, 0.12, -0.29, Math.PI / 2), 2),
+    sp(part(new THREE.BoxGeometry(0.05, 0.07, 0.08), '#ffd23f', 0, -0.03, -0.1), 2),          // magazine
+    sp(part(new THREE.BoxGeometry(0.045, 0.1, 0.05), '#b0703c', 0, -0.06, 0.02, -0.3), 0),    // grip
   ]));
   const tpKnife = keep(merge([
-    part(new THREE.BoxGeometry(0.035, 0.03, 0.12), '#222222', 0, 0, 0.0),
-    part(new THREE.BoxGeometry(0.008, 0.04, 0.2), '#d8dde3', 0, 0.005, -0.16),
+    sp(part(new THREE.BoxGeometry(0.035, 0.03, 0.12), '#222222', 0, 0, 0.0), 1),
+    sp(part(new THREE.BoxGeometry(0.008, 0.04, 0.2), '#d8dde3', 0, 0.005, -0.16), 0),
   ]));
   return {
     mat, segGeos, tpSniper, tpKnife,

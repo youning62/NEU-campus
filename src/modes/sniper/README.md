@@ -27,6 +27,7 @@ A low-poly, goofy sniper-and-knife deathmatch on the NEU campus, in **Krentzman 
 | `Shift` / `F` during 影刃疾走 Shadow Sprint | Dash (instead of walk / inspect), see [Airdrop](#空投-airdrop) |
 | `F9` | Airdrop debug panel |
 | `F7` | Sound panel, tabs **枪声 Shot** (the 10 rifle sound styles: ▶ preview, the shot as in the game, no bolt sound since v18h) and **爪刀 / 蝴蝶刀 / M9** (the 10 sound styles of each knife: ▶ 切刀 the draw, 检视 the inspect), each with 选用 Use. Opened with a knife in hand it shows that knife's tab. Works in the lobby, in a match and in the training range; the mouse is released while it is open (`F7` / `✕` closes it and takes the mouse back, `Esc` closes it). See [枪声 Shot sounds](#枪声-shot-sounds) and [刀声 Knife sounds](#刀声-knife-sounds) |
+| `B` | Skin panel: 21 looks for each of the four weapons with a 3D preview, 选用 Equip (saved, seen by other players). Works in the lobby, in a match and in the training range; the mouse is released while it is open (`B` / `✕` closes it and takes the mouse back, `Esc` closes it). See [皮肤 Skins](#皮肤-skins) |
 | `Backspace` | Training range only: reset (stats to zero, every target and you back on your spot, full magazine) |
 | `Tab` (hold) | Scoreboard (`` ` `` works too). During a match `Tab` belongs to the scoreboard (also under pointer lock); in the lobby it still opens the campus menu. `Tab` never moves the browser focus while the mode is on |
 | `H` | Show/hide the help overlay |
@@ -116,6 +117,67 @@ v19 (owner: "三把刀都给我十种切刀的声音"): every knife has **10 sou
 | 10 | 短促脆响 Dry Snap | The shortest metal snap, almost no tail |
 
 **Levels.** Each style has trims (`lv` in `blade-sounds.js`, `level` in `butterfly-sounds.js`) measured offline (OfflineAudioContext through the game's real audio chain, A-weighted LAmax over 50 ms windows) so switching style does not change the loudness: karambit draw -22 to -23 dBFS (as before v19), M9 draw -25 to -26 (about 5 dB louder than the old low whoosh, so the wind and metal are heard), butterfly clack -29 to -31 (about 5 dB louder than the old plastic clack). The grip sounds keep their own weight (the dull styles land harder). The engine's top roll-off moved from 9.5 to 13 kHz so the crisp partials come through, and it now allows 10 voices at once (long rings overlap in the butterfly inspect). Tuning a style: edit its `p` entry; the mode tables, whoosh and ring recipes are in `foley/kit.js`.
+
+## 皮肤 Skins
+
+Owner 2027-01-01: every weapon gets 20 skins in tiers (C 十把, B 五把, A 五把) on top of today's look, so **21 looks per weapon** for the sniper, the M9, the butterfly and the karambit. Every name, pattern, emblem and effect is our own, built around Boston and the campus; the design brief with all 20 themes is [`skins/DESIGN.md`](skins/DESIGN.md). Skins change the **weapon only**, never the arms, sleeves, gloves or hands.
+
+**Using it.** Press `B` (in the lobby, a match or the training range) or the lobby's **🎨 选择皮肤 Choose skins** button. Tabs 狙击枪 / M9 / 蝴蝶刀 / 爪刀, 21 cards per weapon grouped by tier (tier badge, swatch, 中文 / English name, icons ✦ effects, ♪ sound, ⟳ special inspect, ☠ kill effect). A click shows the card on the 3D turntable on the right, **选用 Equip** (or a double click) keeps it, **▶ 演示 Demo** plays the draw and, for A skins, the special-inspect effects on the turntable. The mouse is released while the panel is open (a single-player round pauses); `B`, `✕` or `Esc` close it. The choice is saved in this browser (`localStorage` keys `neu-sniper-skin-rifle` / `-M9` / `-BF` / `-KB`); `?skin_rifle=` / `?skin_m9=` / `?skin_bf=` / `?skin_kb=` with an id (`C03`, `B01`, `A01`, …, `default`) set it for one visit. Other players see your skin on your third-person weapon (the base finish, with the B / A glow); bots wear a seeded random set (about 15 % default, 50 % C, 23 % B, 12 % A per weapon).
+
+| Tier | Looks | What it has |
+|---|---|---|
+| 默认 Default | 1 | today's look (the original materials: nothing added) |
+| C 经典 Classic | C01–C10 | static finish: procedural texture + roughness / metalness |
+| B 精品 Premium | B01–B05 | animated glow in the finish, a glow sweep + sparks on the draw, a coloured swing trail (knives) / tracer and muzzle flash (rifle), an equip shimmer sound; glow bands run along the weapon during the inspect |
+| A 至臻 Elite | A01–A05 | everything in B plus the theme's own draw effect and sound, a sound layer on every shot / slash, a **special inspect** (effects + sounds on the inspect's own clock and one flourish move, per weapon) and a **kill effect + kill sound** (world effect at the victim for everyone; banner, kill-feed emblem, edge tint and a streak-escalating sound for the killer) |
+
+| id | 中文 | English | status |
+|---|---|---|---|
+| C01–C10 | 石墨哑光, 红砖, 花岗岩, 查尔斯河, 芬斯秋叶, 雪泥迷彩, 绿线, 铜绿, 回火蓝, 赤黑数码 | Graphite Matte, Campus Brick, Kerb Granite, Charles River, Fens Foliage, Slush Camo, Green Line, Copper Patina, Temper Blue, Red-Black Digital | done, all four weapons |
+| B01 | 霓虹夜 | Neon Night | done: black body, pink / cyan neon lines that pulse, pink–cyan trails, pink tracer |
+| A01 | 哈士奇之魂 | Husky Spirit | done: silver-white frosted metal with ice-blue veins; frost wisps on the draw; special inspect: a spectral husky head forms from frost, howls (synthesised) and bursts into ice shards; kill: frost burst, ice shards and the husky spirit rising from the body |
+| B02–B05 | 冰川, 熔岩, 电路, 极光 | Glacier, Magma, Circuit, Aurora | placeholder finishes (`wip`, marked 制作中 WIP in the panel), to be finished from `skins/themes/wip.js` |
+| A02–A05 | 东北风暴, 星海, 熔炉, 全息 | Nor'easter, Stellar Tide, Foundry, Hologram | placeholder finishes with the generic A draw / inspect / kill effects until their theme files are written |
+
+**Special inspect (A).** The normal inspect plays untouched (clips, timings and the owner-approved knife motions); on top of it a per-weapon timeline fires the theme's effects and sounds at clip times, and one flourish keeps the hand on the weapon: the rifle tilts and rolls to show its side and scope (the hands ride along), the M9 rolls a full turn about its blade / grip axis, the karambit spins a full turn round its finger ring, the butterfly keeps the owner's GLB clip and adds a blade-axis roll only while the knife is open (measured from its bones each frame). A full turn ends exactly where it started.
+
+**Rules kept.** The airdrop gold look wins while it is on and gives the skin back afterwards (skins write into the gold swap's remembered slot). The default look costs nothing. Textures are painted once on a canvas (at most 512 × 512, 256 or less for most layers, 128 for third-person weapons), cached per layer and disposed when no look uses them. All skin materials share a handful of shader programs (viewmodel / third-person variant × the base material's flat shading and side), compiled when the mode starts and again once the knife rigs are in (the third-person one in the first campus frames), so selecting a skin, drawing a weapon or opening the panel never compiles. Effects are pooled: one `Points` draw call for the viewmodel and the turntable, one for the world (kill effects) and a tiny normal-blended one for the kill spirit's head (same program), one ribbon for the M9 / karambit trail (the butterfly recolours its own GLB trails), each hidden while empty, so at most +4 draw calls. Measured in the headless test (SwiftShader, 960 × 540): the skin programs cost ~6–11 ms of main-thread time at mode entry; cycling all 21 looks on each weapon, drawing, inspecting and opening the panel compiled **no** new program (`renderer.info.programs` unchanged). Textures with the look on all four weapons (viewmodel, mipmaps included): default 0, C05 +2 / 0.42 MB, B01 +5 / 0.75 MB, A01 +5 / 0.85 MB, four different looks +16 / 3.1 MB; a player's or bot's third-person look adds 1–3 textures of 128 × 128 (~85 KB each). Painting a look takes 30–45 ms once (then cached). Effects: no extra draw call at rest, at most 4 while they play; the husky spirit peaks at about 210 of the 360 viewmodel particles, a kill at 260 of the 480 world particles.
+
+**How it works.**
+| File | What it does |
+|---|---|
+| `skins/registry.js` | Tiers, the four weapons, part maps (weapon material / bone → theme layer role), the theme list, selection (URL / localStorage), the 20-bit network code (4 × 5 bits), the bots' random pick |
+| `skins/themes/*.js` | One file per theme (or tier): `c-tier.js` (C01–C10), `b01-neon-night.js`, `a01-husky-spirit.js`, `wip.js` (placeholders B02–B05, A02–A05) |
+| `skins/paint.js` | Tileable canvas painters: periodic noise, quantile blotches, pixel camo, leaves, waves, bricks, grain, brushed lines, glow lines, veins |
+| `skins/textures.js` | Canvas texture cache: paint once, refcount, upload at once, dispose when unused, byte count |
+| `skins/material.js` | The skin material: `MeshStandardMaterial` + `onBeforeCompile`, object-space triplanar mapping (no UVs needed, sticks to animated parts), roughness / metalness from a mask, two animated glow masks, the draw sweep, inspect run bands, flash, fresnel rim; third-person variant with per-vertex part colours |
+| `skins/apply.js` | Puts skin materials on meshes without fighting overrides (airdrop gold, the knife modules' own gold maps); splits the butterfly GLB's single mesh into parts by bone |
+| `skins/effects.js` | Pooled additive particles (dots, ice shards, sparkles, shape slots that hold a point cloud: the husky spirit), the swing ribbon, the husky head drawing |
+| `skins/inspect.js` | Timeline, windows and the four flourish movers |
+| `skins/killfx.js` | The killer's banner, edge tint and kill-feed emblem |
+| `skins/sound.js` | Registers the shared skin sounds and every theme's sounds on the knife audio engine (key `SKIN`) |
+| `skins/panel.js` | The `B` picker |
+| `skins/system.js` | The runtime: selection, material cache, viewmodel + third-person application, draw / inspect / swing / shot / kill hooks, the turntable, shader warm-up, stats, test hooks |
+
+Hooks in existing files are marked `// [skins]`: `index.js` (creation, per-frame update, the turntable after the viewmodel pass, tracer colours, shot / swing / kill hooks, the skin code in the input / snapshot / roster, bots' random skins, the lobby action, test hooks, dispose), `hud.js` (lobby button, help line, kill-feed icon), `viewmodel.js` (rifle flourish hook, muzzle-flash material), `weapons/sniper.js` (part tags), `characters.js` (third-person part attribute), `fx.js` (tracer colour), the knife modules (`setSkin`, see `knives/contract.js`) and `knives/butterfly/external-glb.js` (trail colours, flourish).
+
+### How to add a theme
+
+1. **Make a file** `skins/themes/<id>-<name>.js` (copy `b01-neon-night.js` for B, `a01-husky-spirit.js` for A) that exports the theme, and put it in `THEMES` in `skins/registry.js` in place of its `wip.js` placeholder. Ids stay `C01`–`C10`, `B01`–`B05`, `A01`–`A05` (the network code stores the index in `SKIN_IDS`).
+2. **Layers.** `layers: { primary, secondary, accent, trim }`. The part maps in `registry.js` (`PART_ROLES`) decide where each goes: primary = the blade / the rifle's stock, handguard, receiver and scope body; secondary = the handle / barrel and rails; accent = guard, inlays / scope rings, bolt knob, magazine; trim = pommel, latch, finger ring / chrome. A missing role falls back trim → accent → secondary → primary. A layer:
+   - `albedo`: `'#hex'` or a painter `(g, S, R) => {}` on an `S × S` 2D canvas; `data`: a painter for the mask texture: **R** = wear / spec mask (0 → `rough[0]`, `metal[0]`; 1 → `rough[1]`, `metal[1]`), **G** / **B** = the two glow masks. Painters must be **tileable** (use `paint.js`: its noise is periodic, `wrap` / `dot` draw wrapped copies) and **deterministic** (use `R`, never `Math.random`).
+   - `size` (px, ≤ 512, default 256), `scale` (tiles per metre on a knife; the rifle uses 0.45 ×), `tint`, `rough: [a, b]`, `metal: [a, b]`, `edge: ['#hex', strength]` (fresnel rim).
+   - `glow: { a, b, ka, kb, pulse: [speedA, waveA, speedB, waveB], k: [minA, maxA, minB, maxB] }`: colours and strengths of glow A / B, pulse speed and a wave travelling from the grip, min / max of the pulse (B / A tiers).
+3. **Effects** (B / A): `fx: { color, color2, trail: [a, b], tracer, flash, sweep, sparks, equipSound, drawSound, draw(ctx), attack, shot, inspectRun }`. Without `draw` the tier's generic draw plays (B: sweep + sparks + shimmer; A: a sparkle stream + `A:draw`). `attack` / `shot` are sound names layered on the chosen knife / rifle sound style.
+4. **Special inspect** (A): `inspect: { rifle, M9, BF, KB }`, each `{ events: [[t, (ctx) => {}], …], flourish: { t0, t1, angle } }`. Times are the inspect's own clock (rifle `sn.t`, 2.6 s; knives `kn.t` in clip seconds). Flourish windows: rifle angle ≈ 0.75 rad (a bump), M9 / karambit a full turn `Math.PI * 2` (ends exactly where it started), butterfly ≈ 0.8 rad, only while the knife is open (it is scaled by the measured openness).
+5. **Kill** (A): `kill: { banner: { zh, en, color, emblem(g, S) }, world(ctx, victimPos, dir), sound: 'name' }`. `world` runs on every client from the replicated kill event (victimPos: chest height, dir: attacker → victim, both fresh vectors); keep it within ~1.5 s and ≤ 120 particles + at most one spirit. `emblem` draws your original badge on an `S × S` canvas (used at 96 px in the banner and 36 px in the kill feed). `sound` plays for the killer only, with `p.streak` 1 → 5+; keep its peak under the shot.
+6. **Sounds**: `registerAudio(engine, key)` with `engine.register(key, '<id>:name', (v, p) => {}, { gain })`. The voice kit `v`: `noise(t, dur, o)`, `tone(t, dur, o)`, `click(t, o)`, `bank(t, o)`, `ac`, `out`, `t`, `pitch`, `rand()`, `track(node, end)` (see `knives/foley/kit.js`). Prefix names with the theme id.
+
+The effect context `ctx` (draw, inspect events, kill): `ctx.vm.emit(o, n)`, `ctx.vm.along(n, o)` (points on the weapon's surface), `ctx.vm.stream(dur, rate, o)`, `ctx.vm.at('tip' | 'grip' | 'front' | 'mid')`, `ctx.vm.spirit(o)` → `{ howl(), burst(), cancel() }` (a shape made of particles in front of the weapon), `ctx.vm.current` (the live spirit), `ctx.world.emit(o, n)`, `ctx.world.spirit(o)` (kill effects: `o.size` is its size seen from about 6 m, each viewer scales it with their own distance so it reads near and far; `o.dot` scales its particles; it carries a glowing head sprite drawn from the same silhouette, normal-blended so it shows on bright walls, `o.ghost: false` leaves it out), `ctx.sweep(dur, k)`, `ctx.flash(k, dur)`, `ctx.sound(name, p)`. Particle options: `pos`, `vel`, `spread`, `jitter`, `life`, `lifeJ`, `size`, `size1` (end size, metres), `color`, `color2` (end colour), `alpha`, `kind` (0 soft dot, 1 ice / glass shard, 2 sparkle), `drag`, `grav`, `swirl`, `fadeIn`. Pools: 360 viewmodel particles, 480 world particles, two spirits each (world spirits also take one of 4 head sprites).
+
+**Test it:** `?skin_m9=A02`, or in the console `__sniper.skins.preview('M9', 'A02')` (viewmodel only, not saved), `__sniper.skins.demo('M9', 'A02')` with the panel open, `__sniper.inspect()`, `__sniper.skins.stats()` (textures / bytes, materials, draw calls, sounds and missing sound names).
+
+**Test hooks** (`window.__sniper.skins`): `list()`, `get(w)`, `set(w, id)` (saved, sent), `preview(w, id | null)`, `stats()`, `demo(w, id)`, `kill(ev, a, v, isMe)`, `panel(on, w)`, `turntable(angle)`, `pack(sel)`.
 
 ## 训练场 Training range
 
@@ -351,6 +413,7 @@ How it works:
 | `?qmode=next` | `Q` cycles the knife types instead of going back to the previous weapon |
 | `?shotsound=1..10` | Rifle sound style for this visit (1 standard … 10 cartoon pop, see [枪声 Shot sounds](#枪声-shot-sounds)); the lobby / `F7` choice is saved instead; default 3 消音器 Suppressed |
 | `?kbsound=1..10` `?bfsound=1..10` `?m9sound=1..10` | Karambit / butterfly / M9 sound style for this visit (see [刀声 Knife sounds](#刀声-knife-sounds)); the lobby / `F7` choice is saved instead; default 1 |
+| `?skin_rifle=` `?skin_m9=` `?skin_bf=` `?skin_kb=` | Skin id for this visit (`default`, `C01`–`C10`, `B01`–`B05`, `A01`–`A05`, see [皮肤 Skins](#皮肤-skins)); the `B` panel's choice is saved instead |
 | `?training=1` or `?sniperauto=training` | Skip the lobby and open the [训练场 Training range](#训练场-training-range) (with `?mode=sniper`) |
 
 ## Changing the arena
@@ -429,6 +492,7 @@ GLBs are imported as bytes (the esbuild `binary` loader is set up for `.glb`) an
 | `audio.js` | Synthesised rifle report in 10 styles (`SHOT_STYLES`: noise, oscillators, filters; shared space buses: quad reverb + slap, hall, room, valley echoes, canyon slaps, ping-pong, chip echo), each with its bolt; previews that fade the previous one; hit / kill confirms, reload, knife sounds; an offline render lab for tests |
 | `sound-panel.js` | The `F7` sound panel: tabs 枪声 (10 rifle styles) and 爪刀 / 蝴蝶刀 / M9 (10 knife sound styles each), preview / use |
 | `knives/foley/` | Knife sound styles (v19): `index.js` (lists, defaults, URL / storage keys), `blade-sounds.js` (karambit + M9, the same ten), `butterfly-sounds.js` (ten metal clacks), `kit.js` (struck metal, whoosh + whistle, singing blade, scrape, grip, level trims) |
+| `skins/` | Weapon skins (see [皮肤 Skins](#皮肤-skins)): `system.js` runtime, `registry.js` tiers / part maps / themes / network code, `themes/` one file per theme, `material.js` triplanar skin shader, `paint.js` + `textures.js` canvas textures, `effects.js` particles / trail, `inspect.js` special inspect, `killfx.js` kill banner, `sound.js`, `panel.js` the `B` picker, `DESIGN.md` |
 | `training.js` | 训练场 Training range: stats, the panel (reset, endless ammo, strafe speed), distance labels, ground marks |
 | `hud.js` | DOM HUD, scope overlay, lobby (with the shot sound row and the training range), scoreboard, results |
 | `airdrop/index.js` | Airdrop mechanic: rhythm, spawn / land / pickup, items, death drops, scoring hooks, net state, F9 panel actions, test hooks |

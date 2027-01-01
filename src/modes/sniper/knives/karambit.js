@@ -35,7 +35,7 @@ export function createKarambit() {
   // metrics) is the rig inside it, so the layer never shows up in rig-space measurements
   const facingGroup = new THREE.Group(); facingGroup.name = 'knife-karambit-facing'; facingGroup.matrixAutoUpdate = false;
   rootGroup.add(facingGroup);
-  let rig = null, goldMat = null, ctxM = null, cfg = null;
+  let rig = null, goldMat = null, ctxM = null, cfg = null, skin = null; // [skins] skin
   const localOpts = { ...OPTION_DEFAULTS }; // options set before load() hands over the live config
   const opts = () => cfg || localOpts;
   const face = { w: -1, snap: false };      // facing blend weight (0 forward_left .. 1 right), -1 = not started
@@ -102,10 +102,13 @@ export function createKarambit() {
       facingGroup.add(rig.root);
       mod.sockets = { tip: rig.bones.KB_Tip, bladeBase: rig.bones.KB_BladeBase, ring: rig.bones.Karambit_Root, hand: rig.bones.Hand };
       mod.knifeMeshes = rig.knifeMeshes; mod.armMeshes = rig.armMeshes;
+      if (skin) rig.setSkin(skin); // [skins] chosen before the GLB was parsed
     },
     enterState(state, prev, info) { if (info?.fresh) face.snap = true; /* the rig follows the sim's seq itself */ },
     update(dt, input) { rig?.update({ kn: input.kn, want: input.want, dt, tExtra: input.tExtra, animSpeed: input.animSpeed }); },
     get stowed() { return !rig || rig.stowed; },
+    /** [skins] optional contract member: weapon finish + A-tier flourish (contract.js setSkin) */
+    setSkin(s) { skin = s || null; rig?.setSkin(skin); },
     setGoldenOverride(on, mat = null) {
       if (!rig) return;
       if (on && !mat) mat = goldMat || (goldMat = ctxM('#e8b54a', { metal: 0.85, rough: 0.28 }));

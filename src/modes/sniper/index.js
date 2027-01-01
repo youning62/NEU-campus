@@ -12,6 +12,8 @@
 //   ?shotsound=1..10 (rifle sound style for this visit; the F7 panel / lobby choice is saved in localStorage),
 //   ?kbsound= / ?bfsound= / ?m9sound=1..10 (karambit / butterfly / M9 sound style for this visit, same saving),
 //   ?sniperauto=training or ?training=1 (skip the lobby: straight into the 训练场 training range, training.js).
+// B: skin panel (skins/, see README 皮肤 Skins), in the lobby, a match or training; ?skin_rifle= / ?skin_m9= / ?skin_bf= /
+//   ?skin_kb=C03|B01|A01.. (this visit; the panel's choice is saved in localStorage neu-sniper-skin-<weapon>). [skins]
 // F7: sound panel (sound-panel.js), in the lobby, a match or training: tabs 枪声 (the 10 rifle styles of audio.js) and
 //     爪刀 / 蝴蝶刀 / M9 (the 10 sound styles of each knife, knives/foley/index.js: ▶ the draw 切刀, the inspect 检视, pick).
 // Simulation: fixed 60 Hz steps (seeded RNG -> deterministic tests); the camera / viewmodel sample with the
@@ -40,6 +42,7 @@ import { createTraining, TRAIN_RESPAWN } from './training.js';
 import { createSniperHUD } from './hud.js';
 import { rng, clamp, damp, lerp } from './anim.js';
 import { createAirdrop } from './airdrop/index.js'; // [airdrop]
+import { createSkinSystem } from './skins/system.js'; // [skins]
 
 export const MODE_NAME = '狙击对局 Sniper Duel';
 const H = 1 / 60, RESPAWN = 3, SNAP_DT = 0.05, INPUT_DT = 1 / 30, INTERP = 0.1;
@@ -154,7 +157,7 @@ export function enter(ctx, opts = {}) {
 
   // viewmodel pass: drawn right after the campus frame (works with or without the post chain)
   const prevRender = renderer.render;
-  const renderHook = (s, c) => { const r = prevRender(s, c); if (S && S.renderHook === renderHook && s === scene && c === camera && renderer.getRenderTarget() === null) vm.render(renderer); return r; };
+  const renderHook = (s, c) => { const r = prevRender(s, c); if (S && S.renderHook === renderHook && s === scene && c === camera && renderer.getRenderTarget() === null) { vm.render(renderer); S.skins?.renderPreview(renderer); } return r; }; // [skins] the picker's turntable after the viewmodel
   renderer.render = renderHook;
   const onResize = () => vm.resize();
   window.addEventListener('resize', onResize);
@@ -200,6 +203,13 @@ export function enter(ctx, opts = {}) {
     initialTab: () => (me.weapon === 'knife' ? KNIFE_KEYS[me.knife] : null),
     canLock: () => !!S && S.phase === 'play' && me.alive, lock: lockPointer, isBlocked: () => !ctx.mode || !!ctx.ui?.modalOpen,
   });
+  // [skins] weapon skins (skins/): B / lobby picker, viewmodel + third-person finishes, effects, A-tier kill effects.
+  // Skin programs are compiled now (and again once the knife rigs are in), the third-person variant in the first frames.
+  S.skins = createSkinSystem({ renderer, vm, audio, scene: group, camera, hud, q,
+    canLock: () => !!S && S.phase === 'play' && me.alive, lock: lockPointer, isBlocked: () => !ctx.mode || !!ctx.ui?.modalOpen,
+    onEquip: (pack) => { me.skinPack = pack; } });
+  me.skinPack = S.skins.pack;
+  S.skins.compile(); S.skins.warmTP(kit.tpSniper, kit.mat);
   // knife debug panel (F8; ?knifetune=1 opens it at start): live viewmodel config + tune of the held knife, copy JSON,
   // module options, sound preview, composition readout. Created once the knife modules are loaded.
   S.tune = null;
@@ -214,6 +224,7 @@ export function enter(ctx, opts = {}) {
   vm.ready.then((k) => {
     if (!S || S.vm !== vm) return;
     S.knivesReady = !!k;
+    if (k) S.skins.compile(); // [skins] the knife rigs' skin variants
     if (k) S.tune = createKnifeDebugPanel({ manager: k, engine: audio.knife, open: TUNE_PANEL, onAction: knifeAction,
       getState: () => ({ idx: me.kn.idx, anim: me.kn.anim, variant: me.kn.variant, t: me.kn.t, clip: me.kn.clip }),
       measure: () => k.measure(vm.scene, vm.cam) });
@@ -235,6 +246,7 @@ export function enter(ctx, opts = {}) {
     for (const s of Object.values(a.char.segs)) s.mesh.removeFromParent();
     a.char.weaponMeshes.sniper.removeFromParent(); a.char.weaponMeshes.knife.removeFromParent();
     group.remove(a.char.root);
+    S.skins?.forget(a); // [skins] its third-person finish materials
     S.actors.splice(S.actors.indexOf(a), 1);
   }
   function byId(id) { return S.actors.find((a) => a.id === id); }
@@ -284,6 +296,7 @@ export function enter(ctx, opts = {}) {
       for (let i = 0; i < nb; i++) {
         const b = addActor(createActor('b' + (i + 1), BOT_NAMES[i % BOT_NAMES.length], { isBot: true, palIndex: (i + 1) % PALETTES.length }));
         b.brain = createBotBrain(b, S, S.cfg.diff);
+        b.skinPack = S.skins.randomPack(rng32((seed ^ strHash(b.id) ^ 0x5c1a) >>> 0)); // [skins] seeded random looks
       }
     }
     S.time = 0; S.phase = 'play'; S.log.matches++;
@@ -372,7 +385,7 @@ export function enter(ctx, opts = {}) {
   function standings() {
     return [...S.actors].filter((a) => !a.spectator && !a.dummy).sort((x, y) => (y.score || 0) - (x.score || 0) || y.kills - x.kills || x.deaths - y.deaths).map((a) => ({ id: a.id, name: a.name, score: a.score || 0, kills: a.kills, deaths: a.deaths, hs: a.hs || 0, color: PALETTES[a.palIndex % PALETTES.length].shirt, me: a === me, bot: a.isBot })); // [airdrop] by score, then kills
   }
-  function roster() { return S.actors.map((a) => ({ id: a.id, name: a === me ? '房主 Host' : a.name, pal: a.palIndex, bot: a.isBot })); }
+  function roster() { return S.actors.map((a) => ({ id: a.id, name: a === me ? '房主 Host' : a.name, pal: a.palIndex, bot: a.isBot, sk: a.skinPack | 0 })); } // [skins] sk
   function showLobby() {
     if (S.training) endTraining();
     S.phase = 'lobby'; hud.hideResults(); hud.message('');
@@ -389,6 +402,7 @@ export function enter(ctx, opts = {}) {
     else if (a === 'knifesound') setKnifeSound(vals.knife, vals.style);
     else if (a === 'knife-preview') previewKnife(vals.knife, vals.style ?? audio.knife?.getStyle(vals.knife) ?? 0, 'deploy');
     else if (a === 'knife-panel') S.soundPanel.toggle(true, false, vals.knife || 'KB');
+    else if (a === 'skin-panel') { S.soundPanel.toggle(false); S.skins.panel.toggle(true, false); } // [skins]
     else if (a === 'exit') ctx.setMode ? ctx.setMode('walk') : exit(ctx);
     else if (a === 'host' || a === 'more') netHost().catch((e) => netStatus('错误 Error: ' + e.message));
     else if (a === 'join') { S.netInfo.role = 'guest'; S.netInfo.offer = ''; S.netInfo.answer = ''; netStatus('粘贴房间码 Paste the room code'); }
@@ -428,7 +442,7 @@ export function enter(ctx, opts = {}) {
         const a = byId(ev.a);
         const from = new THREE.Vector3(...ev.f), to = new THREE.Vector3(...ev.to);
         if (a !== me) {
-          fx.tracer(from, to); fx.burst(from, 'spark', 5);
+          fx.tracer(from, to, false, S.skins.tracerColor(a, false)); fx.burst(from, 'spark', 5); // [skins] tracer colour
           audio.shot(posInfo(from));
         }
         if (!ev.hitActor) fx.burst(to, 'dust', 8);
@@ -456,11 +470,12 @@ export function enter(ctx, opts = {}) {
         if (ev.kill) {
           v.alive = false; v.deadT = 0; v.deaths++; v.streak = 0; v.ads = 0;
           if (a && a !== v) { a.kills++; a.streak = (a.streak || 0) + 1; if (ev.hs) a.hs = (a.hs || 0) + 1; a.score = (a.score || 0) + (ev.pts ?? 1); } // [airdrop] score
+          S.skins.onKill(ev, a, v, a === me); // [skins] A tier: world effect (everyone), banner / edge tint / streak sound (killer)
           const imp = new THREE.Vector3(...(ev.imp || [0, 0, 0]));
           v.ragdoll = createRagdoll(v.char, group, { vel: v.vel.clone(), impulse: imp, seed: ev.seed, hitY: pt.y, ground: (x, z) => world.groundAt(x, z, 50), collide: (p, r) => world.collideParticle(p, r), spin: ev.spin || 1 }); // [airdrop] spin
           S.log.ragdolls++;
           const tag = [ev.hs && '爆头', ev.ns && '盲狙', ev.air && '空中', ev.bs && '背刺', ev.w === 'knife' && '🔪'].filter(Boolean).join(' ');
-          hud.feed(a ? a.name : '?', v.name, tag, a === me || v === me);
+          hud.feed(a ? a.name : '?', v.name, tag, a === me || v === me, S.skins.feedIcon(ev, a, a === me)); // [skins] A-tier icon
           if (v === me) { S.deathCam = { killer: ev.a, t: 0 }; hud.message(`被 ${esc(a ? a.name : '?')} 淘汰 · Eliminated<small>${RESPAWN} 秒后复活 Respawning…</small>`); }
         }
         break;
@@ -531,13 +546,13 @@ export function enter(ctx, opts = {}) {
     a.sn.fired(); S.log.shots++;
     if (usesMag(a)) a.mag--;
     const kick = S.airdrop.fired(a, _d); // [airdrop] heavy_sniper: shooter knockback + bigger view kick
-    if (a === me) { camRig.kick(rand, kick); vm.kick(); audio.shot(null); S.adsToggleBeforeShot = S.adsToggle; } // [airdrop] kick (was 1)
+    if (a === me) { camRig.kick(rand, kick); vm.kick(); audio.shot(null); S.skins.onShot(); S.adsToggleBeforeShot = S.adsToggle; } // [airdrop] kick (was 1) [skins] onShot: B / A sound layer
     const muzzle = muzzleOf(a, _o, _d, new THREE.Vector3());
     if (a === me && S.net?.role === 'guest') {
       // client: predicted visuals now, the host decides the hit
       const wt = world.rayWorld(_o, _d, SNIPER.range);
       const end = _o.clone().addScaledVector(_d, Math.min(wt, SNIPER.range));
-      fx.tracer(muzzle, end, true);
+      fx.tracer(muzzle, end, true, S.skins.tracerColor(me, true)); // [skins]
       S.net.send('h', { t: 'shot', o: v3(_o), d: v3(_d, 5), ns: noscope ? 1 : 0, air: air ? 1 : 0 }, true);
       return true;
     }
@@ -548,7 +563,7 @@ export function enter(ctx, opts = {}) {
     const restore = rewind > 0 ? rewindActors(a, rewind) : null;
     const tr = traceShot(world, o, d, SNIPER.range, S.actors, a.id);
     if (restore) restore();
-    if (a === me) fx.tracer(muzzle, tr.end, true);
+    if (a === me) fx.tracer(muzzle, tr.end, true, S.skins.tracerColor(me, true)); // [skins]
     emit({ e: 'shot', a: a.id, f: v3(muzzle), to: v3(tr.end), hitActor: !!tr.hit });
     const adShot = S.airdrop.consumeShot(a); // [airdrop] spends an airdrop rifle round (host)
     if (tr.hit) damage(a, tr.hit.actor, SNIPER.damage, tr.hit.part, { w: 'sniper', point: tr.hit.point, dir: d, noscope, air: air || !tr.hit.actor.onGround, ad: adShot }); // [airdrop] ad
@@ -571,7 +586,7 @@ export function enter(ctx, opts = {}) {
     const ok = a.kn.attack(heavy);
     if (ok) {
       a.swing = 0; a.heavy = heavy; a.swingSide = a.kn.lightSide % 2 ? 1 : -1;
-      if (a === me) audio.swish(heavy);
+      if (a === me) { audio.swish(heavy); S.skins.onSwing(me); } // [skins] B / A swing layer
     }
     return ok;
   }
@@ -630,7 +645,7 @@ export function enter(ctx, opts = {}) {
   function netPeer(id, state) {
     if (!S || !S.net) return; // late channel events after exit
     if (state === 'open') {
-      if (S.net.role === 'guest') { S.net.send('h', { t: 'hello', name: me.name === '你 You' ? '玩家 Player' : me.name, pal: me.palIndex }, true); netStatus('已连接房主 Connected · 等待房主开始 Waiting for the host to start'); }
+      if (S.net.role === 'guest') { S.net.send('h', { t: 'hello', name: me.name === '你 You' ? '玩家 Player' : me.name, pal: me.palIndex, sk: me.skinPack | 0 }, true); netStatus('已连接房主 Connected · 等待房主开始 Waiting for the host to start'); } // [skins] sk
       else { S.netInfo.peers = S.net.openPeers().length; netStatus(`${id} 已连接 connected · ${S.netInfo.peers} 位好友 friend(s)`); }
     } else if (state === 'closed') {
       if (S.net?.role === 'host') { const a = byId(id); if (a) removeActor(a); S.netInfo.peers = S.net.openPeers().length; hud.feed(id, '离开 left', '', false); }
@@ -647,7 +662,7 @@ export function enter(ctx, opts = {}) {
           const used = new Set(S.actors.map((x) => x.palIndex));
           let pal = 1; while (used.has(pal) && pal < PALETTES.length - 1) pal++;
           const g = addActor(createActor(from, `好友 Friend ${from.slice(1)}`, { isRemote: true, palIndex: pal }));
-          g.alive = false;
+          g.alive = false; g.skinPack = m.sk | 0; // [skins]
           if (S.phase === 'play') respawn(g);
         }
         n.send(from, { t: 'welcome', id: from, pal: byId(from).palIndex, roster: roster(), phase: S.phase, kills: S.cfg.kills, time: S.cfg.time, ad: S.airdrop.snapshot() }, true); // [airdrop] ad: state for late joiners
@@ -659,6 +674,7 @@ export function enter(ctx, opts = {}) {
         a.crouch = m.c; a.ads = m.ads; a.onGround = !!m.og; a.speed = m.sp; a.fwdSpeed = m.fs; a.sideSpeed = m.ss; a.swing = m.sw; a.heavy = !!m.hv; a.swingSide = m.sd;
         if (m.w !== a.weapon || m.k !== a.knife) { a.weapon = m.w; a.knife = m.k; a.char.setWeapon(m.w); }
         a.rtt = m.rtt || 0;
+        if (m.sk !== undefined) a.skinPack = m.sk | 0; // [skins]
         a.netT = S.time;
       } else if (m.t === 'shot') {
         if (!a.alive || S.phase !== 'play') return;
@@ -684,12 +700,13 @@ export function enter(ctx, opts = {}) {
     for (const r of list) {
       if (r.id === me.id) continue;
       if (!byId(r.id)) { const a = addActor(createActor(r.id, r.name, { isRemote: true, isBot: r.bot, palIndex: r.pal })); a.alive = false; }
+      byId(r.id).skinPack = r.sk | 0; // [skins]
     }
     for (const a of S.actors.slice()) if (a !== me && !list.find((r) => r.id === a.id)) removeActor(a);
   }
-  // snapshot: [id, x, y, z, yaw, pitch, crouch, ads, weapon(0/1), knife, hp, alive, swing, heavy, onGround, speed, fwd, side, swingSide, time, kills, deaths] // [airdrop] + score (last)
+  // snapshot: [id, x, y, z, yaw, pitch, crouch, ads, weapon(0/1), knife, hp, alive, swing, heavy, onGround, speed, fwd, side, swingSide, time, kills, deaths] // [airdrop] + score (21) [skins] + skin pack (22)
   function makeSnap() {
-    return { t: 'snap', ts: +S.time.toFixed(3), a: S.actors.map((a) => [a.id, +a.pos.x.toFixed(3), +a.pos.y.toFixed(3), +a.pos.z.toFixed(3), +a.yaw.toFixed(3), +a.pitch.toFixed(3), +a.crouch.toFixed(2), +a.ads.toFixed(2), a.weapon === 'knife' ? 1 : 0, a.knife, a.hp, a.alive ? 1 : 0, +(a.swing ?? -1).toFixed(2), a.heavy ? 1 : 0, a.onGround ? 1 : 0, +a.speed.toFixed(2), +(a.fwdSpeed || 0).toFixed(2), +(a.sideSpeed || 0).toFixed(2), a.swingSide || 1, a.kills, a.deaths, a.score || 0]), time: +S.time.toFixed(2), phase: S.phase, ad: S.airdrop.netSnap() }; // [airdrop] score (21), ad: pickup progress / holder clocks
+    return { t: 'snap', ts: +S.time.toFixed(3), a: S.actors.map((a) => [a.id, +a.pos.x.toFixed(3), +a.pos.y.toFixed(3), +a.pos.z.toFixed(3), +a.yaw.toFixed(3), +a.pitch.toFixed(3), +a.crouch.toFixed(2), +a.ads.toFixed(2), a.weapon === 'knife' ? 1 : 0, a.knife, a.hp, a.alive ? 1 : 0, +(a.swing ?? -1).toFixed(2), a.heavy ? 1 : 0, a.onGround ? 1 : 0, +a.speed.toFixed(2), +(a.fwdSpeed || 0).toFixed(2), +(a.sideSpeed || 0).toFixed(2), a.swingSide || 1, a.kills, a.deaths, a.score || 0, a.skinPack | 0]), time: +S.time.toFixed(2), phase: S.phase, ad: S.airdrop.netSnap() }; // [airdrop] score (21), ad: pickup progress / holder clocks
   }
   function applySnap(m) {
     const now = performance.now() / 1000;
@@ -700,6 +717,7 @@ export function enter(ctx, opts = {}) {
       if (!a) continue;
       a.hp = r[10]; a.kills = r[19]; a.deaths = r[20]; a.score = r[21] ?? a.score; // [airdrop] score
       if (a === me) continue; // own movement is predicted locally
+      if (r[22] !== undefined) a.skinPack = r[22]; // [skins]
       a.snaps.push({ t: now, x: r[1], y: r[2], z: r[3], yaw: r[4], pitch: r[5], crouch: r[6], ads: r[7], w: r[8] ? 'knife' : 'sniper', k: r[9], alive: !!r[11], swing: r[12], heavy: !!r[13], og: !!r[14], sp: r[15], fs: r[16], ss: r[17], sd: r[18] });
       if (a.snaps.length > 30) a.snaps.shift();
     }
@@ -722,7 +740,7 @@ export function enter(ctx, opts = {}) {
       S.inT += dt; S.pingT += dt;
       if (S.inT >= INPUT_DT) {
         S.inT = 0;
-        n.send('h', { t: 'in', p: v3(me.pos), v: v3(me.vel, 2), yaw: +me.yaw.toFixed(3), pitch: +me.pitch.toFixed(3), c: +me.crouch.toFixed(2), ads: +me.ads.toFixed(2), og: me.onGround ? 1 : 0, sp: +me.speed.toFixed(2), fs: +(me.fwdSpeed || 0).toFixed(2), ss: +(me.sideSpeed || 0).toFixed(2), sw: +(me.swing ?? -1).toFixed(2), hv: me.heavy ? 1 : 0, sd: me.swingSide || 1, w: me.weapon, k: me.knife, rtt: Math.round(S.rtt) }, false);
+        n.send('h', { t: 'in', p: v3(me.pos), v: v3(me.vel, 2), yaw: +me.yaw.toFixed(3), pitch: +me.pitch.toFixed(3), c: +me.crouch.toFixed(2), ads: +me.ads.toFixed(2), og: me.onGround ? 1 : 0, sp: +me.speed.toFixed(2), fs: +(me.fwdSpeed || 0).toFixed(2), ss: +(me.sideSpeed || 0).toFixed(2), sw: +(me.swing ?? -1).toFixed(2), hv: me.heavy ? 1 : 0, sd: me.swingSide || 1, w: me.weapon, k: me.knife, rtt: Math.round(S.rtt), sk: me.skinPack | 0 }, false); // [skins] sk
       }
       if (S.pingT > 1) { S.pingT = 0; n.send('h', { t: 'ping', ts: performance.now() }, false); }
     }
@@ -883,6 +901,7 @@ export function enter(ctx, opts = {}) {
     // camera micro-punch (knife lock events / heavy hits): render-only, on top of the camera rig's look
     if (!S.camOverride && me.alive && S.phase === 'play') { const pu = vm.motion.out.punch; camera.rotation.x += pu.pitch; camera.rotation.z += pu.roll; }
     S.landed = false;
+    S.skins.update(vdt, { me, actors: S.actors }); // [skins] materials, third-person finishes, effects, preview (runs while paused too)
     fx.update(vdt);
     // HUD
     const scoped = me.alive && me.weapon === 'sniper' && me.ads > SNIPER.adsReady && !S.camOverride;
@@ -896,8 +915,8 @@ export function enter(ctx, opts = {}) {
     if (S.showHelpT > 0) { S.showHelpT -= dt; if (S.showHelpT <= 0) hud.showHelp(false); }
     const wantScore = (input.has('Tab', 'Backquote') || S.forceScore) && S.phase !== 'lobby';
     if (wantScore || hud.scoreVisible) hud.scoreboard(standings().map((r) => ({ ...r, ping: r.id === me.id ? (S.net?.role === 'guest' ? Math.round(S.rtt) : 0) : byId(r.id)?.rtt ?? (byId(r.id)?.isBot ? 'BOT' : '-') })), wantScore);
-    if (S.phase === 'play' && document.pointerLockElement !== renderer.domElement && input.st.hasMouse && me.alive && !hud.resultsVisible && !S.soundPanel.open) hud.message('点击继续 Click to play<small>Esc 释放鼠标 · M 菜单</small>');
-    else if (S.soundPanel.open && S.phase === 'play' && me.alive) hud.message('');
+    if (S.phase === 'play' && document.pointerLockElement !== renderer.domElement && input.st.hasMouse && me.alive && !hud.resultsVisible && !S.soundPanel.open && !S.skins.panel.open) hud.message('点击继续 Click to play<small>Esc 释放鼠标 · M 菜单</small>'); // [skins] panel
+    else if ((S.soundPanel.open || S.skins.panel.open) && S.phase === 'play' && me.alive) hud.message('');
     else if (me.alive && S.phase === 'play' && !S.deathCam && document.pointerLockElement === renderer.domElement) hud.message('');
     S.airdrop.render(vdt); // [airdrop] visuals, x-ray, gold, banners, progress, badge
     if (S.training && S.phase === 'play') S.training.render(); // distance labels over the targets
@@ -1050,6 +1069,7 @@ export function enter(ctx, opts = {}) {
   };
   S.api = api;
   api.airdrop = S.airdrop.api; // [airdrop] test / debug hooks (window.__sniper.airdrop)
+  api.skins = S.skins.test; // [skins] window.__sniper.skins: list / get / set / preview / stats / demo / kill
   // ---- go: take over the frame loop, lobby (or straight into a bot match with ?sniperauto=1)
   placeAt(me, arena.spawns[0]);
   equip(me, 'sniper');
@@ -1075,6 +1095,7 @@ export function exit(ctx) {
   const preExit = { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0 };
   try { s.airdrop?.dispose(); } catch (e) { console.error('[sniper] airdrop dispose', e); } // [airdrop] boards, effects, materials, DOM, F9 listener
   try { s.training?.dispose(); s.training = null; } catch (e) { console.error('[sniper] training dispose', e); } // range marks, labels, panel
+  try { s.skins?.dispose(); } catch (e) { console.error('[sniper] skins dispose', e); } // [skins] B listener, panel, materials, textures, effects
   s.soundPanel?.dispose(); // F7 listener, panel
   s.tune?.dispose();
   s.input.dispose();

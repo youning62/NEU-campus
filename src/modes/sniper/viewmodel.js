@@ -103,6 +103,7 @@ export function createViewmodel(renderer, palette, { foley = null, world = null 
     })
     .catch((e) => { console.error('[sniper] knife viewmodel', e); return null; });
 
+  const skinHooks = { rifle: null }; // [skins] set by skins/system.js
   const st = {
     weapon: 'sniper', knifeIdx: 0,
     sway: { x: spring(14), y: spring(14) }, bobT: 0, bobAmp: 0, dip: bouncy(26, 0.4), kickZ: bouncy(38, 0.42), kickR: bouncy(34, 0.38),
@@ -184,6 +185,7 @@ export function createViewmodel(renderer, palette, { foley = null, world = null 
       flash.visible = !knife && st.flashT < 0.06;
       flashMat.opacity = flash.visible ? 1 - st.flashT / 0.06 : 0;
       flash.rotation.z = st.flashRot || 0; flash.scale.setScalar(0.8 + 0.5 * (1 - st.flashT / 0.06));
+      skinHooks.rifle?.(rifle, f); // [skins] A-tier inspect flourish (rifle.group roll; the hands ride along)
       root.updateMatrixWorld(true);
       placeSleeve(sleeveR, handR, shoulderR); placeSleeve(sleeveL, handL, shoulderL);
     }
@@ -242,6 +244,8 @@ export function createViewmodel(renderer, palette, { foley = null, world = null 
     /** held weapon for the airdrop gold swap: the rifle rig (material swap, arm skipped by name / material), or the
      *  knife manager's gold target (setGoldenOverride on every knife module: a swap keeps the gold) */
     weaponRoot: () => (st.weapon === 'sniper' || !kvm ? gunRig : kvm.goldTarget), // [airdrop] hook
+    /** [skins] hooks.rifle(rifle, f): per-frame rifle layer before the sleeves are placed; flashMat: muzzle tint */
+    skin: { hooks: skinHooks, flashMat },
     /** shared motion layer (camera micro-punch: motion.out.punch { pitch, roll } in radians, applied by index.js) */
     motion,
     /** camera micro-punch: 'lock' | 'heavy' | 'hit' | degrees */

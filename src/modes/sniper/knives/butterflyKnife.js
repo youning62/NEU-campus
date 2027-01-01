@@ -26,6 +26,7 @@ import SFX_LOCK from 'optional:assets/modes/sniper/knives/butterfly/sfx/lock.wav
 import { createRigKnife } from './rig-knife.js';
 import { registerButterflySounds } from './foley/index.js';
 import { findExternalGlb, createExternalButterfly } from './butterfly/external-glb.js';
+import { applySkin } from '../skins/apply.js'; // [skins]
 
 const KEY = 'BF', IDX = 1;
 /** static data for the gameplay state machine (registry.js registers it) */
@@ -37,7 +38,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export function createButterflyKnife() {
   const rootGroup = new THREE.Group(); rootGroup.name = 'knife-butterfly';
-  let rig = null, ext = null, goldMat = null, ctxM = null, cfg = null;
+  let rig = null, ext = null, goldMat = null, ctxM = null, cfg = null, skin = null; // [skins] skin
   let ownKnife = []; // the own knife's drawable meshes (the multi-material handles load as Groups of primitives)
   const gold = { on: false, mat: null };
   const goldOrig = new Map();
@@ -67,6 +68,7 @@ export function createButterflyKnife() {
     mod.sockets = { tip: x.tip, bladeBase: null, hand: x.hand };
     applyArmMode(mod.getOption('butterflyArmMode'));
     if (gold.on) x.setGold(true, goldMaterial(gold.mat));
+    if (skin) x.setSkin(skin); // [skins]
   }
 
   function applyArmMode(mode) { // own_arms (default): our arm follows the GLB's hand; use_glb_arms: the GLB's own arms
@@ -117,6 +119,7 @@ export function createButterflyKnife() {
       for (const o of rig.knifeMeshes) o.traverse((x) => { if (x.isMesh && !ownKnife.includes(x)) ownKnife.push(x); });
       mod.knifeMeshes = ownKnife; mod.armMeshes = rig.armMeshes;
       if (gold.on) setOwnGold(true, goldMaterial(gold.mat));
+      if (skin) applySkin(ownKnife, skin.material, goldOrig); // [skins]
       // the owner's own GLB, if there is one (never fatal: the own rig stays)
       try {
         const src = await findExternalGlb();
@@ -130,6 +133,9 @@ export function createButterflyKnife() {
       ext?.update(dt, input, rig);
     },
     get stowed() { return !rig || rig.stowed; },
+    /** [skins] optional contract member: finish on the own knife and the owner's GLB (its bones pick the parts), swing
+     *  trail colour and the A-tier flourish on the GLB (contract.js setSkin) */
+    setSkin(s) { skin = s || null; if (!ext) applySkin(ownKnife, skin?.material, goldOrig); ext?.setSkin(skin); },
     setGoldenOverride(on, mat = null) {
       gold.on = !!on; gold.mat = on ? mat : null;
       const m = on ? goldMaterial(mat) : null;

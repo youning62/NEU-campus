@@ -21,6 +21,7 @@
 //      have not started (KnifeAudioEngine handles: started voices decay naturally).
 import { CLIPS, TUNE, clipName, clipRate, advanceClip, realBetween, freeWeight, eventTime } from '../knife-anim.js';
 import { getGLTFLoader } from '../../../world/lib/glb.js';
+import { applySkin } from '../skins/apply.js'; // [skins]
 
 const MAX_LAYERS = 6;
 const smooth = (x) => x * x * (3 - 2 * x); // cross-fade curve (peak slope 1.5: a fast target clip never spikes)
@@ -307,6 +308,7 @@ export async function createRigKnife(opts) {
       }
     }
     hooks.afterMix?.({ bones, rig, rigInv: _mi, dt, target, live, THREE });
+    if (skin?.flourish) skin.flourish({ kn, bones, dt }); // [skins] A-tier inspect flourish (undone by the next pose)
     st.prevT = tc; st.prevClip = target;
   }
 
@@ -356,6 +358,9 @@ export async function createRigKnife(opts) {
 
   // ---- gold override (knife meshes only; the arm keeps sleeve / glove / cuff)
   const goldOrig = new Map();
+  // [skins] weapon finish on the knife meshes (contract setSkin); while gold is on it goes into goldOrig
+  let skin = null;
+  function setSkin(s) { skin = s || null; applySkin(knifeMeshes, skin?.material, goldOrig); }
   function setGold(on, goldMat) {
     if (on) {
       for (const m of knifeMeshes) {
@@ -369,7 +374,7 @@ export async function createRigKnife(opts) {
   }
 
   return {
-    root, rig, bones, meshes, knifeMeshes, armMeshes, st, stats, mixer, update, setGold,
+    root, rig, bones, meshes, knifeMeshes, armMeshes, st, stats, mixer, update, setGold, setSkin,
     get stowed() { return !st.shown; },
     get hidden() { return !root.visible; },
     /** current pose of named bones in rig space: { name: Matrix4 elements } */

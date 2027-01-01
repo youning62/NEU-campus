@@ -4,6 +4,9 @@ MAIN_STATE: FROZEN at df477ad   # all work on branch rollback/approved; see the 
 PUSHED_BY: lane A (rollback/approved)
 
 ## Progress
+- 2027-01-01 (v19c weapon skins framework): 4 weapons x 21 looks, picker (B / lobby button), saved per weapon, synced
+  over the network; C01-C10 + B01 霓虹夜 Neon Night + A01 哈士奇之魂 Husky Spirit (special inspect, kill effect + kill
+  sound) on the rifle and all three knives; B02-B05 / A02-A05 are placeholders for now. Gold still wins, arms unchanged.
 - 2027-01-01 (v19b knife draw wind-up): a knife cannot attack until its draw has played through (M9 0.60 s, butterfly
   0.67 s, karambit 0.86 s); clicks during the draw are dropped, a held button never carries into a new knife, R no longer
   skips the draw. knife-sim.js `wind`, index.js `S.slashHold`. Smoke 26/26, 0 errors.

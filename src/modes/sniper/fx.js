@@ -75,9 +75,10 @@ export function createFX(root, group, camera) {
   const trMat = new THREE.MeshBasicMaterial({ color: 0xfff2b0, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
   const tracers = [];
   for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(trGeo, trMat.clone()); m.visible = false; m.frustumCulled = false; m.renderOrder = 10; group.add(m); tracers.push({ m, t: 9 }); }
-  function tracer(from, to, own = false) {
+  function tracer(from, to, own = false, color = null) {
     const tr = tracers.reduce((a, b) => (a.t > b.t ? a : b));
     tr.t = 0; tr.m.visible = true;
+    tr.m.material.color.set(color ?? 0xfff2b0); // [skins] rifle skin tracer colour (B / A tiers)
     tr.m.position.copy(from); tr.m.lookAt(to);
     const L = from.distanceTo(to);
     tr.m.scale.set(own ? 0.03 : 0.05, own ? 0.03 : 0.05, L);

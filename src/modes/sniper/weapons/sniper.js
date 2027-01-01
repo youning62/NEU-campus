@@ -27,6 +27,7 @@ const mats = (M) => ({
 /** build the viewmodel rifle. M(color, opts) -> material (shared, created by viewmodel.js) */
 export function buildSniperModel(M) {
   const m = mats(M);
+  for (const [k, mat] of Object.entries(m)) mat.userData.skinPart = k; // [skins] part tags for skins/registry.js PART_ROLES.rifle
   const g = new THREE.Group(); g.name = 'vm-sniper';
   const add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0, parent = g) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); parent.add(o); return o; };
   const cyl = (r0, r1, l, s = 8) => new THREE.CylinderGeometry(r0, r1, l, s);
