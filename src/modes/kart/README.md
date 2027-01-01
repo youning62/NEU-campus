@@ -1,12 +1,14 @@
-# 校园卡丁车 Campus Kart: replacing the placeholder models
+# 校园卡丁车 Campus Kart: models, vehicles and the race
 
-The kart, the driver, the item box, the cruise-rocket shell and the leader drone are placeholders built from
-primitives. Each one comes from a single loader function in `models.js`, and nothing else in the mode builds those
-meshes:
+Since v18i the karts are the owner's four campus vehicles (GLB files with their own rig and Jump clip, see
+**Campus vehicles** below), picked on a select screen. The driver, the item box, the cruise-rocket shell and the
+leader drone are still placeholders built from primitives; the primitive kart stays as the fallback if the vehicle
+files fail to load. Each model comes from a single loader function in `models.js`, and nothing else in the mode builds
+those meshes:
 
 | hook | returns | used by |
 |---|---|---|
-| `createKartModel(color, { name })` | `THREE.Object3D` (the chassis) | `index.js`, once per kart (8) |
+| `createKartModel(color, { name, vehicle, alwaysNear })` | `THREE.Object3D`: with `vehicle` (`golf` / `patrol` / `trolley` / `shuttle`) the campus vehicle from `vehicles.js` (`userData.anim` = its rig), else the primitive kart | `index.js`, once per kart (8), again when a kart changes vehicle |
 | `createDriverModel(color, { name })` | `THREE.Object3D` (the driver) | `index.js`, placed at `kart.userData.seat` |
 | `createItemBoxModel()` | `{ geometry, material }` | `items.js`, drawn as one `InstancedMesh` |
 | `createRocketShellModel(color, { name })` | `THREE.Object3D` (a rocket body, no face) | `index.js`: shown instead of the kart while `autopilot_missile` runs |
@@ -27,11 +29,61 @@ meshes:
 - `disposeTree()` frees everything on exit. GLB meshes are disposed the same way, so do not share their
   geometries or materials with the campus.
 
+## Campus vehicles (`vehicles.js`, `select.js`)
+
+The four files are in `assets/glb/kart/` and are bundled into `game.js` (esbuild `binary` loader, no runtime fetch):
+
+| id | 名称 Name | file | notes |
+|---|---|---|---|
+| `golf` | 设施部电瓶车 Facilities Cart | `facilities_golf_cart_chibi.glb` | as supplied |
+| `patrol` | 校警巡逻车 Campus Patrol | `nupd_patrol_kart_chibi.glb` | car-maker oval on the grille and rear replaced by a plain badge; 4 body textures 2048×1024 → 1024×512 |
+| `trolley` | 绿线小电车 Green Line Trolley | `green_line_trolley_single.glb` | as supplied |
+| `shuttle` | 红眼接驳车 RedEye Shuttle | `redeye_shuttle_chibi.glb` | same edits as `patrol` |
+
+- **Files:** 3.0 m long, facing +z, origin on the ground. `createVehicle()` puts each in a holder turned 180° (karts
+  face −z) and scaled by `VEH.scale` = 0.8, so they are 2.4 m long, 1.5–1.8 m wide and 1.8–2.0 m tall. All four drive
+  the same (the same `RACE.kart` numbers and 0.85 m collision radius); only the look differs. They have no separate
+  driver (`userData.seat = null`), so `index.js` adds none.
+- **Rig the code uses (node names):** `BodyGroup`, `WheelsGroup`, `Wheel_FL/FR_Pivot` → `Wheel_FL/FR` (front:
+  steer, then spin), `Wheel_RL/RR` (spin; under a `_Pivot` in some files), `SteeringWheelPivot` (golf cart). FL is the
+  vehicle's left (+x in the file).
+- **Clips:** every file has one clip, `Jump` (0.62 s: squash, take-off ≈0.1 s, top ≈0.32 s at ≈0.95 m, landing
+  ≈0.44 s, landing squash). There are no turn clips, so turning is done on the rig: the front pivots turn up to
+  `VEH.steerDeg` (28°) with the steering input, the steering wheel `VEH.wheelTurnDeg` (120°), and the wheels spin with
+  the distance driven. A clip whose name matches left/right turn (`TurnLeft`, `turn_right`, `steerLeft`…) would be
+  used automatically instead: scrubbed by the steering amount.
+- **Jump in the race:** while the kart hops (drift press, `dstate` HOPPING) the clip's flight part (take-off to
+  landing, found from `BodyGroup.position`) is scrubbed with the hop timer and its lift scaled to
+  `RACE.drift.hopHeight` (0.5 m; the clip lifts the body itself, so `anim.hopOffset()` is 0 then); the landing part
+  plays at its own speed. A longer fall (> 0.25 s in the air, e.g. off a ramp) plays the landing part at full size.
+  The select screen's 试跳 Jump plays the whole clip as authored.
+- **Clip repair at load:** the golf cart and the trolley have a one-frame drop inside the flight (the body rises to
+  ≈0.65 m, falls to ≈0.2 m, rises again). `jumpInfo()` detects a single step against the motion on both sides of more
+  than a quarter of the lift and replaces that track's flight with a smooth arc (the stats list the repaired tracks).
+- **Draws:** each vehicle is merged at load into skinned meshes, one per material, whose bones are the rig nodes
+  (every vertex follows the node that owned it): golf 12, patrol 14, trolley 7, shuttle 13 draws. Beyond
+  `VEH.lodFar` (20 m) from the camera an AI vehicle switches to one merged mesh (textures replaced by their average
+  colour) and back below `VEH.lodNear` (16 m); the player's vehicle always keeps the full model.
+- **Pennant:** each kart carries a small flag with a ball on the tip in its racer colour (red is the player), so the
+  two karts of each vehicle can be told apart. It is hidden in the showroom and excluded from the Halo glow.
+- **Select screen:** `enter()` opens it (phase `select`): the camera orbits the player's vehicle on the start grid,
+  the other karts are hidden, the front wheels swing to show the steering. ←/A and →/D switch, Space 试跳 Jump, Enter
+  开始比赛 Start, Esc 返回校园 Back; gamepad: d-pad or stick, A/Start start, X jump, B back. The pick is remembered in
+  localStorage (`neu.kart.vehicle`); the grid then gets the other three twice. The pause menu and the results screen
+  have 🚗 换车 Change vehicle. `?kartcar=1..4` or an id skips the screen.
+- **Disposal:** `loadVehicles()` parses the four files once per visit to the mode; each kart clones the template
+  (shared geometry and textures, its own materials and skeleton). `setKartVehicle()` frees the per-kart parts,
+  `exit()` frees the karts, then `disposeVehicles()` the templates: a second enter/exit cycle returns to the same GPU
+  geometry and texture counts.
+- **Tests:** `window.__kart.vehicles` = `{ list, current, selecting, loaded, pick(i|id), confirm(), select(),
+  jump(holdAt?), stats(), lineup(), lod(), anim(i), height(i) }`. `jump(0.31)` freezes the showroom pose at that clip
+  time (screenshots); `jump()` plays it normally.
+
 ## Swapping in a GLB
 
-The game is bundled into one `game.js` that also runs from `file://`, so do not fetch files at runtime. Import the
-GLB as bytes; esbuild's `binary` loader is already configured for `.glb`, the same way `src/world/b/_glb.js` embeds
-the building GLBs:
+`vehicles.js` is the worked example for the karts. For the other placeholders: the game is bundled into one
+`game.js` that also runs from `file://`, so do not fetch files at runtime. Import the GLB as bytes; esbuild's `binary`
+loader is already configured for `.glb`, the same way `src/world/b/_glb.js` embeds the building GLBs:
 
 ```js
 // models.js
@@ -219,12 +271,15 @@ F9 opens a collapsible panel (F9 is not used by the core game or the sniper mode
 - `fx.js`: particles.
 - `audio.js`: WebAudio synthesis.
 - `hud.js`: the HUD, item icons, ink overlay, lightning flash, golden ring, debug panel, pause menu and results.
-- `index.js`: `enter()` / `exit()` and the race loop.
+- `vehicles.js`: the four campus vehicles: loading, the skinned merge, the far model, the Jump clip and the rig.
+- `select.js`: the 选车 select screen overlay (index.js drives the showroom camera and the keys).
+- `index.js`: `enter()` / `exit()`, the select phase and the race loop.
 
 ## Playing
 
-- Start it from the menu (M → 模式 Mode: 校园卡丁车) or with `?mode=kart`. Leave it with 返回校园 in the pause menu
-  or on the results screen, or with 校园漫游 in the menu. The walker returns to where it was.
+- Start it from the menu (M → 模式 Mode: 校园卡丁车) or with `?mode=kart`. The 选车 select screen comes first (see
+  Campus vehicles). Leave it with 返回校园 in the pause menu or on the results screen, or with 校园漫游 in the menu.
+  The walker returns to where it was.
 - Keys:
   - W/↑ throttle, S/↓ brake and reverse, A/D or ←/→ steer.
   - Space/Shift hop and drift: press to hop, hold a direction through the landing to drift, release to fire the boost.
@@ -235,5 +290,6 @@ F9 opens a collapsible panel (F9 is not used by the core game or the sniper mode
   item, Back respawn, Start pause.
 - 自动加速 Auto-accelerate: turn it on in the pause menu or with `?autoaccel=1`. The choice is remembered in
   localStorage under `neu.kart.autoaccel`.
-- Other URL options: `?kartmute=1` turns the sound off, and `?kartseed=N` fixes the AI and item random seed.
+- Other URL options: `?kartmute=1` turns the sound off, `?kartseed=N` fixes the AI and item random seed, and
+  `?kartcar=1..4|golf|patrol|trolley|shuttle` drives that vehicle without the select screen.
 - Tests drive the mode through `window.__kart`, which only exists while the mode is on. See `.agent/kart/test.mjs`.

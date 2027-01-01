@@ -261,6 +261,7 @@ export function createKartHUD(sim, handlers) {
         <button data-a="resume">▶ 继续 Resume</button>
         <button data-a="auto" class="${auto ? 'on' : ''}">自动加速 Auto-accelerate: ${auto ? '开 ON' : '关 OFF'}</button>
         <button data-a="restart">↻ 重新开始 Restart race</button>
+        ${handlers.canChangeVehicle ? '<button data-a="vehicle">🚗 换车 Change vehicle</button>' : ''}
         <button data-a="exit">⌂ 返回校园 Back to campus</button>
         <div style="font-size:12px;opacity:.7;margin-top:8px">自动加速：无需按住 W，按 S 仍可刹车/倒车。Auto-accelerate: full throttle without holding W; S still brakes.</div>`;
       el.pause.querySelectorAll('button').forEach((b) => (b.onclick = () => handlers.pause(b.dataset.a)));
@@ -269,10 +270,12 @@ export function createKartHUD(sim, handlers) {
       el.results.classList.remove('hidden');
       el.results.innerHTML = `<h2>比赛结果 Results · ${T.data.name}</h2>
         <table>${rows.map((r) => `<tr class="${r.isPlayer ? 'me' : ''}"><td>${r.rank}</td><td><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${r.color};margin-right:6px"></span>${r.name}</td><td style="text-align:right">${r.time}</td><td style="text-align:right;opacity:.7">${r.best}</td></tr>`).join('')}</table>
-        <div class="k-row"><button data-a="again">↻ 再来一局 Race again</button><button data-a="exit">⌂ 返回校园 Back to campus</button></div>`;
+        <div class="k-row"><button data-a="again">↻ 再来一局 Race again</button>${handlers.canChangeVehicle ? '<button data-a="vehicle">🚗 换车 Change vehicle</button>' : ''}<button data-a="exit">⌂ 返回校园 Back to campus</button></div>`;
       el.results.querySelectorAll('button').forEach((b) => (b.onclick = () => handlers.results(b.dataset.a)));
     },
     hideResults() { el.results.classList.add('hidden'); },
+    /** the whole race HUD on / off (hidden behind the 选车 select screen) */
+    show(on) { root.style.display = on ? '' : 'none'; },
     dispose() { root.remove(); style.remove(); },
   };
   return ui;

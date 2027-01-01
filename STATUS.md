@@ -1,9 +1,11 @@
 # STATUS (heartbeat: update on every push)
-LAST_PUSH_UTC: 2026-12-31
+LAST_PUSH_UTC: 2027-01-01
 MAIN_STATE: FROZEN at df477ad   # all work on branch rollback/approved; see the CURRENT STATE box in HANDOFF.md
 PUSHED_BY: lane A (rollback/approved)
 
 ## Progress
+- 2027-01-01 (v18i): karts replaced by the owner's four campus vehicles (golf cart, NUPD patrol, Green Line trolley, RedEye
+  shuttle) with their Jump clip and rig-based steering; 选车 vehicle-select screen on entering kart mode.
 - 2027-01-01 (v18h): sniper shot sound defaults to 消音器 Suppressed; no bolt sound after a shot (reload sounds unchanged).
 - 2027-01-01 (v18g): sniper heads smaller (radius 0.27 -> 0.165, hitbox 0.185); 10 shot-sound styles with lobby picker, F7 panel
   and preview; 训练场 Training range mode (dummies 10–70 m, strafers, crouch, peeker, hit stats). Ryder Hall in progress.

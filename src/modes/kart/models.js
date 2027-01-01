@@ -11,8 +11,12 @@
 // Conventions (keep them when swapping in GLBs): metres, +y up, the kart faces -z (forward) with its origin on the
 // ground between the wheels; the item box is centred on its origin, about 1.4 m across.
 // The placeholders are merged primitives with vertex colours: one draw call per kart, one per driver.
+// Since v18i the karts are the owner's four campus vehicles (vehicles.js, assets/glb/kart/*.glb): createKartModel()
+// with opts.vehicle returns one of them (root.userData.anim drives its rig, userData.seat = null: no driver). The
+// placeholder chassis below is the fallback when the vehicle GLBs fail to load.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { createVehicle } from './vehicles.js';
 
 const _c = new THREE.Color();
 function part(geo, color, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
@@ -26,8 +30,19 @@ function part(geo, color, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
   return g;
 }
 
-/** Kart chassis placeholder: low tub, side pods, bumpers, four wheels, seat, steering column, rear exhaust. */
-export function createKartModel(color = '#c8102e', { name = 'kart' } = {}) {
+/**
+ * The kart. With opts.vehicle (an id of vehicles.js VEHICLES, loaded by loadVehicles()) it is that campus vehicle:
+ * root.userData.anim = its rig driver (index.js calls anim.update every frame), userData.hullSource = the one-draw far
+ * model (the Halo outline is built from it). Without, the placeholder chassis: low tub, side pods, bumpers, four
+ * wheels, seat, steering column, rear exhaust.
+ */
+export function createKartModel(color = '#c8102e', { name = 'kart', vehicle = null, alwaysNear = false } = {}) {
+  if (vehicle) {
+    const { root, anim } = createVehicle(vehicle, { name, color, alwaysNear });
+    root.userData.anim = anim;
+    root.userData.hullSource = root.getObjectByName(name + '-far');
+    return root;
+  }
   const dark = '#1d1f22', tyre = '#141414', metal = '#9aa0a6', trim = '#f2f2f2';
   const P = [
     part(new THREE.BoxGeometry(1.25, 0.22, 2.1), color, 0, 0.32, 0),            // floor tub
@@ -157,7 +172,13 @@ export function createDroneModel({ name = 'leader-drone' } = {}) {
 export function createOutlineHull(kartRoot, scale = 1.09) {
   const mat = new THREE.MeshBasicMaterial({ color: '#ffd23f', side: THREE.BackSide, transparent: true, opacity: 0.85, depthWrite: false });
   const hull = new THREE.Group(); hull.name = 'halo-outline';
-  kartRoot.traverse((o) => { if (o.isMesh) { const m = new THREE.Mesh(o.geometry, mat); m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale).multiplyScalar(scale); m.renderOrder = 2; hull.add(m); } });
+  const src = kartRoot.userData.hullSource;
+  if (src) { // a campus vehicle: one hull from its one-draw far model, placed in the kart's space (the holder turns + scales it)
+    kartRoot.updateMatrixWorld(true);
+    const m = new THREE.Mesh(src.geometry, mat);
+    new THREE.Matrix4().copy(kartRoot.matrixWorld).invert().multiply(src.matrixWorld).decompose(m.position, m.quaternion, m.scale);
+    m.scale.multiplyScalar(scale); m.renderOrder = 2; hull.add(m);
+  } else kartRoot.traverse((o) => { if (o.isMesh) { const m = new THREE.Mesh(o.geometry, mat); m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale).multiplyScalar(scale); m.renderOrder = 2; hull.add(m); } });
   hull.userData.material = mat;
   return hull;
 }
@@ -166,6 +187,7 @@ export function createOutlineHull(kartRoot, scale = 1.09) {
 export function disposeTree(root) {
   root.traverse((o) => {
     if (o.isInstancedMesh) o.dispose();
+    if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); // the bone texture (campus vehicles: one per kart)
     if (o.geometry) o.geometry.dispose();
     if (o.material) for (const m of [].concat(o.material)) {
       for (const k of Object.keys(m)) { const v = m[k]; if (v && v.isTexture) v.dispose(); }

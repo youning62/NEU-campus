@@ -5,7 +5,11 @@
 //   exit(ctx)   disposes every kart object (geometries, materials, textures, DOM, AudioContext) and restores the
 //               walking player where it was. With the mode off nothing of this exists: no meshes, no colliders
 //               (the kart never registers ctx.colliders; its track walls are its own), no per-frame cost.
-// Switch: HUD menu (M) "模式 Mode", or the URL ?mode=kart. Options: ?autoaccel=1|0, ?kartseed=<n>, ?kartmute=1.
+// Switch: HUD menu (M) "模式 Mode", or the URL ?mode=kart. Options: ?autoaccel=1|0, ?kartseed=<n>, ?kartmute=1,
+// ?kartcar=1..4|golf|patrol|trolley|shuttle (that vehicle, no select screen).
+// Vehicles (v18i): the owner's four campus vehicles (vehicles.js, assets/glb/kart/). enter() loads them, then shows the
+// 选车 select screen (select.js) over a showroom orbit of the start grid; the choice is saved (localStorage
+// neu.kart.vehicle). The seven AI karts take the other three looks twice and the player's once more.
 // Simulation: fixed 60 Hz steps (deterministic with a seeded RNG); rendering interpolates nothing, the chase camera
 // smooths. Gameplay numbers: raceConfig.ts. window.__kart exposes test / debug hooks while the mode is on; F9 opens
 // the in-game debug panel (give any item, spawn test AI around you, live drift / item-tier / limits readout).
@@ -23,10 +27,13 @@ import { createKartHUD, fmt } from './hud.js';
 import { createKartAudio } from './audio.js';
 import { createFX } from './fx.js';
 import * as models from './models.js';
+import { VEHICLES, vehicleIndex, loadVehicles, disposeVehicles, vehicleStats } from './vehicles.js';
+import { createSelectUI } from './select.js';
 
 export const MODE_NAME = '校园卡丁车 Campus Kart';
 const H = 1 / 60;
 const STORE_AUTO = 'neu.kart.autoaccel';
+const STORE_CAR = 'neu.kart.vehicle';
 const RACERS = [
   { name: '你 You', color: '#c8102e', driver: '#ffffff' },
   { name: '红隼 Kestrel', color: '#ff8a1e', driver: '#2b2b2b', skill: 0.97 },
@@ -38,7 +45,15 @@ const RACERS = [
   { name: '鸬鹚 Cormorant', color: '#3c3f46', driver: '#ff5a6e', skill: 0.92 },
 ];
 
-function kartMaterials(root) { const out = []; root.traverse((o) => { if (o.isMesh && o.material && o.material.emissive) out.push(o.material); }); return out; }
+// the materials the Halo glow tints; their own emission (lamps, signs) is remembered and restored when it ends
+function kartMaterials(root) {
+  const out = new Set();
+  root.traverse((o) => { if (o.isMesh && o.material && o.material.emissive && !o.material.userData.noHalo) out.add(o.material); });
+  for (const m of out) if (!m.userData.e0) { m.userData.e0 = m.emissive.clone(); m.userData.ei0 = m.emissiveIntensity; }
+  return [...out];
+}
+/** the player's pick + the other three looks twice: each vehicle at most twice on the grid */
+function lineup(p) { const o = VEHICLES.map((v, i) => i).filter((i) => i !== p); return [p, ...o, ...o, p]; }
 function mulberry32(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function loadAuto() {
   const q = new URLSearchParams(location.search);
@@ -50,7 +65,11 @@ function saveAuto(v) { try { localStorage.setItem(STORE_AUTO, v ? '1' : '0'); } 
 let S = null; // the live session
 export const isActive = () => !!S;
 
-export function enter(ctx, opts = {}) {
+export async function enter(ctx, opts = {}) {
+  if (S) return S.api;
+  // the four vehicle GLBs (parsed once per session; a failure falls back to the placeholder karts)
+  let vehOK = true;
+  try { await loadVehicles(); } catch (e) { vehOK = false; console.error('[kart] vehicle models failed to load, using placeholders', e); }
   if (S) return S.api;
   const { scene, camera, renderer, player } = ctx;
   const info0 = { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures };
@@ -74,26 +93,52 @@ export function enter(ctx, opts = {}) {
   };
   sim.items = createItems(sim);
 
-  // ---- karts + their placeholder models (models.js hooks)
+  // ---- which vehicle: ?kartcar= (no select screen) > the saved pick > the first; then the grid lineup
+  const qv = new URLSearchParams(location.search);
+  const urlCar = vehicleIndex(qv.get('kartcar') ?? opts.vehicle);
+  let savedCar = -1; try { savedCar = vehicleIndex(localStorage.getItem(STORE_CAR)); } catch { /* file:// / private mode */ }
+  let carIdx = urlCar >= 0 ? urlCar : savedCar >= 0 ? savedCar : 0;
+  const skipSelect = !vehOK || urlCar >= 0 || !!opts.skipSelect;
+  const L0 = lineup(carIdx);
+
+  // ---- karts + their models (models.js hooks; vehicles.js for the campus vehicles)
   const kartVis = [];
+  function makeKartModel(i, vid) {
+    const r = RACERS[i];
+    const kart = models.createKartModel(r.color, { name: 'kart-model-' + i, vehicle: vehOK ? VEHICLES[vid].id : null, alwaysNear: i === 0 });
+    const driver = kart.userData.seat ? models.createDriverModel(r.driver, { name: 'driver-' + i }) : null; // the vehicles have no separate driver
+    if (driver) driver.position.copy(kart.userData.seat);
+    return { kart, driver };
+  }
+  /** swap kart i's vehicle (select screen / lineup); the templates' geometry is shared, only per-kart parts are freed */
+  function setKartVehicle(i, vid) {
+    const v = kartVis[i];
+    if (v.vid === vid) return;
+    v.body.remove(v.kart); if (v.driver) v.body.remove(v.driver);
+    if (v.kart.userData.dispose) v.kart.userData.dispose(); else models.disposeTree(v.kart);
+    if (v.driver) models.disposeTree(v.driver);
+    if (v.hull) { v.body.remove(v.hull); v.hull.userData.material.dispose(); v.hull = null; }
+    const { kart, driver } = makeKartModel(i, vid);
+    v.body.add(kart); if (driver) v.body.add(driver);
+    Object.assign(v, { kart, driver, vid, mats: kartMaterials(kart), anim: kart.userData.anim || null });
+  }
   RACERS.forEach((r, i) => {
     const k = createKartState(i, { name: r.name, color: r.color, isPlayer: i === 0, statMul: i === 0 ? 1 : RACE.ai.statBase + RACE.ai.statSkill * (r.skill ?? 0.95) });
     sim.karts.push(k);
     const root = new THREE.Group(); root.name = 'kart-' + i;
     const body = new THREE.Group(); root.add(body);
-    const kart = models.createKartModel(r.color, { name: 'kart-model-' + i });
-    const driver = models.createDriverModel(r.driver, { name: 'driver-' + i });
-    driver.position.copy(kart.userData.seat);
-    body.add(kart, driver);
+    const { kart, driver } = makeKartModel(i, L0[i]);
+    body.add(kart); if (driver) body.add(driver);
     group.add(root);
-    kartVis.push({ root, body, kart, driver, scale: 1, hull: null, shell: null, mats: kartMaterials(kart) });
+    kartVis.push({ root, body, kart, driver, scale: 1, hull: null, shell: null, mats: kartMaterials(kart), anim: kart.userData.anim || null, vid: L0[i] });
   });
   sim.player = sim.karts[0];
   const ais = sim.karts.map((k, i) => createAI(k, sim, { skill: RACERS[i].skill ?? 0.97 }));
   scene.add(group);
 
   // ---- HUD + audio
-  const hud = createKartHUD(sim, { pause: onPause, results: onResults, debug: (a, id) => onDebug(a, id), debugText: () => debugText() });
+  const hud = createKartHUD(sim, { pause: onPause, results: onResults, debug: (a, id) => onDebug(a, id), debugText: () => debugText(), canChangeVehicle: vehOK });
+  const selUI = createSelectUI(VEHICLES, { pick: (i) => pickCar(i), confirm: () => confirmCar(), jump: () => previewJump(), exit: () => exit(ctx) });
   const audio = createKartAudio({ mute: !!opts.mute || new URLSearchParams(location.search).get('kartmute') === '1' });
   sim.audio = audio;
   const hiddenHud = [];
@@ -110,6 +155,15 @@ export function enter(ctx, opts = {}) {
     audio.resume();
     if (e.type === 'keydown') {
       keys.add(e.code);
+      if (sim.phase === 'select') { // 选车 select screen: ←/A →/D switch, Enter start, Space jump, Esc back to campus
+        if (e.repeat && !['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(e.code)) return;
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') pickCar((carIdx + VEHICLES.length - 1) % VEHICLES.length);
+        else if (e.code === 'ArrowRight' || e.code === 'KeyD') pickCar((carIdx + 1) % VEHICLES.length);
+        else if (e.code === 'Enter' || e.code === 'NumpadEnter') { e.preventDefault(); confirmCar(); }
+        else if (e.code === 'Space') previewJump();
+        else if (e.code === 'Escape' && !ctx.ui?.modalOpen) exit(ctx);
+        return;
+      }
       if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat && sim.phase !== 'results' && !ctx.ui?.modalOpen) setPaused(!S.paused);
       if (e.code === 'F9' && !e.repeat) { e.preventDefault(); hud.debugOpen(); } // (F9 is free in core and in the sniper mode)
     } else keys.delete(e.code);
@@ -155,6 +209,31 @@ export function enter(ctx, opts = {}) {
     hud.hideResults(); hud.countdown('');
     S.autopilot = !!S.forceAutopilot;
   }
+  // ---- 选车 select screen: the showroom orbits the player's vehicle on the grid (the others hidden meanwhile)
+  function enterSelect() {
+    if (!vehOK) return;
+    sim.phase = 'select'; S.selT = 0; S.padSel = { x: 0, a: false, b: false, t: 0 };
+    hud.countdown(''); hud.show(false); selUI.show(carIdx);
+    kartVis.forEach((v, i) => { v.root.visible = i === 0; });
+  }
+  function pickCar(i) {
+    if (!(i >= 0 && i < VEHICLES.length)) return carIdx;
+    if (i !== carIdx) { carIdx = i; setKartVehicle(0, i); }
+    selUI.set(i);
+    return carIdx;
+  }
+  function confirmCar() {
+    if (sim.phase !== 'select') return false;
+    try { localStorage.setItem(STORE_CAR, VEHICLES[carIdx].id); } catch { /* file:// / private mode: this visit only */ }
+    const L = lineup(carIdx);
+    for (let i = 0; i < kartVis.length; i++) setKartVehicle(i, L[i]);
+    if (kartVis[0].anim) kartVis[0].anim.reset(); // a showroom jump still playing ends here
+    selUI.hide(); hud.show(true);
+    kartVis.forEach((v) => { v.root.visible = true; });
+    resetRace();
+    return true;
+  }
+  function previewJump() { const a = kartVis[0].anim; if (a && sim.phase === 'select') a.preview(); }
   function ranking() {
     const sorted = [...sim.karts].sort((a, b) => (a.finished && b.finished ? a.finishTime - b.finishTime : a.finished ? -1 : b.finished ? 1 : b.progress - a.progress));
     sorted.forEach((k, i) => (k.rank = i + 1));
@@ -168,9 +247,10 @@ export function enter(ctx, opts = {}) {
     if (a === 'resume') setPaused(false);
     else if (a === 'auto') { sim.settings.autoAccel = !sim.settings.autoAccel; saveAuto(sim.settings.autoAccel); hud.showPause(true); ctx.ui?.toast?.('自动加速 Auto-accelerate: ' + (sim.settings.autoAccel ? '开 ON' : '关 OFF')); }
     else if (a === 'restart') { setPaused(false); resetRace(); }
+    else if (a === 'vehicle') { setPaused(false); resetRace(); enterSelect(); }
     else if (a === 'exit') exit(ctx);
   }
-  function onResults(a) { if (a === 'again') resetRace(); else exit(ctx); }
+  function onResults(a) { if (a === 'again') resetRace(); else if (a === 'vehicle') { resetRace(); enterSelect(); } else exit(ctx); }
   function onDebug(a, id) {
     const pl = sim.player;
     if (a === 'give') { sim.items.give(pl, id); ctx.ui?.toast?.('调试 Debug: ' + id); }
@@ -253,6 +333,7 @@ export function enter(ctx, opts = {}) {
   // ---- one fixed simulation step
   const padCool = new Map();
   function step(h) {
+    if (sim.phase === 'select') return; // the race waits for the select screen
     sim.time += h;
     const pl = sim.player;
     if (sim.phase === 'countdown') {
@@ -355,23 +436,29 @@ export function enter(ctx, opts = {}) {
   function render(dt) {
     visTime += dt;
     const pl = sim.player;
+    const selecting = sim.phase === 'select';
+    if (selecting) { S.selT += dt; pl.steer = Math.sin(S.selT * 1.1) * 0.85; } // showroom: the front wheels show the steering
     sim.karts.forEach((k, i) => {
       const v = kartVis[i];
-      // the root only ever yaws (contacts never roll or pitch a kart); the body carries the cosmetic angles
-      v.root.position.set(k.x, k.y + k.hopY, k.z);
+      // the root only ever yaws (contacts never roll or pitch a kart); the body carries the cosmetic angles.
+      // A campus vehicle lifts its own body with its Jump clip while it hops (anim.hopOffset = 0 then)
+      v.root.position.set(k.x, k.y + (v.anim ? v.anim.hopOffset(k) : k.hopY), k.z);
       v.root.rotation.set(0, k.yaw, 0);
       const want = k.shrink > 0 ? (k.shrink < 0.4 ? 1 - (1 - RACE.items.global_lightning.scale) * (k.shrink / 0.4) : RACE.items.global_lightning.scale) : 1;
       v.scale += (want - v.scale) * (1 - Math.exp(-dt * 10)); v.root.scale.setScalar(v.scale);
       const lean = THREE.MathUtils.clamp(-k.steer * Math.min(1, Math.abs(k.speed) / 20) * 0.06, -0.1, 0.1) + k.driftRoll;
       v.body.rotation.set(THREE.MathUtils.clamp(k.onGround ? 0 : k.vy * 0.03, -0.25, 0.25), k.driftVis + k.spinAngle, lean);
-      v.root.visible = !((k.ghost > 0 && Math.floor(visTime * 12) % 2 === 0) || (k.blink > 0 && Math.floor(visTime * 16) % 2 === 0));
+      v.root.visible = (!selecting || i === 0) && !((k.ghost > 0 && Math.floor(visTime * 12) % 2 === 0) || (k.blink > 0 && Math.floor(visTime * 16) % 2 === 0));
+      if (v.anim) v.anim.update(dt, k, camera.position); // rig: jump clip, steering pivots, wheel spin, near / far model
+      if (v.kart.userData.pennant) v.kart.userData.pennant.visible = !selecting; // the showroom shows the vehicle alone
       // 无敌光环 Halo: cycling emissive body + glowing outline
       if (k.star > 0 && !v.hull) { v.hull = models.createOutlineHull(v.kart); v.body.add(v.hull); }
       if (v.hull) {
         v.hull.visible = k.star > 0;
         const hue = (visTime * 1.6 + i * 0.1) % 1;
         if (k.star > 0) v.hull.userData.material.color.setHSL(hue, 1, 0.6);
-        for (const m of v.mats) { if (k.star > 0) { m.emissive.setHSL((hue + 0.5) % 1, 1, 0.5); m.emissiveIntensity = 0.55 + 0.35 * Math.sin(visTime * 18); } else m.emissive.setRGB(0, 0, 0); }
+        if (k.star > 0) { v.haloOn = true; for (const m of v.mats) { m.emissive.setHSL((hue + 0.5) % 1, 1, 0.5); m.emissiveIntensity = 0.55 + 0.35 * Math.sin(visTime * 18); } }
+        else if (v.haloOn) { v.haloOn = false; for (const m of v.mats) { m.emissive.copy(m.userData.e0); m.emissiveIntensity = m.userData.ei0; } } // lamps and signs glow again
       }
       // 自动巡航 Cruise Rocket: the kart is swapped for the rocket shell
       if (k.missile > 0 && !v.shell) { v.shell = models.createRocketShellModel('#dfe6ee', { name: 'rocket-' + i }); v.root.add(v.shell); }
@@ -383,14 +470,21 @@ export function enter(ctx, opts = {}) {
     sim.items.render(visTime);
     arrows.update(visTime);
     if (vis.boostTex) vis.boostTex.offset.y = (visTime * 1.6) % 1;
-    // chase camera with speed FOV
+    // chase camera with speed FOV; taller vehicles get a higher, longer view so the road shows over the roof
     const fx_ = -Math.sin(pl.yaw + pl.driftVis * 0.35), fz_ = -Math.cos(pl.yaw + pl.driftVis * 0.35);
-    const sp = Math.abs(pl.speed), dist = 5.4 + sp * 0.05;
-    _v.set(pl.x - fx_ * dist, pl.y + 2.1 + sp * 0.012, pl.z - fz_ * dist);
+    const vh = kartVis[0].kart.userData.height || 1.1, ex = Math.max(0, vh - 1.1);
+    const sp = Math.abs(pl.speed), dist = 5.4 + sp * 0.05 + ex * 1.3;
+    _v.set(pl.x - fx_ * dist, pl.y + 2.1 + sp * 0.012 + ex * 1.15, pl.z - fz_ * dist);
     // keep the camera above the ground it is over
     _v.y = Math.max(_v.y, T.heightAt(_v.x, _v.z) + 0.8);
-    _l.set(pl.x + fx_ * 3.2, pl.y + 0.9, pl.z + fz_ * 3.2);
-    const a = S.camInit ? 1 - Math.exp(-dt * 7) : 1; S.camInit = true;
+    _l.set(pl.x + fx_ * 3.2, pl.y + 0.9 + ex * 0.35, pl.z + fz_ * 3.2);
+    if (selecting) { // 选车 showroom: a slow orbit round the player's vehicle
+      const ang = pl.yaw + 0.85 + S.selT * 0.3, R = 4.5 + vh;
+      _l.set(pl.x, pl.y + vh * 0.45 - 0.6, pl.z); // aim below the vehicle: it sits in the upper half, clear of the cards
+      _v.set(pl.x - Math.sin(ang) * R, pl.y + 1.1 + vh * 0.42, pl.z - Math.cos(ang) * R);
+      S.camInit = false;
+    }
+    const a = S.camInit ? 1 - Math.exp(-dt * 7) : 1; S.camInit = !selecting;
     camPos.lerp(_v, a); camLook.lerp(_l, a);
     if (pl.bumpT > 0.2) shake = 0.25; shake *= Math.exp(-dt * 8);
     camera.position.copy(camPos); camera.position.x += (Math.random() - 0.5) * shake; camera.position.y += (Math.random() - 0.5) * shake;
@@ -399,7 +493,7 @@ export function enter(ctx, opts = {}) {
     const C = RACE.camera;
     const fovT = C.fovBase + Math.min(1, sp / 26) * C.fovSpeed + (pl.boost > 0 || pl.missile > 0 ? C.fovBoost : 0);
     S.fovS = S.fovS === undefined ? fovT : S.fovS + (fovT - S.fovS) * (1 - Math.exp(-dt * C.fovLerp));
-    let fov = S.fovS + pl.kick * RACE.drift.fovKickDeg;
+    let fov = selecting ? 50 : S.fovS + pl.kick * RACE.drift.fovKickDeg;
     if (S.camOverride) { const o = S.camOverride; camera.position.set(...o.pos); camera.up.set(...(o.up || [0, 1, 0])); camera.lookAt(...o.look); camera.up.set(0, 1, 0); if (o.fov) fov = o.fov; }
     if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
     // the rest of the campus (far culling, life LOD, shadow focus, minimap) follows the kart via the player
@@ -408,9 +502,23 @@ export function enter(ctx, opts = {}) {
     player.yaw = Math.atan2(-_v.x, -_v.z); player.pitch = 0;
     fx.upload(camera, renderer);
     hud.update(dt);
-    audio.update(pl.speed, S.testInput ? S.testInput.throttle : (keys.has('KeyW') || keys.has('ArrowUp') || sim.settings.autoAccel ? 1 : 0), pl.boost > 0, pl.drifting && pl.onGround, pl.driftTier, { star: pl.star > 0, missile: pl.missile > 0 });
+    audio.update(pl.speed, selecting ? 0 : S.testInput ? S.testInput.throttle : (keys.has('KeyW') || keys.has('ArrowUp') || sim.settings.autoAccel ? 1 : 0), pl.boost > 0, pl.drifting && pl.onGround, pl.driftTier, { star: pl.star > 0, missile: pl.missile > 0 });
+  }
+  function selectPad(dt) { // gamepad on the select screen: d-pad / stick switch, A start, X jump, B back
+    const gp = navigator.getGamepads ? [...navigator.getGamepads()].find((g) => g && g.connected) : null;
+    if (!gp) return;
+    const P = S.padSel, b = (i) => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5));
+    const x = b(14) ? -1 : b(15) ? 1 : Math.abs(gp.axes[0] || 0) > 0.5 ? Math.sign(gp.axes[0]) : 0;
+    P.t -= dt;
+    if (x && (x !== P.x || P.t <= 0)) { pickCar((carIdx + (x > 0 ? 1 : VEHICLES.length - 1)) % VEHICLES.length); P.t = x !== P.x ? 0.45 : 0.22; }
+    P.x = x;
+    const a = b(0) || b(9), xb = b(2), bb = b(1);
+    if (a && !P.a) confirmCar(); else if (xb && !P.b) previewJump(); else if (bb && !P.bb) exit(ctx);
+    P.a = a; P.b = xb; P.bb = bb;
   }
   function update(dt) {
+    if (sim.phase === 'select' && !ctx.ui?.modalOpen) selectPad(dt);
+    if (!S) return; // the pad's B left the mode
     if (!S.manual && !S.paused && !ctx.ui?.modalOpen) {
       acc += Math.min(dt, 0.1);
       let n = 0;
@@ -420,8 +528,9 @@ export function enter(ctx, opts = {}) {
     render(dt);
   }
 
-  S = { ctx, group, T, sim, hud, audio, ais, kartVis, saved, info0, keys, onKey, onBlur, hiddenHud, hiddenLife, arrows, paused: false, manual: false, testInput: null, autopilot: false, forceAutopilot: false, firstPress: null, beepT: 0 };
+  S = { ctx, group, T, sim, hud, audio, ais, kartVis, saved, info0, keys, onKey, onBlur, hiddenHud, hiddenLife, arrows, selUI, paused: false, manual: false, testInput: null, autopilot: false, forceAutopilot: false, firstPress: null, beepT: 0, selT: 0, padSel: { x: 0, a: false, b: false, bb: false, t: 0 } };
   resetRace();
+  if (!skipSelect) enterSelect();
   ctx.mode = { name: 'kart', update, exit: () => exit(ctx) };
 
   // ---- test / debug hooks
@@ -432,7 +541,23 @@ export function enter(ctx, opts = {}) {
     step(n = 1) { for (let i = 0; i < n; i++) step(H); },
     setInput(inp) { S.testInput = inp ? { throttle: 0, brake: 0, steer: 0, drift: false, item: false, ...inp } : null; },
     autopilot(on = true) { S.autopilot = on; S.forceAutopilot = on; },
-    skipCountdown() { if (sim.phase === 'countdown') { sim.cd = 0.0001; step(H); } },
+    skipCountdown() { if (sim.phase === 'select') confirmCar(); if (sim.phase === 'countdown') { sim.cd = 0.0001; step(H); } },
+    /** v18i vehicles: the select screen and the rigs */
+    vehicles: {
+      list: VEHICLES.map((v) => v.id),
+      get current() { return VEHICLES[carIdx].id; },
+      get selecting() { return sim.phase === 'select'; },
+      loaded: vehOK,
+      pick: (i) => pickCar(typeof i === 'number' ? i : vehicleIndex(i)),
+      confirm: () => confirmCar(),
+      select() { resetRace(); enterSelect(); },
+      jump: (holdAt) => { const a = kartVis[0].anim; if (a) a.preview(holdAt); }, // holdAt (s): freeze the pose there (screenshots)
+      stats: () => vehicleStats(),
+      lineup: () => kartVis.map((v) => VEHICLES[v.vid]?.id || null),
+      lod: () => kartVis.map((v) => (v.anim ? (v.anim.near ? 'near' : 'far') : 'placeholder')),
+      anim: (idx = 0) => (kartVis[idx].anim ? { phase: kartVis[idx].anim.phase, clip: kartVis[idx].anim.clipTime(), near: kartVis[idx].anim.near } : null),
+      height: (idx = 0) => kartVis[idx].kart.userData.height || null,
+    },
     give(type, idx = 0) { sim.items.give(sim.karts[idx], type); },
     use(idx = 0) { const k = sim.karts[idx]; const r = sim.items.press(k); sim.items.release(k); return r; },
     press(idx = 0) { return sim.items.press(sim.karts[idx]); },
@@ -511,6 +636,8 @@ export function exit(ctx) {
   scene.remove(s.group);
   s.sim.items.dispose();
   models.disposeTree(s.group);
+  disposeVehicles(); // the parsed vehicle templates (textures, materials); the next enter() parses them again
+  s.selUI.dispose();
   s.hud.dispose();
   s.audio.close();
   for (const e of s.hiddenHud) e.classList.remove('hidden');

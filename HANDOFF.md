@@ -104,6 +104,17 @@
 > the flung inertia). v18d: BF draw + inspect 20 % faster (segment `rate` 1.2). v18e: M9 spin draw
 > (flicked off the palm, one full turn, caught) + unique light/heavy for M9 (diagonal / backhand / thrust+twist) and the
 > karambit (inward hook / backhand rip / overhead raking hook); agent generators in scratchpad m9agent/gen.py (not in repo).
+> v18i (2027-01-01, kart vehicles): the karts are the owner's four campus vehicles (`assets/glb/kart/`, `src/modes/kart/vehicles.js`):
+> 设施部电瓶车 golf / 校警巡逻车 patrol / 绿线小电车 trolley / 红眼接驳车 shuttle, scale 0.8, no separate driver, all drive the same.
+> The files have only a `Jump` clip (no turn clips, though the owner's message said they contain turns): turning is done on their
+> rig (front pivots ±28°, steering wheel 120°, wheel spin); turn clips named like TurnLeft/TurnRight would be used automatically.
+> Jump: synced to the drift hop and scaled to 0.5 m in the race, whole clip in the showroom; the golf/trolley one-frame drop is
+> smoothed at load. Each vehicle = skinned meshes per material (7–14 draws), far model beyond 20 m (AI only), pennant + ball in
+> the racer colour. 选车 select screen first (`select.js`; ←/→, Space jump, Enter start, Esc back; pause/results 换车;
+> `?kartcar=`; saved in `neu.kart.vehicle`). Asset edits: patrol + shuttle grille/rear car-maker oval -> plain badge, body
+> textures 2048×1024 -> 1024×512 (originals untouched in scratch; golf + trolley as supplied). Checks: 2 enter/exit cycles
+> return to the same GPU counts; start grid 304 draw calls (old karts 213). README "Campus vehicles" has the details.
+>
 > v18h (2027-01-01, sniper sound): default shot sound = 3 消音器 Suppressed (`DEFAULT_SHOT_STYLE` in `index.js`; the
 > localStorage key is now `neu-sniper-shotsound-v2`, so older saved picks don't override it). The bolt cycle after each shot
 > is silent: `SNIPER.boltSound: false` (`weapons/sniper.js`) gates `audio.bolt()` and the bolt half of ▶ preview; the reload
