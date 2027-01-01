@@ -18,7 +18,7 @@ import { driftStep, driftCancel, DRIFT_TIERS } from './drift.js';
 import { SURF, SURF_GRIP } from './track.js';
 import { resetBagRows } from './odds.js';
 
-const K = RACE.kart, SP = RACE.spin, COL = RACE.collision, IT = RACE.items, RS = RACE.respawn, DR = RACE.drift;
+const K = RACE.kart, SP = RACE.spin, COL = RACE.collision, IT = RACE.items, RS = RACE.respawn, DR = RACE.drift, CO = RACE.coins;
 export const KART = K;
 export const ST = Object.freeze({ NORMAL: 'NORMAL', SPINOUT: 'SPINOUT', INVULN_BLINK: 'INVULN_BLINK', INVINCIBLE_STAR: 'INVINCIBLE_STAR', AUTOPILOT_MISSILE: 'AUTOPILOT_MISSILE', SHRUNK: 'SHRUNK', INKED: 'INKED' });
 
@@ -36,6 +36,7 @@ export function createKartState(id, opts = {}) {
     spin: 0, spinTotal: 0, spinAngle: 0, blink: 0, ghost: 0, lock: 0,
     shield: 0, star: 0, missile: 0, missileT: 0, mS: 0, mOff: 0, shrink: 0, shrinkTotal: 0, ink: 0, inkFade: 0, inkSeed: 0, golden: 0,
     item: null, item2: null, rolling: 0, rollPending: null, rollTier: 0, trailing: false, useHeld: false,
+    coins: 0, // coins.js: 0..RACE.coins.max, each one +speedPerCoin top speed
     bag: null, lastRoll: null, // anti-bagging counters / speed history and the last box roll (odds.js)
     // race
     proj: { i: -1, s: 0, off: 0, d: 0 }, s: 0, off: 0, prevS: 0, lap: 0, nextCp: 1, lastCp: 0, progress: 0,
@@ -56,8 +57,8 @@ export function kartState(k) {
 }
 export function kartFlags(k) { const f = [kartState(k)]; if (k.shrink > 0) f.push(ST.SHRUNK); if (k.ink > 0) f.push(ST.INKED); return f; }
 export const isInvincible = (k) => k.star > 0 || k.missile > 0;
-/** base top speed of this kart now (before boosts): kart stats, rubber band, shrink */
-export const baseTopSpeed = (k) => K.maxSpeed * k.statMul * k.rubber * (k.shrink > 0 ? IT.global_lightning.speedMul : 1);
+/** base top speed of this kart now (before boosts): kart stats, rubber band, shrink, coins held */
+export const baseTopSpeed = (k) => K.maxSpeed * k.statMul * k.rubber * (k.shrink > 0 ? IT.global_lightning.speedMul : 1) * (1 + Math.min(CO.max, k.coins || 0) * CO.speedPerCoin);
 
 /** place a kart on the track at arc length s, lateral offset off, facing the racing direction */
 export function placeKart(k, T, s, off) {

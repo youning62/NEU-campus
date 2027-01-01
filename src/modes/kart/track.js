@@ -4,7 +4,8 @@
 //
 // Track data (see track-test.js): { points: [[x,z]...] closed loop in racing order, width, runoff, laps, start (0..1
 // along the spline), checkpoints (count), boostPads [{at, offset, length, width}], itemRows [{at, count}],
-// ramps [{at, length, width, height}] } — every `at` is a fraction of the lap measured from the start line.
+// ramps [{at, length, width, height}], coinLines [{at, offset, count, spacing}], cards [{at, offset, height}] } — every
+// `at` is a fraction of the lap measured from the start line (coins and cards are placed by coins.js).
 import * as THREE from 'three';
 import { pointInPoly } from '../../core/util.js';
 

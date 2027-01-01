@@ -23,6 +23,8 @@
 > Windows performance patch). Both built from 78480c2 + the same patches as the commits "Windows 能玩" and "Windows 卡顿"
 > on this branch. v18 Mac + v18 Windows (v17b + knives v3: the three reworked knives), built from the knives-v3 commit
 > ("狙击对局刀具 v3 完成") on this branch. v18b Mac + Windows = v18 + the owner's butterfly model (commit "蝴蝶刀换成用户提供的模型").
+> v18c–v18i: see STATUS.md. v19 Mac + Windows = v18i + knife sounds + Ryder Hall / Ruggles
+> busway deck + kart item models and coins, built from the kart-items commit ("卡丁车道具换成你的十个模型").
 > Package = `node tools/build.mjs --out=<dir>`, then `python3 -I tools/pack/pack.py <dir> <ver> <说明.txt> <out>`
 > (`index.html` + `game.js` + `style.css` + a Chinese `说明.txt`) or, for Windows,
 > `python3 -I tools/pack/pack_win.py <dir> <ver> <说明.txt> <out>` (ONE pure-ASCII `index.html` with everything inlined, so
@@ -108,6 +110,23 @@
 > the flung inertia). v18d: BF draw + inspect 20 % faster (segment `rate` 1.2). v18e: M9 spin draw
 > (flicked off the palm, one full turn, caught) + unique light/heavy for M9 (diagonal / backhand / thrust+twist) and the
 > karambit (inward hook / backhand rip / overhead raking hook); agent generators in scratchpad m9agent/gen.py (not in repo).
+> v19 kart items (2027-01-01, kart; owner: "卡丁车道具" with the ten-GLB item pack): the files are in
+> `assets/glb/kart/items/` unmodified. `src/modes/kart/itemModels.js` parses them once per visit, alongside the
+> vehicles; a file that fails keeps its placeholder look and is never fatal. Templates are baked and merged per
+> material; Idle / Jump are sampled with createInterpolant (no mixer); objects / instanced sets share them; HUD icons
+> render in the background with a temporary renderer (ACES, sRGB, RoomEnvironment PMREM, 128 px, then disposed) and
+> stay cached for the page. Looks: item box = ResMailBox (own Idle phase, Jump on respawn); 冰咖啡 single / triple
+> boost (a cup pops on use; three cups orbit the kart, one drops per use); 黄金浓缩咖啡 golden_turbo and 冠军奖杯
+> invincible_star float above the kart (the glow stays); 冰球 / 追踪冰球 straight / homing projectiles slide flat and
+> spin; 黑冰块 slip_trap sits on a translucent patch; TrafficCones outside the sharpest corners (decoration, no
+> colliders). Shield / ink / lightning / cruise rocket / leader drone keep their looks. Coins (`coins.js`, HuskyCoin
+> = 1, HuskyCard = 3, `RACE.coins`): max 10, +0.5 % top speed each, a hit or a lightning shrink costs 3 (a spill of
+> up to 3 that fades), respawn 10 s, AI collects, 0 on restart; HUD counter left of the item slot. A 2-frame shader
+> warm-up keeps first use from compiling. `?kartitems=0` = placeholder looks; hooks `__kart.coins`,
+> `__kart.itemModels`. Checks (smoke on the merged build): 10/10 models, 0 page / console errors, GPU memory back to
+> the untouched numbers after enter / exit twice, draw calls 160 -> 171 at the same camera. README "Item models" and
+> "Coins". The pack's mapping file uses another game's item names: never copy them; "Beanpot" stays only in the
+> file name (the UI says 冠军奖杯 Trophy).
 > v19 Ryder Hall + Ruggles busway deck (2027-01-01, world; owner: "Ryder Hall周围区域", later "抬高 Ruggles 平台" and
 > "保留 18 级"): the ground behind Ryder Hall rises to Ruggles St (+3.1 m, DEM 2021) with the 18-riser stair (3.08 m) kept;
 > the Ruggles busway deck (between the busway wall and the Orange Line trench, plus Ruggles St's north sidewalk and the
@@ -172,7 +191,7 @@
 > rare 7.9 s, rareDeploy 0). The knife-suite checks that compare BF sounds with the OWN rig's motion are now stale for BF
 > (the own rig is hidden); not re-run (owner: "不用跑测试了").
 >
-> **In progress**: kart item models (the owner's 10 GLBs, `assets/glb/kart/items/`), not committed yet; then package v19.
+> **In progress**: nothing; v19 is with the owner.
 > The `.agent/sniper` tests run on the module API (`knife-suite.mjs`: sound vs motion sync
 > per lock event, blade clearance, karambit ring, butterfly hinges, tip on screen, IDLE framing, FOV, deploy -> inspect
 > gate, return clip, cancel matrix incl. fast F/R and Q spam, rare odds per knife; `http-check.mjs`: local HTTP server,

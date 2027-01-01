@@ -1,7 +1,8 @@
 // Campus Kart: all sounds synthesised with WebAudio (no audio files): engine (two detuned oscillators through a
 // low-pass, pitch follows speed), drift hiss (filtered noise, brighter per spark tier), three distinct spark-tier
-// chimes, boost whoosh, item pickup / roulette ticks, hits, bumps, countdown beeps, lap and finish jingles, and the
-// v2 item sounds: thunder, halo (star) loop, rocket whoosh loop, drone beeps + blast, ink splat.
+// chimes, boost whoosh, item pickup / roulette ticks, hits, bumps, countdown beeps, lap and finish jingles, the
+// v2 item sounds: thunder, halo (star) loop, rocket whoosh loop, drone beeps + blast, ink splat, and the coin chirps
+// (pickup; a card's rising sparkle; coins lost).
 // One AudioContext per race session, closed by exit().
 export function createKartAudio({ mute = false } = {}) {
   if (mute) return nullAudio();
@@ -96,6 +97,13 @@ export function createKartAudio({ mute = false } = {}) {
     pickup() { [660, 880, 1180].forEach((f, i) => tone(f, 0.07, { type: 'square', vol: 0.1, at: i * 0.05 })); },
     tick() { tone(1400, 0.025, { type: 'square', vol: 0.05 }); },
     got() { tone(990, 0.12, { type: 'triangle', vol: 0.14 }); tone(1320, 0.18, { type: 'triangle', vol: 0.12, at: 0.08 }); },
+    // coins: a short bright chirp (triangle with an upward flick + a high sine partial); a card (3) a quick rising
+    // three-note sparkle; coins lost: a short falling pair
+    coin(n = 1) {
+      if (n >= 3) { [1568, 2093, 2637].forEach((f, i) => { tone(f, 0.07, { type: 'triangle', vol: 0.1, at: i * 0.045 }); tone(f * 2, 0.05, { type: 'sine', vol: 0.035, at: i * 0.045 }); }); return; }
+      tone(1760, 0.06, { type: 'triangle', vol: 0.11, slide: 1.12 }); tone(2637, 0.11, { type: 'sine', vol: 0.07, at: 0.045 });
+    },
+    coinLose() { tone(1320, 0.09, { type: 'triangle', vol: 0.1, slide: 0.7 }); tone(880, 0.14, { type: 'triangle', vol: 0.09, at: 0.08, slide: 0.6 }); },
     fire() { tone(700, 0.18, { type: 'sawtooth', vol: 0.1, slide: 0.3 }); },
     drop() { tone(180, 0.15, { type: 'sine', vol: 0.2, slide: 0.6 }); },
     shield() { tone(520, 0.3, { type: 'sine', vol: 0.16, slide: 1.8 }); },
@@ -109,5 +117,5 @@ export function createKartAudio({ mute = false } = {}) {
 
 export function nullAudio() {
   const f = () => {};
-  return { ctx: null, resume: f, setMuted: f, update: f, beep: f, boost: f, pad: f, hop: f, tier: f, miniturbo: f, thunder: f, droneBeep: f, blast: f, ink: f, halo: f, rocket: f, shrink: f, golden: f, pickup: f, tick: f, got: f, fire: f, drop: f, shield: f, hit: f, bump: f, lap: f, finish: f, close: () => Promise.resolve() };
+  return { ctx: null, resume: f, setMuted: f, update: f, beep: f, boost: f, pad: f, hop: f, tier: f, miniturbo: f, thunder: f, droneBeep: f, blast: f, ink: f, halo: f, rocket: f, shrink: f, golden: f, pickup: f, tick: f, got: f, coin: f, coinLose: f, fire: f, drop: f, shield: f, hit: f, bump: f, lap: f, finish: f, close: () => Promise.resolve() };
 }

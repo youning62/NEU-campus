@@ -111,6 +111,18 @@ export const RACE = {
     ram: { spin: 1.2 },                                // star / missile ramming a normal kart
   },
 
+  // ---- coins (track data coinLines / cards, coins.js): a coin is worth 1, a card cardValue; every coin held adds
+  // speedPerCoin to the top speed (kart.js baseTopSpeed). A hit (spin-out) or a lightning shrink costs loseOnHit.
+  coins: {
+    max: 10,               // held at most
+    speedPerCoin: 0.005,   // +0.5 % top speed per coin (+5 % at 10)
+    loseOnHit: 3,          // lost per hit / shrink (up to 3 pop out of the kart and fade)
+    respawn: 10,           // s until a collected coin or card is back
+    pickRadius: 1.2,       // m, horizontal distance kart centre - coin
+    pickHeight: 0.75,      // m, |(kart y + 0.6) - coin centre|: ground coins need a grounded kart, floating ones a jump
+    cardValue: 3,
+  },
+
   // ---- item odds: lag-seconds tiers D0..D6, rank caps, per-item limits, anti-bagging (owner spec v3)
   odds: {
     // tier from lag seconds: lag = distance behind the race leader along progress (laps x L + s) / kart.maxSpeed.

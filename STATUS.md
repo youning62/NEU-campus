@@ -4,6 +4,10 @@ MAIN_STATE: FROZEN at df477ad   # all work on branch rollback/approved; see the 
 PUSHED_BY: lane A (rollback/approved)
 
 ## Progress
+- 2027-01-01 (v19 kart items): the owner's ten item GLBs: mailbox item boxes, 冰咖啡 / 三杯冰咖啡, 黄金浓缩咖啡 and
+  冠军奖杯 above the kart, 冰球 / 追踪冰球, 黑冰块 on an ice patch, model-rendered HUD icons, corner cones; new coins
+  (HuskyCoin 1 / HuskyCard 3, max 10, +0.5 % top speed each, -3 on a hit). Smoke on the merged build: 0 errors.
+  v19 Mac + Windows packaged from this commit (knife sounds + Ryder / Ruggles deck + kart items).
 - 2027-01-01 (v19 Ryder Hall + Ruggles deck): Ryder Hall surroundings rebuilt 1:1 (ground rises +3.1 m to Ruggles St,
   18-riser stair kept, busway wall, lot paint, island, beds, trees, hydrants, Leon St kerb). Ruggles busway deck raised
   +2.85 -> +3.55 m (DEM) so it meets the stair top and Ruggles St level; trench-side wall + railing, NE end wall; north

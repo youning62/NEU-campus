@@ -60,7 +60,7 @@ export const VEH = {
 // ---------------------------------------------------------------------------------------------------------------
 // plain material: one draw for every untextured opaque material of a node. Per-vertex colour ('color'), roughness and
 // metalness ('rm') and emission ('emis', already multiplied by its strength). The uniform emissive still adds on top
-// (index.js cycles it for the 无敌光环 Halo glow).
+// (index.js cycles it for the invincible_star glow).
 function plainMaterial(clearcoat = 0, clearcoatRoughness = 0) {
   const m = clearcoat > 0
     ? new THREE.MeshPhysicalMaterial({ vertexColors: true, clearcoat, clearcoatRoughness, roughness: 1, metalness: 1 })

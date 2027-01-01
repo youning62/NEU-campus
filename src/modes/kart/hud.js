@@ -1,6 +1,7 @@
 // Campus Kart HUD (DOM overlay, removed by exit()): position, lap, race timer, item slot with roulette (golden_turbo
-// timer ring), speedometer, AUTO badge, track map, countdown, banners, ink blots (human player only), lightning flash,
-// pause / settings menu, results screen and the F9 debug panel.
+// timer ring), coin counter, speedometer, AUTO badge, track map, countdown, banners, ink blots (human player only),
+// lightning flash, pause / settings menu, results screen and the F9 debug panel. Item and coin icons are the ones
+// rendered from the owner's item models (handlers.itemIcon, itemModels.js) where those loaded, else drawn here.
 import { ITEMS, ITEM_IDS } from './items.js';
 import { RACE } from './raceConfig.ts';
 
@@ -17,6 +18,10 @@ const CSS = `
 #kart-hud .k-item{position:absolute;right:22px;top:62px;width:116px;text-align:center}
 #kart-hud .k-item canvas{width:116px;height:116px;background:rgba(10,10,14,.55);border:3px solid rgba(255,255,255,.85);border-radius:18px;box-sizing:border-box}
 #kart-hud .k-item div{font-size:15px;font-weight:700;margin-top:4px;min-height:18px}
+#kart-hud .k-coin{position:absolute;right:150px;top:98px;display:flex;align-items:center;gap:2px;padding:2px 12px 2px 3px;background:rgba(10,10,14,.55);border:2px solid rgba(255,255,255,.7);border-radius:22px;font-size:24px;font-weight:900;font-variant-numeric:tabular-nums;transition:transform .15s}
+#kart-hud .k-coin canvas{width:36px;height:36px}
+#kart-hud .k-coin.max span{color:#ffd23f}
+#kart-hud .k-coin.lost span{color:#ff7070}
 #kart-hud .k-speed{position:absolute;right:20px;bottom:18px;width:200px;text-align:center}
 #kart-hud .k-speed canvas{width:200px;height:120px}
 #kart-hud .k-kmh{position:absolute;left:0;right:0;bottom:10px;font-size:34px;font-weight:900;font-variant-numeric:tabular-nums}
@@ -163,7 +168,8 @@ export function createKartHUD(sim, handlers) {
     <canvas class="k-ink"></canvas>
     <div class="k-flash"></div>
     <div class="k-tl"><div class="k-pos">1<small>st</small></div><div class="k-lap"></div><div class="k-time"></div><div class="k-best"></div></div>
-    <div class="k-item"><canvas width="100" height="100"></canvas><div></div></div>
+    <div class="k-item"><canvas width="128" height="128"></canvas><div></div></div>
+    <div class="k-coin"><canvas width="48" height="48"></canvas><span>×0</span></div>
     <div class="k-speed"><canvas width="200" height="120"></canvas><div class="k-kmh">0<small>km/h</small></div></div>
     <div class="k-auto hidden">AUTO</div>
     <canvas class="k-map" width="190" height="190"></canvas>
@@ -175,8 +181,25 @@ export function createKartHUD(sim, handlers) {
     <div class="k-panel k-results hidden"></div>`;
   document.body.appendChild(root);
   const $ = (s) => root.querySelector(s);
-  const el = { ink: $('.k-ink'), flash: $('.k-flash'), pos: $('.k-pos'), lap: $('.k-lap'), time: $('.k-time'), best: $('.k-best'), itemC: $('.k-item canvas'), itemN: $('.k-item div'), speedC: $('.k-speed canvas'), kmh: $('.k-kmh'), auto: $('.k-auto'), map: $('.k-map'), center: $('.k-center'), banner: $('.k-banner'), help: $('.k-help'), pause: $('.k-pause'), results: $('.k-results'), debug: $('.k-debug'), dgrid: $('.k-debug .k-grid'), dpre: $('.k-debug pre'), dh: $('.k-debug .k-dh') };
+  const el = { ink: $('.k-ink'), flash: $('.k-flash'), pos: $('.k-pos'), lap: $('.k-lap'), time: $('.k-time'), best: $('.k-best'), itemC: $('.k-item canvas'), itemN: $('.k-item div'), coin: $('.k-coin'), coinC: $('.k-coin canvas'), coinN: $('.k-coin span'), speedC: $('.k-speed canvas'), kmh: $('.k-kmh'), auto: $('.k-auto'), map: $('.k-map'), center: $('.k-center'), banner: $('.k-banner'), help: $('.k-help'), pause: $('.k-pause'), results: $('.k-results'), debug: $('.k-debug'), dgrid: $('.k-debug .k-grid'), dpre: $('.k-debug pre'), dh: $('.k-debug .k-dh') };
   const ig = el.itemC.getContext('2d'), sg = el.speedC.getContext('2d'), mg = el.map.getContext('2d');
+  const IS = el.itemC.width; // item slot canvas (px; shown at 116 css px)
+  /** an item icon: the one rendered from the item model if there is one, else the drawn placeholder */
+  const icon = (g, type, S = 100) => {
+    const im = handlers.itemIcon ? handlers.itemIcon(type) : null;
+    if (!im) { drawItemIcon(g, type, S); return; }
+    g.save(); g.clearRect(0, 0, S, S); g.imageSmoothingQuality = 'high'; g.drawImage(im, S * 0.03, S * 0.03, S * 0.94, S * 0.94); g.restore();
+  };
+  const drawCoinIcon = () => { // coin counter icon: the HuskyCoin render, else a drawn gold disc
+    const g = el.coinC.getContext('2d'), im = handlers.itemIcon ? handlers.itemIcon('coin') : null, W = el.coinC.width;
+    g.clearRect(0, 0, W, W);
+    if (im) { g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, W, W); return; }
+    const gr = g.createRadialGradient(W * 0.4, W * 0.36, 2, W / 2, W / 2, W * 0.42); gr.addColorStop(0, '#fff3b0'); gr.addColorStop(0.55, '#ffc531'); gr.addColorStop(1, '#c98a00');
+    g.fillStyle = gr; g.beginPath(); g.arc(W / 2, W / 2, W * 0.4, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 2; g.stroke();
+    g.strokeStyle = 'rgba(150,95,0,.7)'; g.lineWidth = 2; g.beginPath(); g.arc(W / 2, W / 2, W * 0.27, 0, Math.PI * 2); g.stroke();
+  };
+  drawCoinIcon();
 
   // track map: the centreline fitted into the canvas (drawn once)
   const T = sim.T, B = T.bbox, pad = 14, scale = (190 - pad * 2) / Math.max(B.maxX - B.minX, B.maxZ - B.minZ);
@@ -189,11 +212,12 @@ export function createKartHUD(sim, handlers) {
   // debug panel: one button per item (icon + name), spawn test AI, collision mode
   el.dgrid.innerHTML = ITEM_IDS.map((id) => `<button data-give="${id}"><canvas width="40" height="40"></canvas>${ITEMS[id].zh} ${ITEMS[id].en}</button>`).join('') +
     '<button class="k-wide" data-act="spawn">生成测试对手 Spawn test AI around me</button><button class="k-wide1" data-act="collision">碰撞 Collision</button>';
-  el.dgrid.querySelectorAll('button[data-give]').forEach((b) => drawItemIcon(b.querySelector('canvas').getContext('2d'), b.dataset.give, 40));
+  const drawDebugIcons = () => el.dgrid.querySelectorAll('button[data-give]').forEach((b) => icon(b.querySelector('canvas').getContext('2d'), b.dataset.give, 40));
+  drawDebugIcons();
   el.dgrid.querySelectorAll('button').forEach((b) => (b.onclick = () => { b.blur(); handlers.debug && handlers.debug(b.dataset.give ? 'give' : b.dataset.act, b.dataset.give); }));
   el.dh.onclick = () => { el.debug.classList.toggle('collapsed'); el.dh.textContent = (el.debug.classList.contains('collapsed') ? '▸' : '▾') + ' 调试 Debug (F9)'; };
 
-  let inkShown = '', lastItemKey = '', bannerT = 0, helpT = 9, rollTick = 0, flashT = 0, inkSeedShown = -1, debugT = 0;
+  let inkShown = '', lastItemKey = '', bannerT = 0, helpT = 9, rollTick = 0, flashT = 0, inkSeedShown = -1, debugT = 0, coinShown = 0, coinT = 0;
   const ui = {
     root,
     banner(text, t = 1.6) { el.banner.textContent = text; el.banner.style.opacity = 1; bannerT = t; },
@@ -206,6 +230,8 @@ export function createKartHUD(sim, handlers) {
       return open;
     },
     get debugVisible() { return !el.debug.classList.contains('hidden'); },
+    /** the model icons are ready (index.js): redraw the icons drawn once (debug buttons, coin) and the item slot */
+    refreshIcons() { drawDebugIcons(); drawCoinIcon(); lastItemKey = ''; },
     update(dt) {
       const k = sim.player;
       const n = sim.karts.length;
@@ -220,15 +246,24 @@ export function createKartHUD(sim, handlers) {
       const key = k.rolling > 0 && !k.item ? 'roll' : k.item ? `${k.item.type}:${k.item.count}:${k.trailing}:${k.golden > 0 ? Math.ceil(k.golden * 10) : 0}:${k.item2 ? k.item2.type : k.rolling > 0 ? 'r' : ''}` : 'none';
       if (k.rolling > 0 && !k.item) {
         rollTick += dt;
-        if (rollTick > 0.07) { rollTick = 0; const ty = ITEM_IDS[(Math.random() * ITEM_IDS.length) | 0]; drawItemIcon(ig, ty); el.itemN.textContent = '…'; sim.audio.tick(); }
+        if (rollTick > 0.07) { rollTick = 0; const ty = ITEM_IDS[(Math.random() * ITEM_IDS.length) | 0]; icon(ig, ty, IS); el.itemN.textContent = '…'; sim.audio.tick(); }
       } else if (key !== lastItemKey) {
         if (k.item) {
-          drawItemIcon(ig, k.item.type); const m = ITEMS[k.item.type];
-          if (k.golden > 0) { const f = k.golden / RACE.items.golden_turbo.time; ig.lineWidth = 7; ig.lineCap = 'round'; ig.strokeStyle = 'rgba(0,0,0,.45)'; ig.beginPath(); ig.arc(50, 50, 45, 0, Math.PI * 2); ig.stroke(); ig.strokeStyle = '#ffd23f'; ig.beginPath(); ig.arc(50, 50, 45, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f); ig.stroke(); }
+          icon(ig, k.item.type, IS); const m = ITEMS[k.item.type];
+          if (k.golden > 0) { const f = k.golden / RACE.items.golden_turbo.time, c = IS / 2, r = IS * 0.45; ig.lineWidth = IS * 0.07; ig.lineCap = 'round'; ig.strokeStyle = 'rgba(0,0,0,.45)'; ig.beginPath(); ig.arc(c, c, r, 0, Math.PI * 2); ig.stroke(); ig.strokeStyle = '#ffd23f'; ig.beginPath(); ig.arc(c, c, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f); ig.stroke(); }
           el.itemN.textContent = `${m.zh} ${m.en}${k.item.type === 'triple_boost' ? ` (${k.item.count})` : ''}${k.golden > 0 ? ` ${k.golden.toFixed(1)}s` : ''}${k.trailing ? ' ⟲' : ''}${k.item2 ? ` + ${ITEMS[k.item2.type].zh}` : k.rolling > 0 ? ' + …' : ''}`;
-        } else { ig.clearRect(0, 0, 100, 100); el.itemN.textContent = ''; }
+        } else { ig.clearRect(0, 0, IS, IS); el.itemN.textContent = ''; }
       }
       lastItemKey = key;
+      // coins (gold at the maximum; a short pop when one is picked up, red for a moment when some are lost)
+      const coins = k.coins || 0;
+      if (coins !== coinShown) {
+        el.coinN.textContent = '×' + coins;
+        el.coin.classList.toggle('max', coins >= RACE.coins.max);
+        el.coin.classList.toggle('lost', coins < coinShown);
+        el.coin.style.transform = coins > coinShown ? 'scale(1.18)' : '';
+        coinT = coins > coinShown ? 0.15 : 0.6; coinShown = coins;
+      } else if (coinT > 0) { coinT -= dt; if (coinT <= 0) { el.coin.style.transform = ''; el.coin.classList.remove('lost'); } }
       // speedometer
       const kmh = Math.abs(k.speed) * 3.6, f = Math.min(1, kmh / 150);
       sg.clearRect(0, 0, 200, 120);

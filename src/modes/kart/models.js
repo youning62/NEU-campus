@@ -166,7 +166,7 @@ export function createDroneModel({ name = 'leader-drone' } = {}) {
 }
 
 /**
- * Glow outline for 无敌光环 Halo (invincible_star): back-face hulls of the kart's meshes, slightly inflated, with one
+ * Glow outline for invincible_star (冠军奖杯 Trophy): back-face hulls of the kart's meshes, slightly inflated, with one
  * shared unlit material whose colour index.js cycles. Shares the kart's geometry (disposed with the kart).
  */
 export function createOutlineHull(kartRoot, scale = 1.09) {

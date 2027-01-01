@@ -6,10 +6,12 @@
 //               walking player where it was. With the mode off nothing of this exists: no meshes, no colliders
 //               (the kart never registers ctx.colliders; its track walls are its own), no per-frame cost.
 // Switch: HUD menu (M) "模式 Mode", or the URL ?mode=kart. Options: ?autoaccel=1|0, ?kartseed=<n>, ?kartmute=1,
-// ?kartcar=1..4|golf|patrol|trolley|shuttle (that vehicle, no select screen).
+// ?kartcar=1..4|golf|patrol|trolley|shuttle (that vehicle, no select screen), ?kartitems=0 (placeholder item looks).
 // Vehicles (v18i): the owner's four campus vehicles (vehicles.js, assets/glb/kart/). enter() loads them, then shows the
 // 选车 select screen (select.js) over a showroom orbit of the start grid; the choice is saved (localStorage
 // neu.kart.vehicle). The seven AI karts take the other three looks twice and the player's once more.
+// Item models: the owner's ten item GLBs (itemModels.js, assets/glb/kart/items/) load alongside the vehicles: item
+// boxes, carried / dropped items, HUD icons, coins (coins.js) and the corner cones.
 // Simulation: fixed 60 Hz steps (deterministic with a seeded RNG); rendering interpolates nothing, the chase camera
 // smooths. Gameplay numbers: raceConfig.ts. window.__kart exposes test / debug hooks while the mode is on; F9 opens
 // the in-game debug panel (give any item, spawn test AI around you, live drift / item-tier / limits readout).
@@ -21,6 +23,8 @@ import { buildArrows } from './arrows.js';
 import { createKartState, placeKart, stepKart, collideKarts, addBoost, respawnKart, kartState, kartFlags, baseTopSpeed, resetContacts } from './kart.js';
 import { DRIFT_TIERS, driftCancel } from './drift.js';
 import { createItems, ITEM_IDS } from './items.js';
+import { createCoins } from './coins.js';
+import * as itemModels from './itemModels.js';
 import { lagTier, rankCap, itemTier, tierInfo, itemFilters, columnWeights, rollFromColumn, bagCheck, ruleOf } from './odds.js';
 import { createAI } from './ai.js';
 import { createKartHUD, fmt } from './hud.js';
@@ -45,7 +49,7 @@ const RACERS = [
   { name: '鸬鹚 Cormorant', color: '#3c3f46', driver: '#ff5a6e', skill: 0.92 },
 ];
 
-// the materials the Halo glow tints; their own emission (lamps, signs) is remembered and restored when it ends
+// the materials the invincible_star glow tints; their own emission (lamps, signs) is remembered and restored when it ends
 function kartMaterials(root) {
   const out = new Set();
   root.traverse((o) => { if (o.isMesh && o.material && o.material.emissive && !o.material.userData.noHalo) out.add(o.material); });
@@ -67,9 +71,12 @@ export const isActive = () => !!S;
 
 export async function enter(ctx, opts = {}) {
   if (S) return S.api;
-  // the four vehicle GLBs (parsed once per session; a failure falls back to the placeholder karts)
+  // the four vehicle GLBs (parsed once per session; a failure falls back to the placeholder karts) and, alongside, the
+  // ten item GLBs (itemModels.js: never rejects; a file that fails leaves its item with the placeholder look)
+  const itemsLoad = itemModels.loadItemModels({ off: new URLSearchParams(location.search).get('kartitems') === '0' || opts.itemModels === false });
   let vehOK = true;
   try { await loadVehicles(); } catch (e) { vehOK = false; console.error('[kart] vehicle models failed to load, using placeholders', e); }
+  await itemsLoad;
   if (S) return S.api;
   const { scene, camera, renderer, player } = ctx;
   const info0 = { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures };
@@ -83,7 +90,7 @@ export async function enter(ctx, opts = {}) {
   const seed = +(new URLSearchParams(location.search).get('kartseed') || opts.seed || 20261230);
 
   const sim = {
-    T, group, fx, models, colliders: ctx.colliders, karts: [], raceOn: false, time: 0, startTime: 0, phase: 'countdown', cd: 0,
+    T, group, fx, models, itemModels, colliders: ctx.colliders, karts: [], raceOn: false, time: 0, startTime: 0, phase: 'countdown', cd: 0,
     settings: { autoAccel: loadAuto(), collisionMode: RACE.collision.mode }, rand: mulberry32(seed), itemCooldown: {}, itemActive: {},
     collStats: { contacts: 0, impulses: 0, maxJ: 0, maxDvl: 0, minKeep: 1 },
     log: { events: [], miniturbo: [], spins: 0, hits: {}, laps: 0, pads: 0, uses: {} },
@@ -92,6 +99,8 @@ export async function enter(ctx, opts = {}) {
     emit: (type, k, data) => onEvent(type, k, data),
   };
   sim.items = createItems(sim);
+  sim.coins = createCoins(sim);
+  const cones = itemModels.placeCornerCones(T, group); // decoration outside the sharpest corners (no colliders)
 
   // ---- which vehicle: ?kartcar= (no select screen) > the saved pick > the first; then the grid lineup
   const qv = new URLSearchParams(location.search);
@@ -133,14 +142,22 @@ export async function enter(ctx, opts = {}) {
     kartVis.push({ root, body, kart, driver, scale: 1, hull: null, shell: null, mats: kartMaterials(kart), anim: kart.userData.anim || null, vid: L0[i] });
   });
   sim.player = sim.karts[0];
+  // drawn height of a kart (vehicle height x its shrink scale): the espresso / trophy float above it
+  sim.kartHeight = (k) => { const v = kartVis[k.id]; return v ? (v.kart.userData.height || 1.1) * v.scale : 1.1; };
   const ais = sim.karts.map((k, i) => createAI(k, sim, { skill: RACERS[i].skill ?? 0.97 }));
   scene.add(group);
 
   // ---- HUD + audio
-  const hud = createKartHUD(sim, { pause: onPause, results: onResults, debug: (a, id) => onDebug(a, id), debugText: () => debugText(), canChangeVehicle: vehOK });
+  const hud = createKartHUD(sim, { pause: onPause, results: onResults, debug: (a, id) => onDebug(a, id), debugText: () => debugText(), canChangeVehicle: vehOK, itemIcon: (t) => itemModels.itemIcon(t) });
   const selUI = createSelectUI(VEHICLES, { pick: (i) => pickCar(i), confirm: () => confirmCar(), jump: () => previewJump(), exit: () => exit(ctx) });
   const audio = createKartAudio({ mute: !!opts.mute || new URLSearchParams(location.search).get('kartmute') === '1' });
   sim.audio = audio;
+  // HUD icons from the item models, rendered in the background with a temporary renderer (freed at once); until they
+  // are ready (and if they fail) the HUD draws its own icons
+  const iconsReady = itemModels.renderItemIcons().then((st) => {
+    if (S && S.sim === sim) { hud.refreshIcons(); if (st.last && st.last.rendered) console.log(`[kart] item icons: ${st.last.rendered} rendered in ${st.last.ms} ms ${JSON.stringify(st.last.t)}`); }
+    return st;
+  });
   const hiddenHud = [];
   for (const id of ['loc', 'compass', 'crosshair', 'help', 'minimap']) { const e = document.getElementById(id); if (e && !e.classList.contains('hidden')) { e.classList.add('hidden'); hiddenHud.push(e); } }
   // people / cars of the life module would wander across the track: hidden while racing, restored on exit
@@ -193,7 +210,7 @@ export async function enter(ctx, opts = {}) {
 
   // ---- race control
   function resetRace() {
-    sim.items.reset();
+    sim.items.reset(); sim.coins.reset(); // (every kart's coin count goes back to 0 with its fresh state below)
     sim.results = null; sim.itemCooldown = {}; sim.itemActive = {}; resetContacts(); padCool.clear();
     sim.time = 0; sim.raceOn = false; sim.phase = 'countdown'; sim.cd = 3.6; sim.startTime = 0; sim.countdownAccel = false;
     sim.karts.forEach((k, i) => {
@@ -285,6 +302,7 @@ export async function enter(ctx, opts = {}) {
       `state   ${kartFlags(k).join(' + ')}`,
       `timers  ${tm || '-'}`,
       `item    ${k.item ? k.item.type + (k.item.count > 1 ? ' x' + k.item.count : '') : k.rolling > 0 ? 'rolling…' : '-'}${k.item2 ? ' | slot2 ' + k.item2.type : k.item && k.rolling > 0 ? ' | slot2 rolling…' : ''}   race ${lim.t.toFixed(1)} s`,
+      `coins   ${k.coins || 0} / ${RACE.coins.max}  (+${(Math.min(RACE.coins.max, k.coins || 0) * RACE.coins.speedPerCoin * 100).toFixed(1)} % top speed)`,
       `odds    lagSeconds ${ti.lag.toFixed(2)}${ti.openArea ? ' (open area)' : ''}  distTier D${ti.distTier}  rankCap D${ti.rankCap} (rank ${k.rank}/${n})${ti.openArea ? `  areaCap D${ti.areaCap}` : ''}  -> D${ti.tier}`,
       `  off      ${ITEM_IDS.filter((id) => lim.disabled.has(id)).map((id) => `${short(id)} (${why(id)})`).join(', ') || '-'}`,
       `  bagging  ${bag.leader ? 'rank 1 exempt' : `speed ${(bag.pct * 100).toFixed(0)}% drop ${(bag.drop * 100).toFixed(0)}%${bag.exempt ? ` (exempt: ${bag.exempt})` : ''}`}  ${rows || 'no row picks this lap'}`,
@@ -297,7 +315,8 @@ export async function enter(ctx, opts = {}) {
 
   function onEvent(type, k, d) {
     const L = sim.log;
-    if (L.events.length < 400) L.events.push([+sim.time.toFixed(3), type, k ? k.id : -1, d && (d.tier ?? d.type ?? d.what ?? d.src ?? '')]);
+    if (type === 'coin') L.coins = (L.coins || 0) + 1; // (counted only: pickups would crowd the event log)
+    else if (L.events.length < 400) L.events.push([+sim.time.toFixed(3), type, k ? k.id : -1, d && (d.tier ?? d.type ?? d.what ?? d.src ?? '')]);
     const me = k === sim.player, near = k && Math.hypot(k.x - sim.player.x, k.z - sim.player.z) < 25;
     switch (type) {
       case 'hop': if (me) audio.hop(); break;
@@ -305,7 +324,9 @@ export async function enter(ctx, opts = {}) {
       case 'miniturbo': L.miniturbo.push({ kart: k.id, tier: d.tier, time: d.time, pct: d.pct, t: sim.time }); if (me) audio.miniturbo(d.tier); break;
       case 'boost': case 'goldenpulse': if (me) audio.boost(); break;
       case 'spin': L.spins++; if (me) { audio.hit(); hud.banner('打滑! Spun out!'); } else if (near) audio.bump(4); break;
-      case 'hit': L.hits[d.what] = (L.hits[d.what] || 0) + 1; break;
+      case 'hit': L.hits[d.what] = (L.hits[d.what] || 0) + 1; sim.coins.lose(k); break; // a hit costs coins
+      case 'coin': if (me) audio.coin(d.value); break;
+      case 'coinlost': if (me) audio.coinLose(); break;
       case 'blocked': case 'shield': L.blocked = (L.blocked || 0) + 1; if (me || near) audio.shield(); if (me) hud.banner('护盾挡下 Blocked!'); break;
       case 'use': L.uses[d.type] = (L.uses[d.type] || 0) + 1; if (me) (d.type === 'slip_trap' ? audio.drop() : audio.fire()); break;
       case 'pickup': if (me) audio.pickup(); break;
@@ -315,10 +336,10 @@ export async function enter(ctx, opts = {}) {
       case 'shieldon': if (me) audio.shield(); break;
       case 'inked': if (me) { audio.ink(); hud.banner('墨汁! Ink!'); } break;
       case 'lightning': hud.flash(); audio.thunder(); if (me) hud.banner('雷暴! Thunderstorm!'); break;
-      case 'shrink': if (me) { audio.shrink(); hud.banner('被雷击 Struck · 缩小 Shrunk'); } break;
-      case 'star': if (me) { audio.halo(); hud.banner('无敌光环! Halo!'); } break;
+      case 'shrink': sim.coins.lose(k); if (me) { audio.shrink(); hud.banner('被雷击 Struck · 缩小 Shrunk'); } break;
+      case 'star': if (me) { audio.halo(); hud.banner('冠军奖杯! Trophy!'); } break;
       case 'missile': if (me) { audio.rocket(); hud.banner('自动巡航! Cruise Rocket!'); } break;
-      case 'golden': if (me) { audio.golden(); hud.banner('金色涡轮! Gold Turbo!'); } break;
+      case 'golden': if (me) { audio.golden(); hud.banner('黄金浓缩咖啡! Golden Espresso!'); } break;
       case 'bombfly': if (sim.karts[d.target] === sim.player) hud.banner('无人机来袭! Drone incoming!'); break;
       case 'bombblast': audio.blast(); break;
       case 'respawn': if (me) hud.banner('复位 Respawned'); break;
@@ -383,6 +404,7 @@ export async function enter(ctx, opts = {}) {
     }
     collideKarts(sim.karts, sim);
     sim.items.step(h);
+    sim.coins.step(h);
     fx.step(h);
     ranking();
     // finish: results once the player is done (+ a few seconds, or when everyone is in)
@@ -451,7 +473,7 @@ export async function enter(ctx, opts = {}) {
       v.root.visible = (!selecting || i === 0) && !((k.ghost > 0 && Math.floor(visTime * 12) % 2 === 0) || (k.blink > 0 && Math.floor(visTime * 16) % 2 === 0));
       if (v.anim) v.anim.update(dt, k, camera.position); // rig: jump clip, steering pivots, wheel spin, near / far model
       if (v.kart.userData.pennant) v.kart.userData.pennant.visible = !selecting; // the showroom shows the vehicle alone
-      // 无敌光环 Halo: cycling emissive body + glowing outline
+      // invincible_star (冠军奖杯 Trophy, the model floats above the kart: items.js): cycling emissive body + glowing outline
       if (k.star > 0 && !v.hull) { v.hull = models.createOutlineHull(v.kart); v.body.add(v.hull); }
       if (v.hull) {
         v.hull.visible = k.star > 0;
@@ -468,6 +490,7 @@ export async function enter(ctx, opts = {}) {
     const bomb = sim.items.projectiles.find((p) => p.type === 'leader_bomb');
     if (bomb) { S.beepT -= dt; if (S.beepT <= 0) { audio.droneBeep(bomb.phase === 'hover'); S.beepT = bomb.phase === 'hover' ? 0.12 : 0.4; } }
     sim.items.render(visTime);
+    sim.coins.render(visTime);
     arrows.update(visTime);
     if (vis.boostTex) vis.boostTex.offset.y = (visTime * 1.6) % 1;
     // chase camera with speed FOV; taller vehicles get a higher, longer view so the road shows over the roof
@@ -571,7 +594,7 @@ export async function enter(ctx, opts = {}) {
     /** tests: clear every status / item / drift state of a kart */
     resetStatus(idx = 0) {
       const k = sim.karts[idx];
-      Object.assign(k, { spin: 0, spinAngle: 0, blink: 0, ghost: 0, lock: 0, shield: 0, star: 0, missile: 0, shrink: 0, ink: 0, inkFade: 0, golden: 0, trailing: false, item: null, item2: null, rolling: 0, rollPending: null, boosts: [], boost: 0, boostPct: 0, kick: 0, yawRate: 0, vl: 0, stuck: 0, useHeld: false });
+      Object.assign(k, { spin: 0, spinAngle: 0, blink: 0, ghost: 0, lock: 0, shield: 0, star: 0, missile: 0, shrink: 0, ink: 0, inkFade: 0, golden: 0, trailing: false, item: null, item2: null, rolling: 0, rollPending: null, boosts: [], boost: 0, boostPct: 0, kick: 0, yawRate: 0, vl: 0, stuck: 0, useHeld: false, coins: 0 });
       driftCancel(k); k.driftKeyPrev = false; k.lastDirAge = 9;
     },
     steerAssist(on = true) { S.steerAssist = on; },
@@ -579,8 +602,26 @@ export async function enter(ctx, opts = {}) {
     setKartInput(idx, inp) { S.kartInput = S.kartInput || {}; if (inp) S.kartInput[idx] = inp; else delete S.kartInput[idx]; },
     collStats() { return { ...sim.collStats }; },
     rank: () => ranking().map((k) => k.id),
-    /** tests: item boxes + boost pads on / off; clearItems drops projectiles, traps, cooldowns and active windows */
-    hazards(on = true) { S.noPads = !on; for (const b of sim.items.boxes) { b.active = on; b.t = on ? 0 : 1e9; } },
+    /** tests: item boxes + boost pads + coins on / off; clearItems drops projectiles, traps, cooldowns and active windows */
+    hazards(on = true) { S.noPads = !on; for (const b of sim.items.boxes) { b.active = on; b.t = on ? 0 : 1e9; } sim.coins.setOn(on); },
+    /** coins (coins.js): the pickups, a kart's count, give / lose (tests) */
+    coins: {
+      list: () => sim.coins.list.map((c) => ({ kind: c.kind, value: c.value, x: +c.x.toFixed(2), y: +c.y.toFixed(2), z: +c.z.toFixed(2), active: c.active })),
+      count: (idx = 0) => sim.karts[idx].coins || 0,
+      give: (n, idx = 0) => sim.coins.give(sim.karts[idx], n),
+      lose: (idx = 0, n) => sim.coins.lose(sim.karts[idx], n),
+      stats: () => ({ ...sim.coins.stats, spills: sim.coins.spills.length, active: sim.coins.list.filter((c) => c.active).length }),
+    },
+    /** the item models (itemModels.js): templates, HUD icons, which looks are models, instances drawn, corner cones */
+    itemModels: {
+      stats: () => itemModels.itemModelStats(),
+      icons: () => itemModels.itemIconStats().keys,
+      iconsReady: () => iconsReady.then(() => itemModels.itemIconStats()),
+      icon: (key) => { const c = itemModels.itemIcon(key); return c ? c.toDataURL('image/png') : null; },
+      looks: () => sim.items.looks(),
+      drawn: () => sim.items.drawn(),
+      cones: () => (cones ? { count: cones.count, spots: cones.spots } : null),
+    },
     clearItems() { const on = !S.noPads; sim.items.reset(); sim.itemCooldown = {}; sim.itemActive = {}; if (!on) for (const b of sim.items.boxes) { b.active = false; b.t = 1e9; } },
     resetCollStats() { Object.assign(sim.collStats, { contacts: 0, impulses: 0, maxJ: 0, maxDvl: 0, minKeep: 1 }); },
     vis(idx = 0) { const v = kartVis[idx]; return { root: v.root.rotation.toArray().slice(0, 3), body: v.body.rotation.toArray().slice(0, 3), scale: v.root.scale.x, y: v.root.position.y, hull: !!(v.hull && v.hull.visible), shell: !!(v.shell && v.shell.visible), bodyVisible: v.body.visible }; },
@@ -618,12 +659,13 @@ export async function enter(ctx, opts = {}) {
     kart: (idx = 0) => sim.karts[idx],
     state() {
       const p = sim.player;
-      return { phase: sim.phase, time: +sim.time.toFixed(3), raceOn: sim.raceOn, laps: T.laps, L: +T.L.toFixed(1), player: { x: +p.x.toFixed(2), y: +p.y.toFixed(3), z: +p.z.toFixed(2), speed: +p.speed.toFixed(2), lap: p.lap, rank: p.rank, s: +p.s.toFixed(1), off: +p.off.toFixed(2), drifting: p.drifting, dstate: p.dstate, charge: +p.driftCharge.toFixed(3), tier: p.driftTier, boost: +p.boost.toFixed(2), boostPct: p.boostPct, spin: +p.spin.toFixed(2), blink: +p.blink.toFixed(2), item: p.item && p.item.type, finished: p.finished, onTrack: p.onTrack, flags: kartFlags(p) }, karts: sim.karts.map((k) => ({ id: k.id, lap: k.lap, rank: k.rank, progress: +k.progress.toFixed(1), finished: k.finished, spins: k.spinCount })), log: { ...sim.log, events: sim.log.events.length }, items: { ...sim.items.stats, projectiles: sim.items.projectiles.length, traps: sim.items.traps.length }, fx: fx.alive(), autoAccel: sim.settings.autoAccel, results: sim.results || null };
+      return { phase: sim.phase, time: +sim.time.toFixed(3), raceOn: sim.raceOn, laps: T.laps, L: +T.L.toFixed(1), player: { x: +p.x.toFixed(2), y: +p.y.toFixed(3), z: +p.z.toFixed(2), speed: +p.speed.toFixed(2), lap: p.lap, rank: p.rank, s: +p.s.toFixed(1), off: +p.off.toFixed(2), drifting: p.drifting, dstate: p.dstate, charge: +p.driftCharge.toFixed(3), tier: p.driftTier, boost: +p.boost.toFixed(2), boostPct: p.boostPct, spin: +p.spin.toFixed(2), blink: +p.blink.toFixed(2), item: p.item && p.item.type, coins: p.coins || 0, finished: p.finished, onTrack: p.onTrack, flags: kartFlags(p) }, karts: sim.karts.map((k) => ({ id: k.id, lap: k.lap, rank: k.rank, progress: +k.progress.toFixed(1), finished: k.finished, spins: k.spinCount })), log: { ...sim.log, events: sim.log.events.length }, items: { ...sim.items.stats, projectiles: sim.items.projectiles.length, traps: sim.items.traps.length }, fx: fx.alive(), autoAccel: sim.settings.autoAccel, results: sim.results || null };
     },
   };
   S.api = api;
   window.__kart = api;
-  console.log(`[kart] enter: track ${T.data.id} ${T.L.toFixed(0)} m, ${arrows.count} arrows, ${sim.items.boxes.length} item boxes, build ${(performance.now() - t0).toFixed(0)} ms`);
+  const im = itemModels.itemModelStats() || {}, imOK = Object.values(im).filter(Boolean).length;
+  console.log(`[kart] enter: track ${T.data.id} ${T.L.toFixed(0)} m, ${arrows.count} arrows, ${sim.items.boxes.length} item boxes, ${sim.coins.list.length} coins / cards, ${cones ? cones.count : 0} cones, item models ${imOK}/${itemModels.ITEM_MODEL_IDS.length}, build ${(performance.now() - t0).toFixed(0)} ms`);
   return api;
 }
 
@@ -635,8 +677,10 @@ export function exit(ctx) {
   window.removeEventListener('keydown', s.onKey, true); window.removeEventListener('keyup', s.onKey, true); window.removeEventListener('blur', s.onBlur);
   scene.remove(s.group);
   s.sim.items.dispose();
+  s.sim.coins.dispose();
   models.disposeTree(s.group);
   disposeVehicles(); // the parsed vehicle templates (textures, materials); the next enter() parses them again
+  itemModels.disposeItemModels(); // the item templates (parsed again on the next enter(); the HUD icon canvases stay)
   s.selUI.dispose();
   s.hud.dispose();
   s.audio.close();

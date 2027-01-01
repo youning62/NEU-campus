@@ -15,6 +15,9 @@
 //   boostPads   [{ at, offset, length, width }]   at = fraction of the lap after the start line, offset + = right
 //   itemRows    [{ at, count }]                     a row of item boxes across the track
 //   ramps       [{ at, offset, length, width, height }]
+//   coinLines   [{ at, offset, count, spacing }]    coins in a line along the track (1 coin each; coins.js, RACE.coins)
+//   cards       [{ at, offset, height }]            campus cards worth RACE.coins.cardValue; height = centre above the
+//                                                   ground (default: standing on it), e.g. in the air after a ramp
 // Keep neighbouring parts of the loop >= width + 2 * runoff apart and corner radii >= ~6 m.
 //
 // Redrawing it elsewhere: replace `points` (and startAt). A road zone drawn in the campus layout editor
@@ -53,11 +56,32 @@ export default {
   ramps: [
     { at: 0.645, offset: -2.2, length: 4, width: 3.6, height: 0.55 },
   ],
+  // lap length 345.5 m: lines of 5 on the straights (one leads into the second boost pad, one hugs the inside of the two
+  // west corners); cards on risky spots: in the air 4 m past the ramp (only a kart that takes the ramp reaches it) and
+  // on the inside apex of two hairpins
+  coinLines: [
+    { at: 0.191, offset: 2.2, count: 5, spacing: 2.5 },
+    { at: 0.408, offset: -2.6, count: 5, spacing: 2.5 },
+    { at: 0.660, offset: 2.0, count: 5, spacing: 2.5 },
+    { at: 0.810, offset: -2.8, count: 5, spacing: 2.2 },
+    { at: 0.932, offset: 0, count: 5, spacing: 2.5 },
+  ],
+  cards: [
+    { at: 0.668, offset: -2.2, height: 1.6 },
+    { at: 0.310, offset: 3.2 },
+    { at: 0.501, offset: -3.2 },
+  ],
 };
 
 /** campus_layout.json road zone -> track data (see the header) */
 export function trackFromLayoutZone(zone, extra = {}) {
   const pts = (zone.centerline || []).map((p) => [p.x, p.z]);
   if (pts.length > 2) { const a = pts[0], b = pts[pts.length - 1]; if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.5) pts.pop(); }
-  return { id: zone.id, name: zone.label || zone.id, width: zone.width || 9, runoff: 2, laps: 3, checkpoints: 8, startAt: pts[0], points: pts, boostPads: [], itemRows: [{ at: 0.1, count: 4 }, { at: 0.6, count: 4 }], ramps: [], ...extra };
+  return {
+    id: zone.id, name: zone.label || zone.id, width: zone.width || 9, runoff: 2, laps: 3, checkpoints: 8, startAt: pts[0], points: pts,
+    boostPads: [], itemRows: [{ at: 0.1, count: 4 }, { at: 0.6, count: 4 }], ramps: [],
+    // a few coin lines by default (offsets are clamped to the ribbon of a narrow road)
+    coinLines: [{ at: 0.25, offset: 0, count: 5 }, { at: 0.45, offset: -2, count: 5 }, { at: 0.8, offset: 2, count: 5 }], cards: [],
+    ...extra,
+  };
 }
