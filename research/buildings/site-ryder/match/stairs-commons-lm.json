@@ -1,0 +1,112 @@
+{
+ "image": [
+  1280,
+  960
+ ],
+ "note": "Commons 'Stairs from Ruggles Street to Ryder Hall walkway, June 2026' (CC BY-SA, reference only, not committed). Heights y relative to the top landing (game y_top ~2.9). Stair frame: T=(-108.35,419.18) groundplan stair polygon top-edge centre, a=(0.582,-0.813) downhill, r=(0.813,0.582) SE. Assumed: top nosing 1.0 m in from the polygon top edge, centre-rail post 0.22 m behind the nosing, pier front face 0.1 m in, cheek-wall end 0.2 m out, inner faces at r=+-1.45. hfov fixed at 76 deg from the stair-rail vanishing point (left + right rails meet at (587,666), walkway VP (623,285)).",
+ "fixed": {
+  "hfov": 76
+ },
+ "guess": {
+  "x": -110.5,
+  "z": 422.3,
+  "eye": 1.6,
+  "yaw": 322,
+  "pitch": -13,
+  "hfov": 76
+ },
+ "landmarks": [
+  {
+   "name": "walkway / busway-wall vanishing point (2 km along the wall line)",
+   "x": 1119.4,
+   "z": -1170.35,
+   "y": 1.6,
+   "u": 623,
+   "v": 285
+  },
+  {
+   "name": "Ryder SE corner (brick edge, y 10 game)",
+   "x": -82.8,
+   "z": 381.1,
+   "y": 7.1,
+   "u": 542
+  },
+  {
+   "name": "centre rail post base",
+   "x": -107.896,
+   "z": 418.546,
+   "y": 0,
+   "u": 628,
+   "v": 687
+  },
+  {
+   "name": "top nosing, stair centre",
+   "x": -107.768,
+   "z": 418.367,
+   "y": 0,
+   "u": 620,
+   "v": 670
+  },
+  {
+   "name": "busway-wall pier, front-NW corner at the landing",
+   "x": -107.113,
+   "z": 419.943,
+   "y": 0,
+   "u": 1073,
+   "v": 731
+  },
+  {
+   "name": "busway-wall pier, front-NW corner 3 m up",
+   "x": -107.113,
+   "z": 419.943,
+   "y": 3.0,
+   "u": 1090
+  },
+  {
+   "name": "NW cheek wall end, inner bottom corner",
+   "x": -109.645,
+   "z": 418.499,
+   "y": 0,
+   "u": 206,
+   "v": 822
+  }
+ ],
+ "project": [
+  {
+   "name": "flight-1 rail start (0.9 above the top nosing)",
+   "x": -108.882,
+   "z": 417.57,
+   "y": 0.9
+  },
+  {
+   "name": "flight-1 rail end at the landing (9 R x 0.161 down, 8 T x 0.30)",
+   "x": -107.485,
+   "z": 415.618,
+   "y": -0.5499999999999999
+  },
+  {
+   "name": "landing far end rail",
+   "x": -106.292,
+   "z": 413.952,
+   "y": -0.5499999999999999
+  },
+  {
+   "name": "mid landing far edge, centre",
+   "x": -105.178,
+   "z": 414.749,
+   "y": -1.45
+  },
+  {
+   "name": "stair foot, centre (walkway)",
+   "x": -103.781,
+   "z": 412.798,
+   "y": -2.9
+  },
+  {
+   "name": "walkway 3 m past the foot, centre",
+   "x": -102.035,
+   "z": 410.359,
+   "y": -2.9
+  }
+ ]
+}

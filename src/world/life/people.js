@@ -2,7 +2,7 @@
 // and people sitting on campus lawns. Rendered as 7 InstancedMeshes (torso, head, hair, legs, arms, backpack, dog).
 import * as THREE from 'three';
 import { rng, pointInPoly, bbox } from '../../core/util.js';
-import { splitWays, makePath, samplePath, writeYaw, writeYawPitch, writeHidden } from './graph.js';
+import { splitWays, makePath, samplePath, writeYaw, writeYawPitch, writeHidden, polyLen } from './graph.js';
 import { mergeGeometries } from '../../core/util.js';
 
 const NEU_RED = 0xc8102e;
@@ -12,6 +12,70 @@ const PANTS = [[0x2b3242, 22], [0x1a1b1e, 18], [0x4a5a75, 14], [0x6b6f74, 8], [0
 const SKIN = [[0xf1c9a5, 5], [0xe0ac83, 6], [0xc68a5e, 5], [0x8d5a3b, 4], [0x5c3a26, 3], [0xf6dcc4, 3]];
 const HAIR = [[0x1b1410, 10], [0x3a2618, 8], [0x6a4528, 5], [0xb08a50, 3], [0x8e8e8e, 1], [0x5a1f12, 1]];
 const BAGS = [[0x1b1c1f, 10], [0x3d4450, 5], [0x1f2d4a, 4], [NEU_RED, 2], [0x6b6f45, 2], [0x7b6a58, 2]];
+
+// Walk-graph cuts [a, b]: a footway passing within 0.3 m of both points loses its piece between them; the rest stays in
+// the graph (a cut end no other footway shares is a dead end, where walkers turn back). Cut where a retaining wall of a
+// raised site lies across the walkers' lane (up to 0.95 m either side of the centre line), so they would jump it
+// (a step > 0.3 m). Ryder Hall surroundings (b/westvillage/site-ryder: SITE's walls on TERRAIN's creases,
+// research/buildings/site-ryder/terrain.py; no stair or ramp at any of these):
+//  - Ruggles St's south sidewalk at grade beside the raised roadway east of the scope line (the tie-in strip, back to
+//    grade 35 m east), along the strip's south wall and across its corner with the scope line wall (its junction with
+//    the footway to the south-west included). Cut ends ~1 m past the last step of the ground heights walkers sample;
+//    the sidewalk beyond the strip stays;
+//  - the busway footway across the Ruggles busway deck's NE end wall (deck +3.5 m, the station forecourt at grade),
+//    1.5 m either side of the wall line.
+// The busway exit / entrance crosswalks and Ruggles St's north sidewalk are on the deck now (it meets the stair top and
+// the raised roadway without a step): not cut.
+const WALK_CUT = [
+  [[-100.59, 479.72], [-119.81, 459.14]],   // Ruggles St south sidewalk, 28.2 m along the strip's south wall
+  [[-72.51, 392.8], [-70.67, 390.42]],   // busway footway, across the deck's NE end wall
+];
+// arc-length position on polyline p of the point nearest q, if q is within 0.3 m of p
+function walkProj(p, q) {
+  let best = null, acc = 0;
+  for (let i = 1; i < p.length; i++) {
+    const [ax, az] = p[i - 1], [bx, bz] = p[i], L = Math.hypot(bx - ax, bz - az);
+    if (L > 0) {
+      const t = Math.max(0, Math.min(1, ((q[0] - ax) * (bx - ax) + (q[1] - az) * (bz - az)) / (L * L)));
+      const d = Math.hypot(ax + (bx - ax) * t - q[0], az + (bz - az) * t - q[1]);
+      if (d < 0.3 && (!best || d < best.d)) best = { d, s: acc + L * t };
+    }
+    acc += L;
+  }
+  return best;
+}
+// the part of polyline p between arc lengths s0 <= s1 (ends interpolated)
+function walkSub(p, s0, s1) {
+  const out = [];
+  let acc = 0;
+  for (let i = 1; i < p.length && acc <= s1; i++) {
+    const [ax, az] = p[i - 1], [bx, bz] = p[i], L = Math.hypot(bx - ax, bz - az);
+    const at = (s) => { const t = L > 0 ? (s - acc) / L : 0; return [ax + (bx - ax) * t, az + (bz - az) * t]; };
+    if (acc + L >= s0) {
+      if (!out.length) out.push(s0 > acc ? at(s0) : p[i - 1]);
+      out.push(s1 < acc + L ? at(s1) : p[i]);
+    }
+    acc += L;
+  }
+  return out;
+}
+function walkCut(ways) {
+  const out = [];
+  for (const r of ways) {
+    let pieces = [r.p];
+    for (const [a, b] of WALK_CUT) {
+      pieces = pieces.flatMap((p) => {
+        const pa = walkProj(p, a), pb = walkProj(p, b);
+        if (!pa || !pb) return [p];
+        const s0 = Math.min(pa.s, pb.s), s1 = Math.max(pa.s, pb.s);
+        return [walkSub(p, 0, s0), walkSub(p, s1, polyLen(p))].filter((q) => q.length > 1 && polyLen(q) > 0.3);
+      });
+    }
+    if (pieces.length === 1 && pieces[0] === r.p) out.push(r);
+    else for (const p of pieces) out.push({ ...r, p });
+  }
+  return out;
+}
 
 function vc(g, hex) {
   g = g.index ? g.toNonIndexed() : g;
@@ -68,8 +132,8 @@ function partGeos() {
 export function buildPeople(ctx, opts = {}) {
   const R = rng('life-people');
   const pick = (list) => { let t = 0; for (const [, w] of list) t += w; let r = R() * t; for (const [v, w] of list) { if ((r -= w) <= 0) return v; } return list[0][0]; };
-  const ways = ctx.data.roads.filter((r) => (r.t === 'footway' || r.t === 'path' || r.t === 'pedestrian' || r.t === 'living_street') &&
-    r.fw !== 'indoor' && !r.tunnel && !r.bridge && !(r.layer && +r.layer !== 0));
+  const ways = walkCut(ctx.data.roads.filter((r) => (r.t === 'footway' || r.t === 'path' || r.t === 'pedestrian' || r.t === 'living_street') &&
+    r.fw !== 'indoor' && !r.tunnel && !r.bridge && !(r.layer && +r.layer !== 0)));
   const makeNet = (ws, bike) => {
     const net = splitWays(ws);
     for (const e of net.edges) {

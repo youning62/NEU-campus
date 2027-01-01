@@ -32,6 +32,7 @@ import gHedge from '../../../../assets/glb/props/planting-hedge.glb';
 import { ARCH, buildArch, treeMaterial, impostorGeometry, impostorMaterial, pitTexture, pitGeometry } from './treegeo.js';
 import { getSeason, onSeason } from '../../../core/season.js';
 import { loadBare } from '../../lib/bareTrees.js';
+import { LAWN_Y0, RYD_BEDS } from '../../ground/plan.js'; // groundplan lawns OSM does not tag (Ryder bank / island): trees at grade; Ryder beds
 import { treeColor, LEAF_ALPHA, EVERGREEN_ARCH, bareImpostorAtlas } from './seasons.js';
 
 export const name = 'greenery';
@@ -60,6 +61,12 @@ const TREE_REMOVE = [
   [46.3, 127.4, 1.5],   // Snell Library NW plaza, LiDAR crown at the camera spot (photo14: open sky over the paver peninsula / brick plaza)
 ];
 const removedAt = (x, z) => TREE_REMOVE.some(([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 < r * r);
+// hidden trees [x, z, r]: a placed tree whose trunk lands within r m of (x, z) is not drawn and gets no collider, but keeps its
+// random draws and its occupancy, so every later tree / prop stays exactly where and as it was (use for 'fill' trees)
+const TREE_HIDE = [
+  [-121.4, 319.7, 1.0], // Centennial Common west lawn north of Ryder Hall: random-fill zelkova, no LiDAR 2024 crown there
+];
+const hiddenAt = (x, z) => TREE_HIDE.some(([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 < r * r);
 const GRATE_STREETS = /Huntington|Massachusetts|Boylston|Gainsborough|Opera|Columbus/;
 // round-1 campusSouth/landscape.js already plants these courtyards (no fill here to avoid doubling)
 const CS_REGIONS = [[-360, -130, 110, 390], [60, 250, 190, 370], [-60, 60, 470, 580]];
@@ -176,7 +183,7 @@ export async function build(ctx, S) {
     if (geo.inBuilding(x, z, 0.4)) { stats.building++; return null; }
     if (rc < 0.3 || geo.railClear(x, z) < 1.6) { stats.road++; return null; }
     if (!grateOK && !campus && !geo.free(x, z, 0.15)) return null; // fill / private: keep-out-aware occupancy
-    if (onPark(x, z)) return { x, z, y: 0, curb: false };
+    if (onPark(x, z) || LAWN_Y0.some((p) => geo.pip(x, z, p))) return { x, z, y: 0, curb: false };
     return { x, z, y: rc < 7 ? SW_Y : 0.05, curb: grateOK && rc < 7 };
   };
   const add = (x, z, a, colIdx, dbh, src, mH = 0, mD = 0) => {
@@ -243,11 +250,11 @@ export async function build(ctx, S) {
     const j = 0.88 + rand() * 0.24; c.multiplyScalar(j); c.g *= 0.96 + rand() * 0.08; c.r *= 0.9 + rand() * 0.18; // per-tree variety
     const it = { x, y: s.y, z, ry: rand() * Math.PI * 2, s: [D / A.W0, H / A.H0, D / A.W0], col: c, a, fw: D, fh: H };
     if (lx || lz) it.lean = [lx / (0.62 * H), lz / (0.62 * H)]; // shear: crown centre (~0.62 H) offset by (lx, lz)
-    lists[a].push(it); all.push(it);
-    S.circ(x, z, A.trunkR * Math.max(0.6, D / A.W0) + 0.05, 3);
+    const hide = hiddenAt(x, z);
+    if (!hide) { lists[a].push(it); all.push(it); S.circ(x, z, A.trunkR * Math.max(0.6, D / A.W0) + 0.05, 3); } else stats.hidden = (stats.hidden || 0) + 1;
     geo.occupy(x, z, 0.9); S.treeOcc.add(x, z);
     const k = hk(x, z); if (!near.has(k)) near.set(k, []); near.get(k).push([x, z]);
-    if (s.curb && s.y === SW_Y) {
+    if (s.curb && s.y === SW_Y && !hide) {
       const nr = geo.nearestRoad(x, z, 14);
       const ry = nr ? Math.atan2(nr.s.bx - nr.s.ax, nr.s.bz - nr.s.az) : 0;
       (nr && GRATE_STREETS.test(nr.r.name || '') ? grates : pits).push({ x, y: s.y + 0.006, z, ry });
@@ -362,7 +369,10 @@ export async function build(ctx, S) {
     cr_.in++;
     const test = (x, z, fc = 0.6) => inKO(x, z) ? 'ko' : geo.inBuilding(x, z, 1.0) ? 'bld'
       : geo.footClear(x, z, null, 4) < fc ? 'path'
-      : (ctx.walkable?.heightAt?.(x, z) || 0) > 0.25 ? 'raised' // stairs / terraces (lawn slabs are ~0.06)
+      // stairs / terraces (lawn slabs are ~0.06); raised terrain (lib/terrainDrape.js zones, ctx.groundOffset > 0) is
+      // ground, not a terrace: the Leon St crown (-176.2,397.7) on the Ryder drape stays planted, so every later tree keeps
+      // its colour / yaw draws (lowered zones, offset < 0, keep the plain test)
+      : (ctx.walkable?.heightAt?.(x, z) || 0) - Math.max(0, ctx.groundOffset?.(x, z) || 0) > 0.25 ? 'raised'
       : geo.areasAt(x, z).some((q) => NO_TREE_K.has(q.k)) ? 'paved'
       : nearTree(x, z, Math.max(2.5, o.d * 0.3)) ? 'tree' : nearCollider(x, z) ? 'coll' : null;
     let why = o.used ? 'used' : test(o.x, o.z), tx = o.x, tz = o.z;
@@ -425,6 +435,28 @@ export async function build(ctx, S) {
       if (add(x, z, a, c, 10 + (h >> 5) % 18, 'fill')) n--;
     }
   }
+  // ---------------------------------------------------------------- 3b. Ryder Hall surroundings: LiDAR 2024 crowns that the passes
+  // above skip (campusSouth region x < -130 / outside the campus box z > 400), each checked on the BPDA 2023 leaf-off ortho.
+  // [x, z, h, d, a?, c?, pit?]: trunk (crown centre; nudged <= 2.1 m onto the lawn / island (clear of the site kerb) where the centre sits on the lot edge
+  // or the sidewalk), LiDAR height / crown (m); a/c = species / colour (default: the campus-pass mix; 6/8 = the dark
+  // evergreen crowns of the leaf-off ortho). Planted after every other pass: the shared colour / yaw random stream of all
+  // other trees is unchanged.
+  const RYDER_TREES = [
+    [-134.8, 321.6, 11.2, 17.2], [-146.3, 318.9, 6.7, 7.3],                        // Centennial west lawn (LiDAR h 11.2 / 6.7)
+    [-142.4, 309.7, 6.2, 5.5, 6, 8], [-136.6, 309.0, 3.5, 3.9, 6, 8], [-137.6, 313.3, 3.7, 3.1, 6, 8], // evergreens (raw LiDAR)
+    [-153.6, 377.1, 13.6, 9.5, 7, 3, 'pit'],                                        // south-west apron pad, see below
+    [-156.0, 404.2, 11.1, 8.2], [-158.7, 402.4, 10.6, 5.1],                        // island south end (crowns -154,404.6 / -160.2,402.6)
+    [-146.3, 408.6, 11.9, 6.0], [-143.8, 415.0, 11.3, 4.6],                        // bank (crown -146.3,407.2 on the lot edge)
+    [-122.6, 424.1, 13.6, 8.1, 6, 8], [-113.9, 421.3, 13.6, 15.5],                 // bank, east (stair top)
+  ];
+  // apron pad tree: trunk base where its lean streak ends on the 2023 ortho (-153.6,377.1); it stands in a flush open mulch
+  // pit, no grate or planter (Mapillary 2822982841429296, 2026-11) -> the normal sidewalk pit, long side along the facade
+  for (const [x, z, h, d, a0, c0, pit] of RYDER_TREES) {
+    const hh = hashStr(`C${Math.round(x)}:${Math.round(z)}`);
+    const [a, c] = a0 != null ? [a0, c0] : d / h < 0.32 ? [2, 2] : BROAD[hh % BROAD.length];
+    const ok = add(x, z, a, c, 0, 'campus', h, d), t = all[all.length - 1];
+    if (ok && pit && t && Math.hypot(t.x - x, t.z - z) < 1) pits.push({ x: t.x, y: t.y + 0.006, z: t.z, ry: Math.atan2(74, 8.2) });
+  }
 
   // ---------------------------------------------------------------- 4. planting: raised beds (ortho-traced), St Stephen yards
   const bedTris = { pos: [], uv: [] };     // merged with grates/pits into one static mesh (pit atlas: granite rim, mulch)
@@ -462,6 +494,29 @@ export async function build(ctx, S) {
     }
     for (let i = 0; i < P.length; i++) geo.occupy(P[i][0] * 0.5 + cx * 0.5, P[i][1] * 0.5 + cz * 0.5, 1.2);
     geo.occupy(cx, cz, 1.5); stats.beds++;
+  }
+  // Ryder planting beds (ground/plan.js RYD_BEDS: kerbed soil at sidewalk height, shrub beds on the 2023 ortho / walkway
+  // photo): shrubs on a 1.3 m jittered grid, 0.5 m inside the kerb, clear of trunks and of the lamp / bin lamps-furniture
+  // put there (occupancy); own random stream
+  {
+    const rb = rng(hashStr('ryder-beds')), sp = 1.3;
+    const edgeD = (x, z, P) => {
+      let d = 1e9;
+      for (let i = 0; i < P.length; i++) {
+        const [ax, az] = P[i], [bx, bz] = P[(i + 1) % P.length], ex = bx - ax, ez = bz - az, L2 = ex * ex + ez * ez || 1e-9;
+        const t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / L2)); d = Math.min(d, Math.hypot(x - ax - ex * t, z - az - ez * t));
+      }
+      return d;
+    };
+    stats.rydShrubs = 0;
+    for (const P of RYD_BEDS) {
+      let mnx = 1e9, mnz = 1e9, mxx = -1e9, mxz = -1e9; for (const [x, z] of P) { mnx = Math.min(mnx, x); mnz = Math.min(mnz, z); mxx = Math.max(mxx, x); mxz = Math.max(mxz, z); }
+      for (let x = mnx; x < mxx; x += sp) for (let z = mnz; z < mxz; z += sp) {
+        const px = x + (rb() - 0.5) * sp * 0.6, pz = z + (rb() - 0.5) * sp * 0.6, k = 0.85 + rb() * 0.4, f = 0.85 + rb() * 0.25, ry = rb() * 6.283;
+        if (!pipP(px, pz, P) || edgeD(px, pz, P) < 0.5 || nearTree(px, pz, 1.0) || !geo.free(px, pz, 0.45)) continue;
+        hedgeItems.push({ x: px, y: SW_Y, z: pz, ry, s: [k, k, k * 0.9], col: HEDGE_C.clone().multiplyScalar(f) }); stats.rydShrubs++;
+      }
+    }
   }
   // St Stephen St front yards: the planted strip between the fence line (fences-railings' yard line: facade - yard depth)
   // and the facade; hedge 0.45 m behind the fence (openings at the stoop gates), mulch + a few shrubs / grasses.

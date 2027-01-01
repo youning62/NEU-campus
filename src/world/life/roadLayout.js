@@ -12,6 +12,10 @@ const SIDEWALKED = new Set(['trunk', 'primary', 'secondary', 'tertiary', 'unclas
 const DEFAULT_W = { motorway: 11, trunk: 14, primary: 14, secondary: 12, tertiary: 11, unclassified: 9, residential: 9, living_street: 6, service: 5, busway: 7, road: 8 };
 const isOneway = (r) => r.oneway === 'yes' || r.oneway === '-1' || r.oneway === 'reversible' || r.t === 'motorway' || r.t === 'motorway_link';
 const median = (a) => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+// kerbs with no parking: side 'L'/'R' of the way's own direction. Leon St along Ryder Hall: the two-way way through the
+// Ryder Lot entrance node; its left (east, Ryder) kerb has no parking (Mapillary 1879821776505056, 4693180977567359,
+// 2930600660606347: ENTER/ONLY stencils, DO NOT ENTER sign, double yellow, empty kerb by the SW door and the island)
+const NO_PARK = [{ name: 'Leon Street', near: [-163.7, 382.4], side: 'L' }];
 
 class SegGrid {
   constructor(cell = 25) { this.cell = cell; this.map = new Map(); }
@@ -161,6 +165,10 @@ export function computeRoadLayouts(data) {
         if (park) L.park.push(L.right - 1.2);
         if (rd.src.oneway === '-1') L.bwd = lanes; else L.fwd = lanes;
       }
+    }
+    for (const f of NO_PARK) {
+      if (rd.name !== f.name || rd.oneway || !rd.pts.some((p) => Math.hypot(p[0] - f.near[0], p[1] - f.near[1]) < 1)) continue;
+      L.park = L.park.filter((o) => (f.side === 'L' ? o > 0 : o < 0));
     }
     out.set(rd.src, L);
   }

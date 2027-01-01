@@ -468,6 +468,9 @@ export function buildTraffic(ctx, opts = {}) {
     const warr = wheels.instanceMatrix.array;
     const parr = pools.instanceMatrix.array, garr = glows.instanceMatrix.array;
     const showPools = night > 0.05;
+    // raised / lowered terrain zones (lib/terrainDrape.js, core/_site/ez-drape.js): height and pitch from
+    // ctx.groundOffset, sampled at the car and +-0.35 L along it (0 and no pitch everywhere else)
+    const gOff = ctx.groundOffset;
     for (const c of cars) {
       const t = c.type, arr = t.mesh.instanceMatrix.array;
       if (!c.active) {
@@ -478,17 +481,25 @@ export function buildTraffic(ctx, opts = {}) {
       }
       // yaw so that local +z maps to heading: rotation.y = atan2(hx, hz)
       const s = c.hx, co = c.hz;
-      writeYaw(arr, c.slot, c.x, Y, c.z, co, s);
+      let gy = 0, slope = 0;
+      if (gOff) {
+        const hl = t.L * 0.35;
+        gy = gOff(c.x, c.z);
+        slope = (gOff(c.x + s * hl, c.z + co * hl) - gOff(c.x - s * hl, c.z - co * hl)) / (2 * hl);
+      }
+      const y = Y + gy;
+      if (slope === 0) writeYaw(arr, c.slot, c.x, y, c.z, co, s);
+      else { const k = 1 / Math.hypot(1, slope); writeYawPitch(arr, c.slot, c.x, y, c.z, co, s, k, -slope * k); }
       t.brake.array[c.slot] = c.brake;
       const sp = Math.sin(c.spin), cp = Math.cos(c.spin);
       for (let w = 0; w < 4; w++) {
         const [ox, oz] = t.wheels[w];
-        writeYawPitch(warr, t.wheelBase + c.slot * 4 + w, c.x + co * ox + s * oz, Y + t.r, c.z - s * ox + co * oz, co, s, cp, sp, t.tw, t.r, t.r);
+        writeYawPitch(warr, t.wheelBase + c.slot * 4 + w, c.x + co * ox + s * oz, y + oz * slope + t.r, c.z - s * ox + co * oz, co, s, cp, sp, t.tw, t.r, t.r);
       }
       if (showPools) {
         const f = t.L / 2 + 5.2;
-        writeYaw(parr, c.poolIdx, c.x + s * f, 0.045, c.z + co * f, co, s);
-        writeYaw(garr, c.poolIdx, c.x, Y, c.z, co, s, t.W / 1.82, t.ly / 0.7, (t.L + 0.08) / 4.74);
+        writeYaw(parr, c.poolIdx, c.x + s * f, 0.045 + (gOff ? gOff(c.x + s * f, c.z + co * f) : 0), c.z + co * f, co, s);
+        writeYaw(garr, c.poolIdx, c.x, y, c.z, co, s, t.W / 1.82, t.ly / 0.7, (t.L + 0.08) / 4.74);
       }
     }
     for (const t of types) { t.mesh.instanceMatrix.needsUpdate = true; t.brake.needsUpdate = true; }
@@ -539,7 +550,12 @@ export function buildTraffic(ctx, opts = {}) {
           });
           if (ok) {
             const flip = ow ? (w.oneway === '-1' ? -1 : 1) : side < 0 ? -1 : 1; // park facing traffic direction on that side
-            spots[TI[tname]].push({ x: tmp.x + (R() - 0.5) * 0.3, z: tmp.z, hx: tmp.dx * flip, hz: tmp.dz * flip, color: tname === 'van' ? (R() < 0.8 ? 0xf4f4f2 : 0x5b3b22) : pick(PAINTS), dist: 0 });
+            const px = tmp.x + (R() - 0.5) * 0.3, hx = tmp.dx * flip, hz = tmp.dz * flip;
+            // terrain zones (lib/terrainDrape.js): height and pitch from ctx.groundOffset, as for moving cars
+            const g = ctx.groundOffset, hl = t.L * 0.35;
+            const sl = g ? (g(px + hx * hl, tmp.z + hz * hl) - g(px - hx * hl, tmp.z - hz * hl)) / (2 * hl) : 0;
+            spots[TI[tname]].push({ x: px, z: tmp.z, hx, hz, color: tname === 'van' ? (R() < 0.8 ? 0xf4f4f2 : 0x5b3b22) : pick(PAINTS), dist: 0,
+              y: g ? g(px, tmp.z) : 0, sl });
           }
         }
         s += t.L + 1.2 + R() * 2.2;
@@ -574,13 +590,14 @@ export function buildTraffic(ctx, opts = {}) {
           continue;
         }
         const s = sp.hx, co = sp.hz;
-        const py = Y + (sp.y || 0);
-        writeYaw(arr, slot, sp.x, py, sp.z, co, s);
+        const py = Y + (sp.y || 0), sl = sp.sl || 0;
+        if (sl === 0) writeYaw(arr, slot, sp.x, py, sp.z, co, s);
+        else { const k = 1 / Math.hypot(1, sl); writeYawPitch(arr, slot, sp.x, py, sp.z, co, s, k, -sl * k); }
         t.brake.array[slot] = -1; t.brake.needsUpdate = true;
         t.mesh.setColorAt(slot, col.setHex(sp.color));
         for (let w = 0; w < 4; w++) {
           const [ox, oz] = t.wheels[w];
-          writeYawPitch(warr, t.wheelBase + slot * 4 + w, sp.x + co * ox + s * oz, py + t.r, sp.z - s * ox + co * oz, co, s, 1, 0, t.tw, t.r, t.r);
+          writeYawPitch(warr, t.wheelBase + slot * 4 + w, sp.x + co * ox + s * oz, py + oz * sl + t.r, sp.z - s * ox + co * oz, co, s, 1, 0, t.tw, t.r, t.r);
         }
       }
       t.mesh.instanceColor.needsUpdate = true;

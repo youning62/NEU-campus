@@ -325,9 +325,9 @@ export function bbKioskFar() {
 }
 
 /** Boston (BWSC) hydrant: red body; cap = silver or red. Pumper nozzle = +z (toward the road). */
-export function hydrant(cap) {
+export function hydrant(cap, body = 0xb3261e) {
   const m = new Mesher();
-  const RED = 0xb3261e;
+  const RED = body;
   m.cyl(0.17, 0.19, 0.25, RED, { y: -0.15 }, 10);
   m.cyl(0.13, 0.14, 0.55, RED, { y: 0.1 }, 10);
   m.cyl(0.16, 0.16, 0.06, RED, { y: 0.62 }, 10);
@@ -338,9 +338,9 @@ export function hydrant(cap) {
   m.cyl(0.075, 0.075, 0.12, cap, { y: 0.4, rx: Math.PI / 2, z: 0.1 }, 8);
   return m.geometry();
 }
-export function hydrantFar() {
+export function hydrantFar(body = 0xb3261e) {
   const m = new Mesher();
-  m.cyl(0.13, 0.16, 0.95, 0xb3261e, { y: -0.15 }, 5);
+  m.cyl(0.13, 0.16, 0.95, body, { y: -0.15 }, 5);
   return m.geometry();
 }
 

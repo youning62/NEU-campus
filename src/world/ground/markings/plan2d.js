@@ -425,6 +425,11 @@ export function planMarkings(data, plan, log = () => {}) {
         const pl = varOffsetLine(rd.pts, rd.pts.map(() => rd.right - 0.9));
         const first = dist2(rd.pts[0], [-111.8, 23.3]) < 1 ? 52 : 32;
         for (let sAl = first; sAl < len - 8; sAl += 45) { const fr = frameAt(pl, sAl); if (fr) arrow(B.X, fr.p, fr.u, 'B'); }
+      } else if (rd.name === 'Leon Street' && rd.pts.some((p) => dist2(p, [-163.7, 382.4]) < 1)) {
+        // Leon St along Ryder Hall (way through the Ryder Lot entrance node): double yellow on the carriageway centre from
+        // south of the ENTER/ONLY stencils (z ~367) to the Ruggles St stop bar (BPDA 2023 ortho; Mapillary 2930600660606347)
+        const keep = (p) => p[1] > 367 && p[1] < 405;
+        line(c0 - 0.15, 0.11, B.Y, null, keep); line(c0 + 0.15, 0.11, B.Y, null, keep);
       } else if (!(residential && cw < 10.5)) {
         line(c0 - 0.15, 0.11, B.Y); line(c0 + 0.15, 0.11, B.Y);
         const park = cw >= 13 ? 2.4 : 0;

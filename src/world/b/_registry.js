@@ -126,17 +126,18 @@ import * as m123 from './westvillage/rubenstein-hall.js';
 import * as m124 from './westvillage/ryder-hall.js';
 import * as m125 from './westvillage/shillman-hall.js';
 import * as m126 from './westvillage/site-law-plaza.js';
-import * as m127 from './westvillage/stearns-center.js';
-import * as m128 from './westvillage/west-village-a-north.js';
-import * as m129 from './westvillage/west-village-a-south.js';
-import * as m130 from './westvillage/west-village-b.js';
-import * as m131 from './westvillage/west-village-c.js';
-import * as m132 from './westvillage/west-village-e.js';
-import * as m133 from './westvillage/west-village-f.js';
-import * as m134 from './westvillage/west-village-g.js';
-import * as m135 from './westvillage/west-village-garage.js';
-import * as m136 from './westvillage/west-village-h.js';
-import * as m137 from './westvillage/willis-hall.js';
+import * as m127 from './westvillage/site-ryder.js';
+import * as m128 from './westvillage/stearns-center.js';
+import * as m129 from './westvillage/west-village-a-north.js';
+import * as m130 from './westvillage/west-village-a-south.js';
+import * as m131 from './westvillage/west-village-b.js';
+import * as m132 from './westvillage/west-village-c.js';
+import * as m133 from './westvillage/west-village-e.js';
+import * as m134 from './westvillage/west-village-f.js';
+import * as m135 from './westvillage/west-village-g.js';
+import * as m136 from './westvillage/west-village-garage.js';
+import * as m137 from './westvillage/west-village-h.js';
+import * as m138 from './westvillage/willis-hall.js';
 export const ENTRIES = [
   { name: 'columbus-716', path: 'b/columbus/columbus-716.js', mod: m0 },
   { name: 'columbus-780', path: 'b/columbus/columbus-780.js', mod: m1 },
@@ -265,15 +266,16 @@ export const ENTRIES = [
   { name: 'ryder-hall', path: 'b/westvillage/ryder-hall.js', mod: m124 },
   { name: 'shillman-hall', path: 'b/westvillage/shillman-hall.js', mod: m125 },
   { name: 'site-law-plaza', path: 'b/westvillage/site-law-plaza.js', mod: m126 },
-  { name: 'stearns-center', path: 'b/westvillage/stearns-center.js', mod: m127 },
-  { name: 'west-village-a-north', path: 'b/westvillage/west-village-a-north.js', mod: m128 },
-  { name: 'west-village-a-south', path: 'b/westvillage/west-village-a-south.js', mod: m129 },
-  { name: 'west-village-b', path: 'b/westvillage/west-village-b.js', mod: m130 },
-  { name: 'west-village-c', path: 'b/westvillage/west-village-c.js', mod: m131 },
-  { name: 'west-village-e', path: 'b/westvillage/west-village-e.js', mod: m132 },
-  { name: 'west-village-f', path: 'b/westvillage/west-village-f.js', mod: m133 },
-  { name: 'west-village-g', path: 'b/westvillage/west-village-g.js', mod: m134 },
-  { name: 'west-village-garage', path: 'b/westvillage/west-village-garage.js', mod: m135 },
-  { name: 'west-village-h', path: 'b/westvillage/west-village-h.js', mod: m136 },
-  { name: 'willis-hall', path: 'b/westvillage/willis-hall.js', mod: m137 },
+  { name: 'site-ryder', path: 'b/westvillage/site-ryder.js', mod: m127 },
+  { name: 'stearns-center', path: 'b/westvillage/stearns-center.js', mod: m128 },
+  { name: 'west-village-a-north', path: 'b/westvillage/west-village-a-north.js', mod: m129 },
+  { name: 'west-village-a-south', path: 'b/westvillage/west-village-a-south.js', mod: m130 },
+  { name: 'west-village-b', path: 'b/westvillage/west-village-b.js', mod: m131 },
+  { name: 'west-village-c', path: 'b/westvillage/west-village-c.js', mod: m132 },
+  { name: 'west-village-e', path: 'b/westvillage/west-village-e.js', mod: m133 },
+  { name: 'west-village-f', path: 'b/westvillage/west-village-f.js', mod: m134 },
+  { name: 'west-village-g', path: 'b/westvillage/west-village-g.js', mod: m135 },
+  { name: 'west-village-garage', path: 'b/westvillage/west-village-garage.js', mod: m136 },
+  { name: 'west-village-h', path: 'b/westvillage/west-village-h.js', mod: m137 },
+  { name: 'willis-hall', path: 'b/westvillage/willis-hall.js', mod: m138 },
 ];

@@ -46,7 +46,85 @@ const e37 = (u0, u1, d0, d1) => [[u0, d0], [u1, d0], [u1, d1], [u0, d1]].map(([u
 // fenced asphalt lot north of WIT (fenway lead, research/buildings/wit-ira-allen/compare-north.png; ortho z-wit2):
 // was base land; no stall paint visible on the ortho -> plain asphalt (road layer), no stalls
 const LOT_POLYS = [[[-376, 364.4], [-339.2, 370], [-344.8, 385.2], [-355.2, 390], [-366.4, 383.6], [-378.4, 376.4]]];
-const DRIVE_CUTS = [e37(0.15, 14.35, -0.3, 9), ...LOT_POLYS];
+// Ryder Hall surroundings (ryder data agent; research/buildings/site-ryder): BPDA groundplan polygons by id
+// (research/streets/groundplan.json), all inside x -163..-68, z 372..436, north-west of the Ruggles busway wall line and
+// of TERRAIN's scope line CUT (research/buildings/site-ryder/terrain.py).
+// 'pathFill' / 'bedFill' / 'swFill' are drawn last and only where no other layer is: nothing else is re-noded.
+//  RYD_LOT    Parking 1121 + the strip by the facade x -111.3..-102.25 (hatched staging area): ONE plain lot surface
+//             (parking layer), no generated stalls (the site-ryder module paints the real stalls), replaces OSM 'Ryder Lot'
+//  RYD_ENTR   Parking 1120 (entrance kerb cut, z 377.6..390.4) extended 2.6 m west to the Leon St carriageway (road layer)
+//  RYD_APRON  concrete apron between the south facade and the lot (Sidewalk 8732 + two pads): raised concrete sidewalk;
+//             ground.js draws its granite kerb along the lot edge (the site module draws no kerb there)
+//  RYD_GREEN  lawn bank between Sidewalk 8853 (Leon / Ruggles St), the stair (Sidewalk 8602) and the lot (grass layer)
+//  RYD_ISLAND kerbed lawn nose (-158,389)->(-153.6,405) = RYD_GREEN north of z 406.5, cut out of the sidewalk paving
+//  RYD_WALK   walkway along the busway wall, stair foot -> Ryder SE corner -> east walk (Sidewalks 8855 + 8851): concrete
+//             path layer (y 0.05, no kerb); x -104.95..-70.5, z 372.05..413.65, nowhere south-east of the busway line;
+//             'pathFill': paves only the bare base ground left after every other layer (the OSM path bands and the plaza
+//             tip keep their exact outlines, so nothing outside changes by re-noding)
+//  RYD_FACADE_E strip along the south facade east of the lot (Sidewalks 8709 + 8712): asphalt, lot surface (parking layer)
+//  RYD_BED_E / RYD_BED_W planting beds between the facade strip, the lot and the walkway: kerbed soil ('yard') at sidewalk
+//             height; streetscape greenery plants the shrubs (RYD_BEDS)
+//  RYD_STAIRTOP raised concrete sidewalk south-east of the stair top, between the stair-top connector / Ruggles St sidewalk
+//             and SITE's retaining wall on CUT (TERRAIN's drape lifts it)
+// The OSM service loop through the lot (first node on Leon St) stays in the road graph but is not drawn (RYD_SVC).
+const RYD_LOT = [[-102.8, 384.55], [-102.25, 380], [-102.25, 378.64], [-111.3, 377.64], [-111.3, 381.3], [-111.7, 383.45], [-123.8, 381.9],
+  [-123.95, 383.2], [-124.1, 383.5], [-124.3, 383.8], [-124.55, 384], [-125.15, 384.25], [-130.15, 383.65], [-130.75, 383.25], [-131.15, 382.65],
+  [-131.2, 382.3], [-130.65, 378.45], [-130.7, 378.25], [-131.05, 378], [-137.6, 377.1], [-148.3, 375.75], [-148.85, 379.6], [-148.95, 379.95],
+  [-149.15, 380.3], [-149.65, 380.8], [-150.35, 381.05], [-156.05, 380.4], [-156.65, 380.3], [-157.05, 380.15], [-156.85, 389.25], [-156.2, 389.8],
+  [-155.8, 390.85], [-155.8, 391.25], [-156.6, 397.85], [-156.65, 398.7], [-156.5, 400.3], [-156.1, 401.9], [-155.45, 403.4], [-154.4, 404.55],
+  [-153.15, 405.5], [-152.45, 405.9], [-151.75, 406.2], [-151, 406.45], [-149.35, 406.8], [-147.7, 407.05], [-136.65, 408.4], [-136.35, 408.5],
+  [-136.05, 408.7], [-135.8, 408.95], [-135.45, 409.55], [-135.35, 409.9], [-135.65, 412.35], [-135.6, 412.5], [-135.25, 412.75], [-124.65, 415.4],
+  [-121.7, 415.8], [-115, 408.45], [-114.2, 407.95], [-113.75, 407.8], [-112.75, 407.65], [-112.3, 407.65], [-111.8, 407.75], [-111.35, 407.9],
+  [-107.4, 409.7], [-105.15, 407.3], [-97.2, 396.95], [-95.85, 386.9], [-102.9, 386.15]];
+const RYD_ENTR = [[-161.6, 377.6], [-162.9, 390.4], [-160.2, 390.15], [-159.9, 389.8], [-159.2, 389.3], [-158.35, 389.05], [-157.5, 389],
+  [-157.05, 389.1], [-156.85, 389.25], [-157.05, 380.15], [-157.7, 379.85], [-158.4, 379.15], [-158.65, 378.75], [-159, 377.85]];
+// apron: facade line (0.3 m under the OSM facade) -> lot north edge (RYD_LOT[4..28]) -> Leon sidewalk edge (Sidewalk 8849);
+// = Sidewalk 8732 plus the two unlabelled concrete pads between it and the lot (x -157..-148 and x -131..-124, BPDA ortho)
+const RYD_APRON = [[-157.3, 372.54], [-111.3, 377.64], ...RYD_LOT.slice(4, 29), [-157.3, 376], [-157.3, 374.45]];
+// island: west side = Sidewalk 8853 inner edge, east side = the lot edge (RYD_LOT[29..42]), cut at z 406.5
+const RYD_ISLAND = [[-157.2, 389.45], [-157.8, 390], [-158.05, 390.35], [-158.25, 390.75], [-158.35, 391.15], [-158.9, 395.2], [-158.9, 397.15],
+  [-159, 399.1], [-159.2, 401], [-159.45, 402.9], [-160.33, 406.5], [-150.76, 406.5], ...RYD_LOT.slice(29, 42).reverse()];
+// green: the island's west side, the rest of the Sidewalk 8853 inner edge to the stair top, the stair NW edge, the lot edge back
+const RYD_GREEN = [...RYD_ISLAND.slice(0, 10), [-161, 409.25], [-161.1, 409.85], [-161.15, 411], [-161.05, 411.6], [-160.7, 412.7],
+  [-160.15, 413.75], [-159.75, 414.2], [-159.1, 414.75], [-158.4, 415.2], [-139, 425.05], [-131.35, 429.05], [-123.8, 433.45], [-121.3, 434.8],
+  [-115.95, 427.45], [-104.95, 411.95], ...RYD_LOT.slice(29, 64).reverse()];
+// lawns drawn here that OSM does not tag as park / grass (streetscape's onPark misses them): trees and props inside stand at
+// grade (y 0), not at sidewalk height, and get no sidewalk pit. Read by streetscape greenery + lamps-furniture.
+export const LAWN_Y0 = [RYD_GREEN];
+// walkway: Sidewalk 8855 + Sidewalk 8851 + the 0.75 m slit between them at the z 372.05 tile seam. The 8855 SE edge
+// (-70.5,372.1)->(-80.7,385.1)->(-89.95,397.1)->(-102.6,413.65) is the NW face of the site-ryder busway wall (the wall's shadow
+// on the 2023 ortho runs along it), its SW edge the stair foot (Sidewalk 8602). Concrete: sunlit parts as bright as the
+// busway platform / apron on the 2023 ortho.
+const RYD_WALK = [[-78.9, 372.05], [-82.75, 372.05], [-83.7, 379.1], [-83.95, 380.8], [-84, 380.8], [-84.25, 382.7], [-84.6, 385.25],
+  [-86.9, 388.15], [-87.05, 388.15], [-95.85, 386.9], [-96.1, 388.6], [-88.05, 389.4], [-87.95, 389.4], [-104.95, 411.95], [-102.6, 413.65],
+  [-89.95, 397.1], [-80.7, 385.1], [-70.5, 372.1]];   // 223.1 m²
+// facade strip: Sidewalks 8709 + 8712 with the north edge (groundplan footprint) moved 0.3 m under the OSM facade like RYD_LOT;
+// darker than the lot on the 2023 ortho -> asphalt
+const RYD_FACADE_E = [[-84, 380.67], [-102.25, 378.64], [-102.25, 380], [-102.8, 384.55], [-101.45, 384.6], [-101.3, 383.05], [-101.25, 382.9],
+  [-101.15, 381.8], [-90.2, 382.65], [-84.25, 382.7], [-84, 380.8]];   // 52.9 m²
+// planting beds: the two patches the ground plan left bare (facade strip / lot / walkway spur / OSM path bands). 2023 ortho:
+// soil / mulch texture with leafless shrubs, neither the flat tone of lawn nor paving; the walkway photo (Commons, June 2026)
+// shows the west one as a shrub bed behind a low kerb and fence; Esri: shrubs + soil in both
+const RYD_BED_E = [[-84.25, 382.7], [-90.2, 382.65], [-101.15, 381.8], [-101.25, 382.9], [-101.3, 383.05], [-101.45, 384.6], [-102.8, 384.55],
+  [-102.9, 386.15], [-97.91, 386.68], [-95.67, 386.18], [-95.32, 386.15], [-86.73, 386.7], [-84.33, 383.26]];   // 68.0 m²
+const RYD_BED_W = [[-88.6, 389.34], [-95.36, 388.67], [-96.11, 388.84], [-97.2, 396.95], [-105.15, 407.3], [-107.4, 409.7], [-104.95, 411.95],
+  [-100.64, 406.23]];   // 93.5 m²
+export const RYD_BEDS = [RYD_BED_E, RYD_BED_W];
+// stair top, south-east side: from the stair footprint (terrain.json stair.poly, the busway wall + pier) SSW between the
+// stair-top connector / Ruggles St north sidewalk and CUT, 3 cm inside both (SITE's retaining wall stands on CUT, its face
+// 0.05 m inside; so the drape has no vertex on a crease). Concrete slabs at landing level (stair photo, right of the pier).
+// Ring reaches 0.3 m into the neighbouring sidewalks; swFill keeps only the bare part (about 49 m²).
+const RYD_STAIRTOP = [[-111.6, 425.82], [-116.24, 432.54], [-115.57, 432.98], [-111.65, 435.92], [-110.53, 430.99], [-103.8, 416.2],
+  [-106.96, 420.58], [-107.64, 420.09]];
+const RYD_SVC = (rd) => rd.t === 'service' && dist2(rd.pts[0], [-163.7, 382.4]) < 1 && rd.pts.some((p) => dist2(p, [-121.6, 407.3]) < 1);
+// Centennial Common lawn north of Ryder (OSM landuse=grass, first node (-109.9,321.5)): south edge on groundplan lawn bed
+// Sidewalk 3543 (z ~330.3) instead of the OSM z 328.2, so the asphalt walk sits on the groundplan band z 330.3..333.6
+// (same edit as b/core/_site/data.js cc.lawns[3]). Replaces the OSM vertices strictly between `from` and `to`.
+const AREA_FIX = [{ k: 'landuse=grass', first: [-109.9, 321.5], from: [-110.4, 326.9], to: [-79.4, 324.2],
+  run: [[-110.2, 327.55], [-109.95, 328.15], [-109.45, 328.6], [-108.9, 329.05], [-108.35, 329.4], [-107.75, 329.7], [-107.1, 329.95],
+    [-106.4, 330.1], [-105.75, 330.2], [-103.7, 330.25], [-101.7, 330.3], [-99.65, 330.25], [-97.6, 330.15], [-95.6, 329.95], [-93.55, 329.7],
+    [-91.55, 329.4], [-89.95, 329.05], [-88.4, 328.6], [-86.8, 328.1], [-85.3, 327.55], [-83.75, 326.9], [-82.25, 326.25], [-80.75, 325.5]] }];
+const DRIVE_CUTS = [e37(0.15, 14.35, -0.3, 9), ...LOT_POLYS, RYD_ENTR];
 const CONC_POLYS = [e37(-14, 30, -0.5, 9)];
 // Front yards: the public sidewalk stops at the yard fence; behind it a soil / planting surface (plan.yard).
 // 'along': fence = first facade hit outward from the curb minus `yard` (same rule as streetscape/fences-railings
@@ -257,7 +335,8 @@ export function planGround(data, { log = () => {}, buildings = null } = {}) {
     }
     rd.paths = paths;
     rd.bb = pathsBBox(paths);
-    roadPolys.push({ paths, bb: rd.bb, i });
+    if (RYD_SVC(rd)) rd.noDraw = true; // Ryder Lot service loop: the lot surface is RYD_LOT
+    else roadPolys.push({ paths, bb: rd.bb, i });
     if (rd.swL > 0 || rd.swR > 0) {
       const sring = rd.fix ? varRibbon(rd.pts, rd.leftAt.map((v) => v + rd.swL), rd.rightAt.map((v) => v + rd.swR)) : ribbonPoly(rd.pts, rd.left + rd.swL, rd.right + rd.swR, cs, ce);
       const sp = [orient(toPath(sring), true)];
@@ -269,7 +348,7 @@ export function planGround(data, { log = () => {}, buildings = null } = {}) {
     }
   });
   for (const [, nd] of nodes) {
-    if (nd.refs.length < 2) continue;
+    if (nd.refs.length < 2 || nd.refs.every(({ i }) => roads[i].noDraw)) continue;
     let rmin = Infinity, rmax = 0, swmin = Infinity;
     for (const { i } of nd.refs) {
       const rd = roads[i];
@@ -284,7 +363,10 @@ export function planGround(data, { log = () => {}, buildings = null } = {}) {
 
   const out0 = {};
   // ---------------------------------------------------------------- other inputs
-  const items = { yard: [], conc: [], sidewalkFoot: [], islands: [], paths: [], plazas: [], plazaArea: [], water: [], grass: [], wetland: [], parking: [], pitch: [], track: [], playground: [], sand: [], dirt: [], rail: [] };
+  // cutS / cutP: local cut-outs from the sidewalk paving / the path layer (Ryder island / lot)
+  // pathFill / bedFill / swFill: path paving / kerbed planting soil / concrete sidewalk drawn last, only where no other
+  // layer is (Ryder walkway, beds, stair top)
+  const items = { yard: [], conc: [], sidewalkFoot: [], islands: [], paths: [], plazas: [], plazaArea: [], water: [], grass: [], wetland: [], parking: [], pitch: [], track: [], playground: [], sand: [], dirt: [], rail: [], cutS: [], cutP: [], pathFill: [], bedFill: [], swFill: [] };
   const add = (kind, paths, extra = {}) => { if (paths.length) items[kind].push({ paths, bb: pathsBBox(paths), ...extra }); };
   for (const r of data.roads) {
     if (r.tunnel || r.p.length < 2) continue;
@@ -308,7 +390,7 @@ export function planGround(data, { log = () => {}, buildings = null } = {}) {
     let kind = null;
     if (k === 'natural=water' || k === 'leisure=swimming_pool' && false) kind = 'water';
     else if (k === 'natural=wetland') kind = 'wetland';
-    else if (k === 'amenity=parking') kind = /garage/i.test(a.name || '') ? null : 'parking';
+    else if (k === 'amenity=parking') kind = /garage/i.test(a.name || '') || (a.name === 'Ryder Lot' && dist2(a.p[0], [-156.9, 384.8]) < 2) ? null : 'parking';
     else if (k === 'leisure=pitch') kind = 'pitch';
     else if (k === 'leisure=track') kind = 'track';
     else if (k === 'leisure=playground') kind = 'playground';
@@ -318,8 +400,21 @@ export function planGround(data, { log = () => {}, buildings = null } = {}) {
     else if (PLAZA_K.has(k)) kind = 'plazaArea';
     else if (GRASS_K.has(k)) kind = 'grass';
     if (!kind) continue;
-    add(kind, areaPaths(a.p, a.holes), { a });
+    let pts = a.p;
+    for (const f of AREA_FIX) {
+      if (k !== f.k || dist2(pts[0], f.first) > 0.2) continue;
+      const i0 = pts.findIndex((q) => dist2(q, f.from) < 0.2), i1 = pts.findIndex((q) => dist2(q, f.to) < 0.2);
+      if (i0 >= 0 && i1 > i0) pts = [...pts.slice(0, i0 + 1), ...f.run, ...pts.slice(i1)];
+    }
+    add(kind, areaPaths(pts, a.holes), { a });
   }
+  // Ryder Hall surroundings (see RYD_* above)
+  add('parking', [P0(RYD_LOT)]); // no `a`: plain surface, no generated stalls
+  add('parking', [P0(RYD_FACADE_E)]); add('pathFill', [P0(RYD_WALK)]);
+  add('bedFill', RYD_BEDS.map(P0)); add('swFill', [P0(RYD_STAIRTOP)]);
+  add('sidewalkFoot', [P0(RYD_APRON)]); add('conc', [P0(RYD_APRON)]);
+  add('grass', [P0(RYD_GREEN)]);
+  add('cutS', [P0(RYD_ISLAND), P0(RYD_LOT)]); add('cutP', [P0(RYD_LOT)]); // no Leon sidewalk ribbon over the lot edge
   // concrete sidewalk zones (rebuilt streets: Forsyth St south of Huntington, Columbus Ave along ISEC/EXP)
   const CONC = [
     { name: 'Forsyth Street', test: (p) => p[1] > 15 },
@@ -438,6 +533,7 @@ export function planGround(data, { log = () => {}, buildings = null } = {}) {
   const fromUV = (r, u, v) => [u * r.ux - v * r.uz, u * r.uz + v * r.ux];
   for (const it of items.parking) {
     const a = it.a;
+    if (!a) continue;
     let area = 0; { const p = a.p; for (let k = 0; k < p.length; k++) { const q = p[(k + 1) % p.length]; area += p[k][0] * q[1] - q[0] * p[k][1]; } area = Math.abs(area / 2); }
     if (area < 250 || area > 40000) continue;
     const r = minRect(a.p); if (!r) continue;
@@ -507,7 +603,7 @@ export function planGround(data, { log = () => {}, buildings = null } = {}) {
       const rect = [rectPath(tx, tz, tx + TS, tz + TS)];
       const roadsIn = g('roads');
       const U = {};
-      for (const k of ['yard', 'conc', 'sidewalks', 'wide', 'sidewalkFoot', 'islands', 'plazas', 'plazaArea', 'paths', 'water', 'grass', 'wetland', 'parking', 'pitch', 'track', 'playground', 'sand', 'dirt', 'rail']) {
+      for (const k of ['yard', 'conc', 'sidewalks', 'wide', 'sidewalkFoot', 'islands', 'plazas', 'plazaArea', 'paths', 'water', 'grass', 'wetland', 'parking', 'pitch', 'track', 'playground', 'sand', 'dirt', 'rail', 'cutS', 'cutP', 'pathFill', 'bedFill', 'swFill']) {
         const src = g(k);
         U[k] = src.length ? inter(src, rect) : [];
       }
@@ -525,7 +621,7 @@ export function planGround(data, { log = () => {}, buildings = null } = {}) {
         const blockers = [...U.grass, ...U.parking, ...U.water, ...U.pitch, ...U.track, ...U.playground, ...U.sand, ...U.wetland, ...U.rail, ...U.dirt, ...U.plazaArea];
         SB = SB.concat(diff(U.wide, blockers));
       }
-      const Sr = opEx('diff', SB, R);
+      const Sr = opEx('diff', SB, U.cutS.length ? [...R, ...U.cutS] : R);
       let S, Syard = [];
       let Sw = Sr;
       if (U.yard.length) { // front yards replace the sidewalk paving behind the fence line
@@ -542,7 +638,7 @@ export function planGround(data, { log = () => {}, buildings = null } = {}) {
       S = S.concat(Syard);
       for (const e of Sr.ex) out.raisedRings.push({ rings: [e.outer, ...e.holes], tile });
       const P = emit('plaza', opEx('diff', U.plazas, [...R, ...S]));
-      const F = emit('path', opEx('diff', U.paths, [...R, ...S, ...P]));
+      const F = emit('path', opEx('diff', U.paths, U.cutP.length ? [...R, ...S, ...P, ...U.cutP] : [...R, ...S, ...P]));
       const taken = [...R, ...S, ...P, ...F];
       const take = (k, outKey = k) => {
         if (!U[k].length) return;
@@ -556,6 +652,18 @@ export function planGround(data, { log = () => {}, buildings = null } = {}) {
         for (const q of emit('plaza', r)) taken.push(q);
       }
       take('dirt'); take('rail');
+      // fills, last (nothing else is computed after them): each covers only what is still bare, in this order
+      const fill = (k, outKey, raised = false, minA = 0) => {
+        if (!U[k].length) return;
+        const r = opEx('diff', U[k], taken);
+        for (const e of r.ex) {
+          if (minA && Math.abs(C.Clipper.Area(toPath(e.outer))) / (SC * SC) < minA) continue; // rounding slivers (no kerbs on them)
+          out[outKey].push(e);
+          if (raised) out.raisedRings.push({ rings: [e.outer, ...e.holes], tile });
+        }
+        for (const q of r.paths) taken.push(q);
+      };
+      fill('pathFill', 'path'); fill('bedFill', 'yard', true, 0.2); fill('swFill', 'sidewalkConc', false, 0.2);
     }
   }
   log(`tiles done, ${Date.now() - T0} ms`);

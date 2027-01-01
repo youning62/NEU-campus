@@ -16,6 +16,8 @@ import { Pool } from './pool.js';
 import { bannerMesh } from './banners.js';
 import * as D from './data.js';
 import { propGeometries } from './propgeo.js';
+import { LAWN_Y0, RYD_BEDS } from '../../ground/plan.js'; // groundplan lawns OSM does not tag (Ryder bank / island), Ryder shrub beds
+const PATH_Y = 0.05;   // ground.js Y.path: top of the path layer (Ryder walkway)
 
 export const name = 'lamps-furniture';
 export const disables = ['streetLamps', 'osmLamps', 'pathLamps', 'benches', 'bins', 'pathBins', 'racks', 'bluebikes', 'bollards',
@@ -89,7 +91,9 @@ export async function build(ctx, S) {
   const banners = [];
   const pathKinds = ['path', 'steps', 'sidewalk', 'crossing'];
   const onLawn = (x, z) => S.onPark(x, z);
-  const yAt = (x, z) => (onLawn(x, z) && geo.roadClear(x, z) > 1.5 ? 0 : SW_Y);
+  // grade on OSM lawns (>= 1.5 m off the road: OSM parks often run to the curb under a drawn sidewalk) and on the drawn
+  // groundplan lawns of ground/plan.js LAWN_Y0 (no road margin: there the grass itself is what the plan draws)
+  const yAt = (x, z) => (LAWN_Y0.some((p) => geo.pip(x, z, p)) || (onLawn(x, z) && geo.roadClear(x, z) > 1.5) ? 0 : SW_Y);
   const banned = (x, z, pad = 0.2) => S.inKeepOut(x, z) || geo.inBuilding(x, z, pad);
 
   // Ruggles T: pano 1497062898994845 shows the 26-dock row on the NW sidewalk of the Columbus Ave branch (OSM w 7,
@@ -300,8 +304,13 @@ export async function build(ctx, S) {
       }
       // BigBelly pair on campus walks
       if (campusPt && pi % 7 === 4 && !S.binGrid.near(x, z, 70)) {
-        const bx = x + nx * (hw + 0.6), bz = z + nz * (hw + 0.6), ry = Math.atan2(-nx, -nz);
-        if (S.okProp(bx, bz, 1.0, { road: 1.0, wall: 0.8, cross: 0 })) addBelly(bx, bz, ry);
+        let bx = x + nx * (hw + 0.6), bz = z + nz * (hw + 0.6), by;
+        const ry = Math.atan2(-nx, -nz);
+        // Ryder walkway: a pair that would stand in a shrub bed (ground/plan.js RYD_BEDS) moves 1 m toward the path onto
+        // the walk, same facing, on the walk surface (the one at (-101.5, 406.4): 0.66 m deep, it ends 0.5 m short of
+        // the centre line and 0.1 m from the bed kerb)
+        if (RYD_BEDS.some((p) => geo.pip(bx, bz, p))) { bx -= nx; bz -= nz; by = PATH_Y; }
+        if (S.okProp(bx, bz, 1.0, { road: 1.0, wall: 0.8, cross: 0 })) addBelly(bx, bz, ry, by);
       }
     });
   }
@@ -317,8 +326,8 @@ export async function build(ctx, S) {
 
   // ================================================================== bins, hydrants, meters (real positions)
   G(furn, 'belly', M.bigBellyPair); G(furn, 'bellyF', M.bigBellyFar);
-  function addBelly(x, z, ry) {
-    furn.add(x, yAt(x, z), z, ry, [['belly', 50], ['bellyF', 140]]);
+  function addBelly(x, z, ry, y = yAt(x, z)) {
+    furn.add(x, y, z, ry, [['belly', 50], ['bellyF', 140]]);
     geo.occupy(x, z, 1.0); S.boxC(x, z, 1.4, 0.7, ry, 1.3); S.binGrid.add(x, z); stats.belly++;
   }
   /** snap a curb-side point: returns {x,z,ry (+z = toward road), r} or null. off = metres from the carriageway edge */
@@ -336,10 +345,23 @@ export async function build(ctx, S) {
     addBelly(c.x, c.z, c.ry + Math.PI);
   }
   G(furn, 'hydS', () => M.hydrant(0xd0d2d0)); G(furn, 'hydR', () => M.hydrant(0xb3261e)); G(furn, 'hydF', M.hydrantFar);
+  // reference-checked hydrants (BWSC point 'x,z' in m): K = black body, yellow cap (private / campus hydrant); `to` = moved
+  // Ryder Hall: NW corner on Leon St (Mapillary pano 2462988190899113); the island hydrant stands on the island's north nose
+  // (Mapillary 1171607401877567 / 2930600660606347; the BWSC point 13 m south is under a lamp post, no hydrant in the panos)
+  const HYD_FIX = { '-153.5,325.2': { k: 'K' }, '-161.2,403.9': { k: 'K', to: [-157.5, 391.4] } };
+  const recol = (g, body, cap) => { // the Boston hydrant GLB recoloured: red body -> body, (silver) cap -> cap
+    if (!g?.attributes?.color) return null;
+    const o = g.clone(), c = o.attributes.color, B = new THREE.Color(body), C = new THREE.Color(cap);
+    for (let i = 0; i < c.count; i++) { const t = c.getX(i) > 2 * c.getY(i) + 0.05 ? B : C; c.setXYZ(i, t.r, t.g, t.b); }
+    return o;
+  };
+  G(furn, 'hydK', () => recol(PG.furn.get('hydS'), 0x1d1d1f, 0xe8c21e) || M.hydrant(0xe8c21e, 0x1d1d1f));
+  G(furn, 'hydKF', () => recol(PG.furn.get('hydF'), 0x1d1d1f, 0x1d1d1f) || M.hydrantFar(0x1d1d1f));
   for (let i = 0; i < D.HYDRANTS.length; i += 2) {
-    const c = curbSnap(dm(D.HYDRANTS[i]), dm(D.HYDRANTS[i + 1]), 0.5, 6);
+    const fx = HYD_FIX[`${dm(D.HYDRANTS[i])},${dm(D.HYDRANTS[i + 1])}`];
+    const c = curbSnap(...(fx?.to || [dm(D.HYDRANTS[i]), dm(D.HYDRANTS[i + 1])]), 0.5, 6);
     if (!c || banned(c.x, c.z, 0.2) || geo.railClear(c.x, c.z) < 2.5 || !geo.free(c.x, c.z, 0.35)) continue;
-    furn.add(c.x, yAt(c.x, c.z), c.z, c.ry, [[i % 6 < 4 ? 'hydS' : 'hydR', 45], ['hydF', 110]]);
+    furn.add(c.x, yAt(c.x, c.z), c.z, c.ry, fx?.k === 'K' ? [['hydK', 45], ['hydKF', 110]] : [[i % 6 < 4 ? 'hydS' : 'hydR', 45], ['hydF', 110]]);
     geo.occupy(c.x, c.z, 0.5); S.circ(c.x, c.z, 0.2, 1); S.hydGrid.add(c.x, c.z); stats.hydrant++;
   }
   G(furn, 'meter', M.meter); G(furn, 'meterF', M.meterFar); G(furn, 'kiosk', M.kiosk); G(furn, 'kioskF', M.meterFar);

@@ -4,6 +4,11 @@ MAIN_STATE: FROZEN at df477ad   # all work on branch rollback/approved; see the 
 PUSHED_BY: lane A (rollback/approved)
 
 ## Progress
+- 2027-01-01 (v19 Ryder Hall + Ruggles deck): Ryder Hall surroundings rebuilt 1:1 (ground rises +3.1 m to Ruggles St,
+  18-riser stair kept, busway wall, lot paint, island, beds, trees, hydrants, Leon St kerb). Ruggles busway deck raised
+  +2.85 -> +3.55 m (DEM) so it meets the stair top and Ruggles St level; trench-side wall + railing, NE end wall; north
+  sidewalk / apron ramp down with Ruggles St. Details: HANDOFF Ryder note, research/buildings/site-ryder/spec.md.
+  Kart item models still in progress (uncommitted).
 - 2027-01-01 (v19 knife sounds): 10 selectable sound styles per knife (karambit metal + wind crisp -> dull, butterfly crisp
   metal clacks instead of the plastic-sounding ones, M9 the karambit's ten lower / heavier); F7 panel knife tabs + lobby rows;
   ?kbsound / ?bfsound / ?m9sound. Ryder Hall + Ruggles busway deck and kart item models still in progress (uncommitted).
