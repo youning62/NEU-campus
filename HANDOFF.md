@@ -104,6 +104,11 @@
 > the flung inertia). v18d: BF draw + inspect 20 % faster (segment `rate` 1.2). v18e: M9 spin draw
 > (flicked off the palm, one full turn, caught) + unique light/heavy for M9 (diagonal / backhand / thrust+twist) and the
 > karambit (inward hook / backhand rip / overhead raking hook); agent generators in scratchpad m9agent/gen.py (not in repo).
+> v18h (2027-01-01, sniper sound): default shot sound = 3 消音器 Suppressed (`DEFAULT_SHOT_STYLE` in `index.js`; the
+> localStorage key is now `neu-sniper-shotsound-v2`, so older saved picks don't override it). The bolt cycle after each shot
+> is silent: `SNIPER.boltSound: false` (`weapons/sniper.js`) gates `audio.bolt()` and the bolt half of ▶ preview; the reload
+> keeps its out / in / bolt sounds. Owner asked for only the report, no 拉栓 after it. Set `boltSound: true` to undo.
+>
 > v18g (2027-01-01, sniper): heads smaller (DIM.headR 0.27 -> 0.165, head hitbox 0.29 -> 0.185, standing height 2.31 -> 2.05 m;
 > bots aim at the animated head joint); 10 synthesised shot-sound styles (`audio.js` STYLES, lobby row + F7 panel
 > `sound-panel.js`, saved in localStorage, `?shotsound=1..10`, soft clipper after the compressor); 训练场 Training range

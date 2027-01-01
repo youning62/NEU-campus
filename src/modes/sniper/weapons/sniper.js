@@ -11,6 +11,7 @@ import * as THREE from 'three';
 
 export const SNIPER = {
   damage: 100, range: 300, cooldown: 1.2, boltDelay: 0.16, boltDur: 0.86, drawDur: 0.55, inspectDur: 2.6,
+  boltSound: false, // the bolt cycle after each shot is silent (owner's choice, v18h): only the report plays; the reload's bolt keeps its sound
   mag: 5, reloadDur: 2.3, reloadOut: 0.32, reloadIn: 1.18, reloadBolt: 1.55, // rounds per magazine (0 = endless); reload timing (s)
   hipSpread: 0.07, moveSpread: 0.06, airSpread: 0.12, adsReady: 0.92, // spread in radians (half-angle) when not scoped
 };

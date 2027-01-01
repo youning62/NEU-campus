@@ -1,5 +1,6 @@
 // 狙击对局 Sniper Duel — 枪声 shot sound panel (F7): the 10 synthesised rifle report styles (audio.js SHOT_STYLES),
-// each with ▶ preview (the full shot + bolt) and 选用 use. Works in the lobby, in a match and in the training range.
+// each with ▶ preview (the shot as in the game: no bolt sound since v18h, SNIPER.boltSound) and 选用 use. Works in the
+// lobby, in a match and in the training range.
 //
 //   F7        open / close (Chrome's own F7 caret-browsing prompt is suppressed while the mode is on)
 //   Esc       close (the browser has already released the mouse; click the game to play on)
@@ -35,7 +36,7 @@ export function createSoundPanel({ root, styles, getStyle, onSelect, onPreview, 
   function render() {
     const cur = getStyle();
     el.innerHTML = `<h2><span>🔊 枪声 Shot sound <small style="font-size:14px;opacity:.7">F7</small></span><b data-a="close" title="关闭 Close">✕</b></h2>
-      <div class="note" style="margin:0 0 8px;max-width:none">▶ 试听 = 完整一枪 + 拉栓 · plays the full shot + bolt · 选用 = 用作我的枪声 (本机保存) · use it (saved in this browser).
+      <div class="note" style="margin:0 0 8px;max-width:none">▶ 试听 = 开一枪（和游戏里一样，开枪后不再有拉栓声）· plays one shot as in the game (no bolt sound after it) · 选用 = 用作我的枪声 (本机保存) · use it (saved in this browser).
         其他玩家的枪声也用你选的风格 · other players' shots use your choice too.</div>
       ${styles.map((s, i) => `<div class="snd-row${i === cur ? ' cur' : ''}">
         <button class="play" data-a="play" data-i="${i}" title="试听 Preview">▶</button>

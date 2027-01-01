@@ -7,8 +7,9 @@
 //               once, on first use, and shared by every shot of that style.
 //   bolt()      the style's bolt cycle (lift-and-pull "cla-", push-and-lock "-ack"), on the same beats as the bolt
 //               animation; each style gives it its own timbre (pitch, weight, a servo whirr, chip blips, a slide whistle).
-//   preview(i)  the full shot + bolt of style i, as in the game (the bolt 0.16 s after the shot). A new preview fades
-//               the one before it out in ~40 ms, so clicking through all 10 never stacks voices.
+//               Silent while SNIPER.boltSound is false (the default since v18h: only the report is heard).
+//   preview(i)  style i as in the game: the shot, plus its bolt 0.16 s later when SNIPER.boltSound is on. A new preview
+//               fades the one before it out in ~40 ms, so clicking through all 10 never stacks voices.
 //   hit(head)   crisp confirmation tick; kill() a two-note chime with a low thump; knife swish / stab / draw.
 //   reload(ph)  magazine out ('out': latch click + slide), in ('in': push + seat clack), the bolt ('bolt': the style's
 //               bolt, quicker, matching the reload track).
@@ -30,7 +31,7 @@ export const SHOT_STYLES = [
   { id: 'distant', zh: '远方闷响', en: 'Distant Rumble', desc: '先到的细脆音爆，再传来闷雷般的枪声 · thin supersonic crack first, then a far muffled thump' },
   { id: 'rail', zh: '电磁轨道', en: 'Rail Zap', desc: '科幻电磁炮：下扫电流声、嗡鸣、立体声回弹 · sci-fi rail: falling zap, buzzing zing, ping-pong echo' },
   { id: 'retro', zh: '复古8位', en: 'Retro 8-bit', desc: '老游戏机的方波噪声和阶梯音高 · old console 1-bit noise and stepped square-wave pitch' },
-  { id: 'cartoon', zh: '卡通啵', en: 'Cartoon Pop', desc: '软木塞“啵”一声 + 弹簧“嘣嘤”，配上滑哨拉栓 · cork pop and a springy boing, slide-whistle bolt' },
+  { id: 'cartoon', zh: '卡通啵', en: 'Cartoon Pop', desc: '软木塞“啵”一声 + 弹簧“嘣嘤” · cork pop and a springy boing' },
 ];
 /** '3' (1-based, the URL form) or a style id -> index, -1 if unknown */
 export function shotStyleIndex(v) {
@@ -387,15 +388,15 @@ export function createAudio({ mute = false, context = null } = {}) {
     get style() { return styleIdx; },
     setStyle(i) { if (i >= 0 && i < SHOT_STYLES.length) styleIdx = i | 0; return styleIdx; },
     shot(posInfo = null) { shots++; playStyle(styleIdx, posInfo, now()); },
-    bolt() { boltStyle(styleIdx, now()); },
-    /** style i's full shot + bolt (the bolt boltDelay after the shot, as in the game) at audio time `when` (default:
-     *  now). The previous preview fades out in ~40 ms. Returns the style index. */
+    bolt() { if (SNIPER.boltSound) boltStyle(styleIdx, now()); },
+    /** style i as in the game at audio time `when` (default: now): the shot, plus the bolt boltDelay later when
+     *  SNIPER.boltSound is on. The previous preview fades out in ~40 ms. Returns the style index. */
     preview(i = styleIdx, when = null) {
       const t = when ?? now();
       for (const g of previewNodes) { try { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, 0.012); } catch { /* gone */ } }
       previewNodes = [];
       playStyle(i, null, t, previewNodes);
-      boltStyle(i, t + SNIPER.boltDelay, 1, previewNodes);
+      if (SNIPER.boltSound) boltStyle(i, t + SNIPER.boltDelay, 1, previewNodes);
       return i;
     },
     reload(phase) {

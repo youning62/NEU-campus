@@ -26,7 +26,7 @@ A low-poly, goofy sniper-and-knife deathmatch on the NEU campus, in **Krentzman 
 | `F8` | Knife debug panel (live position / angle / size / FOV of the knife in hand, its options and timing, sound preview, copy JSON) |
 | `Shift` / `F` during 影刃疾走 Shadow Sprint | Dash (instead of walk / inspect), see [Airdrop](#空投-airdrop) |
 | `F9` | Airdrop debug panel |
-| `F7` | Shot sound panel: the 10 rifle sound styles, each with ▶ preview (the full shot + bolt) and 选用 Use. Works in the lobby, in a match and in the training range; the mouse is released while it is open (`F7` / `✕` closes it and takes the mouse back, `Esc` closes it). See [枪声 Shot sounds](#枪声-shot-sounds) |
+| `F7` | Shot sound panel: the 10 rifle sound styles, each with ▶ preview (the shot as in the game; no bolt sound since v18h) and 选用 Use. Works in the lobby, in a match and in the training range; the mouse is released while it is open (`F7` / `✕` closes it and takes the mouse back, `Esc` closes it). See [枪声 Shot sounds](#枪声-shot-sounds) |
 | `Backspace` | Training range only: reset (stats to zero, every target and you back on your spot, full magazine) |
 | `Tab` (hold) | Scoreboard (`` ` `` works too). During a match `Tab` belongs to the scoreboard (also under pointer lock); in the lobby it still opens the campus menu. `Tab` never moves the browser focus while the mode is on |
 | `H` | Show/hide the help overlay |
@@ -61,23 +61,25 @@ Round-bodied cartoon people: a bean torso (0.5 m wide), a round head with googly
 
 ## 枪声 Shot sounds
 
-Ten rifle report styles, all synthesised in code with WebAudio (noise bursts, swept oscillators, filters, generated reverbs and delay lines; no samples, no files). Pick one with the lobby's **枪声 Shot sound** row (▶ 试听 Preview) or the `F7` panel in game; the choice is saved in this browser (`localStorage`), `?shotsound=1..10` sets it for one visit. Each style also gives the bolt cycle its own timbre.
+Ten rifle report styles, all synthesised in code with WebAudio (noise bursts, swept oscillators, filters, generated reverbs and delay lines; no samples, no files). Pick one with the lobby's **枪声 Shot sound** row (▶ 试听 Preview) or the `F7` panel in game; the choice is saved in this browser (`localStorage` key `neu-sniper-shotsound-v2`), `?shotsound=1..10` sets it for one visit. With nothing saved the game uses **3 消音器 Suppressed** (the owner's pick, v18h; the key got its `-v2` then, so a choice saved by an older build no longer overrides it).
+
+Only the report plays: since v18h the bolt cycle after each shot is silent (`SNIPER.boltSound: false` in `weapons/sniper.js`, owner's request). The reload keeps its sounds (magazine out, in, and its bolt). Each style still has its own bolt timbre in `audio.js`; set `boltSound: true` to hear it after every shot (and in ▶ preview) again.
 
 | # | Style | Sound |
 |---|---|---|
-| 1 | 标准 Standard (default) | Crisp crack, low boom, a metallic ring, the quad's reverb and slap echo |
+| 1 | 标准 Standard | Crisp crack, low boom, a metallic ring, the quad's reverb and slap echo |
 | 2 | 重炮轰鸣 Heavy Boom | Thick blast, sub-bass boom and growl, a long rolling tail in a dark 4.4 s hall; a heavier, lower bolt |
-| 3 | 消音器 Suppressed | A muffled "pfft" thump, gas hiss and an action click, almost dry |
+| 3 | 消音器 Suppressed (default) | A muffled "pfft" thump, gas hiss and an action click, almost dry |
 | 4 | 山谷回声 Valley Echo | The shot bounces off far hills: two long echoes (left / right), each pass darker |
 | 5 | 城市峡谷 Urban Canyon | Sharp crack with dense short slaps off facades on both sides plus a flutter echo |
 | 6 | 室内耳鸣 Indoor Ring | Deafening shot in a small bright room, then a ringing in the ears (own shots only) |
 | 7 | 远方闷响 Distant Rumble | A thin supersonic crack first, a muffled thump 0.24 s later, then rumble |
 | 8 | 电磁轨道 Rail Zap | Sci-fi: falling sawtooth zap, beating zing, sub thoom, crackle, stereo ping-pong echo; a servo-whirr bolt |
 | 9 | 复古8位 Retro 8-bit | 1-bit noise burst and stepped square-wave drop with a chiptune echo; blip bolt |
-| 10 | 卡通啵 Cartoon Pop | Cork pop, cork thud and a springy boing; slide-whistle and wood-block bolt |
+| 10 | 卡通啵 Cartoon Pop | Cork pop, cork thud and a springy boing (its bolt, a slide whistle and wood block, is silent while `boltSound` is off) |
 
 - Other players' shots (bots, friends) use **your** style, panned and muffled by distance as before. The airdrop rifles (Heavy / Pulse) go through the same rifle sound, so they follow the style too.
-- ▶ preview plays the full shot and its bolt cycle, as in the game. Starting a new preview fades the previous one out in about 40 ms, so clicking through all ten never stacks voices. Everything ends in the master compressor and then a soft clipper: the output is left alone up to 0.7 and bends smoothly toward full scale above it, so shots that stack (or a burst of previews) never hard-clip. The ten styles are levelled against 标准 Standard (weighted loudness): 重炮轰鸣 Heavy Boom about 2 dB louder, the other six within 2 dB of it, 卡通啵 Cartoon Pop about 4.5 dB and 消音器 Suppressed about 7.5 dB quieter on purpose.
+- ▶ preview plays the shot as in the game (plus its bolt cycle only if `SNIPER.boltSound` is on). Starting a new preview fades the previous one out in about 40 ms, so clicking through all ten never stacks voices. Everything ends in the master compressor and then a soft clipper: the output is left alone up to 0.7 and bends smoothly toward full scale above it, so shots that stack (or a burst of previews) never hard-clip. The ten styles are levelled against 标准 Standard (weighted loudness): 重炮轰鸣 Heavy Boom about 2 dB louder, the other six within 2 dB of it, 卡通啵 Cartoon Pop about 4.5 dB and 消音器 Suppressed about 7.5 dB quieter on purpose.
 
 ## 训练场 Training range
 
@@ -311,7 +313,7 @@ How it works:
 | `?knife_rare=1` | Always play the rare deploy / inspect of the knives that have one |
 | `?bfglb=1` | Butterfly: load an external model from `./assets/models/butterfly_knife.glb` next to the served game (HTTP only, not `file://`), see [Butterfly knife](#butterfly-knife) |
 | `?qmode=next` | `Q` cycles the knife types instead of going back to the previous weapon |
-| `?shotsound=1..10` | Rifle sound style for this visit (1 standard … 10 cartoon pop, see [枪声 Shot sounds](#枪声-shot-sounds)); the lobby / `F7` choice is saved instead |
+| `?shotsound=1..10` | Rifle sound style for this visit (1 standard … 10 cartoon pop, see [枪声 Shot sounds](#枪声-shot-sounds)); the lobby / `F7` choice is saved instead; default 3 消音器 Suppressed |
 | `?training=1` or `?sniperauto=training` | Skip the lobby and open the [训练场 Training range](#训练场-training-range) (with `?mode=sniper`) |
 
 ## Changing the arena

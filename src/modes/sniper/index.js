@@ -40,7 +40,10 @@ import { createAirdrop } from './airdrop/index.js'; // [airdrop]
 
 export const MODE_NAME = '狙击对局 Sniper Duel';
 const H = 1 / 60, RESPAWN = 3, SNAP_DT = 0.05, INPUT_DT = 1 / 30, INTERP = 0.1;
-const SOUND_KEY = 'neu-sniper-shotsound'; // localStorage: the chosen shot sound style id
+// localStorage: the chosen shot sound style id. '-v2' since v18h, when the default became 消音器 Suppressed: a choice
+// saved by an older build no longer overrides the new default (pick again in F7 / the lobby to keep another style).
+const SOUND_KEY = 'neu-sniper-shotsound-v2';
+const DEFAULT_SHOT_STYLE = 'suppressed';
 /** Q: 'last' (previous weapon, rifle <-> knife) or 'nextKnife'; ?qmode=next picks the latter */
 const QMODE = (() => { try { return new URLSearchParams(location.search).get('qmode') === 'next' ? 'nextKnife' : VIEWMODEL.qMode; } catch { return VIEWMODEL.qMode; } })();
 let S = null;
@@ -124,10 +127,10 @@ export function enter(ctx, opts = {}) {
   const kit = createCharacterKit();
   const me = createActor('h', '你 You', { isLocal: true, palIndex: 0 });
   const audio = createAudio({ mute: !!opts.mute || q.get('snipermute') === '1' });
-  { // shot sound style: ?shotsound=1..10 (this visit) > the saved choice > 1 standard
+  { // shot sound style: ?shotsound=1..10 (this visit) > the saved choice > 3 消音器 Suppressed (DEFAULT_SHOT_STYLE)
     let saved = -1; try { saved = shotStyleIndex(localStorage.getItem(SOUND_KEY)); } catch { /* storage blocked */ }
     const fromUrl = shotStyleIndex(q.get('shotsound'));
-    audio.setStyle(fromUrl >= 0 ? fromUrl : saved >= 0 ? saved : 0);
+    audio.setStyle(fromUrl >= 0 ? fromUrl : saved >= 0 ? saved : Math.max(0, shotStyleIndex(DEFAULT_SHOT_STYLE)));
   }
   const vm = createViewmodel(renderer, PALETTES[0], { foley: audio.knife, world: { camera, sun: ctx.sun, hemi: ctx.hemi } }); // the knife modules load async (vm.ready)
   const hud = createSniperHUD({ onLobby: lobbyAction, onEnd: endAction, onResume: () => lockPointer() });
