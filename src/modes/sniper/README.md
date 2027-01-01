@@ -14,14 +14,14 @@ A low-poly, goofy sniper-and-knife deathmatch on the NEU campus, in **Krentzman 
 | `Space` | Jump |
 | `C` | Crouch (no Ctrl: Ctrl+W closes the browser tab on Windows) |
 | `Shift` | Walk. When scoped, it also holds your breath (about 4 s, then the sway gets worse for a moment) |
-| Left mouse button (click on a trackpad) | Fire the sniper, or a light knife slash. Hold it to keep slashing |
+| Left mouse button (click on a trackpad) | Fire the sniper, or a light knife slash. Hold it to keep slashing (only after a click that started a slash). A knife cannot attack until its draw has played through (切刀前摇, see Knives) |
 | Right mouse button | Sniper: hold to scope. Knife: heavy attack |
 | `E` | Sniper: scope on/off, so you can play on a trackpad. Knife: heavy attack. `E` is only bound while the mode is on |
 | `1` | Sniper |
 | `Q` | Previous weapon: sniper ↔ your last knife (with its deploy), at any moment, mid-deploy too. During 影刃疾走 Shadow Sprint (knife only) and with `?qmode=next`: the next knife type |
 | `2` / `3` | Knife. From the sniper: your last knife, with its deploy. Pressed again with a knife out: the next knife type (M9 bayonet → butterfly → karambit → M9), with its own deploy |
 | Scroll wheel | Cycle all four weapons: sniper → M9 → butterfly → karambit |
-| `R` | Sniper: reload (5-round magazine; it also reloads by itself when empty). Knife: during an inspect, the knife's own move back to the ready pose; during a deploy or after a slash has hit: straight back to idle |
+| `R` | Sniper: reload (5-round magazine; it also reloads by itself when empty). Knife: during an inspect, the knife's own move back to the ready pose; after a slash has hit: straight back to idle. During a deploy `R` does nothing (the deploy always plays through) |
 | `F` | Inspect (again during an inspect or its return: restart it). `F` in the first ~0.13 s of a deploy is remembered and starts the inspect right then |
 | `F8` | Knife debug panel (live position / angle / size / FOV of the knife in hand, its options and timing, sound preview, copy JSON) |
 | `Shift` / `F` during 影刃疾走 Shadow Sprint | Dash (instead of walk / inspect), see [Airdrop](#空投-airdrop) |
@@ -212,7 +212,7 @@ The first-person knife is one rigged, skinned low-poly arm with a cartoon glove,
 | Shared runtime | `knives/rig-knife.js` (layer-stack animator, lock spring, airborne follower, sounds on the audio clock), `knives/knife-manager.js` (placement, selection, gold), `knives/knife-audio-engine.js`, `knives/viewmodel-motion.js` (sway, bob, jump / land, camera micro-punch), `knives/composition.js` (screen box measurement), `knives/viewmodelConfig.ts` (camera, composition box, per-knife config slots), `knives/knife-debug-panel.js` (F8) |
 | State machine | `weapons/knife-sim.js` (fixed 60 Hz, host-authoritative), clip maths in `knife-anim.js` |
 
-**States.** DEPLOY → IDLE. `F` = INSPECT (from IDLE, from the inspect or its return = restart, from DEPLOY after its first 0.13 s; an earlier `F` is remembered and fires then). `R` during INSPECT = INSPECT_RETURN, the knife's own move back to the ready pose, then IDLE. Light / heavy attacks from any state, a weapon switch at any moment. Every interrupt is instant: the new state starts on the key press and cross-fades from the pose on screen in 0.04–0.06 s. When the pose has far to travel (a spin cut mid-air, say), the fade stretches, up to 0.2 s, so the hand never moves more than 3 cm and the blade tip 6 cm in one frame (`tune.blendLimit`).
+**States.** DEPLOY → IDLE. `F` = INSPECT (from IDLE, from the inspect or its return = restart, from DEPLOY after its first 0.13 s; an earlier `F` is remembered and fires then). `R` during INSPECT = INSPECT_RETURN, the knife's own move back to the ready pose, then IDLE. Light / heavy attacks from any state once the draw has played through, a weapon switch at any moment. **切刀前摇 Draw wind-up** (owner, v19b): while a knife is being drawn it cannot attack, switch delay included (M9 0.60 s, butterfly 0.67 s, karambit 0.86 s at speed 1; Shadow Sprint's faster clips shorten it with them). A click, a right click or `E` during the draw is dropped, not saved for later; a button held from the rifle or through a knife switch never slashes by itself: click again once the knife is out. `F` during the draw still starts the inspect after its first 0.13 s, but the wind-up keeps its own clock, so it does not end sooner; `R` does nothing during the draw. Bots and guests go through the same gate (`weapons/knife-sim.js` `wind`, `canAttack`). Every interrupt is instant: the new state starts on the key press and cross-fades from the pose on screen in 0.04–0.06 s. When the pose has far to travel (a spin cut mid-air, say), the fade stretches, up to 0.2 s, so the hand never moves more than 3 cm and the blade tip 6 cm in one frame (`tune.blendLimit`).
 
 **Camera and framing.** The knife has its own camera pass after the world (its own depth, so it never clips into walls): vertical FOV 60–65 per knife, near 0.015, far 10. In IDLE the hand and knife sit in the lower right: x 58–90 % of the screen (the arm may run off the right edge), top edge at least 36 % down, box area 12–18 % of the screen, blade tip on screen and at least 35 % down, the fist well clear of the crosshair. The checks are in `composition.js`; the target box is in `viewmodelConfig.ts`.
 
@@ -404,7 +404,7 @@ GLBs are imported as bytes (the esbuild `binary` loader is set up for `.glb`) an
 | `player-fps.js` | Input, shared actor movement, the first-person camera rig (recoil springs, breathing sway, FOV zoom, zoom-scaled sensitivity) |
 | `weapons/sniper.js` | Rifle model, tuning, tracks (draw, bolt, inspect, reload), state machine, magazine timing |
 | `weapons/knives.js` | Knife gameplay numbers (`KNIFE`) and names |
-| `weapons/knife-sim.js` | Knife state machine (DEPLOY / IDLE / INSPECT / INSPECT_RETURN / light / heavy, interrupts, the deploy → inspect gate, rare rolls), fixed 60 Hz, clip times from each knife's `anim.json` |
+| `weapons/knife-sim.js` | Knife state machine (DEPLOY / IDLE / INSPECT / INSPECT_RETURN / light / heavy, interrupts, the draw wind-up, the deploy → inspect gate, rare rolls), fixed 60 Hz, clip times from each knife's `anim.json` |
 | `knife-anim.js` | Clip table (filled by the knife modules), live `TUNE`, clip-time maths (time scale, flip windows, real time between two clip times) |
 | `knives/contract.js` | The `IKnifeModule` contract + its validator and the state names |
 | `knives/registry.js` | The three knife modules in network order; registers their clip data |

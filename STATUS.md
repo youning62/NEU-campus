@@ -4,6 +4,9 @@ MAIN_STATE: FROZEN at df477ad   # all work on branch rollback/approved; see the 
 PUSHED_BY: lane A (rollback/approved)
 
 ## Progress
+- 2027-01-01 (v19b knife draw wind-up): a knife cannot attack until its draw has played through (M9 0.60 s, butterfly
+  0.67 s, karambit 0.86 s); clicks during the draw are dropped, a held button never carries into a new knife, R no longer
+  skips the draw. knife-sim.js `wind`, index.js `S.slashHold`. Smoke 26/26, 0 errors.
 - 2027-01-01 (v19 kart items): the owner's ten item GLBs: mailbox item boxes, 冰咖啡 / 三杯冰咖啡, 黄金浓缩咖啡 and
   冠军奖杯 above the kart, 冰球 / 追踪冰球, 黑冰块 on an ice patch, model-rendered HUD icons, corner cones; new coins
   (HuskyCoin 1 / HuskyCard 3, max 10, +0.5 % top speed each, -3 on a hit). Smoke on the merged build: 0 errors.

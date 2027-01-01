@@ -110,6 +110,17 @@
 > the flung inertia). v18d: BF draw + inspect 20 % faster (segment `rate` 1.2). v18e: M9 spin draw
 > (flicked off the palm, one full turn, caught) + unique light/heavy for M9 (diagonal / backhand / thrust+twist) and the
 > karambit (inward hook / backhand rip / overhead raking hook); agent generators in scratchpad m9agent/gen.py (not in repo).
+> v19b knife draw wind-up (2027-01-01, sniper; owner: "开枪以后迅速切刀…切出来就直接攻击了…切刀有一个前摇…一定得等那个切刀的进度跑完"):
+> a knife cannot attack until its deploy clip has played through, switch delay included (M9 0.60 s, butterfly 0.67 s,
+> karambit 0.86 s at speed 1). `weapons/knife-sim.js`: `wind` = the deploy on its own clock (advanceClip, so timeScale /
+> flip windows / animSpeed apply), `attack()` refuses while it runs, `canAttack` / `winding` getters, `R` does nothing during
+> the deploy (it used to skip to idle), `F` still starts the inspect after 0.13 s but does not end the wind-up sooner.
+> `index.js`: a click / right click / `E` during the draw is dropped (not buffered); hold-to-slash (`S.slashHold`) only
+> follows a press that started a slash and is cleared on every weapon switch, so a button held from the rifle shot or
+> through a knife switch never slashes by itself (the old `swings > 0` test let it). The original knife brief said
+> "严禁锁输入"; this owner request overrides it for attacks during the draw only (switch and inspect stay instant).
+> Smoke (scratchpad windup/smoke.mjs, 26 checks, 0 errors): wind-up 36 / 41 / 52 frames = expected, held button from the
+> rifle never slashes, click after the draw slashes, R ignored, F keeps the wind-up, heavy / E dropped, hold-to-slash works.
 > v19 kart items (2027-01-01, kart; owner: "卡丁车道具" with the ten-GLB item pack): the files are in
 > `assets/glb/kart/items/` unmodified. `src/modes/kart/itemModels.js` parses them once per visit, alongside the
 > vehicles; a file that fails keeps its placeholder look and is never fatal. Templates are baked and merged per
@@ -191,7 +202,10 @@
 > rare 7.9 s, rareDeploy 0). The knife-suite checks that compare BF sounds with the OWN rig's motion are now stale for BF
 > (the own rig is hidden); not re-run (owner: "不用跑测试了").
 >
-> **In progress**: nothing; v19 is with the owner.
+> **In progress**: (1) weapon skins: 20 per knife + 20 for the rifle (owner 2027-01-01: tiers C 10 / B 5 / A 5, C like the
+> classic tactical-shooter finishes, B / A like the hero-shooter premium tiers with effects, A with sound + special inspect;
+> all names and designs original); (2) the area from Snell / Hayden to Ryder / West Village: greenery, trees, roads,
+> kerbs, ground relief, streetscape, building audit (owner: never touch Snell Library or its terrain).
 > The `.agent/sniper` tests run on the module API (`knife-suite.mjs`: sound vs motion sync
 > per lock event, blade clearance, karambit ring, butterfly hinges, tip on screen, IDLE framing, FOV, deploy -> inspect
 > gate, return clip, cancel matrix incl. fast F/R and Q spam, rare odds per knife; `http-check.mjs`: local HTTP server,

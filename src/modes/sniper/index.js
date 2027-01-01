@@ -162,7 +162,7 @@ export function enter(ctx, opts = {}) {
   S = {
     ctx, group, world, arena, kit, me, vm, hud, fx, audio, input, camRig, rand, seed, saved, info0, hiddenHud, hiddenLife, propMat,
     prevRender, renderHook, onResize,
-    actors: [], phase: 'lobby', time: 0, acc: 0, manual: false, visPause: false, adsToggle: false, frozen: false, god: false,
+    actors: [], phase: 'lobby', time: 0, acc: 0, manual: false, visPause: false, adsToggle: false, slashHold: false, frozen: false, god: false,
     cfg: { bots: clamp(+(q.get('bots') || 3), 1, 5), diff: ['easy', 'normal', 'hard'].includes(q.get('diff')) ? q.get('diff') : 'normal', kills: +(q.get('kills') || 10), time: +(q.get('time') || 300), shotSound: audio.style, knifeSound: Object.fromEntries(KNIFE_KEYS.map((k) => [k, audio.knife?.getStyle(k) ?? 0])), trainAirdrop: 0 },
     training: null, soundPanel: null, // 训练场 training range (training.js) while it is on; the F7 sound panel
     log: { events: [], shots: 0, blocked: 0, melee: [], ragdolls: 0, matches: 0, spawns: 0 },
@@ -251,7 +251,7 @@ export function enter(ctx, opts = {}) {
     if (kind === 'sniper') a.sn.equip(); // (a reload in progress is cancelled: the refill only happens at its 'reload-in')
     else { if (a.sn.state === 'reload') a.sn.equip(); a.kn.equip(idx); }
     a.char.setWeapon(a.dummy ? 'none' : kind); // training targets hold nothing
-    if (a.isLocal) { vm.setWeapon(kind, idx); if (kind === 'sniper') audio.draw(); S.adsToggle = false; }
+    if (a.isLocal) { vm.setWeapon(kind, idx); if (kind === 'sniper') audio.draw(); S.adsToggle = false; S.slashHold = false; } // a held button never carries into the next weapon
   }
   /** the four weapons in wheel order: rifle, M9, butterfly, karambit */
   const SLOTS = [['sniper', 0], ['knife', 0], ['knife', 1], ['knife', 2]];
@@ -740,7 +740,7 @@ export function enter(ctx, opts = {}) {
       if (S.training?.edge(e)) continue; // Backspace: reset the range
       if (!alive) continue;
       if (S.airdrop.edge(me, e)) continue; // [airdrop] 'dash' (Shift / F during shadow_blade)
-      if (e === 'fire') { if (me.weapon === 'sniper') tryFire(me); else tryMelee(me, false); }
+      if (e === 'fire') { if (me.weapon === 'sniper') tryFire(me); else S.slashHold = tryMelee(me, false); } // knife: dropped during the draw's wind-up
       else if (e === 'alt') { if (me.weapon === 'knife') tryMelee(me, true); }
       else if (e === 'ads') { if (me.weapon === 'sniper') S.adsToggle = !S.adsToggle; else tryMelee(me, true); }
       else if (e === 'rifle') equip(me, 'sniper');
@@ -759,7 +759,10 @@ export function enter(ctx, opts = {}) {
     intent.mx = (I.has('KeyD', 'ArrowRight') ? 1 : 0) - (I.has('KeyA', 'ArrowLeft') ? 1 : 0);
     intent.crouch = I.has('KeyC'); // no Ctrl: Ctrl+W closes the browser tab on Windows
     intent.walk = I.has('ShiftLeft', 'ShiftRight') && !S.airdrop.blocksWalk(me); // [airdrop] Shift dashes instead during shadow_blade
-    if (me.weapon === 'knife' && I.st.lmb && me.kn.cool <= 0 && me.kn.swings > 0) tryMelee(me, false); // hold to keep slashing
+    // hold to keep slashing: only after a press that started a slash with this knife (not a press from the rifle, or
+    // one made during the draw's wind-up), until the button is let go
+    if (!I.st.lmb || me.weapon !== 'knife') S.slashHold = false;
+    if (S.slashHold && me.kn.canAttack) tryMelee(me, false);
   }
   function stepWeapons(a, h) {
     const evs = [];
@@ -994,7 +997,7 @@ export function enter(ctx, opts = {}) {
         phase: S.phase, time: +S.time.toFixed(2), cfg: { ...S.cfg }, myId: me.id,
         me: { x: +me.pos.x.toFixed(2), y: +me.pos.y.toFixed(2), z: +me.pos.z.toFixed(2), hp: me.hp, alive: me.alive, ads: +me.ads.toFixed(3), weapon: me.weapon, knife: me.knife, yaw: +me.yaw.toFixed(3), pitch: +me.pitch.toFixed(3), kills: me.kills, deaths: me.deaths, mag: me.mag, magMax: me.magMax, noReload: !!me.noReload },
         sniper: { state: me.sn.state, cooldown: +me.sn.cooldown.toFixed(3), shots: me.sn.shots, blocked: me.sn.blocked, t: +me.sn.t.toFixed(3), reloads: me.sn.reloads },
-        knife: { idx: me.kn.idx, anim: me.kn.anim, t: +me.kn.t.toFixed(3), swings: me.kn.swings, variant: me.kn.variant, clip: me.kn.clip, seq: me.kn.seq, ready: !!S.knivesReady },
+        knife: { idx: me.kn.idx, anim: me.kn.anim, t: +me.kn.t.toFixed(3), swings: me.kn.swings, variant: me.kn.variant, clip: me.kn.clip, seq: me.kn.seq, ready: !!S.knivesReady, winding: me.kn.winding },
         ammo: hud.ammoText,
         fov: +camera.fov.toFixed(2), scope: hud.scopeVisible, vmVisible: vm.root.visible,
         crosshair: (() => { const c = document.getElementById('crosshair'); return !!c && getComputedStyle(c).display !== 'none' && !c.classList.contains('hidden'); })(),
