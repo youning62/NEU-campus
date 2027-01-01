@@ -4,6 +4,9 @@ MAIN_STATE: FROZEN at df477ad   # all work on branch rollback/approved; see the 
 PUSHED_BY: lane A (rollback/approved)
 
 ## Progress
+- 2027-01-01 (west campus P0 Snell guard): `tools/gate/snellguard.mjs` (baseline 62e97bb) proves a build changed
+  nothing inside the Snell Library exclusion X and nothing outside the rebuild region (surface heights, walkable,
+  colliders, instances, Snell module triangle hashes, 3 renders, never-touch file sha1). Exit 0 pass / 1 X / 2 outside.
 - 2027-01-01 (v19c weapon skins framework): 4 weapons x 21 looks, picker (B / lobby button), saved per weapon, synced
   over the network; C01-C10 + B01 霓虹夜 Neon Night + A01 哈士奇之魂 Husky Spirit (special inspect, kill effect + kill
   sound) on the rifle and all three knives; B02-B05 / A02-A05 are placeholders for now. Gold still wins, arms unchanged.

@@ -225,6 +225,12 @@
 > streetscape, building audit (owner: never touch Snell Library or its terrain). Survey, scope map and plan: sub-areas
 > A-G, Snell exclusion X (never-touch file list), P0 Snell guard (`tools/gate/snellguard.mjs`), P1 shared systems
 > (trees, kerbs / ramps / aprons / surfaces, furniture), P2 Ryder-standard site modules (West Village south first).
+> P0 is in: `flock <scratch>/game.lock node tools/gate/snellguard.mjs --check --build=<dir>` (exit 0 pass, 1 = something
+> changed inside X, 2 = something changed outside the region; 2-4 min; README in `tools/gate`). It compares surfaces
+> (0.25 m height grid in X, 1 / 4 m outside), walkable, colliders, tree / lamp / furniture instances, exact triangle hashes
+> of the Snell modules, 3 fixed renders and the sha1 of the never-touch files, so re-cut ground tiles give no false alarm.
+> Run it on every west-campus integration; accepting an OUT change means recording a new baseline (with the zones file).
+> Pre-existing, left alone because X is never touched: a z-fight of two paving materials inside X around (64, 169).
 > The `.agent/sniper` tests run on the module API (`knife-suite.mjs`: sound vs motion sync
 > per lock event, blade clearance, karambit ring, butterfly hinges, tip on screen, IDLE framing, FOV, deploy -> inspect
 > gate, return clip, cancel matrix incl. fast F/R and Q spam, rare odds per knife; `http-check.mjs`: local HTTP server,
