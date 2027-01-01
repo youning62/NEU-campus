@@ -231,6 +231,13 @@
 > of the Snell modules, 3 fixed renders and the sha1 of the never-touch files, so re-cut ground tiles give no false alarm.
 > Run it on every west-campus integration; accepting an OUT change means recording a new baseline (with the zones file).
 > Pre-existing, left alone because X is never touched: a z-fight of two paving materials inside X around (64, 169).
+> S1 trees is in (survey, polygons and scope map: `research/area-west/`): `greenery/index.js` §4c "west pass" plants the
+> 2024 LiDAR crowns that had no tree inside the region only (campus trunk rules; crowns fitted to the region edge so
+> nothing overhangs OUT), which breaks the old deadlock (greenery skipped West Village because campusSouth used to plant
+> it, and campusSouth had stopped). Evergreens only where a photo shows one (4 spruce; 28 Ruggles St pin oaks from
+> Mapillary). §4b `ctx.treeClaims`: a site module gives a keep-out polygon + its own tree list (base y for decks /
+> mounds; trunk collider y..y+3); greenery still draws them (batched, seasons). `campusSouth/landscape.js`: the invented
+> lawn-centre planters (hedge ring + 8 benches) and the 3 fixed West Village benches are gone.
 > The `.agent/sniper` tests run on the module API (`knife-suite.mjs`: sound vs motion sync
 > per lock event, blade clearance, karambit ring, butterfly hinges, tip on screen, IDLE framing, FOV, deploy -> inspect
 > gate, return clip, cancel matrix incl. fast F/R and Q spam, rare odds per knife; `http-check.mjs`: local HTTP server,

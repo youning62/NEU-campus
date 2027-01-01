@@ -193,3 +193,25 @@ compare-{columbus_1503467935026186,gains_1607109350718071,fenway_503223060820901
   lean away from it (instance shear, up to 5 m) instead of shrinking; campus LiDAR centroids on a path look for the trunk
   within 3 m; EVERGREEN adds the photo-3 Dodge hemlock (94,-56) and the photo-1 Ell walk hemlock (91,49). `?treedbg=x,z,r`.
 - Budget (shot.mjs, greenery = total - ?nogreen): station 11 calls / 117k -> 12 / 132k; quad (-60,-150) 8 / 110k -> 13 / 118k.
+
+## West campus (2027-01-01): Snell / Hayden to Ryder Hall / West Village
+- **Why it was bare**: index.js skipped the campusSouth round-1 box (CS_REGIONS, x -360..-130, z 110..390) because
+  landscape.js planted there, and landscape.js splices its box trees out because greenery owns the area. The box is
+  left as it is (so nothing outside the survey region changes); a new last pass (index.js 4c) plants the region.
+- **Data**: `westcampus/make_westcampus.py` (run from the repo root with `python3 -I`) -> `src/world/streetscape/
+  greenery/westcampus.js` (region / Snell exclusion X outlines from `westcampus/area.json` = the survey polygons; 421
+  LiDAR crowns no inventory tree carries, after dropping BPRD-matched crowns, 28 non-tree segments and 4 shrubs) and
+  `westcampus/crowns.json` (every region crown with its status). LiDAR id = index in lidar_trees_2024.json.
+- **Runtime rules**: see the 4c comment (skip crowns a tree already stands for; trunk >= 1 m from footprints, clear of
+  paths / steps / raised or paved sites / roads / sidewalk ribbons / the drawn roadway and paving meshes / beds /
+  colliders / props; <= 3 m trunk search; kerb trees 0.75 m behind the kerb with a pit; crowns clear of X and inside
+  the region at any LOD: impostor top quad reaches 0.64 D from the trunk -> IMP_K 1.28, models MOD_K 1.15).
+- **Species**: only from evidence (EVID in the generator): 4 spruces (Cargill Hall west walk 20345 / 20346, Cabot Center
+  20582 / 20638), 28 Ruggles St north pin oaks, the Dockser Callery pear 20265; Mapillary ids in the generator. The
+  same evidence reaches older passes' trees on those crowns only where neither crown reaches outside the region.
+- **Site claims**: `ctx.treeClaims` (index.js 4b): a site's polygon hides greenery's own trees there and its tree list
+  (x, z, y, species, h, d, colour, LiDAR id) is drawn by greenery. West Village south (b/westvillage) uses it. Claim
+  trees with y > 0.5 (deck) get their trunk collider at y..y + 3.
+- landscape.js: the two invented lawn-centre planters (WV A quad, Ruggles St strip) and their 8 benches are gone
+  (NO_PLANTER; not on the 2023 ortho), and so are the three fixed West Village benches (-250, 300), (-240, 300),
+  (-200, 290) (not on the ortho / site photos; the first stood in a raised bed of the West Village south site).

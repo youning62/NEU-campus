@@ -4,6 +4,9 @@ MAIN_STATE: FROZEN at df477ad   # all work on branch rollback/approved; see the 
 PUSHED_BY: lane A (rollback/approved)
 
 ## Progress
+- 2027-01-01 (west campus S1 trees): the 2024 LiDAR crowns missing in the region are planted (West Village 35 -> 193,
+  Leon St halls 6 -> 14, Ruggles St north 11 -> 28, Leon St 8 -> 28), region-gated (outside and in Snell X identical,
+  guard PASS); site claim API `ctx.treeClaims`; invented West Village planters / benches removed. +25k tris, -1 call.
 - 2027-01-01 (west campus P0 Snell guard): `tools/gate/snellguard.mjs` (baseline 62e97bb) proves a build changed
   nothing inside the Snell Library exclusion X and nothing outside the rebuild region (surface heights, walkable,
   colliders, instances, Snell module triangle hashes, 3 renders, never-touch file sha1). Exit 0 pass / 1 X / 2 outside.

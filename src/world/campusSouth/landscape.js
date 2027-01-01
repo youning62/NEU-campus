@@ -10,6 +10,9 @@ const REGIONS = [
   { minX: 60, maxX: 250, minZ: 190, maxZ: 370 },      // ISEC / EXP
   { minX: -60, maxX: 60, minZ: 470, maxZ: 580 },      // International Village
 ];
+// lawn-centre planters the generator put where the 2023 ortho shows none (OSM grass centroids): West Village A quad,
+// Ruggles St lawn strip (north side, West Village A South / C)
+const NO_PLANTER = [[-285.6, 261.7], [-286.9, 344.6]];
 
 export function buildLandscape(K, ctx) {
   const R = rng(4242);
@@ -70,6 +73,10 @@ export function buildLandscape(K, ctx) {
   }
   // planters (raised granite ring + mulch + low hedge + one feature tree)
   for (const [x, z, r] of planters) {
+    // West Village: no lawn-centre planter on the BPDA 2023 leaf-off ortho (open lawn in the West Village A quad; the
+    // Ruggles St lawn strip holds the oak double row, Mapillary 3168858186658119): neither ring, hedge, benches nor
+    // collider. The feature tree's random draw stays, so every later tree / colour of this module is unchanged.
+    if (NO_PLANTER.some(([px, pz]) => Math.hypot(px - x, pz - z) < 3)) { R(); continue; }
     K.cyl(r, r, 0.5, x, 0, z, 24, 'granite');
     K.cyl(r - 0.3, r - 0.3, 0.05, x, 0.47, z, 24, 'mulch');
     const hr = r - 0.8;
@@ -86,8 +93,10 @@ export function buildLandscape(K, ctx) {
       benches.push([x + Math.cos(a) * d, z + Math.sin(a) * d, -a + Math.PI / 2]);
     }
   }
-  // benches facing lawns near ISEC & EXP plaza
-  for (const [x, z, a] of [[150, 268, 0.7], [140, 258, 0.7], [205, 275, -0.9], [-250, 300, 0], [-240, 300, 0], [-200, 290, 1.6]]) if (!blocked(x, z, 1)) benches.push([x, z, a]);
+  // benches facing lawns near ISEC & EXP plaza. The three West Village ones that stood here, (-250, 300), (-240, 300)
+  // and (-200, 290), are on neither the BPDA 2023 ortho nor the site photos (the first one sat in a raised bed of the
+  // West Village south site, which places its furniture from evidence): dropped. No random draw involved.
+  for (const [x, z, a] of [[150, 268, 0.7], [140, 258, 0.7], [205, 275, -0.9]]) if (!blocked(x, z, 1)) benches.push([x, z, a]);
   for (const [x, z, a] of benches) {
     if (blocked(x, z, 0.8)) continue;
     const c = Math.cos(a), s = Math.sin(a);
