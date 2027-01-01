@@ -16,6 +16,7 @@
 import * as THREE from 'three';
 import ANIM from '../../../../assets/modes/sniper/knives/karambit/anim.json';
 import { createRigKnife } from './rig-knife.js';
+import { registerKarambitSounds } from './foley/index.js';
 
 const KEY = 'KB', IDX = 2;
 /** static data for the gameplay state machine (registry.js registers it) */
@@ -110,38 +111,9 @@ export function createKarambit() {
       if (on && !mat) mat = goldMat || (goldMat = ctxM('#e8b54a', { metal: 0.85, rough: 0.28 }));
       rig.setGold(!!on, mat); // the knife meshes only (arm keeps its materials)
     },
-    registerAudio(engine) {
-      // L1 unsheathe (150 ms): white noise through a band-pass (Q 6) whose centre sweeps 1.8 -> 5.5 kHz, plus three
-      // metal partials (3.2 / 5.1 / 7.4 kHz) 14 dB under the scrape band
-      engine.register(KEY, 'unsheathe', (v) => {
-        const d = 0.15, g = 2.2;
-        v.noise(0, d, { f: 1800, f1: 5500, q: 6, gain: g, attack: 0.014, curve: 'exp' });
-        const pg = g * 0.025; // band RMS ~0.09 * gain at Q 6; -14 dB of that as a sine amplitude
-        [[3200, 1], [5100, 0.85], [7400, 0.7]].forEach(([f, k], i) => v.tone(0.006 + i * 0.004, d - 0.02, { f, gain: pg * k, attack: 0.002 }));
-      });
-      // L2 spin whoosh, one per revolution (100-150 ms): a pink-noise band whose centre moves 350 Hz -> 1.1 kHz -> 400 Hz
-      // under a bell envelope, plus ring friction (0.8-2.2 kHz band). F (inspect) moves the band up and ends it higher,
-      // R (inspect_return) moves it down and ends it lower.
-      const bell = (gp, t, d, peak) => {
-        const n = 32, c = new Float32Array(n);
-        for (let i = 0; i < n; i++) c[i] = Math.max(0.0001, peak * Math.sin(Math.PI * i / (n - 1)) ** 2);
-        gp.cancelScheduledValues(t); gp.setValueCurveAtTime(c, t, d);
-      };
-      engine.register(KEY, 'spin', (v, o) => {
-        const d = clamp(o.dur ?? 0.13, 0.1, 0.15);
-        const up = o.anim === 'inspect', down = o.anim === 'inspect_return';
-        const k = up ? 1.22 : down ? 0.8 : 1, endK = up ? 1.4 : down ? 0.75 : 1;
-        const air = v.noise(0, d, { pink: true, f: 350 * k, q: 1.4, gain: 1, curve: 'lin', fPath: [[d * 0.5, 1100 * k], [d, 400 * k * endK]] });
-        bell(air.g.gain, v.t, d, 1.1);
-        const ring = v.noise(0, d, { f: 1330 * k, f1: 1330 * k * endK, q: 0.95, gain: 1, curve: 'lin' });
-        bell(ring.g.gain, v.t, d, 0.32);
-      });
-      // L3 grip catch: sine 110 -> 65 Hz (35 ms) + a soft cloth pat
-      engine.register(KEY, 'catch', (v) => {
-        v.tone(0, 0.035, { f: 110, f1: 65, gain: 0.6, attack: 0.0015 });
-        v.noise(0.002, 0.045, { type: 'lowpass', f: 1200, q: 0.6, gain: 0.32, attack: 0.004 });
-      });
-    },
+    // sounds: foley/blade-sounds.js (10 styles, metal + the blade tearing the air; the engine hands each synth the chosen
+    // style): unsheathe (steel scrape + the ring blooming), spin (one whoosh per turn + the blade singing), catch (grip + tick)
+    registerAudio(engine) { registerKarambitSounds(engine, KEY); },
     layerInfo: () => rig?.layerInfo() || [],
     probe: (names) => rig?.probe(names) || {},
     get stats() { return rig?.stats || null; },

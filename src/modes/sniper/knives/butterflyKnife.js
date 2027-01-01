@@ -13,8 +13,9 @@
 // open on the bite handle (clack + lock 0.24), the bite handle flips round onto the edge (clack 0.42) and back into the
 // fist (double lock-in snap 0.58). Inspect = two triplets of alternating handle flips 150-160 ms apart with a wrist
 // turn between them; R plays BF_inspect_return (one short flip back into the grip + lock-in).
-// Foley (synthesised, registered under 'BF'): clack (a handle / the blade hitting its stop), whoosh (pivot
-// micro-whoosh), lock (lock-in double snap). Recorded slices are optional: sfx/<name>.wav wins over the synth.
+// Foley (synthesised, registered under 'BF', 10 crisp metal styles since v19: foley/butterfly-sounds.js): clack (a
+// handle / the blade hitting its stop), whoosh (pivot micro-whoosh), lock (lock-in double snap). Recorded slices are
+// optional: sfx/<name>.wav wins over the synth.
 // Options (debug panel, stored in the live viewmodel config): butterflyArmMode and timeScale steer the external GLB
 // (assets/models/butterfly_knife.glb, see butterfly/external-glb.js); without that file they change nothing.
 import * as THREE from 'three';
@@ -23,6 +24,7 @@ import SFX_CLACK from 'optional:assets/modes/sniper/knives/butterfly/sfx/clack.w
 import SFX_WHOOSH from 'optional:assets/modes/sniper/knives/butterfly/sfx/whoosh.wav';
 import SFX_LOCK from 'optional:assets/modes/sniper/knives/butterfly/sfx/lock.wav';
 import { createRigKnife } from './rig-knife.js';
+import { registerButterflySounds } from './foley/index.js';
 import { findExternalGlb, createExternalButterfly } from './butterfly/external-glb.js';
 
 const KEY = 'BF', IDX = 1;
@@ -32,10 +34,6 @@ export const meta = { key: KEY, id: 'butterfly', clips: ANIM.clips, tune: ANIM.t
 const ARM_MODES = ['own_arms', 'use_glb_arms'];
 const OPTION_DEFAULTS = { butterflyArmMode: 'own_arms', timeScale: 1.2 };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-// foley bands [Hz, gain] (narrow band-passes pass little of the white noise: the gains make up for it)
-const CLACK_BANDS = [[2400, 3.2], [3900, 2.6], [6200, 1.9], [8700, 1.4]];
-const LOCK_TICK = [[3300, 2.0], [5100, 1.4], [7400, 1.0]];
-const LOCK_SEAT = [[1650, 3.0], [2250, 2.4], [2950, 1.8]];
 
 export function createButterflyKnife() {
   const rootGroup = new THREE.Group(); rootGroup.name = 'knife-butterfly';
@@ -139,32 +137,11 @@ export function createButterflyKnife() {
       setOwnGold(!!on, m);
       ext?.setGold(!!on, m);
     },
+    // sounds: foley/butterfly-sounds.js (10 crisp metal-on-metal styles; the engine hands each synth the chosen style):
+    // clack (a handle / the blade hitting its stop), whoosh (pivot whoosh + metal sheen), lock (double lock-in snap).
+    // Recorded slices are optional: sfx/<name>.wav wins over the synth (in every style).
     registerAudio(engine) {
-      // L1 clack: a handle (or the blade) slapping into its stop. Four narrow noise bands (band-pass Q 18) at 2.4 / 3.9 /
-      // 6.2 / 8.7 kHz ring out together: 0.7 ms attack, 22-34 ms exponential decay (the upper bands a little shorter),
-      // on top of a 1.5 ms click at 4-6 kHz.
-      engine.register(KEY, 'clack', (v) => {
-        const d = 0.022 + v.rand() * 0.012;
-        CLACK_BANDS.forEach(([f, g], i) => v.noise(0, d * (1 - 0.1 * i), { f, q: 18, gain: g, attack: 0.0007 }));
-        v.click(0, { f: 4000 + v.rand() * 2000, q: 2.5, dur: 0.0015, gain: 0.5 });
-      });
-      // L2 whoosh: a handle whipping round its pin. Pink noise through a band-pass that sweeps 600 Hz -> 1.6 kHz at the
-      // fastest moment and settles to 900 Hz, the level swelling with it, 40-70 ms (55 ms by default).
-      engine.register(KEY, 'whoosh', (v, o = {}) => {
-        const d = clamp(o.dur || 0.055, 0.04, 0.07), pk = d * 0.5;
-        v.noise(0, d, { pink: true, f: 600, q: 2.0, gain: 0.85, attack: pk, curve: 'lin', fPath: [[pk, 1600], [d, 900]] });
-      });
-      // L3 lock: the handles closing on each other and the grip seating them, two hits 12-18 ms apart. The first is a
-      // short bright tick (3.3 / 5.1 / 7.4 kHz bands, 12 ms); the second rings at 1.65 / 2.25 / 2.95 kHz with a ~280 Hz
-      // body, both decaying in 25 ms.
-      engine.register(KEY, 'lock', (v) => {
-        const gap = 0.012 + v.rand() * 0.006;
-        LOCK_TICK.forEach(([f, g]) => v.noise(0, 0.012, { f, q: 16, gain: g, attack: 0.0006 }));
-        v.click(0, { f: 5200, q: 2.5, dur: 0.0012, gain: 0.4 });
-        LOCK_SEAT.forEach(([f, g]) => v.noise(gap, 0.025, { f, q: 14, gain: g, attack: 0.0008 }));
-        v.tone(gap, 0.025, { f: 285, f1: 255, gain: 0.32, attack: 0.0012 });
-        v.click(gap, { f: 2300, q: 2, dur: 0.0015, gain: 0.45 });
-      });
+      registerButterflySounds(engine, KEY);
       for (const [name, data] of [['clack', SFX_CLACK], ['whoosh', SFX_WHOOSH], ['lock', SFX_LOCK]]) if (data) engine.loadSample(KEY, name, data);
     },
     layerInfo: () => rig?.layerInfo() || [],

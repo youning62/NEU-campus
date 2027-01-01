@@ -104,6 +104,14 @@
 > the flung inertia). v18d: BF draw + inspect 20 % faster (segment `rate` 1.2). v18e: M9 spin draw
 > (flicked off the palm, one full turn, caught) + unique light/heavy for M9 (diagonal / backhand / thrust+twist) and the
 > karambit (inward hook / backhand rip / overhead raking hook); agent generators in scratchpad m9agent/gen.py (not in repo).
+> v19 knife sounds (2027-01-01, sniper): every knife has 10 selectable sound styles (owner: "三把刀都给我十种切刀的声音";
+> karambit = metal + the blade tearing the air, crisp -> dull; butterfly = crisp metal-on-metal clacks, the old ones
+> sounded like plastic; M9 = the karambit's ten, played lower and heavier). Code: `src/modes/sniper/knives/foley/`
+> (`kit.js` recipes, `blade-sounds.js`, `butterfly-sounds.js`, `index.js` lists / defaults / keys); the engine keeps
+> the style per knife (`engine.setStyle(key, i)`, synths read `opts.style`), roll-off 9.5 -> 13 kHz, 10 voices. F7 panel
+> has tabs 枪声 / 爪刀 / 蝴蝶刀 / M9 (▶ 切刀 = the draw clip's sounds, 检视 = the inspect's); lobby rows 刀声; saved in
+> localStorage `neu-sniper-knifesound-<KB|BF|M9>`, `?kbsound= / ?bfsound= / ?m9sound=1..10`. Levels trimmed per style from
+> offline A-weighted measurements (README 刀声 Knife sounds). Hooks: `__sniper.knifeSound.{get,set,preview,panel,stats}`.
 > v18i (2027-01-01, kart vehicles): the karts are the owner's four campus vehicles (`assets/glb/kart/`, `src/modes/kart/vehicles.js`):
 > 设施部电瓶车 golf / 校警巡逻车 patrol / 绿线小电车 trolley / 红眼接驳车 shuttle, scale 0.8, no separate driver, all drive the same.
 > The files have only a `Jump` clip (no turn clips, though the owner's message said they contain turns): turning is done on their

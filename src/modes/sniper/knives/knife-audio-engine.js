@@ -1,14 +1,18 @@
 // 狙击对局 Sniper Duel — KnifeAudioEngine (shared): polyphonic knife foley on its own WebAudio chain.
 //
-// Chain: voices -> bus -> StereoPanner (pan right, the knife hand) -> light compressor -> soft roll-off above ~9.5 kHz
-//        -> dry + a short early-reflection room (convolver, RT60 ~0.2 s, wet ~7 %) -> destination (the game master).
-// Voices: every play() is one voice with its own output gain. At most `maxVoices` (7) sound at once: a new voice
+// Chain: voices -> bus -> StereoPanner (pan right, the knife hand) -> light compressor -> soft roll-off above ~13 kHz
+//        (9.5 kHz before v19: the metal styles need their top partials) -> dry + a short early-reflection room
+//        (convolver, RT60 ~0.2 s, wet ~7 %) -> destination (the game master).
+// Sound styles (v19): every knife has 10 selectable styles (foley/index.js KNIFE_SOUND_STYLES). setStyle(key, i) picks
+// one; each play() hands the synth opts.style (the chosen index, or opts.style from the caller: previews), and the
+// knife's synths read their recipe from it.
+// Voices: every play() is one voice with its own output gain. At most `maxVoices` (10) sound at once: a new voice
 // steals the OLDEST one, which fades out in `stealFadeMs` (10 ms) instead of being cut, so F / R spam never chops a
 // tail. Every voice gets a random detune of +-40..80 cents and +-1.5 dB, so repeats never sound machine-gunned.
 // Timing: callers schedule sounds at an exact AudioContext time (`when`): the rig animator does it from the clip's
 // events on the audio clock (look-ahead, flip-window time warp included), never with setTimeout. A handle's
 // cancel() / stop() drops a voice that has NOT started yet (an interrupted clip); a voice that already started is left
-// to decay naturally.
+// to decay naturally. kill() also fades a sounding voice out in stealFadeMs (a new panel preview replacing the last).
 // Sources: a recorded foley slice (loadSample, .wav / .mp3 bytes or URL) plays first when present; otherwise the
 // knife module's synthesiser (register). Knife modules register their own sounds in registerAudio(engine).
 //
@@ -20,7 +24,8 @@
 //   v.bank(at, { fs: [Hz..], q, gain, attack, decay, dur }) one noise burst into parallel high-Q band-passes (+ comb feel)
 //   v.track(sourceNode, stopTime)                         a custom source (connect it to v.out yourself)
 // `at` / `dur` are seconds relative to the voice start; every frequency is multiplied by v.pitch for you.
-// opts (per play): { dur (event length, s), rate (clip speed), gain, side ('F' | 'R' | ''), knife, ...event fields }.
+// opts (per play): { dur (event length, s), rate (clip speed), gain, side ('F' | 'R' | ''), knife, style (index; default
+// the knife's chosen style), ...event fields }.
 
 function makeNoise(ac, seed = 0x51f15) {
   let a = seed >>> 0;
@@ -55,7 +60,7 @@ function makeRoom(ac, rt60, r) {
 }
 
 export function createKnifeAudioEngine(ac, dst, opts = {}) {
-  const o = { maxVoices: 7, stealFadeMs: 10, pan: 0.2, wet: 0.07, rt60: 0.2, rolloffHz: 9500, detune: [40, 80], gainDb: 1.5, level: 0.9, ...opts };
+  const o = { maxVoices: 10, stealFadeMs: 10, pan: 0.2, wet: 0.07, rt60: 0.2, rolloffHz: 13000, detune: [40, 80], gainDb: 1.5, level: 0.9, ...opts };
   const nz = makeNoise(ac, o.seed ?? 0x51f15);
   const noiseBuf = nz.buf, pinkBuf = makePink(ac, nz.r);
   let rs = (o.seed ?? 0x2c1b3) >>> 0;
@@ -78,6 +83,7 @@ export function createKnifeAudioEngine(ac, dst, opts = {}) {
   const synths = {};   // key -> name -> { fn, gain }
   const samples = {};  // key -> name -> [AudioBuffer]
   const voices = [];
+  const styleOf = {};  // key -> chosen sound style index (setStyle)
   const st = { played: 0, stolen: 0, cancelled: 0, peak: 0, samplesPlayed: 0, missing: {} };
 
   function makeKit(v) {
@@ -172,7 +178,8 @@ export function createKnifeAudioEngine(ac, dst, opts = {}) {
     const pitch = p.noDetune ? 1 : 2 ** (cents / 1200);
     const gain = (p.noDetune ? 1 : 10 ** (((rand() * 2 - 1) * o.gainDb) / 20)) * (p.gain ?? 1) * (syn?.gain ?? 1);
     const out = ac.createGain(); out.gain.value = gain; out.connect(bus);
-    const v = { key, snd, start: t, end: t, out, gain, pitch, cents, srcs: [], cancelled: false, stolen: false };
+    const style = p.style ?? styleOf[key] ?? 0;
+    const v = { key, snd, style, start: t, end: t, out, gain, pitch, cents, srcs: [], cancelled: false, stolen: false };
     const kit = makeKit(v);
     if (smp?.length) {
       const buf = smp[Math.floor(rand() * smp.length) % smp.length];
@@ -180,11 +187,11 @@ export function createKnifeAudioEngine(ac, dst, opts = {}) {
       src.connect(out); src.start(t); kit.track(src, t + buf.duration / src.playbackRate.value + 0.01);
       st.samplesPlayed++;
     } else {
-      try { syn.fn(kit, p); } catch (e) { console.error('[knife-audio]', key, snd, e); }
+      try { syn.fn(kit, { ...p, style }); } catch (e) { console.error('[knife-audio]', key, snd, e); }
     }
     voices.push(v); st.played++;
     st.peak = Math.max(st.peak, live.length + 1);
-    return { voice: v, stop: () => cancel(v), cancel: () => cancel(v), get started() { return ac.currentTime >= v.start; } };
+    return { voice: v, stop: () => cancel(v), cancel: () => cancel(v), kill: () => { if (!cancel(v)) steal(v, ac.currentTime); }, get started() { return ac.currentTime >= v.start; } };
   }
 
   async function decode(data) {
@@ -199,6 +206,9 @@ export function createKnifeAudioEngine(ac, dst, opts = {}) {
     /** register a synthesised sound for a knife (knife module registerAudio) */
     register(key, name, fn, { gain = 1 } = {}) { (synths[key] || (synths[key] = {}))[name] = { fn, gain }; },
     has: (key, name) => !!(synths[key]?.[name] || samples[key]?.[name]?.length),
+    /** the knife's sound style (index into its KNIFE_SOUND_STYLES list): every later play() of that knife uses it */
+    setStyle(key, i) { styleOf[key] = Math.max(0, i | 0); return styleOf[key]; },
+    getStyle: (key) => styleOf[key] ?? 0,
     names: (key) => [...new Set([...Object.keys(synths[key] || {}), ...Object.keys(samples[key] || {})])],
     /** add a recorded slice (ArrayBuffer / Uint8Array / URL); several per name = random round robin. Resolves false on failure */
     async loadSample(key, name, data) {
@@ -210,10 +220,15 @@ export function createKnifeAudioEngine(ac, dst, opts = {}) {
     play,
     /** play a sound now (debug panel) */
     preview(key, name, p = {}) { return play(name, ac.currentTime + 0.02, { ...p, knife: key }); },
-    /** sound-only preview of a clip's events (debug panel): clip = CLIPS entry, timeScale = clip speed */
-    previewClip(clip, { timeScale = 1, offset = {} } = {}) {
-      const t0 = ac.currentTime + 0.03, hs = [];
-      for (const e of clip.events) { if (e.snd === 'hit') continue; const h = play(e.snd, t0 + (e.t + (offset[e.snd] || 0)) / timeScale, { knife: clip.knife, dur: e.dur / timeScale, rate: timeScale, ...e }); if (h) hs.push(h); }
+    /** sound-only preview of a clip's events (debug panel, F7 sound panel): clip = CLIPS entry, timeScale = clip speed,
+     *  style = a sound style index (default: the knife's chosen one), at = AudioContext start time (default: now) */
+    previewClip(clip, { timeScale = 1, offset = {}, style, at } = {}) {
+      const t0 = at ?? ac.currentTime + 0.03, hs = [];
+      for (const e of clip.events) {
+        if (e.snd === 'hit') continue;
+        const h = play(e.snd, t0 + (e.t + (offset[e.snd] || 0)) / timeScale, { knife: clip.knife, dur: e.dur / timeScale, rate: timeScale, anim: clip.name.slice(clip.knife.length + 1), ...e, ...(style === undefined ? {} : { style }) });
+        if (h) hs.push(h);
+      }
       return hs;
     },
     // active = voices sounding now (at most maxVoices); fading = stolen voices still in their stealFadeMs fade-out

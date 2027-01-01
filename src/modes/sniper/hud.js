@@ -2,6 +2,7 @@
 // help, lobby (bots / online room codes), death and results screens. Everything lives under one root element that
 // exit() removes; the stylesheet is injected and removed with it.
 import { SHOT_STYLES } from './audio.js';
+import { KNIFE_SOUND_STYLES, KNIFE_SOUND_TABS } from './knives/foley/index.js';
 
 const CSS = `
 #sn-root{position:fixed;inset:0;pointer-events:none;z-index:30;font-family:"Trebuchet MS","PingFang SC","Microsoft YaHei",Helvetica,Arial,sans-serif;color:#fff;user-select:none}
@@ -82,7 +83,7 @@ export const HELP_HTML = `<b>狙击对局 Sniper Duel · 操作 Controls</b><br>
 <kbd>R</kbd> 装弹 reload (5 发 rounds) · 刀: 取消动作 knife: cancel · <kbd>F</kbd> 检视 inspect<br>
 <kbd>Tab</kbd> 按住看战绩 hold for the scoreboard (也可 also <kbd>\`</kbd>)<br>
 <kbd>H</kbd> 帮助 help · <kbd>Esc</kbd> 释放鼠标 release mouse · <kbd>M</kbd> 菜单/退出 menu / leave<br>
-<kbd>F7</kbd> 枪声 shot sound: 10 种风格, 试听 / 选用 10 styles, preview / pick`;
+<kbd>F7</kbd> 声音 sounds: 枪声 + 三把刀各 10 种风格, 试听 / 选用 · shot + 10 styles per knife, preview / pick`;
 
 export function createSniperHUD({ onLobby, onEnd, onResume }) {
   const style = document.createElement('style'); style.id = 'sn-style'; style.textContent = CSS; document.head.appendChild(style);
@@ -162,7 +163,7 @@ export function createSniperHUD({ onLobby, onEnd, onResume }) {
     },
     hideResults() { els.results.classList.add('hidden-sn'); },
     get resultsVisible() { return !els.results.classList.contains('hidden-sn'); },
-    /** lobby: cfg = { bots, diff, kills, time, airdrop, shotSound, trainAirdrop }; net = { status, offer, answer, role } */
+    /** lobby: cfg = { bots, diff, kills, time, airdrop, shotSound, knifeSound: { KB, BF, M9 }, trainAirdrop }; net = { status, offer, answer, role } */
     lobby(cfg, net) {
       const L = els.lobby;
       const opt = (key, vals, labels) => vals.map((v, i) => `<button class="${cfg[key] === v ? 'on' : 'alt'}" data-k="${key}" data-v="${v}">${labels ? labels[i] : v}</button>`).join('');
@@ -182,6 +183,8 @@ export function createSniperHUD({ onLobby, onEnd, onResume }) {
         <h3>枪声 Shot sound</h3>
         <div class="row"><select class="snd" title="枪声风格 shot sound style">${SHOT_STYLES.map((x, i) => `<option value="${i}"${i === (cfg.shotSound | 0) ? ' selected' : ''}>${i + 1}. ${esc(x.zh)} ${esc(x.en)}</option>`).join('')}</select><button data-a="shot-preview">▶ 试听 Preview</button><button class="alt" data-a="sound-panel">全部 All (F7)</button></div>
         <div class="note snd-desc" style="margin-top:2px">${esc(SHOT_STYLES[cfg.shotSound | 0]?.desc || '')}</div>
+        <h3>刀声 Knife sound <small style="font-weight:400;opacity:.7">切刀 / 检视 draw / inspect</small></h3>
+        ${KNIFE_SOUND_TABS.map((t) => { const cur = cfg.knifeSound?.[t.key] | 0; return `<div class="row"><span>${esc(t.zh)}</span><select class="ksnd" data-knife="${t.key}" title="${esc(t.zh)} 声音风格 sound style">${KNIFE_SOUND_STYLES[t.key].map((x, i) => `<option value="${i}"${i === cur ? ' selected' : ''}>${i + 1}. ${esc(x.zh)} ${esc(x.en)}</option>`).join('')}</select><button data-a="knife-preview" data-knife="${t.key}">▶ 切刀 Draw</button><button class="alt" data-a="knife-panel" data-knife="${t.key}">全部 All (F7)</button></div>`; }).join('')}
         <h3>联机 Online (P2P, 2–4 人)</h3>
         <div class="row"><button data-a="host">创建房间 Create room</button><button class="alt" data-a="join">加入房间 Join room</button>${net.role === 'host' && net.peers > 0 ? '<button class="alt" data-a="more">再邀请一人 Invite another</button><button data-a="netstart">开始联机对局 Start online match</button>' : ''}</div>
         <div class="netbox" style="${net.role ? '' : 'display:none'}">
@@ -199,9 +202,11 @@ export function createSniperHUD({ onLobby, onEnd, onResume }) {
       for (const b of L.querySelectorAll('button')) b.onclick = () => {
         if (b.dataset.k) { const v = b.dataset.v; cfg[b.dataset.k] = isNaN(+v) ? v : +v; api.lobby(cfg, net); return; }
         b.blur?.();
-        onLobby(b.dataset.a, { offer: L.querySelector('.offer')?.value || '', answer: L.querySelector('.answer')?.value || '', style: sel ? +sel.value : 0 });
+        const kn = b.dataset.knife, ks = kn ? L.querySelector(`.ksnd[data-knife="${kn}"]`) : null;
+        onLobby(b.dataset.a, { offer: L.querySelector('.offer')?.value || '', answer: L.querySelector('.answer')?.value || '', style: kn ? (ks ? +ks.value : 0) : sel ? +sel.value : 0, knife: kn });
       };
       if (sel) sel.onchange = () => { sel.blur(); onLobby('shotsound', { style: +sel.value }); }; // index.js keeps (and saves) the choice, then redraws
+      for (const ks of L.querySelectorAll('.ksnd')) ks.onchange = () => { ks.blur(); onLobby('knifesound', { knife: ks.dataset.knife, style: +ks.value }); };
     },
     hideLobby() { els.lobby.classList.add('hidden-sn'); },
     get lobbyVisible() { return !els.lobby.classList.contains('hidden-sn'); },

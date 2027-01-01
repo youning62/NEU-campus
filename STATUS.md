@@ -4,6 +4,9 @@ MAIN_STATE: FROZEN at df477ad   # all work on branch rollback/approved; see the 
 PUSHED_BY: lane A (rollback/approved)
 
 ## Progress
+- 2027-01-01 (v19 knife sounds): 10 selectable sound styles per knife (karambit metal + wind crisp -> dull, butterfly crisp
+  metal clacks instead of the plastic-sounding ones, M9 the karambit's ten lower / heavier); F7 panel knife tabs + lobby rows;
+  ?kbsound / ?bfsound / ?m9sound. Ryder Hall + Ruggles busway deck and kart item models still in progress (uncommitted).
 - 2027-01-01 (v18i): karts replaced by the owner's four campus vehicles (golf cart, NUPD patrol, Green Line trolley, RedEye
   shuttle) with their Jump clip and rig-based steering; 选车 vehicle-select screen on entering kart mode.
 - 2027-01-01 (v18h): sniper shot sound defaults to 消音器 Suppressed; no bolt sound after a shot (reload sounds unchanged).

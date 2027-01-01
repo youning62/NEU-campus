@@ -26,7 +26,7 @@ A low-poly, goofy sniper-and-knife deathmatch on the NEU campus, in **Krentzman 
 | `F8` | Knife debug panel (live position / angle / size / FOV of the knife in hand, its options and timing, sound preview, copy JSON) |
 | `Shift` / `F` during 影刃疾走 Shadow Sprint | Dash (instead of walk / inspect), see [Airdrop](#空投-airdrop) |
 | `F9` | Airdrop debug panel |
-| `F7` | Shot sound panel: the 10 rifle sound styles, each with ▶ preview (the shot as in the game; no bolt sound since v18h) and 选用 Use. Works in the lobby, in a match and in the training range; the mouse is released while it is open (`F7` / `✕` closes it and takes the mouse back, `Esc` closes it). See [枪声 Shot sounds](#枪声-shot-sounds) |
+| `F7` | Sound panel, tabs **枪声 Shot** (the 10 rifle sound styles: ▶ preview, the shot as in the game, no bolt sound since v18h) and **爪刀 / 蝴蝶刀 / M9** (the 10 sound styles of each knife: ▶ 切刀 the draw, 检视 the inspect), each with 选用 Use. Opened with a knife in hand it shows that knife's tab. Works in the lobby, in a match and in the training range; the mouse is released while it is open (`F7` / `✕` closes it and takes the mouse back, `Esc` closes it). See [枪声 Shot sounds](#枪声-shot-sounds) and [刀声 Knife sounds](#刀声-knife-sounds) |
 | `Backspace` | Training range only: reset (stats to zero, every target and you back on your spot, full magazine) |
 | `Tab` (hold) | Scoreboard (`` ` `` works too). During a match `Tab` belongs to the scoreboard (also under pointer lock); in the lobby it still opens the campus menu. `Tab` never moves the browser focus while the mode is on |
 | `H` | Show/hide the help overlay |
@@ -81,6 +81,42 @@ Only the report plays: since v18h the bolt cycle after each shot is silent (`SNI
 - Other players' shots (bots, friends) use **your** style, panned and muffled by distance as before. The airdrop rifles (Heavy / Pulse) go through the same rifle sound, so they follow the style too.
 - ▶ preview plays the shot as in the game (plus its bolt cycle only if `SNIPER.boltSound` is on). Starting a new preview fades the previous one out in about 40 ms, so clicking through all ten never stacks voices. Everything ends in the master compressor and then a soft clipper: the output is left alone up to 0.7 and bends smoothly toward full scale above it, so shots that stack (or a burst of previews) never hard-clip. The ten styles are levelled against 标准 Standard (weighted loudness): 重炮轰鸣 Heavy Boom about 2 dB louder, the other six within 2 dB of it, 卡通啵 Cartoon Pop about 4.5 dB and 消音器 Suppressed about 7.5 dB quieter on purpose.
 
+## 刀声 Knife sounds
+
+v19 (owner: "三把刀都给我十种切刀的声音"): every knife has **10 sound styles**. The style covers all of that knife's foley: the draw (切刀, what the owner asked for), the inspect and the lock-ins. Everything is synthesised with WebAudio in `knives/foley/` (no samples, no files). Pick in the lobby's **刀声 Knife sound** rows (one select + ▶ 切刀 Draw per knife) or in the `F7` panel's knife tabs (▶ 切刀 previews the draw clip's sounds, 检视 the inspect clip's, both on the clip's own timing); the choice is saved in this browser (`localStorage` keys `neu-sniper-knifesound-KB` / `-BF` / `-M9`), `?kbsound=` / `?bfsound=` / `?m9sound=1..10` (or a style id) set it for one visit. Defaults: 1 of each.
+
+**爪刀 Karambit and M9: the same ten** (`foley/blade-sounds.js`). The owner asked for metal mixed with the blade tearing the air ("金属划破风声"), from crisp to dull, and the same ten for the M9. Every style has both parts: the metal (struck-metal partials with material damping, a shimmer, and a "singing" ring that blooms with the swing and glides a little with the speed) and the air (a pink-noise band swept by the blade speed, an aeolian whistle on the same path, spin pulses, a muffling low-pass). Karambit sounds: unsheathe (steel scrape + the ring blooming), spin (one whoosh per turn of the ring + the singing blade), catch (grip + a metal tick). M9 sounds: whoosh (swing / turn + the singing blade), lock (the fist clamping the handle + a guard clink), drag (sheath scrape, not used by the current draw). The M9 plays every style about 0.8x lower with a bigger grip (`m9Style`).
+
+| # | Style | Sound |
+|---|---|---|
+| 1 | 清脆银刃 Crisp Silver (default) | The crispest: a bright silver ring, a thin fast whistling whoosh |
+| 2 | 锋利风哨 Sharp Whistle | Led by the sharp whistle of the edge in the air, a clear ring |
+| 3 | 钢刃轻吟 Singing Blade | A long clear singing ring after the cut, with shimmer |
+| 4 | 疾风钢刃 Gale Blade | A stronger gust with spinning pulses, a bright ring |
+| 5 | 钢风平衡 Balanced | Half metal, half wind |
+| 6 | 旋风钢环 Whirl Ring | The ring whirling: whup-whup pulses, ring friction, a round metal tail |
+| 7 | 重刃破风 Heavy Cut | A heavier blade: lower ring, thick whoosh |
+| 8 | 低沉风啸 Low Howl | A low howling wind, the metal held back |
+| 9 | 厚重闷刃 Thick Muffled | Short muffled metal, a deep full whoosh |
+| 10 | 沉闷钝响 Dull Thud | The dullest: a low whump and a blunt metal thunk |
+
+**蝴蝶刀 Butterfly: ten crisp metal-on-metal clacks** (`foley/butterfly-sounds.js`). The owner: the old clack sounded like plastic. It was four 22-34 ms noise bands; now every clack is two struck parts ringing with pure inharmonic partials (free-bar / blade / plate / bell / tine / tube mode tables), 0.05-0.5 s tails from the damping, a sharp contact click, and per style a body knock, a second impact or little bounces. The lock-in is two such hits (bright, then lower) plus the grip; the pivot whoosh carries a faint metal sheen.
+
+| # | Style | Sound |
+|---|---|---|
+| 1 | 清脆钢片 Crisp Steel (default) | Two steel leaves striking: a clean bright ting, ~0.2 s ring |
+| 2 | 钛合金轻响 Titanium Tick | Lighter, brighter, shorter |
+| 3 | 清亮长鸣 Long Ring | A clear ringing tail with a slight shimmer |
+| 4 | 银铃叮当 Silver Chime | A small silver bell: a pitched ding |
+| 5 | 双响咔嚓 Double Clack | Two hits a few ms apart |
+| 6 | 碎响铮铮 Rattle | A main hit plus tiny bounces, like loose pins |
+| 7 | 高音叮 High Ting | A very high thin ting: the crispest |
+| 8 | 厚钢脆响 Heavy Steel | Thicker steel: crisp with some weight |
+| 9 | 空心钢柄 Hollow Chime | A hollow handle: a dense clang |
+| 10 | 短促脆响 Dry Snap | The shortest metal snap, almost no tail |
+
+**Levels.** Each style has trims (`lv` in `blade-sounds.js`, `level` in `butterfly-sounds.js`) measured offline (OfflineAudioContext through the game's real audio chain, A-weighted LAmax over 50 ms windows) so switching style does not change the loudness: karambit draw -22 to -23 dBFS (as before v19), M9 draw -25 to -26 (about 5 dB louder than the old low whoosh, so the wind and metal are heard), butterfly clack -29 to -31 (about 5 dB louder than the old plastic clack). The grip sounds keep their own weight (the dull styles land harder). The engine's top roll-off moved from 9.5 to 13 kHz so the crisp partials come through, and it now allows 10 voices at once (long rings overlap in the butterfly inspect). Tuning a style: edit its `p` entry; the mode tables, whoosh and ring recipes are in `foley/kit.js`.
+
 ## 训练场 Training range
 
 A single-player practice range on the same arena. Start it with the lobby's **🎯 训练场 Training range** button, or `?mode=sniper&training=1` (or `?sniperauto=training`). Leave it with the panel's **大厅 Lobby** / **退出 Leave** buttons, the campus menu (`M`) or a teleport, like a match.
@@ -95,7 +131,7 @@ A single-player practice range on the same arena. Start it with the lobby's **�
 | Strafers (side-step 5 m, square to your line of sight) | 27 m and 48 m |
 | Peeker: hides behind the north-east kiosk, steps out to its left, holds about 1–1.6 s, steps back, waits 1.4–2.8 s | about 40 m |
 
-- **Panel** (bottom right): the last hit (body part, damage, distance in m, headshot / backstab / kill), shots, hits, headshots, accuracy, kills; buttons **重置 Reset** (`Backspace`), **无限子弹 Endless ammo** 开/关 (on by default: no magazine; off: the normal 5 rounds and reloads), **横移速度 Strafe** 慢/快 (slow / fast strafers), **大厅 Lobby**, **退出 Leave**. Press `Esc` to free the mouse and click them; click the game to play on. `F7` opens the shot sound panel here too.
+- **Panel** (bottom right): the last hit (body part, damage, distance in m, headshot / backstab / kill), shots, hits, headshots, accuracy, kills; buttons **重置 Reset** (`Backspace`), **无限子弹 Endless ammo** 开/关 (on by default: no magazine; off: the normal 5 rounds and reloads), **横移速度 Strafe** 慢/快 (slow / fast strafers), **大厅 Lobby**, **退出 Leave**. Press `Esc` to free the mouse and click them; click the game to play on. `F7` opens the sound panel here too (shot and knife sounds).
 - **Damage numbers** float up from every hit point (yellow for headshots, red for kills).
 - **Airdrops** are off on the range unless the lobby's 训练场 · 空投 Airdrops toggle is on.
 - The range is single player: it is not offered while you are in an online room (a room code nobody has answered yet is dropped).
@@ -182,7 +218,7 @@ The first-person knife is one rigged, skinned low-poly arm with a cartoon glove,
 
 **Feel.** Spring sway on mouse look, a walk bob, a dip on jump and landing, and a small camera punch (0.4–1.2°) on lock clicks and heavy hits. A lock is a hard stop plus a short wrist spring; a knife in the air trails its path by about a frame.
 
-**Sound.** `knife-audio-engine.js`: at most 7 voices (the oldest is stolen with a 10 ms fade, so `F` / `R` spam never chops a tail), every voice detuned ±40–80 cents and ±1.5 dB, panned a little right (the knife hand), a light compressor, a soft roll-off above 9.5 kHz and a short room (RT60 0.2 s, 7 % wet). Each knife synthesises its own sounds; a recorded slice wins over the synth when it exists: drop `assets/modes/sniper/knives/<id>/sfx/<name>.wav` in and rebuild (no file = the synth). Sounds are scheduled on the audio clock from the clip's events, so they land on the frame they belong to; an interrupted clip drops the sounds it has not started.
+**Sound.** `knife-audio-engine.js`: at most 10 voices (7 before v19; the oldest is stolen with a 10 ms fade, so `F` / `R` spam never chops a tail), every voice detuned ±40–80 cents and ±1.5 dB, panned a little right (the knife hand), a light compressor, a soft roll-off above 13 kHz (9.5 kHz before v19) and a short room (RT60 0.2 s, 7 % wet). Each knife synthesises its own sounds in 10 selectable styles (`knives/foley/`, see [刀声 Knife sounds](#刀声-knife-sounds); `engine.setStyle(key, i)`); a recorded slice wins over the synth when it exists: drop `assets/modes/sniper/knives/<id>/sfx/<name>.wav` in and rebuild (no file = the synth). Sounds are scheduled on the audio clock from the clip's events, so they land on the frame they belong to; an interrupted clip drops the sounds it has not started.
 
 **Gold.** During 影刃疾走 Shadow Sprint the knife (never the sleeve, glove or cuff) turns gold, keeps it through knife switches and gets its own materials back exactly when it ends.
 
@@ -197,7 +233,7 @@ The first-person knife is one rigged, skinned low-poly arm with a cartoon glove,
 | Inspect return (`R`) | 0.55 s | The shortest way back to the ready pose from wherever the inspect was | whoosh 0.22 s, lock 0.40 s |
 | Light ×2 / heavy | 0.42 s / 0.95 s | Light 1: forehand diagonal slash down-left; light 2: backhand return sweep left to right; heavy: drawn back beside the cheek, straight thrust to the crosshair, a quarter-turn twist, ripped out | hit on the contact frame |
 
-No options. Sounds: `whoosh`, `lock` (grip squeeze click); `drag` (blade along the sheath) is still registered but the draw no longer uses it (the knife appears in the air).
+No options. Sounds (10 styles since v19, see [刀声 Knife sounds](#刀声-knife-sounds)): `whoosh` (swing / turn + the singing blade), `lock` (grip clamp + a guard clink in the crisp styles); `drag` (blade along the sheath) is still registered but the draw no longer uses it (the knife appears in the air).
 
 To cut or speed up any plain-key knife clip: `python3 -I tools/blender/knives/retime_clip.py <anim.json> <clip> --from=SEC --rate=X --write`, then re-bake that knife's GLB.
 
@@ -214,7 +250,7 @@ To cut or speed up any plain-key knife clip: `python3 -I tools/blender/knives/re
 | Inspect return (`R`) | 0.55 s | Back to the ready pose | whoosh, clack, lock |
 | Light ×2 / heavy | 0.42 s / 0.95 s | Two alternating slashes / one stab | hit on the contact frame |
 
-Sounds: `clack` (handle on tang, four narrow metal bands plus a click), `whoosh`, `lock` (a double hit with a short ring).
+Sounds (10 crisp metal styles since v19, see [刀声 Knife sounds](#刀声-knife-sounds)): `clack` (handle on tang: two struck steel parts ringing with pure partials plus a contact click; until v18 four short noise bands, which sounded like plastic), `whoosh` (with a faint metal sheen), `lock` (two hits, bright then lower, plus the grip).
 
 Options (F8 panel), both for the external GLB only: `butterflyArmMode` = `own_arms` (default: our arm, retargeted) / `use_glb_arms`, and `timeScale` 1.15–1.25 (default 1.2).
 
@@ -240,7 +276,7 @@ A model with one take and no clip names needs a profile (see above). Clip names 
 | Inspect return (`R`) | 0.95 s | One backward turn into the idle grip (with a small wrist drop, so the tip stays low) | spin, catch |
 | Light ×2 / heavy | 0.42 s / 0.95 s | Light 1: inward hook right to left (the claw whips round, curve leading); light 2: backhand rip left to right and up; heavy: wind-up high right, then a downward raking hook through the centre while punching forward | hit on the contact frame |
 
-Sounds: `unsheathe` (an upward scrape with faint metal partials), `spin` (a 100–150 ms whoosh, pitched up on `F` and down on `R`), `catch` (a low thud and a soft pat).
+Sounds (10 styles since v19, see [刀声 Knife sounds](#刀声-knife-sounds)): `unsheathe` (an upward scrape + the ring blooming as the blade clears), `spin` (a 100–160 ms whoosh with the blade singing, pitched up on `F` and down on `R`), `catch` (the grip + a metal tick in the crisp styles).
 
 Option (F8 panel) `karambitFacing` (刀刃朝向 Blade facing): `forward_left` (default: the claw curls forward-left of the fist, the curve faces the camera, the edge points at the target) or `right` (the fist in profile, the claw hangs below with its edge to the right). A live switch blends over 0.35 s in any state; with `right` the draw starts in the default hold and turns by 0.65 s, so the forearm never sweeps through the screen. Known limit: during that turn the ring cuts into the index finger by up to about 12 mm (only while switching, or in a `right` draw).
 
@@ -314,6 +350,7 @@ How it works:
 | `?bfglb=1` | Butterfly: load an external model from `./assets/models/butterfly_knife.glb` next to the served game (HTTP only, not `file://`), see [Butterfly knife](#butterfly-knife) |
 | `?qmode=next` | `Q` cycles the knife types instead of going back to the previous weapon |
 | `?shotsound=1..10` | Rifle sound style for this visit (1 standard … 10 cartoon pop, see [枪声 Shot sounds](#枪声-shot-sounds)); the lobby / `F7` choice is saved instead; default 3 消音器 Suppressed |
+| `?kbsound=1..10` `?bfsound=1..10` `?m9sound=1..10` | Karambit / butterfly / M9 sound style for this visit (see [刀声 Knife sounds](#刀声-knife-sounds)); the lobby / `F7` choice is saved instead; default 1 |
 | `?training=1` or `?sniperauto=training` | Skip the lobby and open the [训练场 Training range](#训练场-training-range) (with `?mode=sniper`) |
 
 ## Changing the arena
@@ -390,7 +427,8 @@ GLBs are imported as bytes (the esbuild `binary` loader is set up for `.glb`) an
 | `net.js` | WebRTC and the room codes |
 | `fx.js` | Hitmarker, floating damage numbers, tracers, confetti / dust bursts |
 | `audio.js` | Synthesised rifle report in 10 styles (`SHOT_STYLES`: noise, oscillators, filters; shared space buses: quad reverb + slap, hall, room, valley echoes, canyon slaps, ping-pong, chip echo), each with its bolt; previews that fade the previous one; hit / kill confirms, reload, knife sounds; an offline render lab for tests |
-| `sound-panel.js` | The `F7` shot sound panel: the 10 styles with preview / use |
+| `sound-panel.js` | The `F7` sound panel: tabs 枪声 (10 rifle styles) and 爪刀 / 蝴蝶刀 / M9 (10 knife sound styles each), preview / use |
+| `knives/foley/` | Knife sound styles (v19): `index.js` (lists, defaults, URL / storage keys), `blade-sounds.js` (karambit + M9, the same ten), `butterfly-sounds.js` (ten metal clacks), `kit.js` (struck metal, whoosh + whistle, singing blade, scrape, grip, level trims) |
 | `training.js` | 训练场 Training range: stats, the panel (reset, endless ammo, strafe speed), distance labels, ground marks |
 | `hud.js` | DOM HUD, scope overlay, lobby (with the shot sound row and the training range), scoreboard, results |
 | `airdrop/index.js` | Airdrop mechanic: rhythm, spawn / land / pickup, items, death drops, scoring hooks, net state, F9 panel actions, test hooks |

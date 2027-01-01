@@ -10,8 +10,10 @@
 //   ?time=seconds, ?sniperseed=N (default: random each start), ?stun=stun:host:port[,..]|none, ?snipermute=1, ?airdrop=0 (no airdrops) [airdrop],
 //   ?knifetune=1 (knife tuning panel), ?knife_rare=1 (always the rare butterfly deploy / inspect),
 //   ?shotsound=1..10 (rifle sound style for this visit; the F7 panel / lobby choice is saved in localStorage),
+//   ?kbsound= / ?bfsound= / ?m9sound=1..10 (karambit / butterfly / M9 sound style for this visit, same saving),
 //   ?sniperauto=training or ?training=1 (skip the lobby: straight into the 训练场 training range, training.js).
-// F7: shot sound panel (sound-panel.js: the 10 styles of audio.js, preview + pick), in the lobby, a match or training.
+// F7: sound panel (sound-panel.js), in the lobby, a match or training: tabs 枪声 (the 10 rifle styles of audio.js) and
+//     爪刀 / 蝴蝶刀 / M9 (the 10 sound styles of each knife, knives/foley/index.js: ▶ the draw 切刀, the inspect 检视, pick).
 // Simulation: fixed 60 Hz steps (seeded RNG -> deterministic tests); the camera / viewmodel sample with the
 // remainder. window.__sniper exposes test / debug hooks while the mode is on.
 import * as THREE from 'three';
@@ -33,6 +35,7 @@ import { createNet, stunFromURL } from './net.js';
 import { createFX } from './fx.js';
 import { createAudio, SHOT_STYLES, shotStyleIndex, renderPreviewsOffline } from './audio.js';
 import { createSoundPanel } from './sound-panel.js';
+import { KNIFE_SOUND_STYLES, KNIFE_SOUND_TABS, KNIFE_SOUND_DEFAULTS, KNIFE_SOUND_PARAMS, knifeSoundStorageKey, knifeSoundIndex } from './knives/foley/index.js';
 import { createTraining, TRAIN_RESPAWN } from './training.js';
 import { createSniperHUD } from './hud.js';
 import { rng, clamp, damp, lerp } from './anim.js';
@@ -132,6 +135,11 @@ export function enter(ctx, opts = {}) {
     const fromUrl = shotStyleIndex(q.get('shotsound'));
     audio.setStyle(fromUrl >= 0 ? fromUrl : saved >= 0 ? saved : Math.max(0, shotStyleIndex(DEFAULT_SHOT_STYLE)));
   }
+  for (const key of KNIFE_KEYS) { // knife sound styles (v19): ?kbsound= etc. (this visit) > the saved choice > the default
+    let saved = -1; try { saved = knifeSoundIndex(key, localStorage.getItem(knifeSoundStorageKey(key))); } catch { /* storage blocked */ }
+    const fromUrl = knifeSoundIndex(key, q.get(KNIFE_SOUND_PARAMS[key]));
+    audio.knife?.setStyle(key, fromUrl >= 0 ? fromUrl : saved >= 0 ? saved : Math.max(0, knifeSoundIndex(key, KNIFE_SOUND_DEFAULTS[key])));
+  }
   const vm = createViewmodel(renderer, PALETTES[0], { foley: audio.knife, world: { camera, sun: ctx.sun, hemi: ctx.hemi } }); // the knife modules load async (vm.ready)
   const hud = createSniperHUD({ onLobby: lobbyAction, onEnd: endAction, onResume: () => lockPointer() });
   const fx = createFX(hud.root, group, camera);
@@ -155,8 +163,8 @@ export function enter(ctx, opts = {}) {
     ctx, group, world, arena, kit, me, vm, hud, fx, audio, input, camRig, rand, seed, saved, info0, hiddenHud, hiddenLife, propMat,
     prevRender, renderHook, onResize,
     actors: [], phase: 'lobby', time: 0, acc: 0, manual: false, visPause: false, adsToggle: false, frozen: false, god: false,
-    cfg: { bots: clamp(+(q.get('bots') || 3), 1, 5), diff: ['easy', 'normal', 'hard'].includes(q.get('diff')) ? q.get('diff') : 'normal', kills: +(q.get('kills') || 10), time: +(q.get('time') || 300), shotSound: audio.style, trainAirdrop: 0 },
-    training: null, soundPanel: null, // 训练场 training range (training.js) while it is on; the F7 shot sound panel
+    cfg: { bots: clamp(+(q.get('bots') || 3), 1, 5), diff: ['easy', 'normal', 'hard'].includes(q.get('diff')) ? q.get('diff') : 'normal', kills: +(q.get('kills') || 10), time: +(q.get('time') || 300), shotSound: audio.style, knifeSound: Object.fromEntries(KNIFE_KEYS.map((k) => [k, audio.knife?.getStyle(k) ?? 0])), trainAirdrop: 0 },
+    training: null, soundPanel: null, // 训练场 training range (training.js) while it is on; the F7 sound panel
     log: { events: [], shots: 0, blocked: 0, melee: [], ragdolls: 0, matches: 0, spawns: 0 },
     net: null, netInfo: { role: null, status: '', offer: '', answer: '', peers: 0, stun: stunFromURL().join(', ') || '无 none' },
     showHelpT: 0, camOverride: null, stepPhase: 0, landed: false, deathCam: null, frameMouse: [0, 0], netT: 0, inT: 0, pingT: 0, rtt: 0,
@@ -174,9 +182,22 @@ export function enter(ctx, opts = {}) {
     vm.compile(renderer);
   }
   S.airdrop = createAirdrop({ S, emit, equip, H }); // [airdrop] the airdrop mechanic (airdrop/): state, visuals, HUD, F9 debug panel
-  // F7 shot sound panel: the 10 styles with preview / use (on top of every other HUD piece)
+  // F7 sound panel: 枪声 the 10 rifle styles, then the 10 sound styles of each knife, with preview / use (on top of every
+  // other HUD piece); opened with a knife in hand it shows that knife's tab
   S.soundPanel = createSoundPanel({
-    root: hud.root, styles: SHOT_STYLES, getStyle: () => audio.style, onSelect: (i) => setShotStyle(i), onPreview: (i) => previewShot(i),
+    root: hud.root,
+    tabs: [
+      { id: 'shot', zh: '枪声', en: 'Shot', url: '?shotsound=1..10', styles: SHOT_STYLES, get: () => audio.style, select: (i) => setShotStyle(i), preview: (i) => previewShot(i),
+        note: '▶ 试听 = 开一枪（和游戏里一样，开枪后不再有拉栓声）· 选用 = 用作我的枪声 · 其他玩家的枪声也用你选的风格 · other players\' shots use your choice too',
+        previews: [{ kind: 'shot', label: '▶', title: '试听 Preview' }] },
+      ...KNIFE_SOUND_TABS.map((t) => ({
+        id: t.key, zh: t.zh, en: t.en, note: `${t.note} · ▶ 切刀 = 掏出这把刀的声音 the draw · 检视 = F 检视 the inspect`,
+        url: `?${KNIFE_SOUND_PARAMS[t.key]}=1..10`, styles: KNIFE_SOUND_STYLES[t.key],
+        get: () => audio.knife?.getStyle(t.key) ?? 0, select: (i) => setKnifeSound(t.key, i), preview: (i, kind) => previewKnife(t.key, i, kind),
+        previews: [{ kind: 'deploy', label: '▶ 切刀', title: '试听切刀 Preview the draw' }, { kind: 'inspect', label: '检视', title: '试听检视 Preview the inspect' }],
+      })),
+    ],
+    initialTab: () => (me.weapon === 'knife' ? KNIFE_KEYS[me.knife] : null),
     canLock: () => !!S && S.phase === 'play' && me.alive, lock: lockPointer, isBlocked: () => !ctx.mode || !!ctx.ui?.modalOpen,
   });
   // knife debug panel (F8; ?knifetune=1 opens it at start): live viewmodel config + tune of the held knife, copy JSON,
@@ -323,6 +344,25 @@ export function enter(ctx, opts = {}) {
     return i;
   }
   function previewShot(i) { audio.resume(); return audio.preview(i); }
+  // ---- knife sound styles (knives/foley/index.js): lobby rows, F7 tabs, ?kbsound / ?bfsound / ?m9sound ----------------
+  function setKnifeSound(key, i, save = true) {
+    if (!audio.knife || !KNIFE_SOUND_STYLES[key]?.[i]) return -1;
+    i = audio.knife.setStyle(key, i); S.cfg.knifeSound[key] = i;
+    if (save) { try { localStorage.setItem(knifeSoundStorageKey(key), KNIFE_SOUND_STYLES[key][i].id); } catch { /* storage blocked: this visit only */ } }
+    if (S.phase === 'lobby' && hud.lobbyVisible) hud.lobby(S.cfg, S.netInfo);
+    S.soundPanel?.refresh();
+    return i;
+  }
+  let knifePreview = [];
+  /** the knife's draw ('deploy') or inspect clip events in style i; a new preview fades the last one out */
+  function previewKnife(key, i, kind = 'deploy') {
+    const eng = audio.knife, clip = CLIPS[`${key}_${kind}`];
+    if (!eng || !clip) return 0;
+    audio.resume();
+    for (const h of knifePreview) h.kill();
+    knifePreview = eng.previewClip(clip, { timeScale: TUNE.knife[key]?.timeScale ?? 1, offset: TUNE.eventOffset || {}, style: i });
+    return knifePreview.length;
+  }
 
   function endMatch(reason) {
     if (S.phase !== 'play') return;
@@ -345,7 +385,10 @@ export function enter(ctx, opts = {}) {
     else if (a === 'training') { if (startTraining()) lockPointer(); }
     else if (a === 'shotsound') setShotStyle(vals.style);
     else if (a === 'shot-preview') previewShot(vals.style ?? audio.style);
-    else if (a === 'sound-panel') S.soundPanel.toggle(true);
+    else if (a === 'sound-panel') S.soundPanel.toggle(true, false, 'shot');
+    else if (a === 'knifesound') setKnifeSound(vals.knife, vals.style);
+    else if (a === 'knife-preview') previewKnife(vals.knife, vals.style ?? audio.knife?.getStyle(vals.knife) ?? 0, 'deploy');
+    else if (a === 'knife-panel') S.soundPanel.toggle(true, false, vals.knife || 'KB');
     else if (a === 'exit') ctx.setMode ? ctx.setMode('walk') : exit(ctx);
     else if (a === 'host' || a === 'more') netHost().catch((e) => netStatus('错误 Error: ' + e.message));
     else if (a === 'join') { S.netInfo.role = 'guest'; S.netInfo.offer = ''; S.netInfo.answer = ''; netStatus('粘贴房间码 Paste the room code'); }
@@ -989,6 +1032,16 @@ export function enter(ctx, opts = {}) {
       get panelOpen() { return S.soundPanel.open; },
       stats: () => audio.stats(),
       lab: (plan, o) => renderPreviewsOffline(plan, o),
+    },
+    /** knife sound styles: pick (saved), preview the draw / inspect, the F7 tab */
+    knifeSound: {
+      styles: KNIFE_SOUND_STYLES,
+      get: (key) => audio.knife?.getStyle(key) ?? 0,
+      set: (key, i, save = true) => setKnifeSound(key, i, save),
+      preview: (key, i, kind = 'deploy') => previewKnife(key, i, kind),
+      panel: (on, key = 'KB') => S.soundPanel.toggle(on, false, key),
+      get tab() { return S.soundPanel.tab; },
+      stats: () => audio.knife?.stats() ?? null,
     },
     exit: () => exit(ctx),
   };
