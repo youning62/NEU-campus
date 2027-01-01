@@ -7,6 +7,7 @@
 // Deterministic from (pose, impulse, seed): the host sends the seed so every peer sees the same tumble.
 import * as THREE from 'three';
 import { rng } from './anim.js';
+import { DIM } from './characters.js';
 
 const NAMES = ['headC', 'neck', 'hips', 'shoulderL', 'shoulderR', 'elbowL', 'elbowR', 'handL', 'handR', 'hipL', 'hipR', 'kneeL', 'kneeR', 'footL', 'footR'];
 const STICKS = [
@@ -31,7 +32,8 @@ export function createRagdoll(char, parent, opts) {
   const R = rng(opts.seed || 1);
   char.root.updateMatrixWorld(true);
   const idx = {}; const P = [];
-  NAMES.forEach((n, i) => { idx[n] = i; const p = char.joints[n].getWorldPosition(new THREE.Vector3()); P.push({ p, o: p.clone(), r: n === 'headC' ? 0.25 : n === 'hips' ? 0.18 : 0.08 }); });
+  // particle radii: the head ball (DIM.headR; 0.25 for the old 0.27 m head), the hips, the limbs
+  NAMES.forEach((n, i) => { idx[n] = i; const p = char.joints[n].getWorldPosition(new THREE.Vector3()); P.push({ p, o: p.clone(), r: n === 'headC' ? DIM.headR * 0.93 : n === 'hips' ? 0.18 : 0.08 }); });
   const sticks = STICKS.map(([a, b, stiff = 1, minF = 0]) => { const ia = idx[a], ib = idx[b]; const L = P[ia].p.distanceTo(P[ib].p); return { a: ia, b: ib, L, stiff, min: minF ? L * minF : 0, soft: !!minF }; });
   // launch: actor velocity + impulse (bigger at the hit end of the body) + an upward pop + random spin
   const imp = opts.impulse || new THREE.Vector3(), up = 2.5 + R() * 2.5 + imp.length() * 0.18;

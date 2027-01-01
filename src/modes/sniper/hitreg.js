@@ -6,6 +6,7 @@
 // Characters: a sphere for the head (separate hitbox, x2.5) and capsules for torso and limbs, rebuilt from the
 // character's joints at the time of the shot.
 import * as THREE from 'three';
+import { DIM } from './characters.js';
 
 export const PART_MUL = { head: 2.5, torso: 1, upperArm: 0.65, foreArm: 0.55, thigh: 0.75, shin: 0.6 };
 export const PART_ZH = { head: '头 head', torso: '躯干 body', upperArm: '手臂 arm', foreArm: '手臂 arm', thigh: '腿 leg', shin: '腿 leg' };
@@ -223,8 +224,10 @@ export function raySphere(o, d, c, r) {
   return t >= 0 ? t : -b + s >= 0 ? 0 : -1;
 }
 
+/** head hitbox: the visible ball (DIM.headR) + 2 cm (was 0.29 for the old 0.27 m head) */
+export const HEAD_HIT_R = DIM.headR + 0.02;
 const HB = [
-  ['head', 'sphere', 'headC', null, 0.29],
+  ['head', 'sphere', 'headC', null, HEAD_HIT_R],
   ['torso', 'capsule', 'hips', 'neck', 0.25],
   ['upperArm', 'capsule', 'shoulderL', 'elbowL', 0.085], ['upperArm', 'capsule', 'shoulderR', 'elbowR', 0.085],
   ['foreArm', 'capsule', 'elbowL', 'handL', 0.08], ['foreArm', 'capsule', 'elbowR', 'handR', 0.08],

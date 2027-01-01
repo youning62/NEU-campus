@@ -44,6 +44,8 @@ export function createAirdrop(env) {
   const q = new URLSearchParams(location.search);
   if (S.cfg.airdrop === undefined) S.cfg.airdrop = q.get('airdrop') === '0' ? 0 : q.get('airdrop') === '1' ? 1 : (C.enabledDefault ? 1 : 0);
   const guest = () => S.net?.role === 'guest';
+  /** airdrops on for this session: the match toggle, or in the 训练场 training range its own toggle (default off) */
+  const enabled = () => !!(S.training ? S.cfg.trainAirdrop : S.cfg.airdrop);
   const esc = (s) => String(s);
   // The airdrop's own RNG, used by every airdrop roll (regular timer, landing spot, boards, item, bot roles). With
   // ?sniperseed it IS the mode's seeded S.rand, so tests replay exactly. Without it, it is seeded from
@@ -159,7 +161,7 @@ export function createAirdrop(env) {
     let best = null;
     for (const a of S.actors) {
       const p = e.progress.get(a.id) || 0;
-      const ok = a.alive && a.spawned !== false && !a.spectator && (C.holder.holderCanPickup || !active(a));
+      const ok = a.alive && a.spawned !== false && !a.spectator && !a.dummy && (C.holder.holderCanPickup || !active(a)); // training dummies never pick up
       const inside = ok && Math.hypot(a.pos.x - e.x, a.pos.z - e.z) <= R && Math.abs(a.pos.y - e.y) <= C.ring.verticalTol;
       if (inside) { const np = p + h; e.progress.set(a.id, np); if (!best || np > best.p + 1e-9) best = { a, p: np }; }
       else if (p) e.progress.delete(a.id);
@@ -306,7 +308,7 @@ export function createAirdrop(env) {
   function matchStart() {
     clearAll('reset');
     for (const a of S.actors) { a.dashCd = 0; a.dashT = 0; a.dashReq = null; a.adHop = false; }
-    st.running = !guest() && !!S.cfg.airdrop;
+    st.running = !guest() && enabled();
     resetTimers();
   }
   function matchEnd() { clearAll('matchEnd'); st.running = false; }
@@ -420,7 +422,7 @@ export function createAirdrop(env) {
 
   // ---- per frame --------------------------------------------------------------------------------------------------
   function render(dt) {
-    if (!guest() && S.cfg.airdrop) { landing.idle(); bots.idle(); } // background: drawn-ground grid / vet one more landing candidate; bots' walk grid
+    if (!guest() && enabled()) { landing.idle(); bots.idle(); } // background: drawn-ground grid / vet one more landing candidate; bots' walk grid
     vis.update(dt, S.manual ? 0 : S.acc, performance.now() / 1000);
     // local HUD: own progress, badge, dash cooldown, sky crosshair
     let myP = 0, myKind = null;
@@ -504,7 +506,7 @@ export function createAirdrop(env) {
   function debugText() {
     const lines = [];
     const n = st.ents.size;
-    lines.push(`空投 Airdrop ${S.cfg.airdrop ? '开 on' : '关 off'} · phase ${S.phase}${guest() ? ' · guest (host runs it)' : ''}`);
+    lines.push(`空投 Airdrop ${enabled() ? '开 on' : '关 off'}${S.training ? ' (训练场 training range)' : ''} · phase ${S.phase}${guest() ? ' · guest (host runs it)' : ''}`);
     lines.push(`常规刷新 next regular: ${n ? '暂停 paused (map has ' + n + ')' : Math.max(0, st.regTarget - st.regT).toFixed(1) + ' s'} (target ${st.regTarget.toFixed(1)} s)`);
     lines.push(C.spawn.stalemateSec > 0 ? `僵局 stalemate: ${(C.spawn.stalemateSec - st.stT).toFixed(1)} s since last kill ${st.stT.toFixed(1)} s${n >= C.spawn.maxOnMap ? ' (cap: waits)' : ''}` : '僵局 stalemate: 关 off');
     for (const e of st.ents.values()) {
@@ -533,7 +535,7 @@ export function createAirdrop(env) {
     clear() { clearAll('test'); resetTimers(); },
     state() {
       return {
-        on: !!S.cfg.airdrop, running: st.running, regT: r2(st.regT), regTarget: r2(st.regTarget), stT: r2(st.stT),
+        on: enabled(), running: st.running, regT: r2(st.regT), regTarget: r2(st.regTarget), stT: r2(st.stT),
         ents: [...st.ents.values()].map((e) => ({ id: e.id, kind: e.kind, x: r2(e.x), y: r2(e.y), z: r2(e.z), t: r2(e.t), landed: e.landed, item: e.item, rounds: e.rounds, time: e.timeLeft !== undefined ? r2(e.timeLeft) : undefined, lead: r2(e.lead), leadId: e.leadId, progress: Object.fromEntries([...e.progress].map(([k, v]) => [k, r2(v)])) })),
         boards: [...st.boards.entries()].map(([id, b]) => ({ id, n: b.handles.length, defs: b.defs, removeIn: b.removeIn === null ? null : r2(b.removeIn) })),
         holders: S.actors.filter((a) => a.ad).map((a) => ({ id: a.id, item: a.ad.item, rounds: a.ad.rounds, time: r2(a.ad.timeLeft), active: active(a) })),

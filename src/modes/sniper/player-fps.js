@@ -48,7 +48,7 @@ export function createInput(dom, { isActive, onKeyDown, captureTab = () => false
     } else keys.delete(e.code);
     if (tab) { e.stopPropagation(); return; } // scoreboard (also under pointer lock): the campus menu does not see it
     if (owned.has(e.code) || overrides.has(e.code)) {
-      if (e.code === 'Space' || e.code.startsWith('Control')) e.preventDefault();
+      if (e.code === 'Space' || e.code === 'Backspace' || e.code.startsWith('Control')) e.preventDefault(); // Backspace: the training range's reset (an override)
       if (quiet.has(e.code) || overrides.has(e.code)) e.stopPropagation();
     }
   };

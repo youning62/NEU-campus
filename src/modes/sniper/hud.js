@@ -1,6 +1,8 @@
 // 狙击对局 Sniper Duel — DOM HUD: scope overlay, HP, weapon slots, score / timer, kill feed, callouts, scoreboard,
 // help, lobby (bots / online room codes), death and results screens. Everything lives under one root element that
 // exit() removes; the stylesheet is injected and removed with it.
+import { SHOT_STYLES } from './audio.js';
+
 const CSS = `
 #sn-root{position:fixed;inset:0;pointer-events:none;z-index:30;font-family:"Trebuchet MS","PingFang SC","Microsoft YaHei",Helvetica,Arial,sans-serif;color:#fff;user-select:none}
 #sn-root *{box-sizing:border-box}
@@ -54,6 +56,8 @@ const CSS = `
 #sn-root .panel .row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0}
 #sn-root .panel .row span{min-width:92px;opacity:.85}
 #sn-root .panel .note{font-size:12px;opacity:.7;margin-top:6px;max-width:520px}
+#sn-root .panel select{font:inherit;font-size:14px;font-weight:700;padding:6px 8px;border-radius:9px;border:2px solid #555;background:#111;color:#fff;max-width:280px;cursor:pointer}
+#sn-root .lobby{max-height:96vh;overflow-y:auto}
 #sn-root .score{min-width:520px}
 #sn-root .score table{width:100%;border-collapse:collapse;font-size:15px}
 #sn-root .score td,#sn-root .score th{padding:5px 8px;text-align:left}
@@ -77,7 +81,8 @@ export const HELP_HTML = `<b>狙击对局 Sniper Duel · 操作 Controls</b><br>
 滚轮 wheel 四把武器轮换 cycle all four<br>
 <kbd>R</kbd> 装弹 reload (5 发 rounds) · 刀: 取消动作 knife: cancel · <kbd>F</kbd> 检视 inspect<br>
 <kbd>Tab</kbd> 按住看战绩 hold for the scoreboard (也可 also <kbd>\`</kbd>)<br>
-<kbd>H</kbd> 帮助 help · <kbd>Esc</kbd> 释放鼠标 release mouse · <kbd>M</kbd> 菜单/退出 menu / leave`;
+<kbd>H</kbd> 帮助 help · <kbd>Esc</kbd> 释放鼠标 release mouse · <kbd>M</kbd> 菜单/退出 menu / leave<br>
+<kbd>F7</kbd> 枪声 shot sound: 10 种风格, 试听 / 选用 10 styles, preview / pick`;
 
 export function createSniperHUD({ onLobby, onEnd, onResume }) {
   const style = document.createElement('style'); style.id = 'sn-style'; style.textContent = CSS; document.head.appendChild(style);
@@ -157,7 +162,7 @@ export function createSniperHUD({ onLobby, onEnd, onResume }) {
     },
     hideResults() { els.results.classList.add('hidden-sn'); },
     get resultsVisible() { return !els.results.classList.contains('hidden-sn'); },
-    /** lobby: cfg = { bots, diff, kills, time }; net = { status, offer, answer, role } */
+    /** lobby: cfg = { bots, diff, kills, time, airdrop, shotSound, trainAirdrop }; net = { status, offer, answer, role } */
     lobby(cfg, net) {
       const L = els.lobby;
       const opt = (key, vals, labels) => vals.map((v, i) => `<button class="${cfg[key] === v ? 'on' : 'alt'}" data-k="${key}" data-v="${v}">${labels ? labels[i] : v}</button>`).join('');
@@ -171,6 +176,12 @@ export function createSniperHUD({ onLobby, onEnd, onResume }) {
         <div class="row"><span>时间 Time</span>${opt('time', [120, 300, 600], ['2 分', '5 分', '10 分'])}</div>
         <div class="row"><span>空投 Airdrop</span>${opt('airdrop', [1, 0], ['开 On', '关 Off'])}</div>${''/* [airdrop] score target (cfg key stays 'kills') + toggle */}
         <div class="row"><button data-a="start">开始对局 Start</button><button class="alt" data-a="exit">退出 Leave</button></div>
+        <h3>训练场 Training range <small style="font-weight:400;opacity:.7">单人 single player</small></h3>
+        <div class="row"><button data-a="training">🎯 训练场 Training range</button><span style="min-width:0">空投 Airdrops</span>${opt('trainAirdrop', [0, 1], ['关 Off', '开 On'])}</div>
+        <div class="note" style="margin-top:2px">10–70 米固定靶、两个横移靶、蹲姿靶、探头靶; 你不会死亡, 不计时 · targets at 10–70 m, two strafers, a crouched one, a peeker; you cannot die, no timer</div>
+        <h3>枪声 Shot sound</h3>
+        <div class="row"><select class="snd" title="枪声风格 shot sound style">${SHOT_STYLES.map((x, i) => `<option value="${i}"${i === (cfg.shotSound | 0) ? ' selected' : ''}>${i + 1}. ${esc(x.zh)} ${esc(x.en)}</option>`).join('')}</select><button data-a="shot-preview">▶ 试听 Preview</button><button class="alt" data-a="sound-panel">全部 All (F7)</button></div>
+        <div class="note snd-desc" style="margin-top:2px">${esc(SHOT_STYLES[cfg.shotSound | 0]?.desc || '')}</div>
         <h3>联机 Online (P2P, 2–4 人)</h3>
         <div class="row"><button data-a="host">创建房间 Create room</button><button class="alt" data-a="join">加入房间 Join room</button>${net.role === 'host' && net.peers > 0 ? '<button class="alt" data-a="more">再邀请一人 Invite another</button><button data-a="netstart">开始联机对局 Start online match</button>' : ''}</div>
         <div class="netbox" style="${net.role ? '' : 'display:none'}">
@@ -184,10 +195,13 @@ export function createSniperHUD({ onLobby, onEnd, onResume }) {
         </div>
         <div class="note">无服务器: 房间码手动交换 (WebRTC)。STUN: ${esc(net.stun || '')}。严格 NAT 可能需要 TURN 服务器 (未提供)。<br>No server: codes are exchanged by hand. Strict NATs may need a TURN server (not included).</div>`;
       L.classList.remove('hidden-sn');
+      const sel = L.querySelector('.snd');
       for (const b of L.querySelectorAll('button')) b.onclick = () => {
         if (b.dataset.k) { const v = b.dataset.v; cfg[b.dataset.k] = isNaN(+v) ? v : +v; api.lobby(cfg, net); return; }
-        onLobby(b.dataset.a, { offer: L.querySelector('.offer')?.value || '', answer: L.querySelector('.answer')?.value || '' });
+        b.blur?.();
+        onLobby(b.dataset.a, { offer: L.querySelector('.offer')?.value || '', answer: L.querySelector('.answer')?.value || '', style: sel ? +sel.value : 0 });
       };
+      if (sel) sel.onchange = () => { sel.blur(); onLobby('shotsound', { style: +sel.value }); }; // index.js keeps (and saves) the choice, then redraws
     },
     hideLobby() { els.lobby.classList.add('hidden-sn'); },
     get lobbyVisible() { return !els.lobby.classList.contains('hidden-sn'); },

@@ -3,7 +3,8 @@
 A low-poly, goofy sniper-and-knife deathmatch on the NEU campus, in **Krentzman Quad**. All characters, weapons, animations, sounds and UI are original: everything is procedural geometry and WebAudio synthesis, with no downloaded models or audio. The first-person knife arm (glove, three knives, every clip) is built by our own headless Blender scripts from JSON timing tables, one module per knife (see [Knives](#刀具-knives-v3)). It runs from `file://` inside the single bundled `game.js`.
 
 - **Start it:** press `M` and pick **模式 Mode → 狙击对局**, or open the game with `?mode=sniper`.
-- **Leave it:** pick **校园漫游** in the same menu, click **退出 Leave** in the lobby or results screen, or teleport anywhere. You are put back where you were walking.
+- **Leave it:** pick **校园漫游** in the same menu, click **退出 Leave** in the lobby, the results screen or the training-range panel, or teleport anywhere. You are put back where you were walking.
+- **Practise:** the lobby's **🎯 训练场 Training range** button (or `?mode=sniper&training=1`) opens a single-player range with targets from 10 to 70 m, see [训练场 Training range](#训练场-training-range).
 
 ## Controls
 
@@ -25,6 +26,8 @@ A low-poly, goofy sniper-and-knife deathmatch on the NEU campus, in **Krentzman 
 | `F8` | Knife debug panel (live position / angle / size / FOV of the knife in hand, its options and timing, sound preview, copy JSON) |
 | `Shift` / `F` during 影刃疾走 Shadow Sprint | Dash (instead of walk / inspect), see [Airdrop](#空投-airdrop) |
 | `F9` | Airdrop debug panel |
+| `F7` | Shot sound panel: the 10 rifle sound styles, each with ▶ preview (the full shot + bolt) and 选用 Use. Works in the lobby, in a match and in the training range; the mouse is released while it is open (`F7` / `✕` closes it and takes the mouse back, `Esc` closes it). See [枪声 Shot sounds](#枪声-shot-sounds) |
+| `Backspace` | Training range only: reset (stats to zero, every target and you back on your spot, full magazine) |
 | `Tab` (hold) | Scoreboard (`` ` `` works too). During a match `Tab` belongs to the scoreboard (also under pointer lock); in the lobby it still opens the campus menu. `Tab` never moves the browser focus while the mode is on |
 | `H` | Show/hide the help overlay |
 | `Esc` | Release the mouse. In single player this pauses; click to resume |
@@ -36,7 +39,7 @@ There is no crosshair when you hip-fire the sniper. That is on purpose: a no-sco
 
 - **Mode:** free-for-all deathmatch. The match ends at the score target (5, 10 or 20 points; a kill is worth 1, airdrop kills 2, see [Airdrop](#空投-airdrop)) or when the timer runs out (2, 5 or 10 min). The scoreboard ranks by score, then kills. You respawn 3 s after dying, at the spawn point farthest from living enemies.
 - **Health:** 100 HP.
-- **Sniper:** 100 damage, multiplied by the body part hit. Head ×2.5 (separate head hitbox), body ×1, upper arm ×0.65, forearm ×0.55, thigh ×0.75, shin ×0.6.
+- **Sniper:** 100 damage, multiplied by the body part hit. Head ×2.5 (separate head hitbox: a sphere of radius 0.185 m on the 0.165 m head ball), body ×1, upper arm ×0.65, forearm ×0.55, thigh ×0.75, shin ×0.6.
   - After each shot the bolt cycles. The cooldown is 1.2 s (`SNIPER.cooldown` in `weapons/sniper.js`), and you cannot fire during it.
   - Magazine: 5 rounds (`SNIPER.mag`; `0` = endless, no reloads). `R` reloads early; an empty magazine reloads by itself once the bolt has cycled. A reload takes 2.3 s (old magazine out, new one in at 1.18 s, bolt worked), blocks the scope, and a switch cancels it (rounds are only refilled when the new magazine seats). You respawn with a full magazine. The airdrop rifles (Heavy / Pulse) bring their own 3 rounds and suspend the magazine until they are used up.
   - Hip-fire and moving add spread. Scoped and still is pin-point.
@@ -50,7 +53,51 @@ There is no crosshair when you hip-fire the sniper. That is on purpose: a no-sco
 ### Bots
 
 - **Count and difficulty:** 1–5 bots, each easy, normal or hard. The difficulty sets reaction time, aim error, turn rate, how often a bot aims for the head and how keen it is on knives.
-- **Behaviour:** they patrol the lanes, scope and shoot, run to cover behind the props, crouch, peek out, hunt where they last saw you, and charge with knives at close range.
+- **Behaviour:** they patrol the lanes, scope and shoot, run to cover behind the props, crouch, peek out, hunt where they last saw you, and charge with knives at close range. A head shot aims at the target's real (animated) head joint, so it works on crouched and scoped players too.
+
+### Characters
+
+Round-bodied cartoon people: a bean torso (0.5 m wide), a round head with googly eyes, nose, mouth and a team beanie with a pompom, mitten gloves and big shoes. The head ball is clearly smaller than the torso (radius 0.165 m, 0.33 m across; owner 2026-12-31, it was 0.27 m). A standing player is about 2.05 m to the top of the pompom, the head centre at 1.68 m. Every head part is laid out once and scaled with `DIM.headR` (`characters.js`); the head hitbox (`hitreg.js`, radius `DIM.headR` + 0.02) and the ragdoll's head particle (`ragdoll.js`) read the same number.
+
+## 枪声 Shot sounds
+
+Ten rifle report styles, all synthesised in code with WebAudio (noise bursts, swept oscillators, filters, generated reverbs and delay lines; no samples, no files). Pick one with the lobby's **枪声 Shot sound** row (▶ 试听 Preview) or the `F7` panel in game; the choice is saved in this browser (`localStorage`), `?shotsound=1..10` sets it for one visit. Each style also gives the bolt cycle its own timbre.
+
+| # | Style | Sound |
+|---|---|---|
+| 1 | 标准 Standard (default) | Crisp crack, low boom, a metallic ring, the quad's reverb and slap echo |
+| 2 | 重炮轰鸣 Heavy Boom | Thick blast, sub-bass boom and growl, a long rolling tail in a dark 4.4 s hall; a heavier, lower bolt |
+| 3 | 消音器 Suppressed | A muffled "pfft" thump, gas hiss and an action click, almost dry |
+| 4 | 山谷回声 Valley Echo | The shot bounces off far hills: two long echoes (left / right), each pass darker |
+| 5 | 城市峡谷 Urban Canyon | Sharp crack with dense short slaps off facades on both sides plus a flutter echo |
+| 6 | 室内耳鸣 Indoor Ring | Deafening shot in a small bright room, then a ringing in the ears (own shots only) |
+| 7 | 远方闷响 Distant Rumble | A thin supersonic crack first, a muffled thump 0.24 s later, then rumble |
+| 8 | 电磁轨道 Rail Zap | Sci-fi: falling sawtooth zap, beating zing, sub thoom, crackle, stereo ping-pong echo; a servo-whirr bolt |
+| 9 | 复古8位 Retro 8-bit | 1-bit noise burst and stepped square-wave drop with a chiptune echo; blip bolt |
+| 10 | 卡通啵 Cartoon Pop | Cork pop, cork thud and a springy boing; slide-whistle and wood-block bolt |
+
+- Other players' shots (bots, friends) use **your** style, panned and muffled by distance as before. The airdrop rifles (Heavy / Pulse) go through the same rifle sound, so they follow the style too.
+- ▶ preview plays the full shot and its bolt cycle, as in the game. Starting a new preview fades the previous one out in about 40 ms, so clicking through all ten never stacks voices. Everything ends in the master compressor and then a soft clipper: the output is left alone up to 0.7 and bends smoothly toward full scale above it, so shots that stack (or a burst of previews) never hard-clip. The ten styles are levelled against 标准 Standard (weighted loudness): 重炮轰鸣 Heavy Boom about 2 dB louder, the other six within 2 dB of it, 卡通啵 Cartoon Pop about 4.5 dB and 消音器 Suppressed about 7.5 dB quieter on purpose.
+
+## 训练场 Training range
+
+A single-player practice range on the same arena. Start it with the lobby's **🎯 训练场 Training range** button, or `?mode=sniper&training=1` (or `?sniperauto=training`). Leave it with the panel's **大厅 Lobby** / **退出 Leave** buttons, the campus menu (`M`) or a teleport, like a match.
+
+- **You** start on the firing line (yellow strip) in the Ell Hall / Dodge Hall corner, facing the quad. You can walk anywhere (up to the targets for knife and backstab practice). You cannot die. There is no score target and no timer.
+- **Targets** are the same cartoon characters in a target palette (tan, red beanie, a bullseye on the chest) with no weapon, arms out. They never shoot or chase. Hits use the normal hitreg (part multipliers, headshots, knives, backstabs) and kills the normal ragdoll; a target stands up again on its spot 1.5 s later. Each target has a bullseye mark on the ground and a floating label with its live distance from you (only inside the lens when scoped; where labels would overlap, the farther target's moves up above the nearer one's).
+
+| Target | Distance from the firing line |
+|---|---|
+| Standing | 10 m, 20 m, 35 m, 50 m, 60 m, 70 m (toward the far corner; past 70 m every spot is partly behind a bench, lamp post or barrier) |
+| Crouched | 24 m |
+| Strafers (side-step 5 m, square to your line of sight) | 27 m and 48 m |
+| Peeker: hides behind the north-east kiosk, steps out to its left, holds about 1–1.6 s, steps back, waits 1.4–2.8 s | about 40 m |
+
+- **Panel** (bottom right): the last hit (body part, damage, distance in m, headshot / backstab / kill), shots, hits, headshots, accuracy, kills; buttons **重置 Reset** (`Backspace`), **无限子弹 Endless ammo** 开/关 (on by default: no magazine; off: the normal 5 rounds and reloads), **横移速度 Strafe** 慢/快 (slow / fast strafers), **大厅 Lobby**, **退出 Leave**. Press `Esc` to free the mouse and click them; click the game to play on. `F7` opens the shot sound panel here too.
+- **Damage numbers** float up from every hit point (yellow for headshots, red for kills).
+- **Airdrops** are off on the range unless the lobby's 训练场 · 空投 Airdrops toggle is on.
+- The range is single player: it is not offered while you are in an online room (a room code nobody has answered yet is dropped).
+- The layout is in `arena-test.js` (`TRAIN_FIRE_ST`, `TRAIN_ST`: distance + bearing from the firing point, or a spot); every spot was checked from the firing eye for a clear line of sight to the head, chest, hips, knees and shins (and 0.2 m to either side), with no collider nearby; the 48 m strafer's feet are behind a low kerb.
 
 ## 空投 Airdrop
 
@@ -264,6 +311,8 @@ How it works:
 | `?knife_rare=1` | Always play the rare deploy / inspect of the knives that have one |
 | `?bfglb=1` | Butterfly: load an external model from `./assets/models/butterfly_knife.glb` next to the served game (HTTP only, not `file://`), see [Butterfly knife](#butterfly-knife) |
 | `?qmode=next` | `Q` cycles the knife types instead of going back to the previous weapon |
+| `?shotsound=1..10` | Rifle sound style for this visit (1 standard … 10 cartoon pop, see [枪声 Shot sounds](#枪声-shot-sounds)); the lobby / `F7` choice is saved instead |
+| `?training=1` or `?sniperauto=training` | Skip the lobby and open the [训练场 Training range](#训练场-training-range) (with `?mode=sniper`) |
 
 ## Changing the arena
 
@@ -274,7 +323,8 @@ All the arena data is in **`arena-test.js`**:
 - cover props,
 - bot patrol points,
 - the lobby overview camera,
-- hand-picked airdrop landing spots (`AIRDROP_ST`, the fallback when the automatic grid finds none).
+- hand-picked airdrop landing spots (`AIRDROP_ST`, the fallback when the automatic grid finds none),
+- the training range: firing point and targets (`TRAIN_FIRE_ST`, `TRAIN_ST`).
 
 The points use the quad's own frame, `P(s, t)`:
 
@@ -331,14 +381,16 @@ GLBs are imported as bytes (the esbuild `binary` loader is set up for `.glb`) an
 | `viewmodel.js` | First-person rifle + arms and the knife rig in an overlay pass, the procedural sway / bob / recoil layers, compile at entry |
 | `assets/modes/sniper/knives/` | `arm-base.json` (shared arm + tune) and one folder per knife: `anim.json`, `<id>.glb` (+ `.blend`), built by `tools/blender/knives/<id>.py` on `vm_common.py` |
 | `anim.js` | Easing, springs, Catmull-Rom keyframe sampling, a seeded RNG |
-| `characters.js` | Cartoon characters and their procedural animation |
+| `characters.js` | Cartoon characters (head ball radius `DIM.headR` 0.165 m, every head part scales with it; the training-target palette with its chest bullseye; `setWeapon('none')`) and their procedural animation |
 | `ragdoll.js` | Verlet ragdoll with a comedic launch |
-| `bots.js` | AI |
+| `bots.js` | AI (bots; `createDummyBrain`: the training targets' stand / crouch / strafe / peek; `headPoint`: the real head centre for head shots) |
 | `hitreg.js` | Ray vs. head sphere and limb capsules, wall occlusion, melee traces, arena bounds |
 | `net.js` | WebRTC and the room codes |
 | `fx.js` | Hitmarker, floating damage numbers, tracers, confetti / dust bursts |
-| `audio.js` | Synthesised gunshot (crack, boom, metallic ring, convolution reverb, slap echo), bolt, hit / kill confirms, knife sounds |
-| `hud.js` | DOM HUD, scope overlay, lobby, scoreboard, results |
+| `audio.js` | Synthesised rifle report in 10 styles (`SHOT_STYLES`: noise, oscillators, filters; shared space buses: quad reverb + slap, hall, room, valley echoes, canyon slaps, ping-pong, chip echo), each with its bolt; previews that fade the previous one; hit / kill confirms, reload, knife sounds; an offline render lab for tests |
+| `sound-panel.js` | The `F7` shot sound panel: the 10 styles with preview / use |
+| `training.js` | 训练场 Training range: stats, the panel (reset, endless ammo, strafe speed), distance labels, ground marks |
+| `hud.js` | DOM HUD, scope overlay, lobby (with the shot sound row and the training range), scoreboard, results |
 | `airdrop/index.js` | Airdrop mechanic: rhythm, spawn / land / pickup, items, death drops, scoring hooks, net state, F9 panel actions, test hooks |
 | `airdrop/airdropConfig.ts` | Every airdrop number |
 | `airdrop/landing.js` | Landing-spot grid, drawn-ground check, balanced choice |

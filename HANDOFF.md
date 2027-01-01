@@ -104,6 +104,13 @@
 > the flung inertia). v18d: BF draw + inspect 20 % faster (segment `rate` 1.2). v18e: M9 spin draw
 > (flicked off the palm, one full turn, caught) + unique light/heavy for M9 (diagonal / backhand / thrust+twist) and the
 > karambit (inward hook / backhand rip / overhead raking hook); agent generators in scratchpad m9agent/gen.py (not in repo).
+> v18g (2027-01-01, sniper): heads smaller (DIM.headR 0.27 -> 0.165, head hitbox 0.29 -> 0.185, standing height 2.31 -> 2.05 m;
+> bots aim at the animated head joint); 10 synthesised shot-sound styles (`audio.js` STYLES, lobby row + F7 panel
+> `sound-panel.js`, saved in localStorage, `?shotsound=1..10`, soft clipper after the compressor); 训练场 Training range
+> (`training.js`, lobby button / `?training=1` / `?sniperauto=training`: dummies at 10–70 m, 2 strafers, crouch, peeker,
+> respawn 1.5 s, god mode, endless-ammo toggle, Backspace reset, hit panel + damage numbers). Owner judges the sounds by ear.
+> Ryder Hall surroundings (terrain raise, site model, ground data) is in progress in the worktree, not in v18g.
+>
 > v18f: M9 draw starts mid-air (the old t=0.257 pose; everything before it cut) and is 20 % faster: 0.9 s -> 0.536 s,
 > resampled by `tools/blender/knives/retime_clip.py --from=0.257 --rate=1.2` (same curve rules as vm_common; checked:
 > frame 0 = old 0.257 pose, max deviation 0.12 mm / 0.06 deg); drag sound dropped from the draw; m9.glb re-baked (deterministic).

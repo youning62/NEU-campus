@@ -8,13 +8,16 @@
 // ctx.walkable; cover is its own), no per-frame cost. Switch: HUD menu (M) "狙击对局", or ?mode=sniper.
 // URL options: ?sniperauto=1 (skip the lobby: bot match now), ?bots=1..5, ?diff=easy|normal|hard, ?kills=N,
 //   ?time=seconds, ?sniperseed=N (default: random each start), ?stun=stun:host:port[,..]|none, ?snipermute=1, ?airdrop=0 (no airdrops) [airdrop],
-//   ?knifetune=1 (knife tuning panel), ?knife_rare=1 (always the rare butterfly deploy / inspect).
+//   ?knifetune=1 (knife tuning panel), ?knife_rare=1 (always the rare butterfly deploy / inspect),
+//   ?shotsound=1..10 (rifle sound style for this visit; the F7 panel / lobby choice is saved in localStorage),
+//   ?sniperauto=training or ?training=1 (skip the lobby: straight into the 训练场 training range, training.js).
+// F7: shot sound panel (sound-panel.js: the 10 styles of audio.js, preview + pick), in the lobby, a match or training.
 // Simulation: fixed 60 Hz steps (seeded RNG -> deterministic tests); the camera / viewmodel sample with the
 // remainder. window.__sniper exposes test / debug hooks while the mode is on.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import ARENA from './arena-test.js';
-import { createCharacterKit, createCharacter, PALETTES } from './characters.js';
+import { createCharacterKit, createCharacter, PALETTES, DUMMY_PALETTE } from './characters.js';
 import { createRagdoll } from './ragdoll.js';
 import { createWorld, traceShot, meleeTrace, PART_MUL, hitboxes } from './hitreg.js';
 import { createInput, createActor, stepMovement, createCameraRig, FOV, SENS, MOVE } from './player-fps.js';
@@ -25,16 +28,19 @@ import { createKnifeSim } from './weapons/knife-sim.js';
 import { TUNE, RARE, TUNE_PANEL, CLIPS, KNIFE_KEYS, rng32, clipName, realBetween, rollRare, advanceClip, hasClip } from './knife-anim.js';
 import { createKnifeDebugPanel } from './knives/knife-debug-panel.js';
 import { VIEWMODEL } from './knives/viewmodelConfig.ts';
-import { createBotBrain, BOT_NAMES } from './bots.js';
+import { createBotBrain, createDummyBrain, BOT_NAMES } from './bots.js';
 import { createNet, stunFromURL } from './net.js';
 import { createFX } from './fx.js';
-import { createAudio } from './audio.js';
+import { createAudio, SHOT_STYLES, shotStyleIndex, renderPreviewsOffline } from './audio.js';
+import { createSoundPanel } from './sound-panel.js';
+import { createTraining, TRAIN_RESPAWN } from './training.js';
 import { createSniperHUD } from './hud.js';
 import { rng, clamp, damp, lerp } from './anim.js';
 import { createAirdrop } from './airdrop/index.js'; // [airdrop]
 
 export const MODE_NAME = '狙击对局 Sniper Duel';
 const H = 1 / 60, RESPAWN = 3, SNAP_DT = 0.05, INPUT_DT = 1 / 30, INTERP = 0.1;
+const SOUND_KEY = 'neu-sniper-shotsound'; // localStorage: the chosen shot sound style id
 /** Q: 'last' (previous weapon, rifle <-> knife) or 'nextKnife'; ?qmode=next picks the latter */
 const QMODE = (() => { try { return new URLSearchParams(location.search).get('qmode') === 'next' ? 'nextKnife' : VIEWMODEL.qMode; } catch { return VIEWMODEL.qMode; } })();
 let S = null;
@@ -90,6 +96,8 @@ export function enter(ctx, opts = {}) {
   const { scene, camera, renderer, player } = ctx;
   const q = new URLSearchParams(location.search);
   const t0 = performance.now();
+  // pointer lock needs a user gesture; newer browsers reject the promise otherwise (no unhandled rejection then)
+  const lockPointer = () => { try { renderer.domElement.requestPointerLock?.()?.catch?.(() => {}); } catch { /* not allowed now */ } };
   const info0 = { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0 };
   const saved = { x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: player.yaw, pitch: player.pitch, fly: player.fly, noclip: player.noclip, fov: camera.fov };
   // a fresh seed each time the mode starts; ?sniperseed=N (or opts.seed) keeps a run reproducible for the tests. The old
@@ -116,8 +124,13 @@ export function enter(ctx, opts = {}) {
   const kit = createCharacterKit();
   const me = createActor('h', '你 You', { isLocal: true, palIndex: 0 });
   const audio = createAudio({ mute: !!opts.mute || q.get('snipermute') === '1' });
+  { // shot sound style: ?shotsound=1..10 (this visit) > the saved choice > 1 standard
+    let saved = -1; try { saved = shotStyleIndex(localStorage.getItem(SOUND_KEY)); } catch { /* storage blocked */ }
+    const fromUrl = shotStyleIndex(q.get('shotsound'));
+    audio.setStyle(fromUrl >= 0 ? fromUrl : saved >= 0 ? saved : 0);
+  }
   const vm = createViewmodel(renderer, PALETTES[0], { foley: audio.knife, world: { camera, sun: ctx.sun, hemi: ctx.hemi } }); // the knife modules load async (vm.ready)
-  const hud = createSniperHUD({ onLobby: lobbyAction, onEnd: endAction, onResume: () => renderer.domElement.requestPointerLock?.() });
+  const hud = createSniperHUD({ onLobby: lobbyAction, onEnd: endAction, onResume: () => lockPointer() });
   const fx = createFX(hud.root, group, camera);
   const input = createInput(renderer.domElement, { isActive: () => !!S && !ctx.ui?.modalOpen, onKeyDown: () => audio.resume(), captureTab: () => !!S && S.phase !== 'lobby' });
   const camRig = createCameraRig(camera);
@@ -139,7 +152,8 @@ export function enter(ctx, opts = {}) {
     ctx, group, world, arena, kit, me, vm, hud, fx, audio, input, camRig, rand, seed, saved, info0, hiddenHud, hiddenLife, propMat,
     prevRender, renderHook, onResize,
     actors: [], phase: 'lobby', time: 0, acc: 0, manual: false, visPause: false, adsToggle: false, frozen: false, god: false,
-    cfg: { bots: clamp(+(q.get('bots') || 3), 1, 5), diff: ['easy', 'normal', 'hard'].includes(q.get('diff')) ? q.get('diff') : 'normal', kills: +(q.get('kills') || 10), time: +(q.get('time') || 300) },
+    cfg: { bots: clamp(+(q.get('bots') || 3), 1, 5), diff: ['easy', 'normal', 'hard'].includes(q.get('diff')) ? q.get('diff') : 'normal', kills: +(q.get('kills') || 10), time: +(q.get('time') || 300), shotSound: audio.style, trainAirdrop: 0 },
+    training: null, soundPanel: null, // 训练场 training range (training.js) while it is on; the F7 shot sound panel
     log: { events: [], shots: 0, blocked: 0, melee: [], ragdolls: 0, matches: 0, spawns: 0 },
     net: null, netInfo: { role: null, status: '', offer: '', answer: '', peers: 0, stun: stunFromURL().join(', ') || '无 none' },
     showHelpT: 0, camOverride: null, stepPhase: 0, landed: false, deathCam: null, frameMouse: [0, 0], netT: 0, inT: 0, pingT: 0, rtt: 0,
@@ -157,6 +171,11 @@ export function enter(ctx, opts = {}) {
     vm.compile(renderer);
   }
   S.airdrop = createAirdrop({ S, emit, equip, H }); // [airdrop] the airdrop mechanic (airdrop/): state, visuals, HUD, F9 debug panel
+  // F7 shot sound panel: the 10 styles with preview / use (on top of every other HUD piece)
+  S.soundPanel = createSoundPanel({
+    root: hud.root, styles: SHOT_STYLES, getStyle: () => audio.style, onSelect: (i) => setShotStyle(i), onPreview: (i) => previewShot(i),
+    canLock: () => !!S && S.phase === 'play' && me.alive, lock: lockPointer, isBlocked: () => !ctx.mode || !!ctx.ui?.modalOpen,
+  });
   // knife debug panel (F8; ?knifetune=1 opens it at start): live viewmodel config + tune of the held knife, copy JSON,
   // module options, sound preview, composition readout. Created once the knife modules are loaded.
   S.tune = null;
@@ -179,7 +198,7 @@ export function enter(ctx, opts = {}) {
 
   // ---------------------------------------------------------------------------------------------------------
   function addActor(a) {
-    a.char = createCharacter(kit, a.palIndex, 'sniper-' + a.id);
+    a.char = createCharacter(kit, a.palIndex, 'sniper-' + a.id, a.dummy ? DUMMY_PALETTE : null); // training targets: their own palette + bullseye
     group.add(a.char.root);
     a.sn = createSniperState(); a.kn = createKnifeSim({ KNIFE, rand: rng32(seed ^ strHash(a.id)) });
     a.magMax = SNIPER.mag; a.mag = a.magMax; a.noReload = false; a.wantReload = false;
@@ -207,7 +226,7 @@ export function enter(ctx, opts = {}) {
     a.wantReload = false;
     if (kind === 'sniper') a.sn.equip(); // (a reload in progress is cancelled: the refill only happens at its 'reload-in')
     else { if (a.sn.state === 'reload') a.sn.equip(); a.kn.equip(idx); }
-    a.char.setWeapon(kind);
+    a.char.setWeapon(a.dummy ? 'none' : kind); // training targets hold nothing
     if (a.isLocal) { vm.setWeapon(kind, idx); if (kind === 'sniper') audio.draw(); S.adsToggle = false; }
   }
   /** the four weapons in wheel order: rifle, M9, butterfly, karambit */
@@ -226,17 +245,22 @@ export function enter(ctx, opts = {}) {
     return best;
   }
   function respawn(a) {
-    const sp = pickSpawn(a);
+    const sp = a.home || pickSpawn(a); // training range: every target on its own spot, the player on the firing line
     emit({ e: 'spawn', id: a.id, x: +sp.x.toFixed(2), z: +sp.z.toFixed(2), yaw: +sp.yaw.toFixed(3) });
   }
-  function startMatch(cfg = S.cfg, { online = false } = {}) {
+  /** training: the 训练场 range (single player): targets instead of bots, the player cannot die, no target / timer */
+  function startMatch(cfg = S.cfg, { online = false, training = false } = {}) {
     Object.assign(S.cfg, cfg);
-    // bots: drop the old ones, make new ones (online: only if asked for)
+    setTraining(training && !online);
+    // bots: drop the old ones (and training targets), make new ones (online: only if asked for)
     for (const a of S.actors.slice()) if (a.isBot) removeActor(a);
-    const nb = online ? (S.cfg.netBots || 0) : S.cfg.bots;
-    for (let i = 0; i < nb; i++) {
-      const b = addActor(createActor('b' + (i + 1), BOT_NAMES[i % BOT_NAMES.length], { isBot: true, palIndex: (i + 1) % PALETTES.length }));
-      b.brain = createBotBrain(b, S, S.cfg.diff);
+    if (S.training) for (const spec of S.training.targets) addDummy(spec);
+    else {
+      const nb = online ? (S.cfg.netBots || 0) : S.cfg.bots;
+      for (let i = 0; i < nb; i++) {
+        const b = addActor(createActor('b' + (i + 1), BOT_NAMES[i % BOT_NAMES.length], { isBot: true, palIndex: (i + 1) % PALETTES.length }));
+        b.brain = createBotBrain(b, S, S.cfg.diff);
+      }
     }
     S.time = 0; S.phase = 'play'; S.log.matches++;
     for (const a of S.actors) { a.kills = 0; a.deaths = 0; a.hs = 0; a.spawned = false; a.score = 0; } // [airdrop] score
@@ -245,33 +269,90 @@ export function enter(ctx, opts = {}) {
     S.showHelpT = 9; hud.showHelp(true);
     emit({ e: 'match', phase: 'play', kills: S.cfg.kills, time: S.cfg.time, roster: roster() });
   }
+  // ---- 训练场 training range (training.js): on / off, targets, reset ------------------------------------------
+  function setTraining(on) {
+    if (S.training) { S.training.dispose(); S.training = null; delete me.home; input.setOverride('Backspace', null); }
+    if (!on) return;
+    S.training = createTraining({ me, hud, group, camera, world, layout: arena.training, actors: () => S.actors, onAction: trainingAction });
+    const F = S.training.fire;
+    me.home = { x: F.x, z: F.z, yaw: F.yaw };
+    input.setOverride('Backspace', 'train-reset');
+  }
+  function addDummy(spec) {
+    const d = createActor('t-' + spec.id, spec.name, { isBot: true, palIndex: 0 });
+    d.dummy = spec; d.home = { x: spec.x, z: spec.z, yaw: spec.yaw }; d.respawnSec = TRAIN_RESPAWN;
+    addActor(d);
+    d.brain = createDummyBrain(d, S);
+    return d;
+  }
+  /** from the lobby: single player only (a joined room keeps its peers; an unanswered room code is dropped) */
+  function startTraining() {
+    if (S.net && (S.net.role === 'guest' || S.net.openPeers().length)) { netStatus('训练场只能单人进入, 请先离开房间 · The training range is single player: leave the room first'); return false; }
+    if (S.net) { try { S.net.close(); } catch { /* closed */ } S.net = null; Object.assign(S.netInfo, { role: null, status: '', offer: '', answer: '', peers: 0 }); }
+    startMatch(S.cfg, { training: true });
+    return true;
+  }
+  function endTraining() {
+    setTraining(false);
+    for (const a of S.actors.slice()) if (a.dummy) removeActor(a);
+    S.airdrop.matchEnd(); // range airdrops (if on): crates, effects, timers
+  }
+  /** Backspace / the panel's reset: zero the stats, every target and the player back on their spots */
+  function trainingReset() {
+    if (!S.training || S.phase !== 'play') return false;
+    S.training.reset();
+    for (const a of S.actors) { a.kills = 0; a.deaths = 0; a.hs = 0; a.score = 0; a.streak = 0; }
+    for (const a of S.actors) { a.alive = false; respawn(a); }
+    fx.clear();
+    return true;
+  }
+  function trainingAction(a) {
+    if (a === 'reset') trainingReset();
+    else if (a === 'lobby') showLobby();
+    else if (a === 'leave') { if (ctx.setMode) ctx.setMode('walk'); else exit(ctx); }
+  }
+  // ---- shot sound style (audio.js SHOT_STYLES): lobby row, F7 panel, ?shotsound ------------------------------------
+  function setShotStyle(i, save = true) {
+    i = audio.setStyle(i); S.cfg.shotSound = i;
+    if (save) { try { localStorage.setItem(SOUND_KEY, SHOT_STYLES[i].id); } catch { /* storage blocked: this visit only */ } }
+    if (S.phase === 'lobby' && hud.lobbyVisible) hud.lobby(S.cfg, S.netInfo);
+    S.soundPanel?.refresh();
+    return i;
+  }
+  function previewShot(i) { audio.resume(); return audio.preview(i); }
+
   function endMatch(reason) {
     if (S.phase !== 'play') return;
     const rows = standings();
     emit({ e: 'match', phase: 'end', reason, rows });
   }
   function standings() {
-    return [...S.actors].filter((a) => !a.spectator).sort((x, y) => (y.score || 0) - (x.score || 0) || y.kills - x.kills || x.deaths - y.deaths).map((a) => ({ id: a.id, name: a.name, score: a.score || 0, kills: a.kills, deaths: a.deaths, hs: a.hs || 0, color: PALETTES[a.palIndex % PALETTES.length].shirt, me: a === me, bot: a.isBot })); // [airdrop] by score, then kills
+    return [...S.actors].filter((a) => !a.spectator && !a.dummy).sort((x, y) => (y.score || 0) - (x.score || 0) || y.kills - x.kills || x.deaths - y.deaths).map((a) => ({ id: a.id, name: a.name, score: a.score || 0, kills: a.kills, deaths: a.deaths, hs: a.hs || 0, color: PALETTES[a.palIndex % PALETTES.length].shirt, me: a === me, bot: a.isBot })); // [airdrop] by score, then kills
   }
   function roster() { return S.actors.map((a) => ({ id: a.id, name: a === me ? '房主 Host' : a.name, pal: a.palIndex, bot: a.isBot })); }
   function showLobby() {
+    if (S.training) endTraining();
     S.phase = 'lobby'; hud.hideResults(); hud.message('');
     document.exitPointerLock?.();
     hud.lobby(S.cfg, S.netInfo);
   }
   function lobbyAction(a, vals) {
     audio.resume();
-    if (a === 'start') { if (S.net?.role === 'guest') return; startMatch(S.cfg, { online: !!S.net && S.net.openPeers().length > 0 }); renderer.domElement.requestPointerLock?.(); }
+    if (a === 'start') { if (S.net?.role === 'guest') return; startMatch(S.cfg, { online: !!S.net && S.net.openPeers().length > 0 }); lockPointer(); }
+    else if (a === 'training') { if (startTraining()) lockPointer(); }
+    else if (a === 'shotsound') setShotStyle(vals.style);
+    else if (a === 'shot-preview') previewShot(vals.style ?? audio.style);
+    else if (a === 'sound-panel') S.soundPanel.toggle(true);
     else if (a === 'exit') ctx.setMode ? ctx.setMode('walk') : exit(ctx);
     else if (a === 'host' || a === 'more') netHost().catch((e) => netStatus('错误 Error: ' + e.message));
     else if (a === 'join') { S.netInfo.role = 'guest'; S.netInfo.offer = ''; S.netInfo.answer = ''; netStatus('粘贴房间码 Paste the room code'); }
     else if (a === 'make-answer') netJoin(vals.offer).catch((e) => netStatus('错误 Error: ' + e.message));
     else if (a === 'accept') netAccept(vals.answer).catch((e) => netStatus('错误 Error: ' + e.message));
-    else if (a === 'netstart') { startMatch(S.cfg, { online: true }); renderer.domElement.requestPointerLock?.(); }
+    else if (a === 'netstart') { startMatch(S.cfg, { online: true }); lockPointer(); }
     else if (a === 'copy-offer' || a === 'copy-answer') { try { navigator.clipboard?.writeText(a === 'copy-offer' ? S.netInfo.offer : S.netInfo.answer); netStatus('已复制 Copied'); } catch { /* clipboard blocked: select manually */ } }
   }
   function endAction(a) {
-    if (a === 'again') { if (S.net?.role === 'guest') return; startMatch(S.cfg, { online: !!S.net && S.net.openPeers().length > 0 }); renderer.domElement.requestPointerLock?.(); }
+    if (a === 'again') { if (S.net?.role === 'guest') return; startMatch(S.cfg, { online: !!S.net && S.net.openPeers().length > 0 }); lockPointer(); }
     else if (a === 'lobby') showLobby();
     else if (ctx.setMode) ctx.setMode('walk'); else exit(ctx);
   }
@@ -305,6 +386,7 @@ export function enter(ctx, opts = {}) {
           audio.shot(posInfo(from));
         }
         if (!ev.hitActor) fx.burst(to, 'dust', 8);
+        if (S.training && a === me) S.training.shot();
         break;
       }
       case 'hit': {
@@ -324,6 +406,7 @@ export function enter(ctx, opts = {}) {
           }
         }
         if (v === me) { hud.hurt(ev.dmg); audio.hurt(); }
+        S.training?.hit(ev, a, v); // last hit, hits / headshots / kills
         if (ev.kill) {
           v.alive = false; v.deadT = 0; v.deaths++; v.streak = 0; v.ads = 0;
           if (a && a !== v) { a.kills++; a.streak = (a.streak || 0) + 1; if (ev.hs) a.hs = (a.hs || 0) + 1; a.score = (a.score || 0) + (ev.pts ?? 1); } // [airdrop] score
@@ -428,7 +511,7 @@ export function enter(ctx, opts = {}) {
   }
   function damage(att, vic, base, part, info) {
     if (!vic.alive || S.phase === 'end') return;
-    if (S.god && vic === me) return;
+    if ((S.god || S.training) && vic === me) return; // training range: the player cannot die
     const mul = info.w === 'knife' ? 1 : PART_MUL[part] ?? 1;
     const dmg = S.airdrop.damage(att, vic, Math.round(base * mul), info); // [airdrop] heavy_sniper / shadow_blade one-shots (was: Math.round(base * mul))
     const hp = Math.max(0, vic.hp - dmg), kill = hp <= 0;
@@ -608,6 +691,7 @@ export function enter(ctx, opts = {}) {
     while (I.edges.length) {
       const e = I.edges.shift();
       if (e === 'help') { hud.showHelp(!hud.helpVisible); S.showHelpT = 0; continue; }
+      if (S.training?.edge(e)) continue; // Backspace: reset the range
       if (!alive) continue;
       if (S.airdrop.edge(me, e)) continue; // [airdrop] 'dash' (Shift / F during shadow_blade)
       if (e === 'fire') { if (me.weapon === 'sniper') tryFire(me); else tryMelee(me, false); }
@@ -686,9 +770,10 @@ export function enter(ctx, opts = {}) {
       for (const a of S.actors) { a.hist.push({ t: S.time, x: a.pos.x, y: a.pos.y, z: a.pos.z, yaw: a.yaw }); if (a.hist.length > 60) a.hist.shift(); }
       // deaths -> respawn, match end
       if (S.phase === 'play') {
-        for (const a of S.actors) if (!a.alive && a.spawned !== false) { a.deadT += h; if (a.deadT >= RESPAWN) { a.deadT = -99; respawn(a); } }
+        for (const a of S.actors) if (!a.alive && a.spawned !== false) { a.deadT += h; if (a.deadT >= (a.respawnSec ?? RESPAWN)) { a.deadT = -99; respawn(a); } } // training targets: 1.5 s
         const top = Math.max(0, ...S.actors.map((a) => a.score || 0)); // [airdrop] score target (cfg key 'kills'), was: kills
-        if (top >= S.cfg.kills) endMatch('score'); // [airdrop] reason 'score' (was 'kills')
+        if (S.training) { /* the range has no score target and no timer */ }
+        else if (top >= S.cfg.kills) endMatch('score'); // [airdrop] reason 'score' (was 'kills')
         else if (S.time >= S.cfg.time) endMatch('time');
       }
     }
@@ -756,14 +841,17 @@ export function enter(ctx, opts = {}) {
     hud.setHP(me.hp);
     const left = Math.max(0, S.cfg.time - S.time), mm = Math.floor(left / 60), ss = Math.floor(left % 60);
     const top = S.actors.reduce((b, a) => ((a.score || 0) > b ? a.score || 0 : b), 0); // [airdrop] score
-    hud.setTop(`分 ${me.score || 0} · 击杀 ${me.kills} · 最高 ${top}/${S.cfg.kills}`, `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`); // [airdrop] score
+    if (S.training) hud.setTop(`训练场 Training range · 击杀 Kills ${me.kills}`, '∞');
+    else hud.setTop(`分 ${me.score || 0} · 击杀 ${me.kills} · 最高 ${top}/${S.cfg.kills}`, `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`); // [airdrop] score
     hud.setWeapon(me.weapon, KNIFE_NAMES[me.knife], me.sn.cooldown / SNIPER.cooldown, { mag: me.mag, max: me.magMax, reloading: me.sn.state === 'reload', inf: !usesMag(me) });
     if (S.showHelpT > 0) { S.showHelpT -= dt; if (S.showHelpT <= 0) hud.showHelp(false); }
     const wantScore = (input.has('Tab', 'Backquote') || S.forceScore) && S.phase !== 'lobby';
     if (wantScore || hud.scoreVisible) hud.scoreboard(standings().map((r) => ({ ...r, ping: r.id === me.id ? (S.net?.role === 'guest' ? Math.round(S.rtt) : 0) : byId(r.id)?.rtt ?? (byId(r.id)?.isBot ? 'BOT' : '-') })), wantScore);
-    if (S.phase === 'play' && document.pointerLockElement !== renderer.domElement && input.st.hasMouse && me.alive && !hud.resultsVisible) hud.message('点击继续 Click to play<small>Esc 释放鼠标 · M 菜单</small>');
+    if (S.phase === 'play' && document.pointerLockElement !== renderer.domElement && input.st.hasMouse && me.alive && !hud.resultsVisible && !S.soundPanel.open) hud.message('点击继续 Click to play<small>Esc 释放鼠标 · M 菜单</small>');
+    else if (S.soundPanel.open && S.phase === 'play' && me.alive) hud.message('');
     else if (me.alive && S.phase === 'play' && !S.deathCam && document.pointerLockElement === renderer.domElement) hud.message('');
     S.airdrop.render(vdt); // [airdrop] visuals, x-ray, gold, banners, progress, badge
+    if (S.training && S.phase === 'play') S.training.render(); // distance labels over the targets
     // the campus (far culling, shadows, minimap) follows the player
     player.pos.copy(me.pos); player.yaw = me.yaw; player.pitch = 0;
     netTick(dt);
@@ -868,7 +956,7 @@ export function enter(ctx, opts = {}) {
         hits: S.log.events.filter((e) => e.e === 'hit').slice(-20),
         net: S.net ? { role: S.net.role, myId: S.net.myId, open: S.net.openPeers(), stats: { ...S.net.stats, byType: { ...S.net.stats.byType } }, rtt: Math.round(S.rtt), peers: [...S.net.peers.values()].map((p) => [p.id, p.state, p.pc.connectionState, p.pc.iceConnectionState, p.u?.readyState, p.r?.readyState]) } : null,
         lobby: hud.lobbyVisible, results: hud.resultsVisible, score: hud.scoreVisible, help: hud.helpVisible,
-        audioShots: audio.count,
+        audioShots: audio.count, shotStyle: audio.style, soundPanel: S.soundPanel.open, training: !!S.training,
       };
     },
     info: () => ({ ...renderer.info.render, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0 }),
@@ -878,6 +966,26 @@ export function enter(ctx, opts = {}) {
       accept: (code) => netAccept(code),
       start: (cfg = {}) => startMatch({ ...S.cfg, ...cfg }, { online: true }),
       status: () => ({ ...S.netInfo, open: S.net ? S.net.openPeers() : [] }),
+    },
+    /** 训练场 training range: start (from anywhere: the lobby flow without its single-player checks), state, reset */
+    training: {
+      start: (cfg = {}) => startMatch({ ...S.cfg, ...cfg }, { training: true }),
+      fromLobby: () => startTraining(),
+      state: () => S.training?.state() ?? null,
+      reset: () => trainingReset(),
+      action: (a) => (a === 'ammo' || a === 'strafe' ? S.training?.action(a) : trainingAction(a)),
+      layout: () => arena.training,
+    },
+    /** shot sound styles: pick (saved), preview, the F7 panel, live source count, offline render lab (peak / clipping) */
+    sound: {
+      styles: SHOT_STYLES,
+      get: () => audio.style,
+      set: (i, save = true) => setShotStyle(i, save),
+      preview: (i) => previewShot(i),
+      panel: (on) => S.soundPanel.toggle(on),
+      get panelOpen() { return S.soundPanel.open; },
+      stats: () => audio.stats(),
+      lab: (plan, o) => renderPreviewsOffline(plan, o),
     },
     exit: () => exit(ctx),
   };
@@ -891,7 +999,8 @@ export function enter(ctx, opts = {}) {
   const safeUpdate = (dt) => { try { update(dt); } catch (e) { if (errs++ < 5) console.error('[sniper] update', e); } }; // never kill the campus frame loop
   ctx.mode = { name: 'sniper', update: safeUpdate, exit: () => exit(ctx) };
   const auto = opts.autostart ?? (q.get('sniperauto') === '1');
-  if (auto) startMatch(); else showLobby();
+  const autoTrain = opts.training ?? (q.get('sniperauto') === 'training' || q.get('training') === '1');
+  if (autoTrain) startMatch(S.cfg, { training: true }); else if (auto) startMatch(); else showLobby();
   api.buildMs = performance.now() - t0;
   window.__sniper = api;
   console.log(`[sniper] enter: arena ${arena.id}, ${world.campusCount} campus wall segments + ${world.coverCount} cover, build ${api.buildMs.toFixed(0)} ms`);
@@ -906,6 +1015,8 @@ export function exit(ctx) {
   try { s.net?.close(); } catch { /* closed */ }
   const preExit = { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0 };
   try { s.airdrop?.dispose(); } catch (e) { console.error('[sniper] airdrop dispose', e); } // [airdrop] boards, effects, materials, DOM, F9 listener
+  try { s.training?.dispose(); s.training = null; } catch (e) { console.error('[sniper] training dispose', e); } // range marks, labels, panel
+  s.soundPanel?.dispose(); // F7 listener, panel
   s.tune?.dispose();
   s.input.dispose();
   window.removeEventListener('resize', s.onResize);

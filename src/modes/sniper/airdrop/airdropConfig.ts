@@ -152,6 +152,6 @@ export const AIRDROP = {
   ui: {
     bannerSec: 4.2,
     gold: '#ffc83d', goldEmissive: '#8a5200', goldEmissiveIntensity: 0.9,
-    haloRadius: 0.3, haloTube: 0.05, haloLift: 0.8,
+    haloRadius: 0.19, haloTube: 0.035, haloLift: 0.52, // over the head centre (headC): sized for the 0.165 m head (was 0.3 / 0.05 / 0.8 for the old 0.27 m head)
   },
 };

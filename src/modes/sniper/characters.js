@@ -1,8 +1,9 @@
 // 狙击对局 Sniper Duel — cartoon characters (original design: chunky low-poly "campus goofballs").
 //
 // One character = a small rig of pivots (hips, spine, neck, shoulders, elbows, hip joints, knees) with ONE merged,
-// vertex-coloured, flat-shaded mesh per body segment (11 draw calls). Proportions are deliberately silly: a big round
-// head with googly eyes and a team beanie, a bean-shaped torso, short noodle limbs and mitten hands.
+// vertex-coloured, flat-shaded mesh per body segment (11 draw calls). Proportions are deliberately silly: a round head
+// (smaller than the torso: DIM.headR 0.165, 0.33 m across vs. a 0.5 m wide body) with googly eyes and a team beanie,
+// a bean-shaped torso, short noodle limbs and mitten hands.
 // Procedural animation (animate()): idle breathing + head bob, an exaggerated run (big arm pumps, bouncy torso,
 // wobbly head on a spring), a tuck-and-flail jump, a squat crouch, rifle / knife holds, knife swings and a
 // squash-and-stretch landing. On death the same segment meshes are handed to ragdoll.js (verlet), which drives them
@@ -14,10 +15,16 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { damp, clamp } from './anim.js';
 
+/** body dimensions (m). headR: head ball radius (owner 2026-12-31: was 0.27, bigger than the 0.25 torso: now clearly
+ *  smaller); every head part (eyes, pupils, nose, mouth, beanie, brim, pompom) scales with it (HEAD_DESIGN_R below).
+ *  headY: head centre above the neck pivot, so the ball sits on the shoulder dome (the torso capsule reaches 0.17 above
+ *  the neck pivot). The hitbox (hitreg.js) and the ragdoll head (ragdoll.js) read headR. */
 export const DIM = {
-  hipY: 0.84, torso: 0.54, headR: 0.27, headY: 0.33, shoulderX: 0.31, shoulderY: 0.46,
+  hipY: 0.84, torso: 0.54, headR: 0.165, headY: 0.30, shoulderX: 0.31, shoulderY: 0.46,
   upperArm: 0.3, foreArm: 0.27, hipX: 0.13, thigh: 0.41, shin: 0.39,
 };
+/** the head parts are laid out for a 0.27 m ball and scaled by DIM.headR / HEAD_DESIGN_R about the head centre */
+const HEAD_DESIGN_R = 0.27;
 /** palettes: shirt, pants, hat, skin (bright, flat colour blocks) */
 export const PALETTES = [
   { shirt: '#ff5a4e', pants: '#2b3a67', hat: '#ffd23f', skin: '#f2c49b', name: '番茄 Tomato' },
@@ -29,6 +36,9 @@ export const PALETTES = [
   { shirt: '#1fc6d6', pants: '#4a2f5e', hat: '#b6f03a', skin: '#d79e74', name: '青柠 Lime' },
   { shirt: '#f0f0f0', pants: '#c8102e', hat: '#222222', skin: '#f0c8a0', name: '雪球 Snowball' },
 ];
+/** 训练场 training-range target dummies (training.js): burlap body, red beanie and a red-and-white bullseye on the
+ *  chest and the back. Kept out of PALETTES, so the network palette indices (0..7) never pick it. */
+export const DUMMY_PALETTE = { shirt: '#e6cf9a', pants: '#9a7448', hat: '#e8413c', skin: '#f3e2bf', name: '靶子 Dummy', target: true };
 
 const _c = new THREE.Color();
 function part(geo, color, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
@@ -58,28 +68,40 @@ export function createCharacterKit() {
     const cap = (r, l, rs = 6) => new THREE.CapsuleGeometry(r, l, 2, rs);
     const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
     const S = {};
-    // torso (origin = hips pivot, extends +y): bean body + belt + a chest stripe
-    S.torso = keep(merge([
+    // torso (origin = hips pivot, extends +y): bean body + belt + a chest stripe (dummies: a bullseye on the chest)
+    const torsoParts = [
       part(cap(0.25, D.torso - 0.2, 7), pal.shirt, 0, D.torso / 2 + 0.02, 0, 0, 0, 0, 1, 1, 0.74),
       part(cap(0.235, 0.05, 7), pal.pants, 0, 0.03, 0, 0, 0, 0, 1.06, 1, 0.8),
-      part(box(0.3, 0.07, 0.05), '#ffffff', 0, D.torso * 0.62, -0.18),
       part(box(0.09, 0.06, 0.04), '#ffd23f', 0, 0.04, -0.19),
-    ]));
-    // head (origin = neck pivot, extends +y): big ball, googly eyes, nose, beanie with pompom
-    const hy = D.headY;
+    ];
+    if (pal.target) { // stacked discs on the flat front face of the 7-sided bean (z = -0.167)
+      const disc = (r) => new THREE.CylinderGeometry(r, r, 0.012, 14);
+      for (const [r, col, dz] of [[0.125, '#e8413c', 0], [0.088, '#ffffff', 0.006], [0.052, '#e8413c', 0.012], [0.02, '#ffffff', 0.018]]) {
+        torsoParts.push(part(disc(r), col, 0, D.torso * 0.5, -(0.168 + dz), Math.PI / 2));
+      }
+    } else torsoParts.push(part(box(0.3, 0.07, 0.05), '#ffffff', 0, D.torso * 0.62, -0.18));
+    S.torso = keep(merge(torsoParts));
+    // head (origin = neck pivot, extends +y): a neck stub (hidden in the shoulder dome, it bridges the gap when the head
+    // nods), the ball with googly eyes, nose, mouth and a beanie with a pompom. The face parts are laid out for a
+    // HEAD_DESIGN_R ball round the head centre, then scaled to DIM.headR and lifted to headY.
+    const hy = D.headY, hk = D.headR / HEAD_DESIGN_R;
+    const face = merge([
+      part(ico(HEAD_DESIGN_R, 1), pal.skin, 0, 0, 0),
+      part(ico(0.085, 0), '#ffffff', -0.1, 0.05, -0.215, 0, 0, 0, 1, 1.15, 0.6),
+      part(ico(0.085, 0), '#ffffff', 0.1, 0.05, -0.215, 0, 0, 0, 1, 1.15, 0.6),
+      part(ico(0.038, 0), '#151515', -0.09, 0.045, -0.27),
+      part(ico(0.038, 0), '#151515', 0.11, 0.06, -0.27),
+      part(ico(0.06, 0), '#e8907a', 0, -0.04, -0.27, 0, 0, 0, 1, 0.8, 1),
+      part(box(0.12, 0.022, 0.02), '#7a2e2e', 0, -0.13, -0.235),
+      part(new THREE.CylinderGeometry(0.24, 0.285, 0.2, 9, 1, true), pal.hat, 0, 0.17, 0),
+      part(new THREE.SphereGeometry(0.245, 9, 3, 0, Math.PI * 2, 0, Math.PI / 2), pal.hat, 0, 0.26, 0),
+      part(new THREE.TorusGeometry(0.27, 0.045, 4, 9), '#ffffff', 0, 0.1, 0, Math.PI / 2),
+      part(ico(0.075, 0), '#ffffff', 0, 0.53, 0),
+    ]);
+    face.scale(hk, hk, hk); face.translate(0, hy, 0);
     S.head = keep(merge([
-      part(cap(0.07, 0.06, 6), pal.skin, 0, 0.06, 0),
-      part(ico(D.headR, 1), pal.skin, 0, hy, 0),
-      part(ico(0.085, 0), '#ffffff', -0.1, hy + 0.05, -0.215, 0, 0, 0, 1, 1.15, 0.6),
-      part(ico(0.085, 0), '#ffffff', 0.1, hy + 0.05, -0.215, 0, 0, 0, 1, 1.15, 0.6),
-      part(ico(0.038, 0), '#151515', -0.09, hy + 0.045, -0.27),
-      part(ico(0.038, 0), '#151515', 0.11, hy + 0.06, -0.27),
-      part(ico(0.06, 0), '#e8907a', 0, hy - 0.04, -0.27, 0, 0, 0, 1, 0.8, 1),
-      part(box(0.12, 0.022, 0.02), '#7a2e2e', 0, hy - 0.13, -0.235),
-      part(new THREE.CylinderGeometry(0.24, 0.285, 0.2, 9, 1, true), pal.hat, 0, hy + 0.17, 0),
-      part(new THREE.SphereGeometry(0.245, 9, 3, 0, Math.PI * 2, 0, Math.PI / 2), pal.hat, 0, hy + 0.26, 0),
-      part(new THREE.TorusGeometry(0.27, 0.045, 4, 9), '#ffffff', 0, hy + 0.1, 0, Math.PI / 2),
-      part(ico(0.075, 0), '#ffffff', 0, hy + 0.53, 0),
+      part(cap(0.055, 0.08, 6), pal.skin, 0, hy - D.headR - 0.04, 0), // neck: from inside the torso into the ball
+      face,
     ]));
     // limbs (origin = proximal joint, hanging along -y)
     S.upperArm = keep(merge([part(cap(0.075, D.upperArm - 0.1), pal.shirt, 0, -D.upperArm / 2, 0)]));
@@ -124,9 +146,11 @@ export function createCharacterKit() {
  *   setWeapon(kind), attachTo(parent) }.
  * st (animation state): { speed, fwdSpeed, sideSpeed, onGround, crouch (0..1), aimPitch, weapon: 'sniper'|'knife',
  *   ads (0..1), swing (0..1 knife swing phase or -1), justLanded, vy }
+ * setWeapon('none') (training dummies): no weapon, arms held out to the sides like a scarecrow.
+ * palOverride: a palette object instead of PALETTES[palIndex] (DUMMY_PALETTE).
  */
-export function createCharacter(kit, palIndex = 0, name = 'char') {
-  const pal = PALETTES[palIndex % PALETTES.length];
+export function createCharacter(kit, palIndex = 0, name = 'char', palOverride = null) {
+  const pal = palOverride || PALETTES[palIndex % PALETTES.length];
   const G = kit.segGeos(pal), D = DIM;
   const root = new THREE.Group(); root.name = name;
   const mk = (geo, segName) => { const m = new THREE.Mesh(geo, kit.mat); m.castShadow = true; m.receiveShadow = false; m.name = segName; return m; };
@@ -224,6 +248,11 @@ export function createCharacter(kit, palIndex = 0, name = 'char') {
       ik(shL, elL, _t.copy(GUARD_PT).applyMatrix4(gunPivot.matrix), -1);
       // flail the free... no: goofy wobble while airborne
       if (air > 0.05) shL.rotateZ(-air * 0.5 * Math.sin(A.t * 22));
+    } else if (A.weapon === 'none') {
+      // training dummy: arms out to the sides (a scarecrow), a slow wobble; they flap a little when it moves
+      const wob = Math.sin(A.t * 1.7) * 0.05, flap = Math.sin(ph * 2) * 0.18 * r;
+      shL.rotation.set(0.12, 0, -1.22 - wob - flap); elL.rotation.set(0.3, 0, 0);
+      shR.rotation.set(0.12, 0, 1.22 + wob + flap); elR.rotation.set(0.3, 0, 0);
     } else {
       // knife: big pumping arms; the right arm swings through on an attack
       const sw = Math.sin(ph) * 1.25 * r;

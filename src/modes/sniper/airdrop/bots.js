@@ -27,7 +27,7 @@ export function createAirdropBots(sys) {
   function assignRoles(e) {
     if (nav) { for (const [x, z] of blocked) nav.invalidate(x, z, 0.1); blocked.length = 0; }
     for (const a of S.actors) {
-      if (!a.isBot || !a.brain) continue;
+      if (!a.isBot || !a.brain || a.dummy) continue; // training-range dummies only stand / strafe / peek
       const B = a.brain.B;
       if (sys.active(a) && !C.holder.holderCanPickup) { B.ad = null; continue; }
       const d = B.diff || 'normal', r = rand();
@@ -213,7 +213,7 @@ export function createAirdropBots(sys) {
   }
 
   /** host, every frame while bots play: probe the walk grid ahead of time */
-  function idle() { if (S.actors.some((a) => a.isBot)) getNav().idle(); }
+  function idle() { if (S.actors.some((a) => a.isBot && !a.dummy)) getNav().idle(); }
 
   return { assignRoles, clearRoles, think, boardsChanged, idle, nav: () => nav };
 }

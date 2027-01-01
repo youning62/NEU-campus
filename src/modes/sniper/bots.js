@@ -21,6 +21,17 @@ export const DIFF = {
 export const BOT_NAMES = ['铁憨憨 Dummy', '小飞侠 Zippy', '瞄不准 Wobbles', '蹲坑王 Camper', '大番薯 Yam', '跳跳虎 Bouncer', '老六 Sneaky'];
 
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const _hp = new THREE.Vector3();
+/** the centre of e's head as the hitboxes see it (the animated headC joint, moved along with e.pos: the drawn body
+ *  can trail the sim by a frame), so a head shot aims at the real head however it is posed (crouched, scoped,
+ *  running). Without a character: the head sits a little above the eye. */
+export function headPoint(e, out) {
+  const c = e.char, j = c?.joints?.headC;
+  if (!j) return out.set(e.pos.x, e.pos.y + e.eye + 0.06, e.pos.z);
+  c.root.updateMatrixWorld(true);
+  j.getWorldPosition(_hp);
+  return out.set(_hp.x - c.root.position.x + e.pos.x, _hp.y - c.root.position.y + e.pos.y, _hp.z - c.root.position.z + e.pos.z);
+}
 
 /**
  * @param a     actor (isBot)
@@ -87,7 +98,8 @@ export function createBotBrain(a, S, diffName = 'normal') {
   }
   function aimAngles(e) {
     eyeOf(a, eye);
-    tp.set(e.pos.x, e.pos.y + (B.aimHead ? e.eye + 0.05 * (1 - e.crouch) : 1.15 - e.crouch * 0.3), e.pos.z);
+    if (B.aimHead) headPoint(e, tp);
+    else tp.set(e.pos.x, e.pos.y + 1.15 - e.crouch * 0.3, e.pos.z);
     tmp.subVectors(tp, eye);
     const yaw = Math.atan2(-tmp.x, -tmp.z), pitch = Math.atan2(tmp.y, Math.hypot(tmp.x, tmp.z));
     return { yaw, pitch, d: tmp.length() };
@@ -206,4 +218,45 @@ export function createBotBrain(a, S, diffName = 'normal') {
     return B.intent;
   }
   return { B, think, reset() { B.state = 'patrol'; B.target = null; B.goal = null; B.visible = false; B.wantAds = 0; B.intent.crouch = false; } };
+}
+
+/**
+ * 训练场 Training range dummy (a.dummy = its layout entry from arena.training.targets). Never shoots, aims, chases or
+ * picks up anything; it only moves on its own spot, always facing the firing point:
+ *   stand / crouch  holds its spot (walks back if pushed off it)
+ *   strafe          side-steps between the lane ends a and b; speed = S.training.strafeMul (slow / fast toggle)
+ *   peek            hides behind cover, steps out sideways, holds a moment, steps back, waits (seeded random times)
+ * It takes hits through the normal hitreg like any actor (index.js respawns it on its spot after a.respawnSec).
+ */
+export function createDummyBrain(a, S) {
+  const spec = a.dummy, R = S.rand;
+  const B = { state: 'dummy-' + spec.kind, phase: 'hide', phaseT: 0, wait: 1, dir: 1, wantAds: 0, diff: 'dummy', intent: { mx: 0, mz: 0, jump: false, crouch: false, walk: false } };
+  // drive toward (x, z) at mul x run speed, slowing down over the last half metre; true once within eps
+  function go(p, mul, eps) {
+    const dx = p.x - a.pos.x, dz = p.z - a.pos.z, d = Math.hypot(dx, dz);
+    if (d < eps) { B.intent.mx = B.intent.mz = 0; return true; }
+    const k = mul * Math.min(1, 0.35 + d * 1.3);
+    const wx = dx / d, wz = dz / d, fx = -Math.sin(a.yaw), fz = -Math.cos(a.yaw), rx = Math.cos(a.yaw), rz = -Math.sin(a.yaw);
+    B.intent.mz = (wx * fx + wz * fz) * k; B.intent.mx = (wx * rx + wz * rz) * k;
+    return false;
+  }
+  function think(h) {
+    B.intent.jump = false; B.intent.walk = false; B.wantAds = 0;
+    if (!a.alive) { B.intent.mx = B.intent.mz = 0; return B.intent; }
+    a.yaw = spec.yaw; a.pitch = 0; a.yawTarget = undefined;
+    B.intent.crouch = spec.kind === 'crouch';
+    B.phaseT += h;
+    if (spec.kind === 'strafe') {
+      const mul = S.training?.strafeMul ?? 0.35;
+      if (go(B.dir > 0 ? spec.b : spec.a, mul, 0.15)) B.dir = -B.dir;
+    } else if (spec.kind === 'peek') {
+      const P = (ph, w) => { B.phase = ph; B.phaseT = 0; B.wait = w; };
+      if (B.phase === 'hide') { go(spec.hide, 0.4, 0.2); if (B.phaseT > B.wait) P('out', 0); }
+      else if (B.phase === 'out') { if (go(spec.out, 0.62, 0.15)) P('hold', 1.0 + R() * 0.6); }
+      else if (B.phase === 'hold') { go(spec.out, 0.4, 0.3); if (B.phaseT > B.wait) P('back', 0); }
+      else if (go(spec.hide, 0.62, 0.15)) P('hide', 1.4 + R() * 1.4);
+    } else go(spec, 0.4, 0.35); // stand / crouch: hold the spot
+    return B.intent;
+  }
+  return { B, think, reset() { B.phase = 'hide'; B.phaseT = 0; B.wait = 0.8 + R() * 1.2; B.dir = 1; B.intent.mx = B.intent.mz = 0; } };
 }
