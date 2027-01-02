@@ -17,6 +17,7 @@ import { WC_REGION, WC_EXCL, WEST } from './westcampus.js'; // west campus LiDAR
 import { RUNS as FENCE_RUNS } from '../fences-railings/runs.js'; // read-only: St Stephen yard lines (fence position)
 import OSM_FULL from '../../../data/osm.json'; // same module main.js imports (deduped): unfiltered POIs incl. shop-block claims
 import { loadProp, placeProp } from '../propGLB.js';
+import { FAST_BOUNDS, instSphere, uploadRange } from '../../lib/instBounds.js'; // perf pass (?perfband=0 = old path)
 import gHoneylocust from '../../../../assets/glb/props/tree-honeylocust.glb';
 import gLondonplane from '../../../../assets/glb/props/tree-londonplane.glb';
 import gPinoak from '../../../../assets/glb/props/tree-pinoak.glb';
@@ -74,6 +75,9 @@ const CS_REGIONS = [[-360, -130, 110, 390], [60, 250, 190, 370], [-60, 60, 470, 
 const PARK_K = new Set(['landuse=grass', 'leisure=park', 'leisure=garden', 'leisure=common', 'landuse=village_green', 'landuse=recreation_ground']);
 const NO_TREE_K = new Set(['leisure=pitch', 'leisure=playground', 'natural=water', 'amenity=parking', 'leisure=track', 'natural=sand', 'landuse=construction', 'highway=pedestrian', 'landuse=railway', 'natural=wetland', 'leisure=bleachers']);
 
+// perf pass: bumped whenever per-tree LOD limits / colours change (bandsFor, seasons): the bands' typed-array caches of
+// those values (FAST_BOUNDS, lib/instBounds.js) are rebuilt on their next update
+let bandGen = 0;
 /** distance-banded instanced impostors with a per-instance atlas cell */
 class FarBanded {
   constructor(scene, geo, mat, items, rMin, rMax) {
@@ -91,13 +95,33 @@ class FarBanded {
   }
   update(px, pz) {
     const r0 = this.rMin ** 2, r1 = this.rMax ** 2; let n = 0;
-    for (const it of this.items) {
+    if (FAST_BOUNDS) { // perf pass: same test and the same float32 values, from typed-array caches of the item data
+      const items = this.items, N = items.length;
+      if (!this._FM || this._FM.length !== N * 16) { // static per tree: position, impostor matrix, atlas cell
+        this._X = new Float64Array(N); this._Z = new Float64Array(N); this._FM = new Float32Array(N * 16); this._A = new Float32Array(N);
+        for (let i = 0; i < N; i++) { const it = items[i]; this._X[i] = it.x; this._Z[i] = it.z; it.fm.toArray(this._FM, i * 16); this._A[i] = it.a; }
+        this._gen = -1;
+      }
+      if (this._gen !== bandGen || this._r0 !== r0) { // per season: start distance, tint
+        this._gen = bandGen; this._r0 = r0; this._T = this._T || new Float64Array(N); this._C = this._C || new Float32Array(N * 3);
+        for (let i = 0; i < N; i++) { const it = items[i]; this._T[i] = Math.max(r0, (it.r0 ?? MID) ** 2); it.col.toArray(this._C, i * 3); }
+      }
+      const X = this._X, Z = this._Z, T = this._T, FM = this._FM, C = this._C, A = this._A;
+      const IM = this.mesh.instanceMatrix.array, IC = this.mesh.instanceColor.array, IA = this.cell.array;
+      for (let i = 0; i < N; i++) {
+        const d2 = (X[i] - px) ** 2 + (Z[i] - pz) ** 2; if (d2 < T[i] || d2 >= r1) continue;
+        const a = i * 16, b = n * 16;
+        for (let k = 0; k < 16; k++) IM[b + k] = FM[a + k];
+        IC[n * 3] = C[i * 3]; IC[n * 3 + 1] = C[i * 3 + 1]; IC[n * 3 + 2] = C[i * 3 + 2]; IA[n] = A[i]; n++;
+      }
+    } else for (const it of this.items) {
       const d2 = (it.x - px) ** 2 + (it.z - pz) ** 2; if (d2 < Math.max(r0, (it.r0 ?? MID) ** 2) || d2 >= r1) continue;
       this.mesh.setMatrixAt(n, it.fm); this.mesh.setColorAt(n, it.col); this.cell.setX(n, it.a); n++;
     }
     this.mesh.count = n; this.mesh.visible = n > 0;
     this.mesh.instanceMatrix.needsUpdate = true; this.mesh.instanceColor.needsUpdate = true; this.cell.needsUpdate = true;
-    if (n) this.mesh.computeBoundingSphere();
+    uploadRange(this.mesh.instanceMatrix, n * 16); uploadRange(this.mesh.instanceColor, n * 3); uploadRange(this.cell, n);
+    if (n) instSphere(this.mesh);
   }
 }
 
@@ -946,14 +970,27 @@ export async function build(ctx, S) {
     const far = b.rMin > 0;
     b.update = function (px, pz) {
       let n = 0;
-      for (const it of this.items) {
+      if (FAST_BOUNDS) { // perf pass: the same tests on typed-array copies of x, z and the per-tree limits, same order
+        const items = this.items, N = items.length;
+        if (this._gen !== bandGen || !this._X || this._X.length !== N) {
+          this._gen = bandGen; this._X = new Float64Array(N); this._Z = new Float64Array(N); this._N2 = new Float64Array(N); this._F2 = new Float64Array(N);
+          for (let i = 0; i < N; i++) { const it = items[i]; this._X[i] = it.x; this._Z[i] = it.z; this._N2[i] = it.bn2; this._F2[i] = it.bf2; }
+        }
+        const X = this._X, Z = this._Z, N2 = this._N2, F2 = this._F2;
+        for (let i = 0; i < N; i++) {
+          const d2 = (X[i] - px) ** 2 + (Z[i] - pz) ** 2;
+          if (far ? d2 < N2[i] || d2 >= F2[i] : d2 >= N2[i]) continue;
+          const it = items[i]; this.mesh.setMatrixAt(n, it.m); if (this.hasCol) this.mesh.setColorAt(n, it.col || _c3); n++;
+        }
+      } else for (const it of this.items) {
         const d2 = (it.x - px) ** 2 + (it.z - pz) ** 2;
         if (far ? d2 < it.bn2 || d2 >= it.bf2 : d2 >= it.bn2) continue;
         this.mesh.setMatrixAt(n, it.m); if (this.hasCol) this.mesh.setColorAt(n, it.col || _c3); n++;
       }
       this.mesh.count = n; this.mesh.visible = n > 0; this.mesh.instanceMatrix.needsUpdate = true;
       if (this.hasCol) this.mesh.instanceColor.needsUpdate = true;
-      if (n) this.mesh.computeBoundingSphere(); else this.mesh.boundingSphere = null;
+      uploadRange(this.mesh.instanceMatrix, n * 16); if (this.hasCol) uploadRange(this.mesh.instanceColor, n * 3);
+      if (n) instSphere(this.mesh); else this.mesh.boundingSphere = null;
     };
   };
   for (let i = 0; i < ARCH.length; i++) {
@@ -988,7 +1025,7 @@ export async function build(ctx, S) {
   // (bare) impostors at BARE_MID m instead of the LOD1 distance (keeps winter frame time near the leafy seasons)
   const BARE_MID = 100;
   for (const it of all) { it.bf0 = it.bf ?? MID; }
-  const bandsFor = (s) => { for (const it of all) { if (EVERGREEN_ARCH.has(it.a) || it.bn == null) continue; const bf = s === 'winter' ? Math.max(it.bn, Math.min(it.bf0, BARE_MID)) : it.bf0; it.bf = bf; it.bf2 = bf * bf; it.r0 = bf; } };
+  const bandsFor = (s) => { for (const it of all) { if (EVERGREEN_ARCH.has(it.a) || it.bn == null) continue; const bf = s === 'winter' ? Math.max(it.bn, Math.min(it.bf0, BARE_MID)) : it.bf0; it.bf = bf; it.bf2 = bf * bf; it.r0 = bf; } bandGen++; };
   const impostorFor = (s) => { if (s === 'winter') impBare = impBare || bareImpostorAtlas(impMap); impMat.map = s === 'winter' ? impBare : impMap; impMat.needsUpdate = true; bandsFor(s); };
   impostorFor(season0);
   // grates + pits (Blender props' geometry, baked per instance) + bed rims / mulch: ONE static mesh (pit atlas) = 1 call
@@ -1023,6 +1060,7 @@ export async function build(ctx, S) {
   grassFor(season0);
   onSeason((s) => {
     const t0 = performance.now();
+    bandGen++; // perf pass: tints / limits change below (band caches)
     for (const it of all) treeColor(it, s, it.col);
     grassFor(s);
     matD.alphaTest = LEAF_ALPHA[s]; matD.needsUpdate = true;

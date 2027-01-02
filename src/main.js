@@ -13,6 +13,7 @@ import { GLB } from './world/b/_glb.js';
 import { addGLB } from './world/lib/glb.js';
 import { applySurfaces } from './world/lib/surfaces.js';
 import { createFarCull } from './world/lib/farCull.js';
+import { shareTextures } from './world/lib/texShare.js';
 import { installSeasons } from './world/lib/seasonal.js';
 import { installPitFill } from './world/lib/pitFill.js';
 import { installWeather, setWeatherQuality } from './core/weather.js';
@@ -132,6 +133,9 @@ async function start() {
     if (!quiet || dt > 150) console.log(`[module ${name}] ${dt.toFixed(0)} ms`);
   }
 
+  // perf pass (src/world/lib/texShare.js, ?perftex=0): byte-identical GLB images share one texture; runs before
+  // anything is drawn (nothing is on the GPU yet)
+  try { const st = shareTextures(ctx); if (st) { ctx.texShare = st; console.log(`[texShare] ${JSON.stringify(st)}`); } } catch (e) { console.error('[texShare]', e); }
   // pit fill (thin-layer fix, owner shots 133/134): baked closers for see-through gaps at the foot of the lowered
   // Curry-block walls (src/world/lib/pitFill.js); appearance only, ?nopitfill off
   try { installPitFill(ctx); } catch (e) { console.error('[pitfill]', e); }

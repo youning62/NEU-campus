@@ -10,6 +10,20 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { loadBare } from './bareTrees.js';
 import { getSeason, onSeason } from '../../core/season.js';
+import { perfOn } from './perfZones.js';
+
+// perf pass (?perfbare=0 or ?perfpass=0 = off): the shared bare-tree material is also drawn by instanced trees
+// (greenery, campusSouth); three re-derives a material's program parameters at every switch between instanced and
+// plain meshes (scene and shadow pass). These plain meshes get one clone of it, made here before anything else patches
+// materials (the enhancer, weather and age passes key on the name and treat both alike): same parameters, same look.
+const PLAIN = perfOn('perfbare');
+const plainMats = new WeakMap();
+const plainMat = (m) => {
+  if (!PLAIN) return m;
+  let c = plainMats.get(m);
+  if (!c) { c = m.clone(); plainMats.set(m, c); }
+  return c;
+};
 
 const C = (h) => new THREE.Color(h);
 const PAL = {
@@ -73,7 +87,7 @@ export function handTrees(ctx, trees, { name = 'trees', module = '', parent = ct
     const geo = mergeGeometries([...bare, ...crowns]);
     const nBare = bare.reduce((a, g) => a + g.attributes.position.count, 0);
     geo.computeBoundingSphere(); geo.computeBoundingBox();
-    const mesh = new THREE.Mesh(geo, B.near.mat);
+    const mesh = new THREE.Mesh(geo, plainMat(B.near.mat));
     mesh.name = name; mesh.userData.module = module; mesh.castShadow = true; mesh.receiveShadow = true;
     parent.add(mesh);
     const col = geo.attributes.color, pos = geo.attributes.position, tmp = new THREE.Color();

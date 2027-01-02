@@ -2,6 +2,9 @@
 // Every car of a fleet is one instance of a few InstancedMeshes (body / glass / lights / sign) -> very few draw calls.
 import * as THREE from 'three';
 import { colored, mergeKeep, destSignTexture, beam } from './common.js';
+import { perfOn } from '../lib/perfZones.js';
+// perf pass (?perftrain=0 = off): the car meshes are frustum culled with bounds refreshed in commit() (they had none)
+const CULL_CARS = perfOn('perftrain');
 
 const bx = (w, h, d, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); return g; };
 
@@ -158,7 +161,7 @@ class Fleet {
     const mk = (g, m, count, cast) => {
       const im = new THREE.InstancedMesh(g, m, count);
       im.castShadow = cast; im.receiveShadow = cast; im.renderOrder = -2;
-      im.frustumCulled = false;
+      im.frustumCulled = CULL_CARS;
       im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       parent.add(im);
       return im;
@@ -187,8 +190,8 @@ class Fleet {
     this.signMeshes[r].setMatrixAt(this.rk[r]++, m);
   }
   commit() {
-    for (const im of this.meshes) { im.count = this.k; im.instanceMatrix.needsUpdate = true; im.visible = this.k > 0; }
-    this.signMeshes.forEach((im, r) => { im.count = this.rk[r]; im.instanceMatrix.needsUpdate = true; im.visible = this.rk[r] > 0; });
+    for (const im of this.meshes) { im.count = this.k; im.instanceMatrix.needsUpdate = true; im.visible = this.k > 0; if (CULL_CARS && im.visible) im.computeBoundingSphere(); }
+    this.signMeshes.forEach((im, r) => { im.count = this.rk[r]; im.instanceMatrix.needsUpdate = true; im.visible = this.rk[r] > 0; if (CULL_CARS && im.visible) im.computeBoundingSphere(); });
   }
   setNight(n) {
     this.glassMat.emissiveIntensity = 0.55 * n;
