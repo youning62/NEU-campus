@@ -1,0 +1,724 @@
+{
+ "about": "NEU accessible entrances in the west campus region (NEU campus map layer \"Accessible Entrance\", OBJECTID = id; positional reference only). door = the source point snapped to the nearest OSM building footprint edge (src/data/osm.json, osm = way/relation id), out = outward wall normal (unit, game x/z), yaw = game yaw of that normal (deg, 0 = north, 90 = west), snap = metres moved. snap > 3 m: the footprint and the door disagree (arcade / recessed door / OSM outline); check on site before building a ramp. srcRot = the layer's symbol rotation (not a wall direction). check = why an entry needs a look on site before anything is built there.",
+ "entrances": [
+  {
+   "id": 137,
+   "building": "West Village A",
+   "label": "WVA",
+   "door": [
+    -313.63,
+    276.55
+   ],
+   "out": [
+    0.857,
+    0.514
+   ],
+   "yaw": 239.0,
+   "osm": "r11777451",
+   "osmName": "West Village A South",
+   "snap": 1.56,
+   "src": [
+    -314.97,
+    275.75
+   ],
+   "sub": "G",
+   "srcRot": 300
+  },
+  {
+   "id": 138,
+   "building": "West Village A",
+   "label": "WVA",
+   "door": [
+    -291.9,
+    230.69
+   ],
+   "out": [
+    0.394,
+    0.919
+   ],
+   "yaw": 203.2,
+   "osm": "r11777452",
+   "osmName": "West Village A North",
+   "snap": 1.11,
+   "src": [
+    -292.34,
+    229.67
+   ],
+   "sub": "G",
+   "srcRot": 335
+  },
+  {
+   "id": 139,
+   "building": "West Village C",
+   "label": "WVC",
+   "door": [
+    -280.34,
+    311.12
+   ],
+   "out": [
+    -0.514,
+    -0.857
+   ],
+   "yaw": 31.0,
+   "osm": "w29621703",
+   "osmName": "West Village C",
+   "snap": 1.31,
+   "src": [
+    -281.01,
+    310.0
+   ],
+   "sub": "G",
+   "srcRot": 165
+  },
+  {
+   "id": 140,
+   "building": "West Village C",
+   "label": "WVC",
+   "door": [
+    -265.19,
+    290.58
+   ],
+   "out": [
+    0.138,
+    -0.99
+   ],
+   "yaw": 352.1,
+   "osm": "w29621703",
+   "osmName": "West Village C",
+   "snap": 0.96,
+   "src": [
+    -265.06,
+    289.63
+   ],
+   "sub": "G",
+   "srcRot": 200
+  },
+  {
+   "id": 141,
+   "building": "West Village B",
+   "label": "WVB",
+   "door": [
+    -256.36,
+    272.66
+   ],
+   "out": [
+    -0.11,
+    0.994
+   ],
+   "yaw": 173.7,
+   "osm": "w29842451",
+   "osmName": "West Village B",
+   "snap": 0.73,
+   "src": [
+    -256.28,
+    271.93
+   ],
+   "sub": "G",
+   "srcRot": 20
+  },
+  {
+   "id": 142,
+   "building": "West Village E",
+   "label": "WVE",
+   "door": [
+    -236.43,
+    336.65
+   ],
+   "out": [
+    0.686,
+    -0.728
+   ],
+   "yaw": 316.7,
+   "osm": "w29611936",
+   "osmName": "West Village E",
+   "snap": 1.0,
+   "src": [
+    -235.74,
+    335.92
+   ],
+   "sub": "G",
+   "srcRot": 210
+  },
+  {
+   "id": 143,
+   "building": "Behrakis Health Sciences Center",
+   "label": "BK",
+   "door": [
+    -177.18,
+    310.52
+   ],
+   "out": [
+    0.707,
+    -0.707
+   ],
+   "yaw": 315.0,
+   "osm": "w240326471",
+   "osmName": "Behrakis Health Sciences Center",
+   "snap": 2.33,
+   "src": [
+    -175.53,
+    308.87
+   ],
+   "sub": "G",
+   "srcRot": 215
+  },
+  {
+   "id": 146,
+   "building": "West Village F",
+   "label": "WVF",
+   "door": [
+    -187.6,
+    273.22
+   ],
+   "out": [
+    0.997,
+    0.073
+   ],
+   "yaw": 265.8,
+   "osm": "w240326472",
+   "osmName": "West Village F",
+   "snap": 1.22,
+   "src": [
+    -186.39,
+    273.31
+   ],
+   "sub": "G",
+   "srcRot": 270
+  },
+  {
+   "id": 147,
+   "building": "Meserve Hall",
+   "label": "ME",
+   "door": [
+    -130.2,
+    259.7
+   ],
+   "out": [
+    0.058,
+    -0.998
+   ],
+   "yaw": 356.7,
+   "osm": "w29650860",
+   "osmName": "Meserve Hall",
+   "snap": 3.45,
+   "src": [
+    -127.06,
+    261.14
+   ],
+   "sub": "F",
+   "srcRot": 2,
+   "check": "snap 3.5 m: check on site"
+  },
+  {
+   "id": 148,
+   "building": "Meserve Hall",
+   "label": "ME",
+   "door": [
+    -143.71,
+    223.35
+   ],
+   "out": [
+    -0.998,
+    -0.056
+   ],
+   "yaw": 86.8,
+   "osm": "w29650860",
+   "osmName": "Meserve Hall",
+   "snap": 1.87,
+   "src": [
+    -145.58,
+    223.24
+   ],
+   "sub": "E",
+   "srcRot": 100
+  },
+  {
+   "id": 149,
+   "building": "Willis Hall",
+   "label": "WI",
+   "door": [
+    -169.21,
+    187.15
+   ],
+   "out": [
+    0.884,
+    -0.468
+   ],
+   "yaw": 297.9,
+   "osm": "w29860318",
+   "osmName": "Willis Hall",
+   "snap": 0.59,
+   "src": [
+    -168.69,
+    186.87
+   ],
+   "sub": "G",
+   "srcRot": 245
+  },
+  {
+   "id": 150,
+   "building": "Shillman Hall",
+   "label": "SH",
+   "door": [
+    -72.74,
+    257.64
+   ],
+   "out": [
+    0.707,
+    0.707
+   ],
+   "yaw": 225.0,
+   "osm": "w29574944",
+   "osmName": "Shillman Hall",
+   "snap": 0.24,
+   "src": [
+    -72.91,
+    257.47
+   ],
+   "sub": "F",
+   "srcRot": 330
+  },
+  {
+   "id": 151,
+   "building": "Egan Engineering/Science Research Center",
+   "label": "EC",
+   "door": [
+    -11.06,
+    249.46
+   ],
+   "out": [
+    -0.707,
+    -0.707
+   ],
+   "yaw": 45.0,
+   "osm": "w29806482",
+   "osmName": "Raytheon Amphitheater",
+   "snap": 1.4,
+   "src": [
+    -12.05,
+    248.47
+   ],
+   "sub": "D",
+   "srcRot": 150
+  },
+  {
+   "id": 152,
+   "building": "Egan Engineering/Science Research Center",
+   "label": "EC",
+   "door": [
+    41.56,
+    200.83
+   ],
+   "out": [
+    -0.477,
+    -0.879
+   ],
+   "yaw": 28.5,
+   "osm": "w88147649",
+   "osmName": "Maureen and Richard J. Egan Engineering and Science Research Center",
+   "snap": 1.3,
+   "src": [
+    40.94,
+    199.69
+   ],
+   "sub": "D",
+   "srcRot": 160
+  },
+  {
+   "id": 153,
+   "building": "Nightingale Hall",
+   "label": "NI",
+   "door": [
+    -61.1,
+    202.66
+   ],
+   "out": [
+    1.0,
+    0.0
+   ],
+   "yaw": 270.0,
+   "osm": "w88149479",
+   "osmName": "Nightingale Hall",
+   "snap": 0.48,
+   "src": [
+    -60.62,
+    202.66
+   ],
+   "sub": "E",
+   "srcRot": 270
+  },
+  {
+   "id": 154,
+   "building": "Latino/a Student Cultural Centre",
+   "label": "LT",
+   "door": [
+    -43.35,
+    191.52
+   ],
+   "out": [
+    0.014,
+    1.0
+   ],
+   "yaw": 180.8,
+   "osm": "w29945725",
+   "osmName": "Latinx Student Cultural Center",
+   "snap": 1.57,
+   "src": [
+    -43.33,
+    193.09
+   ],
+   "sub": "D",
+   "srcRot": 360
+  },
+  {
+   "id": 155,
+   "building": "West Village H",
+   "label": "WVH",
+   "door": [
+    -262.24,
+    173.52
+   ],
+   "out": [
+    -0.316,
+    0.949
+   ],
+   "yaw": 161.6,
+   "osm": "w87905235",
+   "osmName": "West Village H",
+   "snap": 1.63,
+   "src": [
+    -262.76,
+    175.07
+   ],
+   "sub": "G",
+   "srcRot": 20
+  },
+  {
+   "id": 156,
+   "building": "West Village G",
+   "label": "WVG",
+   "door": [
+    -248.23,
+    199.29
+   ],
+   "out": [
+    -0.997,
+    -0.079
+   ],
+   "yaw": 85.4,
+   "osm": "w87905237",
+   "osmName": "West Villlage G",
+   "snap": 0.38,
+   "src": [
+    -248.61,
+    199.26
+   ],
+   "sub": "G",
+   "srcRot": 105
+  },
+  {
+   "id": 157,
+   "building": "West Village H",
+   "label": "WVH",
+   "door": [
+    -254.75,
+    154.72
+   ],
+   "out": [
+    0.959,
+    0.285
+   ],
+   "yaw": 253.5,
+   "osm": "w87905235",
+   "osmName": "West Village H",
+   "snap": 1.85,
+   "src": [
+    -252.97,
+    155.25
+   ],
+   "sub": "G",
+   "srcRot": 290
+  },
+  {
+   "id": 158,
+   "building": "West Village H",
+   "label": "WVH",
+   "door": [
+    -229.76,
+    129.92
+   ],
+   "out": [
+    0.898,
+    -0.439
+   ],
+   "yaw": 296.1,
+   "osm": "w87905235",
+   "osmName": "West Village H",
+   "snap": 0.53,
+   "src": [
+    -229.28,
+    129.69
+   ],
+   "sub": "B",
+   "srcRot": 245
+  },
+  {
+   "id": 159,
+   "building": "Stearns Center",
+   "label": "ST",
+   "door": [
+    -203.7,
+    85.67
+   ],
+   "out": [
+    -0.502,
+    -0.865
+   ],
+   "yaw": 30.1,
+   "osm": "w181027878",
+   "osmName": "Cargill Hall",
+   "snap": 3.12,
+   "src": [
+    -205.27,
+    82.97
+   ],
+   "sub": "A",
+   "srcRot": 155,
+   "check": "source names Stearns Center, the nearest footprint is OSM \"Cargill Hall\" (w181027878): check which building the door is on"
+  },
+  {
+   "id": 160,
+   "building": "Forsyth Building",
+   "label": "FR",
+   "door": [
+    -58.09,
+    124.8
+   ],
+   "out": [
+    -0.496,
+    -0.868
+   ],
+   "yaw": 29.7,
+   "osm": "w29803810",
+   "osmName": "Forsyth Building",
+   "snap": 3.87,
+   "src": [
+    -60.01,
+    121.44
+   ],
+   "sub": "C",
+   "srcRot": 155,
+   "check": "snap 3.9 m: recessed door or OSM outline offset: check on site"
+  },
+  {
+   "id": 161,
+   "building": "Churchill Hall",
+   "label": "CH",
+   "door": [
+    30.1,
+    100.23
+   ],
+   "out": [
+    -0.496,
+    -0.868
+   ],
+   "yaw": 29.7,
+   "osm": "w29618540",
+   "osmName": "Churchill Hall",
+   "snap": 2.31,
+   "src": [
+    28.96,
+    98.23
+   ],
+   "sub": "C",
+   "srcRot": 155
+  },
+  {
+   "id": 163,
+   "building": "Cabot Center (& Barletta Natatorium)",
+   "label": "CB",
+   "door": [
+    -12.0,
+    22.18
+   ],
+   "out": [
+    -0.503,
+    -0.864
+   ],
+   "yaw": 30.2,
+   "osm": "w29572600",
+   "osmName": "Cabot Physical Education Center",
+   "snap": 3.85,
+   "src": [
+    -13.94,
+    18.85
+   ],
+   "sub": "C",
+   "srcRot": 155,
+   "check": "snap 3.9 m: recessed door or OSM outline offset: check on site"
+  },
+  {
+   "id": 204,
+   "building": "Snell Engineering Auditorium",
+   "label": "SE",
+   "door": [
+    2.22,
+    165.2
+   ],
+   "out": [
+    -0.497,
+    -0.868
+   ],
+   "yaw": 29.8,
+   "osm": "w88147650",
+   "osmName": "Snell Engineering Center",
+   "snap": 2.6,
+   "src": [
+    0.93,
+    162.94
+   ],
+   "sub": "D",
+   "srcRot": 150
+  },
+  {
+   "id": 205,
+   "building": "West Village G",
+   "label": "WVG",
+   "door": [
+    -187.48,
+    131.13
+   ],
+   "out": [
+    0.429,
+    -0.903
+   ],
+   "yaw": 334.6,
+   "osm": "w87905237",
+   "osmName": "West Villlage G",
+   "snap": 0.08,
+   "src": [
+    -187.51,
+    131.2
+   ],
+   "sub": "B",
+   "srcRot": 200
+  },
+  {
+   "id": 206,
+   "building": "West Village F",
+   "label": "WVF",
+   "door": [
+    -207.11,
+    277.98
+   ],
+   "out": [
+    -0.087,
+    0.996
+   ],
+   "yaw": 175.0,
+   "osm": "w240326472",
+   "osmName": "West Village F",
+   "snap": 0.99,
+   "src": [
+    -207.2,
+    278.96
+   ],
+   "sub": "G",
+   "srcRot": 5
+  },
+  {
+   "id": 214,
+   "building": "Stearns Center",
+   "label": null,
+   "door": [
+    -163.4,
+    95.3
+   ],
+   "out": [
+    -0.472,
+    -0.882
+   ],
+   "yaw": 28.1,
+   "osm": "w181027880",
+   "osmName": "Stearns Center",
+   "snap": 0.95,
+   "src": [
+    -162.46,
+    95.14
+   ],
+   "sub": "B",
+   "srcRot": 330
+  },
+  {
+   "id": 215,
+   "building": "Kariotis Hall",
+   "label": null,
+   "door": [
+    -153.34,
+    127.49
+   ],
+   "out": [
+    -0.864,
+    -0.504
+   ],
+   "yaw": 59.7,
+   "osm": "w181027881",
+   "osmName": "Kariotis Hall",
+   "snap": 2.81,
+   "src": [
+    -155.77,
+    126.07
+   ],
+   "sub": "B",
+   "srcRot": 30
+  },
+  {
+   "id": 216,
+   "building": "Cargill Hall",
+   "label": null,
+   "door": [
+    -99.0,
+    98.9
+   ],
+   "out": [
+    -0.879,
+    0.477
+   ],
+   "yaw": 118.5,
+   "osm": "w181027879",
+   "osmName": "Northeastern University School of Law-Dockser Hall -Nulawlab",
+   "snap": 6.62,
+   "src": [
+    -95.3,
+    93.41
+   ],
+   "sub": "B",
+   "srcRot": 240,
+   "check": "snapped to the Dockser Hall footprint (OSM w181027879), 6.6 m away: the source names Cargill Hall; the door is probably in the Cargill / Dockser passage: check on site"
+  },
+  {
+   "id": 217,
+   "building": "Docket Hall",
+   "label": null,
+   "door": [
+    -84.7,
+    140.8
+   ],
+   "out": [
+    0.959,
+    -0.283
+   ],
+   "yaw": 286.5,
+   "osm": "w181027879",
+   "osmName": "Northeastern University School of Law-Dockser Hall -Nulawlab",
+   "snap": 6.42,
+   "src": [
+    -85.27,
+    147.19
+   ],
+   "sub": "B",
+   "srcRot": 290,
+   "check": "source spelling \"Docket Hall\" = Dockser Hall; 6.4 m from the footprint edge: check on site"
+  }
+ ]
+}

@@ -1,0 +1,1927 @@
+{
+ "about": "S4 street-light types in the west campus region: positions = City of Boston streetlight layer (research/streets/boston_open/streetlights.json, id L<index>), types = Mapillary photos per segment. xd/zd = the decimetre keys of data.js LIGHTS. Evidence: mly:<image id>, mly-feature:<map feature id>. edge / dX = metres to the region edge / to the Snell exclusion X.",
+ "segments": {
+  "huntington-s": {
+   "kind": "goose",
+   "name": "Huntington Ave, south sidewalk",
+   "ev": [
+    "1131889519830831",
+    "1001621249108328",
+    "1472070901532783",
+    "1193940776297044",
+    "2952483858452785",
+    "1843302593376578",
+    "1815277816430526",
+    "1694218139088418"
+   ],
+   "note": "Boston cast pole + pendant on a crook arm, NEU banners (2026-11-18 panos; detection crops of the pendant heads)"
+  },
+  "huntington-campus": {
+   "kind": "acorn",
+   "name": "Huntington frontage, campus post-tops (Cabot / Cargill / WV H plazas)",
+   "ev": [
+    "1828758341703007",
+    "1632513368650248"
+   ],
+   "note": "black post-top acorn off the curb line (detection crop of the WV H / Cargill post-top, 2026-11-18)"
+  },
+  "forsyth": {
+   "kind": "acorn",
+   "name": "Forsyth St (Huntington Ave to the Leon St roundabout)",
+   "ev": [
+    "1119520644301452",
+    "29856851803918610",
+    "979065194924544",
+    "2076721056370160",
+    "1001621249108328"
+   ],
+   "note": "Boston acorn post-top: faceted acorn glass, finial, black fluted post (2021-04-29 and 2026-11-23 sequences)"
+  },
+  "greenleaf": {
+   "kind": "acorn",
+   "name": "Greenleaf St",
+   "ev": [
+    "1379309934116548",
+    "3166552643705932"
+   ],
+   "note": "Boston acorn post-top"
+  },
+  "leon": {
+   "kind": "acorn",
+   "name": "Leon St",
+   "ev": [
+    "1727101782260859",
+    "1691654485938371",
+    "1832181398092160",
+    "1874301927355301",
+    "1478939990838726",
+    "1629599392298434"
+   ],
+   "note": "Boston acorn post-top at the west curb (the earlier \"lantern\" rule was wrong: pano 1478939990838726 shows an acorn head)"
+  },
+  "parker": {
+   "kind": "acorn",
+   "name": "Parker St (east side, Huntington Ave to Ruggles St)",
+   "ev": [
+    "1160226299896283",
+    "1486144883714547",
+    "1117728194472159",
+    "1481000717319674"
+   ],
+   "note": "Boston acorn post-top (the LED street pole of the old street table was wrong)"
+  },
+  "ruggles": {
+   "kind": "acorn2",
+   "name": "Ruggles St (north side, Parker St to Leon St)",
+   "ev": [
+    "1496535709000707",
+    "1859391875381853"
+   ],
+   "note": "twin acorn: two acorn globes on a crossarm atop a tall black fluted post at the curb (2026-11-23 panos); the LED pole was wrong"
+  },
+  "tavern": {
+   "kind": "acorn2",
+   "name": "Tavern Way (West Village)",
+   "ev": [
+    "1525944447964567",
+    "1376874803769987",
+    "134203675718699"
+   ],
+   "note": "twin acorn posts (detection crops 2024-04-05, 2025-10-29, 2022-07-24)"
+  },
+  "field": {
+   "kind": "acorn",
+   "name": "Field St / West Village walks",
+   "ev": [
+    "2103558976672649"
+   ],
+   "note": "Boston acorn post-top (2017 / 2024 detection crops)"
+  },
+  "wsw": {
+   "kind": "acorn",
+   "name": "World Series Way (Cabot / Churchill)",
+   "ev": [],
+   "note": "no street-level imagery: campus standard post-top assumed"
+  },
+  "service": {
+   "kind": "acorn",
+   "name": "campus service ways and walks",
+   "ev": [],
+   "note": "campus standard post-top; photo where listed per light"
+  }
+ },
+ "lights": [
+  {
+   "city": "L2435",
+   "x": -265.75,
+   "z": 207.71,
+   "xd": -2658,
+   "zd": 2077,
+   "sub": "G",
+   "road": "-",
+   "seg": "service",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 46.2,
+   "dX": 320.6
+  },
+  {
+   "city": "L2476",
+   "x": -251.9,
+   "z": 311.14,
+   "xd": -2519,
+   "zd": 3111,
+   "sub": "G",
+   "road": "-",
+   "seg": "service",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 56.7,
+   "dX": 338.8
+  },
+  {
+   "city": "L2441",
+   "x": -250.62,
+   "z": 218.24,
+   "xd": -2506,
+   "zd": 2182,
+   "sub": "G",
+   "road": "-",
+   "seg": "service",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 64.4,
+   "dX": 308.1
+  },
+  {
+   "city": "L2477",
+   "x": -244.43,
+   "z": 294.65,
+   "xd": -2444,
+   "zd": 2946,
+   "sub": "G",
+   "road": "-",
+   "seg": "service",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 74.8,
+   "dX": 326.3
+  },
+  {
+   "city": "L2450",
+   "x": -237.05,
+   "z": 279.2,
+   "xd": -2370,
+   "zd": 2792,
+   "sub": "G",
+   "road": "-",
+   "seg": "service",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 91.9,
+   "dX": 314.7
+  },
+  {
+   "city": "L2451",
+   "x": -221.68,
+   "z": 282.6,
+   "xd": -2217,
+   "zd": 2826,
+   "sub": "G",
+   "road": "-",
+   "seg": "service",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 81.7,
+   "dX": 300.9
+  },
+  {
+   "city": "L2462",
+   "x": -212.92,
+   "z": 188.55,
+   "xd": -2129,
+   "zd": 1886,
+   "sub": "G",
+   "road": "-",
+   "seg": "service",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 86.0,
+   "dX": 265.2
+  },
+  {
+   "city": "L2453",
+   "x": -205.45,
+   "z": 295.83,
+   "xd": -2054,
+   "zd": 2958,
+   "sub": "G",
+   "road": "-",
+   "seg": "service",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 60.8,
+   "dX": 289.9
+  },
+  {
+   "city": "L2465",
+   "x": -199.56,
+   "z": 181.41,
+   "xd": -1996,
+   "zd": 1814,
+   "sub": "G",
+   "road": "-",
+   "seg": "service",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 95.1,
+   "dX": 250.9
+  },
+  {
+   "city": "L2452",
+   "x": -195.19,
+   "z": 286.79,
+   "xd": -1952,
+   "zd": 2868,
+   "sub": "G",
+   "road": "-",
+   "seg": "service",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 59.6,
+   "dX": 277.1
+  },
+  {
+   "city": "L2436",
+   "x": -194.54,
+   "z": 162.55,
+   "xd": -1945,
+   "zd": 1626,
+   "sub": "G",
+   "road": "-",
+   "seg": "service",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 84.6,
+   "dX": 243.9
+  },
+  {
+   "city": "L3821",
+   "x": -185.94,
+   "z": 120.86,
+   "xd": -1859,
+   "zd": 1209,
+   "sub": "B",
+   "road": "-",
+   "seg": "service",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 51.8,
+   "dX": 234.7
+  },
+  {
+   "city": "L3884",
+   "x": -2.36,
+   "z": 11.52,
+   "xd": -24,
+   "zd": 115,
+   "sub": "C",
+   "road": "-",
+   "seg": "service",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 3.2,
+   "dX": 62.3
+  },
+  {
+   "city": "L2442",
+   "x": -234.04,
+   "z": 225.98,
+   "xd": -2340,
+   "zd": 2260,
+   "sub": "G",
+   "road": "Field Street",
+   "seg": "field",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 82.7,
+   "dX": 294.1
+  },
+  {
+   "city": "L2449",
+   "x": -230.12,
+   "z": 261.74,
+   "xd": -2301,
+   "zd": 2617,
+   "sub": "G",
+   "road": "Field Street",
+   "seg": "field",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 101.3,
+   "dX": 301.7
+  },
+  {
+   "city": "L2443",
+   "x": -217.64,
+   "z": 233.92,
+   "xd": -2176,
+   "zd": 2339,
+   "sub": "G",
+   "road": "Field Street",
+   "seg": "field",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 100.9,
+   "dX": 280.6
+  },
+  {
+   "city": "L2448",
+   "x": -214.74,
+   "z": 252.03,
+   "xd": -2147,
+   "zd": 2520,
+   "sub": "G",
+   "road": "Field Street",
+   "seg": "field",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 99.0,
+   "dX": 283.8
+  },
+  {
+   "city": "L2463",
+   "x": -207.91,
+   "z": 198.18,
+   "xd": -2079,
+   "zd": 1982,
+   "sub": "G",
+   "road": "Field Street",
+   "seg": "field",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 94.6,
+   "dX": 262.1
+  },
+  {
+   "city": "L2444",
+   "x": -205.31,
+   "z": 231.24,
+   "xd": -2053,
+   "zd": 2312,
+   "sub": "G",
+   "road": "Field Street",
+   "seg": "field",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 110.9,
+   "dX": 268.1
+  },
+  {
+   "city": "L2447",
+   "x": -186.77,
+   "z": 237.73,
+   "xd": -1868,
+   "zd": 2377,
+   "sub": "G",
+   "road": "Field Street",
+   "seg": "field",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 99.3,
+   "dX": 252.6
+  },
+  {
+   "city": "L2445",
+   "x": -174.42,
+   "z": 223.29,
+   "xd": -1744,
+   "zd": 2233,
+   "sub": "G",
+   "road": "Field Street",
+   "seg": "field",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 110.6,
+   "dX": 236.2
+  },
+  {
+   "city": "L2446",
+   "x": -160.16,
+   "z": 224.75,
+   "xd": -1602,
+   "zd": 2248,
+   "sub": "G",
+   "road": "Field Street",
+   "seg": "field",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 107.8,
+   "dX": 223.2
+  },
+  {
+   "city": "L3811",
+   "x": -112.82,
+   "z": 40.65,
+   "xd": -1128,
+   "zd": 406,
+   "sub": "A",
+   "road": "Forsyth Street",
+   "seg": "forsyth",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:1441965953392746",
+    "mly:2445703952902633",
+    "mly:1620029143493466"
+   ],
+   "edge": 14.7,
+   "dX": 171.5
+  },
+  {
+   "city": "L2884",
+   "x": -104.37,
+   "z": 27.11,
+   "xd": -1044,
+   "zd": 271,
+   "sub": "A",
+   "road": "Forsyth Street",
+   "seg": "forsyth",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:1254680828546355",
+    "mly:29856851803918610",
+    "mly:5831554060195572"
+   ],
+   "edge": 7.0,
+   "dX": 164.2
+  },
+  {
+   "city": "L2883",
+   "x": -102.63,
+   "z": 35.66,
+   "xd": -1026,
+   "zd": 357,
+   "sub": "A",
+   "road": "Forsyth Street",
+   "seg": "forsyth",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:1025638658778677",
+    "mly:2543651396110952",
+    "mly:3104077119951391"
+   ],
+   "edge": 15.3,
+   "dX": 161.6
+  },
+  {
+   "city": "L3893",
+   "x": -94.8,
+   "z": 89.81,
+   "xd": -948,
+   "zd": 898,
+   "sub": "B",
+   "road": "Forsyth Street",
+   "seg": "forsyth",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 66.5,
+   "dX": 147.8
+  },
+  {
+   "city": "L3892",
+   "x": -90.69,
+   "z": 108.73,
+   "xd": -907,
+   "zd": 1087,
+   "sub": "B",
+   "road": "Forsyth Street",
+   "seg": "forsyth",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:1703092490189161",
+    "mly:1496932832351082",
+    "mly:1892695347557253"
+   ],
+   "edge": 85.1,
+   "dX": 140.4
+  },
+  {
+   "city": "L2425",
+   "x": -59.3,
+   "z": 210.92,
+   "xd": -593,
+   "zd": 2109,
+   "sub": "E",
+   "road": "Forsyth Street",
+   "seg": "forsyth",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:837701975026409",
+    "mly:182526837087568",
+    "mly:511791869996952"
+   ],
+   "edge": 91.0,
+   "dX": 125.1
+  },
+  {
+   "city": "L2219",
+   "x": -57.14,
+   "z": 231.05,
+   "xd": -571,
+   "zd": 2310,
+   "sub": "E",
+   "road": "Forsyth Street",
+   "seg": "forsyth",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 72.4,
+   "dX": 128.5
+  },
+  {
+   "city": "L3743",
+   "x": -56.83,
+   "z": 304.12,
+   "xd": -568,
+   "zd": 3041,
+   "sub": "F",
+   "road": "Forsyth Street",
+   "seg": "forsyth",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:1455888990033231",
+    "mly:1178892798151072"
+   ],
+   "edge": 27.2,
+   "dX": 160.8
+  },
+  {
+   "city": "L2460",
+   "x": -51.21,
+   "z": 289.23,
+   "xd": -512,
+   "zd": 2892,
+   "sub": "F",
+   "road": "Forsyth Street",
+   "seg": "forsyth",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:1455889016699895",
+    "mly:1895603718756648"
+   ],
+   "edge": 29.2,
+   "dX": 148.5
+  },
+  {
+   "city": "L2429",
+   "x": -49.39,
+   "z": 251.01,
+   "xd": -494,
+   "zd": 2510,
+   "sub": "F",
+   "road": "Forsyth Street",
+   "seg": "forsyth",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:837701978359742",
+    "mly:1760165668407034",
+    "mly:226394385526575"
+   ],
+   "edge": 51.6,
+   "dX": 128.8
+  },
+  {
+   "city": "L2220",
+   "x": -46.78,
+   "z": 206.36,
+   "xd": -468,
+   "zd": 2064,
+   "sub": "D",
+   "road": "Forsyth Street",
+   "seg": "forsyth",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 90.3,
+   "dX": 111.9
+  },
+  {
+   "city": "L2421",
+   "x": -43.19,
+   "z": 226.97,
+   "xd": -432,
+   "zd": 2270,
+   "sub": "D",
+   "road": "Forsyth Street",
+   "seg": "forsyth",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:837701988359741",
+    "mly:872226900032252",
+    "mly:314430620135877"
+   ],
+   "edge": 69.7,
+   "dX": 113.9
+  },
+  {
+   "city": "L2430",
+   "x": -43.0,
+   "z": 271.65,
+   "xd": -430,
+   "zd": 2716,
+   "sub": "D",
+   "road": "Forsyth Street",
+   "seg": "forsyth",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:837702018359738",
+    "mly:1024375277378832",
+    "mly:926861284742111"
+   ],
+   "edge": 32.2,
+   "dX": 132.9
+  },
+  {
+   "city": "L3744",
+   "x": -42.71,
+   "z": 321.76,
+   "xd": -427,
+   "zd": 3218,
+   "sub": "F",
+   "road": "Forsyth Street",
+   "seg": "forsyth",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:336594775605817",
+    "mly:3267111736827600",
+    "mly:521501442557006"
+   ],
+   "edge": 4.9,
+   "dX": 159.6
+  },
+  {
+   "city": "L2426",
+   "x": -36.87,
+   "z": 247.01,
+   "xd": -369,
+   "zd": 2470,
+   "sub": "D",
+   "road": "Forsyth Street",
+   "seg": "forsyth",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:837701991693074",
+    "mly:2002240069914747",
+    "mly:409694703793868"
+   ],
+   "edge": 48.8,
+   "dX": 115.9
+  },
+  {
+   "city": "L2427",
+   "x": -30.31,
+   "z": 267.66,
+   "xd": -303,
+   "zd": 2677,
+   "sub": "D",
+   "road": "Forsyth Street",
+   "seg": "forsyth",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:837701961693077",
+    "mly:4640687429592112",
+    "mly:926861284742111"
+   ],
+   "edge": 27.3,
+   "dX": 119.9
+  },
+  {
+   "city": "L2423",
+   "x": -124.6,
+   "z": 142.15,
+   "xd": -1246,
+   "zd": 1422,
+   "sub": "B",
+   "road": "Greenleaf Street",
+   "seg": "greenleaf",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:638383615117662",
+    "mly:1686235372873440",
+    "mly:122740026500467"
+   ],
+   "edge": 99.3,
+   "dX": 173.4
+  },
+  {
+   "city": "L2486",
+   "x": -108.26,
+   "z": 149.82,
+   "xd": -1083,
+   "zd": 1498,
+   "sub": "B",
+   "road": "Greenleaf Street",
+   "seg": "greenleaf",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:638383621784328",
+    "mly:4518959891675269",
+    "mly:943730429714684"
+   ],
+   "edge": 113.6,
+   "dX": 157.1
+  },
+  {
+   "city": "L2422",
+   "x": -91.82,
+   "z": 151.6,
+   "xd": -918,
+   "zd": 1516,
+   "sub": "B",
+   "road": "Greenleaf Street",
+   "seg": "greenleaf",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:638383611784329",
+    "mly:1938768017091305",
+    "mly:481133299990830"
+   ],
+   "edge": 122.7,
+   "dX": 140.7
+  },
+  {
+   "city": "L2424",
+   "x": -70.81,
+   "z": 156.59,
+   "xd": -708,
+   "zd": 1566,
+   "sub": "E",
+   "road": "Greenleaf Street",
+   "seg": "greenleaf",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:3655046081488396",
+    "mly:1838751070496505",
+    "mly:151363993560541"
+   ],
+   "edge": 120.1,
+   "dX": 120.1
+  },
+  {
+   "city": "L3946",
+   "x": -258.7,
+   "z": 106.74,
+   "xd": -2587,
+   "zd": 1067,
+   "sub": "A",
+   "road": "Huntington Avenue",
+   "seg": "huntington-s",
+   "kind": "goose",
+   "ev": [
+    "mly-feature:1051319999215798",
+    "mly:1972335880391743",
+    "mly:1943999906948781"
+   ],
+   "edge": 5.2,
+   "dX": 308.0
+  },
+  {
+   "city": "L3817",
+   "x": -229.27,
+   "z": 108.95,
+   "xd": -2293,
+   "zd": 1090,
+   "sub": "B",
+   "road": "Huntington Avenue",
+   "seg": "huntington-campus",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:1504515130309092",
+    "mly:1828758341703007",
+    "mly:1632513368650248"
+   ],
+   "edge": 21.0,
+   "dX": 278.5
+  },
+  {
+   "city": "L3816",
+   "x": -228.22,
+   "z": 91.57,
+   "xd": -2282,
+   "zd": 916,
+   "sub": "A",
+   "road": "Huntington Avenue",
+   "seg": "huntington-s",
+   "kind": "goose",
+   "ev": [
+    "mly-feature:1051319995882465",
+    "mly:1726783659100732",
+    "mly:1132692039550650"
+   ],
+   "edge": 6.2,
+   "dX": 279.0
+  },
+  {
+   "city": "L3824",
+   "x": -226.46,
+   "z": 126.23,
+   "xd": -2265,
+   "zd": 1262,
+   "sub": "B",
+   "road": "Huntington Avenue",
+   "seg": "huntington-campus",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 37.6,
+   "dX": 275.2
+  },
+  {
+   "city": "L3818",
+   "x": -214.36,
+   "z": 107.44,
+   "xd": -2144,
+   "zd": 1074,
+   "sub": "B",
+   "road": "Huntington Avenue",
+   "seg": "huntington-campus",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 26.7,
+   "dX": 263.7
+  },
+  {
+   "city": "L3815",
+   "x": -201.76,
+   "z": 77.95,
+   "xd": -2018,
+   "zd": 780,
+   "sub": "A",
+   "road": "Huntington Avenue",
+   "seg": "huntington-s",
+   "kind": "goose",
+   "ev": [
+    "mly-feature:1051320089215789",
+    "mly:812804793001237",
+    "mly:289737279496869"
+   ],
+   "edge": 6.5,
+   "dX": 254.9
+  },
+  {
+   "city": "L3819",
+   "x": -201.63,
+   "z": 113.43,
+   "xd": -2016,
+   "zd": 1134,
+   "sub": "B",
+   "road": "Huntington Avenue",
+   "seg": "huntington-campus",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 37.9,
+   "dX": 250.7
+  },
+  {
+   "city": "L3814",
+   "x": -178.17,
+   "z": 65.21,
+   "xd": -1782,
+   "zd": 652,
+   "sub": "A",
+   "road": "Huntington Avenue",
+   "seg": "huntington-s",
+   "kind": "goose",
+   "ev": [
+    "mly-feature:1051320052549126",
+    "mly:318351559804207",
+    "mly:812301816091707"
+   ],
+   "edge": 6.3,
+   "dX": 233.4
+  },
+  {
+   "city": "L3813",
+   "x": -153.31,
+   "z": 51.91,
+   "xd": -1533,
+   "zd": 519,
+   "sub": "A",
+   "road": "Huntington Avenue",
+   "seg": "huntington-s",
+   "kind": "goose",
+   "ev": [
+    "mly-feature:1025638615445348",
+    "mly:1437910078453282",
+    "mly:29471905085779726"
+   ],
+   "edge": 6.0,
+   "dX": 209.7
+  },
+  {
+   "city": "L3812",
+   "x": -129.52,
+   "z": 39.12,
+   "xd": -1295,
+   "zd": 391,
+   "sub": "A",
+   "road": "Huntington Avenue",
+   "seg": "huntington-s",
+   "kind": "goose",
+   "ev": [
+    "mly-feature:1025638605445349",
+    "mly:476415283455097",
+    "mly:790431118289543"
+   ],
+   "edge": 5.5,
+   "dX": 188.2
+  },
+  {
+   "city": "L2882",
+   "x": -76.12,
+   "z": 9.33,
+   "xd": -761,
+   "zd": 93,
+   "sub": "A",
+   "road": "Huntington Avenue",
+   "seg": "huntington-s",
+   "kind": "goose",
+   "ev": [
+    "mly-feature:1634023551800986",
+    "mly:1672349701058532",
+    "mly:1688781356172537"
+   ],
+   "edge": 5.4,
+   "dX": 136.0
+  },
+  {
+   "city": "L2881",
+   "x": -51.91,
+   "z": -4.18,
+   "xd": -519,
+   "zd": -42,
+   "sub": "A",
+   "road": "Huntington Avenue",
+   "seg": "huntington-s",
+   "kind": "goose",
+   "ev": [],
+   "edge": 5.4,
+   "dX": 113.7
+  },
+  {
+   "city": "L2876",
+   "x": -28.39,
+   "z": -17.41,
+   "xd": -284,
+   "zd": -174,
+   "sub": "A",
+   "road": "Huntington Avenue",
+   "seg": "huntington-s",
+   "kind": "goose",
+   "ev": [
+    "mly-feature:293639420121741",
+    "mly:1815277816430526",
+    "mly:2051158002266811"
+   ],
+   "edge": 5.3,
+   "dX": 94.8
+  },
+  {
+   "city": "L2877",
+   "x": -25.81,
+   "z": -12.56,
+   "xd": -258,
+   "zd": -126,
+   "sub": "A",
+   "road": "Huntington Avenue",
+   "seg": "huntington-campus",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:713104720634064",
+    "mly:1110126892790177"
+   ],
+   "edge": 10.8,
+   "dX": 90.7
+  },
+  {
+   "city": "L2879",
+   "x": -15.97,
+   "z": 5.98,
+   "xd": -160,
+   "zd": 60,
+   "sub": "C",
+   "road": "Huntington Avenue",
+   "seg": "huntington-campus",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 17.0,
+   "dX": 76.5
+  },
+  {
+   "city": "L2878",
+   "x": -9.36,
+   "z": -21.17,
+   "xd": -94,
+   "zd": -212,
+   "sub": "A",
+   "road": "Huntington Avenue",
+   "seg": "huntington-campus",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:1083002776411735",
+    "mly:2923687927958872",
+    "mly:137850848401175"
+   ],
+   "edge": 10.9,
+   "dX": 79.2
+  },
+  {
+   "city": "L3889",
+   "x": -4.07,
+   "z": -30.73,
+   "xd": -41,
+   "zd": -307,
+   "sub": "A",
+   "road": "Huntington Avenue",
+   "seg": "huntington-s",
+   "kind": "goose",
+   "ev": [
+    "mly-feature:1033187307812436",
+    "mly:3627277274112736",
+    "mly:1694218139088418"
+   ],
+   "edge": 5.4,
+   "dX": 80.0
+  },
+  {
+   "city": "L2880",
+   "x": 0.42,
+   "z": -2.85,
+   "xd": 4,
+   "zd": -28,
+   "sub": "C",
+   "road": "Huntington Avenue",
+   "seg": "huntington-campus",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 0.8,
+   "dX": 62.7
+  },
+  {
+   "city": "L2437",
+   "x": -179.93,
+   "z": 149.8,
+   "xd": -1799,
+   "zd": 1498,
+   "sub": "B",
+   "road": "Leon Street",
+   "seg": "leon",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 80.2,
+   "dX": 228.7
+  },
+  {
+   "city": "L2454",
+   "x": -179.61,
+   "z": 299.69,
+   "xd": -1796,
+   "zd": 2997,
+   "sub": "G",
+   "road": "Leon Street",
+   "seg": "leon",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 39.8,
+   "dX": 267.4
+  },
+  {
+   "city": "L3820",
+   "x": -171.04,
+   "z": 127.73,
+   "xd": -1710,
+   "zd": 1277,
+   "sub": "B",
+   "road": "Leon Street",
+   "seg": "leon",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 64.9,
+   "dX": 219.8
+  },
+  {
+   "city": "L2479",
+   "x": -170.41,
+   "z": 391.24,
+   "xd": -1704,
+   "zd": 3912,
+   "sub": "G",
+   "road": "Leon Street",
+   "seg": "leon",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:779818200580583",
+    "mly:286406223205767",
+    "mly:2566727870289989"
+   ],
+   "edge": 5.3,
+   "dX": 303.5
+  },
+  {
+   "city": "L2478",
+   "x": -168.66,
+   "z": 370.23,
+   "xd": -1687,
+   "zd": 3702,
+   "sub": "G",
+   "road": "Leon Street",
+   "seg": "leon",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:779818187247251",
+    "mly:1814786686234267",
+    "mly:299151241884318"
+   ],
+   "edge": 6.2,
+   "dX": 290.7
+  },
+  {
+   "city": "L2455",
+   "x": -165.05,
+   "z": 349.26,
+   "xd": -1650,
+   "zd": 3493,
+   "sub": "G",
+   "road": "Leon Street",
+   "seg": "leon",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:1462616797922732",
+    "mly:1663981512088898",
+    "mly:494998038319625"
+   ],
+   "edge": 4.9,
+   "dX": 277.2
+  },
+  {
+   "city": "L2456",
+   "x": -161.78,
+   "z": 328.08,
+   "xd": -1618,
+   "zd": 3281,
+   "sub": "G",
+   "road": "Leon Street",
+   "seg": "leon",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:1442735604692776",
+    "mly:1132042029571016"
+   ],
+   "edge": 6.5,
+   "dX": 264.3
+  },
+  {
+   "city": "L2457",
+   "x": -160.33,
+   "z": 312.54,
+   "xd": -1603,
+   "zd": 3125,
+   "sub": "G",
+   "road": "Leon Street",
+   "seg": "leon",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 20.2,
+   "dX": 255.7
+  },
+  {
+   "city": "L2458",
+   "x": -158.66,
+   "z": 290.04,
+   "xd": -1587,
+   "zd": 2900,
+   "sub": "G",
+   "road": "Leon Street",
+   "seg": "leon",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 42.5,
+   "dX": 244.4
+  },
+  {
+   "city": "L3822",
+   "x": -158.6,
+   "z": 133.61,
+   "xd": -1586,
+   "zd": 1336,
+   "sub": "B",
+   "road": "Leon Street",
+   "seg": "leon",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:2042209346112924",
+    "mly:368772954575007",
+    "mly:1244698429282280"
+   ],
+   "edge": 75.9,
+   "dX": 207.4
+  },
+  {
+   "city": "L2459",
+   "x": -157.29,
+   "z": 272.99,
+   "xd": -1573,
+   "zd": 2730,
+   "sub": "G",
+   "road": "Leon Street",
+   "seg": "leon",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 59.5,
+   "dX": 236.8
+  },
+  {
+   "city": "L2461",
+   "x": -151.46,
+   "z": 145.71,
+   "xd": -1515,
+   "zd": 1457,
+   "sub": "B",
+   "road": "Leon Street",
+   "seg": "leon",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:2042209189446273",
+    "mly:1886375322711447",
+    "mly:562918761750124"
+   ],
+   "edge": 89.9,
+   "dX": 200.2
+  },
+  {
+   "city": "L2439",
+   "x": -150.08,
+   "z": 173.58,
+   "xd": -1501,
+   "zd": 1736,
+   "sub": "G",
+   "road": "Leon Street",
+   "seg": "leon",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:2042209282779597",
+    "mly:1503691071673509",
+    "mly:832856157632486"
+   ],
+   "edge": 115.2,
+   "dX": 200.8
+  },
+  {
+   "city": "L2438",
+   "x": -148.31,
+   "z": 155.24,
+   "xd": -1483,
+   "zd": 1552,
+   "sub": null,
+   "road": "Leon Street",
+   "seg": "leon",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:2042209306112928",
+    "mly:562918761750124"
+   ],
+   "edge": 99.8,
+   "dX": 197.3
+  },
+  {
+   "city": "L3823",
+   "x": -143.93,
+   "z": 140.27,
+   "xd": -1439,
+   "zd": 1403,
+   "sub": "B",
+   "road": "Leon Street",
+   "seg": "leon",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:638383618450995",
+    "mly:1727101782260859",
+    "mly:190774902891899"
+   ],
+   "edge": 88.7,
+   "dX": 192.7
+  },
+  {
+   "city": "L1377",
+   "x": -354.68,
+   "z": 304.21,
+   "xd": -3547,
+   "zd": 3042,
+   "sub": "G",
+   "road": "Parker Street",
+   "seg": "parker",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:704811687760637",
+    "mly:1762641818153804",
+    "mly:1462377342749499"
+   ],
+   "edge": 6.5,
+   "dX": 433.2
+  },
+  {
+   "city": "L1385",
+   "x": -346.79,
+   "z": 287.78,
+   "xd": -3468,
+   "zd": 2878,
+   "sub": "G",
+   "road": "Parker Street",
+   "seg": "parker",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:2383007472238540",
+    "mly:2591864157990329",
+    "mly:2694623164353003"
+   ],
+   "edge": 6.7,
+   "dX": 420.2
+  },
+  {
+   "city": "L1383",
+   "x": -339.09,
+   "z": 271.11,
+   "xd": -3391,
+   "zd": 2711,
+   "sub": "G",
+   "road": "Parker Street",
+   "seg": "parker",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:704811774427295",
+    "mly:3316293431914905",
+    "mly:2652626788521995"
+   ],
+   "edge": 6.6,
+   "dX": 407.6
+  },
+  {
+   "city": "L1384",
+   "x": -331.47,
+   "z": 254.67,
+   "xd": -3315,
+   "zd": 2547,
+   "sub": "G",
+   "road": "Parker Street",
+   "seg": "parker",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:704811764427296",
+    "mly:1475555867882168",
+    "mly:1127431666809466"
+   ],
+   "edge": 6.5,
+   "dX": 395.6
+  },
+  {
+   "city": "L1382",
+   "x": -323.26,
+   "z": 237.0,
+   "xd": -3233,
+   "zd": 2370,
+   "sub": "G",
+   "road": "Parker Street",
+   "seg": "parker",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:2643606782473020",
+    "mly:450542190753718"
+   ],
+   "edge": 6.5,
+   "dX": 383.1
+  },
+  {
+   "city": "L1381",
+   "x": -315.26,
+   "z": 220.01,
+   "xd": -3153,
+   "zd": 2200,
+   "sub": "G",
+   "road": "Parker Street",
+   "seg": "parker",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:986850013163764",
+    "mly:1703259731143669",
+    "mly:2423503145086651"
+   ],
+   "edge": 6.5,
+   "dX": 371.6
+  },
+  {
+   "city": "L1440",
+   "x": -307.64,
+   "z": 203.49,
+   "xd": -3076,
+   "zd": 2035,
+   "sub": "G",
+   "road": "Parker Street",
+   "seg": "parker",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:7173111669393266",
+    "mly:1127843419876322",
+    "mly:3507112976155620"
+   ],
+   "edge": 6.5,
+   "dX": 361.1
+  },
+  {
+   "city": "L1439",
+   "x": -299.86,
+   "z": 186.74,
+   "xd": -2999,
+   "zd": 1867,
+   "sub": "G",
+   "road": "Parker Street",
+   "seg": "parker",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:7173111539393279",
+    "mly:1097387759929986",
+    "mly:1761016294965777"
+   ],
+   "edge": 6.4,
+   "dX": 351.1
+  },
+  {
+   "city": "L2434",
+   "x": -292.09,
+   "z": 170.18,
+   "xd": -2921,
+   "zd": 1702,
+   "sub": "G",
+   "road": "Parker Street",
+   "seg": "parker",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:979796516449205",
+    "mly:968767484833275",
+    "mly:460782019946526"
+   ],
+   "edge": 6.5,
+   "dX": 341.7
+  },
+  {
+   "city": "L2433",
+   "x": -283.59,
+   "z": 152.04,
+   "xd": -2836,
+   "zd": 1520,
+   "sub": "G",
+   "road": "Parker Street",
+   "seg": "parker",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:663352029195547",
+    "mly:740621034924911",
+    "mly:452181030594763"
+   ],
+   "edge": 6.5,
+   "dX": 332.4
+  },
+  {
+   "city": "L2432",
+   "x": -275.96,
+   "z": 135.74,
+   "xd": -2760,
+   "zd": 1357,
+   "sub": "G",
+   "road": "Parker Street",
+   "seg": "parker",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:663352035862213",
+    "mly:1783715778805803",
+    "mly:3601561090173699"
+   ],
+   "edge": 6.6,
+   "dX": 324.7
+  },
+  {
+   "city": "L3708",
+   "x": -268.16,
+   "z": 118.78,
+   "xd": -2682,
+   "zd": 1188,
+   "sub": "A",
+   "road": "Parker Street",
+   "seg": "parker",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 6.5,
+   "dX": 317.0
+  },
+  {
+   "city": "L1402",
+   "x": -339.8,
+   "z": 324.45,
+   "xd": -3398,
+   "zd": 3244,
+   "sub": "G",
+   "road": "Ruggles Street",
+   "seg": "ruggles",
+   "kind": "acorn2",
+   "ev": [
+    "mly-feature:329263372945469",
+    "mly:1886106751939310",
+    "mly:810298382940993"
+   ],
+   "edge": 4.6,
+   "dX": 426.2
+  },
+  {
+   "city": "L1403",
+   "x": -323.32,
+   "z": 332.83,
+   "xd": -3233,
+   "zd": 3328,
+   "sub": "G",
+   "road": "Ruggles Street",
+   "seg": "ruggles",
+   "kind": "acorn2",
+   "ev": [
+    "mly-feature:329263502945456",
+    "mly:1159485316686609",
+    "mly:1143602951491799"
+   ],
+   "edge": 4.7,
+   "dX": 413.3
+  },
+  {
+   "city": "L1405",
+   "x": -308.97,
+   "z": 340.05,
+   "xd": -3090,
+   "zd": 3400,
+   "sub": "G",
+   "road": "Ruggles Street",
+   "seg": "ruggles",
+   "kind": "acorn2",
+   "ev": [
+    "mly-feature:329263499612123",
+    "mly:1001111385694984",
+    "mly:1535129870844688"
+   ],
+   "edge": 4.9,
+   "dX": 402.4
+  },
+  {
+   "city": "L2466",
+   "x": -292.74,
+   "z": 348.49,
+   "xd": -2927,
+   "zd": 3485,
+   "sub": "G",
+   "road": "Ruggles Street",
+   "seg": "ruggles",
+   "kind": "acorn2",
+   "ev": [
+    "mly-feature:329263506278789",
+    "mly:1513237703213503",
+    "mly:440737688500427"
+   ],
+   "edge": 4.8,
+   "dX": 390.6
+  },
+  {
+   "city": "L2467",
+   "x": -276.23,
+   "z": 357.04,
+   "xd": -2762,
+   "zd": 3570,
+   "sub": "G",
+   "road": "Ruggles Street",
+   "seg": "ruggles",
+   "kind": "acorn2",
+   "ev": [
+    "mly-feature:3508628869393020",
+    "mly:830996312731760",
+    "mly:128834779313965"
+   ],
+   "edge": 4.7,
+   "dX": 379.2
+  },
+  {
+   "city": "L2474",
+   "x": -268.89,
+   "z": 350.57,
+   "xd": -2689,
+   "zd": 3506,
+   "sub": "G",
+   "road": "Ruggles Street",
+   "seg": "service",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:151965111276672",
+    "mly:2103558976672649",
+    "mly:1026340314770394"
+   ],
+   "edge": 13.9,
+   "dX": 369.8
+  },
+  {
+   "city": "L2475",
+   "x": -259.15,
+   "z": 327.4,
+   "xd": -2592,
+   "zd": 3274,
+   "sub": "G",
+   "road": "Ruggles Street",
+   "seg": "service",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 38.9,
+   "dX": 351.5
+  },
+  {
+   "city": "L2214",
+   "x": -257.22,
+   "z": 366.76,
+   "xd": -2572,
+   "zd": 3668,
+   "sub": "G",
+   "road": "Ruggles Street",
+   "seg": "ruggles",
+   "kind": "acorn2",
+   "ev": [
+    "mly-feature:1307453943496917",
+    "mly:1092284748494735",
+    "mly:903823580471758"
+   ],
+   "edge": 4.8,
+   "dX": 366.7
+  },
+  {
+   "city": "L2468",
+   "x": -238.91,
+   "z": 376.21,
+   "xd": -2389,
+   "zd": 3762,
+   "sub": "G",
+   "road": "Ruggles Street",
+   "seg": "ruggles",
+   "kind": "acorn2",
+   "ev": [
+    "mly-feature:179415168541666",
+    "mly:1138080592445041",
+    "mly:1773691683350725"
+   ],
+   "edge": 4.8,
+   "dX": 355.0
+  },
+  {
+   "city": "L2469",
+   "x": -221.65,
+   "z": 385.24,
+   "xd": -2216,
+   "zd": 3852,
+   "sub": "G",
+   "road": "Ruggles Street",
+   "seg": "ruggles",
+   "kind": "acorn2",
+   "ev": [
+    "mly-feature:179415191874997",
+    "mly:2545247162627288",
+    "mly:133955058781874"
+   ],
+   "edge": 4.9,
+   "dX": 344.1
+  },
+  {
+   "city": "L2470",
+   "x": -204.33,
+   "z": 394.3,
+   "xd": -2043,
+   "zd": 3943,
+   "sub": "G",
+   "road": "Ruggles Street",
+   "seg": "ruggles",
+   "kind": "acorn2",
+   "ev": [
+    "mly-feature:958478811920985",
+    "mly:1529412895638172",
+    "mly:741597136510806"
+   ],
+   "edge": 5.3,
+   "dX": 333.6
+  },
+  {
+   "city": "L2471",
+   "x": -185.19,
+   "z": 404.0,
+   "xd": -1852,
+   "zd": 4040,
+   "sub": "G",
+   "road": "Ruggles Street",
+   "seg": "ruggles",
+   "kind": "acorn2",
+   "ev": [
+    "mly-feature:162489076926102",
+    "mly:875674256494206"
+   ],
+   "edge": 6.0,
+   "dX": 322.9
+  },
+  {
+   "city": "L1404",
+   "x": -315.37,
+   "z": 324.05,
+   "xd": -3154,
+   "zd": 3240,
+   "sub": "G",
+   "road": "Tavern Way",
+   "seg": "tavern",
+   "kind": "acorn2",
+   "ev": [
+    "mly-feature:6996386563725995",
+    "mly:1663556487513043"
+   ],
+   "edge": 16.2,
+   "dX": 402.9
+  },
+  {
+   "city": "L2530",
+   "x": -308.83,
+   "z": 309.9,
+   "xd": -3088,
+   "zd": 3099,
+   "sub": "G",
+   "road": "Tavern Way",
+   "seg": "tavern",
+   "kind": "acorn2",
+   "ev": [],
+   "edge": 31.7,
+   "dX": 392.2
+  },
+  {
+   "city": "L3890",
+   "x": 25.62,
+   "z": 88.88,
+   "xd": 256,
+   "zd": 889,
+   "sub": "C",
+   "road": "World Series Way",
+   "seg": "wsw",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 28.5,
+   "dX": 28.5
+  },
+  {
+   "city": "L3882",
+   "x": 26.58,
+   "z": 39.37,
+   "xd": 266,
+   "zd": 394,
+   "sub": "C",
+   "road": "World Series Way",
+   "seg": "wsw",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 0.6,
+   "dX": 33.0
+  },
+  {
+   "city": "L3891",
+   "x": 32.65,
+   "z": 77.86,
+   "xd": 326,
+   "zd": 779,
+   "sub": "C",
+   "road": "World Series Way",
+   "seg": "wsw",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 22.4,
+   "dX": 22.4
+  },
+  {
+   "city": "L2464",
+   "x": -194.53,
+   "z": 191.11,
+   "xd": -1945,
+   "zd": 1911,
+   "sub": "G",
+   "road": "service",
+   "seg": "service",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 103.8,
+   "dX": 247.6
+  },
+  {
+   "city": "L2440",
+   "x": -151.02,
+   "z": 185.12,
+   "xd": -1510,
+   "zd": 1851,
+   "sub": "G",
+   "road": "service",
+   "seg": "service",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:2042209179446274",
+    "mly:1905702540640685",
+    "mly:1145057165970533"
+   ],
+   "edge": 125.0,
+   "dX": 203.7
+  },
+  {
+   "city": "L2428",
+   "x": -24.31,
+   "z": 286.17,
+   "xd": -243,
+   "zd": 2862,
+   "sub": "D",
+   "road": "service",
+   "seg": "service",
+   "kind": "acorn",
+   "ev": [
+    "mly-feature:837701915026415",
+    "mly:1080848604966520",
+    "mly:500192068076322"
+   ],
+   "edge": 8.6,
+   "dX": 123.7
+  },
+  {
+   "city": "L2531",
+   "x": 19.7,
+   "z": 148.77,
+   "xd": 197,
+   "zd": 1488,
+   "sub": "D",
+   "road": "service",
+   "seg": "service",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 29.3,
+   "dX": 29.3
+  },
+  {
+   "city": "L2532",
+   "x": 29.13,
+   "z": 143.48,
+   "xd": 291,
+   "zd": 1435,
+   "sub": "D",
+   "road": "service",
+   "seg": "service",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 19.6,
+   "dX": 19.6
+  },
+  {
+   "city": "L2533",
+   "x": 38.38,
+   "z": 138.65,
+   "xd": 384,
+   "zd": 1386,
+   "sub": "D",
+   "road": "service",
+   "seg": "service",
+   "kind": "acorn",
+   "ev": [],
+   "edge": 10.4,
+   "dX": 10.4
+  }
+ ],
+ "extra": [
+  {
+   "id": "mly-lantern-willis",
+   "x": -161.3,
+   "z": 177.0,
+   "kind": "lantern",
+   "sub": "G",
+   "ev": [
+    "mly-feature:348921834185779",
+    "mly:200758495194760",
+    "mly:1880466562952573"
+   ],
+   "note": "short black post-top lantern at the Willis Hall entrance (2017 night crop; 2026-11-23 pano view): campus light, not in the City layer"
+  },
+  {
+   "id": "mly-acorn-leon-w",
+   "x": -160.9,
+   "z": 214.3,
+   "kind": "acorn",
+   "sub": "G",
+   "ev": [
+    "mly-feature:348921840852445",
+    "mly:2540190233139770",
+    "mly:888458658551457"
+   ],
+   "note": "acorn post-top on the walk west of Leon St (2026-11-23 detection crop): campus light, not in the City layer"
+  }
+ ]
+}

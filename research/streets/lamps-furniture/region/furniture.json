@@ -1,0 +1,212 @@
+{
+ "about": "S4 furniture hand lists (region, photo evidence 2021 or later; older-only evidence is listed under noEvidence). face: null = face the nearest walk / road (runtime); types are lamps-furniture pool types; place: false = seen, position not resolved, not drawn (why). At runtime an item may step up to 2.5 m off a carriageway / kerb, a tree trunk, a building or another item (map-feature positions are good to 1-2 m, the drawn kerb line to a few dm).",
+ "items": [
+  {
+   "type": "bench",
+   "x": -65.8,
+   "z": 117.4,
+   "face": null,
+   "sub": "C",
+   "ev": [
+    "mly-feature:1146550533399657",
+    "mly:1143595129458088"
+   ],
+   "note": "wood-slat bench, black cast-iron ends (2021-04-29)",
+   "place": false,
+   "why": "position unresolved: one image, 30 m detection distance, camera GPS and SfM positions 24 m apart; the point falls on World Series Way and the 2023 ortho shows brick paving there, the photo shows the bench on grass"
+  },
+  {
+   "type": "bench-white",
+   "x": -60.1,
+   "z": 188.8,
+   "face": null,
+   "sub": "E",
+   "ev": [
+    "mly-feature:1029796001545265",
+    "mly:1138712826647754"
+   ],
+   "note": "white slat bench on the lawn west of Forsyth St (2021-04-29)",
+   "place": false,
+   "why": "position unresolved: one image, camera GPS and SfM positions 48 m apart; the point falls on the Forsyth St carriageway (2023 ortho), the photo shows the bench on grass"
+  },
+  {
+   "type": "bench-white",
+   "x": -178.6,
+   "z": 289.9,
+   "face": null,
+   "sub": "G",
+   "ev": [
+    "mly-feature:287034197552947",
+    "mly:1629599392298434",
+    "mly:1478939990838726"
+   ],
+   "note": "white metal bench at the Behrakis / West Village F walk (2026-11-23)"
+  },
+  {
+   "type": "bench",
+   "x": -182.7,
+   "z": 397.7,
+   "face": null,
+   "sub": "G",
+   "ev": [
+    "mly-feature:456106426953588",
+    "mly:960508755711179",
+    "mly:869701642049605"
+   ],
+   "note": "dark wood bench on the Ruggles St lawn strip (2024-04-05, 2025-10-29)"
+  },
+  {
+   "type": "can",
+   "x": -251.8,
+   "z": 105.8,
+   "face": null,
+   "sub": "A",
+   "ev": [
+    "mly-feature:308482981881424",
+    "mly:883151636913630",
+    "mly:2540185436467279"
+   ],
+   "note": "black square litter receptacle at the WV H corner of Parker St / Huntington Ave (2024-04-11, 2026-11-23)"
+  },
+  {
+   "type": "can",
+   "x": -221.8,
+   "z": 88.5,
+   "face": null,
+   "sub": "A",
+   "ev": [
+    "mly-feature:261679742991885",
+    "mly:3450581078664601",
+    "mly:961699186767733"
+   ],
+   "note": "black panelled litter receptacle on the Huntington brick sidewalk (2026-11-18)"
+  },
+  {
+   "type": "can",
+   "x": -124.2,
+   "z": 35.6,
+   "face": null,
+   "sub": "A",
+   "ev": [
+    "mly-feature:1634023445134330",
+    "mly:3104077119951391",
+    "mly:2543651396110952"
+   ],
+   "note": "black litter receptacle at the Forsyth St / Huntington Ave corner (2026-11-18)"
+  },
+  {
+   "type": "can",
+   "x": -88.0,
+   "z": 15.6,
+   "face": null,
+   "sub": "A",
+   "ev": [
+    "mly-feature:1634023448467663",
+    "mly:1125412896950164",
+    "mly:1585568863258805"
+   ],
+   "note": "black litter receptacle at the planting strip edge, Huntington Ave (2026-11-18)"
+  },
+  {
+   "type": "bigbelly-black",
+   "x": -60.9,
+   "z": 287.8,
+   "face": null,
+   "sub": "F",
+   "ev": [
+    "mly-feature:1455888866699910",
+    "mly:1682582116778942"
+   ],
+   "note": "pair of black compactors on the lawn west of Forsyth St, north of the roundabout (2026-11-23; the camera stood on Forsyth St 19 m east)"
+  }
+ ],
+ "bluebikes": [
+  {
+   "name": "Parker St at Huntington Ave",
+   "wall": [
+    [
+     -267.4,
+     128.6
+    ],
+    [
+     -280.5,
+     173.1
+    ]
+   ],
+   "off": 0.45,
+   "board": 25.1,
+   "kiosk": 26.9,
+   "docks": [
+    25.75,
+    26.35,
+    27.6,
+    28.32,
+    29.04,
+    29.76,
+    30.48,
+    31.2,
+    31.92,
+    32.64,
+    33.36,
+    34.08,
+    34.8,
+    35.52,
+    36.24,
+    36.96,
+    37.68,
+    38.4,
+    39.12
+   ],
+   "ev": [
+    "mly:1160226299896283",
+    "mly:1486144883714547",
+    "mly:1481000717319674",
+    "mly:1616246383106374",
+    "mly:1117728194472159"
+   ],
+   "note": "2024-04 imagery shows no station here (installed 2024-2026). Along-wall offsets in m from the NW corner of the wall edge."
+  }
+ ],
+ "noEvidence": [
+  {
+   "sub": "A",
+   "where": "Huntington Ave frontage, Cabot / Cargill plazas",
+   "why": "2017 benches at the Forsyth St flower beds are gone in the 2026-11-18 panos; nothing else visible"
+  },
+  {
+   "sub": "B",
+   "where": "Greenleaf St / Cargill - Stearns - Kariotis courts",
+   "why": "only 2017 imagery in the courts"
+  },
+  {
+   "sub": "C",
+   "where": "Forsyth St west side (x -96..-73) and the Cabot / Churchill court",
+   "why": "2017 benches replaced by site trailers in the 2026-11-23 panos; no imagery in the court"
+  },
+  {
+   "sub": "C",
+   "where": "World Series Way",
+   "why": "no street-level imagery"
+  },
+  {
+   "sub": "D",
+   "where": "Snell Engineering / Egan service way and courts",
+   "why": "no imagery since 2017"
+  },
+  {
+   "sub": "E",
+   "where": "Leon St / Forsyth St lawns (Meserve, Nightingale)",
+   "why": "2017 only, except the listed bench"
+  },
+  {
+   "sub": "F",
+   "where": "Centennial Common interior",
+   "why": "no street-level imagery (site agent F)"
+  },
+  {
+   "sub": "G",
+   "where": "West Village interior walks and courts (A-H)",
+   "why": "no street-level imagery inside the courts (site agent G2 lists its own)"
+  }
+ ]
+}

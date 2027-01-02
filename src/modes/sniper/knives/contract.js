@@ -45,7 +45,7 @@
 //   layerInfo() / probe() / stats   debugging / tests
 //   setSkin(skin)            [skins] weapon finish (skins/system.js; null = the knife's own look). skin = { id, tier,
 //                            material(mesh, original) -> material | material[] | null, flourish(ctx) | null,
-//                            trail: { colors: [a, b], gain } | null }. Knife meshes ONLY (never the arm). Apply with
+//                            trail: { colors: [a, b], gain, gate, inner } | null }. Knife meshes ONLY (never the arm). Apply with
 //                            skins/apply.js applySkin(meshes, skin?.material, goldOriginals): while the gold override
 //                            is on the skin goes into the remembered slot, so gold keeps winning and hands the skin
 //                            back. Call skin.flourish({ kn, bones, ext, dt }) after the pose each frame (A-tier

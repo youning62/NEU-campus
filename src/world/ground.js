@@ -7,12 +7,15 @@ import * as TX from './ground/textures.js';
 import { splitTris, DECAL_TILE_M } from './ground/geom2d.js';
 import * as GMark from './ground/markings/index.js';
 import * as GGreen from './ground/greenery.js';
+import * as GRegion from './ground/region.js';
 import { tagGround, splitSidewalks } from './lib/surfaces.js';
 
 export const replaces = [];
 // ?nomk=1: legacy paint instead of ground/markings (A/B perf checks)
 const NOMK = typeof location !== 'undefined' && /[?&]nomk=1/.test(location.search);
 const legacyOff = NOMK ? [] : GMark.disablesLegacy;
+// ?noregion=1: baseline ground without the west-campus street pass (ground/region.js; A/B checks)
+const NOREGION = typeof location !== 'undefined' && /[?&]noregion=1/.test(location.search);
 
 // layer heights (see ARCHITECTURE.md)
 const Y = {
@@ -73,7 +76,7 @@ class GeoBuf {
 }
 
 /** Walls along ring edges (skipping edges lying on tile borders). Clipper orientation: outward normal = (dz, -dx). */
-function addWalls(buf, topBuf, entry, y0, y1, topW) {
+function addWalls(buf, topBuf, entry, y0, y1, topW, R = null) {
   const [tx0, tz0, tx1, tz1] = entry.tile;
   const onEdge = (a, b) => (Math.abs(a[0] - tx0) < 0.02 && Math.abs(b[0] - tx0) < 0.02) || (Math.abs(a[0] - tx1) < 0.02 && Math.abs(b[0] - tx1) < 0.02)
     || (Math.abs(a[1] - tz0) < 0.02 && Math.abs(b[1] - tz0) < 0.02) || (Math.abs(a[1] - tz1) < 0.02 && Math.abs(b[1] - tz1) < 0.02);
@@ -86,6 +89,14 @@ function addWalls(buf, topBuf, entry, y0, y1, topW) {
       const a = ring[i], b = ring[(i + 1) % ring.length];
       const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz);
       if (L < 0.01 || onEdge(a, b)) continue;
+      // west-campus street pass: no baseline wall inside its change mask (region.js brings its own kerbs there)
+      const parts = R ? R.clipSeg(a[0], a[1], b[0], b[1]) : null;
+      if (parts) {
+        for (const [px, pz, qx, qz, t0] of parts) addWalls(buf, topBuf, { tile: entry.tile, rings: [[[px, pz], [qx, qz]]], open: true, u0: u + t0 * L }, y0, y1, topW);
+        u += L; continue;
+      }
+      if (entry.open && i > 0) continue;
+      if (entry.open) u = entry.u0;
       // Clipper ExPolygons: outer rings positive, holes negative => (dz,-dx) points away from solid for both
       const nx = dz / L, nz = -dx / L;
       const n = [nx, 0, nz];
@@ -136,6 +147,10 @@ export async function build(ctx) {
   const scene = ctx.scene;
   const t0 = performance.now();
   const plan = planGround(GGreen.patchData(ctx.data), { buildings: ctx.footprints ? ctx.footprints.list : null });
+  // west-campus street pass (ground/region.js + ground/surfaces.json): null = baseline ground everywhere
+  const REG = NOREGION ? null : GRegion.prepare({ layerY: { road: Y.road, parking: Y.parking, path: Y.path, plaza: Y.path, grass: Y.grass, dirt: Y.grass,
+    brick: Y.sidewalk, conc: Y.sidewalk, yard: Y.sidewalk } });
+  if (REG) plan.region = REG; // markings/plan2d.js: no baseline ramp pads inside the mask, the region's crosswalks / marks
   const t1 = performance.now();
 
   // ---------------------------------------------------------------- materials
@@ -202,16 +217,30 @@ export async function build(ctx) {
   }
 
   // ---------------------------------------------------------------- flat layers
-  const layer = (key, list, y, mat) => {
+  // region pieces per layer (flat pieces at the layer height; brick / concrete paving also gets the sloped solids)
+  const REG_LAYER = { road: 'road', parking: 'parking', grass: 'grass', wetland: 'wetland', dirt: 'dirt', rail: 'rail', sand: 'sand', playground: 'playground',
+    water: 'water', pitch: 'pitch', track: 'track', path: 'path', plaza: 'plaza', yard: 'yard', sidewalk: 'brick', 'sidewalk-conc': 'conc' };
+  const regionExtra = (key, y) => {
+    if (!REG || !REG_LAYER[key]) return null;
+    const k = REG_LAYER[key], a = REG.flatArrays(REG.flat[k], y);
+    if (k === 'brick' || k === 'conc') { const s = REG.solidArrays(k); a.pos.push(...s.pos); a.nrm.push(...s.nrm); a.uv.push(...s.uv); }
+    return a.pos.length ? { 0: a } : null;
+  };
+  const splice = (key, m, y) => { if (REG && m) GRegion.spliceMesh(REG, m, regionExtra(key, y)); return m; };
+  const layer = (key, list, y, mat, doSplice = true) => {
     const b = new GeoBuf();
     for (const ex of list) b.flat(ex, y);
-    const g = b.geometry();
-    if (!g) return null;
+    let g = b.geometry();
+    if (!g) {
+      if (!(REG && regionExtra(key, y))) return null;
+      g = new THREE.BufferGeometry(); // region pieces only (spliceMesh fills it)
+      for (const [k, n] of [['position', 3], ['normal', 3], ['uv', 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute([], n));
+    }
     const m = new THREE.Mesh(g, mat);
     m.receiveShadow = true; m.castShadow = false; m.name = 'ground-' + key;
     m.matrixAutoUpdate = false; m.updateMatrix();
     scene.add(m);
-    return m;
+    return doSplice ? splice(key, m, y) : m;
   };
   layer('grass', plan.grass, Y.grass, M.grass);
   layer('wetland', plan.wetland, Y.grass, M.wetland);
@@ -226,7 +255,11 @@ export async function build(ctx) {
   layer('road', plan.road, Y.road, M.road);
   layer('path', plan.path, Y.path, M.path);
   layer('plaza', plan.plaza, Y.path, M.plaza);
-  splitSidewalks(ctx, layer('sidewalk', plan.sidewalk, Y.sidewalk, M.sidewalk), ctx.data.roads); // OSM sidewalk surface per face (lib/surfaces.js)
+  { // OSM sidewalk surface per face (lib/surfaces.js), then the region cut (keeps every baseline face in its material)
+    const sw = layer('sidewalk', plan.sidewalk, Y.sidewalk, M.sidewalk, false);
+    if (sw && sw.geometry.attributes.position.count) splitSidewalks(ctx, sw, ctx.data.roads);
+    splice('sidewalk', sw, Y.sidewalk);
+  }
   layer('yard', plan.yard || [], Y.sidewalk, M.yard);
   // rebuilt streets with light concrete sidewalks (Forsyth St, Columbus Ave by ISEC/EXP): see plan.js CONC
   layer('sidewalk-conc', plan.sidewalkConc || [], Y.sidewalk, M.sidewalkConc);
@@ -256,10 +289,27 @@ export async function build(ctx) {
   {
     // walls and granite top strips share one buffer / material (tops sit 4 mm proud, so no polygon offset needed)
     const walls = new GeoBuf();
-    for (const e of plan.raisedRings) addWalls(walls, walls, e, Y.base, Y.sidewalk, 0.22);
+    for (const e of plan.raisedRings) addWalls(walls, walls, e, Y.base, Y.sidewalk, 0.22, REG);
+    if (REG) try { GRegion.addRegionWalls(REG, walls); } catch (e) { console.error('[ground/region] kerbs', e); }
     // (paths / plazas are only 5 cm above the lawn: no side walls needed)
     for (const g of walls.tiledGeometries()) { const m = new THREE.Mesh(g, M.curb); m.receiveShadow = true; m.name = 'ground-curb'; m.matrixAutoUpdate = false; m.updateMatrix(); scene.add(m); far.push({ m, r: FAR_CURB }); }
   }
+
+  // west-campus street pass: roundabout island (domed lawn; own mesh so the flat grass layer stays a ground-layer mesh
+  // for the pit stencil) and the walkable heights of every region surface (paving, ramps, aprons, drives)
+  if (REG) try {
+    const a = REG.solidArrays('grass');
+    if (a.pos.length) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(a.pos, 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(a.nrm, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(a.uv, 2));
+      g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, M.grass); m.receiveShadow = true; m.name = 'ground-grass-island'; m.matrixAutoUpdate = false; m.updateMatrix(); scene.add(m);
+    }
+    const [x0, z0, x1, z1] = REG.walkBox;
+    if (ctx.walkable && x1 > x0) ctx.walkable.addFn([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], (x, z) => REG.heightAt(x, z));
+  } catch (e) { console.error('[ground/region] island / walkable', e); }
 
   // manholes & storm drains (one merged mesh)
   if (plan.decals && plan.decals.length) {
@@ -314,6 +364,19 @@ export async function build(ctx) {
   ctx.ground = {
     sidewalkY: Y.sidewalk, roadY: Y.road,
     roads: plan.roads.map((r) => ({ pts: r.pts, name: r.name, t: r.t, oneway: r.oneway, left: r.left, right: r.right, swL: r.swL, swR: r.swR, dual: !!r.dual, src: r.src, leftAt: r.leftAt, rightAt: r.rightAt })),
+    // west-campus street pass (null with ?noregion=1 or if surfaces.json failed to load):
+    //   heightAt(x, z)  surface height of the rebuilt streets (null = not a raised region surface)
+    //   inMask(x, z)    inside the change mask CM (the region, not the baseline, draws the ground there)
+    //   layerAt(x, z)   what the region draws there: null outside CM or where nothing is drawn, else
+    //                   {kind, layer, tag, y, wall}; kind = roadway | apron | ramp | paving | planting | kerb, layer =
+    //                   road parking brick conc plaza path grass dirt yard granite, tag = solid tag (ramp, flare,
+    //                   apron...) or 'kerb-top', y = surface height, wall = distance to the nearest region wall face
+    //                   under 2 m (else null). Trees belong on planting; poles and signs on paving, clear of
+    //                   ramp / apron / kerb (see ground/region.js)
+    //   items           per-street evidence records (ramps, aprons, pits, beds, sides, drives, marks, island)
+    //   xwalks          crosswalks painted in the ortho that OSM lacks ([{id, p: [[x, z], [x, z]], style}]: keep
+    //                   parked cars off them)
+    region: REG ? { heightAt: REG.heightAt, inMask: REG.inCM, layerAt: REG.layerAt, items: REG.items, xwalks: REG.xwalks } : null,
   };
 
   // labels for key green spaces

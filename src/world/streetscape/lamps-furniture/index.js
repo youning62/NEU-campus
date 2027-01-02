@@ -17,6 +17,14 @@ import { bannerMesh } from './banners.js';
 import * as D from './data.js';
 import { propGeometries } from './propgeo.js';
 import { LAWN_Y0, RYD_BEDS } from '../../ground/plan.js'; // groundplan lawns OSM does not tag (Ryder bank / island), Ryder shrub beds
+// west campus region (Snell/Hayden to Ryder/West Village): photo-checked lamp types per City light, hand furniture lists,
+// the site-integration API (sites.js) and the region gate (region.js: region polygon core, clear of the Snell exclusion X)
+import { makeRegion } from './region.js';
+import * as RD from './region-data.js';
+import { loadSiteFurniture } from './sites.js';
+// read-only: tree trunks of the greenery data (BPRD inventory, west campus LiDAR trunks) so region furniture steps off them
+import * as GD from '../greenery/data.js';
+import * as GW from '../greenery/westcampus.js';
 const PATH_Y = 0.05;   // ground.js Y.path: top of the path layer (Ryder walkway)
 
 export const name = 'lamps-furniture';
@@ -75,12 +83,14 @@ export async function build(ctx, S) {
     cobra: [M.cobraNear, M.cobraFar, M.cobraGlowNear, M.cobraGlowMid],
     led: [M.ledNear, M.ledFar, M.ledGlowNear, M.ledGlowMid],
     lantern: [M.acornNear, M.acornFar, M.acornGlowNear, M.acornGlowFar],   // fallbacks only (GLB: lamp-post-lantern)
+    acorn2: [M.acorn2Near, M.acorn2Far, M.acorn2GlowNear, M.acorn2GlowFar], // twin acorn (region: Ruggles St, Tavern Way)
     mast: [M.bollardFar, M.bollardFar, M.ledGlowNear, M.ledGlowMid],       // fallbacks only (GLB: lamp-mast-arm)
   })) {
     ['N', 'F'].forEach((s, i) => { G(furn, k + s, fns[i]); G(glow, k + 'G' + s, fns[i + 2]); });
   }
   G(furn, 'gooseBN', () => M.gooseNear(true)); // banner poles: with banner brackets
-  const LAMP_INFO = { goose: M.GOOSE, acorn: { arm: 0, lightY: M.ACORN.lightY }, cobra: M.COBRA, led: M.LED, lantern: { arm: 0, lightY: 4.05 } };
+  const LAMP_INFO = { goose: M.GOOSE, acorn: { arm: 0, lightY: M.ACORN.lightY }, cobra: M.COBRA, led: M.LED, lantern: { arm: 0, lightY: 4.05 },
+    acorn2: { arm: 0, lightY: M.ACORN2.lightY } };
   const MAST_Y = 6.6; // lamp-mast-arm origin = top of the signals-signs mast pole (mast top ~7.4 m, arm hidden inside)
   const R_LN = 90, R_LF = 700;
   const lampBands = (k) => [[k + 'N', R_LN], [k + 'F', R_LF]];
@@ -104,6 +114,93 @@ export async function build(ctx, S) {
     const L = Math.hypot(f.b[0] - f.a[0], f.b[1] - f.a[1]), ux = (f.b[0] - f.a[0]) / L, uz = (f.b[1] - f.a[1]) / L;
     for (let o = f.at - 11.5; o <= f.at + 11.5; o += 1) for (const d of [f.off, f.off + 1.4]) geo.occupy(f.a[0] + ux * o + uz * d, f.a[1] + uz * o - ux * d, 0.6);
   }
+  // ================================================================== west campus region
+  // Inside the region core (region.js) the rule-placed items are replaced by photo lists: every City light gets its
+  // photo-checked type (region-data.js LAMPS), rule lamps / benches / bins / bollards / hitches / news and utility boxes
+  // are not drawn, hand lists and site lists (sites.js) are. Every legacy claim (S.geo.occupy, the spacing grids) stays
+  // exactly as before, so nothing outside the region and no later sub-module sees a different world; new items claim
+  // nothing. Debug: ctx.lampsFurniture.region.
+  // ?lfregion=0: the legacy placement everywhere (A/B checks of the region pass)
+  const RG = typeof location !== 'undefined' && /[?&]lfregion=0/.test(location.search) ? { ok: false, core: () => false } : makeRegion();
+  let SITES = { sets: [], masks: [], masked: () => null, items: [], summary: [] };
+  if (RG.ok) try { SITES = await loadSiteFurniture(ctx); } catch (e) { console.warn('[lamps-furniture] site lists:', e?.message || e); }
+  const rgn = { retyped: [], kept: [], suppressed: [], added: [], skipped: [], lamps: {}, sites: SITES.summary };
+  const own = (x, z, r = 0.5, h = 0) => RG.ok && RG.core(x, z, r, h);
+  const masked = (x, z, what) => { try { return RG.ok ? SITES.masked(x, z, what) : null; } catch { return null; } };
+  const r2 = (v) => Math.round(v * 100) / 100;
+  const sup = (what, x, z, why) => rgn.suppressed.push([what, r2(x), r2(z), why]);
+  // [reach, height] of each lamp kind for the core test (arm + head, banner)
+  const REACH = { goose: [2.1, 7.8], acorn: [0.45, 5.3], acorn2: [0.9, 5.6], lantern: [0.45, 4.6], cobra: [3.2, 9.3], led: [2.0, 9.0] };
+  const LT = new Map(); // City light 'x dm,z dm' (data.js LIGHTS keys) -> region table entry
+  for (const l of Array.isArray(RD.LAMPS) ? RD.LAMPS : []) if (Array.isArray(l) && RD.KINDS[l[2]]) LT.set(l[0] + ',' + l[1], { x: l[0] / 10, z: l[1] / 10, kind: RD.KINDS[l[2]], ev: l[3] | 0, road: (Array.isArray(RD.ROADS) && RD.ROADS[l[4]]) || null, out: null });
+  const CLS = (t) => (t.startsWith('lamp-') ? 'lamp' : t.startsWith('rack-') ? 'rack' : t.startsWith('phone-') ? 'phone' : t.startsWith('bench') ? 'bench' : /^(can|bigbelly)/.test(t) ? 'bin' : t);
+  const siteAt = (cls, x, z, r = 2.5) => SITES.items.find((it) => CLS(it.type) === cls && Math.abs(it.x - x) < r && Math.abs(it.z - z) < r && Math.hypot(it.x - x, it.z - z) < r && own(it.x, it.z, 0.5)) || null;
+  const GR = ctx.ground?.region || null;
+  const layerAt = (x, z) => { try { return GR?.layerAt?.(x, z) || null; } catch { return null; } };
+  /** base height: the street region surface (ground/region.js), else a site's walkable within 0.6 m of dflt, else dflt */
+  function groundAt(x, z, dflt) {
+    const L = layerAt(x, z); if (L && Number.isFinite(L.y)) return L.y;
+    try { const w = ctx.walkable?.heightAt?.(x, z, dflt + 0.6); if (Number.isFinite(w) && w > 0.005 && Math.abs(w - dflt) < 0.6) return w; } catch { /* no walkable */ }
+    return dflt;
+  }
+  /** poles stand on paving or planting, clear of ramps / aprons / kerbs (ground/region.js note): nudge up to 1.6 m */
+  function poleSpot(x, z, r = 0.3) {
+    const okAt = (px, pz) => { const L = layerAt(px, pz); return !L || ((L.kind === 'paving' || L.kind === 'planting') && !(L.wall !== null && L.wall < r)); };
+    if (okAt(x, z)) return [x, z];
+    for (const d of [0.4, 0.8, 1.2, 1.6]) for (let a = 0; a < 8; a++) {
+      const px = x + Math.cos(a * Math.PI / 4) * d, pz = z + Math.sin(a * Math.PI / 4) * d;
+      if (okAt(px, pz) && !banned(px, pz, 0.3) && geo.roadClear(px, pz) > 0.2) return [px, pz];
+    }
+    return [x, z];
+  }
+  const lampXZ = []; // every lamp drawn (duplicate test of the region pass)
+  // colliders: deferred from the ground up (S.circ / S.boxC); only items on a deck (space below) get a raised one now
+  const colC = (x, y, z, r, h) => { if (y > 2) ctx.colliders?.addCircle?.(x, z, r, y - 0.1, y + h, 6); else S.circ(x, z, r, y + h); };
+  const colB = (x, y, z, w, d, ry, h) => { if (y > 2) ctx.colliders?.addBox?.(x, z, w, d, ry, y - 0.1, y + h); else S.boxC(x, z, w, d, ry, y + h); };
+  /** a pole can stand at the survey point itself: drawn street paving / planting there (ground/region.js), no wall, no building */
+  const poleOK = (x, z) => { const L = layerAt(x, z); return !!L && (L.kind === 'paving' || L.kind === 'planting') && !(L.wall !== null && L.wall < 0.3) && !banned(x, z, 0.2); };
+  /** facing of a lamp: toward its street (region table road name) or the nearest road */
+  const faceRoad = (x, z, name = null) => {
+    const nr = (name && geo.nearestRoad(x, z, 30, (r) => r.name === name)) || geo.nearestRoad(x, z, 30);
+    return nr && nr.d > 0.05 && nr.excess < 12 ? Math.atan2(nr.px - x, nr.pz - z) : 0;
+  };
+  /** a lamp drawn by the region (no claims) */
+  function drawLamp(kind, x, y, z, ry, why, banner = null) {
+    const L = LAMP_INFO[kind] || LAMP_INFO.acorn, tall = kind === COBRA || kind === LED, bn = banner && kind === GOOSE;
+    furn.add(x, y, z, ry, bn ? [['gooseBN', R_LN], ['gooseF', R_LF]] : lampBands(kind)); glow.add(x, y, z, ry, glowBands(kind));
+    if (bn) { // same banner pairs as the legacy goose poles
+      const h = Math.abs(Math.round(x * 7 + z * 3)) % 4;
+      if (banner === 'mfa') { banners.push({ x, y, z, ry, design: [[4, 6, 7, 5][h], [5, 7, 4, 6][h]] }); stats.mfaBanner++; }
+      else { banners.push({ x, y, z, ry, design: [[0, 2, 0, 1][h], [3, 3, 0, 3][h]] }); stats.banner++; }
+    }
+    S.addLampHead(x + Math.sin(ry) * (L.arm || 0), y + L.lightY + (tall ? 0.2 : 0), z + Math.cos(ry) * (L.arm || 0), tall ? 1 : 0);
+    colC(x, y, z, kind === 'acorn2' ? 0.2 : kind === ACORN ? 0.18 : 0.15, tall ? 9 : 7);
+    lampXZ.push([x, z]); rgn.lamps[kind] = (rgn.lamps[kind] || 0) + 1;
+    if (why) rgn.added.push(['lamp-' + kind, r2(x), r2(z), r2(y), why]);
+  }
+  let cityT = null; // region table entry of the City light tryLamp is placing
+  /** legacy lamp in the region core: true = the region drew it (retyped) or nothing (rule lamp / site list / mask) */
+  function regionLamp(kind, x, y, z, ry, opts) {
+    if (!RG.ok) return false;
+    const src = opts.src || 'rule', e = src === 'city' ? cityT : null, nk = e ? e.kind : kind;
+    const [r0, h0] = REACH[kind] || REACH.acorn, [r1, h1] = REACH[nk] || REACH.acorn;
+    if (!own(x, z, Math.max(r0, r1), Math.max(h0, h1))) return false;
+    if (src !== 'city') { sup('lamp-' + kind + ' (' + src + ' rule)', x, z, 'rule lamp: region lamps are the City lights with photo-checked types'); return true; }
+    if (!e) return false;
+    if (masked(e.x, e.z, 'lamps')) { e.out = 'masked'; sup('lamp-' + kind, x, z, 'site mask (lamps)'); return true; }
+    const si = siteAt('lamp', e.x, e.z);
+    if (si) { e.out = 'site'; sup('lamp-' + kind, x, z, 'drawn from site list ' + si.set + ' ' + si.id); return true; }
+    // the legacy curb snap uses the road model's widths, which are coarse at junctions (L3946 at Parker St went 5 m): where
+    // the survey point itself is drawn paving / planting the pole stands there
+    const atCity = Math.hypot(x - e.x, z - e.z) > 0.5 && poleOK(e.x, e.z) && own(e.x, e.z, r1, h1);
+    if (nk === kind && !atCity) { e.out = 'kept'; rgn.kept.push(['lamp-' + kind, r2(x), r2(z)]); return false; }
+    e.out = nk === kind ? 'moved' : 'retyped';
+    let px = e.x, pz = e.z;
+    if (!atCity) { [px, pz] = poleSpot(x, z); if (!own(px, pz, r1, h1)) { px = x; pz = z; } } // a nudge must not leave the core
+    drawLamp(nk, px, groundAt(px, pz, y), pz, atCity && e.road ? faceRoad(px, pz, e.road) : ry, null, opts.banner || null);
+    rgn.retyped.push([kind + '>' + nk + (atCity ? ' (survey point)' : ''), r2(px), r2(pz), r2(Math.hypot(px - x, pz - z))]);
+    return true;
+  }
   // ================================================================== street lights
   function lampKind(x, z, r, median) {
     const n = r?.name || '';
@@ -124,13 +221,17 @@ export async function build(ctx, S) {
   }
   function addLamp(kind, x, y, z, ry, opts = {}) {
     if (dropAt(x, z)) { stats.dropped++; S.lampGrid.add(x, z); return; }   // keeps its spacing claim: no fill-in lamp next to it
-    furn.add(x, y, z, ry, opts.banner ? [['gooseBN', R_LN], ['gooseF', R_LF]] : lampBands(kind));
-    glow.add(x, y, z, ry, glowBands(kind));
-    const L = LAMP_INFO[kind];
-    S.addLampHead(x + Math.sin(ry) * L.arm, y + L.lightY + (kind === COBRA || kind === LED ? 0.2 : 0), z + Math.cos(ry) * L.arm, kind === COBRA || kind === LED ? 1 : 0);
-    S.lampGrid.add(x, z); geo.occupy(x, z, 0.7); S.circ(x, z, kind === ACORN ? 0.18 : 0.15, kind === COBRA || kind === LED ? 9 : 7);
+    const rg = regionLamp(kind, x, y, z, ry, opts); // west campus region: drawn there (photo type) or not at all; claims below unchanged
+    if (!rg) {
+      furn.add(x, y, z, ry, opts.banner ? [['gooseBN', R_LN], ['gooseF', R_LF]] : lampBands(kind));
+      glow.add(x, y, z, ry, glowBands(kind));
+      const L = LAMP_INFO[kind];
+      S.addLampHead(x + Math.sin(ry) * L.arm, y + L.lightY + (kind === COBRA || kind === LED ? 0.2 : 0), z + Math.cos(ry) * L.arm, kind === COBRA || kind === LED ? 1 : 0);
+      lampXZ.push([x, z]);
+    }
+    S.lampGrid.add(x, z); geo.occupy(x, z, 0.7); if (!rg) S.circ(x, z, kind === ACORN ? 0.18 : 0.15, kind === COBRA || kind === LED ? 9 : 7);
     stats[kind]++;
-    if (opts.banner) {
+    if (opts.banner && !rg) {
       const h = Math.abs(Math.round(x * 7 + z * 3)) % 4;
       if (opts.banner === 'mfa') { banners.push({ x, y, z, ry, design: [[4, 6, 7, 5][h], [5, 7, 4, 6][h]] }); stats.mfaBanner++; }
       else { banners.push({ x, y, z, ry, design: [[0, 2, 0, 1][h], [3, 3, 0, 3][h]] }); stats.banner++; }
@@ -146,7 +247,7 @@ export async function build(ctx, S) {
     const y = SW_Y + (p.h > 4 ? p.h - 0.75 : MAST_Y); // extension tube sits 0.75 m inside the mast top
     furn.add(p.x, y, p.z, ry, [['mastN', R_LN], ['mastF', R_LF]]); glow.add(p.x, y, p.z, ry, [['mastGN', R_LN], ['mastGF', R_LF]]);
     S.addLampHead(p.x + Math.sin(ry) * 2.35, y + 2.55, p.z + Math.cos(ry) * 2.35, 1);
-    S.lampGrid.add(p.x, p.z); stats.mastLum++;
+    S.lampGrid.add(p.x, p.z); stats.mastLum++; lampXZ.push([p.x, p.z]);
   }
   // ---- Green Line reservation (Huntington median: MFA, west of Parker): Boston post-top lamps on the verge beside the
   // tracks. greenline-track exposes ctx.greenline.verge (polylines [[x,z],...]) and platform outlines; until it does,
@@ -218,7 +319,7 @@ export async function build(ctx, S) {
     const y = median ? 0.2 : yAt(px, pz);
     const huntSide = nr?.r?.name === 'Huntington Avenue' && !median && kind === GOOSE;
     const mfaSide = huntSide && px < -300 && px > -720 && ctx.footprints.nearestWall(px, pz, 45, (b) => /Museum of Fine Arts/i.test(b.name || ''));
-    addLamp(kind, px, y, pz, ry, { banner: mfaSide ? 'mfa' : huntSide && px > BANNER_X[0] && px < BANNER_X[1] });
+    addLamp(kind, px, y, pz, ry, { banner: mfaSide ? 'mfa' : huntSide && px > BANNER_X[0] && px < BANNER_X[1], src });
     return true;
   };
   // ---- Leon St (pano 1478939990838726 + 2023 ortho): black post-top lanterns at the west curb ~22 m apart and black
@@ -231,8 +332,11 @@ export async function build(ctx, S) {
       if ((!lastL || Math.hypot(lastL[0] - lx, lastL[1] - lz) > 21) && !banned(lx, lz, 0.4) && geo.junctionDist(lx, lz).d > 2 && S.crossClear(lx, lz) > 1.2 && geo.free(lx, lz, 0.4)) {
         const ry = Math.atan2(c.nx, c.nz);
         if (dropAt(lx, lz)) { stats.dropped++; S.lampGrid.add(lx, lz); continue; }
-        furn.add(lx, SW_Y, lz, ry, lampBands('lantern')); glow.add(lx, SW_Y, lz, ry, glowBands('lantern'));
-        S.addLampHead(lx, SW_Y + 4.05, lz, 0); S.lampGrid.add(lx, lz); geo.occupy(lx, lz, 0.7); S.circ(lx, lz, 0.15, 5);
+        // region: Leon St lamps are acorns (pano 1478939990838726), placed from the City table; the rule keeps its claims
+        const rgL = own(lx, lz, REACH.lantern[0], REACH.lantern[1]);
+        if (!rgL) { furn.add(lx, SW_Y, lz, ry, lampBands('lantern')); glow.add(lx, SW_Y, lz, ry, glowBands('lantern')); S.addLampHead(lx, SW_Y + 4.05, lz, 0); lampXZ.push([lx, lz]); }
+        else sup('lantern (Leon St rule)', lx, lz, 'Leon St lamps are acorns: City table');
+        S.lampGrid.add(lx, lz); geo.occupy(lx, lz, 0.7); if (!rgL) S.circ(lx, lz, 0.15, 5);
         lastL = [lx, lz]; stats.lantern++;
       }
       // lawn edge = outer sidewalk edge where the far side is lawn
@@ -263,7 +367,13 @@ export async function build(ctx, S) {
     }
     console.log(`[lamps-furniture] S.signalPoles: ${SP.length} poles, ${masts.length} masts, ${stats.mastLum} mast luminaires at ` + JSON.stringify(mastUsed.map(([x, z]) => [+x.toFixed(1), +z.toFixed(1)])));
   } else console.warn('[lamps-furniture] S.signalPoles is empty: no mast luminaires and no pole merge this build');
-  for (let i = 0; i < D.LIGHTS.length; i += 2) tryLamp(dm(D.LIGHTS[i]), dm(D.LIGHTS[i + 1]), 'city');
+  for (let i = 0; i < D.LIGHTS.length; i += 2) {
+    const e = LT.get(D.LIGHTS[i] + ',' + D.LIGHTS[i + 1]) || null, s0 = stats.dropAtSignal, d0 = stats.dropped;
+    cityT = e;
+    tryLamp(dm(D.LIGHTS[i]), dm(D.LIGHTS[i + 1]), 'city');
+    if (e && !e.out) e.out = stats.dropAtSignal > s0 ? 'signal' : stats.dropped > d0 ? 'drop' : 'none'; // not drawn by the legacy flow
+  }
+  cityT = null;
   console.log('[lamps-furniture] reservation lamps (verge ' + vergeLines.length + ' strips, ' + catPoles.length + ' catenary poles): ' + JSON.stringify(glPts));
   // OSM-mapped lamps the city layer lacks (parks, private ways)
   for (const [x, z] of ctx.data.lamps) if (Math.hypot(x, z) < 1200 && !S.lampGrid.near(x, z, 8)) tryLamp(x, z, 'osm');
@@ -292,14 +402,15 @@ export async function build(ctx, S) {
       // lamp
       if (!S.lampGrid.near(x, z, 22)) {
         const lx = x + nx * (hw + 0.5), lz = z + nz * (hw + 0.5);
-        if (S.okProp(lx, lz, 0.8, { road: 1.0, wall: 1.0, cross: 0 })) { addLamp(ACORN, lx, yAt(lx, lz), lz, Math.atan2(-nx, -nz)); return; }
+        if (S.okProp(lx, lz, 0.8, { road: 1.0, wall: 1.0, cross: 0 })) { addLamp(ACORN, lx, yAt(lx, lz), lz, Math.atan2(-nx, -nz), { src: 'walk' }); return; }
       }
       // bench facing the path
       if (pi % 5 === 2 && !S.benchGrid.near(x, z, park ? 16 : 24)) {
         const bx = x + nx * (hw + 0.75), bz = z + nz * (hw + 0.75), ry = Math.atan2(-nx, -nz);
         if (S.okProp(bx, bz, 1.1, { road: 1.5, wall: 1.0, cross: 0 }) && !S.badArea(bx, bz)) {
-          furn.add(bx, yAt(bx, bz), bz, ry, [['bench', 45], ['benchF', 120]]);
-          geo.occupy(bx, bz, 1.1); S.boxC(bx, bz, 1.85, 0.6, ry, 0.9); S.benchGrid.add(bx, bz); stats.bench++; return;
+          const rgB = own(bx, bz, 1.1, 1);
+          if (!rgB) furn.add(bx, yAt(bx, bz), bz, ry, [['bench', 45], ['benchF', 120]]); else sup('bench (walk rule)', bx, bz, 'no photo evidence');
+          geo.occupy(bx, bz, 1.1); if (!rgB) S.boxC(bx, bz, 1.85, 0.6, ry, 0.9); S.benchGrid.add(bx, bz); stats.bench++; return;
         }
       }
       // BigBelly pair on campus walks
@@ -310,7 +421,7 @@ export async function build(ctx, S) {
         // the walk, same facing, on the walk surface (the one at (-101.5, 406.4): 0.66 m deep, it ends 0.5 m short of
         // the centre line and 0.1 m from the bed kerb)
         if (RYD_BEDS.some((p) => geo.pip(bx, bz, p))) { bx -= nx; bz -= nz; by = PATH_Y; }
-        if (S.okProp(bx, bz, 1.0, { road: 1.0, wall: 0.8, cross: 0 })) addBelly(bx, bz, ry, by);
+        if (S.okProp(bx, bz, 1.0, { road: 1.0, wall: 0.8, cross: 0 })) addBelly(bx, bz, ry, by, 'walk');
       }
     });
   }
@@ -320,15 +431,16 @@ export async function build(ctx, S) {
     if (S.lampGrid.near(lx, lz, 24) || !inCampus(lx, lz)) continue;
     if (geo.junctionDist(lx, lz).d < 2 || S.crossClear(lx, lz) < 1.5) continue;
     if (!S.okProp(lx, lz, 0.6, { road: 0.3, wall: 1.0, cross: 0 })) continue;
-    addLamp(lampKind(lx, lz, c.r, false) === LED ? LED : ACORN, lx, yAt(lx, lz), lz, Math.atan2(c.nx, c.nz));
+    addLamp(lampKind(lx, lz, c.r, false) === LED ? LED : ACORN, lx, yAt(lx, lz), lz, Math.atan2(c.nx, c.nz), { src: 'side' });
   }
   G(furn, 'bench', M.bench); G(furn, 'benchF', M.benchFar);
 
   // ================================================================== bins, hydrants, meters (real positions)
   G(furn, 'belly', M.bigBellyPair); G(furn, 'bellyF', M.bigBellyFar);
-  function addBelly(x, z, ry, y = yAt(x, z)) {
-    furn.add(x, y, z, ry, [['belly', 50], ['bellyF', 140]]);
-    geo.occupy(x, z, 1.0); S.boxC(x, z, 1.4, 0.7, ry, 1.3); S.binGrid.add(x, z); stats.belly++;
+  function addBelly(x, z, ry, y = yAt(x, z), src = 'data') {
+    const rg = own(x, z, 0.9, 1.4) && (src === 'walk' || masked(x, z, 'dataset'));
+    if (!rg) furn.add(x, y, z, ry, [['belly', 50], ['bellyF', 140]]); else sup('bigbelly pair (' + src + ')', x, z, src === 'walk' ? 'no photo evidence' : 'site mask (dataset)');
+    geo.occupy(x, z, 1.0); if (!rg) S.boxC(x, z, 1.4, 0.7, ry, 1.3); S.binGrid.add(x, z); stats.belly++;
   }
   /** snap a curb-side point: returns {x,z,ry (+z = toward road), r} or null. off = metres from the carriageway edge */
   function curbSnap(x, z, off, maxOff = 5) {
@@ -361,15 +473,17 @@ export async function build(ctx, S) {
     const fx = HYD_FIX[`${dm(D.HYDRANTS[i])},${dm(D.HYDRANTS[i + 1])}`];
     const c = curbSnap(...(fx?.to || [dm(D.HYDRANTS[i]), dm(D.HYDRANTS[i + 1])]), 0.5, 6);
     if (!c || banned(c.x, c.z, 0.2) || geo.railClear(c.x, c.z) < 2.5 || !geo.free(c.x, c.z, 0.35)) continue;
-    furn.add(c.x, yAt(c.x, c.z), c.z, c.ry, fx?.k === 'K' ? [['hydK', 45], ['hydKF', 110]] : [[i % 6 < 4 ? 'hydS' : 'hydR', 45], ['hydF', 110]]);
-    geo.occupy(c.x, c.z, 0.5); S.circ(c.x, c.z, 0.2, 1); S.hydGrid.add(c.x, c.z); stats.hydrant++;
+    const rgH = own(c.x, c.z, 0.4, 1) && masked(c.x, c.z, 'dataset');
+    if (!rgH) furn.add(c.x, yAt(c.x, c.z), c.z, c.ry, fx?.k === 'K' ? [['hydK', 45], ['hydKF', 110]] : [[i % 6 < 4 ? 'hydS' : 'hydR', 45], ['hydF', 110]]); else sup('hydrant', c.x, c.z, 'site mask (dataset)');
+    geo.occupy(c.x, c.z, 0.5); if (!rgH) S.circ(c.x, c.z, 0.2, 1); S.hydGrid.add(c.x, c.z); stats.hydrant++;
   }
   G(furn, 'meter', M.meter); G(furn, 'meterF', M.meterFar); G(furn, 'kiosk', M.kiosk); G(furn, 'kioskF', M.meterFar);
   for (const [arr, kind] of [[D.METERS, 'meter'], [D.KIOSKS, 'kiosk']]) for (let i = 0; i < arr.length; i += 2) {
     const c = curbSnap(dm(arr[i]), dm(arr[i + 1]), kind === 'meter' ? 0.45 : 0.7, 3.5);
     if (!c || c.far || banned(c.x, c.z, 0.4) || geo.railClear(c.x, c.z) < 2.5 || !geo.free(c.x, c.z, 0.25)) continue;
-    furn.add(c.x, SW_Y, c.z, c.ry + Math.PI, kind === 'meter' ? [['meter', 40], ['meterF', 90]] : [['kiosk', 50], ['kioskF', 110]]);
-    geo.occupy(c.x, c.z, 0.3); S.circ(c.x, c.z, kind === 'meter' ? 0.08 : 0.3, 1.5); S.meterGrid.add(c.x, c.z); stats[kind]++;
+    const rgM = own(c.x, c.z, 0.4, 1.6) && masked(c.x, c.z, 'dataset');
+    if (!rgM) furn.add(c.x, SW_Y, c.z, c.ry + Math.PI, kind === 'meter' ? [['meter', 40], ['meterF', 90]] : [['kiosk', 50], ['kioskF', 110]]); else sup(kind, c.x, c.z, 'site mask (dataset)');
+    geo.occupy(c.x, c.z, 0.3); if (!rgM) S.circ(c.x, c.z, kind === 'meter' ? 0.08 : 0.3, 1.5); S.meterGrid.add(c.x, c.z); stats[kind]++;
   }
 
   // ================================================================== bike racks (NEU campus map), Huntington hitches
@@ -390,14 +504,17 @@ export async function build(ctx, S) {
     const x = dm(D.RACKS[i]), z = dm(D.RACKS[i + 1]), [key, unit, per] = RACK[D.RACKS[i + 2]] || RACK[0];
     const n = Math.max(1, Math.min(14, Math.ceil(D.RACKS[i + 3] / per)));
     const { ax, az, ry } = rackAxis(x, z);
+    // region: a site list rack at the same spot is the same rack (drawn from the site list); a dataset mask drops it
+    const siR = own(x, z, (n * unit) / 2 + 0.3, 1) ? siteAt('rack', x, z) : null, rgR = !!siR || (own(x, z, (n * unit) / 2 + 0.3, 1) && !!masked(x, z, 'dataset'));
+    if (rgR) sup('rack ' + key + ' x' + n, x, z, siR ? 'drawn from site list ' + siR.set + ' ' + siR.id : 'site mask (dataset)');
     let placed = 0;
     for (let k = 0; k < n; k++) {
       const o = (k - (n - 1) / 2) * unit, px = x + ax * o, pz = z + az * o;
       if (banned(px, pz, 0.25) || geo.roadClear(px, pz) < 0.4 || geo.railClear(px, pz) < 2.5 || !geo.free(px, pz, 0.3)) continue;
-      furn.add(px, yAt(px, pz), pz, ry, [[key, 45], [key + 'F', 110]]);
+      if (!rgR) furn.add(px, yAt(px, pz), pz, ry, [[key, 45], [key + 'F', 110]]);
       geo.occupy(px, pz, unit * 0.5); placed++;
     }
-    if (placed) { S.boxC(x, z, n * unit, 0.3, ry, 0.9); S.rackGrid.add(x, z); stats.rack++; }
+    if (placed) { if (!rgR) S.boxC(x, z, n * unit, 0.3, ry, 0.9); S.rackGrid.add(x, z); stats.rack++; }
   }
   // post-and-ring hitches along the Huntington campus sidewalks (station-ne refs): one every ~24 m near the curb
   {
@@ -408,8 +525,9 @@ export async function build(ctx, S) {
       const key = c.r; const l = last.get(key);
       if (l && Math.hypot(l[0] - hx, l[1] - hz) < 24) continue;
       if (banned(hx, hz, 0.8) || S.crossClear(hx, hz) < 2 || geo.junctionDist(hx, hz).d < 4 || !geo.free(hx, hz, 0.6)) continue;
-      furn.add(hx, SW_Y, hz, Math.atan2(c.ux, c.uz), [['hitch', 40], ['hitchF', 90]]);
-      geo.occupy(hx, hz, 0.6); S.circ(hx, hz, 0.06, 1); last.set(key, [hx, hz]); stats.hitch++;
+      const rgT = own(hx, hz, 0.5, 1);
+      if (!rgT) furn.add(hx, SW_Y, hz, Math.atan2(c.ux, c.uz), [['hitch', 40], ['hitchF', 90]]); else sup('hitch (Huntington rule)', hx, hz, 'no photo evidence');
+      geo.occupy(hx, hz, 0.6); if (!rgT) S.circ(hx, hz, 0.06, 1); last.set(key, [hx, hz]); stats.hitch++;
     }
   }
 
@@ -423,6 +541,7 @@ export async function build(ctx, S) {
     const x = dm(xd), z = dm(zd);
     if (Math.hypot(x, z) > 1200) { bbLog.push([nm, x, z, 'outside the 1.2 km streetscape radius']); continue; }
     if (S.inKeepOut(x, z)) { bbLog.push([nm, x, z, 'GBFS point inside ctx.siteKeepOut']); continue; }
+    if (RG.ok && (RD.BB_ROWS || []).some((b) => b && b.name === nm) && own(x, z, 1, 2.5)) { bbLog.push([nm, x, z, 'photo-pinned region row (region pass)']); continue; }
     // nearest curb sample => row along the curb
     let best = null, bd = 30;
     for (const c of S.sideSamples) { const d = Math.hypot(c.ex - x, c.ez - z); if (d < bd) { bd = d; best = c; } }
@@ -479,16 +598,18 @@ export async function build(ctx, S) {
       continue;
     }
     const filled = (k) => ((k * 7 + n) % 10) < 6;
+    const rgD = own(cx + ux * shift, cz + uz * shift, len / 2 + 1.5, 2.3) && !!masked(cx + ux * shift, cz + uz * shift, 'dataset');
+    if (rgD) sup('bluebikes ' + nm, cx, cz, 'site mask (dataset)');
     for (let k = 0; k < n; k++) {
       const o = (k - (n - 1) / 2) * M.BB_SPACING + shift, px = cx + ux * o, pz = cz + uz * o;
       const f = filled(k);
-      furn.add(px, y, pz, ryB, [[f ? 'bbB' : 'bbE', 50], [f ? 'bbBF' : 'bbEF', 150]]);
+      if (!rgD) furn.add(px, y, pz, ryB, [[f ? 'bbB' : 'bbE', 50], [f ? 'bbBF' : 'bbEF', 150]]);
       geo.occupy(px, pz, 0.7);
       stats.bbDocks++;
     }
     const ko = -(len / 2 + 0.6) + shift, kx = cx + ux * ko, kz = cz + uz * ko;
-    if (hasK || cap >= 15) { furn.add(kx, y, kz, ryB, [['bbK', 60], ['bbKF', 200]]); geo.occupy(kx, kz, 0.6); S.circ(kx, kz, 0.3, 2.2); }
-    S.boxC(cx + ux * shift + nx * -0.3, cz + uz * shift + nz * -0.3, len, 1.4, Math.atan2(-uz, ux), 1.1);
+    if (hasK || cap >= 15) { if (!rgD) furn.add(kx, y, kz, ryB, [['bbK', 60], ['bbKF', 200]]); geo.occupy(kx, kz, 0.6); if (!rgD) S.circ(kx, kz, 0.3, 2.2); }
+    if (!rgD) S.boxC(cx + ux * shift + nx * -0.3, cz + uz * shift + nz * -0.3, len, 1.4, Math.atan2(-uz, ux), 1.1);
     if (fix) { // footprint for roads-markings (green track trim): posts line .. bike tails, 0.4 m margin
       const c = [];
       for (const [o, d] of [[-len / 2 - 1.2, -0.4], [len / 2 + 0.4, -0.4], [len / 2 + 0.4, 2.2], [-len / 2 - 1.2, 2.2]]) c.push('(' + (cx + ux * o - nx * d).toFixed(1) + ',' + (cz + uz * o - nz * d).toFixed(1) + ')');
@@ -504,6 +625,7 @@ export async function build(ctx, S) {
   // reference-checked moves [x, z] -> along-street shift (m): the campus-map point in front of Cullinane Hall's
   // St Botolph door (photos show no pole there; research/buildings/cullinane-hall) moves 7.6 m east along the street (clear of the door, x≈216), then out to the curb edge.
   const PHONE_SHIFT = { '208.9,-56': 7.6 };
+  const dsPhones = []; // dataset phones drawn (a site list phone at the same spot is the same phone)
   for (let i = 0; i < D.PHONES.length; i += 3) {
     let x = dm(D.PHONES[i]), z = dm(D.PHONES[i + 1]);
     const wall = D.PHONES[i + 2] === 1, sh = PHONE_SHIFT[`${x},${z}`];
@@ -519,16 +641,17 @@ export async function build(ctx, S) {
     }
     if (S.inKeepOut(x, z)) continue;
     const w = wall ? ctx.footprints.nearestWall(x, z, 4) : null;
+    const rgP = own(x, z, 0.5, 3) && !!masked(x, z, 'dataset');
     if (w) { // on the facade, facing out (back of the box on the wall)
       const px = w.px + w.nx * 0.02, pz = w.pz + w.nz * 0.02;
-      furn.add(px, 0.15, pz, w.angle, [['phW', 45]]); glow.add(px, 0.15, pz, w.angle, [['phWG', 300]]);
+      if (!rgP) { furn.add(px, 0.15, pz, w.angle, [['phW', 45]]); glow.add(px, 0.15, pz, w.angle, [['phWG', 300]]); dsPhones.push([x, z]); } else sup('phone (wall)', px, pz, 'site mask (dataset)');
       stats.phone++; continue;
     }
     if (geo.inBuilding(x, z, 0.3) || geo.roadClear(x, z) < 0.3 || !geo.free(x, z, 0.3)) continue;
     const a = rackAxis(x, z), y = yAt(x, z);
     const f = geo.nearestFoot(x, z, null, 10); const ry = f ? Math.atan2(f.px - x, f.pz - z) : a.ry;
-    furn.add(x, y, z, ry, [['phT', 60], ['phTF', 260]]); glow.add(x, y, z, ry, [['phTG', 60], ['phTGF', 450]]);
-    geo.occupy(x, z, 0.5); S.boxC(x, z, 0.35, 0.35, ry, 2.8); stats.phone++;
+    if (!rgP) { furn.add(x, y, z, ry, [['phT', 60], ['phTF', 260]]); glow.add(x, y, z, ry, [['phTG', 60], ['phTGF', 450]]); dsPhones.push([x, z]); } else sup('phone (tower)', x, z, 'site mask (dataset)');
+    geo.occupy(x, z, 0.5); if (!rgP) S.boxC(x, z, 0.35, 0.35, ry, 2.8); stats.phone++;
   }
   G(furn, 'repair', M.repairStation); G(furn, 'compost', M.compostBin);
   for (const [arr, key, r] of [[D.REPAIR, 'repair', 0.5], [D.COMPOST, 'compost', 0.7]]) for (let i = 0; i < arr.length; i += 2) {
@@ -536,7 +659,9 @@ export async function build(ctx, S) {
     if (banned(x, z, 0.3) || geo.roadClear(x, z) < 0.3 || !geo.free(x, z, r)) continue;
     const a = rackAxis(x, z);
     const f = geo.nearestFoot(x, z, null, 10); const ry = f ? Math.atan2(f.px - x, f.pz - z) : a.ry;
-    furn.add(x, yAt(x, z), z, ry, [[key, 70]]); geo.occupy(x, z, r + 0.2); S.boxC(x, z, r * 1.6, r * 1.3, ry, 1.3); stats[key]++;
+    const rgC = own(x, z, r + 0.3, 1.4) && masked(x, z, 'dataset');
+    if (!rgC) furn.add(x, yAt(x, z), z, ry, [[key, 70]]); else sup(key, x, z, 'site mask (dataset)');
+    geo.occupy(x, z, r + 0.2); if (!rgC) S.boxC(x, z, r * 1.6, r * 1.3, ry, 1.3); stats[key]++;
   }
 
   // ================================================================== bollards at campus path / street junctions, news boxes, utility boxes
@@ -556,7 +681,9 @@ export async function build(ctx, S) {
       for (let k = 0; k < n; k++) {
         const o = (k - (n - 1) / 2) * 1.5, x = bx - uz * o, z = bz + ux * o;
         if (banned(x, z, 0.3) || !geo.free(x, z, 0.3)) continue;
-        furn.add(x, SW_Y, z, 0, [['bollard', 45], ['bollardF', 100]]); geo.occupy(x, z, 0.3); S.circ(x, z, 0.12, 1); stats.bollard++;
+        const rgJ = own(x, z, 0.3, 1);
+        if (!rgJ) furn.add(x, SW_Y, z, 0, [['bollard', 45], ['bollardF', 100]]); else sup('bollard (path end rule)', x, z, 'no photo evidence');
+        geo.occupy(x, z, 0.3); if (!rgJ) S.circ(x, z, 0.12, 1); stats.bollard++;
       }
     }
   }
@@ -570,23 +697,298 @@ export async function build(ctx, S) {
       if ((nm === 'Huntington Avenue' || nm === 'Massachusetts Avenue') && c.sw >= 3.2 && jd > 3 && jd < 14 && !lastNews.some(([x, z]) => Math.hypot(x - c.x, z - c.z) < 180)) {
         const bx = c.ex - c.nx * 0.65, bz = c.ez - c.nz * 0.65, ry = Math.atan2(-c.nx, -c.nz);
         if (!banned(bx, bz, 1.0) && S.crossClear(bx, bz) > 2 && geo.free(bx, bz, 1.2)) {
-          furn.add(bx, SW_Y, bz, ry, [['news', 50], ['newsF', 120]]); geo.occupy(bx, bz, 1.2); S.boxC(bx, bz, 1.5, 0.5, ry, 1.1); lastNews.push([bx, bz]); stats.news++; continue;
+          const rgN = own(bx, bz, 0.9, 1.3);
+          if (!rgN) furn.add(bx, SW_Y, bz, ry, [['news', 50], ['newsF', 120]]); else sup('news boxes (rule)', bx, bz, 'no photo evidence');
+          geo.occupy(bx, bz, 1.2); if (!rgN) S.boxC(bx, bz, 1.5, 0.5, ry, 1.1); lastNews.push([bx, bz]); stats.news++; continue;
         }
       }
       if (/Avenue|Boulevard|Street/.test(nm) && c.sw >= 3 && jd > 6 && !lastBox.some(([x, z]) => Math.hypot(x - c.x, z - c.z) < 260)) {
         const bx = c.ex - c.nx * 0.7, bz = c.ez - c.nz * 0.7, ry = Math.atan2(-c.nx, -c.nz);
         if (!banned(bx, bz, 0.8) && S.crossClear(bx, bz) > 2 && geo.free(bx, bz, 1.0)) {
-          furn.add(bx, SW_Y, bz, ry, [['ubox', 50], ['uboxF', 130]]); geo.occupy(bx, bz, 1.0); S.boxC(bx, bz, 1.0, 0.6, ry, 1.5); lastBox.push([bx, bz]); stats.ubox++;
+          const rgU = own(bx, bz, 0.7, 1.6);
+          if (!rgU) furn.add(bx, SW_Y, bz, ry, [['ubox', 50], ['uboxF', 130]]); else sup('utility box (rule)', bx, bz, 'no photo evidence');
+          geo.occupy(bx, bz, 1.0); if (!rgU) S.boxC(bx, bz, 1.0, 0.6, ry, 1.5); lastBox.push([bx, bz]); stats.ubox++;
         }
       }
     }
   }
+
+  // ================================================================== west campus region pass (photo lists, site lists)
+  // Draws, inside the region core only: the City lights the legacy flow did not draw (region-data.js LAMPS, photo type),
+  // the photo lamps missing from the City layer (EXTRA), the hand furniture list (ITEMS), the photo-pinned Bluebikes
+  // rows (BB_ROWS) and the site lists (sites.js). New geometry keys only; no claims (greenery and later modules see
+  // the legacy occupancy unchanged).
+  function regionPass() {
+    const WS = 0xe9e7e0, WF = 0xd3d2cc, AL = 0xb9bdc1, ALD = 0x8d9296;
+    G(furn, 'benchW', () => M.benchSlat(WS, WF)); G(furn, 'benchWF', () => M.benchSlatFar(WS));
+    G(furn, 'benchM', () => M.benchSlat(AL, ALD, true)); G(furn, 'benchMF', () => M.benchSlatFar(AL));
+    G(furn, 'can', M.litterCan); G(furn, 'canR', M.litterCanRound); G(furn, 'canF', M.litterCanFar);
+    // all-black twin compactor: the BigBelly pair with both bodies (green trash, blue recycling) turned black
+    const blacken = (g) => {
+      if (!g?.attributes?.color) return null;
+      const o = g.clone(), c = o.attributes.color;
+      for (let i = 0; i < c.count; i++) { const r = c.getX(i), gg = c.getY(i), b = c.getZ(i); if (b > r + 0.08 || (gg > r + 0.03 && gg >= b)) c.setXYZ(i, 0.03, 0.032, 0.035); }
+      return o;
+    };
+    G(furn, 'bellyK', () => blacken(PG.furn.get('belly') || M.bigBellyPair()) || M.bigBellyPair());
+    G(furn, 'bellyKF', () => blacken(PG.furn.get('bellyF') || M.bigBellyFar()) || M.bigBellyFar());
+    G(furn, 'planter', M.planterBox);
+    G(furn, 'bolL', M.bollardLight); G(furn, 'bolLF', M.bollardLightFar); G(glow, 'bolLG', M.bollardLightGlow);
+    const ADK = [0x3f7f4a, 0x2f5f9f, 0xd8772a, 0xeeeeea]; // green, blue, orange, white (West Village lawns)
+    ADK.forEach((c, i) => { G(furn, 'adk' + i, () => M.adirondack(c)); G(furn, 'adkF' + i, () => M.adirondackFar(c)); });
+    G(furn, 'bbMap', M.bbMapBoard);
+    // type -> near key, far key, near r, far r, collider ['c', r, h] | ['b', w, d, h], reach (m) for the core test
+    const TY = {
+      bench: ['bench', 'benchF', 45, 120, ['b', 1.85, 0.6, 0.9], 1.0], 'bench-white': ['benchW', 'benchWF', 45, 120, ['b', 1.85, 0.6, 0.9], 1.0],
+      'bench-metal': ['benchM', 'benchMF', 45, 120, ['b', 1.85, 0.65, 0.9], 1.0],
+      can: ['can', 'canF', 40, 100, ['c', 0.33, 1.0], 0.4], 'can-round': ['canR', 'canF', 40, 100, ['c', 0.31, 1.0], 0.4],
+      'bigbelly-pair': ['belly', 'bellyF', 50, 140, ['b', 1.4, 0.7, 1.3], 0.8], 'bigbelly-black': ['bellyK', 'bellyKF', 50, 140, ['b', 1.4, 0.7, 1.3], 0.8],
+      planter: ['planter', null, 80, 0, ['b', 1.2, 1.2, 0.75], 0.9], bollard: ['bollard', 'bollardF', 45, 100, ['c', 0.12, 1.0], 0.2],
+      'bollard-light': ['bolL', 'bolLF', 60, 140, ['c', 0.12, 1.0], 0.2], adirondack: ['adk', 'adkF', 40, 90, ['b', 0.7, 0.9, 1.0], 0.6],
+      'phone-tower': ['phT', 'phTF', 60, 260, ['b', 0.35, 0.35, 2.8], 0.3],
+    };
+    const GAP = { bench: 2.4, 'bench-white': 2.4, 'bench-metal': 2.4, can: 1.6, 'can-round': 1.6, 'bollard-light': 4.5, bollard: 1.6, adirondack: 1.2, planter: 1.8 };
+    const reachOf = (t) => (t.startsWith('lamp-') ? REACH[t.slice(5)] || REACH.acorn : t.startsWith('rack-') ? [2.6, 1.2] : t === 'phone-wall' ? [0.5, 2] : [TY[t]?.[5] ?? 1, 3]);
+    const skip = (t, x, z, why) => rgn.skipped.push([t, r2(x), r2(z), why]);
+    const lampNear = (x, z, r) => lampXZ.some(([a, b]) => Math.abs(a - x) < r && Math.abs(b - z) < r && Math.hypot(a - x, b - z) < r);
+    const clear = (x, z, r) => {
+      if (banned(x, z, 0.1)) return 'inside a building';
+      if (geo.roadClear(x, z) < 0.3) return 'on a carriageway';
+      for (const it of furn.items) if (Math.abs(it.x - x) < r + 0.6 && Math.abs(it.z - z) < r + 0.6 && Math.hypot(it.x - x, it.z - z) < r + 0.35) return 'another item within ' + (r + 0.35).toFixed(1) + ' m';
+      return null;
+    };
+    const footAxis = (x, z) => { const f = geo.nearestFoot(x, z, null, 12); if (!f?.s) return null; const s = f.s, L = Math.hypot(s.bx - s.ax, s.bz - s.az) || 1; return [(s.bx - s.ax) / L, (s.bz - s.az) / L, f]; };
+    const faceWalk = (x, z) => {
+      const f = geo.nearestFoot(x, z, null, 12);
+      if (f && Math.hypot(f.px - x, f.pz - z) > 0.05) return Math.atan2(f.px - x, f.pz - z);
+      const nr = geo.nearestRoad(x, z, 30); return nr && nr.d > 0.05 ? Math.atan2(nr.px - x, nr.pz - z) : 0;
+    };
+    const hash = (x, z) => Math.abs(Math.round(x * 13.7 + z * 7.3)) % 997;
+    function putItem(t, x, z, y, ry, why) {
+      const d = TY[t]; if (!d) return skip(t, x, z, 'no model');
+      const n = t === 'adirondack' ? d[0] + (hash(x, z) % 4) : d[0], f = t === 'adirondack' ? d[1] + (hash(x, z) % 4) : d[1];
+      const bands = [[n, d[2]]]; if (f) bands.push([f, d[3]]);
+      furn.add(x, y, z, ry, bands);
+      if (t === 'bollard-light') glow.add(x, y, z, ry, [['bolLG', 140]]);
+      if (t === 'phone-tower') glow.add(x, y, z, ry, [['phTG', 60], ['phTGF', 450]]);
+      const c = d[4]; if (c[0] === 'c') colC(x, y, z, c[1], c[2]); else colB(x, y, z, c[1], c[2], ry, c[3]);
+      rgn.added.push([t, r2(x), r2(z), r2(y), why]);
+    }
+    // racks: unit by unit with the dataset racks' rules (no unit inside a building, on a carriageway, at the tracks or on
+    // a trunk), so a site rack is drawn wherever the dataset rack it replaces was
+    function putRack(t, x, z, y, ry, spaces, why) {
+      const ri = { 'rack-hoop': 0, 'rack-wave': 1, 'rack-hitch': 2, 'rack-grid': 3 }[t] ?? 0, [key, unit, per] = RACK[ri];
+      const n = Math.max(1, Math.min(14, spaces ? Math.ceil(spaces / per) : ri === 0 ? 3 : 1)), ax = Math.cos(ry), az = -Math.sin(ry);
+      const unitOK = (px, pz) => !(banned(px, pz, 0.25) || geo.roadClear(px, pz) < 0.4 || geo.railClear(px, pz) < 2.5 || trunkNear(px, pz, 0.5));
+      const units = (cx, cz) => { const u = []; for (let k = 0; k < n; k++) { const o = (k - (n - 1) / 2) * unit, px = cx + ax * o, pz = cz + az * o; if (unitOK(px, pz)) u.push([px, pz]); } return u; };
+      let cx = x, cz = z, u = units(x, z), shift = 0;
+      if (u.length < n) { // listed on the wall line (footprints differ by a few dm): step the row out from the wall, <= 1.5 m
+        const w = ctx.footprints?.nearestWall?.(x, z, 3);
+        if (w && Number.isFinite(w.nx) && Number.isFinite(w.nz)) for (const s of [0.5, 1.0, 1.5]) {
+          const v = units(x + w.nx * s, z + w.nz * s);
+          if (v.length > u.length) { u = v; cx = x + w.nx * s; cz = z + w.nz * s; shift = s; if (v.length === n) break; }
+        }
+      }
+      if (!u.length) return skip(t + ' x' + n, x, z, why + ': every unit inside a building / on a carriageway / on a trunk');
+      for (const [px, pz] of u) furn.add(px, y, pz, ry, [[key, 45], [key + 'F', 110]]);
+      colB(cx, y, cz, n * unit, 0.3, ry, 0.9);
+      rgn.added.push([t + ' x' + u.length + (u.length < n ? ' of ' + n : ''), r2(cx), r2(cz), r2(y), why + (shift ? ' (row stepped ' + shift + ' m out from the wall)' : '')]);
+    }
+    const tableAt = (x, z, r) => { let b = null, bd = r; for (const e of LT.values()) { const d = Math.hypot(e.x - x, e.z - z); if (d < bd) { bd = d; b = e; } } return b; };
+    // tree trunks (site claims ctx.treeClaims / ctx.siteTrees, greenery data): furniture steps off them (spotFor)
+    const trunks = [];
+    try {
+      for (const c of Array.isArray(ctx.treeClaims) ? ctx.treeClaims : []) for (const t of Array.isArray(c?.trees) ? c.trees : []) if (Number.isFinite(t?.x) && Number.isFinite(t?.z)) trunks.push([t.x, t.z]);
+      for (const t of Array.isArray(ctx.siteTrees) ? ctx.siteTrees : []) if (Number.isFinite(t?.x) && Number.isFinite(t?.z)) trunks.push([t.x, t.z]);
+      // greenery data (read-only): BPRD inventory trees and west campus LiDAR trunks in the region box, except those greenery
+      // hides for a site claim (trunk inside a claim polygon; west campus: claimed LiDAR id or crown centre inside one)
+      const CP = [], CID = new Set();
+      for (const c of Array.isArray(ctx.treeClaims) ? ctx.treeClaims : []) {
+        const p = Array.isArray(c?.poly) ? c.poly.filter((q) => Array.isArray(q) && Number.isFinite(+q[0]) && Number.isFinite(+q[1])).map((q) => [+q[0], +q[1]]) : [];
+        if (p.length > 2) {
+          let a = 1e9, b = 1e9, cc = -1e9, dd = -1e9;
+          for (const [px, pz] of p) { a = Math.min(a, px); b = Math.min(b, pz); cc = Math.max(cc, px); dd = Math.max(dd, pz); }
+          CP.push([p, a, b, cc, dd]);
+        }
+        for (const t of Array.isArray(c?.trees) ? c.trees : []) if (Number.isInteger(t?.lidar)) CID.add(t.lidar);
+      }
+      const claimed = (x, z) => CP.some(([p, a, b, cc, dd]) => x >= a && x <= cc && z >= b && z <= dd && geo.pip(x, z, p));
+      const T = Array.isArray(GD.TREES) ? GD.TREES : [], W = Array.isArray(GW.WEST) ? GW.WEST : [], bx = RG.bR || null;
+      const inBox = (x, z) => !bx || (x > bx[0] - 5 && x < bx[2] + 5 && z > bx[1] - 5 && z < bx[3] + 5);
+      for (let i = 0; i + 6 < T.length; i += 7) { const x = T[i] / 10, z = T[i + 1] / 10; if (inBox(x, z) && !claimed(x, z)) trunks.push([x, z]); }
+      for (let i = 0; i + 8 < W.length; i += 9) {
+        const x = W[i + 5] / 10, z = W[i + 6] / 10;
+        if (inBox(x, z) && !CID.has(W[i]) && !claimed(W[i + 1] / 10, W[i + 2] / 10)) trunks.push([x, z]);
+      }
+    } catch { /* no site trees */ }
+    const trunkNear = (x, z, r) => trunks.some(([a, b]) => Math.abs(a - x) < r && Math.abs(b - z) < r && Math.hypot(a - x, b - z) < r);
+    // street surface for a furniture footprint: drawn paving / planting (ground/region.js), else clear of the road model
+    const surfBad = (x, z, R) => {
+      const q = R * 0.8;
+      for (const [dx, dz] of [[0, 0], [q, 0], [-q, 0], [0, q], [0, -q]]) {
+        const L = layerAt(x + dx, z + dz);
+        if (L ? !(L.kind === 'paving' || L.kind === 'planting') : geo.roadClear(x + dx, z + dz) < 0.3) return true;
+      }
+      return false;
+    };
+    // a trunk in the way: within 0.35 m of the item's footprint box (type t with a box collider and a known facing), else
+    // within its reach + 0.35 m
+    const trunkIn = (t, px, pz, R, ry) => {
+      const c = TY[t]?.[4];
+      if (!c || c[0] !== 'b' || ry === null || !Number.isFinite(ry)) return trunkNear(px, pz, R + 0.35);
+      const hw = c[1] / 2, hd = c[2] / 2, cs = Math.cos(ry), sn = Math.sin(ry), m = Math.max(hw, hd) + 0.4;
+      return trunks.some(([a, b]) => {
+        const dx = a - px, dz = b - pz; if (Math.abs(dx) > m || Math.abs(dz) > m) return false;
+        const lx = dx * cs - dz * sn, lz = dx * sn + dz * cs; // world offset -> item axes (local +x = (cos, -sin), +z = (sin, cos))
+        return Math.hypot(Math.max(Math.abs(lx) - hw, 0), Math.max(Math.abs(lz) - hd, 0)) < 0.35;
+      });
+    };
+    /** [x, z, moved-from reason] of the nearest good spot within maxD (0.25 m rings), [null, null, reason] if none:
+     *  not in a building, on a carriageway / kerb / ramp, on a tree trunk or on another item */
+    function spotFor(t, x, z, R, maxD, ry = null) {
+      const bad = (px, pz) => (banned(px, pz, 0.1) ? 'inside a building' : surfBad(px, pz, R) ? 'on a carriageway / kerb'
+        : trunkIn(t, px, pz, R, ry) ? 'on a tree trunk' : clear(px, pz, R) ? 'another item there' : null);
+      const why0 = bad(x, z); if (!why0) return [x, z, null];
+      for (let d = 0.25; d <= maxD + 1e-6; d += 0.25) for (let a = 0; a < 16; a++) {
+        const px = x + Math.cos((a * Math.PI) / 8) * d, pz = z + Math.sin((a * Math.PI) / 8) * d;
+        if (own(px, pz, R, 3) && !bad(px, pz)) return [px, pz, why0];
+      }
+      return [null, null, why0];
+    }
+
+    // ---- 1. City lights the legacy flow did not draw (spacing duplicates of the rule lamps it no longer draws, occupied
+    //         spots), at the survey point (moved off the carriageway to the curb like tryLamp); signal-merged ones stay merged
+    for (const e of LT.values()) {
+      if (e.out && e.out !== 'none') continue;
+      const [rr, hh] = REACH[e.kind] || REACH.acorn;
+      if (!own(e.x, e.z, rr, hh)) { e.out = 'edge'; continue; }
+      if (masked(e.x, e.z, 'lamps')) { e.out = 'masked'; continue; }
+      if (siteAt('lamp', e.x, e.z)) { e.out = 'site'; continue; }
+      let x = e.x, z = e.z;
+      if (!poleOK(x, z)) { // drawn paving at the survey point: no curb snap
+        const L0 = layerAt(x, z), nr = geo.nearestRoad(x, z, 30);
+        if (nr && nr.d > 0.05 && nr.excess < 0.35) {
+          const dx = (nr.px - x) / nr.d, dz = (nr.pz - z) / nr.d, dd = nr.hw + 0.5, sx = nr.px - dx * dd, sz = nr.pz - dz * dd;
+          // no drawn street surface here and a long snap: the road model is coarse there (wide OSM ways at junctions,
+          // L3946 would go 5 m), the survey point stays
+          if (L0 || Math.hypot(sx - x, sz - z) <= 1.5) { x = sx; z = sz; }
+        }
+        [x, z] = poleSpot(x, z);
+      }
+      if (!own(x, z, rr, hh)) { e.out = 'edge'; skip('lamp-' + e.kind, x, z, 'City light: curb / paving spot outside the core'); continue; }
+      if (banned(x, z, 0.2)) { // a survey point at a facade (inside the footprint by a few dm): the nearest spot outside, on
+        // drawn street paving / planting clear of kerbs, ramps and aprons (wall >= 0.3) within 2 m, else off the road model
+        // within 1 m where the street region draws nothing (L2446: Field St, the strip left of the sidewalk is <= 0.4 m deep)
+        const spotOK = (px, pz, d) => {
+          if (banned(px, pz, 0.2) || !own(px, pz, rr, hh)) return false;
+          const L = layerAt(px, pz);
+          return L ? (L.kind === 'paving' || L.kind === 'planting') && !(L.wall !== null && L.wall < 0.3) : d <= 1.0001 && geo.roadClear(px, pz) > 0.2;
+        };
+        let q = null;
+        for (let d = 0.2; d <= 2.0001 && !q; d += 0.2) for (let a = 0; a < 16 && !q; a++) {
+          const px = x + Math.cos((a * Math.PI) / 8) * d, pz = z + Math.sin((a * Math.PI) / 8) * d;
+          if (spotOK(px, pz, d)) q = [px, pz];
+        }
+        if (!q) { e.out = 'building'; skip('lamp-' + e.kind, x, z, 'City light inside a building footprint / site keep-out (no spot within 1 m, or 2 m on street paving)'); continue; }
+        [x, z] = q;
+      }
+      if (lampNear(x, z, 4)) { e.out = 'dup'; skip('lamp-' + e.kind, x, z, 'a lamp already stands within 4 m'); continue; }
+      drawLamp(e.kind, x, groundAt(x, z, yAt(x, z)), z, faceRoad(x, z, e.road), 'City light ' + e.x + ',' + e.z + (e.out === 'none' ? ' (legacy skipped it)' : ''));
+      e.out = 'region';
+    }
+    // ---- 2. photo lamps not in the City layer
+    for (const l of Array.isArray(RD.EXTRA) ? RD.EXTRA : []) {
+      const kind = RD.KINDS[l[2]], x = l[0] / 10, z = l[1] / 10, [rr, hh] = REACH[kind] || REACH.acorn;
+      if (!kind || !own(x, z, rr, hh) || masked(x, z, 'photo') || siteAt('lamp', x, z)) { skip('lamp-' + kind, x, z, 'extra lamp: edge / mask / site'); continue; }
+      if (lampNear(x, z, 3)) { skip('lamp-' + kind, x, z, 'extra lamp: a lamp within 3 m'); continue; }
+      drawLamp(kind, x, groundAt(x, z, yAt(x, z)), z, faceRoad(x, z), 'photo lamp (not in the City layer)');
+    }
+    // ---- 3. hand furniture list (photo evidence per item: research/streets/lamps-furniture/region/furniture.json)
+    for (const it of Array.isArray(RD.ITEMS) ? RD.ITEMS : []) {
+      const [t, xd, zd, face] = it, R = reachOf(t), x = xd / 10, z = zd / 10;
+      if (!TY[t]) { skip(t, x, z, 'no model'); continue; }
+      if (!own(x, z, R[0], R[1])) { skip(t, x, z, 'photo item: region edge / X'); continue; }
+      if (masked(x, z, 'photo')) { skip(t, x, z, 'photo item: site mask (photo)'); continue; }
+      const si = siteAt(CLS(t), x, z); if (si) { skip(t, x, z, 'photo item: same item in site list ' + si.set + ' ' + si.id); continue; }
+      // map-feature positions are good to 1-2 m and the drawn kerb line can differ by a few dm: up to 2.5 m
+      const [sx, sz, moved] = spotFor(t, x, z, R[0], 2.5, face >= 0 ? (face * Math.PI) / 180 + Math.PI : null);
+      if (sx === null) { skip(t, x, z, 'photo item: ' + moved + ', no spot within 2.5 m'); continue; }
+      const tag = 'photo list' + (moved ? ' (stepped ' + Math.hypot(sx - x, sz - z).toFixed(2) + ' m: ' + moved + ')' : '');
+      putItem(t, sx, sz, groundAt(sx, sz, yAt(sx, sz)), face >= 0 ? (face * Math.PI) / 180 + Math.PI : faceWalk(sx, sz), tag);
+    }
+    // ---- 4. Bluebikes rows pinned from photos: dock posts along a wall (a -> b), bikes toward the street, map board, kiosk
+    for (const b of Array.isArray(RD.BB_ROWS) ? RD.BB_ROWS : []) {
+      try {
+        const [[ax, az], [bx, bz]] = b.wall, L = Math.hypot(bx - ax, bz - az); if (!(L > 1) || !Array.isArray(b.docks) || !b.docks.length) continue;
+        const ux = (bx - ax) / L, uz = (bz - az) / L; let nx = -uz, nz = ux;
+        const o0 = b.docks[0]; if (geo.inBuilding(ax + ux * o0 + nx * 1.5, az + uz * o0 + nz * 1.5, 0)) { nx = -nx; nz = -nz; } // n: wall -> street
+        const at = (o, d) => [ax + ux * o + nx * d, az + uz * o + nz * d], ry = Math.atan2(nx, nz), dO = (b.off || 0.45) + 0.2;
+        const pts = b.docks.map((o) => at(o, dO));
+        if (!pts.every(([x, z]) => own(x, z, 1.4, 2.3))) { skip('bluebikes', pts[0][0], pts[0][1], b.name + ': region edge / X'); continue; }
+        if (masked(pts[0][0], pts[0][1], 'dataset')) { skip('bluebikes', pts[0][0], pts[0][1], b.name + ': site mask (dataset)'); continue; }
+        pts.forEach(([x, z], k) => { const f = ((k * 7 + pts.length) % 10) < 6; furn.add(x, groundAt(x, z, SW_Y), z, ry, [[f ? 'bbB' : 'bbE', 50], [f ? 'bbBF' : 'bbEF', 150]]); });
+        if (Number.isFinite(b.kiosk)) { const [x, z] = at(b.kiosk, dO); furn.add(x, groundAt(x, z, SW_Y), z, ry, [['bbK', 60], ['bbKF', 200]]); S.circ(x, z, 0.3, 2.4); }
+        if (Number.isFinite(b.board)) { const [x, z] = at(b.board, dO - 0.1); furn.add(x, groundAt(x, z, SW_Y), z, ry, [['bbMap', 90]]); S.boxC(x, z, 1.0, 0.15, Math.atan2(-uz, ux), 2.4); }
+        const oMin = Math.min(...b.docks), oMax = Math.max(...b.docks), [cx, cz] = at((oMin + oMax) / 2, dO + 0.3);
+        S.boxC(cx, cz, oMax - oMin + M.BB_SPACING, 1.4, Math.atan2(-uz, ux), 1.1 + SW_Y);
+        rgn.added.push(['bluebikes ' + pts.length + ' docks', r2(pts[0][0]), r2(pts[0][1]), r2(SW_Y), b.name + ' (photo-pinned row)']);
+        stats.bbStations++; stats.bbDocks += pts.length;
+      } catch (e) { skip('bluebikes', 0, 0, String(b?.name) + ': ' + (e?.message || e)); }
+    }
+    // ---- 5. site lists (sites.js)
+    for (const it of SITES.items) {
+      try {
+        const t = it.type, R = reachOf(t);
+        let ry = it.ry;
+        if (ry === null) ry = t.startsWith('rack-') ? rackAxis(it.x, it.z).ry : t.startsWith('lamp-') ? faceRoad(it.x, it.z, tableAt(it.x, it.z, 2.5)?.road) : /^(bollard|planter)/.test(t) ? 0 : faceWalk(it.x, it.z);
+        let ux = Math.cos(ry), uz = -Math.sin(ry);
+        if (it.ry === null && it.count > 1) { const fa = footAxis(it.x, it.z); if (fa) { ux = fa[0]; uz = fa[1]; } } // rows run along the nearest walk
+        const gap = it.gap || GAP[t] || 2.5;
+        for (let k = 0; k < it.count; k++) {
+          const o = (k - (it.count - 1) / 2) * gap, tag = it.set + ' ' + it.id + (it.count > 1 ? ' #' + (k + 1) : '') + (it.sighting ? ' (sighting)' : '');
+          let x = it.x + ux * o, z = it.z + uz * o;
+          let moved = null;
+          if (!t.startsWith('lamp-') && t !== 'phone-wall' && !t.startsWith('rack-')) {
+            const [sx, sz, why0] = spotFor(t, x, z, R[0], 1.0, ry);
+            if (sx === null) { skip(t, x, z, tag + ': ' + why0 + ', no spot within 1 m'); continue; }
+            if (why0) { moved = ' (stepped ' + Math.hypot(sx - x, sz - z).toFixed(2) + ' m: ' + why0 + ')'; rgn.moved = (rgn.moved || 0) + 1; }
+            x = sx; z = sz;
+          }
+          const y = it.y !== null && it.count === 1 && !moved ? it.y : groundAt(x, z, it.y !== null ? it.y : yAt(x, z));
+          if (!own(x, z, R[0], Math.max(R[1], y + R[1]))) { skip(t, x, z, tag + ': outside the region core'); continue; }
+          if (t.startsWith('lamp-')) {
+            const e = tableAt(x, z, 2.5), k0 = t.slice(5), kind = e && e.ev > 0 ? e.kind : k0;
+            if (lampNear(x, z, 1.0)) { skip(t, x, z, tag + ': a lamp already stands there'); continue; }
+            drawLamp(kind, x, y, z, ry, tag + (kind !== k0 ? ' (type ' + kind + ' from the region photo table)' : ''));
+            if (e) e.out = 'site';
+            continue;
+          }
+          if (t.startsWith('phone-')) {
+            if (dsPhones.some(([a, b]) => Math.hypot(a - x, b - z) < 2.5)) { skip(t, x, z, tag + ': the dataset phone at this spot is drawn'); continue; }
+            if (t === 'phone-wall') {
+              const w = ctx.footprints?.nearestWall?.(x, z, 4);
+              if (!w) { skip(t, x, z, tag + ': no wall within 4 m'); continue; }
+              const px = w.px + w.nx * 0.02, pz = w.pz + w.nz * 0.02, py = it.y !== null ? it.y : groundAt(px + w.nx * 0.5, pz + w.nz * 0.5, SW_Y);
+              furn.add(px, py, pz, w.angle, [['phW', 45]]); glow.add(px, py, pz, w.angle, [['phWG', 300]]);
+              rgn.added.push([t, r2(px), r2(pz), r2(py), tag]); continue;
+            }
+          }
+          if (t.startsWith('rack-')) { putRack(t, x, z, y, ry, it.spaces, tag); continue; }
+          putItem(t, x, z, y, ry, tag + (moved || ''));
+        }
+      } catch (e) { skip(String(it?.type), it?.x || 0, it?.z || 0, 'site item error: ' + (e?.message || e)); }
+    }
+    rgn.table = [...LT.values()].map((e) => [e.x, e.z, e.kind, e.out]);
+  }
+  if (RG.ok) try { regionPass(); } catch (e) { console.error('[lamps-furniture] region pass', e); }
 
   // ================================================================== meshes, LOD updates, night
   furn.build(); glow.build();
   const bm = bannerMesh(banners); if (bm) ctx.scene.add(bm);
   S.updaters.push({ update: (px, pz) => { furn.update(px, pz); glow.update(px, pz); } });
   ctx.time.onChange((t) => { glowMat.emissiveIntensity = THREE.MathUtils.smoothstep(t.night, 0.25, 0.85) * 3.2; });
+  ctx.lampsFurniture = { region: rgn };
+  if (RG.ok) console.log(`[lamps-furniture] region: retyped ${rgn.retyped.length}, kept ${rgn.kept.length}, suppressed ${rgn.suppressed.length}, added ${rgn.added.length}, skipped ${rgn.skipped.length}; lamps ${JSON.stringify(rgn.lamps)}; sites ${JSON.stringify(SITES.summary.map((s) => [s.id, s.items, s.masks.length]))}`);
   console.log(`[lamps-furniture] glb ${PG.furn.size}+${PG.glow.size} geoms, near tris ${['gooseN', 'gooseBN', 'acornN', 'cobraN', 'ledN', 'bench', 'belly', 'bbB'].map((k) => k + ':' + (PG.tris[k] | 0)).join(' ')}, far ${['gooseF', 'acornF', 'cobraF', 'ledF'].map((k) => k + ':' + (PG.tris[k] | 0)).join(' ')}; multiDraw ${multiDraw}, items furn ${furn.count} glow ${glow.count}, ` +
     Object.entries(stats).map(([k, v]) => `${k} ${v}`).join(', ') + `, ${(performance.now() - t0).toFixed(0)} ms`);
 }

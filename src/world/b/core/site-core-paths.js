@@ -7,6 +7,9 @@ import * as THREE from 'three';
 import { Kit } from './_kit/index.js';
 import DATA from './_site/data.js';
 import EGAN from './_site/egan-plan.json';
+import STREETS from '../../ground/surfaces.json';   // the west-campus street pass (read only): clipStreets below
+import { C as CLIP } from '../../ground/geom2d.js';
+import { REGION_IN } from './_site-centennial-common/region.js';   // the west campus region, 5 cm in: clipStreets below
 import { MAT, slab, curb, bollard, shrub, ellipse, walkRibbon, keepOut } from './_site/lib.js';
 
 export const meta = {
@@ -70,4 +73,372 @@ export async function build(ctx) {
   keepOut(ctx, [DATA.sq.lawn]);
   void bollard;
   K.finish();
+  // ------------------------------------------------------------- site plan keep-outs (applyKeepOuts below): this module's
+  // meshes (its GLB, added by main.js after build() returns, or the JS build with ?noglb) are filtered once, on the first
+  // frame, by the plan polygons the site modules built before it registered; then its ground slabs are clipped off the
+  // street pass's carriageways, ramps and aprons (clipStreets below)
+  if (ctx.onUpdate) {
+    let done = false;
+    ctx.onUpdate(() => {
+      if (done) return;
+      done = true;
+      try {
+        const r = applyKeepOuts(ctx);
+        if (r) console.log(`[site-core-paths] site keep-outs ${r.keepOuts} (${r.ids}): ${r.dropped} triangles dropped in ${r.meshes} meshes`);
+      } catch (e) { console.error('[site-core-paths] site keep-outs', e); }
+      try {
+        const s = clipStreets(ctx);
+        if (s) console.log(`[site-core-paths] street clip: ${s.tris} slab triangles over the street pass's roadway / ramps / aprons or the roadway next to them (${s.joined} joined; ${s.road} roadway triangles) -> ${s.dropped} dropped, ${s.cut} cut into ${s.pieces}; ${s.area.toFixed(1)} m2 taken away (${s.ext.toFixed(1)} m2 of it off the mask) in ${s.meshes} meshes${s.skipped ? `; ${s.skipped} left, not wholly inside the region` : ''}`);
+      } catch (e) { console.error('[site-core-paths] street clip', e); }
+    });
+  }
+}
+
+// ------------------------------------------------------------- site plan keep-outs (generic)
+// A site module that draws its own ground over a plan polygon (e.g. site-centennial-common.js) and is built before this
+// module (registry order) registers the polygon:
+//   (ctx.corePathsKeepOut ||= []).push({ id, o: [[x, z], ...], h: [[[x, z], ...], ...] })   // outer ring, optional holes
+// Every triangle of this module's meshes whose world-space centroid falls inside a keep-out (inside o, in none of its h)
+// is dropped: an index-only rewrite of the geometry (no vertex moved or removed, draw groups kept), done once. Triangles
+// whose centroid is outside every keep-out, i.e. everything beyond the site plans, stay exactly as they were; with no
+// keep-outs nothing at all changes. Instanced / batched meshes are left alone.
+function pipRing(x, z, p) {
+  let c = false;
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+    const ax = p[i][0], az = p[i][1], bx = p[j][0], bz = p[j][1];
+    if ((az > z) !== (bz > z) && x < ((bx - ax) * (z - az)) / (bz - az) + ax) c = !c;
+  }
+  return c;
+}
+const okRing = (p) => Array.isArray(p) && p.length >= 3 && p.every((q) => Array.isArray(q) && Number.isFinite(q[0]) && Number.isFinite(q[1]));
+function bbOf(p) {
+  let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
+  for (const [x, z] of p) { a = Math.min(a, x); b = Math.min(b, z); c = Math.max(c, x); d = Math.max(d, z); }
+  return [a, b, c, d];
+}
+
+export function applyKeepOuts(ctx) {
+  const KO = (Array.isArray(ctx.corePathsKeepOut) ? ctx.corePathsKeepOut : [])
+    .filter((k) => k && okRing(k.o))
+    .map((k) => ({ id: String(k.id || '?'), o: k.o, h: (Array.isArray(k.h) ? k.h : []).filter(okRing), bb: bbOf(k.o) }));
+  if (!KO.length || !ctx.scene) return null;
+  const inside = (x, z) => KO.some((k) => x >= k.bb[0] && x <= k.bb[2] && z >= k.bb[1] && z <= k.bb[3] && pipRing(x, z, k.o) && !k.h.some((h) => pipRing(x, z, h)));
+  const roots = ctx.scene.children.filter((c) => c.userData && c.userData.module === 'b/site-core-paths');
+  let dropped = 0, meshes = 0;
+  for (const root of roots) {
+    root.updateMatrixWorld(true);
+    const list = [];
+    root.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && !o.isBatchedMesh && o.geometry && o.geometry.attributes.position) list.push(o); });
+    for (const o of list) {
+      const g = o.geometry, P = g.attributes.position, I = g.index, e = o.matrixWorld.elements;
+      if (!g.boundingBox) g.computeBoundingBox();
+      const bb = g.boundingBox.clone().applyMatrix4(o.matrixWorld);
+      if (!KO.some((k) => bb.max.x >= k.bb[0] && bb.min.x <= k.bb[2] && bb.max.z >= k.bb[1] && bb.min.z <= k.bb[3])) continue;
+      const n = I ? I.count : P.count;
+      const vi = (i) => (I ? I.getX(i) : i);
+      const groups = g.groups && g.groups.length ? g.groups.map((q) => ({ ...q })) : [{ start: 0, count: n, materialIndex: 0, none: true }];
+      const out = [], ng = [];
+      let drop = 0;
+      for (const q of groups) {
+        const s0 = out.length, end = Math.min(n, q.start + q.count);
+        for (let i = q.start; i + 2 < end; i += 3) {
+          const a = vi(i), b = vi(i + 1), c = vi(i + 2);
+          const lx = (P.getX(a) + P.getX(b) + P.getX(c)) / 3, ly = (P.getY(a) + P.getY(b) + P.getY(c)) / 3, lz = (P.getZ(a) + P.getZ(b) + P.getZ(c)) / 3;
+          const x = e[0] * lx + e[4] * ly + e[8] * lz + e[12], z = e[2] * lx + e[6] * ly + e[10] * lz + e[14];
+          if (inside(x, z)) { drop++; continue; }
+          out.push(a, b, c);
+        }
+        ng.push({ start: s0, count: out.length - s0, materialIndex: q.materialIndex, none: q.none });
+      }
+      if (!drop) continue;
+      const Arr = P.count > 65535 ? Uint32Array : Uint16Array;
+      g.setIndex(new ctx.THREE.BufferAttribute(new Arr(out), 1));
+      if (!groups[0].none) { g.clearGroups(); for (const q of ng) g.addGroup(q.start, q.count, q.materialIndex); }
+      dropped += drop; meshes++;
+    }
+  }
+  return { keepOuts: KO.length, ids: [...new Set(KO.map((k) => k.id))].join(', '), dropped, meshes };
+}
+
+// ------------------------------------------------------------- street clip (west-campus street pass)
+// This module's ground slabs (the hardscape fill at 0.045, the walks at 0.058 .. 0.073: materials site-brick-pave and
+// site-asphalt-walk) run past the kerbs in places, e.g. along Forsyth St, where the groundplan kerb lies out in the game's
+// carriageway. The street pass (ground/region.js, data ../../ground/surfaces.json) draws its roadway at 0.02 and its
+// ramps and aprons from 0.04, so a brick band shows in the gutter. Where the street pass is on (ctx.ground.region: not
+// with ?noregion=1), every flat slab triangle that reaches over the pass's roadway (road, parking, the Tavern Way
+// drive), ramps (ramps, flares) or aprons (aprons, their side slopes, the garage apron) inside its change mask
+// (surfaces.json cm) is cut exactly along their edges: the part over them is taken away and the rest kept. These
+// triangles, and the slab triangles joined to them edge to edge over the roadway, also lose their part over the roadway
+// the ground draws (its road layer ground-road: the pass's roadway inside the mask, the groundplan's outside it), so no
+// strip of slab is left in the carriageway just off the mask and a walk that crosses the street ends at the kerb. New
+// vertices lie on the cut; every attribute is interpolated on the triangle's own plane and the winding is kept.
+// Only triangles wholly inside the west campus region change (the Snell guard's polygon minus the Snell exclusion,
+// 5 cm in: _site-centennial-common/region.js); without it, or without the mask, nothing is cut. Every other triangle
+// stays exactly as it was. Under the kerb's granite top and the sidewalks the slab stays, hidden as before. Runs once,
+// on the first frame, after the site keep-outs.
+const SLAB_MATS = new Set(['site-brick-pave', 'site-asphalt-walk']);
+const CUT_TAGS = new Set(['ramp', 'flare', 'apron', 'apron-trans', 'garage-apron', 'tavern-drive']);
+const ROAD_MESHES = new Set(['ground-road']);   // the roadway as the ground draws it (ground.js layer 'road')
+const QS = 10000;              // clipper units per metre (0.1 mm, as ground/region.js)
+const QA = (QS / 100) ** 2;    // 1 cm2 in clipper units
+const SNAP = 3e-4;             // m: cut points this close to a corner / edge of their triangle are put on it (no cracks)
+const CELL = 16;               // m: cell of the roadway triangle grid
+
+export function clipStreets(ctx, data = STREETS, Clip = CLIP, region = REGION_IN) {
+  const T = ctx.THREE;
+  if (!ctx.ground?.region || !ctx.scene || !T || !Clip || !data || !data.flat) return null;
+  const ip = (x, z) => ({ X: Math.round(x * QS), Y: Math.round(z * QS) });
+  const run = (type, subj, clip) => {
+    const c = new Clip.Clipper(); c.AddPaths(subj, Clip.PolyType.ptSubject, true); c.AddPaths(clip, Clip.PolyType.ptClip, true);
+    const tree = new Clip.PolyTree(); c.Execute(type, tree, Clip.PolyFillType.pftNonZero, Clip.PolyFillType.pftNonZero);
+    return Clip.JS.PolyTreeToExPolygons(tree);
+  };
+  const addEx = (list, e) => {     // ExPolygon {o, h} -> clipper paths (outer positive, holes negative)
+    if (!e || !okRing(e.o)) return;
+    const o = e.o.map(([x, z]) => ip(x, z)); if (!Clip.Clipper.Orientation(o)) o.reverse();
+    list.push(o);
+    for (const h of Array.isArray(e.h) ? e.h : []) if (okRing(h)) { const q = h.map(([x, z]) => ip(x, z)); if (Clip.Clipper.Orientation(q)) q.reverse(); list.push(q); }
+  };
+  // the region, 5 cm in: outer rings, flat [x * 100, z * 100, ...]
+  const reg = [];
+  for (const r of Array.isArray(region) ? region : []) {
+    if (!Array.isArray(r) || r.length < 6 || r.length % 2 || !r.every(Number.isFinite)) continue;
+    const q = []; for (let i = 0; i < r.length; i += 2) q.push({ X: Math.round((r[i] * QS) / 100), Y: Math.round((r[i + 1] * QS) / 100) });
+    if (!Clip.Clipper.Orientation(q)) q.reverse();
+    reg.push(q);
+  }
+  const subj = [], mask = [];
+  for (const L of ['road', 'parking']) for (const e of Array.isArray(data.flat[L]) ? data.flat[L] : []) addEx(subj, e);
+  for (const s of Array.isArray(data.solid) ? data.solid : []) if (s && CUT_TAGS.has(s.t)) for (const e of Array.isArray(s.e) ? s.e : []) addEx(subj, e);
+  for (const e of Array.isArray(data.cm) ? data.cm : []) addEx(mask, e);
+  if (!subj.length || !mask.length || !reg.length) return null;
+  // the cut: roadway, ramps and aprons, merged and clipped to the change mask
+  const cuts = run(Clip.ClipType.ctIntersection, subj, mask).filter((ex) => ex.outer.length >= 3).map((ex) => ({
+    paths: [ex.outer, ...ex.holes.filter((h) => h.length >= 3)], bb: bbOf(ex.outer.map((p) => [p.X / QS, p.Y / QS])),
+  }));
+  if (!cuts.length) return null;
+  const all = cuts.reduce((b, c) => [Math.min(b[0], c.bb[0]), Math.min(b[1], c.bb[1]), Math.max(b[2], c.bb[2]), Math.max(b[3], c.bb[3])], [Infinity, Infinity, -Infinity, -Infinity]);
+  const exArea = (list) => { let A = 0; for (const e of list) { A += Math.abs(Clip.Clipper.Area(e.outer)); for (const h of e.holes) A -= Math.abs(Clip.Clipper.Area(h)); } return A; };
+  const exPaths = (list) => { const out = []; for (const e of list) { if (e.outer.length >= 3) out.push(e.outer); for (const h of e.holes) if (h.length >= 3) out.push(h); } return out; };
+  // a ring cut to a rectangle (Sutherland-Hodgman, orientation kept): the cut near one triangle, so that each clip
+  // works on a few vertices instead of the whole street network; the rectangle is the triangle's box + 1 m, so inside
+  // the triangle the cut keeps its own edges
+  const inRect = (ring, xa, ya, xb, yb) => {
+    let pts = ring;
+    for (let s = 0; s < 4 && pts.length; s++) {
+      const v = s === 0 ? xa : s === 1 ? xb : s === 2 ? ya : yb, X = s < 2, lo = s === 0 || s === 2;
+      const inn = (p) => (X ? (lo ? p.X >= v : p.X <= v) : (lo ? p.Y >= v : p.Y <= v));
+      const out = [];
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i], q = pts[(i + 1) % pts.length], pi = inn(p);
+        if (pi) out.push(p);
+        if (pi !== inn(q)) {
+          const t = X ? (v - p.X) / (q.X - p.X) : (v - p.Y) / (q.Y - p.Y);
+          out.push(X ? { X: v, Y: Math.round(p.Y + t * (q.Y - p.Y)) } : { X: Math.round(p.X + t * (q.X - p.X)), Y: v });
+        }
+      }
+      pts = out;
+    }
+    return pts.length >= 3 ? pts : null;
+  };
+  // the roadway the ground draws: its triangles' world corners (x, z, m), inside the region's box only, on a CELL m grid
+  const rb = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const r of reg) for (const p of r) { rb[0] = Math.min(rb[0], p.X / QS); rb[1] = Math.min(rb[1], p.Y / QS); rb[2] = Math.max(rb[2], p.X / QS); rb[3] = Math.max(rb[3], p.Y / QS); }
+  const NX = Math.max(1, Math.ceil((rb[2] - rb[0]) / CELL)), NZ = Math.max(1, Math.ceil((rb[3] - rb[1]) / CELL));
+  const cx = (x) => Math.min(NX - 1, Math.max(0, Math.floor((x - rb[0]) / CELL))), cz = (z) => Math.min(NZ - 1, Math.max(0, Math.floor((z - rb[1]) / CELL)));
+  const rc = [], rbox = [], cells = new Map();
+  for (const m of ctx.scene.children) {
+    if (!m || !m.isMesh || !ROAD_MESHES.has(m.name) || !m.geometry || !m.geometry.attributes || !m.geometry.attributes.position) continue;
+    m.updateMatrixWorld(true);
+    const P = m.geometry.attributes.position, I = m.geometry.index, e = m.matrixWorld.elements, n = I ? I.count : P.count;
+    for (let i = 0; i + 2 < n; i += 3) {
+      let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity; const c = [];
+      for (let k = 0; k < 3; k++) {
+        const v = I ? I.getX(i + k) : i + k, x = P.getX(v), y = P.getY(v), z = P.getZ(v);
+        const wx = e[0] * x + e[4] * y + e[8] * z + e[12], wz = e[2] * x + e[6] * y + e[10] * z + e[14];
+        c.push(wx, wz); x0 = Math.min(x0, wx); x1 = Math.max(x1, wx); z0 = Math.min(z0, wz); z1 = Math.max(z1, wz);
+      }
+      if (x0 > rb[2] || x1 < rb[0] || z0 > rb[3] || z1 < rb[1]) continue;
+      const k = rc.length; rc.push(c); rbox.push(x0, z0, x1, z1);
+      for (let gx = cx(x0); gx <= cx(x1); gx++) for (let gz = cz(z0); gz <= cz(z1); gz++) { const key = gz * NX + gx, L = cells.get(key); if (L) L.push(k); else cells.set(key, [k]); }
+    }
+  }
+  const roadPath = new Map();   // triangle -> clipper path (positive), or null for slivers
+  // the roadway inside the region near a rectangle (clipper units), as clipper paths; where the rectangle lies wholly
+  // inside the region, its triangles as they are
+  const extNear = (xa, ya, xb, yb) => {
+    if (!rc.length) return [];
+    const rd = [], ma = xa / QS, mb = ya / QS, mc = xb / QS, md = yb / QS, seen = new Set();
+    for (let gx = cx(ma); gx <= cx(mc); gx++) for (let gz = cz(mb); gz <= cz(md); gz++) {
+      for (const k of cells.get(gz * NX + gx) || []) {
+        if (seen.has(k)) continue; seen.add(k);
+        if (rbox[4 * k] > mc || rbox[4 * k + 2] < ma || rbox[4 * k + 1] > md || rbox[4 * k + 3] < mb) continue;
+        let t = roadPath.get(k);
+        if (t === undefined) {
+          const c = rc[k]; t = [ip(c[0], c[1]), ip(c[2], c[3]), ip(c[4], c[5])];
+          if (Math.abs(Clip.Clipper.Area(t)) < 0.5 * QA) t = null; else if (!Clip.Clipper.Orientation(t)) t.reverse();
+          roadPath.set(k, t);
+        }
+        const q = t && inRect(t, xa, ya, xb, yb); if (q) rd.push(q);
+      }
+    }
+    if (!rd.length) return [];
+    const rg = reg.map((r) => inRect(r, xa, ya, xb, yb)).filter(Boolean);
+    if (!rg.length) return [];
+    if (rg.length === 1 && Math.abs(Clip.Clipper.Area(rg[0])) >= (xb - xa) * (yb - ya)) return rd;
+    return exPaths(run(Clip.ClipType.ctIntersection, rd, rg));
+  };
+  const slabMat = (m) => !!(m && SLAB_MATS.has(m.name));
+  const st = { tris: 0, joined: 0, dropped: 0, cut: 0, pieces: 0, area: 0, ext: 0, skipped: 0, meshes: 0, road: rc.length };
+  for (const root of ctx.scene.children.filter((c) => c.userData && c.userData.module === 'b/site-core-paths')) {
+    root.updateMatrixWorld(true);
+    const list = [];
+    root.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && !o.isBatchedMesh && o.geometry && o.geometry.attributes.position && !Object.keys(o.geometry.morphAttributes || {}).length) list.push(o); });
+    for (const o of list) {
+      if (!(Array.isArray(o.material) ? o.material : [o.material]).some(slabMat)) continue;
+      const g = o.geometry, P = g.attributes.position, I = g.index, e = o.matrixWorld.elements;
+      if (!g.boundingBox) g.computeBoundingBox();
+      const gb = g.boundingBox.clone().applyMatrix4(o.matrixWorld);
+      if (gb.max.x < all[0] || gb.min.x > all[2] || gb.max.z < all[1] || gb.min.z > all[3]) continue;
+      const n = I ? I.count : P.count, vi = (i) => (I ? I.getX(i) : i);
+      const W = (v) => { const x = P.getX(v), y = P.getY(v), z = P.getZ(v); return [e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]]; };
+      const groups = g.groups && g.groups.length ? g.groups.map((q) => ({ ...q })) : [{ start: 0, count: n, materialIndex: 0, none: true }];
+      // the triangles in draw order; flat ground slab triangles (no walls, nothing raised) carry their world corners
+      const recs = [];
+      groups.forEach((q, gi) => {
+        const end = Math.min(n, q.start + q.count);
+        const slab = slabMat(Array.isArray(o.material) ? o.material[q.materialIndex || 0] : o.material);
+        for (let i = q.start; i + 2 < end; i += 3) {
+          const a = vi(i), b = vi(i + 1), c = vi(i + 2), r = { gi, a, b, c };
+          recs.push(r);
+          if (!slab) continue;
+          const A = W(a), B = W(b), C = W(c);
+          const ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2], wx = C[0] - A[0], wy = C[1] - A[1], wz = C[2] - A[2];
+          const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx, nl = Math.hypot(nx, ny, nz);
+          if (nl < 1e-9 || Math.abs(ny) < 0.98 * nl || Math.max(A[1], B[1], C[1]) > 0.3 || Math.min(A[1], B[1], C[1]) < -0.3) continue;
+          const tri = [ip(A[0], A[2]), ip(B[0], B[2]), ip(C[0], C[2])];
+          if (!Clip.Clipper.Orientation(tri)) tri.reverse();
+          const TA = Math.abs(Clip.Clipper.Area(tri));
+          if (TA < QA) continue;
+          const x0 = Math.min(A[0], B[0], C[0]), x1 = Math.max(A[0], B[0], C[0]), z0 = Math.min(A[2], B[2], C[2]), z1 = Math.max(A[2], B[2], C[2]);
+          Object.assign(r, { A, B, C, tri, TA, x0, x1, z0, z1, rect: [Math.floor((x0 - 1) * QS), Math.floor((z0 - 1) * QS), Math.ceil((x1 + 1) * QS), Math.ceil((z1 + 1) * QS)] });
+        }
+      });
+      const overlap = (r, paths) => (paths.length ? exArea(run(Clip.ClipType.ctIntersection, [r.tri], paths)) : 0);
+      const inRegion = (r) => {
+        if (r.inReg === undefined) { const rg = reg.map((q) => inRect(q, ...r.rect)).filter(Boolean); r.inReg = overlap(r, rg) >= r.TA - 0.5 * QA; }
+        return r.inReg;
+      };
+      // 1. the triangles over the cut inside the mask
+      const sel = [];
+      for (const r of recs) {
+        if (!r.tri || r.x1 < all[0] || r.x0 > all[2] || r.z1 < all[1] || r.z0 > all[3]) continue;
+        const clip = [];
+        for (const k of cuts) if (k.bb[0] <= r.x1 && k.bb[2] >= r.x0 && k.bb[1] <= r.z1 && k.bb[3] >= r.z0) for (const p of k.paths) { const q = inRect(p, ...r.rect); if (q) clip.push(q); }
+        if (!clip.length) continue;
+        const a = overlap(r, clip);
+        if (a < 0.5 * QA) continue;
+        if (!inRegion(r)) { st.skipped++; continue; }
+        r.cm = clip; r.inCm = a; r.sel = true; sel.push(r);
+      }
+      if (!sel.length) continue;
+      // 2. the slab triangles joined to them edge to edge (same height) over the roadway inside the region
+      const vk = (p) => Math.round(p[0] * QS) + ',' + Math.round(p[2] * QS) + ',' + Math.round(p[1] * 1000);
+      const edges = new Map();
+      for (const r of recs) {
+        if (!r.tri) continue;
+        const k = [vk(r.A), vk(r.B), vk(r.C)];
+        for (const [u, v] of [[0, 1], [1, 2], [2, 0]]) {
+          const key = k[u] < k[v] ? k[u] + '|' + k[v] : k[v] + '|' + k[u], L = edges.get(key);
+          if (L) L.push(r); else edges.set(key, [r]);
+        }
+      }
+      const front = sel.slice();
+      while (front.length) {
+        const r = front.pop(), k = [vk(r.A), vk(r.B), vk(r.C)];
+        for (const [u, v] of [[0, 1], [1, 2], [2, 0]]) {
+          for (const s of edges.get(k[u] < k[v] ? k[u] + '|' + k[v] : k[v] + '|' + k[u]) || []) {
+            if (s === r || s.sel || s.seen) continue;
+            s.seen = true;
+            s.ext = extNear(...s.rect);
+            if (overlap(s, s.ext) < 0.5 * QA || !inRegion(s)) continue;
+            s.sel = true; st.joined++; sel.push(s); front.push(s);
+          }
+        }
+      }
+      // 3. cut: the part of each selected triangle over the cut inside the mask or over the roadway inside the region
+      const out = [], ng = [], extra = [];   // extra: new vertices [a, b, c, la, lb, lc] (barycentric on triangle a b c)
+      let ri = 0;
+      groups.forEach((q, gi) => {
+        const s0 = out.length;
+        for (; ri < recs.length && recs[ri].gi === gi; ri++) {
+          const rec = recs[ri], { a, b, c } = rec;
+          if (!rec.sel) { out.push(a, b, c); continue; }
+          if (!rec.ext) rec.ext = extNear(...rec.rect);
+          const clip = (rec.cm || []).concat(rec.ext);
+          const rest = run(Clip.ClipType.ctDifference, [rec.tri], clip), inside = rec.TA - exArea(rest);
+          if (inside < 0.5 * QA) { out.push(a, b, c); continue; }
+          st.tris++; st.area += inside / (QS * QS); st.ext += Math.max(0, inside - (rec.inCm || 0)) / (QS * QS);
+          if (inside >= rec.TA - 0.5 * QA) { st.dropped++; continue; }
+          // the rest of the triangle, triangulated; its points by barycentric coordinates on the world triangle (x, z)
+          const { A, B, C } = rec;
+          const d = (B[2] - C[2]) * (A[0] - C[0]) + (C[0] - B[0]) * (A[2] - C[2]);
+          const sA = Math.sign((B[0] - A[0]) * (C[2] - A[2]) - (B[2] - A[2]) * (C[0] - A[0]));
+          const t1 = (SNAP * Math.hypot(B[0] - C[0], B[2] - C[2])) / Math.abs(d), t2 = (SNAP * Math.hypot(C[0] - A[0], C[2] - A[2])) / Math.abs(d), t3 = (SNAP * Math.hypot(A[0] - B[0], A[2] - B[2])) / Math.abs(d);
+          const local = new Map();
+          const vertex = (x, z) => {
+            const key = Math.round(x * QS) + ',' + Math.round(z * QS);
+            if (local.has(key)) return local.get(key);
+            let l1 = ((B[2] - C[2]) * (x - C[0]) + (C[0] - B[0]) * (z - C[2])) / d, l2 = ((C[2] - A[2]) * (x - C[0]) + (A[0] - C[0]) * (z - C[2])) / d, l3 = 1 - l1 - l2;
+            const o1 = Math.abs(l1) < t1, o2 = Math.abs(l2) < t2, o3 = Math.abs(l3) < t3;
+            let v;
+            if (o2 && o3) v = a; else if (o1 && o3) v = b; else if (o1 && o2) v = c;
+            else {
+              if (o1) l1 = 0; if (o2) l2 = 0; if (o3) l3 = 0;
+              l1 = Math.max(0, l1); l2 = Math.max(0, l2); l3 = Math.max(0, l3);
+              const sum = l1 + l2 + l3 || 1;
+              v = P.count + extra.length; extra.push([a, b, c, l1 / sum, l2 / sum, l3 / sum]);
+            }
+            local.set(key, v); return v;
+          };
+          st.cut++;
+          for (const ex of rest) {
+            const outer = ex.outer.map((p) => new T.Vector2(p.X / QS, p.Y / QS));
+            if (outer.length < 3 || Math.abs(Clip.Clipper.Area(ex.outer)) < 0.5 * QA) continue;
+            if (T.ShapeUtils.isClockWise(outer)) outer.reverse();
+            const holes = ex.holes.filter((h) => h.length >= 3).map((h) => { const v = h.map((p) => new T.Vector2(p.X / QS, p.Y / QS)); if (!T.ShapeUtils.isClockWise(v)) v.reverse(); return v; });
+            let tris; try { tris = T.ShapeUtils.triangulateShape(outer, holes); } catch (err) { tris = []; }
+            const pts = outer.concat(...holes);
+            for (const t of tris) {
+              const p = pts[t[0]], r = pts[t[1]], s = pts[t[2]];
+              const sg = (r.x - p.x) * (s.y - p.y) - (r.y - p.y) * (s.x - p.x);
+              if (Math.abs(sg) < 1e-10) continue;
+              const va = vertex(p.x, p.y), vb = vertex(r.x, r.y), vc = vertex(s.x, s.y);
+              if (va === vb || vb === vc || va === vc) continue;
+              if (Math.sign(sg) === sA) out.push(va, vb, vc); else out.push(va, vc, vb);
+              st.pieces++;
+            }
+          }
+        }
+        ng.push({ start: s0, count: out.length - s0, materialIndex: q.materialIndex, none: q.none });
+      });
+      const total = P.count + extra.length;
+      for (const [name, att] of Object.entries(g.attributes)) {
+        const k = att.itemSize, arr = new Float32Array(total * k);
+        const get = [(v) => att.getX(v), (v) => att.getY(v), (v) => att.getZ(v), (v) => att.getW(v)];
+        for (let v = 0; v < att.count; v++) for (let j = 0; j < k; j++) arr[v * k + j] = get[j](v);
+        for (let t = 0; t < extra.length; t++) {
+          const [va, vb, vc, la, lb, lc] = extra[t], base = (att.count + t) * k;
+          for (let j = 0; j < k; j++) arr[base + j] = la * get[j](va) + lb * get[j](vb) + lc * get[j](vc);
+          if (name === 'normal' && k === 3) { const L = Math.hypot(arr[base], arr[base + 1], arr[base + 2]) || 1; arr[base] /= L; arr[base + 1] /= L; arr[base + 2] /= L; }
+        }
+        g.setAttribute(name, new T.BufferAttribute(arr, k));
+      }
+      g.setIndex(new T.BufferAttribute(total > 65535 ? new Uint32Array(out) : new Uint16Array(out), 1));
+      if (!groups[0].none) { g.clearGroups(); for (const q of ng) g.addGroup(q.start, q.count, q.materialIndex); }
+      g.computeBoundingBox(); g.computeBoundingSphere();
+      st.meshes++;
+    }
+  }
+  return st.tris ? st : null;
 }

@@ -1,0 +1,22 @@
+{
+  "id": "lf-sample",
+  "note": "Test list of the lamps-furniture site API (src/world/streetscape/lamps-furniture/sites.js), read only with ?lfsitetest. Not real furniture: it exercises a mask that suppresses the region's photo items and City lamps, every heading form, rows, plain-word types, a rack size from its subtype and raised bases.",
+  "masks": [
+    { "id": "test-square", "poly": [[-114, 290], [-86, 290], [-86, 310], [-114, 310]], "suppress": ["generic", "photo", "lamps"] }
+  ],
+  "items": [
+    { "type": "lamp-acorn2", "x": -110, "z": 294, "heading_deg": 0, "evidence": "test" },
+    { "type": "lamp", "subtype": "acorn post-top lamp", "x": -90, "z": 294, "evidence": "test" },
+    { "type": "bench-white", "x": -100, "z": 294, "heading_deg": 180, "count": 2, "gap": 2.4 },
+    { "type": "bollard light", "x": -100, "z": 300, "count": 3, "gap": 4 },
+    { "type": "litter bin", "subtype": "round black slatted metal bin", "x": -95.5, "z": 294 },
+    { "type": "litter bin", "subtype": "twin solar compactor bin (two black units side by side)", "x": -104.5, "z": 294, "heading_deg": 180 },
+    { "type": "bike rack", "subtype": "3D wave rack, 16 spaces", "x": -100, "z": 306, "heading_deg": 0 },
+    { "type": "movable chair", "subtype": "Adirondack chair", "x": -108, "z": 302, "yaw": 90 },
+    { "type": "planter", "x": -92, "z": 302, "y": 0.9 },
+    { "type": "bench-metal", "x": -92, "z": 306.5, "y": 1.2, "yaw": 90 }
+  ],
+  "sightings": [
+    { "type": "bench", "x": -110, "z": 306, "accuracy_m": 9, "count": 1, "where": "test: accuracy over 5 m, not placed" }
+  ]
+}

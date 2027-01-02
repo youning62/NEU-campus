@@ -1,0 +1,50 @@
+lidar_2024_id,x,z,base_y,species,h_m,crown_d_m,species_source,trunk_source,moved_m
+19108,-99.45,320.75,0.312,oak,13.3,8.0,greenery baseline,greenery baseline trunk,0.5
+19109,-106.50,323.00,0.350,honeylocust,9.8,9.6,greenery baseline,greenery baseline trunk,0.0
+19110,-96.80,325.90,0.783,honeylocust,15.9,9.5,greenery baseline,greenery baseline trunk,0.0
+19117,-85.05,318.36,0.870,zelkova,5.1,3.1,default,LiDAR crown centre,0.0
+19143,-137.60,313.30,0.998,spruce,3.7,3.1,greenery baseline,greenery baseline trunk,0.0
+19144,-146.33,318.86,0.453,zelkova,6.7,8.2,default,LiDAR crown centre,0.0
+19161,-59.20,316.90,0.385,honeylocust,14.2,14.5,greenery baseline,greenery baseline trunk,0.0
+19163,-66.51,316.36,0.356,oak,12.4,7.4,greenery baseline,greenery baseline trunk,0.5
+19164,-50.56,323.89,0.305,zelkova,12.2,10.1,default,LiDAR crown centre,0.0
+19165,-69.00,323.60,0.457,londonplane,12.6,8.2,greenery baseline,greenery baseline trunk,0.0
+19166,-64.00,326.00,0.596,oak,12.5,10.8,greenery baseline,greenery baseline trunk,0.0
+19167,-56.70,328.35,0.297,zelkova,5.5,6.6,default,LiDAR crown centre,0.0
+19172,-142.40,309.70,0.613,pinoak,6.2,6.2,evidence,greenery baseline trunk,0.0
+19182,-136.60,309.00,0.621,spruce,3.6,3.9,greenery baseline,greenery baseline trunk,0.0
+19303,-133.10,281.30,0.396,linden,13.8,12.8,greenery baseline,greenery baseline trunk,0.0
+19304,-127.10,281.20,0.248,oak,11.2,6.8,greenery baseline,greenery baseline trunk,0.0
+19305,-142.10,284.60,0.699,oak,13.0,17.0,greenery baseline,greenery baseline trunk,0.0
+19514,-54.85,245.21,0.044,zelkova,14.2,14.4,default,LiDAR crown centre,0.0
+19515,-60.60,255.30,0.378,linden,19.2,21.4,greenery baseline,greenery baseline trunk,0.0
+19517,-79.25,268.73,0.206,linden,20.5,15.5,greenery baseline,greenery baseline trunk,2.0
+19518,-109.49,268.16,0.156,zelkova,16.5,9.9,greenery baseline,greenery baseline trunk,0.5
+19519,-82.50,265.60,0.249,pinoak,20.1,9.0,greenery baseline,greenery baseline trunk,0.0
+19520,-50.60,268.50,0.447,zelkova,15.3,11.5,greenery baseline,greenery baseline trunk,0.0
+19521,-90.30,270.60,0.196,linden,13.2,12.6,greenery baseline,greenery baseline trunk,0.5
+19522,-61.60,270.20,0.625,oak,14.1,18.7,greenery baseline,greenery baseline trunk,0.0
+19524,-102.30,268.80,0.170,oak,14.6,10.1,greenery baseline,greenery baseline trunk,0.0
+19525,-106.20,273.10,0.455,londonplane,14.6,8.8,greenery baseline,greenery baseline trunk,0.0
+19526,-71.98,274.72,0.283,zelkova,13.3,8.0,greenery baseline,greenery baseline trunk,1.0
+19527,-46.60,277.80,0.135,linden,14.7,12.1,greenery baseline,greenery baseline trunk,0.0
+19528,-75.90,278.50,0.373,linden,13.9,10.6,greenery baseline,greenery baseline trunk,0.0
+19529,-87.35,276.75,0.128,honeylocust,12.7,7.6,greenery baseline,greenery baseline trunk,0.5
+19530,-70.67,279.62,0.378,oak,13.6,8.2,greenery baseline,greenery baseline trunk,0.5
+19531,-115.30,277.40,0.197,honeylocust,4.4,4.3,greenery baseline,greenery baseline trunk,0.0
+19532,-61.80,280.60,0.752,oak,6.0,5.1,greenery baseline,greenery baseline trunk,0.0
+19533,-101.10,278.40,0.444,oak,15.9,17.0,greenery baseline,greenery baseline trunk,0.0
+19535,-56.00,282.90,0.468,oak,12.1,9.6,greenery baseline,greenery baseline trunk,0.0
+19536,-74.40,288.30,0.854,honeylocust,15.0,17.0,greenery baseline,greenery baseline trunk,0.0
+19538,-61.27,300.02,0.280,zelkova,13.9,14.9,default,LiDAR crown centre,0.0
+19539,-75.80,299.80,0.650,londonplane,11.1,15.0,greenery baseline,greenery baseline trunk,0.0
+19540,-77.40,314.30,0.788,oak,11.8,17.6,greenery baseline,greenery baseline trunk,0.0
+-,-103.40,331.70,-,-,-,-,-,left to greenery: LiDAR 19111: drawn crown 12.1 m reaches the region edge (fit 0.5),0
+-,-90.00,325.00,-,-,-,-,-,left to greenery: LiDAR 19112: drawn crown 14.7 m reaches the region edge (fit 10.9),0
+-,-97.10,331.50,-,-,-,-,-,left to greenery: LiDAR 19113: drawn crown 9.1 m reaches the region edge (fit 0.8),0
+-,-134.80,321.60,-,-,-,-,-,left to greenery: LiDAR 19145: drawn crown 19.3 m reaches the region edge (fit 16.2),0
+-,-123.40,325.30,-,-,-,-,-,left to greenery: LiDAR 19146: drawn crown 16.3 m reaches the region edge (fit 10.5),0
+-,-54.74,261.84,-,-,-,-,-,left to greenery: pinoak (no 2024 crown within 2.5 m),0
+-,-76.01,262.81,-,-,-,-,-,left to greenery: pinoak (no 2024 crown within 2.5 m),0
+-,-61.59,289.40,-,-,-,-,-,left to greenery: londonplane (no 2024 crown within 2.5 m),0
+-,-80.25,293.47,-,-,-,-,-,left to greenery: zelkova (no 2024 crown within 2.5 m),0

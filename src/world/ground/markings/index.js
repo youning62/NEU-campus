@@ -43,6 +43,17 @@ class Buf {
       this.k.push(this.K);
     }
   }
+  /** quad with its own heights (q: 4 corners [x, y, z]; a sloped curb-ramp pad), explicit uvs per corner */
+  quad3(q, uvq, c) {
+    let Q = q, U = uvq;
+    const cr = (Q[1][0] - Q[0][0]) * (Q[2][2] - Q[0][2]) - (Q[1][2] - Q[0][2]) * (Q[2][0] - Q[0][0]);
+    if (cr > 0) { Q = [Q[0], Q[3], Q[2], Q[1]]; U = [U[0], U[3], U[2], U[1]]; } // counter-clockwise seen from +y
+    for (const i of [0, 1, 2, 0, 2, 3]) {
+      this.pos.push(Q[i][0], Q[i][1], Q[i][2]); this.uv.push(U[i][0], U[i][1]);
+      if (this.col) this.col.push(c[0], c[1], c[2]);
+      this.k.push(this.K);
+    }
+  }
   /** one mesh per ~250 m tile (frustum culling; research/perf/audit.md item C) */
   meshes(mat, name) {
     if (!this.pos.length) return [];
@@ -139,6 +150,9 @@ export async function build(ctx, plan, M, Y) {
     if (p.kind === 'apron') all.quad(p.q, Y.sidewalk + 0.003, [[0.52, 0], [0.98, 0], [0.98, 1], [0.52, 1]], APRON);
     else all.quad(p.q, Y.sidewalk + 0.006, [[0, 0], [0, 1], [0.48, 1], [0.48, 0]], p.red ? PAD_R : PAD_Y);
   }
+  // west-campus street pass (ground/region.js): pads lie on the sloped ramps, colour per street from the photos
+  const PAD_C = { yellow: PAD_Y, red: PAD_R, bluegrey: srgb('#a9b4bd') };
+  for (const p of (plan.region && plan.region.pads) || []) all.quad3(p.q, [[0, 0], [0, 1], [0.48, 1], [0.48, 0]], PAD_C[p.c] || PAD_Y);
   all.K = 0;
   const mat = markMaterial(M, rampTexture());
   const meshes = all.meshes(mat, 'ground-mk').filter(Boolean);

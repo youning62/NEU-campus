@@ -48,8 +48,8 @@ A tier (top tier: effects + sounds + special inspect):
 | id | 中文 | English | look | draw | special inspect (per weapon, see below) | sounds |
 |---|---|---|---|---|---|---|
 | A01 | 哈士奇之魂 | Husky Spirit | silver-white with ice-blue energy veins | frost wisps curl up the weapon | a spectral husky head forms out of frost particles, howls, then bursts into ice shards | frost crackle, a synthesised howl |
-| A02 | 东北风暴 | Nor'easter | slate grey, white lightning veins | a crackle and a flash along the edge | storm cloud at the hilt / receiver, lightning arcs jump along the weapon three times, snow flecks | thunder rumble, electric zaps |
-| A03 | 星海 | Stellar Tide | deep space inside the metal: moving stars and nebula | the weapon fades in from stars | the weapon dissolves into stars and re-forms | chimes, a soft shimmer |
+| A02 | 东北风暴 | Nor'easter | storm-slate metal (sleet streaks, grain) with etched white lightning veins that flicker (random strikes and dim spells), blue forks, pale rim | an arc runs along the edge from the back end to the tip, sparks, a dim glow sweep, a re-strike | a dark storm cloud gathers over the receiver / hilt (soft billows, lit from inside), arcs jump from it into the weapon three times (the third runs the whole length with thunder), snow flecks swirl down; flourish per weapon | crackle + charging buzz + zap (draw), a snap on every hit / shot, wind + far rumble (cloud), zaps, thunder |
+| A03 | 星海 | Stellar Tide | deep space inside the metal: a violet / teal nebula seen with parallax under a glossy surface, twinkling stars on three depths, faint cyan tide lines rolling grip to tip, warm bright stars | the weapon forms out of stars (a star-pattern dissolve from the grip while stardust flies onto it) | a shimmer, then it breaks up into glowing star specks (a star-pattern dissolve held part way: small star cores stay all over it, so it moves as a shape of stars, hand on the grip) while bright stars settle on it from the tip back, a constellation draws itself over it, then it re-forms as stardust flies back; flourish per weapon | glass chimes (D major pentatonic), stardust, a space pad |
 | A04 | 熔炉 | Foundry | dark iron with molten seams | a spark shower | the metal heats dull red -> white, sparks fly, then quench: steam hiss, cools back | anvil clang, hiss |
 | A05 | 全息 | Hologram (ISEC glass) | translucent-looking holographic panels, scan lines | materialises from voxels | holographic rings orbit, a scan line sweeps, brief glitches, abstract data glyphs (no text) | digital chirps |
 
@@ -79,8 +79,8 @@ Owner 2027-01-01: A 级要有击杀特效和音效. Every A skin has a kill effe
 | id | kill effect (world) | kill sound |
 |---|---|---|
 | A01 | frost burst, ice shards, a spectral husky head rises from the body, howls and shatters | ice-bell chord climbing 2 semitones per streak step; 2+: octave bell, 3+: a short howl, 5+: shimmer + low thump |
-| A02 | a lightning strike on the victim, arcs crawling over the ground, a puff of snow | thunder crack, longer rumble with the streak |
-| A03 | the body's spot collapses into a small star that flares and scatters stardust | rising chimes, more voices with the streak |
+| A02 | a dark storm cloud forms 6 m over the victim, a thick strike (plus a thinner one) hits, re-strikes twice, a flash and a ground ring at the feet, six arcs crawl over the ground, sparks bounce, a powdery snow puff and snow falling from the cloud; smaller close up, up to 1.8x from 18 m on | thunder crack + tearing crackle, a rolling rumble 0.7 s at streak 1 growing 0.45 s per step, an electric ring two semitones higher per step; 2+: a zap, 3+: an echo crack, 5+: a deep boom and a sizzle |
+| A03 | the victim's outline streams into a dark point as a ring closes on it, then it flares as a small star (a flare sprite, an expanding ring, a tide ring over the ground), scatters stardust and leaves twinkling remnants drifting up; smaller close up, larger from 10-14 m on (the flare keeps about the same size on screen) so it reads at 30-40 m | an arpeggio of streak + 1 chimes starting one scale step higher per step, louder and longer each step, a soft low fifth from 2, a sparkle from 3, a warm swell at 5+ |
 | A04 | a molten splash with sparks that bounce off the ground, then steam | anvil clang, pitch and hiss grow with the streak |
 | A05 | the victim's outline dissolves into voxels, a scan ring sweeps outwards | digital chirp arpeggio, longer with the streak |
 
@@ -93,3 +93,22 @@ Owner 2027-01-01: A 级要有击杀特效和音效. Every A skin has a kill effe
   in the player input and snapshots. Bots pick a seeded random skin.
 - Saved per weapon in localStorage; URL switches for tests.
 - No Ctrl key bindings; no browser-reserved function keys.
+
+## Effect engine (content phase)
+The A / B effects are built from a small set of pooled primitives, all in the four shared draw calls (viewmodel particles,
+viewmodel lines, world particles, world lines) and one shader program each. The full API with examples is in
+[`ENGINE_NOTES.md`](ENGINE_NOTES.md).
+- **Material timelines** on the held weapon: dissolve (noise / voxel / star pattern with a glowing front), heat ramp (dull
+  red to white with a front and a cool-down), scan band, glitch slices; layer fields `space` (parallax depth + procedural
+  stars), `flow` (drifting deep layer), glow `flicker`, `sheen` (iridescence).
+- **Particles:** soft dot, shard, sparkle, atlas sprite, star, voxel, glyph, puff, streak (a spark stretched along its
+  screen velocity), cloud (a soft lit billow), wisp (a soft strand along its own curling motion: vapour);
+  normal-blended slots for dark smoke / clouds; ground bounce; follow a weapon point; stick to / home onto the weapon
+  surface; fly toward a point; body-shaped emission for kill effects.
+- **Lines:** jagged flickering bolts (between points, through anchors along the weapon, crawling on the ground), rings
+  (expanding, orbiting the weapon, flat on the ground, filled discs), the swing trail (attack windows only; a
+  saturated trail also covers part of the sky behind it, so it keeps its colour there instead of going pale).
+- **Surface emission** on the animated weapon (area-weighted points in a band along it), per-theme sprites / spirits /
+  emblems in one atlas, sequencing (`ctx.after`, phases), theme sounds on the knife audio engine (kill sound as a function
+  of the streak).
+

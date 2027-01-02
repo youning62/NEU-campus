@@ -82,3 +82,52 @@ All GLBs 4–13 KB.
 - Reservation post-top lamps: 46 snapped to ctx.greenline.verge (16 strips) and kept clear of 39 catenary poles; see reservation-day/night.png at (-690,322), looking WSW.
 - Mast luminaires now come from S.signalPoles: 39 to 40 luminaires on the 110 to 116 masts that have a streetlights.json light within 4 m, on the longest arm (armYaw in radians + pi). Lamps within 2.2 m of a signal pole, or 4 m of a mast, are dropped. The occupancy probing is gone.
 - Blue-light tower at (208.9,-56), in front of Cullinane Hall's St Botolph door, moved 3.6 m east along the street.
+
+## West campus region (2027-01-01): photo-checked lamps and furniture, site lists
+Region = the Snell guard's zones.region (tools/gate/snell-zones.json), minus its Snell exclusion X. Only the region core
+is touched: an item changes only if its reach + 0.3 m stays inside the region and max(reach, height) + 1 m clear of X
+(region.js core()). Everything else, and every legacy claim, is unchanged (the Snell guard checks X and outside).
+- Data: `region/lamps.json` (110 City lights in the region, per-light type + evidence, street segment table),
+  `region/furniture.json` (hand list, Parker St Bluebikes row, spots without evidence), `region/accessible_entrances.json`
+  (31 NEU accessible entrances with door point and building). `gen_region.py` turns the first two into
+  `src/world/streetscape/lamps-furniture/region-data.js`.
+- Lamp types from Mapillary (map-feature detections of street lights near each City point, reprojected crops; panoramas
+  2021-04, 2024-04, 2025-10, 2026-11): Huntington south sidewalk = cast pole + crook pendant with NEU banners (the
+  legacy goose, kept); Huntington campus post-tops, Forsyth St, Greenleaf St, Leon St, Parker St (east), Field St and the
+  campus service ways = Boston acorn post-top; Ruggles St north side and Tavern Way = twin acorn (two globes on a
+  crossarm, new model). The old street table was wrong on Forsyth St (goose / LED), Leon St (lanterns), Parker St and
+  Ruggles St (LED). Leon St black bollards along the west sidewalk are confirmed (pano 1478939990838726) and kept.
+  Extra lamps not in the City layer: the lantern at the Willis Hall entrance (map feature 348921834185779) and an acorn at
+  (-160.9, 214.3) (map feature 348921840852445).
+- Furniture: photo evidence 2021 or later per item (Mapillary map features: benches, trash cans); 2017-only furniture is
+  listed as no-evidence (most 2017 benches are gone in the 2026 panos). Dataset items (City / NEU layers: racks, phones,
+  hydrants, meters, compost, repair, City BigBelly) are kept.
+- Bluebikes "Parker St at Huntington Ave" (GBFS 19 docks + kiosk): absent in 2024-04 imagery, present in the 2026-11-22/23
+  panoramas (1160226299896283, 1486144883714547, 1481000717319674, 1616246383106374, 1117728194472159): one row against
+  the west glass wall of West Village H, docks at the wall, bikes toward Parker St, map board at the north end, 2 docks,
+  kiosk, 17 docks. Positions measured on ground-plane projections of the panos against the groundplan footprint edge
+  (-267.4, 128.6) -> (-280.5, 173.1). The legacy curb-row search found no free row there, so the station was missing.
+- Site lists: sites.js (API doc in its header). First user: research/buildings/site-west-village-south/furniture.json
+  (G2): 28 items + 18 sightings (placed: accuracy <= 5 m and not marked "may be gone"; movable chairs skipped, 8 m).
+  Its 12 lamps are City points already in the region table: drawn once, from the site list, at the site's base height;
+  the type stays the table's where it has photo evidence (Tavern Way L2530 / L1404: twin acorn, G2 said single).
+- Placement checks (second pass): two 2021 photo benches are listed but not drawn (`place: false`): (-65.8, 117.4) at
+  World Series Way and (-60.1, 188.8) west of Forsyth St; each is a single-image detection whose camera GPS and SfM
+  positions are 24 m / 48 m apart, the points fall on the WSW service way / the Forsyth St carriageway, the 2023 BPDA
+  ortho shows paving / a construction yard there and the photos show the benches on grass. Photo items may step up to
+  2.5 m (site items 1 m) off a carriageway or kerb (street region surface, else the road model), a tree trunk (BPRD
+  inventory, west campus LiDAR trunks, site tree claims), a building or another item: the Huntington cans at the Forsyth
+  St corner and at (-88.0, 15.6) sat on the curb line and on a BPRD tree (0.3 m), the can at (-221.8, 88.5) on a BPRD
+  tree (0.4 m). City lights stand at their survey point when it is drawn paving / planting: the legacy curb snap used the
+  road model's widths, which put L3946 (Parker St / Huntington Ave corner) 5 m east and L3708 (Parker St at WV H) 3.5 m
+  south. L2446 stood 0.28 m inside the West Village F footprint; the first nudge (nearest spot outside, 0.6 m WNW) put the
+  pole on the Field St south kerb (street region `layerAt`: kerb, wall 0.02): a survey point inside a footprint now
+  moves to the nearest spot on drawn paving / planting with wall >= 0.3 within 2 m (no kerb / ramp / apron), here
+  about (-159.0, 224.8) on the corner brick, 1.2 m east. L3890
+  (World Series Way, no photo) is inside a site keep-out and is not drawn (nor was it before). Greenery trees that a
+  site claim polygon hides (ctx.treeClaims) do not count as trunks; the site's own claim trees do. G2 rack BR105
+  (-252.68, 271.75) lies 1.31 m inside the West Village B footprint (OSM w29842451): no hoop is drawn (the dataset rack
+  loop drops it the same way). The compactor pair (-60.9, 287.8) stands on the lawn west of Forsyth St (the camera of
+  image 1682582116778942 stood on Forsyth St 19 m east) and takes the site lawn height there.
+- ?lfregion=0 turns the region pass off (A/B), ?lfsitetest adds the API's own test list (sites/sample.json, on Centennial
+  Common, test only).

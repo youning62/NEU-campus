@@ -1,0 +1,38 @@
+// Bundle the ground planner (plan.js + markings/plan2d.js) with esbuild and dump the plan near the region.
+// usage: node dump_plan.mjs <rbdir> <out.json> [--region=0|1]   (region=0: baseline, the region pass switched off)
+import fs from 'fs';
+import path from 'path';
+import { pathToFileURL } from 'url';
+const RB = path.resolve(process.argv[2]);
+const OUT = process.argv[3];
+const REG = (process.argv.find((a) => a.startsWith('--region=')) || '--region=0').split('=')[1] === '1';
+const SCR = path.dirname(path.resolve(OUT));
+const esbuild = await import(pathToFileURL(path.join(RB, 'node_modules/esbuild/lib/main.js')).href);
+const entry = path.join(SCR, 'entry_dump.mjs');
+fs.writeFileSync(entry, `export { planGround } from '${RB}/src/world/ground/plan.js';\nexport { planMarkings } from '${RB}/src/world/ground/markings/plan2d.js';\nexport { patchData } from '${RB}/src/world/ground/greenery.js';\n`);
+const outB = path.join(SCR, `bundle_dump_${process.pid}.mjs`);
+await esbuild.build({ entryPoints: [entry], bundle: true, platform: 'node', format: 'esm', outfile: outB, loader: { '.json': 'json' }, logLevel: 'warning', nodePaths: [path.join(RB, 'node_modules')] });
+const M = await import(pathToFileURL(outB).href);
+fs.unlinkSync(outB);
+const data = JSON.parse(fs.readFileSync(path.join(RB, 'src/data/osm.json'), 'utf8'));
+const hidesAreas = [{ k: 'leisure=garden', near: [-205.5, 343.3], r: 4 }];
+const areas = data.areas.filter((a) => !hidesAreas.some((h) => { if (h.k && a.k !== h.k) return false; const n = a.p.length, cx = a.p.reduce((s, q) => s + q[0], 0) / n, cz = a.p.reduce((s, q) => s + q[1], 0) / n; return Math.hypot(cx - h.near[0], cz - h.near[1]) < (h.r || 30); }));
+const d2 = { ...data, areas };
+const t0 = Date.now();
+const plan = M.planGround(M.patchData(d2), { log: () => {}, region: REG });
+const t1 = Date.now();
+const mk = M.planMarkings(d2, plan);
+console.log('plan ms', t1 - t0, 'marks ms', Date.now() - t1, 'region', REG, plan.region ? 'on' : 'off');
+const BB = [-420, -80, 140, 460];
+const inBB = (pts) => pts.some(([x, z]) => x >= BB[0] && x <= BB[2] && z >= BB[1] && z <= BB[3]);
+const out = { bb: BB };
+for (const k of ['road', 'sidewalk', 'sidewalkConc', 'plaza', 'path', 'grass', 'wetland', 'parking', 'pitch', 'track', 'playground', 'sand', 'dirt', 'rail', 'yard', 'water', 'white', 'yellow']) out[k] = (plan[k] || []).filter((ex) => inBB(ex.outer));
+out.raisedRings = plan.raisedRings.filter((e) => e.rings.some((r) => inBB(r)));
+out.roads = plan.roads.map((r, i) => ({ i, name: r.name, t: r.t, pts: r.pts, left: r.left, right: r.right, leftAt: r.leftAt, rightAt: r.rightAt, swL: r.swL, swR: r.swR, W: r.W, cw: r.cw, dual: r.dual, oneway: r.oneway, rev: r.rev, major: r.major })).filter((r) => inBB(r.pts));
+out.crossings = (plan.crossings || []).filter((r) => inBB(r.p)).map((r) => ({ p: r.p }));
+out.pads = mk.pads.filter((p) => inBB(p.q));
+out.mkWhite = mk.white.filter((ex) => inBB(ex.outer));
+out.mkYellow = mk.yellow.filter((ex) => inBB(ex.outer));
+out.stats = mk.stats;
+fs.writeFileSync(OUT, JSON.stringify(out));
+console.log('wrote', OUT, Object.fromEntries(Object.entries(out).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, v.length])));

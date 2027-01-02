@@ -513,3 +513,145 @@ export function compostBin() {
   m.box(0.5, 0.25, 0.02, 0xffffff, { y: 0.6, z: 0.41 });
   return m.geometry();
 }
+
+// ================================================================== west campus region (region.js / sites.js)
+// Twin acorn post-top (Ruggles St north side, Tavern Way: panos 1496535709000707 / 1859391875381853, detection crops
+// 1525944447964567 / 1376874803769987): the acorn post with a taller shaft, a crossarm with two scrolls and two acorn
+// heads 2 x span apart. lightY = globe centre. The glass pair stays inside a 0.9 m bounding sphere (one lamp pool).
+export const ACORN2 = { lightY: 4.6, span: 0.55, lift: 0.28 };
+export function acorn2Near() {
+  const m = new Mesher(), S = ACORN2.span, L = ACORN2.lift;
+  m.cyl(0.2, 0.24, 0.25, BLACK, { y: -0.15 }, 12);
+  m.cyl(0.15, 0.2, 0.6, BLACK, { y: 0.1 }, 12);
+  m.cyl(0.19, 0.19, 0.07, BLACK2, { y: 0.7 }, 12);
+  m.cyl(0.1, 0.15, 0.35, BLACK, { y: 0.77 }, 12);
+  m.cyl(0.065, 0.085, 2.62, BLACK, { y: 1.12 }, 8);
+  m.cyl(0.1, 0.1, 0.06, BLACK2, { y: 2.3 }, 8);
+  m.cyl(0.11, 0.07, 0.2, BLACK, { y: 3.72 }, 8);
+  m.box(2 * S + 0.08, 0.07, 0.07, BLACK, { y: 3.93 });
+  for (const s of [-1, 1]) m.torus(0.15, 0.018, Math.PI, BLACK, { x: s * 0.26, y: 3.9, rz: Math.PI }, 4, 8);
+  for (const s of [-1, 1]) {
+    const x = s * S;
+    m.cyl(0.05, 0.05, 0.12, BLACK, { x, y: 3.93 }, 8);
+    m.cyl(0.16, 0.09, 0.14, BLACK, { x, y: 3.73 + L }, 10);
+    m.lathe([[0.0, 4.72 + L], [0.2, 4.72 + L], [0.24, 4.78 + L], [0.16, 4.86 + L], [0.1, 4.95 + L], [0.03, 5.1 + L], [0, 5.15 + L]], BLACK, { x }, 10);
+    for (let i = 0; i < 4; i++) m.box(0.02, 0.86, 0.02, BLACK, { y: 4.29 + L, x: x + Math.cos(i * Math.PI / 2) * 0.25, z: Math.sin(i * Math.PI / 2) * 0.25 });
+  }
+  return m.geometry();
+}
+export function acorn2GlowNear() {
+  const m = new Mesher(), L = ACORN2.lift;
+  for (const s of [-1, 1]) m.lathe([[0.12, 3.86 + L], [0.2, 3.92 + L], [0.25, 4.1 + L], [0.26, 4.35 + L], [0.235, 4.55 + L], [0.2, 4.72 + L], [0.0, 4.74 + L]], WHITE, { x: s * ACORN2.span }, 10);
+  return m.geometry();
+}
+export function acorn2Far() {
+  const m = new Mesher(), S = ACORN2.span;
+  m.cyl(0.07, 0.16, 4.1, BLACK, { y: -0.15 }, 3, true);
+  m.box(2 * S + 0.08, 0.08, 0.08, BLACK, { y: 3.93 });
+  for (const s of [-1, 1]) m.cyl(0.0, 0.2, 0.4, BLACK, { x: s * S, y: 5.0 }, 4);
+  return m.geometry();
+}
+export function acorn2GlowFar() {
+  const m = new Mesher();
+  for (const s of [-1, 1]) m.boxB(0.36, 0.8, 0.36, WHITE, { x: s * ACORN2.span, y: 4.18 });
+  return m.geometry();
+}
+
+/** slatted backed bench (West Village white benches; metal = aluminium with arm rests). Front (sitter faces) = +z. */
+export function benchSlat(slat, frame, arms = false) {
+  const m = new Mesher();
+  for (let i = 0; i < 5; i++) m.box(1.8, 0.035, 0.075, slat, { y: 0.45, z: -0.2 + i * 0.09 });
+  for (let i = 0; i < 4; i++) m.box(1.8, 0.075, 0.03, slat, { y: 0.58 + i * 0.1, z: -0.27 - i * 0.02, rx: -0.15 });
+  for (const sx of [-0.78, 0.78]) {
+    m.box(0.055, 0.6, 0.055, frame, { x: sx, y: 0.15, z: 0.15 });
+    m.box(0.055, 1.0, 0.055, frame, { x: sx, y: 0.38, z: -0.27, rx: -0.12 });
+    m.box(0.055, 0.05, 0.5, frame, { x: sx, y: 0.41, z: -0.04 });
+    if (arms) { m.box(0.06, 0.04, 0.5, frame, { x: sx, y: 0.68, z: -0.02 }); m.box(0.04, 0.24, 0.04, frame, { x: sx, y: 0.56, z: 0.18 }); }
+  }
+  return m.geometry();
+}
+export function benchSlatFar(slat) {
+  const m = new Mesher();
+  m.boxB(1.8, 0.08, 0.45, slat, { y: 0.41 });
+  m.box(1.8, 0.38, 0.05, slat, { y: 0.74, z: -0.28 });
+  m.boxB(1.6, 0.41, 0.05, 0x3a3c3e, { y: -0.05 });
+  return m.geometry();
+}
+/** black square panelled litter can with a flat lid and a dome hood opening on +z (~1.0 m) */
+export function litterCan() {
+  const m = new Mesher();
+  m.boxB(0.6, 0.92, 0.6, 0x1c1d1f, { y: -0.12 });
+  for (const [x, z, ry] of [[0, 0.301, 0], [0, -0.301, 0], [0.301, 0, Math.PI / 2], [-0.301, 0, Math.PI / 2]]) m.box(0.46, 0.62, 0.012, 0x2a2c2e, { x, z, y: 0.38, ry });
+  m.boxB(0.66, 0.07, 0.66, 0x161718, { y: 0.8 });
+  m.box(0.34, 0.1, 0.02, 0x050505, { y: 0.72, z: 0.305 });
+  return m.geometry();
+}
+/** round black slatted metal litter bin (~0.9 m) */
+export function litterCanRound() {
+  const m = new Mesher();
+  m.cyl(0.29, 0.27, 0.95, 0x1c1d1f, { y: -0.12 }, 14);
+  for (const y of [0.05, 0.7]) m.cyl(0.3, 0.3, 0.05, 0x111213, { y }, 14);
+  m.cyl(0.31, 0.31, 0.05, 0x161718, { y: 0.83 }, 14);
+  return m.geometry();
+}
+export function litterCanFar() {
+  const m = new Mesher();
+  m.boxB(0.6, 0.98, 0.6, 0x1c1d1f, { y: -0.12 });
+  return m.geometry();
+}
+/** bollard light: black column ~1 m, louvred head, glass band in litterglow (bollardLightGlow) */
+export function bollardLight() {
+  const m = new Mesher();
+  m.cyl(0.1, 0.11, 0.87, BLACK, { y: -0.15 }, 10);
+  for (const y of [0.74, 0.8, 0.86]) m.cyl(0.108, 0.108, 0.022, BLACK2, { y }, 10);
+  for (let i = 0; i < 4; i++) m.box(0.02, 0.18, 0.02, BLACK, { x: Math.cos(i * Math.PI / 2) * 0.1, z: Math.sin(i * Math.PI / 2) * 0.1, y: 0.81 });
+  m.cyl(0.115, 0.115, 0.06, BLACK, { y: 0.9 }, 10);
+  m.cyl(0.0, 0.115, 0.04, BLACK, { y: 0.96 }, 10);
+  return m.geometry();
+}
+export function bollardLightFar() {
+  const m = new Mesher();
+  m.boxB(0.2, 1.1, 0.2, BLACK, { y: -0.15 });
+  return m.geometry();
+}
+export function bollardLightGlow() {
+  const m = new Mesher();
+  m.cyl(0.09, 0.09, 0.17, WHITE, { y: 0.72 }, 8);
+  return m.geometry();
+}
+/** Adirondack chair (movable, West Village lawns), slatted, reclined back; front = +z */
+export function adirondack(col) {
+  const m = new Mesher();
+  for (let i = 0; i < 5; i++) m.box(0.56, 0.02, 0.09, col, { y: 0.36 - i * 0.02, z: 0.22 - i * 0.11, rx: 0.18 });
+  for (let i = 0; i < 5; i++) { const x = (i - 2) * 0.12; m.box(0.09, 0.8, 0.02, col, { x, y: 0.72, z: -0.36, rx: -0.42, rz: -x * 0.15 }); }
+  for (const s of [-1, 1]) {
+    m.box(0.04, 0.38, 0.05, col, { x: s * 0.32, y: 0.19, z: 0.3 });
+    m.box(0.04, 0.05, 0.8, col, { x: s * 0.3, y: 0.28, z: -0.02, rx: 0.15 });
+    m.box(0.14, 0.02, 0.62, col, { x: s * 0.36, y: 0.6, z: 0.02 });
+    m.box(0.04, 0.3, 0.04, col, { x: s * 0.36, y: 0.45, z: 0.28 });
+  }
+  return m.geometry();
+}
+export function adirondackFar(col) {
+  const m = new Mesher();
+  m.boxB(0.66, 0.36, 0.7, col, { y: 0 });
+  m.box(0.56, 0.7, 0.05, col, { y: 0.7, z: -0.36, rx: -0.42 });
+  return m.geometry();
+}
+/** Bluebikes station map board: blue panel on two posts, map face on +z */
+export function bbMapBoard() {
+  const m = new Mesher();
+  for (const s of [-1, 1]) m.boxB(0.08, 2.25, 0.08, 0x2a5fb0, { x: s * 0.42, y: -0.12 });
+  m.boxB(0.96, 1.3, 0.08, 0x2a5fb0, { y: 0.85 });
+  m.box(0.8, 1.1, 0.01, 0xdde6f0, { y: 1.5, z: 0.045 });
+  m.box(0.8, 0.12, 0.012, 0x1f3f80, { y: 2.0, z: 0.046 });
+  return m.geometry();
+}
+/** square concrete planter with soil and a clipped shrub */
+export function planterBox() {
+  const m = new Mesher();
+  m.boxB(1.2, 0.72, 1.2, 0xa8a49c, { y: -0.12 });
+  m.boxB(1.06, 0.05, 1.06, 0x4a3828, { y: 0.56 });
+  m.add(new THREE.SphereGeometry(0.5, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), 0x3f5f34, { y: 0.58, sy: 0.9 });
+  return m.geometry();
+}

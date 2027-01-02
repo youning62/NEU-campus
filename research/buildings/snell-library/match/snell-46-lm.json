@@ -1,0 +1,10 @@
+{"image": [2000, 1125],
+ "fixed": {"eye": 1.6},
+ "guess": {"x": 52.0, "z": 137.0, "eye": 1.6, "yaw": 290, "pitch": 8, "hfov": 90},
+ "landmarks": [
+  {"name": "W column v 4.4 (55.5,4.4), top at the floor-3 soffit", "x": 64.70, "z": 143.36, "y": 7.9, "u": 1322, "v": 95},
+  {"name": "W column v 4.4, foot at the terrace (top of bike ramp 1)", "x": 64.70, "z": 143.36, "y": 1.1, "u": 1322, "v": 690},
+  {"name": "NW corner column (55.5,0), top at the soffit", "x": 62.52, "z": 139.54, "y": 7.9, "u": 795, "v": 250},
+  {"name": "NW corner column, foot at the terrace", "x": 62.52, "z": 139.54, "y": 1.1, "u": 795, "v": 680},
+  {"name": "Lower Level west door (53.6,1.6), centre at the sill", "x": 64.96, "z": 139.99, "y": 1.1, "u": 970, "v": 690}
+ ]}

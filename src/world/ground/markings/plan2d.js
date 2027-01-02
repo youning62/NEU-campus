@@ -125,6 +125,9 @@ const HUNT_RED = [
 // OSM crossings that sit off the painted crosswalk in the 2023 ortho: near = OSM hit point, to = ortho centre
 const CROSS_FIX = [
   { near: [13.4, -67.2], to: [20.4, -72] }, // Huntington outbound at Forsyth St / Opera Pl (red stamped crosswalk)
+  // Forsyth St ladder at z 128: the ortho band lies 0.2-0.65 m north of the OSM way (brightness profiles along both
+  // kerbs and the centreline); 0.3 m keeps both region curb ramps (ground/surfaces.json osm@-67.8,127.1) inside the paint
+  { near: [-73.5, 129.3], to: [-73.61, 129.02] },
 ];
 // crossings the 2023 ortho shows painted but OSM lacks (line drawn curb to curb across the road centreline)
 const XWALK_ADD = [
@@ -212,7 +215,10 @@ export function planMarkings(data, plan, log = () => {}) {
       segIdx.add({ minX: Math.min(a[0], b[0]), minZ: Math.min(a[1], b[1]), maxX: Math.max(a[0], b[0]), maxZ: Math.max(a[1], b[1]) }, { i, k });
     }
   });
-  for (const cr of [...(plan.crossings || []), ...XWALK_ADD.map((p) => ({ p }))]) {
+  // west-campus street pass (ground/region.js): crosswalks the 2023 ortho shows that OSM lacks. They are painted along
+  // their own line (skewed to the road where the ortho band is) and without stop bars (none in the ortho there)
+  const REGX = ((plan.region && plan.region.xwalks) || []).map((x) => ({ p: x.p, reg: true }));
+  for (const cr of [...(plan.crossings || []), ...XWALK_ADD.map((p) => ({ p })), ...REGX]) {
     for (let k = 1; k < cr.p.length; k++) {
       const a = cr.p[k - 1], b = cr.p[k];
       const cand = segIdx.query(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]));
@@ -232,7 +238,7 @@ export function planMarkings(data, plan, log = () => {}) {
           const d = (fx.to[0] - h.p[0]) * ux + (fx.to[1] - h.p[1]) * uz;
           h.p = [h.p[0] + ux * d, h.p[1] + uz * d];
         }
-        hits.push({ rd, i, k: sk, p: h.p, cd: [(b[0] - a[0]) / dist2(a, b), (b[1] - a[1]) / dist2(a, b)] });
+        hits.push({ rd, i, k: sk, p: h.p, cd: [(b[0] - a[0]) / dist2(a, b), (b[1] - a[1]) / dist2(a, b)], reg: !!cr.reg });
       }
     }
   }
@@ -249,6 +255,9 @@ export function planMarkings(data, plan, log = () => {}) {
     const CW = hunt ? 4.0 : major ? 3.6 : 3.0;
     const B = bucket(h.i);
     const lo = -left - 0.3, hi = right + 0.3;
+    // point at offset o across the road on the crossing line (region crosswalks follow their skew, others run square)
+    const cdr0 = h.cd[0] * rx + h.cd[1] * rz, skw = h.reg && Math.abs(cdr0) >= 0.5 ? (h.cd[0] * ux + h.cd[1] * uz) / cdr0 : 0;
+    const at = (o) => [cx + rx * o + ux * o * skw, cz + rz * o + uz * o * skw];
     if (style === 'hunt') {
       // red stamped crosswalk between two white edge lines (ortho: Forsyth/Opera Pl, Gainsborough)
       for (const s of [-1, 1]) {
@@ -257,10 +266,10 @@ export function planMarkings(data, plan, log = () => {}) {
       }
       B.RC.push(orientedRect(cx + rx * (lo + hi) / 2, cz + rz * (lo + hi) / 2, ux, uz, CW / 2 - 0.32, (hi - lo) / 2));
     } else {
-      for (let o = lo + 0.3; o < hi; o += 1.2) B.C.push(orientedRect(cx + rx * o, cz + rz * o, ux, uz, CW / 2 - (style === 'ladder' ? 0.35 : 0), 0.3));
+      for (let o = lo + 0.3; o < hi; o += 1.2) { const q = at(o); B.C.push(orientedRect(q[0], q[1], ux, uz, CW / 2 - (style === 'ladder' ? 0.35 : 0), 0.3)); }
       if (style === 'ladder') for (const s of [-1, 1]) {
-        const ox = cx + ux * s * (CW / 2 - 0.15), oz = cz + uz * s * (CW / 2 - 0.15);
-        B.C.push(segQuad([ox + rx * lo, oz + rz * lo], [ox + rx * hi, oz + rz * hi], 0.3));
+        const ox = ux * s * (CW / 2 - 0.15), oz = uz * s * (CW / 2 - 0.15), q0 = at(lo), q1 = at(hi);
+        B.C.push(segQuad([q0[0] + ox, q0[1] + oz], [q1[0] + ox, q1[1] + oz], 0.3));
       }
     }
     // stop bars
@@ -271,12 +280,12 @@ export function planMarkings(data, plan, log = () => {}) {
       const c0 = (right - left) / 2;
       return dsn > 0 ? [c0, right] : [-left, c0];
     };
-    if (rd.t !== 'service') for (const dsn of rd.oneway ? [rd.rev ? -1 : 1] : [1, -1]) {
+    if (rd.t !== 'service' && !h.reg) for (const dsn of rd.oneway ? [rd.rev ? -1 : 1] : [1, -1]) {
       const [o0, o1] = span(dsn);
       const bx = cx - ux * dsn * stopD, bz = cz - uz * dsn * stopD;
       B.C.push(segQuad([bx + rx * (o0 + 0.3), bz + rz * (o0 + 0.3)], [bx + rx * (o1 - 0.3), bz + rz * (o1 - 0.3)], 0.45));
     }
-    crossZones.push({ paths: [P(orientedRect(cx, cz, ux, uz, stopD + 0.8, Math.max(left, right) + 2))] });
+    crossZones.push({ paths: [P(orientedRect(cx, cz, ux, uz, stopD + 0.8 + Math.abs(skw) * (Math.max(left, right) + 2), Math.max(left, right) + 2))] });
     // curb ramps: where the crossing meets each curb (outer sides only on dual carriageways)
     const cdr = h.cd[0] * rx + h.cd[1] * rz;
     if (Math.abs(cdr) < 0.3) continue;
@@ -288,6 +297,7 @@ export function planMarkings(data, plan, log = () => {}) {
       const nx = rx * side, nz = rz * side; // outward (toward sidewalk)
       const probe = [ex + nx * 1.2, ez + nz * 1.2];
       if (!onSidewalk(probe)) continue;
+      if (plan.region && plan.region.inCM(ex + nx * 0.6, ez + nz * 0.6)) continue; // real ramp + pad there (region.js)
       const hw = Math.min(CW / 2, 1.5);
       const ctr = (d0, d1) => [ex + nx * (d0 + d1) / 2, ez + nz * (d0 + d1) / 2];
       const rect = (d0, d1, w) => { const [qx, qz] = ctr(d0, d1); return orientedRect(qx, qz, ux, uz, w, (d1 - d0) / 2); };
@@ -647,6 +657,8 @@ export function planMarkings(data, plan, log = () => {}) {
     }
     out.stats_rail = { tracks: mainT.length, edges: edges.length / 2 };
   }
+  // west-campus street pass: painted marks measured on the 2023 ortho (Leon St yellow hump bars)
+  for (const m of (plan.region && plan.region.marks) || []) (m.c === 'yellow' ? out.yellow : out.white).push({ outer: m.q, holes: [] });
   out.stats = { crossings: hits.length, pads: out.pads.length };
   return out;
 }
