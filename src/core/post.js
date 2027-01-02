@@ -14,6 +14,43 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { REAL, acesSceneFor } from './real.js';
+import { perfOn } from './perfSwitch.js';
+
+// Render-pipeline perf pass (?aofast=0 / ?perfpass=0 off): less GTAO work for pixels that get no AO, same image.
+//  1. GTAO: the clip-box test (AO only around the NEU core) runs before the normal is rebuilt from 9 depth fetches (the
+//     test does not use it), so pixels outside the box are dropped for the price of one fetch
+//  2. denoise: a pixel whose centre and disk samples are all exactly 1 (no AO: outside the box) writes 1 without the
+//     depth / normal weights (9+ fetches per sample); the weighted mean of equal values is that value
+//  3. frames whose view does not reach the core box (grown by the AO radius) skip both passes; the AO target is
+//     cleared to 1 once instead, which is what the two passes would write (every GTAO pixel would be discarded)
+function patchAO(gtao) {
+  const once = (s, a) => s.indexOf(a) >= 0 && s.indexOf(a) === s.lastIndexOf(a);
+  const out = { gtao: false, pd: false };
+  const g = gtao.gtaoMaterial, gs = g.fragmentShader, N = 'vec3 viewNormal = getViewNormal(vUv);', B = 'vec2 noiseResolution = vec2(textureSize(tNoise, 0));';
+  if (once(gs, N) && once(gs, B) && gs.indexOf(N) < gs.indexOf(B) && gs.indexOf('viewNormal', gs.indexOf(N) + N.length) > gs.indexOf(B)) {
+    const a = gs.indexOf(N), b = gs.indexOf(B);
+    g.fragmentShader = gs.slice(0, a) + gs.slice(a + N.length, b) + N + '\n\t\t\t' + gs.slice(b);
+    g.needsUpdate = out.gtao = true;
+  }
+  const p = gtao.pdMaterial, ps = p.fragmentShader, D = 'float depth = getDepth(vUv.xy);';
+  if (once(ps, D) && ps.indexOf('void main()') >= 0 && ps.indexOf(D) > ps.indexOf('void main()') && /poissonDisk\[i\]/.test(ps) && /uniform int index;/.test(ps)) {
+    const at = ps.indexOf(D) + D.length;
+    p.fragmentShader = ps.slice(0, at) + `
+			if (all(equal(textureLod(tDiffuse, vUv, 0.0).rgb, vec3(1.0)))) { // perf pass: all-white neighbourhood = white
+				vec4 nt = textureLod(tNoise, vUv * resolution / vec2(textureSize(tNoise, 0)), 0.0);
+				vec2 nv = vec2(sin(nt[index % 4] * 2. * PI), cos(nt[index % 4] * 2. * PI));
+				mat2 rm = mat2(nv.x, -nv.y, nv.x, nv.y);
+				bool flat1 = true;
+				for (int i = 0; i < SAMPLES; i++) {
+					vec3 sd = poissonDisk[i];
+					flat1 = flat1 && all(equal(textureLod(tDiffuse, vUv + rm * (sd.xy * (1. + sd.z * (radius - 1.)) / resolution), 0.0).rgb, vec3(1.0)));
+				}
+				if (flat1) { gl_FragColor = vec4(1.0); return; }
+			}` + ps.slice(at);
+    p.needsUpdate = out.pd = true;
+  }
+  return out;
+}
 
 /** Resolve the quality preset from ?q= (low|med|high), else by device. */
 export function pickQuality(renderer) {
@@ -177,12 +214,27 @@ export function createPost(ctx, quality, { coreBox = null } = {}) {
   gtao.updateGtaoMaterial({ radius: 3.5, distanceExponent: 1.8, thickness: 2.5, distanceFallOff: 1, scale: 1.7, samples: 12 });
   gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 8 });
   if (coreBox) gtao.setSceneClipBox(coreBox); // AO only around the NEU core (perf, and where it is tuned)
+  const aoFast = coreBox && perfOn('aofast') ? patchAO(gtao) : null; // perf pass, see patchAO
+  const aoBox = new THREE.Box3(), _fr = new THREE.Frustum(), _pv = new THREE.Matrix4(), _cc = new THREE.Color();
+  let aoWhite = false;
+  const aoReaches = () => { // the view frustum meets the core box grown by the AO radius (+ 1 m)
+    aoBox.copy(coreBox).expandByScalar(gtao.gtaoMaterial.uniforms.radius.value + 1);
+    return _fr.setFromProjectionMatrix(_pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)).intersectsBox(aoBox);
+  };
+  const whiteAO = () => { // what GTAO + denoise write when every pixel is outside the box: 1 everywhere
+    const prev = renderer.getRenderTarget(), ca = renderer.getClearAlpha();
+    renderer.getClearColor(_cc);
+    renderer.setRenderTarget(gtao.pdRenderTarget); renderer.setClearColor(0xffffff, 1); renderer.clear(true, false, false);
+    renderer.setClearColor(_cc, ca); renderer.setRenderTarget(prev);
+    aoWhite = true;
+  };
   let aoShift = 1; // half resolution
   const sizeAO = () => {
     const w = Math.max(1, W >> aoShift), h = Math.max(1, H >> aoShift);
     gtao.width = w; gtao.height = h;
     gtao.gtaoRenderTarget.setSize(w, h); gtao.pdRenderTarget.setSize(w, h);
     gtao.gtaoMaterial.uniforms.resolution.value.set(w, h); gtao.pdMaterial.uniforms.resolution.value.set(w, h);
+    aoWhite = false; // a resized target holds nothing
   };
   sizeAO();
 
@@ -210,7 +262,7 @@ export function createPost(ctx, quality, { coreBox = null } = {}) {
   const quad = new FullScreenQuad(finalMat);
 
   const post = {
-    enabled: true, quality, gtao, bloom, rtScene,
+    enabled: true, quality, gtao, bloom, rtScene, aoFast, aoSkips: 0,
     params: { ao: 1.15, aoNight: 0.7, vignette: 0.1 },
     render() {
       const tm = renderer.toneMapping;
@@ -220,7 +272,8 @@ export function createPost(ctx, quality, { coreBox = null } = {}) {
       info.autoReset = false;
       if (U.aoIntensity.value > 0.001) {
         camera.updateMatrixWorld();
-        gtao.render(renderer, null, rtScene);
+        if (aoFast && !aoReaches()) { if (!aoWhite) whiteAO(); post.aoSkips++; } // perf pass: nothing to occlude in view
+        else { gtao.render(renderer, null, rtScene); aoWhite = false; }
       }
       if (bloomOn) bloom.render(renderer, null, rtScene, 0, false);
       U.cameraNear.value = camera.near; U.cameraFar.value = camera.far;

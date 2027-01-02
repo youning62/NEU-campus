@@ -1,11 +1,12 @@
-// Graphics-quality presets: 低画质 Low / 中高画质 High / 极高画质 Ultra. The one central quality config.
-//   choose: ?quality=low|high|ultra  >  localStorage 'neu.quality'  >  default 'high'
+// Graphics-quality presets: 低画质 Low / (中画质 Medium, perf pass) / 中高画质 High / 极高画质 Ultra. The one central quality config.
+//   choose: ?quality=low|medium|high|ultra  >  localStorage 'neu.quality'  >  default 'high'
 //   legacy ?q=low|med|high still selects the old render pipelines directly (A/B, older notes): low = original look,
 //   med ~ High, high ~ Ultra.
 // engine.js reads the preset at start (pipeline-level choices: material enhancement, post chain, sky visibility,
 // env-map size) and applyQuality() switches everything that can change live; the HUD settings panel (key G) calls
 // ctx.setQuality(name). Choices that need a reload are listed in RELOAD and the HUD says so.
 import { setMaterialQuality } from '../world/lib/pbr.js';
+import { perfOn } from './perfSwitch.js';
 
 export const QUALITY_NAMES = { low: '低画质 Low', high: '中高画质 High', ultra: '极高画质 Ultra' };
 export const QUALITY_ORDER = ['low', 'high', 'ultra'];
@@ -35,6 +36,21 @@ export const QUALITY_PRESETS = {
 };
 export const RELOAD = ['enhance', 'skyVis']; // need a reload (see applyQuality); the post chain and the rest switch live
 
+// Render-pipeline perf pass (src/core/perfSwitch.js; ?perfpass=0 = all of it off):
+//  - ?medium=0  no 中画质 Medium: High's look (material enhancement, sky visibility, leaf layer, full-resolution maps, fog
+//               and draw distance) without the post chain (no GTAO pass, no HDR MSAA target), without prop shadows, a
+//               2048 shadow map over a 100 m frustum and a 1.25 pixel-ratio cap. Between Low and High in the settings
+//               panel and in the watchdog's step-down ladder (src/core/perf.js)
+//  - ?prcap=0   the pixel-ratio cap of every preset is at most 1.5 (Ultra was 2: 78 % more pixels on a 2x screen)
+if (perfOn('medium')) {
+  QUALITY_PRESETS.medium = { pipeline: 'med', enhance: true, skyVis: true, pixelRatio: 1.25, resScale: 1, shadowMap: 2048, shadowDist: 100, shadowNormalBias: 0.14, post: false,
+    propShadows: false, envSize: 256, far: QUALITY_PRESETS.high.far, fogMul: 1, farCull: 300, leaves: true, weather: 'med', material: 'high' };
+  QUALITY_NAMES.medium = '中画质 Medium';
+  QUALITY_ORDER.splice(QUALITY_ORDER.indexOf('high'), 0, 'medium');
+}
+/** the preset's pixel-ratio cap (before resScale and the watchdog's scale) */
+export const presetPixelRatio = (P) => (perfOn('prcap') ? Math.min(P.pixelRatio || 1, 1.5) : P.pixelRatio || 1);
+
 /** The preset to start with. */
 export function resolveQuality() {
   const q = new URLSearchParams(location.search);
@@ -60,7 +76,7 @@ export function applyQuality(ctx, name) {
   const prev = ctx.qualitySettings;
   ctx.preset = name; ctx.qualitySettings = P;
   // resolution
-  R.setPixelRatio(Math.min(window.devicePixelRatio || 1, P.pixelRatio) * P.resScale * (ctx.dynScale || 1)); // dynScale: perf.js
+  R.setPixelRatio(Math.min(window.devicePixelRatio || 1, presetPixelRatio(P)) * P.resScale * (ctx.dynScale || 1)); // dynScale: perf.js
   R.setSize(window.innerWidth, window.innerHeight);
   ctx.post?.setSize?.(window.innerWidth, window.innerHeight);
   // shadows: map size (re-allocated on next shadow render); the frustum size is main.js's (reads qualitySettings.shadowDist)
