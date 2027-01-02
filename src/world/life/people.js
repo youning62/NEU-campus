@@ -2,7 +2,7 @@
 // and people sitting on campus lawns. Rendered as 7 InstancedMeshes (torso, head, hair, legs, arms, backpack, dog).
 import * as THREE from 'three';
 import { rng, pointInPoly, bbox } from '../../core/util.js';
-import { splitWays, makePath, samplePath, writeYaw, writeYawPitch, writeHidden, polyLen } from './graph.js';
+import { splitWays, makePath, samplePath, writeYaw, writeYawPitch, writeHidden, polyLen, LEAKFIX, hypot2 } from './graph.js';
 import { mergeGeometries } from '../../core/util.js';
 
 const NEU_RED = 0xc8102e;
@@ -167,7 +167,9 @@ export function buildPeople(ctx, opts = {}) {
   function groundAt(x, z) {
     if (!W || !W.heightAt) return 0;
     const ix = Math.floor(x / HCELL), iz = Math.floor(z / HCELL);
-    const k = (ix + 32768) * 65536 + (iz + 32768);
+    // leak fix: a key below 2^30 is a small integer; the old one (above 2^31) was a heap number, allocated per lookup.
+    // Both are one-to-one (old keys stored negated beyond +-8 km, where the new range ends)
+    const k = !LEAKFIX ? (ix + 32768) * 65536 + (iz + 32768) : ix >= -16384 && ix < 16384 && iz >= -16384 && iz < 16384 ? (ix + 16384) * 32768 + (iz + 16384) : -1 - ((ix + 32768) * 65536 + (iz + 32768));
     let h = hcache.get(k);
     if (h === undefined) {
       if (hcache.size > 400000) hcache.clear();
@@ -178,7 +180,7 @@ export function buildPeople(ctx, opts = {}) {
   }
   // layer height (sidewalk 0.15, crossing 0.04, ...) unless a pit floor (below grade) or a raised deck is there
   const HOLD_MAX = 20;
-  const surfaceY = (x, z, base) => { const h = groundAt(x, z); return h < -0.01 ? h : Math.max(base, h); };
+  const surfaceY = (x, z, base) => { const h = +groundAt(x, z); return h < -0.01 ? h : Math.max(base, h); }; // (leak fix, +: the same number, kept unboxed)
 
   const N = opts.count || 300;
   const NSIT = opts.sitting || 26;
@@ -225,6 +227,8 @@ export function buildPeople(ctx, opts = {}) {
   }
   for (let i = 0; i < N; i++) people[i].net = walkNet;
   for (let k = 0; k < NDOG; k++) { people[k * 7 + 3].dog = k; people[k * 7 + 3].bag = false; people[k * 7 + 3].speed = 1.0; M.dog.setColorAt(k, col.setHex([0xc9a26b, 0x2a2420, 0xe8e2d6, 0x8a5a33][k])); }
+  // leak fix: the fields added later, up front, so all people share one hidden class (unboxed per-frame stores)
+  if (LEAKFIX) for (const p of people) { if (!p.net) p.net = null; p.dx = 0; p.dz = 0; p.hidden = false; p.drawn = false; }
 
   // ---------- sitting people on campus lawns ----------
   const lawns = ctx.data.areas.filter((a) => a.name && /Centennial Common|Krentzman|Science Quad|West Village Quad/.test(a.name));
@@ -287,7 +291,7 @@ export function buildPeople(ctx, opts = {}) {
     const s = p.dir > 0 ? p.s : e.len - p.s;
     samplePath(e.path, s, p.seg, tmp); p.seg = tmp.seg;
     const dx = tmp.dx * p.dir, dz = tmp.dz * p.dir;
-    const off = e.offF !== undefined ? (p.dir > 0 ? e.offF : e.offB) || 0 : Math.min(p.off, Math.max(0, (e.way.w || 2) / 2 - 0.3));
+    const off = e.offF !== undefined ? +((p.dir > 0 ? e.offF : e.offB) || 0) : Math.min(p.off, Math.max(0, (e.way.w || 2) / 2 - 0.3)); // (leak fix, +: the same number, kept unboxed)
     p.tx = tmp.x - dz * off; p.tz = tmp.z + dx * off;
     // a drop of more than 1 m is an opening beside the walk (OSM footways clip the law courtyard / stairwell pits):
     // keep the current level for up to HOLD_MAX m instead of diving in; rises (deck edges, pit exits) are taken at once
@@ -318,6 +322,7 @@ export function buildPeople(ctx, opts = {}) {
   }
 
   const arrs = () => [M.torso, M.head, M.hair, M.legs, M.arms, M.bag, M.dog, M.bike];
+  const ARRS = arrs(), NETS = [walkNet, bikeNet]; // (leak fix: no per-frame arrays)
   function hide(i) {
     writeHidden(M.torso.instanceMatrix.array, i); writeHidden(M.head.instanceMatrix.array, i); writeHidden(M.hair.instanceMatrix.array, i);
     writeHidden(M.bag.instanceMatrix.array, i);
@@ -326,7 +331,7 @@ export function buildPeople(ctx, opts = {}) {
   }
 
   function step(dt, px, pz, near) {
-    for (const net of [walkNet, bikeNet]) if (!net.candCenter || Math.hypot(net.candCenter[0] - px, net.candCenter[1] - pz) > 30) buildCand(net, px, pz);
+    for (const net of (LEAKFIX ? NETS : [walkNet, bikeNet])) if (!net.candCenter || hypot2(net.candCenter[0] - px, net.candCenter[1] - pz) > 30) buildCand(net, px, pz);
     let spawned = 0;
     for (let i = 0; i < N + NBIKE; i++) {
       const p = people[i];
@@ -344,7 +349,7 @@ export function buildPeople(ctx, opts = {}) {
       p.x += (p.tx - p.x) * k; p.z += (p.tz - p.z) * k;
       p.y += (p.ty - p.y) * Math.min(1, dt * 8); // glide over stair treads / pit edges
       p.hx += (p.dx - p.hx) * k; p.hz += (p.dz - p.hz) * k;
-      const hl = Math.hypot(p.hx, p.hz) || 1; p.hx /= hl; p.hz /= hl;
+      const hl = hypot2(p.hx, p.hz) || 1; p.hx /= hl; p.hz /= hl;
       p.phase += dt * (p.bike ? p.speed * 1.4 : p.speed * 2.6);
     }
   }
@@ -382,10 +387,20 @@ export function buildPeople(ctx, opts = {}) {
         legA = ph * 0.42; armA = -ph * 0.38;
         y += Math.abs(Math.cos(p.phase)) * 0.035 - 0.02;
       }
+      if (LEAKFIX) {
+        // leak fix: torso, head, hair and bag share one matrix: written here once (writeYaw's values) and copied, not
+        // four calls (a call that is not inlined boxes its number arguments: ~100 bytes per person per frame)
+        const o = i * 16, bag = p.bag, m0 = c * sc, m2 = -s * sc, m8 = s * sc;
+        T[o] = m0; T[o + 1] = 0; T[o + 2] = m2; T[o + 3] = 0; T[o + 4] = 0; T[o + 5] = sc; T[o + 6] = 0; T[o + 7] = 0;
+        T[o + 8] = m8; T[o + 9] = 0; T[o + 10] = m0; T[o + 11] = 0; T[o + 12] = X; T[o + 13] = y; T[o + 14] = Z; T[o + 15] = 1;
+        for (let k = o; k < o + 16; k++) { const v = T[k]; H[k] = v; HA[k] = v; if (bag) B[k] = v; }
+        if (!bag) writeHidden(B, i);
+      } else {
       writeYaw(T, i, X, y, Z, c, s, sc, sc, sc);
       writeYaw(H, i, X, y, Z, c, s, sc, sc, sc);
       writeYaw(HA, i, X, y, Z, c, s, sc, sc, sc);
       if (p.bag) writeYaw(B, i, X, y, Z, c, s, sc, sc, sc); else writeHidden(B, i);
+      }
       const hipY = y + 0.88 * sc, shY = y + 1.38 * sc;
       for (let k = 0; k < 2; k++) {
         const side = k ? 1 : -1;
@@ -403,7 +418,7 @@ export function buildPeople(ctx, opts = {}) {
         writeYaw(D, p.dog, X + c * ox + s * oz, p.y + Math.abs(Math.sin(p.phase * 2)) * 0.03, Z - s * ox + c * oz, c, s);
       }
     }
-    for (const m of arrs()) m.instanceMatrix.needsUpdate = true;
+    for (const m of (LEAKFIX ? ARRS : arrs())) m.instanceMatrix.needsUpdate = true;
   }
 
   // standers should face something: give them a random heading once

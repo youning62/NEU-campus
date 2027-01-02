@@ -9,12 +9,15 @@
 //   pack.begin();  // logical attributes back on the meshes: simulation code writes them as before
 //   ...simulate...
 //   pack.end();    // pack visible slots into the render attributes, set mesh.count, upload only that range
+import { LEAKFIX } from './graph.js';
+
 export function createCompactor(THREE, meshes) {
   const E = meshes.map((mesh) => {
     const n = mesh.instanceMatrix.count;
     const mk = (a) => { const r = new THREE.InstancedBufferAttribute(new a.array.constructor(a.array.length), a.itemSize, a.normalized); r.setUsage(THREE.DynamicDrawUsage); return r; };
     const e = { mesh, n, L: { matrix: mesh.instanceMatrix, color: mesh.instanceColor, geo: {} }, R: { matrix: mk(mesh.instanceMatrix), color: mesh.instanceColor ? mk(mesh.instanceColor) : null, geo: {} } };
     for (const [k, a] of Object.entries(mesh.geometry.attributes)) if (a.isInstancedBufferAttribute) { e.L.geo[k] = a; e.R.geo[k] = mk(a); }
+    e.geoK = Object.keys(e.L.geo); // (leak fix: the key list once, not per frame)
     return e;
   });
   const swap = (e, S) => {
@@ -28,7 +31,7 @@ export function createCompactor(THREE, meshes) {
       for (const e of E) {
         const { L, R, mesh } = e;
         const lm = L.matrix.array, rm = R.matrix.array, lc = L.color && L.color.array, rc = R.color && R.color.array;
-        const geoK = Object.keys(L.geo);
+        const geoK = LEAKFIX ? e.geoK : Object.keys(L.geo);
         let k = 0;
         if (mesh.visible) for (let i = 0; i < e.n; i++) {
           const o = i * 16;

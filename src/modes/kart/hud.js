@@ -4,6 +4,7 @@
 // rendered from the owner's item models (handlers.itemIcon, itemModels.js) where those loaded, else drawn here.
 import { ITEMS, ITEM_IDS } from './items.js';
 import { RACE } from './raceConfig.ts';
+import { LEAKFIX } from '../../core/util.js';
 
 const CSS = `
 #kart-hud{position:fixed;inset:0;pointer-events:none;color:#fff;z-index:11;font-family:Helvetica,Arial,"PingFang SC","Microsoft YaHei",sans-serif;text-shadow:0 2px 6px rgba(0,0,0,.6)}
@@ -218,6 +219,7 @@ export function createKartHUD(sim, handlers) {
   el.dh.onclick = () => { el.debug.classList.toggle('collapsed'); el.dh.textContent = (el.debug.classList.contains('collapsed') ? '▸' : '▾') + ' 调试 Debug (F9)'; };
 
   let inkShown = '', lastItemKey = '', bannerT = 0, helpT = 9, rollTick = 0, flashT = 0, inkSeedShown = -1, debugT = 0, coinShown = 0, coinT = 0;
+  let rankShown = -1, nShown = -1, kmhShown = -1; // perf pass: the place and speed readouts are re-parsed only when they change (?leakfix=0 / ?perfpass=0: every frame)
   const ui = {
     root,
     banner(text, t = 1.6) { el.banner.textContent = text; el.banner.style.opacity = 1; bannerT = t; },
@@ -235,7 +237,7 @@ export function createKartHUD(sim, handlers) {
     update(dt) {
       const k = sim.player;
       const n = sim.karts.length;
-      el.pos.innerHTML = `${k.rank}<small>${ord(k.rank)} / ${n}</small>`;
+      if (!LEAKFIX || k.rank !== rankShown || n !== nShown) { rankShown = k.rank; nShown = n; el.pos.innerHTML = `${k.rank}<small>${ord(k.rank)} / ${n}</small>`; }
       el.lap.textContent = `圈 Lap ${Math.min(T.laps, k.lap + 1)} / ${T.laps}`;
       const t = sim.raceTime();
       el.time.textContent = fmt(k.finished ? k.finishTime - sim.startTime : t);
@@ -271,7 +273,7 @@ export function createKartHUD(sim, handlers) {
       sg.strokeStyle = 'rgba(0,0,0,.45)'; sg.beginPath(); sg.arc(100, 100, 80, Math.PI, 2 * Math.PI); sg.stroke();
       sg.strokeStyle = k.star > 0 ? `hsl(${(performance.now() / 4) % 360},90%,60%)` : k.boost > 0 ? '#ff8a1e' : k.drifting && k.driftTier ? TIER_COL[k.driftTier] : '#ffffff';
       sg.beginPath(); sg.arc(100, 100, 80, Math.PI, Math.PI + Math.PI * Math.max(0.001, f)); sg.stroke();
-      el.kmh.innerHTML = `${Math.round(kmh)}<small>km/h</small>`;
+      const kmhR = Math.round(kmh); if (!LEAKFIX || kmhR !== kmhShown) { kmhShown = kmhR; el.kmh.innerHTML = `${kmhR}<small>km/h</small>`; }
       el.auto.classList.toggle('hidden', !sim.settings.autoAccel);
       // ink (human player only): solid while inked, then fades; a boost clears it at once
       const inkA = k.ink > 0 ? 1 : k.inkFade > 0 ? k.inkFade / RACE.items.ink_splat.fade : 0;

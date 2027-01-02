@@ -7,11 +7,13 @@
 // character's joints at the time of the shot.
 import * as THREE from 'three';
 import { DIM } from './characters.js';
+import { pointInPoly as pipUtil, LEAKFIX } from '../../core/util.js';
 
 export const PART_MUL = { head: 2.5, torso: 1, upperArm: 0.65, foreArm: 0.55, thigh: 0.75, shin: 0.6 };
 export const PART_ZH = { head: '头 head', torso: '躯干 body', upperArm: '手臂 arm', foreArm: '手臂 arm', thigh: '腿 leg', shin: '腿 leg' };
 
 function pointInPoly(x, z, poly) {
+  if (LEAKFIX) return pipUtil(x, z, poly); // perf pass: the same test without the per-edge destructuring allocations (?leakfix=0 / ?perfpass=0: this loop)
   let c = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
     const [xi, zi] = poly[i], [xj, zj] = poly[j];
@@ -41,7 +43,7 @@ export function createWorld(ctx, arena, coverBoxes) {
 
   function groundAt(x, z, maxY = Infinity) {
     let g = ctx.walkable.heightAt(x, z, maxY);
-    for (const t of tops) if (t.y <= maxY && t.y > g && pointInPoly(x, z, t.poly)) g = t.y;
+    for (let i = 0; i < tops.length; i++) { const t = tops[i]; if (t.y <= maxY && t.y > g && pointInPoly(x, z, t.poly)) g = t.y; } // (perf pass: indexed; ragdolls call this thousands of times a second)
     for (const t of dyn.tops) if (t.y <= maxY && t.y > g && pointInPoly(x, z, t.poly)) g = t.y; // [airdrop]
     return g;
   }

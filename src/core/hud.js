@@ -2,9 +2,12 @@
 import { getSeason, nextSeason, SEASON_NAMES } from './season.js';
 import { QUALITY_NAMES, QUALITY_ORDER } from './quality.js';
 import { MODES } from '../modes/registry.js';
+import { createPerfPanel } from './perfpanel.js';
+import { LEAKFIX } from './util.js';
 
 export function createHUD(ctx, player) {
   const { data, labels, time } = ctx;
+  ctx.perfPanel = createPerfPanel(ctx); // perf pass: corner perf readout (key I, ?perf=1, settings switch; ?perf=0 or ?perfpass=0: none)
   const root = document.getElementById('hud');
   root.innerHTML = `
     <div id="loc"><div id="loc-main"></div><div id="loc-sub"></div></div>
@@ -174,6 +177,13 @@ export function createHUD(ctx, player) {
       };
       box.appendChild(b);
     }
+    if (ctx.perfPanel) { // perf pass: the perf panel switch (same as key I)
+      const b = document.createElement('button');
+      b.textContent = `性能面板 Perf panel（I）：${ctx.perfPanel.on ? '开 On' : '关 Off'}`;
+      b.style.cssText = 'font-size:13px;padding:6px 12px;border-radius:6px;border:1px solid #555;cursor:pointer;text-align:left;color:#fff;background:transparent;margin-top:4px';
+      b.onclick = () => { ctx.perfPanel.toggle(); drawSettings(); };
+      box.appendChild(b);
+    }
   }
   let perfTimer = 0;
   const drawPerf = () => { const el = $('settings-perf'); if (el) el.textContent = ctx.perf?.describe() || ''; };
@@ -190,12 +200,15 @@ export function createHUD(ctx, player) {
     if (e.code === 'KeyJ' && !e.repeat) { nextSeason(e.shiftKey ? -1 : 1); ui.toast('季节 Season: ' + SEASON_NAMES[getSeason()]); }
   });
 
-  let acc = 0, lastLoc = '';
+  let acc = 0, lastLoc = '', lastYaw = NaN, lastClk = '';
   function update(dt) {
     acc += dt;
-    // compass
-    let deg = ((-player.yaw * 180) / Math.PI) % 360; if (deg < 0) deg += 360;
-    strip.style.transform = `translateX(${-(deg / 45) * 60 - 8 * 60 + 150 - 30}px)`;
+    // compass (perf pass: rewritten only when the heading changes, not every frame; ?leakfix=0 / ?perfpass=0: every frame)
+    if (!LEAKFIX || player.yaw !== lastYaw) {
+      lastYaw = player.yaw;
+      let deg = ((-player.yaw * 180) / Math.PI) % 360; if (deg < 0) deg += 360;
+      strip.style.transform = `translateX(${-(deg / 45) * 60 - 8 * 60 + 150 - 30}px)`;
+    }
     if (acc > 0.12) {
       acc = 0;
       drawMinimap();
@@ -204,7 +217,8 @@ export function createHUD(ctx, player) {
       const sub = inside ? (inside.zh || inside.kind || '') : near ? '附近 Near · ' + (near.zh || '') : '';
       if (main !== lastLoc) { $('loc-main').textContent = main; $('loc-sub').textContent = sub; lastLoc = main; }
       const h = Math.floor(time.hours), m = Math.floor((time.hours - h) * 60);
-      $('clock').textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      const clk = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      if (!LEAKFIX || clk !== lastClk) { lastClk = clk; $('clock').textContent = clk; } // (perf pass: DOM write only on change)
     }
   }
   return { update, ui };

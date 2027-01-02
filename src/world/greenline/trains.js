@@ -2,6 +2,7 @@
 // Every car of a fleet is one instance of a few InstancedMeshes (body / glass / lights / sign) -> very few draw calls.
 import * as THREE from 'three';
 import { colored, mergeKeep, destSignTexture, beam } from './common.js';
+import { LEAKFIX, hypot2 } from '../../core/util.js';
 
 const bx = (w, h, d, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); return g; };
 
@@ -178,7 +179,7 @@ class Fleet {
   }
   // live cars are packed into the first instances each frame (instance count = live cars), so parked / far cars
   // cost neither triangles nor a draw
-  begin() { this.k = 0; this.rk = this.signMeshes.map(() => 0); }
+  begin() { this.k = 0; if (LEAKFIX && this.rk && this.rk.length === this.signMeshes.length) this.rk.fill(0); else this.rk = this.signMeshes.map(() => 0); } // (perf pass: the counters reused)
   setMatrix(i, m) {
     if (m === this.zero) return;
     for (const im of this.meshes) im.setMatrixAt(this.k, m);
@@ -293,9 +294,11 @@ export function buildTrains(G, net, stops, corridor) {
     r.fleet._next = r.slot + r.n * cars;
   }
   // instance index helper: fleets lay out instances by sign row: row-major (perRow per row)
+  // perf pass (leak fix): the two path points of a car go into scratch objects (?leakfix=0 / ?perfpass=0: new objects)
+  const _pa = { x: 0, z: 0, dx: 0, dz: 0, nx: 0, nz: 0 }, _pb = { x: 0, z: 0, dx: 0, dz: 0, nx: 0, nz: 0 };
   function place(fleet, idx, path, rail, sc, half) {
     const sf = sc + half * 0.65, sr = sc - half * 0.65;
-    const a = path.at(sf), b = path.at(sr);
+    const a = LEAKFIX ? path.atTo(sf, _pa) : path.at(sf), b = LEAKFIX ? path.atTo(sr, _pb) : path.at(sr);
     const ya = rail(sf), yb = rail(sr);
     X.set(a.x - b.x, ya - yb, a.z - b.z).normalize();
     Z.crossVectors(X, UP).normalize();
@@ -304,7 +307,7 @@ export function buildTrains(G, net, stops, corridor) {
     m.setPosition((a.x + b.x) / 2, (ya + yb) / 2, (a.z + b.z) / 2);
     // cars more than 450 m from the player are dropped (instanced meshes are not frustum culled)
     const pp = G.ctx.player?.pos;
-    if (pp && Math.hypot(pp.x - (a.x + b.x) / 2, pp.z - (a.z + b.z) / 2) > 450) return;
+    if (pp && hypot2(pp.x - (a.x + b.x) / 2, pp.z - (a.z + b.z) / 2) > 450) return;
     fleet.setMatrix(idx, m);
   }
   function update(dt, el) {

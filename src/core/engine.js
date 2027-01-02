@@ -1,7 +1,7 @@
 // Engine: renderer, sky & lighting, time of day, colliders, labels, per-frame updaters.
 import * as THREE from 'three';
 import { Sky } from 'three/examples/jsm/objects/Sky.js';
-import { pointInPoly, bbox, centroid, signedArea } from './util.js';
+import { pointInPoly, bbox, centroid, signedArea, hypot2 } from './util.js';
 import { pickQuality, installGrade, installHeightFog, patchSkyHaze, createPost, installSkyVis, installLampPools } from './post.js';
 import { createMaterialEnhancer } from '../world/lib/matEnhance.js';
 import { STYLE, createHdriSky, exposureFor, exposureDaylight, SOLAR, solarPosition, DAYLIGHT, sunTransmittance } from './look.js';
@@ -302,13 +302,16 @@ export function createEngine(canvas, data) {
     addPit(poly, yOrFn) { pitSurfaces.push(typeof yOrFn === 'function' ? { poly, fn: yOrFn, bb: bbox(poly) } : { poly, y: yOrFn, bb: bbox(poly) }); },
     heightAt(x, z, maxY = Infinity) {
       let best = 0, inPit = false;
-      for (const s of pitSurfaces) {
+      // (perf pass: indexed loops; for-of allocated an iterator result per surface on every call that ran unoptimised)
+      for (let i = 0; i < pitSurfaces.length; i++) {
+        const s = pitSurfaces[i];
         const y = surfY(s, x, z);
         if (y === null) continue;
         if (!inPit || y > best) best = y;
         inPit = true;
       }
-      for (const s of surfaces) {
+      for (let i = 0; i < surfaces.length; i++) {
+        const s = surfaces[i];
         const y = surfY(s, x, z);
         if (y === null || (inPit && y < GROUND_Y)) continue;
         if (y <= maxY && y > best) best = y;
@@ -335,15 +338,18 @@ export function createEngine(canvas, data) {
   const isPitObj = (o) => { for (let p = o; p; p = p.parent) if (p.userData.pit || /^pit_/i.test(p.name || '')) return true; return false; };
   // the stencil test is GL state, not part of the shader program: switch it on around this mesh's draw calls only
   // (materials stay shared and untouched for every other mesh, no recompiles)
-  const saved = [];
+  // (perf pass: a stack with its own top index; push + splice(-6) + destructuring allocated per cut mesh per frame)
+  const saved = []; let nSaved = 0;
   function cutBefore(r, s, c, g, m) {
-    saved.push(m.stencilWrite, m.stencilFunc, m.stencilRef, m.stencilFail, m.stencilZFail, m.stencilZPass);
+    const k = nSaved; nSaved += 6;
+    saved[k] = m.stencilWrite; saved[k + 1] = m.stencilFunc; saved[k + 2] = m.stencilRef; saved[k + 3] = m.stencilFail; saved[k + 4] = m.stencilZFail; saved[k + 5] = m.stencilZPass;
     m.stencilWrite = true; m.stencilFunc = THREE.NotEqualStencilFunc; m.stencilRef = 1;
     m.stencilFail = m.stencilZFail = m.stencilZPass = THREE.KeepStencilOp;
   }
   function cutAfter(r, s, c, g, m) {
-    if (saved.length < 6) return;
-    [m.stencilWrite, m.stencilFunc, m.stencilRef, m.stencilFail, m.stencilZFail, m.stencilZPass] = saved.splice(-6, 6);
+    if (nSaved < 6) return;
+    const k = (nSaved -= 6);
+    m.stencilWrite = saved[k]; m.stencilFunc = saved[k + 1]; m.stencilRef = saved[k + 2]; m.stencilFail = saved[k + 3]; m.stencilZFail = saved[k + 4]; m.stencilZPass = saved[k + 5];
   }
   const flagCut = (o) => {
     if (o.userData.pitCut) return;
@@ -404,7 +410,7 @@ export function createEngine(canvas, data) {
         if (l.poly && l.bb && x >= l.bb.minX - 1 && x <= l.bb.maxX + 1 && z >= l.bb.minZ - 1 && z <= l.bb.maxZ + 1 && pointInPoly(x, z, l.poly)) {
           if (!inside || (l.priority || 0) > (inside.priority || 0)) inside = l;
         }
-        const d = Math.hypot(l.x - x, l.z - z) - (l.radius || 0);
+        const d = hypot2(l.x - x, l.z - z) - (l.radius || 0); // (perf pass: exact Math.hypot without its allocation)
         if (d < nd && l.kind !== 'area') { nd = d; near = l; }
       }
       return { inside, near };
