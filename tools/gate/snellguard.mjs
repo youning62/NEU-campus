@@ -16,6 +16,7 @@
 //          --capture-only --save-capture=<f> [--seed=<n>] only capture (browser) and save the raw data (%s = seed);
 //          --from-capture=<f> (--record / --check) use saved captures instead of the browser (%s = seed)
 //          --inject=<file.js> (tests of the guard itself) run a script in the page before the capture
+//          --q=<a=1&b=2> extra URL parameters for the capture (e.g. --q=perfpass=0: the perf pass's master off switch)
 //
 // What is signed (in the real build, headless chromium, the game's own scene after load; details in README.md):
 //  1. Surfaces: a vertical line through every sample point (X: 0.25 m grid; OUT: 1 m within 60 m of the region, 4 m
@@ -758,7 +759,7 @@ async function capture(buildDir, seed, renders = true) {
     page.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
     page.on('console', (m) => { if (m.type() === 'error' && errs.length < 50) errs.push(m.text().slice(0, 300)); });
     await page.addInitScript(initHook, { seed });
-    const url = 'file://' + path.join(buildDir, 'dev.html') + `?cam=${CFG.p0[0]},1.7,${CFG.p0[1]},0,-30&` + CFG.url;
+    const url = 'file://' + path.join(buildDir, 'dev.html') + `?cam=${CFG.p0[0]},1.7,${CFG.p0[1]},0,-30&` + CFG.url + (opt('q') ? '&' + opt('q') : '');
     await page.goto(url, { timeout: 600000 });
     await page.waitForFunction(() => window.__ready === true, null, { timeout: 600000, polling: 1000 });
     const tLoad = Date.now() - t0;

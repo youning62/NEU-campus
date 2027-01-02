@@ -16,6 +16,7 @@ import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import DRACO_WRAPPER_JS from 'three/examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js' with { type: 'text' };
 import DRACO_WASM from 'three/examples/jsm/libs/draco/gltf/draco_decoder.wasm' with { type: 'bytes' };
 import { getKTX2Loader, applyPbr } from './pbr.js';
+import { recordGLBSources } from './texShare.js';
 
 // One GLTFLoader for the whole game (meshopt + KTX2 + Draco). Draco (KHR_draco_mesh_compression), for the owner's own
 // .glb files: the decoder (wasm wrapper JS + WASM, ~250 KB) is bundled into game.js like the KTX2 transcoder, so it
@@ -189,6 +190,7 @@ export async function addGLB(ctx, bytes, { parent = ctx.scene, shadows = true, j
   if (typeof window !== 'undefined' && !window.__neuAddGLB) window.__neuAddGLB = (u8, o) => addGLB(ctx, u8, o); // dev / shot hook
   const buf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
   const gltf = await getGLTFLoader(ctx).parseAsync(buf, '');
+  recordGLBSources(gltf, bytes); // perf pass: identical images shared across GLBs (texShare.js, ?perftex=0)
   const root = gltf.scene;
   const live = new Set();
   root.traverse((o) => {

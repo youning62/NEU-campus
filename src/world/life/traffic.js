@@ -2,7 +2,7 @@
 // recycling around the player, parked cars pool. Rendering via InstancedMesh per vehicle type.
 import * as THREE from 'three';
 import { rng, mergeGeometries } from '../../core/util.js';
-import { splitWays, offsetPolyline, makePath, samplePath, makeGrid, distToSeg, writeYaw, writeYawPitch, writeHidden } from './graph.js';
+import { splitWays, offsetPolyline, makePath, samplePath, makeGrid, distToSeg, writeYaw, writeYawPitch, writeHidden, LEAKFIX, hypot2 } from './graph.js';
 import { vehicleTypes, wheelGeometry, vehicleMaterial } from './carModels.js';
 import { computeRoadLayouts } from './roadLayout.js';
 
@@ -227,6 +227,9 @@ export function buildTraffic(ctx, opts = {}) {
       x: 0, z: 0, hx: 0, hz: 1, spin: 0, stuck: 0, vmax: 1, brake: 0, pool: 0, bus: t.name === 'bus' });
   }
   { let k = 0; for (const c of cars) c.poolIdx = k++; }
+  // leak fix: every field the simulation adds later, up front, so all cars share one hidden class (the per-frame
+  // stores into _k / _leadS / ... stay unboxed instead of allocating a number each)
+  if (LEAKFIX) for (const c of cars) { c.rnd = 0; c.seg = 0; c.connObj = null; c._b2 = -1; c._bs = 0; c._k = 0; c._lead = null; c._leadS = 0; c._s2 = 0; c._lead2 = null; c._lead2S = 0; c._gy = 0; c._sl = 0; }
 
   const tmp = { x: 0, z: 0, dx: 0, dz: 0, seg: 0 };
   const isHunt = (d) => /Huntington/.test(d.name);
@@ -337,10 +340,17 @@ export function buildTraffic(ctx, opts = {}) {
   const buckets = new Map();
   const bkey = (d, lane) => d.id * 4 + lane;
   function bpush(k, car, s) { let b = buckets.get(k); if (!b) buckets.set(k, (b = [])); b.push(car); car._bs = s; }
+  // leak fix: the bucket arrays are kept from frame to frame instead of rebuilt (b.n = entries this frame, b.used =
+  // filled this frame; the buckets in use are bUsed[0..nUsed) in first-use order, the order the rebuilt Map had) and
+  // sorted by a stable insertion sort (the order Array.prototype.sort gives with the same comparator)
+  const bUsed = []; let nUsed = 0;
+  function bget(k) { let b = buckets.get(k); if (!b) { buckets.set(k, (b = [])); b.key = k; b.n = 0; b.used = false; } if (!b.used) { b.used = true; b.n = 0; bUsed[nUsed++] = b; } return b; }
+  function bput(k, car) { const b = bget(k); b[b.n++] = car; }
+  function bsort(b, n) { for (let i = 1; i < n; i++) { const c = b[i], k = c._k; let j = i - 1; while (j >= 0 && b[j]._k - k > 0) { b[j + 1] = b[j]; j--; } b[j + 1] = c; } }
 
   function step(dt, px, pz, allowSpawnNear) {
     simTime += dt;
-    if (!candCenter || Math.hypot(candCenter[0] - px, candCenter[1] - pz) > 40) buildCandidates(px, pz);
+    if (!candCenter || hypot2(candCenter[0] - px, candCenter[1] - pz) > 40) buildCandidates(px, pz);
     // recycle
     let spawned = 0;
     for (const c of cars) {
@@ -348,6 +358,31 @@ export function buildTraffic(ctx, opts = {}) {
       if (!c.active && spawned < 25) { spawn(c, allowSpawnNear ? 0 : R_ACTIVE * 0.6); spawned++; }
     }
     // buckets: progress coordinate along a lane (cars in connectors appear in both lanes)
+    if (LEAKFIX) {
+      for (let i = 0; i < nUsed; i++) bUsed[i].used = false;
+      nUsed = 0;
+      if (buckets.size > 4096) buckets.clear();
+      for (const c of cars) {
+        if (!c.active) continue;
+        c._b2 = -1;
+        if (!c.conn) { bput(bkey(c.d, c.lane), c); c._bs = c.s; }
+        else {
+          bput(bkey(c.d, c.lane), c); c._bs = c.d.len - c.d.t1 + c.cs;
+          bput(bkey(c.next, c.nextLane), c);
+          c._s2 = c.next.t0 - (c.conn.len - c.cs);
+        }
+      }
+      for (let bi = 0; bi < nUsed; bi++) {
+        const b = bUsed[bi], id = b.key, n = b.n;
+        for (let i = 0; i < n; i++) { const c = b[i]; c._k = (bkey(c.d, c.lane) === id) ? c._bs : c._s2; }
+        bsort(b, n);
+        for (let i = 0; i < n; i++) {
+          const c = b[i];
+          if (bkey(c.d, c.lane) === id) { c._lead = i + 1 < n ? b[i + 1] : null; c._leadS = c._lead ? c._lead._k : 0; }
+          else { c._lead2 = i + 1 < n ? b[i + 1] : null; c._lead2S = c._lead2 ? c._lead2._k : 0; }
+        }
+      }
+    } else { // previous code (?leakfix=0)
     buckets.clear();
     for (const c of cars) {
       if (!c.active) continue;
@@ -371,6 +406,7 @@ export function buildTraffic(ctx, opts = {}) {
         else { c._lead2 = i + 1 < b.length ? b[i + 1] : null; c._lead2S = c._lead2 ? c._lead2._k : 0; }
       }
     }
+    }
     for (const c of cars) {
       if (!c.active) continue;
       const d = c.d;
@@ -383,9 +419,10 @@ export function buildTraffic(ctx, opts = {}) {
         else if (c.next) {
           const k2 = bkey(c.next, c.nextLane);
           const b = buckets.get(k2);
-          if (b && b.length) {
+          if (LEAKFIX ? b && b.used && b.n : b && b.length) {
             let first = null;
-            for (const o of b) if (o !== c) { first = o; break; }
+            if (LEAKFIX) { for (let i = 0; i < b.n; i++) if (b[i] !== c) { first = b[i]; break; } }
+            else for (const o of b) if (o !== c) { first = o; break; }
             if (first) {
               const fs = bkey(first.d, first.lane) === k2 ? first._bs : first._s2;
               gap = (endS - c.s) + (c.connObj ? c.connObj.len : 0) + (fs - c.next.t0) - half - first.type.L / 2;
@@ -456,14 +493,26 @@ export function buildTraffic(ctx, opts = {}) {
         c.x = u * u * q.ax + 2 * u * t * q.cx + t * t * q.bx;
         c.z = u * u * q.az + 2 * u * t * q.cz + t * t * q.bz;
         const tx = 2 * u * (q.cx - q.ax) + 2 * t * (q.bx - q.cx), tz = 2 * u * (q.cz - q.az) + 2 * t * (q.bz - q.cz);
-        const L = Math.hypot(tx, tz);
+        const L = hypot2(tx, tz);
         if (L > 1e-4) { const k = Math.min(1, dt * 12); c.hx += (tx / L - c.hx) * k; c.hz += (tz / L - c.hz) * k; }
       }
-      const hl = Math.hypot(c.hx, c.hz) || 1; c.hx /= hl; c.hz /= hl;
+      const hl = hypot2(c.hx, c.hz) || 1; c.hx /= hl; c.hz /= hl;
     }
   }
 
   const Y = 0.02;
+  // leak fix: the moving cars' terrain height and pitch (the same samples render() took) are taken here, so render()'s
+  // own calls to the matrix writers stay inlined (a call that is not inlined boxes its number arguments: 5 per car)
+  function sampleGround() {
+    const gOff = ctx.groundOffset;
+    if (!gOff) return;
+    for (const c of cars) {
+      if (!c.active) continue;
+      const s = c.hx, co = c.hz, hl = c.type.L * 0.35;
+      c._gy = gOff(c.x, c.z);
+      c._sl = (gOff(c.x + s * hl, c.z + co * hl) - gOff(c.x - s * hl, c.z - co * hl)) / (2 * hl);
+    }
+  }
   function render(night) {
     const warr = wheels.instanceMatrix.array;
     const parr = pools.instanceMatrix.array, garr = glows.instanceMatrix.array;
@@ -482,18 +531,19 @@ export function buildTraffic(ctx, opts = {}) {
       // yaw so that local +z maps to heading: rotation.y = atan2(hx, hz)
       const s = c.hx, co = c.hz;
       let gy = 0, slope = 0;
-      if (gOff) {
+      if (gOff && LEAKFIX) { gy = c._gy; slope = c._sl; } // sampled by sampleGround() just before
+      else if (gOff) {
         const hl = t.L * 0.35;
         gy = gOff(c.x, c.z);
         slope = (gOff(c.x + s * hl, c.z + co * hl) - gOff(c.x - s * hl, c.z - co * hl)) / (2 * hl);
       }
       const y = Y + gy;
       if (slope === 0) writeYaw(arr, c.slot, c.x, y, c.z, co, s);
-      else { const k = 1 / Math.hypot(1, slope); writeYawPitch(arr, c.slot, c.x, y, c.z, co, s, k, -slope * k); }
+      else { const k = 1 / hypot2(1, slope); writeYawPitch(arr, c.slot, c.x, y, c.z, co, s, k, -slope * k); }
       t.brake.array[c.slot] = c.brake;
       const sp = Math.sin(c.spin), cp = Math.cos(c.spin);
       for (let w = 0; w < 4; w++) {
-        const [ox, oz] = t.wheels[w];
+        const wv = t.wheels[w], ox = wv[0], oz = wv[1]; // (leak fix: destructuring allocated ~20 KB per frame here)
         writeYawPitch(warr, t.wheelBase + c.slot * 4 + w, c.x + co * ox + s * oz, y + oz * slope + t.r, c.z - s * ox + co * oz, co, s, cp, sp, t.tw, t.r, t.r);
       }
       if (showPools) {
@@ -573,7 +623,7 @@ export function buildTraffic(ctx, opts = {}) {
   let parkCenter = null;
   const col = new THREE.Color();
   function refreshParked(px, pz) {
-    if (parkCenter && Math.hypot(parkCenter[0] - px, parkCenter[1] - pz) < 30) return;
+    if (parkCenter && hypot2(parkCenter[0] - px, parkCenter[1] - pz) < 30) return;
     parkCenter = [px, pz];
     types.forEach((t, ti) => {
       if (!t.nPark) return;
@@ -610,6 +660,7 @@ export function buildTraffic(ctx, opts = {}) {
     update(dt, px, pz, night) {
       step(dt, px, pz, false);
       refreshParked(px, pz);
+      if (LEAKFIX) sampleGround();
       render(night);
     },
     warm(px, pz, seconds = 30, dt = 0.1) {

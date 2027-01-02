@@ -1,13 +1,14 @@
 // Engine: renderer, sky & lighting, time of day, colliders, labels, per-frame updaters.
 import * as THREE from 'three';
 import { Sky } from 'three/examples/jsm/objects/Sky.js';
-import { pointInPoly, bbox, centroid, signedArea } from './util.js';
+import { pointInPoly, bbox, centroid, signedArea, hypot2 } from './util.js';
 import { pickQuality, installGrade, installHeightFog, patchSkyHaze, createPost, installSkyVis, installLampPools } from './post.js';
 import { createMaterialEnhancer } from '../world/lib/matEnhance.js';
 import { STYLE, createHdriSky, exposureFor, exposureDaylight, SOLAR, solarPosition, DAYLIGHT, sunTransmittance } from './look.js';
 import { getSeason, onSeason } from './season.js';
 import { QUALITY_PRESETS, resolveQuality, applyQuality } from './quality.js';
 import { REAL, installAlbedoCap, ageMaterials } from './real.js';
+import { perfOn } from './perfSwitch.js';
 
 // The NEU core (Snell / Curry / Krentzman Quad / Ell-Dodge-Richards-Hayden-Churchill-Mugar / Forsyth St edge / main gate
 // on Huntington): where material enhancement and AO are applied and tuned. Game metres, x east, z south.
@@ -29,7 +30,7 @@ export function createEngine(canvas, data) {
   // full-screen copy every frame, which is heavy on Windows (WebGL runs on Direct3D there) and on integrated graphics
   const preserve = !!navigator.webdriver || new URLSearchParams(location.search).has('pdb');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: preserve, stencil: true }); // stencil: ctx.pits ground openings
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, perfOn('prcap') ? 1.5 : 2)); // (the preset sets it again below)
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -120,7 +121,11 @@ export function createEngine(canvas, data) {
   const GROUND_TINT = new THREE.Color().setRGB(1.0, 0.92, 0.8); // linear: granite/concrete paving lit by the sun
   const sunDirV = new THREE.Vector3();
   const _fogG = new THREE.Color();
-  let envRT = null;
+  let envRT = null, envRTSize = 0;
+  // perf pass (?pmremreuse=0 / ?perfpass=0 off): each time.set prefilters into the previous PMREM target when the cube
+  // size is unchanged (no render-target allocation / disposal per change; scene.environment keeps its texture object, so
+  // no material needs a program re-check)
+  const envReuse = perfOn('pmremreuse');
   let envScale = L.env;
   const enhancer = quality === 'low' || !P.enhance ? null : createMaterialEnhancer({ THREE, scene, renderer }, { box: CORE_BOX, sun, sunDir: sunDirV, hq: quality === 'high' });
   let post = null; // created after the engine object (needs camera); see ctx.post below
@@ -192,9 +197,15 @@ export function createEngine(canvas, data) {
       envGround.material.color.copy(GROUND_TINT).multiplyScalar(0.25 * sun.intensity * Math.max(time.sunDir.y, 0) / Math.PI / envScale)
         .add(_fogG.copy(scene.fog.color).multiplyScalar(0.25 * (legacySun ? 1 : day * skyK + (1 - day))));
       if (hdriEnv) hdriEnv.update(time.sunDir, day, season, oc);
-      if (envRT) envRT.dispose();
-      envCam.update(renderer, envScene);
-      envRT = pmrem.fromCubemap(envCube.texture);
+      if (envReuse && envRT && envRTSize === envCube.width) {
+        envCam.update(renderer, envScene);
+        pmrem.fromCubemap(envCube.texture, envRT);
+      } else {
+        if (envRT) envRT.dispose();
+        envCam.update(renderer, envScene);
+        envRT = pmrem.fromCubemap(envCube.texture);
+        envRTSize = envCube.width;
+      }
       scene.environment = envRT.texture;
       scene.environmentIntensity = (STYLE.env.nightIntensity + (1 - STYLE.env.nightIntensity) * day * skyK) * envScale;
       if (quality !== 'low') ageMaterials(scene); // realism pass: per-material albedo ageing (no-op with ?real=0)
@@ -295,26 +306,83 @@ export function createEngine(canvas, data) {
     if (x < b.minX || x > b.maxX || z < b.minZ || z > b.maxZ || !pointInPoly(x, z, s.poly)) return null;
     return s.fn ? s.fn(x, z) : s.y;
   };
+  const heightScan = (x, z, maxY = Infinity) => {
+    let best = 0, inPit = false;
+    for (const s of pitSurfaces) {
+      const y = surfY(s, x, z);
+      if (y === null) continue;
+      if (!inPit || y > best) best = y;
+      inPit = true;
+    }
+    for (const s of surfaces) {
+      const y = surfY(s, x, z);
+      if (y === null || (inPit && y < GROUND_Y)) continue;
+      if (y <= maxY && y > best) best = y;
+    }
+    return best;
+  };
+  // perf pass (?hgrid=0 / ?perfpass=0: the scan above for every query): the player asks every frame, people for each new
+  // spot, kart / sniper for their grids, and the scan tests every surface. Buckets over a 16 m grid list, per cell, the
+  // surfaces whose bounding box touches it, in the order they were added; a point can only be on a surface whose box
+  // contains it, and that surface is in the point's cell, so a query tests the same surfaces in the same order as the
+  // scan (same result, fn called for the same surfaces). Boxes that are huge or not finite go in a list every query
+  // merges in by index; points off the grid (or NaN) use the scan.
+  const hgrid = perfOn('hgrid') ? (() => {
+    const W = 16, OFF = 16384, MAXC = 4096; // key (cx + OFF) * 32768 + (cz + OFF) stays a small integer
+    const mk = () => ({ cells: new Map(), big: [] });
+    const S = mk(), P = mk();
+    const add = (g, i, b) => {
+      const x0 = Math.floor(b.minX / W), x1 = Math.floor(b.maxX / W), z0 = Math.floor(b.minZ / W), z1 = Math.floor(b.maxZ / W);
+      if (!(Math.abs(x0) < OFF && Math.abs(x1) < OFF && Math.abs(z0) < OFF && Math.abs(z1) < OFF) || (x1 - x0 + 1) * (z1 - z0 + 1) > MAXC) { g.big.push(i); return; }
+      for (let cx = x0; cx <= x1; cx++) for (let cz = z0; cz <= z1; cz++) {
+        const k = (cx + OFF) * 32768 + (cz + OFF), l = g.cells.get(k);
+        if (l) l.push(i); else g.cells.set(k, [i]);
+      }
+    };
+    const key = (x, z) => {
+      const cx = Math.floor(x / W), cz = Math.floor(z / W);
+      return Math.abs(cx) < OFF && Math.abs(cz) < OFF ? (cx + OFF) * 32768 + (cz + OFF) : -1;
+    };
+    const info = (g) => { let n = 0, mx = 0; for (const l of g.cells.values()) { n += l.length; if (l.length > mx) mx = l.length; } return { cells: g.cells.size, big: g.big.length, meanList: g.cells.size ? +(n / g.cells.size).toFixed(2) : 0, maxList: mx }; };
+    return { S, P, add, key, stats: () => ({ cell: W, surfaces: info(S), pits: info(P) }) };
+  })() : null;
+  // every add goes into the grid at once (surfaces added after the world build, pits added from an updater: same path)
+  const addSurface = (s) => { if (hgrid) hgrid.add(hgrid.S, surfaces.length, s.bb); surfaces.push(s); };
+  const addPitSurface = (s) => { if (hgrid) hgrid.add(hgrid.P, pitSurfaces.length, s.bb); pitSurfaces.push(s); };
+  let forceScan = false; // tests: the whole heightAt chain (sites wrap it) on the scan, for an A/B in one page
+  const heightGrid = (x, z, maxY = Infinity) => {
+    const k = hgrid && !forceScan ? hgrid.key(x, z) : -1;
+    if (k < 0) return heightScan(x, z, maxY);
+    let best = 0, inPit = false;
+    // candidates: the cell's list merged with the big list, ascending index = the scan's order
+    let L = hgrid.P.cells.get(k), B = hgrid.P.big;
+    for (let a = 0, b = 0, na = L ? L.length : 0, nb = B.length; a < na || b < nb;) {
+      const s = pitSurfaces[b >= nb || (a < na && L[a] < B[b]) ? L[a++] : B[b++]];
+      const y = surfY(s, x, z);
+      if (y === null) continue;
+      if (!inPit || y > best) best = y;
+      inPit = true;
+    }
+    L = hgrid.S.cells.get(k); B = hgrid.S.big;
+    for (let a = 0, b = 0, na = L ? L.length : 0, nb = B.length; a < na || b < nb;) {
+      const s = surfaces[b >= nb || (a < na && L[a] < B[b]) ? L[a++] : B[b++]];
+      const y = surfY(s, x, z);
+      if (y === null || (inPit && y < GROUND_Y)) continue;
+      if (y <= maxY && y > best) best = y;
+    }
+    return best;
+  };
   const walkable = {
-    addFlat(poly, y) { surfaces.push({ poly, y, bb: bbox(poly) }); },
-    addFn(poly, fn) { surfaces.push({ poly, fn, bb: bbox(poly) }); },
+    addFlat(poly, y) { addSurface({ poly, y, bb: bbox(poly) }); },
+    addFn(poly, fn) { addSurface({ poly, fn, bb: bbox(poly) }); },
     /** pit floor: yOrFn = number or fn(x,z) -> y (stairs down); overlapping pits: the highest wins */
-    addPit(poly, yOrFn) { pitSurfaces.push(typeof yOrFn === 'function' ? { poly, fn: yOrFn, bb: bbox(poly) } : { poly, y: yOrFn, bb: bbox(poly) }); },
-    heightAt(x, z, maxY = Infinity) {
-      let best = 0, inPit = false;
-      for (const s of pitSurfaces) {
-        const y = surfY(s, x, z);
-        if (y === null) continue;
-        if (!inPit || y > best) best = y;
-        inPit = true;
-      }
-      for (const s of surfaces) {
-        const y = surfY(s, x, z);
-        if (y === null || (inPit && y < GROUND_Y)) continue;
-        if (y <= maxY && y > best) best = y;
-      }
-      return best;
-    },
+    addPit(poly, yOrFn) { addPitSurface(typeof yOrFn === 'function' ? { poly, fn: yOrFn, bb: bbox(poly) } : { poly, y: yOrFn, bb: bbox(poly) }); },
+    heightAt: heightGrid, // (site modules wrap this one)
+    /** the engine's own lookup (grid) and the plain scan over every surface: the pair the grid is tested with */
+    heightAtGrid: heightGrid,
+    heightAtScan: heightScan,
+    /** tests: the surface lists and the grid's numbers (grid null with ?hgrid=0); { scan: true } routes heightAt to the scan */
+    debug: (o) => { if (o && 'scan' in o) forceScan = !!o.scan; return { surfaces, pitSurfaces, grid: hgrid ? hgrid.stats() : null, scan: forceScan }; },
   };
 
   // ---------- pits: visual openings in the ground (stencil) ----------
@@ -335,15 +403,18 @@ export function createEngine(canvas, data) {
   const isPitObj = (o) => { for (let p = o; p; p = p.parent) if (p.userData.pit || /^pit_/i.test(p.name || '')) return true; return false; };
   // the stencil test is GL state, not part of the shader program: switch it on around this mesh's draw calls only
   // (materials stay shared and untouched for every other mesh, no recompiles)
-  const saved = [];
+  // (perf pass: a stack with its own top index; push + splice(-6) + destructuring allocated per cut mesh per frame)
+  const saved = []; let nSaved = 0;
   function cutBefore(r, s, c, g, m) {
-    saved.push(m.stencilWrite, m.stencilFunc, m.stencilRef, m.stencilFail, m.stencilZFail, m.stencilZPass);
+    const k = nSaved; nSaved += 6;
+    saved[k] = m.stencilWrite; saved[k + 1] = m.stencilFunc; saved[k + 2] = m.stencilRef; saved[k + 3] = m.stencilFail; saved[k + 4] = m.stencilZFail; saved[k + 5] = m.stencilZPass;
     m.stencilWrite = true; m.stencilFunc = THREE.NotEqualStencilFunc; m.stencilRef = 1;
     m.stencilFail = m.stencilZFail = m.stencilZPass = THREE.KeepStencilOp;
   }
   function cutAfter(r, s, c, g, m) {
-    if (saved.length < 6) return;
-    [m.stencilWrite, m.stencilFunc, m.stencilRef, m.stencilFail, m.stencilZFail, m.stencilZPass] = saved.splice(-6, 6);
+    if (nSaved < 6) return;
+    const k = (nSaved -= 6);
+    m.stencilWrite = saved[k]; m.stencilFunc = saved[k + 1]; m.stencilRef = saved[k + 2]; m.stencilFail = saved[k + 3]; m.stencilZFail = saved[k + 4]; m.stencilZPass = saved[k + 5];
   }
   const flagCut = (o) => {
     if (o.userData.pitCut) return;
@@ -404,7 +475,7 @@ export function createEngine(canvas, data) {
         if (l.poly && l.bb && x >= l.bb.minX - 1 && x <= l.bb.maxX + 1 && z >= l.bb.minZ - 1 && z <= l.bb.maxZ + 1 && pointInPoly(x, z, l.poly)) {
           if (!inside || (l.priority || 0) > (inside.priority || 0)) inside = l;
         }
-        const d = Math.hypot(l.x - x, l.z - z) - (l.radius || 0);
+        const d = hypot2(l.x - x, l.z - z) - (l.radius || 0); // (perf pass: exact Math.hypot without its allocation)
         if (d < nd && l.kind !== 'area') { nd = d; near = l; }
       }
       return { inside, near };

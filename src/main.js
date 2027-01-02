@@ -13,11 +13,14 @@ import { GLB } from './world/b/_glb.js';
 import { addGLB } from './world/lib/glb.js';
 import { applySurfaces } from './world/lib/surfaces.js';
 import { createFarCull } from './world/lib/farCull.js';
+import { shareTextures } from './world/lib/texShare.js';
 import { installSeasons } from './world/lib/seasonal.js';
 import { installPitFill } from './world/lib/pitFill.js';
 import { installWeather, setWeatherQuality } from './core/weather.js';
 import { getSeason, setSeason } from './core/season.js';
 import { MODES } from './modes/registry.js';
+import { createWarmup } from './core/warmup.js';
+import { createShadowPolicy } from './core/shadows.js';
 
 const loading = document.getElementById('loading');
 const bar = document.getElementById('loading-bar');
@@ -132,6 +135,9 @@ async function start() {
     if (!quiet || dt > 150) console.log(`[module ${name}] ${dt.toFixed(0)} ms`);
   }
 
+  // perf pass (src/world/lib/texShare.js, ?perftex=0): byte-identical GLB images share one texture; runs before
+  // anything is drawn (nothing is on the GPU yet)
+  try { const st = shareTextures(ctx); if (st) { ctx.texShare = st; console.log(`[texShare] ${JSON.stringify(st)}`); } } catch (e) { console.error('[texShare]', e); }
   // pit fill (thin-layer fix, owner shots 133/134): baked closers for see-through gaps at the foot of the lowered
   // Curry-block walls (src/world/lib/pitFill.js); appearance only, ?nopitfill off
   try { installPitFill(ctx); } catch (e) { console.error('[pitfill]', e); }
@@ -219,11 +225,19 @@ async function start() {
   }
   if (q.has('nohud')) document.getElementById('hud').style.display = 'none';
 
-  loading.style.opacity = 0;
-  setTimeout(() => loading.remove(), 600);
+  // perf pass (src/core/warmup.js): shader pre-compile + warm-up draws after the first frames, before the world is shown;
+  // the loading screen stays up until they are done (?precompile=0 / ?perfpass=0: hidden right away, as before)
+  const warm = createWarmup(ctx, { status });
+  if (!warm) {
+    loading.style.opacity = 0;
+    setTimeout(() => loading.remove(), 600);
+  }
   // frame-rate watchdog (src/core/perf.js): automatic step-down on slow machines + the numbers in the settings panel
   ctx.perf = createPerf(ctx, { q });
   { const setMode0 = ctx.setMode; ctx.setMode = (...a) => { ctx.perf?.hold(10); return setMode0(...a); }; }
+  // perf pass: after a preset change (settings panel, watchdog step-down) the new shader variants are compiled and drawn
+  // once while the last frame stays on screen, instead of hitching through them in the first seconds of play
+  if (warm) { const setQ0 = ctx.setQuality; ctx.setQuality = (name) => { const was = ctx.preset, r = setQ0(name); if (ctx.preset !== was) warm.afterChange('preset'); return r; }; }
   // Windows: Ctrl+W / Ctrl+F4 close the tab and a page cannot block them, so ask before leaving (a crouch or item key
   // pressed out of habit would otherwise end the game). Not on macOS, where Cmd+W is a deliberate close.
   // ?noleaveguard turns it off.
@@ -250,6 +264,13 @@ async function start() {
   // ?shadowfit=0: the old square shadow frustum (A/B). SHADOW_H: tallest receivers that still get the fitted frustum.
   const fitShadow = q.get('shadowfit') !== '0', SHADOW_H = 60;
   const _lx = new THREE.Vector3(), _ly = new THREE.Vector3(), _lz = new THREE.Vector3(), _f = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
+  // perf pass (src/core/shadows.js): shadow updates only when the frustum has to move or casters changed, moving casters
+  // drawn over a cached static map (?shpol=0 / ?perfpass=0: the policy below, as before; game modes always use it)
+  const shFit = { x: 0, z: 0, yaw: 0 };
+  const shadowPol = pipeOff || shadowDt <= 0 ? null : createShadowPolicy(ctx, {
+    refit: (yw) => refitShadow(yw), sunMoved: () => sunMoved,
+    fit: () => { shFit.x = shX; shFit.z = shZ; shFit.yaw = shYaw; return shFit; },
+  });
   function frame() {
     const dt = Math.min(clock.getDelta(), 0.1);
     elapsed += dt;
@@ -259,8 +280,21 @@ async function start() {
     // On-demand: only re-rendered after a real change (see ?shadowdt above).
     const yaw = player.yaw ?? ctx.camera.rotation.y;
     shAge += dt;
-    const moved = Math.hypot(player.pos.x - shX, player.pos.z - shZ) > 2, turned = Math.abs(Math.atan2(Math.sin(yaw - shYaw), Math.cos(yaw - shYaw))) > 0.14;
-    if (R.shadowMap.autoUpdate || moved || turned || sunMoved || shAge >= shadowDt) {
+    if (!shadowPol || !shadowPol.frame(dt, yaw)) {
+      const moved = Math.hypot(player.pos.x - shX, player.pos.z - shZ) > 2, turned = Math.abs(Math.atan2(Math.sin(yaw - shYaw), Math.cos(yaw - shYaw))) > 0.14;
+      if (R.shadowMap.autoUpdate || moved || turned || sunMoved || shAge >= shadowDt) refitShadow(yaw);
+    }
+    if (!ctx.renderHold) ctx.renderer.render(ctx.scene, ctx.camera); // renderHold: perf-pass warm-up running
+    ctx.perf?.frame();
+    hud.update(dt);
+    if (++frames === 3) {
+      if (warm) warm.atLoad().finally(() => { window.__ready = true; loading.style.opacity = 0; setTimeout(() => loading.remove(), 600); ctx.perf?.hold(); });
+      else window.__ready = true;
+    }
+    requestAnimationFrame(frame);
+  }
+  function refitShadow(yaw) {
+    {
       shX = player.pos.x; shZ = player.pos.z; shYaw = yaw; sunMoved = false; shAge = 0;
       const ssNow = ssFixed ?? ctx.qualitySettings?.shadowDist ?? 120;
       if (ssNow !== SS) { SS = ssNow; Object.assign(sun.shadow.camera, { left: -SS, right: SS, top: SS, bottom: -SS }); sun.shadow.camera.updateProjectionMatrix(); }
@@ -291,11 +325,6 @@ async function start() {
       sun.position.copy(_f).addScaledVector(d, 800);
       R.shadowMap.needsUpdate = true; ctx.shadowUpdates++;
     }
-    ctx.renderer.render(ctx.scene, ctx.camera);
-    ctx.perf?.frame();
-    hud.update(dt);
-    if (++frames === 3) window.__ready = true;
-    requestAnimationFrame(frame);
   }
   frame();
   if (MODES[q.get('mode')]) ctx.setMode(q.get('mode')).catch((e) => console.error('[mode ' + q.get('mode') + ']', e));

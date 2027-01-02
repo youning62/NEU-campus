@@ -294,7 +294,7 @@ export async function createExternalButterfly({ THREE, renderer, bytes, source =
   function setSkin(s) {
     skin = s || null;
     applySkin(knifeMeshes, skin?.material, goldOrig);
-    trails?.setColor(skin?.trail?.colors || null, skin?.trail?.gain);
+    trails?.setColor(skin?.trail?.colors || null, skin?.trail?.gain, skin?.trail?.gate, skin?.trail?.inner); // [skins] gate: skin colours in attack windows only; inner: fx.trailInner
   }
   let armMode = 'own_arms';
   function setArmMode(mode) {
@@ -485,19 +485,20 @@ function createTrails(THREE, knifeMeshes, group, opts) {
   const per = (N - 1) * 6, P = new Float32Array(parts.length * per * 3), C = new Float32Array(parts.length * per * 3);
   geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('color', new THREE.BufferAttribute(C, 3));
   const col = new THREE.Color(opts.color || '#cfe6ff'), col0 = col.clone(), gain0 = gain, col2 = col.clone(); // [skins] col2: tip end
-  let g = gain, duo = false;
+  let g = gain, duo = false, gate = null, ki = 0.15; const cA = col.clone(), cB = col.clone(); // [skins] gate(): 0..1, the skin colours' weight (attack windows); ki: the skin's inner-edge weight
   const mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false });
   const mesh = new THREE.Mesh(geo, mat); mesh.name = 'butterfly-ext-trails'; mesh.frustumCulled = false; mesh.renderOrder = 5;
   group.add(mesh);
   const inv = new THREE.Matrix4(), A = new THREE.Vector3(), B = new THREE.Vector3();
   return {
     reset() { for (const q of parts) q.hist.length = 0; geo.setDrawRange(0, 0); },
-    /** [skins] trail colours [inner, tip] and gain (null: the profile's own) */
-    setColor(colors, k) { if (colors) { col.set(colors[0]); col2.set(colors[1] ?? colors[0]); duo = true; g = k ?? gain0; } else { col.copy(col0); col2.copy(col0); duo = false; g = gain0; } },
+    /** [skins] trail colours [inner, tip], gain and the inner edge's weight (null: the profile's own) */
+    setColor(colors, k, gt = null, inner = null) { gate = colors ? gt : null; ki = colors && inner != null ? Math.min(1, Math.max(0, inner)) : 0.15; if (colors) { col.set(colors[0]); col2.set(colors[1] ?? colors[0]); duo = true; g = k ?? gain0; } else { col.copy(col0); col2.copy(col0); duo = false; g = gain0; } },
     update(dt, config) {
       if (config?.knifeTrails === false || dt <= 0) { geo.setDrawRange(0, 0); return; }
       group.updateWorldMatrix(true, true); inv.copy(group.matrixWorld).invert();
       let k = 0;
+      const gw = duo && gate ? gate() : 1, gg = gain0 + (g - gain0) * gw, kin = 0.15 + (ki - 0.15) * gw; cA.copy(col0).lerp(col, gw); cB.copy(col0).lerp(col2, gw); // [skins] outside attack windows: the knife's own trail
       for (const q of parts) {
         A.copy(q.a).applyMatrix4(q.bone.matrixWorld).applyMatrix4(inv); B.copy(q.b).applyMatrix4(q.bone.matrixWorld).applyMatrix4(inv);
         const prev = q.hist[0];
@@ -508,9 +509,9 @@ function createTrails(THREE, knifeMeshes, group, opts) {
         while (q.hist.length > 1 && (q.hist.length > N || q.hist[q.hist.length - 1].age > maxAge)) q.hist.pop();
         for (let i = 0; i + 1 < q.hist.length; i++) {
           const h0 = q.hist[i], h1 = q.hist[i + 1];
-          const f0 = g * h0.s * (1 - h0.age / maxAge), f1 = g * h0.s * Math.max(0, 1 - h1.age / maxAge); // fade with age
-          const quad = [[h0.a, f0 * 0.15], [h0.b, f0], [h1.b, f1], [h0.a, f0 * 0.15], [h1.b, f1], [h1.a, f1 * 0.15]];
-          for (const [v, f] of quad) { const c = duo && v === h0.b || duo && v === h1.b ? col2 : col; P[k * 3] = v.x; P[k * 3 + 1] = v.y; P[k * 3 + 2] = v.z; C[k * 3] = c.r * f; C[k * 3 + 1] = c.g * f; C[k * 3 + 2] = c.b * f; k++; }
+          const f0 = gg * h0.s * (1 - h0.age / maxAge), f1 = gg * h0.s * Math.max(0, 1 - h1.age / maxAge); // fade with age [skins] gg
+          const quad = [[h0.a, f0 * kin], [h0.b, f0], [h1.b, f1], [h0.a, f0 * kin], [h1.b, f1], [h1.a, f1 * kin]]; // [skins] kin (0.15 = the knife's own)
+          for (const [v, f] of quad) { const c = duo && v === h0.b || duo && v === h1.b ? cB : cA; P[k * 3] = v.x; P[k * 3 + 1] = v.y; P[k * 3 + 2] = v.z; C[k * 3] = c.r * f; C[k * 3 + 1] = c.g * f; C[k * 3 + 2] = c.b * f; k++; } // [skins] cA / cB
         }
       }
       geo.setDrawRange(0, k); geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;

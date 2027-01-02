@@ -161,3 +161,9 @@ export function writeHidden(arr, i) {
   for (let k = 0; k < 16; k++) arr[o + k] = 0;
   arr[o + 13] = -1000; arr[o + 15] = 1;
 }
+
+// Perf pass (leak fix): the life updaters allocated ~200 KB of short-lived garbage per frame (~13 MB/s at 60 fps), the
+// memory "climb" and GC stutter the owner saw. The fixes in traffic.js / people.js / compact.js keep every result
+// bit-identical (same positions, matrices and random sequence); ?leakfix=0 or ?perfpass=0 runs the previous code.
+import { LEAKFIX, hyp2, hypot2 } from '../../core/util.js'; // the switch and the exact Math.hypot replica live in util.js
+export { LEAKFIX, hyp2, hypot2 };

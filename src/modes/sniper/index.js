@@ -207,7 +207,7 @@ export function enter(ctx, opts = {}) {
   // Skin programs are compiled now (and again once the knife rigs are in), the third-person variant in the first frames.
   S.skins = createSkinSystem({ renderer, vm, audio, scene: group, camera, hud, q,
     canLock: () => !!S && S.phase === 'play' && me.alive, lock: lockPointer, isBlocked: () => !ctx.mode || !!ctx.ui?.modalOpen,
-    onEquip: (pack) => { me.skinPack = pack; } });
+    onEquip: (pack) => { me.skinPack = pack; }, ground: (x, z, y) => world.groundAt(x, z, y) }); // [skins] ground: world particles bounce on the walkable height
   me.skinPack = S.skins.pack;
   S.skins.compile(); S.skins.warmTP(kit.tpSniper, kit.mat);
   // knife debug panel (F8; ?knifetune=1 opens it at start): live viewmodel config + tune of the held knife, copy JSON,

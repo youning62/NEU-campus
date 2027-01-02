@@ -1,9 +1,19 @@
 # STATUS (heartbeat: update on every push)
-LAST_PUSH_UTC: 2027-01-01
-MAIN_STATE: FROZEN at df477ad   # all work on branch rollback/approved; see the CURRENT STATE box in HANDOFF.md
-PUSHED_BY: lane A (rollback/approved)
+LAST_PUSH_UTC: 2027-01-02
+MAIN_STATE: main = rollback/approved (v20 release; merge commit, old main df477ad kept as second parent)   # see HANDOFF.md
+PUSHED_BY: lane A (rollback/approved + main)
 
 ## Progress
+- 2027-01-02 (v20 + HANDOFF, all work stopped at the owner's request): perf pass P1 + P2 + P3 merged (memory churn
+  fixes, perf panel key I / `?perf=1`, shader warm-up, shadow policy, Medium preset, pixel-ratio cap 1.5, watchdog
+  median, PMREM reuse, walkable grid, GTAO early-outs, shared GLB textures, train culling, band / drape refresh; master
+  off switch `?perfpass=0`) and all 20 weapon skins (B02-B05, A02-A05 done). Checks on the release build: Snell guard X
+  and OUT 0 differences with `?perfpass=0` and with defaults (surfaces, walkables, colliders, instances, Snell modules,
+  3 renders 0 px); skins smoke 4 weapons x 21 looks, 0 errors; campus / kart / sniper load with the panel, 0 errors.
+  Pushed to `rollback/approved` and, at the owner's request, to `main` (merge commit, tree = rollback/approved).
+  Unfinished west-campus work (S2 round 2, G2, E, F, S4) saved on `handoff/wip-2027-01-02`; each perf agent's diff on
+  `handoff/perf-p1/p2/p3`. Handoff: `research/handoff/HANDOFF_2027-01-02.md` (+ rules, reports, perf tools, survey).
+  v20 Mac + Windows packaged from this commit.
 - 2027-01-01 (west campus S1 trees): the 2024 LiDAR crowns missing in the region are planted (West Village 35 -> 193,
   Leon St halls 6 -> 14, Ruggles St north 11 -> 28, Leon St 8 -> 28), region-gated (outside and in Snell X identical,
   guard PASS); site claim API `ctx.treeClaims`; invented West Village planters / benches removed. +25k tris, -1 call.

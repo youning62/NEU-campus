@@ -1,9 +1,18 @@
 # NEU Boston Campus — 3D explorable game · HANDOFF
 
-> ## ★ CURRENT STATE — branch `rollback/approved` (updated 2027-01-01)
-> **Read this box first.** `main` is frozen at `df477ad` and must NOT be pushed or force-pushed until the owner
-> tests and confirms. The facade campaign was rolled back; its work is archived on `archive/main-with-facades-2026-12-24`.
-> All current work lands on **`rollback/approved`**. The owner writes Chinese; reply in Chinese.
+> ## ★ HANDOFF 2027-01-02 — read `research/handoff/HANDOFF_2027-01-02.md` first
+> All work stopped on 2027-01-02 at the owner's request ("把现在做好的东西全都 push 到 GitHub 的 main…停下手头所有工作，准备交接").
+> `main` = `rollback/approved` = the v20 release (perf pass + all 20 weapon skins + west campus S1 trees), pushed as a
+> merge commit whose tree is `rollback/approved`'s, with the old main (df477ad) as second parent: no force push, the old
+> history stays reachable. Unfinished west-campus work (S2, G2, E, F, S4) is on `handoff/wip-2027-01-02`, not on main.
+> That file has the branches, the owner rules, the machine rules, every workstream's state and how to resume; the agent
+> rules and reports are next to it in `research/handoff/`.
+
+> ## ★ CURRENT STATE — branches `main` and `rollback/approved` (updated 2027-01-02)
+> **Read this box first.** `main` was frozen at `df477ad` until 2027-01-02; the owner then asked to push everything
+> finished to main, so `main` and `rollback/approved` now point at the same commit. Keep them together: land work on
+> `rollback/approved` and fast-forward `main` to it. The facade campaign was rolled back; its work is archived on
+> `archive/main-with-facades-2026-12-24`. The owner writes Chinese; reply in Chinese.
 >
 > **Owner rules in force**
 > - "不准改任何现有结构": appearance-only passes must add 0 geometry differences
@@ -25,6 +34,8 @@
 > ("狙击对局刀具 v3 完成") on this branch. v18b Mac + Windows = v18 + the owner's butterfly model (commit "蝴蝶刀换成用户提供的模型").
 > v18c–v18i: see STATUS.md. v19 Mac + Windows = v18i + knife sounds + Ryder Hall / Ruggles
 > busway deck + kart item models and coins, built from the kart-items commit ("卡丁车道具换成你的十个模型").
+> v19b / v19c: see STATUS.md. v20 Mac + Windows = v19c + the perf pass + all 20 weapon skins + west campus S1 trees,
+> built from the v20 release commit ("性能与内存优化 + 武器皮肤全部完成（v20）").
 > Package = `node tools/build.mjs --out=<dir>`, then `python3 -I tools/pack/pack.py <dir> <ver> <说明.txt> <out>`
 > (`index.html` + `game.js` + `style.css` + a Chinese `说明.txt`) or, for Windows,
 > `python3 -I tools/pack/pack_win.py <dir> <ver> <说明.txt> <out>` (ONE pure-ASCII `index.html` with everything inlined, so
@@ -136,6 +147,20 @@
 > (`themes/b02-glacier.js` .. `themes/a05-hologram.js`, re-exporting `themes/wip.js`) until the content agents land.
 > Checks: 0 console errors, gold precedence, two-page network test, wind-up smoke 26/26 with A01; effects <= +4 draw
 > calls, 0 at rest.
+> v20 skins complete (2027-01-02): B02 冰川 Glacier, B03 熔岩 Magma, B04 电路 Circuit, B05 极光 Aurora, A02 东北风暴
+> Nor'easter, A03 星海 Stellar Tide, A04 熔炉 Foundry, A05 全息 Hologram replaced the placeholders (no theme imports
+> `wip.js` any more); engine extensions in `skins/ENGINE_NOTES.md`, open requests in `ENGINE_REQUESTS_A2.md` / `_B.md`.
+> Smoke on the release build: 4 weapons x 21 looks cycled, 0 errors. Agent reports: `research/handoff/reports/skins*`.
+> v20 perf pass (2027-01-02; the owner's perf request is verbatim in `research/handoff/rules/perf-PERF_RULES.md`):
+> master switch `?perfpass=0` = exactly 4fb9ab8's behaviour (Snell guard: 0 px). Memory churn fixes (`?leakfix=0`;
+> life sim, trains, walkable loops, sniper hitreg), perf panel (`src/core/perfpanel.js`: key I, `?perf=1`, G panel
+> switch), shader + first-draw warm-up (`src/core/warmup.js`, `?precompile=0`), shadow policy with a static / moving
+> split (`src/core/shadows.js`, `?shpol=0`, `?shsplit=0`; game modes keep the old policy), Medium preset (`?medium=0`),
+> pixel-ratio cap 1.5 (`?prcap=0`), watchdog median sampling (`?wdmed=0`), PMREM reuse (`?pmremreuse=0`), walkable grid
+> index, GTAO early-outs (`?aofast=0`), shared GLB texture sources (`src/world/lib/texShare.js`, `?perftex=0`), train
+> car culling (`?perftrain=0`), LOD band / drape refresh (`?perfband=0`). Details, numbers and what was left:
+> `research/handoff/HANDOFF_2027-01-02.md` §6.1 and the P1 / P2 / P3 reports; texture compression advice for the owner
+> in `research/handoff/reports/perf-P3_REPORT.md` §1.
 > v19 kart items (2027-01-01, kart; owner: "卡丁车道具" with the ten-GLB item pack): the files are in
 > `assets/glb/kart/items/` unmodified. `src/modes/kart/itemModels.js` parses them once per visit, alongside the
 > vehicles; a file that fails keeps its placeholder look and is never fatal. Templates are baked and merged per

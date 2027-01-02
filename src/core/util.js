@@ -33,7 +33,39 @@ export function centroid(poly) {
   for (const p of poly) { x += p[0]; z += p[1]; }
   return [x / poly.length, z / poly.length];
 }
+// Perf pass (leak fix): ?leakfix=0 or ?perfpass=0 turns the allocation fixes off (this one and the life sim's).
+export const LEAKFIX = !/[?&](?:leakfix|perfpass)=0(?:&|$)/.test(globalThis.location?.search || '');
+/** Math.hypot(x, y) without the allocation V8's builtin makes on each call that is not inlined (argument array and
+ *  result box): the same algorithm (scale by the larger magnitude), bit-identical results (checked on 15 million pairs
+ *  incl. 0, -0, NaN, Infinity, subnormals) */
+export function hyp2(x, y) {
+  const ax = Math.abs(x), ay = Math.abs(y);
+  let max = 0, nan = false;
+  if (ax !== ax) nan = true; else if (ax > max) max = ax;
+  if (ay !== ay) nan = true; else if (ay > max) max = ay;
+  if (max === Infinity) return Infinity;
+  if (nan) return NaN;
+  if (max === 0) return 0;
+  const a = ax / max, b = ay / max;
+  return Math.sqrt(a * a + b * b) * max;
+}
+export const hypot2 = LEAKFIX ? hyp2 : Math.hypot;
+// pointInPoly for [x, z] arrays without the destructuring, which allocated two iterators per edge (walkable.heightAt
+// runs this for every surface under a walker entering a new 0.5 m cell). Same arithmetic, same result; returns -1
+// (and pointInPoly falls back to the original loop) if any point is not an array.
+function pipArrays(x, z, poly) {
+  let inside = false;
+  const n = poly.length;
+  for (let i = 0, j = n - 1; i < n; j = i++) {
+    const a = poly[i], b = poly[j];
+    if (!Array.isArray(a) || !Array.isArray(b)) return -1;
+    const xi = a[0], zi = a[1], xj = b[0], zj = b[1];
+    if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+  }
+  return inside ? 1 : 0;
+}
 export function pointInPoly(x, z, poly) {
+  if (LEAKFIX) { const r = pipArrays(x, z, poly); if (r >= 0) return r === 1; }
   let inside = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
     const [xi, zi] = poly[i], [xj, zj] = poly[j];

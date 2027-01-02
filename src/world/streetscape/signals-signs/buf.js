@@ -1,6 +1,7 @@
 // Vertex buffer accumulator for signals-signs: every part is written in world space with a vertex colour and
 // atlas UVs (untextured parts sample the atlas' white texel), so a whole area merges into ONE mesh per material.
 import * as THREE from 'three';
+import { geoBounds } from '../../lib/instBounds.js'; // perf pass: same sphere, no per-vertex garbage (?perfband=0 = three's)
 
 function part(g) {
   g = g.index ? g.toNonIndexed() : g;
@@ -85,7 +86,7 @@ export class Buf {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3));
     g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setAttribute('color', new THREE.BufferAttribute(C, 3));
-    g.computeBoundingSphere();
+    geoBounds(g, false, true); // = g.computeBoundingSphere()
     return g;
   }
 }

@@ -29,6 +29,15 @@ export class Path {
     const dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L;
     return { x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t, dx, dz, nx: dz, nz: -dx };
   }
+  /** at(s) written into o (perf pass: the trains place their cars with this every frame, without a new object) */
+  atTo(s, o) {
+    const i = this.seg(s), a = this.pts[i], b = this.pts[i + 1];
+    const L = this.cum[i + 1] - this.cum[i] || 1;
+    const t = (s - this.cum[i]) / L;
+    const dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L;
+    o.x = a[0] + (b[0] - a[0]) * t; o.z = a[1] + (b[1] - a[1]) * t; o.dx = dx; o.dz = dz; o.nx = dz; o.nz = -dx;
+    return o;
+  }
   /** point at s, offset to the left by o */
   off(s, o) { const p = this.at(s); return [p.x + p.nx * o, p.z + p.nz * o]; }
   /** sub-polyline between s0 < s1 (includes interior vertices) */

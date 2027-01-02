@@ -10,7 +10,15 @@
 //  - off under automation (navigator.webdriver: Playwright tests, shots, geomgate), with ?autoq=0, or when the URL
 //    picks a preset (?quality= / ?q=); ?autoq=force runs it anyway (its own test)
 // Never changes anything on a machine that keeps MIN_FPS.
+// Render-pipeline perf pass (?perfpass=0 = as above): with 中画质 Medium (quality.js) the ladder is Ultra -> High ->
+// Medium -> resolution x0.8 -> Low -> x0.75 -> x0.6; and (?wdmed=0 off) each one-second sample is the frame rate of its
+// median frame, so a few long frames (a shader compile, a texture upload: hitches no preset fixes) cannot pass for a
+// slow machine and push a fast one down to Low (which is then saved).
+import { presetPixelRatio, QUALITY_PRESETS } from './quality.js';
+import { perfOn } from './perfSwitch.js';
+
 const MIN_FPS = 30, WINDOW = 4, WARM = 8, SETTLE = 6;
+const MEDIAN = perfOn('wdmed');
 
 export function createPerf(ctx, { q }) {
   const R = ctx.renderer;
@@ -23,11 +31,12 @@ export function createPerf(ctx, { q }) {
   const auto = q.get('autoq') === 'force' || (!navigator.webdriver && q.get('autoq') !== '0' && !q.has('quality') && !q.has('q'));
   const st = { fps: 0, frames: 0, bucket: 0, last: 0, warmUntil: 0, nextStep: 0, samples: [], steps: [], stopped: !auto, scale: ctx.dynScale || 1 };
   ctx.dynScale = st.scale;
+  const gaps = MEDIAN ? new Float32Array(512) : null; // frame gaps of the current one-second bucket (perf pass)
 
   function applyScale(s) {
     st.scale = ctx.dynScale = s;
     const P = ctx.qualitySettings || {};
-    R.setPixelRatio(Math.min(window.devicePixelRatio || 1, P.pixelRatio || 1) * (P.resScale || 1) * s);
+    R.setPixelRatio(Math.min(window.devicePixelRatio || 1, presetPixelRatio(P)) * (P.resScale || 1) * s);
     R.setSize(window.innerWidth, window.innerHeight);
     ctx.post?.setSize?.(window.innerWidth, window.innerHeight);
   }
@@ -37,6 +46,7 @@ export function createPerf(ctx, { q }) {
     const preset = ctx.preset;
     let what = null;
     if (preset === 'ultra') { ctx.setQuality?.('high'); what = '中高画质'; }
+    else if (preset === 'high' && QUALITY_PRESETS.medium) { ctx.setQuality?.('medium'); what = '中画质'; }
     else if (preset !== 'low' && st.scale > 0.8) { applyScale(0.8); what = '分辨率 80%'; }
     else if (preset !== 'low') { st.scale = ctx.dynScale = 1; ctx.setQuality?.('low'); what = '低画质'; }
     else if (st.scale > 0.75) { applyScale(0.75); what = '低画质 + 分辨率 75%'; }
@@ -55,12 +65,15 @@ export function createPerf(ctx, { q }) {
     // a hidden tab or a stall of several seconds (a mode loading, a big shader compile) is not a frame rate; a slow
     // machine's long frames (even 1-2 s each, e.g. software rendering) are
     if (document.hidden || gap > 3000) { st.bucket = now; st.frames = 0; hold(3); return; }
+    if (gaps && st.frames < gaps.length) gaps[st.frames] = gap;
     st.frames++;
     if (now - st.bucket < 1000) return;
     st.fps = (st.frames * 1000) / (now - st.bucket);
+    let sample = st.fps; // (the panel keeps showing the plain frame rate)
+    if (gaps) { const a = gaps.subarray(0, Math.min(st.frames, gaps.length)).sort(); const m = a[a.length >> 1]; if (m > 0) sample = 1000 / m; }
     st.bucket = now; st.frames = 0;
     if (st.stopped || now < st.warmUntil) return;
-    st.samples.push(st.fps);
+    st.samples.push(sample);
     if (st.samples.length > WINDOW) st.samples.shift();
     if (st.samples.length === WINDOW && st.samples.every((f) => f < MIN_FPS)) {
       stepDown(st.samples.reduce((a, b) => a + b, 0) / WINDOW);

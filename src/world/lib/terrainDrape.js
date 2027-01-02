@@ -24,6 +24,7 @@
 // weather / farProxy, anything named pit_* or with userData.pit, skinned meshes. Meshes larger than 800 m (campus-wide
 // merged meshes: signals-signs, signals-lens, buildings) are skipped only with bigMeshes: false (ez-drape's rule): their
 // vertices in the zone are moved like any other (the signal poles / signs on a raised road would be buried otherwise).
+import { FAST_BOUNDS, geoBounds, instBox, instSphere } from './instBounds.js'; // perf pass: bit-identical, faster bounds (?perfband=0 = three's)
 const EXCL_TOP = new Set(['pits', 'greenline', 'life', 'weather', 'farProxy']);
 const SKIP_TOP = new Set(['pits', 'life', 'weather', 'farProxy']);   // not even redrawn (dynamic / pit masks)
 const GET = ['getX', 'getY', 'getZ', 'getW'];
@@ -383,6 +384,21 @@ export function installTerrainDrape(ctx, { name, zone, field, drapeField = field
     const eqAfter = (r, s, c, g, m) => {
       if (sst.length >= 6) [m.stencilWrite, m.stencilFunc, m.stencilRef, m.stencilFail, m.stencilZFail, m.stencilZPass] = sst.splice(-6, 6);
     };
+    // perf pass (?perfband=0 = the two above): the same stack as indices into one array, no per-draw garbage
+    let sp = 0;
+    const eqBeforeF = (r, s, c, g, m) => {
+      sst[sp] = m.stencilWrite; sst[sp + 1] = m.stencilFunc; sst[sp + 2] = m.stencilRef;
+      sst[sp + 3] = m.stencilFail; sst[sp + 4] = m.stencilZFail; sst[sp + 5] = m.stencilZPass; sp += 6;
+      m.stencilWrite = true; m.stencilFunc = THREE.EqualStencilFunc; m.stencilRef = 1;
+      m.stencilFail = m.stencilZFail = m.stencilZPass = THREE.KeepStencilOp;
+    };
+    const eqAfterF = (r, s, c, g, m) => {
+      if (sp >= 6) {
+        sp -= 6;
+        m.stencilWrite = sst[sp]; m.stencilFunc = sst[sp + 1]; m.stencilRef = sst[sp + 2];
+        m.stencilFail = sst[sp + 3]; m.stencilZFail = sst[sp + 4]; m.stencilZPass = sst[sp + 5];
+      }
+    };
     for (const [o, fixed, mod] of flats) {
       lap('flatGeom');
       const g0 = o.geometry, g = g0, idx = g.index ? g.index.array : null;
@@ -476,7 +492,7 @@ export function installTerrainDrape(ctx, { name, zone, field, drapeField = field
         m.name = `pit_${name}:${o.name || 'flat'}${A === outE ? ':edge' : ''}`;
         m.receiveShadow = o.receiveShadow; m.castShadow = false; m.renderOrder = o.renderOrder;
         m.userData.pit = true; m.userData.drapeFrom = o.name; m.userData.drapeModule = mod;
-        if (A === outE) { m.onBeforeRender = eqBefore; m.onAfterRender = eqAfter; m.userData.drapeEdge = true; }
+        if (A === outE) { m.onBeforeRender = FAST_BOUNDS ? eqBeforeF : eqBefore; m.onAfterRender = FAST_BOUNDS ? eqAfterF : eqAfter; m.userData.drapeEdge = true; }
         out.add(m); pairs.push([m, o]);
         stats[A === outE ? 'edgeTris' : 'tris'] += A.pos.n / 9; stats.meshesOut++;
       }
@@ -492,15 +508,15 @@ export function installTerrainDrape(ctx, { name, zone, field, drapeField = field
     const moveMesh = (o, clone) => {
       const G0 = o.geometry;
       if (!G0 || !G0.attributes.position || displaced.has(G0)) return 0;
-      if (!G0.boundingBox) G0.computeBoundingBox();
+      if (!G0.boundingBox) geoBounds(G0, true, false);
       bb.copy(G0.boundingBox).applyMatrix4(o.matrixWorld);
       if (bb.isEmpty() || bb.max.x < zx0 || bb.min.x > zx1 || bb.max.z < zz0 || bb.min.z > zz1 || !inZone.any(bb.min.x, bb.min.z, bb.max.x, bb.max.z)) return 0;
       if (!bigMeshes && (bb.max.x - bb.min.x > 800 || bb.max.z - bb.min.z > 800)) return 0;
       const P = G0.attributes.position, mw = o.matrixWorld;
       if (profOn) prof.vertN += P.count;
       inv.copy(mw).invert(); n3.setFromMatrix4(inv);
-      let G = null, k = 0;
-      const R = !P.isInterleavedBufferAttribute && P.array instanceof Float32Array ? P.array : null, me = mw.elements;
+      let G = null, k = 0, FQ = null;
+      const R = !P.isInterleavedBufferAttribute && P.array instanceof Float32Array ? P.array : null, me = mw.elements, ne = n3.elements;
       for (let i = 0; i < P.count; i++) {
         let x, z;
         if (R) {
@@ -520,11 +536,18 @@ export function installTerrainDrape(ctx, { name, zone, field, drapeField = field
             G.setAttribute('position', new THREE.Float32BufferAttribute(f, 3));
           }
           if (G !== G0) o.geometry = G;
+          const QP2 = G.attributes.position; // perf pass: a plain float xyz array is written directly (below)
+          if (FAST_BOUNDS && !QP2.isInterleavedBufferAttribute && !QP2.normalized && QP2.itemSize === 3 && QP2.array instanceof Float32Array) FQ = QP2.array;
+        }
+        if (FQ) { // dl.set(0, d, 0).applyMatrix3(n3) and Q.setXYZ(i, Q.getX(i) + dl.x, ...): same arithmetic, no objects
+          const j = i * 3, ex = ne[0] * 0 + ne[3] * d + ne[6] * 0, ey = ne[1] * 0 + ne[4] * d + ne[7] * 0, ez = ne[2] * 0 + ne[5] * d + ne[8] * 0;
+          FQ[j] = FQ[j] + ex; FQ[j + 1] = FQ[j + 1] + ey; FQ[j + 2] = FQ[j + 2] + ez; k++;
+          continue;
         }
         dl.set(0, d, 0).applyMatrix3(n3);
         const Q = G.attributes.position; Q.setXYZ(i, Q.getX(i) + dl.x, Q.getY(i) + dl.y, Q.getZ(i) + dl.z); k++;
       }
-      if (G) { G.attributes.position.needsUpdate = true; G.computeBoundingBox(); G.computeBoundingSphere(); displaced.add(G); }
+      if (G) { G.attributes.position.needsUpdate = true; geoBounds(G); displaced.add(G); }
       return k;
     };
     // instances: the last origin written per slot is remembered, so only rewritten slots move again
@@ -544,7 +567,7 @@ export function installTerrainDrape(ctx, { name, zone, field, drapeField = field
         }
         r.lx[i] = lx; r.ly[i] = A[b + 13]; r.lz[i] = lz;
       }
-      if (k) { o.instanceMatrix.needsUpdate = true; if (o.boundingBox) o.computeBoundingBox(); o.computeBoundingSphere(); }
+      if (k) { o.instanceMatrix.needsUpdate = true; if (o.boundingBox) instBox(o); instSphere(o); }
       r.ver = o.instanceMatrix.version;
       return k;
     };
